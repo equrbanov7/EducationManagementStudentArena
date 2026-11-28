@@ -42,15 +42,15 @@ function photosynthesis(state) {
     const collector = state.tool === "collector";
     const numbers = active && limit > 0 ? Math.ceil(tendency * 9) : 0;
     const bubbles = Array.from({length: numbers}, (_, i) =>
-        `<circle class="sci-cb-bubble" cx="${288 + (i * 9) % 22}" cy="${collector ? 159 - i * 10 : 166 - (i * 13) % 45}" r="${2 + i % 3}"/>`).join("");
+        `<circle data-oxygen="" cx="${288 + (i * 9) % 22}" cy="${collector ? 159 - i * 10 : 166 - (i * 13) % 45}" r="${2 + i % 3}"/>`).join("");
     const collected = active && collector && tendency > 0
-        ? `<path d="M279 ${68 + tendency * 17}V66q0-7 7-7h14q7 0 7 7v${2 + tendency * 17}Z" fill="#f6fcf5"/>` : "";
+        ? `<path data-gas="" d="M279 ${68 + tendency * 17}V66q0-7 7-7h14q7 0 7 7v${2 + tendency * 17}Z" fill="#f6fcf5"/>` : "";
     const cover = collector ? `<path d="M276 170V67q0-13 12-13h10q13 0 13 13v103"
         fill="none" stroke="#587c82" stroke-width="3"/>${collected}
         <path d="M301 80h8m-5 10h5m-8 10h8m-5 10h5m-8 10h8" stroke="#76969a" stroke-width="2"/>
         <path d="M277 154h33l26 24h-87Z" stroke="#648f92" fill="#d9efdf" fill-opacity=".45"/>`
         : `<g><circle cx="480" cy="141" r="32" stroke="#617866" stroke-width="6" fill="#f7f9e9"/>
-        <path d="M480 121v20l12 7" stroke="#3d625a" fill="none" stroke-width="3"/><path d="M474 100h13v9h-13Z" fill="#617866"/></g>`;
+        <path data-timer="" d="M480 121v20" stroke="#3d625a" fill="none" stroke-width="3"/><path d="M474 100h13v9h-13Z" fill="#617866"/></g>`;
     const limiting = light === carbon ? "Hər ikisi eyni səviyyədə" : light < carbon ? "İşıq" : "Həll olmuş CO₂";
     return {
         svg: `${setting()}<path d="M84 250h84v13H84zM106 248l26-93-4-50 13-2 9 52-27 95" fill="#597970" stroke="#405c59" stroke-width="3"/>
@@ -63,10 +63,36 @@ function photosynthesis(state) {
           <path d="M211 119q43 5 94 0t106 0" stroke="#5f9fa0" fill="none" stroke-width="2"/>
           <path d="M218 249q49-19 95 0t89 0v10H219Z" fill="#99a88b"/>
           ${pondSprig(275, 250, 0.82, -13)}${pondSprig(319, 250, 0.82, 8)}${pondSprig(345, 252, 0.62, 18)}
+          ${light > 0 ? '<g data-light="" transform="translate(166 122)" stroke="#e9ac24" stroke-width="3" stroke-linecap="round"><path d="M-7 -4l13 7m-5 7 13 7"/></g>' : ''}
           ${cover}<g class="sci-cb-bubbles">${bubbles}</g>
           <g class="sci-cb-caption" text-anchor="middle"><text x="122" y="302">İşıq mənbəyi</text>
           <text x="329" y="302">Su bitkisi</text><text x="488" y="${collector ? 222 : 201}">${collector ? "Qaz toplayıcı" : "Saniyəölçən"}</text></g>
           ${collector ? '<path d="M447 215l-73-9-63-54" stroke="#657968" fill="none" stroke-width="1.5"/>' : ''}`,
+        animate(root) {
+            const oxygen = root.querySelectorAll("[data-oxygen]");
+            const gas = root.querySelector("[data-gas]");
+            const timer = root.querySelector("[data-timer]");
+            const lightPacket = root.querySelector("[data-light]");
+            return ({progress, elapsed, reducedMotion}) => {
+                if (lightPacket) {
+                    const travel = reducedMotion ? Math.min(1, elapsed) : elapsed % 1;
+                    lightPacket.setAttribute("transform", `translate(${166 + travel * 103} ${122 + travel * 61})`);
+                    lightPacket.setAttribute("opacity", light / 100);
+                }
+                oxygen.forEach((bubble, i) => {
+                    const time = Math.max(0, elapsed - 1) * (0.38 + tendency * 0.48) - i * 0.21;
+                    const rise = Math.max(0, time) % 1;
+                    bubble.setAttribute("cy", 168 - (collector ? 91 : 49) * rise);
+                    bubble.setAttribute("opacity", elapsed < 1 || time < 0 ? 0 : Math.min(1, (1 - rise) * 5));
+                });
+                if (gas) {
+                    const height = Math.max(0, (progress - 0.3) / 0.7) * tendency * 17;
+                    gas.setAttribute("d", `M279 ${68 + height}V66q0-7 7-7h14q7 0 7 7v${2 + height}Z`);
+                    gas.setAttribute("opacity", height > 0 ? 1 : 0);
+                }
+                if (timer) timer.setAttribute("transform", `rotate(${elapsed * 6} 480 141)`);
+            };
+        },
         results: [
             {label: "Fotosintez meyli", value: active ? level(tendency) : "Sınaq gözlənilir"},
             {label: "Modeldə məhdudlaşdıran", value: active ? limiting : "—"},
@@ -96,7 +122,7 @@ function transpiration(state) {
     const tendency = (1 - humidity / 100) * (0.5 + 0.5 * air / 100);
     const bubbleX = 369 - (active ? tendency * 85 : 0);
     const drops = active && tendency > 0 ? Array.from({length: Math.ceil(5 * tendency)}, (_, i) =>
-        `<path class="sci-cb-vapour" d="M${260 + i * 12} ${125 - i * 7}q-4-7 0-12t0-12" fill="none"
+        `<path data-vapour="" d="M${260 + i * 12} ${125 - i * 7}q-4-7 0-12t0-12" fill="none"
           stroke="#438997" stroke-dasharray="4 4" stroke-width="2.5" stroke-linecap="round"/>`).join("") : "";
     const airPaths = air > 0 ? `<g fill="none" stroke="#7da7a2" stroke-width="2" opacity="${(0.32 + air / 180).toFixed(2)}">
       <path d="M101 119q19-7 34 0t28-2m-7-5 8 5-7 7M103 137q12-6 25-1t35 1m-7-5 8 5-7 7"/></g>` : "";
@@ -106,18 +132,37 @@ function transpiration(state) {
       <text x="493" y="226" text-anchor="middle" class="sci-cb-caption">Yarpaq ağızcığı</text>`
         : `<path d="M219 233v14q0 8 9 8h199" fill="none" stroke="#537980" stroke-width="17"/>
         <path d="M219 233v14q0 8 9 8h199" fill="none" stroke="#a6d4d4" stroke-width="11"/>
-        <rect class="${active && tendency > 0 ? 'sci-cb-marker' : ''}" x="${bubbleX}" y="250" width="15" height="10" rx="5" fill="#fffde9" stroke="#7a8b79"/>
+        <rect data-marker="" x="${bubbleX}" y="250" width="15" height="10" rx="5" fill="#fffde9" stroke="#7a8b79"/>
         <path d="M261 267v7m15-7v4m15-4v7m15-7v4m15-4v7m15-7v4m15-4v7m15-7v4m15-4v7m15-7v4" stroke="#6b7264"/>
-        <text x="394" y="222" class="sci-cb-label">Hava qabarcığı</text><path d="M394 226l-13 8-${Math.max(3, 372 - bubbleX)} 13" fill="none" stroke="#73817a"/>`;
+        <text x="394" y="222" class="sci-cb-label">Hava qabarcığı</text><path data-pointer="" d="M394 226l-13 8-${Math.max(3, 372 - bubbleX)} 13" fill="none" stroke="#73817a"/>`;
     return {
         svg: `${setting()}<g transform="translate(76 133)" stroke="#6b8277"><rect x="-7" y="31" width="14" height="73" fill="#91a88e"/>
           <rect x="-28" y="102" width="56" height="7" rx="3" fill="#728f80"/>
-          <circle r="32" fill="#dce8db" stroke-width="3"/><g fill="#8eaaa0"><path d="M0-4q-21-7-12-20q10-7 12 20Zm4 5q15-18 24-4q4 12-24 4ZM-3 3q8 19-9 19q-12-3 9-19Z"/></g><circle r="5" fill="#6a847d"/></g>
+          <circle r="32" fill="#dce8db" stroke-width="3"/><g data-fan="" fill="#8eaaa0"><path d="M0-4q-21-7-12-20q10-7 12 20Zm4 5q15-18 24-4q4 12-24 4ZM-3 3q8 19-9 19q-12-3 9-19Z"/></g><circle r="5" fill="#6a847d"/></g>
           ${airPaths}<path d="M221 225q-3-73 34-118q19-24 33-49" fill="none" stroke="#547d53" stroke-width="6"/>
           ${leaf(232, 164, 1.07, -4)}${leaf(229, 165, -0.82, 59)}${leaf(248, 121, 1.15, 5)}${leaf(251, 116, -0.78, 73)}${leaf(272, 87, 0.8, 3)}${leaf(278, 76, 0.58, -47)}
           <path d="M197 206h45l-3 30h-39Z" fill="#ab927a" stroke="#7c735f" stroke-width="2"/>
           ${drops}${inset}<g class="sci-cb-caption" text-anchor="middle"><text x="87" y="302">Hava axını</text>
           <text x="303" y="302">${magnify ? "Yarpaqlı zoğ" : "Potometr"}</text></g>`,
+        animate(root) {
+            const fan = root.querySelector("[data-fan]");
+            const marker = root.querySelector("[data-marker]");
+            const pointer = root.querySelector("[data-pointer]");
+            const vapour = root.querySelectorAll("[data-vapour]");
+            return ({progress, elapsed, reducedMotion}) => {
+                if (!reducedMotion) fan.setAttribute("transform", `rotate(${elapsed * air * 2.6})`);
+                if (marker) {
+                    const x = 369 - tendency * 85 * progress;
+                    marker.setAttribute("x", x);
+                    pointer.setAttribute("d", `M394 226l-13 8-${Math.max(3, 372 - x)} 13`);
+                }
+                vapour.forEach((particle, i) => {
+                    const rise = (elapsed * 0.55 + i * 0.19) % 1;
+                    particle.setAttribute("transform", `translate(${rise * (3 + air / 8)} ${-rise * 16})`);
+                    particle.setAttribute("opacity", Math.min(1, progress * 9) * (1 - rise));
+                });
+            };
+        },
         results: [
             {label: "Buxar təzyiqi fərqi (25 °C)", value: deficit.toFixed(2).replace(".", ",") + " kPa"},
             {label: "Su itkisinin meyli", value: active ? level(tendency) : "Sınaq gözlənilir"},

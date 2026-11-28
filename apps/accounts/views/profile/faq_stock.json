@@ -1381,14 +1381,6 @@
       "sha256": "909d652b5712f06b54d25cf90e9ea7f8716aa61f9ed6f4aa50244d0dc482ddf0",
       "size": 15149
     },
-    "tour-tutor.mp4": {
-      "sha256": "7c0414d4174d10516eb37382c0f995ecf4ea46e40664d494f97d41f863995259",
-      "size": 9060524
-    },
-    "tour-tutor.vtt": {
-      "sha256": "baba54da3f89c61d2a79e991ac1917883718da27c58dd14a62ed69f7287419b9",
-      "size": 8113
-    },
     "tour-vice-dean.mp4": {
       "sha256": "6b394ea1fd6325f0b4a941faa3072e7eac59c270c419174894a5a0961ad226b9",
       "size": 11444036
@@ -1446,21 +1438,47 @@
       "size": 1461
     }
   },
+  "superseded_files": {
+    "tour-tutor.mp4": {
+      "sha256": "7c0414d4174d10516eb37382c0f995ecf4ea46e40664d494f97d41f863995259",
+      "size": 9060524
+    },
+    "tour-tutor.vtt": {
+      "sha256": "baba54da3f89c61d2a79e991ac1917883718da27c58dd14a62ed69f7287419b9",
+      "size": 8113
+    }
+  },
   "supplements": [
     {
-      "asset_id": 802833565,
+      "asset_id": 805096670,
       "encrypted": {
-        "sha256": "944faa141f448f0d4a30f5ec2f623fd9c2fc43d6876efb5822e263d3ac562627",
-        "size": 8018002
+        "sha256": "fac658e9bbef118f0681649128d3054181ba935166377bb571c5b6c0cf45060b",
+        "size": 26869842
       },
       "files": {
+        "cabinet-welcome.mp4": {
+          "sha256": "53111ab55a2e93d50af151e663481971f18685f29d4ddef0333d0a7c1edff1da",
+          "size": 215419
+        },
+        "cabinet-welcome.vtt": {
+          "sha256": "6db803ddaea51a6d4cf29308c957931e56b2d4281170c43d893e65cc83b1b8c8",
+          "size": 336
+        },
         "science-room.mp4": {
-          "sha256": "67fd6e0c90b0c48831e15bd6c7f178cbca4824981b4a93fb4e1a7475baf18b4d",
-          "size": 8007884
+          "sha256": "382a7012d899648e876af49d4f0bf214a6673a51cbe0efa6cfa9a2b599bd8ade",
+          "size": 12992833
         },
         "science-room.vtt": {
-          "sha256": "02002cc1feb39de1f96a9c2c2810c90cb10074b8d52e6b7fc0617261e426ef91",
-          "size": 2768
+          "sha256": "ce19be07f1d9237a8b8eeed2574aa175627129401a4e48c87a015fbb2667a0c0",
+          "size": 4516
+        },
+        "tour-tutor.mp4": {
+          "sha256": "6eb7a50745925bad31bc0132639a0240a583859e7b1bd5bfc15f7b6cfd88566b",
+          "size": 13634419
+        },
+        "tour-tutor.vtt": {
+          "sha256": "4712349a999567fb787676b87add75979fa42cd4464c2ad2e5ac384168b6e5ac",
+          "size": 11186
         }
       }
     }

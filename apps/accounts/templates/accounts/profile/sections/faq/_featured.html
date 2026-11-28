@@ -41,5 +41,5 @@
         <button type="button" class="faq-film__restart" data-film-begin>{% translate "Əvvəldən başlat" %}</button>
     </div>
     <p class="faq-film__error" data-film-error role="alert" hidden></p>
-    <noscript>{% for source in faq.featured.sources %}{% if source.key == faq.featured.playlist.0 %}<a href="{{ source.src }}">{% translate "Təlimat videosunu aç" %}</a>{% endif %}{% endfor %}</noscript>
+    <noscript>{% for source in faq.featured.sources %}{% if source.key == faq.featured.playlist.0 or faq.featured.playlist.0 == 'cabinet-welcome' and source.key == faq.featured.playlist.1 %}<p><a href="{{ source.src }}">{{ source.title }}</a></p>{% endif %}{% endfor %}</noscript>
 </section>

@@ -9,10 +9,11 @@ ACADEMIC = {
             "Avadanlıq rəfində aləti və varsa materialı seçin və ya masaya sürükləyin. Klaviatura ilə Tab "
             "düyməsini basıb rəfə keçin. Ox düymələri ilə seçimi dəyişin. Məsələn, pH təcrübəsində "
             "«Alma şirəsi»ni və ya «Limon şirəsi»ni seçə bilərsiniz.",
-            "Ölçü tənzimləyicilərini dəyişin və «Sınağı başlat» düyməsini basın. Sonra bir şərti dəyişib "
-            "yenidən sınaq aparın. «Son dörd sınağın müqayisəsi» cədvəlində son 4 sınağın avadanlığını, "
-            "şərtlərini və ölçülən nəticələrini yanaşı yoxlayın.",
-            "«Sınaqları və parametrləri sıfırla» düyməsi ilkin seçimi qaytarır və bu təcrübənin tarixçəsini "
+            "«Başlat» düyməsini basın. Fotoeffektdə işığın metal səthə çatmasını izləyin. «Fasilə» ilə "
+            "hərəkəti saxlayıb həmin andan davam edə bilərsiniz. Dalğa uzunluğunu dəyişib yeni sınaq aparın.",
+            "«Son dörd sınağın müqayisəsi» cədvəlində avadanlığı, şərtləri və ölçülən nəticələri "
+            "yanaşı yoxlayın. Eyni anda tək bir şərti dəyişmək nəticənin səbəbini görməyə kömək edir.",
+            "«Sıfırla» düyməsi ilkin seçimi qaytarır və bu təcrübənin tarixçəsini "
             "təmizləyir. Başqa mövzu üçün «Təcrübələrə qayıt» düyməsini seçin.",
         ),
         "elmi laboratoriya lab otağı təcrübə virtual otaq avadanlıq material rəf sınaq fizika kimya "

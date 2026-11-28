@@ -490,6 +490,13 @@
             }
             help.hidden = section === "faq";
             help.href = url.href;
+            var steps = document.querySelector("[data-cabinet-section-steps]");
+            if (steps) {
+                var topic = new URL(steps.href);
+                topic.searchParams.set("faq_topic", section);
+                steps.href = topic.href;
+                steps.hidden = help.hidden;
+            }
         }
 
         function setActiveSection(section, updateUrl) {

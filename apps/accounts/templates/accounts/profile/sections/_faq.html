@@ -18,6 +18,7 @@
         </div>
         <form method="get" action="{{ profile_base_url }}" role="search" class="ems-faq-search" data-faq-search>
             <input type="hidden" name="section" value="faq">
+            <input type="hidden" name="faq_topic" value="{{ faq.topic }}"{% if not faq.topic %} disabled{% endif %}>
             <label for="faq-query">{% translate "Hansı əməliyyatı etmək istəyirsiniz?" %}</label>
             <div class="ems-faq-search__row">
                 <span class="ems-faq-search__field"><i class="fas fa-magnifying-glass" aria-hidden="true"></i>

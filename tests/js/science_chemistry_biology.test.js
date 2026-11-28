@@ -48,7 +48,7 @@ test("carbon dioxide yield is limited by the smaller mole count and zero without
     assert.equal(read(scene(20, 1), "Miqdarı məhdudlaşdıran"), "Qida sodası");
     assert.equal(read(scene(20, 2), "Miqdarı məhdudlaşdıran"), "Sirkə turşusu");
     assert.equal(read(scene(20, 84.007 / 60.052), "Miqdarı məhdudlaşdıran"), "Hər ikisi tam sərf olunur");
-    assert.doesNotMatch(bubbles.render({runs: 0, vinegar: 20, soda: 1}).svg, /class="sci-cb-bubble"/);
+    assert.doesNotMatch(bubbles.render({runs: 0, vinegar: 20, soda: 1}).svg, /data-bubble=""/);
 });
 
 test("a dark tank or absent carbon source stops photosynthesis in the two-factor model", async () => {
@@ -62,7 +62,7 @@ test("a dark tank or absent carbon source stops photosynthesis in the two-factor
     assert.equal(rate(100, 100), "Yüksək");
     assert.equal(read(at(100, 20), "Modeldə məhdudlaşdıran"), "Həll olmuş CO₂");
     assert.equal(read(at(20, 100), "Modeldə məhdudlaşdıran"), "İşıq");
-    assert.doesNotMatch(at(80, 80, 0).svg, /class="sci-cb-bubble"/);
+    assert.doesNotMatch(at(80, 80, 0).svg, /data-oxygen=""/);
 });
 
 test("vapor pressure deficit at 25 °C depends on humidity and water loss can occur in still air", async () => {
@@ -94,5 +94,5 @@ test("each tool returns standalone, valid SVG at parameter extremes with text re
         }
     }
     const css = fs.readFileSync(path.join(directory, "chemistry-biology.css"), "utf8");
-    assert.match(css, /@media\s*\(prefers-reduced-motion:\s*no-preference\)/);
+    assert.doesNotMatch(css, /@keyframes/); // The shared, pausable clock owns all scene motion.
 });

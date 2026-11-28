@@ -134,26 +134,33 @@ def stream_hash(source):
     return result.hexdigest()
 
 
-def unpack(archive, stage, expected):
+def unpack(archive, stage, expected, superseded=None):
+    superseded = superseded or {}
+    archived = {**superseded, **expected}
     seen = set()
     with tarfile.open(archive, mode="r|") as stock:
         for item in stock:
             name = item.name
             if (
                 name in seen
-                or name not in expected
+                or name not in archived
                 or not item.isfile()
                 or not re.fullmatch(r"[a-z0-9_-]+\.(mp4|vtt)", name)
-                or item.size != expected[name]["size"]
+                or item.size != archived[name]["size"]
             ):
                 raise ValueError("Unexpected item in FAQ package")
-            with stock.extractfile(item) as source, (stage / name).open("xb") as destination:
-                shutil.copyfileobj(source, destination)
-            if not valid(stage / name, expected[name]):
-                raise ValueError("Invalid FAQ media digest")
-            (stage / name).chmod(0o444)
+            with stock.extractfile(item) as source:
+                if name in expected:
+                    path = stage / name
+                    with path.open("xb") as destination:
+                        shutil.copyfileobj(source, destination)
+                    if not valid(path, expected[name]):
+                        raise ValueError("Invalid FAQ media digest")
+                    path.chmod(0o444)
+                elif stream_hash(source) != superseded[name]["sha256"]:
+                    raise ValueError("Invalid superseded FAQ media digest")
             seen.add(name)
-    if seen != set(expected):
+    if seen != set(archived):
         raise ValueError("Incomplete FAQ package")
     (stage / ".gitkeep").touch()
 
@@ -204,7 +211,37 @@ def fetch_package(package, work, stage, fallback):
         env=env,
         check=True,
     )
-    unpack(archive, stage, package["files"])
+    unpack(archive, stage, package["files"], package.get("superseded_files"))
+
+
+def inventory(packages):
+    # Every historical member must have exactly one publishable owner in a later bundle.
+    names = set()
+    for package in reversed(packages):
+        files = package["files"]
+        superseded = package.get("superseded_files", {})
+        if names.intersection(files) or not names.issuperset(superseded):
+            raise ValueError("Invalid package inventory")
+        for members in (files, superseded):
+            for name, entry in members.items():
+                if (
+                    not re.fullmatch(r"[a-z0-9_-]+\.(mp4|vtt)", name)
+                    or type(entry["size"]) is not int
+                    or entry["size"] < 0
+                    or not re.fullmatch(r"[a-f0-9]{64}", entry["sha256"])
+                ):
+                    raise ValueError("Invalid package inventory")
+        names.update(files)
+    return names
+
+
+def working_space(package):
+    # Both the encrypted download and full decrypted tar exist during unpacking,
+    # including historical members that are verified without writing them into the stage.
+    entries = list(package["files"].values()) + list(package.get("superseded_files", {}).values())
+    tar_bytes = tarfile.RECORDSIZE + sum((1 + (entry["size"] + 511) // 512) * 512 for entry in entries)
+    encrypted = package["encrypted"]["size"]
+    return encrypted + max(encrypted, tar_bytes)
 
 
 def install(app_dir):
@@ -214,16 +251,11 @@ def install(app_dir):
     if target.is_symlink():
         raise ValueError("Invalid FAQ media directory")
     packages = [manifest, *manifest.get("supplements", [])]
-    expected_names = set()
+    expected_names = inventory(packages)
     missing = []
     reusable = []
     for package in packages:
         files = package["files"]
-        if expected_names.intersection(files) or not all(
-            re.fullmatch(r"[a-z0-9_-]+\.(mp4|vtt)", name) for name in files
-        ):
-            raise ValueError("Invalid package inventory")
-        expected_names.update(files)
         if all(valid(target / name, entry) for name, entry in files.items()):
             reusable.extend(files)
         else:
@@ -233,7 +265,7 @@ def install(app_dir):
         return
     # Intact bundles use hard links on the same filesystem. Only missing bundles need transfer space.
     new_bytes = sum(e["size"] for group in missing for e in group["files"].values())
-    working_bytes = max((2 * group["encrypted"]["size"] for group in missing), default=0)
+    working_bytes = max((working_space(group) for group in missing), default=0)
     if shutil.disk_usage(target.parent).free < new_bytes + working_bytes + 16 * 1024 * 1024:
         raise RuntimeError("Not enough disk space to stage the verified FAQ update")
     with tempfile.TemporaryDirectory(prefix=".faq-install-", dir=target.parent) as workdir:

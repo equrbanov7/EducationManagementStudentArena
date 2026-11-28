@@ -4,7 +4,8 @@ function bounded(raw, low, high, fallback) {
     const n = Number(raw);
     return Number.isFinite(n) && raw != null ? Math.min(high, Math.max(low, n)) : fallback;
 }
-const fmt = (n, digits = 2) => n.toLocaleString("az-AZ", { maximumFractionDigits: digits });
+const formats = [0, 1, 2, 3].map(maximumFractionDigits => new Intl.NumberFormat("az-AZ", {maximumFractionDigits}));
+const fmt = (number, digits = 2) => formats[digits].format(number);
 function txt(x, y, caption, size = 13, color = "#354e55", anchor = "start") {
     return `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" text-anchor="${anchor}" font-family="system-ui,sans-serif">${caption}</text>`;
 }
@@ -37,12 +38,8 @@ function linear(state) {
     }
     const root = m === 0 ? null : -b / m;
     const rootText = root !== null ? fmt(root) : b === 0 ? "Bütün həqiqi ədədlər" : "Kəsişmir";
-    const pulse =
-        state.runs > 0 && !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-            ? `<animate attributeName="r" values="5;8;5" dur=".8s" repeatCount="2"/>`
-            : "";
     const point = (xv, yv, color) =>
-        `<circle cx="${X(xv)}" cy="${Y(yv)}" r="5" fill="${color}" stroke="#f9faf2" stroke-width="2">${pulse}</circle>`;
+        `<circle cx="${X(xv)}" cy="${Y(yv)}" r="5" fill="${color}" stroke="#f9faf2" stroke-width="2"/>`;
     const deltaMarkup = `<path d="M${X(x)} ${Y(y)}h${unit}v${(-m * unit) / yStep}" stroke="#b0653c" stroke-dasharray="4 3" fill="none" stroke-width="2"/>
         ${point(x, y, "#98552e")}${point(x + 1, y + m, "#98552e")}`;
     const interceptMarkup =
@@ -57,7 +54,9 @@ function linear(state) {
         ${grid.join("")}<path d="M55 ${y0}h303m-4-3l4 3-4 3M${x0} 267V59m-3 4l3-4 3 4" fill="none" stroke="#66807c" stroke-width="1.5"/>
         ${txt(364, y0 + 5, "x", 13)}${txt(x0 + 8, 68, "y", 13)}
         <g clip-path="url(#math-graph-area)"><path d="M${X(-xLimit)} ${Y(-xLimit * m + b)}L${X(xLimit)} ${Y(xLimit * m + b)}" stroke="#197f78" stroke-width="3.5" fill="none"/>
-        ${pairs ? deltaMarkup : interceptMarkup}</g>
+        ${pairs ? deltaMarkup : interceptMarkup}
+        <g data-graph-cursor="" opacity="0"><circle r="9" fill="#fff4ce" fill-opacity=".75" stroke="#9b601f" stroke-width="2"/>
+        <circle r="3" fill="#9b601f"/></g></g>
         <rect x="391" y="63" width="224" height="90" rx="9" fill="#294d4c"/>
         ${txt(408, 89, "FUNKSİYA", 11, "#c1d8cb")}${txt(408, 129, equation, 25, "#f4f7e6")}
         ${txt(395, 186, pairs ? "Seçilən nöqtələr" : "Oxlarla kəsişmə", 13)}
@@ -67,6 +66,16 @@ function linear(state) {
         ${txt(32, 323, `Bir şaquli bölgü · ${fmt(yStep)} vahid`, 13)}${txt(607, 323, "y = mx + b", 15, "#386864", "end")}`;
     return {
         svg,
+        animate(svgRoot) {
+            const cursor = svgRoot.querySelector("[data-graph-cursor]");
+            // Trace the unit step or the visible piece between axis intercepts.
+            const end = root === null || root === 0 ? xLimit : Math.max(-xLimit, Math.min(xLimit, root));
+            return ({progress}) => {
+                const sampleX = pairs ? x + progress : end * progress;
+                cursor.setAttribute("opacity", 1);
+                cursor.setAttribute("transform", `translate(${X(sampleX)} ${Y(m * sampleX + b)})`);
+            };
+        },
         results: [
             { label: "Meyl əmsalı", value: fmt(m) },
             { label: "Seçilən nöqtədə y", value: fmt(y) },
@@ -144,11 +153,13 @@ function probability(state) {
     const target = dice ? 5 : 0;
     const counts = Array(sides).fill(0);
     const next = generator((Math.imul(runs, 2654435761) ^ (dice ? 0x973aac11 : 0x5cb49f63)) >>> 0);
+    const draws = [];
     let last = 0;
     if (runs) {
         for (let i = 0; i < n; i++) {
             last = Math.floor(next() * sides);
             counts[last]++;
+            draws.push(last);
         }
     }
     const expected = n / sides;
@@ -161,8 +172,8 @@ function probability(state) {
             const x = 248 + (i + 0.5) * step,
                 h = count * scale;
             const w = Math.min(55, step * 0.52);
-            return `<rect x="${x - w / 2}" y="${baseline - h}" width="${w}" height="${h}" rx="3" fill="${i === target ? "#217d74" : "#90ad9f"}"/>
-            ${runs ? txt(x, baseline - h - 8, String(count), 13, "#34584f", "middle") : ""}${txt(x, 264, labels[i], 13, "#50665d", "middle")}`;
+            return `<g data-category=""><rect x="${x - w / 2}" y="${baseline - h}" width="${w}" height="${h}" rx="3" fill="${i === target ? "#217d74" : "#90ad9f"}"/>
+            ${runs ? txt(x, baseline - h - 8, String(count), 13, "#34584f", "middle") : ""}</g>${txt(x, 264, labels[i], 13, "#50665d", "middle")}`;
         })
         .join("");
     const yExpected = baseline - expected * scale;
@@ -170,9 +181,10 @@ function probability(state) {
     const svg = `<rect width="640" height="340" rx="12" fill="#f7f5eb"/>${txt(31, 35, "TƏSADÜFİ SINAQ", 12)}
         <rect x="24" y="58" width="162" height="217" rx="12" fill="#e6ecdf"/>
         ${txt(105, 87, dice ? "Altıüzlü zər" : "Sikkə", 15, "#375449", "middle")}
-        ${dice ? die(runs ? last + 1 : 6) : coin(runs ? last : 0)}
+        ${Array.from({length: sides}, (_, i) =>
+            `<g data-face="" opacity="${i === (runs ? last : dice ? 5 : 0) ? 1 : 0}">${dice ? die(i + 1) : coin(i)}</g>`).join("")}
         ${txt(105, 226, runs ? "Son atış" : "Sınaq aləti", 12, "#506a5d", "middle")}
-        ${runs ? txt(105, 252, labels[last], 19, "#334f43", "middle") : ""}
+        <g data-last="">${txt(105, 252, runs ? labels[last] : "", 19, "#334f43", "middle")}</g>
         ${txt(228, 78, "Nəticələrin sayı", 17)}
         <path d="M247 102v141h313" stroke="#91a399" fill="none"/>
         ${txt(237, 247, "0", 11, "#567065", "end")}
@@ -180,9 +192,48 @@ function probability(state) {
         ${txt(566, yExpected + 4, fmt(expected, 1), 12, "#805e37")}
         <path d="M32 297h577" stroke="#c4d0bf"/>
         <path d="M34 318h26" stroke="#a8773e" stroke-width="2" stroke-dasharray="5 4"/>
-        ${txt(69, 323, "Hər nəticənin gözlənilən sayı", 13)}${txt(608, 323, `${fmt(n, 0)} atış`, 15, "#39675a", "end")}`;
+        ${txt(69, 323, "Hər nəticənin gözlənilən sayı", 13)}<g data-draw-count="">${txt(608, 323, `${fmt(n, 0)} atış`, 15, "#39675a", "end")}</g>`;
     return {
         svg,
+        animate(svgRoot) {
+            const bars = Array.from(svgRoot.querySelectorAll("[data-category]"), group => ({
+                rect: group.querySelector("rect"), label: group.querySelector("text")
+            }));
+            const faces = svgRoot.querySelectorAll("[data-face]");
+            const lastLabel = svgRoot.querySelector("[data-last] text");
+            const countLabel = svgRoot.querySelector("[data-draw-count] text");
+            const partial = Array(sides).fill(0);
+            let position = -1;
+            return ({progress}) => {
+                const count = Math.floor(progress * draws.length);
+                if (count === position) return;
+                if (count < position) { partial.fill(0); position = 0; }
+                for (let i = Math.max(0, position); i < count; i++) partial[draws[i]]++;
+                position = count;
+                const current = draws[count - 1];
+                faces.forEach((face, i) => face.setAttribute("opacity", i === current ? 1 : 0));
+                lastLabel.textContent = labels[current] ?? "—";
+                countLabel.textContent = `${count} / ${n} atış`;
+                bars.forEach(({rect, label}, i) => {
+                    const height = partial[i] * scale;
+                    rect.setAttribute("y", baseline - height);
+                    rect.setAttribute("height", height);
+                    if (label) {
+                        label.setAttribute("y", baseline - height - 8);
+                        label.textContent = partial[i];
+                    }
+                });
+                return {
+                    results: [
+                        {label: dice ? "6 düşməsi ehtimalı" : "Gerb düşməsi ehtimalı", value: `1/${sides}`},
+                        {label: "Gözlənilən say", value: fmt(expected, 2)},
+                        {label: "Müşahidə edilən say", value: String(partial[target])},
+                        {label: "Nisbi tezlik", value: count ? `${fmt(100 * partial[target] / count, 1)} %` : "—"}
+                    ],
+                    explanation: `${n} atışdan ${count}-i tamamlanıb. ${dice ? "6" : "Gerb"} ${partial[target]} dəfə düşüb.`
+                };
+            };
+        },
         results: [
             { label: dice ? "6 düşməsi ehtimalı" : "Gerb düşməsi ehtimalı", value: dice ? "1/6" : "1/2" },
             { label: "Gözlənilən say", value: fmt(expected, 2) },

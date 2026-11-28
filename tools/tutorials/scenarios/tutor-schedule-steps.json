@@ -1,0 +1,110 @@
+[
+  {
+    "title": "Cədvəl idarəetməsi",
+    "text": "Cədvəl idarəetməsini açın. Burada tyutor ona təyin edilmiş qrupların dərs cədvəlini qura və dəyişə bilər.",
+    "before": "grid",
+    "after": "grid"
+  },
+  {
+    "title": "Tədris ili və semestr",
+    "text": "Əvvəl tədris ilini və semestri yoxlayın. Görünüş sahəsində qrup cədvəlini seçin.",
+    "before": "year",
+    "after": "view"
+  },
+  {
+    "title": "Qrupu tapmaq",
+    "text": "Qrup siyahısını açın və qrupun adını yazın. Nümunə qrupunu seçdikdə onun həftəlik cədvəli açılır.",
+    "before": "group-menu",
+    "after": "group-result"
+  },
+  {
+    "title": "Boş xanaya dərs əlavə etmək",
+    "text": "Sətirlər dərs saatlarını, sütunlar günləri göstərir. Bazar ertəsi birinci dərs saatının boş xanasında üstəgəl işarəsinə basın.",
+    "before": "add-cell",
+    "after": "opened"
+  },
+  {
+    "title": "Jurnal sahibini seçmək",
+    "text": "Müəllim sahəsində jurnalın sahibini seçin. Siyahı uzundursa, adını axtarışa yazın.",
+    "before": "teacher-menu",
+    "after": "teacher"
+  },
+  {
+    "title": "Müəllimin yükündən fənn seçmək",
+    "text": "Fənn siyahısı müəllimin dərs yükünə və fənn açılışlarına uyğun yenilənir. Burada İnformasiya sistemlərinə giriş fənnini seçirik.",
+    "before": "subject-menu",
+    "after": "subject"
+  },
+  {
+    "title": "Dərsi aparan müəllim",
+    "text": "Dərsi jurnal sahibi aparacaqsa, bu seçimi saxlayın. Başqa müəllim dərsi aparırsa, həmin müəllimi sistemin təklif etdiyi siyahıdan seçin.",
+    "before": "slot-teacher",
+    "after": "slot-teacher"
+  },
+  {
+    "title": "Dərs növü və həftə",
+    "text": "Dərs növündən seminarı seçirik. Həftə sahəsində hər həftə, yalnız üst və ya yalnız alt həftə seçilə bilər. Bu dərs hər həftə keçiriləcək.",
+    "before": "kind",
+    "after": "week"
+  },
+  {
+    "title": "Gün, saat və otaq",
+    "text": "Gün və saat basdığınız xanadan götürülür. Uyğundursa saxlayın və auditoriyanı göstərin. Nümunədə iki yüz birinci otağı yazırıq.",
+    "before": "time",
+    "after": "room"
+  },
+  {
+    "title": "Toqquşmanı yoxlamaq",
+    "text": "Yazmazdan əvvəl toqquşma yoxlamasına baxın. Bu vaxtda dərsi yerləşdirmək mümkündür və sistem yaşıl nəticə göstərir.",
+    "before": "check",
+    "after": "check"
+  },
+  {
+    "title": "Cədvələ yazmaq və təsdiqləmək",
+    "text": "Cədvələ yaz düyməsinə basın. Təsdiq pəncərəsində qrupun, fənnin və vaxtın düzgünlüyünü yoxlayıb əməliyyatı təsdiqləyin.",
+    "before": "save",
+    "after": "confirm"
+  },
+  {
+    "title": "Yazılmış dərsi tapmaq",
+    "text": "Seminar bazar ertəsinin birinci dərs saatında göründü. Dərsin kartını açdıqda əvvəl seçdiyiniz məlumatları görə bilərsiniz.",
+    "before": "result",
+    "after": "card"
+  },
+  {
+    "title": "Mövcud dərsi redaktə etmək",
+    "text": "Otağı dəyişmək üçün mövcud kartı açın. Otaq sahəsinə yeni auditoriyanı yazın və dəyişikliyi təsdiqləyin.",
+    "before": "edit-room",
+    "after": "edit-confirm"
+  },
+  {
+    "title": "Dərsin yerini dəyişmək",
+    "text": "Dərsin gününü dəyişmək üçün kartı başqa xanaya sürüşdürün. Klaviatura ilə də kartı seçib M düyməsini, istiqamət oxunu, sonra Enter düyməsini basa bilərsiniz.",
+    "before": "move-start",
+    "after": "move-pick"
+  },
+  {
+    "title": "Köçürməni təsdiqləmək",
+    "text": "Burada seminarı çərşənbə axşamının birinci saatına keçiririk. Yeni vaxtı və yoxlamanın nəticəsini nəzərdən keçirin, sonra Köçür düyməsinə basın.",
+    "before": "move-confirm",
+    "after": "moved"
+  },
+  {
+    "title": "Toqquşma zamanı nə etməli?",
+    "text": "Eyni qrupa həmin saatda ikinci dərs yazmaq istədikdə sistem toqquşmanı göstərir. Səbəbi oxuyun və boş vaxt seçin.",
+    "before": "conflict",
+    "after": "conflict-msg"
+  },
+  {
+    "title": "Boş vaxta keçmək",
+    "text": "Başqa gün və saat seçdikdə sistem yenidən yoxlayır. Bu nümunədə xəbərdarlıq aradan qalxdı. Dərsi yerləşdirmək istəyirsinizsə, yenidən təsdiqləyin.",
+    "before": "recover-time",
+    "after": "recover"
+  },
+  {
+    "title": "Qrup cədvəlini Excel-ə yükləmək",
+    "text": "Seçdiyiniz qrupun son cədvəlini saxlamaq üçün Qrupun cədvəlini yüklə düyməsinə basın. Fayl Excel formatında endirilir.",
+    "before": "export",
+    "after": "export"
+  }
+]

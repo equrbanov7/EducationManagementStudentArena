@@ -1,0 +1,17 @@
+[
+  {
+    "key": "cabinet-welcome",
+    "title": "Şəxsi kabinetinizə xoş gəlmisiniz",
+    "topic": "Qərbi Kaspi Universiteti",
+    "scenes": [
+      {
+        "chapter": "Salamlaşma",
+        "text": "Salam! Şəxsi kabinetinizin video təlimatına xoş gəlmisiniz."
+      },
+      {
+        "chapter": "Təlimatı necə izləyim?",
+        "text": "Təlimatı əvvəldən sona izləyə bilərsiniz. Konkret sualınız varsa, mövzunu axtarın və videoda həmin hissəyə keçin."
+      }
+    ]
+  }
+]

@@ -20,6 +20,14 @@ brew install ffmpeg    # libx264 + aac
 Klonda demo hesablar: `video.muellim` (Leyla Həsənova, müəllim) və `video.rim`
 (Rəşad Məmmədov, RİM əməkdaşı). Parol yalnız mühit dəyişənində verilir.
 
+Tyutorun tam kabinet videosu üçün lokal çəkiliş serverində `/preview/tutor` keçidini
+sintetik tyutor hesabının sessiyasına bağlayın. QA klonundakı `video.tyutor` hesabı
+`rollar` rejimində ixtisasa təyin edilir. Çəkiliş üçün həmin hesabın əhatəsində
+yalnız uydurma məlumatlar olan qrup və semestr seçin. «Cədvəl idarəetməsi»
+bölməsində dərs əlavə etmək üçün «+» düyməsini
+və ya redaktə edilə bilən dərs kartını yoxlayın. Yalnız tyutor çəkilişini yeniləmək üçün
+`node role_tours/capture.cjs "$LOCAL_BASE" "$SESSIONS" "$CAPTURES" tutor` işlədin.
+
 ## İşlətmə
 
 ```bash

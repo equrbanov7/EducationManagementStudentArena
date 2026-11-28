@@ -123184,3 +123184,49 @@ msgstr "In video"
 
 msgid "Kabinet videosunda bu sualın yerindən izlə"
 msgstr "Watch this question in the dashboard video"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Fasilə"
+msgstr "Pause"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Davam et"
+msgstr "Resume"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Hazırdır"
+msgstr "Ready"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Fasilədə"
+msgstr "Paused"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Tamamlanıb"
+msgstr "Completed"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Sınağın gedişi"
+msgstr "Experiment progress"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Parametrlər"
+msgstr "Parameters"
+
+msgid "Addım-addım izah"
+msgstr "Step-by-step guide"
+
+msgid "Bu bölmənin təlimatları"
+msgstr "Guides for this section"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Sxemi böyüt"
+msgstr "Enlarge diagram"

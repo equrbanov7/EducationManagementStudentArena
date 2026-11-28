@@ -31,6 +31,11 @@ function buildFaq(root, target, role, lessonPaths) {
     const videos = new Set(model.guides.map(g => g.video));
     model.media = Object.fromEntries(Object.entries(model.media).filter(([name]) => videos.has(name)));
     for (const guide of model.guides) {
+      if (guide.tourLinks) {
+        const local = guide.tourLinks[role];
+        if (local && lessonPaths.has(local.lesson)) guide.tourLinks = {[role]:local};
+        else delete guide.tourLinks;
+      }
       if (!lessonPaths.has(guide.long)) {delete guide.long; delete guide.longStart;}
     }
     for (const media of Object.values(model.media)) {
@@ -67,7 +72,9 @@ function buildFaq(root, target, role, lessonPaths) {
   }
   fs.writeFileSync(manifest, JSON.stringify([...copies]));
 
-  const template = fs.readFileSync(path.join(root, "lib", "faq-offline.html"), "utf8");
+  const playback = fs.readFileSync(path.join(root, "lib", "offline-video.js"), "utf8");
+  const template = fs.readFileSync(path.join(root, "lib", "faq-offline.html"), "utf8")
+    .replace("/* __OFFLINE_VIDEO__ */", () => playback);
   const data = JSON.stringify(model).replace(/</g, "\\u003c");
   fs.writeFileSync(page, template.replace("__MODEL__", () => data));
   return true;
