@@ -20,13 +20,16 @@ brew install ffmpeg    # libx264 + aac
 Klonda demo hesablar: `video.muellim` (Leyla Həsənova, müəllim) və `video.rim`
 (Rəşad Məmmədov, RİM əməkdaşı). Parol yalnız mühit dəyişənində verilir.
 
-Tyutorun tam kabinet videosu üçün lokal çəkiliş serverində `/preview/tutor` keçidini
-sintetik tyutor hesabının sessiyasına bağlayın. QA klonundakı `video.tyutor` hesabı
-`rollar` rejimində ixtisasa təyin edilir. Çəkiliş üçün həmin hesabın əhatəsində
-yalnız uydurma məlumatlar olan qrup və semestr seçin. «Cədvəl idarəetməsi»
-bölməsində dərs əlavə etmək üçün «+» düyməsini
-və ya redaktə edilə bilən dərs kartını yoxlayın. Yalnız tyutor çəkilişini yeniləmək üçün
-`node role_tours/capture.cjs "$LOCAL_BASE" "$SESSIONS" "$CAPTURES" tutor` işlədin.
+Tyutorun cədvəl çəkilişi üçün ayrıca lokal sınaq bazasında `/preview/tutor` keçidini
+`faq.tutor` hesabına bağlayın. Hesabı `Nümunə-26` qrupuna təyin edin. Semestrdə
+qrupun cədvəli boş olmalı, `Müəllim Nümunə` üçün `FAQ-NUM101 — İnformasiya
+sistemlərinə giriş` açılışı mövcud olmalıdır. Çəkiliş real interfeysdə dərs yazır,
+otağı dəyişir, kartı köçürür, toqquşmanı yoxlayır və Excel faylını endirir.
+Təkrar çəkilişi sınaq bazasının təmiz nüsxəsində başladın.
+
+1. `tools/tutorials` qovluğunda `node role_tours/capture.cjs "$LOCAL_BASE" "$SESSIONS" "$CAPTURES" tutor` işlədin.
+2. Reponun kökündə `python -m tools.tutorials.role_tours.render "$CAPTURES" "$VOICE_CACHE" --roles tutor` işlədin.
+3. `tools/tutorials/out` daxilində üç master yaranır. `tour-tutor` tam kabineti və cədvəlin 17 redaktə addımını göstərir. `tutor-schedule-editor` eyni addımları sıfırdan başlayan vaxtlarla təqdim edir. `tutor-schedule-excel` ayrıca ixrac əməliyyatını göstərir. Hər master öz MP4, SRT, VTT və fəsil metadata fayllarını saxlayır. Excel videosunun yayımı `faq_export_schedule` icazəsinə bağlıdır.
 
 ## İşlətmə
 

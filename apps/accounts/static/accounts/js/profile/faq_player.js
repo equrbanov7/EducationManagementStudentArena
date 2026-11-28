@@ -175,7 +175,8 @@
             if (!target) return null;
             const key = explicitTime ? target.source : target.key;
             if (!this.sources.has(key)) return null;
-            const start = Number(explicitTime ? explicitTime.start : target.start);
+            let start = Number(explicitTime ? explicitTime.start : target.start);
+            if (explicitTime && target.excerptEnd != null) start = Math.round((target.start + start) * 1000) / 1000;
             return {key, start, stamp: formatTime((this.offsets.get(key) || 0) + start)};
         }
 
@@ -192,8 +193,15 @@
             const source = this.sources.get(target?.source);
             if (!source) return;
             this.root.querySelector("[data-film-drawer]").open = true;
-            this.elements.filter.value = source.title;
-            this.filter();
+            if (target.excerptEnd != null) {
+                this.filtered = this.byStart.get(source.key).filter(row => row.start >= target.start && row.start < target.excerptEnd);
+                this.elements.filter.value = this.filtered[0]?.title || "";
+                this.page = 0;
+                this.drawPage();
+            } else {
+                this.elements.filter.value = source.title;
+                this.filter();
+            }
             this.root.scrollIntoView?.({block: "start"});
             this.elements.filter.focus({preventScroll: true});
             this.elements.filter.select();

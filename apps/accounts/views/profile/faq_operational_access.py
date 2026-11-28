@@ -29,6 +29,7 @@ from ...services.hr_analytics.policy import resolve_actor as hr_actor
 from ...services.intake.policy import can_import, can_import_staff
 from ...services.password_reset_admin import PasswordResetError, operator_for
 from ...services.people.permissions import resolve_actor as people_actor
+from ...services.view_as import MODE_FULL
 from .._helpers.rbac import _collect_actor_permissions
 from ..group_lead import can_manage_group_leads
 
@@ -269,6 +270,10 @@ def operational_capabilities(request, capabilities, required=None):
         result["faq_view_survey_results"] = can_view_results(user, org, request=request)
     result = {key: value for key, value in result.items() if key in wanted}
     if getattr(request, "is_view_as", False):
-        read_only = {"faq_view_own_workload", "faq_view_survey_results"}
-        return {key: value and key in read_only for key, value in result.items()}
+        previewable = {"faq_view_own_workload", "faq_view_survey_results"}
+        # Full control permits editing the target's scoped schedule. XLSX downloads
+        # remain unavailable in every preview, just as in schedule_download.download.
+        if getattr(request, "view_as_mode", None) == MODE_FULL:
+            previewable.add("faq_manage_schedule")
+        return {key: value and key in previewable for key, value in result.items()}
     return result

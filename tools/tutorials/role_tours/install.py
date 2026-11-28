@@ -14,6 +14,8 @@ PROFILE = ROOT / "apps/accounts/views/profile"
 MEDIA = ROOT / "apps/accounts/guide_media"
 
 ADDITIONAL = {
+    "tutor-schedule-editor": "tutor-schedule-editor",
+    "tutor-schedule-excel": "tutor-schedule-excel",
     "laborant-journal": "L01-01-laborant-jurnal",
     "laborant-department": "L01-02-laborant-kafedra",
     "laborant-components": "L01-03-laborant-komponentler",
@@ -42,6 +44,8 @@ def required_flags(role, sections, model, example, chapters):
         if guide["key"] in permitted and (guide.get("section") in candidate_sections or guide["key"] in linked)
         for flag in guide.get("flags", ())
         if not flag.startswith("tour_member_")
+        # The tutor export is its own file, even though it shares the editor section.
+        if role != "tutor" or flag != "faq_export_schedule"
     }
     # Preserve capability-dependent panels and actions within shared sections.
     # These were recorded in the reference account with the listed capabilities.
@@ -84,7 +88,7 @@ def main():
         for chapter in master["chapters"]:
             seconds = int(chapter["start"])
             chapters.append({**chapter, "time": f"{seconds // 60}:{seconds % 60:02d}"})
-            if chapter.get("menu"):
+            if key in sources and chapter.get("menu"):
                 role = key.removeprefix("tour-").replace("-", "_")
                 tours[role]["sections"][chapter["section"]] = chapter["title"]
                 related = linked_lessons(role, chapter, model)

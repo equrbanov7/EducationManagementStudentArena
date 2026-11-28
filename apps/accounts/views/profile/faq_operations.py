@@ -3,6 +3,36 @@
 # key, question, area, section (if any), action label, video, steps, aliases, capability flags.
 OPERATIONS = (
     (
+        "tutor-schedule-editor",
+        "Tyutor kimi qrupun cədvəlini addım-addım necə qurum və dəyişdirim?",
+        "Cədvəl idarəetməsi",
+        "schedule-manage",
+        "Cədvəl idarəetməsini aç",
+        "tutor-schedule-editor",
+        (
+            "Tədris dövrünü və idarə etdiyiniz qrupu seçin. Əlavə edəcəyiniz dərsin gününü və saatını həftəlik cədvəldə tapın.",
+            "Boş xananı açın. Jurnal sahibini, ona aid fənni, dərsi aparan müəllimi, dərs növünü, həftəni və auditoriyanı seçin.",
+            "Toqquşma yoxlamasını oxuyun. Vaxt uyğundursa, dərsi cədvələ yazıb təsdiqləyin və kartı yenidən açın.",
+            "Auditoriyanı dəyişmək üçün kartı redaktə edin. Vaxtı dəyişmək üçün kartı yeni xanaya köçürün və dəyişiklikləri təsdiqləyin. Toqquşma varsa, başqa uyğun xana seçin.",
+        ),
+        "tyutor cədvəl tərtibatı qrup otaq dərs yazmaq redaktə köçürmə toqquşma",
+        ("tour_member_tutor", "can_manage_schedule", "faq_manage_schedule"),
+    ),
+    (
+        "tutor-schedule-excel",
+        "Tyutor kimi seçdiyim qrupun cədvəlini Excel-də necə açım?",
+        "Cədvəli Excel-ə çıxarmaq",
+        "schedule-manage",
+        "Cədvəl idarəetməsini aç",
+        "tutor-schedule-excel",
+        (
+            "Öz kabinetinizdə «Cədvəl idarəetməsi»ni açın və istədiyiniz dövrü və qrupu seçin.",
+            "Excel düyməsini basın. Endirilən faylı açıb qrupun adını, günləri və dərs saatlarını yoxlayın.",
+        ),
+        "tyutor excel xlsx endirmək qrup dərs cədvəli",
+        ("tour_member_tutor", "can_manage_schedule", "faq_export_schedule"),
+    ),
+    (
         "schedule-excel-personal",
         "Öz dərs cədvəlimi Excel faylı kimi necə yükləyim?",
         "Dərs cədvəli",

@@ -105,6 +105,7 @@
     "title": "Qrup cədvəlini Excel-ə yükləmək",
     "text": "Seçdiyiniz qrupun son cədvəlini saxlamaq üçün Qrupun cədvəlini yüklə düyməsinə basın. Fayl Excel formatında endirilir.",
     "before": "export",
-    "after": "export"
+    "after": "export",
+    "permission": "faq_export_schedule"
   }
 ]

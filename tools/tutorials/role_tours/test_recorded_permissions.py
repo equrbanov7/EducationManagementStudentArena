@@ -4,7 +4,7 @@ import unittest
 
 from tools.tutorials.role_tours.recorded_permissions import chapter_flags, require_tutor_editor
 from tools.tutorials.role_tours.scenes import role_scenes
-from tools.tutorials.role_tours.tutor_schedule import schedule_steps, schedule_titles
+from tools.tutorials.role_tours.tutor_schedule import schedule_steps, schedule_titles, supplemental_lessons
 
 
 def chapter(section, *labels):
@@ -30,6 +30,16 @@ class RecordedPermissionsTests(unittest.TestCase):
         self.assertEqual(chapter_flags(scenes), {"faq_manage_schedule"})
         with self.assertRaisesRegex(ValueError, "Tyutor"):
             require_tutor_editor("tutor", scenes[:-1])
+        self.assertEqual(len(scenes), 17)
+        focused, excel = supplemental_lessons(scenes, records)
+        self.assertEqual(focused[0], scenes)
+        self.assertEqual(len(excel[0]), 1)
+        self.assertEqual(excel[1]["name"], "tutor-schedule-excel")
+        self.assertNotIn(excel[0][0]["title"], schedule_titles())
+        incomplete = [{**records[0], "scheduleFrames": sorted(frames - {"export"})}]
+        self.assertEqual(role_scenes("tutor", incomplete, [], example=example), scenes)
+        with self.assertRaisesRegex(ValueError, "Excel"):
+            supplemental_lessons(scenes, incomplete)
         restricted = role_scenes("tutor", records, [], example={**example, "capabilities": []})
         with self.assertRaisesRegex(ValueError, "Tyutor"):
             require_tutor_editor("tutor", restricted)

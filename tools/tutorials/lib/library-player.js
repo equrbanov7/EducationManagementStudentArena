@@ -31,8 +31,10 @@ function renderList() {
 function selectLesson(i,auto,point=null){
   selected=i;const l=lessons[i];
   if(playback) playback.close();
+  const continuation=l.id==="tour-tutor" ? lessons.findIndex(x=>x.id==="tutor-schedule-excel") : -1;
+  const next=continuation>=0 ? continuation : i+1;
   playback=offlineVideo(video,l,l.id.startsWith("tour-") ? welcome : null,
-    ()=>selected+1<lessons.length && selectLesson(selected+1,true));
+    ()=>next<lessons.length && selectLesson(next,true));
   if(point===null) playback.begin(auto);
   else playback.chapter(point,auto);
   document.getElementById("sec").textContent=l.audience+" · "+l.section+" · "+l.order;
@@ -59,6 +61,11 @@ function selectLesson(i,auto,point=null){
       row.append(related);
     }
     chapters.append(row);
+  }
+  if(continuation>=0) {
+    const more=document.createElement("div");
+    more.append(button(lessons[continuation].title,()=>selectLesson(continuation,true)));
+    chapters.append(more);
   }
   try{localStorage.setItem("emsTutLast:"+location.pathname,String(i));}catch(_){}
   renderList();

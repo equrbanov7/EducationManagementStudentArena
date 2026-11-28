@@ -79,6 +79,38 @@ class ProgramChapterTests(SimpleTestCase):
         self.assertEqual(player["targets"]["exam-pin"]["start"], 14)
         self.assertEqual(player["targets"]["quiz-start"]["start"], 15)
 
+    def test_tutor_editor_uses_matching_full_tour_or_focused_clip_with_its_own_chapters(self):
+        editor = BUILTIN_BY_KEY["tutor-schedule-editor"]
+        tour = BUILTIN_BY_KEY["tour-tutor"]
+        full = for_role("tutor")["featured"]
+        self.assertNotIn(editor.key, full["playlist"])
+        target = full["targets"][editor.key]
+        self.assertEqual(target, {"key": tour.key, "source": tour.key, "start": 165.533, "excerptEnd": 323.233})
+        embedded = [c for c in tour.chapters if target["start"] <= c["start"] < target["excerptEnd"]]
+        self.assertEqual(len(embedded), 17)
+        self.assertEqual(
+            [(c["title"], round(c["start"] - target["start"], 3)) for c in embedded],
+            [(c["title"], c["start"]) for c in editor.chapters],
+        )
+        partial = for_role("tutor", missing_section="org-kafedras")["featured"]
+        self.assertNotIn(tour.key, partial["targets"])
+        self.assertIn(editor.key, partial["playlist"])
+        for alias in ("section-schedule-manage", "schedule-admin"):
+            self.assertEqual(partial["targets"][alias]["key"], editor.key)
+            self.assertNotEqual(partial["targets"][alias]["source"], editor.key)
+        self.assertNotIn(editor.key, for_role("telebe")["featured"]["targets"])
+
+    def test_replaced_tutor_chapter_tracks_are_kept_separate(self):
+        editor = BUILTIN_BY_KEY["tutor-schedule-editor"]
+        tour = BUILTIN_BY_KEY["tour-tutor"]
+        for replaced in (tour, editor):
+            with self.subTest(key=replaced.key):
+                custom = TenantGuide(**asdict(replaced), chapter_rows=({"start": 0, "title": "Yerli təlimat"},))
+                guides = [custom if g is replaced else g for g in (tour, editor)]
+                full = featured_player(guides, ["tutor"], "")
+                self.assertEqual(full["playlist"], [tour.key, editor.key])
+                self.assertEqual(full["targets"][editor.key], {"key": editor.key, "source": editor.key, "start": 0})
+
     def test_revoked_operation_without_a_sidebar_change_rejects_the_whole_video(self):
         full = for_role("muellim")["featured"]
         self.assertIn("tour-muellim", full["playlist"])

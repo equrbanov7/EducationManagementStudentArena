@@ -29,8 +29,8 @@ const manifest = {
     sources: [first, second], playlist: ["tour", "work"], targets: {assignment: {key: "tour", start: 22.125, source: "work"}},
 };
 
-function setup({featured = true, flags = ""} = {}) {
-    const stage = `<section data-faq-film data-play-error="Xəta"><script type="application/json" id="faq-film-data">${JSON.stringify(manifest)}</script>
+function setup({featured = true, flags = "", program = manifest} = {}) {
+    const stage = `<section data-faq-film data-play-error="Xəta"><script type="application/json" id="faq-film-data">${JSON.stringify(program)}</script>
     <div data-film-poster><button data-film-begin>Başlat</button><span data-film-duration></span></div>
     <div data-film-screen hidden></div><details data-film-drawer open><summary>Fəsillər</summary>
     <input data-film-filter><ol data-film-chapters></ol><span data-film-count></span><p data-film-empty></p>
@@ -104,6 +104,19 @@ test("a question starts from its authored tour location while matches and explic
         assert.equal(q("video").getAttribute("src"), second.src);
         assert.equal(metadata().currentTime, 1.125);
     }
+});
+
+test("an embedded excerpt translates local seeks and browses only its chapters inside the tour", () => {
+    const program = {...manifest, targets: {assignment: {key: "tour", source: "tour", start: 22.125, excerptEnd: 30.125}}};
+    const {q, qa, metadata} = setup({flags: "data-faq-match", program});
+    assert.equal(q("[data-shortcut-time]").textContent, "0:27");
+    q("[data-faq-shortcut]").click();
+    assert.equal(metadata().currentTime, 27);
+    q("[data-faq-seek]").click();
+    assert.equal(metadata().currentTime, 23.25);
+    q("[data-faq-open-chapters]").click();
+    assert.equal(q("[data-film-filter]").value, "Fəsil 11");
+    assert.deepEqual(qa("[data-film-seek]").map(button => Number(button.dataset.filmSeek)), [22.125, 24.125, 26.125, 28.125]);
 });
 
 test("new seek before metadata wins, and continuous playback plus global scrubbing keep the native player", () => {

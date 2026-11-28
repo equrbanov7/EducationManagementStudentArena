@@ -1471,7 +1471,9 @@
         "science-room.vtt": {
           "sha256": "ce19be07f1d9237a8b8eeed2574aa175627129401a4e48c87a015fbb2667a0c0",
           "size": 4516
-        },
+        }
+      },
+      "superseded_files": {
         "tour-tutor.mp4": {
           "sha256": "6eb7a50745925bad31bc0132639a0240a583859e7b1bd5bfc15f7b6cfd88566b",
           "size": 13634419
@@ -1479,6 +1481,39 @@
         "tour-tutor.vtt": {
           "sha256": "4712349a999567fb787676b87add75979fa42cd4464c2ad2e5ac384168b6e5ac",
           "size": 11186
+        }
+      }
+    },
+    {
+      "asset_id": 805290907,
+      "encrypted": {
+        "sha256": "b762ed4022d6ebae6ef04d4391b07246672364aca85d7256574c447000c7ef60",
+        "size": 18002002
+      },
+      "files": {
+        "tour-tutor.mp4": {
+          "sha256": "ebcca5a0425a5232c22e3745314d3fd756e64c4cc17139cbdbf614d85ce36f4c",
+          "size": 13413230
+        },
+        "tour-tutor.vtt": {
+          "sha256": "273d41921dcf76162fb7dfeb9b96fa324472ab9182458a91d822331b1f7dc0a3",
+          "size": 11018
+        },
+        "tutor-schedule-editor.mp4": {
+          "sha256": "1fa8152a98e48d27d5d9c12d63ae28b058964b08cf46a50884f895fe5290eca4",
+          "size": 4338245
+        },
+        "tutor-schedule-editor.vtt": {
+          "sha256": "03b4abde0144d1f7657c5464811b78ee7fea710f83e7e94b3575915e8bd0193c",
+          "size": 2984
+        },
+        "tutor-schedule-excel.mp4": {
+          "sha256": "f222ff6bf67dfcfc9d85228ef78667b17b3d7d578bdde27e9fb2000cbb6cd6fd",
+          "size": 223996
+        },
+        "tutor-schedule-excel.vtt": {
+          "sha256": "bb3e14302d19c41bb558c9d73f0a1d9979a3973ee8afbafe830f44353e6c1700",
+          "size": 174
         }
       }
     }

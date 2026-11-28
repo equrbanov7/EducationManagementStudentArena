@@ -13,6 +13,7 @@ from pathlib import Path
 from ..faq_movie import speech, stamp
 from .recorded_permissions import require_tutor_editor
 from .scenes import role_scenes
+from .tutor_schedule import supplemental_lessons
 
 ROOT = Path(__file__).resolve().parents[1]
 RATE = 24000
@@ -62,8 +63,8 @@ def ffmeta(value):
     return value
 
 
-def build(role, label, scenes, captures, cache, dest):
-    name = "tour-" + role.replace("_", "-")
+def build(role, label, scenes, captures, cache, dest, publication=None):
+    name = publication["name"] if publication else "tour-" + role.replace("_", "-")
     folder = dest / name
     folder.mkdir(parents=True, exist_ok=True)
     tmp = tempfile.TemporaryDirectory(dir=folder)
@@ -219,6 +220,8 @@ def build(role, label, scenes, captures, cache, dest):
         srt=str(srt.resolve()),
         shortGuide=False,
     )
+    if publication:
+        result.update(publication)
     (folder / "meta.json").write_text(json.dumps(result, ensure_ascii=False, indent=2))
     tmp.cleanup()
     print(name, len(chapters), round(duration), mp4.stat().st_size, flush=True)
@@ -240,25 +243,24 @@ def main():
     args.cache.mkdir(parents=True, exist_ok=True)
     examples = json.loads((ROOT / "scenarios/faq-role-examples.json").read_text())
     model = json.loads((ROOT / "out/faq-model.json").read_text())
-    jobs = {
-        role: role_scenes(
-            role,
-            json.loads((args.captures / role / "progress.json").read_text()),
-            [guide for guide in model["guides"] if guide["key"] in model["roles"][role]["ids"]],
-            example=examples[role],
-        )
-        for role in args.roles
-    }
-    for role, scenes in jobs.items():
+    jobs = []
+    for role in args.roles:
+        records = json.loads((args.captures / role / "progress.json").read_text())
+        guides = [guide for guide in model["guides"] if guide["key"] in model["roles"][role]["ids"]]
+        scenes = role_scenes(role, records, guides, example=examples[role])
         require_tutor_editor(role, scenes)
-    prepare_speech([s["text"] for scenes in jobs.values() for s in scenes], args.cache)
+        jobs.append((role, scenes, None))
+        if role == "tutor":
+            editor = [scene for scene in scenes if scene["section"] == "schedule-manage"]
+            jobs.extend((role, steps, lesson) for steps, lesson in supplemental_lessons(editor, records))
+    prepare_speech([scene["text"] for _, scenes, _ in jobs for scene in scenes], args.cache)
+
+    def render_job(job):
+        role, scenes, lesson = job
+        build(role, examples[role]["label"], scenes, args.captures, args.cache, ROOT / "out", lesson)
+
     with ThreadPoolExecutor(args.workers) as workers:
-        list(
-            workers.map(
-                lambda role: build(role, examples[role]["label"], jobs[role], args.captures, args.cache, ROOT / "out"),
-                jobs,
-            )
-        )
+        list(workers.map(render_job, jobs))
 
 
 if __name__ == "__main__":

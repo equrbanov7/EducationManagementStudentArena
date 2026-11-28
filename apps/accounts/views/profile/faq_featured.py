@@ -88,6 +88,32 @@ def _tour_targets(tours, allowed):
     return result
 
 
+def _embedded_tutor_editor(tour, editor):
+    """A clip can share the tour timeline only if every chapter and both cuts still match."""
+    if not tour or not editor or any(_recording(g)[0] != "stock" for g in (tour, editor)):
+        return None
+    clip = editor.chapters
+    if not clip or clip[0]["start"] != 0:
+        return None
+    chapters = tour.chapters
+    indices = [i for i, c in enumerate(chapters) if c.get("section") == editor.section]
+    if not indices or indices != list(range(indices[0], indices[0] + len(clip))):
+        return None
+    start = chapters[indices[0]]["start"]
+    end = chapters[indices[-1] + 1]["start"] if indices[-1] + 1 < len(chapters) else _duration(tour)
+    if round(end - start, 3) != round(_duration(editor), 3):
+        return None
+    for i, child in zip(indices, clip):
+        parent = chapters[i]
+        if (
+            not parent.get("scheduleEditable")
+            or parent["title"] != child["title"]
+            or round(parent["start"] - start, 3) != round(child["start"], 3)
+        ):
+            return None
+    return start, end
+
+
 def featured_player(guides, roles, role_label):
     """Guide order and permissions are resolved before this function, independent of search."""
     playable = {g.key: g for g in guides if g.video in media_metadata() or getattr(g, "video_file", None)}
@@ -109,11 +135,17 @@ def featured_player(guides, roles, role_label):
         )
 
     welcome = playable.get("cabinet-welcome")
+    editor = playable.get("tutor-schedule-editor")
+    tutor = next((g for g in tours if g.key == "tour-tutor"), None)
+    excerpt = _embedded_tutor_editor(tutor, editor)
     focused = sorted((g for g in playable.values() if g is not welcome and not g.key.startswith("tour-")), key=order)
     # Aliases and text-only edits share a recording. Distinct chapter tracks,
     # captions and replacement uploads keep their own playable source.
     by_recording, sources, source_keys = {}, {}, {}
     for guide in ([welcome] if welcome else []) + tours + focused:
+        if excerpt and guide is editor:
+            source_keys[guide.key] = source_keys[tutor.key]
+            continue
         identity = _recording(guide)
         key = by_recording.setdefault(identity, guide.key)
         source_keys[guide.key] = key
@@ -125,12 +157,18 @@ def featured_player(guides, roles, role_label):
     # operations that the role film only introduces through its menu.
     playlist = list(sources)
     mappings = _tour_targets(tours, playable.keys())
+    if editor and _recording(editor)[0] == "stock":
+        for key in ("schedule-admin", "section-schedule-manage"):
+            mappings[key] = (source_keys[editor.key], excerpt[0] if excerpt else editor.start)
     targets = {}
     for key, source in source_keys.items():
         guide = playable[key]
         mapped = mappings.get(key) if type(guide) is Guide and not guide.start else None
         media, start = mapped or (source, guide.start)
         targets[key] = {"key": media, "start": start, "source": source}
+    if excerpt:
+        start, end = excerpt
+        targets[editor.key].update(start=start, excerptEnd=end)
     return {
         "title": gettext("Kabinet üzrə tam video təlimat"),
         "role_label": role_label,

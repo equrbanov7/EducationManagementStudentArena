@@ -54,6 +54,7 @@ const metas = fs.readdirSync(path.join(ROOT, "out"))
   .filter(m => !packageRole || (m.name === ownTour && permittedIds.has(ownTour)) ||
     (m.name === "RIM-02-journal-watch" && permittedIds.has("section-journal-watch")) ||
     (student && m.audience === "Tələbə üçün" && !m.name.startsWith("tour-")) ||
+    (["tutor-schedule-editor", "tutor-schedule-excel"].includes(m.name) && permittedIds.has(m.name)) ||
     (m.name === "science-room" && permittedIds.has("section-science-room")) ||
     ["cabinet-welcome", "H00-03-ilk-giris", "H00-04-parol-berpasi"].includes(m.name))
   .sort((a, b) => audRank(a) - audRank(b) || String(a.order).localeCompare(String(b.order), undefined, { numeric: true }));

@@ -29,16 +29,26 @@ function article(g){
  const details=node("details"),summary=node("summary"),heading=node("strong");heading.append(node("small",g.topic),document.createTextNode(g.title));summary.append(heading);details.append(summary);
  const body=node("div","","body"),steps=node("ol");g.steps.forEach(s=>steps.append(node("li",s)));body.append(steps);details.append(body);
  if(g.key===deep.get("guide"))details.open=true;
- const m=data.media[g.video];let video,playback;
+ const m=data.media[g.video];let video,playback,showingExtra=false;
+ const nextGuide=g.key==="tour-tutor" && data.roles[sel.value].ids.includes("tutor-schedule-excel")
+   ? "tutor-schedule-excel" : null;
+ const nextMedia=nextGuide && data.media[nextGuide];
  function play(t,focus,fromStart=false){
+   if(showingExtra)release();
    if(!video){
      video=node("video");video.controls=true;video.playsInline=true;video.preload="none";video.setAttribute("aria-label",g.title);
      const intro=g.video.startsWith("tour-") && data.media["cabinet-welcome"];
-     playback=offlineVideo(video,m,intro);
+     playback=offlineVideo(video,m,intro,nextMedia ? follow : null);
      watch.after(video);watch.hidden=true;
    }
    if(fromStart)playback.begin(true);else playback.chapter(t);
    if(focus)video.focus();
+ }
+ function follow(){
+   playback.close();
+   showingExtra=true;
+   playback=offlineVideo(video,nextMedia,null);
+   playback.begin(true);
  }
  const watch=button("▷  Videoya bax",()=>play(g.start||0,true,!g.start));
  if(m){
@@ -76,11 +86,13 @@ function article(g){
      chapters.append(rows);
    });
    body.append(chapters);
+   if(nextMedia){const a=node("a","Qrup cədvəlini Excel-ə yükləmək","long");a.href="index.html?lesson="+nextGuide;body.append(a);}
+
  }
  const linkedTour=g.tourLinks?.[sel.value] || (g.long && (sel.value==="all" || Object.keys(data.roles).length===1) ? {lesson:g.long,start:g.longStart} : null);
  if(linkedTour){const a=node("a","Uzun videoda bu hissəyə keç");a.className="long";a.href="index.html?lesson="+encodeURIComponent(linkedTour.lesson)+"&t="+(linkedTour.start||0);body.append(a)}
 
- function release(){if(!video)return;playback.close();video.remove();video=null;watch.hidden=false;}
+ function release(){if(!video)return;playback.close();video.remove();video=null;showingExtra=false;watch.hidden=false;}
  details.addEventListener("toggle",()=>{if(!details.open)release()});details.release=release;return details;
 }
 const searchText=new Map();
