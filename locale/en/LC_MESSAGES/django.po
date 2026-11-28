@@ -123175,3 +123175,12 @@ msgstr "For example, how do I change my password?"
 
 msgid "Ümumi vaxt xətti"
 msgstr "Full video timeline"
+
+msgid "Sualınızı yazın və ya aşağıdakı siyahıdan seçin — hər cavabda addımlar və qısa video var."
+msgstr "Type your question or pick one from the list below — every answer has steps and a short video."
+
+msgid "Videoda"
+msgstr "In video"
+
+msgid "Kabinet videosunda bu sualın yerindən izlə"
+msgstr "Watch this question in the dashboard video"

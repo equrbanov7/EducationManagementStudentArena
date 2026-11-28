@@ -110,6 +110,7 @@
             const fragment = document.createDocumentFragment();
             this.buttons.clear();
             const start = this.page * pageSize;
+            let previousContext = null;
             for (const row of this.filtered.slice(start, start + pageSize)) {
                 const item = document.createElement("li");
                 const button = document.createElement("button");
@@ -120,11 +121,13 @@
                 time.textContent = row.time;
                 const label = document.createElement("span");
                 label.textContent = row.title;
-                if (this.playlist.length > 1 && row.title !== row.context) {
+                // Video adı yalnız dəyişəndə (sahib 2026-11-28: hər sətirdə eyni «… üçün video» təkrarlanırdı).
+                if (this.playlist.length > 1 && row.title !== row.context && row.context !== previousContext) {
                     const subtitle = document.createElement("small");
                     subtitle.textContent = row.context;
                     label.prepend(subtitle);
                 }
+                previousContext = row.context;
                 button.append(time, label);
                 if (row === this.currentRow) button.setAttribute("aria-current", "true");
                 this.buttons.set(row, button);

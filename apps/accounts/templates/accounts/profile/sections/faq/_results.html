@@ -6,17 +6,18 @@
 {% for guide in faq.page %}
 <div class="ems-faq-result">
 <details class="ems-faq-item" data-faq-item data-faq-guide="{{ guide.key }}"{% if guide.key == faq.selected %} id="faq-guide" open{% endif %}>
-    <summary><span class="ems-faq-question"><small>{{ guide.topic }}</small><strong>{{ guide.title }}</strong></span><span class="ems-faq-plus" aria-hidden="true"></span></summary>
+    <summary><span class="ems-faq-question"><small class="ems-faq-topic">{{ guide.topic }}</small><strong>{{ guide.title }}</strong></span><span class="ems-faq-plus" aria-hidden="true"></span></summary>
     <div class="ems-faq-answer">
-        <ol>{% for step in guide.steps %}<li>{{ step }}</li>{% endfor %}</ol>
-        {% if guide.route %}<a class="ems-faq-link" href="{% url guide.route %}">{{ guide.destination }} <span aria-hidden="true">→</span></a>
-        {% elif guide.section == "my-journal" and not role_capabilities.is_student %}<a class="ems-faq-link" href="{% url 'registrar:journal_list' %}">{{ guide.destination }} <span aria-hidden="true">→</span></a>
-        {% elif guide.section %}<a class="ems-faq-link" href="{{ profile_base_url }}?section={{ guide.section }}">{{ guide.destination }} <span aria-hidden="true">→</span></a>{% endif %}
+        <ol class="ems-faq-steps">{% for step in guide.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+        <div class="ems-faq-actions">
+        {% if guide.route %}<a class="ems-btn ems-btn--sm ems-faq-link" href="{% url guide.route %}">{{ guide.destination }} <span aria-hidden="true">→</span></a>
+        {% elif guide.section == "my-journal" and not role_capabilities.is_student %}<a class="ems-btn ems-btn--sm ems-faq-link" href="{% url 'registrar:journal_list' %}">{{ guide.destination }} <span aria-hidden="true">→</span></a>
+        {% elif guide.section %}<a class="ems-btn ems-btn--sm ems-faq-link" href="{{ profile_base_url }}?section={{ guide.section }}">{{ guide.destination }} <span aria-hidden="true">→</span></a>{% endif %}
         {% if guide.video or guide.video_file %}
         <div class="ems-faq-media">
             {% url faq.media_route|default:"accounts:faq_media" guide.key "mp4" as media_url %}
-            <button type="button" class="ems-btn" data-faq-watch data-guide-key="{{ guide.key }}" data-title="{{ guide.title }}"{% if guide.key == faq.selected and faq.requested_chapter %} data-faq-exact{% endif %}{% if guide.match_chapter %} data-faq-match{% endif %} data-start="{% if guide.key == faq.selected and faq.requested_chapter %}{{ faq.chapter_start|unlocalize }}{% elif guide.match_chapter %}{{ guide.match_chapter.start|unlocalize }}{% else %}{{ guide.start|unlocalize }}{% endif %}" data-src="{{ media_url }}"{% if guide.has_subtitles %} data-track="{% url faq.media_route|default:'accounts:faq_media' guide.key 'vtt' %}"{% endif %}
-                    data-language="{% translate 'Azərbaycanca' %}" aria-label="{% translate 'Videoya bax' %} · {{ guide.title }}"><span aria-hidden="true">▷</span> {% translate "Videoya bax" %} · {% if guide.match_chapter and guide.key != faq.selected %}{{ guide.match_chapter.time }} · {{ guide.match_chapter.title }}{% else %}{{ guide.length }}{% endif %}</button>
+            <button type="button" class="ems-btn ems-btn--sm ems-btn--primary ems-faq-watch" data-faq-watch data-guide-key="{{ guide.key }}" data-title="{{ guide.title }}"{% if guide.key == faq.selected and faq.requested_chapter %} data-faq-exact{% endif %}{% if guide.match_chapter %} data-faq-match{% endif %} data-start="{% if guide.key == faq.selected and faq.requested_chapter %}{{ faq.chapter_start|unlocalize }}{% elif guide.match_chapter %}{{ guide.match_chapter.start|unlocalize }}{% else %}{{ guide.start|unlocalize }}{% endif %}" data-src="{{ media_url }}"{% if guide.has_subtitles %} data-track="{% url faq.media_route|default:'accounts:faq_media' guide.key 'vtt' %}"{% endif %}
+                    data-language="{% translate 'Azərbaycanca' %}" aria-label="{% translate 'Videoya bax' %} · {{ guide.title }}"><span class="faq-film__triangle" aria-hidden="true"></span> {% translate "Videoya bax" %} <span class="ems-faq-watch__time">{% if guide.match_chapter and guide.key != faq.selected %}{{ guide.match_chapter.time }} · {{ guide.match_chapter.title }}{% else %}{{ guide.length }}{% endif %}</span></button>
             {% if profile_base_url and guide.chapters|length > 14 %}
             <button type="button" class="ems-faq-drawer-link" data-faq-open-chapters>{% translate "Video fəsilləri" %} ({{ guide.chapters|length }})</button>
             {% elif guide.chapters %}
@@ -28,11 +29,12 @@
             <noscript><a href="{{ media_url }}">{% translate "Təlimat videosunu aç" %}</a></noscript>
         </div>
         {% endif %}
+        </div>
     </div>
 </details>
 {% if profile_base_url %}{% if guide.video or guide.video_file %}
-<button type="button" class="ems-faq-shortcut" data-faq-shortcut aria-label="{% translate 'Videoya bax' %} · {{ guide.title }}">
-    <span class="faq-film__triangle" aria-hidden="true"></span><span data-shortcut-time>{% if guide.match_chapter %}{{ guide.match_chapter.time }}{% else %}{% translate "Videoya bax" %}{% endif %}</span>
+<button type="button" class="ems-faq-shortcut" data-faq-shortcut aria-label="{% translate 'Videoya bax' %} · {{ guide.title }}" title="{% translate 'Kabinet videosunda bu sualın yerindən izlə' %}">
+    <span class="faq-film__triangle" aria-hidden="true"></span><span class="ems-faq-shortcut__label">{% translate "Videoda" %}</span><span data-shortcut-time>{% if guide.match_chapter %}{{ guide.match_chapter.time }}{% else %}{{ guide.length }}{% endif %}</span>
 </button>
 {% endif %}{% endif %}
 </div>

@@ -122438,3 +122438,12 @@ msgstr "Məsələn, şifrəmi necə dəyişim?"
 
 msgid "Ümumi vaxt xətti"
 msgstr "Ümumi vaxt xətti"
+
+msgid "Sualınızı yazın və ya aşağıdakı siyahıdan seçin — hər cavabda addımlar və qısa video var."
+msgstr "Sualınızı yazın və ya aşağıdakı siyahıdan seçin — hər cavabda addımlar və qısa video var."
+
+msgid "Videoda"
+msgstr "Videoda"
+
+msgid "Kabinet videosunda bu sualın yerindən izlə"
+msgstr "Kabinet videosunda bu sualın yerindən izlə"

@@ -124796,3 +124796,12 @@ msgstr "Zum Beispiel: Wie ändere ich mein Passwort?"
 
 msgid "Ümumi vaxt xətti"
 msgstr "Gesamte Zeitleiste"
+
+msgid "Sualınızı yazın və ya aşağıdakı siyahıdan seçin — hər cavabda addımlar və qısa video var."
+msgstr "Geben Sie Ihre Frage ein oder wählen Sie sie unten aus — jede Antwort enthält Schritte und ein kurzes Video."
+
+msgid "Videoda"
+msgstr "Im Video"
+
+msgid "Kabinet videosunda bu sualın yerindən izlə"
+msgstr "Diese Frage im Video zum Kabinett ansehen"

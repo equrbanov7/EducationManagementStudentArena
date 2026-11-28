@@ -62,11 +62,11 @@ YENİ BÖLMƏNİN ASSET-İ (qısa qayda):
     <link rel="stylesheet" href="{% static 'accounts/css/profile/sidebar_icons.css' %}">
     <link rel="stylesheet" href="{% static 'accounts/css/profile/sidebar.css' %}">
     <link rel="stylesheet" href="{% static 'accounts/css/profile/layout.css' %}?v=20261019-mob">
-    <link rel="stylesheet" href="{% static 'accounts/css/profile/common.css' %}?v=20261019-lazy">
+    <link rel="stylesheet" href="{% static 'accounts/css/profile/common.css' %}?v=20261128-faq">
     <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/profile_info.css' %}?v=20260912-1">
     {% comment %}Kimlik səthi (`.pfx*`) yalnız «Profil məlumatları»ndadır — fallback (naməlum bölmə → profil) `asset_sections_for`-dadır.{% endcomment %}
     {% if 'faq' in asset_sections %}
-    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/faq.css' %}?v=20261128-help">
+    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/faq.css' %}?v=20261128-hub">
     {% endif %}
     {% if 'profile-info' in asset_sections %}
     <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/profile_identity.css' %}?v=20260907-redesign">

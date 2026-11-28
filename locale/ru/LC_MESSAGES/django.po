@@ -123383,3 +123383,12 @@ msgstr "Например, как изменить пароль?"
 
 msgid "Ümumi vaxt xətti"
 msgstr "Общая шкала времени"
+
+msgid "Sualınızı yazın və ya aşağıdakı siyahıdan seçin — hər cavabda addımlar və qısa video var."
+msgstr "Введите вопрос или выберите его из списка ниже — в каждом ответе есть шаги и короткое видео."
+
+msgid "Videoda"
+msgstr "В видео"
+
+msgid "Kabinet videosunda bu sualın yerindən izlə"
+msgstr "Смотреть этот вопрос в видео по кабинету"
