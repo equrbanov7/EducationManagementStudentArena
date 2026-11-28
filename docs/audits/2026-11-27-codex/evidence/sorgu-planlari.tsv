@@ -1,0 +1,4 @@
+Sorğu	İcra ms	Plan addımları, indeks, sətir, süzülən sətir
+Membership / organization	0.374	"[[""Limit"", null, 51.0, 0], [""Index Scan"", ""organizations_membership_pkey"", 51.0, 4]]"
+Enrollment / offering	0.842	"[[""Limit"", null, 51.0, 0], [""Index Scan"", ""registrar_enrollment_pkey"", 51.0, 124]]"
+LessonMark / lesson	0.025	"[[""Limit"", null, 12.0, 0], [""Sort"", null, 12.0, 0], [""Bitmap Heap Scan"", null, 12.0, 0], [""Bitmap Index Scan"", ""registrar_lessonmark_lesson_id_51ea32c5"", 12.0, 0]]"

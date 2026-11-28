@@ -288,7 +288,7 @@ SIMILARITY_FLAG_THRESHOLD = 0.8
 SECTION_TEACHER = "subject-folders"
 #: Müəllimin göndəriş baxış növbəsi.
 SECTION_REVIEW = "subject-folder-review"
-#: Tələbənin «Fənn qovluqlarım» bölməsi.
+#: Tələbənin «Dərs materiallarım» bölməsi.
 SECTION_STUDENT = "my-subject-folders"
 
 # ── Struktur-əhatəli (yalnız-oxu) əməkdaş girişi ────────────────────────────

@@ -1,0 +1,25 @@
+Səhifə və ya əməliyyat	Rol	Brauzerdə icra edilən əməliyyat	Brauzer və PostgreSQL sübutu	Status	Tapıntı
+/courses/<id>/topic/add/	Müəllim	Kursa mövzu əlavə et	Chrome POST 200. PostgreSQL-də mövcudluğu yoxlanıldı	Keçdi	—
+/assignments/create/<id>/	Müəllim	Qrupa sərbəst iş təyin et	Chrome POST 200. PostgreSQL-də mövcudluğu yoxlanıldı	Keçdi	—
+/projects/create/<id>/	Müəllim	Qrupa kurs işi təyin et	Chrome POST 200. PostgreSQL-də mövcudluğu yoxlanıldı	Keçdi	—
+/labs/create/<id>/	Müəllim	Nəşr olunmuş laboratoriya yarat	Chrome POST 200. PostgreSQL-də mövcudluğu yoxlanıldı	Keçdi	—
+/courses/create_course/	Müəllim	Kurs yarat	Chrome POST 200. PostgreSQL-də mövcudluğu yoxlanıldı	Keçdi	—
+/courses/resource-upload/<id>/	Müəllim	Kursa TXT resurs yüklə	Chrome POST 200. PostgreSQL-də mövcudluğu yoxlanıldı	Keçdi	—
+/assignments/<id>/edit/	Müəllim	Sərbəst işin adını dəyiş	Chrome redaktə, HTTP 200. dəyişdirilmiş ad bazada 1 qeyddə təsdiqləndi	Keçdi	—
+/projects/<id>/edit/	Müəllim	Kurs işinin adını dəyiş	Chrome redaktə, HTTP 200. dəyişdirilmiş ad bazada 1 qeyddə təsdiqləndi	Keçdi	—
+/labs/<id>/edit/	Müəllim	Laboratoriyanın adını dəyiş	Chrome redaktə, HTTP 200. dəyişdirilmiş ad bazada 1 qeyddə təsdiqləndi	Keçdi	—
+/courses/<id>/edit/	Müəllim	Kursun adını dəyiş	Chrome redaktə, HTTP 200. dəyişdirilmiş ad bazada 1 qeyddə təsdiqləndi	Keçdi	—
+/labs/<id>/blocks/create/	Müəllim	Laboratoriya sual bloku yarat	HTTP 200, blok bazada	Keçdi	—
+/labs/blocks/<id>/questions/import/	Müəllim	İki nömrələnmiş sualı idxal et	HTTP 200. blokda uyğun mətnli iki sual	Keçdi	—
+/projects/<id>/submit/	Tələbə	Cavab + TXT fayl ilə kurs işini göndər	HTTP 200, cavab və fayl bazada bir dəfə	Keçdi	—
+/assignments/<id>/submit/	Tələbə	Təyin olunan sərbəst iş üçün mətn və TXT təqdim et	POST 200, 1 submitted yazı və 1 fayl. sonradan qiymətləndirildi	Keçdi	—
+/exams/create/	Müəllim	İmtahanı 4 addımda yarat, son təsdiqi ver	Tarixləri boş saxlayanda sahə xətası, doldurandan sonra POST 200 və 1 yeni Exam	Keçdi	—
+/exams/<slug>/edit/	Müəllim	Yeni imtahanın adını dəyiş	POST 200, bazada yeni adla 1 qeyd	Keçdi	—
+/exams/<slug>/start/ → /exams/<slug>/attempt/<id>/result/	Tələbə	İmtahana başla, bitir və nəticəni aç	Təsdiq ekranı → yeni cəhd → bitirmə təsdiqi → nəticə səhifəsi. PostgreSQL-də status submitted oldu və bitmə vaxtı yazıldı. Sualın cavabının düzgünlüyü bu axınla təsdiqlənməyib.	Keçdi	—
+/assignments/submission/<id>/grade/	Müəllim	Təqdimatı qiymətləndir və rəy yaz	Chrome POST 200. bazada graded, 8.00 və tam rəy uyğunluğu	Keçdi	—
+/projects/submission/<id>/grade/	Müəllim	Təqdimatı qiymətləndir və rəy yaz	Chrome POST 200. bazada graded, 8.00 və tam rəy uyğunluğu	Keçdi	—
+/labs/submissions/<id>/grade-page/	Müəllim	Təqdimatı qiymətləndir və rəy yaz	Chrome POST 302. bazada graded, 8.00 və tam rəy uyğunluğu	Keçdi	—
+/labs/<id>/submit/	Tələbə	İki mətn cavabını yazıb laboratoriyanı dərhal təhvil ver	Chrome POST 200. Birinci cəhddə 0/2 cavab bağlandı. Hər iki mətn ikinci cəhdə qaralama kimi yazıldı.	Problem var	UI-06
+/assignments/<id>/my-submissions/	Tələbə	5 dəqiqəlik qiymət açıqlaması müddətindən sonra öz nəticəsini aç	Chrome 200. nəticə dialoqunda 8 bal və müəllimin dəqiq rəyi göründü	Keçdi	—
+/projects/<id>/my-submissions/	Tələbə	5 dəqiqəlik qiymət açıqlaması müddətindən sonra öz nəticəsini aç	Chrome 200. nəticə dialoqunda 8 bal və müəllimin dəqiq rəyi göründü	Keçdi	—
+/labs/<id>/my-answers/	Tələbə	5 dəqiqəlik qiymət açıqlaması müddətindən sonra öz nəticəsini aç	Chrome 200. nəticə dialoqunda 8 bal və müəllimin dəqiq rəyi göründü	Keçdi	—

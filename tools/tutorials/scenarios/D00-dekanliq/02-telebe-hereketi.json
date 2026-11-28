@@ -1,0 +1,528 @@
+{
+ "name": "D00-02-telebe-hereketi",
+ "section": "02 Qruplar və tələbə hərəkəti",
+ "order": "02.02",
+ "audience": "Dekanlıq üçün",
+ "title": "Qrupu dəyişmək, dondurmaq, xaric etmək və bərpa (qrup seçərək)",
+ "summary": "Dekan, dekan müavini və dekanlıq laborantı üçün: «Qruplar» → «Tələbələr»; qrupu dəyişmək, akademik məzuniyyət (dondurma), bərpa zamanı qayıdacağı qrupu seçmək, xaric etmək, xaric olunmuş tələbəni başqa qrupa bərpa etmək və «Tələbə reyestri»ndə hərəkət tarixçəsi. Qrup dəyişikliyi hədəf qrup və səbəblə, dondurma, xaricetmə və bərpa əmr nömrəsi və tarixi ilə aparılır.",
+ "start": "/accounts/profile/",
+ "user": "video.dekan",
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+ "privacy": {
+  "selectors": [
+   "tbody tr",
+   ".bootstrap-single-select__menu--searchable .bootstrap-single-select__option"
+  ],
+  "allow": [
+   "Demo-2",
+   "video.telebe",
+   "Həsənli Tural",
+   "Tural Həsənli",
+   "Seçin",
+   "Hamısı",
+   "Demoyeva",
+   "Demoyev",
+   "Quliyeva Nərmin",
+   "Nərmin Quliyeva",
+   "Məmmədova Aysel",
+   "Rahimov",
+   "İsmayılova",
+   "Əliyev Murad",
+   "Murad Əliyev"
+  ]
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Bu videoda dekanlığın tələbə hərəkətlərini göstərəcəyik: qrupu dəyişmək, akademik məzuniyyətə buraxmaq, xaric etmək və bərpa etmək. Bərpa zamanı tələbənin hansı qrupa qayıdacağını artıq özünüz seçirsiniz.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "Dekanlıq üçün · Qruplar",
+      "title": "Tələbə hərəkəti",
+      "sub": "Dekan, dekan müavini və dekanlıq laborantı — öz fakültəsinin qruplarında",
+      "toc": [
+       "Qrupu dəyişmək",
+       "Dondurmaq — akademik məzuniyyət",
+       "Bərpa — qayıdacağı qrupu seçmək",
+       "Xaric etmək (uzaqlaşdırmaq)",
+       "Xaric olunanı başqa qrupa bərpa",
+       "Hərəkət tarixçəsi"
+      ],
+      "tocTitle": "Mündəricat"
+     }
+    },
+    {
+     "wait": 13000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "open",
+   "say": "Sol menyuda «Qruplar» bölməsini açın, qrupu axtarın və sətrindəki «Tələbələr» düyməsini basın. Hər tələbənin yanında əməliyyat düymələri var: qrupu dəyiş, dondur, uzaqlaşdır.",
+   "actions": [
+    {
+     "chapter": "1 · Qrupun tələbələri"
+    },
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "groups-registry"
+     }
+    },
+    {
+     "waitFor": "#f-gr_q"
+    },
+    {
+     "type": {
+      "sel": "#f-gr_q",
+      "text": "Demo-24",
+      "delay": 80
+     }
+    },
+    {
+     "key": "Enter"
+    },
+    {
+     "wait": 1800
+    },
+    {
+     "click": {
+      "sel": "tbody tr:has-text('Demo-24 İT') [data-tof-students-open] >> nth=0",
+      "ring": true
+     }
+    },
+    {
+     "wait": 1800
+    },
+    {
+     "highlight": {
+      "sel": "[data-tof-student-row][data-search*='video.telebe4']",
+      "ms": 2500
+     }
+    }
+   ]
+  },
+  {
+   "id": "move",
+   "say": "Qrupu dəyişmək üçün «Qrupu dəyiş» basın, hədəf qrupu seçin və səbəbi yazın. Siyahıda yalnız sizin fakültənizin aktiv qrupları var. Tələbə yeni qrupa keçir və onun jurnallarına qoşulur, köhnə qrupdakı qeydləri isə silinmir.",
+   "actions": [
+    {
+     "chapter": "2 · Qrupu dəyişmək"
+    },
+    {
+     "click": {
+      "sel": "[data-tof-student-row][data-search*='video.telebe4'] button:has-text('Qrupu dəyiş')",
+      "ring": true
+     }
+    },
+    {
+     "wait": 1000
+    },
+    {
+     "click": "#tofGroupMoveDialog .bootstrap-single-select__toggle"
+    },
+    {
+     "wait": 500
+    },
+    {
+     "type": {
+      "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+      "text": "Demo-24 KM",
+      "delay": 70
+     },
+     "optional": true
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Demo-24 KM') >> nth=0"
+    },
+    {
+     "wait": 500
+    },
+    {
+     "type": {
+      "sel": "#tofGroupMoveDialog textarea[name=reason]",
+      "text": "Tələbənin ərizəsi ilə qrupu dəyişdirilir",
+      "delay": 22
+     },
+     "optional": true
+    },
+    {
+     "click": {
+      "sel": "#tofGroupMoveDialog button:has-text('Qrupu dəyiş') >> nth=-1",
+      "ring": true
+     }
+    },
+    {
+     "wait": 2500
+    }
+   ]
+  },
+  {
+   "id": "freeze",
+   "say": "Akademik məzuniyyət üçün «Dondur» basın. Əmrin nömrəsini və tarixini, məzuniyyətin səbəbini və bitmə tarixini yazın. Tələbə qrupun aktiv siyahısından və açıq jurnallardan çıxır, amma qeydləri saxlanılır.",
+   "actions": [
+    {
+     "chapter": "3 · Dondurmaq"
+    },
+    {
+     "click": {
+      "sel": "[data-tof-student-row][data-search*='video.telebe3'] button:has-text('Dondur')",
+      "ring": true
+     }
+    },
+    {
+     "wait": 1000
+    },
+    {
+     "type": {
+      "sel": "#tofStudentFreezeDialog input[name=order_number]",
+      "text": "302-T",
+      "delay": 80
+     }
+    },
+    {
+     "fill": {
+      "sel": "#tofStudentFreezeDialog input[name=order_date]",
+      "text": "2026-11-27"
+     }
+    },
+    {
+     "click": "#tofStudentFreezeDialog .bootstrap-single-select:has(select[name=leave_reason]) .bootstrap-single-select__toggle"
+    },
+    {
+     "wait": 500
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option >> nth=1"
+    },
+    {
+     "wait": 500
+    },
+    {
+     "fill": {
+      "sel": "#tofStudentFreezeDialog input[name=effective_until]",
+      "text": "2027-09-15"
+     }
+    },
+    {
+     "wait": 700
+    },
+    {
+     "click": {
+      "sel": "#tofStudentFreezeDialog button:has-text('Dondur') >> nth=-1",
+      "ring": true
+     }
+    },
+    {
+     "wait": 2500
+    }
+   ]
+  },
+  {
+   "id": "restore",
+   "say": "Tələbə qayıdanda «Məzuniyyətdə» süzgəcini açın və «Bərpa et» basın. Yeni sahə var: «Bərpa olunacağı qrup». Defolt olaraq tələbənin köhnə qrupu seçilib; köhnə qrup arxivdədirsə və ya tələbə başqa qrupa qayıdırsa, siyahıdan istədiyiniz aktiv qrupu seçin.",
+   "actions": [
+    {
+     "chapter": "4 · Bərpa — qrup seçimi"
+    },
+    {
+     "click": {
+      "sel": "#tofGroupStudentsDrawer [data-tof-students-status=academic_leave], #tofGroupStudentsDrawer button:has-text('Məzuniyyətdə')",
+      "ring": true
+     }
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "click": {
+      "sel": "[data-tof-student-row][data-search*='video.telebe3'] button:has-text('Bərpa et')",
+      "ring": true
+     }
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "highlight": {
+      "sel": "#tofStudentReinstateDialog [data-tof-reinstate-target]",
+      "ms": 2500
+     }
+    },
+    {
+     "click": {
+      "sel": "#tofStudentReinstateDialog .bootstrap-single-select:has([data-tof-reinstate-group]) .bootstrap-single-select__toggle",
+      "ring": true
+     }
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Demo-24 İT') >> nth=0"
+    },
+    {
+     "wait": 600
+    }
+   ]
+  },
+  {
+   "id": "restore2",
+   "say": "Əmrin nömrəsini və tarixini yazıb «Bərpa et» basın. Tələbə seçdiyiniz qrupa qayıdır və həmin qrupun cari semestr jurnallarına qoşulur.",
+   "actions": [
+    {
+     "type": {
+      "sel": "#tofStudentReinstateDialog input[name=order_number]",
+      "text": "303-T",
+      "delay": 80
+     }
+    },
+    {
+     "fill": {
+      "sel": "#tofStudentReinstateDialog input[name=order_date]",
+      "text": "2026-11-27"
+     }
+    },
+    {
+     "click": {
+      "sel": "#tofStudentReinstateDialog button[type=submit] >> nth=-1",
+      "ring": true
+     }
+    },
+    {
+     "wait": 2500
+    }
+   ]
+  },
+  {
+   "id": "expel",
+   "say": "Xaric etmək üçün «Hamısı» süzgəcinə qayıdın və tələbənin «Uzaqlaşdır» düyməsini basın. Əmrin nömrəsini, tarixini və səbəbini yazın. Hesabın girişi bağlanır, amma qiymət tarixçəsi silinmir.",
+   "actions": [
+    {
+     "chapter": "5 · Xaric etmək"
+    },
+    {
+     "click": {
+      "sel": "#tofGroupStudentsDrawer button:has-text('Hamısı') >> nth=0"
+     },
+     "optional": true
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "click": {
+      "sel": "[data-tof-student-row][data-search*='video.telebe5'] button:has-text('Uzaqlaşdır')",
+      "ring": true
+     }
+    },
+    {
+     "wait": 1000
+    },
+    {
+     "type": {
+      "sel": "#tofStudentExpelDialog input[name=order_number]",
+      "text": "304-T",
+      "delay": 80
+     }
+    },
+    {
+     "fill": {
+      "sel": "#tofStudentExpelDialog input[name=order_date]",
+      "text": "2026-11-27"
+     }
+    },
+    {
+     "type": {
+      "sel": "#tofStudentExpelDialog-text",
+      "text": "Öz istəyi ilə",
+      "delay": 40
+     },
+     "optional": true
+    },
+    {
+     "click": {
+      "sel": "#tofStudentExpelDialog button[type=submit] >> nth=-1",
+      "ring": true
+     }
+    },
+    {
+     "wait": 2500
+    }
+   ]
+  },
+  {
+   "id": "restore3",
+   "say": "Xaric olunmuş tələbə bərpa olunanda çox vaxt başqa qrupa düşür, məsələn köhnə qrupu artıq bitibsə. «Xaric olunub» süzgəcində «Bərpa et» basın və qrup siyahısından yeni qrupu seçin: Demo-24 KM.",
+   "actions": [
+    {
+     "chapter": "6 · Başqa qrupa bərpa"
+    },
+    {
+     "click": {
+      "sel": "#tofGroupStudentsDrawer [data-tof-students-status=expelled], #tofGroupStudentsDrawer button:has-text('Xaric')",
+      "ring": true
+     },
+     "optional": true
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "click": {
+      "sel": "[data-tof-student-row][data-search*='video.telebe5'] button:has-text('Bərpa et')",
+      "ring": true
+     }
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "click": {
+      "sel": "#tofStudentReinstateDialog .bootstrap-single-select:has([data-tof-reinstate-group]) .bootstrap-single-select__toggle",
+      "ring": true
+     }
+    },
+    {
+     "wait": 600
+    },
+    {
+     "type": {
+      "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+      "text": "Demo-24 KM",
+      "delay": 70
+     },
+     "optional": true
+    },
+    {
+     "wait": 700
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Demo-24 KM') >> nth=0"
+    },
+    {
+     "wait": 600
+    },
+    {
+     "type": {
+      "sel": "#tofStudentReinstateDialog input[name=order_number]",
+      "text": "305-T",
+      "delay": 80
+     }
+    },
+    {
+     "fill": {
+      "sel": "#tofStudentReinstateDialog input[name=order_date]",
+      "text": "2026-11-27"
+     }
+    },
+    {
+     "click": {
+      "sel": "#tofStudentReinstateDialog button[type=submit] >> nth=-1",
+      "ring": true
+     }
+    },
+    {
+     "wait": 2500
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "say": "Bütün rəsmi hərəkətlər «Tələbə reyestri»ndə, tələbənin kartında «Hərəkət tarixçəsi» bölməsində görünür: əmrin nömrəsi, tarixi, köhnə və yeni qrup.",
+   "actions": [
+    {
+     "chapter": "7 · Hərəkət tarixçəsi"
+    },
+    {
+     "key": "Escape"
+    },
+    {
+     "wait": 600
+    },
+    {
+     "nav": {
+      "group": "Tələbə və heyət",
+      "section": "student-registry"
+     }
+    },
+    {
+     "waitFor": "#f-sr_q"
+    },
+    {
+     "type": {
+      "sel": "#f-sr_q",
+      "text": "video.telebe5",
+      "delay": 70
+     }
+    },
+    {
+     "key": "Enter"
+    },
+    {
+     "wait": 2000
+    },
+    {
+     "click": {
+      "sel": "tbody tr button:has-text('Kart') >> nth=0",
+      "ring": true
+     },
+     "optional": true
+    },
+    {
+     "wait": 2000
+    },
+    {
+     "scrollInto": "text=Hərəkət tarixçəsi",
+     "optional": true
+    },
+    {
+     "highlight": {
+      "sel": "text=Hərəkət tarixçəsi",
+      "ms": 2500
+     },
+     "optional": true
+    },
+    {
+     "wait": 2500
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "say": "Qrup dəyişikliyi üçün hədəf qrupu və səbəbi göstərin. Dondurma, xaricetmə və bərpa üçün əmrin nömrəsi və tarixi lazımdır. Bərpada tələbənin qayıdacağı qrupu siz seçirsiniz.",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "Tələbə hərəkəti",
+      "bullets": [
+       "«Qrupu dəyiş» — hədəf qrup və səbəb",
+       "«Dondur» — səbəb və bitmə tarixi",
+       "«Bərpa et» — «Bərpa olunacağı qrup» seçilir",
+       "«Uzaqlaşdır» — giriş bağlanır, tarixçə qalır",
+       "Tarixçə — «Tələbə reyestri» → kart"
+      ]
+     }
+    },
+    {
+     "wait": 9000
+    }
+   ]
+  }
+ ]
+}

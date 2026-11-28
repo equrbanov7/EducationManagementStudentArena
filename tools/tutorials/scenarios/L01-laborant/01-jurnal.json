@@ -1,0 +1,458 @@
+{
+  "name": "L01-01-laborant-jurnal",
+  "section": "01 Elektron jurnal və kafedra",
+  "order": "01.01",
+  "title": "Laborantın elektron jurnalında dərs, davamiyyət və qiymət",
+  "summary": "Öz jurnalında laboratoriya dərsi və tələbə qeydi, Midterm və yekun qiymət, kafedradakı başqa jurnalın gün özəti və əvvəlki sxemdə kollokvium, kurs işi, sərbəst iş.",
+  "user": "video.laborant.telim",
+  "audience": "Laborant üçün",
+  "start": "/jurnal/",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "recordingNotes": "Yalnız ayrıca yerli təlim təşkilatının kafedra çərçivəli lab_assistant üzvlüyü. LAB201 laborantın öz dərsidir. LAB202 kafedranın başqa müəlliminindir. LAB199 əvvəlki qiymətləndirmə sxemini göstərir. Hər fənn və tələbə sintetikdir.",
+  "steps": [
+    {
+      "id": "list",
+      "chapterTitle": "Kafedranın jurnal siyahısı və şəxsi jurnal",
+      "say": "Elektron jurnalda kafedranızın fənlərini görürsünüz. Siyahıda öz adınızla göstərilən fənni və qrupu yoxlayıb «Jurnalı aç» düyməsini seçin.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": ".jl-row:has-text(\"Rəqəmsal ölçmə\")",
+            "ms": 1700,
+            "hold": 850
+          }
+        },
+        {
+          "waitFor": ".jl-row:has-text(\"Rəqəmsal ölçmə\") .jl-open-btn"
+        },
+        {
+          "click": {
+            "sel": ".jl-row:has-text(\"Rəqəmsal ölçmə\") .jl-open-btn",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#jd-tab-grid"
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-topics",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "new",
+      "chapterTitle": "Sillabus mövzusundan laboratoriya dərsi açmaq",
+      "say": "«Yeni dərs» düyməsinə basın və tarixə baxın. Təqvim planından «Nəticələrin müqayisəsi» mövzusunu seçirik. Dərs tipi laboratoriya, müddəti bu nümunədə iki akademik saatdır.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".jd2-newlesson-btn",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-jd-lesson-form]"
+        },
+        {
+          "click": {
+            "sel": ".jd2-field:has([name=lesson_topic]) .dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": "button.dropdown-item:visible:has-text(\"Nəticələrin müqayisəsi\")",
+            "ring": true
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-field:has([name=lesson_kind])",
+            "ms": 1700,
+            "hold": 850
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-field:has([name=lesson_hours])",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "submit",
+      "chapterTitle": "Saatı yoxlamaq və yeni tarix sütununu açmaq",
+      "say": "Dərs saatını cədvələ uyğun seçib «Tətbiq et» düyməsinə basın. Qiymətləndirmə cədvəlində yeni tarix sütunu yaranır. Keçilmiş mövzunu soldakı təqvim planında da görə bilərsiniz.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".jd2-field:has([name=lesson_time]) .dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": "button.dropdown-item:visible:has-text(\"08:30–10:00\")",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": "[data-jd-lesson-form] .jd2-apply-btn",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#jd-panel-grid .jd2-topic-row:has-text(\"Nəticələrin müqayisəsi\"):not(.is-pending)"
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-topics",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "mark",
+      "chapterTitle": "Tələbənin balını və qayıbını qeyd etmək",
+      "say": "Yeni sütunda birinci tələbəyə doqquz bal seçirik. Bal qeydi iştirakı da bildirir. İkinci tələbə dərsdə olmayıb, ona «qayıb» seçirik. Qeydlər avtomatik saxlanılır.",
+      "actions": [
+        {
+          "click": {
+            "sel": "#jd-panel-grid tr:has-text(\"Aysel\") td.is-today .dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".dropdown-item:visible[data-value=\"9\"]",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": "#jd-panel-grid tr:has-text(\"Orxan\") td.is-today .dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".dropdown-item:visible[data-value=\"qb\"]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1400
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-savebar",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "history",
+      "chapterTitle": "Yazılmış qeydi tarixçədə yoxlamaq",
+      "say": "«Tarixçə»ni açıb «Davamiyyət və bal» süzgəcini seçin. Tələbənin adını yazanda yalnız uyğun qeydlər qalır. Burada yazdığınız dəyişikliyi yoxlaya bilərsiniz.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".jd2-history-btn",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#jhist-q"
+        },
+        {
+          "click": {
+            "sel": "[data-jhist-kind=\"mark\"]",
+            "ring": true
+          }
+        },
+        {
+          "fill": {
+            "sel": "#jhist-q",
+            "text": "Aysel"
+          }
+        },
+        {
+          "wait": 550
+        },
+        {
+          "highlight": {
+            "sel": ".jhist__body",
+            "ms": 1700,
+            "hold": 850
+          }
+        },
+        {
+          "click": {
+            "sel": ".jhist__close-btn",
+            "ring": true
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "current",
+      "chapterTitle": "Midterm və yekun qiymət",
+      "say": "«Midterm» bölməsində bal yazma müddətinə baxın. Bu nümunədə pəncərə təyin edilməyib. «Yekun qiymət»də tələbələrin buraxılmış saatını, davamiyyətini və imtahana qədər topladığı balı görürsünüz.",
+      "actions": [
+        {
+          "click": {
+            "sel": "#jd-tab-kollokvium",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#jd-panel-kollokvium"
+        },
+        {
+          "highlight": {
+            "sel": "#jd-panel-kollokvium table",
+            "ms": 1700,
+            "hold": 850
+          }
+        },
+        {
+          "click": {
+            "sel": "#jd-tab-yekun",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#jd-panel-yekun"
+        },
+        {
+          "highlight": {
+            "sel": "#jd-panel-yekun table",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "scope",
+      "chapterTitle": "Başqa müəllimin jurnalı və gün özəti",
+      "say": "Qrup seçiminə qayıdıb kafedranın digər müəlliminin jurnalını açın. Bu fənn sizə təyin edilmədiyi üçün xanalar baxış üçündür. Tarixin üzərinə basanda həmin dərsin mövzusu və iştirak xülasəsi açılır.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".jd2-step[href=\"/jurnal/\"]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".jl-row:has-text(\"Ölçmə cihazları\") .jl-open-btn"
+        },
+        {
+          "click": {
+            "sel": ".jl-row:has-text(\"Ölçmə cihazları\") .jl-open-btn",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-jd-day-summary]"
+        },
+        {
+          "click": {
+            "sel": "[data-jd-day-summary]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-jd-day-modal]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-jd-day-topic]",
+            "ms": 1700,
+            "hold": 850
+          }
+        },
+        {
+          "click": {
+            "sel": "button[data-jd-day-close]",
+            "ring": true
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "archive",
+      "chapterTitle": "Əvvəlki tədris ili və üç kollokvium",
+      "say": "Qrup seçiminə qayıdıb əvvəlki tədris ilini seçin. Həmin dövrün fənnində «Kollokvium» bölməsi var. Üç kollokvium üzrə balı və hər birinin yazılma müddətini burada yoxlayın.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".jd2-step[href=\"/jurnal/\"]",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".bootstrap-single-select:has([name=year]) .dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": "button.dropdown-item:visible:has-text(\"2025/2026\")",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".jl-row:has-text(\"Ölçmə üsulları\") .jl-open-btn"
+        },
+        {
+          "click": {
+            "sel": ".jl-row:has-text(\"Ölçmə üsulları\") .jl-open-btn",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": "#jd-tab-kollokvium",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#jd-panel-kollokvium"
+        },
+        {
+          "highlight": {
+            "sel": "#jd-panel-kollokvium table",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "coursework",
+      "chapterTitle": "Kurs işinin qeydiyyat sahələri",
+      "say": "«Kurs işi» bölməsində mövcud qeydlərə baxın. Yeni qeyd üçün tələbəni seçin, mövzunun adını, yüz üzərindən balı və təhvil tarixini daxil edin. Formanı «Tətbiq et» düyməsi ilə saxlayırsınız.",
+      "actions": [
+        {
+          "click": {
+            "sel": "#jd-tab-kurs-isi",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#jd-panel-kurs-isi"
+        },
+        {
+          "click": {
+            "sel": "[data-jd-cw-form] .dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".dropdown-item:visible:has-text(\"Aysel\")",
+            "ring": true
+          }
+        },
+        {
+          "fill": {
+            "sel": "[data-jd-cw-topic]",
+            "text": "Ölçmədə dəqiqlik"
+          }
+        },
+        {
+          "fill": {
+            "sel": "[data-jd-cw-score]",
+            "text": "82"
+          }
+        },
+        {
+          "highlight": {
+            "sel": "#jd-cw-date",
+            "ms": 1700,
+            "hold": 850
+          }
+        },
+        {
+          "highlight": {
+            "sel": "[data-jd-cw-form] .jd2-apply-btn",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "selfwork",
+      "chapterTitle": "Sərbəst işin bal strukturu və yekun cədvəli",
+      "say": "«Sərbəst iş»də mövzu və maksimum bal sillabusa görə göstərilir. Nümunədə iki işin hər biri beş baldır. «Yekun qiymət»ə qayıdıb sərbəst iş, kurs işi və kollokvium sütunlarını yanaşı yoxlayın.",
+      "actions": [
+        {
+          "click": {
+            "sel": "#jd-tab-serbest",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#jd-panel-serbest"
+        },
+        {
+          "highlight": {
+            "sel": ".jd-sw2-topic-list",
+            "ms": 1700,
+            "hold": 850
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".jd-sw2-table",
+            "ms": 1700,
+            "hold": 850
+          }
+        },
+        {
+          "click": {
+            "sel": "#jd-tab-yekun",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#jd-panel-yekun"
+        },
+        {
+          "highlight": {
+            "sel": "#jd-panel-yekun table",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    }
+  ]
+}

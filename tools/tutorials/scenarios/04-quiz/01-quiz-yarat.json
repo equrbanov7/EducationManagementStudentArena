@@ -1,0 +1,491 @@
+{
+  "name": "04-01-quiz-yarat",
+  "section": "04 Quiz və canlı imtahan",
+  "order": "04.01",
+  "audience": "Müəllim üçün",
+  "title": "Quiz (sınaq imtahanı) yaratmaq",
+  "summary": "Müəllim üçün: «İmtahanlarım» → «Yeni imtahan» — ad, növ, fənn, vaxt və sual sayı, qrup seçimi, köçürməyə qarşı nəzarət; sual və variantların əlavə olunması, sual bankı və imtahanı aktiv etmək.",
+  "start": "/accounts/profile/?section=my-exams",
+  "user": "video.muellim",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "css": "#__tut_chapter{top:auto!important;bottom:22px!important;left:22px!important;right:auto!important}",
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Bu videoda müəllimin öz fənni üzrə quiz, yəni sınaq imtahanı yaratmasını göstərəcəyik: imtahanın parametrləri, suallar və imtahanın tələbələrə açılması.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "Müəllim üçün · Quiz",
+            "title": "Sınaq imtahanı yaratmaq",
+            "sub": "Kabinet → «İmtahanlarım» → «Yeni imtahan»"
+          }
+        },
+        {
+          "wait": 10500
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "basics",
+      "say": "«İmtahanlarım» bölməsində «Yeni imtahan» basın. İmtahana ad verin və növünü seçin: test avtomatik yoxlanır, yazılı cavabları isə özünüz yoxlayırsınız. Müəllim «Sınaq» kateqoriyalı imtahan yaradır, kateqoriya özü təyin olunur. Sonra fənni axtarıb seçin.",
+      "actions": [
+        {
+          "chapter": "1 · İmtahanın parametrləri"
+        },
+        {
+          "click": {
+            "sel": "[data-exam-modal-mode=create] >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#id_title"
+        },
+        {
+          "type": {
+            "sel": "#id_title",
+            "text": "Diskret riyaziyyat — Quiz 1",
+            "delay": 45
+          }
+        },
+        {
+          "type": {
+            "sel": "#id_description",
+            "text": "Çoxluqlar və məntiq mövzusu üzrə qısa test",
+            "delay": 25
+          }
+        },
+        {
+          "highlight": {
+            "sel": "label[for=createExamTypeOption_1], .modal.show :text('Çoxseçimli suallar') >> nth=0",
+            "ms": 2200
+          },
+          "optional": true
+        },
+        {
+          "highlight": {
+            "sel": ".modal.show :text('yalnız Sınaq imtahanı') >> nth=0",
+            "ms": 2200
+          },
+          "optional": true
+        },
+        {
+          "scrollInto": "#createExamSubjectSearch"
+        },
+        {
+          "type": {
+            "sel": "#createExamSubjectSearch",
+            "text": "Diskret",
+            "delay": 90
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": ".modal.show :text('Diskret riyaziyyat (QKU-849)') >> nth=0"
+        },
+        {
+          "wait": 900
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "say": "«Növbəti» ilə vaxt addımına keçin. Tələbəyə düşəcək sual sayını yazın: sıfır yazsanız, bütün suallar düşür. Başlama və bitmə vaxtını, ümumi müddəti və istəsəniz hər sual üçün vaxtı yazın. «Sual təkrarını azalt» hər tələbəyə mümkün qədər fərqli suallar verir.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-ew-next]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#id_random_question_count"
+        },
+        {
+          "fill": {
+            "sel": "#id_random_question_count",
+            "text": ""
+          }
+        },
+        {
+          "type": {
+            "sel": "#id_random_question_count",
+            "text": "0",
+            "delay": 120
+          }
+        },
+        {
+          "type": {
+            "sel": "#id_start_datetime",
+            "text": "{{tomorrow}} 10:00",
+            "delay": 70
+          }
+        },
+        {
+          "type": {
+            "sel": "#id_end_datetime",
+            "text": "{{tomorrow}} 12:00",
+            "delay": 70
+          }
+        },
+        {
+          "fill": {
+            "sel": "#id_total_duration_minutes",
+            "text": ""
+          }
+        },
+        {
+          "type": {
+            "sel": "#id_total_duration_minutes",
+            "text": "20",
+            "delay": 120
+          }
+        },
+        {
+          "type": {
+            "sel": "#id_default_question_time_seconds",
+            "text": "60",
+            "delay": 120
+          }
+        },
+        {
+          "scrollInto": ".modal.show :text('Sual təkrarını azalt') >> nth=0"
+        },
+        {
+          "highlight": {
+            "sel": ".modal.show :text('Sual təkrarını azalt') >> nth=0",
+            "ms": 2200
+          },
+          "optional": true
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "say": "Giriş addımında imtahana kimin girə biləcəyini seçin: qrupu axtarıb işarələyin və ya ayrı-ayrı tələbələri əlavə edin. İmtahan əvvəlcə qaralama kimi yaranır və tələbələr onu hələ görmür.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-ew-next]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "highlight": {
+            "sel": ".modal.show :text('Dərc statusu') >> nth=0",
+            "ms": 2200
+          },
+          "optional": true
+        },
+        {
+          "type": {
+            "sel": ".modal.show input[placeholder^='Qrup axtar']",
+            "text": "Demo-24",
+            "delay": 90
+          }
+        },
+        {
+          "waitFor": ".modal.show label:has-text('Demo-24 İT')",
+          "timeout": 15000
+        },
+        {
+          "click": {
+            "sel": ".modal.show label:has-text('Demo-24 İT') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "say": "Son addım nəzarətdir: tam ekran, tab dəyişməsinin aşkarlanması, kopyalamanın bloklanması və qayda pozulanda nə olacağı. Bu addım istəyə görədir. Sonra «İmtahan yarat» basın, məlumatları yoxlayıb təsdiqləyin.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-ew-next]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "highlight": {
+            "sel": ".modal.show :text('Tədbirlər') >> nth=0",
+            "ms": 2200
+          },
+          "optional": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": {
+            "sel": ".modal.show button:has-text('İmtahan yarat')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "highlight": {
+            "sel": ":text('İmtahanı təsdiqlə') >> nth=0",
+            "ms": 2000
+          },
+          "optional": true
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": {
+            "sel": "button:has-text('Təsdiqlə və yarat')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 3500
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "say": "İmtahan «Qaralama» bölməsində çıxır. Kartı açın: burada imtahanın bütün idarəsi var.",
+      "actions": [
+        {
+          "chapter": "2 · Suallar"
+        },
+        {
+          "highlight": {
+            "sel": ":text('Diskret riyaziyyat — Quiz 1') >> nth=0",
+            "ms": 2000
+          }
+        },
+        {
+          "click": {
+            "sel": ":text('Diskret riyaziyyat — Quiz 1') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "question",
+      "say": "«Sual əlavə et» basın. Sual mətnini yazın, istəsəniz şəkil və ya video əlavə edin. Sonra variantları yazın və düzgün variantı işarələyin. Lazım olsa, «Variant əlavə et» ilə yeni variant artırın.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-question-modal-mode=create] >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#id_text"
+        },
+        {
+          "type": {
+            "sel": "#id_text",
+            "text": "A = {1, 2, 3} çoxluğunun neçə alt çoxluğu var?",
+            "delay": 35
+          }
+        },
+        {
+          "scrollInto": "#id_option1_text"
+        },
+        {
+          "type": {
+            "sel": "#id_option1_text",
+            "text": "8",
+            "delay": 100
+          }
+        },
+        {
+          "click": {
+            "sel": "label[for=id_option1_is_correct], #id_option1_is_correct >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "type": {
+            "sel": "#id_option2_text",
+            "text": "7",
+            "delay": 100
+          }
+        },
+        {
+          "scrollInto": "[data-add-option-btn]"
+        },
+        {
+          "click": {
+            "sel": "[data-add-option-btn]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 500
+        },
+        {
+          "type": {
+            "sel": "#id_option3_text",
+            "text": "3",
+            "delay": 100
+          }
+        },
+        {
+          "scrollInto": "[data-add-option-btn]"
+        },
+        {
+          "click": "[data-add-option-btn]"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "type": {
+            "sel": "#id_option4_text",
+            "text": "9",
+            "delay": 100
+          }
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "say": "«Yadda saxla» basın. Sual siyahıda düzgün variantı ilə görünür. Suallar çoxdursa, «Blok / sual əlavə et» ilə sual bankından hazır sualları da əlavə edə bilərsiniz.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".modal.show button:has-text('Yadda saxla')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "scrollInto": ":text('Mövcud suallar') >> nth=0"
+        },
+        {
+          "highlight": {
+            "sel": ":text('A = {1, 2, 3}') >> nth=0",
+            "ms": 2200
+          },
+          "optional": true
+        },
+        {
+          "highlight": {
+            "sel": "a:has-text('Blok / sual əlavə et') >> nth=0",
+            "ms": 2200
+          }
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "activate",
+      "say": "Suallar hazır olanda yuxarıda «Aktiv et» basın. Aktiv imtahan seçilmiş tələbələrə başlama vaxtında açılır, nəticələri «Nəticələrə bax»da görürsünüz. Testi auditoriyada canlı keçirmək üçün «Canlı sessiya»dan istifadə edin, bunu növbəti videoda göstəririk.",
+      "actions": [
+        {
+          "chapter": "3 · Tələbələrə açmaq"
+        },
+        {
+          "scrollTop": true
+        },
+        {
+          "click": {
+            "sel": "button:has-text('Aktiv et') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": ".modal.show button:has-text('Aktiv et'), .modal.show button:has-text('Təsdiqlə'), .modal.show button:has-text('Bəli') >> nth=0",
+          "optional": true
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "highlight": {
+            "sel": ":text('Aktiv') >> nth=0",
+            "ms": 2000
+          },
+          "optional": true
+        },
+        {
+          "highlight": {
+            "sel": ":text('Nəticələrə bax') >> nth=0",
+            "ms": 2000
+          },
+          "optional": true
+        },
+        {
+          "scrollInto": ".ted-live"
+        },
+        {
+          "highlight": {
+            "sel": ".ted-live",
+            "ms": 2500
+          }
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: «Yeni imtahan» ilə adı, fənni, vaxtı, qrupu və nəzarəti qurun, sonra sualları əlavə edin və imtahanı aktiv edin.",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Quiz yaratmaq",
+            "bullets": [
+              "«İmtahanlarım» → «Yeni imtahan» (4 addım)",
+              "Ad, növ, fənn · vaxt, sual sayı · qrup · nəzarət",
+              "Qaralama → «Sual əlavə et» (düzgün variantı işarələ)",
+              "Sual bankından: «Blok / sual əlavə et»",
+              "«Aktiv et» → tələbələrə açılır; canlı — «Canlı sessiya»"
+            ]
+          }
+        },
+        {
+          "wait": 11500
+        }
+      ]
+    }
+  ]
+}

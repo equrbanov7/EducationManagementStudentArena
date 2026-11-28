@@ -1,0 +1,196 @@
+{
+ "name": "H00-01-giris-parol",
+ "section": "00 Ümumi",
+ "order": "00.01",
+ "audience": "Hamı üçün",
+ "title": "Sistemə giriş və parol",
+ "summary": "Hamı üçün: giriş səhifəsi (tələbə və müəllim/əməkdaş), istifadəçi adı və parol, «Şifrəni unutmusunuz?» — e-poçta OTP kodu, ilk girişdə birdəfəlik parol və məlumatların tamamlanması, kabinetdə parolu dəyişmək, çox səhv cəhddən sonra gözləmə.",
+ "start": "/accounts/login/",
+ "anonymous": true,
+ "user": "video.telebe1",
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Bu qısa videoda sistemə necə daxil olmağı, parolu unudanda nə etməyi və parolu necə dəyişməyi göstərəcəyik.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "Hamı üçün",
+      "title": "Giriş və parol",
+      "toc": [
+       "Giriş səhifəsi — rolunuzu seçin",
+       "İstifadəçi adı və parol",
+       "Şifrəni unutmusunuz? — OTP kodu",
+       "İlk giriş: birdəfəlik parol",
+       "Kabinetdə parolu dəyişmək"
+      ],
+      "tocTitle": "Mündəricat"
+     }
+    },
+    {
+     "wait": 10000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "portal",
+   "say": "Saytı açanda əvvəl rolunuzu seçirsiniz: tələbələr «Tələbə girişi»nə, müəllimlər və bütün əməkdaşlar «Müəllim və əməkdaş girişi»nə daxil olur.",
+   "actions": [
+    {
+     "chapter": "1 · Giriş"
+    },
+    {
+     "hover": {
+      "sel": "text=Tələbə girişi",
+      "ms": 2500
+     }
+    },
+    {
+     "hover": {
+      "sel": "text=Müəllim və əməkdaş girişi",
+      "ms": 2500
+     }
+    },
+    {
+     "click": {
+      "sel": "text=Tələbə girişi",
+      "ring": true
+     }
+    },
+    {
+     "wait": 1800
+    }
+   ]
+  },
+  {
+   "id": "fields",
+   "say": "İstifadəçi adınızı və ya e-poçtunuzu, sonra parolu yazıb «Daxil ol» basın. İstifadəçi adı adətən ad nöqtə soyad şəklindədir. Bir neçə dəfə səhv parol yazsanız, giriş qısa müddətə bağlanır: ekrandakı geri sayım bitəndən sonra yenidən cəhd edin.",
+   "actions": [
+    {
+     "type": {
+      "sel": "input[name=username]",
+      "text": "video.telebe1",
+      "delay": 90
+     }
+    },
+    {
+     "hover": {
+      "sel": "input[name=password]",
+      "ms": 1800
+     }
+    },
+    {
+     "hover": {
+      "sel": "button:has-text('Daxil ol')",
+      "ms": 1800
+     }
+    }
+   ]
+  },
+  {
+   "id": "forgot",
+   "say": "Parolu unutmusunuzsa «Şifrəni unutmusunuz?» basın, sistemdə qeydiyyatda olan e-poçtunuzu yazın və «OTP kodu göndər» basın. E-poçta gələn kodla yeni parol qurursunuz. E-poçtunuz qeydiyyatda deyilsə, müraciət edin: RİM yeni parol verəcək.",
+   "actions": [
+    {
+     "chapter": "2 · Parolu unutdum"
+    },
+    {
+     "click": {
+      "sel": "text=Şifrəni unutmusunuz?",
+      "ring": true
+     }
+    },
+    {
+     "wait": 1800
+    },
+    {
+     "type": {
+      "sel": "input[name=email]",
+      "text": "ad.soyad@example.az",
+      "delay": 70
+     }
+    },
+    {
+     "hover": {
+      "sel": "button:has-text('OTP kodu göndər')",
+      "ms": 2500
+     }
+    }
+   ]
+  },
+  {
+   "id": "first",
+   "say": "İlk girişdə sizə birdəfəlik parol verilir. Daxil olandan sonra sistem məlumatlarınızı tamamlamağı və öz parolunuzu qurmağı istəyir. Bunu bir dəfə edin, sonra həmişə öz parolunuzla girin.",
+   "actions": [
+    {
+     "chapter": "3 · Parolu dəyişmək"
+    },
+    {
+     "switchUser": {
+      "user": "video.telebe1",
+      "goto": "/accounts/profile/?section=change-password"
+     }
+    },
+    {
+     "wait": 2000
+    }
+   ]
+  },
+  {
+   "id": "change",
+   "say": "Parolu istənilən vaxt kabinetdə «Şifrəni dəyiş» bölməsində dəyişə bilərsiniz: köhnə parolla və ya e-poçta gələn birdəfəlik kodla. Yeni parol ən azı səkkiz simvol olmalıdır. Parolunuzu heç kimə deməyin.",
+   "actions": [
+    {
+     "hover": {
+      "sel": "input[type=password] >> nth=0",
+      "ms": 2000
+     },
+     "optional": true
+    },
+    {
+     "hover": {
+      "sel": "input[type=password] >> nth=1",
+      "ms": 2000
+     },
+     "optional": true
+    },
+    {
+     "wait": 1500
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "say": "Kabinetə daxil ola bilmirsinizsə, giriş məlumatlarınızı dəqiqləşdirmək üçün təşkilatınızın administratoru ilə əlaqə saxlayın.",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "Giriş və parol",
+      "bullets": [
+       "Rolunuzu seçin: tələbə və ya müəllim/əməkdaş",
+       "İstifadəçi adı: ad.soyad",
+       "Parolu unutdunuz — e-poçta OTP kodu",
+       "İlk giriş — öz parolunuzu qurun",
+       "Parolu heç kimə deməyin"
+      ]
+     }
+    },
+    {
+     "wait": 8000
+    }
+   ]
+  }
+ ]
+}

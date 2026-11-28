@@ -1,0 +1,632 @@
+{
+  "name": "R09-01-yeni-emekdas",
+  "section": "09 Yeni əməkdaş",
+  "order": "09.01",
+  "audience": "RİM üçün",
+  "title": "Yeni əməkdaş: müəllim və inzibati heyət hesabı",
+  "summary": "RİM üçün: «RİM mərkəzi» → «Yeni yarat» — müəllim hesabı (kafedra, vəzifə, FİN/e-poçt boş qala bilər), birdəfəlik parol və ilk giriş, yeni müəllimin «Yük bölgüsü»ndə görünməsi, inzibati heyət (vəzifə/rol, bölmə), sonradan parol təyini, blok və arxiv.",
+  "start": "/accounts/profile/",
+  "user": "video.rehber",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important} [data-rimc-done-password]{font-size:0!important}[data-rimc-done-password]::after{content:'••••••••';font-size:16px}",
+  "privacy": {
+    "selectors": [
+      "[data-rim-results] > *",
+      ".bootstrap-single-select__menu--searchable .bootstrap-single-select__option"
+    ],
+    "allow": [
+      "Demoyeva Rəna",
+      "Rəna Demoyeva",
+      "Demoyev Fərid",
+      "Fərid Demoyev",
+      "Demo kafedrası",
+      "Vakant",
+      "Hamısı",
+      "Seçin",
+      "Həsənova Leyla",
+      "Quliyev Samir"
+    ]
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Universitetə yeni müəllim və ya inzibati əməkdaş gələndə onun hesabını RİM açır. Bu videoda hesabın necə yaradıldığını, şəxsə necə verildiyini və sonra nələrə diqqət etmək lazım olduğunu göstərəcəyik.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "RİM üçün · Yeni əməkdaş",
+            "title": "Yeni müəllimdən inzibati heyətə",
+            "sub": "«İdarəetmə» → «RİM mərkəzi» → «Yeni yarat»"
+          }
+        },
+        {
+          "wait": 12000
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "say": "«İdarəetmə» menyusundan «RİM mərkəzi»ni açın. Yeni hesabı RİM rəhbəri yaradır, müəllim hesabını kadrlar şöbəsi də aça bilər. Adi RİM əməkdaşında «Yeni yarat» düyməsi yoxdur.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".sidebar-group summary:has-text('İdarəetmə')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=rim-center]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-ems-overlay-open='rimc-chooser']"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "highlight": {
+            "sel": "[data-ems-overlay-open='rimc-chooser']",
+            "ms": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "chooser",
+      "say": "«Yeni yarat» basın. Burada tələbə, müəllim, inzibati heyət, toplu tələbə siyahısı və yeni inzibati bölmə var. Əvvəlcə müəllim yaradaq.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-ems-overlay-open='rimc-chooser']",
+            "ring": true
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "highlight": {
+            "sel": "[data-rimc-open='teacher']",
+            "ms": 1800
+          }
+        },
+        {
+          "highlight": {
+            "sel": "[data-rimc-open='staff']",
+            "ms": 1800
+          }
+        },
+        {
+          "click": {
+            "sel": "[data-rimc-open='teacher']",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#rimc-first-name"
+        },
+        {
+          "wait": 600
+        }
+      ]
+    },
+    {
+      "id": "name",
+      "say": "Ad, soyad və ata adını yazın. FİN boş qala bilər: onda istifadəçi adı ad nöqtə soyad formasında yaranır, FİN-i isə şəxs ilk girişdə özü yazır. E-poçt da boş qala bilər, şəxs onu ilk girişdə təsdiqləyir.",
+      "actions": [
+        {
+          "chapter": "1 · Müəllim"
+        },
+        {
+          "type": {
+            "sel": "#rimc-first-name",
+            "text": "Rəna",
+            "delay": 110
+          }
+        },
+        {
+          "type": {
+            "sel": "#rimc-last-name",
+            "text": "Demoyeva",
+            "delay": 90
+          }
+        },
+        {
+          "type": {
+            "sel": "#rimc-patronymic",
+            "text": "Kamal",
+            "delay": 100
+          }
+        },
+        {
+          "wait": 500
+        },
+        {
+          "highlight": {
+            "sel": "#rimc-form .ems-field:has(#rimc-fin)",
+            "ms": 3000
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "highlight": {
+            "sel": "#rimc-form .ems-field:has(#rimc-email)",
+            "ms": 2600
+          }
+        }
+      ]
+    },
+    {
+      "id": "chair",
+      "say": "Aşağıda kafedranı axtarıb seçin və vəzifəni yazın. Kafedra vacibdir: müəllim yalnız öz kafedrasının «Yük bölgüsü»ndə müəllim siyahısına düşür. Qeyd xanasına əmrin nömrəsini yazmaq olar, bu audit jurnalına düşür.",
+      "actions": [
+        {
+          "scrollInto": "#rimc-unit"
+        },
+        {
+          "click": "#rimc-form .bootstrap-single-select:has(#rimc-unit) .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "type": {
+            "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+            "text": "Demo",
+            "delay": 90
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Demo kafedrası') >> nth=0"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "type": {
+            "sel": "#rimc-title",
+            "text": "Baş müəllim",
+            "delay": 70
+          }
+        },
+        {
+          "wait": 400
+        },
+        {
+          "scrollInto": "#rimc-note"
+        },
+        {
+          "type": {
+            "sel": "#rimc-note",
+            "text": "İşə qəbul əmri № 245",
+            "delay": 45
+          }
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "create",
+      "say": "«Hesabı yarat» basın. İstifadəçi adı və birdəfəlik parol çıxır. Parol bir dəfə göstərilir və heç yerdə saxlanılmır, ona görə pəncərəni bağlamazdan əvvəl kopyalayıb şəxsə verin.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-rimc-submit]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-rimc-done-username]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "highlight": {
+            "sel": "[data-rimc-done-username]",
+            "ms": 2200
+          }
+        },
+        {
+          "highlight": {
+            "sel": "[data-rimc-done-password]",
+            "ms": 2600
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "highlight": {
+            "sel": "[data-rimc-done] .ems-msg--warn, [data-rimc-done] [class*=warn] >> nth=0",
+            "ms": 2500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "first",
+      "say": "Şəxs bu parolla ilk dəfə daxil olanda e-poçtunu kodla təsdiqləyir, öz parolunu qurur və məcburi profil məlumatlarını, o cümlədən FİN-i doldurur. Bundan sonra hesab aktiv olur və RİM-ə bildiriş gəlir.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": "[data-rimc-done] p:has-text('OTP') >> nth=0",
+            "ms": 3500
+          },
+          "optional": true
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "click": {
+            "sel": "[data-rimc-done-close]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "load",
+      "say": "Kafedraya bağlı müəllim dərhal «Yük bölgüsü»ndə görünür. Kafedranı seçib «Mühazirəçi seç» basın və adını axtarın: yeni müəllim siyahıdadır, ona yük vermək olar.",
+      "actions": [
+        {
+          "chapter": "2 · Dərs yükündə"
+        },
+        {
+          "click": {
+            "sel": ".sidebar-group summary:has-text('Dərs yükü')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=workload-distribution]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "select[name=chair]"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "click": ".bootstrap-single-select:has(select[name=chair]) .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "type": {
+            "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+            "text": "Demo",
+            "delay": 80
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Demo kafedrası')"
+        },
+        {
+          "waitFor": "[data-wl-kind-open]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "click": {
+            "sel": "[data-card-id]:has-text('Diskret riyaziyyat') button:has-text('Mühazirəçi seç') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": ".bootstrap-single-select__toggle:has-text('Vakant') >> nth=-1"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "type": {
+            "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+            "text": "Demoyeva",
+            "delay": 90
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "highlight": {
+            "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Demoyeva') >> nth=0",
+            "ms": 2800
+          }
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "click": ".wl-modal.show button:has-text('Bağla') >> nth=0",
+          "optional": true
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "staff",
+      "say": "İnzibati əməkdaş üçün yenə «RİM mərkəzi»ndə «Yeni yarat», sonra «İnzibati heyət» seçin. Ad və soyadı yazın. «Vəzifə və rol» xanasında vəzifəni axtarıb siyahıdan seçin: sistemdə hansı bölmələri görəcəyi bu roldan asılıdır.",
+      "actions": [
+        {
+          "chapter": "3 · İnzibati heyət"
+        },
+        {
+          "goto": "/accounts/profile/?section=rim-center"
+        },
+        {
+          "waitFor": "[data-ems-overlay-open='rimc-chooser']"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": {
+            "sel": "[data-ems-overlay-open='rimc-chooser']",
+            "ring": true
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": {
+            "sel": "[data-rimc-open='staff']",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#rimc-first-name"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "type": {
+            "sel": "#rimc-first-name",
+            "text": "Fərid",
+            "delay": 110
+          }
+        },
+        {
+          "type": {
+            "sel": "#rimc-last-name",
+            "text": "Demoyev",
+            "delay": 90
+          }
+        },
+        {
+          "scrollInto": "#rimc-role"
+        },
+        {
+          "type": {
+            "sel": "#rimc-role",
+            "text": "Tədris şöbəsi",
+            "delay": 90
+          }
+        },
+        {
+          "wait": 2600
+        },
+        {
+          "highlight": {
+            "sel": "#rimc-role-list",
+            "ms": 1500
+          },
+          "optional": true
+        },
+        {
+          "click": "#rimc-role-list > *:has-text('Tədris şöbəsi əməkdaşı') >> nth=0"
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "staffunit",
+      "say": "Kafedra vəzifələrində, məsələn laborant və ya kafedra müdiri üçün, bölmə də seçilməlidir. Universitet səviyyəli vəzifədə isə bölmə boş qalır. «Hesabı yarat» basın: istifadəçi adı və parol eyni qaydada çıxır.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": "#rimc-form .ems-field:has(#rimc-unit)",
+            "ms": 3000
+          },
+          "optional": true
+        },
+        {
+          "wait": 800
+        },
+        {
+          "click": {
+            "sel": "[data-rimc-submit]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-rimc-done-username]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "highlight": {
+            "sel": "[data-rimc-done-username]",
+            "ms": 2200
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": "[data-rimc-done-close]"
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "later",
+      "say": "Sonradan şəxsi adı ilə axtarıb «Aç» basın. Kartda onun vəziyyəti görünür: hələ daxil olmayıb, ilk giriş gözlənilir. Buradan vəzifəni və kafedranı dəyişmək olar.",
+      "actions": [
+        {
+          "chapter": "4 · Sonra"
+        },
+        {
+          "scrollInto": "#rim-search-input"
+        },
+        {
+          "type": {
+            "sel": "#rim-search-input",
+            "text": "Demoyeva Rəna",
+            "delay": 80
+          }
+        },
+        {
+          "wait": 2600
+        },
+        {
+          "click": {
+            "sel": "[data-rim-results] button:has-text('Aç') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "highlight": {
+            "sel": "[data-rim-detail-body] :text('İlk giriş gözlənilir') >> nth=0",
+            "ms": 2500
+          },
+          "optional": true
+        },
+        {
+          "wait": 800
+        },
+        {
+          "scrollInto": "[data-rim-detail-body] :text('Vəzifə və bölmə') >> nth=0"
+        },
+        {
+          "highlight": {
+            "sel": "[data-rim-detail-body] :text('Fakültə və kafedra') >> nth=0",
+            "ms": 2500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "actions",
+      "say": "Şəxs parolunu itirsə, «Parol təyin et» ilə yeni birdəfəlik parol verin. İşdən çıxanda «Arxivə göndər» basın: giriş bağlanır, yükdən və müəllim siyahılarından çıxır, tarixçə isə qalır. Müvəqqəti bağlamaq üçün «Blokla» var.",
+      "actions": [
+        {
+          "scrollInto": "[data-rim-detail-body] button:has-text('Parol təyin et')"
+        },
+        {
+          "highlight": {
+            "sel": "[data-rim-detail-body] button:has-text('Parol təyin et')",
+            "ms": 2600
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "highlight": {
+            "sel": "[data-rim-detail-body] button:has-text('Arxivə göndər')",
+            "ms": 3500
+          }
+        },
+        {
+          "wait": 800
+        },
+        {
+          "highlight": {
+            "sel": "[data-rim-detail-body] button:has-text('Blokla')",
+            "ms": 2200
+          }
+        },
+        {
+          "wait": 800
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 600
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: yeni əməkdaşı «RİM mərkəzi»ndə «Yeni yarat» ilə açın, müəllimə kafedra, inzibati əməkdaşa vəzifə seçin. Birdəfəlik parolu dərhal şəxsə verin. İşdən çıxanda hesabı arxivə göndərin.",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Yeni əməkdaş",
+            "bullets": [
+              "«İdarəetmə» → «RİM mərkəzi» → «Yeni yarat»",
+              "Müəllim: ad, soyad, kafedra, vəzifə (FİN və e-poçt boş qala bilər)",
+              "İnzibati heyət: «Vəzifə / rol» — bölmələr roldan asılıdır",
+              "Birdəfəlik parol bir dəfə görünür — dərhal verin",
+              "Parol itərsə «Parol təyin et», işdən çıxanda «Arxivə göndər»"
+            ]
+          }
+        },
+        {
+          "wait": 12000
+        }
+      ]
+    }
+  ]
+}

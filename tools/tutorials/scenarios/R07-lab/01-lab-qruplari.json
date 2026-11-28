@@ -1,0 +1,319 @@
+{
+  "name": "R07-01-lab-qruplari",
+  "section": "07 Lab və seminar alt qrupları",
+  "order": "07.01",
+  "audience": "RİM üçün",
+  "title": "Laboratoriya qrupları: jurnalı Lab-1 və Lab-2-yə bölmək",
+  "summary": "RİM üçün: «Lab qrupları» bölməsi — jurnalı seçmək, Lab-1/Lab-2 yaratmaq, tələbələri seçib köçürmək və ya sürüşdürmək; müəllimin laboratoriya dərsini bir lab qrupu üçün açması.",
+  "start": "/accounts/profile/",
+  "user": "video.rim",
+  "users": [
+    "video.muellim"
+  ],
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "privacy": {
+    "selectors": [
+      ".lgx-jcard"
+    ],
+    "allow": [
+      "Demo-24"
+    ]
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Laboratoriya dərsləri çox vaxt yarım qruplarla keçir. Bu videoda jurnalın Lab-1 və Lab-2 qruplarına necə bölündüyünü və müəllimin laboratoriya dərsini bir qrup üçün necə açdığını göstərəcəyik.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "RİM üçün · Lab qrupları",
+            "title": "Jurnalı Lab-1 / Lab-2-yə bölmək",
+            "sub": "Kabinet → «Tədris şöbəsi» → «Lab qrupları»"
+          }
+        },
+        {
+          "wait": 10500
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "say": "«Tədris şöbəsi» menyusundan «Lab qrupları»nı açın. Burada laboratoriya saatı olan bütün jurnallar var. Axtarışla lazım olan jurnalı tapıb seçin.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".sidebar-group summary:has-text('Tədris şöbəsi')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=lab-groups]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#f-lg_q"
+        },
+        {
+          "type": {
+            "sel": "#f-lg_q",
+            "text": "Demo-24",
+            "delay": 80
+          }
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "click": {
+            "sel": ":text('Kompüter arxitekturası') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1800
+        }
+      ]
+    },
+    {
+      "id": "create",
+      "say": "Aşağıdakı «Yeni laboratoriya qrupu» kartında qrupun adını yazıb «Qrup yarat» basın. Lab-1 və Lab-2 yaradırıq.",
+      "actions": [
+        {
+          "chapter": "1 · Qruplar"
+        },
+        {
+          "scrollInto": "form:has(button:has-text('Qrup yarat')) >> nth=0"
+        },
+        {
+          "type": {
+            "sel": "form:has(button:has-text('Qrup yarat')) input:not([type=hidden]) >> nth=0",
+            "text": "Lab-1",
+            "delay": 100
+          }
+        },
+        {
+          "click": {
+            "sel": "form:has(button:has-text('Qrup yarat')) button:has-text('Qrup yarat') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "type": {
+            "sel": "form:has(button:has-text('Qrup yarat')) input:not([type=hidden]) >> nth=0",
+            "text": "Lab-2",
+            "delay": 100
+          }
+        },
+        {
+          "click": "form:has(button:has-text('Qrup yarat')) button:has-text('Qrup yarat') >> nth=0"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "move",
+      "say": "İndi tələbələri yerləşdirin. Bir neçəsini seçin, yuxarıda qrupu göstərin və «Köçür» basın.",
+      "actions": [
+        {
+          "chapter": "2 · Tələbələri yerləşdirmək"
+        },
+        {
+          "scrollInto": ":text('Qrupsuz') >> nth=0"
+        },
+        {
+          "click": "label:has-text('Həsənli Tural') input[type=checkbox], div:has-text('Həsənli Tural') > input[type=checkbox] >> nth=0"
+        },
+        {
+          "click": "label:has-text('Məmmədova Aysel') input[type=checkbox], div:has-text('Məmmədova Aysel') > input[type=checkbox] >> nth=0"
+        },
+        {
+          "click": "label:has-text('Quliyeva Nərmin') input[type=checkbox], div:has-text('Quliyeva Nərmin') > input[type=checkbox] >> nth=0"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": {
+            "sel": ".bootstrap-single-select__toggle:has-text('Hansı qrupa') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Lab-1')"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": {
+            "sel": "button:has-text('Köçür') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "id": "drag",
+      "say": "Tələbəni sürüşdürüb qrupun üzərinə atmaq da olar. Qalanları Lab-2-yə keçiririk.",
+      "actions": [
+        {
+          "drag": {
+            "from": ":text('Rəhimov Kənan') >> nth=0",
+            "to": ":text('Lab-2') >> nth=-1",
+            "ms": 1400
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": "label:has-text('İsmayılova Günay') input[type=checkbox], div:has-text('İsmayılova Günay') > input[type=checkbox] >> nth=0",
+          "optional": true
+        },
+        {
+          "click": "label:has-text('Əliyev Murad') input[type=checkbox], div:has-text('Əliyev Murad') > input[type=checkbox] >> nth=0",
+          "optional": true
+        },
+        {
+          "click": ".bootstrap-single-select__toggle:has-text('Hansı qrupa') >> nth=0",
+          "optional": true
+        },
+        {
+          "wait": 400
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Lab-2')",
+          "optional": true
+        },
+        {
+          "click": "button:has-text('Köçür') >> nth=0",
+          "optional": true
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "scrollTop": true
+        },
+        {
+          "highlight": {
+            "sel": ":text('Yerləşdirilib') >> nth=0",
+            "ms": 2500
+          },
+          "optional": true
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "teacher",
+      "say": "Müəllim jurnalda «Yeni dərs» açanda dərs tipini «Laboratoriya» seçir. Onda «Laboratoriya qrupu» sahəsi çıxır: dərs yalnız seçilmiş qrupun tələbələrinə yazılır. Mühazirə və seminar isə bütün qrupla qalır.",
+      "actions": [
+        {
+          "chapter": "3 · Müəllimin jurnalında"
+        },
+        {
+          "switchUser": {
+            "user": "video.muellim",
+            "goto": "/jurnal/587eb3be-acb2-464e-a399-54bb3bfdef78/"
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": {
+            "sel": "[data-jd-open-lesson-modal] >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-jd-lesson-form]"
+        },
+        {
+          "click": ".jd2-field:has([data-jd-lesson-kind]) .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Laboratoriya')"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "scrollInto": "[data-jd-lab-group-field]"
+        },
+        {
+          "click": {
+            "sel": "[data-jd-lab-group-field] .bootstrap-single-select__toggle",
+            "ring": true
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Lab-1')"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: «Lab qrupları»nda jurnalı seçin, Lab-1 və Lab-2 yaradın, tələbələri seçib köçürün və ya sürüşdürün. Müəllim laboratoriya dərsini seçdiyi lab qrupu üçün açır.",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Lab qrupları",
+            "bullets": [
+              "«Tədris şöbəsi» → «Lab qrupları» → jurnal",
+              "«Yeni laboratoriya qrupu» → Lab-1, Lab-2",
+              "Seçib «Köçür» və ya sürüşdürüb at",
+              "Qrupsuz tələbə qalmasın",
+              "Müəllim: «Yeni dərs» → Laboratoriya → lab qrupu"
+            ]
+          }
+        },
+        {
+          "wait": 11000
+        }
+      ]
+    }
+  ]
+}

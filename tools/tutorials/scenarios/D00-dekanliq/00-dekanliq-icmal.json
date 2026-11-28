@@ -1,0 +1,296 @@
+{
+ "name": "D00-00-dekanliq-icmal",
+ "section": "00 Dekanlıq",
+ "order": "00.01",
+ "audience": "Dekanlıq üçün",
+ "title": "Dekanlıq kabineti",
+ "summary": "Dekanlıq üçün: qruplar və tələbə hərəkəti (qrup dəyişmə, dondurma, xaric, bərpa), jurnalda tələbə siyahısı, alt qrup və 25%, fəndən azad etmə, yük təsdiqi, sillabus və sual təsdiqi, cədvəl, fənn təhvili, tələbə reyestri, akademik qeydlər və analitika; dekan müavini və dekanlıq laborantının fərqləri.",
+ "start": "/accounts/profile/",
+ "user": "video.dekan",
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+ "privacy": {
+  "selectors": [
+   "tbody tr"
+  ],
+  "allow": [
+   "video.",
+   "Demo",
+   "Leyla Həsənova",
+   "Həsənova Leyla",
+   "Samir Quliyev",
+   "Quliyev Samir",
+   "Həsənli Tural",
+   "Məmmədova Aysel",
+   "Quliyeva Nərmin",
+   "Rahimov",
+   "İsmayılova Günay",
+   "Əliyev Murad",
+   "Seçin",
+   "Hamısı",
+   "Demo",
+   "Ramil Demoyev",
+   "2026/2027",
+   "Payız",
+   "Yüksək texnologiyalar"
+  ]
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Bu videoda dekanlığın kabinetini göstərəcəyik. Dekan, dekan müavini və dekanlıq laborantı öz fakültəsinin qruplarını və tələbələrini idarə edir. Artıq dekanlıq tələbəni dondura, xaric edə və bərpa edə bilir.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "Dekanlıq üçün · Rol icmalı",
+      "title": "Dekanlıq kabineti",
+      "sub": "Dekan, dekan müavini və dekanlıq laborantı",
+      "toc": [
+       "Qruplar: tələbə əlavə, starosta, alt qrup",
+       "Tələbə hərəkəti: qrup dəyiş, dondur, xaric, bərpa",
+       "Jurnalda tələbə siyahısı və alt qrup",
+       "Fəndən azad etmə",
+       "25% müraciətləri",
+       "Yük təsdiqi",
+       "Sillabus və sual təsdiqi",
+       "Cədvəl və fənn təhvili"
+      ],
+      "tocTitle": "Əsas məsuliyyətlər"
+     }
+    },
+    {
+     "wait": 16000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "say": "Ana səhifədə fakültənin qısa vəziyyəti və sizə gələn müraciətlər var. Dekanlığa tələbə şikayətləri və tədris prosesi müraciətləri gəlir.",
+   "actions": [
+    {
+     "chapter": "1 · Ana səhifə"
+    },
+    {
+     "nav": "dashboard"
+    }
+   ]
+  },
+  {
+   "id": "groups",
+   "say": "«Qruplar»da fakültənizin qrupları var. «Tələbələr» düyməsi siyahını açır: tələbə əlavə edir, starosta təyin edir, qrupu alt qruplara bölür, qrupu dəyişir, dondurur, xaric edir və bərpa edirsiniz. Hər hərəkət əmr nömrəsi və tarixi ilə yazılır.",
+   "actions": [
+    {
+     "chapter": "2 · Qruplar və tələbələr"
+    },
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "groups-registry"
+     }
+    },
+    {
+     "type": {
+      "sel": "#f-gr_q",
+      "text": "Demo-24",
+      "delay": 70
+     },
+     "optional": true
+    },
+    {
+     "key": "Enter"
+    },
+    {
+     "wait": 2800
+    },
+    {
+     "click": {
+      "sel": "tbody tr:has-text('Demo-24 İT') [data-tof-students-open] >> nth=0",
+      "ring": true
+     },
+     "optional": true
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "key": "Escape"
+    },
+    {
+     "wait": 500
+    }
+   ]
+  },
+  {
+   "id": "registry",
+   "say": "«Tələbə reyestri» hər tələbənin kartıdır: statusu, qrupu, hərəkət tarixçəsi, transkripti. «Akademik qeydlər»də qiymətlər, «Tələbələr»də isə hesablar görünür.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Tələbə və heyət",
+      "section": "student-registry"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sub",
+   "say": "«Alt qrupa tələbə əlavə et» fəndən kəsilən tələbəni başqa qrupun jurnalına yerləşdirir: tələbə, fənn, jurnal və sənəd seçilir. «Alt qrup tələbələri» siyahısından yerləşdirmə geri götürülür.",
+   "actions": [
+    {
+     "chapter": "3 · Alt qrup, 25%, azad etmə"
+    },
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "subgroup-placement"
+     }
+    }
+   ]
+  },
+  {
+   "id": "retake",
+   "say": "«25% müraciətləri» masasında ödənişi təsdiqlənmiş müraciətlər görünür: tələbəni 25% imtahana buraxırsınız və ya qərarla rədd edirsiniz.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "retake-desk"
+     }
+    }
+   ]
+  },
+  {
+   "id": "credit",
+   "say": "«Fəndən azad etmə»də tələbəni kurs, kollec və ya başqa universitetin nəticəsi ilə fəndən azad edirsiniz: səbəb, yekun bal və sənəd məcburidir, jurnalda «Azad» sətri görünür.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "credit-recognition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "wl",
+   "say": "«Yük təsdiqi»ndə kafedraların göndərdiyi yük bölgüsünü təsdiqləyir və ya səbəb yazıb geri qaytarırsınız. Bunu yalnız dekan edir.",
+   "actions": [
+    {
+     "chapter": "4 · Yük və təsdiqlər"
+    },
+    {
+     "nav": {
+      "group": "Dərs yükü",
+      "section": "workload-approval"
+     }
+    }
+   ]
+  },
+  {
+   "id": "syl",
+   "say": "«Sillabus təsdiqi» və «Sual təsdiqi» kafedra müdiri olmayan hallarda dekanlığa gəlir. Sual dəsti dekan təsdiqləyəndən sonra İmtahan Mərkəzinə gedir.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Sillabus və sual",
+      "section": "syllabus-review"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sched",
+   "say": "«Cədvəl idarəetməsi»ndə qrupların həftəlik cədvəlini qurursunuz. «Fənn təhvili» ilə fənnin jurnalını başqa müəllimə verirsiniz; yazılmış ballar silinmir.",
+   "actions": [
+    {
+     "chapter": "5 · Cədvəl və təhvil"
+    },
+    {
+     "nav": {
+      "group": "Dərs və cədvəl",
+      "section": "schedule-manage"
+     }
+    }
+   ]
+  },
+  {
+   "id": "journal",
+   "say": "«Keçilmiş dərslər» fakültədə hansı dərslərin yazıldığını və hansıların jurnala düşmədiyini göstərir. Jurnalın özündə də «Alt qrupdan tələbə əlavə et» və «Fəndən azad et» düymələri var.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Dərs və cədvəl",
+      "section": "lessons-log"
+     }
+    }
+   ]
+  },
+  {
+   "id": "roles",
+   "say": "Fərqlər belədir. Dekan hər şeyi edir, yükü də təsdiqləyir. Dekan müavini gündəlik işi görür: qruplar, tələbə hərəkəti, alt qrup, cədvəl, amma yükü təsdiqləmir və fənn təhvil vermir. Dekanlıq laborantı qruplar, tələbə hərəkəti, cədvəl və dekanlığa gələn müraciətlərlə işləyir.",
+   "actions": [
+    {
+     "chapter": "6 · Dekanlığın rolları"
+    },
+    {
+     "card": {
+      "kicker": "Dekanlığın rolları",
+      "title": "Kim nə edir?",
+      "rows": [
+       [
+        "Dekan",
+        "hamısı + yük təsdiqi, fənn təhvili"
+       ],
+       [
+        "Dekan müavini",
+        "qruplar, hərəkət, alt qrup, 25%, azad etmə, cədvəl"
+       ],
+       [
+        "Dekanlıq laborantı",
+        "qruplar, hərəkət, cədvəl, müraciətlər"
+       ]
+      ]
+     }
+    },
+    {
+     "wait": 14000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "say": "Bu qədər! Tələbə hərəkəti və fəndən azad etmə üçün ətraflı videolar da kitabxanadadır. Uğurlar!",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "Dekanlıq kabineti",
+      "bullets": [
+       "Qruplar — tələbə, starosta, hərəkət əmrləri",
+       "Bərpada qrupu siz seçirsiniz",
+       "Fəndən azad etmə, alt qrup, 25%",
+       "Yük təsdiqi — dekan",
+       "Dekan müavini — təsdiq yoxdur, gündəlik iş var",
+       "Dekanlıq laborantı — qruplar, hərəkət, cədvəl, müraciət"
+      ]
+     }
+    },
+    {
+     "wait": 8000
+    }
+   ]
+  }
+ ]
+}

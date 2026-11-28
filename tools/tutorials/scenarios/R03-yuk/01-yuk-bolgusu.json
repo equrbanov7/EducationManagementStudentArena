@@ -1,0 +1,450 @@
+{
+  "name": "R03-01-yuk-bolgusu",
+  "section": "03 Dərs yükü",
+  "order": "03.01",
+  "audience": "RİM üçün",
+  "title": "Yük bölgüsü: fənni müəllimlərə bölmək və nəzarət",
+  "summary": "RİM üçün: Dərs yükü mərkəzi, kafedranın yük kartları, mühazirəçi seçmək, seminarı müəllimə bölmək, təsdiqlənmiş bölgüdə düzəliş sorğusu, müəllim yükü normaları və «Yük — ümumi baxış».",
+  "start": "/accounts/profile/",
+  "user": "video.rim",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "privacy": {
+    "selectors": [
+      ".bootstrap-single-select__menu--searchable .bootstrap-single-select__option"
+    ],
+    "allow": [
+      "Həsənova Leyla",
+      "Leyla Həsənova",
+      "Quliyev Samir",
+      "Samir Quliyev",
+      "Demo",
+      "Vakant",
+      "Hamısı",
+      "Seçilməyib",
+      "Seçin"
+    ]
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Bu videoda kafedranın dərs yükünün müəllimlər arasında necə bölündüyünü və bölgünün icrasına harada nəzarət edildiyini göstərəcəyik.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "RİM üçün · Dərs yükü",
+            "title": "Yük bölgüsü",
+            "sub": "Kabinet → «Dərs yükü» → «Dərs yükü mərkəzi» / «Yük bölgüsü» / «Yük — ümumi baxış»"
+          }
+        },
+        {
+          "wait": 8500
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "center",
+      "say": "«Dərs yükü mərkəzi» kafedraların illik tapşırıqlarını göstərir: hər kafedranın saatı, sətir sayı və statusu. Tapşırıq faylı və Excel idxalı da buradadır.",
+      "actions": [
+        {
+          "chapter": "1 · Dərs yükü mərkəzi"
+        },
+        {
+          "click": {
+            "sel": ".sidebar-group summary:has-text('Dərs yükü')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=workload-center]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "select[name=wc_year]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "scrollInto": "text=Kafedra tapşırıqları"
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "dist",
+      "say": "Bölgünün özü «Yük bölgüsü»ndədir. Yuxarıda kafedranı seçin. Hər fənn bir kartdır: mühazirə axınları və seminar qrupları ayrıca bölünür.",
+      "actions": [
+        {
+          "chapter": "2 · Kafedranın yük kartları"
+        },
+        {
+          "scrollTop": true
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=workload-distribution]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "select[name=chair]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "click": {
+            "sel": ".bootstrap-single-select:has(select[name=chair]) .bootstrap-single-select__toggle",
+            "ring": true
+          }
+        },
+        {
+          "wait": 500
+        },
+        {
+          "type": {
+            "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+            "text": "Demo",
+            "delay": 90
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Demo kafedrası')"
+        },
+        {
+          "waitFor": "[data-wl-kind-open]"
+        },
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "id": "cards",
+      "say": "Yaşıl «Tam bölünüb» o deməkdir ki, bütün saatlar müəllimlərə verilib. Sarı nişan bölünməmiş saatı göstərir. Bu fənndə hələ heç bir müəllim yoxdur.",
+      "actions": [
+        {
+          "scrollInto": "[data-card-id]:has-text('Verilənlərin') >> nth=0"
+        },
+        {
+          "highlight": {
+            "sel": "text=Tam bölünüb >> nth=0",
+            "ms": 2500
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "scrollInto": "[data-card-id]:has-text('Diskret riyaziyyat') >> nth=0"
+        },
+        {
+          "highlight": {
+            "sel": "text=/Bölünməyib: 30/ >> nth=0",
+            "ms": 2500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "lecturer",
+      "say": "Mühazirəni bölmək üçün «Mühazirəçi seç» basın, siyahıdan müəllimi tapın və yadda saxlayın. Mühazirə saatı müəllimin yükünə bir dəfə yazılır.",
+      "actions": [
+        {
+          "chapter": "3 · Müəllimlərə bölmək"
+        },
+        {
+          "click": {
+            "sel": "[data-card-id]:has-text('Diskret riyaziyyat') button:has-text('Mühazirəçi seç') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": ".bootstrap-single-select__toggle:has-text('Vakant') >> nth=-1"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "type": {
+            "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+            "text": "Quliyev Samir",
+            "delay": 70
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Quliyev Samir')"
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": {
+            "sel": "button:has-text('Yadda saxla') >> nth=-1",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "reason",
+      "say": "Bölgü artıq təsdiqlənibsə, hər dəyişiklikdə səbəb və qeyd soruşulur. Bu, audit jurnalına yazılır. Səbəbi seçin, qısa qeyd yazın və «Düzəlişi qeyd et» basın.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": "text=Düzəliş sorğusu",
+            "ms": 2000
+          },
+          "optional": true
+        },
+        {
+          "type": {
+            "sel": ".ems-overlay textarea:visible, dialog[open] textarea, [role=dialog] textarea >> nth=-1",
+            "text": "Fənnin mühazirəçisi kafedra iclasında təyin olundu",
+            "delay": 22
+          }
+        },
+        {
+          "click": {
+            "sel": "button:has-text('Düzəlişi qeyd et') >> nth=-1",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "id": "seminar",
+      "say": "Seminar qrup-qrup bölünür. Seminarı bütün qrupla bir müəllim aparırsa, «Ətraflı cədvəl» kifayətdir: «Müəllim əlavə et» ilə sətir açın, müəllimi və saatı seçin. Seminar alt qruplara, laboratoriya lab qruplarına bölünürsə, «Bölüşdür» addım-addım sehrbazı açır — onu ayrıca videoda göstəririk.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-card-id]:has-text('Diskret riyaziyyat') button:has-text('Ətraflı cədvəl') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": {
+            "sel": "button:has-text('Müəllim əlavə et') >> nth=-1",
+            "ring": true
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": ".bootstrap-single-select__toggle:has-text('Vakant') >> nth=-1"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "type": {
+            "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+            "text": "Həsənova Leyla",
+            "delay": 70
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Həsənova Leyla')"
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": {
+            "sel": "button:has-text('Yadda saxla') >> nth=-1",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "say": "İndi kart da yaşıldır: fənn tam bölünüb. Üstündəki «Düzəliş açıqdır» nişanı bu fənndə düzəliş edildiyini göstərir.",
+      "actions": [
+        {
+          "scrollInto": "[data-card-id]:has-text('Diskret riyaziyyat') >> nth=0"
+        },
+        {
+          "highlight": {
+            "sel": "[data-card-id]:has-text('Diskret riyaziyyat') >> nth=0",
+            "ms": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "load",
+      "say": "Sağdakı «Müəllim yükü» paneli hər müəllimin cəmi saatını normaya görə göstərir. Bir ştat beş yüz saatdır. Normadan çox olan müəllim qırmızı ilə işarələnir. Müəllimin adına basanda yalnız onun sətirləri qalır.",
+      "actions": [
+        {
+          "scrollTop": true
+        },
+        {
+          "scrollInto": "text=Müəllim yükü"
+        },
+        {
+          "highlight": {
+            "sel": "aside:has-text('Müəllim yükü'), div:has(> :text('Müəllim yükü')) >> nth=0",
+            "ms": 3500
+          },
+          "optional": true
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "click": {
+            "sel": "text=Həsənova Leyla >> nth=-1",
+            "ring": true
+          },
+          "optional": true
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "confirm",
+      "say": "Düzəliş bitəndə yuxarıdakı sarı zolaq xatırladır: «Bölgünü təsdiqlə» basın. Pəncərədə sətir, jurnal və vakant saat sayı görünür. Təsdiqdən sonra müəllimlərə bildiriş gedir və qruplar üçün elektron jurnal açılır.",
+      "actions": [
+        {
+          "scrollTop": true
+        },
+        {
+          "highlight": {
+            "sel": "text=/Düzəliş açıqdır/ >> nth=0",
+            "ms": 2500
+          },
+          "optional": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": {
+            "sel": "[data-wl-open-confirm]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 3500
+        },
+        {
+          "click": {
+            "sel": "[role=dialog] button:has-text('Təsdiqlə') >> nth=-1",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "id": "overview",
+      "say": "Bütün universitet üzrə vəziyyət «Yük — ümumi baxış»dadır: ümumi yük, bölünmüş hissə, vakant saatlar və normanı aşan müəllimlərin sayı. Diqqət tələb edən kafedralar ayrıca siyahıda göstərilir.",
+      "actions": [
+        {
+          "chapter": "4 · Nəzarət"
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=workload-overview]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "select[name=wo_year]"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "highlight": {
+            "sel": "text=VAKANT SAAT >> xpath=..",
+            "ms": 2500
+          },
+          "optional": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "scrollInto": "text=Diqqət tələb edən kafedralar"
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: kafedranı seçin, sarı kartlarda mühazirəçini və seminar müəllimlərini təyin edin, təsdiqlənmiş bölgüdə səbəb yazın. Vəziyyəti «Yük — ümumi baxış»da izləyin.",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Yük bölgüsü",
+            "bullets": [
+              "«Yük bölgüsü» → kafedranı seçin",
+              "Sarı kart — bölünməmiş saat var",
+              "«Mühazirəçi seç» və «Bölüşdür» → müəllim + saat",
+              "Təsdiqlənmiş bölgüdə hər dəyişiklik — səbəb + qeyd",
+              "Nəzarət: «Yük — ümumi baxış» (vakant saat, norma aşımı)"
+            ]
+          }
+        },
+        {
+          "wait": 11000
+        }
+      ]
+    }
+  ]
+}

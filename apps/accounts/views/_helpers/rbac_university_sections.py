@@ -67,7 +67,7 @@ def university_role_sections(
         # «academic-records» və `journal.view` ilə «my-journal» — 2026-10-13 (rol auditi B2/B5): rol adı ilə
         # yox, icazə açarının əhatəsi ilə `rbac_sections.apply_permission_section_gates`-də açılır.
         # «Fənn qovluğu» (apps.subject_folder): müəllimin qovluq redaktoru + tapşırıq
-        # yoxlaması; tələbənin «Fənn qovluqlarım». Faktiki qapı servisdədir (sahib /
+        # yoxlaması; tələbənin «Dərs materiallarım». Faktiki qapı servisdədir (sahib /
         # qrupun canlı müəllimi / auditoriya) — burada yalnız menyu görünürlüyü.
         if is_teacher or is_org_admin or is_superadmin:
             sections.update({"subject-folders", "subject-folder-review"})

@@ -1,0 +1,31 @@
+{
+  "name": "D00-01-qrup-telebeleri",
+  "section": "02 Qruplar və tələbə hərəkəti",
+  "order": "02.01",
+  "audience": "Dekanlıq üçün",
+  "title": "Qrupa tələbə əlavə etmək, starosta, qrupdan çıxarmaq və tarixçə",
+  "summary": "Dekanlıq, tyutor, Tədris şöbəsi və RİM üçün: «Qruplar» → «Tələbələr»; qrupa tələbə əlavə etmək, starosta təyin etmək, tələbəni qrupdan çıxarmaq (səbəblə), tələbənin hərəkət tarixçəsi, alt qruplara bölmək və qrupu məzun etmək.",
+  "start": "/accounts/profile/",
+  "user": "video.dekan",
+  "hide": ["#ai-fab", "#ai-bot-btn"],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "privacy": {"selectors": ["tbody tr", ".tof-ms__menu li, .tof-ms__option", ".bootstrap-single-select__menu--searchable .bootstrap-single-select__option"], "allow": ["Demo-2", "video.telebe", "Həsənli Tural", "Tural Həsənli", "Seçin", "Hamısı", "Demoyeva", "Demoyev", "Quliyeva Nərmin", "Nərmin Quliyeva", "Məmmədova Aysel", "Rahimov", "İsmayılova", "Əliyev Murad", "Murad Əliyev"]},
+  "steps": [
+    {"id": "intro", "say": "[warmly] Salam! Bu videoda qrupun tələbə siyahısı ilə gündəlik işi göstərəcəyik: tələbə əlavə etmək, starosta təyin etmək, tələbəni qrupdan çıxarmaq və tələbənin tarixçəsinə baxmaq.",
+     "actions": [{"card": {"kicker": "Dekanlıq üçün · Qruplar", "title": "Qrupun tələbələri", "sub": "Dekanlıq, tyutor, Tədris şöbəsi və RİM — öz əhatəsindəki qruplarda", "toc": ["Qrupu tapmaq və «Tələbələr»", "Qrupa tələbə əlavə etmək", "Starosta təyin etmək", "Qrupdan çıxarmaq", "Tələbənin tarixçəsi", "Alt qruplara bölmək, məzun etmək"], "tocTitle": "Mündəricat"}}, {"wait": 12000}, {"card": null}]},
+    {"id": "open", "say": "«Qruplar» bölməsində qrupu adı və ya kodu ilə axtarın. Cədvəldə hər qrupun ixtisası, kursu, forması, tələbə sayı və starostası görünür. Sətirdəki «Tələbələr» düyməsi siyahını açır.",
+     "actions": [{"chapter": "1 · Qrupun siyahısı"}, {"nav": {"group": "Tədris şöbəsi", "section": "groups-registry"}}, {"waitFor": "#f-gr_q"}, {"type": {"sel": "#f-gr_q", "text": "Demo-24 İT", "delay": 80}}, {"key": "Enter"}, {"wait": 2500}, {"click": {"sel": "tbody tr:has-text('Demo-24 İT') [data-tof-students-open] >> nth=0", "ring": true}}, {"wait": 2000}]},
+    {"id": "add", "say": "«Tələbə əlavə et» basın və tələbəni adı ilə axtarın. Qrupsuz tələbə birbaşa əlavə olunur və qrupun cari semestr jurnallarına qoşulur. Başqa qrupdakı tələbəni isə «Qrupu dəyiş» ilə köçürürsünüz.",
+     "actions": [{"chapter": "2 · Tələbə əlavə etmək"}, {"click": {"sel": "#tofGroupStudentsDrawer button:has-text('Tələbə əlavə et')", "ring": true}}, {"wait": 1000}, {"type": {"sel": "#tofGroupAddStudentsDialog .tof-ms__search", "text": "Demoyev", "delay": 90}}, {"wait": 1000}, {"click": ".tof-ms__menu :text('Demoyev Fərid') >> nth=0"}, {"wait": 800}, {"click": {"sel": "#tofGroupAddStudentsDialog button:has-text('Qrupa əlavə et')", "ring": true}}, {"wait": 2500}]},
+    {"id": "lead", "say": "Starosta qrupun öz tələbələrindən seçilir. «Starosta təyin et» basın, tələbəni seçin və təsdiqləyin. Starostanın kabinetində qrupunun fənləri, cədvəli, davamiyyəti və elanları açılır.",
+     "actions": [{"chapter": "3 · Starosta"}, {"click": {"sel": "#tofGroupStudentsDrawer button:has-text('Starosta təyin et')", "ring": true}}, {"wait": 1000}, {"click": "#tofGroupLeadDialog .bootstrap-single-select__toggle"}, {"wait": 600}, {"click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Demoyev')"}, {"wait": 600}, {"click": {"sel": "#tofGroupLeadDialog button:has-text('Təyin et')", "ring": true}}, {"wait": 2500}]},
+    {"id": "remove", "say": "Səhvən əlavə olunmuş tələbəni «Qrupdan çıxar» ilə çıxarırsınız. Səbəb məcburidir və ən azı iyirmi simvol olmalıdır. Tələbə qrupsuz qalır, qrupun jurnallarından çıxır, amma qeydləri tarixçədə saxlanılır. Rəsmi xaric isə «Uzaqlaşdır» ilə, əmrlə edilir.",
+     "actions": [{"chapter": "4 · Qrupdan çıxarmaq"}, {"click": {"sel": "[data-tof-student-row][data-search*='video.telebe6'] button:has-text('Qrupdan çıxar')", "ring": true}}, {"wait": 1000}, {"type": {"sel": "#tofGroupRemoveDialog-text", "text": "Tələbə bu qrupa səhvən əlavə edilib, düzəldilir", "delay": 22}}, {"click": {"sel": "#tofGroupRemoveDialog button[type=submit] >> nth=-1", "ring": true}}, {"wait": 2500}]},
+    {"id": "history", "say": "Hər tələbənin sətrində «Tarixçə» düyməsi var: qrupa nə vaxt girib, hansı qrupdan gəlib, məzuniyyət, bərpa və xaric — hamısı tarix və səbəblə görünür.",
+     "actions": [{"chapter": "5 · Tarixçə"}, {"click": {"sel": "[data-tof-student-row][data-search*='video.telebe1'] button:has-text('Tarixçə')", "ring": true}}, {"wait": 3000}, {"key": "Escape"}, {"wait": 800}]},
+    {"id": "more", "say": "Qrupun sətrindəki «Alt qruplara böl» düyməsi seminar və laboratoriya alt qrupları üçündür. Qrupu məzun etmək üçün əvvəl «Tələbələr» siyahısını açın. Yuxarıdakı «Qrupu məzun et» düyməsini seçin.",
+     "actions": [{"chapter": "6 · Alt qrup və məzun"}, {"key": "Escape"}, {"wait": 600}, {"hover": {"sel": "tbody tr:has-text('Demo-24 İT') [data-tof-split-open] >> nth=0", "ms": 2500}, "optional": true}, {"click": {"sel": "tbody tr:has-text('Demo-24 İT') [data-tof-students-open] >> nth=0", "ring": true}}, {"wait": 500}, {"hover": {"sel": "[data-tof-group-graduate]", "ms": 2200}}, {"wait": 1500}]},
+    {"id": "outro", "say": "Xülasə: qrupun bütün tələbə işləri bir yerdədir — «Qruplar» bölməsində qrupun «Tələbələr» siyahısı. Hər əməliyyat tarixçəyə yazılır.",
+     "actions": [{"chapter": ""}, {"card": {"kicker": "Xülasə", "title": "Qrupun tələbələri", "bullets": ["«Tələbə əlavə et» — qrupsuz tələbə", "«Starosta təyin et» — qrupun tələbəsindən", "«Qrupdan çıxar» — səbəb ən azı 20 simvol", "«Tarixçə» — bütün hərəkətlər", "«Alt qruplara böl», «Qrupu məzun et»"]}}, {"wait": 8000}]}
+  ]
+}

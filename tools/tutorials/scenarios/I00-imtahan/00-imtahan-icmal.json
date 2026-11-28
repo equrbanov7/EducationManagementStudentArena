@@ -1,0 +1,324 @@
+{
+ "name": "I00-00-imtahan-icmal",
+ "section": "20 İmtahan Mərkəzi",
+ "order": "20.00",
+ "audience": "İmtahan Mərkəzi üçün",
+ "title": "İmtahan Mərkəzi kabineti",
+ "summary": "İmtahan Mərkəzi üçün: sual göndərişlərinin qəbulu, sual bankı, imtahan zalları, PIN axtarışı, kağız imtahan ballarının daxil edilməsi, apellyasiyalar, midterm və 25% pəncərələri, yenidən imtahan cəhdi, 25% müraciətləri, statistika və audit.",
+ "start": "/accounts/profile/",
+ "user": "video.imtahan",
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+ "privacy": {
+  "selectors": [
+   "tbody tr",
+   ".pin-result, [data-pin-student]",
+   ".bootstrap-single-select__toggle"
+  ],
+  "allow": [
+   "video.",
+   "Demo",
+   "Leyla Həsənova",
+   "Həsənova Leyla",
+   "Samir Quliyev",
+   "Quliyev Samir",
+   "Həsənli Tural",
+   "Məmmədova Aysel",
+   "Quliyeva Nərmin",
+   "Rahimov",
+   "İsmayılova Günay",
+   "Əliyev Murad",
+   "Seçin",
+   "Hamısı",
+   "Verilənlərin strukturu",
+   "Elmira Demoyeva",
+   "QA",
+   "PKGC demo",
+   "2026/2027",
+   "Payız",
+   "Bütün",
+   "Yaz",
+   "Final",
+   "Midterm",
+   "Quiz"
+  ]
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Bu videoda İmtahan Mərkəzinin kabinetini başdan sona göstərəcəyik: sualların qəbulu, imtahan zalları, balların daxil edilməsi, apellyasiyalar və pəncərələr.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "İmtahan Mərkəzi üçün · Rol icmalı",
+      "title": "İmtahan Mərkəzi kabineti",
+      "sub": "Sualın qəbulundan nəticəyə və apellyasiyaya qədər",
+      "toc": [
+       "Sual göndərişlərini qəbul etmək",
+       "Sual bankı və final imtahanı",
+       "İmtahan zalları və PIN",
+       "Kağız imtahanın balını daxil etmək",
+       "Apellyasiyaya qərar vermək",
+       "Midterm və 25% pəncərələri",
+       "Yenidən imtahan cəhdi vermək",
+       "Statistika və audit"
+      ],
+      "tocTitle": "Əsas məsuliyyətlər"
+     }
+    },
+    {
+     "wait": 15000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "say": "Ana səhifədə açıq midterm pəncərəsi, universitetin tələbə və müəllim sayı və sizə gələn müraciətlər görünür. Sol menyuda «İmtahan mərkəzi» qrupu əsas iş yerinizdir.",
+   "actions": [
+    {
+     "chapter": "1 · Ana səhifə"
+    },
+    {
+     "nav": "dashboard"
+    }
+   ]
+  },
+  {
+   "id": "qsub",
+   "say": "«Sual göndərişləri»ndə kafedra müdirinin təsdiqlədiyi sual dəstləri toplanır. Dəsti açıb qəbul edirsiniz: suallar sual bankına yazılır. Səhv varsa, düzəliş istəyir və ya rədd edirsiniz, səbəb müəllimə gedir.",
+   "actions": [
+    {
+     "chapter": "2 · Suallar"
+    },
+    {
+     "nav": {
+      "group": "Sillabus və sual",
+      "section": "question-submissions"
+     }
+    }
+   ]
+  },
+  {
+   "id": "qbank",
+   "say": "«Sual Bankı» mərkəzin sual kitabxanasıdır: final, midterm və quiz bankları. Hər bankda suallara baxmaq, redaktə etmək və imtahan qurmaq olar.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Sillabus və sual",
+      "section": "question-bank"
+     }
+    }
+   ]
+  },
+  {
+   "id": "exams",
+   "say": "«İmtahanlarım»da mərkəzin qurduğu test imtahanları var: vaxtı, sual sayı, qruplar və köçürməyə qarşı nəzarət.",
+   "actions": [
+    {
+     "nav": {
+      "group": "İmtahan və",
+      "section": "my-exams"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rooms",
+   "say": "«İmtahan zalları» canlı nəzarət sistemidir: hər zalın yer və kompüter sayı, hazırda gedən imtahan və orada oturan tələbələr. Zalın kartından «Zala daxil ol» ilə imtahanı izləyirsiniz.",
+   "actions": [
+    {
+     "chapter": "3 · Zallar və PIN"
+    },
+    {
+     "goto": "/exams/center/rooms/"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "hover": {
+      "sel": "text=Zala daxil ol >> nth=0",
+      "ms": 2500
+     },
+     "optional": true
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "goto": "/accounts/profile/?section=exam-center-pins"
+    },
+    {
+     "wait": 1500
+    }
+   ]
+  },
+  {
+   "id": "pins",
+   "say": "«PIN axtarışı»nda tələbəni adı və ya istifadəçi adı ilə tapırsınız: ona təyin olunmuş imtahan və giriş PIN-i sağda görünür. Tələbə PIN-i unudanda buradan baxırsınız.",
+   "actions": []
+  },
+  {
+   "id": "score",
+   "say": "Kağız üzərində keçən yazılı imtahanın nəticəsini «İmtahan balının daxil edilməsi» bölməsində sistemə köçürürsünüz. Üç addım var: seç, yoxla, yaz. Əvvəl tədris ilini, semestri, qrupu və fənni seçin, sonra midterm və ya final imtahanını.",
+   "actions": [
+    {
+     "chapter": "4 · Balların daxil edilməsi"
+    },
+    {
+     "nav": {
+      "group": "İmtahan mərkəzi",
+      "section": "exam-score-entry"
+     }
+    },
+    {
+     "hover": {
+      "sel": "text=FİNAL (maks 50)",
+      "ms": 2500
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "score2",
+   "say": "Balları əl ilə daxil edə və ya doldurulmuş XLSX şablonunu yükləyə bilərsiniz. Önizləmədə hər sətri yoxlayın, sonra balları sistemə yazın. İlk təsdiqdən sonra bal tələbəyə sistemdə təyin olunmuş müddət keçəndə görünür. Standart müddət 24 saatdır.",
+   "actions": [
+    {
+     "scroll": 450
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "scrollTop": true
+    }
+   ]
+  },
+  {
+   "id": "appeals",
+   "say": "«Apellyasiyalar» tələbələrin imtahan nəticəsinə etirazlarıdır. Hər müraciəti açıb qərar verirsiniz: qəbul, qismən qəbul və ya rədd, və tələbəyə cavab yazırsınız. Yeni bal apellyasiya xanasına düşür.",
+   "actions": [
+    {
+     "chapter": "5 · Apellyasiyalar"
+    },
+    {
+     "nav": {
+      "group": "İmtahan və",
+      "section": "manage-appeals"
+     }
+    }
+   ]
+  },
+  {
+   "id": "chance",
+   "say": "«Yenidən imtahan cəhdi» konkret tələbəyə rəsmi səbəblə yenidən giriş hüququ verir: məsələn, imtahan zamanı texniki problem olubsa. Əsası seçin, tələbəni və imtahanı tapın, sənəd və qeyd yazın.",
+   "actions": [
+    {
+     "nav": {
+      "group": "İmtahan mərkəzi",
+      "section": "exam-chance"
+     }
+    }
+   ]
+  },
+  {
+   "id": "windows",
+   "say": "«Midterm pəncərələri»ndə müəllimlərin midterm balını yazma müddətini açırsınız: sıfırdan otuz bala qədər. Ehtiyac olsa, ayrıca müəllimə «Əlavə gün ver» düyməsi ilə vaxt artırılır.",
+   "actions": [
+    {
+     "chapter": "6 · Pəncərələr"
+    },
+    {
+     "nav": {
+      "group": "İmtahan mərkəzi",
+      "section": "kollokvium-windows"
+     }
+    }
+   ]
+  },
+  {
+   "id": "retakewin",
+   "say": "«25% müraciət pəncərəsi» tələbələrin 25% təkrar imtahanına müraciət etdiyi vaxtdır. «Pəncərəni aç» basanda tələbələrin kabinetində müraciət düyməsi açılır, bağlayanda bağlanır.",
+   "actions": [
+    {
+     "nav": {
+      "group": "İmtahan mərkəzi",
+      "section": "retake-windows"
+     }
+    }
+   ]
+  },
+  {
+   "id": "retakedesk",
+   "say": "«25% müraciətləri» masasında müraciətin bütün yolu var: ödənişin təsdiqi, imtahana buraxılış və nəticənin yazılması. İmtahan Mərkəzi burada 25% imtahanının nəticəsini yazır.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "retake-desk"
+     }
+    }
+   ]
+  },
+  {
+   "id": "stats",
+   "say": "«İmtahan statistikaları» bütün nəticələri fənn, qrup, kafedra, müəllim və imtahan növü üzrə süzür, Excel-ə yükləyir. «Apellyasiya statistikası» isə apellyasiyaların sayını və nəticələrini qrafiklərlə göstərir.",
+   "actions": [
+    {
+     "chapter": "7 · Statistika və audit"
+    },
+    {
+     "nav": {
+      "group": "İmtahan mərkəzi",
+      "section": "exam-center-stats"
+     }
+    }
+   ]
+  },
+  {
+   "id": "audit",
+   "say": "«Audit jurnalı»nda kim, nə vaxt, hansı balı dəyişib — hamısı yazılır. Mübahisəli halda buradan yoxlayırsınız.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Universitet",
+      "section": "audit-log"
+     }
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "say": "Bu qədər! Sualın müəllimdən İmtahan Mərkəzinə yolu ayrıca videoda ətraflı göstərilib. Uğurlar!",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "İmtahan Mərkəzi kabineti",
+      "bullets": [
+       "Sual göndərişləri — qəbul et, düzəliş istə",
+       "Sual bankı — final, midterm, quiz",
+       "İmtahan zalları və PIN axtarışı",
+       "Balların daxil edilməsi — seç, yoxla, yaz",
+       "Apellyasiya — qərar və cavab",
+       "Midterm və 25% pəncərələri"
+      ]
+     }
+    },
+    {
+     "wait": 8000
+    }
+   ]
+  }
+ ]
+}

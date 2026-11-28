@@ -1,0 +1,323 @@
+{
+  "name": "R04-01-yeni-qrup",
+  "section": "04 Qruplar və tələbələr",
+  "order": "04.01",
+  "audience": "RİM üçün",
+  "title": "Yeni qrup yaratmaq, qrupa tələbə əlavə etmək və starosta",
+  "summary": "RİM üçün: «Qruplar» bölməsi, yeni qrupun yaradılması (ixtisas, kurs, forma, dil, qəbul ili), qrupa tələbə əlavə etmək və starosta təyin etmək.",
+  "start": "/accounts/profile/",
+  "user": "video.rim",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "privacy": {
+    "selectors": [
+      ".tof-ms__menu li",
+      ".tof-ms__menu [role=option]",
+      ".tof-ms__menu button",
+      "tbody tr"
+    ],
+    "allow": [
+      "Demoyev",
+      "Nümunə",
+      "Demo-2"
+    ]
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Bu videoda yeni tələbə qrupunun necə yaradıldığını, qrupa tələbənin necə əlavə edildiyini və starostanın necə təyin olunduğunu göstərəcəyik.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "RİM üçün · Qruplar",
+            "title": "Yeni qrup və tələbə əlavə etmək",
+            "sub": "Kabinet → «Tədris şöbəsi» → «Qruplar»"
+          }
+        },
+        {
+          "wait": 8500
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "say": "Sol menyuda «Tədris şöbəsi» qrupundan «Qruplar»ı açın. Yuxarıdakı kartlar qrupların, tələbələrin və kuratoru olmayan qrupların sayını göstərir. Axtarışla lazım olan qrupları tapın.",
+      "actions": [
+        {
+          "chapter": "1 · Qruplar bölməsi"
+        },
+        {
+          "click": {
+            "sel": ".sidebar-group summary:has-text('Tədris şöbəsi')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=groups-registry]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#f-gr_q"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "type": {
+            "sel": "#f-gr_q",
+            "text": "Demo",
+            "delay": 90
+          }
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "id": "new",
+      "say": "Yeni qrup üçün «Yeni qrup» düyməsini basın. Qrupun adını yazın. Ad unikal olmalıdır.",
+      "actions": [
+        {
+          "chapter": "2 · Yeni qrup"
+        },
+        {
+          "click": {
+            "sel": "button:has-text('Yeni qrup') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "type": {
+            "sel": "#tofGroupDialog input[name=name]",
+            "text": "Demo-25 İT",
+            "delay": 90
+          }
+        },
+        {
+          "wait": 500
+        }
+      ]
+    },
+    {
+      "id": "fields",
+      "say": "Sonra ixtisası, kursu, təhsil formasını, dil sektorunu və qəbul ilini seçin. Plan üzrə yer sayı istəyə bağlıdır.",
+      "actions": [
+        {
+          "click": "#tofGroupDialog .bootstrap-single-select:has(select[name=specialty]) .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "type": {
+            "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+            "text": "İnformasiya Tex",
+            "delay": 60
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('İnformasiya Texnologiyaları') >> nth=0"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": "#tofGroupDialog .bootstrap-single-select:has(select[name=language_sector]) .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option >> nth=1"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": "#tofGroupDialog .bootstrap-single-select:has(select[name=admission_year]) .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('2025')"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "type": {
+            "sel": "#tofGroupDialog input[name=capacity]",
+            "text": "25",
+            "delay": 120
+          }
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "say": "«Yadda saxla» basın. Yeni qrup siyahıda görünür, hələlik tələbəsi yoxdur.",
+      "actions": [
+        {
+          "click": {
+            "sel": "#tofGroupDialog button:has-text('Yadda saxla')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "highlight": {
+            "sel": "tbody tr:has-text('Demo-25') >> nth=0",
+            "ms": 2500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "students",
+      "say": "Qrupun sətrindəki «Tələbələr» düyməsi qrupun tələbə siyahısını açır. Buradan tələbə əlavə edir, qrupunu dəyişir və starosta təyin edirsiniz.",
+      "actions": [
+        {
+          "chapter": "3 · Tələbə əlavə etmək"
+        },
+        {
+          "click": {
+            "sel": "tbody tr:has-text('Demo-25') [data-tof-students-open]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1800
+        }
+      ]
+    },
+    {
+      "id": "add",
+      "say": "«Tələbə əlavə et» basın və tələbəni adı ilə axtarın. Qrupsuz tələbə birbaşa əlavə olunur. Başqa qrupdakı tələbəni isə köçürmək olar, onun tarixçəsi silinmir.",
+      "actions": [
+        {
+          "click": {
+            "sel": "#tofGroupStudentsDrawer button:has-text('Tələbə əlavə et')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "type": {
+            "sel": "#tofGroupAddStudentsDialog .tof-ms__search",
+            "text": "Demoyev",
+            "delay": 90
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": ".tof-ms__menu :text('Demoyev Fərid') >> nth=0"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "click": {
+            "sel": "#tofGroupAddStudentsDialog button:has-text('Qrupa əlavə et')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "lead",
+      "say": "Starosta qrupun tələbələrindən seçilir. «Starosta təyin et» basın, tələbəni seçin və təsdiqləyin. Starostanın kabinetində öz qrupunun fənləri, cədvəli və elanları olan ayrıca bölmə açılır.",
+      "actions": [
+        {
+          "chapter": "4 · Starosta"
+        },
+        {
+          "click": {
+            "sel": "#tofGroupStudentsDrawer button:has-text('Starosta təyin et')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "click": "#tofGroupLeadDialog .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Demoyev')"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": {
+            "sel": "#tofGroupLeadDialog button:has-text('Təyin et')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: «Qruplar» bölməsində «Yeni qrup» ilə qrup yaradın, «Tələbələr» siyahısından tələbə əlavə edin və starosta təyin edin. Hər hərəkət tarixçəyə yazılır.",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Yeni qrup",
+            "bullets": [
+              "«Tədris şöbəsi» → «Qruplar» → «Yeni qrup»",
+              "Ad, ixtisas, kurs, forma, dil sektoru, qəbul ili",
+              "«Tələbələr» → «Tələbə əlavə et»",
+              "«Starosta təyin et» — qrupun tələbələrindən",
+              "Qrup silinmir, yalnız arxivlənir"
+            ]
+          }
+        },
+        {
+          "wait": 11000
+        }
+      ]
+    }
+  ]
+}

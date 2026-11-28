@@ -1,0 +1,279 @@
+{
+  "name": "L01-03-laborant-komponentler",
+  "section": "01 Elektron jurnal və kafedra",
+  "order": "01.03",
+  "title": "Jurnalda Midterm, kurs işi və sərbəst iş balını saxlamaq",
+  "summary": "Açıq bal-yazma pəncərəsində Midterm balı seçilir. Əvvəlki sxemli fənndə kurs işi qeyd olunur, təsdiqli sərbəst iş strukturu tətbiq edilir və yazılmış bal yekunda yoxlanılır.",
+  "user": "video.laborant.telim",
+  "audience": "Laborant üçün",
+  "start": "/jurnal/",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "recordingNotes": "Yalnız ayrıca yerli təlim təşkilatının kafedra çərçivəli lab_assistant üzvlüyü. LAB201 laborantın öz dərsidir. LAB202 kafedranın başqa müəlliminindir. LAB199 əvvəlki qiymətləndirmə sxemini göstərir. Hər fənn və tələbə sintetikdir.",
+  "steps": [
+    {
+      "id": "mid",
+      "chapterTitle": "Midterm üçün açıq bal-yazma pəncərəsi",
+      "say": "Öz fənninizin jurnalını açıb «Midterm» bölməsinə keçin. İmtahan Mərkəzi bal yazmaq üçün tarix aralığını açıbsa, sütunda bu tarixlər və tələbə sətirlərində bal seçimi görünür.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".jl-row:has-text(\"Rəqəmsal ölçmə\") .jl-open-btn",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": "#jd-tab-kollokvium",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#jd-panel-kollokvium"
+        },
+        {
+          "highlight": {
+            "sel": "#jd-panel-kollokvium thead",
+            "ms": 1700,
+            "hold": 850
+          }
+        },
+        {
+          "highlight": {
+            "sel": "#jd-panel-kollokvium tr:has-text(\"Aysel\")",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "midscore",
+      "chapterTitle": "Midterm balını seçmək və saxlanmış dəyəri yoxlamaq",
+      "say": "Tələbənin xanasını açıb aldığı balı seçin. Nümunədə iyirmi üç bal yazırıq. «Yadda saxla» düyməsinə basın. Eyni tələbənin sətrində iyirmi üçün saxlandığını yoxlayın.",
+      "actions": [
+        {
+          "click": {
+            "sel": "#jd-panel-kollokvium tr:has-text(\"Aysel\") .dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".dropdown-item:visible[data-value=\"23\"]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1400
+        },
+        {
+          "click": {
+            "sel": "#jd-panel-kollokvium .jd2-save-btn",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#jd-panel-kollokvium tr:has-text(\"Aysel\") .dropdown-toggle:has-text(\"23\")"
+        },
+        {
+          "highlight": {
+            "sel": "#jd-panel-kollokvium tr:has-text(\"Aysel\")",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "cw",
+      "chapterTitle": "Kurs işi üçün tələbəni və mövzunu seçmək",
+      "say": "Kurs işi olan qiymətləndirmə sxemində müvafiq bölmə ayrıca açılır. Bu nümunədə əvvəlki tədris ilinin fənnini açırıq. «Kurs işi»ndə tələbəni seçin və mövzunu yazın.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".jd2-step[href=\"/jurnal/\"]",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".bootstrap-single-select:has([name=year]) .dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": "button.dropdown-item:visible:has-text(\"2025/2026\")",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".jl-row:has-text(\"Ölçmə üsulları\") .jl-open-btn"
+        },
+        {
+          "click": {
+            "sel": ".jl-row:has-text(\"Ölçmə üsulları\") .jl-open-btn",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": "#jd-tab-kurs-isi",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#jd-panel-kurs-isi"
+        },
+        {
+          "click": {
+            "sel": "[data-jd-cw-form] .dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".dropdown-item:visible:has-text(\"Aysel\")",
+            "ring": true
+          }
+        },
+        {
+          "fill": {
+            "sel": "[data-jd-cw-topic]",
+            "text": "Ölçmədə dəqiqlik"
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "cwsave",
+      "chapterTitle": "Kurs işinin balını və təhvil tarixini saxlamaq",
+      "say": "Nümunə kurs işi səksən iki bal alıb. Təhvil tarixini daxil edib «Tətbiq et» düyməsini basın. Ad, mövzu, tarix və bal yuxarıdakı qeydiyyat cədvəlində birlikdə görünür.",
+      "actions": [
+        {
+          "fill": {
+            "sel": "[data-jd-cw-score]",
+            "text": "82"
+          }
+        },
+        {
+          "fill": {
+            "sel": "#jd-cw-date",
+            "text": "10.12.2025"
+          }
+        },
+        {
+          "key": "Tab"
+        },
+        {
+          "click": {
+            "sel": "[data-jd-cw-form] .jd2-apply-btn",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".jd2-cw-table tbody tr:has-text(\"Ölçmədə dəqiqlik\")"
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-cw-table tbody tr:has-text(\"Ölçmədə dəqiqlik\")",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "sw",
+      "chapterTitle": "Sillabusdakı sərbəst iş strukturunu tətbiq etmək",
+      "say": "«Sərbəst iş»də təsdiqli sillabusun strukturuna baxın. Bu fəndə iki işin hər biri beş baldır. Struktur hələ tətbiq edilməyibsə, «Strukturu tətbiq et» düyməsini basın. Tələbələr üzrə bal xanaları açılır.",
+      "actions": [
+        {
+          "click": {
+            "sel": "#jd-tab-serbest",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#jd-panel-serbest"
+        },
+        {
+          "highlight": {
+            "sel": ".jd-swp-banner-form",
+            "ms": 1700,
+            "hold": 850
+          }
+        },
+        {
+          "click": {
+            "sel": ".jd-swp-banner-btn",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".jd-sw2-table .dropdown-toggle"
+        },
+        {
+          "highlight": {
+            "sel": ".jd-sw2-topic-list",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "swscore",
+      "chapterTitle": "Sərbəst iş balını yazmaq və yekunda yoxlamaq",
+      "say": "Birinci tələbənin birinci sərbəst işi üçün dörd bal seçin və «Sərbəst işi yadda saxla» düyməsinə basın. «Yekun qiymət»ə keçib həmin tələbənin sərbəst iş və kurs işi sütunlarını yoxlayın.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".jd-sw2-table tr:has-text(\"Aysel\") .dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".dropdown-item:visible[data-value=\"4\"]",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".jd-sw2-gridcol button[type=submit]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".jd-sw2-table tr:has-text(\"Aysel\") .dropdown-toggle:has-text(\"4\")"
+        },
+        {
+          "click": {
+            "sel": "#jd-tab-yekun",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#jd-panel-yekun"
+        },
+        {
+          "highlight": {
+            "sel": "#jd-panel-yekun tbody tr:has-text(\"Aysel\")",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    }
+  ]
+}

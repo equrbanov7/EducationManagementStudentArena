@@ -1,0 +1,50 @@
+META = dict(
+    name="KY00-00-keyfiyyet-icmal",
+    dir="KY00-keyfiyyet",
+    file="00-keyfiyyet-icmal.json",
+    section="00 Keyfiyyətə nəzarət",
+    order="00.01",
+    audience="Keyfiyyətə nəzarət üçün",
+    user="video.keyfiyyet",
+    kicker="Keyfiyyətə nəzarət şöbəsi üçün · Rol icmalı",
+    title="Keyfiyyətə nəzarət kabineti",
+    sub="Müəllim qiymətləndirmə sorğuları: qurmaq, açmaq, nəticələr",
+    summary="Şöbə rəhbərinin sorğu və kampaniya yaratması, əməkdaşın anonim nəticələrə baxması və dövrlər üzrə göstəriciləri müqayisə etməsi.",
+    toc=["Sorğunu qurmaq — suallar", "Kampaniya açmaq — kimə, nə vaxt", "Nəticələr — anonim", "Dövrlər üzrə dinamika"],
+    intro_say="Salam! Şöbə rəhbəri sorğunu hazırlayır və kampaniyanı açır. Şöbənin əməkdaşı anonim nəticələrə baxa bilir.",
+    intro_ms=11000,
+    outro_say="Bu qədər! Uğurlar!",
+    summary_bullets=[
+        "Sorğu qurucusu — suallar və şkala",
+        "Kampaniya — hədəf və tarix",
+        "Nəticələr — anonim, kiçik qruplar gizlədilir",
+        "Dövrlər üzrə dinamika",
+    ],
+    allow=["Aynur Demoyeva", "2026/2027", "Payız"],
+)
+STEPS = [
+    dict(
+        id="builder",
+        chapter="1 · Sorğu qurucusu",
+        nav={"group": "Keyfiyyət", "section": "surveys-builder"},
+        say="«Sorğu qurucusu»nda sorğunun suallarını hazırlayırsınız: qiymətləndirmə şkalası, açıq sual və bölmələr.",
+    ),
+    dict(
+        id="campaigns",
+        chapter="2 · Kampaniyalar",
+        nav={"group": "Keyfiyyət", "section": "evaluation-campaigns"},
+        say="«Sorğu kampaniyaları»nda sorğunu açırsınız: hansı semestr, hansı tələbələr və hansı tarixlər. Hədəf yalnız bağlanmış jurnallardan götürülür, yəni tələbə yalnız dərsini keçmiş müəllimi qiymətləndirir.",
+    ),
+    dict(
+        id="results",
+        chapter="3 · Nəticələr",
+        nav={"group": "Keyfiyyət", "section": "evaluation-results"},
+        say="«Sorğu nəticələri» anonimdir: müəllim kimin nə yazdığını görmür. Cavab sayı az olan qruplarda nəticə gizlədilir ki, tələbə tanınmasın. Nəticələri fakültə, kafedra, müəllim və fənn üzrə süzə və ixrac edə bilərsiniz.",
+    ),
+    dict(
+        id="analytics",
+        chapter="4 · Dövrlər üzrə dinamika",
+        extra=[{"scrollInto": "#svr-tr-title-p"}],
+        say="«Dövrlər üzrə dinamika» qrafikində ümumi balı və ya Likert indeksini seçə bilərsiniz.",
+    ),
+]

@@ -1,0 +1,337 @@
+{
+  "name": "R08-01-intensiv",
+  "section": "08 İntensiv kurs",
+  "order": "08.01",
+  "audience": "RİM üçün",
+  "title": "İntensiv kurs açmaq və intensiv jurnal",
+  "summary": "RİM üçün: «Yük bölgüsü» → «İntensiv kurs» — fənn, müəllim, tələbələr, saat və tarix aralığı; intensiv saatın müəllim yükünə düşməsi və müəllimin intensiv jurnalda cədvəlsiz dərs yazması.",
+  "start": "/accounts/profile/",
+  "user": "video.rim",
+  "users": [
+    "video.muellim"
+  ],
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "privacy": {
+    "selectors": [
+      ".ems-ss__menu li",
+      ".ems-ss__menu [role=option]",
+      ".ems-ss__menu button",
+      ".bootstrap-single-select__menu--searchable .bootstrap-single-select__option"
+    ],
+    "allow": [
+      "Həsənova Leyla",
+      "Leyla Həsənova",
+      "Demoyeva",
+      "Diskret riyaziyyat",
+      "Demo",
+      "Seçin",
+      "Hamısı"
+    ]
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! İntensiv kurs bir-iki tələbə üçün az saatlı qısa kursdur, məsələn akademik fərqi bağlamaq üçün. Bu videoda intensiv kursun necə açıldığını və müəllimin onu jurnalda necə yazdığını göstərəcəyik.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "RİM üçün · İntensiv kurs",
+            "title": "İntensiv kurs və intensiv jurnal",
+            "sub": "«Yük bölgüsü» → «İntensiv kurs»"
+          }
+        },
+        {
+          "wait": 11000
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "say": "«Yük bölgüsü»ndə kafedranı seçin və yuxarıdakı «İntensiv kurs» düyməsini basın.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".sidebar-group summary:has-text('Dərs yükü')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=workload-distribution]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "select[name=chair]"
+        },
+        {
+          "click": ".bootstrap-single-select:has(select[name=chair]) .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "type": {
+            "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+            "text": "Demo",
+            "delay": 80
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Demo kafedrası')"
+        },
+        {
+          "waitFor": "[data-wl-kind-open]"
+        },
+        {
+          "click": {
+            "sel": "[data-wl-open-intensive]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "who",
+      "say": "Fənni, müəllimi və tələbələri axtarıb seçin. Kursda adətən bir-iki tələbə olur.",
+      "actions": [
+        {
+          "chapter": "1 · Kursu açmaq"
+        },
+        {
+          "type": {
+            "sel": ".wl-modal.show input[placeholder^='Fənn adı']",
+            "text": "Diskret",
+            "delay": 80
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": ".wl-modal.show :text('Diskret riyaziyyat') >> nth=0"
+        },
+        {
+          "wait": 700
+        },
+        {
+          "type": {
+            "sel": ".wl-modal.show input[placeholder^='Müəllimin adı']",
+            "text": "Həsənova Leyla",
+            "delay": 60
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": ".wl-modal.show :text('Həsənova Leyla') >> nth=0"
+        },
+        {
+          "wait": 700
+        },
+        {
+          "type": {
+            "sel": ".wl-modal.show input[placeholder^='Ad, soyad']",
+            "text": "Demoyeva",
+            "delay": 80
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": ".wl-modal.show :text('Səbinə Demoyeva') >> nth=0"
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "hours",
+      "say": "Mühazirə və seminar saatını, kursun başlama və bitmə tarixini, səbəbi yazın. Tələbə bu fənni bu semestr adi jurnalda da keçirsə, sistem xəbərdarlıq edir: «Adi jurnaldan intensivə köçür» işarəsini qoyun ki, ikiqat qiymət olmasın.",
+      "actions": [
+        {
+          "type": {
+            "sel": ".wl-modal.show input[name=lecture_hours]",
+            "text": "4",
+            "delay": 150
+          }
+        },
+        {
+          "type": {
+            "sel": ".wl-modal.show input[name=seminar_hours]",
+            "text": "6",
+            "delay": 150
+          }
+        },
+        {
+          "fill": {
+            "sel": ".wl-modal.show input[name=starts_on]",
+            "text": "2026-11-26"
+          }
+        },
+        {
+          "fill": {
+            "sel": ".wl-modal.show input[name=ends_on]",
+            "text": "2026-12-20"
+          }
+        },
+        {
+          "type": {
+            "sel": ".wl-modal.show input[name=note]",
+            "text": "Akademik fərq: fənn yenidən tədris olunur",
+            "delay": 22
+          }
+        },
+        {
+          "scrollInto": ".wl-modal.show input[name=release_source]"
+        },
+        {
+          "highlight": {
+            "sel": ".wl-modal.show :text('seçilməlidir') >> nth=0",
+            "ms": 2500
+          },
+          "optional": true
+        },
+        {
+          "click": {
+            "sel": ".wl-modal.show input[name=release_source]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "say": "«İntensiv kursu aç» basın. Kurs kafedranın yükündə «İntensiv» nişanlı ayrıca sətir kimi görünür, on saat müəllimin yükünə əlavə olunur. Lazım olsa, kursu buradan «Ləğv et» ilə bağlamaq olar.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".wl-modal.show button:has-text('İntensiv kursu aç')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "scrollInto": ".wl-row--intensive >> nth=0"
+        },
+        {
+          "highlight": {
+            "sel": ".wl-row--intensive >> nth=0",
+            "ms": 3000
+          }
+        },
+        {
+          "wait": 800
+        },
+        {
+          "highlight": {
+            "sel": "[data-wl-teacher]:has-text('Həsənova Leyla') >> nth=0, :text('+10 s') >> nth=0",
+            "ms": 2500
+          },
+          "optional": true
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "id": "teacher",
+      "say": "Müəllimin jurnal siyahısında intensiv kurs «İntensiv» nişanı ilə ayrıca jurnal kimi çıxır. Tələbənin adi jurnaldakı balı da «əvvəlki jurnal» kimi bura gəlir. Burada cədvəl tələb olunmur: müəllim dərsləri kursun tarix aralığında istədiyi günə yazır.",
+      "actions": [
+        {
+          "chapter": "2 · İntensiv jurnal"
+        },
+        {
+          "switchUser": {
+            "user": "video.muellim",
+            "goto": "/jurnal/"
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "scrollInto": "tbody tr:has-text('İntensiv') >> nth=0"
+        },
+        {
+          "highlight": {
+            "sel": "tbody tr:has-text('İntensiv') >> nth=0",
+            "ms": 3000
+          }
+        },
+        {
+          "wait": 800
+        },
+        {
+          "click": {
+            "sel": "tbody tr:has-text('İntensiv') >> nth=0 >> text=Jurnalı aç",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "click": {
+            "sel": "[data-jd-open-lesson-modal] >> nth=0",
+            "ring": true
+          },
+          "optional": true
+        },
+        {
+          "wait": 3500
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: intensiv kursu «Yük bölgüsü»ndə «İntensiv kurs» ilə açın: fənn, müəllim, tələbə, saat və tarix. Müəllim jurnalı tarix aralığında, cədvəlsiz yazır.",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "İntensiv kurs",
+            "bullets": [
+              "«Yük bölgüsü» → «İntensiv kurs»",
+              "Fənn, müəllim, 1–2 tələbə, saat, tarix aralığı, səbəb",
+              "Adi jurnaldan köçürmə — ikiqat qiymət olmasın",
+              "Saat müəllim yükünə «İntensiv» kimi düşür",
+              "Müəllim tarix aralığında istənilən günə dərs yazır"
+            ]
+          }
+        },
+        {
+          "wait": 11000
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+Marşrut	Metod	HTTP	Rol	Sübut
+exams:final_exam_cancel	POST	302	student	İcazəli zal kompüterindən tələbə öz biletini təsdiqlədi, gözləməni ləğv etdi; status waiting → assigned, cəhd yaranmadı və sessiya bağlandı.
+exams:bank_question_edit	GET	200	teacher	Bank sahibi redaktə formasını açdı; ilkin sual mətni görünür: True
+exams:bank_question_edit	POST	302	teacher	Sual mətninin redaktəsi PostgreSQL-də saxlandı: True
+exams:ai_generate_bank_questions	POST	202	teacher	Sınaq növbəsi ilə bir iş göndərmə çağırışı: 1; alıcı və təşkilat üzrə gözləyən DB qeydi: True. Model cavabı ölçülməyib.
+exams:ai_generate_submission_questions	POST	202	teacher	Sınaq növbəsi ilə bir iş göndərmə çağırışı: 1; alıcı və təşkilat üzrə gözləyən DB qeydi: True. Model cavabı ölçülməyib.
+exams:question_bank_delete	POST	302	teacher	Yalnız bu sınaq üçün yaradılmış bank silindi və DB-də qalan sətir yoxlanıldı: True
+exams:toggle_exam_archive	POST	302	teacher	Arxiv bayrağı və vaxt nişanının DB-də gözlənilən vəziyyətlə uyğunluğu: True
+exams:toggle_exam_archive	POST	302	teacher	Arxiv bayrağı və vaxt nişanının DB-də gözlənilən vəziyyətlə uyğunluğu: True
+admin:trial_exams_trialexamrequest_reply	GET	200	superadmin	Sintetik müraciətə cavab forması, reply_body sahəsi: True
+admin:resend-otp	POST	302	superadmin	İkinci amil söndürülmüş test konfiqurasiyası: POST girişə yönləndirdi, lokal poçt qutusunda yeni məktub sayı 0.
+@447	GET	404	superadmin	Panelin qeydiyyatsız görünüşünə normal sorğu ilə admin catch_all_view və gözlənilən 404 davranışı yoxlanıldı.
+admin:resend-otp	POST	302	superadmin	Lokal yaddaş poçt qutusunun say dəyişikliyi 1; OTP təsdiq səhifəsinə keçid True. Poçt məzmunu çıxarılmayıb.
+accounts:rim_archive_restore	POST	200	RİM rəhbəri, member.edit	Sintetik arxiv hesabı aktivləşdi, tələbə üzvlüyü, bərpa sübutu və əməliyyatı edən şəxsin audit yazısı DB-də yoxlandı.
+accounts:people_transfer_preview	GET	200	Akademik idarəetmə icazəli dekan	Mənbə və hədəf qrup düz göstərildi, iki fənn ön baxışda sayıldı, tələbənin saxlanmış qrupu dəyişmədi.
+accounts:schedule_manage_action	POST	200	İxtisas üzrə proqram koordinatoru	add əməliyyatı yeni cədvəl slotu üçün audit yazısı yaratdı, müəllim və tələbənin tətbiqdaxili bildirişi yoxlandı.
+accounts:student_group_graduate	POST	200	Əcnəbi tələbələrlə iş şöbəsinin əməkdaşı	Sınaq əmri ilə seçilmiş qrupda 1 tələbə məzun edildi, akademik qeydin graduated statusu DB-də təsdiqləndi.
+accounts:legacy_review_units	GET	200	Superadmin, seçilmiş sintetik təşkilat	Fakültə tipinə və axtarış mətninə uyğun yaradılmış yeganə vahidin açarı qaytarıldı.
+accounts:legacy_review_action	POST	200	Superadmin, seçilmiş sintetik təşkilat	verify əməliyyatı verified cavabı və DB-də verified qərarı yaratdı, ilkin 75 bal dəyişmədi.
+workload:history_restore	GET	200	Superadmin, sintetik təşkilat	Keçmiş yüklü jurnal üçün bərpa forması və CSRF sahəsi göstərildi.
+workload:history_restore	POST	302	Superadmin, sintetik təşkilat	Düzgün kafedra, saat bölgüsü və əsaslandırma ilə bərpa təsdiqlənərək həmin jurnalın detail ünvanına yönləndirildi.
+workload:history_teacher_restore	POST	200	Superadmin, seçilmiş sintetik təşkilat	restored cavabı, müəllimin mühazirə/seminar yükü, cari jurnal müəllimi və bərpanın audit aktoru yoxlandı.
+workload:task	POST	200	Superadmin, seçilmiş sintetik təşkilat	Yeni kafedra/il üçün created=true və DB-də doğru kafedra təsdiqləndi, eyni çağırış created=false və eyni tapşırıq açarını qaytardı.
+workload:row_transfer	POST	200	Superadmin, seçilmiş sintetik təşkilat	Səbəblə verilmiş köçürmədən sonra DB sətri hədəf kafedranın yükünə keçdi, əlaqəli jurnalın akademik vəziyyəti əvvəlki ilə eyni qaldı.
+hr_contracts:discard	POST	200	Təşkilatın HR əməkdaşı	Sintetik qaralama discarded statusuna keçdi, əməkdaşın siyahısından çıxarıldı və müqavilə nömrəsinin təkrar istifadəsi yoxlandı.
+courses:add_topic	POST	200	Müəllim	Chrome forması. PostgreSQL: course topic yaradıldı
+assignments:create_assignment	POST	200	Müəllim	Chrome forması. PostgreSQL: sərbəst iş yaradıldı, status active
+projects:create_project	POST	200	Müəllim	Chrome forması. PostgreSQL: kurs işi yaradıldı, status active
+labs:create_lab	POST	200	Müəllim	Chrome forması. PostgreSQL: lab yaradıldı, status published
+courses:create_course	POST	200	Müəllim	Chrome forması. PostgreSQL: kurs yaradıldı, status draft
+courses:add_resource	POST	200	Müəllim	Chrome forması. PostgreSQL: TXT resursu bazada, fayl sahəsi dolu
+assignments:edit_assignment	POST	200	Müəllim	Chrome redaktə. PostgreSQL-də yenilənmiş adlı 1 sətir.
+projects:edit_project	POST	200	Müəllim	Chrome redaktə. PostgreSQL-də yenilənmiş adlı 1 sətir.
+labs:edit_lab	POST	200	Müəllim	Chrome redaktə. PostgreSQL-də yenilənmiş adlı 1 sətir.
+courses:edit_course	POST	200	Müəllim	Chrome redaktə. PostgreSQL-də yenilənmiş adlı 1 sətir.
+assignments:grade_submission	POST	200	Müəllim	Chrome qiymətləndirmə. PostgreSQL-də graded, 8.00, müəllimin rəyi uyğun.
+projects:grade_submission	POST	200	Müəllim	Chrome qiymətləndirmə. PostgreSQL-də graded, 8.00, müəllimin rəyi uyğun.
+labs:grade_submission_page	POST	302	Müəllim	Chrome qiymətləndirmə. PostgreSQL-də graded, 8.00, müəllimin rəyi uyğun.
+labs:create_block	POST	200	Müəllim	Chrome + PostgreSQL. Blok bazada.
+labs:import_questions	POST	200	Müəllim	Chrome + PostgreSQL. İki sual bloka əlavə edildi.
+projects:submit_project	POST	200	Tələbə	Chrome + PostgreSQL. Mətn və TXT bazada 1 dəfə.
+labs:submit_lab	POST	200	Tələbə	Chrome + PostgreSQL. Təhvil saxlandı, dərhal bitirəndə təhvilə 0/2 cavab bağlandı; avtosaxlamanı gözləyən nəzarətdə 2/2. UI-06.
+assignments:submit_assignment	POST	200	Tələbə	Chrome mətn və TXT təhvili. Bazada bir submitted yazısı və bir fayl.
+exams:create_exam	POST	200	Müəllim	Chrome 4 mərhələ + son təsdiq. PostgreSQL-də yeni Exam.
+exams:edit_exam	POST	200	Müəllim	Chrome redaktə. PostgreSQL-də dəyişdirilmiş ad.
+assignments:my_submissions	GET	200	Tələbə	Chrome. 5 dəqiqədən sonra nəticə dialoqunda 8 bal və uyğun rəy.
+projects:my_submissions	GET	200	Tələbə	Chrome. 5 dəqiqədən sonra nəticə dialoqunda 8 bal və uyğun rəy.
+labs:my_lab_answers	GET	200	Tələbə	Chrome. 5 dəqiqədən sonra nəticə dialoqunda 8 bal və uyğun rəy.
+exams:start_exam	GET	200	Tələbə	Chrome imtahan başlatma təsdiqini göstərdi. Axın nəticəsində DB-də submitted və finished_at.
+exams:take_exam	GET	200	Tələbə	Chrome mövcud cəhdi açdı, Bitir düyməsi ilə təsdiqlədi; nəticə göründü və PostgreSQL-də submitted saxlandı.
+labs:auto_save_answer	POST	200	Tələbə	Chrome-da iki avtosaxlama 200 success, sonrakı təqdimatda DB-yə bağlanan cavablar 2/2.
+contact	POST	200	Qonaq	Chrome qısa mətn üçün sahə xətası; bazada eyni qısa mətnli yazı 0.
+labs:delete_question	POST	200	Müəllim	Sintetik tətbiq testi. Qiymətləndirilən sual silindikdə original_answers=1, answers_remaining=0, grade 7.00 qaldı (lead-task-crud).
+exams:exam_result	GET	200	Tələbə	Normal axının nəticə səhifəsi Chrome-da açılmışdı. Lokal HTTP yenidən yoxlanıldı, DB-də cəhd submitted.
+courses:syllabus_preview	GET	404	Müəllim	Müəllimin öz sintetik kursunda sillabus seçilməyib. Ön baxış HTTP 404 və ok=False qaytardı.
+courses:delete_topic	POST	200	Müəllim	Lokal Django HTTP, müəllimin öz sintetik kursu. Cavab True. Mövzu silindi=True
+courses:delete_resource	POST	200	Müəllim	Lokal Django HTTP, müəllimin öz sintetik kursu. Cavab True. Resurs silindi=True
+labs:delete_question	POST	200	Müəllim	Lokal Django HTTP, müəllimin öz sintetik kursu. Cavab True. Ayrıca boş test sualı silindi=True
+labs:delete_block	POST	200	Müəllim	Lokal Django HTTP, müəllimin öz sintetik kursu. Cavab True. Ayrıca boş test bloku silindi=True
+courses:link_exam	POST	200	Müəllim	Lokal Django HTTP, müəllimin öz sintetik kursu. Cavab True. DB kurs bağlantısı yaradıldı=True
+courses:unlink_exam	POST	200	Müəllim	Lokal Django HTTP, müəllimin öz sintetik kursu. Cavab True. DB kurs bağlantısı silindi=True
+surveys:survey_defer	POST	302	Tələbə	Sintetik açıq sorğu. Kabinetə yönləndirmə=True, 24 saatlıq möhlət sessiya qeydində=True.
+surveys:take	POST	302	Tələbə	Sintetik tam cavab. Təşəkkür səhifəsinə yönləndirmə=True, PostgreSQL-də iştirak=True.
+surveys:survey_thanks	GET	200	Tələbə	Təhvilin yönləndirməsindən sonra həqiqi səhifə. Təşəkkür şablonu=True.
+surveys:results_teacher_print	GET	409	Rektor	Aktiv sintetik kampaniyada yekun çap əməliyyatı HTTP 409 qaytardı. Eyni rol üçün yekunlaşmış kampaniyanın müsbət halı ayrıca ölçüldü.
+surveys:results_teacher_print	GET	200	Rektor	Yekunlaşmış sintetik kampaniya. Rektor öz əhatəsindəki müəllimin çap səhifəsini açdı. is_print=True.
+courses:syllabus_options	GET	200	Müəllim	Müəllimin oxuya bildiyi sintetik sillabus seçimləri. HTTP nəticəsində 1 sillabus.
+courses:syllabus_preview	GET	200	Müəllim	Təsdiqli sintetik sillabusun ön baxışı. 3 yeni mövzu göstərildi. DB-də ön baxışdan sonra 0 kurs mövzusu.
+courses:syllabus_import	POST	200	Müəllim	Sintetik sillabus idxalı, 1-ci icra. Yaradılan=3, buraxılan=0, DB-də kurs mövzusu=3, sillabus əlaqəsi=True.
+courses:syllabus_import	POST	200	Müəllim	Sintetik sillabus idxalı, 2-ci icra. Yaradılan=0, buraxılan=3, DB-də kurs mövzusu=3, sillabus əlaqəsi=True.

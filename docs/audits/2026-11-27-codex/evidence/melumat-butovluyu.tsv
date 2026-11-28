@@ -1,0 +1,16 @@
+Ssenari	Ölçü və ya nəticə	Sübut
+two_timetable_slots_new_lab	"{""suggested_slot_is_lab"": true, ""requested"": ""lab"", ""focused"": ""lecture"", ""http"": 302, ""stored_kinds"": [""lecture""], ""original_mark"": ""absent""}"	Ayrıca test bazasında təkrar yoxlama
+user_saves_in_focused_column	"{""desired"": ""lab"", ""focus"": ""lecture"", ""written"": 1, ""before"": {""lecture"": ""absent"", ""lab"": ""absent""}, ""after"": {""lecture"": ""present"", ""lab"": ""absent""}}"	Ayrıca test bazasında təkrar yoxlama
+repeat_historic_lab	"{""requested"": ""lab"", ""focused"": ""lecture"", ""http"": 302, ""lessons"": 3, ""lab_mark"": ""absent""}"	Ayrıca test bazasında təkrar yoxlama
+delete_middle_and_add	"{""numbers"": [1, 3, 3], ""visible_repeated_three"": 2, ""http"": 200}"	Ayrıca test bazasında təkrar yoxlama
+delete_used_question	"{""http"": 200, ""ok"": true, ""original_answers"": 1, ""answers_remaining"": 0, ""score"": ""7.00"", ""submission_status"": ""graded"", ""graded_answer_visible"": false}"	Ayrıca test bazasında təkrar yoxlama
+crud	"{""module"": ""assignments"", ""created"": true, ""edit_persisted"": true, ""deleted"": true}"	Ayrıca test bazasında təkrar yoxlama
+crud	"{""module"": ""projects"", ""created"": true, ""edit_persisted"": true, ""deleted"": true}"	Ayrıca test bazasında təkrar yoxlama
+crud	"{""module"": ""labs"", ""created"": true, ""edit_persisted"": true, ""deleted"": true}"	Ayrıca test bazasında təkrar yoxlama
+same_limit_redraw	"{""same_question"": false, ""teacher_http"": 302, ""saves"": 1, ""old_draft_exists"": true, ""old_question_on_student_html"": false, ""new_question_on_student_html"": true, ""old_in_current_assignment"": false}"	Ayrıca test bazasında təkrar yoxlama
+faculty_case	"{""http"": [200, 200], ""rows"": 2, ""locale"": [""C"", ""C""], ""c_versus_icu"": [false, true]}"	İki POST və PostgreSQL kollasiyalarının müqayisəsi
+split_group	"{""split_http"": 200, ""official_moved"": 2, ""official_unchanged"": 1, ""parent_enrollments"": 3, ""unchanged_marks"": 3, ""before_after_scores"": [8, null, 6], ""attendance"": [""present"", ""absent"", ""present""], ""unchanged_lesson_hours"": 2, ""unchanged_lesson_kind"": ""seminar""}"	Müəllim, dərs, qeydiyyat və davamiyyət/qiymət müqayisəsi
+open_all	"{""case"": ""open_all"", ""http"": 200, ""state"": ""entry_open""}"	İmtahan və retake üzrə HTTP və DB
+normal_hall	"{""attempt_status"": ""submitted"", ""case"": ""normal_hall"", ""ended"": ""ended"", ""open"": ""entry_open"", ""removed"": ""removed"", ""seat"": 4, ""start"": ""active""}"	İmtahan və retake üzrə HTTP və DB
+receipt_update	"{""case"": ""receipt_update"", ""http"": 200, ""receipt_present"": true}"	İmtahan və retake üzrə HTTP və DB
+excused_change	"{""absence_hours"": 2, ""case"": ""excused_change"", ""http"": 200, ""status"": ""absent""}"	İmtahan və retake üzrə HTTP və DB

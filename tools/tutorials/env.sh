@@ -1,0 +1,3 @@
+# Maşına aid yollar (PAROLSUZ). `source env.sh` — parol ayrıca: export TUTORIAL_PASSWORD=...
+export PLAYWRIGHT_CHROMIUM="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+export EDGE_TTS="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)/.venv/bin/edge-tts"

@@ -223,3 +223,7 @@
 .faq-film__timeline [data-film-clock] { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ems-faq-drawer-link { display: block; padding: .4rem 0; border: 0; background: transparent; color: var(--faq-accent); cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: .16em; }
 @container (max-width: 24rem) { .faq-film__timeline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem .4rem; } .faq-film__timeline input { width: 100%; grid-column: 1 / -1; grid-row: 2; } }
+
+/* Giriş köməyi səhifəsi (sahib 2026-11-28): sual siyahısından sonra geri düyməsi ayrıca nəfəslə. */
+.auth-card.ems-faq .auth-heading { margin-bottom: 1rem; }
+.ems-faq-back { margin-top: 1.25rem; }

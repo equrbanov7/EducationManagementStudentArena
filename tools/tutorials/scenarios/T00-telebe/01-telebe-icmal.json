@@ -1,0 +1,422 @@
+{
+  "name": "T00-01-telebe-icmal",
+  "section": "00 Tələbə kabineti",
+  "order": "00.01",
+  "audience": "Tələbə üçün",
+  "title": "Tələbə kabineti: hər şey bir videoda",
+  "summary": "Tələbə üçün: ana səhifə, fənlər və qiymətləndirmə (10 + 10 + 30 + 50), dərs cədvəli, elektron jurnal və qayıb limiti, nəticələr, ümumi tədris məlumatı, quiz və canlı imtahan, apellyasiya, 25% və alt qrup, sorğu, müraciət və parol.",
+  "start": "/accounts/profile/",
+  "user": "video.telebe1",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Bu videoda tələbə kabinetində nə olduğunu bir yerdə göstərəcəyik: dərslərinizi, ballarınızı, imtahanları və müraciətləri harada tapacağınızı.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "Tələbə üçün",
+            "title": "Tələbə kabineti",
+            "sub": "Fənlər · cədvəl · jurnal · nəticələr · imtahan · müraciət"
+          }
+        },
+        {
+          "wait": 8000
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "say": "Ana səhifədə növbəti dərslərinizi, davamiyyətinizi və ballarınızı görürsünüz. «Dərs materiallarım» bölməsində müəllimin paylaşdığı materialları və ev tapşırıqlarını tapacaqsınız.",
+      "actions": [
+        {
+          "chapter": "1 · Ana səhifə və dərs materiallarım"
+        },
+        {
+          "highlight": {
+            "sel": "text=Bu gün / növbəti dərslər",
+            "ms": 2600
+          }
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=my-subject-folders]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".sfc-card__open"
+        },
+        {
+          "highlight": {
+            "sel": ".sfc-card",
+            "ms": 2600,
+            "hold": 1800
+          }
+        }
+      ]
+    },
+    {
+      "id": "subjects",
+      "say": "«Fənlərim»də bu semestr oxuduğunuz fənlər görünür. Məsələn, informatika üzrə yekun balın onu davamiyyət, onu seminar, otuzu midterm, əllisi yekun imtahandır. Hər fənnin öz qiymətləndirmə qaydasını kartında yoxlayın.",
+      "actions": [
+        {
+          "chapter": "2 · Fənlərim və qiymətləndirmə"
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=my-subjects]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "scrollInto": "text=Qiymətləndirmə strukturu",
+          "optional": true
+        },
+        {
+          "highlight": {
+            "sel": "text=Qiymətləndirmə strukturu >> xpath=ancestor::*[contains(@class,'card') or self::section][1]",
+            "ms": 5000
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "say": "Hər fənnin yanında nişan var. Yaşıl — imtahana buraxılırsınız. Sarı — qayıb limitinə yaxınlaşırsınız. Qırmızı — qayıb həddi keçilib və yekun imtahana buraxılmırsınız.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": "text=Status nişanları >> xpath=ancestor::*[contains(@class,'card') or self::section][1]",
+            "ms": 5500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "schedule",
+      "say": "«Dərs cədvəli» həftəlik cədvəlinizi göstərir: saat, fənn, dərsin növü və müəllim. «Gələn həftə» ilə növbəti həftəyə baxa bilərsiniz.",
+      "actions": [
+        {
+          "chapter": "3 · Dərs cədvəli"
+        },
+        {
+          "goto": "/accounts/profile/?section=my-schedule"
+        },
+        {
+          "waitFor": "a.sgx-weekpill[href*=\"w=1\"]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-sgx-slot]",
+            "ms": 2900
+          }
+        },
+        {
+          "wait": 3100
+        },
+        {
+          "click": {
+            "sel": "a.sgx-weekpill[href*=\"w=1\"]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "a.sgx-weekpill.is-active[href*=\"w=1\"]"
+        },
+        {
+          "highlight": {
+            "sel": "a.sgx-weekpill.is-active[href*=\"w=1\"]",
+            "ms": 2600
+          }
+        }
+      ]
+    },
+    {
+      "id": "journal",
+      "say": "«Elektron jurnal»da hər fənn üzrə öz qeydlərinizi görürsünüz: iştirak, qayıb və seminar balları. Qayıb limiti hər fənnin dərs saatlarının iyirmi beş faizidir.",
+      "actions": [
+        {
+          "chapter": "4 · Elektron jurnal"
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=my-journal]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "click": {
+            "sel": "a.sjx-card:has-text(\"İnformatika\")",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "say": "«Nəticələrim»də hər fənn üzrə davamiyyəti, seminar və ya laboratoriya balını və midterm nəticəsini yoxlayın. Rəsmi transkript üçün «Transkript sorğusu göndər» düyməsini basın.",
+      "actions": [
+        {
+          "chapter": "5 · Nəticələr və transkript"
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=my-results]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "hover": {
+            "sel": "button:has-text('Transkript sorğusu göndər'), a:has-text('Transkript sorğusu göndər')",
+            "ms": 2500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "overall",
+      "say": "«Ümumi tədris məlumatı» bütün semestrlər üzrə fənlərinizi, kreditlərinizi və nəticələrinizi bir cədvəldə toplayır. Süzgəclə kəsildiyiniz fənləri ayrıca görmək olar.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=overall-academic]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "hover": {
+            "sel": "text=Kəsildiyim fənlər",
+            "ms": 2500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "calendar",
+      "say": "«Akademik təqvim»də semestrin başlanğıcı, imtahan sessiyası və bayram günləri yazılıb.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=academic-calendar]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "id": "exams",
+      "say": "«Təyin olunmuş tapşırıqlar»da imtahanın başlanma və bitmə vaxtını yoxlayın. Nümunədə imtahanın vaxtı hələ çatmayıb. Başlama vaxtı gələndə «Tapşırığı aç» düyməsindən istifadə edin.",
+      "actions": [
+        {
+          "chapter": "6 · Quiz və canlı imtahan"
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=assigned-exams]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "hover": {
+            "sel": "button:has-text('Tapşırığı aç'), a:has-text('Tapşırığı aç')",
+            "ms": 2500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "say": "Auditoriyada canlı imtahan olanda yuxarıdakı «Qoşul» düyməsini basın və müəllimin ekranındakı PIN kodu yazın. Telefondan da qoşulmaq olar.",
+      "actions": [
+        {
+          "click": {
+            "sel": "header a:has-text('Qoşul'), header button:has-text('Qoşul')",
+            "ring": true
+          },
+          "optional": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "goto": "/live/"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "goto": "/accounts/profile/?section=my-appeals"
+        }
+      ]
+    },
+    {
+      "id": "appeals",
+      "say": "Yekun imtahan balınızla razı deyilsinizsə, «Apellyasiyalarım» bölməsində «Yeni apellyasiya müraciəti» göndərin. Qərarı İmtahan Mərkəzi verir və nəticə burada görünür.",
+      "actions": [
+        {
+          "chapter": "7 · Apellyasiya, 25% və alt qrup"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "hover": {
+            "sel": "button:has-text('Yeni apellyasiya müraciəti')",
+            "ms": 3000
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "retake",
+      "say": "Fəndən kəsilmisinizsə, «25% və alt qrup» bölməsində həmin fənn görünür. Qayıb həddi keçməyibsə, ödənişli 25% imtahanına müraciət edə və qəbzi yükləyə bilərsiniz. Qayıb həddi keçibsə, yalnız alt qrupda fənni yenidən keçmək yolu açıqdır. Müraciət pəncərəsini İmtahan Mərkəzi açır.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=my-retakes]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "click": {
+            "sel": "button:has-text('Müraciətlərim') >> nth=0",
+            "ring": true
+          },
+          "optional": true
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": {
+            "sel": "button:has-text('Kəsr fənlər') >> nth=0"
+          },
+          "optional": true
+        },
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "id": "surveys",
+      "say": "«Sorğular» bölməsində müəllim qiymətləndirmə sorğuları olur. Sorğu anonimdir: müəllim kimin nə yazdığını görmür.",
+      "actions": [
+        {
+          "chapter": "8 · Sorğu, müraciət, profil"
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=surveys-inbox]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "id": "applications",
+      "say": "Hər hansı problem olanda «Müraciətlərim» bölməsində «Yeni müraciət» basın, mövzunu seçin və yazın. Cavab gələndə bildiriş alırsınız.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=applications]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "hover": {
+            "sel": "button:has-text('Yeni müraciət') >> nth=0",
+            "ms": 2500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "password",
+      "say": "Parolunuzu «Şifrəni dəyiş» bölməsində dəyişə bilərsiniz. Bildirişləriniz isə yuxarıdakı zəng işarəsində toplanır.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=change-password]",
+            "ring": true
+          },
+          "optional": true
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Bu qədər! Ballarınızı, davamiyyətinizi və müraciətlərinizi hər gün kabinetdən izləyin. Uğurlar!",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Tələbə kabineti",
+            "bullets": [
+              "Fənlərim — bal: 10 + 10 + 30 + 50",
+              "Jurnal — qayıb limiti 25%",
+              "Nəticələrim — transkript sorğusu",
+              "Tapşırıqlar və «Qoşul» — quiz, canlı imtahan",
+              "Apellyasiya, 25% və alt qrup",
+              "Müraciətlərim — hər sual üçün"
+            ]
+          }
+        },
+        {
+          "wait": 7000
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,332 @@
+{
+  "name": "R05-01-altqrup-yerlesdir",
+  "section": "05 Alt qruplar",
+  "order": "05.01",
+  "audience": "RİM üçün",
+  "title": "Tələbəni alt qrupa yerləşdirmək və jurnaldan çıxarmaq",
+  "summary": "RİM üçün: «Alt qrupa tələbə əlavə et» — tələbə, fənn və jurnal seçimi, kredit və cədvəl yoxlaması, sənəd; müəllimin jurnalında «Alt qrup» sətri; «Alt qrup tələbələri» siyahısından yerləşdirməni geri götürmək.",
+  "start": "/accounts/profile/",
+  "user": "video.rim",
+  "users": [
+    "video.muellim"
+  ],
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "privacy": {
+    "selectors": [
+      ".sgp-pick",
+      ".sgp-history__item",
+      "tbody tr",
+      ".ems-ss__menu li",
+      ".ems-ss__menu [role=option]",
+      ".ems-ss__menu button"
+    ],
+    "allow": [
+      "Demo-24",
+      "Demoyeva",
+      "alt qrup"
+    ]
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Fənni öz qrupunda keçə bilməyən tələbə başqa qrupun jurnalına, yəni alt qrupa yerləşdirilir. Bu videoda bunun necə edildiyini və necə geri götürüldüyünü göstərəcəyik.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "RİM üçün · Alt qruplar",
+            "title": "Tələbəni alt qrupa yerləşdirmək",
+            "sub": "Kabinet → «Tədris şöbəsi» → «Alt qrupa tələbə əlavə et»"
+          }
+        },
+        {
+          "wait": 9500
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "say": "«Tədris şöbəsi» menyusundan «Alt qrupa tələbə əlavə et»i açın. Yuxarıda qaydalar yazılıb: semestr üçün kredit həddi, cədvəl toqquşmasının yalnız xəbərdarlıq olduğu və sənədin məcburi olduğu.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".sidebar-group summary:has-text('Tədris şöbəsi')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=subgroup-placement]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-sgp-submit]"
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "highlight": {
+            "sel": "text=/Kredit həddi/ >> nth=0",
+            "ms": 2500
+          },
+          "optional": true
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "student",
+      "say": "Birinci addımda tələbəni adı, qrupu və ya nömrəsi ilə tapın. Seçəndə onun bu semestrki kredit yükü görünür.",
+      "actions": [
+        {
+          "chapter": "1 · Tələbə"
+        },
+        {
+          "type": {
+            "sel": "input[placeholder^='Ad, soyad, qrup']",
+            "text": "Demoyeva",
+            "delay": 90
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": "text=Səbinə Demoyeva · Demo-24 KM >> nth=0"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "highlight": {
+            "sel": "text=BU SEMESTR >> xpath=..",
+            "ms": 2500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "subject",
+      "say": "İkinci addımda fənni axtarın. Sistem həmin fənnin bu semestr başqa qruplarda açılmış jurnallarını göstərir: müəllimi, cədvəli və tələbə sayı ilə. Uyğun jurnalı seçin.",
+      "actions": [
+        {
+          "chapter": "2 · Fənn və jurnal"
+        },
+        {
+          "type": {
+            "sel": "input[placeholder^='Fənn axtar']",
+            "text": "Verilənlərin",
+            "delay": 70
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": ".ems-card:has(#sgp-step2-title) >> text=Verilənlərin strukturu və alqoritmlər >> nth=0"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "click": {
+            "sel": "[data-sgp-offering]:has-text('Demo-24 İT')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "doc",
+      "say": "Üçüncü addımda təqdimat və ya sərəncamın faylını yükləyin, ya da nömrəsini və tarixini yazın. Səbəbi qeyd edib «Alt qrupa yerləşdir» basın.",
+      "actions": [
+        {
+          "chapter": "3 · Sənəd və təsdiq"
+        },
+        {
+          "scrollInto": "#sgp-document"
+        },
+        {
+          "upload": {
+            "sel": "#sgp-document",
+            "file": "jurnal-ekran.png"
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "type": {
+            "sel": "#sgp-order-number",
+            "text": "Təqdimat 47",
+            "delay": 70
+          }
+        },
+        {
+          "fill": {
+            "sel": "#sgp-order-date",
+            "text": "2026-11-24"
+          }
+        },
+        {
+          "type": {
+            "sel": "#sgp-reason",
+            "text": "Akademik borc: fənn Demo-24 İT qrupunun jurnalında keçiləcək",
+            "delay": 18
+          }
+        },
+        {
+          "click": {
+            "sel": "[data-sgp-submit]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "id": "journal",
+      "say": "Müəllimin jurnalında tələbə siyahının aşağısında, «Alt qrup» başlığı altında görünür. Müəllim ona da adi tələbə kimi qiymət və davamiyyət yazır.",
+      "actions": [
+        {
+          "chapter": "4 · Jurnalda"
+        },
+        {
+          "switchUser": {
+            "user": "video.muellim",
+            "goto": "/jurnal/e25c70d1-7532-4b9a-a460-2776b82d9fff/"
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "scrollInto": "text=/Alt qrup/ >> nth=-1"
+        },
+        {
+          "highlight": {
+            "sel": "tr:has-text('Demoyeva') >> nth=0",
+            "ms": 3500
+          },
+          "optional": true
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "list",
+      "say": "Yerləşdirməni geri götürmək üçün «Alt qrupa tələbə əlavə et»də tələbəni yenidən seçin. Onun yerləşdirmə tarixçəsində «Geri götür» düyməsi var: səbəb yazın və təsdiqləyin. Tələbə jurnaldan çıxır, tarixçə isə qalır. Bütün yerləşdirmələrin siyahısı «Alt qrup tələbələri» bölməsindədir.",
+      "actions": [
+        {
+          "chapter": "5 · Geri götürmək"
+        },
+        {
+          "switchUser": {
+            "user": "video.rim",
+            "goto": "/accounts/profile/?section=subgroup-placement"
+          }
+        },
+        {
+          "waitFor": "[data-sgp-submit]"
+        },
+        {
+          "type": {
+            "sel": "input[placeholder^='Ad, soyad, qrup']",
+            "text": "Demoyeva",
+            "delay": 80
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": "text=Səbinə Demoyeva · Demo-24 KM >> nth=0"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "scrollInto": "button:has-text('Geri götür') >> nth=0"
+        },
+        {
+          "click": {
+            "sel": "button:has-text('Geri götür') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "type": {
+            "sel": "textarea:visible >> nth=-1",
+            "text": "Tələbə fənni öz qrupunda keçəcək, yerləşdirmə geri götürülür",
+            "delay": 18
+          }
+        },
+        {
+          "click": {
+            "sel": "[role=dialog] button:has-text('Geri götür'), .modal.show button:has-text('Geri götür'), dialog[open] button:has-text('Geri götür') >> nth=-1",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "hover": {
+            "sel": ".sidebar-menu-link[data-section=subgroup-students]",
+            "ms": 2500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: tələbəni seçin, fənni və hədəf jurnalı tapın, sənəd və səbəb yazıb yerləşdirin. Tələbə həmin jurnalda «Alt qrup» kimi görünür, lazım olsa yerləşdirmə geri götürülür.",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Alt qrupa yerləşdirmə",
+            "bullets": [
+              "«Alt qrupa tələbə əlavə et» → tələbə",
+              "Fənn → başqa qrupun açıq jurnalı",
+              "Sənəd (fayl və ya nömrə + tarix) + səbəb",
+              "Jurnalda «Alt qrup» sətri — qiymət adi qaydada",
+              "Geri götürmək: «Alt qrup tələbələri» → səbəb"
+            ]
+          }
+        },
+        {
+          "wait": 11000
+        }
+      ]
+    }
+  ]
+}

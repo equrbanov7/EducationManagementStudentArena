@@ -1,0 +1,385 @@
+{
+ "name": "K00-00-kafedra-icmal",
+ "section": "00 Kafedra müdiri",
+ "order": "00.01",
+ "audience": "Kafedra müdiri üçün",
+ "title": "Kafedra müdiri kabineti",
+ "summary": "Kafedra müdiri üçün: ana səhifə, cədvəl idarəetməsi, fənn təhvili, jurnallara nəzarət, dərs yükü mərkəzi, yük bölgüsü və ümumi baxış, sillabus və sual təsdiqi, apellyasiyalar, kafedra profili, tədris planı, qruplar, lab qrupları, müəllimlər, sorğu nəticələri və analitika.",
+ "start": "/accounts/profile/",
+ "user": "video.kafedra",
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+ "privacy": {
+  "selectors": [
+   "tbody tr"
+  ],
+  "allow": [
+   "video.",
+   "Demo",
+   "Leyla Həsənova",
+   "Həsənova Leyla",
+   "Samir Quliyev",
+   "Quliyev Samir",
+   "Həsənli Tural",
+   "Məmmədova Aysel",
+   "Quliyeva Nərmin",
+   "Rahimov",
+   "İsmayılova Günay",
+   "Əliyev Murad",
+   "Seçin",
+   "Hamısı",
+   "Demo kafedrası",
+   "Tofiq Demoyev",
+   "Verilənlərin strukturu",
+   "Kompüter arxitekturası",
+   "Rəqəmli elektronika",
+   "Diskret riyaziyyat"
+  ]
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Bu videoda kafedra müdirinin kabinetini başdan sona göstərəcəyik. Ekranda kafedra müdirinin əsas məsuliyyətləri var: dərs yükünü bölmək, müəllim etirazlarına cavab vermək, imtahan suallarını təsdiqləmək və jurnalların vaxtında yazılmasına nəzarət etmək.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "Kafedra müdiri üçün · Rol icmalı",
+      "title": "Kafedra müdiri kabineti",
+      "sub": "Kafedranın yükü, sillabusu, sualları və jurnalları bir yerdə",
+      "toc": [
+       "Dərs yükünü müəllimlərə bölmək və təsdiqləmək",
+       "Müəllim etirazlarına cavab vermək",
+       "İmtahan suallarını təsdiqləmək",
+       "Sillabusları yoxlamaq",
+       "Jurnalların vaxtında yazılmasına nəzarət",
+       "Fənni başqa müəllimə təhvil vermək",
+       "Tədris planı və kafedra profili",
+       "Kafedra müraciətlərinə cavab"
+      ],
+      "tocTitle": "Əsas məsuliyyətlər"
+     }
+    },
+    {
+     "wait": 17000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "say": "Ana səhifədə kafedranın qısa vəziyyəti var: yük bölgüsünün statusu, sizə gələn müraciətlər, təsdiq gözləyən sillabuslar və cədvəl. Hər kartdakı düymə birbaşa həmin bölməyə aparır. Sol menyu qruplara bölünüb, qrupun adını basanda içi açılır.",
+   "actions": [
+    {
+     "chapter": "1 · Ana səhifə"
+    },
+    {
+     "nav": "dashboard"
+    }
+   ]
+  },
+  {
+   "id": "wlcenter",
+   "say": "«Dərs yükü mərkəzi» kafedranın illik tapşırığıdır: Tədris şöbəsinin yüklədiyi fənlər, saatlar və qruplar. Kafedra kartında tapşırığın vəziyyəti görünür: düzəliş edilir, göndərilib, təsdiqlənib və ya qaytarılıb.",
+   "actions": [
+    {
+     "chapter": "2 · Dərs yükü"
+    },
+    {
+     "nav": {
+      "group": "Dərs yükü",
+      "section": "workload-center"
+     }
+    }
+   ]
+  },
+  {
+   "id": "wldist",
+   "say": "Əsas iş «Yük bölgüsü»ndədir. Hər fənn ayrıca kartdır: mühazirə, seminar və laboratoriya üçün plan saatı, bölünmüş saat və qalıq görünür. Hər fəaliyyətə müəllim seçirsiniz, sağda isə müəllimin yükü və norması yazılır. Hamısı bölünəndə «Bölgünü təsdiqlə» basırsınız.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Dərs yükü",
+      "section": "workload-distribution"
+     }
+    },
+    {
+     "scroll": 350
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "hover": {
+      "sel": "button:has-text('Bölgünü təsdiqlə')",
+      "ms": 2500
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "wlobj",
+   "say": "Müəllim öz yükü ilə razı deyilsə, «Dərs yüküm» bölməsində etiraz bildirir. Etiraz sizə gəlir və bölgü səhifəsində «Müəllim etirazları» kimi görünür: düzəldib cavab verirsiniz.",
+   "actions": [
+    {
+     "hover": {
+      "sel": "text=Müəllim etirazları",
+      "ms": 2500
+     },
+     "optional": true
+    },
+    {
+     "scrollTop": true
+    }
+   ]
+  },
+  {
+   "id": "wlover",
+   "say": "«Yük — ümumi baxış» kafedranın ümumi rəqəmləridir: ümumi tədris yükü, bölünmüş yük, vakant saat və normanı aşan müəllimlər. Aşağıda təsdiq axını görünür: qaralama, göndərilib, qaytarılıb.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Dərs yükü",
+      "section": "workload-overview"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sched",
+   "say": "«Cədvəl idarəetməsi»ndə qrupun həftəlik cədvəlini qurursunuz: boş xanaya dərs qoyur, dərsi sürüşdürüb yerini dəyişirsiniz. Toqquşma olanda sistem əvvəlcədən xəbərdarlıq edir.",
+   "actions": [
+    {
+     "chapter": "3 · Cədvəl, təhvil, jurnallar"
+    },
+    {
+     "nav": {
+      "group": "Dərs və cədvəl",
+      "section": "schedule-manage"
+     }
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "say": "«Fənn təhvili» müəllim işdən çıxanda və ya yük dəyişəndə fənnin jurnalını başqa müəllimə verir. Dörd addım var: kimin fənləri, hansı fənlər, yeni müəllim və təsdiq. Yazılmış ballar silinmir, əvvəlki müəllim tarixçədə qalır.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Dərs və cədvəl",
+      "section": "teaching-handover"
+     }
+    }
+   ]
+  },
+  {
+   "id": "journals",
+   "say": "«Elektron jurnal»da jurnalları fakültə, kafedra, qrup və müəllim üzrə süzə bilərsiniz. Jurnalı açıb hansı dərslərin yazıldığını, davamiyyəti və balları görürsünüz: belə müəllimlərin jurnalı vaxtında yazıb-yazmadığına nəzarət edirsiniz.",
+   "actions": [
+    {
+     "goto": "/jurnal/"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "hover": {
+      "sel": "input[placeholder*='kafedra']",
+      "ms": 2000
+     },
+     "optional": true
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "goto": "/accounts/profile/?section=dashboard"
+    },
+    {
+     "wait": 1500
+    }
+   ]
+  },
+  {
+   "id": "syl",
+   "say": "«Sillabuslar»da kafedranın bütün fənlərinin sillabusları və vəziyyəti var: qaralama, təsdiqdə, təsdiqlənib, sillabusu olmayan fənn.",
+   "actions": [
+    {
+     "chapter": "4 · Sillabus və suallar"
+    },
+    {
+     "nav": {
+      "group": "Sillabus və sual",
+      "section": "syllabus-list"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sylrev",
+   "say": "«Sillabus təsdiqi» kafedra müdirinin növbəsidir. Hazırda sillabuslar avtomatik təsdiqlənir; iki min iyirmi yeddi — iki min iyirmi səkkizinci tədris ilindən isə onları kafedra müdiri təsdiqləyəcək, rədd edəcək və ya düzəlişə qaytaracaq.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Sillabus və sual",
+      "section": "syllabus-review"
+     }
+    }
+   ]
+  },
+  {
+   "id": "qrev",
+   "say": "«Sual təsdiqi»ndə müəllimlərin final imtahanı üçün göndərdiyi sual dəstləri toplanır. Siz təsdiqləməyincə suallar İmtahan Mərkəzinə getmir. Düzəliş istəyəndə səbəbini yazırsınız və dəst müəllimə qayıdır.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Sillabus və sual",
+      "section": "question-chair-review"
+     }
+    }
+   ]
+  },
+  {
+   "id": "appeals",
+   "say": "«Fənnimə aid apellyasiyalar» kafedranın fənləri üzrə tələbə apellyasiyalarını göstərir. Qərarı İmtahan Mərkəzi verir.",
+   "actions": [
+    {
+     "nav": {
+      "group": "İmtahan",
+      "section": "teaching-appeals"
+     }
+    }
+   ]
+  },
+  {
+   "id": "chairprof",
+   "say": "«Kafedra profili» kafedranın kartıdır: müəllimləri, fənləri və ixtisasları.",
+   "actions": [
+    {
+     "chapter": "5 · Kafedra, plan, qruplar"
+    },
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "chair-profile"
+     }
+    }
+   ]
+  },
+  {
+   "id": "curr",
+   "say": "«Tədris planı»nda ixtisasın semestrlər üzrə fənlərini və kreditlərini redaktə edib kafedra baxışına göndərirsiniz. Hər dəyişiklik tarixçədə qalır.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "curriculum-editor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "groups",
+   "say": "«Qruplar» bölməsində kafedraya aid qrupları və tələbə siyahılarını görürsünüz.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "groups-registry"
+     }
+    }
+   ]
+  },
+  {
+   "id": "labs",
+   "say": "«Lab qrupları»nda laboratoriya saatı olan jurnalları Lab-1, Lab-2 kimi qruplara bölmək olar. Bunu laborant da edir.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "lab-groups"
+     }
+    }
+   ]
+  },
+  {
+   "id": "people",
+   "say": "«Müəllimlər» kafedranın müəllim siyahısıdır: hər şəxsin kartında vəzifəsi, ştatı və yükü var.",
+   "actions": [
+    {
+     "chapter": "6 · Müəllimlər və analitika"
+    },
+    {
+     "nav": {
+      "group": "Tələbə və heyət",
+      "section": "people-teachers"
+     }
+    }
+   ]
+  },
+  {
+   "id": "survey",
+   "say": "«Sorğu nəticələri»ndə tələbələrin müəllim qiymətləndirmə sorğusunun nəticələrini görürsünüz. Sorğu anonimdir.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Keyfiyyət",
+      "section": "evaluation-results"
+     }
+    }
+   ]
+  },
+  {
+   "id": "analytics",
+   "say": "«Akademik analitika» kafedranın göstəricilərini qrafiklərlə verir: davamiyyət, ballar və kəsilən tələbələr.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Universitet",
+      "section": "analytics"
+     }
+    }
+   ]
+  },
+  {
+   "id": "apps",
+   "say": "«Müraciətlərim»də «Mənə gələnlər»i açın. Cavab yazıb «Həll olundu» seçin. Göndərən təsdiqləsə və ya beş iş günü etiraz etməsə, müraciət bağlanır.",
+   "actions": [
+    {
+     "nav": "applications"
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "say": "Bu qədər! Yük bölgüsü, sual yolu və fənn təhvilinin ətraflı videoları da kitabxanadadır. Uğurlar!",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "Kafedra müdiri kabineti",
+      "bullets": [
+       "Yük bölgüsü — böl, təsdiqlə",
+       "Müəllim etirazları — cavab ver",
+       "Sual təsdiqi — sonra İmtahan Mərkəzinə",
+       "Sillabus təsdiqi",
+       "Jurnallar — vaxtında yazılırmı",
+       "Fənn təhvili — tarixçə qalır"
+      ]
+     }
+    },
+    {
+     "wait": 8000
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,249 @@
+{
+  "name": "R05-03-25-faiz",
+  "section": "05 Alt qruplar",
+  "order": "05.03",
+  "audience": "RİM üçün",
+  "title": "25% müraciətləri: buraxılış, imtahan və nəticə",
+  "summary": "RİM üçün: «25% müraciətləri» masası — mərhələlər, ödənişi təsdiqlənmiş müraciət, imtahana buraxmaq, qərarla rədd və ya geri götürmək, nəticənin yazılması.",
+  "start": "/accounts/profile/",
+  "user": "video.rim",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "privacy": {
+    "selectors": [
+      ".rt-card, [data-rt-card], article"
+    ],
+    "allow": [
+      "Rəhimov",
+      "Demo-24"
+    ]
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! İmtahandan kəsilən tələbə 25% ödəyərək təkrar imtahan və ya alt qrupda yenidən keçmək üçün müraciət edir. Bu videoda RİM-in bu müraciətlərlə necə işlədiyini göstərəcəyik.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "RİM üçün · 25% müraciətləri",
+            "title": "Təkrar imtahan müraciətləri",
+            "sub": "Kabinet → «Tədris şöbəsi» → «25% müraciətləri»"
+          }
+        },
+        {
+          "wait": 10000
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "say": "Müraciətin yolu belədir: tələbə müraciət edib qəbzi yükləyir, Mühasibatlıq ödənişi yoxlayır, sonra dekanlıq və ya tədris şöbəsi tələbəni imtahana buraxır. Yuxarıdakı kartlar hər mərhələdə neçə müraciət olduğunu göstərir.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".sidebar-group summary:has-text('Tədris şöbəsi')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=retake-desk]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#rtQ"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "highlight": {
+            "sel": "text=ÖDƏNİŞ TƏSDİQLƏNİB >> xpath=..",
+            "ms": 3000
+          },
+          "optional": true
+        },
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "say": "Tələbəni axtarışla tapın. Kartda fənn, əsas imtahan və yekun bal, ödəniş nömrəsi və tələbənin qeydi görünür. Ödəniş təsdiqlənibsə, tələbəni imtahana buraxmaq olar.",
+      "actions": [
+        {
+          "chapter": "1 · Müraciət"
+        },
+        {
+          "type": {
+            "sel": "#rtQ",
+            "text": "Rəhimov",
+            "delay": 90
+          }
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "highlight": {
+            "sel": "text=Kənan Rəhimov >> xpath=ancestor::*[.//button[contains(.,'İmtahana burax')]][1]",
+            "ms": 4000
+          },
+          "optional": true
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "admit",
+      "say": "«İmtahana burax» basın. Status «Buraxılıb» olur və tələbəyə bildiriş gedir. Əsaslı səbəb varsa, müraciəti qərarla rədd etmək və ya geri götürmək də mümkündür.",
+      "actions": [
+        {
+          "chapter": "2 · İmtahana buraxmaq"
+        },
+        {
+          "click": {
+            "sel": "button:has-text('İmtahana burax') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": {
+            "sel": "[role=dialog] button:has-text('burax'), .modal.show button:has-text('burax'), dialog[open] button:has-text('burax') >> nth=-1",
+            "ring": true
+          },
+          "optional": true
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "highlight": {
+            "sel": "text=Buraxılıb >> nth=-1",
+            "ms": 2500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "exam",
+      "say": "Kompüterdə keçirilən imtahanda İmtahan Mərkəzi tələbəyə yeni cəhd verir və nəticə avtomatik yazılır. Yazılı və ya praktik imtahanda nəticəni bu kartdakı «Nəticəni yaz» ilə özünüz daxil edirsiniz. Tələbə gəlməsə, «İmtahana gəlmədi» qeyd olunur və cəhd istifadə olunmuş sayılır.",
+      "actions": [
+        {
+          "chapter": "3 · Nəticə"
+        },
+        {
+          "click": {
+            "sel": "button:has-text('Nəticə') >> nth=0",
+            "ring": true
+          },
+          "optional": true
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "type": {
+            "sel": "input[name=score]:visible, [role=dialog] input[type=number] >> nth=0",
+            "text": "24",
+            "delay": 150
+          },
+          "optional": true
+        },
+        {
+          "click": {
+            "sel": "[role=dialog] button[type=submit], .modal.show button[type=submit], dialog[open] button[type=submit] >> nth=-1",
+            "ring": true
+          },
+          "optional": true
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "say": "Tamamlanan müraciət «Hamısı» tabına keçir. Kartın altındakı «Addımlar»da bütün tarixçə var: kim, nə vaxt, hansı qərarı verib. «Qaytarılacaq ödənişlər» tabında isə geri qaytarılmalı ödənişlər toplanır.",
+      "actions": [
+        {
+          "scrollTop": true
+        },
+        {
+          "click": {
+            "sel": "text=Hamısı >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": {
+            "sel": "summary:has-text('Addımlar') >> nth=0",
+            "ring": true
+          },
+          "optional": true
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "hover": {
+            "sel": "text=Qaytarılacaq ödənişlər",
+            "ms": 2500
+          },
+          "optional": true
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: ödənişi təsdiqlənmiş müraciəti tapın, tələbəni imtahana buraxın, yazılı imtahanın nəticəsini kartdan daxil edin. Hər addım tarixçədə qalır.",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "25% müraciətləri",
+            "bullets": [
+              "Tələbə müraciət edir → Mühasibatlıq ödənişi yoxlayır",
+              "RİM / dekanlıq: «İmtahana burax»",
+              "Kompüter imtahanı — nəticə avtomatik",
+              "Yazılı imtahan — «Nəticə» ilə əl ilə",
+              "Rədd və geri götürmə — yalnız qərarla"
+            ]
+          }
+        },
+        {
+          "wait": 11000
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "name": "L01-02-laborant-kafedra",
+  "section": "01 Elektron jurnal və kafedra",
+  "order": "01.02",
+  "title": "Kafedrada dərs qeydləri, laboratoriya qrupu və materiallar",
+  "summary": "Keçilmiş dərslər üzrə qeyd və CSV, kafedranın jurnalında laboratoriya altqrupu yaratmaq və tələbə yerləşdirmək, dərc edilmiş materialı və öz fənninin təsdiqli sillabusunu oxumaq.",
+  "user": "video.laborant.telim",
+  "audience": "Laborant üçün",
+  "start": "/accounts/profile/?section=lessons-log",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "recordingNotes": "Yalnız ayrıca yerli təlim təşkilatının kafedra çərçivəli lab_assistant üzvlüyü. LAB201 laborantın öz dərsidir. LAB202 kafedranın başqa müəlliminindir. LAB199 əvvəlki qiymətləndirmə sxemini göstərir. Hər fənn və tələbə sintetikdir.",
+  "steps": [
+    {
+      "id": "log",
+      "chapterTitle": "Keçilmiş dərslərdə fənni tapmaq",
+      "say": "«Keçilmiş dərslər»də kafedranızda aparılmış dərsləri görürsünüz. Axtarışa «Ölçmə cihazları» yazın. Sətirdə müəllim, qrup, keçirilən mövzu, iştirak sayı və jurnal qeydinin vaxtı göstərilir.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": "#f-ll_q",
+            "ms": 1700,
+            "hold": 850
+          }
+        },
+        {
+          "fill": {
+            "sel": "#f-ll_q",
+            "text": "Ölçmə cihazları"
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "waitFor": "tr:has-text(\"Cihazın ölçmə diapazonu\")"
+        },
+        {
+          "highlight": {
+            "sel": "tr:has-text(\"Cihazın ölçmə diapazonu\")",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "report",
+      "chapterTitle": "Süzülmüş dərs hesabatını endirmək",
+      "say": "Hesabatı saxlamaq üçün «Hesabatı yüklə» düyməsinə basın. Seçilmiş süzgəclərə uyğun dərs siyahısı cədvəl faylı kimi endirilir.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": "a:has-text(\"Hesabatı yüklə\")",
+            "ms": 1700,
+            "hold": 850
+          }
+        },
+        {
+          "click": {
+            "sel": "a:has-text(\"Hesabatı yüklə\")",
+            "ring": true
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "lablist",
+      "chapterTitle": "Laboratoriya qruplarında uyğun jurnalı seçmək",
+      "say": "Kabinetdə «Tədris şöbəsi» menyusundan «Lab qrupları»na keçin. Kafedranızdakı fənn və qrupun adına baxıb işləyəcəyiniz jurnalı seçin. Hazırda iki tələbə qrupsuzdur.",
+      "actions": [
+        {
+          "nav": {
+            "section": "lab-groups",
+            "group": "Tədris şöbəsi",
+            "wait": 600
+          }
+        },
+        {
+          "waitFor": ".lgx-jcard:has-text(\"Ölçmə cihazları\")"
+        },
+        {
+          "click": {
+            "sel": ".lgx-jcard:has-text(\"Ölçmə cihazları\")",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#lgx-new-name"
+        },
+        {
+          "highlight": {
+            "sel": ".lgx-col--none",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "labcreate",
+      "chapterTitle": "Laboratoriya altqrupunu yaratmaq",
+      "say": "«Yeni laboratoriya qrupu» sahəsinə qrupun adını yazın və «Qrup yarat» düyməsinə basın. Yeni sütun boş açılır. Əsas akademik qrup yerində qalır.",
+      "actions": [
+        {
+          "fill": {
+            "sel": "#lgx-new-name",
+            "text": "Lab-1"
+          }
+        },
+        {
+          "click": {
+            "sel": "[data-lgx-create-form] button[type=submit]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-lgx-col=\"1\"]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-lgx-col=\"1\"]",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "labmove",
+      "chapterTitle": "Qrupsuz tələbəni altqrupa yerləşdirmək",
+      "say": "Qrupsuz siyahıda tələbəni işarələyin. Hədəf kimi yaratdığınız «Lab-1» qrupunu seçin və «Köçür» düyməsinə basın. Tələbənin adını yeni qrupun sütununda yoxlayın.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".lgx-col--none [data-lgx-row]:has-text(\"Aysel\") [data-lgx-pick]",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".lgx-toolbar__target .dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": "button.dropdown-item:visible:has-text(\"Lab-1\")",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": "[data-lgx-move]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-lgx-col=\"1\"] [data-lgx-row]:has-text(\"Aysel\")"
+        },
+        {
+          "highlight": {
+            "sel": "[data-lgx-col=\"1\"]",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "folder",
+      "chapterTitle": "Kafedra materialları və dərc edilmiş mövzu",
+      "say": "«Sillabus və sual» menyusunda «Kafedra materialları»nı açın. Müəllimin və fənnin adını yoxlayıb «Aç» düyməsinə basın. Mövzunun altında müəllimin dərc etdiyi material və onun izahı görünür.",
+      "actions": [
+        {
+          "nav": {
+            "section": "unit-subject-folders",
+            "group": "Sillabus və sual",
+            "wait": 600
+          }
+        },
+        {
+          "waitFor": "a.sfc-card__open"
+        },
+        {
+          "click": {
+            "sel": "a.sfc-card__open",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".sfc-topic"
+        },
+        {
+          "highlight": {
+            "sel": ".sfc-head__meta",
+            "ms": 1700,
+            "hold": 850
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".sfc-topic",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "syll",
+      "chapterTitle": "Öz fənninin təsdiqli sillabusunu oxumaq",
+      "say": "«Sillabuslar» bölməsində sizə təyin edilmiş fənni tapın. «Bax» düyməsi ilə təsdiqlənmiş versiyanı açın. Həftəlik mövzuları, qiymətləndirmə strukturunu və versiya tarixçəsini həmin pəncərədə oxuya bilərsiniz.",
+      "actions": [
+        {
+          "nav": {
+            "section": "syllabus-list",
+            "group": "Sillabus və sual",
+            "wait": 600
+          }
+        },
+        {
+          "waitFor": "[data-syl-action=view][data-name=\"Rəqəmsal ölçmə\"]"
+        },
+        {
+          "click": {
+            "sel": "[data-syl-action=view][data-name=\"Rəqəmsal ölçmə\"]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[role=dialog]:visible"
+        },
+        {
+          "highlight": {
+            "sel": "[role=dialog]:visible",
+            "ms": 1700,
+            "hold": 850
+          }
+        }
+      ],
+      "gap": 0.55
+    }
+  ]
+}

@@ -1,0 +1,320 @@
+{
+ "name": "D00-03-fenden-azad",
+ "section": "10 Fəndən azad etmə",
+ "order": "10.01",
+ "audience": "Dekanlıq üçün",
+ "title": "Fəndən azad etmə: kurs, kollec və ya başqa universitetin nəticəsi ilə",
+ "summary": "RİM işçisi, RİM rəhbəri və dekanlıq üçün: tələbəni tapmaq, fənni və səbəbi seçmək (Kurs / sertifikat, Kollec nəticəsi, Başqa ali məktəb, Digər), yekun bal (ən çox 100) və məcburi sənəd; jurnalda «Azad — N bal» sətri və qərarı səbəblə ləğv etmək.",
+ "start": "/accounts/profile/",
+ "user": "video.rim",
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+ "privacy": {
+  "selectors": [
+   ".cr-match",
+   "tbody tr"
+  ],
+  "allow": [
+   "video.telebe",
+   "Murad Əliyev",
+   "Əliyev Murad",
+   "Demo-2",
+   "Aysel Məmmədova",
+   "Məmmədova Aysel"
+  ]
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Bu videoda tələbəni fəndən necə azad etməyi göstərəcəyik. Tələbə kurs sertifikatı, kollec nəticəsi və ya başqa universitetin nəticəsi ilə fəndən azad olunur. Daxil etdiyiniz bal həmin fəndən onun yekun balı olur.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "RİM və dekanlıq üçün",
+      "title": "Fəndən azad etmə",
+      "sub": "Səbəb · yekun bal (ən çox 100) · məcburi sənəd"
+     }
+    },
+    {
+     "wait": 9000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "open",
+   "say": "Bölməni tez tapmaq üçün menyuda «azad» yazın və «Fəndən azad etmə» bölməsini açın. Yuxarıda neçə tanınmanın qüvvədə olduğu və neçəsinin ləğv edildiyi görünür.",
+   "actions": [
+    {
+     "chapter": "1 · Tələbəni tapmaq"
+    },
+    {
+     "type": {
+      "sel": "#sidebarFilter",
+      "text": "azad",
+      "delay": 110
+     }
+    },
+    {
+     "wait": 700
+    },
+    {
+     "click": {
+      "sel": ".sidebar-menu-link[data-section=credit-recognition]",
+      "ring": true
+     }
+    },
+    {
+     "wait": 2000
+    }
+   ]
+  },
+  {
+   "id": "search",
+   "say": "Tələbəni adı, soyadı və ya tələbə nömrəsi ilə axtarın və siyahıdan seçin.",
+   "actions": [
+    {
+     "type": {
+      "sel": "#crQ",
+      "text": "Murad Əliyev",
+      "delay": 80
+     }
+    },
+    {
+     "key": "Enter"
+    },
+    {
+     "wait": 2000
+    },
+    {
+     "click": {
+      "sel": ".cr-match:has-text('video.telebe2 ·')",
+      "ring": true
+     }
+    },
+    {
+     "wait": 2000
+    }
+   ]
+  },
+  {
+   "id": "dialog",
+   "say": "«Fəndən azad et» düyməsini basın. Əvvəl tələbənin bu semestr oxuduğu fənni seçin, sonra azad olunma səbəbini: kurs və ya sertifikat, kollec nəticəsi, başqa ali məktəb, və ya digər.",
+   "actions": [
+    {
+     "chapter": "2 · Səbəb, bal və sənəd"
+    },
+    {
+     "click": {
+      "sel": "button[data-ems-overlay-open=crCreateDialog]",
+      "ring": true
+     }
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "click": "#crCreateDialog .bootstrap-single-select:has(#crTarget) .bootstrap-single-select__toggle"
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Kompüter arxitekturası')"
+    },
+    {
+     "wait": 700
+    },
+    {
+     "click": "#crCreateDialog .bootstrap-single-select:has(#crProgram) .bootstrap-single-select__toggle"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Kurs / sertifikat')"
+    },
+    {
+     "wait": 900
+    }
+   ]
+  },
+  {
+   "id": "fields",
+   "say": "Səbəb seçiləndən sonra yeni sahələr açılır. Kursun adını və onu verən qurumu yazın. Sonra fənn üzrə yekun balı daxil edin: ən çox yüz bal. Bu bal tələbənin həmin fəndən yekun balı olur və fənn keçilmiş sayılır.",
+   "actions": [
+    {
+     "type": {
+      "sel": "#crProgramName",
+      "text": "Cisco CCNA",
+      "delay": 70
+     }
+    },
+    {
+     "type": {
+      "sel": "#crInstitution",
+      "text": "Demo Kurs Mərkəzi",
+      "delay": 60
+     }
+    },
+    {
+     "type": {
+      "sel": "#crScore",
+      "text": "85",
+      "delay": 160
+     }
+    },
+    {
+     "wait": 800
+    }
+   ]
+  },
+  {
+   "id": "doc",
+   "say": "Sənəd məcburidir: sertifikatı, kollec arayışını və ya transkripti PDF və ya şəkil kimi yükləyin. Sənədsiz azad etmək olmur. Sonra «Azad et» düyməsini basın.",
+   "actions": [
+    {
+     "upload": {
+      "sel": "#crDocument",
+      "file": "demo-sertifikat.png"
+     }
+    },
+    {
+     "wait": 900
+    },
+    {
+     "type": {
+      "sel": "#crNote",
+      "text": "Tələbənin ərizəsi və sertifikatı əsasında",
+      "delay": 24
+     },
+     "optional": true
+    },
+    {
+     "click": {
+      "sel": "#crCreateDialog button:has-text('Azad et')",
+      "ring": true
+     }
+    },
+    {
+     "wait": 3000
+    }
+   ]
+  },
+  {
+   "id": "result",
+   "say": "Tanınma tələbənin siyahısına düşdü. Fənn transkriptdə səksən beş balla keçilmiş görünür, davamiyyət limiti və imtahan bu fənnə artıq aid olmur.",
+   "actions": [
+    {
+     "scrollInto": "#crStudentTitle",
+     "optional": true
+    },
+    {
+     "wait": 3500
+    }
+   ]
+  },
+  {
+   "id": "journal",
+   "say": "Tələbə jurnaldan silinmir. Müəllimin jurnalında o, ayrıca sətirdə «Azad» kimi, balı ilə birlikdə görünür, amma ona qayıb və ya bal yazılmır.",
+   "actions": [
+    {
+     "chapter": "3 · Jurnalda «Azad»"
+    },
+    {
+     "goto": "/jurnal/587eb3be-acb2-464e-a399-54bb3bfdef78/"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "scrollInto": "[data-jd-recognized]",
+     "optional": true
+    },
+    {
+     "highlight": {
+      "sel": "[data-jd-recognized] >> nth=0",
+      "ms": 4000
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "revoke",
+   "say": "Səhv olubsa, qərarı ləğv etmək olar: «Ləğv et» basın və səbəbi yazın. Tələbə yenidən jurnala qayıdır, hər addım isə tarixçədə qalır.",
+   "actions": [
+    {
+     "chapter": "4 · Qərarı ləğv etmək"
+    },
+    {
+     "goto": "/accounts/profile/?section=credit-recognition&cr_q=video.telebe2"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "click": ".cr-match:has-text('video.telebe2 ·')"
+    },
+    {
+     "wait": 2000
+    },
+    {
+     "click": {
+      "sel": "button[data-cr-revoke] >> nth=0",
+      "ring": true
+     }
+    },
+    {
+     "wait": 1000
+    },
+    {
+     "type": {
+      "sel": "#crRevokeDialog-text",
+      "text": "Sənəd səhv tələbəyə aid edilib, düzəldilir",
+      "delay": 24
+     }
+    },
+    {
+     "click": {
+      "sel": "#crRevokeDialog button[type=submit]",
+      "ring": true
+     }
+    },
+    {
+     "wait": 2500
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "say": "Bu qədər! Xatırlayın: səbəb, yekun bal və sənəd — üçü də məcburidir. Bu bölməni RİM işçisi, RİM rəhbəri və dekanlıq açır.",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "Fəndən azad etmə",
+      "bullets": [
+       "Səbəb: kurs, kollec, başqa ali məktəb, digər",
+       "Yekun bal: ən çox 100 — fənn keçilmiş sayılır",
+       "Sənəd məcburidir",
+       "Jurnalda «Azad — N bal» sətri",
+       "Səhv olsa — «Ləğv et» və səbəb"
+      ]
+     }
+    },
+    {
+     "wait": 7000
+    }
+   ]
+  }
+ ]
+}

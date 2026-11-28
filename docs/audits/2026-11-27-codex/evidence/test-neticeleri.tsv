@@ -1,0 +1,16 @@
+Sınaq	Əhatə	Nəticə	Status	Şərh
+Django check	Django reyestri və URL konfiqurasiyası	0 sistem diaqnostikası	Keçdi	Lokal sintetik konfiqurasiya
+makemigrations --check --dry-run	Cari model vəziyyəti və miqrasiya qrafı	Yeni miqrasiya tələb olunmadı	Keçdi	Mövcud verilənlərin məzmununu təsdiqləmir
+Modul büdcəsi, modul sərhədi və public API	Mənbə sətrləri və AST import müqavilələri	Hər üç yoxlama keçdi; yeni dövr və yeni fasad pozuntusu 0	Keçdi	Bu SHA üzrə
+Black / isort / flake8	Format, import sırası və lint	Üç əmrin hər biri 0 çıxış statusu verdi	Keçdi	Bu SHA üzrə
+Akademik tətbiq testləri	Ayrı PostgreSQL-də parametrli testlər, JUnit node-id təkrarları çıxarılıb	3 143 mövcud test keçdi; 1 mövcud test uğursuz oldu (B-05)	Problem var	Özəl problem ssenariləri daxil deyil. Başqa paketlərlə toplamaq olmaz.
+Əsas funksional tətbiq testləri	REST/HTML, akademik kabinet, sorğu büdcələri və domen qaydaları	795 keçdi, əlavə 231 subtest keçdi, 1 test uğursuz oldu (B-05)	Problem var	Akademik paketlə üst-üstə düşür.
+İkinci məqsədli tətbiq testləri	Əvvəl əhatəsi zəif marşrutlara görə seçilən testlər	36 keçdi	Keçdi	Təkrarsız ümumi layihə sayı deyil
+Playwright E2E	Mövcud E2E dəsti, ayrıca localhost Chrome	30 keçdi, 1 uğursuz oldu (QA-01), 1 seçimdən kənarda qaldı	Problem var	Bir POST endpointinə GET göndərən mövcud test
+jsdom	Brauzer JS davranışı üçün mövcud testlər	541 keçdi, 0 uğursuz	Keçdi	Həqiqi brauzer interaksiyaları ayrıca
+Müdafiə və etibarlılıq	Məhdud PostgreSQL rolu, sessiya, bildiriş, ASGI, idarəetmə, monitorinq	268 təkrarsız test və 9 subtest keçdi	Keçdi	Ayrı sintetik worker və bərpa ölçmələri ayrıca verilib
+Jurnalın seçilməsi üzrə yeni qəbul sınaqları	Mühazirə, seminar, laboratoriya və saxlanmış davamiyyət	3 gözlənti pozuldu; ayrıca bazada təkrar təsdiq, B-01	Problem var	Yeni testlər müvəqqəti sintetik mühitdə yazılıb
+Qeyd və cavab bütövlüyü	Sualı təkrar bölmək, silmək, yenidən nömrələmək və işi təhvil vermək	B-02, B-03, B-04, UI-06 üzrə gözlənən və faktiki DB nəticələri fərqlidir	Problem var	Cütləşdirilmiş təhvil nümunəsi ayrıca iki sətirdədir
+Tədris, kadr və yük üzrə son əhatə	Arxiv hesab, qeydiyyat, keçmiş yük, bölmələrarası köçürmə və müqavilə qaralaması	9 test keçdi; 11 ayrı resolver, 12 HTTP müşahidəsi	Keçdi	DB nəticəsi və ya ön baxış yoxlanıldı
+Gözləmə zalından ləğv	Tələbə öz biletini normal girişdən sonra ləğv etdi	1 əlavə qəbul testi keçdi	Keçdi	Bilet yenidən assigned oldu, yeni cəhd yaranmadı
+Ortaq xidmətlər, keçmiş qiymətlər və audit izi	task_submission_core, legacy_import və audit testləri	66 keçdi, 0 uğursuz	Keçdi	Qiymət düsturu, audit hadisələri və ortaq təqdimat xidməti üçün əlavə yerli sınaq

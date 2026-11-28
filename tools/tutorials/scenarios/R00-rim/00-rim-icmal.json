@@ -1,0 +1,255 @@
+{
+ "name": "R00-00-rim-icmal",
+ "section": "00 RİM",
+ "order": "00.00",
+ "audience": "RİM üçün",
+ "title": "RİM kabineti: xəritə",
+ "summary": "RİM işçisi üçün xəritə: RİM mərkəzi və parollar, jurnal və düzəliş, cədvəl, yük, fənn təhvili, qruplar və tələbə hərəkəti, alt qrup, 25%, fəndən azad etmə, müraciətlər, imtahan dəstəyi və audit; hər bölmənin ətraflı videosu.",
+ "start": "/accounts/profile/",
+ "user": "video.rim",
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+ "privacy": {
+  "selectors": [
+   "tbody tr",
+   "[data-wl-teacher-id]",
+   ".wl-chip",
+   ".wl-assign-chip"
+  ],
+  "allow": [
+   "video.",
+   "Demo",
+   "Leyla Həsənova",
+   "Həsənova Leyla",
+   "Samir Quliyev",
+   "Quliyev Samir",
+   "Həsənli Tural",
+   "Məmmədova Aysel",
+   "Quliyeva Nərmin",
+   "Rahimov",
+   "İsmayılova Günay",
+   "Əliyev Murad",
+   "Seçin",
+   "Hamısı",
+   "Demo",
+   "Rəşad Məmmədov",
+   "2026/2027",
+   "Payız"
+  ]
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Bu video RİM işçisi üçün xəritədir: kabinetin bütün bölmələri və hər mövzunun ayrıca ətraflı videosu. RİM sistemin gündəlik işini aparır: hesablar, jurnallar, yük, qruplar və müraciətlər.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "RİM işçisi üçün · Rol icmalı",
+      "title": "RİM kabineti: xəritə",
+      "sub": "Hesablar, jurnallar, yük, qruplar, müraciətlər — və hər mövzunun videosu",
+      "toc": [
+       "Hesablar və parollar",
+       "Jurnal düzəlişləri — sənədlə",
+       "Cədvəl, yük, fənn təhvili",
+       "Qruplar və tələbə hərəkəti",
+       "Alt qrup, 25%, fəndən azad etmə",
+       "Müraciətlərə cavab",
+       "İmtahan Mərkəzinə dəstək",
+       "Audit jurnalı"
+      ],
+      "tocTitle": "Əsas məsuliyyətlər"
+     }
+    },
+    {
+     "wait": 16000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "rimc",
+   "say": "«RİM mərkəzi»ndə istənilən hesabı tapırsınız: məlumatlarını redaktə edir, müvəqqəti parol verir, bloklayır və ya blokdan çıxarırsınız. Yeni əməkdaş hesabını RİM rəhbəri yaradır, bunun ayrıca videosu var.",
+   "actions": [
+    {
+     "chapter": "1 · Hesablar"
+    },
+    {
+     "nav": {
+      "group": "İdarəetmə",
+      "section": "rim-center"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pw",
+   "say": "«Parol və istifadəçi adı»nda parolu yeniləyir və ya istifadəçi adını dəyişirsiniz. Parolu şəxsiyyətini yoxladığınız istifadəçiyə birbaşa verin.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Tənzimləmələr",
+      "section": "account-password-reset"
+     }
+    }
+   ]
+  },
+  {
+   "id": "journal",
+   "say": "«Elektron jurnal»da bütün universitetin jurnalları var. Müəllimin on beş dəqiqəlik və iyirmi dörd saatlıq pəncərəsi bitəndən sonra köhnə qeydi yalnız RİM düzəldir: «Düzəliş rejimi», səbəb, qeyd və PDF sənədlə. Başqasının profilinə baxış rejimində jurnala yazmaq olmur.",
+   "actions": [
+    {
+     "chapter": "2 · Jurnallar"
+    },
+    {
+     "goto": "/jurnal/"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "goto": "/accounts/profile/?section=dashboard"
+    },
+    {
+     "wait": 1200
+    }
+   ]
+  },
+  {
+   "id": "sched",
+   "say": "«Cədvəl idarəetməsi», «Fənn təhvili» və «Dərs yükü» bölmələri RİM-də tam açıqdır: cədvəl qurmaq, fənni başqa müəllimə vermək, yük sətrini düzəltmək, patok və intensiv kurs açmaq. Hər birinin ayrıca videosu var.",
+   "actions": [
+    {
+     "chapter": "3 · Cədvəl, yük, təhvil"
+    },
+    {
+     "nav": {
+      "group": "Dərs və cədvəl",
+      "section": "schedule-manage"
+     }
+    }
+   ]
+  },
+  {
+   "id": "wl",
+   "say": "«Yük bölgüsü»ndə istənilən kafedranı seçib kartlara baxırsınız; kafedra müdiri və laborant yalnız öz kafedrasını görür.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Dərs yükü",
+      "section": "workload-distribution"
+     }
+    }
+   ]
+  },
+  {
+   "id": "groups",
+   "say": "«Qruplar»da tələbə əlavə edə, starosta seçə bilərsiniz. Qrup dəyişikliyi üçün hədəf qrupu seçin və səbəbi yazın. «Lab qrupları» və «Xarici dil səviyyə qrupları» da buradadır.",
+   "actions": [
+    {
+     "chapter": "4 · Qruplar və tələbələr"
+    },
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "groups-registry"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sub",
+   "say": "«Alt qrupa tələbə əlavə et», «25% müraciətləri» və «Fəndən azad etmə» kəsilən və ya başqa yerdə oxuyan tələbələr üçündür.",
+   "actions": [
+    {
+     "chapter": "5 · Alt qrup, 25%, azad etmə"
+    },
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "subgroup-placement"
+     }
+    }
+   ]
+  },
+  {
+   "id": "apps",
+   "say": "«Müraciətlərim»də RİM-ə gələn müraciətlər toplanır: «Mənə gələnlər» siyahısında müraciəti açın, problemi həll edin, sadə dillə cavab yazın və bağlayın.",
+   "actions": [
+    {
+     "chapter": "6 · Müraciətlər"
+    },
+    {
+     "nav": "applications"
+    }
+   ]
+  },
+  {
+   "id": "exam",
+   "say": "RİM İmtahan Mərkəzinə də dəstək olur: PIN axtarışı, imtahan statistikaları, yenidən imtahan cəhdi və midterm pəncərələri.",
+   "actions": [
+    {
+     "chapter": "7 · İmtahan dəstəyi"
+    },
+    {
+     "nav": {
+      "group": "İmtahan mərkəzi",
+      "section": "exam-center-pins"
+     }
+    }
+   ]
+  },
+  {
+   "id": "audit",
+   "say": "«Audit jurnalı»nda hər dəyişiklik qeyd olunur: kim, nə vaxt, nəyi dəyişib. Mübahisəli halda ilk baxılacaq yer budur.",
+   "actions": [
+    {
+     "chapter": "8 · Audit"
+    },
+    {
+     "openGroup": "Universitet"
+    },
+    {
+     "highlight": {
+      "sel": ".sidebar-menu-link[data-section=audit-log]",
+      "ms": 3000
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "say": "Bu qədər! Hər mövzunun ətraflı videosu kitabxanada «RİM üçün» bölməsindədir. Uğurlar!",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "RİM kabineti: xəritə",
+      "bullets": [
+       "RİM mərkəzi — hesab, parol, blok",
+       "Jurnal — keçmiş qeydi yalnız RİM düzəldir",
+       "Cədvəl, yük, təhvil, patok, intensiv",
+       "Qruplar, alt qrup, 25%, azad etmə",
+       "Müraciətlər — cavab və bağlama",
+       "Audit — hər dəyişiklik qeyddədir"
+      ]
+     }
+    },
+    {
+     "wait": 8000
+    }
+   ]
+  }
+ ]
+}

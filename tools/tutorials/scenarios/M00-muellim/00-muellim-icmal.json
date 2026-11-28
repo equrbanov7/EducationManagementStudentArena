@@ -1,0 +1,400 @@
+{
+ "name": "M00-00-muellim-icmal",
+ "section": "00 Müəllim kabineti",
+ "order": "00.01",
+ "audience": "Müəllim üçün",
+ "title": "Müəllim kabineti: hər şey bir videoda",
+ "summary": "Müəllim üçün: ana səhifə, elektron jurnal, lab qrupları, cədvəl, keçilmiş dərslər, fənn qovluqları, dərs yükünün təsdiqi, sillabus, sual bankı və sualların İmtahan Mərkəzinə göndərilməsi, quiz və canlı imtahan, yoxlama, apellyasiya, bildiriş və müraciət.",
+ "start": "/accounts/profile/",
+ "user": "video.muellim",
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+ "privacy": {
+  "selectors": [],
+  "allow": [
+   "video.",
+   "Demo",
+   "Leyla Həsənova",
+   "Həsənova Leyla",
+   "Samir Quliyev",
+   "Quliyev Samir",
+   "Həsənli Tural",
+   "Məmmədova Aysel",
+   "Quliyeva Nərmin",
+   "Rahimov",
+   "İsmayılova Günay",
+   "Əliyev Murad",
+   "Seçin",
+   "Hamısı"
+  ]
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Bu videoda müəllim kabinetini başdan sona göstərəcəyik. Ekranda müəllimin əsas məsuliyyətləri var: hər dərsi jurnalda yazmaq, sillabusu hazırlamaq, midterm balını vaxtında yazmaq, dərs yükünü təsdiqləmək və imtahan suallarını göndərmək.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "Müəllim üçün · Rol icmalı",
+      "title": "Müəllim kabineti: hər şey bir videoda",
+      "sub": "Hər bölmə nə üçündür və orada nə edirsiniz",
+      "toc": [
+       "Hər dərsi jurnalda yazmaq",
+       "Sillabusu yazıb təsdiqə göndərmək",
+       "Midterm balını vaxtında yazmaq",
+       "Dərs yükünü təsdiqləmək",
+       "İmtahan suallarını göndərmək",
+       "Quiz və canlı imtahan",
+       "Tapşırıqları yoxlamaq",
+       "Apellyasiyaya baxmaq"
+      ],
+      "tocTitle": "Əsas məsuliyyətlər"
+     }
+    },
+    {
+     "wait": 16000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "say": "Ana səhifədə gününüzün xülasəsi var: gözləyən sillabuslar, bu günün və növbəti dərsləriniz, midterm balının yazılma vaxtı və son tarixi, jurnallarınız və illik dərs yükünüz. Kartdakı düymə sizi birbaşa lazımi bölməyə aparır.",
+   "actions": [
+    {
+     "chapter": "1 · Ana səhifə"
+    },
+    {
+     "nav": "dashboard"
+    },
+    {
+     "hover": {
+      "sel": "text=Midterm — bal yazma",
+      "ms": 2500
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "journal",
+   "say": "«Elektron jurnal» bölməsində bu semestr sizə verilmiş bütün fənlər qrup-qrup görünür. Hər sətirdə dərs növləri, tələbə sayı və adınıza keçirilmiş saat yazılıb. Fənn burada yoxdursa, dərs yükünüzə yazılmayıb: müraciət göndərin.",
+   "actions": [
+    {
+     "chapter": "2 · Elektron jurnal"
+    },
+    {
+     "goto": "/jurnal/"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "hover": {
+      "sel": "a:has-text('Jurnalı aç') >> nth=0",
+      "ms": 2000
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "journal2",
+   "say": "Jurnalı açanda yuxarıda addımlar görünür: davamiyyət, yeni dərs və yekun qiymət. «Yeni dərs» ilə dərsi açır, iştirakı, qayıbı və seminar balını yazırsınız. «Midterm» səhifəsində ara imtahan balı, «Tarixçə»də isə hər dəyişiklik görünür. Bal və qayıb on beş dəqiqə, iştirak iyirmi dörd saat dəyişdirilə bilir.",
+   "actions": [
+    {
+     "click": {
+      "sel": "a:has-text('Jurnalı aç') >> nth=0",
+      "ring": true
+     }
+    },
+    {
+     "wait": 800
+    },
+    {
+     "goto": "/jurnal/e25c70d1-7532-4b9a-a460-2776b82d9fff/"
+    },
+    {
+     "wait": 2000
+    },
+    {
+     "hover": {
+      "sel": "[data-jd-open-lesson-modal] >> nth=0",
+      "ms": 2200
+     },
+     "optional": true
+    },
+    {
+     "hover": {
+      "sel": "#jd-tab-kollokvium",
+      "ms": 2000
+     },
+     "optional": true
+    },
+    {
+     "hover": {
+      "sel": "[data-jhist-open]",
+      "ms": 1800
+     },
+     "optional": true
+    },
+    {
+     "goto": "/accounts/profile/?section=dashboard"
+    },
+    {
+     "wait": 1200
+    }
+   ]
+  },
+  {
+   "id": "lab",
+   "say": "«Lab qrupları» laboratoriya saatı olan jurnallar üçündür. Jurnalı seçin, Lab-1 və Lab-2 kimi qruplar yaradın və tələbələri seçib qruplara köçürün. Sonra laboratoriya dərsini bir lab qrupu üçün açırsınız.",
+   "actions": [
+    {
+     "nav": "lab-groups"
+    },
+    {
+     "click": {
+      "sel": "text=Kompüter arxitekturası >> nth=0",
+      "ring": true
+     },
+     "optional": true
+    },
+    {
+     "wait": 2000
+    }
+   ]
+  },
+  {
+   "id": "schedule",
+   "say": "«Dərs cədvəli» sizin şəxsi həftəlik cədvəlinizdir: hansı gün, hansı saat, hansı qrupda dərsiniz var.",
+   "actions": [
+    {
+     "chapter": "3 · Cədvəl və keçilmiş dərslər"
+    },
+    {
+     "nav": "my-schedule"
+    }
+   ]
+  },
+  {
+   "id": "log",
+   "say": "«Keçilmiş dərslər» bölməsində keçdiyiniz dərslərin sayını, saatları və orta iştirakı görə bilərsiniz. Sarı xəbərdarlıq cədvəldə olan, jurnala yazılmamış dərsləri göstərir. «Hesabatı yüklə» düyməsi CSV faylı verir.",
+   "actions": [
+    {
+     "nav": "lessons-log"
+    },
+    {
+     "hover": {
+      "sel": "text=Cədvəl var, qeydə alınmayıb",
+      "ms": 2500
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "folders",
+   "say": "«Fənn qovluqları»nda hər fənn üçün dərs materiallarını və ev tapşırıqlarını yerləşdirirsiniz. «Yeni qovluq» basanda mövzular təsdiqlənmiş sillabusdan avtomatik gəlir. Tələbələrin göndərdiyi işlər «Tapşırıq yoxlaması» bölməsinə düşür.",
+   "actions": [
+    {
+     "chapter": "4 · Fənn qovluqları və tapşırıqlar"
+    },
+    {
+     "nav": "subject-folders"
+    },
+    {
+     "hover": {
+      "sel": "button:has-text('Yeni qovluq'), a:has-text('Yeni qovluq')",
+      "ms": 2000
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "workload",
+   "say": "«Dərs yüküm» kafedranın sizə ayırdığı illik saatlardır: hər fənn, qrup, mühazirə və seminar saatı. Yük düzdürsə «Yükü təsdiqlə» basın, səhvdirsə «Etiraz bildir» ilə səbəbini yazın: etiraz kafedra müdirinə gedir.",
+   "actions": [
+    {
+     "chapter": "5 · Dərs yüküm"
+    },
+    {
+     "nav": "my-workload"
+    },
+    {
+     "hover": {
+      "sel": "button:has-text('Yükü təsdiqlə')",
+      "ms": 2200
+     },
+     "optional": true
+    },
+    {
+     "hover": {
+      "sel": "button:has-text('Etiraz bildir')",
+      "ms": 2200
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "calendar",
+   "say": "«Akademik təqvim»də semestrin başlanğıcı, imtahan sessiyası və bayram günləri var.",
+   "actions": [
+    {
+     "nav": "academic-calendar"
+    }
+   ]
+  },
+  {
+   "id": "syllabus",
+   "say": "«Sillabuslar» bölməsində hər fənniniz üçün sillabusun vəziyyəti görünür: qaralama, təsdiqdə, təsdiqlənib. Sillabus jurnaldakı «Sillabus yarat» düyməsi ilə yaradılır və mövzular jurnala, fənn qovluğuna buradan gəlir.",
+   "actions": [
+    {
+     "chapter": "6 · Sillabus"
+    },
+    {
+     "nav": {
+      "group": "Sillabus",
+      "section": "syllabus-list"
+     }
+    }
+   ]
+  },
+  {
+   "id": "qbank",
+   "say": "İmtahan sualları «Sual Bankı»nda saxlanılır. «Yeni bank» ilə fənn üzrə bank yaradın və sualları əlavə edin: test, açıq sual və ya başqa format.",
+   "actions": [
+    {
+     "chapter": "7 · İmtahan sualları"
+    },
+    {
+     "nav": "question-bank"
+    },
+    {
+     "hover": {
+      "sel": "button:has-text('Yeni bank'), a:has-text('Yeni bank')",
+      "ms": 2000
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "qsub",
+   "say": "Final imtahanının suallarını «Sual göndərişləri» ilə göndərirsiniz. Yol belədir: əvvəl kafedra müdiri yoxlayır, sonra İmtahan Mərkəzi qəbul edir. Kafedra düzəliş istəsə, göndəriş «düzəliş gözləyən» statusuna düşür və siz yenidən göndərirsiniz.",
+   "actions": [
+    {
+     "nav": "question-submissions"
+    },
+    {
+     "hover": {
+      "sel": "text=Göndərişin yolu",
+      "ms": 3000
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "exams",
+   "say": "«İmtahanlarım»da quiz və canlı imtahanlarınız var. «Yeni imtahan» ilə yaradırsınız, aktiv imtahandan canlı sessiya açırsınız və tələbələr PIN ilə qoşulur.",
+   "actions": [
+    {
+     "chapter": "8 · Quiz, canlı imtahan, yoxlama"
+    },
+    {
+     "nav": {
+      "group": "İmtahan",
+      "section": "my-exams"
+     }
+    },
+    {
+     "hover": {
+      "sel": "button:has-text('Yeni imtahan'), a:has-text('Yeni imtahan') >> nth=0",
+      "ms": 2000
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "review",
+   "say": "Açıq sualların cavablarını sistem özü yoxlamır: onlar «Yoxlanılacaq» bölməsinə düşür, siz bal verirsiniz. Yoxlanmış nəticələr «Dəyərləndirilmiş nəticələr»də toplanır.",
+   "actions": [
+    {
+     "nav": "pending-review"
+    }
+   ]
+  },
+  {
+   "id": "appeals",
+   "say": "«Fənnimə aid apellyasiyalar» tələbələrin sizin fənn üzrə verdiyi apellyasiyalardır: gözləyən, baxılan, qəbul və rədd edilən. Qərarı İmtahan Mərkəzi verir, siz isə məlumat görürsünüz.",
+   "actions": [
+    {
+     "nav": "teaching-appeals"
+    }
+   ]
+  },
+  {
+   "id": "notify",
+   "say": "«Bildiriş göndər» ilə öz qruplarınıza qısa xəbər göndərə bilərsiniz, məsələn dərsin otağı dəyişəndə.",
+   "actions": [
+    {
+     "chapter": "9 · Ünsiyyət"
+    },
+    {
+     "nav": "publish-notification"
+    }
+   ]
+  },
+  {
+   "id": "apps",
+   "say": "Hər hansı texniki və ya tədris problemi olanda «Müraciətlərim» bölməsində «Yeni müraciət» göndərin. Kimin baxdığı və cavab bu bölmədə görünür.",
+   "actions": [
+    {
+     "nav": "applications"
+    },
+    {
+     "hover": {
+      "sel": "button:has-text('Yeni müraciət') >> nth=0",
+      "ms": 2000
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "say": "Bu qədər! Hər bölmənin ətraflı videosu da kitabxanadadır: jurnal, sillabus, quiz, canlı imtahan və müraciət. Uğurlar!",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "Müəllim kabineti: hər şey bir videoda",
+      "bullets": [
+       "Jurnal — hər dərs, davamiyyət və bal",
+       "Sillabus — yaz, təsdiqə göndər",
+       "Midterm — son tarixə qədər",
+       "Dərs yüküm — təsdiqlə və ya etiraz et",
+       "Sual göndərişi — kafedra, sonra İmtahan Mərkəzi",
+       "Problem olsa — müraciət"
+      ]
+     }
+    },
+    {
+     "wait": 8000
+    }
+   ]
+  }
+ ]
+}

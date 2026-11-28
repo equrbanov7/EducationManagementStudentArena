@@ -1,0 +1,261 @@
+{
+  "name": "L00-00-laborant-icmal",
+  "section": "00 Laborant",
+  "order": "00.01",
+  "audience": "Laborant üçün",
+  "title": "Laborant kabineti",
+  "summary": "Kafedra laborantı üçün: ana səhifə, kafedra müraciətləri, keçilmiş dərslər, dərs yükü mərkəzi və yük bölgüsü, lab qrupları, kafedra materialları, sillabuslar, öz jurnalı və imtahan bölmələri.",
+  "start": "/accounts/profile/",
+  "user": "video.laborant",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "privacy": {
+    "selectors": [
+      "tbody tr"
+    ],
+    "allow": [
+      "video.",
+      "Demo",
+      "Leyla Həsənova",
+      "Həsənova Leyla",
+      "Samir Quliyev",
+      "Quliyev Samir",
+      "Həsənli Tural",
+      "Məmmədova Aysel",
+      "Quliyeva Nərmin",
+      "Rahimov",
+      "İsmayılova Günay",
+      "Əliyev Murad",
+      "Seçin",
+      "Hamısı",
+      "Demo kafedrası",
+      "Gülnar Demoyeva",
+      "Verilənlərin strukturu",
+      "Kompüter arxitekturası",
+      "Rəqəmli elektronika",
+      "Diskret riyaziyyat",
+      "Programlaşdırmanın",
+      "Proqramlaşdırmanın"
+    ]
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Bu videoda kafedra laborantının kabinetini göstərəcəyik. Laborant kafedranın gündəlik işini aparır: yük bölgüsünü doldurur, kafedraya gələn müraciətlərə cavab verir, müəllimlərin dərs yazmasını izləyir və lab qruplarını bölür.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "Laborant üçün · Rol icmalı",
+            "title": "Laborant kabineti",
+            "sub": "Kafedranın gündəlik işi: yük, müraciət, keçilmiş dərslər, lab qrupları",
+            "toc": [
+              "Kafedranın yük bölgüsünü aparmaq",
+              "Kafedra müraciətlərinə cavab vermək",
+              "Müəllimlərin keçilmiş dərslərini izləmək",
+              "Lab qruplarını bölmək",
+              "Kafedra materiallarına və sillabuslara baxmaq",
+              "Öz dərsi varsa — jurnal yazmaq"
+            ],
+            "tocTitle": "Əsas məsuliyyətlər"
+          }
+        },
+        {
+          "wait": 15000
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "say": "Ana səhifədə gündəlik kartlar var. Sol menyuda laborantın bütün bölmələri görünür: müraciətlər, cədvəl, jurnal, yük, sillabus və lab qrupları.",
+      "actions": [
+        {
+          "chapter": "1 · Ana səhifə və müraciətlər"
+        },
+        {
+          "nav": "dashboard"
+        }
+      ]
+    },
+    {
+      "id": "apps",
+      "say": "Kafedraya göndərilən müraciətləri laborant da görür və cavablandırır: məsələn, müəllimin yük, jurnal və ya cədvəl sualı. «Mənə gələnlər» siyahısında müraciəti açın, cavab yazın və lazım olsa kafedra müdirinə yönləndirin.",
+      "actions": [
+        {
+          "nav": "applications"
+        },
+        {
+          "hover": {
+            "sel": "text=Mənə gələnlər",
+            "ms": 2000
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "say": "«Keçilmiş dərslər»də kafedranız üzrə müəllimi, qrupu və dərsin nə vaxt yazıldığını görə bilərsiniz. Sarı xəbərdarlıq cədvəldə olan, jurnala yazılmamış dərsləri göstərir. «Hesabatı yüklə» düyməsi ilə siyahını CSV formatında endirin.",
+      "actions": [
+        {
+          "chapter": "2 · Keçilmiş dərslər"
+        },
+        {
+          "nav": "lessons-log"
+        },
+        {
+          "hover": {
+            "sel": "button:has-text('Hesabatı yüklə'), a:has-text('Hesabatı yüklə')",
+            "ms": 2000
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "wlcenter",
+      "say": "«Dərs yükü mərkəzi»ndə kafedranın illik tapşırığı və onun vəziyyəti görünür.",
+      "actions": [
+        {
+          "chapter": "3 · Dərs yükü"
+        },
+        {
+          "nav": {
+            "group": "Dərs yükü",
+            "section": "workload-center"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wldist",
+      "say": "«Yük bölgüsü»ndə laborant öz kafedrasının yükünü görür və redaktə edir: hər fənn kartında mühazirə, seminar və laboratoriya üçün plan, bölünmüş saat və qalıq var. Müəllimi seçib saatı yazırsınız, sağda müəllimin norması görünür. Bölgünü sonda kafedra müdiri təsdiqləyir.",
+      "actions": [
+        {
+          "nav": {
+            "group": "Dərs yükü",
+            "section": "workload-distribution"
+          }
+        },
+        {
+          "scroll": 350
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "scrollTop": true
+        }
+      ]
+    },
+    {
+      "id": "labs",
+      "say": "«Lab qrupları»nda laboratoriya saatı olan jurnalları Lab-1, Lab-2 kimi qruplara bölürsünüz: jurnalı seçin, qrupları yaradın və tələbələri seçib köçürün. Mühazirə və seminar bütün qrupla qalır.",
+      "actions": [
+        {
+          "chapter": "4 · Lab qrupları"
+        },
+        {
+          "nav": "lab-groups"
+        },
+        {
+          "click": {
+            "sel": "text=Rəqəmli elektronika >> nth=0",
+            "ring": true
+          },
+          "optional": true
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "say": "«Kafedra materialları» kafedra müəllimlərinin fənn qovluqlarına baxışdır: dərs materialları və tapşırıqlar. Burada yalnız baxırsınız, dəyişiklik etmirsiniz.",
+      "actions": [
+        {
+          "chapter": "5 · Sillabus və materiallar"
+        },
+        {
+          "nav": "unit-subject-folders"
+        }
+      ]
+    },
+    {
+      "id": "syl",
+      "say": "«Sillabuslar»da sizə təyin edilmiş fənləri və sillabusun vəziyyətini görürsünüz. Təsdiqli versiyanı «Bax» düyməsi ilə açın.",
+      "actions": [
+        {
+          "nav": "syllabus-list"
+        }
+      ]
+    },
+    {
+      "id": "own",
+      "say": "Öz jurnalınızda bal və davamiyyət yazırsınız. Kafedradakı digər jurnalda tarixə basıb dərsin xülasəsini açın. Hər iki nümunə laborantın jurnal videosundadır.",
+      "actions": [
+        {
+          "chapter": "6 · Öz dərsləri"
+        },
+        {
+          "openGroup": "Dərs və cədvəl"
+        },
+        {
+          "highlight": {
+            "sel": ".sidebar-menu-link[data-section=my-schedule]",
+            "ms": 2000
+          },
+          "optional": true
+        },
+        {
+          "highlight": {
+            "sel": ".sidebar a[href='/jurnal/'], aside a[href='/jurnal/'] >> nth=0",
+            "ms": 2000
+          },
+          "optional": true
+        },
+        {
+          "openGroup": "Dərs yükü"
+        },
+        {
+          "highlight": {
+            "sel": ".sidebar-menu-link[data-section=my-workload]",
+            "ms": 2000
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Bu qədər! Yük bölgüsü və lab qrupları üçün ətraflı videolar da kitabxanadadır. Uğurlar!",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Laborant kabineti",
+            "bullets": [
+              "Yük bölgüsü — kafedra müdiri ilə birlikdə",
+              "Müraciətlər — kafedraya gələnlərə cavab",
+              "Keçilmiş dərslər — kim yazmır",
+              "Lab qrupları — Lab-1, Lab-2",
+              "Kafedra materialları — oxu"
+            ]
+          }
+        },
+        {
+          "wait": 8000
+        }
+      ]
+    }
+  ]
+}

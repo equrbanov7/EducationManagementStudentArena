@@ -1,0 +1,652 @@
+{
+ "name": "K00-02-bolgu-sehrbazi",
+ "section": "01 Dərs yükü",
+ "order": "01.02",
+ "audience": "Kafedra müdiri üçün",
+ "title": "Bölgü sehrbazı: seminar alt qrupları və lab qrupları",
+ "summary": "RİM və kafedra üçün: mühazirə, seminar və laboratoriyası olan fənndə seminarı iki alt qrupa, hər seminar alt qrupunu iki lab qrupuna bölmək, tələbələri yerləşdirmək, hər bölməyə müəllim təyin etmək, sətrin saatını düzəltmək və təsdiqləmək.",
+ "start": "/accounts/profile/",
+ "user": "video.kafedra",
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:12px!important;left:14px!important;right:auto!important;bottom:auto!important}",
+ "privacy": {
+  "selectors": [
+   ".bootstrap-single-select__menu--searchable .bootstrap-single-select__option"
+  ],
+  "allow": [
+   "Həsənova Leyla",
+   "Leyla Həsənova",
+   "Quliyev Samir",
+   "Samir Quliyev",
+   "Demo",
+   "Vakant",
+   "Hamısı",
+   "Seçilməyib",
+   "seçilməyib",
+   "Seçin"
+  ]
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Bu videoda bir fənnin seminarını alt qruplara, laboratoriyasını isə lab qruplarına necə böldüyümüzü və hər bölməyə müəllim təyin etdiyimizi göstərəcəyik. Nümunə: Rəqəmli elektronika. Mühazirə bütün qrupla keçir, seminar iki alt qrupa bölünür, laboratoriyada isə hər seminar alt qrupu yenə ikiyə bölünür.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "Kafedra müdiri və laborant üçün · Dərs yükü",
+      "title": "Bölgü sehrbazı",
+      "sub": "Seminar alt qrupları və lab qrupları — addım-addım",
+      "rows": [
+       [
+        "Mühazirə",
+        "bütün qrup",
+        "1 × 15 = 15 saat"
+       ],
+       [
+        "Seminar",
+        "2 alt qrup",
+        "2 × 15 = 30 saat"
+       ],
+       [
+        "Laboratoriya",
+        "2 × 2 = 4 lab qrupu",
+        "4 × 15 = 60 saat"
+       ]
+      ]
+     }
+    },
+    {
+     "wait": 15000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "open",
+   "say": "«Yük bölgüsü»ndə kafedranı seçin və fənnin kartını tapın. Seminar və ya laboratoriya bölməsindəki «Bölüşdür» düyməsi addım-addım sehrbazı açır. «Təsdiqlə» basılana qədər heç nə yadda saxlanmır.",
+   "actions": [
+    {
+     "goto": "/accounts/profile/?section=workload-distribution"
+    },
+    {
+     "waitFor": "[data-wl-open-confirm]"
+    },
+    {
+     "wait": 800
+    },
+    {
+     "click": {
+      "sel": ".bootstrap-single-select:has(select[name=chair]) .bootstrap-single-select__toggle",
+      "ring": true
+     },
+     "optional": true
+    },
+    {
+     "wait": 500
+    },
+    {
+     "type": {
+      "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+      "text": "Demo",
+      "delay": 90
+     },
+     "optional": true
+    },
+    {
+     "wait": 700
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Demo kafedrası')",
+     "optional": true
+    },
+    {
+     "waitFor": "[data-wl-wiz-open]"
+    },
+    {
+     "wait": 1000
+    },
+    {
+     "scrollInto": "[data-card-id]:has-text('Rəqəmli elektronika') >> nth=0"
+    },
+    {
+     "wait": 600
+    },
+    {
+     "highlight": {
+      "sel": "[data-card-id]:has-text('Rəqəmli elektronika') >> nth=0",
+      "ms": 2200
+     }
+    },
+    {
+     "click": {
+      "sel": "[data-card-id]:has-text('Rəqəmli elektronika') [data-wl-wiz-open][data-kind=lab] >> nth=0",
+      "ring": true
+     }
+    },
+    {
+     "waitFor": "[data-wl-wiz-modal] [data-wl-wiz-group]"
+    },
+    {
+     "wait": 1200
+    }
+   ]
+  },
+  {
+   "id": "groups",
+   "say": "Birinci addımda bölünəcək qrupu seçirik. Kartda bir neçə qrup varsa, hamısını birdən seçmək olar. Qrupun tələbə sayı və saatları burada görünür.",
+   "actions": [
+    {
+     "chapter": "1 · Qruplar"
+    },
+    {
+     "highlight": {
+      "sel": "[data-wl-wiz-group] >> nth=0",
+      "ms": 2600
+     }
+    },
+    {
+     "wait": 800
+    },
+    {
+     "highlight": {
+      "sel": "[data-wl-wiz-step-nav] >> nth=0",
+      "ms": 1400
+     },
+     "optional": true
+    },
+    {
+     "click": {
+      "sel": "[data-wl-wiz-next]",
+      "ring": true
+     }
+    },
+    {
+     "wait": 900
+    }
+   ]
+  },
+  {
+   "id": "seminar",
+   "say": "İkinci addımda seminarın neçə alt qrupa bölündüyünü seçirik: «2 alt qrup». İndi hər tələbənin hansı alt qrupda olacağı açıq görünür. «Əlifba ilə bərabər böl» tələbələri yarıya bölür. Lazım olsa, tələbənin yanındakı nömrəyə basaraq onu digər alt qrupa keçirmək olar.",
+   "actions": [
+    {
+     "chapter": "2 · Seminar"
+    },
+    {
+     "click": {
+      "sel": "[data-wl-wiz-seminar-count='2']",
+      "ring": true
+     }
+    },
+    {
+     "wait": 900
+    },
+    {
+     "click": {
+      "sel": "[data-wl-wiz-seminar-alpha]",
+      "ring": true
+     }
+    },
+    {
+     "wait": 900
+    },
+    {
+     "highlight": {
+      "sel": "[data-wl-wiz-seminar-name] >> nth=0",
+      "ms": 1600
+     },
+     "optional": true
+    },
+    {
+     "highlight": {
+      "sel": "[data-wl-wiz-seminar-name] >> nth=1",
+      "ms": 1600
+     },
+     "optional": true
+    },
+    {
+     "click": {
+      "sel": "[data-wl-wiz-student]:has-text('Dadaşov Kənan') [data-wl-wiz-place=seminar][data-number='2']",
+      "ring": true
+     }
+    },
+    {
+     "wait": 900
+    },
+    {
+     "click": {
+      "sel": "[data-wl-wiz-student]:has-text('Dadaşov Kənan') [data-wl-wiz-place=seminar][data-number='1']",
+      "ring": true
+     }
+    },
+    {
+     "wait": 900
+    }
+   ]
+  },
+  {
+   "id": "registry",
+   "say": "Qrup «Qruplar» bölməsində reyestrdə alt qruplara artıq bölünübsə, bir düymə ilə həmin bölgünü götürmək olar — hər tələbə öz reyestr alt qrupuna düşür.",
+   "actions": [
+    {
+     "highlight": {
+      "sel": "[data-wl-wiz-seminar-registry]",
+      "ms": 2600
+     },
+     "optional": true
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "click": {
+      "sel": "[data-wl-wiz-next]",
+      "ring": true
+     }
+    },
+    {
+     "wait": 900
+    }
+   ]
+  },
+  {
+   "id": "lab",
+   "say": "Üçüncü addım laboratoriyadır. «Hər seminar alt qrupunu böl» seçəndə hər alt qrup öz içində iki lab qrupuna bölünür: KM-1 Lab-1, KM-1 Lab-2, KM-2 Lab-1 və KM-2 Lab-2. Tələbələr seminar alt qrupundan dolur. Hər tələbə yalnız öz seminar alt qrupunun lab qrupuna düşə bilər, ona görə qruplar qarışmır.",
+   "actions": [
+    {
+     "chapter": "3 · Laboratoriya"
+    },
+    {
+     "click": {
+      "sel": "[data-wl-wiz-lab-mode='nested']",
+      "ring": true
+     }
+    },
+    {
+     "wait": 900
+    },
+    {
+     "highlight": {
+      "sel": "[data-wl-wiz-lab-per]",
+      "ms": 1600
+     },
+     "optional": true
+    },
+    {
+     "click": {
+      "sel": "[data-wl-wiz-lab-fill]",
+      "ring": true
+     }
+    },
+    {
+     "wait": 900
+    },
+    {
+     "highlight": {
+      "sel": "[data-wl-wiz-lab-name] >> nth=0",
+      "ms": 1300
+     },
+     "optional": true
+    },
+    {
+     "highlight": {
+      "sel": "[data-wl-wiz-lab-name] >> nth=2",
+      "ms": 1300
+     },
+     "optional": true
+    },
+    {
+     "wait": 1000
+    },
+    {
+     "click": {
+      "sel": "[data-wl-wiz-next]",
+      "ring": true
+     }
+    },
+    {
+     "wait": 1000
+    }
+   ]
+  },
+  {
+   "id": "teachers",
+   "say": "Dördüncü addımda hər bölməyə müəllim seçirik: mühazirə bütün qrupa, hər seminar alt qrupu və hər lab qrupu ayrıca. Saat plandan avtomatik dolur — bir bölmə üçün on beş saat. Birinci seminar alt qrupunu Həsənova Leyla, ikincisini Quliyev Samir aparır.",
+   "actions": [
+    {
+     "chapter": "4 · Müəllimlər"
+    },
+    {
+     "click": {
+      "sel": ".bootstrap-single-select:has([data-wl-wiz-lecture]) .bootstrap-single-select__toggle",
+      "ring": true
+     }
+    },
+    {
+     "wait": 500
+    },
+    {
+     "type": {
+      "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+      "text": "Həsənova",
+      "delay": 70
+     }
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Həsənova Leyla')"
+    },
+    {
+     "wait": 700
+    },
+    {
+     "click": {
+      "sel": ".bootstrap-single-select:has([data-wl-wiz-teacher^='seminar|'][data-wl-wiz-teacher$='|1']) .bootstrap-single-select__toggle",
+      "ring": true
+     }
+    },
+    {
+     "wait": 500
+    },
+    {
+     "type": {
+      "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+      "text": "Həsənova",
+      "delay": 70
+     }
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Həsənova Leyla')"
+    },
+    {
+     "wait": 700
+    },
+    {
+     "click": {
+      "sel": ".bootstrap-single-select:has([data-wl-wiz-teacher^='seminar|'][data-wl-wiz-teacher$='|2']) .bootstrap-single-select__toggle",
+      "ring": true
+     }
+    },
+    {
+     "wait": 500
+    },
+    {
+     "type": {
+      "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+      "text": "Quliyev",
+      "delay": 70
+     }
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Quliyev Samir')"
+    },
+    {
+     "wait": 800
+    }
+   ]
+  },
+  {
+   "id": "labteachers",
+   "say": "Lab qrupları üçün «Hamısına» seçimi müəllimi bütün lab qruplarına birdən yazır. Sonra istənilən qrupu ayrıca dəyişmək olar. Yuxarıdakı sayğac göstərir: neçə saat paylanıb və sətirdə cəmi neçə saat var.",
+   "actions": [
+    {
+     "scrollInto": "[data-wl-wiz-teacher-all$='|lab']"
+    },
+    {
+     "wait": 500
+    },
+    {
+     "click": {
+      "sel": ".bootstrap-single-select:has([data-wl-wiz-teacher-all$='|lab']) .bootstrap-single-select__toggle",
+      "ring": true
+     }
+    },
+    {
+     "wait": 500
+    },
+    {
+     "type": {
+      "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+      "text": "Quliyev",
+      "delay": 70
+     }
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Quliyev Samir')"
+    },
+    {
+     "wait": 800
+    },
+    {
+     "click": {
+      "sel": ".bootstrap-single-select:has([data-wl-wiz-teacher^='lab|'][data-wl-wiz-teacher$='|1']) .bootstrap-single-select__toggle",
+      "ring": true
+     }
+    },
+    {
+     "wait": 500
+    },
+    {
+     "type": {
+      "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+      "text": "Həsənova",
+      "delay": 70
+     }
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Həsənova Leyla')"
+    },
+    {
+     "wait": 700
+    },
+    {
+     "click": ".bootstrap-single-select:has([data-wl-wiz-teacher^='lab|'][data-wl-wiz-teacher$='|2']) .bootstrap-single-select__toggle"
+    },
+    {
+     "wait": 500
+    },
+    {
+     "type": {
+      "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+      "text": "Həsənova",
+      "delay": 60
+     }
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Həsənova Leyla')"
+    },
+    {
+     "wait": 700
+    },
+    {
+     "highlight": {
+      "sel": "[data-wl-wiz-counter] >> nth=-1",
+      "ms": 2000
+     },
+     "optional": true
+    },
+    {
+     "click": {
+      "sel": "[data-wl-wiz-next]",
+      "ring": true
+     }
+    },
+    {
+     "wait": 1000
+    }
+   ]
+  },
+  {
+   "id": "review",
+   "say": "Son addım yoxlamadır. Sətirdə seminar cəmi on beş saat yazılıb, amma iki alt qrup üçün otuz saat lazımdır. Laboratoriya üçün də dörd qrup — altmış saat. «Sətri düzəlt» basın: cəm plan vurulsun bölmə sayına. Aşağıdakı cədvəldə hər bölmə, tələbə sayı, müəllim və saat bir yerdə görünür.",
+   "actions": [
+    {
+     "chapter": "5 · Yoxla və təsdiqlə"
+    },
+    {
+     "highlight": {
+      "sel": "[data-wl-wiz-fix-totals] >> xpath=..",
+      "ms": 2600
+     },
+     "optional": true
+    },
+    {
+     "click": {
+      "sel": "[data-wl-wiz-fix-totals]",
+      "ring": true
+     }
+    },
+    {
+     "wait": 900
+    },
+    {
+     "scrollInto": "[data-wl-wiz-summary]"
+    },
+    {
+     "highlight": {
+      "sel": "[data-wl-wiz-summary]",
+      "ms": 3200
+     }
+    },
+    {
+     "wait": 800
+    }
+   ]
+  },
+  {
+   "id": "confirm",
+   "say": "Bölgü artıq təsdiqlənibsə, dəyişiklik audit jurnalına yazılır: səbəbi seçin və qısa qeyd yazın. Sonra «Təsdiqlə» basın. Hamısı bir dəfəyə yazılır: jurnalda seminar alt qrupları və lab qrupları yaranır, tələbələr yerləşir, müəllimlərin yükü yenilənir.",
+   "actions": [
+    {
+     "scrollInto": "[data-wl-wiz-amend]"
+    },
+    {
+     "highlight": {
+      "sel": "[data-wl-wiz-amend]",
+      "ms": 1800
+     }
+    },
+    {
+     "click": {
+      "sel": ".bootstrap-single-select:has([data-wl-wiz-amend-reason]) .bootstrap-single-select__toggle",
+      "ring": true
+     }
+    },
+    {
+     "wait": 500
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option >> nth=1"
+    },
+    {
+     "wait": 600
+    },
+    {
+     "type": {
+      "sel": "[data-wl-wiz-amend-note]",
+      "text": "Seminar 2 alt qrupa, laboratoriya 4 qrupa bölündü",
+      "delay": 22
+     }
+    },
+    {
+     "wait": 400
+    },
+    {
+     "click": {
+      "sel": "[data-wl-wiz-submit]",
+      "ring": true
+     }
+    },
+    {
+     "wait": 3500
+    }
+   ]
+  },
+  {
+   "id": "result",
+   "say": "Kartda indi kimin hansı bölməni apardığı görünür: seminarda Həsənova Leyla birinci alt qrupu, Quliyev Samir ikincini; laboratoriyada isə hər lab qrupunun öz müəllimi var. Kart yaşıldır — fənn tam bölünüb. Sağ paneldə müəllimlərin yükü artıb.",
+   "actions": [
+    {
+     "chapter": "Nəticə"
+    },
+    {
+     "scrollInto": "[data-card-id]:has-text('Rəqəmli elektronika') >> nth=0"
+    },
+    {
+     "wait": 600
+    },
+    {
+     "highlight": {
+      "sel": "[data-card-id]:has-text('Rəqəmli elektronika') [data-wl-wiz-open][data-kind=seminar] >> xpath=ancestor::*[contains(@class,'wl-')][2]",
+      "ms": 2200
+     },
+     "optional": true
+    },
+    {
+     "highlight": {
+      "sel": "[data-card-id]:has-text('Rəqəmli elektronika') [data-wl-wiz-open][data-kind=lab] >> xpath=ancestor::*[contains(@class,'wl-')][2]",
+      "ms": 2400
+     },
+     "optional": true
+    },
+    {
+     "highlight": {
+      "sel": "text=Tam bölünüb >> nth=-1",
+      "ms": 1600
+     },
+     "optional": true
+    },
+    {
+     "wait": 1500
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "say": "Xülasə: «Bölüşdür» basın, qrupu seçin, seminarı alt qruplara bölüb tələbələri yerləşdirin, laboratoriyanı seminar alt qruplarının içində bölün, hər bölməyə müəllim verin, sətrin saatını düzəldib təsdiqləyin. Əvvəlki sadə cədvəl «Ətraflı cədvəl» düyməsində qalır.",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "Bölgü sehrbazı",
+      "bullets": [
+       "«Bölüşdür» → 1. Qruplar",
+       "2. Seminar: alt qrup sayı + tələbələr",
+       "3. Laboratoriya: hər alt qrup içində lab qrupları",
+       "4. Müəllimlər: hər bölməyə müəllim və saat",
+       "5. Yoxla: «Sətri düzəlt» → «Təsdiqlə»"
+      ]
+     }
+    },
+    {
+     "wait": 13000
+    }
+   ]
+  }
+ ]
+}

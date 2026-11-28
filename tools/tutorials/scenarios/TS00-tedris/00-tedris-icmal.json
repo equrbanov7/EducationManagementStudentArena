@@ -1,0 +1,291 @@
+{
+ "name": "TS00-00-tedris-icmal",
+ "section": "00 Tədris şöbəsi",
+ "order": "00.01",
+ "audience": "Tədris şöbəsi üçün",
+ "title": "Tədris şöbəsi kabineti",
+ "summary": "Tədris şöbəsi üçün: dərs yükü mərkəzi və yük faylı, tədris planı, ixtisaslar və fənn kataloqu, qruplar, semestr açılışı, 25% və alt qrup, fəndən azad etmə, sənəd yoxlaması, tələbə reyestri, struktur və analitika.",
+ "start": "/accounts/profile/",
+ "user": "video.tedris",
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+ "privacy": {
+  "selectors": [
+   "tbody tr"
+  ],
+  "allow": [
+   "video.",
+   "Demo",
+   "Leyla Həsənova",
+   "Həsənova Leyla",
+   "Samir Quliyev",
+   "Quliyev Samir",
+   "Həsənli Tural",
+   "Məmmədova Aysel",
+   "Quliyeva Nərmin",
+   "Rahimov",
+   "İsmayılova Günay",
+   "Əliyev Murad",
+   "Seçin",
+   "Hamısı",
+   "Demo",
+   "Fuad Demoyev",
+   "2026/2027",
+   "Payız"
+  ]
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Bu videoda Tədris şöbəsinin kabinetini göstərəcəyik. Tədris şöbəsi semestri hazırlayır: dərs yükü faylını yükləyir, tədris planını və qrupları qaydaya salır və semestri açır.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "Tədris şöbəsi üçün · Rol icmalı",
+      "title": "Tədris şöbəsi kabineti",
+      "sub": "Semestrin hazırlığı: yük, plan, qruplar, semestr açılışı",
+      "toc": [
+       "Dərs yükü faylını yükləmək, tapşırıq yaratmaq",
+       "Tədris planı və fənn kataloqu",
+       "Semestri açmaq və kilidləmək",
+       "Qrupları yaratmaq və kursa keçirmək",
+       "Alt qrup və 25% müraciətləri",
+       "Fəndən azad etmə",
+       "Sənəd yoxlaması",
+       "Universitet strukturu"
+      ],
+      "tocTitle": "Əsas məsuliyyətlər"
+     }
+    },
+    {
+     "wait": 15000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "say": "Ana səhifədə semestrin vəziyyəti və sizə gələn müraciətlər görünür. Sol menyuda əsas iş qrupları var: dərs yükü, tədris şöbəsi, tələbə və heyət.",
+   "actions": [
+    {
+     "chapter": "1 · Ana səhifə"
+    },
+    {
+     "nav": "dashboard"
+    }
+   ]
+  },
+  {
+   "id": "wlcenter",
+   "say": "«Dərs yükü mərkəzi» Tədris şöbəsinin əsas iş yeridir. Tabları var: idarə paneli, tapşırıqlar, dərs yükü faylı, Excel idxalı, hesabatlar və parametrlər. İllik tapşırıq sətirlərini yaradır, kafedralara paylayır və dekanlığın təsdiqini izləyirsiniz.",
+   "actions": [
+    {
+     "chapter": "2 · Dərs yükü"
+    },
+    {
+     "nav": {
+      "group": "Dərs yükü",
+      "section": "workload-center"
+     }
+    },
+    {
+     "hover": {
+      "sel": "text=Dərs yükü faylı >> nth=0",
+      "ms": 2000
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "wlfile",
+   "say": "«Dərs yükü faylı» tabında rəsmi Excel faylını yükləyirsiniz: əvvəl önizləmə göstərilir, səhvlər və yeni müəllimlər sadalanır, sonra «Tətbiq et» ilə sətirlər yaranır. Sətirləri tədris planından da gətirmək olar.",
+   "actions": [
+    {
+     "click": {
+      "sel": "text=Dərs yükü faylı >> nth=0",
+      "ring": true
+     },
+     "optional": true
+    },
+    {
+     "wait": 3000
+    }
+   ]
+  },
+  {
+   "id": "wldist",
+   "say": "«Yük bölgüsü» kafedraların müəllimlərə bölgüsüdür. Burada plan sətri əlavə edə və intensiv kurs aça bilərsiniz; bölgünü isə kafedra aparır.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Dərs yükü",
+      "section": "workload-distribution"
+     }
+    }
+   ]
+  },
+  {
+   "id": "curr",
+   "say": "«Tədris planı»nda ixtisasın semestrlər üzrə fənlərini və kreditlərini qurur və təsdiqləyirsiniz. Yük sətirləri plandakı fənn, semestr və kreditə bağlanır.",
+   "actions": [
+    {
+     "chapter": "3 · Plan və kataloq"
+    },
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "curriculum-editor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "catalog",
+   "say": "«Fənn kataloqu» universitetin bütün fənləridir, «İxtisaslar» isə ixtisas reyestridir: yeni fənn və ixtisas burada əlavə olunur.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "subject-catalog"
+     }
+    }
+   ]
+  },
+  {
+   "id": "semester",
+   "say": "«Semestr açılışı»nda yeni semestri açırsınız: jurnallar və qeydiyyat bu addımdan sonra işə düşür. Semestr bitəndə rəhbər onu kilidləyir, kilidli semestrdə dəyişiklik edilmir.",
+   "actions": [
+    {
+     "chapter": "4 · Semestr və qruplar"
+    },
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "semester-opening"
+     }
+    }
+   ]
+  },
+  {
+   "id": "groups",
+   "say": "«Qruplar» bölməsində yeni qrup yaradır, qrupu növbəti kursa keçirir, arxivləyir və tələbə əlavə edirsiniz. Hər qrupun sətrindəki «Tələbələr» düyməsi siyahını açır.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "groups-registry"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sub",
+   "say": "«Alt qrupa tələbə əlavə et» kəsilən tələbəni fənni yenidən keçməsi üçün başqa qrupun jurnalına yerləşdirir: tələbə, fənn, jurnal və sənəd seçilir.",
+   "actions": [
+    {
+     "chapter": "5 · Alt qrup, 25%, azad etmə"
+    },
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "subgroup-placement"
+     }
+    }
+   ]
+  },
+  {
+   "id": "retake",
+   "say": "«25% müraciətləri» masasında tələbələrin təkrar imtahan müraciətləri mərhələ-mərhələ görünür: ödəniş, buraxılış və nəticə.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "retake-desk"
+     }
+    }
+   ]
+  },
+  {
+   "id": "credit",
+   "say": "«Fəndən azad etmə»də tələbəni kurs, kollec və ya başqa universitetin nəticəsi ilə fəndən azad edirsiniz: səbəb, yekun bal və sənəd məcburidir.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "credit-recognition"
+     }
+    }
+   ]
+  },
+  {
+   "id": "registry",
+   "say": "«Tələbə reyestri»ndə hər tələbənin kartı və hərəkət tarixçəsi var: qrup dəyişmə, məzuniyyət, bərpa və xaric əmrləri.",
+   "actions": [
+    {
+     "chapter": "6 · Tələbə və struktur"
+    },
+    {
+     "nav": {
+      "group": "Tələbə və heyət",
+      "section": "student-registry"
+     }
+    }
+   ]
+  },
+  {
+   "id": "struct",
+   "say": "«Universitet strukturu» fakültələr, kafedralar və şöbələr ağacıdır: yeni bölmə yaradılır və rəhbəri təyin olunur.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "org-structure-tree"
+     }
+    }
+   ]
+  },
+  {
+   "id": "audit",
+   "say": "«Audit jurnalı»nda kim, nə vaxt, nəyi dəyişib — hamısı qeyd olunur.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Universitet",
+      "section": "audit-log"
+     }
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "say": "Bu qədər! Yük bölgüsü, qruplar və fəndən azad etmə üçün ətraflı videolar da kitabxanadadır. Uğurlar!",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "Tədris şöbəsi kabineti",
+      "bullets": [
+       "Dərs yükü mərkəzi — fayl, tapşırıq, kafedralara paylama",
+       "Tədris planı, ixtisas, fənn kataloqu",
+       "Semestr açılışı — aç, kilidlə",
+       "Qruplar — yarat, kursa keçir",
+       "Alt qrup, 25%, fəndən azad etmə"
+      ]
+     }
+    },
+    {
+     "wait": 8000
+    }
+   ]
+  }
+ ]
+}

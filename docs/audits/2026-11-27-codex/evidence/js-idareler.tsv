@@ -1,0 +1,317 @@
+skript	sətir	dinamik idarə	seçici işarələri
+apps/accounts/static/accounts/js/exam_score_entry_columns.js	159	input	
+apps/accounts/static/accounts/js/exam_score_entry_columns.js	168	button	
+apps/accounts/static/accounts/js/exam_score_entry_draft.js	235	button	
+apps/accounts/static/accounts/js/monitoring/system_monitoring_ai.js	33	a	
+apps/accounts/static/accounts/js/monitoring/system_monitoring_ai.js	82	button	ems-btn,data-smx-ai
+apps/accounts/static/accounts/js/monitoring/system_monitoring_ai.js	120	button	smx-btn,data-smx-ai-close
+apps/accounts/static/accounts/js/monitoring/system_monitoring_format.js	99	select	ems-select,data-bootstrap-select
+apps/accounts/static/accounts/js/monitoring/system_monitoring_format.js	120	button	smx-btn,data-smx-page
+apps/accounts/static/accounts/js/monitoring/system_monitoring_format.js	123	button	smx-btn,data-smx-page
+apps/accounts/static/accounts/js/monitoring/system_monitoring_renderers.js	397	input	ems-input,smx-log-q
+apps/accounts/static/accounts/js/monitoring/system_monitoring_renderers.js	399	button	smx-btn,smx-log-go
+apps/accounts/static/accounts/js/monitoring/system_monitoring_renderers.js	457	button	data-inc,data-act
+apps/accounts/static/accounts/js/monitoring/system_monitoring_renderers.js	459	button	data-inc,data-act
+apps/accounts/static/accounts/js/monitoring/system_monitoring_renderers.js	461	button	data-inc,data-act
+apps/accounts/static/accounts/js/monitoring/system_monitoring_security.js	52	button	smx-iplink,data-smx-ip
+apps/accounts/static/accounts/js/monitoring/system_monitoring_security.js	67	input	ems-input,smx-sec-ip
+apps/accounts/static/accounts/js/monitoring/system_monitoring_security.js	71	button	smx-ipfilter__clear,smx-sec-ip-clear
+apps/accounts/static/accounts/js/monitoring/system_monitoring_security.js	74	button	smx-btn,smx-sec-ip-go,fas
+apps/accounts/static/accounts/js/monitoring/system_monitoring_summary.js	44	button	smx-link,data-smx-goto
+apps/accounts/static/accounts/js/my_exams_dashboard.js	222	textarea	
+apps/accounts/static/accounts/js/permission_editor/save_state.js	79	input	
+apps/accounts/static/accounts/js/profile/academic_items.js	150	button	
+apps/accounts/static/accounts/js/profile/academic_records.js	145	button	ems-btn
+apps/accounts/static/accounts/js/profile/academic_records.js	163	button	ems-btn
+apps/accounts/static/accounts/js/profile/academic_records.js	165	button	ems-btn
+apps/accounts/static/accounts/js/profile/appeal_stats.js	91	a	aps-view,data-appeal-review-url,data-no-route-loading,fas
+apps/accounts/static/accounts/js/profile/appeal_stats.js	94	button	js-aps-prev
+apps/accounts/static/accounts/js/profile/appeal_stats.js	96	button	js-aps-next
+apps/accounts/static/accounts/js/profile/applications.js	115	button	
+apps/accounts/static/accounts/js/profile/applications.js	190	button	apx-btn,data-apx-more
+apps/accounts/static/accounts/js/profile/applications_content.js	8	button	apx-btn,data-apx-edit-application
+apps/accounts/static/accounts/js/profile/applications_content.js	9	button	apx-btn,data-apx-delete-application
+apps/accounts/static/accounts/js/profile/applications_content.js	10	button	apx-btn,data-apx-restore-application
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	97	button	apx-picked__drop,data-apx-drop-file
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	173	button	apx-option,data-apx-pick-kind
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	289	button	apx-option,data-apx-pick-unit
+apps/accounts/static/accounts/js/profile/applications_recipients.js	15	select	
+apps/accounts/static/accounts/js/profile/applications_recipients.js	73	select	
+apps/accounts/static/accounts/js/profile/applications_thread.js	111	a	apx-file
+apps/accounts/static/accounts/js/profile/applications_thread.js	150	button	apx-btn,data-apx-edit-reply
+apps/accounts/static/accounts/js/profile/applications_thread.js	151	button	apx-btn,data-apx-reply-visibility,data-hidden
+apps/accounts/static/accounts/js/profile/applications_thread.js	277	button	apx-act__attach,data-apx-pick-files
+apps/accounts/static/accounts/js/profile/applications_thread.js	281	input	apx__sr,data-apx-files
+apps/accounts/static/accounts/js/profile/applications_thread.js	311	textarea	apx-reply,apx-act__input,data-apx-reply
+apps/accounts/static/accounts/js/profile/applications_thread.js	323	button	data-apx-action
+apps/accounts/static/accounts/js/profile/applications_thread.js	335	details	apx-composer
+apps/accounts/static/accounts/js/profile/applications_thread.js	335	summary	
+apps/accounts/static/accounts/js/profile/applications_thread.js	351	button	apx-modal__close,data-apx-detail-close
+apps/accounts/static/accounts/js/profile/assigned_exam.js	91	input	
+apps/accounts/static/accounts/js/profile/create_exam_selects.js	110	input	create-exam-item-checkbox
+apps/accounts/static/accounts/js/profile/exam_center_stats_boot.js	88	a	ecs-view,fas
+apps/accounts/static/accounts/js/profile/exam_center_stats_boot.js	100	button	js-ecs-prev
+apps/accounts/static/accounts/js/profile/exam_center_stats_boot.js	102	button	js-ecs-next
+apps/accounts/static/accounts/js/profile/exam_center_stats_paper.js	48	button	
+apps/accounts/static/accounts/js/profile/notifications.js	118	input	
+apps/accounts/static/accounts/js/profile/notifications.js	206	a	
+apps/accounts/static/accounts/js/profile/notifications.js	231	a	
+apps/accounts/static/accounts/js/profile/org_units.js	205	button	ems-btn,data-ou-remove
+apps/accounts/static/accounts/js/profile/org_units.js	216	a	ou-staff__name
+apps/accounts/static/accounts/js/profile/org_units.js	236	button	ems-btn,fas
+apps/accounts/static/accounts/js/profile/org_units.js	279	a	ou-person__name
+apps/accounts/static/accounts/js/profile/people_directory_setup.js	251	input	
+apps/accounts/static/accounts/js/profile/publish_notification.js	121	button	
+apps/accounts/static/accounts/js/profile/semester_fallback_confirm.js	115	input	
+apps/accounts/static/accounts/js/profile/sidebar_filter.js	178	details	
+apps/accounts/static/accounts/js/profile/student_intake.js	156	select	
+apps/accounts/static/accounts/js/profile/student_intake.js	181	button	
+apps/accounts/static/accounts/js/profile/student_intake.js	444	a	
+apps/accounts/static/accounts/js/profile/student_registry.js	198	a	
+apps/accounts/static/accounts/js/profile/student_registry_documents.js	86	a	
+apps/accounts/static/accounts/js/profile/syllabus_editor_fields.js	150	input	
+apps/accounts/static/accounts/js/profile/syllabus_editor_fields.js	153	input	
+apps/accounts/static/accounts/js/profile/syllabus_editor_fields.js	228	input	
+apps/accounts/static/accounts/js/profile/syllabus_editor_fields.js	454	textarea	
+apps/accounts/static/accounts/js/profile/syllabus_editor_fields.js	455	button	
+apps/accounts/static/accounts/js/profile/teaching_handover.js	279	input	
+apps/accounts/static/accounts/js/profile/teaching_office_bulk.js	86	input	
+apps/accounts/static/accounts/js/profile/teaching_office_group_split.js	75	input	data-tof-split-pick,data-column
+apps/accounts/static/accounts/js/profile/teaching_office_group_split.js	92	input	ems-input,data-tof-split-name,data-column
+apps/accounts/static/accounts/js/profile/teaching_office_group_split.js	96	button	ems-btn,data-tof-split-select-all,data-column
+apps/accounts/static/accounts/js/profile/teaching_office_group_split.js	98	button	ems-btn,data-tof-split-move,data-column
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	64	button	ems-btn,data-tof-history-url,data-tof-history-name,fas
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	72	a	ems-btn,fas,tof-students
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	78	button	ems-btn,data-tof-open,data-tof-student-name,data-tof-prefill
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	81	button	ems-btn,data-tof-open,data-tof-student-name,data-tof-prefill
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	84	button	ems-btn,data-tof-open,data-tof-student-name,data-tof-prefill
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	88	button	ems-btn,data-tof-open,data-tof-student-name,data-tof-prefill
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	95	button	ems-btn,data-tof-open,data-tof-student-name,data-tof-prefill
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	122	a	tof-students__link
+apps/accounts/static/accounts/js/profile/ui.js	168	details	
+apps/accounts/static/accounts/js/profile/workload_distribution_cards.js	109	button	wl-chip__btn
+apps/accounts/static/accounts/js/profile/workload_distribution_cards.js	112	button	wl-chip__btn
+apps/accounts/static/accounts/js/profile/workload_distribution_cards.js	200	button	wl-btn,data-wl-streams-open,data-card-id
+apps/accounts/static/accounts/js/profile/workload_distribution_cards.js	228	button	wl-btn,data-wl-assign-open,data-row-id
+apps/accounts/static/accounts/js/profile/workload_distribution_cards.js	363	button	wl-btn,data-wl-kind-open,data-card-id
+apps/accounts/static/accounts/js/profile/workload_distribution_cards.js	395	button	wl-btn,data-wl-assign-open,data-row-id
+apps/accounts/static/accounts/js/profile/workload_distribution_cards.js	470	button	wl-btn,data-wl-card-rows-toggle,data-card-id
+apps/accounts/static/accounts/js/profile/workload_distribution_cards.js	483	details	wl-card__rows,data-wl-card-rows,data-card-id
+apps/accounts/static/accounts/js/profile/workload_distribution_cards.js	484	summary	
+apps/accounts/static/accounts/js/profile/workload_distribution_confirm.js	90	button	wl-confirm__subject-btn,data-wl-confirm-subject
+apps/accounts/static/accounts/js/profile/workload_distribution_pickers.js	81	select	form-select,data-bootstrap-select
+apps/accounts/static/accounts/js/profile/workload_distribution_pickers.js	338	input	wl-kt__hours,data-wl-kind-field,data-line,data-item
+apps/accounts/static/accounts/js/profile/workload_distribution_pickers.js	339	input	data-wl-kind-field,data-line,data-item
+apps/accounts/static/accounts/js/profile/workload_distribution_pickers.js	340	button	wl-chip__btn,data-wl-kind-remove,data-line,data-item
+apps/accounts/static/accounts/js/profile/workload_distribution_pickers.js	345	button	wl-btn,data-wl-kind-add,data-line
+apps/accounts/static/accounts/js/profile/workload_distribution_render.js	78	button	wl-btn,data-wl-assign-open,data-row-id
+apps/accounts/static/accounts/js/profile/workload_distribution_render.js	84	button	wl-act__remove,data-wl-activity-remove,data-row-id
+apps/accounts/static/accounts/js/profile/workload_distribution_render.js	117	button	wl-assign-chip__edit
+apps/accounts/static/accounts/js/profile/workload_distribution_render.js	120	button	wl-assign-chip__remove
+apps/accounts/static/accounts/js/profile/workload_distribution_render.js	147	a	wl-btn
+apps/accounts/static/accounts/js/profile/workload_distribution_render.js	149	button	wl-btn,data-wl-intensive-cancel,data-row-id
+apps/accounts/static/accounts/js/profile/workload_distribution_render.js	192	a	wl-btn
+apps/accounts/static/accounts/js/profile/workload_distribution_render.js	234	button	wl-btn,data-wl-row-edit,data-row-id
+apps/accounts/static/accounts/js/profile/workload_distribution_render.js	237	button	wl-btn,data-wl-row-remove,data-row-id
+apps/accounts/static/accounts/js/profile/workload_distribution_render.js	302	button	wl-teacher
+apps/accounts/static/accounts/js/profile/workload_my.js	93	a	
+apps/accounts/static/accounts/js/profile/workload_my.js	97	a	
+apps/accounts/static/accounts/js/profile/workload_my.js	100	a	wl-btn
+apps/accounts/static/accounts/js/rim_center/create.js	351	textarea	
+apps/accounts/static/accounts/js/rim_center/create_bulk.js	224	a	
+apps/accounts/static/accounts/js/rim_center/detail_events.js	88	input	rim-graduate-record
+apps/accounts/static/accounts/js/rim_center/detail_view.js	38	select	ems-select,data-bootstrap-select,data-live-search
+apps/accounts/static/accounts/js/rim_center/detail_view.js	87	input	rim-edit-
+apps/accounts/static/accounts/js/rim_center/detail_view.js	97	button	rim-btn,data-rim-edit-save
+apps/accounts/static/accounts/js/rim_center/detail_view.js	124	input	rim-input,data-rim-position-other
+apps/accounts/static/accounts/js/rim_center/detail_view.js	126	button	rim-btn,data-rim-position-save
+apps/accounts/static/accounts/js/rim_center/detail_view.js	184	button	rim-btn,data-rim-place-save
+apps/accounts/static/accounts/js/rim_center/detail_view.js	223	a	rim-btn
+apps/accounts/static/accounts/js/rim_center/detail_view.js	241	button	rim-btn,data-rim-act
+apps/accounts/static/accounts/js/rim_center/detail_view.js	260	button	rim-btn,data-rim-graduate-open
+apps/accounts/static/accounts/js/rim_center/detail_view.js	278	button	rim-btn,data-archive-restore-open,data-source
+apps/accounts/static/accounts/js/rim_center/modals.js	95	textarea	
+apps/accounts/static/accounts/js/rim_center/render.js	119	button	rim-btn,data-rim-open
+apps/accounts/static/accounts/js/rim_center/render.js	179	button	rim-btn,data-rim-page
+apps/accounts/static/accounts/js/rim_center/render.js	195	button	rim-btn,data-rim-page
+apps/accounts/static/accounts/js/schedule_editor.js	222	button	
+apps/appeals/static/appeals/js/appeals_review.js	209	button	btn
+apps/appeals/static/appeals/js/appeals_sections.js	95	button	app-toast__close,data-toast-dismiss,data-bs-dismiss
+apps/appeals/static/appeals/js/appeals_sections.js	453	a	
+apps/assignments/static/assignment/js/assignment_modals.js	177	input	group_names
+apps/assignments/static/assignment/js/assignment_modals.js	231	input	students
+apps/audit/static/audit/js/audit_log.js	245	button	al-copy,data-al-copy
+apps/audit/static/audit/js/audit_log.js	258	a	al-actor__name
+apps/audit/static/audit/js/audit_log.js	332	button	ems-btn,data-al-toggle-same
+apps/audit/static/audit/js/audit_log.js	347	details	al-raw,al-json
+apps/audit/static/audit/js/audit_log.js	347	summary	al-json
+apps/audit/static/audit/js/audit_log.js	356	a	ems-btn,data-al-filter-link,fas
+apps/audit/static/audit/js/audit_log.js	359	a	ems-btn,data-al-filter-link,fas
+apps/courses/static/courses/js/_member_form_modal.js	141	button	
+apps/courses/static/courses/js/_member_form_modal.js	149	input	
+apps/courses/static/courses/js/_member_form_modal.js	240	input	
+apps/courses/static/courses/js/_member_group_picker.js	98	button	
+apps/courses/static/courses/js/_member_group_picker.js	105	input	
+apps/courses/static/courses/js/_member_group_picker.js	131	input	
+apps/courses/static/courses/js/course_ai_drawer.js	98	button	aid-x,data-act
+apps/courses/static/courses/js/course_ai_drawer.js	119	button	aid-chip,data-act,data-v
+apps/courses/static/courses/js/course_ai_drawer.js	123	textarea	aid-ta,aiPromptInput,data-el
+apps/courses/static/courses/js/course_ai_drawer.js	157	input	data-act
+apps/courses/static/courses/js/course_ai_drawer.js	162	input	data-act,data-v
+apps/courses/static/courses/js/course_ai_drawer.js	170	input	data-act,data-v
+apps/courses/static/courses/js/course_ai_drawer.js	172	a	aid-res__url
+apps/courses/static/courses/js/course_ai_drawer.js	184	button	aid-btn,data-act
+apps/courses/static/courses/js/course_ai_drawer.js	191	button	aid-btn,data-act
+apps/courses/static/courses/js/course_ai_drawer.js	192	button	aid-btn,data-act
+apps/courses/static/courses/js/course_ai_drawer.js	193	button	aid-btn,data-act
+apps/courses/static/courses/js/course_ai_drawer.js	197	button	aid-btn,data-act
+apps/courses/static/courses/js/course_dashboard.js	32	form	
+apps/courses/static/courses/js/course_dashboard.js	36	input	
+apps/courses/static/courses/js/course_dashboard.js	44	input	
+apps/courses/static/courses/js/notifications.js	68	button	btn-close,data-bs-dismiss
+apps/courses/static/courses/js/resource_accordion.js	42	form	
+apps/courses/static/courses/js/topic_accordion.js	22	form	
+apps/exams/static/exams/js/bulk_workbench_paste.js	54	input	
+apps/exams/static/exams/js/bulk_workbench_paste.js	125	button	
+apps/exams/static/exams/js/coding_exam/runner.js	204	input	
+apps/exams/static/exams/js/coding_exam/ui.js	42	button	
+apps/exams/static/exams/js/course_exam_dashboard_form.js	104	input	
+apps/exams/static/exams/js/create_question_bank.js	84	input	block-db-id,block_db_id_
+apps/exams/static/exams/js/create_question_bank.js	85	button	btn-delete,data-delete-block-trigger
+apps/exams/static/exams/js/create_question_bank.js	92	input	block_name_
+apps/exams/static/exams/js/create_question_bank.js	97	input	block_time_,form-control-custom
+apps/exams/static/exams/js/create_question_bank.js	102	input	block_enable_paint_
+apps/exams/static/exams/js/create_question_bank.js	116	textarea	block_content_,form-control-custom
+apps/exams/static/exams/js/create_student_group.js	78	input	
+apps/exams/static/exams/js/examBankPicker_parts.js	61	button	
+apps/exams/static/exams/js/exam_bank_picker_page.js	52	input	
+apps/exams/static/exams/js/exam_create_edit_modal/form.js	250	button	ew-btn,data-cc-back
+apps/exams/static/exams/js/exam_create_edit_modal/form.js	251	button	ew-btn,data-cc-ok
+apps/exams/static/exams/js/exam_create_edit_modal/searchable_select.js	125	input	
+apps/exams/static/exams/js/exam_create_edit_modal/subject_select.js	5	select	
+apps/exams/static/exams/js/exam_create_edit_modal/unit_coverage.js	182	textarea	
+apps/exams/static/exams/js/exam_supervision/intervention.js	73	button	
+apps/exams/static/exams/js/exam_supervision/trial_notice.js	30	button	supervision-trial-dismiss,supervision-trial-banner__btn
+apps/exams/static/exams/js/exam_supervision/ui.js	27	button	supervision-return-btn
+apps/exams/static/exams/js/exam_supervision/ui.js	111	button	
+apps/exams/static/exams/js/exam_supervision/ui.js	265	button	supervision-threshold-dismiss
+apps/exams/static/exams/js/exam_supervision/ui.js	522	button	supervision-resume-fs-btn
+apps/exams/static/exams/js/exam_wizard.js	521	a	
+apps/exams/static/exams/js/final_center/room_aggregate.js	333	button	fxc-cell
+apps/exams/static/exams/js/final_center/room_invigilators.js	94	button	
+apps/exams/static/exams/js/final_center/room_invigilators.js	101	input	
+apps/exams/static/exams/js/final_center/room_invigilators.js	139	button	
+apps/exams/static/exams/js/final_center/room_live.js	118	button	fxc-room-alert__x,data-fxc-alert-close
+apps/exams/static/exams/js/final_center/room_live.js	195	form	fxc-note-form,data-fxc-note-form,data-attempt
+apps/exams/static/exams/js/final_center/room_live.js	197	textarea	fxc-note-text,text,ems-input
+apps/exams/static/exams/js/final_center/room_live.js	200	button	fxc-btn
+apps/exams/static/exams/js/final_center/room_monitor.js	188	button	fxc-btn,data-remove-ticket
+apps/exams/static/exams/js/final_center/room_monitor.js	243	button	fxc-cell
+apps/exams/static/exams/js/final_center/violations_panel.js	186	button	fxc-btn,data-vio-act,data-attempt
+apps/exams/static/exams/js/final_center/violations_panel.js	193	button	fxc-btn,data-vio-act,data-session
+apps/exams/static/exams/js/final_center/violations_panel.js	196	button	fxc-btn,data-vio-act,data-session
+apps/exams/static/exams/js/final_center/violations_panel.js	221	button	fxc-vio-toggle,data-vio-toggle
+apps/exams/static/exams/js/hall_fullscreen/hall_fullscreen.js	19	button	data-hall-fullscreen-enter
+apps/exams/static/exams/js/hall_fullscreen/hall_fullscreen.js	20	button	data-hall-fullscreen-dismiss
+apps/exams/static/exams/js/pin_lookup.js	129	button	ems-btn,data-pl2-device-url
+apps/exams/static/exams/js/profile_group_modal/checklist.js	152	input	
+apps/exams/static/exams/js/question_submission_form.js	53	input	
+apps/exams/static/exams/js/take_exam/files.js	54	button	
+apps/exams/static/exams/js/teacher_exam_detail.js	83	form	
+apps/exams/static/exams/js/teacher_exam_detail.js	88	input	
+apps/exams/static/exams/js/teacher_exam_detail.js	96	input	
+apps/exams/static/exams/js/teacher_exam_results_reset.js	83	input	
+apps/exams/static/exams/js/teacher_exam_statistics_charts.js	186	button	
+apps/exams/static/exams/js/teacher_group_list.js	105	input	
+apps/exams/static/exams/js/teacher_questions_bank.js	93	input	
+apps/exams/static/exams/js/teacher_questions_bank/guarded_submit.js	50	input	
+apps/exams/static/exams/js/teacher_questions_bank/live.js	69	input	
+apps/exams/static/exams/js/testQuestionBank.js	114	button	
+apps/exams/static/exams/js/testQuestionBank_upload.js	131	input	
+apps/exams/static/exams/js/testQuestionBank_upload.js	212	button	
+apps/labs/static/labs/js/lab_modals.js	246	a	
+apps/labs/static/labs/js/lab_modals.js	331	input	group_names,data-group
+apps/labs/static/labs/js/lab_modals.js	389	input	student_ids
+apps/labs/static/labs/js/manage_blocks.js	256	a	
+apps/live_exam/static/js/host_lobby/bomb_drawer.js	20	input	data-bomb-question
+apps/live_exam/static/js/host_lobby/formal_stage.js	76	a	hx-btn
+apps/live_exam/static/js/host_lobby/formal_stage.js	77	button	hx-btn,data-stage-close
+apps/live_exam/static/js/host_lobby/lobby.js	50	button	hx-refresh,data-action
+apps/live_exam/static/js/host_lobby/lobby.js	80	button	hx-qr,data-action
+apps/live_exam/static/js/host_lobby/lobby.js	116	button	hx-bubble__remove,data-remove-player-id
+apps/live_exam/static/js/host_lobby/players_drawer.js	47	button	host-player-row__remove,data-remove-player-id
+apps/live_exam/static/js/host_lobby/powerups.js	235	button	hx-power,data-power-toggle
+apps/live_exam/static/js/host_lobby/sound_dock.js	44	button	hx-sound__btn,data-sound-toggle
+apps/live_exam/static/js/host_lobby/sound_dock.js	45	button	hx-sound__more,data-sound-more
+apps/live_exam/static/js/host_lobby/sound_dock.js	51	input	hx-range,data-sound-volume
+apps/live_exam/static/js/host_lobby/sound_dock.js	53	input	data-sound-music
+apps/live_exam/static/js/host_lobby/sound_dock.js	58	button	hx-sound__hint,data-sound-hint
+apps/live_exam/static/js/host_lobby/stage.js	128	button	hx-btn,data-stage-replay
+apps/live_exam/static/js/host_lobby/stage.js	129	a	hx-btn
+apps/live_exam/static/js/host_lobby/stage.js	130	button	hx-btn,data-stage-close
+apps/live_exam/static/js/host_lobby/time_setting.js	51	button	hx-seg__btn,data-time-choice
+apps/live_exam/static/js/host_lobby/time_setting.js	65	form	hx-timeset__custom,data-time-custom-form
+apps/live_exam/static/js/host_lobby/time_setting.js	67	input	hx-timeset__input,data-time-custom
+apps/live_exam/static/js/host_lobby/time_setting.js	68	button	hx-btn
+apps/live_exam/static/js/host_lobby/time_setting.js	84	button	hx-timeset__toggle,data-time-toggle
+apps/live_exam/static/js/host_lobby/typed_drawer.js	66	button	hx-chip__remove,data-chip-remove,data-qid
+apps/live_exam/static/js/host_lobby/typed_drawer.js	72	input	hx-chips__input,data-chip-input,data-qid
+apps/live_exam/static/js/host_lobby/typed_drawer.js	91	input	host-switch__input,data-typed-toggle
+apps/live_exam/static/js/host_lobby/typed_drawer.js	116	button	hx-seg__btn,data-multi-scoring
+apps/live_exam/static/js/host_lobby/typed_drawer.js	125	input	host-switch__input,data-typo-toggle
+apps/live_exam/static/js/player/render_round.js	83	button	lxp-qcard__more,data-lxp-expand
+apps/live_exam/static/js/player/render_round.js	102	button	lxp-tile,data-option-id
+apps/live_exam/static/js/player/render_round.js	122	button	lxp-btn,data-lxp-submit,submitBtn
+apps/live_exam/static/js/player/render_round.js	132	form	lxp-typed,data-lxp-typed
+apps/live_exam/static/js/player/render_round.js	134	input	lxpTypedInput,lxp-typed__input,data-lxp-typed-input
+apps/live_exam/static/js/player/render_round.js	139	button	lxp-btn,data-lxp-typed-send
+apps/live_exam/static/js/player/render_status.js	67	a	lxp-btn
+apps/live_exam/static/js/player/render_status.js	68	a	lxp-btn
+apps/live_exam/static/js/teacher_live_session_detail.js	362	button	
+apps/live_exam/static/js/teacher_live_session_detail.js	374	button	
+apps/live_exam/static/js/teacher_live_session_detail.js	386	button	
+apps/live_exam/static/js/wait_room_accessory_picker.js	55	button	lxw-chipbtn,data-accessory-key
+apps/live_exam/static/js/wait_room_avatar_picker.js	50	button	lxw-grid__item,data-avatar-key
+apps/live_exam/static/js/wait_room_reaction_panel.js	45	button	
+apps/projects/static/projects/js/project_modals.js	171	input	group_names
+apps/projects/static/projects/js/project_modals.js	226	input	students
+apps/registrar/static/registrar/js/correction.js	170	a	
+apps/registrar/static/registrar/js/correction.js	179	a	corr-hist-doc
+apps/registrar/static/registrar/js/correction.js	184	button	corr-hist-del,data-corr-del,data-corr-id
+apps/registrar/static/registrar/js/correction_history.js	48	a	
+apps/registrar/static/registrar/js/journal_grid.js	450	button	jd-sw-del__cancel
+apps/registrar/static/registrar/js/journal_grid.js	451	button	jd-sw-del__ok
+apps/registrar/static/registrar/js/journal_grid.js	496	button	jd-sw-del__cancel
+apps/registrar/static/registrar/js/journal_grid.js	497	button	jd-sw-del__ok
+apps/registrar/static/registrar/js/journal_grid_lesson_modal.js	94	input	
+apps/registrar/static/registrar/js/journal_roster_restore.js	64	input	
+apps/registrar/static/registrar/js/retake.js	73	input	
+apps/registrar/static/registrar/js/schedule_grid.js	148	a	
+apps/registrar/static/registrar/js/sjx_journal.js	11	a	
+apps/surveys/static/surveys/js/results_print.js	3	details	
+apps/surveys/static/surveys/js/results_table.js	138	button	
+static/js/ai_assistant.js	327	a	ai-msg-link
+static/js/ai_assistant_fab.js	189	button	
+static/js/bootstrap_select.js	110	button	
+static/js/bootstrap_select.js	161	input	
+static/js/bootstrap_select.js	324	button	
+static/js/ems_table.js	74	input	
+static/js/ems_ui/filter_bar.js	20	form	ems-filters,data-ems-filters
+static/js/ems_ui/filter_bar.js	23	select	wl_year,data-ems-filter
+static/js/ems_ui/filter_bar.js	24	input	wl_q,data-ems-filter,data-ems-filter-search
+static/js/ems_ui/filter_bar.js	25	button	ems-filters__apply
+static/js/ems_ui/filter_bar.js	26	button	data-ems-filters-reset
+static/js/ems_ui/nav.js	11	button	ems-tabs__btn,data-ems-tab
+static/js/ems_ui/nav.js	16	button	ems-tree__row
+static/js/ems_ui/nav.js	19	button	ems-stepnav__btn,data-ems-step
+static/js/ems_ui/nav.js	20	button	ems-kpi,data-ems-kpi-filter
+static/js/ems_ui/nav.js	21	button	data-ems-view
+static/js/ems_ui/overlay.js	22	button	data-ems-overlay-open
+static/js/ems_ui/overlay.js	23	button	data-ems-overlay-close
+static/js/global_search.js	200	a	
+static/js/global_search.js	263	a	
+static/js/results_bulk_actions.js	107	input	
+static/js/searchable_select.js	169	button	ems-ss__chip-x
+static/js/toast.js	162	button	
+static/js/view_as.js	106	button	view-as-result,data-user-id
+static/js/view_as.js	134	button	view-as-dropdown__more,viewAsLoadMore

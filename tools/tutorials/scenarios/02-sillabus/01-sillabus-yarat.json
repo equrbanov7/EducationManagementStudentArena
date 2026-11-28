@@ -1,0 +1,753 @@
+{
+  "name": "02-01-sillabus-yarat",
+  "section": "02 Sillabus",
+  "order": "02.01",
+  "audience": "Müəllim üçün",
+  "title": "Sillabus necə yaradılır, tamamlanır və harada baxılır",
+  "summary": "Yeni müəllim üçün: elektron jurnaldakı «Sillabus yarat» xəbərdarlığı, redaktorun doqquz bölməsi, qaralamanı saxlayıb «Qaralamanı tamamla» ilə davam etmək, təsdiq və sillabusa jurnaldan və «Sillabuslar» bölməsindən baxış.",
+  "start": "/jurnal/",
+  "user": "video.muellim",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam, hörmətli müəllim! Bu videoda elektron jurnaldan sillabusu necə yaradacağınızı, qaralamanı necə tamamlayacağınızı və sillabusa harada baxıldığını göstərəcəyik.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "Sillabus · yeni müəllim üçün",
+            "title": "Sillabus necə yaradılır və tamamlanır",
+            "sub": "Elektron jurnal → «Sillabus yarat» → redaktor → təsdiq"
+          }
+        },
+        {
+          "wait": 8500
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "journal-list",
+      "say": "Elektron jurnala daxil olun və fənninizin jurnalını açın.",
+      "actions": [
+        {
+          "chapter": "1 · Jurnaldan başlamaq"
+        },
+        {
+          "hover": {
+            "sel": "tbody tr >> nth=0",
+            "ms": 1800
+          }
+        },
+        {
+          "click": {
+            "sel": "text=Jurnalı aç",
+            "ring": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "banner",
+      "say": "Sillabus hələ yazılmayıbsa, jurnalın yuxarısında sarı xəbərdarlıq görünür. Jurnal bağlanmır, qiymət yazmağa davam edə bilərsiniz, amma tələbələr yalnız təsdiqlənmiş sillabusu görür.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": ".jd2-sylbar",
+            "ms": 3500
+          }
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "callout": {
+            "near": ".jd2-sylbar__title",
+            "from": ".jd2-sylbar__title",
+            "title": "Jurnaldakı xəbərdarlıq",
+            "side": "bottom"
+          }
+        }
+      ]
+    },
+    {
+      "id": "create",
+      "say": "«Sillabus yarat» düyməsini basın. Sistem qaralama yaradır və sizi birbaşa sillabus redaktoruna aparır.",
+      "actions": [
+        {
+          "callout": null
+        },
+        {
+          "click": {
+            "sel": "[data-jd-syl-cta]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-syllabus-editor]"
+        }
+      ]
+    },
+    {
+      "id": "editor",
+      "say": "Redaktorda doqquz bölmə var. Narıncı nişan çatışmayan məlumatı göstərir, sağda isə nəyin çatmadığı ayrıca yazılır. Yazdıqlarınız avtomatik saxlanılır.",
+      "actions": [
+        {
+          "chapter": "2 · Bölmələri doldurmaq"
+        },
+        {
+          "highlight": {
+            "sel": "[data-syl-steps]",
+            "ms": 3000
+          }
+        },
+        {
+          "wait": 2600
+        },
+        {
+          "scrollInto": ".syl-aside .syl-issues"
+        },
+        {
+          "highlight": {
+            "sel": ".syl-aside .syl-issues",
+            "ms": 2800
+          }
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "hover": {
+            "sel": "[data-syl-save]",
+            "ms": 1800
+          }
+        }
+      ]
+    },
+    {
+      "id": "info",
+      "say": "Birinci bölmədə fənnin adı, kodu, krediti və saatları tədris planından gəlir. Onları dəyişmək olmur. Siz yalnız dərsi aparan müəllimi, məsləhət saatını və prerekviziti yazırsınız.",
+      "actions": [
+        {
+          "scrollTop": true
+        },
+        {
+          "scrollInto": "[data-syl-panel=info] .syl-locked"
+        },
+        {
+          "highlight": {
+            "sel": "[data-syl-panel=info] .syl-locked",
+            "ms": 3000
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "scrollInto": "#syl-teacher"
+        },
+        {
+          "type": {
+            "sel": "#syl-teacher",
+            "text": "Leyla Həsənova, baş müəllim",
+            "delay": 35
+          }
+        },
+        {
+          "type": {
+            "sel": "#syl-office",
+            "text": "Çərşənbə 14:00–15:30, otaq 214",
+            "delay": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "desc",
+      "say": "«Təsvir və məqsəd» bölməsində fənnin qısa təsvirini, ən azı yüz iyirmi simvol, və bir-iki cümləlik məqsədini yazın. Altdakı sayğac neçə simvol qaldığını göstərir.",
+      "actions": [
+        {
+          "scrollTop": true
+        },
+        {
+          "click": ".syl-step[data-syl-step=desc]"
+        },
+        {
+          "type": {
+            "sel": "#syl-desc",
+            "text": "Fənn əsas verilənlər strukturlarını — massivləri, siyahıları, stek və növbəni, ağacları və qrafları — və onlar üzərində işləyən alqoritmləri öyrədir.",
+            "delay": 12
+          }
+        },
+        {
+          "type": {
+            "sel": "#syl-goal",
+            "text": "Tələbəyə məsələyə uyğun verilənlər strukturunu seçməyi və səmərəli alqoritm qurmağı öyrətmək.",
+            "delay": 12
+          }
+        },
+        {
+          "highlight": {
+            "sel": "[data-syl-counter=syl-goal]",
+            "ms": 1600
+          }
+        }
+      ],
+      "caption": "«Təsvir və məqsəd» bölməsində fənnin qısa təsvirini (ən azı 120 simvol) və bir-iki cümləlik məqsədini yazın. Altdakı sayğac neçə simvol qaldığını göstərir."
+    },
+    {
+      "id": "out",
+      "say": "«Təlim nəticələri»ndə tələbənin fənni bitirəndə nəyi bacaracağını yazın. Ən azı bir nəticə lazımdır, düymə ilə yenisini əlavə edirsiniz.",
+      "actions": [
+        {
+          "scrollTop": true
+        },
+        {
+          "click": ".syl-step[data-syl-step=out]"
+        },
+        {
+          "click": {
+            "sel": "[data-syl-outcome-add]",
+            "ring": true
+          }
+        },
+        {
+          "type": {
+            "sel": "[data-syl-panel=out] textarea[data-outcome] >> nth=-1",
+            "text": "Əsas verilənlər strukturlarını tanıyır və müqayisə edir",
+            "delay": 18
+          }
+        },
+        {
+          "click": "[data-syl-outcome-add]"
+        },
+        {
+          "type": {
+            "sel": "[data-syl-panel=out] textarea[data-outcome] >> nth=-1",
+            "text": "Alqoritmin mürəkkəbliyini O notasiyası ilə qiymətləndirir",
+            "delay": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "week",
+      "say": "«Həftəlik mövzular» cədvəlində sətir sayı və saatlar dərs yükündən özü gəlir. Siz yalnız hər həftənin mövzusunu yazırsınız. Təsdiqdən sonra bu mövzular jurnalda dərs mövzusu kimi açılır.",
+      "actions": [
+        {
+          "scrollTop": true
+        },
+        {
+          "click": ".syl-step[data-syl-step=week]"
+        },
+        {
+          "scrollInto": "[data-syl-hours]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-syl-hours]",
+            "ms": 2600
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "scrollInto": "[data-syl-week-row='1']"
+        },
+        {
+          "type": {
+            "sel": "[data-syl-week-row='1'] input[data-week=topic]",
+            "text": "Giriş: verilənlər strukturları və alqoritmlərin təhlili",
+            "delay": 16
+          }
+        },
+        {
+          "type": {
+            "sel": "[data-syl-week-row='2'] input[data-week=topic]",
+            "text": "Massivlər və əlaqəli siyahılar",
+            "delay": 16
+          }
+        },
+        {
+          "fill": {
+            "sel": "[data-syl-week-row='3'] input[data-week=topic]",
+            "text": "Stek və növbə"
+          }
+        },
+        {
+          "fill": {
+            "sel": "[data-syl-week-row='4'] input[data-week=topic]",
+            "text": "Rekursiya"
+          }
+        },
+        {
+          "fill": {
+            "sel": "[data-syl-week-row='5'] input[data-week=topic]",
+            "text": "Sıralama alqoritmləri"
+          }
+        },
+        {
+          "fill": {
+            "sel": "[data-syl-week-row='6'] input[data-week=topic]",
+            "text": "Axtarış alqoritmləri və heş-cədvəllər"
+          }
+        },
+        {
+          "fill": {
+            "sel": "[data-syl-week-row='7'] input[data-week=topic]",
+            "text": "Ağaclar və ikili axtarış ağacları"
+          }
+        },
+        {
+          "fill": {
+            "sel": "[data-syl-week-row='8'] input[data-week=topic]",
+            "text": "Qraflar və qraf alqoritmləri"
+          }
+        },
+        {
+          "highlight": {
+            "sel": "[data-syl-week-row='8']",
+            "ms": 1600
+          }
+        }
+      ]
+    },
+    {
+      "id": "save-draft",
+      "say": "Hamısını bir dəfəyə bitirmək məcburi deyil. «Qaralama saxla» düyməsini basıb redaktordan çıxa, sonra qaldığınız yerdən davam edə bilərsiniz.",
+      "actions": [
+        {
+          "chapter": "3 · Qaralamanı tamamlamaq"
+        },
+        {
+          "click": {
+            "sel": "[data-syl-save-now]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "hover": {
+            "sel": "[data-syl-save]",
+            "ms": 2000
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "highlight": {
+            "sel": ".syl-bottombar__progress",
+            "ms": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "draft-banner",
+      "say": "Jurnala qayıtsanız, xəbərdarlıq dəyişir: sillabus hələ qaralamadır. Qaralama tələbələrə görünmür.",
+      "actions": [
+        {
+          "goto": "/jurnal/"
+        },
+        {
+          "click": "text=Jurnalı aç"
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-sylbar",
+            "ms": 3000
+          }
+        },
+        {
+          "callout": {
+            "near": ".jd2-sylbar__title",
+            "from": ".jd2-sylbar__title",
+            "title": "İndi vəziyyət belədir",
+            "side": "bottom"
+          }
+        }
+      ]
+    },
+    {
+      "id": "resume",
+      "say": "«Qaralamanı tamamla» düyməsi sizi yenidən redaktora qaytarır. Yazdıqlarınızın hamısı yerindədir.",
+      "actions": [
+        {
+          "callout": null
+        },
+        {
+          "click": {
+            "sel": "[data-jd-syl-cta]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-syllabus-editor]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-syl-steps]",
+            "ms": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "method",
+      "say": "«Tədris metodları»nda ən azı iki metod seçin.",
+      "actions": [
+        {
+          "click": ".syl-step[data-syl-step=method]"
+        },
+        {
+          "click": ".syl-method:has-text('Mühazirə') >> nth=0"
+        },
+        {
+          "click": ".syl-method:has-text('İnteraktiv müzakirə')"
+        },
+        {
+          "click": ".syl-method:has-text('Laboratoriya təcrübəsi')"
+        }
+      ]
+    },
+    {
+      "id": "assess",
+      "say": "«Qiymətləndirmə» bölməsi universitetin standartıdır: davamiyyət on, midterm otuz, seminar on, yekun imtahan əlli bal. Burada heç nə seçmirsiniz.",
+      "actions": [
+        {
+          "scrollTop": true
+        },
+        {
+          "click": ".syl-step[data-syl-step=assess]"
+        },
+        {
+          "scrollInto": "[data-syl-panel=assess] .syl-weights"
+        },
+        {
+          "highlight": {
+            "sel": "[data-syl-panel=assess] .syl-weights",
+            "ms": 4000
+          }
+        }
+      ],
+      "caption": "«Qiymətləndirmə» bölməsi universitetin standartıdır: davamiyyət 10, midterm 30, seminar 10, yekun imtahan 50 bal. Burada heç nə seçmirsiniz."
+    },
+    {
+      "id": "lit",
+      "say": "«Ədəbiyyat»da ən azı bir əsas və bir əlavə mənbə yazın. Hər mənbəni yeni sətirdən yazmaq olar.",
+      "actions": [
+        {
+          "scrollTop": true
+        },
+        {
+          "click": ".syl-step[data-syl-step=lit]"
+        },
+        {
+          "type": {
+            "sel": "#syl-lit1",
+            "text": "Cormen T., Leiserson C. və b. Introduction to Algorithms, 4-cü nəşr, 2022",
+            "delay": 12
+          }
+        },
+        {
+          "type": {
+            "sel": "#syl-lit2",
+            "text": "Sedgewick R., Wayne K. Algorithms, 4-cü nəşr, 2011\nvisualgo.net — alqoritmlərin vizual izahı",
+            "delay": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "preview",
+      "say": "«Yekun görünüş» sillabusun tələbəyə necə görünəcəyini göstərir. Göndərməzdən əvvəl buradan bir dəfə oxuyun.",
+      "actions": [
+        {
+          "chapter": "4 · Yoxlamaq və təsdiqləmək"
+        },
+        {
+          "click": "[data-syl-save-now]"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "reload": true
+        },
+        {
+          "waitFor": "[data-syllabus-editor]"
+        },
+        {
+          "click": {
+            "sel": ".syl-bottombar__preview",
+            "ring": true
+          }
+        },
+        {
+          "scrollInto": "[data-syl-panel=prev] .syl-preview"
+        },
+        {
+          "scroll": 300
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "scroll": 300
+        }
+      ]
+    },
+    {
+      "id": "send",
+      "say": "«Növbəti» ilə son bölməyə keçin. Burada bütün bəndlər yaşıl olmalıdır. Nəsə çatmırsa, yanındakı «Düzəlt» düyməsi sizi həmin bölməyə aparır.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-syl-nav=next]",
+            "ring": true
+          }
+        },
+        {
+          "scrollInto": "[data-syl-panel=send] .syl-checklist"
+        },
+        {
+          "highlight": {
+            "sel": "[data-syl-panel=send] .syl-checklist",
+            "ms": 3000
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "highlight": {
+            "sel": ".syl-bottombar__progress",
+            "ms": 2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "submit",
+      "say": "Hər şey hazırdırsa, «Sillabusu təsdiqlə» düyməsini basın və açılan pəncərədə bir daha təsdiq edin.",
+      "actions": [
+        {
+          "scrollInto": "[data-syl-panel=send] [data-syl-submit]"
+        },
+        {
+          "click": {
+            "sel": "[data-syl-panel=send] [data-syl-submit]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-syl-modal-confirm]"
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "click": {
+            "sel": "[data-syl-modal-confirm]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "approved",
+      "say": "Hazırda sillabus dərhal, avtomatik təsdiqlənir. İki min iyirmi yeddi — iki min iyirmi səkkizinci tədris ilindən isə sillabusu kafedra müdiri təsdiqləyəcək və düymənin adı «Təsdiqə göndər» olacaq.",
+      "actions": [
+        {
+          "scrollTop": true
+        },
+        {
+          "highlight": {
+            "sel": ".syl-editor__badges",
+            "ms": 3000
+          }
+        },
+        {
+          "card": {
+            "kicker": "Diqqət",
+            "title": "Hazırda: avtomatik təsdiq",
+            "sub": "2027/2028 tədris ilindən: kafedra müdirinin təsdiqi",
+            "bullets": [
+              "İndi: «Təsdiqlə» → sillabus dərhal təsdiqlənir",
+              "2027/2028-dən: «Təsdiqə göndər» → kafedra müdiri baxır",
+              "Müdir düzəliş istəsə, qeyd jurnalda görünəcək"
+            ]
+          }
+        },
+        {
+          "wait": 11000
+        },
+        {
+          "card": null
+        }
+      ],
+      "caption": "Hazırda sillabus dərhal, avtomatik təsdiqlənir. 2027/2028-ci tədris ilindən isə sillabusu kafedra müdiri təsdiqləyəcək və düymənin adı «Təsdiqə göndər» olacaq."
+    },
+    {
+      "id": "list",
+      "say": "Bütün sillabuslarınız kabinetin sol menyusunda, «Sillabuslar» bölməsindədir. Statusu, doldurulma faizi və versiyası burada görünür.",
+      "actions": [
+        {
+          "chapter": "5 · Sillabusa baxmaq"
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=syllabus-list]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-syllabus-list]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "scrollInto": "[data-syllabus-list] tbody tr >> nth=0"
+        },
+        {
+          "highlight": {
+            "sel": "[data-syllabus-list] tbody tr >> nth=0",
+            "ms": 3500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "list-view",
+      "say": "«Bax» düyməsi sillabusu yan paneldə açır. Buradan PDF yükləyə, versiya tarixçəsinə baxa, lazım olsa redaktə edə bilərsiniz.",
+      "actions": [
+        {
+          "hover": {
+            "sel": "[data-syllabus-list] [data-syl-action=pdf] >> nth=0",
+            "ms": 1500
+          },
+          "optional": true
+        },
+        {
+          "click": {
+            "sel": "[data-syllabus-list] [data-syl-action=view] >> nth=0",
+            "ring": true
+          },
+          "optional": true
+        },
+        {
+          "wait": 4500
+        },
+        {
+          "click": "[data-syl-drawer-close]",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "journal-topics",
+      "say": "İndi jurnala qayıdaq. Sarı xəbərdarlıq artıq yoxdur. Sol tərəfdəki «Təqvim planı» sütununda isə sillabusda yazdığınız həftəlik mövzular görünür.",
+      "actions": [
+        {
+          "goto": "/jurnal/"
+        },
+        {
+          "click": "text=Jurnalı aç"
+        },
+        {
+          "scrollInto": ".jd2-topics"
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-topics",
+            "ms": 4000
+          }
+        }
+      ]
+    },
+    {
+      "id": "journal-view",
+      "say": "Sillabusun özünə baxmaq üçün yuxarıdakı «Sillabusa bax» düyməsini basın. Sillabus jurnaldan çıxmadan yan paneldə açılır.",
+      "actions": [
+        {
+          "scrollTop": true
+        },
+        {
+          "click": {
+            "sel": "[data-sylv-open]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-sylv-body]"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "scroll": 350
+        }
+      ]
+    },
+    {
+      "id": "students",
+      "say": "Tələbələr də öz kabinetlərində yalnız bu təsdiqlənmiş versiyanı görür. Qaralamalar və yarımçıq versiyalar onlara göstərilmir.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": "[data-sylv] .sylv__badge",
+            "ms": 2500
+          },
+          "optional": true
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "click": "[data-sylv-close] >> nth=-1",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: sillabusu jurnaldan yaradın, bölmələri doldurun, lazım olsa qaralama kimi saxlayın, sonra təsdiqləyin. Sualınız olsa, müraciət göndərin. Uğurlar!",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Sillabus — 5 addım",
+            "bullets": [
+              "Elektron jurnal → «Sillabus yarat»",
+              "Narıncı nişanlı bölmələri doldurun",
+              "Yarımçıqdırsa: «Qaralama saxla», sonra «Qaralamanı tamamla»",
+              "«Yekun görünüş»ü oxuyun, sonra «Təsdiqlə»",
+              "Baxış: jurnalda «Sillabusa bax» və ya kabinetdə «Sillabuslar»"
+            ]
+          }
+        },
+        {
+          "wait": 12000
+        }
+      ]
+    }
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}"
+}
