@@ -33,7 +33,9 @@ class RecordedPermissionsTests(unittest.TestCase):
         self.assertEqual(len(scenes), 17)
         focused, excel = supplemental_lessons(scenes, records)
         self.assertEqual(focused[0], scenes)
-        self.assertEqual(len(excel[0]), 1)
+        self.assertEqual(len(excel[0]), 2)
+        self.assertTrue(excel[0][1]["after"].endswith("workbook.jpg"))
+        self.assertNotEqual(excel[0][0]["after"], excel[0][1]["after"])
         self.assertEqual(excel[1]["name"], "tutor-schedule-excel")
         self.assertNotIn(excel[0][0]["title"], schedule_titles())
         incomplete = [{**records[0], "scheduleFrames": sorted(frames - {"export"})}]

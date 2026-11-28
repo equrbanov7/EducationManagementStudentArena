@@ -1,6 +1,7 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
+const { captureWorkbook } = require("./tutor_workbook.cjs");
 const steps = require("../scenarios/tutor-schedule-steps.json");
 const expectedFrames = [...new Set(steps.flatMap((step) => [step.before, step.after]))].sort();
 
@@ -175,6 +176,8 @@ async function captureTutorSchedule(p, panel, target, highlight) {
     fs.readFileSync(downloaded).subarray(0, 2).toString() !== "PK"
   )
     throw Error("Missing Excel workbook");
+  await captureWorkbook(downloaded, path.join(fsDir, "workbook.jpg"), p);
+  frames.add("workbook");
   return [...frames].sort();
 }
 module.exports = { captureTutorSchedule, completeTutorCapture };

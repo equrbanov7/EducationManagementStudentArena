@@ -103,9 +103,16 @@
   },
   {
     "title": "Qrup cədvəlini Excel-ə yükləmək",
-    "text": "Seçdiyiniz qrupun son cədvəlini saxlamaq üçün Qrupun cədvəlini yüklə düyməsinə basın. Fayl Excel formatında endirilir.",
+    "text": "Qrupun cədvəlini yüklə düyməsinə basın. Seçdiyiniz həftənin cədvəli Excel faylı kimi endirilir.",
     "before": "export",
     "after": "export",
+    "permission": "faq_export_schedule"
+  },
+  {
+    "title": "Endirilmiş Excel faylında dərsi tapmaq",
+    "text": "Endirilmiş faylı açın. Başlıqda qrupu və həftəni yoxlayın. Cədvəldə fənnin adını, dərs saatını və auditoriyanı görə bilərsiniz.",
+    "before": "workbook",
+    "after": "workbook",
     "permission": "faq_export_schedule"
   }
 ]

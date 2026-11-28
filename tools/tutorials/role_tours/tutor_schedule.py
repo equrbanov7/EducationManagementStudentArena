@@ -43,19 +43,23 @@ def schedule_scenes(record, group):
 
 def supplemental_lessons(editor, records):
     record = next(r for r in records if r["key"] == "schedule-manage" and r.get("ok") and r.get("scheduleEditable"))
-    (step,) = (step for step in schedule_steps() if step.get("permission") == "faq_export_schedule")
-    if not {step["before"], step["after"]}.issubset(record.get("scheduleFrames", ())):
-        raise ValueError("Tyutorun Excel ixracını sınaq qrupunda yenidən çəkin.")
+    steps = [step for step in schedule_steps() if step.get("permission") == "faq_export_schedule"]
+    frames = set(record.get("scheduleFrames", ()))
+    if not steps or any(step[key] not in frames for step in steps for key in ("before", "after")):
+        raise ValueError("Tyutorun Excel ixracını və nəticə vərəqini sınaq qrupunda yenidən çəkin.")
     folder = Path(record.get("frameFolder", record["id"])) / "schedule-detail"
-    export = dict(
-        section="schedule-manage",
-        title=schedule_titles()[0] + " · " + step["title"],
-        guide="section-schedule-manage",
-        scheduleEditable=True,
-        text=step["text"],
-        before=str(folder / (step["before"] + ".jpg")),
-        after=str(folder / (step["after"] + ".jpg")),
-    )
+    export = [
+        dict(
+            section="schedule-manage",
+            title=schedule_titles()[0] + " · " + step["title"],
+            guide="tutor-schedule-excel",
+            scheduleEditable=True,
+            text=step["text"],
+            before=str(folder / (step["before"] + ".jpg")),
+            after=str(folder / (step["after"] + ".jpg")),
+        )
+        for step in steps
+    ]
     common = dict(audience="Tyutor üçün", section="01 Cədvəl idarəetməsi", shortGuide=True)
     focused = dict(
         **common,
@@ -71,4 +75,4 @@ def supplemental_lessons(editor, records):
         title="Tyutor qrupun dərs cədvəlini Excel-ə necə yükləyir?",
         summary="Öz qrupunuzun seçilmiş həftə üzrə cədvəlini Excel faylı kimi endirin.",
     )
-    return [(editor, focused), ([export], excel)]
+    return [(editor, focused), (export, excel)]

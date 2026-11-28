@@ -29,7 +29,7 @@ Təkrar çəkilişi sınaq bazasının təmiz nüsxəsində başladın.
 
 1. `tools/tutorials` qovluğunda `node role_tours/capture.cjs "$LOCAL_BASE" "$SESSIONS" "$CAPTURES" tutor` işlədin.
 2. Reponun kökündə `python -m tools.tutorials.role_tours.render "$CAPTURES" "$VOICE_CACHE" --roles tutor` işlədin.
-3. `tools/tutorials/out` daxilində üç master yaranır. `tour-tutor` tam kabineti və cədvəlin 17 redaktə addımını göstərir. `tutor-schedule-editor` eyni addımları sıfırdan başlayan vaxtlarla təqdim edir. `tutor-schedule-excel` ayrıca ixrac əməliyyatını göstərir. Hər master öz MP4, SRT, VTT və fəsil metadata fayllarını saxlayır. Excel videosunun yayımı `faq_export_schedule` icazəsinə bağlıdır.
+3. `tools/tutorials/out` daxilində üç master yaranır. `tour-tutor` tam kabineti və cədvəlin 17 redaktə addımını göstərir. `tutor-schedule-editor` eyni addımları sıfırdan başlayan vaxtlarla təqdim edir. `tutor-schedule-excel` faylın endirilməsini və endirilmiş cədvəlin ilk vərəqini ayrı fəsillərdə göstərir. Vərəqin çəkilişi üçün LibreOffice (soffice) və Poppler (pdftotext, pdftoppm) tələb olunur. Hər master öz MP4, SRT, VTT və fəsil metadata fayllarını saxlayır. Excel videosunun yayımı `faq_export_schedule` icazəsinə bağlıdır.
 
 ## İşlətmə
 
