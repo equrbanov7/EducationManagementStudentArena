@@ -1,0 +1,103 @@
+{
+  "name": "03-02-midterm-yekun",
+  "section": "03 Elektron jurnal",
+  "order": "03.02",
+  "audience": "Müəllim üçün",
+  "title": "Midterm balı və yekun qiymət",
+  "summary": "Müəllim üçün: jurnalın «Midterm» tabı (0–30, İmtahan Mərkəzinin açdığı pəncərə, son tarix), balın yazılması və «Yekun qiymət» tabında semestr balının (davamiyyət, midterm, aktivlik) hesablanması.",
+  "start": "/jurnal/e25c70d1-7532-4b9a-a460-2776b82d9fff/",
+  "user": "video.muellim",
+  "hide": ["#ai-fab", "#ai-bot-btn"],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Bu videoda elektron jurnalda midterm balının necə yazıldığını və yekun qiymətin necə hesablandığını göstərəcəyik.",
+      "actions": [
+        { "card": { "kicker": "Elektron jurnal · müəllim üçün", "title": "Midterm və yekun qiymət", "sub": "Jurnal → «Midterm» və «Yekun qiymət» tabları" } },
+        { "wait": 7500 },
+        { "card": null }
+      ]
+    },
+    {
+      "id": "tab",
+      "say": "Jurnalda «Midterm» tabını açın. Midterm aralıq imtahandır və sıfırdan otuza qədər qiymətləndirilir.",
+      "actions": [
+        { "chapter": "1 · Midterm" },
+        { "click": { "sel": "#jd-tab-kollokvium", "ring": true } },
+        { "wait": 1800 }
+      ]
+    },
+    {
+      "id": "window",
+      "say": "Balı yazmaq üçün vaxt aralığını İmtahan Mərkəzi açır. Pəncərə açıq olanda yuxarıda son tarix yazılır, sütunda isə «Açıq» nişanı görünür. Bu müddətdə balı yazıb dəyişə bilərsiniz. Pəncərə bağlananda bal kilidlənir, boş qalan bal isə sıfır sayılır.",
+      "actions": [
+        { "highlight": { "sel": "text=/Midterm balını/ >> nth=0", "ms": 3500 }, "optional": true },
+        { "wait": 3000 },
+        { "highlight": { "sel": "th:has-text('Midterm') >> nth=0", "ms": 3500 }, "optional": true },
+        { "wait": 3500 }
+      ]
+    },
+    {
+      "id": "scores",
+      "say": "Hər tələbənin xanasını açıb balı seçin.",
+      "actions": [
+        { "click": { "sel": "tr:has-text('Həsənli Tural') .bootstrap-single-select__toggle", "ring": true } },
+        { "wait": 600 },
+        { "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:text-is('24'), .bootstrap-single-select__menu.show .bootstrap-single-select__option >> nth=25" },
+        { "wait": 500 },
+        { "click": "tr:has-text('Məmmədova Aysel') .bootstrap-single-select__toggle" },
+        { "wait": 500 },
+        { "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option >> nth=28" },
+        { "wait": 500 },
+        { "click": "tr:has-text('Quliyeva Nərmin') .bootstrap-single-select__toggle" },
+        { "wait": 500 },
+        { "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option >> nth=19" },
+        { "wait": 800 }
+      ]
+    },
+    {
+      "id": "save",
+      "say": "Sonda «Yadda saxla» basın.",
+      "actions": [
+        { "scrollInto": "button:has-text('Yadda saxla') >> nth=0" },
+        { "click": { "sel": "button:has-text('Yadda saxla') >> nth=0", "ring": true } },
+        { "wait": 2000 }
+      ]
+    },
+    {
+      "id": "final",
+      "say": "«Yekun qiymət» tabı semestr balını özü hesablayır. Burada keçirilmiş və buraxılan saatlar, qayıb faizi, davamiyyət on baldan, midterm otuzdan və seminar aktivliyi on baldan görünür. Cəmi «İmtahana qədər bal» sütunundadır, ən çoxu əlli bal.",
+      "actions": [
+        { "chapter": "2 · Yekun qiymət" },
+        { "scrollTop": true },
+        { "click": { "sel": "#jd-tab-yekun", "ring": true } },
+        { "wait": 2000 },
+        { "highlight": { "sel": "th:has-text('DAVAMİYYƏT') >> nth=0", "ms": 2000 }, "optional": true },
+        { "wait": 1500 },
+        { "highlight": { "sel": "th:has-text('MIDTERM'), th:has-text('Midterm') >> nth=0", "ms": 2000 }, "optional": true },
+        { "wait": 1500 },
+        { "highlight": { "sel": "th:has-text('İMTAHANA QƏDƏR') >> nth=0", "ms": 3000 }, "optional": true },
+        { "wait": 2000 }
+      ]
+    },
+    {
+      "id": "exam",
+      "say": "Qalan əlli bal yekun imtahandan gəlir: onu İmtahan Mərkəzi yazır və yekun qiymət yüz bal üzərindən çıxır. Qayıb limiti keçən tələbə imtahana buraxılmır, bu da cədvəldə qırmızı ilə göstərilir.",
+      "actions": [
+        { "scrollInto": "text=/Limit keçib/ >> nth=0" },
+        { "highlight": { "sel": "text=/Limit keçib/ >> nth=0", "ms": 3000 }, "optional": true },
+        { "wait": 3000 }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: midterm balını İmtahan Mərkəzinin açdığı pəncərədə, son tarixə qədər yazın. Semestr balı «Yekun qiymət» tabında avtomatik hesablanır, imtahan balını isə İmtahan Mərkəzi əlavə edir.",
+      "actions": [
+        { "chapter": "" },
+        { "card": { "kicker": "Xülasə", "title": "Midterm və yekun", "bullets": ["Midterm: 0–30, yalnız açıq pəncərədə", "Son tarixdən sonra bal kilidlənir; boş = 0", "Semestr balı: davamiyyət 10 + midterm 30 + aktivlik 10 = 50", "Yekun imtahan 50 — İmtahan Mərkəzi yazır", "Qayıb limiti keçən — imtahana buraxılmır"] } },
+        { "wait": 11000 }
+      ]
+    }
+  ]
+}

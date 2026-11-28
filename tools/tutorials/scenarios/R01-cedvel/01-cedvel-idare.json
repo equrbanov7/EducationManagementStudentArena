@@ -1,0 +1,472 @@
+{
+  "name": "R01-01-cedvel-idare",
+  "section": "01 Cədvəl idarəetməsi",
+  "order": "01.01",
+  "audience": "RİM üçün",
+  "title": "Cədvələ dərs qoymaq, yerini dəyişmək və toqquşmalar",
+  "summary": "RİM üçün: qrupun həftəlik cədvəli, boş xanaya dərs qoymaq, dərsi sürüşdürüb köçürmək, toqquşma və məcburi dəyişiklik, «Yenidən yerləşdirilməli» siyahısı, müəllim cədvəli.",
+  "start": "/accounts/profile/",
+  "user": "video.rim",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "privacy": {
+    "selectors": [
+      ".bootstrap-single-select__menu--searchable .bootstrap-single-select__option"
+    ],
+    "allow": [
+      "Həsənova Leyla",
+      "Leyla Həsənova",
+      "Quliyev Samir",
+      "Samir Quliyev",
+      "Demo-24",
+      "Seçilməyib",
+      "Seçin",
+      "QKU-17",
+      "QKU-64"
+    ]
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Bu videoda cədvəl idarəetməsini göstərəcəyik: qrupun cədvəlinə dərs qoymaq, dərsin yerini dəyişmək və toqquşma olanda nə etmək lazım olduğunu.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "RİM üçün · Cədvəl idarəetməsi",
+            "title": "Cədvələ dərs qoymaq və toqquşmalar",
+            "sub": "Kabinet → «Dərs və cədvəl» → «Cədvəl idarəetməsi»"
+          }
+        },
+        {
+          "wait": 8500
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "say": "Kabinetin sol menyusunda «Dərs və cədvəl» qrupundan «Cədvəl idarəetməsi»ni açın. Yuxarıda cədvəldəki dərslərin, boş xanaların və yenidən yerləşdirilməli dərslərin sayı görünür.",
+      "actions": [
+        {
+          "chapter": "1 · Qrupu seçmək"
+        },
+        {
+          "click": {
+            "sel": ".sidebar-group summary:has-text('Dərs və cədvəl')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=schedule-manage]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "select[name=sm_group]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "highlight": {
+            "sel": ".ems-kpis, [class*=kpi] >> nth=0",
+            "ms": 3000
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "group",
+      "say": "Tədris ilini, semestri və görünüşü seçin, sonra qrupu tapın. Siyahıda axtarış var: qrupun adını yazmağa başlayın.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".bootstrap-single-select:has(select[name=sm_group]) .bootstrap-single-select__toggle",
+            "ring": true
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "type": {
+            "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+            "text": "Demo",
+            "delay": 90
+          }
+        },
+        {
+          "wait": 800
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Demo-24')"
+        },
+        {
+          "waitFor": "[data-sedit-drop]"
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "id": "grid",
+      "say": "Bu, qrupun həftəlik cədvəlidir. Mühazirə, məşğələ və laboratoriya ayrı rənglə göstərilir. Üst və alt həftə arasında yuxarıdakı düymə ilə keçmək olar.",
+      "actions": [
+        {
+          "scrollInto": "[data-sedit-drop][data-weekday='1'][data-time-slot='11:50|13:20']"
+        },
+        {
+          "highlight": {
+            "sel": "[data-sedit-slot] >> nth=0",
+            "ms": 2500
+          }
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "highlight": {
+            "sel": "text=Gələn həftə",
+            "ms": 2500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "new",
+      "say": "Dərs qoymaq üçün boş xanadakı artı işarəsinə basın. Pəncərədə əvvəlcə müəllimi seçin. Fənn siyahısı onun dərs yükünə görə süzülür.",
+      "actions": [
+        {
+          "chapter": "2 · Boş xanaya dərs qoymaq"
+        },
+        {
+          "click": {
+            "sel": "[data-sedit-new][data-weekday='3'][data-time-slot='13:35|15:05']",
+            "ring": true
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": ".bootstrap-single-select:has(select[name=instructor_id]) .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "type": {
+            "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+            "text": "Həsənova L",
+            "delay": 80
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Həsənova Leyla')"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": ".bootstrap-single-select:has(select[name=subject_id]) .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Verilənlərin')"
+        },
+        {
+          "wait": 600
+        }
+      ]
+    },
+    {
+      "id": "kind",
+      "say": "Dərs növünü və həftəni seçin: hər həftə, yalnız üst və ya yalnız alt həftə. Gün və saat kliklədiyiniz xanadan gəlir. Aşağıda sistem dərhal yoxlayır: toqquşma yoxdursa, yaşıl yazı çıxır.",
+      "actions": [
+        {
+          "click": ".bootstrap-single-select:has(select[name=slot_kind]) .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option >> nth=1"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "highlight": {
+            "sel": ".bootstrap-single-select:has(select[name=week_type])",
+            "ms": 2500
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "scrollInto": "[data-sedit-verdict]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-sedit-verdict]",
+            "ms": 3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "say": "«Cədvələ yaz» və təsdiq pəncərəsində «Təsdiqlə» basın. Dərs cədvələ düşür, müəllimə və qrupun tələbələrinə bildiriş gedir.",
+      "actions": [
+        {
+          "click": {
+            "sel": "button:has-text('Cədvələ yaz') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": {
+            "sel": "[data-sedit-confirm-ok]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "scrollInto": "[data-sedit-slot][data-weekday='3']"
+        },
+        {
+          "highlight": {
+            "sel": "[data-sedit-slot][data-weekday='3']",
+            "ms": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "drag",
+      "say": "Dərsin yerini dəyişmək üçün kartı sürüşdürüb başqa xanaya buraxın. Cümə axşamının seminarını bazar ertəsinin ikinci dərs saatına aparaq.",
+      "actions": [
+        {
+          "chapter": "3 · Yerini dəyişmək və toqquşma"
+        },
+        {
+          "scrollInto": "[data-sedit-drop][data-weekday='1'][data-time-slot='11:50|13:20']"
+        },
+        {
+          "drag": {
+            "from": "[data-sedit-slot][data-weekday='4']",
+            "to": "[data-sedit-drop][data-weekday='1'][data-time-slot='10:10|11:40']",
+            "ms": 1500
+          }
+        },
+        {
+          "waitFor": "[data-sedit-move-confirm]"
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "conflict",
+      "say": "Sistem toqquşmanı göstərir: qrupun həmin saatda başqa dərsi var. Yenə də köçürmək lazımdırsa, səbəb yazın. Toqquşan dərs silinmir, «Yenidən yerləşdirilməli» siyahısına düşür.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": "[data-sedit-move-conflicts]",
+            "ms": 3000
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "type": {
+            "sel": "[data-sedit-move-reason]",
+            "text": "Müəllimin xahişi ilə dərs günü dəyişdirilir",
+            "delay": 25
+          }
+        },
+        {
+          "click": {
+            "sel": "[data-sedit-move-confirm]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "id": "parked",
+      "say": "Yerindən çıxan dərs indi bu siyahıdadır. «Boş yer təklif et» basın: sistem həm müəllim, həm də qrup üçün boş olan vaxtları göstərir. Birini seçin, dərs ora yerləşir.",
+      "actions": [
+        {
+          "scrollTop": true
+        },
+        {
+          "click": {
+            "sel": "button:has-text('Yenidən yerləşdirilməli') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": {
+            "sel": "button:has-text('Boş yer təklif et') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "click": {
+            "sel": "[data-sedit-parked-suggest] button >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "teacher",
+      "say": "Müəllimin cədvəlinə baxmaq üçün görünüşü «Müəllim cədvəli» edin və müəllimi seçin. Burada da dərs qoymaq və yerini dəyişmək olar.",
+      "actions": [
+        {
+          "chapter": "4 · Müəllim cədvəli"
+        },
+        {
+          "click": {
+            "sel": ".bootstrap-single-select:has(select[name=sm_view]) .bootstrap-single-select__toggle",
+            "ring": true
+          }
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Müəllim cədvəli')"
+        },
+        {
+          "waitFor": "select[name=sm_teacher]"
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "click": ".bootstrap-single-select:has(select[name=sm_teacher]) .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "type": {
+            "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+            "text": "Leyla Həs",
+            "delay": 80
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Həsənova')"
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "scrollInto": "[data-sedit-drop][data-weekday='1'][data-time-slot='11:50|13:20']"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "remove",
+      "say": "Dərsi cədvəldən çıxarmaq üçün karta basın və pəncərənin altındakı «Dərsi cədvəldən çıxar» düyməsini işlədin. Jurnalda yazılmış dərslərə bu toxunmur.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-sedit-slot] >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "scrollInto": "[data-sedit-delete]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-sedit-delete]",
+            "ms": 3000
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "click": "button:has-text('Ləğv et') >> nth=0",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: qrupu seçin, boş xanaya dərs qoyun, lazım olsa kartı sürüşdürün. Toqquşma varsa sistem əvvəlcədən xəbər verir, yerindən çıxan dərs isə itmir.",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Cədvəl idarəetməsi",
+            "bullets": [
+              "Qrupu seçin → boş xanada «+»",
+              "Müəllim → fənn → növ → həftə → «Cədvələ yaz»",
+              "Yerini dəyişmək: kartı sürüşdürün",
+              "Toqquşmada səbəb yazın — toqquşan dərs «Yenidən yerləşdirilməli»yə düşür",
+              "Müəllim cədvəli: görünüş → «Müəllim cədvəli»"
+            ]
+          }
+        },
+        {
+          "wait": 11000
+        }
+      ]
+    }
+  ]
+}

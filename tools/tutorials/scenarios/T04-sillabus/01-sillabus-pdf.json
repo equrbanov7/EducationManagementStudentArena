@@ -1,0 +1,133 @@
+{
+  "name": "T04-01-sillabus-pdf",
+  "section": "04 Sillabus",
+  "order": "04.01",
+  "audience": "Tələbə üçün",
+  "user": "video.telebe1",
+  "title": "Təsdiqlənmiş sillabusu oxumaq və PDF-ni yükləmək",
+  "summary": "Fənlərim kartındakı təsdiqlənmiş sillabusu tapın, elektron jurnalda eyni versiyanı oxuyun və PDF faylını yükləyin.",
+  "start": "/accounts/profile/?section=my-subjects",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "steps": [
+    {
+      "id": "subjects",
+      "say": "«Fənlərim» bölməsində fənnin kartını tapın. «Sillabus, təsdiqlənmiş» keçidi həmin fənnin təsdiq edilmiş sillabusunu göstərir.",
+      "actions": [
+        {
+          "scrollInto": "a.msx-link:has-text(\"Sillabus\")"
+        },
+        {
+          "highlight": {
+            "sel": "a.msx-link:has-text(\"Sillabus\")",
+            "ms": 4300,
+            "hold": 1600
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "journal",
+      "say": "Sillabusu kabinetdən çıxmadan oxumaq üçün «Elektron jurnal»a keçin və fənnin adına basın. Burada «Sillabusa bax» düyməsini seçin.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=my-journal]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "a.sjx-card:has-text(\"İnformatika\")"
+        },
+        {
+          "click": {
+            "sel": "a.sjx-card:has-text(\"İnformatika\")",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "button[data-sylv-open]"
+        },
+        {
+          "highlight": {
+            "sel": "button[data-sylv-open]",
+            "ms": 2500,
+            "hold": 1600
+          }
+        },
+        {
+          "click": {
+            "sel": "button[data-sylv-open]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".sylv__panel [data-sylv-name]"
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "read",
+      "say": "Açılan pəncərədə fənnin adını, təsdiq vəziyyətini və versiyanı yoxlayın. Həftəlik mövzular və qiymətləndirmə qaydası da bu sənəddədir.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": ".sylv__panel [data-sylv-name]",
+            "ms": 2200,
+            "hold": 1600
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".sylv__note",
+            "ms": 2500,
+            "hold": 1600
+          }
+        },
+        {
+          "scrollInto": ".sylv-block:has-text(\"Həftəlik mövzular\")"
+        },
+        {
+          "highlight": {
+            "sel": ".sylv-block:has-text(\"Həftəlik mövzular\")",
+            "ms": 3400,
+            "hold": 1600
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "file",
+      "say": "Faylı saxlamaq üçün «PDF yüklə» düyməsini basın. Ekranda indi endirdiyimiz PDF-in ilk səhifəsi görünür. Fənnin adı və versiyası oxuduğumuz sillabusla eynidir.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": ".sylv__pdf",
+            "ms": 2900,
+            "hold": 1600
+          }
+        },
+        {
+          "wait": 1300
+        },
+        {
+          "click": {
+            "sel": ".sylv__pdf",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1800
+        }
+      ],
+      "gap": 0.6
+    }
+  ],
+  "recordingNotes": "Nümunə tələbənin fənnində təsdiqlənmiş sillabus olmalıdır. Son kadr kliklə endirilən PDF-in birinci səhifəsinin real renderidir.",
+  "downloadPreview": true
+}

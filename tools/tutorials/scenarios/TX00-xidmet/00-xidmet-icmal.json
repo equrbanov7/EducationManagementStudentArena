@@ -1,0 +1,193 @@
+{
+ "name": "TX00-00-xidmet-icmal",
+ "section": "00 Tələbə xidmətləri",
+ "order": "00.01",
+ "audience": "Tələbə xidmətləri üçün",
+ "title": "Tələbə xidmətləri kabineti",
+ "summary": "Tələbə xidmətləri üçün: tələbə qəbulu (ATİS / Excel), tələbə reyestri və kart, hərəkət əmrləri (dondurma, bərpa, xaric, qrup dəyişmə), qruplar, sənəd yoxlaması və transkript.",
+ "start": "/accounts/profile/",
+ "user": "video.xidmet",
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+ "privacy": {
+  "selectors": [
+   "tbody tr"
+  ],
+  "allow": [
+   "video.",
+   "Demo",
+   "Leyla Həsənova",
+   "Həsənova Leyla",
+   "Samir Quliyev",
+   "Quliyev Samir",
+   "Həsənli Tural",
+   "Məmmədova Aysel",
+   "Quliyeva Nərmin",
+   "Rahimov",
+   "İsmayılova Günay",
+   "Əliyev Murad",
+   "Seçin",
+   "Hamısı",
+   "Demo",
+   "Nigar Demoyeva",
+   "2026/2027",
+   "Payız"
+  ]
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Bu videoda Tələbə xidmətləri mərkəzinin kabinetini göstərəcəyik: yeni tələbələrin qəbulu, tələbə reyestri, hərəkət əmrləri və sənədlər.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "Tələbə xidmətləri üçün · Rol icmalı",
+      "title": "Tələbə xidmətləri kabineti",
+      "sub": "Qəbul, tələbə kartı, hərəkət əmrləri və sənədlər",
+      "toc": [
+       "Tələbə qəbulu — fayldan toplu",
+       "Tələbə reyestri və kart",
+       "Hərəkət əmrləri: dondur, bərpa, xaric",
+       "Qrupların tələbə siyahısı",
+       "Sənəd yoxlaması",
+       "Rəsmi transkript"
+      ],
+      "tocTitle": "Əsas məsuliyyətlər"
+     }
+    },
+    {
+     "wait": 13000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "admission",
+   "say": "«Tələbə qəbulu»nda yeni qəbul olunan tələbələri ATİS və ya Excel faylından toplu yükləyirsiniz. Əvvəl yoxlama göstərilir: qrup, ixtisas və təkrar hesablar. Hər şey düzdürsə «Tətbiq et» basılır, hesablar və qruplar yaranır; ilk giriş parolları faylla verilir.",
+   "actions": [
+    {
+     "chapter": "1 · Tələbə qəbulu"
+    },
+    {
+     "nav": {
+      "group": "Tələbə və heyət",
+      "section": "student-admission"
+     }
+    }
+   ]
+  },
+  {
+   "id": "registry",
+   "say": "«Tələbə reyestri» bütün tələbələrin siyahısıdır: ixtisas, qrup, kurs, forma, maliyyələşmə və status. Yuxarıdakı kartlar oxuyanları, məzuniyyətdə olanları və arxivdəkiləri sayır. Sətirdəki «Kart» tələbənin tam məlumatını və hərəkət tarixçəsini açır.",
+   "actions": [
+    {
+     "chapter": "2 · Tələbə reyestri"
+    },
+    {
+     "nav": {
+      "group": "Tələbə və heyət",
+      "section": "student-registry"
+     }
+    }
+   ]
+  },
+  {
+   "id": "order",
+   "say": "«Hərəkət əmri» düyməsi ilə rəsmi əmr yazırsınız: qrup dəyişmə, akademik məzuniyyət, bərpa və xaric. Əmrin nömrəsi və tarixi məcburidir. Bərpa zamanı tələbənin qayıdacağı qrup seçilir.",
+   "actions": [
+    {
+     "hover": {
+      "sel": "button:has-text('Hərəkət əmri') >> nth=0, [data-sr-move] >> nth=0",
+      "ms": 2500
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "groups",
+   "say": "Eyni əməliyyatları «Qruplar» bölməsində qrupun «Tələbələr» siyahısından da edə bilərsiniz: dondur, bərpa et, uzaqlaşdır, qrupu dəyiş.",
+   "actions": [
+    {
+     "chapter": "3 · Qruplar"
+    },
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "groups-registry",
+      "wait": 3000
+     }
+    }
+   ]
+  },
+  {
+   "id": "docs",
+   "say": "«Sənəd yoxlaması» bölməsində kodu axtarın. Siyahıdakı kodun üzərinə basanda sənədin qüvvədə olub-olmadığını görə bilərsiniz.",
+   "actions": [
+    {
+     "chapter": "4 · Sənədlər"
+    },
+    {
+     "goto": "/sened-yoxlamasi/"
+    },
+    {
+     "highlight": {
+      "sel": "#dvs-q",
+      "ms": 2400
+     }
+    }
+   ]
+  },
+  {
+   "id": "transcript",
+   "say": "Rəsmi möhürlü transkript tələbənin müraciəti əsasında verilir: tələbə kabinetdə «Transkript sorğusu göndər» basır, sorğu sizə gəlir və adətən üç iş günü ərzində hazırlanır.",
+   "actions": [
+    {
+     "switchUser": {
+      "user": "video.telebe1",
+      "goto": "/accounts/profile/?section=my-results"
+     }
+    },
+    {
+     "highlight": {
+      "sel": "a:has-text('Transkript sorğusu göndər')",
+      "ms": 2600
+     }
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "say": "Bu qədər! Tələbə hərəkətinin ətraflı videosu da kitabxanadadır. Uğurlar!",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "Tələbə xidmətləri kabineti",
+      "bullets": [
+       "Tələbə qəbulu — yoxla, «Tətbiq et»",
+       "Tələbə reyestri — kart, tarixçə, əmr",
+       "Dondur / bərpa / xaric — əmr nömrəsi və tarixi",
+       "Qruplar — «Tələbələr» siyahısı",
+       "Sənəd yoxlaması"
+      ]
+     }
+    },
+    {
+     "wait": 8000
+    }
+   ]
+  }
+ ],
+ "users": [
+  "video.telebe1"
+ ]
+}

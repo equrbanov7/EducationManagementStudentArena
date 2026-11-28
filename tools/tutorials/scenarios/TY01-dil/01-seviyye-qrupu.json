@@ -1,0 +1,211 @@
+{
+  "name": "TY01-01-dil-seviyye-qrupu",
+  "section": "01 Xarici dil səviyyə qrupları",
+  "order": "01.01",
+  "title": "Tələbəni dil səviyyə qrupuna əlavə etmək və siyahını yoxlamaq",
+  "summary": "Tyutor öz əhatəsindəki 123 qrupundan tələbəni dil səviyyə qrupuna əlavə edir. Müəllim öz səviyyə qrupunun siyahısını oxuyur.",
+  "user": "video.seviyye",
+  "users": [
+    "video.dilmuellim"
+  ],
+  "audience": "Tyutor üçün",
+  "start": "/jurnal/seviyye/",
+  "recordingNotes": "Yalnız sintetik təşkilatda 123 akademik qrupu, səlahiyyət dairəsi həmin qrupu əhatə edən tyutor, İngilis dili B1 səviyyə qrupu və həmin qrupun müəllimi. Tələbə ilk addımda bu səviyyəyə yerləşdirilməmiş olmalıdır.",
+  "steps": [
+    {
+      "id": "group",
+      "say": "Tyutor kabinetindən «Xarici dil səviyyə qrupları»nı açın. Kartda fənni, kafedranı və müəllimi yoxlayın. Uyğun qrupda «İdarə et» düyməsini basın.",
+      "actions": [
+        {
+          "scrollInto": ".lc-cohort"
+        },
+        {
+          "highlight": {
+            "sel": ".lc-cohort",
+            "ms": 3300,
+            "hold": 1500
+          }
+        },
+        {
+          "wait": 2700
+        },
+        {
+          "click": {
+            "sel": "[data-lc-manage]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#lc-students-title"
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "search",
+      "say": "«Tələbə əlavə et» hissəsində tələbənin adını və ya əsas qrupunu yazın. Nümunədə yüz iyirmi üç nömrəli qrupu axtarırıq. Tələbənin adına basın.",
+      "actions": [
+        {
+          "scrollInto": ".lc-search"
+        },
+        {
+          "fill": {
+            "sel": ".lc-search input",
+            "text": "123"
+          }
+        },
+        {
+          "click": {
+            "sel": ".lc-search button",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".lc-candidate"
+        },
+        {
+          "scrollInto": ".lc-candidate"
+        },
+        {
+          "highlight": {
+            "sel": ".lc-candidate summary",
+            "ms": 2300,
+            "hold": 1500
+          }
+        },
+        {
+          "click": {
+            "sel": ".lc-candidate summary",
+            "ring": true
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "place",
+      "say": "Açılan formada yerləşdirmə səbəbini yazın. Əvvəlki səviyyədən keçid göstərilirsə onu da yoxlayıb təsdiqləyin. Sonra səviyyəyə əlavə etmə düyməsini basın.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": ".lc-candidate form",
+            "ms": 2000,
+            "hold": 1500
+          }
+        },
+        {
+          "fill": {
+            "sel": ".lc-candidate input[name=reason]",
+            "text": "Yerləşdirmə qiymətləndirməsinin nəticəsinə əsasən."
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".lc-candidate button[type=submit]",
+            "ms": 1900,
+            "hold": 1500
+          }
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "click": {
+            "sel": ".lc-candidate button[type=submit]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "th.lcd-student"
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "history",
+      "say": "Tələbə səviyyə siyahısına əlavə edildi. Əsas qrupu yenə yüz iyirmi üçdür. «Yerləşdirmə tarixçəsi»ndə əməliyyat və yazdığınız səbəb görünür.",
+      "actions": [
+        {
+          "scrollInto": "th.lcd-student"
+        },
+        {
+          "highlight": {
+            "sel": ".lcd-table-card",
+            "ms": 3000,
+            "hold": 1500
+          }
+        },
+        {
+          "scrollInto": "details.lc-history"
+        },
+        {
+          "click": {
+            "sel": "details.lc-history summary",
+            "ring": true
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".lc-history table",
+            "ms": 3200,
+            "hold": 1500
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "teacher",
+      "say": "İndi bu qrupun müəlliminin kabinetinə baxaq. Müəllim «Siyahıya bax» düyməsini seçir. Tələbəni və onun əsas qrupunu görür. Tərkibi dəyişmək isə səlahiyyətli heyətin işidir.",
+      "actions": [
+        {
+          "switchUser": {
+            "user": "video.dilmuellim",
+            "goto": "/jurnal/seviyye/"
+          }
+        },
+        {
+          "scrollInto": ".lc-cohort"
+        },
+        {
+          "highlight": {
+            "sel": ".lc-cohort a:has-text(\"Siyahıya bax\")",
+            "ms": 2500,
+            "hold": 1500
+          }
+        },
+        {
+          "click": {
+            "sel": ".lc-cohort a:has-text(\"Siyahıya bax\")",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "th.lcd-student"
+        },
+        {
+          "scrollInto": "th.lcd-student"
+        },
+        {
+          "highlight": {
+            "sel": "p.lc-hint[role=status]",
+            "ms": 2300,
+            "hold": 1500
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".lcd-table-card",
+            "ms": 2600,
+            "hold": 1500
+          }
+        }
+      ],
+      "gap": 0.6
+    }
+  ],
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ]
+}

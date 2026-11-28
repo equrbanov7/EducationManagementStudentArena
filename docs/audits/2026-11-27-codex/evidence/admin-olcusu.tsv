@@ -1,0 +1,4 @@
+Mərhələ	Rol sayı	HTTP	SQL	Müddət ms	Çox təkrarlanan SQL sinifləri
+baseline	176	200	253	7618.8	"[[""organizations_organization → par PK"", 205], [""organizations_orgunit → par PK"", 28], [""SELECT set → digər"", 6], [""organizations_membership → digər"", 5], [""SELECT cur → digər"", 2]]"
+120 additional roles	296	200	366	3721.4	"[[""organizations_organization → par PK"", 325], [""organizations_orgunit → par PK"", 28], [""SELECT set → digər"", 4], [""organizations_membership → digər"", 4], [""django_session → par PK"", 1]]"
+repeat	296	200	366	7000.7	"[[""organizations_organization → par PK"", 325], [""organizations_orgunit → par PK"", 28], [""SELECT set → digər"", 4], [""organizations_membership → digər"", 4], [""django_session → par PK"", 1]]"

@@ -1,0 +1,73 @@
+Səth	Rol	Təşkilatda üzvlük	Təşkilatda enrollment	Təşkilatda lesson mark	Cəhd	HTTP	Müddət ms	SQL	Bayt	CSV sətirləri	İstənən panel HTML-də
+org-members	org_owner	14	36	504	1	200	1097.44	26	192857		True
+org-members	org_owner	14	36	504	2	200	162.21	18	192857		True
+org-members	org_owner	14	36	504	3	200	121.94	18	192857		True
+org-members	org_owner	14	36	504	4	200	70.37	18	192857		True
+members.csv	org_owner	14	36	504	1	200	57.62	10	1872	14	
+members.csv	org_owner	14	36	504	2	200	21.79	9	1872	14	
+members.csv	org_owner	14	36	504	3	200	16.34	9	1872	14	
+members.csv	org_owner	14	36	504	4	200	46.43	9	1872	14	
+profile badges	org_owner	14	36	504	1	200	59.53	12	172		
+profile badges	org_owner	14	36	504	2	200	19.53	11	172		
+profile badges	org_owner	14	36	504	3	200	14.86	11	172		
+profile badges	org_owner	14	36	504	4	200	13.78	11	172		
+teacher journal list	teacher	14	36	504	1	200	441.15	20	55121		
+teacher journal list	teacher	14	36	504	2	200	307.59	16	55121		
+teacher journal list	teacher	14	36	504	3	200	203.18	16	55121		
+teacher journal list	teacher	14	36	504	4	200	347.53	16	55121		
+journal detail	teacher	14	36	504	1	200	493.93	52	143515		
+journal detail	teacher	14	36	504	2	200	240.37	47	143515		
+journal detail	teacher	14	36	504	3	200	272.23	47	143515		
+journal detail	teacher	14	36	504	4	200	174.67	47	143515		
+review-results	teacher	14	36	504	1	200	117.8	24	92332		True
+review-results	teacher	14	36	504	2	200	58.15	19	92332		True
+review-results	teacher	14	36	504	3	200	64.67	19	92332		True
+review-results	teacher	14	36	504	4	200	80.36	19	92332		True
+lessons-log	org_owner	14	36	504	1	200	147.27	35	193258		True
+lessons-log	org_owner	14	36	504	2	200	101.92	19	193258		True
+lessons-log	org_owner	14	36	504	3	200	70.18	19	193258		True
+lessons-log	org_owner	14	36	504	4	200	74.19	19	193258		True
+assigned-exams	student	14	36	504	1	200	164.02	39	85090		True
+assigned-exams	student	14	36	504	2	200	78.61	23	85090		True
+assigned-exams	student	14	36	504	3	200	124.39	23	85090		True
+assigned-exams	student	14	36	504	4	200	68.5	23	85090		True
+assigned-courses	student	14	36	504	1	200	73.06	16	76149		True
+assigned-courses	student	14	36	504	2	200	42.62	15	76149		True
+assigned-courses	student	14	36	504	3	200	36.1	15	76149		True
+assigned-courses	student	14	36	504	4	200	30.44	15	76149		True
+org-members	org_owner	1002	3012	10504	1	200	4236.96	26	226561		True
+org-members	org_owner	1002	3012	10504	2	200	1213.0	18	226561		True
+org-members	org_owner	1002	3012	10504	3	200	338.05	18	226561		True
+org-members	org_owner	1002	3012	10504	4	200	1188.79	18	226561		True
+members.csv	org_owner	1002	3012	10504	1	200	1022.56	10	129327	1002	
+members.csv	org_owner	1002	3012	10504	2	200	572.7	9	129327	1002	
+members.csv	org_owner	1002	3012	10504	3	200	296.65	9	129327	1002	
+members.csv	org_owner	1002	3012	10504	4	200	331.79	9	129327	1002	
+profile badges	org_owner	1002	3012	10504	1	200	25.5	12	172		
+profile badges	org_owner	1002	3012	10504	2	200	16.32	11	172		
+profile badges	org_owner	1002	3012	10504	3	200	30.61	11	172		
+profile badges	org_owner	1002	3012	10504	4	200	22.33	11	172		
+teacher journal list	teacher	1002	3012	10504	1	200	1642.38	20	55121		
+teacher journal list	teacher	1002	3012	10504	2	200	777.61	16	55121		
+teacher journal list	teacher	1002	3012	10504	3	200	2465.61	16	55121		
+teacher journal list	teacher	1002	3012	10504	4	200	454.21	16	55121		
+journal detail	teacher	1002	3012	10504	1	200	2816.21	48	143515		
+journal detail	teacher	1002	3012	10504	2	200	1794.36	47	143515		
+journal detail	teacher	1002	3012	10504	3	200	1072.07	47	143515		
+journal detail	teacher	1002	3012	10504	4	200	1726.93	47	143515		
+review-results	teacher	1002	3012	10504	1	200	3881.17	24	94838		True
+review-results	teacher	1002	3012	10504	2	200	780.31	19	94838		True
+review-results	teacher	1002	3012	10504	3	200	374.72	19	94838		True
+review-results	teacher	1002	3012	10504	4	200	227.11	19	94838		True
+lessons-log	org_owner	1002	3012	10504	1	200	320.99	35	193389		True
+lessons-log	org_owner	1002	3012	10504	2	200	550.28	19	193389		True
+lessons-log	org_owner	1002	3012	10504	3	200	113.57	19	193389		True
+lessons-log	org_owner	1002	3012	10504	4	200	285.04	19	193389		True
+assigned-exams	student	1002	3012	10504	1	200	870.37	39	85090		True
+assigned-exams	student	1002	3012	10504	2	200	311.82	23	85090		True
+assigned-exams	student	1002	3012	10504	3	200	320.53	23	85090		True
+assigned-exams	student	1002	3012	10504	4	200	476.78	23	85090		True
+assigned-courses	student	1002	3012	10504	1	200	149.33	16	76149		True
+assigned-courses	student	1002	3012	10504	2	200	190.29	15	76149		True
+assigned-courses	student	1002	3012	10504	3	200	106.65	15	76149		True
+assigned-courses	student	1002	3012	10504	4	200	365.68	15	76149		True

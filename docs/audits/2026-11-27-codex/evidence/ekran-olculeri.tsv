@@ -1,0 +1,315 @@
+Marşrut və ya bölmə	Rol	En px	İstənən dil	HTML dili	HTTP	Səhifə üzrə daşma px	Fokus elementi	Nə sınandı	Açıq	Bağlandı	Qeyd
+contact 	anon	1440	ru	ru	200	0	A	SUMMARY summary	True		
+contact 	anon	390	az	az	200	0	A	SUMMARY summary	True		
+about 	anon	1440	de	de	200	0	A				
+about 	anon	390	az	az	200	0	A				
+home 	anon	390	az	az	200	0	A				
+accounts:login 	anon	390	az	az	200	0	A				
+accounts:profile 	member	1440	en	en	200	0	A	SUMMARY summary	0		
+accounts:login 	anon	1440	en	en	200	0	A				
+accounts:profile 	member	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+technology 	anon	1440	ru	ru	200	0	A				
+home 	anon	1440	tr	tr	200	0	A				
+technology 	anon	390	az	az	200	0	A				
+accounts:student_login 	anon	1440	de	de	200	0	A				
+accounts:student_login 	anon	390	az	az	200	0	A				
+accounts:staff_login 	anon	390	az	az	200	0	A				
+accounts:staff_login 	anon	1440	tr	tr	200	0	A				
+verification:home 	anon	390	az	az	200	0	A				
+verification:home 	anon	1440	en	en	200	0	A				
+liveExam:pin_entry 	anon	390	az	az	200	0	A				
+accounts:password_reset 	anon	390	az	az	200	0	A				
+liveExam:pin_entry 	anon	1440	ru	ru	200	0	A				
+accounts:password_reset 	anon	1440	de	de	200	0	A				
+accounts:profile academic-records	rector	1440	en	en	200	0	A	SUMMARY summary	True		
+accounts:profile academic-records	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile announcements	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile announcements	rector	1440	ru	ru	200	0	A	SUMMARY summary	True		
+accounts:profile account-password-reset	rector	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:profile accounting	rector	1440	de	de	200	0	A	SUMMARY summary	0		
+accounts:profile account-password-reset	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile accounting	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile credit-recognition	rector	1440	en	en	200	0	A	SUMMARY summary	0		
+accounts:profile credit-recognition	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile applications	rector	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:profile applications	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile change-password	rector	1440	ru	ru	200	0	A	SUMMARY summary	True		
+accounts:profile change-password	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile chair-profile	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile chair-profile	rector	1440	de	de	200	0	A	SUMMARY summary	0		
+accounts:profile blog	rector	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:profile blog	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile audit-log	rector	1440	en	en	200	0	A	SUMMARY summary	True		
+accounts:profile audit-log	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile curriculum-editor	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile curriculum-editor	rector	1440	ru	ru	200	0	A	SUMMARY summary	0		
+accounts:profile dashboard	rector	1440	de	de	200	0	A	SUMMARY summary	0		
+accounts:profile dashboard	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile evaluation-results	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile evaluation-campaigns	rector	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:profile evaluation-campaigns	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile evaluation-results	rector	1440	en	en	200	0	A	SUMMARY summary	0		
+accounts:profile hr-analytics	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile hr-analytics	rector	1440	ru	ru	200	0	A	SUMMARY summary	0		
+accounts:profile edit-profile	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile edit-profile	rector	1440	de	de	200	0	A	SUMMARY summary	True		
+accounts:profile hr-contracts	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile hr-contracts	rector	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:profile groups-registry	rector	1440	en	en	200	0	A	SUMMARY summary	0		
+accounts:profile lab-groups	rector	1440	ru	ru	200	0	A	SUMMARY summary	0		
+accounts:profile groups-registry	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile lab-groups	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile lessons-log	rector	1440	de	de	200	0	A	SUMMARY summary	0		
+accounts:profile lessons-log	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile manage-roles	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile manage-roles	rector	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:profile my-workload	rector	1440	en	en	200	0	A	SUMMARY summary	0		
+accounts:profile my-workload	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile my-courses	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile my-courses	rector	1440	ru	ru	200	0	A	SUMMARY summary	0		
+accounts:profile notifications	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile notifications	rector	1440	de	de	200	0	A	SUMMARY summary	True		
+accounts:profile org-kafedras	rector	1440	en	en	200	0	A	SUMMARY summary	0		
+accounts:profile my-exams	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile org-kafedras	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile my-exams	rector	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:profile org-faculties	rector	390	az								gözləmə/klik tamamlanmadı
+accounts:profile org-faculties	rector	1440	ru								gözləmə/klik tamamlanmadı
+accounts:profile org-overview	rector	390	az								gözləmə/klik tamamlanmadı
+accounts:profile org-overview	rector	1440	de								gözləmə/klik tamamlanmadı
+accounts:profile org-members	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile org-members	rector	1440	tr	tr	200	0	A	SUMMARY summary	0		
+accounts:profile org-roles	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile org-roles	rector	1440	en	en	200	0	A	SUMMARY summary	0		
+accounts:profile org-structure	rector	390	az								gözləmə/klik tamamlanmadı
+accounts:profile org-structure	rector	1440	ru								gözləmə/klik tamamlanmadı
+accounts:profile profile-info	rector	390	az								gözləmə/klik tamamlanmadı
+accounts:profile profile-info	rector	1440	de								gözləmə/klik tamamlanmadı
+accounts:profile org-structure-tree	rector	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:profile question-bank	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile org-structure-tree	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile question-bank	rector	1440	en	en	200	0	A	SUMMARY summary	True		
+accounts:profile programs-registry	rector	1440	de	de	200	0	A	SUMMARY summary	0		
+accounts:profile publish-notification	rector	1440	ru	ru	200	0	A	SUMMARY summary	True		
+accounts:profile programs-registry	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile publish-notification	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile permission-editor	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile people-students	rector	390	az								gözləmə/klik tamamlanmadı
+accounts:profile people-students	rector	1440	en								gözləmə/klik tamamlanmadı
+accounts:profile permission-editor	rector	1440	tr	tr	200	0	A	SUMMARY summary	0		
+accounts:profile people-teachers	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile people-teachers	rector	1440	ru								gözləmə/klik tamamlanmadı
+accounts:profile question-chair-review	rector	390	az								gözləmə/klik tamamlanmadı
+accounts:profile question-chair-review	rector	1440	de								gözləmə/klik tamamlanmadı
+accounts:profile retake-windows	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile retake-windows	rector	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:profile registrar-catalog	rector	390	az								gözləmə/klik tamamlanmadı
+accounts:profile registrar-catalog	rector	1440	en	en	200	0	A	SUMMARY summary	True		
+accounts:profile retake-desk	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile retake-desk	rector	1440	ru	ru	200	0	A	SUMMARY summary	0		
+accounts:profile rim-center	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile role-assignment	rector	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:profile rim-center	rector	1440	de	de	200	0	A	SUMMARY summary	0		
+accounts:profile role-assignment	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile semester-opening	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile student-intake	rector	390	az								gözləmə/klik tamamlanmadı
+accounts:profile semester-opening	rector	1440	en	en	200	0	A	SUMMARY summary	0		
+accounts:profile student-intake	rector	1440	ru								gözləmə/klik tamamlanmadı
+accounts:profile statistics	rector	390	az								gözləmə/klik tamamlanmadı
+accounts:profile schedule-manage	rector	390	az								gözləmə/klik tamamlanmadı
+accounts:profile student-admission	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile schedule-manage	rector	1440	tr								gözləmə/klik tamamlanmadı
+accounts:profile statistics	rector	1440	de								gözləmə/klik tamamlanmadı
+accounts:profile student-admission	rector	1440	en	en	200	0	A	SUMMARY summary	True		
+accounts:profile subgroup-placement	rector	1440	ru	ru	200	0	A	SUMMARY summary	True		
+accounts:profile subgroup-placement	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile student-organization-management	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile student-organization-management	rector	1440	de	de	200	0	A	SUMMARY summary	0		
+accounts:profile subgroup-students	rector	1440	tr	tr	200	0	A	SUMMARY summary	0		
+accounts:profile subgroup-students	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile subject-catalog	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile subject-catalog	rector	1440	en	en	200	0	A	SUMMARY summary	True		
+accounts:profile surveys-builder	rector	1440	ru	ru	200	0	A	SUMMARY summary	0		
+accounts:profile surveys-builder	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile surveys-inbox	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile surveys-inbox	rector	1440	de	de	200	0	A	SUMMARY summary	0		
+accounts:profile teacher-intake	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile teacher-intake	rector	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:profile syllabus-editor	rector	390	az								gözləmə/klik tamamlanmadı
+accounts:profile syllabus-editor	rector	1440	en								gözləmə/klik tamamlanmadı
+accounts:profile student-registry	rector	1440	ru	ru	200	0	A	SUMMARY summary	0		
+accounts:profile student-registry	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile teaching-appeals	rector	1440	de	de	200	0	A	SUMMARY summary	True		
+accounts:profile teaching-appeals	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile syllabus-list	rector	390	az								gözləmə/klik tamamlanmadı
+accounts:profile syllabus-list	rector	1440	tr								gözləmə/klik tamamlanmadı
+accounts:profile syllabus-review	rector	1440	en	en	200	0	A	SUMMARY summary	True		
+accounts:profile syllabus-review	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile unit-subject-folders	rector	1440	ru	ru	200	0	A	SUMMARY summary	True		
+accounts:profile unit-subject-folders	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile teaching-handover	rector	1440	de	de	200	0	A	SUMMARY summary	0		
+accounts:profile teaching-handover	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile workload-overview	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile workload-overview	rector	1440	tr								gözləmə/klik tamamlanmadı
+accounts:profile workload-approval	rector	390	az								gözləmə/klik tamamlanmadı
+accounts:profile workload-approval	rector	1440	en								gözləmə/klik tamamlanmadı
+accounts:profile workload-center	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile workload-center	rector	1440	ru								gözləmə/klik tamamlanmadı
+accounts:profile workload-visa	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile workload-distribution	rector	1440	de	de	200	0	A	SUMMARY summary	0		
+accounts:profile workload-distribution	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile workload-visa	rector	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:profile assigned-courses	student	390	az	az	200	0	A				
+accounts:profile assigned-courses	student	1440	en	en	200	0	A				
+accounts:profile question-submissions	teacher	1440	ru	ru	200	0	A				
+accounts:profile question-submissions	teacher	390	az	az	200	0	A				
+accounts:profile pending-review	teacher	1440	de	de	200	0	A				
+accounts:profile pending-review	teacher	390	az	az	200	0	A				
+accounts:profile review-results	teacher	390	az	az	200	0	A				
+accounts:profile review-results	teacher	1440	tr	tr	200	0	A				
+accounts:profile assigned-exams	student	1440	en	en	200	0	A				
+accounts:profile assigned-exams	student	390	az	az	200	0	A				
+accounts:profile my-results	student	390	az	az	200	0	A				
+accounts:profile my-results	student	1440	ru	ru	200	0	A				
+accounts:profile pending-answers	student	390	az	az	200	0	A				
+accounts:profile pending-answers	student	1440	de	de	200	0	A				
+accounts:profile courses	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile my-appeals	student	390	az	az	200	0	A	BUTTON modal	0	0	
+accounts:profile courses	superadmin	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:profile my-appeals	student	1440	en	en	200	0	A	BUTTON modal	0	0	
+accounts:profile category-management	superadmin	390	az								gözləmə/klik tamamlanmadı
+accounts:profile category-management	superadmin	1440	ru								gözləmə/klik tamamlanmadı
+accounts:profile appeal-stats	superadmin	1440	de								gözləmə/klik tamamlanmadı
+accounts:profile appeal-stats	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile create-category	superadmin	1440	en	en	200	0	A	SUMMARY summary	0		
+accounts:profile exam-center-stats	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile create-category	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile exam-center-stats	superadmin	1440	tr								gözləmə/klik tamamlanmadı
+accounts:profile exam-center-pins	superadmin	1440	ru	ru	200	0	A	SUMMARY summary	0		
+accounts:profile exam-center-pins	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile exam-score-entry	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile exam-score-entry	superadmin	1440	de	de	200	0	A	SUMMARY summary	0		
+accounts:profile journal-removals	superadmin	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:profile journal-removals	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile kollokvium-windows	superadmin	1440	en	en	200	0	A	SUMMARY summary	True		
+accounts:profile kollokvium-windows	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile exam-chance	superadmin	1440	ru	ru	200	0	A	SUMMARY summary	True		
+accounts:profile exam-chance	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile journal-hygiene	superadmin	390	az								gözləmə/klik tamamlanmadı
+accounts:profile journal-hygiene	superadmin	1440	de								gözləmə/klik tamamlanmadı
+accounts:profile journal-close	superadmin	390	az								gözləmə/klik tamamlanmadı
+accounts:profile journal-close	superadmin	1440	tr								gözləmə/klik tamamlanmadı
+accounts:profile superadmin-ai	superadmin	1440	en	en	200	0	A	SUMMARY summary	True		
+accounts:profile superadmin-ai	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile remote-journal-access	superadmin	1440	ru	ru	200	0	A	SUMMARY summary	0		
+accounts:profile remote-journal-access	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile manage-appeals	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile manage-appeals	superadmin	1440	de	de	200	0	A	SUMMARY summary	0		
+accounts:profile legacy-grade-review	superadmin	1440	tr	tr	200	0	A	SUMMARY summary	0		
+accounts:profile legacy-grade-review	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile superadmin-contact-messages	superadmin	1440	en	en	200	0	A	SUMMARY summary	True		
+accounts:profile superadmin-contact-messages	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile superadmin-exam-rooms	superadmin	1440	ru	ru	200	0	A	SUMMARY summary	True		
+accounts:profile superadmin-exam-rooms	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile superadmin-org-features	superadmin	1440	de	de	200	0	A	SUMMARY summary	0		
+accounts:profile superadmin-org-features	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile superadmin-org-inspector	superadmin	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:profile superadmin-org-inspector	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile superadmin-organizations	superadmin	1440	en	en	200	0	A	SUMMARY summary	0		
+accounts:profile superadmin-organizations	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile overall-academic	alumni	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile superadmin-users	superadmin	1440	de	de	200	0	A	SUMMARY summary	True		
+accounts:profile overall-academic	alumni	1440	ru	ru	200	0	A	SUMMARY summary	0		
+accounts:profile superadmin-users	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile system-settings	superadmin	1440	en	en	200	0	A	SUMMARY summary	True		
+accounts:profile unit-exams	dean	1440	tr	tr	200	0	A	SUMMARY summary	0		
+accounts:profile unit-exams	dean	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:profile system-settings	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+admin:courses_course_history 	superadmin	390	az	az	200	0	A				
+admin:index 	superadmin	390	az	az	200	0	A				
+admin:index 	superadmin	1440	ru	ru	200	0	A				
+admin:courses_course_history 	superadmin	1440	de	de	200	0	A				
+admin:courses_course_delete 	superadmin	390	az	az	200	46	A				
+admin:courses_course_delete 	superadmin	1440	en	en	200	0	A				
+admin:courses_course_changelist 	superadmin	390	az	az	200	0	A	SUMMARY summary	0		
+admin:courses_course_changelist 	superadmin	1440	tr	tr	200	0	A	SUMMARY summary	0		
+admin:courses_course_change 	superadmin	390	az	az	200	0	A	SUMMARY summary	True		
+admin:courses_course_change 	superadmin	1440	ru	ru	200	0	A	SUMMARY summary	True		
+admin:organizations_membership_delete 	superadmin	390	az	az	200	0	A				
+admin:organizations_membership_delete 	superadmin	1440	tr	tr	200	0	A				
+admin:courses_course_add 	superadmin	390	az	az	200	0	SELECT	SUMMARY summary	True		
+admin:courses_course_add 	superadmin	1440	de	de	200	0	SELECT	SUMMARY summary	True		
+admin:organizations_membership_history 	superadmin	390	az	az	200	0	A				
+admin:organizations_membership_history 	superadmin	1440	en	en	200	0	A				
+admin:organizations_membership_add 	superadmin	390	az	az	200	0	A				
+admin:organizations_membership_add 	superadmin	1440	ru	ru	200	0	A				
+admin:organizations_membership_change 	superadmin	390	az	az	200	0	A				
+admin:organizations_membership_change 	superadmin	1440	de	de	200	0	A				
+google_site_verification 	anon	1440	en		200	0	BODY				
+google_site_verification 	anon	390	az		200	0	BODY				
+trial_exams:request 	student	1440	ru	ru	200	0	A				
+trial_exams:request 	student	390	az	az	200	0	A				
+admin:organizations_membership_changelist 	superadmin	390	az								gözləmə/klik tamamlanmadı
+admin:organizations_membership_changelist 	superadmin	1440	tr								gözləmə/klik tamamlanmadı
+surveys:home 	student	390	az	az	200	0	A				
+surveys:home 	student	1440	de	de	200	0	A				
+verification:staff_list 	rector	1440	tr	tr	200	0	A				
+verification:staff_list 	rector	390	az	az	200	0	A				
+subscribe 	rector	390	az	az	200	0	A				
+subscribe 	rector	1440	en	en	200	0	A				
+accounts:password_reset_done 	rector	390	az	az	200	0	A				
+courses:create_course 	teacher	390	az	az	200	0	A				
+courses:create_course 	teacher	1440	ru	ru	200	0	A				
+accounts:password_reset_done 	rector	1440	de	de	200	0	A				
+accounts:password_reset_complete 	rector	390	az	az	200	0	A				
+accounts:password_reset_complete 	rector	1440	tr	tr	200	0	A				
+accounts:manage_roles 	rector	1440	en	en	200	0	A	SUMMARY summary	0		
+accounts:manage_roles 	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:student_organization_management 	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:assigned_exams 	student	390	az	az	200	0	A				
+accounts:student_organization_management 	rector	1440	de	de	200	0	A	SUMMARY summary	0		
+accounts:assigned_exams 	student	1440	ru	ru	200	0	A				
+accounts:superadmin_ai_settings 	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:superadmin_ai_settings 	superadmin	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:superadmin_organizations 	superadmin	1440	en	en	200	0	A	SUMMARY summary	0		
+accounts:superadmin_organizations 	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:superadmin_exam_rooms 	superadmin	1440	de	de	200	0	A	SUMMARY summary	True		
+accounts:permission_editor 	rector	1440	ru	ru	200	0	A	SUMMARY summary	0		
+accounts:superadmin_exam_rooms 	superadmin	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:permission_editor 	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:exam_score_entry 	rector	1440	tr	tr	200	0	A	SUMMARY summary	True		
+accounts:exam_score_entry 	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+accounts:journal_close 	rector	1440	en	en	200	0	A	SUMMARY summary	True		
+accounts:org_post_management 	rector	390	az	az	200	0	A				
+accounts:journal_close 	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+registrar:journal_list 	rector	390	az	az	200	0	A				
+accounts:org_post_management 	rector	1440	ru	ru	200	0	A				
+accounts:superadmin_post_management 	superadmin	390	az	az	200	0	A				
+registrar:journal_list 	rector	1440	de	de	200	0	A				
+registrar:schedule 	rector	1440	en	en	200	0	A				
+accounts:superadmin_post_management 	superadmin	1440	tr	tr	200	0	A				
+registrar:schedule 	rector	390	az	az	200	0	A				
+exams:final_exam_entry 	student	390	az	az	200	0	INPUT				
+exams:midterm_exam_entry 	student	1440	de	de	200	0	A				
+exams:final_exam_entry 	student	1440	ru	ru	200	0	INPUT				
+exams:midterm_exam_entry 	student	390	az	az	200	0	A				
+exams:student_exam_history 	student	390	az	az	200	0	A				
+exams:student_exam_history 	student	1440	tr	tr	200	0	A				
+exams:exam_center_reports 	exam_center_head	390	az	az	200	0	A				
+exams:exam_center_room_list 	exam_center_head	390	az	az	200	0	A				
+exams:exam_center_room_list 	exam_center_head	1440	en	en	200	0	A				
+exams:exam_center_reports 	exam_center_head	1440	ru	ru	200	0	A				
+exams:teacher_group_list 	teacher	390	az	az	200	0	A				
+exams:teacher_group_list 	teacher	1440	de	de	200	0	A				
+announcements:manage_create 	rector	1440	en	en	200	0	A	SUMMARY summary	True		
+exams:question_submission_create 	teacher	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+announcements:manage_create 	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+exams:question_submission_create 	teacher	1440	tr	tr	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+announcements:manage_list 	rector	1440	ru	ru	200	0	A	SUMMARY summary	0		
+announcements:manage_list 	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+announcements:stats 	rector	390	az	az	200	0	A	SUMMARY summary			gözləmə/klik tamamlanmadı
+organizations:select 	rector	390	az	az	200	0	A				
+announcements:stats 	rector	1440	de	de	200	0	A	SUMMARY summary	0		
+audit:list 	rector	390	az	az	200	0	A				
+organizations:select 	rector	1440	tr	tr	200	0	A				
+audit:list 	rector	1440	en	en	200	0	A				

@@ -1,0 +1,422 @@
+{
+ "name": "I00-01-sual-yolu",
+ "section": "20 İmtahan Mərkəzi",
+ "order": "20.01",
+ "audience": "İmtahan Mərkəzi üçün",
+ "title": "İmtahan sualı: müəllimdən kafedraya, oradan İmtahan Mərkəzinə",
+ "summary": "Müəllim sualları yazır və ya yapışdırır, önizləyir, fənn, dil, imtahan növü və qrupları seçib kafedra müdirinə göndərir; kafedra müdiri təsdiqləyir; İmtahan Mərkəzi qəbul edib sualları sual bankına yazır. Düzəliş və rədd yolu.",
+ "start": "/accounts/profile/?section=question-submissions",
+ "user": "video.muellim",
+ "users": [
+  "video.kafedra",
+  "video.imtahan"
+ ],
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+ "privacy": {
+  "selectors": [
+   "tbody tr",
+   ".qsubm-chip"
+  ],
+  "allow": [
+   "Verilənlərin strukturu",
+   "Demo-2",
+   "Leyla Həsənova",
+   "Həsənova Leyla",
+   "video."
+  ]
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Bu videoda final imtahanının suallarının yolunu başdan sona göstərəcəyik: müəllim sualları göndərir, kafedra müdiri yoxlayır, İmtahan Mərkəzi qəbul edib sual bankına yazır.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "İmtahan Mərkəzi · müəllim · kafedra",
+      "title": "İmtahan sualının yolu",
+      "toc": [
+       "Müəllim sualları yazır və önizləyir",
+       "Fənn, dil, növ və qrupları seçir",
+       "Kafedra müdirinə göndərir",
+       "Kafedra müdiri təsdiqləyir",
+       "İmtahan Mərkəzi qəbul edir",
+       "Suallar sual bankına yazılır"
+      ],
+      "tocTitle": "Mərhələlər"
+     }
+    },
+    {
+     "wait": 12000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "list",
+   "say": "Müəllim «Sual göndərişləri» bölməsini açır. Yuxarıdakı kartlar göndərişlərin vəziyyətini göstərir: kafedrada, İmtahan Mərkəzində baxılır, qəbul edilib və düzəliş gözləyir. «Yeni göndəriş» basırıq.",
+   "actions": [
+    {
+     "chapter": "1 · Müəllim: sualları yazmaq"
+    },
+    {
+     "hover": {
+      "sel": "[data-ems-kpi-filter=at_chair]",
+      "ms": 2200
+     },
+     "optional": true
+    },
+    {
+     "click": {
+      "sel": "a:has-text('Yeni göndəriş')",
+      "ring": true
+     }
+    },
+    {
+     "wait": 2500
+    }
+   ]
+  },
+  {
+   "id": "format",
+   "say": "Sualları redaktora yazın və ya Word-dən yapışdırın. Hər sual nömrə ilə başlayır, variantlar A, B, C, D hərfləri ilədir. Düzgün variantın qarşısına ulduz qoyun; ulduz yoxdursa, A düzgün sayılır.",
+   "actions": [
+    {
+     "scrollInto": "#testRawEditor"
+    },
+    {
+     "type": {
+      "sel": "#testRawEditor",
+      "text": "1. Yığın (stack) hansı prinsiplə işləyir?\nA) Son daxil olan ilk çıxır (LIFO)\nB) İlk daxil olan ilk çıxır (FIFO)\nC) Təsadüfi çıxış\nD) Prioritetə görə\n",
+      "delay": 12
+     }
+    },
+    {
+     "wait": 500
+    }
+   ]
+  },
+  {
+   "id": "paste",
+   "say": "Qalan sualları da əlavə edirik və «Önizləmə» basırıq. Sistem sualları ayırır və yuxarıda sayını, xətaları, xəbərdarlıqları və dublikatları göstərir. Xətası olan sual göndərilmir. Sarı xəbərdarlıq, məsələn düzgün cavabın çox vaxt A variantında olması, göndərməyə mane olmur, amma ona baxmaq yaxşıdır.",
+   "actions": [
+    {
+     "fill": {
+      "sel": "#testRawEditor",
+      "text": "1. Yığın (stack) hansı prinsiplə işləyir?\nA) Son daxil olan ilk çıxır (LIFO)\nB) İlk daxil olan ilk çıxır (FIFO)\nC) Təsadüfi çıxış\nD) Prioritetə görə\n\n2. Massivdə indekslə elementə müraciətin mürəkkəbliyi nədir?\nA) O(1)\nB) O(n)\nC) O(log n)\nD) O(n²)\n\n3. Növbə (queue) hansı prinsiplə işləyir?\nA) Son daxil olan ilk çıxır (LIFO)\n*B) İlk daxil olan ilk çıxır (FIFO)\nC) Təsadüfi çıxış\nD) Ölçüyə görə\n\n4. Binar axtarış hansı massivdə işləyir?\nA) Sıralanmış massivdə\nB) İstənilən massivdə\nC) Yalnız boş massivdə\nD) Yalnız iki elementli massivdə\n\n5. Əlaqəli siyahıda hər düyün nəyi saxlayır?\nA) Dəyəri və növbəti düyünə istinadı\nB) Yalnız indeksi\nC) Bütün siyahının ölçüsünü\nD) Yalnız son elementi"
+     }
+    },
+    {
+     "click": {
+      "sel": "button.preview-btn",
+      "ring": true
+     }
+    },
+    {
+     "wait": 3500
+    },
+    {
+     "scrollTop": true
+    },
+    {
+     "highlight": {
+      "sel": "text=Ümumi sual sayı >> xpath=ancestor::*[2]",
+      "ms": 2500
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "meta",
+   "say": "İndi göndərişin məlumatlarını doldurun: başlıq, imtahan dili, fənn və imtahan növü. Fənn siyahısında yalnız bu semestr dərs yükünüzdə olan fənlər görünür.",
+   "actions": [
+    {
+     "chapter": "2 · Göndəriş məlumatları"
+    },
+    {
+     "type": {
+      "sel": "#qsubTitle",
+      "text": "Verilənlərin strukturu — Final sual toplusu",
+      "delay": 30
+     }
+    },
+    {
+     "click": ".bootstrap-single-select:has(#qsubLanguage) .bootstrap-single-select__toggle"
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option >> nth=1"
+    },
+    {
+     "wait": 500
+    },
+    {
+     "click": ".bootstrap-single-select:has(#qsubSubject) .bootstrap-single-select__toggle"
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Verilənlərin strukturu')"
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": ".bootstrap-single-select:has(#qsubExamKind) .bootstrap-single-select__toggle"
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option >> nth=1"
+    },
+    {
+     "wait": 600
+    }
+   ]
+  },
+  {
+   "id": "groups",
+   "say": "Sualların hansı qrup və ya qruplar üçün olduğunu işarələyin. İstəsəniz İmtahan Mərkəzinə qısa qeyd də yazın.",
+   "actions": [
+    {
+     "click": {
+      "sel": "label.qsubm-chip:has-text('Demo-24 İT') >> nth=0",
+      "ring": true
+     }
+    },
+    {
+     "wait": 500
+    },
+    {
+     "type": {
+      "sel": "#qsubNote",
+      "text": "Final imtahanı üçün, 1–5-ci suallar mühazirə mövzularındandır",
+      "delay": 18
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "send",
+   "say": "Aşağıdakı «Kafedra müdirinə göndər» düyməsini basın. Pəncərədə hər şeyi bir də yoxlayın və «Bəli, göndər» basın. Göndəriş siyahıda «kafedrada» statusu ilə görünür.",
+   "actions": [
+    {
+     "click": {
+      "sel": "button.save-btn",
+      "ring": true
+     }
+    },
+    {
+     "wait": 1800
+    },
+    {
+     "click": {
+      "sel": "button:has-text('Bəli, göndər')",
+      "ring": true
+     }
+    },
+    {
+     "wait": 3500
+    }
+   ]
+  },
+  {
+   "id": "chair",
+   "say": "Kafedra müdiri «Sual təsdiqi» bölməsini açır: təsdiq gözləyən dəstlər burada toplanır. «Bax və qərar ver» basın.",
+   "actions": [
+    {
+     "chapter": "3 · Kafedra müdiri: təsdiq"
+    },
+    {
+     "switchUser": {
+      "user": "video.kafedra",
+      "goto": "/accounts/profile/?section=question-chair-review"
+     }
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "hover": {
+      "sel": "[data-ems-kpi-filter=submitted_to_chair]",
+      "ms": 2000
+     },
+     "optional": true
+    },
+    {
+     "click": {
+      "sel": "a:has-text('Bax və qərar ver') >> nth=0",
+      "ring": true
+     }
+    },
+    {
+     "wait": 2500
+    }
+   ]
+  },
+  {
+   "id": "chair2",
+   "say": "Kafedra müdiri sualları və düzgün cavabları oxuyur. Üç seçim var: təsdiqləmək, düzəliş istəmək və ya rədd etmək. Düzəliş istəsə, səbəbini yazır və dəst müəllimə qayıdır. Bu dəfə «Təsdiqlə» basırıq: dəst İmtahan Mərkəzinə gedir.",
+   "actions": [
+    {
+     "scroll": 500
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "scrollInto": "[data-qchair-action=approve]"
+    },
+    {
+     "hover": {
+      "sel": "[data-qchair-action=revision]",
+      "ms": 1500
+     },
+     "optional": true
+    },
+    {
+     "click": {
+      "sel": "[data-qchair-action=approve]",
+      "ring": true
+     }
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "click": {
+      "sel": "[data-qchair-confirm]:not([disabled])"
+     },
+     "optional": true
+    },
+    {
+     "wait": 3000
+    }
+   ]
+  },
+  {
+   "id": "center",
+   "say": "İmtahan Mərkəzi əməkdaşı «Sual göndərişləri» bölməsində kafedranın təsdiqlədiyi dəstləri görür. Dəstin sətrindəki «Bax» düyməsini basın.",
+   "actions": [
+    {
+     "chapter": "4 · İmtahan Mərkəzi: qəbul"
+    },
+    {
+     "switchUser": {
+      "user": "video.imtahan",
+      "goto": "/accounts/profile/?section=question-submissions"
+     }
+    },
+    {
+     "wait": 2000
+    },
+    {
+     "click": {
+      "sel": "tr:has-text('Verilənlərin strukturu — Final') a:has-text('Bax') >> nth=0",
+      "ring": true
+     }
+    },
+    {
+     "wait": 2500
+    }
+   ]
+  },
+  {
+   "id": "accept",
+   "say": "Qərar hissəsində «Qəbul et» seçin. Sualların yazılacağı bankı seçin və ya boş saxlayın: onda fənn və imtahan növü ilə yeni bank yaradılır. Qərarı təsdiqləyəndə müəllimə bildiriş gedir.",
+   "actions": [
+    {
+     "scrollInto": "label.qsubr-choice--accept"
+    },
+    {
+     "click": {
+      "sel": "label.qsubr-choice--accept",
+      "ring": true
+     }
+    },
+    {
+     "wait": 900
+    },
+    {
+     "hover": {
+      "sel": "label.qsubr-choice--revision",
+      "ms": 1500
+     },
+     "optional": true
+    },
+    {
+     "type": {
+      "sel": "#qsubAcceptNote",
+      "text": "Qəbul edildi, final bankına yazıldı",
+      "delay": 22
+     },
+     "optional": true
+    },
+    {
+     "click": {
+      "sel": "button.js-qsubr-submit",
+      "ring": true
+     }
+    },
+    {
+     "wait": 3500
+    }
+   ]
+  },
+  {
+   "id": "bank",
+   "say": "Suallar artıq «Sual Bankı»ndadır: final təyinatlı, fənnə bağlı bank. İmtahan Mərkəzi final imtahanını bu bankdan qurur.",
+   "actions": [
+    {
+     "goto": "/accounts/profile/?section=question-bank"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "highlight": {
+      "sel": "tr:has-text('Verilənlərin strukturu') >> nth=0",
+      "ms": 3500
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "say": "Xülasə: müəllim göndərir, kafedra müdiri təsdiqləyir, İmtahan Mərkəzi qəbul edir. Düzəliş istənərsə, dəst müəllimə qayıdır və düzəldiləndən sonra yenidən kafedradan keçir.",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "İmtahan sualının yolu",
+      "bullets": [
+       "Müəllim: «Sual göndərişləri» → «Yeni göndəriş»",
+       "Önizləmə — xəta sıfır olmalıdır",
+       "Kafedra müdiri: «Sual təsdiqi»",
+       "İmtahan Mərkəzi: «Qəbul et» → sual bankı",
+       "Düzəliş — yenidən kafedradan keçir"
+      ]
+     }
+    },
+    {
+     "wait": 8000
+    }
+   ]
+  }
+ ]
+}

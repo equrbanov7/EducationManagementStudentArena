@@ -1,0 +1,680 @@
+Mənbə	Sətir	Əməliyyat açarı	Eyni adlı əməliyyat üçün HTTP izi	Status
+apps/accounts/network_zone.py	226	grant		Qismən yoxlanıb
+apps/accounts/services/blocked_accounts.py	328	unblocked		Qismən yoxlanıb
+apps/accounts/services/people/detail.py	125	assign_unit		Qismən yoxlanıb
+apps/accounts/services/people/detail.py	125	block	accounts:people_action, accounts:superadmin_user_management	Qismən yoxlanıb
+apps/accounts/services/people/detail.py	125	grant_teacher		Qismən yoxlanıb
+apps/accounts/services/people/detail.py	125	revoke_teacher		Qismən yoxlanıb
+apps/accounts/services/people/detail.py	125	unblock	accounts:people_action	Qismən yoxlanıb
+apps/accounts/services/reviewed_jale_merge.py	193	membership		Qismən yoxlanıb
+apps/accounts/services/reviewed_jale_merge.py	208	handover		Qismən yoxlanıb
+apps/accounts/services/rim/detail.py	183	block	accounts:people_action, accounts:superadmin_user_management	Qismən yoxlanıb
+apps/accounts/services/rim/detail.py	183	edit		Qismən yoxlanıb
+apps/accounts/services/rim/detail.py	183	restore	surveys:builder_action	Qismən yoxlanıb
+apps/accounts/services/rim/detail.py	183	set_password	, accounts:set_initial_password	Qismən yoxlanıb
+apps/accounts/services/rim/detail.py	183	soft_delete	accounts:superadmin_user_management	Qismən yoxlanıb
+apps/accounts/services/rim/detail.py	183	unblock	accounts:people_action	Qismən yoxlanıb
+apps/accounts/templates/accounts/first_login_set_password.html	55	send_otp	accounts:set_initial_password	Qismən yoxlanıb
+apps/accounts/templates/accounts/first_login_set_password.html	109	change_email		Qismən yoxlanıb
+apps/accounts/templates/accounts/first_login_set_password.html	120	set_password	, accounts:set_initial_password	Qismən yoxlanıb
+apps/accounts/templates/accounts/first_login_set_password.html	172	send_otp	accounts:set_initial_password	Qismən yoxlanıb
+apps/accounts/templates/accounts/partials/_journal_close_content.html	124	close	accounts:journal_close, surveys:builder_action, surveys:manage	Qismən yoxlanıb
+apps/accounts/templates/accounts/partials/_journal_close_content.html	137	reopen	applications:action, surveys:builder_action, surveys:manage	Qismən yoxlanıb
+apps/accounts/templates/accounts/partials/_journal_close_content.html	162	save_notice		Qismən yoxlanıb
+apps/accounts/templates/accounts/partials/_journal_close_content.html	214	toggle_notice		Qismən yoxlanıb
+apps/accounts/templates/accounts/partials/_journal_close_content.html	222	delete_notice		Qismən yoxlanıb
+apps/accounts/templates/accounts/partials/_kollokvium_windows_content.html	195	delete_window		Qismən yoxlanıb
+apps/accounts/templates/accounts/partials/_kollokvium_windows_content.html	235	save_window	accounts:kollokvium_windows	Qismən yoxlanıb
+apps/accounts/templates/accounts/partials/_kollokvium_windows_content.html	258	toggle_window_active	accounts:kollokvium_windows	Qismən yoxlanıb
+apps/accounts/templates/accounts/partials/_kollokvium_windows_content.html	307	delete_extra_days		Qismən yoxlanıb
+apps/accounts/templates/accounts/partials/_kollokvium_windows_content.html	356	grant_extra_days		Qismən yoxlanıb
+apps/accounts/templates/accounts/partials/_superadmin_ai_settings_content.html	10	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/accounts/templates/accounts/partials/_superadmin_user_management_content.html	157	block	accounts:people_action, accounts:superadmin_user_management	Qismən yoxlanıb
+apps/accounts/templates/accounts/partials/_superadmin_user_management_content.html	169	unblock	accounts:people_action	Qismən yoxlanıb
+apps/accounts/templates/accounts/partials/_superadmin_user_management_content.html	181	restore	surveys:builder_action	Qismən yoxlanıb
+apps/accounts/templates/accounts/partials/exam_score_entry/_roster.html	64	save_scores	, accounts:exam_score_entry	Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/_edit_profile.html	276	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/_notifications.html	64	accept	accounts:student_org_invitation_action	Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/_notifications.html	73	reject	accounts:student_org_invitation_action	Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/_pending_post_approvals.html	199	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/_pending_post_approvals.html	279	reactivate		Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/_pending_post_approvals.html	299	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/_permission_editor.html	166	revoke_delegation		Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/_permission_editor.html	172	grant_delegation		Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/_profile_org_invites.html	36	accept	accounts:student_org_invitation_action	Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/_profile_org_invites.html	48	reject	accounts:student_org_invitation_action	Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/superadmin/_superadmin_contact_messages.html	89	contact_reply		Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/superadmin/_superadmin_contact_messages.html	214	trial_reply		Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/superadmin/exam_rooms/_managers_drawer_body.html	8	grant_room_manager		Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/superadmin/exam_rooms/_managers_drawer_body.html	33	revoke_room_manager		Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/superadmin/exam_rooms/_room_drawer_body.html	112	delete_computer		Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/superadmin/exam_rooms/_room_drawer_foot.html	7	delete_room	accounts:superadmin_exam_rooms	Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/superadmin/exam_rooms/_room_drawer_foot.html	19	toggle_room_active		Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/workload/_center_import.html	20	import_upload		Qismən yoxlanıb
+apps/accounts/templates/accounts/profile/sections/workload/_center_load.html	36	load_upload	workload:action	Qismən yoxlanıb
+apps/accounts/views/account_management.py	336	block	accounts:people_action, accounts:superadmin_user_management	Qismən yoxlanıb
+apps/accounts/views/account_management.py	354	unblock	accounts:people_action	Qismən yoxlanıb
+apps/accounts/views/account_management.py	367	soft_delete	accounts:superadmin_user_management	Qismən yoxlanıb
+apps/accounts/views/account_management.py	385	restore	surveys:builder_action	Qismən yoxlanıb
+apps/accounts/views/account_management.py	391	hard_delete	accounts:superadmin_user_management	Qismən yoxlanıb
+apps/accounts/views/auth/first_login.py	98	send_otp	accounts:set_initial_password	Qismən yoxlanıb
+apps/accounts/views/auth/first_login.py	100	change_email		Qismən yoxlanıb
+apps/accounts/views/auth/first_login.py	102	set_password	, accounts:set_initial_password	Qismən yoxlanıb
+apps/accounts/views/exam_score_entry.py	202	save_scores	, accounts:exam_score_entry	Qismən yoxlanıb
+apps/accounts/views/group_lead.py	94	assign	accounts:group_lead_action, accounts:manage_roles, registrar:journal_lab_groups, registrar:journal_lab_groups_action, subject_folder:action	Qismən yoxlanıb
+apps/accounts/views/group_lead.py	118	remove	accounts:group_lead_action, accounts:permission_editor, registrar:language_cohort_detail	Qismən yoxlanıb
+apps/accounts/views/handover/actions.py	80	reassign		Qismən yoxlanıb
+apps/accounts/views/handover/actions.py	110	reassign		Qismən yoxlanıb
+apps/accounts/views/journal_close.py	110	close	accounts:journal_close, surveys:builder_action, surveys:manage	Qismən yoxlanıb
+apps/accounts/views/journal_close.py	112	reopen	applications:action, surveys:builder_action, surveys:manage	Qismən yoxlanıb
+apps/accounts/views/journal_close.py	114	save_notice		Qismən yoxlanıb
+apps/accounts/views/journal_close.py	116	toggle_notice		Qismən yoxlanıb
+apps/accounts/views/journal_close.py	118	delete_notice		Qismən yoxlanıb
+apps/accounts/views/journal_hygiene/actions.py	67	preview	exams:question_bank_bulk_add, exams:question_submission_create	Qismən yoxlanıb
+apps/accounts/views/journal_hygiene/actions.py	71	apply		Qismən yoxlanıb
+apps/accounts/views/kollokvium_windows.py	174	save_window	accounts:kollokvium_windows	Qismən yoxlanıb
+apps/accounts/views/kollokvium_windows.py	242	toggle_window_active	accounts:kollokvium_windows	Qismən yoxlanıb
+apps/accounts/views/kollokvium_windows.py	267	delete_window		Qismən yoxlanıb
+apps/accounts/views/kollokvium_windows.py	276	grant_extra_days		Qismən yoxlanıb
+apps/accounts/views/kollokvium_windows.py	313	edit_extra_days		Qismən yoxlanıb
+apps/accounts/views/kollokvium_windows.py	365	delete_extra_days		Qismən yoxlanıb
+apps/accounts/views/legacy_review/actions.py	70	correct		Qismən yoxlanıb
+apps/accounts/views/legacy_review/actions.py	91	verify	retake:payment	Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	117	bulk_invite_students		Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	117	invite_student	accounts:student_organization_management	Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	120	revoke_sent_invites		Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	129	add_student		Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	129	approve_requested_student		Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	138	bulk_approve_requested_students		Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	196	bulk_invite_students		Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	196	bulk_invite_teacher_staff		Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	196	invite_student	accounts:student_organization_management	Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	196	invite_teacher_staff		Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	212	invite_student	accounts:student_organization_management	Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	212	invite_teacher_staff		Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	260	revoke_sent_invites		Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	260	revoke_teacher_staff_invites		Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	308	remove_org_member	accounts:student_organization_management	Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	308	remove_student		Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	324	approve_teacher_staff_request		Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	324	reject_teacher_staff_request		Qismən yoxlanıb
+apps/accounts/views/organization/_management_flow/flow.py	344	approve_teacher_staff_request		Qismən yoxlanıb
+apps/accounts/views/organization/invitations.py	68	accept	accounts:student_org_invitation_action	Qismən yoxlanıb
+apps/accounts/views/organization/invitations.py	172	reject	accounts:student_org_invitation_action	Qismən yoxlanıb
+apps/accounts/views/people/actions.py	96	block	accounts:people_action, accounts:superadmin_user_management	Qismən yoxlanıb
+apps/accounts/views/people/actions.py	96	unblock	accounts:people_action	Qismən yoxlanıb
+apps/accounts/views/people/actions.py	100	unblock	accounts:people_action	Qismən yoxlanıb
+apps/accounts/views/people/actions.py	110	assign_unit		Qismən yoxlanıb
+apps/accounts/views/people/actions.py	122	grant_teacher		Qismən yoxlanıb
+apps/accounts/views/people/actions.py	143	transfer_group		Qismən yoxlanıb
+apps/accounts/views/profile/academic_items.py	23	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/accounts/views/profile/academic_items.py	23	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/accounts/views/profile/academic_items.py	23	update	accounts:academic_items_api, surveys:manage	Qismən yoxlanıb
+apps/accounts/views/profile/academic_items.py	94	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/accounts/views/profile/academic_items.py	104	update	accounts:academic_items_api, surveys:manage	Qismən yoxlanıb
+apps/accounts/views/profile/academic_items.py	122	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/accounts/views/profile/avatar_api.py	46	upload	accounts:profile_avatar_api	Qismən yoxlanıb
+apps/accounts/views/profile/avatar_api.py	52	remove	accounts:group_lead_action, accounts:permission_editor, registrar:language_cohort_detail	Qismən yoxlanıb
+apps/accounts/views/profile/contact_inbox.py	202	contact_reply		Qismən yoxlanıb
+apps/accounts/views/profile/contact_inbox.py	202	trial_reply		Qismən yoxlanıb
+apps/accounts/views/profile/contact_inbox.py	209	trial_reply		Qismən yoxlanıb
+apps/accounts/views/registrar_catalog.py	73	values		Qismən yoxlanıb
+apps/accounts/views/remote_journal_access.py	152	grant		Qismən yoxlanıb
+apps/accounts/views/remote_journal_access.py	163	revoke		Qismən yoxlanıb
+apps/accounts/views/rim/actions.py	158	set_password	, accounts:set_initial_password	Qismən yoxlanıb
+apps/accounts/views/rim/actions.py	163	block	accounts:people_action, accounts:superadmin_user_management	Qismən yoxlanıb
+apps/accounts/views/rim/actions.py	166	unblock	accounts:people_action	Qismən yoxlanıb
+apps/accounts/views/rim/actions.py	169	soft_delete	accounts:superadmin_user_management	Qismən yoxlanıb
+apps/accounts/views/rim/actions.py	172	restore	surveys:builder_action	Qismən yoxlanıb
+apps/accounts/views/rim/actions.py	181	move_staff_scope		Qismən yoxlanıb
+apps/accounts/views/rim/modal_actions.py	21	place_unit		Qismən yoxlanıb
+apps/accounts/views/rim/modal_actions.py	37	graduate		Qismən yoxlanıb
+apps/accounts/views/rim/modal_actions.py	50	archive_staff		Qismən yoxlanıb
+apps/accounts/views/roles/_assignment_flow/_resolvers.py	290	prepare_operation	accounts:role_assignment	Qismən yoxlanıb
+apps/accounts/views/roles/_assignment_flow/flow.py	129	prepare_operation	accounts:role_assignment	Qismən yoxlanıb
+apps/accounts/views/roles/_assignment_flow/flow.py	167	prepare_operation	accounts:role_assignment	Qismən yoxlanıb
+apps/accounts/views/roles/_multi_role.py	321	grant_role	accounts:manage_roles	Qismən yoxlanıb
+apps/accounts/views/roles/manage.py	143	remove	accounts:group_lead_action, accounts:permission_editor, registrar:language_cohort_detail	Qismən yoxlanıb
+apps/accounts/views/roles/permissions.py	96	add	accounts:permission_editor	Qismən yoxlanıb
+apps/accounts/views/roles/permissions.py	96	grant_delegation		Qismən yoxlanıb
+apps/accounts/views/roles/permissions.py	96	remove	accounts:group_lead_action, accounts:permission_editor, registrar:language_cohort_detail	Qismən yoxlanıb
+apps/accounts/views/roles/permissions.py	96	revoke_delegation		Qismən yoxlanıb
+apps/accounts/views/roles/permissions.py	106	add	accounts:permission_editor	Qismən yoxlanıb
+apps/accounts/views/roles/permissions.py	125	remove	accounts:group_lead_action, accounts:permission_editor, registrar:language_cohort_detail	Qismən yoxlanıb
+apps/accounts/views/roles/permissions.py	132	grant_delegation		Qismən yoxlanıb
+apps/accounts/views/roles/permissions.py	164	bulk_add		Qismən yoxlanıb
+apps/accounts/views/roles/permissions.py	164	bulk_remove		Qismən yoxlanıb
+apps/accounts/views/roles/permissions.py	181	bulk_add		Qismən yoxlanıb
+apps/accounts/views/schedule_editor.py	264	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/accounts/views/schedule_editor.py	285	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/accounts/views/schedule_editor.py	288	place	registrar:language_cohort_detail	Qismən yoxlanıb
+apps/accounts/views/schedule_editor.py	310	check		Qismən yoxlanıb
+apps/accounts/views/schedule_editor.py	312	options		Qismən yoxlanıb
+apps/accounts/views/schedule_editor.py	314	slot_teachers		Qismən yoxlanıb
+apps/accounts/views/schedule_editor.py	316	suggest		Qismən yoxlanıb
+apps/accounts/views/schedule_editor.py	318	plan		Qismən yoxlanıb
+apps/accounts/views/schedule_editor.py	320	check_move		Qismən yoxlanıb
+apps/accounts/views/schedule_manage.py	119	add	accounts:permission_editor	Qismən yoxlanıb
+apps/accounts/views/superadmin/endpoints.py	171	approve	review_post	Qismən yoxlanıb
+apps/accounts/views/superadmin/endpoints.py	205	reject	accounts:student_org_invitation_action	Qismən yoxlanıb
+apps/accounts/views/superadmin/endpoints.py	249	suspend	accounts:superadmin_organizations	Qismən yoxlanıb
+apps/accounts/views/superadmin/endpoints.py	278	unsuspend	accounts:superadmin_organizations	Qismən yoxlanıb
+apps/accounts/views/superadmin/endpoints.py	307	set_cabinet_module		Qismən yoxlanıb
+apps/accounts/views/superadmin/endpoints.py	332	set_letter_bands		Qismən yoxlanıb
+apps/accounts/views/superadmin/endpoints.py	358	reset_letter_bands		Qismən yoxlanıb
+apps/accounts/views/superadmin/endpoints.py	378	set_review_identity_reveal	accounts:superadmin_organizations	Qismən yoxlanıb
+apps/accounts/views/superadmin/endpoints.py	378	set_written_exam_identity_reveal		Qismən yoxlanıb
+apps/accounts/views/superadmin/endpoints.py	430	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	77	add_computer	accounts:superadmin_exam_rooms	Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	77	bulk_add_computers		Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	77	create_room	accounts:superadmin_exam_rooms	Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	77	grant_room_manager		Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	77	update_computer		Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	77	update_room		Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	243	create_room	accounts:superadmin_exam_rooms	Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	267	update_room		Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	285	toggle_room_active		Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	296	add_computer	accounts:superadmin_exam_rooms	Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	301	update_computer		Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	307	delete_computer		Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	317	delete_room	accounts:superadmin_exam_rooms	Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	335	bulk_add_computers		Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	339	grant_room_manager		Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	339	revoke_room_manager		Qismən yoxlanıb
+apps/accounts/views/superadmin/exam_rooms.py	345	grant_room_manager		Qismən yoxlanıb
+apps/accounts/views/syllabus/api.py	287	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/accounts/views/syllabus/api.py	297	copy		Qismən yoxlanıb
+apps/accounts/views/syllabus/api.py	299	new_version		Qismən yoxlanıb
+apps/accounts/views/syllabus/api.py	301	plan_hours		Qismən yoxlanıb
+apps/accounts/views/syllabus/api.py	324	resume		Qismən yoxlanıb
+apps/accounts/views/syllabus/api.py	324	submit	registrar:curriculum_action, subject_folder:action, workload:action	Qismən yoxlanıb
+apps/accounts/views/syllabus/api.py	324	withdraw		Qismən yoxlanıb
+apps/accounts/views/syllabus/api.py	328	submit	registrar:curriculum_action, subject_folder:action, workload:action	Qismən yoxlanıb
+apps/accounts/views/syllabus/api.py	335	resume		Qismən yoxlanıb
+apps/accounts/views/syllabus/reuse_api.py	138	link		Qismən yoxlanıb
+apps/accounts/views/syllabus/reuse_api.py	144	copy_previous		Qismən yoxlanıb
+apps/accounts/views/syllabus/reuse_api.py	146	copy_previous		Qismən yoxlanıb
+apps/accounts/views/syllabus/reuse_api.py	155	unshare		Qismən yoxlanıb
+apps/accounts/views/syllabus/reuse_api.py	223	unlink		Qismən yoxlanıb
+apps/accounts/views/syllabus/reuse_api.py	226	sync		Qismən yoxlanıb
+apps/accounts/views/syllabus/reuse_api.py	249	copy		Qismən yoxlanıb
+apps/accounts/views/syllabus/reuse_api.py	249	copy_previous		Qismən yoxlanıb
+apps/accounts/views/syllabus/reuse_api.py	249	link		Qismən yoxlanıb
+apps/accounts/views/syllabus/reuse_api.py	251	bulk		Qismən yoxlanıb
+apps/accounts/views/syllabus/reuse_api.py	253	propagate		Qismən yoxlanıb
+apps/accounts/views/syllabus/reuse_api.py	253	sync		Qismən yoxlanıb
+apps/accounts/views/syllabus/reuse_api.py	253	unlink		Qismən yoxlanıb
+apps/accounts/views/syllabus/reuse_api.py	255	share		Qismən yoxlanıb
+apps/accounts/views/syllabus/reuse_api.py	255	unshare		Qismən yoxlanıb
+apps/accounts/views/syllabus/reuse_api.py	263	share		Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	copy		Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	edit		Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	fix		Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	history		Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	new_version		Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	notes		Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	pdf		Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	propagate		Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	reason		Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	resume		Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	reuse		Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	submitted_view		Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	sync		Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	unlink		Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	view		Qismən yoxlanıb
+apps/accounts/views/syllabus/rows.py	48	withdraw		Qismən yoxlanıb
+apps/announcements/services/manage.py	211	undelete	announcements:manage_action	Qismən yoxlanıb
+apps/announcements/services/manage.py	213	undelete	announcements:manage_action	Qismən yoxlanıb
+apps/announcements/services/manage.py	217	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/announcements/services/manage.py	220	publish	announcements:manage_action, registrar:journal_detail, surveys:builder_action	Qismən yoxlanıb
+apps/announcements/services/manage.py	230	unpublish	announcements:manage_action	Qismən yoxlanıb
+apps/announcements/services/manage.py	232	archive	announcements:manage_action, registrar:catalog_action, surveys:builder_action	Qismən yoxlanıb
+apps/announcements/services/manage.py	235	restore	surveys:builder_action	Qismən yoxlanıb
+apps/announcements/templates/announcements/manage/form.html	160	remove_attachment	announcements:manage_action	Qismən yoxlanıb
+apps/announcements/views/manage.py	272	remove_attachment	announcements:manage_action	Qismən yoxlanıb
+apps/announcements/views/manage.py	292	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/applications/views/endpoints.py	227	edit_reply		Qismən yoxlanıb
+apps/applications/views/endpoints.py	237	edit_application		Qismən yoxlanıb
+apps/applications/views/endpoints.py	247	delete_application		Qismən yoxlanıb
+apps/applications/views/endpoints.py	247	restore_application		Qismən yoxlanıb
+apps/applications/views/endpoints.py	251	delete_application		Qismən yoxlanıb
+apps/applications/views/endpoints.py	257	hide_reply		Qismən yoxlanıb
+apps/applications/views/endpoints.py	257	restore_reply		Qismən yoxlanıb
+apps/applications/views/endpoints.py	262	hide_reply		Qismən yoxlanıb
+apps/blog/templates/blog/org_post_management.html	144	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/blog/templates/blog/org_post_management.html	164	request_changes	accounts:org_moderate_post	Qismən yoxlanıb
+apps/blog/views/moderator/post_management.py	387	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/blog/views/moderator/post_management.py	450	request_changes	accounts:org_moderate_post	Qismən yoxlanıb
+apps/blog/views/moderator/posts.py	37	approve	review_post	Qismən yoxlanıb
+apps/blog/views/moderator/posts.py	37	needs_changes		Qismən yoxlanıb
+apps/blog/views/moderator/posts.py	41	needs_changes		Qismən yoxlanıb
+apps/blog/views/moderator/posts.py	46	approve	review_post	Qismən yoxlanıb
+apps/blog/views/moderator/posts.py	155	deactivate	teacher_moderate_post	Qismən yoxlanıb
+apps/blog/views/moderator/posts.py	155	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/blog/views/moderator/posts.py	155	reactivate		Qismən yoxlanıb
+apps/blog/views/moderator/posts.py	160	deactivate	teacher_moderate_post	Qismən yoxlanıb
+apps/blog/views/moderator/posts.py	160	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/blog/views/moderator/posts.py	185	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/blog/views/moderator/posts.py	217	reactivate		Qismən yoxlanıb
+apps/courses/signals.py	160	post_add		Qismən yoxlanıb
+apps/courses/signals.py	171	post_remove		Qismən yoxlanıb
+apps/courses/signals.py	177	post_clear		Qismən yoxlanıb
+apps/exams/consumers.py	186	ping		Qismən yoxlanıb
+apps/exams/consumers.py	332	heartbeat		Qismən yoxlanıb
+apps/exams/consumers.py	335	ready		Qismən yoxlanıb
+apps/exams/services/final_center/tickets.py	438	suspended		Qismən yoxlanıb
+apps/exams/services/final_center/tickets.py	501	removed	exams:exam_center_ticket_remove	Qismən yoxlanıb
+apps/exams/services/reaudit_final_results.py	335	isolation		Qismən yoxlanıb
+apps/exams/services/reaudit_final_results.py	335	read_only		Qismən yoxlanıb
+apps/exams/services/supervision/incidents.py	159	auto_submit		Qismən yoxlanıb
+apps/exams/services/supervision/incidents.py	172	lock_exam		Qismən yoxlanıb
+apps/exams/services/supervision/incidents.py	187	remove_student		Qismən yoxlanıb
+apps/exams/services/supervision/incidents.py	200	mark_suspicious		Qismən yoxlanıb
+apps/exams/services/supervision/interventions.py	56	removed	exams:exam_center_ticket_remove	Qismən yoxlanıb
+apps/exams/signals.py	33	post_clear		Qismən yoxlanıb
+apps/exams/signals.py	54	post_clear		Qismən yoxlanıb
+apps/exams/templates/exams/teacher/exam_language_manager.html	72	toggle_variant	exams:exam_language_manager	Qismən yoxlanıb
+apps/exams/templates/exams/teacher/exam_language_manager.html	115	add_variant		Qismən yoxlanıb
+apps/exams/templates/exams/teacher/partials/_bulk_question_workbench.html	182	preview	exams:question_bank_bulk_add, exams:question_submission_create	Qismən yoxlanıb
+apps/exams/templates/exams/teacher/partials/_bulk_question_workbench.html	392	download_report		Qismən yoxlanıb
+apps/exams/templates/exams/teacher/partials/_bulk_question_workbench.html	485	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/exams/templates/exams/teacher/partials/bank_picker/_results.html	32	attach	exams:exam_bank_picker	Qismən yoxlanıb
+apps/exams/views/exam_center/monitor.py	309	removed	exams:exam_center_ticket_remove	Qismən yoxlanıb
+apps/exams/views/exam_center/monitor.py	309	suspended		Qismən yoxlanıb
+apps/exams/views/exam_center/monitor.py	309	technical		Qismən yoxlanıb
+apps/exams/views/student/_helpers.py	88	autosave		Qismən yoxlanıb
+apps/exams/views/student/_helpers.py	138	autosave		Qismən yoxlanıb
+apps/exams/views/student/_helpers.py	209	autosave		Qismən yoxlanıb
+apps/exams/views/student/_helpers.py	224	autosave		Qismən yoxlanıb
+apps/exams/views/student/_take_post_lock.py	90	autosave		Qismən yoxlanıb
+apps/exams/views/student/_timer_write_guard.py	13	autosave		Qismən yoxlanıb
+apps/exams/views/student/attempts.py	375	autosave		Qismən yoxlanıb
+apps/exams/views/student/attempts.py	391	finish		Qismən yoxlanıb
+apps/exams/views/student/attempts.py	393	autosave		Qismən yoxlanıb
+apps/exams/views/student/attempts.py	418	save_draft		Qismən yoxlanıb
+apps/exams/views/student/attempts.py	422	autosave		Qismən yoxlanıb
+apps/exams/views/student/final_center.py	248	confirm	exams:final_exam_entry, exams:midterm_exam_entry	Qismən yoxlanıb
+apps/exams/views/student/final_center.py	250	back	exams:final_exam_entry	Qismən yoxlanıb
+apps/exams/views/teacher/exams/assignee_edit.py	204	add_units	exams:teacher_exam_assignees_update	Qismən yoxlanıb
+apps/exams/views/teacher/exams/assignee_edit.py	204	add_users	exams:teacher_exam_assignees_update	Qismən yoxlanıb
+apps/exams/views/teacher/exams/assignee_edit.py	204	exclude_user		Qismən yoxlanıb
+apps/exams/views/teacher/exams/assignee_edit.py	204	include_user		Qismən yoxlanıb
+apps/exams/views/teacher/exams/assignee_edit.py	204	remove_unit		Qismən yoxlanıb
+apps/exams/views/teacher/exams/assignee_edit.py	204	remove_user		Qismən yoxlanıb
+apps/exams/views/teacher/languages.py	113	add_variant		Qismən yoxlanıb
+apps/exams/views/teacher/languages.py	123	toggle_variant	exams:exam_language_manager	Qismən yoxlanıb
+apps/exams/views/teacher/languages.py	131	preview	exams:question_bank_bulk_add, exams:question_submission_create	Qismən yoxlanıb
+apps/exams/views/teacher/languages.py	131	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/exams/views/teacher/languages.py	173	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/exams/views/teacher/languages.py	176	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/exams/views/teacher/languages.py	182	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/exams/views/teacher/question_bank/_views_misc.py	232	download_report		Qismən yoxlanıb
+apps/exams/views/teacher/question_bank/_views_misc.py	232	preview	exams:question_bank_bulk_add, exams:question_submission_create	Qismən yoxlanıb
+apps/exams/views/teacher/question_bank/_views_misc.py	232	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/exams/views/teacher/question_bank/_views_misc.py	264	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/exams/views/teacher/question_bank/_views_misc.py	267	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/exams/views/teacher/question_bank/_views_misc.py	278	download_report		Qismən yoxlanıb
+apps/exams/views/teacher/question_bank/_views_misc.py	294	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/exams/views/teacher/question_library/crud.py	97	create_bank	exams:question_bank_list	Qismən yoxlanıb
+apps/exams/views/teacher/question_library/crud.py	243	delete_language		Qismən yoxlanıb
+apps/exams/views/teacher/question_library/crud.py	281	deactivate	teacher_moderate_post	Qismən yoxlanıb
+apps/exams/views/teacher/question_library/crud.py	286	activate		Qismən yoxlanıb
+apps/exams/views/teacher/question_library/crud.py	291	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/exams/views/teacher/question_library/picker.py	57	attach	exams:exam_bank_picker	Qismən yoxlanıb
+apps/exams/views/teacher/question_library/questions.py	66	preview	exams:question_bank_bulk_add, exams:question_submission_create	Qismən yoxlanıb
+apps/exams/views/teacher/question_library/questions.py	66	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/exams/views/teacher/question_library/questions.py	114	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/exams/views/teacher/question_library/questions.py	117	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/exams/views/teacher/question_library/questions.py	123	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/exams/views/teacher/questions/bank.py	120	activate_all		Qismən yoxlanıb
+apps/exams/views/teacher/questions/bank.py	120	deactivate_all		Qismən yoxlanıb
+apps/exams/views/teacher/questions/bank.py	120	delete_all		Qismən yoxlanıb
+apps/exams/views/teacher/questions/bank.py	123	activate_all		Qismən yoxlanıb
+apps/exams/views/teacher/questions/bank.py	125	deactivate_all		Qismən yoxlanıb
+apps/exams/views/teacher/questions/bank.py	129	delete_language		Qismən yoxlanıb
+apps/exams/views/teacher/questions/bank.py	136	activate		Qismən yoxlanıb
+apps/exams/views/teacher/questions/bank.py	136	deactivate	teacher_moderate_post	Qismən yoxlanıb
+apps/exams/views/teacher/questions/bank.py	136	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/exams/views/teacher/questions/bank.py	148	deactivate	teacher_moderate_post	Qismən yoxlanıb
+apps/exams/views/teacher/questions/bank.py	150	activate		Qismən yoxlanıb
+apps/exams/views/teacher/submission_inbox.py	106	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/exams/views/teacher/submission_inbox.py	244	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/exams/views/teacher/submission_workbench.py	93	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/exams/views/teacher/workbench_paste.py	40	paste_image	exams:question_bank_bulk_add, exams:question_submission_detail	Qismən yoxlanıb
+apps/exams/views/teacher/workbench_paste.py	58	paste_image_remove	exams:question_bank_bulk_add	Qismən yoxlanıb
+apps/legacy_import/services/delta/graduation.py	239	graduate		Qismən yoxlanıb
+apps/legacy_import/services/delta/graduation.py	244	leave		Qismən yoxlanıb
+apps/legacy_import/services/govher_syllabi_recovery.py	76	replace		Qismən yoxlanıb
+apps/legacy_import/services/govher_syllabi_recovery.py	81	beside_blank_draft		Qismən yoxlanıb
+apps/legacy_import/services/govher_syllabi_recovery.py	127	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/legacy_import/services/govher_syllabi_recovery.py	135	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/legacy_import/services/legacy_syllabi_20261107_plan.py	106	restore	surveys:builder_action	Qismən yoxlanıb
+apps/legacy_import/services/legacy_syllabi_20261107_recovery.py	87	already_ok		Qismən yoxlanıb
+apps/legacy_import/services/legacy_syllabi_20261107_recovery.py	194	restore	surveys:builder_action	Qismən yoxlanıb
+apps/legacy_import/services/reaudit_syllabi/plan.py	179	restore	surveys:builder_action	Qismən yoxlanıb
+apps/legacy_import/services/reaudit_syllabi/plan.py	195	none		Qismən yoxlanıb
+apps/legacy_import/services/repair_enrollments_apply.py	299	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/legacy_import/services/repair_enrollments_apply.py	309	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/legacy_import/services/repair_enrollments_apply.py	422	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/legacy_import/services/repair_lesson_recovery_apply.py	82	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/legacy_import/services/repair_lesson_recovery_apply.py	337	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/legacy_import/services/repair_lesson_recovery_apply.py	341	already_present		Qismən yoxlanıb
+apps/legacy_import/services/repair_lesson_recovery_apply.py	341	attach	exams:exam_bank_picker	Qismən yoxlanıb
+apps/legacy_import/services/repair_lesson_recovery_apply.py	341	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/legacy_import/services/repair_lesson_recovery_apply.py	341	reuse_existing		Qismən yoxlanıb
+apps/legacy_import/services/repair_lesson_recovery_apply.py	366	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/legacy_import/services/repair_lesson_recovery_apply.py	368	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/legacy_import/services/repair_lesson_recovery_apply.py	408	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/legacy_import/services/repair_lesson_recovery_apply.py	413	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/legacy_import/services/repair_lesson_recovery_apply.py	417	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/legacy_import/services/repair_pseudo_groups.py	245	mark_service		Qismən yoxlanıb
+apps/legacy_import/services/repair_pseudo_groups.py	282	expel		Qismən yoxlanıb
+apps/legacy_import/services/repair_sar.py	209	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/legacy_import/services/reviewed_content_28.py	173	view		Qismən yoxlanıb
+apps/legacy_import/services/reviewed_content_28.py	187	view		Qismən yoxlanıb
+apps/legacy_import/services/reviewed_four_cleanup.py	57	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/legacy_import/services/reviewed_source58.py	33	source58_apply		Qismən yoxlanıb
+apps/legacy_import/services/reviewed_source58.py	33	source58_undo		Qismən yoxlanıb
+apps/legacy_import/services/reviewed_source58.py	36	source58_apply		Qismən yoxlanıb
+apps/legacy_import/services/reviewed_source58_guards.py	125	view		Qismən yoxlanıb
+apps/legacy_import/services/table_plan.py	184	archive-only-sensitive		Qismən yoxlanıb
+apps/legacy_import/services/table_plan.py	184	empty-skip		Qismən yoxlanıb
+apps/legacy_import/services/table_plan.py	184	historical-empty-skip		Qismən yoxlanıb
+apps/legacy_import/services/table_plan.py	184	migrate-security-review		Qismən yoxlanıb
+apps/legacy_import/services/table_plan.py	184	unknown-archive-only		Qismən yoxlanıb
+apps/monitoring/incidents.py	154	acknowledge		Qismən yoxlanıb
+apps/monitoring/incidents.py	160	investigating		Qismən yoxlanıb
+apps/monitoring/incidents.py	163	monitoring		Qismən yoxlanıb
+apps/monitoring/incidents.py	165	resolve	applications:action	Qismən yoxlanıb
+apps/monitoring/incidents.py	171	silence		Qismən yoxlanıb
+apps/monitoring/incidents.py	176	resolve	applications:action	Qismən yoxlanıb
+apps/monitoring/incidents.py	180	resolve	applications:action	Qismən yoxlanıb
+apps/organizations/empty_group_alias.py	144	apply		Qismən yoxlanıb
+apps/organizations/group_actions.py	520	add_students	organizations:group_action	Qismən yoxlanıb
+apps/organizations/group_actions.py	520	archive	announcements:manage_action, registrar:catalog_action, surveys:builder_action	Qismən yoxlanıb
+apps/organizations/group_actions.py	520	move_student		Qismən yoxlanıb
+apps/organizations/group_actions.py	520	promote		Qismən yoxlanıb
+apps/organizations/group_actions.py	520	restore	surveys:builder_action	Qismən yoxlanıb
+apps/organizations/group_actions.py	520	save_group		Qismən yoxlanıb
+apps/organizations/group_actions.py	520	split_group	organizations:group_action	Qismən yoxlanıb
+apps/organizations/structure_actions.py	200	archive	announcements:manage_action, registrar:catalog_action, surveys:builder_action	Qismən yoxlanıb
+apps/organizations/structure_actions.py	200	assign_head	organizations:structure_kafedras, organizations:structure_tree_action, organizations:structure_unit_action	Qismən yoxlanıb
+apps/organizations/structure_actions.py	200	create_child	organizations:structure_tree_action	Qismən yoxlanıb
+apps/organizations/structure_actions.py	200	rename	registrar:journal_lab_groups	Qismən yoxlanıb
+apps/organizations/structure_registry_unit_actions.py	432	add_role	organizations:structure_unit_action	Qismən yoxlanıb
+apps/organizations/structure_registry_unit_actions.py	432	add_teacher		Qismən yoxlanıb
+apps/organizations/structure_registry_unit_actions.py	432	archive_unit		Qismən yoxlanıb
+apps/organizations/structure_registry_unit_actions.py	432	assign_head	organizations:structure_kafedras, organizations:structure_tree_action, organizations:structure_unit_action	Qismən yoxlanıb
+apps/organizations/structure_registry_unit_actions.py	432	remove_role	organizations:structure_unit_action	Qismən yoxlanıb
+apps/organizations/structure_registry_unit_actions.py	432	save_unit	organizations:structure_unit_action	Qismən yoxlanıb
+apps/organizations/structure_views/_shared.py	279	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/organizations/structure_views/_shared.py	299	update	accounts:academic_items_api, surveys:manage	Qismən yoxlanıb
+apps/organizations/structure_views/_shared.py	310	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/organizations/structure_views/_shared.py	333	assign_head	organizations:structure_kafedras, organizations:structure_tree_action, organizations:structure_unit_action	Qismən yoxlanıb
+apps/organizations/structure_views/_shared.py	356	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/organizations/structure_views/_shared.py	378	update	accounts:academic_items_api, surveys:manage	Qismən yoxlanıb
+apps/organizations/structure_views/_shared.py	394	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/organizations/structure_views/_shared.py	412	assign_head	organizations:structure_kafedras, organizations:structure_tree_action, organizations:structure_unit_action	Qismən yoxlanıb
+apps/organizations/structure_views/_shared.py	420	assign_teacher	organizations:structure_kafedras	Qismən yoxlanıb
+apps/organizations/structure_views/_shared.py	437	remove_teacher	organizations:structure_kafedras	Qismən yoxlanıb
+apps/registrar/catalog_actions.py	288	archive	announcements:manage_action, registrar:catalog_action, surveys:builder_action	Qismən yoxlanıb
+apps/registrar/catalog_actions.py	288	restore	surveys:builder_action	Qismən yoxlanıb
+apps/registrar/catalog_actions.py	288	save_program	registrar:catalog_action	Qismən yoxlanıb
+apps/registrar/catalog_actions.py	288	save_subject	registrar:catalog_action	Qismən yoxlanıb
+apps/registrar/curriculum_actions.py	368	submit	registrar:curriculum_action, subject_folder:action, workload:action	Qismən yoxlanıb
+apps/registrar/curriculum_actions.py	539	create_plan		Qismən yoxlanıb
+apps/registrar/curriculum_actions.py	539	delete_row		Qismən yoxlanıb
+apps/registrar/curriculum_actions.py	539	new_version		Qismən yoxlanıb
+apps/registrar/curriculum_actions.py	539	save_row	registrar:curriculum_action	Qismən yoxlanıb
+apps/registrar/curriculum_registry.py	444	approve_chair		Qismən yoxlanıb
+apps/registrar/curriculum_registry.py	444	approve_council		Qismən yoxlanıb
+apps/registrar/curriculum_registry.py	444	approve_office		Qismən yoxlanıb
+apps/registrar/curriculum_registry.py	444	rework		Qismən yoxlanıb
+apps/registrar/curriculum_registry.py	444	submit	registrar:curriculum_action, subject_folder:action, workload:action	Qismən yoxlanıb
+apps/registrar/curriculum_state.py	102	return		Qismən yoxlanıb
+apps/registrar/curriculum_state.py	130	return		Qismən yoxlanıb
+apps/registrar/curriculum_state.py	176	submit	registrar:curriculum_action, subject_folder:action, workload:action	Qismən yoxlanıb
+apps/registrar/duplicate_journal_merge_undo_2026_11_11.py	110	moved		Qismən yoxlanıb
+apps/registrar/excused_management.py	120	reverse		Qismən yoxlanıb
+apps/registrar/excused_management.py	140	reverse		Qismən yoxlanıb
+apps/registrar/excused_management.py	156	reverse		Qismən yoxlanıb
+apps/registrar/excused_management.py	167	change		Qismən yoxlanıb
+apps/registrar/excused_management.py	205	can_change		Qismən yoxlanıb
+apps/registrar/excused_management.py	205	expected_id		Qismən yoxlanıb
+apps/registrar/excused_management.py	205	reverse_id		Qismən yoxlanıb
+apps/registrar/holiday_actions.py	71	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/registrar/holiday_actions.py	71	save	accounts:superadmin_ai_settings, exams:exam_language_manager, exams:question_bank_bulk_add, exams:question_submission_create, exams:question_submission_detail, exams:test_question_bank, registrar:holiday_action	Qismən yoxlanıb
+apps/registrar/holiday_actions.py	71	seed_fixed	registrar:holiday_action	Qismən yoxlanıb
+apps/registrar/joint_journal_views.py	143	add_lesson	registrar:joint_journal, registrar:journal_detail	Qismən yoxlanıb
+apps/registrar/joint_journal_views.py	160	save_marks	registrar:joint_journal, registrar:journal_detail	Qismən yoxlanıb
+apps/registrar/journal_actions.py	136	update_lesson	registrar:journal_lesson_action	Qismən yoxlanıb
+apps/registrar/journal_actions.py	161	delete_lesson	registrar:journal_lesson_action	Qismən yoxlanıb
+apps/registrar/journal_actions.py	172	delete_lesson	registrar:journal_lesson_action	Qismən yoxlanıb
+apps/registrar/journal_actions.py	201	update_lesson	registrar:journal_lesson_action	Qismən yoxlanıb
+apps/registrar/journal_actions.py	436	add_topic		Qismən yoxlanıb
+apps/registrar/journal_actions.py	436	delete_topic	registrar:journal_selfwork_action	Qismən yoxlanıb
+apps/registrar/journal_actions.py	436	ensure_structure		Qismən yoxlanıb
+apps/registrar/journal_actions.py	445	ensure_structure		Qismən yoxlanıb
+apps/registrar/journal_actions.py	463	add_topic		Qismən yoxlanıb
+apps/registrar/journal_actions.py	471	delete_topic	registrar:journal_selfwork_action	Qismən yoxlanıb
+apps/registrar/journal_share_guard.py	104	save_components	registrar:journal_detail	Qismən yoxlanıb
+apps/registrar/journal_share_guard.py	106	add_lesson	registrar:joint_journal, registrar:journal_detail	Qismən yoxlanıb
+apps/registrar/junk_groups.py	151	archive	announcements:manage_action, registrar:catalog_action, surveys:builder_action	Qismən yoxlanıb
+apps/registrar/junk_groups.py	167	archive	announcements:manage_action, registrar:catalog_action, surveys:builder_action	Qismən yoxlanıb
+apps/registrar/junk_groups.py	167	archived		Qismən yoxlanıb
+apps/registrar/junk_groups.py	168	skip_in_use		Qismən yoxlanıb
+apps/registrar/junk_groups.py	169	already_inactive		Qismən yoxlanıb
+apps/registrar/lab_groups_views.py	115	assign	accounts:group_lead_action, accounts:manage_roles, registrar:journal_lab_groups, registrar:journal_lab_groups_action, subject_folder:action	Qismən yoxlanıb
+apps/registrar/lab_groups_views.py	115	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/registrar/lab_groups_views.py	115	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/registrar/lab_groups_views.py	115	rename	registrar:journal_lab_groups	Qismən yoxlanıb
+apps/registrar/language_cohort_views.py	180	remove	accounts:group_lead_action, accounts:permission_editor, registrar:language_cohort_detail	Qismən yoxlanıb
+apps/registrar/language_cohort_views.py	187	place	registrar:language_cohort_detail	Qismən yoxlanıb
+apps/registrar/legacy_grade_review_actions.py	54	correct		Qismən yoxlanıb
+apps/registrar/legacy_grade_review_actions.py	54	dispute		Qismən yoxlanıb
+apps/registrar/legacy_grade_review_actions.py	54	verify	retake:payment	Qismən yoxlanıb
+apps/registrar/legacy_grade_review_actions.py	128	dispute		Qismən yoxlanıb
+apps/registrar/legacy_grade_review_actions.py	128	verify	retake:payment	Qismən yoxlanıb
+apps/registrar/legacy_grade_review_actions.py	134	dispute		Qismən yoxlanıb
+apps/registrar/reaudit_cells/class_history.py	116	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	51	inactive_cache		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	58	owner_present_conflict		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	62	half_pair		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	73	park_inactive_slots		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	75	inactive_cache		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	81	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	89	owner_present_conflict		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	110	half_pair		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	126	park_inactive_slots		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	131	inactive_cache		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	149	owner_present_conflict		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	191	owner_present_conflict		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	199	half_pair		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	210	inactive_cache		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	212	park_inactive_slots		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	229	timetable		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	247	owner_present_conflict		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	252	half_pair		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	254	park_inactive_slots		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	268	park_inactive_slots		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	274	owner_present_conflict		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	285	owner_present_conflict		Qismən yoxlanıb
+apps/registrar/reaudit_journal_structure.py	295	owner_present_conflict		Qismən yoxlanıb
+apps/registrar/retake_closure.py	46	no_show		Qismən yoxlanıb
+apps/registrar/retake_closure.py	46	reject	accounts:student_org_invitation_action	Qismən yoxlanıb
+apps/registrar/retake_closure.py	46	withdraw		Qismən yoxlanıb
+apps/registrar/retake_closure.py	80	no_show		Qismən yoxlanıb
+apps/registrar/retake_views.py	184	verify	retake:payment	Qismən yoxlanıb
+apps/registrar/retake_views.py	197	reject	accounts:student_org_invitation_action	Qismən yoxlanıb
+apps/registrar/retake_views.py	219	admit		Qismən yoxlanıb
+apps/registrar/retake_views.py	229	reject	accounts:student_org_invitation_action	Qismən yoxlanıb
+apps/registrar/retake_views.py	234	no_show		Qismən yoxlanıb
+apps/registrar/retake_views.py	234	withdraw		Qismən yoxlanıb
+apps/registrar/retake_views.py	243	no_show		Qismən yoxlanıb
+apps/registrar/retake_views.py	247	approve_subgroup	retake:decision	Qismən yoxlanıb
+apps/registrar/retake_views.py	261	place	registrar:language_cohort_detail	Qismən yoxlanıb
+apps/registrar/retake_views.py	296	decide	retake:refund	Qismən yoxlanıb
+apps/registrar/retake_views.py	315	mark	retake:refund	Qismən yoxlanıb
+apps/registrar/semester_actions.py	564	cancel_offering	registrar:semester_action	Qismən yoxlanıb
+apps/registrar/semester_actions.py	564	generate	registrar:semester_action	Qismən yoxlanıb
+apps/registrar/semester_actions.py	564	lock		Qismən yoxlanıb
+apps/registrar/semester_actions.py	564	remind_readiness		Qismən yoxlanıb
+apps/registrar/semester_actions.py	564	save_period		Qismən yoxlanıb
+apps/registrar/semester_actions.py	564	send_to_chairs		Qismən yoxlanıb
+apps/registrar/semester_actions.py	564	set_current		Qismən yoxlanıb
+apps/registrar/semester_actions.py	564	unlock		Qismən yoxlanıb
+apps/registrar/templates/registrar/language_cohort_detail.html	63	remove	accounts:group_lead_action, accounts:permission_editor, registrar:language_cohort_detail	Qismən yoxlanıb
+apps/registrar/templates/registrar/language_cohort_detail.html	81	place	registrar:language_cohort_detail	Qismən yoxlanıb
+apps/registrar/templates/registrar/partials/_jd_grid.html	13	save_marks	registrar:joint_journal, registrar:journal_detail	Qismən yoxlanıb
+apps/registrar/templates/registrar/partials/_jd_lesson_modal.html	38	add_lesson	registrar:joint_journal, registrar:journal_detail	Qismən yoxlanıb
+apps/registrar/templates/registrar/partials/_jd_selfwork.html	31	ensure_structure		Qismən yoxlanıb
+apps/registrar/templates/registrar/partials/_jd_selfwork.html	63	delete_topic	registrar:journal_selfwork_action	Qismən yoxlanıb
+apps/registrar/templates/registrar/partials/_jd_selfwork.html	80	add_topic		Qismən yoxlanıb
+apps/registrar/templates/registrar/partials/_joint_journal_grid.html	3	save_marks	registrar:joint_journal, registrar:journal_detail	Qismən yoxlanıb
+apps/registrar/templates/registrar/partials/_joint_journal_lesson.html	5	add_lesson	registrar:joint_journal, registrar:journal_detail	Qismən yoxlanıb
+apps/registrar/twin_merge_restore.py	79	moved		Qismən yoxlanıb
+apps/registrar/views.py	149	add_lesson	registrar:joint_journal, registrar:journal_detail	Qismən yoxlanıb
+apps/registrar/views.py	151	save_finals	registrar:journal_detail	Qismən yoxlanıb
+apps/registrar/views.py	155	save_components	registrar:journal_detail	Qismən yoxlanıb
+apps/registrar/views.py	157	save_component_scores	registrar:journal_detail	Qismən yoxlanıb
+apps/registrar/views.py	159	publish	announcements:manage_action, registrar:journal_detail, surveys:builder_action	Qismən yoxlanıb
+apps/subject_folder/services/review.py	318	accept	accounts:student_org_invitation_action	Qismən yoxlanıb
+apps/subject_folder/services/review.py	321	return		Qismən yoxlanıb
+apps/subject_folder/services/review.py	323	check		Qismən yoxlanıb
+apps/subject_folder/templates/subject_folder/cabinet/review/_detail.html	60	review_accept	subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/templates/subject_folder/cabinet/review/_detail.html	81	review_check		Qismən yoxlanıb
+apps/subject_folder/templates/subject_folder/cabinet/review/_detail.html	96	review_return	subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/templates/subject_folder/cabinet/review/_detail.html	113	review_reject		Qismən yoxlanıb
+apps/subject_folder/templates/subject_folder/cabinet/review/_detail.html	136	review_reopen		Qismən yoxlanıb
+apps/subject_folder/templates/subject_folder/cabinet/review/_table.html	4	review_bulk	subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/templates/subject_folder/cabinet/student/_task.html	44	submit	registrar:curriculum_action, subject_folder:action, workload:action	Qismən yoxlanıb
+apps/subject_folder/templates/subject_folder/cabinet/teacher/_groups.html	16	assign	accounts:group_lead_action, accounts:manage_roles, registrar:journal_lab_groups, registrar:journal_lab_groups_action, subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/web/review_actions.py	98	accept	accounts:student_org_invitation_action	Qismən yoxlanıb
+apps/subject_folder/web/review_actions.py	133	match_dismiss		Qismən yoxlanıb
+apps/subject_folder/web/review_actions.py	133	match_restore		Qismən yoxlanıb
+apps/subject_folder/web/review_actions.py	133	review_accept	subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/web/review_actions.py	133	review_bulk	subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/web/review_actions.py	133	review_check		Qismən yoxlanıb
+apps/subject_folder/web/review_actions.py	133	review_reject		Qismən yoxlanıb
+apps/subject_folder/web/review_actions.py	133	review_reopen		Qismən yoxlanıb
+apps/subject_folder/web/review_actions.py	133	review_return	subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/web/student_actions.py	61	draft_file_remove		Qismən yoxlanıb
+apps/subject_folder/web/student_actions.py	61	draft_save	subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/web/student_actions.py	61	submit	registrar:curriculum_action, subject_folder:action, workload:action	Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	assign	accounts:group_lead_action, accounts:manage_roles, registrar:journal_lab_groups, registrar:journal_lab_groups_action, subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	attachment_remove		Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	deadline_set	subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	folder_clone		Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	folder_create	subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	folder_resync		Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	folder_status		Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	folder_update	subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	homework_create	subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	material_archive	subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	material_publish	subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	material_save	subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	task_archive		Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	task_delete		Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	task_publish		Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	task_update	subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	topic_delete		Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	topic_hide		Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	topic_save	subject_folder:action	Qismən yoxlanıb
+apps/subject_folder/web/teacher_actions.py	376	unassign		Qismən yoxlanıb
+apps/surveys/services/campaigns.py	43	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/surveys/services/survey_builder.py	57	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_editor.html	21	publish	announcements:manage_action, registrar:journal_detail, surveys:builder_action	Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_editor.html	29	set_default		Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_editor.html	36	close	accounts:journal_close, surveys:builder_action, surveys:manage	Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_editor.html	42	reopen	applications:action, surveys:builder_action, surveys:manage	Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_editor.html	49	duplicate	surveys:builder_action	Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_editor.html	54	restore	surveys:builder_action	Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_editor.html	59	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_editor.html	64	archive	announcements:manage_action, registrar:catalog_action, surveys:builder_action	Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_question_card.html	21	move_question		Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_question_card.html	23	move_question		Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_question_card.html	25	delete_question		Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_question_card.html	38	update_question		Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_questions.html	33	move_page		Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_questions.html	37	move_page		Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_questions.html	41	delete_page		Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_questions.html	52	update_page		Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_questions.html	67	add_question		Qismən yoxlanıb
+apps/surveys/templates/surveys/builder/_questions.html	90	add_page		Qismən yoxlanıb
+apps/surveys/templates/surveys/cabinet/_campaigns_panel.html	18	create_open	surveys:manage	Qismən yoxlanıb
+apps/surveys/templates/surveys/cabinet/_campaigns_panel.html	73	update	accounts:academic_items_api, surveys:manage	Qismən yoxlanıb
+apps/surveys/templates/surveys/cabinet/_campaigns_panel.html	99	open		Qismən yoxlanıb
+apps/surveys/templates/surveys/cabinet/_campaigns_panel.html	107	reopen	applications:action, surveys:builder_action, surveys:manage	Qismən yoxlanıb
+apps/surveys/templates/surveys/cabinet/_campaigns_panel.html	117	close	accounts:journal_close, surveys:builder_action, surveys:manage	Qismən yoxlanıb
+apps/surveys/views/builder.py	154	archive	announcements:manage_action, registrar:catalog_action, surveys:builder_action	Qismən yoxlanıb
+apps/surveys/views/builder.py	154	close	accounts:journal_close, surveys:builder_action, surveys:manage	Qismən yoxlanıb
+apps/surveys/views/builder.py	154	publish	announcements:manage_action, registrar:journal_detail, surveys:builder_action	Qismən yoxlanıb
+apps/surveys/views/builder.py	154	restore	surveys:builder_action	Qismən yoxlanıb
+apps/surveys/views/builder.py	154	set_default		Qismən yoxlanıb
+apps/surveys/views/builder.py	222	add_question		Qismən yoxlanıb
+apps/surveys/views/builder.py	225	update_question		Qismən yoxlanıb
+apps/surveys/views/builder.py	228	delete_question		Qismən yoxlanıb
+apps/surveys/views/builder.py	231	move_question		Qismən yoxlanıb
+apps/surveys/views/builder.py	234	reorder		Qismən yoxlanıb
+apps/surveys/views/builder.py	237	add_page		Qismən yoxlanıb
+apps/surveys/views/builder.py	240	update_page		Qismən yoxlanıb
+apps/surveys/views/builder.py	243	delete_page		Qismən yoxlanıb
+apps/surveys/views/builder.py	246	move_page		Qismən yoxlanıb
+apps/surveys/views/manage.py	97	create_open	surveys:manage	Qismən yoxlanıb
+apps/surveys/views/manage.py	105	open		Qismən yoxlanıb
+apps/surveys/views/manage.py	108	close	accounts:journal_close, surveys:builder_action, surveys:manage	Qismən yoxlanıb
+apps/surveys/views/manage.py	111	reopen	applications:action, surveys:builder_action, surveys:manage	Qismən yoxlanıb
+apps/surveys/views/manage.py	116	update	accounts:academic_items_api, surveys:manage	Qismən yoxlanıb
+apps/timetable/views/api.py	254	sync		Qismən yoxlanıb
+apps/timetable/views/api.py	256	discard		Qismən yoxlanıb
+apps/timetable/views/api.py	259	publish	announcements:manage_action, registrar:journal_detail, surveys:builder_action	Qismən yoxlanıb
+apps/timetable/views/api.py	274	lock		Qismən yoxlanıb
+apps/timetable/views/api.py	274	unlock		Qismən yoxlanıb
+apps/timetable/views/api.py	275	lock		Qismən yoxlanıb
+apps/timetable/views/api.py	277	move		Qismən yoxlanıb
+apps/workload/actions.py	283	approve_slice		Qismən yoxlanıb
+apps/workload/actions.py	283	confirm_load		Qismən yoxlanıb
+apps/workload/actions.py	283	create_task		Qismən yoxlanıb
+apps/workload/actions.py	283	generate_rows		Qismən yoxlanıb
+apps/workload/actions.py	283	import_apply		Qismən yoxlanıb
+apps/workload/actions.py	283	import_cancel		Qismən yoxlanıb
+apps/workload/actions.py	283	import_upload		Qismən yoxlanıb
+apps/workload/actions.py	283	object		Qismən yoxlanıb
+apps/workload/actions.py	283	resolve_objection		Qismən yoxlanıb
+apps/workload/actions.py	283	return_slice		Qismən yoxlanıb
+apps/workload/actions.py	283	review_all		Qismən yoxlanıb
+apps/workload/actions.py	283	row_review		Qismən yoxlanıb
+apps/workload/actions.py	283	submit	registrar:curriculum_action, subject_folder:action, workload:action	Qismən yoxlanıb
+apps/workload/intensive_actions.py	65	intensive_cancel		Qismən yoxlanıb
+apps/workload/intensive_actions.py	65	intensive_create	workload:action	Qismən yoxlanıb
+apps/workload/intensive_actions.py	65	intensive_preview	workload:action	Qismən yoxlanıb
+apps/workload/load_actions.py	129	load_apply	workload:action	Qismən yoxlanıb
+apps/workload/load_actions.py	129	load_cancel		Qismən yoxlanıb
+apps/workload/load_actions.py	129	load_upload	workload:action	Qismən yoxlanıb
+apps/workload/services/english_level_evidence/collect.py	191	add	accounts:permission_editor	Qismən yoxlanıb
+apps/workload/services/english_level_evidence/collect.py	191	move		Qismən yoxlanıb
+apps/workload/services/english_level_evidence/collect.py	191	remove	accounts:group_lead_action, accounts:permission_editor, registrar:language_cohort_detail	Qismən yoxlanıb
+apps/workload/services/history_teacher_restore.py	103	assign	accounts:group_lead_action, accounts:manage_roles, registrar:journal_lab_groups, registrar:journal_lab_groups_action, subject_folder:action	Qismən yoxlanıb
+apps/workload/services/history_teacher_restore.py	110	load_restore		Qismən yoxlanıb
+apps/workload/services/history_teacher_restore.py	114	revert		Qismən yoxlanıb
+apps/workload/services/history_teacher_restore.py	440	revert		Qismən yoxlanıb
+apps/workload/services/history_teacher_restore.py	539	assign	accounts:group_lead_action, accounts:manage_roles, registrar:journal_lab_groups, registrar:journal_lab_groups_action, subject_folder:action	Qismən yoxlanıb
+apps/workload/services/history_teacher_restore.py	541	load_restore		Qismən yoxlanıb
+apps/workload/services/master_degree_repair.py	188	apply		Qismən yoxlanıb
+apps/workload/services/mr34_teacher_repair.py	102	apply		Qismən yoxlanıb
+apps/workload/services/onomastics_roster_repair.py	50	apply		Qismən yoxlanıb
+apps/workload/services/onomastics_roster_repair.py	87	apply		Qismən yoxlanıb
+apps/workload/services/overcount_report.py	269	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/workload/services/recovery_audit_diagnostic.py	59	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/workload/services/recovery_audit_diagnostic.py	59	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/workload/services/recovery_audit_diagnostic.py	59	update	accounts:academic_items_api, surveys:manage	Qismən yoxlanıb
+apps/workload/services/recovery_audit_diagnostic.py	59	view		Qismən yoxlanıb
+apps/workload/services/reviewed_aydin_lineage_state.py	32	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/workload/services/reviewed_aydin_lineage_state.py	46	update	accounts:academic_items_api, surveys:manage	Qismən yoxlanıb
+apps/workload/services/reviewed_chair_contacts/engine.py	149	apply		Qismən yoxlanıb
+apps/workload/services/scoped_snapshot/four_cell_history.py	166	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/workload/services/scoped_snapshot/four_cell_history.py	178	create	accounts:academic_items_api, registrar:journal_lab_groups, registrar:journal_lab_groups_action	Qismən yoxlanıb
+apps/workload/services/scoped_snapshot/four_cell_history.py	178	delete	accounts:org_moderate_post, announcements:manage_action, registrar:holiday_action, registrar:journal_lab_groups, surveys:builder_action	Qismən yoxlanıb
+apps/workload/services/scoped_snapshot/four_cell_history.py	178	update	accounts:academic_items_api, surveys:manage	Qismən yoxlanıb
+apps/workload/services/scoped_snapshot/four_cell_history.py	178	view		Qismən yoxlanıb

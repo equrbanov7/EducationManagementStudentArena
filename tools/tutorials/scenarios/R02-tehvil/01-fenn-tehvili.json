@@ -1,0 +1,331 @@
+{
+  "name": "R02-01-fenn-tehvili",
+  "section": "02 Fənn təhvili",
+  "order": "02.01",
+  "audience": "RİM üçün",
+  "title": "Fənnin jurnalını başqa müəllimə təhvil vermək",
+  "summary": "RİM üçün: müəllimin fənlərini tapmaq, təhvildə nəyin köçüb nəyin qaldığı, yeni müəllim və dərs növü seçimi, səbəb, tarixçə və səhv təhvili geri qaytarmaq.",
+  "start": "/accounts/profile/",
+  "user": "video.rim",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "privacy": {
+    "selectors": [
+      ".bootstrap-single-select__menu--searchable .bootstrap-single-select__option",
+      "tbody tr"
+    ],
+    "allow": [
+      "Həsənova Leyla",
+      "Leyla Həsənova",
+      "Quliyev Samir",
+      "Samir Quliyev",
+      "Demo-24",
+      "Seçilməyib",
+      "Seçin",
+      "Hamısı"
+    ]
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Müəllim işdən çıxanda və ya dərs yükü dəyişəndə fənnin elektron jurnalı başqa müəllimə verilir. Bu videoda fənn təhvilinin necə edildiyini göstərəcəyik.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "RİM üçün · Fənn təhvili",
+            "title": "Jurnalı başqa müəllimə vermək",
+            "sub": "Kabinet → «Dərs və cədvəl» → «Fənn təhvili»"
+          }
+        },
+        {
+          "wait": 9000
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "say": "Sol menyuda «Dərs və cədvəl» qrupundan «Fənn təhvili»ni açın. Yuxarıdakı dörd addım işin ardıcıllığını göstərir: kimin fənləri, hansı fənlər, yeni müəllim və təsdiq.",
+      "actions": [
+        {
+          "chapter": "1 · Fənni tapmaq"
+        },
+        {
+          "click": {
+            "sel": ".sidebar-group summary:has-text('Dərs və cədvəl')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=teaching-handover]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#f-th_q"
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "highlight": {
+            "sel": "div:has-text('Kimin fənləri'):has-text('Təsdiqləyin') >> nth=-1",
+            "ms": 3500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "teacher",
+      "say": "Axtarışa fənnin, qrupun və ya müəllimin adını yazın. Müəllim süzgəci ilə də bir müəllimin bütün fənlərini tapmaq olar. Biz «Demo-24» qrupunu axtarırıq.",
+      "actions": [
+        {
+          "type": {
+            "sel": "#f-th_q",
+            "text": "Demo-24",
+            "delay": 90
+          }
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "hover": {
+            "sel": ".bootstrap-single-select:has(select[name=th_teacher]) .bootstrap-single-select__toggle",
+            "ms": 2000
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "scrollInto": "tbody tr >> nth=0"
+        },
+        {
+          "highlight": {
+            "sel": "tr:has-text('Proqramlaşdırmanın')",
+            "ms": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "detail",
+      "say": "«Ətraflı» düyməsi təhvildə nəyin dəyişib nəyin dəyişmədiyini göstərir. Jurnalın sahibliyi və bal yazma hüququ yeni müəllimə keçir. Yazılmış bal, davamiyyət və keçmiş dərslərin müəllimi isə olduğu kimi qalır.",
+      "actions": [
+        {
+          "click": {
+            "sel": "tr:has-text('Proqramlaşdırmanın') [data-thx-detail]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "highlight": {
+            "sel": "text=Təhvildə nə köçür",
+            "ms": 3000
+          },
+          "optional": true
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "highlight": {
+            "sel": "text=Nə DƏYİŞMİR",
+            "ms": 3000
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "say": "«Bu fənni təhvil ver» basın. Açılan pəncərədə yeni müəllimi seçin.",
+      "actions": [
+        {
+          "chapter": "2 · Təhvil"
+        },
+        {
+          "click": {
+            "sel": "[data-thx-drawer-transfer]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": ".bootstrap-single-select:has(select[name=new_instructor_id]) .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "type": {
+            "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+            "text": "Həsənova L",
+            "delay": 90
+          }
+        },
+        {
+          "wait": 800
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Leyla')"
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "kinds",
+      "say": "Sonra hansı dərslərin verildiyini seçin. Hamısı seçilibsə jurnal tam köçür. Yalnız seminarı seçsəniz, mühazirəçi və jurnalın sahibi yerində qalır, yalnız seminar yeni müəllimə keçir.",
+      "actions": [
+        {
+          "scrollInto": "[data-thx-kinds]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-thx-kinds]",
+            "ms": 4000
+          }
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "scrollInto": "[data-thx-summary]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-thx-summary]",
+            "ms": 3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "reason",
+      "say": "Səbəb məcburidir, audit jurnalına yazılır. Yazıb «Təhvil ver» basın. Yeni müəllimə bildiriş gedir, köhnə müəllim isə jurnalı yalnız oxuya bilir.",
+      "actions": [
+        {
+          "type": {
+            "sel": "[role=dialog] textarea >> nth=-1",
+            "text": "Fənn kafedra müdirinin qərarı ilə Leyla Həsənovaya verildi",
+            "delay": 22
+          }
+        },
+        {
+          "click": {
+            "sel": "[role=dialog] button:has-text('Təhvil ver') >> nth=-1",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "say": "Bütün təhvillər «Tarixçə» tabındadır: kimdən kimə, nə vaxt və hansı səbəblə verildiyi.",
+      "actions": [
+        {
+          "chapter": "3 · Tarixçə və geri qaytarma"
+        },
+        {
+          "scrollTop": true
+        },
+        {
+          "click": {
+            "sel": "[data-ems-tab=history]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "highlight": {
+            "sel": "tbody tr:has-text('Demo-24') >> nth=0",
+            "ms": 3000
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "revert",
+      "say": "Təhvil səhv edilibsə, «Geri qaytar» düyməsi ilə jurnalı əvvəlki müəllimə qaytarın. Bunun üçün də səbəb yazılır və əməl auditə düşür.",
+      "actions": [
+        {
+          "click": {
+            "sel": "tbody tr:has-text('Proqramlaşdırmanın') button:has-text('Geri qaytar')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "type": {
+            "sel": "[role=dialog] textarea >> nth=-1",
+            "text": "Səhv təyinat, fənn əvvəlki müəllimə qaytarılır",
+            "delay": 22
+          }
+        },
+        {
+          "click": {
+            "sel": "[role=dialog] button:has-text('Geri qaytar') >> nth=-1",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: köhnə müəllimi seçin, fənni tapın, yeni müəllimi və dərs növlərini seçin, səbəb yazıb təhvil verin. Yazılmış qiymətlər itmir, səhv təhvil isə geri qaytarılır.",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Fənn təhvili",
+            "bullets": [
+              "«Hansı müəllimin fənləri?» → köhnə müəllim",
+              "«Ətraflı» — nə köçür, nə qalır",
+              "Yeni müəllim + dərs növləri (hamısı və ya yalnız seminar)",
+              "Səbəb məcburidir — auditə yazılır",
+              "Səhv olubsa: «Tarixçə» → «Geri qaytar»"
+            ]
+          }
+        },
+        {
+          "wait": 11000
+        }
+      ]
+    }
+  ]
+}

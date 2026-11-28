@@ -1,0 +1,66 @@
+META = dict(
+    name="HR00-00-hr-icmal",
+    dir="HR00-hr",
+    file="00-hr-icmal.json",
+    section="00 İnsan resursları",
+    order="00.01",
+    audience="HR üçün",
+    user="video.hr",
+    kicker="İnsan resursları üçün · Rol icmalı",
+    title="HR kabineti",
+    sub="Əmək müqavilələri, kadr analitikası, hesablar və rollar",
+    summary="İnsan resursları üçün: əmək müqavilələri, kadr analitikası, müəllimlər, RİM mərkəzində əməkdaş hesabı, toplu müəllim əlavəsi, rol təyini və rolların idarəsi, struktur üzvləri və audit.",
+    toc=[
+        "Əmək müqavilələri",
+        "Kadr analitikası",
+        "Müəllim siyahısı və statusu",
+        "Yeni əməkdaş hesabı",
+        "Toplu müəllim əlavəsi",
+        "Rol təyin etmək",
+    ],
+    intro_say="[warmly] Salam! Bu videoda İnsan resursları şöbəsinin kabinetini göstərəcəyik: müqavilələr, kadr analitikası, əməkdaş hesabları və rollar.",
+    intro_ms=12000,
+    outro_say="Bu qədər! Yeni əməkdaş hesabının yaradılması ayrıca videoda ətraflı göstərilib. Uğurlar!",
+    summary_bullets=[
+        "Əmək müqavilələri",
+        "Kadr analitikası — ştat, yük, struktur",
+        "RİM mərkəzi — yeni əməkdaş",
+        "Müəllim əlavəsi (toplu)",
+        "Rol təyin et",
+    ],
+    allow=["Nərgiz Demoyeva", "2026/2027"],
+)
+STEPS = [
+    dict(
+        id="contracts",
+        chapter="1 · Müqavilələr və analitika",
+        nav={"group": "Tələbə və heyət", "section": "hr-contracts"},
+        say="«Əmək müqavilələri»ndə əməkdaşların müqavilələri saxlanılır: başlama və bitmə tarixi, ştat, vəzifə.",
+    ),
+    dict(
+        id="analytics",
+        nav={"group": "Tələbə və heyət", "section": "hr-analytics"},
+        say="«Kadr analitikası» heyəti süzgəclərlə göstərir: ştat və əvəzçilik, vəzifə, kafedra, yük. Kartı basanda süzgəc avtomatik qurulur.",
+    ),
+    dict(
+        id="teachers",
+        nav={"group": "Tələbə və heyət", "section": "people-teachers"},
+        say="«Müəllimlər» siyahısında hər müəllimin kartı var; müəllim statusunu buradan vermək və ya götürmək olar.",
+    ),
+    dict(
+        id="rim",
+        chapter="2 · Hesablar və rollar",
+        nav={"group": "İdarəetmə", "section": "rim-center"},
+        say="«RİM mərkəzi»ndə «Yeni yarat» ilə yeni əməkdaş və ya müəllim hesabı açılır: ad, soyad, bölmə və vəzifə. Birdəfəlik parol yaradılır.",
+    ),
+    dict(
+        id="intake",
+        nav={"group": "İdarəetmə", "section": "teacher-intake"},
+        say="«Müəllim əlavəsi (toplu)» bir neçə müəllimi fayl ilə birdən əlavə edir.",
+    ),
+    dict(
+        id="roles",
+        nav={"group": "İdarəetmə", "section": "role-assignment"},
+        say="«Rol təyin et» ilə şəxsə rol verilir: məsələn kafedra müdiri, laborant və ya tyutor, bölməsi ilə birlikdə. «Rolları idarə et» isə rolların özünü göstərir.",
+    ),
+]

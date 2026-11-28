@@ -1,0 +1,65 @@
+səhifə	rol	əməliyyat	sübut	status	tapıntı
+/accounts/login/	Qonaq	Yükləmə, dil və ölçü	390 px; dil az; HTTP 200; HTML lang=az; scrollWidth=390	Keçdi	—
+/accounts/login/telebe/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	390 px; dil az; HTTP 200; HTML lang=az; scrollWidth=390; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/accounts/login/muellim/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	390 px; dil az; HTTP 200; HTML lang=az; scrollWidth=390; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/contact/	Qonaq	Yükləmə, dil və ölçü	390 px; dil az; HTTP 200; HTML lang=az; scrollWidth=390	Problem var	UI-01
+/accounts/login/	Qonaq	Yükləmə, dil və ölçü	390 px; dil en; HTTP 200; HTML lang=en; scrollWidth=390	Keçdi	—
+/accounts/login/telebe/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	390 px; dil en; HTTP 200; HTML lang=en; scrollWidth=390; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/accounts/login/muellim/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	390 px; dil en; HTTP 200; HTML lang=en; scrollWidth=390; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/contact/	Qonaq	Yükləmə, dil və ölçü	390 px; dil en; HTTP 200; HTML lang=en; scrollWidth=390	Problem var	UI-01
+/accounts/login/	Qonaq	Yükləmə, dil və ölçü	390 px; dil ru; HTTP 200; HTML lang=ru; scrollWidth=390	Keçdi	—
+/accounts/login/telebe/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	390 px; dil ru; HTTP 200; HTML lang=ru; scrollWidth=390; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/accounts/login/muellim/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	390 px; dil ru; HTTP 200; HTML lang=ru; scrollWidth=390; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/contact/	Qonaq	Yükləmə, dil və ölçü	390 px; dil ru; HTTP 200; HTML lang=ru; scrollWidth=390	Problem var	UI-01
+/accounts/login/	Qonaq	Yükləmə, dil və ölçü	390 px; dil tr; HTTP 200; HTML lang=tr; scrollWidth=390	Keçdi	—
+/accounts/login/telebe/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	390 px; dil tr; HTTP 200; HTML lang=tr; scrollWidth=390; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/accounts/login/muellim/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	390 px; dil tr; HTTP 200; HTML lang=tr; scrollWidth=390; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/contact/	Qonaq	Yükləmə, dil və ölçü	390 px; dil tr; HTTP 200; HTML lang=tr; scrollWidth=390	Problem var	UI-01
+/accounts/login/	Qonaq	Yükləmə, dil və ölçü	390 px; dil de; HTTP 200; HTML lang=de; scrollWidth=390	Keçdi	—
+/accounts/login/telebe/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	390 px; dil de; HTTP 200; HTML lang=de; scrollWidth=390; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/accounts/login/muellim/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	390 px; dil de; HTTP 200; HTML lang=de; scrollWidth=390; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/contact/	Qonaq	Yükləmə, dil və ölçü	390 px; dil de; HTTP 200; HTML lang=de; scrollWidth=390	Problem var	UI-01
+/accounts/login/	Qonaq	Yükləmə, dil və ölçü	1280 px; dil az; HTTP 200; HTML lang=az; scrollWidth=1280	Keçdi	—
+/accounts/login/telebe/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	1280 px; dil az; HTTP 200; HTML lang=az; scrollWidth=1280; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/accounts/login/muellim/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	1280 px; dil az; HTTP 200; HTML lang=az; scrollWidth=1280; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/contact/	Qonaq	Yükləmə, dil və ölçü	1280 px; dil az; HTTP 200; HTML lang=az; scrollWidth=1280	Problem var	UI-01
+/accounts/login/	Qonaq	Yükləmə, dil və ölçü	1280 px; dil en; HTTP 200; HTML lang=en; scrollWidth=1280	Keçdi	—
+/accounts/login/telebe/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	1280 px; dil en; HTTP 200; HTML lang=en; scrollWidth=1280; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/accounts/login/muellim/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	1280 px; dil en; HTTP 200; HTML lang=en; scrollWidth=1280; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/contact/	Qonaq	Yükləmə, dil və ölçü	1280 px; dil en; HTTP 200; HTML lang=en; scrollWidth=1280	Problem var	UI-01
+/accounts/login/	Qonaq	Yükləmə, dil və ölçü	1280 px; dil ru; HTTP 200; HTML lang=ru; scrollWidth=1280	Keçdi	—
+/accounts/login/telebe/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	1280 px; dil ru; HTTP 200; HTML lang=ru; scrollWidth=1280; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/accounts/login/muellim/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	1280 px; dil ru; HTTP 200; HTML lang=ru; scrollWidth=1280; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/contact/	Qonaq	Yükləmə, dil və ölçü	1280 px; dil ru; HTTP 200; HTML lang=ru; scrollWidth=1280	Problem var	UI-01
+/accounts/login/	Qonaq	Yükləmə, dil və ölçü	1280 px; dil tr; HTTP 200; HTML lang=tr; scrollWidth=1280	Keçdi	—
+/accounts/login/telebe/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	1280 px; dil tr; HTTP 200; HTML lang=tr; scrollWidth=1280; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/accounts/login/muellim/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	1280 px; dil tr; HTTP 200; HTML lang=tr; scrollWidth=1280; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/contact/	Qonaq	Yükləmə, dil və ölçü	1280 px; dil tr; HTTP 200; HTML lang=tr; scrollWidth=1280	Problem var	UI-01
+/accounts/login/	Qonaq	Yükləmə, dil və ölçü	1280 px; dil de; HTTP 200; HTML lang=de; scrollWidth=1280	Keçdi	—
+/accounts/login/telebe/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	1280 px; dil de; HTTP 200; HTML lang=de; scrollWidth=1280; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/accounts/login/muellim/	Qonaq	Yükləmə, dil və ölçü və parol düyməsi	1280 px; dil de; HTTP 200; HTML lang=de; scrollWidth=1280; Enter→text, Space→text; boş istifadəçi brauzerdə bloklandı=True	Keçdi	—
+/contact/	Qonaq	Yükləmə, dil və ölçü	1280 px; dil de; HTTP 200; HTML lang=de; scrollWidth=1280	Problem var	UI-01
+/accounts/login/	Qonaq	switch_language	Seçici ilə almanca seçildi; səhifə de və yeniləmədən sonra de	Keçdi	—
+/accounts/login/	Qonaq	language_persistence	Seçici ilə almanca seçildi; səhifə de və yeniləmədən sonra de	Keçdi	—
+/contact/	Qonaq	Qısa mətnin göndərilməsi	Azərbaycan dilində sahə xətası, bazada 0 yazı	Keçdi	—
+/contact/	Qonaq	Düzgün formanın göndərilməsi	Təsdiq ekranı; bazada 1 uyğun yazı	Keçdi	—
+/contact/	Qonaq	Saxlamadan sonra refresh	Təsdiq ekranı qalır, bazada cəmi 1 uyğun yazı	Keçdi	—
+/accounts/login/muellim/	Təşkilat sahibi	İşçi portalında adi giriş	390 px; Profil açıldı	Keçdi	—
+/accounts/profile/?section=groups-registry	Təşkilat sahibi	Qrup siyahısı	390 px; 1 sintetik qrup göründü, HTTP 200	Keçdi	—
+/accounts/profile/?section=groups-registry	Təşkilat sahibi	Tələbələri Enter ilə açmaq, əməliyyat düymələrinin yerləşməsi	390 px; 1 tələbə, 6 əməliyyat; fokus dialoqda, üfüqi daşma yox	Keçdi	—
+/accounts/profile/?section=groups-registry	Təşkilat sahibi	Nəticəsiz axtarış	390 px; Boş nəticə mətni göstərildi	Keçdi	—
+/accounts/profile/?section=groups-registry	Təşkilat sahibi	Adla axtarış	390 px; Sintetik tələbənin sətri göründü	Keçdi	—
+/accounts/profile/?section=groups-registry	Təşkilat sahibi	Qrupun DOCX planını yükləmək	390 px; Chrome DOCX 17004 bayt endirdi	Keçdi	—
+/accounts/profile/?section=groups-registry	Təşkilat sahibi	Escape ilə bağlama və fokusu qaytarma	390 px; Dialoq bağlandı, fokus açan düyməyə qayıtdı	Keçdi	—
+/accounts/login/muellim/	Təşkilat sahibi	İşçi portalında adi giriş	1280 px; Profil açıldı	Keçdi	—
+/accounts/profile/?section=groups-registry	Təşkilat sahibi	Qrup siyahısı	1280 px; 1 sintetik qrup göründü, HTTP 200	Keçdi	—
+/accounts/profile/?section=groups-registry	Təşkilat sahibi	Tələbələri Enter ilə açmaq, əməliyyat düymələrinin yerləşməsi	1280 px; 1 tələbə, 6 əməliyyat; fokus dialoqda, üfüqi daşma yox	Keçdi	—
+/accounts/profile/?section=groups-registry	Təşkilat sahibi	Nəticəsiz axtarış	1280 px; Boş nəticə mətni göstərildi	Keçdi	—
+/accounts/profile/?section=groups-registry	Təşkilat sahibi	Adla axtarış	1280 px; Sintetik tələbənin sətri göründü	Keçdi	—
+/accounts/profile/?section=groups-registry	Təşkilat sahibi	Qrupun DOCX planını yükləmək	1280 px; Chrome DOCX 17004 bayt endirdi	Keçdi	—
+/accounts/profile/?section=groups-registry	Təşkilat sahibi	Escape ilə bağlama və fokusu qaytarma	1280 px; Dialoq bağlandı, fokus açan düyməyə qayıtdı	Keçdi	—
+/contact/	Qonaq	Eyni düyməyə iki klik	90 ms klik aralığı, cavab 700 ms gecikdirildi; brauzerdən 2 POST, bazada 2 eyni məzmunlu yazı	Problem var	UI-03
+/exams/center/ ; jurnal/dil qrupu	İmtahan mərkəzi idarəçisi və jurnal heyəti	Təkrar cəhd, davam edən cəhdin xətası və qrup tooltipi	3 mənbə sətri ilə 5 compiled .mo kataloqu yoxlandı; 4 xarici dildə eyni Azərbaycan mətni	Problem var	UI-02
+/accounts/profile/?section=accounting	Rektor	Məlumatsız semestr filtri ilə klaviatura gedişi	390px, boş select → fokuslanan 324×34px boş adlı button; Playwright accessibility + DOM	Problem var	UI-04
+/labs/3/ → /labs/3/submit/	Tələbə	Laboratoriyanı iki mətn daxil etdikdən dərhal sonra bitirmə	POST 200; cəhd 1-də 0/2 cavab; iki mətn submission_id boş halda cəhd 2-yə qaralama yazıldı; maksimum cəhd 1	Problem var	UI-06
+/labs/3/auto-save/ → /labs/3/submit/	İkinci sintetik tələbə	Eyni laboratoriyada avtosaxlamadan sonra bitirmə	2 × POST avtosaxlama 200 success; yekun 200; ilk cəhdə 2/2 yekun cavab bağlandı	Keçdi	UI-06

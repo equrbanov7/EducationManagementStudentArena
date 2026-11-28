@@ -1,0 +1,798 @@
+{
+  "name": "01-01-muraciet-gonder",
+  "section": "01 Müraciətlər",
+  "order": "01.01",
+  "audience": "Müəllim üçün",
+  "title": "Müraciət necə göndərilir və kim baxır",
+  "summary": "Yeni müəllim üçün: «Müraciətlərim» bölməsi, hansı problemə hansı şöbənin baxdığı, müraciətin yazılıb göndərilməsi, RİM əməkdaşının ekranında necə göründüyü, cavabın alınması və bağlanması.",
+  "start": "/accounts/profile/",
+  "user": "video.muellim",
+  "users": [
+    "video.rim"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam, hörmətli müəllim! Bu videoda universitetin elektron sistemində müraciətin necə göndərildiyini, hansı problemə hansı şöbənin baxdığını və cavabın sizə necə gəldiyini addım-addım göstərəcəyik.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "Müraciətlər · yeni müəllim üçün",
+            "title": "Müraciət necə göndərilir və kim baxır",
+            "sub": "Müəllim kabineti → «Müraciətlərim»"
+          }
+        },
+        {
+          "wait": 9500
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "sidebar",
+      "say": "Müraciətlər müəllim kabinetinin sol menyusunda, «Ünsiyyət» qrupundadır. «Müraciətlərim» bəndinə basırıq.",
+      "actions": [
+        {
+          "chapter": "1 · Bölməni tapmaq"
+        },
+        {
+          "hover": {
+            "sel": ".sidebar-menu-link[data-section=applications]",
+            "ms": 2000
+          },
+          "pause": 1500
+        },
+        {
+          "click": ".sidebar-menu-link[data-section=applications]"
+        },
+        {
+          "waitFor": "[data-apx-open-create]"
+        }
+      ]
+    },
+    {
+      "id": "kpis",
+      "say": "Yuxarıda dörd kart var: açıq müraciətləriniz, sizdən əlavə məlumat istənilənlər, cavablanmış müraciətlər və orta cavab müddəti. Hələ müraciətimiz olmadığı üçün hamısı sıfırdır.",
+      "actions": [
+        {
+          "wait": 600
+        },
+        {
+          "hover": "[data-apx-kpi=open]",
+          "pause": 1500
+        },
+        {
+          "hover": "[data-apx-kpi=waiting_info]",
+          "pause": 1600
+        },
+        {
+          "hover": "[data-apx-kpi=resolved]",
+          "pause": 1500
+        },
+        {
+          "hover": "[data-apx-kpi=avg_response_days]",
+          "pause": 900
+        }
+      ]
+    },
+    {
+      "id": "filters",
+      "say": "Aşağıda göndərdiyiniz müraciətlərin siyahısı olacaq. Axtarış, status düymələri, tarix aralığı və növ filtri ilə köhnə müraciəti tez tapa bilərsiniz.",
+      "actions": [
+        {
+          "hover": "[data-apx-tab=mine]",
+          "pause": 1200
+        },
+        {
+          "hover": {
+            "sel": "#apx-q",
+            "dx": 120
+          },
+          "pause": 1200
+        },
+        {
+          "hover": "[data-apx-stat=open]",
+          "pause": 500
+        },
+        {
+          "hover": "[data-apx-stat=closed]",
+          "pause": 500
+        },
+        {
+          "hover": "[data-apx-dates]",
+          "pause": 800
+        },
+        {
+          "hover": "[data-apx-kind-toggle]",
+          "pause": 300
+        }
+      ]
+    },
+    {
+      "id": "open-create",
+      "say": "Yeni müraciət yazmaq üçün sağ yuxarıdakı «Yeni müraciət» düyməsinə basırıq. Əvvəlcə müraciətin növünü seçirsiniz. Sistem müraciəti avtomatik olaraq aidiyyəti şöbəyə göndərir, hara yazacağınızı ayrıca axtarmağa ehtiyac yoxdur.",
+      "actions": [
+        {
+          "chapter": "2 · Hansı problemə kim baxır"
+        },
+        {
+          "click": {
+            "sel": "[data-apx-open-create]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-apx-pick-kind=texniki]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "highlight": {
+            "sel": "[data-apx-dialog=create] [data-apx-kind-list]",
+            "ms": 3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "k-prorektor",
+      "say": "«Prorektora müraciət». Bunu seçəndə aşağıda siyahı açılır və konkret prorektoru özünüz seçirsiniz. Müraciət Tədris şöbəsi üzərindən məhz həmin prorektora çatır.",
+      "actions": [
+        {
+          "click": "[data-apx-pick-kind=prorektor]"
+        },
+        {
+          "callout": {
+            "near": "[data-apx-pick-kind=prorektor]",
+            "from": "[data-apx-route-text]",
+            "title": "Kim baxır"
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "hover": "[data-apx-dialog=create] .bootstrap-single-select, [data-apx-dialog=create] [data-apx-recipient]",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "k-sikayet",
+      "say": "«Şikayət» — tədris prosesi ilə bağlı şikayət. Bu müraciət dekanlığa gedir: ona dekan, dekan müavini və ixtisasın koordinatoru baxır.",
+      "actions": [
+        {
+          "click": "[data-apx-pick-kind=sikayet]"
+        },
+        {
+          "callout": {
+            "near": "[data-apx-pick-kind=sikayet]",
+            "from": "[data-apx-route-text]",
+            "title": "Kim baxır"
+          }
+        }
+      ]
+    },
+    {
+      "id": "k-teqdimat",
+      "say": "«Təqdimat» — kafedraya rəsmi təklif və ya təqdimat. Buna kafedra müdiri baxır.",
+      "actions": [
+        {
+          "click": "[data-apx-pick-kind=teqdimat]"
+        },
+        {
+          "callout": {
+            "near": "[data-apx-pick-kind=teqdimat]",
+            "from": "[data-apx-route-text]",
+            "title": "Kim baxır"
+          }
+        }
+      ]
+    },
+    {
+      "id": "k-texniki",
+      "say": "«Texniki problem» — sistemə girə bilmirsinizsə, jurnal açılmırsa, e-poçt və ya parolla bağlı problem varsa. Buna Rəqəmsal İnkişaf Mərkəzi, yəni RİM baxır. Cavab müddəti cəmi iki iş günüdür.",
+      "actions": [
+        {
+          "click": "[data-apx-pick-kind=texniki]"
+        },
+        {
+          "callout": {
+            "near": "[data-apx-pick-kind=texniki]",
+            "from": "[data-apx-route-text]",
+            "title": "Kim baxır"
+          }
+        }
+      ]
+    },
+    {
+      "id": "k-cedvel",
+      "say": "«Dərs cədvəli» — cədvəldə toqquşma, auditoriya və ya saat dəyişikliyi. Bu müraciət ixtisasın proqram koordinatoruna, yəni tyutora gedir.",
+      "actions": [
+        {
+          "click": "[data-apx-pick-kind=cedvel]"
+        },
+        {
+          "callout": {
+            "near": "[data-apx-pick-kind=cedvel]",
+            "from": "[data-apx-route-text]",
+            "title": "Kim baxır"
+          }
+        }
+      ]
+    },
+    {
+      "id": "k-hr",
+      "say": "«Kadr məsələsi» — əmək müqaviləsi, məzuniyyət, kadr sənədi. Bu, Kadrlar şöbəsinə gedir.",
+      "actions": [
+        {
+          "click": "[data-apx-pick-kind=hr]"
+        },
+        {
+          "callout": {
+            "near": "[data-apx-pick-kind=hr]",
+            "from": "[data-apx-route-text]",
+            "title": "Kim baxır"
+          }
+        }
+      ]
+    },
+    {
+      "id": "k-imtahan",
+      "say": "«İmtahan məsələsi» — imtahanın təşkili, PİN kod, imtahan nəticəsi. Buna İmtahan Mərkəzi baxır.",
+      "caption": "«İmtahan məsələsi» — imtahanın təşkili, PIN kod, imtahan nəticəsi. Buna İmtahan Mərkəzi baxır.",
+      "actions": [
+        {
+          "click": "[data-apx-pick-kind=imtahan]"
+        },
+        {
+          "callout": {
+            "near": "[data-apx-pick-kind=imtahan]",
+            "from": "[data-apx-route-text]",
+            "title": "Kim baxır"
+          }
+        }
+      ]
+    },
+    {
+      "id": "k-diger",
+      "say": "Problem heç bir növə uyğun gəlmirsə, «Digər»i seçin. Müəllimin «Digər» müraciəti kafedra müdirinə gedir.",
+      "actions": [
+        {
+          "click": "[data-apx-pick-kind=diger]"
+        },
+        {
+          "callout": {
+            "near": "[data-apx-pick-kind=diger]",
+            "from": "[data-apx-route-text]",
+            "title": "Kim baxır"
+          }
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "say": "Qısaca belə yadda saxlayın. Səhv növ seçsəniz belə müraciət itmir: şöbə onu düzgün yerə yönləndirir və siz bunu müraciətin tarixçəsində görürsünüz. RİM isə bütün müraciətləri görür və lazım olanda özü cavab verir.",
+      "gap": 0.8,
+      "actions": [
+        {
+          "callout": null
+        },
+        {
+          "card": {
+            "kicker": "Yadda saxlayın",
+            "title": "Hansı problemə kim baxır",
+            "rows": [
+              [
+                "Texniki problem",
+                "RİM — giriş, jurnal, e-poçt · 2 iş günü"
+              ],
+              [
+                "Dərs cədvəli",
+                "Proqram koordinatoru (tyutor) · 3 iş günü"
+              ],
+              [
+                "İmtahan məsələsi",
+                "İmtahan Mərkəzi — PIN, nəticə · 3 iş günü"
+              ],
+              [
+                "Kadr məsələsi",
+                "Kadrlar şöbəsi · 5 iş günü"
+              ],
+              [
+                "Prorektora müraciət",
+                "Seçdiyiniz prorektor (Tədris şöbəsi) · 5 iş günü"
+              ],
+              [
+                "Təqdimat / Digər",
+                "Kafedra müdiri · 10 / 5 iş günü"
+              ],
+              [
+                "Şikayət",
+                "Dekanlıq · 10 iş günü"
+              ]
+            ]
+          }
+        },
+        {
+          "wait": 15500
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "pick-texniki",
+      "say": "İndi real nümunə yazaq. Tutaq ki, elektron jurnalda qrupunuz görünmür. Bu, texniki problemdir, ona görə «Texniki problem»i seçirik.",
+      "actions": [
+        {
+          "chapter": "3 · Müraciəti yazıb göndərmək"
+        },
+        {
+          "scrollInto": "[data-apx-pick-kind=prorektor]"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": {
+            "sel": "[data-apx-pick-kind=texniki]",
+            "ring": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "subject",
+      "say": "«Mövzu» sahəsinə problemi bir cümlə ilə yazırıq.",
+      "actions": [
+        {
+          "type": {
+            "sel": "#apx-subject",
+            "text": "Elektron jurnalda 234 İT qrupu görünmür"
+          }
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "say": "Mətndə konkret yazın: hansı fənn, hansı qrup, nə vaxtdan. Nə qədər dəqiq yazsanız, cavab bir o qədər tez gəlir.",
+      "actions": [
+        {
+          "type": {
+            "sel": "#apx-body",
+            "delay": 14,
+            "text": "Salam. Payız semestri üçün «Proqramlaşdırmanın əsasları» fənnindən 234 İT qrupunun jurnalı mənim siyahımda görünmür. Dərs yükümdə bu qrup var. Ekran şəklini əlavə edirəm."
+          }
+        }
+      ]
+    },
+    {
+      "id": "file",
+      "say": "Lazım olsa, ekran şəkli və ya sənəd əlavə edin: PDF, şəkil, Word, Excel. Bir fayl əlli meqabayta qədər ola bilər, ən çox on fayl.",
+      "actions": [
+        {
+          "hover": {
+            "sel": "[data-apx-dialog=create] [data-apx-pick-files]",
+            "ms": 2200
+          },
+          "pause": 900
+        },
+        {
+          "upload": {
+            "sel": "[data-apx-dialog=create] [data-apx-files]",
+            "file": "jurnal-ekran.png"
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "highlight": {
+            "sel": "[data-apx-dialog=create] [data-apx-picked]",
+            "ms": 2200
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "route-send",
+      "say": "Aşağıda sistem bir daha göstərir: müraciət RİM-ə gedəcək və cavab müddəti iki iş günüdür. Hər şey düzdürsə, «Müraciəti göndər» düyməsinə basırıq.",
+      "actions": [
+        {
+          "scrollInto": "[data-apx-dialog=create] [data-apx-route]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-apx-dialog=create] [data-apx-route]",
+            "ms": 3600
+          },
+          "pause": 3800
+        },
+        {
+          "click": {
+            "sel": "[data-apx-create-send]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "sent",
+      "say": "Müraciət göndərildi və nömrə aldı. Artıq siyahıdadır: statusu «Yeni»dir, yəni şöbə hələ açıb baxmayıb. «Açıq müraciətim» kartında da bir göründü.",
+      "actions": [
+        {
+          "waitFor": "[data-apx-row]"
+        },
+        {
+          "hover": {
+            "sel": "[data-apx-row]",
+            "ms": 3000
+          },
+          "pause": 2600
+        },
+        {
+          "hover": "[data-apx-kpi=open]",
+          "pause": 400
+        }
+      ]
+    },
+    {
+      "id": "detail",
+      "say": "Müraciəti açanda yazışmanı və cavab müddətinin nə qədər qaldığını görürsünüz. Hələ cavab yoxdur, pəncərəni bağlayırıq.",
+      "actions": [
+        {
+          "click": "[data-apx-row]"
+        },
+        {
+          "waitFor": "[data-apx-detail-close]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "highlight": {
+            "sel": "[data-apx-modal-panel] .apx-sla",
+            "ms": 2600
+          },
+          "optional": true
+        },
+        {
+          "wait": 2600
+        },
+        {
+          "click": "[data-apx-detail-close]"
+        }
+      ]
+    },
+    {
+      "id": "to-rim",
+      "say": "İndi qısa müddətə RİM əməkdaşının kabinetinə keçək və müraciətin o tərəfdə necə göründüyünə baxaq.",
+      "gap": 0.3,
+      "actions": [
+        {
+          "card": {
+            "kicker": "Baxan tərəf",
+            "title": "RİM əməkdaşının ekranı",
+            "sub": "Müraciət baxan şəxsə necə görünür"
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "chapter": "4 · Baxan tərəf: RİM əməkdaşı"
+        },
+        {
+          "switchUser": {
+            "user": "video.rim",
+            "goto": "/accounts/profile/?section=applications"
+          }
+        },
+        {
+          "waitFor": "[data-apx-row]"
+        },
+        {
+          "wait": 2800
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "rim-inbox",
+      "say": "Baxan şöbənin əməkdaşında «Mənə gələnlər» bölməsi var. Sizin müraciətiniz burada «Yeni, baxılmayıb» kimi görünür. Kimin, hansı vəzifədə yazdığı da görünür.",
+      "caption": "Baxan şöbənin əməkdaşında «Mənə gələnlər» bölməsi var. Sizin müraciətiniz burada «Yeni — baxılmayıb» kimi görünür. Kimin, hansı vəzifədə yazdığı da görünür.",
+      "actions": [
+        {
+          "hover": "[data-apx-tab=inbox]",
+          "pause": 1200
+        },
+        {
+          "hover": "[data-apx-kpi=new_unseen]",
+          "pause": 1500
+        },
+        {
+          "hover": {
+            "sel": "[data-apx-row]",
+            "ms": 3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "rim-open",
+      "say": "Əməkdaş müraciəti açan kimi status «Baxılır» olur. Siz də bunu öz panelinizdə dərhal görürsünüz.",
+      "actions": [
+        {
+          "click": "[data-apx-row]"
+        },
+        {
+          "waitFor": "[data-apx-detail-close]"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "highlight": {
+            "sel": "[data-apx-modal-panel] .apx-modal__top",
+            "ms": 2500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "rim-actions",
+      "say": "Əməkdaş cavab yaza, sizdən əlavə məlumat istəyə, ya da məsələ onun səlahiyyətində deyilsə, başqa şöbəyə yönləndirə bilər.",
+      "actions": [
+        {
+          "click": "[data-apx-modal-panel] .apx-composer > summary"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "hover": "[data-apx-action=resolve]",
+          "pause": 900
+        },
+        {
+          "hover": "[data-apx-action=request_info]",
+          "pause": 900
+        },
+        {
+          "hover": "[data-apx-action=forward]",
+          "pause": 600
+        }
+      ]
+    },
+    {
+      "id": "rim-reply",
+      "say": "Cavabı yazır və «Həll olundu» düyməsinə basır.",
+      "actions": [
+        {
+          "type": {
+            "sel": "#apx-reply",
+            "delay": 12,
+            "text": "Salam, Leyla xanım. 234 İT qrupunun jurnalı sizin dərs yükünüzə bağlandı. Səhifəni yeniləyin, jurnal siyahınızda görünəcək."
+          }
+        },
+        {
+          "click": {
+            "sel": "[data-apx-action=resolve]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "back-teacher",
+      "say": "İndi yenidən müəllim kabinetinə qayıdırıq.",
+      "gap": 0.3,
+      "actions": [
+        {
+          "card": {
+            "kicker": "Yenidən müəllim kabinetində",
+            "title": "Cavab gəldi",
+            "sub": "Cavabı oxuyub qərar veririk"
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "chapter": "5 · Cavabı almaq"
+        },
+        {
+          "switchUser": {
+            "user": "video.muellim",
+            "goto": "/accounts/profile/?section=applications"
+          }
+        },
+        {
+          "waitFor": "[data-apx-stat=all]"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "teacher-list",
+      "say": "Cavab gələndə sizə bildiriş gəlir. Diqqət: həll olunmuş müraciət «Açıq olanlar» siyahısından çıxır, ona görə «Hamısı» düyməsinə basırıq. Statusu artıq «Həll olunub»dur.",
+      "actions": [
+        {
+          "hover": ".sidebar-menu-link[data-section=notifications]",
+          "optional": true,
+          "pause": 1200
+        },
+        {
+          "click": {
+            "sel": "[data-apx-stat=all]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-apx-row]"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "hover": {
+            "sel": "[data-apx-row]",
+            "ms": 3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "teacher-read",
+      "say": "Müraciəti açırıq. Cavab yazışmanın sonunda, «ən son» nişanı ilə görünür.",
+      "actions": [
+        {
+          "click": "[data-apx-row]"
+        },
+        {
+          "waitFor": "[data-apx-detail-close]"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "highlight": {
+            "sel": "[data-apx-modal-panel] .apx-msg >> nth=-1",
+            "ms": 3000
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "teacher-decide",
+      "say": "Cavabdan razısınızsa, «Təsdiqləyirəm — bağla» düyməsinə basın. Problem həll olunmayıbsa, «Razı deyiləm — yenidən bax» düyməsinə basıb səbəbini yazın: müraciət eyni nömrə ilə həmin şöbəyə qayıdır. Heç nə etməsəniz, müraciət beş iş günündən sonra avtomatik bağlanır.",
+      "actions": [
+        {
+          "hover": {
+            "sel": "[data-apx-action=close]",
+            "ms": 3500
+          },
+          "pause": 3800
+        },
+        {
+          "hover": {
+            "sel": "[data-apx-action=reopen]",
+            "ms": 4500
+          },
+          "pause": 500
+        }
+      ]
+    },
+    {
+      "id": "teacher-close",
+      "say": "Bizim problem həll olunub, ona görə təsdiqləyib bağlayırıq.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-apx-action=close]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-apx-dialog=confirm] [data-apx-confirm-yes]"
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": "[data-apx-dialog=confirm] [data-apx-confirm-yes]"
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "id": "closed",
+      "say": "Müraciət bağlandı. Bağlanmış müraciətləri «Bağlananlar» düyməsi ilə, köhnələrini isə «Arxiv»də tapa bilərsiniz.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-apx-detail-close]"
+          },
+          "optional": true
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": "[data-apx-stat=closed]"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "hover": {
+            "sel": "[data-apx-row]",
+            "ms": 2500
+          },
+          "optional": true
+        },
+        {
+          "hover": "[data-apx-tab=archive]",
+          "pause": 300
+        }
+      ]
+    },
+    {
+      "id": "waiting-info",
+      "say": "Bir vacib məqam: şöbə sizdən əlavə məlumat və ya sənəd istəsə, müraciət «Məlumat gözlənilir» kartına düşür. Üç iş günü ərzində cavab verin, yoxsa müraciət bağlanır.",
+      "actions": [
+        {
+          "hover": {
+            "sel": "[data-apx-kpi=waiting_info]",
+            "ms": 4000
+          }
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: düzgün növü seçin, mövzunu bir cümlə ilə yazın, mətndə fənni, qrupu və tarixi göstərin, lazım olsa ekran şəkli əlavə edin. Cavabı «Müraciətlərim» bölməsində izləyin. [warmly] Uğurlar!",
+      "gap": 1.2,
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Yaxşı müraciətin 5 qaydası",
+            "bullets": [
+              "Düzgün növü seçin — şöbə avtomatik təyin olunur",
+              "Mövzu: problemi bir cümlə ilə yazın",
+              "Mətn: fənn, qrup, tarix — konkret",
+              "Lazım olsa ekran şəkli və ya sənəd əlavə edin",
+              "Cavabı «Müraciətlərim»də izləyin, təsdiqləyin və ya yenidən baxış istəyin"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

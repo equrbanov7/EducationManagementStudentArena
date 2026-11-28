@@ -1,0 +1,96 @@
+# Səsli video dərslər (tools/tutorials)
+
+Hər dərs bir JSON ssenaridir. Alət diktor mətnini səsə çevirir (edge-tts), brauzeri
+Playwright ilə yazır, hər addımı səsi bitənə qədər saxlayır və ffmpeg ilə
+mp4 + subtitr (.srt, mp4 içində soft subtitr) hazırlayır.
+
+**Yalnız QA klon bazasında işləyin** (`emsarena-dev-clone-qa`, `http://qa.localhost:8023`,
+baza `emsarena_rehearsal_*` @ :55433). Ssenarilər real yazı yaradır (müraciət göndərir,
+cavab yazır, bağlayır). Produksiyaya heç vaxt qoşulmayın.
+
+## Qurulum (bir dəfə)
+
+```bash
+cd tools/tutorials
+python3 -m venv .venv && .venv/bin/pip install edge-tts
+npm install            # playwright-core (brauzer yükləmir — Google Chrome işlədilir)
+brew install ffmpeg    # libx264 + aac
+```
+
+Klonda demo hesablar: `video.muellim` (Leyla Həsənova, müəllim) və `video.rim`
+(Rəşad Məmmədov, RİM əməkdaşı). Parol yalnız mühit dəyişənində verilir.
+
+## İşlətmə
+
+```bash
+source env.sh
+export TUTORIAL_PASSWORD='…'                 # QA klon hesablarının parolu
+./reset-demo.sh [muraciet|sillabus|jurnal]   # demo məlumatı ilkin vəziyyətə (yalnız klon; arqumentsiz: muraciet+sillabus)
+node make-video.cjs scenarios/01-muraciet/01-muraciet-gonder.json
+./sheet.sh out/01-01-muraciet-gonder/01-01-muraciet-gonder.mp4   # 12 kadrlıq yoxlama vərəqi
+node build-library.cjs                       # ~/Movies/WCU video dərslər/
+```
+
+Hamısını birdən: `./make-all.sh` (ardıcıl, log `out/logs/`). Ssenari yazmaq üçün səhifə
+«rentgeni»: `node inspect.cjs "/accounts/profile/?section=applications@[data-apx-open-create]"`
+(`USER_NAME=video.rim` ilə başqa hesab).
+
+## Ssenari formatı
+
+```json
+{ "name": "01-01-…", "section": "01 Müraciətlər", "order": "01.01", "title": "…", "summary": "…",
+  "start": "/accounts/profile/", "user": "video.muellim", "users": ["video.rim"],
+  "steps": [ { "id": "…", "say": "TTS mətni", "caption": "subtitr (boşdursa say)", "gap": 0.5,
+               "actions": [ { "click": "[data-apx-open-create]" } ] } ] }
+```
+
+Hər hərəkətə `pause` (ms, defolt 250) və `optional: true` (tapılmasa 2,5 s gözləyib keçir) verilə bilər.
+
+| Hərəkət | Nə edir |
+|---|---|
+| `goto` | səhifəyə keçir, yüklənməni gözləyir |
+| `card` / `card: null` | tam ekran başlıq kartı (`kicker`, `title`, `sub`, `rows` cədvəl, `bullets`, `ms`) |
+| `chapter` | sağ altda fəsil nişanı (`""` gizlədir), yeni səhifədə bərpa olunur |
+| `hover` / `highlight` | kursoru aparıb narıncı halqa ilə vurğulayır / yalnız halqa |
+| `click` | kursor + klik dalğası (`ring: true` əvvəl vurğulayır) |
+| `type` | sahəyə klik, hamısını seç, hərf-hərf yaz (`delay`) |
+| `upload` | gizli `input[type=file]`-a `assets/` faylı |
+| `scrollInto` | modal/siyahı içində elementə yumşaq sürüşdürmə |
+| `callout` | elementin yanında izah balonu; `from` ilə mətni ekrandakı elementdən oxuyur |
+| `switchUser` | başqa demo hesaba keçid (kukilər dəyişir, giriş ekranı videoda görünmür) |
+| `fill` | sahəni hərf-hərf yazmadan doldurur (uzun siyahının qalan sətirləri) |
+| `reload` | səhifəni yeniləyir (serverdə render olunan yoxlama siyahısı təzələnsin) |
+| `select` / `drag` | gizli native `<select>` dəyəri / elementi sürüşdürüb atmaq |
+| `livePin` | canlı sessiyanın PIN-ini ünvandan oxuyur → `{{pin}}` (`goto`/selektorlarda) |
+| `players` | `{join:[adlar]}` — girişsiz arxa plan «telefonları» PIN ilə qoşulur (videoya yazılmır); `{answer:[1,0,…], correct:[düzgün mətnlər], q:N}` — proyektor N-ci suala keçəndə cavab verirlər |
+| `phone` / `phone: null` | birinci (və ya `player`) oyunçunun ekran şəklini telefon çərçivəsində göstərir (`side: left`) |
+| `waitFor` / `wait` / `key` / `scroll` / `scrollTop` | köməkçilər |
+
+Ssenari səviyyəsində: `hide` (videoda gizlədilən selektorlar, məs. `#ai-fab`) və `css`
+(overlay düzəlişi, məs. fəsil nişanını yuxarı qaldırmaq).
+
+Selektorlar həmişə görünən elementlər arasından seçilir; `sel >> nth=N` (və `nth=-1` sonuncu).
+
+## Ardıcıllıq
+
+`02.01` (sillabus) klondakı demo jurnalda işləyir: qrup «Demo-24 İT», fənn «Verilənlərin strukturu və
+alqoritmlər», müəllim `video.muellim`, 6 uydurma tələbə (`video.telebe1..6`), ayrıca yük sətri.
+`reset-demo.sh sillabus` sillabusu silir ki, jurnal yenə «Sillabus yarat» ilə başlasın.
+`03.01` (jurnal) təsdiqlənmiş sillabus tələb edir: `reset-demo.sh jurnal` demo dərsləri silir və 7 gün əvvələ kilidli
+qeydləri olan bir mühazirə yazır; cədvəl: çərşənbə axşamı 15:15 mühazirə, cümə axşamı 11:50 seminar.
+
+Reset rejimləri: `muraciet sillabus jurnal cedvel tehvil yuk yukduz qrup altqrup retake midterm patok lab seminar
+intensiv quiz canli`. `intensiv` köçürülmüş adi jurnal qeydiyyatını da bərpa edir. `quiz` videoda yaradılan
+«Diskret riyaziyyat — Quiz …» imtahanlarını silir; `canli` aktiv 5 suallı «Diskret riyaziyyat — Canlı test»
+hazırlayır (canlı oyunda variantlar qarışdırılır, ona görə düzgün variant mətnləri bir-birini təkrarlamır).
+Canlı sessiyada «Avto» rejimi defolt açıqdır — statistikadan sonra növbəti sual özü gəlir. QA klon serveri
+`LIVE_EXAM_PUBLIC_HOST=ems.wcu.edu.az` ilə işləyir ki, proyektorda real ünvan görünsün.
+
+`01.01` dərsi özü müraciət göndərir, RİM adından cavab yazır və müəllim adından bağlayır.
+Yenidən yazmazdan əvvəl `reset-demo.sh` işlədin ki, siyahı boş başlasın.
+
+## Yoxlama (hər video)
+
+1. Logda `skipped optional` sətirləri — hansı element tapılmadı?
+2. `sheet.sh` vərəqinə gözlə baxın.
+3. Son kadr: `ffmpeg -sseof -2 -i video.mp4 -frames:v 1 son.png` — əməliyyat bitibmi?

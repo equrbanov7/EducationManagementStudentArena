@@ -1,0 +1,108 @@
+{
+  "name": "R07-02-seminar-alt-qrup",
+  "section": "07 Lab və seminar alt qrupları",
+  "order": "07.02",
+  "audience": "RİM üçün",
+  "title": "Seminar alt qrupları: ana qrupu bölmək və dərsi bir alt qrupa yazmaq",
+  "summary": "RİM üçün: «Qruplar»da ana qrupu alt qruplara bölmək (bərabər bölgü, köçürmə, səbəb) və müəllimin seminar dərsini yalnız bir alt qrup üçün açması.",
+  "start": "/accounts/profile/",
+  "user": "video.rim",
+  "users": ["video.muellim"],
+  "hide": ["#ai-fab", "#ai-bot-btn"],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "privacy": {
+    "selectors": ["tbody tr"],
+    "allow": ["Demo-24", "Demoyev"]
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Böyük qrupda seminar iki və ya daha çox alt qrupla keçirilə bilər. Bu videoda ana qrupun alt qruplara necə bölündüyünü və seminar dərsinin bir alt qrup üçün necə açıldığını göstərəcəyik.",
+      "actions": [
+        { "card": { "kicker": "RİM üçün · Seminar alt qrupları", "title": "Ana qrupu alt qruplara bölmək", "sub": "«Qruplar» → qrupun sətri → «Alt qruplara böl»" } },
+        { "wait": 10500 },
+        { "card": null }
+      ]
+    },
+    {
+      "id": "open",
+      "say": "«Qruplar» bölməsində qrupu tapın. Sətirdəki bölmə ikonu ana qrupu alt qruplara bölmək üçündür.",
+      "actions": [
+        { "click": { "sel": ".sidebar-group summary:has-text('Tədris şöbəsi')", "ring": true } },
+        { "wait": 600 },
+        { "click": { "sel": ".sidebar-menu-link[data-section=groups-registry]", "ring": true } },
+        { "waitFor": "#f-gr_q" },
+        { "type": { "sel": "#f-gr_q", "text": "Demo-24 KM", "delay": 70 } },
+        { "key": "Enter" },
+        { "wait": 1800 },
+        { "hover": { "sel": "tbody tr:has-text('Demo-24 KM') .tof-row-split", "ms": 2500 } },
+        { "wait": 1000 }
+      ]
+    },
+    {
+      "id": "split",
+      "say": "İkona basın. Alt qrup sayını seçin. Sistem tələbələri əvvəlcə bərabər bölür, alt qrupların adı və neçə tələbə olduğu yuxarıda yazılır.",
+      "actions": [
+        { "chapter": "1 · Alt qruplar" },
+        { "click": { "sel": "tbody tr:has-text('Demo-24 KM') .tof-row-split", "ring": true } },
+        { "wait": 2000 },
+        { "click": { "sel": "#tofGroupSplitDialog [data-tof-split-auto]", "ring": true }, "optional": true },
+        { "wait": 1500 },
+        { "highlight": { "sel": "#tofGroupSplitDialog [data-tof-split-board]", "ms": 3000 }, "optional": true },
+        { "wait": 1500 }
+      ]
+    },
+    {
+      "id": "board",
+      "say": "Sütunlarda tələbəni işarələyib başqa sütuna keçirə bilərsiniz. Heç bir alt qrupa salınmayan tələbə ana qrupda qalır. Səbəbi yazıb təsdiqləyin.",
+      "actions": [
+        { "scrollInto": "#tofGroupSplitDialog [name=reason]" },
+        { "type": { "sel": "#tofGroupSplitDialog [name=reason]", "text": "Seminar iki alt qrupla keçiriləcək", "delay": 25 } },
+        { "click": { "sel": "#tofGroupSplitDialog button:has-text('Alt qrupları yarat')", "ring": true } },
+        { "wait": 3000 }
+      ]
+    },
+    {
+      "id": "result",
+      "say": "İndi siyahıda ana qrupun altında Demo-24 KM-1 və KM-2 alt qrupları görünür. Hər köçürmə rəsmi qaydada yazılır, tarixçə silinmir.",
+      "actions": [
+        { "type": { "sel": "#f-gr_q", "text": "Demo-24 KM", "delay": 40 } },
+        { "key": "Enter" },
+        { "wait": 2000 },
+        { "highlight": { "sel": "tbody tr:has-text('KM-1') >> nth=0", "ms": 2500 }, "optional": true },
+        { "wait": 1000 },
+        { "highlight": { "sel": "tbody tr:has-text('KM-2') >> nth=0", "ms": 2500 }, "optional": true },
+        { "wait": 1000 }
+      ]
+    },
+    {
+      "id": "teacher",
+      "say": "Müəllim seminar dərsini açanda «Seminar alt qrupu» sahəsi çıxır. Alt qrup seçilsə, dərs yalnız onun tələbələrinə yazılır. Boş qalsa, seminar bütün qrupla keçirilir. Mühazirə həmişə bütün qrupladır.",
+      "actions": [
+        { "chapter": "2 · Müəllimin jurnalında" },
+        { "switchUser": { "user": "video.muellim", "goto": "/jurnal/1f69601a-f7c4-4f75-b91e-816d6c206830/" } },
+        { "wait": 1500 },
+        { "click": { "sel": "[data-jd-open-lesson-modal] >> nth=0", "ring": true } },
+        { "waitFor": "[data-jd-lesson-form]" },
+        { "click": ".jd2-field:has([data-jd-lesson-kind]) .bootstrap-single-select__toggle" },
+        { "wait": 500 },
+        { "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Seminar')" },
+        { "wait": 900 },
+        { "scrollInto": "[data-jd-seminar-group-field]" },
+        { "click": { "sel": "[data-jd-seminar-group-field] .bootstrap-single-select__toggle", "ring": true } },
+        { "wait": 700 },
+        { "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('KM-1')" },
+        { "wait": 1500 }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: «Qruplar»da ana qrupu alt qruplara bölün, tələbələri paylayın və səbəb yazın. Müəllim seminar dərsini lazım olan alt qrup üçün açır.",
+      "actions": [
+        { "chapter": "" },
+        { "card": { "kicker": "Xülasə", "title": "Seminar alt qrupları", "bullets": ["«Qruplar» → qrupun sətri → bölmə ikonu", "Alt qrup sayı → «Bərabər böl» → lazım olsa keçir", "Səbəb → təsdiq (köçürmə tarixçədə qalır)", "Müəllim: «Yeni dərs» → Seminar → «Seminar alt qrupu»", "Lab üçün ayrıca «Lab qrupları» bölməsi var"] } },
+        { "wait": 11000 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "name": "T01-03-quiz-basla",
+  "section": "01 İmtahan və apellyasiya",
+  "order": "01.03",
+  "title": "Aktiv quizi başlamaq və cavabı göndərmək",
+  "summary": "Aktiv quizi açın, müddəti yoxlayın, imtahana başlayın, cavabı seçin və cəhdi təhvil verin.",
+  "user": "video.telebe1",
+  "audience": "Tələbə üçün",
+  "start": "/accounts/profile/?section=assigned-exams",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "steps": [
+    {
+      "id": "card",
+      "say": "«Təyin olunmuş tapşırıqlar»da quizi tapın. Bu nümunədə status «Aktiv»dir. Başlama vaxtını və son tarixi yoxlayın.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": ".sidebar-menu-link[data-section=assigned-exams]",
+            "ms": 1900
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "highlight": {
+            "sel": ".ta-card:has-text(\"mövzu quizi\")",
+            "ms": 3500
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "open",
+      "say": "«Tapşırığı aç» düyməsinə basın. «İmtahan məlumatı» pəncərəsində müddət on dəqiqədir. Hazır olduğunuz zaman «İmtahana başla» düyməsini seçin.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".ta-card:has-text(\"mövzu quizi\") button",
+            "ring": true
+          }
+        },
+        {
+          "highlight": {
+            "sel": "#assignedExamInfoDuration",
+            "ms": 3500
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "click": {
+            "sel": "#assignedExamInfoStartBtn",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".q-text"
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "answer",
+      "say": "İlk sual və qalan vaxt ekranda görünür. Cavab variantını seçin. Cavablandırılmış sualların sayı seçiminizdən sonra yenilənir.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": "#timer-value",
+            "ms": 2300
+          }
+        },
+        {
+          "wait": 1700
+        },
+        {
+          "click": {
+            "sel": "label.option-card:has-text(\"8 bit\")",
+            "ring": true
+          }
+        },
+        {
+          "highlight": {
+            "sel": "#answered-count",
+            "ms": 3100
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "finish",
+      "say": "Bütün cavablarınızı yoxladıqdan sonra «İmtahanı bitir» düyməsinə basın. Açılan təsdiq pəncərəsində cavablandırılan və cavabsız sualların sayını yoxlayın.",
+      "actions": [
+        {
+          "click": {
+            "sel": "#finish-btn",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#confirmFinishBtn"
+        },
+        {
+          "highlight": {
+            "sel": "#finishConfirmSummary",
+            "ms": 4200
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "result",
+      "say": "Təsdiq düyməsi işi təhvil verir. Bu nümunədə nəticə dərhal açılır və topladığınız bal görünür.",
+      "actions": [
+        {
+          "click": {
+            "sel": "#confirmFinishBtn",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".xr-head__eyebrow"
+        },
+        {
+          "highlight": {
+            "sel": ".xr-summary",
+            "ms": 3600
+          }
+        }
+      ],
+      "gap": 0.6
+    }
+  ],
+  "recordingNotes": "Nümunə tələbəyə vaxtı açıq, bir suallı və əvvəl başlanmamış «İnformatika — mövzu quizi» təyin edilməlidir."
+}

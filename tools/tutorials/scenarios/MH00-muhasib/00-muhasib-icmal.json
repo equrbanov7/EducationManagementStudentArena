@@ -1,0 +1,150 @@
+{
+ "name": "MH00-00-muhasib-icmal",
+ "section": "00 Mühasibatlıq",
+ "order": "00.01",
+ "audience": "Mühasib üçün",
+ "title": "Mühasib kabineti",
+ "summary": "Mühasib üçün: müəllim saatları (plan və faktiki), dərs saatının ödəniş dərəcələri, Excel hesabatı, 25% müraciətlərində qəbzin yoxlanması, rədd və geri qaytarma.",
+ "start": "/accounts/profile/",
+ "user": "video.muhasib",
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+ "privacy": {
+  "selectors": [
+   "tbody tr"
+  ],
+  "allow": [
+   "video.",
+   "Demo",
+   "Leyla Həsənova",
+   "Həsənova Leyla",
+   "Samir Quliyev",
+   "Quliyev Samir",
+   "Həsənli Tural",
+   "Məmmədova Aysel",
+   "Quliyeva Nərmin",
+   "Rahimov",
+   "İsmayılova Günay",
+   "Əliyev Murad",
+   "Seçin",
+   "Hamısı",
+   "Zaur Demoyev",
+   "2026/2027",
+   "Payız"
+  ]
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Bu videoda mühasibin kabinetini göstərəcəyik: müəllimlərin dərs saatları, ödəniş dərəcələri və 25% təkrar imtahanının ödənişləri.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "Mühasib üçün · Rol icmalı",
+      "title": "Mühasib kabineti",
+      "sub": "Dərs saatlarının ödənişi və 25% qəbzləri",
+      "toc": [
+       "Müəllim saatlarını izləmək — plan və faktiki",
+       "Dərs saatının ödəniş dərəcələri",
+       "Excel hesabatı",
+       "25% qəbzlərini yoxlamaq",
+       "Ödənişin qaytarılması"
+      ],
+      "tocTitle": "Əsas məsuliyyətlər"
+     }
+    },
+    {
+     "wait": 12000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "acc",
+   "say": "«Mühasibatlıq» bölməsində müəllimin plan saatları ilə jurnalda keçirilmiş saatları müqayisə edin. İlkin məbləğ keçirilmiş saatlar və uyğun ödəniş dərəcəsi üzrə hesablanır.",
+   "actions": [
+    {
+     "chapter": "1 · Mühasibatlıq"
+    },
+    {
+     "nav": {
+      "group": "Dərs yükü",
+      "section": "accounting"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rates",
+   "say": "«Dərs saatının ödəniş dərəcələri»ndə bir saatın qiymətini AZN ilə əlavə edir və ya dəyişirsiniz. Hesabatı «Excel-ə ixrac» ilə yükləyirsiniz.",
+   "actions": [
+    {
+     "hover": {
+      "sel": "text=/ödəniş dərəcə/i >> nth=0",
+      "ms": 2500
+     },
+     "optional": true
+    },
+    {
+     "scroll": 400
+    },
+    {
+     "wait": 2000
+    },
+    {
+     "scrollTop": true
+    }
+   ]
+  },
+  {
+   "id": "retake",
+   "say": "«25% müraciətləri»ndə tələbənin yüklədiyi qəbz sizə gəlir. «Qəbzə bax» ilə yoxlayın: düzdürsə ödənişi təsdiqləyin, səhvdirsə «Qəbzi rədd et» və səbəbini yazın. Tələbə imtahana yalnız ödəniş təsdiqləndikdən sonra buraxılır.",
+   "actions": [
+    {
+     "chapter": "2 · 25% ödənişləri"
+    },
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "retake-desk"
+     }
+    }
+   ]
+  },
+  {
+   "id": "refund",
+   "say": "Ödənişin qaytarılması üçün ayrıca rəsmi qərar lazımdır. Məbləği qaytardıqdan sonra «Qaytarıldı» seçin, tarixi və istinad nömrəsini yazın.",
+   "actions": []
+  },
+  {
+   "id": "outro",
+   "say": "Bu qədər! Uğurlar!",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "Mühasib kabineti",
+      "bullets": [
+       "Mühasibatlıq — plan və faktiki saat",
+       "Ödəniş dərəcələri — AZN / saat",
+       "Excel-ə ixrac",
+       "25% — qəbzə bax, təsdiqlə və ya rədd et",
+       "Qaytarılma — məbləğ və status"
+      ]
+     }
+    },
+    {
+     "wait": 8000
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,270 @@
+{
+  "name": "T03-01-qiymet-jurnal",
+  "section": "03 Qiymətlər və jurnal",
+  "order": "03.01",
+  "title": "Qiymətlərim, dərs qeydlərim və qayıb limitim",
+  "summary": "Fənnin seminar və ya laboratoriya balını, jurnaldakı qeydləri və qayıb limitini yoxlayın. Fənnin kartından mövzuya keçib müəllimin paylaşdığı PDF-ni yükləyin.",
+  "user": "video.telebe1",
+  "audience": "Tələbə üçün",
+  "start": "/accounts/profile/?section=my-results",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "steps": [
+    {
+      "id": "grades",
+      "say": "«Nəticələrim»də fənnin kartını tapın. Giriş balı və davamiyyətlə yanaşı, fənnə uyğun seminar və ya laboratoriya balı görünür. Burada informatika fənninin seminar balına baxırıq.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": ".sidebar-menu-link[data-section=my-results]",
+            "ms": 2000
+          }
+        },
+        {
+          "scrollInto": ".mr-academic__facts"
+        },
+        {
+          "highlight": {
+            "sel": "article:has-text(\"İnformatika\") [data-entry-standard]",
+            "ms": 4900
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "materials",
+      "say": "Fənnin materiallarına birbaşa keçmək üçün «Fənlərim»i açın. Həmin fənnin kartında «Dərs materialları»na basın. Müəllimin paylaşdığı materiallar və tapşırıqlar burada görünür.",
+      "actions": [
+        {
+          "goto": "/accounts/profile/?section=my-subjects"
+        },
+        {
+          "waitFor": "[data-msx-materials]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-msx-materials]",
+            "ms": 2700,
+            "hold": 1400
+          }
+        },
+        {
+          "click": {
+            "sel": "[data-msx-materials]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".ems-crumbs__link:has-text(\"Dərs materiallarım\")"
+        },
+        {
+          "highlight": {
+            "sel": ".sfc-head",
+            "ms": 2700,
+            "hold": 1400
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "file",
+      "say": "Qovluqda aid olan mövzunu tapın. Burada birinci həftənin ölçü vahidləri mövzusunu görürük. Faylın adını basdıqda PDF yüklənir. Ekranda həmin dərs vərəqinin ilk səhifəsidir.",
+      "actions": [
+        {
+          "scrollInto": ".sfc-topic:has-text(\"İnformasiyanın ölçü vahidləri\")"
+        },
+        {
+          "highlight": {
+            "sel": ".sfc-topic__title:has-text(\"İnformasiyanın ölçü vahidləri\")",
+            "ms": 2800,
+            "hold": 1600
+          }
+        },
+        {
+          "highlight": {
+            "sel": "a:has-text(\"Ölçü vahidləri - dərs vərəqi\")",
+            "ms": 2500,
+            "hold": 1300
+          }
+        },
+        {
+          "click": {
+            "sel": "a:has-text(\"Ölçü vahidləri - dərs vərəqi\")",
+            "ring": true
+          }
+        },
+        {
+          "wait": 3000
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "journal",
+      "say": "Balın hansı dərsdən gəldiyini görmək üçün «Elektron jurnal»ı açın. Fənn kartında giriş balınız görünür. Fənnin adına basın.",
+      "actions": [
+        {
+          "goto": "/accounts/profile/?section=my-subjects"
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=my-journal]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "a.sjx-card"
+        },
+        {
+          "highlight": {
+            "sel": "a.sjx-card:has-text(\"İnformatika\")",
+            "ms": 2600
+          }
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "click": {
+            "sel": "a.sjx-card:has-text(\"İnformatika\")",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".sj-kpis"
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "limit",
+      "say": "Yuxarıdakı «Qayıb» kartını oxuyaq. Bu fəndə bir qayıb qeydə alınıb. Göstərilən limit üçdür. Deməli, limitə çatmağa iki qayıb qalır.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": ".sj-kpis .ems-kpi:first-child",
+            "ms": 5600
+          }
+        },
+        {
+          "wait": 2400
+        },
+        {
+          "highlight": {
+            "sel": ".sj-kpis .ems-kpi:last-child",
+            "ms": 2600
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "history",
+      "say": "Aşağı sürüşdürüb «Dərs tarixçəsi»nə keçin. Burada hər sətrin tarixi, dərsin növü, mövzusu və nəticəsi görünür.",
+      "actions": [
+        {
+          "scrollInto": "#sjHistoryTitle"
+        },
+        {
+          "highlight": {
+            "sel": ".sj-history h3",
+            "ms": 2200
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "highlight": {
+            "sel": "tr.sjx-drow[data-att=\"q/b\"]",
+            "ms": 3400
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "ie",
+      "say": "«i/e» həmin dərsdə iştirak etdiyinizi, «q/b» isə qayıb qeydini bildirir. Seminar sətrində rəqəm varsa, o, həmin dərsdə aldığınız baldır.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": "tr.sjx-drow:has(.sjx-att--ie):not(:has(.sj-score))",
+            "ms": 2600
+          }
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "highlight": {
+            "sel": "tr.sjx-drow:has(.sjx-att--qb)",
+            "ms": 2600
+          }
+        },
+        {
+          "wait": 1300
+        },
+        {
+          "highlight": {
+            "sel": "tr.sjx-drow:has(.sj-score)",
+            "ms": 3000
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "day",
+      "say": "Dərsin sətrinə bassanız, iştirak qeydi və bal ayrıca açılır. Cədvəlin altında işarələrin açıqlamasını və fənn üzrə qayıb limitini də tapa bilərsiniz.",
+      "actions": [
+        {
+          "click": {
+            "sel": "tr.sjx-drow:has(.sj-score)",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-sjx-daymodal] .sjx-day-row"
+        },
+        {
+          "highlight": {
+            "sel": "[data-sjx-day-att]",
+            "ms": 2200
+          }
+        },
+        {
+          "highlight": {
+            "sel": "[data-sjx-day-score]",
+            "ms": 2400
+          }
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "click": {
+            "sel": "button[data-sjx-day-close]",
+            "ring": true
+          }
+        },
+        {
+          "scrollInto": ".sj-foot__legend"
+        },
+        {
+          "highlight": {
+            "sel": ".sj-foot__legend",
+            "ms": 3700
+          }
+        }
+      ],
+      "gap": 0.6
+    }
+  ],
+  "recordingNotes": "Yalnız sintetik tələbə. İnformatika kartında seminar balı, aktiv təyin edilmiş dərs materialları qovluğu, onun 1-ci həftə mövzusunda yüklənə bilən PDF, jurnalda 1 q/b və 3 q/b limiti olmalıdır. PDF kadrı tələbə klikindən endirilmiş faylın müvafiq fəsildə göstərilən birinci səhifəsidir.",
+  "downloadPreview": true
+}

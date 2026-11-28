@@ -1,0 +1,151 @@
+{
+  "name": "I01-01-zal-monitoru",
+  "section": "20 İmtahan Mərkəzi",
+  "order": "20.03",
+  "title": "İmtahan zalını tapmaq və tələbənin vəziyyətini izləmək",
+  "summary": "Zalın koduna görə axtarın, canlı oturuma daxil olun və monitorun göstəricilərindən konkret tələbənin yerinə keçin.",
+  "user": "video.zal",
+  "audience": "İmtahan Mərkəzi üçün",
+  "start": "/exams/center/rooms/",
+  "recordingNotes": "Yalnız sintetik N-201 zalı, açıq girişli oturum, iki kompüter və 1-ci yerdə gözləyən sintetik tələbə. İmtahan mərkəzi istifadəçisi zala baxa bilməlidir.",
+  "steps": [
+    {
+      "id": "find",
+      "say": "«İmtahan zalları» səhifəsində zalı adı və ya kodu ilə axtarın. Burada nümunə zalının kodunu yazırıq. Nəzarətçi yalnız aktiv növbəsinə aid zalları görür.",
+      "actions": [
+        {
+          "scrollInto": "#fxc-room-q"
+        },
+        {
+          "fill": {
+            "sel": "#fxc-room-q",
+            "text": "N-201"
+          }
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "waitFor": ".fxc-room-card"
+        },
+        {
+          "highlight": {
+            "sel": ".fxc-room-name",
+            "ms": 3000,
+            "hold": 1500
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "room",
+      "say": "Kartda zalın adı, korpusu və kompüter sayı görünür. Bu zalda bir oturum var və giriş açıqdır. «Zala daxil ol» düyməsinə basın.",
+      "actions": [
+        {
+          "scrollInto": ".fxc-room-card"
+        },
+        {
+          "highlight": {
+            "sel": ".fxc-room-stats",
+            "ms": 2300,
+            "hold": 1500
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".fxc-room-exams",
+            "ms": 2400,
+            "hold": 1500
+          }
+        },
+        {
+          "wait": 1700
+        },
+        {
+          "click": {
+            "sel": ".fxc-room-card-actions a",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#fxc-stats"
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "status",
+      "say": "Monitorda «Gözləyir» və «İmtahanda» göstəricilərini ayırın. Nümunədə bir tələbə gözləyir. Adına və ya fənninə görə axtarış sahəsində siyahını daralda bilərsiniz.",
+      "actions": [
+        {
+          "scrollInto": "#fxc-stats"
+        },
+        {
+          "highlight": {
+            "sel": "#fxc-stats",
+            "ms": 4400,
+            "hold": 1500
+          }
+        },
+        {
+          "scrollInto": "#fxc-filter"
+        },
+        {
+          "fill": {
+            "sel": "#fxc-filter",
+            "text": "Demo"
+          }
+        },
+        {
+          "highlight": {
+            "sel": "#fxc-filter",
+            "ms": 2300,
+            "hold": 1500
+          }
+        },
+        {
+          "waitFor": ".fxc-cell[data-ticket]"
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "seat",
+      "say": "Zal xəritəsində bir nömrəli kompüterin xanasına basın. Tələbənin adı, imtahanı və hazırkı vəziyyəti açılır. Burada tələbə hələ imtahana başlamayıb.",
+      "actions": [
+        {
+          "scrollInto": ".fxc-cell[data-ticket]"
+        },
+        {
+          "highlight": {
+            "sel": ".fxc-cell[data-ticket]",
+            "ms": 2600,
+            "hold": 1500
+          }
+        },
+        {
+          "click": {
+            "sel": ".fxc-cell[data-ticket]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#fxc-snapshot-title"
+        },
+        {
+          "highlight": {
+            "sel": "#fxc-snapshot-title",
+            "ms": 3600,
+            "hold": 1500
+          }
+        }
+      ],
+      "gap": 0.6
+    }
+  ],
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ]
+}

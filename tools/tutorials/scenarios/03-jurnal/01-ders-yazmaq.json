@@ -1,0 +1,650 @@
+{
+  "name": "03-01-ders-yazmaq",
+  "section": "03 Elektron jurnal",
+  "order": "03.01",
+  "audience": "Müəllim üçün",
+  "title": "Elektron jurnalda dərs necə yazılır",
+  "summary": "Yeni müəllim üçün: jurnal siyahısı (fənn görünmürsə — dərs yükü yoxdur, müraciət), «Yeni dərs» (təqvim, otaq), i/e və q/b, seminarda bal, kilid vaxtları, müəllim tarixçəsi və təhvil, dəyişiklik tarixçəsi, Excel ixracı, yaz semestrindən dərs saatında yazmaq qaydası.",
+  "start": "/jurnal/",
+  "user": "video.muellim",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam, hörmətli müəllim! Bu videoda elektron jurnalda dərsin necə yazıldığını, davamiyyəti və balı necə qeyd edəcəyinizi və hansı müddətlərə diqqət etməli olduğunuzu göstərəcəyik.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "Elektron jurnal · yeni müəllim üçün",
+            "title": "Jurnalda dərs necə yazılır",
+            "sub": "Yeni dərs → i/e, q/b, bal → vaxt qaydaları"
+          }
+        },
+        {
+          "wait": 9000
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "list",
+      "say": "Elektron jurnalı açanda dərs yükünüzdəki fənlər və qruplar siyahı şəklində görünür. Yuxarıda tədris ilini, semestri və dərs tipini seçə bilərsiniz.",
+      "actions": [
+        {
+          "chapter": "1 · Jurnal siyahısı"
+        },
+        {
+          "highlight": {
+            "sel": "tbody tr >> nth=0",
+            "ms": 3000
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "hover": {
+            "sel": "text=Cari dərs yüküm",
+            "ms": 2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-subject",
+      "say": "Fənniniz bu siyahıda görünmürsə, deməli o hələ dərs yükünüzə əlavə olunmayıb. Bu halda kabinetdəki «Müraciətlərim» bölməsindən «Texniki problem» növü ilə müraciət göndərin, fənnin adını və qrupu yazın. Yük əlavə olunan kimi jurnal siyahıda görünəcək.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "Fənn görünmürsə",
+            "title": "Dərs yükünüzdə yoxdur — müraciət edin",
+            "sub": "Kabinet → «Müraciətlərim» → «Yeni müraciət»",
+            "bullets": [
+              "Növ: «Texniki problem»",
+              "Yazın: fənnin adı, qrup, dərs tipi (mühazirə / seminar)",
+              "Yük əlavə olunan kimi jurnal siyahıda görünür"
+            ]
+          }
+        },
+        {
+          "wait": 15500
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "say": "Qrupun sətrindəki «Jurnalı aç» düyməsini basın.",
+      "actions": [
+        {
+          "click": {
+            "sel": "text=Jurnalı aç",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-jd-open-lesson-modal]"
+        }
+      ]
+    },
+    {
+      "id": "overview",
+      "say": "Yuxarıda keçirilmiş saatlar görünür: mühazirə və seminar ayrıca sayılır. Solda sillabusdan gələn mövzular, sağda isə tələbələrin siyahısı və dərs sütunları var.",
+      "actions": [
+        {
+          "chapter": "2 · Jurnalın quruluşu"
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-teach-summary",
+            "ms": 3000
+          },
+          "optional": true
+        },
+        {
+          "scrollInto": ".jd2-topics"
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-topics",
+            "ms": 3000
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-split table >> nth=0",
+            "ms": 3000
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "new",
+      "say": "Dərsi yazmaq üçün «Yeni dərs» düyməsini basın. Pəncərə bu günün cədvəl dərsinə görə özü dolur: tarix, dərs tipi, dərs saatı və sillabusdakı növbəti mövzu.",
+      "actions": [
+        {
+          "chapter": "3 · Bu günün dərsi"
+        },
+        {
+          "scrollTop": true
+        },
+        {
+          "click": {
+            "sel": "[data-jd-open-lesson-modal]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-jd-lesson-form]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-jd-prefill-hint=slot]",
+            "ms": 3500
+          },
+          "optional": true
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "highlight": {
+            "sel": "[data-jd-lesson-form] .jd2-field:has([data-jd-lesson-topic])",
+            "ms": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "room",
+      "say": "Otaq da cədvəldən gəlir. Dərs başqa otaqda keçirilirsə, korpusu və otağı buradan dəyişin. Otaq siyahısı seçdiyiniz korpusa görə süzülür.",
+      "actions": [
+        {
+          "scrollInto": ".jd2-field:has([data-jd-lesson-building])"
+        },
+        {
+          "click": {
+            "sel": ".jd2-field:has([data-jd-lesson-building]) .bootstrap-single-select__toggle",
+            "ring": true
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option >> nth=1"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": {
+            "sel": ".jd2-field:has([data-jd-lesson-room]) .bootstrap-single-select__toggle",
+            "ring": true
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('107')"
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "say": "Mövzunu da yoxlayın: fərqlidirsə, siyahıdan başqasını seçin və ya planda olmayan mövzunu özünüz yazın. Hər şey düzdürsə, «Tətbiq et» düyməsini basın.",
+      "actions": [
+        {
+          "scrollInto": "[data-jd-lesson-topic-custom]"
+        },
+        {
+          "hover": {
+            "sel": "[data-jd-lesson-topic-custom]",
+            "ms": 1800
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": {
+            "sel": "[data-jd-lesson-form] button:has-text('Tətbiq et')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "column",
+      "say": "Jurnalda yeni sütun açıldı, üstündə «bu gün» yazılıb. Mövzu da solda «bu gün» kimi işarələndi.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": "th:has-text('BU GÜN') >> nth=0",
+            "ms": 3000
+          },
+          "optional": true
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-topic-row.is-today",
+            "ms": 2500
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "bulk",
+      "say": "Davamiyyəti yazmağın ən tez yolu: sütunun başındakı «i/e» düyməsi bütün tələbələrə «iştirak edib» yazır.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-jd-bulk=present] >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1800
+        }
+      ]
+    },
+    {
+      "id": "absent",
+      "say": "Dərsdə olmayan tələbənin xanasını açıb «q/b», yəni «qayıb» seçin.",
+      "actions": [
+        {
+          "click": {
+            "sel": "tr:has-text('Rəhimov Kənan') .bootstrap-single-select__toggle >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('q/b')"
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "id": "autosave",
+      "say": "Dəyişikliklər avtomatik yadda saxlanılır. İstəsəniz, «Yadda saxla» düyməsini də basa bilərsiniz.",
+      "actions": [
+        {
+          "scrollInto": "text=Yadda saxla"
+        },
+        {
+          "click": {
+            "sel": "button:has-text('Yadda saxla') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "seminar",
+      "say": "İndi keçən cümə axşamının seminarını yazaq. «Yeni dərs»də tarixin yanındakı təqvim işarəsinə basın və günü təqvimdən seçin. Yalnız icazə verilən günlər seçilə bilir. Sonra dərs tipini «Seminar» edin.",
+      "actions": [
+        {
+          "chapter": "4 · Seminar və bal"
+        },
+        {
+          "scrollTop": true
+        },
+        {
+          "click": {
+            "sel": "[data-jd-open-lesson-modal]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-jd-lesson-form]"
+        },
+        {
+          "click": {
+            "sel": "[data-jd-lesson-form] [data-ems-dt-toggle]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "click": {
+            "sel": ".ems-dt__pop [data-ems-dt-day='{{lastThursdayDay}}']",
+            "ring": true
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": ".jd2-field:has([data-jd-lesson-kind]) .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Seminar')"
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "seminar-apply",
+      "say": "Dərs saatı cədvəldən özü gəldi. Tarixin altında keçmiş tarixə neçə gün geriyə dərs açmaq olduğu yazılıb. «Tətbiq et» basırıq.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": "#jd-lesson-date-hint",
+            "ms": 3000
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "click": {
+            "sel": "[data-jd-lesson-form] button:has-text('Tətbiq et')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "scores",
+      "say": "Seminarda xanada qayıb və iştirakdan başqa sıfırdan ona qədər bal da var. Bal seçəndə tələbə avtomatik «iştirak edib» sayılır.",
+      "actions": [
+        {
+          "click": {
+            "sel": "tr:has-text('Həsənli Tural') .bootstrap-single-select__toggle >> nth=1",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('9')"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": "tr:has-text('Məmmədova Aysel') .bootstrap-single-select__toggle >> nth=1"
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('10')"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": "tr:has-text('Quliyeva Nərmin') .bootstrap-single-select__toggle >> nth=1"
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('8')"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "caption": "Seminarda xanada qayıb və iştirakdan başqa 0-dan 10-a qədər bal da var. Bal seçəndə tələbə avtomatik «iştirak edib» sayılır."
+    },
+    {
+      "id": "locks",
+      "say": "İndi vaxt qaydaları. Qayıb və bal yazılandan on beş dəqiqə sonra kilidlənir. «İştirak edib» qeydi isə iyirmi dörd saat ərzində dəyişdirilə bilər. Ona görə yazdığınızı dərhal yoxlayın.",
+      "actions": [
+        {
+          "chapter": "5 · Vaxt qaydaları"
+        },
+        {
+          "scrollInto": ".jd2-foot-note"
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-foot-note",
+            "ms": 4500
+          }
+        },
+        {
+          "wait": 3000
+        }
+      ],
+      "caption": "İndi vaxt qaydaları. Qayıb və bal yazılandan 15 dəqiqə sonra kilidlənir. «İştirak edib» qeydi isə 24 saat ərzində dəyişdirilə bilər. Ona görə yazdığınızı dərhal yoxlayın."
+    },
+    {
+      "id": "locked",
+      "say": "Kilidlənmiş xananı dəyişmək olmur. Ona basanda bu pəncərə açılır: düzəliş yalnız RİM-ə müraciətlə, səbəb göstərməklə edilir.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-jd-lock] >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 3500
+        },
+        {
+          "highlight": {
+            "sel": "button:has-text('RİM-ə müraciət yaz')",
+            "ms": 2500
+          },
+          "optional": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": "button:has-text('Bağla') >> nth=-1",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "edit-lesson",
+      "say": "Dərsi səhv açmısınızsa, sütun başlığındakı qələm düyməsinə basın. Dərsi formanın altında göstərilən müddət ərzində dəyişə və ya silə bilərsiniz. Müddət bitdikdən sonra RİM-ə müraciət edin.",
+      "actions": [
+        {
+          "scrollTop": true
+        },
+        {
+          "hover": {
+            "sel": "[data-jd-edit-lesson] >> nth=0",
+            "ms": 2500
+          },
+          "optional": true
+        },
+        {
+          "wait": 3000
+        }
+      ],
+      "caption": "Dərsi səhv açmısınızsa, sütun başlığındakı qələm düyməsinə basın. Dərsi formanın altında göstərilən müddət ərzində dəyişə və ya silə bilərsiniz. Müddət bitdikdən sonra RİM-ə müraciət edin."
+    },
+    {
+      "id": "teacher-history",
+      "say": "Jurnalın yuxarısındakı «Jurnalın müəllim tarixçəsi»ni açın. Fənn sizə başqa müəllimdən təhvil verilibsə, burada kimdən kimə və nə vaxt verildiyi görünür. Keçmiş dərslərdə əvvəlki müəllimin adı qalır, bu normaldır.",
+      "actions": [
+        {
+          "chapter": "6 · Tarixçə və ixrac"
+        },
+        {
+          "scrollTop": true
+        },
+        {
+          "click": {
+            "sel": "[data-journal-history] summary",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "highlight": {
+            "sel": ".jd-own__handovers",
+            "ms": 3000
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "highlight": {
+            "sel": ".jd-own__table",
+            "ms": 3500
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-teachers",
+      "say": "Fənn iki müəllim arasında bölünübsə, məsələn mühazirəni biri, seminarı digəri aparırsa, hər dərsin öz müəllimi bu cədvəldə ayrıca göstərilir.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": ".jd-own__table",
+            "ms": 3000
+          }
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "click": "[data-journal-history] summary"
+        }
+      ]
+    },
+    {
+      "id": "change-history",
+      "say": "«Tarixçə» düyməsi jurnalda kimin, nə vaxt, nəyi dəyişdiyini göstərir: köhnə və yeni qiymət yan-yana yazılır.",
+      "actions": [
+        {
+          "click": {
+            "sel": "button.jd2-history-btn",
+            "ring": true
+          }
+        },
+        {
+          "wait": 3500
+        },
+        {
+          "scroll": 250
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": "button:has-text('Bağla') >> nth=-1",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "export",
+      "say": "«İxrac» düyməsi isə jurnalı Excel faylı kimi yükləyir. Çap etmək və ya saxlamaq üçün istifadə edə bilərsiniz.",
+      "actions": [
+        {
+          "hover": {
+            "sel": "a.jd2-export-btn:has-text('İxrac')",
+            "ms": 3000
+          }
+        },
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "id": "now",
+      "say": "Hazırda keçid dövrüdür, ona görə keçmiş tarixə dərs yazmaq mümkündür. Amma yaz semestrindən monitorinq şöbəsinin tələbinə görə dərs, dərs saatı ərzində yazılmalıdır.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "Diqqət",
+            "title": "Yaz semestrindən: dərs saatında yazın",
+            "sub": "Monitorinq şöbəsinin tələbi",
+            "bullets": [
+              "İndi: keçmiş tarixə dərs açmaq mümkündür (keçid dövrü)",
+              "Yaz semestrindən: dərs, dərs saatı ərzində yazılmalıdır",
+              "q/b və bal — 15 dəqiqə, i/e — 24 saat sonra kilidlənir"
+            ]
+          }
+        },
+        {
+          "wait": 13000
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: hər dərsdə «Yeni dərs»i açın, davamiyyəti və balı elə dərsdə yazın, yazdığınızı on beş dəqiqə ərzində yoxlayın. Fənn görünmürsə, müraciət göndərin. Uğurlar!",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Jurnal — 5 qayda",
+            "bullets": [
+              "Fənn görünmürsə → «Texniki problem» müraciəti",
+              "Hər dərsdə: «Yeni dərs» → yoxla → «Tətbiq et»",
+              "Sütun başındakı «i/e» → hamısı iştirak; olmayana «q/b»",
+              "Seminarda 0–10 bal; q/b və bal 15 dəq. sonra kilidlənir",
+              "Yaz semestrindən dərs, dərs saatında yazılır"
+            ]
+          }
+        },
+        {
+          "wait": 12000
+        }
+      ],
+      "caption": "Xülasə: hər dərsdə «Yeni dərs»i açın, davamiyyəti və balı elə dərsdə yazın, yazdığınızı 15 dəqiqə ərzində yoxlayın. Fənn görünmürsə, müraciət göndərin. Uğurlar!"
+    }
+  ]
+}

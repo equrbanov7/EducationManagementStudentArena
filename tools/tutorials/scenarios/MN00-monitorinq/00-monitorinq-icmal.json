@@ -1,0 +1,175 @@
+{
+ "name": "MN00-00-monitorinq-icmal",
+ "section": "00 Monitorinq",
+ "order": "00.01",
+ "audience": "Monitorinq üçün",
+ "title": "Monitorinq kabineti",
+ "summary": "Monitorinq şöbəsi üçün: elektron jurnallar, keçilmiş dərslər və yazılmayan dərslər, cədvəl, yük, sillabuslar, tələbə reyestri, akademik qeydlər və analitika — hamısı yalnız baxış.",
+ "start": "/accounts/profile/",
+ "user": "video.monitorinq",
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+ "privacy": {
+  "selectors": [
+   "tbody tr"
+  ],
+  "allow": [
+   "video.",
+   "Demo",
+   "Leyla Həsənova",
+   "Həsənova Leyla",
+   "Samir Quliyev",
+   "Quliyev Samir",
+   "Həsənli Tural",
+   "Məmmədova Aysel",
+   "Quliyeva Nərmin",
+   "Rahimov",
+   "İsmayılova Günay",
+   "Əliyev Murad",
+   "Seçin",
+   "Hamısı",
+   "Vüqar Demoyev",
+   "2026/2027",
+   "Payız"
+  ]
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Bu videoda Monitorinq şöbəsinin kabinetini göstərəcəyik. Monitorinq tədris prosesinə baxır, amma heç nəyi dəyişmir: bütün bölmələr yalnız oxumaq üçündür.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "Monitorinq şöbəsi üçün · Rol icmalı",
+      "title": "Monitorinq kabineti",
+      "sub": "Tədris prosesinə yalnız baxış: jurnal, dərslər, cədvəl, yük",
+      "toc": [
+       "Dərslərin vaxtında yazılmasına nəzarət",
+       "Jurnallara baxış",
+       "Cədvəl və yük",
+       "Sillabus və kafedra materialları",
+       "Tələbələr və akademik qeydlər",
+       "Analitika"
+      ],
+      "tocTitle": "Əsas məsuliyyətlər"
+     }
+    },
+    {
+     "wait": 13000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "log",
+   "say": "«Keçilmiş dərslər»də müəllimi, qrupu, dərsin yazılma vaxtını və orta iştirakı görə bilərsiniz. Sarı xəbərdarlıq cədvəldə olan, jurnala yazılmamış dərsləri göstərir. Dövrü və müəllimi seçin. «Hesabatı yüklə» düyməsi süzgəcə uyğun siyahını CSV formatında endirir.",
+   "actions": [
+    {
+     "chapter": "1 · Keçilmiş dərslər"
+    },
+    {
+     "nav": {
+      "group": "Dərs və cədvəl",
+      "section": "lessons-log"
+     }
+    }
+   ]
+  },
+  {
+   "id": "journal",
+   "say": "«Elektron jurnal»da istənilən jurnalı açıb dərsləri, davamiyyəti və balları görürsünüz, amma dəyişiklik edə bilmirsiniz.",
+   "actions": [
+    {
+     "goto": "/jurnal/"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "goto": "/accounts/profile/?section=dashboard"
+    },
+    {
+     "wait": 1200
+    }
+   ]
+  },
+  {
+   "id": "sched",
+   "say": "«Cədvəl idarəetməsi»ndə qrupların cədvəlinə baxırsınız; «Yük — ümumi baxış» isə kafedraların yük vəziyyətini göstərir.",
+   "actions": [
+    {
+     "chapter": "2 · Cədvəl və yük"
+    },
+    {
+     "nav": {
+      "group": "Dərs və cədvəl",
+      "section": "schedule-manage"
+     }
+    }
+   ]
+  },
+  {
+   "id": "syl",
+   "say": "«Sillabuslar» və «Kafedra materialları»nda hər fənnin sillabusunu və dərs materiallarını görürsünüz.",
+   "actions": [
+    {
+     "chapter": "3 · Sillabus"
+    },
+    {
+     "nav": {
+      "group": "Sillabus və sual",
+      "section": "syllabus-list"
+     }
+    }
+   ]
+  },
+  {
+   "id": "students",
+   "say": "«Tələbə reyestri» və «Akademik qeydlər» tələbələrin vəziyyətini və qiymətlərini göstərir. «Akademik analitika» isə davamiyyəti və nəticələri qrafiklərlə verir.",
+   "actions": [
+    {
+     "chapter": "4 · Tələbələr və analitika"
+    },
+    {
+     "nav": {
+      "group": "Tələbə və heyət",
+      "section": "student-registry"
+     }
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "say": "Bu qədər! Uğurlar!",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "Monitorinq kabineti",
+      "bullets": [
+       "Keçilmiş dərslər — yazılmayan dərslər sarı ilə",
+       "Elektron jurnal — baxış",
+       "Cədvəl və yük — baxış",
+       "Sillabus və materiallar",
+       "Analitika — qrafiklər"
+      ]
+     }
+    },
+    {
+     "wait": 8000
+    }
+   ]
+  }
+ ]
+}

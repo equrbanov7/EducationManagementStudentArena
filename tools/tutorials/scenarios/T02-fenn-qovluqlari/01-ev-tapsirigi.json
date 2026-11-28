@@ -1,0 +1,200 @@
+{
+  "name": "T02-01-ev-tapsirigi",
+  "section": "02 Dərs materiallarım",
+  "order": "02.01",
+  "audience": "Tələbə üçün",
+  "title": "Ev tapşırığını göndərmək və rəydən sonra düzəltmək",
+  "summary": "«Dərs materiallarım»da ev tapşırığının şərtini oxuyun, cavabı göndərin və müəllimin rəyinə əsasən düzəlişinizi təqdim edin.",
+  "user": "video.telebe1",
+  "start": "/accounts/profile/?section=my-subject-folders",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "steps": [
+    {
+      "id": "folder",
+      "say": "«Dərs materiallarım» bölməsində müəllimin paylaşdığı fənni tapın və «Aç» düyməsinə basın.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": ".sidebar-menu-link[data-section=my-subject-folders]",
+            "ms": 2600
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": {
+            "sel": ".sfc-card__open",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".sfc-item--task:has-text(\"Məlumatın ölçü vahidləri\")"
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "task",
+      "say": "Ev tapşırığının qarşısında «Cavab ver» düyməsini seçin. Əvvəl şərti və son tarixi oxuyun.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".sfc-item--task:has-text(\"Məlumatın ölçü vahidləri\") a:has-text(\"Cavab ver\")",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#sfTaskBrief"
+        },
+        {
+          "highlight": {
+            "sel": "section[aria-labelledby=sfTaskBrief]",
+            "ms": 3400
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".sfc-head__meta",
+            "ms": 2200
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "answer",
+      "say": "Bu nümunədə cavabı mətnlə yazırıq. Müəllim fayl qəbulunu açıbsa, faylı da buradan əlavə edə bilərsiniz.",
+      "actions": [
+        {
+          "type": {
+            "sel": "#sfAnswerText",
+            "text": "1 mebibayt 1024 kibibaytdır.",
+            "delay": 42
+          }
+        },
+        {
+          "highlight": {
+            "sel": "#sfAnswerFiles",
+            "ms": 2500
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "submit",
+      "say": "«Göndər» düyməsinə basın və «Bəli, davam et» ilə təsdiqləyin. Cavab «Göndərişlərim» bölməsində saxlanır.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-sf-answer-mode=submit]",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": "button:has-text(\"Bəli, davam et\")",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#sfTaskAttempts"
+        },
+        {
+          "highlight": {
+            "sel": ".sfc-attempt__head",
+            "ms": 3500
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "returned",
+      "say": "Müəllim işi düzəliş üçün qaytaranda yenidən həmin tapşırığı açın. «Göndərişlərim»də əvvəlki cavabın altında müəllimin rəyini oxuyun.",
+      "actions": [
+        {
+          "goto": "/accounts/profile/?section=my-subject-folders"
+        },
+        {
+          "click": {
+            "sel": ".sfc-card__open",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".sfc-item--task:has-text(\"Məlumatın ölçü vahidləri\") a:has-text(\"Düzəlt və göndər\")"
+        },
+        {
+          "click": {
+            "sel": ".sfc-item--task:has-text(\"Məlumatın ölçü vahidləri\") a:has-text(\"Düzəlt və göndər\")",
+            "ring": true
+          }
+        },
+        {
+          "scrollInto": ".sfc-feedback"
+        },
+        {
+          "highlight": {
+            "sel": ".sfc-feedback",
+            "ms": 4500
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "resubmit",
+      "say": "Burada müəllim hesablamanı da göstərməyi istəyib. «Düzəldilmiş cavab» hissəsinə tam izahı yazıb işi yenidən göndəririk.",
+      "actions": [
+        {
+          "scrollInto": "#sfAnswerText"
+        },
+        {
+          "type": {
+            "sel": "#sfAnswerText",
+            "text": "1 MiB = 2²⁰ bayt, 1 KiB = 2¹⁰ bayt. 2²⁰ / 2¹⁰ = 2¹⁰ = 1024 KiB.",
+            "delay": 42
+          }
+        },
+        {
+          "click": {
+            "sel": "[data-sf-answer-mode=submit]",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": "button:has-text(\"Bəli, davam et\")",
+            "ring": true
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "done",
+      "say": "«Göndərişlərim»də iki cəhd görünür. Birinci cəhddə müəllimin rəyi qalır, ikinci cəhddə isə yenilənmiş cavabınızı görə bilərsiniz.",
+      "actions": [
+        {
+          "waitFor": ".sfc-attempt >> nth=1"
+        },
+        {
+          "scrollInto": ".sfc-attempts"
+        },
+        {
+          "highlight": {
+            "sel": ".sfc-attempts",
+            "ms": 5200
+          }
+        }
+      ],
+      "gap": 0.55
+    }
+  ],
+  "recordingNotes": "Demo tələbəyə mövcud cavabı olmayan «Ölçü vahidləri» ev tapşırığı təyin edilməlidir: 1 MiB-nin KiB ilə ifadəsini və hesablamanı soruşun, mətnə və fayla icazə verin. İlk göndəriş görünəndən sonra demo müəllim hesablamanı göstərməyi xahiş edən rəylə işi qaytarır. «returned» səhnəsi həmin hadisəni gözləyir."
+}

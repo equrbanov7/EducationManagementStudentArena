@@ -1,0 +1,2262 @@
+fayl	sətir	hadisə və ya əməliyyat	seçici yaxud arqument
+apps/accounts/static/accounts/js/assigned_exams.js	75	click	
+apps/accounts/static/accounts/js/assigned_exams.js	80	input	
+apps/accounts/static/accounts/js/assigned_exams.js	87	submit	
+apps/accounts/static/accounts/js/assigned_exams.js	100	fetch	codeForm.getAttribute(
+apps/accounts/static/accounts/js/auth_language_form.js	30	change	
+apps/accounts/static/accounts/js/auth_visibility_toggle.js	4	DOMContentLoaded	
+apps/accounts/static/accounts/js/auth_visibility_toggle.js	27	click	
+apps/accounts/static/accounts/js/category_management.js	1	DOMContentLoaded	
+apps/accounts/static/accounts/js/category_management.js	62	showModal	modal
+apps/accounts/static/accounts/js/category_management.js	150	click	
+apps/accounts/static/accounts/js/category_management.js	179	click	
+apps/accounts/static/accounts/js/category_management.js	181	showModal	editModal
+apps/accounts/static/accounts/js/category_management.js	186	click	
+apps/accounts/static/accounts/js/category_management.js	198	click	
+apps/accounts/static/accounts/js/category_management.js	212	showModal	deleteModal
+apps/accounts/static/accounts/js/category_management.js	217	click	
+apps/accounts/static/accounts/js/category_management.js	224	click	
+apps/accounts/static/accounts/js/category_management.js	231	showModal	editModal
+apps/accounts/static/accounts/js/category_management.js	236	click	
+apps/accounts/static/accounts/js/category_management.js	245	click	
+apps/accounts/static/accounts/js/category_management.js	255	keydown	
+apps/accounts/static/accounts/js/exam_chance.js	25	change	
+apps/accounts/static/accounts/js/exam_chance.js	101	change	
+apps/accounts/static/accounts/js/exam_chance.js	111	click	tr[data-exch-prefill]
+apps/accounts/static/accounts/js/exam_score_entry.js	143	createElement	option
+apps/accounts/static/accounts/js/exam_score_entry.js	148	createElement	option
+apps/accounts/static/accounts/js/exam_score_entry_columns.js	159	createElement	input
+apps/accounts/static/accounts/js/exam_score_entry_columns.js	168	createElement	button
+apps/accounts/static/accounts/js/exam_score_entry_draft.js	235	createElement	button
+apps/accounts/static/accounts/js/exam_score_entry_draft.js	335	click	
+apps/accounts/static/accounts/js/exam_score_entry_draft.js	367	change	
+apps/accounts/static/accounts/js/exam_score_entry_draft.js	372	pagehide	
+apps/accounts/static/accounts/js/exam_score_entry_draft.js	375	beforeunload	
+apps/accounts/static/accounts/js/journal_close.js	51	change	
+apps/accounts/static/accounts/js/journal_close.js	66	createElement	option
+apps/accounts/static/accounts/js/journal_close.js	71	createElement	option
+apps/accounts/static/accounts/js/journal_close.js	99	change	
+apps/accounts/static/accounts/js/journal_close.js	104	change	
+apps/accounts/static/accounts/js/journal_close.js	137	click	
+apps/accounts/static/accounts/js/journal_close.js	165	submit	
+apps/accounts/static/accounts/js/journal_close.js	184	requestSubmit	submitter
+apps/accounts/static/accounts/js/kollokvium_windows.js	25	change	
+apps/accounts/static/accounts/js/kollokvium_windows.js	54	click	
+apps/accounts/static/accounts/js/kollokvium_windows.js	56	keydown	
+apps/accounts/static/accounts/js/kollokvium_windows.js	59	submit	
+apps/accounts/static/accounts/js/kollokvium_windows.js	83	click	
+apps/accounts/static/accounts/js/kollokvium_windows.js	123	createElement	option
+apps/accounts/static/accounts/js/kollokvium_windows.js	127	createElement	option
+apps/accounts/static/accounts/js/kollokvium_windows.js	164	change	
+apps/accounts/static/accounts/js/kollokvium_windows.js	166	keydown	
+apps/accounts/static/accounts/js/kollokvium_windows.js	169	input	
+apps/accounts/static/accounts/js/kollokvium_windows.js	176	change	
+apps/accounts/static/accounts/js/kollokvium_windows.js	199	createElement	option
+apps/accounts/static/accounts/js/kollokvium_windows.js	214	click	
+apps/accounts/static/accounts/js/kollokvium_windows.js	225	click	
+apps/accounts/static/accounts/js/login_lockout.js	91	DOMContentLoaded	
+apps/accounts/static/accounts/js/monitoring/system_monitoring.js	341	fetch	api
+apps/accounts/static/accounts/js/monitoring/system_monitoring.js	454	click	
+apps/accounts/static/accounts/js/monitoring/system_monitoring.js	459	click	
+apps/accounts/static/accounts/js/monitoring/system_monitoring.js	468	change	
+apps/accounts/static/accounts/js/monitoring/system_monitoring.js	474	change	
+apps/accounts/static/accounts/js/monitoring/system_monitoring.js	486	click	
+apps/accounts/static/accounts/js/monitoring/system_monitoring.js	514	fetch	api
+apps/accounts/static/accounts/js/monitoring/system_monitoring.js	537	keydown	
+apps/accounts/static/accounts/js/monitoring/system_monitoring.js	576	visibilitychange	
+apps/accounts/static/accounts/js/monitoring/system_monitoring.js	577	profile:section:loaded	
+apps/accounts/static/accounts/js/monitoring/system_monitoring_ai.js	87	click	
+apps/accounts/static/accounts/js/monitoring/system_monitoring_ai.js	128	click	
+apps/accounts/static/accounts/js/monitoring/system_monitoring_ai.js	142	fetch	state.ctx.api
+apps/accounts/static/accounts/js/monitoring/system_monitoring_security.js	166	click	
+apps/accounts/static/accounts/js/monitoring/system_monitoring_security.js	178	keydown	
+apps/accounts/static/accounts/js/monitoring/system_monitoring_security.js	183	input	
+apps/accounts/static/accounts/js/monitoring/system_monitoring_security.js	186	change	
+apps/accounts/static/accounts/js/my_exams_dashboard.js	222	createElement	textarea
+apps/accounts/static/accounts/js/my_exams_dashboard.js	516	click	
+apps/accounts/static/accounts/js/my_exams_dashboard.js	521	keydown	
+apps/accounts/static/accounts/js/my_exams_dashboard.js	526	resize	
+apps/accounts/static/accounts/js/my_exams_dashboard.js	563	DOMContentLoaded	
+apps/accounts/static/accounts/js/otp_send_guard.js	141	submit	
+apps/accounts/static/accounts/js/otp_send_guard.js	142	submit	
+apps/accounts/static/accounts/js/otp_send_guard.js	144	pageshow	
+apps/accounts/static/accounts/js/otp_send_guard.js	158	DOMContentLoaded	
+apps/accounts/static/accounts/js/otp_timer.js	88	DOMContentLoaded	
+apps/accounts/static/accounts/js/pending_review_detail.js	57	input	
+apps/accounts/static/accounts/js/pending_review_detail.js	58	blur	
+apps/accounts/static/accounts/js/pending_review_detail.js	65	input	
+apps/accounts/static/accounts/js/pending_review_detail.js	69	blur	
+apps/accounts/static/accounts/js/pending_review_detail.js	77	submit	
+apps/accounts/static/accounts/js/pending_review_detail.js	86	requestSubmit	
+apps/accounts/static/accounts/js/pending_review_detail.js	96	requestSubmit	
+apps/accounts/static/accounts/js/pending_review_detail.js	103	click	
+apps/accounts/static/accounts/js/people/activation_sheet.js	11	click	
+apps/accounts/static/accounts/js/people/activation_sheet.js	19	DOMContentLoaded	
+apps/accounts/static/accounts/js/permission_editor/interactions.js	102	click	
+apps/accounts/static/accounts/js/permission_editor/interactions.js	161	input	
+apps/accounts/static/accounts/js/permission_editor/interactions.js	162	input	
+apps/accounts/static/accounts/js/permission_editor/interactions.js	163	keydown	
+apps/accounts/static/accounts/js/permission_editor/interactions.js	180	click	
+apps/accounts/static/accounts/js/permission_editor/interactions.js	186	click	
+apps/accounts/static/accounts/js/permission_editor/permission_editor.entry.js	57	profile:section:loaded	
+apps/accounts/static/accounts/js/permission_editor/permission_editor.entry.js	62	DOMContentLoaded	
+apps/accounts/static/accounts/js/permission_editor/save_state.js	8	click	
+apps/accounts/static/accounts/js/permission_editor/save_state.js	79	createElement	input
+apps/accounts/static/accounts/js/permission_editor/save_state.js	97	change	
+apps/accounts/static/accounts/js/permission_editor/save_state.js	101	click	
+apps/accounts/static/accounts/js/permission_editor/save_state.js	110	click	
+apps/accounts/static/accounts/js/permission_editor/save_state.js	119	click	
+apps/accounts/static/accounts/js/permission_editor/save_state.js	125	click	
+apps/accounts/static/accounts/js/profile/academic_items.js	150	createElement	button
+apps/accounts/static/accounts/js/profile/academic_items.js	327	input	
+apps/accounts/static/accounts/js/profile/academic_items.js	333	click	.js-academic-items-toggle
+apps/accounts/static/accounts/js/profile/academic_items.js	342	click	.js-academic-item-add
+apps/accounts/static/accounts/js/profile/academic_items.js	353	click	.js-academic-item-edit
+apps/accounts/static/accounts/js/profile/academic_items.js	373	change	#academicItemAttachmentField [data-attach-input]
+apps/accounts/static/accounts/js/profile/academic_items.js	394	click	#academicItemAttachmentField [data-attach-remove]
+apps/accounts/static/accounts/js/profile/academic_items.js	408	click	#academicItemAttachmentField [data-attach-undo]
+apps/accounts/static/accounts/js/profile/academic_items.js	422	click	.js-academic-item-delete
+apps/accounts/static/accounts/js/profile/academic_items.js	440	submit	#academicItemForm
+apps/accounts/static/accounts/js/profile/academic_items.js	473	click	#academicItemDeleteConfirmBtn
+apps/accounts/static/accounts/js/profile/academic_records.js	221	fetch	url
+apps/accounts/static/accounts/js/profile/academic_records.js	235	createElement	option
+apps/accounts/static/accounts/js/profile/academic_records.js	293	click	.js-acr-prev
+apps/accounts/static/accounts/js/profile/academic_records.js	300	click	.js-acr-next
+apps/accounts/static/accounts/js/profile/academic_records.js	307	click	.js-acr-reset
+apps/accounts/static/accounts/js/profile/academic_records.js	439	change	
+apps/accounts/static/accounts/js/profile/academic_records.js	443	change	
+apps/accounts/static/accounts/js/profile/academic_records_detail.js	208	click	.js-acr-view
+apps/accounts/static/accounts/js/profile/academic_records_detail.js	229	fetch	root.dataset.detailUrl
+apps/accounts/static/accounts/js/profile/account_block_fields.js	61	change	
+apps/accounts/static/accounts/js/profile/account_block_fields.js	77	input	
+apps/accounts/static/accounts/js/profile/account_password_reset.js	213	submit	[data-pwr-search-form]
+apps/accounts/static/accounts/js/profile/account_password_reset.js	370	requestSubmit	
+apps/accounts/static/accounts/js/profile/account_password_reset.js	406	input	[data-pwr-query]
+apps/accounts/static/accounts/js/profile/account_password_reset.js	428	keydown	[data-pwr-query]
+apps/accounts/static/accounts/js/profile/account_password_reset.js	449	mousedown	[data-pwr-pick]
+apps/accounts/static/accounts/js/profile/account_password_reset.js	453	click	[data-pwr-pick]
+apps/accounts/static/accounts/js/profile/account_password_reset.js	462	click	
+apps/accounts/static/accounts/js/profile/account_password_reset.js	472	ems:archive-restore:done	
+apps/accounts/static/accounts/js/profile/account_password_reset.js	479	requestSubmit	
+apps/accounts/static/accounts/js/profile/account_password_reset.js	501	requestSubmit	
+apps/accounts/static/accounts/js/profile/account_password_reset_dialogs.js	112	click	[data-pwr-reset]
+apps/accounts/static/accounts/js/profile/account_password_reset_dialogs.js	137	submit	[data-pwr-reason-form]
+apps/accounts/static/accounts/js/profile/account_password_reset_dialogs.js	203	click	[data-pwr-copy]
+apps/accounts/static/accounts/js/profile/account_password_reset_dialogs.js	227	click	[data-pwr-done]
+apps/accounts/static/accounts/js/profile/account_password_reset_dialogs.js	240	ems:overlay:close	
+apps/accounts/static/accounts/js/profile/account_password_reset_dialogs.js	248	pagehide	
+apps/accounts/static/accounts/js/profile/account_username_change.js	64	click	[data-pwr-rename]
+apps/accounts/static/accounts/js/profile/account_username_change.js	98	click	[data-pwr-rename-suggest]
+apps/accounts/static/accounts/js/profile/account_username_change.js	129	submit	[data-pwr-rename-form]
+apps/accounts/static/accounts/js/profile/accounting.js	164	click	[data-ac-root] [data-ac-open]
+apps/accounts/static/accounts/js/profile/accounting.js	173	click	[data-ac-root] tr[data-ac-row]
+apps/accounts/static/accounts/js/profile/accounting.js	190	click	[data-ac-more]
+apps/accounts/static/accounts/js/profile/accounting.js	290	change	[data-ac-root] [data-ac-range-input]
+apps/accounts/static/accounts/js/profile/accounting.js	303	keydown	[data-ac-root] [data-ac-range-input]
+apps/accounts/static/accounts/js/profile/accounting_rates.js	93	submit	
+apps/accounts/static/accounts/js/profile/ajax.js	11	click	
+apps/accounts/static/accounts/js/profile/ajax.js	49	click	
+apps/accounts/static/accounts/js/profile/ajax.js	84	submit	
+apps/accounts/static/accounts/js/profile/ajax.js	130	submit	
+apps/accounts/static/accounts/js/profile/ajax.js	147	fetch	form.getAttribute(
+apps/accounts/static/accounts/js/profile/ajax.js	207	popstate	
+apps/accounts/static/accounts/js/profile/ajax.js	228	click	
+apps/accounts/static/accounts/js/profile/ajax.js	243	click	
+apps/accounts/static/accounts/js/profile/appeal_stats.js	98	click	
+apps/accounts/static/accounts/js/profile/appeal_stats.js	99	click	
+apps/accounts/static/accounts/js/profile/appeal_stats.js	133	fetch	U.data+
+apps/accounts/static/accounts/js/profile/appeal_stats.js	140	fetch	U.charts+
+apps/accounts/static/accounts/js/profile/appeal_stats.js	147	click	
+apps/accounts/static/accounts/js/profile/appeal_stats.js	151	change	
+apps/accounts/static/accounts/js/profile/appeal_stats.js	152	click	
+apps/accounts/static/accounts/js/profile/appeal_stats.js	161	click	
+apps/accounts/static/accounts/js/profile/appeal_stats.js	163	fetch	U.ai+
+apps/accounts/static/accounts/js/profile/appeal_stats.js	182	fetch	U.filters
+apps/accounts/static/accounts/js/profile/appeal_stats.js	185	createElement	option
+apps/accounts/static/accounts/js/profile/appeal_stats.js	186	createElement	option
+apps/accounts/static/accounts/js/profile/applications.js	469	click	[data-apx-tab]
+apps/accounts/static/accounts/js/profile/applications.js	479	click	[data-apx-stat]
+apps/accounts/static/accounts/js/profile/applications.js	486	click	[data-apx-kpi]
+apps/accounts/static/accounts/js/profile/applications.js	500	click	[data-apx-reset]
+apps/accounts/static/accounts/js/profile/applications.js	521	click	[data-apx-kind-toggle]
+apps/accounts/static/accounts/js/profile/applications.js	531	click	[data-apx-kind-option]
+apps/accounts/static/accounts/js/profile/applications.js	535	keydown	[data-apx-kind-option]
+apps/accounts/static/accounts/js/profile/applications.js	542	click	[data-apx-row]
+apps/accounts/static/accounts/js/profile/applications.js	546	click	[data-apx-more]
+apps/accounts/static/accounts/js/profile/applications.js	555	keydown	
+apps/accounts/static/accounts/js/profile/applications.js	567	click	
+apps/accounts/static/accounts/js/profile/applications_arayis.js	195	click	[data-apx-arayis-submit]
+apps/accounts/static/accounts/js/profile/applications_arayis.js	198	click	[data-apx-arayis-again]
+apps/accounts/static/accounts/js/profile/applications_content.js	56	click	[data-apx-edit-application]
+apps/accounts/static/accounts/js/profile/applications_content.js	59	click	[data-apx-edit-reply]
+apps/accounts/static/accounts/js/profile/applications_content.js	65	click	[data-apx-content-save]
+apps/accounts/static/accounts/js/profile/applications_content.js	66	click	[data-apx-delete-application]
+apps/accounts/static/accounts/js/profile/applications_content.js	67	click	[data-apx-restore-application]
+apps/accounts/static/accounts/js/profile/applications_detail.js	203	click	[data-apx-reply-visibility]
+apps/accounts/static/accounts/js/profile/applications_detail.js	210	input	[data-apx-reply]
+apps/accounts/static/accounts/js/profile/applications_detail.js	214	click	[data-apx-detail-close]
+apps/accounts/static/accounts/js/profile/applications_detail.js	219	click	[data-apx-detail]
+apps/accounts/static/accounts/js/profile/applications_detail.js	225	click	[data-apx-action]
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	468	click	[data-apx-open-create]
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	471	click	[data-apx-dialog-close]
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	474	click	[data-apx-dialog]
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	480	click	[data-apx-pick-kind]
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	485	click	[data-apx-pick-unit]
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	493	input	[data-apx-body]
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	496	input	[data-apx-note]
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	508	click	[data-apx-pick-files]
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	515	change	[data-apx-files]
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	519	click	[data-apx-drop-file]
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	524	click	[data-apx-create-send]
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	525	click	[data-apx-forward-send]
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	526	click	[data-apx-reason-send]
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	527	click	[data-apx-assign-send]
+apps/accounts/static/accounts/js/profile/applications_dialogs.js	528	click	[data-apx-confirm-yes]
+apps/accounts/static/accounts/js/profile/applications_filters.js	70	change	[data-apx-date-from]
+apps/accounts/static/accounts/js/profile/applications_filters.js	71	change	[data-apx-date-to]
+apps/accounts/static/accounts/js/profile/applications_filters.js	72	click	[data-apx-dates-clear]
+apps/accounts/static/accounts/js/profile/applications_oversight.js	94	change	[data-apx-oversight-unit]
+apps/accounts/static/accounts/js/profile/applications_oversight.js	95	change	[data-apx-oversight-sender]
+apps/accounts/static/accounts/js/profile/applications_recipients.js	15	createElement	select
+apps/accounts/static/accounts/js/profile/applications_recipients.js	73	createElement	select
+apps/accounts/static/accounts/js/profile/archive_restore.js	61	click	[data-archive-restore-open]
+apps/accounts/static/accounts/js/profile/archive_restore.js	99	submit	[data-archive-restore-form]
+apps/accounts/static/accounts/js/profile/archive_restore.js	157	ems:overlay:close	
+apps/accounts/static/accounts/js/profile/assigned_exam.js	91	createElement	input
+apps/accounts/static/accounts/js/profile/assigned_exam.js	361	keydown	
+apps/accounts/static/accounts/js/profile/assigned_exam.js	408	fetch	assignedExamCodeForm.getAttribute(
+apps/accounts/static/accounts/js/profile/assigned_exam.js	452	click	
+apps/accounts/static/accounts/js/profile/assigned_exam.js	461	click	
+apps/accounts/static/accounts/js/profile/assigned_exam.js	472	input	
+apps/accounts/static/accounts/js/profile/assigned_exam.js	479	change	
+apps/accounts/static/accounts/js/profile/assigned_exam.js	488	submit	
+apps/accounts/static/accounts/js/profile/assigned_exam.js	495	click	
+apps/accounts/static/accounts/js/profile/change_password_otp.js	113	click	[data-password-mode-btn]
+apps/accounts/static/accounts/js/profile/change_password_otp.js	118	click	#passwordOtpSendBtn
+apps/accounts/static/accounts/js/profile/change_password_strength.js	198	click	[data-pw-reveal]
+apps/accounts/static/accounts/js/profile/change_password_strength.js	203	input	[data-pw-meter] input
+apps/accounts/static/accounts/js/profile/change_password_strength.js	213	input	[data-pw-confirm] input
+apps/accounts/static/accounts/js/profile/change_password_strength.js	217	keyup	[data-pw-caps] input
+apps/accounts/static/accounts/js/profile/create_exam_modal.js	36	change	
+apps/accounts/static/accounts/js/profile/create_exam_modal.js	87	change	
+apps/accounts/static/accounts/js/profile/create_exam_modal.js	98	change	
+apps/accounts/static/accounts/js/profile/create_exam_modal.js	170	change	
+apps/accounts/static/accounts/js/profile/create_exam_modal.js	171	click	
+apps/accounts/static/accounts/js/profile/create_exam_modal.js	177	change	
+apps/accounts/static/accounts/js/profile/create_exam_modal.js	178	change	
+apps/accounts/static/accounts/js/profile/create_exam_modal.js	196	click	
+apps/accounts/static/accounts/js/profile/create_exam_modal.js	223	submit	
+apps/accounts/static/accounts/js/profile/create_exam_modal.js	238	fetch	form.getAttribute(
+apps/accounts/static/accounts/js/profile/create_exam_modal.js	320	fetch	modalUrl
+apps/accounts/static/accounts/js/profile/create_exam_modal.js	374	click	
+apps/accounts/static/accounts/js/profile/create_exam_modal.js	380	click	
+apps/accounts/static/accounts/js/profile/create_exam_selects.js	123	change	
+apps/accounts/static/accounts/js/profile/create_exam_selects.js	128	click	
+apps/accounts/static/accounts/js/profile/create_exam_selects.js	156	input	
+apps/accounts/static/accounts/js/profile/edit_profile_guard.js	119	submit	
+apps/accounts/static/accounts/js/profile/edit_profile_guard.js	162	click	#editProfileLeaveWithoutSaving
+apps/accounts/static/accounts/js/profile/edit_profile_guard.js	172	click	#editProfileSaveAndLeave
+apps/accounts/static/accounts/js/profile/edit_profile_guard.js	183	requestSubmit	
+apps/accounts/static/accounts/js/profile/edit_profile_guard.js	187	beforeunload	
+apps/accounts/static/accounts/js/profile/embed_init.js	19	keydown	
+apps/accounts/static/accounts/js/profile/exam_center_stats_boot.js	104	click	
+apps/accounts/static/accounts/js/profile/exam_center_stats_boot.js	105	click	
+apps/accounts/static/accounts/js/profile/exam_center_stats_boot.js	121	fetch	U.data
+apps/accounts/static/accounts/js/profile/exam_center_stats_boot.js	132	click	
+apps/accounts/static/accounts/js/profile/exam_center_stats_boot.js	141	change	
+apps/accounts/static/accounts/js/profile/exam_center_stats_boot.js	148	click	
+apps/accounts/static/accounts/js/profile/exam_center_stats_boot.js	152	click	
+apps/accounts/static/accounts/js/profile/exam_center_stats_boot.js	168	fetch	U.filters
+apps/accounts/static/accounts/js/profile/exam_center_stats_boot.js	171	createElement	option
+apps/accounts/static/accounts/js/profile/exam_center_stats_boot.js	172	createElement	option
+apps/accounts/static/accounts/js/profile/exam_center_stats_boot.js	174	createElement	option
+apps/accounts/static/accounts/js/profile/exam_center_stats_paper.js	48	createElement	button
+apps/accounts/static/accounts/js/profile/exam_center_stats_paper.js	96	fetch	url
+apps/accounts/static/accounts/js/profile/exam_center_stats_paper.js	118	ecs:filters	
+apps/accounts/static/accounts/js/profile/exam_score_import.js	112	fetch	apply
+apps/accounts/static/accounts/js/profile/exam_score_import.js	129	click	[data-esi-preview]
+apps/accounts/static/accounts/js/profile/exam_score_import.js	132	click	[data-esi-apply]
+apps/accounts/static/accounts/js/profile/exam_score_import.js	135	change	[data-esi-file]
+apps/accounts/static/accounts/js/profile/exam_score_import.js	146	dragover	[data-esi-drop]
+apps/accounts/static/accounts/js/profile/exam_score_import.js	150	dragleave	[data-esi-drop]
+apps/accounts/static/accounts/js/profile/exam_score_import.js	153	drop	[data-esi-drop]
+apps/accounts/static/accounts/js/profile/exam_score_import.js	162	click	[data-esi-reload]
+apps/accounts/static/accounts/js/profile/exam_score_import.js	165	click	[data-esi-template]
+apps/accounts/static/accounts/js/profile/grades_notice.js	48	click	
+apps/accounts/static/accounts/js/profile/grades_notice.js	56	keydown	
+apps/accounts/static/accounts/js/profile/grades_notice.js	79	DOMContentLoaded	
+apps/accounts/static/accounts/js/profile/hr_analytics.js	43	requestSubmit	
+apps/accounts/static/accounts/js/profile/hr_analytics.js	47	ems:kpi-filter	
+apps/accounts/static/accounts/js/profile/hr_analytics.js	59	click	[data-hr-history-toggle]
+apps/accounts/static/accounts/js/profile/init.js	18	popstate	
+apps/accounts/static/accounts/js/profile/init.js	28	keydown	
+apps/accounts/static/accounts/js/profile/journal_hygiene.js	258	ems:tab	
+apps/accounts/static/accounts/js/profile/journal_hygiene.js	270	change	[data-jh-filters] select
+apps/accounts/static/accounts/js/profile/journal_hygiene.js	287	click	[data-jh-root] [data-jh-chip]
+apps/accounts/static/accounts/js/profile/journal_hygiene.js	300	click	[data-jh-root] [data-jh-page]
+apps/accounts/static/accounts/js/profile/journal_hygiene.js	312	change	[data-jh-root] [data-jh-check]
+apps/accounts/static/accounts/js/profile/journal_hygiene.js	326	change	[data-jh-root] [data-jh-check-page]
+apps/accounts/static/accounts/js/profile/journal_hygiene.js	343	click	[data-jh-root] [data-jh-clear]
+apps/accounts/static/accounts/js/profile/journal_hygiene.js	355	click	[data-jh-root] [data-jh-select-all]
+apps/accounts/static/accounts/js/profile/journal_hygiene.js	479	click	[data-jh-root] [data-jh-act]
+apps/accounts/static/accounts/js/profile/journal_hygiene.js	492	click	[data-jh-root] [data-jh-repreview]
+apps/accounts/static/accounts/js/profile/journal_hygiene.js	499	input	[data-jh-root] #jh-reason
+apps/accounts/static/accounts/js/profile/journal_hygiene.js	506	click	[data-jh-root] [data-jh-confirm]
+apps/accounts/static/accounts/js/profile/leave_reason_field.js	61	change	[data-leave-reason-select]
+apps/accounts/static/accounts/js/profile/leave_reason_field.js	65	ems:overlay:open	
+apps/accounts/static/accounts/js/profile/legacy_grade_review.js	64	fetch	url
+apps/accounts/static/accounts/js/profile/legacy_grade_review.js	289	change	
+apps/accounts/static/accounts/js/profile/legacy_grade_review.js	295	click	
+apps/accounts/static/accounts/js/profile/legacy_grade_review.js	327	DOMContentLoaded	
+apps/accounts/static/accounts/js/profile/legacy_grade_review_actions.js	31	showModal	
+apps/accounts/static/accounts/js/profile/legacy_grade_review_actions.js	65	fetch	actionUrl
+apps/accounts/static/accounts/js/profile/legacy_grade_review_actions.js	101	click	
+apps/accounts/static/accounts/js/profile/legacy_grade_review_actions.js	155	click	
+apps/accounts/static/accounts/js/profile/legacy_grade_review_actions.js	164	submit	
+apps/accounts/static/accounts/js/profile/legacy_grade_review_actions.js	184	submit	
+apps/accounts/static/accounts/js/profile/legacy_grade_review_render.js	89	click	
+apps/accounts/static/accounts/js/profile/legacy_grade_review_render.js	141	click	
+apps/accounts/static/accounts/js/profile/legacy_grade_review_render.js	147	click	
+apps/accounts/static/accounts/js/profile/legacy_grade_review_render.js	307	createElement	option
+apps/accounts/static/accounts/js/profile/my_results_filters.js	24	requestSubmit	
+apps/accounts/static/accounts/js/profile/my_results_filters.js	34	change	[data-my-results-filter]
+apps/accounts/static/accounts/js/profile/my_results_filters.js	44	DOMContentLoaded	
+apps/accounts/static/accounts/js/profile/notifications.js	118	createElement	input
+apps/accounts/static/accounts/js/profile/notifications.js	133	change	
+apps/accounts/static/accounts/js/profile/notifications.js	139	change	
+apps/accounts/static/accounts/js/profile/notifications.js	144	keydown	
+apps/accounts/static/accounts/js/profile/notifications.js	150	click	
+apps/accounts/static/accounts/js/profile/notifications.js	206	createElement	a
+apps/accounts/static/accounts/js/profile/notifications.js	231	createElement	a
+apps/accounts/static/accounts/js/profile/notifications.js	253	fetch	markUrl
+apps/accounts/static/accounts/js/profile/notifications.js	285	submit	
+apps/accounts/static/accounts/js/profile/notifications.js	295	submit	
+apps/accounts/static/accounts/js/profile/notifications.js	308	click	
+apps/accounts/static/accounts/js/profile/notifications.js	315	requestSubmit	
+apps/accounts/static/accounts/js/profile/org_members.js	258	click	[data-om-detail-open]
+apps/accounts/static/accounts/js/profile/org_members.js	284	ems:kpi-filter	
+apps/accounts/static/accounts/js/profile/org_units.js	131	createElement	option
+apps/accounts/static/accounts/js/profile/org_units.js	136	createElement	option
+apps/accounts/static/accounts/js/profile/org_units.js	154	click	[data-tof-open][data-ou-unit-name]
+apps/accounts/static/accounts/js/profile/org_units.js	354	click	[data-ou-staff-open]
+apps/accounts/static/accounts/js/profile/org_units.js	372	click	[data-ou-remove]
+apps/accounts/static/accounts/js/profile/org_units.js	411	ems:overlay:close	
+apps/accounts/static/accounts/js/profile/overall_academic.js	122	input	
+apps/accounts/static/accounts/js/profile/overall_academic.js	126	change	
+apps/accounts/static/accounts/js/profile/overall_academic.js	131	change	
+apps/accounts/static/accounts/js/profile/overall_academic.js	135	click	
+apps/accounts/static/accounts/js/profile/overall_academic.js	178	profile:section:loaded	
+apps/accounts/static/accounts/js/profile/overall_academic.js	183	DOMContentLoaded	
+apps/accounts/static/accounts/js/profile/pending_post_approvals.js	31	click	
+apps/accounts/static/accounts/js/profile/pending_post_approvals.js	74	click	
+apps/accounts/static/accounts/js/profile/pending_post_approvals.js	76	click	
+apps/accounts/static/accounts/js/profile/pending_post_approvals.js	82	click	
+apps/accounts/static/accounts/js/profile/pending_post_approvals.js	90	keydown	
+apps/accounts/static/accounts/js/profile/pending_post_approvals.js	101	click	
+apps/accounts/static/accounts/js/profile/people_academic.js	185	click	
+apps/accounts/static/accounts/js/profile/people_academic.js	496	click	
+apps/accounts/static/accounts/js/profile/people_academic.js	520	input	
+apps/accounts/static/accounts/js/profile/people_academic.js	526	change	
+apps/accounts/static/accounts/js/profile/people_academic.js	534	keydown	
+apps/accounts/static/accounts/js/profile/people_academic.js	562	click	
+apps/accounts/static/accounts/js/profile/people_academic.js	574	DOMContentLoaded	
+apps/accounts/static/accounts/js/profile/people_analytics.js	309	click	
+apps/accounts/static/accounts/js/profile/people_analytics.js	342	people:filters	
+apps/accounts/static/accounts/js/profile/people_analytics.js	420	DOMContentLoaded	
+apps/accounts/static/accounts/js/profile/people_detail.js	177	click	
+apps/accounts/static/accounts/js/profile/people_directory.js	244	click	
+apps/accounts/static/accounts/js/profile/people_directory.js	254	change	
+apps/accounts/static/accounts/js/profile/people_directory_setup.js	148	createElement	option
+apps/accounts/static/accounts/js/profile/people_directory_setup.js	251	createElement	input
+apps/accounts/static/accounts/js/profile/people_directory_setup.js	416	input	
+apps/accounts/static/accounts/js/profile/people_directory_setup.js	421	change	
+apps/accounts/static/accounts/js/profile/people_directory_setup.js	430	submit	
+apps/accounts/static/accounts/js/profile/people_directory_setup.js	434	reset	
+apps/accounts/static/accounts/js/profile/people_directory_setup.js	452	click	
+apps/accounts/static/accounts/js/profile/people_directory_setup.js	460	click	
+apps/accounts/static/accounts/js/profile/people_directory_setup.js	468	change	
+apps/accounts/static/accounts/js/profile/people_directory_setup.js	481	change	
+apps/accounts/static/accounts/js/profile/people_directory_setup.js	494	click	
+apps/accounts/static/accounts/js/profile/people_directory_setup.js	526	people:refresh	
+apps/accounts/static/accounts/js/profile/people_directory_setup.js	539	DOMContentLoaded	
+apps/accounts/static/accounts/js/profile/profile.entry.js	6	DOMContentLoaded	
+apps/accounts/static/accounts/js/profile/profile_avatar.js	333	click	[data-avatar-scope] [data-avatar-pick]
+apps/accounts/static/accounts/js/profile/profile_avatar.js	338	click	[data-avatar-pick-again]
+apps/accounts/static/accounts/js/profile/profile_avatar.js	343	change	[data-avatar-scope] [data-avatar-input]
+apps/accounts/static/accounts/js/profile/profile_avatar.js	351	click	[data-avatar-scope] [data-avatar-save]
+apps/accounts/static/accounts/js/profile/profile_avatar.js	356	submit	[data-avatar-modal-form]
+apps/accounts/static/accounts/js/profile/profile_avatar.js	361	click	[data-avatar-scope] [data-avatar-cancel]
+apps/accounts/static/accounts/js/profile/profile_avatar.js	371	click	[data-avatar-scope] [data-avatar-remove]
+apps/accounts/static/accounts/js/profile/profile_avatar.js	380	hidden.bs.modal	
+apps/accounts/static/accounts/js/profile/publish_notification.js	121	createElement	button
+apps/accounts/static/accounts/js/profile/publish_notification.js	450	change	.pn-target-cb
+apps/accounts/static/accounts/js/profile/publish_notification.js	457	input	#pnTargetSearch
+apps/accounts/static/accounts/js/profile/publish_notification.js	462	click	[data-pn-remove]
+apps/accounts/static/accounts/js/profile/publish_notification.js	472	click	[data-pn-clear-targets]
+apps/accounts/static/accounts/js/profile/publish_notification.js	481	input	#notifTitle, #notifLink
+apps/accounts/static/accounts/js/profile/publish_notification.js	485	input	#notifMessage
+apps/accounts/static/accounts/js/profile/publish_notification.js	490	focusout	#notifLink
+apps/accounts/static/accounts/js/profile/publish_notification.js	495	change	#notifImage
+apps/accounts/static/accounts/js/profile/publish_notification.js	500	change	#notifFiles
+apps/accounts/static/accounts/js/profile/publish_notification.js	505	click	#notifFilesClear
+apps/accounts/static/accounts/js/profile/publish_notification.js	514	click	#notifImageClear
+apps/accounts/static/accounts/js/profile/publish_notification.js	523	reset	#pnForm
+apps/accounts/static/accounts/js/profile/publish_notification.js	538	submit	#pnForm
+apps/accounts/static/accounts/js/profile/roles_registry.js	40	profile:section:loaded	
+apps/accounts/static/accounts/js/profile/roles_ui.js	76	click	[data-roles-open]
+apps/accounts/static/accounts/js/profile/roles_ui.js	210	click	.js-role-assignment-action-confirm
+apps/accounts/static/accounts/js/profile/roles_ui.js	222	change	[data-role-assignment-role-select]
+apps/accounts/static/accounts/js/profile/roles_ui.js	246	fetch	url
+apps/accounts/static/accounts/js/profile/roles_ui.js	269	click	#roleAssignmentConfirmSubmitBtn
+apps/accounts/static/accounts/js/profile/section_assets.js	57	load	
+apps/accounts/static/accounts/js/profile/section_assets.js	58	error	
+apps/accounts/static/accounts/js/profile/section_loader.js	24	fetch	ctx.badgesUrl
+apps/accounts/static/accounts/js/profile/section_loader.js	419	fetch	buildSectionFragmentUrl(section
+apps/accounts/static/accounts/js/profile/sections/lessons_log.js	151	click	[data-llog-more-btn]
+apps/accounts/static/accounts/js/profile/sections/lessons_log.js	266	click	[data-llog-table-open]
+apps/accounts/static/accounts/js/profile/sections/lessons_log.js	326	click	[data-llog-row]
+apps/accounts/static/accounts/js/profile/semester_fallback_confirm.js	115	createElement	input
+apps/accounts/static/accounts/js/profile/semester_fallback_confirm.js	147	tof:submit-error	
+apps/accounts/static/accounts/js/profile/semester_fallback_confirm.js	163	change	
+apps/accounts/static/accounts/js/profile/sidebar_filter.js	149	input	
+apps/accounts/static/accounts/js/profile/sidebar_filter.js	150	search	
+apps/accounts/static/accounts/js/profile/sidebar_filter.js	151	keydown	
+apps/accounts/static/accounts/js/profile/sidebar_filter.js	214	keydown	
+apps/accounts/static/accounts/js/profile/staff_management.js	129	click	[data-hm-card]
+apps/accounts/static/accounts/js/profile/staff_management.js	170	click	[data-hm-remove]
+apps/accounts/static/accounts/js/profile/staff_management.js	202	ems:kpi-filter	
+apps/accounts/static/accounts/js/profile/statistics_section.js	4	click	[data-stx-ai-toggle]
+apps/accounts/static/accounts/js/profile/statistics_section.js	12	click	[data-stx-ai-load]
+apps/accounts/static/accounts/js/profile/statistics_section.js	20	fetch	root.dataset.stxAiUrl
+apps/accounts/static/accounts/js/profile/student_intake.js	156	createElement	select
+apps/accounts/static/accounts/js/profile/student_intake.js	161	createElement	option
+apps/accounts/static/accounts/js/profile/student_intake.js	166	createElement	option
+apps/accounts/static/accounts/js/profile/student_intake.js	181	createElement	button
+apps/accounts/static/accounts/js/profile/student_intake.js	444	createElement	a
+apps/accounts/static/accounts/js/profile/student_intake.js	518	fetch	form.getAttribute(
+apps/accounts/static/accounts/js/profile/student_intake.js	545	createElement	option
+apps/accounts/static/accounts/js/profile/student_registry.js	198	createElement	a
+apps/accounts/static/accounts/js/profile/student_registry.js	210	click	[data-sr-card]
+apps/accounts/static/accounts/js/profile/student_registry.js	275	createElement	option
+apps/accounts/static/accounts/js/profile/student_registry.js	280	createElement	option
+apps/accounts/static/accounts/js/profile/student_registry.js	322	click	[data-sr-move]
+apps/accounts/static/accounts/js/profile/student_registry.js	355	change	[data-sr-kind]
+apps/accounts/static/accounts/js/profile/student_registry.js	362	submit	form[data-sr-form]
+apps/accounts/static/accounts/js/profile/student_registry.js	375	fetch	url
+apps/accounts/static/accounts/js/profile/student_registry.js	430	ems:kpi-filter	
+apps/accounts/static/accounts/js/profile/student_registry_account.js	101	sr:card	
+apps/accounts/static/accounts/js/profile/student_registry_account.js	105	click	
+apps/accounts/static/accounts/js/profile/student_registry_account.js	156	submit	
+apps/accounts/static/accounts/js/profile/student_registry_documents.js	86	createElement	a
+apps/accounts/static/accounts/js/profile/student_registry_documents.js	126	fetch	base.replace(ZERO_ID
+apps/accounts/static/accounts/js/profile/student_registry_documents.js	156	sr:card	
+apps/accounts/static/accounts/js/profile/student_registry_documents.js	167	click	
+apps/accounts/static/accounts/js/profile/student_registry_documents.js	176	submit	
+apps/accounts/static/accounts/js/profile/student_registry_subgroup.js	96	sr:card	
+apps/accounts/static/accounts/js/profile/subgroup_placement.js	461	click	[data-sgp-offering]
+apps/accounts/static/accounts/js/profile/subgroup_placement.js	468	click	[data-sgp-pick-subject]
+apps/accounts/static/accounts/js/profile/subgroup_placement.js	476	change	[data-sgp-release]
+apps/accounts/static/accounts/js/profile/subgroup_placement.js	493	submit	[data-sgp-form]
+apps/accounts/static/accounts/js/profile/subgroup_placement.js	501	click	[data-sgp-more]
+apps/accounts/static/accounts/js/profile/subgroup_placement.js	508	input	[data-sgp-recent-q]
+apps/accounts/static/accounts/js/profile/subgroup_placement.js	520	click	[data-sgp-undo]
+apps/accounts/static/accounts/js/profile/subgroup_placement.js	527	click	[data-sgp-undo-confirm]
+apps/accounts/static/accounts/js/profile/subgroup_students_add.js	205	submit	[data-sst-add-form]
+apps/accounts/static/accounts/js/profile/subject_merge.js	194	fetch	url
+apps/accounts/static/accounts/js/profile/subject_merge.js	357	click	[data-sm-open]
+apps/accounts/static/accounts/js/profile/subject_merge.js	380	click	[data-sm-use-group]
+apps/accounts/static/accounts/js/profile/subject_merge.js	387	click	[data-sm-preview]
+apps/accounts/static/accounts/js/profile/subject_merge.js	395	input	[data-sm-reason]
+apps/accounts/static/accounts/js/profile/subject_merge.js	402	submit	form[data-sm-form]
+apps/accounts/static/accounts/js/profile/syllabus_editor.js	554	keydown	
+apps/accounts/static/accounts/js/profile/syllabus_editor.js	566	online	
+apps/accounts/static/accounts/js/profile/syllabus_editor.js	572	offline	
+apps/accounts/static/accounts/js/profile/syllabus_editor_fields.js	454	createElement	textarea
+apps/accounts/static/accounts/js/profile/syllabus_editor_fields.js	455	createElement	button
+apps/accounts/static/accounts/js/profile/syllabus_editor_phone.js	90	click	[data-syl-steps-toggle]
+apps/accounts/static/accounts/js/profile/syllabus_editor_phone.js	95	click	[data-syl-steps] .syl-step
+apps/accounts/static/accounts/js/profile/syllabus_editor_phone.js	98	click	
+apps/accounts/static/accounts/js/profile/syllabus_editor_phone.js	104	keydown	
+apps/accounts/static/accounts/js/profile/syllabus_editor_phone.js	123	DOMContentLoaded	
+apps/accounts/static/accounts/js/profile/syllabus_editor_weeks.js	16	click	[data-syl-week-remove]
+apps/accounts/static/accounts/js/profile/syllabus_list.js	363	fetch	url
+apps/accounts/static/accounts/js/profile/syllabus_list.js	420	click	[data-syllabus-list] [data-syl-action]
+apps/accounts/static/accounts/js/profile/syllabus_list.js	423	click	[data-syllabus-list] [data-syl-filter=
+apps/accounts/static/accounts/js/profile/syllabus_list.js	426	click	[data-syllabus-list] [data-syl-scope]
+apps/accounts/static/accounts/js/profile/syllabus_list.js	429	click	[data-syllabus-list] [data-syl-page]
+apps/accounts/static/accounts/js/profile/syllabus_list.js	434	click	[data-syllabus-list] [data-syl-reset]
+apps/accounts/static/accounts/js/profile/syllabus_list.js	441	click	[data-syllabus-list] [data-syl-view]
+apps/accounts/static/accounts/js/profile/syllabus_list.js	444	change	[data-syllabus-list] select[data-syl-filter]
+apps/accounts/static/accounts/js/profile/syllabus_list.js	454	click	[data-syllabus-list] [data-syl-drawer-close]
+apps/accounts/static/accounts/js/profile/syllabus_list.js	457	click	[data-syllabus-list] [data-syl-modal-close]
+apps/accounts/static/accounts/js/profile/syllabus_list.js	460	click	[data-syllabus-list] [data-syl-modal-confirm]
+apps/accounts/static/accounts/js/profile/syllabus_list.js	463	click	[data-syllabus-list] [data-syl-kind]
+apps/accounts/static/accounts/js/profile/syllabus_list.js	474	input	[data-syllabus-list] [data-syl-reason]
+apps/accounts/static/accounts/js/profile/syllabus_list.js	478	keydown	
+apps/accounts/static/accounts/js/profile/syllabus_new_version.js	63	click	[data-syllabus-editor] [data-syl-new-version]
+apps/accounts/static/accounts/js/profile/syllabus_new_version.js	69	click	[data-syllabus-editor] [data-syl-create-own]
+apps/accounts/static/accounts/js/profile/syllabus_plan_hours.js	16	fetch	url
+apps/accounts/static/accounts/js/profile/syllabus_plan_hours.js	33	submit	[data-syl-planhours]
+apps/accounts/static/accounts/js/profile/syllabus_reuse.js	569	keydown	
+apps/accounts/static/accounts/js/profile/syllabus_review.js	426	keydown	
+apps/accounts/static/accounts/js/profile/syllabus_share.js	84	click	[data-profile-section-panel] [data-syl-share-add]
+apps/accounts/static/accounts/js/profile/system_settings.js	59	click	
+apps/accounts/static/accounts/js/profile/system_settings.js	80	change	
+apps/accounts/static/accounts/js/profile/system_settings.js	109	click	
+apps/accounts/static/accounts/js/profile/system_settings.js	123	keydown	
+apps/accounts/static/accounts/js/profile/system_settings.js	129	submit	
+apps/accounts/static/accounts/js/profile/system_settings_search.js	131	input	
+apps/accounts/static/accounts/js/profile/system_settings_search.js	139	keydown	
+apps/accounts/static/accounts/js/profile/system_settings_search.js	202	DOMContentLoaded	
+apps/accounts/static/accounts/js/profile/teaching_handover.js	279	createElement	input
+apps/accounts/static/accounts/js/profile/teaching_handover.js	448	change	[data-thx-select]
+apps/accounts/static/accounts/js/profile/teaching_handover.js	460	change	[data-thx-select-all]
+apps/accounts/static/accounts/js/profile/teaching_handover.js	491	change	#thxConfirmDialog [data-thx-kind]
+apps/accounts/static/accounts/js/profile/teaching_handover.js	495	change	#thxConfirmDialog [data-thx-target]
+apps/accounts/static/accounts/js/profile/teaching_handover.js	499	click	[data-thx-clear-selection]
+apps/accounts/static/accounts/js/profile/teaching_handover.js	505	click	[data-thx-confirm-open]
+apps/accounts/static/accounts/js/profile/teaching_handover.js	510	click	[data-thx-detail]
+apps/accounts/static/accounts/js/profile/teaching_handover.js	519	click	[data-thx-row-transfer]
+apps/accounts/static/accounts/js/profile/teaching_handover.js	524	click	[data-thx-drawer-transfer]
+apps/accounts/static/accounts/js/profile/teaching_handover.js	539	ems:tab	
+apps/accounts/static/accounts/js/profile/teaching_handover.js	576	submit	#thxConfirmDialog form
+apps/accounts/static/accounts/js/profile/teaching_handover.js	580	profile:section:loaded	
+apps/accounts/static/accounts/js/profile/teaching_office.js	44	profile:section:loaded	
+apps/accounts/static/accounts/js/profile/teaching_office.js	207	fetch	url.toString(
+apps/accounts/static/accounts/js/profile/teaching_office.js	250	ems:tree-select	
+apps/accounts/static/accounts/js/profile/teaching_office.js	263	click	[data-tof-tree-jump]
+apps/accounts/static/accounts/js/profile/teaching_office.js	347	click	[data-tof-open]
+apps/accounts/static/accounts/js/profile/teaching_office.js	405	submit	form[data-tof-form]
+apps/accounts/static/accounts/js/profile/teaching_office.js	455	click	[data-tof-submit]
+apps/accounts/static/accounts/js/profile/teaching_office.js	507	ems:tab	
+apps/accounts/static/accounts/js/profile/teaching_office_bulk.js	63	change	[data-tof-bulk-item]
+apps/accounts/static/accounts/js/profile/teaching_office_bulk.js	86	createElement	input
+apps/accounts/static/accounts/js/profile/teaching_office_group_history.js	134	click	[data-tof-history-url]
+apps/accounts/static/accounts/js/profile/teaching_office_group_split.js	150	click	[data-tof-split-open]
+apps/accounts/static/accounts/js/profile/teaching_office_group_split.js	195	change	[data-tof-subsplit-count]
+apps/accounts/static/accounts/js/profile/teaching_office_group_split.js	199	click	[data-tof-split-auto]
+apps/accounts/static/accounts/js/profile/teaching_office_group_split.js	203	change	[data-tof-split-pick]
+apps/accounts/static/accounts/js/profile/teaching_office_group_split.js	204	click	[data-tof-split-select-all]
+apps/accounts/static/accounts/js/profile/teaching_office_group_split.js	213	click	[data-tof-split-move]
+apps/accounts/static/accounts/js/profile/teaching_office_group_split.js	217	input	[data-tof-split-name]
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	441	click	[data-tof-students-open]
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	445	input	[data-tof-students-search]
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	446	click	[data-tof-students-status]
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	454	click	[data-tof-open][data-tof-student-name]
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	460	click	[data-tof-lead-assign]
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	461	click	[data-tof-lead-remove]
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	463	submit	
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	478	click	[data-tof-add-students]
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	481	click	[data-tof-other-mode]
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	486	submit	
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	509	submit	.ems-overlay form[data-tof-form]
+apps/accounts/static/accounts/js/profile/teaching_office_groups.js	519	profile:section:loaded	
+apps/accounts/static/accounts/js/profile/ui.js	341	click	
+apps/accounts/static/accounts/js/profile/ui.js	345	toggle	
+apps/accounts/static/accounts/js/profile/ui.js	518	click	
+apps/accounts/static/accounts/js/profile/ui.js	536	click	
+apps/accounts/static/accounts/js/profile/ui.js	542	scroll	
+apps/accounts/static/accounts/js/profile/ui.js	555	click	
+apps/accounts/static/accounts/js/profile/ui.js	563	change	
+apps/accounts/static/accounts/js/profile/ui.js	569	click	
+apps/accounts/static/accounts/js/profile/ui.js	577	input	
+apps/accounts/static/accounts/js/profile/unit_exams.js	191	ems:kpi-filter	
+apps/accounts/static/accounts/js/profile/workload_chain.js	47	submit	form[data-wl-upload]
+apps/accounts/static/accounts/js/profile/workload_distribution.js	267	change	[data-wl-chair], [data-wl-season], [data-wl-year]
+apps/accounts/static/accounts/js/profile/workload_distribution.js	275	click	[data-wl-create-task]
+apps/accounts/static/accounts/js/profile/workload_distribution.js	300	click	[data-wl-open-row-modal]
+apps/accounts/static/accounts/js/profile/workload_distribution.js	304	click	[data-wl-row-edit]
+apps/accounts/static/accounts/js/profile/workload_distribution.js	308	click	[data-wl-save-row]
+apps/accounts/static/accounts/js/profile/workload_distribution.js	329	click	[data-wl-row-remove]
+apps/accounts/static/accounts/js/profile/workload_distribution.js	344	click	[data-wl-assign-open]
+apps/accounts/static/accounts/js/profile/workload_distribution.js	348	change	[data-wl-assign-activity]
+apps/accounts/static/accounts/js/profile/workload_distribution.js	350	click	[data-wl-save-assign]
+apps/accounts/static/accounts/js/profile/workload_distribution.js	369	click	[data-wl-assign-remove]
+apps/accounts/static/accounts/js/profile/workload_distribution.js	387	click	[data-wl-import-curriculum]
+apps/accounts/static/accounts/js/profile/workload_distribution_amend.js	63	hidden.bs.modal	
+apps/accounts/static/accounts/js/profile/workload_distribution_amend.js	199	click	[data-wl-do-amend]
+apps/accounts/static/accounts/js/profile/workload_distribution_amend.js	201	hidden.bs.modal	[data-wl-amend-modal]
+apps/accounts/static/accounts/js/profile/workload_distribution_amend.js	206	hidden.bs.modal	[data-wl-row-modal]
+apps/accounts/static/accounts/js/profile/workload_distribution_amend.js	210	click	[data-wl-activity-remove]
+apps/accounts/static/accounts/js/profile/workload_distribution_amend.js	227	click	[data-wl-assign-edit]
+apps/accounts/static/accounts/js/profile/workload_distribution_anchor.js	240	input	
+apps/accounts/static/accounts/js/profile/workload_distribution_confirm.js	212	click	[data-wl-open-confirm]
+apps/accounts/static/accounts/js/profile/workload_distribution_confirm.js	213	click	[data-wl-do-confirm]
+apps/accounts/static/accounts/js/profile/workload_distribution_confirm.js	214	change	[data-wl-confirm-ack]
+apps/accounts/static/accounts/js/profile/workload_distribution_confirm.js	215	click	[data-wl-confirm-subject]
+apps/accounts/static/accounts/js/profile/workload_distribution_forms.js	34	createElement	option
+apps/accounts/static/accounts/js/profile/workload_distribution_list.js	175	createElement	option
+apps/accounts/static/accounts/js/profile/workload_distribution_list.js	201	createElement	option
+apps/accounts/static/accounts/js/profile/workload_distribution_list.js	206	createElement	option
+apps/accounts/static/accounts/js/profile/workload_distribution_list.js	384	click	[data-wl-teacher-id]
+apps/accounts/static/accounts/js/profile/workload_distribution_list.js	389	click	[data-wl-teacher-clear]
+apps/accounts/static/accounts/js/profile/workload_distribution_list.js	392	click	[data-wl-load-more]
+apps/accounts/static/accounts/js/profile/workload_distribution_list.js	393	click	[data-wl-reset-filters]
+apps/accounts/static/accounts/js/profile/workload_distribution_pickers.js	439	click	[data-wl-streams-open]
+apps/accounts/static/accounts/js/profile/workload_distribution_pickers.js	440	click	[data-wl-kind-open]
+apps/accounts/static/accounts/js/profile/workload_distribution_pickers.js	441	click	[data-wl-card-rows-toggle]
+apps/accounts/static/accounts/js/profile/workload_distribution_pickers.js	448	change	[data-wl-stream-select]
+apps/accounts/static/accounts/js/profile/workload_distribution_pickers.js	452	change	[data-wl-stream-teacher]
+apps/accounts/static/accounts/js/profile/workload_distribution_pickers.js	456	click	[data-wl-streams-save]
+apps/accounts/static/accounts/js/profile/workload_distribution_pickers.js	457	click	[data-wl-streams-quick]
+apps/accounts/static/accounts/js/profile/workload_distribution_pickers.js	458	change	[data-wl-kind-field]
+apps/accounts/static/accounts/js/profile/workload_distribution_pickers.js	470	click	[data-wl-kind-add]
+apps/accounts/static/accounts/js/profile/workload_distribution_pickers.js	486	click	[data-wl-kind-remove]
+apps/accounts/static/accounts/js/profile/workload_distribution_pickers.js	492	click	[data-wl-kind-save]
+apps/accounts/static/accounts/js/profile/workload_intensive.js	189	click	[data-wl-open-intensive]
+apps/accounts/static/accounts/js/profile/workload_intensive.js	190	click	[data-wli-submit]
+apps/accounts/static/accounts/js/profile/workload_intensive.js	191	click	[data-wl-intensive-cancel]
+apps/accounts/static/accounts/js/profile/workload_intensive.js	197	DOMContentLoaded	
+apps/accounts/static/accounts/js/profile/workload_my.js	164	change	[data-wlm-year]
+apps/accounts/static/accounts/js/profile/workload_my.js	165	click	[data-wlm-season]
+apps/accounts/static/accounts/js/profile/workload_row_transfer.js	53	click	[data-wl-transfer-submit]
+apps/accounts/static/accounts/js/profile_auto_filter_form.js	25	requestSubmit	
+apps/accounts/static/accounts/js/profile_completion_shared_fin.js	37	click	
+apps/accounts/static/accounts/js/profile_completion_shared_fin.js	45	submit	
+apps/accounts/static/accounts/js/profile_completion_shared_fin.js	52	keydown	
+apps/accounts/static/accounts/js/profile_completion_shared_fin.js	75	DOMContentLoaded	
+apps/accounts/static/accounts/js/rim_center/create.js	351	createElement	textarea
+apps/accounts/static/accounts/js/rim_center/create.js	401	click	[data-rimc-open]
+apps/accounts/static/accounts/js/rim_center/create.js	406	submit	[data-rimc-form]
+apps/accounts/static/accounts/js/rim_center/create.js	411	click	[data-rimc-submit]
+apps/accounts/static/accounts/js/rim_center/create.js	416	click	[data-rimc-again]
+apps/accounts/static/accounts/js/rim_center/create.js	426	click	[data-rimc-copy]
+apps/accounts/static/accounts/js/rim_center/create.js	432	input	[data-rimc-field]
+apps/accounts/static/accounts/js/rim_center/create.js	436	change	[data-rimc-field]
+apps/accounts/static/accounts/js/rim_center/create.js	441	ems:overlay:close	#rimc-form
+apps/accounts/static/accounts/js/rim_center/create_bulk.js	224	createElement	a
+apps/accounts/static/accounts/js/rim_center/create_bulk.js	281	change	[data-rimb-file]
+apps/accounts/static/accounts/js/rim_center/create_bulk.js	285	dragover	[data-rimb-drop]
+apps/accounts/static/accounts/js/rim_center/create_bulk.js	290	dragleave	[data-rimb-drop]
+apps/accounts/static/accounts/js/rim_center/create_bulk.js	294	drop	[data-rimb-drop]
+apps/accounts/static/accounts/js/rim_center/create_bulk.js	304	click	[data-rimb-preview]
+apps/accounts/static/accounts/js/rim_center/create_bulk.js	309	click	[data-rimb-apply]
+apps/accounts/static/accounts/js/rim_center/create_bulk.js	314	click	[data-rimb-download]
+apps/accounts/static/accounts/js/rim_center/create_bulk.js	320	ems:overlay:close	#rimc-bulk
+apps/accounts/static/accounts/js/rim_center/create_combo.js	233	input	[data-rimc-combo-input]
+apps/accounts/static/accounts/js/rim_center/create_combo.js	254	keydown	[data-rimc-combo-input]
+apps/accounts/static/accounts/js/rim_center/create_combo.js	275	mousedown	[data-rimc-option]
+apps/accounts/static/accounts/js/rim_center/create_combo.js	281	focusout	[data-rimc-combo]
+apps/accounts/static/accounts/js/rim_center/create_unit.js	305	submit	[data-rimu-form]
+apps/accounts/static/accounts/js/rim_center/create_unit.js	310	click	[data-rimu-submit]
+apps/accounts/static/accounts/js/rim_center/create_unit.js	315	click	[data-rimu-again]
+apps/accounts/static/accounts/js/rim_center/create_unit.js	325	input	[data-rimu-field]
+apps/accounts/static/accounts/js/rim_center/create_unit.js	326	change	[data-rimu-field]
+apps/accounts/static/accounts/js/rim_center/create_unit.js	327	mousedown	#rimc-admin-unit [data-rimc-option]
+apps/accounts/static/accounts/js/rim_center/create_unit.js	328	keydown	#rimc-admin-unit [data-rimc-combo-input]
+apps/accounts/static/accounts/js/rim_center/create_unit.js	329	input	#rimc-admin-unit [data-rimc-combo-input]
+apps/accounts/static/accounts/js/rim_center/entry.js	80	ems:archive-restore:open	
+apps/accounts/static/accounts/js/rim_center/entry.js	85	ems:archive-restore:done	
+apps/accounts/static/accounts/js/rim_center/entry.js	94	ems:archive-restore:closed	
+apps/accounts/static/accounts/js/rim_center/entry.js	161	keydown	
+apps/accounts/static/accounts/js/rim_center/modals.js	95	createElement	textarea
+apps/accounts/static/accounts/js/schedule_editor.js	222	createElement	button
+apps/accounts/static/accounts/js/schedule_editor.js	236	click	
+apps/accounts/static/accounts/js/schedule_editor_confirm.js	95	ems:overlay:close	
+apps/accounts/static/accounts/js/schedule_editor_move.js	320	ems:overlay:close	
+apps/accounts/static/accounts/js/schedule_editor_move.js	417	pointerdown	
+apps/accounts/static/accounts/js/schedule_editor_move.js	449	pointermove	
+apps/accounts/static/accounts/js/schedule_editor_move.js	472	pointerup	
+apps/accounts/static/accounts/js/schedule_editor_move.js	483	pointercancel	
+apps/accounts/static/accounts/js/schedule_editor_move.js	489	touchmove	
+apps/accounts/static/accounts/js/schedule_editor_move.js	495	contextmenu	
+apps/accounts/static/accounts/js/schedule_editor_move.js	501	click	
+apps/accounts/static/accounts/js/schedule_editor_move_keys.js	86	keydown	
+apps/accounts/static/accounts/js/schedule_editor_room.js	149	createElement	option
+apps/accounts/static/accounts/js/schedule_editor_subjects.js	58	createElement	option
+apps/accounts/static/accounts/js/statistics/ai_summary.js	15	click	
+apps/accounts/static/accounts/js/statistics/ai_summary.js	40	fetch	window.location.pathname
+apps/accounts/static/accounts/js/statistics/entry.js	20	DOMContentLoaded	
+apps/accounts/static/accounts/js/statistics/filters.js	13	change	
+apps/accounts/static/accounts/js/statistics/filters.js	20	requestSubmit	
+apps/accounts/static/accounts/js/statistics/tables.js	22	click	
+apps/accounts/static/accounts/js/statistics/tables.js	60	input	
+apps/accounts/static/accounts/js/superadmin_exam_rooms.js	134	requestSubmit	btn
+apps/accounts/static/accounts/js/superadmin_user_management.js	20	click	
+apps/accounts/static/accounts/js/superadmin_user_management.js	24	requestSubmit	
+apps/accounts/static/accounts/js/superadmin_user_management.js	36	DOMContentLoaded	
+apps/accounts/static/accounts/js/superadmin_user_management.js	45	DOMContentLoaded	
+apps/accounts/static/accounts/js/superadmin_user_management.js	51	show.bs.modal	
+apps/accounts/static/accounts/js/syllabus_detail.js	31	click	[data-syllabus-detail] [data-syl-print]
+apps/announcements/static/announcements/js/detail.js	49	submit	[data-ann-apply] [data-ann-apply-form]
+apps/announcements/static/announcements/js/detail.js	74	click	[data-ann-apply] [data-ann-apply-link]
+apps/announcements/static/announcements/js/detail.js	95	change	[data-ann-ack] [data-ann-ack-check]
+apps/announcements/static/announcements/js/detail.js	101	click	[data-ann-ack] [data-ann-ack-submit]
+apps/announcements/static/announcements/js/list.js	110	change	[data-ann-root] [data-ann-filters] select, [data-ann-root] [data-ann-filters] input[type=checkbox]
+apps/announcements/static/announcements/js/list.js	115	submit	[data-ann-root] [data-ann-filters]
+apps/announcements/static/announcements/js/list.js	125	click	[data-ann-root] [data-ann-page]
+apps/announcements/static/announcements/js/manage.js	92	change	[data-annm-audience] input[name=
+apps/announcements/static/announcements/js/manage.js	142	change	[data-annm-ack] [data-annm-ack-status]
+apps/announcements/static/announcements/js/manage.js	147	submit	[data-annm-ack] [data-annm-ack-filters]
+apps/announcements/static/announcements/js/manage.js	157	click	[data-annm-ack] [data-annm-ack-page]
+apps/announcements/static/announcements/js/manage.js	164	input	[data-annm-unit-search]
+apps/announcements/static/announcements/js/manage.js	178	change	[data-annm-audience] input[name=
+apps/announcements/static/announcements/js/manage.js	183	change	[data-annm-apply-mode]
+apps/announcements/static/announcements/js/manage.js	188	input	[data-annm-count]
+apps/announcements/static/announcements/js/popup.js	95	fetch	modalEl.getAttribute(
+apps/announcements/static/announcements/js/popup.js	125	hide.bs.modal	
+apps/announcements/static/announcements/js/popup.js	133	click	
+apps/announcements/static/announcements/js/popup.js	135	click	
+apps/announcements/static/announcements/js/popup.js	136	click	
+apps/announcements/static/announcements/js/popup.js	138	click	
+apps/announcements/static/announcements/js/popup.js	145	change	
+apps/announcements/static/announcements/js/popup.js	148	click	
+apps/announcements/static/announcements/js/popup.js	183	keydown	
+apps/announcements/static/announcements/js/stats.js	118	createElement	option
+apps/announcements/static/announcements/js/stats.js	138	change	[data-annst-root] [data-annst-elan]
+apps/announcements/static/announcements/js/stats.js	146	change	[data-annst-root] [data-annst-field]
+apps/announcements/static/announcements/js/stats.js	151	submit	[data-annst-root] [data-annst-filters]
+apps/announcements/static/announcements/js/stats.js	157	click	[data-annst-root] [data-annst-drill-unit]
+apps/announcements/static/announcements/js/stats.js	167	click	[data-annst-root] [data-annst-drill-role]
+apps/announcements/static/announcements/js/stats.js	183	change	[data-annst-root] [data-annst-status]
+apps/announcements/static/announcements/js/stats.js	188	submit	[data-annst-root] [data-annst-people-filters]
+apps/announcements/static/announcements/js/stats.js	198	click	[data-annst-root] [data-annst-page]
+apps/appeals/static/appeals/js/appeals_form.js	302	change	
+apps/appeals/static/appeals/js/appeals_form.js	308	focus	
+apps/appeals/static/appeals/js/appeals_form.js	309	change	
+apps/appeals/static/appeals/js/appeals_form.js	317	focus	
+apps/appeals/static/appeals/js/appeals_form.js	318	input	
+apps/appeals/static/appeals/js/appeals_form.js	333	click	
+apps/appeals/static/appeals/js/appeals_form.js	345	input	
+apps/appeals/static/appeals/js/appeals_form.js	370	click	
+apps/appeals/static/appeals/js/appeals_form.js	375	requestSubmit	
+apps/appeals/static/appeals/js/appeals_form.js	382	submit	
+apps/appeals/static/appeals/js/appeals_form.js	422	DOMContentLoaded	
+apps/appeals/static/appeals/js/appeals_key_fix.js	42	fetch	url
+apps/appeals/static/appeals/js/appeals_key_fix.js	74	click	[data-key-fix-submit]
+apps/appeals/static/appeals/js/appeals_key_fix.js	113	click	[data-key-fix-revoke-url]
+apps/appeals/static/appeals/js/appeals_review.js	212	click	
+apps/appeals/static/appeals/js/appeals_review.js	213	click	
+apps/appeals/static/appeals/js/appeals_review.js	214	keydown	
+apps/appeals/static/appeals/js/appeals_review.js	234	change	
+apps/appeals/static/appeals/js/appeals_review.js	242	input	
+apps/appeals/static/appeals/js/appeals_review.js	247	input	
+apps/appeals/static/appeals/js/appeals_review.js	252	submit	
+apps/appeals/static/appeals/js/appeals_review.js	346	DOMContentLoaded	
+apps/appeals/static/appeals/js/appeals_sections.js	105	fetch	withParam(url
+apps/appeals/static/appeals/js/appeals_sections.js	137	click	[data-appeal-detail-url]
+apps/appeals/static/appeals/js/appeals_sections.js	149	hidden.bs.modal	[data-appeal-detail-modal]
+apps/appeals/static/appeals/js/appeals_sections.js	190	fetch	withParam(manageUrl
+apps/appeals/static/appeals/js/appeals_sections.js	278	requestSubmit	
+apps/appeals/static/appeals/js/appeals_sections.js	292	submit	[data-appeal-manage-filter-form]
+apps/appeals/static/appeals/js/appeals_sections.js	304	change	[data-appeal-auto-field]
+apps/appeals/static/appeals/js/appeals_sections.js	310	click	[data-appeal-review-url]
+apps/appeals/static/appeals/js/appeals_sections.js	331	click	[data-manage-detail-back], [data-review-cancel]
+apps/appeals/static/appeals/js/appeals_sections.js	344	submit	[data-appeals-review-form]
+apps/appeals/static/appeals/js/appeals_sections.js	351	fetch	withParam(form.getAttribute(
+apps/appeals/static/appeals/js/appeals_sections.js	384	hidden.bs.modal	[data-manage-review-modal]
+apps/appeals/static/appeals/js/appeals_sections.js	453	createElement	a
+apps/appeals/static/appeals/js/appeals_sections.js	470	DOMContentLoaded	
+apps/appeals/static/appeals/js/hall_done.js	33	DOMContentLoaded	
+apps/appeals/static/appeals/js/teaching_appeals.js	92	click	[data-ta-open-appeal]
+apps/appeals/static/appeals/js/teaching_appeals.js	98	click	tr[data-ta-row]
+apps/appeals/static/appeals/js/teaching_appeals.js	106	ems:kpi-filter	
+apps/appeals/static/appeals/js/teaching_appeals.js	152	DOMContentLoaded	
+apps/assignments/static/assignment/js/assignment_detail.js	39	change	
+apps/assignments/static/assignment/js/assignment_detail.js	51	click	
+apps/assignments/static/assignment/js/assignment_detail.js	74	submit	
+apps/assignments/static/assignment/js/assignment_detail.js	85	requestSubmit	
+apps/assignments/static/assignment/js/assignment_modals.js	184	change	
+apps/assignments/static/assignment/js/assignment_modals.js	239	change	
+apps/assignments/static/assignment/js/assignment_modals.js	267	input	
+apps/assignments/static/assignment/js/assignment_modals.js	273	input	
+apps/assignments/static/assignment/js/assignment_modals.js	281	shown.bs.modal	
+apps/assignments/static/assignment/js/assignment_modals.js	287	hidden.bs.modal	
+apps/assignments/static/assignment/js/assignment_modals.js	292	submit	
+apps/assignments/static/assignment/js/assignment_modals.js	310	click	
+apps/assignments/static/assignment/js/assignment_modals.js	348	submit	
+apps/assignments/static/assignment/js/assignment_modals.js	369	click	
+apps/assignments/static/assignment/js/review_submissions.js	190	click	.view-submission-btn
+apps/assignments/static/assignment/js/review_submissions.js	195	click	
+apps/assignments/static/assignment/js/review_submissions.js	201	blur	
+apps/assignments/static/assignment/js/review_submissions.js	224	submit	
+apps/assignments/static/assignment/js/review_submissions.js	260	DOMContentLoaded	
+apps/audit/static/audit/js/audit_log.js	157	requestSubmit	
+apps/audit/static/audit/js/audit_log.js	422	click	[data-al-open]
+apps/audit/static/audit/js/audit_log.js	428	click	[data-al-rows] .ems-table tbody tr
+apps/audit/static/audit/js/audit_log.js	445	click	[data-al-toggle-same]
+apps/audit/static/audit/js/audit_log.js	457	click	[data-al-copy]
+apps/audit/static/audit/js/audit_log.js	470	click	[data-al-filter-link]
+apps/audit/static/audit/js/audit_log.js	483	click	[data-al-filter-action]
+apps/audit/static/audit/js/audit_log.js	490	click	[data-al-refresh]
+apps/audit/static/audit/js/audit_log.js	500	ems:kpi-filter	
+apps/blog/static/blog/js/org_post_management.js	39	click	
+apps/blog/static/blog/js/org_post_management.js	67	keydown	
+apps/blog/static/blog/js/superadmin_post_management.js	26	click	
+apps/blog/static/blog/js/superadmin_post_management.js	41	keydown	
+apps/blog/static/js/home_loading.js	68	click	
+apps/blog/static/js/home_loading.js	81	pageshow	
+apps/blog/static/js/home_loading.js	82	DOMContentLoaded	
+apps/blog/static/js/home_loading.js	101	DOMContentLoaded	
+apps/blog/static/js/home_loading.js	108	DOMContentLoaded	
+apps/blog/static/js/post_category_picker.js	121	change	
+apps/blog/static/js/post_category_picker.js	139	DOMContentLoaded	
+apps/blog/static/js/search.js	70	fetch	url
+apps/blog/static/js/search.js	114	popstate	
+apps/blog/static/js/user_profile/create.js	39	showModal	ctx.createModal
+apps/blog/static/js/user_profile/create.js	47	submit	
+apps/blog/static/js/user_profile/create.js	69	fetch	ctx.createPostUrl
+apps/blog/static/js/user_profile/create.js	108	click	
+apps/blog/static/js/user_profile/create.js	117	click	
+apps/blog/static/js/user_profile/create.js	123	click	
+apps/blog/static/js/user_profile/create.js	129	click	
+apps/blog/static/js/user_profile/create.js	137	change	
+apps/blog/static/js/user_profile/delete.js	8	click	
+apps/blog/static/js/user_profile/delete.js	14	showModal	ctx.deleteModal
+apps/blog/static/js/user_profile/delete.js	20	click	
+apps/blog/static/js/user_profile/delete.js	25	fetch	ctx.currentDeleteUrl
+apps/blog/static/js/user_profile/delete.js	49	click	
+apps/blog/static/js/user_profile/delete.js	53	click	
+apps/blog/static/js/user_profile/edit.js	130	showModal	ctx.warningModal
+apps/blog/static/js/user_profile/edit.js	138	click	
+apps/blog/static/js/user_profile/edit.js	145	showModal	ctx.editModal
+apps/blog/static/js/user_profile/edit.js	167	change	
+apps/blog/static/js/user_profile/edit.js	184	submit	
+apps/blog/static/js/user_profile/edit.js	198	fetch	ctx.currentEditUrl
+apps/blog/static/js/user_profile/edit.js	223	click	
+apps/blog/static/js/user_profile/edit.js	224	click	
+apps/blog/static/js/user_profile/edit.js	225	click	
+apps/blog/static/js/user_profile/edit.js	230	click	
+apps/blog/static/js/user_profile/edit.js	234	click	
+apps/blog/static/js/user_profile/entry.js	17	DOMContentLoaded	
+apps/blog/static/js/user_profile/modal.js	22	showModal	modal
+apps/blog/static/js/user_profile/modal.js	57	keydown	
+apps/courses/static/courses/js/_member_form_modal.js	141	createElement	button
+apps/courses/static/courses/js/_member_form_modal.js	149	createElement	input
+apps/courses/static/courses/js/_member_form_modal.js	240	createElement	input
+apps/courses/static/courses/js/_member_form_modal.js	394	show.bs.modal	#addStudentModal
+apps/courses/static/courses/js/_member_form_modal.js	408	change	#student_list_container .custom-item-checkbox
+apps/courses/static/courses/js/_member_form_modal.js	421	click	#student_list_container .list-item-row
+apps/courses/static/courses/js/_member_form_modal.js	433	click	[data-student-chip-remove]
+apps/courses/static/courses/js/_member_form_modal.js	437	click	[data-student-picker-clear]
+apps/courses/static/courses/js/_member_form_modal.js	441	click	[data-student-picker-more]
+apps/courses/static/courses/js/_member_form_modal.js	499	submit	#addStudentForm
+apps/courses/static/courses/js/_member_form_modal.js	504	submit	#addGroupForm
+apps/courses/static/courses/js/_member_group_picker.js	98	createElement	button
+apps/courses/static/courses/js/_member_group_picker.js	105	createElement	input
+apps/courses/static/courses/js/_member_group_picker.js	131	createElement	input
+apps/courses/static/courses/js/_member_group_picker.js	270	show.bs.modal	#addGroupModal
+apps/courses/static/courses/js/_member_group_picker.js	282	input	#group_search_input
+apps/courses/static/courses/js/_member_group_picker.js	293	change	#group_list_container .custom-item-checkbox
+apps/courses/static/courses/js/_member_group_picker.js	297	click	[data-group-chip-remove]
+apps/courses/static/courses/js/accordion.js	18	DOMContentLoaded	
+apps/courses/static/courses/js/accordion.js	51	click	
+apps/courses/static/courses/js/action_confirm_modal.js	35	hidden.bs.modal	
+apps/courses/static/courses/js/action_confirm_modal.js	37	click	
+apps/courses/static/courses/js/action_confirm_modal.js	84	DOMContentLoaded	
+apps/courses/static/courses/js/course_ai_drawer.js	103	input	
+apps/courses/static/courses/js/course_ai_drawer.js	307	click	
+apps/courses/static/courses/js/course_ai_drawer.js	312	change	
+apps/courses/static/courses/js/course_ai_drawer.js	313	keydown	
+apps/courses/static/courses/js/course_card_nav.js	34	click	
+apps/courses/static/courses/js/course_card_nav.js	56	pageshow	
+apps/courses/static/courses/js/course_create_form.js	37	change	
+apps/courses/static/courses/js/course_create_form.js	47	click	
+apps/courses/static/courses/js/course_create_form.js	79	input	
+apps/courses/static/courses/js/course_create_form.js	112	DOMContentLoaded	
+apps/courses/static/courses/js/course_dashboard.js	32	createElement	form
+apps/courses/static/courses/js/course_dashboard.js	36	createElement	input
+apps/courses/static/courses/js/course_dashboard.js	44	createElement	input
+apps/courses/static/courses/js/course_dashboard.js	57	click	[data-delete-course-id]
+apps/courses/static/courses/js/course_dashboard.js	67	submit	#editCourseForm
+apps/courses/static/courses/js/course_dashboard.js	109	DOMContentLoaded	
+apps/courses/static/courses/js/course_modals_enhance.js	116	DOMContentLoaded	
+apps/courses/static/courses/js/course_panel.js	73	scroll	
+apps/courses/static/courses/js/course_panel.js	74	resize	
+apps/courses/static/courses/js/course_panel.js	86	click	
+apps/courses/static/courses/js/course_panel.js	105	keydown	
+apps/courses/static/courses/js/course_panel.js	122	submit	
+apps/courses/static/courses/js/course_panel.js	141	input	
+apps/courses/static/courses/js/course_panel.js	184	DOMContentLoaded	
+apps/courses/static/courses/js/course_syllabus_import.js	302	show.bs.modal	
+apps/courses/static/courses/js/course_syllabus_import.js	309	click	[data-si-pick]
+apps/courses/static/courses/js/course_syllabus_import.js	312	click	[data-si-back]
+apps/courses/static/courses/js/course_syllabus_import.js	316	click	[data-si-confirm]
+apps/courses/static/courses/js/course_syllabus_import.js	319	change	[data-si-link]
+apps/courses/static/courses/js/course_syllabus_import.js	320	input	[data-si-search]
+apps/courses/static/courses/js/create_course_modal.js	86	fetch	modalUrl
+apps/courses/static/courses/js/create_course_modal.js	151	change	
+apps/courses/static/courses/js/create_course_modal.js	183	click	
+apps/courses/static/courses/js/create_course_modal.js	193	submit	
+apps/courses/static/courses/js/create_course_modal.js	208	fetch	form.getAttribute(
+apps/courses/static/courses/js/create_course_modal.js	294	click	
+apps/courses/static/courses/js/create_course_modal.js	299	click	
+apps/courses/static/courses/js/create_course_modal.js	312	click	
+apps/courses/static/courses/js/create_course_modal.js	326	pointerenter	
+apps/courses/static/courses/js/create_course_modal.js	335	focusin	
+apps/courses/static/courses/js/create_course_modal.js	351	keydown	
+apps/courses/static/courses/js/create_course_modal.js	359	DOMContentLoaded	
+apps/courses/static/courses/js/forms.js	96	submit	
+apps/courses/static/courses/js/forms.js	112	fetch	actionUrl
+apps/courses/static/courses/js/forms.js	154	blur	
+apps/courses/static/courses/js/member_accordion.js	26	click	
+apps/courses/static/courses/js/modal.js	20	DOMContentLoaded	
+apps/courses/static/courses/js/modal.js	34	show.bs.modal	
+apps/courses/static/courses/js/my_courses_list.js	45	click	[data-mcl-view]
+apps/courses/static/courses/js/notifications.js	15	DOMContentLoaded	
+apps/courses/static/courses/js/notifications.js	94	click	
+apps/courses/static/courses/js/resource_accordion.js	33	error	
+apps/courses/static/courses/js/resource_accordion.js	42	createElement	form
+apps/courses/static/courses/js/resource_form_modal.js	263	XMLHttpRequest	
+apps/courses/static/courses/js/resource_form_modal.js	272	progress	
+apps/courses/static/courses/js/resource_form_modal.js	277	load	
+apps/courses/static/courses/js/resource_form_modal.js	285	load	
+apps/courses/static/courses/js/resource_form_modal.js	297	error	
+apps/courses/static/courses/js/resource_form_modal.js	302	abort	
+apps/courses/static/courses/js/resource_form_modal.js	310	change	
+apps/courses/static/courses/js/resource_form_modal.js	313	change	
+apps/courses/static/courses/js/resource_form_modal.js	316	click	
+apps/courses/static/courses/js/resource_form_modal.js	333	drop	
+apps/courses/static/courses/js/resource_form_modal.js	347	submit	
+apps/courses/static/courses/js/resource_form_modal.js	358	click	
+apps/courses/static/courses/js/resource_form_modal.js	362	hide.bs.modal	
+apps/courses/static/courses/js/resource_form_modal.js	365	hidden.bs.modal	
+apps/courses/static/courses/js/resource_form_modal.js	371	DOMContentLoaded	
+apps/courses/static/courses/js/topic_accordion.js	22	createElement	form
+apps/courses/static/courses/js/topic_accordion.js	77	shown.bs.modal	
+apps/courses/static/courses/js/topic_accordion.js	86	click	
+apps/courses/static/courses/js/topic_accordion.js	137	click	
+apps/courses/static/courses/js/topic_edit_modal.js	62	shown.bs.modal	
+apps/courses/static/courses/js/topic_edit_modal.js	93	submit	
+apps/courses/static/courses/js/topic_edit_modal.js	154	DOMContentLoaded	
+apps/courses/static/courses/js/topic_form_modal.js	43	submit	
+apps/courses/static/courses/js/topic_form_modal.js	58	fetch	actionUrl
+apps/courses/static/courses/js/topic_form_modal.js	86	DOMContentLoaded	
+apps/exams/static/exams/js/aiQuestionBank.js	160	fetch	statusUrl
+apps/exams/static/exams/js/aiQuestionBank.js	199	fetch	extractUrl
+apps/exams/static/exams/js/aiQuestionBank.js	257	fetch	url
+apps/exams/static/exams/js/aiQuestionBank.js	365	change	
+apps/exams/static/exams/js/aiQuestionBank.js	379	click	
+apps/exams/static/exams/js/aiQuestionBank.js	392	dragenter	
+apps/exams/static/exams/js/aiQuestionBank.js	396	dragover	
+apps/exams/static/exams/js/aiQuestionBank.js	401	dragleave	
+apps/exams/static/exams/js/aiQuestionBank.js	405	drop	
+apps/exams/static/exams/js/aiQuestionBank.js	440	click	
+apps/exams/static/exams/js/aiQuestionBank.js	445	keydown	
+apps/exams/static/exams/js/aiQuestionBank.js	467	DOMContentLoaded	
+apps/exams/static/exams/js/bankManagement.js	30	click	.js-delete-bank
+apps/exams/static/exams/js/bulk_workbench_paste.js	54	createElement	input
+apps/exams/static/exams/js/bulk_workbench_paste.js	125	createElement	button
+apps/exams/static/exams/js/bulk_workbench_paste.js	130	click	
+apps/exams/static/exams/js/bulk_workbench_paste.js	222	paste	
+apps/exams/static/exams/js/bulk_workbench_paste.js	234	dragover	
+apps/exams/static/exams/js/bulk_workbench_paste.js	240	dragleave	
+apps/exams/static/exams/js/bulk_workbench_paste.js	241	drop	
+apps/exams/static/exams/js/bulk_workbench_paste.js	258	dragover	
+apps/exams/static/exams/js/bulk_workbench_paste.js	262	dragleave	
+apps/exams/static/exams/js/bulk_workbench_paste.js	263	drop	
+apps/exams/static/exams/js/coding_exam/api.js	5	fetch	url
+apps/exams/static/exams/js/coding_exam/coding_exam.entry.js	10	DOMContentLoaded	
+apps/exams/static/exams/js/coding_exam/coding_exam.entry.js	28	ems:exam-time-extended	
+apps/exams/static/exams/js/coding_exam/events.js	33	change	
+apps/exams/static/exams/js/coding_exam/events.js	45	input	
+apps/exams/static/exams/js/coding_exam/events.js	49	click	
+apps/exams/static/exams/js/coding_exam/events.js	64	click	
+apps/exams/static/exams/js/coding_exam/events.js	75	submit	
+apps/exams/static/exams/js/coding_exam/events.js	99	click	
+apps/exams/static/exams/js/coding_exam/events.js	102	click	
+apps/exams/static/exams/js/coding_exam/events.js	105	click	
+apps/exams/static/exams/js/coding_exam/events.js	110	click	
+apps/exams/static/exams/js/coding_exam/events.js	115	click	
+apps/exams/static/exams/js/coding_exam/events.js	124	click	
+apps/exams/static/exams/js/coding_exam/events.js	149	click	
+apps/exams/static/exams/js/coding_exam/events.js	172	click	
+apps/exams/static/exams/js/coding_exam/events.js	181	click	
+apps/exams/static/exams/js/coding_exam/events.js	206	click	
+apps/exams/static/exams/js/coding_exam/events.js	234	click	
+apps/exams/static/exams/js/coding_exam/events.js	242	click	
+apps/exams/static/exams/js/coding_exam/events.js	248	click	
+apps/exams/static/exams/js/coding_exam/events.js	257	change	
+apps/exams/static/exams/js/coding_exam/events.js	265	click	
+apps/exams/static/exams/js/coding_exam/events.js	275	message	
+apps/exams/static/exams/js/coding_exam/events.js	277	beforeunload	
+apps/exams/static/exams/js/coding_exam/events.js	289	click	
+apps/exams/static/exams/js/coding_exam/preview.js	100	error	
+apps/exams/static/exams/js/coding_exam/preview.js	101	unhandledrejection	
+apps/exams/static/exams/js/coding_exam/runner.js	204	createElement	input
+apps/exams/static/exams/js/coding_exam/runner.js	216	keydown	
+apps/exams/static/exams/js/coding_exam/ui.js	42	createElement	button
+apps/exams/static/exams/js/coding_exam/ui.js	60	click	
+apps/exams/static/exams/js/course_exam_dashboard.js	48	shown.bs.modal	
+apps/exams/static/exams/js/course_exam_dashboard.js	51	hidden.bs.modal	
+apps/exams/static/exams/js/course_exam_dashboard.js	78	click	
+apps/exams/static/exams/js/course_exam_dashboard.js	117	submit	
+apps/exams/static/exams/js/course_exam_dashboard.js	131	fetch	form.getAttribute(
+apps/exams/static/exams/js/course_exam_dashboard.js	204	fetch	buildModalUrl(targetUrl
+apps/exams/static/exams/js/course_exam_dashboard.js	229	fetch	url
+apps/exams/static/exams/js/course_exam_dashboard.js	299	input	
+apps/exams/static/exams/js/course_exam_dashboard.js	307	click	
+apps/exams/static/exams/js/course_exam_dashboard.js	331	DOMContentLoaded	
+apps/exams/static/exams/js/course_exam_dashboard_form.js	104	createElement	input
+apps/exams/static/exams/js/course_exam_dashboard_form.js	114	change	
+apps/exams/static/exams/js/course_exam_dashboard_form.js	125	click	
+apps/exams/static/exams/js/course_exam_dashboard_form.js	162	createElement	option
+apps/exams/static/exams/js/course_exam_dashboard_form.js	178	fetch	url
+apps/exams/static/exams/js/course_exam_dashboard_form.js	194	input	
+apps/exams/static/exams/js/course_exam_dashboard_form.js	200	focus	
+apps/exams/static/exams/js/course_exam_dashboard_form.js	324	change	
+apps/exams/static/exams/js/course_exam_dashboard_form.js	363	change	
+apps/exams/static/exams/js/course_exam_dashboard_form.js	374	change	
+apps/exams/static/exams/js/create_question_bank.js	59	DOMContentLoaded	
+apps/exams/static/exams/js/create_question_bank.js	75	click	
+apps/exams/static/exams/js/create_question_bank.js	136	input	
+apps/exams/static/exams/js/create_question_bank.js	146	submit	
+apps/exams/static/exams/js/create_question_bank.js	208	click	
+apps/exams/static/exams/js/create_student_group.js	78	createElement	input
+apps/exams/static/exams/js/create_student_group.js	102	change	
+apps/exams/static/exams/js/create_student_group.js	106	click	
+apps/exams/static/exams/js/create_student_group.js	122	input	
+apps/exams/static/exams/js/create_student_group.js	168	fetch	candidatesUrl
+apps/exams/static/exams/js/create_student_group.js	192	input	
+apps/exams/static/exams/js/examBankPicker.js	88	fetch	url
+apps/exams/static/exams/js/examBankPicker.js	385	fetch	state.pickerUrl
+apps/exams/static/exams/js/examBankPicker.js	426	click	
+apps/exams/static/exams/js/examBankPicker.js	501	mousedown	
+apps/exams/static/exams/js/examBankPicker.js	506	change	
+apps/exams/static/exams/js/examBankPicker_parts.js	61	createElement	button
+apps/exams/static/exams/js/exam_bank_picker_page.js	52	createElement	input
+apps/exams/static/exams/js/exam_bank_picker_page.js	105	requestSubmit	
+apps/exams/static/exams/js/exam_bank_picker_page.js	112	change	[data-ebp-check]
+apps/exams/static/exams/js/exam_bank_picker_page.js	115	change	[data-ebp-page-toggle]
+apps/exams/static/exams/js/exam_bank_picker_page.js	123	click	[data-ebp-select-all]
+apps/exams/static/exams/js/exam_bank_picker_page.js	129	click	[data-ebp-clear]
+apps/exams/static/exams/js/exam_bank_picker_page.js	135	change	[data-ebp-auto]
+apps/exams/static/exams/js/exam_center_stats_charts.js	252	fetch	chartsUrl
+apps/exams/static/exams/js/exam_center_stats_charts.js	265	click	
+apps/exams/static/exams/js/exam_center_stats_charts.js	268	fetch	aiUrl
+apps/exams/static/exams/js/exam_center_stats_charts.js	297	ecs:filters	
+apps/exams/static/exams/js/exam_create_edit_modal/entry.js	32	click	
+apps/exams/static/exams/js/exam_create_edit_modal/entry.js	77	click	
+apps/exams/static/exams/js/exam_create_edit_modal/entry.js	80	click	
+apps/exams/static/exams/js/exam_create_edit_modal/entry.js	87	requestSubmit	
+apps/exams/static/exams/js/exam_create_edit_modal/entry.js	95	click	
+apps/exams/static/exams/js/exam_create_edit_modal/entry.js	103	hide.bs.modal	
+apps/exams/static/exams/js/exam_create_edit_modal/entry.js	123	shown.bs.modal	
+apps/exams/static/exams/js/exam_create_edit_modal/entry.js	181	keydown	
+apps/exams/static/exams/js/exam_create_edit_modal/entry.js	204	hidden.bs.modal	
+apps/exams/static/exams/js/exam_create_edit_modal/entry.js	216	DOMContentLoaded	
+apps/exams/static/exams/js/exam_create_edit_modal/form.js	8	click	
+apps/exams/static/exams/js/exam_create_edit_modal/form.js	219	fetch	q
+apps/exams/static/exams/js/exam_create_edit_modal/form.js	232	requestSubmit	
+apps/exams/static/exams/js/exam_create_edit_modal/form.js	266	click	
+apps/exams/static/exams/js/exam_create_edit_modal/form.js	269	click	
+apps/exams/static/exams/js/exam_create_edit_modal/form.js	273	requestSubmit	
+apps/exams/static/exams/js/exam_create_edit_modal/form.js	282	submit	
+apps/exams/static/exams/js/exam_create_edit_modal/form.js	308	fetch	form.getAttribute(
+apps/exams/static/exams/js/exam_create_edit_modal/form.js	376	input	
+apps/exams/static/exams/js/exam_create_edit_modal/form.js	377	change	
+apps/exams/static/exams/js/exam_create_edit_modal/form.js	395	fetch	modalUrl
+apps/exams/static/exams/js/exam_create_edit_modal/searchable_select.js	101	createElement	option
+apps/exams/static/exams/js/exam_create_edit_modal/searchable_select.js	125	createElement	input
+apps/exams/static/exams/js/exam_create_edit_modal/searchable_select.js	157	change	
+apps/exams/static/exams/js/exam_create_edit_modal/searchable_select.js	160	click	
+apps/exams/static/exams/js/exam_create_edit_modal/searchable_select.js	221	change	
+apps/exams/static/exams/js/exam_create_edit_modal/searchable_select.js	224	click	
+apps/exams/static/exams/js/exam_create_edit_modal/searchable_select.js	304	fetch	url
+apps/exams/static/exams/js/exam_create_edit_modal/searchable_select.js	348	scroll	
+apps/exams/static/exams/js/exam_create_edit_modal/subject_select.js	69	createElement	option
+apps/exams/static/exams/js/exam_create_edit_modal/subject_select.js	101	click	
+apps/exams/static/exams/js/exam_create_edit_modal/subject_select.js	139	fetch	url
+apps/exams/static/exams/js/exam_create_edit_modal/subject_select.js	187	scroll	
+apps/exams/static/exams/js/exam_create_edit_modal/subject_select.js	303	click	
+apps/exams/static/exams/js/exam_create_edit_modal/subject_select.js	338	change	
+apps/exams/static/exams/js/exam_create_edit_modal/subject_select.js	362	change	
+apps/exams/static/exams/js/exam_create_edit_modal/subject_select.js	387	change	
+apps/exams/static/exams/js/exam_create_edit_modal/toggles.js	21	change	
+apps/exams/static/exams/js/exam_create_edit_modal/toggles.js	87	change	
+apps/exams/static/exams/js/exam_create_edit_modal/toggles.js	88	click	
+apps/exams/static/exams/js/exam_create_edit_modal/toggles.js	94	change	
+apps/exams/static/exams/js/exam_create_edit_modal/toggles.js	95	change	
+apps/exams/static/exams/js/exam_create_edit_modal/toggles.js	130	change	
+apps/exams/static/exams/js/exam_create_edit_modal/toggles.js	169	change	
+apps/exams/static/exams/js/exam_create_edit_modal/toggles.js	243	change	
+apps/exams/static/exams/js/exam_create_edit_modal/toggles.js	254	change	
+apps/exams/static/exams/js/exam_create_edit_modal/unit_coverage.js	182	createElement	textarea
+apps/exams/static/exams/js/exam_create_edit_modal/unit_coverage.js	207	input	
+apps/exams/static/exams/js/exam_create_edit_modal/unit_coverage.js	210	click	
+apps/exams/static/exams/js/exam_create_edit_modal/unit_coverage.js	221	click	
+apps/exams/static/exams/js/exam_create_edit_modal/unit_coverage.js	265	fetch	query
+apps/exams/static/exams/js/exam_create_edit_modal/unit_coverage.js	317	change	
+apps/exams/static/exams/js/exam_create_edit_modal/unit_coverage.js	320	change	
+apps/exams/static/exams/js/exam_language_manager.js	31	requestSubmit	button
+apps/exams/static/exams/js/exam_language_manager.js	39	click	[data-elm-deactivate]
+apps/exams/static/exams/js/exam_language_step.js	46	submit	[data-language-step-form]
+apps/exams/static/exams/js/exam_language_step.js	67	change	[data-language-step] input[name=
+apps/exams/static/exams/js/exam_section.js	111	createElement	option
+apps/exams/static/exams/js/exam_section.js	196	click	.js-open-course-exam-modal
+apps/exams/static/exams/js/exam_section.js	201	input	
+apps/exams/static/exams/js/exam_section.js	207	change	
+apps/exams/static/exams/js/exam_section.js	229	fetch	codeForm.getAttribute(
+apps/exams/static/exams/js/exam_section.js	262	submit	
+apps/exams/static/exams/js/exam_section.js	269	click	
+apps/exams/static/exams/js/exam_supervision/api.js	21	fetch	this.statusEndpoint
+apps/exams/static/exams/js/exam_supervision/api.js	95	fetch	this.logEndpoint
+apps/exams/static/exams/js/exam_supervision/event_capture.js	8	fullscreenchange	
+apps/exams/static/exams/js/exam_supervision/event_capture.js	9	webkitfullscreenchange	
+apps/exams/static/exams/js/exam_supervision/event_capture.js	13	visibilitychange	
+apps/exams/static/exams/js/exam_supervision/event_capture.js	14	blur	
+apps/exams/static/exams/js/exam_supervision/event_capture.js	15	focus	
+apps/exams/static/exams/js/exam_supervision/event_capture.js	23	click	
+apps/exams/static/exams/js/exam_supervision/event_capture.js	24	keyup	
+apps/exams/static/exams/js/exam_supervision/event_capture.js	28	copy	
+apps/exams/static/exams/js/exam_supervision/event_capture.js	29	paste	
+apps/exams/static/exams/js/exam_supervision/event_capture.js	30	cut	
+apps/exams/static/exams/js/exam_supervision/event_capture.js	35	contextmenu	
+apps/exams/static/exams/js/exam_supervision/event_capture.js	40	selectstart	
+apps/exams/static/exams/js/exam_supervision/event_capture.js	41	dragstart	
+apps/exams/static/exams/js/exam_supervision/event_capture.js	46	keydown	
+apps/exams/static/exams/js/exam_supervision/exam_supervision.entry.js	21	DOMContentLoaded	
+apps/exams/static/exams/js/exam_supervision/intervention.js	73	createElement	button
+apps/exams/static/exams/js/exam_supervision/intervention.js	80	click	
+apps/exams/static/exams/js/exam_supervision/network.js	44	offline	
+apps/exams/static/exams/js/exam_supervision/network.js	45	online	
+apps/exams/static/exams/js/exam_supervision/network.js	182	click	
+apps/exams/static/exams/js/exam_supervision/proctor_signals.js	100	fetch	url
+apps/exams/static/exams/js/exam_supervision/proctor_signals.js	448	keydown	
+apps/exams/static/exams/js/exam_supervision/proctor_signals.js	450	error	
+apps/exams/static/exams/js/exam_supervision/proctor_signals.js	456	beforeprint	
+apps/exams/static/exams/js/exam_supervision/proctor_signals.js	460	beforeinput	
+apps/exams/static/exams/js/exam_supervision/proctor_signals.js	461	input	
+apps/exams/static/exams/js/exam_supervision/proctor_signals.js	465	selectstart	
+apps/exams/static/exams/js/exam_supervision/proctor_signals.js	466	dragstart	
+apps/exams/static/exams/js/exam_supervision/proctor_signals.js	467	drop	
+apps/exams/static/exams/js/exam_supervision/proctor_signals.js	474	change	
+apps/exams/static/exams/js/exam_supervision/proctor_signals.js	485	visibilitychange	
+apps/exams/static/exams/js/exam_supervision/proctor_signals.js	504	DOMContentLoaded	
+apps/exams/static/exams/js/exam_supervision/scoring.js	130	visibilitychange	
+apps/exams/static/exams/js/exam_supervision/scoring.js	133	online	
+apps/exams/static/exams/js/exam_supervision/trial_notice.js	40	click	
+apps/exams/static/exams/js/exam_supervision/ui.js	34	click	
+apps/exams/static/exams/js/exam_supervision/ui.js	111	createElement	button
+apps/exams/static/exams/js/exam_supervision/ui.js	270	click	
+apps/exams/static/exams/js/exam_supervision/ui.js	556	click	
+apps/exams/static/exams/js/exam_supervision/websocket.js	17	WebSocket	url
+apps/exams/static/exams/js/exam_time_warning.js	71	click	
+apps/exams/static/exams/js/exam_time_warning.js	73	click	
+apps/exams/static/exams/js/exam_wizard.js	214	fetch	url
+apps/exams/static/exams/js/exam_wizard.js	419	click	
+apps/exams/static/exams/js/exam_wizard.js	447	input	
+apps/exams/static/exams/js/exam_wizard.js	448	change	
+apps/exams/static/exams/js/exam_wizard.js	449	change	
+apps/exams/static/exams/js/exam_wizard.js	456	click	
+apps/exams/static/exams/js/exam_wizard.js	461	click	
+apps/exams/static/exams/js/exam_wizard.js	473	click	
+apps/exams/static/exams/js/exam_wizard.js	521	createElement	a
+apps/exams/static/exams/js/exam_wizard.js	523	click	
+apps/exams/static/exams/js/exam_wizard_viewport.js	82	shown.bs.modal	
+apps/exams/static/exams/js/exam_wizard_viewport.js	92	hidden.bs.modal	
+apps/exams/static/exams/js/exam_wizard_viewport.js	102	resize	
+apps/exams/static/exams/js/exam_wizard_viewport.js	103	scroll	
+apps/exams/static/exams/js/exam_wizard_viewport.js	132	click	
+apps/exams/static/exams/js/exam_wizard_viewport.js	158	input	
+apps/exams/static/exams/js/exam_wizard_viewport.js	159	change	
+apps/exams/static/exams/js/exam_wizard_viewport.js	162	click	
+apps/exams/static/exams/js/export_waiting.js	32	click	
+apps/exams/static/exams/js/export_waiting.js	60	fetch	statusUrl
+apps/exams/static/exams/js/final_center/confirm_forms.js	7	submit	
+apps/exams/static/exams/js/final_center/confirm_forms.js	23	requestSubmit	submitter
+apps/exams/static/exams/js/final_center/confirm_modal.js	47	click	
+apps/exams/static/exams/js/final_center/confirm_modal.js	54	click	
+apps/exams/static/exams/js/final_center/confirm_modal.js	57	keydown	
+apps/exams/static/exams/js/final_center/final_entry.js	24	click	
+apps/exams/static/exams/js/final_center/final_entry.js	29	keydown	
+apps/exams/static/exams/js/final_center/final_entry.js	48	DOMContentLoaded	
+apps/exams/static/exams/js/final_center/history_filter.js	26	input	
+apps/exams/static/exams/js/final_center/panel_search.js	69	input	
+apps/exams/static/exams/js/final_center/panel_search.js	75	keydown	
+apps/exams/static/exams/js/final_center/panel_search.js	91	DOMContentLoaded	
+apps/exams/static/exams/js/final_center/proctor_identity.js	170	error	
+apps/exams/static/exams/js/final_center/room_aggregate.js	190	fetch	url
+apps/exams/static/exams/js/final_center/room_aggregate.js	388	fetch	url
+apps/exams/static/exams/js/final_center/room_aggregate.js	411	click	
+apps/exams/static/exams/js/final_center/room_aggregate.js	437	click	
+apps/exams/static/exams/js/final_center/room_aggregate.js	460	click	
+apps/exams/static/exams/js/final_center/room_aggregate.js	467	click	
+apps/exams/static/exams/js/final_center/room_aggregate.js	482	click	
+apps/exams/static/exams/js/final_center/room_aggregate.js	512	click	
+apps/exams/static/exams/js/final_center/room_aggregate.js	515	keydown	
+apps/exams/static/exams/js/final_center/room_aggregate.js	520	input	
+apps/exams/static/exams/js/final_center/room_aggregate.js	521	change	
+apps/exams/static/exams/js/final_center/room_aggregate.js	522	change	
+apps/exams/static/exams/js/final_center/room_invigilators.js	94	createElement	button
+apps/exams/static/exams/js/final_center/room_invigilators.js	101	createElement	input
+apps/exams/static/exams/js/final_center/room_invigilators.js	139	createElement	button
+apps/exams/static/exams/js/final_center/room_invigilators.js	144	click	
+apps/exams/static/exams/js/final_center/room_invigilators.js	199	fetch	url
+apps/exams/static/exams/js/final_center/room_invigilators.js	235	click	
+apps/exams/static/exams/js/final_center/room_invigilators.js	245	scroll	
+apps/exams/static/exams/js/final_center/room_invigilators.js	259	toggle	
+apps/exams/static/exams/js/final_center/room_invigilators.js	262	focus	
+apps/exams/static/exams/js/final_center/room_invigilators.js	273	DOMContentLoaded	
+apps/exams/static/exams/js/final_center/room_live.js	153	fetch	url
+apps/exams/static/exams/js/final_center/room_live.js	178	visibilitychange	
+apps/exams/static/exams/js/final_center/room_live.js	212	click	
+apps/exams/static/exams/js/final_center/room_live.js	218	submit	
+apps/exams/static/exams/js/final_center/room_live.js	228	fetch	url
+apps/exams/static/exams/js/final_center/room_live.js	256	DOMContentLoaded	
+apps/exams/static/exams/js/final_center/room_monitor.js	275	click	
+apps/exams/static/exams/js/final_center/room_monitor.js	289	click	
+apps/exams/static/exams/js/final_center/room_monitor.js	295	click	
+apps/exams/static/exams/js/final_center/room_monitor.js	304	fetch	snapshotUrl
+apps/exams/static/exams/js/final_center/room_monitor.js	342	WebSocket	scheme
+apps/exams/static/exams/js/final_center/room_monitor.js	381	keydown	
+apps/exams/static/exams/js/final_center/room_monitor.js	385	click	
+apps/exams/static/exams/js/final_center/room_monitor.js	402	keydown	
+apps/exams/static/exams/js/final_center/room_monitor.js	423	click	
+apps/exams/static/exams/js/final_center/room_monitor.js	432	click	
+apps/exams/static/exams/js/final_center/room_monitor.js	442	fetch	url
+apps/exams/static/exams/js/final_center/room_monitor.js	482	click	
+apps/exams/static/exams/js/final_center/room_monitor.js	491	click	
+apps/exams/static/exams/js/final_center/room_monitor.js	498	click	
+apps/exams/static/exams/js/final_center/room_monitor.js	519	input	
+apps/exams/static/exams/js/final_center/room_monitor.js	520	change	
+apps/exams/static/exams/js/final_center/rpt_filter.js	43	change	
+apps/exams/static/exams/js/final_center/rpt_filter.js	64	keydown	
+apps/exams/static/exams/js/final_center/rpt_filter.js	78	click	
+apps/exams/static/exams/js/final_center/rpt_filter.js	88	click	
+apps/exams/static/exams/js/final_center/rpt_filter.js	92	pageshow	
+apps/exams/static/exams/js/final_center/rpt_filter.js	102	DOMContentLoaded	
+apps/exams/static/exams/js/final_center/snapshot_modal.js	110	fetch	snapshotUrl
+apps/exams/static/exams/js/final_center/snapshot_modal.js	291	fetch	url
+apps/exams/static/exams/js/final_center/snapshot_modal.js	299	click	
+apps/exams/static/exams/js/final_center/snapshot_modal.js	357	click	
+apps/exams/static/exams/js/final_center/snapshot_modal.js	358	keydown	
+apps/exams/static/exams/js/final_center/snapshot_pin_actions.js	149	fxc:snapshot-open	
+apps/exams/static/exams/js/final_center/snapshot_pin_actions.js	150	fxc:snapshot-close	
+apps/exams/static/exams/js/final_center/snapshot_pin_actions.js	151	fxc:snapshot-render	
+apps/exams/static/exams/js/final_center/snapshot_pin_actions.js	152	click	#fxc-pin-tools [data-pin-action]
+apps/exams/static/exams/js/final_center/snapshot_time_actions.js	135	fxc:snapshot-open	
+apps/exams/static/exams/js/final_center/snapshot_time_actions.js	136	fxc:snapshot-close	
+apps/exams/static/exams/js/final_center/snapshot_time_actions.js	137	fxc:snapshot-render	
+apps/exams/static/exams/js/final_center/snapshot_time_actions.js	138	click	#fxc-time-tools [data-time-quick]
+apps/exams/static/exams/js/final_center/snapshot_time_actions.js	142	click	#fxc-time-tools [data-time-action=
+apps/exams/static/exams/js/final_center/violations_panel.js	394	fetch	url
+apps/exams/static/exams/js/final_center/violations_panel.js	452	click	
+apps/exams/static/exams/js/final_center/violations_panel.js	460	input	
+apps/exams/static/exams/js/final_center/violations_panel.js	461	change	
+apps/exams/static/exams/js/final_center/violations_panel.js	463	click	
+apps/exams/static/exams/js/final_center/violations_panel.js	478	click	
+apps/exams/static/exams/js/final_center/violations_panel.js	485	click	
+apps/exams/static/exams/js/final_center/violations_panel.js	486	click	
+apps/exams/static/exams/js/final_center/violations_panel.js	487	click	
+apps/exams/static/exams/js/final_center/waiting_room.js	111	click	
+apps/exams/static/exams/js/final_center/waiting_room.js	122	fetch	beginUrl
+apps/exams/static/exams/js/final_center/waiting_room.js	206	fetch	stateUrl
+apps/exams/static/exams/js/final_center/waiting_room.js	249	WebSocket	scheme
+apps/exams/static/exams/js/final_center/waiting_room.js	296	submit	
+apps/exams/static/exams/js/final_result_timeout.js	76	visibilitychange	
+apps/exams/static/exams/js/final_result_timeout.js	81	focus	
+apps/exams/static/exams/js/final_result_timeout.js	87	DOMContentLoaded	
+apps/exams/static/exams/js/hall_fullscreen/hall_fullscreen.js	129	fullscreenchange	
+apps/exams/static/exams/js/hall_fullscreen/hall_fullscreen.js	130	webkitfullscreenchange	
+apps/exams/static/exams/js/hall_fullscreen/hall_fullscreen.js	132	pagehide	
+apps/exams/static/exams/js/hall_fullscreen/hall_fullscreen.js	135	pageshow	
+apps/exams/static/exams/js/hall_fullscreen/hall_fullscreen.js	160	click	
+apps/exams/static/exams/js/hall_fullscreen/hall_fullscreen.js	180	click	
+apps/exams/static/exams/js/hall_fullscreen/hall_fullscreen.js	202	DOMContentLoaded	
+apps/exams/static/exams/js/paint_answer.js	201	change	
+apps/exams/static/exams/js/paint_answer.js	222	click	
+apps/exams/static/exams/js/paint_answer.js	223	click	
+apps/exams/static/exams/js/paint_answer.js	225	input	
+apps/exams/static/exams/js/paint_answer.js	229	click	
+apps/exams/static/exams/js/paint_answer.js	230	click	
+apps/exams/static/exams/js/paint_answer.js	233	pointerdown	
+apps/exams/static/exams/js/paint_answer.js	234	pointermove	
+apps/exams/static/exams/js/paint_answer.js	235	pointerup	
+apps/exams/static/exams/js/paint_answer.js	236	pointercancel	
+apps/exams/static/exams/js/paint_answer.js	237	pointerleave	
+apps/exams/static/exams/js/paint_answer.js	253	resize	
+apps/exams/static/exams/js/paint_answer.js	285	DOMContentLoaded	
+apps/exams/static/exams/js/pin_lookup.js	53	click	
+apps/exams/static/exams/js/pin_lookup.js	72	fetch	searchUrl+
+apps/exams/static/exams/js/pin_lookup.js	88	scroll	
+apps/exams/static/exams/js/pin_lookup.js	96	fetch	detailTpl.replace(/0\/?$/
+apps/exams/static/exams/js/pin_lookup.js	145	click	
+apps/exams/static/exams/js/pin_lookup.js	149	fetch	btn.getAttribute(
+apps/exams/static/exams/js/profile_group_modal/checklist.js	78	createElement	option
+apps/exams/static/exams/js/profile_group_modal/checklist.js	83	createElement	option
+apps/exams/static/exams/js/profile_group_modal/checklist.js	152	createElement	input
+apps/exams/static/exams/js/profile_group_modal/checklist.js	179	change	
+apps/exams/static/exams/js/profile_group_modal/checklist.js	184	click	
+apps/exams/static/exams/js/profile_group_modal/checklist.js	245	input	
+apps/exams/static/exams/js/profile_group_modal/checklist.js	248	change	
+apps/exams/static/exams/js/profile_group_modal/checklist.js	252	click	
+apps/exams/static/exams/js/profile_group_modal/checklist.js	258	click	
+apps/exams/static/exams/js/profile_group_modal/confirm.js	94	submit	
+apps/exams/static/exams/js/profile_group_modal/confirm.js	107	click	
+apps/exams/static/exams/js/profile_group_modal/confirm.js	109	hidden.bs.modal	
+apps/exams/static/exams/js/profile_group_modal/confirm.js	113	keydown	
+apps/exams/static/exams/js/profile_group_modal/confirm.js	126	click	
+apps/exams/static/exams/js/profile_group_modal/confirm.js	130	requestSubmit	
+apps/exams/static/exams/js/profile_group_modal/controller.js	188	fetch	ctx.candidatesUrl
+apps/exams/static/exams/js/profile_group_modal/controller.js	435	shown.bs.modal	
+apps/exams/static/exams/js/profile_group_modal/controller.js	444	click	.jsOpenCreateGroupProfile
+apps/exams/static/exams/js/profile_group_modal/controller.js	449	click	.jsOpenEditGroupProfile
+apps/exams/static/exams/js/profile_group_modal/controller.js	454	click	.jsOpenDeleteGroupProfile
+apps/exams/static/exams/js/profile_group_modal/controller.js	472	click	
+apps/exams/static/exams/js/profile_group_modal/controller.js	480	input	
+apps/exams/static/exams/js/profile_group_modal/controller.js	484	change	
+apps/exams/static/exams/js/profile_group_modal/entry.js	9	click	.jsOpenGroupDetailModal
+apps/exams/static/exams/js/profile_group_modal/entry.js	113	DOMContentLoaded	
+apps/exams/static/exams/js/questionBankList.js	87	click	[data-qb-edit]
+apps/exams/static/exams/js/questionBankList.js	109	submit	form[data-qb-delete-form]
+apps/exams/static/exams/js/questionBankList.js	131	DOMContentLoaded	
+apps/exams/static/exams/js/questionWorkbench.js	14	DOMContentLoaded	
+apps/exams/static/exams/js/questionWorkbench.js	56	click	
+apps/exams/static/exams/js/question_chair_review_section.js	14	ems:kpi-filter	
+apps/exams/static/exams/js/question_form.js	139	change	
+apps/exams/static/exams/js/question_form.js	143	click	
+apps/exams/static/exams/js/question_form.js	161	drop	
+apps/exams/static/exams/js/question_form.js	180	click	
+apps/exams/static/exams/js/question_form.js	307	click	
+apps/exams/static/exams/js/question_form.js	327	change	
+apps/exams/static/exams/js/question_form.js	342	change	
+apps/exams/static/exams/js/question_form.js	345	submit	
+apps/exams/static/exams/js/question_submission_chair_review.js	107	keydown	
+apps/exams/static/exams/js/question_submission_chair_review.js	128	click	
+apps/exams/static/exams/js/question_submission_chair_review.js	142	input	
+apps/exams/static/exams/js/question_submission_chair_review.js	144	click	
+apps/exams/static/exams/js/question_submission_chair_review.js	146	click	
+apps/exams/static/exams/js/question_submission_chair_review.js	151	click	
+apps/exams/static/exams/js/question_submission_chair_review.js	163	DOMContentLoaded	
+apps/exams/static/exams/js/question_submission_form.js	41	input	
+apps/exams/static/exams/js/question_submission_form.js	42	change	
+apps/exams/static/exams/js/question_submission_form.js	47	submit	
+apps/exams/static/exams/js/question_submission_form.js	53	createElement	input
+apps/exams/static/exams/js/question_submission_form.js	66	submit	
+apps/exams/static/exams/js/question_submission_list.js	34	submit	
+apps/exams/static/exams/js/question_submission_list.js	60	click	
+apps/exams/static/exams/js/question_submission_list.js	80	requestSubmit	button
+apps/exams/static/exams/js/question_submission_review.js	82	change	
+apps/exams/static/exams/js/question_submission_review.js	90	change	
+apps/exams/static/exams/js/question_submission_review.js	111	DOMContentLoaded	
+apps/exams/static/exams/js/question_submission_review_questions.js	75	fetch	url
+apps/exams/static/exams/js/question_submission_review_questions.js	117	click	
+apps/exams/static/exams/js/question_submission_review_questions.js	124	click	
+apps/exams/static/exams/js/question_submission_review_questions.js	152	DOMContentLoaded	
+apps/exams/static/exams/js/question_submission_section.js	102	click	[data-qsub-drawer]
+apps/exams/static/exams/js/question_submission_section.js	118	ems:kpi-filter	
+apps/exams/static/exams/js/question_submission_subjects.js	43	createElement	option
+apps/exams/static/exams/js/question_submission_subjects.js	55	createElement	option
+apps/exams/static/exams/js/question_submission_subjects.js	93	change	
+apps/exams/static/exams/js/question_submission_subjects.js	99	change	
+apps/exams/static/exams/js/question_submission_subjects.js	104	DOMContentLoaded	
+apps/exams/static/exams/js/result_annul_dialog.js	44	showModal	
+apps/exams/static/exams/js/result_annul_dialog.js	106	click	[data-annul-open]
+apps/exams/static/exams/js/result_annul_dialog.js	110	click	[data-restore-open]
+apps/exams/static/exams/js/result_annul_dialog.js	114	click	dialog.xan-dialog [data-xan-close]
+apps/exams/static/exams/js/result_annul_dialog.js	117	click	dialog.xan-dialog [data-xan-next]
+apps/exams/static/exams/js/result_annul_dialog.js	121	click	dialog.xan-dialog [data-xan-back]
+apps/exams/static/exams/js/result_annul_dialog.js	126	submit	
+apps/exams/static/exams/js/room_list.js	5	change	
+apps/exams/static/exams/js/student_exam_history.js	25	click	
+apps/exams/static/exams/js/student_exam_list_filters.js	42	click	
+apps/exams/static/exams/js/student_exam_list_filters.js	51	click	
+apps/exams/static/exams/js/student_exam_list_filters.js	61	submit	
+apps/exams/static/exams/js/student_exam_list_filters.js	74	pageshow	
+apps/exams/static/exams/js/student_exam_list_filters.js	84	change	
+apps/exams/static/exams/js/student_exam_list_filters.js	87	requestSubmit	
+apps/exams/static/exams/js/student_exam_list_modal.js	16	DOMContentLoaded	
+apps/exams/static/exams/js/student_exam_list_modal.js	203	createElement	option
+apps/exams/static/exams/js/student_exam_list_modal.js	271	click	
+apps/exams/static/exams/js/student_exam_list_modal.js	350	input	
+apps/exams/static/exams/js/student_exam_list_modal.js	357	input	
+apps/exams/static/exams/js/student_exam_list_modal.js	364	click	
+apps/exams/static/exams/js/student_exam_list_modal.js	370	keydown	
+apps/exams/static/exams/js/student_exam_list_modal.js	378	submit	
+apps/exams/static/exams/js/student_exam_list_modal.js	398	change	
+apps/exams/static/exams/js/student_exam_list_modal.js	404	submit	
+apps/exams/static/exams/js/student_exam_list_modal.js	425	fetch	codeForm.getAttribute(
+apps/exams/static/exams/js/student_exam_list_modal.js	459	click	
+apps/exams/static/exams/js/student_exam_list_modal.js	468	requestSubmit	
+apps/exams/static/exams/js/student_exam_list_modal.js	482	hidden.bs.modal	
+apps/exams/static/exams/js/supervision_room.js	338	click	#svr-root [data-svr-action]
+apps/exams/static/exams/js/supervision_room.js	346	click	[data-svr-confirm]
+apps/exams/static/exams/js/supervision_room.js	349	input	#svr-filter
+apps/exams/static/exams/js/supervision_room.js	350	change	#svr-state-filter
+apps/exams/static/exams/js/supervision_room.js	351	visibilitychange	
+apps/exams/static/exams/js/take_exam/draft.js	301	change	
+apps/exams/static/exams/js/take_exam/draft.js	316	input	
+apps/exams/static/exams/js/take_exam/draft.js	330	click	
+apps/exams/static/exams/js/take_exam/draft.js	341	online	
+apps/exams/static/exams/js/take_exam/draft.js	348	ems:network-restored	
+apps/exams/static/exams/js/take_exam/draft.js	353	offline	
+apps/exams/static/exams/js/take_exam/draft_send.js	193	fetch	window.location.href
+apps/exams/static/exams/js/take_exam/entry.js	31	DOMContentLoaded	
+apps/exams/static/exams/js/take_exam/files.js	54	createElement	button
+apps/exams/static/exams/js/take_exam/identity_photo.js	28	error	
+apps/exams/static/exams/js/take_exam/identity_photo.js	42	DOMContentLoaded	
+apps/exams/static/exams/js/take_exam/navigation.js	87	beforeunload	
+apps/exams/static/exams/js/take_exam/navigation.js	96	click	
+apps/exams/static/exams/js/take_exam/navigation.js	101	click	
+apps/exams/static/exams/js/take_exam/navigation.js	105	click	
+apps/exams/static/exams/js/take_exam/navigation.js	111	click	
+apps/exams/static/exams/js/take_exam/navigation.js	122	click	
+apps/exams/static/exams/js/take_exam/navigation.js	127	click	
+apps/exams/static/exams/js/take_exam/navigation.js	134	click	
+apps/exams/static/exams/js/take_exam/navigation.js	143	click	
+apps/exams/static/exams/js/take_exam/resync.js	128	fetch	url
+apps/exams/static/exams/js/take_exam/resync.js	238	click	
+apps/exams/static/exams/js/take_exam/sync_status.js	77	offline	
+apps/exams/static/exams/js/take_exam/timer_pill.js	67	DOMContentLoaded	
+apps/exams/static/exams/js/take_exam/timers.js	148	click	
+apps/exams/static/exams/js/take_exam/timers.js	171	fetch	ctx.questionSeenUrl
+apps/exams/static/exams/js/take_exam/timers.js	292	ems:exam-time-extended	
+apps/exams/static/exams/js/take_exam/timers.js	392	visibilitychange	
+apps/exams/static/exams/js/take_exam/timers.js	395	focus	
+apps/exams/static/exams/js/teacher_check_attempt.js	344	fetch	url
+apps/exams/static/exams/js/teacher_check_attempt.js	403	requestSubmit	
+apps/exams/static/exams/js/teacher_check_attempt.js	410	submit	
+apps/exams/static/exams/js/teacher_check_attempt.js	437	beforeunload	
+apps/exams/static/exams/js/teacher_check_attempt.js	445	click	
+apps/exams/static/exams/js/teacher_check_attempt.js	456	click	
+apps/exams/static/exams/js/teacher_check_attempt.js	466	input	
+apps/exams/static/exams/js/teacher_check_attempt.js	475	blur	
+apps/exams/static/exams/js/teacher_check_attempt.js	484	keydown	
+apps/exams/static/exams/js/teacher_check_attempt.js	496	click	
+apps/exams/static/exams/js/teacher_check_attempt.js	497	click	
+apps/exams/static/exams/js/teacher_check_attempt.js	498	click	
+apps/exams/static/exams/js/teacher_check_attempt.js	504	click	
+apps/exams/static/exams/js/teacher_check_attempt.js	509	click	
+apps/exams/static/exams/js/teacher_check_attempt.js	514	click	
+apps/exams/static/exams/js/teacher_check_attempt.js	519	click	
+apps/exams/static/exams/js/teacher_check_attempt.js	520	click	
+apps/exams/static/exams/js/teacher_check_attempt.js	524	mousedown	
+apps/exams/static/exams/js/teacher_check_attempt.js	527	mouseup	
+apps/exams/static/exams/js/teacher_check_attempt.js	534	keydown	
+apps/exams/static/exams/js/teacher_check_attempt.js	565	requestSubmit	mainSaveBtn
+apps/exams/static/exams/js/teacher_check_attempt.js	577	DOMContentLoaded	
+apps/exams/static/exams/js/teacher_check_attempt_ui.js	335	input	[data-tca-score], [data-tca-feedback]
+apps/exams/static/exams/js/teacher_check_attempt_ui.js	343	change	[data-tca-score]
+apps/exams/static/exams/js/teacher_check_attempt_ui.js	357	keydown	[data-tca-score]
+apps/exams/static/exams/js/teacher_check_attempt_ui.js	383	click	[data-tca-quick]
+apps/exams/static/exams/js/teacher_check_attempt_ui.js	396	click	[data-tca-jump]
+apps/exams/static/exams/js/teacher_check_attempt_ui.js	401	click	[data-tca-next-ungraded]
+apps/exams/static/exams/js/teacher_exam_assignees.js	199	fetch	url.toString(
+apps/exams/static/exams/js/teacher_exam_assignees.js	382	click	.js-eas-add-units
+apps/exams/static/exams/js/teacher_exam_assignees.js	392	click	.js-eas-add-users
+apps/exams/static/exams/js/teacher_exam_assignees.js	402	click	.js-eas-remove-unit
+apps/exams/static/exams/js/teacher_exam_assignees.js	416	click	.js-eas-user-action
+apps/exams/static/exams/js/teacher_exam_assignees.js	428	submit	.js-eas-reason-form
+apps/exams/static/exams/js/teacher_exam_assignees.js	431	submit	.js-eas-filter-form
+apps/exams/static/exams/js/teacher_exam_assignees.js	443	click	[data-eas-live] a[href]
+apps/exams/static/exams/js/teacher_exam_assignees.js	459	popstate	
+apps/exams/static/exams/js/teacher_exam_detail.js	35	DOMContentLoaded	
+apps/exams/static/exams/js/teacher_exam_detail.js	83	createElement	form
+apps/exams/static/exams/js/teacher_exam_detail.js	88	createElement	input
+apps/exams/static/exams/js/teacher_exam_detail.js	96	createElement	input
+apps/exams/static/exams/js/teacher_exam_detail.js	129	fetch	withQueryParam(href
+apps/exams/static/exams/js/teacher_exam_detail.js	141	click	
+apps/exams/static/exams/js/teacher_exam_detail.js	178	click	
+apps/exams/static/exams/js/teacher_exam_detail.js	186	click	
+apps/exams/static/exams/js/teacher_exam_detail.js	195	click	
+apps/exams/static/exams/js/teacher_exam_detail.js	212	click	
+apps/exams/static/exams/js/teacher_exam_detail.js	239	click	
+apps/exams/static/exams/js/teacher_exam_detail.js	301	fetch	buildPageUrl(
+apps/exams/static/exams/js/teacher_exam_detail.js	321	click	
+apps/exams/static/exams/js/teacher_exam_detail.js	405	click	
+apps/exams/static/exams/js/teacher_exam_detail.js	415	submit	
+apps/exams/static/exams/js/teacher_exam_detail.js	428	fetch	form.getAttribute(
+apps/exams/static/exams/js/teacher_exam_detail.js	479	fetch	buildModalUrl(rawUrl
+apps/exams/static/exams/js/teacher_exam_detail.js	496	click	
+apps/exams/static/exams/js/teacher_exam_detail.js	533	hidden.bs.modal	
+apps/exams/static/exams/js/teacher_exam_detail_lazy.js	116	pointerover	
+apps/exams/static/exams/js/teacher_exam_detail_lazy.js	117	focusin	
+apps/exams/static/exams/js/teacher_exam_results.js	105	change	
+apps/exams/static/exams/js/teacher_exam_results.js	112	input	
+apps/exams/static/exams/js/teacher_exam_results.js	121	submit	
+apps/exams/static/exams/js/teacher_exam_results.js	144	change	
+apps/exams/static/exams/js/teacher_exam_results.js	150	ems-multi-select:close	
+apps/exams/static/exams/js/teacher_exam_results.js	162	requestSubmit	
+apps/exams/static/exams/js/teacher_exam_results_reset.js	83	createElement	input
+apps/exams/static/exams/js/teacher_exam_results_reset.js	232	click	.js-reset-attempt
+apps/exams/static/exams/js/teacher_exam_results_reset.js	238	click	#selectAllAttemptsBtn, #clearAttemptsBtn
+apps/exams/static/exams/js/teacher_exam_results_reset.js	241	change	[data-reset-page-all]
+apps/exams/static/exams/js/teacher_exam_results_reset.js	246	click	[data-reset-all-matching]
+apps/exams/static/exams/js/teacher_exam_results_reset.js	253	click	[data-reset-selected]
+apps/exams/static/exams/js/teacher_exam_results_reset.js	257	change	[data-reset-group-select]
+apps/exams/static/exams/js/teacher_exam_results_reset.js	264	click	[data-reset-group-open]
+apps/exams/static/exams/js/teacher_exam_results_reset.js	272	submit	[data-reset-form], [data-reset-group-form]
+apps/exams/static/exams/js/teacher_exam_statistics_charts.js	186	createElement	button
+apps/exams/static/exams/js/teacher_exam_statistics_charts.js	192	click	
+apps/exams/static/exams/js/teacher_exam_statistics_charts.js	212	input	
+apps/exams/static/exams/js/teacher_exam_statistics_charts.js	221	click	
+apps/exams/static/exams/js/teacher_exam_statistics_charts.js	233	fetch	currentUrl.toString(
+apps/exams/static/exams/js/teacher_group_list.js	105	createElement	input
+apps/exams/static/exams/js/teacher_group_list.js	130	change	
+apps/exams/static/exams/js/teacher_group_list.js	135	click	
+apps/exams/static/exams/js/teacher_group_list.js	163	input	
+apps/exams/static/exams/js/teacher_group_list.js	177	input	
+apps/exams/static/exams/js/teacher_group_list.js	252	fetch	candidatesUrl
+apps/exams/static/exams/js/teacher_group_list.js	337	input	
+apps/exams/static/exams/js/teacher_group_list.js	358	click	
+apps/exams/static/exams/js/teacher_group_list.js	396	click	
+apps/exams/static/exams/js/teacher_group_list.js	409	requestSubmit	btn
+apps/exams/static/exams/js/teacher_group_list.js	418	click	
+apps/exams/static/exams/js/teacher_group_list.js	426	click	
+apps/exams/static/exams/js/teacher_group_list.js	427	click	
+apps/exams/static/exams/js/teacher_group_list.js	428	click	
+apps/exams/static/exams/js/teacher_group_list.js	429	click	
+apps/exams/static/exams/js/teacher_group_list.js	430	click	
+apps/exams/static/exams/js/teacher_group_list.js	431	click	
+apps/exams/static/exams/js/teacher_questions_bank.js	93	createElement	input
+apps/exams/static/exams/js/teacher_questions_bank.js	137	requestSubmit	
+apps/exams/static/exams/js/teacher_questions_bank.js	141	submit	
+apps/exams/static/exams/js/teacher_questions_bank.js	145	change	
+apps/exams/static/exams/js/teacher_questions_bank.js	161	click	
+apps/exams/static/exams/js/teacher_questions_bank.js	237	change	
+apps/exams/static/exams/js/teacher_questions_bank.js	243	click	
+apps/exams/static/exams/js/teacher_questions_bank.js	257	submit	
+apps/exams/static/exams/js/teacher_questions_bank.js	283	qb:live:updated	
+apps/exams/static/exams/js/teacher_questions_bank.js	362	click	
+apps/exams/static/exams/js/teacher_questions_bank.js	399	input	
+apps/exams/static/exams/js/teacher_questions_bank.js	400	submit	
+apps/exams/static/exams/js/teacher_questions_bank.js	408	shown.bs.modal	
+apps/exams/static/exams/js/teacher_questions_bank.js	409	hidden.bs.modal	
+apps/exams/static/exams/js/teacher_questions_bank.js	415	click	
+apps/exams/static/exams/js/teacher_questions_bank.js	478	click	
+apps/exams/static/exams/js/teacher_questions_bank.js	481	submit	
+apps/exams/static/exams/js/teacher_questions_bank.js	491	fetch	form.getAttribute(
+apps/exams/static/exams/js/teacher_questions_bank.js	530	fetch	modalUrl(rawUrl
+apps/exams/static/exams/js/teacher_questions_bank.js	539	click	
+apps/exams/static/exams/js/teacher_questions_bank.js	549	hidden.bs.modal	
+apps/exams/static/exams/js/teacher_questions_bank.js	572	DOMContentLoaded	
+apps/exams/static/exams/js/teacher_questions_bank/guarded_submit.js	50	createElement	input
+apps/exams/static/exams/js/teacher_questions_bank/live.js	69	createElement	input
+apps/exams/static/exams/js/teacher_questions_bank/live.js	144	fetch	url.toString(
+apps/exams/static/exams/js/teacher_questions_bank/live.js	247	click	
+apps/exams/static/exams/js/teacher_questions_bank/live.js	250	popstate	
+apps/exams/static/exams/js/teacher_questions_bank/live.js	267	DOMContentLoaded	
+apps/exams/static/exams/js/teacher_view_attempt.js	74	DOMContentLoaded	
+apps/exams/static/exams/js/teacher_view_attempt.js	80	click	[data-rv-print]
+apps/exams/static/exams/js/testQuestionBank.js	9	DOMContentLoaded	
+apps/exams/static/exams/js/testQuestionBank.js	114	createElement	button
+apps/exams/static/exams/js/testQuestionBank.js	120	click	
+apps/exams/static/exams/js/testQuestionBank.js	134	click	
+apps/exams/static/exams/js/testQuestionBank.js	163	submit	
+apps/exams/static/exams/js/testQuestionBank.js	360	click	
+apps/exams/static/exams/js/testQuestionBank.js	370	click	
+apps/exams/static/exams/js/testQuestionBank.js	383	input	
+apps/exams/static/exams/js/testQuestionBank.js	396	click	
+apps/exams/static/exams/js/testQuestionBank_upload.js	8	DOMContentLoaded	
+apps/exams/static/exams/js/testQuestionBank_upload.js	42	change	
+apps/exams/static/exams/js/testQuestionBank_upload.js	48	change	
+apps/exams/static/exams/js/testQuestionBank_upload.js	72	fetch	statusUrl
+apps/exams/static/exams/js/testQuestionBank_upload.js	100	fetch	extractUrl
+apps/exams/static/exams/js/testQuestionBank_upload.js	131	createElement	input
+apps/exams/static/exams/js/testQuestionBank_upload.js	145	submit	
+apps/exams/static/exams/js/testQuestionBank_upload.js	176	requestSubmit	submitter
+apps/exams/static/exams/js/testQuestionBank_upload.js	212	createElement	button
+apps/exams/static/exams/js/testQuestionBank_upload.js	223	scroll	
+apps/exams/static/exams/js/testQuestionBank_upload.js	224	click	
+apps/exams/static/exams/js/workbench_confirm.js	64	submit	
+apps/exams/static/exams/js/workbench_confirm.js	123	focus	
+apps/exams/static/exams/js/workbench_confirm.js	139	click	
+apps/exams/static/exams/js/workbench_confirm.js	162	requestSubmit	saveBtn
+apps/exams/static/exams/js/workbench_default_a.js	37	requestSubmit	
+apps/exams/static/exams/js/workbench_default_a.js	67	click	[data-wb-confirm-default-a]
+apps/exams/static/exams/js/workbench_default_a.js	68	change	[data-wb-default-a]
+apps/exams/static/exams/js/workbench_select_clean.js	61	click	[data-wb-select-clean]
+apps/exams/static/exams/js/workbench_select_clean.js	63	click	[data-toggle-all]
+apps/exams/static/exams/js/workbench_select_clean.js	68	DOMContentLoaded	
+apps/hr_contracts/static/hr_contracts/js/hr_contracts.js	200	click	[data-hrc-create]
+apps/hr_contracts/static/hr_contracts/js/hr_contracts.js	203	click	[data-hrc-edit]
+apps/hr_contracts/static/hr_contracts/js/hr_contracts.js	206	click	[data-hrc-renew]
+apps/hr_contracts/static/hr_contracts/js/hr_contracts.js	209	change	[data-hrc-type]
+apps/hr_contracts/static/hr_contracts/js/hr_contracts.js	216	click	[data-hrc-open]
+apps/hr_contracts/static/hr_contracts/js/hr_contracts.js	237	click	[data-hrc-history]
+apps/hr_contracts/static/hr_contracts/js/hr_contracts.js	254	submit	[data-hrc-root] form[method=
+apps/labs/static/labs/js/grade_submission.js	57	requestSubmit	
+apps/labs/static/labs/js/grade_submission.js	69	input	.answer-score-input
+apps/labs/static/labs/js/grade_submission.js	73	focusout	.answer-score-input
+apps/labs/static/labs/js/grade_submission.js	78	input	#totalScoreInput
+apps/labs/static/labs/js/grade_submission.js	88	focusout	#totalScoreInput
+apps/labs/static/labs/js/grade_submission.js	102	submit	#gradeForm
+apps/labs/static/labs/js/grade_submission.js	120	click	.answer-toggle-btn[data-grade-toggle]
+apps/labs/static/labs/js/lab_detail.js	143	fetch	/labs/
+apps/labs/static/labs/js/lab_detail.js	173	fetch	/labs/
+apps/labs/static/labs/js/lab_detail.js	217	fetch	/labs/
+apps/labs/static/labs/js/lab_detail.js	296	change	.file-input
+apps/labs/static/labs/js/lab_detail.js	300	input	.answer-textarea
+apps/labs/static/labs/js/lab_detail.js	310	click	.question-toggle-btn
+apps/labs/static/labs/js/lab_detail.js	322	submit	#labForm
+apps/labs/static/labs/js/lab_detail.js	327	click	#confirmFinishLabBtn
+apps/labs/static/labs/js/lab_modals.js	246	createElement	a
+apps/labs/static/labs/js/lab_modals.js	299	click	.js-edit-lab
+apps/labs/static/labs/js/lab_modals.js	304	click	.js-delete-lab
+apps/labs/static/labs/js/lab_modals.js	316	fetch	/labs/api/groups/
+apps/labs/static/labs/js/lab_modals.js	338	change	
+apps/labs/static/labs/js/lab_modals.js	370	fetch	/labs/api/students/
+apps/labs/static/labs/js/lab_modals.js	397	change	
+apps/labs/static/labs/js/lab_modals.js	432	ems:overlay:open	#addLabModal
+apps/labs/static/labs/js/lab_modals.js	439	ems:overlay:close	#addLabModal
+apps/labs/static/labs/js/lab_modals.js	473	submit	#addLabModal form
+apps/labs/static/labs/js/lab_modals.js	478	submit	#editLabModal form
+apps/labs/static/labs/js/lab_modals.js	495	input	
+apps/labs/static/labs/js/manage_blocks.js	183	hashchange	
+apps/labs/static/labs/js/manage_blocks.js	186	click	[data-lab-block-tab]
+apps/labs/static/labs/js/manage_blocks.js	193	keydown	[data-lab-block-tab]
+apps/labs/static/labs/js/manage_blocks.js	210	click	.js-edit-block
+apps/labs/static/labs/js/manage_blocks.js	220	click	.js-delete-block
+apps/labs/static/labs/js/manage_blocks.js	224	submit	#addBlockModal form
+apps/labs/static/labs/js/manage_blocks.js	229	submit	#editBlockModal form
+apps/labs/static/labs/js/manage_blocks.js	237	click	.js-add-question
+apps/labs/static/labs/js/manage_blocks.js	245	click	.js-edit-question
+apps/labs/static/labs/js/manage_blocks.js	256	createElement	a
+apps/labs/static/labs/js/manage_blocks.js	272	click	.js-import-questions
+apps/labs/static/labs/js/manage_blocks.js	280	click	.js-delete-question
+apps/labs/static/labs/js/manage_blocks.js	284	submit	#addQuestionModal form
+apps/labs/static/labs/js/manage_blocks.js	291	submit	#editQuestionModal form
+apps/labs/static/labs/js/manage_blocks.js	298	submit	#importQuestionsModal form
+apps/labs/static/labs/js/manage_blocks.js	313	click	.js-add-question, .js-import-questions
+apps/labs/static/labs/js/my_lab_answers.js	10	click	.answer-toggle-btn
+apps/live_exam/static/js/host_lobby/api.js	50	fetch	url
+apps/live_exam/static/js/host_lobby/api.js	68	fetch	url
+apps/live_exam/static/js/host_lobby/api.js	101	fetch	CONFIG.urls.state
+apps/live_exam/static/js/host_lobby/bomb_drawer.js	23	change	
+apps/live_exam/static/js/host_lobby/bomb_drawer.js	39	live-host-state	
+apps/live_exam/static/js/host_lobby/events.js	15	click	
+apps/live_exam/static/js/host_lobby/events.js	24	click	
+apps/live_exam/static/js/host_lobby/events.js	31	change	
+apps/live_exam/static/js/host_lobby/events.js	37	focus	
+apps/live_exam/static/js/host_lobby/events.js	40	blur	
+apps/live_exam/static/js/host_lobby/events.js	46	keydown	
+apps/live_exam/static/js/host_lobby/events.js	55	resize	
+apps/live_exam/static/js/host_lobby/events.js	66	pointerdown	
+apps/live_exam/static/js/host_lobby/events.js	67	touchstart	
+apps/live_exam/static/js/host_lobby/events.js	68	keydown	
+apps/live_exam/static/js/host_lobby/events.js	80	keydown	
+apps/live_exam/static/js/host_lobby/fx.js	190	resize	
+apps/live_exam/static/js/host_lobby/host_lobby.entry.js	58	visibilitychange	
+apps/live_exam/static/js/host_lobby/host_lobby.entry.js	62	beforeunload	
+apps/live_exam/static/js/host_lobby/players_drawer.js	153	click	
+apps/live_exam/static/js/host_lobby/players_drawer.js	177	input	
+apps/live_exam/static/js/host_lobby/players_drawer.js	195	live-host-state	
+apps/live_exam/static/js/host_lobby/powerups.js	203	animationend	
+apps/live_exam/static/js/host_lobby/powerups.js	299	click	
+apps/live_exam/static/js/host_lobby/powerups.js	307	live-host-state	
+apps/live_exam/static/js/host_lobby/sockets.js	154	WebSocket	wsUrl(`/ws/live/${CONFIG.pin}/lobby/`
+apps/live_exam/static/js/host_lobby/sockets.js	171	WebSocket	wsUrl(`/ws/live/${CONFIG.pin}/play/`
+apps/live_exam/static/js/host_lobby/sound_dock.js	61	click	
+apps/live_exam/static/js/host_lobby/sound_dock.js	71	click	
+apps/live_exam/static/js/host_lobby/sound_dock.js	72	input	
+apps/live_exam/static/js/host_lobby/sound_dock.js	76	change	
+apps/live_exam/static/js/host_lobby/sound_dock.js	77	click	
+apps/live_exam/static/js/host_lobby/sound_dock.js	78	keydown	
+apps/live_exam/static/js/host_lobby/sound_dock.js	84	pointerdown	
+apps/live_exam/static/js/host_lobby/stage.js	373	click	
+apps/live_exam/static/js/host_lobby/stage.js	382	pointermove	
+apps/live_exam/static/js/host_lobby/stage.js	383	keydown	
+apps/live_exam/static/js/host_lobby/stage.js	387	visibilitychange	
+apps/live_exam/static/js/host_lobby/time_setting.js	165	click	
+apps/live_exam/static/js/host_lobby/time_setting.js	181	submit	
+apps/live_exam/static/js/host_lobby/time_setting.js	187	input	
+apps/live_exam/static/js/host_lobby/time_setting.js	190	keydown	
+apps/live_exam/static/js/host_lobby/time_setting.js	205	live-host-state	
+apps/live_exam/static/js/host_lobby/typed_drawer.js	208	click	
+apps/live_exam/static/js/host_lobby/typed_drawer.js	225	change	
+apps/live_exam/static/js/host_lobby/typed_drawer.js	250	keydown	
+apps/live_exam/static/js/host_lobby/typed_drawer.js	268	focusout	
+apps/live_exam/static/js/host_lobby/typed_drawer.js	272	live-host-state	
+apps/live_exam/static/js/host_lobby/utils.js	319	click	
+apps/live_exam/static/js/host_lobby_config.js	62	DOMContentLoaded	
+apps/live_exam/static/js/host_lobby_config.js	65	click	
+apps/live_exam/static/js/host_lobby_config.js	69	click	
+apps/live_exam/static/js/host_lobby_shell.js	7	DOMContentLoaded	
+apps/live_exam/static/js/host_lobby_shell.js	232	change	
+apps/live_exam/static/js/host_lobby_shell.js	241	click	
+apps/live_exam/static/js/host_lobby_shell.js	247	keydown	
+apps/live_exam/static/js/host_lobby_shell.js	263	input	
+apps/live_exam/static/js/host_lobby_shell.js	268	change	
+apps/live_exam/static/js/host_lobby_shell.js	275	click	
+apps/live_exam/static/js/host_lobby_shell.js	278	click	
+apps/live_exam/static/js/host_lobby_shell.js	279	click	
+apps/live_exam/static/js/host_lobby_shell.js	280	click	
+apps/live_exam/static/js/host_lobby_shell.js	281	click	
+apps/live_exam/static/js/host_lobby_shell.js	285	click	
+apps/live_exam/static/js/host_lobby_shell.js	286	click	
+apps/live_exam/static/js/host_lobby_shell.js	287	click	
+apps/live_exam/static/js/host_lobby_shell.js	289	click	
+apps/live_exam/static/js/host_lobby_shell.js	305	click	
+apps/live_exam/static/js/host_lobby_shell.js	334	click	
+apps/live_exam/static/js/host_lobby_shell.js	348	focus	
+apps/live_exam/static/js/host_lobby_shell.js	351	blur	
+apps/live_exam/static/js/host_lobby_shell.js	358	keydown	
+apps/live_exam/static/js/host_lobby_shell.js	365	keydown	
+apps/live_exam/static/js/join.js	217	fetch	config.joinUrl
+apps/live_exam/static/js/join.js	275	submit	
+apps/live_exam/static/js/join.js	279	input	
+apps/live_exam/static/js/join.js	285	click	
+apps/live_exam/static/js/join.js	290	click	
+apps/live_exam/static/js/join.js	296	click	
+apps/live_exam/static/js/join.js	298	click	
+apps/live_exam/static/js/join.js	301	click	
+apps/live_exam/static/js/join.js	310	click	
+apps/live_exam/static/js/join.js	312	click	
+apps/live_exam/static/js/join.js	316	keydown	
+apps/live_exam/static/js/join.js	332	DOMContentLoaded	
+apps/live_exam/static/js/pin_entry.js	58	input	
+apps/live_exam/static/js/pin_entry.js	59	paste	
+apps/live_exam/static/js/pin_entry.js	60	submit	
+apps/live_exam/static/js/pin_entry.js	75	pageshow	
+apps/live_exam/static/js/pin_entry.js	88	requestSubmit	submitBtn
+apps/live_exam/static/js/pin_entry.js	95	DOMContentLoaded	
+apps/live_exam/static/js/player/api.js	27	fetch	url
+apps/live_exam/static/js/player/api.js	30	fetch	url
+apps/live_exam/static/js/player/bombs.js	75	animationend	
+apps/live_exam/static/js/player/bombs.js	88	beforeunload	
+apps/live_exam/static/js/player/events.js	54	resize	
+apps/live_exam/static/js/player/events.js	55	scroll	
+apps/live_exam/static/js/player/events.js	102	offline	
+apps/live_exam/static/js/player/events.js	103	online	
+apps/live_exam/static/js/player/events.js	113	visibilitychange	
+apps/live_exam/static/js/player/events.js	118	pageshow	
+apps/live_exam/static/js/player/guard.js	59	beforeinput	
+apps/live_exam/static/js/player/guard.js	60	selectionchange	
+apps/live_exam/static/js/player/sockets.js	198	WebSocket	wsUrl(`/ws/live/${encodeURIComponent(BOOTSTRAP.pin
+apps/live_exam/static/js/teacher_live_session_detail.js	362	createElement	button
+apps/live_exam/static/js/teacher_live_session_detail.js	374	createElement	button
+apps/live_exam/static/js/teacher_live_session_detail.js	386	createElement	button
+apps/live_exam/static/js/teacher_live_session_detail.js	394	input	
+apps/live_exam/static/js/teacher_live_session_detail.js	406	click	
+apps/live_exam/static/js/teacher_live_session_detail.js	419	fetch	currentUrl.toString(
+apps/live_exam/static/js/wait_room_accessory_picker.js	26	click	
+apps/live_exam/static/js/wait_room_avatar_picker.js	25	click	
+apps/live_exam/static/js/wait_room_page.js	285	fetch	config.stateUrl
+apps/live_exam/static/js/wait_room_page.js	356	WebSocket	socketUrl(
+apps/live_exam/static/js/wait_room_page.js	469	fetch	config.reactionUrl
+apps/live_exam/static/js/wait_room_page.js	518	keydown	
+apps/live_exam/static/js/wait_room_page.js	521	online	
+apps/live_exam/static/js/wait_room_page.js	531	offline	
+apps/live_exam/static/js/wait_room_page.js	532	visibilitychange	
+apps/live_exam/static/js/wait_room_page.js	540	pagehide	
+apps/live_exam/static/js/wait_room_page.js	547	pageshow	
+apps/live_exam/static/js/wait_room_page.js	586	DOMContentLoaded	
+apps/live_exam/static/js/wait_room_profile_sheet.js	120	fetch	config.profileUrl
+apps/live_exam/static/js/wait_room_reaction_panel.js	28	click	
+apps/live_exam/static/js/wait_room_reaction_panel.js	45	createElement	button
+apps/projects/static/projects/js/project_detail.js	39	change	
+apps/projects/static/projects/js/project_detail.js	51	click	
+apps/projects/static/projects/js/project_detail.js	74	submit	
+apps/projects/static/projects/js/project_detail.js	85	requestSubmit	
+apps/projects/static/projects/js/project_modals.js	178	change	
+apps/projects/static/projects/js/project_modals.js	234	change	
+apps/projects/static/projects/js/project_modals.js	262	input	
+apps/projects/static/projects/js/project_modals.js	268	input	
+apps/projects/static/projects/js/project_modals.js	276	shown.bs.modal	
+apps/projects/static/projects/js/project_modals.js	282	hidden.bs.modal	
+apps/projects/static/projects/js/project_modals.js	287	submit	
+apps/projects/static/projects/js/project_modals.js	305	click	
+apps/projects/static/projects/js/project_modals.js	343	submit	
+apps/projects/static/projects/js/project_modals.js	364	click	
+apps/projects/static/projects/js/review_submissions_grade.js	144	click	
+apps/projects/static/projects/js/review_submissions_grade.js	151	blur	
+apps/projects/static/projects/js/review_submissions_grade.js	215	submit	
+apps/registrar/static/registrar/js/academic_holidays.js	110	click	[data-acal-hol-open]
+apps/registrar/static/registrar/js/academic_holidays.js	137	submit	form[data-acal-hol-form]
+apps/registrar/static/registrar/js/academic_holidays.js	171	click	[data-acal-hol-delete]
+apps/registrar/static/registrar/js/correction.js	50	change	
+apps/registrar/static/registrar/js/correction.js	52	click	
+apps/registrar/static/registrar/js/correction.js	200	click	
+apps/registrar/static/registrar/js/correction.js	219	fetch	root.dataset.deleteUrl
+apps/registrar/static/registrar/js/correction.js	237	submit	
+apps/registrar/static/registrar/js/correction.js	243	fetch	root.dataset.applyUrl
+apps/registrar/static/registrar/js/correction.js	266	keydown	
+apps/registrar/static/registrar/js/correction_history.js	67	click	
+apps/registrar/static/registrar/js/correction_history.js	84	keydown	
+apps/registrar/static/registrar/js/credit_recognition.js	48	click	
+apps/registrar/static/registrar/js/credit_recognition.js	67	submit	
+apps/registrar/static/registrar/js/excused_management.js	25	change	
+apps/registrar/static/registrar/js/excused_management.js	33	click	
+apps/registrar/static/registrar/js/excused_management.js	57	submit	
+apps/registrar/static/registrar/js/excused_management.js	71	fetch	form.action
+apps/registrar/static/registrar/js/excused_management.js	89	keydown	
+apps/registrar/static/registrar/js/jd_day_summary.js	15	click	
+apps/registrar/static/registrar/js/jd_day_summary.js	47	keydown	
+apps/registrar/static/registrar/js/joint_journal.js	9	click	
+apps/registrar/static/registrar/js/joint_journal.js	9	showModal	
+apps/registrar/static/registrar/js/joint_journal.js	11	click	
+apps/registrar/static/registrar/js/joint_journal.js	13	close	
+apps/registrar/static/registrar/js/joint_journal.js	20	change	
+apps/registrar/static/registrar/js/joint_journal.js	21	input	
+apps/registrar/static/registrar/js/journal_activation.js	22	submit	[data-jd-activate-form]
+apps/registrar/static/registrar/js/journal_activation.js	119	jd:lesson-modal-open	[data-jd-lesson-modal]
+apps/registrar/static/registrar/js/journal_activation.js	127	change	[data-jd-lesson-date]
+apps/registrar/static/registrar/js/journal_activation.js	128	input	[data-jd-lesson-date]
+apps/registrar/static/registrar/js/journal_activation.js	129	change	[data-jd-lesson-time]
+apps/registrar/static/registrar/js/journal_cell_hint.js	124	mouseover	
+apps/registrar/static/registrar/js/journal_cell_hint.js	125	focusin	
+apps/registrar/static/registrar/js/journal_cell_hint.js	126	focusout	
+apps/registrar/static/registrar/js/journal_cell_hint.js	127	keydown	
+apps/registrar/static/registrar/js/journal_detail.js	68	click	
+apps/registrar/static/registrar/js/journal_detail.js	89	submit	
+apps/registrar/static/registrar/js/journal_detail.js	135	keydown	
+apps/registrar/static/registrar/js/journal_full_edit.js	82	click	[data-jd-fe-cancel]
+apps/registrar/static/registrar/js/journal_full_edit.js	85	click	[data-jd-fe-confirm]
+apps/registrar/static/registrar/js/journal_full_edit.js	122	jd:lesson-modal-open	
+apps/registrar/static/registrar/js/journal_full_edit.js	135	jd:autosave-refused	
+apps/registrar/static/registrar/js/journal_full_edit.js	140	keydown	
+apps/registrar/static/registrar/js/journal_full_edit.js	147	change	[data-jd-lesson-modal] [data-jd-lesson-date]
+apps/registrar/static/registrar/js/journal_grid.js	133	click	
+apps/registrar/static/registrar/js/journal_grid.js	205	requestSubmit	kindPill
+apps/registrar/static/registrar/js/journal_grid.js	398	input	
+apps/registrar/static/registrar/js/journal_grid.js	405	change	
+apps/registrar/static/registrar/js/journal_grid.js	423	submit	
+apps/registrar/static/registrar/js/journal_grid.js	454	click	
+apps/registrar/static/registrar/js/journal_grid.js	455	click	
+apps/registrar/static/registrar/js/journal_grid.js	456	click	
+apps/registrar/static/registrar/js/journal_grid.js	461	keydown	
+apps/registrar/static/registrar/js/journal_grid.js	468	submit	
+apps/registrar/static/registrar/js/journal_grid.js	500	click	
+apps/registrar/static/registrar/js/journal_grid.js	501	click	
+apps/registrar/static/registrar/js/journal_grid.js	502	click	
+apps/registrar/static/registrar/js/journal_grid.js	511	keydown	
+apps/registrar/static/registrar/js/journal_grid.js	518	submit	
+apps/registrar/static/registrar/js/journal_grid_absence.js	60	change	[data-jd-semselect]
+apps/registrar/static/registrar/js/journal_grid_autosave.js	197	sendBeacon	url
+apps/registrar/static/registrar/js/journal_grid_autosave.js	203	fetch	url
+apps/registrar/static/registrar/js/journal_grid_autosave.js	234	click	[data-jd-autosave-retry]
+apps/registrar/static/registrar/js/journal_grid_autosave.js	263	visibilitychange	
+apps/registrar/static/registrar/js/journal_grid_autosave.js	266	pagehide	
+apps/registrar/static/registrar/js/journal_grid_autosave.js	269	beforeunload	
+apps/registrar/static/registrar/js/journal_grid_lesson_modal.js	53	change	
+apps/registrar/static/registrar/js/journal_grid_lesson_modal.js	63	submit	
+apps/registrar/static/registrar/js/journal_grid_lesson_modal.js	75	change	
+apps/registrar/static/registrar/js/journal_grid_lesson_modal.js	88	click	
+apps/registrar/static/registrar/js/journal_grid_lesson_modal.js	92	requestSubmit	deleteBtn
+apps/registrar/static/registrar/js/journal_grid_lesson_modal.js	94	createElement	input
+apps/registrar/static/registrar/js/journal_grid_lesson_modal.js	191	click	
+apps/registrar/static/registrar/js/journal_grid_lesson_modal.js	218	keydown	
+apps/registrar/static/registrar/js/journal_guest.js	367	fetch	window.location.href
+apps/registrar/static/registrar/js/journal_guest.js	499	input	
+apps/registrar/static/registrar/js/journal_guest.js	502	change	
+apps/registrar/static/registrar/js/journal_guest.js	509	click	
+apps/registrar/static/registrar/js/journal_guest.js	535	keydown	
+apps/registrar/static/registrar/js/journal_guest.js	549	DOMContentLoaded	
+apps/registrar/static/registrar/js/journal_guest_remove.js	95	click	[data-jgs-remove]
+apps/registrar/static/registrar/js/journal_guest_remove.js	99	click	[data-jgs-remove-cancel]
+apps/registrar/static/registrar/js/journal_guest_remove.js	103	click	[data-jgs-remove-confirm]
+apps/registrar/static/registrar/js/journal_history.js	261	createElement	option
+apps/registrar/static/registrar/js/journal_history.js	267	createElement	option
+apps/registrar/static/registrar/js/journal_history.js	374	createElement	option
+apps/registrar/static/registrar/js/journal_history.js	403	click	[data-jhist-open]
+apps/registrar/static/registrar/js/journal_history.js	408	click	[data-jhist-close]
+apps/registrar/static/registrar/js/journal_history.js	413	click	[data-jhist-more]
+apps/registrar/static/registrar/js/journal_history.js	420	click	[data-jhist-kind]
+apps/registrar/static/registrar/js/journal_history.js	434	click	[data-jhist-expand]
+apps/registrar/static/registrar/js/journal_history.js	448	change	[data-jhist-date]
+apps/registrar/static/registrar/js/journal_history.js	456	input	[data-jhist-q]
+apps/registrar/static/registrar/js/journal_history.js	462	keydown	
+apps/registrar/static/registrar/js/journal_history_restore.js	170	click	[data-jl-hrestore-open]
+apps/registrar/static/registrar/js/journal_history_restore.js	174	click	[data-jl-hrestore-close]
+apps/registrar/static/registrar/js/journal_history_restore.js	178	click	[data-jl-hrestore-submit]
+apps/registrar/static/registrar/js/journal_history_restore.js	182	keydown	[data-jl-hrestore-modal]
+apps/registrar/static/registrar/js/journal_idle_close.js	117	visibilitychange	
+apps/registrar/static/registrar/js/journal_idle_close.js	121	click	[data-jd-idle-resume]
+apps/registrar/static/registrar/js/journal_lesson_hours.js	41	jd:lesson-modal-open	
+apps/registrar/static/registrar/js/journal_lesson_lab_group.js	41	change	[data-jd-lesson-modal] [name=
+apps/registrar/static/registrar/js/journal_lesson_lab_group.js	47	jd:lesson-modal-open	.jd-modal[data-jd-lesson-modal]
+apps/registrar/static/registrar/js/journal_lesson_modal_guard.js	18	input	
+apps/registrar/static/registrar/js/journal_lesson_modal_guard.js	19	change	
+apps/registrar/static/registrar/js/journal_lesson_modal_guard.js	20	jd:lesson-modal-open	
+apps/registrar/static/registrar/js/journal_lesson_prefill.js	119	createElement	option
+apps/registrar/static/registrar/js/journal_lesson_prefill.js	343	jd:lesson-modal-prepare	
+apps/registrar/static/registrar/js/journal_lesson_prefill.js	347	jd:lesson-modal-open	
+apps/registrar/static/registrar/js/journal_lesson_prefill.js	348	change	
+apps/registrar/static/registrar/js/journal_lesson_prefill.js	349	input	
+apps/registrar/static/registrar/js/journal_lesson_room.js	67	fetch	url
+apps/registrar/static/registrar/js/journal_lesson_room.js	109	createElement	option
+apps/registrar/static/registrar/js/journal_lesson_room.js	117	createElement	option
+apps/registrar/static/registrar/js/journal_lesson_room.js	159	change	
+apps/registrar/static/registrar/js/journal_lesson_room.js	167	change	
+apps/registrar/static/registrar/js/journal_lesson_room.js	175	change	
+apps/registrar/static/registrar/js/journal_lesson_room.js	189	click	
+apps/registrar/static/registrar/js/journal_lesson_room.js	309	jd:lesson-modal-open	
+apps/registrar/static/registrar/js/journal_lesson_schedule.js	165	jd:lesson-modal-open	
+apps/registrar/static/registrar/js/journal_lesson_schedule.js	169	change	
+apps/registrar/static/registrar/js/journal_lesson_schedule.js	170	input	
+apps/registrar/static/registrar/js/journal_lesson_seminar_group.js	33	change	.jd-modal[data-jd-lesson-modal] select[name=
+apps/registrar/static/registrar/js/journal_lesson_seminar_group.js	37	jd:lesson-modal-open	[data-jd-lesson-modal][data-jd-seminar-modal]
+apps/registrar/static/registrar/js/journal_lesson_teacher_picker.js	59	fetch	url
+apps/registrar/static/registrar/js/journal_lesson_teacher_picker.js	95	jd:lesson-modal-open	
+apps/registrar/static/registrar/js/journal_lesson_topic.js	45	change	
+apps/registrar/static/registrar/js/journal_lesson_topic.js	52	input	
+apps/registrar/static/registrar/js/journal_lesson_topic.js	59	jd:lesson-modal-prepare	
+apps/registrar/static/registrar/js/journal_lesson_topic.js	64	jd:lesson-modal-open	
+apps/registrar/static/registrar/js/journal_list.js	54	click	.jl-page .pagination-wrapper a
+apps/registrar/static/registrar/js/journal_removal_reason.js	78	change	[data-jrr-reason]
+apps/registrar/static/registrar/js/journal_roster_restore.js	64	createElement	input
+apps/registrar/static/registrar/js/journal_roster_restore.js	205	click	[data-jrs-open]
+apps/registrar/static/registrar/js/journal_roster_restore.js	209	click	[data-jrs-close]
+apps/registrar/static/registrar/js/journal_roster_restore.js	213	change	[data-jrs-pick]
+apps/registrar/static/registrar/js/journal_roster_restore.js	216	click	[data-jrs-submit]
+apps/registrar/static/registrar/js/journal_roster_restore.js	220	keydown	[data-jrs-modal]
+apps/registrar/static/registrar/js/journal_sticky_head.js	75	scroll	
+apps/registrar/static/registrar/js/journal_sticky_head.js	76	resize	
+apps/registrar/static/registrar/js/journal_sticky_head.js	78	click	
+apps/registrar/static/registrar/js/journal_sticky_head.js	79	profile:section:loaded	
+apps/registrar/static/registrar/js/journal_student.js	27	DOMContentLoaded	
+apps/registrar/static/registrar/js/journal_subject_exempt.js	142	click	[data-jse-open]
+apps/registrar/static/registrar/js/journal_subject_exempt.js	146	click	[data-jse-close]
+apps/registrar/static/registrar/js/journal_subject_exempt.js	150	click	[data-jse-submit]
+apps/registrar/static/registrar/js/journal_subject_exempt.js	154	click	[data-jse-restore]
+apps/registrar/static/registrar/js/journal_subject_exempt.js	158	keydown	[data-jse-modal]
+apps/registrar/static/registrar/js/journal_submit_guard.js	14	submit	
+apps/registrar/static/registrar/js/journal_syllabus_peers.js	268	keydown	
+apps/registrar/static/registrar/js/retake.js	73	createElement	input
+apps/registrar/static/registrar/js/retake.js	90	click	
+apps/registrar/static/registrar/js/retake.js	112	click	
+apps/registrar/static/registrar/js/retake.js	138	createElement	option
+apps/registrar/static/registrar/js/retake.js	152	click	
+apps/registrar/static/registrar/js/retake.js	201	input	
+apps/registrar/static/registrar/js/retake.js	209	submit	
+apps/registrar/static/registrar/js/retake.js	263	change	
+apps/registrar/static/registrar/js/retake.js	266	requestSubmit	
+apps/registrar/static/registrar/js/retake.js	269	input	
+apps/registrar/static/registrar/js/retake.js	277	requestSubmit	
+apps/registrar/static/registrar/js/schedule_grid.js	115	click	
+apps/registrar/static/registrar/js/schedule_grid.js	131	keydown	
+apps/registrar/static/registrar/js/schedule_grid.js	148	createElement	a
+apps/registrar/static/registrar/js/schedule_grid.js	159	change	
+apps/registrar/static/registrar/js/sjx_journal.js	11	createElement	a
+apps/registrar/static/registrar/js/sjx_journal.js	22	change	
+apps/registrar/static/registrar/js/sjx_journal.js	46	click	
+apps/registrar/static/registrar/js/sjx_journal.js	101	click	
+apps/registrar/static/registrar/js/sjx_journal.js	108	keydown	
+apps/registrar/static/registrar/js/syllabus_view.js	235	fetch	url
+apps/registrar/static/registrar/js/syllabus_view.js	267	click	[data-sylv-open]
+apps/registrar/static/registrar/js/syllabus_view.js	272	click	[data-sylv-edit]
+apps/registrar/static/registrar/js/syllabus_view.js	277	click	[data-sylv-close]
+apps/registrar/static/registrar/js/syllabus_view.js	283	keydown	
+apps/subject_folder/static/subject_folder/js/cabinet.js	58	fetch	url
+apps/subject_folder/static/subject_folder/js/cabinet.js	169	click	[data-sf-open]
+apps/subject_folder/static/subject_folder/js/cabinet.js	195	change	select[data-sf-kind]
+apps/subject_folder/static/subject_folder/js/cabinet.js	201	submit	form[data-sf-form]
+apps/subject_folder/static/subject_folder/js/cabinet.js	245	click	[data-sf-post]
+apps/subject_folder/static/subject_folder/js/review.js	59	fetch	urlFor(root
+apps/subject_folder/static/subject_folder/js/review.js	100	click	[data-sf-review]
+apps/subject_folder/static/subject_folder/js/review.js	116	fetch	url
+apps/subject_folder/static/subject_folder/js/review.js	141	input	[data-sf-points]
+apps/subject_folder/static/subject_folder/js/review.js	166	change	[data-sf-check-all]
+apps/subject_folder/static/subject_folder/js/review.js	177	change	[data-sf-check]
+apps/subject_folder/static/subject_folder/js/review.js	181	change	select[data-sf-bulk-action]
+apps/surveys/static/surveys/js/builder.js	197	change	form[data-svb-kindform] [data-svb-kind]
+apps/surveys/static/surveys/js/builder.js	200	change	form[data-svb-settings] input[type=
+apps/surveys/static/surveys/js/builder.js	203	input	[data-svb-filter]
+apps/surveys/static/surveys/js/builder.js	207	submit	form[data-svb-op]
+apps/surveys/static/surveys/js/builder.js	226	keydown	[data-svb-handle]
+apps/surveys/static/surveys/js/builder.js	252	pointerdown	[data-svb-handle]
+apps/surveys/static/surveys/js/builder.js	258	pointerup	[data-svb-handle]
+apps/surveys/static/surveys/js/builder.js	264	dragstart	[data-svb-q][draggable=
+apps/surveys/static/surveys/js/builder.js	273	dragover	[data-svb-q]
+apps/surveys/static/surveys/js/builder.js	282	drop	[data-svb-q]
+apps/surveys/static/surveys/js/builder.js	287	dragend	[data-svb-q]
+apps/surveys/static/surveys/js/builder.js	313	DOMContentLoaded	
+apps/surveys/static/surveys/js/respond.js	231	change	form[data-svr-form] [name^=
+apps/surveys/static/surveys/js/respond.js	235	input	form[data-svr-form] [name^=
+apps/surveys/static/surveys/js/respond.js	239	submit	form[data-svr-form]
+apps/surveys/static/surveys/js/respond.js	276	DOMContentLoaded	
+apps/surveys/static/surveys/js/results_charts.js	461	click	[data-svr-trend-metric]
+apps/surveys/static/surveys/js/results_charts.js	474	click	[data-svr-level]
+apps/surveys/static/surveys/js/results_core.js	78	load	
+apps/surveys/static/surveys/js/results_core.js	82	error	
+apps/surveys/static/surveys/js/results_drawer.js	116	fetch	button.getAttribute(
+apps/surveys/static/surveys/js/results_drawer.js	142	click	[data-svr-detail]
+apps/surveys/static/surveys/js/results_drawer.js	148	ems:overlay:close	
+apps/surveys/static/surveys/js/results_print.js	53	click	[data-svr-print]
+apps/surveys/static/surveys/js/results_print.js	62	beforeprint	
+apps/surveys/static/surveys/js/results_table.js	138	createElement	button
+apps/surveys/static/surveys/js/results_table.js	255	click	[data-svr-sort-btn]
+apps/surveys/static/surveys/js/results_table.js	273	click	[data-svr-rank-view]
+apps/surveys/static/surveys/js/results_table.js	289	click	[data-svr-rank-page]
+apps/surveys/static/surveys/js/results_table.js	302	change	[data-svr-rank-min]
+apps/surveys/static/surveys/js/results_table.js	313	input	[data-svr-rank-search]
+apps/surveys/static/surveys/js/results_text.js	220	input	[data-svr-text-search]
+apps/surveys/static/surveys/js/results_text.js	231	click	[data-svr-word]
+apps/surveys/static/surveys/js/results_text.js	245	click	[data-svr-text-more]
+apps/surveys/static/surveys/js/survey_form.js	32	input	[data-svy-counter]
+apps/surveys/static/surveys/js/survey_form.js	37	submit	form[data-svy-form]
+apps/surveys/static/surveys/js/survey_form.js	51	pageshow	
+apps/surveys/static/surveys/js/survey_form.js	75	DOMContentLoaded	
+apps/timetable/static/timetable/js/availability_grid.js	45	click	[data-tt-cell]
+apps/timetable/static/timetable/js/availability_grid.js	52	click	[data-tt-brush]
+apps/timetable/static/timetable/js/availability_grid.js	60	click	[data-tt-day]
+apps/timetable/static/timetable/js/availability_grid.js	88	keydown	[data-tt-cell]
+apps/timetable/static/timetable/js/availability_grid.js	150	click	[data-tt-avail-save]
+apps/timetable/static/timetable/js/availability_grid.js	170	beforeunload	
+apps/timetable/static/timetable/js/policy_editor.js	17	click	[data-tt-band]
+apps/timetable/static/timetable/js/policy_editor.js	64	click	[data-tt-policy-save]
+apps/timetable/static/timetable/js/policy_editor.js	71	click	[data-tt-policy-reset]
+apps/timetable/static/timetable/js/run_new.js	35	change	[data-tt-scope-kind]
+apps/timetable/static/timetable/js/run_new.js	46	input	[data-tt-group-filter]
+apps/timetable/static/timetable/js/run_new.js	145	createElement	option
+apps/timetable/static/timetable/js/run_new.js	156	click	[data-tt-precheck]
+apps/timetable/static/timetable/js/run_new.js	187	click	[data-tt-start]
+apps/timetable/static/timetable/js/run_new.js	226	change	[data-tt-prio-select]
+apps/timetable/static/timetable/js/run_new.js	246	click	[data-tt-prio-up]
+apps/timetable/static/timetable/js/run_new.js	254	click	[data-tt-prio-down]
+apps/timetable/static/timetable/js/run_new.js	262	click	[data-tt-prio-remove]
+apps/timetable/static/timetable/js/run_new.js	273	dragstart	[data-tt-prio-item]
+apps/timetable/static/timetable/js/run_new.js	282	dragover	[data-tt-prio-item]
+apps/timetable/static/timetable/js/run_new.js	292	dragend	[data-tt-prio-item]
+apps/timetable/static/timetable/js/run_new.js	297	drop	[data-tt-prio-item]
+apps/timetable/static/timetable/js/run_review.js	73	click	[data-tt-sync]
+apps/timetable/static/timetable/js/run_review.js	137	click	[data-tt-event]
+apps/timetable/static/timetable/js/run_review.js	152	click	[data-tt-lock]
+apps/timetable/static/timetable/js/run_review.js	168	click	[data-tt-move-submit]
+apps/timetable/static/timetable/js/run_review.js	196	click	[data-tt-publish]
+apps/timetable/static/timetable/js/run_review.js	220	click	[data-tt-discard]
+apps/timetable/static/timetable/js/timetable_common.js	62	change	[data-tt-autosubmit] select
+apps/trial_exams/static/trial_exams/js/trial_exam.js	124	change	
+apps/trial_exams/static/trial_exams/js/trial_exam.js	130	click	
+apps/trial_exams/static/trial_exams/js/trial_exam.js	154	drop	
+apps/trial_exams/static/trial_exams/js/trial_exam.js	173	submit	
+apps/trial_exams/static/trial_exams/js/trial_exam.js	202	DOMContentLoaded	
+apps/verification/static/verification/js/staff.js	38	click	[data-dvs-revoke]
+apps/workload/static/workload/js/history_restore.js	21	input	
+apps/workload/static/workload/js/history_restore.js	24	submit	
+apps/workload/static/workload/js/history_restore.js	35	pageshow	
+apps/workload/static/workload/js/history_restore.js	42	DOMContentLoaded	
+static/js/ai_assistant.js	166	change	
+static/js/ai_assistant.js	185	scroll	
+static/js/ai_assistant.js	246	scroll	
+static/js/ai_assistant.js	247	resize	
+static/js/ai_assistant.js	248	profile:section:loaded	
+static/js/ai_assistant.js	249	load	
+static/js/ai_assistant.js	275	click	
+static/js/ai_assistant.js	279	click	
+static/js/ai_assistant.js	280	pointerdown	
+static/js/ai_assistant.js	285	keydown	
+static/js/ai_assistant.js	442	fetch	quotaUrl
+static/js/ai_assistant.js	464	fetch	chatUrl
+static/js/ai_assistant.js	503	click	
+static/js/ai_assistant.js	504	input	
+static/js/ai_assistant.js	505	keydown	
+static/js/ai_assistant.js	510	error	
+static/js/ai_assistant_fab.js	189	createElement	button
+static/js/ai_assistant_fab.js	193	click	
+static/js/ai_assistant_fab.js	316	pointerdown	
+static/js/ai_assistant_fab.js	317	keydown	
+static/js/ai_assistant_fab.js	319	lostpointercapture	
+static/js/ai_assistant_fab.js	320	pointermove	
+static/js/ai_assistant_fab.js	321	pointerup	
+static/js/ai_assistant_fab.js	322	pointercancel	
+static/js/ai_assistant_fab.js	323	keydown	
+static/js/ai_assistant_fab.js	329	click	
+static/js/ai_assistant_fab.js	332	click	
+static/js/ai_assistant_fab.js	336	click	
+static/js/ai_assistant_fab.js	340	resize	
+static/js/ai_assistant_fab.js	349	storage	
+static/js/base_auth.js	10	pageshow	
+static/js/bootstrap_select.js	110	createElement	button
+static/js/bootstrap_select.js	161	createElement	input
+static/js/bootstrap_select.js	173	input	
+static/js/bootstrap_select.js	174	keydown	
+static/js/bootstrap_select.js	253	keydown	
+static/js/bootstrap_select.js	324	createElement	button
+static/js/bootstrap_select.js	382	click	
+static/js/bootstrap_select.js	409	change	
+static/js/bootstrap_select.js	432	keydown	
+static/js/bootstrap_select.js	445	focus	
+static/js/bootstrap_select.js	447	show.bs.dropdown	
+static/js/bootstrap_select.js	450	scroll	
+static/js/bootstrap_select.js	451	resize	
+static/js/bootstrap_select.js	454	shown.bs.dropdown	
+static/js/bootstrap_select.js	468	hidden.bs.dropdown	
+static/js/bootstrap_select.js	554	DOMContentLoaded	
+static/js/bootstrap_select.js	560	profile:section:loaded	
+static/js/bootstrap_select_remote.js	24	createElement	option
+static/js/bootstrap_select_remote.js	53	fetch	target.toString(
+static/js/burgerMenu.js	1	DOMContentLoaded	
+static/js/burgerMenu.js	25	scroll	
+static/js/burgerMenu.js	94	change	
+static/js/burgerMenu.js	104	click	[data-mobile-nav-close]
+static/js/burgerMenu.js	110	click	
+static/js/burgerMenu.js	118	click	
+static/js/burgerMenu.js	121	click	
+static/js/burgerMenu.js	124	keydown	
+static/js/burgerMenu.js	132	pageshow	
+static/js/burgerMenu.js	215	click	
+static/js/burgerMenu.js	232	click	
+static/js/burgerMenu.js	240	keydown	
+static/js/burgerMenu.js	252	show.bs.dropdown	
+static/js/core/http.js	65	fetch	url
+static/js/core/session_keepalive.js	95	click	
+static/js/core/session_keepalive.js	98	keydown	
+static/js/core/session_keepalive.js	113	fetch	url
+static/js/core/session_keepalive.js	162	visibilitychange	
+static/js/core/session_keepalive.js	165	online	
+static/js/core/session_keepalive.js	168	pageshow	
+static/js/core/session_keepalive.js	199	requestSubmit	submitter
+static/js/csp_event_handlers.js	1	DOMContentLoaded	
+static/js/csp_event_handlers.js	10	error	
+static/js/csp_event_handlers.js	37	click	
+static/js/csp_event_handlers.js	221	change	
+static/js/csp_event_handlers.js	246	click	
+static/js/csp_event_handlers.js	265	requestSubmit	btn
+static/js/csp_event_handlers.js	272	submit	
+static/js/csp_event_handlers.js	310	requestSubmit	submitter
+static/js/csp_event_handlers.js	317	dragover	
+static/js/csp_event_handlers.js	326	dragleave	
+static/js/csp_event_handlers.js	337	drop	
+static/js/ems_ajax_init.js	25	click	.js-edit-post
+static/js/ems_ajax_init.js	101	DOMContentLoaded	
+static/js/ems_ajax_init.js	109	profile:section:loaded	
+static/js/ems_confirm.js	62	click	
+static/js/ems_confirm.js	75	hidden.bs.modal	
+static/js/ems_confirm.js	99	hidden.bs.modal	
+static/js/ems_confirm.js	125	shown.bs.modal	
+static/js/ems_datetime.js	497	change	
+static/js/ems_datetime.js	498	input	
+static/js/ems_datetime.js	499	invalid	
+static/js/ems_datetime.js	500	reset	
+static/js/ems_datetime.js	501	focusin	
+static/js/ems_datetime.js	512	DOMContentLoaded	
+static/js/ems_datetime_picker.js	476	click	
+static/js/ems_datetime_picker.js	477	keydown	
+static/js/ems_datetime_picker.js	478	change	
+static/js/ems_datetime_picker.js	479	focusout	
+static/js/ems_math.js	97	load	
+static/js/ems_math.js	98	error	
+static/js/ems_math.js	210	DOMContentLoaded	
+static/js/ems_multi_select.js	332	pointerdown	
+static/js/ems_multi_select.js	333	mousedown	
+static/js/ems_multi_select.js	334	scroll	
+static/js/ems_multi_select.js	335	resize	
+static/js/ems_multi_select.js	391	click	
+static/js/ems_multi_select.js	396	keydown	
+static/js/ems_multi_select.js	412	keydown	
+static/js/ems_multi_select.js	444	click	
+static/js/ems_multi_select.js	456	input	
+static/js/ems_multi_select.js	461	focusout	
+static/js/ems_multi_select.js	466	focus	
+static/js/ems_multi_select.js	469	change	
+static/js/ems_multi_select.js	471	reset	
+static/js/ems_multi_select.js	526	DOMContentLoaded	
+static/js/ems_search_input.js	246	input	
+static/js/ems_search_input.js	247	keydown	
+static/js/ems_search_input.js	248	compositionstart	
+static/js/ems_search_input.js	249	compositionend	
+static/js/ems_search_input.js	250	focusin	
+static/js/ems_search_swap.js	246	fetch	url
+static/js/ems_search_swap.js	301	requestSubmit	
+static/js/ems_search_swap.js	308	DOMContentLoaded	
+static/js/ems_table.js	63	click	
+static/js/ems_table.js	64	keydown	
+static/js/ems_table.js	74	createElement	input
+static/js/ems_table.js	81	input	
+static/js/ems_table.js	107	DOMContentLoaded	
+static/js/ems_ui/filter_bar.js	302	submit	form[data-ems-filters]
+static/js/ems_ui/filter_bar.js	331	click	[data-ems-filters-reset]
+static/js/ems_ui/filter_bar.js	346	change	[data-ems-filters] [data-ems-range-select]
+static/js/ems_ui/filter_bar.js	362	change	[data-ems-filters] [data-ems-filter]
+static/js/ems_ui/filter_bar.js	376	input	[data-ems-filters] [data-ems-filter-search]
+static/js/ems_ui/filter_bar.js	406	click	[data-ems-filter-remove]
+static/js/ems_ui/filter_bar.js	447	click	[data-ems-filters-more]
+static/js/ems_ui/nav.js	64	click	[data-ems-tabs] [data-ems-tab]
+static/js/ems_ui/nav.js	69	keydown	[data-ems-tabs] [data-ems-tab]
+static/js/ems_ui/nav.js	141	click	.ems-tree__row
+static/js/ems_ui/nav.js	157	click	[data-ems-tree-expand-all]
+static/js/ems_ui/nav.js	166	click	[data-ems-tree-collapse-all]
+static/js/ems_ui/nav.js	178	keydown	.ems-tree__row
+static/js/ems_ui/nav.js	230	click	[data-ems-step]
+static/js/ems_ui/nav.js	255	click	[data-ems-kpi-filter]
+static/js/ems_ui/nav.js	271	click	[data-ems-view]
+static/js/ems_ui/overlay.js	207	click	[data-ems-overlay-open]
+static/js/ems_ui/overlay.js	212	click	[data-ems-overlay-close]
+static/js/ems_ui/overlay.js	228	mousedown	.ems-overlay
+static/js/ems_ui/overlay.js	232	mouseup	.ems-overlay
+static/js/ems_ui/overlay.js	240	input	.ems-reason .ems-textarea, .ems-reason .ems-input
+static/js/ems_ui/overlay.js	248	change	.ems-reason [data-ems-required]
+static/js/ems_ui/overlay.js	258	mouseup	
+static/js/ems_ui/overlay.js	266	keydown	
+static/js/footer_year.js	1	DOMContentLoaded	
+static/js/global_search.js	263	createElement	a
+static/js/global_search.js	360	fetch	searchUrl
+static/js/global_search.js	474	click	[data-global-search-open]
+static/js/global_search.js	478	click	[data-global-search-close]
+static/js/global_search.js	481	click	[data-global-search-clear]
+static/js/global_search.js	491	ems:popover:open	
+static/js/global_search.js	497	keydown	
+static/js/global_search.js	514	input	
+static/js/global_search.js	527	keydown	
+static/js/global_search.js	557	mousemove	
+static/js/global_search.js	573	click	
+static/js/global_search.js	585	DOMContentLoaded	
+static/js/language_switcher.js	49	show.bs.dropdown	
+static/js/language_switcher.js	50	shown.bs.dropdown	
+static/js/language_switcher.js	51	click	
+static/js/language_switcher.js	52	hashchange	
+static/js/language_switcher.js	53	popstate	
+static/js/language_switcher.js	54	pageshow	
+static/js/language_switcher.js	56	submit	
+static/js/modal_scroll_lock.js	80	shown.bs.modal	
+static/js/modal_scroll_lock.js	81	hidden.bs.modal	
+static/js/modal_scroll_lock.js	84	profile:section:loaded	
+static/js/modal_scroll_lock.js	88	transitionend	
+static/js/modal_scroll_lock.js	89	animationend	
+static/js/modal_scroll_lock.js	104	DOMContentLoaded	
+static/js/modal_scroll_lock.js	235	touchstart	
+static/js/modal_scroll_lock.js	236	touchmove	
+static/js/org_structure.js	56	click	.js-org-unit-edit
+static/js/org_structure.js	68	click	.js-org-unit-delete
+static/js/org_structure.js	76	click	.js-org-unit-head
+static/js/org_structure.js	85	click	.js-org-unit-add-teacher
+static/js/org_structure.js	95	submit	form[data-org-modal-form]
+static/js/org_structure.js	118	click	.js-org-unit-detail
+static/js/org_structure.js	158	input	.js-org-unit-detail-teacher-search
+static/js/phone_field.js	81	change	
+static/js/phone_field.js	96	paste	
+static/js/phone_field.js	106	reset	
+static/js/results_bulk_actions.js	107	createElement	input
+static/js/results_bulk_actions.js	116	change	
+static/js/results_bulk_actions.js	120	click	
+static/js/results_bulk_actions.js	129	click	
+static/js/results_bulk_actions.js	138	click	
+static/js/results_bulk_actions.js	144	click	
+static/js/results_bulk_actions.js	153	click	
+static/js/results_filter_ui.js	20	requestSubmit	
+static/js/results_filter_ui.js	50	DOMContentLoaded	
+static/js/results_filter_ui.js	79	change	
+static/js/results_filter_ui.js	83	click	
+static/js/review_page_ui.js	39	change	
+static/js/review_page_ui.js	61	click	
+static/js/review_page_ui.js	68	DOMContentLoaded	
+static/js/route_loading.js	76	click	
+static/js/route_loading.js	89	pageshow	
+static/js/route_loading.js	90	DOMContentLoaded	
+static/js/route_loading.js	115	DOMContentLoaded	
+static/js/route_loading.js	122	DOMContentLoaded	
+static/js/search_controls.js	7	DOMContentLoaded	
+static/js/search_controls.js	31	requestSubmit	submitButton
+static/js/search_controls.js	39	input	
+static/js/search_controls.js	40	keydown	
+static/js/search_controls.js	59	click	
+static/js/search_field.js	16	input	
+static/js/search_field.js	28	click	
+static/js/searchable_select.js	176	click	
+static/js/searchable_select.js	226	mousedown	
+static/js/searchable_select.js	242	mousedown	
+static/js/searchable_select.js	246	mousemove	
+static/js/searchable_select.js	386	fetch	buildUrl(term
+static/js/searchable_select.js	487	pointerdown	
+static/js/searchable_select.js	493	scroll	
+static/js/searchable_select.js	494	resize	
+static/js/searchable_select.js	518	focus	
+static/js/searchable_select.js	545	scroll	
+static/js/searchable_select_keys.js	108	keydown	
+static/js/toast.js	95	keydown	
+static/js/toast.js	162	createElement	button
+static/js/toast.js	186	DOMContentLoaded	
+static/js/view_as.js	177	fetch	launcher.getAttribute(
+static/js/view_as.js	206	fetch	launcher.getAttribute(
+static/js/view_as.js	216	createElement	option
+static/js/view_as.js	289	click	#viewAsToggle
+static/js/view_as.js	297	click	#viewAsClose
+static/js/view_as.js	305	click	#viewAsBackdrop
+static/js/view_as.js	314	click	
+static/js/view_as.js	321	keydown	
+static/js/view_as.js	333	change	#viewAsRoleFilter
+static/js/view_as.js	338	change	#viewAsOrgSelect
+static/js/view_as.js	343	click	#viewAsLoadMore
+static/js/view_as.js	349	click	.view-as-result

@@ -1,0 +1,358 @@
+{
+  "name": "language-group-create",
+  "section": "01 Xarici dil səviyyə qrupları",
+  "order": "01.02",
+  "title": "Xarici dil səviyyə qrupunu sıfırdan yaratmaq",
+  "summary": "Tyutor kabinetdə yeni səviyyə qrupu yaradır, semestri, fənni, müəllimi, saatları və qiymətləndirmə mənbəyini seçir, sonra qrup kartını yenidən açaraq tələbə yerləşdirir.",
+  "user": "video.seviyye",
+  "audience": "Tyutor üçün",
+  "start": "/accounts/profile/",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "recordingNotes": "Nümunə Universitetinin aktiv semestri, ayrıca yaradılması nəzərdə tutulan ikinci xarici dil qrupu, eyni səviyyə, semestr və müəllimin mövcud qiymətləndirmə mənbəyi. Yeni qrup əvvəlcədən yaradılmır. Yalnız sintetik tələbə və əhatəsində icazəsi olan heyət. Səviyyə seçilən fənnin adından götürülür.",
+  "steps": [
+    {
+      "id": "cabinet",
+      "say": "Kabinetdə «Tədris şöbəsi» menyusunu açın və «Xarici dil səviyyə qrupları»na keçin. Bu reyestrdə səlahiyyətiniz olan kafedra üçün yeni qrup yarada bilərsiniz.",
+      "actions": [
+        {
+          "openGroup": "Tədris şöbəsi"
+        },
+        {
+          "scrollInto": "a.sidebar-menu-link[href=\"/jurnal/seviyye/\"]"
+        },
+        {
+          "highlight": {
+            "sel": "a.sidebar-menu-link[href=\"/jurnal/seviyye/\"]",
+            "ms": 2700,
+            "hold": 1450
+          }
+        },
+        {
+          "click": {
+            "sel": "a.sidebar-menu-link[href=\"/jurnal/seviyye/\"]",
+            "ring": true
+          }
+        },
+        {
+          "goto": "/jurnal/seviyye/"
+        },
+        {
+          "waitFor": ".lc-create summary"
+        },
+        {
+          "highlight": {
+            "sel": ".lc-create summary",
+            "ms": 2200,
+            "hold": 1450
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "identity",
+      "say": "«Yeni səviyyə qrupu yarat» sətrini açın və yeni qrupa fərqləndirici ad verin. Kafedranı və cari semestri siyahıdan seçin.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".lc-create summary",
+            "ring": true
+          }
+        },
+        {
+          "fill": {
+            "sel": "#id_name",
+            "text": "İngilis dili B1 — ikinci qrup"
+          }
+        },
+        {
+          "click": {
+            "sel": ".lc-field:has(#id_department) .dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".lc-field:has(#id_department) button.dropdown-item:has-text(\"Xarici dillər kafedrası\")",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".lc-field:has(#id_period) .dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".lc-field:has(#id_period) button.dropdown-item:has-text(\"Payız 2026/2027\")",
+            "ring": true
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "subject",
+      "say": "«Səviyyə fənni» siyahısından səviyyəsi göstərilən fənni seçin. Nümunəmizdə bu, Intermediate səviyyəsidir. Sonra həmin qrupa dərs deyəcək müəllimi seçin.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".lc-field:has(#id_subject) .dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".lc-field:has(#id_subject) button.dropdown-item:has-text(\"Xarici dil-1 (Intermediate)\")",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".lc-field:has(#id_instructor) .dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".lc-field:has(#id_instructor) button.dropdown-item:has-text(\"Nümunə Müəllim\")",
+            "ring": true
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".lc-field:has(#id_instructor)",
+            "ms": 2200,
+            "hold": 1450
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "hours",
+      "say": "Mühazirə, seminar və laboratoriya saatlarını ayrıca yazın. Bizim nümunəmizdə yalnız otuz saat praktiki məşğələ var. Mühazirəyə və laboratoriyaya sıfır yazırıq.",
+      "actions": [
+        {
+          "scrollInto": "#id_seminar_hours"
+        },
+        {
+          "fill": {
+            "sel": "#id_lecture_hours",
+            "text": "0"
+          }
+        },
+        {
+          "fill": {
+            "sel": "#id_seminar_hours",
+            "text": "30"
+          }
+        },
+        {
+          "fill": {
+            "sel": "#id_lab_hours",
+            "text": "0"
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".lc-field:has(#id_seminar_hours)",
+            "ms": 3000,
+            "hold": 1450
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "grading",
+      "say": "Uyğun jurnal varsa, qiymətləndirmə mənbəyini eyni fənn, semestr və müəllim üzrə seçin. Mənbə seçməsəniz, aşağıdakı bal hədlərini yoxlayın. Giriş balının maksimumu otuzdur.",
+      "actions": [
+        {
+          "scrollInto": "#id_source_offering + div button.dropdown-toggle"
+        },
+        {
+          "click": {
+            "sel": ".lc-field:has(#id_source_offering) .dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".lc-field:has(#id_source_offering) button.dropdown-item:has-text(\"İngilis dili B1\")",
+            "ring": true
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".lc-field:has(#id_source_offering)",
+            "ms": 2500,
+            "hold": 1450
+          }
+        },
+        {
+          "scrollInto": "#id_pass_threshold"
+        },
+        {
+          "highlight": {
+            "sel": ".lc-field:has(#id_entry_score_max)",
+            "ms": 2200,
+            "hold": 1450
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".lc-field:has(#id_pass_threshold)",
+            "ms": 2200,
+            "hold": 1450
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "create",
+      "say": "Bu müəllimin həmin semestrdə eyni fəndən jurnalı artıq var. Ayrı qrup açmaq istədiyimiz üçün təsdiq xanasını işarələyib «Qrupu yarat» düyməsini basırıq. Yeni qrupun kartı açılır.",
+      "actions": [
+        {
+          "scrollInto": "#id_confirm_separate"
+        },
+        {
+          "highlight": {
+            "sel": ".lc-field:has(#id_confirm_separate)",
+            "ms": 2200,
+            "hold": 1450
+          }
+        },
+        {
+          "click": {
+            "sel": "#id_confirm_separate",
+            "ring": true
+          }
+        },
+        {
+          "scrollInto": ".lc-form button[type=submit]"
+        },
+        {
+          "highlight": {
+            "sel": ".lc-form button[type=submit]",
+            "ms": 2200,
+            "hold": 1450
+          }
+        },
+        {
+          "click": {
+            "sel": ".lc-form button[type=submit]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "h1:has-text(\"ikinci qrup\")"
+        },
+        {
+          "highlight": {
+            "sel": ".lcd-hero__title",
+            "ms": 2200,
+            "hold": 1450
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "reopen",
+      "say": "Reyestrə qayıdıb yaratdığınız qrupun kartını tapın. Fənni, səviyyəni və müəllimi yoxlayın. Tələbə yerləşdirmək üçün kartdakı «İdarə et» düyməsinə basın.",
+      "actions": [
+        {
+          "scrollInto": ".lc-crumbs a[href=\"/jurnal/seviyye/\"]"
+        },
+        {
+          "click": {
+            "sel": ".lc-crumbs a[href=\"/jurnal/seviyye/\"]",
+            "ring": true
+          }
+        },
+        {
+          "scrollInto": ".lc-cohort:has-text(\"İngilis dili B1 — ikinci qrup\")"
+        },
+        {
+          "highlight": {
+            "sel": ".lc-cohort:has-text(\"İngilis dili B1 — ikinci qrup\")",
+            "ms": 2800,
+            "hold": 1450
+          }
+        },
+        {
+          "click": {
+            "sel": ".lc-cohort:has-text(\"İngilis dili B1 — ikinci qrup\") [data-lc-manage]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#lc-add-title"
+        },
+        {
+          "scrollInto": "#lc-add-title"
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "place",
+      "say": "Tələbəni əsas qrupuna və ya adına görə axtarın. Burada yüz iyirmi üç nömrəli qrupdan tələbəni seçirik. Səbəbi yazıb səviyyəyə əlavə edirik. Tələbənin əsas qrupu siyahıda görünür.",
+      "actions": [
+        {
+          "fill": {
+            "sel": ".lc-search input",
+            "text": "Nümayəndə"
+          }
+        },
+        {
+          "click": {
+            "sel": ".lc-search button",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".lc-candidate"
+        },
+        {
+          "click": {
+            "sel": ".lc-candidate summary",
+            "ring": true
+          }
+        },
+        {
+          "fill": {
+            "sel": ".lc-candidate input[name=reason]",
+            "text": "Yerləşdirmə qiymətləndirməsinə əsasən."
+          }
+        },
+        {
+          "click": {
+            "sel": ".lc-candidate button[type=submit]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "th.lcd-student"
+        },
+        {
+          "scrollInto": "th.lcd-student"
+        },
+        {
+          "highlight": {
+            "sel": ".lcd-table-card",
+            "ms": 3100,
+            "hold": 1450
+          }
+        }
+      ],
+      "gap": 0.6
+    }
+  ]
+}

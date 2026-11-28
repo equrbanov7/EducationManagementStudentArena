@@ -18,7 +18,7 @@ class ResultReconciliationNoticeTest(SimpleTestCase):
             "grades_notice": False,
         }
         html = render_to_string("accounts/profile/sections/_dashboard.html", context)
-        self.assertIn("result-reconciliation-notice", html)
+        self.assertIn('class="ems-banner ems-banner--danger result-reconciliation-notice" role="note"', html)
         self.assertIn("İmtahan Mərkəzi", html)
         context["role_capabilities"]["is_student"] = False
         teacher_html = render_to_string("accounts/profile/sections/_dashboard.html", context)
@@ -32,6 +32,7 @@ class ResultReconciliationNoticeTest(SimpleTestCase):
                     {"item": {"title": "Fənn", "category": category, "status": "graded", "score": None}},
                 )
                 self.assertEqual(html.count("result-reconciliation-notice"), 1)
+                self.assertIn("ems-banner--danger result-reconciliation-notice", html)
                 self.assertIn("təsdiqlənən səhvlər düzəldilir", html)
                 self.assertLess(html.index("result-reconciliation-notice"), html.index("</article>"))
 

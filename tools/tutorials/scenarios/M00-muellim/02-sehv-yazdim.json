@@ -1,0 +1,274 @@
+{
+  "name": "M00-02-sehv-yazdim",
+  "section": "03 Elektron jurnal",
+  "order": "03.02",
+  "audience": "Müəllim üçün",
+  "title": "Səhv yazdım — nə edim? Kilid vaxtları və RİM düzəlişi",
+  "summary": "Müəllim və RİM üçün: bal və q/b 15 dəqiqə, i/e 24 saat dəyişdirilə bilir; sonra qeyd kilidlənir və yalnız RİM sənədlə düzəldir. Müraciət, «Düzəliş rejimi», üzrlü qayıb, səbəb + qeyd + PDF, düzəliş tarixçəsi.",
+  "start": "/jurnal/e25c70d1-7532-4b9a-a460-2776b82d9fff/",
+  "user": "video.muellim",
+  "users": [
+    "video.rehber"
+  ],
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn",
+    ".jd2-marquee, .jd-midterm-marquee"
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "privacy": {
+    "selectors": [
+      "tbody tr"
+    ],
+    "allow": [
+      "video.telebe",
+      "Demo-2",
+      "Məmmədova Aysel",
+      "Əliyev Murad",
+      "Kənan",
+      "Həsənli Tural",
+      "Quliyeva Nərmin",
+      "Leyla Həsənova",
+      "Samir Quliyev"
+    ]
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Jurnalda səhv yazmısınızsa nə etməli? Bu videoda kilid vaxtlarını və köhnə qeydin necə düzəldildiyini göstərəcəyik.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "Müəllim və RİM üçün · Elektron jurnal",
+            "title": "Səhv yazdım — nə edim?",
+            "bullets": [
+              "Bal və q/b — dərs yazılandan sonra 15 dəqiqə",
+              "i/e (iştirak) — 24 saat",
+              "Sonra — yalnız RİM, səbəb və sənədlə"
+            ]
+          }
+        },
+        {
+          "wait": 9500
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "say": "Dərsi yazanda bal və qayıbı on beş dəqiqə ərzində dəyişə bilərsiniz, iştirakı isə iyirmi dörd saat ərzində. Keçmiş tarixə dərs əlavə etsəniz də eyni qayda işləyir: on beş dəqiqədən sonra yazdığınız qəti olur.",
+      "actions": [
+        {
+          "chapter": "1 · Kilid vaxtları"
+        },
+        {
+          "hover": {
+            "sel": "[data-jd-open-lesson-modal] >> nth=0",
+            "ms": 3500
+          }
+        },
+        {
+          "scrollInto": "[data-jd-day-summary][data-date='20.11.2026']",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "locked",
+      "say": "Vaxt keçəndən sonra xanalar kilidlənir və müəllim onları artıq dəyişə bilmir. Bu, keçən həftənin dərsidir: Kənan burada qayıb yazılıb, amma sonradan tibbi arayış gətirib.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-jd-day-summary][data-date='20.11.2026']",
+            "ring": true
+          }
+        },
+        {
+          "wait": 3500
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 600
+        }
+      ]
+    },
+    {
+      "id": "apply",
+      "say": "Belə halda «Müraciətlərim» bölməsində «Yeni müraciət» göndərin: fənni, tarixi və tələbəni yazın, arayışı əlavə edin. Düzəlişi RİM edir.",
+      "actions": [
+        {
+          "chapter": "2 · Müraciət"
+        },
+        {
+          "goto": "/accounts/profile/?section=applications"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "hover": {
+            "sel": "button:has-text('Yeni müraciət') >> nth=0",
+            "ms": 3000
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "rim",
+      "say": "RİM tərəfində jurnal açılır və «Düzəliş rejimi» işə salınır. Sarı zolaq göstərir ki, hər dəyişiklik səbəb, qeyd və PDF sənədlə tarixçəyə yazılır.",
+      "actions": [
+        {
+          "chapter": "3 · RİM düzəlişi"
+        },
+        {
+          "switchUser": {
+            "user": "video.rehber",
+            "goto": "/jurnal/e25c70d1-7532-4b9a-a460-2776b82d9fff/"
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": {
+            "sel": "a.jd2-correct-toggle",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "cell",
+      "say": "Düzəldiləcək xananı basın. Pəncərədə davamiyyəti seçin və yeni statusu «üzrlü qayıb» edin.",
+      "actions": [
+        {
+          "scrollInto": "[data-corr-cell][data-date='20.11.2026'][data-status=absent]"
+        },
+        {
+          "click": {
+            "sel": "[data-corr-cell][data-date='20.11.2026'][data-status=absent]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": "#corrModal .bootstrap-single-select:has(select[name=new_status]) .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Üzrlü')"
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "reason",
+      "say": "Səbəbi seçin, qısa qeyd yazın və PDF sənədi yükləyin. «Təsdiqlə» basdıqdan sonra xana dəyişir və yanında düzəliş nişanı görünür.",
+      "actions": [
+        {
+          "click": "#corrModal .bootstrap-single-select:has(select[name=reason]) .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option >> nth=1"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "type": {
+            "sel": "#corrModal textarea[name=note]",
+            "text": "Tibbi arayış təqdim olunub, qayıb üzrlü sayılır",
+            "delay": 22
+          }
+        },
+        {
+          "upload": {
+            "sel": "#corrModal input[name=document]",
+            "file": "demo-arayis.pdf"
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": {
+            "sel": "#corrModal [data-corr-submit]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "say": "Düzəlişlər silinmir: düzəldilmiş xananı basanda kimin, nə vaxt, hansı səbəb və sənədlə dəyişdiyi görünür. İş bitəndə «Düzəlişi bitir» basıb jurnalı yenidən kilidləyin.",
+      "actions": [
+        {
+          "scrollInto": "[data-corr-cell][data-date='20.11.2026'][data-status=excused]",
+          "optional": true
+        },
+        {
+          "highlight": {
+            "sel": "[data-corr-cell][data-date='20.11.2026'][data-status=excused]",
+            "ms": 3500
+          },
+          "optional": true
+        },
+        {
+          "click": {
+            "sel": "a:has-text('Düzəlişi bitir'), button:has-text('Düzəlişi bitir')",
+            "ring": true
+          },
+          "optional": true
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: müəllim öz pəncərəsində düzəldir, sonra yalnız RİM sənədlə dəyişir. Başqasının profilinə baxış rejimində jurnala yazmaq olmur.",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Səhv yazdım — nə edim?",
+            "bullets": [
+              "Bal və q/b — 15 dəqiqə",
+              "i/e — 24 saat",
+              "Sonra: müraciət + sənəd",
+              "RİM: «Düzəliş rejimi» — səbəb, qeyd, PDF",
+              "Tarixçə silinmir"
+            ]
+          }
+        },
+        {
+          "wait": 7000
+        }
+      ]
+    }
+  ]
+}

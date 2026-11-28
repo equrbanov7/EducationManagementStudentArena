@@ -1,0 +1,171 @@
+{
+ "name": "HR00-00-hr-icmal",
+ "section": "00 İnsan resursları",
+ "order": "00.01",
+ "audience": "HR üçün",
+ "title": "HR kabineti",
+ "summary": "İnsan resursları üçün: əmək müqavilələri, kadr analitikası, müəllimlər, RİM mərkəzində əməkdaş hesabı, toplu müəllim əlavəsi, rol təyini və rolların idarəsi, struktur üzvləri və audit.",
+ "start": "/accounts/profile/",
+ "user": "video.hr",
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+ "privacy": {
+  "selectors": [
+   "tbody tr"
+  ],
+  "allow": [
+   "video.",
+   "Demo",
+   "Leyla Həsənova",
+   "Həsənova Leyla",
+   "Samir Quliyev",
+   "Quliyev Samir",
+   "Həsənli Tural",
+   "Məmmədova Aysel",
+   "Quliyeva Nərmin",
+   "Rahimov",
+   "İsmayılova Günay",
+   "Əliyev Murad",
+   "Seçin",
+   "Hamısı",
+   "Nərgiz Demoyeva",
+   "2026/2027"
+  ]
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Bu videoda İnsan resursları şöbəsinin kabinetini göstərəcəyik: müqavilələr, kadr analitikası, əməkdaş hesabları və rollar.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "İnsan resursları üçün · Rol icmalı",
+      "title": "HR kabineti",
+      "sub": "Əmək müqavilələri, kadr analitikası, hesablar və rollar",
+      "toc": [
+       "Əmək müqavilələri",
+       "Kadr analitikası",
+       "Müəllim siyahısı və statusu",
+       "Yeni əməkdaş hesabı",
+       "Toplu müəllim əlavəsi",
+       "Rol təyin etmək"
+      ],
+      "tocTitle": "Əsas məsuliyyətlər"
+     }
+    },
+    {
+     "wait": 12000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "contracts",
+   "say": "«Əmək müqavilələri»ndə əməkdaşların müqavilələri saxlanılır: başlama və bitmə tarixi, ştat, vəzifə.",
+   "actions": [
+    {
+     "chapter": "1 · Müqavilələr və analitika"
+    },
+    {
+     "nav": {
+      "group": "Tələbə və heyət",
+      "section": "hr-contracts"
+     }
+    }
+   ]
+  },
+  {
+   "id": "analytics",
+   "say": "«Kadr analitikası» heyəti süzgəclərlə göstərir: ştat və əvəzçilik, vəzifə, kafedra, yük. Kartı basanda süzgəc avtomatik qurulur.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Tələbə və heyət",
+      "section": "hr-analytics"
+     }
+    }
+   ]
+  },
+  {
+   "id": "teachers",
+   "say": "«Müəllimlər» siyahısında hər müəllimin kartı var; müəllim statusunu buradan vermək və ya götürmək olar.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Tələbə və heyət",
+      "section": "people-teachers"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rim",
+   "say": "«RİM mərkəzi»ndə «Yeni yarat» ilə yeni əməkdaş və ya müəllim hesabı açılır: ad, soyad, bölmə və vəzifə. Birdəfəlik parol yaradılır.",
+   "actions": [
+    {
+     "chapter": "2 · Hesablar və rollar"
+    },
+    {
+     "nav": {
+      "group": "İdarəetmə",
+      "section": "rim-center"
+     }
+    }
+   ]
+  },
+  {
+   "id": "intake",
+   "say": "«Müəllim əlavəsi (toplu)» bir neçə müəllimi fayl ilə birdən əlavə edir.",
+   "actions": [
+    {
+     "nav": {
+      "group": "İdarəetmə",
+      "section": "teacher-intake"
+     }
+    }
+   ]
+  },
+  {
+   "id": "roles",
+   "say": "«Rol təyin et» ilə şəxsə rol verilir: məsələn kafedra müdiri, laborant və ya tyutor, bölməsi ilə birlikdə. «Rolları idarə et» isə rolların özünü göstərir.",
+   "actions": [
+    {
+     "nav": {
+      "group": "İdarəetmə",
+      "section": "role-assignment"
+     }
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "say": "Bu qədər! Yeni əməkdaş hesabının yaradılması ayrıca videoda ətraflı göstərilib. Uğurlar!",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "HR kabineti",
+      "bullets": [
+       "Əmək müqavilələri",
+       "Kadr analitikası — ştat, yük, struktur",
+       "RİM mərkəzi — yeni əməkdaş",
+       "Müəllim əlavəsi (toplu)",
+       "Rol təyin et"
+      ]
+     }
+    },
+    {
+     "wait": 8000
+    }
+   ]
+  }
+ ]
+}

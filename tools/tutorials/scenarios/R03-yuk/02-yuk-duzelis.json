@@ -1,0 +1,386 @@
+{
+ "name": "R03-02-yuk-duzelis",
+ "section": "03 Dərs yükü",
+ "order": "03.02",
+ "audience": "RİM üçün",
+ "title": "Yük sətri: xanaların mənası, saat səhvi və yeni plan sətri",
+ "summary": "RİM və Tədris şöbəsi üçün yük sətrində qrup, axın, plan və əllə daxil edilən cəm saatların yoxlanması, ayrı keçirilən yarımqruplarla paylaşılan dərsin fərqi, saat düzəlişi və yeni plan sətri.",
+ "start": "/accounts/profile/",
+ "user": "video.rim",
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+ "privacy": {
+  "selectors": [
+   ".bootstrap-single-select__menu--searchable .bootstrap-single-select__option"
+  ],
+  "allow": [
+   "Həsənova Leyla",
+   "Leyla Həsənova",
+   "Quliyev Samir",
+   "Samir Quliyev",
+   "Demo",
+   "Vakant",
+   "Hamısı",
+   "Seçilməyib",
+   "Seçin",
+   "Diskret riyaziyyat"
+  ]
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Dərs yükünün hər sətrində plan, cəmi, birləşmə və yarımqrup kimi xanalar var. Bu videoda onların mənasını, səhv saatın necə düzəldildiyini və eyni fənnin bir qrupda seminarı bölünəndə yükdə necə göründüyünü göstərəcəyik.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "RİM üçün · Dərs yükü",
+      "title": "Yük sətri: xanalar və düzəliş",
+      "sub": "Plan · cəmi · birləşmə · yarımqrup · bölünən seminar"
+     }
+    },
+    {
+     "wait": 13000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "open",
+   "say": "«Yük bölgüsü»nü açıb kafedranı seçin. Bu fənnin seminar sətrinə baxın: plan saatı on beşdir, cəmi isə otuz yazılıb. Ona görə on beş saat «bölünməyib» kimi qalır.",
+   "actions": [
+    {
+     "click": {
+      "sel": ".sidebar-group summary:has-text('Dərs yükü')",
+      "ring": true
+     }
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": {
+      "sel": ".sidebar-menu-link[data-section=workload-distribution]",
+      "ring": true
+     }
+    },
+    {
+     "waitFor": "select[name=chair]"
+    },
+    {
+     "click": ".bootstrap-single-select:has(select[name=chair]) .bootstrap-single-select__toggle"
+    },
+    {
+     "wait": 500
+    },
+    {
+     "type": {
+      "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+      "text": "Demo",
+      "delay": 80
+     }
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Demo kafedrası')"
+    },
+    {
+     "waitFor": "[data-wl-kind-open]"
+    },
+    {
+     "scrollInto": "[data-card-id]:has-text('Proqramlaşdırmanın') >> nth=0"
+    },
+    {
+     "highlight": {
+      "sel": "[data-card-id]:has-text('Proqramlaşdırmanın') >> nth=0",
+      "ms": 2000
+     }
+    },
+    {
+     "highlight": {
+      "sel": "[data-card-id]:has-text('Proqramlaşdırmanın') li.wl-line >> nth=0",
+      "ms": 3000
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "say": "Kartın altındakı «Plan sətirləri»ni açın və «Redaktə» basın. Əvvəlcə xanaların mənasına baxaq.",
+   "actions": [
+    {
+     "chapter": "1 · Xanaların mənası"
+    },
+    {
+     "click": {
+      "sel": "[data-card-id]:has-text('Proqramlaşdırmanın') [data-wl-card-rows-toggle]",
+      "ring": true
+     }
+    },
+    {
+     "wait": 800
+    },
+    {
+     "click": {
+      "sel": "[data-card-id]:has-text('Proqramlaşdırmanın') details button:has-text('Redaktə')",
+      "ring": true
+     }
+    },
+    {
+     "waitFor": ".wl-modal.show input[name=seminar_total]"
+    },
+    {
+     "wait": 1200
+    }
+   ]
+  },
+  {
+   "id": "counts",
+   "say": "«Qruplar» xanasında fənni keçən qrup var. Unudulan qrup da buradan əlavə olunur. «Tələbə sayı» qrupdakı tələbələrdir. «Birləşmə sayı» mühazirə axınlarının sayıdır: qrup mühazirəni bir axında dinləyir, ona görə bir. «Qrup/yarımqrup sayı» seminarın neçə ayrı qrupla keçdiyini göstərir: seminar bölünmürsə bir, iki yarımqrupa bölünürsə iki.",
+   "actions": [
+    {
+     "scrollInto": ".wl-modal.show .ems-multi-select__toggle"
+    },
+    {
+     "highlight": {
+      "sel": ".wl-modal.show .ems-multi-select__toggle",
+      "ms": 2600
+     }
+    },
+    {
+     "highlight": {
+      "sel": ".wl-modal.show label:has(input[name=student_count])",
+      "ms": 2200
+     }
+    },
+    {
+     "highlight": {
+      "sel": ".wl-modal.show label:has(input[name=union_count])",
+      "ms": 4200
+     }
+    },
+    {
+     "highlight": {
+      "sel": ".wl-modal.show label:has(input[name=subgroup_count])",
+      "ms": 5200
+     }
+    }
+   ]
+  },
+  {
+   "id": "plan",
+   "say": "Plan bir tələbənin bu fəaliyyət üzrə semestr saatıdır. Burada mühazirə də, seminar da on beş saatdır. Jurnalda plan əsas götürülür. Plan boşdursa, sistem cəmdən də hesablaya bilər. Cəmi əl ilə yazın. Hər axın və ya yarımqrup tam planı ayrıca keçirsə, həmin fəaliyyətin cəmi planla sayın hasilidir.",
+   "actions": [
+    {
+     "highlight": {
+      "sel": ".wl-modal.show label:has(input[name=lecture_plan])",
+      "ms": 2000
+     }
+    },
+    {
+     "highlight": {
+      "sel": ".wl-modal.show label:has(input[name=seminar_plan])",
+      "ms": 3500
+     }
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "highlight": {
+      "sel": ".wl-modal.show label:has(input[name=lecture_total])",
+      "ms": 3500
+     }
+    },
+    {
+     "highlight": {
+      "sel": ".wl-modal.show label:has(input[name=seminar_total])",
+      "ms": 4500
+     }
+    }
+   ]
+  },
+  {
+   "id": "hours",
+   "say": "Bu qrupda seminar bölünmür: on beş vur bir, on beş edir. Amma otuz yazılıb. «Seminar, cəmi» xanasını on beşə düzəldin.",
+   "actions": [
+    {
+     "chapter": "2 · Saat səhvi"
+    },
+    {
+     "scrollInto": ".wl-modal.show input[name=seminar_total]"
+    },
+    {
+     "highlight": {
+      "sel": ".wl-modal.show label:has(input[name=subgroup_count])",
+      "ms": 1800
+     }
+    },
+    {
+     "highlight": {
+      "sel": ".wl-modal.show input[name=seminar_total]",
+      "ms": 1500
+     }
+    },
+    {
+     "type": {
+      "sel": ".wl-modal.show input[name=seminar_total]",
+      "text": "15",
+      "delay": 150
+     }
+    },
+    {
+     "wait": 1500
+    }
+   ]
+  },
+  {
+   "id": "save",
+   "say": "«Yadda saxla» basın. Bölgü təsdiqləndiyi üçün səbəb soruşulur: səbəbi seçin, qısa izah yazın və düzəlişi qeyd edin. İndi kartda bölünməmiş saat qalmır.",
+   "actions": [
+    {
+     "click": {
+      "sel": ".wl-modal.show button:has-text('Yadda saxla')",
+      "ring": true
+     }
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "type": {
+      "sel": ".wl-modal.show textarea >> nth=-1",
+      "text": "Seminar cəmi səhv idi: 15 saat × 1 qrup = 15",
+      "delay": 20
+     },
+     "optional": true
+    },
+    {
+     "click": {
+      "sel": "button:has-text('Düzəlişi qeyd et') >> nth=-1",
+      "ring": true
+     },
+     "optional": true
+    },
+    {
+     "wait": 2000
+    },
+    {
+     "scrollInto": "[data-card-id]:has-text('Proqramlaşdırmanın') >> nth=0"
+    },
+    {
+     "highlight": {
+      "sel": "[data-card-id]:has-text('Proqramlaşdırmanın') >> nth=0",
+      "ms": 3000
+     }
+    },
+    {
+     "wait": 800
+    }
+   ]
+  },
+  {
+   "id": "newrow",
+   "say": "Yeni yük üçün ekrandakı Plan sətri əlavə et düyməsini basın. Cari interfeysdə bu düymə Sətir əlavə et adlanır. Fənni, semestri, qrupu və krediti tədris planına uyğun daxil edin. Laboratoriya qruplarını əvvəlcə Lab qrupları bölməsində yaradın. Kartdakı Bölüşdür ilə mövcud qruplara saat və müəllim verin.",
+   "actions": [
+    {
+     "chapter": "3 · Yeni plan sətri"
+    },
+    {
+     "scrollTop": true
+    },
+    {
+     "click": {
+      "sel": "[data-wl-open-row-modal]",
+      "ring": true
+     }
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "highlight": {
+      "sel": ".wl-modal.show .bootstrap-single-select >> nth=0",
+      "ms": 2500
+     },
+     "optional": true
+    },
+    {
+     "wait": 3000
+    },
+    {
+     "key": "Escape"
+    },
+    {
+     "wait": 800
+    },
+    {
+     "click": {
+      "sel": ".wl-modal.show button:has-text('Bağla')"
+     },
+     "optional": true
+    },
+    {
+     "wait": 600
+    },
+    {
+     "hover": {
+      "sel": "[data-wl-wiz-open] >> nth=0",
+      "ms": 2500
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "confirm",
+   "say": "Düzəlişlər bitəndə «Bölgünü təsdiqlə» basın. Hələ müəllimə verilməmiş saat qalıbsa, pəncərə bunu göstərir: ya əvvəlcə bölün, ya da saatların vakant qaldığını təsdiqləyin.",
+   "actions": [
+    {
+     "scrollTop": true
+    },
+    {
+     "hover": {
+      "sel": "[data-wl-open-confirm]",
+      "ms": 2500
+     }
+    },
+    {
+     "wait": 1500
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "say": "Plan tələbənin saatını, cəmi isə müəllimlərə ayrılan yükü göstərir. Tam seminar hər iki yarımqrupa ayrıca keçirilirsə, seminar cəmi ikiqat olur. İki müəllim eyni seminarın saatını paylaşırsa, bu saat bir dəfə sayılır.",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "Yük sətri",
+      "bullets": [
+       "Plan bir tələbənin semestr üzrə saatıdır.",
+       "Cəmi müəllimlərə bölünəcək saatdır. Onu ayrıca yazın.",
+       "Hər qrup tam planı ayrıca keçirsə, cəmi = plan × qrup sayı.",
+       "Eyni dərsin saatı iki müəllim arasında paylaşılırsa, bir dəfə sayılır.",
+       "Sonda «Bölgünü təsdiqlə» pəncərəsində qalan saatları yoxlayın."
+      ]
+     }
+    },
+    {
+     "wait": 12000
+    }
+   ]
+  }
+ ]
+}

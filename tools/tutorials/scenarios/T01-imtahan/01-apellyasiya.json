@@ -1,0 +1,193 @@
+{
+  "name": "T01-01-apellyasiya",
+  "section": "01 İmtahan və apellyasiya",
+  "order": "01.01",
+  "audience": "Tələbə üçün",
+  "title": "İmtahan nəticəsinə apellyasiya vermək",
+  "summary": "Tələbə kabinetində aralıq və ya yekun imtahanını seçin, etiraz etdiyiniz sualı əsaslandırın, müraciəti göndərin və statusunu izləyin.",
+  "user": "video.telebe1",
+  "start": "/accounts/profile/?section=my-appeals",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "steps": [
+    {
+      "id": "open",
+      "say": "Aralıq və ya yekun imtahanının nəticəsinə etirazınız varsa, kabinetdə «Apellyasiyalarım» bölməsini açın.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": ".sidebar-menu-link[data-section=my-appeals]",
+            "ms": 2900
+          }
+        },
+        {
+          "wait": 1600
+        },
+        {
+          "highlight": {
+            "sel": "[data-bs-target=\"#newAppealModal\"]",
+            "ms": 2500
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "exam",
+      "say": "«Yeni apellyasiya müraciəti» düyməsinə basın. Siyahıda imtahanın adını və müraciətin son tarixini yoxlayın.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-bs-target=\"#newAppealModal\"]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".appeal-eligible-item"
+        },
+        {
+          "highlight": {
+            "sel": ".appeal-eligible-item__meta",
+            "ms": 3500
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "pick",
+      "say": "Müvafiq imtahanın qarşısında «Apellyasiyaya ver» düyməsini basın. Kabinetdən sonradan müraciət edəndə sualın mətnini görəcəksiniz.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".appeal-eligible-item a",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-appeal-toggle]"
+        },
+        {
+          "highlight": {
+            "sel": ".appeal-question-stem",
+            "ms": 4900
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "reason",
+      "say": "Etiraz etdiyiniz sualın yanında «Apellyasiya et» seçimini aktivləşdirin. Bu nümunədə sualın şərti natamamdır.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-appeal-toggle]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-appeal-comment]"
+        },
+        {
+          "scrollInto": "[data-appeal-comment]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-appeal-comment]",
+            "ms": 2300
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "explain",
+      "say": "Səbəbi seçin və ən azı otuz simvolla izah edin. Burada hansı məlumatın çatışmadığını konkret yazırıq.",
+      "actions": [
+        {
+          "click": {
+            "sel": "select[data-appeal-type] + div button.dropdown-toggle",
+            "ring": true
+          }
+        },
+        {
+          "wait": 750
+        },
+        {
+          "click": {
+            "sel": "button.dropdown-item[data-value=\"unclear_question\"]",
+            "ring": true
+          }
+        },
+        {
+          "type": {
+            "sel": "[data-appeal-comment]",
+            "text": "Faylın həcmi və ötürmə sürəti verilmədiyi üçün müddəti hesablamaq mümkün deyil.",
+            "delay": 35
+          }
+        },
+        {
+          "highlight": {
+            "sel": "[data-appeal-comment]",
+            "ms": 2900
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "confirm",
+      "say": "Mətni yoxlayın və «Apellyasiyanı göndər» düyməsini basın. Açılan pəncərədə «Bəli, göndər» seçiminiz müraciəti təsdiqləyir.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-appeal-submit]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-appeal-confirm-submit]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-appeal-confirm-submit]",
+            "ms": 2200
+          }
+        },
+        {
+          "wait": 2600
+        },
+        {
+          "click": {
+            "sel": "[data-appeal-confirm-submit]",
+            "ring": true
+          }
+        }
+      ],
+      "gap": 0.55
+    },
+    {
+      "id": "status",
+      "say": "«Apellyasiyalarım» bölməsinə qayıdın. «Gözləyir» müraciətin qeydə alındığını bildirir. Qərarı da həmin müraciəti açaraq izləyə bilərsiniz.",
+      "actions": [
+        {
+          "goto": "/accounts/profile/?section=my-appeals"
+        },
+        {
+          "waitFor": ".appeal-row"
+        },
+        {
+          "highlight": {
+            "sel": ".appeal-row",
+            "ms": 4800
+          }
+        }
+      ],
+      "gap": 0.55
+    }
+  ],
+  "recordingNotes": "Demo tələbənin kabinetində müraciət pəncərəsi açıq aralıq/yekun imtahanı və ən azı bir cavablandırılmış sual olmalıdır. Çəkiliş bu sual üzrə yeni apellyasiya yaradır."
+}

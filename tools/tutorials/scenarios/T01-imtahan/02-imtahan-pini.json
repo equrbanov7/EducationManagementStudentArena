@@ -1,0 +1,145 @@
+{
+  "name": "T01-02-imtahan-pini",
+  "section": "01 İmtahan və apellyasiya",
+  "order": "01.02",
+  "title": "Midterm və final imtahanı üçün PIN-i tapmaq",
+  "summary": "Təyin edilmiş imtahanın kartını açın, fərdi PIN-i və giriş vaxtını yoxlayın. Zal rejimində midterm və final üzrə giriş qaydasını görün.",
+  "user": "video.telebe1",
+  "audience": "Tələbə üçün",
+  "start": "/accounts/profile/?section=assigned-exams",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "steps": [
+    {
+      "id": "cards",
+      "say": "Kabinetdə «Təyin olunmuş tapşırıqlar»ı açın. Midterm və ya final imtahanını adından tapın. Hər imtahanın öz fərdi giriş kodu olur.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": ".sidebar-menu-link[data-section=assigned-exams]",
+            "ms": 2000
+          }
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "highlight": {
+            "sel": ".ta-card:has-text(\"yekun imtahanı\")",
+            "ms": 3800
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "time",
+      "say": "Kartdakı «Gözləyir» statusu imtahan vaxtının hələ çatmadığını bildirir. Başlama və son tarixləri yoxlayın, sonra «Tapşırığı aç» düyməsinə basın.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": ".ta-card:has-text(\"yekun imtahanı\") .ta-card__dates",
+            "ms": 3400
+          }
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "click": {
+            "sel": ".ta-card:has-text(\"yekun imtahanı\") button",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#assignedExamFinalPin"
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "final",
+      "say": "Bu final imtahanının kodu «İmtahan PIN-i» sətrindədir. Göstərilən vaxtda imtahan zalının final giriş səhifəsinə öz istifadəçi adınızı və bu PIN-i yazırsınız.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": "#assignedExamFinalPin",
+            "ms": 3700
+          }
+        },
+        {
+          "wait": 2200
+        },
+        {
+          "highlight": {
+            "sel": "#assignedExamFinalNotice",
+            "ms": 4000
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "mid",
+      "say": "Midterm üçün pəncərəni bağlayın və müvafiq aralıq imtahanını açın. Bu nümunədə midterm də zalda keçirilir. Öz PIN-i və giriş qaydası bu pəncərədə göstərilir.",
+      "actions": [
+        {
+          "click": {
+            "sel": "#assignedExamInfoClose",
+            "ring": true
+          }
+        },
+        {
+          "click": {
+            "sel": ".ta-card:has-text(\"Riyaziyyat — aralıq imtahanı\") button",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "#assignedExamFinalPin"
+        },
+        {
+          "highlight": {
+            "sel": "#assignedExamFinalPin",
+            "ms": 2900
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "highlight": {
+            "sel": "#assignedExamFinalNotice",
+            "ms": 3700
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "missing",
+      "say": "Kod yerində xətt və ya nöqtələr görünərsə, altındakı izahı oxuyun. PIN görünmürsə, imtahan mərkəzinə müraciət edin. Hər dəfə məhz verəcəyiniz imtahanın kodunu götürün.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": "#assignedExamFinalPinHint",
+            "ms": 3300
+          }
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "highlight": {
+            "sel": "#assignedExamInfoExamName",
+            "ms": 2800
+          }
+        }
+      ],
+      "gap": 0.6
+    }
+  ],
+  "recordingNotes": "Zal rejimi aktivdir. Hər iki növdə gələcək imtahan və fərdi, yalnız sintetik demo istifadəçiyə aid PIN təyin olunub."
+}

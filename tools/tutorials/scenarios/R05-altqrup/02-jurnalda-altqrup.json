@@ -1,0 +1,267 @@
+{
+  "name": "R05-02-jurnalda-altqrup",
+  "section": "05 Alt qruplar",
+  "order": "05.02",
+  "audience": "RİM üçün",
+  "title": "Alt qrupu jurnalın içindən əlavə etmək və çıxarmaq",
+  "summary": "RİM üçün: jurnalda «Alt qrupdan tələbə əlavə et» — mənbə qrup, tələbə, sənəd və səbəb; tələbənin «Alt qrup» sətri; eyni pəncərədən «Çıxar» ilə jurnaldan çıxarmaq.",
+  "start": "/accounts/profile/",
+  "user": "video.rim",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "privacy": {
+    "selectors": [
+      ".jgs-ms__menu li",
+      ".jgs-ms__menu [role=option]",
+      ".jgs-ms__menu button"
+    ],
+    "allow": [
+      "Demo-24",
+      "Demoyeva",
+      "Seçin"
+    ]
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Alt qrup tələbəsini təkcə ayrıca bölmədən deyil, birbaşa jurnalın içindən də əlavə etmək və çıxarmaq olar. Bu videoda ikinci yolu göstərəcəyik.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "RİM üçün · Alt qruplar",
+            "title": "Alt qrup — jurnalın içindən",
+            "sub": "Elektron jurnal → «Alt qrupdan tələbə əlavə et»"
+          }
+        },
+        {
+          "wait": 9000
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "say": "Elektron jurnalda lazım olan qrupun jurnalını açın. Yuxarıda «Alt qrupdan tələbə əlavə et» düyməsi var.",
+      "actions": [
+        {
+          "goto": "/jurnal/e25c70d1-7532-4b9a-a460-2776b82d9fff/"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "highlight": {
+            "sel": "[data-jgs-open] >> nth=0",
+            "ms": 3000
+          }
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "group",
+      "say": "Düyməni basın. Əvvəlcə tələbənin öz qrupunu, yəni mənbə qrupu tapın, sonra həmin qrupun siyahısından tələbəni seçin. Jurnalda artıq olan tələbələr seçilə bilmir.",
+      "actions": [
+        {
+          "chapter": "1 · Əlavə etmək"
+        },
+        {
+          "click": {
+            "sel": "[data-jgs-open] >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "type": {
+            "sel": "[data-jgs-modal] .jgs-ms__search >> nth=0",
+            "text": "Demo-24 KM",
+            "delay": 80
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": "[data-jgs-modal] .jgs-ms__menu >> text=Demo-24 KM >> nth=0"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": "[data-jgs-modal] .jgs-ms__search >> nth=1"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": "[data-jgs-modal] .jgs-ms__menu >> text=Demoyeva >> nth=0"
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "id": "doc",
+      "say": "Təqdimat və ya sərəncamın faylını əlavə edin, səbəbi seçin və «Jurnala əlavə et» basın. Tələbə yalnız bu jurnalda görünəcək, öz qrupunun jurnalları dəyişmir.",
+      "actions": [
+        {
+          "scrollInto": "[data-jgs-document]"
+        },
+        {
+          "upload": {
+            "sel": "[data-jgs-document]",
+            "file": "jurnal-ekran.png"
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "type": {
+            "sel": "[data-jgs-reason]",
+            "text": "Akademik borc: dekanlığın təqdimatı ilə",
+            "delay": 20
+          },
+          "optional": true
+        },
+        {
+          "click": {
+            "sel": "[data-jgs-submit], [data-jgs-modal] .jgs-submit >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 3000
+        }
+      ]
+    },
+    {
+      "id": "row",
+      "say": "Tələbə jurnalın aşağısında «alt qrup» nişanı ilə çıxır. Müəllim ona da adi qaydada davamiyyət və bal yazır.",
+      "actions": [
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "scrollInto": "tr:has-text('Demoyeva') >> nth=0"
+        },
+        {
+          "highlight": {
+            "sel": "tr:has-text('Demoyeva') >> nth=0",
+            "ms": 3500
+          }
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "id": "remove",
+      "say": "Çıxarmaq üçün eyni pəncərəni açın. Aşağıda «Bu jurnala alt qrupdan əlavə olunanlar» siyahısı var. Tələbənin yanındakı «Çıxar» basın, çıxarma səbəbini seçin və təsdiqləyin. Qeydiyyat tarixçəyə keçir, silinmir.",
+      "actions": [
+        {
+          "chapter": "2 · Jurnaldan çıxarmaq"
+        },
+        {
+          "scrollTop": true
+        },
+        {
+          "click": {
+            "sel": "[data-jgs-open] >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "scrollInto": "[data-jgs-item]:has-text('Demoyeva') >> nth=0"
+        },
+        {
+          "highlight": {
+            "sel": "[data-jgs-item]:has-text('Demoyeva') >> nth=0",
+            "ms": 2500
+          }
+        },
+        {
+          "click": {
+            "sel": "[data-jgs-item]:has-text('Demoyeva') [data-jgs-remove] >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": "[data-jgs-remove-panel] .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Səhv əlavə')"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "type": {
+            "sel": "[data-jgs-remove-panel] input[type=text], [data-jgs-remove-panel] textarea >> nth=0",
+            "text": "Tələbə səhv jurnala əlavə olunmuşdu",
+            "delay": 20
+          },
+          "optional": true
+        },
+        {
+          "click": {
+            "sel": "[data-jgs-remove-confirm]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: jurnalda «Alt qrupdan tələbə əlavə et» ilə mənbə qrupu və tələbəni seçin, sənəd əlavə edib təsdiqləyin. Çıxarmaq üçün eyni pəncərədəki «Çıxar» düyməsini işlədin.",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Alt qrup — jurnaldan",
+            "bullets": [
+              "Jurnal → «Alt qrupdan tələbə əlavə et»",
+              "Mənbə qrup → tələbə",
+              "Sənəd + səbəb → «Jurnala əlavə et»",
+              "Tələbə «alt qrup» nişanı ilə görünür",
+              "Çıxarmaq: eyni pəncərə → «Çıxar»"
+            ]
+          }
+        },
+        {
+          "wait": 11000
+        }
+      ]
+    }
+  ]
+}

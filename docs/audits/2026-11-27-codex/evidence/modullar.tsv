@@ -1,0 +1,30 @@
+Modul	HTTP URL qeydi	Chrome naviqasiyasında fərqli URL qeydi	Sintetik HTTP izində fərqli URL qeydi	Django modeli	Şablon	Bu modulun test fayllarında təkrarsız keçən JUnit/pytest halları	Sayğacın hüdudu
+accounts	172	105	147	8	563	672	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+ai_assistant	8	7	1	1	0	3	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+announcements	37	30	19	3	22	64	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+appeals	15	9	12	6	17	90	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+applications	27	21	9	8	0	55	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+assignments	29	24	11	3	6	39	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+audit	9	9	2	1	10	21	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+blog	41	37	11	6	13	84	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+contact	8	8	1	1	4	2	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+courses	60	44	23	6	24	82	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+exams	239	144	152	33	186	496	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+hr_contracts	8	2	8	2	14	35	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+labs	52	41	18	6	23	92	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+legacy_import	0	0	0	6	0	9	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+live_exam	23	1	23	3	15	178	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+monitoring	14	0	14	2	0	34	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+notifications	28	21	10	3	0	84	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+organizations	63	57	21	8	0	122	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+projects	23	18	11	2	6	53	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+registrar	152	96	73	58	100	962	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+subject_folder	6	0	6	12	32	79	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+surveys	20	3	19	15	50	72	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+syllabus	0	0	0	5	0	174	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+task_submission_core	0	0	0	0	0	36	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+timetable	11	4	11	4	13	40	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+trial_exams	8	7	2	1	4	17	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+verification	4	2	4	1	2	50	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+workload	21	9	17	8	1	131	Birbaşa route-lar + Django admin modeli. Başqa modul üzərindən çağırılan xidmətlər ayrıca akademik və ya infrastruktur sübutunda görünə bilər.
+Django / core / config	44	39	10	0	0	0	Django, core, config və digər kök URL qeydləri.

@@ -1,0 +1,189 @@
+{
+  "name": "T05-01-transkript-sorgusu",
+  "section": "05 Arayış və transkript",
+  "order": "05.01",
+  "audience": "Tələbə üçün",
+  "user": "video.telebe1",
+  "title": "Transkript sorğusu göndərmək və cavab sənədini tapmaq",
+  "summary": "Tələbə transkript üçün rəsmi müraciəti göndərir, statusu və Tələbə Xidmətləri Mərkəzinin cavabına əlavə edilmiş sənədi yoxlayır. Arayış növünün harada seçildiyi də göstərilir.",
+  "start": "/accounts/profile/?section=my-results",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "steps": [
+    {
+      "id": "results",
+      "say": "Rəsmi transkript almaq üçün «Nəticələrim» bölməsində «Transkript sorğusu göndər» düyməsini basın. Sistem sizi yeni müraciətin formasına aparır.",
+      "actions": [
+        {
+          "scrollInto": "a:has-text(\"Transkript sorğusu göndər\")"
+        },
+        {
+          "highlight": {
+            "sel": "a:has-text(\"Transkript sorğusu göndər\")",
+            "ms": 2800,
+            "hold": 1600
+          }
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "click": {
+            "sel": "a:has-text(\"Transkript sorğusu göndər\")",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-apx-dialog=create] [data-apx-pick-kind=transkript]"
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "type",
+      "say": "Formada «Transkript sorğusu» artıq seçilib. Təhsil, hərbi və ya bank arayışı lazımdırsa, eyni siyahıdan «Arayış sorğusu»nu seçirsiniz. Bu nümunədə transkript istəyirik.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": "[data-apx-pick-kind=transkript]",
+            "ms": 2600,
+            "hold": 1600
+          }
+        },
+        {
+          "highlight": {
+            "sel": "[data-apx-pick-kind=arayis]",
+            "ms": 2800,
+            "hold": 1600
+          }
+        },
+        {
+          "wait": 1700
+        },
+        {
+          "highlight": {
+            "sel": "[data-apx-pick-kind=transkript]",
+            "ms": 2300,
+            "hold": 1600
+          }
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "send",
+      "say": "Mövzu və müraciətin mətnini yazın. Formanın altında sorğunun Tələbə Xidmətləri Mərkəzinə getdiyini yoxlayın. «Müraciəti göndər» düyməsini basın.",
+      "actions": [
+        {
+          "scrollInto": "#apx-subject"
+        },
+        {
+          "fill": {
+            "sel": "#apx-subject",
+            "text": "Akademik transkript üçün müraciət"
+          }
+        },
+        {
+          "fill": {
+            "sel": "#apx-body",
+            "text": "Təhsil müddətim üzrə rəsmi akademik transkriptin Azərbaycan dilində təqdim edilməsini xahiş edirəm."
+          }
+        },
+        {
+          "highlight": {
+            "sel": "[data-apx-route]",
+            "ms": 2300,
+            "hold": 1600
+          }
+        },
+        {
+          "wait": 1300
+        },
+        {
+          "click": {
+            "sel": "[data-apx-create-send]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-apx-detail-close]"
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "number",
+      "say": "Müraciətiniz qeydə alındı. Açılan kartda müraciətin nömrəsini, vəziyyətini və aid olduğu şöbəni görə bilərsiniz. Şöbə cavab verəndə həmin müraciətə qayıdın.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": ".apx-modal__head",
+            "ms": 2900,
+            "hold": 1600
+          }
+        },
+        {
+          "wait": 2400
+        },
+        {
+          "click": {
+            "sel": "[data-apx-detail-close]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-apx-stat=all]"
+        }
+      ],
+      "gap": 0.6
+    },
+    {
+      "id": "answer",
+      "say": "Cavablandırılmış müraciəti tapmaq üçün «Hamısı»nı seçin və öz müraciətinizi açın. Yazışmada şöbənin cavabı və təqdim etdiyi PDF sənədi görünür.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-apx-stat=all]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-apx-row]:has-text(\"Akademik transkript üçün müraciət\")"
+        },
+        {
+          "click": {
+            "sel": "[data-apx-row]:has-text(\"Akademik transkript üçün müraciət\")",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "[data-apx-thread]"
+        },
+        {
+          "scrollInto": "[data-apx-thread] a[href*=attachments]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-apx-thread] a[href*=attachments]",
+            "ms": 3200,
+            "hold": 1600
+          }
+        },
+        {
+          "wait": 1700
+        },
+        {
+          "highlight": {
+            "sel": "[data-apx-thread] :text(\"Rəsmi transkriptiniz\")",
+            "ms": 2400,
+            "hold": 1600
+          }
+        }
+      ],
+      "gap": 0.6
+    }
+  ],
+  "recordingNotes": "STUDENT_TRANSCRIPT_SELF_SERVICE=False şəraitində sintetik tələbə, Tələbə Xidmətləri Mərkəzi, kataloq və akademik qeyd. Rəsmi sorğu həqiqətən göndərilir; həmin sintetik təşkilatın səlahiyyətli əməkdaşı cavab mərhələsindən əvvəl «Transkripti hazırla və əlavə et» əməlini icra edib müraciəti həll edir. Yalnız demo məlumatları."
+}

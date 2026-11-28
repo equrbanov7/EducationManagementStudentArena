@@ -1,0 +1,334 @@
+{
+  "name": "R03-03-yuk-saati-jurnal-sillabus",
+  "section": "03 Dərs yükü",
+  "order": "03.03",
+  "audience": "RİM üçün",
+  "title": "Yük saatı jurnalda və sillabusda: əyani və qiyabi",
+  "summary": "Yükdə yazılan saatın müəllimin «Dərs yüküm» səhifəsində, elektron jurnalın başlığında (keçirilmiş / plan, qalan) və sillabusun həftəlik planında (1 sətir = 2 saat) görünməsi; eyni fənnin əyani 45 saat və qiyabi 25 saat qruplarında ayrı jurnal və ayrı sillabus.",
+  "start": "/accounts/profile/?section=my-workload",
+  "user": "video.muellim",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Dərs yükünə yazılan saat bir neçə yerdə görünür: müəllimin «Dərs yüküm» səhifəsində, elektron jurnalda və sillabusda. Bu videoda bunu göstərəcəyik. Eyni fənnin əyani və qiyabi qruplarda fərqli saatla necə ayrı qaldığını da görəcəyik.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "Dərs yükü · müəllim tərəfi",
+            "title": "Yük saatı jurnalda və sillabusda",
+            "sub": "«Dərs yüküm» → elektron jurnal → sillabus · əyani və qiyabi"
+          }
+        },
+        {
+          "wait": 14000
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "load",
+      "say": "Müəllim öz yükünü «Dərs yüküm» bölməsində görür. Bunlar «Yük bölgüsü»ndə ona verilən saatlardır. Diskret riyaziyyat iki qrupda keçilir. Əyani Demo-24 İT-də mühazirə on beş, seminar otuz, cəmi qırx beş saatdır. Qiyabi Demo-24 İT Q-da mühazirə on, seminar on beş, cəmi iyirmi beş saatdır. «Forma» sütunu bunu göstərir.",
+      "actions": [
+        {
+          "chapter": "1 · Dərs yüküm"
+        },
+        {
+          "waitFor": "[data-wlm-rows]"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "highlight": {
+            "sel": "[data-wlm-rows] tr:has-text('Diskret riyaziyyat'):has-text('Əyani') >> nth=0",
+            "ms": 4500
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "highlight": {
+            "sel": "[data-wlm-rows] tr:has-text('Diskret riyaziyyat'):has-text('Qiyabi') >> nth=0",
+            "ms": 4500
+          }
+        },
+        {
+          "wait": 800
+        },
+        {
+          "highlight": {
+            "sel": ".wlm-table th:has-text('Forma')",
+            "ms": 2000
+          },
+          "optional": true
+        },
+        {
+          "wait": 600
+        }
+      ]
+    },
+    {
+      "id": "journal",
+      "say": "Sətirdəki «Aç» jurnalı açır. Jurnalın başlığında həmin saatlar var: mühazirə sıfır bölü on beş, seminar sıfır bölü otuz. Dərs yazdıqca birinci rəqəm artır. Sağda keçirilmiş və qalan saat görünür. Saat bitəndə sistem artıq dərs yazmağa icazə vermir.",
+      "actions": [
+        {
+          "chapter": "2 · Elektron jurnal"
+        },
+        {
+          "highlight": {
+            "sel": "[data-wlm-rows] tr:has-text('Diskret riyaziyyat'):has-text('Əyani') >> nth=0 >> a:has-text('Aç')",
+            "ms": 1600
+          },
+          "optional": true
+        },
+        {
+          "goto": "/jurnal/a182dfdc-5c2b-4034-9c67-d86c070988bc/"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-teach-kind--lecture",
+            "ms": 2600
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-teach-kind--seminar",
+            "ms": 2600
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-teach-total",
+            "ms": 3200
+          }
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "syllabus",
+      "say": "Sillabus da saatı yükdən götürür. «Sillabus yarat» basın və «Həftəlik mövzular» bölməsinə keçin. Yuxarıda mühazirə on beş bölü on beş, seminar otuz bölü otuz yazılıb. Bir sətir bir dərs, yəni iki saatdır. Otuz saat seminar üçün on beş sətir var.",
+      "actions": [
+        {
+          "chapter": "3 · Sillabus"
+        },
+        {
+          "click": {
+            "sel": "[data-jd-syl-cta]",
+            "ring": true
+          }
+        },
+        {
+          "click": "[data-jd-syl-reuse-no]",
+          "optional": true
+        },
+        {
+          "waitFor": "[data-syllabus-editor]"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "scrollInto": ".syl-step[data-syl-step=week]"
+        },
+        {
+          "click": {
+            "sel": ".syl-step[data-syl-step=week]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "scrollInto": "[data-syl-hours]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-syl-hours]",
+            "ms": 3500
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "scrollInto": "tr[data-syl-week-row] >> nth=-1"
+        },
+        {
+          "highlight": {
+            "sel": "tr[data-syl-week-row] >> nth=-1",
+            "ms": 2200
+          }
+        },
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "id": "qjournal",
+      "say": "İndi qiyabi jurnalı açaq. Burada saat azdır: mühazirə on, seminar on beş, cəmi iyirmi beş saat.",
+      "actions": [
+        {
+          "chapter": "4 · Qiyabi"
+        },
+        {
+          "goto": "/jurnal/df6754a1-16f7-4ae1-b9c4-8da0ff9d69ab/"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-teach-kind--lecture",
+            "ms": 2000
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-teach-kind--seminar",
+            "ms": 2000
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".jd2-teach-total",
+            "ms": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "prompt",
+      "say": "«Sillabus yarat» basanda sistem əyani qrup üçün yazdığınız sillabusu dəyişmədən tətbiq etməyi təklif edə bilər. Saatlar fərqlidirsə, bunu etməyin. Əks halda qiyabi jurnal qırx beş saatlıq planı götürər, birində etdiyiniz dəyişiklik o birinə də düşər. «Xeyr, yeni sillabus yarat» seçin.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-jd-syl-cta]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "highlight": {
+            "sel": "[data-jd-syl-reuse] .jd2-sylreuse__sources",
+            "ms": 4000
+          },
+          "optional": true
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "click": {
+            "sel": "[data-jd-syl-reuse-no]",
+            "ring": true
+          },
+          "optional": true
+        },
+        {
+          "waitFor": "[data-syllabus-editor]"
+        },
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "id": "qweek",
+      "say": "Qiyabi sillabus ayrıcadır. Yuxarıdakı qeyd də bunu xatırladır: saatlar fərqlidirsə, köhnə sillabusu kopyalayıb bu qrupun saatına uyğunlaşdırmaq olar. «Həftəlik mövzular»da mühazirə on bölü on, seminar on beş bölü on beşdir və cəmi səkkiz sətir var. Yəni mövzu sayı da azdır. Əyani sillabusu dəyişsəniz, bu sillabus dəyişmir.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": ":text('Bu fənnin bu semestr üçün artıq sillabusu var') >> nth=0",
+            "ms": 4500
+          },
+          "optional": true
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "scrollInto": ".syl-step[data-syl-step=week]"
+        },
+        {
+          "click": {
+            "sel": ".syl-step[data-syl-step=week]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "scrollInto": "[data-syl-hours]"
+        },
+        {
+          "highlight": {
+            "sel": "[data-syl-hours]",
+            "ms": 3500
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "scrollInto": "tr[data-syl-week-row] >> nth=-1"
+        },
+        {
+          "highlight": {
+            "sel": "tr[data-syl-week-row] >> nth=-1",
+            "ms": 2500
+          }
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: yükdə verilən saat «Dərs yüküm»də, jurnalın başlığında və sillabusun həftəlik planında görünür. Əyani və qiyabi qrupun jurnalı da, sillabusu da ayrıdır. Saatlar fərqlidirsə, hər qrup üçün öz sillabusunu yaradın.",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Yük saatı hara düşür",
+            "bullets": [
+              "«Dərs yüküm» — bölgüdə sizə verilən saat",
+              "Jurnal başlığı: keçirilmiş / plan saat və qalan saat",
+              "Sillabus: 1 sətir = 1 dərs = 2 saat",
+              "Əyani və qiyabi — ayrı jurnal, ayrı sillabus",
+              "Saat fərqlidirsə: «Xeyr, yeni sillabus yarat»"
+            ]
+          }
+        },
+        {
+          "wait": 12000
+        }
+      ]
+    }
+  ]
+}

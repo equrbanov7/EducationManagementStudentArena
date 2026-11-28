@@ -1,0 +1,229 @@
+{
+ "name": "TY00-00-tyutor-icmal",
+ "section": "00 Tyutor və proqram koordinatoru",
+ "order": "00.01",
+ "audience": "Tyutor üçün",
+ "title": "Tyutor kabineti",
+ "summary": "Tyutor və proqram koordinatoru üçün: qruplar və starosta, jurnalda tələbə siyahısı, cədvəl idarəetməsi, fənn təhvili, lab və xarici dil səviyyə qrupları, yük vizası, 25% müraciətləri, tələbə reyestri və analitika.",
+ "start": "/accounts/profile/",
+ "user": "video.tyutor",
+ "hide": [
+  "#ai-fab",
+  "#ai-bot-btn"
+ ],
+ "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+ "privacy": {
+  "selectors": [
+   "tbody tr"
+  ],
+  "allow": [
+   "video.",
+   "Demo",
+   "Leyla Həsənova",
+   "Həsənova Leyla",
+   "Samir Quliyev",
+   "Quliyev Samir",
+   "Həsənli Tural",
+   "Məmmədova Aysel",
+   "Quliyeva Nərmin",
+   "Rahimov",
+   "İsmayılova Günay",
+   "Əliyev Murad",
+   "Seçin",
+   "Hamısı",
+   "Demo",
+   "Sevda Demoyeva",
+   "2026/2027",
+   "Payız"
+  ]
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "say": "[warmly] Salam! Bu videoda tyutorun və proqram koordinatorunun kabinetini göstərəcəyik. Hər iki rolun ekranı eynidir: ixtisasın qrupları, jurnalları, cədvəli və tələbələri.",
+   "actions": [
+    {
+     "card": {
+      "kicker": "Tyutor və proqram koordinatoru üçün · Rol icmalı",
+      "title": "Tyutor kabineti",
+      "sub": "İxtisasın qrupları, jurnalları və tələbələri",
+      "toc": [
+       "Qrupların tələbə siyahısı və starosta",
+       "Jurnalda tələbə siyahısına nəzarət",
+       "Dərs cədvəlini qurmaq",
+       "Lab və dil səviyyə qrupları",
+       "Yük vizası — irad bildirmək",
+       "25% müraciətləri",
+       "Tələbə reyestri və analitika"
+      ],
+      "tocTitle": "Əsas məsuliyyətlər"
+     }
+    },
+    {
+     "wait": 15000
+    },
+    {
+     "card": null
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "say": "Ana səhifədə ixtisasınızın qısa vəziyyəti və müraciətlər görünür. Tyutora müraciətlər, məsələn cədvəl şikayətləri, birbaşa gəlir.",
+   "actions": [
+    {
+     "chapter": "1 · Ana səhifə"
+    },
+    {
+     "nav": "dashboard"
+    }
+   ]
+  },
+  {
+   "id": "groups",
+   "say": "«Qruplar» bölməsində ixtisasınızın qruplarını görürsünüz. «Tələbələr» düyməsi siyahını açır: tələbə əlavə edir, starosta təyin edir və qrupu alt qruplara bölürsünüz. Dondurma, bərpa və xaric etmə isə dekanlığın və Tələbə xidmətlərinin işidir.",
+   "actions": [
+    {
+     "chapter": "2 · Qruplar"
+    },
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "groups-registry"
+     }
+    }
+   ]
+  },
+  {
+   "id": "journal",
+   "say": "«Elektron jurnal»da ixtisasın jurnallarına baxırsınız və tələbə siyahısına nəzarət edirsiniz: alt qrupdan tələbə əlavə etmək və tələbəni fəndən azad etmək burada da var.",
+   "actions": [
+    {
+     "goto": "/jurnal/"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "wait": 2000
+    },
+    {
+     "goto": "/accounts/profile/?section=dashboard"
+    },
+    {
+     "wait": 1200
+    }
+   ]
+  },
+  {
+   "id": "sched",
+   "say": "«Cədvəl idarəetməsi»ndə qrupların həftəlik cədvəlini qurursunuz: boş xanaya dərs qoyulur, dərs sürüşdürülüb köçürülür, toqquşma əvvəlcədən göstərilir.",
+   "actions": [
+    {
+     "chapter": "3 · Cədvəl və təhvil"
+    },
+    {
+     "nav": {
+      "group": "Dərs və cədvəl",
+      "section": "schedule-manage"
+     }
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "say": "«Fənn təhvili» ilə fənnin jurnalı başqa müəllimə verilir; yazılmış ballar silinmir.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Dərs və cədvəl",
+      "section": "teaching-handover"
+     }
+    }
+   ]
+  },
+  {
+   "id": "labs",
+   "say": "«Lab qrupları»nda laboratoriya jurnalları Lab-1, Lab-2 kimi bölünür. «Xarici dil səviyyə qrupları» isə müxtəlif qrupların tələbələrini dil səviyyəsinə görə bir jurnalda toplayır.",
+   "actions": [
+    {
+     "chapter": "4 · Lab və səviyyə qrupları"
+    },
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "lab-groups"
+     }
+    }
+   ]
+  },
+  {
+   "id": "visa",
+   "say": "«Yük vizası»nda kafedraların yük bölgüsünə baxırsınız və səhv görsəniz «İrad bildir» ilə qeyd yazırsınız.",
+   "actions": [
+    {
+     "chapter": "5 · Yük vizası"
+    },
+    {
+     "nav": {
+      "group": "Dərs yükü",
+      "section": "workload-visa"
+     }
+    }
+   ]
+  },
+  {
+   "id": "retake",
+   "say": "«25% müraciətləri»ndə ixtisasınızın tələbələrinin təkrar imtahan müraciətlərini izləyirsiniz.",
+   "actions": [
+    {
+     "nav": {
+      "group": "Tədris şöbəsi",
+      "section": "retake-desk"
+     }
+    }
+   ]
+  },
+  {
+   "id": "registry",
+   "say": "«Tələbə reyestri» və «Akademik qeydlər» tələbənin kartını, qiymətlərini və hərəkət tarixçəsini göstərir. «Akademik analitika» isə davamiyyət və nəticələri qrafiklə verir.",
+   "actions": [
+    {
+     "chapter": "6 · Tələbələr"
+    },
+    {
+     "nav": {
+      "group": "Tələbə və heyət",
+      "section": "student-registry"
+     }
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "say": "Bu qədər! Qruplar, lab qrupları və cədvəl üçün ətraflı videolar da kitabxanadadır. Uğurlar!",
+   "actions": [
+    {
+     "chapter": ""
+    },
+    {
+     "card": {
+      "kicker": "Xülasə",
+      "title": "Tyutor kabineti",
+      "bullets": [
+       "Qruplar — tələbə, starosta, alt qrup",
+       "Jurnalda tələbə siyahısı",
+       "Cədvəl idarəetməsi",
+       "Lab və dil səviyyə qrupları",
+       "Yük vizası",
+       "Dondurma və xaric — dekanlıq / Tələbə xidmətləri"
+      ]
+     }
+    },
+    {
+     "wait": 8000
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,495 @@
+{
+  "name": "04-02-canli-imtahan",
+  "section": "04 Quiz və canlı imtahan",
+  "order": "04.02",
+  "audience": "Müəllim üçün",
+  "title": "Canlı imtahan: auditoriyada PIN ilə test",
+  "summary": "Müəllim üçün: aktiv test imtahanından canlı sessiya açmaq, ünvan/PIN/QR ilə tələbələrin telefondan qoşulması, sual vaxtı və rejimlər, sualların gedişi, düzgün cavab statistikası, yekun nəticələr və ətraflı hesabat.",
+  "start": "/accounts/profile/?section=my-exams",
+  "user": "video.muellim",
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn",
+    ".debug-btn"
+  ],
+  "css": "#__tut_chapter{top:auto!important;bottom:22px!important;left:22px!important;right:auto!important}",
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Canlı imtahan testi auditoriyada oyun kimi keçirməyə imkan verir: suallar proyektorda görünür, tələbələr telefonla cavab verir, nəticə dərhal çıxır. Bu videoda canlı imtahanın necə keçirildiyini göstərəcəyik.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "Müəllim üçün · Canlı imtahan",
+            "title": "Auditoriyada PIN ilə canlı test",
+            "sub": "«İmtahanlarım» → imtahan → «Canlı sessiya»"
+          }
+        },
+        {
+          "wait": 12500
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "say": "Canlı imtahan aktiv test imtahanından başladılır. «İmtahanlarım»da imtahanı açın və «Canlı sessiya» kartında «Canlı imtahanı başlat» basın.",
+      "actions": [
+        {
+          "click": {
+            "sel": ":text('Diskret riyaziyyat — Canlı test') >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ".ted-live"
+        },
+        {
+          "scrollInto": ".ted-live"
+        },
+        {
+          "highlight": {
+            "sel": ".ted-live",
+            "ms": 2500
+          }
+        },
+        {
+          "click": {
+            "sel": "[data-live-start-trigger]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": ":text('Hələ heç kim qoşulmayıb')"
+        },
+        {
+          "livePin": true
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "lobby",
+      "say": "Proyektorda qoşulma ekranı açılır. Tələbələr telefonda ems.wcu.edu.az/live ünvanını açıb bu PIN-i yazır, ya da QR kodu skan edir. Sonra adını yazıb oyuna qoşulur. Hesaba giriş tələb olunmur.",
+      "actions": [
+        {
+          "chapter": "1 · Qoşulma"
+        },
+        {
+          "highlight": {
+            "sel": ":text('ems.wcu.edu.az/live') >> nth=0",
+            "ms": 2800
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "highlight": {
+            "sel": ":text('Oyun PIN') >> nth=0",
+            "ms": 2800
+          },
+          "optional": true
+        },
+        {
+          "wait": 900
+        },
+        {
+          "highlight": {
+            "sel": ".hx-qr",
+            "ms": 2500
+          }
+        },
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "id": "join",
+      "say": "Qoşulan hər tələbənin adı ekranda görünür, tələbə isə telefonda gözləmə otağındadır. Səhv qoşulan adı silmək olar.",
+      "actions": [
+        {
+          "players": {
+            "join": [
+              "Aysel",
+              "Tural",
+              "Nərmin",
+              "Kənan"
+            ],
+            "gap": 1100
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "phone": {
+            "player": 0,
+            "title": "Tələbənin telefonu"
+          }
+        },
+        {
+          "wait": 4500
+        },
+        {
+          "phone": null
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "say": "Başlamazdan əvvəl hər sual üçün vaxtı seçə bilərsiniz. Kilid düyməsi yeni qoşulmaları bağlayır. Bomba və ikiqat xal rejimləri isə istəyə görədir, oyunu daha maraqlı edir.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": "[data-time-toggle]",
+            "ms": 2500
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "highlight": {
+            "sel": ".host-quick-action.hx-btn--glass >> nth=0",
+            "ms": 2300
+          },
+          "optional": true
+        },
+        {
+          "wait": 900
+        },
+        {
+          "highlight": {
+            "sel": ".hx-power--bomb",
+            "ms": 2000
+          }
+        },
+        {
+          "highlight": {
+            "sel": ".hx-power--double",
+            "ms": 2000
+          }
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "say": "Hamı qoşulanda «Başla» basın. Sual proyektorda görünür, variantlar isə hər tələbənin telefonunda çıxır.",
+      "actions": [
+        {
+          "chapter": "2 · Suallar"
+        },
+        {
+          "click": {
+            "sel": ".host-quick-action:has-text('Başla')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "click": ".host-quick-action:has-text('Keç')",
+          "optional": true
+        },
+        {
+          "waitFor": ":text('Sual 1 / 5')"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "phone": {
+            "player": 0,
+            "title": "Tələbənin telefonu",
+            "side": "left"
+          }
+        },
+        {
+          "wait": 3500
+        },
+        {
+          "phone": null
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "say": "Tələbələr cavabı telefonda basır, sağda neçə nəfərin cavab verdiyi görünür. Hamı cavab verəndə və ya vaxt bitəndə düzgün cavab və statistika açılır: kim hansı variantı seçib və ən sürətli kim olub.",
+      "actions": [
+        {
+          "players": {
+            "answer": [
+              1,
+              1,
+              0,
+              1
+            ],
+            "correct": [
+              "8",
+              "p doğru, q yalan",
+              "10",
+              "6",
+              "¬p ∨ ¬q"
+            ],
+            "gap": 1300,
+            "q": 1
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "phone": {
+            "player": 0,
+            "title": "Tələbənin telefonu",
+            "side": "left"
+          }
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "phone": null
+        },
+        {
+          "highlight": {
+            "sel": ":text('düzgün cavab') >> nth=0",
+            "ms": 2200
+          },
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "say": "Bir neçə saniyədən sonra növbəti sual özü gəlir. İstəsəniz, tənzimləmələrdə avtomatik keçidi söndürüb «Növbəti» düyməsi ilə özünüz idarə edə bilərsiniz. Xal həm düzgünlüyə, həm də sürətə görə verilir: tez cavab verən daha çox xal alır.",
+      "actions": [
+        {
+          "click": ".host-quick-action:has-text('Keç')",
+          "optional": true
+        },
+        {
+          "players": {
+            "answer": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "correct": [
+              "8",
+              "p doğru, q yalan",
+              "10",
+              "6",
+              "¬p ∨ ¬q"
+            ],
+            "q": 2,
+            "gap": 900
+          }
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "highlight": {
+            "sel": ".host-quick-action >> nth=-1",
+            "ms": 2000
+          },
+          "optional": true
+        },
+        {
+          "click": ".host-quick-action:has-text('Keç')",
+          "optional": true
+        },
+        {
+          "players": {
+            "answer": [
+              1,
+              1,
+              1,
+              0
+            ],
+            "correct": [
+              "8",
+              "p doğru, q yalan",
+              "10",
+              "6",
+              "¬p ∨ ¬q"
+            ],
+            "q": 3,
+            "gap": 600
+          }
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "click": ".host-quick-action:has-text('Keç')",
+          "optional": true
+        },
+        {
+          "players": {
+            "answer": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "correct": [
+              "8",
+              "p doğru, q yalan",
+              "10",
+              "6",
+              "¬p ∨ ¬q"
+            ],
+            "q": 4,
+            "gap": 600
+          }
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "click": ".host-quick-action:has-text('Keç')",
+          "optional": true
+        },
+        {
+          "players": {
+            "answer": [
+              1,
+              0,
+              0,
+              1
+            ],
+            "correct": [
+              "8",
+              "p doğru, q yalan",
+              "10",
+              "6",
+              "¬p ∨ ¬q"
+            ],
+            "q": 5,
+            "gap": 600
+          }
+        },
+        {
+          "wait": 1800
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "say": "Son sualdan sonra yekun nəticələr çıxır: yer, düzgün cavab sayı və xal. Hər tələbə də telefonunda öz yerini və statistikasını görür.",
+      "actions": [
+        {
+          "chapter": "3 · Nəticələr"
+        },
+        {
+          "waitFor": ":text('Yekun nəticələr')",
+          "timeout": 40000
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "phone": {
+            "player": 0,
+            "title": "Tələbənin telefonu"
+          }
+        },
+        {
+          "wait": 4500
+        },
+        {
+          "phone": null
+        }
+      ]
+    },
+    {
+      "id": "details",
+      "say": "«Ətraflı nəticələr» sessiya statistikasını açır: iştirakçı balları, hər sualın düzgünlük faizi və hər tələbənin cavabları. «CSV-yə ixrac» ilə cədvəl kimi yükləyə bilərsiniz. Keçirilmiş sessiyaların hamısı «Bütün sessiyalar»da saxlanılır.",
+      "actions": [
+        {
+          "highlight": {
+            "sel": ":text('Ətraflı nəticələr') >> nth=0",
+            "ms": 1800
+          }
+        },
+        {
+          "goto": "/live/results/diskret-riyaziyyat-canl-test-KIYMi9/{{pin}}/"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "highlight": {
+            "sel": ":text('Ümumi dəqiqlik') >> nth=0",
+            "ms": 2200
+          },
+          "optional": true
+        },
+        {
+          "scroll": {
+            "dy": 380
+          }
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "scrollTop": true
+        },
+        {
+          "highlight": {
+            "sel": ":text('CSV-yə ixrac') >> nth=0",
+            "ms": 2200
+          }
+        },
+        {
+          "highlight": {
+            "sel": ":text('Bütün sessiyalar') >> nth=0",
+            "ms": 2000
+          }
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: aktiv test imtahanında «Canlı imtahanı başlat» basın, tələbələr ünvan və PIN ilə telefondan qoşulur. «Başla» ilə sualları keçin, sonda yekun və ətraflı nəticələrə baxın.",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Canlı imtahan",
+            "bullets": [
+              "İmtahan aktiv və test növündə olmalıdır",
+              "«Canlı sessiya» → «Canlı imtahanı başlat»",
+              "Tələbə: ems.wcu.edu.az/live → PIN → ad",
+              "«Başla» → sual → statistika → «Növbəti»",
+              "Yekun nəticələr + «Ətraflı nəticələr» (yükləmə)"
+            ]
+          }
+        },
+        {
+          "wait": 12000
+        }
+      ]
+    }
+  ]
+}

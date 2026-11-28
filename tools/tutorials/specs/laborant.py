@@ -1,0 +1,112 @@
+META = dict(
+    name="L00-00-laborant-icmal",
+    dir="L00-laborant",
+    file="00-laborant-icmal.json",
+    section="00 Laborant",
+    order="00.01",
+    audience="Laborant üçün",
+    user="video.laborant",
+    kicker="Laborant üçün · Rol icmalı",
+    title="Laborant kabineti",
+    sub="Kafedranın gündəlik işi: yük, müraciət, keçilmiş dərslər, lab qrupları",
+    summary="Kafedra laborantı üçün: ana səhifə, kafedra müraciətləri, keçilmiş dərslər, dərs yükü mərkəzi və yük bölgüsü, lab qrupları, kafedra materialları, sillabuslar, öz jurnalı və imtahan bölmələri.",
+    toc=[
+        "Kafedranın yük bölgüsünü aparmaq",
+        "Kafedra müraciətlərinə cavab vermək",
+        "Müəllimlərin keçilmiş dərslərini izləmək",
+        "Lab qruplarını bölmək",
+        "Kafedra materiallarına və sillabuslara baxmaq",
+        "Öz dərsi varsa — jurnal yazmaq",
+    ],
+    intro_say="[warmly] Salam! Bu videoda kafedra laborantının kabinetini göstərəcəyik. Laborant kafedranın gündəlik işini aparır: yük bölgüsünü doldurur, kafedraya gələn müraciətlərə cavab verir, müəllimlərin dərs yazmasını izləyir və lab qruplarını bölür.",
+    intro_ms=15000,
+    outro_say="Bu qədər! Yük bölgüsü və lab qrupları üçün ətraflı videolar da kitabxanadadır. Uğurlar!",
+    summary_bullets=[
+        "Yük bölgüsü — kafedra müdiri ilə birlikdə",
+        "Müraciətlər — kafedraya gələnlərə cavab",
+        "Keçilmiş dərslər — kim yazmır",
+        "Lab qrupları — Lab-1, Lab-2",
+        "Kafedra materialları — oxu",
+    ],
+    allow=[
+        "Demo kafedrası",
+        "Gülnar Demoyeva",
+        "Verilənlərin strukturu",
+        "Kompüter arxitekturası",
+        "Rəqəmli elektronika",
+        "Diskret riyaziyyat",
+        "Programlaşdırmanın",
+        "Proqramlaşdırmanın",
+    ],
+)
+STEPS = [
+    dict(
+        id="home",
+        chapter="1 · Ana səhifə və müraciətlər",
+        nav="dashboard",
+        say="Ana səhifədə gündəlik kartlar var. Sol menyuda laborantın bütün bölmələri görünür: müraciətlər, cədvəl, jurnal, yük, sillabus və lab qrupları.",
+    ),
+    dict(
+        id="apps",
+        nav="applications",
+        say="Kafedraya göndərilən müraciətləri laborant da görür və cavablandırır: məsələn, müəllimin yük, jurnal və ya cədvəl sualı. «Mənə gələnlər» siyahısında müraciəti açın, cavab yazın və lazım olsa kafedra müdirinə yönləndirin.",
+        extra=[{"hover": {"sel": "text=Mənə gələnlər", "ms": 2000}, "optional": True}],
+    ),
+    dict(
+        id="log",
+        chapter="2 · Keçilmiş dərslər",
+        nav="lessons-log",
+        say="«Keçilmiş dərslər»də kafedranız üzrə müəllimi, qrupu və dərsin nə vaxt yazıldığını görə bilərsiniz. Sarı xəbərdarlıq cədvəldə olan, jurnala yazılmamış dərsləri göstərir. «Hesabatı yüklə» düyməsi ilə siyahını CSV formatında endirin.",
+        extra=[
+            {
+                "hover": {"sel": "button:has-text('Hesabatı yüklə'), a:has-text('Hesabatı yüklə')", "ms": 2000},
+                "optional": True,
+            }
+        ],
+    ),
+    dict(
+        id="wlcenter",
+        chapter="3 · Dərs yükü",
+        nav={"group": "Dərs yükü", "section": "workload-center"},
+        say="«Dərs yükü mərkəzi»ndə kafedranın illik tapşırığı və onun vəziyyəti görünür.",
+    ),
+    dict(
+        id="wldist",
+        nav={"group": "Dərs yükü", "section": "workload-distribution"},
+        say="«Yük bölgüsü»ndə laborant öz kafedrasının yükünü görür və redaktə edir: hər fənn kartında mühazirə, seminar və laboratoriya üçün plan, bölünmüş saat və qalıq var. Müəllimi seçib saatı yazırsınız, sağda müəllimin norması görünür. Bölgünü sonda kafedra müdiri təsdiqləyir.",
+        extra=[{"scroll": 350}, {"wait": 2500}, {"scrollTop": True}],
+    ),
+    dict(
+        id="labs",
+        chapter="4 · Lab qrupları",
+        nav="lab-groups",
+        say="«Lab qrupları»nda laboratoriya saatı olan jurnalları Lab-1, Lab-2 kimi qruplara bölürsünüz: jurnalı seçin, qrupları yaradın və tələbələri seçib köçürün. Mühazirə və seminar bütün qrupla qalır.",
+        extra=[{"click": {"sel": "text=Rəqəmli elektronika >> nth=0", "ring": True}, "optional": True}, {"wait": 2500}],
+    ),
+    dict(
+        id="materials",
+        chapter="5 · Sillabus və materiallar",
+        nav="unit-subject-folders",
+        say="«Kafedra materialları» kafedra müəllimlərinin fənn qovluqlarına baxışdır: dərs materialları və tapşırıqlar. Burada yalnız baxırsınız, dəyişiklik etmirsiniz.",
+    ),
+    dict(
+        id="syl",
+        nav="syllabus-list",
+        say="«Sillabuslar»da kafedranın fənlərinin sillabuslarını və vəziyyətini görürsünüz: hansı fənnin sillabusu yoxdur, hansı qaralamadadır.",
+    ),
+    dict(
+        id="own",
+        chapter="6 · Öz dərsləri",
+        extra=[
+            {"openGroup": "Dərs və cədvəl"},
+            {"highlight": {"sel": ".sidebar-menu-link[data-section=my-schedule]", "ms": 2000}, "optional": True},
+            {
+                "highlight": {"sel": ".sidebar a[href='/jurnal/'], aside a[href='/jurnal/'] >> nth=0", "ms": 2000},
+                "optional": True,
+            },
+            {"openGroup": "Dərs yükü"},
+            {"highlight": {"sel": ".sidebar-menu-link[data-section=my-workload]", "ms": 2000}, "optional": True},
+        ],
+        say="Laborantın öz dərsi varsa, müəllim kimi işləyir: «Dərs cədvəli», «Elektron jurnal», «Dərs yüküm» və imtahan bölmələri eynidir. Bunların ətraflı izahı müəllim videosundadır.",
+    ),
+]

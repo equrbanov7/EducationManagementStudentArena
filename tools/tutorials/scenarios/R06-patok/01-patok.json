@@ -1,0 +1,354 @@
+{
+  "name": "R06-01-patok",
+  "section": "06 Patok və axınlar",
+  "order": "06.01",
+  "audience": "RİM üçün",
+  "title": "Patok qurmaq: qrupları bir mühazirə axınına salmaq",
+  "summary": "RİM üçün: «Axınları dəyiş» pəncərəsi, «Hamısı bir axında» və «Hər qrup ayrıca», mühazirəçi, patokun müəllim yükünə bir dəfə yazılması, bölgünün təsdiqi və hər qrupda ayrıca jurnal.",
+  "start": "/accounts/profile/",
+  "user": "video.rim",
+  "users": [
+    "video.muellim"
+  ],
+  "hide": [
+    "#ai-fab",
+    "#ai-bot-btn"
+  ],
+  "css": "#__tut_chapter{top:86px!important;bottom:auto!important}",
+  "privacy": {
+    "selectors": [
+      ".bootstrap-single-select__menu--searchable .bootstrap-single-select__option"
+    ],
+    "allow": [
+      "Həsənova Leyla",
+      "Leyla Həsənova",
+      "Quliyev Samir",
+      "Demo",
+      "Vakant",
+      "Hamısı",
+      "Seçin"
+    ]
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "say": "[warmly] Salam! Patok, yəni axın, mühazirəni eyni vaxtda birlikdə dinləyən qruplardır. Bu videoda patokun necə qurulduğunu və bunun yükə və jurnala necə təsir etdiyini göstərəcəyik.",
+      "actions": [
+        {
+          "card": {
+            "kicker": "RİM üçün · Patok",
+            "title": "Qrupları bir mühazirə axınına salmaq",
+            "sub": "«Yük bölgüsü» → fənn kartı → «Axınları dəyiş»"
+          }
+        },
+        {
+          "wait": 10000
+        },
+        {
+          "card": null
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "say": "«Yük bölgüsü»ndə kafedranı seçin. Bu fənn iki qrupda keçilir və hər qrupun öz sətri var. Hələlik heç biri bölünməyib.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".sidebar-group summary:has-text('Dərs yükü')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": {
+            "sel": ".sidebar-menu-link[data-section=workload-distribution]",
+            "ring": true
+          }
+        },
+        {
+          "waitFor": "select[name=chair]"
+        },
+        {
+          "click": ".bootstrap-single-select:has(select[name=chair]) .bootstrap-single-select__toggle"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "type": {
+            "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+            "text": "Demo",
+            "delay": 80
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Demo kafedrası')"
+        },
+        {
+          "waitFor": "[data-wl-kind-open]"
+        },
+        {
+          "scrollInto": "[data-card-id]:has-text('Diskret riyaziyyat') >> nth=0"
+        },
+        {
+          "highlight": {
+            "sel": "[data-card-id]:has-text('Diskret riyaziyyat') >> nth=0",
+            "ms": 3500
+          }
+        }
+      ]
+    },
+    {
+      "id": "streams",
+      "say": "«Axınları dəyiş» basın. Hər qrup bir axına salınır. Qruplar mühazirəni birlikdə dinləyirsə, «Hamısı bir axında» basın.",
+      "actions": [
+        {
+          "chapter": "1 · Patok qurmaq"
+        },
+        {
+          "click": {
+            "sel": "[data-card-id]:has-text('Diskret riyaziyyat') [data-wl-streams-open] >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": {
+            "sel": ".wl-modal.show button:has-text('Hamısı bir axında')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "id": "lecturer",
+      "say": "Sonra axının mühazirəçisini seçin. Diqqət edin: patokun mühazirə saatı müəllimin yükünə bir dəfə yazılır, hər qrup üçün ayrıca yox.",
+      "actions": [
+        {
+          "click": ".wl-modal.show .bootstrap-single-select__toggle:has-text('Vakant') >> nth=0"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "type": {
+            "sel": ".bootstrap-single-select__menu.show .bootstrap-single-select__search-input",
+            "text": "Həsənova Leyla",
+            "delay": 70
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": ".bootstrap-single-select__menu.show .bootstrap-single-select__option:has-text('Həsənova Leyla')"
+        },
+        {
+          "wait": 700
+        },
+        {
+          "highlight": {
+            "sel": ".wl-modal.show :text('yükə bir dəfə') >> nth=0",
+            "ms": 2500
+          },
+          "optional": true
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "say": "«Yadda saxla» basın, düzəlişin səbəbini yazıb təsdiqləyin.",
+      "actions": [
+        {
+          "click": {
+            "sel": ".wl-modal.show button:has-text('Yadda saxla')",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "type": {
+            "sel": ".wl-modal.show textarea >> nth=-1",
+            "text": "Diskret riyaziyyat mühazirəsi iki qrup üçün patokdur",
+            "delay": 20
+          },
+          "optional": true
+        },
+        {
+          "click": "button:has-text('Düzəlişi qeyd et') >> nth=-1",
+          "optional": true
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "say": "Kartda indi bir axın görünür: iki qrup birlikdə, mühazirəçi və müəllimin yükünə yazılan cəmi on beş saat. Seminar isə hər qrupda ayrıcadır, onu «Bölüşdür» ilə qrup-qrup verirsiniz.",
+      "actions": [
+        {
+          "scrollInto": "[data-card-id]:has-text('Diskret riyaziyyat') >> nth=0"
+        },
+        {
+          "highlight": {
+            "sel": "[data-card-id]:has-text('Diskret riyaziyyat') :text('2 qrup birlikdə') >> nth=0",
+            "ms": 3000
+          },
+          "optional": true
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "highlight": {
+            "sel": "[data-card-id]:has-text('Diskret riyaziyyat') button:has-text('Bölüşdür') >> nth=0",
+            "ms": 2500
+          },
+          "optional": true
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "id": "separate",
+      "say": "Qruplar mühazirəni ayrı-ayrı dinləyirsə, eyni pəncərədə «Hər qrup ayrıca» seçilir. Onda hər qrupun öz axını və öz mühazirəçisi olur, saat da hər qrup üçün ayrıca yazılır.",
+      "actions": [
+        {
+          "click": {
+            "sel": "[data-card-id]:has-text('Diskret riyaziyyat') [data-wl-streams-open] >> nth=0",
+            "ring": true
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "hover": {
+            "sel": ".wl-modal.show button:has-text('Hər qrup ayrıca')",
+            "ms": 3000
+          }
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "click": ".wl-modal.show button:has-text('Bağla')"
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    {
+      "id": "confirm",
+      "say": "Bitirəndə bölgünü yenidən təsdiqləyin. Bundan sonra hər qrup üçün ayrıca elektron jurnal açılır.",
+      "actions": [
+        {
+          "chapter": "2 · Jurnallar"
+        },
+        {
+          "scrollTop": true
+        },
+        {
+          "click": {
+            "sel": "[data-wl-open-confirm]",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "click": {
+            "sel": "[role=dialog] label:has(input[type=checkbox]) >> nth=-1"
+          },
+          "optional": true
+        },
+        {
+          "wait": 800
+        },
+        {
+          "click": {
+            "sel": "[role=dialog] button:has-text('təsdiqlə') >> nth=-1",
+            "ring": true
+          }
+        },
+        {
+          "wait": 2500
+        }
+      ]
+    },
+    {
+      "id": "teacher",
+      "say": "Mühazirəçinin jurnal siyahısında fənn «Mühazirə» kimi çıxır və o, dərsi jurnalda adi qaydada yazır. Sistemin öz qaydasına görə patok mühazirəsi axındakı hər qrupun jurnalında görünür.",
+      "actions": [
+        {
+          "switchUser": {
+            "user": "video.muellim",
+            "goto": "/jurnal/"
+          }
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "highlight": {
+            "sel": "tbody tr:has-text('Diskret') >> nth=0",
+            "ms": 2500
+          },
+          "optional": true
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "say": "Xülasə: birlikdə dinləyən qrupları «Hamısı bir axında» ilə bir axına salın, mühazirəçini seçin və bölgünü təsdiqləyin. Saat yükə bir dəfə yazılır, jurnal isə hər qrupda ayrıcadır.",
+      "actions": [
+        {
+          "chapter": ""
+        },
+        {
+          "card": {
+            "kicker": "Xülasə",
+            "title": "Patok",
+            "bullets": [
+              "Fənn kartı → «Axınları dəyiş»",
+              "Birlikdə — «Hamısı bir axında»; ayrı — «Hər qrup ayrıca»",
+              "Mühazirəçi: saat yükə BİR dəfə yazılır",
+              "Seminar — hər qrupda ayrıca «Bölüşdür»",
+              "Təsdiqdən sonra jurnal hər qrupda ayrıca"
+            ]
+          }
+        },
+        {
+          "wait": 11000
+        }
+      ]
+    }
+  ]
+}
