@@ -7,8 +7,10 @@ from pathlib import Path
 
 if __package__:
     from .recorded_permissions import chapter_flags
+    from .tutor_schedule import schedule_scenes
 else:
     from recorded_permissions import chapter_flags
+    from tutor_schedule import schedule_scenes
 
 
 EXTERNAL = {
@@ -68,6 +70,9 @@ def _captured_scenes(role, records, guides):
         if not row["ok"]:
             continue
         key = row["key"]
+        tutor_schedule = role == "tutor" and key == "schedule-manage"
+        if tutor_schedule and row.get("scheduleEditable") is not True:
+            continue
         label = clean(row["label"])
         guide_id = "section-" + key
         article = by_section.get(guide_id, {})
@@ -81,6 +86,9 @@ def _captured_scenes(role, records, guides):
             key += "-" + row["subGroup"]
             instruction = ""
         group = Path(row.get("frameFolder", row["id"]))
+        if tutor_schedule:
+            scenes.extend(schedule_scenes(row, group))
+            continue
         spoken = f"«{label}» bölməsini açın."
         if instruction:
             spoken = instruction if label.lower() in instruction[:55].lower() else spoken + " " + instruction

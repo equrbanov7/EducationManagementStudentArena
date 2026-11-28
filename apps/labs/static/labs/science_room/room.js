@@ -18,6 +18,7 @@ function setupRoom(root) {
     const bench = get("bench");
     const shelf = get("tools");
     const rangeBox = get("controls");
+    const progress = get("progress");
     const locale = root.lang || document.documentElement.lang || "az";
     const formatter = new Intl.NumberFormat(locale, {maximumFractionDigits: 4});
     const local = value => (value && typeof value === "object" ? value[locale] ?? value.az : value) ?? "";
@@ -30,6 +31,13 @@ function setupRoom(root) {
     let pending = 0;
     let gesture;
     let ignoreMouseClick = false;
+    let clock;
+    let phase = "idle";
+    let frame = {elapsed: 0, progress: 0};
+    let trialRun = 0;
+    let animate;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const statusLabel = {idle: "ready", running: "running", paused: "paused", completed: "completed"};
 
     function addSubjectStyles(subject) {
         if (subject !== "biology" && subject !== "chemistry") return;
@@ -79,22 +87,41 @@ function setupRoom(root) {
         get("history").hidden = false;
     }
 
-    function draw(announce = false) {
-        const scene = experiment.render({...state, lang: locale});
+    function displayReadings(results, explanation) {
+        const measurements = get("results");
+        if (results) {
+            if (measurements.children.length !== results.length) {
+                measurements.replaceChildren(...results.map(() => {
+                    const row = node("div", "sr-measure");
+                    row.append(node("dt"), node("dd"));
+                    return row;
+                }));
+            }
+            results.forEach((result, i) => {
+                const row = measurements.children[i];
+                const name = local(result.label), value = local(result.value);
+                if (row.firstChild.textContent !== name) row.firstChild.textContent = name;
+                if (row.lastChild.textContent !== value) row.lastChild.textContent = value;
+            });
+        }
+        if (explanation != null && get("explanation").textContent !== local(explanation)) {
+            get("explanation").textContent = local(explanation);
+        }
+    }
+
+    function draw(announce = false, keepFinalFrame = false) {
+        const scene = experiment.render({...state, ...frame, runs: trialRun, lang: locale, reducedMotion: motion.matches});
         const svg = get("svg");
         svg.setAttribute("aria-label", local(experiment.title));
         // Subject modules ship with the application and return their own SVG markup.
-        svg.innerHTML = scene.svg;
-        const rows = scene.results.map(result => {
-            const row = node("div", "sr-measure");
-            row.append(node("dt", null, local(result.label)), node("dd", null, local(result.value)));
-            return row;
-        });
-        get("results").replaceChildren(...rows);
-        get("explanation").textContent = local(scene.explanation);
+        if (!keepFinalFrame) {
+            svg.innerHTML = scene.svg;
+            animate = scene.animate?.(svg);
+        }
+        displayReadings(scene.results, scene.explanation);
         get("count").textContent = state.runs ? root.dataset.runCaption + " " + formatter.format(state.runs) : "";
         if (announce) {
-            const readings = node("span", null, rows.map(row => Array.from(row.children, el => el.textContent).join(" ")).join(". "));
+            const readings = node("span", null, scene.results.map(r => local(r.label) + " " + local(r.value)).join(". "));
             readings.lang = modelLang;
             get("announce").replaceChildren(get("count").textContent + " ", readings);
         }
@@ -115,6 +142,62 @@ function setupRoom(root) {
             slider.parentElement.querySelector("output").textContent = display;
         }
         return scene.results;
+    }
+
+    function updatePhase(value) {
+        phase = value;
+        work.dataset.phase = value;
+        get("status").textContent = root.dataset[statusLabel[value]];
+        const action = value === "running" ? "pauseLabel" : value === "paused" ? "resumeLabel" : "startLabel";
+        get("action-label").textContent = root.dataset[action];
+        if (value === "running") {
+            document.addEventListener("visibilitychange", pauseIfHidden);
+            window.addEventListener("pagehide", pausePage);
+        } else {
+            document.removeEventListener("visibilitychange", pauseIfHidden);
+            window.removeEventListener("pagehide", pausePage);
+        }
+    }
+
+    function pausePage() {
+        clock.pause();
+    }
+
+    function pauseIfHidden() {
+        if (document.hidden) pausePage();
+    }
+
+    function resetPlayback() {
+        animate = null;
+        trialRun = 0;
+        clock?.reset();
+        frame = {elapsed: 0, progress: 0};
+        progress.value = 0;
+        updatePhase("idle");
+    }
+
+    function magnify(enabled) {
+        bench.toggleAttribute("data-zoomed", enabled);
+        if (enabled) bench.tabIndex = 0;
+        else bench.removeAttribute("tabindex");
+        get("zoom").setAttribute("aria-pressed", String(enabled));
+    }
+
+    function handleFrame(next) {
+        frame = next;
+        const percent = Math.round(next.progress * 100);
+        if (progress.value !== percent) progress.value = percent;
+        if (document.hidden || !root.isConnected || !root.classList.contains("is-active") || work.hidden) {
+            if (phase === "running") clock.pause();
+            return;
+        }
+        const reading = animate?.({...next, reducedMotion: motion.matches});
+        if (reading) displayReadings(reading.results, reading.explanation);
+    }
+
+    function completeRun() {
+        state.runs = trialRun;
+        recordRun(draw(true, true));
     }
 
     function shelfButton(label) {
@@ -162,6 +245,7 @@ function setupRoom(root) {
             slider.step = control.step;
             slider.setAttribute("aria-label", local(control.label));
             slider.addEventListener("input", () => {
+                resetPlayback();
                 state[control.id] = slider.valueAsNumber;
                 draw();
             });
@@ -171,6 +255,7 @@ function setupRoom(root) {
             sliders.push(label);
         }
         rangeBox.replaceChildren(...sliders);
+        get("console").hidden = !sliders.length;
     }
 
     async function openCard(card) {
@@ -181,7 +266,7 @@ function setupRoom(root) {
         get("feedback").textContent = root.dataset.loading;
         try {
             addSubjectStyles(subject);
-            const module = await import(root.dataset[subject]);
+            const [module, playback] = await Promise.all([import(root.dataset[subject]), import(root.dataset.playbackUrl)]);
             if (request !== pending || !root.isConnected) return;
             experiment = module.experiments[card.dataset.experiment];
             modelLang = experiment.lang || (typeof experiment.title === "object" && experiment.title[locale] ? locale : "az");
@@ -189,6 +274,8 @@ function setupRoom(root) {
                 get(key).setAttribute("lang", modelLang);
             }
             opener = card;
+            clock ??= playback.createPlayback({onFrame: handleFrame, onState: updatePhase, onComplete: completeRun});
+            resetPlayback();
             state = initialState();
             work.dataset.subject = subject;
             get("context").textContent = card.querySelector(".sr-subject").textContent;
@@ -197,6 +284,7 @@ function setupRoom(root) {
             get("setup").textContent = local(experiment.setup);
             get("announce").textContent = "";
             clearHistory();
+            magnify(false);
             mountControls();
             draw();
             work.hidden = false;
@@ -214,8 +302,12 @@ function setupRoom(root) {
     function selectItem(button) {
         if (!button || !experiment || !shelf.contains(button)) return;
         if (button.dataset.choiceControl) {
+            if (state[button.dataset.choiceControl] === Number(button.value)) return;
+            resetPlayback();
             state[button.dataset.choiceControl] = Number(button.value);
         } else {
+            if (state.tool === button.dataset.tool) return;
+            resetPlayback();
             state.tool = button.dataset.tool;
         }
         draw();
@@ -233,13 +325,30 @@ function setupRoom(root) {
     cards.forEach(card => card.addEventListener("click", () => openCard(card)));
     get("back").addEventListener("click", () => {
         ++pending;
+        resetPlayback();
         work.hidden = true;
         catalog.hidden = false;
         get("svg").replaceChildren();
         opener?.focus();
     });
-    get("run").addEventListener("click", () => { state.runs += 1; recordRun(draw(true)); });
-    get("reset").addEventListener("click", () => { state = initialState(); clearHistory(); draw(true); });
+    get("run").addEventListener("click", () => {
+        if (phase === "running") return clock.pause();
+        if (phase === "paused") return clock.resume();
+        trialRun = state.runs + 1;
+        frame = {elapsed: 0, progress: 0};
+        draw();
+        const duration = typeof experiment.duration === "function" ? experiment.duration(state) : experiment.duration;
+        clock.start(duration ?? 6);
+    });
+    get("zoom").addEventListener("click", () => {
+        magnify(!bench.hasAttribute("data-zoomed"));
+    });
+    get("reset").addEventListener("click", () => {
+        resetPlayback();
+        state = initialState();
+        clearHistory();
+        draw(true);
+    });
     shelf.addEventListener("click", event => {
         if (ignoreMouseClick && event.detail) return;
         selectItem(event.target.closest("[data-shelf-item]"));

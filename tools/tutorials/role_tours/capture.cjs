@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const {launch} = require("../lib/browser.cjs");
+const {captureTutorSchedule, completeTutorCapture} = require("./tutor_schedule.cjs");
 const {controlsInPanel} = require("./controls.cjs");
 const [base, sessions, output, roleList] = process.argv.slice(2);
 if (!base || !sessions || !output || new URL(base).hostname !== '127.0.0.1') throw Error('Local synthetic demo base URL, sessions and output are required');
@@ -113,10 +114,16 @@ async function collect(page,dir,role) {
         return {label:copy.textContent.replace(/\s+/g,' ').trim(), key:a.dataset.section||'',href:a.getAttribute('href')};
     }).filter(a=>a.label && a.href && !a.href.includes('logout')));
     const unique=menu.filter((x,i)=>menu.findIndex(y=>x.href===y.href)===i);
+    if (role === 'tutor' && !unique.some(item => item.key === 'schedule-manage')) {
+        throw Error('Demo tyutorunun menyusunda «Cədvəl idarəetməsi» yoxdur.');
+    }
     const manifestFile=path.join(dir,'progress.json');
     const done=fs.existsSync(manifestFile)?read(manifestFile):[];
     for (const [i,item] of unique.entries()) {
-        if (done.some(x=>x.href===item.href && x.ok && !x.errors.length && !process.env.TOUR_RECAPTURE)) continue;
+        const tutorSchedule = role === 'tutor' && item.key === 'schedule-manage';
+        const cached = done.find(row => row.href === item.href);
+        if (cached?.ok && !cached.errors.length && !process.env.TOUR_RECAPTURE &&
+            (!tutorSchedule || completeTutorCapture(cached, path.join(dir,cached.frameFolder || cached.id)))) continue;
         const id=String(i+1).padStart(3,'0');
         const target=path.join(dir,id);
         fs.mkdirSync(target,{recursive:true});
@@ -141,9 +148,19 @@ async function collect(page,dir,role) {
             row.destination=page.url().replace(base,'');row.text=(await pane.innerText({timeout:2500})).replace(/\s+/g,' ').trim().slice(0,280);
             const denied=/^403\b|^500\b|^404\b|server error|server xətası|permission denied|bad gateway/i;
             if (denied.test(row.text)) throw Error(row.text.slice(0,80));
+            if (tutorSchedule) {
+                const grid = pane.locator('[data-sedit-root][data-can-edit="1"] [data-schedule-matrix].smtx--editable');
+                const edit = grid.locator('[data-sedit-new]:visible, [data-sedit-slot]:visible').first();
+                if (!(await edit.isVisible())) {
+                    throw Error('Tyutorun redaktə edə bildiyi cədvəl açılmadı. Demo hesabın struktur bölməsini, qrupu və semestri yoxlayın.');
+                }
+                await edit.scrollIntoViewIfNeeded();
+                row.scheduleEditable = true;
+            }
             await picture(page,path.join(target,'open.jpg'));
             const pageUrl=item.key ? new URL(item.href,base).href : page.url();
-            const choices=await pane.evaluate(controlsInPanel);
+            if (tutorSchedule) row.scheduleFrames = await captureTutorSchedule(page,pane,target,mark);
+            const choices=tutorSchedule ? [] : await pane.evaluate(controlsInPanel);
             row.available=choices.map(k=>({label:k.label,tab:k.tab}));
             for(const choice of choices) {
                 if(choice.active) {row.opened.push({label:choice.label,frame:'open.jpg',tab:choice.tab,initial:true});continue;}
@@ -207,6 +224,7 @@ async function collect(page,dir,role) {
         const old=done.findIndex(x=>x.href===item.href);if(old!==-1)done.splice(old,1);
         done.push(row);fs.writeFileSync(manifestFile,JSON.stringify(done));
         console.log(role,id,unique.length,row.ok,row.opened.length,row.errors.length,row.error||'');
+        if (tutorSchedule && !row.ok) throw Error(row.error);
     }
 }
 
@@ -231,7 +249,10 @@ async function collect(page,dir,role) {
                 const page=await c.newPage();page.setDefaultTimeout(4300);page.setDefaultNavigationTimeout(18000);
                 page.on('dialog',dialog=>dialog.dismiss());
                 await collect(page,dir,role);
-            }catch(e){console.error(role,e.message);}finally{await c.close();}
+            } catch(e) {
+                console.error(role,e.message);
+                if (role === 'tutor') process.exitCode = 1;
+            } finally {await c.close();}
         }
     }
     try{await Promise.all(Array.from({length:Math.min(Number(process.env.TOUR_WORKERS||5),roles.length)},worker));}finally{await browser.close();}

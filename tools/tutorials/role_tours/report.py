@@ -194,6 +194,11 @@ def role_report(role, label, menu, captures, masters, output, example):
         location = captures / role / str(row.get("frameFolder", row["id"]))
         menu_ok = row.get("ok") and all(present(location / name) for name in ("menu.jpg", "open.jpg"))
         problem = ""
+        unverified_editor = (
+            role == "tutor" and row["key"] == "schedule-manage" and row.get("scheduleEditable") is not True
+        )
+        if unverified_editor:
+            problem = "Çəkilişdə tyutorun cədvəli redaktə edə bildiyi təsdiqlənmədi."
         expected = urlsplit(item["href"])
         group = parse_qs(expected.query).get("ss_group", [""])[0]
         if row.get("subLabel"):
@@ -230,7 +235,7 @@ def role_report(role, label, menu, captures, masters, output, example):
             stats[group + "_" + control["state"]] += 1
         for title, key, msg in control_notes:
             notices.append((label_text, title, " → ".join(x for x in key if x), msg))
-        start = times.get(section_key(row))
+        start = None if unverified_editor else times.get(section_key(row))
         t = "—" if start is None else timestamp(start)
         if movie and start is not None:
             t = f"[{t}]({movie}&t={start})"

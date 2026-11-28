@@ -82,6 +82,11 @@
             results.querySelectorAll("video").forEach(stopVideo);
             results.innerHTML = html;
             panel.querySelector('[name="faq_q"]').value = url.searchParams.get("faq_q") || "";
+            const topic = panel.querySelector('[name="faq_topic"]');
+            if (topic) {
+                topic.value = url.searchParams.get("faq_topic") || "";
+                topic.disabled = !topic.value;
+            }
             history.replaceState(history.state, "", url);
             updateShortcuts(panel);
             if (moveFocus) (results.querySelector("#faq-guide > summary") || results.querySelector("[data-faq-count]"))?.focus();

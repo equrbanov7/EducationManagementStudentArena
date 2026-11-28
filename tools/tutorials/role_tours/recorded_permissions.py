@@ -4,8 +4,15 @@ The installer unions these with the cabinet sections and linked FAQ guides. A
 read-only list, filter, or exam tab must not inherit an adjacent write action.
 """
 
+if __package__:
+    from .tutor_schedule import schedule_titles
+else:
+    from tutor_schedule import schedule_titles
+
+
 # A landing page can itself be privileged (the external tabs are independent of
 # their cabinet menu). Bind by section ID, never by the translated menu caption.
+
 _SECTION_FLAGS = {
     "exam-score-entry": "faq_enter_paper_scores",
     "external-rooms": "faq_supervise_rooms",
@@ -63,6 +70,17 @@ _CONTROLS = {
 }
 
 
+def require_tutor_editor(role, chapters):
+    if role != "tutor":
+        return
+    schedule = [c for c in chapters if c.get("section") == "schedule-manage" and c.get("scheduleEditable") is True]
+    if [c.get("title") for c in schedule] != schedule_titles() or not schedule[0].get("menu"):
+        raise ValueError(
+            "Tyutor videosunda redaktə edilə bilən cədvəl təsdiqlənməyib. "
+            "Struktur bölməsinə təyin edilmiş demo tyutoru ilə «Cədvəl idarəetməsi»nin bütün addımlarını yenidən çəkin."
+        )
+
+
 def chapter_flags(chapters):
     """Return the union of exact operation flags for a full, seekable recording."""
     flags = set()
@@ -70,6 +88,8 @@ def chapter_flags(chapters):
         section = chapter.get("section")
         if section in _SECTION_FLAGS:
             flags.add(_SECTION_FLAGS[section])
+        if section == "schedule-manage" and chapter.get("scheduleEditable") is True:
+            flags.add("faq_manage_schedule")
         parts = chapter.get("title", "").split(" · ")
         if len(parts) < 2:
             continue

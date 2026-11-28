@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from ..faq_movie import speech, stamp
+from .recorded_permissions import require_tutor_editor
 from .scenes import role_scenes
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,6 +80,8 @@ def build(role, label, scenes, captures, cache, dest):
             chapters.append(dict(start=round(start, 3), title=scene["title"], section=scene["section"]))
             if scene.get("menu"):
                 chapters[-1]["menu"] = True
+            if scene.get("scheduleEditable"):
+                chapters[-1]["scheduleEditable"] = True
             if scene.get("guide"):
                 chapters[-1]["guide"] = scene["guide"]
             first = min(1.35, (end - start) / 3)
@@ -246,6 +249,8 @@ def main():
         )
         for role in args.roles
     }
+    for role, scenes in jobs.items():
+        require_tutor_editor(role, scenes)
     prepare_speech([s["text"] for scenes in jobs.values() for s in scenes], args.cache)
     with ThreadPoolExecutor(args.workers) as workers:
         list(

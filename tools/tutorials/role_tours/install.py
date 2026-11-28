@@ -4,7 +4,7 @@ import json
 import shutil
 from pathlib import Path
 
-from .recorded_permissions import chapter_flags
+from .recorded_permissions import chapter_flags, require_tutor_editor
 from .related import linked_lessons
 from .render import webvtt
 
@@ -60,7 +60,10 @@ def main():
     sources = {}
     for role, item in roles.items():
         key = "tour-" + role.replace("_", "-")
-        if (MASTERS / key / "meta.json").is_file():
+        metadata = MASTERS / key / "meta.json"
+        if metadata.is_file():
+            if role == "tutor":
+                require_tutor_editor(role, json.loads(metadata.read_text())["chapters"])
             sources[key] = key
             tours[role] = {"label": item["label"], "sections": {}}
     for key, name in {**sources, **ADDITIONAL}.items():

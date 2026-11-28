@@ -42,12 +42,21 @@ class _MatchedGuide:
 def faq_page(params, sections, capabilities, request=None, *, include_featured=True):
     query = params.get("faq_q", "").strip()[:120]
     selected = params.get("faq_guide", "")
+    topic = params.get("faq_topic", "")[:100]
     if request is None:
         guides = [g for g in GUIDES if guide_allowed(g, sections, capabilities)]
     else:
         guides = list_entries(request, sections=sections, capabilities=capabilities)
     allowed_guide_keys = frozenset(g.key for g in guides)
     candidates = [g for g in guides if g.key == selected] if selected else guides
+    if topic:
+        candidates = [g for g in candidates if g.section == topic]
+        if not candidates and not selected and not query and topic in sections:
+            for guide in guides:
+                if guide.key.startswith("tour-"):
+                    chapter = next((c for c in guide.chapters if c.get("menu") and c.get("section") == topic), None)
+                    if chapter:
+                        candidates.append(_MatchedGuide(guide, chapter_details(chapter)))
     visible = candidates
     if query:
         visible = []
@@ -80,6 +89,7 @@ def faq_page(params, sections, capabilities, request=None, *, include_featured=T
     return {
         "allowed_guide_keys": allowed_guide_keys,
         "query": query,
+        "topic": topic,
         "page": page,
         "numbers": tuple(numbers),
         "can_manage_videos": bool(request and can_manage_videos(request)),

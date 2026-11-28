@@ -124805,3 +124805,49 @@ msgstr "Im Video"
 
 msgid "Kabinet videosunda bu sualın yerindən izlə"
 msgstr "Diese Frage im Video zum Kabinett ansehen"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Fasilə"
+msgstr "Pause"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Davam et"
+msgstr "Fortsetzen"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Hazırdır"
+msgstr "Bereit"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Fasilədə"
+msgstr "Pausiert"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Tamamlanıb"
+msgstr "Abgeschlossen"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Sınağın gedişi"
+msgstr "Versuchsfortschritt"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Parametrlər"
+msgstr "Parameter"
+
+msgid "Addım-addım izah"
+msgstr "Schritt-für-Schritt-Anleitung"
+
+msgid "Bu bölmənin təlimatları"
+msgstr "Anleitungen für diesen Bereich"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Sxemi böyüt"
+msgstr "Diagramm vergrößern"

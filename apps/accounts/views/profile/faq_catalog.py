@@ -88,6 +88,19 @@ class Guide:
 
 CORE_GUIDES = (
     Guide(
+        "cabinet-welcome",
+        "Kabinetin tam video təlimatına necə baxım?",
+        "Salamlaşma",
+        "faq",
+        "Təlimatları aç",
+        "cabinet-welcome",
+        (
+            "Səhifənin əvvəlində «Əvvəldən başlat» düyməsini basın. Salamlaşmadan sonra kabinetinizə uyğun təlimat başlayır.",
+            "Axtarışda etmək istədiyiniz əməliyyatı yazın. Sualın yanındakı «Videoda» düyməsi sizi cavabın başladığı yerə aparır.",
+        ),
+        "salam başlanğıc tam video bütün kabinet fəsil zaman xətti",
+    ),
+    Guide(
         "journal-entry",
         "Jurnala dərsi, iştirakı, qayıbı və balı necə yazım?",
         "Elektron jurnal",
@@ -205,10 +218,12 @@ CORE_GUIDES = (
         "Cədvəl idarəetməsini aç",
         "schedule-manage",
         (
-            "«Cədvəl idarəetməsi»ndə «Qrup» üzrə baxışı açın. Düzgün dövrü və qrupu seçin.",
+            "«Cədvəl idarəetməsi»ndə «Qrup» üzrə baxışı açın. Tədris dövrünü və idarə etdiyiniz qrupu seçin. Qrup seçimi səlahiyyətinizə uyğun siyahını göstərir.",
             "Həftəlik cədvəldə gün və saatın kəsişməsindəki boş xanada + düyməsini basın. Müəllimi, fənni, dərsin növünü, həftəni və auditoriyanı yoxlayın.",
             "«Cədvələ yaz»ı basın, təsdiq pəncərəsində məlumatları oxuyun və «Təsdiqlə»ni seçin. Toqquşma bildirişi görsəniz, göstərilən resursu və saatı nəzərdən keçirin.",
             "Qrup cədvəlində yeni kartı açın. Həftə, müəllim, saat və auditoriyanın nəzərdə tutduğunuz kimi yazıldığını yoxlayın.",
+            "Dərsin auditoriyasını dəyişmək üçün həmin kartı açın, auditoriyanı seçib dəyişikliyi təsdiqləyin. Sonra kartı yenidən açıb yeni auditoriyanı yoxlayın.",
+            "Dərsi başqa vaxta keçirmək üçün kartı lazım olan gün və saatın xanasına sürükləyin. Təsdiqdən əvvəl əvvəlki və yeni vaxtı müqayisə edin. Toqquşma göstərilirsə müəllim və qrup üçün boş vaxt seçin.",
         ),
         "cədvəl idarəetməsi toqquşma otaq dərs yerləşdirmək alt üst",
         ("can_manage_schedule",),

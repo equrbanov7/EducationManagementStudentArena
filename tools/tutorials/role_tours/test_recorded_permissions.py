@@ -2,8 +2,9 @@
 
 import unittest
 
-from .recorded_permissions import chapter_flags
-from .scenes import role_scenes
+from tools.tutorials.role_tours.recorded_permissions import chapter_flags, require_tutor_editor
+from tools.tutorials.role_tours.scenes import role_scenes
+from tools.tutorials.role_tours.tutor_schedule import schedule_steps, schedule_titles
 
 
 def chapter(section, *labels):
@@ -11,6 +12,33 @@ def chapter(section, *labels):
 
 
 class RecordedPermissionsTests(unittest.TestCase):
+    def test_tutor_editor_must_be_visible_in_the_capture_and_permitted_in_the_reference_account(self):
+        example = {"sections": ["schedule-manage"], "capabilities": ["faq_manage_schedule"]}
+        row = {"id": "001", "key": "schedule-manage", "label": "Cədvəl idarəetməsi", "ok": True, "opened": []}
+        for records in ([], [row], [{**row, "scheduleEditable": False}], [{**row, "scheduleEditable": True}]):
+            with self.subTest(records=records):
+                scenes = role_scenes("tutor", records, [], example=example)
+                self.assertEqual(scenes, [])
+                with self.assertRaisesRegex(ValueError, "Tyutor"):
+                    require_tutor_editor("tutor", scenes)
+
+        frames = {step[key] for step in schedule_steps() for key in ("before", "after")}
+        records = [{**row, "scheduleEditable": True, "scheduleFrames": sorted(frames)}]
+        scenes = role_scenes("tutor", records, [], example=example)
+        require_tutor_editor("tutor", scenes)
+        self.assertEqual([s["title"] for s in scenes], schedule_titles())
+        self.assertEqual(chapter_flags(scenes), {"faq_manage_schedule"})
+        with self.assertRaisesRegex(ValueError, "Tyutor"):
+            require_tutor_editor("tutor", scenes[:-1])
+        restricted = role_scenes("tutor", records, [], example={**example, "capabilities": []})
+        with self.assertRaisesRegex(ValueError, "Tyutor"):
+            require_tutor_editor("tutor", restricted)
+
+        read_only = role_scenes("program_coordinator", [row], [], example={**example, "capabilities": []})
+        require_tutor_editor("program_coordinator", read_only)
+        self.assertEqual(len(read_only), 1)
+        self.assertEqual(chapter_flags(read_only), set())
+
     def test_room_listing_reports_designation_and_administration_are_distinct(self):
         chapters = [
             chapter("external-rooms", "İmtahan zalları"),

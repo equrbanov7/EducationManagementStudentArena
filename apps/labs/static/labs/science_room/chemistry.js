@@ -31,7 +31,7 @@ function bench() {
 function beaker(liquid, height) {
     const surface = 258 - height;
     const fluid = height > 0 ? `<path d="M218 ${surface}Q264 ${surface + 5} 309 ${surface}L303 251Q299 259 291 259H237Q228 259 226 252Z"
-      fill="${liquid}" opacity=".86"/><ellipse cx="263" cy="${surface}" rx="45" ry="4" fill="${liquid}"/>` : "";
+      data-liquid="" fill="${liquid}" opacity=".86"/><ellipse cx="263" cy="${surface}" rx="45" ry="4" data-liquid="" fill="${liquid}"/>` : "";
     return `<ellipse cx="267" cy="268" rx="70" ry="7" fill="#584938" opacity=".16"/>
       <path d="M207 138H321L315 147L308 252Q306 265 293 265H236Q222 265 221 253L214 149Z"
         fill="url(#che-glass)" stroke="#42646b" stroke-width="3" stroke-linejoin="round"/>
@@ -53,14 +53,21 @@ function indicator(state) {
     const tested = state.runs > 0;
     const swatch = tested ? sample.color : "#67539d";
     const glassColor = tested && !strip ? sample.color : sample.raw;
-    const tool = strip ? `<g transform="rotate(12 267 165)">
+    const tool = strip ? `<g data-strip="" transform="translate(0 -40) rotate(12 267 165)">
       <rect x="253" y="56" width="21" height="144" rx="3" fill="#faf3d5" stroke="#887e68" stroke-width="2"/>
-      <rect x="254" y="157" width="19" height="42" rx="1" fill="${swatch}"/>
+      <rect data-tip="" x="254" y="157" width="19" height="42" rx="1" fill="${swatch}"/>
       <path d="M257 66h13m-13 7h13m-13 7h13" stroke="#b1a58a"/></g>` :
         `<g transform="rotate(30 271 112)"><rect x="260" y="31" width="24" height="35" rx="10" fill="#81527e" stroke="#503c56" stroke-width="2"/>
         <path d="M264 64h16v49l-6 16h-4l-6-16Z" fill="#f5eff7" stroke="#626677" stroke-width="2"/>
         <path d="M268 83h8v29l-4 11-4-11Z" fill="#87618f"/></g>
-        ${tested ? '<path class="sci-cb-drop" d="M262 135q-11 15-1 17q11-1 1-17" fill="#79518d"/>' : ''}`;
+        ${tested ? '<path data-drop="" opacity="0" d="M262 135q-11 15-1 17q11-1 1-17" fill="#79518d"/>' : ''}`;
+    function readings(revealed) {
+        return [
+            {label: "Nümunə", value: sample.name},
+            {label: "İndikatorun rəngi", value: revealed ? sample.shade : "Sınaq gözlənilir"},
+            {label: "Mühit", value: revealed ? sample.kind : "—"},
+        ];
+    }
     return {
         svg: `${bench()}<g stroke="#626658" stroke-width="2">
           <path d="M67 155h38v18l13 13v67q0 7-8 7H60q-8 0-8-7v-66l15-14Z" fill="#744e78"/>
@@ -69,11 +76,36 @@ function indicator(state) {
           <text x="85" y="222" text-anchor="middle" class="sci-cb-small">İndikator</text>
           ${beaker(glassColor, 68)}${tool}${legend()}
           <text x="265" y="301" text-anchor="middle" class="sci-cb-caption">${sample.name}</text>`,
-        results: [
-            {label: "Nümunə", value: sample.name},
-            {label: "İndikatorun rəngi", value: tested ? sample.shade : "Sınaq gözlənilir"},
-            {label: "Mühit", value: tested ? sample.kind : "—"},
-        ],
+        animate(root) {
+            const paper = root.querySelector("[data-strip]");
+            const drop = root.querySelector("[data-drop]");
+            const surfaces = strip ? root.querySelectorAll("[data-tip]") : root.querySelectorAll("[data-liquid]");
+            const rgb = hex => [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16));
+            const start = rgb(strip ? "#67539d" : sample.raw);
+            const finish = rgb(sample.color);
+            let previousReveal;
+            return ({progress}) => {
+                if (paper) {
+                    // Immerse the tip first, then lift the developed strip out to read it.
+                    const rise = Math.min(1, progress / 0.34, (1 - progress) / 0.26);
+                    paper.setAttribute("transform", `translate(0 ${-40 + 40 * rise}) rotate(12 267 165)`);
+                }
+                if (drop) {
+                    const fall = Math.min(1, progress / 0.35);
+                    drop.setAttribute("transform", `translate(0 ${46 * fall * fall})`);
+                    drop.setAttribute("opacity", fall < 1 ? 1 : 0);
+                }
+                const mix = Math.max(0, Math.min(1, (progress - 0.35) / 0.44));
+                const color = start.map((channel, i) => Math.round(channel + (finish[i] - channel) * mix));
+                for (const surface of surfaces) surface.setAttribute("fill", `rgb(${color.join(",")})`);
+                const revealed = mix >= 1;
+                if (revealed !== previousReveal) {
+                    previousReveal = revealed;
+                    return {results: readings(revealed)};
+                }
+            };
+        },
+        results: readings(tested),
         explanation: tested
             ? `${strip ? "Kağızdakı" : "Mayedəki"} kələm piqmenti üçün gözlənilən rəng göstərilir. Şirənin öz rəngi və nümunənin tərkibi çaları dəyişə bilər. Bu üsul mühiti təxmini ayırır.`
             : "Nümunəni seçin, sonra indikatoru pipetlə əlavə edin və ya kələm indikatorlu kağızı batırın.",
@@ -92,7 +124,7 @@ function bubbles(state) {
     const magnify = state.tool === "lens";
     const liquidHeight = vinegar > 0 ? 16 + vinegar * 1.6 : 0;
     const particles = Array.from({length: bubblesCount}, (_, i) =>
-        `<circle class="sci-cb-bubble" cx="${237 + (i * 23) % 49}" cy="${251 - (i * 13) % Math.max(9, liquidHeight - 3)}" r="${2 + i % 3}"/>`).join("");
+        `<circle data-bubble="" cx="${237 + (i * 23) % 49}" cy="${251 - (i * 13) % Math.max(9, liquidHeight - 3)}" r="${2 + i % 3}"/>`).join("");
     let limit = "Hər iki maddə yoxdur";
     if (acidMol || sodaMol) {
         limit = Math.abs(acidMol - sodaMol) < 1e-10 ? "Hər ikisi tam sərf olunur"
@@ -100,7 +132,7 @@ function bubbles(state) {
     }
     const tool = magnify ? `<g transform="rotate(-30 469 179)"><path d="M464 208h11v56h-11z" fill="#85654d"/>
       <circle cx="470" cy="167" r="46" fill="#eafafa" stroke="#486265" stroke-width="7"/>
-      ${active ? '<g class="sci-cb-bubbles"><circle cx="459" cy="172" r="11"/><circle cx="477" cy="148" r="7"/><circle cx="487" cy="182" r="5"/></g>' : ''}
+      ${active ? '<g data-lens-bubbles="" class="sci-cb-bubbles"><circle cx="459" cy="172" r="11"/><circle cx="477" cy="148" r="7"/><circle cx="487" cy="182" r="5"/></g>' : ''}
       <path d="M443 154q4-14 20-19" fill="none" stroke="white" stroke-width="4"/></g>` :
         `<g><path d="M438 98h37l-5 8v138h-25V107Z" fill="url(#che-glass)" stroke="#54717a" stroke-width="3"/>
         <path d="M447 ${238 - vinegar * 2.8}h21v143H447Z" fill="#a3cdd0" clip-path="url(#che-cylinder)"/>
@@ -112,6 +144,22 @@ function bubbles(state) {
           <path d="M65 158h63l-4 13H68Z" fill="#83a5a1"/><rect x="63" y="194" width="65" height="36" rx="3" fill="#fffcf3"/>
           <text x="95" y="217" text-anchor="middle" class="sci-cb-small">NaHCO₃</text></g>${tool}
           <g class="sci-cb-caption" text-anchor="middle"><text x="266" y="300">Reaksiya qabı</text><text x="465" y="300">${magnify ? "Böyüdücü" : "Sirkə həcmi"}</text></g>`,
+        animate(root) {
+            const gas = root.querySelectorAll("[data-bubble]");
+            const lens = root.querySelector("[data-lens-bubbles]");
+            return ({progress}) => {
+                gas.forEach((bubble, i) => {
+                    const time = progress * 3.5 - i * 0.17;
+                    const rise = Math.max(0, time) % 1;
+                    bubble.setAttribute("cy", 253 - liquidHeight * rise);
+                    bubble.setAttribute("opacity", time < 0 ? 0 : Math.max(0, Math.min(1, (1 - progress) * 9, (1 - rise) * 5)));
+                });
+                if (lens) {
+                    lens.setAttribute("opacity", Math.min(1, progress * 8, (1 - progress) * 8));
+                    lens.setAttribute("transform", `translate(0 ${5 - 12 * (progress * 3 % 1)})`);
+                }
+            };
+        },
         results: [
             {label: "Nəzəri CO₂ kütləsi", value: state.runs > 0 ? amount(mass, 2) + " q" : "Sınaq gözlənilir"},
             {label: "Miqdarı məhdudlaşdıran", value: state.runs > 0 ? limit : "—"},

@@ -62,7 +62,8 @@ test("random trials are stable on redraw and count real generated outcomes", asy
         const before = probability.render({ tool, trials: 120, runs: 0 });
         assert.equal(measure(before, "Müşahidə edilən say"), "Sınağı başladın");
         const run = (i) => probability.render({ tool, trials: 120, runs: i });
-        assert.deepEqual(run(4), run(4));
+        assert.deepEqual(run(4).results, run(4).results);
+        assert.equal(run(4).svg, run(4).svg);
         assert.notEqual(run(1).svg, run(2).svg);
         const current = run(4),
             hits = number(measure(current, "Müşahidə edilən say"));

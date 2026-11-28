@@ -1,4 +1,5 @@
 {% load i18n l10n %}
+{% if faq.topic %}<p class="ems-faq-count">{% translate "Bu bölmənin təlimatları" %} · <a data-faq-page href="{{ profile_base_url }}?section=faq">{% translate "Bütün suallar" %}</a></p>{% endif %}
 {% comment %}``hide_count`` — giriş köməyi səhifəsi (2 sual, axtarış yoxdur): «2 sualdan 1–2 göstərilir» mənasız idi.{% endcomment %}
 <p class="ems-faq-count{% if hide_count %} visually-hidden{% endif %}" role="status" tabindex="-1" data-faq-count>
     {% if faq.page.paginator.count %}{% blocktranslate with first=faq.page.start_index last=faq.page.end_index total=faq.page.paginator.count %}{{ total }} sualdan {{ first }}–{{ last }} göstərilir{% endblocktranslate %}{% else %}{% translate "Uyğun sual tapılmadı." %}{% endif %}
@@ -43,12 +44,12 @@
 {% endfor %}
 {% if faq.page.has_other_pages %}
 <nav class="ems-faq-pages" aria-label="{% translate 'Sual səhifələri' %}">
-    {% if faq.page.has_previous %}<a data-faq-page href="{{ profile_base_url }}?section=faq&amp;faq_q={{ faq.query|urlencode }}&amp;faq_page={{ faq.page.previous_page_number }}" aria-label="{% translate 'Əvvəlki səhifə' %}">‹</a>{% endif %}
+    {% if faq.page.has_previous %}<a data-faq-page href="{{ profile_base_url }}?section=faq{% if faq.topic %}&amp;faq_topic={{ faq.topic|urlencode }}{% endif %}&amp;faq_q={{ faq.query|urlencode }}&amp;faq_page={{ faq.page.previous_page_number }}" aria-label="{% translate 'Əvvəlki səhifə' %}">‹</a>{% endif %}
     {% for number in faq.numbers %}
     {% if number == faq.page.paginator.ELLIPSIS %}<span class="ems-faq-ellipsis" aria-hidden="true">{{ number }}</span>
     {% elif number == faq.page.number %}<span aria-current="page">{{ number }}</span>
-    {% else %}<a data-faq-page href="{{ profile_base_url }}?section=faq&amp;faq_q={{ faq.query|urlencode }}&amp;faq_page={{ number }}" aria-label="{% translate 'Səhifə' %} {{ number }}">{{ number }}</a>{% endif %}
+    {% else %}<a data-faq-page href="{{ profile_base_url }}?section=faq{% if faq.topic %}&amp;faq_topic={{ faq.topic|urlencode }}{% endif %}&amp;faq_q={{ faq.query|urlencode }}&amp;faq_page={{ number }}" aria-label="{% translate 'Səhifə' %} {{ number }}">{{ number }}</a>{% endif %}
     {% endfor %}
-    {% if faq.page.has_next %}<a data-faq-page href="{{ profile_base_url }}?section=faq&amp;faq_q={{ faq.query|urlencode }}&amp;faq_page={{ faq.page.next_page_number }}" aria-label="{% translate 'Növbəti səhifə' %}">›</a>{% endif %}
+    {% if faq.page.has_next %}<a data-faq-page href="{{ profile_base_url }}?section=faq{% if faq.topic %}&amp;faq_topic={{ faq.topic|urlencode }}{% endif %}&amp;faq_q={{ faq.query|urlencode }}&amp;faq_page={{ faq.page.next_page_number }}" aria-label="{% translate 'Növbəti səhifə' %}">›</a>{% endif %}
 </nav>
 {% endif %}

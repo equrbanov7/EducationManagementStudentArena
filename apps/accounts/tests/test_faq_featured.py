@@ -40,7 +40,7 @@ class ProgramChapterTests(SimpleTestCase):
                 eligible = for_role(role)
                 current = tour_key(role)
                 player = eligible["featured"]
-                self.assertEqual(player["playlist"][0], current)
+                self.assertEqual(player["playlist"][:2], ["cabinet-welcome", current])
                 self.assertEqual(set(player["targets"]), eligible["allowed_guide_keys"])
                 self.assertEqual([s["key"] for s in player["sources"]], player["playlist"])
                 self.assertEqual(set(k for k in player["playlist"] if k.startswith("tour-")), {current})
@@ -49,6 +49,19 @@ class ProgramChapterTests(SimpleTestCase):
                 self.assertEqual(restricted["mode"], "playlist")
                 self.assertFalse(any(k.startswith("tour-") for k in restricted["playlist"]))
                 self.assertNotIn(current, restricted["targets"])
+
+    def test_section_guides_preserve_permissions_and_do_not_filter_the_complete_program(self):
+        selected = {"faq_topic": "schedule-manage"}
+        tutor = for_role("tutor", params=selected)
+        self.assertIn("schedule-admin", {g.key for g in tutor["page"].object_list})
+        self.assertTrue(all(g.section == "schedule-manage" for g in tutor["page"].object_list))
+        self.assertEqual(tutor["featured"]["playlist"], for_role("tutor")["featured"]["playlist"])
+        target = tutor["featured"]["targets"]["schedule-admin"]
+        self.assertEqual(target["key"], "tour-tutor")
+        chapter = next(c for c in BUILTIN_BY_KEY["tour-tutor"].chapters if c.get("menu") and c.get("scheduleEditable"))
+        self.assertEqual(target["start"], chapter["start"])
+        self.assertFalse(for_role("telebe", params=selected)["page"].object_list)
+        self.assertNotIn("schedule-admin", for_role("tutor", missing_flag="faq_manage_schedule")["allowed_guide_keys"])
 
     def test_authored_button_in_complete_tour_and_precise_focused_operation(self):
         page = for_role("telebe")
@@ -116,14 +129,15 @@ class ProgramChapterTests(SimpleTestCase):
         self.assertIsNone(featured_player([], (), ""))
 
     def test_results_only_does_not_construct_the_program_and_time_is_exact(self):
-        params = {"faq_guide": "section-science-room", "faq_at": "73.44"}
+        chapter = BUILTIN_BY_KEY["section-science-room"].chapters[4]["start"]
+        params = {"faq_guide": "section-science-room", "faq_at": str(chapter)}
         with patch("apps.accounts.views.profile.faq.featured_player") as builder:
             p = faq_page(params, {"faq", "science-room"}, {}, include_featured=False)
         self.assertIsNone(p["featured"])
         builder.assert_not_called()
         self.assertTrue(p["requested_chapter"])
-        self.assertEqual(p["chapter_start"], 73.44)
-        p = faq_page({**params, "faq_at": "73"}, {"faq", "science-room"}, {}, include_featured=False)
+        self.assertEqual(p["chapter_start"], chapter)
+        p = faq_page({**params, "faq_at": "-1"}, {"faq", "science-room"}, {}, include_featured=False)
         self.assertFalse(p["requested_chapter"])
 
 

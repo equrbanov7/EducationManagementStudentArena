@@ -3,7 +3,8 @@ const lessons = JSON.parse(document.getElementById("lessons").textContent);
 const video = document.getElementById("v"), list = document.getElementById("list");
 const query = document.getElementById("query"), audience = document.getElementById("audience");
 const chapters = document.getElementById("chapters"), pager = document.getElementById("pager");
-let selected = 0, page = 1, captionUrl = "";
+let selected = 0, page = 1, playback;
+const welcome = lessons.find(l => l.id === "cabinet-welcome");
 const format = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 const normalize = s => s.toLocaleLowerCase("az").replace(/ə/g,"e").replace(/ı/g,"i").normalize("NFD").replace(/\p{M}/gu,"");
 function button(text, handler) {
@@ -27,13 +28,13 @@ function renderList() {
   if(!visible.length)list.textContent="Uyğun dərs tapılmadı.";
   for(let n=1;n<=pages&&pages>1;n++){const b=button(n,()=>{page=n;renderList();}); if(n===page)b.setAttribute("aria-current","page");pager.append(b);}
 }
-function selectLesson(i,auto){
+function selectLesson(i,auto,point=null){
   selected=i;const l=lessons[i];
-  video.pause();video.replaceChildren();
-  if(captionUrl)URL.revokeObjectURL(captionUrl);
-  video.src=l.src;
-  const track=document.createElement("track");track.kind="subtitles";track.srclang="az";track.label="Azərbaycanca";track.default=true;
-  captionUrl=URL.createObjectURL(new Blob([l.vtt],{type:"text/vtt"}));track.src=captionUrl;video.append(track);
+  if(playback) playback.close();
+  playback=offlineVideo(video,l,l.id.startsWith("tour-") ? welcome : null,
+    ()=>selected+1<lessons.length && selectLesson(selected+1,true));
+  if(point===null) playback.begin(auto);
+  else playback.chapter(point,auto);
   document.getElementById("sec").textContent=l.audience+" · "+l.section+" · "+l.order;
   document.getElementById("ttl").textContent=l.title;document.getElementById("sum").textContent=l.summary;
   document.getElementById("prev").disabled=i===0;document.getElementById("next").disabled=i===lessons.length-1;
@@ -48,8 +49,7 @@ function selectLesson(i,auto){
   for(const ch of l.chapters){
     const row = document.createElement("div");
     row.append(button(format(ch.start)+"  "+ch.title,()=>{
-      const go=()=>{video.currentTime=ch.start;video.play().catch(()=>{});};
-      if(video.readyState)go();else{video.addEventListener("loadedmetadata",go,{once:true});video.load();}
+      playback.chapter(ch.start);
     }));
     for (const item of ch.related || (ch.guide ? [{key:ch.guide,title:"Bu əməliyyatın təlimatı"}] : [])) {
       const related = document.createElement("a");
@@ -60,20 +60,19 @@ function selectLesson(i,auto){
     }
     chapters.append(row);
   }
-  try{localStorage.setItem("emsTutLast",String(i));}catch(_){}
-  renderList();if(auto)video.play().catch(()=>{});
+  try{localStorage.setItem("emsTutLast:"+location.pathname,String(i));}catch(_){}
+  renderList();
 }
 audience.onchange=query.oninput=()=>{page=1;renderList();};
 document.getElementById("prev").onclick=()=>selected>0&&selectLesson(selected-1,true);
 document.getElementById("next").onclick=()=>selected+1<lessons.length&&selectLesson(selected+1,true);
-video.addEventListener("ended",()=>selected+1<lessons.length&&selectLesson(selected+1,true));
-let remembered=0;try{remembered=Number(localStorage.getItem("emsTutLast"))||0;}catch(_){}
-selected=Math.max(0,Math.min(lessons.length-1,remembered));page=Math.floor(selected/7)+1;selectLesson(selected,false);
+const ownTour = audience.closest("label").hidden ? lessons.findIndex(l=>l.role && l.id.startsWith("tour-")) : -1;
+let remembered = Math.max(0, ownTour);
+try{const saved=localStorage.getItem("emsTutLast:"+location.pathname);if(saved!==null)remembered=Number(saved)||0;}catch(_){}
 const linked = new URLSearchParams(location.search);
 const linkedIndex = lessons.findIndex(l => l.id === linked.get("lesson"));
-if (linkedIndex !== -1) {
-  page = Math.floor(linkedIndex / 7) + 1;
-  selectLesson(linkedIndex, false);
-  const point = Number(linked.get("t")) || 0;
-  if (point > 0) video.addEventListener("loadedmetadata", () => {video.currentTime = point;}, {once:true});
-}
+selected = linkedIndex >= 0 ? linkedIndex : Math.max(0, Math.min(lessons.length - 1, remembered));
+page = Math.floor(selected / 7) + 1;
+const point = Number(linked.get("t"));
+const direct = linkedIndex >= 0 && linked.has("t") && Number.isFinite(point) && point >= 0;
+selectLesson(selected,false,direct ? point : null);

@@ -80,6 +80,8 @@ def _tour_targets(tours, allowed):
             key = chapter.get("guide")
             if chapter.get("menu") and key in _SECTION_NAVIGATION and key in allowed:
                 result.setdefault(key, (tour.key, chapter["start"]))
+            if chapter.get("menu") and chapter.get("scheduleEditable") and key == "schedule-admin" and key in allowed:
+                result.setdefault(key, (tour.key, chapter["start"]))
             for guide_key, match in _ACTION_CHAPTERS.items():
                 if guide_key in allowed and (section, title) == match:
                     result.setdefault(guide_key, (tour.key, chapter["start"]))
@@ -106,11 +108,12 @@ def featured_player(guides, roles, role_label):
             not g.key.startswith("section-"),
         )
 
-    focused = sorted((g for g in playable.values() if not g.key.startswith("tour-")), key=order)
+    welcome = playable.get("cabinet-welcome")
+    focused = sorted((g for g in playable.values() if g is not welcome and not g.key.startswith("tour-")), key=order)
     # Aliases and text-only edits share a recording. Distinct chapter tracks,
     # captions and replacement uploads keep their own playable source.
     by_recording, sources, source_keys = {}, {}, {}
-    for guide in (*tours, *focused):
+    for guide in ([welcome] if welcome else []) + tours + focused:
         identity = _recording(guide)
         key = by_recording.setdefault(identity, guide.key)
         source_keys[guide.key] = key

@@ -54,7 +54,8 @@ const metas = fs.readdirSync(path.join(ROOT, "out"))
   .filter(m => !packageRole || (m.name === ownTour && permittedIds.has(ownTour)) ||
     (m.name === "RIM-02-journal-watch" && permittedIds.has("section-journal-watch")) ||
     (student && m.audience === "Tələbə üçün" && !m.name.startsWith("tour-")) ||
-    ["H00-03-ilk-giris", "H00-04-parol-berpasi"].includes(m.name))
+    (m.name === "science-room" && permittedIds.has("section-science-room")) ||
+    ["cabinet-welcome", "H00-03-ilk-giris", "H00-04-parol-berpasi"].includes(m.name))
   .sort((a, b) => audRank(a) - audRank(b) || String(a.order).localeCompare(String(b.order), undefined, { numeric: true }));
 
 if (!metas.length) { console.error("out/ içində hazır video yoxdur"); process.exit(1); }
@@ -146,6 +147,7 @@ aside label{display:grid;gap:3px;margin:8px;font-size:13px}aside input,aside sel
 <aside>${hasFaq ? '<a href="FAQ.html">Ən çox verilən suallar →</a>' : ""}<label>Dərs axtar<input type="search" id="query"></label><label ${packageRole ? "hidden" : ""}>Rol<select id="audience"><option value="">Bütün rollar</option></select></label><div id="list"></div><nav id="pager" aria-label="Dərs səhifələri"></nav></aside></main>
 <script id="lessons" type="application/json">${data}</script>
 <script>
+${fs.readFileSync(path.join(ROOT, "lib/offline-video.js"), "utf8")}
 ${fs.readFileSync(path.join(ROOT, "lib/library-player.js"), "utf8")}
 </script></body></html>`;
 fs.writeFileSync(path.join(target, "index.html"), html);
