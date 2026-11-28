@@ -1,5 +1,6 @@
 {% load i18n l10n %}
-<p class="ems-faq-count" role="status" tabindex="-1" data-faq-count>
+{% comment %}``hide_count`` — giriş köməyi səhifəsi (2 sual, axtarış yoxdur): «2 sualdan 1–2 göstərilir» mənasız idi.{% endcomment %}
+<p class="ems-faq-count{% if hide_count %} visually-hidden{% endif %}" role="status" tabindex="-1" data-faq-count>
     {% if faq.page.paginator.count %}{% blocktranslate with first=faq.page.start_index last=faq.page.end_index total=faq.page.paginator.count %}{{ total }} sualdan {{ first }}–{{ last }} göstərilir{% endblocktranslate %}{% else %}{% translate "Uyğun sual tapılmadı." %}{% endif %}
 </p>
 {% for guide in faq.page %}
