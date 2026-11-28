@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="{% static 'accounts/css/login.css' %}">
 {# Sahib 2026-11-28: giriş şablonu ems_ui düymələrini yükləmir — «Videoya bax» brauzerin xam düyməsi kimi görünürdü. #}
 <link rel="stylesheet" href="{% static 'css/ems_ui/controls.css' %}?v=20261015-opt">
-<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/faq.css' %}?v=20261128-help">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/faq.css' %}?v=20261128-hub">
 {% endblock %}
 {% block content %}
 <main class="auth-page-wrapper"><div class="auth-card ems-faq">
@@ -13,5 +13,5 @@
     {% include "accounts/profile/sections/faq/_results.html" with hide_count=True %}
     <a class="ems-btn ems-btn--ghost ems-faq-back" href="{% url 'accounts:login' %}"><span aria-hidden="true">←</span> {% translate "Giriş səhifəsinə qayıt" %}</a>
 </div></main>
-<script src="{% static 'accounts/js/profile/faq.js' %}?v=20261128-film" defer></script>
+<script src="{% static 'accounts/js/profile/faq.js' %}?v=20261128-hub" defer></script>
 {% endblock %}

@@ -6,24 +6,34 @@
     {% if faq.featured.playlist %}
         {% include "accounts/profile/sections/faq/_featured.html" %}
     {% endif %}
-    <div class="ems-faq-tools">
-        <h2>{% translate "Suallar və cavablar" %}</h2>
-        {% if faq.can_manage_videos %}<a class="ems-faq-link" href="{% url 'accounts:faq_video_editor' %}">{% translate "Video dərsləri idarə et" %}</a>{% endif %}
-    </div>
-    {% cabinet_tour_links as tour_links %}
-    {% if tour_links|length > 1 or tour_links and not faq.featured.playlist %}
-    <nav class="ems-faq-tour-links" aria-label="{% translate 'Rol üzrə video' %}">{% for tour in tour_links %}<a class="ems-btn ems-btn--sm" data-faq-page href="{{ tour.url }}">{{ tour.label }} · {% translate "Kabinet üzrə video" %}</a>{% endfor %}</nav>
-    {% endif %}
-    <form method="get" action="{{ profile_base_url }}" role="search" class="ems-faq-search" data-faq-search>
-        <input type="hidden" name="section" value="faq">
-        <label for="faq-query">{% translate "Hansı əməliyyatı etmək istəyirsiniz?" %}</label>
-        <div class="ems-faq-search__row">
-            <span class="ems-faq-search__field"><i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-            <input type="search" id="faq-query" name="faq_q" maxlength="120" value="{{ faq.query }}"
-                   placeholder="{% translate 'Məsələn, şifrəmi necə dəyişim?' %}" aria-controls="faq-results"></span>
-            <button type="submit" class="ems-btn ems-btn-primary">{% translate "Axtar" %}</button>
+    {% comment %}Sahib 2026-11-28: «dizaynı saytın ümumi dizaynına və dünya təcrübəsinə uyğun». Kömək mərkəzi naxışı:
+    axtarış başlıq kartında, rol videoları çip, sual siyahısı kart içində, cavabda əsas əməl mavi düymə.{% endcomment %}
+    <div class="ems-faq-hub">
+        <div class="ems-faq-tools">
+            <div>
+                <h2>{% translate "Suallar və cavablar" %}</h2>
+                <p class="ems-faq-lead">{% translate "Sualınızı yazın və ya aşağıdakı siyahıdan seçin — hər cavabda addımlar və qısa video var." %}</p>
+            </div>
+            {% if faq.can_manage_videos %}<a class="ems-btn ems-btn--sm ems-btn--ghost ems-faq-manage" href="{% url 'accounts:faq_video_editor' %}"><i class="fas fa-sliders" aria-hidden="true"></i> {% translate "Video dərsləri idarə et" %}</a>{% endif %}
         </div>
-    </form>
+        <form method="get" action="{{ profile_base_url }}" role="search" class="ems-faq-search" data-faq-search>
+            <input type="hidden" name="section" value="faq">
+            <label for="faq-query">{% translate "Hansı əməliyyatı etmək istəyirsiniz?" %}</label>
+            <div class="ems-faq-search__row">
+                <span class="ems-faq-search__field"><i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" id="faq-query" name="faq_q" maxlength="120" value="{{ faq.query }}" autocomplete="off"
+                       placeholder="{% translate 'Məsələn, şifrəmi necə dəyişim?' %}" aria-controls="faq-results"></span>
+                <button type="submit" class="ems-btn ems-btn--primary">{% translate "Axtar" %}</button>
+            </div>
+        </form>
+        {% cabinet_tour_links as tour_links %}
+        {% if tour_links|length > 1 or tour_links and not faq.featured.playlist %}
+        <nav class="ems-faq-tour-links" aria-label="{% translate 'Rol üzrə video' %}">
+            <span class="ems-faq-tour-links__label">{% translate "Kabinet üzrə video" %}:</span>
+            {% for tour in tour_links %}<a class="ems-faq-chip" data-faq-page href="{{ tour.url }}"><span class="faq-film__triangle" aria-hidden="true"></span>{{ tour.label }}</a>{% endfor %}
+        </nav>
+        {% endif %}
+    </div>
     <p class="ems-faq-retry" data-faq-retry role="alert" hidden>{% translate "Axtarış nəticələrini yükləmək mümkün olmadı." %} <a href="{{ profile_base_url }}?section=faq" data-force-navigation="true">{% translate "Səhifəni aç" %}</a></p>
     <div id="faq-results" data-faq-results>
         {% include "accounts/profile/sections/faq/_results.html" %}

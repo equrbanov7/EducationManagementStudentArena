@@ -289,3 +289,7 @@
         padding: 1rem;
     }
 }
+
+/* Sahib 2026-11-28: bölmə AJAX ilə açılanda fokus başlığa keçir (ekran oxuyucusu üçün, tabindex=-1) —
+   klikləməyən başlığın ətrafında mavi çərçivə görünməməlidir. */
+#profileSectionTitle:focus { outline: none; box-shadow: none; }
