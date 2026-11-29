@@ -122389,6 +122389,272 @@ msgctxt "labs.science_room"
 msgid "Sxemi böyüt"
 msgstr "Şemayı büyüt"
 
+msgctxt "journal.watch"
+msgid "%%(email)s ünvanına heç bir bildiriş getməyəcək və o, bütün qaydalardan çıxarılacaq."
+msgstr "%%(email)s adresine hiçbir bildirim gönderilmeyecek ve adres tüm kurallardan çıkarılacak."
+
+msgctxt "journal.watch"
+msgid "%%(name)s üzrə nəzarət dayanacaq və qayda silinəcək. Jurnaldakı köhnə qeydlər qalır."
+msgstr "%%(name)s için izleme duracak ve kural silinecek. Günlükteki eski kayıtlar korunur."
+
+#, python-format
+msgctxt "journal.watch"
+msgid "%(active)s aktiv · cəmi %(total)s"
+msgstr "%(active)s etkin · toplam %(total)s"
+
+msgctxt "journal.watch"
+msgid "Ad, soyad və ya istifadəçi adını yazın"
+msgstr "Ad, soyad veya kullanıcı adı yazın"
+
+msgctxt "journal.watch"
+msgid "Bildiriş kimə getsin?"
+msgstr "Bildirim kime gitsin?"
+
+msgctxt "journal.watch"
+msgid "Bildiriş ünvanları"
+msgstr "Bildirim adresleri"
+
+msgctxt "journal.watch"
+msgid "Bərpa et"
+msgstr "Devam ettir"
+
+msgctxt "journal.watch"
+msgid "Dayandır"
+msgstr "Duraklat"
+
+msgctxt "journal.watch"
+msgid "Dayandırılıb"
+msgstr "Duraklatıldı"
+
+msgctxt "journal.watch"
+msgid "Dəyişiklik"
+msgstr "Değişiklik"
+
+msgctxt "journal.watch"
+msgid "Dəyişikliklər"
+msgstr "Değişiklikler"
+
+msgctxt "journal.watch"
+msgid "Dəyişiklikləri saxla"
+msgstr "Değişiklikleri kaydet"
+
+msgctxt "journal.watch"
+msgid "Fənn və dərs tarixi"
+msgstr "Ders ve ders tarihi"
+
+msgctxt "journal.watch"
+msgid "Hadisə jurnalı"
+msgstr "Olay günlüğü"
+
+msgctxt "journal.watch"
+msgid "Hansı dəyişikliklər izlənsin?"
+msgstr "Hangi değişiklikler izlensin?"
+
+msgctxt "journal.watch"
+msgid "Hələ dəyişiklik yoxdur"
+msgstr "Henüz değişiklik yok"
+
+msgctxt "journal.watch"
+msgid "Hələ heç kim izlənmir"
+msgstr "Henüz kimse izlenmiyor"
+
+msgctxt "journal.watch"
+msgid "Hələ təsdiqlənmiş ünvan yoxdur — «Bildiriş ünvanları»ndan əlavə edin. Ünvansız qayda dəyişiklikləri yalnız jurnalda göstərir."
+msgstr "Henüz onaylanmış adres yok — «Bildirim adresleri» bölümünden ekleyin. Adressiz kural değişiklikleri yalnızca günlükte gösterir."
+
+msgctxt "journal.watch"
+msgid "Hələ ünvan əlavə edilməyib."
+msgstr "Henüz adres eklenmedi."
+
+msgctxt "journal.watch"
+msgid "Hər şəxs üçün ünvanı ayrıca seçin: məsələn, Aydının dəyişiklikləri sizə, Əsmərin dəyişiklikləri Kamrana getsin."
+msgstr "Her kişi için adresi ayrı seçin: örneğin Aydın'ın değişiklikleri size, Əsmər'in değişiklikleri Kamran'a gitsin."
+
+msgctxt "journal.watch"
+msgid "Jurnalda qeydi yazan əməkdaşı və ya qeydi dəyişilən tələbəni seçin."
+msgstr "Kaydı yazan personeli veya kaydı değişen öğrenciyi seçin."
+
+msgctxt "journal.watch"
+msgid "Kimi izləyirsiniz?"
+msgstr "Kimi izliyorsunuz?"
+
+msgctxt "journal.watch"
+msgid "Kimin jurnalda nə dəyişdiyini izləyin və hər şəxs üçün bildirişin hansı ünvana gedəcəyini seçin."
+msgstr "Defterde kimin neyi değiştirdiğini izleyin ve her kişi için bildirimin hangi adrese gideceğini seçin."
+
+msgctxt "journal.watch"
+msgid "Kimə"
+msgstr "Kime"
+
+msgctxt "journal.watch"
+msgid "Ləğv et"
+msgstr "İptal"
+
+msgctxt "journal.watch"
+msgid "Məktub yoxdur — yalnız jurnalda"
+msgstr "E-posta yok — yalnızca günlükte"
+
+msgctxt "journal.watch"
+msgid "Məktubda ad və bal yazılmır — təfərrüat yalnız bu səhifədəki jurnalda görünür."
+msgstr "E-postada ad ve not yazılmaz — ayrıntılar yalnızca bu sayfadaki günlükte görünür."
+
+msgctxt "journal.watch"
+msgid "Məktubu yenidən göndər"
+msgstr "E-postayı yeniden gönder"
+
+msgctxt "journal.watch"
+msgid "Necə işləyir?"
+msgstr "Nasıl çalışır?"
+
+msgctxt "journal.watch"
+msgid "Nəzarət qaydası silinsin?"
+msgstr "İzleme kuralı silinsin mi?"
+
+msgctxt "journal.watch"
+msgid "Qaydanı redaktə et"
+msgstr "Kuralı düzenle"
+
+msgctxt "journal.watch"
+msgid "Qaydanı yarat"
+msgstr "Kuralı oluştur"
+
+msgctxt "journal.watch"
+msgid "Qeydi yazan"
+msgstr "Kaydı yazan"
+
+msgctxt "journal.watch"
+msgid "Redaktə et"
+msgstr "Düzenle"
+
+msgctxt "journal.watch"
+msgid "Redaktədə şəxs dəyişmir. Başqa şəxs üçün yeni qayda yaradın."
+msgstr "Düzenlemede kişi değiştirilemez. Başka bir kişi için yeni kural oluşturun."
+
+msgctxt "journal.watch"
+msgid "Seçilən hər ünvan bu şəxsin dəyişikliklərini ayrıca məktubla alır. Ünvan seçilməsə, dəyişikliklər yalnız aşağıdakı jurnalda görünür."
+msgstr "Seçilen her adres bu kişinin değişikliklerini ayrı bir e-postayla alır. Adres seçilmezse değişiklikler yalnızca aşağıdaki günlükte görünür."
+
+msgctxt "journal.watch"
+msgid "Sil"
+msgstr "Kaldır"
+
+msgctxt "journal.watch"
+msgid "Tələbə"
+msgstr "Öğrenci"
+
+msgctxt "journal.watch"
+msgid "Təsdiq gözlənilir"
+msgstr "Onay bekleniyor"
+
+#, python-format
+msgctxt "journal.watch"
+msgid "Təsdiqlənib · %(n)s qayda"
+msgstr "Onaylandı · %(n)s kural"
+
+msgctxt "journal.watch"
+msgid "Uyğun şəxs tapılmadı."
+msgstr "Uygun kişi bulunamadı."
+
+msgctxt "journal.watch"
+msgid "Vaxt"
+msgstr "Zaman"
+
+msgctxt "journal.watch"
+msgid "Yazdıqca axtarır; «e/ə», «i/ı» kimi hərf fərqləri nəzərə alınmır."
+msgstr "Yazdıkça arar; «e/ə», «i/ı» gibi harf farkları dikkate alınmaz."
+
+msgctxt "journal.watch"
+msgid "Yeni nəzarət qaydası"
+msgstr "Yeni izleme kuralı"
+
+msgctxt "journal.watch"
+msgid "Yeni ünvan"
+msgstr "Yeni adres"
+
+msgctxt "journal.watch"
+msgid "Yeni ünvana təsdiq məktubu gedir (keçid 24 saat qüvvədədir). Təsdiqdən sonra ünvan qaydalarda seçilir."
+msgstr "Yeni adrese onay e-postası gönderilir (bağlantı 24 saat geçerlidir). Onaydan sonra adres kurallarda seçilebilir."
+
+msgctxt "journal.watch"
+msgid "Yuxarıda şəxsi seçin, izlənəcək dəyişiklikləri və ünvanı qeyd edib qaydanı yaradın."
+msgstr "Yukarıda kişiyi seçin, izlenecek değişiklikleri ve adresi işaretleyip kuralı oluşturun."
+
+msgctxt "journal.watch"
+msgid "artıq izlənilir"
+msgstr "zaten izleniyor"
+
+msgctxt "journal.watch"
+msgid "faktiki"
+msgstr "fiili"
+
+msgctxt "journal.watch"
+msgid "təsdiq gözlənilir"
+msgstr "onay bekleniyor"
+
+msgctxt "journal.watch"
+msgid "«İştirak yazılması» hər «i/e» qeydində yaranır və çox ola bilər."
+msgstr "«Katılım kaydı» her «i/e» işaretinde oluşur ve sık olabilir."
+
+msgctxt "journal.watch"
+msgid "Çıxar"
+msgstr "Çıkar"
+
+msgctxt "journal.watch"
+msgid "Öz ünvanım"
+msgstr "Kendi adresim"
+
+msgctxt "journal.watch"
+msgid "Ünvan çıxarılsın?"
+msgstr "Adres çıkarılsın mı?"
+
+msgctxt "journal.watch"
+msgid "Ünvanı çıxar"
+msgstr "Adresi çıkar"
+
+msgctxt "journal.watch"
+msgid "İlk dəyişiklik dərhal bildirilir. Sonrakı beş dəqiqədəki dəyişikliklər həmin ünvana bir məktubda toplanır."
+msgstr "İlk değişiklik hemen bildirilir. Sonraki beş dakikadaki değişiklikler o adres için tek bir e-postada toplanır."
+
+msgctxt "journal.watch"
+msgid "İzlənən şəxslər"
+msgstr "İzlenen kişiler"
+
+msgctxt "journal.watch"
+msgid "İzlənən şəxslər jurnalda qeyd yazanda və ya dəyişəndə burada görünəcək."
+msgstr "İzlenen kişiler defterde kayıt yazdığında veya değiştirdiğinde burada görünecek."
+
+msgctxt "journal.watch"
+msgid "Şəxs"
+msgstr "Kişi"
+
+msgctxt "journal.watch"
+msgid "Əlavə et"
+msgstr "Ekle"
+
+msgctxt "journal.watch"
+msgid "Əməl alınmadı. Bir azdan yenidən cəhd edin."
+msgstr "İşlem başarısız oldu. Birazdan yeniden deneyin."
+
+msgctxt "journal.watch"
+msgid "Ən azı bir dəyişiklik növü seçin."
+msgstr "En az bir değişiklik türü seçin."
+
+msgctxt "journal.watch"
+msgid "Əvvəlcə şəxsi seçin."
+msgstr "Önce kişiyi seçin."
+
+msgid "Nəzarət bərpa olundu."
+msgstr "İzleme yeniden başlatıldı."
+
+msgid "Nəzarət dayandırıldı."
+msgstr "İzleme duraklatıldı."
+
+msgid "Təsdiq məktubu göndərildi. Ünvan məktubdakı keçidlə təsdiqlənəndən sonra seçilə bilər."
+msgstr "Onay e-postası gönderildi. Adres, e-postadaki bağlantıyla onaylandıktan sonra seçilebilir."
+
+msgid "Ünvan təsdiqləndi və qaydalarda seçilə bilər."
+msgstr "Adres onaylandı ve kurallarda seçilebilir."
+
 msgctxt "partials.pagination"
 msgid "Səhifələmə"
 msgstr "Sayfalama"

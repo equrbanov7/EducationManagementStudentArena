@@ -262,12 +262,12 @@ class JournalWatchTests(TestCase):
     def test_person_scope_role_scope_and_cross_tenant_recipient(self):
         second = make_org()
         foreign = make_student(second)
-        self.assertEqual(rules.search_people(self.req, PersonKind.STUDENT, foreign.username), [])
+        self.assertEqual(rules.search_people(self.req, PersonKind.STUDENT, foreign.username), ([], False))
         self.assertEqual(
-            [p["id"] for p in rules.search_people(self.req, PersonKind.ACTOR, self.teacher.username)],
+            [p["id"] for p in rules.search_people(self.req, PersonKind.ACTOR, self.teacher.username)[0]],
             [str(self.teacher.pk)],
         )
-        self.assertEqual(rules.search_people(self.req, PersonKind.ACTOR, self.student.username), [])
+        self.assertEqual(rules.search_people(self.req, PersonKind.ACTOR, self.student.username), ([], False))
         with self.assertRaises(ValidationError):
             self.watch(person=foreign)
         wrong = JournalWatchRecipient.objects.create(
@@ -374,16 +374,16 @@ class JournalWatchTests(TestCase):
                 session["active_organization"] = self.org.slug
                 session.save()
                 page = self.client.get(profile)
-                lookup = self.client.post(endpoint, {"kind": "actor", "q": self.teacher.username})
+                lookup = self.client.get(endpoint, {"kind": "actor", "q": self.teacher.username})
                 if user == self.head:
-                    self.assertContains(page, "data-jw-form")
+                    self.assertContains(page, "data-jw-root")
                     self.assertContains(page, "q/b")
                     self.assertContains(page, "i/e · 8 bal")
                     self.assertContains(page, self.student.get_full_name())
                     self.assertEqual(lookup.status_code, 200)
-                    self.assertEqual(lookup.json()["people"][0]["id"], str(self.teacher.pk))
+                    self.assertEqual(lookup.json()["results"][0]["id"], str(self.teacher.pk))
                 else:
-                    self.assertNotIn(b"data-jw-form", page.content)
+                    self.assertNotIn(b"data-jw-root", page.content)
                     self.assertNotIn(b'data-section="journal-watch"', page.content)
                     self.assertEqual(lookup.status_code, 403)
                     denied = self.client.post(config, {"action": "remove_recipient", "recipient_id": self.rec.pk})
@@ -413,3 +413,133 @@ class JournalWatchTests(TestCase):
         rec.refresh_from_db()
         self.assertIsNotNone(rec.verified_at)
         self.assertEqual(anonymous.post(url, data, HTTP_ORIGIN="http://testserver").status_code, 400)
+
+    # ── 2026-11-29: per-person recipients, per-recipient digests, JSON panel API ──
+
+    def test_each_watched_person_reaches_only_its_own_recipients(self):
+        """«Aydının dəyişiklikləri mənə, Əsmərinki Kamrana»: routes are per rule, digests per address."""
+        kamran = JournalWatchRecipient.objects.create(
+            organization=self.org, email="kamran@example.test", verified_at=timezone.now()
+        )
+        other = make_student(self.org)
+        other_enrollment = enroll(self.offering, other)
+        self.watch(events=[WatchKind.ABSENT, WatchKind.SCORE])
+        self.watch(events=[WatchKind.ABSENT, WatchKind.SCORE], person=other, rec=kamran)
+        self.mark(self.entry("absent"))
+        self.assertEqual(
+            list(JournalWatchMailItem.objects.values_list("recipient__email", "event__student_id")),
+            [(self.rec.email, self.student.pk)],
+        )
+        # Kamran's first event goes out at once although the head's address is already in cooldown.
+        self.mark(self.entry("absent", enrollment=other_enrollment))
+        self.mark(self.entry("present", 9, enrollment=other_enrollment))
+        self.mark(self.entry("present", 5))
+        items = JournalWatchMailItem.objects.order_by("event__created_at", "pk")
+        self.assertEqual(
+            [(i.recipient.email, i.event.student_id, i.batch.immediate) for i in items],
+            [
+                (self.rec.email, self.student.pk, True),
+                (kamran.email, other.pk, True),
+                (kamran.email, other.pk, False),
+                (self.rec.email, self.student.pk, False),
+            ],
+        )
+        for batch in JournalWatchBatch.objects.filter(immediate=True):
+            deliver_journal_watch(str(self.org.pk), str(batch.pk))
+        for recipient in (self.rec, kamran):
+            batch = self.due(immediate=False, recipient=recipient)
+            deliver_journal_watch(str(self.org.pk), str(batch.pk))
+        sent = sorted((m.to[0], m.body.split("\n")[0]) for m in mail.outbox)
+        self.assertEqual([to for to, _ in sent], [kamran.email, kamran.email, self.rec.email, self.rec.email])
+        self.assertTrue(all(": 1." in line for _, line in sent))
+
+    def test_rerouting_a_rule_moves_future_mail_to_the_new_address(self):
+        kamran = JournalWatchRecipient.objects.create(
+            organization=self.org, email="kamran@example.test", verified_at=timezone.now()
+        )
+        watch = self.watch(events=[WatchKind.ABSENT])
+        rules.save_watch(
+            request=self.req,
+            person_kind=PersonKind.STUDENT,
+            person_id=self.student.pk,
+            events=[WatchKind.ABSENT],
+            recipient_ids=[kamran.pk],
+            watch_id=watch.pk,
+        )
+        self.mark(self.entry("absent"))
+        self.assertEqual(list(JournalWatchMailItem.objects.values_list("recipient_id", flat=True)), [kamran.pk])
+
+    def test_paused_rule_records_nothing_and_resumes(self):
+        watch = self.watch(events=[WatchKind.ABSENT, WatchKind.SCORE])
+        rules.set_watch_active(request=self.req, watch_id=watch.pk, active=False)
+        self.mark(self.entry("absent"))
+        self.assertEqual(JournalWatchEvent.objects.count(), 0)
+        rules.set_watch_active(request=self.req, watch_id=watch.pk, active=True)
+        self.mark(self.entry("present", 4))
+        self.assertEqual(JournalWatchEvent.objects.count(), 1)
+
+    def test_tolerant_live_search_and_own_verified_address(self):
+        self.student.first_name, self.student.last_name = "Əsmər", "Şükürova"
+        self.student.save(update_fields=["first_name", "last_name"])
+        rows, more = rules.search_people(self.req, PersonKind.STUDENT, "esmer sukur")
+        self.assertEqual(([r["id"] for r in rows], more), ([str(self.student.pk)], False))
+        self.watch()
+        rows, _ = rules.search_people(self.req, PersonKind.STUDENT, "Əsmər")
+        self.assertIn("·", rows[0]["meta"])
+        from apps.accounts.models import UserProfile
+
+        self.head.email = "Head@Example.test"
+        self.head.save(update_fields=["email"])
+        profile, _ = UserProfile.objects.get_or_create(user=self.head)
+        profile.email_verified = True
+        profile.save(update_fields=["email_verified"])
+        self.head.refresh_from_db()
+        own = rules.request_recipient(request=self.req, email="head@example.test")
+        self.assertIsNotNone(own.verified_at)
+        self.assertEqual(mail.outbox, [])
+        other = rules.request_recipient(request=self.req, email="someone@example.test")
+        self.assertIsNone(other.verified_at)
+
+    @override_settings(UNIVERSITY_MODE=True)
+    def test_json_actions_for_the_panel(self):
+        import json
+
+        from django.urls import reverse
+
+        from apps.appeals.tests.test_creation import _assign_user_to_org
+        from core.roles import ProfileRole
+
+        _assign_user_to_org(self.head, self.org, ProfileRole.ORG_ADMIN, "ikt_rehber")
+        self.client.force_login(self.head)
+        session = self.client.session
+        session["active_organization"] = self.org.slug
+        session.save()
+        url = reverse("monitoring:journal_watch_configure")
+
+        def post(**data):
+            return self.client.post(url, json.dumps(data), content_type="application/json")
+
+        saved = post(
+            action="save",
+            kind="actor",
+            person=str(self.teacher.pk),
+            events=["absent", "score"],
+            recipients=[str(self.rec.pk)],
+            active=True,
+        )
+        self.assertEqual(saved.status_code, 200, saved.content)
+        self.assertTrue(saved.json()["ok"])
+        watch = JournalWatchRoute.objects.get(recipient=self.rec).watch
+        self.assertEqual(sorted(watch.event_types), ["absent", "score"])
+        paused = post(action="toggle", watch_id=str(watch.pk), active=False)
+        self.assertEqual(paused.status_code, 200)
+        watch.refresh_from_db()
+        self.assertFalse(watch.is_active)
+        bad = post(action="save", kind="actor", person=str(self.teacher.pk), events=[], recipients=[])
+        self.assertEqual(bad.status_code, 400)
+        self.assertTrue(bad.json()["message"])
+        page = self.client.get(reverse("accounts:profile") + "?section=journal-watch")
+        self.assertContains(page, 'id="jw-rules-data"')
+        self.assertContains(page, "Dayandırılıb")
+        self.assertEqual(post(action="remove", watch_id=str(watch.pk)).status_code, 200)
+        self.assertFalse(JournalWatchRoute.objects.filter(recipient=self.rec).exists())

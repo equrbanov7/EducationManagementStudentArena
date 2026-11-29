@@ -124852,6 +124852,272 @@ msgctxt "labs.science_room"
 msgid "Sxemi böyüt"
 msgstr "Diagramm vergrößern"
 
+msgctxt "journal.watch"
+msgid "%%(email)s ünvanına heç bir bildiriş getməyəcək və o, bütün qaydalardan çıxarılacaq."
+msgstr "An %%(email)s werden keine Benachrichtigungen mehr gesendet und die Adresse wird aus allen Regeln entfernt."
+
+msgctxt "journal.watch"
+msgid "%%(name)s üzrə nəzarət dayanacaq və qayda silinəcək. Jurnaldakı köhnə qeydlər qalır."
+msgstr "Die Überwachung von %%(name)s endet und die Regel wird gelöscht. Frühere Protokolleinträge bleiben erhalten."
+
+#, python-format
+msgctxt "journal.watch"
+msgid "%(active)s aktiv · cəmi %(total)s"
+msgstr "%(active)s aktiv · insgesamt %(total)s"
+
+msgctxt "journal.watch"
+msgid "Ad, soyad və ya istifadəçi adını yazın"
+msgstr "Vorname, Nachname oder Benutzername eingeben"
+
+msgctxt "journal.watch"
+msgid "Bildiriş kimə getsin?"
+msgstr "Wer soll benachrichtigt werden?"
+
+msgctxt "journal.watch"
+msgid "Bildiriş ünvanları"
+msgstr "Benachrichtigungsadressen"
+
+msgctxt "journal.watch"
+msgid "Bərpa et"
+msgstr "Fortsetzen"
+
+msgctxt "journal.watch"
+msgid "Dayandır"
+msgstr "Pausieren"
+
+msgctxt "journal.watch"
+msgid "Dayandırılıb"
+msgstr "Pausiert"
+
+msgctxt "journal.watch"
+msgid "Dəyişiklik"
+msgstr "Änderung"
+
+msgctxt "journal.watch"
+msgid "Dəyişikliklər"
+msgstr "Änderungen"
+
+msgctxt "journal.watch"
+msgid "Dəyişiklikləri saxla"
+msgstr "Änderungen speichern"
+
+msgctxt "journal.watch"
+msgid "Fənn və dərs tarixi"
+msgstr "Fach und Unterrichtsdatum"
+
+msgctxt "journal.watch"
+msgid "Hadisə jurnalı"
+msgstr "Ereignisprotokoll"
+
+msgctxt "journal.watch"
+msgid "Hansı dəyişikliklər izlənsin?"
+msgstr "Welche Änderungen sollen verfolgt werden?"
+
+msgctxt "journal.watch"
+msgid "Hələ dəyişiklik yoxdur"
+msgstr "Noch keine Änderungen"
+
+msgctxt "journal.watch"
+msgid "Hələ heç kim izlənmir"
+msgstr "Noch niemand wird überwacht"
+
+msgctxt "journal.watch"
+msgid "Hələ təsdiqlənmiş ünvan yoxdur — «Bildiriş ünvanları»ndan əlavə edin. Ünvansız qayda dəyişiklikləri yalnız jurnalda göstərir."
+msgstr "Es gibt noch keine bestätigte Adresse — fügen Sie eine unter «Benachrichtigungsadressen» hinzu. Eine Regel ohne Adresse zeigt Änderungen nur im Protokoll."
+
+msgctxt "journal.watch"
+msgid "Hələ ünvan əlavə edilməyib."
+msgstr "Es wurde noch keine Adresse hinzugefügt."
+
+msgctxt "journal.watch"
+msgid "Hər şəxs üçün ünvanı ayrıca seçin: məsələn, Aydının dəyişiklikləri sizə, Əsmərin dəyişiklikləri Kamrana getsin."
+msgstr "Wählen Sie die Adresse für jede Person einzeln: z. B. gehen Aydıns Änderungen an Sie und Əsmərs Änderungen an Kamran."
+
+msgctxt "journal.watch"
+msgid "Jurnalda qeydi yazan əməkdaşı və ya qeydi dəyişilən tələbəni seçin."
+msgstr "Wählen Sie die Lehrkraft, die den Eintrag vornimmt, oder den Studierenden, dessen Eintrag geändert wird."
+
+msgctxt "journal.watch"
+msgid "Kimi izləyirsiniz?"
+msgstr "Wen überwachen Sie?"
+
+msgctxt "journal.watch"
+msgid "Kimin jurnalda nə dəyişdiyini izləyin və hər şəxs üçün bildirişin hansı ünvana gedəcəyini seçin."
+msgstr "Verfolgen Sie, wer was im Journal ändert, und wählen Sie für jede Person, an welche Adresse die Benachrichtigungen gehen."
+
+msgctxt "journal.watch"
+msgid "Kimə"
+msgstr "An"
+
+msgctxt "journal.watch"
+msgid "Ləğv et"
+msgstr "Abbrechen"
+
+msgctxt "journal.watch"
+msgid "Məktub yoxdur — yalnız jurnalda"
+msgstr "Keine E-Mail — nur im Protokoll"
+
+msgctxt "journal.watch"
+msgid "Məktubda ad və bal yazılmır — təfərrüat yalnız bu səhifədəki jurnalda görünür."
+msgstr "E-Mails enthalten keine Namen und Noten — Details sind nur im Protokoll auf dieser Seite sichtbar."
+
+msgctxt "journal.watch"
+msgid "Məktubu yenidən göndər"
+msgstr "E-Mail erneut senden"
+
+msgctxt "journal.watch"
+msgid "Necə işləyir?"
+msgstr "Wie funktioniert das?"
+
+msgctxt "journal.watch"
+msgid "Nəzarət qaydası silinsin?"
+msgstr "Überwachungsregel löschen?"
+
+msgctxt "journal.watch"
+msgid "Qaydanı redaktə et"
+msgstr "Regel bearbeiten"
+
+msgctxt "journal.watch"
+msgid "Qaydanı yarat"
+msgstr "Regel erstellen"
+
+msgctxt "journal.watch"
+msgid "Qeydi yazan"
+msgstr "Eingetragen von"
+
+msgctxt "journal.watch"
+msgid "Redaktə et"
+msgstr "Bearbeiten"
+
+msgctxt "journal.watch"
+msgid "Redaktədə şəxs dəyişmir. Başqa şəxs üçün yeni qayda yaradın."
+msgstr "Die Person kann beim Bearbeiten nicht geändert werden. Erstellen Sie für eine andere Person eine neue Regel."
+
+msgctxt "journal.watch"
+msgid "Seçilən hər ünvan bu şəxsin dəyişikliklərini ayrıca məktubla alır. Ünvan seçilməsə, dəyişikliklər yalnız aşağıdakı jurnalda görünür."
+msgstr "Jede ausgewählte Adresse erhält die Änderungen dieser Person in einer eigenen E-Mail. Ohne Adresse erscheinen Änderungen nur im Protokoll unten."
+
+msgctxt "journal.watch"
+msgid "Sil"
+msgstr "Löschen"
+
+msgctxt "journal.watch"
+msgid "Tələbə"
+msgstr "Studierende(r)"
+
+msgctxt "journal.watch"
+msgid "Təsdiq gözlənilir"
+msgstr "Bestätigung ausstehend"
+
+#, python-format
+msgctxt "journal.watch"
+msgid "Təsdiqlənib · %(n)s qayda"
+msgstr "Bestätigt · %(n)s Regeln"
+
+msgctxt "journal.watch"
+msgid "Uyğun şəxs tapılmadı."
+msgstr "Keine passende Person gefunden."
+
+msgctxt "journal.watch"
+msgid "Vaxt"
+msgstr "Zeit"
+
+msgctxt "journal.watch"
+msgid "Yazdıqca axtarır; «e/ə», «i/ı» kimi hərf fərqləri nəzərə alınmır."
+msgstr "Sucht während der Eingabe; Buchstabenvarianten wie «e/ə» und «i/ı» werden ignoriert."
+
+msgctxt "journal.watch"
+msgid "Yeni nəzarət qaydası"
+msgstr "Neue Überwachungsregel"
+
+msgctxt "journal.watch"
+msgid "Yeni ünvan"
+msgstr "Neue Adresse"
+
+msgctxt "journal.watch"
+msgid "Yeni ünvana təsdiq məktubu gedir (keçid 24 saat qüvvədədir). Təsdiqdən sonra ünvan qaydalarda seçilir."
+msgstr "An eine neue Adresse wird eine Bestätigungs-E-Mail gesendet (der Link ist 24 Stunden gültig). Nach der Bestätigung kann die Adresse in Regeln gewählt werden."
+
+msgctxt "journal.watch"
+msgid "Yuxarıda şəxsi seçin, izlənəcək dəyişiklikləri və ünvanı qeyd edib qaydanı yaradın."
+msgstr "Wählen Sie oben eine Person, markieren Sie die zu verfolgenden Änderungen und die Adresse und erstellen Sie die Regel."
+
+msgctxt "journal.watch"
+msgid "artıq izlənilir"
+msgstr "wird bereits überwacht"
+
+msgctxt "journal.watch"
+msgid "faktiki"
+msgstr "tatsächlich"
+
+msgctxt "journal.watch"
+msgid "təsdiq gözlənilir"
+msgstr "Bestätigung ausstehend"
+
+msgctxt "journal.watch"
+msgid "«İştirak yazılması» hər «i/e» qeydində yaranır və çox ola bilər."
+msgstr "«Anwesenheitseintrag» entsteht bei jeder «i/e»-Markierung und kann häufig vorkommen."
+
+msgctxt "journal.watch"
+msgid "Çıxar"
+msgstr "Entfernen"
+
+msgctxt "journal.watch"
+msgid "Öz ünvanım"
+msgstr "Meine Adresse"
+
+msgctxt "journal.watch"
+msgid "Ünvan çıxarılsın?"
+msgstr "Adresse entfernen?"
+
+msgctxt "journal.watch"
+msgid "Ünvanı çıxar"
+msgstr "Adresse entfernen"
+
+msgctxt "journal.watch"
+msgid "İlk dəyişiklik dərhal bildirilir. Sonrakı beş dəqiqədəki dəyişikliklər həmin ünvana bir məktubda toplanır."
+msgstr "Die erste Änderung wird sofort gemeldet. Änderungen der nächsten fünf Minuten werden für diese Adresse in einer E-Mail gesammelt."
+
+msgctxt "journal.watch"
+msgid "İzlənən şəxslər"
+msgstr "Überwachte Personen"
+
+msgctxt "journal.watch"
+msgid "İzlənən şəxslər jurnalda qeyd yazanda və ya dəyişəndə burada görünəcək."
+msgstr "Einträge erscheinen hier, wenn überwachte Personen Journaleinträge vornehmen oder ändern."
+
+msgctxt "journal.watch"
+msgid "Şəxs"
+msgstr "Person"
+
+msgctxt "journal.watch"
+msgid "Əlavə et"
+msgstr "Hinzufügen"
+
+msgctxt "journal.watch"
+msgid "Əməl alınmadı. Bir azdan yenidən cəhd edin."
+msgstr "Die Aktion ist fehlgeschlagen. Bitte versuchen Sie es gleich erneut."
+
+msgctxt "journal.watch"
+msgid "Ən azı bir dəyişiklik növü seçin."
+msgstr "Wählen Sie mindestens eine Änderungsart."
+
+msgctxt "journal.watch"
+msgid "Əvvəlcə şəxsi seçin."
+msgstr "Wählen Sie zuerst eine Person."
+
+msgid "Nəzarət bərpa olundu."
+msgstr "Überwachung fortgesetzt."
+
+msgid "Nəzarət dayandırıldı."
+msgstr "Überwachung pausiert."
+
+msgid "Təsdiq məktubu göndərildi. Ünvan məktubdakı keçidlə təsdiqlənəndən sonra seçilə bilər."
+msgstr "Eine Bestätigungs-E-Mail wurde gesendet. Die Adresse kann ausgewählt werden, sobald sie über den Link bestätigt wurde."
+
+msgid "Ünvan təsdiqləndi və qaydalarda seçilə bilər."
+msgstr "Die Adresse ist bestätigt und kann in Regeln ausgewählt werden."
+
 msgctxt "partials.pagination"
 msgid "Səhifələmə"
 msgstr "Seitennavigation"

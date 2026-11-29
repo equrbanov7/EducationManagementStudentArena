@@ -123231,6 +123231,272 @@ msgctxt "labs.science_room"
 msgid "Sxemi böyüt"
 msgstr "Enlarge diagram"
 
+msgctxt "journal.watch"
+msgid "%%(email)s ünvanına heç bir bildiriş getməyəcək və o, bütün qaydalardan çıxarılacaq."
+msgstr "No notifications will be sent to %%(email)s and it will be removed from every rule."
+
+msgctxt "journal.watch"
+msgid "%%(name)s üzrə nəzarət dayanacaq və qayda silinəcək. Jurnaldakı köhnə qeydlər qalır."
+msgstr "Monitoring of %%(name)s will stop and the rule will be deleted. Earlier log entries are kept."
+
+#, python-format
+msgctxt "journal.watch"
+msgid "%(active)s aktiv · cəmi %(total)s"
+msgstr "%(active)s active · %(total)s in total"
+
+msgctxt "journal.watch"
+msgid "Ad, soyad və ya istifadəçi adını yazın"
+msgstr "Type a first name, last name or username"
+
+msgctxt "journal.watch"
+msgid "Bildiriş kimə getsin?"
+msgstr "Who should be notified?"
+
+msgctxt "journal.watch"
+msgid "Bildiriş ünvanları"
+msgstr "Notification addresses"
+
+msgctxt "journal.watch"
+msgid "Bərpa et"
+msgstr "Resume"
+
+msgctxt "journal.watch"
+msgid "Dayandır"
+msgstr "Pause"
+
+msgctxt "journal.watch"
+msgid "Dayandırılıb"
+msgstr "Paused"
+
+msgctxt "journal.watch"
+msgid "Dəyişiklik"
+msgstr "Change"
+
+msgctxt "journal.watch"
+msgid "Dəyişikliklər"
+msgstr "Changes"
+
+msgctxt "journal.watch"
+msgid "Dəyişiklikləri saxla"
+msgstr "Save changes"
+
+msgctxt "journal.watch"
+msgid "Fənn və dərs tarixi"
+msgstr "Subject and lesson date"
+
+msgctxt "journal.watch"
+msgid "Hadisə jurnalı"
+msgstr "Event log"
+
+msgctxt "journal.watch"
+msgid "Hansı dəyişikliklər izlənsin?"
+msgstr "Which changes should be tracked?"
+
+msgctxt "journal.watch"
+msgid "Hələ dəyişiklik yoxdur"
+msgstr "No changes yet"
+
+msgctxt "journal.watch"
+msgid "Hələ heç kim izlənmir"
+msgstr "No one is being monitored yet"
+
+msgctxt "journal.watch"
+msgid "Hələ təsdiqlənmiş ünvan yoxdur — «Bildiriş ünvanları»ndan əlavə edin. Ünvansız qayda dəyişiklikləri yalnız jurnalda göstərir."
+msgstr "There is no confirmed address yet — add one under «Notification addresses». A rule without an address shows changes only in the log."
+
+msgctxt "journal.watch"
+msgid "Hələ ünvan əlavə edilməyib."
+msgstr "No address has been added yet."
+
+msgctxt "journal.watch"
+msgid "Hər şəxs üçün ünvanı ayrıca seçin: məsələn, Aydının dəyişiklikləri sizə, Əsmərin dəyişiklikləri Kamrana getsin."
+msgstr "Choose the address separately for each person: for example, Aydın's changes go to you and Əsmər's changes go to Kamran."
+
+msgctxt "journal.watch"
+msgid "Jurnalda qeydi yazan əməkdaşı və ya qeydi dəyişilən tələbəni seçin."
+msgstr "Choose the staff member who writes the entry or the student whose entry changes."
+
+msgctxt "journal.watch"
+msgid "Kimi izləyirsiniz?"
+msgstr "Whom are you monitoring?"
+
+msgctxt "journal.watch"
+msgid "Kimin jurnalda nə dəyişdiyini izləyin və hər şəxs üçün bildirişin hansı ünvana gedəcəyini seçin."
+msgstr "Track who changes what in the journal and choose which address receives the notifications for each person."
+
+msgctxt "journal.watch"
+msgid "Kimə"
+msgstr "To"
+
+msgctxt "journal.watch"
+msgid "Ləğv et"
+msgstr "Cancel"
+
+msgctxt "journal.watch"
+msgid "Məktub yoxdur — yalnız jurnalda"
+msgstr "No e-mail — log only"
+
+msgctxt "journal.watch"
+msgid "Məktubda ad və bal yazılmır — təfərrüat yalnız bu səhifədəki jurnalda görünür."
+msgstr "E-mails contain no names or grades — details are visible only in the log on this page."
+
+msgctxt "journal.watch"
+msgid "Məktubu yenidən göndər"
+msgstr "Resend the e-mail"
+
+msgctxt "journal.watch"
+msgid "Necə işləyir?"
+msgstr "How does it work?"
+
+msgctxt "journal.watch"
+msgid "Nəzarət qaydası silinsin?"
+msgstr "Delete the monitoring rule?"
+
+msgctxt "journal.watch"
+msgid "Qaydanı redaktə et"
+msgstr "Edit rule"
+
+msgctxt "journal.watch"
+msgid "Qaydanı yarat"
+msgstr "Create rule"
+
+msgctxt "journal.watch"
+msgid "Qeydi yazan"
+msgstr "Entered by"
+
+msgctxt "journal.watch"
+msgid "Redaktə et"
+msgstr "Edit"
+
+msgctxt "journal.watch"
+msgid "Redaktədə şəxs dəyişmir. Başqa şəxs üçün yeni qayda yaradın."
+msgstr "The person cannot be changed while editing. Create a new rule for another person."
+
+msgctxt "journal.watch"
+msgid "Seçilən hər ünvan bu şəxsin dəyişikliklərini ayrıca məktubla alır. Ünvan seçilməsə, dəyişikliklər yalnız aşağıdakı jurnalda görünür."
+msgstr "Each selected address receives this person's changes in its own e-mail. If no address is selected, changes appear only in the log below."
+
+msgctxt "journal.watch"
+msgid "Sil"
+msgstr "Delete"
+
+msgctxt "journal.watch"
+msgid "Tələbə"
+msgstr "Student"
+
+msgctxt "journal.watch"
+msgid "Təsdiq gözlənilir"
+msgstr "Awaiting confirmation"
+
+#, python-format
+msgctxt "journal.watch"
+msgid "Təsdiqlənib · %(n)s qayda"
+msgstr "Confirmed · %(n)s rules"
+
+msgctxt "journal.watch"
+msgid "Uyğun şəxs tapılmadı."
+msgstr "No matching person found."
+
+msgctxt "journal.watch"
+msgid "Vaxt"
+msgstr "Time"
+
+msgctxt "journal.watch"
+msgid "Yazdıqca axtarır; «e/ə», «i/ı» kimi hərf fərqləri nəzərə alınmır."
+msgstr "Searches as you type; letter variants such as «e/ə» and «i/ı» are ignored."
+
+msgctxt "journal.watch"
+msgid "Yeni nəzarət qaydası"
+msgstr "New monitoring rule"
+
+msgctxt "journal.watch"
+msgid "Yeni ünvan"
+msgstr "New address"
+
+msgctxt "journal.watch"
+msgid "Yeni ünvana təsdiq məktubu gedir (keçid 24 saat qüvvədədir). Təsdiqdən sonra ünvan qaydalarda seçilir."
+msgstr "A confirmation e-mail is sent to a new address (the link is valid for 24 hours). After confirmation the address can be selected in rules."
+
+msgctxt "journal.watch"
+msgid "Yuxarıda şəxsi seçin, izlənəcək dəyişiklikləri və ünvanı qeyd edib qaydanı yaradın."
+msgstr "Choose a person above, mark the changes to track and the address, then create the rule."
+
+msgctxt "journal.watch"
+msgid "artıq izlənilir"
+msgstr "already monitored"
+
+msgctxt "journal.watch"
+msgid "faktiki"
+msgstr "actual"
+
+msgctxt "journal.watch"
+msgid "təsdiq gözlənilir"
+msgstr "awaiting confirmation"
+
+msgctxt "journal.watch"
+msgid "«İştirak yazılması» hər «i/e» qeydində yaranır və çox ola bilər."
+msgstr "«Attendance entry» is created for every «i/e» mark and can be frequent."
+
+msgctxt "journal.watch"
+msgid "Çıxar"
+msgstr "Remove"
+
+msgctxt "journal.watch"
+msgid "Öz ünvanım"
+msgstr "My address"
+
+msgctxt "journal.watch"
+msgid "Ünvan çıxarılsın?"
+msgstr "Remove the address?"
+
+msgctxt "journal.watch"
+msgid "Ünvanı çıxar"
+msgstr "Remove address"
+
+msgctxt "journal.watch"
+msgid "İlk dəyişiklik dərhal bildirilir. Sonrakı beş dəqiqədəki dəyişikliklər həmin ünvana bir məktubda toplanır."
+msgstr "The first change is notified immediately. Changes in the next five minutes are collected into one e-mail for that address."
+
+msgctxt "journal.watch"
+msgid "İzlənən şəxslər"
+msgstr "Monitored people"
+
+msgctxt "journal.watch"
+msgid "İzlənən şəxslər jurnalda qeyd yazanda və ya dəyişəndə burada görünəcək."
+msgstr "Entries appear here when monitored people write or change journal records."
+
+msgctxt "journal.watch"
+msgid "Şəxs"
+msgstr "Person"
+
+msgctxt "journal.watch"
+msgid "Əlavə et"
+msgstr "Add"
+
+msgctxt "journal.watch"
+msgid "Əməl alınmadı. Bir azdan yenidən cəhd edin."
+msgstr "The action failed. Please try again shortly."
+
+msgctxt "journal.watch"
+msgid "Ən azı bir dəyişiklik növü seçin."
+msgstr "Select at least one type of change."
+
+msgctxt "journal.watch"
+msgid "Əvvəlcə şəxsi seçin."
+msgstr "Choose a person first."
+
+msgid "Nəzarət bərpa olundu."
+msgstr "Monitoring resumed."
+
+msgid "Nəzarət dayandırıldı."
+msgstr "Monitoring paused."
+
+msgid "Təsdiq məktubu göndərildi. Ünvan məktubdakı keçidlə təsdiqlənəndən sonra seçilə bilər."
+msgstr "A confirmation e-mail was sent. The address can be selected once it is confirmed via the link in the e-mail."
+
+msgid "Ünvan təsdiqləndi və qaydalarda seçilə bilər."
+msgstr "The address is confirmed and can be selected in rules."
+
 msgctxt "partials.pagination"
 msgid "Səhifələmə"
 msgstr "Pagination"

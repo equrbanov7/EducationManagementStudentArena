@@ -1,54 +1,270 @@
 {% load i18n static journal_watch_panel %}{% journal_watch_panel as jw %}
-<section class="profile-section-panel is-active" data-profile-section-panel="journal-watch">
+{% comment %}
+«Nəzarət» — RİM rəhbərinin jurnal nəzarəti (sahib 2026-11-29: saytın öz üslubunda, canlı şəxs axtarışı,
+hər izlənən şəxs üçün ayrıca bildiriş ünvanları — «Aydının dəyişiklikləri mənə, Əsmərinki Kamrana»).
+
+Qayda = izlənən şəxs + hadisə növləri + bir və ya bir neçə TƏSDİQLƏNMİŞ ünvan (JournalWatchRoute). Məktub
+hər ünvan üçün ayrıca toplanır: ilk dəyişiklik dərhal, sonrakı 5 dəqiqədəkilər bir məktubda.
+Əməllər JSON POST-dur (`data-config-url`), şəxs seçicisi server-backed EMSSearchableSelect-dir (dözümlü
+axtarış, `?kind=`). Redaktə üçün qayda dataları `jw-rules-data` JSON blokundadır. CSS / JS panelin içindədir.
+{% endcomment %}
+<section class="profile-section-panel profile-section--journal-watch is-active" data-profile-section-panel="journal-watch"
+         data-source-url="{{ profile_base_url }}?section=journal-watch">
 {% if jw.has_access %}
-<link rel="stylesheet" href="{% static 'monitoring/journal_watch.css' %}">
-<div class="jw-panel">
-<h1>{% trans "Nəzarət" %}</h1>
-<p>{% trans "Qeydi yazan əməkdaşı və ya qeydi dəyişilən tələbəni seçin. İlk dəyişiklik seçilmiş ünvana dərhal bildirilir. Sonrakı beş dəqiqədəki dəyişikliklər bir məktubda toplanır." %}</p>
-{% url 'monitoring:journal_watch_configure' as config_url %}
-<div class="jw-grid"><div class="jw-card"><h2>{% if jw.editing %}{% trans "Qaydanı redaktə et" %}{% else %}{% trans "Nəzarət qaydası yarat" %}{% endif %}</h2>
-<form method="post" action="{{ config_url }}" data-jw-form
- data-too-short="{% trans 'Ən azı iki hərf yazın.' %}" data-searching="{% trans 'Axtarılır…' %}"
- data-choose="{% trans 'Nəticədən şəxsi seçin.' %}" data-empty="{% trans 'Şəxs tapılmadı.' %}"
- data-retry="{% trans 'Axtarışı yenidən sınayın.' %}" data-search="{% url 'monitoring:journal_watch_people' %}">{% csrf_token %}
-<input type="hidden" name="action" value="save">
-{% if jw.editing %}<input type="hidden" name="watch_id" value="{{ jw.editing.pk }}">{% endif %}
-<label for="jw-kind">{% trans "Kimi izləyirsiniz?" %}</label>
-<div class="bootstrap-single-select bootstrap-single-select--ems">
-  <select class="form-select bootstrap-single-select__native" data-bootstrap-select id="jw-kind" name="kind" required>{% for value,label in jw.person_choices %}<option value="{{ value }}"{% if jw.editing.person_kind == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+<link rel="stylesheet" href="{% static 'monitoring/journal_watch.css' %}?v=20261129-4">
+<div class="jw" data-jw-root
+     data-config-url="{{ jw.config_url }}"
+     data-people-url="{{ jw.people_url }}"
+     data-msg-generic="{% trans 'Əməl alınmadı. Bir azdan yenidən cəhd edin.' context 'journal.watch' %}"
+     data-msg-new="{% trans 'Yeni nəzarət qaydası' context 'journal.watch' %}"
+     data-msg-edit="{% trans 'Qaydanı redaktə et' context 'journal.watch' %}"
+     data-msg-create="{% trans 'Qaydanı yarat' context 'journal.watch' %}"
+     data-msg-update="{% trans 'Dəyişiklikləri saxla' context 'journal.watch' %}"
+     data-msg-need-person="{% trans 'Əvvəlcə şəxsi seçin.' context 'journal.watch' %}"
+     data-msg-need-event="{% trans 'Ən azı bir dəyişiklik növü seçin.' context 'journal.watch' %}"
+     data-msg-remove-title="{% trans 'Nəzarət qaydası silinsin?' context 'journal.watch' %}"
+     data-msg-remove-body="{% trans '%(name)s üzrə nəzarət dayanacaq və qayda silinəcək. Jurnaldakı köhnə qeydlər qalır.' context 'journal.watch' %}"
+     data-msg-remove-ok="{% trans 'Sil' context 'journal.watch' %}"
+     data-msg-mail-title="{% trans 'Ünvan çıxarılsın?' context 'journal.watch' %}"
+     data-msg-mail-body="{% trans '%(email)s ünvanına heç bir bildiriş getməyəcək və o, bütün qaydalardan çıxarılacaq.' context 'journal.watch' %}"
+     data-msg-mail-ok="{% trans 'Çıxar' context 'journal.watch' %}">
+    {% trans "Kimin jurnalda nə dəyişdiyini izləyin və hər şəxs üçün bildirişin hansı ünvana gedəcəyini seçin." context "journal.watch" as jw_sub %}
+    {% include "partials/ems_ui/_content_header.html" with header_subtitle=jw_sub %}
+
+    <div class="jw-layout">
+        <div class="jw-main">
+            <form class="ems-card jw-editor" data-jw-editor novalidate>
+                <div class="ems-card__head jw-editor__head">
+                    <h2 class="ems-card__title" data-jw-editor-title>{% trans "Yeni nəzarət qaydası" context "journal.watch" %}</h2>
+                    <button type="button" class="ems-btn ems-btn--ghost ems-btn--sm" data-jw-cancel hidden>
+                        <i class="fas fa-xmark" aria-hidden="true"></i> {% trans "Ləğv et" context "journal.watch" %}
+                    </button>
+                </div>
+                <div class="ems-card__body jw-editor__body">
+                    <input type="hidden" name="watch_id" value="" data-jw-watch-id>
+                    <input type="hidden" name="active" value="1" data-jw-active>
+
+                    <fieldset class="jw-step">
+                        <legend class="jw-step__label"><span class="jw-step__num" aria-hidden="true">1</span>{% trans "Kimi izləyirsiniz?" context "journal.watch" %}</legend>
+                        <div class="jw-seg" data-jw-kind>
+                            {% for value, label in jw.person_choices %}
+                            <label class="jw-seg__opt">
+                                <input type="radio" name="kind" value="{{ value }}"{% if forloop.first %} checked{% endif %}>
+                                <span><i class="fas {% if value == 'actor' %}fa-user-pen{% else %}fa-user-graduate{% endif %}" aria-hidden="true"></i>{{ label }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <div class="ems-field jw-person">
+                            <label class="ems-field__label" for="jw-person-search">{% trans "Şəxs" context "journal.watch" %}</label>
+                            <div class="ems-ss jw-ms" data-jw-picker
+                                 data-empty="{% trans 'Uyğun şəxs tapılmadı.' context 'journal.watch' %}">
+                                <div class="ems-ss__chips jw-ms__chips">
+                                    <input type="text" id="jw-person-search" class="ems-ss__search jw-ms__search"
+                                           placeholder="{% trans 'Ad, soyad və ya istifadəçi adını yazın' context 'journal.watch' %}"
+                                           autocomplete="off">
+                                </div>
+                                <div class="ems-ss__menu jw-ms__menu"></div>
+                            </div>
+                            <p class="ems-field__hint" data-jw-person-hint>{% trans "Yazdıqca axtarır; «e/ə», «i/ı» kimi hərf fərqləri nəzərə alınmır." context "journal.watch" %}</p>
+                            <p class="ems-field__hint" data-jw-person-locked hidden>{% trans "Redaktədə şəxs dəyişmir. Başqa şəxs üçün yeni qayda yaradın." context "journal.watch" %}</p>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="jw-step">
+                        <legend class="jw-step__label"><span class="jw-step__num" aria-hidden="true">2</span>{% trans "Hansı dəyişikliklər izlənsin?" context "journal.watch" %}</legend>
+                        <div class="jw-chips">
+                            {% for value, label in jw.event_choices %}
+                            <label class="jw-chip">
+                                <input type="checkbox" name="events" value="{{ value }}"{% if value in jw.default_events %} checked{% endif %} data-jw-default="{% if value in jw.default_events %}1{% endif %}">
+                                <span><i class="fas fa-check" aria-hidden="true"></i>{{ label }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <p class="ems-field__hint">{% trans "«İştirak yazılması» hər «i/e» qeydində yaranır və çox ola bilər." context "journal.watch" %}</p>
+                    </fieldset>
+
+                    <fieldset class="jw-step">
+                        <legend class="jw-step__label"><span class="jw-step__num" aria-hidden="true">3</span>{% trans "Bildiriş kimə getsin?" context "journal.watch" %}</legend>
+                        {% if jw.recipients %}
+                        <div class="jw-chips">
+                            {% for rec in jw.recipients %}
+                            <label class="jw-chip jw-chip--mail{% if not rec.verified_at %} is-pending{% endif %}">
+                                <input type="checkbox" name="recipients" value="{{ rec.pk }}"{% if not rec.verified_at %} disabled{% endif %}>
+                                <span><i class="fas fa-check" aria-hidden="true"></i><i class="fas {% if rec.verified_at %}fa-envelope{% else %}fa-hourglass-half{% endif %}" aria-hidden="true"></i>{{ rec.email }}{% if not rec.verified_at %} · {% trans "təsdiq gözlənilir" context "journal.watch" %}{% endif %}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <p class="ems-field__hint">
+                            {% if jw.verified_recipients %}{% trans "Seçilən hər ünvan bu şəxsin dəyişikliklərini ayrıca məktubla alır. Ünvan seçilməsə, dəyişikliklər yalnız aşağıdakı jurnalda görünür." context "journal.watch" %}
+                            {% else %}{% trans "Hələ təsdiqlənmiş ünvan yoxdur — «Bildiriş ünvanları»ndan əlavə edin. Ünvansız qayda dəyişiklikləri yalnız jurnalda göstərir." context "journal.watch" %}{% endif %}
+                        </p>
+                    </fieldset>
+                </div>
+                <div class="jw-editor__foot">
+                    <p class="jw-editor__error" role="alert" data-jw-error hidden></p>
+                    <button type="submit" class="ems-btn ems-btn--primary" data-jw-save>
+                        <i class="fas fa-check" aria-hidden="true"></i> <span data-jw-save-label>{% trans "Qaydanı yarat" context "journal.watch" %}</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="ems-card jw-rules">
+                <div class="ems-card__head">
+                    <h2 class="ems-card__title">{% trans "İzlənən şəxslər" context "journal.watch" %}</h2>
+                    {% if jw.rules %}<span class="ems-badge ems-badge--neutral">{% blocktrans with active=jw.active_count total=jw.rules|length context "journal.watch" %}{{ active }} aktiv · cəmi {{ total }}{% endblocktrans %}</span>{% endif %}
+                </div>
+                {% if jw.rules %}
+                <ul class="jw-rule-list">
+                    {% for row in jw.rules %}
+                    <li class="jw-rule{% if not row.watch.is_active %} is-paused{% endif %}">
+                        <span class="jw-avatar" aria-hidden="true">{{ row.initials }}</span>
+                        <div class="jw-rule__main">
+                            <div class="jw-rule__head">
+                                <span class="jw-rule__name">{{ row.name }}</span>
+                                <span class="ems-badge ems-badge--{% if row.watch.person_kind == 'actor' %}info{% else %}primary{% endif %} ems-badge--nowrap">{{ row.watch.get_person_kind_display }}</span>
+                                {% if not row.watch.is_active %}<span class="ems-badge ems-badge--warning ems-badge--nowrap">{% trans "Dayandırılıb" context "journal.watch" %}</span>{% endif %}
+                            </div>
+                            <div class="jw-rule__line">
+                                <span class="jw-rule__key">{% trans "Dəyişikliklər" context "journal.watch" %}</span>
+                                <span class="jw-tags">{% for value, label in row.events %}<span class="jw-tag">{{ label }}</span>{% endfor %}</span>
+                            </div>
+                            <div class="jw-rule__line">
+                                <span class="jw-rule__key">{% trans "Kimə" context "journal.watch" %}</span>
+                                <span class="jw-tags">{% for rec in row.recipients %}<span class="jw-tag jw-tag--mail{% if not rec.verified_at %} is-pending{% endif %}"><i class="fas fa-envelope" aria-hidden="true"></i>{{ rec.email }}</span>{% empty %}<span class="jw-muted">{% trans "Məktub yoxdur — yalnız jurnalda" context "journal.watch" %}</span>{% endfor %}</span>
+                            </div>
+                        </div>
+                        <div class="jw-rule__actions">
+                            <button type="button" class="ems-iconbtn" data-jw-edit="{{ row.watch.pk }}"
+                                    title="{% trans 'Redaktə et' context 'journal.watch' %}" aria-label="{% trans 'Redaktə et' context 'journal.watch' %}: {{ row.name }}">
+                                <i class="fas fa-pen" aria-hidden="true"></i>
+                            </button>
+                            {% if row.watch.is_active %}
+                            <button type="button" class="ems-iconbtn" data-jw-toggle="{{ row.watch.pk }}" data-active="0"
+                                    title="{% trans 'Dayandır' context 'journal.watch' %}" aria-label="{% trans 'Dayandır' context 'journal.watch' %}: {{ row.name }}">
+                                <i class="fas fa-pause" aria-hidden="true"></i>
+                            </button>
+                            {% else %}
+                            <button type="button" class="ems-iconbtn" data-jw-toggle="{{ row.watch.pk }}" data-active="1"
+                                    title="{% trans 'Bərpa et' context 'journal.watch' %}" aria-label="{% trans 'Bərpa et' context 'journal.watch' %}: {{ row.name }}">
+                                <i class="fas fa-play" aria-hidden="true"></i>
+                            </button>
+                            {% endif %}
+                            <button type="button" class="ems-iconbtn ems-iconbtn--danger" data-jw-remove="{{ row.watch.pk }}" data-name="{{ row.name }}"
+                                    title="{% trans 'Sil' context 'journal.watch' %}" aria-label="{% trans 'Sil' context 'journal.watch' %}: {{ row.name }}">
+                                <i class="fas fa-trash-can" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                    {% trans "Hələ heç kim izlənmir" context "journal.watch" as st_title %}
+                    {% trans "Yuxarıda şəxsi seçin, izlənəcək dəyişiklikləri və ünvanı qeyd edib qaydanı yaradın." context "journal.watch" as st_body %}
+                    {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-user-shield" state_title=st_title state_body=st_body %}
+                {% endif %}
+            </div>
+        </div>
+
+        <aside class="jw-side">
+            <div class="ems-card jw-mails">
+                <div class="ems-card__head">
+                    <h2 class="ems-card__title">{% trans "Bildiriş ünvanları" context "journal.watch" %}</h2>
+                </div>
+                <div class="ems-card__body jw-mails__body">
+                    <form class="jw-mail-add" data-jw-mail-form novalidate>
+                        <label class="ems-field__label" for="jw-mail-input">{% trans "Yeni ünvan" context "journal.watch" %}</label>
+                        <div class="jw-mail-add__row">
+                            <input type="email" id="jw-mail-input" class="ems-input" name="email" maxlength="254" required
+                                   autocomplete="email" placeholder="ad@wcu.edu.az" data-jw-mail-input>
+                            <button type="submit" class="ems-btn ems-btn--primary">{% trans "Əlavə et" context "journal.watch" %}</button>
+                        </div>
+                        {% if jw.own_email %}
+                        <button type="button" class="jw-own" data-jw-own="{{ jw.own_email }}">
+                            <i class="fas fa-plus" aria-hidden="true"></i> {% trans "Öz ünvanım" context "journal.watch" %}: <strong>{{ jw.own_email }}</strong>
+                        </button>
+                        {% endif %}
+                        <p class="ems-field__hint">{% trans "Yeni ünvana təsdiq məktubu gedir (keçid 24 saat qüvvədədir). Təsdiqdən sonra ünvan qaydalarda seçilir." context "journal.watch" %}</p>
+                    </form>
+                    {% if jw.recipients %}
+                    <ul class="jw-mail-list">
+                        {% for rec in jw.recipients %}
+                        <li class="jw-mail">
+                            <span class="jw-mail__icon {% if rec.verified_at %}is-ok{% else %}is-wait{% endif %}" aria-hidden="true">
+                                <i class="fas {% if rec.verified_at %}fa-circle-check{% else %}fa-hourglass-half{% endif %}"></i>
+                            </span>
+                            <span class="jw-mail__main">
+                                <span class="jw-mail__addr">{{ rec.email }}</span>
+                                <span class="jw-mail__meta">{% if rec.verified_at %}{% blocktrans with n=rec.rule_count context "journal.watch" %}Təsdiqlənib · {{ n }} qayda{% endblocktrans %}{% else %}{% trans "Təsdiq gözlənilir" context "journal.watch" %}{% endif %}</span>
+                                {% if not rec.verified_at %}<button type="button" class="jw-link" data-jw-resend="{{ rec.email }}">{% trans "Məktubu yenidən göndər" context "journal.watch" %}</button>{% endif %}
+                            </span>
+                            <button type="button" class="ems-iconbtn ems-iconbtn--danger" data-jw-remove-mail="{{ rec.pk }}" data-email="{{ rec.email }}"
+                                    title="{% trans 'Ünvanı çıxar' context 'journal.watch' %}" aria-label="{% trans 'Ünvanı çıxar' context 'journal.watch' %}: {{ rec.email }}">
+                                <i class="fas fa-xmark" aria-hidden="true"></i>
+                            </button>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="jw-muted jw-mails__empty">{% trans "Hələ ünvan əlavə edilməyib." context "journal.watch" %}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="ems-card jw-how">
+                <div class="ems-card__head"><h2 class="ems-card__title">{% trans "Necə işləyir?" context "journal.watch" %}</h2></div>
+                <ol class="ems-card__body jw-how__list">
+                    <li>{% trans "Jurnalda qeydi yazan əməkdaşı və ya qeydi dəyişilən tələbəni seçin." context "journal.watch" %}</li>
+                    <li>{% trans "Hər şəxs üçün ünvanı ayrıca seçin: məsələn, Aydının dəyişiklikləri sizə, Əsmərin dəyişiklikləri Kamrana getsin." context "journal.watch" %}</li>
+                    <li>{% trans "İlk dəyişiklik dərhal bildirilir. Sonrakı beş dəqiqədəki dəyişikliklər həmin ünvana bir məktubda toplanır." context "journal.watch" %}</li>
+                    <li>{% trans "Məktubda ad və bal yazılmır — təfərrüat yalnız bu səhifədəki jurnalda görünür." context "journal.watch" %}</li>
+                </ol>
+            </div>
+        </aside>
+    </div>
+
+    <div class="ems-card jw-log">
+        <div class="ems-card__head">
+            <h2 class="ems-card__title">{% trans "Hadisə jurnalı" context "journal.watch" %}</h2>
+            {% if jw.events.paginator.count %}<span class="ems-badge ems-badge--neutral">{{ jw.events.paginator.count }}</span>{% endif %}
+        </div>
+        {% if jw.events.paginator.count %}
+        <div class="ems-tablescroll">
+            <table class="ems-table ems-table--zebra jw-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans "Vaxt" context "journal.watch" %}</th>
+                        <th scope="col">{% trans "Qeydi yazan" context "journal.watch" %}</th>
+                        <th scope="col">{% trans "Tələbə" context "journal.watch" %}</th>
+                        <th scope="col">{% trans "Fənn və dərs tarixi" context "journal.watch" %}</th>
+                        <th scope="col">{% trans "Dəyişiklik" context "journal.watch" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ev in jw.events %}
+                    <tr>
+                        <td class="ems-table__nowrap" data-label="{% trans 'Vaxt' context 'journal.watch' %}">{{ ev.created_at|date:"d.m.Y" }}<span class="jw-muted">{{ ev.created_at|date:"H:i" }}</span></td>
+                        <td data-label="{% trans 'Qeydi yazan' context 'journal.watch' %}"><span class="jw-strong">{{ ev.actor_label }}</span>{% if ev.real_actor_label %}<span class="jw-muted">{% trans "faktiki" context "journal.watch" %}: {{ ev.real_actor_label }}</span>{% endif %}</td>
+                        <td data-label="{% trans 'Tələbə' context 'journal.watch' %}">{{ ev.student_label }}</td>
+                        <td data-label="{% trans 'Fənn və dərs tarixi' context 'journal.watch' %}"><span class="jw-strong">{{ ev.offering_label }}</span><span class="jw-muted">{{ ev.lesson_date|date:"d.m.Y" }}</span></td>
+                        <td data-label="{% trans 'Dəyişiklik' context 'journal.watch' %}">
+                            <span class="jw-kind jw-kind--{{ ev.kind }}">{{ ev.get_kind_display }}</span>
+                            <span class="jw-diff"><s>{{ ev.old_display|default:"—" }}</s> <i class="fas fa-arrow-right" aria-hidden="true"></i> <b>{{ ev.new_display|default:"—" }}</b></span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "partials/_pagination.html" with page_obj=jw.events page_param="watch_page" extra_query="section=journal-watch" %}
+        {% else %}
+            {% trans "Hələ dəyişiklik yoxdur" context "journal.watch" as st_title %}
+            {% trans "İzlənən şəxslər jurnalda qeyd yazanda və ya dəyişəndə burada görünəcək." context "journal.watch" as st_body %}
+            {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-clock-rotate-left" state_title=st_title state_body=st_body %}
+        {% endif %}
+    </div>
+    {{ jw.rules_json|json_script:"jw-rules-data" }}
 </div>
-<label>{% trans "Ad, soyad və ya istifadəçi adı" %}<input type="search" class="form-control" data-jw-query maxlength="80" autocomplete="off"></label>
-<button type="button" class="btn btn-outline-primary" data-jw-search>{% trans "Şəxsi axtar" %}</button>
-<p role="status" data-jw-status></p>
-<label for="jw-person">{% trans "Şəxs" %}</label>
-<div class="bootstrap-single-select bootstrap-single-select--ems">
-  <select class="form-select bootstrap-single-select__native" data-bootstrap-select id="jw-person" name="person" required>
-{% if jw.editing %}<option value="{{ jw.editing.person_id }}" selected>{% firstof jw.editing.person.get_full_name jw.editing.person.username %}</option>{% endif %}
-</select>
-</div>
-<fieldset><legend>{% trans "Hansı hadisələr qeydə alınsın?" %}</legend>
-{% for value,label in jw.event_choices %}<label class="jw-check"><input type="checkbox" name="events" value="{{ value }}"{% if value in jw.editing.event_types %} checked{% endif %}> {{ label }}</label>{% endfor %}</fieldset>
-<fieldset><legend>{% trans "Bildiriş ünvanları" %}</legend>
-{% for rec in jw.recipients %}{% if rec.verified_at %}<label class="jw-check"><input type="checkbox" name="recipients" value="{{ rec.pk }}"{% if rec.pk in jw.selected_routes %} checked{% endif %}> {{ rec.email }}</label>{% endif %}{% endfor %}
-<p>{% trans "Ünvan seçməsəniz, hadisələr yalnız kabinetdə görünəcək." %}</p></fieldset>
-<label class="jw-check"><input name="active" type="checkbox"{% if not jw.editing or jw.editing.is_active %} checked{% endif %}> {% trans "Nəzarət aktivdir" %}</label>
-<button class="btn btn-primary">{% trans "Yadda saxla" %}</button></form></div>
-<div class="jw-card"><h2>{% trans "E-poçt ünvanları" %}</h2>
-<form method="post" action="{{ config_url }}">{% csrf_token %}<input type="hidden" name="action" value="recipient">
-<label>{% trans "E-poçt ünvanı" %}<input type="email" class="form-control" name="email" maxlength="254" required></label>
-<button class="btn btn-outline-primary">{% trans "Təsdiq məktubu göndər" %}</button></form>
-<ul>{% for rec in jw.recipients %}<li>{{ rec.email }} · {% if rec.verified_at %}{% trans "Təsdiqlənib" %}{% else %}{% trans "Təsdiq gözlənilir" %}{% endif %}
-<form method="post" action="{{ config_url }}">{% csrf_token %}<input type="hidden" name="action" value="remove_recipient"><input type="hidden" name="recipient_id" value="{{ rec.pk }}"><button class="btn btn-link" type="submit">{% trans "Ünvanı çıxar" %}</button></form></li>{% endfor %}</ul>
-<h2>{% trans "İzlənən şəxslər" %}</h2>{% for rule in jw.watches %}
-<details><summary>{% firstof rule.person.get_full_name rule.person.username %} · {{ rule.get_person_kind_display }} · {% if rule.is_active %}{% trans "Aktiv" %}{% else %}{% trans "Dayandırılıb" %}{% endif %}</summary>
-<p>{% for val,label in jw.event_choices %}{% if val in rule.event_types %}{{ label }}<br>{% endif %}{% endfor %}</p>
-<p>{% for route in rule.routes.all %}{{ route.recipient.email }}<br>{% endfor %}</p>
-<a href="?section=journal-watch&amp;watch_edit={{ rule.pk }}">{% trans "Redaktə et" %}</a>
-<form action="{{ config_url }}" method="post">{% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="watch_id" value="{{ rule.pk }}"><button class="btn btn-outline-danger">{% trans "Qaydanı sil" %}</button></form></details>
-{% empty %}<p>{% trans "Hələ nəzarət qaydası yaradılmayıb." %}</p>{% endfor %}</div></div>
-<h2>{% trans "Hadisə jurnalı" %}</h2>
-{% if jw.events %}<div class="jw-table"><table class="table"><thead><tr><th>{% trans "Vaxt" %}</th><th>{% trans "Qeydi yazan" %}</th><th>{% trans "Tələbə" %}</th><th>{% trans "Fənn və dərs tarixi" %}</th><th>{% trans "Dəyişiklik" %}</th></tr></thead><tbody>
-{% for ev in jw.events %}<tr><td>{{ ev.created_at|date:"d.m.Y H:i" }}</td><td>{{ ev.actor_label }}{% if ev.real_actor_label %} ({{ ev.real_actor_label }}){% endif %}</td><td>{{ ev.student_label }}</td><td>{{ ev.offering_label }} · {{ ev.lesson_date|date:"d.m.Y" }}</td><td>{{ ev.get_kind_display }}<br>{{ ev.old_display|default:"—" }} → {{ ev.new_display|default:"—" }}</td></tr>{% endfor %}</tbody></table></div>
-{% include "partials/_pagination.html" with page_obj=jw.events page_param="watch_page" extra_query="section=journal-watch" %}
-{% else %}<p>{% trans "Seçilmiş qaydalara uyğun jurnal dəyişikliyi qeydə alınmayıb." %}</p>{% endif %}
-</div><script defer src="{% static 'monitoring/journal_watch.js' %}"></script>{% endif %}</section>
+<script src="{% static 'monitoring/journal_watch.js' %}?v=20261129-4" defer></script>
+{% endif %}
+</section>

@@ -10,7 +10,7 @@ from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.validators import validate_email
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Case, IntegerField, Q, When
 from django.utils import timezone
 from django.utils.translation import pgettext
 
@@ -19,6 +19,7 @@ from core.constants import AuditAction
 from core.permissions import has_permission
 from core.rls import bypass_rls
 from core.roles import ProfileRole
+from core.search_text import tolerant_q
 
 from .journal_watch_models import (
     JournalWatch,
@@ -78,20 +79,30 @@ def _name(person):
     return person.get_full_name() or person.get_username()
 
 
-def search_people(request, person_kind, query):
+def search_people(request, person_kind, query, *, offset=0, limit=20):
+    """Live picker rows for EMSSearchableSelect: tolerant (e/ə, i/ı …) and paginated."""
     org = _organization(request)
-    text = str(query or "").strip()[:100]
-    if len(text) < 2:
-        return []
     people = _people(org, person_kind)
-    for word in text.split()[:5]:
-        people = people.filter(
-            Q(first_name__icontains=word) | Q(last_name__icontains=word) | Q(username__icontains=word)
-        )
-    return [
-        {"id": str(p.pk), "label": f"{_name(p)} ({p.username})"}
-        for p in people.order_by("last_name", "first_name", "pk")[:25]
-    ]
+    text = str(query or "")[:100]
+    condition = tolerant_q(text, ("first_name", "last_name", "username", "profile__patronymic"))
+    order = ["last_name", "first_name", "pk"]
+    if condition is not None:
+        people = people.filter(condition)
+        # A match on the name itself ranks above one found only through the patronymic.
+        direct = tolerant_q(text, ("first_name", "last_name", "username"))
+        order.insert(0, Case(When(direct, then=0), default=1, output_field=IntegerField()))
+    watched = set(
+        JournalWatch.objects.filter(organization=org, person_kind=person_kind).values_list("person_id", flat=True)
+    )
+    page = list(people.order_by(*order)[offset : offset + limit + 1])
+    rows = []
+    for person in page[:limit]:
+        row = {"id": str(person.pk), "text": f"{_name(person)} ({person.username})", "label": _name(person)}
+        row["meta"] = person.username
+        if person.pk in watched:
+            row["meta"] = f"{person.username} · {_message('artıq izlənilir')}"
+        rows.append(row)
+    return rows, len(page) > limit
 
 
 @transaction.atomic
@@ -141,6 +152,18 @@ def _audit(request, action, pk, resource_type="monitoring.journal_watch"):
 
 
 @transaction.atomic
+def set_watch_active(*, request, watch_id, active):
+    org = _organization(request)
+    watch = JournalWatch.objects.select_for_update().filter(organization=org, pk=_uuid(watch_id)).first()
+    if not watch:
+        raise ValidationError(_message("İzləmə qaydası tapılmadı."))
+    watch.is_active = active is True
+    watch.save(update_fields=["is_active"])
+    _audit(request, AuditAction.UPDATE, watch.pk)
+    return watch
+
+
+@transaction.atomic
 def delete_watch(*, request, watch_id):
     org = _organization(request)
     watch = JournalWatch.objects.select_for_update().filter(organization=org, pk=_uuid(watch_id)).first()
@@ -174,6 +197,24 @@ def request_recipient(*, request, email):
     type(org).objects.select_for_update().filter(pk=org.pk).exists()
     rec, created = JournalWatchRecipient.objects.select_for_update().get_or_create(organization=org, email=email)
     if rec.verified_at:
+        return rec
+    user = request.user
+    profile = getattr(user, "profile", None)
+    if getattr(profile, "email_verified", False) and str(user.email or "").strip().lower() == email:
+        # The signed-in head already proved this mailbox at account activation (OTP). No second letter.
+        rec.verified_at = now
+        rec.nonce = uuid4()
+        rec.confirmation_next_at = None
+        rec.save(update_fields=["verified_at", "nonce", "confirmation_next_at"])
+        log_action(
+            AuditAction.UPDATE,
+            user=user,
+            organization=org,
+            resource_type="monitoring.journal_watch_recipient",
+            resource_id=str(rec.pk),
+            request=request,
+            reason="account_email_already_verified",
+        )
         return rec
     if not created and rec.requested_at > now - timedelta(minutes=5):
         raise ValidationError(_message("Təsdiq məktubu göndərilib. Yenidən göndərmək üçün beş dəqiqə gözləyin."))
@@ -236,13 +277,51 @@ def confirm_recipient(*, token):
 
 def watch_context(request):
     org = _organization(request)
-    return {
-        "watches": JournalWatch.objects.filter(organization=org)
+    recipients = list(JournalWatchRecipient.objects.filter(organization=org).order_by("email"))
+    watches = list(
+        JournalWatch.objects.filter(organization=org)
         .select_related("person")
         .prefetch_related("routes__recipient")
-        .order_by("-created_at"),
-        "recipients": JournalWatchRecipient.objects.filter(organization=org).order_by("email"),
+        .order_by("-is_active", "person__last_name", "person__first_name", "-created_at")
+    )
+    labels = dict(WatchKind.choices)
+    routed = {}
+    rules = []
+    for watch in watches:
+        routes = sorted((r.recipient for r in watch.routes.all()), key=lambda r: r.email)
+        for rec in routes:
+            routed[rec.pk] = routed.get(rec.pk, 0) + 1
+        name = _name(watch.person)
+        rules.append(
+            {
+                "watch": watch,
+                "name": name,
+                "initials": "".join(part[:1] for part in name.split()[:2]).upper() or "?",
+                "events": [(value, labels[value]) for value in WatchKind.values if value in watch.event_types],
+                "recipients": routes,
+                "payload": {
+                    "id": str(watch.pk),
+                    "kind": watch.person_kind,
+                    "person": str(watch.person_id),
+                    "person_text": f"{name} ({watch.person.username})",
+                    "events": list(watch.event_types),
+                    "recipients": [str(r.pk) for r in routes],
+                    "active": watch.is_active,
+                },
+            }
+        )
+    for rec in recipients:
+        rec.rule_count = routed.get(rec.pk, 0)
+    own_email = str(getattr(request.user, "email", "") or "").strip().lower()
+    return {
+        "rules": rules,
+        "rules_json": [row["payload"] for row in rules],
+        "active_count": sum(1 for w in watches if w.is_active),
+        "recipients": recipients,
+        "verified_recipients": [r for r in recipients if r.verified_at],
+        "own_email": own_email if own_email and own_email not in {r.email.lower() for r in recipients} else "",
         "events": JournalWatchEvent.objects.filter(organization=org).order_by("-created_at", "-pk"),
         "event_choices": WatchKind.choices,
+        "default_events": [WatchKind.ABSENT, WatchKind.SCORE, WatchKind.CHANGE, WatchKind.CLEAR],
         "person_choices": PersonKind.choices,
     }

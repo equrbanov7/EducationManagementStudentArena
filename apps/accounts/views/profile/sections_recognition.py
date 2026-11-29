@@ -74,6 +74,8 @@ EXTRA_AJAX_SECTIONS: frozenset[str] = (
     | frozenset(SUBGROUP_STUDENTS_SECTION_PARTIALS)
     | frozenset(LAB_GROUPS_SECTION_PARTIALS)
     | frozenset(REMOTE_JOURNAL_ACCESS_SECTION_PARTIALS)
+    # «Nəzarət» (sahib 2026-11-29) — panel AJAX-safe yenidən yazıldı (EMSDelegate, JSON POST, qapı tag-da).
+    | frozenset({"journal-watch"})
 )
 
 __all__ = [
