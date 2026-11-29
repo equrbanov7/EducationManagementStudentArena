@@ -1,0 +1,17 @@
+{% load i18n %}{% comment %}Bir forma sahəsi: etiket, idarəetmə, izah, xəta. Parametr: field, extra_help, wide (opsional).
+Fayl sahəsi: brauzerin öz «Choose File» mətni əvəzinə öz düyməmiz və seçilmiş faylın adı.{% endcomment %}
+<div class="faq-editor__field{% if field.errors %} is-invalid{% endif %}{% if wide %} faq-editor__field--wide{% endif %}">
+  {{ field.label_tag }}
+  {% if field.widget_type == "file" %}
+    <label class="faq-editor__file" data-faq-file>
+      {{ field }}
+      <span class="faq-editor__file-btn" aria-hidden="true"><i class="fas fa-cloud-arrow-up"></i> {% translate "Fayl seçin" %}</span>
+      <span class="faq-editor__file-name" data-file-name aria-hidden="true">{% translate "Fayl seçilməyib" %}</span>
+    </label>
+  {% else %}
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<small class="faq-editor__help">{{ field.help_text }}</small>{% endif %}
+  {% if extra_help %}<small class="faq-editor__help">{{ extra_help }}</small>{% endif %}
+  {{ field.errors }}
+</div>

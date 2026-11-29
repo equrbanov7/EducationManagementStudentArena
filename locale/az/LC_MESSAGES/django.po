@@ -123114,3 +123114,54 @@ msgstr "İxrac"
 msgctxt "labs.science_room"
 msgid "İşığın sınması"
 msgstr "İşığın sınması"
+
+msgid "Ad və ya mövzu üzrə axtar"
+msgstr "Ad və ya mövzu üzrə axtar"
+
+msgid "Dərslər"
+msgstr "Dərslər"
+
+msgid "Əsas məlumat"
+msgstr "Əsas məlumat"
+
+msgid "{count} rol seçilib"
+msgstr "{count} rol seçilib"
+
+msgid "Hamı görür"
+msgstr "Hamı görür"
+
+msgid "Dərs təşkilatdakı hər kəsə görünür."
+msgstr "Dərs təşkilatdakı hər kəsə görünür."
+
+msgid "Giriş icazəsi"
+msgstr "Giriş icazəsi"
+
+msgid "Addımlar və fəsillər"
+msgstr "Addımlar və fəsillər"
+
+msgid "Video və subtitr"
+msgstr "Video və subtitr"
+
+msgid "Təhlükəli əməliyyatlar"
+msgstr "Təhlükəli əməliyyatlar"
+
+msgid "Bu təşkilatda edilən dəyişikliklər silinir, standart dərs qayıdır."
+msgstr "Bu təşkilatda edilən dəyişikliklər silinir, standart dərs qayıdır."
+
+msgid "Fayl seçin"
+msgstr "Fayl seçin"
+
+msgid "Fayl seçilməyib"
+msgstr "Fayl seçilməyib"
+
+msgid "Əməliyyat seçin"
+msgstr "Əməliyyat seçin"
+
+msgid "{count} əməliyyat seçilib"
+msgstr "{count} əməliyyat seçilib"
+
+msgid "Əməliyyat axtar…"
+msgstr "Əməliyyat axtar…"
+
+msgid "Videonu yalnız seçdiyiniz bütün əməliyyatlara icazəsi olanlar görəcək. Bir neçə əməliyyat seçə bilərsiniz."
+msgstr "Videonu yalnız seçdiyiniz bütün əməliyyatlara icazəsi olanlar görəcək. Bir neçə əməliyyat seçə bilərsiniz."

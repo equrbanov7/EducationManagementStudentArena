@@ -43,9 +43,18 @@ class GuideForm(forms.Form):
     required_guides = forms.MultipleChoiceField(
         label=_("Videoda göstərilən əməliyyatlar"),
         help_text=_(
-            "Videonu yalnız seçdiyiniz bütün əməliyyatlara icazəsi olanlar görəcək. Ctrl və ya ⌘ ilə bir neçə əməliyyat seçə bilərsiniz."
+            "Videonu yalnız seçdiyiniz bütün əməliyyatlara icazəsi olanlar görəcək. Bir neçə əməliyyat seçə bilərsiniz."
         ),
-        widget=forms.SelectMultiple(attrs={"size": 6}),
+        # Layihənin stilli çoxseçimi (EMSMultiSelect) — native siyahı göstərilmir.
+        widget=forms.SelectMultiple(
+            attrs={
+                "data-ems-multi-select": "",
+                "data-ms-placeholder": _("Əməliyyat seçin"),
+                "data-ms-count-format": _("{count} əməliyyat seçilib"),
+                "data-ms-search-placeholder": _("Əməliyyat axtar…"),
+                "data-ms-max-labels": "2",
+            }
+        ),
     )
     steps = forms.CharField(
         label=_("İzahın addımları"),
