@@ -1,27 +1,246 @@
-.faq-editor { max-width: 57rem; padding: 2rem 1rem 4rem; margin: auto; color: var(--bs-body-color, #1a2b40); }
-.faq-editor__back { display: inline-block; margin-bottom: 1.25rem; }
-.faq-editor__header, .faq-editor__list li { display: flex; gap: 1rem; align-items: center; justify-content: space-between; }
-.faq-editor__header { flex-wrap: wrap; margin-bottom: 1.5rem; }
-.faq-editor__header h1 { margin: 0 0 .4rem; font-size: clamp(1.5rem, 3vw, 2rem); }
-.faq-editor__header p, .faq-editor small { color: var(--bs-secondary-color, #495c6e); }
-.faq-editor__search div { display: flex; gap: .7rem; margin: .3rem 0 1rem; }
-.faq-editor__list { list-style: none; margin: 0; padding: 0; }
-.faq-editor__list li, .faq-editor__controls { padding: .9rem 0; border-top: 1px solid var(--bs-border-color, #d7e0ea); }
-.faq-editor__list strong, .faq-editor small { display: block; }
-.faq-editor__list a { white-space: nowrap; }
-.faq-editor__form { display: grid; gap: 1.1rem; margin: 1rem 0; }
-.faq-editor__form label, .faq-editor__form legend { font-weight: 600; }
-.faq-editor__field { display: grid; gap: .3rem; }
-.faq-editor__form input:not([type="checkbox"], [type="hidden"]), .faq-editor__form textarea {
-    width: 100%; padding: .55rem .65rem; border: 1px solid var(--bs-border-color, #a8b9ca);
-    border-radius: .35rem; background: var(--bs-body-bg, white); color: inherit; font: inherit;
+/* ═══════════════════════════════════════════════════════════════════════════
+   «Video dərsləri idarə et» — siyahı, yeni dərs, redaktə (/accounts/faq/idarə/…).
+   Sahib 2026-11-29: «dizaynı sayta uyğun olsun». FAQ bölməsinin (faq.css) dili:
+   mavi gradientli başlıq kartı + axtarış, ağ kartlar, sətir-sətir siyahı, aydın düymələr.
+   Rənglər/ölçülər yalnız design-tokens.css və ems_ui/controls.css-dən.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.faq-editor {
+    --fe-ink: var(--ems-neutral-900, #172740);
+    --fe-muted: var(--ems-neutral-600, #526477);
+    --fe-line: var(--ems-border, #d8e1eb);
+    --fe-accent: var(--ems-primary-700, #17529a);
+    --fe-soft: var(--ems-primary-50, #edf4ff);
+    --fe-radius: var(--ems-r-2xl, 1rem);
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: clamp(1rem, 3vw, 2rem) clamp(.75rem, 3vw, 1.5rem) 4rem;
+    color: var(--fe-ink);
 }
-.faq-editor__roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .4rem 1rem; margin-top: .65rem; }
-.faq-editor__roles label { font-weight: normal; }
-.faq-editor__form fieldset { border: 1px solid var(--bs-border-color, #d7e0ea); padding: 1rem; }
-.faq-editor__form legend { font-size: 1rem; }
-.faq-editor__form button { justify-self: start; }
-.faq-editor__controls form { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: .65rem 0; }
-.faq-editor__controls summary { cursor: pointer; }
-.faq-editor__error, .faq-editor .errorlist { color: var(--bs-danger-text-emphasis, #9c2323); }
-.faq-editor__all { display: inline-block; margin: .65rem 0 .15rem; }
+.faq-editor :focus-visible { outline: 2px solid var(--ems-primary-500, #2f6fd1); outline-offset: 2px; }
+.faq-editor__visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── Geri keçid ───────────────────────────────────────────────────────── */
+.faq-editor__crumbs { margin: 0 0 1rem; }
+.faq-editor__back {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .4rem .85rem .4rem .7rem;
+    border: 1px solid var(--fe-line); border-radius: 999px;
+    background: var(--ems-bg, #fff); color: var(--fe-muted);
+    font-size: var(--ems-fs-sm, .9rem); font-weight: 600; text-decoration: none;
+    transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+.faq-editor__back:hover { color: var(--fe-accent); border-color: var(--ems-primary-200, #bcd3f5); background: var(--fe-soft); }
+.faq-editor__back i { font-size: .8em; }
+
+/* ── Başlıq kartı ─────────────────────────────────────────────────────── */
+.faq-editor__hero {
+    margin: 0 0 1.25rem;
+    padding: clamp(1rem, 2.6vw, 1.6rem);
+    border: 1px solid var(--ems-primary-100, #dbe8fb);
+    border-radius: var(--fe-radius);
+    background: linear-gradient(180deg, var(--fe-soft), var(--ems-bg, #fff));
+}
+.faq-editor__hero-top { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.faq-editor__hero-icon {
+    display: grid; place-items: center; flex: none;
+    width: 3rem; height: 3rem; border-radius: var(--ems-r-xl, 12px);
+    background: var(--ems-primary-600, #2563eb); color: #fff; font-size: 1.2rem;
+    box-shadow: 0 6px 16px -8px rgba(37, 99, 235, .7);
+}
+.faq-editor__hero-text { flex: 1 1 18rem; min-width: 0; }
+.faq-editor__hero h1 { margin: 0; font-size: clamp(1.35rem, 2.6vw, 1.75rem); font-weight: 750; letter-spacing: -.01em; color: var(--fe-ink); }
+.faq-editor__hero p { margin: .3rem 0 0; color: var(--fe-muted); font-size: var(--ems-fs-sm, .9rem); max-width: 46rem; }
+.faq-editor__cta { flex: none; gap: .5rem; }
+
+/* ── Axtarış ──────────────────────────────────────────────────────────── */
+.faq-editor__search { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; }
+.faq-editor__search-field { position: relative; display: flex; align-items: center; flex: 1 1 16rem; min-width: 0; }
+.faq-editor__search-field > i { position: absolute; inset-inline-start: 1rem; color: var(--ems-neutral-400, #94a3b8); pointer-events: none; transition: color .15s ease; }
+.faq-editor__search-field:focus-within > i { color: var(--ems-primary-600, #2563eb); }
+.faq-editor__search input[type=search] {
+    flex: 1; min-width: 0; min-height: 2.9rem;
+    padding: .65rem 1rem .65rem 2.7rem;
+    border: 1px solid var(--ems-neutral-200, #e2e8f0); border-radius: var(--ems-r-xl, 12px);
+    background: var(--ems-bg, #fff); color: inherit; font: inherit;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 4px 14px -8px rgba(15, 23, 42, .12);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.faq-editor__search input[type=search]:hover { border-color: var(--ems-neutral-300, #cbd5e1); }
+.faq-editor__search input[type=search]:focus { border-color: var(--ems-primary-500, #3b82f6); outline: 0; box-shadow: 0 0 0 4px var(--ems-primary-100, #dbeafe); }
+.faq-editor__search .ems-btn { min-height: 2.9rem; padding-inline: 1.25rem; border-radius: var(--ems-r-xl, 12px); }
+
+/* ── Kart ─────────────────────────────────────────────────────────────── */
+.faq-editor__card {
+    margin: 0 0 1rem;
+    padding: clamp(1rem, 2.2vw, 1.4rem);
+    border: 1px solid var(--fe-line); border-radius: var(--fe-radius);
+    background: var(--ems-bg, #fff);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+}
+.faq-editor__card.is-invalid { border-color: var(--ems-danger, #dc2626); }
+.faq-editor__card-head { display: flex; align-items: flex-start; gap: .75rem; margin: 0 0 1rem; }
+.faq-editor__card-head > div { flex: 1; min-width: 0; }
+.faq-editor__card-head h2 { flex: 1; margin: 0; font-size: var(--ems-fs-lg, 1.05rem); font-weight: 700; line-height: 2rem; color: var(--fe-ink); }
+.faq-editor__card-head > div h2 { flex: none; }
+.faq-editor__card-icon {
+    display: grid; place-items: center; flex: none;
+    width: 2rem; height: 2rem; border-radius: var(--ems-r-lg, 10px);
+    background: var(--fe-soft); color: var(--fe-accent); font-size: .9rem;
+}
+.faq-editor__card-lead { margin: .15rem 0 0; color: var(--fe-muted); font-size: var(--ems-fs-sm, .875rem); }
+.faq-editor__count {
+    flex: none; align-self: center;
+    padding: .25rem .7rem; border-radius: 999px;
+    background: var(--fe-soft); color: var(--fe-accent);
+    font-size: var(--ems-fs-sm, .85rem); font-weight: 650; white-space: nowrap;
+}
+.faq-editor__count:empty { display: none; }
+.faq-editor__count.is-empty { background: var(--ems-warning-bg, #fff7e6); color: var(--ems-warning-800, #8a4b00); }
+
+/* ── Siyahı ───────────────────────────────────────────────────────────── */
+.faq-editor__card:has(> .faq-editor__list) { padding-bottom: .35rem; }
+.faq-editor__list { list-style: none; margin: 0 calc(-1 * clamp(1rem, 2.2vw, 1.4rem)); padding: 0; }
+.faq-editor__row {
+    display: flex; align-items: center; gap: .9rem;
+    padding: .85rem clamp(1rem, 2.2vw, 1.4rem);
+    border-top: 1px solid var(--fe-line);
+    transition: background .15s ease;
+}
+.faq-editor__row:hover { background: var(--ems-bg-subtle, #f8fafc); }
+.faq-editor__row-icon { flex: none; color: var(--ems-primary-500, #3b82f6); font-size: 1.15rem; }
+.faq-editor__row-main { flex: 1; min-width: 0; }
+.faq-editor__row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin-bottom: .2rem; }
+.faq-editor__topic { color: var(--fe-muted); font-size: var(--ems-fs-xs, .8rem); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.faq-editor__row-title { display: block; color: var(--fe-ink); font-weight: 650; line-height: 1.4; text-decoration: none; }
+.faq-editor__row-title:hover { color: var(--fe-accent); text-decoration: underline; text-underline-offset: 3px; }
+.faq-editor__row-edit { flex: none; gap: .45rem; }
+.faq-editor__row-edit i { font-size: .8em; color: var(--fe-accent); }
+.faq-editor__empty { display: grid; justify-items: center; gap: .5rem; padding: 2.5rem 1rem; border-top: 1px solid var(--fe-line); color: var(--fe-muted); text-align: center; }
+.faq-editor__empty i { font-size: 1.5rem; color: var(--ems-neutral-400, #94a3b8); }
+
+/* ── Forma ────────────────────────────────────────────────────────────── */
+.faq-editor__form { display: block; margin: 0; }
+.faq-editor__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
+.faq-editor__field { display: grid; gap: .35rem; align-content: start; min-width: 0; }
+.faq-editor__field--wide { grid-column: auto; }
+.faq-editor__field > label { font-weight: 650; font-size: var(--ems-fs-sm, .9rem); color: var(--fe-ink); }
+.faq-editor__help { display: block; color: var(--fe-muted); font-size: var(--ems-fs-xs, .8rem); line-height: 1.45; }
+.faq-editor__field input:not([type=checkbox], [type=hidden], [type=file]),
+.faq-editor__field textarea {
+    width: 100%; min-height: var(--ems-h-field, 2.6rem);
+    padding: .55rem .8rem;
+    border: 1px solid var(--ems-neutral-300, #cbd5e1); border-radius: var(--ems-r-lg, 10px);
+    background: var(--ems-bg, #fff); color: inherit; font: inherit;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.faq-editor__field textarea { min-height: 8.5rem; resize: vertical; line-height: 1.5; }
+.faq-editor__field input:focus, .faq-editor__field textarea:focus { border-color: var(--ems-primary-500, #3b82f6); outline: 0; box-shadow: 0 0 0 4px var(--ems-primary-100, #dbeafe); }
+.faq-editor__field.is-invalid input, .faq-editor__field.is-invalid textarea { border-color: var(--ems-danger, #dc2626); }
+/* Fayl seçici: native input görünməz, amma fokuslanan və klikə açıqdır */
+.faq-editor__file {
+    position: relative; display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+    padding: .8rem; cursor: pointer; font-weight: normal;
+    border: 1.5px dashed var(--ems-primary-200, #bcd3f5); border-radius: var(--ems-r-lg, 10px);
+    background: var(--fe-soft); transition: border-color .15s ease, background .15s ease;
+}
+.faq-editor__file:hover { border-color: var(--ems-primary-400, #60a5fa); }
+.faq-editor__file:focus-within { border-color: var(--ems-primary-500, #3b82f6); box-shadow: 0 0 0 4px var(--ems-primary-100, #dbeafe); }
+.faq-editor__file.has-file { border-style: solid; border-color: var(--ems-primary-300, #93c5fd); background: var(--ems-bg, #fff); }
+.faq-editor__file input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.faq-editor__file-btn {
+    display: inline-flex; align-items: center; gap: .45rem; flex: none;
+    padding: .45rem .9rem; border-radius: var(--ems-r-md, 8px);
+    background: var(--ems-primary-600, #2563eb); color: #fff;
+    font-size: var(--ems-fs-sm, .875rem); font-weight: 600;
+}
+.faq-editor__file-name { min-width: 0; overflow: hidden; color: var(--fe-muted); font-size: var(--ems-fs-sm, .875rem); text-overflow: ellipsis; white-space: nowrap; }
+.faq-editor__file.has-file .faq-editor__file-name { color: var(--fe-ink); font-weight: 600; }
+
+/* «Bütün rollar» — açar */
+.faq-editor__all {
+    display: flex; align-items: center; gap: .85rem;
+    margin: 0 0 1rem; padding: .8rem 1rem; cursor: pointer;
+    border: 1px solid var(--ems-primary-100, #dbe8fb); border-radius: var(--ems-r-xl, 12px);
+    background: var(--fe-soft);
+}
+.faq-editor__all strong { display: block; font-weight: 700; }
+.faq-editor__all small { display: block; color: var(--fe-muted); font-size: var(--ems-fs-xs, .8rem); }
+.faq-editor__switch { position: relative; flex: none; width: 2.6rem; height: 1.5rem; }
+.faq-editor__switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.faq-editor__switch span { position: absolute; inset: 0; border-radius: 999px; background: var(--ems-neutral-300, #cbd5e1); pointer-events: none; transition: background .18s ease; }
+.faq-editor__switch span::after { content: ""; position: absolute; top: .2rem; left: .2rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .3); transition: transform .18s ease; }
+.faq-editor__switch input:checked + span { background: var(--ems-primary-600, #2563eb); }
+.faq-editor__switch input:checked + span::after { transform: translateX(1.1rem); }
+.faq-editor__switch input:focus-visible + span { outline: 2px solid var(--ems-primary-500, #2f6fd1); outline-offset: 2px; }
+
+/* Rollar — seçilə bilən çiplər */
+.faq-editor__roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .5rem; }
+.faq-editor__role {
+    display: flex; align-items: center; gap: .6rem; min-width: 0;
+    padding: .55rem .75rem; cursor: pointer;
+    border: 1px solid var(--fe-line); border-radius: var(--ems-r-lg, 10px);
+    background: var(--ems-bg, #fff); font-size: var(--ems-fs-sm, .9rem); line-height: 1.3;
+    transition: border-color .15s ease, background .15s ease;
+}
+.faq-editor__role:hover { border-color: var(--ems-primary-200, #bcd3f5); }
+.faq-editor__role:has(input:checked) { border-color: var(--ems-primary-500, #3b82f6); background: var(--fe-soft); color: var(--fe-accent); font-weight: 600; }
+.faq-editor__role input, .faq-editor__check input { flex: none; width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--ems-primary-600, #2563eb); }
+.faq-editor__check { display: inline-flex; align-items: center; gap: .55rem; margin-top: .9rem; cursor: pointer; font-size: var(--ems-fs-sm, .9rem); }
+
+/* Çoxseçim tam en */
+.faq-editor__field .ems-multi-select { width: 100%; }
+
+/* Xəbərdarlıq və xətalar */
+.faq-editor__notice {
+    display: flex; align-items: flex-start; gap: .65rem;
+    margin: 0 0 1rem; padding: .8rem 1rem;
+    border: 1px solid var(--ems-info-bd, #bfdbfe); border-radius: var(--ems-r-xl, 12px);
+    background: var(--ems-info-bg, #eff6ff); color: var(--ems-info-800, #1e40af);
+}
+.faq-editor__notice i { margin-top: .2rem; }
+.faq-editor__notice--error { border-color: var(--ems-danger-bd, #fecaca); background: var(--ems-danger-bg, #fef2f2); color: var(--ems-danger-strong, #991b1b); }
+.faq-editor__notice .errorlist { margin: 0; padding: 0; list-style: none; }
+.faq-editor .errorlist { margin: .35rem 0 0; padding: 0; list-style: none; color: var(--ems-danger-strong, #b91c1c); font-size: var(--ems-fs-sm, .85rem); font-weight: 600; }
+
+/* Saxla paneli (sticky yox: body overflow-x:hidden səbəbindən yapışmır) */
+.faq-editor__actions {
+    display: flex; justify-content: flex-end; gap: .6rem;
+    margin: 1.25rem 0 1.5rem; padding: .8rem 1rem;
+    border: 1px solid var(--fe-line); border-radius: var(--fe-radius);
+    background: var(--ems-bg-subtle, #f8fafc);
+}
+.faq-editor__actions .ems-btn { gap: .5rem; min-width: 7rem; justify-content: center; }
+
+/* Təhlükəli əməliyyatlar */
+.faq-editor__danger { border-color: var(--ems-danger-bd, #fecaca); }
+.faq-editor__danger .faq-editor__card-icon { background: var(--ems-danger-bg, #fef2f2); color: var(--ems-danger, #dc2626); }
+.faq-editor__danger-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1.25rem; padding: .9rem 0; border-top: 1px solid var(--fe-line); }
+.faq-editor__danger-row:last-child { padding-bottom: 0; }
+.faq-editor__danger-row > div { flex: 1 1 18rem; min-width: 0; }
+.faq-editor__danger-row strong { display: block; font-weight: 650; }
+.faq-editor__danger-row small { display: block; color: var(--fe-muted); font-size: var(--ems-fs-xs, .8rem); }
+.faq-editor__danger-row .faq-editor__check { margin-top: .4rem; }
+.faq-editor__danger-row .ems-btn { gap: .5rem; }
+
+/* Səhifələyici kartdan aşağıda */
+.faq-editor .ems-pager { margin-top: 1rem; }
+
+@media (max-width: 40rem) {
+    .faq-editor__grid { grid-template-columns: 1fr; }
+    .faq-editor__cta { width: 100%; justify-content: center; }
+    .faq-editor__hero-text { flex: 1 1 0; }
+    .faq-editor__hero-icon { width: 2.5rem; height: 2.5rem; font-size: 1rem; }
+    .faq-editor__card-head { flex-wrap: wrap; }
+    .faq-editor__card-head > div { flex-basis: calc(100% - 2.75rem); }
+    .faq-editor__card-head > .faq-editor__count { margin-inline-start: 2.75rem; }
+    .faq-editor__row { align-items: flex-start; }
+    .faq-editor__row-icon { display: none; }
+    .faq-editor__row-edit span { display: none; }
+    .faq-editor__search .ems-btn { flex: 1; }
+    .faq-editor__actions .ems-btn { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .faq-editor *, .faq-editor *::after { transition: none !important; }
+}
+.faq-editor__danger .faq-editor__card-head + .faq-editor__danger-row { padding-top: 0; border-top: 0; }

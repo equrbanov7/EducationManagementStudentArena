@@ -1,33 +1,93 @@
 {% extends "base.html" %}{% load i18n static %}
 {% block title %}{% translate "Video dərsinin redaktoru" %}{% endblock %}
-{% block extraCss %}{% include "partials/ems_ui/_assets.html" %}<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/faq_editor.css' %}">{% endblock %}
+{% block extraCss %}{% include "partials/ems_ui/_assets.html" %}<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/faq_editor.css' %}?v=20261129-design">{% endblock %}
 {% block content %}
-<main class="faq-editor">
-  <a class="faq-editor__back" href="{% url 'accounts:faq_video_editor' %}">← {% translate "Video dərslər" %}</a>
-  <header class="faq-editor__header"><div><h1>{% if editing %}{% translate "Video dərsini redaktə et" %}{% else %}{% translate "Video dərsi əlavə et" %}{% endif %}</h1>
-  {% if original %}<p>{% translate "İlkin dərsin kabinet bölməsi və giriş icazələri tətbiq olunur. Seçdiyiniz rollar auditoriyanı daraldır." %}</p>{% endif %}</div></header>
-  {% if operation_error %}<p role="alert" class="faq-editor__error">{{ operation_error }} <a href="">{% translate "Yenidən aç" %}</a></p>{% endif %}
-  {% if row.hidden %}<p role="status">{% translate "Bu dərs kataloqdan çıxarılıb. Saxladıqda yenidən görünəcək." %}</p>{% endif %}
-  {% if editing and not row.hidden %}<a href="{% url 'accounts:profile' %}?section=faq&amp;faq_guide={{ key|urlencode }}">{% translate "Dərsin kabinetdəki görünüşü" %}</a>{% endif %}
+<main class="faq-editor faq-editor--form">
+  <nav class="faq-editor__crumbs" aria-label="{% translate 'Naviqasiya' %}">
+    <a class="faq-editor__back" href="{% url 'accounts:faq_video_editor' %}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {% translate "Video dərslər" %}</a>
+  </nav>
+
+  <section class="faq-editor__hero">
+    <div class="faq-editor__hero-top">
+      <span class="faq-editor__hero-icon" aria-hidden="true"><i class="fas {% if editing %}fa-pen{% else %}fa-plus{% endif %}"></i></span>
+      <div class="faq-editor__hero-text">
+        <h1>{% if editing %}{% translate "Video dərsini redaktə et" %}{% else %}{% translate "Video dərsi əlavə et" %}{% endif %}</h1>
+        {% if original %}<p>{% translate "İlkin dərsin kabinet bölməsi və giriş icazələri tətbiq olunur. Seçdiyiniz rollar auditoriyanı daraldır." %}</p>{% endif %}
+      </div>
+      {% if editing and not row.hidden %}<a class="ems-btn faq-editor__cta" href="{% url 'accounts:profile' %}?section=faq&amp;faq_guide={{ key|urlencode }}"><i class="fas fa-eye" aria-hidden="true"></i> {% translate "Dərsin kabinetdəki görünüşü" %}</a>{% endif %}
+    </div>
+  </section>
+
+  {% if operation_error %}<p role="alert" class="faq-editor__notice faq-editor__notice--error"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><span>{{ operation_error }} <a href="">{% translate "Yenidən aç" %}</a></span></p>{% endif %}
+  {% if row.hidden %}<p role="status" class="faq-editor__notice"><i class="fas fa-circle-info" aria-hidden="true"></i><span>{% translate "Bu dərs kataloqdan çıxarılıb. Saxladıqda yenidən görünəcək." %}</span></p>{% endif %}
+
   <form method="post" action="{% if key %}{% url 'accounts:faq_video_upload_edit' key=key %}{% else %}{% url 'accounts:faq_video_upload_create' %}{% endif %}" enctype="multipart/form-data" class="faq-editor__form">
-    {% csrf_token %}{% for field in form.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}{{ form.non_field_errors }}
-    {% for field in form.visible_fields %}
-      {% if field.name == 'audience' %}<fieldset><legend>{{ field.label }}</legend>
-        <small>{{ field.help_text }}</small><label class="faq-editor__all">{{ form.all_roles }} {{ form.all_roles.label }}</label><div class="faq-editor__roles">{% for checkbox in field %}<label>{{ checkbox.tag }} {{ checkbox.choice_label }}</label>{% endfor %}</div>{{ field.errors }}</fieldset>
-      {% elif field.name != "all_roles" %}<div class="faq-editor__field">{{ field.label_tag }}{{ field }}
-        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}
-        {% if field.name == 'video' and editing %}<small>{% translate "Video faylını dəyişdikdə ona uyğun yeni subtitr yükləyə bilərsiniz." %}</small>{% endif %}</div>{% endif %}
-    {% endfor %}
-    <button class="ems-btn ems-btn--primary" type="submit" name="action" value="save">{% translate "Dərsi saxla" %}</button>
+    {% csrf_token %}{% for field in form.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
+    {% if form.non_field_errors %}<div class="faq-editor__notice faq-editor__notice--error" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i>{{ form.non_field_errors }}</div>{% endif %}
+
+    <section class="faq-editor__card">
+      <header class="faq-editor__card-head"><span class="faq-editor__card-icon" aria-hidden="true"><i class="fas fa-circle-info"></i></span><h2>{% translate "Əsas məlumat" %}</h2></header>
+      <div class="faq-editor__grid">
+        {% include "accounts/profile/faq_editor/_field.html" with field=form.title wide=True %}
+        {% include "accounts/profile/faq_editor/_field.html" with field=form.topic wide=True %}
+      </div>
+    </section>
+
+    <section class="faq-editor__card{% if form.audience.errors %} is-invalid{% endif %}" data-faq-roles>
+      <header class="faq-editor__card-head"><span class="faq-editor__card-icon" aria-hidden="true"><i class="fas fa-users-gear"></i></span>
+        <div><h2 id="faq-roles-title">{{ form.audience.label }}</h2><p class="faq-editor__card-lead">{{ form.audience.help_text }}</p></div>
+        <span class="faq-editor__count" data-roles-count data-format="{% translate '{count} rol seçilib' %}" data-all="{% translate 'Hamı görür' %}" aria-live="polite"></span>
+      </header>
+      <label class="faq-editor__all"><span class="faq-editor__switch">{{ form.all_roles }}<span aria-hidden="true"></span></span>
+        <span><strong>{{ form.all_roles.label }}</strong><small>{% translate "Dərs təşkilatdakı hər kəsə görünür." %}</small></span></label>
+      <div class="faq-editor__roles" role="group" aria-labelledby="faq-roles-title">{% for checkbox in form.audience %}<label class="faq-editor__role">{{ checkbox.tag }}<span>{{ checkbox.choice_label }}</span></label>{% endfor %}</div>
+      {{ form.audience.errors }}
+    </section>
+
+    <section class="faq-editor__card">
+      <header class="faq-editor__card-head"><span class="faq-editor__card-icon" aria-hidden="true"><i class="fas fa-layer-group"></i></span><h2>{% translate "Giriş icazəsi" %}</h2></header>
+      {% include "accounts/profile/faq_editor/_field.html" with field=form.required_guides %}
+    </section>
+
+    <section class="faq-editor__card">
+      <header class="faq-editor__card-head"><span class="faq-editor__card-icon" aria-hidden="true"><i class="fas fa-list-ol"></i></span><h2>{% translate "Addımlar və fəsillər" %}</h2></header>
+      <div class="faq-editor__grid">
+        {% include "accounts/profile/faq_editor/_field.html" with field=form.steps %}
+        {% include "accounts/profile/faq_editor/_field.html" with field=form.chapters %}
+      </div>
+    </section>
+
+    <section class="faq-editor__card">
+      <header class="faq-editor__card-head"><span class="faq-editor__card-icon" aria-hidden="true"><i class="fas fa-file-video"></i></span><h2>{% translate "Video və subtitr" %}</h2></header>
+      <div class="faq-editor__grid">
+        {% if editing %}{% translate "Video faylını dəyişdikdə ona uyğun yeni subtitr yükləyə bilərsiniz." as video_note %}{% endif %}
+        {% include "accounts/profile/faq_editor/_field.html" with field=form.video extra_help=video_note %}
+        {% include "accounts/profile/faq_editor/_field.html" with field=form.subtitles %}
+      </div>
+      <label class="faq-editor__check{% if form.omit_subtitles.errors %} is-invalid{% endif %}">{{ form.omit_subtitles }} <span>{{ form.omit_subtitles.label }}</span></label>
+      {{ form.omit_subtitles.errors }}
+    </section>
+
+    <div class="faq-editor__actions">
+      <a class="ems-btn" href="{% url 'accounts:faq_video_editor' %}">{% translate "Ləğv et" %}</a>
+      <button class="ems-btn ems-btn--primary" type="submit" name="action" value="save"><i class="fas fa-floppy-disk" aria-hidden="true"></i> {% translate "Dərsi saxla" %}</button>
+    </div>
   </form>
-  {% if editing %}<div class="faq-editor__controls">
-    {% if original and row %}<form method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ form.version.value }}">
-      <button type="submit" name="action" value="restore" class="ems-btn">{% translate "İlkin dərsi bərpa et" %}</button></form>{% endif %}
-    {% if not row.hidden %}<details><summary>{% translate "Dərsi kataloqdan çıxar" %}</summary>
-      <form method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ form.version.value }}"><label><input type="checkbox" name="confirm" value="yes" required> {% translate "Bu təşkilatın kataloqundan silinməni təsdiqləyirəm." %}</label>
-      <button type="submit" name="action" value="remove" class="ems-btn">{% translate "Sil" %}</button></form>
-    </details>{% endif %}
-  </div>{% endif %}
+
+  {% if editing %}
+    {% if original and row or not row.hidden %}
+    <section class="faq-editor__card faq-editor__danger">
+      <header class="faq-editor__card-head"><span class="faq-editor__card-icon" aria-hidden="true"><i class="fas fa-triangle-exclamation"></i></span><h2>{% translate "Təhlükəli əməliyyatlar" %}</h2></header>
+      {% if original and row %}<form method="post" class="faq-editor__danger-row">{% csrf_token %}<input type="hidden" name="version" value="{{ form.version.value }}">
+        <div><strong>{% translate "İlkin dərsi bərpa et" %}</strong><small>{% translate "Bu təşkilatda edilən dəyişikliklər silinir, standart dərs qayıdır." %}</small></div>
+        <button type="submit" name="action" value="restore" class="ems-btn"><i class="fas fa-rotate-left" aria-hidden="true"></i> {% translate "İlkin dərsi bərpa et" %}</button></form>{% endif %}
+      {% if not row.hidden %}<form method="post" class="faq-editor__danger-row">{% csrf_token %}<input type="hidden" name="version" value="{{ form.version.value }}">
+        <div><strong>{% translate "Dərsi kataloqdan çıxar" %}</strong>
+          <label class="faq-editor__check"><input type="checkbox" name="confirm" value="yes" required> <span>{% translate "Bu təşkilatın kataloqundan silinməni təsdiqləyirəm." %}</span></label></div>
+        <button type="submit" name="action" value="remove" class="ems-btn ems-btn--danger"><i class="fas fa-trash-can" aria-hidden="true"></i> {% translate "Sil" %}</button></form>{% endif %}
+    </section>
+    {% endif %}
+  {% endif %}
 </main>{% endblock %}
 
-{% block extraJs %}<script src="{% static 'accounts/js/profile/faq_editor.js' %}" defer></script>{% endblock %}
+{% block extraJs %}<script src="{% static 'accounts/js/profile/faq_editor.js' %}?v=20261129-design" defer></script>{% endblock %}

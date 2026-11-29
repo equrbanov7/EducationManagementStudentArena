@@ -125472,3 +125472,54 @@ msgstr "Exportieren"
 msgctxt "labs.science_room"
 msgid "İşığın sınması"
 msgstr "Lichtbrechung"
+
+msgid "Ad və ya mövzu üzrə axtar"
+msgstr "Nach Titel oder Thema suchen"
+
+msgid "Dərslər"
+msgstr "Lektionen"
+
+msgid "Əsas məlumat"
+msgstr "Grundangaben"
+
+msgid "{count} rol seçilib"
+msgstr "{count} Rollen ausgewählt"
+
+msgid "Hamı görür"
+msgstr "Für alle sichtbar"
+
+msgid "Dərs təşkilatdakı hər kəsə görünür."
+msgstr "Die Lektion ist für alle in der Organisation sichtbar."
+
+msgid "Giriş icazəsi"
+msgstr "Zugriffsberechtigung"
+
+msgid "Addımlar və fəsillər"
+msgstr "Schritte und Kapitel"
+
+msgid "Video və subtitr"
+msgstr "Video und Untertitel"
+
+msgid "Təhlükəli əməliyyatlar"
+msgstr "Gefahrenbereich"
+
+msgid "Bu təşkilatda edilən dəyişikliklər silinir, standart dərs qayıdır."
+msgstr "Änderungen in dieser Organisation werden entfernt, die Standardlektion kehrt zurück."
+
+msgid "Fayl seçin"
+msgstr "Datei wählen"
+
+msgid "Fayl seçilməyib"
+msgstr "Keine Datei ausgewählt"
+
+msgid "Əməliyyat seçin"
+msgstr "Vorgänge auswählen"
+
+msgid "{count} əməliyyat seçilib"
+msgstr "{count} Vorgänge ausgewählt"
+
+msgid "Əməliyyat axtar…"
+msgstr "Vorgang suchen…"
+
+msgid "Videonu yalnız seçdiyiniz bütün əməliyyatlara icazəsi olanlar görəcək. Bir neçə əməliyyat seçə bilərsiniz."
+msgstr "Nur wer alle ausgewählten Vorgänge ausführen darf, sieht das Video. Sie können mehrere Vorgänge auswählen."

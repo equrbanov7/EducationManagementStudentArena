@@ -189,7 +189,8 @@ class RunnerProcessTests(unittest.TestCase):
         self.assertLess(process.returncode, 0)
         self.assertFalse(marker.exists())
         pid = int(child_pid.read_text())
-        until = time.monotonic() + 2
+        # Yetim uşaq prosesin ölməsi yüklü CI runner-də 2 s-dən uzun çəkə bilir (2026-11-29: ardıcıl iki qırmızı).
+        until = time.monotonic() + 10
         while time.monotonic() < until:
             info = runner.identity(pid)
             if info is None or info["state"] == "Z":

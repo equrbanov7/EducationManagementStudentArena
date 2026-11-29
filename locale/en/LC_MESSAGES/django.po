@@ -123851,3 +123851,54 @@ msgstr "Export"
 msgctxt "labs.science_room"
 msgid "İşığın sınması"
 msgstr "Refraction of light"
+
+msgid "Ad və ya mövzu üzrə axtar"
+msgstr "Search by title or topic"
+
+msgid "Dərslər"
+msgstr "Lessons"
+
+msgid "Əsas məlumat"
+msgstr "Basic information"
+
+msgid "{count} rol seçilib"
+msgstr "{count} roles selected"
+
+msgid "Hamı görür"
+msgstr "Visible to everyone"
+
+msgid "Dərs təşkilatdakı hər kəsə görünür."
+msgstr "The lesson is visible to everyone in the organisation."
+
+msgid "Giriş icazəsi"
+msgstr "Access permission"
+
+msgid "Addımlar və fəsillər"
+msgstr "Steps and chapters"
+
+msgid "Video və subtitr"
+msgstr "Video and subtitles"
+
+msgid "Təhlükəli əməliyyatlar"
+msgstr "Danger zone"
+
+msgid "Bu təşkilatda edilən dəyişikliklər silinir, standart dərs qayıdır."
+msgstr "Changes made in this organisation are removed and the standard lesson returns."
+
+msgid "Fayl seçin"
+msgstr "Choose file"
+
+msgid "Fayl seçilməyib"
+msgstr "No file chosen"
+
+msgid "Əməliyyat seçin"
+msgstr "Select operations"
+
+msgid "{count} əməliyyat seçilib"
+msgstr "{count} operations selected"
+
+msgid "Əməliyyat axtar…"
+msgstr "Search operations…"
+
+msgid "Videonu yalnız seçdiyiniz bütün əməliyyatlara icazəsi olanlar görəcək. Bir neçə əməliyyat seçə bilərsiniz."
+msgstr "Only people allowed to perform all selected operations will see the video. You can select several operations."

@@ -124059,3 +124059,54 @@ msgstr "Экспорт"
 msgctxt "labs.science_room"
 msgid "İşığın sınması"
 msgstr "Преломление света"
+
+msgid "Ad və ya mövzu üzrə axtar"
+msgstr "Поиск по названию или теме"
+
+msgid "Dərslər"
+msgstr "Уроки"
+
+msgid "Əsas məlumat"
+msgstr "Основные сведения"
+
+msgid "{count} rol seçilib"
+msgstr "Выбрано ролей: {count}"
+
+msgid "Hamı görür"
+msgstr "Видят все"
+
+msgid "Dərs təşkilatdakı hər kəsə görünür."
+msgstr "Урок виден всем в организации."
+
+msgid "Giriş icazəsi"
+msgstr "Разрешение на доступ"
+
+msgid "Addımlar və fəsillər"
+msgstr "Шаги и главы"
+
+msgid "Video və subtitr"
+msgstr "Видео и субтитры"
+
+msgid "Təhlükəli əməliyyatlar"
+msgstr "Опасные действия"
+
+msgid "Bu təşkilatda edilən dəyişikliklər silinir, standart dərs qayıdır."
+msgstr "Изменения в этой организации удаляются, возвращается стандартный урок."
+
+msgid "Fayl seçin"
+msgstr "Выберите файл"
+
+msgid "Fayl seçilməyib"
+msgstr "Файл не выбран"
+
+msgid "Əməliyyat seçin"
+msgstr "Выберите действия"
+
+msgid "{count} əməliyyat seçilib"
+msgstr "Выбрано действий: {count}"
+
+msgid "Əməliyyat axtar…"
+msgstr "Поиск действия…"
+
+msgid "Videonu yalnız seçdiyiniz bütün əməliyyatlara icazəsi olanlar görəcək. Bir neçə əməliyyat seçə bilərsiniz."
+msgstr "Видео увидят только те, у кого есть доступ ко всем выбранным действиям. Можно выбрать несколько действий."
