@@ -61,6 +61,20 @@ class ScienceRoomSavesApiTest(TestCase):
         overview = self.client.get(self.url).json()
         self.assertEqual([a["experiment"] for a in overview["autosaves"]], ["linear"])
 
+    def test_autosave_summary_counts_completed_tasks(self):
+        """Kataloq rozeti üçün: siyahıda ``tasks_done`` — ``state.tasks``-dakı unikal sətirlərin sayı."""
+        self.post(
+            self.url, {"experiment": "circuit", "autosave": True, "state": {"data": {}, "tasks": ["a", "b", "a", 7]}}
+        )
+        self.post(self.url, {"experiment": "optics", "autosave": True, "state": {"data": {}}})
+        self.post(self.url, {"experiment": "kepler", "title": "Adlı", "state": {"data": {}, "tasks": ["x"]}})
+        overview = self.client.get(self.url).json()
+        done = {a["experiment"]: a["tasks_done"] for a in overview["autosaves"]}
+        self.assertEqual(done, {"circuit": 2, "optics": 0})
+        self.assertNotIn("tasks_done", overview["saves"][0])
+        detail = self.client.get(self.url, {"experiment": "circuit"}).json()
+        self.assertEqual(detail["autosave"]["tasks_done"], 2)
+
     def test_validation(self):
         bad_exp = self.post(self.url, {"experiment": "alchemy", "title": "x", "state": {}})
         self.assertEqual(bad_exp.json()["error"], "experiment")

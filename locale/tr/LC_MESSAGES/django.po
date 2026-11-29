@@ -122869,3 +122869,143 @@ msgstr "Laboratuvar odası size açık değil."
 msgctxt "labs.science_room"
 msgid "İşi yadda saxla"
 msgstr "Çalışmayı kaydet"
+
+msgctxt "labs.science_room"
+msgid "{count} təcrübə"
+msgstr "{count} deney"
+
+msgctxt "labs.science_room"
+msgid "{done}/{total} tapşırıq"
+msgstr "{done}/{total} görev"
+
+msgctxt "labs.science_room"
+msgid "Atılan cismin hərəkəti"
+msgstr "Eğik atış hareketi"
+
+msgctxt "labs.science_room"
+msgid "Batareyanı, lampaları və açarı lövhəyə qoşun, cərəyanı və gərginliyi ölçün."
+msgstr "Pili, lambaları ve anahtarı devre tahtasına bağlayın, akımı ve gerilimi ölçün."
+
+msgctxt "labs.science_room"
+msgid "Başqa söz yazın və ya bütün fənləri seçin."
+msgstr "Başka bir kelime deneyin veya tüm dersleri seçin."
+
+msgctxt "labs.science_room"
+msgid "Bu təcrübənin şəklini yadda saxlamaq alınmadı."
+msgstr "Bu deneyin görüntüsü kaydedilemedi."
+
+msgctxt "labs.science_room"
+msgid "Büretdən titrant damızdırın, indikatorun rəng dəyişməsini tutun və pH əyrisindən qatılığı tapın."
+msgstr "Büretten titrant damlatın, indikatörün renk değişimini yakalayın ve pH eğrisinden derişimi bulun."
+
+msgctxt "labs.science_room"
+msgid "Bütün tapşırıqlar yerinə yetirildi — əla iş!"
+msgstr "Tüm görevler tamamlandı — harika iş!"
+
+msgctxt "labs.science_room"
+msgid "CSV — Excel-də açılır"
+msgstr "CSV — Excel'de açılır"
+
+msgctxt "labs.science_room"
+msgid "Dovşan və tülküləri çəmənə buraxın, populyasiya dalğalarını Lotka–Volterra modeli ilə müqayisə edin."
+msgstr "Tavşanları ve tilkileri çayıra bırakın, nüfus dalgalarını Lotka–Volterra modeliyle karşılaştırın."
+
+msgctxt "labs.science_room"
+msgid "Elektrik dövrəsi"
+msgstr "Elektrik devresi"
+
+msgctxt "labs.science_room"
+msgid "Fasilə / davam (Boşluq)"
+msgstr "Duraklat / devam (Boşluk)"
+
+msgctxt "labs.science_room"
+msgid "Fayl yükləndi"
+msgstr "Dosya indirildi"
+
+msgctxt "labs.science_room"
+msgid "Jurnalda ixrac olunacaq ölçmə yoxdur."
+msgstr "Günlükte dışa aktarılacak ölçüm yok."
+
+msgctxt "labs.science_room"
+msgid "Lazer şüasını şüşəyə, prizmaya və linzaya yönəldin, bucaqları ölçün."
+msgstr "Lazeri cama, prizmaya ve merceklere yöneltin, açıları ölçün."
+
+msgctxt "labs.science_room"
+msgid "Nöqtəni çevrə üzrə fırladın, sinusoidi çəkin və dalğanı əllə qurun."
+msgstr "Noktayı çember üzerinde döndürün, sinüs eğrisini çizin ve dalgayı elle kurun."
+
+msgctxt "labs.science_room"
+msgid "PNG — hesabata əlavə edin"
+msgstr "PNG — rapora ekleyin"
+
+msgctxt "labs.science_room"
+msgid "Planet orbitləri"
+msgstr "Gezegen yörüngeleri"
+
+msgctxt "labs.science_room"
+msgid "Planeti itələyin, elliptik orbiti, sahələr qanununu və periodu ölçün."
+msgstr "Gezegeni fırlatın; eliptik yörüngeyi, alanlar yasasını ve periyodu ölçün."
+
+msgctxt "labs.science_room"
+msgid "Sıfırla (R)"
+msgstr "Baştan başlat (R)"
+
+msgctxt "labs.science_room"
+msgid "Tam ekran (F)"
+msgstr "Tam ekran modu (F)"
+
+msgctxt "labs.science_room"
+msgid "Tapşırıq yerinə yetirildi"
+msgstr "Görev tamamlandı"
+
+msgctxt "labs.science_room"
+msgid "Tapşırıqlar"
+msgstr "Görevler"
+
+msgctxt "labs.science_room"
+msgid "Titrləmə"
+msgstr "Titrasyon"
+
+msgctxt "labs.science_room"
+msgid "Topun bucağını və sürətini qurun, mərmini atıb hədəfi vurun, uçuş məsafəsini ölçün."
+msgstr "Topun açısını ve hızını ayarlayın, hedefi vurun ve menzili ölçün."
+
+msgctxt "labs.science_room"
+msgid "Təcrübə axtar"
+msgstr "Deney ara"
+
+msgctxt "labs.science_room"
+msgid "Təcrübə axtar: fotoeffekt, pH, orbit…"
+msgstr "Ara: fotoelektrik, pH, yörünge…"
+
+msgctxt "labs.science_room"
+msgid "Təcrübənin şəkli"
+msgstr "Deneyin görüntüsü"
+
+msgctxt "labs.science_room"
+msgid "Uyğun təcrübə tapılmadı"
+msgstr "Eşleşen deney bulunamadı"
+
+msgctxt "labs.science_room"
+msgid "Vahid çevrə və sinusoid"
+msgstr "Birim çember ve sinüs eğrisi"
+
+msgctxt "labs.science_room"
+msgid "Yadda saxla (S)"
+msgstr "Kaydet (S)"
+
+msgctxt "labs.science_room"
+msgid "Yırtıcı və şikar"
+msgstr "Avcı ve av"
+
+msgctxt "labs.science_room"
+msgid "Ölçmə cədvəli"
+msgstr "Ölçüm tablosu"
+
+msgctxt "labs.science_room"
+msgid "İxrac"
+msgstr "Dışa aktar"
+
+msgctxt "labs.science_room"
+msgid "İşığın sınması"
+msgstr "Işığın kırılması"

@@ -68,7 +68,7 @@ function setupRoom(root) {
     function envelope() {
         let data = {};
         try { data = cur?.inst?.save?.() ?? {}; } catch (e) { console.error(e); }
-        return {v: 1, data, notes: notes.value.slice(0, 4000)};
+        return {v: 1, data, notes: notes.value.slice(0, 4000), tasks: cur ? [...cur.done] : []};
     }
     function markDirty() {
         if (!cur) return;
@@ -106,7 +106,9 @@ function setupRoom(root) {
         stageEl.querySelectorAll("canvas").forEach(c => c.remove());
         sideEl.replaceChildren(); bottomEl.replaceChildren(); toastsEl.replaceChildren();
         hint("");
+        closeExport();
         cur = null;
+        renderTasks();
     }
 
     async function open(card, {saved, restoredFrom} = {}) {
@@ -155,13 +157,17 @@ function setupRoom(root) {
                 saved: state?.data ?? null,
                 changed: markDirty, toast, hint, announce,
             };
-            cur = {id, meta, card, stage, ctx, inst: null};
+            const tasks = Array.isArray(meta.tasks) ? meta.tasks.filter(x => x && x.id && x.text) : [];
+            const known = new Set(tasks.map(x => x.id));
+            cur = {id, meta, card, stage, ctx, inst: null, tasks, done: new Set((state?.tasks || []).filter(x => known.has(x)))};
+            ctx.complete = taskId => complete(taskId);
+            renderTasks();
             cur.inst = meta.mount(ctx) || {};
             dirty = false;
             feedback.textContent = "";
             $("[data-title]").focus({preventScroll: true});
             root.scrollIntoView({block: "start", behavior: "smooth"});
-            if (fromAuto) toast(t.restored, {action: {label: t.fresh, onClick: () => { cur.inst.reset?.(); notes.value = ""; markDirty(); }}, duration: 7000});
+            if (fromAuto) toast(t.restored, {action: {label: t.fresh, onClick: () => { cur.inst.reset?.(); notes.value = ""; cur.done.clear(); renderTasks(); markDirty(); }}, duration: 7000});
             else if (restoredFrom) toast(`${t.saved}: ${restoredFrom}`);
         } catch (err) {
             console.error(err);
@@ -191,12 +197,124 @@ function setupRoom(root) {
         try { cur?.inst?.onPause?.(p); } catch (e) { console.error(e); }
     }
 
+    // ── tapşırıqlar (meta.tasks + ctx.complete) ───────────────────────────
+    const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "");
+    function renderTasks() {
+        const box = $("[data-tasks]"), pill = $("[data-task-pill]");
+        const tasks = cur?.tasks || [];
+        box.hidden = pill.hidden = !tasks.length;
+        if (!tasks.length) return;
+        const done = tasks.filter(x => cur.done.has(x.id)).length;
+        const label = fill(t.tasksShort || "{done}/{total}", {done, total: tasks.length});
+        $("[data-tasks-count]").textContent = `${done}/${tasks.length}`;
+        $("[data-task-pill-label]").textContent = label;
+        pill.classList.toggle("is-complete", done === tasks.length);
+        $("[data-tasks-bar]").style.width = `${Math.round((done / tasks.length) * 100)}%`;
+        const list = $("[data-tasks-list]");
+        list.replaceChildren(...tasks.map(task => {
+            const li = document.createElement("li");
+            li.className = "sr-task" + (cur.done.has(task.id) ? " is-done" : "");
+            li.dataset.task = task.id;
+            const mark = document.createElement("span"); mark.className = "sr-task-mark"; mark.setAttribute("aria-hidden", "true");
+            const text = document.createElement("span"); text.className = "sr-task-text"; text.textContent = task.text;
+            li.append(mark, text);
+            if (cur.done.has(task.id)) { const sr = document.createElement("span"); sr.className = "sr-visually-hidden"; sr.textContent = ` — ${t.taskDone || ""}`; li.append(sr); }
+            return li;
+        }));
+    }
+    function complete(taskId) {
+        if (!cur || cur.done.has(taskId)) return;
+        const task = cur.tasks.find(x => x.id === taskId);
+        if (!task) return;
+        cur.done.add(taskId);
+        renderTasks();
+        const row = $(`[data-tasks-list] [data-task="${CSS.escape(taskId)}"]`);
+        row?.classList.add("is-new");
+        const all = cur.done.size === cur.tasks.length;
+        toast(all ? t.allTasks : `${t.taskDone}: ${task.text}`, {kind: "ok"});
+        announce(all ? t.allTasks : `${t.taskDone}: ${task.text}`);
+        markDirty();
+    }
+
+    // ── ixrac: jurnal cədvəlləri (CSV) və səhnə (PNG) ─────────────────────
+    const fileStem = () => `${(cur?.meta.title || cur?.id || "lab").replace(/[\\/:*?"<>|]+/g, " ").trim()} ${stamp(new Date()).replace(/[.:]/g, "-")}`;
+    function download(blob, name) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.append(a); a.click(); a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        toast(`${t.exported}: ${name}`, {kind: "ok"});
+    }
+    const csvCell = v => { const x = String(v ?? "").replace(/\s+/g, " ").trim(); return /[";\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; };
+    function exportCsv() {
+        const tables = [...bottomEl.querySelectorAll("table")].filter(tb => tb.tBodies[0]?.rows.length && !tb.querySelector("td[colspan]"));
+        if (!tables.length) { toast(t.noTable, {kind: "warn"}); return; }
+        const lines = [];
+        tables.forEach((tb, i) => {
+            if (i) lines.push("");
+            const caption = tb.closest("figure, section, .lab-sec")?.querySelector("figcaption, h4")?.textContent;
+            if (tables.length > 1 && caption) lines.push(csvCell(caption));
+            for (const tr of tb.rows) lines.push([...tr.cells].map(c => csvCell(c.textContent)).join(";"));
+        });
+        // «;» ayırıcı + BOM — Excel az/ru lokalında vergüllü onluqları düzgün açır.
+        download(new Blob(["\ufeff" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"}), `${fileStem()}.csv`);
+    }
+    function exportPng() {
+        const canvas = stageEl.querySelector("canvas");
+        if (!canvas) { toast(t.noImage, {kind: "warn"}); return; }
+        // WebGL (three.js) buferi kadr təqdim olunandan sonra silinir — şəkli eyni kadrın içində götürürük.
+        requestAnimationFrame(() => {
+            try {
+                canvas.toBlob(blob => (blob ? download(blob, `${fileStem()}.png`) : toast(t.noImage, {kind: "warn"})), "image/png");
+            } catch (e) { console.error(e); toast(t.noImage, {kind: "warn"}); }
+        });
+    }
+    function closeExport() {
+        const menu = $("[data-export-menu]");
+        if (!menu || menu.hidden) return;
+        menu.hidden = true;
+        $("[data-export-toggle]").setAttribute("aria-expanded", "false");
+    }
+
+    // ── kataloq: axtarış + fənn süzgəci ──────────────────────────────────
+    let subject = "all";
+    // EMSSearch (search_fold.js) yoxdursa: az hərflərini sadə formaya salan ehtiyat.
+    const plain = text => text.toLocaleLowerCase("az").replace(/[əıöüğşç]/g, ch => ({ə: "e", ı: "i", ö: "o", ü: "u", ğ: "g", ş: "s", ç: "c"})[ch]);
+    function applyFilter() {
+        const q = $("[data-search]").value.trim();
+        const match = q ? (window.EMSSearch?.matcher ? window.EMSSearch.matcher(q, {compact: false}) : text => plain(text).includes(plain(q))) : null;
+        let shown = 0;
+        cards.forEach(card => {
+            const text = card.querySelector(".sr-card-copy").textContent;
+            const ok = (subject === "all" || card.dataset.subject === subject) && (!match || match(text));
+            card.hidden = !ok;
+            if (ok) shown++;
+        });
+        $("[data-count]").textContent = fill(t.found || "{count}", {count: shown});
+        $("[data-empty]").hidden = shown > 0;
+    }
+
     // ── saxlanmışlar ──────────────────────────────────────────────────────
     async function refreshBadges() {
         try {
             const res = await api(savesUrl);
-            const auto = new Set((res.autosaves || []).map(s => s.experiment));
-            cards.forEach(c => { c.querySelector("[data-resume]").hidden = !auto.has(c.dataset.experiment); });
+            const auto = new Map((res.autosaves || []).map(s => [s.experiment, s]));
+            cards.forEach(c => {
+                const save = auto.get(c.dataset.experiment);
+                c.querySelector("[data-resume]").hidden = !save;
+                const total = Number(c.dataset.taskTotal) || 0;
+                let badge = c.querySelector(".sr-card-progress");
+                if (!save || !total || !save.tasks_done) { badge?.remove(); return; }
+                if (!badge) {
+                    badge = document.createElement("span"); badge.className = "sr-card-progress";
+                    badge.append(document.createElement("span"), document.createElement("b"));
+                    c.querySelector(".sr-card-copy").append(badge);
+                }
+                const done = Math.min(save.tasks_done, total);
+                badge.classList.toggle("is-complete", done === total);
+                badge.firstChild.style.setProperty("--p", `${Math.round((done / total) * 100)}%`);
+                badge.lastChild.textContent = fill(t.tasksShort || "{done}/{total}", {done, total});
+            });
         } catch { /* rozetlər məcburi deyil */ }
     }
 
@@ -252,8 +370,41 @@ function setupRoom(root) {
     // ── hadisələr ─────────────────────────────────────────────────────────
     root.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => {
         root.querySelectorAll("[data-filter]").forEach(f => f.setAttribute("aria-pressed", String(f === button)));
-        cards.forEach(card => { card.hidden = button.dataset.filter !== "all" && card.dataset.subject !== button.dataset.filter; });
+        subject = button.dataset.filter;
+        applyFilter();
     }));
+    $("[data-search]").addEventListener("input", applyFilter);
+    $("[data-search]").addEventListener("keydown", e => {
+        if (e.key === "Escape" && e.target.value) { e.preventDefault(); e.target.value = ""; applyFilter(); }
+        if (e.key === "Enter") { e.preventDefault(); cards.find(c => !c.hidden)?.querySelector("[data-open]").click(); }
+    });
+    applyFilter();
+    $("[data-export-toggle]").addEventListener("click", e => {
+        const menu = $("[data-export-menu]");
+        menu.hidden = !menu.hidden;
+        e.currentTarget.setAttribute("aria-expanded", String(!menu.hidden));
+        if (!menu.hidden) menu.querySelector("button")?.focus();
+    });
+    $("[data-export-csv]").addEventListener("click", () => { closeExport(); exportCsv(); });
+    $("[data-export-png]").addEventListener("click", () => { closeExport(); exportPng(); });
+    document.addEventListener("click", e => { if (!e.target.closest?.("[data-export]")) closeExport(); });
+    $("[data-export]").addEventListener("keydown", e => { if (e.key === "Escape") { closeExport(); $("[data-export-toggle]").focus(); } });
+    $("[data-task-pill]").addEventListener("click", () => {
+        const box = $("[data-tasks]");
+        box.scrollIntoView({block: "center", behavior: "smooth"});
+        box.classList.remove("is-flash"); void box.offsetWidth; box.classList.add("is-flash");
+    });
+    // Klaviatura: Boşluq (fasilə), R (sıfırla), F (tam ekran), S (saxla) — yazı sahəsində deyilsə.
+    document.addEventListener("keydown", e => {
+        if (!cur || work.hidden || !root.isConnected || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.target.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true'], dialog[open]")) return;
+        if (document.querySelector("dialog[open]")) return;
+        const key = e.key.length === 1 ? e.key.toLocaleLowerCase("az") : e.key;
+        const action = {" ": () => setPaused(!time.paused), r: () => $("[data-reset]").click(), f: () => $("[data-fullscreen]").click(), s: openSaveDialog}[key];
+        if (!action || (key === " " && e.target.closest?.("button, a, [role='radio'], [role='button']"))) return;
+        e.preventDefault();
+        action();
+    });
     cards.forEach(card => card.querySelector("[data-open]").addEventListener("click", () => open(card)));
     $("[data-back]").addEventListener("click", back);
     playBtn.addEventListener("click", () => setPaused(!time.paused));

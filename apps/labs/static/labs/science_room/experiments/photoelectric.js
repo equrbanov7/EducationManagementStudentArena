@@ -14,6 +14,13 @@ export default {
     id: "photoelectric",
     title: "Fotoeffekt",
     goal: "Metaldan elektron qopmasının işığın tezliyindən və intensivliyindən necə asılı olduğunu ölçün, dayanma gərginliyindən Plank sabitini və çıxış işini tapın.",
+    tasks: [
+        {id: "metal", text: "Rəfdən başqa metal plastinkanı fotoelementin katod yuvasına sürükləyin"},
+        {id: "iv-points", text: "Ən azı 3 fərqli gərginlikdə cərəyanı ölçüb jurnala yazın"},
+        {id: "red-limit", text: "Elektronların qopmadığı halı tapın: λ-nı qırmızı sərhəddən uzun edin (hf < φ)"},
+        {id: "stop-voltage", text: "Dayanma gərginliyi U₀-ı ölçüb Eynşteyn qrafikinə əlavə edin"},
+        {id: "planck", text: "Bir metal üçün ən azı 4 fərqli tezlikdə U₀ ölçüb qrafikdən Plank sabitini tapın"},
+    ],
     mount(ctx) {
         const {stage, kit} = ctx;
         const {draw, fx} = kit;
@@ -68,6 +75,7 @@ export default {
 
         // ── metal plastinkaları ─────────────────────────────────────────
         const slot = {x: CATH.x, y: CATH.bot};
+        let lastMetal = st.metal;                 // «metal» tapşırığı: katoddakı metal həqiqətən dəyişəndə
         const plates = METALS.map((m, i) => stage.add({
             metal: m, x: 62 + i * 56, y: 132, k: 0, w: 30, h: 74, z: 40, draggable: true, plate: true,
             update() { this.w = fx.lerp(30, CATH.w + 10, this.k); this.h = fx.lerp(74, CATH.bot - CATH.top, this.k); },
@@ -91,9 +99,11 @@ export default {
             accepts: o => !!o.plate,
             onDrop(o) { setMetal(o.metal.id); return true; },
         });
-        function setMetal(id, instant = false) {
+        function setMetal(id, instant = false, byReset = false) {
             const prev = st.metal;
             st.metal = id;
+            if (id && !instant && !byReset && id !== lastMetal) ctx.complete?.("metal");
+            if (id) lastMetal = id;
             for (const pl of plates) {
                 const mine = pl.metal.id === id;
                 if (!mine && (pl.k > 0.01 || pl.metal.id === prev)) {
@@ -299,6 +309,11 @@ export default {
                 chartE.set("th_" + m.id, show ? [[0, -m.phi], [32, M.H14 * 32 - m.phi]] : []);
             }
             const pts = ein[st.metal] || [];
+            for (const m of METALS) {
+                const p = ein[m.id];
+                if (p.length >= 1) ctx.complete?.("stop-voltage");
+                if (p.length >= 4 && p.at(-1)[0] - p[0][0] >= 2) ctx.complete?.("planck");
+            }
             if (pts.length >= 2) {
                 const n = pts.length, sx = pts.reduce((a, p) => a + p[0], 0), sy = pts.reduce((a, p) => a + p[1], 0);
                 const sxx = pts.reduce((a, p) => a + p[0] * p[0], 0), sxy = pts.reduce((a, p) => a + p[0] * p[1], 0);
@@ -325,6 +340,7 @@ export default {
             const I = shown(curOf(st.U));
             table.add(rowCells(st.U, I, null));
             chartIV.add("pts", st.U, I);
+            if (new Set(chartIV.data().pts.map(p => p[0])).size >= 3) ctx.complete?.("iv-points");
             rescaleIV();
             ctx.announce(`U = ${kit.fmt(st.U, 2)} V, I = ${kit.fmt(I, 3)} mikroamper yazıldı`);
             ctx.changed();
@@ -414,6 +430,7 @@ export default {
             st.needle += (I - st.needle) * Math.min(1, real * 6);
             const below = isBelow();
             if (below && !st.wasBelow) {
+                ctx.complete?.("red-limit");
                 ctx.toast(`hf = ${kit.fmt(E, 2)} eV < φ = ${kit.fmt(m.phi, 2)} eV — işıq nə qədər güclü olsa da elektron qopmur. λ < λ₀ = ${Math.round(M.HC / m.phi)} nm seçin.`, {kind: "warn"});
             }
             st.wasBelow = below;
@@ -452,7 +469,7 @@ export default {
                 st.lamp.ang = M.aimAngle(st.lamp);
                 if (st.filter) setFilter(null);
                 for (const fo of filters) stage.returnHome(fo);
-                setMetal(DEF.metal); setU(0);
+                setMetal(DEF.metal, false, true); setU(0);
                 nmSlider.set(st.nm); autoToggle.set(true);
                 pctSlider.set(DEF.pct);
                 clearCharts();

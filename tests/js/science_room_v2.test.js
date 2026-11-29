@@ -47,9 +47,10 @@ const backendIds = () => {
     return [...block.matchAll(/"(\w+)"/g)].map(m => m[1]);
 };
 
-test("catalogue cards, backend whitelist and experiment modules are the same eleven ids", () => {
+test("catalogue cards, backend whitelist and experiment modules are the same eighteen ids", () => {
     const cards = catalogue();
-    assert.equal(cards.length, 11);
+    assert.equal(cards.length, 18);
+    assert.equal(new Set(cards).size, cards.length, "təkrarlanan kart");
     assert.deepEqual([...cards].sort(), [...backendIds()].sort());
     for (const id of cards) assert.ok(fs.existsSync(path.join(ROOM, "experiments", id + ".js")), id + ".js yoxdur");
 });
@@ -62,6 +63,24 @@ test("every experiment module exports the mount contract", async () => {
         assert.equal(typeof meta.mount, "function", id);
         assert.ok(meta.title && meta.goal, id + ": title/goal");
         assert.ok(meta.renderer === undefined || meta.renderer === "three", id);
+    }
+});
+
+test("v3: every experiment lists 4–6 tasks and its card announces the same total", async () => {
+    const html = fs.readFileSync(path.join(ROOT, "apps/labs/templates/labs/science_room/panel.html"), "utf8");
+    const totals = Object.fromEntries([...html.matchAll(/data-experiment="(\w+)" data-task-total="(\d+)"/g)].map(m => [m[1], Number(m[2])]));
+    for (const id of catalogue()) {
+        const {tasks} = (await load(`experiments/${id}.js`)).default;
+        assert.ok(Array.isArray(tasks) && tasks.length >= 4 && tasks.length <= 6, id + ": 4–6 tapşırıq");
+        const ids = tasks.map(t => t.id);
+        assert.equal(new Set(ids).size, ids.length, id + ": tapşırıq id-ləri unikal olmalıdır");
+        for (const t of tasks) assert.ok(typeof t.id === "string" && /^[a-z0-9-]+$/.test(t.id) && t.text?.length > 8, `${id}: ${t.id}`);
+        assert.equal(totals[id], tasks.length, id + ": kartın data-task-total dəyəri");
+        const src = fs.readdirSync(path.join(ROOM, "experiments")).filter(f => f === `${id}.js` || f.startsWith(`${id}_`))
+            .map(f => fs.readFileSync(path.join(ROOM, "experiments", f), "utf8")).join("\n");
+        assert.match(src, /complete\?\.\(/, id + ": ctx.complete?.() çağırılmır");
+        // Hər tapşırıq id-si elan + ən azı bir tamamlanma yerində (birbaşa və ya köməkçi funksiya ilə) görünməlidir.
+        for (const t of ids) assert.ok((src.match(new RegExp(`["']${t}["']`, "g")) || []).length >= 2, `${id}: «${t}» heç yerdə tamamlanmır`);
     }
 });
 

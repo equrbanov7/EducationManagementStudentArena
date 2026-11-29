@@ -24,6 +24,14 @@ export default {
     id: "linear",
     title: "Xətti funksiya",
     goal: "y = kx + b qrafikini əllə qurun: nöqtələri, xətti və meyl dəstəyini sürükləyin, k və b-nin qrafikə təsirini kəşf edin.",
+    tasks: [
+        {id: "gestures", text: "Xətti üç üsulla dəyişin: nöqtəni sürükləyin, xətti sürüşdürün, dəstəklə fırladın"},
+        {id: "parallel", text: "İkinci xətti açıb birinciyə paralel xətt qurun (k₁ = k₂, b₁ ≠ b₂)"},
+        {id: "real", text: "«Həyatda» rejimində markeri sürükləyib qiyməti qrafikdən oxuyun"},
+        {id: "table", text: "«Nöqtələrlə qur» rejimində cədvəli doldurub funksiyanı tapın"},
+        {id: "quest", text: "«Tapşırıq» rejimində ipucusuz 3 xətti düzgün qurun"},
+        {id: "conclude", text: "Jurnala ən azı 5 funksiya yazın: k > 0, k < 0 və k = 0 halları olsun"},
+    ],
     mount(ctx) {
         const {stage, kit} = ctx;
         const sv = ctx.saved || {};
@@ -172,7 +180,11 @@ export default {
                 ctx.hint("");
                 if (t.L) activate(t.L);
                 const w0 = view.toW(p.x, p.y);
-                const finish = () => { hover = null; syncAll(); ctx.changed(); };
+                const finish = () => {
+                    hover = null; syncAll(); ctx.changed();
+                    if (st.mode === "free" || st.mode === "quest") { used.add(t.kind); if (used.has("pt") && used.has("line") && used.has("rot")) ctx.complete?.("gestures"); }
+                    if (t.kind === "car" || t.kind === "wallet") ctx.complete?.("real");
+                };
                 if (t.kind === "pt") return {move: q => movePoint(t.L, t.which, view.toW(q.x, q.y)), up: finish};
                 if (t.kind === "rot") { rotSide = t.d; return {move: q => rotate(t.L, view.toW(q.x, q.y)), up: () => { rotSide = null; finish(); }}; }
                 if (t.kind === "tri") {
@@ -439,6 +451,7 @@ export default {
                     if (near(a.k * c.k, -1)) s += " Perpendikulyar: k₁·k₂ = −1.";
                 }
                 sysNote.set(s);
+                if (near(a.k, c.k) && !near(a.b, c.b)) ctx.complete?.("parallel");
             }
             if (st.mode === "real") {
                 const sc = scenario(), y = st.rl.k * st.carX + st.rl.b;
@@ -496,6 +509,7 @@ export default {
             const kOk = near(L.k, q.k), bOk = near(L.b, q.b);
             if (kOk && bOk) {
                 if (!q.hinted) q.score++;
+                if (q.score >= 3) ctx.complete?.("quest");
                 q.streak++; q.next = 1.6;
                 ctx.toast(q.hinted ? "Düzdür! (İpucu ilə — xal verilmədi.)" : `Düzdür! +1 xal. Ardıcıl: ${q.streak}`, {kind: "ok"});
                 stage.shake(3, 0.25);
@@ -518,10 +532,23 @@ export default {
             const x0 = near(L.k, 0) ? "—" : D.numText(-L.b / L.k);
             table.add([n, mode, D.eqText(L.k, L.b), D.numText(L.k), D.numText(L.b), x0, `${D.fmtN(alpha(L.k), 1)}°`]);
             if (Math.abs(L.k) <= 5) chart.add("log", L.k, alpha(L.k));
+            if (label === "Cədvəl") ctx.complete?.("table");
+            checkTasks();
             ctx.announce(`Jurnala yazıldı: ${D.eqText(L.k, L.b)}`);
             ctx.changed();
         }
 
+        // Jurnal sətirləri [#, rejim, funksiya, k, …]: k mətni «−…» mənfi, «0» sıfır.
+        function checkTasks() {
+            const ks = table.rows().map(r => String(r[3]));
+            if (ks.length < 5) return;
+            const neg = ks.some(k => k.startsWith("−")), zero = ks.some(k => k === "0"), posK = ks.some(k => k !== "0" && !k.startsWith("−"));
+            if (neg && zero && posK) ctx.complete?.("conclude");
+        }
+
+        const used = new Set();
+        checkTasks();
+        if (st.q.score >= 3) ctx.complete?.("quest");
         getView();
         if (st.mode === "table") tbl.render();
         syncAll();

@@ -29,6 +29,14 @@ SCIENCE_EXPERIMENTS = (
     "transpiration",
     "moonphase",
     "seasons",
+    # v3, 2026-11-29: yeddi yeni təcrübə
+    "circuit",
+    "optics",
+    "projectile",
+    "titration",
+    "unitcircle",
+    "population",
+    "kepler",
 )
 
 #: Bir saxlamanın JSON ölçüsü (bayt) — jurnal + qeydlər üçün kifayətdir.

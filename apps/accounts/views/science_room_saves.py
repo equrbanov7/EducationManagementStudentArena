@@ -23,6 +23,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.db import transaction
+from django.db.models import F
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils.translation import pgettext
@@ -39,8 +40,15 @@ def _error(message: str, status: int = 400, code: str = "invalid") -> JsonRespon
     return JsonResponse({"success": False, "error": code, "message": message}, status=status)
 
 
+def _task_count(value) -> int:
+    """Avtomatik saxlamadakı yerinə yetirilmiş tapşırıqların sayı (kataloq rozeti üçün)."""
+    if not isinstance(value, list):
+        return 0
+    return len({item for item in value if isinstance(item, str)})
+
+
 def _summary(save: ScienceRoomSave) -> dict:
-    return {
+    data = {
         "id": save.pk,
         "experiment": save.experiment,
         "title": save.title,
@@ -48,6 +56,16 @@ def _summary(save: ScienceRoomSave) -> dict:
         "updated_at": save.updated_at.isoformat(),
         "created_at": save.created_at.isoformat(),
     }
+    if save.is_autosave:
+        # Siyahı sorğusu ``state``-i tam yükləmir — yalnız ``state.tasks`` açarı annotasiya olunur.
+        if hasattr(save, "task_ids"):
+            tasks = save.task_ids
+        elif "state" not in save.get_deferred_fields() and isinstance(save.state, dict):
+            tasks = save.state.get("tasks")
+        else:
+            tasks = None
+        data["tasks_done"] = _task_count(tasks)
+    return data
 
 
 def _detail(save: ScienceRoomSave) -> dict:
@@ -119,7 +137,11 @@ def science_saves(request):
             if experiment not in SCIENCE_EXPERIMENTS:
                 return _error(pgettext(_CTX, "Naməlum təcrübə."), code="experiment")
             qs = qs.filter(experiment=experiment)
-        saves = list(qs.only("id", "experiment", "title", "is_autosave", "updated_at", "created_at")[:200])
+        saves = list(
+            qs.only("id", "experiment", "title", "is_autosave", "updated_at", "created_at").annotate(
+                task_ids=F("state__tasks")
+            )[:200]
+        )
         autosave = None
         if experiment:
             auto = next((s for s in saves if s.is_autosave), None)
