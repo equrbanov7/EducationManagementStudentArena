@@ -1,8 +1,0 @@
-.sci-cb-label, .sci-cb-caption, .sci-cb-small {
-    fill: #253d3a;
-    font-family: system-ui, sans-serif;
-}
-.sci-cb-label { font-size: 16px; }
-.sci-cb-caption { font-size: 17px; font-weight: 650; }
-.sci-cb-small { font-size: 13px; font-weight: 650; }
-.sci-cb-bubbles { fill: #eff9f5; fill-opacity: .8; stroke: #4f9099; stroke-width: 1.3; }
