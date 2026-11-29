@@ -236,6 +236,9 @@ _KEEP_PERSONAL = (
     "ai_assistant.AIAssistantLog.user",
     "auth.User_groups.user",
     "auth.User_user_permissions.user",
+    # Laboratoriya otağının saxlamaları şəxsi qaralamadır; hər təcrübə üçün tək avtomatik saxlama
+    # (unikal məhdudiyyət) hədəfdə toqquşardı — mənbə hesabda qalır.
+    "labs.ScienceRoomSave.user",
     "monitoring.SecurityEvent.user",
     "notifications.PushDevice.user",
 )
