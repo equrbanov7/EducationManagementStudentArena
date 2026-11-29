@@ -120,10 +120,9 @@
     color: var(--appeal-muted);
 }
 
-.appeal-tablefoot__page {
-    font-size: var(--ems-fs-base);
-    color: var(--appeal-muted);
-    font-variant-numeric: tabular-nums;
+/* Vahid pager (.ems-pager) cədvəl altlığında — altlığın öz boşluğu kifayətdir. */
+.appeal-tablefoot .ems-pager {
+    margin: 0;
 }
 
 /* Siyahıda 5 dəqiqəlik redaktə pəncərəsi (status altında kiçik qeyd) */

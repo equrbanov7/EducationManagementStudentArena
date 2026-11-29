@@ -1,6 +1,7 @@
 """Kabinetdə rol və icazə sahəsinə uyğun, səhifələnən təlimatlar."""
 
 from dataclasses import dataclass
+from urllib.parse import urlencode
 
 from django.core.paginator import Paginator
 from django.http import HttpResponse, JsonResponse
@@ -25,7 +26,8 @@ from .faq_tours import active_tour_roles, tour_capabilities, tour_catalog
 from .faq_visibility import guide_allowed
 from .section_assets import section_assets_payload
 
-PAGE_SIZE = 5
+# Sahib 2026-11-29: 5 sual × 27 səhifə çox xırda idi — 10 sual + «Daha N sual göstər» (əlavə edir) + vahid pager.
+PAGE_SIZE = 10
 RESULTS_TEMPLATE = "accounts/profile/sections/faq/_results.html"
 PANEL_TEMPLATE = "accounts/profile/sections/_faq.html"
 
@@ -69,6 +71,13 @@ def faq_page(params, sections, capabilities, request=None, *, include_featured=T
             visible.append(guide)
     page = Paginator(visible, PAGE_SIZE).get_page(params.get("faq_page"))
     numbers = page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1)
+    # «Daha çox» əvvəlki səhifələrin üstünə əlavə edir — sayğac 1-dən başlayır («134 sualdan 1–20»).
+    appended = params.get("faq_more") == "1" and page.number > 1
+    pager_query = {"section": "faq"}
+    if topic:
+        pager_query["faq_topic"] = topic
+    if query:
+        pager_query["faq_q"] = query
     start, requested_chapter = 0, False
     if selected and visible:
         guide = visible[0]
@@ -92,6 +101,10 @@ def faq_page(params, sections, capabilities, request=None, *, include_featured=T
         "topic": topic,
         "page": page,
         "numbers": tuple(numbers),
+        "first_index": 1 if appended else page.start_index(),
+        "remaining": max(page.paginator.count - page.end_index(), 0),
+        "next_batch": min(PAGE_SIZE, max(page.paginator.count - page.end_index(), 0)),
+        "pagination_query": urlencode(pager_query),
         "can_manage_videos": bool(request and can_manage_videos(request)),
         "selected": selected,
         "chapter_start": start,

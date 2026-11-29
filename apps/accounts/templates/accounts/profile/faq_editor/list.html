@@ -16,7 +16,5 @@
       <a href="{% url 'accounts:faq_video_edit' key=item.key %}" aria-label="{% translate 'Redaktə et' %} · {{ item.title }}">{% translate "Redaktə et" %}</a></li>
     {% empty %}<li>{% translate "Dərs tapılmadı." %}</li>{% endfor %}
   </ul>
-  {% if page.has_other_pages %}<nav class="faq-editor__pages" aria-label="{% translate 'Dərs səhifələri' %}">
-    {% if page.has_previous %}<a href="?q={{ q|urlencode }}&amp;page={{ page.previous_page_number }}">← {% translate "Əvvəlki" %}</a>{% endif %}
-    <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?q={{ q|urlencode }}&amp;page={{ page.next_page_number }}">{% translate "Növbəti" %} →</a>{% endif %}</nav>{% endif %}
+  {% with q_enc=q|urlencode %}{% with page_q="q="|add:q_enc %}{% include "partials/_pagination.html" with page_obj=page extra_query=page_q %}{% endwith %}{% endwith %}
 </main>{% endblock %}

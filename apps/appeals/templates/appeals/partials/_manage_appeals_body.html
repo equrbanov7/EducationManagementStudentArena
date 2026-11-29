@@ -172,21 +172,7 @@
     {% if appeal_page_obj.has_other_pages %}
     {# `data-manage-page`: qərardan sonra siyahı bu səhifədə yenilənir (appeals_sections.js, sahib 2026-11-17). #}
     <div class="ems-tablefoot appeal-tablefoot" data-manage-page="{{ appeal_page_obj.number }}">
-        <div class="appeal-tablefoot__page">{{ appeal_page_obj.number }} / {{ appeal_page_obj.paginator.num_pages }}</div>
-        <nav class="ems-rowactions" aria-label="{% trans 'Səhifələmə' context 'appeals.template' %}">
-            {% if appeal_page_obj.has_previous %}
-            <a class="ems-btn ems-btn--sm"
-               href="{{ appeal_list_action }}?page={{ appeal_page_obj.previous_page_number }}{% if appeal_section %}&amp;section={{ appeal_section }}{% endif %}&amp;q={{ appeal_search_query|urlencode }}&amp;status={{ appeal_status_filter }}&amp;exam={{ appeal_exam_slug }}&amp;type={{ appeal_type_filter }}&amp;date_from={{ appeal_date_from }}&amp;date_to={{ appeal_date_to }}">
-                <i class="fas fa-chevron-left" aria-hidden="true"></i>{% trans "action_prev" context "partials.pagination" %}
-            </a>
-            {% endif %}
-            {% if appeal_page_obj.has_next %}
-            <a class="ems-btn ems-btn--sm"
-               href="{{ appeal_list_action }}?page={{ appeal_page_obj.next_page_number }}{% if appeal_section %}&amp;section={{ appeal_section }}{% endif %}&amp;q={{ appeal_search_query|urlencode }}&amp;status={{ appeal_status_filter }}&amp;exam={{ appeal_exam_slug }}&amp;type={{ appeal_type_filter }}&amp;date_from={{ appeal_date_from }}&amp;date_to={{ appeal_date_to }}">
-                {% trans "action_next" context "partials.pagination" %}<i class="fas fa-chevron-right" aria-hidden="true"></i>
-            </a>
-            {% endif %}
-        </nav>
+        {% include "partials/_pagination.html" with page_obj=appeal_page_obj base_url=appeal_list_action extra_query=appeal_pagination_query %}
     </div>
     {% endif %}
 </div>

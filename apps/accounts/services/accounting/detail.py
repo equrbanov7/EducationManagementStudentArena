@@ -13,6 +13,8 @@ Müəllim yalnız aktorun əhatəsindədirsə açılır (``Resolved.rows`` — �
 
 from __future__ import annotations
 
+from urllib.parse import urlencode
+
 from django.core.paginator import Paginator
 from django.utils.translation import pgettext
 
@@ -222,6 +224,11 @@ def teacher_detail(resolved, *, base: str, url) -> dict:
         "lesson_pages": paginator.num_pages,
         "lesson_prev_url": url(base, filters, lpage=page.number - 1) if page.has_previous() else "",
         "lesson_next_url": url(base, filters, lpage=page.number + 1) if page.has_next() else "",
+        # Vahid səhifələmə (`partials/_pagination.html`): Page + səhifəsiz sorğu.
+        "lesson_page_obj": page,
+        "lesson_page_param": f"{C.PARAM_PREFIX}lpage",
+        "lesson_pagination_query": urlencode({"section": C.SECTION, **filters.as_params(lpage=1)}),
+        "pager_base_url": base,
         "back_label": pgettext(C.CTX, "Bütün müəllimlər"),
     }
 

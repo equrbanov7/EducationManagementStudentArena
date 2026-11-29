@@ -63,10 +63,4 @@ telefonda `ems-table--stack` — hər sətir kartdır. Kontekst: `table`, `ac`.{
         </table>
     </div>
 </div>
-{% if table.num_pages > 1 %}
-<nav class="ac-pager" aria-label="{% trans 'Səhifələmə' context 'accounts.accounting' %}">
-    {% if table.prev_url %}<a class="ems-btn ems-btn--sm" href="{{ table.prev_url }}" data-section="accounting"><i class="fas fa-chevron-left" aria-hidden="true"></i> {% trans "Əvvəlki" context "accounts.accounting" %}</a>{% endif %}
-    <span class="ac-pager__info">{% blocktrans trimmed with page=table.page pages=table.num_pages total=table.total context "accounts.accounting" %}Səhifə {{ page }} / {{ pages }} · {{ total }} müəllim{% endblocktrans %}</span>
-    {% if table.next_url %}<a class="ems-btn ems-btn--sm" href="{{ table.next_url }}" data-section="accounting">{% trans "Növbəti" context "accounts.accounting" %} <i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% endif %}
-</nav>
-{% endif %}
+{% include "partials/_pagination.html" with page_obj=table.page_obj page_param=table.page_param base_url=table.pager_base_url extra_query=table.pagination_query %}

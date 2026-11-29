@@ -110,18 +110,22 @@
         var total = Number(source.total == null ? count : source.total);
         var page = Math.max(1, Number(source.page || state.page || 1));
         var pages = Math.max(1, Number(source.total_pages || Math.ceil(total / pageSize)));
-        var hasPrevious = source.has_previous == null ? page > 1 : source.has_previous;
-        var hasNext = source.has_next == null ? page < pages : source.has_next;
         if (!total) return "";
         var start = (page - 1) * pageSize + 1;
         var end = Math.min(total, start + count - 1);
-        return '<div class="smx-pagination"><span class="smx-page-summary">' + start + "–" + end + " / " + total +
-            "</span>" + selectMarkup("data-smx-page-size", [["10", "10"], ["20", "20"], ["50", "50"]], pageSize, gettext("Sətir")) +
-            '<button type="button" class="smx-btn" data-smx-page="' + (page - 1) + '"' + (hasPrevious ? "" : " disabled") +
-            ' aria-label="' + escapeHtml(gettext("Əvvəlki səhifə")) + '">‹</button>' +
-            "<span>" + page + " / " + pages + "</span>" +
-            '<button type="button" class="smx-btn" data-smx-page="' + (page + 1) + '"' + (hasNext ? "" : " disabled") +
-            ' aria-label="' + escapeHtml(gettext("Növbəti səhifə")) + '">›</button></div>';
+        // Saytın vahid pager-i (EMSPager, static/js/ems_pager.js): markup sətir kimi lazımdır (renderer-lər
+        // innerHTML yığır) — ayrıca qabda qurulub HTML-i götürülür. Düymələr `data-ems-page` daşıyır;
+        // klik system_monitoring.js-dəki `body` dinləyicisindədir.
+        var nav = "";
+        if (pages > 1 && window.EMSPager) {
+            var host = document.createElement("div");
+            window.EMSPager.render(host, { page: page, pages: pages, total: total, first: start, last: end });
+            nav = host.innerHTML;
+        }
+        return '<div class="smx-pagination">' +
+            (nav || '<span class="smx-page-summary">' + start + "–" + end + " / " + total + "</span>") +
+            selectMarkup("data-smx-page-size", [["10", "10"], ["20", "20"], ["50", "50"]], pageSize, gettext("Sətir")) +
+            "</div>";
     }
 
     function rowsFrom(data, legacyKey) {

@@ -11,6 +11,7 @@
 .stx-bars { display: grid; gap: 1rem; padding: 0; margin: 0; list-style: none; }
 .stx-bar__label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
 .stx-bar { width: 100%; height: .5rem; accent-color: var(--ems-primary, #0f766e); }
-.stx-pagination { display: flex; gap: 1rem; align-items: center; padding: 1rem; }
+/* Vahid pager (.ems-pager) kartın içində — kənarlardan boşluq. */
+.stx-pager { margin: 12px 0 0; padding: 0 1rem 1rem; }
 [data-stx-ai-result] { white-space: pre-wrap; overflow-wrap: anywhere; }
 .stx [hidden] { display: none !important; }

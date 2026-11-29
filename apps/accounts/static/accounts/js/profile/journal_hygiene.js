@@ -168,7 +168,10 @@
         }
         var pager = root.querySelector("[data-jh-pager]");
         if (pager) {
-            R().pager(pager, data, i18n);
+            R().pager(pager, data, i18n, function (page) {
+                state(root).page = page;
+                load(root);
+            });
         }
         syncToolbar(root);
     }
@@ -295,16 +298,6 @@
             window.EMSBootstrapSelect.sync(select);
         }
         reset(root);
-    });
-
-    window.EMSDelegate.on("click", "[data-jh-root] [data-jh-page]", function (event, button) {
-        var root = rootOf(button);
-        var page = parseInt(button.getAttribute("data-jh-page") || "", 10);
-        if (!root || isNaN(page) || page < 1) {
-            return;
-        }
-        state(root).page = page;
-        load(root);
     });
 
     /* ── Seçim ───────────────────────────────────────────────────────────── */

@@ -226,8 +226,9 @@
     if (!link || !link.closest("[data-qb-live]")) {
       return;
     }
-    // Yalnız səhifələmə və keyfiyyət çipləri; yükləmə linkləri və sual modalı öz axınındadır.
-    var paging = !!link.closest(".pagination-wrapper");
+    // Yalnız səhifələmə (vahid pager `[data-ems-pager]`) və keyfiyyət çipləri; yükləmə linkləri
+    // və sual modalı öz axınındadır.
+    var paging = !!link.closest("[data-ems-pager]");
     if (!paging && !link.classList.contains("eqb-chip")) {
       return;
     }

@@ -123704,3 +123704,29 @@ msgstr "Письмо с подтверждением отправлено. Ад�
 
 msgid "Ünvan təsdiqləndi və qaydalarda seçilə bilər."
 msgstr "Адрес подтверждён и может быть выбран в правилах."
+
+msgctxt "partials.pagination"
+msgid "Səhifələmə"
+msgstr "Пагинация"
+
+msgctxt "partials.pagination"
+msgid "Əvvəlki səhifə"
+msgstr "Предыдущая страница"
+
+msgctxt "partials.pagination"
+msgid "Növbəti səhifə"
+msgstr "Следующая страница"
+
+#, python-format
+msgctxt "partials.pagination"
+msgid "Səhifə %(number)s"
+msgstr "Страница %(number)s"
+
+#, python-format
+msgctxt "partials.pagination"
+msgid "%(total)s nəticədən %(first)s–%(last)s"
+msgstr "%(first)s–%(last)s из %(total)s"
+
+#, python-format
+msgid "Daha %(number)s sual göstər"
+msgstr "Показать ещё %(number)s вопросов"

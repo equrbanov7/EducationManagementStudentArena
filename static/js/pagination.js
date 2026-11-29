@@ -50,8 +50,11 @@
         return link.closest ? link.closest("[data-profile-section-panel]") : null;
     }
 
-    DELEGATE.on("click", ".pagination a.page-link", function (event, link) {
-        if (modifiedClick(event)) {
+    /* 2026-11-29: vahid komponent `[data-ems-pager]` (templates/partials/_pagination.html).
+       Köhnə `.pagination a.page-link` seçicisi miqrasiya olunmamış markup üçün qalır.
+       Başqa skript (məs. FAQ-ın öz AJAX nəticələri) kliki artıq tutubsa — toxunma. */
+    DELEGATE.on("click", "[data-ems-pager] a[href], .pagination a.page-link", function (event, link) {
+        if (event.defaultPrevented || modifiedClick(event)) {
             return;
         }
         var href = link.getAttribute("href") || "";

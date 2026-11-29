@@ -200,11 +200,8 @@ başlığında sənədlidir. Açar adlarını dəyişmə — JS onlara söykəni
     <button type="button" class="ems-btn ems-btn--sm" data-people-empty-reset>{% trans "Filtrləri sıfırla" context "accounts.people" %}</button>
   </div>
 
-  <nav class="people__pager" data-people-pager aria-label="{% trans 'Səhifələmə' context 'accounts.people' %}">
-    <button type="button" class="ems-btn ems-btn--sm" data-people-prev><i class="fas fa-chevron-left" aria-hidden="true"></i> {% trans "Əvvəlki" context "accounts.people" %}</button>
-    <span class="people__pager-info" data-people-pager-info aria-live="polite"></span>
-    <button type="button" class="ems-btn ems-btn--sm" data-people-next>{% trans "Sonrakı" context "accounts.people" %} <i class="fas fa-chevron-right" aria-hidden="true"></i></button>
-  </nav>
+  {# Səhifələmə: saytın vahid pager-i — people_directory_setup.js EMSPager.render ilə doldurur. #}
+  <div class="people__pager" data-people-pager hidden></div>
 
   {% comment %}
   ── ƏMƏL DİALOQLARI ─────────────────────────────────────────────────────────

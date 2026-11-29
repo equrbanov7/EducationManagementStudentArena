@@ -90,13 +90,10 @@
         '<td>'+esc(r.type||"—")+'</td><td>'+esc(r.items)+'</td><td>'+badge+'</td>'+clip(r.decided_by_teacher)+'<td>'+esc(r.date)+'</td>'+
         '<td><a class="aps-view" href="'+reviewUrl(r.appeal_id)+'" data-appeal-review-url="'+reviewUrl(r.appeal_id)+'" data-no-route-loading><i class="fas fa-eye"></i> '+T.view+'</a></td></tr>';
     }).join("");
+    // Saytın vahid pager-i (EMSPager, static/js/ems_pager.js) — dinləyici konteynerə bir dəfə bağlanır.
     var pg=data.pagination;
-    pager.innerHTML='<button class="js-aps-prev"'+(pg.has_prev?"":" disabled")+'>'+T.prev+'</button>'+
-      '<span>'+T.page+' '+pg.page+' / '+pg.num_pages+' · '+pg.count+'</span>'+
-      '<button class="js-aps-next"'+(pg.has_next?"":" disabled")+'>'+T.next+'</button>';
-    var pv=pager.querySelector(".js-aps-prev"), nx=pager.querySelector(".js-aps-next");
-    if(pv) pv.addEventListener("click", function(){ if(pg.has_prev){ page=pg.page-1; load(); } });
-    if(nx) nx.addEventListener("click", function(){ if(pg.has_next){ page=pg.page+1; load(); } });
+    window.EMSPager.render(pager, { page:pg.page, pages:pg.num_pages, total:pg.count, first:pg.start, last:pg.end,
+      onPage:function(n){ page=n; load(); } });
   }
 
   function whenChart(cb){ if(typeof window.Chart==="function"){ cb(); return; } var n=0, iv=setInterval(function(){ if(typeof window.Chart==="function"||n++>50){ clearInterval(iv); if(typeof window.Chart==="function") cb(); } }, 100); }

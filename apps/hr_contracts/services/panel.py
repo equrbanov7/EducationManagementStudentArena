@@ -204,6 +204,10 @@ def hr_panel(request, actor) -> dict:
         "section_url": section_url,
         "prev_url": f"{section_url}&{params.as_query(page=page.previous_page_number())}" if page.has_previous() else "",
         "next_url": f"{section_url}&{params.as_query(page=page.next_page_number())}" if page.has_next() else "",
+        # Vahid səhifələmə (`partials/_pagination.html`): səhifə nömrəsi xaric sorğu + açar adı.
+        "pagination_query": "&".join(part for part in (f"section={HR_SECTION}", params.as_query()) if part),
+        "page_param": f"{P}page",
+        "pager_base_url": profile_url,
         "filter_fields": _filter_fields(params, units),
         "units": units,
         "type_choices": ContractType.choices,

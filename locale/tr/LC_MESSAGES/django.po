@@ -122654,3 +122654,29 @@ msgstr "Onay e-postası gönderildi. Adres, e-postadaki bağlantıyla onaylandı
 
 msgid "Ünvan təsdiqləndi və qaydalarda seçilə bilər."
 msgstr "Adres onaylandı ve kurallarda seçilebilir."
+
+msgctxt "partials.pagination"
+msgid "Səhifələmə"
+msgstr "Sayfalama"
+
+msgctxt "partials.pagination"
+msgid "Əvvəlki səhifə"
+msgstr "Önceki sayfa"
+
+msgctxt "partials.pagination"
+msgid "Növbəti səhifə"
+msgstr "Sonraki sayfa"
+
+#, python-format
+msgctxt "partials.pagination"
+msgid "Səhifə %(number)s"
+msgstr "Sayfa %(number)s"
+
+#, python-format
+msgctxt "partials.pagination"
+msgid "%(total)s nəticədən %(first)s–%(last)s"
+msgstr "%(total)s sonuçtan %(first)s–%(last)s"
+
+#, python-format
+msgid "Daha %(number)s sual göstər"
+msgstr "%(number)s soru daha göster"

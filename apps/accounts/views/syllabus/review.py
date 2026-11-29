@@ -200,13 +200,6 @@ def _coverage_kpis(totals: dict):
     return cards
 
 
-def _page_numbers(page):
-    total = page.paginator.num_pages
-    current = page.number
-    window = {1, total, current, current - 1, current + 1}
-    return [number for number in sorted(window) if 1 <= number <= total]
-
-
 def _identity(request, *, scope_mode: str, coverage_rows):
     """Yuxarı zolaq: panel adı · şəxs · rol · əhatə (dizayn §3.3 başlığı)."""
     panel, role = IDENTITY[scope_mode]
@@ -316,7 +309,8 @@ def build_syllabus_review_section(request, *, organization) -> dict:
                 "end": page.end_index(),
                 "has_prev": page.has_previous(),
                 "has_next": page.has_next(),
-                "numbers": _page_numbers(page),
+                # Vahid səhifələmə: `_list_pager.html` sıranı `{% ems_page_items %}` ilə qurur.
+                "page_obj": page,
             },
             "coverage": {
                 "col_label": titles["col"],

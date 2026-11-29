@@ -75,10 +75,4 @@ və server səhifələməsi; linklər bölməni yerində yeniləyir. Sənəd lin
         </table>
     </div>
 </div>
-{% if ss.has_prev or ss.has_next %}
-<nav class="sst-pager" aria-label="{% trans 'Səhifələr' context 'accounts.subgroup_students' %}">
-    {% if ss.has_prev %}<a class="ems-btn ems-btn--sm" href="{{ ss.prev_url }}" data-section="subgroup-students"><i class="fas fa-chevron-left" aria-hidden="true"></i> {% trans "Əvvəlki" context "accounts.subgroup_students" %}</a>{% endif %}
-    <span class="sst-pager__info">{% blocktrans trimmed with page=ss.page last=ss.last_page context "accounts.subgroup_students" %}Səhifə {{ page }} / {{ last }}{% endblocktrans %}</span>
-    {% if ss.has_next %}<a class="ems-btn ems-btn--sm" href="{{ ss.next_url }}" data-section="subgroup-students">{% trans "Növbəti" context "accounts.subgroup_students" %} <i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% endif %}
-</nav>
-{% endif %}
+{% include "partials/_pagination.html" with page_obj=ss.page_obj page_param=ss.page_param base_url=ss.pager_base_url extra_query=ss.pagination_query %}

@@ -58,7 +58,7 @@
     <link rel="stylesheet" href="{% static 'css/searchable_select.css' %}?v=20261014-uifix">
     <link rel="stylesheet" href="{% static 'css/language-switcher.css' %}?v=20260925-1">
     <link rel="stylesheet" href="{% static 'css/footer.css' %}?v=20260618-1">
-    <link rel="stylesheet" href="{% static 'css/pagination.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pagination.css' %}?v=20261129-pager">
     <link rel="stylesheet" href="{% static 'css/toast.css' %}?v=20261019-mob">
     {# UX-15: qlobal təsdiq dialoqu (EMSConfirm) — native confirm() əvəzi #}
     <link rel="stylesheet" href="{% static 'css/ems_confirm.css' %}?v=20261019-mob">
@@ -209,7 +209,9 @@ JS Django şablonundan keçmir, ona görə data-atributla ötürülür).{% endco
     <script src="{% static 'js/ems_ajax_init.js' %}?v=20260905-earlyq"></script>
     <script src="{% static 'js/modal_scroll_lock.js' %}?v=20260926-3"></script>
     <script src="{% static 'js/burgerMenu.js' %}?v=20260911-1"></script>
-    <script defer src="{% static 'js/pagination.js' %}?v=20260909-spa"></script>
+    {# Vahid səhifələmə (sahib 2026-11-29): EMSPager — JS-lə qurulan cədvəllər üçün _pagination.html-in əkizi. #}
+    <script src="{% static 'js/ems_pager.js' %}?v=20261129-pager"></script>
+    <script defer src="{% static 'js/pagination.js' %}?v=20261129-pager"></script>
     <script src="{% static 'js/debounced_search_forms.js' %}?v=20261014-searchux"></script>
     <script src="{% static 'js/search_controls.js' %}?v=20261014-searchux"></script>
     <script src="{% static 'js/ems_table.js' %}?v=20260926-search"></script>

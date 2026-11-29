@@ -33,11 +33,5 @@ PLANDAN və ya EXCEL-dən gətirir (handoff §6.1/2–3).{% endcomment %}
     <div class="wl-totals__item"><span>{% trans "CƏMİ KREDİT" context "accounts.workload_center" %}</span><b>{{ totals.credits }}</b></div>
 </div>
 
-{% if workload_center_section.page_urls %}
-<nav class="wl-pager" aria-label="{% trans 'Səhifələmə' context 'accounts.workload_center' %}">
-    {% for page in workload_center_section.page_urls %}
-    <a class="wl-pager__link {% if page.current %}is-current{% endif %}" href="{{ page.url }}"{% if page.current %} aria-current="page"{% endif %}>{{ page.number }}</a>
-    {% endfor %}
-</nav>
-{% endif %}
+{% include "partials/_pagination.html" with page_obj=workload_center_section.page_obj page_param="wc_page" base_url=workload_center_section.pager_base_url extra_query=workload_center_section.pagination_query %}
 {% endwith %}

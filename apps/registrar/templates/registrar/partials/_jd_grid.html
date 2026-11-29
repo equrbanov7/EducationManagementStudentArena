@@ -43,7 +43,7 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
             HƏMİŞƏ bütün dərslər üzrədir.{% endcomment %}
             {% if journal.lesson_window.enabled %}
             <nav class="jd2-lwnav" aria-label="{% trans 'Dərs sütunları' context 'registrar.journal' %}">
-                <a class="jd2-lwnav__btn {% if not journal.lesson_window.has_prev %}is-disabled{% endif %}"
+                <a class="ems-pager__btn"
                    href="?{{ journal_nav_query }}{% if journal_nav_query %}&amp;{% endif %}lw={{ journal.lesson_window.size }}&amp;lo={{ journal.lesson_window.prev_offset }}"
                    {% if not journal.lesson_window.has_prev %}aria-disabled="true" tabindex="-1"{% endif %}>
                     <i class="fas fa-chevron-left"></i> {% trans "Sonrakı dərslər" context "registrar.journal" %}
@@ -51,7 +51,7 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                 <span class="jd2-lwnav__label">
                     {% blocktrans context "registrar.journal" with first=journal.lesson_window.first_seq last=journal.lesson_window.last_seq total=journal.lesson_window.total %}{{ first }}–{{ last }} / {{ total }} dərs{% endblocktrans %}
                 </span>
-                <a class="jd2-lwnav__btn {% if not journal.lesson_window.has_next %}is-disabled{% endif %}"
+                <a class="ems-pager__btn"
                    href="?{{ journal_nav_query }}{% if journal_nav_query %}&amp;{% endif %}lw={{ journal.lesson_window.size }}&amp;lo={{ journal.lesson_window.next_offset }}"
                    {% if not journal.lesson_window.has_next %}aria-disabled="true" tabindex="-1"{% endif %}>
                     {% trans "Əvvəlki dərslər" context "registrar.journal" %} <i class="fas fa-chevron-right"></i>

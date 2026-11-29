@@ -1,9 +1,109 @@
 (() => {
     "use strict";
+    // Bölmə AJAX ilə yenidən yüklənəndə skript təkrar icra oluna bilər — dinləyicilər document-dədir, bir dəfə bağla.
+    if (window.__emsFaqBound) return;
+    window.__emsFaqBound = true;
 
     let timer;
     let pending;
     const inlineState = new WeakMap();
+    const motion = new WeakMap();
+    const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    /* ── Axtarış vurğusu (sahib 2026-11-29). Uyğunluq qaydası EMSSearch-dəndir (az/ing hərf
+       tolerantlığı: e/ə, i/ı/İ, o/ö, u/ü, c/ç, s/ş, g/ğ) — yeni qatlama YAZILMIR. Server
+       sıralaması kök/şəkilçi tanıyır, ona görə uzun söz kökü (≈60 %) ilə vurğulanır. */
+    const STOP = new Set("ve ile ucun bu bir ne nece niye harada harda haradan hardan hara men mene olar mi".split(" "));
+
+    function highlightPattern(query) {
+        const search = window.EMSSearch;
+        if (!search || !query) return null;
+        const parts = search.tokens(query)
+            .filter(token => token.length >= 3 && !STOP.has(search.fold(token).toLowerCase()))
+            .map(token => {
+                const chars = Array.from(token);
+                const size = chars.length <= 4 ? chars.length : Math.max(4, Math.ceil(chars.length * 0.6));
+                return search.pattern(chars.slice(0, size).join(""));
+            });
+        // Kökdən sonra sözün qalanı da vurğulanır («nümayən» → «nümayəndəsini»).
+        return parts.length ? new RegExp("(?:" + parts.join("|") + ")[^\\s.,;:!?()«»\"'“”/]*", "gi") : null;
+    }
+
+    function highlight(scope, query) {
+        scope.querySelectorAll("mark.ems-faq-hit").forEach(mark => mark.replaceWith(...mark.childNodes));
+        scope.querySelectorAll(".ems-faq-question strong, .ems-faq-steps li").forEach(node => node.normalize());
+        const rx = highlightPattern(query);
+        if (!rx) return;
+        scope.querySelectorAll(".ems-faq-question strong, .ems-faq-steps li").forEach(node => {
+            const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+            const texts = [];
+            while (walker.nextNode()) texts.push(walker.currentNode);
+            texts.forEach(text => {
+                rx.lastIndex = 0;
+                const value = text.nodeValue;
+                if (!rx.test(value)) return;
+                rx.lastIndex = 0;
+                const frag = document.createDocumentFragment();
+                let last = 0;
+                for (const match of value.matchAll(rx)) {
+                    if (!match[0]) continue;
+                    frag.append(value.slice(last, match.index));
+                    const mark = document.createElement("mark");
+                    mark.className = "ems-faq-hit";
+                    mark.textContent = match[0];
+                    frag.append(mark);
+                    last = match.index + match[0].length;
+                }
+                frag.append(value.slice(last));
+                text.replaceWith(frag);
+            });
+        });
+    }
+
+    function currentQuery(panel) {
+        return panel.querySelector('[name="faq_q"]')?.value.trim() || "";
+    }
+
+    function syncClear(form) {
+        const clear = form?.querySelector("[data-faq-clear]");
+        if (clear) clear.hidden = !form.querySelector('[name="faq_q"]').value;
+    }
+
+    /* ── Hamar açılıb-bağlanma: <details> hündürlüyü WAAPI ilə (CSP-yə uyğun, inline style yoxdur). */
+    function animateDetails(details, opening) {
+        const summary = details.querySelector(":scope > summary");
+        motion.get(details)?.cancel();
+        if (reducedMotion() || !details.animate) {
+            details.open = opening;
+            return;
+        }
+        const from = details.getBoundingClientRect().height;
+        if (opening) details.open = true;
+        const to = opening ? details.getBoundingClientRect().height : summary.getBoundingClientRect().height;
+        details.classList.add("is-animating");
+        details.classList.toggle("is-closing", !opening);
+        const animation = details.animate(
+            [{height: from + "px"}, {height: to + "px"}],
+            {duration: Math.min(320, Math.max(180, Math.abs(to - from) * 0.6)), easing: "cubic-bezier(.2, .8, .2, 1)"},
+        );
+        motion.set(details, animation);
+        animation.onfinish = () => {
+            if (!opening) details.open = false;
+            details.classList.remove("is-animating", "is-closing");
+            motion.delete(details);
+        };
+        animation.oncancel = () => details.classList.remove("is-animating", "is-closing");
+    }
+
+    document.addEventListener("click", event => {
+        const summary = event.target.closest?.(".ems-faq-item > summary, .ems-faq-chapters > summary");
+        if (!summary || event.defaultPrevented || !summary.closest("[data-faq-panel], .ems-faq")) return;
+        if (event.target.closest("a, button, input")) return;
+        event.preventDefault();
+        const details = summary.parentElement;
+        const opening = !details.open || details.classList.contains("is-closing");
+        animateDetails(details, opening);
+    });
 
     function stopVideo(video) {
         const speaker = video.closest(".ems-faq-media");
@@ -56,6 +156,7 @@
         endpoint.search = url.search;
         endpoint.searchParams.set("faq_results", "1");
         results.setAttribute("aria-busy", "true");
+        panel.querySelector("[data-faq-search]")?.classList.add("is-loading");
         retry.hidden = true;
         try {
             const response = await fetch(endpoint, {
@@ -88,6 +189,8 @@
                 topic.disabled = !topic.value;
             }
             history.replaceState(history.state, "", url);
+            syncClear(panel.querySelector("[data-faq-search]"));
+            highlight(results, url.searchParams.get("faq_q") || "");
             updateShortcuts(panel);
             if (moveFocus) (results.querySelector("#faq-guide > summary") || results.querySelector("[data-faq-count]"))?.focus();
         } catch (error) {
@@ -98,6 +201,7 @@
         } finally {
             if (pending === controller) {
                 results.removeAttribute("aria-busy");
+                panel.querySelector("[data-faq-search]")?.classList.remove("is-loading");
                 pending = null;
             }
         }
@@ -115,11 +219,78 @@
         const form = event.target.closest("[data-faq-search]");
         if (!form) return;
         cancelSearch();
+        syncClear(form);
         const panel = form.closest("[data-faq-panel]");
         timer = setTimeout(() => {
             if (panel.isConnected) showResults(panel, formUrl(form), false);
         }, 250);
     });
+
+    function clearSearch(form) {
+        const input = form.querySelector('[name="faq_q"]');
+        input.value = "";
+        syncClear(form);
+        input.focus();
+        showResults(form.closest("[data-faq-panel]"), formUrl(form), false);
+    }
+
+    document.addEventListener("click", event => {
+        const clear = event.target.closest?.("[data-faq-clear]");
+        if (!clear) return;
+        const form = clear.closest("[data-faq-search]");
+        if (form) clearSearch(form);
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || !event.target.matches?.('[data-faq-search] [name="faq_q"]') || !event.target.value) return;
+        event.preventDefault();
+        clearSearch(event.target.closest("[data-faq-search]"));
+    });
+
+    /* «Daha N sual göstər» — növbəti səhifəni mövcud siyahının ALTINA əlavə edir (URL dəyişmir). */
+    async function loadMore(link) {
+        const panel = link.closest("[data-faq-panel]");
+        const results = panel?.querySelector("[data-faq-results]");
+        if (!results || link.getAttribute("aria-busy") === "true") return;
+        cancelSearch();
+        const endpoint = new URL(panel.dataset.resultsUrl, location.href);
+        endpoint.search = new URL(link.href, location.href).search;
+        endpoint.searchParams.set("faq_results", "1");
+        endpoint.searchParams.set("faq_more", "1");
+        link.setAttribute("aria-busy", "true");
+        try {
+            const response = await fetch(endpoint, {credentials: "same-origin", headers: {"X-Requested-With": "XMLHttpRequest"}});
+            if (!response.ok || response.redirected) throw new Error("faq unavailable");
+            const holder = document.createElement("template");
+            holder.innerHTML = await response.text();
+            if (!panel.isConnected) return;
+            const fresh = [...holder.content.querySelectorAll("[data-faq-result]")];
+            const list = results.querySelector("[data-faq-list]");
+            fresh.forEach(row => row.classList.add("is-new"));
+            list.append(...fresh);
+            const count = holder.content.querySelector("[data-faq-count]");
+            if (count) results.querySelector("[data-faq-count]")?.replaceWith(count);
+            const foot = holder.content.querySelector("[data-faq-foot]");
+            const oldFoot = results.querySelector("[data-faq-foot]");
+            if (foot) oldFoot?.replaceWith(foot);
+            else oldFoot?.remove();
+            fresh.forEach(row => highlight(row, currentQuery(panel)));
+            updateShortcuts(panel);
+            fresh[0]?.querySelector("summary")?.focus({preventScroll: true});
+        } catch (error) {
+            location.assign(link.href);
+        } finally {
+            link.removeAttribute("aria-busy");
+        }
+    }
+
+    document.addEventListener("click", event => {
+        const more = event.target.closest?.("[data-faq-more]");
+        if (!more || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        if (!more.closest("[data-faq-panel]")) return;
+        event.preventDefault();
+        loadMore(more);
+    }, true);
 
     document.addEventListener("submit", event => {
         const form = event.target.closest("[data-faq-search]");
@@ -206,7 +377,11 @@
         if (video) stopVideo(video);
     }, true);
 
-    const mount = () => document.querySelectorAll("[data-faq-panel]").forEach(updateShortcuts);
+    const mount = () => document.querySelectorAll("[data-faq-panel]").forEach(panel => {
+        updateShortcuts(panel);
+        syncClear(panel.querySelector("[data-faq-search]"));
+        highlight(panel.querySelector("[data-faq-results]") || panel, currentQuery(panel));
+    });
     document.addEventListener("profile:section:loaded", mount);
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, {once: true});
     else mount();

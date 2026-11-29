@@ -8,7 +8,7 @@
      .jl-seg       — dərs tipi seqmenti (pillər)
      .jl-card      — cədvəl kartı; .jl-table sətirləri
    JS qarmaqları dəyişməyib: .jl-page / [data-jd-filterform] / [data-jl-*] /
-   .jl-skel / .jl-table-wrap / .journal-empty / .jd2-pager-count / .pagination-wrapper.
+   .jl-skel / .jl-table-wrap / .journal-empty / .jd2-pager-count / [data-ems-pager].
    Bu fayl jd2.css-dən SONRA yüklənir və siyahıya aid köhnə çip qaydalarını
    (jd2-filter fokus halqası, navy başlıq) əvəz edir. */
 

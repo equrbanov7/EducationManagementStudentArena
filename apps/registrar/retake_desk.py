@@ -18,6 +18,8 @@ dublikat yoxlaması tək sorğu.
 
 from __future__ import annotations
 
+from urllib.parse import urlencode
+
 from django.core.paginator import Paginator
 from django.db.models import Count, Sum
 from django.utils.translation import pgettext_lazy
@@ -58,6 +60,19 @@ def _params(request) -> dict:
         "student": (get.get("rt_student") or "").strip(),
         "app": (get.get("rt_app") or "").strip()[:40],
     }
+
+
+def _pagination_query(params: dict) -> str:
+    """Səhifə keçidlərinin sorğusu (``rt_page`` xaric) — vahid ``partials/_pagination.html`` üçün."""
+    return urlencode(
+        {
+            "section": SECTION,
+            "rt_tab": params["tab"],
+            "rt_status": params["status"],
+            "rt_kind": params["kind"],
+            "rt_q": params["q"],
+        }
+    )
 
 
 def _tabs(keys) -> list:
@@ -245,6 +260,7 @@ def build(request, organization) -> dict:
         "tabs": [{"key": key, "label": label, "current": key == tab} for key, label in tabs],
         "tab": tab,
         "params": {**params, "status": status, "tab": tab},
+        "pagination_query": _pagination_query({**params, "status": status, "tab": tab}),
         "kpis": _kpis(tab_qs, _PAYMENT_KPIS if payment_view else _ALL_KPIS),
         "rows": _rows(page, keys, payment_view=payment_view),
         "payment_view": payment_view,
@@ -341,6 +357,7 @@ def _refunds_tab(request, organization, keys, tabs, params) -> dict:
         "tabs": [{"key": key, "label": label, "current": key == TAB_REFUNDS} for key, label in tabs],
         "tab": TAB_REFUNDS,
         "params": {**params, "status": state, "tab": TAB_REFUNDS},
+        "pagination_query": _pagination_query({**params, "status": state, "tab": TAB_REFUNDS}),
         "kpis": kpis,
         "rows": [_refund_row(application, keys) for application in page.object_list],
         "refund_view": True,

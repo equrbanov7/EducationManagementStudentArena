@@ -33,6 +33,7 @@ from apps.registrar.public import subgroup_students_journals as journals
 from apps.registrar.public import subgroup_students_read as read
 from apps.registrar.public import subgroup_students_stats as stats
 from core import superadmin_waiver
+from core.count_page import count_page
 
 SECTION = "subgroup-students"
 CTX = "accounts.subgroup_students"
@@ -248,6 +249,11 @@ def build_panel_context(request) -> dict:
         export_url="" if actor.view_as else _export_url(filters),
         prev_url=section_url(filters.as_params(page=result["page"] - 1)) if result["has_prev"] else "",
         next_url=section_url(filters.as_params(page=result["page"] + 1)) if result["has_next"] else "",
+        # Vahid səhifələmə (`partials/_pagination.html`): DB-siz Page + səhifəsiz sorğu.
+        page_obj=count_page(result["total"], read.PAGE_SIZE, result["page"]),
+        page_param=f"{read.PREFIX}page",
+        pagination_query=urlencode({"section": SECTION, **filters.as_params(page=1)}),
+        pager_base_url=reverse("accounts:profile"),
         add=_add_context(actor),
         **result,
     )

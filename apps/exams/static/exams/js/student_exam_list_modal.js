@@ -484,7 +484,8 @@
 
         // --- A) PAGINATION PARAMETER FIX ---
         // Səhifə dəyişəndə axtarış sözünün (q) və tipin (type) itməməsini təmin edir.
-        const paginationLinks = document.querySelectorAll('.page-link');
+        // Vahid pager (`[data-ems-pager]`, partials/_pagination.html) — linklər `a.ems-pager__*`.
+        const paginationLinks = document.querySelectorAll('.ems-exams [data-ems-pager] a[href]');
 
         if(paginationLinks.length > 0) {
             const currentUrlParams = new URLSearchParams(window.location.search);

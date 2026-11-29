@@ -20,8 +20,12 @@ window.EMSReady(function () {
         });
     }
 
-    // Show loading on pagination clicks
-    document.querySelectorAll('.pagination-wrapper a').forEach(function (el) {
-        el.addEventListener('click', showLoading);
-    });
+    // Səhifə keçidi → yüklənmə örtüyü. Vahid pager (`[data-ems-pager]`, partials/_pagination.html);
+    // delegasiya — hər linkə ayrıca dinləyici bağlanmır, təkrar EMSReady yığmır.
+    if (window.EMSDelegate) {
+        window.EMSDelegate.on('click', '.xh [data-ems-pager] a[href]', function (event) {
+            if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            showLoading();
+        });
+    }
 });

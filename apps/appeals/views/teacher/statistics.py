@@ -288,6 +288,9 @@ def appeal_stats_data(request):
                 "has_prev": page_obj.has_previous(),
                 "has_next": page_obj.has_next(),
                 "count": page_obj.paginator.count,
+                # Vahid pager-in «N nəticədən a–b» sətri (EMSPager).
+                "start": page_obj.start_index(),
+                "end": page_obj.end_index(),
             },
         }
     )

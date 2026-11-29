@@ -415,50 +415,6 @@
     display: none;
 }
 
-/* ── Səhifələmə ───────────────────────────────────────────────────────── */
-.syl-pager {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 11px 14px;
-    background: var(--ems-bg-subtle);
-    border: 1px solid var(--ems-border);
-    border-radius: 12px;
-}
-
-.syl-pager__text {
-    font-size: 0.78rem;
-    color: var(--ems-text-muted);
-}
-
-.syl-pager__buttons {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.syl-pager__num {
-    min-width: 34px;
-    min-height: 34px;
-    padding: 0 8px;
-    border-radius: 8px;
-    border: 1px solid var(--ems-neutral-300);
-    background: var(--ems-bg);
-    color: var(--ems-neutral-700);
-    font-family: inherit;
-    font-size: 0.79rem;
-    font-weight: 800;
-    cursor: pointer;
-}
-
-.syl-pager__num.is-on {
-    border-color: var(--ems-primary-600);
-    background: var(--ems-primary-600);
-    color: var(--ems-neutral-0);
-}
-
 /* ── RESP 2026-09-30: dar ekran ───────────────────────────────────────────
    «Sıralama + Cədvəl/Kart» quyruğu sarmırdı: 360px-də «Kart» düyməsi
    `.profile-main`-in sağ kənarından çıxıb bütün bölməni üfüqi sürüşdürürdü.
