@@ -3,6 +3,12 @@
 from ._base import User, secure_random  # noqa: F401
 from .assignment import LabAnswer, LabAssignment, LabSubmission  # noqa: F401
 from .lab import LAB_MAX_FILE_SIZE_MB, Lab, LabBlock, LabQuestion, clamp_lab_max_file_size_mb  # noqa: F401
+from .science_room import (  # noqa: F401
+    SCIENCE_EXPERIMENTS,
+    SCIENCE_SAVE_MAX_BYTES,
+    SCIENCE_SAVE_MAX_PER_USER,
+    ScienceRoomSave,
+)
 
 __all__ = [
     "LAB_MAX_FILE_SIZE_MB",
@@ -12,5 +18,9 @@ __all__ = [
     "LabBlock",
     "LabQuestion",
     "LabSubmission",
+    "SCIENCE_EXPERIMENTS",
+    "SCIENCE_SAVE_MAX_BYTES",
+    "SCIENCE_SAVE_MAX_PER_USER",
+    "ScienceRoomSave",
     "clamp_lab_max_file_size_mb",
 ]

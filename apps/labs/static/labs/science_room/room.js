@@ -1,401 +1,301 @@
-// Resource URLs come from Django's static manifest. Each subject loads on first use.
+// Laboratoriya otağı v2 — qabıq: kataloq, təcrübənin açılması, alət paneli (fasilə, sürət,
+// sıfırla, tam ekran), saxlama / avtomatik saxlama / saxlanmışlar siyahısı.
+// Təcrübə modulları experiments/<id>.js-dədir; hər biri `export default {id, title, goal, mount(ctx)}`.
+// Statik URL-lər (hash-li) şablondan data-atributlarla gəlir; bölmə AJAX ilə də yüklənə bilər.
 const mounted = new WeakSet();
-const subjects = new Set(["physics", "chemistry", "mathematics", "biology", "astronomy"]);
 
-function node(tag, className, text) {
-    const element = document.createElement(tag);
-    if (className) element.className = className;
-    if (text != null) element.textContent = text;
-    return element;
+function csrf() {
+    if (window.EMSCore?.getCsrfToken) return window.EMSCore.getCsrfToken() || "";
+    const m = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
+    return m ? decodeURIComponent(m[1]) : "";
+}
+
+async function api(url, {method = "GET", data, keepalive = false} = {}) {
+    const headers = {"X-Requested-With": "XMLHttpRequest", Accept: "application/json"};
+    let body;
+    if (data !== undefined) { headers["Content-Type"] = "application/json"; body = JSON.stringify(data); }
+    if (method !== "GET") headers["X-CSRFToken"] = csrf();
+    const res = await fetch(url, {method, headers, body, credentials: "same-origin", keepalive});
+    let payload = null;
+    try { payload = await res.json(); } catch { payload = null; }
+    if (!res.ok) { const err = new Error(payload?.message || res.statusText); err.status = res.status; err.payload = payload; throw err; }
+    return payload;
 }
 
 function setupRoom(root) {
     if (!root || mounted.has(root)) return;
     mounted.add(root);
-    const get = key => root.querySelector("[data-" + key + "]");
-    const catalog = get("catalog");
-    const work = get("work");
-    const bench = get("bench");
-    const shelf = get("tools");
-    const rangeBox = get("controls");
-    const progress = get("progress");
-    const locale = root.lang || document.documentElement.lang || "az";
-    const formatter = new Intl.NumberFormat(locale, {maximumFractionDigits: 4});
-    const local = value => (value && typeof value === "object" ? value[locale] ?? value.az : value) ?? "";
-    const cards = Array.from(catalog.querySelectorAll("[data-experiment]"));
-    const filters = Array.from(catalog.querySelectorAll("[data-filter]"));
-    let experiment;
-    let modelLang = "az";
-    let opener;
-    let state;
-    let pending = 0;
-    let gesture;
-    let ignoreMouseClick = false;
-    let clock;
-    let phase = "idle";
-    let frame = {elapsed: 0, progress: 0};
-    let trialRun = 0;
-    let animate;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const statusLabel = {idle: "ready", running: "running", paused: "paused", completed: "completed"};
+    const $ = sel => root.querySelector(sel);
+    const t = JSON.parse($("[data-i18n]")?.textContent || "{}");
+    const catalog = $("[data-catalog]"), work = $("[data-work]"), stageEl = $("[data-stage]");
+    const sideEl = $("[data-side]"), bottomEl = $("[data-bottom]"), notes = $("[data-notes]");
+    const hintEl = $("[data-hint]"), toastsEl = $("[data-toasts]"), autosaveEl = $("[data-autosave]");
+    const playBtn = $("[data-play]"), saveDialog = $("[data-save-dialog]"), savesDialog = $("[data-saves-dialog]");
+    const savesUrl = root.dataset.savesUrl;
+    const cards = Array.from(root.querySelectorAll(".sr-card"));
+    const time = {paused: false, scale: 1};
+    let kit = null, three = null;
+    let cur = null;          // {id, meta, inst, stage, card, ctx}
+    // View-as altında yazı bağlıdır — heç POST etmirik (server də rədd edir).
+    let dirty = false, timer = 0, writeBlocked = root.dataset.viewAs === "1", pending = 0;
 
-    function addSubjectStyles(subject) {
-        if (subject !== "biology" && subject !== "chemistry") return;
-        const href = root.dataset.bioCss;
-        if (!href || Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some(link => link.href === new URL(href, document.baseURI).href)) return;
-        const link = document.createElement("link");
-        link.rel = "stylesheet";
-        link.href = href;
-        document.head.append(link);
-    }
+    const loadKit = async () => (kit ??= (await import(root.dataset.kitUrl)).kit);
+    const loadThree = async () => (three ??= await import(root.dataset.threeUrl));
+    const cardTitle = id => cards.find(c => c.dataset.experiment === id)?.querySelector("strong")?.textContent || id;
+    const pad = n => String(n).padStart(2, "0");
+    const clock = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const stamp = d => `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${clock(d)}`;
 
-    function initialState() {
-        const values = Object.fromEntries(experiment.controls.map(control => [control.id, Number(control.value)]));
-        return {...values, ...experiment.defaults, runs: 0};
-    }
-
-    function formattedControl(control) {
-        const choice = control.choices?.find(item => Number(item.value) === state[control.id]);
-        if (choice) return local(choice.label);
-        return [formatter.format(state[control.id]), local(control.unit)].filter(Boolean).join(" ");
-    }
-
-    function clearHistory() {
-        get("history-rows").replaceChildren();
-        get("history").hidden = true;
-    }
-
-    function recordRun(results) {
-        const row = node("tr");
-        const number = node("th", null, formatter.format(state.runs));
-        number.scope = "row";
-        const conditions = node("td");
-        const measurements = node("td");
-        conditions.lang = measurements.lang = modelLang;
-        const tool = experiment.tools.find(option => option.id === state.tool);
-        conditions.append(node("strong", null, local(tool?.label)));
-        for (const control of experiment.controls) {
-            conditions.append(node("span", null, local(control.label) + " · " + formattedControl(control)));
+    function announce(text) { $("[data-announce]").textContent = text; }
+    function hint(text) { hintEl.textContent = text || ""; hintEl.hidden = !text; }
+    function toast(text, {kind = "", action, duration = 3800} = {}) {
+        const box = document.createElement("div");
+        box.className = "sr-toast" + (kind ? " is-" + kind : "");
+        box.append(document.createTextNode(text));
+        if (action) {
+            const b = document.createElement("button");
+            b.type = "button"; b.textContent = action.label;
+            b.addEventListener("click", () => { box.remove(); action.onClick(); });
+            box.append(b);
         }
-        for (const result of results) {
-            measurements.append(node("span", null, local(result.label) + " · " + local(result.value)));
-        }
-        row.append(number, conditions, measurements);
-        const rows = get("history-rows");
-        rows.prepend(row);
-        if (rows.children.length > 4) rows.lastElementChild.remove();
-        get("history").hidden = false;
+        toastsEl.append(box);
+        while (toastsEl.children.length > 3) toastsEl.firstElementChild.remove();
+        window.setTimeout(() => box.classList.add("is-out"), duration);
+        window.setTimeout(() => box.remove(), duration + 400);
     }
 
-    function displayReadings(results, explanation) {
-        const measurements = get("results");
-        if (results) {
-            if (measurements.children.length !== results.length) {
-                measurements.replaceChildren(...results.map(() => {
-                    const row = node("div", "sr-measure");
-                    row.append(node("dt"), node("dd"));
-                    return row;
-                }));
-            }
-            results.forEach((result, i) => {
-                const row = measurements.children[i];
-                const name = local(result.label), value = local(result.value);
-                if (row.firstChild.textContent !== name) row.firstChild.textContent = name;
-                if (row.lastChild.textContent !== value) row.lastChild.textContent = value;
-            });
-        }
-        if (explanation != null && get("explanation").textContent !== local(explanation)) {
-            get("explanation").textContent = local(explanation);
-        }
+    // ── avtomatik saxlama ────────────────────────────────────────────────
+    function envelope() {
+        let data = {};
+        try { data = cur?.inst?.save?.() ?? {}; } catch (e) { console.error(e); }
+        return {v: 1, data, notes: notes.value.slice(0, 4000)};
     }
-
-    function draw(announce = false, keepFinalFrame = false) {
-        const scene = experiment.render({...state, ...frame, runs: trialRun, lang: locale, reducedMotion: motion.matches});
-        const svg = get("svg");
-        svg.setAttribute("aria-label", local(experiment.title));
-        // Subject modules ship with the application and return their own SVG markup.
-        if (!keepFinalFrame) {
-            svg.innerHTML = scene.svg;
-            animate = scene.animate?.(svg);
-        }
-        displayReadings(scene.results, scene.explanation);
-        get("count").textContent = state.runs ? root.dataset.runCaption + " " + formatter.format(state.runs) : "";
-        if (announce) {
-            const readings = node("span", null, scene.results.map(r => local(r.label) + " " + local(r.value)).join(". "));
-            readings.lang = modelLang;
-            get("announce").replaceChildren(get("count").textContent + " ", readings);
-        }
-        const selected = [];
-        shelf.querySelectorAll("[data-shelf-item]").forEach(button => {
-            const control = button.dataset.choiceControl;
-            const active = control ? Number(button.value) === state[control] : button.dataset.tool === state.tool;
-            button.setAttribute("aria-pressed", String(active));
-            if (active) selected.push(button.textContent);
-        });
-        get("active-tool").textContent = selected.join(" · ");
-        for (const control of experiment.controls) {
-            if (control.choices?.length) continue;
-            const slider = rangeBox.querySelector('[name="' + control.id + '"]');
-            slider.value = state[control.id];
-            const display = formattedControl(control);
-            slider.setAttribute("aria-valuetext", display);
-            slider.parentElement.querySelector("output").textContent = display;
-        }
-        return scene.results;
+    function markDirty() {
+        if (!cur) return;
+        dirty = true;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => autosave(), 2500);
     }
-
-    function updatePhase(value) {
-        phase = value;
-        work.dataset.phase = value;
-        get("status").textContent = root.dataset[statusLabel[value]];
-        const action = value === "running" ? "pauseLabel" : value === "paused" ? "resumeLabel" : "startLabel";
-        get("action-label").textContent = root.dataset[action];
-        if (value === "running") {
-            document.addEventListener("visibilitychange", pauseIfHidden);
-            window.addEventListener("pagehide", pausePage);
-        } else {
-            document.removeEventListener("visibilitychange", pauseIfHidden);
-            window.removeEventListener("pagehide", pausePage);
-        }
-    }
-
-    function pausePage() {
-        clock.pause();
-    }
-
-    function pauseIfHidden() {
-        if (document.hidden) pausePage();
-    }
-
-    function resetPlayback() {
-        animate = null;
-        trialRun = 0;
-        clock?.reset();
-        frame = {elapsed: 0, progress: 0};
-        progress.value = 0;
-        updatePhase("idle");
-    }
-
-    function magnify(enabled) {
-        bench.toggleAttribute("data-zoomed", enabled);
-        if (enabled) bench.tabIndex = 0;
-        else bench.removeAttribute("tabindex");
-        get("zoom").setAttribute("aria-pressed", String(enabled));
-    }
-
-    function handleFrame(next) {
-        frame = next;
-        const percent = Math.round(next.progress * 100);
-        if (progress.value !== percent) progress.value = percent;
-        if (document.hidden || !root.isConnected || !root.classList.contains("is-active") || work.hidden) {
-            if (phase === "running") clock.pause();
-            return;
-        }
-        const reading = animate?.({...next, reducedMotion: motion.matches});
-        if (reading) displayReadings(reading.results, reading.explanation);
-    }
-
-    function completeRun() {
-        state.runs = trialRun;
-        recordRun(draw(true, true));
-    }
-
-    function shelfButton(label) {
-        const button = node("button", "sr-tool", local(label));
-        button.type = "button";
-        button.lang = modelLang;
-        button.dataset.shelfItem = "";
-        return button;
-    }
-
-    function mountControls() {
-        const tools = node("div", "sr-items");
-        tools.dataset.selectionGroup = "";
-        for (const tool of experiment.tools) {
-            const button = shelfButton(tool.label);
-            button.dataset.tool = tool.id;
-            tools.append(button);
-        }
-        shelf.replaceChildren(tools);
-        const sliders = [];
-        for (const control of experiment.controls) {
-            if (control.choices?.length) {
-                const group = node("fieldset", "sr-material");
-                const legend = node("legend", null, local(control.label));
-                legend.lang = modelLang;
-                const options = node("div", "sr-items");
-                options.dataset.selectionGroup = "";
-                for (const choice of control.choices) {
-                    const button = shelfButton(choice.label);
-                    button.dataset.choiceControl = control.id;
-                    button.value = String(choice.value);
-                    options.append(button);
-                }
-                group.append(legend, options);
-                shelf.append(group);
-                continue;
-            }
-            const label = node("label", "sr-control");
-            label.lang = modelLang;
-            const slider = node("input");
-            slider.type = "range";
-            slider.name = control.id;
-            slider.min = control.min;
-            slider.max = control.max;
-            slider.step = control.step;
-            slider.setAttribute("aria-label", local(control.label));
-            slider.addEventListener("input", () => {
-                resetPlayback();
-                state[control.id] = slider.valueAsNumber;
-                draw();
-            });
-            const output = node("output");
-            output.setAttribute("aria-hidden", "true");
-            label.append(node("span", null, local(control.label)), output, slider);
-            sliders.push(label);
-        }
-        rangeBox.replaceChildren(...sliders);
-        get("console").hidden = !sliders.length;
-    }
-
-    async function openCard(card) {
-        const subject = card.dataset.subject;
-        if (!subjects.has(subject)) return;
-        const request = ++pending;
-        catalog.setAttribute("aria-busy", "true");
-        get("feedback").textContent = root.dataset.loading;
+    async function autosave({keepalive = false} = {}) {
+        window.clearTimeout(timer);
+        if (!cur || !dirty || writeBlocked) return;
+        dirty = false;
+        const id = cur.id;
+        const state = envelope();
+        // Brauzer keepalive gövdəsini ~64 KB ilə məhdudlaşdırır; böyük vəziyyət adi sorğu ilə gedir.
+        if (keepalive && JSON.stringify(state).length > 60000) keepalive = false;
         try {
-            addSubjectStyles(subject);
-            const [module, playback] = await Promise.all([import(root.dataset[subject]), import(root.dataset.playbackUrl)]);
-            if (request !== pending || !root.isConnected) return;
-            experiment = module.experiments[card.dataset.experiment];
-            modelLang = experiment.lang || (typeof experiment.title === "object" && experiment.title[locale] ? locale : "az");
-            for (const key of ["title", "prompt", "setup", "svg", "active-tool", "results", "explanation"]) {
-                get(key).setAttribute("lang", modelLang);
+            await api(savesUrl, {method: "POST", data: {experiment: id, autosave: true, state}, keepalive});
+            if (cur?.id === id) autosaveEl.textContent = `${t.autosaved} · ${clock(new Date())}`;
+        } catch (err) {
+            if (err.status === 403) {
+                // view-as (view və ya middleware) / bölmə bağlı — təkrar cəhd etmə.
+                writeBlocked = true;
+                autosaveEl.textContent = err.payload?.error === "forbidden" ? (err.payload.message || "") : t.viewAs;
+                return;
             }
-            opener = card;
-            clock ??= playback.createPlayback({onFrame: handleFrame, onState: updatePhase, onComplete: completeRun});
-            resetPlayback();
-            state = initialState();
-            work.dataset.subject = subject;
-            get("context").textContent = card.querySelector(".sr-subject").textContent;
-            get("title").textContent = local(experiment.title);
-            get("prompt").textContent = local(experiment.prompt);
-            get("setup").textContent = local(experiment.setup);
-            get("announce").textContent = "";
-            clearHistory();
-            magnify(false);
-            mountControls();
-            draw();
-            work.hidden = false;
-            catalog.hidden = true;
-            get("feedback").textContent = "";
-            get("title").focus({preventScroll: true});
-            root.scrollIntoView({block: "start"});
-        } catch {
-            if (request === pending) get("feedback").textContent = root.dataset.error;
+            dirty = true;
+        }
+    }
+
+    // ── təcrübənin qurulması ──────────────────────────────────────────────
+    function teardown() {
+        if (!cur) return;
+        try { cur.inst?.destroy?.(); } catch (e) { console.error(e); }
+        cur.stage?.destroy();
+        stageEl.querySelectorAll("canvas").forEach(c => c.remove());
+        sideEl.replaceChildren(); bottomEl.replaceChildren(); toastsEl.replaceChildren();
+        hint("");
+        cur = null;
+    }
+
+    async function open(card, {saved, restoredFrom} = {}) {
+        const id = card.dataset.experiment;
+        const request = ++pending;
+        const feedback = $("[data-feedback]");
+        feedback.textContent = t.loading;
+        catalog.setAttribute("aria-busy", "true");
+        try {
+            const [k, mod] = await Promise.all([loadKit(), import(card.querySelector("[data-open]").dataset.src)]);
+            const meta = mod.default;
+            let state = saved;
+            let fromAuto = false;
+            if (state === undefined) {
+                try {
+                    const res = await api(`${savesUrl}?experiment=${encodeURIComponent(id)}`);
+                    state = res.autosave?.state ?? null;
+                    fromAuto = !!state;
+                } catch { state = null; }
+            }
+            const THREE = meta.renderer === "three" ? await loadThree() : null;
+            if (request !== pending || !root.isConnected) return;
+            if (cur) { await autosave(); teardown(); }
+            work.dataset.subject = card.dataset.subject;
+            $("[data-context]").textContent = card.querySelector(".sr-subject").textContent;
+            $("[data-title]").textContent = meta.title || cardTitle(id);
+            $("[data-goal]").textContent = meta.goal || "";
+            notes.value = state?.notes || "";
+            autosaveEl.textContent = writeBlocked ? t.viewAs : "";
+            work.hidden = false; catalog.hidden = true;
+            setPaused(false);
+            let stage = null;
+            if (meta.renderer !== "three") {
+                const canvas = document.createElement("canvas");
+                canvas.className = "sr-canvas";
+                canvas.tabIndex = 0;
+                canvas.setAttribute("role", "application");
+                canvas.setAttribute("aria-label", meta.title || id);
+                stageEl.prepend(canvas);
+                stage = k.createStage(canvas, {width: meta.width ?? 1200, height: meta.height ?? 720, onChange: markDirty});
+                stage.timeScale = time.scale;
+            }
+            const ctx = {
+                kit: k, stage, THREE, viewport: stageEl, time,
+                side: k.createPanel(sideEl), bottom: k.createPanel(bottomEl),
+                saved: state?.data ?? null,
+                changed: markDirty, toast, hint, announce,
+            };
+            cur = {id, meta, card, stage, ctx, inst: null};
+            cur.inst = meta.mount(ctx) || {};
+            dirty = false;
+            feedback.textContent = "";
+            $("[data-title]").focus({preventScroll: true});
+            root.scrollIntoView({block: "start", behavior: "smooth"});
+            if (fromAuto) toast(t.restored, {action: {label: t.fresh, onClick: () => { cur.inst.reset?.(); notes.value = ""; markDirty(); }}, duration: 7000});
+            else if (restoredFrom) toast(`${t.saved}: ${restoredFrom}`);
+        } catch (err) {
+            console.error(err);
+            if (request === pending) { feedback.textContent = t.error; work.hidden = true; catalog.hidden = false; }
         } finally {
             if (request === pending) catalog.removeAttribute("aria-busy");
         }
     }
 
-    function selectItem(button) {
-        if (!button || !experiment || !shelf.contains(button)) return;
-        if (button.dataset.choiceControl) {
-            if (state[button.dataset.choiceControl] === Number(button.value)) return;
-            resetPlayback();
-            state[button.dataset.choiceControl] = Number(button.value);
-        } else {
-            if (state.tool === button.dataset.tool) return;
-            resetPlayback();
-            state.tool = button.dataset.tool;
+    async function back() {
+        ++pending;
+        await autosave();
+        teardown();
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        work.hidden = true; catalog.hidden = false;
+        refreshBadges();
+        const opener = root.querySelector(".sr-card [data-open]:focus") || cards[0]?.querySelector("[data-open]");
+        opener?.focus({preventScroll: true});
+    }
+
+    function setPaused(p) {
+        time.paused = p;
+        if (cur?.stage) cur.stage.paused = p;
+        playBtn.setAttribute("aria-pressed", String(p));
+        playBtn.querySelector("[data-play-label]").textContent = p ? t.resume : t.pause;
+        playBtn.firstElementChild.className = p ? "sr-ico-play" : "sr-ico-pause";
+        try { cur?.inst?.onPause?.(p); } catch (e) { console.error(e); }
+    }
+
+    // ── saxlanmışlar ──────────────────────────────────────────────────────
+    async function refreshBadges() {
+        try {
+            const res = await api(savesUrl);
+            const auto = new Set((res.autosaves || []).map(s => s.experiment));
+            cards.forEach(c => { c.querySelector("[data-resume]").hidden = !auto.has(c.dataset.experiment); });
+        } catch { /* rozetlər məcburi deyil */ }
+    }
+
+    async function showSaves() {
+        const list = $("[data-save-list]");
+        list.replaceChildren();
+        savesDialog.showModal();
+        let saves = [];
+        try { saves = (await api(savesUrl)).saves || []; } catch { saves = []; }
+        if (!saves.length) {
+            const li = document.createElement("li"); li.className = "sr-save-empty"; li.textContent = t.noSaves; list.append(li);
+            return;
         }
-        draw();
+        for (const s of saves) {
+            const li = document.createElement("li");
+            li.className = "sr-save-item";
+            const info = document.createElement("div");
+            const name = document.createElement("strong"); name.textContent = s.title;
+            const sub = document.createElement("span"); sub.textContent = `${cardTitle(s.experiment)} · ${stamp(new Date(s.updated_at))}`;
+            info.append(name, sub);
+            const openBtn = document.createElement("button");
+            openBtn.type = "button"; openBtn.className = "sr-btn"; openBtn.textContent = t.open;
+            openBtn.addEventListener("click", async () => {
+                const card = cards.find(c => c.dataset.experiment === s.experiment);
+                if (!card) return;
+                try {
+                    const detail = await api(`${savesUrl}${s.id}/`);
+                    savesDialog.close();
+                    await open(card, {saved: detail.save.state, restoredFrom: s.title});
+                } catch { toast(t.error, {kind: "error"}); }
+            });
+            const del = document.createElement("button");
+            del.type = "button"; del.className = "sr-btn sr-btn-ghost is-danger"; del.textContent = t.delete;
+            del.addEventListener("click", async () => {
+                if (del.dataset.confirm !== "1") { del.dataset.confirm = "1"; del.textContent = t.confirmDelete; return; }
+                try { await api(`${savesUrl}${s.id}/delete/`, {method: "POST", data: {}}); li.remove(); }
+                catch (err) { toast(err.payload?.message || t.saveFailed, {kind: "error"}); }
+            });
+            li.append(info, openBtn, del);
+            list.append(li);
+        }
     }
 
-    filters.forEach(button => button.addEventListener("click", () => {
-        ++pending;
-        catalog.removeAttribute("aria-busy");
-        get("feedback").textContent = "";
-        filters.forEach(filter => filter.setAttribute("aria-pressed", String(filter === button)));
-        cards.forEach(card => {
-            card.hidden = button.dataset.filter !== "all" && card.dataset.subject !== button.dataset.filter;
-        });
+    function openSaveDialog() {
+        if (!cur) return;
+        const input = $("[data-save-title]");
+        input.value = `${$("[data-title]").textContent} — ${stamp(new Date())}`;
+        $("[data-save-error]").textContent = "";
+        saveDialog.showModal();
+        input.select();
+    }
+
+    // ── hadisələr ─────────────────────────────────────────────────────────
+    root.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => {
+        root.querySelectorAll("[data-filter]").forEach(f => f.setAttribute("aria-pressed", String(f === button)));
+        cards.forEach(card => { card.hidden = button.dataset.filter !== "all" && card.dataset.subject !== button.dataset.filter; });
     }));
-    cards.forEach(card => card.addEventListener("click", () => openCard(card)));
-    get("back").addEventListener("click", () => {
-        ++pending;
-        resetPlayback();
-        work.hidden = true;
-        catalog.hidden = false;
-        get("svg").replaceChildren();
-        opener?.focus();
+    cards.forEach(card => card.querySelector("[data-open]").addEventListener("click", () => open(card)));
+    $("[data-back]").addEventListener("click", back);
+    playBtn.addEventListener("click", () => setPaused(!time.paused));
+    $("[data-speed]").addEventListener("click", e => {
+        const b = e.target.closest("[data-rate]");
+        if (!b) return;
+        time.scale = Number(b.dataset.rate);
+        if (cur?.stage) cur.stage.timeScale = time.scale;
+        $("[data-speed]").querySelectorAll("[data-rate]").forEach(x => x.setAttribute("aria-checked", String(x === b)));
     });
-    get("run").addEventListener("click", () => {
-        if (phase === "running") return clock.pause();
-        if (phase === "paused") return clock.resume();
-        trialRun = state.runs + 1;
-        frame = {elapsed: 0, progress: 0};
-        draw();
-        const duration = typeof experiment.duration === "function" ? experiment.duration(state) : experiment.duration;
-        clock.start(duration ?? 6);
+    $("[data-reset]").addEventListener("click", () => {
+        if (!cur) return;
+        try { cur.inst.reset?.(); } catch (e) { console.error(e); }
+        setPaused(false);
+        markDirty();
     });
-    get("zoom").addEventListener("click", () => {
-        magnify(!bench.hasAttribute("data-zoomed"));
+    $("[data-save]").addEventListener("click", openSaveDialog);
+    root.querySelectorAll("[data-show-saves]").forEach(b => b.addEventListener("click", showSaves));
+    root.querySelectorAll("[data-dialog-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
+    $("[data-save-form]").addEventListener("submit", async e => {
+        e.preventDefault();
+        if (!cur) return;
+        const title = $("[data-save-title]").value.trim();
+        if (!title) return;
+        try {
+            await api(savesUrl, {method: "POST", data: {experiment: cur.id, title, state: envelope()}});
+            saveDialog.close();
+            toast(`${t.saved}: ${title}`, {kind: "ok"});
+        } catch (err) {
+            $("[data-save-error]").textContent = err.payload?.message || err.payload?.detail || t.saveFailed;
+        }
     });
-    get("reset").addEventListener("click", () => {
-        resetPlayback();
-        state = initialState();
-        clearHistory();
-        draw(true);
+    $("[data-fullscreen]").addEventListener("click", () => {
+        const lab = $("[data-lab]");
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        else lab.requestFullscreen?.().catch(() => {});
     });
-    shelf.addEventListener("click", event => {
-        if (ignoreMouseClick && event.detail) return;
-        selectItem(event.target.closest("[data-shelf-item]"));
-    });
-    shelf.addEventListener("keydown", event => {
-        const step = {ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1}[event.key];
-        if (!step) return;
-        const group = event.target.closest("[data-selection-group]");
-        if (!group) return;
-        const buttons = Array.from(group.querySelectorAll("[data-shelf-item]"));
-        const index = buttons.indexOf(event.target);
-        if (index < 0) return;
-        event.preventDefault();
-        const next = buttons[(index + step + buttons.length) % buttons.length];
-        next.focus();
-        selectItem(next);
-    });
-
-    function overBench(event) {
-        const rect = bench.getBoundingClientRect();
-        return event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
-    }
-    function endGesture(event) {
-        if (gesture?.id !== event.pointerId) return;
-        const {button, dragging} = gesture;
-        gesture = null;
-        shelf.removeAttribute("data-dragging");
-        bench.removeAttribute("data-drop");
-        if (!dragging) return;
-        ignoreMouseClick = true;
-        if (event.type === "pointerup" && overBench(event)) selectItem(button);
-        window.setTimeout(() => { ignoreMouseClick = false; }, 0);
-    }
-    shelf.addEventListener("pointerdown", event => {
-        const button = event.target.closest("[data-shelf-item]");
-        if (!button || event.button !== 0 || !event.isPrimary) return;
-        gesture = {button, id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false};
-        button.setPointerCapture(event.pointerId);
-    });
-    shelf.addEventListener("pointermove", event => {
-        if (gesture?.id !== event.pointerId) return;
-        if (!gesture.dragging && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) < 6) return;
-        gesture.dragging = true;
-        shelf.setAttribute("data-dragging", "");
-        bench.dataset.drop = overBench(event) ? "ready" : "target";
-    });
-    ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => shelf.addEventListener(type, endGesture));
+    document.addEventListener("fullscreenchange", () => cur?.stage?.resize());
+    notes.addEventListener("input", markDirty);
+    window.addEventListener("pagehide", () => autosave({keepalive: true}));
+    document.addEventListener("visibilitychange", () => { if (document.hidden) autosave({keepalive: true}); });
+    refreshBadges();
 }
 
 document.querySelectorAll("[data-science-room]").forEach(setupRoom);
