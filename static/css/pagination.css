@@ -126,7 +126,7 @@ button.ems-pager__btn:focus-visible {
     min-width: 20px;
     height: var(--ems-h-xs);
     padding-bottom: 8px;
-    color: var(--ems-neutral-400);
+    color: var(--ems-neutral-500);
     font-weight: 700;
     letter-spacing: 1px;
     user-select: none;
