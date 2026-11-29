@@ -28,6 +28,14 @@ export default {
     id: "moonphase",
     title: "Ayın fazaları",
     goal: "Ayı orbitdə hərəkət etdirin, Yerdən necə göründüyünü, işıqlanan hissəni və çıxma vaxtını ölçün; fazaları yerinə qoyun.",
+    tasks: [
+        {id: "drag-moon", text: "Ayı orbit boyunca sürükləyib fazanın dəyişməsini izləyin"},
+        {id: "observer", text: "Müşahidəçini Yerin ətrafında çəkib yerli vaxtı dəyişin"},
+        {id: "main-phases", text: "4 əsas fazanı (Yeni Ay, İlk rüb, Tam Ay, Son rüb) jurnala yazın"},
+        {id: "quiz", text: "Testdə 8 faza kartının hamısını orbitdə düzgün yerləşdirin"},
+        {id: "eclipse", text: "Orbitin 5,1° meylini açıb Ay və ya Günəş tutulması yaradın"},
+        {id: "conclude", text: "Ən azı 6 fərqli fazada 8 ölçmə yazıb işıqlanmanın dövri dəyişdiyini göstərin"},
+    ],
     renderer: "three",
     mount(ctx) {
         const {THREE, kit} = ctx;
@@ -334,7 +342,7 @@ export default {
                             const lam = ((Math.atan2(-hitP.z, hitP.x) / DEG) + 360) % 360;
                             st.age = lam / 360 * SYN;
                         },
-                        up() { dragging = null; ctx.hint(""); syncControls(); ctx.changed(); ctx.announce(`${info.phaseName}, ${Math.round(info.illum * 100)} faiz`); },
+                        up() { dragging = null; ctx.hint(""); syncControls(); ctx.changed(); ctx.complete?.("drag-moon"); ctx.announce(`${info.phaseName}, ${Math.round(info.illum * 100)} faiz`); },
                     };
                 }
                 if (hitObs(p)) {
@@ -348,7 +356,7 @@ export default {
                             const b = Math.atan2(-hit.point.z, hit.point.x) / DEG;
                             st.hour = ((12 + b / 15) % 24 + 24) % 24;
                         },
-                        up() { dragging = null; ctx.hint(""); syncControls(); ctx.changed(); ctx.announce(`Yerli vaxt ${hhmm(st.hour)}`); },
+                        up() { dragging = null; ctx.hint(""); syncControls(); ctx.changed(); ctx.complete?.("observer"); ctx.announce(`Yerli vaxt ${hhmm(st.hour)}`); },
                     };
                 }
                 return null;
@@ -435,6 +443,15 @@ export default {
         if (saved.rows) table.load(saved.rows);
         if (saved.ptsK) chartK.set("measured", saved.ptsK);
         if (saved.ptsR) chartR.set("measured", saved.ptsR);
+        checkTasks();
+
+        let eclNoted = false;
+        // Jurnal sətirləri [#, gün, faza adı, …] üzrə tapşırıqlar.
+        function checkTasks() {
+            const rows = table.rows(), names = new Set(rows.map(r => r[2]));
+            if ([0, 2, 4, 6].every(i => names.has(PHASES[i].name))) ctx.complete?.("main-phases");
+            if (rows.length >= 8 && names.size >= 6) ctx.complete?.("conclude");
+        }
 
         function record() {
             compute();
@@ -443,6 +460,7 @@ export default {
             chartK.add("measured", info.age, info.illum * 100);
             chartR.add("measured", info.age, ((info.rise % 24) + 24) % 24);
             ctx.toast(`Yazıldı: ${info.phaseName}, ${fmt(info.illum * 100, 0)} %`, {kind: "ok"});
+            checkTasks();
             ctx.announce(`Jurnala yazıldı: ${info.phaseName}`);
             ctx.changed();
         }
@@ -455,6 +473,7 @@ export default {
             const msg = ok === 8 ? "Əla! Bütün 8 faza düzgün yerləşdirildi." : `${ok} / 8 düzgün${placed < 8 ? ` (${placed} kart qoyulub)` : ""}. Qırmızı kartlara yenidən baxın.`;
             quizNote.set(msg);
             ctx.toast(msg, {kind: ok === 8 ? "ok" : "warn"});
+            if (ok === 8) ctx.complete?.("quiz");
             ctx.announce(msg);
             ctx.changed();
         }
@@ -507,6 +526,7 @@ export default {
                 : near ? `Yeni/Tam Aya yaxındır, amma Ay ekliptikadan ${fmt(Math.abs(info.beta), 2)}° ${info.beta > 0 ? "yuxarıda" : "aşağıda"} keçir — tutulma yoxdur.`
                 : "Tutulma yalnız Yeni və ya Tam Ay düyün xəttinə yaxın olanda baş verir (ildə 2 «tutulma mövsümü»).";
             if (msg !== lastEcl) { eclNote.set(msg); lastEcl = msg; if (info.eclipse) ctx.announce(info.eclipse); }
+            if (info.eclipse && st.incl && !eclNoted) { eclNoted = true; ctx.complete?.("eclipse"); }
         }
 
         rebuildOrbit();

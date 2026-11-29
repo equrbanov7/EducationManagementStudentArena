@@ -22,6 +22,14 @@ export default {
     id: "pendulum",
     title: "Rəqqasın periodu",
     goal: "Periodun ipin uzunluğundan, kütlədən, bucaqdan və cazibə sürətlənməsindən necə asılı olduğunu ölçün.",
+    tasks: [
+        {id: "swing", text: "Kürəni kənara çəkib buraxın — rəqqas yellənsin"},
+        {id: "gate", text: "Fotoqapını rəqqasın ən aşağı nöqtəsinə qoyun"},
+        {id: "lengths", text: "Ən azı 3 fərqli ip uzunluğunda periodu jurnala yazın"},
+        {id: "mass", text: "Eyni uzunluqda 2 fərqli kütlə ilə ölçüb periodun kütlədən asılı olmadığını yoxlayın"},
+        {id: "planet", text: "Başqa planetdə (Ay, Mars və ya Yupiter) periodu ölçün"},
+        {id: "conclude", text: "Uzunluqları ən azı 1 m fərqlənən 6 ölçmə toplayıb T ~ √L asılılığını təsdiqləyin"},
+    ],
     mount(ctx) {
         const {stage, kit} = ctx;
         const {draw, fx} = kit;
@@ -103,7 +111,7 @@ export default {
                         st.theta0 = st.theta;
                         syncControls();
                     },
-                    up() { release(); },
+                    up() { release(); ctx.complete?.("swing"); },
                 };
             },
             draw(g, s, {hovered}) {
@@ -182,7 +190,7 @@ export default {
         stage.zone({
             get x() { return PIVOT.x - 80; }, get y() { return PIVOT.y + st.L * S - 40; }, w: 160, h: 150, label: "Ən aşağı nöqtə",
             accepts: o => !!o.gateDevice,
-            onDrop() { st.gate = true; st.periods = []; ctx.toast("Fotoqapı quraşdırıldı — hər tam rəqsin vaxtını ölçür.", {kind: "ok"}); return true; },
+            onDrop() { st.gate = true; st.periods = []; ctx.complete?.("gate"); ctx.toast("Fotoqapı quraşdırıldı — hər tam rəqsin vaxtını ölçür.", {kind: "ok"}); return true; },
         });
 
         // ── panel ─────────────────────────────────────────────────────────
@@ -207,7 +215,7 @@ export default {
         view.toggle({label: "Hərəkət izi", value: st.trail, onChange: v => { st.trail = v; trail.length = 0; ctx.changed(); }});
         view.toggle({label: "Sürət vektoru", value: st.vectors, onChange: v => { st.vectors = v; ctx.changed(); }});
         const tools = view.row();
-        tools.button({label: "Fotoqapını qoy", onClick: () => { st.gate = !st.gate; st.periods = []; if (!st.gate) stage.returnHome(gate); ctx.changed(); }});
+        tools.button({label: "Fotoqapını qoy", onClick: () => { st.gate = !st.gate; st.periods = []; if (!st.gate) stage.returnHome(gate); else ctx.complete?.("gate"); ctx.changed(); }});
         tools.button({label: "Jurnala yaz", kind: "primary", onClick: () => logRow(true)});
         ctx.side.section("Necə işləyir").note("Kürəni siçanla tutub kənara çəkin və buraxın. Rəfdən başqa kürəni qarmağa sürükləyin. Fotoqapını masadan götürüb rəqqasın ən aşağı nöqtəsinə qoyun — o, hər tam rəqsin vaxtını ölçəcək.");
 
@@ -219,7 +227,21 @@ export default {
         if (saved.rows) table.load(saved.rows);
         if (saved.points) chartTL.set("measured", saved.points);
         updateTheoryCurve();
+        checkTasks();
 
+        // Tapşırıqlar jurnal sətirlərindən yoxlanır: [#, planet, L, m, θ₀, T ölç., T nəz.]
+        function checkTasks() {
+            const rows = table.rows(), num = s => parseFloat(String(s).replace(",", "."));
+            if (!rows.length) return;
+            const Ls = new Set(rows.map(r => r[2]));
+            if (Ls.size >= 3) ctx.complete?.("lengths");
+            const byKey = new Map();
+            for (const r of rows) { const k = r[1] + "|" + r[2]; byKey.set(k, (byKey.get(k) || new Set()).add(r[3])); }
+            if ([...byKey.values()].some(ms => ms.size >= 2)) ctx.complete?.("mass");
+            if (rows.some(r => r[1] !== PLANETS[0].label)) ctx.complete?.("planet");
+            const Lv = rows.map(r => num(r[2])).filter(Number.isFinite);
+            if (rows.length >= 6 && Ls.size >= 3 && Math.max(...Lv) - Math.min(...Lv) >= 0.999) ctx.complete?.("conclude");
+        }
         function updateTheoryCurve() {
             const gg = planet().g, pts = [];
             for (let L = 0.05; L <= 2.2; L += 0.05) pts.push([L, 2 * Math.PI * Math.sqrt(L / gg)]);
@@ -255,6 +277,7 @@ export default {
             table.add([n, planet().label, kit.fmt(st.L, 2), Math.round(massInfo().m * 1000), Math.round(Math.abs(st.theta0) / DEG), kit.fmt(T, 3), kit.fmt(theoryLarge(), 3)]);
             chartTL.add("measured", st.L, T);
             st.logged = true;
+            checkTasks();
             ctx.announce(`Period ${T.toFixed(2)} saniyə`);
             ctx.changed();
         }

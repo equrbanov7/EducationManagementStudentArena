@@ -3,9 +3,10 @@
 // seçimlər çip qrupu kimidir (layihə qaydası). Hər komponent {el, set, get} qaytarır.
 
 let uid = 0;
-const nf = new Intl.NumberFormat("az", {maximumFractionDigits: 3, useGrouping: false});
+// Chrome-un ICU-su «az» üçün onluq nöqtə verir («2.5») — ayırıcını özümüz qoyuruq (həmişə vergül).
+const nf = new Intl.NumberFormat("en-US", {maximumFractionDigits: 3, useGrouping: false});
 export const fmt = (v, digits) => (typeof v === "number"
-    ? (digits != null ? v.toFixed(digits).replace(".", ",") : nf.format(v))
+    ? (digits != null ? v.toFixed(digits) : nf.format(v)).replace(".", ",")
     : String(v ?? "—"));
 
 function el(tag, cls, text) {
@@ -216,7 +217,7 @@ export function createChart({title, x = {}, y = {}, series = [], height = 190}) 
         return {xmin, xmax, ymin, ymax};
     }
     function schedule() { if (!pending) { pending = true; requestAnimationFrame(draw); } }
-    function nice(v) { return Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1).replace(/\.0$/, "") : Number(v.toFixed(2)).toString(); }
+    function nice(v) { return (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1).replace(/\.0$/, "") : Number(v.toFixed(2)).toString()).replace(".", ","); }
     function draw() {
         pending = false;
         const w = box.clientWidth || 300, h = height;

@@ -14,6 +14,14 @@ export default {
     id: "bubbles",
     title: "Qaz qabarcıqları",
     goal: "Metal və mərmərin xlorid turşusu ilə reaksiyasında ayrılan qazın həcmini ölçün; sürətin qatılıqdan, temperaturdan və səth sahəsindən asılılığını araşdırın.",
+    tasks: [
+        {id: "collect", text: "Maddəni turşuya atıb kolbanı tıxaclayın və ən azı 10 mL qaz toplayın"},
+        {id: "full-run", text: "Reaksiya bitənə qədər V(t) əyrisini çəkin — sınaq jurnala yazılsın"},
+        {id: "gas-test", text: "Toplanan qazı yanan çöp, közərən çöp və ya əhəng suyu ilə tanıyın"},
+        {id: "concentration", text: "Eyni maddə ilə 2 fərqli [HCl] qatılığında sınaq aparın"},
+        {id: "temperature", text: "Eyni maddə ilə temperaturları ən azı 15 °C fərqlənən 2 sınaq aparın"},
+        {id: "conclude", text: "Ən azı 4 sınaqla qatılığın və temperaturun sürətə təsirini müqayisə edin"},
+    ],
     mount(ctx) {
         const {kit} = ctx, fmt = kit.fmt, clamp = M.clamp;
         const sv = ctx.saved || {};
@@ -37,7 +45,7 @@ export default {
         let cur = Number.isInteger(sv.cur) && runs[sv.cur] && !runs[sv.cur].logged ? sv.cur : -1;
         st.timer.running = cur >= 0;
         let doneFor = 0, sampleT = 0, fullNoted = false, hoseNoted = false, slotNext = num(sv.slotNext, runs.length % 6, 0, 5);
-        let mlpsNow = 0;
+        let mlpsNow = 0, collectNoted = false;
 
         const lab = {
             st,
@@ -89,6 +97,7 @@ export default {
                     else { note = "CO₂ deyil"; ctx.toast("Əhəng suyu şəffaf qaldı — qaz CO₂ deyil.", {kind: "ok"}); }
                 }
                 const run = runs.at(-1);
+                if (note) ctx.complete?.("gas-test");
                 if (run && note) { run.test = run.test && !run.test.includes(note) ? `${run.test}; ${note}` : note; if (run.logged) logRun(run, true); }
                 ctx.changed();
                 return res;
@@ -158,6 +167,7 @@ export default {
         table.load(rows);
         runs.forEach(r => chart.set(`r${r.slot}`, r.points));
         renderLegend();
+        checkTasks();
 
         function renderLegend() {
             legend.replaceChildren(...runs.map(r => {
@@ -166,6 +176,20 @@ export default {
                 s.append(d, document.createTextNode(`${M.SOLID[r.solid].name}, ${fmt(r.c, 1)} M, ${fmt(r.T, 0)} °C`));
                 return s;
             }));
+        }
+        // Tapşırıqlar bitmiş (jurnala yazılmış) sınaqlardan yoxlanır.
+        function checkTasks() {
+            const done = runs.filter(r => r.logged && r.total > 0 && M.SOLID[r.solid]?.gas);
+            if (!done.length) return;
+            ctx.complete?.("full-run");
+            const by = {};
+            for (const r of done) (by[r.solid] ||= []).push(r);
+            const groups = Object.values(by);
+            const conc = groups.some(g => new Set(g.map(r => Math.round(r.c * 10))).size >= 2);
+            const temp = groups.some(g => Math.max(...g.map(r => r.T)) - Math.min(...g.map(r => r.T)) >= 15);
+            if (conc) ctx.complete?.("concentration");
+            if (temp) ctx.complete?.("temperature");
+            if (done.length >= 4 && conc && temp) ctx.complete?.("conclude");
         }
         function runV() { return st.syr.V + st.cyl.V; }
         function logRun(run, update) {
@@ -185,6 +209,7 @@ export default {
             st.timer.running = false;
             logRun(run);
             cur = -1;
+            checkTasks();
             renderLegend();
             if (!quiet) ctx.toast(`Reaksiya bitdi: ${fmt(run.total, 1)} mL qaz, başlanğıc sürət ${fmt(run.rate0, 2)} mL/s.`, {kind: "ok"});
             syncTools(); ctx.changed();
@@ -221,6 +246,7 @@ export default {
                 const room = M.CAP - c.V;
                 if (dV > room) { dV = room; if (!fullNoted) { fullNoted = true; ctx.toast(`${st.hose === "syringe" ? "Şpris" : "Silindr"} doldu (100 mL) — artıq qaz çölə çıxır.`, {kind: "warn"}); } }
                 c.V += dV; if (dV > 0) c.gas = s.gas;
+                if (!collectNoted && runV() >= 10) { collectNoted = true; ctx.complete?.("collect"); }
             }
             if (st.timer.running) st.timer.t += dt;
             if (cur >= 0) {

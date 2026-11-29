@@ -32,6 +32,14 @@ export default {
     id: "transpiration",
     title: "Transpirasiya: potometr",
     goal: "Potometrdə qabarcığın hərəkətinə görə zoğun su udma sürətini ölçün və küləyin, işığın, rütubətin, temperaturun, yarpaq sahəsinin və ağızcıqların təsirini müqayisə edin.",
+    tasks: [
+        {id: "measure", text: "Qabarcığın yerdəyişməsini ölçüb su udma sürətini jurnala yazın"},
+        {id: "wind", text: "Adi otaqda və ventilyatorun küləyində ölçüb müqayisə edin"},
+        {id: "vaseline", text: "Yarpaqların alt səthini vazelinləyib sürəti ölçün"},
+        {id: "cut", text: "Qayçı ilə yarpaq kəsib yarpaq sahəsinin təsirini ölçün"},
+        {id: "bag", text: "Zoğa polietilen paket geyindirib rütubətin təsirini ölçün"},
+        {id: "conclude", text: "Ən azı 5 fərqli şəraitdə ölçüb amillərin təsirini müqayisə edin"},
+    ],
     mount(ctx) {
         const {stage, kit} = ctx;
         const {draw, fx} = kit;
@@ -246,6 +254,20 @@ export default {
         if (saved.posData) chartPos.load(saved.posData);
         if (saved.bars) chartBar.set("rate", saved.bars);
         fitBars(); fitPos();
+        checkTasks();
+
+        // Jurnal sətirləri [#, şərait (condString, «*» — dəyişib), yarpaq sayı, T, rüt., mm/dəq].
+        function checkTasks() {
+            const rows = table.rows();
+            if (!rows.length) return;
+            ctx.complete?.("measure");
+            const conds = rows.map(r => String(r[1]).replace(/ \*$/, ""));
+            if (conds.includes("Adi otaq") && conds.some(c => c.includes("Külək"))) ctx.complete?.("wind");
+            if (conds.some(c => c.includes("Vaz.alt"))) ctx.complete?.("vaseline");
+            if (rows.some(r => Number(r[2]) < LEAVES.length)) ctx.complete?.("cut");
+            if (conds.some(c => c.includes("Paket"))) ctx.complete?.("bag");
+            if (new Set(conds.map((c, i) => c + "|" + rows[i][2])).size >= 5) ctx.complete?.("conclude");
+        }
 
         // ── əməliyyatlar ─────────────────────────────────────────────────────
         function fitBars() {
@@ -343,6 +365,7 @@ export default {
             table.add([n, done.cond, String(leafCount()), fmt(dyn.Tair, 1), fmt(RHlocal(), 0), fmt(rate, 1)]);
             chartBar.add("rate", n, Math.round(rate * 10) / 10); fitBars();
             lastRate = rate; done = null;
+            checkTasks();
             ctx.announce(`Sürət ${fmt(rate, 1)} millimetr dəqiqədə`);
             ctx.changed();
         }

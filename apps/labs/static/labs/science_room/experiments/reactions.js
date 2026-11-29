@@ -19,6 +19,14 @@ export default {
     id: "reactions",
     title: "Reaksiya masası",
     goal: "Reaktivləri qablara töküb qarışdırın, qızdırın və hansı maddələrin reaksiyaya girdiyini, nə qədər qaz, çöküntü və istilik ayrıldığını müşahidə edin.",
+    tasks: [
+        {id: "pour", text: "Rəfdən reaktiv şüşəsini götürüb qaba tökün"},
+        {id: "reaction", text: "İki reaktivi qarışdırıb reaksiya başladın"},
+        {id: "gas", text: "Qaz ayrılan reaksiya aparın (məsələn, metal və ya mərmər + turşu)"},
+        {id: "precipitate", text: "Çöküntü əmələ gətirən reaksiya aparın"},
+        {id: "heat", text: "Qabı ocaqda və ya plitədə 60 °C-dən yuxarı qızdırın"},
+        {id: "conclude", text: "Ən azı 4 müxtəlif reaksiya aparıb jurnalda nəticələri müqayisə edin"},
+    ],
     mount(ctx) {
         const {stage, kit} = ctx, {draw, fx} = kit, fmt = kit.fmt;
         const saved = ctx.saved || null;
@@ -47,6 +55,7 @@ export default {
                 else if (kind === "drops") text = `${amount} damcı fenolftalein əlavə edildi`;
                 else text = `${fmt(amount, 1)} mL ${formulaOf(r)}${r.conc ? " (" + r.conc + ")" : ""} əlavə edildi`;
                 panel.log(lab.time, rec, text, rec.v.T);
+                ctx.complete?.("pour");
                 rec.checkAt = lab.time + 1.6;
                 ctx.announce(text);
                 ctx.changed();
@@ -83,6 +92,8 @@ export default {
         };
         const panel = createPanel(ctx, lab, api);
         panel.load(saved?.panel);
+        checkTasks();
+        let heatNoted = false;
 
         // ── səhnə: fon və üst qat ───────────────────────────────────────
         stage.on("background", g => {
@@ -166,6 +177,7 @@ export default {
                     v.spill.length = 0;
                     if (rec.checkAt && lab.time > rec.checkAt) { rec.checkAt = 0; checkNoReaction(rec); }
                 }
+                if (!heatNoted && !v.broken && v.V > 0.5 && v.T > 60 && (rec.station === "tripod" || rec.station === "plate")) { heatNoted = true; ctx.complete?.("heat"); }
                 updateVis(v, rec.vis, dt, geom(v.def, draw), stage.time, fx);
                 fxs.frame(rec, dt);
             }
@@ -186,7 +198,12 @@ export default {
 
         function handleEvent(rec, e) {
             const v = rec.v;
-            if (e.type === "start") panel.log(lab.time, rec, `▶ ${e.rec.rx.eq}`, v.T);
+            if (e.type === "start") {
+                panel.log(lab.time, rec, `▶ ${e.rec.rx.eq}`, v.T);
+                if (e.rec.rx.gas) ctx.complete?.("gas");
+                if (e.rec.rx.ppt?.length) ctx.complete?.("precipitate");
+                checkTasks();
+            }
             else if (e.type === "end") {
                 const rx = e.rec.rx;
                 const parts = [];
@@ -204,6 +221,12 @@ export default {
             else if (e.type === "boil") panel.log(lab.time, rec, "Qaynama başladı (100 °C)", v.T);
         }
 
+        // Jurnaldakı «▶ tənlik» sətirləri — başlamış reaksiyalar (bərpadan sonra da sayılır).
+        function checkTasks() {
+            const eqs = new Set(panel.table.rows().map(r => String(r[3] ?? "")).filter(t => t.startsWith("▶ ")));
+            if (eqs.size >= 1) ctx.complete?.("reaction");
+            if (eqs.size >= 4) ctx.complete?.("conclude");
+        }
         function checkNoReaction(rec) {
             const v = rec.v;
             const list = contents(v).filter(c => !SPECIES[c.id]?.ind && !SPECIES[c.id]?.unit);

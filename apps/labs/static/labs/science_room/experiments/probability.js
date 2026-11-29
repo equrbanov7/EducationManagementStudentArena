@@ -21,6 +21,14 @@ export default {
     id: "probability",
     title: "Ehtimal təcrübəsi",
     goal: "Zər, sikkə, fırfıra və kürəli qabla təcrübə aparın: nisbi tezliyin atış sayı artdıqca nəzəri ehtimala necə yaxınlaşdığını görün.",
+    tasks: [
+        {id: "throw", text: "Aparatı əllə atın: zəri/sikkəni tutub sürətlə buraxın və ya fırfıranı fırladın"},
+        {id: "hundred", text: "Bir seriyada ən azı 100 atış edin"},
+        {id: "modify", text: "Fırfıranın sektorunu dəyişin və ya qaba kürə əlavə edib ehtimalı dəyişin"},
+        {id: "devices", text: "3 fərqli aparatla (zər, sikkə, fırfıra, qab) seriya aparıb jurnala yazın"},
+        {id: "precision", text: "1000-dən çox atışda nisbi tezliyi nəzəri ehtimala 0,02-dən yaxın edin"},
+        {id: "conclude", text: "Jurnalda ən azı 5 seriya toplayın (biri 1000+ atışlı) — böyük ədədlər qanununu təsdiqləyin"},
+    ],
     mount(ctx) {
         const {stage, kit} = ctx;
         const sv = ctx.saved || {};
@@ -36,7 +44,7 @@ export default {
         let N = [1, 10, 100, 1000].includes(sv.N) ? sv.N : 1;
         let sp, pred, th, catT, tallies, seq = [], n = 0, m = 0, conv = [], last = null, flashCat = -1, flashT = 0;
         let run = null, hover = null, dragBody = null, floatBall = null, jarActive = false, chartT = 0, chartDirty = true;
-        let urnColor = 0, loggedN = -1, secSel = 0;
+        let urnColor = 0, loggedN = -1, secSel = 0, precNoted = false;
         const dev = createDevices({onReveal: outcome => { record(outcome); if (run) run.left--; }});
 
         function rebuild() {
@@ -72,6 +80,8 @@ export default {
             if (seq.length < SEQ_CAP) seq.push(i);
             if (pred(i)) m++;
             if (ck(n)) conv.push([n, m / n]);
+            if (n === 100) ctx.complete?.("hundred");
+            if (n >= 1000 && !precNoted && Math.abs(m / n - th.p) < 0.02) { precNoted = true; ctx.complete?.("precision"); }
             last = i; flashCat = sp.cat(i); flashT = 0.35; chartDirty = true;
             if (!run || run.count <= 10) ctx.announce(`Nəticə: ${sp.text(i)}`);
         }
@@ -180,7 +190,7 @@ export default {
                             const v = vel(), sp0 = Math.hypot(v.vx, v.vy);
                             if (q.y < S.TRAY.y) { b.x = kit.fx.clamp(b.x, S.FELT.x + 40, S.FELT.x + S.FELT.w - 40); b.y = S.FELT.y + 60; removeOne(); return; }
                             b.x = kit.fx.clamp(b.x, S.FELT.x + 30, S.FELT.x + S.FELT.w - 30); b.y = kit.fx.clamp(b.y, S.FELT.y + 30, S.FELT.y + S.FELT.h - 30);
-                            if (sp0 > 320) startRun(N, {body: b, vx: v.vx * 0.9, vy: v.vy * 0.9});
+                            if (sp0 > 320) { startRun(N, {body: b, vx: v.vx * 0.9, vy: v.vy * 0.9}); ctx.complete?.("throw"); }
                         },
                     };
                 }
@@ -199,7 +209,7 @@ export default {
                         up() {
                             const now = performance.now(), old = samples.find(s => now - s.t < 110) || samples[0], lst = samples[samples.length - 1];
                             const omega = (lst.a - old.a) / Math.max(0.016, (lst.t - old.t) / 1000);
-                            if (Math.abs(omega) > 2.5) startRun(N, {omega});
+                            if (Math.abs(omega) > 2.5) { startRun(N, {omega}); ctx.complete?.("throw"); }
                             else if (Math.abs(total) < 0.05) ctx.toast("Fırfıranı tutub sürətlə fırladın və buraxın (və ya «AT» basın).");
                         },
                     };
@@ -282,6 +292,7 @@ export default {
         function changeSetup(patch, quiet) {
             if (n >= 10) { logRow(true); if (!quiet) ctx.toast("Aparat dəyişdi — əvvəlki seriya jurnala yazıldı, yeni seriya başladı.", {kind: "ok"}); }
             Object.assign(setup, patch);
+            if (patch.sectors || patch.urn) ctx.complete?.("modify");
             if (patch.n != null || patch.kind) ev = {id: ev.id};      // parametri ən ehtimallı qiymətə qaytar
             rebuild(); resetCounts(); dev.sync(setup, sp, null);
             renderSetupPanel(); renderEventPanel();
@@ -408,10 +419,18 @@ export default {
             if (auto && loggedN === n) return;
             loggedN = n;
             table.add([table.rows().length + 1, M.setupLabel(setup), M.eventLabel(setup, ev), String(n), String(m), kit.fmt(m / n, 4), `${th.text} ≈ ${kit.fmt(th.p, 4)}`, kit.fmt(Math.abs(m / n - th.p), 4)]);
+            checkTasks();
             ctx.changed();
         }
+        // Jurnal sətirləri [#, aparat (M.setupLabel), hadisə, n, …].
+        function checkTasks() {
+            const rows = table.rows();
+            const kinds = new Set(rows.map(r => { const l = String(r[1]); return l.includes("zər") ? "d" : l.includes("sikkə") ? "c" : l.startsWith("Fırfıra") ? "s" : "u"; }));
+            if (kinds.size >= 3) ctx.complete?.("devices");
+            if (rows.length >= 5 && rows.some(r => Number(r[3]) >= 1000)) ctx.complete?.("conclude");
+        }
 
-        renderSetupPanel(); renderEventPanel(); btnLabel(); updateChart();
+        renderSetupPanel(); renderEventPanel(); btnLabel(); updateChart(); checkTasks();
         if (!ctx.saved) ctx.hint("Zərlərdən birini tutub masaya doğru sürətlə atın — və ya «AT» düyməsini basın.");
         return {
             save: () => ({

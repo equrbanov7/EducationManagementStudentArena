@@ -30,6 +30,14 @@ export default {
     id: "seasons",
     title: "Fəsillər və Günəş hündürlüyü",
     goal: "Yeri orbitdə hərəkət etdirin, enliyi və ox meylini dəyişin; Günəşin günorta hündürlüyünü, gün uzunluğunu və kölgəni ölçün.",
+    tasks: [
+        {id: "drag-earth", text: "Yeri orbit boyunca sürükləyib tarixi dəyişin"},
+        {id: "shadow", text: "Üfüqdə Günəşi və ya qnomonun ucunu sürükləyib kölgənin dəyişməsini izləyin"},
+        {id: "solstices", text: "Eyni enlikdə yay və qış gündönümündə günorta hündürlüyünü jurnala yazın"},
+        {id: "polar", text: "Qütb günü və ya qütb gecəsi olan ölçməni jurnala yazın"},
+        {id: "tilt", text: "Ox meylini 0°-yə endirib ölçün — fəsillər yox olurmu?"},
+        {id: "conclude", text: "3 fərqli enlikdə ən azı 8 ölçmə yazıb Günəş hündürlüyünü müqayisə edin"},
+    ],
     renderer: "three",
     mount(ctx) {
         const {THREE, kit} = ctx;
@@ -199,7 +207,7 @@ export default {
         space.handlers.push(dome.handler(domeRect, () => ({lat: st.lat, dec: info.dec}), {
             hour: h => { touched(); dragging = "sun"; st.hour = wrap(h, 24); },
             stick: H => { touched(); dragging = "stick"; st.stickH = H; stickSlider.set(H); },
-            end: () => { dragging = null; syncControls(); ctx.changed(); ctx.announce(`Saat ${clock(st.hour)}, hündürlük ${Math.round(domeData.alt)} dərəcə`); },
+            end: () => { dragging = null; syncControls(); ctx.changed(); ctx.complete?.("shadow"); ctx.announce(`Saat ${clock(st.hour)}, hündürlük ${Math.round(domeData.alt)} dərəcə`); },
         }));
         const inMain = p => p.x < mainRect().w;
         const rayM = p => space.rayFrom(p, camera, mainRect());
@@ -235,7 +243,7 @@ export default {
                             const lam = Math.atan2(hitP.z, -hitP.x);
                             st.day = dayFromLongitude(wrap(lam, 2 * Math.PI));
                         },
-                        up() { dragging = null; ctx.hint(""); syncControls(); ctx.changed(); ctx.announce(`${info.date}: ${info.seasonN} Şimalda`); },
+                        up() { dragging = null; ctx.hint(""); syncControls(); ctx.changed(); ctx.complete?.("drag-earth"); ctx.announce(`${info.date}: ${info.seasonN} Şimalda`); },
                     };
                 }
                 return null;
@@ -304,6 +312,27 @@ export default {
         if (saved.rows) table.load(saved.rows);
         if (saved.ptsH) chartH.set("measured", saved.ptsH);
         if (saved.ptsD) chartD.set("measured", saved.ptsD);
+        checkTasks();
+
+        // Jurnal sətirləri [#, tarix, φ, ε, δ, h, gün uzunluğu, L, fəsil] üzrə tapşırıqlar.
+        function checkTasks() {
+            const rows = table.rows(), num = x => parseFloat(String(x).replace("−", "-").replace(",", "."));
+            if (!rows.length) return;
+            const by = new Map();
+            for (const r of rows) {
+                const eps = num(r[3]), dec = num(r[4]);
+                if (eps > 1) {
+                    const k = `${r[2]}|${r[3]}`, o = by.get(k) || {};
+                    if (dec >= 0.95 * eps) o.summer = true;
+                    if (dec <= -0.95 * eps) o.winter = true;
+                    by.set(k, o);
+                }
+                if (eps <= 1) ctx.complete?.("tilt");
+            }
+            if ([...by.values()].some(o => o.summer && o.winter)) ctx.complete?.("solstices");
+            if (rows.some(r => String(r[6]).includes("qütb"))) ctx.complete?.("polar");
+            if (rows.length >= 8 && new Set(rows.map(r => r[2])).size >= 3) ctx.complete?.("conclude");
+        }
         let curveKey = "";
         function updateCurves() {
             const k = `${st.lat.toFixed(1)}|${st.tilt.toFixed(2)}`;
@@ -326,6 +355,7 @@ export default {
             chartH.add("measured", st.day, Math.max(-30, info.noonAlt));
             chartD.add("measured", st.day, info.dl.hours);
             ctx.toast(`Yazıldı: ${info.date}, h = ${fmt(info.noonAlt, 1)}°`, {kind: "ok"});
+            checkTasks();
             ctx.announce(`Jurnala yazıldı: ${info.date}, günorta hündürlüyü ${Math.round(info.noonAlt)} dərəcə`);
             ctx.changed();
         }

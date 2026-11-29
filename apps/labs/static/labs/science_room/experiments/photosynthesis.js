@@ -41,6 +41,14 @@ export default {
     id: "photosynthesis",
     title: "Fotosintez: məhdudlaşdırıcı amillər",
     goal: "Elodeanın ayırdığı O₂ qabarcıqlarını sayaraq fotosintez sürətinin işıqdan, CO₂-dən və temperaturdan asılılığını ölçün.",
+    tasks: [
+        {id: "count", text: "Qabarcıqları 1 dəqiqə sayıb nəticəni jurnala yazın"},
+        {id: "distance", text: "Lampanı ən azı 3 fərqli məsafəyə qoyub sürəti ölçün"},
+        {id: "filter", text: "Rəngli filtrlə ölçüb filtrsiz nəticə ilə müqayisə edin"},
+        {id: "temperature", text: "Temperaturları ən azı 10 °C fərqlənən 3 ölçmə aparın"},
+        {id: "iodine", text: "Yod testi ilə işıqdakı yarpaqda nişasta aşkar edin"},
+        {id: "conclude", text: "Ən azı 6 ölçmə toplayıb 2 fərqli məhdudlaşdırıcı amili müəyyən edin"},
+    ],
     mount(ctx) {
         const {stage, kit} = ctx;
         const {draw, fx} = kit;
@@ -254,6 +262,7 @@ export default {
         function iodineTest(id) {
             const starch = id === "light" ? st.o2 >= 0.05 : false;
             leaves[id] = {id, tested: true, starch, at: stage.time};
+            if (starch) ctx.complete?.("iodine");
             const msg = starch
                 ? "Göy-qara rəng — yarpaqda nişasta var: işıqda fotosintez gedib, qlükoza nişastaya çevrilib."
                 : id === "light"
@@ -320,6 +329,20 @@ export default {
         if (saved.ptsL) chartL.set("pts", saved.ptsL);
         fitInvAxis();
         if (saved.ptsT) chartT.set("pts", saved.ptsT);
+        checkTasks();
+
+        // Jurnal sətirləri [#, d, filtr, NaHCO₃, T, qabarcıq/dəq, amil] üzrə tapşırıqlar.
+        function checkTasks() {
+            const rows = table.rows();
+            if (!rows.length) return;
+            ctx.complete?.("count");
+            if (new Set(rows.map(r => r[1])).size >= 3) ctx.complete?.("distance");
+            const plain = FILTERS[0].label;
+            if (rows.some(r => r[2] === plain) && rows.some(r => r[2] !== plain)) ctx.complete?.("filter");
+            const Ts = [...new Set(rows.map(r => Math.round(parseFloat(String(r[4]).replace(",", ".")))).filter(Number.isFinite))];
+            if (Ts.length >= 3 && Math.max(...Ts) - Math.min(...Ts) >= 10) ctx.complete?.("temperature");
+            if (rows.length >= 6 && new Set(rows.map(r => r[6])).size >= 2) ctx.complete?.("conclude");
+        }
 
         // ── əməliyyatlar ─────────────────────────────────────────────────────
         function fitInvAxis() {
@@ -393,6 +416,7 @@ export default {
             fitInvAxis();
             chartT.add("pts", Math.round(st.Tw * 10) / 10, sw.count);
             sw.done = false;
+            checkTasks();
             ctx.announce("Ölçmə jurnala yazıldı");
             ctx.changed();
         }

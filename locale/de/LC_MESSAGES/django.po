@@ -125332,3 +125332,143 @@ msgstr "Der Laborraum ist für Sie nicht verfügbar."
 msgctxt "labs.science_room"
 msgid "İşi yadda saxla"
 msgstr "Arbeit speichern"
+
+msgctxt "labs.science_room"
+msgid "{count} təcrübə"
+msgstr "{count} Experimente"
+
+msgctxt "labs.science_room"
+msgid "{done}/{total} tapşırıq"
+msgstr "{done}/{total} Aufgaben"
+
+msgctxt "labs.science_room"
+msgid "Atılan cismin hərəkəti"
+msgstr "Wurfbewegung"
+
+msgctxt "labs.science_room"
+msgid "Batareyanı, lampaları və açarı lövhəyə qoşun, cərəyanı və gərginliyi ölçün."
+msgstr "Verbinden Sie Batterie, Lampen und Schalter auf dem Steckbrett und messen Sie Strom und Spannung."
+
+msgctxt "labs.science_room"
+msgid "Başqa söz yazın və ya bütün fənləri seçin."
+msgstr "Versuchen Sie ein anderes Wort oder wählen Sie alle Fächer."
+
+msgctxt "labs.science_room"
+msgid "Bu təcrübənin şəklini yadda saxlamaq alınmadı."
+msgstr "Das Bild dieses Experiments konnte nicht gespeichert werden."
+
+msgctxt "labs.science_room"
+msgid "Büretdən titrant damızdırın, indikatorun rəng dəyişməsini tutun və pH əyrisindən qatılığı tapın."
+msgstr "Tropfen Sie Titrant aus der Bürette, erfassen Sie den Farbumschlag und bestimmen Sie die Konzentration aus der pH-Kurve."
+
+msgctxt "labs.science_room"
+msgid "Bütün tapşırıqlar yerinə yetirildi — əla iş!"
+msgstr "Alle Aufgaben erledigt — großartige Arbeit!"
+
+msgctxt "labs.science_room"
+msgid "CSV — Excel-də açılır"
+msgstr "CSV — öffnet sich in Excel"
+
+msgctxt "labs.science_room"
+msgid "Dovşan və tülküləri çəmənə buraxın, populyasiya dalğalarını Lotka–Volterra modeli ilə müqayisə edin."
+msgstr "Lassen Sie Hasen und Füchse auf die Wiese und vergleichen Sie die Populationswellen mit dem Lotka-Volterra-Modell."
+
+msgctxt "labs.science_room"
+msgid "Elektrik dövrəsi"
+msgstr "Stromkreis"
+
+msgctxt "labs.science_room"
+msgid "Fasilə / davam (Boşluq)"
+msgstr "Pause / weiter (Leertaste)"
+
+msgctxt "labs.science_room"
+msgid "Fayl yükləndi"
+msgstr "Datei heruntergeladen"
+
+msgctxt "labs.science_room"
+msgid "Jurnalda ixrac olunacaq ölçmə yoxdur."
+msgstr "Im Protokoll gibt es keine Messungen zum Exportieren."
+
+msgctxt "labs.science_room"
+msgid "Lazer şüasını şüşəyə, prizmaya və linzaya yönəldin, bucaqları ölçün."
+msgstr "Richten Sie den Laser auf Glas, Prisma und Linsen und messen Sie die Winkel."
+
+msgctxt "labs.science_room"
+msgid "Nöqtəni çevrə üzrə fırladın, sinusoidi çəkin və dalğanı əllə qurun."
+msgstr "Drehen Sie den Punkt um den Kreis, zeichnen Sie die Sinuskurve und bauen Sie Wellen von Hand."
+
+msgctxt "labs.science_room"
+msgid "PNG — hesabata əlavə edin"
+msgstr "PNG — für Ihren Bericht"
+
+msgctxt "labs.science_room"
+msgid "Planet orbitləri"
+msgstr "Planetenbahnen"
+
+msgctxt "labs.science_room"
+msgid "Planeti itələyin, elliptik orbiti, sahələr qanununu və periodu ölçün."
+msgstr "Starten Sie einen Planeten und messen Sie Ellipsenbahn, Flächensatz und Umlaufzeit."
+
+msgctxt "labs.science_room"
+msgid "Sıfırla (R)"
+msgstr "Zurücksetzen (R)"
+
+msgctxt "labs.science_room"
+msgid "Tam ekran (F)"
+msgstr "Vollbild (F)"
+
+msgctxt "labs.science_room"
+msgid "Tapşırıq yerinə yetirildi"
+msgstr "Aufgabe erledigt"
+
+msgctxt "labs.science_room"
+msgid "Tapşırıqlar"
+msgstr "Aufgaben"
+
+msgctxt "labs.science_room"
+msgid "Titrləmə"
+msgstr "Titration"
+
+msgctxt "labs.science_room"
+msgid "Topun bucağını və sürətini qurun, mərmini atıb hədəfi vurun, uçuş məsafəsini ölçün."
+msgstr "Stellen Sie Winkel und Geschwindigkeit der Kanone ein, treffen Sie das Ziel und messen Sie die Wurfweite."
+
+msgctxt "labs.science_room"
+msgid "Təcrübə axtar"
+msgstr "Experimente suchen"
+
+msgctxt "labs.science_room"
+msgid "Təcrübə axtar: fotoeffekt, pH, orbit…"
+msgstr "Suchen: Fotoeffekt, pH, Umlaufbahn…"
+
+msgctxt "labs.science_room"
+msgid "Təcrübənin şəkli"
+msgstr "Bild des Experiments"
+
+msgctxt "labs.science_room"
+msgid "Uyğun təcrübə tapılmadı"
+msgstr "Keine passenden Experimente"
+
+msgctxt "labs.science_room"
+msgid "Vahid çevrə və sinusoid"
+msgstr "Einheitskreis und Sinuskurve"
+
+msgctxt "labs.science_room"
+msgid "Yadda saxla (S)"
+msgstr "Speichern (S)"
+
+msgctxt "labs.science_room"
+msgid "Yırtıcı və şikar"
+msgstr "Räuber und Beute"
+
+msgctxt "labs.science_room"
+msgid "Ölçmə cədvəli"
+msgstr "Messtabelle"
+
+msgctxt "labs.science_room"
+msgid "İxrac"
+msgstr "Exportieren"
+
+msgctxt "labs.science_room"
+msgid "İşığın sınması"
+msgstr "Lichtbrechung"

@@ -22,6 +22,14 @@ export default {
     id: "indicator",
     title: "pH indikatoru",
     goal: "Məhlulların pH-ını indikatorlar, pH kağızı və pH-metrlə təyin edin; turşu ilə qələvini qarışdırıb neytrallaşmanı izləyin.",
+    tasks: [
+        {id: "pour", text: "Rəfdəki şüşədən sınaq şüşəsinə reaktiv tökün"},
+        {id: "indicator", text: "Məhlula indikator damızdırıb rənginin dəyişməsini müşahidə edin"},
+        {id: "measure", text: "Məhlulun pH-ını pH kağızı və ya pH-metrlə ölçüb jurnala yazın"},
+        {id: "acid-base", text: "Həm turşu (pH < 6), həm də qələvi (pH > 8) məhlulun pH-ını ölçün"},
+        {id: "neutralize", text: "Turşunun üstünə qələvi əlavə edib pH-ı 6–8 aralığına gətirin (neytrallaşma)"},
+        {id: "conclude", text: "Ən azı 5 məhlulun pH-ını ölçüb şkalanın ən azı 8 vahidlik hissəsini əhatə edin"},
+    ],
     mount(ctx) {
         const {kit} = ctx, fmt = kit.fmt;
         const saved = ctx.saved || {};
@@ -39,6 +47,7 @@ export default {
         const timers = [];
         let meterHold = 0, meterLogged = st.probeIn != null, jitter = 0, jitterT = 0, fizzNoted = false;
         const lastV = st.tubes.map(t => t.vol);
+        const neutralized = st.tubes.map(() => false);      // şüşədə turşu–qələvi reaksiyası olubmu (tapşırıq üçün)
 
         const lab = {
             st, sel: Number.isInteger(saved.sel) ? C.clamp(saved.sel, 0, 5) : 0,
@@ -60,11 +69,12 @@ export default {
                 drawScale(); ctx.changed();
             },
             addPortion(i, portion, mode) { change(i, mode, () => C.combine(st.tubes[i], portion)); },
-            addIndicator(i, id) { change(i, "drop", () => { C.addIndicator(st.tubes[i], id, 1); return null; }); },
+            addIndicator(i, id) { change(i, "drop", () => { C.addIndicator(st.tubes[i], id, 1); return null; }); ctx.complete?.("indicator"); },
             removed(i) {
                 const t = st.tubes[i];
                 delete st.measured[i];
                 if (t.vol <= 0.0005) {
+                    neutralized[i] = false;
                     scene.vis[i].from = null; scene.vis[i].mix = 1; delete st.strips[i];
                     chartV.clear(`t${i}`); lastV[i] = 0;
                     if (st.probeIn === i) scene.probeTo(null);
@@ -80,8 +90,10 @@ export default {
             v.mix = mode === "pour" ? Math.min(v.mix, 0.3) + 0.02 : 0;
             const wasEmpty = t.vol < 0.001, heat0 = t.heat;
             const res = fn();
-            if (wasEmpty) { v.from = null; v.mix = 1; chartV.clear(`t${i}`); }
-            if (mode === "pour") v.mix = Math.min(1, v.mix + 0.012);
+            if (wasEmpty) { v.from = null; v.mix = 1; chartV.clear(`t${i}`); neutralized[i] = false; }
+            if (mode === "pour") { v.mix = Math.min(1, v.mix + 0.012); ctx.complete?.("pour"); }
+            if (res?.neutral > 0) neutralized[i] = true;
+            if (neutralized[i]) { const p = C.tubePH(t); if (p != null && p >= 6 && p <= 8) ctx.complete?.("neutralize"); }
             delete st.measured[i];
             meterLogged = meterLogged && st.probeIn !== i;
             if (st.probeIn === i) meterHold = 0;
@@ -106,6 +118,15 @@ export default {
             const t = st.tubes[i], pH = C.tubePH(t);
             table.add([`№${i + 1}`, C.contentsText(t, fmt), C.indicatorText(t), pH == null ? "—" : C.colourText(t, pH), pHText, method]);
             ctx.announce(`Şüşə ${i + 1}: pH ${pHText}`);
+            checkTasks();
+        }
+        // Jurnaldakı ölçülmüş pH-lar ("≈ 3" və ya "3,45"; "?" sayılmır) üzrə tapşırıqlar.
+        function checkTasks() {
+            const vals = table.rows().map(r => parseFloat(String(r[4]).replace("≈", "").trim().replace(",", "."))).filter(Number.isFinite);
+            if (!vals.length) return;
+            ctx.complete?.("measure");
+            if (vals.some(v => v < 6) && vals.some(v => v > 8)) ctx.complete?.("acid-base");
+            if (vals.length >= 5 && Math.max(...vals) - Math.min(...vals) >= 8) ctx.complete?.("conclude");
         }
 
         // ── panel ─────────────────────────────────────────────────────────
@@ -163,6 +184,7 @@ export default {
         const table = ctx.bottom.table({columns: ["Şüşə", "Tərkib", "İndikator", "Rəng", "pH", "Üsul"], max: 60});
         if (saved.rows) table.load(saved.rows);
         if (saved.curve) chartV.load(saved.curve);
+        checkTasks();
 
         function drawScale() {
             const w = fig.clientWidth - 24 || 300, h = 178;
@@ -214,7 +236,7 @@ export default {
             drawScale(); ctx.changed();
         }
         function washAll() {
-            st.tubes.forEach((t, i) => { Object.assign(t, C.emptyTube()); chartV.clear(`t${i}`); lastV[i] = 0; });
+            st.tubes.forEach((t, i) => { Object.assign(t, C.emptyTube()); chartV.clear(`t${i}`); lastV[i] = 0; neutralized[i] = false; });
             st.strips = {}; st.measured = {};
             scene.reset(); drawScale(); ctx.changed();
         }
