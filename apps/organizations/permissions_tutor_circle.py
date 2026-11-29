@@ -19,7 +19,8 @@ tələbə əlavə etmək, lab qrupları yaratmaq, alt qrupları etmək — büt�
   kafedra) qrup açmaq və ÖZ açdığı qrupu idarə etmək; tələbə yerləşdirmə / çıxarma yenə yalnız aktorun
   ``journal.roster`` əhatəsindəki tələbələr üçün (``registrar.language_cohorts``).
 
-QƏSDƏN VERİLMƏYƏN: ``student.movement`` (akademik məzuniyyət, xaric, bərpa — dekanlıq / TXM qərarı).
+``student.movement`` (dondurmaq, uzaqlaşdırmaq, məzun etmək) 2026-11-19-da QƏSDƏN verilməmişdi; sahib 2026-11-29
+verdi — ``default_roles_tutor_movement`` (miqrasiya ``organizations/0093``).
 
 ƏHATƏ: rollar UNIT-dir — yazı əməlləri ``Membership.scope_unit`` alt-ağacı (tyutorda fakültə) ilə qalır.
 Tyutor ↔ proqram koordinatoru paritet qrupundadır (``default_roles_role_audit.ROLE_PARITY_GROUPS``) — açarlar

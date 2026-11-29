@@ -34,6 +34,7 @@ MIGRATION = importlib.import_module("apps.organizations.migrations.0064_tutor_co
 UNIT_VIEW_MIGRATION = importlib.import_module("apps.organizations.migrations.0074_tutor_laborant_unit_view")
 #: 2026-11-19: tyutorun «qrup dövrəsi» (tələbə datası, təhvil, lab / səviyyə qrupları).
 TUTOR_CIRCLE_MIGRATION = importlib.import_module("apps.organizations.migrations.0086_tutor_group_circle")
+TUTOR_MOVEMENT_MIGRATION = importlib.import_module("apps.organizations.migrations.0093_tutor_student_movement")
 
 
 def _seed(name):
@@ -69,7 +70,8 @@ class TemplateParityTest(TestCase):
             self.assertFalse(key.endswith(".*"), key)
             # 2026-11-19 (sahib: «tələbə datasını görməkdən … bütün bu circle-i»): `people.view_contacts` artıq
             # tyutordadır — reyestr kartında FİN / telefon / ünvan, əhatə fakültə (UNIT) qalır.
-            self.assertNotIn(key, {"role.assign", "member.manage", "org.edit", "student.movement"}, key)
+            # 2026-11-29 (sahib): `student.movement` (dondur / uzaqlaşdır / məzun et) də verildi — əhatə UNIT qalır.
+            self.assertNotIn(key, {"role.assign", "member.manage", "org.edit"}, key)
 
     def test_parity_helper_is_idempotent_and_skips_wildcards(self):
         roles = [
@@ -144,6 +146,7 @@ class MigrationParityTest(TestCase):
         with bypass_rls():
             UNIT_VIEW_MIGRATION.forward(django_apps, None)
             TUTOR_CIRCLE_MIGRATION.forward(django_apps, None)
+            TUTOR_MOVEMENT_MIGRATION.forward(django_apps, None)
         migrated = set(self._role("tutor").permissions)
         self.assertEqual(migrated, set(self._role("program_coordinator").permissions))
         tutor = self._role("tutor")

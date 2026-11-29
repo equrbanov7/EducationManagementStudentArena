@@ -100,9 +100,9 @@ class RoleTemplateTest(DeanOfficeBase):
         self.assertEqual(
             {k: set(v) for k, v in DEAN_OFFICE_GRANTS.items()}, {k: set(v) for k, v in MIGRATION.GRANTS.items()}
         )
-        # Tyutor / koordinator: «dekanlıq, tyutor yox».
+        # Tyutor / koordinator: 2026-11-29-dan hərəkət açarı onlarda da var (``test_tutor_student_movement_2026_11_29``).
         for name in ("tutor", "program_coordinator"):
-            self.assertNotIn("student.movement", templates[name]["permissions"], name)
+            self.assertTrue(_MOVEMENT_KEYS <= set(templates[name]["permissions"]), name)
 
     def test_seeded_roles_satisfy_db_reinstate_check(self):
         """``accounts/0021`` funksiyası ``?&`` ilə BİR rolda iki açarı tələb edir."""
@@ -153,10 +153,10 @@ class MovementScopeTest(DeanOfficeBase):
         self.assertEqual(response.status_code, 404, response.content)
         self.assertEqual(self.record_of(self.host).status, "enrolled")
 
-    def test_tutor_is_still_refused(self):
-        response = self.post(self.tutor, self.record_of(self.host), "academic_leave")
-        self.assertIn(response.status_code, (403, 404), response.content)
-        self.assertEqual(self.record_of(self.host).status, "enrolled")
+    def test_tutor_is_refused_outside_own_faculty(self):
+        response = self.post(self.tutor, self.record_of(self.far_student), "academic_leave")
+        self.assertEqual(response.status_code, 404, response.content)
+        self.assertEqual(self.record_of(self.far_student).status, "enrolled")
 
 
 class ReinstateTargetTest(DeanOfficeBase):

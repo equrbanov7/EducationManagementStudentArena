@@ -107,6 +107,23 @@ def _table_row(row, *, can_actions):
     }
 
 
+def _movable_record_ids(actor, rows, *, request) -> frozenset:
+    """Səhifənin sətirlərindən hərəkət (YAZI) əhatəsində olanlar — «Hərəkət əmri» düyməsi yalnız onlarda.
+
+    Oxu əhatəsi (``student.registry_view``) tyutor / koordinatorda fakültəyə genişlənir, yazı əhatəsi
+    (``people.manage_academic``) isə üzvlüyün ``scope_unit`` alt-ağacında qalır (sahib 2026-11-29): kafedraya və ya
+    bir qrupa bağlı tyutor fakültənin bütün sətirlərini görür, amma yalnız öz qruplarının tələbəsinə əmr yazır.
+    Endpoint (``movements.load_record``) hər halda eyni əhatə ilə 404 verir — bu, düymənin boşuna görünməməsi üçündür.
+    """
+    ids = [row["record_id"] for row in rows if row.get("record_id")]
+    if not ids:
+        return frozenset()
+    from apps.accounts.services.people.academic import scoped_records_qs
+
+    movable = scoped_records_qs(actor, request=request).filter(pk__in=ids).values_list("pk", flat=True)
+    return frozenset(str(pk) for pk in movable)
+
+
 def build_student_registry_section(request, section, *, active_organization, allowed_sections, active_section):
     """«Tələbə reyestri» bölməsi (yerində mutasiya)."""
     if "student-registry" not in allowed_sections or active_section != "student-registry":
@@ -160,6 +177,9 @@ def build_student_registry_section(request, section, *, active_organization, all
     section.update(student_activation.view_toggle_urls(base_params))
     can_actions = can_move or can_transcript
     section["columns"] = _columns(base_params, values["sort"], can_actions=can_actions)
+    movable = _movable_record_ids(actor, payload["rows"], request=request) if can_move else frozenset()
+    for row in payload["rows"]:
+        row["can_move"] = row.get("record_id") in movable
     section["table_rows"] = [_table_row(row, can_actions=can_actions) for row in payload["rows"]]
     section["table_state"] = "ready" if payload["rows"] else "empty"
     section["pagination_query"] = urlencode(

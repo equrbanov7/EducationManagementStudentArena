@@ -236,7 +236,12 @@ class TutorFacultyScopeTest(TestCase):
                 self.assertEqual(self.field_labels(section, "sr_faculty"), {"Alfa məktəbi"})
                 self.assertNotContains(response, "Beta məktəbi")
                 self.assertNotContains(response, "BETA-22")
-                self.assertFalse(section["can_move"])
+                # 2026-11-29 (sahib): tyutor / koordinator hərəkət açarını alır, amma «Hərəkət əmri» yalnız YAZI
+                # əhatəsindəki sətirdə — fakültəyə bağlı tyutorda var, kafedraya bağlıda (qrupu yoxdur) yoxdur.
+                self.assertTrue(section["can_move"])
+                expected = user == self.tutor_fac
+                self.assertEqual([row["data"]["can_move"] for row in section["table_rows"]], [expected])
+                self.assertEqual(response.content.decode().count("data-sr-move="), int(expected))
                 # Kənar fakültə parametri sətir açmır.
                 _response, section = self.section(
                     user, "student-registry", "student_registry_section", sr_faculty=str(self.fac_b.pk)
