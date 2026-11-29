@@ -123730,3 +123730,192 @@ msgstr "%(first)s–%(last)s из %(total)s"
 #, python-format
 msgid "Daha %(number)s sual göstər"
 msgstr "Показать ещё %(number)s вопросов"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgid "Reaksiya masası"
+msgstr "Реакционный стол"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Avadanlığı rəfdən götürüb masaya sürükləyin, parametrləri dəyişin, ölçün və işinizi saxlayın."
+msgstr "Берите оборудование с полки, перетаскивайте его на стол, меняйте параметры, измеряйте и сохраняйте работу."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Avtomatik saxlanıldı"
+msgstr "Автосохранено"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Ayı orbit boyunca sürüşdürün və Yerdən görünən fazanı izləyin."
+msgstr "Перемещайте Луну по орбите и наблюдайте фазу, видимую с Земли."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Aç"
+msgstr "Открыть"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Başqa istifadəçinin adından baxarkən təcrübə saxlanmır."
+msgstr "При просмотре от имени другого пользователя опыт не сохраняется."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Bitkini potometrə qoyun, ventilyator və işıqla su itkisini ölçün."
+msgstr "Поместите растение в потометр и измерьте потерю воды с вентилятором и светом."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Bu saxlama silinsin?"
+msgstr "Удалить это сохранение?"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Hələ saxlanmış iş yoxdur."
+msgstr "Сохранённых работ пока нет."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Kürəni çəkib buraxın, ipin uzunluğunu və planeti dəyişin, periodu ölçün."
+msgstr "Отведите груз и отпустите, меняйте длину нити и планету, измеряйте период."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Lampanı bitkiyə yaxınlaşdırın, işığın rəngini və CO₂-ni dəyişin, oksigeni sayın."
+msgstr "Приближайте лампу к растению, меняйте цвет света и CO₂, считайте кислород."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Metalı lampaya qoyun, işığın dalğa uzunluğunu dəyişin, elektronları sayın."
+msgstr "Поместите металл в лампу, меняйте длину волны света, считайте электроны."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Metalı turşuya atın, ayrılan qazı silindrdə toplayın, sürəti ölçün."
+msgstr "Бросьте металл в кислоту, соберите газ в цилиндр, измерьте скорость."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Müşahidələrinizi və nəticənizi yazın…"
+msgstr "Запишите наблюдения и вывод…"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Məhlulları sınaq şüşələrinə tökün, indikator damızdırın, rəngi pH ilə tutuşdurun."
+msgstr "Наливайте растворы в пробирки, капайте индикатор, сопоставляйте цвет с pH."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Naməlum təcrübə."
+msgstr "Неизвестный опыт."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Nöqtələri sürüşdürün, düz xəttin tənliyini və bucaq əmsalını kəşf edin."
+msgstr "Перемещайте точки и откройте уравнение прямой и угловой коэффициент."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Qeydlərim"
+msgstr "Мои заметки"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Reaktivləri seçin, qaba tökün, qızdırın və reaksiyanın gedişinə baxın."
+msgstr "Выберите реактивы, налейте в сосуд, нагрейте и наблюдайте ход реакции."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Saxlama limiti dolub. Köhnə saxlamalardan birini silin."
+msgstr "Лимит сохранений исчерпан. Удалите одно из старых сохранений."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Saxlama üçün ad yazın."
+msgstr "Введите название сохранения."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Saxlamaq alınmadı."
+msgstr "Не удалось сохранить."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Saxlanmış işlərim"
+msgstr "Мои сохранённые работы"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Saxlanmışlar"
+msgstr "Сохранённые"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Saxlanıldı"
+msgstr "Сохранено"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Saxlanılır…"
+msgstr "Сохранение…"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Son işiniz bərpa olundu."
+msgstr "Ваша последняя работа восстановлена."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Sorğu oxunmadı."
+msgstr "Не удалось прочитать запрос."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Sürət"
+msgstr "Скорость"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Tam ekran"
+msgstr "Полный экран"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Təcrübə idarəsi"
+msgstr "Управление опытом"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Təcrübənin vəziyyəti çox böyükdür və ya pozulub."
+msgstr "Состояние опыта слишком большое или повреждено."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Təmiz başla"
+msgstr "Начать заново"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Yeri orbitdə hərəkət etdirin, enliyi seçin, Günəşin hündürlüyünü ölçün."
+msgstr "Перемещайте Землю по орбите, выберите широту, измеряйте высоту Солнца."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Zər və qəpik atın, nəticələri histoqramda nəzəri ehtimalla müqayisə edin."
+msgstr "Бросайте кости и монеты, сравнивайте гистограмму с теоретической вероятностью."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Ölçmə jurnalı"
+msgstr "Журнал измерений"
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "Laboratoriya otağı sizin üçün açıq deyil."
+msgstr "Лабораторная комната вам недоступна."
+
+#: apps/labs/templates/labs/science_room/panel.html
+msgctxt "labs.science_room"
+msgid "İşi yadda saxla"
+msgstr "Сохранить работу"

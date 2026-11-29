@@ -23,6 +23,7 @@ from .views import lessons_log_lazy as lessons_log_lazy_views
 from .views import network_zone_page
 from .views import remote_journal_access as remote_journal_access_views
 from .views import schedule_download
+from .views import science_room_saves as science_room_views
 from .views import session_ping as session_ping_views
 from .views import subgroup_students as subgroup_students_views
 from .views import subgroup_students_export as subgroup_students_export_views
@@ -183,6 +184,18 @@ urlpatterns = [
     path("profile-avatar/<int:user_id>/", views.profile_avatar, name="profile_avatar"),
     # 2026-10-01: profil şəklini yerində yüklə / dəyiş / sil (JSON).
     path("profile/api/avatar/", views.profile_avatar_api, name="profile_avatar_api"),
+    # Laboratoriya otağı (2026-11-29) — istifadəçinin saxladığı təcrübələr (model: apps.labs).
+    path("profile/api/science-room/saves/", science_room_views.science_saves, name="science_saves"),
+    path(
+        "profile/api/science-room/saves/<int:pk>/",
+        science_room_views.science_save_detail,
+        name="science_save_detail",
+    ),
+    path(
+        "profile/api/science-room/saves/<int:pk>/delete/",
+        science_room_views.science_save_delete,
+        name="science_save_delete",
+    ),
     path("profile/api/grades-notice/ack/", views.grades_notice_ack, name="grades_notice_ack"),
     # "View as" — səlahiyyətli rolların başqa istifadəçinin profilinə baxışı
     path("view-as/search/", views.view_as_search, name="view_as_search"),
