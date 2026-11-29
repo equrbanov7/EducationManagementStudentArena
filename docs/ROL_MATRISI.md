@@ -316,8 +316,7 @@ mövcud tenantlar: miqrasiya `organizations/0086_tutor_group_circle`; testlər:
 | lab qrupları | **`journal.lab_groups`** (yeni) | QRUPU əhatədə olan jurnal; `workload.distribute` verilmir |
 | xarici dil səviyyə qrupu | `journal.roster` (vardı) + **`journal.level_cohorts`** (yeni) | dil kafedrasında (artıq səviyyə qrupu olan) açır, ÖZ açdığı qrupu idarə edir; tələbə yerləşdirmə/çıxarma yalnız öz əhatəsinin tələbələri |
 
-QƏSDƏN verilməyən: `student.movement` (akademik məzuniyyət, xaric, bərpa — dekanlıq / TXM qərarı),
-`workload.distribute` (bütün yük bölgüsü).
+QƏSDƏN verilməyən: `workload.distribute` (bütün yük bölgüsü). `student.movement` 2026-11-29-dan verilir (aşağı bax).
 
 ## Əcnəbi tələbələrlə iş şöbəsi — 2026-11-25 (əl ilə qeyd)
 
@@ -345,7 +344,7 @@ Rollar `foreign_students_head` (55) / `foreign_students_staff` (50), UNIT; şabl
 - **Dekan / dekan müavini:** ＋ `student.movement` (dekanda `people.manage_academic` / `student.registry_view` əvvəldən
   var idi; müavinə üçü də) — fakültəsinin tələbəsini dondurur / bərpa edir / uzaqlaşdırır / məzun edir / qrupunu dəyişir.
   Müavinə əlavə `unit.group_manage` (tələbə əlavə et, «Qrupu dəyiş», starosta). Müavində `member.invite` / `member.edit`
-  / `unit.edit` / `journal.reassign` YOXDUR. Tyutor / koordinator dəyişmir (hərəkət açarı yoxdur).
+  / `unit.edit` / `journal.reassign` YOXDUR. Tyutor / koordinator — 2026-11-29 bölməsinə bax.
 - **`dean_office_assistant` «Dekanlıq laborantı»** (58, UNIT — fakültə): «Qruplar» (baxış + idarə), `journal.roster`,
   hərəkət açarları, «Tələbə reyestri», «Tarixçə», cədvəl (baxış + idarə), «Dekanlıq» müraciətləri, kataloq oxusu.
   Dərs yükü, sillabus / sual təsdiqi, üzv idarəsi yoxdur. Heyət siyahısında fakültə / məktəb / dekanlıq bölməsindəki
@@ -354,6 +353,28 @@ Rollar `foreign_students_head` (55) / `foreign_students_staff` (50), UNIT; şabl
 - **Əhatə:** yazı (hərəkət) əhatəsi `people.manage_academic` üzvlüyünün alt-ağacıdır — başqa fakültənin tələbəsi 404,
   hədəf qrup da əhatədə olmalıdır. Çekmecədəki düymələr də yalnız qrup bu əhatədədirsə görünür.
 - **Bərpa et:** hədəf qrup seçilir (defolt — köhnə qrup aktivdirsə); arxiv qrupun tələbəsi də bərpa olunur.
+
+## Tyutor / proqram koordinatoru tələbə hərəkəti — 2026-11-29 (əl ilə qeyd)
+
+Sahib: «tyutorlara qrupa tələbə əlavə etmək, tələbəni çıxarmaq, dondurmaq, uzaqlaşdırmaq, məzun etmək rollarını
+verək … dekanlıq işçisində də, dekanlıq laborantında da … proqram koordinatoruna da aiddir». Şablon
+`apps/organizations/default_roles_tutor_movement.py`, mövcud tenantlar `organizations/0093`; testlər
+`apps/organizations/tests/test_tutor_student_movement_2026_11_29.py` (5 rol × 5 əməl, əhatə daxili / xarici).
+
+| əməl | açar | tyutor / koordinator | dekan / müavin / laborant |
+|---|---|---|---|
+| qrupa tələbə əlavə etmək | `unit.group_manage` | vardı | vardı (0091) |
+| qrupdan çıxarmaq | `unit.group_manage` | vardı | vardı |
+| dondurmaq (akademik məzuniyyət) | `student.movement` + `people.manage_academic` | **＋ `student.movement`** | vardı |
+| uzaqlaşdırmaq (xaric) | eyni | **＋** | vardı |
+| məzun etmək (tələbə / «Qrupu məzun et») | eyni | **＋** | vardı |
+
+- **Əhatə dəyişmir:** yazı əhatəsi üzvlüyün `scope_unit` alt-ağacıdır (fakültəyə genişlənmir): fakültəyə bağlı
+  tyutor fakültəsində, qrupa bağlı tyutor yalnız o qrupda işləyir; `scope_unit`-siz UNIT üzvlüyü heç nə vermir.
+  Başqa fakültənin / qrupun tələbəsi 404, hədəf qrup da əhatədə olmalıdır.
+- Əmr № + tarix, `StudentMovement` sətri, audit (`people.student_movement`), bildiriş — RİM ilə eyni xidmət.
+- Prod: dekanlıq laborantlarının `lab_assistant` → `dean_office_assistant` köçürülməsi
+  (`reassign_dean_office_laborants_20261127`) bu dalğada tətbiq olunur.
 
 ## Tələlər (skriptdə həll olunub — silməyin)
 

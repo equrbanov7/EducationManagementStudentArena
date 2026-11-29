@@ -17,8 +17,8 @@ fakültəsinin tələbəsini tapmır (404), hədəf qrup da əhatədə olmalıd�
 
 Müavinə (``default_roles_vice_dean``) bunlardan əlavə dekanın gündəlik «Qruplar» açarı ``unit.group_manage`` (tələbə
 əlavə et, «Qrupu dəyiş», starosta, «Qrupu məzun et»). Qərar açarları (``member.invite`` / ``member.edit`` /
-``unit.edit`` / ``journal.reassign``) müavinə VERİLMİR. Tyutor / proqram koordinatoru bu dəstdən KƏNARDADIR
-(``permissions_tutor_circle``: «dekanlıq, tyutor yox»).
+``unit.edit`` / ``journal.reassign``) müavinə VERİLMİR. Tyutor / proqram koordinatoru ``student.movement``-i
+2026-11-29-dan alır (``default_roles_tutor_movement``, 0093) — öz ``scope_unit`` alt-ağacında.
 
 ──────────────────────────────────────────────────────────────────────────────
 2. «Dekanlıq laborantı» (``dean_office_assistant``)

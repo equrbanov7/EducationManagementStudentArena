@@ -2,7 +2,8 @@
 {% comment %}
 Sətir əməlləri — «Kart» (çekmecə) hər zaman; «Hərəkət əmri» yalnız
 `student.movement` + `people.manage_academic` daşıyan aktorda (server qapısı
-`can_move`; endpoint də fail-closed yenidən yoxlayır).
+`can_move`; endpoint də fail-closed yenidən yoxlayır). 2026-11-29: düymə yalnız sətir hərəkət (yazı)
+əhatəsindədirsə (`row.data.can_move`) — tyutor fakültəni görür, amma öz qruplarına əmr yazır.
 
 «Transkript» rəsmi sənəddir: qapı `can_transcript` — `registrar:student_transcript_pdf`
 görünüşünün öz qapısı ilə eyni (`transcript.issue` və ya təşkilat üzrə `course.edit`). Fayl endirməsidir,
@@ -26,7 +27,7 @@ ona görə SPA yükləyicisi tutmasın deyə `js-profile-section-link` sinfi YOX
     {% trans "Arayış ver" context "accounts.student_registry" %}
 </button>
 {% endif %}
-{% if student_registry_section.can_move %}
+{% if student_registry_section.can_move and row.data.can_move %}
 <button type="button" class="ems-btn ems-btn--sm ems-btn--primary"
         data-sr-move="{{ row.data.record_id }}"
         data-sr-name="{{ row.data.name }}"
