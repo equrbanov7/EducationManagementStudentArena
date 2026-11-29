@@ -489,9 +489,10 @@
                 activateTab(gotoButton.dataset.smxGoto);
                 return;
             }
-            var pageButton = event.target.closest("[data-smx-page]");
+            // Vahid pager (EMSPager markup-ı, system_monitoring_format.js → pagerMarkup).
+            var pageButton = event.target.closest(".smx-pagination [data-ems-page]");
             if (pageButton && !pageButton.disabled) {
-                var nextPage = Number(pageButton.dataset.smxPage);
+                var nextPage = Number(pageButton.dataset.emsPage);
                 if (activeTab === "logs" && nextPage === 1) {
                     states.logs.anchor_ns = ""; logCursors = { 1: "" };
                 }

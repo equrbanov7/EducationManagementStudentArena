@@ -4044,3 +4044,33 @@ msgstr "Satırlar yükleniyor…"
 
 msgid "Tapşırıq sətri"
 msgstr "Görev satırı"
+
+msgctxt "partials.pagination"
+msgid "action_prev"
+msgstr "Önceki"
+
+msgctxt "partials.pagination"
+msgid "action_next"
+msgstr "Sonraki"
+
+msgctxt "partials.pagination"
+msgid "Səhifələmə"
+msgstr "Sayfalama"
+
+msgctxt "partials.pagination"
+msgid "Əvvəlki səhifə"
+msgstr "Önceki sayfa"
+
+msgctxt "partials.pagination"
+msgid "Növbəti səhifə"
+msgstr "Sonraki sayfa"
+
+#, python-format
+msgctxt "partials.pagination"
+msgid "Səhifə %(number)s"
+msgstr "Sayfa %(number)s"
+
+#, python-format
+msgctxt "partials.pagination"
+msgid "%(total)s nəticədən %(first)s–%(last)s"
+msgstr "%(total)s sonuçtan %(first)s–%(last)s"

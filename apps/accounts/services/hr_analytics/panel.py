@@ -243,6 +243,11 @@ def _people_page(rows, filters: HrFilters, base: str, organization) -> dict:
         "num_pages": paginator.num_pages,
         "prev_url": _url(base, filters, page=page.number - 1) if page.has_previous() else "",
         "next_url": _url(base, filters, page=page.number + 1) if page.has_next() else "",
+        # Vahid səhifələmə (`partials/_pagination.html`): Page + səhifəsiz sorğu.
+        "page_obj": page,
+        "page_param": f"{C.PARAM_PREFIX}page",
+        "pagination_query": urlencode({"section": C.SECTION, **filters.as_params(page=1)}),
+        "pager_base_url": base,
         "issue_options": [_option("", pgettext(C.CTX, "Bütün müəllimlər"), filters.issue)]
         + [_option(key, label, filters.issue) for key, label in C.ISSUES],
     }

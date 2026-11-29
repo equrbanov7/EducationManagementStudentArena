@@ -85,8 +85,6 @@
 .lgx-tag--ok { border-color: var(--ems-violet-100); background: var(--ems-violet-50); color: var(--ems-violet-800); }
 .lgx-tag--todo { border-color: var(--ems-warning-bd); background: var(--ems-warning-bg); color: var(--ems-warning-800); }
 
-.lgx-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 4px; }
-.lgx-pager__page { font-size: 12px; font-weight: 700; color: var(--ems-neutral-500); }
 
 /* ── «Jurnal seçin» boş vəziyyəti ────────────────────────────────────────── */
 .lgx-main { min-width: 0; }

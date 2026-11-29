@@ -4130,3 +4130,33 @@ msgstr "Zeilen werden geladen…"
 
 msgid "Tapşırıq sətri"
 msgstr "Zuweisungszeile"
+
+msgctxt "partials.pagination"
+msgid "action_prev"
+msgstr "Zurück"
+
+msgctxt "partials.pagination"
+msgid "action_next"
+msgstr "Weiter"
+
+msgctxt "partials.pagination"
+msgid "Səhifələmə"
+msgstr "Seitennavigation"
+
+msgctxt "partials.pagination"
+msgid "Əvvəlki səhifə"
+msgstr "Vorherige Seite"
+
+msgctxt "partials.pagination"
+msgid "Növbəti səhifə"
+msgstr "Nächste Seite"
+
+#, python-format
+msgctxt "partials.pagination"
+msgid "Səhifə %(number)s"
+msgstr "Seite %(number)s"
+
+#, python-format
+msgctxt "partials.pagination"
+msgid "%(total)s nəticədən %(first)s–%(last)s"
+msgstr "%(first)s–%(last)s von %(total)s"

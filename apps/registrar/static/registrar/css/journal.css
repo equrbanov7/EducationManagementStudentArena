@@ -439,9 +439,9 @@
 .jl-badge--master { background: #dbeafe; color: #1d4ed8; }
 .jl-badge--info { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
 
-/* Səhifələmə (jurnal siyahısı) — paylaşılan .pagination komponenti + say sətri */
+/* Səhifələmə (jurnal siyahısı) — vahid .ems-pager komponenti (static/css/pagination.css) + say sətri */
 .jd2-pager-count { text-align: center; font-size: 12.5px; font-weight: 700; color: #64748b; margin: 16px 0 4px; }
-.jl-page .pagination-wrapper { justify-content: center; margin: 4px 0 8px; }
+.jl-page .ems-pager { margin: 4px 0 8px; }
 
 /* Filtr sətri: bərabər hündürlük — çip/picker sıçramasın (layout shift yox) */
 .jd2-filters { align-items: stretch; }
@@ -465,7 +465,7 @@
 .jl-page.is-loading .jl-table-wrap:not(.jl-skel),
 .jl-page.is-loading .jd2-list-hint,
 .jl-page.is-loading .jd2-pager-count,
-.jl-page.is-loading .pagination-wrapper,
+.jl-page.is-loading .ems-pager,
 .jl-page.is-loading .journal-empty { display: none; }
 .jl-skel-row td { height: 62px; }  /* real 2-sətirli sətirlə eyni hündürlük */
 .jl-skel-cell { display: block; height: 14px; border-radius: 999px; }

@@ -417,7 +417,7 @@
     outline-offset: 2px;
 }
 
-.rv-page .pagination {
+.rv-page .ems-pager {
     margin: 0;
     padding: 12px 20px;
     border-top: 1px solid var(--ems-neutral-100);

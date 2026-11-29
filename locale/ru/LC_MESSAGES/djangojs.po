@@ -4061,3 +4061,33 @@ msgstr "Загрузка строк…"
 
 msgid "Tapşırıq sətri"
 msgstr "Строка нагрузки"
+
+msgctxt "partials.pagination"
+msgid "action_prev"
+msgstr "Назад"
+
+msgctxt "partials.pagination"
+msgid "action_next"
+msgstr "Далее"
+
+msgctxt "partials.pagination"
+msgid "Səhifələmə"
+msgstr "Пагинация"
+
+msgctxt "partials.pagination"
+msgid "Əvvəlki səhifə"
+msgstr "Предыдущая страница"
+
+msgctxt "partials.pagination"
+msgid "Növbəti səhifə"
+msgstr "Следующая страница"
+
+#, python-format
+msgctxt "partials.pagination"
+msgid "Səhifə %(number)s"
+msgstr "Страница %(number)s"
+
+#, python-format
+msgctxt "partials.pagination"
+msgid "%(total)s nəticədən %(first)s–%(last)s"
+msgstr "%(first)s–%(last)s из %(total)s"

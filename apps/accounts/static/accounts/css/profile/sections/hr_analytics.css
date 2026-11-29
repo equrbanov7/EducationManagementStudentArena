@@ -377,20 +377,6 @@
     line-height: 1.5;
 }
 
-/* ── Səhifələmə ─────────────────────────────────────────────────────────── */
-.hr-pager {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--ems-sp-5);
-    margin-top: var(--ems-sp-5);
-}
-
-.hr-pager__info {
-    color: var(--ems-text-muted);
-    font-size: var(--ems-fs-sm);
-}
-
 /* 8 KPI kartı: geniş ekranda 4 × 2 (auto-fit 5 + 3 qoyurdu). */
 @media (min-width: 1100px) {
     .hr .ems-kpis {

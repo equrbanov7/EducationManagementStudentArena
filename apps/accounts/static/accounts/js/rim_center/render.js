@@ -164,39 +164,36 @@
             '<div class="rim-state"><i class="fas ' + (iconClass || "fa-info-circle") + '"></i> ' + esc(ns.t(messageKey)) + "</div>";
     };
 
+    /* Səhifələmə — saytın VAHİD pager-i (window.EMSPager, static/js/ems_pager.js; sahib 2026-11-29).
+       Bir səhifədə yalnız «N tapıldı» qalır. «a–b» aralığı cavabdakı sətir sayından çıxarılır
+       (son səhifədən başqa hər səhifə tam doludur). */
     render.pager = function pager(payload) {
         var container = document.querySelector("[data-rim-pager]");
         if (!container) {
             return;
         }
-        if (!payload || payload.num_pages <= 1) {
+        if (!payload || payload.num_pages <= 1 || !window.EMSPager) {
+            container.hidden = false; // EMSPager bir səhifədə konteyneri gizlədir
             container.innerHTML = payload && payload.total
                 ? '<span class="rim-pager-info">' + esc(payload.total) + " " + esc(ns.t("total_found")) + "</span>"
                 : "";
             return;
         }
-        container.innerHTML =
-            '<button type="button" class="rim-btn rim-btn--ghost rim-btn--sm" data-rim-page="prev"' +
-            (payload.has_previous ? "" : " disabled") +
-            ">" +
-            esc(ns.t("prev")) +
-            "</button>" +
-            '<span class="rim-pager-info">' +
-            esc(payload.page) +
-            " / " +
-            esc(payload.num_pages) +
-            " " +
-            esc(ns.t("page_of")) +
-            " — " +
-            esc(payload.total) +
-            " " +
-            esc(ns.t("total_found")) +
-            "</span>" +
-            '<button type="button" class="rim-btn rim-btn--ghost rim-btn--sm" data-rim-page="next"' +
-            (payload.has_next ? "" : " disabled") +
-            ">" +
-            esc(ns.t("next")) +
-            "</button>";
+        var count = (payload.results || []).length;
+        var first = payload.page >= payload.num_pages
+            ? Math.max(1, payload.total - count + 1)
+            : (payload.page - 1) * count + 1;
+        window.EMSPager.render(container, {
+            page: payload.page,
+            pages: payload.num_pages,
+            total: payload.total,
+            first: first,
+            last: first + Math.max(0, count - 1),
+            onPage: function (page) {
+                ns.state.page = page;
+                ns.actions.search();
+            },
+        });
     };
 
     // Redaktə formasında telefon: server şablonu (`{% phone_field %}`) klonlanır, ölkə + yerli nömrə təyin olunur.

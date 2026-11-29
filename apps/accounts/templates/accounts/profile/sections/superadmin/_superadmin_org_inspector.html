@@ -123,29 +123,7 @@ Data backend-də yalnız aktiv tab üçün qurulur (superadmin_inspector.py).
             </table>
         </div>
 
-        {% if section_data.page_obj.paginator.num_pages > 1 %}
-        <nav class="pagination-wrap" aria-label="{% trans 'Səhifələmə' %}">
-            <ul class="pagination">
-                {% if section_data.page_obj.has_previous %}
-                <li class="page-item">
-                    <a class="page-link js-profile-section-link"
-                       data-section="superadmin-org-inspector" data-title="{% trans 'Təşkilat məlumatları' %}" data-source-url="{{ profile_base_url }}"
-                       href="{{ profile_base_url }}?{{ section_data.pagination_query }}&inspect_page={{ section_data.page_obj.previous_page_number }}">&laquo;</a>
-                </li>
-                {% endif %}
-                <li class="page-item disabled">
-                    <span class="page-link">{{ section_data.page_obj.number }} / {{ section_data.page_obj.paginator.num_pages }}</span>
-                </li>
-                {% if section_data.page_obj.has_next %}
-                <li class="page-item">
-                    <a class="page-link js-profile-section-link"
-                       data-section="superadmin-org-inspector" data-title="{% trans 'Təşkilat məlumatları' %}" data-source-url="{{ profile_base_url }}"
-                       href="{{ profile_base_url }}?{{ section_data.pagination_query }}&inspect_page={{ section_data.page_obj.next_page_number }}">&raquo;</a>
-                </li>
-                {% endif %}
-            </ul>
-        </nav>
-        {% endif %}
+        {% include "partials/_pagination.html" with page_obj=section_data.page_obj page_param="inspect_page" base_url=profile_base_url extra_query=section_data.pagination_query %}
 
         {% else %}
         <div class="empty-state">

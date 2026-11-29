@@ -46,11 +46,8 @@
     {% endfor %}
 </ul>
 {% if listing.pages > 1 %}
-<nav class="ann-pager" aria-label="{% trans 'Səhifələr' context 'announcements.cabinet' %}">
-    <button type="button" class="ems-btn ems-btn--sm" data-ann-page="{{ listing.page|add:'-1' }}"{% if listing.page <= 1 %} disabled{% endif %}><i class="fas fa-chevron-left" aria-hidden="true"></i> {% trans "Əvvəlki" context "announcements.cabinet" %}</button>
-    <span class="ann-pager__info">{% blocktrans trimmed with page=listing.page pages=listing.pages context "announcements.cabinet" %}{{ page }} / {{ pages }}{% endblocktrans %}</span>
-    <button type="button" class="ems-btn ems-btn--sm" data-ann-page="{{ listing.page|add:'1' }}"{% if listing.page >= listing.pages %} disabled{% endif %}>{% trans "Növbəti" context "announcements.cabinet" %} <i class="fas fa-chevron-right" aria-hidden="true"></i></button>
-</nav>
+{% blocktrans trimmed with page=listing.page pages=listing.pages context "announcements.cabinet" asvar ann_pager_summary %}{{ page }} / {{ pages }}{% endblocktrans %}
+{% include "partials/_pagination_steps.html" with steps_attr="data-ann-page" steps_page=listing.page steps_pages=listing.pages steps_summary=ann_pager_summary %}
 {% endif %}
 {% else %}
 <div class="ems-empty ann-empty" role="status">

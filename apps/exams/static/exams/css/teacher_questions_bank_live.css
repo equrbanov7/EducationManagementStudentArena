@@ -10,7 +10,7 @@
 
 /* Fraqment yüklənərkən siyahı solğunlaşır, kliklər udulur (ikiqat sorğu olmasın). */
 .eqb-page--busy .eqb-bulk,
-.eqb-page--busy .pagination-wrapper {
+.eqb-page--busy .ems-pager {
     opacity: 0.55;
     pointer-events: none;
     transition: opacity 0.12s ease;

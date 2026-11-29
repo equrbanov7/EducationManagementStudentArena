@@ -354,40 +354,17 @@
             renderPagination(paginationEl, currentPage, totalPages, filtered.length);
         }
 
+        // Saytın vahid pager-i (EMSPager, static/js/ems_pager.js) — bir səhifədə konteyner gizlənir.
         function renderPagination(el, page, total, count) {
-            if (!el) return;
-            el.innerHTML = "";
-            if (total <= 1 && count <= PAGE_SIZE) return;
-
-            var prev = document.createElement("button");
-            prev.textContent = I18N.pagination_prev;
-            prev.disabled = page <= 1;
-            prev.onclick = function () { currentPage--; render(); };
-            el.appendChild(prev);
-
-            var maxButtons = 7;
-            var startPage = Math.max(1, page - Math.floor(maxButtons / 2));
-            var endPage = Math.min(total, startPage + maxButtons - 1);
-            if (endPage - startPage < maxButtons - 1) startPage = Math.max(1, endPage - maxButtons + 1);
-
-            for (var i = startPage; i <= endPage; i++) {
-                var btn = document.createElement("button");
-                btn.textContent = i;
-                if (i === page) btn.className = "is-active";
-                (function (p) { btn.onclick = function () { currentPage = p; render(); }; })(i);
-                el.appendChild(btn);
-            }
-
-            var info = document.createElement("span");
-            info.className = "sd-pagination__info";
-            info.textContent = count + " " + I18N.pagination_results;
-            el.appendChild(info);
-
-            var next = document.createElement("button");
-            next.textContent = I18N.pagination_next;
-            next.disabled = page >= total;
-            next.onclick = function () { currentPage++; render(); };
-            el.appendChild(next);
+            if (!el || !window.EMSPager) return;
+            window.EMSPager.render(el, {
+                page: page,
+                pages: total,
+                total: count,
+                first: count ? (page - 1) * PAGE_SIZE + 1 : 0,
+                last: Math.min(count, page * PAGE_SIZE),
+                onPage: function (n) { currentPage = n; render(); }
+            });
         }
 
         if (searchInput) {

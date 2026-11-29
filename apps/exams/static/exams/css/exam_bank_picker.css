@@ -227,11 +227,6 @@
     gap: var(--ems-sp-5);
 }
 
-.ebp-pager__links {
-    display: flex;
-    gap: var(--ems-sp-3);
-}
-
 .ebp-actionbar {
     margin-top: var(--ems-sp-6);
 }

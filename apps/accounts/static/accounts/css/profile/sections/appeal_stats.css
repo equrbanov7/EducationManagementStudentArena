@@ -6,7 +6,7 @@
    JS (accounts/js/profile/appeal_stats.js) BU sinifləri özü render edir və
    onlar SAXLANILIR: .aps-card/.aps-card__n/.aps-card__l/.aps-card--<status>,
    .aps-badge--<status>, .aps-view, .aps-state, .aps-skel, .aps-clip,
-   .aps-uname, .aps-arrow, .aps-pager > button, .aps-ai__{loading,error,text,quota}.
+   .aps-uname, .aps-arrow, .aps-pager (EMSPager), .aps-ai__{loading,error,text,quota}.
    Yalnız `--ems-*` tokenlər; status rəngləri ems-badge tonlarını təkrar edir.
    ═══════════════════════════════════════════════════════════════════════════ */
 .aps {
@@ -225,41 +225,9 @@
     100% { background-position: 0 0; }
 }
 
-/* ── Səhifələmə (JS render edir: button.js-aps-prev / span / button.js-aps-next) */
+/* ── Səhifələmə: vahid .ems-pager (EMSPager, static/js/ems_pager.js) — burada yalnız aralıq. */
 .aps-pager {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: var(--ems-sp-5);
-    margin: var(--ems-sp-4) 0 var(--ems-sp-8);
-    font-size: var(--ems-fs-base);
-    color: var(--ems-text-muted);
-}
-
-.aps-pager:empty {
-    display: none;
-}
-
-.aps-pager button {
-    min-height: 32px;
-    padding: 0 12px;
-    border: 1px solid var(--ems-neutral-300);
-    border-radius: var(--ems-r-md);
-    background: var(--ems-bg);
-    color: var(--ems-neutral-700);
-    font-size: var(--ems-fs-base);
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.aps-pager button:hover:not(:disabled) {
-    background: var(--ems-bg-subtle);
-}
-
-.aps-pager button:disabled {
-    opacity: 0.45;
-    cursor: default;
+    margin-bottom: var(--ems-sp-8);
 }
 
 /* ── Qrafiklər ────────────────────────────────────────────────────────────── */

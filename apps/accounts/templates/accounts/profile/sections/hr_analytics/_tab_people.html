@@ -84,10 +84,4 @@ tarixçəsini (bütün illərin yük profilləri) və inzibati vəzifələri aç
         </table>
     </div>
 </div>
-{% if hr.people.num_pages > 1 %}
-<nav class="hr-pager" aria-label="{% trans 'Səhifələmə' context 'accounts.hr_analytics' %}">
-    {% if hr.people.prev_url %}<a class="ems-btn ems-btn--sm" href="{{ hr.people.prev_url }}" data-section="hr-analytics"><i class="fas fa-chevron-left" aria-hidden="true"></i> {% trans "Əvvəlki" context "accounts.hr_analytics" %}</a>{% endif %}
-    <span class="hr-pager__info">{% blocktrans trimmed with page=hr.people.page pages=hr.people.num_pages total=hr.people.total context "accounts.hr_analytics" %}Səhifə {{ page }} / {{ pages }} · {{ total }} müəllim{% endblocktrans %}</span>
-    {% if hr.people.next_url %}<a class="ems-btn ems-btn--sm" href="{{ hr.people.next_url }}" data-section="hr-analytics">{% trans "Növbəti" context "accounts.hr_analytics" %} <i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% endif %}
-</nav>
-{% endif %}
+{% include "partials/_pagination.html" with page_obj=hr.people.page_obj page_param=hr.people.page_param base_url=hr.people.pager_base_url extra_query=hr.people.pagination_query %}

@@ -23,6 +23,7 @@ from django.utils.translation import pgettext
 
 from apps.registrar.public import lab_groups_manage as service
 from apps.registrar.public import lab_groups_section as journals
+from core.count_page import count_page
 
 SECTION = "lab-groups"
 CTX = "accounts.lab_groups"
@@ -199,6 +200,11 @@ def build_panel_context(request) -> dict:
         kpi_tiles=_kpi_tiles(result["kpis"]),
         prev_url=section_url(filters.as_params(page=result["page"] - 1)) if result["has_prev"] else "",
         next_url=section_url(filters.as_params(page=result["page"] + 1)) if result["has_next"] else "",
+        # Vahid səhifələmə (`partials/_pagination.html`): DB-siz Page + səhifəsiz sorğu.
+        page_obj=count_page(result["total"], journals.PAGE_SIZE, result["page"]),
+        page_param=f"{journals.PREFIX}page",
+        pagination_query=urlencode({"section": SECTION, **filters.as_params(page=1)}),
+        pager_base_url=reverse("accounts:profile"),
         workspace=_workspace(request, organization, filters, view_as),
         **result,
     )

@@ -73,7 +73,6 @@
         var empty = root.querySelector("[data-people-empty]");
         var totalEl = root.querySelector("[data-people-total]");
         var pageInfo = root.querySelector("[data-people-page-info]");
-        var pagerInfo = root.querySelector("[data-people-pager-info]");
         var coverage = root.querySelector("[data-people-coverage]");
         var selectAll = root.querySelector("[data-people-select-all]");
         var moreBadge = root.querySelector("[data-people-filters-badge]");
@@ -301,20 +300,24 @@
             if (pageInfo) {
                 pageInfo.textContent = state.total ? pageText : "";
             }
-            if (pagerInfo) {
-                pagerInfo.textContent = pageText;
-            }
-            var prev = root.querySelector("[data-people-prev]");
-            var next = root.querySelector("[data-people-next]");
-            if (prev) {
-                prev.disabled = state.page <= 1;
-            }
-            if (next) {
-                next.disabled = state.page >= state.numPages;
-            }
+            // Saytın vahid pager-i (EMSPager, static/js/ems_pager.js) — bir səhifədə özü gizlənir.
             var pager = root.querySelector("[data-people-pager]");
-            if (pager) {
-                pager.hidden = state.numPages <= 1;
+            if (pager && window.EMSPager) {
+                var count = (payload.results || []).length;
+                var first = state.page >= state.numPages
+                    ? Math.max(1, state.total - count + 1)
+                    : (state.page - 1) * count + 1;
+                window.EMSPager.render(pager, {
+                    page: state.page,
+                    pages: state.numPages,
+                    total: state.total,
+                    first: first,
+                    last: first + Math.max(0, count - 1),
+                    onPage: function (page) {
+                        state.page = page;
+                        load();
+                    },
+                });
             }
             syncBulk();
         }
@@ -446,24 +449,6 @@
             });
         }
 
-        var prevBtn = root.querySelector("[data-people-prev]");
-        var nextBtn = root.querySelector("[data-people-next]");
-        if (prevBtn) {
-            prevBtn.addEventListener("click", function () {
-                if (state.page > 1) {
-                    state.page -= 1;
-                    load();
-                }
-            });
-        }
-        if (nextBtn) {
-            nextBtn.addEventListener("click", function () {
-                if (state.page < state.numPages) {
-                    state.page += 1;
-                    load();
-                }
-            });
-        }
         if (selectAll) {
             selectAll.addEventListener("change", function () {
                 Array.prototype.forEach.call(tbody.querySelectorAll("[data-people-check]"), function (box) {

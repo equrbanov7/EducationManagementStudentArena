@@ -242,18 +242,9 @@
 .ems-exams .ex-empty p { margin: 0 auto 18px; max-width: 420px; line-height: 1.55; }
 .ems-exams .ex-empty .ex-btn { display: inline-flex; }
 
-/* ───────────────────────────── pagination (brand accent) ─────────────── */
-.ems-exams .pagination-wrapper { display: flex; justify-content: center; margin-top: 34px; }
-.ems-exams .pagination { display: flex; list-style: none; padding: 0; margin: 0; gap: 6px; align-items: center; }
-.ems-exams .pagination .page-link {
-    display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px;
-    padding: 0 12px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border);
-    color: var(--muted); font-weight: 600; transition: .15s; cursor: pointer;
-}
-.ems-exams .pagination .page-link:hover { border-color: var(--subtle); color: var(--ink); background: var(--paper); }
-.ems-exams .pagination .page-link.active { background: var(--accent); color: var(--ems-neutral-0); border-color: var(--accent); box-shadow: 0 6px 16px rgba(44,91,255,.22); }
-.ems-exams .pagination .page-link.prev-next { gap: 6px; padding: 0 16px; }
-.ems-exams .pagination .page-link.disabled { color: var(--subtle); background: var(--paper); cursor: not-allowed; opacity: .65; }
+/* ───────────────────────────── pagination ─────────────────────────────
+   Vahid .ems-pager (static/css/pagination.css) — burada yalnız aralıq. */
+.ems-exams .ems-pager { margin-top: 34px; }
 
 /* ───────────────────────────── responsive ─────────────────────────── */
 @media (max-width: 900px) {

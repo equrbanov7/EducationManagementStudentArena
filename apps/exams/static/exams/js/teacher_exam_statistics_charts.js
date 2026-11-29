@@ -182,32 +182,14 @@
             filtered.forEach(function(r,i){if(i>=s&&i<e)r.classList.remove("tes-hidden");});
             renderPag(pagEl, page, tp, filtered.length);
         }
-        function pagBtn(label, aria, disabled, onClick, current) {
-            var b = document.createElement("button");
-            b.type = "button";
-            b.textContent = label;
-            if (aria) b.setAttribute("aria-label", aria);
-            b.disabled = !!disabled;
-            if (current) b.setAttribute("aria-current", "page");
-            b.addEventListener("click", onClick);
-            return b;
-        }
+        // Saytın vahid pager-i (EMSPager, static/js/ems_pager.js) — bir səhifədə konteyner gizlənir.
         function renderPag(el, pg, tot, cnt) {
-            if (!el) return;
-            el.textContent = "";
-            if (tot <= 1 && cnt <= PAGE_SIZE) return;
-            el.setAttribute("role", "navigation");
-            el.appendChild(pagBtn("\u2039", T.paginationPrev || "", pg <= 1, function(){ page--; render(); }));
-            var ms = 7, sp = Math.max(1, pg - Math.floor(ms / 2)), ep = Math.min(tot, sp + ms - 1);
-            if (ep - sp < ms - 1) sp = Math.max(1, ep - ms + 1);
-            for (var i = sp; i <= ep; i++) {
-                (function(p){ el.appendChild(pagBtn(String(p), null, false, function(){ page = p; render(); }, p === pg)); })(i);
-            }
-            var info = document.createElement("span");
-            info.className = "tes-pagination__info";
-            info.textContent = cnt + " " + (T.paginationResults || "");
-            el.appendChild(info);
-            el.appendChild(pagBtn("\u203A", T.paginationNext || "", pg >= tot, function(){ page++; render(); }));
+            if (!el || !window.EMSPager) return;
+            var first = cnt ? (pg - 1) * PAGE_SIZE + 1 : 0;
+            window.EMSPager.render(el, {
+                page: pg, pages: tot, total: cnt, first: first, last: Math.min(cnt, pg * PAGE_SIZE),
+                onPage: function (n) { page = n; render(); }
+            });
         }
         if (searchEl) searchEl.addEventListener("input", doFilter);
         doFilter();

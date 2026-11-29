@@ -278,7 +278,8 @@
     font-variant-numeric: tabular-nums;
 }
 
-.etr-results .pagination-wrapper {
+.etr-results .ems-pager {
+    margin: 0;
     padding: 12px 16px;
     border-top: 1px solid var(--ems-border);
 }

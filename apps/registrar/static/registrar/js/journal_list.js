@@ -51,6 +51,6 @@ window.EMSSearchInput.delegate(JL_FORM + " [data-jl-search-debounce]", {
 
 // Səhifələmə keçidləri (paylaşılan `_pagination.html`) — `document`-ə bir dəfə
 // delegasiya olunur ki, swap-dan sonra yığılmasın.
-window.EMSDelegate.on("click", ".jl-page .pagination-wrapper a", function () {
+window.EMSDelegate.on("click", ".jl-page [data-ems-pager] a[href]", function () {
     window.jlShowLoading();
 });

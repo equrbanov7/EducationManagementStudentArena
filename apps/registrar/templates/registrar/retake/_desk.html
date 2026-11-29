@@ -75,13 +75,7 @@ Filtr/tab/səhifə linkləri paneli yerində yeniləyir (AJAX-safe); qərarlar `
     <ul class="rt-cards rt-desk__rows">
         {% for a in rd.rows %}{% if rd.refund_view %}{% include "registrar/retake/_desk_row_refund.html" %}{% elif rd.payment_view %}{% include "registrar/retake/_desk_row_payment.html" %}{% else %}{% include "registrar/retake/_desk_row.html" %}{% endif %}{% endfor %}
     </ul>
-    {% if rd.page.has_other_pages %}
-    <nav class="ems-rowactions rt-pager" aria-label="{% trans 'Səhifələmə' context 'registrar.retake' %}">
-        {% if rd.page.has_previous %}<a class="ems-btn ems-btn--sm" href="{{ profile_base_url }}?section=retake-desk&amp;rt_tab={{ rd.tab }}&amp;rt_status={{ rd.params.status }}&amp;rt_kind={{ rd.params.kind }}&amp;rt_q={{ rd.params.q|urlencode }}&amp;rt_page={{ rd.page.previous_page_number }}" data-section="retake-desk"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>{% endif %}
-        <span>{{ rd.page.number }} / {{ rd.page.paginator.num_pages }}</span>
-        {% if rd.page.has_next %}<a class="ems-btn ems-btn--sm" href="{{ profile_base_url }}?section=retake-desk&amp;rt_tab={{ rd.tab }}&amp;rt_status={{ rd.params.status }}&amp;rt_kind={{ rd.params.kind }}&amp;rt_q={{ rd.params.q|urlencode }}&amp;rt_page={{ rd.page.next_page_number }}" data-section="retake-desk"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% endif %}
-    </nav>
-    {% endif %}
+    {% include "partials/_pagination.html" with page_obj=rd.page page_param="rt_page" base_url=profile_base_url extra_query=rd.pagination_query %}
     {% else %}
         {% trans "Növbə boşdur" context "registrar.retake" as rt_q_empty %}
         {% trans "Bu süzgəclərə uyğun müraciət yoxdur." context "registrar.retake" as rt_q_empty_b %}

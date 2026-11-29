@@ -377,6 +377,7 @@ def _task_view(request, organization, actor, payload) -> dict:
     result["row_total"] = row_total
     result["page"] = page
     result["page_count"] = page_count
+    result["page_size"] = PAGE_SIZE
     # ⚠️ AÇAR ADI «filters» OLA BİLMƏZ — dashboard filtrlərini əzərdi.
     result["row_filters"] = {"season": season, "specialty": specialty, "form": form}
 

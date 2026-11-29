@@ -91,10 +91,11 @@ rejimində select_all=1 + cari filtrlər (q/language/difficulty) + excluded_ids[
         {% if prev_page or has_more %}
         <nav class="ems-tablefoot ebp-pager" aria-label="{% trans 'Səhifələr' context 'exams.template.bank_picker' %}">
             <span>{% trans "Səhifəni dəyişəndə seçim sıfırlanır — hamısını əlavə etmək üçün «Bütün sualları seç» düyməsindən istifadə edin." context "exams.template.bank_picker" %}</span>
-            <span class="ebp-pager__links">
-                {% if prev_page %}<a class="ems-btn" href="?bank={{ selected_bank.id }}&page={{ prev_page }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if language_filter %}&language={{ language_filter }}{% endif %}{% if difficulty_filter %}&difficulty={{ difficulty_filter }}{% endif %}"><i class="fas fa-chevron-left" aria-hidden="true"></i>{% trans "Əvvəlki" context "exams.template.bank_picker" %}</a>{% endif %}
-                {% if has_more %}<a class="ems-btn" href="?bank={{ selected_bank.id }}&page={{ next_page }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if language_filter %}&language={{ language_filter }}{% endif %}{% if difficulty_filter %}&difficulty={{ difficulty_filter }}{% endif %}">{% trans "Növbəti" context "exams.template.bank_picker" %}<i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% endif %}
-            </span>
+            {# Kursor üslublu (cəm say yoxdur) — vahid pager-in «Əvvəlki / Növbəti» düymələri (.ems-pager__btn). #}
+            <ul class="ems-pager__list">
+                <li class="ems-pager__step">{% if prev_page %}<a class="ems-pager__btn" href="?bank={{ selected_bank.id }}&page={{ prev_page }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if language_filter %}&language={{ language_filter }}{% endif %}{% if difficulty_filter %}&difficulty={{ difficulty_filter }}{% endif %}" rel="prev"><i class="fas fa-chevron-left" aria-hidden="true"></i><span class="ems-pager__label">{% trans "Əvvəlki" context "exams.template.bank_picker" %}</span></a>{% else %}<span class="ems-pager__btn" aria-disabled="true"><i class="fas fa-chevron-left" aria-hidden="true"></i><span class="ems-pager__label">{% trans "Əvvəlki" context "exams.template.bank_picker" %}</span></span>{% endif %}</li>
+                <li class="ems-pager__step">{% if has_more %}<a class="ems-pager__btn" href="?bank={{ selected_bank.id }}&page={{ next_page }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if language_filter %}&language={{ language_filter }}{% endif %}{% if difficulty_filter %}&difficulty={{ difficulty_filter }}{% endif %}" rel="next"><span class="ems-pager__label">{% trans "Növbəti" context "exams.template.bank_picker" %}</span><i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% else %}<span class="ems-pager__btn" aria-disabled="true"><span class="ems-pager__label">{% trans "Növbəti" context "exams.template.bank_picker" %}</span><i class="fas fa-chevron-right" aria-hidden="true"></i></span>{% endif %}</li>
+            </ul>
         </nav>
         {% endif %}
     </section>

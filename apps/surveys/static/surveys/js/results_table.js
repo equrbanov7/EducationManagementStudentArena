@@ -130,24 +130,27 @@
             return;
         }
         var pages = Math.max(1, Math.ceil(total / state.size));
-        pager.textContent = "";
-        if (pages <= 1) {
+        if (!window.EMSPager) {
+            pager.textContent = "";
             return;
         }
-        function button(label, page, disabled) {
-            var node = document.createElement("button");
-            node.type = "button";
-            node.className = "ems-btn ems-btn--sm";
-            node.textContent = label;
-            node.disabled = disabled;
-            node.setAttribute("data-svr-rank-page", String(page));
-            return node;
-        }
-        pager.appendChild(button(t.i18nPrev || "‹", state.page - 1, state.page <= 1));
-        var info = document.createElement("span");
-        info.textContent = (t.i18nPage || "") + " " + state.page + " / " + pages;
-        pager.appendChild(info);
-        pager.appendChild(button(t.i18nNext || "›", state.page + 1, state.page >= pages));
+        // Saytın vahid pager-i (EMSPager, static/js/ems_pager.js); say sətri `[data-svr-rank-count]`-dadır.
+        window.EMSPager.render(pager, {
+            page: state.page,
+            pages: pages,
+            hideSummary: true,
+            onPage: function (page) {
+                if (!root._svrRank) {
+                    return;
+                }
+                root._svrRank.page = page;
+                apply(root);
+                var table = root.querySelector(".svr-rank__table");
+                if (table && table.scrollIntoView) {
+                    table.scrollIntoView({ block: "start" });
+                }
+            },
+        });
     }
 
     function apply(root) {
@@ -284,19 +287,6 @@
         }
         state.page = 1;
         apply(root);
-    });
-
-    window.EMSDelegate.on("click", "[data-svr-rank-page]", function (event, button) {
-        var root = rootOf(button);
-        if (!root || !root._svrRank || button.disabled) {
-            return;
-        }
-        root._svrRank.page = parseInt(button.getAttribute("data-svr-rank-page"), 10) || 1;
-        apply(root);
-        var table = root.querySelector(".svr-rank__table");
-        if (table && table.scrollIntoView) {
-            table.scrollIntoView({ block: "start" });
-        }
     });
 
     window.EMSDelegate.on("change", "[data-svr-rank-min]", function (event, select) {

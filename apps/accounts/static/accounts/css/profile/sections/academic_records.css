@@ -237,20 +237,10 @@
     font-variant-numeric: tabular-nums;
 }
 
-.acr-pager {
-    display: flex;
-    align-items: center;
-    gap: var(--ems-sp-3);
-}
-
-.acr-pager .ems-btn {
-    min-height: var(--ems-h-xs);
-    padding: 0 12px;
-}
-
-.acr-pager .ems-btn:disabled {
-    opacity: 0.45;
-    cursor: default;
+/* Vahid pager düymələri (.ems-pager__btn) cədvəl altlığında — altlığın öz boşluğu kifayətdir. */
+.acr-pager .ems-pager {
+    width: auto;
+    margin: 0;
 }
 
 /* ── Skeleton ───────────────────────────────────────────────────────────── */

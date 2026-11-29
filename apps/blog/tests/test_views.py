@@ -194,7 +194,7 @@ class BlogRoleAccessTest(TestCase):
         self.assertEqual(response.context["query"], "Teacher")
         self.assertEqual(response.context["page_obj"].number, 2)
         self.assertEqual(response.context["page_obj"].paginator.count, 7)
-        self.assertContains(response, "?q=Teacher&page=1")
+        self.assertContains(response, "?q=Teacher&amp;page=1")
 
     def test_homepage_filters_posts_by_selected_category_without_leaving_home(self):
         matching_post = Post.objects.create(

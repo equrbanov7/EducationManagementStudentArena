@@ -386,13 +386,6 @@ def _kpis(counts, missing_count: int, active: str, *, overdue_count: int = 0, sl
     ]
 
 
-def _page_numbers(page):
-    total = page.paginator.num_pages
-    current = page.number
-    window = {1, total, current, current - 1, current + 1}
-    return [number for number in sorted(window) if 1 <= number <= total]
-
-
 def build_syllabus_list_section(request, *, organization) -> dict:
     """«Sillabuslar» bölməsinin context-i (profil shell-i içində)."""
     if organization is None:
@@ -536,7 +529,8 @@ def build_syllabus_list_section(request, *, organization) -> dict:
                 "end": page.end_index(),
                 "has_prev": page.has_previous(),
                 "has_next": page.has_next(),
-                "numbers": _page_numbers(page),
+                # Vahid səhifələmə: `_list_pager.html` sıranı `{% ems_page_items %}` ilə qurur.
+                "page_obj": page,
             },
             "urls": {
                 "action": reverse("accounts:syllabus_action"),
