@@ -15,10 +15,10 @@ görünürlük eynidir, yalnız başlıq başqadır. Faktiki qapı server-sidedi
 (`rbac_sections.can_view_monitoring`). Ona görə bənd superadmin bloku
 (`superadmin-organizations`) XARİCİNƏ çıxarıldı və hər iki şərtə əlavə olundu —
 superadmin olmayan RİM rəhbəri də qrupu və bəndi görür.{% endcomment %}
-{% if can_manage_org or 'superadmin-organizations' in allowed_sections or 'student-organization-management' in allowed_sections or 'superadmin-exam-rooms' in allowed_sections or 'rim-center' in allowed_sections or 'student-intake' in allowed_sections or 'system-monitoring' in allowed_sections %}
-{% if 'superadmin-org-inspector' in allowed_sections or 'superadmin-exam-rooms' in allowed_sections or 'superadmin-organizations' in allowed_sections or 'system-monitoring' in allowed_sections %}
+{% if can_manage_org or 'superadmin-organizations' in allowed_sections or 'student-organization-management' in allowed_sections or 'superadmin-exam-rooms' in allowed_sections or 'rim-center' in allowed_sections or 'student-intake' in allowed_sections or 'system-monitoring' in allowed_sections or 'journal-watch' in allowed_sections %}
+{% if 'superadmin-org-inspector' in allowed_sections or 'superadmin-exam-rooms' in allowed_sections or 'superadmin-organizations' in allowed_sections or 'system-monitoring' in allowed_sections or 'journal-watch' in allowed_sections %}
 <li class="sidebar-menu-group" data-sidebar-group="system">
-    <details class="sidebar-group"{% if sidebar_menu_size < 32 or sidebar_active_key in "|superadmin-org-inspector|superadmin-exam-rooms|superadmin-org-features|superadmin-organizations|superadmin-users|superadmin-ai|system-monitoring|" %} open{% endif %}>
+    <details class="sidebar-group"{% if sidebar_menu_size < 32 or sidebar_active_key in "|superadmin-org-inspector|superadmin-exam-rooms|superadmin-org-features|superadmin-organizations|superadmin-users|superadmin-ai|system-monitoring|journal-watch|" %} open{% endif %}>
         {% trans "Sistem idarəetməsi" context "profile.sidebar" as group_label %}
         {% include "accounts/profile/sidebar/_group_summary.html" with group_icon="server" %}
         <ul class="sidebar-menu-group-items">
@@ -100,6 +100,20 @@ superadmin olmayan RİM rəhbəri də qrupu və bəndi görür.{% endcomment %}
                    class="sidebar-menu-link js-profile-section-link {% if active_section == 'system-monitoring' %}active{% endif %}">
                     {% nav_icon "activity" "sidebar-menu-icon" %}
                     <span class="sidebar-menu-text">{% trans 'Sistem Monitorinqi' context 'profile.sidebar' %}</span>
+                </a>
+            </li>
+            {% endif %}
+            {% comment %}2026-11-29 (sahib): «Nəzarət» «Sistem tənzimləmələri»ndən buraya köçdü. Qapı eynidir
+            (`journal-watch` — RİM rəhbəri, rbac_sections.py); «başqasının adından» rejimində göstərilmir.{% endcomment %}
+            {% if 'journal-watch' in allowed_sections and not request.is_view_as %}
+            <li class="sidebar-menu-item">
+                <a href="{{ profile_base_url }}?section=journal-watch"
+                   data-section="journal-watch"
+                   data-title="{% trans 'Nəzarət' context 'profile.section' %}"
+                   data-source-url="{{ profile_base_url }}?section=journal-watch"
+                   class="sidebar-menu-link js-profile-section-link {% if active_section == 'journal-watch' %}active{% endif %}">
+                    {% nav_icon "shield-check" "sidebar-menu-icon" %}
+                    <span class="sidebar-menu-text">{% trans "Nəzarət" context "profile.section" %}</span>
                 </a>
             </li>
             {% endif %}

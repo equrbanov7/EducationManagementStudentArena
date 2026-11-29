@@ -4,10 +4,10 @@ ADMINISTRATION = {
     "journal-watch": (
         "Jurnalda seçdiyim şəxslə bağlı dəyişiklikləri necə izləyim?",
         (
-            "Sistem tənzimləmələrində «Nəzarət»i açın. Bildiriş istəyirsinizsə, e-poçt ünvanını əlavə edin və məktubdakı keçiddə ünvanı təsdiqləyin.",
-            "Qeydi yazan şəxsi və ya qeydi izlənilən tələbəni seçin. Adı ilə axtarın, hadisələri və təsdiqlənmiş ünvanları işarələyib qaydanı saxlayın. Fərqli ünvanlara fərqli hadisələr üçün ayrıca qaydalar yaradın.",
+            "«Sistem idarəetməsi» qrupunda «Nəzarət»i açın. Bildiriş istəyirsinizsə, «Bildiriş ünvanları»na e-poçt ünvanı əlavə edin və məktubdakı keçiddə ünvanı təsdiqləyin (öz təsdiqlənmiş ünvanınız dərhal əlavə olunur).",
+            "Qeydi yazan şəxsi və ya qeydi izlənilən tələbəni seçin, adını yazdıqca axtarın. Dəyişiklik növlərini və bu şəxsin bildirişlərini alacaq ünvanları işarələyib qaydanı yaradın — məsələn, bir əməkdaşın dəyişiklikləri sizə, digərininki həmkarınıza getsin.",
             "Aktiv dərsdə ilkin xətdən sonra iştirak, qayıb və ya bal yazılanda seçdiyiniz hadisəni jurnalda tapın. Vaxtı, fənni, qeydi kimin dəyişdiyini, əvvəlki və yeni dəyəri yoxlayın.",
-            "İlk bildiriş hadisə saxlananda göndəriş növbəsinə düşür. Sonrakı dəyişikliklər eyni ünvan üçün beş dəqiqəlik xülasəyə yığılır. Nəzarəti dayandırmaq üçün qaydanı redaktə edin.",
+            "İlk bildiriş hadisə saxlananda göndəriş növbəsinə düşür. Sonrakı dəyişikliklər eyni ünvan üçün beş dəqiqəlik xülasəyə yığılır. Nəzarəti müvəqqəti dayandırmaq üçün siyahıda qaydanın «Dayandır» düyməsini basın.",
         ),
         "nəzarət izləmə iə qb bal e-poçt xəbərdarlıq jurnal dəyişiklik",
         "",
