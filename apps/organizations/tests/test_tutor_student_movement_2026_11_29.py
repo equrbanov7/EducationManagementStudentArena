@@ -48,16 +48,33 @@ class _MovementBase(SubgroupFixture):
             for user in (cls.host, cls.student, cls.far_student):
                 user.profile.organization = cls.org
                 user.profile.save(update_fields=["organization"])
-            # Qrupsuz tələbə — «Tələbə əlavə et» namizədi.
-            cls.loose = cls._member(f"tsm_loose_{cls.SCOPE[:1]}", cls.org.roles.get(name="student"))
-            StudentAcademicRecord.objects.create(
-                organization=cls.org,
-                student=cls.loose,
-                program=cls.program,
-                curriculum=cls.curriculum,
-                group=None,
-                admission_year=2025,
-            )
+            # Qrupsuz tələbələr — yeri ixtisas bölməsidir (``program.specialty_unit``): öz kafedra / uzaq fakültə /
+            # bölməsiz ixtisas (2026-11-29: «Qrupu dəyiş» qrupsuz tələbəni də əhatə ilə yoxlayır).
+            cls.loose = cls._loose("own", cls.chair)
+            cls.far_loose = cls._loose("far", cls.far_faculty)
+            cls.bare_loose = cls._loose("bare", None)
+
+    @classmethod
+    def _loose(cls, tag, specialty_unit):
+        from apps.registrar.models import Curriculum, Program
+
+        program = Program.objects.create(
+            organization=cls.org,
+            code=f"TSM{tag.upper()}{cls.ROLE[:3].upper()}{cls.SCOPE[:1].upper()}",
+            name=f"İxtisas {tag}",
+            specialty_unit=specialty_unit,
+        )
+        curriculum = Curriculum.objects.create(organization=cls.org, program=program, admission_year=2025)
+        student = cls._member(f"tsm_{tag}_{cls.ROLE[:8]}_{cls.SCOPE[:1]}", cls.org.roles.get(name="student"))
+        StudentAcademicRecord.objects.create(
+            organization=cls.org,
+            student=student,
+            program=program,
+            curriculum=curriculum,
+            group=None,
+            admission_year=2025,
+        )
+        return student
 
     # ── köməkçilər ──────────────────────────────────────────────────────────
 
@@ -112,13 +129,27 @@ class _MovementBase(SubgroupFixture):
         record = self.record_of(self.host)
         self.assertEqual((record.status, record.group_id), ("enrolled", None))
 
+    def pull_loose(self, student):
+        return self.group_action(
+            action="move_student", id=str(self.group1.pk), record_id=str(self.record_of(student).pk), reason=REASON
+        )
+
     def test_add_groupless_student_to_own_group(self):
         # Bir DB tranzaksiyasında qeyd başına BİR köçürmə (``uniq_group_transfer_record_transaction``) — ayrıca test.
-        added = self.group_action(
-            action="move_student", id=str(self.group1.pk), record_id=str(self.record_of(self.loose).pk), reason=REASON
-        )
+        added = self.pull_loose(self.loose)
+        if self.SCOPE == "group":
+            # Yalnız G1-ə bağlı aktor: kafedra ixtisasının qrupsuz tələbəsi əhatədən kənardır (namizəd siyahısı kimi).
+            self.assertEqual(added.status_code, 404, added.content)
+            self.assertIsNone(self.record_of(self.loose).group_id)
+            return
         self.assert_ok(added)
         self.assertEqual(self.record_of(self.loose).group_id, self.group1.pk)
+
+    def test_groupless_student_outside_scope_cannot_be_pulled_by_id(self):
+        for student in (self.far_loose, self.bare_loose):
+            response = self.pull_loose(student)
+            self.assertEqual(response.status_code, 404, (student.username, response.content))
+            self.assertIsNone(self.record_of(student).group_id)
 
     def test_freeze_expel_graduate_each_with_movement_and_audit(self):
         for kind, status in (
