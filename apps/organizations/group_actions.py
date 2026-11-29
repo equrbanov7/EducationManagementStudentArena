@@ -465,7 +465,7 @@ def _move_student(request, organization, scope):
     Sahib (2026-09-07/08): qrupu dəyişərkən sadəcə səbəb yazılsın. Rəsmi əmrli
     hərəkət («Tələbə reyestri» → köçürmə) ayrıca qalır; burada isə eyni DB-qapılı
     köçürmə xidməti (`transfer_student_group`) çağırılır — jurnal tarixçəsi qorunur.
-    Hər iki qrup (cari və hədəf) aktorun əhatəsində olmalıdır.
+    Hər iki qrup (cari və hədəf) aktorun əhatəsində olmalıdır; qrupsuz tələbə isə ixtisas bölməsi ilə.
     """
     target = _visible_group(organization, scope, request.POST.get("id"))
     if target is None:
@@ -488,6 +488,15 @@ def _move_student(request, organization, scope):
         return _error(pgettext(_CTX, "Tələbə qeydi tapılmadı."), status=404, code="not_found", field="record_id")
     if record.group_id and _visible_group(organization, scope, str(record.group_id), include_archived=True) is None:
         return _error(pgettext(_CTX, "Tələbənin cari qrupu sizin əhatənizdə deyil."), status=404, code="not_found")
+    # Qrupsuz tələbənin yeri ixtisas bölməsidir (2026-11-29): əvvəl yalnız hədəf qrup yoxlanırdı — qrup idarəçisi
+    # istənilən qrupsuz tələbəni id ilə çəkə bilirdi. Namizəd əhatəsi «Tələbə əlavə et» ilə eynidir (universitet
+    # əhatəli kafedra genişlənir); əcnəbi qrupuna isə köçürmə yalnız öz əhatəsindən (sahib 2026-11-25).
+    if not record.group_id:
+        from .group_kind import is_foreign
+
+        record_scope = scope if is_foreign(target) else candidate_scope(organization, scope, target)
+        if not StudentAcademicRecord.objects.filter(pk=record.pk).filter(student_record_scope_q(record_scope)).exists():
+            return _error(pgettext(_CTX, "Tələbə qeydi tapılmadı."), status=404, code="not_found", field="record_id")
     if str(record.group_id or "") == str(target.pk):
         return _error(pgettext(_CTX, "Tələbə onsuz da bu qrupdadır."), code="same_group", field="id")
 
