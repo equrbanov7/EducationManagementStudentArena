@@ -1,100 +1,189 @@
-/* static/css/pagination.css */
+/* ═══════════════════════════════════════════════════════════════════════════
+   static/css/pagination.css — saytın VAHİD səhifələmə komponenti (.ems-pager)
 
-.pagination-wrapper {
+   Sahib 2026-11-29: «pagination saytın dizaynına uyğun deyil — bütün sayt üçün
+   bir komponent». Markup: templates/partials/_pagination.html (server) və
+   static/js/ems_pager.js (JS-lə qurulan cədvəllər) — İKİSİ EYNİ class-ları verir.
+
+     [134 nəticədən 1–10]            [‹ Əvvəlki] 1 … 4 [5] 6 … 27 [Növbəti ›]
+
+   Rənglər/ölçülər yalnız design-tokens.css-dən. Bootstrap-ın .pagination /
+   .page-link class-ları QƏSDƏN istifadə olunmur (bootstrap.min.css onları
+   başqa cür rəngləyir). Dar ekranda yalnız ilk/son/cari səhifə qalır.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ems-pager {
     display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    margin-top: 50px;
-    margin-bottom: 30px;
-}
-
-.pagination {
     flex-wrap: wrap;
-    display: flex;
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    gap: 8px;
     align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    width: 100%;
+    margin: 20px 0 8px;
+    font-variant-numeric: tabular-nums;
 }
 
-/* Düymələrin ümumi görünüşü */
-.page-link {
+.ems-pager--bare,
+.ems-pager--center {
+    justify-content: center;
+}
+
+.ems-pager__summary {
+    margin: 0;
+    color: var(--ems-neutral-500);
+    font-size: var(--ems-fs-base);
+    font-weight: 500;
+}
+
+.ems-pager__list {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ems-pager__list > li {
+    margin: 0;
+    list-style: none;
+}
+
+.ems-pager__page,
+.ems-pager__btn {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 40px; /* Kvadrat formalı */
-    height: 40px;
-    padding: 0 12px;
-    font-size: 15px;
+    gap: 8px;
+    min-width: var(--ems-h-xs);
+    height: var(--ems-h-xs);
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: var(--ems-r-lg);
+    background: transparent;
+    color: var(--ems-neutral-700);
+    font-size: var(--ems-fs-md);
     font-weight: 600;
-    color: #4b5563; /* Tünd boz */
-    background-color: var(--ems-neutral-0);
-    border: 1px solid var(--ems-gray-200);
-    border-radius: 8px;
+    line-height: 1;
     text-decoration: none;
-    transition: all 0.2s ease-in-out;
     cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease,
+        box-shadow 0.15s ease;
 }
 
-.pagination li {
-    list-style: none;
+.ems-pager__btn {
+    padding: 0 12px;
+    border-color: var(--ems-neutral-200);
+    background: var(--ems-bg);
+    box-shadow: var(--ems-sh-card);
 }
 
-/* Hover effekti */
-.page-link:hover:not(.active):not(.disabled) {
-    background-color: var(--ems-primary-50); /* Açıq mavi */
-    color: var(--ems-primary-600); /* Əsas mavi */
+.ems-pager__btn i {
+    font-size: 11px;
+}
+
+a.ems-pager__page:hover,
+a.ems-pager__btn:hover {
+    border-color: var(--ems-primary-200);
+    background: var(--ems-primary-50);
+    color: var(--ems-primary-700);
+    text-decoration: none;
+}
+
+a.ems-pager__page:focus-visible,
+a.ems-pager__btn:focus-visible,
+button.ems-pager__page:focus-visible,
+button.ems-pager__btn:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 3px var(--ems-primary-200);
+}
+
+.ems-pager__page.is-current {
     border-color: var(--ems-primary-600);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-}
-
-/* Aktiv (Seçili) Səhifə */
-.page-link.active {
-    background-color: var(--ems-primary-600);
+    background: var(--ems-primary-600);
     color: var(--ems-neutral-0);
-    border-color: var(--ems-primary-600);
-    box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
-    pointer-events: none; /* Aktiv səhifəyə təkrar kliklənməsin */
+    box-shadow: var(--ems-sh-nav-active);
+    cursor: default;
 }
 
-/* Geri/İrəli düymələri üçün xüsusi */
-.prev-next {
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    gap: 8px; /* İkonla yazı arası məsafə */
-    padding: 0 18px; /* Daha geniş olsun */
-}
-
-/* Deaktiv düymə (Məs: 1-ci səhifədə 'Geri' işləməsin) */
-.page-link.disabled {
-    background-color: #f9fafb;
-    color: #d1d5db;
-    border-color: #f3f4f6;
+.ems-pager__btn[aria-disabled="true"],
+.ems-pager__btn:disabled {
+    border-color: var(--ems-neutral-100);
+    background: var(--ems-neutral-50);
+    color: var(--ems-neutral-400);
+    box-shadow: none;
     cursor: not-allowed;
+}
+
+.ems-pager__gap {
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-width: 20px;
+    height: var(--ems-h-xs);
+    padding-bottom: 8px;
+    color: var(--ems-neutral-500);
+    font-weight: 700;
+    letter-spacing: 1px;
+    user-select: none;
+}
+
+/* JS-lə qurulan pager (EMSPager) <button> verir — brauzer üslubunu sıfırla. */
+button.ems-pager__page,
+button.ems-pager__btn {
+    font-family: inherit;
+}
+
+/* Yüklənmə zamanı (cədvəl dəyişənə qədər) təkrar klik olmasın. */
+.ems-pager[aria-busy="true"] {
+    opacity: 0.6;
     pointer-events: none;
 }
 
-/* Mobil uyğunluq */
-@media (max-width: 600px) {
-    .pagination-wrapper {
-        margin-top: 36px;
-        margin-bottom: 20px;
+@media (prefers-reduced-motion: reduce) {
+    .ems-pager__page,
+    .ems-pager__btn {
+        transition: none;
+    }
+}
+
+/* ── Dar ekran: etiketsiz oxlar, yalnız ilk/son/cari səhifə ─────────────── */
+@media (max-width: 640px) {
+    .ems-pager {
+        justify-content: center;
+        margin-top: 16px;
     }
 
-    .pagination {
-        gap: 6px;
+    .ems-pager__summary {
+        width: 100%;
+        text-align: center;
     }
 
-    .page-link {
-        min-width: 35px;
-        height: 35px;
-        font-size: 14px;
-        padding: 0 8px;
+    .ems-pager__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
     }
-    .prev-next span {
-        display: none; /* Mobildə "Geri/İrəli" yazısını gizlət, ancaq ikon qalsın */
+
+    .ems-pager__btn {
+        min-width: 40px;
+        height: 40px;
+        padding: 0;
+    }
+
+    .ems-pager__page {
+        min-width: 40px;
+        height: 40px;
+    }
+
+    .ems-pager__item:not(.is-edge) {
+        display: none;
     }
 }

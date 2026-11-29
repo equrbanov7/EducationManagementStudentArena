@@ -20,7 +20,6 @@
     font-size: 12.5px;
 }
 
-.jd2-lwnav__btn,
 .jd2-lwnav__all {
     display: inline-flex;
     align-items: center;
@@ -34,14 +33,13 @@
     text-decoration: none;
 }
 
-.jd2-lwnav__btn:hover,
 .jd2-lwnav__all:hover {
     background: var(--ems-primary-50);
 }
 
-.jd2-lwnav__btn.is-disabled {
-    color: var(--ems-neutral-400);
-    border-color: var(--ems-neutral-200);
+/* «Əvvəlki / Sonrakı dərslər» — vahid pager düyməsi (.ems-pager__btn, static/css/pagination.css);
+   sərhəddə link `aria-disabled` olur — kliklənməsin. */
+.jd2-lwnav .ems-pager__btn[aria-disabled="true"] {
     pointer-events: none;
 }
 

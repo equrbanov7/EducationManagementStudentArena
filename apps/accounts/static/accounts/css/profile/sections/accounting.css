@@ -92,20 +92,6 @@
     background: var(--ems-primary-50);
 }
 
-.ac-pager {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: var(--ems-sp-4);
-    margin-top: var(--ems-sp-3);
-}
-
-.ac-pager__info {
-    color: var(--ems-text-muted);
-    font-size: var(--ems-fs-sm);
-}
-
 /* ── Drill-down ─────────────────────────────────────────────────────────── */
 .ac-back {
     align-self: flex-start;

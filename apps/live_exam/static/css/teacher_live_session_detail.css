@@ -84,13 +84,11 @@
 .sd-bar__fill--red{background:linear-gradient(90deg,#f87171,var(--ems-danger))}
 .sd-bar__text{font-weight:700;min-width:44px;font-size:.84rem}
 
-/* ═══════════════════════ Pagination ═══════════════════════ */
-.sd-pagination{display:flex;align-items:center;justify-content:center;gap:6px;padding:14px 22px;border-top:1px solid #f3f4f6}
-.sd-pagination button{padding:6px 12px;border:1px solid #d1d5db;border-radius:8px;background:var(--ems-neutral-0);font-size:.82rem;font-weight:600;color:#374151;cursor:pointer;transition:all .15s}
-.sd-pagination button:hover:not(:disabled){background:#f0f9ff;border-color:#1a56db;color:#1a56db}
-.sd-pagination button:disabled{opacity:.4;cursor:default}
-.sd-pagination button.is-active{background:#1a56db;border-color:#1a56db;color:var(--ems-neutral-0)}
-.sd-pagination__info{font-size:.8rem;color:var(--ems-gray-500);margin:0 8px}
+/* ═══════════════════════ Pagination ═══════════════════════
+   Vahid .ems-pager (EMSPager) — panel altlığı kimi boşluq + üst xətt. */
+.sd-pagination{padding:0 22px 14px;border-top:1px solid #f3f4f6}
+.sd-pagination:empty{display:none}
+.sd-pagination .ems-pager{margin:14px 0 0}
 
 /* ═══════════════════════ Responsive ═══════════════════════ */
 @media(max-width:768px){

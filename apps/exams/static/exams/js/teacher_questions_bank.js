@@ -159,7 +159,7 @@
 
     // Tam səhifə keçidi (canlı rejim yoxdursa): yeni səhifə yuxarıdan açılsın.
     root.addEventListener("click", function (event) {
-      if (liveApi() || !closest(event.target, ".pagination-wrapper .page-link[href]")) return;
+      if (liveApi() || !closest(event.target, "[data-ems-pager] a[href]")) return;
       try { window.sessionStorage.setItem(SCROLL_FLAG, "1"); } catch (e) { /* storage bağlıdır */ }
     });
     try {

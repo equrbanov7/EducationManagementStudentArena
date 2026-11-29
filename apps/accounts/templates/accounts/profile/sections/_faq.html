@@ -22,8 +22,10 @@
             <label for="faq-query">{% translate "Hansı əməliyyatı etmək istəyirsiniz?" %}</label>
             <div class="ems-faq-search__row">
                 <span class="ems-faq-search__field"><i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-                <input type="search" id="faq-query" name="faq_q" maxlength="120" value="{{ faq.query }}" autocomplete="off"
-                       placeholder="{% translate 'Məsələn, şifrəmi necə dəyişim?' %}" aria-controls="faq-results"></span>
+                <input type="search" id="faq-query" name="faq_q" maxlength="120" value="{{ faq.query }}" autocomplete="off" enterkeyhint="search"
+                       placeholder="{% translate 'Məsələn, şifrəmi necə dəyişim?' %}" aria-controls="faq-results">
+                <span class="ems-faq-search__spinner" aria-hidden="true"></span>
+                <button type="button" class="ems-faq-search__clear" data-faq-clear aria-label="{% translate 'Axtarışı təmizlə' %}" title="{% translate 'Axtarışı təmizlə' %}"{% if not faq.query %} hidden{% endif %}><i class="fas fa-xmark" aria-hidden="true"></i></button></span>
                 <button type="submit" class="ems-btn ems-btn--primary">{% translate "Axtar" %}</button>
             </div>
         </form>

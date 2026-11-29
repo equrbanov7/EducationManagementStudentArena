@@ -16,6 +16,8 @@ const SCRIPT = fs.readFileSync(
     path.join(ROOT, "apps/accounts/static/accounts/js/profile/journal_hygiene_render.js"),
     "utf8"
 );
+// Səhifələmə saytın vahid pager-i ilə qurulur (base.html onu hər səhifəyə verir).
+const PAGER = fs.readFileSync(path.join(ROOT, "static/js/ems_pager.js"), "utf8");
 
 const I18N = {
     has_data: "Məlumat var",
@@ -49,6 +51,7 @@ function load() {
         runScripts: "outside-only",
         url: "http://localhost/profil/",
     });
+    dom.window.eval(PAGER);
     dom.window.eval(SCRIPT);
     return dom.window;
 }
@@ -158,11 +161,21 @@ test("önizləmə xülasəsi və səhifələmə", () => {
     assert.ok(box.textContent.includes("JH-1 · JH-101 · Payız — 2 sətir"));
     assert.ok(box.textContent.includes("və daha 13 jurnal"));
 
-    R.pager(box, { total: 120, page: 2, num_pages: 3, has_previous: true, has_next: true }, I18N);
-    const buttons = box.querySelectorAll("[data-jh-page]");
-    assert.equal(buttons[0].getAttribute("data-jh-page"), "1");
-    assert.equal(buttons[1].getAttribute("data-jh-page"), "3");
-    assert.ok(box.textContent.includes("Səhifə 2 / 3 · 120 sətir"));
+    const picked = [];
+    const results = Array.from({ length: 50 }, (_, i) => ({ id: String(i) }));
+    R.pager(box, { total: 120, page: 2, num_pages: 3, results, has_previous: true, has_next: true }, I18N, (n) => picked.push(n));
+    const nav = box.querySelector("nav.ems-pager[data-ems-pager]");
+    assert.ok(nav, "vahid pager markup-ı");
+    assert.equal(box.querySelector('[aria-current="page"]').textContent, "2");
+    assert.ok(box.textContent.includes("120 nəticədən 51–100"));
+    const steps = box.querySelectorAll(".ems-pager__btn");
+    assert.equal(steps[0].getAttribute("data-ems-page"), "1");
+    assert.equal(steps[1].getAttribute("data-ems-page"), "3");
+    box.querySelector('.ems-pager__page[data-ems-page="3"]').click();
+    assert.deepEqual(picked, [3]);
+    R.pager(box, { total: 120, page: 3, num_pages: 3, results: results.slice(0, 20) }, I18N, () => {});
+    assert.ok(box.textContent.includes("120 nəticədən 101–120"));
+    assert.equal(box.querySelectorAll(".ems-pager__btn")[1].disabled, true);
     R.pager(box, { total: 0 }, I18N);
     assert.equal(box.textContent, "");
 });

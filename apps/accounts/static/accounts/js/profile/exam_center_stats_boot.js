@@ -96,13 +96,10 @@
         '<td>'+esc(r.type||"—")+'</td><td>'+esc(r.score||"—")+'</td><td class="ecs-pct">'+esc(r.percentage||"—")+'</td>'+
         statusCell+'<td>'+esc(r.date)+'</td><td>'+view+'</td></tr>';
     }).join("");
+    // Saytın vahid pager-i (EMSPager, static/js/ems_pager.js) — dinləyici konteynerə bir dəfə bağlanır.
     var pg = data.pagination;
-    pager.innerHTML = '<button class="js-ecs-prev"'+(pg.has_prev?"":" disabled")+'>'+T.prev+'</button>'+
-      '<span>'+T.page+' '+pg.page+' '+T.of+' '+pg.num_pages+' · '+pg.count+'</span>'+
-      '<button class="js-ecs-next"'+(pg.has_next?"":" disabled")+'>'+T.next+'</button>';
-    var pv=pager.querySelector(".js-ecs-prev"), nx=pager.querySelector(".js-ecs-next");
-    if(pv) pv.addEventListener("click", function(){ if(pg.has_prev){ page=pg.page-1; load(); } });
-    if(nx) nx.addEventListener("click", function(){ if(pg.has_next){ page=pg.page+1; load(); } });
+    window.EMSPager.render(pager, { page:pg.page, pages:pg.num_pages, total:pg.count, first:pg.start, last:pg.end,
+      onPage:function(n){ page=n; load(); } });
   }
   function skeletonRows(){
     var tr=""; for(var i=0;i<8;i++){ tr+='<tr>'; for(var c=0;c<13;c++){ tr+='<td><div class="ecs-skel"></div></td>'; } tr+='</tr>'; }

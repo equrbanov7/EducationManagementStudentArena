@@ -12,7 +12,7 @@
  * ⚠️ Aşağıdakı sinifləri JS render edir və onlar SAXLANILIR:
  * .lgr-chip*, .lgr-row.is-*, .lgr-student, .lgr-subject, .lgr-muted, .lgr-raw*,
  * .lgr-source, .lgr-live, .lgr-reason*, .lgr-status*, .lgr-empty, .lgr-skel,
- * .lgr-actions, .lgr-btn*, .lgr-pager__label, .lgr-td--actions.
+ * .lgr-actions, .lgr-btn*, .lgr-td--actions (səhifələmə: vahid .ems-pager).
  *
  * ŞİDDƏT RƏNGİ vs DÜZƏLİŞ SARISI — QƏSDƏN AYRIDIR:
  * `correction.css`-dəki SARI YALNIZ «bu xanaya auditli düzəliş yazılıb» deməkdir.
@@ -396,21 +396,9 @@
     color: var(--ems-warning-800);
 }
 
-.lgr-pager {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: var(--ems-sp-4);
-}
-
+/* Səhifələmə: vahid .ems-pager (EMSPager) — konteyner boşdursa yer tutmasın. */
 .lgr-pager:empty {
     display: none;
-}
-
-.lgr-pager__label {
-    color: var(--ems-text-muted);
-    font-size: var(--ems-fs-base);
 }
 
 /* ── Dialoqlar ───────────────────────────────────────────────────────────── */

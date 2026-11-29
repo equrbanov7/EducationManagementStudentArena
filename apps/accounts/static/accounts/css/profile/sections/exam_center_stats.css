@@ -7,7 +7,7 @@
    exam_center_stats_charts.js) BU sinifləri özü render edir və onlar
    SAXLANILIR: .ecs-card/.ecs-card__n/.ecs-card__l, .ecs-state, .ecs-skel,
    .ecs-clip, .ecs-uname, .ecs-pct, .ecs-view, .ecs-arrow, .ecs-row--removed,
-   .ecs-status-removed, .ecs-removed-reason, .ecs-pager > button,
+   .ecs-status-removed, .ecs-removed-reason, .ecs-pager (EMSPager),
    .ecs-ai__{loading,error,text,quota,cached}, .ecs-chartbox__empty.
    Yalnız `--ems-*` tokenlər — hardcode rəng yoxdur.
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -206,41 +206,9 @@
     100% { background-position: 0 0; }
 }
 
-/* ── Səhifələmə (JS render edir: button.js-ecs-prev / span / button.js-ecs-next) */
+/* ── Səhifələmə: vahid .ems-pager (EMSPager, static/js/ems_pager.js) — burada yalnız aralıq. */
 .ecs-pager {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: var(--ems-sp-5);
-    margin: var(--ems-sp-4) 0 var(--ems-sp-8);
-    font-size: var(--ems-fs-base);
-    color: var(--ems-text-muted);
-}
-
-.ecs-pager:empty {
-    display: none;
-}
-
-.ecs-pager button {
-    min-height: 32px;
-    padding: 0 12px;
-    border: 1px solid var(--ems-neutral-300);
-    border-radius: var(--ems-r-md);
-    background: var(--ems-bg);
-    color: var(--ems-neutral-700);
-    font-size: var(--ems-fs-base);
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.ecs-pager button:hover:not(:disabled) {
-    background: var(--ems-bg-subtle);
-}
-
-.ecs-pager button:disabled {
-    opacity: 0.45;
-    cursor: default;
+    margin-bottom: var(--ems-sp-8);
 }
 
 /* ── Qrafiklər ────────────────────────────────────────────────────────────── */

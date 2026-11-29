@@ -81,7 +81,8 @@
     border-left: 3px solid var(--ems-primary-500);
 }
 
-.ese-changes .pagination-wrapper {
+.ese-changes .ems-pager {
+    margin: 0;
     padding: var(--ems-sp-4) 18px;
 }
 

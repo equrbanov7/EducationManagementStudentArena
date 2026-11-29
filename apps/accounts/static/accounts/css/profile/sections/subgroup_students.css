@@ -67,8 +67,6 @@ a.sst-strong:hover { text-decoration: underline; }
 .sst-doc__waived { display: inline-block; padding: 2px 8px; border-radius: 8px; background: var(--ems-warning-bg); color: var(--ems-warning-800); font-weight: 700; font-size: 11.5px; }
 .sst-doc__none { display: inline-block; padding: 2px 8px; border-radius: 8px; background: var(--ems-danger-bg); color: var(--ems-danger-700); font-weight: 700; font-size: 11.5px; }
 
-.sst-pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
-.sst-pager__info { font-size: 12.5px; color: var(--ems-neutral-600); font-weight: 600; }
 .sst-muted:empty { display: none; }
 
 /* Əlavə modalı */

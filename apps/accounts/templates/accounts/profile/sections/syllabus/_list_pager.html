@@ -1,18 +1,13 @@
-{% load i18n %}
-{% comment %}Səhifələmə — server tərəfli (`?page=`); JS eyni fraqment endpoint-ini çağırır.{% endcomment %}
-<nav class="syl-pager" aria-label="{% trans 'Səhifələmə' context 'accounts.syllabus' %}">
-  <span class="syl-pager__text">
-    {% blocktrans context "accounts.syllabus" with total=page.total start=page.start end=page.end %}{{ total }} qeyddən {{ start }}–{{ end }} göstərilir{% endblocktrans %}
-  </span>
-  <div class="syl-pager__buttons">
-    <button type="button" class="syl-btn syl-btn--secondary syl-btn--sm"
-            data-syl-page="{{ page.number|add:'-1' }}" {% if not page.has_prev %}disabled{% endif %}>{% trans "Əvvəlki" context "accounts.syllabus" %}</button>
-    {% for number in page.numbers %}
-    <button type="button" class="syl-pager__num{% if number == page.number %} is-on{% endif %}"
-            data-syl-page="{{ number }}"
-            {% if number == page.number %}aria-current="page"{% endif %}>{{ number }}</button>
-    {% endfor %}
-    <button type="button" class="syl-btn syl-btn--secondary syl-btn--sm"
-            data-syl-page="{{ page.number|add:'1' }}" {% if not page.has_next %}disabled{% endif %}>{% trans "Növbəti" context "accounts.syllabus" %}</button>
-  </div>
+{% load i18n ems_pagination %}
+{% comment %}Səhifələmə — server tərəfli (`?page=`); JS (`[data-syl-page]`, syllabus_list.js / syllabus_review.js)
+eyni fraqment endpoint-ini çağırır. Markup saytın VAHİD pager-idir (`.ems-pager`, static/css/pagination.css);
+düymə olduğu üçün `pagination.js` toxunmur. Bir səhifədə yalnız say sətri qalır.{% endcomment %}
+<nav class="ems-pager{% if page.count <= 1 %} ems-pager--center{% endif %}" data-ems-pager aria-label="{% trans 'Səhifələmə' context 'accounts.syllabus' %}">
+  <p class="ems-pager__summary">{% blocktrans context "accounts.syllabus" with total=page.total start=page.start end=page.end %}{{ total }} qeyddən {{ start }}–{{ end }} göstərilir{% endblocktrans %}</p>
+  {% if page.count > 1 %}{% ems_page_items page.page_obj as syl_pager_items %}
+  <ul class="ems-pager__list">
+    <li class="ems-pager__step"><button type="button" class="ems-pager__btn" data-syl-page="{{ page.number|add:'-1' }}" aria-label="{% trans 'Əvvəlki səhifə' context 'partials.pagination' %}"{% if not page.has_prev %} disabled{% endif %}><i class="fas fa-chevron-left" aria-hidden="true"></i><span class="ems-pager__label">{% trans "action_prev" context "partials.pagination" %}</span></button></li>
+    {% for item in syl_pager_items %}{% if item.gap %}<li class="ems-pager__gap" aria-hidden="true">…</li>{% elif item.current %}<li class="ems-pager__item is-edge"><span class="ems-pager__page is-current" aria-current="page">{{ item.number }}</span></li>{% else %}<li class="ems-pager__item{% if item.edge %} is-edge{% endif %}"><button type="button" class="ems-pager__page" data-syl-page="{{ item.number }}" aria-label="{% blocktrans trimmed context 'partials.pagination' with number=item.number %}Səhifə {{ number }}{% endblocktrans %}">{{ item.number }}</button></li>{% endif %}{% endfor %}
+    <li class="ems-pager__step"><button type="button" class="ems-pager__btn" data-syl-page="{{ page.number|add:'1' }}" aria-label="{% trans 'Növbəti səhifə' context 'partials.pagination' %}"{% if not page.has_next %} disabled{% endif %}><span class="ems-pager__label">{% trans "action_next" context "partials.pagination" %}</span><i class="fas fa-chevron-right" aria-hidden="true"></i></button></li>
+  </ul>{% endif %}
 </nav>

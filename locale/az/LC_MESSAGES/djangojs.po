@@ -4040,3 +4040,33 @@ msgstr "Sətirlər yüklənir…"
 
 msgid "Tapşırıq sətri"
 msgstr "Tapşırıq sətri"
+
+msgctxt "partials.pagination"
+msgid "action_prev"
+msgstr "Əvvəlki"
+
+msgctxt "partials.pagination"
+msgid "action_next"
+msgstr "Növbəti"
+
+msgctxt "partials.pagination"
+msgid "Səhifələmə"
+msgstr "Səhifələmə"
+
+msgctxt "partials.pagination"
+msgid "Əvvəlki səhifə"
+msgstr "Əvvəlki səhifə"
+
+msgctxt "partials.pagination"
+msgid "Növbəti səhifə"
+msgstr "Növbəti səhifə"
+
+#, python-format
+msgctxt "partials.pagination"
+msgid "Səhifə %(number)s"
+msgstr "Səhifə %(number)s"
+
+#, python-format
+msgctxt "partials.pagination"
+msgid "%(total)s nəticədən %(first)s–%(last)s"
+msgstr "%(total)s nəticədən %(first)s–%(last)s"

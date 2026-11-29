@@ -254,20 +254,7 @@
 .ann-deadline--today { border-color: var(--ems-danger-bd); background: var(--ems-danger-bg); color: var(--ems-danger-700); }
 .ann-deadline--overdue { border-color: var(--ems-neutral-300); background: var(--ems-neutral-100); color: var(--ems-neutral-500); text-decoration: line-through; }
 
-/* ── Səhifələmə, boş/xəta, skeleton ───────────────────────────────────── */
-.ann-pager {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--ems-sp-4, 12px);
-    margin-top: var(--ems-sp-3, 10px);
-}
-
-.ann-pager__info {
-    font-size: var(--ems-fs-base, 13px);
-    color: var(--ems-neutral-600);
-}
-
+/* ── Boş/xəta, skeleton (səhifələmə: vahid .ems-pager) ─────────────────── */
 .ann-empty {
     padding: var(--ems-sp-8, 32px) var(--ems-sp-4, 12px);
 }
@@ -563,7 +550,6 @@ p.ann-ack { flex-direction: row; align-items: center; gap: 8px; margin: 0; font-
 
 .ann-toggle { min-height: 40px; padding: 6px 14px; }
 .ann-back { min-height: 40px; }
-.ann-pager .ems-btn { min-height: 40px; }
 .ann-deadline-box > div { min-width: 0; }
 
 @media (max-width: 640px) {
@@ -578,9 +564,6 @@ p.ann-ack { flex-direction: row; align-items: center; gap: 8px; margin: 0; font-
     .ann-filters__search,
     .ann-filters__select { flex-basis: 100%; }
     .ann-toggle { flex: 1 1 auto; justify-content: center; }
-    .ann-pager { gap: 8px; }
-    .ann-pager .ems-btn { flex: 1 1 0; }
-    .ann-pager__info { flex: 0 0 auto; }
     .ann-files__list > li { flex: 1 1 100%; }
     .ann-file { display: flex; }
     .ann-file__name { flex: 1 1 auto; max-width: none; }

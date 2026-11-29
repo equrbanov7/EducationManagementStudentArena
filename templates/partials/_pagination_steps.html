@@ -1,0 +1,22 @@
+{% load i18n %}{% comment %}
+VAHİD səhifələmə komponentinin (templates/partials/_pagination.html) «Əvvəlki / Növbəti» variantı —
+EYNİ `.ems-pager` markup-ı və üslubu (static/css/pagination.css), sadəcə nömrə sırası yoxdur.
+Linkləri Python-da hazırlanan (prev_url / next_url) və ya düymələri bölmə JS-inin tutduğu
+(`data-*-page`) pager-lər üçündür; Django `Page` + sorğu sətri varsa `_pagination.html` işlədin.
+
+Parametrlər (biri: link rejimi VƏ YA düymə rejimi):
+  steps_prev_url, steps_next_url — link rejimi: hazır URL (boş → deaktiv düymə)
+  steps_attr, steps_page, steps_pages — düymə rejimi: `<button type="button" {{ steps_attr }}="N">`
+                                       (N = cari ± 1; sərhəddə `disabled`)
+  steps_summary — hazır (tərcümə olunmuş) mətn, məs. «Səhifə 2 / 5»; boşdursa pager mərkəzlənir
+  steps_label   — nav aria-label (default «Səhifələmə»)
+  pager_class   — kök elementə əlavə class
+{% endcomment %}{% if steps_prev_url or steps_next_url or steps_pages > 1 %}
+<nav class="ems-pager{% if pager_class %} {{ pager_class }}{% endif %}{% if not steps_summary %} ems-pager--bare{% endif %}" data-ems-pager aria-label="{% if steps_label %}{{ steps_label }}{% else %}{% translate 'Səhifələmə' context 'partials.pagination' %}{% endif %}">
+    {% if steps_summary %}<p class="ems-pager__summary">{{ steps_summary }}</p>{% endif %}
+    <ul class="ems-pager__list">
+        <li class="ems-pager__step">{% if steps_attr %}<button type="button" class="ems-pager__btn" {{ steps_attr }}="{{ steps_page|add:'-1' }}" aria-label="{% translate 'Əvvəlki səhifə' context 'partials.pagination' %}"{% if not steps_page > 1 %} disabled{% endif %}><i class="fas fa-chevron-left" aria-hidden="true"></i><span class="ems-pager__label">{% translate "action_prev" context "partials.pagination" %}</span></button>{% elif steps_prev_url %}<a class="ems-pager__btn" href="{{ steps_prev_url }}" rel="prev" aria-label="{% translate 'Əvvəlki səhifə' context 'partials.pagination' %}"><i class="fas fa-chevron-left" aria-hidden="true"></i><span class="ems-pager__label">{% translate "action_prev" context "partials.pagination" %}</span></a>{% else %}<span class="ems-pager__btn" aria-disabled="true"><i class="fas fa-chevron-left" aria-hidden="true"></i><span class="ems-pager__label">{% translate "action_prev" context "partials.pagination" %}</span></span>{% endif %}</li>
+        <li class="ems-pager__step">{% if steps_attr %}<button type="button" class="ems-pager__btn" {{ steps_attr }}="{{ steps_page|add:'1' }}" aria-label="{% translate 'Növbəti səhifə' context 'partials.pagination' %}"{% if not steps_page < steps_pages %} disabled{% endif %}><span class="ems-pager__label">{% translate "action_next" context "partials.pagination" %}</span><i class="fas fa-chevron-right" aria-hidden="true"></i></button>{% elif steps_next_url %}<a class="ems-pager__btn" href="{{ steps_next_url }}" rel="next" aria-label="{% translate 'Növbəti səhifə' context 'partials.pagination' %}"><span class="ems-pager__label">{% translate "action_next" context "partials.pagination" %}</span><i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% else %}<span class="ems-pager__btn" aria-disabled="true"><span class="ems-pager__label">{% translate "action_next" context "partials.pagination" %}</span><i class="fas fa-chevron-right" aria-hidden="true"></i></span>{% endif %}</li>
+    </ul>
+</nav>
+{% endif %}

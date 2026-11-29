@@ -312,13 +312,6 @@
     background: var(--ems-danger-bg);
 }
 
-.rt-pager {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--ems-sp-3);
-}
-
 .rt-tabs { overflow-x: auto; }
 
 /* ── «İmtahan şansı ver»: səbəb və tələbə seçimi (accounts/exam_chance) ── */

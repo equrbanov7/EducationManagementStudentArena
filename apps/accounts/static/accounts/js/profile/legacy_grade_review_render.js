@@ -127,29 +127,28 @@
         }
     }
 
+    /* Səhifələmə — saytın VAHİD pager-i (window.EMSPager, static/js/ems_pager.js; sahib 2026-11-29).
+       «a–b» aralığı cavabdakı sətir sayından çıxarılır (son səhifədən başqa hər səhifə tam doludur). */
     function pager(host, data, labels, onGo) {
         if (!host) {
             return;
         }
-        host.innerHTML = "";
-        if (!data || !data.num_pages || data.num_pages <= 1) {
+        if (!data || !data.num_pages || data.num_pages <= 1 || !window.EMSPager) {
+            host.innerHTML = "";
             return;
         }
-        var prev = el("button", "lgr-btn lgr-btn--ghost", labels.prev);
-        prev.type = "button";
-        prev.disabled = !data.has_previous;
-        prev.addEventListener("click", function () {
-            onGo(data.page - 1);
+        var count = (data.results || []).length;
+        var first = data.page >= data.num_pages
+            ? Math.max(1, data.total - count + 1)
+            : (data.page - 1) * count + 1;
+        window.EMSPager.render(host, {
+            page: data.page,
+            pages: data.num_pages,
+            total: data.total,
+            first: first,
+            last: first + Math.max(0, count - 1),
+            onPage: onGo,
         });
-        var next = el("button", "lgr-btn lgr-btn--ghost", labels.next);
-        next.type = "button";
-        next.disabled = !data.has_next;
-        next.addEventListener("click", function () {
-            onGo(data.page + 1);
-        });
-        host.appendChild(prev);
-        host.appendChild(el("span", "lgr-pager__label", labels.page + " " + data.page + " / " + data.num_pages));
-        host.appendChild(next);
     }
 
     /** Xam bal xanası — dəyərlər OLDUĞU KİMİ (clamp/round yoxdur). */

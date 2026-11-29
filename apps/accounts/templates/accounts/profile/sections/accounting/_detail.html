@@ -34,11 +34,5 @@ YALNIZ OXU, tələbə məlumatı yoxdur. Kontekst: `detail` (services/accounting
 
 <h3 class="ac-h">{% blocktrans trimmed with total=detail.lessons_total context "accounts.accounting" %}Keçirilmiş dərslər · {{ total }}{% endblocktrans %}</h3>
 {% include "accounts/profile/sections/accounting/detail/_lessons.html" with lessons=detail.lessons lessons_total=detail.lessons_total more_url="" %}
-{% if detail.lesson_pages > 1 %}
-<nav class="ac-pager" aria-label="{% trans 'Dərslərin səhifələnməsi' context 'accounts.accounting' %}">
-    {% if detail.lesson_prev_url %}<a class="ems-btn ems-btn--sm" href="{{ detail.lesson_prev_url }}" data-section="accounting"><i class="fas fa-chevron-left" aria-hidden="true"></i> {% trans "Əvvəlki" context "accounts.accounting" %}</a>{% endif %}
-    <span class="ac-pager__info">{% blocktrans trimmed with page=detail.lesson_page pages=detail.lesson_pages context "accounts.accounting" %}Səhifə {{ page }} / {{ pages }}{% endblocktrans %}</span>
-    {% if detail.lesson_next_url %}<a class="ems-btn ems-btn--sm" href="{{ detail.lesson_next_url }}" data-section="accounting">{% trans "Növbəti" context "accounts.accounting" %} <i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% endif %}
-</nav>
-{% endif %}
+{% include "partials/_pagination.html" with page_obj=detail.lesson_page_obj page_param=detail.lesson_page_param base_url=detail.pager_base_url extra_query=detail.lesson_pagination_query %}
 {% endif %}

@@ -52,13 +52,7 @@ Filtr, KPI və səhifə linkləri paneli yerində yeniləyir (AJAX-safe); yazıl
             </tbody>
         </table>
     </div>
-    {% if hc.page.has_other_pages %}
-    <nav class="ems-rowactions hrc-pager" aria-label="{% trans 'Səhifələmə' context 'hr_contracts' %}">
-        {% if hc.prev_url %}<a class="ems-btn ems-btn--sm" href="{{ hc.prev_url }}" data-section="hr-contracts" aria-label="{% trans 'Əvvəlki səhifə' context 'hr_contracts' %}"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>{% endif %}
-        <span>{{ hc.page.number }} / {{ hc.page.paginator.num_pages }}</span>
-        {% if hc.next_url %}<a class="ems-btn ems-btn--sm" href="{{ hc.next_url }}" data-section="hr-contracts" aria-label="{% trans 'Növbəti səhifə' context 'hr_contracts' %}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% endif %}
-    </nav>
-    {% endif %}
+    {% include "partials/_pagination.html" with page_obj=hc.page page_param=hc.page_param base_url=hc.pager_base_url extra_query=hc.pagination_query %}
     {% else %}
         {% trans "Bu filtrə uyğun müqavilə yoxdur." context "hr_contracts" as hrc_empty %}
         {% if hc.can_manage %}{% trans "«Müqavilə əlavə et» düyməsi ilə ilk müqaviləni qeydə alın." context "hr_contracts" as hrc_empty_body %}{% endif %}

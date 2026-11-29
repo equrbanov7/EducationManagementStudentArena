@@ -49,6 +49,6 @@
 <h2>{% trans "Hadisə jurnalı" %}</h2>
 {% if jw.events %}<div class="jw-table"><table class="table"><thead><tr><th>{% trans "Vaxt" %}</th><th>{% trans "Qeydi yazan" %}</th><th>{% trans "Tələbə" %}</th><th>{% trans "Fənn və dərs tarixi" %}</th><th>{% trans "Dəyişiklik" %}</th></tr></thead><tbody>
 {% for ev in jw.events %}<tr><td>{{ ev.created_at|date:"d.m.Y H:i" }}</td><td>{{ ev.actor_label }}{% if ev.real_actor_label %} ({{ ev.real_actor_label }}){% endif %}</td><td>{{ ev.student_label }}</td><td>{{ ev.offering_label }} · {{ ev.lesson_date|date:"d.m.Y" }}</td><td>{{ ev.get_kind_display }}<br>{{ ev.old_display|default:"—" }} → {{ ev.new_display|default:"—" }}</td></tr>{% endfor %}</tbody></table></div>
-<nav aria-label="{% trans 'Səhifələr' %}">{% if jw.events.has_previous %}<a href="?section=journal-watch&amp;watch_page={{ jw.events.previous_page_number }}">{% trans "Əvvəlki" %}</a>{% endif %} {{ jw.events.number }} / {{ jw.events.paginator.num_pages }} {% if jw.events.has_next %}<a href="?section=journal-watch&amp;watch_page={{ jw.events.next_page_number }}">{% trans "Növbəti" %}</a>{% endif %}</nav>
+{% include "partials/_pagination.html" with page_obj=jw.events page_param="watch_page" extra_query="section=journal-watch" %}
 {% else %}<p>{% trans "Seçilmiş qaydalara uyğun jurnal dəyişikliyi qeydə alınmayıb." %}</p>{% endif %}
 </div><script defer src="{% static 'monitoring/journal_watch.js' %}"></script>{% endif %}</section>

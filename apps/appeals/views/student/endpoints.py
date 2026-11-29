@@ -1,5 +1,7 @@
 """Appeals — tələbə səthi: yaratma + siyahı (F4 rol-skeleti, 2026-07-02)."""
 
+from urllib.parse import urlencode
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -365,11 +367,16 @@ def build_my_appeals_context(request, *, list_action, section=""):
         )
 
     eligible_attempts = _appeal_eligible_attempts(request)
+    normalized_status = status_filter if status_filter in APPEAL_STATUS_VALUES else ""
+    # Vahid səhifələmə (`partials/_pagination.html`): `page` xaric bütün sorğu.
+    pagination_params = {"section": section} if section else {}
+    pagination_params.update(q=search_query, status=normalized_status)
     return {
         "appeal_page_obj": page_obj,
+        "appeal_pagination_query": urlencode(pagination_params),
         "appeal_list": page_obj.object_list,
         "appeal_status_choices": APPEAL_STATUS_CHOICES,
-        "appeal_status_filter": status_filter if status_filter in APPEAL_STATUS_VALUES else "",
+        "appeal_status_filter": normalized_status,
         "appeal_search_query": search_query,
         "appeal_list_action": list_action,
         "appeal_section": section,

@@ -25,6 +25,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from apps.registrar.public import journal_removal_read as removals
+from core.count_page import count_page
 
 from .journal_hygiene.policy import resolve_actor
 
@@ -138,6 +139,11 @@ def build_panel_context(request) -> dict:
         export_url="" if actor.view_as else _export_url(filters),
         prev_url=_section_url(filters.as_params(page=result["page"] - 1)) if result["has_prev"] else "",
         next_url=_section_url(filters.as_params(page=result["page"] + 1)) if result["has_next"] else "",
+        # Vahid səhifələmə (`partials/_pagination.html`): DB-siz Page + səhifəsiz sorğu.
+        page_obj=count_page(result["total"], removals.PAGE_SIZE, result["page"]),
+        page_param=f"{removals.PREFIX}page",
+        pagination_query=urlencode({"section": SECTION, **filters.as_params(page=1)}),
+        pager_base_url=reverse("accounts:profile"),
         **result,
     )
     return panel

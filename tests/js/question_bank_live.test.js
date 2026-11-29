@@ -30,7 +30,7 @@ const BANK_HTML = `
   <div data-qb-live="list">
     <form id="bulkForm" method="post" action="/exams/x/questions-bank/"><input type="hidden" name="bulk_action" value="delete">
       <article class="qb-card" id="qcard-1">köhnə</article></form>
-    <div class="pagination-wrapper"><a class="page-link" id="page2" href="?page=2">2</a></div>
+    <nav class="ems-pager" data-ems-pager><ul class="ems-pager__list"><li class="ems-pager__item"><a class="ems-pager__page" id="page2" href="?page=2">2</a></li></ul></nav>
   </div>
   <div data-qb-live="danger"><span id="dangerCount">731</span></div>
 </div>`;

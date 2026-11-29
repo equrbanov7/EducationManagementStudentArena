@@ -87,13 +87,7 @@ CSS xarici fayldadır və panelin İÇİNDƏDİR.
                 </table>
             </div>
         </div>
-        {% if jr.has_prev or jr.has_next %}
-        <nav class="jrm-pager" aria-label="{% trans 'Səhifələr' context 'accounts.journal_removals' %}">
-            {% if jr.has_prev %}<a class="ems-btn ems-btn--sm" href="{{ jr.prev_url }}" data-section="journal-removals"><i class="fas fa-chevron-left" aria-hidden="true"></i> {% trans "Əvvəlki" context "accounts.journal_removals" %}</a>{% endif %}
-            <span class="jrm-pager__info">{% blocktrans trimmed with page=jr.page last=jr.last_page context "accounts.journal_removals" %}Səhifə {{ page }} / {{ last }}{% endblocktrans %}</span>
-            {% if jr.has_next %}<a class="ems-btn ems-btn--sm" href="{{ jr.next_url }}" data-section="journal-removals">{% trans "Növbəti" context "accounts.journal_removals" %} <i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% endif %}
-        </nav>
-        {% endif %}
+        {% include "partials/_pagination.html" with page_obj=jr.page_obj page_param=jr.page_param base_url=jr.pager_base_url extra_query=jr.pagination_query %}
     {% elif jr.is_filtered %}
         {% trans "Süzgəcə uyğun çıxarılma yoxdur" context "accounts.journal_removals" as st_title %}
         {% trans "Süzgəcləri dəyişin və ya «Sıfırla» basın." context "accounts.journal_removals" as st_body %}

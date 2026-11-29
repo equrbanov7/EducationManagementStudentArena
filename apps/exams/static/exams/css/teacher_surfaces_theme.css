@@ -107,10 +107,6 @@
 .sd-page .sd-bar__fill { background: var(--ems-primary-500); border-radius: var(--ems-r-pill); }
 .sd-page .sd-bar__fill--green { background: var(--ems-success-600); }
 .sd-page .sd-bar__fill--red { background: var(--ems-danger-500); }
-.sd-page .sd-pagination button {
-    min-width: 34px; min-height: 34px; border-radius: var(--ems-r-md); border: 1px solid var(--ems-border); background: var(--ems-bg); color: var(--ems-neutral-700); font-weight: 700;
-}
-.sd-page .sd-pagination button.is-active { background: var(--ems-primary-600); border-color: var(--ems-primary-600); color: var(--ems-neutral-0); }
 
 /* ───────────────── boş vəziyyət ───────────────── */
 .lr-page .lr-empty { border-style: dashed; border-color: var(--ems-neutral-300); background: var(--ems-bg-subtle); color: var(--ems-text-muted); padding: 40px 20px; text-align: center; }

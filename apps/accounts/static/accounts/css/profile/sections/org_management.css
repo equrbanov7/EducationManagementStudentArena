@@ -345,7 +345,8 @@
     padding: 0.4rem 0.55rem;
 }
 
-.org-management .pagination-wrapper {
+.org-management .ems-pager {
+    width: auto;
     margin: 1rem;
 }
 

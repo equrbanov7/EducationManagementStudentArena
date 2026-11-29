@@ -352,20 +352,7 @@ th[aria-sort="descending"] .people__th-sort-icon::after {
     color: var(--ems-text-muted, #5b6472);
 }
 
-.people__pager {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-}
-
 .people__pager[hidden] {
     display: none;
-}
-
-.people__pager-info {
-    font-size: 0.86rem;
-    color: var(--ems-text-muted, #5b6472);
-    font-weight: 600;
 }
 

@@ -263,53 +263,9 @@
     display: none;
 }
 
-.tes-pagination {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding-top: var(--ems-sp-5);
-}
-
+/* Səhifələmə: vahid .ems-pager (EMSPager) — konteyner boşdursa yer tutmasın. */
 .tes-pagination:empty {
     display: none;
-}
-
-.tes-pagination button {
-    min-width: 36px;
-    height: 36px;
-    padding: 0 10px;
-    border: 1px solid var(--ems-neutral-300);
-    border-radius: var(--ems-r-md);
-    background: var(--ems-bg);
-    color: var(--ems-neutral-700);
-    font: inherit;
-    font-size: var(--ems-fs-sm);
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.tes-pagination button:hover:not(:disabled) {
-    border-color: var(--ems-primary-300);
-    color: var(--ems-primary-700);
-}
-
-.tes-pagination button:disabled {
-    opacity: 0.45;
-    cursor: default;
-}
-
-.tes-pagination button[aria-current="page"] {
-    border-color: var(--ems-primary-600);
-    background: var(--ems-primary-600);
-    color: var(--ems-neutral-0);
-}
-
-.tes-pagination__info {
-    margin: 0 6px;
-    font-size: var(--ems-fs-sm);
-    color: var(--ems-text-muted);
 }
 
 /* ── AI xülasəsi ──────────────────────────────────────────────────────── */

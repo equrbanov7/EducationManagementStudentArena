@@ -4063,3 +4063,33 @@ msgstr "Loading rows…"
 
 msgid "Tapşırıq sətri"
 msgstr "Assignment row"
+
+msgctxt "partials.pagination"
+msgid "action_prev"
+msgstr "Previous"
+
+msgctxt "partials.pagination"
+msgid "action_next"
+msgstr "Next"
+
+msgctxt "partials.pagination"
+msgid "Səhifələmə"
+msgstr "Pagination"
+
+msgctxt "partials.pagination"
+msgid "Əvvəlki səhifə"
+msgstr "Previous page"
+
+msgctxt "partials.pagination"
+msgid "Növbəti səhifə"
+msgstr "Next page"
+
+#, python-format
+msgctxt "partials.pagination"
+msgid "Səhifə %(number)s"
+msgstr "Page %(number)s"
+
+#, python-format
+msgctxt "partials.pagination"
+msgid "%(total)s nəticədən %(first)s–%(last)s"
+msgstr "%(first)s–%(last)s of %(total)s"

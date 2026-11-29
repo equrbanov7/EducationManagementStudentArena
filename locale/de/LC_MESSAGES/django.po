@@ -124851,3 +124851,29 @@ msgstr "Anleitungen für diesen Bereich"
 msgctxt "labs.science_room"
 msgid "Sxemi böyüt"
 msgstr "Diagramm vergrößern"
+
+msgctxt "partials.pagination"
+msgid "Səhifələmə"
+msgstr "Seitennavigation"
+
+msgctxt "partials.pagination"
+msgid "Əvvəlki səhifə"
+msgstr "Vorherige Seite"
+
+msgctxt "partials.pagination"
+msgid "Növbəti səhifə"
+msgstr "Nächste Seite"
+
+#, python-format
+msgctxt "partials.pagination"
+msgid "Səhifə %(number)s"
+msgstr "Seite %(number)s"
+
+#, python-format
+msgctxt "partials.pagination"
+msgid "%(total)s nəticədən %(first)s–%(last)s"
+msgstr "%(first)s–%(last)s von %(total)s"
+
+#, python-format
+msgid "Daha %(number)s sual göstər"
+msgstr "%(number)s weitere Fragen anzeigen"

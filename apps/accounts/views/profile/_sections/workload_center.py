@@ -16,6 +16,8 @@ from urllib.parse import urlencode
 from django.urls import reverse
 from django.utils.translation import pgettext
 
+from core.count_page import count_page
+
 _CTX = "accounts.workload_center"
 
 
@@ -207,7 +209,7 @@ def build_workload_center_section(request, section, *, active_organization, allo
         }
         for item in payload.get("slices", [])
     ]
-    section["page_urls"] = _pager(base, payload)
+    section.update(_pager(base, payload))
     # Sahib 2026-10-23: Tədris şöbəsinin «Dərs yükü faylı» (kafedra → fayl → önizləmə → tətbiq).
     from .workload_load import load_context
 
@@ -247,11 +249,11 @@ def _faculty_field(payload) -> dict:
     }
 
 
-def _pager(base, payload) -> list[dict]:
-    """Server səhifələməsi — filtrləri saxlayan sadə linklər."""
+def _pager(base, payload) -> dict:
+    """Server səhifələməsi — vahid `partials/_pagination.html` üçün Page + filtrləri saxlayan sorğu."""
     page_count = payload.get("page_count", 1)
     if page_count <= 1:
-        return []
+        return {"page_obj": None}
     params = {
         **base,
         "wc_view": "tasks",
@@ -261,14 +263,11 @@ def _pager(base, payload) -> list[dict]:
         "wc_spec": payload.get("row_filters", {}).get("specialty", ""),
         "wc_form": payload.get("row_filters", {}).get("form", ""),
     }
-    return [
-        {
-            "number": number,
-            "url": _profile_url({**params, "wc_page": number}),
-            "current": number == payload.get("page", 1),
-        }
-        for number in range(1, page_count + 1)
-    ]
+    return {
+        "page_obj": count_page(payload.get("row_total", 0), payload.get("page_size") or 25, payload.get("page", 1)),
+        "pagination_query": urlencode({key: value for key, value in params.items() if value not in ("", None)}),
+        "pager_base_url": reverse("accounts:profile"),
+    }
 
 
 __all__ = ["build_workload_center_section"]

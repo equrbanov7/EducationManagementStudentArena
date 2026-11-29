@@ -1,52 +1,23 @@
-{% load i18n %}
-{% if page_obj.has_other_pages %}
-{% with page_key=page_param|default:'page' %}
-<div class="pagination-wrapper">
-    <ul class="pagination">
-        {# --- GERİ DÜYMƏSİ --- #}
-        {% if page_obj.has_previous %}
-            <li>
-                <a href="?{% if extra_query %}{{ extra_query }}&{% endif %}{{ page_key }}={{ page_obj.previous_page_number }}" class="page-link prev-next">
-                    <i class="fas fa-chevron-left"></i> <span>{% trans "action_prev" context "partials.pagination" %}</span>
-                </a>
-            </li>
-        {% else %}
-            <li>
-                <span class="page-link prev-next disabled">
-                    <i class="fas fa-chevron-left"></i> <span>{% trans "action_prev" context "partials.pagination" %}</span>
-                </span>
-            </li>
-        {% endif %}
+{% load i18n ems_pagination %}{% comment %}
+VAHİD səhifələmə komponenti (sahib 2026-11-29: «səhifələmə saytın dizaynına uyğun deyil — bütün sayt üçün bir komponent»).
+CSS: static/css/pagination.css · JS: static/js/pagination.js (kabinet panelində SPA keçid) · JS-lə qurulan
+cədvəllər üçün eyni markup: static/js/ems_pager.js (EMSPager.render).
 
-        {# --- SƏHİFƏ NÖMRƏLƏRİ --- #}
-        {% for num in page_obj.paginator.page_range %}
-            
-            {# Hazırkı səhifə #}
-            {% if page_obj.number == num %}
-                <li><span class="page-link active">{{ num }}</span></li>
-            
-            {# Aktiv səhifənin ətrafındakı +/- 3 səhifəni göstər #}
-            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                <li><a href="?{% if extra_query %}{{ extra_query }}&{% endif %}{{ page_key }}={{ num }}" class="page-link">{{ num }}</a></li>
-            {% endif %}
-
-        {% endfor %}
-
-        {# --- İRƏLİ DÜYMƏSİ --- #}
-        {% if page_obj.has_next %}
-            <li>
-                <a href="?{% if extra_query %}{{ extra_query }}&{% endif %}{{ page_key }}={{ page_obj.next_page_number }}" class="page-link prev-next">
-                    <span>{% trans "action_next" context "partials.pagination" %}</span> <i class="fas fa-chevron-right"></i>
-                </a>
-            </li>
-        {% else %}
-            <li>
-                <span class="page-link prev-next disabled">
-                    <span>{% trans "action_next" context "partials.pagination" %}</span> <i class="fas fa-chevron-right"></i>
-                </span>
-            </li>
-        {% endif %}
+Parametrlər (hamısı köhnə API ilə uyğundur):
+  page_obj      — django Page (məcburi)
+  page_param    — URL açarı (default «page»)
+  extra_query   — səhifə nömrəsindən başqa sorğu (bölmə + filtrlər), «&» ilə
+  base_url      — linkin yolu (default boş → cari yol)
+  link_attr     — hər linkə əlavə atribut adı (məs. «data-faq-page»)
+  hide_summary  — «134 nəticədən 1–10» sətrini gizlət (bölmənin öz sayğacı varsa)
+  pager_class   — kök elementə əlavə class
+{% endcomment %}{% if page_obj.has_other_pages %}{% with page_key=page_param|default:'page' %}{% ems_page_items page_obj as pager_items %}
+<nav class="ems-pager{% if pager_class %} {{ pager_class }}{% endif %}{% if hide_summary %} ems-pager--bare{% endif %}" data-ems-pager aria-label="{% translate 'Səhifələmə' context 'partials.pagination' %}">
+    {% if not hide_summary %}<p class="ems-pager__summary">{% blocktranslate trimmed context "partials.pagination" with first=page_obj.start_index last=page_obj.end_index total=page_obj.paginator.count %}{{ total }} nəticədən {{ first }}–{{ last }}{% endblocktranslate %}</p>{% endif %}
+    <ul class="ems-pager__list">
+        <li class="ems-pager__step">{% if page_obj.has_previous %}<a class="ems-pager__btn" href="{{ base_url }}?{% if extra_query %}{{ extra_query }}&amp;{% endif %}{{ page_key }}={{ page_obj.previous_page_number }}" rel="prev" aria-label="{% translate 'Əvvəlki səhifə' context 'partials.pagination' %}"{% if link_attr %} {{ link_attr }}{% endif %}><i class="fas fa-chevron-left" aria-hidden="true"></i><span class="ems-pager__label">{% translate "action_prev" context "partials.pagination" %}</span></a>{% else %}<span class="ems-pager__btn" aria-disabled="true"><i class="fas fa-chevron-left" aria-hidden="true"></i><span class="ems-pager__label">{% translate "action_prev" context "partials.pagination" %}</span></span>{% endif %}</li>
+        {% for item in pager_items %}{% if item.gap %}<li class="ems-pager__gap" aria-hidden="true">…</li>{% elif item.current %}<li class="ems-pager__item is-edge"><span class="ems-pager__page is-current" aria-current="page">{{ item.number }}</span></li>{% else %}<li class="ems-pager__item{% if item.edge %} is-edge{% endif %}"><a class="ems-pager__page" href="{{ base_url }}?{% if extra_query %}{{ extra_query }}&amp;{% endif %}{{ page_key }}={{ item.number }}" aria-label="{% blocktranslate trimmed context 'partials.pagination' with number=item.number %}Səhifə {{ number }}{% endblocktranslate %}"{% if link_attr %} {{ link_attr }}{% endif %}>{{ item.number }}</a></li>{% endif %}{% endfor %}
+        <li class="ems-pager__step">{% if page_obj.has_next %}<a class="ems-pager__btn" href="{{ base_url }}?{% if extra_query %}{{ extra_query }}&amp;{% endif %}{{ page_key }}={{ page_obj.next_page_number }}" rel="next" aria-label="{% translate 'Növbəti səhifə' context 'partials.pagination' %}"{% if link_attr %} {{ link_attr }}{% endif %}><span class="ems-pager__label">{% translate "action_next" context "partials.pagination" %}</span><i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% else %}<span class="ems-pager__btn" aria-disabled="true"><span class="ems-pager__label">{% translate "action_next" context "partials.pagination" %}</span><i class="fas fa-chevron-right" aria-hidden="true"></i></span>{% endif %}</li>
     </ul>
-</div>
-{% endwith %}
-{% endif %}
+</nav>
+{% endwith %}{% endif %}

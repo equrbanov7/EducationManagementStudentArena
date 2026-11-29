@@ -32,13 +32,7 @@
     </li>
     {% endfor %}
 </ul>
-{% if lg.has_prev or lg.has_next %}
-<nav class="lgx-pager" aria-label="{% trans 'Səhifələr' context 'accounts.lab_groups' %}">
-    {% if lg.has_prev %}<a class="ems-btn ems-btn--sm" href="{{ lg.prev_url }}" data-section="lab-groups"><i class="fas fa-chevron-left" aria-hidden="true"></i> {% trans "Əvvəlki" context "accounts.lab_groups" %}</a>{% endif %}
-    <span class="lgx-pager__page">{{ lg.page }}</span>
-    {% if lg.has_next %}<a class="ems-btn ems-btn--sm" href="{{ lg.next_url }}" data-section="lab-groups">{% trans "Növbəti" context "accounts.lab_groups" %} <i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% endif %}
-</nav>
-{% endif %}
+{% include "partials/_pagination.html" with page_obj=lg.page_obj page_param=lg.page_param base_url=lg.pager_base_url extra_query=lg.pagination_query %}
 {% elif lg.is_filtered %}
     {% trans "Süzgəcə uyğun jurnal yoxdur" context "accounts.lab_groups" as st_title %}
     {% trans "Süzgəcləri dəyişin və ya «Sıfırla» basın." context "accounts.lab_groups" as st_body %}

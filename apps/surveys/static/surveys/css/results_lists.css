@@ -53,10 +53,10 @@
 .svr-dv--up { color: var(--ems-success-700); }
 .svr-dv--down { color: var(--ems-danger-700); }
 
-.svr-pager {
-    display: flex;
-    align-items: center;
-    gap: var(--ems-sp-3);
+/* Vahid pager (EMSPager) cədvəl altlığında — altlığın öz boşluğu kifayətdir. */
+.svr-pager .ems-pager {
+    width: auto;
+    margin: 0;
 }
 
 /* ── Kiçik göstəricilər (ümumi bölmə, müəllim kartı) ──────────────────── */

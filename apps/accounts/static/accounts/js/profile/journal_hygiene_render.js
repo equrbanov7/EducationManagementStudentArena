@@ -185,24 +185,25 @@
         });
     }
 
-    function pager(container, data, i18n) {
-        container.textContent = "";
-        if (!data || !data.total) {
+    /* Səhifələmə — saytın VAHİD pager-i (window.EMSPager, static/js/ems_pager.js; sahib 2026-11-29).
+       «a–b» aralığı cavabdakı sətir sayından çıxarılır (son səhifədən başqa hər səhifə tam doludur).
+       Klik `onPage(n)`-ə gedir (kontroller vəziyyəti dəyişib yenidən yükləyir). */
+    function pager(container, data, i18n, onPage) {
+        if (!data || !data.total || !window.EMSPager) {
+            container.textContent = "";
             return;
         }
-        var prev = el("button", "ems-btn ems-btn--sm", i18n.prev);
-        prev.type = "button";
-        prev.disabled = !data.has_previous;
-        prev.setAttribute("data-jh-page", String(data.page - 1));
-        var next = el("button", "ems-btn ems-btn--sm", i18n.next);
-        next.type = "button";
-        next.disabled = !data.has_next;
-        next.setAttribute("data-jh-page", String(data.page + 1));
-        container.appendChild(prev);
-        container.appendChild(
-            el("span", "jh-pager__info", fill(i18n.page, { page: data.page, pages: data.num_pages, total: data.total }))
-        );
-        container.appendChild(next);
+        var count = (data.results || []).length;
+        var pages = Math.max(1, data.num_pages || 1);
+        var first = data.page >= pages ? Math.max(1, data.total - count + 1) : (data.page - 1) * count + 1;
+        window.EMSPager.render(container, {
+            page: data.page,
+            pages: pages,
+            total: data.total,
+            first: first,
+            last: first + Math.max(0, count - 1),
+            onPage: onPage,
+        });
     }
 
     function metric(label, value) {

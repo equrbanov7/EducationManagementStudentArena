@@ -114,23 +114,6 @@
     margin-block: var(--ems-sp-4, 14px);
 }
 
-/* Səhifələmə (server tərəfli linklər) */
-.wl-pager { display: flex; flex-wrap: wrap; gap: 6px; margin-block: var(--ems-sp-3, 12px); }
-.wl-pager__link {
-    min-width: 32px;
-    padding: 4px 8px;
-    text-align: center;
-    text-decoration: none;
-    color: var(--ems-neutral-700, #334155);
-    border: 1px solid var(--ems-border, #e2e8f0);
-    border-radius: var(--ems-r-sm, 6px);
-}
-.wl-pager__link.is-current {
-    color: #fff;
-    background: var(--ems-primary, #2563eb);
-    border-color: var(--ems-primary, #2563eb);
-}
-
 /* Təsdiq axını + riskli kafedralar (ekran 17) */
 .wl-flow,
 .wl-risk { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }

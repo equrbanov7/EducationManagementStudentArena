@@ -148,20 +148,9 @@
     color: var(--ems-danger-700);
 }
 
-.jh-pager {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--ems-sp-3);
-}
-
+/* Səhifələmə: vahid .ems-pager (EMSPager) — konteyner boşdursa yer tutmasın. */
 .jh-pager:empty {
     display: none;
-}
-
-.jh-pager__info {
-    color: var(--ems-text-muted);
-    font-size: var(--ems-fs-sm);
 }
 
 /* ── Önizləmə xülasəsi (dialoq) ─────────────────────────────────────────── */
@@ -233,9 +222,5 @@
     .jh-toolbar {
         flex-direction: column;
         align-items: stretch;
-    }
-
-    .jh-pager {
-        justify-content: space-between;
     }
 }

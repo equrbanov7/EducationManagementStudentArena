@@ -159,11 +159,15 @@
         S.count.textContent = total == null
             ? T.range + " " + from + "–" + to
             : T.range + " " + from + "–" + to + " / " + total + " " + T.of_total;
+        // Kursor üslublu (offset + has_more, cəm say yalnız ilk səhifədə) — saytın vahid pager
+        // düymələri (.ems-pager__btn, static/css/pagination.css); nömrə sırası yoxdur.
         S.pager.innerHTML =
-            '<button type="button" class="ems-btn ems-btn--sm js-acr-prev"' + (S.page > 0 ? "" : " disabled") +
-            '><i class="fas fa-chevron-left" aria-hidden="true"></i> ' + esc(T.prev) + "</button>" +
-            '<button type="button" class="ems-btn ems-btn--sm js-acr-next"' + (hasMore ? "" : " disabled") +
-            ">" + esc(T.next) + ' <i class="fas fa-chevron-right" aria-hidden="true"></i></button>';
+            '<div class="ems-pager ems-pager--bare"><ul class="ems-pager__list">' +
+            '<li class="ems-pager__step"><button type="button" class="ems-pager__btn js-acr-prev"' + (S.page > 0 ? "" : " disabled") +
+            '><i class="fas fa-chevron-left" aria-hidden="true"></i><span class="ems-pager__label">' + esc(T.prev) + "</span></button></li>" +
+            '<li class="ems-pager__step"><button type="button" class="ems-pager__btn js-acr-next"' + (hasMore ? "" : " disabled") +
+            '><span class="ems-pager__label">' + esc(T.next) + '</span><i class="fas fa-chevron-right" aria-hidden="true"></i></button></li>' +
+            "</ul></div>";
     }
 
     function renderRows(data) {

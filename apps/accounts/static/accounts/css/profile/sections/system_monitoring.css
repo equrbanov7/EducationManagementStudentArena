@@ -408,6 +408,13 @@
     width: 88px;
 }
 
+/* Vahid pager (EMSPager markup-ı) sətir ölçüsü seçicisi ilə bir sırada. */
+.smx-pagination .ems-pager {
+    flex: 1 1 auto;
+    width: auto;
+    margin: 0;
+}
+
 .smx-page-summary {
     margin-right: auto;
 }

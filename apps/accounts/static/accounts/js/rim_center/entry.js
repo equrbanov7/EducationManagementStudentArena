@@ -108,16 +108,6 @@
             ns.actions.search();
         });
 
-        D.on("click", "[data-rim-page]", function (event, btn) {
-            event.preventDefault();
-            if (btn.disabled) {
-                return;
-            }
-            var direction = btn.getAttribute("data-rim-page");
-            ns.state.page = Math.max(1, ns.state.page + (direction === "next" ? 1 : -1));
-            ns.actions.search();
-        });
-
         // Sahib 2026-10-11: hesab növü / vəziyyət / sıralama — dəyişən kimi siyahı yenilənir.
         D.on("change", "[data-rim-filter]", function (event, select) {
             var key = select.getAttribute("data-rim-filter");
