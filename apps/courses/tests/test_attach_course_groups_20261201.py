@@ -6,6 +6,7 @@ from io import StringIO
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import connection
 
 from apps.audit.models import AuditLog
 from apps.courses.management.commands import attach_course_groups_20261201 as cmd
@@ -19,6 +20,14 @@ from .test_subject_share_oversight_2026_12_01 import User, _CatalogBase
 
 class AttachCourseGroupsCommandTest(_CatalogBase):
     def setUp(self):
+        # Əmr sabit kurs id-ləri (6..18) gözləyir; baza sinfi öz kursunu avtomatik id ilə yaradır və
+        # sequence aşağıda olan shard-da həmin id-lərdən birini tuturdu (courses_course_pkey toqquşması).
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT setval(pg_get_serial_sequence('courses_course', 'id'), "
+                "GREATEST(%s, (SELECT COALESCE(MAX(id), 1) FROM courses_course)))",
+                [max(cmd.COURSE_IDS)],
+            )
         super().setUp()
         self.org.slug = "qku-test"
         self.org.save(update_fields=["slug"])
