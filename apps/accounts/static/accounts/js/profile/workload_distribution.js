@@ -291,7 +291,7 @@
 
         // 2026-10-15: açılışlar YÜKLƏNƏNDƏN sonra doldurulur — əvvəl gec gələn siyahı fənn/semestri silirdi.
         var rowModalRequest = 0;
-        function openRowModal(row) {
+        function openRowModal(row, template) {
             var request = ++rowModalRequest;
             if (window.EMSWorkloadTransfer) window.EMSWorkloadTransfer.setMode(false);
             var form = q("[data-wl-row-form]");
@@ -314,7 +314,7 @@
             loadOptions().then(function () {
                 var picker = q("[data-wl-transfer-picker]");
                 if ((picker && !picker.hidden) || request !== rowModalRequest || form !== q("[data-wl-row-form]")) return;
-                forms().fillRow(form, row);
+                if (template && forms().fillTemplate) forms().fillTemplate(form, template); else forms().fillRow(form, row);
                 fields.disabled = save.disabled = false;
                 form.removeAttribute("aria-busy");
             });
@@ -322,8 +322,8 @@
             if (instance) instance.show();
         }
 
-        EMSDelegate.on("click", "[data-wl-open-row-modal]", function () {
-            openRowModal(null);
+        EMSDelegate.on("click", "[data-wl-open-row-modal]", function (event, btn) {
+            openRowModal(null, btn.dataset.templateRow ? rowById(btn.dataset.templateRow) : null); // kartdan: fənn hazır
         });
 
         EMSDelegate.on("click", "[data-wl-row-edit]", function (event, btn) {

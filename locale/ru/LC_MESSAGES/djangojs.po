@@ -4091,3 +4091,43 @@ msgstr "Страница %(number)s"
 msgctxt "partials.pagination"
 msgid "%(total)s nəticədən %(first)s–%(last)s"
 msgstr "%(first)s–%(last)s из %(total)s"
+
+#, javascript-format
+msgid "%(hours)s mühazirə"
+msgstr "%(hours)s лекция"
+
+#, javascript-format
+msgid "%(hours)s seminar"
+msgstr "%(hours)s семинар"
+
+#, javascript-format
+msgid "%(hours)s laboratoriya"
+msgstr "%(hours)s лабораторная"
+
+#, javascript-format
+msgid "Fənn: %(hours)s"
+msgstr "Предмет: %(hours)s"
+
+#, javascript-format
+msgid "Fənn (%(form)s): %(hours)s"
+msgstr "Предмет (%(form)s): %(hours)s"
+
+msgid "Fənnin öz saatı — bir qrup üçün sillabus yükü (plan sətrindən)."
+msgstr "Собственные часы предмета — нагрузка по силлабусу для одной группы (из строки плана)."
+
+msgid "Mühazirəni bir neçə qrup birlikdə dinləyir: saat müəllimin yükünə 1 dəfə yazılır, jurnal hər qrupda açılır."
+msgstr "Лекцию слушают вместе несколько групп: часы засчитываются в нагрузку преподавателя один раз, журнал открывается для каждой группы."
+
+#, javascript-format
+msgid "Patok · %(n)s qrup birlikdə"
+msgstr "Поток · %(n)s группы вместе"
+
+#, javascript-format
+msgid "Yük: %(hours)s saat"
+msgstr "Нагрузка: %(hours)s ч"
+
+msgid "Yeni plan sətri"
+msgstr "Новая строка плана"
+
+msgid "Bu fənn üzrə yeni plan sətri: fənn, semestr və kredit hazır gəlir — qrupu və saatları yazın."
+msgstr "Новая строка плана по этому предмету: предмет, семестр и кредиты уже заполнены — укажите группу и часы."

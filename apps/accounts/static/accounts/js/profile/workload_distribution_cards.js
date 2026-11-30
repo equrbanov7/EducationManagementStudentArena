@@ -20,6 +20,7 @@
     var Render = (window.EMSWorkloadRender = window.EMSWorkloadRender || {});
     var Cards = (window.EMSWorkloadCards = window.EMSWorkloadCards || {});
     var gettext = window.gettext || function (value) { return value; };
+    var canAddRow = false; // səhifədə «Plan sətri əlavə et» varsa (kafedra, `can_manage`) kartda da «Yeni plan sətri»
 
     function fmt(template, params) {
         if (typeof window.interpolate === "function") return window.interpolate(template, params, true);
@@ -480,18 +481,57 @@
             esc(left ? fmt(gettext("Bölünməyib: %(hours)s"), { hours: hours(left) }) : gettext("Natamam")) + "</span>";
     }
 
+    /**
+     * Sahib 2026-12-01: «45 saat dersin oz sillabus yuku yoxdu burda» — kartın «Yük: 60 saat»ı axın/qrup çarpanlı
+     * yükdür; fənnin ÖZ saatı (bir qrup: 30 mühazirə + 15 seminar = 45) ayrıca nişandır (server: `subject_hours`).
+     */
+    function ownHours(card) {
+        return (card.subject_hours || []).map(function (set) {
+            var parts = [];
+            if (set.lecture) parts.push(fmt(gettext("%(hours)s mühazirə"), { hours: set.lecture }));
+            if (set.seminar) parts.push(fmt(gettext("%(hours)s seminar"), { hours: set.seminar }));
+            if (set.lab) parts.push(fmt(gettext("%(hours)s laboratoriya"), { hours: set.lab }));
+            var head = set.form ? fmt(gettext("Fənn (%(form)s): %(hours)s"), { form: set.form, hours: hours(set.total) })
+                : fmt(gettext("Fənn: %(hours)s"), { hours: hours(set.total) });
+            return '<span class="wl-card__own" title="' +
+                esc(gettext("Fənnin öz saatı — bir qrup üçün sillabus yükü (plan sətrindən).")) + '">' +
+                esc([head].concat(parts).join(" · ")) + "</span>";
+        }).join("");
+    }
+
+    /** Patok nişanı: mühazirəni 2+ qrup birlikdə dinləyir (server: `patok`). */
+    function patokBadge(card) {
+        if (!card.patok) return "";
+        return '<span class="wl-card__patok" title="' +
+            esc(gettext("Mühazirəni bir neçə qrup birlikdə dinləyir: saat müəllimin yükünə 1 dəfə yazılır, jurnal hər qrupda açılır.")) +
+            '"><i class="fas fa-people-group" aria-hidden="true"></i> ' + esc(gettext("Patok")) + "</span>";
+    }
+
+    /** Çox qruplu axının aparıcı sətri → qrup sayı; plan sətrinin başlığında «Patok · N qrup birlikdə» üçün. */
+    function patokRows(card) {
+        var map = {};
+        ((card.lecture || {}).streams || []).forEach(function (stream) {
+            if (!stream.orphan && (stream.groups || []).length > 1) map[stream.lead_row_id] = stream.groups.length;
+        });
+        return map;
+    }
+
     function cardHtml(card, labels, teacher) {
         if (card.intensive && typeof Render.rowHtml === "function") return Render.rowHtml(card.rows[0], labels, teacher);
         var editable = card.row_kind === "teaching";
         var meta = [card.period_label || card.season_label];
         if (card.credits) meta.push(fmt(gettext("%(credits)s kredit"), { credits: card.credits }));
         meta.push(card.groups.length === 1 ? card.groups[0].name : fmt(gettext("%(n)s qrup"), { n: card.groups.length }));
-        meta.push(fmt(gettext("%(hours)s saat"), { hours: card.total_hours }));
+        meta.push(fmt(gettext("Yük: %(hours)s saat"), { hours: card.total_hours }));
         if (card.student_count) meta.push(fmt(gettext("%(n)s tələbə"), { n: card.student_count }));
         (card.specialties || []).forEach(function (name) { meta.push(name); });
         var rows = card.rows || [];
+        var joint = patokRows(card);
         var rowsHtml = typeof Render.rowHtml === "function"
-            ? rows.map(function (row) { return Render.rowHtml(row, labels, teacher); }).join("")
+            ? rows.map(function (row) {
+                var shown = joint[row.id] && !row.patok_lecture ? Object.assign({}, row, { patok_joint: joint[row.id] }) : row;
+                return Render.rowHtml(shown, labels, teacher);
+            }).join("")
             : "";
         var step = 1;
         var lecture = streamsBlock(card, labels, teacher, editable);
@@ -507,12 +547,17 @@
             '<div class="wl-card__meta">' +
             (card.is_amend_target ? '<span class="wl-row__amend">' + esc(gettext("Düzəliş açıqdır")) + "</span>" : "") +
             meta.map(function (text) { return "<span>" + esc(text) + "</span>"; }).join("") +
+            ownHours(card) + patokBadge(card) +
             "</div></div>" +
             '<div class="wl-card__actions">' +
             stateBadge(card) +
             '<button type="button" class="wl-btn wl-btn--ghost wl-btn--sm" data-wl-card-rows-toggle aria-expanded="false" aria-controls="wl-plan-' + esc(card.id) + '" data-card-id="' + esc(card.id) + '">' +
             '<i class="fas fa-table-list" aria-hidden="true"></i> ' + esc(fmt(gettext("Plan sətirləri (%(n)s)"), { n: rows.length })) +
             "</button>" +
+            (editable && canAddRow && rows[0] && rows[0].chair_name === undefined // sahib 2026-12-01: fənn hazır yeni sətir
+                ? '<button type="button" class="wl-btn wl-btn--ghost wl-btn--sm" data-wl-open-row-modal data-template-row="' + esc(card.id) + '" title="' +
+                  esc(gettext("Bu fənn üzrə yeni plan sətri: fənn, semestr və kredit hazır gəlir — qrupu və saatları yazın.")) + '">' +
+                  '<i class="fas fa-plus" aria-hidden="true"></i> ' + esc(gettext("Yeni plan sətri")) + "</button>" : "") +
             "</div></header>" +
             groupChips(card.groups) +
             ((card.warnings || []).indexOf("patok_unlinked") >= 0
@@ -536,6 +581,7 @@
         if (!host) return;
         opts = opts || {};
         labels = labels || {};
+        canAddRow = !!document.querySelector("[data-wl-open-row-modal]:not([data-template-row])"); // «Plan sətri əlavə et» icazəsi
         var html = (cards || []).map(function (card) { return cardHtml(card, labels, opts.teacher || ""); }).join("");
         var explorer = window.EMSWorkloadCardExplorer;
         var saved = explorer && !opts.append && !opts.fresh ? explorer.capture(host) : null;

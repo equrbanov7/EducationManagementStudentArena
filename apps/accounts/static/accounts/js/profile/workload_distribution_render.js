@@ -252,6 +252,12 @@
             row.total_hours +
             " saat</span>" +
             (row.credits ? "<span>" + esc(row.credits) + " kredit</span>" : "") +
+            // 2026-12-01: bir sətirdə 2+ qrupun birgə mühazirəsi (kart `patok_joint` verir) — tərəfdaş sətrin
+            // «Patok · … ilə birlikdə» xətti kimi bu sətir də patok olduğunu deyir.
+            (row.patok_joint
+                ? '<span class="wl-row__patok">' +
+                  esc(gettext("Patok · %(n)s qrup birlikdə").replace("%(n)s", String(row.patok_joint))) + "</span>"
+                : "") +
             "</div>" +
             activityBlock(row, labels) +
             assignmentChips(row, teacher) +

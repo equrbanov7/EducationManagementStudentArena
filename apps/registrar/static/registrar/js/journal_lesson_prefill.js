@@ -106,6 +106,21 @@
         }
     }
 
+    /**
+     * Sahib 2026-12-01: «08:30–09:50 yoxdu artıq, düşüb, bunu yığışdır». Köhnə zəng saatı ilə yazılmış dərsin
+     * redaktəsində siyahıya müvəqqəti seçim əlavə olunmur — EYNİ saatda başlayan standart saat (08:30–10:00) seçilir.
+     * Uyğun başlanğıc yoxdursa `""` (köhnə qayda: öz saatı müvəqqəti seçim kimi qalır).
+     */
+    function standardTwin(select, value) {
+        if (!select || !value || hasOption(select, value)) return "";
+        var start = value.split("|")[0] + "|";
+        for (var i = 0; i < select.options.length; i++) {
+            var opt = select.options[i];
+            if (opt.value.indexOf(start) === 0 && !opt.hasAttribute("data-jd-slot-time")) return opt.value;
+        }
+        return "";
+    }
+
     /** Slotun saatı standart siyahıda yoxdursa — saat sırası ilə müvəqqəti seçim; köhnələri silinir. */
     function syncTimeOptions(select, value) {
         if (!select) return;
@@ -339,6 +354,8 @@
             active = null;
             var f = fields(modal);
             var own = event.detail.start && event.detail.end ? event.detail.start + "|" + event.detail.end : "";
+            syncTimeOptions(f.time, "");
+            own = standardTwin(f.time, own) || own;
             syncTimeOptions(f.time, own);
             if (own && f.time && f.time.value !== own) setValue(f.time, own);
             delete modal.dataset.jdPrefillRoom;

@@ -22,11 +22,11 @@ sorğu (+ prefetch), balans bir GROUP BY, alt bölmələr toplu.
 from __future__ import annotations
 
 import re
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from decimal import Decimal
 from types import SimpleNamespace
 
-from ..constants import Activity, RowKind
+from ..constants import Activity, EducationForm, RowKind
 from .offering_rules import multiplier, per_group_hours
 from .offering_shares import _assignment_group
 from .patok import is_partner, partner_lectures
@@ -34,6 +34,7 @@ from .queries import _ACTIVITY_LABELS, MAX_PAGE_LIMIT, _label, _serialize, base_
 
 TEACHING = (str(Activity.LECTURE), str(Activity.SEMINAR), str(Activity.LAB))
 _TOTAL = {"seminar": "seminar_total", "lab": "lab_total"}
+_OWN_KINDS = ("lecture", "seminar", "lab")
 _CREDIT_AMOUNT = re.compile(r"(\d+(?:[.,]\d+)?)(?:\s*(?:kredit|ects))?")
 
 
@@ -176,6 +177,8 @@ def _card(rows, payload_by_pk, balance, patok, sections) -> dict:
         "specialties": specialties,
         "groups": groups,
         "total_hours": sum(int(row.total_hours or 0) for row in rows),
+        "subject_hours": _subject_hours(rows),
+        "patok": _is_patok(lecture),
         "student_count": sum(int(row.student_count or 0) for row in rows),
         "is_amend_target": any(payload_by_pk[str(row.pk)]["is_amend_target"] for row in rows),
         "teaching_complete": all(payload_by_pk[str(row.pk)]["teaching_complete"] for row in rows),
@@ -187,6 +190,46 @@ def _card(rows, payload_by_pk, balance, patok, sections) -> dict:
         "warnings": warnings,
         "rows": [payload_by_pk[str(row.pk)] for row in rows],
     }
+
+
+def _subject_hours(rows) -> list:
+    """Fənnin ÖZ saatı — BİR qrupun semestr saatı növ üzrə (sahib 2026-12-01: «45 saat dersin oz sillabus yuku yoxdu»).
+
+    Kartın ``total_hours``-u YÜKDÜR (axın / qrup çarpanı ilə: 30 mühazirə axını + 2 × 15 seminar = 60); fənnin
+    sillabus yükü isə qrup başınadır (30 mühazirə + 15 seminar = 45) — :func:`per_group_hours` (plan sahəsi, boşdursa
+    cəm ÷ çarpan). Təhsil forması üzrə BİR dəst: hər növün ən çox təkrarlanan müsbət saatı (bərabərlikdə böyüyü) —
+    yalnız seminarı olan sətir mühazirəni sıfırlamır, fərqli saatlı tək sətir isə kartda öz nişanı ilə görünür.
+    Formalar fərqli saat verirsə (əyani 45, qiyabi 16) hər forma ayrıca, ``form`` etiketi ilə.
+    """
+    by_form: OrderedDict = OrderedDict()
+    for row in rows:
+        if row.row_kind != RowKind.TEACHING:
+            continue
+        hours = per_group_hours(row)
+        counters = by_form.setdefault(row.education_form or "", {kind: Counter() for kind in _OWN_KINDS})
+        for kind in _OWN_KINDS:
+            if int(hours.get(kind) or 0) > 0:
+                counters[kind][int(hours[kind])] += 1
+    sets: OrderedDict = OrderedDict()
+    for form, counters in by_form.items():
+        values = tuple(max(c.items(), key=lambda item: (item[1], item[0]))[0] if c else 0 for c in counters.values())
+        if any(values):
+            sets.setdefault(values, form)  # formalar eyni saat verirsə — bir nişan
+    labelled = len(sets) > 1
+    labels = dict(EducationForm.choices)
+    return [
+        {
+            **dict(zip(_OWN_KINDS, values)),
+            "total": sum(values),
+            "form": str(labels.get(form, form)) if labelled and form else "",
+        }
+        for values, form in sets.items()
+    ]
+
+
+def _is_patok(lecture) -> bool:
+    """Mühazirəni 2+ qrup birlikdə dinləyir: çox qruplu axın və ya başqa sətrin axınına qoşulan tərəfdaş sətir."""
+    return any(len(stream["groups"]) > 1 or stream["orphan"] for stream in lecture["streams"])
 
 
 def _lecture(rows, payload_by_pk, balance, patok, warnings) -> dict:
