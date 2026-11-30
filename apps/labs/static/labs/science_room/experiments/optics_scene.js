@@ -54,6 +54,7 @@ export function createScene(ctx, st, D, api) {
             onUp(moved, over) {
                 if (over && (moved || !fromTray)) { api.removeElement(el.id); return; }
                 if (fromTray && !moved) api.placeDefault(el);
+                if (moved || fromTray) api.sfx("place");
                 api.touched();
             },
         });
@@ -178,7 +179,7 @@ export function createScene(ctx, st, D, api) {
                     target.rot = h.kind === "laser"
                         ? snap(Math.atan2(target.y - q.y, target.x - q.x))
                         : snap(Math.atan2(q.y - target.y, q.x - target.x) + Math.PI / 2);
-                    api.invalidate();
+                    api.invalidate(); api.rotated(target.rot);
                     api.syncControls();
                 },
                 up() { rotating = null; api.changed(); api.touched(); },

@@ -3,6 +3,7 @@
 // pH-metr zondu, yuyucu şüşə, maqnit qarışdırıcı). Axın və qarışma burada; kimya titration_chem.js-də.
 import * as C from "./titration_chem.js";
 import * as D from "./titration_draw.js";
+import {createFeel} from "./titration_feel.js";
 
 export const BENCH = 560, BX = 650, ROD = 572;
 const STIR = {x: BX, y: 530}, PREP = {x: 470, y: BENCH};
@@ -25,6 +26,7 @@ export function buildScene(ctx, lab) {
     const mouth = () => ({x: flaskObj.x + flaskObj.ox, y: flaskObj.y + flaskObj.oy - D.FL.H});
     const covers = () => D.flaskHeight(st.flask.V + st.fresh.V) > 10;
     const immersed = () => st.probeIn && covers();
+    const feel = createFeel(ctx, lab, BX);
     const warnOnce = (key, text) => { if (!warned[key]) { warned[key] = true; ctx.toast(text, {kind: "warn"}); } };
 
     // ── fon ───────────────────────────────────────────────────────────────
@@ -146,11 +148,13 @@ export function buildScene(ctx, lab) {
         } else st.spot = Math.abs(x - STIR.x) < Math.abs(x - PREP.x) ? "stir" : "prep";
         const to = st.spot === "stir" ? STIR : PREP;
         stage.tween(flaskObj, {x: to.x, y: to.y}, 0.35, fx.ease.outBack);
+        feel.place(0.3);
         if (st.spot === "stir") lab.done("move");
     }
     function moveFlask(spot) {
         st.spot = spot; const to = spot === "stir" ? STIR : PREP;
         stage.tween(flaskObj, {x: to.x, y: to.y}, 0.4, fx.ease.inOutCubic);
+        feel.place(0.38);
     }
 
     // ── şüşələr: titrant, indikator, analit ──────────────────────────────
@@ -310,7 +314,8 @@ export function buildScene(ctx, lab) {
         drops.push({x: BX, y: D.BUR.tip + 4, vy: 60, vol});
         lab.burChanged();
     }
-    function landing(d) {
+    function landing(d, y) {
+        feel.drop(d.x, y, d.ind ? "ind" : under() ? "in" : "spill");
         if (d.ind) {
             if (under() || Math.abs(d.x - mouth().x) < 16) lab.addIndicator(d.ind.id);
             ripple = 1; return;
@@ -332,7 +337,7 @@ export function buildScene(ctx, lab) {
             const d = drops[i];
             d.vy += 1600 * dt; d.y += d.vy * dt;
             const floor = (d.ind ? Math.abs(d.x - mouth().x) < 18 : under()) ? surf : under() ? surf : BENCH - 30;
-            if (d.y >= floor) { drops.splice(i, 1); landing(d); }
+            if (d.y >= floor) { drops.splice(i, 1); landing(d, floor); }
         }
         ripple = Math.max(0, ripple - real * 2.5);
         // qarışma
@@ -343,6 +348,7 @@ export function buildScene(ctx, lab) {
         phase += real * (5 + 6 * st.swirl);
         if (c?.kind !== "flask") st.swirl *= Math.exp(-real * 1.6);
         if (st.swirl > 0.6) lab.done("swirl");
+        feel.frame(dt, real, {Q, under: under(), pour: c?.pour ? c.kind : null, onStir: onStir && dt > 0, x: flaskObj.x + flaskObj.ox, y: flaskObj.y + flaskObj.oy, surf});
         if (!c || c.kind === "cock" || c.kind === "flask") return;
         updateCarry(c, dt, real);
     });
@@ -429,7 +435,9 @@ export function buildScene(ctx, lab) {
         startAuto, singleDrop, moveFlask, flowRate, immersed, covers,
         busy: () => !!carry,
         swirl() { st.swirl = Math.min(1.4, st.swirl + 1.2); },
+        destroy: () => feel.destroy(),
         resetVisual() {
+            feel.reset();
             drops.length = 0; acc = 0; warned = {}; carry = null;
             flaskObj.x = st.spot === "stir" ? STIR.x : PREP.x; flaskObj.y = st.spot === "stir" ? STIR.y : PREP.y; flaskObj.ox = flaskObj.oy = 0;
             Object.assign(pipette.tip, PIP_HOME); pipette.tilt = 0;

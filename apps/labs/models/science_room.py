@@ -37,6 +37,12 @@ SCIENCE_EXPERIMENTS = (
     "unitcircle",
     "population",
     "kepler",
+    # v4, 2026-11-29: beş yeni təcrübə
+    "motion",
+    "collision",
+    "heating",
+    "equation",
+    "grapher",
 )
 
 #: Bir saxlamanın JSON ölçüsü (bayt) — jurnal + qeydlər üçün kifayətdir.

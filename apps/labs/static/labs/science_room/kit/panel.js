@@ -117,6 +117,47 @@ export function createPanel(host) {
             host.append(b);
             return {el: b, setLabel(t) { text.textContent = t; }, disable(d) { b.disabled = d; }};
         },
+        /** Mətn sahəsi (düstur, tənlik). insert: sahəyə simvol əlavə edən düymələr (planşet üçün). */
+        input({label, value = "", placeholder = "", prefix, hint: help, insert, submitLabel, mono = true, maxLength = 120, onInput, onSubmit}) {
+            const id = "lab-i" + (++uid);
+            const wrap = el("div", "lab-input");
+            if (label) { const lab = el("label", "lab-label", label); lab.htmlFor = id; wrap.append(lab); }
+            const line = el("div", "lab-input-line");
+            if (prefix) line.append(el("span", "lab-input-prefix", prefix));
+            const input = el("input", mono ? "is-mono" : "");
+            Object.assign(input, {type: "text", id, value, placeholder, maxLength, autocomplete: "off", spellcheck: false});
+            input.setAttribute("autocapitalize", "off");
+            line.append(input);
+            const submit = () => onSubmit?.(input.value.trim());
+            if (submitLabel) { const b = el("button", "lab-input-go", submitLabel); b.type = "button"; b.addEventListener("click", submit); line.append(b); }
+            wrap.append(line);
+            if (insert?.length) {
+                const keys = el("div", "lab-input-keys");
+                for (const key of insert) {
+                    const text = typeof key === "string" ? key : key.label, add = typeof key === "string" ? key : key.insert;
+                    const b = el("button", "lab-input-key", text);
+                    b.type = "button"; b.tabIndex = -1;
+                    b.addEventListener("click", () => {
+                        const a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a;
+                        input.setRangeText(add, a, z, "end"); input.focus(); onInput?.(input.value);
+                    });
+                    keys.append(b);
+                }
+                wrap.append(keys);
+            }
+            const msg = el("p", "lab-input-msg", help || "");
+            msg.setAttribute("role", "status");
+            wrap.append(msg);
+            input.addEventListener("input", () => onInput?.(input.value));
+            input.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); submit(); } });
+            host.append(wrap);
+            return {
+                el: wrap, input, get: () => input.value.trim(), focus: () => input.focus(),
+                set(v) { input.value = v; },
+                /** Xəta (qırmızı) və ya adi izah; boş mətn — ilkin izaha qayıdır. */
+                message(text, kind = "") { msg.textContent = text || help || ""; wrap.classList.toggle("is-error", kind === "error" && !!text); wrap.classList.toggle("is-ok", kind === "ok" && !!text); },
+            };
+        },
         row() {
             const r = el("div", "lab-row");
             host.append(r);

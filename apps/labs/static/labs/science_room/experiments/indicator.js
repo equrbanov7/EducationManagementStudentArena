@@ -148,7 +148,7 @@ export default {
         tools.chips({label: "İndikator", options: C.INDICATORS.map(d => ({value: d.id, label: d.short, color: d.id === "phph" ? "#e5e7eb" : d.color})), value: kb.ind, onChange: v => { kb.ind = v; }});
         const r2 = tools.row();
         r2.button({label: "2 damcı indikator", icon: "💧", onClick: () => busy() || scene.startAuto("dropper", lab.sel, {id: kb.ind, left: 2})});
-        r2.button({label: "Qarışdır", icon: "↻", onClick: () => { lab.stir(lab.sel, 1); ctx.announce("Qarışdırıldı"); }});
+        r2.button({label: "Qarışdır", icon: "↻", onClick: () => { lab.stir(lab.sel, 1); scene.feel.stirred(); ctx.announce("Qarışdırıldı"); }});
         const r3 = tools.row();
         r3.button({label: "pH-metr zondu", icon: "⌁", onClick: () => scene.probeTo(st.probeIn === lab.sel ? null : lab.sel)});
         r3.button({label: "pH kağızı", icon: "▮", onClick: () => {
@@ -281,7 +281,7 @@ export default {
                 table.clear(); chartV.clear(); lab.select(0);
                 drawScale();
             },
-            destroy() { ro.disconnect(); timers.forEach(clearTimeout); },
+            destroy() { ro.disconnect(); timers.forEach(clearTimeout); scene.feel.destroy(); },
         };
     },
 };

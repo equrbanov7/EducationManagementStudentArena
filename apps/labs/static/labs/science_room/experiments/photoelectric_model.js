@@ -110,15 +110,15 @@ export function createElectrons() {
         z: 18, list,
         get flash() { return flash; },
         clear() { list.length = 0; acc = 0; },
-        /** dt — simulyasiya addımı, rate — saniyədə elektron, K — Ek,max, U — gərginlik. */
-        step(dt, {rate, K, U, y0, y1}) {
+        /** dt — simulyasiya addımı, rate — saniyədə elektron, K — Ek,max, U — gərginlik; onSpawn/onHit — hadisələr. */
+        step(dt, {rate, K, U, y0, y1, onSpawn, onHit}) {
             flash = Math.max(0, flash - dt * 4);
             if (!dt) return;
             if (rate > 0 && K > 0) {
                 acc += rate * dt;
                 while (acc >= 1) {
                     acc -= 1;
-                    if (list.length < MAX_E) list.push(spawn(K, U, y0, y1));
+                    if (list.length < MAX_E) { const p = spawn(K, U, y0, y1); list.push(p); onSpawn?.(p); }
                 }
             } else acc = 0;
             const A = (KS * KS * U) / (2 * GAP);
@@ -128,7 +128,7 @@ export function createElectrons() {
                 p.vx += A * dt;
                 p.x += p.vx * dt; p.y += p.vy * dt;
                 let dead = p.age > 9 || p.x < FACE_X - 1;
-                if (p.x >= ANODE_X && p.y > ANODE.top - 6 && p.y < ANODE.bot + 6) { dead = true; flash = Math.min(1, flash + 0.25); }
+                if (p.x >= ANODE_X && p.y > ANODE.top - 6 && p.y < ANODE.bot + 6) { dead = true; flash = Math.min(1, flash + 0.25); onHit?.(p); }
                 if (p.y < top || p.y > bot || p.x > TUBE.x2 - 10) dead = true;
                 if (dead) list.splice(i, 1);
             }
@@ -136,9 +136,11 @@ export function createElectrons() {
         draw(g) {
             if (!list.length) return;
             g.save();
-            g.globalCompositeOperation = "lighter";
+            g.globalCompositeOperation = "lighter"; g.lineCap = "round"; g.lineWidth = 2.4;
             for (const p of list) {
                 const v = Math.min(1, Math.abs(p.vx) / 420);
+                g.strokeStyle = `rgba(56,189,248,${0.16 + 0.34 * v})`;      // qısa iz: sürət vektorunun əksinə
+                g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(Math.max(FACE_X, p.x - p.vx * 0.05), p.y - p.vy * 0.05); g.stroke();
                 g.fillStyle = `rgba(14,165,233,${0.22 + 0.2 * v})`;
                 g.beginPath(); g.arc(p.x, p.y, 4.2, 0, 6.283); g.fill();
                 g.fillStyle = "#0369a1";

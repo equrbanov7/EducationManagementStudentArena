@@ -34,7 +34,9 @@ const hash = (i, s = 0) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5
 const strHash = s => [...s].reduce((a, ch) => a + ch.charCodeAt(0), 0);
 
 // ── vizual hissəciklər (qabın öz koordinatlarında) ─────────────────────────
-export function newVis() { return {bubbles: [], flakes: [], na: {x: 0, vx: 0}, emitB: 0, emitF: 0, wave: 0}; }
+export function newVis() { return {bubbles: [], flakes: [], ripples: [], na: {x: 0, vx: 0}, emitB: 0, emitF: 0, wave: 0, col: null, front: 0}; }
+const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const css = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 
 /** Piece (bərk parça) siyahısı: rəfdən qaşıqla əlavə olunmuş mərmər, sink, Mg, Na. */
 export function pieces(v) {
@@ -52,7 +54,7 @@ export function pieces(v) {
     return out;
 }
 
-export function updateVis(v, vis, dt, gm, t, fx) {
+export function updateVis(v, vis, dt, gm, t, fx, stir = 0) {
     if (!dt) return;
     const def = v.def, liqH = heightFor(gm, v.V), surf = -liqH;
     let gas = 0;
@@ -77,21 +79,36 @@ export function updateVis(v, vis, dt, gm, t, fx) {
     let ppt = 0, pptId = null, best = 0;
     for (const [id, x] of Object.entries(v.obs.ppt)) { ppt += x; if (x > best) { best = x; pptId = id; } }
     const glitter = Object.keys(v.susp).some(id => SPECIES[id]?.glitter && v.susp[id] > 1e-6);
-    vis.emitF += (Math.min(40, Math.sqrt(ppt) * 1400) + (glitter ? 6 : 0)) * dt * (liqH > 3 ? 1 : 0);
+    // qarışdıranda çöküntü «qar» kimi qalxıb fırlanır (model də onu asılı hala keçirir)
+    const swirl = stir > 0.15 && liqH > 3 ? Object.keys(v.susp).find(k => v.susp[k] > 1e-7 && SPECIES[k]) : null;
+    vis.emitF += (Math.min(40, Math.sqrt(ppt) * 1400) + (glitter ? 6 : 0) + (swirl ? 34 * stir : 0)) * dt * (liqH > 3 ? 1 : 0);
     while (vis.emitF >= 1 && vis.flakes.length < 80) {
         vis.emitF -= 1;
-        const id = pptId || Object.keys(v.susp).find(k => SPECIES[k]?.glitter);
+        const id = pptId || Object.keys(v.susp).find(k => SPECIES[k]?.glitter) || swirl;
         const s = SPECIES[id];
         if (!s) break;
-        const halfW = gm.shape.widthAt(surf + 4) / 2 - 4;
-        vis.flakes.push({x: fx.rand(-halfW, halfW), y: surf + fx.rand(2, Math.min(30, liqH * 0.6)), vy: fx.rand(12, 30), color: s.color || "#fff", g: !!s.glitter, r: fx.rand(1, 2.4)});
+        const fy = swirl && !pptId ? -fx.rand(3, liqH * 0.7) : surf + fx.rand(2, Math.min(30, liqH * 0.6));
+        const halfW = gm.shape.widthAt(fy) / 2 - 4;
+        vis.flakes.push({x: fx.rand(-halfW, halfW), y: fy, vy: fx.rand(12, 30), color: s.color || "#fff", g: !!s.glitter, r: fx.rand(1, 2.4)});
     }
     if (vis.emitF > 3) vis.emitF = 3;
     for (let i = vis.flakes.length - 1; i >= 0; i--) {
         const f = vis.flakes[i];
-        f.y += f.vy * dt; f.x += Math.sin(t * 2 + i) * dt * 5;
+        f.y += (f.vy * (1 - 1.5 * stir) + Math.sin(t * 4 + i * 1.7) * 34 * stir) * dt;
+        f.x += (Math.sin(t * 2 + i) * 5 + Math.cos(t * 5 + f.y * 0.07 + i) * 52 * stir) * dt;
+        if (stir > 0.05) { const hw = gm.shape.widthAt(Math.min(-2, f.y)) / 2 - 3; f.x = fx.clamp(f.x, -hw, hw); f.y = Math.max(surf + 2, f.y); }
         if (f.y > -3) vis.flakes.splice(i, 1);
     }
+    for (let i = vis.ripples.length - 1; i >= 0; i--) { const r = vis.ripples[i]; r.a += dt * 1.7; if (r.a >= 1) vis.ripples.splice(i, 1); }
+    // rəng cəbhəsi: yeni rəng səthdən aşağı tədricən yayılır; qarışdırma və qaz qabarcıqları sürətləndirir
+    const tc = hexRgb(v.color.hex);
+    if (!vis.col || v.V < 0.3) vis.col = [tc[0], tc[1], tc[2], v.color.alpha];
+    else {
+        const k = Math.min(1, dt * (1.2 + 8 * stir + vis.wave));
+        for (let i = 0; i < 3; i++) vis.col[i] += (tc[i] - vis.col[i]) * k;
+        vis.col[3] += (v.color.alpha - vis.col[3]) * k;
+    }
+    vis.front = Math.hypot(tc[0] - vis.col[0], tc[1] - vis.col[1], tc[2] - vis.col[2]) / 255;
     // natrium səthdə qaçışır
     const naActive = v.rxs.na_water?.active;
     const hw = gm.shape.widthAt(surf) / 2 - 8;
@@ -134,14 +151,26 @@ export function drawVessel(g, v, vis, o, kit) {
             g.beginPath(); g.moveTo(-w, 4); g.lineTo(-w, surf);
             for (let i = 0; i <= 20; i++) { const px = -w + (2 * w * i) / 20; g.lineTo(px, surf + Math.sin(px * 0.07 + o.t * 3.3) * amp); }
             g.lineTo(w, 4); g.closePath();
-            const grad = g.createLinearGradient(-w / 2, 0, w / 2, 0);
-            const edge = fx.mix(col.hex, "#3b5566", 0.14);
-            grad.addColorStop(0, fx.rgba(edge, Math.min(1, col.alpha + 0.14)));
-            grad.addColorStop(0.45, fx.rgba(col.hex, col.alpha));
-            grad.addColorStop(1, fx.rgba(edge, Math.min(1, col.alpha + 0.2)));
+            const shown = vis.col || [...hexRgb(col.hex), col.alpha];
+            if (vis.front > 0.025) {                // yeni rəng yuxarıdan aşağı yayılır
+                const vg = g.createLinearGradient(0, surf, 0, 0);
+                vg.addColorStop(0, fx.rgba(col.hex, col.alpha)); vg.addColorStop(Math.min(0.9, 0.35 + vis.front), css(shown, shown[3])); vg.addColorStop(1, css(shown, shown[3]));
+                g.fillStyle = vg;
+            } else g.fillStyle = css(shown, shown[3]);
+            g.fill();
+            const grad = g.createLinearGradient(-w / 2, 0, w / 2, 0);     // şüşənin kənar kölgəsi
+            grad.addColorStop(0, "rgba(59,85,102,.17)"); grad.addColorStop(0.45, "rgba(59,85,102,0)"); grad.addColorStop(1, "rgba(59,85,102,.22)");
             g.fillStyle = grad; g.fill();
             g.fillStyle = "rgba(255,255,255,.5)"; g.fillRect(-w, surf - 1, 2 * w, 1.6);
             g.fillStyle = "rgba(50,90,120,.32)"; g.fillRect(-w, surf + 0.6, 2 * w, 1.2);
+            const gl = Math.sin(o.t * 0.7 + w) * w * 0.2;                 // meniskdə gəzən işıq zolağı
+            g.fillStyle = `rgba(255,255,255,${0.4 + 0.25 * Math.sin(o.t * 2.3 + w)})`; g.fillRect(gl - 7, surf - 1.3, 14, 2);
+            g.lineWidth = 1.2;
+            for (const r of vis.ripples) {
+                if (r.a < 0) continue;
+                g.strokeStyle = `rgba(255,255,255,${0.85 * (1 - r.a)})`;
+                g.beginPath(); g.ellipse(r.x, surf + 1, 3 + r.a * w * 0.34, 0.8 + r.a * 2.6, 0, 0, 6.283); g.stroke();
+            }
         }
         drawSediment(g, v, gm, w, o.t);
         drawPieces(g, v, vis, gm, def, surf, o.t, fx);

@@ -38,7 +38,8 @@ export function createBench(ctx, lab, hooks) {
     const occupied = (st, except) => lab.vessels.some(r => r !== except && r.station === st && !r.v.broken);
     function settle(rec, animate = true) {
         const p = stationPos(rec);
-        if (animate) stage.tween(rec.obj, {x: p.x, y: p.y}, 0.35, fx.ease.outBack); else { rec.obj.x = p.x; rec.obj.y = p.y; }
+        if (animate) { hooks.event("down", rec, Math.hypot(rec.obj.x - p.x, rec.obj.y - p.y)); stage.tween(rec.obj, {x: p.x, y: p.y}, 0.35, fx.ease.outBack); }
+        else { rec.obj.x = p.x; rec.obj.y = p.y; }
     }
     function placeOnBench(rec, x) {
         const d = rec.v.def;
@@ -234,13 +235,13 @@ export function createBench(ctx, lab, hooks) {
         const sy = surfaceY(v, rec.obj.x, rec.obj.y, draw);
         if (kind === "liquid") {
             const ml = (RATE[b.r.id] || RATE.liquid) * dt;
-            give(rec, portionOf(b.r, ml));
+            give(rec, portionOf(b.r, ml), "liquid");
             b.total += ml;
         } else {
             b.clock -= dt;
             if (b.clock <= 0) {
                 b.clock = kind === "drops" ? 0.32 : 0.7;
-                give(rec, portionOf(b.r, 1));
+                give(rec, portionOf(b.r, 1), kind);
                 b.total += 1;
                 const fall = Math.max(10, sy - sp.y);
                 particles.emit({x: sp.x, y: sp.y, count: kind === "drops" ? 1 : 10, kind: kind === "drops" ? "drop" : "dot", color: kind === "drops" ? "#f3f4f6" : b.r.grain,
@@ -250,9 +251,10 @@ export function createBench(ctx, lab, hooks) {
         lab.pour = {target: rec, label: b.r.id, total: b.total, kind};
     }
 
-    function give(rec, por) {
+    function give(rec, por, kind) {
         const ev = addPortion(rec.v, por);
         if (ev) hooks.event(ev, rec);
+        hooks.event("gave", rec, kind);
         rec.pouringT = 0.4;
         hooks.select(rec.v.def.id);
     }
@@ -286,7 +288,7 @@ export function createBench(ctx, lab, hooks) {
         const ml = Math.min(rec.v.V, rec.v.def.pourRate * k * dt);
         rec.streaming = true;
         const por = takePortion(rec.v, ml / Math.max(rec.v.V, 1e-9));
-        give(rec.pourTo, por);
+        give(rec.pourTo, por, "liquid");
         rec.pourTotal = (rec.pourTotal || 0) + ml;
         lab.pour = {target: rec.pourTo, label: rec.v.def.short, total: rec.pourTotal, kind: "liquid", src: rec};
     }
@@ -448,7 +450,7 @@ export function createBench(ctx, lab, hooks) {
             if (rec.v.broken) return ctx.toast("Qab partlayıb — «Təmizlə» düyməsi ilə yenisini götürün.", {kind: "warn"});
             if (rec.v.sealed) return ctx.toast("Qab tıxacla bağlıdır — əvvəlcə tıxacı çıxarın.", {kind: "warn"});
             const amt = AMOUNTS[r.kind][level];
-            give(rec, portionOf(r, amt));
+            give(rec, portionOf(r, amt), r.kind);
             hooks.poured(rec, rid, amt, r.kind);
         },
         move(rec, station) {

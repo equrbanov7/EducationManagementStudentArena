@@ -4,9 +4,13 @@
 // Sıfır x₀ = −b/k, Oy ilə kəsişmə (0; b), meyl bucağı α: tg α = k, 0° ≤ α < 180°.
 // İki xətt: k₁ ≠ k₂ → yeganə həll x = (b₂ − b₁)/(k₁ − k₂); k₁ = k₂ → paralel (b eyni → üst-üstə);
 // k₁·k₂ = −1 → perpendikulyar. Rejimlər: sərbəst, cədvəldən nöqtələrlə, tapşırıq, həyatdan misal.
+// «Öz funksiyanız» (linear_custom.js): yazılan düstur xəttidirsə xətt həmin k, b-yə keçir, deyilsə
+// əyri kimi qurulur və f(x) = kx + b qrafik üsulla həll olunur (kəsişmə nöqtələri).
 import * as D from "./linear_draw.js";
+import * as S from "./linear_scene.js";
 import {drawCards, SCENARIOS, TABLE_FNS, tableXs} from "./linear_cards.js";
 import {createTablePanel} from "./linear_table.js";
+import {createCustom, fillSlider, fitSlider} from "./linear_custom.js";
 
 const MODES = [
     {value: "free", label: "Sərbəst"}, {value: "table", label: "Nöqtələrlə qur"},
@@ -23,11 +27,11 @@ const near = (a, b) => Math.abs(a - b) < 1e-6;
 export default {
     id: "linear",
     title: "Xətti funksiya",
-    goal: "y = kx + b qrafikini əllə qurun: nöqtələri, xətti və meyl dəstəyini sürükləyin, k və b-nin qrafikə təsirini kəşf edin.",
+    goal: "y = kx + b qrafikini əllə qurun və ya öz funksiyanızı yazın; k və b-nin qrafikə təsirini kəşf edin.",
     tasks: [
         {id: "gestures", text: "Xətti üç üsulla dəyişin: nöqtəni sürükləyin, xətti sürüşdürün, dəstəklə fırladın"},
+        {id: "typed", text: "Öz funksiyanızı yazıb qurun: bir xətti və bir qeyri-xətti funksiya"},
         {id: "parallel", text: "İkinci xətti açıb birinciyə paralel xətt qurun (k₁ = k₂, b₁ ≠ b₂)"},
-        {id: "real", text: "«Həyatda» rejimində markeri sürükləyib qiyməti qrafikdən oxuyun"},
         {id: "table", text: "«Nöqtələrlə qur» rejimində cədvəli doldurub funksiyanı tapın"},
         {id: "quest", text: "«Tapşırıq» rejimində ipucusuz 3 xətti düzgün qurun"},
         {id: "conclude", text: "Jurnala ən azı 5 funksiya yazın: k > 0, k < 0 və k = 0 halları olsun"},
@@ -48,9 +52,9 @@ export default {
         if (sv.tbl) Object.assign(st.tbl, {fn: sv.tbl.fn | 0, ys: sv.tbl.ys || [], ok: []});
         if (sv.q) Object.assign(st.q, sv.q, {ghost: 0, next: 0});
         if (!MODES.some(m => m.value === st.mode)) st.mode = "free";
-        st.R = kit.fx.clamp(Number(st.R) || 10, 4, 20);
+        st.R = kit.fx.clamp(Math.round(Number(st.R)) || 10, 4, 200);
         if (!st.rl) st.rl = scenarioLine();
-        let hover = null, flash = null, view = null, triShown = true;
+        let hover = null, flash = null, view = null, triShown = true, touched = !!ctx.saved, lastSnap = "";
 
         function cleanLine(l) {
             const o = {k: Number(l.k), b: Number(l.b), xa: Number(l.xa), xb: Number(l.xb)};
@@ -70,58 +74,19 @@ export default {
         const snapTo = (v, step) => (st.snap ? Math.round(v / step) * step : Math.round(v * 100) / 100);
         const lineColor = L => (L === st.lines[1] ? D.COLORS.l2 : D.COLORS.l1);
 
-        // ── geometriya köməkçiləri ───────────────────────────────────────
+        // ── geometriya (köməkçilər linear_scene.js-dədir) ────────────────
         let rotSide = null;   // fırlatma zamanı dəstək xəttin eyni tərəfində qalır
-        function handlePos(L) {
-            const v = view, s0 = v.toS(0, L.b);
-            if (!D.inPlane(s0)) return null;
-            const dx = v.ux, dy = -L.k * v.uy, n = Math.hypot(dx, dy);
-            const pts = ["xa", "xb"].map(w => v.toS(L[w], L.k * L[w] + L.b));
-            let best = null;
-            for (const d of rotSide ? [rotSide] : [180, -180, 240, -240, 130, -130]) {
-                const s = {x: s0.x + dx / n * d, y: s0.y + dy / n * d, d};
-                if (!D.inPlane(s)) continue;
-                s.score = Math.min(...pts.map(p => Math.hypot(p.x - s.x, p.y - s.y)));
-                if (!best || (best.score < 60 && s.score > best.score)) best = s;
-            }
-            return best;
-        }
+        const handlePos = L => S.handlePos(view, L, rotSide);
+        const wide = () => st.mode === "real" || st.R > 24;      // iri miqyas: üçbucaq tor addımı ilə
         function triRun(L) {
-            if (st.mode === "real") return view.stepX;
+            if (wide()) return view.stepX;
             const f = D.frac(L.k);
             return f && f.q <= 5 && Math.abs(L.k * f.q) * view.uy < D.PLANE.h * 0.35 ? f.q : 1;
         }
-        function visiblePt(L, x) {
-            const s = view.toS(x, L.k * x + L.b);
-            return s.x > D.PLANE.x + 20 && s.x < D.PLANE.x + D.PLANE.w - 20 && s.y > D.PLANE.y + 20 && s.y < D.PLANE.y + D.PLANE.h - 20;
-        }
-        /** Görünməyən nöqtəni (A/B) eyni xətt üzərində görünən yerə köçür — k, b dəyişmir. */
-        function keepPointsVisible() {
-            for (const L of editable()) for (const w of ["xa", "xb"]) {
-                if (visiblePt(L, L[w])) continue;
-                const other = w === "xa" ? L.xb : L.xa, step = view.snapX;
-                let best = null;
-                for (let x = Math.ceil(view.xmin); x <= view.xmax; x += step) {
-                    if (!visiblePt(L, x) || Math.abs(x - other) < step * 2) continue;
-                    const d = Math.abs(Math.abs(x - other) - 4 * step);
-                    if (best == null || d < best.d) best = {x, d};
-                }
-                if (best) L[w] = best.x;
-            }
-        }
+        const keepPointsVisible = () => S.keepVisible(view, editable());
         function triPts(L) {
             const r = triRun(L), x0 = st.triX;
             return [view.toS(x0, L.k * x0 + L.b), view.toS(x0 + r, L.k * x0 + L.b), view.toS(x0 + r, L.k * (x0 + r) + L.b)];
-        }
-        function distToLine(p, L) {
-            const a = view.toS(0, L.b), c = view.toS(1, L.k + L.b);
-            const dx = c.x - a.x, dy = c.y - a.y;
-            return Math.abs(dy * (p.x - a.x) - dx * (p.y - a.y)) / Math.hypot(dx, dy);
-        }
-        function inTri(p, [a, b, c]) {
-            const s = (p1, p2, p3) => (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
-            const d1 = s(p, a, b), d2 = s(p, b, c), d3 = s(p, c, a);
-            return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
         }
 
         // ── seçim (hit test) ─────────────────────────────────────────────
@@ -154,9 +119,9 @@ export default {
             if (L0) {
                 const h = handlePos(L0);
                 if (h && Math.hypot(p.x - h.x, p.y - h.y) < 17) return {kind: "rot", L: L0, d: h.d};
-                if (st.tri && triShown && inTri(p, triPts(L0))) return {kind: "tri", L: L0};
+                if (st.tri && triShown && S.inTri(p, triPts(L0))) return {kind: "tri", L: L0};
             }
-            for (const L of ls) if (distToLine(p, L) < 10) return {kind: "line", L};
+            for (const L of ls) if (S.distToLine(view, p, L) < 10) return {kind: "line", L};
             return null;
         }
         function activate(L) {
@@ -177,13 +142,13 @@ export default {
             onPointerDown(p) {
                 const t = pick(p);
                 if (!t) return null;
+                typed.stop(); touched = true;
                 ctx.hint("");
                 if (t.L) activate(t.L);
                 const w0 = view.toW(p.x, p.y);
                 const finish = () => {
                     hover = null; syncAll(); ctx.changed();
                     if (st.mode === "free" || st.mode === "quest") { used.add(t.kind); if (used.has("pt") && used.has("line") && used.has("rot")) ctx.complete?.("gestures"); }
-                    if (t.kind === "car" || t.kind === "wallet") ctx.complete?.("real");
                 };
                 if (t.kind === "pt") return {move: q => movePoint(t.L, t.which, view.toW(q.x, q.y)), up: finish};
                 if (t.kind === "rot") { rotSide = t.d; return {move: q => rotate(t.L, view.toW(q.x, q.y)), up: () => { rotSide = null; finish(); }}; }
@@ -219,6 +184,7 @@ export default {
         stage.on("update", (dt, real) => {
             if (!stage.dragging) hover = stage.pointer.inside ? pick(stage.pointer) : null;
             if (flash) { flash.t -= real; if (flash.t <= 0) flash = null; }
+            typed.update(real);
             if (st.tbl.reveal > 0 && st.tbl.reveal < 1) st.tbl.reveal = Math.min(1, st.tbl.reveal + real * 1.4);
             if (st.q.ghost > 0) st.q.ghost = Math.max(0, st.q.ghost - real);
             if (st.q.next > 0) { st.q.next -= real; if (st.q.next <= 0) newQuest(); }
@@ -230,6 +196,7 @@ export default {
             if (Math.abs(x - ox) < 1e-6) { flash = {text: "Şaquli xətt (x = c) funksiya deyil", t: 1.4, x, y}; return; }
             const k = (y - oy) / (x - ox);
             if (Math.abs(k) > 40) return;
+            if (st.snap && lastSnap !== `${x};${y}`) { lastSnap = `${x};${y}`; typed.tick(); }
             Object.assign(L, {k, b: y - k * x, [which]: x});
             syncSliders();
         }
@@ -246,23 +213,25 @@ export default {
         function drawPlane(g) {
             const v = view, sc = scenario();
             D.grid(g, v, st.mode === "real" ? {xLabel: sc.xLabel, yLabel: sc.yLabel} : {});
-            if (st.mode === "table") return drawTableMode(g);
+            if (st.mode === "table") return S.drawTableMode(g, v, st, tfn(), hover);
             const ls = editable();
             if (st.mode === "quest" && st.q.ghost > 0) D.drawLine(g, v, st.q.k, st.q.b, {color: "#64748b", dash: [10, 8], width: 3, alpha: Math.min(1, st.q.ghost)});
+            if (typed.glow > 0 && ls[0]) D.drawLine(g, v, ls[0].k, ls[0].b, {color: lineColor(ls[0]), width: 6 + 26 * typed.glow, alpha: 0.3 * typed.glow});
             ls.slice().reverse().forEach(L => D.drawLine(g, v, L.k, L.b, {color: lineColor(L), glow: L === ls[0] || hover?.L === L, alpha: L === ls[0] ? 1 : 0.85}));
             ls.forEach(L => {
                 const s = D.labelSpot(v, L.k, L.b, L === st.lines[1] ? 0.66 : 0.86);
                 if (s) D.tag(g, D.eqText(L.k, L.b), s.x, s.y - 22, {color: "#fff", bg: lineColor(L), size: 14});
             });
-            if (st.mode === "free" && st.two) drawIntersection(g);
-            if (st.mode === "real") drawReal(g);
+            if (st.mode === "free" && st.two) S.drawIntersection(g, v, st.lines);
+            if (st.mode === "real") S.drawReal(g, v, st, sc, hover);
             const L0 = ls[0];
             if (!L0) return;
             if (st.tri) {
-                const run = triRun(L0), fx = stage.dragging ? st.triX : fitTri(L0, run);
+                const run = triRun(L0), fx = stage.dragging ? st.triX : S.fitTri(v, L0, run, st.triX, wide() ? run / 2 : 0.5);
                 triShown = fx != null;
                 if (triShown) { st.triX = fx; D.drawTriangle(g, v, L0.k, L0.b, st.triX, run, hover?.kind === "tri"); }
             }
+            if (st.mode === "free") typed.draw(g, v, L0);
             const yi = v.toS(0, L0.b);
             if (D.inPlane(yi)) { g.fillStyle = "#fff"; g.strokeStyle = lineColor(L0); g.lineWidth = 2.5; g.beginPath(); g.arc(yi.x, yi.y, 5, 0, 6.283); g.fill(); g.stroke(); }
             if (!near(L0.k, 0)) {
@@ -281,6 +250,10 @@ export default {
                 const x = L[which], y = L.k * x + L.b, s = v.toS(x, y);
                 if (!D.inPlane(s)) return;
                 const hv = hover?.kind === "pt" && hover.L === L && hover.which === which;
+                if (!touched && !typed.busy && stage.time < 15) {                // ilk baxışda: «məni tut» nəbzi
+                    const ph = (stage.time * 0.9 + i * 0.5) % 1;
+                    g.strokeStyle = lineColor(L); g.globalAlpha = 0.5 * (1 - ph); g.lineWidth = 2.5; g.beginPath(); g.arc(s.x, s.y, 11 + 16 * ph, 0, 6.283); g.stroke(); g.globalAlpha = 1;
+                }
                 D.drawPoint(g, s, lineColor(L), {label: `${names(L)[i]}(${D.fmtN(x)}; ${D.fmtN(y)})`, hover: hv, active: stage.dragging && hv, left: L.k > 0});
             }));
             if (flash) {
@@ -288,68 +261,7 @@ export default {
                 D.tag(g, flash.text, s.x, s.y - 34, {bg: "#fee2e2", color: "#991b1b", size: 13});
             }
         }
-        function fitTri(L, run) {
-            const v = view, ok = x => [x, x + run].every(xx => {
-                const s = v.toS(xx, L.k * xx + L.b);
-                return s.x > D.PLANE.x + 30 && s.x < D.PLANE.x + D.PLANE.w - 50 && s.y > D.PLANE.y + 30 && s.y < D.PLANE.y + D.PLANE.h - 30;
-            });
-            if (ok(st.triX)) return st.triX;
-            const step = st.mode === "real" ? run / 2 : 0.5;
-            for (let i = 1; i < 80; i++) for (const d of [i, -i]) { const x = st.triX + d * step; if (ok(x)) return x; }
-            return null;
-        }
-        function drawIntersection(g) {
-            const [a, c] = st.lines, v = view;
-            if (near(a.k, c.k)) return;
-            const x = (c.b - a.b) / (a.k - c.k), y = a.k * x + a.b, s = v.toS(x, y);
-            if (!D.inPlane(s)) return;
-            if (near(a.k * c.k, -1)) {
-                const ang1 = Math.atan2(-a.k * v.uy, v.ux), ang2 = Math.atan2(-c.k * v.uy, v.ux);
-                g.save(); g.translate(s.x, s.y); g.strokeStyle = "#0f172a"; g.lineWidth = 1.5;
-                const u1 = [Math.cos(ang1) * 16, Math.sin(ang1) * 16], u2 = [Math.cos(ang2) * 16, Math.sin(ang2) * 16];
-                g.beginPath(); g.moveTo(u1[0], u1[1]); g.lineTo(u1[0] + u2[0], u1[1] + u2[1]); g.lineTo(u2[0], u2[1]); g.stroke(); g.restore();
-            }
-            g.fillStyle = "rgba(220,38,38,.16)"; g.beginPath(); g.arc(s.x, s.y, 16, 0, 6.283); g.fill();
-            g.fillStyle = "#dc2626"; g.beginPath(); g.arc(s.x, s.y, 6, 0, 6.283); g.fill();
-            D.tag(g, `M(${D.fmtN(x)}; ${D.fmtN(y)})`, s.x - 14, s.y + 26, {bg: "#dc2626", color: "#fff", size: 13, align: "right"});
-        }
-        function drawReal(g) {
-            const v = view, sc = scenario(), L = st.rl;
-            const yc = L.k * st.carX + L.b, c = v.toS(st.carX, 0), cy = v.toS(st.carX, yc), o = v.toS(0, 0);
-            g.save(); g.setLineDash([6, 6]); g.lineWidth = 2; g.strokeStyle = "#0891b2";
-            g.beginPath(); g.moveTo(c.x, c.y); g.lineTo(cy.x, cy.y); g.lineTo(o.x, cy.y); g.stroke();
-            const xw = near(L.k, 0) ? null : (st.walletY - L.b) / L.k, w = v.toS(0, st.walletY);
-            g.strokeStyle = "#b45309";
-            if (xw != null && xw >= 0) { const s = v.toS(xw, st.walletY); g.beginPath(); g.moveTo(w.x, w.y); g.lineTo(s.x, s.y); g.lineTo(s.x, o.y); g.stroke(); }
-            g.restore();
-            g.fillStyle = "#0891b2"; g.beginPath(); g.arc(cy.x, cy.y, 6, 0, 6.283); g.fill();
-            D.tag(g, `${D.fmtN(st.carX)} ${sc.ux} → ${D.fmtN(yc)} ${sc.uy}`, cy.x + 12, cy.y - 22, {bg: "#0891b2", color: "#fff", align: "left"});
-            D.drawIcon(g, sc.icon, c.x, c.y, hover?.kind === "car");
-            if (sc.money) D.drawWallet(g, w.x - 34, w.y, hover?.kind === "wallet");
-            else D.drawPin(g, w.x - 34, w.y, hover?.kind === "wallet");
-        }
-        function drawTableMode(g) {
-            const v = view, f = tfn(), xs = tableXs(f), t = st.tbl;
-            xs.forEach((x, i) => {
-                const s = v.toS(x, 0);
-                g.fillStyle = hover?.i === i ? "rgba(124,58,237,.12)" : "rgba(124,58,237,.05)";
-                g.fillRect(s.x - 12, D.PLANE.y, 24, D.PLANE.h);
-            });
-            if (t.reveal > 0) {
-                g.save(); g.beginPath();
-                const x1 = D.PLANE.x + D.PLANE.w * t.reveal; g.rect(D.PLANE.x, D.PLANE.y, x1 - D.PLANE.x, D.PLANE.h); g.clip();
-                D.drawLine(g, v, f.k, f.b, {color: D.COLORS.ok, glow: true}); g.restore();
-                const s = D.labelSpot(v, f.k, f.b);
-                if (s && t.reveal >= 1) D.tag(g, D.eqText(f.k, f.b), s.x, s.y - 22, {color: "#fff", bg: D.COLORS.ok, size: 14});
-            }
-            xs.forEach((x, i) => {
-                if (t.ys[i] == null) return;
-                const s = v.toS(x, t.ys[i]);
-                D.drawPoint(g, s, "#7c3aed", {label: `(${D.fmtN(x)}; ${D.fmtN(t.ys[i])})`, hover: hover?.i === i,
-                    state: t.ok[i] === true ? "ok" : t.ok[i] === false ? "bad" : null});
-            });
-        }
-        stage.on("overlay", g => drawCards(g, {st, view, scenario: scenario(), cur: cur(), tfn: tfn(), D}));
+        stage.on("overlay", g => drawCards(g, {st, view, scenario: scenario(), cur: cur(), tfn: tfn(), D, fxi: st.mode === "free" ? typed.info() : null}));
 
         // miqyas düymələri (səhnədə)
         const zoomBtns = [["+", -2], ["−", 2], ["1:1", 0]].map(([label, d], i) => stage.add({
@@ -359,9 +271,14 @@ export default {
             draw(g, s, {hovered}) { D.zoomButton(g, this.x, this.y, label, hovered); },
         }));
         void zoomBtns;
-        function setZoom(R) { st.R = kit.fx.clamp(R, 4, 20); zoomSlider.set(st.R); getView(); keepPointsVisible(); ctx.changed(); }
+        function setZoom(R) { st.R = kit.fx.clamp(R, 4, Math.max(20, st.R)); syncAll(); ctx.changed(); }
 
         // ── panel ─────────────────────────────────────────────────────────
+        const typed = createCustom({ctx, st, D, saved: sv.fx, cur, getView, onLine: () => syncSliders(), onDone: () => {
+            const L = cur();                                     // avtomiqyasdan sonra A və B üst-üstə düşməsin
+            if (L && Math.abs(L.xa - L.xb) * getView().ux < 50) S.spreadPoints(view, L);
+            syncAll(); ctx.changed();
+        }});
         const read = ctx.side.section("Ölçmələr").readouts([
             {id: "k", label: "Bucaq əmsalı k", color: D.COLORS.l1, wide: true},
             {id: "b", label: "Sərbəst hədd b", color: D.COLORS.l1},
@@ -373,9 +290,9 @@ export default {
         const modeChips = ctx.side.section("Rejim").chips({options: MODES, value: st.mode, onChange: v => setMode(v)});
         const par = ctx.side.section("Parametrlər");
         const kSlider = par.slider({label: "Bucaq əmsalı k", min: -5, max: 5, step: 0.1, value: 1, format: v => D.numText(v),
-            onInput: v => { const L = cur(); if (L) { L.k = v; syncReadouts(); } }, onChange: () => { keepPointsVisible(); ctx.changed(); }});
+            onInput: v => { const L = cur(); if (L) { L.k = v; syncReadouts(); } fillSlider(kSlider); }, onChange: () => { keepPointsVisible(); ctx.changed(); }});
         const bSlider = par.slider({label: "Sərbəst hədd b", min: -10, max: 10, step: 0.5, value: 0, format: v => D.fmtN(v),
-            onInput: v => { const L = cur(); if (L) { L.b = v; syncReadouts(); } }, onChange: () => { keepPointsVisible(); ctx.changed(); }});
+            onInput: v => { const L = cur(); if (L) { L.b = v; syncReadouts(); } fillSlider(bSlider); }, onChange: () => { keepPointsVisible(); ctx.changed(); }});
         const presetChips = par.chips({label: "Hazır funksiyalar", options: PRESETS, value: null, onChange: v => {
             const [k, b] = v.split(",").map(Number); const L = cur(); if (!L) return;
             Object.assign(L, {k, b}); keepPointsVisible(); syncAll(); ctx.changed();
@@ -386,7 +303,7 @@ export default {
         const snapToggle = par.toggle({label: "Toruna yapışdır", value: st.snap, onChange: v => { st.snap = v; ctx.changed(); }});
         const triToggle = par.toggle({label: "Meyl üçbucağı (Δy/Δx)", value: st.tri, onChange: v => { st.tri = v; ctx.changed(); }});
         const zoomSlider = par.slider({label: "Miqyas (±)", min: 4, max: 20, step: 1, value: st.R, digits: 0,
-            onInput: v => { st.R = v; getView(); }, onChange: () => { keepPointsVisible(); ctx.changed(); }});
+            onInput: v => { st.R = v; getView(); fillSlider(zoomSlider); }, onChange: () => { keepPointsVisible(); ctx.changed(); }});
         const sys = ctx.side.section("Sistemin həlli");
         const sysNote = sys.note("", "key");
 
@@ -427,11 +344,12 @@ export default {
         // ── sinxronizasiya ───────────────────────────────────────────────
         const alpha = k => (k >= 0 ? Math.atan(k) : Math.PI + Math.atan(k)) * DEG;
         function syncSliders() {
-            const L = cur();
-            if (L) { kSlider.set(kit.fx.clamp(L.k, Number(kSlider.input.min), Number(kSlider.input.max))); bSlider.set(kit.fx.clamp(L.b, Number(bSlider.input.min), Number(bSlider.input.max))); }
+            const L = cur(), real = st.mode === "real";
+            if (L) { fitSlider(kSlider, L.k, -5, 5, D.numText(L.k)); fitSlider(bSlider, L.b, real ? 0 : -10, real ? scenario().ymax : 10, D.fmtN(L.b)); }
             syncReadouts();
         }
         function syncReadouts() {
+            typed.echo();
             const L = st.mode === "table" ? (st.tbl.reveal > 0 ? tfn() : null) : cur();
             if (!L) { ["k", "b", "y0", "x0", "a", "mono"].forEach(id => read.set(id, "—")); return; }
             read.set("k", D.fracText(L.k));
@@ -472,12 +390,12 @@ export default {
             const real = m === "real", sc = scenario();
             kSlider.el.querySelector("label").textContent = real ? `k — ${sc.kName}` : m === "quest" ? "Bucaq əmsalı k (tapşırıqda bağlıdır)" : "Bucaq əmsalı k";
             bSlider.el.querySelector("label").textContent = real ? `b — ${sc.bName}` : "Sərbəst hədd b";
-            Object.assign(bSlider.input, real ? {min: 0, max: sc.ymax, step: 0.5} : {min: -10, max: 10, step: 0.5});
             Object.assign(carSlider.input, {max: sc.xmax});
             carSlider.set(st.carX);
             if (m === "table") tbl.render();
             if (m === "quest") { qNote.set(`Bu xətti qurun: ${D.eqText(st.q.k, st.q.b)}`); qScore.set(`Xal: ${st.q.score} / ${st.q.tries} · ardıcıl düz: ${st.q.streak}`); }
-            zoomSlider.set(st.R); snapToggle.set(st.snap); triToggle.set(st.tri);
+            fitSlider(zoomSlider, st.R, 4, 20, String(Math.round(st.R))); snapToggle.set(st.snap); triToggle.set(st.tri);
+            typed.sync();
             syncSliders();
         }
         function setMode(m) {
@@ -512,14 +430,14 @@ export default {
                 if (q.score >= 3) ctx.complete?.("quest");
                 q.streak++; q.next = 1.6;
                 ctx.toast(q.hinted ? "Düzdür! (İpucu ilə — xal verilmədi.)" : `Düzdür! +1 xal. Ardıcıl: ${q.streak}`, {kind: "ok"});
-                stage.shake(3, 0.25);
+                stage.shake(3, 0.25); ctx.sound?.play("ding");
                 logRow("Tapşırıq");
             } else {
                 q.streak = 0;
                 const msg = kOk ? `Meyl düzdür. Xətti sürüşdürün: o, Oy oxunu (0; ${D.fmtN(q.b)}) nöqtəsində kəsməlidir.`
                     : bOk ? `Oy ilə kəsişmə düzdür. Dəstəklə fırladın: x 1 artanda y ${D.numText(q.k)} dəyişməlidir.`
                         : "Hər iki əmsalı yoxlayın: əvvəlcə Oy ilə kəsişmə (0; b), sonra meyl Δy/Δx.";
-                ctx.toast(msg, {kind: "warn"});
+                ctx.toast(msg, {kind: "warn"}); ctx.sound?.play("error");
             }
             syncAll(); ctx.changed();
         }
@@ -552,16 +470,17 @@ export default {
         getView();
         if (st.mode === "table") tbl.render();
         syncAll();
-        if (!ctx.saved) ctx.hint("A və B nöqtələrini sürükləyin — xətt onlardan keçir.");
+        if (!ctx.saved) ctx.hint("A və B nöqtələrini sürükləyin və ya sağda öz funksiyanızı yazın: y = …");
         return {
             save: () => ({
                 mode: st.mode, R: st.R, snap: st.snap, tri: st.tri, two: st.two, active: st.active, triX: st.triX,
                 lines: st.lines.map(l => ({...l})), sc: st.sc, rl: {...st.rl}, carX: st.carX, walletY: st.walletY,
                 tbl: {fn: st.tbl.fn, ys: st.tbl.ys.slice()},
                 q: {k: st.q.k, b: st.q.b, score: st.q.score, tries: st.q.tries, streak: st.q.streak, hinted: st.q.hinted},
-                rows: table.rows(), chart: chart.data().log,
+                rows: table.rows(), chart: chart.data().log, fx: typed.save(),
             }),
             reset() {
+                typed.stop(); typed.reset();
                 Object.assign(st, {mode: "free", R: 10, snap: true, tri: true, two: false, active: 0, triX: -4, sc: "taxi", carX: 8, walletY: 10});
                 st.lines[0] = {k: 0.5, b: 1, xa: -6, xb: 2}; st.lines[1] = {k: -2, b: 4, xa: -1, xb: 3};
                 st.rl = scenarioLine();

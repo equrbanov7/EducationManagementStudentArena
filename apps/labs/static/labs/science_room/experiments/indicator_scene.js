@@ -2,6 +2,7 @@
 // pipetka, qarışdırma, pH-metr zondu, pH kağızı, şüşəni boşaltma). Kimya indicator_chem.js-dədir.
 import * as C from "./indicator_chem.js";
 import * as D from "./indicator_draw.js";
+import {createFeel} from "./indicator_feel.js";
 
 export const BENCH = 560, TW = 34, TH = 172, TB = BENCH - 12, TTOP = TB - TH;
 export const TX = i => 336 + i * 64;
@@ -58,6 +59,7 @@ export function buildScene(ctx, lab) {
         },
         onPointerDown(p) { return grab("tube", this, p); },
     }));
+    const feel = createFeel(ctx, lab, {TX, TB, TW, TH, vis, particles: bubbles, tilted: i => !!tubes[i].tilt});
     stage.add({z: 11, draw(g) { D.rackFront(g, 300, 692, BENCH, st.tubes.map((_, i) => TX(i)), lab.sel); }});
 
     function heatWaves(g, x, y, k) {
@@ -196,6 +198,7 @@ export function buildScene(ctx, lab) {
         const c = carry; if (!c) return;
         carry = null;
         lab.hint("");
+        feel.released(c);
         const t = c.target;
         if (c.kind === "bottle" || c.kind === "tube") {
             c.obj.z = c.kind === "tube" ? 10 : 20;
@@ -254,7 +257,7 @@ export function buildScene(ctx, lab) {
             const soda = (t.parts.soda || 0) / Math.max(t.vol, 0.01);
             const rate = soda * 3 + t.fizz * 10;
             if (rate > 0.05 && t.vol > 0.3 && !tubes[i].tilt && Math.random() < rate * dt) {
-                bubbles.emit({x: TX(i) + fx.rand(-8, 8), y: TB - 6, kind: "bubble", size: 1.7, vy: -38, life: 5, ceil: v.sy + 2, wobble: 7, count: 1});
+                bubbles.emit({x: TX(i) + fx.rand(-8, 8), y: TB - 6, kind: "bubble", size: 1.7, vy: -38, life: 5, ceil: v.sy + 2, wobble: 7, count: 1, onPop: feel.pop});
             }
         }
         for (let k = drops.length - 1; k >= 0; k--) {
@@ -262,10 +265,12 @@ export function buildScene(ctx, lab) {
             d.vy += 900 * dt; d.y += d.vy * dt;
             if (d.y >= vis[d.i].sy - 1) {
                 drops.splice(k, 1);
+                feel.drop(d.i, d.kind);
                 if (d.kind === "ind") lab.addIndicator(d.i, d.id); else lab.addPortion(d.i, C.reagentPortion(d.id, C.DROP), "drop");
                 bubbles.emit({x: d.x, y: vis[d.i].sy - 1, kind: "drop", count: 2, speed: 40, spread: 1.6, life: 0.25, size: 1.4, gravity: 600, color: C.css({...d.color, a: 0.8})});
             }
         }
+        feel.frame(dt, real, carry);
         if (!carry) return;
         const c = carry;
         const tgt = findTarget(c);
@@ -377,7 +382,7 @@ export function buildScene(ctx, lab) {
     }
 
     return {
-        vis, tubes, startAuto,
+        vis, tubes, startAuto, feel,
         busy: () => !!carry,
         stripAuto(i) {
             if (carry) return false;
@@ -393,7 +398,7 @@ export function buildScene(ctx, lab) {
             stage.tween(probeObj.tip, probeTip(i), 0.5, fx.ease.inOutCubic).then(() => { probeObj.inside = i; st.probeIn = i; lab.probeIn(i); });
         },
         reset() {
-            carry = null; drops.length = 0; bubbles.clear(); strip.visible = false;
+            carry = null; drops.length = 0; bubbles.clear(); strip.visible = false; feel.reset();
             probeObj.inside = null; probeObj.tip = {x: STORE.x, y: BENCH - 10};
             vis.forEach(v => { v.from = null; v.mix = 1; });
         },

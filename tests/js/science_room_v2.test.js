@@ -47,9 +47,9 @@ const backendIds = () => {
     return [...block.matchAll(/"(\w+)"/g)].map(m => m[1]);
 };
 
-test("catalogue cards, backend whitelist and experiment modules are the same eighteen ids", () => {
+test("catalogue cards, backend whitelist and experiment modules are the same twenty-three ids", () => {
     const cards = catalogue();
-    assert.equal(cards.length, 18);
+    assert.equal(cards.length, 23);
     assert.equal(new Set(cards).size, cards.length, "təkrarlanan kart");
     assert.deepEqual([...cards].sort(), [...backendIds()].sort());
     for (const id of cards) assert.ok(fs.existsSync(path.join(ROOM, "experiments", id + ".js")), id + ".js yoxdur");
@@ -88,7 +88,8 @@ test("experiment sources keep the CSP rules (no inline handlers / style attribut
     for (const file of fs.readdirSync(path.join(ROOM, "experiments"))) {
         const src = fs.readFileSync(path.join(ROOM, "experiments", file), "utf8");
         assert.doesNotMatch(src, /innerHTML\s*=.*(style=|on\w+=)/, file);
-        assert.doesNotMatch(src, /\bfetch\(|XMLHttpRequest|https?:\/\//, file);
+        // SVG ad fəzası («http://www.w3.org/2000/svg») şəbəkə sorğusu deyil.
+        assert.doesNotMatch(src, /\bfetch\(|XMLHttpRequest|https?:\/\/(?!www\.w3\.org\/)/, file);
         assert.doesNotMatch(src, /createElement\(["']select["']\)/, file);
         assert.ok(src.split("\n").length <= 600, file + " 600 sətirdən uzundur");
     }

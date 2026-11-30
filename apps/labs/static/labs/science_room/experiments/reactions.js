@@ -12,6 +12,8 @@ import {drawRoom, drawBoard, drawPuddles, BENCH, TRIPOD, TRIPOD_TOP, PLATE, SINK
 import {createBench} from "./reactions_bench.js";
 import {createPanel, observations} from "./reactions_panel.js";
 import {createFx} from "./reactions_fx.js";
+import {createFeel} from "./reactions_feel.js";
+import {createSplint} from "./reactions_splint.js";
 
 const STATIONS = new Set(["bench", "rack", "tripod", "plate"]);
 
@@ -60,7 +62,8 @@ export default {
                 ctx.announce(text);
                 ctx.changed();
             },
-            event(type, rec) {
+            event(type, rec, extra) {
+                feel.on(type, rec, extra);
                 if (type === "splatter") {
                     fxs.splatter(rec);
                     ctx.toast("Suyu qatı turşuya tökmək olmaz! Su səthdə qaynayır və turşu sıçrayır. Həmişə turşunu suya tökün.", {kind: "error"});
@@ -68,17 +71,20 @@ export default {
                 }
             },
             dumped(rec) {
-                clearVessel(rec.v); rec.vis = newVis();
+                clearVessel(rec.v); rec.vis = newVis(); rec.gasHead = null;
+                feel.on("dump", rec);
                 panel.log(lab.time, rec, "Qab lavaboya boşaldıldı", null);
                 ctx.changed();
             },
             detachTools(rec) { if (lab.tools.thermo === rec.v.def.id) lab.tools.thermo = null; },
             unsealed(rec, P) {
-                fxs.whoosh(rec, P);
+                fxs.whoosh(rec, P); feel.on("unseal", rec, P);
                 panel.log(lab.time, rec, `Tıxac çıxarıldı (p = ${fmt(P, 2)} atm)${P > 1.3 ? " — qaz fışıltı ilə çıxdı" : ""}`, rec.v.T);
             },
         };
+        const feel = createFeel(ctx, lab, particles);
         const bench = createBench(ctx, lab, hooks);
+        const splint = createSplint(ctx, lab, {snd: feel.snd, blast: (x, y, k) => fxs.blast(x, y, k), select: id => { lab.sel = id; }, log: (rec, text) => { panel.log(lab.time, rec, text, rec.v.T); ctx.changed(); }});
 
         const api = {
             select(id) { lab.sel = id; },
@@ -88,6 +94,8 @@ export default {
             stopper() { bench.stopperToggle(selRec()); },
             thermo() { bench.thermoToggle(selRec()); },
             stir() { bench.stir(selRec()); },
+            splint() { splint.auto(selRec()); },
+            splintMode() { splint.toggle(); },
             clean() { cleanBench(); panel.log(lab.time, null, "Masa təmizləndi, yeni qablar götürüldü", null); ctx.changed(); },
         };
         const panel = createPanel(ctx, lab, api);
@@ -102,6 +110,7 @@ export default {
             drawPuddles(g, lab.puddles, stage.time, kit, "liquid");
         });
         stage.on("overlay", g => {
+            feel.overlay(g);
             fxs.overlay(g, lab.vessels);
             const held = stage.dragging;
             if (held?.kind === "vessel") {
@@ -111,7 +120,7 @@ export default {
                 zone(g, SINK.x - 62, BENCH - 70, 124, 84, "Lavabo — boşalt");
             }
             if (held?.kind === "burner") zone(g, TRIPOD.x - 60, BENCH - 90, 120, 92, "Ştativin altı");
-            if (held && (held.kind === "reagent" || held.kind === "vessel" || held.kind === "stopper" || held.kind === "thermo")) {
+            if (held && (held.kind === "reagent" || held.kind === "vessel" || held.kind === "stopper" || held.kind === "thermo" || held.kind === "splint")) {
                 for (const r of lab.vessels) {
                     if (r.v.broken || r === held.rec) continue;
                     const o = r.obj, top = o.y - r.v.def.h, active = held.pourTo === r || held.rec?.pourTo === r;
@@ -167,6 +176,7 @@ export default {
         let uiClock = 0, chartClock = 0;
         stage.on("update", (dt, realDt) => {
             bench.update(dt, realDt);
+            feel.frame(dt, realDt); splint.frame(dt, realDt);
             lab.time += dt;
             for (const rec of lab.vessels) {
                 const v = rec.v;
@@ -178,8 +188,8 @@ export default {
                     if (rec.checkAt && lab.time > rec.checkAt) { rec.checkAt = 0; checkNoReaction(rec); }
                 }
                 if (!heatNoted && !v.broken && v.V > 0.5 && v.T > 60 && (rec.station === "tripod" || rec.station === "plate")) { heatNoted = true; ctx.complete?.("heat"); }
-                updateVis(v, rec.vis, dt, geom(v.def, draw), stage.time, fx);
-                fxs.frame(rec, dt);
+                updateVis(v, rec.vis, dt, geom(v.def, draw), stage.time, fx, rec.stir || 0);
+                if (fxs.frame(rec, dt) === "napop") feel.on("napop", rec);
             }
             for (let i = lab.puddles.length - 1; i >= 0; i--) {
                 const p = lab.puddles[i], d = p.foam * dt / (p.soap ? 40 : 12);
@@ -200,6 +210,7 @@ export default {
             const v = rec.v;
             if (e.type === "start") {
                 panel.log(lab.time, rec, `▶ ${e.rec.rx.eq}`, v.T);
+                feel.on("start", rec, e.rec.rx);
                 if (e.rec.rx.gas) ctx.complete?.("gas");
                 if (e.rec.rx.ppt?.length) ctx.complete?.("precipitate");
                 checkTasks();
@@ -215,10 +226,9 @@ export default {
                 let lim = null;
                 for (const t of rx.re) if (t.from !== "w" && v.C && v.C.have(t.id, t.from) / t.nu < Math.max(1e-7, e.xi * 0.01)) lim = t.id;
                 panel.log(lab.time, rec, `✓ ${rx.name}. ${parts.join("; ")}${lim ? `. ${pretty(lim)} tükəndi (məhdudlaşdırıcı)` : ""}. ΔT = ${fmt(v.T - e.rec.T0, 1)} °C`, v.T);
-                if (rx.id === "na_water" && e.rec.peak * 368e3 > 450) fxs.naPop(rec);
             } else if (e.type === "burst") burst(rec);
-            else if (e.type === "overflow") panel.log(lab.time, rec, e.foam ? "Köpük qabın ağzından daşdı" : "Maye qabdan daşdı — qab doludur", v.T);
-            else if (e.type === "boil") panel.log(lab.time, rec, "Qaynama başladı (100 °C)", v.T);
+            else if (e.type === "overflow") { feel.on("overflow", rec, e.foam); panel.log(lab.time, rec, e.foam ? "Köpük qabın ağzından daşdı" : "Maye qabdan daşdı — qab doludur", v.T); }
+            else if (e.type === "boil") { feel.on("boil", rec); panel.log(lab.time, rec, "Qaynama başladı (100 °C)", v.T); }
         }
 
         // Jurnaldakı «▶ tənlik» sətirləri — başlamış reaksiyalar (bərpadan sonra da sayılır).
@@ -241,7 +251,7 @@ export default {
             const v = rec.v;
             const spilled = {V: v.V, foam: v.foam, color: v.color.hex};
             const P = v.P;
-            fxs.burst(rec, spilled);
+            fxs.burst(rec, spilled); feel.on("burst", rec, P);
             addPuddle(rec.obj.x, v.V, v.foam + 20, v.color.hex);
             if (lab.tools.thermo === v.def.id) lab.tools.thermo = null;
             if (lab.tools.stopper === v.def.id) lab.tools.stopper = null;
@@ -306,7 +316,7 @@ export default {
             stage.tween(lab.burner, {x: lab.burner.home}, 0.3);
             Object.assign(lab.plate, {power: 0});
             lab.puddles = []; noRxSig = {};
-            particles.clear();
+            particles.clear(); feel.reset(); splint.reset();
         }
 
         if (!saved) ctx.hint("Rəfdən reaktiv şüşəsini tutub qabın üstünə gətirin — əyilib töküləcək.");
@@ -319,7 +329,7 @@ export default {
                 ctx.hint("");
                 ctx.changed();
             },
-            destroy() { particles.clear(); },
+            destroy() { particles.clear(); feel.destroy(); },
         };
     },
 };

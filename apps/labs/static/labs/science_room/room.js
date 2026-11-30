@@ -34,7 +34,7 @@ function setupRoom(root) {
     const savesUrl = root.dataset.savesUrl;
     const cards = Array.from(root.querySelectorAll(".sr-card"));
     const time = {paused: false, scale: 1};
-    let kit = null, three = null;
+    let kit = null, three = null, sound = null;
     let cur = null;          // {id, meta, inst, stage, card, ctx}
     // View-as altında yazı bağlıdır — heç POST etmirik (server də rədd edir).
     let dirty = false, timer = 0, writeBlocked = root.dataset.viewAs === "1", pending = 0;
@@ -102,6 +102,7 @@ function setupRoom(root) {
     function teardown() {
         if (!cur) return;
         try { cur.inst?.destroy?.(); } catch (e) { console.error(e); }
+        sound?.stopAll();
         cur.stage?.destroy();
         stageEl.querySelectorAll("canvas").forEach(c => c.remove());
         sideEl.replaceChildren(); bottomEl.replaceChildren(); toastsEl.replaceChildren();
@@ -156,6 +157,7 @@ function setupRoom(root) {
                 side: k.createPanel(sideEl), bottom: k.createPanel(bottomEl),
                 saved: state?.data ?? null,
                 changed: markDirty, toast, hint, announce,
+                sound: (sound ??= k.createSound()),
             };
             const tasks = Array.isArray(meta.tasks) ? meta.tasks.filter(x => x && x.id && x.text) : [];
             const known = new Set(tasks.map(x => x.id));
@@ -191,6 +193,7 @@ function setupRoom(root) {
     function setPaused(p) {
         time.paused = p;
         if (cur?.stage) cur.stage.paused = p;
+        sound?.setPaused(p);
         playBtn.setAttribute("aria-pressed", String(p));
         playBtn.querySelector("[data-play-label]").textContent = p ? t.resume : t.pause;
         playBtn.firstElementChild.className = p ? "sr-ico-play" : "sr-ico-pause";
@@ -400,7 +403,7 @@ function setupRoom(root) {
         if (e.target.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true'], dialog[open]")) return;
         if (document.querySelector("dialog[open]")) return;
         const key = e.key.length === 1 ? e.key.toLocaleLowerCase("az") : e.key;
-        const action = {" ": () => setPaused(!time.paused), r: () => $("[data-reset]").click(), f: () => $("[data-fullscreen]").click(), s: openSaveDialog}[key];
+        const action = {" ": () => setPaused(!time.paused), r: () => $("[data-reset]").click(), f: () => $("[data-fullscreen]").click(), s: openSaveDialog, m: () => soundBtn?.click()}[key];
         if (!action || (key === " " && e.target.closest?.("button, a, [role='radio'], [role='button']"))) return;
         e.preventDefault();
         action();
@@ -437,6 +440,18 @@ function setupRoom(root) {
             $("[data-save-error]").textContent = err.payload?.message || err.payload?.detail || t.saveFailed;
         }
     });
+    // Səs açarı: seçim kit/sound.js-də localStorage-də qalır; kit yüklənməyibsə açarı özümüz oxuyuruq.
+    const soundBtn = $("[data-sound]");
+    const soundOn = () => { try { return sound ? sound.enabled : localStorage.getItem("ems-lab-sound") !== "0"; } catch { return true; } };
+    const showSound = () => soundBtn?.setAttribute("aria-pressed", String(soundOn()));
+    soundBtn?.addEventListener("click", async () => {
+        sound ??= (await loadKit()).createSound();
+        sound.setEnabled(!sound.enabled);
+        showSound();
+        if (sound.enabled) sound.play("ding");
+        announce(sound.enabled ? t.soundOn : t.soundOff);
+    });
+    showSound();
     $("[data-fullscreen]").addEventListener("click", () => {
         const lab = $("[data-lab]");
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});

@@ -8,6 +8,7 @@
 import * as T from "./optics_trace.js";
 import {createDraw, TABLE_H} from "./optics_draw.js";
 import {createScene, MAX_ELEMENTS} from "./optics_scene.js";
+import {createFeel} from "./optics_feel.js";
 
 const DEG = Math.PI / 180;
 const WHITE = Array.from({length: 25}, (_, i) => 400 + i * 12.5);
@@ -29,7 +30,7 @@ function defaults() {
         sel: "e1", nextId: 2,
         prot: {placed: false, x: 600, y: 300, rot: 0, att: null},
         obj: {placed: false, x: 220, y: 360, h: 60},
-        view: {labels: true, weak: true, focus: true},
+        view: {labels: true, weak: true, focus: true, flow: true},
         meas: [],
     };
 }
@@ -55,6 +56,7 @@ export default {
         restore(ctx.saved);
         Object.assign(st, {dragging: null, dragOverTray: false});
         let res = {segs: [], spots: [], events: [], img: null, lens: null, back: [], delta: null};
+        const feel = createFeel(ctx, st);                 // foton axını, parıltı, səs
         let dirty = true, lastSemi = null, chartKey = "", theoryKey = "", lastTirToast = -1e9;
 
         function restore(s) {
@@ -140,6 +142,7 @@ export default {
                 }
             }
             res = {...out, events, img, lens, back, delta};
+            feel.tir(events);
             const P = st.prot;
             if (P.placed && P.att) {
                 const ev = protEvent();
@@ -169,7 +172,7 @@ export default {
             }
             if (!best) return false;
             Object.assign(P, {placed: true, x: best.x, y: best.y, rot: Math.atan2(best.ny, best.nx), att: {id: best.el.id, entering: best.entering}});
-            ctx.announce("Transportir şüanın düşdüyü nöqtəyə qoyuldu");
+            ctx.announce("Transportir şüanın düşdüyü nöqtəyə qoyuldu"); feel.sfx("snap");
             invalidate(); ctx.changed();
             return true;
         }
@@ -215,14 +218,17 @@ export default {
                 st.elements = st.elements.filter(e => e.id !== id);
                 if (st.sel === id) st.sel = null;
                 if (st.prot.att?.id === id) st.prot.att = null;
-                syncControls(); invalidate(); ctx.changed();
+                syncControls(); invalidate(); ctx.changed(); feel.sfx("remove");
             },
             placeDefault(el) { placeInBeam(el); },
             placeObject() { placeObject(); },
-            setPower(on) { st.laser.on = on; powerToggle.set(on); invalidate(); ctx.changed(); },
+            setPower(on) { st.laser.on = on; powerToggle.set(on); invalidate(); ctx.changed(); feel.sfx("power"); },
+            sfx: kind => feel.sfx(kind), rotated: rot => feel.rotated(rot),
             syncControls: () => syncControls(),
             drawRays(g) {
                 D.rays(g, res, {white: st.laser.white, showReflect: st.view.weak});
+                if (st.view.flow) feel.flow(g, res, st.laser.white);
+                feel.bloom(g, res, st.laser.white, res.delta != null);
                 if (res.back.length) D.dashedBack(g, res.back, LENS_COLOR);
                 if (st.view.focus) {
                     const lenses = new Set([selected(), res.lens].filter(e => e && T.isLens(e.type)));
@@ -329,6 +335,7 @@ export default {
         const vLabels = view.toggle({label: "Bucaq və xəyal yazıları", value: st.view.labels, onChange: v => { st.view.labels = v; ctx.changed(); }});
         const vWeak = view.toggle({label: "Zəif əks olunan şüalar", value: st.view.weak, onChange: v => { st.view.weak = v; ctx.changed(); }});
         const vFocus = view.toggle({label: "Optik ox və fokuslar", value: st.view.focus, onChange: v => { st.view.focus = v; ctx.changed(); }});
+        const vFlow = view.toggle({label: "İşığın axını (sürət v = c/n)", value: st.view.flow, onChange: v => { st.view.flow = v; ctx.changed(); }});
         ctx.side.section("Necə işləyir").note("Lazeri gövdəsindən tutub sürükləyin, arxadakı dairəvi dəstəkdən çəkib fırladın, yaşıl düymə ilə yandırıb-söndürün. Cismə toxunub seçin — üstündəki dəstək onu fırladır, rəfə sürükləsəniz geri qayıdır. Transportiri şüanın səthə düşdüyü nöqtəyə qoyun: o, normal boyunca yönəlib i və r bucaqlarını göstərir. Oxun ucunu çəkərək hündürlüyünü dəyişin.");
 
         const chartS = ctx.bottom.chart({title: "Sınma qanunu: sin r – sin i (meyl = n₁/n₂)", x: {label: "sin i", min: 0, max: 1}, y: {label: "sin r", min: 0, max: 1},
@@ -345,7 +352,7 @@ export default {
         function syncControls() {
             laserAng.set(degOf(st.laser.rot));
             const el = selected();
-            selNote.set(el ? `${T.TYPES[el.type].label} · n = ${fmt(T.nOf(el.mat, st.laser.nm), 3)} (λ = ${st.laser.nm} nm)` : "Cisim seçilməyib — masadakı cismə toxunun.");
+            selNote.set(el ? `${T.TYPES[el.type].label} · n = ${fmt(T.nOf(el.mat, st.laser.nm), 3)} (λ = ${st.laser.nm} nm) · işığın sürəti v = c/n = ${fmt(2.998 / T.nOf(el.mat, st.laser.nm), 2)}·10⁸ m/s` : "Cisim seçilməyib — masadakı cismə toxunun.");
             matChips.set(el?.mat ?? "");
             rotSlider.set(el ? degOf(el.rot) : 0); rotSlider.disable(!el);
             const lens = el && T.isLens(el.type);
@@ -456,8 +463,8 @@ export default {
                 Object.assign(st, {ambient: d.ambient, elements: d.elements, sel: d.sel, nextId: d.nextId, meas: []});
                 table.clear(); chartS.clear("measured"); lastSemi = null;
                 powerToggle.set(true); colorChips.set(colorValue()); nmSlider.set(st.laser.nm); beamChips.set("one"); ambChips.set("air");
-                vLabels.set(true); vWeak.set(true); vFocus.set(true);
-                syncControls(); invalidate();
+                vLabels.set(true); vWeak.set(true); vFocus.set(true); vFlow.set(true);
+                syncControls(); invalidate(); feel.reset();
                 ctx.hint("Lazeri arxa dəstəyindən fırladıb şüanı şüşə lövhəyə yönəldin.");
             },
             destroy() {},

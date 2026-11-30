@@ -19,30 +19,34 @@ const TIPS = {
     table: ["Hər x üçün y = kx + b hesablayın.", "Nöqtəni sütun boyunca həmin hündürlüyə çəkin.", "Bütün nöqtələr bir düz xətt üzərində olmalıdır."],
     quest: ["Əvvəlcə Oy ilə kəsişməni (0; b) tapın.", "Sonra x 1 artanda y-in nə qədər dəyişdiyini (k) qurun.", "Meyl üçbucağı Δy/Δx-i göstərir."],
     real: ["b — başlanğıc qiymətdir (x = 0 olanda).", "k — hər vahid üçün dəyişmədir (sürət, tarif).", "Markerləri oxlar boyunca çəkib qrafikdən oxuyun."],
+    curve: ["Qrafiki düz xətt olmayan funksiya xətti deyil.", "Əyri ilə xəttin kəsişmə nöqtələri f(x) = kx + b tənliyinin kökləridir.", "Xətti sürükləyin — köklərin sayı və yeri dəyişir."],
 };
 
-export function drawCards(g, {st, scenario: sc, cur, tfn, D}) {
+export function drawCards(g, {st, scenario: sc, cur, tfn, D, fxi}) {
     const X = D.SIDE_X, W = 280;
     const L1 = D.COLORS.l1, L2 = D.COLORS.l2;
     // 1) funksiya kartı
     D.card(g, X, 30, W, 116, st.mode === "quest" ? "Sizin xətt" : st.mode === "table" ? "Verilən funksiya" : "Funksiya", st.mode === "table" ? "#7c3aed" : L1);
     if (st.mode === "table") eq(g, D, D.eqText(tfn.k, tfn.b), X + 16, 88, "#6d28d9", 26);
-    else if (st.mode === "free" && st.two) {
-        eq(g, D, D.eqText(st.lines[0].k, st.lines[0].b), X + 16, 76, L1, 21);
-        eq(g, D, D.eqText(st.lines[1].k, st.lines[1].b), X + 16, 112, L2, 21);
+    else if (st.mode === "free" && (st.two || fxi)) {          // 2–3 tənlik: xətt(lər) + yazılan əyri
+        const eqs = [[D.eqText(st.lines[0].k, st.lines[0].b), L1]];
+        if (st.two) eqs.push([D.eqText(st.lines[1].k, st.lines[1].b), L2]);
+        if (fxi) eqs.push([fxi.text, fxi.color]);
+        eqs.forEach(([s, c], i) => eq(g, D, s, X + 16, eqs.length === 3 ? 76 + i * 25 : 76 + i * 36, c, eqs.length === 3 ? 17 : 21));
     } else if (cur) {
         eq(g, D, D.eqText(cur.k, cur.b), X + 16, 84, L1, 26);
         D.text(g, `k = ${D.numText(cur.k)}    b = ${D.numText(cur.b)}`, X + 16, 118, {size: 13, color: "#475569"});
     }
     // 2) rejim kartı
     const y2 = 166, h2 = 262;
-    if (st.mode === "free" && !st.two && cur) props(g, D, X, y2, W, h2, cur);
+    if (fxi) nonLinear(g, D, X, y2, W, h2, fxi);
+    else if (st.mode === "free" && !st.two && cur) props(g, D, X, y2, W, h2, cur);
     else if (st.mode === "free") system(g, D, X, y2, W, h2, st.lines);
     else if (st.mode === "table") miniTable(g, D, X, y2, W, h2, st, tfn);
     else if (st.mode === "quest") quest(g, D, X, y2, W, h2, st.q);
     else real(g, D, X, y2, W, h2, st, sc);
     // 3) ipucu kartı
-    const tips = TIPS[st.mode === "free" && st.two ? "two" : st.mode];
+    const tips = TIPS[fxi ? "curve" : st.mode === "free" && st.two ? "two" : st.mode];
     const y3 = 448, h3 = st.mode === "real" ? 230 : 176;
     D.card(g, X, y3, W, h3, "Qaydalar", "#16a34a");
     let ty = y3 + 50;
@@ -90,6 +94,18 @@ function props(g, D, X, y, W, h, L) {
     g.stroke();
     D.text(g, flat ? "Sabit funksiya" : up ? "Artan funksiya" : "Azalan funksiya", bx + 82, by + 28, {size: 15, weight: 800, color: flat ? "#334155" : up ? "#166534" : "#991b1b"});
     D.text(g, flat ? "k = 0: y həmişə b-dir" : up ? "x artanda y artır (k > 0)" : "x artanda y azalır (k < 0)", bx + 82, by + 48, {size: 12, color: "#475569"});
+}
+/** Yazılan funksiya xətti deyil: Δy/Δx sabit qalmır — iki nümunə meyli göstərilir. */
+function nonLinear(g, D, X, y, W, h, fi) {
+    D.card(g, X, y, W, h, "Xassələr", fi.color);
+    eq(g, D, fi.text, X + 16, y + 56, fi.color, 19);
+    badge(g, D, X + 16, y + 70, "Xətti funksiya deyil", "#be185d");
+    if (fi.slopes.length < 2) wrap(g, D, "Qrafik düz xətt deyil: Δy/Δx nisbəti hər yerdə eyni qalmır.", X + 16, y + 124, W - 32, 19);
+    else {
+        let ty = wrap(g, D, "Xətti funksiyada Δy/Δx hər yerdə eynidir. Burada isə dəyişir:", X + 16, y + 122, W - 32, 18) + 8;
+        for (const s of fi.slopes) { row(g, D, X + 16, ty, W - 32, `x: ${D.fmtN(s.a)} → ${D.fmtN(s.b)}`, `Δy/Δx = ${D.fmtN(s.m)}`, fi.color); ty += 30; }
+    }
+    D.text(g, `Xətlə kəsişmə: ${fi.hits} nöqtə · sıfırlar: ${fi.roots}`, X + 16, y + h - 16, {size: 12, color: "#64748b"});
 }
 function system(g, D, X, y, W, h, [a, c]) {
     D.card(g, X, y, W, h, "Tənliklər sistemi", "#dc2626");

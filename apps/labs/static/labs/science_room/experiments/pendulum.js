@@ -1,6 +1,8 @@
 // Fizika · Rəqqasın periodu. Kürəni əllə çəkib buraxın (bucaq + ip uzunluğu birlikdə),
 // rəfdən başqa kütləni qarmağa sürükləyin, fotoqapını ən aşağı nöqtəyə qoyun, planeti dəyişin.
 // Hərəkət tənliyi: θ'' = −(g/L)·sinθ − (b/m)·θ'  (RK4, kiçik addımlar).
+import {createFeel} from "./pendulum_feel.js";
+
 const PIVOT = {x: 560, y: 92};
 const S = 210;               // piksel / metr
 const BENCH = 560;
@@ -101,7 +103,7 @@ export default {
             hit(p) { const b = bobPos(); return Math.hypot(p.x - b.x, p.y - b.y) < massInfo().r + 14; },
             cursor: "grab",
             onPointerDown() {
-                st.holding = true; st.omega = 0; trail.length = 0;
+                st.holding = true; st.omega = 0; trail.length = 0; feel.grabbed();
                 ctx.hint("Buraxın — rəqqas yellənəcək. İpi uzatmaq/qısaltmaq üçün kürəni uzağa/yaxına çəkin.");
                 return {
                     move(p) {
@@ -111,7 +113,7 @@ export default {
                         st.theta0 = st.theta;
                         syncControls();
                     },
-                    up() { release(); ctx.complete?.("swing"); },
+                    up() { release(); feel.released(st.theta0); ctx.complete?.("swing"); },
                 };
             },
             draw(g, s, {hovered}) {
@@ -190,8 +192,10 @@ export default {
         stage.zone({
             get x() { return PIVOT.x - 80; }, get y() { return PIVOT.y + st.L * S - 40; }, w: 160, h: 150, label: "Ən aşağı nöqtə",
             accepts: o => !!o.gateDevice,
-            onDrop() { st.gate = true; st.periods = []; ctx.complete?.("gate"); ctx.toast("Fotoqapı quraşdırıldı — hər tam rəqsin vaxtını ölçür.", {kind: "ok"}); return true; },
+            onDrop() { st.gate = true; st.periods = []; feel.gatePlaced(); ctx.complete?.("gate"); ctx.toast("Fotoqapı quraşdırıldı — hər tam rəqsin vaxtını ölçür.", {kind: "ok"}); return true; },
         });
+
+        const feel = createFeel(ctx, st, {bobPos, massInfo, gate});    // səs, kürənin izləri, tutma halqaları
 
         // ── panel ─────────────────────────────────────────────────────────
         const read = ctx.side.section("Ölçmələr").readouts([
@@ -215,7 +219,7 @@ export default {
         view.toggle({label: "Hərəkət izi", value: st.trail, onChange: v => { st.trail = v; trail.length = 0; ctx.changed(); }});
         view.toggle({label: "Sürət vektoru", value: st.vectors, onChange: v => { st.vectors = v; ctx.changed(); }});
         const tools = view.row();
-        tools.button({label: "Fotoqapını qoy", onClick: () => { st.gate = !st.gate; st.periods = []; if (!st.gate) stage.returnHome(gate); else ctx.complete?.("gate"); ctx.changed(); }});
+        tools.button({label: "Fotoqapını qoy", onClick: () => { st.gate = !st.gate; st.periods = []; if (!st.gate) stage.returnHome(gate); else { feel.gatePlaced(); ctx.complete?.("gate"); } ctx.changed(); }});
         tools.button({label: "Jurnala yaz", kind: "primary", onClick: () => logRow(true)});
         ctx.side.section("Necə işləyir").note("Kürəni siçanla tutub kənara çəkin və buraxın. Rəfdən başqa kürəni qarmağa sürükləyin. Fotoqapını masadan götürüb rəqqasın ən aşağı nöqtəsinə qoyun — o, hər tam rəqsin vaxtını ölçəcək.");
 
@@ -251,10 +255,12 @@ export default {
             lenSlider.set(st.L);
             angSlider.set(Math.round(Math.abs(st.theta0) / DEG));
         }
+        let prevMass = st.mass;
         function setMass(id) {
             st.mass = id;
             shelfItems.forEach(it => { it.hidden = it.mass.id === id; if (!it.hidden) { it.x = it.home.x; it.y = it.home.y; } });
             massChips.set(id);
+            if (st.mass !== prevMass) { prevMass = st.mass; feel.massChanged(); }
             st.logged = false;
             ctx.changed();
         }
@@ -302,11 +308,12 @@ export default {
                 if (prev < 0 && st.theta >= 0) {
                     const tc = st.t - h * (st.theta / (st.theta - prev));
                     if (st.gate) gateFlash = 1;
-                    if (st.lastCross != null && st.gate) { st.periods.push(tc - st.lastCross); if (st.periods.length > 20) st.periods.shift(); }
+                    if (st.lastCross != null && st.gate) { st.periods.push(tc - st.lastCross); if (st.periods.length > 20) st.periods.shift(); feel.period(); }
                     st.lastCross = tc;
                     if (st.gate && st.periods.length >= 2 && !st.logged) logRow(false);
                 }
                 if (prev > 0 && st.theta <= 0 && st.gate) gateFlash = 1;
+                if (prev !== 0 && prev * st.theta <= 0) feel.cross(Math.abs(st.omega) * st.L);
             }
             const b = bobPos();
             if (st.trail) { trail.push(b); if (trail.length > 90) trail.shift(); }
@@ -335,9 +342,9 @@ export default {
                 Object.assign(st, {L: 1, theta0: 20 * DEG, planet: "earth", damping: 0.02, gate: false});
                 setMass("m200"); planetChips.set("earth"); dampSlider.set(0.02); syncControls();
                 stage.returnHome(gate); table.clear(); chartTL.clear("measured"); updateTheoryCurve();
-                restartFromRest(); release();
+                restartFromRest(); release(); feel.reset();
             },
-            destroy() {},
+            destroy() { feel.destroy(); },
         };
     },
 };

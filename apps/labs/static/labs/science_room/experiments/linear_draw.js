@@ -70,7 +70,7 @@ export function makeView({R = 10, real = null}) {
     };
     v.xmin = (P.x - sx0) / ux; v.xmax = (P.x + P.w - sx0) / ux;
     v.ymin = (sy0 - P.y - P.h) / uy; v.ymax = (sy0 - P.y) / uy;
-    v.stepX = real ? niceStep(real.xmax / 10) : (R <= 12 ? 1 : 2);
+    v.stepX = real ? niceStep(real.xmax / 10) : (R <= 12 ? 1 : R <= 24 ? 2 : niceStep(R / 10));   // R > 20: yazılan funksiya üçün avtomiqyas
     v.stepY = real ? niceStep(real.ymax / 9) : v.stepX;
     v.snapX = real ? v.stepX / 2 : (R <= 6 ? 0.5 : 1);
     v.snapY = real ? v.stepY / 2 : v.snapX;
@@ -128,7 +128,8 @@ export function grid(g, v, {xLabel = "x", yLabel = "y"} = {}) {
     line(g, P.x, o.y, P.x + P.w - 4, o.y); line(g, o.x, P.y + P.h, o.x, P.y + 4);
     tri(g, P.x + P.w - 2, o.y, 0); tri(g, o.x, P.y + 2, -Math.PI / 2);
     g.font = font(12, 600); g.fillStyle = "#334155";
-    const lx = v.stepX * (v.real ? 1 : (v.ux < 22 ? 2 : 1));
+    const dense = !v.real && v.stepX <= 2 && v.ux < 22;
+    const lx = v.stepX * (dense ? 2 : 1);
     g.textAlign = "center"; g.textBaseline = "top";
     for (let x = Math.ceil(v.xmin / lx) * lx; x <= v.xmax - lx * 0.5; x += lx) {
         if (Math.abs(x) < 1e-9) continue;
@@ -136,7 +137,7 @@ export function grid(g, v, {xLabel = "x", yLabel = "y"} = {}) {
         g.fillText(fmtN(x, 2), s.x, Math.min(o.y + 6, P.y + P.h - 16));
     }
     g.textAlign = "right"; g.textBaseline = "middle";
-    const ly = v.stepY * (v.real ? 1 : (v.uy < 22 ? 2 : 1));
+    const ly = v.stepY * (dense ? 2 : 1);
     for (let y = Math.ceil(v.ymin / ly) * ly; y <= v.ymax - ly * 0.4; y += ly) {
         if (Math.abs(y) < 1e-9) continue;
         const s = v.toS(0, y); line(g, o.x - 4, s.y, o.x + 4, s.y);

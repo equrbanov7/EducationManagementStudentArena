@@ -375,3 +375,22 @@
 @media (prefers-reduced-motion: reduce) {
     .sr-card-open, .sr-toast, .sr-back, .sr-back .sr-svg, .sr-tool, .sr-tasks, .sr-tasks-bar span, .sr-task-mark { transition: none; animation: none; }
 }
+
+/* ── v4: mətn sahəsi (düstur / tənlik) ───────────────────────────────── */
+.lab-input { display: grid; gap: .35rem; }
+.lab-input-line { display: flex; align-items: stretch; gap: 0; border: 1.5px solid #cfd8e3; border-radius: .7rem; background: #fff; overflow: hidden; transition: border-color .15s ease, box-shadow .15s ease; }
+.lab-input-line:focus-within { border-color: var(--sr-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sr-accent) 18%, transparent); }
+.lab-input-prefix { display: grid; place-items: center; padding: 0 .1rem 0 .7rem; color: var(--sr-accent); font-weight: 750; font-size: 1rem; white-space: nowrap; }
+.lab-input input { flex: 1; min-width: 0; padding: .55rem .65rem; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 1rem; font-weight: 600; }
+.lab-input input.is-mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .01em; }
+.sr-room .lab-input-go, .lab-input-go { flex: none; padding: 0 .9rem; border: 0; background: var(--sr-accent); color: #fff; font: inherit; font-size: .87rem; font-weight: 700; cursor: pointer; }
+.lab-input-go:hover { filter: brightness(1.08); }
+.lab-input-keys { display: flex; flex-wrap: wrap; gap: .3rem; }
+.lab-input-key { min-width: 2rem; padding: .2rem .45rem; border: 1px solid #d5dee8; border-radius: .45rem; background: #f6f8fb; color: #2b3a4d; font: inherit; font-size: .85rem; font-weight: 650; cursor: pointer; }
+.lab-input-key:hover { border-color: var(--sr-accent); color: var(--sr-accent); background: #fff; }
+.lab-input-msg { margin: 0; min-height: 1.1em; color: #5b6b7d; font-size: .8rem; line-height: 1.35; }
+.lab-input-msg:empty { display: none; }
+.lab-input.is-error .lab-input-line { border-color: #dc2626; }
+.lab-input.is-error .lab-input-msg { color: #b91c1c; font-weight: 600; }
+.lab-input.is-ok .lab-input-msg { color: #15803d; font-weight: 600; }
+.sr-tool[data-sound][aria-pressed="false"] .sr-sound-on, .sr-tool[data-sound][aria-pressed="true"] .sr-sound-off { display: none; }
