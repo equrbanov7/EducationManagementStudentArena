@@ -123425,3 +123425,7 @@ msgstr "Resurs"
 msgctxt "organizations.permission.label"
 msgid "Yayımlanmış kurslara nəzarət baxışı (öz əhatəsi üzrə, yalnız oxu)"
 msgstr "Yayımlanmış kurslara nəzarət baxışı (öz əhatəsi üzrə, yalnız oxu)"
+
+msgctxt "registrar.subject_merge"
+msgid "Kurslar (Kurslarım)"
+msgstr "Kurslar (Kurslarım)"

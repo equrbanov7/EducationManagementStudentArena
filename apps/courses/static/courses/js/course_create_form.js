@@ -155,8 +155,6 @@
         document.body.classList.remove("ems-cc-confirming");
         if (!ok) revert();
       });
-    } else if (!window.confirm(options.body)) {
-      revert();
     }
   }
 

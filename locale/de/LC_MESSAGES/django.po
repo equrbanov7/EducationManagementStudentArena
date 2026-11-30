@@ -125783,3 +125783,7 @@ msgstr "Ressourcen"
 msgctxt "organizations.permission.label"
 msgid "Yayımlanmış kurslara nəzarət baxışı (öz əhatəsi üzrə, yalnız oxu)"
 msgstr "Aufsichtsansicht veröffentlichter Kurse (eigener Bereich, nur lesen)"
+
+msgctxt "registrar.subject_merge"
+msgid "Kurslar (Kurslarım)"
+msgstr "Kurse (Meine Kurse)"

@@ -182,6 +182,14 @@ T = {
         ),
         "Resurs": ("Resources", "Ресурсы", "Kaynak", "Ressourcen"),
     },
+    "registrar.subject_merge": {
+        "Kurslar (Kurslarım)": (
+            "Courses (My courses)",
+            "Курсы (Мои курсы)",
+            "Kurslar (Kurslarım bölümü)",
+            "Kurse (Meine Kurse)",
+        ),
+    },
     "organizations.permission.label": {
         "Yayımlanmış kurslara nəzarət baxışı (öz əhatəsi üzrə, yalnız oxu)": (
             "Oversight view of published courses (own area, read-only)",

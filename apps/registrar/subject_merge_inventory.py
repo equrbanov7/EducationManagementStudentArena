@@ -70,6 +70,7 @@ RELATIONS: tuple[Relation, ...] = (
     Relation("exams.QuestionSubmission", "subject_ref", REPOINT, pgettext_lazy(_CTX, "Sual göndərişləri")),
     Relation("surveys.SurveyResponse", "subject", REPOINT, pgettext_lazy(_CTX, "Sorğu cavabları (anonim)")),
     Relation("subject_folder.SubjectFolder", "subject", REPOINT, pgettext_lazy(_CTX, "Fənn qovluqları")),
+    Relation("courses.Course", "subject", REPOINT, pgettext_lazy(_CTX, "Kurslar (Kurslarım)")),
 )
 
 #: FK olmayan, fənn id-sini daşıyan JSON sahələri: (model, sahə) — açar = fənn id-si.

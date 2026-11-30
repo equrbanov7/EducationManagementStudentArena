@@ -124162,3 +124162,7 @@ msgstr "Resources"
 msgctxt "organizations.permission.label"
 msgid "Yayımlanmış kurslara nəzarət baxışı (öz əhatəsi üzrə, yalnız oxu)"
 msgstr "Oversight view of published courses (own area, read-only)"
+
+msgctxt "registrar.subject_merge"
+msgid "Kurslar (Kurslarım)"
+msgstr "Courses (My courses)"

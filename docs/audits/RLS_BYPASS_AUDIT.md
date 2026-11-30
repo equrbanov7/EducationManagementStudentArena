@@ -214,6 +214,7 @@ Yazı, hadisə və bildiriş eyni müraciətin tenantına bağlı qalır.
 | `apps/workload/management/commands/merge_chair_units.py` | 1 | C — idarə əmrləri (--org ilə) |
 | `apps/workload/management/commands/resync_task_offerings.py` | 1 | C — idarə əmrləri (--org ilə) |
 | `apps/workload/management/commands/sync_plan_offerings.py` | 1 | C — idarə əmrləri (--org ilə) |
+| `apps/courses/management/commands/attach_course_groups_20261201.py` | 1 | C — idarə əmrləri (--org ilə, superadmin aktor, defolt dry-run) |
 | `core/batch_purge.py` | 1 | D — infrastruktur |
 | `core/moderation/enforcement.py` | 1 | D — infrastruktur |
 | `core/rls_pooling.py` | 1 | D — infrastruktur |
