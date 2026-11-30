@@ -30,6 +30,8 @@ _ROLES = ("monitoring_head", "monitoring_staff")
 
 #: Yeganə icazəli «yazma» açarı — hər heyət roluna avtomatik verilən öz ərizəsini göndərmək («Müraciətlərim»).
 _SELF_SERVICE = {"application.create"}
+#: Sonradan verilən OXU açarları (öz miqrasiyaları ilə): 2026-12-01 kurslara nəzarət baxışı — organizations 0094.
+_LATER_READ_GRANTS = {"course.oversee"}
 #: Oxu açarının son hissəsi — bunlardan başqa heç nə dəstdə ola bilməz.
 _READ_ACTIONS = {
     "view",
@@ -41,6 +43,7 @@ _READ_ACTIONS = {
     "lessons_unit",
     "records_view",
     "registry_view",
+    "oversee",  # course.oversee — yayımlanmış kurslara yalnız-oxu baxış (2026-12-01)
 }
 
 
@@ -65,7 +68,7 @@ class TemplateTest(SimpleTestCase):
         by_name = _by_name()
         head, staff = by_name["monitoring_head"]["permissions"], by_name["monitoring_staff"]["permissions"]
         self.assertEqual(sorted(head), sorted(staff))
-        self.assertEqual(set(head), set(MONITORING_READ_PERMISSIONS) | _SELF_SERVICE)
+        self.assertEqual(set(head), set(MONITORING_READ_PERMISSIONS) | _SELF_SERVICE | _LATER_READ_GRANTS)
 
     def test_not_a_single_write_key(self):
         permissions = _by_name()["monitoring_head"]["permissions"]
@@ -123,7 +126,9 @@ class TemplateTest(SimpleTestCase):
         self.assertEqual({spec["name"] for spec in _MIGRATION.ROLE_SPECS}, set(_ROLES))
         for spec in _MIGRATION.ROLE_SPECS:
             live = by_name[spec["name"]]
-            self.assertEqual(sorted(spec["permissions"]), sorted(live["permissions"]), spec["name"])
+            self.assertEqual(
+                sorted(spec["permissions"]), sorted(set(live["permissions"]) - _LATER_READ_GRANTS), spec["name"]
+            )
             for key in ("display_name", "level", "scope_type", "description"):
                 self.assertEqual(spec[key], live[key], (spec["name"], key))
 
@@ -196,7 +201,9 @@ class SeedTest(_World):
             for name in _ROLES:
                 role = Role.objects.get(organization=self.org, name=name)
                 self.assertEqual(role.scope_type, RoleScopeType.ORGANIZATION)
-                self.assertEqual(set(role.permissions), set(MONITORING_READ_PERMISSIONS) | _SELF_SERVICE)
+                self.assertEqual(
+                    set(role.permissions), set(MONITORING_READ_PERMISSIONS) | _SELF_SERVICE | _LATER_READ_GRANTS
+                )
 
     def test_scope_unit_on_the_membership_does_not_narrow_the_scope(self):
         """ORGANIZATION rolunda ``scope_unit`` («Monitorinq şöbəsi») qalır, amma əhatə BÜTÜN təşkilatdır."""

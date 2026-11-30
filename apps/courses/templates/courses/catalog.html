@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static i18n %}
+{% comment %}«Kurs kataloqu» — `/courses/catalog/` (sahib 2026-12-01). YALNIZ OXU: yayımlanmış kurslar — hamıya açıq
+olanlar + baxanın nəzarət əhatəsindəkilər (kafedra / məktəb / universitet) + öz kursları. Kontekst
+`apps.courses.catalog.build_course_catalog`-dan gəlir; filtr paneli SPA-sız tam səhifə naviqasiyası ilə işləyir
+(`filter_base_url`). Kart üslubu «Kurslarım» kartı ilə eynidir (`my_courses_list.css`).{% endcomment %}
+
+{% block title %}{% trans "Kurs kataloqu" context "courses.catalog" %}{% endblock %}
+
+{% block extraCss %}
+    {% include "partials/ems_ui/_assets.html" %}
+    <link rel="stylesheet" href="{% static 'courses/css/course_accent.css' %}?v=20261018-crs">
+    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/my_courses_list.css' %}?v=20261201-open">
+    <link rel="stylesheet" href="{% static 'courses/css/course_catalog.css' %}?v=20261201-1">
+{% endblock %}
+
+{% block content %}
+{% url 'courses:catalog' as catalog_url %}
+{% trans "Kurs kataloqu" context "courses.catalog" as cc_title %}
+{% if catalog.scope_kind == "org" %}
+    {% trans "Universitetin yayımlanmış kursları: hamıya açıq materiallar və bütün struktur bölmələrin kursları. Yalnız baxış." context "courses.catalog" as cc_subtitle %}
+{% elif catalog.scope_kind == "unit" %}
+    {% trans "Hamıya açıq kurslar və əhatənizdəki (kafedra / məktəb) yayımlanmış kurslar. Yalnız baxış." context "courses.catalog" as cc_subtitle %}
+{% else %}
+    {% trans "Müəllimlərin bütün universitetə açdığı kurslar və öz yayımlanmış kurslarınız." context "courses.catalog" as cc_subtitle %}
+{% endif %}
+<div class="container py-4 cc-page">
+    {% include "partials/ems_ui/_content_header.html" with header_title=cc_title header_subtitle=cc_subtitle %}
+
+    {% include "partials/ems_ui/_kpi_row.html" with kpi_tiles=catalog.kpi_tiles %}
+
+    {% if catalog.total %}
+        {% include "partials/ems_ui/_filter_bar.html" with filter_section="" filter_prefix="cc_" filter_base_url=catalog_url filter_fields=catalog.filter_fields filter_count_label=catalog.filter_count_label filter_auto=True filter_bootstrap=True %}
+
+        {% if catalog.courses %}
+        <div class="mcl-grid" aria-label="{% trans 'Kurslar' context 'courses.catalog' %}">
+            {% for course in catalog.courses %}
+                {% include "courses/partials/_catalog_card.html" %}
+            {% endfor %}
+        </div>
+        {% include "partials/_pagination.html" with page_obj=catalog.page_obj page_param="cc_page" extra_query=catalog.pagination_query %}
+        {% else %}
+            {% trans "Filtrə uyğun kurs tapılmadı" context "courses.catalog" as cc_empty_title %}
+            {% trans "Axtarışı qısaldın və ya «Sıfırla» ilə bütün kurslara qayıdın." context "courses.catalog" as cc_empty_body %}
+            {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-filter-circle-xmark" state_title=cc_empty_title state_body=cc_empty_body %}
+        {% endif %}
+    {% else %}
+        {% trans "Hələ görünən kurs yoxdur" context "courses.catalog" as cc_none_title %}
+        {% trans "Müəllim kursu yayımlayıb «Bütün universitet» seçəndə o burada görünür." context "courses.catalog" as cc_none_body %}
+        {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-layer-group" state_title=cc_none_title state_body=cc_none_body %}
+    {% endif %}
+</div>
+{% endblock %}

@@ -44,6 +44,29 @@
   {% endif %}
 </div>
 
+{# Fənn (2026-12-01) — yalnız yaradılışda; seçilən fənnin qrupları kursa avtomatik əlavə olunur #}
+{% if form.subject %}
+<div class="field{% if form.subject.errors %} has-error{% endif %}" data-ems-cc-subject>
+  <label for="{{ form.subject.id_for_label }}" class="flabel">
+    {{ form.subject.label }}
+    <span class="req">*</span>
+  </label>
+  <div class="bootstrap-single-select bootstrap-single-select--ems">{{ form.subject }}</div>
+  <div class="ems-cc-groups" data-ems-cc-groups hidden>
+    <span class="ems-cc-groups__label">{% trans "Əlavə olunacaq qruplar:" context "courses.create_page" %}</span>
+    <span class="ems-cc-groups__list" data-ems-cc-groups-list></span>
+  </div>
+  <div class="fhint">{% trans "Bu fənn üzrə dərs dediyiniz qruplara əlavə olunacaq; kursu yaratdıqdan sonra digər qrupları və ya ayrıca tələbəni üzvlər bölməsindən əlavə edə bilərsiniz." context "courses.create_page" %}</div>
+  {{ form.subject_rows|json_script:"emsCcSubjectGroups" }}
+  {% if form.subject.errors %}
+    <div class="field-error">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+      {{ form.subject.errors.0 }}
+    </div>
+  {% endif %}
+</div>
+{% endif %}
+
 {# Təsvir #}
 <div class="field{% if form.description.errors %} has-error{% endif %}">
   <label for="{{ form.description.id_for_label }}" class="flabel">
@@ -96,6 +119,27 @@
     </div>
   {% endif %}
 </div>
+
+{# Kimlər görür (2026-12-01) — «Bütün universitet» seçiləndə təsdiq dialoqu (course_create_form.js) #}
+{% if form.visibility %}
+<fieldset class="field ems-cc-vis" data-ems-cc-visibility
+          data-confirm-title="{% trans 'Kurs bütün universitetə açılsın?' context 'courses.create_page' %}"
+          data-confirm-body="{% trans 'Bu seçimdə bütün universitetdəki hər kəs — digər fakültə tələbələri və müəllimləri də — kursu görə biləcək.' context 'courses.create_page' %}"
+          data-confirm-label="{% trans 'Bəli, hamıya aç' context 'courses.create_page' %}">
+  <legend class="flabel">{% trans "Kimlər görür" context "courses.create_page" %}</legend>
+  <div class="ems-cc-vis__options">
+    {% for radio in form.visibility %}
+    <label class="ems-cc-vis__opt" for="{{ radio.id_for_label }}">
+      {{ radio.tag }}
+      <span class="ems-cc-vis__body">
+        <span class="ems-cc-vis__title">{{ radio.choice_label }}</span>
+        <span class="ems-cc-vis__hint">{% if radio.data.value == "university" %}{% trans "Yayımlanandan sonra universitetdəki hər kəs mövzu və resurslara baxa bilər." context "courses.create_page" %}{% else %}{% trans "Kursu yalnız əlavə etdiyiniz qrupların tələbələri görür." context "courses.create_page" %}{% endif %}</span>
+      </span>
+    </label>
+    {% endfor %}
+  </div>
+</fieldset>
+{% endif %}
 
 {% comment %} Status — backend kursu həmişə "Qaralama" yaradır, ona görə məlumat qeydi göstərilir.
    Real sahə DOM-da gizli saxlanılır ki, forma kontraktı pozulmasın. {% endcomment %}

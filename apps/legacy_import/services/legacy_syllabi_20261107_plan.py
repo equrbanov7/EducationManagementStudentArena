@@ -24,7 +24,7 @@ from . import exact_syllabus_recovery as core
 
 RestoreError = core.RestoreError
 PLAN_PATH = Path(__file__).resolve().parents[1] / "legacy_syllabi_2026_11_07.json"
-PLAN_SHA256 = "bf798249e9d0ea5889992380cd51fe5d2056679b9277aeb9d60ad34a9b37188d"
+PLAN_SHA256 = "d0de5b30eb01bfeaaa09c1b1b67ab240c6438e72a3ec94b95235ab14341481e3"
 FORMAT = "legacy-syllabi/1"
 MAX_PLAN = 8_000_000
 KINDS = ("lecture", "seminar", "practical", "lab")

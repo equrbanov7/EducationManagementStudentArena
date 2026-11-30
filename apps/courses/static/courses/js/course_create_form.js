@@ -99,11 +99,85 @@
     }
   };
 
+  /* ── Fənn → avtomatik qruplar (2026-12-01) ───────────────────────────────
+     Seçilən fənnin qrupları (server JSON bloku `#emsCcSubjectGroups`) formada göstərilir. */
+  function subjectRows(form) {
+    var node = form.querySelector("#emsCcSubjectGroups");
+    if (!node) return [];
+    try {
+      return JSON.parse(node.textContent) || [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function updateSubjectGroups(form) {
+    var select = form.querySelector("[data-ems-cc-subject-select]");
+    var box = form.querySelector("[data-ems-cc-groups]");
+    var list = form.querySelector("[data-ems-cc-groups-list]");
+    if (!select || !box || !list) return;
+    var row = null;
+    subjectRows(form).forEach(function (item) {
+      if (item.id === select.value) row = item;
+    });
+    list.textContent = "";
+    if (!row || !row.groups || !row.groups.length) {
+      box.hidden = true;
+      return;
+    }
+    row.groups.forEach(function (group) {
+      var chip = document.createElement("span");
+      chip.className = "ems-cc-groups__chip";
+      chip.textContent = group.name;
+      list.appendChild(chip);
+    });
+    box.hidden = false;
+  }
+
+  /* ── «Kimlər görür» → «Bütün universitet» təsdiqi ────────────────────────
+     Ləğv edilsə seçim «Yalnız seçilmiş qruplar»-a qayıdır. */
+  function confirmUniversity(radio) {
+    var fieldset = radio.closest("[data-ems-cc-visibility]");
+    if (!fieldset || radio.value !== "university" || !radio.checked) return;
+    var revert = function () {
+      var fallback = fieldset.querySelector('input[type="radio"][value="groups"]');
+      if (fallback) fallback.checked = true;
+    };
+    var options = {
+      title: fieldset.getAttribute("data-confirm-title") || "",
+      body: fieldset.getAttribute("data-confirm-body") || "",
+      confirmLabel: fieldset.getAttribute("data-confirm-label") || undefined,
+    };
+    if (window.EMSConfirm && typeof window.EMSConfirm.open === "function") {
+      // Kurs modalı (z-index 1100) Bootstrap dialoqunun (1055) üstündədir — təsdiq açıq ikən onu qaldırırıq.
+      document.body.classList.add("ems-cc-confirming");
+      window.EMSConfirm.open(options).then(function (ok) {
+        document.body.classList.remove("ems-cc-confirming");
+        if (!ok) revert();
+      });
+    }
+  }
+
+  if (!window.__emsCourseFormDelegates) {
+    window.__emsCourseFormDelegates = true;
+    document.addEventListener("change", function (event) {
+      var target = event.target;
+      if (!target || typeof target.closest !== "function") return;
+      if (target.matches("[data-ems-cc-subject-select]")) {
+        var form = target.closest("form");
+        if (form) updateSubjectGroups(form);
+      } else if (target.matches('[data-ems-cc-visibility] input[type="radio"]')) {
+        confirmUniversity(target);
+      }
+    });
+  }
+
   function enhance(form) {
     if (form.dataset.emsCourseFormReady === "1") return;
     form.dataset.emsCourseFormReady = "1";
     initCover(form);
     initCounter(form);
+    updateSubjectGroups(form);
   }
 
   window.EMSCourseForm = EMSCourseForm;

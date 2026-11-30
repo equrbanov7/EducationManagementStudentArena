@@ -10,3 +10,10 @@
     min-width: 0;
 }
 
+
+/* «Hamıya açıq kurslar» keçidi (2026-12-01) */
+.sc-catalog-link {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0;
+}

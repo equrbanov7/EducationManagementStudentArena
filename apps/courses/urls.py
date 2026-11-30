@@ -28,6 +28,8 @@ urlpatterns = [
     # GET /courses/create_course/ → Kurs yaratma forması
     # POST /courses/create_course/ → Kurs yaradılır → Redirect dashboard-a
     path("create_course/", views.CreateCourseView.as_view(), name="create_course"),
+    # «Kurs kataloqu» (2026-12-01): yayımlanmış kurslar — hamıya açıq + nəzarət əhatəsi + öz kurslarım (yalnız oxu)
+    path("catalog/", views.CourseCatalogView.as_view(), name="catalog"),
     # WP9a (2026-10-10): `my-courses/` və `my-enrolled/` siyahı səhifələri silindi — kabinet
     # bölmələri `?section=my-courses` / `?section=assigned-courses` əvəz edir.
     # GET /courses/<id>/dashboard/ → Kurs profil səhifəsi (accordion)

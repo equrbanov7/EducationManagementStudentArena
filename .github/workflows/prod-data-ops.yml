@@ -405,6 +405,9 @@
 #   remove_colloquium_note_20261118 — MR-000537: Səkinə Abasovanın iki köçürülmüş sillabusunun (a4694393, 9a9da58b)
 #       `assess.note` mətnindən «colloquium» sözü olan cümlələr silinir (köhnə bal qaydası). `batch` boş — sil (apply
 #       `batch=colloq-…` çap edir); `batch` = colloq-… — geri. Loga YALNIZ saylar.
+#   attach_course_groups_20261201 — sahib 2026-12-01: Fəridə Əlizadənin 13 kursuna (id 6–18) «636/2 az» + «633 (İ)»
+#       qrupları BİLDİRİŞSİZ (sabitlər koddadır). `batch` boş — əlavə et; `batch=undo` — bu əmrin əlavə etdiklərini sil
+#       (apply=true + confirm=APPLY). Loga YALNIZ saylar (`course_groups:`).
 #   create_quiz_test_accounts_20261120 — sahib 2026-11-20: quiz üçün 30 MÜVƏQQƏTİ test tələbə hesabı (testuser1 …
 #       testuser30, parol koddadır — sahibin istəyi), hamısı yeni kök «TestQrup» qrupunda (arxiv test proqramı, enrolled
 #       qeyd); ilk-giriş / OTP / profil tamamlama qapısı yoxdur. İdempotent (parol + blok yenilənir). `batch` boş —
@@ -688,6 +691,7 @@ on:
           - move_psixologiya_rows_20261115
           - move_ekologiya_rows_20261117
           - create_quiz_test_accounts_20261120
+          - attach_course_groups_20261201
           - publish_reviewed_syllabi_20261110
           - fix_azdili_journals_20261110
           - apply_lab_splits_20261108
@@ -2001,6 +2005,19 @@ jobs:
                 echo "batch yalnız 'undo' ola bilər" >&2; exit 2
               fi
               ;;
+            attach_course_groups_20261201)
+              # Sahib 2026-12-01: Fəridə Əlizadənin 13 kursuna 636/2 az + 633 (İ), bildirişsiz (sabitlər koddadır).
+              # batch boş — əlavə et; batch=undo — bu əmrin əlavə etdiyi tələbələri sil (apply=true + confirm=APPLY).
+              actor="$(superadmin_actor)"; test -n "$actor" || { echo "aktiv superadmin tapılmadı" >&2; exit 1; }
+              echo "::add-mask::$actor"
+              args=(--org "$ORG" --actor "$actor")
+              if [ "$BATCH" = "undo" ]; then
+                test "$APPLY" = "true" || { echo "undo yazır — apply=true + confirm=APPLY verin" >&2; exit 2; }
+                args+=(--undo)
+              elif [ -n "$BATCH" ]; then
+                echo "batch: boş və ya 'undo' olmalıdır" >&2; exit 2
+              fi
+              ;;
             create_quiz_test_accounts_20261120)
               # Sahib 2026-11-20: quiz üçün 30 müvəqqəti test hesabı (testuser1..30, TestQrup; sabitlər koddadır).
               # batch boş — yarat / yenilə; batch=undo — bu əmrin yaratdıqlarını sil (apply=true + confirm=APPLY).
@@ -3125,6 +3142,17 @@ jobs:
             cat "$RUNNER_TEMP/summary.log"
             if [ "${status:-0}" != 0 ]; then
               grep -Eo 'CommandError: [a-z_]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
+              rm -f "$RUNNER_TEMP/out.log"
+              exit "$status"
+            fi
+            rm -f "$RUNNER_TEMP/out.log"
+          elif [ "$COMMAND" = "attach_course_groups_20261201" ]; then
+            # Loga YALNIZ «course_groups:» sətirləri (rejim + saylar — ad yoxdur) və rədd kodu.
+            docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
+            grep -E '^course_groups: [a-z_]+=[a-z0-9_]+( [a-z_]+=[a-z0-9_]+)*$' "$RUNNER_TEMP/out.log" | head -n 5 > "$RUNNER_TEMP/summary.log" || true
+            cat "$RUNNER_TEMP/summary.log"
+            if [ "${status:-0}" != 0 ]; then
+              grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
               rm -f "$RUNNER_TEMP/out.log"
               exit "$status"
             fi

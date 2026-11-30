@@ -124170,3 +124170,207 @@ msgstr "Звук выключен"
 msgctxt "labs.science_room"
 msgid "Öz funksiyanızı yazın və ya nöqtələri sürüşdürün, düz xəttin tənliyini və bucaq əmsalını kəşf edin."
 msgstr "Запишите свою функцию или перетащите точки, откройте уравнение прямой и угловой коэффициент."
+
+msgctxt "courses.create_page"
+msgid "Bu kurs hansı fənn üçündür?"
+msgstr "Для какого предмета этот курс?"
+
+msgctxt "courses.create_page"
+msgid "Fənni seçin"
+msgstr "Выберите предмет"
+
+msgctxt "courses.create_page"
+msgid "Kursun hansı fənn üçün olduğunu seçin."
+msgstr "Выберите, для какого предмета этот курс."
+
+msgctxt "courses.create_page"
+msgid "Fənni axtar…"
+msgstr "Найти предмет…"
+
+msgctxt "courses.create_page"
+msgid "Yalnız seçilmiş qruplar"
+msgstr "Только выбранные группы"
+
+msgctxt "courses.create_page"
+msgid "Bütün universitet (açıq material)"
+msgstr "Весь университет (открытый материал)"
+
+msgctxt "courses.create_page"
+msgid "Əlavə olunacaq qruplar:"
+msgstr "Будут добавлены группы:"
+
+msgctxt "courses.create_page"
+msgid "Bu fənn üzrə dərs dediyiniz qruplara əlavə olunacaq; kursu yaratdıqdan sonra digər qrupları və ya ayrıca tələbəni üzvlər bölməsindən əlavə edə bilərsiniz."
+msgstr "Будут добавлены группы, в которых вы ведёте этот предмет; после создания курса другие группы или отдельных студентов можно добавить в разделе участников."
+
+msgctxt "courses.create_page"
+msgid "Kurs bütün universitetə açılsın?"
+msgstr "Открыть курс для всего университета?"
+
+msgctxt "courses.create_page"
+msgid "Bu seçimdə bütün universitetdəki hər kəs — digər fakültə tələbələri və müəllimləri də — kursu görə biləcək."
+msgstr "При этом варианте курс сможет видеть каждый в университете — в том числе студенты и преподаватели других факультетов."
+
+msgctxt "courses.create_page"
+msgid "Bəli, hamıya aç"
+msgstr "Да, открыть всем"
+
+msgctxt "courses.create_page"
+msgid "Kimlər görür"
+msgstr "Кто видит"
+
+msgctxt "courses.create_page"
+msgid "Yayımlanandan sonra universitetdəki hər kəs mövzu və resurslara baxa bilər."
+msgstr "После публикации каждый в университете сможет просматривать темы и ресурсы."
+
+msgctxt "courses.create_page"
+msgid "Kursu yalnız əlavə etdiyiniz qrupların tələbələri görür."
+msgstr "Курс видят только студенты добавленных вами групп."
+
+msgctxt "courses.create_page"
+msgid "Kursa əlavə olunan qruplar: {groups} ({count} tələbə)."
+msgstr "В курс добавлены группы: {groups} ({count} студентов)."
+
+msgctxt "courses.list"
+msgid "Kursu aç"
+msgstr "Открыть курс"
+
+msgctxt "courses.list"
+msgid "Bütün universitetə açıqdır"
+msgstr "Открыт для всего университета"
+
+msgctxt "courses.list"
+msgid "Hamıya açıq"
+msgstr "Открыт всем"
+
+msgctxt "courses.catalog"
+msgid "Kurs kataloqu"
+msgstr "Каталог курсов"
+
+msgctxt "courses.catalog"
+msgid "Hamısı"
+msgstr "Все"
+
+msgctxt "courses.catalog"
+msgid "Hamıya açıq kurslar"
+msgstr "Курсы, открытые всем"
+
+msgctxt "courses.catalog"
+msgid "Mənim əhatəm"
+msgstr "Моя зона"
+
+msgctxt "courses.catalog"
+msgid "Mənim kurslarım"
+msgstr "Мои курсы"
+
+msgctxt "courses.catalog"
+msgid "Axtarış"
+msgstr "Поиск"
+
+msgctxt "courses.catalog"
+msgid "Kurs adı, təsviri, fənn və ya müəllim"
+msgstr "Название, описание курса, предмет или преподаватель"
+
+msgctxt "courses.catalog"
+msgid "Göstər"
+msgstr "Показать"
+
+msgctxt "courses.catalog"
+msgid "Kafedra"
+msgstr "Кафедра"
+
+msgctxt "courses.catalog"
+msgid "Bütün kafedralar"
+msgstr "Все кафедры"
+
+msgctxt "courses.catalog"
+msgid "Fənn"
+msgstr "Предмет"
+
+msgctxt "courses.catalog"
+msgid "Bütün fənlər"
+msgstr "Все предметы"
+
+msgctxt "courses.catalog"
+msgid "Sıralama"
+msgstr "Сортировка"
+
+msgctxt "courses.catalog"
+msgid "Son yenilənən"
+msgstr "Недавно обновлённые"
+
+msgctxt "courses.catalog"
+msgid "Ən yenisi əvvəl"
+msgstr "Сначала новые"
+
+msgctxt "courses.catalog"
+msgid "Ada görə (A–Z)"
+msgstr "По названию (А–Я)"
+
+msgctxt "courses.catalog"
+msgid "Ən çox tələbə"
+msgstr "Больше всего студентов"
+
+msgctxt "courses.catalog"
+msgid "Görünən kurslar"
+msgstr "Видимые курсы"
+
+msgctxt "courses.catalog"
+msgid "Hamıya açıq"
+msgstr "Открыты всем"
+
+msgctxt "courses.catalog"
+msgid "bütün universitet görür"
+msgstr "видит весь университет"
+
+msgctxt "courses.catalog"
+msgid "yayımlanmış"
+msgstr "опубликованные"
+
+msgctxt "courses.catalog"
+msgid "Nəticə: %(n)s kurs"
+msgstr "Результат: %(n)s курсов"
+
+msgctxt "courses.catalog"
+msgid "Universitetin yayımlanmış kursları: hamıya açıq materiallar və bütün struktur bölmələrin kursları. Yalnız baxış."
+msgstr "Опубликованные курсы университета: открытые материалы и курсы всех подразделений. Только просмотр."
+
+msgctxt "courses.catalog"
+msgid "Hamıya açıq kurslar və əhatənizdəki (kafedra / məktəb) yayımlanmış kurslar. Yalnız baxış."
+msgstr "Курсы, открытые всем, и опубликованные курсы вашей зоны (кафедра / школа). Только просмотр."
+
+msgctxt "courses.catalog"
+msgid "Müəllimlərin bütün universitetə açdığı kurslar və öz yayımlanmış kurslarınız."
+msgstr "Курсы, открытые преподавателями для всего университета, и ваши опубликованные курсы."
+
+msgctxt "courses.catalog"
+msgid "Kurslar"
+msgstr "Курсы"
+
+msgctxt "courses.catalog"
+msgid "Filtrə uyğun kurs tapılmadı"
+msgstr "Курсы по фильтру не найдены"
+
+msgctxt "courses.catalog"
+msgid "Axtarışı qısaldın və ya «Sıfırla» ilə bütün kurslara qayıdın."
+msgstr "Сократите запрос или нажмите «Сбросить», чтобы вернуться ко всем курсам."
+
+msgctxt "courses.catalog"
+msgid "Hələ görünən kurs yoxdur"
+msgstr "Пока нет видимых курсов"
+
+msgctxt "courses.catalog"
+msgid "Müəllim kursu yayımlayıb «Bütün universitet» seçəndə o burada görünür."
+msgstr "Курс появится здесь, когда преподаватель опубликует его и выберет «Весь университет»."
+
+msgctxt "courses.catalog"
+msgid "Resurs"
+msgstr "Ресурсы"
+
+msgctxt "organizations.permission.label"
+msgid "Yayımlanmış kurslara nəzarət baxışı (öz əhatəsi üzrə, yalnız oxu)"
+msgstr "Контрольный просмотр опубликованных курсов (в своей зоне, только чтение)"
+
+msgctxt "registrar.subject_merge"
+msgid "Kurslar (Kurslarım)"
+msgstr "Курсы (Мои курсы)"

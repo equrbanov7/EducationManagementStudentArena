@@ -33,6 +33,13 @@ COURSE_STATUS_CHOICES = (
 )
 
 
+#: «Kimlər görür» (2026-12-01). «Bütün universitet» seçiləndə forma təsdiq dialoqu açır (course_create_form.js).
+COURSE_VISIBILITY_CHOICES = (
+    ("groups", pgettext_lazy("courses.create_page", "Yalnız seçilmiş qruplar")),
+    ("university", pgettext_lazy("courses.create_page", "Bütün universitet (açıq material)")),
+)
+
+
 # ════════════════════════════════════════════════════════════════════════════
 # COURSE FORM (Kurs Yaratma/Redaksiya)
 # ════════════════════════════════════════════════════════════════════════════
@@ -63,14 +70,53 @@ class CourseForm(forms.ModelForm):
         empty_label=pgettext_lazy("courses.form.course.placeholder", "select_organization"),
     )
 
+    # 2026-12-01 (sahib): «Bu kurs hansı fənn üçündür» — YALNIZ yaradılışda (``subject_rows`` verilir). Seçimlər
+    # müəllimin cari semestrdə dərs dediyi fənlərdir (``registrar.course_groups.taught_subject_rows``); seçilən fənnin
+    # qrupları kurs yaradılanda avtomatik əlavə olunur. Yükü olmayan müəllimdə sahə yoxdur (kurs fənnsiz yaradılır).
+    subject = forms.ChoiceField(
+        required=False,
+        label=pgettext_lazy("courses.create_page", "Bu kurs hansı fənn üçündür?"),
+    )
+
     def __init__(self, *args, **kwargs):
         allow_organization_selection = kwargs.pop("allow_organization_selection", False)
         organization_queryset = kwargs.pop("organization_queryset", None)
         initial_organization = kwargs.pop("initial_organization", None)
+        subject_rows = kwargs.pop("subject_rows", None)
         super().__init__(*args, **kwargs)
         self._clear_missing_cover_image = False
+        self.subject_rows = list(subject_rows or [])
+        if subject_rows:
+            self.fields["subject"].required = True
+            self.fields["subject"].choices = [("", pgettext_lazy("courses.create_page", "Fənni seçin"))] + [
+                (row["id"], f"{row['name']} ({row['code']})" if row.get("code") else row["name"])
+                for row in self.subject_rows
+            ]
+            self.fields["subject"].widget.attrs.update(
+                {
+                    "class": "ems-select bootstrap-single-select__native",
+                    "data-bootstrap-select": "",
+                    "data-ems-cc-subject-select": "",
+                }
+            )
+            if len(self.subject_rows) > 8:
+                self.fields["subject"].widget.attrs.update(
+                    {
+                        "data-live-search": "true",
+                        "data-live-search-placeholder": pgettext("courses.create_page", "Fənni axtar…"),
+                    }
+                )
+            self.fields["subject"].error_messages["required"] = pgettext_lazy(
+                "courses.create_page", "Kursun hansı fənn üçün olduğunu seçin."
+            )
+        else:
+            self.fields.pop("subject", None)
         if "status" in self.fields:
             self.fields["status"].choices = COURSE_STATUS_CHOICES
+        if "visibility" in self.fields:
+            # Göndərilməyəndə (köhnə forma / API) kursun cari dəyəri qalır — ``clean_visibility``.
+            self.fields["visibility"].required = False
+            self.fields["visibility"].choices = COURSE_VISIBILITY_CHOICES
 
         if allow_organization_selection:
             from apps.organizations.models import Organization
@@ -93,8 +139,9 @@ class CourseForm(forms.ModelForm):
 
     class Meta:
         model = Course
-        fields = ["title", "description", "cover_image", "status"]
+        fields = ["title", "description", "cover_image", "status", "visibility"]
         widgets = {
+            "visibility": forms.RadioSelect(),
             "title": forms.TextInput(
                 attrs={
                     "class": "form-control",
@@ -133,6 +180,17 @@ class CourseForm(forms.ModelForm):
             raise forms.ValidationError(pgettext_lazy("courses.form.course.error", "title_max_length"))
 
         return title
+
+    def clean_visibility(self):
+        value = self.cleaned_data.get("visibility")
+        if value in {"groups", "university"}:
+            return value
+        return getattr(self.instance, "visibility", "") or "groups"
+
+    def selected_subject_row(self):
+        """Seçilmiş fənnin sətri (``{"id", "name", "groups"}``) və ya ``None``."""
+        value = str((getattr(self, "cleaned_data", {}) or {}).get("subject") or "")
+        return next((row for row in self.subject_rows if row["id"] == value), None)
 
     def clean_cover_image(self):
         cover_image = self.cleaned_data.get("cover_image")

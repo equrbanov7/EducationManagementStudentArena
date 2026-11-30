@@ -110,6 +110,7 @@ CATEGORY_RULES = (
     ("apps/hr_contracts/services/notify.py", "D", "bildiriş alıcıları (açıq təşkilat süzgəcli üzvlük oxusu)"),
     ("apps/hr_contracts/services/files.py", "D", "commit-dən sonra yetim fayl təmizliyi (yol üzrə EXISTS)"),
     ("apps/workload/management/", "C", "idarə əmrləri (--org ilə)"),
+    ("apps/courses/management/", "C", "idarə əmrləri (--org ilə, superadmin aktor, defolt dry-run)"),
     # MR27 undo: global AuthUser üçün ən çox 2 manifest hesabında yalnız Boolean EXISTS.
     # Aktiv superadmin qapısı; bypass bütün domain yazılarından əvvəl bağlanır.
     (

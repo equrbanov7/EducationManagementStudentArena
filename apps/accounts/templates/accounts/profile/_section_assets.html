@@ -96,7 +96,7 @@ YENİ BÖLMƏNİN ASSET-İ (qısa qayda):
     <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/assigned_exams.css' %}?v=20261028-phone">
     {% endif %}
     {% if 'assigned-courses' in asset_sections or 'courses' in asset_sections %}
-    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/assigned_courses.css' %}?v=20261018-pkga">
+    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/assigned_courses.css' %}?v=20261201-open">
     {% endif %}
     {% comment %}`.status-badge` əsası superadmin istifadəçi siyahısında da işlənir (`account_management.py`).{% endcomment %}
     {% if 'my-results' in asset_sections or 'superadmin-users' in allowed_sections %}
@@ -192,11 +192,11 @@ YENİ BÖLMƏNİN ASSET-İ (qısa qayda):
     Gizli vəziyyət (`.course-modal-overlay`) `profile/base.css`-də də var ki, bu fayl
     yüklənməyən bölmədə qabıq markup-ı görünməsin.{% endcomment %}
     {% if 'my-courses' in asset_sections %}
-    <link rel="stylesheet" href="{% static 'courses/css/course_create.css' %}?v=20261017-nofont">
-    <link rel="stylesheet" href="{% static 'courses/css/create_course_modal.css' %}">
+    <link rel="stylesheet" href="{% static 'courses/css/course_create.css' %}?v=20261201-subj2">
+    <link rel="stylesheet" href="{% static 'courses/css/create_course_modal.css' %}?v=20261201-menu">
     {% comment %}2026-10-18 «Kurslarım» redizaynı: kursun aksent tonu (kurs paneli ilə ortaq) → kart şəbəkəsi.{% endcomment %}
     <link rel="stylesheet" href="{% static 'courses/css/course_accent.css' %}?v=20261018-crs">
-    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/my_courses_list.css' %}?v=20261019-mob">
+    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/my_courses_list.css' %}?v=20261201-open">
     {% endif %}
     {% if 'my-exams' in asset_sections %}
     <link rel="stylesheet" href="{% static 'exams/css/exam_create_edit_modal.css' %}?v=20261025-subjguard">

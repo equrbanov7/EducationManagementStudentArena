@@ -22,6 +22,7 @@ from django.views.generic import DetailView
 from apps.courses import dashboard_sources
 from apps.courses.forms import CourseForm, CourseResourceForm, CourseTopicForm
 from apps.courses.models import Course, CourseMembership
+from apps.courses.oversight import can_oversee_course
 from apps.courses.presentation import course_identity
 from apps.exams.models import Exam, ExamAttempt
 from apps.exams.public import (
@@ -170,6 +171,7 @@ class CourseDashboardView(LoginRequiredMixin, DetailView):
             "owner",
             "owner__profile",
             "syllabus__subject",
+            "subject",
             "syllabus__approved_version",
             "syllabus__current_version",
         )
@@ -179,7 +181,16 @@ class CourseDashboardView(LoginRequiredMixin, DetailView):
         membership = CourseMembership.objects.filter(course=course, user=self.request.user).first()
         is_owner = course.owner_id == self.request.user.id
 
+        self._is_visitor = False
         if not is_owner and membership is None:
+            # 2026-12-01 (sahib): üzv olmayan YALNIZ-OXU baxış — yayımlanmış kurs ya bütün universitetə açıqdır,
+            # ya da baxanın nəzarət əhatəsindədir (kafedra / məktəb / universitet, `courses.oversight`).
+            if course.status == "published" and (course.is_university_wide or can_oversee_course(self.request, course)):
+                self._is_visitor = True
+            else:
+                raise PermissionDenied(pgettext("courses.view.permission", "no_access_this_course"))
+        elif not is_owner and membership.role == "student" and course.status == "draft":
+            # «Qaralama — tələbələrdən gizlidir»: siyahıda görünmür, birbaşa keçidlə də açılmır.
             raise PermissionDenied(pgettext("courses.view.permission", "no_access_this_course"))
 
         self._membership = membership
@@ -209,6 +220,7 @@ class CourseDashboardView(LoginRequiredMixin, DetailView):
         context["can_view_members"] = context["can_manage_course"]
         context["user_role"] = user_role
         context["membership"] = membership
+        context["is_visitor"] = getattr(self, "_is_visitor", False)
 
         requested_profile_section = (self.request.GET.get("from_section") or "").strip()
         valid_profile_sections = {"my-courses", "assigned-courses", "courses", "assigned-exams"}
@@ -229,6 +241,9 @@ class CourseDashboardView(LoginRequiredMixin, DetailView):
         if explicit_return_url == self.request.get_full_path():
             explicit_return_url = ""
 
+        if context["is_visitor"]:
+            # Üzv olmayan baxan kursu kataloqdan açır — «geri» kataloqa aparır (kabinet bölməsinə yox).
+            fallback_profile_return_url = reverse("courses:catalog")
         context["profile_return_section"] = requested_profile_section
         context["profile_return_url"] = explicit_return_url or fallback_profile_return_url
 

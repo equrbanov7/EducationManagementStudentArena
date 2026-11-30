@@ -7,6 +7,12 @@
     {% comment %}Redizayn 2026-10-18 (Paket A): `ems-input` axtarış (çəngəllər — `js-profile-debounce-search`,
     `assigned_course_search` — dəyişməyib) + `ems-state` boş vəziyyət; kartlar `.mc-card` (my_courses.css).{% endcomment %}
     <div class="sc">
+        {# 2026-12-01: müəllimlərin bütün universitetə açdığı kurslar #}
+        <p class="sc-catalog-link">
+            <a href="{% url 'courses:catalog' %}?cc_show=open" class="ems-btn ems-btn--ghost">
+                <i class="fas fa-building-columns" aria-hidden="true"></i> {% trans "Hamıya açıq kurslar" context "courses.catalog" %}
+            </a>
+        </p>
         <form method="get" class="ems-search js-profile-debounce-search" data-debounce-ms="1000" role="search">
             <input type="hidden" name="section" value="assigned-courses">
             <label class="sr-only" for="assignedCourseSearch">{% trans 'search_placeholder' context 'profile.assigned_courses' %}</label>

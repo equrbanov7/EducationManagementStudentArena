@@ -20,6 +20,8 @@ NİYƏ AYRI MODUL? ``permissions.py`` ölçü büdcəsinin (600) sərhədindədi
 
 from django.utils.translation import pgettext_lazy
 
+from .permissions_course_oversee import apply_course_oversee_grants, merge_course_oversee_permissions
+
 _PERM_CTX = "organizations.permission.label"
 
 PERM_SUBJECT_FOLDER_VIEW_UNIT = "subject_folder.view_unit"
@@ -46,6 +48,8 @@ def merge_unit_view_permissions(categories: dict, category_labels: dict, permiss
         bucket.append(PERM_SUBJECT_FOLDER_VIEW_UNIT)
     category_labels[_CATEGORY] = _CATEGORY_LABEL
     permission_labels[PERM_SUBJECT_FOLDER_VIEW_UNIT] = _LABEL
+    # 2026-12-01: kurslara nəzarət baxışı (``course.oversee``) — eyni «kafedranın materialına oxu» ailəsi.
+    merge_course_oversee_permissions(categories, permission_labels)
 
 
 def _covered(permissions, key) -> bool:
@@ -59,7 +63,7 @@ def apply_unit_view_grants(roles):
         for key in UNIT_VIEW_GRANTS.get(role.get("name"), ()):
             if not _covered(permissions, key):
                 permissions.append(key)
-    return roles
+    return apply_course_oversee_grants(roles)
 
 
 __all__ = [

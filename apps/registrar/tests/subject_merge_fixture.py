@@ -270,6 +270,9 @@ class SubjectMergeBase(TestCase):
                 subject=self.source,
             )
             built["folder"] = self.folder(self.source, period=self.period)
+            built["course"] = django_apps.get_model("courses", "Course").objects.create(
+                organization=self.org, owner=self.teacher, title="Kurs", subject=self.source
+            )
             built["availability"] = TeacherAvailability.objects.create(
                 organization=self.org,
                 teacher=self.teacher,

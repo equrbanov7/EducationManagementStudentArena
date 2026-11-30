@@ -90,8 +90,11 @@ class RoleTemplateTest(DeanOfficeBase):
         for key in ("member.invite", "member.edit", "unit.edit", "journal.reassign"):
             self.assertNotIn(key, templates["vice_dean"]["permissions"])
         doa = templates[DEAN_OFFICE_ASSISTANT_ROLE]
-        self.assertEqual(set(doa["permissions"]), set(MIGRATION._PERMISSIONS))
-        self.assertEqual(set(doa["permissions"]), set(DEAN_OFFICE_ASSISTANT_PERMISSIONS))
+        # 2026-12-01: `course.oversee` (kurslara nəzarət baxışı) sonradan öz miqrasiyası ilə verilir — organizations 0094.
+        frozen = set(doa["permissions"]) - {"course.oversee"}
+        self.assertIn("course.oversee", doa["permissions"])
+        self.assertEqual(frozen, set(MIGRATION._PERMISSIONS))
+        self.assertEqual(frozen, set(DEAN_OFFICE_ASSISTANT_PERMISSIONS))
         self.assertEqual(doa["display_name"], "Dekanlıq laborantı")
         self.assertLess(doa["level"], 60)
         self.assertLess(doa["level"], templates["vice_dean"]["level"])

@@ -45,6 +45,7 @@ class PreviewTest(SubjectMergeBase):
                 "exams.QuestionSubmission.subject_ref": 1,
                 "surveys.SurveyResponse.subject": 1,
                 "subject_folder.SubjectFolder.subject": 1,
+                "courses.Course.subject": 1,
                 "soft_json": 1,
             },
         )
