@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from io import StringIO
+from unittest import mock
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -28,10 +29,15 @@ class AttachCourseGroupsCommandTest(_CatalogBase):
         self.interior.name = "633 (İ)"
         self.interior.save(update_fields=["name"])
         self.feride = User.objects.create_user(cmd.TEACHER, "fe@example.com", "pw")
-        for pk in cmd.COURSE_IDS:
-            Course.objects.create(
-                pk=pk, owner=self.feride, title=f"Autocad {pk}", organization=self.org, status="published"
-            )
+        # Prod kurs id-ləri (6..18) testdə sabit pk kimi yaradılmır: ardıcıllıq başqa testlərin
+        # kurslarına toqquşa bilər (shard tərkibindən asılı). Avtomatik pk + COURSE_IDS patch.
+        self.course_ids = tuple(
+            Course.objects.create(owner=self.feride, title=f"Autocad {n}", organization=self.org, status="published").pk
+            for n in range(len(cmd.COURSE_IDS))
+        )
+        patcher = mock.patch.object(cmd, "COURSE_IDS", self.course_ids)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.admin = User.objects.create_superuser("cg_admin", "cg_admin@example.com", "pw")
 
     def _run(self, *extra):
@@ -58,13 +64,15 @@ class AttachCourseGroupsCommandTest(_CatalogBase):
         self.assertEqual(AuditLog.objects.filter(resource_type=cmd.RESOURCE).count(), 13)
         # Təkrar qaçış heç nə əlavə etmir (idempotent).
         self.assertIn("students_added=0", self._run("--apply"))
-        CourseMembership.objects.create(course_id=6, user=self.teacher, role="student", group_name="əl ilə")
+        CourseMembership.objects.create(
+            course_id=self.course_ids[0], user=self.teacher, role="student", group_name="əl ilə"
+        )
         out = self._run("--undo", "--apply")
         self.assertIn("students_removed=26", out)
         self.assertEqual(list(self._members().values_list("user_id", flat=True)), [self.teacher.pk])
 
     def test_refuses_when_a_course_changed_owner(self):
-        Course.objects.filter(pk=10).update(owner=self.teacher)
+        Course.objects.filter(pk=self.course_ids[4]).update(owner=self.teacher)
         with self.assertRaisesMessage(CommandError, "course_groups_courses_changed"):
             self._run()
 
