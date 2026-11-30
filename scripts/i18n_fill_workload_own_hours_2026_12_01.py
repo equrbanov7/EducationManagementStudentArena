@@ -60,6 +60,13 @@ ENTRIES = {
                 "Ortak ders · %(n)s grup birlikte",
                 "Gemeinsame Vorlesung · %(n)s Gruppen zusammen",
             ),
+            "Yeni plan sətri": t("New plan row", "Новая строка плана", "Yeni plan satırı", "Neue Planzeile"),
+            "Bu fənn üzrə yeni plan sətri: fənn, semestr və kredit hazır gəlir — qrupu və saatları yazın.": t(
+                "New plan row for this subject: the subject, semester and credits are filled in — add the group and hours.",
+                "Новая строка плана по этому предмету: предмет, семестр и кредиты уже заполнены — укажите группу и часы.",
+                "Bu ders için yeni plan satırı: ders, dönem ve kredi hazır gelir — grubu ve saatleri yazın.",
+                "Neue Planzeile für dieses Fach: Fach, Semester und Credits sind ausgefüllt — Gruppe und Stunden eintragen.",
+            ),
             "Yük: %(hours)s saat": t(
                 "Load: %(hours)s hours", "Нагрузка: %(hours)s ч", "İş yükü: %(hours)s saat", "Last: %(hours)s Std."
             ),

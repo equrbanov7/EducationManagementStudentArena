@@ -4125,3 +4125,9 @@ msgstr "Поток · %(n)s группы вместе"
 #, javascript-format
 msgid "Yük: %(hours)s saat"
 msgstr "Нагрузка: %(hours)s ч"
+
+msgid "Yeni plan sətri"
+msgstr "Новая строка плана"
+
+msgid "Bu fənn üzrə yeni plan sətri: fənn, semestr və kredit hazır gəlir — qrupu və saatları yazın."
+msgstr "Новая строка плана по этому предмету: предмет, семестр и кредиты уже заполнены — укажите группу и часы."

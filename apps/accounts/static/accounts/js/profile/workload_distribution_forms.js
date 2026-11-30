@@ -115,15 +115,29 @@
         return same.length === 1 ? same[0] : null;
     };
 
-    /** Sətir modalını sətrin CARİ dəyərləri ilə doldurur (`row=null` — boş forma). */
-    Forms.fillRow = function fillRow(form, row) {
+    /**
+     * Sahib 2026-12-01: kartdakı «Yeni plan sətri» — forma həmin fənnin ailə sahələri ilə (fənn, semestr, fəsil,
+     * ixtisas, növ, forma, səviyyə, kredit) dolu açılır; qruplar və saatlar boşdur. Ailə açarı eyni qalır, ona görə
+     * yeni sətir yadda saxlananda ELƏ HƏMİN kartın altına düşür (yuxarıdakı boş formada səhv salmaq riski yoxdur).
+     */
+    Forms.fillTemplate = function fillTemplate(form, row) {
+        if (!row) return Forms.fillRow(form, null);
+        var keep = ["subject_id", "subject", "period_id", "period_label", "specialty_id", "specialty", "season",
+            "row_kind", "education_form", "degree_level", "credits"];
+        var copy = { groups: [], hours: { credits_value: (row.hours || {}).credits_value } };
+        keep.forEach(function (name) { copy[name] = row[name]; });
+        Forms.fillRow(form, copy, true);
+    };
+
+    /** Sətir modalını sətrin CARİ dəyərləri ilə doldurur (`row=null` — boş forma; `template` — yeni sətir). */
+    Forms.fillRow = function fillRow(form, row, template) {
         if (!form) return;
         form.reset();
         var selectedGroups = form.elements.group_ids;
         if (selectedGroups) {
             Array.prototype.forEach.call(selectedGroups.options, function (option) { option.selected = false; });
         }
-        if (window.EMSWorkloadTransfer) window.EMSWorkloadTransfer.fill(form, row);
+        if (window.EMSWorkloadTransfer) window.EMSWorkloadTransfer.fill(form, template ? null : row);
         if (!row) {
             // Boş forma da stilli seçicilərə yansısın (əvvəlki sətrin etiketi/qrupları qalmasın).
             Array.prototype.forEach.call(form.querySelectorAll("select"), refresh);

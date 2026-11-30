@@ -7,7 +7,9 @@
        təhsil forması fərqlidirsə «Fənn (Qiyabi): …» ayrıca nişan;
      • server `patok: true` verəndə başlıqda «Patok» nişanı; tək qruplu kartda yoxdur;
      • iki qrupu BİR sətirdə olan axının plan sətri «Patok · 2 qrup birlikdə» yazır (tərəfdaş sətrin
-       «Patok · … ilə birlikdə» xətti kimi); tək qruplu sətir yazmır.
+       «Patok · … ilə birlikdə» xətti kimi); tək qruplu sətir yazmır;
+     • kartda «Yeni plan sətri» (yalnız səhifədə «Plan sətri əlavə et» icazəsi varsa) modalı fənnin ailə sahələri
+       ilə doldurur: fənn, semestr, fəsil, ixtisas, kredit hazır; sətir id-si, qruplar, saatlar boş.
    ═══════════════════════════════════════════════════════════════════════════ */
 "use strict";
 
@@ -21,9 +23,10 @@ const ROOT = path.resolve(__dirname, "..", "..");
 const JS_DIR = path.join(ROOT, "apps/accounts/static/accounts/js/profile");
 const RENDER = fs.readFileSync(path.join(JS_DIR, "workload_distribution_render.js"), "utf8");
 const CARDS = fs.readFileSync(path.join(JS_DIR, "workload_distribution_cards.js"), "utf8");
+const FORMS = fs.readFileSync(path.join(JS_DIR, "workload_distribution_forms.js"), "utf8");
 
-function boot() {
-    const dom = new JSDOM('<!doctype html><html><body><div data-wl-rows></div></body></html>', {
+function boot(extra) {
+    const dom = new JSDOM('<!doctype html><html><body>' + (extra || "") + '<div data-wl-rows></div></body></html>', {
         runScripts: "outside-only",
         url: "https://ems.test/",
     });
@@ -108,4 +111,45 @@ test("tək qruplu kartda patok nişanı yoxdur", () => {
     }));
     assert.equal(host.querySelector(".wl-card__patok"), null);
     assert.equal(host.querySelector(".wl-row__patok"), null);
+});
+
+test("kartda «Yeni plan sətri» yalnız əlavə icazəsi olanda — fənnin ilk sətri şablondur", () => {
+    const allowed = render(boot('<button data-wl-open-row-modal></button>'), politology());
+    const button = allowed.querySelector(".wl-card__actions [data-wl-open-row-modal]");
+    assert.ok(button, "kartda «Yeni plan sətri» yoxdur");
+    assert.equal(button.dataset.templateRow, "r1");
+    assert.match(button.textContent, /Yeni plan sətri/);
+    const denied = render(boot(), politology());
+    assert.equal(denied.querySelector(".wl-card__actions [data-wl-open-row-modal]"), null);
+});
+
+test("şablon forması fənnin ailə sahələrini doldurur, qrup / saat / sətir id-si boş qalır", () => {
+    const dom = new JSDOM(`<!doctype html><html><body><form>
+      <input type="hidden" name="row_id"><select name="subject_id"></select><input name="subject_text">
+      <select name="period_id"></select><select name="specialty_id"></select>
+      <select name="season"><option value="">-</option><option value="fall">Payız</option></select>
+      <select name="row_kind"><option value="teaching">T</option><option value="other">O</option></select>
+      <select name="education_form"><option value="eyani">Ə</option><option value="qiyabi">Q</option></select>
+      <select name="degree_level"><option value="bachelor">B</option><option value="master">M</option></select>
+      <input name="credits"><input type="number" name="credits_value" value="0">
+      <input type="number" name="student_count" value="0"><input type="number" name="union_count" value="1">
+      <input type="number" name="lecture_plan" value="0"><input type="number" name="seminar_total" value="0">
+      <select name="group_ids" multiple><option value="g9">999 X</option></select>
+    </form></body></html>`, { runScripts: "outside-only" });
+    dom.window.eval(FORMS);
+    const form = dom.window.document.querySelector("form");
+    const source = row("r1", ["534 Bİ az"], {
+        subject_id: "s1", period_id: "p1", period_label: "Payız · 2026/2027", specialty_id: "sp1", specialty: "Biznesin idarə edilməsi",
+        season: "fall", row_kind: "teaching", education_form: "qiyabi", degree_level: "master", credits: "6", student_count: 25,
+        union_count: 2, hours: { lecture_plan: 45, seminar_total: 30, credits_value: 6 },
+    });
+    source.groups = [{ id: "g1", name: "534 Bİ az" }];
+    dom.window.EMSWorkloadForms.fillTemplate(form, source);
+    const v = (name) => form.elements[name].value;
+    assert.deepEqual(
+        [v("row_id"), v("subject_id"), v("subject_text"), v("period_id"), v("specialty_id"), v("season"), v("education_form"), v("degree_level"), v("credits"), v("credits_value")],
+        ["", "s1", "Politologiya", "p1", "sp1", "fall", "qiyabi", "master", "6", "6"]
+    );
+    assert.deepEqual([v("student_count"), v("union_count"), v("lecture_plan"), v("seminar_total")], ["0", "1", "0", "0"]);
+    assert.deepEqual([...form.elements.group_ids.selectedOptions].map((o) => o.value), []);
 });

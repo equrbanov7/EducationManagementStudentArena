@@ -20,6 +20,7 @@
     var Render = (window.EMSWorkloadRender = window.EMSWorkloadRender || {});
     var Cards = (window.EMSWorkloadCards = window.EMSWorkloadCards || {});
     var gettext = window.gettext || function (value) { return value; };
+    var canAddRow = false; // səhifədə «Plan sətri əlavə et» varsa (kafedra, `can_manage`) kartda da «Yeni plan sətri»
 
     function fmt(template, params) {
         if (typeof window.interpolate === "function") return window.interpolate(template, params, true);
@@ -553,6 +554,10 @@
             '<button type="button" class="wl-btn wl-btn--ghost wl-btn--sm" data-wl-card-rows-toggle aria-expanded="false" aria-controls="wl-plan-' + esc(card.id) + '" data-card-id="' + esc(card.id) + '">' +
             '<i class="fas fa-table-list" aria-hidden="true"></i> ' + esc(fmt(gettext("Plan sətirləri (%(n)s)"), { n: rows.length })) +
             "</button>" +
+            (editable && canAddRow && rows[0] && rows[0].chair_name === undefined // sahib 2026-12-01: fənn hazır yeni sətir
+                ? '<button type="button" class="wl-btn wl-btn--ghost wl-btn--sm" data-wl-open-row-modal data-template-row="' + esc(card.id) + '" title="' +
+                  esc(gettext("Bu fənn üzrə yeni plan sətri: fənn, semestr və kredit hazır gəlir — qrupu və saatları yazın.")) + '">' +
+                  '<i class="fas fa-plus" aria-hidden="true"></i> ' + esc(gettext("Yeni plan sətri")) + "</button>" : "") +
             "</div></header>" +
             groupChips(card.groups) +
             ((card.warnings || []).indexOf("patok_unlinked") >= 0
@@ -576,6 +581,7 @@
         if (!host) return;
         opts = opts || {};
         labels = labels || {};
+        canAddRow = !!document.querySelector("[data-wl-open-row-modal]:not([data-template-row])"); // «Plan sətri əlavə et» icazəsi
         var html = (cards || []).map(function (card) { return cardHtml(card, labels, opts.teacher || ""); }).join("");
         var explorer = window.EMSWorkloadCardExplorer;
         var saved = explorer && !opts.append && !opts.fresh ? explorer.capture(host) : null;

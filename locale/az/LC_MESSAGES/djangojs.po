@@ -4104,3 +4104,9 @@ msgstr "Patok · %(n)s qrup birlikdə"
 #, javascript-format
 msgid "Yük: %(hours)s saat"
 msgstr "Yük: %(hours)s saat"
+
+msgid "Yeni plan sətri"
+msgstr "Yeni plan sətri"
+
+msgid "Bu fənn üzrə yeni plan sətri: fənn, semestr və kredit hazır gəlir — qrupu və saatları yazın."
+msgstr "Bu fənn üzrə yeni plan sətri: fənn, semestr və kredit hazır gəlir — qrupu və saatları yazın."
