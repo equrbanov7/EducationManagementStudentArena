@@ -480,18 +480,57 @@
             esc(left ? fmt(gettext("Bölünməyib: %(hours)s"), { hours: hours(left) }) : gettext("Natamam")) + "</span>";
     }
 
+    /**
+     * Sahib 2026-12-01: «45 saat dersin oz sillabus yuku yoxdu burda» — kartın «Yük: 60 saat»ı axın/qrup çarpanlı
+     * yükdür; fənnin ÖZ saatı (bir qrup: 30 mühazirə + 15 seminar = 45) ayrıca nişandır (server: `subject_hours`).
+     */
+    function ownHours(card) {
+        return (card.subject_hours || []).map(function (set) {
+            var parts = [];
+            if (set.lecture) parts.push(fmt(gettext("%(hours)s mühazirə"), { hours: set.lecture }));
+            if (set.seminar) parts.push(fmt(gettext("%(hours)s seminar"), { hours: set.seminar }));
+            if (set.lab) parts.push(fmt(gettext("%(hours)s laboratoriya"), { hours: set.lab }));
+            var head = set.form ? fmt(gettext("Fənn (%(form)s): %(hours)s"), { form: set.form, hours: hours(set.total) })
+                : fmt(gettext("Fənn: %(hours)s"), { hours: hours(set.total) });
+            return '<span class="wl-card__own" title="' +
+                esc(gettext("Fənnin öz saatı — bir qrup üçün sillabus yükü (plan sətrindən).")) + '">' +
+                esc([head].concat(parts).join(" · ")) + "</span>";
+        }).join("");
+    }
+
+    /** Patok nişanı: mühazirəni 2+ qrup birlikdə dinləyir (server: `patok`). */
+    function patokBadge(card) {
+        if (!card.patok) return "";
+        return '<span class="wl-card__patok" title="' +
+            esc(gettext("Mühazirəni bir neçə qrup birlikdə dinləyir: saat müəllimin yükünə 1 dəfə yazılır, jurnal hər qrupda açılır.")) +
+            '"><i class="fas fa-people-group" aria-hidden="true"></i> ' + esc(gettext("Patok")) + "</span>";
+    }
+
+    /** Çox qruplu axının aparıcı sətri → qrup sayı; plan sətrinin başlığında «Patok · N qrup birlikdə» üçün. */
+    function patokRows(card) {
+        var map = {};
+        ((card.lecture || {}).streams || []).forEach(function (stream) {
+            if (!stream.orphan && (stream.groups || []).length > 1) map[stream.lead_row_id] = stream.groups.length;
+        });
+        return map;
+    }
+
     function cardHtml(card, labels, teacher) {
         if (card.intensive && typeof Render.rowHtml === "function") return Render.rowHtml(card.rows[0], labels, teacher);
         var editable = card.row_kind === "teaching";
         var meta = [card.period_label || card.season_label];
         if (card.credits) meta.push(fmt(gettext("%(credits)s kredit"), { credits: card.credits }));
         meta.push(card.groups.length === 1 ? card.groups[0].name : fmt(gettext("%(n)s qrup"), { n: card.groups.length }));
-        meta.push(fmt(gettext("%(hours)s saat"), { hours: card.total_hours }));
+        meta.push(fmt(gettext("Yük: %(hours)s saat"), { hours: card.total_hours }));
         if (card.student_count) meta.push(fmt(gettext("%(n)s tələbə"), { n: card.student_count }));
         (card.specialties || []).forEach(function (name) { meta.push(name); });
         var rows = card.rows || [];
+        var joint = patokRows(card);
         var rowsHtml = typeof Render.rowHtml === "function"
-            ? rows.map(function (row) { return Render.rowHtml(row, labels, teacher); }).join("")
+            ? rows.map(function (row) {
+                var shown = joint[row.id] && !row.patok_lecture ? Object.assign({}, row, { patok_joint: joint[row.id] }) : row;
+                return Render.rowHtml(shown, labels, teacher);
+            }).join("")
             : "";
         var step = 1;
         var lecture = streamsBlock(card, labels, teacher, editable);
@@ -507,6 +546,7 @@
             '<div class="wl-card__meta">' +
             (card.is_amend_target ? '<span class="wl-row__amend">' + esc(gettext("Düzəliş açıqdır")) + "</span>" : "") +
             meta.map(function (text) { return "<span>" + esc(text) + "</span>"; }).join("") +
+            ownHours(card) + patokBadge(card) +
             "</div></div>" +
             '<div class="wl-card__actions">' +
             stateBadge(card) +

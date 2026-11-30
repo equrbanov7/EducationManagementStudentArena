@@ -4074,3 +4074,37 @@ msgstr "Sayfa %(number)s"
 msgctxt "partials.pagination"
 msgid "%(total)s nəticədən %(first)s–%(last)s"
 msgstr "%(total)s sonuçtan %(first)s–%(last)s"
+
+#, javascript-format
+msgid "%(hours)s mühazirə"
+msgstr "%(hours)s teorik"
+
+#, javascript-format
+msgid "%(hours)s seminar"
+msgstr "%(hours)s seminer"
+
+#, javascript-format
+msgid "%(hours)s laboratoriya"
+msgstr "%(hours)s laboratuvar"
+
+#, javascript-format
+msgid "Fənn: %(hours)s"
+msgstr "Ders: %(hours)s"
+
+#, javascript-format
+msgid "Fənn (%(form)s): %(hours)s"
+msgstr "Ders (%(form)s): %(hours)s"
+
+msgid "Fənnin öz saatı — bir qrup üçün sillabus yükü (plan sətrindən)."
+msgstr "Dersin kendi saati — bir grup için müfredat yükü (plan satırından)."
+
+msgid "Mühazirəni bir neçə qrup birlikdə dinləyir: saat müəllimin yükünə 1 dəfə yazılır, jurnal hər qrupda açılır."
+msgstr "Dersi birkaç grup birlikte dinliyor: saat öğretim elemanının yüküne 1 kez yazılır, defter her grupta açılır."
+
+#, javascript-format
+msgid "Patok · %(n)s qrup birlikdə"
+msgstr "Ortak ders · %(n)s grup birlikte"
+
+#, javascript-format
+msgid "Yük: %(hours)s saat"
+msgstr "İş yükü: %(hours)s saat"
