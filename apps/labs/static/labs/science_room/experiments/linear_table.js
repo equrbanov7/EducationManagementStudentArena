@@ -53,10 +53,12 @@ export function createTablePanel({ctx, st, D, onSolved, onChange}) {
         if (good === xs.length) {
             t.reveal = 0.01;
             ctx.toast("Əla! Bütün nöqtələr düzdür — onlar bir düz xətt üzərindədir.", {kind: "ok"});
+            ctx.sound?.play("ding");
             onSolved(f);
         } else {
             const i = t.ok.indexOf(false);
             ctx.toast(`${good} / ${xs.length} düzdür. Qırmızı nöqtəni yoxlayın: x = ${D.fmtN(xs[i])} üçün y = ${D.numText(f.k)}·(${D.fmtN(xs[i])}) ${f.b < 0 ? "−" : "+"} ${D.numText(Math.abs(f.b))}.`, {kind: "warn"});
+            ctx.sound?.play("error");
         }
         ctx.announce(`${good} nöqtə düzdür`);
         onChange();

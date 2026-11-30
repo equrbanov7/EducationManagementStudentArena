@@ -4,5 +4,8 @@ import {createStage} from "./stage.js";
 import * as draw from "./draw.js";
 import * as fx from "./fx.js";
 import {createChart, createPanel, fmt} from "./panel.js";
+import * as mathexpr from "./mathexpr.js";
+import * as chem from "./chem.js";
+import {createSound} from "./sound.js";
 
-export const kit = {createStage, draw, fx, ease: fx.ease, createPanel, createChart, fmt};
+export const kit = {createStage, draw, fx, ease: fx.ease, createPanel, createChart, fmt, mathexpr, chem, createSound};

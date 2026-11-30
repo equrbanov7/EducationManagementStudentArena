@@ -1,5 +1,6 @@
 // Effektlər: yumşaltma funksiyaları, hissəcik sistemi (qabarcıq, köpük, tüstü, qığılcım,
-// damcı, qırıntı), rəng köməkçiləri. Hissəcik sistemi səhnə obyekti kimi əlavə olunur.
+// damcı, qırıntı, halqa, parıltı, alov), rəng köməkçiləri, hazır partlayış (explode) və
+// közərmə rəngi (heatColor). Hissəcik sistemi səhnə obyekti kimi əlavə olunur.
 
 export const ease = {
     linear: t => t,
@@ -51,7 +52,7 @@ export function wavelengthToHex(nm) {
 
 /**
  * Hissəcik sistemi. emit({...}) parametrləri:
- *   x, y, count, kind ("bubble"|"foam"|"smoke"|"spark"|"drop"|"shard"|"dot"),
+ *   x, y, count, kind ("bubble"|"foam"|"smoke"|"spark"|"drop"|"shard"|"dot"|"ring"|"flash"|"flame"),
  *   vx, vy, spread (bucaq səpələnməsi, radian), speed, life, size, color, gravity, drag,
  *   ceil (qabarcığın partladığı y), floor (yerə düşmə y), wobble, fade
  */
@@ -149,6 +150,20 @@ export function createParticles({z = 50} = {}) {
                         g.fillStyle = p.color;
                         g.beginPath(); g.ellipse(p.x, p.y, p.size * 0.75, p.size, 0, 0, 6.283); g.fill();
                         break;
+                    case "ring":                                   // zərbə dalğası: böyüyən halqa
+                        g.strokeStyle = p.color; g.lineWidth = Math.max(1, 6 * (1 - t));
+                        g.beginPath(); g.arc(p.x, p.y, Math.max(0, p.size), 0, 6.283); g.stroke();
+                        break;
+                    case "flash":                                  // parıltı: parlaq radial işıq
+                    case "flame": {                                // alov dili: yuxarı qalxan isti ləkə
+                        const r = Math.max(1, p.size * (p.kind === "flame" ? 1 - t * 0.5 : 1));
+                        const grad = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+                        grad.addColorStop(0, "rgba(255,255,255,.95)"); grad.addColorStop(0.35, p.color); grad.addColorStop(1, "rgba(255,255,255,0)");
+                        g.globalCompositeOperation = "lighter";
+                        g.fillStyle = grad; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.283); g.fill();
+                        g.globalCompositeOperation = "source-over";
+                        break;
+                    }
                     default:
                         g.fillStyle = p.color;
                         g.beginPath(); g.arc(p.x, p.y, p.size, 0, 6.283); g.fill();
@@ -160,4 +175,27 @@ export function createParticles({z = 50} = {}) {
         get count() { return list.length; },
     };
     return system;
+}
+
+/**
+ * Hazır partlayış: parıltı + zərbə dalğası + qığılcımlar + tüstü (+ qırıntılar). power 0.3…3.
+ * Səs və silkələnməni çağıran özü əlavə edir: ctx.sound?.play("boom"); stage.shake(8 * power, .5).
+ */
+export function explode(system, {x, y, power = 1, color = "#ffb347", smoke = "rgba(90,90,96,.5)", shards = 0, shardColor = "#cfd8e3", floor, sparks = true} = {}) {
+    const k = clamp(power, 0.2, 3);
+    system.emit({x, y, kind: "flash", size: 150 * k, life: 0.28, color: rgba(color, 0.9)});
+    system.emit({x, y, kind: "ring", size: 12, grow: 620 * k, life: 0.5, color: "rgba(255,255,255,.85)"});
+    system.emit({x, y, kind: "ring", size: 6, grow: 380 * k, life: 0.7, color: rgba(color, 0.7)});
+    if (sparks) system.emit({x, y, count: Math.round(46 * k), kind: "spark", angle: -Math.PI / 2, spread: 6.283, speed: 520 * k, life: 0.8, size: 4, color, gravity: 620, drag: 1.2, floor});
+    system.emit({x, y, count: Math.round(14 * k), kind: "flame", angle: -Math.PI / 2, spread: 6.283, speed: 160 * k, life: 0.55, size: 46 * k, color: rgba(color, 0.85), drag: 2.4, jitter: 14 * k});
+    if (smoke) system.emit({x, y, count: Math.round(16 * k), kind: "smoke", angle: -Math.PI / 2, spread: 2.6, speed: 90 * k, life: 2.4, size: 26 * k, grow: 34, color: smoke, gravity: -40, drag: 0.9, jitter: 20 * k});
+    if (shards) system.emit({x, y, count: shards, kind: "shard", angle: -Math.PI / 2, spread: 5.2, speed: 460 * k, life: 2.2, size: 7, color: shardColor, gravity: 1400, drag: 0.4, floor});
+}
+
+/** Közərmiş cismin rəngi (°C): 500-dən aşağı — əsas rəng, 600 tünd qırmızı … 1300+ ağ-sarı. */
+export function heatColor(T, base = "#8d99a8") {
+    if (T < 480) return base;
+    const stops = [[480, base], [650, "#a3261c"], [850, "#f2551d"], [1050, "#ffa51f"], [1250, "#ffe27a"], [1500, "#fff8e1"]];
+    for (let i = 1; i < stops.length; i++) if (T <= stops[i][0]) return mix(stops[i - 1][1], stops[i][1], (T - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]));
+    return "#fff8e1";
 }

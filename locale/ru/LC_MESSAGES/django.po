@@ -124110,3 +124110,63 @@ msgstr "Поиск действия…"
 
 msgid "Videonu yalnız seçdiyiniz bütün əməliyyatlara icazəsi olanlar görəcək. Bir neçə əməliyyat seçə bilərsiniz."
 msgstr "Видео увидят только те, у кого есть доступ ко всем выбранным действиям. Можно выбрать несколько действий."
+
+msgctxt "labs.science_room"
+msgid "Avtomobilin hərəkəti"
+msgstr "Движение автомобиля"
+
+msgctxt "labs.science_room"
+msgid "Qazı və əyləci idarə edin, sürəti, təcili və gedilən yolu qrafiklərdən oxuyun, əyləc yolunu ölçün."
+msgstr "Управляйте газом и тормозом, читайте скорость, ускорение и путь по графикам, измерьте тормозной путь."
+
+msgctxt "labs.science_room"
+msgid "Toqquşmalar"
+msgstr "Столкновения"
+
+msgctxt "labs.science_room"
+msgid "Arabacıqları toqquşdurun və ya partlayışla ayırın, impulsun və enerjinin saxlanmasını yoxlayın."
+msgstr "Столкните тележки или разведите их взрывом, проверьте сохранение импульса и энергии."
+
+msgctxt "labs.science_room"
+msgid "İstilik və hal dəyişməsi"
+msgstr "Теплота и фазовые переходы"
+
+msgctxt "labs.science_room"
+msgid "Buzu qızdırın: əriməni, qaynamanı və qızma əyrisini müşahidə edin, istilik miqdarını hesablayın."
+msgstr "Нагрейте лёд: наблюдайте плавление, кипение и кривую нагревания, рассчитайте количество теплоты."
+
+msgctxt "labs.science_room"
+msgid "Reaksiya konstruktoru"
+msgstr "Конструктор реакций"
+
+msgctxt "labs.science_room"
+msgid "İstənilən reaksiyanın tənliyini yazın: əmsallar tarazlanır, molekullar toqquşur, reaksiya gözünüzün önündə baş verir."
+msgstr "Запишите уравнение любой реакции: коэффициенты уравниваются, молекулы сталкиваются, реакция идёт у вас на глазах."
+
+msgctxt "labs.science_room"
+msgid "Funksiya qrafikləri"
+msgstr "Графики функций"
+
+msgctxt "labs.science_room"
+msgid "Öz funksiyanızı yazın: qrafiki, kökləri, ekstremumları və kəsişmələri dərhal görün, parametrləri sürgü ilə dəyişin."
+msgstr "Запишите свою функцию: сразу увидите график, нули, экстремумы и пересечения, меняйте параметры ползунком."
+
+msgctxt "labs.science_room"
+msgid "Səs"
+msgstr "Звук"
+
+msgctxt "labs.science_room"
+msgid "Səsi aç / söndür (M)"
+msgstr "Включить / выключить звук (M)"
+
+msgctxt "labs.science_room"
+msgid "Səs açıqdır"
+msgstr "Звук включён"
+
+msgctxt "labs.science_room"
+msgid "Səs söndürüldü"
+msgstr "Звук выключен"
+
+msgctxt "labs.science_room"
+msgid "Öz funksiyanızı yazın və ya nöqtələri sürüşdürün, düz xəttin tənliyini və bucaq əmsalını kəşf edin."
+msgstr "Запишите свою функцию или перетащите точки, откройте уравнение прямой и угловой коэффициент."

@@ -125523,3 +125523,63 @@ msgstr "Vorgang suchen…"
 
 msgid "Videonu yalnız seçdiyiniz bütün əməliyyatlara icazəsi olanlar görəcək. Bir neçə əməliyyat seçə bilərsiniz."
 msgstr "Nur wer alle ausgewählten Vorgänge ausführen darf, sieht das Video. Sie können mehrere Vorgänge auswählen."
+
+msgctxt "labs.science_room"
+msgid "Avtomobilin hərəkəti"
+msgstr "Bewegung des Autos"
+
+msgctxt "labs.science_room"
+msgid "Qazı və əyləci idarə edin, sürəti, təcili və gedilən yolu qrafiklərdən oxuyun, əyləc yolunu ölçün."
+msgstr "Bedienen Sie Gas und Bremse, lesen Sie Geschwindigkeit, Beschleunigung und Weg aus den Diagrammen und messen Sie den Bremsweg."
+
+msgctxt "labs.science_room"
+msgid "Toqquşmalar"
+msgstr "Stöße"
+
+msgctxt "labs.science_room"
+msgid "Arabacıqları toqquşdurun və ya partlayışla ayırın, impulsun və enerjinin saxlanmasını yoxlayın."
+msgstr "Lassen Sie die Wagen zusammenstoßen oder durch eine Explosion auseinanderfliegen und prüfen Sie Impuls- und Energieerhaltung."
+
+msgctxt "labs.science_room"
+msgid "İstilik və hal dəyişməsi"
+msgstr "Wärme und Phasenübergang"
+
+msgctxt "labs.science_room"
+msgid "Buzu qızdırın: əriməni, qaynamanı və qızma əyrisini müşahidə edin, istilik miqdarını hesablayın."
+msgstr "Erhitzen Sie Eis: Beobachten Sie Schmelzen, Sieden und die Erwärmungskurve und berechnen Sie die Wärmemenge."
+
+msgctxt "labs.science_room"
+msgid "Reaksiya konstruktoru"
+msgstr "Reaktionsbaukasten"
+
+msgctxt "labs.science_room"
+msgid "İstənilən reaksiyanın tənliyini yazın: əmsallar tarazlanır, molekullar toqquşur, reaksiya gözünüzün önündə baş verir."
+msgstr "Schreiben Sie die Gleichung einer beliebigen Reaktion: Die Koeffizienten werden ausgeglichen, die Moleküle stoßen zusammen, die Reaktion läuft vor Ihren Augen ab."
+
+msgctxt "labs.science_room"
+msgid "Funksiya qrafikləri"
+msgstr "Funktionsgraphen"
+
+msgctxt "labs.science_room"
+msgid "Öz funksiyanızı yazın: qrafiki, kökləri, ekstremumları və kəsişmələri dərhal görün, parametrləri sürgü ilə dəyişin."
+msgstr "Geben Sie Ihre eigene Funktion ein: Graph, Nullstellen, Extrema und Schnittpunkte erscheinen sofort, Parameter ändern Sie per Schieberegler."
+
+msgctxt "labs.science_room"
+msgid "Səs"
+msgstr "Ton"
+
+msgctxt "labs.science_room"
+msgid "Səsi aç / söndür (M)"
+msgstr "Ton ein / aus (M)"
+
+msgctxt "labs.science_room"
+msgid "Səs açıqdır"
+msgstr "Ton ist an"
+
+msgctxt "labs.science_room"
+msgid "Səs söndürüldü"
+msgstr "Ton ist aus"
+
+msgctxt "labs.science_room"
+msgid "Öz funksiyanızı yazın və ya nöqtələri sürüşdürün, düz xəttin tənliyini və bucaq əmsalını kəşf edin."
+msgstr "Geben Sie Ihre eigene Funktion ein oder ziehen Sie die Punkte und entdecken Sie Geradengleichung und Steigung."

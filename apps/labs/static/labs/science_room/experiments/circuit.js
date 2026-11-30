@@ -9,6 +9,7 @@
 import * as M from "./circuit_model.js";
 import {createDraw} from "./circuit_draw.js";
 import {createBoard} from "./circuit_board.js";
+import {createFeel} from "./circuit_feel.js";
 
 const COLORS = ["#2563eb", "#dc2626", "#16a34a", "#9333ea"];
 const DEFAULTS = {
@@ -39,7 +40,7 @@ export default {
             showCarriers: saved.showCarriers ?? true, conventional: !!saved.conventional, showPotentials: !!saved.showPotentials,
             autoLog: !!saved.autoLog,
         };
-        let nextId = 1, hintT = 0;
+        let nextId = 1, hintT = 0, booted = false;
         const hinted = {};
         // ipucu: sec > 0 — bu qədər saniyə sonra gizlənir; sec < 0 — lampa yanana qədər qalır
         function tip(text, sec) { ctx.hint(text); hintT = text ? sec : 0; }
@@ -58,12 +59,12 @@ export default {
 
         // ── lövhə və jestlərin qəbulu ─────────────────────────────────────
         const on = {
-            add(o) { const e = make(o); S.els.push(e); S.dirty = true; ctx.changed(); return e; },
+            add(o) { const e = make(o); S.els.push(e); S.dirty = true; ctx.changed(); feel.added(e); return e; },
             moved() { S.dirty = true; },
             changed() { ctx.changed(); },
             select(e) { if (S.sel !== e) { S.sel = e; renderSel(); } },
             toggle(e) {
-                e.closed = !e.closed; S.dirty = true; ctx.changed();
+                e.closed = !e.closed; S.dirty = true; ctx.changed(); feel.toggled(e);
                 ctx.announce(e.closed ? "Açar qapandı" : "Açar açıldı");
                 renderSel();
             },
@@ -71,15 +72,16 @@ export default {
             remove(e) {
                 S.els.splice(S.els.indexOf(e), 1);
                 if (S.sel === e) { S.sel = null; renderSel(); }
-                S.dirty = true; ctx.changed();
+                S.dirty = true; ctx.changed(); feel.removed();
                 ctx.toast(`${M.NAMES[e.type]} lövhədən götürüldü.`);
             },
             place,
             placeVoltmeter,
-            probed() { S.dirty = true; },
+            probed() { S.dirty = true; feel.probed(!!(S.vm.red.node || S.vm.black.node)); },
             voltText() { const v = voltReading(); return v == null ? "– – –" : fmt(v, Math.abs(v) >= 10 ? 1 : 2); },
         };
         const B = createBoard(ctx, S, D, on);
+        const feel = createFeel(ctx, S, B);            // səs, qığılcım, lampa halosu, közərmə
 
         function place(kind, cx, cy) {
             const base = M.snap(cx, cy), cand = [];
@@ -118,7 +120,7 @@ export default {
             for (const s of [1, -1]) {
                 const r = p => [Math.round(cx - s * (p[1] - cy)), Math.round(cy + s * (p[0] - cx))];
                 e.a = r(old.a); e.b = r(old.b);
-                if (M.fits(S.els, e)) { S.dirty = true; ctx.changed(); return true; }
+                if (M.fits(S.els, e)) { S.dirty = true; ctx.changed(); feel.rotated(); return true; }
             }
             e.a = old.a; e.b = old.b;
             ctx.toast("Fırlatmaq üçün yer yoxdur.", {kind: "warn"});
@@ -292,13 +294,13 @@ export default {
             if (!sws.length) { ctx.toast("Lövhədə açar yoxdur.", {kind: "warn"}); return; }
             const close = sws.some(e => !e.closed);
             sws.forEach(e => { e.closed = close; });
-            S.dirty = true; ctx.changed(); renderSel();
+            S.dirty = true; ctx.changed(); renderSel(); feel.toggled(sws[0]);
             ctx.announce(close ? "Açarlar qapandı" : "Açarlar açıldı");
         }
         function repairAll() {
             let n = 0;
             for (const e of S.els) if (e.burnt) { e.burnt = false; n++; }
-            S.dirty = true; ctx.changed(); renderSel();
+            S.dirty = true; ctx.changed(); renderSel(); feel.repaired(n);
             ctx.toast(n ? `${n} element bərpa olundu.` : "Yanmış element yoxdur.", {kind: n ? "ok" : undefined});
         }
 
@@ -319,6 +321,7 @@ export default {
                 ctx.announce(msg);
             }
             if (burnt.length) { ctx.changed(); if (burnt.includes(S.sel)) renderSel(); }
+            feel.solved(burnt);
             checkTasks();
         }
         const lit = e => e.type === "bulb" && !e.burnt && e.P >= 0.08 * M.bulbSpec(e.spec).P;
@@ -380,7 +383,7 @@ export default {
         }
         function loadPreset(name) {
             const p = M.PRESETS[name];
-            clearBoard();
+            clearBoard(); feel.preset(booted);
             for (const o of p.els) S.els.push(make(o));
             if (p.voltmeter) {
                 S.dirty = true; resolve();
@@ -413,6 +416,7 @@ export default {
             }
         }
         redrawChart();
+        booted = true;
 
         function serialize() {
             return S.els.map(e => {
@@ -438,9 +442,9 @@ export default {
                 S.showCarriers = true; S.conventional = false; S.showPotentials = false;
                 tE.set(true); tC.set(false); tP.set(false);
                 loadPreset("simple");
-                redrawChart();
+                redrawChart(); feel.reset();
             },
-            destroy() {},
+            destroy() { feel.destroy(); },
         };
     },
 };

@@ -383,7 +383,7 @@ export function takePortion(v, frac, all = false) {
 export function clearVessel(v, broken = false) {
     Object.assign(v, {n: {}, s: {}, susp: {}, added: {}, V: 0, T: ROOM, foam: 0, head: {}, sealed: false, P: 1, broken, gasTotal: 0, rxs: {}, pH: null});
     v.obs = newVessel(v.def).obs;
-    v.color = liquidColor(v); v.colorRef = null; v.spill = [];
+    v.color = liquidColor(v); v.colorRef = null; v.spill = []; v.rxSeed = null;
 }
 
 export function seal(v) {

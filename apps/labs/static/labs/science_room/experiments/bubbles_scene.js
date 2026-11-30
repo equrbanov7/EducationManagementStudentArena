@@ -3,6 +3,7 @@
 // vəziyyət və jurnal bubbles.js-də (lab obyekti).
 import * as M from "./bubbles_model.js";
 import * as D from "./bubbles_draw.js";
+import {createFeel} from "./bubbles_feel.js";
 
 export const BENCH = 560;
 export const FLASK = {x: 330, by: 548, w: 124, h: 184};
@@ -30,6 +31,7 @@ export function buildScene(ctx, lab) {
     const pBub = stage.add(fx.createParticles({z: 31}));
     function bubble(x, y, r, vy, ceil, cyl) { if (bubs.length < 320) bubs.push({x, y, r: r * fx.rand(0.7, 1.25), vy: vy * fx.rand(0.8, 1.2), ph: Math.random() * 6.28, ceil, cyl}); }
     const pFx = stage.add(fx.createParticles({z: 60}));
+    const feel = createFeel(ctx, lab, {FLASK, particles: pFx});
     let surfaceY = FLASK.by, flash = 0, escNoted = false;
 
     stage.on("background", g => {
@@ -198,12 +200,13 @@ export function buildScene(ctx, lab) {
         if (st.stopper) { ctx.toast("Kolba tıxaclıdır — əvvəlcə tıxacı çıxarın.", {kind: "warn"}); return false; }
         if (o.acid) {
             if (st.flask.V > 0) { ctx.toast("Kolbada artıq turşu var. Yeni sınaq üçün «Yeni sınaq» düyməsini basın.", {kind: "warn"}); return false; }
-            animatePour(o, -1.9, 0.9, () => lab.fillAcid());
+            animatePour(o, -1.9, 0.9, () => { feel.acid(); lab.fillAcid(); });
             return true;
         }
         const why = lab.canAdd(o.solid.id);
         if (why) { ctx.toast(why, {kind: "warn"}); return false; }
         animatePour(o, -1.15, 0.5, () => {
+            feel.solid(o.solid);
             for (let i = 0; i < 8; i++) pFx.emit({x: FLASK.x + fx.rand(-6, 6), y: NECK + 4, kind: "shard", color: o.solid.color, size: 3, vy: 60, gravity: 900, life: 0.5, floor: FLASK.by - 6, count: 1});
             pBub.emit({x: FLASK.x, y: surfaceY, kind: "drop", count: 8, speed: 70, spread: 2, angle: -Math.PI / 2, gravity: 500, life: 0.4, size: 2, color: "#cfe9f5"});
             window.setTimeout(() => lab.addSolid(o.solid.id), 300);
@@ -227,6 +230,7 @@ export function buildScene(ctx, lab) {
         const at = where === "syringe" ? {x: NOZZLE.x - 4, y: NOZZLE.y} : {x: D.CYL.x, y: D.CYL.top - 10};
         const kind = o.lime ? "lime" : o.kind;
         const res = lab.gasTest(kind, c);
+        feel.test(res, at);
         if (res === "pop") {
             flash = 1; stage.shake(5, 0.3);
             pFx.emit({x: at.x, y: at.y, kind: "spark", count: 26, speed: 220, spread: 6.28, life: 0.45, size: 3, color: "#fde68a", drag: 2});
@@ -251,11 +255,12 @@ export function buildScene(ctx, lab) {
     let acc = 0, accC = 0, accE = 0;
     stage.on("update", (dt, real) => {
         flash = Math.max(0, flash - real * 1.1);
+        feel.frame(dt, real, surfaceY);
         if (!dt) return;
         for (let i = bubs.length - 1; i >= 0; i--) {
             const b = bubs[i];
             b.vy -= 30 * dt; b.y += b.vy * dt; b.x += Math.sin(stage.time * 7 + b.ph) * 14 * dt;
-            if (b.y <= b.ceil()) { bubs.splice(i, 1); if (!b.cyl && !st.stopper) pFx.emit({x: b.x, y: b.y, kind: "dot", count: 1, color: "rgba(255,255,255,.7)", size: 1.2, vy: -20, life: 0.3}); }
+            if (b.y <= b.ceil()) { bubs.splice(i, 1); feel.pop(b); if (!b.cyl && !st.stopper) pFx.emit({x: b.x, y: b.y, kind: "dot", count: 1, color: "rgba(255,255,255,.7)", size: 1.2, vy: -20, life: 0.3}); }
         }
         const mlps = lab.mlps(), f = st.flask;
         acc += Math.min(90, mlps * 9 + (mlps > 0.01 ? 2 : 0)) * dt;
@@ -302,7 +307,8 @@ export function buildScene(ctx, lab) {
                 window.setTimeout(() => stage.returnHome(o).then(() => { o.inert = false; }), 1100);
             });
         },
-        reset() { bubs.length = 0; pBub.clear(); pFx.clear(); placeHoseEnd(); stopperObj.x = STOP_REST.x; stopperObj.y = STOP_REST.y; stopperObj.home = {...STOP_REST}; },
+        feel,
+        reset() { feel.reset(); bubs.length = 0; pBub.clear(); pFx.clear(); placeHoseEnd(); stopperObj.x = STOP_REST.x; stopperObj.y = STOP_REST.y; stopperObj.home = {...STOP_REST}; },
         placeHoseEnd,
     };
 }

@@ -5,8 +5,9 @@
 // müqavimət F = ½ρC_dAv², RK4 (2 ms). Jurnal ölçülmüş R, H, t-ni havasız nəzəriyyə ilə tutuşdurur.
 import * as M from "./projectile_model.js";
 import {createScene} from "./projectile_scene.js";
+import {createFeel, TARGET_SKINS} from "./projectile_feel.js";
 
-const DEF = {angle: 45, v0: 18, h0: 0, proj: "cannonball", planet: "earth", air: false, target: 30};
+const DEF = {angle: 45, v0: 18, h0: 0, proj: "cannonball", planet: "earth", air: false, target: 30, skin: "flag"};
 const SHOW = {vectors: true, forces: false, markers: true, theory: false, grid: false};
 const COLORS = ["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#ea580c", "#0891b2", "#be185d", "#4d7c0f"];
 const DUST = {earth: "rgba(120,92,60,.55)", moon: "rgba(170,172,178,.7)", mars: "rgba(176,92,52,.6)", jupiter: "rgba(160,120,80,.55)"};
@@ -40,6 +41,7 @@ export default {
         if (M.PROJECTILES.some(p => p.id === saved.proj)) st.proj = saved.proj;
         if (M.PLANETS.some(p => p.value === saved.planet)) st.planet = saved.planet;
         if (typeof saved.air === "boolean") st.air = saved.air;
+        if (TARGET_SKINS.some(k => k.value === saved.skin)) st.skin = saved.skin;
         for (const k of Object.keys(SHOW)) if (typeof saved.show?.[k] === "boolean") st.show[k] = saved.show[k];
         if (saved.tape && Number.isFinite(saved.tape.ax)) {
             const t = saved.tape;
@@ -57,6 +59,7 @@ export default {
         st.viewCur = fitNow();
         const api = {planet, airOn, sync, changed: () => ctx.changed(), load, fire};
         const scene = createScene(ctx, st, api);
+        const feel = createFeel(ctx, st, scene, {planet});   // səs, zərbə effektləri, hədəf növləri
 
         // ── panel ─────────────────────────────────────────────────────────
         const read = ctx.side.section("Ölçmələr").readouts([
@@ -94,6 +97,7 @@ export default {
         const tools = ctx.side.section("Hədəf və ruletka");
         const targetS = tools.slider({label: "Hədəfin məsafəsi", min: M.LIM.target[0], max: 200, step: 0.5, value: st.target, unit: "m", digits: 1,
             onInput: v => { st.target = v; sync(); }, onChange: () => ctx.changed()});
+        const skinChips = tools.chips({label: "Hədəf növü", options: TARGET_SKINS, value: st.skin, onChange: v => { st.skin = v; feel.skinChanged(); ctx.changed(); }});
         const tapeBtn = tools.button({label: "Ruletkanı çıxar", onClick: () => {
             if (st.tape.out) st.tape.out = false;
             else Object.assign(st.tape, {out: true, ax: 0, ay: 0, bx: st.target, by: 0});
@@ -192,6 +196,7 @@ export default {
             if (pl.rho > 0) scene.particles.emit({x: m.x, y: m.y, count: 10, kind: "smoke", angle: -m.a, spread: 0.9, speed: 70, life: 0.9, size: 8, grow: 26, drag: 2.5, color: "rgba(226,232,240,.75)"});
             scene.particles.emit({x: m.x, y: m.y, count: 6, kind: "spark", angle: -m.a, spread: 0.5, speed: 220, life: 0.25, size: 3, color: "#fde68a"});
             if (pr.id === "piano") stage.shake(5, 0.3);
+            feel.fire(pr);
             ctx.hint("");
             ctx.announce(`Atəş: bucaq ${st.angle} dərəcə, sürət ${fmt(st.v0, 1)} metr/saniyə`);
         }
@@ -222,6 +227,7 @@ export default {
                 for (const c of ["#f8fafc", "#111827", "#5b4033"]) scene.particles.emit({x: sx, y: M.GROUND - 10, count: 6, kind: "dot", angle: -Math.PI / 2, spread: 2.2, speed: 210, life: 1.5, size: 2.6, gravity: 650, floor: M.GROUND + 2, color: c});
             }
             if (pr.id === "cannonball") stage.shake(4, 0.3);
+            feel.land({sim: f.sim, pr, sx, dust, hit, miss: tr.miss});
             if (hit) {
                 scene.flashTarget();
                 for (const c of ["#facc15", "#22c55e", "#3b82f6", "#ef4444", "#a855f7"]) {
@@ -319,7 +325,7 @@ export default {
         return {
             save: () => ({
                 angle: st.angle, v0: st.v0, h0: st.h0, proj: st.proj, planet: st.planet, air: st.air, target: st.target,
-                show: {...st.show}, tape: {...st.tape}, shots: st.shots.slice(-60), count: st.count, shotNo: st.shotNo,
+                skin: st.skin, show: {...st.show}, tape: {...st.tape}, shots: st.shots.slice(-60), count: st.count, shotNo: st.shotNo,
                 rows: table.rows(), trails: st.trails.filter(t => t.done).map(packTrail), vdata: chartV.data(),
             }),
             reset() {
@@ -327,11 +333,11 @@ export default {
                 st.tape.out = false;
                 for (const k of Object.keys(SHOW)) toggles[k].set(SHOW[k]);
                 table.clear(); chartR.clear("measured"); chartR.clear("air"); chartV.clear();
-                scene.particles.clear();
-                sync();
+                scene.particles.clear(); skinChips.set(st.skin);
+                sync(); feel.reset();
                 ctx.hint("Lüləni tutub bucağı seçin, qırmızı dəstəyi geri çəkin, sonra ATƏŞ düyməsini basın.");
             },
-            destroy() { st.flights = []; },
+            destroy() { st.flights = []; feel.destroy(); },
         };
     },
 };

@@ -364,7 +364,7 @@ export default {
                 Object.assign(kb, {analyte: "hcl", titrant: "naoh"});
                 ctx.hint(guide());
             },
-            destroy() {},
+            destroy() { scene.destroy(); },
         };
     },
 };

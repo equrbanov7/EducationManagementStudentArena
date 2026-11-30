@@ -52,12 +52,13 @@ export default {
             mlps: () => mlpsNow,
             setT(T) { st.setT = T; tSlider.set(T); },
             stopperChanged(on) {
+                scene.feel.stopper(on);
                 ctx.announce(on ? "Tıxac taxıldı" : "Tıxac çıxarıldı");
                 if (on) ctx.hint("");
                 if (on && !st.hose && !hoseNoted) { hoseNoted = true; ctx.toast("Şlanqın ucu heç yerə qoşulmayıb — onu şprisə və ya silindrin altına aparın.", {kind: "warn"}); }
                 syncTools(); ctx.changed();
             },
-            hoseChanged(where) { collChips.set(where || "none"); ctx.announce(where ? `Şlanq ${COLL_NAME[where]}ə qoşuldu` : "Şlanq ayrıldı"); ctx.changed(); },
+            hoseChanged(where) { scene.feel.hose(where); collChips.set(where || "none"); ctx.announce(where ? `Şlanq ${COLL_NAME[where]}ə qoşuldu` : "Şlanq ayrıldı"); ctx.changed(); },
             canAdd(id) {
                 const f = st.flask;
                 if (f.V <= 0) return "Kolbada turşu yoxdur — HCl şüşəsini kolbaya sürükləyin.";
@@ -102,7 +103,7 @@ export default {
                 ctx.changed();
                 return res;
             },
-            timerToggle() { st.timer.running = !st.timer.running; ctx.changed(); },
+            timerToggle() { scene.feel.click(); st.timer.running = !st.timer.running; ctx.changed(); },
             timerReset() { st.timer.t = 0; ctx.changed(); },
         };
         function animateLime() {
@@ -293,7 +294,7 @@ export default {
                 chart.clear(); table.clear(); renderLegend();
                 scene.reset(); syncTools();
             },
-            destroy() { alive = false; },
+            destroy() { alive = false; scene.feel.destroy(); },
         };
     },
 };

@@ -196,19 +196,22 @@ export function fresnel(n1, n2, cosi) {
 /**
  * Bir şüanı (və bütün budaqlarını) izləyir.
  * scene: {elements, ambient, bounds}; ray: {x, y, dx, dy, nm, I}
- * out.segs-ə {x1,y1,x2,y2,I,nm,tag} əlavə edir; əsas yolun (sınan, yoxdursa əks olunan) hadisələrini qaytarır.
+ * out.segs-ə {x1,y1,x2,y2,I,nm,tag, n (parçanın mühiti), opl (mənbədən optik yol Σn·l), edge (masanın
+ * kənarında bitir)} əlavə edir; əsas yolun (sınan, yoxdursa əks olunan) hadisələrini qaytarır.
  */
 export function traceRay(scene, ray, out, tag = 0) {
     const events = [];
-    const stack = [{...ray, depth: 0, primary: true}];
+    const inEl = scene.elements.find(el => geom(el).inside(...toLocal(el, ray.x, ray.y)));
+    const stack = [{...ray, depth: 0, primary: true, n: nOf(inEl ? inEl.mat : scene.ambient, ray.nm), opl: 0}];
     let budget = 90;
     while (stack.length && budget-- > 0) {
         const r = stack.pop();
         const h = nearestHit(scene.elements, r.x, r.y, r.dx, r.dy);
         const tEnd = h ? h.t : toBounds(scene.bounds, r.x, r.y, r.dx, r.dy);
         const px = r.x + r.dx * tEnd, py = r.y + r.dy * tEnd;
-        out.segs.push({x1: r.x, y1: r.y, x2: px, y2: py, I: r.I, nm: r.nm, tag});
+        out.segs.push({x1: r.x, y1: r.y, x2: px, y2: py, I: r.I, nm: r.nm, tag, n: r.n, opl: r.opl, edge: !h});
         if (!h) continue;
+        const opl = r.opl + tEnd * r.n;
         out.spots.push({x: px, y: py, I: r.I, nm: r.nm});
         if (r.depth >= 14) continue;
         const role = h.sf.role;
@@ -225,7 +228,7 @@ export function traceRay(scene, ray, out, tag = 0) {
         if (role === "mirror") {
             const I = r.I * 0.92;
             if (r.primary) events.push({el: h.el, si: h.si, x: px, y: py, nx, ny, dx: r.dx, dy: r.dy, i: iAng, mirror: true, r: iAng, R: 0.92, odx: rdx, ody: rdy});
-            if (I > 0.004) stack.push({x: px + rdx * 0.05, y: py + rdy * 0.05, dx: rdx, dy: rdy, nm: r.nm, I, depth: r.depth + 1, primary: r.primary});
+            if (I > 0.004) stack.push({x: px + rdx * 0.05, y: py + rdy * 0.05, dx: rdx, dy: rdy, nm: r.nm, I, depth: r.depth + 1, primary: r.primary, n: r.n, opl});
             continue;
         }
         const [ax, ay] = toLocal(h.el, px + r.dx * 0.3, py + r.dy * 0.3);
@@ -247,8 +250,8 @@ export function traceRay(scene, ray, out, tag = 0) {
             });
         }
         const IR = r.I * f.R, IT = r.I * (1 - f.R);
-        if (IR > 0.004) stack.push({x: px + rdx * 0.05, y: py + rdy * 0.05, dx: rdx, dy: rdy, nm: r.nm, I: IR, depth: r.depth + 1, primary: r.primary && f.tir});
-        if (!f.tir && IT > 0.004) stack.push({x: px + tdx * 0.05, y: py + tdy * 0.05, dx: tdx, dy: tdy, nm: r.nm, I: IT, depth: r.depth + 1, primary: r.primary});
+        if (IR > 0.004) stack.push({x: px + rdx * 0.05, y: py + rdy * 0.05, dx: rdx, dy: rdy, nm: r.nm, I: IR, depth: r.depth + 1, primary: r.primary && f.tir, n: n1, opl});
+        if (!f.tir && IT > 0.004) stack.push({x: px + tdx * 0.05, y: py + tdy * 0.05, dx: tdx, dy: tdy, nm: r.nm, I: IT, depth: r.depth + 1, primary: r.primary, n: n2, opl});
     }
     return events;
 }

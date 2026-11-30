@@ -123165,3 +123165,63 @@ msgstr "Əməliyyat axtar…"
 
 msgid "Videonu yalnız seçdiyiniz bütün əməliyyatlara icazəsi olanlar görəcək. Bir neçə əməliyyat seçə bilərsiniz."
 msgstr "Videonu yalnız seçdiyiniz bütün əməliyyatlara icazəsi olanlar görəcək. Bir neçə əməliyyat seçə bilərsiniz."
+
+msgctxt "labs.science_room"
+msgid "Avtomobilin hərəkəti"
+msgstr "Avtomobilin hərəkəti"
+
+msgctxt "labs.science_room"
+msgid "Qazı və əyləci idarə edin, sürəti, təcili və gedilən yolu qrafiklərdən oxuyun, əyləc yolunu ölçün."
+msgstr "Qazı və əyləci idarə edin, sürəti, təcili və gedilən yolu qrafiklərdən oxuyun, əyləc yolunu ölçün."
+
+msgctxt "labs.science_room"
+msgid "Toqquşmalar"
+msgstr "Toqquşmalar"
+
+msgctxt "labs.science_room"
+msgid "Arabacıqları toqquşdurun və ya partlayışla ayırın, impulsun və enerjinin saxlanmasını yoxlayın."
+msgstr "Arabacıqları toqquşdurun və ya partlayışla ayırın, impulsun və enerjinin saxlanmasını yoxlayın."
+
+msgctxt "labs.science_room"
+msgid "İstilik və hal dəyişməsi"
+msgstr "İstilik və hal dəyişməsi"
+
+msgctxt "labs.science_room"
+msgid "Buzu qızdırın: əriməni, qaynamanı və qızma əyrisini müşahidə edin, istilik miqdarını hesablayın."
+msgstr "Buzu qızdırın: əriməni, qaynamanı və qızma əyrisini müşahidə edin, istilik miqdarını hesablayın."
+
+msgctxt "labs.science_room"
+msgid "Reaksiya konstruktoru"
+msgstr "Reaksiya konstruktoru"
+
+msgctxt "labs.science_room"
+msgid "İstənilən reaksiyanın tənliyini yazın: əmsallar tarazlanır, molekullar toqquşur, reaksiya gözünüzün önündə baş verir."
+msgstr "İstənilən reaksiyanın tənliyini yazın: əmsallar tarazlanır, molekullar toqquşur, reaksiya gözünüzün önündə baş verir."
+
+msgctxt "labs.science_room"
+msgid "Funksiya qrafikləri"
+msgstr "Funksiya qrafikləri"
+
+msgctxt "labs.science_room"
+msgid "Öz funksiyanızı yazın: qrafiki, kökləri, ekstremumları və kəsişmələri dərhal görün, parametrləri sürgü ilə dəyişin."
+msgstr "Öz funksiyanızı yazın: qrafiki, kökləri, ekstremumları və kəsişmələri dərhal görün, parametrləri sürgü ilə dəyişin."
+
+msgctxt "labs.science_room"
+msgid "Səs"
+msgstr "Səs"
+
+msgctxt "labs.science_room"
+msgid "Səsi aç / söndür (M)"
+msgstr "Səsi aç / söndür (M)"
+
+msgctxt "labs.science_room"
+msgid "Səs açıqdır"
+msgstr "Səs açıqdır"
+
+msgctxt "labs.science_room"
+msgid "Səs söndürüldü"
+msgstr "Səs söndürüldü"
+
+msgctxt "labs.science_room"
+msgid "Öz funksiyanızı yazın və ya nöqtələri sürüşdürün, düz xəttin tənliyini və bucaq əmsalını kəşf edin."
+msgstr "Öz funksiyanızı yazın və ya nöqtələri sürüşdürün, düz xəttin tənliyini və bucaq əmsalını kəşf edin."

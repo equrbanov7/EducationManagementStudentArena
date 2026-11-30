@@ -75,10 +75,13 @@ export function createPanel(ctx, lab, api) {
     const stopBtn = r3.button({label: "Tıxac", onClick: () => api.stopper()});
     const thermoBtn = r3.button({label: "Termometr", onClick: () => api.thermo()});
     r3.button({label: "Qarışdır", onClick: () => api.stir()});
+    const r4 = eqSec.row();
+    r4.button({label: "Çöp sınağı (qazı tanı)", onClick: () => api.splint()});
+    const splintBtn = r4.button({label: "Çöp: yanan", onClick: () => api.splintMode()});
     eqSec.button({label: "Təmizlə (masanı sıfırla)", kind: "danger", onClick: () => api.clean()});
 
     side.section("Təhlükəsizlik").note("Bu, yalnız virtual laboratoriyadır. Real laboratoriyada bu təcrübələri yalnız müəllimin nəzarəti ilə, qoruyucu eynək, əlcək və xalatla aparın. Natrium, qatı turşu, 30 %-li H₂O₂, gümüş, barium və qurğuşun duzları təhlükəlidir. Qatı turşunu suya tökün, suyu turşuya yox! Bağlı qabı heç vaxt qızdırmayın və içində qaz ayrılan qabı tıxacla bağlamayın.", "warn");
-    side.section("Necə işləyir").note("Reaktiv şüşəsini rəfdən sürükləyib qabın üstünə gətirin — şüşə əyiləcək və maye tökülməyə başlayacaq (bərk maddə qaşıq-qaşıq düşür). Qabı ştativə (altına Bunzen ocağını qoyub kranı çevirin) və ya plitəyə aparın, termometri və şüşə çubuğu qaba salın, tıxacı kolbaya taxın. Qabı başqa qabın üstünə gətirsəniz, içindəkini ora tökərsiniz; lavaboya gətirsəniz boşaldarsınız. Reaksiyalar yalnız qabda həqiqətən olan maddələrə görə gedir: məhdudlaşdırıcı reagent tükənəndə dayanır, istilik və qaz miqdarı tənliyə uyğun hesablanır.");
+    side.section("Necə işləyir").note("Reaktiv şüşəsini rəfdən sürükləyib qabın üstünə gətirin — şüşə əyiləcək və maye tökülməyə başlayacaq (bərk maddə qaşıq-qaşıq düşür). Qabı ştativə (altına Bunzen ocağını qoyub kranı çevirin) və ya plitəyə aparın, termometri və şüşə çubuğu qaba salın, tıxacı kolbaya taxın. Ayrılan qazı tanımaq üçün plitənin yanındakı yanan çöpü qabın ağzına gətirin: hidrogen «pıq» edir, karbon qazında alov sönür, oksigendə közərən çöp (çöpə klik edin) yenidən alovlanır. Qabı başqa qabın üstünə gətirsəniz, içindəkini ora tökərsiniz; lavaboya gətirsəniz boşaldarsınız. Reaksiyalar yalnız qabda həqiqətən olan maddələrə görə gedir: məhdudlaşdırıcı reagent tükənəndə dayanır, istilik və qaz miqdarı tənliyə uyğun hesablanır.");
 
     const chartT = ctx.bottom.chart({title: "Temperatur (termometrin olduğu qab)", x: {label: "t, s"}, y: {label: "T, °C"}, series: [{id: "T", color: "#dc2626"}]});
     const chartG = ctx.bottom.chart({title: "Ayrılan qazın ümumi həcmi (seçilmiş qab)", x: {label: "t, s"}, y: {label: "V, mL"}, series: [{id: "gas", color: "#0d9488"}]});
@@ -149,6 +152,7 @@ export function createPanel(ctx, lab, api) {
         burnerBtn.setLabel(lab.burner.flame > 0 ? "Bunzen ocağını söndür" : "Bunzen ocağını yandır");
         stopBtn.setLabel(lab.tools.stopper === v.def.id ? "Tıxacı çıxar" : "Tıxac tax");
         thermoBtn.setLabel(lab.tools.thermo === v.def.id ? "Termometri çıxar" : "Termometri sal");
+        splintBtn.setLabel(lab.splint?.mode === "glow" ? "Çöp: közərən" : "Çöp: yanan");
         if (Math.abs(plateSlider.get() - lab.plate.power * 100) > 2) plateSlider.set(Math.round(lab.plate.power * 100));
     }
 

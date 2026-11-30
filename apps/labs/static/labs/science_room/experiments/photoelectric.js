@@ -6,6 +6,7 @@
 // Eynşteyn qrafiki eU₀(f): meyl = h = 4,136·10⁻¹⁵ eV·s, kəsim = −φ.
 import * as M from "./photoelectric_model.js";
 import {createScene} from "./photoelectric_scene.js";
+import {createFeel} from "./photoelectric_feel.js";
 
 const {CATH, TUBE, LAMP_BOX, METALS, FILTERS, METAL_COLORS} = M;
 const DEF = {metal: "Na", nm: 400, pct: 60, U: 0, filter: null, auto: true, lamp: {x: 690, y: 150}};
@@ -70,6 +71,7 @@ export default {
         stage.add({z: 5, draw: g => S.tubeBack(g, {U: st.U})});
         stage.add({z: 15, draw: g => S.anode(g, {U: st.U, flash: electrons.flash})});
         const electrons = stage.add(M.createElectrons());
+        const feel = createFeel(ctx, st, {S, hit: () => hit, nm: () => nmEff()});    // səs, közərmə, U₀ parıltısı
         stage.add({z: 22, draw: g => S.beam(g, st.lamp, hit.end, {nm: nmEff(), pct: st.pct, t: stage.time})});
         stage.add({z: 30, draw: g => S.tubeFront(g, {metal: metal()})});
 
@@ -81,7 +83,7 @@ export default {
             update() { this.w = fx.lerp(30, CATH.w + 10, this.k); this.h = fx.lerp(74, CATH.bot - CATH.top, this.k); },
             onGrab() {
                 this.wasCathode = st.metal === m.id;
-                if (this.wasCathode) { st.metal = null; metalChips.set(null); electrons.clear(); }
+                if (this.wasCathode) { st.metal = null; metalChips.set(null); electrons.clear(); feel.plate(false); }
             },
             onDrop(p, zone, moved) {
                 if (!moved) { if (this.wasCathode || st.metal !== m.id) setMetal(m.id); return true; }
@@ -122,6 +124,7 @@ export default {
             st.wasBelow = false;
             if (!instant) {
                 const m = metal();
+                if (!byReset) feel.plate(true);
                 ctx.announce(`Katod: ${m.name}, çıxış işi ${kit.fmt(m.phi, 2)} eV`);
                 touched();
             }
@@ -159,7 +162,7 @@ export default {
             filterChips.set(id ?? "none");
             nmSlider.disable(!!id);
             nmSlider.set(nmEff());
-            electrons.clear();
+            electrons.clear(); feel.filter(!!id);
             if (id) ctx.toast(`Filtr: civə xətti ${filt().label} (${filt().name}) — dalğa uzunluğu sabitləndi.`, {kind: "ok"});
             touched();
         }
@@ -425,8 +428,9 @@ export default {
                 if (sw.U >= M.U_MAX) finishSweep();
             }
             const rate = 32 * (st.pct / 100) * hit.frac * (st.filter ? M.FILTER_T : 1);
-            electrons.step(dt, {rate: K > 0 ? rate : 0, K, U: st.U, y0: hit.y0 ?? CATH.top, y1: hit.y1 ?? CATH.bot});
+            electrons.step(dt, {rate: K > 0 ? rate : 0, K, U: st.U, y0: hit.y0 ?? CATH.top, y1: hit.y1 ?? CATH.bot, onSpawn: feel.spawn, onHit: feel.hit});
             const I = curOf(st.U);
+            feel.frame(real || 0, shown(I), K > 0 && rate > 0);
             st.needle += (I - st.needle) * Math.min(1, real * 6);
             const below = isBelow();
             if (below && !st.wasBelow) {
@@ -472,9 +476,9 @@ export default {
                 setMetal(DEF.metal, false, true); setU(0);
                 nmSlider.set(st.nm); autoToggle.set(true);
                 pctSlider.set(DEF.pct);
-                clearCharts();
+                clearCharts(); feel.reset();
             },
-            destroy() { electrons.clear(); },
+            destroy() { electrons.clear(); feel.destroy(); },
         };
     },
 };
