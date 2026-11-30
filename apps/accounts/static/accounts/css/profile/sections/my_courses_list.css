@@ -160,6 +160,20 @@
     font-weight: 600;
 }
 
+/* «Hamıya açıq» — bütün universitetə açıq kurs (2026-12-01) */
+.mcl-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ems-info-100, #e0f2fe);
+    color: var(--ems-info-700, #0369a1);
+    font-size: var(--ems-fs-xs, 0.75rem);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
 .mcl-syl > i {
     color: var(--crs-ac-ink);
 }
@@ -358,7 +372,6 @@
     border-color: transparent;
     background: var(--crs-ac-tint);
     color: var(--crs-ac-ink);
-    pointer-events: none;
 }
 
 .mcl-card:hover .mcl-act--open {

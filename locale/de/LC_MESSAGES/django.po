@@ -125583,3 +125583,203 @@ msgstr "Ton ist aus"
 msgctxt "labs.science_room"
 msgid "Öz funksiyanızı yazın və ya nöqtələri sürüşdürün, düz xəttin tənliyini və bucaq əmsalını kəşf edin."
 msgstr "Geben Sie Ihre eigene Funktion ein oder ziehen Sie die Punkte und entdecken Sie Geradengleichung und Steigung."
+
+msgctxt "courses.create_page"
+msgid "Bu kurs hansı fənn üçündür?"
+msgstr "Für welches Fach ist dieser Kurs?"
+
+msgctxt "courses.create_page"
+msgid "Fənni seçin"
+msgstr "Fach auswählen"
+
+msgctxt "courses.create_page"
+msgid "Kursun hansı fənn üçün olduğunu seçin."
+msgstr "Wählen Sie das Fach, für das dieser Kurs ist."
+
+msgctxt "courses.create_page"
+msgid "Fənni axtar…"
+msgstr "Fach suchen…"
+
+msgctxt "courses.create_page"
+msgid "Yalnız seçilmiş qruplar"
+msgstr "Nur ausgewählte Gruppen"
+
+msgctxt "courses.create_page"
+msgid "Bütün universitet (açıq material)"
+msgstr "Gesamte Universität (offenes Material)"
+
+msgctxt "courses.create_page"
+msgid "Əlavə olunacaq qruplar:"
+msgstr "Hinzuzufügende Gruppen:"
+
+msgctxt "courses.create_page"
+msgid "Bu fənn üzrə dərs dediyiniz qruplara əlavə olunacaq; kursu yaratdıqdan sonra digər qrupları və ya ayrıca tələbəni üzvlər bölməsindən əlavə edə bilərsiniz."
+msgstr "Die Gruppen, die Sie in diesem Fach unterrichten, werden hinzugefügt; nach dem Erstellen können Sie weitere Gruppen oder einzelne Studierende im Mitgliederbereich hinzufügen."
+
+msgctxt "courses.create_page"
+msgid "Kurs bütün universitetə açılsın?"
+msgstr "Kurs für die gesamte Universität öffnen?"
+
+msgctxt "courses.create_page"
+msgid "Bu seçimdə bütün universitetdəki hər kəs — digər fakültə tələbələri və müəllimləri də — kursu görə biləcək."
+msgstr "Mit dieser Option kann jede Person an der Universität den Kurs sehen — auch Studierende und Lehrende anderer Fakultäten."
+
+msgctxt "courses.create_page"
+msgid "Bəli, hamıya aç"
+msgstr "Ja, für alle öffnen"
+
+msgctxt "courses.create_page"
+msgid "Kimlər görür"
+msgstr "Wer kann ihn sehen"
+
+msgctxt "courses.create_page"
+msgid "Yayımlanandan sonra universitetdəki hər kəs mövzu və resurslara baxa bilər."
+msgstr "Nach der Veröffentlichung kann jede Person an der Universität Themen und Ressourcen ansehen."
+
+msgctxt "courses.create_page"
+msgid "Kursu yalnız əlavə etdiyiniz qrupların tələbələri görür."
+msgstr "Nur Studierende der von Ihnen hinzugefügten Gruppen sehen den Kurs."
+
+msgctxt "courses.create_page"
+msgid "Kursa əlavə olunan qruplar: {groups} ({count} tələbə)."
+msgstr "Zum Kurs hinzugefügte Gruppen: {groups} ({count} Studierende)."
+
+msgctxt "courses.list"
+msgid "Kursu aç"
+msgstr "Kurs öffnen"
+
+msgctxt "courses.list"
+msgid "Bütün universitetə açıqdır"
+msgstr "Für die gesamte Universität offen"
+
+msgctxt "courses.list"
+msgid "Hamıya açıq"
+msgstr "Für alle offen"
+
+msgctxt "courses.catalog"
+msgid "Kurs kataloqu"
+msgstr "Kurskatalog"
+
+msgctxt "courses.catalog"
+msgid "Hamısı"
+msgstr "Alle"
+
+msgctxt "courses.catalog"
+msgid "Hamıya açıq kurslar"
+msgstr "Für alle offene Kurse"
+
+msgctxt "courses.catalog"
+msgid "Mənim əhatəm"
+msgstr "Mein Bereich"
+
+msgctxt "courses.catalog"
+msgid "Mənim kurslarım"
+msgstr "Meine Kurse"
+
+msgctxt "courses.catalog"
+msgid "Axtarış"
+msgstr "Suche"
+
+msgctxt "courses.catalog"
+msgid "Kurs adı, təsviri, fənn və ya müəllim"
+msgstr "Kursname, Beschreibung, Fach oder Lehrperson"
+
+msgctxt "courses.catalog"
+msgid "Göstər"
+msgstr "Anzeigen"
+
+msgctxt "courses.catalog"
+msgid "Kafedra"
+msgstr "Lehrstuhl"
+
+msgctxt "courses.catalog"
+msgid "Bütün kafedralar"
+msgstr "Alle Lehrstühle"
+
+msgctxt "courses.catalog"
+msgid "Fənn"
+msgstr "Fach"
+
+msgctxt "courses.catalog"
+msgid "Bütün fənlər"
+msgstr "Alle Fächer"
+
+msgctxt "courses.catalog"
+msgid "Sıralama"
+msgstr "Sortierung"
+
+msgctxt "courses.catalog"
+msgid "Son yenilənən"
+msgstr "Zuletzt aktualisiert"
+
+msgctxt "courses.catalog"
+msgid "Ən yenisi əvvəl"
+msgstr "Neueste zuerst"
+
+msgctxt "courses.catalog"
+msgid "Ada görə (A–Z)"
+msgstr "Nach Name (A–Z)"
+
+msgctxt "courses.catalog"
+msgid "Ən çox tələbə"
+msgstr "Meiste Studierende"
+
+msgctxt "courses.catalog"
+msgid "Görünən kurslar"
+msgstr "Sichtbare Kurse"
+
+msgctxt "courses.catalog"
+msgid "Hamıya açıq"
+msgstr "Für alle offen"
+
+msgctxt "courses.catalog"
+msgid "bütün universitet görür"
+msgstr "die ganze Universität sieht sie"
+
+msgctxt "courses.catalog"
+msgid "yayımlanmış"
+msgstr "veröffentlicht"
+
+msgctxt "courses.catalog"
+msgid "Nəticə: %(n)s kurs"
+msgstr "Ergebnis: %(n)s Kurse"
+
+msgctxt "courses.catalog"
+msgid "Universitetin yayımlanmış kursları: hamıya açıq materiallar və bütün struktur bölmələrin kursları. Yalnız baxış."
+msgstr "Veröffentlichte Kurse der Universität: offene Materialien und Kurse aller Einheiten. Nur Ansicht."
+
+msgctxt "courses.catalog"
+msgid "Hamıya açıq kurslar və əhatənizdəki (kafedra / məktəb) yayımlanmış kurslar. Yalnız baxış."
+msgstr "Für alle offene Kurse und veröffentlichte Kurse Ihres Bereichs (Lehrstuhl / Schule). Nur Ansicht."
+
+msgctxt "courses.catalog"
+msgid "Müəllimlərin bütün universitetə açdığı kurslar və öz yayımlanmış kurslarınız."
+msgstr "Von Lehrenden für die gesamte Universität geöffnete Kurse und Ihre eigenen veröffentlichten Kurse."
+
+msgctxt "courses.catalog"
+msgid "Kurslar"
+msgstr "Kurse"
+
+msgctxt "courses.catalog"
+msgid "Filtrə uyğun kurs tapılmadı"
+msgstr "Keine Kurse passen zum Filter"
+
+msgctxt "courses.catalog"
+msgid "Axtarışı qısaldın və ya «Sıfırla» ilə bütün kurslara qayıdın."
+msgstr "Kürzen Sie die Suche oder kehren Sie mit «Zurücksetzen» zu allen Kursen zurück."
+
+msgctxt "courses.catalog"
+msgid "Hələ görünən kurs yoxdur"
+msgstr "Noch keine sichtbaren Kurse"
+
+msgctxt "courses.catalog"
+msgid "Müəllim kursu yayımlayıb «Bütün universitet» seçəndə o burada görünür."
+msgstr "Ein Kurs erscheint hier, sobald die Lehrperson ihn veröffentlicht und «Gesamte Universität» wählt."
+
+msgctxt "courses.catalog"
+msgid "Resurs"
+msgstr "Ressourcen"
+
+msgctxt "organizations.permission.label"
+msgid "Yayımlanmış kurslara nəzarət baxışı (öz əhatəsi üzrə, yalnız oxu)"
+msgstr "Aufsichtsansicht veröffentlichter Kurse (eigener Bereich, nur lesen)"

@@ -1,0 +1,63 @@
+{% load i18n %}
+{% comment %}«Kurs kataloqu» kartı (2026-12-01) — yalnız oxu; «Kurslarım» kartının (`mcl-*`) üslubu. `course` —
+`apps.courses.catalog` annotasiyaları (`card_*`) + `presentation.decorate` (`ui_accent`, `ui_icon`).{% endcomment %}
+{% url 'courses:course_dashboard' course.pk as cc_dash_url %}
+<article class="mcl-card crs-accent--{{ course.ui_accent }}" data-cc-card data-course-id="{{ course.pk }}">
+    {% with cover_image_url=course.cover_image_url %}
+    <div class="mcl-card__cover{% if cover_image_url %} has-img{% endif %}" aria-hidden="true">
+        {% if cover_image_url %}
+            <img src="{{ cover_image_url }}" alt="" loading="lazy">
+        {% else %}
+            <span class="mcl-card__glyph"><i class="fas {{ course.ui_icon }}"></i></span>
+        {% endif %}
+    </div>
+    {% endwith %}
+
+    <div class="mcl-card__body">
+        <div class="mcl-card__eyebrow">
+            {% if course.is_university_wide %}
+                <span class="mcl-open"><i class="fas fa-building-columns" aria-hidden="true"></i>{% trans "Hamıya açıq" context "courses.list" %}</span>
+            {% endif %}
+            {% if course.subject %}
+                <span class="mcl-syl"><i class="fas fa-book" aria-hidden="true"></i><span class="mcl-syl__name">{{ course.subject.name }}</span></span>
+            {% endif %}
+        </div>
+
+        <h3 class="mcl-card__title">
+            <a href="{{ cc_dash_url }}?return_to={{ catalog.return_to|urlencode }}" class="mcl-card__link">{{ course.title }}</a>
+        </h3>
+        <p class="cc-card__meta">
+            <i class="fas fa-chalkboard-user" aria-hidden="true"></i>{{ course.owner.get_full_name|default:course.owner.username }}
+            {% if course.unit %}<span class="cc-card__unit">· {{ course.unit.name }}</span>{% endif %}
+        </p>
+        {% if course.description %}<p class="mcl-card__desc">{{ course.description }}</p>{% endif %}
+
+        <ul class="mcl-stats mcl-stats--3" aria-label="{% trans 'Kursun göstəriciləri' context 'courses.list' %}">
+            <li class="mcl-stat{% if not course.card_topic_count %} is-zero{% endif %}">
+                <i class="fas fa-book-open" aria-hidden="true"></i>
+                <b>{{ course.card_topic_count }}</b><span>{% trans "Mövzu" context "courses.list" %}</span>
+            </li>
+            <li class="mcl-stat{% if not course.card_resource_count %} is-zero{% endif %}">
+                <i class="fas fa-folder-open" aria-hidden="true"></i>
+                <b>{{ course.card_resource_count }}</b><span>{% trans "Resurs" context "courses.catalog" %}</span>
+            </li>
+            <li class="mcl-stat{% if not course.card_student_count %} is-zero{% endif %}">
+                <i class="fas fa-user-graduate" aria-hidden="true"></i>
+                <b>{{ course.card_student_count }}</b><span>{% trans "Tələbə" context "courses.list" %}</span>
+            </li>
+        </ul>
+
+        <div class="mcl-card__foot">
+            <span class="mcl-card__date">
+                <i class="far fa-clock" aria-hidden="true"></i>
+                {% blocktrans context "courses.list" with date=course.updated_at|date:"d.m.Y" %}Yeniləndi: {{ date }}{% endblocktrans %}
+            </span>
+            <span class="mcl-card__actions">
+                <a href="{{ cc_dash_url }}?return_to={{ catalog.return_to|urlencode }}" class="mcl-act mcl-act--open"
+                   title="{% trans 'Kursu aç' context 'courses.list' %}">
+                    <i class="fas fa-arrow-right" aria-hidden="true"></i><span class="visually-hidden">{% trans "Kursu aç" context "courses.list" %}: {{ course.title }}</span>
+                </a>
+            </span>
+        </div>
+    </div>
+</article>

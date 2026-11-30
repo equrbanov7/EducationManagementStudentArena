@@ -123225,3 +123225,203 @@ msgstr "Səs söndürüldü"
 msgctxt "labs.science_room"
 msgid "Öz funksiyanızı yazın və ya nöqtələri sürüşdürün, düz xəttin tənliyini və bucaq əmsalını kəşf edin."
 msgstr "Öz funksiyanızı yazın və ya nöqtələri sürüşdürün, düz xəttin tənliyini və bucaq əmsalını kəşf edin."
+
+msgctxt "courses.create_page"
+msgid "Bu kurs hansı fənn üçündür?"
+msgstr "Bu kurs hansı fənn üçündür?"
+
+msgctxt "courses.create_page"
+msgid "Fənni seçin"
+msgstr "Fənni seçin"
+
+msgctxt "courses.create_page"
+msgid "Kursun hansı fənn üçün olduğunu seçin."
+msgstr "Kursun hansı fənn üçün olduğunu seçin."
+
+msgctxt "courses.create_page"
+msgid "Fənni axtar…"
+msgstr "Fənni axtar…"
+
+msgctxt "courses.create_page"
+msgid "Yalnız seçilmiş qruplar"
+msgstr "Yalnız seçilmiş qruplar"
+
+msgctxt "courses.create_page"
+msgid "Bütün universitet (açıq material)"
+msgstr "Bütün universitet (açıq material)"
+
+msgctxt "courses.create_page"
+msgid "Əlavə olunacaq qruplar:"
+msgstr "Əlavə olunacaq qruplar:"
+
+msgctxt "courses.create_page"
+msgid "Bu fənn üzrə dərs dediyiniz qruplara əlavə olunacaq; kursu yaratdıqdan sonra digər qrupları və ya ayrıca tələbəni üzvlər bölməsindən əlavə edə bilərsiniz."
+msgstr "Bu fənn üzrə dərs dediyiniz qruplara əlavə olunacaq; kursu yaratdıqdan sonra digər qrupları və ya ayrıca tələbəni üzvlər bölməsindən əlavə edə bilərsiniz."
+
+msgctxt "courses.create_page"
+msgid "Kurs bütün universitetə açılsın?"
+msgstr "Kurs bütün universitetə açılsın?"
+
+msgctxt "courses.create_page"
+msgid "Bu seçimdə bütün universitetdəki hər kəs — digər fakültə tələbələri və müəllimləri də — kursu görə biləcək."
+msgstr "Bu seçimdə bütün universitetdəki hər kəs — digər fakültə tələbələri və müəllimləri də — kursu görə biləcək."
+
+msgctxt "courses.create_page"
+msgid "Bəli, hamıya aç"
+msgstr "Bəli, hamıya aç"
+
+msgctxt "courses.create_page"
+msgid "Kimlər görür"
+msgstr "Kimlər görür"
+
+msgctxt "courses.create_page"
+msgid "Yayımlanandan sonra universitetdəki hər kəs mövzu və resurslara baxa bilər."
+msgstr "Yayımlanandan sonra universitetdəki hər kəs mövzu və resurslara baxa bilər."
+
+msgctxt "courses.create_page"
+msgid "Kursu yalnız əlavə etdiyiniz qrupların tələbələri görür."
+msgstr "Kursu yalnız əlavə etdiyiniz qrupların tələbələri görür."
+
+msgctxt "courses.create_page"
+msgid "Kursa əlavə olunan qruplar: {groups} ({count} tələbə)."
+msgstr "Kursa əlavə olunan qruplar: {groups} ({count} tələbə)."
+
+msgctxt "courses.list"
+msgid "Kursu aç"
+msgstr "Kursu aç"
+
+msgctxt "courses.list"
+msgid "Bütün universitetə açıqdır"
+msgstr "Bütün universitetə açıqdır"
+
+msgctxt "courses.list"
+msgid "Hamıya açıq"
+msgstr "Hamıya açıq"
+
+msgctxt "courses.catalog"
+msgid "Kurs kataloqu"
+msgstr "Kurs kataloqu"
+
+msgctxt "courses.catalog"
+msgid "Hamısı"
+msgstr "Hamısı"
+
+msgctxt "courses.catalog"
+msgid "Hamıya açıq kurslar"
+msgstr "Hamıya açıq kurslar"
+
+msgctxt "courses.catalog"
+msgid "Mənim əhatəm"
+msgstr "Mənim əhatəm"
+
+msgctxt "courses.catalog"
+msgid "Mənim kurslarım"
+msgstr "Mənim kurslarım"
+
+msgctxt "courses.catalog"
+msgid "Axtarış"
+msgstr "Axtarış"
+
+msgctxt "courses.catalog"
+msgid "Kurs adı, təsviri, fənn və ya müəllim"
+msgstr "Kurs adı, təsviri, fənn və ya müəllim"
+
+msgctxt "courses.catalog"
+msgid "Göstər"
+msgstr "Göstər"
+
+msgctxt "courses.catalog"
+msgid "Kafedra"
+msgstr "Kafedra"
+
+msgctxt "courses.catalog"
+msgid "Bütün kafedralar"
+msgstr "Bütün kafedralar"
+
+msgctxt "courses.catalog"
+msgid "Fənn"
+msgstr "Fənn"
+
+msgctxt "courses.catalog"
+msgid "Bütün fənlər"
+msgstr "Bütün fənlər"
+
+msgctxt "courses.catalog"
+msgid "Sıralama"
+msgstr "Sıralama"
+
+msgctxt "courses.catalog"
+msgid "Son yenilənən"
+msgstr "Son yenilənən"
+
+msgctxt "courses.catalog"
+msgid "Ən yenisi əvvəl"
+msgstr "Ən yenisi əvvəl"
+
+msgctxt "courses.catalog"
+msgid "Ada görə (A–Z)"
+msgstr "Ada görə (A–Z)"
+
+msgctxt "courses.catalog"
+msgid "Ən çox tələbə"
+msgstr "Ən çox tələbə"
+
+msgctxt "courses.catalog"
+msgid "Görünən kurslar"
+msgstr "Görünən kurslar"
+
+msgctxt "courses.catalog"
+msgid "Hamıya açıq"
+msgstr "Hamıya açıq"
+
+msgctxt "courses.catalog"
+msgid "bütün universitet görür"
+msgstr "bütün universitet görür"
+
+msgctxt "courses.catalog"
+msgid "yayımlanmış"
+msgstr "yayımlanmış"
+
+msgctxt "courses.catalog"
+msgid "Nəticə: %(n)s kurs"
+msgstr "Nəticə: %(n)s kurs"
+
+msgctxt "courses.catalog"
+msgid "Universitetin yayımlanmış kursları: hamıya açıq materiallar və bütün struktur bölmələrin kursları. Yalnız baxış."
+msgstr "Universitetin yayımlanmış kursları: hamıya açıq materiallar və bütün struktur bölmələrin kursları. Yalnız baxış."
+
+msgctxt "courses.catalog"
+msgid "Hamıya açıq kurslar və əhatənizdəki (kafedra / məktəb) yayımlanmış kurslar. Yalnız baxış."
+msgstr "Hamıya açıq kurslar və əhatənizdəki (kafedra / məktəb) yayımlanmış kurslar. Yalnız baxış."
+
+msgctxt "courses.catalog"
+msgid "Müəllimlərin bütün universitetə açdığı kurslar və öz yayımlanmış kurslarınız."
+msgstr "Müəllimlərin bütün universitetə açdığı kurslar və öz yayımlanmış kurslarınız."
+
+msgctxt "courses.catalog"
+msgid "Kurslar"
+msgstr "Kurslar"
+
+msgctxt "courses.catalog"
+msgid "Filtrə uyğun kurs tapılmadı"
+msgstr "Filtrə uyğun kurs tapılmadı"
+
+msgctxt "courses.catalog"
+msgid "Axtarışı qısaldın və ya «Sıfırla» ilə bütün kurslara qayıdın."
+msgstr "Axtarışı qısaldın və ya «Sıfırla» ilə bütün kurslara qayıdın."
+
+msgctxt "courses.catalog"
+msgid "Hələ görünən kurs yoxdur"
+msgstr "Hələ görünən kurs yoxdur"
+
+msgctxt "courses.catalog"
+msgid "Müəllim kursu yayımlayıb «Bütün universitet» seçəndə o burada görünür."
+msgstr "Müəllim kursu yayımlayıb «Bütün universitet» seçəndə o burada görünür."
+
+msgctxt "courses.catalog"
+msgid "Resurs"
+msgstr "Resurs"
+
+msgctxt "organizations.permission.label"
+msgid "Yayımlanmış kurslara nəzarət baxışı (öz əhatəsi üzrə, yalnız oxu)"
+msgstr "Yayımlanmış kurslara nəzarət baxışı (öz əhatəsi üzrə, yalnız oxu)"

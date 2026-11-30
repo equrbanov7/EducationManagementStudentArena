@@ -14,6 +14,7 @@ SORĞU BÜDCƏSİ (kart sayından ASILI DEYİL):
 
 from __future__ import annotations
 
+import uuid
 from urllib.parse import urlencode
 
 from django.core.paginator import Paginator
@@ -75,10 +76,11 @@ def _clean(params, name, allowed=None, default=""):
     return value
 
 
-def _int_or_none(value):
+def _uuid_or_none(value):
+    """Fənn və semestr id-ləri UUID-dir (2026-12-01: əvvəl ``int()`` ilə oxunurdu — süzgəc heç vaxt işləmirdi)."""
     try:
-        return int(value)
-    except (TypeError, ValueError):
+        return uuid.UUID(str(value or "").strip())
+    except ValueError:
         return None
 
 
@@ -124,11 +126,20 @@ def _kpis(base_courses):
 def _filter_options(base_courses):
     subjects, periods = {}, {}
     rows = (
-        base_courses.filter(Q(syllabus__isnull=False) | Q(period__isnull=False))
-        .values_list("syllabus__subject_id", "syllabus__subject__name", "period_id", "period__name")
+        base_courses.filter(Q(syllabus__isnull=False) | Q(period__isnull=False) | Q(subject__isnull=False))
+        .values_list(
+            "syllabus__subject_id",
+            "syllabus__subject__name",
+            "subject_id",
+            "subject__name",
+            "period_id",
+            "period__name",
+        )
         .distinct()
     )
-    for subject_id, subject_name, period_id, period_name in rows:
+    for syl_subject_id, syl_subject_name, subject_id, subject_name, period_id, period_name in rows:
+        if syl_subject_id:
+            subjects[syl_subject_id] = syl_subject_name or ""
         if subject_id:
             subjects[subject_id] = subject_name or ""
         if period_id:
@@ -200,14 +211,16 @@ def _filter_fields(state, subject_options, period_options):
 def _apply_filters(queryset, state):
     if state["status"]:
         queryset = queryset.filter(status=state["status"])
-    subject_id = _int_or_none(state["subject"])
+    subject_id = _uuid_or_none(state["subject"])
     if subject_id:
-        queryset = queryset.filter(syllabus__subject_id=subject_id)
-    period_id = _int_or_none(state["period"])
+        queryset = queryset.filter(Q(syllabus__subject_id=subject_id) | Q(subject_id=subject_id))
+    period_id = _uuid_or_none(state["period"])
     if period_id:
         queryset = queryset.filter(period_id=period_id)
     search_q = tolerant_q(
-        state["q"], ("title", "description", "syllabus__subject__name"), compact_fields=("syllabus__subject__code",)
+        state["q"],
+        ("title", "description", "syllabus__subject__name", "subject__name"),
+        compact_fields=("syllabus__subject__code", "subject__code"),
     )
     if search_q is not None:
         queryset = queryset.filter(search_q)
@@ -262,7 +275,9 @@ def build_teacher_course_list(*, base_queryset, params, user) -> dict:
     subject_options, period_options = _filter_options(base_courses) if stats["total"] else ([], [])
 
     filtered = _apply_filters(base_courses, state)
-    filtered = _annotate_cards(filtered.select_related("syllabus__subject", "syllabus__approved_version", "period"))
+    filtered = _annotate_cards(
+        filtered.select_related("syllabus__subject", "syllabus__approved_version", "period", "subject")
+    )
     filtered = filtered.select_related("syllabus__current_version").order_by(*SORTS[state["sort"]])
 
     paginator = Paginator(filtered, PAGE_SIZE)

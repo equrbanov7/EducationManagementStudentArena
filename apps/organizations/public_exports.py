@@ -52,6 +52,7 @@ from .scoping import scope_memberships_by_unit  # noqa: F401
 from .scoping import scope_org_units  # noqa: F401
 from .scoping import unit_in_scope  # noqa: F401
 from .scoping import user_scope_covers_unit  # noqa: F401
+from .scoping import widen_chair_scope_to_faculty  # noqa: F401
 from .scoping import faculty_watcher_paths, permission_scope_units  # noqa: F401
 from .self_conflict import EMPTY_OWN_SCOPE  # noqa: F401
 from .self_conflict import REASON_CODE  # noqa: F401
@@ -120,6 +121,7 @@ __all__ = [
     "self_conflict_message",
     "KAFEDRA_UNIT_TYPES",
     "ORG_WIDE_SCOPE",
+    "widen_chair_scope_to_faculty",
     "REMOVE_SETTINGS_KEY",
     "STUDENT_ACCOUNT_PERMISSIONS",
     "TEACHER_ROLE_NAMES",

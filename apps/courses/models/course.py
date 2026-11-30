@@ -149,6 +149,33 @@ class Course(models.Model):
         help_text="Mövzuların götürüldüyü sillabus dosyesi (fənn + semestr).",
     )
 
+    # 2026-12-01 (sahib): kurs YARADILANDA fənn seçilir — müəllimin həmin fənn üzrə dərs dediyi qruplar avtomatik
+    # əlavə olunur; fənnin kafedrası (``Subject.chair_unit``) kursu iyerarxiyaya yerləşdirir (``unit``). Köhnə kurslar
+    # fənnsizdir (``null``) — miqrasiya 0004 bağlı sillabusun fənnini köçürür.
+    subject = models.ForeignKey(
+        "registrar.Subject",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="Fənn",
+    )
+
+    VISIBILITY_GROUPS = "groups"
+    VISIBILITY_UNIVERSITY = "university"
+    VISIBILITY_CHOICES = (
+        (VISIBILITY_GROUPS, "Yalnız seçilmiş qruplar"),
+        (VISIBILITY_UNIVERSITY, "Bütün universitet"),
+    )
+    # «Bütün universitet» — YAYIMLANMIŞ kurs təşkilatdakı hər kəsə (digər fakültə tələbə və müəllimləri də) açıq
+    # material kimi görünür (yalnız oxu: mövzular + resurslar). Defolt — yalnız kursun üzvləri.
+    visibility = models.CharField(
+        max_length=16,
+        choices=VISIBILITY_CHOICES,
+        default=VISIBILITY_GROUPS,
+        verbose_name="Kimlər görür",
+    )
+
     class Meta:
         verbose_name = "Kurs"
         verbose_name_plural = "Kurslar"
@@ -192,6 +219,10 @@ class Course(models.Model):
             raise ValidationError(pgettext_lazy("courses.model.course.error", "organization_required"))
 
         super().save(*args, **kwargs)
+
+    @property
+    def is_university_wide(self):
+        return self.visibility == self.VISIBILITY_UNIVERSITY
 
     def is_owner(self, user):
         """Bu müəllim kursun sahibimi?"""

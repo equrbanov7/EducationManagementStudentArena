@@ -24,7 +24,7 @@ CSP: inline stil/skript yoxdur; dinamik dəyərlər data-* atributlarındadır.
     <link rel="stylesheet" href="{% static 'courses/css/course_panel.css' %}?v=20260928-1">
     <link rel="stylesheet" href="{% static 'courses/css/course_accent.css' %}?v=20261018-crs">
     <link rel="stylesheet" href="{% static 'courses/css/course_panel_tabs.css' %}?v=20260928-1">
-    {% if is_owner %}<link rel="stylesheet" href="{% static 'courses/css/course_create.css' %}?v=20261017-nofont">{% endif %}
+    {% if is_owner %}<link rel="stylesheet" href="{% static 'courses/css/course_create.css' %}?v=20261201-subj2">{% endif %}
     <link rel="stylesheet" href="{% static 'courses/css/course_panel_sections.css' %}?v=20261018-crs">
     {# 2026-10-19: resurs modalının fayl zonası/irəliləyişi + video oynadıcı (hamı üçün — tələbələr də izləyir). #}
     <link rel="stylesheet" href="{% static 'courses/css/course_resource_media.css' %}?v=20261019-res">
@@ -65,7 +65,7 @@ CSP: inline stil/skript yoxdur; dinamik dəyərlər data-* atributlarındadır.
     <script src="{% static 'courses/js/course_dashboard.js' %}?v=20260928-1" defer></script>
     {% if is_owner %}
     <script src="{% static 'courses/js/course_ai_drawer.js' %}?v=20260928-1" defer></script>
-    <script src="{% static 'courses/js/course_create_form.js' %}?v=20260928-1" defer></script>
+    <script src="{% static 'courses/js/course_create_form.js' %}?v=20261201-subj2" defer></script>
     {% endif %}
 {% endblock %}
 
@@ -91,7 +91,7 @@ CSP: inline stil/skript yoxdur; dinamik dəyərlər data-* atributlarındadır.
     <nav class="cd-crumbs" aria-label="{% trans 'breadcrumb_label' context 'courses.dashboard' %}">
       <a href="{{ profile_return_url }}" class="cd-crumbs__link" id="courseDashboardBackLink" data-fallback-url="{{ profile_return_url }}">
         {% include "courses/partials/_cd_icon.html" with icon="chevl" size=15 %}
-        {% if is_student %}{% trans "assigned_courses" context "profile.section" %}{% else %}{% trans "my_courses" context "profile.section" %}{% endif %}
+        {% if is_visitor %}{% trans "Kurs kataloqu" context "courses.catalog" %}{% elif is_student %}{% trans "assigned_courses" context "profile.section" %}{% else %}{% trans "my_courses" context "profile.section" %}{% endif %}
       </a>
       <span class="cd-crumbs__sep" aria-hidden="true">/</span>
       <span class="cd-crumbs__cur" aria-current="page">{{ course.title }}</span>

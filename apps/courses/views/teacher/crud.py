@@ -13,6 +13,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
@@ -22,8 +23,11 @@ from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, UpdateView, View
 
 from apps.courses.forms import COURSE_STATUS_CHOICES, CourseForm
+from apps.courses.group_attach import attach_subject_groups
 from apps.courses.models import Course
 from apps.organizations.models import Organization
+from apps.registrar.models import Subject
+from apps.registrar.public import course_groups
 from core.helpers import _safe_same_origin_redirect_path
 from core.permissions import is_superadmin_user
 from core.tenancy import get_request_organization, restore_request_organization_from_profile
@@ -85,8 +89,18 @@ class CreateCourseView(LoginRequiredMixin, CreateView):
                 permissions=self.request.org_permissions,
             )
 
+    def _subject_rows(self):
+        """Müəllimin cari semestrdə dərs dediyi fənlər + qrupları (fənn seçicisi; bir dəfə hesablanır)."""
+        if not hasattr(self, "_cached_subject_rows"):
+            organization = get_request_organization(self.request)
+            self._cached_subject_rows = course_groups.taught_subject_rows(
+                organization=organization, teacher=self.request.user
+            )
+        return self._cached_subject_rows
+
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
+        kwargs["subject_rows"] = self._subject_rows()
         if self._can_superadmin_select_organization():
             kwargs["allow_organization_selection"] = True
             kwargs["organization_queryset"] = self._organization_selection_queryset()
@@ -96,13 +110,7 @@ class CreateCourseView(LoginRequiredMixin, CreateView):
         if self._is_modal_request():
             self.object = None
             form = self.get_form()
-            return render(
-                request,
-                self.modal_form_template_name,
-                {
-                    "form": form,
-                },
-            )
+            return render(request, self.modal_form_template_name, {"form": form})
         # Düz GET sorğusu standalone kurs yaratma formasını render edir.
         # İcazə yoxlaması artıq ``dispatch``-də aparılır (course.create), ona
         # görə bura çatan istifadəçi formaya baxa bilər.
@@ -119,11 +127,35 @@ class CreateCourseView(LoginRequiredMixin, CreateView):
         form.instance.owner = self.request.user
         form.instance.status = "draft"
         form.instance.organization = organization
-        super().form_valid(form)
+        subject_row = form.selected_subject_row()
+        subject = None
+        if subject_row is not None:
+            subject = Subject.objects.filter(organization=organization, pk=subject_row["id"]).first()
+        if subject is not None:
+            form.instance.subject = subject
+            form.instance.unit_id = subject.chair_unit_id
+        with transaction.atomic():
+            super().form_valid(form)
+            group_names, added = [], 0
+            if subject is not None:
+                group_names, added = attach_subject_groups(
+                    course=self.object,
+                    organization=organization,
+                    subject_id=subject.pk,
+                    teacher=self.request.user,
+                    request=self.request,
+                )
         messages.success(
             self.request,
             pgettext("courses.view.message", "course_created_successfully").format(title=form.instance.title),
         )
+        if group_names:
+            messages.info(
+                self.request,
+                pgettext("courses.create_page", "Kursa əlavə olunan qruplar: {groups} ({count} tələbə).").format(
+                    groups=", ".join(group_names), count=added
+                ),
+            )
         if self._is_modal_request():
             return JsonResponse(
                 {
@@ -136,13 +168,7 @@ class CreateCourseView(LoginRequiredMixin, CreateView):
 
     def form_invalid(self, form):
         if self._is_modal_request():
-            html = render_to_string(
-                self.modal_form_template_name,
-                {
-                    "form": form,
-                },
-                request=self.request,
-            )
+            html = render_to_string(self.modal_form_template_name, {"form": form}, request=self.request)
             return JsonResponse({"success": False, "html": html}, status=400)
         return super().form_invalid(form)
 

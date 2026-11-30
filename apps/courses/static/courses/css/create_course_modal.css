@@ -34,8 +34,11 @@
     transition: transform 0.28s ease, box-shadow 0.28s ease;
 }
 
+/* Açıq vəziyyətdə `none` (translateY(0) deyil, 2026-12-01): transform-lu valideyn `position: fixed` uşaqların
+   saxlayan blokuna çevrilir — fənn seçicisinin menyusu (`bootstrap_select.js`, viewport-a görə fixed) modalın
+   `overflow: hidden`-i ilə kəsilir və görünmürdü. Animasiya `none`-a da interpolyasiya olunur. */
 .course-modal-overlay.active .course-modal-content {
-    transform: translateY(0) scale(1);
+    transform: none;
 }
 
 .course-modal-header {

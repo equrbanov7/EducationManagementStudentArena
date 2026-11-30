@@ -14,6 +14,10 @@ adı SAXLANILIR). `partials/ems_ui/_content_header.html` bunu `header_actions_in
     </button>
 </div>
 {% endif %}
+{# 2026-12-01: yayımlanmış kurslar — hamıya açıq + nəzarət əhatəsi + öz kurslarım (yalnız oxu) #}
+<a href="{% url 'courses:catalog' %}" class="ems-btn ems-btn--ghost" data-mc-catalog-link>
+    <i class="fas fa-building-columns" aria-hidden="true"></i> {% trans "Kurs kataloqu" context "courses.catalog" %}
+</a>
 {% if may_create_course %}
 <a href="{% url 'courses:create_course' %}"
    class="ems-btn ems-btn--primary js-open-create-course"

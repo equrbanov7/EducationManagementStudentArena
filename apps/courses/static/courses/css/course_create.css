@@ -183,6 +183,53 @@
 /* real status sahəsi DOM-da qalır, amma gizlənir (forma kontraktı üçün) */
 .ems-cc-hidden-field { display: none; }
 
+/* fənn seçicisi (layihənin `bootstrap-single-select` komponenti) — digər sahələrlə eyni görünüş */
+.ems-cc .bootstrap-single-select__toggle {
+    min-height: 46px; padding: 0 14px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface);
+    font-size: 14.5px; color: var(--text); box-shadow: none;
+}
+.ems-cc .bootstrap-single-select__toggle:focus-visible,
+.ems-cc .bootstrap-single-select__toggle[aria-expanded="true"] {
+    border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.ems-cc .has-error .bootstrap-single-select__toggle { border-color: var(--danger); }
+
+/* ───────────────────────── fənn → qruplar (2026-12-01) ───────────────────────── */
+.ems-cc-groups {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin-top: 9px; padding: 9px 12px; border-radius: 11px;
+    background: var(--accent-soft); border: 1px solid #DCE4FF; font-size: 12.5px;
+}
+.ems-cc-groups[hidden] { display: none; }
+.ems-cc-groups__label { font-weight: 600; color: var(--accent-deep); }
+.ems-cc-groups__list { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.ems-cc-groups__chip {
+    padding: 2px 9px; border-radius: 999px; background: var(--surface);
+    border: 1px solid #C9D6FF; color: var(--ink); font-weight: 600;
+}
+
+/* ───────────────────────── kimlər görür (2026-12-01) ───────────────────────── */
+.ems-cc-vis { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
+.ems-cc-vis legend.flabel { float: none; width: auto; padding: 0; }
+.ems-cc-vis__options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ems-cc-vis__opt {
+    display: flex; gap: 10px; align-items: flex-start; cursor: pointer;
+    padding: 12px 14px; border-radius: 13px; border: 1px solid var(--border);
+    background: var(--surface); transition: border-color .15s, box-shadow .15s;
+}
+.ems-cc-vis__opt:hover { border-color: #C9D6FF; }
+.ems-cc-vis__opt:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(44,91,255,.12); }
+.ems-cc-vis__opt input { margin-top: 3px; accent-color: var(--accent); flex-shrink: 0; }
+.ems-cc-vis__body { display: flex; flex-direction: column; gap: 3px; }
+.ems-cc-vis__title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.ems-cc-vis__hint { font-size: 12px; color: var(--muted); line-height: 1.45; }
+@media (max-width: 575.98px) { .ems-cc-vis__options { grid-template-columns: 1fr; } }
+
+/* «Bütün universitet» təsdiqi kurs modalının (z-index 1100) ÜSTÜNDƏ açılsın (course_create_form.js). */
+body.ems-cc-confirming #emsConfirmModal { z-index: 1210; }
+body.ems-cc-confirming .modal-backdrop { z-index: 1200; }
+
 /* ───────────────────────── status / draft note ───────────────────────── */
 .ems-cc-note {
     display: flex; gap: 11px; align-items: flex-start;

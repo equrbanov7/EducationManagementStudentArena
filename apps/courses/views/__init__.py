@@ -7,7 +7,7 @@ siyahı səhifələri (``MyCoursesListView``, ``StudentCoursesView``) silindi �
 bölmələri əvəz edir.
 """
 
-from .shared import CourseDashboardView
+from .shared import CourseCatalogView, CourseDashboardView
 from .teacher import (
     AddMembersBulkView,
     AddMemberView,
@@ -42,6 +42,7 @@ __all__ = [
     "DeleteCourseView",
     "update_course_status",
     "CourseDashboardView",
+    "CourseCatalogView",
     "AddTopicView",
     "EditTopicView",
     "DeleteTopicView",

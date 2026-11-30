@@ -240,3 +240,31 @@ def group_student_ids(*, organization, groups, teacher=None, period=None) -> dic
             )
             by_enrollment = _enrollment_students(offering_ids)
     return {group_id: sorted(by_record[group_id] | by_enrollment[group_id]) for group_id in group_ids}
+
+
+def taught_subject_rows(*, organization, teacher, period=None) -> list[dict]:
+    """Müəllimin (cari) dövrdə dərs dediyi FƏNLƏR + hər fənn üzrə qruplar — «Yeni kurs» fənn seçicisi (2026-12-01).
+
+    Hər sətir: ``{"id", "code", "name", "groups": [{"id", "name"}]}`` (fənn adına görə sıralı). Mənbə
+    ``taught_group_rows`` ilə EYNİDİR (açılışın müəllimi və ya dərs səviyyəsində müəllim) — kurs yaradılanda
+    seçilən fənnin qrupları avtomatik kursa əlavə olunur. BİR sorğu.
+    """
+    if organization is None or teacher is None:
+        return []
+    period = period or current_period(organization)
+    if period is None:
+        return []
+    subjects: dict = {}
+    rows = (
+        _taught_offerings(organization, teacher, period)
+        .filter(group__is_active=True)
+        .values_list("subject_id", "subject__code", "subject__name", "group_id", "group__name")
+        .order_by("subject__name", "group__name")
+    )
+    for subject_id, code, name, group_id, group_name in rows:
+        entry = subjects.setdefault(
+            str(subject_id), {"id": str(subject_id), "code": code or "", "name": name or "", "groups": []}
+        )
+        if all(group["id"] != str(group_id) for group in entry["groups"]):
+            entry["groups"].append({"id": str(group_id), "name": group_name or ""})
+    return sorted(subjects.values(), key=lambda row: (row["name"].casefold(), row["code"]))

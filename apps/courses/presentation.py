@@ -38,7 +38,10 @@ _DEFAULT_ICON = "fa-graduation-cap"
 
 def _subject_of(course):
     syllabus = getattr(course, "syllabus", None) if getattr(course, "syllabus_id", None) else None
-    return getattr(syllabus, "subject", None) if syllabus is not None else None
+    if syllabus is not None:
+        return getattr(syllabus, "subject", None)
+    # 2026-12-01: yaradılışda seçilən fənn (çağıran ``select_related("subject")`` edir — sorğusuz).
+    return getattr(course, "subject", None) if getattr(course, "subject_id", None) else None
 
 
 def accent_seed(course) -> str:
