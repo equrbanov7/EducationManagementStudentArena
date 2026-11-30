@@ -26,7 +26,6 @@ from apps.courses.forms import COURSE_STATUS_CHOICES, CourseForm
 from apps.courses.group_attach import attach_subject_groups
 from apps.courses.models import Course
 from apps.organizations.models import Organization
-from apps.registrar.models import Subject
 from apps.registrar.public import course_groups
 from core.helpers import _safe_same_origin_redirect_path
 from core.permissions import is_superadmin_user
@@ -130,7 +129,7 @@ class CreateCourseView(LoginRequiredMixin, CreateView):
         subject_row = form.selected_subject_row()
         subject = None
         if subject_row is not None:
-            subject = Subject.objects.filter(organization=organization, pk=subject_row["id"]).first()
+            subject = course_groups.resolve_subject(organization=organization, subject_id=subject_row["id"])
         if subject is not None:
             form.instance.subject = subject
             form.instance.unit_id = subject.chair_unit_id

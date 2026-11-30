@@ -268,3 +268,16 @@ def taught_subject_rows(*, organization, teacher, period=None) -> list[dict]:
         if all(group["id"] != str(group_id) for group in entry["groups"]):
             entry["groups"].append({"id": str(group_id), "name": group_name or ""})
     return sorted(subjects.values(), key=lambda row: (row["name"].casefold(), row["code"]))
+
+
+def resolve_subject(*, organization, subject_id):
+    """Bu təşkilatın fənni (``chair_unit`` ilə) və ya ``None`` — kurs yaradılışında seçilən fənn üçün."""
+    from apps.registrar.models import Subject
+
+    try:
+        value = uuid.UUID(str(subject_id or "").strip())
+    except ValueError:
+        return None
+    if organization is None:
+        return None
+    return Subject.objects.filter(organization=organization, pk=value).select_related("chair_unit").first()
