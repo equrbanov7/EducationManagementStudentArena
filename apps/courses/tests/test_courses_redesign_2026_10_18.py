@@ -407,6 +407,9 @@ class SyllabusImportTests(_Base):
         self.assertLessEqual(len(after.captured_queries), len(before.captured_queries) + 1)
 
     def test_student_dashboard_hides_import(self):
+        # 2026-12-01: qaralama kurs tələbə üzvə açılmır — tələbə yalnız yayımlanmış kursu görür.
+        self.course.status = "published"
+        self.course.save(update_fields=["status"])
         CourseMembership.objects.create(course=self.course, user=self.student, role="student")
         _login(self.client, self.student, self.org)
         response = self.client.get(reverse("courses:course_dashboard", args=[self.course.pk]))
