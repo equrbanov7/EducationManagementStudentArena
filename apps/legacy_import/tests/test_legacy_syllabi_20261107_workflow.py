@@ -58,7 +58,7 @@ class LegacySyllabiWorkflowTests(SimpleTestCase):
 
     def test_repo_plan_is_pinned_and_has_no_personal_sections(self):
         plan = plan_module.load()
-        self.assertEqual(len(plan["targets"]), 173)
+        self.assertEqual(len(plan["targets"]), 177)
         for source in plan["sources"].values():
             info = source["sections"]["info"]
             self.assertEqual({k: info[k] for k in plan_module.PERSONAL_INFO}, plan_module.PERSONAL_INFO)
@@ -115,6 +115,27 @@ class LegacySyllabiWorkflowTests(SimpleTestCase):
         # Səviyyə jurnalı E-42: müəllimin köhnə E-42 jurnalında istifadə etdiyi ortaq sillabus 5374 (praktiki → seminar).
         self.assertEqual(plan_module.teachers_of(plan["sources"]["5374"]), [9566, 9568])
         self.assertEqual((by_key["rc3581d65"]["source"], by_key["rc3581d65"]["plan"]), ("5374", {"seminar": 105}))
+        # Sahib 2026-12-01 («əsas dərs saatlarına bax, düzə olsun»): QKU-2006 jurnallarında işlənən köhnə sillabus
+        # 8908 (az) / 8911 (en) QKU-575-indir (fənn fərqli → importda keçilib). Köhnə sətirlər M1+S3 idi (M15+S45);
+        # rəsmi yükə uyğun seminar 3 → 1 edilib, mövzular dəyişməyib — hər mənbədə ``hours_note``.
+        official = {"lecture": 15, "seminar": 15}
+        for legacy_id in ("8908", "8911"):
+            source = plan["sources"][legacy_id]
+            rows = source["sections"]["week"]["rows"]
+            self.assertEqual((source["hours"], source["teacher"], len(rows)), (official, 7864, 15))
+            self.assertTrue(all((row["lecture"], row["seminar"]) == (1, 1) for row in rows))
+            self.assertIn("2026-12-01", source["hours_note"])
+        mine = {"8908", "8911"}
+        irina = {k: (t["source"], t["lesson_hours"], t["plan"]) for k, t in by_key.items() if t["source"] in mine}
+        self.assertEqual(
+            irina,
+            {
+                "rd01458df": ("8908", 30, official),
+                "r7ca7b959": ("8908", 30, official),
+                "r78a9f4eb": ("8911", 30, official),
+                "r1d6986bb": ("8911", 30, official),
+            },
+        )
 
     def test_source_teacher_must_match_target(self):
         plan = plan_module.load()

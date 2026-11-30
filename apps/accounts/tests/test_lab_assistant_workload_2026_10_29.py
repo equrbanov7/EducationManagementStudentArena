@@ -139,3 +139,21 @@ def test_migration_grants_once_preserving_other_permissions(world):
         migration.backward(apps, None)
         role.refresh_from_db()
         assert role.permissions == ["workload.view", "custom.keep"]
+
+
+def test_subject_options_show_code_and_search_by_code(world):
+    """Sahib 2026-12-01: «Plan sətri əlavə et» fənn axtarışında kod da görünsün — eyni adlı fənlər kodla seçilir."""
+    from apps.registrar.models import Subject
+
+    with bypass_rls():
+        first = Subject.objects.create(organization=world["org"], code="QKU-9101", name="Fəlsəfə")
+        Subject.objects.create(organization=world["org"], code="QKU-9102", name="Fəlsəfə")
+        nocode = Subject.objects.create(organization=world["org"], code="", name="Kodsuz fənn")
+    client = Client()
+    client.force_login(world["laborant"])
+    url = reverse("workload:options")
+    subjects = {row["id"]: row for row in client.get(url, {"chair": str(world["chair"].pk)}).json()["subjects"]}
+    assert subjects[str(first.pk)]["label"] == "Fəlsəfə · QKU-9101"
+    assert subjects[str(nocode.pk)]["label"] == "Kodsuz fənn"
+    found = client.get(url, {"chair": str(world["chair"].pk), "q": "QKU-9101"}).json()["subjects"]
+    assert [row["id"] for row in found] == [str(first.pk)]
