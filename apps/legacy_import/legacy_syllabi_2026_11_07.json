@@ -31652,6 +31652,486 @@
     "prev": {},
     "send": {}
    }
+  },
+  "8908": {
+   "content_sha256": "fd03ba6d71505bc91bb369e0ecb61e89cafc6305ac0586ba9be9522a6ea7b5a5",
+   "excluded": [
+    "welcome",
+    "research_interests",
+    "certificates",
+    "contacts",
+    "exam_questions"
+   ],
+   "hours": {
+    "lecture": 15,
+    "seminar": 15
+   },
+   "hours_note": "Sahib 2026-12-01 («əsas dərs saatlarına bax, düzə olsun»): köhnə sillabusda hər mövzu sətri mühazirə 1 + seminar 3 saat idi (cəmi M15+S45 = 60, köhnə jurnal isə 30 saat); rəsmi yükə (M15+S15) uyğun olaraq hər sətrin seminar saatı 3 → 1 edilib. Mövzular və digər bölmələr dəyişməyib.",
+   "legacy_lesson": 575,
+   "legacy_teacher": 335,
+   "sections": {
+    "info": {
+     "teacher": "",
+     "office_hours": "",
+     "prerequisites": "",
+     "language": "az",
+     "lesson_hours": 60,
+     "welcome": "",
+     "research_interests": [],
+     "certificates": []
+    },
+    "desc": {
+     "description": "Müasir informasiya-kommunikasiya texnologiyaları və informasiya təhlükəsizliyi” fənninin əsas məqsədi tələbələrə müasir informasiya-kommunikasiya texnologiyalarının prinsipləri, rəqəmsal sistemlər, kompüter şəbəkələri, məlumatların idarə edilməsi və qorunması, kibertəhlükəsizlik, informasiya təhlükəsizliyinin əsas prinsipləri və təhlükəsizlik təhdidləri haqqında nəzəri və praktiki biliklər vermək, həmçinin informasiya resurslarından təhlükəsiz və səmərəli istifadə bacarıqlarını formalaşdırmaqdır. Fənnin təsviri “Müasir informasiya-kommunikasiya texnologiyaları və informasiya təhlükəsizliyi” fənni müasir rəqəmsal texnologiyaların, informasiya sistemlərinin və kompüter şəbəkələrinin əsas prinsiplərini, tətbiq sahələrini və təhlükəsizliyinin təmin olunması üsullarını əhatə edir. Fənn çərçivəsində tələbələr informasiya və kommunikasiya texnologiyalarının inkişafı, kompüter və şəbəkə texnologiyaları, internet və bulud xidmətləri, məlumatların idarə edilməsi, rəqəmsal texnologiyaların tətbiqi, informasiya təhlükəsizliyinin əsas prinsipləri, kibertəhdidlər və onlardan mühafizə üsulları ilə tanış olurlar.",
+     "goal": ""
+    },
+    "out": {
+     "outcomes": [
+      "Fənni uğurla başa vurduqdan sonra tələbə:\n1. Müasir informasiya-kommunikasiya texnologiyalarının əsas anlayışlarını, prinsiplərini və tətbiq sahələrini izah edə biləcək.\n2. Kompüter sistemləri və şəbəkələrinin əsas komponentlərini, iş prinsiplərini və qarşılıqlı əlaqələrini izah edə biləcək.\n3. İnternet, bulud texnologiyaları və rəqəmsal xidmətlərdən səmərəli və təhlükəsiz istifadə edə biləcək.\n4. İnformasiyanın emalı, saxlanılması və ötürülməsi proseslərini və bu proseslərdə istifadə olunan texnologiyaları təhlil edə biləcək.\n5. İnformasiya təhlükəsizliyinin əsas prinsiplərini — məxfilik, bütövlük və əlçatanlığı izah edə biləcək.\n6. Kibertəhdidləri və informasiya təhlükəsizliyi risklərini müəyyənləşdirə və onların mümkün nəticələrini qiymətləndirə biləcək.\n7. Zərərli proqramlar, fişinq, sosial mühəndislik və digər kibertəhdidlərdən qorunma üsullarını tətbiq edə biləcək.\n8. Güclü parol, çoxfaktorlu autentifikasiya, şifrələmə və ehtiyat nüsxələmə kimi təhlükəsizlik tədbirlərindən istifadə edə biləcək.\n9. İnformasiya resurslarının təhlükəsizliyinin və məxfiliyinin qorunması üçün müvafiq texniki və təşkilati tədbirləri seçə biləcək."
+     ]
+    },
+    "week": {
+     "rows": [
+      {
+       "topic": "Müasir İKT Ekosistemlərinə Giriş",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Kompüter Sistemləri və Aparat Təminatının Arxitekturası",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Say sistemləri və informasiyanın kompüterdə təsviri",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Kompüter şəbəkələri və internetin əsasları",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Proqram təminatı və əməliyyat sistemləri",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Telekommunikasiya, Şəbəkələr və Veb Texnologiyaları",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Veb Arxitekturası və İnternet Texnologiyaları",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Bulud Hesablamaları və Virtuallaşdırma",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "İnformasiya Təhlükəsizliyinin Konseptual Əsasları",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Kriptoqrafiyanın Əsasları və Tətbiqi",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Kriptoqrafiyanın Əsasları və Tətbiqi",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Təhlükələr, Hücumlar və Şəbəkə Müdafiəsi",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Hücumlar və Şəbəkə Müdafiəsi",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Veb və Tətbiq Təhlükəsizliyi",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Heş funksiya",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      }
+     ]
+    },
+    "method": {
+     "methods": [
+      "1. TryHackMe. Cyber Security Training and Hands-on Labs.Elektron tədris platforması.\n2. CyberChef kibertəhlükəsizlik, rəqəmsal forensika və məlumatların emalı üçün istifadə olunan bir alətdir."
+     ],
+     "note": ""
+    },
+    "assess": {
+     "midterm": 0,
+     "project": 0,
+     "note": "Yekun qiymət cari qiymətləndirməyə - seminar (0 - 10 bal), aralıq imtahan (midterm) (0 - 20 bal), sərbəst iş (0 - 10 bal), davamiyyət (0 - 10 bal) və yekun qiymətləndirməyə - semestr sonu imtahanına (0 - 50 bal) görə verilən balların cəmidir. Eyni fəndən əlavə olaraq təcrübi və əməli dərslər nəzərdə tutulduğu halda bu dərslərin qiymətləndirilməsi üçün (0 – 10) bal ayrılır.\nYekun qiymət = cari qiymətləndirmə + semestr sonu imtahanı\nSemestr sonu imtahanına qədər toplanan bal = davamiyyət + aralıq imtahan + sərbəst iş + seminar (maksimum 50 bal)\nSeminar dərslərində tələbənin fəallığı və cavabları 0 - 10 bal ilə qiymətləndirilir. Tələbə semestr ərzində seminar dərslərində iki dəfədən az cavab verdiyi halda çatışmayan cavab sayı “0” bal kimi nəzərə alınır. Üzrlü səbəblər təsdiqedici sənədlər əsasında nəzərə alınır.",
+     "exam_questions": []
+    },
+    "self": {
+     "option": "",
+     "topics": [
+      {
+       "title": "1. İnformasiya, məlumat və bilik anlayışları: fərqləri və gündəlik həyatdan nümunələr."
+      },
+      {
+       "title": "2. İnformasiya təhlükəsizliyinin əsas anlayışları və prinsipləri"
+      },
+      {
+       "title": "3. Sosial mühəndislik və insan faktorunun informasiya təhlükəsizliyində rolu."
+      },
+      {
+       "title": "4. Fərdi kompüterin əsas komponentlərinin (CPU, yaddaş, disk və s.) tədqiqi və qısa təqdimatının hazırlanması."
+      },
+      {
+       "title": "5. Say sistemləri arasında (ikilik, onluq, onaltılıq) çevirmə üzrə praktiki tapşırıqların yerinə yetirilməsi."
+      },
+      {
+       "title": "6. Windows, Linux və macOS əməliyyat sistemlərinin müqayisəli təhlili."
+      },
+      {
+       "title": "Simmetrik və asimmetrik şifrələmə üsulları."
+      },
+      {
+       "title": "Firewall texnologiyası və şəbəkə trafikinin qorunması."
+      },
+      {
+       "title": "Kompüter şəbəkələrinin növləri (LAN, MAN, WAN) və IP ünvan anlayışı."
+      },
+      {
+       "title": "İnformasiya təhlükəsizliyi mövzusunda (parol təhlükəsizliyi, fişinq və zərərli proqramlar) qısa tədqiqat işi."
+      },
+      {
+       "title": "Gündəlik həyatdan bir məsələnin alqoritminin psevdokod və ya axın diaqramı vasitəsilə tərtib edilməsi."
+      },
+      {
+       "title": "DDoS, DoS hücumları və onlardan müdafiə üsulları."
+      }
+     ],
+     "archived": []
+    },
+    "lit": {
+     "primary": [
+      "1. Stallings, W., Brown, L. Computer Security: Principles and Practice. 5th Edition. Pearson, 2024.\n2. Kurose, J. F., Ross, K. W. Computer Networking: A Top-Down Approach. 8th Edition. Pearson, 2022.\n3. Stallings, W. Effective Cybersecurity: A Guide to Using Best Practices and Standards. Pearson, 2018."
+     ],
+     "additional": []
+    },
+    "prev": {},
+    "send": {}
+   },
+   "teacher": 7864
+  },
+  "8911": {
+   "content_sha256": "2670fb912cc87757ffda94b62acc86b74da479c71d727526c1a338c7b9e448e5",
+   "excluded": [
+    "welcome",
+    "research_interests",
+    "certificates",
+    "contacts",
+    "exam_questions"
+   ],
+   "hours": {
+    "lecture": 15,
+    "seminar": 15
+   },
+   "hours_note": "Sahib 2026-12-01 («əsas dərs saatlarına bax, düzə olsun»): köhnə sillabusda hər mövzu sətri mühazirə 1 + seminar 3 saat idi (cəmi M15+S45 = 60, köhnə jurnal isə 30 saat); rəsmi yükə (M15+S15) uyğun olaraq hər sətrin seminar saatı 3 → 1 edilib. Mövzular və digər bölmələr dəyişməyib.",
+   "legacy_lesson": 575,
+   "legacy_teacher": 335,
+   "sections": {
+    "info": {
+     "teacher": "",
+     "office_hours": "",
+     "prerequisites": "",
+     "language": "en",
+     "lesson_hours": 60,
+     "welcome": "",
+     "research_interests": [],
+     "certificates": []
+    },
+    "desc": {
+     "description": "The main objective of the course “Modern Information and Communication Technologies and Information Security” is to provide students with theoretical and practical knowledge of the principles of modern information and communication technologies, digital systems, computer networks, data management and protection, cybersecurity, the fundamental principles of information security, and security threats, while also developing their skills in the safe and efficient use of information resources.\n\nThe course “Modern Information and Communication Technologies and Information Security” covers the fundamental principles, application areas, and methods for ensuring the security of modern digital technologies, information systems, and computer networks. Within the framework of the course, students become familiar with the development of information and communication technologies, computer and network technologies, the Internet and cloud services, data management, the application of digital technologies, the fundamental principles of information security, cyber threats, and methods of protection against them.",
+     "goal": ""
+    },
+    "out": {
+     "outcomes": [
+      "Upon successful completion of the course, the student will be able to:\n1. Explain the fundamental concepts, principles, and areas of application of modern information and communication technologies.\n2. Explain the main components, operating principles, and interactions of computer systems and networks.\n3. Use the Internet, cloud technologies, and digital services efficiently and securely.\n4. Analyze information processing, storage, and transmission processes and the technologies used in these processes.\n5. Explain the fundamental principles of information security — confidentiality, integrity, and availability.\n6. Identify cyber threats and information security risks and assess their potential consequences.\n7. Apply methods of protection against malware, phishing, social engineering, and other cyber threats.\n8. Use security measures such as strong passwords, multi-factor authentication, encryption, and data backup.\n9. Select appropriate technical and organizational measures to protect the security and confidentiality of information resources."
+     ]
+    },
+    "week": {
+     "rows": [
+      {
+       "topic": "Introduction to Modern ICT Ecosystems",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Computer Systems and Hardware Architecture",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Number Systems and Representation of Information in Computers",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Computer Networks and Fundamentals of the Internet",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Operating Systems",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Telecommunications, Networks, and Web Technologies",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Web Architecture and Internet Technologies",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Cloud Computing and Virtualization",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Conceptual Foundations of Information Security",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Fundamentals and Applications of Cryptography",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Fundamentals and Applications of Cryptography",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Cyber Threats, Attacks, and Network Defense",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Attacks and Network Defense",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Web and Application Security",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Hash Functions",
+       "lecture": 1,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      }
+     ]
+    },
+    "method": {
+     "methods": [
+      "1. TryHackMe - Cyber Security Training and Hands-on Labs.\n2. CyberChef is a web-based tool (used in your browser) that lets you perform many types of data transformations."
+     ],
+     "note": ""
+    },
+    "assess": {
+     "midterm": 0,
+     "project": 0,
+     "note": "The final grade is the sum of the points awarded for the continuous evaluation—seminar (0–10 points), midterm exam (0–20 points), independent work (0–10 points), attendance (0–10 points)—and the final evaluation, which is the end-of-semester exam (0–50 points). In cases where practical and hands-on classes are additionally designated for the same course, 0–10 points are allocated for the evaluation of these classes.\nFinal grade = Continuous evaluation + End-of-semester exam\nPoints accumulated before the end-of-semester exam = Attendance + Midterm exam + Independent work + Seminar (maximum 50 points)\n\nIn seminar classes, the student's activity and answers are evaluated on a scale of 0 to 10 points. If a student answers fewer than two times during seminar classes throughout the semester, each missing answer is recorded as '0' points. Valid reasons are taken into account upon submission of supporting documentation.",
+     "exam_questions": []
+    },
+    "self": {
+     "option": "",
+     "topics": [
+      {
+       "title": "1. Concepts of information, data, and knowledge: differences and examples from everyday life."
+      },
+      {
+       "title": "2. Fundamental concepts and principles of information security."
+      },
+      {
+       "title": "3. Social engineering and the role of the human factor in information security."
+      },
+      {
+       "title": "4. Components of a personal compute."
+      },
+      {
+       "title": "5. Performing practical exercises on conversions between number systems (binary, decimal, hexadecimal)."
+      },
+      {
+       "title": "6. Comparative analysis of the Windows, Linux, and macOS operating systems."
+      },
+      {
+       "title": "7. Symmetric and asymmetric encryption methods."
+      },
+      {
+       "title": "8. Firewall technology and network traffic protection."
+      },
+      {
+       "title": "9. Types of computer networks (LAN, MAN, WAN) and the concept of an IP address."
+      },
+      {
+       "title": "10. A brief research paper on information security (password security, phishing, and malware)."
+      },
+      {
+       "title": "11. Developing an algorithm for a real-life problem using pseudocode or a flowchart"
+      },
+      {
+       "title": "12. DDoS and DoS attacks and methods of protection against them"
+      }
+     ],
+     "archived": []
+    },
+    "lit": {
+     "primary": [
+      "1. Stallings, W., Brown, L. Computer Security: Principles and Practice. 5th Edition. Pearson, 2024. 2. Kurose, J. F., Ross, K. W. Computer Networking: A Top-Down Approach. 8th Edition. Pearson, 2022.3. Stallings, W. Effective Cybersecurity: A Guide to Using Best Practices and Standards. Pearson, 2018."
+     ],
+     "additional": []
+    },
+    "prev": {},
+    "send": {}
+   },
+   "teacher": 7864
   }
  },
  "targets": [
@@ -34387,6 +34867,70 @@
     "9f036b0b-86a4-4346-a6cd-657825d76944"
    ],
    "teacher": 9553
+  },
+  {
+   "action": "restore",
+   "group_id": "d6376ad7-2d74-4f26-a934-c3a77c5bdb73",
+   "key": "rd01458df",
+   "lesson_hours": 30,
+   "offering_id": "d01458df-b7f2-4277-aee1-549e5809ae4e",
+   "plan": {
+    "lecture": 15,
+    "seminar": 15
+   },
+   "source": "8908",
+   "subject_ids": [
+    "2e8efa62-703e-4819-a9b1-c3504612b5b4"
+   ],
+   "teacher": 7864
+  },
+  {
+   "action": "restore",
+   "group_id": "21232674-0e3d-43e4-b42d-b04f08d0affd",
+   "key": "r7ca7b959",
+   "lesson_hours": 30,
+   "offering_id": "7ca7b959-6bb7-4b4a-8e77-1410367f18b2",
+   "plan": {
+    "lecture": 15,
+    "seminar": 15
+   },
+   "source": "8908",
+   "subject_ids": [
+    "2e8efa62-703e-4819-a9b1-c3504612b5b4"
+   ],
+   "teacher": 7864
+  },
+  {
+   "action": "restore",
+   "group_id": "e1bba8dc-3d35-486e-a95c-2e43ad6a6e94",
+   "key": "r78a9f4eb",
+   "lesson_hours": 30,
+   "offering_id": "78a9f4eb-afa0-48ff-bae4-e7204b3ed31b",
+   "plan": {
+    "lecture": 15,
+    "seminar": 15
+   },
+   "source": "8911",
+   "subject_ids": [
+    "2e8efa62-703e-4819-a9b1-c3504612b5b4"
+   ],
+   "teacher": 7864
+  },
+  {
+   "action": "restore",
+   "group_id": "0a1783b0-1f13-41ff-bbeb-51652b68b70d",
+   "key": "r1d6986bb",
+   "lesson_hours": 30,
+   "offering_id": "1d6986bb-4e05-4ecd-b4c9-e4114ed567e5",
+   "plan": {
+    "lecture": 15,
+    "seminar": 15
+   },
+   "source": "8911",
+   "subject_ids": [
+    "2e8efa62-703e-4819-a9b1-c3504612b5b4"
+   ],
+   "teacher": 7864
   }
  ]
 }
