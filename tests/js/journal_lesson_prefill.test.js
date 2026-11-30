@@ -70,6 +70,9 @@ function page(prefill) {
         '<button id="edit-slot" data-jd-edit-lesson data-action-url="/l/2/" data-lesson-date="2026-10-12" data-lesson-kind="lab"' +
         ' data-lesson-topic="SQL" data-lesson-hours="2" data-lesson-start="12:00" data-lesson-end="13:30"' +
         ' data-lesson-instructor="u-lab" data-lesson-room="">edit slot lesson</button>' +
+        '<button id="edit-old-bell" data-jd-edit-lesson data-action-url="/l/3/" data-lesson-date="2026-09-24" data-lesson-kind="lecture"' +
+        ' data-lesson-topic="İndekslər" data-lesson-hours="2" data-lesson-start="08:30" data-lesson-end="09:50"' +
+        ' data-lesson-instructor="u-owner" data-lesson-room="">edit old bell lesson</button>' +
         '<div data-jd-lesson-modal data-period-start="2026-09-14" data-rooms-url="/rooms/" hidden>' +
         "<h3 data-jd-modal-title-add></h3><h3 data-jd-modal-title-edit hidden></h3>" +
         '<form data-jd-lesson-form data-add-url="/add/">' +
@@ -354,4 +357,14 @@ test("MR-197: plan with no hours for the kind (seminar-only syllabus of a split 
     choose(window, $("[data-jd-lesson-topic]"), "SQL");
     choose(window, $("[data-jd-lesson-kind]"), "lab");
     assert.equal(state($).topic, "SQL"); // plan laboratoriyanı da tanımır — seçim qalır
+});
+
+test("sahib 2026-12-01: köhnə 08:30–09:50 saatlı dərsin redaktəsində o saat siyahıya qayıtmır — 08:30–10:00 seçilir", () => {
+    const { $ } = page(PREFILL);
+    const time = $("[data-jd-lesson-time]");
+    $("#edit-slot").click(); // əvvəlki redaktənin müvəqqəti seçimi qalmasın
+    $("#edit-old-bell").click();
+    assert.equal(time.value, "08:30|10:00");
+    assert.equal(time.querySelector('option[value="08:30|09:50"]'), null);
+    assert.equal(time.querySelector("option[data-jd-slot-time]"), null);
 });
