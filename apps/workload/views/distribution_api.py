@@ -304,7 +304,8 @@ def options(request) -> JsonResponse:
     )
     search = (request.GET.get("q") or "").strip()
     subjects = Subject.objects.filter(organization=organization, is_active=True)
-    search_q = tolerant_q(search, ("name",))
+    # Kodla da axtarılır (sahib 2026-12-01: «fənnin kodu da yanında görünsün») — eyni adlı fənlər kodla seçilir.
+    search_q = tolerant_q(search, ("name",), compact_fields=("code",))
     if search_q is not None:
         subjects = subjects.filter(search_q)
     return JsonResponse(
@@ -324,7 +325,12 @@ def options(request) -> JsonResponse:
                 for item in periods
             ],
             "subjects": [
-                {"id": str(item["id"]), "code": item["code"], "name": item["name"]}
+                {
+                    "id": str(item["id"]),
+                    "code": item["code"],
+                    "name": item["name"],
+                    "label": f"{item['name']} · {item['code']}" if item["code"] else item["name"],
+                }
                 for item in subjects.order_by("name", "id").values("id", "code", "name")
             ],
         }
