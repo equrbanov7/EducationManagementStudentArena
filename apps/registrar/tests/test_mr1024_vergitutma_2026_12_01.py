@@ -56,8 +56,8 @@ def test_pins_are_the_mr1024_students():
     assert fixer.FIX.subject == "8fb278ca-23b8-4971-a2b2-a103db124a0a"
     assert "2e45ec89-0dad-4e01-bc69-b67c1ad8fe3".startswith(fixer.FIX.source_offering_prefix)
     assert dict(fixer.FIX.students) == {
-        11663: "4a321dd2-acd1-42bf-8d1d-bfbaf9419fa0",
-        11662: "8d6fdd8d-93f2-4d62-b1a3-3265d359dd81",
+        11552: "4a321dd2-acd1-42bf-8d1d-bfbaf9419fa0",
+        11551: "8d6fdd8d-93f2-4d62-b1a3-3265d359dd81",
     }
 
 
