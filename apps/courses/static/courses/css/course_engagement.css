@@ -383,6 +383,7 @@
 
 .cst-list__name {
     min-width: 0;
+    font-size: var(--ems-fs-sm, 0.8125rem);
     overflow: hidden;
     color: var(--ems-text);
     font-weight: 600;
@@ -426,4 +427,9 @@
     margin: 0;
     color: var(--ems-neutral-600);
     font-size: var(--ems-fs-sm, 0.8125rem);
+}
+
+/* Rəqəm sütunlarının başlığı da sağa (ems_ui `th[scope="col"]` sola düzləyir). */
+.cst-page .ems-table th.ems-table__num[scope="col"] {
+    text-align: right;
 }
