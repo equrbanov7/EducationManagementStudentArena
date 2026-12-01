@@ -1,5 +1,6 @@
 """Current teaching share headings never misattribute anonymous historical lessons."""
 
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -237,6 +238,49 @@ class SubgroupPlanHoursTests(TestCase):
         self.assertEqual([2, 4], [part["held"] for part in kinds[0]["parts"]])
         self.assertEqual([30, 30], [part["planned"] for part in kinds[0]["parts"]])
 
+    def test_whole_group_lab_before_split_counts_toward_every_lab_part(self):
+        """MR-001015 (234 BİO az «Mikrobiologiya»): 15.09–13.11 bütün qrupla keçirilmiş (alt qrupsuz) lab dərsləri
+        jurnal cəmində idi, «Lab-1» / «Lab-2» sətirlərində isə yox (hər biri yalnız 4 saat)."""
+        from apps.registrar.journal_teaching_heading import _split_parts
+
+        today = timezone.localdate()
+        lessons = [
+            *[Lesson(kind="lab", hours=2, date=today) for _ in range(5)],  # bölgüdən əvvəl, bütün qrup: 10 saat
+            Lesson(kind="lab", hours=2, date=today, lab_group=1),
+            Lesson(kind="lab", hours=2, date=today, lab_group=1),
+            Lesson(kind="lab", hours=2, date=today, lab_group=2),
+            Lesson(kind="lab", hours=2, date=today + timedelta(days=7), lab_group=2),  # gələcək — keçirilməyib
+            Lesson(kind="lab", hours=2, date=today, seminar_group=1),  # başqa bölgü — ortaq deyil
+            Lesson(kind="seminar", hours=2, date=today),  # başqa növ — lab hissələrinə düşmür
+        ]
+        kinds = [{"kind": "lab", "label": "Lab", "held": 0, "planned": 60, "teachers": []}]
+        _split_parts(None, kinds, lessons)
+        self.assertEqual([14, 12], [part["held"] for part in kinds[0]["parts"]])
+        self.assertEqual([30, 30], [part["planned"] for part in kinds[0]["parts"]])
+
+    def test_whole_group_seminar_counts_toward_every_seminar_part(self):
+        from apps.registrar.journal_teaching_heading import _split_parts
+
+        today = timezone.localdate()
+        lessons = [
+            Lesson(kind="seminar", hours=2, date=today),
+            Lesson(kind="seminar", hours=2, date=today, seminar_group=1),
+            Lesson(kind="seminar", hours=4, date=today, seminar_group=2),
+        ]
+        kinds = [{"kind": "seminar", "label": "Seminar", "held": 0, "planned": None, "teachers": []}]
+        _split_parts(None, kinds, lessons)
+        self.assertEqual([4, 6], [part["held"] for part in kinds[0]["parts"]])
+        self.assertEqual([None, None], [part["planned"] for part in kinds[0]["parts"]])
+
+    def test_whole_group_lessons_alone_never_create_parts(self):
+        from apps.registrar.journal_teaching_heading import _split_parts
+
+        today = timezone.localdate()
+        lessons = [Lesson(kind="lab", hours=2, date=today), Lesson(kind="lab", hours=2, date=today, lab_group=1)]
+        kinds = [{"kind": "lab", "label": "Lab", "held": 4, "planned": 60, "teachers": []}]
+        _split_parts(None, kinds, lessons)
+        self.assertNotIn("parts", kinds[0])
+
 
 class CoTeacherSameKindHeadingTests(TestCase):
     """MR-000879 (2026-11-27, 435 R ing): iki müəllim eyni jurnalda seminarı öz tələbələrinə ayrıca keçir (105 + 105).
@@ -323,3 +367,42 @@ class CoTeacherSameKindHeadingTests(TestCase):
         scope = Scope(enrollment_ids=frozenset({str(enrollment.pk)}), teacher_id=self.aytac.pk)
         summary = journal_teaching_summary(self.course, personal_actor=self.aytac, scope=scope)
         self.assertEqual((105, 8), (summary["total"], summary["held_total"]))
+
+
+class WholeGroupLabBeforeSplitHeadingTests(TestCase):
+    """MR-001015 (2026-12-01): bölgüdən əvvəl bütün qrupla keçirilmiş lab dərsləri hər «Lab-N» sətrinə sayılır;
+    jurnal cəmi (tələbə başına: ortaq + ən çox saatlı lab qrupu) dəyişmir."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.org = make_org("heading-labsplit")
+        cls.stack = make_structure(cls.org, code="HLAB")
+        cls.teacher = get_user_model().objects.create_user("labsplit-t", first_name="Sona", last_name="H")
+        activate_member(cls.org, cls.teacher, "teacher", permissions=TEACHER_PERMS)
+        cls.course = CourseOffering.objects.create(
+            organization=cls.org,
+            subject=cls.stack["subject"],
+            group=cls.stack["group"],
+            period=cls.stack["period"],
+            instructor=cls.teacher,
+            lesson_hours=60,
+        )
+        past = timezone.localdate() - timedelta(days=30)
+        rows = [(None, 22), (1, 2), (2, 2)]  # 22 ortaq dərs × 2 saat = 44, sonra hər lab qrupuna 2 × 2 = 4
+        for group, count in rows:
+            for _ in range(count):
+                Lesson.objects.create(
+                    organization=cls.org,
+                    offering=cls.course,
+                    kind="lab",
+                    instructor=cls.teacher,
+                    hours=2,
+                    date=past,
+                    lab_group=group,
+                )
+
+    def test_each_lab_part_is_shared_plus_own_and_totals_unchanged(self):
+        summary = journal_teaching_summary(self.course)
+        lab = summary["kinds"][0]
+        self.assertEqual((60, 48, 48), (summary["total"], summary["held_total"], lab["held"]))
+        self.assertEqual([48, 48], [part["held"] for part in lab["parts"]])
