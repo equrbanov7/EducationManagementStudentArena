@@ -12,6 +12,7 @@ olanlar + baxanın nəzarət əhatəsindəkilər (kafedra / məktəb / universit
     <link rel="stylesheet" href="{% static 'courses/css/course_accent.css' %}?v=20261018-crs">
     <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/my_courses_list.css' %}?v=20261201-open">
     <link rel="stylesheet" href="{% static 'courses/css/course_catalog.css' %}?v=20261201-1">
+    <link rel="stylesheet" href="{% static 'courses/css/course_engagement.css' %}?v=20261202-eng">
 {% endblock %}
 
 {% block content %}
@@ -25,7 +26,11 @@ olanlar + baxanın nəzarət əhatəsindəkilər (kafedra / məktəb / universit
     {% trans "Müəllimlərin bütün universitetə açdığı kurslar və öz yayımlanmış kurslarınız." context "courses.catalog" as cc_subtitle %}
 {% endif %}
 <div class="container py-4 cc-page">
-    {% include "partials/ems_ui/_content_header.html" with header_title=cc_title header_subtitle=cc_subtitle %}
+    {% if catalog.scope_kind != "none" %}
+        {% include "partials/ems_ui/_content_header.html" with header_title=cc_title header_subtitle=cc_subtitle header_actions_include="courses/partials/_catalog_header_actions.html" %}
+    {% else %}
+        {% include "partials/ems_ui/_content_header.html" with header_title=cc_title header_subtitle=cc_subtitle %}
+    {% endif %}
 
     {% include "partials/ems_ui/_kpi_row.html" with kpi_tiles=catalog.kpi_tiles %}
 

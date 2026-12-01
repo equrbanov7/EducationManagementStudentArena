@@ -123606,3 +123606,375 @@ msgstr "ƏVVƏLKİ JURNALDAN GƏLƏN QEYDLƏR"
 msgctxt "registrar.carry_over"
 msgid "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
 msgstr "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
+
+msgctxt "courses.analytics"
+msgid "%(label)s: %(viewers)s baxan, %(views)s baxış"
+msgstr "%(label)s: %(viewers)s baxan, %(views)s baxış"
+
+msgctxt "courses.analytics"
+msgid "%(opened)s / %(total)s tələbə"
+msgstr "%(opened)s / %(total)s tələbə"
+
+msgctxt "courses.analytics"
+msgid "Axtarış"
+msgstr "Axtarış"
+
+msgctxt "courses.analytics"
+msgid "Açan"
+msgstr "Açan"
+
+msgctxt "courses.analytics"
+msgid "Açanlar"
+msgstr "Açanlar"
+
+msgctxt "courses.analytics"
+msgid "Açma faizi"
+msgstr "Açma faizi"
+
+msgctxt "courses.analytics"
+msgid "Açmayanlar"
+msgstr "Açmayanlar"
+
+msgctxt "courses.analytics"
+msgid "Baxan"
+msgstr "Baxan"
+
+msgctxt "courses.analytics"
+msgid "Baxış"
+msgstr "Baxış"
+
+msgctxt "courses.analytics"
+msgid "Baxış göstəriciləri: %(period)s; bəyənmə — bütün vaxt"
+msgstr "Baxış göstəriciləri: %(period)s; bəyənmə — bütün vaxt"
+
+msgctxt "courses.analytics"
+msgid "Başqasının adından baxışda bəyənmək olmaz."
+msgstr "Başqasının adından baxışda bəyənmək olmaz."
+
+msgctxt "courses.analytics"
+msgid "Bu dövrdə baxış yoxdur."
+msgstr "Bu dövrdə baxış yoxdur."
+
+msgctxt "courses.analytics"
+msgid "Bu dövrdə hələ baxış qeydə alınmayıb."
+msgstr "Bu dövrdə hələ baxış qeydə alınmayıb."
+
+msgctxt "courses.analytics"
+msgid "Bu kursun statistikasına baxmaq icazəniz yoxdur."
+msgstr "Bu kursun statistikasına baxmaq icazəniz yoxdur."
+
+msgctxt "courses.analytics"
+msgid "Bu süzgəcə uyğun tələbə yoxdur"
+msgstr "Bu süzgəcə uyğun tələbə yoxdur"
+
+msgctxt "courses.analytics"
+msgid "Bu süzgəcə uyğun yayımlanmış kurs yoxdur"
+msgstr "Bu süzgəcə uyğun yayımlanmış kurs yoxdur"
+
+msgctxt "courses.analytics"
+msgid "Bütün kafedralar"
+msgstr "Bütün kafedralar"
+
+msgctxt "courses.analytics"
+msgid "Bütün kurslarınızın baxış, bəyənmə və tələbələrin açma göstəriciləri bir yerdə."
+msgstr "Bütün kurslarınızın baxış, bəyənmə və tələbələrin açma göstəriciləri bir yerdə."
+
+msgctxt "courses.analytics"
+msgid "Bütün statuslar"
+msgstr "Bütün statuslar"
+
+msgctxt "courses.analytics"
+msgid "Bütün vaxt"
+msgstr "Bütün vaxt"
+
+msgctxt "courses.analytics"
+msgid "Bəyən"
+msgstr "Bəyən"
+
+msgctxt "courses.analytics"
+msgid "Bəyəndiniz"
+msgstr "Bəyəndiniz"
+
+msgctxt "courses.analytics"
+msgid "Bəyənmə"
+msgstr "Bəyənmə"
+
+msgctxt "courses.analytics"
+msgid "Bəyənmə yadda saxlanmadı. Yenidən cəhd edin."
+msgstr "Bəyənmə yadda saxlanmadı. Yenidən cəhd edin."
+
+msgctxt "courses.analytics"
+msgid "CSV ixracı"
+msgstr "CSV ixracı"
+
+msgctxt "courses.analytics"
+msgid "Cədvəl kimi göstər"
+msgstr "Cədvəl kimi göstər"
+
+msgctxt "courses.analytics"
+msgid "Dövr"
+msgstr "Dövr"
+
+msgctxt "courses.analytics"
+msgid "Dövrü və ya kafedranı dəyişin, ya da «Sıfırla» ilə bütün kurslara qayıdın."
+msgstr "Dövrü və ya kafedranı dəyişin, ya da «Sıfırla» ilə bütün kurslara qayıdın."
+
+msgctxt "courses.analytics"
+msgid "Görünüş"
+msgstr "Görünüş"
+
+msgctxt "courses.analytics"
+msgid "Göstəriləcək kurs yoxdur"
+msgstr "Göstəriləcək kurs yoxdur"
+
+msgctxt "courses.analytics"
+msgid "Hamısı"
+msgstr "Hamısı"
+
+msgctxt "courses.analytics"
+msgid "Hamıya açıq"
+msgstr "Hamıya açıq"
+
+msgctxt "courses.analytics"
+msgid "Kafedra"
+msgstr "Kafedra"
+
+msgctxt "courses.analytics"
+msgid "Kafedralar üzrə"
+msgstr "Kafedralar üzrə"
+
+msgctxt "courses.analytics"
+msgid "Kafedrasız"
+msgstr "Kafedrasız"
+
+msgctxt "courses.analytics"
+msgid "Kimlər görür"
+msgstr "Kimlər görür"
+
+msgctxt "courses.analytics"
+msgid "Kurs"
+msgstr "Kurs"
+
+msgctxt "courses.analytics"
+msgid "Kurs adı, fənn və ya müəllim"
+msgstr "Kurs adı, fənn və ya müəllim"
+
+msgctxt "courses.analytics"
+msgid "Kurs statistikası"
+msgstr "Kurs statistikası"
+
+msgctxt "courses.analytics"
+msgid "Kurs yaradıb yayımlayandan sonra kimin baxdığı və bəyəndiyi burada görünəcək."
+msgstr "Kurs yaradıb yayımlayandan sonra kimin baxdığı və bəyəndiyi burada görünəcək."
+
+msgctxt "courses.analytics"
+msgid "Kursa kim, nə qədər baxır: unikal baxanlar, ziyarətlər, bəyənmələr və tələbələrin kursu açma faizi."
+msgstr "Kursa kim, nə qədər baxır: unikal baxanlar, ziyarətlər, bəyənmələr və tələbələrin kursu açma faizi."
+
+msgctxt "courses.analytics"
+msgid "Kursda hələ tələbə yoxdur"
+msgstr "Kursda hələ tələbə yoxdur"
+
+msgctxt "courses.analytics"
+msgid "Kurslar"
+msgstr "Kurslar"
+
+msgctxt "courses.analytics"
+msgid "Kurslar: %(n)s"
+msgstr "Kurslar: %(n)s"
+
+msgctxt "courses.analytics"
+msgid "Kursu açan unikal istifadəçilər"
+msgstr "Kursu açan unikal istifadəçilər"
+
+msgctxt "courses.analytics"
+msgid "Müəllim"
+msgstr "Müəllim"
+
+msgctxt "courses.analytics"
+msgid "Müəllimlər reytinqi"
+msgstr "Müəllimlər reytinqi"
+
+msgctxt "courses.analytics"
+msgid "Mənim kurslarım"
+msgstr "Mənim kurslarım"
+
+msgctxt "courses.analytics"
+msgid "Naviqasiya"
+msgstr "Naviqasiya"
+
+msgctxt "courses.analytics"
+msgid "Nəticə: %(n)s kurs"
+msgstr "Nəticə: %(n)s kurs"
+
+msgctxt "courses.analytics"
+msgid "Qrup"
+msgstr "Qrup"
+
+msgctxt "courses.analytics"
+msgid "Qrup əlavə edəndə tələbələrin kursu açma faizi burada görünəcək."
+msgstr "Qrup əlavə edəndə tələbələrin kursu açma faizi burada görünəcək."
+
+msgctxt "courses.analytics"
+msgid "Qruplar üzrə"
+msgstr "Qruplar üzrə"
+
+msgctxt "courses.analytics"
+msgid "Qrupsuz"
+msgstr "Qrupsuz"
+
+msgctxt "courses.analytics"
+msgid "Son 1 il"
+msgstr "Son 1 il"
+
+msgctxt "courses.analytics"
+msgid "Son 30 gün"
+msgstr "Son 30 gün"
+
+msgctxt "courses.analytics"
+msgid "Son 7 gün"
+msgstr "Son 7 gün"
+
+msgctxt "courses.analytics"
+msgid "Son 90 gün"
+msgstr "Son 90 gün"
+
+msgctxt "courses.analytics"
+msgid "Son açılış"
+msgstr "Son açılış"
+
+msgctxt "courses.analytics"
+msgid "Son baxış"
+msgstr "Son baxış"
+
+msgctxt "courses.analytics"
+msgid "Son baxış: %(when)s"
+msgstr "Son baxış: %(when)s"
+
+msgctxt "courses.analytics"
+msgid "Statistika"
+msgstr "Statistika"
+
+msgctxt "courses.analytics"
+msgid "Status"
+msgstr "Status"
+
+msgctxt "courses.analytics"
+msgid "Tarix"
+msgstr "Tarix"
+
+msgctxt "courses.analytics"
+msgid "Tələbə"
+msgstr "Tələbə"
+
+msgctxt "courses.analytics"
+msgid "Tələbə süzgəci"
+msgstr "Tələbə süzgəci"
+
+msgctxt "courses.analytics"
+msgid "Tələbələr"
+msgstr "Tələbələr"
+
+msgctxt "courses.analytics"
+msgid "Tələbələrin açması"
+msgstr "Tələbələrin açması"
+
+msgctxt "courses.analytics"
+msgid "Unikal baxan"
+msgstr "Unikal baxan"
+
+msgctxt "courses.analytics"
+msgid "Unikal baxanlar"
+msgstr "Unikal baxanlar"
+
+msgctxt "courses.analytics"
+msgid "Universitetin yayımlanmış kursları: kimin nə qədər baxdığı, bəyənmələr və tələbələrin kursları açma faizi."
+msgstr "Universitetin yayımlanmış kursları: kimin nə qədər baxdığı, bəyənmələr və tələbələrin kursları açma faizi."
+
+msgctxt "courses.analytics"
+msgid "Yalnız kursun müəllimləri görür. Ziyarət seçilmiş dövr üzrədir, «Son açılış» bütün vaxt üzrə."
+msgstr "Yalnız kursun müəllimləri görür. Ziyarət seçilmiş dövr üzrədir, «Son açılış» bütün vaxt üzrə."
+
+msgctxt "courses.analytics"
+msgid "Yalnız qruplar"
+msgstr "Yalnız qruplar"
+
+msgctxt "courses.analytics"
+msgid "Ziyarət"
+msgstr "Ziyarət"
+
+msgctxt "courses.analytics"
+msgid "açmayıb"
+msgstr "açmayıb"
+
+msgctxt "courses.analytics"
+msgid "baxan"
+msgstr "baxan"
+
+msgctxt "courses.analytics"
+msgid "baxan, sonra bəyənmə üzrə"
+msgstr "baxan, sonra bəyənmə üzrə"
+
+msgctxt "courses.analytics"
+msgid "bütün vaxt"
+msgstr "bütün vaxt"
+
+msgctxt "courses.analytics"
+msgid "bəyənmə"
+msgstr "bəyənmə"
+
+msgctxt "courses.analytics"
+msgid "gündəlik"
+msgstr "gündəlik"
+
+msgctxt "courses.analytics"
+msgid "həftəlik"
+msgstr "həftəlik"
+
+msgctxt "courses.analytics"
+msgid "kurs imtahanına girən tələbə"
+msgstr "kurs imtahanına girən tələbə"
+
+msgctxt "courses.analytics"
+msgid "ziyarət sayı"
+msgstr "ziyarət sayı"
+
+msgctxt "courses.analytics"
+msgid "«Baxan» kurslar üzrə cəmdir — bir nəfər iki kursa baxıbsa iki dəfə sayılır."
+msgstr "«Baxan» kurslar üzrə cəmdir — bir nəfər iki kursa baxıbsa iki dəfə sayılır."
+
+msgctxt "courses.analytics"
+msgid "Öz kursunuzu bəyənə bilməzsiniz."
+msgstr "Öz kursunuzu bəyənə bilməzsiniz."
+
+msgctxt "courses.analytics"
+msgid "Üzv olmayan baxan: %(n)s"
+msgstr "Üzv olmayan baxan: %(n)s"
+
+msgctxt "courses.analytics"
+msgid "İmtahan iştirakı"
+msgstr "İmtahan iştirakı"
+
+msgctxt "courses.analytics"
+msgid "Şəxs səviyyəli məlumat (kim baxıb) yalnız kursun müəllimlərinə görünür; burada ümumi göstəricilər var."
+msgstr "Şəxs səviyyəli məlumat (kim baxıb) yalnız kursun müəllimlərinə görünür; burada ümumi göstəricilər var."
+
+msgctxt "courses.analytics"
+msgid "Əhatəmdəki kurslar"
+msgstr "Əhatəmdəki kurslar"
+
+msgctxt "courses.analytics"
+msgid "Əhatənizdəki (kafedra / məktəb) yayımlanmış kursların baxış və bəyənmə göstəriciləri."
+msgstr "Əhatənizdəki (kafedra / məktəb) yayımlanmış kursların baxış və bəyənmə göstəriciləri."
+
+msgctxt "courses.analytics"
+msgid "ən yüksək: %(peak)s"
+msgstr "ən yüksək: %(peak)s"
+
+msgctxt "courses.catalog"
+msgid "Ən çox baxılan"
+msgstr "Ən çox baxılan"
+
+msgctxt "courses.catalog"
+msgid "Ən çox bəyənilən"
+msgstr "Ən çox bəyənilən"

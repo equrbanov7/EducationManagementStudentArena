@@ -12,7 +12,6 @@ from urllib.parse import urlencode
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.core.exceptions import PermissionDenied
 from django.db.models import Count, F, Window
 from django.db.models.functions import RowNumber
 from django.urls import reverse
@@ -20,6 +19,8 @@ from django.utils.translation import pgettext
 from django.views.generic import DetailView
 
 from apps.courses import dashboard_sources
+from apps.courses.access import resolve_course_access
+from apps.courses.engagement import course_engagement, record_course_view
 from apps.courses.forms import CourseForm, CourseResourceForm, CourseTopicForm
 from apps.courses.models import Course, CourseMembership
 from apps.courses.oversight import can_oversee_course
@@ -178,23 +179,17 @@ class CourseDashboardView(LoginRequiredMixin, DetailView):
 
     def get_object(self, queryset=None):
         course = super().get_object(queryset=queryset)
-        membership = CourseMembership.objects.filter(course=course, user=self.request.user).first()
-        is_owner = course.owner_id == self.request.user.id
-
-        self._is_visitor = False
-        if not is_owner and membership is None:
-            # 2026-12-01 (sahib): üzv olmayan YALNIZ-OXU baxış — yayımlanmış kurs ya bütün universitetə açıqdır,
-            # ya da baxanın nəzarət əhatəsindədir (kafedra / məktəb / universitet, `courses.oversight`).
-            if course.status == "published" and (course.is_university_wide or can_oversee_course(self.request, course)):
-                self._is_visitor = True
-            else:
-                raise PermissionDenied(pgettext("courses.view.permission", "no_access_this_course"))
-        elif not is_owner and membership.role == "student" and course.status == "draft":
-            # «Qaralama — tələbələrdən gizlidir»: siyahıda görünmür, birbaşa keçidlə də açılmır.
-            raise PermissionDenied(pgettext("courses.view.permission", "no_access_this_course"))
-
-        self._membership = membership
+        # Giriş qaydası (sahib / üzv / «ziyarətçi») — `apps.courses.access` (Bəyən və statistika ilə ortaq).
+        access = resolve_course_access(self.request, course)
+        self._is_visitor = access.is_visitor
+        self._membership = access.membership
         return course
+
+    def get(self, request, *args, **kwargs):
+        response = super().get(request, *args, **kwargs)
+        # 2026-12-02: kursa baxış qeydi — tam səhifə açılışında bir UPSERT (sahib, view-as, AJAX sayılmır).
+        record_course_view(request, self.object)
+        return response
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -419,6 +414,14 @@ class CourseDashboardView(LoginRequiredMixin, DetailView):
         context["linked_syllabus"] = linked if (linked is not None and linked.is_active) else None
         context["linked_syllabus_version"] = (
             (linked.approved_version or linked.current_version) if context["linked_syllabus"] is not None else None
+        )
+
+        # 2026-12-02: baxış / bəyənmə sayları (hamıya) + «Bəyən» düyməsi + statistika keçidi (sahib, idarə edən, nəzarət).
+        context["engagement"] = course_engagement(course, user)
+        if getattr(self.request, "is_view_as", False):
+            context["engagement"]["can_like"] = False
+        context["can_view_stats"] = context["can_manage_course"] or (
+            context["is_visitor"] and can_oversee_course(self.request, course)
         )
 
         context["dashboard_tabs"], context["tab_counts"] = _build_dashboard_tabs(context)

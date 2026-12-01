@@ -6,7 +6,7 @@ from django.urls import reverse
 
 from apps.accounts import profile_hooks
 from apps.courses.models import Course
-from apps.courses.public import build_teacher_course_list
+from apps.courses.public import annotate_card_engagement, build_teacher_course_list
 from apps.exams.models import Exam, StudentGroup
 from apps.notifications.public import build_profile_notification_state, get_unread_count
 from core.cache import get_or_set_cached_profile_badge_counts
@@ -200,7 +200,7 @@ class _Stage1Mixin:
         _created_count = None if self.capabilities["is_student"] else self.courses_count
         self.my_courses = []
         if self.active_section == "courses":
-            self.my_courses = list(self.visible_courses_qs[:10])
+            self.my_courses = list(annotate_card_engagement(self.visible_courses_qs)[:10])
         self.my_created_courses = []
         self.my_courses_section = {}
         self.my_created_courses_count = 0
@@ -356,7 +356,8 @@ class _Stage1Mixin:
                 courses_q = tolerant_q(self.assigned_courses_search_query, ("title", "description"))
                 if courses_q is not None:
                     self.assigned_courses_qs = self.assigned_courses_qs.filter(courses_q)
-                self.assigned_courses = list(self.assigned_courses_qs[:20])
+                # 2026-12-02: kartda unikal baxan + bəyənmə sayı (alt-sorğu, N+1 yoxdur).
+                self.assigned_courses = list(annotate_card_engagement(self.assigned_courses_qs)[:20])
             if self.active_section == "my-results":
                 # İlk açılışda cari semestr (payız/yaz) defoltdur — bax `academic_filter_selection`.
                 self.my_results_year, self.my_results_season = academic_filter_selection(self.request)

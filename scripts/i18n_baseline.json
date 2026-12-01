@@ -7,25 +7,25 @@
    "missing_vs_source": 0,
    "raw_key_leak": 0,
    "source_missing": 0,
-   "total": 24242,
+   "total": 24917,
    "untranslated": 0
   },
   "de": {
    "bad_placeholder": 0,
    "extra_vs_source": 0,
-   "identity": 116,
+   "identity": 118,
    "missing_vs_source": 0,
    "raw_key_leak": 0,
-   "total": 24242,
+   "total": 24917,
    "untranslated": 0
   },
   "en": {
    "bad_placeholder": 0,
    "extra_vs_source": 23,
-   "identity": 116,
+   "identity": 117,
    "missing_vs_source": 0,
    "raw_key_leak": 0,
-   "total": 24265,
+   "total": 24940,
    "untranslated": 0
   },
   "ru": {
@@ -34,16 +34,16 @@
    "identity": 19,
    "missing_vs_source": 0,
    "raw_key_leak": 0,
-   "total": 24265,
+   "total": 24940,
    "untranslated": 0
   },
   "tr": {
    "bad_placeholder": 0,
    "extra_vs_source": 1,
-   "identity": 326,
+   "identity": 336,
    "missing_vs_source": 0,
    "raw_key_leak": 0,
-   "total": 24243,
+   "total": 24918,
    "untranslated": 0
   }
  },
@@ -55,7 +55,7 @@
    "missing_vs_source": 0,
    "raw_key_leak": 0,
    "source_missing": 0,
-   "total": 1009,
+   "total": 1062,
    "untranslated": 0
   },
   "de": {
@@ -64,7 +64,7 @@
    "identity": 6,
    "missing_vs_source": 0,
    "raw_key_leak": 0,
-   "total": 1009,
+   "total": 1062,
    "untranslated": 0
   },
   "en": {
@@ -73,7 +73,7 @@
    "identity": 7,
    "missing_vs_source": 0,
    "raw_key_leak": 0,
-   "total": 1009,
+   "total": 1062,
    "untranslated": 0
   },
   "ru": {
@@ -82,7 +82,7 @@
    "identity": 0,
    "missing_vs_source": 0,
    "raw_key_leak": 0,
-   "total": 1009,
+   "total": 1062,
    "untranslated": 0
   },
   "tr": {
@@ -91,7 +91,7 @@
    "identity": 16,
    "missing_vs_source": 0,
    "raw_key_leak": 0,
-   "total": 1009,
+   "total": 1062,
    "untranslated": 0
   }
  }

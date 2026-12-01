@@ -1,0 +1,11 @@
+{% load i18n %}
+{% comment %}Kurs kartının baxış / bəyənmə çipləri (2026-12-02). Parametrlər: `viewers`, `likes`. Yalnız SAY — kim baxıb /
+kim bəyənib göstərilmir. Rəng `courses/css/course_engagement.css`-dən (`--ems-*` tokenləri).{% endcomment %}
+<span class="crs-eng">
+    <span class="crs-eng__item" title="{% trans 'Kursu açan unikal istifadəçilər' context 'courses.analytics' %}">
+        <i class="far fa-eye" aria-hidden="true"></i><b>{{ viewers|default:0 }}</b><span class="visually-hidden">{% trans "baxan" context "courses.analytics" %}</span>
+    </span>
+    <span class="crs-eng__item crs-eng__item--like{% if likes %} is-on{% endif %}" title="{% trans 'Bəyənmə' context 'courses.analytics' %}">
+        <i class="fas fa-heart" aria-hidden="true"></i><b>{{ likes|default:0 }}</b><span class="visually-hidden">{% trans "bəyənmə" context "courses.analytics" %}</span>
+    </span>
+</span>

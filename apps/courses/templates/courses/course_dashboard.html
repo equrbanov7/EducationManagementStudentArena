@@ -24,6 +24,7 @@ CSP: inline stil/skript yoxdur; dinamik dəyərlər data-* atributlarındadır.
     <link rel="stylesheet" href="{% static 'courses/css/course_panel.css' %}?v=20260928-1">
     <link rel="stylesheet" href="{% static 'courses/css/course_accent.css' %}?v=20261018-crs">
     <link rel="stylesheet" href="{% static 'courses/css/course_panel_tabs.css' %}?v=20260928-1">
+    <link rel="stylesheet" href="{% static 'courses/css/course_engagement.css' %}?v=20261202-eng">
     {% if is_owner %}<link rel="stylesheet" href="{% static 'courses/css/course_create.css' %}?v=20261201-subj2">{% endif %}
     <link rel="stylesheet" href="{% static 'courses/css/course_panel_sections.css' %}?v=20261018-crs">
     {# 2026-10-19: resurs modalının fayl zonası/irəliləyişi + video oynadıcı (hamı üçün — tələbələr də izləyir). #}
@@ -63,6 +64,7 @@ CSP: inline stil/skript yoxdur; dinamik dəyərlər data-* atributlarındadır.
     <script src="{% static 'courses/js/course_panel.js' %}?v=20261017-3" defer></script>
     <script src="{% static 'courses/js/course_modals_enhance.js' %}?v=20260928-1" defer></script>
     <script src="{% static 'courses/js/course_dashboard.js' %}?v=20260928-1" defer></script>
+    <script src="{% static 'courses/js/course_like.js' %}?v=20261202-eng" defer></script>
     {% if is_owner %}
     <script src="{% static 'courses/js/course_ai_drawer.js' %}?v=20260928-1" defer></script>
     <script src="{% static 'courses/js/course_create_form.js' %}?v=20261201-subj2" defer></script>
@@ -149,6 +151,39 @@ CSP: inline stil/skript yoxdur; dinamik dəyərlər data-* atributlarındadır.
           <li class="cd-stat"><b>{{ task_total }}</b><span>{% trans "stat_tasks" context "courses.dashboard" %}</span></li>
           <li class="cd-stat"><b>{{ tab_counts.resources }}</b><span>{% trans "stat_resources" context "courses.dashboard" %}</span></li>
         </ul>
+
+        {# 2026-12-02: baxış / bəyənmə — hamı SAYI görür (kim baxıb / bəyənib yox); sahib öz kursunu bəyənmir. #}
+        <div class="crs-hero-eng">
+          {% if engagement.can_like %}
+          <button type="button" class="crs-like" data-course-like
+                  data-like-url="{% url 'courses:course_like' course.id %}"
+                  data-label-like="{% trans 'Bəyən' context 'courses.analytics' %}"
+                  data-label-liked="{% trans 'Bəyəndiniz' context 'courses.analytics' %}"
+                  data-error-text="{% trans 'Bəyənmə yadda saxlanmadı. Yenidən cəhd edin.' context 'courses.analytics' %}"
+                  aria-pressed="{% if engagement.liked %}true{% else %}false{% endif %}">
+            <i class="fas fa-heart" aria-hidden="true"></i>
+            <span data-like-label>{% if engagement.liked %}{% trans "Bəyəndiniz" context "courses.analytics" %}{% else %}{% trans "Bəyən" context "courses.analytics" %}{% endif %}</span>
+            <span class="crs-like__count" data-like-count aria-label="{% trans 'Bəyənmə' context 'courses.analytics' %}">{{ engagement.likes }}</span>
+          </button>
+          {% else %}
+          <span class="crs-like crs-like--static" title="{% trans 'Bəyənmə' context 'courses.analytics' %}">
+            <i class="fas fa-heart" aria-hidden="true"></i>
+            <span class="crs-like__count">{{ engagement.likes }}</span>
+            <span class="visually-hidden">{% trans "bəyənmə" context "courses.analytics" %}</span>
+          </span>
+          {% endif %}
+          <span class="crs-eng">
+            <span class="crs-eng__item" title="{% trans 'Kursu açan unikal istifadəçilər' context 'courses.analytics' %}">
+              <i class="far fa-eye" aria-hidden="true"></i><b>{{ engagement.viewers }}</b>
+              <span>{% trans "baxan" context "courses.analytics" %}</span>
+            </span>
+          </span>
+          {% if can_view_stats %}
+          <a href="{% url 'courses:course_stats' course.id %}" class="ems-btn ems-btn--ghost" data-course-stats-link>
+            <i class="fas fa-chart-column" aria-hidden="true"></i> {% trans "Statistika" context "courses.analytics" %}
+          </a>
+          {% endif %}
+        </div>
       </div>
 
       {% if is_owner %}

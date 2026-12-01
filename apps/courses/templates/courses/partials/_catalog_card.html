@@ -48,9 +48,12 @@
         </ul>
 
         <div class="mcl-card__foot">
-            <span class="mcl-card__date">
-                <i class="far fa-clock" aria-hidden="true"></i>
-                {% blocktrans context "courses.list" with date=course.updated_at|date:"d.m.Y" %}Yeniləndi: {{ date }}{% endblocktrans %}
+            <span class="crs-foot-meta">
+                {% include "courses/partials/_engagement_chips.html" with viewers=course.card_viewer_count likes=course.card_like_count %}
+                <span class="mcl-card__date">
+                    <i class="far fa-clock" aria-hidden="true"></i>
+                    {% blocktrans context "courses.list" with date=course.updated_at|date:"d.m.Y" %}Yeniləndi: {{ date }}{% endblocktrans %}
+                </span>
             </span>
             <span class="mcl-card__actions">
                 <a href="{{ cc_dash_url }}?return_to={{ catalog.return_to|urlencode }}" class="mcl-act mcl-act--open"
