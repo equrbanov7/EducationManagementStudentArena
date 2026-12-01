@@ -123979,6 +123979,26 @@ msgctxt "courses.catalog"
 msgid "Ən çox bəyənilən"
 msgstr "Ən çox bəyənilən"
 
+msgctxt "announcements.popup"
+msgid "Müraciət et"
+msgstr "Müraciət et"
+
+msgctxt "announcements.popup"
+msgid "Sənədlər"
+msgstr "Sənədlər"
+
+msgctxt "announcements.popup"
+msgid "Keçid yeni pəncərədə açılacaq."
+msgstr "Keçid yeni pəncərədə açılacaq."
+
+msgctxt "announcements.popup"
+msgid "(yeni pəncərədə açılır)"
+msgstr "(yeni pəncərədə açılır)"
+
+msgctxt "announcements.popup"
+msgid "Bu elan məcburidir: aşağıdakı düymə ilə keçid etdikdə və ya «Elanı oxudum və tanış oldum» qeyd edib təsdiqlədikdə tanışlığınız qeydə alınır."
+msgstr "Bu elan məcburidir: aşağıdakı düymə ilə keçid etdikdə və ya «Elanı oxudum və tanış oldum» qeyd edib təsdiqlədikdə tanışlığınız qeydə alınır."
+
 msgctxt "surveys.notice"
 msgid "Sizin üçün doldurulmalı sorğu var"
 msgstr "Sizin üçün doldurulmalı sorğu var"

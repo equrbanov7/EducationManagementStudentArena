@@ -1,21 +1,32 @@
 /* =========================================================================
-   Elan popup-u (birdəfəlik + məcburi) — Bootstrap modalının üzərində yüngül tema.
+   Elan popup-u (birdəfəlik + məcburi) — Bootstrap modalının üzərində sayt teması.
+   Rənglərin HAMISI `design-tokens.css`-dəki `--ems-*` tokenlərindəndir (2026-12-02:
+   Bootstrap-ın öz mavisi `.btn-primary` əvəzinə saytın brend mavisi — `ann-popup__btn`).
    Çiplərin stili `announcements.css`-dədir; popup hər səhifədə yükləndiyi üçün
    burada yalnız lazım olan çip qaydaları təkrarlanır.
    `modal-dialog-scrollable`: uzun mətn modalın İÇİNDƏ sürüşür, başlıq və düymələr
-   (təsdiq daxil) həmişə görünür — telefonda da.
+   (təsdiq + əsas keçid daxil) həmişə görünür — telefonda da.
    ========================================================================= */
 
-.ann-popup__content {
+.ann-popup__dialog { max-width: 560px; }
+
+/* `padding: 0` — kabinetin `profile/common.css`-i telefonda hər `.modal-content`-ə 1rem verir;
+   popup-da başlıq/footer fonu kənara qədər getməlidir (bölmələrin öz paddingi var). */
+.ann-popup .ann-popup__content {
+    padding: 0;
     border: 0;
     border-radius: var(--ems-r-2xl, 16px);
     box-shadow: var(--ems-sh-dialog);
+    background: var(--ems-bg);
+    color: var(--ems-text);
     overflow: hidden;
 }
 
+/* ── Başlıq ──────────────────────────────────────────────────────────── */
 .ann-popup__header {
-    align-items: flex-start;
-    gap: 12px;
+    align-items: center;
+    gap: var(--ems-sp-5, 12px);
+    padding: var(--ems-sp-6, 16px) var(--ems-sp-8, 24px);
     border-bottom: 1px solid var(--ems-border);
     background: linear-gradient(180deg, var(--ems-primary-50), var(--ems-bg));
 }
@@ -27,10 +38,10 @@
     flex: 0 0 40px;
     width: 40px;
     height: 40px;
-    border-radius: 12px;
-    background: var(--ems-primary);
+    border-radius: var(--ems-r-xl, 12px);
+    background: var(--ems-primary-600);
     color: var(--ems-neutral-0);
-    font-size: 18px;
+    font-size: 17px;
 }
 
 .ann-popup__heading {
@@ -50,78 +61,171 @@
 .ann-popup__counter {
     margin: 2px 0 0;
     font-size: var(--ems-fs-sm, 12px);
-    color: var(--ems-neutral-500);
+    color: var(--ems-text-muted);
     font-variant-numeric: tabular-nums;
 }
 
+/* ── Gövdə ───────────────────────────────────────────────────────────── */
 .ann-popup__body {
-    padding: var(--ems-sp-6, 16px) var(--ems-sp-7, 24px);
+    padding: var(--ems-sp-7, 20px) var(--ems-sp-8, 24px);
 }
 
 .ann-popup__item {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--ems-sp-5, 12px);
 }
+
+.ann-popup__item[hidden] { display: none; }
 
 .ann-popup__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--ems-sp-2, 6px);
 }
 
 .ann-popup__title {
     margin: 0;
-    font-size: var(--ems-fs-xl, 18px);
+    font-size: var(--ems-fs-2xl, 20px);
     font-weight: 700;
-    line-height: 1.35;
-    color: var(--ems-neutral-900);
+    line-height: 1.3;
+    color: var(--ems-text);
+    overflow-wrap: anywhere;
 }
 
 .ann-popup__summary {
     margin: 0;
+    font-size: var(--ems-fs-lg, 15px);
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--ems-neutral-800);
+    overflow-wrap: anywhere;
+}
+
+/* Elanın mətni: düz mətn → `linebreaks` (abzaslar və sətir sonları saxlanılır). */
+.ann-popup__text {
     font-size: var(--ems-fs-md, 14px);
-    line-height: 1.6;
+    line-height: 1.65;
     color: var(--ems-neutral-700);
     overflow-wrap: anywhere;
 }
 
+.ann-popup__text p { margin: 0 0 var(--ems-sp-4, 10px); }
+.ann-popup__text p:last-child { margin-bottom: 0; }
+.ann-popup__text a { color: var(--ems-link); text-decoration: underline; text-underline-offset: 2px; }
+.ann-popup__text a:hover { color: var(--ems-link-hover); }
+
+/* Faktlar: dərc / qüvvədədir / son tarix — kiçik kartlar. */
 .ann-popup__facts {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 24px;
-    margin: 4px 0 0;
+    gap: var(--ems-sp-3, 8px);
+    margin: 0;
+}
+
+.ann-popup__fact {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: var(--ems-sp-3, 8px) var(--ems-sp-5, 12px);
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-lg, 9px);
+    background: var(--ems-bg-subtle);
 }
 
 .ann-popup__facts dt {
-    font-size: var(--ems-fs-xs, 11px);
-    font-weight: 600;
+    font-size: var(--ems-fs-2xs, 10px);
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--ems-neutral-500);
+    letter-spacing: 0.05em;
+    color: var(--ems-text-muted);
 }
 
 .ann-popup__facts dd {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     margin: 0;
-    font-size: var(--ems-fs-md, 14px);
-    font-weight: 600;
+    font-size: var(--ems-fs-base, 13px);
+    font-weight: 700;
     color: var(--ems-neutral-800);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
 }
 
-.ann-popup__fact--deadline dd { color: var(--ems-danger-700); }
+.ann-popup__fact--deadline { border-color: var(--ems-primary-200); background: var(--ems-primary-50); }
+.ann-popup__fact--deadline dd { color: var(--ems-primary-800); }
+.ann-popup__fact--soon { border-color: var(--ems-warning-bd); background: var(--ems-warning-bg); }
+.ann-popup__fact--soon dd { color: var(--ems-warning-800); }
+.ann-popup__fact--today,
+.ann-popup__fact--overdue { border-color: var(--ems-danger-bd); background: var(--ems-danger-bg); }
+.ann-popup__fact--today dd,
+.ann-popup__fact--overdue dd { color: var(--ems-danger-700); }
+
+/* Sənədlər */
+.ann-popup__files { display: flex; flex-direction: column; gap: var(--ems-sp-2, 6px); }
+
+.ann-popup__files-title {
+    margin: 0;
+    font-size: var(--ems-fs-xs, 11px);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ems-text-muted);
+}
+
+.ann-popup__files-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-2, 6px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ann-popup__file {
+    display: flex;
+    align-items: center;
+    gap: var(--ems-sp-3, 8px);
+    min-height: 40px;
+    padding: var(--ems-sp-3, 8px) var(--ems-sp-5, 12px);
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-lg, 9px);
+    background: var(--ems-bg);
+    color: var(--ems-neutral-800);
+    font-size: var(--ems-fs-base, 13px);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ann-popup__file:hover { border-color: var(--ems-primary-300); color: var(--ems-primary-700); }
+.ann-popup__file > i { flex: 0 0 auto; color: var(--ems-primary-600); }
+.ann-popup__file-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ann-popup__file-size { flex: 0 0 auto; color: var(--ems-text-muted); font-size: var(--ems-fs-sm, 12px); white-space: nowrap; }
+
+.ann-popup__hint {
+    display: flex;
+    align-items: center;
+    gap: var(--ems-sp-2, 6px);
+    margin: 0;
+    font-size: var(--ems-fs-sm, 12px);
+    color: var(--ems-text-muted);
+}
 
 /* ── Məcburi elan ─────────────────────────────────────────────────────── */
+.ann-popup.is-locked .ann-popup__header { background: linear-gradient(180deg, var(--ems-warning-bg), var(--ems-bg)); }
 .ann-popup.is-locked .ann-popup__icon { background: var(--ems-warning-800); }
 .ann-popup.is-locked .ann-popup__eyebrow { color: var(--ems-warning-800); }
 
 .ann-popup__mandatory {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: var(--ems-sp-3, 8px);
     margin: 0;
-    padding: 10px 12px;
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
     border: 1px solid var(--ems-warning-bd);
-    border-radius: var(--ems-r-lg, 10px);
+    border-radius: var(--ems-r-lg, 9px);
     background: var(--ems-warning-bg);
     color: var(--ems-warning-800);
     font-size: var(--ems-fs-base, 13px);
@@ -131,10 +235,13 @@
 
 .ann-popup__mandatory i { margin-top: 3px; }
 
+/* ── Footer ───────────────────────────────────────────────────────────── */
 .ann-popup__footer {
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--ems-sp-3, 8px);
+    padding: var(--ems-sp-5, 12px) var(--ems-sp-8, 24px) var(--ems-sp-6, 16px);
     border-top: 1px solid var(--ems-border);
+    background: var(--ems-bg-subtle);
 }
 
 .ann-popup__footer > * { margin: 0; }
@@ -143,20 +250,21 @@
     display: flex;
     flex: 1 1 100%;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--ems-sp-2, 6px);
     min-width: 0;
 }
 
-.ann-popup__ack[hidden] { display: none; }
+.ann-popup__ack[hidden],
+.ann-popup__error[hidden] { display: none; }
 
 .ann-popup__check {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--ems-sp-4, 10px);
     min-height: 44px;
-    padding: 8px 12px;
+    padding: var(--ems-sp-3, 8px) var(--ems-sp-5, 12px);
     border: 1px solid var(--ems-border);
-    border-radius: var(--ems-r-lg, 10px);
+    border-radius: var(--ems-r-lg, 9px);
     background: var(--ems-bg);
     color: var(--ems-neutral-800);
     font-size: var(--ems-fs-md, 14px);
@@ -174,19 +282,20 @@
     width: 18px;
     height: 18px;
     margin: 0;
-    accent-color: var(--ems-primary);
+    accent-color: var(--ems-primary-600);
 }
 
-.ann-popup__ack-error {
-    margin: 0;
+.ann-popup__error {
+    flex: 1 1 100%;
     font-size: var(--ems-fs-base, 13px);
+    font-weight: 600;
     color: var(--ems-danger-700);
 }
 
 .ann-popup__steps {
     display: inline-flex;
-    gap: 6px;
-    margin-right: auto;
+    gap: var(--ems-sp-2, 6px);
+    margin-right: auto !important;
 }
 
 .ann-popup__steps[hidden] { display: none; }
@@ -195,46 +304,116 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 8px;
-    margin-left: auto;
+    gap: var(--ems-sp-3, 8px);
+    margin-left: auto !important;
 }
 
-.ann-popup__actions > .btn {
+/* ── Düymələr (ems_ui `.ems-btn` resepti; popup hər səhifədə olduğu üçün burada) ── */
+.ann-popup__btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    min-height: 40px;
+    gap: var(--ems-sp-2, 6px);
+    min-height: var(--ems-h-field, 40px);
+    padding: 0 16px;
+    border: 1px solid var(--ems-neutral-300);
+    border-radius: var(--ems-r-lg, 9px);
+    background: var(--ems-bg);
+    color: var(--ems-neutral-700);
+    font-size: var(--ems-fs-base, 13px);
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
+
+.ann-popup__btn:hover { background: var(--ems-neutral-100); color: var(--ems-neutral-800); }
+
+.ann-popup__btn:focus-visible {
+    outline: 2px solid var(--ems-primary-600);
+    outline-offset: 2px;
+    box-shadow: var(--ems-sh-focus);
+}
+
+.ann-popup__btn--primary {
+    min-height: var(--ems-h-action, 42px);
+    border-color: var(--ems-primary-600);
+    background: var(--ems-primary-600);
+    color: var(--ems-neutral-0);
+}
+
+.ann-popup__btn--primary:hover {
+    border-color: var(--ems-primary-700);
+    background: var(--ems-primary-700);
+    color: var(--ems-neutral-0);
+}
+
+.ann-popup__btn--secondary {
+    border-color: var(--ems-primary-200);
+    background: var(--ems-bg);
+    color: var(--ems-primary-700);
+}
+
+.ann-popup__btn--secondary:hover {
+    border-color: var(--ems-primary-300);
+    background: var(--ems-primary-50);
+    color: var(--ems-primary-800);
+}
+
+.ann-popup__btn--ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--ems-neutral-600);
+}
+
+.ann-popup__btn--icon { min-width: 40px; padding: 0 12px; }
+
+.ann-popup__btn:disabled,
+.ann-popup__btn[aria-busy="true"] {
+    border-color: var(--ems-border);
+    background: var(--ems-neutral-100);
+    color: var(--ems-neutral-500);
+    cursor: not-allowed;
+}
+
+.ann-popup__btn[aria-busy="true"] { cursor: progress; }
 
 .ann-popup__actions > [hidden],
 .ann-popup__x[hidden] { display: none; }
 
+/* ── Çiplər (announcements.css-dən minimal surət) ──────────────────────── */
 .ann-popup .ann-chip {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 2px 9px;
-    border-radius: 999px;
+    min-height: var(--ems-h-chip, 24px);
+    padding: 2px 10px;
+    border-radius: var(--ems-r-pill, 999px);
     border: 1px solid var(--ems-neutral-200);
     background: var(--ems-neutral-50);
     color: var(--ems-neutral-700);
-    font-size: var(--ems-fs-xs, 11px);
+    font-size: var(--ems-fs-sm, 12px);
     font-weight: 600;
     white-space: nowrap;
 }
 
-.ann-popup .ann-chip--new { border-color: var(--ems-primary); background: var(--ems-primary); color: var(--ems-neutral-0); }
+.ann-popup .ann-chip--new { border-color: var(--ems-primary-600); background: var(--ems-primary-600); color: var(--ems-neutral-0); }
+.ann-popup .ann-chip--pin { border-color: var(--ems-primary-200); background: var(--ems-primary-100); color: var(--ems-primary-800); }
 .ann-popup .ann-chip--mandatory { border-color: var(--ems-warning-800); background: var(--ems-warning-800); color: var(--ems-neutral-0); }
 .ann-popup .ann-chip--critical,
-.ann-popup .ann-deadline--today { border-color: var(--ems-danger-bd); background: var(--ems-danger-bg); color: var(--ems-danger-700); }
+.ann-popup .ann-deadline--today,
+.ann-popup .ann-deadline--overdue { border-color: var(--ems-danger-bd); background: var(--ems-danger-bg); color: var(--ems-danger-700); }
 .ann-popup .ann-chip--high,
 .ann-popup .ann-deadline--soon { border-color: var(--ems-warning-bd); background: var(--ems-warning-bg); color: var(--ems-warning-800); }
+.ann-popup .ann-cat--academic { border-color: var(--ems-sky-100); background: var(--ems-sky-100); color: var(--ems-sky-800); }
+.ann-popup .ann-cat--exam { border-color: var(--ems-violet-100); background: var(--ems-violet-100); color: var(--ems-violet-800); }
+.ann-popup .ann-cat--event { border-color: var(--ems-emerald-100); background: var(--ems-emerald-50); color: var(--ems-emerald-600); }
+.ann-popup .ann-cat--urgent { border-color: var(--ems-rose-100); background: var(--ems-rose-100); color: var(--ems-rose-800); }
 
-/* ── Responsivlik (2026-10-07) ─────────────────────────────────────────────
+/* ── Responsivlik ─────────────────────────────────────────────────────────
    Modal heç vaxt viewport-dan hündür olmur (`modal-dialog-scrollable`): mətn gövdədə sürüşür,
-   başlıq və footer (checkbox + təsdiq) həmişə görünür. Toxunma hədəfləri ≥ 40px. */
-.ann-popup__title { overflow-wrap: anywhere; }
+   başlıq və footer (checkbox + təsdiq + əsas keçid) həmişə görünür. Toxunma hədəfləri ≥ 40px. */
 .ann-popup .ann-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
 .ann-popup .modal-header .ann-popup__x {
@@ -245,19 +424,21 @@
     margin: -8px -8px -8px auto;
 }
 
-.ann-popup__steps .btn { min-width: 40px; min-height: 40px; }
-
-/* Telefon: footer 4 sətir əvəzinə 3 — checkbox, tam enli «Təsdiq edirəm», sonra bir sətirdə
-   stepper + «Bağla» / «Ətraflı bax». `display: contents` düymələri footer-in flex elementləri edir. */
+/* Telefon: checkbox → tam enli əsas düymə → «Təsdiq edirəm» → bir sətirdə stepper + «Bağla» /
+   «Ətraflı bax». `display: contents` düymələri footer-in flex elementləri edir. */
 @media (max-width: 575px) {
-    .ann-popup__body { padding: var(--ems-sp-5, 14px); }
-    .ann-popup__header { padding: 12px 14px; }
-    .ann-popup__footer { padding: 10px 14px 12px; }
+    .ann-popup__body { padding: var(--ems-sp-6, 16px); }
+    .ann-popup__header { padding: var(--ems-sp-5, 12px) var(--ems-sp-6, 16px); }
+    .ann-popup__footer { padding: var(--ems-sp-4, 10px) var(--ems-sp-6, 16px) var(--ems-sp-5, 12px); }
+    .ann-popup__title { font-size: var(--ems-fs-xl, 16px); }
     .ann-popup__actions { display: contents; }
     .ann-popup__ack { order: 0; }
-    .ann-popup__actions > [data-ann-popup-confirm] { flex: 1 1 100%; order: 1; min-height: 44px; }
-    .ann-popup__steps { order: 2; margin-right: 0; }
-    .ann-popup__actions > .btn:not([data-ann-popup-confirm]) { flex: 1 1 auto; order: 3; min-height: 44px; }
+    .ann-popup__error { order: 1; }
+    .ann-popup__actions > .ann-popup__action { flex: 1 1 100%; order: 2; min-height: 46px; }
+    .ann-popup__actions > [data-ann-popup-confirm] { flex: 1 1 100%; order: 3; min-height: 44px; }
+    .ann-popup__steps { order: 4; margin-right: 0 !important; }
+    .ann-popup__actions > .ann-popup__btn:not([data-ann-popup-confirm]):not(.ann-popup__action) { flex: 1 1 auto; order: 5; min-height: 44px; }
+    .ann-popup__fact { flex: 1 1 calc(50% - 4px); }
 }
 
 /* Alçaq ekran (telefon üfüqi): ikinci dərəcəli faktlar gizlənir — mətnə yer qalır. */
@@ -266,4 +447,8 @@
     .ann-popup__header { padding-top: 8px; padding-bottom: 8px; }
     .ann-popup__icon { flex-basis: 32px; width: 32px; height: 32px; font-size: 15px; }
     .ann-popup__check { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ann-popup__btn { transition: none; }
 }

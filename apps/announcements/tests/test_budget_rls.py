@@ -50,7 +50,7 @@ class PopupBudgetTest(TestCase):
     def test_pending_popup_budget_and_session_marker(self):
         item = make_announcement(self.w, title="F1 popup", show_as_popup=True, units=[self.w["f1"].pk])
         request = _request(self.w, self.w["s1"])
-        with self.assertNumQueries(3):  # qəbzlər + akademik qeyd (daraltma) + modal sətirləri
+        with self.assertNumQueries(4):  # qəbzlər + akademik qeyd (daraltma) + modal sətirləri + sənədləri
             rows = pending_popups(request)
         self.assertEqual([row.pk for row in rows], [item.pk])
         with bypass_rls():
