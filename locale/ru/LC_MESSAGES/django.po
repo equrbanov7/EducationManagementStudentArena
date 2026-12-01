@@ -124572,6 +124572,40 @@ msgctxt "announcements.popup"
 msgid "Bu elan məcburidir: aşağıdakı düymə ilə keçid etdikdə və ya «Elanı oxudum və tanış oldum» qeyd edib təsdiqlədikdə tanışlığınız qeydə alınır."
 msgstr "Это обязательное объявление: ознакомление фиксируется, когда вы переходите по ссылке кнопкой ниже или отмечаете «Я прочитал(а) объявление и ознакомлен(а)» и подтверждаете."
 
+msgctxt "surveys.notice"
+msgid "Sizin üçün doldurulmalı sorğu var"
+msgstr "Вам нужно заполнить опрос"
+
+msgctxt "surveys.notice"
+msgid "Sizin üçün doldurulmalı məcburi sorğu var"
+msgstr "Вам нужно заполнить обязательный опрос"
+
+#, python-format
+msgctxt "surveys.notice"
+msgid "Son gün: %(day)s."
+msgstr "Последний день: %(day)s."
+
+msgctxt "surveys.notice"
+msgid "Doldurmaq bir neçə dəqiqə çəkir."
+msgstr "Это займёт несколько минут."
+
+#, python-format
+msgctxt "surveys.notice"
+msgid "Gözləyən digər sorğular: %(n)s"
+msgstr "Другие ожидающие опросы: %(n)s"
+
+msgctxt "surveys.notice"
+msgid "Sorğunu doldur"
+msgstr "Заполнить опрос"
+
+msgctxt "surveys.notice"
+msgid "Sonra"
+msgstr "Позже"
+
+msgctxt "surveys.notice"
+msgid "Müəllimin tədrisinin qiymətləndirilməsi"
+msgstr "Оценка преподавания"
+
 msgctxt "surveys.respond"
 msgid "Ən aşağı"
 msgstr "Самая низкая"

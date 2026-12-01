@@ -1,0 +1,324 @@
+/* =========================================================================
+   «Keyfiyyətə nəzarət» — «Sorğu qurucusu» redaktoru (sahib 2026-12-02).
+   quality.css-in davamıdır (600 sətir limiti üçün ayrılıb): redaktor başlığı, alt-xətt tab-lar,
+   bildirişlər, sual kartları və «Redaktə et» açılanı, ayar kartları. Yalnız `.svq` altında.
+   ========================================================================= */
+
+/* ── Redaktor başlığı ─────────────────────────────────────────────────── */
+.svq .svb-crumbs {
+    margin-bottom: calc(-1 * var(--ems-sp-2, 6px));
+}
+
+.svq .svb-head {
+    align-items: flex-start;
+    padding: var(--ems-sp-6, 16px);
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-2xl, 16px);
+    background: var(--ems-bg);
+    box-shadow: var(--ems-sh-card);
+}
+
+.svq .svb-head__title {
+    font-size: var(--ems-fs-xl, 18px);
+    line-height: 1.3;
+}
+
+.svq .svb-head__meta {
+    gap: var(--ems-sp-2, 6px);
+}
+
+.svq .svb-head__count {
+    margin-left: var(--ems-sp-2, 6px);
+    font-weight: 600;
+    color: var(--ems-neutral-600);
+}
+
+.svq .svb-head__actions {
+    justify-content: flex-end;
+}
+
+.svq .svb-head__actions .svc-btn {
+    min-height: 36px;
+}
+
+.svq .svb-head__actions .svc-reopen {
+    align-items: center;
+    gap: var(--ems-sp-2, 6px);
+}
+
+.svq .svb-head__actions .svc-reopen .svc-input {
+    min-height: 36px;
+}
+
+/* ── Tab-lar (alt xətt) ───────────────────────────────────────────────── */
+.svq .svb-tabs {
+    flex-wrap: nowrap;
+    gap: var(--ems-sp-1, 4px);
+    padding-bottom: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.svq .svb-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.svq .svb-tab {
+    flex: none;
+    min-height: 40px;
+    margin-bottom: -1px;
+    padding: 0 var(--ems-sp-5, 12px);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ems-neutral-600);
+}
+
+.svq .svb-tab:hover {
+    color: var(--ems-text);
+    border-bottom-color: var(--ems-neutral-300);
+}
+
+.svq .svb-tab.is-active {
+    border-bottom-color: var(--ems-primary-600);
+    background: transparent;
+    color: var(--ems-primary-700);
+}
+
+/* ── Bildirişlər (kilid, izah) ────────────────────────────────────────── */
+.svq .svb-notice {
+    align-items: center;
+    gap: var(--ems-sp-4, 10px);
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
+    border-radius: var(--ems-r-xl, 12px);
+    background: var(--ems-bg-subtle);
+}
+
+.svq .svb-notice > i {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-bg);
+    color: var(--ems-primary-600);
+}
+
+.svq .svb-notice--warn {
+    background: var(--ems-warning-bg);
+    color: var(--ems-warning-800);
+}
+
+.svq .svb-notice--warn > i {
+    color: var(--ems-warning-700);
+}
+
+/* ── Sual redaktoru ───────────────────────────────────────────────────── */
+.svq .svb-group {
+    gap: var(--ems-sp-4, 10px);
+    padding: var(--ems-sp-5, 12px);
+    border: 1px solid var(--ems-border);
+    background: var(--ems-bg-subtle);
+}
+
+.svq .svb-group__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-bg);
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.svq .svb-q {
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px) var(--ems-sp-5, 12px);
+    border-radius: var(--ems-r-xl, 12px);
+}
+
+.svq .svb-q:hover {
+    border-color: var(--ems-neutral-300);
+}
+
+.svq .svb-q__num {
+    background: var(--ems-primary-50);
+    color: var(--ems-primary-800);
+}
+
+.svq .svb-q__text {
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.svq .svb-q__opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ems-sp-2, 6px);
+    padding: 0;
+    list-style: none;
+}
+
+.svq .svb-q__opts li {
+    padding: 2px 10px;
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-bg-subtle);
+    font-size: var(--ems-fs-sm, 12px);
+}
+
+.svq .svb-icon {
+    width: 30px;
+    height: 30px;
+    transition: background-color 0.12s ease;
+}
+
+.svq .svb-icon:not([disabled]):hover {
+    background: var(--ems-neutral-50);
+}
+
+.svq .svb-icon--danger:not([disabled]):hover {
+    border-color: var(--ems-danger-bd);
+    background: var(--ems-danger-bg);
+}
+
+/* «Redaktə et» / «Bölmənin adı» / «Auditoriyanı daralt» — kiçik açılan düymə, tam enli qutu deyil. */
+.svq .svb-q__edit > summary,
+.svq .svb-page-edit > summary,
+.svq .svb-narrow > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ems-sp-2, 6px);
+    width: fit-content;
+    max-width: 100%;
+    min-height: 30px;
+    padding: 0 var(--ems-sp-4, 10px);
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-bg);
+    color: var(--ems-primary-700);
+    font-size: var(--ems-fs-sm, 12px);
+    font-weight: 700;
+    list-style: none;
+    user-select: none;
+}
+
+.svq .svb-q__edit > summary::-webkit-details-marker,
+.svq .svb-page-edit > summary::-webkit-details-marker,
+.svq .svb-narrow > summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Ox — CSS üçbucağı (şrift asılılığı yoxdur); açıq vəziyyətdə çevrilir. */
+.svq .svb-q__edit > summary::after,
+.svq .svb-page-edit > summary::after,
+.svq .svb-narrow > summary::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin-left: 2px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.15s ease;
+}
+
+.svq details[open] > summary::after {
+    transform: translateY(1px) rotate(-135deg);
+}
+
+.svq .svb-q__edit > summary:hover,
+.svq .svb-page-edit > summary:hover,
+.svq .svb-narrow > summary:hover,
+.svq details[open] > summary {
+    border-color: var(--ems-primary-200);
+    background: var(--ems-primary-50);
+}
+
+.svq .svb-q__edit > summary:focus,
+.svq .svb-page-edit > summary:focus,
+.svq .svb-narrow > summary:focus {
+    outline: none;
+}
+
+.svq .svb-q__edit > summary:focus-visible,
+.svq .svb-page-edit > summary:focus-visible,
+.svq .svb-narrow > summary:focus-visible {
+    outline: 1px solid var(--ems-neutral-400);
+    outline-offset: 1px;
+    box-shadow: var(--ems-sh-focus);
+}
+
+.svq .svb-q__edit > summary i {
+    font-size: 11px;
+}
+
+/* Açılan forma — kartın içində sakit panel. */
+.svq .svb-q__edit[open] > .svb-qform,
+.svq .svb-page-edit[open] > .svb-inline {
+    padding: var(--ems-sp-5, 12px);
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-xl, 12px);
+    background: var(--ems-bg-subtle);
+}
+
+.svq .svb-add {
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
+    border: 1px dashed var(--ems-neutral-300);
+    border-radius: var(--ems-r-xl, 12px);
+    background: var(--ems-bg);
+}
+
+.svq .svb-add--page {
+    background: var(--ems-bg-subtle);
+}
+
+/* ── Ayarlar kartları ─────────────────────────────────────────────────── */
+.svq .svb-form > .svb-card {
+    gap: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
+}
+
+.svq .svb-policy {
+    transition: border-color 0.12s ease;
+}
+
+.svq .svb-policy:has(input:checked) {
+    border-color: var(--ems-primary-600);
+    background: var(--ems-primary-50);
+}
+
+/* ── Mobil ────────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+    .svq .svb-head {
+        padding: var(--ems-sp-5, 12px);
+    }
+
+    .svq .svb-head__actions {
+        justify-content: flex-start;
+        width: 100%;
+    }
+
+    .svq .svb-head__actions > form,
+    .svq .svb-head__actions > a {
+        flex: 1 1 calc(50% - var(--ems-sp-2, 6px));
+    }
+
+    .svq .svb-head__actions > form .svc-btn,
+    .svq .svb-head__actions > a {
+        width: 100%;
+    }
+
+    .svq .svb-head__actions .svc-reopen {
+        flex-basis: 100%;
+        flex-wrap: wrap;
+    }
+
+    .svq .svb-q__tools {
+        margin-left: 0;
+    }
+}

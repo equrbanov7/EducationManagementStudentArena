@@ -32,7 +32,7 @@ nəzərə almır). Kilidli sualda struktur sahələri `disabled`-dir.{% endcomme
     {% if row.choices %}<ul class="svb-q__opts">{% for label in row.choices %}<li>{{ label }}</li>{% endfor %}</ul>{% endif %}
 
     <details class="svb-q__edit">
-        <summary>{% trans "Redaktə et" context "surveys.builder" %}</summary>
+        <summary><i class="fas fa-pen" aria-hidden="true"></i> {% trans "Redaktə et" context "surveys.builder" %}</summary>
         <form method="post" action="{{ ed.post_url }}" class="svb-qform" data-svb-op data-svb-kindform>
             {% csrf_token %}
             <input type="hidden" name="op" value="update_question"><input type="hidden" name="question" value="{{ row.q.pk }}"><input type="hidden" name="next" value="{{ ed.next_url }}">

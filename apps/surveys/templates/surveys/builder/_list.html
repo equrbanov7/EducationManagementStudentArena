@@ -1,8 +1,12 @@
 {% load i18n %}
-{% comment %}Qurucu siyahısı: yeni sorğu forması, status filtri, sorğu kartları.{% endcomment %}
-<p class="svc-intro">{% trans "Sorğunu yaradın, suallarını yazın, kimin dolduracağını (tələbə, müəllim, heyət və ya hamı) və məcburiliyini seçin. «Müəllim qiymətləndirməsi» növü semestr kampaniyalarının sual dəstidir — tarixləri «Sorğu kampaniyaları» bölməsində idarə olunur." context "surveys.builder" %}</p>
+{% comment %}Qurucu siyahısı: izah lenti, yeni sorğu forması, status filtri (seqment), sorğu kartları
+(başlıq + status/növ çipləri, meta şəbəkəsi, əməl zolağı). Stil: builder.css + quality.css (.svq).{% endcomment %}
+<div class="svq-help" role="note">
+    <span class="svq-help__icon" aria-hidden="true"><i class="fas fa-circle-info"></i></span>
+    <p class="svc-intro">{% trans "Sorğunu yaradın, suallarını yazın, kimin dolduracağını (tələbə, müəllim, heyət və ya hamı) və məcburiliyini seçin. «Müəllim qiymətləndirməsi» növü semestr kampaniyalarının sual dəstidir — tarixləri «Sorğu kampaniyaları» bölməsində idarə olunur." context "surveys.builder" %}</p>
+</div>
 
-<form method="post" action="{{ bp.create_url }}" class="svc-new svb-new">
+<form method="post" action="{{ bp.create_url }}" class="svc-new svb-new svq-new">
     {% csrf_token %}
     <div class="svc-field">
         <label for="svb-new-kind">{% trans "Sorğu növü" context "surveys.builder" %}</label>
@@ -32,7 +36,7 @@
     <button type="submit" class="svc-btn svc-btn--primary"><i class="fas fa-plus" aria-hidden="true"></i> {% trans "Sorğu yarat" context "surveys.builder" %}</button>
 </form>
 
-<nav class="svb-filters" aria-label="{% trans 'Status filtri' context 'surveys.builder' %}">
+<nav class="svb-filters svq-seg" aria-label="{% trans 'Status filtri' context 'surveys.builder' %}">
     {% for item in bp.status_filters %}
     <a class="svb-filter{% if item.active %} is-active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>
         {% if item.value == "active" %}{% trans "Aktiv" context "surveys.builder" %}
@@ -46,16 +50,18 @@
 </nav>
 
 {% for row in bp.rows %}
-<article class="svc-camp svb-card svc-camp--{{ row.status }}" aria-labelledby="svb-card-{{ forloop.counter }}">
-    <header class="svc-camp__head">
-        <h3 id="svb-card-{{ forloop.counter }}" class="svc-camp__title"><a class="svb-card__link" href="{{ row.edit_url }}">{{ row.survey.title }}</a></h3>
-        {% include "surveys/builder/_status_chip.html" with status=row.status teacher=row.survey.is_teacher_evaluation %}
-        <span class="svc-chip svc-chip--muted">{{ row.kind_label }}</span>
-        {% if row.is_default %}<span class="svc-chip svc-chip--open">{% trans "Defolt dəst" context "surveys.builder" %}</span>{% endif %}
-        {% if row.survey.anonymous %}<span class="svc-chip svc-chip--muted"><i class="fas fa-user-secret" aria-hidden="true"></i> {% trans "Anonim" context "surveys.builder" %}</span>{% endif %}
-        {% if row.survey.mandatory and not row.survey.is_teacher_evaluation %}<span class="svc-chip svc-chip--warn">{% trans "Məcburi" context "surveys.builder" %}</span>{% endif %}
+<article class="svc-camp svb-card svq-card svq-card--{{ row.status }}" aria-labelledby="svb-card-{{ forloop.counter }}">
+    <header class="svq-card__head">
+        <h3 id="svb-card-{{ forloop.counter }}" class="svc-camp__title svq-card__title"><a class="svb-card__link" href="{{ row.edit_url }}">{{ row.survey.title }}</a></h3>
+        <div class="svq-chips">
+            {% include "surveys/builder/_status_chip.html" with status=row.status teacher=row.survey.is_teacher_evaluation %}
+            <span class="svc-chip svc-chip--muted">{{ row.kind_label }}</span>
+            {% if row.is_default %}<span class="svc-chip svc-chip--open"><i class="fas fa-star" aria-hidden="true"></i> {% trans "Defolt dəst" context "surveys.builder" %}</span>{% endif %}
+            {% if row.survey.anonymous %}<span class="svc-chip svc-chip--muted"><i class="fas fa-user-secret" aria-hidden="true"></i> {% trans "Anonim" context "surveys.builder" %}</span>{% endif %}
+            {% if row.survey.mandatory and not row.survey.is_teacher_evaluation %}<span class="svc-chip svc-chip--warn"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> {% trans "Məcburi" context "surveys.builder" %}</span>{% endif %}
+        </div>
     </header>
-    <dl class="svc-stats">
+    <dl class="svc-stats svq-meta">
         {% if row.survey.is_teacher_evaluation %}
         <div><dt>{% trans "Auditoriya" context "surveys.builder" %}</dt><dd>{% trans "Jurnalı bağlanmış fənlərin tələbələri" context "surveys.builder" %}</dd></div>
         <div><dt>{% trans "Kampaniyalar" context "surveys.builder" %}</dt><dd>{{ row.campaigns }}</dd></div>
@@ -66,7 +72,7 @@
         <div><dt>{% trans "Dolduran" context "surveys.builder" %}</dt><dd>{{ row.done_label }}</dd></div>
         {% endif %}
     </dl>
-    <div class="svc-camp__actions">
+    <div class="svc-camp__actions svq-card__foot">
         <a class="svc-btn svc-btn--ghost" href="{{ row.edit_url }}"><i class="fas fa-pen" aria-hidden="true"></i> {% trans "Redaktə et" context "surveys.builder" %}</a>
         {% if not row.survey.is_teacher_evaluation and row.survey.status != "draft" %}
         <a class="svc-btn svc-btn--ghost" href="{{ row.results_url }}"><i class="fas fa-chart-column" aria-hidden="true"></i> {% trans "Nəticələr" context "surveys.builder" %}</a>
@@ -74,5 +80,6 @@
     </div>
 </article>
 {% empty %}
-<p class="svc-empty">{% trans "Bu filtrdə sorğu yoxdur. Yuxarıdan yeni sorğu yaradın." context "surveys.builder" %}</p>
+{% trans "Bu filtrdə sorğu yoxdur. Yuxarıdan yeni sorğu yaradın." context "surveys.builder" as svq_empty %}
+{% include "partials/ems_ui/_empty.html" with state_title=svq_empty state_icon="fa-clipboard-list" %}
 {% endfor %}
