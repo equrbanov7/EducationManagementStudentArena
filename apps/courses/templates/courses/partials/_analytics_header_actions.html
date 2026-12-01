@@ -1,0 +1,16 @@
+{% load i18n %}
+{# «Kurs statistikası» başlıq əməlləri — cari süzgəclə CSV ixracı (bütün sətirlər) + kurslara qayıt. #}
+{% if stats.total %}
+<a href="{{ stats.csv_url }}" class="ems-btn ems-btn--ghost" data-cs-export>
+    <i class="fas fa-file-csv" aria-hidden="true"></i> {% trans "CSV ixracı" context "courses.analytics" %}
+</a>
+{% endif %}
+{% if stats.is_scope %}
+<a href="{% url 'courses:catalog' %}" class="ems-btn ems-btn--ghost">
+    <i class="fas fa-building-columns" aria-hidden="true"></i> {% trans "Kurs kataloqu" context "courses.catalog" %}
+</a>
+{% else %}
+<a href="{% url 'accounts:profile' %}?section=my-courses" class="ems-btn ems-btn--ghost">
+    <i class="fas fa-layer-group" aria-hidden="true"></i> {% trans "my_courses" context "profile.section" %}
+</a>
+{% endif %}

@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% load static i18n ems_ui %}
+{% comment %}«Kurs statistikası» — `/courses/stats/` (sahib 2026-12-02). Kontekst `apps.courses.analytics_overview.build_overview`.
+`mine` — müəllimin öz kursları; `scope` — `course.oversee` əhatəsi (yalnız aqreqat, şəxs siyahısı yoxdur).
+Filtr paneli tam səhifə naviqasiyası ilə işləyir (`filter_base_url`); sütun başlıqları serverdə sıralayır.{% endcomment %}
+
+{% block title %}{% trans "Kurs statistikası" context "courses.analytics" %}{% endblock %}
+
+{% block extraCss %}
+    {% include "partials/ems_ui/_assets.html" %}
+    <link rel="stylesheet" href="{% static 'courses/css/course_engagement.css' %}?v=20261202-eng">
+{% endblock %}
+
+{% block content %}
+{% url 'courses:analytics' as cs_url %}
+{% trans "Kurs statistikası" context "courses.analytics" as cs_title %}
+{% if stats.is_scope %}
+    {% if stats.scope_is_org %}
+        {% trans "Universitetin yayımlanmış kursları: kimin nə qədər baxdığı, bəyənmələr və tələbələrin kursları açma faizi." context "courses.analytics" as cs_subtitle %}
+    {% else %}
+        {% trans "Əhatənizdəki (kafedra / məktəb) yayımlanmış kursların baxış və bəyənmə göstəriciləri." context "courses.analytics" as cs_subtitle %}
+    {% endif %}
+{% else %}
+    {% trans "Bütün kurslarınızın baxış, bəyənmə və tələbələrin açma göstəriciləri bir yerdə." context "courses.analytics" as cs_subtitle %}
+{% endif %}
+<div class="container py-4 cst-page">
+    {% include "partials/ems_ui/_content_header.html" with header_title=cs_title header_subtitle=cs_subtitle header_actions_include="courses/partials/_analytics_header_actions.html" %}
+
+    {% if stats.view_tabs %}
+    <nav class="cst-seg" aria-label="{% trans 'Görünüş' context 'courses.analytics' %}">
+        {% for tab in stats.view_tabs %}
+            <a class="cst-seg__link" href="{{ tab.url }}"{% if tab.current %} aria-current="page"{% endif %}>{{ tab.label }}</a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+
+    {% include "partials/ems_ui/_kpi_row.html" with kpi_tiles=stats.kpi_tiles kpi_variant="5" %}
+
+    {% include "partials/ems_ui/_filter_bar.html" with filter_section="" filter_prefix="cs_" filter_base_url=cs_url filter_fields=stats.filter_fields filter_count_label=stats.filter_count_label filter_auto=True filter_bootstrap=True %}
+
+    {% if stats.total %}
+        {% include "courses/partials/_stats_chart.html" with series=stats.series %}
+
+        <section class="cst-card" aria-labelledby="cs-table-title">
+            <div class="cst-card__head">
+                <h2 class="cst-card__title" id="cs-table-title">{% trans "Kurslar" context "courses.analytics" %}</h2>
+                <p class="cst-card__hint">{% blocktrans context "courses.analytics" with period=stats.period_label %}Baxış göstəriciləri: {{ period }}; bəyənmə — bütün vaxt{% endblocktrans %}</p>
+            </div>
+            <div class="ems-tablewrap">
+                <div class="ems-tablescroll">
+                    <table class="ems-table ems-table--sticky">
+                        <thead>
+                            <tr>
+                                {% for col in stats.columns %}
+                                <th scope="col"{% if col.align == "end" %} class="ems-table__num"{% endif %}{% if col.sort_dir %} aria-sort="{{ col.sort_dir }}"{% endif %}>
+                                    {% if col.sortable %}
+                                        <a class="ems-sort" href="{{ col.sort_url }}">{{ col.label }}<span class="ems-sort__arrow" aria-hidden="true">{% if col.sort_dir == "ascending" %}▲{% elif col.sort_dir == "descending" %}▼{% else %}↕{% endif %}</span></a>
+                                    {% else %}
+                                        {{ col.label }}
+                                    {% endif %}
+                                </th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in stats.rows %}
+                            <tr>
+                                <th scope="row">
+                                    <a class="cst-link" href="{% url 'courses:course_stats' row.pk %}">{{ row.title }}</a>
+                                    <span class="cst-list__sub">
+                                        {% if stats.is_scope %}{{ row.unit_name|default:"—" }}{% else %}{{ row.status_label }}{% endif %}{% if row.is_open %} · {% trans "Hamıya açıq" context "courses.analytics" %}{% endif %}
+                                    </span>
+                                </th>
+                                {% if stats.is_scope %}<td>{{ row.owner_name }}</td>{% endif %}
+                                <td class="ems-table__num">{{ row.m_viewers }}</td>
+                                <td class="ems-table__num">{{ row.m_views }}</td>
+                                <td class="ems-table__num">{{ row.m_likes }}</td>
+                                <td class="ems-table__num">{{ row.m_students }}</td>
+                                <td class="ems-table__num">{% include "courses/partials/_stats_reach.html" with reach=row.m_reach %}</td>
+                                <td class="ems-table__num ems-table__nowrap">{% if row.m_last_seen %}{{ row.m_last_seen|date:"d.m.Y" }}{% else %}<span class="cst-no">—</span>{% endif %}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% include "partials/_pagination.html" with page_obj=stats.page_obj page_param="cs_page" extra_query=stats.pagination_query %}
+        </section>
+
+        {% if stats.is_scope %}
+        <div class="cst-grid cst-grid--2">
+            <section class="cst-card" aria-labelledby="cs-units-title">
+                <div class="cst-card__head">
+                    <h2 class="cst-card__title" id="cs-units-title">{% trans "Kafedralar üzrə" context "courses.analytics" %}</h2>
+                    <p class="cst-card__hint">{{ stats.period_label }}</p>
+                </div>
+                <div class="ems-tablewrap">
+                    <div class="ems-tablescroll">
+                        <table class="ems-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{% trans "Kafedra" context "courses.analytics" %}</th>
+                                    <th scope="col" class="ems-table__num">{% trans "Kurs" context "courses.analytics" %}</th>
+                                    <th scope="col" class="ems-table__num">{% trans "Baxan" context "courses.analytics" %}</th>
+                                    <th scope="col" class="ems-table__num">{% trans "Bəyənmə" context "courses.analytics" %}</th>
+                                    <th scope="col" class="ems-table__num">{% trans "Açma faizi" context "courses.analytics" %}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for unit in stats.units %}
+                                <tr>
+                                    <th scope="row">{{ unit.name }}</th>
+                                    <td class="ems-table__num">{{ unit.courses }}</td>
+                                    <td class="ems-table__num">{{ unit.viewers }}</td>
+                                    <td class="ems-table__num">{{ unit.likes }}</td>
+                                    <td class="ems-table__num">{% include "courses/partials/_stats_reach.html" with reach=unit.reach %}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <p class="cst-note">{% trans "«Baxan» kurslar üzrə cəmdir — bir nəfər iki kursa baxıbsa iki dəfə sayılır." context "courses.analytics" %}</p>
+            </section>
+
+            <section class="cst-card" aria-labelledby="cs-teachers-title">
+                <div class="cst-card__head">
+                    <h2 class="cst-card__title" id="cs-teachers-title">{% trans "Müəllimlər reytinqi" context "courses.analytics" %}</h2>
+                    <p class="cst-card__hint">{% trans "baxan, sonra bəyənmə üzrə" context "courses.analytics" %}</p>
+                </div>
+                <ol class="cst-list">
+                    {% for teacher in stats.teachers %}
+                    <li class="cst-list__row">
+                        <span class="cst-list__rank">{{ forloop.counter }}</span>
+                        <span class="cst-list__name">{{ teacher.name }}
+                            <span class="cst-list__sub">{% blocktrans context "courses.analytics" with n=teacher.courses %}Kurslar: {{ n }}{% endblocktrans %}</span>
+                        </span>
+                        {% include "courses/partials/_engagement_chips.html" with viewers=teacher.viewers likes=teacher.likes %}
+                    </li>
+                    {% endfor %}
+                </ol>
+            </section>
+        </div>
+        {% endif %}
+    {% elif stats.is_scope %}
+        {% trans "Bu süzgəcə uyğun yayımlanmış kurs yoxdur" context "courses.analytics" as cs_empty %}
+        {% trans "Dövrü və ya kafedranı dəyişin, ya da «Sıfırla» ilə bütün kurslara qayıdın." context "courses.analytics" as cs_empty_body %}
+        {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-chart-column" state_title=cs_empty state_body=cs_empty_body %}
+    {% else %}
+        {% trans "Göstəriləcək kurs yoxdur" context "courses.analytics" as cs_empty %}
+        {% trans "Kurs yaradıb yayımlayandan sonra kimin baxdığı və bəyəndiyi burada görünəcək." context "courses.analytics" as cs_empty_body %}
+        {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-chart-column" state_title=cs_empty state_body=cs_empty_body %}
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% load static i18n %}
+{% comment %}Bir kursun statistikası — `/courses/<id>/stats/` (sahib 2026-12-02). Kontekst `apps.courses.analytics_course`.
+Şəxs siyahısı (`stats.can_see_people`) yalnız kursu idarə edənə; nəzarət baxışında yalnız aqreqat və qrup bölgüsü.{% endcomment %}
+
+{% block title %}{% trans "Statistika" context "courses.analytics" %} — {{ course.title }}{% endblock %}
+
+{% block extraCss %}
+    {% include "partials/ems_ui/_assets.html" %}
+    <link rel="stylesheet" href="{% static 'courses/css/course_accent.css' %}?v=20261018-crs">
+    <link rel="stylesheet" href="{% static 'courses/css/course_engagement.css' %}?v=20261202-eng">
+{% endblock %}
+
+{% block content %}
+{% trans "Kursa kim, nə qədər baxır: unikal baxanlar, ziyarətlər, bəyənmələr və tələbələrin kursu açma faizi." context "courses.analytics" as cst_subtitle %}
+<div class="container py-4 cst-page crs-accent--{{ course_identity.accent }}">
+    <nav class="cst-crumbs" aria-label="{% trans 'Naviqasiya' context 'courses.analytics' %}">
+        <a href="{{ overview_url }}">{% trans "Kurs statistikası" context "courses.analytics" %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{{ back_url }}">{{ course.title }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans "Statistika" context "courses.analytics" %}</span>
+    </nav>
+
+    {% include "partials/ems_ui/_content_header.html" with header_title=course.title header_subtitle=cst_subtitle %}
+
+    <div class="cst-toolbar">
+        <nav class="cst-seg" aria-label="{% trans 'Dövr' context 'courses.analytics' %}">
+            {% for option in stats.period_links %}
+                <a class="cst-seg__link" href="{{ option.url }}"{% if option.value == stats.period %} aria-current="page"{% endif %}>{{ option.label }}</a>
+            {% endfor %}
+        </nav>
+        <p class="cst-note">
+            {% if stats.last_seen %}
+                {% blocktrans context "courses.analytics" with when=stats.last_seen|date:"d.m.Y H:i" %}Son baxış: {{ when }}{% endblocktrans %}
+            {% else %}
+                {% trans "Bu dövrdə baxış yoxdur." context "courses.analytics" %}
+            {% endif %}
+            {% if stats.outsiders %} · {% blocktrans context "courses.analytics" with n=stats.outsiders %}Üzv olmayan baxan: {{ n }}{% endblocktrans %}{% endif %}
+        </p>
+    </div>
+
+    {% include "partials/ems_ui/_kpi_row.html" with kpi_tiles=stats.kpi_tiles kpi_variant="5" %}
+
+    {% include "courses/partials/_stats_chart.html" with series=stats.series %}
+
+    <section class="cst-card" aria-labelledby="cst-groups-title">
+        <div class="cst-card__head">
+            <h2 class="cst-card__title" id="cst-groups-title">{% trans "Qruplar üzrə" context "courses.analytics" %}</h2>
+            <p class="cst-card__hint">{{ stats.period_label }}</p>
+        </div>
+        {% if stats.groups %}
+        <div class="ems-tablewrap">
+            <div class="ems-tablescroll">
+                <table class="ems-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{% trans "Qrup" context "courses.analytics" %}</th>
+                            <th scope="col" class="ems-table__num">{% trans "Tələbə" context "courses.analytics" %}</th>
+                            <th scope="col" class="ems-table__num">{% trans "Açan" context "courses.analytics" %}</th>
+                            <th scope="col" class="ems-table__num">{% trans "Açma faizi" context "courses.analytics" %}</th>
+                            <th scope="col" class="ems-table__num">{% trans "Baxış" context "courses.analytics" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for group in stats.groups %}
+                        <tr>
+                            <th scope="row">{{ group.name }}</th>
+                            <td class="ems-table__num">{{ group.students }}</td>
+                            <td class="ems-table__num">{{ group.opened }}</td>
+                            <td class="ems-table__num">{% include "courses/partials/_stats_reach.html" with reach=group.reach %}</td>
+                            <td class="ems-table__num">{{ group.visits }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+            {% trans "Kursda hələ tələbə yoxdur" context "courses.analytics" as cst_no_students %}
+            {% trans "Qrup əlavə edəndə tələbələrin kursu açma faizi burada görünəcək." context "courses.analytics" as cst_no_students_body %}
+            {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-users" state_title=cst_no_students state_body=cst_no_students_body %}
+        {% endif %}
+    </section>
+
+    {% if stats.can_see_people %}
+    <section class="cst-card" aria-labelledby="cst-members-title" id="cst-members">
+        <div class="cst-card__head">
+            <h2 class="cst-card__title" id="cst-members-title">{% trans "Tələbələr" context "courses.analytics" %}</h2>
+            <nav class="cst-seg" aria-label="{% trans 'Tələbə süzgəci' context 'courses.analytics' %}">
+                {% for option in stats.who_links %}
+                    <a class="cst-seg__link" href="{{ option.url }}#cst-members"{% if option.value == stats.who %} aria-current="page"{% endif %}>{{ option.label }}</a>
+                {% endfor %}
+            </nav>
+        </div>
+        <p class="cst-note">{% trans "Yalnız kursun müəllimləri görür. Ziyarət seçilmiş dövr üzrədir, «Son açılış» bütün vaxt üzrə." context "courses.analytics" %}</p>
+        {% if stats.member_page.object_list %}
+        <div class="ems-tablewrap">
+            <div class="ems-tablescroll">
+                <table class="ems-table ems-table--zebra">
+                    <thead>
+                        <tr>
+                            <th scope="col">{% trans "Tələbə" context "courses.analytics" %}</th>
+                            <th scope="col">{% trans "Qrup" context "courses.analytics" %}</th>
+                            <th scope="col" class="ems-table__num">{% trans "Ziyarət" context "courses.analytics" %}</th>
+                            <th scope="col" class="ems-table__num">{% trans "Son açılış" context "courses.analytics" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for member in stats.member_page.object_list %}
+                        <tr>
+                            <th scope="row">{{ member.user.get_full_name|default:member.user.username }}</th>
+                            <td>{{ member.group_name|default:"—" }}</td>
+                            <td class="ems-table__num">{% if member.st_visits %}<span class="cst-yes">{{ member.st_visits }}</span>{% else %}<span class="cst-no">0</span>{% endif %}</td>
+                            <td class="ems-table__num">{% if member.st_last_seen %}{{ member.st_last_seen|date:"d.m.Y H:i" }}{% else %}<span class="cst-no">{% trans "açmayıb" context "courses.analytics" %}</span>{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% include "partials/_pagination.html" with page_obj=stats.member_page page_param="st_page" extra_query=stats.query %}
+        {% else %}
+            {% trans "Bu süzgəcə uyğun tələbə yoxdur" context "courses.analytics" as cst_no_match %}
+            {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-user-check" state_title=cst_no_match %}
+        {% endif %}
+    </section>
+    {% else %}
+    <p class="cst-note">{% trans "Şəxs səviyyəli məlumat (kim baxıb) yalnız kursun müəllimlərinə görünür; burada ümumi göstəricilər var." context "courses.analytics" %}</p>
+    {% endif %}
+</div>
+{% endblock %}

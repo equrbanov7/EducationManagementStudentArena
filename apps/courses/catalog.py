@@ -25,6 +25,7 @@ from core.search_text import tolerant_q
 
 from . import presentation
 from .course_list import _count_subquery
+from .engagement import like_count_expression, viewer_count_expression
 from .models import Course, CourseMembership, CourseResource, CourseTopic
 from .oversight import catalog_visible_q, oversight_scope, scope_courses_q
 
@@ -37,6 +38,8 @@ SORTS = {
     "newest": ("-created_at", "-id"),
     "title": ("title", "id"),
     "students": ("-card_student_count", "title", "id"),
+    "viewers": ("-card_viewer_count", "title", "id"),
+    "likes": ("-card_like_count", "title", "id"),
 }
 
 
@@ -131,6 +134,8 @@ def _filter_fields(state, *, has_scope, subject_options, unit_options):
                 {"value": "newest", "label": pgettext(CTX, "Ən yenisi əvvəl")},
                 {"value": "title", "label": pgettext(CTX, "Ada görə (A–Z)")},
                 {"value": "students", "label": pgettext(CTX, "Ən çox tələbə")},
+                {"value": "viewers", "label": pgettext(CTX, "Ən çox baxılan")},
+                {"value": "likes", "label": pgettext(CTX, "Ən çox bəyənilən")},
             ],
         }
     )
@@ -188,6 +193,8 @@ def build_course_catalog(*, request, organization, params) -> dict:
         card_topic_count=_count_subquery(CourseTopic.objects.all()),
         card_resource_count=_count_subquery(CourseResource.objects.all()),
         card_student_count=_count_subquery(CourseMembership.objects.filter(role="student")),
+        card_viewer_count=viewer_count_expression(),
+        card_like_count=like_count_expression(),
     )
     filtered = filtered.order_by(*SORTS[state["sort"]])
 

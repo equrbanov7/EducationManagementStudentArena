@@ -30,6 +30,8 @@ urlpatterns = [
     path("create_course/", views.CreateCourseView.as_view(), name="create_course"),
     # «Kurs kataloqu» (2026-12-01): yayımlanmış kurslar — hamıya açıq + nəzarət əhatəsi + öz kurslarım (yalnız oxu)
     path("catalog/", views.CourseCatalogView.as_view(), name="catalog"),
+    # «Kurs statistikası» (2026-12-02): bütün kurslarım + nəzarət əhatəsi (baxan, baxış, bəyənmə, açma faizi, CSV)
+    path("stats/", views.CourseAnalyticsView.as_view(), name="analytics"),
     # WP9a (2026-10-10): `my-courses/` və `my-enrolled/` siyahı səhifələri silindi — kabinet
     # bölmələri `?section=my-courses` / `?section=assigned-courses` əvəz edir.
     # GET /courses/<id>/dashboard/ → Kurs profil səhifəsi (accordion)
@@ -38,6 +40,9 @@ urlpatterns = [
         views.CourseDashboardView.as_view(),
         name="course_dashboard",
     ),
+    # Bir kursun statistikası (sahib / idarə edən / nəzarət) + «Bəyən» (JSON, sahibdən başqa hər baxan)
+    path("<int:course_id>/stats/", views.CourseStatsView.as_view(), name="course_stats"),
+    path("<int:course_id>/like/", views.CourseLikeView.as_view(), name="course_like"),
     # GET /courses/<id>/edit/ → Kurs redaksiya
     path("<int:course_id>/edit/", views.EditCourseView.as_view(), name="edit_course"),
     # POST /courses/<id>/delete/ → Kurs sil

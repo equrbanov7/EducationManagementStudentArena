@@ -29,6 +29,7 @@ from core.search_text import tolerant_q
 from core.ui import status_catalog
 
 from . import dashboard_sources, presentation
+from .engagement import like_count_expression, viewer_count_expression
 from .models import Course, CourseMembership, CourseTopic
 
 CTX = "courses.list"
@@ -66,6 +67,9 @@ def _annotate_cards(queryset):
         # Kurs paneli ilə eyni süzgəc: söndürülmüş imtahan növləri (praktiki) sayılmır.
         card_exam_count=_count_subquery(without_disabled_practical_exams(Exam.objects.filter(is_deleted=False))),
         card_task_count=dashboard_sources.task_count_expression(),
+        # 2026-12-02: unikal baxan + bəyənmə (eyni SELECT-də korrelyasiyalı alt-sorğu — N+1 yoxdur).
+        card_viewer_count=viewer_count_expression(),
+        card_like_count=like_count_expression(),
     )
 
 

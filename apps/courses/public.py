@@ -11,9 +11,11 @@ from apps.courses.dashboard_sources import (  # noqa: F401
     register,
     register_task_counter,
 )
+from apps.courses.engagement import annotate_card_engagement  # noqa: F401
 from apps.courses.presentation import course_identity  # noqa: F401
 
 __all__ = [
+    "annotate_card_engagement",
     "build_context",
     "build_teacher_course_list",
     "course_identity",

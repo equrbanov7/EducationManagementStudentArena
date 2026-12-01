@@ -1,0 +1,5 @@
+{% load i18n %}
+{# 2026-12-02: nəzarət əhatəsi olan (rəhbərlik / dekanlıq / kafedra) — əhatədəki kursların statistikası #}
+<a href="{% url 'courses:analytics' %}?cs_view=scope" class="ems-btn ems-btn--ghost" data-cc-stats-link>
+    <i class="fas fa-chart-column" aria-hidden="true"></i> {% trans "Statistika" context "courses.analytics" %}
+</a>

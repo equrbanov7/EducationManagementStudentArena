@@ -198,6 +198,10 @@ YENİ BÖLMƏNİN ASSET-İ (qısa qayda):
     <link rel="stylesheet" href="{% static 'courses/css/course_accent.css' %}?v=20261018-crs">
     <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/my_courses_list.css' %}?v=20261201-open">
     {% endif %}
+    {# 2026-12-02: kurs kartlarında baxan / bəyənmə çipləri (`courses/partials/_engagement_chips.html`) — `responsive.css`-dən SONRA (manifest prefiksi dəyişmir). #}
+    {% if 'my-courses' in asset_sections or 'assigned-courses' in asset_sections or 'courses' in asset_sections %}
+    <link rel="stylesheet" href="{% static 'courses/css/course_engagement.css' %}?v=20261202-eng">
+    {% endif %}
     {% if 'my-exams' in asset_sections %}
     <link rel="stylesheet" href="{% static 'exams/css/exam_create_edit_modal.css' %}?v=20261025-subjguard">
     <link rel="stylesheet" href="{% static 'exams/css/exam_wizard.css' %}?v=20261027-unitcov">
