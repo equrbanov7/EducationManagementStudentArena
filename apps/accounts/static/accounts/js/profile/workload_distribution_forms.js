@@ -91,6 +91,8 @@
             if (field.tagName === "SELECT") refresh(field);
         });
         form.elements.subject_text.value = "";
+        // 2026-12-01: semestr boşdursa fəslə uyğun dövr seçilir; fəsil/ixtisas qeydləri yenilənir.
+        if (window.EMSWorkloadRowModal) window.EMSWorkloadRowModal.planApplied(form, row);
     };
 
     /**
@@ -117,12 +119,13 @@
 
     /**
      * Sahib 2026-12-01: kartdakı «Yeni plan sətri» — forma həmin fənnin ailə sahələri ilə (fənn, semestr, fəsil,
-     * ixtisas, növ, forma, səviyyə, kredit) dolu açılır; qruplar və saatlar boşdur. Ailə açarı eyni qalır, ona görə
+     * növ, forma, səviyyə, kredit) dolu açılır; qruplar və saatlar boşdur. Ailə açarı eyni qalır, ona görə
      * yeni sətir yadda saxlananda ELƏ HƏMİN kartın altına düşür (yuxarıdakı boş formada səhv salmaq riski yoxdur).
      */
     Forms.fillTemplate = function fillTemplate(form, row) {
         if (!row) return Forms.fillRow(form, null);
-        var keep = ["subject_id", "subject", "period_id", "period_label", "specialty_id", "specialty", "season",
+        // 2026-12-01: ixtisas köçürülmür — yeni sətrin qruplarından törəyir (patokda qruplar fərqli ixtisasdan ola bilər).
+        var keep = ["subject_id", "subject", "period_id", "period_label", "season",
             "row_kind", "education_form", "degree_level", "credits"];
         var copy = { groups: [], hours: { credits_value: (row.hours || {}).credits_value } };
         keep.forEach(function (name) { copy[name] = row[name]; });
@@ -138,9 +141,16 @@
             Array.prototype.forEach.call(selectedGroups.options, function (option) { option.selected = false; });
         }
         if (window.EMSWorkloadTransfer) window.EMSWorkloadTransfer.fill(form, template ? null : row);
+        // Gizli sahələrin `value`-su atributdur — `reset()` onları təmizləmir (əvvəlki sətrin id-si/fəsli qalmasın).
+        ["row_id", "season"].forEach(function (name) {
+            var hidden = form.elements[name];
+            if (hidden && hidden.type === "hidden") hidden.value = "";
+        });
+        var modal = window.EMSWorkloadRowModal;
         if (!row) {
             // Boş forma da stilli seçicilərə yansısın (əvvəlki sətrin etiketi/qrupları qalmasın).
             Array.prototype.forEach.call(form.querySelectorAll("select"), refresh);
+            if (modal) modal.sync(form);
             return;
         }
         var elements = form.elements;
@@ -182,5 +192,6 @@
             });
         }
         Array.prototype.forEach.call(form.querySelectorAll("select"), refresh);
+        if (modal) modal.sync(form); // qeydlər, «Cəmi» uyğunluğu, yığılan bölmələr (`workload_row_modal.js`)
     };
 })(window);

@@ -4200,3 +4200,9 @@ msgstr "Neue Planzeile"
 
 msgid "Bu fənn üzrə yeni plan sətri: fənn, semestr və kredit hazır gəlir — qrupu və saatları yazın."
 msgstr "Neue Planzeile für dieses Fach: Fach, Semester und Credits sind ausgefüllt — Gruppe und Stunden eintragen."
+
+msgid "Axın"
+msgstr "Strom"
+
+msgid "Axın üzrə saat"
+msgstr "Stunden je Strom"

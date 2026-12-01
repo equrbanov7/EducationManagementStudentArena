@@ -148,19 +148,14 @@
     }
 
     // ── 1 · Mühazirə axınları ───────────────────────────────────────────────
-    function streamTeachers(stream, teacher) {
+    /** Sahib 2026-12-01: mühazirəçi seminar/lab ilə EYNİ formada — çip (ad + saat içində, ✎ ×), boşdursa qeyd. */
+    function streamEntries(stream, teacher) {
         if (!stream.entries.length) {
-            return '<span class="wl-stream__teacher is-vacant">' + esc(gettext("Mühazirəçi seçilməyib")) + "</span>";
+            return '<span class="wl-line__vacant"><i class="fas fa-user-slash" aria-hidden="true"></i> ' +
+                esc(gettext("Mühazirəçi seçilməyib")) + "</span>";
         }
-        return stream.entries
-            .map(function (entry) {
-                return (
-                    '<span class="wl-stream__teacher' + (entry.is_vacant ? " is-vacant" : "") +
-                    (isMatch(entry, teacher) ? " is-match" : "") + '">' + esc(entry.teacher_name) +
-                    (stream.entries.length > 1 ? " · " + esc(hours(entry.hours)) : "") + "</span>"
-                );
-            })
-            .join("");
+        return '<ul class="wl-line__entries">' +
+            stream.entries.map(function (entry) { return chip(entry, stream.lead_row_id, teacher, []); }).join("") + "</ul>";
     }
 
     function streamWarning(stream) {
@@ -216,6 +211,7 @@
               '<i class="fas fa-people-group" aria-hidden="true"></i> ' + esc(action) + "</button>"
             : "";
         var many = joint; // nömrəli axın nişanı və «birlikdə / tək qrup» qeydi yalnız patoklu kartda
+        var simple = !many && streams.length === 1 && card.groups.length === 1 && (streams[0].groups || []).length === 1;
         return (
             '<section class="wl-kind wl-kind--lecture">' +
             kindHead(1, labels.lecture || gettext("Mühazirə"), esc(summary), button) +
@@ -224,26 +220,29 @@
                   esc(gettext("Axın (patok) — mühazirəni birlikdə dinləyən qruplar. Bir axının saatı müəllimin yükünə 1 dəfə yazılır, jurnal isə hər qrupda açılır.")) +
                   "</span></p>"
                 : "") +
-            '<ul class="wl-streams">' +
+            '<ul class="wl-lines wl-streams' + (simple ? " wl-lines--simple" : "") + '">' +
+            '<li class="wl-lines__head" aria-hidden="true"><span>' + esc(many ? gettext("Axın") : gettext("Qrup")) +
+            "</span><span>" + esc(many ? gettext("Axın üzrə saat") : gettext("Qrup üzrə saat")) + "</span><span>" +
+            esc(gettext("Müəllim və ayrılan saat")) + "</span></li>" +
             streams
                 .map(function (stream, index) {
-                    var solo = card.groups.length === 1 && stream.groups.length === 1 && stream.groups[0].id === card.groups[0].id && !many;
                     var cls = stream.orphan ? " is-orphan" : stream.is_complete ? " is-complete" : " is-open";
-                    return (
-                        '<li class="wl-stream' + cls + (solo ? " wl-stream--simple" : "") + '" data-lead-row-id="' + esc(stream.lead_row_id) + '">' +
-                        (many ? '<span class="wl-stream__tag">' + esc(fmt(gettext("Axın %(n)s"), { n: index + 1 })) + "</span>" : "") +
-                        '<span class="wl-stream__groups">' + pills(stream.groups) + "</span>" +
-                        (many ? streamMode(stream) : "") +
-                        '<span class="wl-stream__arrow" aria-hidden="true">→</span>' +
-                        '<span class="wl-stream__who">' + streamTeachers(stream, teacher) + "</span>" +
-                        oddBadge(stream.plan, usual(stream.lead_row_id)) +
+                    var badges = (many ? streamMode(stream) : "") + oddBadge(stream.plan, usual(stream.lead_row_id)) +
                         streamWarning(stream) +
                         (stream.remaining > 0 && !stream.orphan && editable
                             ? '<button type="button" class="wl-btn wl-btn--ghost wl-btn--sm" data-wl-assign-open data-row-id="' +
                               esc(stream.lead_row_id) + '" data-activity="lecture">' +
                               esc(fmt(gettext("Bölünməyib: %(hours)s"), { hours: hours(stream.remaining) })) + "</button>"
-                            : "") +
-                        '<span class="wl-stream__hours">' + esc(hours(stream.hours)) + "</span>" +
+                            : "");
+                    return (
+                        '<li class="wl-line wl-stream' + cls + '" data-row-id="' + esc(stream.lead_row_id) +
+                        '" data-lead-row-id="' + esc(stream.lead_row_id) + '" data-group-id="lecture">' +
+                        '<span class="wl-line__identity">' +
+                        (many ? '<span class="wl-stream__tag">' + esc(fmt(gettext("Axın %(n)s"), { n: index + 1 })) + "</span>" : "") +
+                        '<span class="wl-line__group wl-stream__groups">' + pills(stream.groups) + "</span>" +
+                        (badges ? '<span class="wl-line__badges">' + badges + "</span>" : "") + "</span>" +
+                        '<span class="wl-line__plan">' + esc(hours(stream.hours)) + "</span>" +
+                        streamEntries(stream, teacher) +
                         "</li>"
                     );
                 })
