@@ -236,6 +236,10 @@ _KEEP_PERSONAL = (
     "ai_assistant.AIAssistantLog.user",
     "auth.User_groups.user",
     "auth.User_user_permissions.user",
+    # Kursa baxış / «Bəyən» (2026-12-02) — şəxsi fəaliyyət izi; (kurs, istifadəçi[, gün]) unikal olduğu üçün hədəfdə
+    # toqquşardı və müəllimin öz baxışı statistikaya təsir etmir — mənbə hesabda qalır.
+    "courses.CourseLike.user",
+    "courses.CourseViewDay.user",
     # Laboratoriya otağının saxlamaları şəxsi qaralamadır; hər təcrübə üçün tək avtomatik saxlama
     # (unikal məhdudiyyət) hədəfdə toqquşardı — mənbə hesabda qalır.
     "labs.ScienceRoomSave.user",

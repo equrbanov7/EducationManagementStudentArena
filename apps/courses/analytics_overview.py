@@ -13,7 +13,6 @@ səhifələmə, kafedra / müəllim bölgüsü Python-da həmin sətirlərdən q
 
 from __future__ import annotations
 
-import csv
 import uuid
 from urllib.parse import urlencode
 
@@ -25,6 +24,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import pgettext
 
+from core.export_safety import safe_csv_writer
 from core.search_text import tolerant_q
 from core.ui import status_catalog
 
@@ -397,7 +397,7 @@ def overview_csv_response(section) -> HttpResponse:
     stamp = timezone.localdate().strftime("%Y%m%d")
     response["Content-Disposition"] = f'attachment; filename="kurs-statistikasi-{stamp}.csv"'
     response.write("﻿")
-    writer = csv.writer(response)
+    writer = safe_csv_writer(response)
     writer.writerow(
         [
             pgettext(CTX, "Kurs"),
@@ -417,11 +417,11 @@ def overview_csv_response(section) -> HttpResponse:
         last_seen = timezone.localtime(row["m_last_seen"]).strftime("%d.%m.%Y %H:%M") if row["m_last_seen"] else ""
         writer.writerow(
             [
-                _csv_safe(row["title"]),
-                _csv_safe(row["owner_name"]),
-                _csv_safe(row["unit_name"]),
+                row["title"],
+                row["owner_name"],
+                row["unit_name"],
                 row["status_label"],
-                "+" if row["is_open"] else "",
+                "✓" if row["is_open"] else "",
                 row["m_viewers"],
                 row["m_views"],
                 row["m_likes"],
@@ -431,12 +431,6 @@ def overview_csv_response(section) -> HttpResponse:
             ]
         )
     return response
-
-
-def _csv_safe(value) -> str:
-    """CSV formul inyeksiyasına qarşı (``=``, ``+``, ``-``, ``@`` ilə başlayan xana mətn kimi qalır)."""
-    text = str(value or "")
-    return f"'{text}" if text[:1] in {"=", "+", "-", "@", "\t", "\r"} else text
 
 
 __all__ = ["PAGE_SIZE", "build_overview", "overview_csv_response"]
