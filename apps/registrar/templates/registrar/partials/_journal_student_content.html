@@ -59,6 +59,7 @@ Bu günün qeydləri də DƏRHAL görünür (sahib 2026-10-15). Azad fənlər (F
                 <span class="sj-card__subject">{{ row.subject.name }}</span>
                 <span class="ems-badge ems-badge--neutral ems-badge--nowrap sj-card__ects">{{ row.ects }} ECTS</span>
                 {% if scl and row.enrollment.id|stringformat:"s" in scl.subgroup_enrollment_ids %}<span class="ems-badge ems-badge--warning ems-badge--nowrap">{% trans "Alt qrup" context "registrar.journal" %}</span>{% endif %}
+                {% if row.carry_over %}<span class="ems-badge ems-badge--warning ems-badge--nowrap" title="{% trans 'Əvvəlki jurnaldan gələn qeydlər — tarixləri fənni açanda görünür' context 'registrar.carry_over' %}">{% blocktrans with qb=row.carry_over.absence_count context "registrar.carry_over" %}əvvəlki jurnal: {{ qb }} q/b{% endblocktrans %}</span>{% endif %}
             </span>
             <span class="sj-card__teacher">
                 <i class="fas fa-chalkboard-teacher" aria-hidden="true"></i>
@@ -192,6 +193,14 @@ Bu günün qeydləri də DƏRHAL görünür (sahib 2026-10-15). Azad fənlər (F
         </ul>
         {% endif %}
     </section>
+
+    {# ── Əvvəlki jurnaldan gələn qeydlər (sahib 2026-12-01): hər q/b / bal öz tarixi ilə ── #}
+    {% if d.carry_over %}
+    <section class="sj-panel sj-carry" aria-labelledby="sjCarryTitle" data-sj-carry>
+        <h3 class="sj-panel__title" id="sjCarryTitle">{% trans "ƏVVƏLKİ JURNALDAN GƏLƏN QEYDLƏR" context "registrar.carry_over" %}</h3>
+        {% include "registrar/partials/_carry_over_marks.html" with carry=d.carry_over carry_audience="student" %}
+    </section>
+    {% endif %}
 
     {# ── Dərs tarixçəsi ────────────────────────────────────────────────────── #}
     <section class="ems-tablewrap sj-history" aria-labelledby="sjHistoryTitle">

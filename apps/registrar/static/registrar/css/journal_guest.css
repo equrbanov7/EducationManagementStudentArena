@@ -271,6 +271,10 @@
     font-size: 10.5px; font-weight: 700; white-space: nowrap;
 }
 .jgs-carry .fas { font-size: 9.5px; }
+/* Sahib 2026-12-01: çip düymədir — klik tarixli siyahı dialoqunu açır. */
+button.jgs-carry { font-family: inherit; line-height: inherit; cursor: pointer; }
+button.jgs-carry:hover { background: var(--ems-neutral-200); border-color: var(--ems-neutral-300); }
+button.jgs-carry:focus-visible { outline: 2px solid var(--ems-primary-600); outline-offset: 2px; }
 .jgs-carry__num {
     padding-left: 6px; margin-left: 2px;
     border-left: 1px solid var(--ems-neutral-200);

@@ -123440,3 +123440,59 @@ msgstr "Uzmanlık: %%(names)s — «Ek alanlar» bölümünde seçildi"
 msgctxt "accounts.workload"
 msgid "Əlavə sahələr"
 msgstr "Ek alanlar"
+
+msgctxt "registrar.carry_over"
+msgid "Bu qeydlər siz əvvəlki jurnalda (%(group)s) olarkən yazılıb; qayıb saatları buraxılış həddinə daxildir."
+msgstr "Bu kayıtlar siz önceki defterdeyken (%(group)s) yazıldı; devamsızlık saatleri sınava giriş sınırına dahildir."
+
+msgctxt "registrar.carry_over"
+msgid "Bu qeydlər tələbə əvvəlki jurnalda (%(group)s) olarkən yazılıb; qayıb saatları buraxılış həddinə daxildir."
+msgstr "Bu kayıtlar öğrenci önceki defterdeyken (%(group)s) yazıldı; devamsızlık saatleri sınava giriş sınırına dahildir."
+
+msgctxt "registrar.carry_over"
+msgid "%(score)s bal"
+msgstr "%(score)s puan"
+
+msgctxt "registrar.carry_over"
+msgid "%(hours)s saat"
+msgstr "%(hours)s sa."
+
+msgctxt "registrar.carry_over"
+msgid "Əvvəlki jurnalda yazılmış qeyd yoxdur."
+msgstr "Önceki defterde yazılmış kayıt yok."
+
+msgctxt "registrar.carry_over"
+msgid "Cəmi: %(qb)s q/b · %(hours)s saat qayıb"
+msgstr "Toplam: %(qb)s devamsız · %(hours)s saat devamsızlık"
+
+msgctxt "registrar.carry_over"
+msgid "əvvəlki jurnalda giriş balı: %(score)s / %(cap)s"
+msgstr "önceki defterde giriş puanı: %(score)s / %(cap)s"
+
+msgctxt "registrar.carry_over"
+msgid "Bunlardan %(hours)s saat üzrlü sayılıb və həddə daxil deyil."
+msgstr "Bunların %(hours)s saati mazeretli sayıldı ve sınıra dahil değil."
+
+msgctxt "registrar.carry_over"
+msgid "Ballar bu jurnala köçürülmür — əvvəlki qeydiyyatda saxlanılır."
+msgstr "Puanlar bu deftere aktarılmaz — önceki kayıtta saklanır."
+
+msgctxt "registrar.carry_over"
+msgid "Əvvəlki jurnaldan gələn qeydlər"
+msgstr "Önceki defterden gelen kayıtlar"
+
+msgctxt "registrar.carry_over"
+msgid "Əvvəlki jurnaldan gələn qeydlər — tarixləri fənni açanda görünür"
+msgstr "Önceki defterden gelen kayıtlar — tarihler dersi açınca görünür"
+
+msgctxt "registrar.carry_over"
+msgid "əvvəlki jurnal: %(qb)s q/b"
+msgstr "önceki defter: %(qb)s devamsız"
+
+msgctxt "registrar.carry_over"
+msgid "ƏVVƏLKİ JURNALDAN GƏLƏN QEYDLƏR"
+msgstr "ÖNCEKİ DEFTERDEN GELEN KAYITLAR"
+
+msgctxt "registrar.carry_over"
+msgid "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
+msgstr "Önceki defterden gelen kayıtlar (%(qb)s devamsız)"

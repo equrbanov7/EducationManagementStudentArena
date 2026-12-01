@@ -271,7 +271,7 @@ def restore_source(*, target, by_user, reason=""):
 # ── Köçürülən iş (hədəf jurnalda görünür) ────────────────────────────────────
 
 
-def carry_over_map(target_ids, *, with_entry_score: bool = True) -> dict:
+def carry_over_map(target_ids, *, with_entry_score: bool = True, with_items: bool | None = None) -> dict:
     """``{hədəf_enrollment_id: xülasə}`` — birləşmədən gələn əvvəlki jurnal işi.
 
     SORĞU BÜDCƏSİ (ölçülmüş, 2026-08-31)
@@ -303,7 +303,15 @@ def carry_over_map(target_ids, *, with_entry_score: bool = True) -> dict:
     (:func:`carried_absence_hours`, hər işarə yazılışında çağırılır): bal
     hesablaması üçün lazım olan komponent/sxem sorğuları edilmir və nəticə
     sözlüyündə ``entry_score``/``entry_score_max`` açarları OLMUR.
+
+    ``with_items`` (defolt: ``with_entry_score`` ilə eyni — görünüş yolu) —
+    xülasəyə ``items`` siyahısı da düşür: HƏR köçürülmüş işarə tarixi, dərs növü,
+    saatı, statusu, balı və mənbə qrupu ilə, tarixə görə sıralı (sahib
+    2026-12-01, bax :mod:`carry_over_detail`). İşarələr onsuz da yaddaşdadır —
+    əlavə sorğu YOXDUR; sayğaclar dəyişmir.
     """
+    if with_items is None:
+        with_items = with_entry_score
     target_ids = [value for value in target_ids if value]
     if not target_ids:
         return {}
@@ -316,6 +324,8 @@ def carry_over_map(target_ids, *, with_entry_score: bool = True) -> dict:
     )
     if not predecessors:
         return {}
+    from .carry_over_detail import mark_item, sort_items
+
     marks_by_enrollment: dict = {}
     per_enrollment: dict = {}
     marks = LessonMark.objects.filter(enrollment_id__in=[row.pk for row in predecessors]).select_related("lesson")
@@ -348,7 +358,11 @@ def carry_over_map(target_ids, *, with_entry_score: bool = True) -> dict:
         }
         if with_entry_score:
             blank.update({"entry_score": 0, "entry_score_max": 0})
+        if with_items:
+            blank["items"] = []
         entry = result.setdefault(source.superseded_by_id, blank)
+        if with_items:
+            entry["items"].extend(mark_item(mark, source) for mark in marks_by_enrollment.get(source.pk, []))
         entry["absence_hours"] += effective_hours(bucket["hours"], credits.get(source.pk))
         entry["absence_credit_hours"] += min(bucket["hours"], credits.get(source.pk, 0))
         entry["absence_count"] += bucket["count"]
@@ -361,6 +375,9 @@ def carry_over_map(target_ids, *, with_entry_score: bool = True) -> dict:
         if group_name and group_name not in entry["groups"]:
             entry["groups"].append(group_name)
         entry["enrollment_ids"].append(str(source.pk))
+    if with_items:
+        for entry in result.values():
+            sort_items(entry["items"])
     return result
 
 

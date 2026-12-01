@@ -63,8 +63,10 @@ CASES = (
 STUDENT_FRAGMENT_BUDGET = {
     ("dashboard", ""): 22,
     ("profile-info", ""): 32,
-    ("my-journal", ""): 23,  # 2026-10-25: +1 sabit (xarici nəticənin tanınması nişanı)
-    ("my-journal", "&subject={enrollment}&period={period}"): 40,
+    # 2026-10-25: +1 sabit (xarici nəticənin tanınması nişanı); 2026-12-01: +1 sabit (əvvəlki jurnaldan
+    # gələn qeydlər — kart nişanı + detalda tarixli siyahı, bütün fənlər üçün TƏK toplu oxu).
+    ("my-journal", ""): 24,
+    ("my-journal", "&subject={enrollment}&period={period}"): 41,
     ("my-subjects", ""): 46,
     ("overall-academic", ""): 24,
     ("my-results", ""): 31,

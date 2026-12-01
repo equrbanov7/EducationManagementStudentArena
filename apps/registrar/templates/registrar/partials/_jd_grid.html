@@ -188,14 +188,16 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                                     ziyanı (qayıb) avtomatik köçürüb GÖSTƏRİR, xeyri (əvvəlki jurnalda qazanılmış
                                     giriş balı) isə nə köçürür, nə göstərirdi — həmin rəqəm yalnız təsdiq
                                     önbaxışında bir dəfə görünüb audit izinə düşürdü. İndi hər iki rəqəm
-                                    sətirdədir; bal yenə KÖÇÜRÜLMÜR, sadəcə müəllim onu görür.{% endcomment %}
-                                    <span class="jgs-carry"
+                                    sətirdədir; bal yenə KÖÇÜRÜLMÜR, sadəcə müəllim onu görür.
+                                    Sahib 2026-12-01: çip DÜYMƏDİR — klik HƏR köçürülmüş q/b / balı öz tarixi ilə
+                                    göstərən dialoqu açır (dialoqlar formadan sonra, aşağıda; ems_ui/overlay.js).{% endcomment %}
+                                    <button type="button" class="jgs-carry" data-ems-overlay-open="jgsCarry-{{ row.enrollment.id }}" aria-haspopup="dialog"
                                           title="{% blocktrans with group=row.carry_over.groups|join:', '|default:'—' marks=row.carry_over.marks hours=row.carry_over.absence_hours context 'registrar.guest_roster' %}Əvvəlki jurnaldan ({{ group }}) gətirilib: {{ marks }} işarə, {{ hours }} saat qayıb. Qayıb saatı buraxılış həddinə daxildir; ballar köçürülmür — əvvəlki qeydiyyatda saxlanılır.{% endblocktrans %} {% blocktrans with score=row.carry_over.entry_score cap=row.carry_over.entry_score_max context 'registrar.guest_roster' %}Əvvəlki jurnalda yığılmış giriş balı: {{ score }} / {{ cap }}. Bu bal bura köçürülmür — lazım bilinsə müəllim onu komponent və ya rəsmi düzəliş axını ilə özü yazır.{% endblocktrans %}">
                                         <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
                                         {% trans "əvvəlki jurnal" context "registrar.guest_roster" %}
                                         <span class="jgs-carry__num">{{ row.carry_over.absence_count }} q/b</span>
                                         <span class="jgs-carry__num jgs-carry__num--score">{% blocktrans with score=row.carry_over.entry_score context 'registrar.guest_roster' %}{{ score }} bal{% endblocktrans %}</span>
-                                    </span>
+                                    </button>
                                     {% endif %}
                                 </div>
                             </td>
@@ -331,6 +333,15 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
         </span>
     </div>
 </form>
+
+{% comment %}«Əvvəlki jurnal» dialoqları (sahib 2026-12-01) — formadan KƏNARDA, hər köçürülmüş sətir üçün bir
+(adətən 0–2). Açılış/bağlanış, fokus və Escape `ems_ui/overlay.js`-dədir; məzmun ortaq partial-dadır.{% endcomment %}
+{% for row in journal.rows %}{% if row.carry_over %}
+{% trans "Əvvəlki jurnaldan gələn qeydlər" context "registrar.carry_over" as carry_dialog_title %}
+{% with carry_eid=row.enrollment.id|stringformat:"s" %}{% with carry_dialog_id="jgsCarry-"|add:carry_eid %}
+{% include "partials/ems_ui/_dialog.html" with dialog_id=carry_dialog_id dialog_title=carry_dialog_title dialog_subtitle=row.student|journal_name dialog_body_include="registrar/partials/_carry_over_marks.html" dialog_foot_include="registrar/partials/_carry_over_dialog_foot.html" carry=row.carry_over %}
+{% endwith %}{% endwith %}
+{% endif %}{% endfor %}
 
 {% if not journal.lessons %}
 {% trans "Hələ dərs əlavə edilməyib" context "registrar.journal" as jd_empty_title %}

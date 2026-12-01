@@ -223,6 +223,10 @@ YENİ BÖLMƏNİN ASSET-İ (qısa qayda):
     <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/my_subjects.css' %}?v=20260912-1">
     <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/my_subjects_cards.css' %}?v=20260912-1">
     {% endif %}
+    {% comment %}«Əvvəlki jurnaldan gələn qeydlər» — tarixli siyahı (sahib 2026-12-01): «Fənlərim» kartı + jurnal detalı.{% endcomment %}
+    {% if 'my-subjects' in asset_sections or 'my-journal' in asset_sections %}
+    <link rel="stylesheet" href="{% static 'registrar/css/carry_over_marks.css' %}?v=20261201-carry">
+    {% endif %}
     {% if 'my-transcript' in asset_sections %}
     <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/transcript.css' %}?v=20260912-1">
     {% endif %}
