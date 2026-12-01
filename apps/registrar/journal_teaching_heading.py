@@ -202,7 +202,10 @@ class _Teacher:
 
 def _split_parts(offering, kinds, lessons):
     """Sahib 2026-11-12 (135 TSPX): seminar alt qruplara / lab qruplarına bölünürsə, başlıqda hər biri ayrıca
-    görünsün — «Seminar · 135TSPX-1 · 18 / 30», «Seminar · 135TSPX-2 · 14 / 30». Planlı saat bərabər bölünür."""
+    görünsün — «Seminar · 135TSPX-1 · 18 / 30», «Seminar · 135TSPX-2 · 14 / 30». Planlı saat bərabər bölünür.
+
+    MR-001015 (2026-12-01, 234 BİO az «Mikrobiologiya»): bölgüdən ƏVVƏL bütün qrupla keçirilmiş (alt qrupsuz) eyni
+    növ dərs hər alt qrupun tələbəsi üçün keçirilib — o, HƏR hissəyə sayılır (hissə = ortaq + öz). Cəmlər dəyişmir."""
     from . import lab_groups, seminar_groups
 
     today = timezone.localdate()
@@ -213,17 +216,22 @@ def _split_parts(offering, kinds, lessons):
             continue
         field, label = spec
         held: dict = {}
+        shared = 0
         for lesson in lessons:
-            number = getattr(lesson, field, None) if lesson.kind == row["kind"] else None
+            if lesson.kind != row["kind"]:
+                continue
+            hours = int(lesson.hours or 0) if lesson.date is None or lesson.date <= today else 0
+            number = getattr(lesson, field, None)
             if number:
-                hours = int(lesson.hours or 0) if lesson.date is None or lesson.date <= today else 0
                 held[number] = held.get(number, 0) + hours
+            elif not getattr(lesson, "lab_group", None) and not getattr(lesson, "seminar_group", None):
+                shared += hours  # bütün qrupla keçirilib (``lab_groups.per_student_hours`` ilə eyni «ortaq» tərifi)
         if len(held) < 2:
             continue
         planned = row.get("planned")
         share = int(planned) // len(held) if planned else None
         row["parts"] = [
-            {"label": label(number, offering), "held": hours, "planned": share}
+            {"label": label(number, offering), "held": shared + hours, "planned": share}
             for number, hours in sorted(held.items())
         ]
 
