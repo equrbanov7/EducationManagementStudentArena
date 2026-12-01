@@ -160,7 +160,9 @@
     color: var(--ems-neutral-500);
 }
 
-.svi-sr-only {
+/* `.svi-newtab-hint` — «Doldur» düyməsində «(yeni tabda açılır)» ekran oxuyucusu ipucu (2026-12-02). */
+.svi-sr-only,
+.svi-newtab-hint {
     position: absolute;
     width: 1px;
     height: 1px;

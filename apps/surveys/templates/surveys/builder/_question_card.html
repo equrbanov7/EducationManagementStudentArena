@@ -99,8 +99,8 @@ nəzərə almır). Kilidli sualda struktur sahələri `disabled`-dir.{% endcomme
             <fieldset class="svb-kindbox" data-svb-kinds="nps">
                 <legend class="svb-picker__label">{% trans "Şkalanın uc etiketləri (0 və 10)" context "surveys.builder" %}</legend>
                 <div class="svb-row">
-                    <input class="svc-input" type="text" name="anchor_0" maxlength="80" value="{{ row.anchors.0 }}" aria-label="0" placeholder="{% trans 'Heç ehtimal etmirəm' context 'surveys.respond' %}">
-                    <input class="svc-input" type="text" name="anchor_1" maxlength="80" value="{{ row.anchors.1 }}" aria-label="10" placeholder="{% trans 'Mütləq' context 'surveys.respond' %}">
+                    <input class="svc-input" type="text" name="anchor_0" maxlength="80" value="{{ row.anchors.0 }}" aria-label="0" placeholder="{% trans 'Ən aşağı' context 'surveys.respond' %}">
+                    <input class="svc-input" type="text" name="anchor_1" maxlength="80" value="{{ row.anchors.1 }}" aria-label="10" placeholder="{% trans 'Ən yüksək' context 'surveys.respond' %}">
                 </div>
             </fieldset>
             <div class="svb-actions">
