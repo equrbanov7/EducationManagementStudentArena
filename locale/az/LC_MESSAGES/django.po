@@ -123607,6 +123607,40 @@ msgctxt "registrar.carry_over"
 msgid "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
 msgstr "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
 
+msgctxt "surveys.notice"
+msgid "Sizin üçün doldurulmalı sorğu var"
+msgstr "Sizin üçün doldurulmalı sorğu var"
+
+msgctxt "surveys.notice"
+msgid "Sizin üçün doldurulmalı məcburi sorğu var"
+msgstr "Sizin üçün doldurulmalı məcburi sorğu var"
+
+#, python-format
+msgctxt "surveys.notice"
+msgid "Son gün: %(day)s."
+msgstr "Son gün: %(day)s."
+
+msgctxt "surveys.notice"
+msgid "Doldurmaq bir neçə dəqiqə çəkir."
+msgstr "Doldurmaq bir neçə dəqiqə çəkir."
+
+#, python-format
+msgctxt "surveys.notice"
+msgid "Gözləyən digər sorğular: %(n)s"
+msgstr "Gözləyən digər sorğular: %(n)s"
+
+msgctxt "surveys.notice"
+msgid "Sorğunu doldur"
+msgstr "Sorğunu doldur"
+
+msgctxt "surveys.notice"
+msgid "Sonra"
+msgstr "Sonra"
+
+msgctxt "surveys.notice"
+msgid "Müəllimin tədrisinin qiymətləndirilməsi"
+msgstr "Müəllimin tədrisinin qiymətləndirilməsi"
+
 msgctxt "surveys.respond"
 msgid "Ən aşağı"
 msgstr "Ən aşağı"

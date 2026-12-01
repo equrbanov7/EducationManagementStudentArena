@@ -123502,6 +123502,40 @@ msgctxt "registrar.carry_over"
 msgid "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
 msgstr "Önceki defterden gelen kayıtlar (%(qb)s devamsız)"
 
+msgctxt "surveys.notice"
+msgid "Sizin üçün doldurulmalı sorğu var"
+msgstr "Doldurmanız gereken bir anket var"
+
+msgctxt "surveys.notice"
+msgid "Sizin üçün doldurulmalı məcburi sorğu var"
+msgstr "Doldurmanız gereken zorunlu bir anket var"
+
+#, python-format
+msgctxt "surveys.notice"
+msgid "Son gün: %(day)s."
+msgstr "Son tarih: %(day)s."
+
+msgctxt "surveys.notice"
+msgid "Doldurmaq bir neçə dəqiqə çəkir."
+msgstr "Doldurmak birkaç dakika sürer."
+
+#, python-format
+msgctxt "surveys.notice"
+msgid "Gözləyən digər sorğular: %(n)s"
+msgstr "Bekleyen diğer anketler: %(n)s"
+
+msgctxt "surveys.notice"
+msgid "Sorğunu doldur"
+msgstr "Anketi doldur"
+
+msgctxt "surveys.notice"
+msgid "Sonra"
+msgstr "Daha sonra"
+
+msgctxt "surveys.notice"
+msgid "Müəllimin tədrisinin qiymətləndirilməsi"
+msgstr "Öğretimin değerlendirilmesi"
+
 msgctxt "surveys.respond"
 msgid "Ən aşağı"
 msgstr "En düşük"

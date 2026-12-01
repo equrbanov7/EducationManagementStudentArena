@@ -125965,6 +125965,40 @@ msgctxt "registrar.carry_over"
 msgid "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
 msgstr "Einträge aus dem früheren Journal (%(qb)s abwesend)"
 
+msgctxt "surveys.notice"
+msgid "Sizin üçün doldurulmalı sorğu var"
+msgstr "Sie haben eine Umfrage auszufüllen"
+
+msgctxt "surveys.notice"
+msgid "Sizin üçün doldurulmalı məcburi sorğu var"
+msgstr "Sie haben eine Pflichtumfrage auszufüllen"
+
+#, python-format
+msgctxt "surveys.notice"
+msgid "Son gün: %(day)s."
+msgstr "Frist: %(day)s."
+
+msgctxt "surveys.notice"
+msgid "Doldurmaq bir neçə dəqiqə çəkir."
+msgstr "Das Ausfüllen dauert nur wenige Minuten."
+
+#, python-format
+msgctxt "surveys.notice"
+msgid "Gözləyən digər sorğular: %(n)s"
+msgstr "Weitere offene Umfragen: %(n)s"
+
+msgctxt "surveys.notice"
+msgid "Sorğunu doldur"
+msgstr "Umfrage ausfüllen"
+
+msgctxt "surveys.notice"
+msgid "Sonra"
+msgstr "Später"
+
+msgctxt "surveys.notice"
+msgid "Müəllimin tədrisinin qiymətləndirilməsi"
+msgstr "Bewertung der Lehre"
+
 msgctxt "surveys.respond"
 msgid "Ən aşağı"
 msgstr "Am niedrigsten"
