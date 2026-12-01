@@ -8,7 +8,8 @@ respondentlər yalnız idarəçiyə. Zolaqlar `<progress>` elementidir (inline s
     <p>{% trans "Müəllim qiymətləndirməsinin nəticələri (müəllim reytinqi, kafedra/fakültə bölgüsü, dinamika) «Sorğu nəticələri» bölməsindədir." context "surveys.builder" %} <a class="svb-link" href="{{ res.results_url }}">{% trans "Nəticələrə keç" context "surveys.builder" %}</a></p>
 </div>
 {% elif res.state == "draft" %}
-<p class="svc-empty">{% trans "Sorğu hələ dərc olunmayıb — nəticə yoxdur." context "surveys.builder" %}</p>
+{% trans "Sorğu hələ dərc olunmayıb — nəticə yoxdur." context "surveys.builder" as svq_empty %}
+{% include "partials/ems_ui/_empty.html" with state_title=svq_empty state_icon="fa-chart-column" %}
 {% else %}
 {% with part=res.participation %}
 <section class="svb-card" aria-labelledby="svb-part-title">

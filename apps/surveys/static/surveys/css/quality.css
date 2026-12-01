@@ -1,0 +1,339 @@
+/* =========================================================================
+   «Keyfiyyətə nəzarət» bölmələri — vahid görünüş qatı (sahib 2026-12-02).
+   «Sorğu qurucusu» (siyahı + redaktor) və «Sorğu kampaniyaları» panellərinin kökündə `.svq`
+   sinfi var; bu fayl survey_cabinet.css + builder*.css-in ÜSTÜNDƏN yalnız həmin panellərə
+   tətbiq olunur (respondent «Sorğular» siyahısına toxunmur). Davranış dəyişmir.
+
+   Tərkib: izah lenti, yeni-element paneli, seqment filtr, kartlar (status zolağı, çiplər, meta
+   şəbəkəsi, əməl zolağı), status çipləri, redaktor başlığı + tab-lar, sual kartları və
+   «Redaktə et» açılanı, bildirişlər, boş vəziyyətlər, mobil. Rənglər yalnız --ems-* tokenləri.
+   ========================================================================= */
+
+.svq {
+    gap: var(--ems-sp-6, 16px);
+}
+
+/* ── İzah lenti ───────────────────────────────────────────────────────── */
+.svq-help {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ems-sp-4, 10px);
+    padding: var(--ems-sp-5, 12px) var(--ems-sp-6, 16px);
+    border: 1px solid var(--ems-primary-100);
+    border-radius: var(--ems-r-xl, 12px);
+    background: var(--ems-primary-50);
+}
+
+.svq-help__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-bg);
+    color: var(--ems-primary-600);
+    font-size: 14px;
+}
+
+.svq-help__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-2, 6px);
+    min-width: 0;
+}
+
+.svq-help .svc-intro {
+    align-self: center;
+    color: var(--ems-neutral-700);
+    font-size: var(--ems-fs-base, 13px);
+    line-height: 1.6;
+    text-wrap: pretty;
+}
+
+.svq-help__link {
+    color: var(--ems-neutral-600);
+}
+
+/* ── «Yeni …» paneli ──────────────────────────────────────────────────── */
+.svq .svq-new {
+    padding: var(--ems-sp-5, 12px) var(--ems-sp-6, 16px);
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-2xl, 16px);
+    background: var(--ems-bg);
+    box-shadow: var(--ems-sh-card);
+}
+
+/* ── Düymələr: eyni hündürlük, ikon aralığı, sakit hover ──────────────── */
+.svq .svc-btn {
+    transition:
+        background-color 0.12s ease,
+        border-color 0.12s ease,
+        color 0.12s ease;
+}
+
+.svq .svc-btn--ghost:hover {
+    border-color: var(--ems-primary-300, var(--ems-neutral-400));
+    background: var(--ems-primary-50);
+    color: var(--ems-primary-800);
+}
+
+.svq .svc-btn--ghost:focus,
+.svq .svc-btn--primary:focus {
+    text-decoration: none;
+}
+
+.svq .svc-btn i {
+    font-size: 12px;
+}
+
+/* ── Seqment filtr (status) ───────────────────────────────────────────── */
+.svq .svq-seg {
+    flex-wrap: nowrap;
+    gap: 2px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 3px;
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-bg-subtle);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.svq .svq-seg::-webkit-scrollbar {
+    display: none;
+}
+
+.svq .svq-seg .svb-filter {
+    flex: none;
+    min-height: 32px;
+    padding: 0 var(--ems-sp-5, 12px);
+    border-color: transparent;
+    background: transparent;
+    color: var(--ems-neutral-600);
+}
+
+.svq .svq-seg .svb-filter:hover {
+    border-color: transparent;
+    color: var(--ems-text);
+}
+
+.svq .svq-seg .svb-filter.is-active {
+    border-color: var(--ems-border);
+    background: var(--ems-bg);
+    color: var(--ems-primary-700);
+    box-shadow: var(--ems-sh-card);
+}
+
+/* ── Kartlar ──────────────────────────────────────────────────────────── */
+.svq .svq-card {
+    position: relative;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: var(--ems-sp-5, 12px);
+    padding: var(--ems-sp-6, 16px) var(--ems-sp-6, 16px) var(--ems-sp-5, 12px) 20px;
+    overflow: hidden;
+}
+
+/* Sol status zolağı — rəng yalnız köməkçi siqnaldır, status çipdə mətnlə yazılır. */
+.svq .svq-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--ems-neutral-300);
+}
+
+.svq .svq-card--published::before,
+.svq .svq-card--open::before {
+    background: var(--ems-success);
+}
+
+.svq .svq-card--scheduled::before {
+    background: var(--ems-primary-500);
+}
+
+.svq .svq-card--draft::before {
+    background: var(--ems-warning-bd);
+}
+
+.svq .svq-card--archived::before {
+    background: var(--ems-neutral-200, var(--ems-border));
+}
+
+.svq-card__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-3, 8px);
+    min-width: 0;
+}
+
+.svq .svq-card__title {
+    font-size: var(--ems-fs-lg, 15px);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.svq .svq-card__title .svb-card__link:hover {
+    color: var(--ems-primary-700);
+}
+
+.svq-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ems-sp-2, 6px);
+}
+
+/* Meta şəbəkəsi — eyni sütun eni, sakit fon. */
+.svq .svq-meta {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--ems-sp-4, 10px) var(--ems-sp-6, 16px);
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
+    border-radius: var(--ems-r-xl, 12px);
+    background: var(--ems-bg-subtle);
+}
+
+.svq .svq-meta > div {
+    min-width: 0;
+}
+
+.svq .svq-meta dd {
+    overflow-wrap: anywhere;
+}
+
+.svq .svq-card__foot {
+    align-items: center;
+    padding-top: var(--ems-sp-4, 10px);
+    border-top: 1px solid var(--ems-border);
+}
+
+.svq .svq-card__foot .svc-btn {
+    min-height: 36px;
+}
+
+/* Kampaniya kartının ayar forması — kartın içində ayrıca sakit panel. */
+.svq .svq-inset {
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
+    border: 1px dashed var(--ems-neutral-300);
+    border-radius: var(--ems-r-xl, 12px);
+}
+
+/* ── Çiplər ───────────────────────────────────────────────────────────── */
+.svq .svc-chip {
+    gap: 5px;
+    border: 1px solid transparent;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.svq .svc-chip i {
+    font-size: 11px;
+}
+
+.svq .svc-chip--muted {
+    border-color: var(--ems-border);
+    background: var(--ems-bg);
+    color: var(--ems-neutral-600);
+}
+
+.svq .svc-chip--warn {
+    border-color: var(--ems-warning-bd);
+    background: var(--ems-warning-bg);
+    color: var(--ems-warning-800);
+}
+
+.svq .svc-chip--danger {
+    border-color: var(--ems-danger-bd);
+    background: var(--ems-danger-bg);
+    color: var(--ems-danger-strong);
+}
+
+/* Status çipləri: nöqtə + rəng (Açıq — yaşıl, Planlaşdırılıb — mavi, Qaralama — kəhrəba,
+   Bağlı — boz, Arxivdə — solğun). */
+.svq .svq-status::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.svq .svc-chip--published,
+.svq .svc-chip--open {
+    border-color: var(--ems-success-bd);
+    background: var(--ems-success-bg);
+    color: var(--ems-success-700);
+}
+
+.svq .svc-chip--scheduled {
+    border-color: var(--ems-primary-200);
+    background: var(--ems-primary-50);
+    color: var(--ems-primary-800);
+}
+
+.svq .svc-chip--draft {
+    border-color: var(--ems-warning-bd);
+    background: var(--ems-warning-bg);
+    color: var(--ems-warning-800);
+}
+
+.svq .svc-chip--closed {
+    border-color: var(--ems-neutral-300);
+    background: var(--ems-neutral-100);
+    color: var(--ems-neutral-700);
+}
+
+.svq .svc-chip--archived {
+    border-color: var(--ems-neutral-300);
+    border-style: dashed;
+    background: var(--ems-bg);
+    color: var(--ems-neutral-600);
+}
+
+/* ── Boş vəziyyət ─────────────────────────────────────────────────────── */
+.svq .ems-state {
+    border: 1px dashed var(--ems-neutral-300);
+    border-radius: var(--ems-r-2xl, 16px);
+    background: var(--ems-bg);
+}
+
+.svq .ems-state__title {
+    max-width: 52ch;
+    font-size: var(--ems-fs-md, 14px);
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--ems-neutral-700);
+}
+
+/* ── Mobil ────────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+    .svq-help {
+        padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
+    }
+
+    .svq .svq-new > .svc-field,
+    .svq .svq-new > .svc-btn,
+    .svq .svq-inset > .svc-field,
+    .svq .svq-inset > .svc-btn {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+    .svq .svq-card {
+        padding: var(--ems-sp-5, 12px) var(--ems-sp-5, 12px) var(--ems-sp-4, 10px) 16px;
+    }
+
+    .svq .svq-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .svq .svq-card__foot .svc-btn,
+    .svq .svq-card__foot form,
+    .svq .svq-card__foot form .svc-btn {
+        flex: 1 1 auto;
+    }
+}
