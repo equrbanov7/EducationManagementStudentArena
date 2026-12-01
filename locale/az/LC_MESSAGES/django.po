@@ -123626,3 +123626,32 @@ msgstr "(yeni pəncərədə açılır)"
 msgctxt "announcements.popup"
 msgid "Bu elan məcburidir: aşağıdakı düymə ilə keçid etdikdə və ya «Elanı oxudum və tanış oldum» qeyd edib təsdiqlədikdə tanışlığınız qeydə alınır."
 msgstr "Bu elan məcburidir: aşağıdakı düymə ilə keçid etdikdə və ya «Elanı oxudum və tanış oldum» qeyd edib təsdiqlədikdə tanışlığınız qeydə alınır."
+
+msgctxt "surveys.respond"
+msgid "Ən aşağı"
+msgstr "Ən aşağı"
+
+msgctxt "surveys.respond"
+msgid "Ən yüksək"
+msgstr "Ən yüksək"
+
+msgctxt "surveys.respond"
+msgid "Sorğu haqqında"
+msgstr "Sorğu haqqında"
+
+msgctxt "surveys.respond"
+msgid "Könüllü"
+msgstr "Könüllü"
+
+#, python-format
+msgctxt "surveys.respond"
+msgid "Sual sayı: %(n)s"
+msgstr "Sual sayı: %(n)s"
+
+msgctxt "surveys.respond"
+msgid "işarəli suallar məcburidir"
+msgstr "işarəli suallar məcburidir"
+
+msgctxt "surveys.inbox"
+msgid "(yeni tabda açılır)"
+msgstr "(yeni tabda açılır)"
