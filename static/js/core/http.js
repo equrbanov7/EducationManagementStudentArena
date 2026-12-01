@@ -6,7 +6,8 @@
  *
  * Verir: CSRF başlığı (unsafe metodlarda avtomatik), X-Requested-With,
  * JSON body (options.data) + JSON parse, same-origin credentials,
- * normallaşdırılmış xəta (error.status / error.payload), AbortSignal dəstəyi.
+ * normallaşdırılmış xəta (error.status / error.payload), AbortSignal və keepalive
+ * (`options.keepalive: true` — səhifə tərk edilərkən də göndərilir) dəstəyi.
  *
  * İstifadə:
  *   EMSCore.fetchJSON(url)                              // GET
@@ -68,6 +69,8 @@
                 body: body,
                 credentials: "same-origin",
                 signal: options.signal,
+                // Səhifə tərk edilərkən də çatmalı sorğular (məs. elan popup-unda «keçid = təsdiq»).
+                keepalive: options.keepalive === true,
             })
             .then(function (response) {
                 return response.text().then(function (text) {

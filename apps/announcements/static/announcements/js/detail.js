@@ -1,7 +1,8 @@
 /* «Elanlar» detalı — «oxundu» qəbzi, son tarix geri sayımı, «Müraciət et», məcburi elanın təsdiqi.
  *
  * AJAX-safe: `EMSReady` (hər bölmə swap-ından sonra) yalnız hələ işlənməmiş detal kartını
- * götürür (`data-ann-read-sent`); düymələr `EMSDelegate` ilə. Mətnlər data-atributlardan
+ * götürür (`data-ann-read-sent`); düymələr `EMSDelegate` ilə. Məcburi elanda «Müraciət et» keçidinə
+ * klik həm də oxu təsdiqidir (sahib 2026-12-02). Mətnlər data-atributlardan
  * gəlir (i18n serverdə). CSRF `EMSCore.fetchJSON` tərəfindən avtomatik qoyulur.
  */
 (function () {
@@ -84,12 +85,49 @@
         if (opened) {
             try { opened.opener = null; } catch (e) { /* ignore */ }
         }
+        // Sahib 2026-12-02: keçidə keçmək məcburi elanın oxu təsdiqi sayılır (popup-dakı kimi).
+        var ackSection = document.querySelector("[data-ann-ack]:not(.ann-ack--done)");
+        if (ackSection) { acknowledge(ackSection); }
         window.EMSCore.fetchJSON(section.getAttribute("data-apply-url"), { method: "POST", data: {} })
             .then(function () {
                 if (!opened) { window.location.href = href; }
             })
             .catch(function (error) { setResult(section, errorText(section, error), true); });
     });
+
+    function ackResult(section, text, isError) {
+        var result = section.querySelector("[data-ann-ack-result]");
+        if (!result) { return; }
+        result.textContent = text;
+        result.classList.toggle("is-error", Boolean(isError));
+        result.hidden = false;
+    }
+
+    /* Məcburi elanın təsdiqi — POST {confirm: true}; serverdə idempotentdir (ilk təsdiq vaxtı qalır). */
+    function acknowledge(section) {
+        if (!section || section.hasAttribute("aria-busy") || !window.EMSCore) { return Promise.resolve(); }
+        section.setAttribute("aria-busy", "true");
+        var button = section.querySelector("[data-ann-ack-submit]");
+        var box = section.querySelector("[data-ann-ack-check]");
+        if (button) { button.disabled = true; button.setAttribute("aria-busy", "true"); }
+        return window.EMSCore.fetchJSON(section.getAttribute("data-ack-url"), { method: "POST", data: { confirm: true } })
+            .then(function (payload) {
+                var controls = section.querySelector("[data-ann-ack-controls]");
+                if (controls) { controls.hidden = true; }
+                section.classList.add("ann-ack--done");
+                var label = payload && payload.acknowledged_label ? ": " + payload.acknowledged_label : "";
+                ackResult(section, (section.getAttribute("data-msg-done") || "") + label, false);
+                if (payload && payload.newly_read) { decrementBadge(); }
+            })
+            .catch(function (error) {
+                ackResult(section, errorText(section, error), true);
+                if (button) { button.disabled = !(box && box.checked); }
+            })
+            .then(function () {
+                section.removeAttribute("aria-busy");
+                if (button) { button.removeAttribute("aria-busy"); }
+            });
+    }
 
     /* Məcburi elan: checkbox işarələnməyincə «Təsdiq edirəm» deaktivdir; POST {confirm: true}. */
     window.EMSDelegate.on("change", "[data-ann-ack] [data-ann-ack-check]", function (event, box) {
@@ -102,34 +140,8 @@
         event.preventDefault();
         var section = button.closest("[data-ann-ack]");
         var box = section && section.querySelector("[data-ann-ack-check]");
-        if (!section || !box || !box.checked || button.disabled || !window.EMSCore) { return; }
-        button.disabled = true;
-        button.setAttribute("aria-busy", "true");
-        var result = section.querySelector("[data-ann-ack-result]");
-        window.EMSCore.fetchJSON(section.getAttribute("data-ack-url"), { method: "POST", data: { confirm: true } })
-            .then(function (payload) {
-                var controls = section.querySelector("[data-ann-ack-controls]");
-                if (controls) { controls.hidden = true; }
-                section.classList.add("ann-ack--done");
-                if (result) {
-                    var label = payload && payload.acknowledged_label ? ": " + payload.acknowledged_label : "";
-                    result.textContent = (section.getAttribute("data-msg-done") || "") + label;
-                    result.classList.remove("is-error");
-                    result.hidden = false;
-                }
-                if (payload && payload.newly_read) { decrementBadge(); }
-            })
-            .catch(function (error) {
-                var payload = error && error.payload;
-                var errors = payload && payload.errors && payload.errors.__all__;
-                if (result) {
-                    result.textContent = (errors && errors[0]) || section.getAttribute("data-msg-error") || "Error";
-                    result.classList.add("is-error");
-                    result.hidden = false;
-                }
-                button.disabled = !box.checked;
-            })
-            .then(function () { button.removeAttribute("aria-busy"); });
+        if (!section || !box || !box.checked || button.disabled) { return; }
+        acknowledge(section);
     });
 
     function hoursLeft() {

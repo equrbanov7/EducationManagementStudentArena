@@ -124551,3 +124551,23 @@ msgstr "ОТМЕТКИ ИЗ ПРЕЖНЕГО ЖУРНАЛА"
 msgctxt "registrar.carry_over"
 msgid "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
 msgstr "Отметки из прежнего журнала (%(qb)s н/б)"
+
+msgctxt "announcements.popup"
+msgid "Müraciət et"
+msgstr "Подать заявку"
+
+msgctxt "announcements.popup"
+msgid "Sənədlər"
+msgstr "Документы"
+
+msgctxt "announcements.popup"
+msgid "Keçid yeni pəncərədə açılacaq."
+msgstr "Ссылка откроется в новом окне."
+
+msgctxt "announcements.popup"
+msgid "(yeni pəncərədə açılır)"
+msgstr "(открывается в новом окне)"
+
+msgctxt "announcements.popup"
+msgid "Bu elan məcburidir: aşağıdakı düymə ilə keçid etdikdə və ya «Elanı oxudum və tanış oldum» qeyd edib təsdiqlədikdə tanışlığınız qeydə alınır."
+msgstr "Это обязательное объявление: ознакомление фиксируется, когда вы переходите по ссылке кнопкой ниже или отмечаете «Я прочитал(а) объявление и ознакомлен(а)» и подтверждаете."
