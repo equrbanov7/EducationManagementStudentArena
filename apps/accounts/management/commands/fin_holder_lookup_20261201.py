@@ -1,56 +1,46 @@
-"""``fin_holder_lookup_20261201`` — FİN-i hansı hesab daşıyır (YALNIZ OXU, MR-001036, 2026-12-01).
+"""``fin_holder_lookup_20261201`` — istifadəçinin eyni adlı DİGƏR hesabları (YALNIZ OXU, MR-001036, 2026-12-01).
 
 Hal: müəllim profil tamamlama ekranında FİN-ini yaza bilmir — «Bu FİN kod başqa hesabda qeydə alınıb»
 (``services.profile_completion._fin_taken``: ``UserProfile.fin`` DƏQİQ bərabərdir, öz hesabı xaric). RİM axtarışı
 təşkilat üzvlükləri ilə məhdud olduğundan daşıyıcı hesab görünmür (üzvlüksüz / başqa təşkilat / silinmiş profil).
 
-FİN heç yerdə (workflow girişi, log, kod) açıq görünməsin deyə əmr FİN-in özünü yox, onun SHA-256-sını alır:
+Repo açıqdır — workflow girişi və job logu hamıya görünür. Ona görə əmr FİN-i (və ya onun hash-ini) qəbul ETMİR:
+giriş yalnız hədəf istifadəçinin id-sidir (``--for-user``). Əmr BÜTÜN istifadəçiləri (üzvlük / təşkilat / silinmə
+vəziyyətindən asılı olmayaraq, RLS bypass) ad + soyad üzrə DÖZÜMLÜ müqayisə ilə yoxlayır və eyni adlı digər
+hesabları çap edir:
 
-    sha256( normalize_fin(FİN).encode("utf-8") ).hexdigest()       # kiçik hərfli 64 hex
+* müqayisə açarı = ``core.person_names.name_key`` (HTML varlıqları, böyük/kiçik, İ/ı, diakritika: ö→o, ü→u, ğ→g,
+  ş→s, ç→c) + ``ə→e`` (həmçinin ``ə→a`` variantı — ``shared_fin.same_person`` qaydası, «Mənsurə» = «Mansura»);
+  həm ad, həm soyad dolu və uyğun olmalıdır;
+* hər namizəd üçün YALNIZ id və vəziyyət çap olunur — istifadəçi adı, ad-soyad, e-poçt, FİN YOX::
 
-``core.validators.normalize_fin`` = Unicode NFKC → BÜTÜN boşluq simvolları silinir (kənar və daxili) → ``upper()``.
-Profil tamamlama (``profile_completion.clean_fin``) və RİM FİN-i məhz bu formada yazır, yəni düzgün 7 simvollu FİN
-üçün hash sadəcə böyük hərfli FİN-in hash-idir::
+    fin_holder: user_id=… has_fin=true|false fin_equal_to_target=true|false|na is_active=… is_deleted=…
+                access_state=… fin_shared_with=… families=… profile_org=… orgs=<slug-lar> last_login=… date_joined=…
+    fin_holder: target_has_fin=true|false candidates=N
 
-    printf '%s' '5ABC12D' | shasum -a 256        # sonda yeni sətir YOXDUR
-
-Əmr bütün dolu ``UserProfile.fin`` sətirlərini eyni qayda ilə normallaşdırıb hash-ləyir (RLS bypass, heç nə
-yazmır — tranzaksiya sonda geri qaytarılır) və YALNIZ uyğun gələnləri çap edir::
-
-    fin_holder: user_id=… username=… is_active=… is_deleted=… access_state=… fin_shared_with=… families=…
-                profile_org=… orgs=… memberships_inactive=N last_login=YYYY-MM-DD date_joined=YYYY-MM-DD same_name_as=…
-    fin_holder: matches=N scanned=N compare_missing=N
-
-FİN, ad-soyad, e-poçt çap olunmur. ``--compare-users 11598,5045`` — daşıyıcı hesab həmin id-lərlə
-``shared_fin.same_person`` (ad + soyad, diakritiksiz) üzrə eynidirsə ``same_name_as``-da göstərilir.
+``fin_equal_to_target`` namizədin FİN-ini hədəfin FİN-i ilə (``normalize_fin`` sonrası) yalnız hədəfin FİN-i varsa
+müqayisə edir, əks halda ``na``. Heç nə yazılmır — tranzaksiya sonda geri qaytarılır.
 """
 
 from __future__ import annotations
 
-import hashlib
 import re
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
+from core.person_names import name_key
 from core.rls import bypass_rls
 from core.rls_pooling import rls_worker_atomic
 from core.validators import normalize_fin
 
 from ... import profile_completion as policy
 from ...models import UserProfile
-from ...shared_fin import same_person
 
 PREFIX = "fin_holder:"
-HASH_RE = re.compile(r"^[0-9a-f]{64}$")
-IDS_RE = re.compile(r"^[0-9]{1,9}(,[0-9]{1,9}){0,9}$")
-_UNSAFE = re.compile(r"[^A-Za-z0-9._-]")
-
-
-def fin_sha256(value) -> str:
-    """FİN-in hash-i — saxlanan/yazılan dəyərlə EYNİ normallaşdırma (``normalize_fin``)."""
-    return hashlib.sha256(normalize_fin(value).encode("utf-8")).hexdigest()
+ID_RE = re.compile(r"^[0-9]{1,9}$")
+_UNSAFE = re.compile(r"[^a-z0-9_-]")
 
 
 def failure_code(exc: Exception) -> str:
@@ -58,8 +48,18 @@ def failure_code(exc: Exception) -> str:
     return f"fin_holder_failed_{slug}"[:120]
 
 
-def _safe(text) -> str:
-    return _UNSAFE.sub("_", str(text or "")) or "none"
+def tolerant_keys(text) -> frozenset:
+    """Ad hissəsinin dözümlü açarları: ``name_key`` + ``ə→e`` (və ``ə→a``) — «Mənsurə» = «Mensure» = «Mansura»."""
+    base = name_key(text)
+    return frozenset({base.replace("ə", "e"), base.replace("ə", "a")}) - {""}
+
+
+def tolerant_same_person(first_a, last_a, first_b, last_b) -> bool:
+    return bool(tolerant_keys(first_a) & tolerant_keys(first_b)) and bool(tolerant_keys(last_a) & tolerant_keys(last_b))
+
+
+def _slug(text) -> str:
+    return _UNSAFE.sub("_", str(text or "").lower()) or "none"
 
 
 def _day(value) -> str:
@@ -70,89 +70,81 @@ def _flag(value) -> str:
     return "true" if value else "false"
 
 
-def _ids(raw: str) -> list:
-    raw = str(raw or "").replace(" ", "")
-    if not raw:
-        return []
-    if not IDS_RE.match(raw):
-        raise CommandError("fin_holder_compare_users_invalid")
-    return list(dict.fromkeys(int(part) for part in raw.split(",")))
-
-
-def _membership_facts(user) -> tuple[str, str, int]:
-    """(families, orgs, inactive_count) — bütün təşkilatlar üzrə üzvlüklər."""
-    families, orgs, inactive = set(), set(), 0
-    for membership in user.memberships.select_related("role", "organization").order_by("pk"):
-        if not membership.is_active:
-            inactive += 1
-            continue
+def _membership_facts(user) -> tuple[str, str]:
+    """(families, orgs) — bütün təşkilatlar üzrə AKTİV üzvlüklər."""
+    families, orgs = set(), set()
+    for membership in user.memberships.filter(is_active=True).select_related("role", "organization"):
         family = policy.role_family([membership])
         if family:
             families.add(family)
         slug = getattr(membership.organization, "slug", "")
         if slug:
-            orgs.add(_safe(slug))
-    return "|".join(sorted(families)) or "none", ",".join(sorted(orgs)) or "none", inactive
+            orgs.add(_slug(slug))
+    return "|".join(sorted(families)) or "none", ",".join(sorted(orgs)) or "none"
 
 
-def holder_lines(target_hash: str, compare_ids: list) -> list:
-    """Uyğun profillər üçün çap sətirləri + yekun say sətri (FİN / ad / e-poçt YOXDUR)."""
+def candidate_lines(target_id: int) -> list:
+    """Hədəfin eyni adlı digər hesabları üçün çap sətirləri + yekun sətir (ad / istifadəçi adı / FİN YOXDUR)."""
     user_model = get_user_model()
-    compare = {user.pk: user for user in user_model.objects.filter(pk__in=compare_ids)}
-    scanned, matched = 0, []
-    rows = UserProfile.objects.exclude(fin__isnull=True).exclude(fin="").values_list("pk", "fin").order_by("pk")
-    for profile_pk, fin in rows.iterator(chunk_size=2000):
-        scanned += 1
-        if fin_sha256(fin) == target_hash:
-            matched.append(profile_pk)
+    target = user_model.objects.filter(pk=target_id).first()
+    if target is None:
+        raise CommandError("fin_holder_target_unknown")
+    if not (tolerant_keys(target.first_name) and tolerant_keys(target.last_name)):
+        raise CommandError("fin_holder_target_name_empty")
+    target_profile = UserProfile.objects.filter(user_id=target.pk).first()
+    target_fin = normalize_fin(getattr(target_profile, "fin", "") or "")
 
+    matched = [
+        pk
+        for pk, first, last in user_model.objects.exclude(pk=target.pk)
+        .values_list("pk", "first_name", "last_name")
+        .order_by("pk")
+        .iterator(chunk_size=2000)
+        if tolerant_same_person(target.first_name, target.last_name, first, last)
+    ]
+    profiles = {
+        profile.user_id: profile
+        for profile in UserProfile.objects.filter(user_id__in=matched).select_related("organization")
+    }
     lines = []
-    for profile in (
-        UserProfile.objects.filter(pk__in=matched).select_related("user", "organization").order_by("user_id")
-    ):
-        user = profile.user
-        families, orgs, inactive = _membership_facts(user)
-        same = [str(pk) for pk, other in sorted(compare.items()) if pk != user.pk and same_person(user, other)]
+    for user in user_model.objects.filter(pk__in=matched).order_by("pk"):
+        profile = profiles.get(user.pk)
+        fin = normalize_fin(getattr(profile, "fin", "") or "")
+        families, orgs = _membership_facts(user)
         fields = (
             ("user_id", user.pk),
-            ("username", _safe(user.username)),
+            ("has_fin", _flag(fin)),
+            ("fin_equal_to_target", _flag(fin == target_fin) if target_fin else "na"),
             ("is_active", _flag(user.is_active)),
-            ("is_deleted", _flag(profile.is_deleted)),
-            ("access_state", _safe(profile.access_state)),
-            ("fin_shared_with", profile.fin_shared_with_id or "none"),
+            ("is_deleted", _flag(getattr(profile, "is_deleted", False))),
+            ("access_state", _slug(getattr(profile, "access_state", "") or "no_profile")),
+            ("fin_shared_with", getattr(profile, "fin_shared_with_id", None) or "none"),
             ("families", families),
-            ("profile_org", _safe(getattr(profile.organization, "slug", ""))),
+            ("profile_org", _slug(getattr(getattr(profile, "organization", None), "slug", ""))),
             ("orgs", orgs),
-            ("memberships_inactive", inactive),
             ("last_login", _day(user.last_login)),
             ("date_joined", _day(user.date_joined)),
-            ("same_name_as", ",".join(same) or "none"),
         )
         lines.append(f"{PREFIX} " + " ".join(f"{key}={value}" for key, value in fields))
-    missing = len(set(compare_ids) - set(compare))
-    lines.append(f"{PREFIX} matches={len(lines)} scanned={scanned} compare_missing={missing}")
+    lines.append(f"{PREFIX} target_has_fin={_flag(target_fin)} candidates={len(lines)}")
     return lines
 
 
 class Command(BaseCommand):
-    help = "FİN-in sha256-sı ilə həmin FİN-i daşıyan hesab(lar)ı tapır (yalnız oxu; FİN / ad çap olunmur)."
+    help = (
+        "İstifadəçinin eyni adlı digər hesabları + FİN uyğunluğu (yalnız oxu; ad / istifadəçi adı / FİN çap olunmur)."
+    )
 
     def add_arguments(self, parser):
-        parser.add_argument(
-            "--fin-sha256",
-            required=True,
-            help="sha256(normalize_fin(FİN)) — NFKC, boşluqsuz, BÖYÜK hərf; kiçik hərfli 64 hex",
-        )
-        parser.add_argument("--compare-users", default="", help="Ad müqayisəsi üçün istifadəçi id-ləri (vergüllə)")
+        parser.add_argument("--for-user", required=True, help="Hədəf istifadəçinin id-si (məs. 11598)")
 
     def handle(self, *args, **options):
-        target = str(options["fin_sha256"] or "").strip().lower()
-        if not HASH_RE.match(target):
-            raise CommandError("fin_holder_hash_invalid")
-        compare_ids = _ids(options["compare_users"])
+        raw = str(options["for_user"] or "").strip()
+        if not ID_RE.match(raw):
+            raise CommandError("fin_holder_for_user_invalid")
         try:
             with rls_worker_atomic(), bypass_rls(), transaction.atomic():
-                lines = holder_lines(target, compare_ids)
+                lines = candidate_lines(int(raw))
                 transaction.set_rollback(True)  # yalnız oxu — heç nə saxlanmır
         except CommandError:
             raise
