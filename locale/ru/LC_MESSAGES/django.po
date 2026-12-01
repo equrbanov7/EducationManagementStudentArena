@@ -124924,6 +124924,18 @@ msgctxt "courses.catalog"
 msgid "Ən çox bəyənilən"
 msgstr "Больше всего лайков"
 
+msgctxt "courses.create_page"
+msgid "Fənnə aid deyil — ümumi kurs"
+msgstr "Не относится к предмету — общий курс"
+
+msgctxt "courses.create_page"
+msgid "Fənnə aid olmayan ümumi kurs yalnız «Bütün universitet» görünürlüyü ilə yaradıla bilər."
+msgstr "Общий курс, не относящийся к предмету, можно создать только с видимостью «Весь университет»."
+
+msgctxt "courses.create_page"
+msgid "Heç bir fənnə aid olmayan ümumi kurs üçün siyahının sonundakı «Fənnə aid deyil» seçimini və «Bütün universitet» görünürlüyünü seçin."
+msgstr "Для общего курса, не относящегося ни к одному предмету, выберите «Не относится к предмету» в конце списка и видимость «Весь университет»."
+
 msgctxt "announcements.popup"
 msgid "Müraciət et"
 msgstr "Подать заявку"
