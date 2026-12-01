@@ -59,8 +59,8 @@ Bu günün qeydləri də DƏRHAL görünür (sahib 2026-10-15). Azad fənlər (F
                 <span class="sj-card__subject">{{ row.subject.name }}</span>
                 <span class="ems-badge ems-badge--neutral ems-badge--nowrap sj-card__ects">{{ row.ects }} ECTS</span>
                 {% if scl and row.enrollment.id|stringformat:"s" in scl.subgroup_enrollment_ids %}<span class="ems-badge ems-badge--warning ems-badge--nowrap">{% trans "Alt qrup" context "registrar.journal" %}</span>{% endif %}
-                {% if row.carry_over %}<span class="ems-badge ems-badge--warning ems-badge--nowrap" title="{% trans 'Əvvəlki jurnaldan gələn qeydlər — tarixləri fənni açanda görünür' context 'registrar.carry_over' %}">{% blocktrans with qb=row.carry_over.absence_count context "registrar.carry_over" %}əvvəlki jurnal: {{ qb }} q/b{% endblocktrans %}</span>{% endif %}
             </span>
+            {% if row.carry_over and row.carry_over.absence_count %}<span class="sj-card__carry"><span class="ems-badge ems-badge--warning ems-badge--nowrap" title="{% trans 'Əvvəlki jurnaldan gələn qeydlər — tarixləri fənni açanda görünür' context 'registrar.carry_over' %}">{% blocktrans with qb=row.carry_over.absence_count context "registrar.carry_over" %}əvvəlki jurnal: {{ qb }} q/b{% endblocktrans %}</span></span>{% endif %}
             <span class="sj-card__teacher">
                 <i class="fas fa-chalkboard-teacher" aria-hidden="true"></i>
                 {% if row.teacher %}{{ row.teacher.get_full_name|default:row.teacher.username }}{% else %}{% trans "Müəllim təyin edilməyib" context "registrar.journal" %}{% endif %}
