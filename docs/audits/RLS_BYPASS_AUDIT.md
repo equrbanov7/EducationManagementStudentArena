@@ -90,6 +90,7 @@ Yazı, hadisə və bildiriş eyni müraciətin tenantına bağlı qalır.
 | `apps/accounts/management/commands/audit_staff_placement.py` | 1 | C — idarə əmrləri (prod kill-switch-li) |
 | `apps/accounts/management/commands/blocked_accounts_report.py` | 1 | C — idarə əmrləri (prod kill-switch-li) |
 | `apps/accounts/management/commands/fill_first_year_atis_data.py` | 1 | C — idarə əmrləri (prod kill-switch-li) |
+| `apps/accounts/management/commands/fin_holder_lookup_20261201.py` | 1 | C — idarə əmrləri (YALNIZ OXU: FİN-in sha256-sı ilə daşıyıcı hesab; FİN / ad çap olunmur, tranzaksiya geri qaytarılır) |
 | `apps/accounts/management/commands/finalize_university_identity.py` | 1 | C — idarə əmrləri (prod kill-switch-li) |
 | `apps/accounts/management/commands/fix_master_students.py` | 1 | C — idarə əmrləri (prod kill-switch-li) |
 | `apps/accounts/management/commands/freeze_duplicate_accounts.py` | 1 | C — idarə əmrləri (prod kill-switch-li) |

@@ -415,6 +415,11 @@
 #       xanaları eyni tarix + saat + növ dərsinə, Midterm balı eyni komponentə SURƏT kimi. Sabit id-lər; gözlənilən
 #       vəziyyət yoxlanır (uyğun deyilsə rədd, yazı yox). `batch` boş — yaz (apply `batch=mr1024-…` çap edir);
 #       `batch` = mr1024-… — geri. Loga YALNIZ saylar (`mr1024:`).
+#   fin_holder_lookup_20261201 — MR-001036, YALNIZ OXU (apply rədd olunur): FİN-i hansı hesab daşıyır. `batch` =
+#       sha256(normalize_fin(FİN)) — NFKC, bütün boşluqlar silinir, BÖYÜK hərf; kiçik hərfli 64 hex
+#       (`printf '%s' 5ABC12D | shasum -a 256`). FİN özü heç yerdə yazılmır. `teacher` = ad müqayisəsi üçün istifadəçi
+#       id-ləri (vergüllə, məs. 11598,5045; boş ola bilər). Loga YALNIZ `fin_holder:` sətirləri (id, istifadəçi adı,
+#       aktivlik, silinmə, giriş vəziyyəti, bağ, ailə, təşkilat slug-ları, tarixlər, eyni ad) — FİN / ad / e-poçt yox.
 #   remove_colloquium_note_20261118 — MR-000537: Səkinə Abasovanın iki köçürülmüş sillabusunun (a4694393, 9a9da58b)
 #       `assess.note` mətnindən «colloquium» sözü olan cümlələr silinir (köhnə bal qaydası). `batch` boş — sil (apply
 #       `batch=colloq-…` çap edir); `batch` = colloq-… — geri. Loga YALNIZ saylar.
@@ -732,6 +737,7 @@ on:
           - fix_level_cohort_hours_20261201
           - fix_syllabus_subject_20261201
           - enroll_mr1024_vergitutma_20261201
+          - fin_holder_lookup_20261201
           - fix_syllabus_chairs_20261123
           - resolve_duplicate_rows_20261119
           - fix_journal_share_students_20261120
@@ -784,7 +790,7 @@ on:
         required: false
         default: ""
       batch:
-        description: "recover_workload_syllabi (Bilal legacy8430; workload-syllabi-…) · recover_mr46_syllabus: plaintext SHA256 və ya mr46-… undo paketi · repair_repeated_sections_workload / repair_owner_activity_batch / repair_balanced_workload_pairs / repair_sbio235_workload: baselineSHA, undoID(dry) və ya undoID:baselineSHA(apply) · reconcile_teacher_roster / audit_staff_placement (placement-…) / freeze_duplicate_accounts (dupacct-…) / fix_workload_overcount (overcount-…) / fill_vacant_from_journals (vacantfill-…) / apply_journal_shares (shares-…) / relocate_superseded_marks (supmarks-…) / merge_duplicate_student (stmerge-…) / merge_level_journals (lvlmerge-…) / merge_duplicate_teacher (tmerge-…): geri qaytarılacaq paket id-si (undo) · merge_duplicate_teacher: MƏNBƏ:HƏDƏF hesab id-ləri (məs. 7794:8170) · recover_mr27_journal: fayl üçün məcburi plaintext sha256 və ya undo üçün mr27-YYYYMMDD-HHMMSS-xxxx · legacy_delta_apply / share_legacy_syllabi: paketin gözlənilən sha256-sı · purge_exam_attempt: cəhdin id-si (boş = ən son cəhd) · undo_subject_merge: birləşmənin audit id-si (UUID) · merge_subjects: mənbə kod(lar)ı və ya PLAN «QKU-K:SAYT-N;…» · recode_site_subjects: boş / SAYT-N,… (istisna) / sitecode-… (undo) · fix_offering_subject: jurnalın UUID-i · clear_stale_off_schedule_flags: yalnız bu jurnal (UUID, boş = hamısı) · move_groups_to_program_specialty: groupmove-… (undo)"
+        description: "recover_workload_syllabi (Bilal legacy8430; workload-syllabi-…) · recover_mr46_syllabus: plaintext SHA256 və ya mr46-… undo paketi · repair_repeated_sections_workload / repair_owner_activity_batch / repair_balanced_workload_pairs / repair_sbio235_workload: baselineSHA, undoID(dry) və ya undoID:baselineSHA(apply) · reconcile_teacher_roster / audit_staff_placement (placement-…) / freeze_duplicate_accounts (dupacct-…) / fix_workload_overcount (overcount-…) / fill_vacant_from_journals (vacantfill-…) / apply_journal_shares (shares-…) / relocate_superseded_marks (supmarks-…) / merge_duplicate_student (stmerge-…) / merge_level_journals (lvlmerge-…) / merge_duplicate_teacher (tmerge-…): geri qaytarılacaq paket id-si (undo) · merge_duplicate_teacher: MƏNBƏ:HƏDƏF hesab id-ləri (məs. 7794:8170) · recover_mr27_journal: fayl üçün məcburi plaintext sha256 və ya undo üçün mr27-YYYYMMDD-HHMMSS-xxxx · legacy_delta_apply / share_legacy_syllabi: paketin gözlənilən sha256-sı · purge_exam_attempt: cəhdin id-si (boş = ən son cəhd) · undo_subject_merge: birləşmənin audit id-si (UUID) · merge_subjects: mənbə kod(lar)ı və ya PLAN «QKU-K:SAYT-N;…» · recode_site_subjects: boş / SAYT-N,… (istisna) / sitecode-… (undo) · fix_offering_subject: jurnalın UUID-i · clear_stale_off_schedule_flags: yalnız bu jurnal (UUID, boş = hamısı) · move_groups_to_program_specialty: groupmove-… (undo) · fin_holder_lookup_20261201: FİN-in sha256-sı (normalize_fin: NFKC, boşluqsuz, BÖYÜK hərf; 64 kiçik hex)"
         required: false
         default: ""
       create_missing:
@@ -855,7 +861,7 @@ on:
         type: boolean
         default: false
       teacher:
-        description: "backfill_teacher_lessons / infer_timetable_from_lessons (boş = hamı): müəllimin istifadəçi adı (ad.soyad) · purge_trial_exam / sync_midterm_scores: imtahanın slug-ı · fix_exam_journal_gaps: imtahanın id-si / slug-ı · purge_exam_attempt: tələbənin istifadəçi adı · share_legacy_syllabi: yalnız bu müəllim (boş = hamı) · move_groups_to_program_specialty: yalnız bu qrup (dəqiq ad, boş = hamısı)"
+        description: "backfill_teacher_lessons / infer_timetable_from_lessons (boş = hamı): müəllimin istifadəçi adı (ad.soyad) · purge_trial_exam / sync_midterm_scores: imtahanın slug-ı · fix_exam_journal_gaps: imtahanın id-si / slug-ı · purge_exam_attempt: tələbənin istifadəçi adı · share_legacy_syllabi: yalnız bu müəllim (boş = hamı) · move_groups_to_program_specialty: yalnız bu qrup (dəqiq ad, boş = hamısı) · fin_holder_lookup_20261201: ad müqayisəsi üçün istifadəçi id-ləri (vergüllə, məs. 11598,5045)"
         required: false
         default: ""
       date_from:
@@ -2546,6 +2552,17 @@ jobs:
                 args+=(--undo "--batch=$BATCH")
               fi
               ;;
+            fin_holder_lookup_20261201)
+              # MR-001036: FİN-in daşıyıcısı — YALNIZ OXU. batch = FİN-in sha256-sı, teacher = müqayisə id-ləri.
+              test "$APPLY" != "true" || { echo "fin_holder_lookup_20261201 yalnız oxuyur — apply verməyin" >&2; exit 2; }
+              match "$BATCH" '^[0-9a-f]{64}$' || { echo "batch = FİN-in sha256-sı (64 kiçik hex)" >&2; exit 2; }
+              args=("--fin-sha256=$BATCH")
+              if [ -n "$TEACHER" ]; then
+                match "$TEACHER" '^[0-9]{1,9}(,[0-9]{1,9}){0,9}$' \
+                  || { echo "teacher = istifadəçi id-ləri, vergüllə (məs. 11598,5045)" >&2; exit 2; }
+                args+=("--compare-users=$TEACHER")
+              fi
+              ;;
             fix_syllabus_chairs_20261123)
               # MR-000681: sillabusun kafedrası dərs yükünün kafedrasına. batch boş — düzəlt; sychair-… — geri.
               actor="$(superadmin_actor)"; test -n "$actor" || { echo "aktiv superadmin tapılmadı" >&2; exit 1; }
@@ -3188,6 +3205,17 @@ jobs:
             cat "$RUNNER_TEMP/summary.log"
             if [ "${status:-0}" != 0 ]; then
               grep -Eo 'CommandError: [a-z_]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
+              rm -f "$RUNNER_TEMP/out.log"
+              exit "$status"
+            fi
+            rm -f "$RUNNER_TEMP/out.log"
+          elif [ "$COMMAND" = "fin_holder_lookup_20261201" ]; then
+            # Loga YALNIZ «fin_holder:» sətirləri (id, istifadəçi adı, vəziyyət, slug, tarix — FİN / ad / e-poçt yox) və rədd kodu.
+            docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
+            grep -E '^fin_holder: [a-z_]+=[A-Za-z0-9._,|-]+( [a-z_]+=[A-Za-z0-9._,|-]+)*$' "$RUNNER_TEMP/out.log" | head -n 20 > "$RUNNER_TEMP/summary.log" || true
+            cat "$RUNNER_TEMP/summary.log"
+            if [ "${status:-0}" != 0 ]; then
+              grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
               rm -f "$RUNNER_TEMP/out.log"
               exit "$status"
             fi
