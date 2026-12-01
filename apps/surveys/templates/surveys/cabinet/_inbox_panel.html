@@ -1,9 +1,11 @@
 {% load i18n static survey_cabinet %}
 {% comment %}«Sorğular» inbox-u — gözləyən / tamamlanmış / bağlı sorğular (sorğu qurucusu, 2026-09-30).
-Kartlar sadə linkdir — JS tələb olunmur; «Bu dəfə keç» / «Sonra doldur» düymələri qapının eniş
-səhifəsindədir (/sorgu/). Stil xarici faylda.{% endcomment %}
+Kartlar sadə linkdir; «Bu dəfə keç» / «Sonra doldur» düymələri qapının eniş səhifəsindədir (/sorgu/).
+2026-12-02 (sahib): «Doldur» formanı YENİ TABDA açır; kabinet tabına qayıdanda bölmə (gözləyən sayı +
+yan menyu nişanı) `inbox.js` ilə səssiz yenilənir. Stil/skript xarici faylda.{% endcomment %}
 <link rel="stylesheet" href="{% static 'surveys/css/survey_cabinet.css' %}?v=20260930-1">
-<link rel="stylesheet" href="{% static 'surveys/css/inbox.css' %}?v=20261019-ui">
+<link rel="stylesheet" href="{% static 'surveys/css/inbox.css' %}?v=20261202-1">
+<script src="{% static 'surveys/js/inbox.js' %}?v=20261202-1"></script>
 {% survey_inbox_panel as ip %}
 <div class="svc svi">
     {% comment %}2026-10-19 (sahib: «boş olanda biraz daha normal formada desin»): boş / əlçatmaz
@@ -67,7 +69,7 @@ səhifəsindədir (/sorgu/). Stil xarici faylda.{% endcomment %}
                 {% endif %}
             </div>
             <div class="svi-card__actions">
-                <a class="svc-btn svc-btn--primary" href="{{ item.url }}">{% trans "Doldur" context "surveys.inbox" %} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="svc-btn svc-btn--primary" href="{{ item.url }}" target="_blank" rel="noopener" data-svi-fill>{% trans "Doldur" context "surveys.inbox" %} <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i><span class="svi-newtab-hint"> {% trans "(yeni tabda açılır)" context "surveys.inbox" %}</span></a>
             </div>
         </article>
         {% endfor %}
