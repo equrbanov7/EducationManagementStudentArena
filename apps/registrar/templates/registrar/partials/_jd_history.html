@@ -12,10 +12,18 @@ Dərs sətirləri `<li data-history-lesson>` olaraq qalır (test_journal_provena
   <summary class="jd-own__sum">
     <span class="jd-own__icon" aria-hidden="true"><i class="fas fa-user-clock"></i></span>
     <span class="jd-own__title">{% trans "Jurnalın müəllim tarixçəsi" context "registrar.journal_history" %}</span>
+    {% if journal_history.teachers %}
+    {# Ortaq jurnal (sahib 2026-12-01): bir növü iki+ müəllim öz yük payı ilə keçir — hamısı cari müəllimdir. #}
+    <span class="jd-own__chip jd-own__chip--teachers" data-joint-teachers>
+      <span class="jd-own__chip-lbl">{% trans "Jurnalın müəllimləri" context "registrar.journal_history" %}:</span>
+      {% for t in journal_history.teachers %}<span class="jd-own__teacher"><b>{{ t.name }}</b> ({% for k in t.kinds %}{{ k.label }} · {{ k.hours }} {% trans "saat" context "registrar.journal" %}{% if not forloop.last %}, {% endif %}{% endfor %}{% if t.students %} · {{ t.students }} {% trans "tələbə" context "registrar.journal" %}{% endif %}){% if not forloop.last %},{% endif %}</span>{% endfor %}
+    </span>
+    {% else %}
     <span class="jd-own__chip">
       <span class="jd-own__chip-lbl">{% trans "Cari jurnal sahibi" context "registrar.journal_history" %}:</span>
       {% if journal_history.current_owner %}<b>{{ journal_history.current_owner }}</b>{% else %}<b class="jd-own__unknown">{% trans "Məlum deyil" context "registrar.journal_history" %}</b>{% endif %}
     </span>
+    {% endif %}
     {% if latest %}
     <span class="jd-own__latest">
       <i class="fas fa-right-left" aria-hidden="true"></i>

@@ -6,7 +6,12 @@
             <span class="jd2-teach-kind jd2-teach-kind--{{ k.kind }}">
                 <b>{{ k.label }} · {{ p.label }}</b> · {{ p.held }}{% if p.planned %} / {{ p.planned }}{% endif %} {% trans "saat" context "registrar.journal" %}{% if forloop.first and k.teachers %} · {{ k.teachers|join:", " }}{% endif %}
             </span>
-            {% endfor %}{% else %}
+            {% endfor %}{% elif k.shares %}
+            {# Ortaq jurnal (sahib 2026-12-01): növün planı = yük paylarının cəmi, hər müəllim öz keçirdiyi / öz planı. #}
+            <span class="jd2-teach-kind jd2-teach-kind--{{ k.kind }}" data-joint-shares>
+                <b>{{ k.label }}</b> · {{ k.held }} / {{ k.planned }} {% trans "saat" context "registrar.journal" %}{% for s in k.shares %} · {{ s.name }} {{ s.held }}/{{ s.planned }}{% endfor %}{% if k.unknown_held %} · {% trans "Müəllifi göstərilməyən tarixçə" %} {{ k.unknown_held }}{% endif %}
+            </span>
+            {% else %}
             <span class="jd2-teach-kind jd2-teach-kind--{{ k.kind }}">
                 <b>{{ k.label }}</b> · {{ k.held }}{% if k.planned %} / {{ k.planned }}{% endif %} {% trans "saat" context "registrar.journal" %}{% if k.teachers %} · {{ k.teachers|join:", " }}{% endif %}
             </span>

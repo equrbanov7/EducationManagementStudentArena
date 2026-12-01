@@ -349,7 +349,7 @@ def hours_cap_error(offering, hours, *, lab_group=None, seminar_group=None, teac
     from .models import Lesson
 
     own = own_share_cap(offering, teacher)
-    summary = own or journal_extras.journal_teaching_summary(offering)
+    summary = own or journal_extras.journal_teaching_summary(offering, joint_plan=False)
     new_hours = hours or DEFAULT_LESSON_HOURS
     after = summary["scheduled_total"] + new_hours
     if own is None and (lab_group is not None or seminar_group is not None):
