@@ -125,11 +125,21 @@
 }
 
 .sj-card__subject {
+    flex: 1 1 auto;
+    min-width: 0;
     font-size: var(--ems-fs-lg);
     font-weight: 800;
     line-height: 1.3;
     color: var(--ems-text);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    hyphens: auto;
+}
+
+/* 2026-12-01: «əvvəlki jurnal» nişanı başlıq sırasında fənn adını hərf-hərf sıxırdı — ayrıca sətirdə. */
+.sj-card__carry {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ems-sp-1);
 }
 
 .sj-card__ects {
