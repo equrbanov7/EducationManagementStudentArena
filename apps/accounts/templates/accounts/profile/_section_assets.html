@@ -265,6 +265,8 @@ YENİ BÖLMƏNİN ASSET-İ (qısa qayda):
     mobil override).{% endcomment %}
     <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/workload_base.css' %}?v=20261025-chair">
     <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/workload_dialog.css' %}?v=20261112-vacant">
+    {# 2026-12-01: «Plan sətri əlavə et» — bölmələrə ayrılmış forma, dərs saatları cədvəli. #}
+    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/workload_row_modal.css' %}?v=20261201-rowmodal">
     {# İntensiv kurs (2026-10-25): dialoq, sətir kartı, «Mənim dərs yüküm» nişanı. #}
     <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/workload_intensive.css' %}?v=20261110-patok">
     {# 2026-10-25: müəllim süzgəci (sağ panel kartı düymədir) + tənbəl yükləmə zolağı. #}
@@ -272,10 +274,10 @@ YENİ BÖLMƏNİN ASSET-İ (qısa qayda):
     {# 2026-11-04: «Bütün kafedralar» rejimi (yalnız oxu kartları, kafedra nişanı). #}
     <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/workload_all_chairs.css' %}?v=20261104-allchairs">
     {# 2026-11-09: «bir fənn = bir kart» — fənn kartı, axın / qrup bölgüsü modalları. #}
-    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/workload_cards.css' %}?v=20261109-cards">
+    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/workload_cards.css' %}?v=20261201-rowmodal">
     {# 2026-11-19: kartın aydınlıq qatı (addımlar, axın nişanları, vəziyyət), sağ panelin sürüşməsi + axtarışı. #}
-    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/workload_cards_clarity.css' %}?v=20261201-patok">
-    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/workload_card_explorer.css' %}?v=20261127-plan">
+    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/workload_cards_clarity.css' %}?v=20261201-rowmodal">
+    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/workload_card_explorer.css' %}?v=20261201-rowmodal">
     {# 2026-11-26: «Bölgü sehrbazı» — seminar / lab bölgüsünün addımlı modalı. #}
     <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/workload_split_wizard.css' %}?v=20261126-wizard3">
     {% endif %}

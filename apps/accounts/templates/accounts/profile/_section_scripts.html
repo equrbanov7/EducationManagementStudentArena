@@ -108,13 +108,15 @@ xülasə və çekmecə məntiqi qalır. Göndəriş ortaq `teaching_office.js`-d
 <script src="{% static 'accounts/js/profile/workload_distribution_render.js' %}?v=20261201-patok"></script>
 {# 2026-11-09: fənn kartı render-i (`EMSWorkloadRender.cards`) — render modulundan SONRA, əsas moduldan ƏVVƏL. #}
 <script src="{% static 'accounts/js/profile/workload_card_explorer.js' %}?v=20261128-rim"></script>
-<script src="{% static 'accounts/js/profile/workload_distribution_cards.js' %}?v=20261201-rowadd"></script>
+<script src="{% static 'accounts/js/profile/workload_distribution_cards.js' %}?v=20261201-rowmodal"></script>
 {# 2026-11-19: yer saxlanması (işlənən kart, açıq sətirlər, sağ panel) + sağ paneldə müəllim axtarışı — əsas moduldan ƏVVƏL. #}
 <script src="{% static 'accounts/js/profile/workload_distribution_anchor.js' %}?v=20261119-clarity"></script>
 {# 2026-10-25: tənbəl yükləmə + müəllimə görə süzgəc — əsas moduldan ƏVVƏL (o, `EMSWorkloadList`-i null-safe oxuyur). #}
 <script src="{% static 'accounts/js/profile/workload_distribution_list.js' %}?v=20261109-cards"></script>
-<script src="{% static 'accounts/js/profile/workload_distribution_forms.js' %}?v=20261201-rowadd"></script>
-<script src="{% static 'accounts/js/profile/workload_distribution.js' %}?v=20261201-rowadd"></script>
+{# 2026-12-01: sətir modalının bölmələri — fəsil/ixtisas qeydləri, «Cəmi» = plan × say, yığılan «Digər yüklər». #}
+<script src="{% static 'accounts/js/profile/workload_row_modal.js' %}?v=20261201-rowmodal"></script>
+<script src="{% static 'accounts/js/profile/workload_distribution_forms.js' %}?v=20261201-rowmodal"></script>
+<script src="{% static 'accounts/js/profile/workload_distribution.js' %}?v=20261201-rowmodal"></script>
 {# 2026-11-12: «Bölgünü təsdiqlə» dialoqu — natamam sətirlər + «Aydındır, Vakant saxla və təsdiqlə» (əsas moduldan SONRA). #}
 <script src="{% static 'accounts/js/profile/workload_distribution_confirm.js' %}?v=20261112-vacant"></script>
 <script src="{% static 'accounts/js/profile/workload_row_transfer.js' %}?v=20261128-workload"></script>

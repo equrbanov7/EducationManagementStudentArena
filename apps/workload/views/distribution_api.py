@@ -43,6 +43,7 @@ from ..services import (
 from ..services.all_chairs import ALL_CHAIRS
 from ..services.patok import LEAD_ERRORS
 from ..services.patok_streams import STREAM_ERRORS
+from ..services.row_derivation import period_season, prepare_row_payload, specialty_by_group
 from ..services.tasks import ROW_HAS_OBJECTIONS, TOTAL_BELOW_ASSIGNED
 from ._base import active_organization, actor_for, denied, error, json_body, no_org
 from .all_chairs_api import all_chairs_rows
@@ -300,8 +301,10 @@ def options(request) -> JsonResponse:
     periods = list(
         AcademicPeriod.objects.filter(organization=organization, is_active=True)
         .order_by("-start_date")
-        .values("id", "name", "academic_year")[:40]
+        .only("id", "name", "academic_year", "start_date")[:40]
     )
+    # Sahib 2026-12-01: modalda «Fəsil» yoxdur — dövrün fəsli və qrupun ixtisası qeyd kimi göstərilir.
+    group_specialty = specialty_by_group(groups, [item["id"] for item in specialties])
     search = (request.GET.get("q") or "").strip()
     subjects = Subject.objects.filter(organization=organization, is_active=True)
     # Kodla da axtarılır (sahib 2026-12-01: «fənnin kodu da yanında görünsün») — eyni adlı fənlər kodla seçilir.
@@ -314,13 +317,23 @@ def options(request) -> JsonResponse:
             "specialties": [
                 {"id": str(item["id"]), "name": item["name"], "path": item["path"]} for item in specialties
             ],
-            "groups": [{"id": str(item["id"]), "name": item["name"], "path": item["path"]} for item in groups],
-            "periods": [
+            "groups": [
                 {
                     "id": str(item["id"]),
                     "name": item["name"],
-                    "academic_year": item["academic_year"],
-                    "label": f"{item['name']} · {item['academic_year']}",
+                    "path": item["path"],
+                    "specialty_id": group_specialty.get(str(item["id"]), ""),
+                }
+                for item in groups
+            ],
+            "periods": [
+                {
+                    "id": str(item.pk),
+                    "name": item.name,
+                    "academic_year": item.academic_year,
+                    "label": f"{item.name} · {item.academic_year}",
+                    "season": period_season(item)[0],
+                    "season_label": period_season(item)[1],
                 }
                 for item in periods
             ],
@@ -388,7 +401,8 @@ def row_save(request) -> JsonResponse:
     organization = active_organization(request)
     if organization is None:
         return no_org()
-    payload = json_body(request)
+    # Sahib 2026-12-01: fəsil semestrdən, ixtisas (açıq seçilməyibsə) qruplardan törədilir — ``row_derivation``.
+    payload = prepare_row_payload(organization, json_body(request))
     actor = actor_for(request)
     try:
         instance = _resolve_task(request, actor, task_id=payload.get("task_id"))

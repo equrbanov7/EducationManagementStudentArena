@@ -1,0 +1,269 @@
+/* «Plan sətri əlavə et» modalı — bölmələrə ayrılmış forma (sahib 2026-12-01).
+ * 1 Fənn və dövr · 2 Qruplar · 3 Kredit · 4 Dərs saatları (yığcam cədvəl) · 5 Digər yüklər (yığılır) · Əlavə sahələr.
+ * `workload_dialog.css`-dən SONRA yüklənir (`.wl-form__field` ölçülərini təkrarlamır, yalnız düzümü verir).
+ * Footer `modal-dialog-scrollable` ilə yerində qalır (gövdə sürüşür). */
+
+.wl-rowform {
+  display: grid;
+  gap: 12px;
+}
+
+.wl-rowform fieldset[data-wl-row-fields] {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.wl-rowform__plan {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.wl-rowform__picker {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ems-primary-50, #eef4ff);
+  border: 1px solid var(--ems-primary-100, #d5e3fb);
+}
+
+.wl-rowform__picker[hidden] {
+  display: none;
+}
+
+.wl-rowform__section {
+  min-width: 0;
+  padding: 12px 14px 14px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--ems-neutral-200, #e2e8f0);
+}
+
+.wl-rowform__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ems-neutral-900, #1b2733);
+}
+
+.wl-rowform__num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--ems-primary-600, #2563eb);
+}
+
+.wl-rowform__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+
+.wl-rowform__grid--compact {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.wl-rowform__full {
+  grid-column: 1 / -1;
+}
+
+.wl-rowform__hint {
+  display: block;
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--ems-neutral-500, #64748b);
+}
+
+.wl-rowform__section > .wl-rowform__hint {
+  margin-block-end: 8px;
+}
+
+.wl-rowform__hint.is-derived {
+  color: var(--ems-primary-700, #1b4fa0);
+}
+
+/* ── 4 · Dərs saatları: Növ × (say, plan, cəmi) ───────────────────────── */
+.wl-hours {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.8rem;
+  table-layout: fixed;
+}
+
+.wl-hours th,
+.wl-hours td {
+  padding: 5px 6px;
+  vertical-align: middle;
+  border-block-end: 1px solid var(--ems-neutral-200, #e2e8f0);
+}
+
+.wl-hours tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+.wl-hours thead th {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ems-neutral-600, #5b6b7c);
+  text-align: start;
+  background: var(--ems-neutral-50, #f7f9fc);
+}
+
+.wl-hours thead th:first-child {
+  width: 30%;
+  border-start-start-radius: 8px;
+}
+
+.wl-hours thead th:last-child {
+  border-start-end-radius: 8px;
+}
+
+.wl-hours tbody th {
+  font-weight: 700;
+  color: var(--ems-neutral-900, #1b2733);
+  text-align: start;
+}
+
+.wl-hours__sub {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--ems-neutral-500, #64748b);
+}
+
+.wl-hours input {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid var(--ems-neutral-300, #cbd5e1);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  background: #fff;
+  color: var(--ems-neutral-900, #1b2733);
+}
+
+.wl-hours input[data-wl-total] {
+  font-weight: 700;
+  background: var(--ems-neutral-50, #f7f9fc);
+}
+
+.wl-hours input[data-wl-total].is-manual {
+  border-color: var(--ems-warning-bd, #f0c36d);
+  background: var(--ems-warning-bg, #fdf6e3);
+}
+
+.wl-hours input:focus-visible {
+  outline: 2px solid var(--ems-primary-600, #2563eb);
+  outline-offset: 1px;
+}
+
+/* ── 5 · Digər yüklər / Əlavə sahələr (yığılan) ───────────────────────── */
+.wl-rowform__more > summary {
+  margin: 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.wl-rowform__more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.wl-rowform__more > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-inline-start: auto;
+  border-right: 2px solid var(--ems-neutral-500, #64748b);
+  border-bottom: 2px solid var(--ems-neutral-500, #64748b);
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+.wl-rowform__more[open] > summary {
+  margin-block-end: 10px;
+}
+
+.wl-rowform__more[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+.wl-rowform__more > summary:focus-visible {
+  outline: 2px solid var(--ems-primary-600, #2563eb);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.wl-rowform__more:not([open]) {
+  padding-block: 10px;
+  background: var(--ems-neutral-50, #f7f9fc);
+}
+
+.wl-rowform__sum {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ems-primary-700, #1b4fa0);
+}
+
+.wl-rowform__sum:empty {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .wl-rowform__section {
+    padding: 10px 10px 12px;
+  }
+
+  .wl-rowform__grid,
+  .wl-rowform__grid--compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wl-rowform__grid--compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wl-hours thead th:first-child {
+    width: 34%;
+  }
+
+  .wl-hours tbody th {
+    font-size: 0.74rem;
+    overflow-wrap: normal;
+  }
+
+  .wl-hours th,
+  .wl-hours td {
+    padding: 4px 3px;
+  }
+
+  .wl-hours__sub {
+    display: none;
+  }
+
+  .wl-hours input {
+    padding: 6px 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-rowform__more > summary::after {
+    transition: none;
+  }
+}

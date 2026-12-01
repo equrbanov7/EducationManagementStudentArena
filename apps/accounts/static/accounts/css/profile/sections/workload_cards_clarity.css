@@ -102,10 +102,6 @@
   color: var(--ems-primary-700, #1b4fa0);
 }
 
-.wl-stream__hours {
-  font-weight: 700;
-}
-
 /* 2026-12-01: kart başlığında fənnin öz saatı (bir qrup) və «Patok» nişanı; plan sətrində birgə mühazirə. */
 .wl-card__meta .wl-card__own {
   font-weight: 600;

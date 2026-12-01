@@ -4110,3 +4110,9 @@ msgstr "Yeni plan sətri"
 
 msgid "Bu fənn üzrə yeni plan sətri: fənn, semestr və kredit hazır gəlir — qrupu və saatları yazın."
 msgstr "Bu fənn üzrə yeni plan sətri: fənn, semestr və kredit hazır gəlir — qrupu və saatları yazın."
+
+msgid "Axın"
+msgstr "Axın"
+
+msgid "Axın üzrə saat"
+msgstr "Axın üzrə saat"

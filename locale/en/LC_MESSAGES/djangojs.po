@@ -4133,3 +4133,9 @@ msgstr "New plan row"
 
 msgid "Bu fənn üzrə yeni plan sətri: fənn, semestr və kredit hazır gəlir — qrupu və saatları yazın."
 msgstr "New plan row for this subject: the subject, semester and credits are filled in — add the group and hours."
+
+msgid "Axın"
+msgstr "Stream"
+
+msgid "Axın üzrə saat"
+msgstr "Hours per stream"

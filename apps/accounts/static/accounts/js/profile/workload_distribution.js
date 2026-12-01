@@ -202,6 +202,7 @@
                     placeholder: gettext("Seçilməyib"),
                 });
                 Render.options(q('[data-wl-option="groups"]'), payload.groups, {});
+                if (window.EMSWorkloadRowModal) window.EMSWorkloadRowModal.setOptions(payload); // qeydlər (2026-12-01)
             })
             .catch(function () {
                 /* səssiz — modal boş siyahı ilə açılır */

@@ -441,3 +441,41 @@ test("birgə axında və seminar sətrində 25 qrupun sonuncusu da axtarılır",
     assert.equal(host.querySelector(".wl-kind--seminar").hidden, true);
     assert.equal(host.querySelector(".wl-kind--lecture .wl-stream__groups [data-wl-preview-toggle]").hidden, false);
 });
+
+test("mühazirə və seminar eyni formada: başlıq «Müəllim və ayrılan saat», saat çipin İÇİNDƏ, ✎ × düymələri", () => {
+    const window = boot();
+    const host = render(window, card({
+        groups: [{ id: "a", name: "235 KE" }],
+        lecture: { plan: 30, load_hours: 30, without_groups: [], streams: [stream("r1", ["235 KE"], 30, [entry("7", "Quliyev Şövqi Bəhlul", 30)])] },
+        seminar: { label: "Seminar/təcrübi", plan: 45, total: 45, lines: [line("r1", "a", 45, 45, [entry("8", "Quliyev Şövqi Bəhlul", 45)])] },
+    }));
+    const lecture = host.querySelector(".wl-kind--lecture");
+    const seminar = host.querySelector(".wl-kind--seminar");
+    [lecture, seminar].forEach((section) => {
+        assert.match(section.querySelector(".wl-lines__head").textContent, /Müəllim və ayrılan saat/);
+        const chip = section.querySelector(".wl-line .wl-line__entries .wl-chip");
+        assert.equal(chip.querySelector(".wl-chip__name").textContent, "Quliyev Şövqi Bəhlul");
+        assert.ok(chip.querySelector(".wl-chip__hours"));
+        assert.ok(chip.querySelector("[data-wl-assign-edit]"));
+        assert.ok(chip.querySelector("[data-wl-assign-remove]"));
+    });
+    assert.equal(lecture.querySelector(".wl-chip__hours").textContent, "30 s");
+    assert.equal(lecture.querySelector("[data-wl-assign-edit]").dataset.rowId, "r1");
+    assert.equal(lecture.querySelector(".wl-line__plan").textContent, "30 s");
+    assert.ok(lecture.querySelector(".wl-lines--simple"));
+    assert.match(lecture.querySelector("[data-wl-streams-open]").textContent, /Mühazirəçi seç/);
+});
+
+test("mühazirəçisiz axın seminar kimi «seçilməyib» qeydi göstərir, axın başlığı «Axın üzrə saat»", () => {
+    const window = boot();
+    const host = render(window, card({
+        teaching_complete: false,
+        lecture: { plan: 45, load_hours: 45, without_groups: [], streams: [
+            stream("r1", ["236 İT", "236 K"], 45, [], { assigned: 0, remaining: 45, is_complete: false }),
+        ] },
+    }));
+    const lecture = host.querySelector(".wl-kind--lecture");
+    assert.match(lecture.querySelector(".wl-lines__head").textContent, /Axın üzrə saat/);
+    assert.match(lecture.querySelector(".wl-line__vacant").textContent, /Mühazirəçi seçilməyib/);
+    assert.match(lecture.querySelector("[data-wl-assign-open]").textContent, /Bölünməyib: 45 s/);
+});

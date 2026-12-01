@@ -179,7 +179,6 @@
 .wl-card .wl-stream[hidden],
 .wl-card .wl-act[hidden],
 .wl-card .wl-chip[hidden],
-.wl-card .wl-stream__teacher[hidden],
 .wl-card .wl-preview-toggle[hidden],
 .wl-card .wl-card__group[hidden],
 .wl-card .wl-card__group-list[hidden] {
@@ -236,8 +235,6 @@
 }
 
 .wl-card--simple.wl-card--has-plan-toggle > .wl-card__rows:not([open]),
-.wl-stream--simple .wl-stream__groups,
-.wl-stream--simple .wl-stream__arrow,
 .wl-lines--simple .wl-lines__head > :first-child,
 .wl-lines--simple .wl-line__group,
 .wl-card .wl-pill[hidden] {

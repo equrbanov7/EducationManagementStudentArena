@@ -123,7 +123,7 @@ test("kartda «Yeni plan sətri» yalnız əlavə icazəsi olanda — fənnin il
     assert.equal(denied.querySelector(".wl-card__actions [data-wl-open-row-modal]"), null);
 });
 
-test("şablon forması fənnin ailə sahələrini doldurur, qrup / saat / sətir id-si boş qalır", () => {
+test("şablon forması fənnin ailə sahələrini doldurur, qrup / ixtisas / saat / sətir id-si boş qalır", () => {
     const dom = new JSDOM(`<!doctype html><html><body><form>
       <input type="hidden" name="row_id"><select name="subject_id"></select><input name="subject_text">
       <select name="period_id"></select><select name="specialty_id"></select>
@@ -148,7 +148,8 @@ test("şablon forması fənnin ailə sahələrini doldurur, qrup / saat / sətir
     const v = (name) => form.elements[name].value;
     assert.deepEqual(
         [v("row_id"), v("subject_id"), v("subject_text"), v("period_id"), v("specialty_id"), v("season"), v("education_form"), v("degree_level"), v("credits"), v("credits_value")],
-        ["", "s1", "Politologiya", "p1", "sp1", "fall", "qiyabi", "master", "6", "6"]
+        // 2026-12-01: ixtisas köçürülmür — yeni sətrin qruplarından törəyir (server: `row_derivation`).
+        ["", "s1", "Politologiya", "p1", "", "fall", "qiyabi", "master", "6", "6"]
     );
     assert.deepEqual([v("student_count"), v("union_count"), v("lecture_plan"), v("seminar_total")], ["0", "1", "0", "0"]);
     assert.deepEqual([...form.elements.group_ids.selectedOptions].map((o) => o.value), []);

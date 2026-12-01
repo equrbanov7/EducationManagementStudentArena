@@ -123429,3 +123429,119 @@ msgstr "Yayımlanmış kurslara nəzarət baxışı (öz əhatəsi üzrə, yaln�
 msgctxt "registrar.subject_merge"
 msgid "Kurslar (Kurslarım)"
 msgstr "Kurslar (Kurslarım)"
+
+msgctxt "accounts.workload"
+msgid "0 — seminar sayı götürülür"
+msgstr "0 — seminar sayı götürülür"
+
+msgctxt "accounts.workload"
+msgid "Axın / qrup sayı"
+msgstr "Axın / qrup sayı"
+
+msgctxt "accounts.workload"
+msgid "Boş qalsa, ixtisas qruplardan götürülür. Yalnız fərqli ixtisas yazmaq lazımdırsa seçin."
+msgstr "Boş qalsa, ixtisas qruplardan götürülür. Yalnız fərqli ixtisas yazmaq lazımdırsa seçin."
+
+msgctxt "accounts.workload"
+msgid "Cəmi"
+msgstr "Cəmi"
+
+msgctxt "accounts.workload"
+msgid "Digər yüklər"
+msgstr "Digər yüklər"
+
+msgctxt "accounts.workload"
+msgid "Dərs saatları"
+msgstr "Dərs saatları"
+
+msgctxt "accounts.workload"
+msgid "Fənn və dövr"
+msgstr "Fənn və dövr"
+
+msgctxt "accounts.workload"
+msgid "Fənn, kredit və fəsil formaya köçürülür. Semestri, qrupları və dərs saatlarını yoxlayıb yadda saxlayın."
+msgstr "Fənn, kredit və fəsil formaya köçürülür. Semestri, qrupları və dərs saatlarını yoxlayıb yadda saxlayın."
+
+msgctxt "accounts.workload"
+msgid "Fəsil semestrə görə avtomatik təyin olunur."
+msgstr "Fəsil semestrə görə avtomatik təyin olunur."
+
+msgctxt "accounts.workload"
+msgid "Fəsil: %%(season)s — semestr seçilməyib"
+msgstr "Fəsil: %%(season)s — semestr seçilməyib"
+
+msgctxt "accounts.workload"
+msgid "Fəsil: %%(season)s — semestrdən götürülür"
+msgstr "Fəsil: %%(season)s — semestrdən götürülür"
+
+msgctxt "accounts.workload"
+msgid "Hesabatda işlənən tək ədəd."
+msgstr "Hesabatda işlənən tək ədəd."
+
+msgctxt "accounts.workload"
+msgid "Laboratoriya"
+msgstr "Laboratoriya"
+
+msgctxt "accounts.workload"
+msgid "Mühazirə"
+msgstr "Mühazirə"
+
+msgctxt "accounts.workload"
+msgid "Məsləhət, imtahan, buraxılış işi və təcrübə saatları — yalnız planda varsa doldurun."
+msgstr "Məsləhət, imtahan, buraxılış işi və təcrübə saatları — yalnız planda varsa doldurun."
+
+msgctxt "accounts.workload"
+msgid "Növ"
+msgstr "Növ"
+
+msgctxt "accounts.workload"
+msgid "Plan (bir axın / qrup üçün)"
+msgstr "Plan (bir axın / qrup üçün)"
+
+msgctxt "accounts.workload"
+msgid "Plan × say = %%(hours)s s — cəmi əl ilə dəyişdirilib"
+msgstr "Plan × say = %%(hours)s s — cəmi əl ilə dəyişdirilib"
+
+msgctxt "accounts.workload"
+msgid "Plan — bir axın və ya bir qrup üçün saat. Cəmi = plan × say, avtomatik hesablanır; lazım olsa əl ilə dəyişin."
+msgstr "Plan — bir axın və ya bir qrup üçün saat. Cəmi = plan × say, avtomatik hesablanır; lazım olsa əl ilə dəyişin."
+
+msgctxt "accounts.workload"
+msgid "Plandakı kimi: 6 və ya 6 / 7."
+msgstr "Plandakı kimi: 6 və ya 6 / 7."
+
+msgctxt "accounts.workload"
+msgid "Seminar"
+msgstr "Seminar"
+
+msgctxt "accounts.workload"
+msgid "axın — birlikdə dinləyən qruplar"
+msgstr "axın — birlikdə dinləyən qruplar"
+
+msgctxt "accounts.workload"
+msgid "cəmi %%(hours)s s"
+msgstr "cəmi %%(hours)s s"
+
+msgctxt "accounts.workload"
+msgid "qrup və alt qruplar"
+msgstr "qrup və alt qruplar"
+
+msgctxt "accounts.workload"
+msgid "İxtisas (əl ilə)"
+msgstr "İxtisas (əl ilə)"
+
+msgctxt "accounts.workload"
+msgid "İxtisas seçilən qruplardan avtomatik götürülür."
+msgstr "İxtisas seçilən qruplardan avtomatik götürülür."
+
+msgctxt "accounts.workload"
+msgid "İxtisas: %%(names)s — qruplardan götürülür"
+msgstr "İxtisas: %%(names)s — qruplardan götürülür"
+
+msgctxt "accounts.workload"
+msgid "İxtisas: %%(names)s — «Əlavə sahələr»də seçilib"
+msgstr "İxtisas: %%(names)s — «Əlavə sahələr»də seçilib"
+
+msgctxt "accounts.workload"
+msgid "Əlavə sahələr"
+msgstr "Əlavə sahələr"

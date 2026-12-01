@@ -1,6 +1,12 @@
 {% load i18n %}
-  {# ══ MODAL — sətir yaratma/redaktə ══════════════════════════════════ #}
-  <div class="modal fade wl-modal" id="wlRowModal" tabindex="-1" aria-hidden="true" aria-labelledby="wl-row-title" data-wl-row-modal>
+  {% comment %}
+  ══ MODAL — sətir yaratma/redaktə ══
+  Sahib 2026-12-01: 25 sahəli düz şəbəkə → bölmələr (1 Fənn və dövr · 2 Qruplar · 3 Kredit · 4 Dərs saatları ·
+  5 Digər yüklər). «Fəsil» seçimi yoxdur — semestrdən törədilir (gizli `season` yalnız semestrsiz sətrin öz fəslini
+  saxlayır); «İxtisas» qruplardan törədilir, açıq seçim «Əlavə sahələr»dədir. Sahə adları (API müqaviləsi) DƏYİŞMİR.
+  Qeydlər, «Cəmi» avtomatik hesabı və bölmələrin açılması: `workload_row_modal.js`.
+  {% endcomment %}
+  <div class="modal fade wl-modal wl-rowmodal" id="wlRowModal" tabindex="-1" aria-hidden="true" aria-labelledby="wl-row-title" data-wl-row-modal>
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -8,104 +14,170 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Bağla' context 'accounts.workload' %}"></button>
         </div>
         <div class="modal-body">
-          <form class="wl-form" data-wl-row-form novalidate>
+          <form class="wl-form wl-rowform" data-wl-row-form novalidate>
             <input type="hidden" name="row_id" data-wl-row-id>
+            <input type="hidden" name="season" data-wl-row-season>
             {% include "accounts/profile/sections/workload/_transfer_source_picker.html" %}
             <fieldset class="border-0 p-0 m-0" data-wl-row-fields>
-            <div class="mb-3">
-              <button type="button" class="wl-btn wl-btn--ghost" data-wl-import-curriculum aria-controls="wl-plan-picker" aria-expanded="false">
+            <div class="wl-rowform__plan">
+              <button type="button" class="wl-btn wl-btn--ghost wl-btn--sm" data-wl-import-curriculum aria-controls="wl-plan-picker" aria-expanded="false">
                 <i class="fas fa-list" aria-hidden="true"></i> {% trans "Tədris planından fənn seç" context "accounts.workload" %}
               </button>
-              <div id="wl-plan-picker" data-wl-plan-picker hidden>
+              <div id="wl-plan-picker" class="wl-rowform__picker" data-wl-plan-picker hidden>
                 <label class="wl-form__field" for="wl-plan-choice">{% trans "Tədris planının sətri" context "accounts.workload" %}</label>
                 <div class="bootstrap-single-select">
                   <select id="wl-plan-choice" class="form-select bootstrap-single-select__native js-bootstrap-single-select" data-bootstrap-select data-live-search="true" data-wl-plan-choice
                           data-placeholder="{% trans "Fənn, semestr və kreditə görə seçin" context "accounts.workload" %}" aria-describedby="wl-plan-choice-help"></select>
                 </div>
-                <small id="wl-plan-choice-help">{% trans "Seçdiyiniz fənn, ixtisas, fəsil və kredit formaya köçürülür. Akademik dövrü, qrupları və dərs saatlarını yoxlayıb yadda saxlayın." context "accounts.workload" %}</small>
+                <small id="wl-plan-choice-help" class="wl-rowform__hint">{% trans "Fənn, kredit və fəsil formaya köçürülür. Semestri, qrupları və dərs saatlarını yoxlayıb yadda saxlayın." context "accounts.workload" %}</small>
               </div>
             </div>
-            <div class="wl-form__grid">
-              <label class="wl-form__field">
-                <span>{% trans "Fənn (kataloq)" context "accounts.workload" %}</span>
-                <div class="bootstrap-single-select">
-                  <select name="subject_id" class="form-select bootstrap-single-select__native js-bootstrap-single-select" data-bootstrap-select data-wl-option="subjects">
-                    <option value="">{% trans "Seçilməyib" context "accounts.workload" %}</option>
-                  </select>
+
+            <section class="wl-rowform__section" aria-labelledby="wl-row-s1">
+              <h6 class="wl-rowform__title" id="wl-row-s1"><span class="wl-rowform__num" aria-hidden="true">1</span>{% trans "Fənn və dövr" context "accounts.workload" %}</h6>
+              <div class="wl-rowform__grid">
+                <label class="wl-form__field">
+                  <span>{% trans "Fənn (kataloq)" context "accounts.workload" %}</span>
+                  <div class="bootstrap-single-select">
+                    <select name="subject_id" class="form-select bootstrap-single-select__native js-bootstrap-single-select" data-bootstrap-select data-live-search="true" data-wl-option="subjects">
+                      <option value="">{% trans "Seçilməyib" context "accounts.workload" %}</option>
+                    </select>
+                  </div>
+                </label>
+                <label class="wl-form__field">
+                  <span>{% trans "Fənn kataloqda yoxdursa, adını yazın" context "accounts.workload" %}</span>
+                  <input type="text" name="subject_text" maxlength="255">
+                </label>
+                <div class="wl-form__field">
+                  <label for="wl-row-period">{% trans "Semestr (dövr)" context "accounts.workload" %}</label>
+                  <div class="bootstrap-single-select">
+                    <select name="period_id" id="wl-row-period" class="form-select bootstrap-single-select__native js-bootstrap-single-select" data-bootstrap-select data-wl-option="periods" aria-describedby="wl-row-season-note">
+                      <option value="">{% trans "Seçilməyib" context "accounts.workload" %}</option>
+                    </select>
+                  </div>
+                  <small class="wl-rowform__hint" id="wl-row-season-note" data-wl-season-note
+                         data-template="{% trans 'Fəsil: %(season)s — semestrdən götürülür' context 'accounts.workload' %}"
+                         data-fallback="{% trans 'Fəsil: %(season)s — semestr seçilməyib' context 'accounts.workload' %}"
+                         data-empty="{% trans 'Fəsil semestrə görə avtomatik təyin olunur.' context 'accounts.workload' %}">{% trans "Fəsil semestrə görə avtomatik təyin olunur." context "accounts.workload" %}</small>
                 </div>
-              </label>
-              <label class="wl-form__field">
-                <span>{% trans "Fənn kataloqda yoxdursa, adını yazın" context "accounts.workload" %}</span>
-                <input type="text" name="subject_text" maxlength="255">
-              </label>
-              <label class="wl-form__field">
-                <span>{% trans "Semestr (dövr)" context "accounts.workload" %}</span>
-                <div class="bootstrap-single-select">
-                  <select name="period_id" class="form-select bootstrap-single-select__native js-bootstrap-single-select" data-bootstrap-select data-wl-option="periods">
-                    <option value="">{% trans "Seçilməyib" context "accounts.workload" %}</option>
-                  </select>
+                <label class="wl-form__field">
+                  <span>{% trans "Sətir növü" context "accounts.workload" %}</span>
+                  <div class="bootstrap-single-select">
+                    <select name="row_kind" class="form-select bootstrap-single-select__native js-bootstrap-single-select" data-bootstrap-select data-wl-catalog="row_kinds"></select>
+                  </div>
+                </label>
+              </div>
+            </section>
+
+            <section class="wl-rowform__section" aria-labelledby="wl-row-s2">
+              <h6 class="wl-rowform__title" id="wl-row-s2"><span class="wl-rowform__num" aria-hidden="true">2</span>{% trans "Qruplar" context "accounts.workload" %}</h6>
+              <div class="wl-rowform__grid">
+                <div class="wl-form__field wl-rowform__full">
+                  <label for="wl-row-groups">{% trans "Akademik qruplar" context "accounts.workload" %}</label>
+                  <select name="group_ids" id="wl-row-groups" multiple data-wl-option="groups" data-ems-multi-select aria-describedby="wl-row-specialty-note"
+                          data-ms-count-format="{% trans '{count} qrup seçilib' context 'accounts.workload' %}"
+                          data-ms-search-placeholder="{% trans 'Qrup axtar…' context 'accounts.workload' %}"></select>
+                  <small class="wl-rowform__hint" id="wl-row-specialty-note" data-wl-specialty-note
+                         data-template="{% trans 'İxtisas: %(names)s — qruplardan götürülür' context 'accounts.workload' %}"
+                         data-override="{% trans 'İxtisas: %(names)s — «Əlavə sahələr»də seçilib' context 'accounts.workload' %}"
+                         data-empty="{% trans 'İxtisas seçilən qruplardan avtomatik götürülür.' context 'accounts.workload' %}">{% trans "İxtisas seçilən qruplardan avtomatik götürülür." context "accounts.workload" %}</small>
                 </div>
-              </label>
-              <label class="wl-form__field">
-                <span>{% trans "Fəsil" context "accounts.workload" %}</span>
-                <div class="bootstrap-single-select">
-                  <select name="season" class="form-select bootstrap-single-select__native js-bootstrap-single-select" data-bootstrap-select data-wl-catalog="seasons"></select>
-                </div>
-              </label>
-              <label class="wl-form__field">
-                <span>{% trans "Sətir növü" context "accounts.workload" %}</span>
-                <div class="bootstrap-single-select">
-                  <select name="row_kind" class="form-select bootstrap-single-select__native js-bootstrap-single-select" data-bootstrap-select data-wl-catalog="row_kinds"></select>
-                </div>
-              </label>
-              <label class="wl-form__field">
-                <span>{% trans "İxtisas" context "accounts.workload" %}</span>
-                <div class="bootstrap-single-select">
-                  <select name="specialty_id" class="form-select bootstrap-single-select__native js-bootstrap-single-select" data-bootstrap-select data-wl-option="specialties">
-                    <option value="">{% trans "Seçilməyib" context "accounts.workload" %}</option>
-                  </select>
-                </div>
-              </label>
-              <label class="wl-form__field wl-form__field--wide">
-                <span>{% trans "Akademik qruplar" context "accounts.workload" %}</span>
-                <select name="group_ids" multiple data-wl-option="groups" data-ems-multi-select
-                        data-ms-count-format="{% trans '{count} qrup seçilib' context 'accounts.workload' %}"
-                        data-ms-search-placeholder="{% trans 'Qrup axtar…' context 'accounts.workload' %}"></select>
-              </label>
-              <label class="wl-form__field">
-                <span>{% trans "Təhsil forması" context "accounts.workload" %}</span>
-                <div class="bootstrap-single-select">
-                  <select name="education_form" class="form-select bootstrap-single-select__native js-bootstrap-single-select" data-bootstrap-select data-wl-catalog="education_forms"></select>
-                </div>
-              </label>
-              <label class="wl-form__field">
-                <span>{% trans "Səviyyə" context "accounts.workload" %}</span>
-                <div class="bootstrap-single-select">
-                  <select name="degree_level" class="form-select bootstrap-single-select__native js-bootstrap-single-select" data-bootstrap-select data-wl-catalog="degree_levels"></select>
-                </div>
-              </label>
-              <label class="wl-form__field"><span>{% trans "Plandakı kredit" context "accounts.workload" %}</span><input type="text" name="credits" maxlength="20" aria-describedby="wl-row-credit-help"></label>
-              <label class="wl-form__field"><span>{% trans "Hesabat üçün əsas kredit" context "accounts.workload" %}</span><input type="number" name="credits_value" min="0" value="0" aria-describedby="wl-row-credit-help"></label>
-              <small class="wl-form__field--wide" id="wl-row-credit-help">{% trans "Plandakı krediti olduğu kimi yazın, məsələn, 6 və ya 6 / 7. Hesabat üçün bir əsas kredit dəyəri daxil edin. Dərs saatları ayrıca göstərilir." context "accounts.workload" %}</small>
-              <small class="wl-form__field--wide" id="wl-row-groups-help">{% trans "Mühazirəni birlikdə dinləyən qruplar bir axın sayılır. Seminar və laboratoriya üçün ayrıca dərs keçən qrupları sayın. Laboratoriya sayı 0 olduqda seminar sayı götürülür." context "accounts.workload" %}</small>
-              <label class="wl-form__field"><span>{% trans "Tələbə sayı" context "accounts.workload" %}</span><input type="number" name="student_count" min="0" value="0"></label>
-              <label class="wl-form__field"><span>{% trans "Mühazirə axınlarının sayı" context "accounts.workload" %}</span><input type="number" name="union_count" min="0" value="1"></label>
-              <label class="wl-form__field"><span>{% trans "Seminar qruplarının və altqruplarının sayı" context "accounts.workload" %}</span><input type="number" name="subgroup_count" min="0" value="1"></label>
-              <label class="wl-form__field"><span>{% trans "Laboratoriya qruplarının və altqruplarının sayı" context "accounts.workload" %}</span><input type="number" name="lab_group_count" min="0" value="0" aria-describedby="wl-row-groups-help"></label>
-              <small class="wl-form__field--wide" id="wl-row-hours-help">{% trans "Plan saatını bir axın və ya bir qrup üçün yazın. Cəmi saat bütün axınlara və ya qruplara ayrılan yükdür. Məsələn, iki seminar qrupunun hərəsinə 15 saat ayrılırsa, cəmi 30 saatdır." context "accounts.workload" %}</small>
-              <label class="wl-form__field"><span>{% trans "Mühazirə (plan)" context "accounts.workload" %}</span><input type="number" name="lecture_plan" min="0" value="0" aria-describedby="wl-row-hours-help" data-wl-plan="lecture"></label>
-              <label class="wl-form__field"><span>{% trans "Mühazirə (cəmi)" context "accounts.workload" %}</span><input type="number" name="lecture_total" min="0" value="0" aria-describedby="wl-row-hours-help" data-wl-total="lecture"></label>
-              <label class="wl-form__field"><span>{% trans "Seminar (plan)" context "accounts.workload" %}</span><input type="number" name="seminar_plan" min="0" value="0" aria-describedby="wl-row-hours-help" data-wl-plan="seminar"></label>
-              <label class="wl-form__field"><span>{% trans "Seminar (cəmi)" context "accounts.workload" %}</span><input type="number" name="seminar_total" min="0" value="0" aria-describedby="wl-row-hours-help" data-wl-total="seminar"></label>
-              <label class="wl-form__field"><span>{% trans "Laboratoriya (plan)" context "accounts.workload" %}</span><input type="number" name="lab_plan" min="0" value="0" aria-describedby="wl-row-hours-help" data-wl-plan="lab"></label>
-              <label class="wl-form__field"><span>{% trans "Laboratoriya (cəmi)" context "accounts.workload" %}</span><input type="number" name="lab_total" min="0" value="0" aria-describedby="wl-row-hours-help" data-wl-total="lab"></label>
-              <label class="wl-form__field"><span>{% trans "Məsləhət" context "accounts.workload" %}</span><input type="number" name="consult_hours" min="0" value="0"></label>
-              <label class="wl-form__field"><span>{% trans "İmtahan" context "accounts.workload" %}</span><input type="number" name="exam_hours" min="0" value="0"></label>
-              <label class="wl-form__field"><span>{% trans "Buraxılış işi" context "accounts.workload" %}</span><input type="number" name="thesis_hours" min="0" value="0"></label>
-              <label class="wl-form__field"><span>{% trans "Dissertant rəhbərliyi" context "accounts.workload" %}</span><input type="number" name="postgrad_hours" min="0" value="0"></label>
-              <label class="wl-form__field"><span>{% trans "Elmi-tədqiqat təcrübəsi" context "accounts.workload" %}</span><input type="number" name="practice_research_hours" min="0" value="0"></label>
-              <label class="wl-form__field"><span>{% trans "İstehsalat təcrübəsi" context "accounts.workload" %}</span><input type="number" name="practice_production_hours" min="0" value="0"></label>
-            </div>
+                <label class="wl-form__field">
+                  <span>{% trans "Təhsil forması" context "accounts.workload" %}</span>
+                  <div class="bootstrap-single-select">
+                    <select name="education_form" class="form-select bootstrap-single-select__native js-bootstrap-single-select" data-bootstrap-select data-wl-catalog="education_forms"></select>
+                  </div>
+                </label>
+                <label class="wl-form__field">
+                  <span>{% trans "Səviyyə" context "accounts.workload" %}</span>
+                  <div class="bootstrap-single-select">
+                    <select name="degree_level" class="form-select bootstrap-single-select__native js-bootstrap-single-select" data-bootstrap-select data-wl-catalog="degree_levels"></select>
+                  </div>
+                </label>
+                <label class="wl-form__field"><span>{% trans "Tələbə sayı" context "accounts.workload" %}</span><input type="number" name="student_count" min="0" value="0" inputmode="numeric"></label>
+              </div>
+            </section>
+
+            <section class="wl-rowform__section" aria-labelledby="wl-row-s3">
+              <h6 class="wl-rowform__title" id="wl-row-s3"><span class="wl-rowform__num" aria-hidden="true">3</span>{% trans "Kredit" context "accounts.workload" %}</h6>
+              <div class="wl-rowform__grid">
+                <label class="wl-form__field">
+                  <span>{% trans "Plandakı kredit" context "accounts.workload" %}</span>
+                  <input type="text" name="credits" maxlength="20" aria-describedby="wl-row-credit-hint">
+                  <small class="wl-rowform__hint" id="wl-row-credit-hint">{% trans "Plandakı kimi: 6 və ya 6 / 7." context "accounts.workload" %}</small>
+                </label>
+                <label class="wl-form__field">
+                  <span>{% trans "Hesabat üçün əsas kredit" context "accounts.workload" %}</span>
+                  <input type="number" name="credits_value" min="0" value="0" inputmode="numeric" aria-describedby="wl-row-credit-value-hint">
+                  <small class="wl-rowform__hint" id="wl-row-credit-value-hint">{% trans "Hesabatda işlənən tək ədəd." context "accounts.workload" %}</small>
+                </label>
+              </div>
+            </section>
+
+            <section class="wl-rowform__section" aria-labelledby="wl-row-s4">
+              <h6 class="wl-rowform__title" id="wl-row-s4"><span class="wl-rowform__num" aria-hidden="true">4</span>{% trans "Dərs saatları" context "accounts.workload" %}</h6>
+              <p class="wl-rowform__hint" id="wl-row-hours-hint">{% trans "Plan — bir axın və ya bir qrup üçün saat. Cəmi = plan × say, avtomatik hesablanır; lazım olsa əl ilə dəyişin." context "accounts.workload" %}</p>
+              <table class="wl-hours" aria-describedby="wl-row-hours-hint"
+                     data-mismatch="{% trans 'Plan × say = %(hours)s s — cəmi əl ilə dəyişdirilib' context 'accounts.workload' %}">
+                <thead>
+                  <tr>
+                    <th scope="col">{% trans "Növ" context "accounts.workload" %}</th>
+                    <th scope="col">{% trans "Axın / qrup sayı" context "accounts.workload" %}</th>
+                    <th scope="col">{% trans "Plan (bir axın / qrup üçün)" context "accounts.workload" %}</th>
+                    <th scope="col">{% trans "Cəmi" context "accounts.workload" %}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-wl-hours-row="lecture">
+                    <th scope="row">{% trans "Mühazirə" context "accounts.workload" %}<small class="wl-hours__sub">{% trans "axın — birlikdə dinləyən qruplar" context "accounts.workload" %}</small></th>
+                    <td><input type="number" name="union_count" min="0" value="1" inputmode="numeric" data-wl-count="lecture" aria-label="{% trans 'Mühazirə axınlarının sayı' context 'accounts.workload' %}"></td>
+                    <td><input type="number" name="lecture_plan" min="0" value="0" inputmode="numeric" data-wl-plan="lecture" aria-label="{% trans 'Mühazirə (plan)' context 'accounts.workload' %}"></td>
+                    <td><input type="number" name="lecture_total" min="0" value="0" inputmode="numeric" data-wl-total="lecture" aria-label="{% trans 'Mühazirə (cəmi)' context 'accounts.workload' %}"></td>
+                  </tr>
+                  <tr data-wl-hours-row="seminar">
+                    <th scope="row">{% trans "Seminar" context "accounts.workload" %}<small class="wl-hours__sub">{% trans "qrup və alt qruplar" context "accounts.workload" %}</small></th>
+                    <td><input type="number" name="subgroup_count" min="0" value="1" inputmode="numeric" data-wl-count="seminar" aria-label="{% trans 'Seminar qruplarının və altqruplarının sayı' context 'accounts.workload' %}"></td>
+                    <td><input type="number" name="seminar_plan" min="0" value="0" inputmode="numeric" data-wl-plan="seminar" aria-label="{% trans 'Seminar (plan)' context 'accounts.workload' %}"></td>
+                    <td><input type="number" name="seminar_total" min="0" value="0" inputmode="numeric" data-wl-total="seminar" aria-label="{% trans 'Seminar (cəmi)' context 'accounts.workload' %}"></td>
+                  </tr>
+                  <tr data-wl-hours-row="lab">
+                    <th scope="row">{% trans "Laboratoriya" context "accounts.workload" %}<small class="wl-hours__sub">{% trans "0 — seminar sayı götürülür" context "accounts.workload" %}</small></th>
+                    <td><input type="number" name="lab_group_count" min="0" value="0" inputmode="numeric" data-wl-count="lab" aria-label="{% trans 'Laboratoriya qruplarının və altqruplarının sayı' context 'accounts.workload' %}"></td>
+                    <td><input type="number" name="lab_plan" min="0" value="0" inputmode="numeric" data-wl-plan="lab" aria-label="{% trans 'Laboratoriya (plan)' context 'accounts.workload' %}"></td>
+                    <td><input type="number" name="lab_total" min="0" value="0" inputmode="numeric" data-wl-total="lab" aria-label="{% trans 'Laboratoriya (cəmi)' context 'accounts.workload' %}"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <details class="wl-rowform__section wl-rowform__more" data-wl-other-loads>
+              <summary class="wl-rowform__title"><span class="wl-rowform__num" aria-hidden="true">5</span>{% trans "Digər yüklər" context "accounts.workload" %}
+                <span class="wl-rowform__sum" data-wl-other-sum data-template="{% trans 'cəmi %(hours)s s' context 'accounts.workload' %}"></span></summary>
+              <p class="wl-rowform__hint">{% trans "Məsləhət, imtahan, buraxılış işi və təcrübə saatları — yalnız planda varsa doldurun." context "accounts.workload" %}</p>
+              <div class="wl-rowform__grid wl-rowform__grid--compact">
+                <label class="wl-form__field"><span>{% trans "Məsləhət" context "accounts.workload" %}</span><input type="number" name="consult_hours" min="0" value="0" inputmode="numeric" data-wl-other></label>
+                <label class="wl-form__field"><span>{% trans "İmtahan" context "accounts.workload" %}</span><input type="number" name="exam_hours" min="0" value="0" inputmode="numeric" data-wl-other></label>
+                <label class="wl-form__field"><span>{% trans "Buraxılış işi" context "accounts.workload" %}</span><input type="number" name="thesis_hours" min="0" value="0" inputmode="numeric" data-wl-other></label>
+                <label class="wl-form__field"><span>{% trans "Dissertant rəhbərliyi" context "accounts.workload" %}</span><input type="number" name="postgrad_hours" min="0" value="0" inputmode="numeric" data-wl-other></label>
+                <label class="wl-form__field"><span>{% trans "Elmi-tədqiqat təcrübəsi" context "accounts.workload" %}</span><input type="number" name="practice_research_hours" min="0" value="0" inputmode="numeric" data-wl-other></label>
+                <label class="wl-form__field"><span>{% trans "İstehsalat təcrübəsi" context "accounts.workload" %}</span><input type="number" name="practice_production_hours" min="0" value="0" inputmode="numeric" data-wl-other></label>
+              </div>
+            </details>
+
+            <details class="wl-rowform__section wl-rowform__more" data-wl-extra-fields>
+              <summary class="wl-rowform__title">{% trans "Əlavə sahələr" context "accounts.workload" %}</summary>
+              <div class="wl-rowform__grid">
+                <label class="wl-form__field wl-rowform__full">
+                  <span>{% trans "İxtisas (əl ilə)" context "accounts.workload" %}</span>
+                  <div class="bootstrap-single-select">
+                    <select name="specialty_id" class="form-select bootstrap-single-select__native js-bootstrap-single-select" data-bootstrap-select data-live-search="true" data-wl-option="specialties" aria-describedby="wl-row-specialty-hint">
+                      <option value="">{% trans "Seçilməyib" context "accounts.workload" %}</option>
+                    </select>
+                  </div>
+                  <small class="wl-rowform__hint" id="wl-row-specialty-hint">{% trans "Boş qalsa, ixtisas qruplardan götürülür. Yalnız fərqli ixtisas yazmaq lazımdırsa seçin." context "accounts.workload" %}</small>
+                </label>
+              </div>
+            </details>
             </fieldset>
             <p class="wl-form__error" data-wl-row-error role="alert" hidden></p>
             <ul class="wl-form__warnings" data-wl-row-warnings hidden></ul>
