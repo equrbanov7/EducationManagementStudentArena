@@ -18,7 +18,10 @@
     {% if selfwork_active %}<link rel="stylesheet" href="{% static 'registrar/css/selfwork_archive.css' %}?v=20260827-1">{% endif %}
     <link rel="stylesheet" href="{% static 'registrar/css/syllabus_view.css' %}?v=20261115-syledit">
     {% if syllabus_notice.show_banner %}<link rel="stylesheet" href="{% static 'registrar/css/journal_syllabus_peers.css' %}?v=20261108-peers">{% endif %}
-    <link rel="stylesheet" href="{% static 'registrar/css/journal_guest.css' %}?v=20261127-recog2">
+    <link rel="stylesheet" href="{% static 'registrar/css/journal_guest.css' %}?v=20261201-carry">
+    {# «Əvvəlki jurnal» çipinin tarixli dialoqu (sahib 2026-12-01): ortaq dialoq qabığı + siyahı. #}
+    <link rel="stylesheet" href="{% static 'css/ems_ui/overlay.css' %}?v=20261019-mob">
+    <link rel="stylesheet" href="{% static 'registrar/css/carry_over_marks.css' %}?v=20261201-carry">
     <link rel="stylesheet" href="{% static 'registrar/css/journal_subject_exempt.css' %}?v=20261104-reason">
     <link rel="stylesheet" href="{% static 'registrar/css/journal_removal_reason.css' %}?v=20261104-reason">
     <link rel="stylesheet" href="{% static 'registrar/css/journal_roster_restore.css' %}?v=20261115-restore">
@@ -354,6 +357,8 @@
     <script src="{% static 'js/ems_datetime.js' %}?v=20261114-date"></script>
     <script src="{% static 'js/ems_datetime_picker.js' %}?v=20261114-date"></script>
     <script src="{% static 'registrar/js/journal_detail.js' %}?v=20260715-jbatch2"></script>
+    {# «Əvvəlki jurnal» dialoqu — açılış/fokus/Escape (sahib 2026-12-01). #}
+    <script src="{% static 'js/ems_ui/overlay.js' %}?v=20261015-reqfields"></script>
     {% if excused_management_url %}<script src="{% static 'registrar/js/excused_management.js' %}?v=20261101"></script>{% endif %}
     <script src="{% static 'registrar/js/syllabus_view.js' %}?v=20261115-syledit"></script>
     {# Banner: bu fənnin mövcud sillabusları + «dəyişmədən tətbiq et» təklifi (sahib 2026-11-08). #}

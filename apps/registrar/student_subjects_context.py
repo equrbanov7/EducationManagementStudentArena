@@ -33,6 +33,7 @@ from django.urls import reverse
 from django.utils.translation import pgettext_lazy
 
 from apps.registrar import (
+    carry_over_detail,
     exam_attempt_history,
     exam_score_release,
     finals,
@@ -368,6 +369,11 @@ def build_section(*, request, organization, record, period, semester_number) -> 
     )
 
     attach_material_links(organization=organization, record=record, rows=data["subjects"])
+    # «Əvvəlki jurnaldan gələn qeydlər» (sahib 2026-12-01): köçürülmüş q/b / bal öz tarixi ilə kartda.
+    # Sətirlər tələbənin ÖZ qeydiyyatlarıdır — başqasının qeydi buraya düşə bilməz. Sabit 1 sorğu (yoxdursa).
+    carry = carry_over_detail.carry_for_enrollments([row["enrollment"].pk for row in data["subjects"]])
+    for row in data["subjects"]:
+        row["carry_over"] = carry.get(row["enrollment"].pk)
 
     group_decisions = data["group_decisions"]
     elective_blocks = [

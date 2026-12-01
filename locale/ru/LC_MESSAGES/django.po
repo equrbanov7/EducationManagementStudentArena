@@ -124490,3 +124490,59 @@ msgstr "Специальность: %%(names)s — выбрана в «Допо�
 msgctxt "accounts.workload"
 msgid "Əlavə sahələr"
 msgstr "Дополнительные поля"
+
+msgctxt "registrar.carry_over"
+msgid "Bu qeydlər siz əvvəlki jurnalda (%(group)s) olarkən yazılıb; qayıb saatları buraxılış həddinə daxildir."
+msgstr "Эти отметки поставлены, когда вы были в прежнем журнале (%(group)s); часы пропусков учитываются в лимите допуска к экзамену."
+
+msgctxt "registrar.carry_over"
+msgid "Bu qeydlər tələbə əvvəlki jurnalda (%(group)s) olarkən yazılıb; qayıb saatları buraxılış həddinə daxildir."
+msgstr "Эти отметки поставлены, когда студент был в прежнем журнале (%(group)s); часы пропусков учитываются в лимите допуска к экзамену."
+
+msgctxt "registrar.carry_over"
+msgid "%(score)s bal"
+msgstr "%(score)s балл."
+
+msgctxt "registrar.carry_over"
+msgid "%(hours)s saat"
+msgstr "%(hours)s ч"
+
+msgctxt "registrar.carry_over"
+msgid "Əvvəlki jurnalda yazılmış qeyd yoxdur."
+msgstr "В прежнем журнале отметок нет."
+
+msgctxt "registrar.carry_over"
+msgid "Cəmi: %(qb)s q/b · %(hours)s saat qayıb"
+msgstr "Итого: %(qb)s н/б · %(hours)s ч пропусков"
+
+msgctxt "registrar.carry_over"
+msgid "əvvəlki jurnalda giriş balı: %(score)s / %(cap)s"
+msgstr "допусковый балл в прежнем журнале: %(score)s / %(cap)s"
+
+msgctxt "registrar.carry_over"
+msgid "Bunlardan %(hours)s saat üzrlü sayılıb və həddə daxil deyil."
+msgstr "Из них %(hours)s ч признаны уважительными и не входят в лимит."
+
+msgctxt "registrar.carry_over"
+msgid "Ballar bu jurnala köçürülmür — əvvəlki qeydiyyatda saxlanılır."
+msgstr "Баллы в этот журнал не переносятся — они хранятся в прежней записи."
+
+msgctxt "registrar.carry_over"
+msgid "Əvvəlki jurnaldan gələn qeydlər"
+msgstr "Отметки из прежнего журнала"
+
+msgctxt "registrar.carry_over"
+msgid "Əvvəlki jurnaldan gələn qeydlər — tarixləri fənni açanda görünür"
+msgstr "Отметки из прежнего журнала — даты видны при открытии предмета"
+
+msgctxt "registrar.carry_over"
+msgid "əvvəlki jurnal: %(qb)s q/b"
+msgstr "прежний журнал: %(qb)s н/б"
+
+msgctxt "registrar.carry_over"
+msgid "ƏVVƏLKİ JURNALDAN GƏLƏN QEYDLƏR"
+msgstr "ОТМЕТКИ ИЗ ПРЕЖНЕГО ЖУРНАЛА"
+
+msgctxt "registrar.carry_over"
+msgid "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
+msgstr "Отметки из прежнего журнала (%(qb)s н/б)"

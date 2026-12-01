@@ -1,0 +1,42 @@
+{% load i18n %}
+{% comment %}«Əvvəlki jurnaldan gələn qeydlər» — HƏR köçürülmüş işarə öz tarixi ilə (sahib 2026-12-01).
+Ortaq partial: müəllim qridinin dialoqu (_jd_grid.html) + tələbənin «Elektron jurnal» detalı və
+«Fənlərim» kartı. Kontekst: ``carry`` = guest_merge.carry_over_map sətri (``items`` siyahısı ilə);
+``carry_audience`` = "student" olanda izah ikinci şəxslə yazılır. YALNIZ görünüş — say/hədd dəyişmir.
+Stil: registrar/css/carry_over_marks.css.{% endcomment %}
+{% with group=carry.groups|join:", "|default:"—" %}
+<div class="cvo" data-carry-over-marks>
+    <p class="cvo__note">
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
+        {% if carry_audience == "student" %}
+        {% blocktrans with group=group context "registrar.carry_over" %}Bu qeydlər siz əvvəlki jurnalda ({{ group }}) olarkən yazılıb; qayıb saatları buraxılış həddinə daxildir.{% endblocktrans %}
+        {% else %}
+        {% blocktrans with group=group context "registrar.carry_over" %}Bu qeydlər tələbə əvvəlki jurnalda ({{ group }}) olarkən yazılıb; qayıb saatları buraxılış həddinə daxildir.{% endblocktrans %}
+        {% endif %}
+    </p>
+    {% if carry.items %}
+    <ul class="cvo__list">
+        {% for item in carry.items %}
+        <li class="cvo__item{% if item.is_absent %} cvo__item--qb{% endif %}">
+            <span class="cvo__date">{{ item.date|date:"d.m.Y" }}</span>
+            <span class="cvo__kind">{{ item.kind_display }}</span>
+            {% if item.start_time %}<span class="cvo__time">{{ item.start_time|time:"H:i" }}{% if item.end_time %}–{{ item.end_time|time:"H:i" }}{% endif %}</span>{% endif %}
+            <span class="cvo__status cvo__status--{{ item.status }}">{{ item.status_short }}</span>
+            {% if item.score is not None %}<span class="cvo__score">{% blocktrans with score=item.score|floatformat:"-2" context "registrar.carry_over" %}{{ score }} bal{% endblocktrans %}</span>{% endif %}
+            {% if item.is_absent %}<span class="cvo__hours">{% blocktrans with hours=item.hours context "registrar.carry_over" %}{{ hours }} saat{% endblocktrans %}</span>{% endif %}
+            <span class="cvo__src">{{ item.group|default:"—" }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="cvo__empty">{% trans "Əvvəlki jurnalda yazılmış qeyd yoxdur." context "registrar.carry_over" %}</p>
+    {% endif %}
+    <p class="cvo__sum">
+        {% blocktrans with qb=carry.absence_count hours=carry.absence_hours context "registrar.carry_over" %}Cəmi: {{ qb }} q/b · {{ hours }} saat qayıb{% endblocktrans %}{% if carry.entry_score_max %} · {% blocktrans with score=carry.entry_score cap=carry.entry_score_max context "registrar.carry_over" %}əvvəlki jurnalda giriş balı: {{ score }} / {{ cap }}{% endblocktrans %}{% endif %}
+    </p>
+    {% if carry.absence_credit_hours %}
+    <p class="cvo__hint">{% blocktrans with hours=carry.absence_credit_hours context "registrar.carry_over" %}Bunlardan {{ hours }} saat üzrlü sayılıb və həddə daxil deyil.{% endblocktrans %}</p>
+    {% endif %}
+    <p class="cvo__hint">{% trans "Ballar bu jurnala köçürülmür — əvvəlki qeydiyyatda saxlanılır." context "registrar.carry_over" %}</p>
+</div>
+{% endwith %}

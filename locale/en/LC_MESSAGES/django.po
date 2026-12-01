@@ -124282,3 +124282,59 @@ msgstr "Specialty: %%(names)s — chosen under “Additional fields”"
 msgctxt "accounts.workload"
 msgid "Əlavə sahələr"
 msgstr "Additional fields"
+
+msgctxt "registrar.carry_over"
+msgid "Bu qeydlər siz əvvəlki jurnalda (%(group)s) olarkən yazılıb; qayıb saatları buraxılış həddinə daxildir."
+msgstr "These marks were recorded while you were in the previous journal (%(group)s); the absence hours count toward the exam-admission limit."
+
+msgctxt "registrar.carry_over"
+msgid "Bu qeydlər tələbə əvvəlki jurnalda (%(group)s) olarkən yazılıb; qayıb saatları buraxılış həddinə daxildir."
+msgstr "These marks were recorded while the student was in the previous journal (%(group)s); the absence hours count toward the exam-admission limit."
+
+msgctxt "registrar.carry_over"
+msgid "%(score)s bal"
+msgstr "%(score)s pts"
+
+msgctxt "registrar.carry_over"
+msgid "%(hours)s saat"
+msgstr "%(hours)s h"
+
+msgctxt "registrar.carry_over"
+msgid "Əvvəlki jurnalda yazılmış qeyd yoxdur."
+msgstr "No marks were recorded in the previous journal."
+
+msgctxt "registrar.carry_over"
+msgid "Cəmi: %(qb)s q/b · %(hours)s saat qayıb"
+msgstr "Total: %(qb)s absent · %(hours)s absence hours"
+
+msgctxt "registrar.carry_over"
+msgid "əvvəlki jurnalda giriş balı: %(score)s / %(cap)s"
+msgstr "entry score in the previous journal: %(score)s / %(cap)s"
+
+msgctxt "registrar.carry_over"
+msgid "Bunlardan %(hours)s saat üzrlü sayılıb və həddə daxil deyil."
+msgstr "Of these, %(hours)s hours are excused and do not count toward the limit."
+
+msgctxt "registrar.carry_over"
+msgid "Ballar bu jurnala köçürülmür — əvvəlki qeydiyyatda saxlanılır."
+msgstr "Scores are not transferred to this journal — they stay in the previous enrollment."
+
+msgctxt "registrar.carry_over"
+msgid "Əvvəlki jurnaldan gələn qeydlər"
+msgstr "Marks carried over from the previous journal"
+
+msgctxt "registrar.carry_over"
+msgid "Əvvəlki jurnaldan gələn qeydlər — tarixləri fənni açanda görünür"
+msgstr "Marks carried over from the previous journal — open the subject to see their dates"
+
+msgctxt "registrar.carry_over"
+msgid "əvvəlki jurnal: %(qb)s q/b"
+msgstr "previous journal: %(qb)s absent"
+
+msgctxt "registrar.carry_over"
+msgid "ƏVVƏLKİ JURNALDAN GƏLƏN QEYDLƏR"
+msgstr "MARKS FROM THE PREVIOUS JOURNAL"
+
+msgctxt "registrar.carry_over"
+msgid "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
+msgstr "Marks from the previous journal (%(qb)s absent)"

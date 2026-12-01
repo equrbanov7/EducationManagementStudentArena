@@ -1,0 +1,143 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   carry_over_marks.css — «Əvvəlki jurnaldan gələn qeydlər» (sahib 2026-12-01)
+
+   Ortaq partial `registrar/partials/_carry_over_marks.html`: müəllim qridinin
+   dialoqu + tələbənin «Elektron jurnal» detalı və «Fənlərim» kartı. Hər sətir
+   bir köçürülmüş qeyddir: tarix · dərs növü · saat · status · bal · mənbə qrup.
+   Dar ekranda sətir sarınır (cədvəl YOX — dialoqda üfüqi sürüşmə olmasın).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.cvo {
+    display: grid;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--ems-neutral-800);
+}
+
+.cvo__note {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--ems-warning-100);
+    color: var(--ems-warning-800);
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.cvo__note .fas { margin-right: 4px; }
+
+.cvo__list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cvo__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 7px 10px;
+    border: 1px solid var(--ems-neutral-200);
+    border-radius: 8px;
+    background: var(--ems-neutral-50);
+}
+
+.cvo__item--qb {
+    border-color: var(--ems-danger-200);
+    background: var(--ems-danger-100);
+}
+
+.cvo__date {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    color: var(--ems-neutral-900);
+}
+
+.cvo__kind,
+.cvo__time,
+.cvo__hours,
+.cvo__src {
+    color: var(--ems-neutral-600);
+}
+
+.cvo__time { font-variant-numeric: tabular-nums; }
+
+.cvo__src {
+    margin-left: auto;
+    font-weight: 700;
+}
+
+.cvo__status {
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 12px;
+}
+
+.cvo__status--absent { background: var(--ems-danger); color: #fff; }
+.cvo__status--present { background: var(--ems-success-100); color: var(--ems-success-700); }
+.cvo__status--excused { background: var(--ems-warning-100); color: var(--ems-warning-800); }
+
+.cvo__score {
+    font-weight: 800;
+    color: var(--ems-primary-700);
+}
+
+.cvo__sum {
+    margin: 0;
+    font-weight: 700;
+}
+
+.cvo__hint,
+.cvo__empty {
+    margin: 0;
+    font-size: 12px;
+    color: var(--ems-neutral-600);
+}
+
+/* Müəllim dialoqunun altlığı — tək «Bağla» (jurnal səhifəsi `ems_ui/controls.css` yükləmir). */
+.cvo-close {
+    padding: 7px 16px;
+    border: 1px solid var(--ems-neutral-300);
+    border-radius: 8px;
+    background: var(--ems-neutral-50);
+    color: var(--ems-neutral-800);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cvo-close:hover { background: var(--ems-neutral-100); }
+.cvo-close:focus-visible { outline: 2px solid var(--ems-primary-600); outline-offset: 2px; }
+
+/* Tələbə tərəfi — açılan blok («Fənlərim» kartı + jurnal detalı). */
+.cvo-box {
+    margin-top: 10px;
+    border: 1px solid var(--ems-warning-bd);
+    border-radius: 10px;
+    background: var(--ems-bg, #fff);
+}
+
+.cvo-box > summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--ems-warning-800);
+    list-style: none;
+}
+
+.cvo-box > summary::-webkit-details-marker { display: none; }
+.cvo-box > summary::after { content: "▾"; margin-left: auto; transition: transform 0.15s ease; }
+.cvo-box[open] > summary::after { transform: rotate(180deg); }
+.cvo-box > summary:focus-visible { outline: 2px solid var(--ems-primary-600); outline-offset: 2px; border-radius: 10px; }
+.cvo-box > .cvo { padding: 0 12px 12px; }
+
+@media (max-width: 575.98px) {
+    .cvo__src { margin-left: 0; }
+}

@@ -149,8 +149,9 @@ def _attach_retake_lines(rows) -> None:
 def decorate(section: dict) -> dict:
     """Bölmə lüğətini görünüş açarları ilə tamamlayır (yerində; sorğusuz).
 
-    Əlavə olunanlar: hər fənn sətrində ``ui.status``; ``warnings``; ``kpis``;
-    ``legend``; detal varsa ``detail.ui.status``.
+    Əlavə olunanlar: hər fənn sətrində ``ui.status`` + ``carry_over``; ``warnings``; ``kpis``;
+    ``legend``; detal varsa ``detail.ui.status`` + ``detail.carry_over`` (köçürmə oxusu
+    yeganə sorğudur — bax :func:`_attach_carry_over`).
     """
     rows = section.get("subjects") or []
     for row in rows:
@@ -162,7 +163,30 @@ def decorate(section: dict) -> dict:
     section["kpi_tiles"] = _kpi_tiles(section["kpis"], section) if rows else []
     section["legend"] = LEGEND
     detail = section.get("detail")
+    _attach_carry_over(rows, detail)
     if detail:
         journal = detail.get("journal") or {}
         detail["ui"] = {"status": eligibility_status(journal.get("eligibility"))}
     return section
+
+
+def _attach_carry_over(rows, detail) -> None:
+    """«Əvvəlki jurnaldan gələn qeydlər» (sahib 2026-12-01) — kart nişanı + detalda tarixli siyahı.
+
+    Bütün kartlar + detal üçün TƏK toplu oxu (``carry_over_map``; köçürmə yoxdursa 1 sorğu).
+    Sətirlər və detal yalnız tələbənin ÖZ qeydiyyatlarıdır (``student=request.user`` süzgəci
+    ``public.build_student_journal_context``-dədir) — başqa tələbənin qeydi buraya düşmür.
+    """
+    from apps.registrar.carry_over_detail import carry_for_enrollments
+
+    enrollments = [row["enrollment"] for row in rows if row.get("enrollment") is not None]
+    if detail and detail.get("enrollment") is not None:
+        enrollments.append(detail["enrollment"])
+    if not enrollments:
+        return
+    carry = carry_for_enrollments(list(dict.fromkeys(e.pk for e in enrollments)))
+    for row in rows:
+        enrollment = row.get("enrollment")
+        row["carry_over"] = carry.get(enrollment.pk) if enrollment is not None else None
+    if detail and detail.get("enrollment") is not None:
+        detail["carry_over"] = carry.get(detail["enrollment"].pk)
