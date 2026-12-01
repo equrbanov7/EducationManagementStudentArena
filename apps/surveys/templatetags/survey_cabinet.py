@@ -46,3 +46,11 @@ def svb_get(mapping, key):
         return mapping.get(key, "")
     except AttributeError:
         return ""
+
+
+@register.simple_tag(takes_context=True)
+def survey_pending_notice(context):
+    """Kabinet qabığının «doldurulmalı sorğu var» lenti (``services/reminder.py``)."""
+    from ..services.reminder import pending_notice
+
+    return pending_notice(context.get("request"))

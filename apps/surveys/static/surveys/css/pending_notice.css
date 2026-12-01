@@ -1,0 +1,105 @@
+/* =========================================================================
+   Kabinet başında «doldurulmalı sorğu var» lenti (2026-12-02).
+   `.ems-banner--info` (ems_ui/validation.css) üzərində: ikon dairəsi, başlıq, düymələr.
+   Rənglər --ems-* tokenlərindən.
+   ========================================================================= */
+
+.svn.ems-banner {
+    align-items: center;
+    gap: var(--ems-sp-5, 12px);
+    margin: 0 0 var(--ems-sp-6, 16px);
+    padding: var(--ems-sp-5, 12px) var(--ems-sp-6, 16px);
+    box-shadow: var(--ems-sh-card);
+}
+
+.svn[hidden] {
+    display: none;
+}
+
+.svn__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-bg);
+    color: var(--ems-primary-600);
+    font-size: 18px;
+}
+
+.svn__body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.svn__title,
+.svn__meta {
+    margin: 0;
+}
+
+.svn__title {
+    font-size: var(--ems-fs-md, 14px);
+    color: var(--ems-primary-800);
+    overflow-wrap: anywhere;
+}
+
+.svn__name {
+    font-weight: 700;
+}
+
+.svn__meta {
+    margin-top: 2px;
+    font-size: var(--ems-fs-base, 13px);
+    color: var(--ems-neutral-700);
+}
+
+.svn__more {
+    color: var(--ems-primary-700);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.svn__actions {
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.svn__actions .ems-btn {
+    white-space: nowrap;
+}
+
+.svn__go:hover,
+.svn__go:focus {
+    color: var(--ems-neutral-0);
+    text-decoration: none;
+}
+
+.svn__more:focus-visible,
+.svn__actions .ems-btn:focus-visible {
+    outline: 1px solid var(--ems-neutral-400);
+    outline-offset: 1px;
+    box-shadow: var(--ems-sh-focus);
+}
+
+@media (max-width: 768px) {
+    .svn.ems-banner {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .svn__body {
+        flex-basis: calc(100% - 56px);
+    }
+
+    .svn__actions {
+        width: 100%;
+    }
+
+    .svn__actions .ems-btn {
+        flex: 1 1 0;
+    }
+}

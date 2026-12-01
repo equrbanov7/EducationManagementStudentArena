@@ -184,16 +184,22 @@
 .ems-cc-hidden-field { display: none; }
 
 /* fənn seçicisi (layihənin `bootstrap-single-select` komponenti) — digər sahələrlə eyni görünüş */
-.ems-cc .bootstrap-single-select__toggle {
+/* 2026-12-02: `.ems-cc .btn { border: none }` eyni çəkidə sonra gəlib çərçivəni silirdi — `.btn` ilə gücləndirildi. */
+.ems-cc .bootstrap-single-select__toggle,
+.ems-cc .btn.bootstrap-single-select__toggle {
     min-height: 46px; padding: 0 14px; border-radius: 12px;
     border: 1px solid var(--border); background: var(--surface);
     font-size: 14.5px; color: var(--text); box-shadow: none;
 }
 .ems-cc .bootstrap-single-select__toggle:focus-visible,
-.ems-cc .bootstrap-single-select__toggle[aria-expanded="true"] {
+.ems-cc .bootstrap-single-select__toggle[aria-expanded="true"],
+.ems-cc .btn.bootstrap-single-select__toggle:focus-visible,
+.ems-cc .btn.bootstrap-single-select__toggle[aria-expanded="true"] {
     border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft);
 }
-.ems-cc .has-error .bootstrap-single-select__toggle { border-color: var(--danger); }
+.ems-cc .has-error .bootstrap-single-select__toggle,
+.ems-cc .has-error .btn.bootstrap-single-select__toggle { border-color: var(--danger); }
+.ems-cc .btn.bootstrap-single-select__toggle:hover { border-color: var(--accent); }
 
 /* ───────────────────────── fənn → qruplar (2026-12-01) ───────────────────────── */
 .ems-cc-groups {

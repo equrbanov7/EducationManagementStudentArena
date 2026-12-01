@@ -123873,3 +123873,66 @@ msgstr "En çok görüntülenen"
 msgctxt "courses.catalog"
 msgid "Ən çox bəyənilən"
 msgstr "En çok beğenilen"
+
+msgctxt "surveys.notice"
+msgid "Sizin üçün doldurulmalı sorğu var"
+msgstr "Doldurmanız gereken bir anket var"
+
+msgctxt "surveys.notice"
+msgid "Sizin üçün doldurulmalı məcburi sorğu var"
+msgstr "Doldurmanız gereken zorunlu bir anket var"
+
+#, python-format
+msgctxt "surveys.notice"
+msgid "Son gün: %(day)s."
+msgstr "Son tarih: %(day)s."
+
+msgctxt "surveys.notice"
+msgid "Doldurmaq bir neçə dəqiqə çəkir."
+msgstr "Doldurmak birkaç dakika sürer."
+
+#, python-format
+msgctxt "surveys.notice"
+msgid "Gözləyən digər sorğular: %(n)s"
+msgstr "Bekleyen diğer anketler: %(n)s"
+
+msgctxt "surveys.notice"
+msgid "Sorğunu doldur"
+msgstr "Anketi doldur"
+
+msgctxt "surveys.notice"
+msgid "Sonra"
+msgstr "Daha sonra"
+
+msgctxt "surveys.notice"
+msgid "Müəllimin tədrisinin qiymətləndirilməsi"
+msgstr "Öğretimin değerlendirilmesi"
+
+msgctxt "surveys.respond"
+msgid "Ən aşağı"
+msgstr "En düşük"
+
+msgctxt "surveys.respond"
+msgid "Ən yüksək"
+msgstr "En yüksek"
+
+msgctxt "surveys.respond"
+msgid "Sorğu haqqında"
+msgstr "Anket hakkında"
+
+msgctxt "surveys.respond"
+msgid "Könüllü"
+msgstr "Gönüllü"
+
+#, python-format
+msgctxt "surveys.respond"
+msgid "Sual sayı: %(n)s"
+msgstr "Soru sayısı: %(n)s"
+
+msgctxt "surveys.respond"
+msgid "işarəli suallar məcburidir"
+msgstr "işaretli sorular zorunludur"
+
+msgctxt "surveys.inbox"
+msgid "(yeni tabda açılır)"
+msgstr "(yeni sekmede açılır)"

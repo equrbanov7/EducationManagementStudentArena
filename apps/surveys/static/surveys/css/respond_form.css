@@ -1,0 +1,584 @@
+/* =========================================================================
+   Ümumi sorğunun cavab forması (/sorgu/s/<id>/) — 2026-12-02 yenidən dizayn.
+   Sahib: «dizaynını bir az düzəlt, səliqəyə sal, rənglər və s. qaydasına sal».
+
+   Quruluş: başlıq kartı (ikon + başlıq + nişanlar + məxfilik qeydi) → nazik yapışqan
+   irəliləyiş → nömrəli sual kartları → yapışqan göndəriş paneli.
+   Seçilmiş vəziyyət hər yerdə eynidir: --ems-primary-600 dolğu + ağ mətn.
+   Rənglər/ölçülər yalnız design-tokens.css (--ems-*) tokenlərindəndir; mobil birinci.
+   Doğma radio/checkbox GİZLƏDİLİR, amma fokuslanır (`.svf-vh`) — klaviatura (Tab, oxlar,
+   boşluq) və ekran oxuyucusu doğma davranışla işləyir; üz `<span>`-dır.
+   ========================================================================= */
+
+.svf {
+    --svf-line: var(--ems-neutral-200, #e2e8f0);
+    --svf-line-strong: var(--ems-neutral-300, #cbd5e1);
+    --svf-ink: var(--ems-neutral-900, #0f172a);
+    --svf-muted: var(--ems-neutral-500, #64748b);
+    --svf-accent: var(--ems-primary-600, #2563eb);
+    --svf-accent-soft: var(--ems-primary-50, #eff6ff);
+    --svf-ring: 0 0 0 3px var(--ems-primary-100, #dbeafe);
+    --svf-sticky-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-5, 12px);
+    color: var(--svf-ink);
+    counter-reset: svfq;
+}
+
+/* Yapışqanlar işləsin deyə: qlobal `body { overflow-x: hidden }` body-ni sürüşmə konteyneri edir və
+   `position: sticky` heç vaxt yapışmırdı (köhnə irəliləyiş zolağı da). main.css-dəki kabinet həlli
+   kimi yalnız BU səhifədə `clip` (konteyner yaratmır); başlıq səhifə ilə sürüşür — diqqət rejimi,
+   irəliləyiş zolağı ekranın yuxarısına, göndəriş paneli aşağısına yapışır. Köhnə brauzer — əvvəlki kimi. */
+@supports (overflow: clip) {
+    body:has(.svf) {
+        overflow-x: clip;
+    }
+
+    body:has(.svf) > .blog-header {
+        position: relative;
+    }
+}
+
+.svf [hidden] {
+    display: none !important;
+}
+
+/* Ekran oxuyucusu üçün mətn / gizli, amma fokuslanan doğma idarə. */
+.svf-sr,
+.svf-vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+    opacity: 0;
+}
+
+/* ── Geri keçid ───────────────────────────────────────────────────────── */
+.svf-crumbs {
+    display: flex;
+    align-items: center;
+}
+
+.svf-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ems-sp-2, 6px);
+    min-height: 36px;
+    padding: 0 var(--ems-sp-3, 8px);
+    margin-left: calc(-1 * var(--ems-sp-3, 8px));
+    border-radius: var(--ems-r-md, 8px);
+    color: var(--ems-neutral-600, #475569);
+    font-size: var(--ems-fs-base, 13px);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.svf-back:hover {
+    background: var(--ems-neutral-100, #f1f5f9);
+    color: var(--svf-ink);
+    text-decoration: none;
+}
+
+.svf-back:focus-visible,
+.svf-submit__btn:focus-visible,
+.svf-text:focus-visible {
+    outline: 2px solid var(--ems-primary-500, #3b82f6);
+    outline-offset: 2px;
+}
+
+/* ── Başlıq kartı ─────────────────────────────────────────────────────── */
+.svf-hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-5, 12px);
+    padding: var(--ems-sp-6, 16px);
+    border: 1px solid var(--ems-primary-100, #dbeafe);
+    border-radius: var(--ems-r-2xl, 16px);
+    background: linear-gradient(180deg, var(--svf-accent-soft), var(--ems-bg, #fff) 70%);
+    box-shadow: var(--ems-sh-card);
+}
+
+.svf-hero__top {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ems-sp-5, 12px);
+}
+
+.svf-hero__icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--ems-r-xl, 12px);
+    background: var(--ems-bg, #fff);
+    border: 1px solid var(--ems-primary-100, #dbeafe);
+    color: var(--svf-accent);
+    font-size: 18px;
+}
+
+.svf-hero__heading {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-3, 8px);
+}
+
+.svf-hero__title {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 700;
+    color: var(--svf-ink);
+    overflow-wrap: anywhere;
+}
+
+.svf-hero__lead {
+    margin: 0;
+    font-size: var(--ems-fs-md, 14px);
+    line-height: 1.6;
+    color: var(--ems-neutral-600, #475569);
+}
+
+.svf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ems-sp-2, 6px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.svf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 26px;
+    padding: 2px 10px;
+    border: 1px solid var(--svf-line);
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-bg, #fff);
+    color: var(--ems-neutral-700, #334155);
+    font-size: var(--ems-fs-sm, 12px);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.svf-chip i {
+    color: var(--ems-neutral-400, #94a3b8);
+    font-size: 11px;
+}
+
+.svf-chip--anon {
+    border-color: var(--ems-primary-200, #bfdbfe);
+    background: var(--svf-accent-soft);
+    color: var(--ems-primary-700, #1d4ed8);
+}
+
+.svf-chip--anon i {
+    color: var(--ems-primary-600, #2563eb);
+}
+
+.svf-chip--warn {
+    border-color: var(--ems-warning-bd, #fde68a);
+    background: var(--ems-warning-50, #fffbeb);
+    color: var(--ems-warning-800, #92400e);
+}
+
+.svf-chip--warn i,
+.svf-chip--date i {
+    color: var(--ems-warning-600, #d97706);
+}
+
+.svf-note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ems-sp-3, 8px);
+    margin: 0;
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
+    border-radius: var(--ems-r-lg, 10px);
+    background: var(--ems-neutral-50, #f8fafc);
+    border: 1px solid var(--svf-line);
+    color: var(--ems-neutral-600, #475569);
+    font-size: var(--ems-fs-base, 13px);
+    line-height: 1.55;
+}
+
+.svf-note > i {
+    margin-top: 3px;
+    color: var(--ems-primary-600, #2563eb);
+}
+
+.svf-note--anon > i {
+    color: var(--ems-success-700, #15803d);
+}
+
+/* ── Nazik yapışqan irəliləyiş ────────────────────────────────────────── */
+.svf-progress {
+    position: sticky;
+    top: var(--svf-sticky-top);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: var(--ems-sp-3, 8px) var(--ems-sp-5, 12px);
+    border: 1px solid var(--svf-line);
+    border-radius: var(--ems-r-xl, 12px);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: saturate(160%) blur(6px);
+    -webkit-backdrop-filter: saturate(160%) blur(6px);
+    box-shadow: 0 6px 18px -12px rgba(15, 23, 42, 0.25);
+}
+
+/* Yapışanda yuxarıdakı 8px boşluqda sürüşən məzmun görünməsin — səhifə fonu ilə örtük. */
+.svf-progress::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    bottom: 100%;
+    height: calc(var(--svf-sticky-top) + 1px);
+    background: var(--bg-color, #f3f4f6);
+}
+
+.svf-progress__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ems-sp-4, 10px);
+    min-height: 18px;
+}
+
+.svf-progress__label {
+    font-size: var(--ems-fs-sm, 12px);
+    font-weight: 700;
+    color: var(--ems-neutral-700, #334155);
+    font-variant-numeric: tabular-nums;
+}
+
+.svf-progress__status {
+    font-size: var(--ems-fs-xs, 11px);
+    color: var(--svf-muted);
+    text-align: right;
+}
+
+.svf-progress__bar {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 6px;
+    border: 0;
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-neutral-100, #f1f5f9);
+    overflow: hidden;
+}
+
+.svf-progress__bar::-webkit-progress-bar {
+    background: var(--ems-neutral-100, #f1f5f9);
+    border-radius: var(--ems-r-pill, 999px);
+}
+
+.svf-progress__bar::-webkit-progress-value {
+    background: var(--svf-accent);
+    border-radius: var(--ems-r-pill, 999px);
+    transition: width 0.25s ease;
+}
+
+.svf-progress__bar::-moz-progress-bar {
+    background: var(--svf-accent);
+    border-radius: var(--ems-r-pill, 999px);
+}
+
+.svf-progress.is-complete .svf-progress__bar::-webkit-progress-value {
+    background: var(--ems-success-600, #059669);
+}
+
+.svf-progress.is-complete .svf-progress__bar::-moz-progress-bar {
+    background: var(--ems-success-600, #059669);
+}
+
+.svf-progress.is-complete .svf-progress__label {
+    color: var(--ems-success-700, #15803d);
+}
+
+.svf-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ems-sp-3, 8px);
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
+    border-radius: var(--ems-r-lg, 10px);
+    border: 1px solid var(--ems-danger-bd, #fecaca);
+    background: var(--ems-danger-bg, #fee2e2);
+    color: var(--ems-danger-strong, #b91c1c);
+    font-size: var(--ems-fs-base, 13px);
+    line-height: 1.5;
+}
+
+.svf-alert > i {
+    margin-top: 3px;
+}
+
+/* ── Forma, bölmələr ──────────────────────────────────────────────────── */
+.svf-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-5, 12px);
+}
+
+.svf-legend {
+    margin: 0;
+    font-size: var(--ems-fs-sm, 12px);
+    color: var(--svf-muted);
+}
+
+.svf-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-5, 12px);
+}
+
+.svf-section + .svf-section {
+    margin-top: var(--ems-sp-6, 16px);
+}
+
+.svf-section__head {
+    padding: 2px 0 2px var(--ems-sp-4, 10px);
+    border-left: 3px solid var(--ems-primary-500, #3b82f6);
+}
+
+.svf-section__title {
+    margin: 0;
+    font-size: var(--ems-fs-xl, 16px);
+    font-weight: 700;
+    color: var(--svf-ink);
+}
+
+.svf-section__text {
+    margin: 4px 0 0;
+    font-size: var(--ems-fs-base, 13px);
+    line-height: 1.5;
+    color: var(--ems-neutral-600, #475569);
+}
+
+/* ── Sual kartı ───────────────────────────────────────────────────────── */
+.svf-q {
+    counter-increment: svfq;
+    min-width: 0;
+    margin: 0;
+    padding: var(--ems-sp-6, 16px);
+    border: 1px solid var(--svf-line);
+    border-radius: var(--ems-r-xl, 12px);
+    background: var(--ems-bg, #fff);
+    box-shadow: var(--ems-sh-card);
+    scroll-margin-top: calc(var(--svf-sticky-top) + 64px);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.svf-q.is-invalid {
+    border-color: var(--ems-danger-200, #fecaca);
+    box-shadow: 0 0 0 3px var(--ems-danger-100, #fee2e2);
+}
+
+/* Legend fieldset sərhədinə «oturmasın» deyə adi blok kimi axır. */
+.svf-q__legend {
+    float: left;
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ems-sp-4, 10px);
+    margin: 0 0 var(--ems-sp-5, 12px);
+    padding: 0;
+    font-size: var(--ems-fs-lg, 15px);
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--svf-ink);
+}
+
+.svf-q__legend ~ * {
+    clear: both;
+}
+
+.svf-q__num {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--svf-accent-soft);
+    color: var(--ems-primary-700, #1d4ed8);
+    font-size: var(--ems-fs-sm, 12px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.svf-q__num::before {
+    content: counter(svfq);
+}
+
+.svf-q.is-answered .svf-q__num {
+    background: var(--ems-success-100, #dcfce7);
+    color: var(--ems-success-700, #15803d);
+}
+
+.svf-q.is-invalid .svf-q__num {
+    background: var(--ems-danger-100, #fee2e2);
+    color: var(--ems-danger-strong, #b91c1c);
+}
+
+.svf-q__text {
+    min-width: 0;
+    padding-top: 2px;
+    overflow-wrap: anywhere;
+}
+
+.svf-q__req {
+    margin-left: 3px;
+    color: var(--ems-danger, #dc2626);
+    font-weight: 700;
+}
+
+.svf-q__help {
+    margin: calc(-1 * var(--ems-sp-2, 6px)) 0 var(--ems-sp-5, 12px);
+    font-size: var(--ems-fs-base, 13px);
+    line-height: 1.5;
+    color: var(--svf-muted);
+}
+
+.svf-q__error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: var(--ems-sp-4, 10px) 0 0;
+    font-size: var(--ems-fs-base, 13px);
+    font-weight: 600;
+    color: var(--ems-danger-strong, #b91c1c);
+}
+
+/* ── Yapışqan göndəriş paneli ─────────────────────────────────────────── */
+.svf-submit {
+    position: sticky;
+    bottom: var(--ems-sp-4, 10px);
+    z-index: 5;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: var(--ems-sp-3, 8px);
+    margin-top: var(--ems-sp-3, 8px);
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
+    border: 1px solid var(--svf-line);
+    border-radius: var(--ems-r-xl, 12px);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: saturate(160%) blur(6px);
+    -webkit-backdrop-filter: saturate(160%) blur(6px);
+    box-shadow: 0 -2px 6px -4px rgba(15, 23, 42, 0.12), 0 12px 28px -14px rgba(15, 23, 42, 0.35);
+}
+
+.svf-submit::after {
+    content: "";
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    top: 100%;
+    height: calc(var(--ems-sp-4, 10px) + 1px);
+    background: var(--bg-color, #f3f4f6);
+}
+
+.svf-submit__note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    font-size: var(--ems-fs-sm, 12px);
+    color: var(--svf-muted);
+    text-align: center;
+}
+
+.svf-submit__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ems-sp-3, 8px);
+    min-height: 48px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: var(--ems-r-lg, 10px);
+    background: var(--svf-accent);
+    color: var(--ems-neutral-0, #fff);
+    font: inherit;
+    font-size: var(--ems-fs-lg, 15px);
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 16px -8px rgba(37, 99, 235, 0.65);
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.svf-submit__btn:hover {
+    background: var(--ems-primary-700, #1d4ed8);
+}
+
+.svf-submit__btn:active {
+    transform: translateY(1px);
+}
+
+.svf-submit__btn[disabled] {
+    opacity: 0.65;
+    cursor: progress;
+}
+
+/* ── Ekran ölçüləri ───────────────────────────────────────────────────── */
+/* Dar telefonda ikon başlığı və nişanları sıxırdı — başlıq tam endə olsun. */
+@media (max-width: 479.98px) {
+    .svf-hero__icon {
+        display: none;
+    }
+}
+
+@media (min-width: 640px) {
+    .svf-hero {
+        padding: var(--ems-sp-8, 24px);
+    }
+
+    .svf-hero__icon {
+        width: 52px;
+        height: 52px;
+        font-size: 21px;
+    }
+
+    .svf-hero__title {
+        font-size: var(--ems-fs-3xl, 25px);
+    }
+
+    .svf-q {
+        padding: var(--ems-sp-6, 16px) var(--ems-sp-7, 20px) var(--ems-sp-7, 20px);
+    }
+
+    .svf-submit {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .svf-submit__note {
+        justify-content: flex-start;
+        text-align: left;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .svf *,
+    .svf *::before,
+    .svf *::after {
+        transition: none !important;
+    }
+}

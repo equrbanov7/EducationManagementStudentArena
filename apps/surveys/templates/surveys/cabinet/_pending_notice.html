@@ -1,0 +1,35 @@
+{% load i18n static survey_cabinet %}
+{% comment %}Kabinet qabığının başında «Sizin üçün doldurulmalı sorğu var» lenti (sahib 2026-12-02).
+Məntiq `services/reminder.py`-dadır: yalnız auditoriyada olan, sorğunu hələ doldurmamış və keçməmiş
+istifadəçiyə; «Sonra» — brauzer kukisi (24 saat, yalnız göstərilən sorğular üçün). Stil/skript xarici
+faylda (CSP), JS AJAX-safe-dir (EMSDelegate). «Sorğular» bölməsinin özündə göstərilmir (siyahı orada var).{% endcomment %}
+{% if active_section != "surveys-inbox" %}{% survey_pending_notice as sn %}{% endif %}
+{% if sn %}
+<link rel="stylesheet" href="{% static 'surveys/css/pending_notice.css' %}?v=20261202-1">
+<aside class="svn ems-banner ems-banner--info" role="region" aria-labelledby="svn-title"
+       data-svn data-svn-ids="{{ sn.ids }}" data-svn-cookie="{{ sn.cookie }}" data-svn-max-age="{{ sn.max_age }}">
+    <span class="svn__icon" aria-hidden="true"><i class="fas fa-clipboard-list"></i></span>
+    <div class="svn__body">
+        <p id="svn-title" class="ems-banner__title svn__title">
+            {% if sn.first.mandatory %}{% trans "Sizin üçün doldurulmalı məcburi sorğu var" context "surveys.notice" %}{% else %}{% trans "Sizin üçün doldurulmalı sorğu var" context "surveys.notice" %}{% endif %}:
+            <span class="svn__name">«{{ sn.first.title }}»</span>
+        </p>
+        <p class="ems-banner__body svn__meta">
+            {% if sn.first.closes_on %}{% blocktrans trimmed with day=sn.first.closes_on|date:"d.m.Y" context "surveys.notice" %}Son gün: {{ day }}.{% endblocktrans %} {% endif %}
+            {% trans "Doldurmaq bir neçə dəqiqə çəkir." context "surveys.notice" %}
+            {% if sn.more %}
+            {% if "surveys-inbox" in allowed_sections %}<a class="svn__more" href="{{ sn.inbox_url }}">{% blocktrans trimmed with n=sn.more context "surveys.notice" %}Gözləyən digər sorğular: {{ n }}{% endblocktrans %}</a>{% else %}{% blocktrans trimmed with n=sn.more context "surveys.notice" %}Gözləyən digər sorğular: {{ n }}{% endblocktrans %}{% endif %}
+            {% endif %}
+        </p>
+    </div>
+    <div class="ems-banner__actions svn__actions">
+        <a class="ems-btn ems-btn--primary svn__go" href="{{ sn.first.url }}" target="_blank" rel="noopener">
+            <i class="fas fa-pen-to-square" aria-hidden="true"></i> {% trans "Sorğunu doldur" context "surveys.notice" %}
+        </a>
+        <button type="button" class="ems-btn svn__later" data-svn-later>
+            {% trans "Sonra" context "surveys.notice" %}
+        </button>
+    </div>
+</aside>
+<script src="{% static 'surveys/js/pending_notice.js' %}?v=20261202-1" defer></script>
+{% endif %}
