@@ -125965,6 +125965,18 @@ msgctxt "registrar.carry_over"
 msgid "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
 msgstr "Einträge aus dem früheren Journal (%(qb)s abwesend)"
 
+msgctxt "courses.create_page"
+msgid "Fənnə aid deyil — ümumi kurs"
+msgstr "Keinem Fach zugeordnet — allgemeiner Kurs"
+
+msgctxt "courses.create_page"
+msgid "Fənnə aid olmayan ümumi kurs yalnız «Bütün universitet» görünürlüyü ilə yaradıla bilər."
+msgstr "Ein allgemeiner Kurs ohne Fach kann nur mit der Sichtbarkeit «Gesamte Universität» erstellt werden."
+
+msgctxt "courses.create_page"
+msgid "Heç bir fənnə aid olmayan ümumi kurs üçün siyahının sonundakı «Fənnə aid deyil» seçimini və «Bütün universitet» görünürlüyünü seçin."
+msgstr "Für einen allgemeinen Kurs ohne Fach wählen Sie am Ende der Liste «Keinem Fach zugeordnet» und die Sichtbarkeit «Gesamte Universität»."
+
 msgctxt "announcements.popup"
 msgid "Müraciət et"
 msgstr "Bewerben"

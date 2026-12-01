@@ -56,7 +56,7 @@
     <span class="ems-cc-groups__label">{% trans "Əlavə olunacaq qruplar:" context "courses.create_page" %}</span>
     <span class="ems-cc-groups__list" data-ems-cc-groups-list></span>
   </div>
-  <div class="fhint">{% trans "Bu fənn üzrə dərs dediyiniz qruplara əlavə olunacaq; kursu yaratdıqdan sonra digər qrupları və ya ayrıca tələbəni üzvlər bölməsindən əlavə edə bilərsiniz." context "courses.create_page" %}</div>
+  <div class="fhint">{% trans "Bu fənn üzrə dərs dediyiniz qruplara əlavə olunacaq; kursu yaratdıqdan sonra digər qrupları və ya ayrıca tələbəni üzvlər bölməsindən əlavə edə bilərsiniz." context "courses.create_page" %} {% trans "Heç bir fənnə aid olmayan ümumi kurs üçün siyahının sonundakı «Fənnə aid deyil» seçimini və «Bütün universitet» görünürlüyünü seçin." context "courses.create_page" %}</div>
   {{ form.subject_rows|json_script:"emsCcSubjectGroups" }}
   {% if form.subject.errors %}
     <div class="field-error">

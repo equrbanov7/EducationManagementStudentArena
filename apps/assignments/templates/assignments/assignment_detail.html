@@ -42,7 +42,7 @@
             <div class="card card-modern h-100">
                 <div class="card-body p-4">
                     {% if assignment.description %}
-                    <p class="text-secondary lh-lg mb-4">{{ assignment.description }}</p>
+                    <p class="text-secondary lh-lg mb-4">{{ assignment.description|linebreaksbr }}</p>
                     {% endif %}
 
                     <div class="d-flex flex-wrap gap-3">

@@ -123502,6 +123502,18 @@ msgctxt "registrar.carry_over"
 msgid "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
 msgstr "Önceki defterden gelen kayıtlar (%(qb)s devamsız)"
 
+msgctxt "courses.create_page"
+msgid "Fənnə aid deyil — ümumi kurs"
+msgstr "Bir derse bağlı değil — genel kurs"
+
+msgctxt "courses.create_page"
+msgid "Fənnə aid olmayan ümumi kurs yalnız «Bütün universitet» görünürlüyü ilə yaradıla bilər."
+msgstr "Bir derse bağlı olmayan genel kurs yalnızca «Tüm üniversite» görünürlüğü ile oluşturulabilir."
+
+msgctxt "courses.create_page"
+msgid "Heç bir fənnə aid olmayan ümumi kurs üçün siyahının sonundakı «Fənnə aid deyil» seçimini və «Bütün universitet» görünürlüyünü seçin."
+msgstr "Hiçbir derse bağlı olmayan genel kurs için listenin sonundaki «Bir derse bağlı değil» seçeneğini ve «Tüm üniversite» görünürlüğünü seçin."
+
 msgctxt "announcements.popup"
 msgid "Müraciət et"
 msgstr "Başvur"
