@@ -156,6 +156,8 @@ INTENTIONAL_EXEMPTIONS = {
     "apps/registrar/management/commands/fix_syllabus_links_20261119.py",
     # 2026-11-23 MR-000647 sillabusun müəllifi: eyni `relocate_twin_enrollment.run_plan` gövdəsi.
     "apps/registrar/management/commands/fix_syllabus_author_20261123.py",
+    # 2026-12-01 MR-000987 sillabusun fənn bağı: eyni `relocate_twin_enrollment.run_plan` gövdəsi.
+    "apps/registrar/management/commands/fix_syllabus_subject_20261201.py",
     "apps/registrar/management/commands/fix_syllabus_chairs_20261123.py",
     "apps/registrar/management/commands/remove_share_students_20261123.py",
     "apps/registrar/management/commands/deactivate_journal_share_20261126.py",
