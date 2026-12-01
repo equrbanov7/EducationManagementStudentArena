@@ -58,7 +58,7 @@ class LegacySyllabiWorkflowTests(SimpleTestCase):
 
     def test_repo_plan_is_pinned_and_has_no_personal_sections(self):
         plan = plan_module.load()
-        self.assertEqual(len(plan["targets"]), 177)
+        self.assertEqual(len(plan["targets"]), 178)
         for source in plan["sources"].values():
             info = source["sections"]["info"]
             self.assertEqual({k: info[k] for k in plan_module.PERSONAL_INFO}, plan_module.PERSONAL_INFO)
@@ -135,6 +135,14 @@ class LegacySyllabiWorkflowTests(SimpleTestCase):
                 "r78a9f4eb": ("8911", 30, official),
                 "r1d6986bb": ("8911", 30, official),
             },
+        )
+        # MR-000987 (2026-12-01): 209/5 HP «Məhkəmə psixoloqları üçün hüquqi biliklərin əsası» (QKU-2787) — köhnə
+        # jurnal 14489-un sillabusu 8420 (köhnə fənn 2673), M30+S15 rəsmi yüklə eynidir.
+        source = plan["sources"]["8420"]
+        self.assertEqual((source["teacher"], source["hours"]), (9510, {"lecture": 30, "seminar": 15}))
+        self.assertEqual(
+            (by_key["rcde93699"]["source"], by_key["rcde93699"]["lesson_hours"], by_key["rcde93699"]["plan"]),
+            ("8420", 45, {"lecture": 30, "seminar": 15}),
         )
 
     def test_source_teacher_must_match_target(self):

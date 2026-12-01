@@ -32132,6 +32132,230 @@
     "send": {}
    },
    "teacher": 7864
+  },
+  "8420": {
+   "teacher": 9510,
+   "legacy_teacher": 1017,
+   "legacy_lesson": 2673,
+   "hours": {
+    "lecture": 30,
+    "seminar": 15
+   },
+   "excluded": [
+    "welcome",
+    "research_interests",
+    "certificates",
+    "contacts",
+    "exam_questions"
+   ],
+   "content_sha256": "1a428bb3c61e22142ada8fcd982ab7aa422ec4e365f5c6dfe1d44147f438cd52",
+   "sections": {
+    "info": {
+     "teacher": "",
+     "office_hours": "",
+     "prerequisites": "",
+     "language": "az",
+     "lesson_hours": 45,
+     "welcome": "",
+     "research_interests": [],
+     "certificates": []
+    },
+    "desc": {
+     "description": "Bu fənn məhkəmə (klinik) psixoloqları, xüsusilə uşaq və yeniyetmələrlə işləyən mütəxəssislər üçün nəzərdə tutulub və onlara peşə fəaliyyətlərini hüquqi baxımdan düzgün əsaslandırmaq, məhkəmə-psixoloji ekspertiza prosesində iştirak etmək və klinik təcrübədə hüquqi tələblərə uyğun hərəkət etmək üçün zəruri olan hüquq bilikləri toplusunu təqdim edir.\nFənn Azərbaycan Respublikasının qanunvericiliyinə əsaslanır və zəruri hallarda beynəlxalq standartlarla (BMT Uşaq Hüquqları Konvensiyası) və müqayisəli hüquqi kontekstlə\n(o cümlədən Rusiya təcrübəsi) zənginləşdirilib.",
+     "goal": ""
+    },
+    "out": {
+     "outcomes": [
+      "•Tələbələrə/dinləyicilərə Azərbaycan hüquq sisteminin əsas prinsiplərini və strukturunu öyrətmək;\n•Cinayət, mülki və ailə hüququnun məhkəmə-psixoloji\n•praktikaya birbaşa aid olan hissələrini mənimsətmək;\n•Məhkəmə-psixoloji ekspertizanın hüquqi əsaslarını və\n•ekspertin hüquqi statusunu izah etmək;\n•Uşaq hüquqlarının müdafiəsi və zorakılıq qurbanları ilə iş üzrə hüquqi öhdəlikləri\n• (məcburi bildirmə daxil olmaqla) mənimsətmək;\n•Peşə etikası ilə hüquqi məsuliyyət arasındakı əlaqəni (məxfilik və onun məhdudiyyətləri)\n• izah etmək;\n•Ekspert rəyinin yazılması və məhkəmədə təqdim edilməsi üzrə praktiki bacarıqlar formalaşdırmaq."
+     ]
+    },
+    "week": {
+     "rows": [
+      {
+       "topic": "Məhkəmə psixologiyası və hüquq sisteminin qarşılıqlı əlaqəsi. Fənnin predmeti, məqsədi və peşə kontekstində yeri.",
+       "lecture": 2,
+       "seminar": 2,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Azərbaycan Respublikasının hüquq sisteminin əsasları: hüquq mənbələri, məhkəmə iyerarxiyası, hüquq sahələri (mülki, cinayət, inzibati).",
+       "lecture": 2,
+       "seminar": 0,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Cinayət hüququnun əsasları: cinayət tərkibi, təqsir formaları, cəza institutu.",
+       "lecture": 2,
+       "seminar": 2,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Cinayət-prosessual hüquq: istintaq, məhkəmə baxışı mərhələləri, ekspertizanın təyin olunması qaydası.",
+       "lecture": 2,
+       "seminar": 0,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Məhkəmə-psixoloji ekspertizanın hüquqi əsasları: təyinat, hüquqi status, ekspert rəyinin sübut kimi qiyməti.",
+       "lecture": 2,
+       "seminar": 2,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Ekspertin hüquqi statusu və məsuliyyəti: hüquqlar, vəzifələr, yalan rəy üçün məsuliyyət (CM-nin müvafiq maddələri).",
+       "lecture": 2,
+       "seminar": 0,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Mülki hüquq əsasları: mülki qabiliyyət, fəaliyyət qabiliyyəti, hərəkət qabiliyyətinin məhdudlaşdırılması institutu",
+       "lecture": 2,
+       "seminar": 2,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Ailə hüququ: nikah, valideyn hüquq və vəzifələri, valideyn hüquqlarından məhrumetmə prosedurları, uşağın yaşayış yerinin müəyyən edilməsi, ünsiyyət qaydası, övladlığa götürmə.",
+       "lecture": 2,
+       "seminar": 0,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Qəyyumluq və himayəçilik hüququ: fəaliyyət qabiliyyəti olmayan/məhdud şəxslərlə iş, psixiatrik-psixoloji ekspertizanın rolu.",
+       "lecture": 2,
+       "seminar": 2,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Uşaq hüquqlarının müdafiəsi: BMT-nin Uşaq Hüquqları Konvensiyası, milli qanunvericilik, uşağın mənafeyinin prioritetliyi prinsipi.",
+       "lecture": 2,
+       "seminar": 0,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Zorakılıq qurbanları ilə iş: məişət zorakılığı haqqında qanun, qoruyucu order institutu, məcburi bildirmə öhdəliyi.",
+       "lecture": 2,
+       "seminar": 2,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Sənədləşmə və hüquqi rəy yazma: rəyin strukturu, hüquqi dildə ifadə, məhkəməyə təqdimat qaydaları.",
+       "lecture": 2,
+       "seminar": 0,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Məhkəmədə ifadə vermə (şahid/ekspert qismində): çarpaz sorğu prosedurları, ekspertin məhkəmədə davranış strategiyası.",
+       "lecture": 2,
+       "seminar": 2,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Əmək hüququ əsasları: klinik təcrübəçinin əmək müqaviləsi, lisenziyalaşdırma və sertifikatlaşdırma tələbləri.",
+       "lecture": 2,
+       "seminar": 0,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      },
+      {
+       "topic": "Beynəlxalq müqayisəli təhlil: Rusiya və Azərbaycan hüquq sistemlərində yetkinlik yaşına çatmayanlarla iş təcrübəsinin müqayisəsi.",
+       "lecture": 2,
+       "seminar": 1,
+       "lab": 0,
+       "outcome": "",
+       "practical": 0,
+       "note": ""
+      }
+     ]
+    },
+    "method": {
+     "methods": [
+      "Mühazirə\nSeminar\nKollokvium"
+     ],
+     "note": ""
+    },
+    "assess": {
+     "midterm": 0,
+     "project": 0,
+     "note": "İmtahan\nkollokvium",
+     "exam_questions": []
+    },
+    "self": {
+     "option": "",
+     "topics": [
+      {
+       "title": "1. Məhkəmə psixologiyası və hüquq sisteminin Azərbaycan Respublikasında inkişafı."
+      },
+      {
+       "title": "2. Məhkəmə psixoloqlarının rəy və ekspertiza nəticələrinin qanununa uyğun sənədləşdirilməsi."
+      },
+      {
+       "title": "3. Məhkəmə psixoloqlarının istintaq və məhkəmə prosedurunda iştirakı və ekspertizanın təyin olunma qaydaları."
+      },
+      {
+       "title": "4. Məhkəmə psixoloqlarının yetkinlik yaşına çatmayanların istintaq və məhkəmə prosedurunda iştirak etməsinin fərqli cəhətləri."
+      },
+      {
+       "title": "5. Azyaşlı uşaqların nikaha, seksual istismara cəlb edilməsi ilə əlaqəli olan istintaq və məhkəmə prosedurlarında məhkəmə psixoloqlarının fəaliyyəti."
+      },
+      {
+       "title": "6. Səfil həyat sürən, təhsildən yayınan uşaqlarla bağlı istintaq və məhkəmə prosedurlarında məhkəmə psixoloqlarının fəaliyyəti."
+      },
+      {
+       "title": "7. Uşaqların əmək və fiziki istismarla bağlı olan istintaq və məhkəmə prosedurlarında məhkəmə psixoloqlarının fəaliyyəti."
+      }
+     ],
+     "archived": []
+    },
+    "lit": {
+     "primary": [
+      "1.E.Şəfiyeva. Klinik-psixoloji diaqnostika metodları.Bakı- 2013.səh.144\n2. E.Şəfiyeva.Klinik psixologiya.Bakı2002.səh.81\n3. E.Şəfiyeva “Anomal inkişafın psixologiyası” Bakı-2012\n4. E.İ.Şəfiyeva. “Somatik xəstəliklərin klinikasının psixoloji problemləri”.Bakı 2013\n5. N.V.İsmayılov. Psixiatriya.Bakı 2002.\n6. N.V.İsmayılov. Tibbi psixologiya və psixoterapiya.Bakı 2002"
+     ],
+     "additional": []
+    },
+    "prev": {},
+    "send": {}
+   }
   }
  },
  "targets": [
@@ -34931,6 +35155,22 @@
     "2e8efa62-703e-4819-a9b1-c3504612b5b4"
    ],
    "teacher": 7864
+  },
+  {
+   "action": "restore",
+   "group_id": "0adbcc62-2431-44a7-b65b-42b785de1325",
+   "key": "rcde93699",
+   "lesson_hours": 45,
+   "offering_id": "cde93699-da10-4015-b18e-758370d79a3d",
+   "plan": {
+    "lecture": 30,
+    "seminar": 15
+   },
+   "source": "8420",
+   "subject_ids": [
+    "0660a18e-4228-4891-b1aa-f9c4cd68daa0"
+   ],
+   "teacher": 9510
   }
  ]
 }
