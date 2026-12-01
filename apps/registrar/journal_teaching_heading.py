@@ -24,8 +24,8 @@ def current_plan(offering, user):
     return plans.get((offering.subject_id, offering.period_id, group_id), {})
 
 
-def summarize(offering, *, personal_actor=None, scope=None):
-    lessons = list(
+def _lessons(offering):
+    return list(
         Lesson.objects.filter(organization_id=offering.organization_id, offering=offering)
         .select_related("instructor")
         .only(
@@ -40,6 +40,10 @@ def summarize(offering, *, personal_actor=None, scope=None):
             "instructor__username",
         )
     )
+
+
+def summarize(offering, *, personal_actor=None, scope=None):
+    lessons = _lessons(offering)
     # «Passiv» dərs (sahib 2026-11-14): keçirilmiş / planlı saata, həddə düşmür — başlıqda ayrıca «Passiv: N saat».
     passive = [lesson for lesson in lessons if lesson.is_passive]
     lessons = [lesson for lesson in lessons if not lesson.is_passive]
@@ -48,7 +52,8 @@ def summarize(offering, *, personal_actor=None, scope=None):
     permitted = [lesson for lesson in lessons if scope is None or scope.allows_lesson(lesson)]
     visible = [lesson for lesson in permitted if allowed is None or lesson.kind in allowed]
     if personal_actor is not None and plan:
-        visible = _without_co_teachers(offering, visible, plan, personal_actor, scope)
+        co_kinds = _co_teacher_kinds(offering, visible, plan, personal_actor)
+        visible = _without_co_teachers(visible, co_kinds, getattr(scope, "enrollment_ids", None))
     result = _summary(
         offering,
         visible,
@@ -100,16 +105,45 @@ def summarize(offering, *, personal_actor=None, scope=None):
     return result
 
 
-def _without_co_teachers(offering, lessons, plan, actor, scope=None):
+def own_share_cap(offering, teacher):
+    """«+ Yeni dərs» saat həddi üçün müəllimin ÖZ payı (``total`` / ``scheduled_total`` / ``remaining``) və ya ``None``.
+
+    MR-000981 (2026-12-01, 236 SBİO / 236 KE «Azərbaycan dilində işgüzar və akademik kommunikasiya»): iki müəllim
+    bir jurnalda hər biri öz payını keçir (yük: 45 + 45 saat, dərslər alt qrupsuz). Hədd jurnalın BÜTÜN dərslərini
+    bir plana (45) sayırdı — «44 / 45», müəllimin öz payı isə ~26 / 45 idi və yeni dərs açılmırdı.
+
+    Həmkar varsa (şəxsi başlıqla — MR-000879 — EYNİ tərif, :func:`_co_teacher_kinds`) yalnız bu müəllimin öz dərsləri
+    (dərsin müəllimi üzrə; müəllifsiz köhnə dərslər də ona sayılır) onun öz planına qarşı sayılır. Müəllimin planı
+    yoxdursa və ya jurnalda həmkar yoxdursa ``None`` — çağıran jurnalın ümumi həddini işlədir (tək müəllim, RİM)."""
+    if getattr(teacher, "pk", None) is None:
+        return None
+    plan = current_plan(offering, teacher)
+    if not plan:
+        return None
+    lessons = [lesson for lesson in _lessons(offering) if not lesson.is_passive and lesson.kind in plan]
+    co_kinds = _co_teacher_kinds(offering, lessons, plan, teacher)
+    if not co_kinds:
+        return None
+    result = _summary(offering, _without_co_teachers(lessons, co_kinds), total=sum(plan.values()))
+    result["personal"] = True
+    return result
+
+
+def self_teacher(lesson_teacher, user):
+    """``hours_cap_error(teacher=…)`` üçün: dərs aktorun ÖZ adına açılırsa aktor, başqasının adına (RİM, sahibin
+    həmkar üçün açdığı dərs) — ``None``, yəni jurnalın ümumi həddi (köhnə davranış)."""
+    pk = getattr(lesson_teacher, "pk", None)
+    return user if pk is not None and pk == getattr(user, "pk", None) else None
+
+
+def _co_teacher_kinds(offering, lessons, plan, actor) -> dict:
     """MR-000879 (2026-11-27, 435 R ing / 935 BM): bir jurnalda EYNİ növü iki müəllim öz tələbələrinə ayrıca keçir
     (hər birinin öz yük sətri var, məs. 105 + 105). Şəxsi başlıq yalnız öz dərslərini saymalıdır — əks halda
     «149 / 105 — hədd keçilib» və öz planı alt qruplara bölünürdü («75 / 52»).
 
-    Həmkar = dərsin müəllimi HAZIRDA bu jurnalın həmin növünə öz planı olan başqa müəllimdir. Təhvildən sonra köhnə
-    müəllimin (cari planı yoxdur) və müəllifsiz köhnə dərslər əvvəlki kimi cari sahibin başlığında qalır.
-
-    MR-000902 (935 BM / 935 BM ing): iki müəllim EYNİ dərs sütununda öz tələbələrini yazır — dərsin «müəllimi» yalnız
-    biridir. Həmkarın dərsində aktorun ÖZ tələbələrinin (pay əhatəsi) qeydi varsa, o dərs aktorun da dərsidir."""
+    Həmkar = dərsin müəllimi HAZIRDA bu jurnalın həmin növünə öz planı olan başqa müəllimdir; cavab
+    ``{həmkar_id: ortaq növlər}``. Təhvildən sonra köhnə müəllimin (cari planı yoxdur) və müəllifsiz köhnə dərslər
+    əvvəlki kimi cari sahibin başlığında qalır."""
     others = {
         lesson.instructor_id
         for lesson in lessons
@@ -120,6 +154,15 @@ def _without_co_teachers(offering, lessons, plan, actor, scope=None):
         kinds = set(current_plan(offering, _Teacher(teacher_id))) & set(plan)
         if kinds:
             co_kinds[teacher_id] = kinds
+    return co_kinds
+
+
+def _without_co_teachers(lessons, co_kinds, enrollment_ids=None):
+    """Həmkarların (:func:`_co_teacher_kinds`) dərsləri çıxır.
+
+    MR-000902 (935 BM / 935 BM ing): iki müəllim EYNİ dərs sütununda öz tələbələrini yazır — dərsin «müəllimi» yalnız
+    biridir. Həmkarın dərsində aktorun ÖZ tələbələrinin (pay əhatəsi, ``enrollment_ids``) qeydi varsa, o dərs aktorun
+    da dərsidir. ``enrollment_ids`` yoxdursa — yalnız dərsin müəllimi üzrə."""
     if not co_kinds:
         return lessons
     # Alt qrupu işarələnmiş dərs (seminar/lab qrupu) həmkarın öz alt qrupunundur — köhnə sistemdən gələn qeydlər
@@ -131,7 +174,7 @@ def _without_co_teachers(offering, lessons, plan, actor, scope=None):
         and not getattr(lesson, "seminar_group", None)
         and not getattr(lesson, "lab_group", None)
     ]
-    marked = _lessons_with_own_marks(foreign, getattr(scope, "enrollment_ids", None))
+    marked = _lessons_with_own_marks(foreign, enrollment_ids)
     return [
         lesson for lesson in lessons if lesson.kind not in co_kinds.get(lesson.instructor_id, ()) or lesson.pk in marked
     ]

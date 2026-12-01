@@ -18,6 +18,7 @@ from django.utils.translation import gettext as _
 
 from . import grade_audit, gradebook, schedule
 from .audit_write import AuditWriteFailed, audit_failure_message
+from .journal_teaching_heading import self_teacher
 from .models import AttendanceStatus, LessonKind
 
 
@@ -96,25 +97,6 @@ def handle_add_lesson(request, offering):
         messages.error(request, str(exc))
         return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
 
-    # #6 saat həddi + cədvəldən kənar dərsin SƏBƏBİ (UNEC P1-1) — «Aktivləşdir» yolu ilə ORTAQ qayda.
-    # Data bərpasında cədvəldən kənar keçmiş dərsin səbəbi ayrıca yazılmayıbsa bərpa səbəbi götürülür.
-    raw_off_reason = request.POST.get("off_schedule_reason") or (
-        journal_full_edit.posted_reason(request) if full_edit else ""
-    )
-    off_reason, rule_error = journal_activation.check_manual_lesson(
-        offering,
-        date=date,
-        start_time=start_time,
-        hours=hours,
-        raw_reason=raw_off_reason,
-        lab_group=lab_group,
-        seminar_group=seminar_group,
-        passive=passive,
-    )
-    if rule_error:
-        messages.error(request, rule_error)
-        return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
-
     # #9 — bu dərsin müəllimi (fənn 2 müəllim arasında bölünübsə); boşdursa açılışınkı.
     instructor = None
     _inst_id = (request.POST.get("lesson_instructor") or "").strip()
@@ -131,14 +113,36 @@ def handle_add_lesson(request, offering):
             messages.error(request, _("Seçilmiş müəllim bu təşkilatın tədris heyətində deyil."))
             return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
 
+    # İKT/RİM Rəhbəri / superuser keçmiş tarixə də dərs aça bilər (tam override).
+    allow_past = bool(getattr(request.user, "is_superuser", False) or getattr(request.user, "is_ikt_rehber", False))
+    # #6 saat həddi + cədvəldən kənar dərsin SƏBƏBİ (UNEC P1-1) — «Aktivləşdir» yolu ilə ORTAQ qayda.
+    # Data bərpasında cədvəldən kənar keçmiş dərsin səbəbi ayrıca yazılmayıbsa bərpa səbəbi götürülür.
+    raw_off_reason = request.POST.get("off_schedule_reason") or (
+        journal_full_edit.posted_reason(request) if full_edit else ""
+    )
+    off_reason, rule_error = journal_activation.check_manual_lesson(
+        offering,
+        date=date,
+        start_time=start_time,
+        hours=hours,
+        raw_reason=raw_off_reason,
+        lab_group=lab_group,
+        seminar_group=seminar_group,
+        passive=passive,
+        # MR-000981: müəllim dərsi ÖZ adına açırsa (dərsin müəllimi = aktor; boş sahə — jurnal sahibi) həmkarlı
+        # jurnalda hədd onun öz payıdır; RİM / İKT (keçmiş tarix override-ı) — jurnalın ümumi həddi.
+        teacher=None if allow_past else self_teacher(instructor or offering.instructor, request.user),
+    )
+    if rule_error:
+        messages.error(request, rule_error)
+        return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
+
     # Dərsin otağı (opsional; korpus yalnız UI süzgəcidir) — təşkilat daxilində həll olunur, boşdursa
     # həmin tarix/saatın cədvəl slotunun otağı (sahib 2026-10-17, journal_lesson_prefill.posted_room).
     room = journal_lesson_prefill.posted_room(
         offering, request.POST, date=date, start_time=start_time, kind=kind, slot=slot
     )
 
-    # İKT/RİM Rəhbəri / superuser keçmiş tarixə də dərs aça bilər (tam override).
-    allow_past = bool(getattr(request.user, "is_superuser", False) or getattr(request.user, "is_ikt_rehber", False))
     bypass = full_edit and journal_full_edit.lesson_needs_bypass(offering, date, allow_past=allow_past)
     full_reason = journal_full_edit.posted_reason(request) if bypass else ""
     if bypass and not full_reason:

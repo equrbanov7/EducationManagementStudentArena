@@ -24,10 +24,9 @@ BAYRAQ (sahib 2026-10-10): «Aktivləşdir» RİM «Sistem tənzimləmələri»n
 zolaq jurnalda GÖSTƏRİLMİR (sahib 2026-10-14); dərs «Yeni dərs» ilə açılır — modal bu günün slotundan
 dolu açılır (``journal_lesson_prefill``). Yandırılanda davranış əvvəlki kimidir (zolaq + «Aktivləşdir»).
 
-Sorğu profili (grid tabı): slotlar 1 + açılışın dərs faktları 1 (mövzu əhatəsi, bu günün
-dərsləri, növ üzrə son müəllim — hamısı bir sorğudan). Slot siyahısı və dərs sətirləri
-offering obyektində memolanır — modal üçün slot naxışı və «Yeni dərs» doldurması əlavə
-sorğu etmir.
+Sorğu profili (grid tabı): slotlar 1 + açılışın dərs faktları 1 (mövzu əhatəsi, bu günün dərsləri, növ üzrə son
+müəllim — hamısı bir sorğudan). Slot siyahısı və dərs sətirləri offering obyektində memolanır — modal üçün slot
+naxışı və «Yeni dərs» doldurması əlavə sorğu etmir.
 """
 
 from __future__ import annotations
@@ -49,6 +48,7 @@ from core import academic_rules
 from . import dashboard_data, journal_topics, lesson_rooms
 from .journal_access import is_direct_editor, offering_or_404
 from .journal_slot_selection import activation_slot_facts, slot_choice_message
+from .journal_teaching_heading import own_share_cap, self_teacher
 from .lesson_share_scope import match_slots
 
 _CTX = "registrar.journal_activation"
@@ -338,19 +338,21 @@ def slot_lesson_fields(offering, slot, day, *, last_instructor=None) -> dict:
 # --------------------------------------------------------------------------- #
 
 
-def hours_cap_error(offering, hours, *, lab_group=None, seminar_group=None) -> str:
+def hours_cap_error(offering, hours, *, lab_group=None, seminar_group=None, teacher=None) -> str:
     """#6 — fənnin tam saat həddi: planlaşdırılmış + yeni saat toplamı keçməsin (60→62 olmaz).
 
-    Laboratoriya qrupu (sahib 2026-11-06): hədd TƏLƏBƏ başınadır — Lab-2 dərsi Lab-1-in saatına əlavə olunmur."""
+    Laboratoriya qrupu (sahib 2026-11-06): hədd TƏLƏBƏ başınadır — Lab-2 dərsi Lab-1-in saatına əlavə olunmur.
+    ``teacher`` (dərsi özü üçün açan müəllim) — həmkarlı jurnalda öz payı (MR-000981, ``own_share_cap``)."""
     from . import journal_extras
     from .gradebook import DEFAULT_LESSON_HOURS
     from .lab_groups import per_student_hours
     from .models import Lesson
 
-    summary = journal_extras.journal_teaching_summary(offering)
+    own = own_share_cap(offering, teacher)
+    summary = own or journal_extras.journal_teaching_summary(offering)
     new_hours = hours or DEFAULT_LESSON_HOURS
     after = summary["scheduled_total"] + new_hours
-    if lab_group is not None or seminar_group is not None:
+    if own is None and (lab_group is not None or seminar_group is not None):
         lessons = Lesson.objects.filter(
             organization_id=offering.organization_id, offering=offering, is_passive=False
         ).only("hours", "lab_group", "seminar_group")
@@ -365,7 +367,7 @@ def hours_cap_error(offering, hours, *, lab_group=None, seminar_group=None) -> s
 
 
 def check_manual_lesson(
-    offering, *, date, start_time, hours, raw_reason, lab_group=None, seminar_group=None, passive=False
+    offering, *, date, start_time, hours, raw_reason, lab_group=None, seminar_group=None, passive=False, teacher=None
 ):
     """Modal ilə açılan dərs üçün ``(səbəb, xəta)``; xəta boş deyilsə dərs AÇILMIR.
 
@@ -380,7 +382,7 @@ def check_manual_lesson(
     deyil — nə hədd, nə «cədvəldən kənar» səbəbi yoxlanır."""
     if passive:
         return "", ""
-    error = hours_cap_error(offering, hours, lab_group=lab_group, seminar_group=seminar_group)
+    error = hours_cap_error(offering, hours, lab_group=lab_group, seminar_group=seminar_group, teacher=teacher)
     if error:
         return "", error
     if not academic_rules.off_schedule_flag_enabled():
@@ -537,7 +539,8 @@ def activate_slot(request, offering_id, slot_id):
     if (existing := by_slot.get(slot.pk)) is not None:
         messages.info(request, pgettext(_CTX, "Bu cədvəl dərsi bu gün artıq aktivləşdirilib."))
         return redirect(f"{back}#jd-lesson-{existing.pk}")
-    error = hours_cap_error(offering, lesson_hours_for_slot(slot))
+    teacher = share_teacher or slot_teacher(offering, slot, last_instructor)
+    error = hours_cap_error(offering, lesson_hours_for_slot(slot), teacher=self_teacher(teacher, request.user))
     if error:
         messages.error(request, error)
         return redirect(back)
@@ -550,7 +553,7 @@ def activate_slot(request, offering_id, slot_id):
             slot=slot,
             topic=topic,
             created_by=request.user,
-            instructor=share_teacher or slot_teacher(offering, slot, last_instructor),
+            instructor=teacher,
         )
     except gradebook.LessonRuleError as exc:
         messages.error(request, slot_choice_message() if isinstance(exc, gradebook.SlotTakenError) else str(exc))
