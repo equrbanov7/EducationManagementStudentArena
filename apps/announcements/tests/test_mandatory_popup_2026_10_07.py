@@ -279,7 +279,7 @@ class MandatoryBudgetTest(TestCase):
     def test_pending_then_acknowledged_budget(self):
         item = make_announcement(self.w, title="F1 məcburi", requires_ack=True, units=[self.w["f1"].pk])
         request = _request(self.w, self.w["s1"])
-        with self.assertNumQueries(3):  # qəbzlər + akademik qeyd (daraltma) + modal sətirləri
+        with self.assertNumQueries(4):  # qəbzlər + akademik qeyd (daraltma) + modal sətirləri + sənədləri
             self.assertEqual([row.pk for row in popup.pending_popups(request)], [item.pk])
         with bypass_rls():
             popup.acknowledge(_request(self.w, self.w["s1"]), item.pk)

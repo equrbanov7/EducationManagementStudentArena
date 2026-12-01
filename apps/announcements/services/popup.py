@@ -18,7 +18,12 @@ Sorğu büdcəsi (adi səhifə açılışı):
 2. Varsa, sessiyada «bu namizəd dəsti üçün gözləyən yoxdur» işarəsi (dəst imzası) varsa
    → SIFIR sorğu (sessiya onsuz da yüklənir).
 3. Əks halda: qəbzlər (1) + tələbənin akademik qeydi (daraltma varsa, 1) + modal üçün
-   elan sətirləri (yalnız gözləyən varsa, 1). Gözləyən yoxdursa imza sessiyaya yazılır.
+   elan sətirləri və onların sənədləri (yalnız gözləyən varsa, 1 + 1). Gözləyən yoxdursa imza
+   sessiyaya yazılır.
+
+Modalın əsas düyməsi (2026-12-02, sahib): elanda keçid / müraciət varsa (``apply_mode`` url
+və ya internal) və müraciət açıqdırsa, düymə BİRBAŞA popup-da görünür (``row.popup_action``).
+Klik oxu təsdiqi sayılır: məcburi elanda ``acknowledge``, birdəfəlik elanda ``popup_seen``.
 """
 
 from __future__ import annotations
@@ -38,10 +43,12 @@ from ..constants import (
     POPUP_MAX_ITEMS,
     POPUP_SESSION_KEY,
     PROFILE_SECTION,
+    ApplyMode,
     Status,
 )
 from ..models import Announcement, AnnouncementReceipt
 from . import snapshot
+from .apply import apply_closed_reason
 from .audience import families_only, matches, viewer_for
 from .queries import decorate
 
@@ -138,11 +145,28 @@ def pending_popups(request) -> list:
     rows = list(
         Announcement.objects.filter(
             organization=organization, pk__in=list(order), status=Status.PUBLISHED, is_deleted=False
-        ).order_by("-requires_ack", "-priority", "-is_pinned", "-publish_at")[:POPUP_MAX_ITEMS]
+        )
+        .prefetch_related("attachments")
+        .order_by("-requires_ack", "-priority", "-is_pinned", "-publish_at")[:POPUP_MAX_ITEMS]
     )
     for row in rows:
         decorate(row, now)
+        row.popup_action = popup_action(row, now)
     return rows
+
+
+def popup_action(announcement, now=None) -> str:
+    """Popup-un əsas düyməsinin rejimi: ``"url"`` / ``"internal"``; düymə yoxdursa ``""``.
+
+    Yalnız müraciət AÇIQ olanda (son tarix keçməyib, müddət bitməyib, daxili ünvan qurulub) —
+    bağlı müraciətin səbəbi detal səhifəsində göstərilir. Sorğu yoxdur (``apply_kind_id`` sahədir).
+    """
+    mode = announcement.apply_mode
+    if mode == ApplyMode.URL and not announcement.apply_url:
+        return ""
+    if mode not in (ApplyMode.URL, ApplyMode.INTERNAL) or apply_closed_reason(announcement, now):
+        return ""
+    return str(mode)
 
 
 def _touch(organization, user, announcement_ids, field) -> int:
@@ -290,4 +314,12 @@ def badge_count(user, organization, memberships=None) -> int:
     return count
 
 
-__all__ = ["AckResult", "acknowledge", "badge_count", "mark_popup_seen", "mark_read", "pending_popups"]
+__all__ = [
+    "AckResult",
+    "acknowledge",
+    "badge_count",
+    "mark_popup_seen",
+    "mark_read",
+    "pending_popups",
+    "popup_action",
+]

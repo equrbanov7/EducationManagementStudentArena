@@ -125965,6 +125965,26 @@ msgctxt "registrar.carry_over"
 msgid "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
 msgstr "Einträge aus dem früheren Journal (%(qb)s abwesend)"
 
+msgctxt "announcements.popup"
+msgid "Müraciət et"
+msgstr "Bewerben"
+
+msgctxt "announcements.popup"
+msgid "Sənədlər"
+msgstr "Dokumente"
+
+msgctxt "announcements.popup"
+msgid "Keçid yeni pəncərədə açılacaq."
+msgstr "Der Link wird in einem neuen Fenster geöffnet."
+
+msgctxt "announcements.popup"
+msgid "(yeni pəncərədə açılır)"
+msgstr "(öffnet in einem neuen Fenster)"
+
+msgctxt "announcements.popup"
+msgid "Bu elan məcburidir: aşağıdakı düymə ilə keçid etdikdə və ya «Elanı oxudum və tanış oldum» qeyd edib təsdiqlədikdə tanışlığınız qeydə alınır."
+msgstr "Diese Ankündigung ist verpflichtend: Ihre Kenntnisnahme wird erfasst, wenn Sie den Link über die Schaltfläche unten öffnen oder «Ich habe die Ankündigung gelesen und zur Kenntnis genommen» ankreuzen und bestätigen."
+
 msgctxt "surveys.notice"
 msgid "Sizin üçün doldurulmalı sorğu var"
 msgstr "Sie haben eine Umfrage auszufüllen"
