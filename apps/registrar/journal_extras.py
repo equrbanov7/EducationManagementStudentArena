@@ -392,11 +392,11 @@ def calendar_plan(offering, lessons, today):
     return plan
 
 
-def journal_teaching_summary(offering, *, personal_actor=None, scope=None):
+def journal_teaching_summary(offering, *, personal_actor=None, scope=None, joint_plan=True):
     """Full journal by default; explicit editor context projects its current teaching share."""
     from .journal_teaching_heading import summarize
 
-    return summarize(offering, personal_actor=personal_actor, scope=scope)
+    return summarize(offering, personal_actor=personal_actor, scope=scope, joint_plan=joint_plan)
 
 
 def has_lesson_teacher_choices(offering) -> bool:

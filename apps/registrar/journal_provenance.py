@@ -7,8 +7,11 @@ from django.contrib.auth import get_user_model
 from .handover import offering_history
 
 
-def history_context(offering, journal):
-    """Yalnız icazəsi yoxlanmış jurnalın artıq daraldılmış sətir/sütunları ilə çağırılır.
+def history_context(offering, journal, *, teachers=None):
+    """``teachers`` — ortaq jurnalın cari müəllimləri (``teaching_summary["joint_teachers"]``, sahib 2026-12-01):
+    varsa zolaq «Cari jurnal sahibi» əvəzinə hamısını göstərir.
+
+    Yalnız icazəsi yoxlanmış jurnalın artıq daraldılmış sətir/sütunları ilə çağırılır.
 
     ``Lesson.instructor`` keçilmiş dərsin müəllimidir; ``created_by`` dərsi yaradan,
     ``LessonMark.entered_by`` həmin xananın yazılmış müəllif məlumatıdır. NULL heç
@@ -37,6 +40,7 @@ def history_context(offering, journal):
     }
     return {
         "current_owner": names.get(offering.instructor_id),
+        "teachers": teachers or [],
         "handovers": list(offering_history(offering).filter(organization_id=offering.organization_id)),
         "lessons": [
             {

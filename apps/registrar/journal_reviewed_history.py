@@ -130,7 +130,9 @@ def detail_context(request, offering, context):
     from .journal_provenance import history_context
 
     return {
-        "journal_history": history_context(offering, context["journal"]),
+        "journal_history": history_context(
+            offering, context["journal"], teachers=(context.get("teaching_summary") or {}).get("joint_teachers")
+        ),
         "reviewed_history_notice": (
             notice(request, offering, kind=context.get("journal_kind", ""))
             if context.get("active_tab") == "grid"

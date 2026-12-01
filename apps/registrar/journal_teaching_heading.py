@@ -42,7 +42,12 @@ def _lessons(offering):
     )
 
 
-def summarize(offering, *, personal_actor=None, scope=None):
+def summarize(offering, *, personal_actor=None, scope=None, joint_plan=True):
+    """``joint_plan`` — ortaq jurnalın (:mod:`.journal_joint_teachers`) tam görünüşündə plan = yük paylarının cəmi;
+    ``False`` yalnız «+ Yeni dərs» jurnal həddi üçündür (``hours_cap_error`` — hədd dəyişmir)."""
+    from .journal_joint_teachers import apply_joint_plan, joint_teachers, strip_teachers
+    from .lab_groups import is_split
+
     lessons = _lessons(offering)
     # «Passiv» dərs (sahib 2026-11-14): keçirilmiş / planlı saata, həddə düşmür — başlıqda ayrıca «Passiv: N saat».
     passive = [lesson for lesson in lessons if lesson.is_passive]
@@ -52,8 +57,7 @@ def summarize(offering, *, personal_actor=None, scope=None):
     permitted = [lesson for lesson in lessons if scope is None or scope.allows_lesson(lesson)]
     visible = [lesson for lesson in permitted if allowed is None or lesson.kind in allowed]
     if personal_actor is not None and plan:
-        co_kinds = _co_teacher_kinds(offering, visible, plan, personal_actor)
-        visible = _without_co_teachers(visible, co_kinds, getattr(scope, "enrollment_ids", None))
+        visible = own_lessons(offering, lessons, personal_actor, plan, scope)
     result = _summary(
         offering,
         visible,
@@ -88,6 +92,10 @@ def summarize(offering, *, personal_actor=None, scope=None):
                 result["kinds"].append(row)
             row["planned"] = hours
         result["kinds"].sort(key=lambda row: ("lecture", "seminar", "lab").index(row["kind"]))
+    joint = joint_teachers(offering, lessons) if joint_plan else []
+    if personal_actor is None and joint_plan and joint and not any(is_split(lesson) for lesson in visible):
+        apply_joint_plan(offering, result, joint, visible)
+    result["joint_teachers"] = strip_teachers(offering, joint)
     _split_parts(offering, result["kinds"], visible)
     if personal_actor is not None:
         result["history"] = _summary(offering, permitted, total=None)
@@ -127,6 +135,14 @@ def own_share_cap(offering, teacher):
     result = _summary(offering, _without_co_teachers(lessons, co_kinds), total=sum(plan.values()))
     result["personal"] = True
     return result
+
+
+def own_lessons(offering, lessons, actor, plan, scope):
+    """Müəllimin ŞƏXSİ başlığına sayılan dərslər: əhatədəki, planındakı növlər, həmkarların dərsləri çıxmaqla
+    (:func:`_co_teacher_kinds`). Ortaq jurnalın tam görünüşündəki hər müəllim sayı da bununla hesablanır."""
+    visible = [lesson for lesson in lessons if (scope is None or scope.allows_lesson(lesson)) and lesson.kind in plan]
+    co_kinds = _co_teacher_kinds(offering, visible, plan, actor)
+    return _without_co_teachers(visible, co_kinds, getattr(scope, "enrollment_ids", None))
 
 
 def self_teacher(lesson_teacher, user):

@@ -41,6 +41,10 @@
 .jd-own__chip { background: var(--ems-primary-50); color: var(--ems-primary-800); border: 1px solid var(--ems-primary-200); }
 .jd-own__chip-lbl { font-weight: 600; color: var(--ems-primary-700); }
 .jd-own__chip b { font-weight: 800; overflow: hidden; text-overflow: ellipsis; }
+/* Ortaq jurnal (sahib 2026-12-01): bir neçə cari müəllim — çip sətirlərə bükülür, adlar kəsilmir. */
+.jd-own__chip--teachers { flex-wrap: wrap; white-space: normal; padding: 3px 10px; border-radius: var(--ems-r-md); }
+.jd-own__teacher { white-space: nowrap; }
+.jd-own__chip--teachers b { overflow: visible; }
 .jd-own__latest { background: var(--ems-neutral-100); color: var(--ems-neutral-700); }
 .jd-own__latest .fa-right-left { color: var(--ems-neutral-500); font-size: 0.7rem; }
 .jd-own__count { background: var(--ems-neutral-0); color: var(--ems-neutral-600); border: 1px solid var(--ems-neutral-200); }
@@ -135,7 +139,8 @@
     .jd-own__latest,
     .jd-own__count { order: 2; }
     .jd-own__chip,
-    .jd-own__latest { white-space: normal; }
+    .jd-own__latest,
+    .jd-own__teacher { white-space: normal; }
     .jd-own__latest { flex-wrap: wrap; padding: 3px 10px; border-radius: var(--ems-r-md); }
     .jd-own__time { white-space: nowrap; }
     .jd-own__row--head { display: none; }

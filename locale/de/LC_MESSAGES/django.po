@@ -114899,6 +114899,11 @@ msgctxt "registrar.journal_history"
 msgid "Cari jurnal sahibi"
 msgstr "Aktuell zuständige Lehrkraft"
 
+#: apps/registrar/templates/registrar/partials/_jd_history.html:18
+msgctxt "registrar.journal_history"
+msgid "Jurnalın müəllimləri"
+msgstr "Lehrkräfte des Journals"
+
 msgctxt "registrar.journal_history"
 msgid "Təhvillər"
 msgstr "Übergaben"

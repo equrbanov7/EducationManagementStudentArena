@@ -112807,6 +112807,11 @@ msgctxt "registrar.journal_history"
 msgid "Cari jurnal sahibi"
 msgstr "Güncel günlük sahibi"
 
+#: apps/registrar/templates/registrar/partials/_jd_history.html:18
+msgctxt "registrar.journal_history"
+msgid "Jurnalın müəllimləri"
+msgstr "Günlüğün öğretmenleri"
+
 msgctxt "registrar.journal_history"
 msgid "Təhvillər"
 msgstr "Devirler"
