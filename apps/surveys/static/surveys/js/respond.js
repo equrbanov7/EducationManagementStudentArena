@@ -60,9 +60,16 @@
         var sets = form.querySelectorAll("[data-svr-q]");
         var done = 0;
         for (var i = 0; i < sets.length; i += 1) {
-            if (answered(sets[i])) {
+            var isDone = answered(sets[i]);
+            // 2026-12-02: cavablanmış sualın nömrə nişanı yaşıl «✓» olur (yalnız görünüş).
+            sets[i].classList.toggle("is-answered", isDone);
+            if (isDone) {
                 done += 1;
             }
+        }
+        var box = document.querySelector("[data-svr-progress]");
+        if (box) {
+            box.classList.toggle("is-complete", sets.length > 0 && done === sets.length);
         }
         var bar = document.querySelector("[data-svr-progress-bar]");
         var label = document.querySelector("[data-svr-progress-label]");
@@ -169,7 +176,9 @@
         var node = fieldset.querySelector("[data-svr-error]");
         fieldset.classList.toggle("is-invalid", Boolean(text));
         if (node) {
-            node.textContent = text || "";
+            // Mətn ayrıca <span>-dadır ki, xəta ikonu silinməsin.
+            var target = node.querySelector("[data-svr-error-text]") || node;
+            target.textContent = text || "";
             node.hidden = !text;
         }
     }

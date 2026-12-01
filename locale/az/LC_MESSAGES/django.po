@@ -123606,3 +123606,32 @@ msgstr "ƏVVƏLKİ JURNALDAN GƏLƏN QEYDLƏR"
 msgctxt "registrar.carry_over"
 msgid "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
 msgstr "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
+
+msgctxt "surveys.respond"
+msgid "Ən aşağı"
+msgstr "Ən aşağı"
+
+msgctxt "surveys.respond"
+msgid "Ən yüksək"
+msgstr "Ən yüksək"
+
+msgctxt "surveys.respond"
+msgid "Sorğu haqqında"
+msgstr "Sorğu haqqında"
+
+msgctxt "surveys.respond"
+msgid "Könüllü"
+msgstr "Könüllü"
+
+#, python-format
+msgctxt "surveys.respond"
+msgid "Sual sayı: %(n)s"
+msgstr "Sual sayı: %(n)s"
+
+msgctxt "surveys.respond"
+msgid "işarəli suallar məcburidir"
+msgstr "işarəli suallar məcburidir"
+
+msgctxt "surveys.inbox"
+msgid "(yeni tabda açılır)"
+msgstr "(yeni tabda açılır)"

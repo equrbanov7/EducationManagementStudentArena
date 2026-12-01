@@ -123501,3 +123501,32 @@ msgstr "ÖNCEKİ DEFTERDEN GELEN KAYITLAR"
 msgctxt "registrar.carry_over"
 msgid "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
 msgstr "Önceki defterden gelen kayıtlar (%(qb)s devamsız)"
+
+msgctxt "surveys.respond"
+msgid "Ən aşağı"
+msgstr "En düşük"
+
+msgctxt "surveys.respond"
+msgid "Ən yüksək"
+msgstr "En yüksek"
+
+msgctxt "surveys.respond"
+msgid "Sorğu haqqında"
+msgstr "Anket hakkında"
+
+msgctxt "surveys.respond"
+msgid "Könüllü"
+msgstr "Gönüllü"
+
+#, python-format
+msgctxt "surveys.respond"
+msgid "Sual sayı: %(n)s"
+msgstr "Soru sayısı: %(n)s"
+
+msgctxt "surveys.respond"
+msgid "işarəli suallar məcburidir"
+msgstr "işaretli sorular zorunludur"
+
+msgctxt "surveys.inbox"
+msgid "(yeni tabda açılır)"
+msgstr "(yeni sekmede açılır)"

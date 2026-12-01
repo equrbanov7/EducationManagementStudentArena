@@ -1,65 +1,69 @@
 {% load i18n %}
-{% comment %}Bir sual (`row` — views.respond._row). Fieldset/legend + doğma idarələr; xəta `aria-describedby` ilə.{% endcomment %}
-<fieldset class="svy-q svr-q{% if row.error %} is-invalid{% endif %}" id="{{ row.name }}-set" data-svr-q data-kind="{{ row.kind }}"
+{% comment %}Bir sual (`row` — views.respond._row). Fieldset/legend + doğma idarələr (gizli, amma fokuslanan
+radio/checkbox — üz `<span>`-dır); xəta `aria-describedby` ilə. Nömrə CSS sayğacındandır (bölmələr
+arası davam edir). 2026-12-02: kart dizaynı — `surveys/css/respond_form.css`.{% endcomment %}
+<fieldset class="svf-q{% if row.error %} is-invalid{% endif %}" id="{{ row.name }}-set" data-svr-q data-kind="{{ row.kind }}"
           data-required="{% if row.question.required %}1{% else %}0{% endif %}"{% if row.min %} data-min="{{ row.min }}"{% endif %}{% if row.max %} data-max="{{ row.max }}"{% endif %}
           aria-describedby="{{ row.name }}-error{% if row.help %} {{ row.name }}-help{% endif %}">
-    <legend class="svy-q__text" id="{{ row.name }}-legend">
-        {{ row.text }}{% if row.question.required %} <span class="svy-q__req" aria-hidden="true">*</span><span class="svr-sr">{% trans "(məcburi)" context "surveys.respond" %}</span>{% endif %}
+    <legend class="svf-q__legend" id="{{ row.name }}-legend">
+        <span class="svf-q__num" aria-hidden="true"></span>
+        <span class="svf-q__text">{{ row.text }}{% if row.question.required %}<span class="svf-q__req" aria-hidden="true">*</span><span class="svf-sr">{% trans "(məcburi)" context "surveys.respond" %}</span>{% endif %}</span>
     </legend>
-    {% if row.help %}<p class="svy-q__help" id="{{ row.name }}-help">{{ row.help }}</p>{% endif %}
+    {% if row.help %}<p class="svf-q__help" id="{{ row.name }}-help">{{ row.help }}</p>{% endif %}
 
     {% if row.kind == "likert5" %}
-    <div class="svy-likert">
+    <div class="svf-likert">
         {% for score, label in row.choices %}
-        <label class="svy-pill">
-            <input class="svy-pill__input" type="radio" name="{{ row.name }}" value="{{ score }}"{% if row.value == score %} checked{% endif %}>
-            <span class="svy-pill__face"><span class="svy-pill__score">{{ score }}</span><span class="svy-pill__label">{{ label }}</span></span>
+        <label class="svf-likert__opt">
+            <input class="svf-vh" type="radio" name="{{ row.name }}" value="{{ score }}"{% if row.value == score %} checked{% endif %}>
+            <span class="svf-likert__face"><span class="svf-likert__num">{{ score }}</span><span class="svf-likert__label">{{ label }}</span></span>
         </label>
         {% endfor %}
     </div>
     {% elif row.kind == "nps" %}
-    <div class="svy-scale svr-nps">
+    <div class="svf-nps">
         {% for score in row.choices %}
-        <label class="svy-seg">
-            <input class="svy-seg__input" type="radio" name="{{ row.name }}" value="{{ score }}"{% if row.value == score %} checked{% endif %}>
-            <span class="svy-seg__face">{{ score }}</span>
+        <label class="svf-nps__opt">
+            <input class="svf-vh" type="radio" name="{{ row.name }}" value="{{ score }}"{% if row.value == score %} checked{% endif %}>
+            <span class="svf-nps__face">{{ score }}{% if forloop.first %}<span class="svf-sr"> — {{ row.anchor_low }}</span>{% elif forloop.last %}<span class="svf-sr"> — {{ row.anchor_high }}</span>{% endif %}</span>
         </label>
         {% endfor %}
     </div>
-    <div class="svy-scale__anchors" aria-hidden="true"><span>0 — {{ row.anchor_low }}</span><span>10 — {{ row.anchor_high }}</span></div>
+    <div class="svf-nps__anchors" aria-hidden="true"><span><b>0</b> · {{ row.anchor_low }}</span><span>{{ row.anchor_high }} · <b>10</b></span></div>
     {% elif row.kind == "yesno" %}
-    <div class="svr-yesno">
+    <div class="svf-yesno">
         {% for value, label in row.choices %}
-        <label class="svy-pill svr-yesno__pill">
-            <input class="svy-pill__input" type="radio" name="{{ row.name }}" value="{{ value }}"{% if row.value == value %} checked{% endif %}>
-            <span class="svy-pill__face"><span class="svy-pill__label">{{ label }}</span></span>
+        <label class="svf-yesno__opt">
+            <input class="svf-vh" type="radio" name="{{ row.name }}" value="{{ value }}"{% if row.value == value %} checked{% endif %}>
+            <span class="svf-yesno__face"><i class="fas {% if value == '1' %}fa-check{% else %}fa-xmark{% endif %}" aria-hidden="true"></i> {{ label }}</span>
         </label>
         {% endfor %}
     </div>
     {% elif row.kind == "single" or row.kind == "multi" %}
     {% if row.kind == "multi" and row.min or row.kind == "multi" and row.max %}
-    <p class="svy-q__help">{% if row.min and row.max %}{% blocktrans trimmed with low=row.min high=row.max context "surveys.respond" %}{{ low }}–{{ high }} variant seçin.{% endblocktrans %}{% elif row.min %}{% blocktrans trimmed with low=row.min context "surveys.respond" %}Ən azı {{ low }} variant seçin.{% endblocktrans %}{% else %}{% blocktrans trimmed with high=row.max context "surveys.respond" %}Ən çoxu {{ high }} variant seçin.{% endblocktrans %}{% endif %}</p>
+    <p class="svf-q__help">{% if row.min and row.max %}{% blocktrans trimmed with low=row.min high=row.max context "surveys.respond" %}{{ low }}–{{ high }} variant seçin.{% endblocktrans %}{% elif row.min %}{% blocktrans trimmed with low=row.min context "surveys.respond" %}Ən azı {{ low }} variant seçin.{% endblocktrans %}{% else %}{% blocktrans trimmed with high=row.max context "surveys.respond" %}Ən çoxu {{ high }} variant seçin.{% endblocktrans %}{% endif %}</p>
     {% endif %}
-    <div class="svr-choices">
+    <div class="svf-choices">
         {% for key, label in row.choices %}
-        <label class="svr-choice">
-            <input class="svr-choice__input" type="{% if row.kind == 'multi' %}checkbox{% else %}radio{% endif %}" name="{{ row.name }}" value="{{ key }}"{% if key in row.values %} checked{% endif %}>
-            <span class="svr-choice__label">{{ label }}</span>
+        <label class="svf-choice{% if row.kind != 'multi' %} svf-choice--radio{% endif %}">
+            <input class="svf-vh" type="{% if row.kind == 'multi' %}checkbox{% else %}radio{% endif %}" name="{{ row.name }}" value="{{ key }}"{% if key in row.values %} checked{% endif %}>
+            <span class="svf-choice__box" aria-hidden="true"><i class="fas fa-check"></i></span>
+            <span class="svf-choice__label">{{ label }}</span>
         </label>
         {% endfor %}
     </div>
     {% elif row.kind == "short_text" %}
-    <input class="svy-text svr-short" type="text" id="{{ row.name }}" name="{{ row.name }}" maxlength="{{ row.maxlength }}" value="{{ row.value }}"
+    <input class="svf-text svf-text--short" type="text" id="{{ row.name }}" name="{{ row.name }}" maxlength="{{ row.maxlength }}" value="{{ row.value }}"
            data-svy-counter="{{ row.name }}-count" aria-labelledby="{{ row.name }}-legend">
-    <div class="svy-text__foot"><span class="svy-text__hint"></span><span class="svy-text__count" id="{{ row.name }}-count" aria-live="polite">{{ row.value|length }} / {{ row.maxlength }}</span></div>
+    <div class="svf-text__foot"><span class="svf-text__hint"></span><span class="svf-text__count" id="{{ row.name }}-count" aria-live="polite">{{ row.value|length }} / {{ row.maxlength }}</span></div>
     {% else %}
-    <textarea class="svy-text" id="{{ row.name }}" name="{{ row.name }}" rows="4" maxlength="{{ row.maxlength }}"
+    <textarea class="svf-text" id="{{ row.name }}" name="{{ row.name }}" rows="4" maxlength="{{ row.maxlength }}"
               data-svy-counter="{{ row.name }}-count" aria-labelledby="{{ row.name }}-legend">{{ row.value }}</textarea>
-    <div class="svy-text__foot">
-        <span class="svy-text__hint">{% if survey.anonymous %}{{ privacy_hint }}{% endif %}</span>
-        <span class="svy-text__count" id="{{ row.name }}-count" aria-live="polite">{{ row.value|length }} / {{ row.maxlength }}</span>
+    <div class="svf-text__foot">
+        <span class="svf-text__hint">{% if survey.anonymous %}{{ privacy_hint }}{% endif %}</span>
+        <span class="svf-text__count" id="{{ row.name }}-count" aria-live="polite">{{ row.value|length }} / {{ row.maxlength }}</span>
     </div>
     {% endif %}
 
-    <p class="svy-q__error" id="{{ row.name }}-error" data-svr-error{% if not row.error %} hidden{% endif %}>{{ row.error }}</p>
+    <p class="svf-q__error" id="{{ row.name }}-error" data-svr-error{% if not row.error %} hidden{% endif %}><i class="fas fa-circle-exclamation" aria-hidden="true"></i> <span data-svr-error-text>{{ row.error }}</span></p>
 </fieldset>

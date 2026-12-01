@@ -124343,3 +124343,32 @@ msgstr "MARKS FROM THE PREVIOUS JOURNAL"
 msgctxt "registrar.carry_over"
 msgid "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
 msgstr "Marks from the previous journal (%(qb)s absent)"
+
+msgctxt "surveys.respond"
+msgid "Ən aşağı"
+msgstr "Lowest"
+
+msgctxt "surveys.respond"
+msgid "Ən yüksək"
+msgstr "Highest"
+
+msgctxt "surveys.respond"
+msgid "Sorğu haqqında"
+msgstr "About this survey"
+
+msgctxt "surveys.respond"
+msgid "Könüllü"
+msgstr "Voluntary"
+
+#, python-format
+msgctxt "surveys.respond"
+msgid "Sual sayı: %(n)s"
+msgstr "Questions: %(n)s"
+
+msgctxt "surveys.respond"
+msgid "işarəli suallar məcburidir"
+msgstr "marks a required question"
+
+msgctxt "surveys.inbox"
+msgid "(yeni tabda açılır)"
+msgstr "(opens in a new tab)"

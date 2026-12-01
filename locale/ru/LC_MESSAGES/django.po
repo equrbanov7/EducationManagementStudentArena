@@ -124551,3 +124551,32 @@ msgstr "ОТМЕТКИ ИЗ ПРЕЖНЕГО ЖУРНАЛА"
 msgctxt "registrar.carry_over"
 msgid "Əvvəlki jurnaldan gələn qeydlər (%(qb)s q/b)"
 msgstr "Отметки из прежнего журнала (%(qb)s н/б)"
+
+msgctxt "surveys.respond"
+msgid "Ən aşağı"
+msgstr "Самая низкая"
+
+msgctxt "surveys.respond"
+msgid "Ən yüksək"
+msgstr "Самая высокая"
+
+msgctxt "surveys.respond"
+msgid "Sorğu haqqında"
+msgstr "Об опросе"
+
+msgctxt "surveys.respond"
+msgid "Könüllü"
+msgstr "Добровольный"
+
+#, python-format
+msgctxt "surveys.respond"
+msgid "Sual sayı: %(n)s"
+msgstr "Вопросов: %(n)s"
+
+msgctxt "surveys.respond"
+msgid "işarəli suallar məcburidir"
+msgstr "— обязательный вопрос"
+
+msgctxt "surveys.inbox"
+msgid "(yeni tabda açılır)"
+msgstr "(откроется в новой вкладке)"

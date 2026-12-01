@@ -1,0 +1,391 @@
+/* =========================================================================
+   Ümumi sorğunun cavab forması — CAVAB İDARƏLƏRİ (2026-12-02 yenidən dizayn).
+   respond_form.css-in davamı (modul ölçüsü həddi: fayl ≤ 600 sətir): Likert seqmentli idarəsi,
+   NPS şkalası, Bəli/Xeyr düymələri, seçim kartları, mətn xanası.
+   Tokenlər (--svf-*) `.svf` kökündə respond_form.css-də təyin olunub.
+   Doğma radio/checkbox `.svf-vh` ilə gizlidir, amma fokuslanır; seçilmiş üz — primary dolğu.
+   ========================================================================= */
+
+/* Bütün seçim üzləri üçün ümumi: kursor, keçid, mətn seçilməsin. */
+.svf-likert__opt,
+.svf-nps__opt,
+.svf-yesno__opt,
+.svf-choice {
+    position: relative;
+    display: block;
+    margin: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+.svf-likert__face,
+.svf-nps__face,
+.svf-yesno__face,
+.svf-choice {
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* ── Likert 1–5: birləşik seqmentli idarə (telefonda şaquli, genişdə üfüqi) ── */
+.svf-likert {
+    display: grid;
+    grid-template-columns: 1fr;
+    border: 1px solid var(--svf-line-strong);
+    border-radius: var(--ems-r-lg, 10px);
+    overflow: hidden;
+    background: var(--ems-bg, #fff);
+}
+
+.svf-likert__opt + .svf-likert__opt .svf-likert__face {
+    border-top: 1px solid var(--svf-line);
+}
+
+.svf-likert__face {
+    display: flex;
+    align-items: center;
+    gap: var(--ems-sp-4, 10px);
+    min-height: 48px;
+    height: 100%;
+    padding: var(--ems-sp-3, 8px) var(--ems-sp-5, 12px);
+    color: var(--ems-neutral-700, #334155);
+    font-size: var(--ems-fs-md, 14px);
+}
+
+.svf-likert__num {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-neutral-100, #f1f5f9);
+    color: var(--ems-neutral-700, #334155);
+    font-weight: 700;
+    font-size: var(--ems-fs-base, 13px);
+}
+
+.svf-likert__label {
+    line-height: 1.3;
+}
+
+.svf-likert__opt:hover .svf-likert__face {
+    background: var(--svf-accent-soft);
+}
+
+.svf-vh:checked + .svf-likert__face {
+    background: var(--svf-accent);
+    color: var(--ems-neutral-0, #fff);
+    font-weight: 600;
+}
+
+.svf-vh:checked + .svf-likert__face .svf-likert__num {
+    background: rgba(255, 255, 255, 0.22);
+    color: var(--ems-neutral-0, #fff);
+}
+
+.svf-vh:focus-visible + .svf-likert__face {
+    box-shadow: inset 0 0 0 3px var(--ems-primary-200, #bfdbfe);
+}
+
+.svf-vh:checked:focus-visible + .svf-likert__face {
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.6);
+}
+
+/* ── NPS 0–10: yığcam şkala (telefonda 6 + 5, genişdə bir sıra) ──────── */
+.svf-nps {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.svf-nps__face {
+    --svf-tone: var(--ems-danger-200, #fecaca);
+    display: grid;
+    place-items: center;
+    height: 44px;
+    border: 1px solid var(--svf-line-strong);
+    border-radius: var(--ems-r-md, 8px);
+    background: var(--ems-bg, #fff);
+    box-shadow: inset 0 -3px 0 var(--svf-tone);
+    color: var(--ems-neutral-700, #334155);
+    font-size: var(--ems-fs-lg, 15px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* İncə rəng işarəsi: 0–6 qırmızımtıl, 7–8 kəhrəba, 9–10 yaşıl (yalnız alt zolaq). */
+.svf-nps__opt:nth-child(n + 8) .svf-nps__face {
+    --svf-tone: var(--ems-warning-bd, #fde68a);
+}
+
+.svf-nps__opt:nth-child(n + 10) .svf-nps__face {
+    --svf-tone: var(--ems-emerald-200, #a7f3d0);
+}
+
+.svf-nps__opt:hover .svf-nps__face {
+    border-color: var(--ems-primary-300, #93c5fd);
+    background: var(--svf-accent-soft);
+}
+
+.svf-vh:checked + .svf-nps__face {
+    border-color: var(--svf-accent);
+    background: var(--svf-accent);
+    color: var(--ems-neutral-0, #fff);
+    box-shadow: 0 4px 12px -6px rgba(37, 99, 235, 0.7);
+}
+
+.svf-vh:focus-visible + .svf-nps__face {
+    outline: 2px solid var(--ems-primary-500, #3b82f6);
+    outline-offset: 2px;
+}
+
+.svf-nps__anchors {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ems-sp-5, 12px);
+    margin-top: var(--ems-sp-3, 8px);
+    font-size: var(--ems-fs-sm, 12px);
+    color: var(--svf-muted);
+}
+
+.svf-nps__anchors span:last-child {
+    text-align: right;
+}
+
+.svf-nps__anchors b {
+    color: var(--ems-neutral-700, #334155);
+}
+
+/* ── Bəli / Xeyr: iki iri düymə ───────────────────────────────────────── */
+.svf-yesno {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ems-sp-3, 8px);
+    max-width: 440px;
+}
+
+.svf-yesno__face {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ems-sp-3, 8px);
+    min-height: 52px;
+    padding: 0 var(--ems-sp-5, 12px);
+    border: 1px solid var(--svf-line-strong);
+    border-radius: var(--ems-r-lg, 10px);
+    background: var(--ems-bg, #fff);
+    color: var(--ems-neutral-700, #334155);
+    font-size: var(--ems-fs-lg, 15px);
+    font-weight: 600;
+}
+
+.svf-yesno__face i {
+    color: var(--ems-neutral-400, #94a3b8);
+}
+
+.svf-yesno__opt:hover .svf-yesno__face {
+    border-color: var(--ems-primary-300, #93c5fd);
+    background: var(--svf-accent-soft);
+}
+
+.svf-vh:checked + .svf-yesno__face {
+    border-color: var(--svf-accent);
+    background: var(--svf-accent);
+    color: var(--ems-neutral-0, #fff);
+}
+
+.svf-vh:checked + .svf-yesno__face i {
+    color: var(--ems-neutral-0, #fff);
+}
+
+.svf-vh:focus-visible + .svf-yesno__face {
+    outline: 2px solid var(--ems-primary-500, #3b82f6);
+    outline-offset: 2px;
+}
+
+/* ── Tək / çox seçim: seçim kartları ──────────────────────────────────── */
+.svf-choices {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ems-sp-2, 6px);
+}
+
+.svf-choice {
+    display: flex;
+    align-items: center;
+    gap: var(--ems-sp-4, 10px);
+    min-height: 48px;
+    padding: var(--ems-sp-3, 8px) var(--ems-sp-5, 12px);
+    border: 1px solid var(--svf-line);
+    border-radius: var(--ems-r-lg, 10px);
+    background: var(--ems-bg, #fff);
+}
+
+.svf-choice:hover {
+    border-color: var(--ems-primary-300, #93c5fd);
+}
+
+.svf-choice__box {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--ems-neutral-400, #94a3b8);
+    border-radius: 6px;
+    background: var(--ems-bg, #fff);
+    color: var(--ems-neutral-0, #fff);
+    font-size: 11px;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.svf-choice__box i {
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.svf-choice--radio .svf-choice__box {
+    border-radius: 50%;
+}
+
+.svf-choice--radio .svf-choice__box i {
+    display: none;
+}
+
+.svf-choice__label {
+    min-width: 0;
+    font-size: var(--ems-fs-md, 14px);
+    line-height: 1.4;
+    color: var(--ems-neutral-800, #1e293b);
+    overflow-wrap: anywhere;
+}
+
+.svf-choice:has(.svf-vh:checked) {
+    border-color: var(--ems-primary-500, #3b82f6);
+    background: var(--svf-accent-soft);
+}
+
+.svf-vh:checked + .svf-choice__box {
+    border-color: var(--svf-accent);
+    background: var(--svf-accent);
+}
+
+.svf-vh:checked + .svf-choice__box i {
+    opacity: 1;
+    transform: none;
+}
+
+.svf-choice--radio .svf-vh:checked + .svf-choice__box {
+    background: var(--ems-bg, #fff);
+    box-shadow: inset 0 0 0 4px var(--ems-bg, #fff), inset 0 0 0 10px var(--svf-accent);
+}
+
+.svf-vh:checked ~ .svf-choice__label {
+    color: var(--ems-primary-800, #1e40af);
+    font-weight: 600;
+}
+
+.svf-vh:focus-visible + .svf-choice__box {
+    box-shadow: var(--svf-ring);
+}
+
+.svf-choice:has(.svf-vh:focus-visible) {
+    border-color: var(--ems-primary-500, #3b82f6);
+    box-shadow: var(--svf-ring);
+}
+
+/* ── Mətn ─────────────────────────────────────────────────────────────── */
+.svf-text {
+    display: block;
+    width: 100%;
+    min-height: 120px;
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
+    border: 1px solid var(--svf-line-strong);
+    border-radius: var(--ems-r-lg, 10px);
+    background: var(--ems-bg, #fff);
+    color: var(--svf-ink);
+    font: inherit;
+    font-size: 16px; /* iOS Safari fokusda böyütməsin */
+    line-height: 1.55;
+    resize: vertical;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.svf-text--short {
+    min-height: 46px;
+}
+
+.svf-text::placeholder {
+    color: var(--ems-neutral-400, #94a3b8);
+}
+
+.svf-text:hover {
+    border-color: var(--ems-neutral-400, #94a3b8);
+}
+
+.svf-text:focus,
+.svf-text:focus-visible {
+    border-color: var(--ems-primary-500, #3b82f6);
+    outline: 0;
+    box-shadow: var(--svf-ring);
+}
+
+.svf-text__foot {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ems-sp-4, 10px);
+    margin-top: 6px;
+    font-size: var(--ems-fs-sm, 12px);
+    color: var(--svf-muted);
+}
+
+.svf-text__count {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.svf-text__count.is-near {
+    color: var(--ems-warning-700, #b45309);
+    font-weight: 600;
+}
+
+@media (min-width: 560px) {
+    .svf-nps {
+        grid-template-columns: repeat(11, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 640px) {
+    .svf-likert {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .svf-likert__opt + .svf-likert__opt .svf-likert__face {
+        border-top: 0;
+        border-left: 1px solid var(--svf-line);
+    }
+
+    .svf-likert__face {
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 6px;
+        min-height: 84px;
+        padding: var(--ems-sp-4, 10px) 6px;
+        text-align: center;
+        font-size: var(--ems-fs-sm, 12px);
+    }
+
+    .svf-likert__label {
+        text-wrap: balance;
+    }
+
+    .svf-choices {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    }
+
+    .svf-text {
+        font-size: var(--ems-fs-md, 14px);
+    }
+}
