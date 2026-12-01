@@ -164,6 +164,8 @@ INTENTIONAL_EXEMPTIONS = {
     "apps/registrar/management/commands/split_shared_lessons_20261126.py",
     "apps/registrar/management/commands/merge_334f_journals_20261126.py",
     "apps/registrar/management/commands/unlink_qiyabi_carry_20261123.py",
+    # 2026-12-01 «əvvəlki jurnal» xəyali q/b-ləri: eyni `relocate_twin_enrollment.run_plan` gövdəsi.
+    "apps/registrar/management/commands/clear_ghost_carried_absences_20261201.py",
     "apps/registrar/management/commands/convert_intensive_to_group_20261123.py",
     "apps/registrar/management/commands/copy_moved_student_marks_20261123.py",
     "apps/registrar/management/commands/copy_dup_journal_midterms_20261124.py",
