@@ -78,6 +78,9 @@ class CourseForm(forms.ModelForm):
         label=pgettext_lazy("courses.create_page", "Bu kurs hansı fənn üçündür?"),
     )
 
+    #: «Fənnə aid deyil» seçimi — kurs fənnsiz yaranır, qrup əlavə olunmur, yalnız «Bütün universitet» ilə icazəlidir.
+    GENERAL_SUBJECT = "__general__"
+
     def __init__(self, *args, **kwargs):
         allow_organization_selection = kwargs.pop("allow_organization_selection", False)
         organization_queryset = kwargs.pop("organization_queryset", None)
@@ -88,10 +91,15 @@ class CourseForm(forms.ModelForm):
         self.subject_rows = list(subject_rows or [])
         if subject_rows:
             self.fields["subject"].required = True
-            self.fields["subject"].choices = [("", pgettext_lazy("courses.create_page", "Fənni seçin"))] + [
-                (row["id"], f"{row['name']} ({row['code']})" if row.get("code") else row["name"])
-                for row in self.subject_rows
-            ]
+            self.fields["subject"].choices = (
+                [("", pgettext_lazy("courses.create_page", "Fənni seçin"))]
+                + [
+                    (row["id"], f"{row['name']} ({row['code']})" if row.get("code") else row["name"])
+                    for row in self.subject_rows
+                ]
+                # 2026-12-02 (sahib): fənnə bağlı olmayan ümumi kurs (məs. «AI alətləri») — yalnız «Bütün universitet».
+                + [(self.GENERAL_SUBJECT, pgettext_lazy("courses.create_page", "Fənnə aid deyil — ümumi kurs"))]
+            )
             self.fields["subject"].widget.attrs.update(
                 {
                     "class": "ems-select bootstrap-single-select__native",
@@ -186,6 +194,19 @@ class CourseForm(forms.ModelForm):
         if value in {"groups", "university"}:
             return value
         return getattr(self.instance, "visibility", "") or "groups"
+
+    def clean(self):
+        cleaned = super().clean()
+        if self.subject_rows and cleaned.get("subject") == self.GENERAL_SUBJECT:
+            if cleaned.get("visibility") != "university":
+                self.add_error(
+                    "subject",
+                    pgettext_lazy(
+                        "courses.create_page",
+                        "Fənnə aid olmayan ümumi kurs yalnız «Bütün universitet» görünürlüyü ilə yaradıla bilər.",
+                    ),
+                )
+        return cleaned
 
     def selected_subject_row(self):
         """Seçilmiş fənnin sətri (``{"id", "name", "groups"}``) və ya ``None``."""
