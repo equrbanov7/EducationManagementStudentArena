@@ -125976,3 +125976,86 @@ msgstr "Ein allgemeiner Kurs ohne Fach kann nur mit der Sichtbarkeit «Gesamte U
 msgctxt "courses.create_page"
 msgid "Heç bir fənnə aid olmayan ümumi kurs üçün siyahının sonundakı «Fənnə aid deyil» seçimini və «Bütün universitet» görünürlüyünü seçin."
 msgstr "Für einen allgemeinen Kurs ohne Fach wählen Sie am Ende der Liste «Keinem Fach zugeordnet» und die Sichtbarkeit «Gesamte Universität»."
+
+msgctxt "announcements.popup"
+msgid "Müraciət et"
+msgstr "Bewerben"
+
+msgctxt "announcements.popup"
+msgid "Sənədlər"
+msgstr "Dokumente"
+
+msgctxt "announcements.popup"
+msgid "Keçid yeni pəncərədə açılacaq."
+msgstr "Der Link wird in einem neuen Fenster geöffnet."
+
+msgctxt "announcements.popup"
+msgid "(yeni pəncərədə açılır)"
+msgstr "(öffnet in einem neuen Fenster)"
+
+msgctxt "announcements.popup"
+msgid "Bu elan məcburidir: aşağıdakı düymə ilə keçid etdikdə və ya «Elanı oxudum və tanış oldum» qeyd edib təsdiqlədikdə tanışlığınız qeydə alınır."
+msgstr "Diese Ankündigung ist verpflichtend: Ihre Kenntnisnahme wird erfasst, wenn Sie den Link über die Schaltfläche unten öffnen oder «Ich habe die Ankündigung gelesen und zur Kenntnis genommen» ankreuzen und bestätigen."
+
+msgctxt "surveys.notice"
+msgid "Sizin üçün doldurulmalı sorğu var"
+msgstr "Sie haben eine Umfrage auszufüllen"
+
+msgctxt "surveys.notice"
+msgid "Sizin üçün doldurulmalı məcburi sorğu var"
+msgstr "Sie haben eine Pflichtumfrage auszufüllen"
+
+#, python-format
+msgctxt "surveys.notice"
+msgid "Son gün: %(day)s."
+msgstr "Frist: %(day)s."
+
+msgctxt "surveys.notice"
+msgid "Doldurmaq bir neçə dəqiqə çəkir."
+msgstr "Das Ausfüllen dauert nur wenige Minuten."
+
+#, python-format
+msgctxt "surveys.notice"
+msgid "Gözləyən digər sorğular: %(n)s"
+msgstr "Weitere offene Umfragen: %(n)s"
+
+msgctxt "surveys.notice"
+msgid "Sorğunu doldur"
+msgstr "Umfrage ausfüllen"
+
+msgctxt "surveys.notice"
+msgid "Sonra"
+msgstr "Später"
+
+msgctxt "surveys.notice"
+msgid "Müəllimin tədrisinin qiymətləndirilməsi"
+msgstr "Bewertung der Lehre"
+
+msgctxt "surveys.respond"
+msgid "Ən aşağı"
+msgstr "Am niedrigsten"
+
+msgctxt "surveys.respond"
+msgid "Ən yüksək"
+msgstr "Am höchsten"
+
+msgctxt "surveys.respond"
+msgid "Sorğu haqqında"
+msgstr "Über die Umfrage"
+
+msgctxt "surveys.respond"
+msgid "Könüllü"
+msgstr "Freiwillig"
+
+#, python-format
+msgctxt "surveys.respond"
+msgid "Sual sayı: %(n)s"
+msgstr "Fragen: %(n)s"
+
+msgctxt "surveys.respond"
+msgid "işarəli suallar məcburidir"
+msgstr "kennzeichnet Pflichtfragen"
+
+msgctxt "surveys.inbox"
+msgid "(yeni tabda açılır)"
+msgstr "(öffnet in neuem Tab)"

@@ -4,16 +4,23 @@ tarixlər, k-həddi, məcburilik. Formalar `surveys:manage`-ə POST edir və `ne
 bölməyə qayıdır (tam səhifə bölmə — panel içi fraqment naviqasiyası YOXDUR).
 Select-lər layihə komponentidir (bootstrap-single-select); stil xarici faylda.{% endcomment %}
 <link rel="stylesheet" href="{% static 'surveys/css/survey_cabinet.css' %}?v=20261004-1">
+<link rel="stylesheet" href="{% static 'surveys/css/quality.css' %}?v=20261202-1">
 {% survey_campaigns_panel as cp %}
-<div class="svc">
+<div class="svc svq">
     {% if not cp.has_access %}
-    <p class="svc-empty">{% trans "Kampaniyaları idarə etmək üçün təşkilat səviyyəsində «survey.manage» icazəsi lazımdır." context "surveys.cabinet" %}</p>
+    {% trans "Kampaniyaları idarə etmək üçün təşkilat səviyyəsində «survey.manage» icazəsi lazımdır." context "surveys.cabinet" as svq_denied %}
+    {% include "partials/ems_ui/_empty.html" with state_title=svq_denied state_icon="fa-lock" %}
     {% else %}
-    <p class="svc-note"><i class="fas fa-pen-to-square" aria-hidden="true"></i> {% trans "Sualları yazmaq, yeni sual dəsti yaratmaq və ya başqa auditoriya (müəllim, heyət, hamı) üçün sorğu açmaq —" context "surveys.cabinet" %} <a class="svc-link" href="{{ cp.builder_url }}">{% trans "Sorğu qurucusu" context "surveys.cabinet" %}</a></p>
-    <p class="svc-intro">{% blocktrans trimmed with days=cp.config.close_after_days grace=cp.config.grace_days context "surveys.cabinet" %}RİM semestr jurnallarını bağlayanda həmin dövrün sorğusu özü açılır: {{ days }} gün açıq qalır, ilk {{ grace }} gün tələbə «Sonra doldur» deyə bilər, sonra kabinet sorğu doldurulmayınca açılmır. Burada kampaniyanı əl ilə də aça, bağlaya və uzada bilərsiniz.{% endblocktrans %}</p>
+    <div class="svq-help" role="note">
+        <span class="svq-help__icon" aria-hidden="true"><i class="fas fa-circle-info"></i></span>
+        <div class="svq-help__body">
+            <p class="svc-intro">{% blocktrans trimmed with days=cp.config.close_after_days grace=cp.config.grace_days context "surveys.cabinet" %}RİM semestr jurnallarını bağlayanda həmin dövrün sorğusu özü açılır: {{ days }} gün açıq qalır, ilk {{ grace }} gün tələbə «Sonra doldur» deyə bilər, sonra kabinet sorğu doldurulmayınca açılmır. Burada kampaniyanı əl ilə də aça, bağlaya və uzada bilərsiniz.{% endblocktrans %}</p>
+            <p class="svc-note svq-help__link"><i class="fas fa-pen-to-square" aria-hidden="true"></i> {% trans "Sualları yazmaq, yeni sual dəsti yaratmaq və ya başqa auditoriya (müəllim, heyət, hamı) üçün sorğu açmaq —" context "surveys.cabinet" %} <a class="svc-link" href="{{ cp.builder_url }}">{% trans "Sorğu qurucusu" context "surveys.cabinet" %}</a></p>
+        </div>
+    </div>
 
     {% if cp.periods %}
-    <form method="post" action="{{ cp.post_url }}" class="svc-new">
+    <form method="post" action="{{ cp.post_url }}" class="svc-new svq-new">
         {% csrf_token %}
         <input type="hidden" name="action" value="create_open">
         <input type="hidden" name="next" value="{{ cp.next_url }}">
@@ -34,25 +41,27 @@ Select-lər layihə komponentidir (bootstrap-single-select); stil xarici faylda.
     {% endif %}
 
     {% for row in cp.rows %}
-    <article class="svc-camp svc-camp--{{ row.effective_status }}" aria-labelledby="svc-camp-{{ forloop.counter }}">
-        <header class="svc-camp__head">
-            <h3 id="svc-camp-{{ forloop.counter }}" class="svc-camp__title">{{ row.period_name }} <span class="svc-camp__year">{{ row.academic_year }}</span></h3>
-            <span class="svc-chip svc-chip--{{ row.effective_status }}">
+    <article class="svc-camp svq-card svq-card--{{ row.effective_status }} svc-camp--{{ row.effective_status }}" aria-labelledby="svc-camp-{{ forloop.counter }}">
+        <header class="svq-card__head">
+            <h3 id="svc-camp-{{ forloop.counter }}" class="svc-camp__title svq-card__title">{{ row.period_name }} <span class="svc-camp__year">{{ row.academic_year }}</span></h3>
+            <div class="svq-chips">
+            <span class="svc-chip svc-chip--{{ row.effective_status }} svq-status">
                 {% if row.effective_status == "open" %}{% trans "Açıq" context "surveys.cabinet" %}
                 {% elif row.effective_status == "scheduled" %}{% trans "Planlaşdırılıb" context "surveys.cabinet" %}
                 {% elif row.effective_status == "draft" %}{% trans "Qaralama" context "surveys.cabinet" %}
                 {% else %}{% trans "Bağlı" context "surveys.cabinet" %}{% endif %}
             </span>
             <span class="svc-chip svc-chip--muted">{% if row.opened_via == "journal_close" %}{% trans "Jurnal bağlanması ilə" context "surveys.cabinet" %}{% else %}{% trans "Əl ilə" context "surveys.cabinet" %}{% endif %}</span>
-            {% if row.mandatory %}<span class="svc-chip svc-chip--warn">{% trans "Məcburi" context "surveys.cabinet" %}</span>{% endif %}
+            {% if row.mandatory %}<span class="svc-chip svc-chip--warn"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> {% trans "Məcburi" context "surveys.cabinet" %}</span>{% endif %}
             {% if row.no_targets %}<span class="svc-chip svc-chip--danger">{% trans "Hədəf yoxdur" context "surveys.cabinet" %}</span>{% endif %}
+            </div>
         </header>
         {% if row.no_targets %}
         {# Sahib 2026-10-04: kampaniya açıq idi, amma dövrün jurnalı bağlanmadığından heç bir tələbə sorğunu görmürdü. #}
         <p class="svc-camp__hint"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {% trans "Bu semestrin heç bir jurnalı bağlanmayıb — tələbələr sorğunu görmür. Hədəflər RİM jurnalları bağlayanda özü yaranır; sınaq deyilsə kampaniyanı bağlayın." context "surveys.cabinet" %}</p>
         {% endif %}
 
-        <dl class="svc-stats">
+        <dl class="svc-stats svq-meta">
             {# Audit 2026-09-28 SV-4: saylar səbətlə («<5», «5+», …), faiz 5-ə yuvarlaq — dəqiq say yoxdur. #}
             <div><dt>{% trans "Bağlı jurnal" context "surveys.cabinet" %}</dt><dd>{{ row.journals_closed }} / {{ row.journals_total }}</dd></div>
             <div><dt>{% trans "Cavablar" context "surveys.cabinet" %}</dt><dd>{{ row.responses_label }}</dd></div>
@@ -68,7 +77,7 @@ Select-lər layihə komponentidir (bootstrap-single-select); stil xarici faylda.
             {% if row.question_set %}<div><dt>{% trans "Sual dəsti" context "surveys.cabinet" %}</dt><dd><a class="svc-link" href="{{ row.question_set.url }}">{{ row.question_set.title }}</a></dd></div>{% endif %}
         </dl>
 
-        <form method="post" action="{{ cp.post_url }}" class="svc-edit">
+        <form method="post" action="{{ cp.post_url }}" class="svc-edit svq-inset">
             {% csrf_token %}
             <input type="hidden" name="action" value="update">
             <input type="hidden" name="campaign" value="{{ row.id }}">
@@ -92,7 +101,7 @@ Select-lər layihə komponentidir (bootstrap-single-select); stil xarici faylda.
             <button type="submit" class="svc-btn svc-btn--ghost"><i class="fas fa-floppy-disk" aria-hidden="true"></i> {% trans "Yadda saxla" context "surveys.cabinet" %}</button>
         </form>
 
-        <div class="svc-camp__actions">
+        <div class="svc-camp__actions svq-card__foot">
             {% if row.is_draft %}
             <form method="post" action="{{ cp.post_url }}">
                 {% csrf_token %}
@@ -125,7 +134,8 @@ Select-lər layihə komponentidir (bootstrap-single-select); stil xarici faylda.
         </div>
     </article>
     {% empty %}
-    <p class="svc-empty">{% trans "Hələ heç bir sorğu kampaniyası yoxdur. İlk kampaniya RİM jurnalları bağlayanda özü yaranır və ya yuxarıdan əl ilə açılır." context "surveys.cabinet" %}</p>
+    {% trans "Hələ heç bir sorğu kampaniyası yoxdur. İlk kampaniya RİM jurnalları bağlayanda özü yaranır və ya yuxarıdan əl ilə açılır." context "surveys.cabinet" as svq_empty %}
+    {% include "partials/ems_ui/_empty.html" with state_title=svq_empty state_icon="fa-bullhorn" %}
     {% endfor %}
     {% endif %}
 </div>

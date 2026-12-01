@@ -124563,3 +124563,86 @@ msgstr "Общий курс, не относящийся к предмету, м
 msgctxt "courses.create_page"
 msgid "Heç bir fənnə aid olmayan ümumi kurs üçün siyahının sonundakı «Fənnə aid deyil» seçimini və «Bütün universitet» görünürlüyünü seçin."
 msgstr "Для общего курса, не относящегося ни к одному предмету, выберите «Не относится к предмету» в конце списка и видимость «Весь университет»."
+
+msgctxt "announcements.popup"
+msgid "Müraciət et"
+msgstr "Подать заявку"
+
+msgctxt "announcements.popup"
+msgid "Sənədlər"
+msgstr "Документы"
+
+msgctxt "announcements.popup"
+msgid "Keçid yeni pəncərədə açılacaq."
+msgstr "Ссылка откроется в новом окне."
+
+msgctxt "announcements.popup"
+msgid "(yeni pəncərədə açılır)"
+msgstr "(открывается в новом окне)"
+
+msgctxt "announcements.popup"
+msgid "Bu elan məcburidir: aşağıdakı düymə ilə keçid etdikdə və ya «Elanı oxudum və tanış oldum» qeyd edib təsdiqlədikdə tanışlığınız qeydə alınır."
+msgstr "Это обязательное объявление: ознакомление фиксируется, когда вы переходите по ссылке кнопкой ниже или отмечаете «Я прочитал(а) объявление и ознакомлен(а)» и подтверждаете."
+
+msgctxt "surveys.notice"
+msgid "Sizin üçün doldurulmalı sorğu var"
+msgstr "Вам нужно заполнить опрос"
+
+msgctxt "surveys.notice"
+msgid "Sizin üçün doldurulmalı məcburi sorğu var"
+msgstr "Вам нужно заполнить обязательный опрос"
+
+#, python-format
+msgctxt "surveys.notice"
+msgid "Son gün: %(day)s."
+msgstr "Последний день: %(day)s."
+
+msgctxt "surveys.notice"
+msgid "Doldurmaq bir neçə dəqiqə çəkir."
+msgstr "Это займёт несколько минут."
+
+#, python-format
+msgctxt "surveys.notice"
+msgid "Gözləyən digər sorğular: %(n)s"
+msgstr "Другие ожидающие опросы: %(n)s"
+
+msgctxt "surveys.notice"
+msgid "Sorğunu doldur"
+msgstr "Заполнить опрос"
+
+msgctxt "surveys.notice"
+msgid "Sonra"
+msgstr "Позже"
+
+msgctxt "surveys.notice"
+msgid "Müəllimin tədrisinin qiymətləndirilməsi"
+msgstr "Оценка преподавания"
+
+msgctxt "surveys.respond"
+msgid "Ən aşağı"
+msgstr "Самая низкая"
+
+msgctxt "surveys.respond"
+msgid "Ən yüksək"
+msgstr "Самая высокая"
+
+msgctxt "surveys.respond"
+msgid "Sorğu haqqında"
+msgstr "Об опросе"
+
+msgctxt "surveys.respond"
+msgid "Könüllü"
+msgstr "Добровольный"
+
+#, python-format
+msgctxt "surveys.respond"
+msgid "Sual sayı: %(n)s"
+msgstr "Вопросов: %(n)s"
+
+msgctxt "surveys.respond"
+msgid "işarəli suallar məcburidir"
+msgstr "— обязательный вопрос"
+
+msgctxt "surveys.inbox"
+msgid "(yeni tabda açılır)"
+msgstr "(откроется в новой вкладке)"

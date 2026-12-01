@@ -70,7 +70,7 @@ class ResponsiveCssStaticTest(SimpleTestCase):
         self.assertRegex(cabinet, r"\.ann-file \{[^}]*min-height: 44px")
         self.assertRegex(cabinet, r"\.ann-toggle \{[^}]*min-height: 40px")
         self.assertRegex(manage, r"\.annm-unit label \{[^}]*min-height: 40px")
-        self.assertRegex(popup, r"\.ann-popup__steps \.btn \{[^}]*min-height: 40px")
+        self.assertRegex(popup, r"\.ann-popup__btn \{[^}]*min-height: var\(--ems-h-field, 40px\)")
 
     def test_templates_have_no_inline_style_and_static_paths_resolve(self):
         for path in _templates():

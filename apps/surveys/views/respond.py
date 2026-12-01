@@ -80,8 +80,10 @@ def _row(question, value, error):
     elif question.kind == QuestionKind.NPS:
         anchors = options.get("anchors") or []
         row["choices"] = [str(score) for score in range(0, 11)]
-        row["anchor_low"] = anchors[0] if anchors and anchors[0] else pgettext(_CTX, "Heç ehtimal etmirəm")
-        row["anchor_high"] = anchors[1] if len(anchors) > 1 and anchors[1] else pgettext(_CTX, "Mütləq")
+        # 2026-12-02 (sahib): standart uclar neytraldır — «Heç ehtimal etmirəm / Mütləq» tövsiyə sualına
+        # uyğun idi, «sistemi necə qiymətləndirirsiniz?» kimi suallara yox. Xüsusi uclar olduğu kimi qalır.
+        row["anchor_low"] = anchors[0] if anchors and anchors[0] else pgettext(_CTX, "Ən aşağı")
+        row["anchor_high"] = anchors[1] if len(anchors) > 1 and anchors[1] else pgettext(_CTX, "Ən yüksək")
     elif question.kind in (QuestionKind.SINGLE, QuestionKind.MULTI):
         row["choices"] = [(item["key"], item.get("label", "")) for item in options.get("choices") or []]
         row["min"], row["max"] = options.get("min"), options.get("max")
