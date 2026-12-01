@@ -415,6 +415,11 @@
 #       xanaları eyni tarix + saat + növ dərsinə, Midterm balı eyni komponentə SURƏT kimi. Sabit id-lər; gözlənilən
 #       vəziyyət yoxlanır (uyğun deyilsə rədd, yazı yox). `batch` boş — yaz (apply `batch=mr1024-…` çap edir);
 #       `batch` = mr1024-… — geri. Loga YALNIZ saylar (`mr1024:`).
+#   fin_holder_lookup_20261201 — MR-001036, YALNIZ OXU (apply rədd olunur): `teacher` = hədəf istifadəçinin id-si
+#       (məs. 11598). Bütün hesablar (üzvlük / təşkilat / silinmədən asılı olmayaraq) ad + soyad üzrə dözümlü
+#       (ə→e, ı→i, ö→o, ü→u, ğ→g, ş→s, ç→c, böyük/kiçik) müqayisə olunur; eyni adlı DİGƏR hesablar üçün YALNIZ id,
+#       has_fin, fin_equal_to_target (hədəfin FİN-i varsa, yoxsa na), aktivlik, silinmə, giriş vəziyyəti, bağ, ailə,
+#       təşkilat slug-ları, tarixlər. Repo açıqdır: FİN / hash / istifadəçi adı / ad / e-poçt nə girişdə, nə logda.
 #   remove_colloquium_note_20261118 — MR-000537: Səkinə Abasovanın iki köçürülmüş sillabusunun (a4694393, 9a9da58b)
 #       `assess.note` mətnindən «colloquium» sözü olan cümlələr silinir (köhnə bal qaydası). `batch` boş — sil (apply
 #       `batch=colloq-…` çap edir); `batch` = colloq-… — geri. Loga YALNIZ saylar.
@@ -732,6 +737,7 @@ on:
           - fix_level_cohort_hours_20261201
           - fix_syllabus_subject_20261201
           - enroll_mr1024_vergitutma_20261201
+          - fin_holder_lookup_20261201
           - fix_syllabus_chairs_20261123
           - resolve_duplicate_rows_20261119
           - fix_journal_share_students_20261120
@@ -855,7 +861,7 @@ on:
         type: boolean
         default: false
       teacher:
-        description: "backfill_teacher_lessons / infer_timetable_from_lessons (boş = hamı): müəllimin istifadəçi adı (ad.soyad) · purge_trial_exam / sync_midterm_scores: imtahanın slug-ı · fix_exam_journal_gaps: imtahanın id-si / slug-ı · purge_exam_attempt: tələbənin istifadəçi adı · share_legacy_syllabi: yalnız bu müəllim (boş = hamı) · move_groups_to_program_specialty: yalnız bu qrup (dəqiq ad, boş = hamısı)"
+        description: "backfill_teacher_lessons / infer_timetable_from_lessons (boş = hamı): müəllimin istifadəçi adı (ad.soyad) · purge_trial_exam / sync_midterm_scores: imtahanın slug-ı · fix_exam_journal_gaps: imtahanın id-si / slug-ı · purge_exam_attempt: tələbənin istifadəçi adı · share_legacy_syllabi: yalnız bu müəllim (boş = hamı) · move_groups_to_program_specialty: yalnız bu qrup (dəqiq ad, boş = hamısı) · fin_holder_lookup_20261201: hədəf istifadəçinin id-si (məs. 11598)"
         required: false
         default: ""
       date_from:
@@ -2546,6 +2552,12 @@ jobs:
                 args+=(--undo "--batch=$BATCH")
               fi
               ;;
+            fin_holder_lookup_20261201)
+              # MR-001036: hədəfin eyni adlı digər hesabları — YALNIZ OXU. teacher = hədəf istifadəçinin id-si.
+              test "$APPLY" != "true" || { echo "fin_holder_lookup_20261201 yalnız oxuyur — apply verməyin" >&2; exit 2; }
+              match "$TEACHER" '^[0-9]{1,9}$' || { echo "teacher = hədəf istifadəçinin id-si (məs. 11598)" >&2; exit 2; }
+              args=("--for-user=$TEACHER")
+              ;;
             fix_syllabus_chairs_20261123)
               # MR-000681: sillabusun kafedrası dərs yükünün kafedrasına. batch boş — düzəlt; sychair-… — geri.
               actor="$(superadmin_actor)"; test -n "$actor" || { echo "aktiv superadmin tapılmadı" >&2; exit 1; }
@@ -3188,6 +3200,17 @@ jobs:
             cat "$RUNNER_TEMP/summary.log"
             if [ "${status:-0}" != 0 ]; then
               grep -Eo 'CommandError: [a-z_]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
+              rm -f "$RUNNER_TEMP/out.log"
+              exit "$status"
+            fi
+            rm -f "$RUNNER_TEMP/out.log"
+          elif [ "$COMMAND" = "fin_holder_lookup_20261201" ]; then
+            # Loga YALNIZ «fin_holder:» sətirləri (id, bəli/xeyr, vəziyyət, slug, tarix — istifadəçi adı / ad / FİN yox) və rədd kodu.
+            docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
+            grep -E '^fin_holder: [a-z_]+=[a-z0-9_,|-]+( [a-z_]+=[a-z0-9_,|-]+)*$' "$RUNNER_TEMP/out.log" | head -n 40 > "$RUNNER_TEMP/summary.log" || true
+            cat "$RUNNER_TEMP/summary.log"
+            if [ "${status:-0}" != 0 ]; then
+              grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
               rm -f "$RUNNER_TEMP/out.log"
               exit "$status"
             fi
