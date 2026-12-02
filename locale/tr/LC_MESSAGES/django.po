@@ -123968,3 +123968,111 @@ msgstr "işaretli sorular zorunludur"
 msgctxt "surveys.inbox"
 msgid "(yeni tabda açılır)"
 msgstr "(yeni sekmede açılır)"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu FİN sizin idarə etmədiyiniz hesabdadır (başqa təşkilat və ya yüksək səlahiyyət). Superadmin-ə müraciət edin."
+msgstr "Bu FİN yönetmediğiniz bir hesaptadır (başka kurum veya daha yüksek yetki). Süper yöneticiye başvurun."
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu FİN bağlı hesab cütündədir (eyni şəxsin tələbə və işçi hesabı). Köçürmə bağı pozardı — superadmin-ə müraciət edin."
+msgstr "Bu FİN bağlı hesap çiftindedir (aynı kişinin öğrenci ve personel hesabı). Taşıma bağı bozar — süper yöneticiye başvurun."
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN yazılmalıdır."
+msgstr "FİN girilmelidir."
+
+#, python-format
+msgctxt "accounts.rim.fin_move"
+msgid "Səbəb ən azı %(min)s simvol olmalıdır."
+msgstr "Gerekçe en az %(min)s karakter olmalıdır."
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu hesab bağlı FİN cütündədir — FİN köçürmə burada aparılmır. Superadmin-ə müraciət edin."
+msgstr "Bu hesap bağlı FİN çiftindedir — FİN taşıma burada yapılmaz. Süper yöneticiye başvurun."
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu FİN artıq heç bir hesabda deyil — adi qaydada «Yadda saxla» ilə yazın."
+msgstr "Bu FİN artık hiçbir hesapta değil — normal şekilde «Kaydet» ile girin."
+
+msgctxt "accounts.rim.modal"
+msgid "FİN bu hesaba köçürüldü; əvvəlki hesabdan silindi."
+msgstr "FİN bu hesaba taşındı; önceki hesaptan silindi."
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN üzrə tapıldı"
+msgstr "FİN ile bulundu"
+
+msgctxt "accounts.rim.fin_move"
+msgid "üzvlüyü yoxdur"
+msgstr "üyeliği yok"
+
+msgctxt "accounts.rim.fin_move"
+msgid "silinib"
+msgstr "silinmiş"
+
+msgctxt "accounts.rim.fin_move"
+msgid "arxiv"
+msgstr "arşiv"
+
+msgctxt "accounts.rim.fin_move"
+msgid "bloklanıb"
+msgstr "engellenmiş"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu hesab yalnız FİN üzrə tapılıb — təşkilat üzvlüyü yoxdur, buradan dəyişmək olmur. FİN başqa şəxsə aiddirsə, həmin şəxsin kartında FİN-i yazıb «Yadda saxla» basın və «FİN-i bu hesaba köçür» seçin."
+msgstr "Bu hesap yalnızca FİN ile bulundu — kurum üyeliği yok, buradan değiştirilemez. FİN başka bir kişiye aitse, o kişinin kartında FİN'i girip «Kaydet»e basın ve «FİN'i bu hesaba taşı»yı seçin."
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu FİN hazırda başqa hesabdadır"
+msgstr "Bu FİN şu anda başka bir hesapta"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Hesab nömrəsi"
+msgstr "Hesap numarası"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Vəziyyət"
+msgstr "Durum"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Təşkilat"
+msgstr "Kurum"
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN-i bu hesaba köçür"
+msgstr "FİN'i bu hesaba taşı"
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN köçürülsün?"
+msgstr "FİN taşınsın mı?"
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN %%(fin)s «%%(from)s» hesabından silinəcək və «%%(to)s» hesabına yazılacaq. Əvvəlki hesaba bildiriş getmir — o, növbəti girişdə öz FİN-ini yazmalı olacaq. Davam edilsin?"
+msgstr "FİN %%(fin)s «%%(from)s» hesabından silinecek ve «%%(to)s» hesabına yazılacak. Önceki hesaba bildirim gitmez — bir sonraki girişte kendi FİN'ini girmesi gerekecek. Devam edilsin mi?"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Səbəb (məcburi, ən azı %%(min)s simvol)"
+msgstr "Gerekçe (zorunlu, en az %%(min)s karakter)"
+
+msgctxt "accounts.rim.fin_move"
+msgid "məs. şəxsiyyət vəsiqəsi ilə yoxlanıldı, FİN bu şəxsə aiddir"
+msgstr "örn. kimlik kartıyla kontrol edildi, FİN bu kişiye ait"
+
+#, python-format
+msgctxt "registrar.journal"
+msgid "Əvvəlki dərslər (%(n)s)"
+msgstr "Önceki dersler (%(n)s)"
+
+#, python-format
+msgctxt "registrar.journal"
+msgid "Hamısını göstər (%(total)s)"
+msgstr "Tümünü göster (%(total)s)"
+
+#, python-format
+msgctxt "registrar.journal"
+msgid "Son %(n)s dərs"
+msgstr "Son %(n)s ders"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Səbəb ən azı %%(min)s simvol olmalıdır."
+msgstr "Gerekçe en az %%(min)s karakter olmalıdır."

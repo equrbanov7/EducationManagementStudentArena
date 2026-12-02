@@ -125018,3 +125018,111 @@ msgstr "— обязательный вопрос"
 msgctxt "surveys.inbox"
 msgid "(yeni tabda açılır)"
 msgstr "(откроется в новой вкладке)"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu FİN sizin idarə etmədiyiniz hesabdadır (başqa təşkilat və ya yüksək səlahiyyət). Superadmin-ə müraciət edin."
+msgstr "Этот FIN принадлежит учётной записи, которой вы не управляете (другая организация или более высокие полномочия). Обратитесь к суперадмину."
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu FİN bağlı hesab cütündədir (eyni şəxsin tələbə və işçi hesabı). Köçürmə bağı pozardı — superadmin-ə müraciət edin."
+msgstr "Этот FIN закреплён за связанной парой учётных записей (студенческая и служебная запись одного человека). Перенос нарушит связь — обратитесь к суперадмину."
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN yazılmalıdır."
+msgstr "Введите FIN."
+
+#, python-format
+msgctxt "accounts.rim.fin_move"
+msgid "Səbəb ən azı %(min)s simvol olmalıdır."
+msgstr "Причина должна содержать не менее %(min)s символов."
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu hesab bağlı FİN cütündədir — FİN köçürmə burada aparılmır. Superadmin-ə müraciət edin."
+msgstr "Эта учётная запись входит в связанную пару FIN — перенос FIN здесь не выполняется. Обратитесь к суперадмину."
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu FİN artıq heç bir hesabda deyil — adi qaydada «Yadda saxla» ilə yazın."
+msgstr "Этот FIN больше не закреплён ни за одной учётной записью — введите его обычным способом через «Сохранить»."
+
+msgctxt "accounts.rim.modal"
+msgid "FİN bu hesaba köçürüldü; əvvəlki hesabdan silindi."
+msgstr "FIN перенесён на эту учётную запись и удалён из предыдущей."
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN üzrə tapıldı"
+msgstr "Найдено по FIN"
+
+msgctxt "accounts.rim.fin_move"
+msgid "üzvlüyü yoxdur"
+msgstr "нет членства"
+
+msgctxt "accounts.rim.fin_move"
+msgid "silinib"
+msgstr "удалён"
+
+msgctxt "accounts.rim.fin_move"
+msgid "arxiv"
+msgstr "архив"
+
+msgctxt "accounts.rim.fin_move"
+msgid "bloklanıb"
+msgstr "заблокирован"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu hesab yalnız FİN üzrə tapılıb — təşkilat üzvlüyü yoxdur, buradan dəyişmək olmur. FİN başqa şəxsə aiddirsə, həmin şəxsin kartında FİN-i yazıb «Yadda saxla» basın və «FİN-i bu hesaba köçür» seçin."
+msgstr "Эта учётная запись найдена только по FIN — у неё нет членства в организации, изменить её здесь нельзя. Если FIN принадлежит другому человеку, введите его в карточке этого человека, нажмите «Сохранить» и выберите «Перенести FIN на эту учётную запись»."
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu FİN hazırda başqa hesabdadır"
+msgstr "Этот FIN сейчас закреплён за другой учётной записью"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Hesab nömrəsi"
+msgstr "Номер учётной записи"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Vəziyyət"
+msgstr "Состояние"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Təşkilat"
+msgstr "Организация"
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN-i bu hesaba köçür"
+msgstr "Перенести FIN на эту учётную запись"
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN köçürülsün?"
+msgstr "Перенести FIN?"
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN %%(fin)s «%%(from)s» hesabından silinəcək və «%%(to)s» hesabına yazılacaq. Əvvəlki hesaba bildiriş getmir — o, növbəti girişdə öz FİN-ini yazmalı olacaq. Davam edilsin?"
+msgstr "FIN %%(fin)s будет удалён из учётной записи «%%(from)s» и записан в «%%(to)s». Предыдущая учётная запись не уведомляется — при следующем входе ей нужно будет ввести свой FIN. Продолжить?"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Səbəb (məcburi, ən azı %%(min)s simvol)"
+msgstr "Причина (обязательно, не менее %%(min)s символов)"
+
+msgctxt "accounts.rim.fin_move"
+msgid "məs. şəxsiyyət vəsiqəsi ilə yoxlanıldı, FİN bu şəxsə aiddir"
+msgstr "напр. проверено по удостоверению личности, FIN принадлежит этому человеку"
+
+#, python-format
+msgctxt "registrar.journal"
+msgid "Əvvəlki dərslər (%(n)s)"
+msgstr "Предыдущие занятия (%(n)s)"
+
+#, python-format
+msgctxt "registrar.journal"
+msgid "Hamısını göstər (%(total)s)"
+msgstr "Показать все (%(total)s)"
+
+#, python-format
+msgctxt "registrar.journal"
+msgid "Son %(n)s dərs"
+msgstr "Последние %(n)s занятий"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Səbəb ən azı %%(min)s simvol olmalıdır."
+msgstr "Причина должна содержать не менее %%(min)s символов."

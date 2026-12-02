@@ -271,6 +271,8 @@ UI rahatlığıdır — FAKTİKİ qapı serverdədir (services/rim/policy.py).
 
     {% comment %}Sahib 2026-11-04: «Məzun et» dialoqu + detal kartının bölmə mətnləri.{% endcomment %}
     {% include "accounts/profile/sections/partials/_rim_user_dialogs.html" %}
+    {% comment %}Sahib 2026-12-02: «FİN başqa hesabdadır» — FİN üzrə axtarış nişanı + «FİN-i bu hesaba köçür» mətnləri.{% endcomment %}
+    {% include "accounts/profile/sections/partials/_rim_fin_move_i18n.html" %}
 
     {% comment %}Sahib 2026-10-27: «Arxivdən çıxar» — səhv arxivlənmiş cari tələbə (yalnız `member.edit`; düymə detal kartında).{% endcomment %}
     {% if rim_center_section.archive_restore %}

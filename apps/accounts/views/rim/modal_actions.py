@@ -13,7 +13,7 @@ from apps.accounts.services.rim import graduation, placement, staff_archive
 
 _CTX = "accounts.rim.modal"
 
-MODAL_ACTIONS = frozenset({"place_unit", "graduate", "archive_staff", "unarchive_staff"})
+MODAL_ACTIONS = frozenset({"place_unit", "graduate", "archive_staff", "unarchive_staff", "move_fin"})
 
 
 def run_modal_action(action, actor, target, payload, *, request=None, reason=""):
@@ -46,6 +46,12 @@ def run_modal_action(action, actor, target, payload, *, request=None, reason="")
         )
         message = pgettext(_CTX, "Tələbə məzun edildi — hesab arxivə keçdi, tarixçə saxlanıldı.")
         return message, {"movement": row}
+
+    if action == "move_fin":
+        from apps.accounts.services.rim import fin_move
+
+        result = fin_move.move_fin(actor, target, fin=payload.get("fin"), reason=reason, request=request)
+        return pgettext(_CTX, "FİN bu hesaba köçürüldü; əvvəlki hesabdan silindi."), {"fin_move_result": result}
 
     if action == "archive_staff":
         result = staff_archive.archive(actor, target, reason=reason, request=request)

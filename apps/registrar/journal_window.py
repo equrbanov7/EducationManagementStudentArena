@@ -14,10 +14,13 @@ from __future__ import annotations
 from django.utils.translation import pgettext
 
 #: Bir səhifədə göstərilən dərs sütunlarının default sayı.
-DEFAULT_LESSON_WINDOW = 20
+#: Sahib 2026-12-02: müəllimlər (eyni müəllim iki dəfə) «köhnə dərslər itib» zənn etdi — default 20 idi. İndi 30:
+#: ≤ 30 dərsli jurnal (semestrin çoxu) BÜTÜNLÜKLƏ görünür, səhifələmə yoxdur; 30-dan çox olanda pəncərə 30-dur və
+#: «Əvvəlki dərslər (N)» düyməsi gizlənən dərslərin sayı ilə qabarıq göstərilir. ``?lw=`` / ``?lw=0`` olduğu kimi.
+DEFAULT_LESSON_WINDOW = 30
 
-#: İstifadəçiyə təklif olunan pəncərə ölçüləri («hamısı» üçün 0).
-WINDOW_CHOICES = (10, 20, 50, 0)
+#: İstifadəçiyə təklif olunan pəncərə ölçüləri («hamısı» üçün 0). 20 köhnə keçidlər (``?lw=20``) üçün qalır.
+WINDOW_CHOICES = (10, 20, 30, 50, 0)
 
 
 def resolve_window(total: int, *, limit, offset) -> tuple[int, int]:
@@ -41,6 +44,9 @@ def window_meta(*, total: int, shown: int, size: int, offset: int, newest_first:
         "shown": shown,
         "has_prev": offset > 0,
         "has_next": offset + shown < total,
+        # Pəncərədən kənarda qalan KÖHNƏ dərslərin sayı — «Əvvəlki dərslər (N)» (sahib 2026-12-02).
+        "older_count": max(0, total - offset - shown) if newest_first else offset,
+        "default_size": DEFAULT_LESSON_WINDOW,
         "prev_offset": max(0, offset - size),
         "next_offset": offset + size,
         # Göstərilən aralığın xronoloji nömrələri (köhnədən yeniyə sabit nömrələmə).

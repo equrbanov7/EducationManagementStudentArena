@@ -240,8 +240,14 @@ def search_users(
 
     paginator = Paginator(queryset, page_size)
     page_obj = paginator.get_page(page)
+    results = list(page_obj.object_list)
+    # Sahib 2026-12-02: dəqiq FİN sorğusu sahibini üzvlükdən / statusdan / filtrdən ASILI OLMAYARAQ tapır.
+    from .fin_lookup import fin_matches
+
+    fin_found = fin_matches(actor, query, results) if page_obj.number == 1 else {}
     return {
-        "results": list(page_obj.object_list),
+        "results": results,
+        "fin_matches": fin_found,
         "page": page_obj.number,
         "num_pages": paginator.num_pages,
         "total": paginator.count,

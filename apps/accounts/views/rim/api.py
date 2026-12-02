@@ -74,9 +74,16 @@ def rim_user_search(request):
             "total": payload["total"],
             "has_next": payload["has_next"],
             "has_previous": payload["has_previous"],
-            "results": [serialize_row(user, actor) for user in results],
+            "results": [_with_fin_match(serialize_row(user, actor), payload["fin_matches"]) for user in results],
         }
     )
+
+
+def _with_fin_match(row: dict, fin_matches: dict) -> dict:
+    """Sahib 2026-12-02: dəqiq FİN üzrə tapılan sətir — «FİN üzrə tapıldı · üzvlüyü yoxdur / silinib / arxiv» nişanı."""
+    if row["id"] in fin_matches:
+        row["fin_match"] = {"flags": fin_matches[row["id"]]}
+    return row
 
 
 @never_cache
@@ -92,13 +99,22 @@ def rim_user_detail(request, user_id):
 
     # Hədəf aktorun idarə sahəsindən KƏNARDIRSA 404 — mövcudluq sızdırılmır.
     target = manageable_users_queryset(actor).filter(pk=user_id).first()
+    fin_lookup = False
+    if target is None:
+        # Sahib 2026-12-02: idarə sahəsindən kənar, amma dəqiq FİN üzrə tapılan hesab (üzvlüksüz) — kart açılır.
+        from apps.accounts.services.rim.fin_lookup import card_target
+
+        target = card_target(actor, user_id)
+        fin_lookup = target is not None
     if target is None:
         return JsonResponse(
             {"ok": False, "error": "target_not_found", "message": "İstifadəçi tapılmadı."},
             status=404,
         )
 
-    return JsonResponse({"ok": True, "user": serialize_detail(target, actor)})
+    card = serialize_detail(target, actor)
+    card["fin_lookup"] = fin_lookup
+    return JsonResponse({"ok": True, "user": card})
 
 
 __all__ = ["rim_user_detail", "rim_user_search"]

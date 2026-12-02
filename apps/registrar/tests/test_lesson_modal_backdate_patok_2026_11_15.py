@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase, override_settings
@@ -269,18 +270,20 @@ class BackdateAsTeacherTest(_Base):
         with _prod_settings(JOURNAL_TEACHER_FULL_EDIT=True):
             self._write_thirty_days_back()
 
-    def test_old_lesson_outside_the_twenty_column_window_is_shown_after_adding(self):
+    def test_old_lesson_outside_the_default_column_window_is_shown_after_adding(self):
+        # Mexanizm testi: pəncərə ölçüsü 20-yə sabitlənir (defolt sahib 2026-12-02-dən 30-dur — yük limiti 31 dərsə
+        # imkan vermir); yeni defoltun özü ``test_journal_show_all_default_2026_12_02``-dədir.
         today = timezone.localdate()
-        for days in range(21):  # yeni dərslər — «son 20 dərs» pəncərəsini doldurur
+        for days in range(21):  # yeni dərslər — 20 sütunluq pəncərəni doldurur
             self.lesson(day=today - dt.timedelta(days=days))
-        with _prod_settings():
+        with _prod_settings(), mock.patch("apps.registrar.journal_window.DEFAULT_LESSON_WINDOW", 20):
             resp = self.add(day=self.old_day(), follow=False)
-        (lesson,) = self.lessons(date=self.old_day())
-        self.assertEqual(resp.status_code, 302)
-        self.assertTrue(resp["Location"].endswith(f"?lo=21#jd-lesson-{lesson.pk}"), resp["Location"])
-        page = self.client_for(self.teacher).get(self.url(), {"lo": 21})
-        self.assertContains(page, f'id="jd-lesson-{lesson.pk}"')
-        self.assertNotContains(self.client_for(self.teacher).get(self.url()), f'id="jd-lesson-{lesson.pk}"')
+            (lesson,) = self.lessons(date=self.old_day())
+            self.assertEqual(resp.status_code, 302)
+            self.assertTrue(resp["Location"].endswith(f"?lo=21#jd-lesson-{lesson.pk}"), resp["Location"])
+            page = self.client_for(self.teacher).get(self.url(), {"lo": 21})
+            self.assertContains(page, f'id="jd-lesson-{lesson.pk}"')
+            self.assertNotContains(self.client_for(self.teacher).get(self.url()), f'id="jd-lesson-{lesson.pk}"')
 
     def test_same_slot_lesson_opens_the_existing_column(self):
         # MR-000125: köçürülmüş dərs həmin gün + saatda artıq var — «əlavə edə bilmirəm» yox, sütuna keçid.

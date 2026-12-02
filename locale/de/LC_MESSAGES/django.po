@@ -126431,3 +126431,111 @@ msgstr "kennzeichnet Pflichtfragen"
 msgctxt "surveys.inbox"
 msgid "(yeni tabda açılır)"
 msgstr "(öffnet in neuem Tab)"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu FİN sizin idarə etmədiyiniz hesabdadır (başqa təşkilat və ya yüksək səlahiyyət). Superadmin-ə müraciət edin."
+msgstr "Diese FIN gehört zu einem Konto, das Sie nicht verwalten (andere Organisation oder höhere Befugnis). Wenden Sie sich an einen Superadmin."
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu FİN bağlı hesab cütündədir (eyni şəxsin tələbə və işçi hesabı). Köçürmə bağı pozardı — superadmin-ə müraciət edin."
+msgstr "Diese FIN liegt auf einem verknüpften Kontopaar (Studierenden- und Mitarbeiterkonto derselben Person). Eine Übertragung würde die Verknüpfung zerstören — wenden Sie sich an einen Superadmin."
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN yazılmalıdır."
+msgstr "Bitte die FIN eingeben."
+
+#, python-format
+msgctxt "accounts.rim.fin_move"
+msgid "Səbəb ən azı %(min)s simvol olmalıdır."
+msgstr "Die Begründung muss mindestens %(min)s Zeichen lang sein."
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu hesab bağlı FİN cütündədir — FİN köçürmə burada aparılmır. Superadmin-ə müraciət edin."
+msgstr "Dieses Konto gehört zu einem verknüpften FIN-Paar — die FIN-Übertragung erfolgt nicht hier. Wenden Sie sich an einen Superadmin."
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu FİN artıq heç bir hesabda deyil — adi qaydada «Yadda saxla» ilə yazın."
+msgstr "Diese FIN ist keinem Konto mehr zugeordnet — tragen Sie sie wie gewohnt mit «Speichern» ein."
+
+msgctxt "accounts.rim.modal"
+msgid "FİN bu hesaba köçürüldü; əvvəlki hesabdan silindi."
+msgstr "Die FIN wurde auf dieses Konto übertragen und vom vorherigen entfernt."
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN üzrə tapıldı"
+msgstr "Über FIN gefunden"
+
+msgctxt "accounts.rim.fin_move"
+msgid "üzvlüyü yoxdur"
+msgstr "keine Mitgliedschaft"
+
+msgctxt "accounts.rim.fin_move"
+msgid "silinib"
+msgstr "gelöscht"
+
+msgctxt "accounts.rim.fin_move"
+msgid "arxiv"
+msgstr "archiviert"
+
+msgctxt "accounts.rim.fin_move"
+msgid "bloklanıb"
+msgstr "gesperrt"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu hesab yalnız FİN üzrə tapılıb — təşkilat üzvlüyü yoxdur, buradan dəyişmək olmur. FİN başqa şəxsə aiddirsə, həmin şəxsin kartında FİN-i yazıb «Yadda saxla» basın və «FİN-i bu hesaba köçür» seçin."
+msgstr "Dieses Konto wurde nur über die FIN gefunden — es hat keine Mitgliedschaft in der Organisation und kann hier nicht geändert werden. Gehört die FIN einer anderen Person, tragen Sie sie auf deren Karte ein, drücken Sie «Speichern» und wählen Sie «FIN auf dieses Konto übertragen»."
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu FİN hazırda başqa hesabdadır"
+msgstr "Diese FIN liegt derzeit auf einem anderen Konto"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Hesab nömrəsi"
+msgstr "Kontonummer"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Vəziyyət"
+msgstr "Status"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Təşkilat"
+msgstr "Organisation"
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN-i bu hesaba köçür"
+msgstr "FIN auf dieses Konto übertragen"
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN köçürülsün?"
+msgstr "FIN übertragen?"
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN %%(fin)s «%%(from)s» hesabından silinəcək və «%%(to)s» hesabına yazılacaq. Əvvəlki hesaba bildiriş getmir — o, növbəti girişdə öz FİN-ini yazmalı olacaq. Davam edilsin?"
+msgstr "Die FIN %%(fin)s wird vom Konto «%%(from)s» entfernt und in «%%(to)s» eingetragen. Das vorherige Konto wird nicht benachrichtigt — es muss bei der nächsten Anmeldung seine eigene FIN eingeben. Fortfahren?"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Səbəb (məcburi, ən azı %%(min)s simvol)"
+msgstr "Begründung (Pflicht, mindestens %%(min)s Zeichen)"
+
+msgctxt "accounts.rim.fin_move"
+msgid "məs. şəxsiyyət vəsiqəsi ilə yoxlanıldı, FİN bu şəxsə aiddir"
+msgstr "z. B. mit dem Personalausweis geprüft, die FIN gehört dieser Person"
+
+#, python-format
+msgctxt "registrar.journal"
+msgid "Əvvəlki dərslər (%(n)s)"
+msgstr "Frühere Unterrichtsstunden (%(n)s)"
+
+#, python-format
+msgctxt "registrar.journal"
+msgid "Hamısını göstər (%(total)s)"
+msgstr "Alle anzeigen (%(total)s)"
+
+#, python-format
+msgctxt "registrar.journal"
+msgid "Son %(n)s dərs"
+msgstr "Letzte %(n)s Unterrichtsstunden"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Səbəb ən azı %%(min)s simvol olmalıdır."
+msgstr "Die Begründung muss mindestens %%(min)s Zeichen lang sein."

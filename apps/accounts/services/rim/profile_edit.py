@@ -96,18 +96,23 @@ def _validate(field_name: str, value: str) -> str:
     return value
 
 
-def _assert_fin_available(fin: str, profile) -> None:
-    """FİN NULL-unique-dir: başqa profildə olan FİN əvvəl IntegrityError (500) verirdi — indi 409 + aydın mətn."""
+def _assert_fin_available(fin: str, profile, actor: RimActor | None = None) -> None:
+    """FİN NULL-unique-dir: başqa profildə olan FİN əvvəl IntegrityError (500) verirdi — indi 409 + aydın mətn.
+
+    Sahib 2026-12-02: 409 cavabı FİN-in hazırkı sahibini (id, ad, istifadəçi adı, status, rollar, təşkilat) də
+    daşıyır — YALNIZ ``user.edit`` aktoruna (``fin_holder.holder_summary``); UI oradan «FİN-i bu hesaba köçür»
+    təklif edir (``fin_move``). Bağlı (tələbə + işçi) cüt eyni FİN-i daşıyır — toqquşma deyil (``shared_fin``).
+    """
     if not fin:
         return
-    from apps.accounts.models import UserProfile
+    from .fin_holder import fin_holders, holder_summary
 
-    # Sahib 2026-11-09: bağlı (tələbə + işçi) cüt eyni FİN-i daşıyır — toqquşma deyil (``accounts.shared_fin``).
-    others = UserProfile.objects.filter(fin__iexact=fin).exclude(pk=profile.pk)
-    if profile.fin_shared_with_id:
-        others = others.exclude(user_id=profile.fin_shared_with_id)
-    if others.exclude(fin_shared_with_id=profile.user_id).exists():
-        raise RimAccessError("fin_taken", "Bu FİN başqa hesabda qeydiyyatdadır.", status=409)
+    holders = fin_holders(fin, profile)
+    if holders:
+        exc = RimAccessError("fin_taken", "Bu FİN başqa hesabda qeydiyyatdadır.", status=409)
+        if actor is not None and actor.has(PERM_EDIT):
+            exc.extra = {"holder": holder_summary(actor, holders[0])}
+        raise exc
 
 
 def _validate_username(raw_value, target_user) -> str:
@@ -241,7 +246,7 @@ def update_user_fields(actor: RimActor, target_user, *, data, request=None, reas
             _assert_email_available(new_value, target_user)
             email_changed = True
         if field_name == "fin":
-            _assert_fin_available(new_value, profile)
+            _assert_fin_available(new_value, profile, actor)
         # FİN NULL-unique-dir: boş dəyər `""` yox, `None` yazılmalıdır, əks
         # halda ikinci boş FİN unikallıq pozuntusu verir (core/validators).
         setattr(owner, field_name, (new_value or None) if field_name == "fin" else new_value)

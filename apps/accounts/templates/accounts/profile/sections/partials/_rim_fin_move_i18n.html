@@ -1,0 +1,24 @@
+{% load i18n %}
+{% comment %}
+Sahib 2026-12-02 («FİN üzrə search edirəm, çıxmır — həll et»): FİN üzrə axtarış nişanı + «FİN başqa hesabdadır»
+kartı + «FİN-i bu hesaba köçür» mətnləri (JSON — xarici JS `{% trans %}` görmür). Panel İÇİNDƏDİR (AJAX swap).
+Davranış: `rim_center/fin_move.js`; qapı: `services/rim/fin_move.py`.
+{% endcomment %}
+<script type="application/json" data-rim-i18n>{
+  "fin_found": "{% trans 'FİN üzrə tapıldı'|escapejs context 'accounts.rim.fin_move' %}",
+  "fin_flag_no_membership": "{% trans 'üzvlüyü yoxdur'|escapejs context 'accounts.rim.fin_move' %}",
+  "fin_flag_deleted": "{% trans 'silinib'|escapejs context 'accounts.rim.fin_move' %}",
+  "fin_flag_archived": "{% trans 'arxiv'|escapejs context 'accounts.rim.fin_move' %}",
+  "fin_flag_blocked": "{% trans 'bloklanıb'|escapejs context 'accounts.rim.fin_move' %}",
+  "fin_lookup_note": "{% trans 'Bu hesab yalnız FİN üzrə tapılıb — təşkilat üzvlüyü yoxdur, buradan dəyişmək olmur. FİN başqa şəxsə aiddirsə, həmin şəxsin kartında FİN-i yazıb «Yadda saxla» basın və «FİN-i bu hesaba köçür» seçin.'|escapejs context 'accounts.rim.fin_move' %}",
+  "fin_holder_title": "{% trans 'Bu FİN hazırda başqa hesabdadır'|escapejs context 'accounts.rim.fin_move' %}",
+  "fin_holder_id": "{% trans 'Hesab nömrəsi'|escapejs context 'accounts.rim.fin_move' %}",
+  "fin_holder_status": "{% trans 'Vəziyyət'|escapejs context 'accounts.rim.fin_move' %}",
+  "fin_holder_org": "{% trans 'Təşkilat'|escapejs context 'accounts.rim.fin_move' %}",
+  "fin_move": "{% trans 'FİN-i bu hesaba köçür'|escapejs context 'accounts.rim.fin_move' %}",
+  "fin_move_title": "{% trans 'FİN köçürülsün?'|escapejs context 'accounts.rim.fin_move' %}",
+  "fin_move_confirm": "{% trans 'FİN %(fin)s «%(from)s» hesabından silinəcək və «%(to)s» hesabına yazılacaq. Əvvəlki hesaba bildiriş getmir — o, növbəti girişdə öz FİN-ini yazmalı olacaq. Davam edilsin?'|escapejs context 'accounts.rim.fin_move' %}",
+  "fin_move_reason": "{% trans 'Səbəb (məcburi, ən azı %(min)s simvol)'|escapejs context 'accounts.rim.fin_move' %}",
+  "fin_move_reason_placeholder": "{% trans 'məs. şəxsiyyət vəsiqəsi ilə yoxlanıldı, FİN bu şəxsə aiddir'|escapejs context 'accounts.rim.fin_move' %}",
+  "fin_reason_short": "{% trans 'Səbəb ən azı %(min)s simvol olmalıdır.'|escapejs context 'accounts.rim.fin_move' %}"
+}</script>

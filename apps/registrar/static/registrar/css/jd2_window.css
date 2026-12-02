@@ -43,6 +43,20 @@
     pointer-events: none;
 }
 
+/* Sahib 2026-12-02: «Əvvəlki dərslər (N)» — gizlənən köhnə dərslər var; müəllim onları «itib» sanmasın. */
+.jd2-lwnav .ems-pager__btn.jd2-lwnav__older {
+    background: var(--ems-primary-600);
+    border-color: var(--ems-primary-600);
+    color: #fff;
+    font-weight: 700;
+}
+
+.jd2-lwnav .ems-pager__btn.jd2-lwnav__older:hover {
+    background: var(--ems-primary-700);
+    border-color: var(--ems-primary-700);
+    color: #fff;
+}
+
 .jd2-lwnav__label {
     color: var(--j-muted);
     font-weight: 700;
