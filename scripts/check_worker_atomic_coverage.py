@@ -173,6 +173,7 @@ INTENTIONAL_EXEMPTIONS = {
     # 2026-12-02 köhnə vərəqlə silinmiş balların bərpası: eyni `relocate_twin_enrollment.run_plan` gövdəsi.
     "apps/registrar/management/commands/restore_wiped_scores_20261202.py",
     "apps/registrar/management/commands/copy_dup_journal_midterms_20261124.py",
+    "apps/registrar/management/commands/fix_dup_journal_midterms_20261202.py",
     "apps/registrar/management/commands/fix_practical_lab_lessons_20261124.py",
     # 2026-11-19 boş həftəlik planlı sillabuslar (bütün formalar): eyni `relocate_twin_enrollment.run_plan` gövdəsi.
     "apps/registrar/management/commands/fill_empty_syllabus_weeks_20261119.py",

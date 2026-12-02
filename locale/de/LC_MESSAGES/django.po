@@ -126666,3 +126666,7 @@ msgstr "Achtung: {n} Zellen wurden bereits in einem anderen Tab oder Gerät geä
 #, python-format
 msgid "%(n)s xana başqa vərəqdə və ya cihazda artıq dəyişdirilib — köhnə dəyər üzərinə yazılmadı. Jurnal yenidən açıldı, xanaları yoxlayın."
 msgstr "%(n)s Zellen wurden bereits in einem anderen Tab oder Gerät geändert — der alte Wert wurde nicht darübergeschrieben. Das Journal wurde neu geladen, bitte prüfen Sie die Zellen."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu fənn jurnalı ləğv olunub (aktiv deyil) — imtahan balı yazıla bilməz. Tələbələrin aktiv jurnalını seçin."
+msgstr "Dieses Fachjournal wurde storniert (inaktiv) — Prüfungsnoten können nicht eingetragen werden. Wählen Sie das aktive Journal der Studierenden."

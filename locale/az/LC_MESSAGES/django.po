@@ -124308,3 +124308,7 @@ msgstr "Diqqət: {n} xana başqa vərəqdə və ya cihazda artıq dəyişdirilib
 #, python-format
 msgid "%(n)s xana başqa vərəqdə və ya cihazda artıq dəyişdirilib — köhnə dəyər üzərinə yazılmadı. Jurnal yenidən açıldı, xanaları yoxlayın."
 msgstr "%(n)s xana başqa vərəqdə və ya cihazda artıq dəyişdirilib — köhnə dəyər üzərinə yazılmadı. Jurnal yenidən açıldı, xanaları yoxlayın."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu fənn jurnalı ləğv olunub (aktiv deyil) — imtahan balı yazıla bilməz. Tələbələrin aktiv jurnalını seçin."
+msgstr "Bu fənn jurnalı ləğv olunub (aktiv deyil) — imtahan balı yazıla bilməz. Tələbələrin aktiv jurnalını seçin."
