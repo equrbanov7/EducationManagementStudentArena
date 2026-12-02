@@ -103,3 +103,24 @@
         justify-content: center;
     }
 }
+
+/* Sorğu qurucusunda tam səhifə filtr forması (2026-12-03). */
+.svb-bd__form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--ems-sp-3);
+}
+
+.svb-bd__fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ems-sp-3);
+}
+
+.svb-bd__field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 180px;
+}
