@@ -8,7 +8,9 @@ olmalı idi. :func:`change_intensive_hours` BİR tranzaksiyada:
    sayılmır; laboratoriya dərsi seminar saatına sayılır — intensiv sətirdə ayrıca laboratoriya sütunu yoxdur);
 3. sətir (``lecture_plan/total``, ``seminar_plan/total``, ``total_hours``) + müəllim bölgüsü (0 → silinir, 0-dan
    artırsa intensivin müəllimi ilə yaranır) + açılışın ``lesson_hours``-u (registrar ictimai səthi ilə);
-4. audit ``workload.intensive_hours_changed`` (köhnə/yeni dəyər + səbəb mətni).
+4. audit ``workload.intensive_hours_changed`` (köhnə/yeni dəyər + səbəb mətni);
+5. istəyə bağlı ``credits`` (sahib 2026-12-02, MR-001071): sətrin ``credits``/``credits_value``-u və açılışın
+   ``credits_override``-ı (fərdi tədris planına görə; tələbənin krediti bundan oxunur). Verilməyibsə dəyişmir.
 
 Qeydiyyatlara və dərslərə toxunulmur.
 """
@@ -27,6 +29,7 @@ from .intensive import MAX_HOURS, _int, _registrar, can_create
 from .scoping import WorkloadDenied
 
 MIN_REASON_LENGTH = 10
+MAX_CREDITS = 60
 
 
 def _locked_row(organization, row_id):
@@ -78,8 +81,20 @@ def _sync_assignments(row, *, teacher, hours_by_activity, actor_user) -> None:
         )
 
 
+def _credits(raw):
+    """``None`` — sahə verilməyib (dəyişmə); əks halda 1–60 tam ədəd."""
+    if raw in (None, ""):
+        return None
+    value = _int(raw)
+    if not 1 <= value <= MAX_CREDITS:
+        raise WorkloadDenied("workload.intensive_credits", f"Kredit 1–{MAX_CREDITS} arasında olmalıdır.")
+    return value
+
+
 @transaction.atomic
-def change_intensive_hours(*, organization, actor, row_id, lecture_hours, seminar_hours, reason, request=None) -> dict:
+def change_intensive_hours(
+    *, organization, actor, row_id, lecture_hours, seminar_hours, reason, request=None, credits=None
+) -> dict:
     row = _locked_row(organization, row_id)
     if not can_create(actor, row.task.chair_id):
         raise WorkloadDenied(
@@ -97,7 +112,13 @@ def change_intensive_hours(*, organization, actor, row_id, lecture_hours, semina
     if not 0 < lecture + seminar <= MAX_HOURS:
         raise WorkloadDenied("workload.intensive_hours", f"Mühazirə + seminar saatı 1–{MAX_HOURS} arasında olmalıdır.")
     held = _check_held(offering, lecture, seminar)
-    old = {"lecture": row.lecture_total, "seminar": row.seminar_total, "lesson_hours": offering.lesson_hours}
+    new_credits = _credits(credits)
+    old = {
+        "lecture": row.lecture_total,
+        "seminar": row.seminar_total,
+        "lesson_hours": offering.lesson_hours,
+        "credits": row.credits_value,
+    }
     existing = TeacherAssignment.objects.filter(row=row, teacher__isnull=False).select_related("teacher").first()
     teacher = existing.teacher if existing else offering.instructor
     if teacher is None and (lecture or seminar):
@@ -117,6 +138,13 @@ def change_intensive_hours(*, organization, actor, row_id, lecture_hours, semina
     _registrar().set_intensive_course_hours(
         offering=offering, hours=lecture + seminar, by_user=actor.user, reason=reason
     )
+    if new_credits is not None:
+        row.credits = str(new_credits)
+        row.credits_value = new_credits
+        row.save(update_fields=["credits", "credits_value", "updated_at"])
+        _registrar().set_intensive_course_credits(
+            offering=offering, credits=new_credits, by_user=actor.user, reason=reason
+        )
     log_action(
         AuditAction.UPDATE,
         user=actor.user,
@@ -128,6 +156,7 @@ def change_intensive_hours(*, organization, actor, row_id, lecture_hours, semina
             "seminar": seminar,
             "lesson_hours": lecture + seminar,
             "held": held,
+            "credits": row.credits_value,
             "reason_text": reason,
         },
         reason="workload.intensive_hours_changed",
@@ -136,7 +165,14 @@ def change_intensive_hours(*, organization, actor, row_id, lecture_hours, semina
         resource_id=str(row.pk),
         resource_repr=f"{row.subject_label} · İntensiv",
     )
-    return {"row_id": str(row.pk), "lecture": lecture, "seminar": seminar, "total": lecture + seminar, "held": held}
+    return {
+        "row_id": str(row.pk),
+        "lecture": lecture,
+        "seminar": seminar,
+        "total": lecture + seminar,
+        "held": held,
+        "credits": row.credits_value,
+    }
 
 
 __all__ = ["MIN_REASON_LENGTH", "change_intensive_hours"]

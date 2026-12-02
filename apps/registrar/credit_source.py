@@ -9,6 +9,10 @@ QAYDA (sahib: «tövsiyə olunan kimi et»)
 Kanonik kredit = tələbənin TƏDRİS PLANI sətri — həmin FƏNN və həmin SEMESTR — ``CurriculumSubject.credits > 0``;
 belə sətir yoxdursa kataloq ``Subject.ects``.
 
+İSTİSNA (sahib 2026-12-02, MR-001071): açılışın ``credits_override``-ı (> 0) doluysa — o açılışın BÜTÜN
+tələbələri üçün kredit odur (plan və kataloqdan üstün). Yalnız intensiv kursa fərdi tədris planına görə verilir
+(:func:`offering_override`).
+
 * **Hansı plan.** Tələbənin akademik qeydinin (``StudentAcademicRecord.curriculum``) planı. Qeyd bir neçədirsə
   (iki ixtisas): aktiv → ``enrolled`` → ən yeni sırası ilə, fənni planında OLAN ilk qeyd.
 * **Hansı semestr.** Açılışın dövrünün plan semestri: ``kurs = dövrün tədris ili başlanğıcı − planın qəbul ili + 1``,
@@ -107,8 +111,13 @@ def _period_ref(offering):
     return getattr(offering, "period_id", None)
 
 
+def offering_override(offering) -> int:
+    """Açılışın öz krediti (``credits_override`` > 0), yoxsa 0."""
+    return int(getattr(offering, "credits_override", 0) or 0)
+
+
 def _catalogue(offering) -> int:
-    return int(getattr(offering.subject, "ects", 0) or 0)
+    return offering_override(offering) or int(getattr(offering.subject, "ects", 0) or 0)
 
 
 class CreditResolver:
@@ -166,6 +175,9 @@ class CreditResolver:
 
     def for_enrollment(self, enrollment) -> int:
         offering = enrollment.offering
+        override = offering_override(offering)
+        if override:
+            return override
         curriculum_key, rows = self._lookup(enrollment.student_id, offering.subject_id)
         if not rows:
             return _catalogue(offering)
@@ -264,7 +276,8 @@ def credits_for_offerings_and_curriculum(offerings, curriculum, *, period=None) 
     resolver = resolver_for_curriculum(curriculum, {o.subject_id for o in offerings})
     curriculum_id = getattr(curriculum, "pk", curriculum)
     return {
-        o.pk: resolver.curriculum_credit(
+        o.pk: offering_override(o)
+        or resolver.curriculum_credit(
             curriculum_id, o.subject_id, period=period or _period_ref(o), catalogue=_catalogue(o)
         )
         for o in offerings

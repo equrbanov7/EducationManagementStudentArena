@@ -291,6 +291,12 @@ class CourseOffering(ReferenceIdentityValidationMixin, OfferingFormatFields, UUI
     lesson_hours = models.PositiveSmallIntegerField(
         default=0, help_text="Semestrdə fənnin tam dərs (kontakt) saatı — qayıb limiti üçün baza."
     )
+    #: Bu açılışın tələbələri üçün KREDİT (sahib 2026-12-02, MR-001071): doluysa tələbənin planından və kataloqdan
+    #: üstündür (:mod:`apps.registrar.credit_source`). Yalnız intensiv kurs üçün təyin olunur — fərdi tədris planına
+    #: görə kredit kataloqdan fərqlənəndə; boş — adi qayda (plan → kataloq).
+    credits_override = models.PositiveSmallIntegerField(
+        null=True, blank=True, help_text="Açılışın krediti (boş — tələbənin planı / kataloq)."
+    )
     is_active = models.BooleanField(default=True, db_index=True)
 
     objects = models.Manager()

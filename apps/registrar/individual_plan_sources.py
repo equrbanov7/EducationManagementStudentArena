@@ -65,7 +65,7 @@ def offering_row(offering, *, plan_codes_map: dict, note: str = "") -> dict:
         "code": _code(subject, plan_codes_map),
         "subject": (subject.name or "").strip(),
         "hours": int(offering.lesson_hours or 0),
-        "credits": int(subject.ects or 0),
+        "credits": int(getattr(offering, "credits_override", 0) or 0) or int(subject.ects or 0),
         "chair": _chair(subject),
         "teacher": _teacher(offering),
         "note": note,
