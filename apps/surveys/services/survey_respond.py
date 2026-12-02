@@ -4,6 +4,7 @@ Göndəriş: iştirak qəbzi ayrıca savepoint-də (``surveys_participation_once
 ``IntegrityError`` alır, heç nə yazılmır), sonra cavab: ANONİM sorğuda şəxssiz BUFERƏ
 (``survey_buffer.enqueue``), ŞƏXSLİ sorğuda birbaşa ``respondent`` + ``submitted_at`` ilə.
 Anonim sorğuda heç bir audit/log yazılmır (qəbz kifayətdir). Qaralama göndərişdə silinir.
+Hər iki yolda cavab struktur snapshot-u (növ, ixtisas, kurs, fakültə — ``survey_snapshot``) daşıyır.
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ from ..models import (
 from .answers import draft_values
 from .audience import user_in_audience
 from .survey_buffer import enqueue
+from .survey_snapshot import respondent_profile
 
 _CTX = "surveys.respond"
 
@@ -65,6 +67,7 @@ def submit(survey, user, cleaned) -> None:
     today = timezone.localdate()
     if not survey.is_active_on(today):
         raise RespondError(pgettext(_CTX, "Sorğu artıq qəbul edilmir."))
+    profile = respondent_profile(survey.organization_id, user)
     with transaction.atomic():
         try:
             with transaction.atomic():
@@ -74,10 +77,14 @@ def submit(survey, user, cleaned) -> None:
         except IntegrityError as exc:
             raise AlreadyAnswered(pgettext(_CTX, "Bu sorğunu artıq doldurmusunuz.")) from exc
         if survey.anonymous:
-            enqueue(survey, cleaned)
+            enqueue(survey, cleaned, profile=profile)
         else:
             submission = SurveySubmission.objects.create(
-                organization_id=survey.organization_id, survey=survey, respondent=user, submitted_at=timezone.now()
+                organization_id=survey.organization_id,
+                survey=survey,
+                respondent=user,
+                submitted_at=timezone.now(),
+                **profile,
             )
             SurveySubmissionAnswer.objects.bulk_create(
                 SurveySubmissionAnswer(

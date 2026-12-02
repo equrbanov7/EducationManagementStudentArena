@@ -246,6 +246,22 @@ def audience_user_ids(survey) -> set:
     return result
 
 
+def user_families(organization, user_ids) -> dict:
+    """``{user_id: {ailə, …}}`` — aktiv üzvlüklərin rol ailələri (1 sorğu; snapshot və iştirak bölgüsü)."""
+    wanted = set(user_ids)
+    result: dict = {}
+    if not wanted:
+        return result
+    rows = _memberships(organization)
+    if len(wanted) <= 500:
+        rows = rows.filter(user_id__in=list(wanted))
+    for user_id, role_name in rows.values_list("user_id", "role__name"):
+        family = family_of(role_name) if user_id in wanted else None
+        if family:
+            result.setdefault(user_id, set()).add(family)
+    return result
+
+
 def user_locations(organization, user_ids) -> dict:
     """``{user_id: [(unit_id, path), …]}`` — tələbə qrupu + heyət üzvlüyünün vahidi (2 sorğu)."""
     wanted = set(user_ids)

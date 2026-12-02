@@ -7,7 +7,8 @@ görür. Qaydalar qurucudakı ilə eynidir (``visible_results_state`` + ``questi
 
 * bitməmiş sorğu → yalnız RİM rəhbəri (canlı), digərlərinə ``locked``;
 * anonim sorğu → k-həddi, yalnız faiz; şəxsli sorğuda respondent siyahısı və şəxsli cavab YALNIZ idarəçiyə;
-* CSV ixracı — ixrac view-unun öz qaydası (idarəçi və ya təşkilat miqyaslı nəticə icazəsi).
+* CSV / XLSX ixracı — ixrac view-unun öz qaydası (idarəçi və ya təşkilat miqyaslı nəticə icazəsi);
+* struktur filtrləri (fakültə / ixtisas / kurs / respondent) və bölgü — ``?sv_*`` (sahib 2026-12-03).
 """
 
 from __future__ import annotations
@@ -71,9 +72,9 @@ def survey_result_context(request, organization, base_url) -> dict | None:
 
     user = request.user
     manage = public.can_manage_campaigns(user, organization, request=request)
-    res = results_context(request, survey, manage)
+    res = results_context(request, survey, manage, section="evaluation-results")
     if not (manage or public.results_scope(user, organization, request=request).is_org_wide):
-        res["export_url"] = ""
+        res["export_url"] = res["xlsx_summary_url"] = res["xlsx_detail_url"] = ""
     return {
         "state": "survey",
         "bp": {"survey": survey},

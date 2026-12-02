@@ -4,7 +4,17 @@ sorğu qurucusunun (2026-09-30) respondent / idarə ucları."""
 
 from django.urls import path
 
-from .views import builder, manage, respond, results_api, results_detail, results_export, student, survey_export
+from .views import (
+    builder,
+    manage,
+    respond,
+    results_api,
+    results_detail,
+    results_export,
+    student,
+    survey_export,
+    survey_xlsx,
+)
 
 app_name = "surveys"
 
@@ -32,4 +42,6 @@ urlpatterns = [
     path("qurucu/<uuid:survey_id>/emel/", builder.action, name="builder_action"),
     path("qurucu/<uuid:survey_id>/suallar/", builder.questions, name="builder_questions"),
     path("qurucu/<uuid:survey_id>/ixrac.csv", survey_export.export_csv, name="builder_export"),
+    # Sahib 2026-12-03: XLSX — «Ümumi» / «Ətraflı» (ixtisas / kurs bölgüsü), cari ``sv_*`` filtrləri ilə.
+    path("qurucu/<uuid:survey_id>/ixrac.xlsx", survey_xlsx.export_xlsx, name="builder_export_xlsx"),
 ]

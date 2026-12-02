@@ -33,7 +33,9 @@ from .access import can_manage_campaigns
 from .analytics_guard import count_bucket
 from .audience import normalize_filter, unit_choices
 from .questions import allowed_kinds, is_locked
+from .survey_breakdown import breakdown_context, parse_filters
 from .survey_builder import GENERIC_SURVEY_KINDS, default_close_date
+from .survey_participation import participation_breakdown
 from .survey_results import likert_labels, participation, question_results, respondents, visible_results_state
 
 STATUS_FILTERS = ("active", "draft", "published", "closed", "archived", "all")
@@ -212,16 +214,28 @@ def _settings_context(request, survey) -> dict:
     }
 
 
-def _results_context(request, survey, manage) -> dict:
+def _results_context(request, survey, manage, section="surveys-builder") -> dict:
     if survey.is_teacher_evaluation:
         return {"teacher": True, "results_url": reverse("accounts:profile") + "?section=evaluation-results"}
     # Sahib 2026-12-02: bitməmiş sorğunun nəticəsi yalnız RİM rəhbərinə (``visible_results_state``).
     state = visible_results_state(survey, getattr(request, "user", None), request=request)
     data = {"teacher": False, "state": state, "participation": participation(survey) if state != "draft" else None}
+    if state != "draft":
+        # Sahib 2026-12-03: iştirak ixtisas / kurs üzrə — qəbzdən, bütün respondentlər üçün.
+        data["participation_by"] = participation_breakdown(survey)
     if state == "ready":
-        data["results"] = question_results(survey, with_identity=manage and not survey.anonymous)
+        # Sahib 2026-12-03: struktur filtrləri + ixtisas / kurs bölgüsü (k-həddi ilə) + XLSX ixracı.
+        filters = parse_filters(getattr(request, "GET", {}))
+        data["results"] = question_results(survey, with_identity=manage and not survey.anonymous, filters=filters)
         data["respondents"] = respondents(survey) if manage and not survey.anonymous else []
         data["export_url"] = reverse("surveys:builder_export", args=[survey.pk])
+        data["breakdown"] = breakdown_context(
+            survey, data["results"], filters, section=section, base_url=reverse("accounts:profile")
+        )
+        xlsx = reverse("surveys:builder_export_xlsx", args=[survey.pk])
+        extra = f"&{filters.querystring()}" if filters.active else ""
+        data["xlsx_summary_url"] = f"{xlsx}?mode=summary{extra}"
+        data["xlsx_detail_url"] = f"{xlsx}?mode=detail{extra}"
     elif state == "live":
         # Sahib 2026-12-02: davam edən anonim sorğu — ≥ live_min cavabda YALNIZ ümumi aqreqat
         # (ixrac, respondentlər, bölgü yoxdur); həddən az olanda ``suppressed`` → köhnə mesaj.
@@ -229,9 +243,9 @@ def _results_context(request, survey, manage) -> dict:
     return data
 
 
-def results_context(request, survey, manage) -> dict:
+def results_context(request, survey, manage, section="surveys-builder") -> dict:
     """Sorğunun «Nəticələr» məzmunu — qurucu tab-ı və «Sorğu nəticələri» bölməsinin yalnız-oxu görünüşü."""
-    return _results_context(request, survey, manage)
+    return _results_context(request, survey, manage, section)
 
 
 def _editor_context(request, organization, survey, tab, manage) -> dict:

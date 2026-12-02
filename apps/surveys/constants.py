@@ -111,6 +111,15 @@ class GatePolicy(models.TextChoices):
     DEFER_DAYS = "defer_days", pgettext_lazy(_CTX, "«Sonra doldur» möhləti (gün)")
 
 
+class RespondentKind(models.TextChoices):
+    """Ümumi sorğu cavabının struktur snapshot-u (sahib 2026-12-03): tələbə — ixtisas/kurs ilə;
+    müəllim və inzibati heyət BİR «Əməkdaş» səbətindədir (kiçik qrupu açmasın deyə ayrılmır).
+    Boş dəyər — snapshot-dan əvvəlki köhnə cavab (bölgüsüz)."""
+
+    STUDENT = "student", pgettext_lazy(_CTX, "Tələbə")
+    STAFF = "staff", pgettext_lazy(_CTX, "Əməkdaş")
+
+
 class SurveyStatus(models.TextChoices):
     DRAFT = "draft", pgettext_lazy(_CTX, "Qaralama")
     PUBLISHED = "published", pgettext_lazy(_CTX, "Dərc olunub")

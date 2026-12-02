@@ -1,0 +1,105 @@
+/* =========================================================================
+   surveys/css/survey_breakdown.css — ümumi sorğu nəticələrinin struktur filtrləri və
+   ixtisas / kurs bölgüsü (sahib 2026-12-03). Qurucunun «Nəticələr» tab-ı və «Sorğu
+   nəticələri» bölməsinin yalnız-oxu görünüşü eyni faylı yükləyir.
+   ========================================================================= */
+
+.svb-results-head__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ems-sp-2, 6px);
+}
+
+.svb-bd {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: var(--ems-sp-3, 8px);
+}
+
+.svb-bd .ems-filters {
+    margin: 0;
+}
+
+.svb-bd__note {
+    margin: 0;
+}
+
+.svb-bd__note--old {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ems-sp-2, 6px);
+    padding: var(--ems-sp-2, 6px) var(--ems-sp-3, 8px);
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-radius-md, 8px);
+    background: var(--ems-neutral-50, transparent);
+}
+
+.svb-bd__note--old > i {
+    margin-top: 2px;
+    color: var(--ems-primary-600, currentColor);
+}
+
+.svb-bd__group {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-2, 6px);
+    margin-top: var(--ems-sp-3, 8px);
+}
+
+.svb-bd__details {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-radius-md, 8px);
+    background: var(--ems-surface, transparent);
+}
+
+.svb-bd__details + .svb-bd__details {
+    margin-top: var(--ems-sp-2, 6px);
+}
+
+.svb-bd__summary {
+    cursor: pointer;
+    padding: var(--ems-sp-2, 6px) var(--ems-sp-3, 8px);
+    font-weight: 600;
+    font-size: var(--ems-fs-base, 13px);
+    color: var(--ems-neutral-700, inherit);
+}
+
+.svb-bd__summary:focus-visible {
+    outline: none;
+    box-shadow: var(--ems-sh-focus, 0 0 0 2px rgba(37, 99, 235, 0.25));
+    border-radius: var(--ems-radius-md, 8px);
+}
+
+.svb-bd__details[open] > .svb-bd__summary {
+    border-bottom: 1px solid var(--ems-border);
+}
+
+.svb-bd__table td,
+.svb-bd__table th {
+    white-space: nowrap;
+}
+
+.svb-bd__table tbody th {
+    white-space: normal;
+    min-width: 160px;
+}
+
+.svb-bd__table tr.is-suppressed td,
+.svb-bd__hidden {
+    color: var(--ems-neutral-500, inherit);
+    font-style: italic;
+}
+
+@media (max-width: 560px) {
+    .svb-results-head__actions {
+        width: 100%;
+    }
+
+    .svb-results-head__actions .svc-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+}

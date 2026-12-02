@@ -321,3 +321,12 @@ def program_labels(organization, program_ids) -> dict:
         return {}
     rows = _model("registrar", "Program").objects.filter(organization=organization, pk__in=ids)
     return {str(pk): name for pk, name in rows.values_list("pk", "name")}
+
+
+def program_display_labels(organization, program_ids) -> dict:
+    """``{str(program_id): "kod · ad"}`` — nəticə bölgüsü və filtr üçün (tək sorğu)."""
+    ids = [pk for pk in program_ids if pk]
+    if not ids:
+        return {}
+    rows = _model("registrar", "Program").objects.filter(organization=organization, pk__in=ids)
+    return {str(pk): f"{code} · {name}" if code else name for pk, code, name in rows.values_list("pk", "code", "name")}

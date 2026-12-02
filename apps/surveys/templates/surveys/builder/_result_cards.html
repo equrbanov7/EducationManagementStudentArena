@@ -27,6 +27,14 @@ rejimdə eyni şablon. ``results`` = ``question_results(...)`` nəticəsi.{% end
         </li>
         {% endfor %}
     </ul>
+    {% if card.by_program %}
+    <div class="svb-bd__group">
+        {% trans "İxtisas üzrə bölgü" context "surveys.breakdown" as svb_bd_program %}{% trans "İxtisas" context "surveys.breakdown" as svb_bd_program_head %}
+        {% include "surveys/builder/_breakdown_table.html" with table=card.by_program title=svb_bd_program head=svb_bd_program_head %}
+        {% trans "Kurs üzrə bölgü" context "surveys.breakdown" as svb_bd_year %}{% trans "Kurs" context "surveys.breakdown" as svb_bd_year_head %}
+        {% include "surveys/builder/_breakdown_table.html" with table=card.by_course_year title=svb_bd_year head=svb_bd_year_head %}
+    </div>
+    {% endif %}
     {% endif %}
 </article>
 {% endfor %}

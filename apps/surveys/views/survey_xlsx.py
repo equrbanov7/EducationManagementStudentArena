@@ -1,0 +1,233 @@
+"""Ümumi sorğunun Excel (XLSX) ixracı — «Ümumi» və «Ətraflı» (sahib 2026-12-03).
+
+``GET /sorgu/qurucu/<id>/ixrac.xlsx?mode=summary|detail&sv_*`` — cari struktur filtrləri ilə:
+
+* **Ümumi** (``summary``): «Məlumat», sual → variant nəticələri (faiz; şəxsli sorğuda say da),
+  açıq cavablar (identifikatorsuz), iştirak ixtisas və kurs üzrə.
+* **Ətraflı** (``detail``): hər sual × variant faizi ixtisas və kurs üzrə (iki vərəq); k-dan az
+  cavablı xana «<k», qardaş qaydası ilə gizlədilən xana da «<k».
+
+YALNIZ AQREQATLAR — şəxs, qrup, vaxt yoxdur (şəxsli sorğunun respondent sətirləri CSV ixracındadır).
+İcazə CSV ilə EYNİDİR (``survey_export.export_csv``): idarəçi və ya təşkilat miqyaslı nəticə əhatəsi;
+nəticə ``ready`` olmalıdır (bitməmiş şəxsli sorğu yalnız RİM rəhbərinə, davam edən anonim — heç kimə).
+Hər xana formula-neytrallaşdırılır (``core.export_safety.sheet_append``), ixrac audit jurnalına yazılır.
+"""
+
+from __future__ import annotations
+
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse, JsonResponse
+from django.utils import timezone
+from django.utils.translation import pgettext
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET
+
+from ..constants import TEXT_KINDS
+from ..services.access import can_manage_campaigns, results_scope
+from ..services.analytics_guard import count_bucket
+from ..services.survey_breakdown import (
+    DIMENSIONS,
+    attach_breakdowns,
+    filter_fields,
+    order_keys,
+    parse_filters,
+    unassigned_count,
+)
+from ..services.survey_participation import participation_breakdown
+from ..services.survey_results import question_results, visible_results_state
+from .results_export import xlsx_bytes
+from .survey_export import _survey
+
+CTX = "surveys.export"
+MODES = ("summary", "detail")
+XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+def _dimension_title(dimension) -> str:
+    return pgettext(CTX, "İxtisas üzrə") if dimension == "program" else pgettext(CTX, "Kurs üzrə")
+
+
+def _filter_text(survey, filters) -> str:
+    if not filters.active:
+        return pgettext(CTX, "Filtr yoxdur (bütün cavablar)")
+    parts = []
+    for field in filter_fields(survey, filters):
+        if field["value"]:
+            label = next((opt["label"] for opt in field["options"] if opt["value"] == field["value"]), field["value"])
+            parts.append(f"{field['label']}: {label}")
+    return "; ".join(parts)
+
+
+def _info_table(survey, results, filters, mode) -> dict:
+    old = unassigned_count(survey)
+    rows = [
+        [pgettext(CTX, "Sorğu"), survey.title],
+        [pgettext(CTX, "Hesabat"), pgettext(CTX, "Ətraflı") if mode == "detail" else pgettext(CTX, "Ümumi")],
+        [pgettext(CTX, "Filtrlər"), _filter_text(survey, filters)],
+        [pgettext(CTX, "Cavab sayı"), results["n"] if results["n"] is not None else results["n_label"]],
+        [
+            pgettext(CTX, "Bölgüsüz (köhnə) cavablar"),
+            count_bucket(old) if survey.anonymous else old,
+        ],
+        [pgettext(CTX, "Tarix"), timezone.localdate().strftime("%d.%m.%Y")],
+    ]
+    if survey.anonymous:
+        rows.append([pgettext(CTX, "Anonimlik həddi (k)"), results["k"]])
+        rows.append(
+            [
+                pgettext(CTX, "Qeyd"),
+                pgettext(
+                    CTX,
+                    "Anonim sorğu: yalnız faizlər (5-ə yuvarlaq), saylar səbətlə; k-dan az cavablı xana «<k» kimi gizlidir.",
+                ),
+            ]
+        )
+    return {"title": pgettext(CTX, "Məlumat"), "header": [pgettext(CTX, "Sahə"), pgettext(CTX, "Dəyər")], "rows": rows}
+
+
+def _hidden_message() -> list:
+    return [[pgettext(CTX, "Cavab sayı k-həddindən azdır (və ya filtr kiçik qrup yaradır) — nəticələr gizlidir.")]]
+
+
+def _result_table(results, anonymous) -> dict:
+    header = [pgettext(CTX, "Sual"), pgettext(CTX, "Variant"), pgettext(CTX, "Faiz (%)")]
+    header += [] if anonymous else [pgettext(CTX, "Say")]
+    header += [pgettext(CTX, "Orta"), pgettext(CTX, "Cavab sayı")]
+    rows = []
+    for card in results["questions"]:
+        text = card["question"].display_text
+        answered = card["answered_label"] if anonymous else card["answered"]
+        if card["hidden"]:
+            rows.append([text, pgettext(CTX, "gizli (k-dan az cavab)")] + [""] * (len(header) - 3) + [answered])
+            continue
+        if card["kind"] in TEXT_KINDS:
+            continue
+        for bucket in card["buckets"]:
+            row = [text, bucket["label"], bucket["pct"]] + ([] if anonymous else [bucket["count"]])
+            rows.append(row + [card.get("avg") if card.get("avg") is not None else "", answered])
+        if card.get("nps"):
+            rows.append([text, "NPS", card["nps"]["score"]] + ([] if anonymous else [""]) + ["", answered])
+    return {
+        "title": pgettext(CTX, "Nəticələr"),
+        "header": header,
+        "rows": rows if not results["suppressed"] else _hidden_message(),
+    }
+
+
+def _text_table(results) -> dict:
+    rows = [
+        [card["question"].display_text, item["text"]]
+        for card in results["questions"]
+        if card["kind"] in TEXT_KINDS and not card["hidden"]
+        for item in card["texts"]
+    ]
+    return {
+        "title": pgettext(CTX, "Açıq cavablar"),
+        "header": [pgettext(CTX, "Sual"), pgettext(CTX, "Cavab")],
+        "rows": rows,
+    }
+
+
+def _participation_tables(survey) -> list:
+    data = participation_breakdown(survey)
+    tables = []
+    for dimension in DIMENSIONS:
+        head = pgettext(CTX, "İxtisas") if dimension == "program" else pgettext(CTX, "Kurs")
+        tables.append(
+            {
+                "title": (
+                    pgettext(CTX, "İştirak — ixtisas üzrə")
+                    if dimension == "program"
+                    else pgettext(CTX, "İştirak — kurs üzrə")
+                ),
+                "header": [head, pgettext(CTX, "Auditoriya"), pgettext(CTX, "Dolduran"), pgettext(CTX, "İştirak (%)")],
+                "rows": [[row["label"], row["expected"], row["completed"], row["rate"]] for row in data[dimension]],
+            }
+        )
+    return tables
+
+
+def _detail_table(results, dimension) -> dict:
+    key = f"by_{dimension}"
+    groups: dict = {}
+    for card in results["questions"]:
+        for row in (card.get(key) or {}).get("rows", []):
+            groups.setdefault(row["key"], row["label"])
+    order = order_keys(dimension, list(groups), groups)
+    header = [pgettext(CTX, "Sual"), pgettext(CTX, "Variant"), pgettext(CTX, "Ümumi")] + [groups[g] for g in order]
+    rows = []
+    for card in results["questions"]:
+        table = card.get(key)
+        if not table:
+            continue
+        text, by_key = card["question"].display_text, {row["key"]: row for row in table["rows"]}
+
+        def cells(pick, by_key=by_key, table=table):
+            values = []
+            for group in order:
+                row = by_key.get(group)
+                values.append("" if row is None else (table["k_label"] if row["suppressed"] else pick(row)))
+            return values
+
+        for index, bucket in enumerate(card["buckets"]):
+            rows.append([text, bucket["label"], bucket["pct"], *cells(lambda row, i=index: row["cells"][i]["pct"])])
+        if table["has_avg"]:
+            rows.append([text, pgettext(CTX, "Orta"), card["avg"], *cells(lambda row: row["avg"])])
+        if table["has_nps"]:
+            rows.append([text, "NPS", card["nps"]["score"], *cells(lambda row: row["nps"])])
+        answered = card["answered_label"] if card["answered"] is None else card["answered"]
+        rows.append([text, pgettext(CTX, "Cavab sayı"), answered, *cells(lambda row: row["n_label"])])
+    return {"title": _dimension_title(dimension), "header": header, "rows": rows or _hidden_message()}
+
+
+def build_tables(survey, filters, mode) -> list:
+    results = question_results(survey, filters=filters)
+    tables = [_info_table(survey, results, filters, mode)]
+    if mode == "detail":
+        attach_breakdowns(survey, results, filters)
+        tables.extend(_detail_table(results, dimension) for dimension in DIMENSIONS)
+        return tables
+    tables.append(_result_table(results, survey.anonymous))
+    if not results["suppressed"]:
+        tables.append(_text_table(results))
+    tables.extend(_participation_tables(survey))
+    return tables
+
+
+def _audit(request, survey, mode, filters, rows):
+    from core.audit import log_action
+    from core.constants import AuditAction
+
+    log_action(
+        AuditAction.EXPORT,
+        user=request.user,
+        organization=survey.organization,
+        request=request,
+        resource_type="surveys.survey_results",
+        resource_id=str(survey.pk),
+        resource_repr=f"XLSX · {mode}",
+        reason=pgettext(CTX, "Sorğu nəticələrinin ixracı"),
+        new_values={"mode": mode, "filters": filters.params(), "rows": rows, "anonymous": survey.anonymous},
+    )
+
+
+@never_cache
+@login_required
+@require_GET
+def export_xlsx(request, survey_id):
+    organization = getattr(request, "organization", None)
+    manage = can_manage_campaigns(request.user, organization, request=request)
+    if not (manage or results_scope(request.user, organization, request=request).is_org_wide):
+        return JsonResponse({"ok": False, "error": "forbidden"}, status=403)
+    survey = _survey(request, survey_id)
+    if visible_results_state(survey, request.user, request=request) != "ready":
+        return JsonResponse({"ok": False, "error": "survey_open"}, status=409)
+    mode = request.GET.get("mode") if request.GET.get("mode") in MODES else "summary"
+    filters = parse_filters(request.GET)
+    tables = build_tables(survey, filters, mode)
+    _audit(request, survey, mode, filters, sum(len(table["rows"]) for table in tables))
+    response = HttpResponse(xlsx_bytes(tables), content_type=XLSX_TYPE)
+    stamp = timezone.localdate().isoformat()
+    response["Content-Disposition"] = f'attachment; filename="sorgu-{str(survey.pk)[:8]}-{mode}-{stamp}.xlsx"'
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
