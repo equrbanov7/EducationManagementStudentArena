@@ -26,9 +26,13 @@ def requested(request) -> bool:
     return request.method == "POST" and request.POST.get(FIELD) == "1"
 
 
-def saved(*, sent: int, written: int, rejected: int = 0, blocked: bool = False) -> JsonResponse:
-    """Yazı getdi. ``skipped`` — server qaydası ilə ötürülən xanalar (kilid / dərs günü / pəncərə)."""
-    skipped = max(0, sent - written - rejected)
+def saved(*, sent: int, written: int, rejected: int = 0, blocked: bool = False, conflict_cells=()) -> JsonResponse:
+    """Yazı getdi. ``skipped`` — server qaydası ilə ötürülən xanalar (kilid / dərs günü / pəncərə).
+
+    ``conflict_cells`` (2026-12-02) — ``"<dərs>__<qeydiyyat>"`` siyahısı: vərəqin gördüyü dəyər bazadakından fərqli
+    olduğu üçün yazılmayan xanalar (başqa vərəq / cihaz daha yeni dəyər yazıb); klient onları yadda saxlanmış saymır."""
+    conflict_cells = list(conflict_cells or [])
+    skipped = max(0, sent - written - rejected - len(conflict_cells))
     return JsonResponse(
         {
             "ok": True,
@@ -37,6 +41,8 @@ def saved(*, sent: int, written: int, rejected: int = 0, blocked: bool = False) 
             "rejected": rejected,
             "skipped": skipped,
             "blocked": bool(blocked),
+            "conflict": len(conflict_cells),
+            "conflict_cells": conflict_cells,
         }
     )
 
@@ -45,9 +51,10 @@ def marks_response(result: dict, *, sent: int) -> JsonResponse:
     """``save_marks(report=True)`` nəticəsi → JSON. Kilidli xanaya dəyişiklik gəlib və heç nə yazılmayıbsa
     409 (``code="mark_locked"``) — API birbaşa çağırılsa da kilid server qərarıdır (sahib 2026-10-25)."""
     written, rejected = result["written"], result["rejected"]
-    if result.get("locked") and not written:
+    conflict_cells = result.get("conflict_cells") or []
+    if result.get("locked") and not written and not conflict_cells:
         return refused(result["locked_reason"], code="mark_locked")
-    return saved(sent=sent, written=written, rejected=rejected)
+    return saved(sent=sent, written=written, rejected=rejected, conflict_cells=conflict_cells)
 
 
 def refused(message, *, code: str = "refused", status: int = 409) -> JsonResponse:

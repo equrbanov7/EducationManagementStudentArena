@@ -46,7 +46,9 @@ from django.db import transaction
 from django.db.models import Q, Sum
 from django.utils import timezone
 
-from apps.registrar import grade_audit, journal_edit_windows, lab_groups, semester_start
+from apps.registrar import grade_audit, journal_edit_windows
+from apps.registrar import journal_mark_version as mark_version
+from apps.registrar import lab_groups, semester_start
 from apps.registrar.models import AttendanceStatus, Enrollment, Lesson, LessonMark
 from core.rls import journal_unlock
 
@@ -211,6 +213,7 @@ def save_marks(
     presence_window = journal_edit_windows.presence_edit_window()  # i/e müddəti (sahib 2026-11-21); söndürülü — None
     by_user_id = getattr(by_user, "pk", None)
     reason_required = 0  # «Data bərpası»: qapını keçməli, amma səbəbsiz gələn xanalar
+    conflict_cells = []  # vərəqin gördüyü dəyər bazadakından fərqlidir — üzərinə yazılmır (journal_mark_version)
     full_changes, to_clear, unlock_db = [], [], False
     for (lesson_id, enrollment_id), entry in cells.items():
         lesson = lessons.get(lesson_id)
@@ -219,6 +222,12 @@ def save_marks(
             continue
         mark = existing.get((lesson.id, enrollment.id))
         clearing = entry.get("status") == CLEAR
+        expected = entry.get("expected")
+        if expected is not None and not mark_version.matches(mark, expected):
+            if mark is not None and not clearing and not _differs(mark, entry, lesson):
+                continue  # göndərilən dəyər onsuz da bazadakıdır — yazılacaq heç nə yoxdur
+            conflict_cells.append(f"{lesson.id}__{enrollment.id}")
+            continue
         if clearing and (mark is None or not full_edit):
             continue  # «təmizlə» yalnız data bərpası rejimində və yalnız mövcud xanada
         if (
@@ -310,6 +319,10 @@ def save_marks(
                 # Səhv dəyər SƏSSİZ 0-a çevrilmir — xana toxunulmadan qalır (P3-10).
                 rejected += 1
                 continue
+        elif status != AttendanceStatus.ABSENT and entry.get("score") is None and mark is not None:
+            # Bal sahəsi ümumiyyətlə GÖNDƏRİLMƏYİB (məs. mühazirə kimi açılmış köhnə vərəq) — mövcud bal saxlanır,
+            # silinmir (sahib 2026-12-02). Boş sahə ("") isə açıq «balı sil» deməkdir.
+            score = mark.score
 
         old_status = mark.status if mark is not None else None
         old_score = mark.score if mark is not None else None
@@ -422,6 +435,8 @@ def save_marks(
         result.update(locked=locked, locked_reason=locked_reason)
     if reason_required:
         result["reason_required"] = reason_required
+    if conflict_cells:
+        result.update(conflict=len(conflict_cells), conflict_cells=conflict_cells)
     return result
 
 
@@ -445,6 +460,8 @@ def _differs(mark, entry, lesson) -> bool:
     if status != mark.status:
         return True
     raw = entry.get("score")
+    if raw is None:
+        return False  # bal sahəsi göndərilməyib — mövcud bal saxlanır (yuxarıdakı qayda)
     if not gradebook.lesson_allows_score(lesson):
         # A lecture form has no score input. Omission must not turn a stored
         # legacy number (including zero) into empty. Explicit RIM clear/change

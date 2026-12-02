@@ -223,8 +223,18 @@ def handle_save_marks(request, offering):
                 continue
             _prefix, lesson_id, enrollment_id = parts
             score = request.POST.get(f"score__{lesson_id}__{enrollment_id}")
+            # 2026-12-02: vərəqin gördüyü dəyər (``journal_mark_version``) — bazada başqa dəyər varsa xana yazılmır.
+            expected = request.POST.get(f"orig__{lesson_id}__{enrollment_id}")
             if raw == journal_full_edit.CLEAR and full_edit:
-                entries.append({"lesson_id": lesson_id, "enrollment_id": enrollment_id, "status": raw, "score": ""})
+                entries.append(
+                    {
+                        "lesson_id": lesson_id,
+                        "enrollment_id": enrollment_id,
+                        "status": raw,
+                        "score": "",
+                        "expected": expected,
+                    }
+                )
                 continue
             if raw not in (AttendanceStatus.PRESENT, AttendanceStatus.ABSENT):
                 # Bal yazılıbsa iştirak öz-özünə bəllidir (i/e) — ayrıca işarə lazım deyil.
@@ -232,7 +242,15 @@ def handle_save_marks(request, offering):
                     raw = AttendanceStatus.PRESENT
                 else:
                     continue  # boş xana — işarə yazılmır
-            entries.append({"lesson_id": lesson_id, "enrollment_id": enrollment_id, "status": raw, "score": score})
+            entries.append(
+                {
+                    "lesson_id": lesson_id,
+                    "enrollment_id": enrollment_id,
+                    "status": raw,
+                    "score": score,
+                    "expected": expected,
+                }
+            )
     else:
         for key in request.POST:
             if not key.startswith("cell__"):
@@ -296,6 +314,16 @@ def handle_save_marks(request, offering):
         messages.success(request, _("Jurnal yadda saxlanıldı (%(n)s xana).") % {"n": written})
         if blocked_reason:
             messages.warning(request, blocked_reason)
+    if result.get("conflict"):
+        # 2026-12-02: köhnə vərəq / başqa cihaz daha yeni dəyişikliyin üzərinə yazmır (``journal_mark_version``).
+        messages.warning(
+            request,
+            _(
+                "%(n)s xana başqa vərəqdə və ya cihazda artıq dəyişdirilib — köhnə dəyər üzərinə yazılmadı. "
+                "Jurnal yenidən açıldı, xanaları yoxlayın."
+            )
+            % {"n": result["conflict"]},
+        )
     if rejected:
         # QA 2026-09-05 (P3-10): səhv bal SƏSSİZ 0-a çevrilmirdi; xana yazılmır və
         # müəllim bunu görməlidir.

@@ -125225,3 +125225,11 @@ msgstr "Курсы, открытые преподавателями для вс�
 msgctxt "courses.catalog"
 msgid "Kursa bax"
 msgstr "Открыть курс"
+
+msgctxt "registrar.journal_autosave"
+msgid "Diqqət: {n} xana başqa vərəqdə və ya cihazda artıq dəyişdirilib — üzərinə yazılmadı. Səhifəni yeniləyib həmin xanaları yoxlayın."
+msgstr "Внимание: {n} ячеек уже изменены в другой вкладке или на другом устройстве — не перезаписаны. Обновите страницу и проверьте эти ячейки."
+
+#, python-format
+msgid "%(n)s xana başqa vərəqdə və ya cihazda artıq dəyişdirilib — köhnə dəyər üzərinə yazılmadı. Jurnal yenidən açıldı, xanaları yoxlayın."
+msgstr "%(n)s ячеек уже изменены в другой вкладке или на другом устройстве — старое значение не записано поверх. Журнал открыт заново, проверьте ячейки."

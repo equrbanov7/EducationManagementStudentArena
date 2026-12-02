@@ -76,7 +76,17 @@ class JournalAutosaveTest(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp["Content-Type"], "application/json")
         self.assertEqual(
-            resp.json(), {"ok": True, "sent": 1, "written": 1, "rejected": 0, "skipped": 0, "blocked": False}
+            resp.json(),
+            {
+                "ok": True,
+                "sent": 1,
+                "written": 1,
+                "rejected": 0,
+                "skipped": 0,
+                "blocked": False,
+                "conflict": 0,
+                "conflict_cells": [],
+            },
         )
         (mark,) = self._marks()
         self.assertEqual(mark.status, AttendanceStatus.ABSENT)

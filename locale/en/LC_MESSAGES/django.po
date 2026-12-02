@@ -125017,3 +125017,11 @@ msgstr "Courses teachers have opened to the whole university — anyone can view
 msgctxt "courses.catalog"
 msgid "Kursa bax"
 msgstr "View course"
+
+msgctxt "registrar.journal_autosave"
+msgid "Diqqət: {n} xana başqa vərəqdə və ya cihazda artıq dəyişdirilib — üzərinə yazılmadı. Səhifəni yeniləyib həmin xanaları yoxlayın."
+msgstr "Note: {n} cell(s) were already changed in another tab or device — not overwritten. Reload the page and check those cells."
+
+#, python-format
+msgid "%(n)s xana başqa vərəqdə və ya cihazda artıq dəyişdirilib — köhnə dəyər üzərinə yazılmadı. Jurnal yenidən açıldı, xanaları yoxlayın."
+msgstr "%(n)s cell(s) were already changed in another tab or device — the old value was not written over them. The journal was reloaded; please check those cells."
