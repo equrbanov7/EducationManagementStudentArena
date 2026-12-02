@@ -72,7 +72,10 @@ def plan_credit_map(curriculum_id, subject_ids, *, period=None) -> dict:
 
 
 def offering_credit(offering, plan_credits=None) -> int:
-    """Açılışın tələbəyə görə krediti — plan override, yoxdursa ``Subject.ects``."""
+    """Açılışın tələbəyə görə krediti — açılışın öz krediti, sonra plan override, yoxdursa ``Subject.ects``."""
+    override = credit_source.offering_override(offering)
+    if override:
+        return override
     plan_credits = plan_credits or {}
     value = plan_credits.get(offering.subject_id)
     if value:

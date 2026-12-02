@@ -4,7 +4,7 @@
 * ``intensive_create`` — sətir + bölgü + jurnal + qeydiyyat bir addımda (``services.intensive.create_intensive``);
 * ``intensive_cancel`` — dərssiz kursu ləğv;
 * ``intensive_hours`` — saatı ləğvsiz dəyiş (``row``, ``lecture_hours``, ``seminar_hours``, ``reason`` ≥ 10 simvol;
-  2026-11-25, ``services.intensive_hours``).
+  2026-11-25, ``services.intensive_hours``); istəyə bağlı ``credits`` (1–60, 2026-12-02) — kursun krediti.
 
 Qapılar servisdədir (fail-closed); burada yalnız sorğu → arqument çevrilməsi.
 """
@@ -74,6 +74,7 @@ def _hours(request, organization, actor):
         seminar_hours=request.POST.get("seminar_hours") or 0,
         reason=request.POST.get("reason") or "",
         request=request,
+        credits=request.POST.get("credits"),
     )
     return JsonResponse({"ok": True, **result})
 

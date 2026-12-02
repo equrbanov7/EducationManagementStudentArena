@@ -148,3 +148,78 @@ class IntensiveHoursHttpTests(_IntensiveBase):
         self.assertEqual(response.json()["total"], 13)
         forbidden = self._client(self.teacher).post(url, {**payload, "reason": REASON})
         self.assertEqual(forbidden.status_code, 403)
+
+
+class IntensiveCreditsTests(_IntensiveBase):
+    """Sahib 2026-12-02 (MR-001071): intensivin krediti fərdi tədris planına görə — açılışın ``credits_override``-ı."""
+
+    _client = base.IntensiveHttpTests._client
+
+    def setUp(self):
+        super().setUp()
+        self.result = self._create(lecture_hours=10, seminar_hours=5)
+        self.offering = CourseOffering.objects.get(pk=self.result["offering_id"])
+
+    def _change(self, credits, *, lecture=10, seminar=5):
+        return change_intensive_hours(
+            organization=self.org,
+            actor=resolve_actor(self.head, self.org),
+            row_id=self.result["row_id"],
+            lecture_hours=lecture,
+            seminar_hours=seminar,
+            reason=REASON,
+            credits=credits,
+        )
+
+    def test_credits_set_row_and_offering_and_student_credit(self):
+        from apps.registrar import credit_source
+
+        enrollment = Enrollment.objects.get(offering=self.offering, student=self.student)
+        catalogue = int(self.offering.subject.ects or 0)
+        self.assertEqual(credit_source.credit_for_enrollment(enrollment), catalogue)
+        target = 3 if catalogue != 3 else 4
+        result = self._change(target)
+        self.assertEqual(result["credits"], target)
+        row = TeachingTaskRow.objects.get(pk=self.result["row_id"])
+        self.assertEqual((row.credits, row.credits_value), (str(target), target))
+        self.offering.refresh_from_db()
+        self.assertEqual(self.offering.credits_override, target)
+        enrollment = Enrollment.objects.select_related("offering__subject").get(pk=enrollment.pk)
+        self.assertEqual(credit_source.credit_for_enrollment(enrollment), target)
+        self.assertEqual(
+            credit_source.credit_for_offering_and_curriculum(self.offering, self.curriculum),
+            target,
+        )
+        log = AuditLog.objects.filter(resource_type="registrar.CourseOffering", resource_id=str(self.offering.pk))
+        self.assertTrue(log.filter(new_values__credits_override=target).exists())
+
+    def test_credits_omitted_keeps_value(self):
+        self._change(6)
+        self._change(None, lecture=12)
+        self.offering.refresh_from_db()
+        self.assertEqual(self.offering.credits_override, 6)
+        self.assertEqual(TeachingTaskRow.objects.get(pk=self.result["row_id"]).credits_value, 6)
+
+    def test_credits_out_of_range_rejected(self):
+        for bad in ("0", "61"):
+            with self.assertRaises(WorkloadDenied) as ctx:
+                self._change(bad)
+            self.assertEqual(ctx.exception.code, "workload.intensive_credits")
+        self.offering.refresh_from_db()
+        self.assertIsNone(self.offering.credits_override)
+
+    def test_credits_via_action(self):
+        client = self._client(self.head)
+        payload = {
+            "action": "intensive_hours",
+            "row": self.result["row_id"],
+            "lecture_hours": "10",
+            "seminar_hours": "5",
+            "reason": REASON,
+            "credits": "6",
+        }
+        response = client.post(reverse("workload:action"), payload)
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()["credits"], 6)
+        self.offering.refresh_from_db()
+        self.assertEqual(self.offering.credits_override, 6)
