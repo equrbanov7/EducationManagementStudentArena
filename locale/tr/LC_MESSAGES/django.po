@@ -124430,3 +124430,23 @@ msgstr "Katılım — sınıf"
 msgctxt "surveys.export"
 msgid "Ətraflı"
 msgstr "Ayrıntılı"
+
+msgctxt "exams.template.create_question_bank"
+msgid "Bal (hər sual)"
+msgstr "Puan (her soru)"
+
+msgctxt "exams.template.create_question_bank"
+msgid "Boş: hər sual öz balı"
+msgstr "Boş: her soru kendi puanını korur"
+
+msgctxt "exams.model.question_block.field"
+msgid "Bal (hər sual)"
+msgstr "Puan (her soru)"
+
+msgctxt "exams.model.question_block.help"
+msgid "Bölmənin hər sualının balı. Boş qalsa hər sual öz balını saxlayır."
+msgstr "Bölümdeki her sorunun puanı. Boş bırakılırsa her soru kendi puanını korur."
+
+msgctxt "exams.form.question.placeholder"
+msgid "Boş: bölmənin balı (yoxdursa 1)"
+msgstr "Boş: bölümün puanı (yoksa 1)"

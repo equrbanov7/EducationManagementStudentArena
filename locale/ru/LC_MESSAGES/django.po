@@ -125480,3 +125480,23 @@ msgstr "Участие — курсы"
 msgctxt "surveys.export"
 msgid "Ətraflı"
 msgstr "Подробный"
+
+msgctxt "exams.template.create_question_bank"
+msgid "Bal (hər sual)"
+msgstr "Баллы (каждый вопрос)"
+
+msgctxt "exams.template.create_question_bank"
+msgid "Boş: hər sual öz balı"
+msgstr "Пусто: у каждого вопроса свои баллы"
+
+msgctxt "exams.model.question_block.field"
+msgid "Bal (hər sual)"
+msgstr "Баллы (каждый вопрос)"
+
+msgctxt "exams.model.question_block.help"
+msgid "Bölmənin hər sualının balı. Boş qalsa hər sual öz balını saxlayır."
+msgstr "Баллы за каждый вопрос раздела. Если пусто, у каждого вопроса остаются свои баллы."
+
+msgctxt "exams.form.question.placeholder"
+msgid "Boş: bölmənin balı (yoxdursa 1)"
+msgstr "Пусто: баллы раздела (или 1)"

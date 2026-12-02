@@ -162,6 +162,14 @@ class ExamQuestionCreateForm(forms.ModelForm):
 
         self._ensure_option_fields_exist()
 
+        # Sahib 2026-12-03: yeni sualda bal boş göstərilir — boş qalsa seçilmiş bölmənin balı
+        # (yoxdursa 1) götürülür (``_apply_block_default_points``).
+        if not self.is_bound and not (instance and getattr(instance, "pk", None)):
+            self.initial["points"] = None
+            self.fields["points"].widget.attrs["placeholder"] = pgettext_lazy(
+                "exams.form.question.placeholder", "Boş: bölmənin balı (yoxdursa 1)"
+            )
+
         self.fields["language"].required = False
 
         # Yazılı imtahanlarda enable_paint field-ini silmə
@@ -319,11 +327,27 @@ class ExamQuestionCreateForm(forms.ModelForm):
         value = self.cleaned_data.get("points")
         return value if value is not None else (self.instance.points or 1)
 
+    def _apply_block_default_points(self, cleaned_data):
+        """Sahib 2026-12-03: bal boş göndərilibsə və seçilmiş bölmənin balı varsa sual o balı alır.
+
+        Yalnız yeni sualda və ya sual başqa bölməyə köçürüləndə — redaktədə boş dəyər
+        sualın öz balını saxlayır (``clean_points``).
+        """
+        block = cleaned_data.get("block")
+        if block is None or not block.points:
+            return
+        raw_points = str(self.data.get(self.add_prefix("points")) or "").strip()
+        if raw_points:
+            return
+        if self.instance.pk is None or self.instance.block_id != block.pk:
+            cleaned_data["points"] = block.points
+
     def clean_language(self):
         return self.cleaned_data.get("language") or self._fallback_language()
 
     def clean(self):
         cleaned_data = super().clean()
+        self._apply_block_default_points(cleaned_data)
         answer_mode = cleaned_data.get("answer_mode")
         image = cleaned_data.get("image")
         video = cleaned_data.get("video")

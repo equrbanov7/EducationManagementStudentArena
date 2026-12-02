@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.crypto import get_random_string
@@ -11,6 +12,8 @@ from apps.exams.constants import (
     EXAM_STATUS_ACTIVE,
     EXAM_STATUS_DRAFT,
     EXAM_STATUS_SCHEDULED,
+    QUESTION_BLOCK_POINTS_MAX,
+    QUESTION_BLOCK_POINTS_MIN,
 )
 
 from .access_policy import ExamAccessPolicyMixin
@@ -414,6 +417,18 @@ class QuestionBlock(models.Model):
         blank=True,
         default=None,
         help_text=pgettext_lazy("exams.model.question_block.help", "enable_paint"),
+    )
+    # Sahib 2026-12-03: bölmə üzrə bal — doludursa bölmənin BÜTÜN sualları bu balı alır
+    # (yadda saxlananda ``ExamQuestion.points`` toplu yenilənir); boşdursa hər sualın öz balı qalır.
+    points = models.PositiveIntegerField(
+        pgettext_lazy("exams.model.question_block.field", "Bal (hər sual)"),
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(QUESTION_BLOCK_POINTS_MIN), MaxValueValidator(QUESTION_BLOCK_POINTS_MAX)],
+        help_text=pgettext_lazy(
+            "exams.model.question_block.help",
+            "Bölmənin hər sualının balı. Boş qalsa hər sual öz balını saxlayır.",
+        ),
     )
 
     class Meta:

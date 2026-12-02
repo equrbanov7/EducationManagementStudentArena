@@ -9,7 +9,14 @@ from django.urls import Resolver404, resolve, reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import pgettext
 
-from apps.exams.constants import DEFAULT_EXAM_LANGUAGE, EXAM_LANGUAGE_CHOICES, EXAM_LANGUAGE_VALUES, QUESTION_RE
+from apps.exams.constants import (
+    DEFAULT_EXAM_LANGUAGE,
+    EXAM_LANGUAGE_CHOICES,
+    EXAM_LANGUAGE_VALUES,
+    QUESTION_BLOCK_POINTS_MAX,
+    QUESTION_BLOCK_POINTS_MIN,
+    QUESTION_RE,
+)
 from apps.exams.models import ExamQuestion
 from apps.exams.services.bulk_workbench import parse_points_payload, parse_selected_indices
 from apps.exams.services.language_variants import active_variants
@@ -238,6 +245,14 @@ def _optional_non_negative_int(value):
     return parsed if parsed >= 0 else None
 
 
+def _optional_block_points(value):
+    """Bölmə balı (sahib 2026-12-03): 1..100 tam ədəd, əks halda ``None`` (bal təyin edilmir)."""
+    parsed = _optional_non_negative_int(value)
+    if parsed is None or not QUESTION_BLOCK_POINTS_MIN <= parsed <= QUESTION_BLOCK_POINTS_MAX:
+        return None
+    return parsed
+
+
 def _parse_selected_question_indices(post_data):
     return parse_selected_indices(post_data)
 
@@ -288,6 +303,8 @@ def _sync_written_block_questions(block, question_texts, *, language=None, langu
                 text=q_text,
                 order=index,
                 answer_mode="single",
+                # Sahib 2026-12-03: bölmənin balı varsa yeni sual onu alır.
+                points=block.points or 1,
                 language=effective_language,
                 language_variant=language_variant,
             )

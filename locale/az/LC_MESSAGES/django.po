@@ -124535,3 +124535,23 @@ msgstr "İştirak — kurs üzrə"
 msgctxt "surveys.export"
 msgid "Ətraflı"
 msgstr "Ətraflı"
+
+msgctxt "exams.template.create_question_bank"
+msgid "Bal (hər sual)"
+msgstr "Bal (hər sual)"
+
+msgctxt "exams.template.create_question_bank"
+msgid "Boş: hər sual öz balı"
+msgstr "Boş: hər sual öz balı"
+
+msgctxt "exams.model.question_block.field"
+msgid "Bal (hər sual)"
+msgstr "Bal (hər sual)"
+
+msgctxt "exams.model.question_block.help"
+msgid "Bölmənin hər sualının balı. Boş qalsa hər sual öz balını saxlayır."
+msgstr "Bölmənin hər sualının balı. Boş qalsa hər sual öz balını saxlayır."
+
+msgctxt "exams.form.question.placeholder"
+msgid "Boş: bölmənin balı (yoxdursa 1)"
+msgstr "Boş: bölmənin balı (yoxdursa 1)"
