@@ -339,11 +339,24 @@
             return;
         }
         var changed = false;
+        // 2026-12-02: qaralama yazılandan sonra serverdə dəyişmiş xana (başqa vərəq / cihaz yazıb) BƏRPA OLUNMUR —
+        // qaralamadakı `orig__` (o anda gördüyüm dəyər) təzə render olunandan fərqlidirsə xana atlanır.
+        var stale = {};
+        draftForms().forEach(function (form) {
+            form.querySelectorAll("input[data-jd-orig]").forEach(function (field) {
+                if (field.name in data && data[field.name] !== field.value) stale[field.name.slice("orig__".length)] = true;
+            });
+        });
+        function cellOf(name) {
+            var parts = name.split("__");
+            return parts.length === 3 ? parts[1] + "__" + parts[2] : "";
+        }
         draftForms().forEach(function (form) {
             form.querySelectorAll("input[name], select[name]").forEach(function (field) {
                 if (!(field.name in data)) return;
                 if (field.type === "hidden" && field.name === "csrfmiddlewaretoken") return;
                 if (field.name === "action") return;
+                if (stale[cellOf(field.name)]) return;
                 if (field.value !== data[field.name]) {
                     field.value = data[field.name];
                     changed = true;

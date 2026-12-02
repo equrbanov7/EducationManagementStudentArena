@@ -146,6 +146,8 @@ def _offering_or_error(request, organization, offering_id=None):
     )
     if offering is None:
         raise ExamScoreEntryError(pgettext(_CTX, "Fənn açılışı tapılmadı."))
+    if not offering.is_active:  # 2026-12-02: ləğv olunmuş təkrar jurnala İM balı düşməsin
+        raise ExamScoreEntryError(service.exam_score_assessment.inactive_offering_message())
     return offering
 
 

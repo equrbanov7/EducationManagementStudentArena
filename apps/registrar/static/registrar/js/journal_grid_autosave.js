@@ -15,6 +15,10 @@
      sayılır və yadda saxlanılır). Göndərilən — həmin xananın adlı sahələri (`att__/score__` gizli
      sahələri və ya `kscore__` select-i), üstəlik CSRF + `action` + `autosave=1`.
 
+   «GÖRDÜYÜM DƏYƏR» (2026-12-02): xananın gizli `orig__` sahəsi (serverin render etdiyi `status|bal`) də göndərilir;
+   bazada başqa dəyər varsa server xananı yazmır (`conflict_cells`) — köhnə vərəq / ikinci cihaz / qaralama daha yeni
+   dəyəri silmir. Kilidli xananın 409-u (`mark_locked`) bütün vərəqi dayandırmır.
+
    SERVER həlledicidir: ünvan və qaydalar «Yadda saxla» ilə EYNİDİR (apps/registrar/journal_autosave.py);
    cavab JSON-dur. Dublikat yoxdur — xana (dərs, qeydiyyat) üzrə unikaldır, təkrar göndəriş eyni dəyəri
    yazır. «Yadda saxla» düyməsi ehtiyat yol kimi işləyir. Uğurdan sonra brauzer qaralaması silinir
@@ -114,6 +118,30 @@
         if (!st.inflight) status(form, "saving");
     }
 
+    // ── «Gördüyüm dəyər» (2026-12-02, apps/registrar/journal_mark_version.py) ─────────────────
+    // Hər xananın gizli `orig__` sahəsi serverin son bildiyi dəyəri (`status|bal`) saxlayır; göndəriş onu aparır.
+    // Yazı təsdiqlənəndə yenilənir — növbəti dəyişiklik təzə dəyərlə müqayisə olunsun.
+    function cellKey(select) {
+        var cell = select.closest("td") || select.parentElement;
+        var orig = cell && cell.querySelector("input[data-jd-orig]");
+        return orig ? orig.name.slice("orig__".length) : "";
+    }
+
+    function refreshOrig(select) {
+        var cell = select.closest("td") || select.parentElement;
+        var orig = cell && cell.querySelector("input[data-jd-orig]");
+        if (!orig) return;
+        var att = cell.querySelector("input[data-jd-sem-att]");
+        var score = cell.querySelector("input[data-jd-sem-score]");
+        var status = att ? att.value : "";
+        orig.value = status ? status + "|" + (score ? score.value : "") : "";
+    }
+
+    function markConflict(select) {
+        var cell = select.closest("td") || select.parentElement;
+        if (cell) cell.classList.add("jd-cell--conflict");
+    }
+
     function settleClean(form, st) {
         if (!changed(form, st).length && typeof grid().clearDraft === "function") grid().clearDraft();
     }
@@ -143,11 +171,19 @@
                 }
                 st.inflight = false;
                 st.attempts = 0;
+                var conflicts = {};
+                (data.conflict_cells || []).forEach(function (key) {
+                    conflicts[key] = true;
+                });
                 sentValues.forEach(function (pair) {
+                    // Toqquşan xana da «göndərilmiş» sayılır (təkrar göndəriş eyni rəddi alar) — amma işarələnir.
                     st.saved.set(pair[0], pair[1]);
+                    if (conflicts[cellKey(pair[0])]) markConflict(pair[0]);
+                    else refreshOrig(pair[0]);
                 });
                 var lost = (data.skipped || 0) + (data.rejected || 0);
-                if (lost > 0) status(form, "partial", message(form, "partial").replace("{n}", String(lost)));
+                if (data.conflict > 0) status(form, "partial", message(form, "conflict").replace("{n}", String(data.conflict)));
+                else if (lost > 0) status(form, "partial", message(form, "partial").replace("{n}", String(lost)));
                 else status(form, "saved");
                 if (changed(form, st).length) schedule(form);
                 else settleClean(form, st);
@@ -156,9 +192,20 @@
                 st.inflight = false;
                 var code = err && err.status ? err.status : 0;
                 if (code >= 400 && code < 500 && code !== 408 && code !== 429) {
-                    // Kilid / bağlı pəncərə / icazə / sessiya — təkrar kömək etməz; qaralama brauzerdə qalır.
-                    st.stopped = true;
                     var text = err.payload && typeof err.payload === "object" ? err.payload.message : "";
+                    if (err.payload && err.payload.code === "mark_locked") {
+                        // 2026-12-02: kilidli XANA bütün vərəqin avtomatik yazısını dayandırmır — yalnız həmin
+                        // xanalar göndərilmiş sayılır (təkrar rədd olunar), sonrakı dəyişikliklər yazılmağa davam edir.
+                        sentValues.forEach(function (pair) {
+                            st.saved.set(pair[0], pair[1]);
+                            markConflict(pair[0]);
+                        });
+                        status(form, "error", text || message(form, "failed"));
+                        if (changed(form, st).length) schedule(form);
+                        return;
+                    }
+                    // Bağlı jurnal / icazə / sessiya / səbəb tələbi — təkrar kömək etməz; qaralama brauzerdə qalır.
+                    st.stopped = true;
                     // Sessiya bitib (2026-10-27): xam xəta yox — «yenidən daxil olun, qaralama brauzerdə qalır».
                     if (code === 401 && err.payload && err.payload.session_expired) text = message(form, "session");
                     status(form, "error", text || message(form, "failed"));

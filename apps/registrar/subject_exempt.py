@@ -277,6 +277,9 @@ def student_exempt_subjects(record, period) -> list:
             enrollment__status=Enrollment.Status.DROPPED,
             enrollment__offering__period=period,
         )
+        # 2026-12-02: «Səhv əlavə olunub» / «Başqa qrupa keçid» azadolma deyil (``is_exempt_from_subject`` ilə eyni
+        # tərif) — məs. ləğv olunmuş təkrar jurnaldan çıxarılan tələbəyə «Azad edilib» yazılmasın.
+        .exclude(removal_reasons__reason__in=_MISPLACEMENT_REASONS)
         .order_by("enrollment__offering__subject__name")
         .values(
             "enrollment__offering__subject_id",

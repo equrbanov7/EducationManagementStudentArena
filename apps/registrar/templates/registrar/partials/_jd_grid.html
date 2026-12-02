@@ -237,6 +237,9 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                                 {% if cell.allows_score %}
                                 {% comment %}Seminar/lab: tək bootstrap-select — q/b · i/e · bal (0–10).
                                 Bal seçilsə i/e avtomatik; gizli att/score sahələri JS ilə sinxronlanır.{% endcomment %}
+                                {# 2026-12-02: vərəqin gördüyü dəyər — köhnə vərəq yeni dəyəri silməsin (journal_mark_version) #}
+                                <input type="hidden" name="orig__{{ cell.lesson.id }}__{{ row.enrollment.id }}"
+                                       value="{% if cell.mark %}{{ cell.mark.status }}|{% if cell.mark.score is not None %}{{ cell.mark.score|floatformat:'-2' }}{% endif %}{% endif %}" data-jd-orig>
                                 <input type="hidden" name="att__{{ cell.lesson.id }}__{{ row.enrollment.id }}"
                                        value="{% if cell.mark %}{{ cell.mark.status }}{% endif %}" data-jd-att data-jd-sem-att>
                                 <input type="hidden" name="score__{{ cell.lesson.id }}__{{ row.enrollment.id }}"
@@ -256,6 +259,8 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                                 {% comment %}Mühazirə xanası: tək gizli att input + seminar/lab ilə EYNİ açılan seçim
                                 (sahib 2026-10-03: «mühazirədə də seminar/labdakı kimi select») — yalnız — · q/b · i/e, bal yoxdur.
                                 Eyni adlı ikinci input YOXDUR (QA 2026-09-05 JOURNAL-TEACHER-13).{% endcomment %}
+                                <input type="hidden" name="orig__{{ cell.lesson.id }}__{{ row.enrollment.id }}"
+                                       value="{% if cell.mark %}{{ cell.mark.status }}|{% if cell.mark.score is not None %}{{ cell.mark.score|floatformat:'-2' }}{% endif %}{% endif %}" data-jd-orig>
                                 <input type="hidden" name="att__{{ cell.lesson.id }}__{{ row.enrollment.id }}"
                                        value="{% if cell.mark %}{{ cell.mark.status }}{% endif %}" data-jd-att data-jd-sem-att>
                                 <div class="bootstrap-single-select jd2-semselect">
