@@ -11,6 +11,10 @@ Tavanlar hesabın İŞLƏTDİYİ qaydadan gəlir (sahib 2026-10-10): Midterm /30
     <span class="ems-badge ems-badge--neutral" title="{% trans 'Fəndə seminar və laboratoriya var: hər növün ədədi ortasının yarısı toplanır (5 + 5); balı olmayan növ 0 sayılır.' context 'registrar.journal' %}">{% include "partials/ems_ui/_activity_label.html" %}: <strong>{{ parts.activity|floatformat:"-2" }}</strong>/{{ parts.activity_max|floatformat:"-2" }} ({% trans "seminar" context "registrar.journal" %} {{ detail.seminar_part|floatformat:"-2" }} + {% trans "lab" context "registrar.journal" %} {{ detail.lab_part|floatformat:"-2" }})</span>
     {% else %}
     <span class="ems-badge ems-badge--neutral" title="{% if parts.practical %}{% trans 'Praktiki məşğələ ballarının ədədi ortası; balsız dərslər sayılmır.' context 'registrar.journal' %}{% else %}{% trans 'Seminar və laboratoriya ballarının ədədi ortası; balsız dərslər sayılmır.' context 'registrar.journal' %}{% endif %}">{% include "partials/ems_ui/_activity_label.html" %}: <strong>{{ parts.activity|floatformat:"-2" }}</strong>/{{ parts.activity_max|floatformat:"-2" }}</span>
+    {% if detail.missing %}
+    {% comment %}Sahib 2026-12-02: ortada ən azı 2 qiymət sayılır — çatışmayan qiymət 0 (10 + 0 → 5).{% endcomment %}
+    <span class="ems-badge ems-badge--warning" data-activity-missing title="{% trans 'Ən azı 2 qiymət sayılır: ikinci qiymət yazılmayıbsa 0 hesablanır (10 + 0 → 5).' context 'registrar.journal' %}">{% trans "Cəmi 1 qiymət — 2-ci qiymət 0 sayılır" context "registrar.journal" %}</span>
+    {% endif %}
     {% endif %}
     {% endwith %}
     <span class="ems-badge ems-badge--neutral">{% trans "Midterm" context "registrar.journal" %}: <strong>{{ parts.midterm|floatformat:"-2" }}</strong>/{{ parts.midterm_max|floatformat:"-2" }}</span>

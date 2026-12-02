@@ -46,6 +46,8 @@ EXPECTED_NEW = {"M1": (35, 25, 14, 32), "M2": (30, 10, 22, 10)}
 # M1/s1: qayıb həddi keçilib, təkrar imtahan davamiyyət balını artırmır.
 # M1/s3: idmançı istisnası, 7.33 + 6.50 + min(18+3,20) + 2.50 = 36.33 → 36.
 EXPECTED_OLD_RULE = {"M1": (44, 40, 18, 36), "M2": (35, 10, 22, 10)}
+# BİRGƏ ORTA + MİNİMUM 2 QİYMƏT (sahib 2026-12-02): M1/s1-in yeganə lab balı 10 → (10 + 0) / 2 = 5 → 40 - 5 = 35.
+EXPECTED_POOLED_MIN_TWO = {"M1": (44, 35, 18, 36), "M2": (35, 10, 22, 10)}
 ENTRY_SURFACES = (
     "entry_single",
     "entry_batch",
@@ -104,9 +106,17 @@ class EntryStandardParityTest(_ParityChecks, EntryStandardFixture, TestCase):
     new_avg_total = "55.00"  # (65 + 50 + 50) / 3
 
 
-@override_settings(ACADEMIC_SELFWORK_ENABLED=True, ACADEMIC_ACTIVITY_SPLIT=False)
+@override_settings(ACADEMIC_SELFWORK_ENABLED=True, ACADEMIC_ACTIVITY_SPLIT=False, ACADEMIC_ACTIVITY_MIN_TWO=False)
 class EntryStandardOldRuleParityTest(_ParityChecks, EntryStandardFixture, TestCase):
-    """Geri dönüş: RİM-də sərbəst iş açılıb, 5 + 5 söndürülüb → 2026-09-25 rəqəmləri (midterm 20) qayıdır."""
+    """Geri dönüş: RİM-də sərbəst iş açılıb, 5 + 5 və minimum-2 söndürülüb → 2026-09-25 rəqəmləri (midterm 20)."""
 
     expected = EXPECTED_OLD_RULE
     new_avg_total = "64.33"  # (74 + 65 + 54) / 3
+
+
+@override_settings(ACADEMIC_SELFWORK_ENABLED=True, ACADEMIC_ACTIVITY_SPLIT=False)
+class EntryStandardPooledMinTwoParityTest(_ParityChecks, EntryStandardFixture, TestCase):
+    """Birgə orta + minimum-2 (sahib 2026-12-02): bütün oxu yolları EYNİ azaldılmış rəqəmi verir."""
+
+    expected = EXPECTED_POOLED_MIN_TWO
+    new_avg_total = "62.67"  # (74 + 60 + 54) / 3

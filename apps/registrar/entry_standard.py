@@ -25,6 +25,7 @@ DÜSTUR (Midterm rejimi) — TƏK yer :func:`compose`
   (``gradebook.lesson_allows_score``) — orta birbaşa 10-luq şkaladadır, miqyaslama yoxdur.
   Balsız dərslər sayılmır; heç bal yoxdursa 0.  2 onluğa yarım-yuxarı.  Sahib 2026-10-10: fəndə
   seminar VƏ laboratoriya varsa 5 + 5 (hər növün ortasının yarısı) — qayda :mod:`apps.registrar.activity_kinds`.
+  Sahib 2026-12-02: tək növlü ortada ən azı 2 qiymət sayılır (1 qiymət 10 → 5), çatışmayan 0.
 * **Midterm (0–30)** — KOLLOKVIUM növlü «Midterm» komponentinin balı (öz tavanı ilə).  Bu
   dövrdə balı olan köhnə «Kollokvium N» qalığı varsa (``interim_components``) o da cəmə düşür,
   hissə ``academic_rules.midterm_max()`` ilə kəsilir (sərbəst iş açıqdırsa 20, sahib 2026-10-10).
@@ -77,6 +78,8 @@ class RuleFlags:
     selfwork: bool
     midterm_max: Decimal
     activity_split: bool
+    #: Fəallıq ortasının minimum qiymət sayı (sahib 2026-12-02: 2; RİM-də söndürülübsə 0).
+    activity_min_count: int = activity_kinds.MIN_SCORES
 
 
 def rule_flags() -> RuleFlags:
@@ -84,6 +87,7 @@ def rule_flags() -> RuleFlags:
         selfwork=academic_rules.selfwork_enabled(),
         midterm_max=Decimal(academic_rules.midterm_max()),
         activity_split=academic_rules.activity_split(),
+        activity_min_count=academic_rules.activity_min_count(),
     )
 
 
@@ -186,11 +190,11 @@ def attendance_part(*, lesson_hours, absence_hours, limit_percent, exempt) -> tu
     return (ZERO if score is None else score), bool(barred)
 
 
-def activity_part(score_sum, score_count) -> Decimal:
+def activity_part(score_sum, score_count, min_count=0) -> Decimal:
     """Bütün balı olan dərslərin BİRGƏ ortası (0–10, 2 onluq, yarım-yuxarı); bal yoxdursa 0.
 
-    5 + 5 bölgüsü (seminar + laboratoriya) :func:`apps.registrar.activity_kinds.activity`-dədir."""
-    return activity_kinds.pooled_mean(score_sum, score_count)
+    5 + 5 bölgüsü (seminar + laboratoriya) və minimum-2 qaydası :func:`apps.registrar.activity_kinds.activity`-dədir."""
+    return activity_kinds.pooled_mean(score_sum, score_count, min_count)
 
 
 def midterm_part(interim_total, cap=None) -> Decimal:
@@ -257,7 +261,9 @@ def compose_from_totals(
         lesson_hours=lesson_hours, absence_hours=absence_hours, limit_percent=limit_percent, exempt=exempt
     )
     totals = lesson_totals if lesson_totals is not None else activity_kinds.LessonTotals(score_sum, score_count)
-    detail = activity_kinds.activity(totals, activity_bits, split_enabled=flags.activity_split)
+    detail = activity_kinds.activity(
+        totals, activity_bits, split_enabled=flags.activity_split, min_count=flags.activity_min_count
+    )
     return compose(
         attendance_score=att,
         activity=detail.value,

@@ -126638,3 +126638,23 @@ msgstr "Kurse, die Lehrende für die ganze Universität geöffnet haben — alle
 msgctxt "courses.catalog"
 msgid "Kursa bax"
 msgstr "Kurs ansehen"
+
+msgctxt "registrar.journal"
+msgid "Cəmi 1 qiymət — 2-ci qiymət 0 sayılır"
+msgstr "Nur 1 Note — die 2. Note zählt als 0"
+
+msgctxt "registrar.journal"
+msgid "Ən azı 2 qiymət sayılır: ikinci qiymət yazılmayıbsa 0 hesablanır (10 + 0 → 5)."
+msgstr "Es werden mindestens 2 Noten gezählt: fehlt die zweite Note, zählt sie als 0 (10 + 0 → 5)."
+
+msgctxt "syllabus.assessment"
+msgid "Ən azı 2 qiymət sayılır: tələbənin semestrdə cəmi 1 qiyməti varsa, ikinci qiymət 0 hesablanır (məsələn, 10 + 0 = 5 bal)."
+msgstr "Es werden mindestens 2 Noten gezählt: Hat ein Studierender im Semester nur 1 Note, zählt die zweite als 0 (zum Beispiel 10 + 0 = 5 Punkte)."
+
+msgctxt "core.runtime_settings"
+msgid "Fəallıq balı üçün ən azı 2 qiymət"
+msgstr "Mindestens 2 Noten für die Aktivitätspunktzahl"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda fəallıq balının ortası ən azı 2 qiymətə bölünür: tələbənin cəmi 1 seminar (və ya 1 laboratoriya) qiyməti varsa, ikinci qiymət 0 sayılır (10 + 0 → 5). Fəndə həm seminar, həm laboratoriya varsa 1 seminar + 1 laboratoriya qiyməti kifayətdir. Söndürüləndə orta yalnız yazılmış qiymətlərdən çıxarılır. Yalnız 2026/2027 və sonrakı semestrlərə aiddir."
+msgstr "Wenn aktiviert, wird der Aktivitätsdurchschnitt durch mindestens 2 Noten geteilt: Hat ein Studierender nur 1 Seminar- (oder 1 Labor-)Note, zählt die zweite als 0 (10 + 0 → 5). Hat das Fach Seminare und Labore, genügen 1 Seminar- + 1 Labornote. Wenn deaktiviert, zählen nur die eingetragenen Noten. Gilt nur für Semester ab 2026/2027."

@@ -14,7 +14,7 @@ kollokvium, sərbəst iş) hesabı və görüntüsü DƏYİŞMİR — dövr qər
 Testlər ``RUNTIME_SETTINGS_ENABLED=False`` ilə işləyir (defolt oxunur); köhnə qaydanı yoxlamaq üçün
 ``@override_settings(ACADEMIC_SELFWORK_ENABLED=True)`` / ``ACADEMIC_ACTIVITY_SPLIT=False`` /
 ``JOURNAL_LESSON_ACTIVATION=True`` / ``JOURNAL_OFF_SCHEDULE_FLAG=True`` / ``AI_ASSISTANT_BUTTON=False`` / ``EXAM_AVAILABLE_PAGE=True`` /
-``ACADEMIC_COURSEWORK_ENABLED=True``.
+``ACADEMIC_COURSEWORK_ENABLED=True`` / ``ACADEMIC_ACTIVITY_MIN_TWO=False``.
 """
 
 from __future__ import annotations
@@ -31,6 +31,8 @@ _YEAR_RE = re.compile(r"\d{4}")
 #: Semestr (imtahanaqədər) balının hissələri — cəm həmişə 50.
 ATTENDANCE_MAX = 10
 ACTIVITY_MAX = 10
+#: Fəallıq ortasının minimum qiymət sayı (sahib 2026-12-02; = ``registrar.activity_kinds.MIN_SCORES``).
+ACTIVITY_MIN_SCORES = 2
 SELFWORK_POINTS = 10
 #: Sərbəst iş söndürüləndə onun balı midterm-ə keçir: 20 + 10 = 30.
 MIDTERM_MAX_WITH_SELFWORK = 20
@@ -54,6 +56,16 @@ def midterm_max() -> int:
 def activity_split() -> bool:
     """Seminar + laboratoriya olan fəndə fəallıq 5 + 5 (ayrı ortalar); söndürülüdə birgə orta."""
     return runtime_settings.get_bool("academic.activity_split")
+
+
+def activity_min_two() -> bool:
+    """Fəallıq ortası ən azı 2 qiymətə bölünür (sahib 2026-12-02: «2 seminar alma məcburiyyəti»)."""
+    return runtime_settings.get_bool("academic.activity_min_two")
+
+
+def activity_min_count() -> int:
+    """Fəallıq ortasının minimum qiymət sayı: qayda açıqdırsa 2, söndürülübsə 0 (məxrəc = qiymət sayı)."""
+    return ACTIVITY_MIN_SCORES if activity_min_two() else 0
 
 
 def coursework_enabled() -> bool:
@@ -180,6 +192,7 @@ def snapshot() -> dict:
         "attendance_max": ATTENDANCE_MAX,
         "activity_max": ACTIVITY_MAX,
         "activity_split": activity_split(),
+        "activity_min_two": activity_min_two(),
         "coursework": coursework_enabled(),
         "lesson_activation": lesson_activation_enabled(),
         "off_schedule_flag": off_schedule_flag_enabled(),
@@ -196,6 +209,8 @@ __all__ = [
     "MIDTERM_MAX_WITHOUT_SELFWORK",
     "MIDTERM_MAX_WITH_SELFWORK",
     "SELFWORK_POINTS",
+    "activity_min_count",
+    "activity_min_two",
     "activity_split",
     "ai_assistant_button_enabled",
     "coursework_active_for_offering",

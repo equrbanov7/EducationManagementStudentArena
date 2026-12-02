@@ -96,6 +96,12 @@ SPLIT_NOTES = {
         _CTX, "Seminar və laboratoriya: seminar ballarının ortası 5 + laboratoriya ballarının ortası 5 (cəmi 10)."
     ),
 }
+#: Minimum-2 qaydasının izahı (sahib 2026-12-02 «tələbənin 2 seminar alma məcburiyyəti olsun»).
+MIN_TWO_NOTE = pgettext_lazy(
+    _CTX,
+    "Ən azı 2 qiymət sayılır: tələbənin semestrdə cəmi 1 qiyməti varsa, ikinci qiymət 0 hesablanır "
+    "(məsələn, 10 + 0 = 5 bal).",
+)
 #: 5 + 5 düsturunun İKİ sətri (seminar + laboratoriya olan fəndə).
 SPLIT_PART_LABELS = {
     SEMINAR: pgettext_lazy(_CTX, "Seminar ballarının ortası"),
@@ -176,10 +182,16 @@ def activity_label(kinds, *, split=None) -> str:
     return str(labels[kinds])
 
 
-def activity_note(kinds, *, split=None) -> str:
+def activity_note(kinds, *, split=None, min_two=None) -> str:
+    """Fəallıq sətrinin izahı; ``min_two`` — minimum-2 qaydası (``None`` → CARİ RİM tənzimləməsi, sahib 2026-12-02).
+    5 + 5 bölgüsündə (seminar + lab) əlavə cümlə yoxdur — hər növün payı onsuz da öz qiymətlərindən gəlir."""
     kinds = normalize_kinds(kinds)
-    notes = ACTIVITY_NOTES if kinds == (LEVEL,) or not _split(split) else SPLIT_NOTES
-    return str(notes[kinds])
+    split_on = kinds != (LEVEL,) and _split(split)
+    note = str((SPLIT_NOTES if split_on else ACTIVITY_NOTES)[kinds])
+    min_two = academic_rules.activity_min_two() if min_two is None else bool(min_two)
+    if min_two and not (split_on and kinds == (SEMINAR, LAB)):
+        note = f"{note} {MIN_TWO_NOTE}"
+    return note
 
 
 def _level_rows() -> list[dict]:
@@ -238,6 +250,7 @@ __all__ = [
     "SEMINAR",
     "SEMESTER_KEYS",
     "SPLIT_LABELS",
+    "MIN_TWO_NOTE",
     "SPLIT_NOTES",
     "SPLIT_PART_LABELS",
     "activity_kinds_for_offering",

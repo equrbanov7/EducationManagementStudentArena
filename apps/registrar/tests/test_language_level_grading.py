@@ -4,6 +4,7 @@ import datetime
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
+from django.test import override_settings
 
 from apps.registrar import gradebook
 from apps.registrar import language_level_grading as policy
@@ -54,6 +55,7 @@ class LanguageLevelGradingTests(_GuestRosterBase):
 
         enrollment = self.enrollment()
         self.mark(enrollment, 1, status="present", score=10)
+        self.mark(enrollment, 2, status="present", score=10)  # minimum-2 qaydası (sahib 2026-12-02)
         component = AssessmentComponent.objects.create(
             organization=self.org, offering=self.offering, name="Midterm", kind="kollokvium", max_score=30
         )
@@ -159,12 +161,29 @@ class LanguageLevelGradingTests(_GuestRosterBase):
         self.offering.save(update_fields=["lesson_hours"])
         enrollment = self.enrollment()
         for index in range(10):
-            self.mark(enrollment, index, status="absent" if index == 1 else "present", score=8 if index == 0 else None)
+            # İki praktiki qiymət — minimum-2 qaydası (sahib 2026-12-02) ortanı dəyişmir: (8 + 8) / 2 = 8.
+            score = 8 if index in (0, 2) else None
+            self.mark(enrollment, index, status="absent" if index == 1 else "present", score=score)
         single = entry_parts_for(enrollment, 50)
         batch = finals_batch.build([enrollment])
         batched = entry_parts_for(enrollment, 50, **batch.entry_kwargs(enrollment))
         self.assertEqual((single.attendance, single.activity, single.total), (9, 8, 17))
         self.assertEqual((batched.attendance, batched.activity, batched.total), (9, 8, 17))
+
+    def test_single_practical_score_counts_as_two_with_zero(self):
+        """Sahib 2026-12-02: 1 praktiki (seminar) qiyməti 10 → (10 + 0) / 2 = 5; tək və toplu yol eyni."""
+        from apps.registrar import finals_batch
+        from apps.registrar.gradebook_components import entry_parts_for
+
+        enrollment = self.enrollment()
+        self.mark(enrollment, 1, status="present", score=10)
+        single = entry_parts_for(enrollment, 50)
+        batch = finals_batch.build([enrollment])
+        batched = entry_parts_for(enrollment, 50, **batch.entry_kwargs(enrollment))
+        self.assertEqual(single.activity, Decimal("5.00"))
+        self.assertEqual(batched.activity, Decimal("5.00"))
+        with override_settings(ACADEMIC_ACTIVITY_MIN_TWO=False):
+            self.assertEqual(entry_parts_for(enrollment, 50).activity, Decimal("10.00"))
 
     def test_direct_historical_level_parts_retain_documented_athlete_exception(self):
         from apps.registrar.gradebook_components import entry_parts_for
