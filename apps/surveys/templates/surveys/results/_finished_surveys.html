@@ -1,0 +1,22 @@
+{% load i18n %}
+{% comment %}Sahib 2026-12-02: BİTMİŞ ümumi sorğuların nəticəsi — nəticəyə baxmaq icazəsi olan hər kəsə
+(``rp.finished_surveys``). Keçid bu bölmədə yalnız-oxu nəticə görünüşünü açır (``?er_survey=<id>``).{% endcomment %}
+{% if rp.finished_surveys %}
+<section class="svr-live-surveys svr-done-surveys" aria-labelledby="svr-done-surveys-title" data-svr-finished-surveys>
+    <h2 id="svr-done-surveys-title" class="svr-live-surveys__title">
+        <i class="fas fa-square-poll-horizontal" aria-hidden="true"></i>
+        {% trans "Bitmiş sorğuların nəticələri" context "surveys.results" %}
+    </h2>
+    <ul class="svr-live-surveys__list">
+        {% for item in rp.finished_surveys %}
+        <li class="svr-live-surveys__item">
+            <a class="svr-live-surveys__link" href="{{ item.url }}">
+                <span class="svr-live-surveys__name">{{ item.title }}</span>
+                {% if item.closes_on %}<span class="svr-live-surveys__meta">{% blocktrans trimmed with date=item.closes_on|date:"d.m.Y" context "surveys.results" %}bağlanıb: {{ date }}{% endblocktrans %}</span>{% endif %}
+                <span class="svr-live-surveys__cta">{% trans "Nəticəyə bax" context "surveys.results" %} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}

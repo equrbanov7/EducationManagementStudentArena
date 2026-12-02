@@ -125049,3 +125049,16 @@ msgstr "%(n)s cell(s) were already changed in another tab or device — the old 
 msgctxt "registrar.exam_score_entry"
 msgid "Bu fənn jurnalı ləğv olunub (aktiv deyil) — imtahan balı yazıla bilməz. Tələbələrin aktiv jurnalını seçin."
 msgstr "This subject journal has been cancelled (inactive) — exam scores cannot be entered. Choose the students' active journal."
+
+msgctxt "surveys.results"
+msgid "Bitmiş sorğuların nəticələri"
+msgstr "Results of finished surveys"
+
+#, python-format
+msgctxt "surveys.results"
+msgid "bağlanıb: %(date)s"
+msgstr "closed: %(date)s"
+
+msgctxt "surveys.results"
+msgid "Nəticəyə bax"
+msgstr "View results"

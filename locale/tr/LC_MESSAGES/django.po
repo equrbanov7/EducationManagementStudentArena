@@ -124207,3 +124207,16 @@ msgstr "%(n)s hücre başka bir sekmede veya cihazda zaten değiştirildi — es
 msgctxt "registrar.exam_score_entry"
 msgid "Bu fənn jurnalı ləğv olunub (aktiv deyil) — imtahan balı yazıla bilməz. Tələbələrin aktiv jurnalını seçin."
 msgstr "Bu ders defteri iptal edilmiş (aktif değil) — sınav puanı girilemez. Öğrencilerin aktif defterini seçin."
+
+msgctxt "surveys.results"
+msgid "Bitmiş sorğuların nəticələri"
+msgstr "Biten anketlerin sonuçları"
+
+#, python-format
+msgctxt "surveys.results"
+msgid "bağlanıb: %(date)s"
+msgstr "kapandı: %(date)s"
+
+msgctxt "surveys.results"
+msgid "Nəticəyə bax"
+msgstr "Sonuçları gör"

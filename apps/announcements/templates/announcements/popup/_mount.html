@@ -11,7 +11,8 @@ elanın başlığı ilə adlanır (`aria-labelledby`, JS addım dəyişəndə ye
 * ƏSAS DÜYMƏ (2026-12-02, sahib): elanda keçid / müraciət varsa (`item.popup_action`) düymə BİRBAŞA
   popup-da görünür — «Ətraflı bax»-a keçmək lazım deyil. `url` → keçid yeni pəncərədə açılır (həm xarici,
   həm saytın öz yolu, məs. /sorgu/s/…), klik `apply` qəbzinə yazılır; `internal` → detalın müraciət
-  formasına keçid. Klik OXU TƏSDİQİ sayılır: məcburi elanda `ack` (confirm), adi elanda `popup_seen`;
+  formasına keçid. Klik OXU TƏSDİQİ sayılır: məcburi elanda `ack` (confirm), adi elanda `popup_seen` + `read` (oxundu);
+  elan mətnindəki keçid və sənəd klikləri də elanı oxunmuş sayır (sahib 2026-12-02);
   sonra elan stepper-dən çıxır və bir daha açılmır.
 İmtahan səhifələrində tag `[]` qaytarır.{% endcomment %}
 {% announcements_popup as ann_popup %}
@@ -99,6 +100,6 @@ elanın başlığı ilə adlanır (`aria-labelledby`, JS addım dəyişəndə ye
         </div>
     </div>
 </div>
-<script src="{% static 'announcements/js/popup.js' %}?v=20261202-2" defer></script>
+<script src="{% static 'announcements/js/popup.js' %}?v=20261202-3" defer></script>
 {% endwith %}
 {% endif %}

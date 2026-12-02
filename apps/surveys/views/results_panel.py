@@ -25,6 +25,7 @@ from ..services import analytics_guard as guard
 from ..services.filters import report_metadata
 from .results_filters import effective_params, period_options, query_string, resolve
 from .results_labels import TAB_GENERAL, TAB_LABELS, TAB_OVERVIEW, TAB_TEACHERS, TABS, short_label
+from .results_surveys import finished_survey_links, survey_result_context
 
 CTX = "surveys.results"
 
@@ -306,6 +307,7 @@ def _base(resolved, request, base_url, filters, urls) -> dict:
         "can_manage": can_manage,
         "builder_url": builder_results_url(request, resolved.organization, base_url, can_manage),
         "live_surveys": live_survey_links(request, resolved.organization, base_url),
+        "finished_surveys": finished_survey_links(request, resolved.organization, base_url),
         "period": resolved.query.period,
         "filters": filters,
         "base_url": base_url,
@@ -341,14 +343,18 @@ def _live_context(resolved, request, base_url) -> dict:
 @report_metadata()
 def panel_context(context) -> dict:
     request = context.get("request")
-    resolved = resolve(request, with_choices=True) if request is not None else None
     base_url = context.get("profile_base_url") or reverse("accounts:profile")
+    survey_view = survey_result_context(request, getattr(request, "organization", None), base_url)
+    if survey_view is not None:
+        return survey_view
+    resolved = resolve(request, with_choices=True) if request is not None else None
     if resolved is None:
         organization = getattr(request, "organization", None)
         return {
             "state": "forbidden",
             "builder_url": builder_results_url(request, organization, base_url),
             "live_surveys": live_survey_links(request, organization, base_url),
+            "finished_surveys": finished_survey_links(request, organization, base_url),
         }
     organization, scope, query = resolved.organization, resolved.scope, resolved.query
     if not resolved.campaigns or not resolved.campaign_ids:
@@ -359,6 +365,7 @@ def panel_context(context) -> dict:
             "campaigns_url": f"{base_url}?section=evaluation-campaigns",
             "builder_url": builder_results_url(request, organization, base_url, can_manage),
             "live_surveys": live_survey_links(request, organization, base_url),
+            "finished_surveys": finished_survey_links(request, organization, base_url),
         }
     if resolved.live:
         return _live_context(resolved, request, base_url)

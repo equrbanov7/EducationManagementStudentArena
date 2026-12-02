@@ -18,7 +18,8 @@
  *     (popup bloklayıcısı yoxdur, `window.open` lazım deyil); paralel olaraq `apply` (keçid qəbzi) və
  *     oxu təsdiqi POST olunur.
  *   * `internal` — əvvəl təsdiq, sonra detalın müraciət formasına keçid (eyni pəncərə).
- *   Oxu təsdiqi: məcburi elan → `ack` {confirm: true}; adi elan → `popup_seen` [id]. Uğurdan sonra
+ *   Oxu təsdiqi: məcburi elan → `ack` {confirm: true}; adi elan → `popup_seen` {ids, read: true} — elan
+ *   OXUNMUŞ sayılır (`read_at`, sayğac azalır). Elan mətnindəki keçidə / sənədə klik də oxu sayılır. Uğurdan sonra
  *   elan stepper-dən çıxır; heç nə qalmayıbsa modal bağlanır. Təkrar klik eyni elan üçün ikinci
  *   sorğu göndərmir (`data-ann-done` / `busy`), server tərəfi də idempotentdir.
  *
@@ -208,12 +209,32 @@
                         return payload;
                     });
             }
+            return markRead(item);
+        }
+
+        /* Adi elan: keçid kliki = OXUNDU (`popup_seen` + `read: true` → serverdə `read_at`), sayğac azalır. */
+        function markRead(item) {
             return window.EMSCore.fetchJSON(modalEl.getAttribute("data-seen-url"), {
                 method: "POST",
-                data: { ids: [item.getAttribute("data-id")] },
+                data: { ids: [item.getAttribute("data-id")], read: true },
                 keepalive: true
-            });
+            })
+                .then(function (payload) {
+                    if (payload && payload.newly_read) { decrementBadge(); }
+                    return payload;
+                });
         }
+
+        /* Elan mətnindəki keçid / sənəd linki (sahib 2026-12-02): klik elanı oxunmuş sayır. Məcburi elanın
+         * təsdiqini əvəz etmir (təsdiq yalnız əsas düymə və ya «Təsdiq edirəm» ilə). Hər elan üçün bir dəfə. */
+        modalEl.addEventListener("click", function (event) {
+            var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+            if (!link || !window.EMSCore) { return; }
+            var item = link.closest("[data-ann-popup-item]");
+            if (!item || item.hasAttribute("data-ann-read")) { return; }
+            item.setAttribute("data-ann-read", "1");
+            markRead(item).catch(function () { item.removeAttribute("data-ann-read"); });
+        });
 
         modalEl.addEventListener("hide.bs.modal", function (event) {
             if (isLocked()) {

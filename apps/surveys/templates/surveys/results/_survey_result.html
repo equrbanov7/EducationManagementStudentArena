@@ -1,0 +1,11 @@
+{% load i18n static %}
+{% comment %}Bitmiş ümumi sorğunun nəticəsi — «Sorğu nəticələri» bölməsində yalnız-oxu (sahib 2026-12-02).
+Məzmun qurucunun «Nəticələr» tab-ı ilə eynidir (``surveys/builder/_results.html``, eyni qaydalar).{% endcomment %}
+<link rel="stylesheet" href="{% static 'surveys/css/survey_cabinet.css' %}?v=20260930-1">
+<link rel="stylesheet" href="{% static 'surveys/css/builder.css' %}?v=20260930-1">
+<link rel="stylesheet" href="{% static 'surveys/css/builder_editor.css' %}?v=20261202-live">
+<div class="svr-survey" data-svr-survey-result>
+    <a class="svr-survey__back" href="{{ rp.back_url }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {% trans "Sorğu nəticələrinə qayıt" context "surveys.results" %}</a>
+    <h2 class="svr-survey__title">{{ rp.survey.title }}</h2>
+    {% with bp=rp.bp res=rp.res %}{% include "surveys/builder/_results.html" %}{% endwith %}
+</div>

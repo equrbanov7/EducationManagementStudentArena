@@ -197,6 +197,10 @@ class GeneralSurveyLiveRimOnlyTest(TestCase):
         rim = client_for(self.w["org"], self.rim).get(SECTION)
         self.assertContains(rim, LIVE_BLOCK)
         self.assertContains(rim, "Sistem sorğusu")
-        self.assertNotContains(rim, "Köhnə sorğu")
+        # Bağlı sorğu canlı siyahıda deyil — «Bitmiş sorğuların nəticələri» blokundadır (sahib 2026-12-02 axşam).
+        html = rim.content.decode()
+        live = html.split(LIVE_BLOCK, 1)[1].split("</section>", 1)[0]
+        self.assertNotIn("Köhnə sorğu", live)
+        self.assertIn("Köhnə sorğu", html.split("data-svr-finished-surveys", 1)[1])
         self.assertContains(rim, f"survey={open_survey.pk}&amp;tab=results")
         self.assertNotContains(client_for(self.w["org"], self.qc_head).get(SECTION), LIVE_BLOCK)
