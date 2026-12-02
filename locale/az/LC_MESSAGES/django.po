@@ -124268,3 +124268,15 @@ msgstr "Sorğu hələ bitməyib — nəticələr sorğu bağlandıqdan sonra gö
 msgctxt "surveys.builder"
 msgid "Bitməmiş sorğunun nəticəsini yalnız RİM rəhbəri görür. İndi yalnız iştirak göstərilir."
 msgstr "Bitməmiş sorğunun nəticəsini yalnız RİM rəhbəri görür. İndi yalnız iştirak göstərilir."
+
+msgctxt "courses.catalog"
+msgid "Kataloqda hamısı"
+msgstr "Kataloqda hamısı"
+
+msgctxt "courses.catalog"
+msgid "Müəllimlərin bütün universitet üçün açdığı kurslar — hər kəs baxa bilər."
+msgstr "Müəllimlərin bütün universitet üçün açdığı kurslar — hər kəs baxa bilər."
+
+msgctxt "courses.catalog"
+msgid "Kursa bax"
+msgstr "Kursa bax"

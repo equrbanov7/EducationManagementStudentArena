@@ -6,7 +6,7 @@ from django.urls import reverse
 
 from apps.accounts import profile_hooks
 from apps.courses.models import Course
-from apps.courses.public import annotate_card_engagement, build_teacher_course_list
+from apps.courses.public import annotate_card_engagement, build_teacher_course_list, open_courses_for
 from apps.exams.models import Exam, StudentGroup
 from apps.notifications.public import build_profile_notification_state, get_unread_count
 from core.cache import get_or_set_cached_profile_badge_counts
@@ -154,6 +154,7 @@ class _Stage1Mixin:
         # Kontekst açarları hər halda qalır (boş siyahı / 0) — şablon müqaviləsi
         # (`test_profile_refactor_characterization`) dəyişmir.
         self.renders_identity_panel = self._section_renders_identity_panel()
+        self.open_courses = []  # «Hamıya açıq kurslar» bloku (my-courses / assigned-courses)
         self.organization_access_rows = []
         if self.renders_identity_panel:
             self.organization_access_rows = _build_user_organization_access_rows(
@@ -238,6 +239,8 @@ class _Stage1Mixin:
                     base_queryset=self.created_courses_qs, params=self.request.GET, user=self.request.user
                 )
                 self.my_created_courses = self.my_courses_section["courses"]
+                # 2026-12-02 (sahib): başqa müəllimlərin bütün universitetə açdığı kurslar — ayrıca blok.
+                self.open_courses = open_courses_for(self.request.user, self.active_organization)
             self._my_exams_ctx = self._defer(
                 lambda: build_my_exams_context(
                     self.request, my_exams_qs=self.my_exams_qs, active_section=self.active_section
@@ -358,6 +361,8 @@ class _Stage1Mixin:
                     self.assigned_courses_qs = self.assigned_courses_qs.filter(courses_q)
                 # 2026-12-02: kartda unikal baxan + bəyənmə sayı (alt-sorğu, N+1 yoxdur).
                 self.assigned_courses = list(annotate_card_engagement(self.assigned_courses_qs)[:20])
+                # 2026-12-02 (sahib): «bütün uni ilə paylaşanda hamı görmür» — açıq kurslar tələbənin öz bölməsində.
+                self.open_courses = open_courses_for(self.request.user, self.active_organization)
             if self.active_section == "my-results":
                 # İlk açılışda cari semestr (payız/yaz) defoltdur — bax `academic_filter_selection`.
                 self.my_results_year, self.my_results_season = academic_filter_selection(self.request)

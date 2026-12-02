@@ -113,6 +113,7 @@ class _Stage4Mixin:
             "assigned_tasks_active_filter": self.assigned_tasks_active_filter,
             "assigned_tasks_search_query": self.assigned_tasks_search_query,
             "assigned_courses": self.assigned_courses,
+            "open_courses": self.open_courses,
             "assigned_courses_search_query": self.assigned_courses_search_query,
             "my_results_count": self.my_results_count,
             "my_result_items": self.my_result_items,

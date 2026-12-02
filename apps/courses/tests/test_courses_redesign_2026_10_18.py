@@ -179,8 +179,9 @@ class MyCoursesListTests(_Base):
             self._section()
         self.assertEqual(len(small.captured_queries), len(large.captured_queries))
         course_queries = [q for q in large.captured_queries if "courses_course" in q["sql"]]
-        # KPI aqreqatı + filtr seçimləri + kart səhifəsi (+ qrup çipləri); filtrsiz COUNT yoxdur.
-        self.assertLessEqual(len(course_queries), 4, [q["sql"][:90] for q in course_queries])
+        # KPI aqreqatı + filtr seçimləri + kart səhifəsi (+ qrup çipləri); filtrsiz COUNT yoxdur;
+        # 2026-12-02: + «Hamıya açıq kurslar» blokunun TƏK sabit sorğusu (``open_courses_for``).
+        self.assertLessEqual(len(course_queries), 5, [q["sql"][:90] for q in course_queries])
 
     def test_member_teacher_sees_course_without_owner_actions(self):
         CourseMembership.objects.create(course=self.course, user=self.other, role="teacher")
