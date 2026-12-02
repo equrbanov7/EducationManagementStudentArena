@@ -94,11 +94,12 @@ def _published_points(points, published_ids):
     return result
 
 
-def trend_block(organization, scope, filters, campaigns):
-    """Dövrlər üzrə dinamika: seçim (+ kafedra) + universitet (kontekst) xətləri."""
+def trend_block(organization, scope, filters, campaigns, *, live_access=False):
+    """Dövrlər üzrə dinamika: seçim (+ kafedra) + universitet (kontekst) xətləri.
+    ``live_access`` (RİM rəhbəri) — davam edən kampaniyanın nöqtəsi də göstərilir."""
     from apps.organizations.public import ORG_WIDE_SCOPE
 
-    published_ids = {row["id"] for row in guard.published_campaigns(campaigns)}
+    published_ids = {row["id"] for row in guard.result_campaigns(campaigns, include_live=live_access)}
     selection = public.trend(
         organization,
         scope,
@@ -191,9 +192,9 @@ def _breakdown_chart(rows):
     }
 
 
-def overview_tab(organization, scope, filters, summary, query, *, family=None, campaigns=()) -> dict:
+def overview_tab(organization, scope, filters, summary, query, *, family=None, campaigns=(), live_access=False) -> dict:
     """``{"overview": {...}, "overview_chart": {...}}`` — gizli dəstdə yalnız dinamika qalır."""
-    trend = trend_block(organization, scope, filters, campaigns)
+    trend = trend_block(organization, scope, filters, campaigns, live_access=live_access)
     if summary["suppressed"]:
         return {"overview": {"visible": False, "trend": trend}, "overview_chart": {"trend": trend["chart"]}}
     total_n = summary["n"]

@@ -114,6 +114,11 @@ class NamedResultsTest(TestCase):
             self.assertEqual(results_state(survey), "ready")
             data = question_results(survey, with_identity=True)
         self.assertEqual(data["n"], 1)
+        # 2026-12-02: bitməmiş sorğunun nəticəsi/ixracı yalnız RİM rəhbərinə — idarəçi bağlanandan sonra görür.
+        export_url = reverse("surveys:builder_export", args=[survey.pk])
+        self.assertEqual(client_for(self.w["org"], self.qc_head).get(export_url).status_code, 409)
+        with bypass_rls():
+            builder.close(survey)
         page = client_for(self.w["org"], self.qc_head).get(
             PROFILE + f"?section=surveys-builder&survey={survey.pk}&tab=results"
         )

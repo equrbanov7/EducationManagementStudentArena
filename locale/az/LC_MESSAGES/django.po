@@ -124217,3 +124217,54 @@ msgstr "Ümumi sorğuların nəticələri → Sorğu qurucusu"
 msgctxt "surveys.results"
 msgid "Bu bölmə yalnız müəllim qiymətləndirməsini göstərir. Ümumi sorğuların (məs. sistemin qiymətləndirilməsi) nəticələri «Sorğu qurucusu»nda, sorğunun «Nəticələr» tab-ındadır."
 msgstr "Bu bölmə yalnız müəllim qiymətləndirməsini göstərir. Ümumi sorğuların (məs. sistemin qiymətləndirilməsi) nəticələri «Sorğu qurucusu»nda, sorğunun «Nəticələr» tab-ındadır."
+
+#, python-format
+msgctxt "surveys.results"
+msgid "%(label)s — davam edir (canlı nəticə)"
+msgstr "%(label)s — davam edir (canlı nəticə)"
+
+msgctxt "surveys.results"
+msgid "Bütün dövrlər (davam edən daxil)"
+msgstr "Bütün dövrlər (davam edən daxil)"
+
+#, python-format
+msgctxt "surveys.results"
+msgid "Davam edən kampaniya — %(label)s (canlı nəticə)"
+msgstr "Davam edən kampaniya — %(label)s (canlı nəticə)"
+
+msgctxt "surveys.results"
+msgid "davam edir · canlı nəticə"
+msgstr "davam edir · canlı nəticə"
+
+msgctxt "surveys.results"
+msgid "Kampaniya davam edir — rəqəmlər dəyişə bilər. Bitməmiş kampaniyanın nəticəsini yalnız RİM rəhbəri görür; digər istifadəçilər üçün nəticə kampaniya bağlanandan sonra açılır. Cavab sayları dəqiq deyil, aralıqla göstərilir (məs. «10+»)."
+msgstr "Kampaniya davam edir — rəqəmlər dəyişə bilər. Bitməmiş kampaniyanın nəticəsini yalnız RİM rəhbəri görür; digər istifadəçilər üçün nəticə kampaniya bağlanandan sonra açılır. Cavab sayları dəqiq deyil, aralıqla göstərilir (məs. «10+»)."
+
+msgctxt "surveys.results"
+msgid "Davam edən sorğular — canlı nəticə"
+msgstr "Davam edən sorğular — canlı nəticə"
+
+msgctxt "surveys.results"
+msgid "yalnız RİM rəhbəri"
+msgstr "yalnız RİM rəhbəri"
+
+msgctxt "surveys.results"
+msgid "Bu sorğular hələ bitməyib — nəticələri digər istifadəçilər üçün sorğu bağlanana qədər gizlidir."
+msgstr "Bu sorğular hələ bitməyib — nəticələri digər istifadəçilər üçün sorğu bağlanana qədər gizlidir."
+
+#, python-format
+msgctxt "surveys.results"
+msgid "bağlanır: %(date)s"
+msgstr "bağlanır: %(date)s"
+
+msgctxt "surveys.results"
+msgid "Canlı nəticəyə bax"
+msgstr "Canlı nəticəyə bax"
+
+msgctxt "surveys.builder"
+msgid "Sorğu hələ bitməyib — nəticələr sorğu bağlandıqdan sonra görünəcək."
+msgstr "Sorğu hələ bitməyib — nəticələr sorğu bağlandıqdan sonra görünəcək."
+
+msgctxt "surveys.builder"
+msgid "Bitməmiş sorğunun nəticəsini yalnız RİM rəhbəri görür. İndi yalnız iştirak göstərilir."
+msgstr "Bitməmiş sorğunun nəticəsini yalnız RİM rəhbəri görür. İndi yalnız iştirak göstərilir."

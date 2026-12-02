@@ -34,7 +34,7 @@ from .analytics_guard import count_bucket
 from .audience import normalize_filter, unit_choices
 from .questions import allowed_kinds, is_locked
 from .survey_builder import GENERIC_SURVEY_KINDS, default_close_date
-from .survey_results import likert_labels, participation, question_results, respondents, results_state
+from .survey_results import likert_labels, participation, question_results, respondents, visible_results_state
 
 STATUS_FILTERS = ("active", "draft", "published", "closed", "archived", "all")
 TABS = ("settings", "questions", "results")
@@ -215,7 +215,8 @@ def _settings_context(request, survey) -> dict:
 def _results_context(request, survey, manage) -> dict:
     if survey.is_teacher_evaluation:
         return {"teacher": True, "results_url": reverse("accounts:profile") + "?section=evaluation-results"}
-    state = results_state(survey)
+    # Sahib 2026-12-02: bitməmiş sorğunun nəticəsi yalnız RİM rəhbərinə (``visible_results_state``).
+    state = visible_results_state(survey, getattr(request, "user", None), request=request)
     data = {"teacher": False, "state": state, "participation": participation(survey) if state != "draft" else None}
     if state == "ready":
         data["results"] = question_results(survey, with_identity=manage and not survey.anonymous)

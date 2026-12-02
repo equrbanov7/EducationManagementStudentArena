@@ -1,0 +1,24 @@
+{% load i18n %}
+{% comment %}Sahib 2026-12-02: davam edən ümumi sorğuların CANLI nəticəsi — yalnız RİM rəhbəri görür
+(``rp.live_surveys`` başqalarına boşdur). Keçid «Sorğu qurucusu»nda sorğunun «Nəticələr» tab-ına aparır.{% endcomment %}
+{% if rp.live_surveys %}
+<section class="svr-live-surveys" aria-labelledby="svr-live-surveys-title" data-svr-live-surveys>
+    <h2 id="svr-live-surveys-title" class="svr-live-surveys__title">
+        <i class="fas fa-tower-broadcast" aria-hidden="true"></i>
+        {% trans "Davam edən sorğular — canlı nəticə" context "surveys.results" %}
+        <span class="ems-badge ems-badge--warning">{% trans "yalnız RİM rəhbəri" context "surveys.results" %}</span>
+    </h2>
+    <p class="svr-live-surveys__text">{% trans "Bu sorğular hələ bitməyib — nəticələri digər istifadəçilər üçün sorğu bağlanana qədər gizlidir." context "surveys.results" %}</p>
+    <ul class="svr-live-surveys__list">
+        {% for item in rp.live_surveys %}
+        <li class="svr-live-surveys__item">
+            <a class="svr-live-surveys__link" href="{{ item.url }}">
+                <span class="svr-live-surveys__name">{{ item.title }}</span>
+                {% if item.closes_on %}<span class="svr-live-surveys__meta">{% blocktrans trimmed with date=item.closes_on|date:"d.m.Y" context "surveys.results" %}bağlanır: {{ date }}{% endblocktrans %}</span>{% endif %}
+                <span class="svr-live-surveys__cta">{% trans "Canlı nəticəyə bax" context "surveys.results" %} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}

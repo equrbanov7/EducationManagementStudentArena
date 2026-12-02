@@ -33,6 +33,20 @@ def can_view_results(user, organization, request=None) -> bool:
     return results_scope(user, organization, request=request).has_structure_access
 
 
+def can_view_live_results(user, organization, request=None) -> bool:
+    """Bitməmiş (davam edən) sorğunun nəticəsini görən — YALNIZ RİM rəhbəri və superadmin
+    (sahib 2026-12-02: «digərləri üçün bloklansa da … RİM rəhbəri görə bilsin»).
+
+    ``*`` icazəsi bəs deyil (rektor da ``*`` daşıyır) — rol açarı ``ikt_rehber`` yoxlanır
+    (``is_ikt_rehber`` aktiv təşkilatdakı roldur). Anonimlik qaydaları (k-hədd, canlı hədd) qalır.
+    """
+    if organization is None or user is None or not getattr(user, "is_authenticated", False):
+        return False
+    if is_superadmin_user(user) or getattr(user, "is_superuser", False):
+        return True
+    return bool(getattr(user, "is_ikt_rehber", False))
+
+
 def can_manage_campaigns(user, organization, request=None) -> bool:
     if organization is None or user is None or not getattr(user, "is_authenticated", False):
         return False

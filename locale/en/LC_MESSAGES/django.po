@@ -124954,3 +124954,54 @@ msgstr "General survey results → Survey builder"
 msgctxt "surveys.results"
 msgid "Bu bölmə yalnız müəllim qiymətləndirməsini göstərir. Ümumi sorğuların (məs. sistemin qiymətləndirilməsi) nəticələri «Sorğu qurucusu»nda, sorğunun «Nəticələr» tab-ındadır."
 msgstr "This section covers teacher evaluation only. Results of general surveys (e.g. the system evaluation) are in the «Survey builder», on the survey's «Results» tab."
+
+#, python-format
+msgctxt "surveys.results"
+msgid "%(label)s — davam edir (canlı nəticə)"
+msgstr "%(label)s — in progress (live results)"
+
+msgctxt "surveys.results"
+msgid "Bütün dövrlər (davam edən daxil)"
+msgstr "All periods (including the ongoing one)"
+
+#, python-format
+msgctxt "surveys.results"
+msgid "Davam edən kampaniya — %(label)s (canlı nəticə)"
+msgstr "Ongoing campaign — %(label)s (live results)"
+
+msgctxt "surveys.results"
+msgid "davam edir · canlı nəticə"
+msgstr "in progress · live results"
+
+msgctxt "surveys.results"
+msgid "Kampaniya davam edir — rəqəmlər dəyişə bilər. Bitməmiş kampaniyanın nəticəsini yalnız RİM rəhbəri görür; digər istifadəçilər üçün nəticə kampaniya bağlanandan sonra açılır. Cavab sayları dəqiq deyil, aralıqla göstərilir (məs. «10+»)."
+msgstr "The campaign is still running — figures may change. Only the head of the Digital Development Centre sees results of an unfinished campaign; for other users results open after the campaign closes. Response counts are not exact and are shown as ranges (e.g. “10+”)."
+
+msgctxt "surveys.results"
+msgid "Davam edən sorğular — canlı nəticə"
+msgstr "Ongoing surveys — live results"
+
+msgctxt "surveys.results"
+msgid "yalnız RİM rəhbəri"
+msgstr "head of DDC only"
+
+msgctxt "surveys.results"
+msgid "Bu sorğular hələ bitməyib — nəticələri digər istifadəçilər üçün sorğu bağlanana qədər gizlidir."
+msgstr "These surveys have not finished yet — their results stay hidden from other users until they close."
+
+#, python-format
+msgctxt "surveys.results"
+msgid "bağlanır: %(date)s"
+msgstr "closes: %(date)s"
+
+msgctxt "surveys.results"
+msgid "Canlı nəticəyə bax"
+msgstr "View live results"
+
+msgctxt "surveys.builder"
+msgid "Sorğu hələ bitməyib — nəticələr sorğu bağlandıqdan sonra görünəcək."
+msgstr "The survey has not finished yet — results will appear after it closes."
+
+msgctxt "surveys.builder"
+msgid "Bitməmiş sorğunun nəticəsini yalnız RİM rəhbəri görür. İndi yalnız iştirak göstərilir."
+msgstr "Only the head of the Digital Development Centre sees results of an unfinished survey. Only participation is shown for now."

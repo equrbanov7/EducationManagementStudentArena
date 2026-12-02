@@ -110,7 +110,7 @@ KABİNET (accounts) ÜÇÜN
   (``None`` — tələbə deyil / açıq kampaniya yoxdur / view-as). Sıfır sorğu.
 * ``student_section_visible(user)`` / ``pending_badge(user)`` — «Anonim sorğu»
   bölməsi və ``evaluation_survey`` sayğacı üçün (sıfır sorğu).
-* ``can_view_results`` / ``can_manage_campaigns`` / ``PERM_RESULTS_VIEW`` / ``PERM_MANAGE``.
+* ``can_view_results`` / ``can_manage_campaigns`` / ``can_view_live_results`` (RİM rəhbəri) / ``PERM_RESULTS_VIEW`` / ``PERM_MANAGE``.
 
 ══════════════════════════════════════════════════════════════════════════════
 SORĞU QURUCUSU (2026-09-30) — ümumi sorğular + «Sorğular» inbox-u
@@ -181,7 +181,7 @@ from django.utils import timezone
 from django.utils.translation import pgettext
 
 from .constants import PERM_MANAGE, PERM_RESULTS_VIEW, Section
-from .services.access import can_manage_campaigns, can_view_results, results_scope
+from .services.access import can_manage_campaigns, can_view_live_results, can_view_results, results_scope
 from .services.analytics import distribution, summary, teacher_table
 from .services.analytics_detail import (
     breakdown,
@@ -336,6 +336,7 @@ __all__ = [
     "cabinet_state",
     "campaigns_for",
     "can_manage_campaigns",
+    "can_view_live_results",
     "can_view_results",
     "daily_timeline",
     "distribution",

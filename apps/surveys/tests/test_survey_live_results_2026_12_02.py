@@ -4,7 +4,8 @@
   tab-ında yalnız aqreqat; həddən az → köhnə mesaj.
 * Bölgü, ixrac, respondentlər davam edən sorğuda yoxdur; bağlı sorğu dəyişməyib.
 * Mətn cavablarının sırası sabitdir və göndəriş sırasını açmır (HMAC açarı ilə).
-* İcazə qurucunun öz qaydasıdır (``survey.manage``); «Sorğu nəticələri» bölməsində qurucuya keçid.
+* İcazə: bitməmiş sorğunun nəticəsini YALNIZ RİM rəhbəri görür (2026-12-02 axşam; əvvəl ``survey.manage``);
+  «Sorğu nəticələri» bölməsində qurucuya keçid.
 """
 
 from __future__ import annotations
@@ -25,7 +26,7 @@ from apps.surveys.services.survey_results import (
 from core.rls import bypass_rls
 
 from .builder_world import make_survey, manager, questions_of
-from .factories import build_world, client_for
+from .factories import build_world, client_for, member
 from .results_world import build_results_world
 
 PROFILE = "/accounts/profile/"
@@ -74,6 +75,9 @@ class LiveAggregateResultsTest(TestCase):
     def setUpTestData(cls):
         cls.w = build_world("svlive", students=2)
         cls.qc_head = manager(cls.w)
+        # 2026-12-02 (axşam): bitməmiş sorğunun nəticəsini yalnız RİM rəhbəri görür.
+        with bypass_rls():
+            cls.rim = member(cls.w["org"], "svlive_rim", "ikt_rehber")
 
     def test_threshold_constant_and_live_min(self):
         self.assertEqual(LIVE_RESULTS_MIN_RESPONSES, 30)
@@ -103,7 +107,7 @@ class LiveAggregateResultsTest(TestCase):
             data = question_results(survey, live=True)
         self.assertTrue(data["suppressed"])
         self.assertEqual(data["questions"], [])
-        page = results_page(self.w, self.qc_head, survey)
+        page = results_page(self.w, self.rim, survey)
         self.assertContains(page, OLD_MESSAGE)
         self.assertNotContains(page, LIVE_TITLE)
         self.assertNotContains(page, "data-svb-live-results")
@@ -138,7 +142,7 @@ class LiveAggregateResultsTest(TestCase):
         self.assertEqual(len(cards[QuestionKind.TEXT]["texts"]), 30)
         self.assertEqual({item["who"] for item in cards[QuestionKind.TEXT]["texts"]}, {""})
 
-        page = results_page(self.w, self.qc_head, survey)
+        page = results_page(self.w, self.rim, survey)
         self.assertContains(page, LIVE_TITLE)
         self.assertContains(page, "data-svb-live-results")
         self.assertContains(page, "Cavab sayı: 20+")
@@ -149,13 +153,13 @@ class LiveAggregateResultsTest(TestCase):
     def test_breakdowns_export_and_identity_hidden_while_open(self):
         survey = make_survey(self.w, k=3)
         seed(survey, 40)
-        page = results_page(self.w, self.qc_head, survey)
+        page = results_page(self.w, self.rim, survey)
         self.assertContains(page, LIVE_TITLE)
         self.assertContains(page, "qrup və auditoriya üzrə bölgü")
         export_url = reverse("surveys:builder_export", args=[survey.pk])
         self.assertNotContains(page, export_url)
         self.assertNotContains(page, "Respondentlər (yalnız idarəçi görür)")
-        export = client_for(self.w["org"], self.qc_head).get(export_url)
+        export = client_for(self.w["org"], self.rim).get(export_url)
         self.assertEqual(export.status_code, 409)
         with bypass_rls():
             data = question_results(survey, with_identity=True, live=True)
@@ -169,7 +173,7 @@ class LiveAggregateResultsTest(TestCase):
             data = question_results(survey, live=True)
         self.assertTrue(data["suppressed"])
         self.assertEqual(data["k"], 40)
-        self.assertContains(results_page(self.w, self.qc_head, survey), OLD_MESSAGE)
+        self.assertContains(results_page(self.w, self.rim, survey), OLD_MESSAGE)
         seed(survey, 5, offset=35)
         with bypass_rls():
             self.assertFalse(question_results(survey, live=True)["suppressed"])
@@ -182,7 +186,7 @@ class LiveAggregateResultsTest(TestCase):
         self.assertTrue(cards[QuestionKind.TEXT]["hidden"])
         self.assertEqual(cards[QuestionKind.TEXT]["texts"], [])
         self.assertFalse(cards[QuestionKind.LIKERT5]["hidden"])
-        self.assertContains(results_page(self.w, self.qc_head, survey), "canlı nəticə həddindən (30) azdır")
+        self.assertContains(results_page(self.w, self.rim, survey), "canlı nəticə həddindən (30) azdır")
 
     def test_text_order_is_stable_and_not_submission_order(self):
         survey = make_survey(self.w, k=3, kinds=((QuestionKind.TEXT, "Təklifiniz"),))
@@ -213,10 +217,10 @@ class LiveAggregateResultsTest(TestCase):
             after = [item["text"] for item in question_results(survey, live=True)["questions"][0]["texts"]]
         self.assertEqual([text for text in after if text in set(before)], before)
 
-    def test_only_survey_managers_see_live_results(self):
+    def test_only_rim_head_sees_live_results(self):
         survey = make_survey(self.w, k=3)
         seed(survey, 30)
-        for user in (self.w["teacher_a"], self.w["students"][0]):
+        for user in (self.qc_head, self.w["teacher_a"], self.w["students"][0]):
             page = results_page(self.w, user, survey)
             self.assertNotContains(page, LIVE_TITLE)
             self.assertNotContains(page, "cavab-000")
@@ -229,7 +233,7 @@ class LiveAggregateResultsTest(TestCase):
             data = question_results(survey, live=True)  # şəxsli sorğuda ``live`` təsirsizdir
         self.assertFalse(data["live"])
         self.assertEqual(data["n"], 2)
-        page = results_page(self.w, self.qc_head, survey)
+        page = results_page(self.w, self.rim, survey)
         self.assertNotContains(page, LIVE_TITLE)
         self.assertContains(page, reverse("surveys:builder_export", args=[survey.pk]))
 
