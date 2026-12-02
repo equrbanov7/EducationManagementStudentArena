@@ -69,7 +69,8 @@ def mark_read(request, announcement_id):
 def popup_seen(request):
     if getattr(request, "is_view_as", False):
         return ok(recorded=0)
-    raw = json_body(request).get("ids") or []
+    body = json_body(request)
+    raw = body.get("ids") or []
     ids = []
     for item in raw if isinstance(raw, list) else []:
         try:
@@ -78,6 +79,10 @@ def popup_seen(request):
             continue
     if not ids:
         return error(pgettext(_CTX, "Elan seçilməyib."))
+    if _confirmed({"confirm": body.get("read")}):
+        # Popup-dakı keçidə klik = oxundu (sahib 2026-12-02).
+        newly_read = popup.mark_popup_seen(request, ids, read=True)
+        return ok(recorded=len(ids), newly_read=newly_read)
     return ok(recorded=popup.mark_popup_seen(request, ids))
 
 

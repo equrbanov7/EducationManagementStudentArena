@@ -229,6 +229,11 @@ def _results_context(request, survey, manage) -> dict:
     return data
 
 
+def results_context(request, survey, manage) -> dict:
+    """Sorğunun «Nəticələr» məzmunu — qurucu tab-ı və «Sorğu nəticələri» bölməsinin yalnız-oxu görünüşü."""
+    return _results_context(request, survey, manage)
+
+
 def _editor_context(request, organization, survey, tab, manage) -> dict:
     today = timezone.localdate()
     context = {

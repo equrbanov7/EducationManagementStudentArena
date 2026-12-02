@@ -111,6 +111,21 @@ def open_general_surveys(organization, today=None, limit=20) -> list:
     return [survey for survey in rows if survey.effective_status(today) == SurveyStatus.PUBLISHED]
 
 
+def finished_general_surveys(organization, today=None, limit=30) -> list:
+    """BİTMİŞ ümumi (qurucu) sorğular — nəticəyə baxmaq icazəsi olan hər kəs üçün (sahib 2026-12-02:
+    «sorğu keçirilibsə onun nəticələrini görmək icazəsi olan hər kəs görə bilsin»). Yeni bitən birinci."""
+    if organization is None:
+        return []
+    today = today or timezone.localdate()
+    rows = (
+        Survey.objects.filter(organization=organization)
+        .exclude(status=SurveyStatus.DRAFT)
+        .exclude(kind=SurveyKind.TEACHER_EVALUATION)
+        .order_by("-closes_on", "-published_at", "-created_at")[: limit * 3]
+    )
+    return [survey for survey in rows if is_finished(survey, today)][:limit]
+
+
 def _pct(part, whole, anonymous=False):
     """Faiz — anonim sorğuda 5-ə yuvarlaq (Audit 2026-09-28 SV-4: tam faizlər ``n``-i açırdı)."""
     if not whole:

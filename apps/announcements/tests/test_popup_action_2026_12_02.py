@@ -221,3 +221,46 @@ class PopupAssetsStaticTest(SimpleTestCase):
         self.assertIn("data-seen-url", js)
         self.assertIn("EMSReady", js)
         self.assertNotIn("DOMContentLoaded", js)
+
+
+class PopupLinkCountsAsReadTest(TestCase):
+    """Sahib 2026-12-02 (axşam): popup-dakı keçidə klik elanı OXUNMUŞ sayır (``read_at``), görüldü yox."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.w = build_world("annprd")
+
+    def _post(self, client, item, **extra):
+        return client.post(
+            reverse("announcements:popup_seen"),
+            data=json.dumps({"ids": [str(item.pk)], **extra}),
+            content_type="application/json",
+        )
+
+    def test_read_flag_marks_read_once(self):
+        item = make_announcement(
+            self.w, title="Keçidli elan", show_as_popup=True, apply_mode="url", apply_url=SURVEY_PATH
+        )
+        client = client_for(self.w["org"], self.w["s1"])
+        first = self._post(client, item, read=True).json()
+        self.assertEqual(first["newly_read"], 1)
+        with bypass_rls():
+            receipt = AnnouncementReceipt.objects.get(user=self.w["s1"], announcement=item)
+        self.assertIsNotNone(receipt.read_at)
+        self.assertIsNotNone(receipt.popup_seen_at)
+        self.assertEqual(self._post(client, item, read=True).json()["newly_read"], 0)
+
+    def test_plain_close_is_only_seen(self):
+        item = make_announcement(self.w, title="Adi elan", show_as_popup=True)
+        client = client_for(self.w["org"], self.w["s1"])
+        self._post(client, item)
+        with bypass_rls():
+            receipt = AnnouncementReceipt.objects.get(user=self.w["s1"], announcement=item)
+        self.assertIsNotNone(receipt.popup_seen_at)
+        self.assertIsNone(receipt.read_at)
+
+    def test_js_sends_read_on_action_and_body_links(self):
+        source = POPUP_JS.read_text(encoding="utf-8")
+        self.assertIn("read: true", source)
+        self.assertIn('closest("a[href]")', source)
+        self.assertIn("data-ann-read", source)

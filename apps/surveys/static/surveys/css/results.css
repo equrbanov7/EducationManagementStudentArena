@@ -559,3 +559,34 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* ── Bitmiş ümumi sorğular — nəticə icazəsi olan hər kəs (2026-12-02) ─── */
+.svr-done-surveys {
+    border-color: var(--ems-border);
+    background: var(--ems-neutral-50);
+}
+
+.svr-survey {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-3);
+}
+
+.svr-survey__back {
+    align-self: flex-start;
+    font-size: var(--ems-fs-sm);
+    color: var(--ems-primary-700);
+    text-decoration: none;
+}
+
+.svr-survey__back:hover,
+.svr-survey__back:focus-visible {
+    text-decoration: underline;
+}
+
+.svr-survey__title {
+    margin: 0;
+    font-size: var(--ems-fs-lg);
+    font-weight: 600;
+    color: var(--ems-neutral-800);
+}

@@ -194,8 +194,13 @@ def _get_or_create(organization, user, announcement_id, defaults):
         return AnnouncementReceipt.objects.get(user=user, announcement_id=announcement_id), False
 
 
-def mark_popup_seen(request, announcement_ids) -> int:
-    """Popup bağlandı / «Ətraflı bax» — yalnız istifadəçiyə HƏQİQƏTƏN ünvanlanmış elanlar üçün."""
+def mark_popup_seen(request, announcement_ids, *, read=False) -> int:
+    """Popup bağlandı / «Ətraflı bax» — yalnız istifadəçiyə HƏQİQƏTƏN ünvanlanmış elanlar üçün.
+
+    ``read=True`` (sahib 2026-12-02): popup-dakı keçidə (əsas düymə, mətndəki link, sənəd) klik elanı
+    OXUNMUŞ sayır — ``popup_seen_at`` ilə yanaşı ``read_at`` də (boşdursa) yazılır, sayğac yenilənir.
+    Qaytarır: ``read=False`` → yeni «görüldü» sayı; ``read=True`` → yeni «oxundu» sayı.
+    """
     from .queries import published_for
 
     organization, user = request.organization, request.user
@@ -206,6 +211,9 @@ def mark_popup_seen(request, announcement_ids) -> int:
         .values_list("pk", flat=True)
     )
     count = _touch(organization, user, visible, "popup_seen_at")
+    if read:
+        count = _touch(organization, user, visible, "read_at")
+        _forget_badge(request)
     if getattr(request, "session", None) is not None:
         request.session.pop(POPUP_SESSION_KEY, None)
     return count

@@ -65,7 +65,7 @@ respondentlər yalnız idarəçiyə. Zolaqlar `<progress>` elementidir (inline s
 {% else %}
 <div class="svb-results-head">
     <p class="svc-note">{% if res.results.n is not None %}{% blocktrans trimmed with n=res.results.n context "surveys.builder" %}Cavab sayı: {{ n }}{% endblocktrans %}{% else %}{% blocktrans trimmed with n=res.results.n_label context "surveys.builder" %}Cavab sayı: {{ n }}{% endblocktrans %}{% endif %}{% if bp.survey.anonymous %} · {% blocktrans trimmed with k=res.results.k context "surveys.builder" %}anonimlik həddi k = {{ k }}{% endblocktrans %}{% endif %}</p>
-    <a class="svc-btn svc-btn--ghost" href="{{ res.export_url }}"><i class="fas fa-file-csv" aria-hidden="true"></i> {% trans "CSV ixrac" context "surveys.builder" %}</a>
+    {% if res.export_url %}<a class="svc-btn svc-btn--ghost" href="{{ res.export_url }}"><i class="fas fa-file-csv" aria-hidden="true"></i> {% trans "CSV ixrac" context "surveys.builder" %}</a>{% endif %}
 </div>
 {% if res.results.suppressed %}
 <p class="svc-empty"><i class="fas fa-user-shield" aria-hidden="true"></i> {% trans "Cavab sayı anonimlik həddindən (k) azdır — nəticələr gizlidir." context "surveys.builder" %}</p>

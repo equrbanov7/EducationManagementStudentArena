@@ -4,16 +4,19 @@ live (davam edən kampaniya — YALNIZ iştirak, M-1) · ready. Hazır vəziyyə
 (`filter_bar.js` müqaviləsi, URL-də `er_*`), KPI zolağı, server tab-ları (link — hər tab
 yalnız öz məlumatını hesablayır) və müəllim kartı çekməcəsi. Skriptlər panelin İÇİNDƏDİR
 (AJAX swap) və idempotentdir (`EMSReady`/`EMSDelegate`).{% endcomment %}
-<link rel="stylesheet" href="{% static 'surveys/css/results.css' %}?v=20261202-live">
+<link rel="stylesheet" href="{% static 'surveys/css/results.css' %}?v=20261202-done">
 <link rel="stylesheet" href="{% static 'surveys/css/results_lists.css' %}?v=20260925-f2">
 <link rel="stylesheet" href="{% static 'surveys/css/results_detail.css' %}?v=20260925-f2">
 <div class="svr" data-svr-root data-chartjs-src="{{ rp.urls.chartjs }}" {% include "surveys/results/_i18n.html" %}>
-{% if rp.state == "forbidden" %}
+{% if rp.state == "survey" %}
+    {% include "surveys/results/_survey_result.html" %}
+{% elif rp.state == "forbidden" %}
     {% trans "Sorğu nəticələrinə baxmaq üçün icazəniz yoxdur" context "surveys.results" as st_title %}
     {% trans "Nəticələri kafedra müdiri (öz kafedrası), tədris şöbəsi, keyfiyyətə nəzarət, prorektor, rektor və RİM rəhbəri görür." context "surveys.results" as st_body %}
     {% include "partials/ems_ui/_empty.html" with state_title=st_title state_body=st_body state_icon="fa-lock" %}
     {% include "surveys/results/_builder_link.html" %}
     {% include "surveys/results/_live_surveys.html" %}
+    {% include "surveys/results/_finished_surveys.html" %}
 {% elif rp.state == "no_campaign" %}
     {% trans "Hələ heç bir sorğu kampaniyası keçirilməyib" context "surveys.results" as st_title %}
     {% trans "Kampaniya RİM semestr jurnallarını bağlayanda özü açılır; cavablar toplandıqca nəticələr burada görünəcək." context "surveys.results" as st_body %}
@@ -25,12 +28,14 @@ yalnız öz məlumatını hesablayır) və müəllim kartı çekməcəsi. Skript
     {% endif %}
     {% include "surveys/results/_builder_link.html" %}
     {% include "surveys/results/_live_surveys.html" %}
+    {% include "surveys/results/_finished_surveys.html" %}
 {% elif rp.state == "live" %}
     {% trans "Anonim müəllim qiymətləndirmə sorğusunun nəticələri — süzün, müqayisə edin, müəllim kartına baxın və aqreqatları ixrac edin." context "surveys.results" as svr_subtitle %}
     {% include "partials/ems_ui/_content_header.html" with header_subtitle=svr_subtitle %}
     {% include "surveys/results/_notice.html" %}
     {% include "surveys/results/_builder_link.html" %}
     {% include "surveys/results/_live_surveys.html" %}
+    {% include "surveys/results/_finished_surveys.html" %}
     {% include "surveys/results/_filters.html" %}
     {% include "surveys/results/_live.html" %}
     <script defer src="{% static 'surveys/js/results_core.js' %}?v=20260925-f2"></script>
@@ -42,6 +47,7 @@ yalnız öz məlumatını hesablayır) və müəllim kartı çekməcəsi. Skript
     {% include "surveys/results/_notice.html" %}
     {% include "surveys/results/_builder_link.html" %}
     {% include "surveys/results/_live_surveys.html" %}
+    {% include "surveys/results/_finished_surveys.html" %}
     {% include "surveys/results/_filters.html" %}
     {% include "surveys/results/_kpis.html" %}
     <nav class="ems-tabs svr-tabs" aria-label="{% trans 'Nəticə bölmələri' context 'surveys.results' %}">

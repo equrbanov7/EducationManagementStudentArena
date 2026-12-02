@@ -126670,3 +126670,16 @@ msgstr "%(n)s Zellen wurden bereits in einem anderen Tab oder Gerät geändert �
 msgctxt "registrar.exam_score_entry"
 msgid "Bu fənn jurnalı ləğv olunub (aktiv deyil) — imtahan balı yazıla bilməz. Tələbələrin aktiv jurnalını seçin."
 msgstr "Dieses Fachjournal wurde storniert (inaktiv) — Prüfungsnoten können nicht eingetragen werden. Wählen Sie das aktive Journal der Studierenden."
+
+msgctxt "surveys.results"
+msgid "Bitmiş sorğuların nəticələri"
+msgstr "Ergebnisse abgeschlossener Umfragen"
+
+#, python-format
+msgctxt "surveys.results"
+msgid "bağlanıb: %(date)s"
+msgstr "beendet: %(date)s"
+
+msgctxt "surveys.results"
+msgid "Nəticəyə bax"
+msgstr "Ergebnisse ansehen"

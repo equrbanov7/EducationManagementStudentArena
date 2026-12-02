@@ -125257,3 +125257,16 @@ msgstr "%(n)s ячеек уже изменены в другой вкладке 
 msgctxt "registrar.exam_score_entry"
 msgid "Bu fənn jurnalı ləğv olunub (aktiv deyil) — imtahan balı yazıla bilməz. Tələbələrin aktiv jurnalını seçin."
 msgstr "Этот журнал предмета отменён (неактивен) — экзаменационный балл записать нельзя. Выберите активный журнал студентов."
+
+msgctxt "surveys.results"
+msgid "Bitmiş sorğuların nəticələri"
+msgstr "Результаты завершённых опросов"
+
+#, python-format
+msgctxt "surveys.results"
+msgid "bağlanıb: %(date)s"
+msgstr "закрыт: %(date)s"
+
+msgctxt "surveys.results"
+msgid "Nəticəyə bax"
+msgstr "Смотреть результаты"

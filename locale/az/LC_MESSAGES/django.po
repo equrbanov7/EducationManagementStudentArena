@@ -124312,3 +124312,16 @@ msgstr "%(n)s xana başqa vərəqdə və ya cihazda artıq dəyişdirilib — k�
 msgctxt "registrar.exam_score_entry"
 msgid "Bu fənn jurnalı ləğv olunub (aktiv deyil) — imtahan balı yazıla bilməz. Tələbələrin aktiv jurnalını seçin."
 msgstr "Bu fənn jurnalı ləğv olunub (aktiv deyil) — imtahan balı yazıla bilməz. Tələbələrin aktiv jurnalını seçin."
+
+msgctxt "surveys.results"
+msgid "Bitmiş sorğuların nəticələri"
+msgstr "Bitmiş sorğuların nəticələri"
+
+#, python-format
+msgctxt "surveys.results"
+msgid "bağlanıb: %(date)s"
+msgstr "bağlanıb: %(date)s"
+
+msgctxt "surveys.results"
+msgid "Nəticəyə bax"
+msgstr "Nəticəyə bax"
