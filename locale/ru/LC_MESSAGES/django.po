@@ -125213,3 +125213,15 @@ msgstr "Опрос ещё не завершён — результаты поя�
 msgctxt "surveys.builder"
 msgid "Bitməmiş sorğunun nəticəsini yalnız RİM rəhbəri görür. İndi yalnız iştirak göstərilir."
 msgstr "Результаты незавершённого опроса видит только руководитель Центра цифрового развития. Сейчас показывается только участие."
+
+msgctxt "courses.catalog"
+msgid "Kataloqda hamısı"
+msgstr "Все в каталоге"
+
+msgctxt "courses.catalog"
+msgid "Müəllimlərin bütün universitet üçün açdığı kurslar — hər kəs baxa bilər."
+msgstr "Курсы, открытые преподавателями для всего университета, — их может просматривать каждый."
+
+msgctxt "courses.catalog"
+msgid "Kursa bax"
+msgstr "Открыть курс"

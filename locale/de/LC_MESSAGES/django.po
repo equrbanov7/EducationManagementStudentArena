@@ -126626,3 +126626,15 @@ msgstr "Die Umfrage ist noch nicht beendet — die Ergebnisse erscheinen nach ih
 msgctxt "surveys.builder"
 msgid "Bitməmiş sorğunun nəticəsini yalnız RİM rəhbəri görür. İndi yalnız iştirak göstərilir."
 msgstr "Ergebnisse einer laufenden Umfrage sieht nur die Leitung des Zentrums für digitale Entwicklung. Derzeit wird nur die Teilnahme angezeigt."
+
+msgctxt "courses.catalog"
+msgid "Kataloqda hamısı"
+msgstr "Alle im Katalog"
+
+msgctxt "courses.catalog"
+msgid "Müəllimlərin bütün universitet üçün açdığı kurslar — hər kəs baxa bilər."
+msgstr "Kurse, die Lehrende für die ganze Universität geöffnet haben — alle können sie ansehen."
+
+msgctxt "courses.catalog"
+msgid "Kursa bax"
+msgstr "Kurs ansehen"

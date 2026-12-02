@@ -417,3 +417,41 @@
 .mc-card__cta i {
     transition: transform 0.16s ease;
 }
+
+/* ── «Hamıya açıq kurslar» bloku (2026-12-02) — «Kurslarım» / «Təyin olunmuş kurslar» altında ── */
+.mc-open {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-3);
+    margin-top: var(--ems-sp-6, 24px);
+    padding-top: var(--ems-sp-5, 16px);
+    border-top: 1px solid var(--ems-border);
+}
+
+.mc-open__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ems-sp-3);
+}
+
+.mc-open__title {
+    display: flex;
+    align-items: center;
+    gap: var(--ems-sp-2);
+    margin: 0;
+    font-size: var(--ems-fs-md);
+    font-weight: 600;
+    color: var(--ems-neutral-800);
+}
+
+.mc-open__title i {
+    color: var(--ems-primary-600);
+}
+
+.mc-open__text {
+    margin: 0;
+    font-size: var(--ems-fs-sm);
+    color: var(--ems-neutral-600);
+}

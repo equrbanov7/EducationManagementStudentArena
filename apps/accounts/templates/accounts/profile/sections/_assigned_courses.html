@@ -57,7 +57,7 @@
             <p class="ems-state__body">{% trans "empty_description" context "profile.assigned_courses" %}</p>
         </div>
         {% endif %}
-        
+        {% include "accounts/profile/sections/_open_courses.html" %}
     </div>
 </section>
 {% endif %}

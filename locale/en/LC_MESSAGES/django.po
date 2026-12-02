@@ -125005,3 +125005,15 @@ msgstr "The survey has not finished yet — results will appear after it closes.
 msgctxt "surveys.builder"
 msgid "Bitməmiş sorğunun nəticəsini yalnız RİM rəhbəri görür. İndi yalnız iştirak göstərilir."
 msgstr "Only the head of the Digital Development Centre sees results of an unfinished survey. Only participation is shown for now."
+
+msgctxt "courses.catalog"
+msgid "Kataloqda hamısı"
+msgstr "All in the catalogue"
+
+msgctxt "courses.catalog"
+msgid "Müəllimlərin bütün universitet üçün açdığı kurslar — hər kəs baxa bilər."
+msgstr "Courses teachers have opened to the whole university — anyone can view them."
+
+msgctxt "courses.catalog"
+msgid "Kursa bax"
+msgstr "View course"

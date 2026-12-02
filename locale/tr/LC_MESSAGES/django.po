@@ -124163,3 +124163,15 @@ msgstr "Anket henüz bitmedi — sonuçlar anket kapandıktan sonra görünecek.
 msgctxt "surveys.builder"
 msgid "Bitməmiş sorğunun nəticəsini yalnız RİM rəhbəri görür. İndi yalnız iştirak göstərilir."
 msgstr "Bitmemiş anketin sonuçlarını yalnızca Dijital Gelişim Merkezi başkanı görür. Şimdilik yalnızca katılım gösterilir."
+
+msgctxt "courses.catalog"
+msgid "Kataloqda hamısı"
+msgstr "Katalogda tümü"
+
+msgctxt "courses.catalog"
+msgid "Müəllimlərin bütün universitet üçün açdığı kurslar — hər kəs baxa bilər."
+msgstr "Öğretim üyelerinin tüm üniversiteye açtığı dersler — herkes görüntüleyebilir."
+
+msgctxt "courses.catalog"
+msgid "Kursa bax"
+msgstr "Derse bak"
