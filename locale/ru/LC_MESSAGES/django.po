@@ -125225,3 +125225,7 @@ msgstr "Курсы, открытые преподавателями для вс�
 msgctxt "courses.catalog"
 msgid "Kursa bax"
 msgstr "Открыть курс"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu fənn jurnalı ləğv olunub (aktiv deyil) — imtahan balı yazıla bilməz. Tələbələrin aktiv jurnalını seçin."
+msgstr "Этот журнал предмета отменён (неактивен) — экзаменационный балл записать нельзя. Выберите активный журнал студентов."

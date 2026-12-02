@@ -126638,3 +126638,7 @@ msgstr "Kurse, die Lehrende für die ganze Universität geöffnet haben — alle
 msgctxt "courses.catalog"
 msgid "Kursa bax"
 msgstr "Kurs ansehen"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu fənn jurnalı ləğv olunub (aktiv deyil) — imtahan balı yazıla bilməz. Tələbələrin aktiv jurnalını seçin."
+msgstr "Dieses Fachjournal wurde storniert (inaktiv) — Prüfungsnoten können nicht eingetragen werden. Wählen Sie das aktive Journal der Studierenden."

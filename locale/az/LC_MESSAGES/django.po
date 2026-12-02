@@ -124280,3 +124280,7 @@ msgstr "Müəllimlərin bütün universitet üçün açdığı kurslar — hər 
 msgctxt "courses.catalog"
 msgid "Kursa bax"
 msgstr "Kursa bax"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu fənn jurnalı ləğv olunub (aktiv deyil) — imtahan balı yazıla bilməz. Tələbələrin aktiv jurnalını seçin."
+msgstr "Bu fənn jurnalı ləğv olunub (aktiv deyil) — imtahan balı yazıla bilməz. Tələbələrin aktiv jurnalını seçin."

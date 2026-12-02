@@ -73,7 +73,24 @@ def available_assessments(offering) -> tuple:
     return (MIDTERM, FINAL) if midterm_available(offering) else (FINAL,)
 
 
+def inactive_offering_message() -> str:
+    return pgettext(
+        _CTX,
+        "Bu fənn jurnalı ləğv olunub (aktiv deyil) — imtahan balı yazıla bilməz. " "Tələbələrin aktiv jurnalını seçin.",
+    )
+
+
+def assert_offering_active(offering) -> None:
+    """Ləğv olunmuş (``is_active=False``) açılışa midterm / final yazılmır (2026-12-02, 709/6 SBİO təkrarı).
+
+    Seçicilər onsuz da yalnız aktiv açılışları göstərir; bu qapı birbaşa ``offering_id`` POST-u, idxal və köhnə
+    dərin keçidlər üçündür — ləğvdən sonra da ``enrolled`` qalan qeydiyyatlara bal düşməsin."""
+    if offering is not None and not getattr(offering, "is_active", True):
+        raise ValidationError(inactive_offering_message())
+
+
 def assert_assessment_allowed(offering, assessment) -> None:
+    assert_offering_active(offering)
     if assessment == MIDTERM and not midterm_available(offering):
         raise ValidationError(pgettext(_CTX, "Bu semestrdə midterm yoxdur (kollokvium rejimi) — yalnız final."))
 
@@ -382,6 +399,7 @@ __all__ = [
     "appeal_head_only_error",
     "assert_assessment_allowed",
     "assert_midterm_single_column",
+    "assert_offering_active",
     "available_assessments",
     "cap_for",
     "clean_assessment",
@@ -392,6 +410,7 @@ __all__ = [
     "edit_window",
     "edit_window_label",
     "equal_split",
+    "inactive_offering_message",
     "initial_entries",
     "label_for",
     "midterm_available",
