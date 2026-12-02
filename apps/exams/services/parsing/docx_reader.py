@@ -29,6 +29,7 @@ from django.utils.translation import pgettext
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from apps.exams.services.parsing.code_lines import FENCE_RE, clean_code_line, is_indented, looks_like_code
 from apps.exams.services.parsing.docx_emphasis import mark_emphasized_options, paragraph_is_emphasized
 from apps.exams.services.parsing.omml import M_NS, W_NS, escape_math_text, omml_to_latex
 from apps.exams.services.pdf_math import remap_symbol_pua
@@ -106,6 +107,9 @@ class _Walker:
         self._by_hash: dict[str, int] = {}
         self._skipped_external = 0
         self._skipped_unsupported = 0
+        # Sahib 2026-12-03: kod sətirlərinin girintisi — ``` çəpəri içindəyik / əvvəlki sətir kod idi.
+        self._in_fence = False
+        self._prev_code = False
 
     # -- şəkil ------------------------------------------------------------
     def _image_marker(self, r_id: str | None) -> str:
@@ -194,7 +198,8 @@ class _Walker:
                     self.formula_count += 1
                 parts.append(text)
             elif tag == _w("tab"):
-                parts.append(" ")
+                # Tab: adi mətndə boşluğa çevrilir (``_clean_line``), kod sətrində 4 boşluq girinti olur.
+                parts.append("\t")
             elif tag in (_w("br"), _w("cr")):
                 parts.append("\n")
             elif tag == _w("sym"):
@@ -243,8 +248,28 @@ class _Walker:
                 continue
         return "".join(parts)
 
+    def _clean_line(self, raw: str) -> str:
+        """Adi sətir: boşluqlar birləşir (əvvəlki kimi). KOD sətri (sahib 2026-12-03): girinti və daxili boşluq qalır.
+
+        Kod sayılır: ``` çəpəri içi, «güclü» kod əlaməti olan sətir, ya da koddan sonrakı girintili sətir.
+        Word-də Shift+Enter (``w:br``) və ayrı paraqraflar ayrıca sətir olaraq qalır — parser onları ``\n`` ilə
+        birləşdirir.
+        """
+        flat = " ".join(raw.split())
+        if not flat:
+            return ""
+        if FENCE_RE.match(flat):
+            self._in_fence = not self._in_fence
+            self._prev_code = False
+            return flat
+        if self._in_fence or looks_like_code(flat) or (self._prev_code and is_indented(raw)):
+            self._prev_code = True
+            return clean_code_line(raw)
+        self._prev_code = False
+        return flat
+
     def _emit(self, text: str, *, emphasized: bool = False) -> None:
-        parts = [" ".join(line.split()) for line in text.split("\n")]
+        parts = [self._clean_line(line) for line in text.split("\n")]
         parts = [part for part in parts if part]
         for part in parts:
             self.lines.append(part)

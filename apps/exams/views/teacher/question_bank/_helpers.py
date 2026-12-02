@@ -13,10 +13,12 @@ from apps.exams.constants import DEFAULT_EXAM_LANGUAGE, EXAM_LANGUAGE_CHOICES, E
 from apps.exams.models import ExamQuestion
 from apps.exams.services.bulk_workbench import parse_points_payload, parse_selected_indices
 from apps.exams.services.language_variants import active_variants
-from apps.exams.services.parsing import END_QUESTION_RE
+from apps.exams.services.parsing import END_QUESTION_RE, FENCE_RE, looks_like_code
 from apps.exams.views.shared.breadcrumbs import exam_breadcrumbs
 
-WRITTEN_QUESTION_PREFIX_RE = re.compile(r"^\s*\d+\s*[\.\)]\s*", re.MULTILINE)
+# Sahib 2026-12-03: yazılı blokda yeni sual YALNIZ girintisiz sətrin əvvəlindəki «N.» / «N)» ilə başlayır
+# (``` çəpəri xaricində); «3.14» kimi onluq kəsr nömrə sayılmır.
+WRITTEN_QUESTION_PREFIX_RE = re.compile(r"^ ?(\d+)\s*(?:\)|\.(?!\d))[ \t]*")
 
 
 logger = logging.getLogger(__name__)
@@ -194,24 +196,49 @@ def _test_workbench_context(exam, navigation_query, *, selected_language=None, r
     }
 
 
+def _starts_written_question(match, last_no):
+    """Nömrəli sətir yeni sualdırmı (sahib 2026-12-03: «1. SELECT …;» kimi nömrəli kod sətri ayrıca sual olurdu).
+
+    Qalan hissə kod DEYİLSƏ — həmişə yeni sual (əvvəlki qayda). Koddursa yeni sual yalnız ardıcıl növbəti nömrə
+    olanda və sətir kod ifadəsi kimi bitmədikdə («;», «{», «}», «)», «]»), ya da sual işarəsi ilə bitəndə.
+    """
+    rest = match.string[match.end() :].rstrip()
+    if last_no is None or not looks_like_code(rest) or rest.endswith("?"):
+        return True
+    return int(match.group(1)) == last_no + 1 and not rest.endswith((";", "{", "}", ")", "]"))
+
+
 def _parse_written_questions(content_text):
+    """Yazılı blok mətni → sual mətnləri; sətir sonu və girinti (kod nümunəsi) olduğu kimi qalır."""
     text = (content_text or "").strip()
     if not text:
         return []
 
-    matches = list(WRITTEN_QUESTION_PREFIX_RE.finditer(text))
-    if not matches:
+    blocks = []
+    last_no = None
+    in_fence = False
+    for line in text.splitlines():
+        if FENCE_RE.match(line):
+            in_fence = not in_fence
+        match = None if in_fence or FENCE_RE.match(line) else WRITTEN_QUESTION_PREFIX_RE.match(line)
+        if match and _starts_written_question(match, last_no):
+            last_no = int(match.group(1))
+            blocks.append([line[match.end() :]])
+        elif blocks:
+            blocks[-1].append(line)
+
+    if not blocks:
         return [text]
+    questions = (_written_question_text(lines) for lines in blocks)
+    return [question for question in questions if question]
 
-    questions = []
-    for idx, match in enumerate(matches):
-        start = match.end()
-        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
-        question_text = text[start:end].strip()
-        if question_text:
-            questions.append(question_text)
 
-    return questions
+def _written_question_text(lines):
+    """İlk sətir (nömrədən sonrakı) kənar boşluqsuz; qalan sətirlərin girintisi qalır; kənar boş sətirlər atılır."""
+    lines = [lines[0].strip(), *(line.rstrip() for line in lines[1:])]
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    return "\n".join(lines).rstrip()
 
 
 def _question_bank_title_context(exam):

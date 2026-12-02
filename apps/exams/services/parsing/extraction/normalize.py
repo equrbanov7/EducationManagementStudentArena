@@ -5,6 +5,7 @@ import re
 from apps.exams.constants import LABELS, OPTION_RE, QUESTION_RE
 from apps.exams.services.pdf_math import remap_symbol_pua
 
+from ..code_lines import is_indented, looks_like_code
 from .constants import (
     _BARE_QNO_RE,
     _BULLET_CHARS,
@@ -107,6 +108,42 @@ def _convert_marker_options(text: str) -> str:
     return "\n".join(out_lines)
 
 
+def _is_code_line_at(text: str, pos: int) -> bool:
+    start = text.rfind("\n", 0, pos) + 1
+    end = text.find("\n", pos)
+    return looks_like_code(text[start : end if end != -1 else len(text)])
+
+
+def _sub_outside_code(pattern: str, repl: str, text: str, *, flags: int = 0, label_split: bool = False) -> str:
+    """``re.sub``, amma KOD sətrinin içində dəyişmir (sahib 2026-12-03).
+
+    «print(v * 2)» / «range(1, 10):» içindəki « 2)» / « 10)» əvvəl yeni sual kimi kəsilirdi, «f(x, a)» isə
+    «a)» variantına bölünürdü. ``label_split=True``: kod sətrində yalnız BÖYÜK hərfli «B)» kəsilir — bir
+    sətrə yapışmış kod variantları («A) f(x) B) g(x)») yenə ayrılsın.
+    """
+
+    def _repl(match):
+        if _is_code_line_at(match.string, match.start(1)):
+            token = match.group(1)[-1:]
+            if not (label_split and token.isupper() and match.group(2) == ")"):
+                return match.group(0)
+        return match.expand(repl)
+
+    return re.sub(pattern, _repl, text, flags=flags)
+
+
+def _collapse_spaces(text: str) -> str:
+    """Çoxlu boşluq birləşir; KOD sətrinin girintisi qalır (sahib 2026-12-03)."""
+    out = []
+    for line in text.split("\n"):
+        body = re.sub(r"[ \t]+", " ", line)
+        if is_indented(line) and looks_like_code(line):
+            indent = line[: len(line) - len(line.lstrip(" \t"))].expandtabs(4)
+            body = indent + body.lstrip(" ")
+        out.append(body)
+    return "\n".join(out)
+
+
 def normalize_pdf_extracted_text(text: str) -> str:
     """
     PDF-dən çıxan mətni parser üçün uyğun formaya salır:
@@ -124,27 +161,27 @@ def normalize_pdf_extracted_text(text: str) -> str:
     # "rowsm" → "rows(m)". Adi mətnə təsir etmir.
     t = remap_symbol_pua(text).replace("\r", "\n")
 
-    # çoxlu boşluqları normallaşdır
-    t = re.sub(r"[ \t]+", " ", t)
+    # çoxlu boşluqları normallaşdır (kod sətrinin girintisi qalır)
+    t = _collapse_spaces(t)
 
     # "Cavab:" həmişə yeni sətirdən başlasın (az/en/ru/tr açar sözləri)
     # 2026-10-08 (S1): «Düzgün cavab:» / «Doğru cavab:» / «Correct answer:» tam halda
     # keçirilir — əvvəl «Düzgün» sözü əvvəlki variantın sonunda qalırdı.
-    t = re.sub(
+    t = _sub_outside_code(
         r"(?i)\s+((?:(?:düzgün|duzgun|düz|duz|doğru|dogru|right|correct)\s+)?(?:cavab|correct|answer|ответ|cevap)\s*:)",
         r"\n\1",
         t,
     )
 
     # "* A)" kimi çıxırsa "*A)" et
-    t = re.sub(r"\*\s+([A-E])", r"*\1", t, flags=re.IGNORECASE)
+    t = _sub_outside_code(r"\*\s+([A-E])", r"*\1", t, flags=re.IGNORECASE)
 
     # Sual nömrələri: " 12)" və ya " 12." -> yeni blok kimi başlasın
     # (Variant daxilində 1) 2) olsa belə parser artıq IN_OPT-də bunu sual saymır, problem olmur.)
-    t = re.sub(r"(?<!\n)\s+(\d{1,4})\s*(\)|\.(?!\d))", r"\n\n\1\2", t)
+    t = _sub_outside_code(r"(?<!\n)\s+(\d{1,4})\s*(\)|\.(?!\d))", r"\n\n\1\2", t)
 
     # Variantlar: " A)" / " *A)" / " B." və s -> yeni sətirdən başlasın
-    t = re.sub(r"(?<!\n)\s+(\*?[A-E])\s*([\)\.])", r"\n\1\2", t, flags=re.IGNORECASE)
+    t = _sub_outside_code(r"(?<!\n)\s+(\*?[A-E])\s*([\)\.])", r"\n\1\2", t, flags=re.IGNORECASE, label_split=True)
 
     # Bullet/işarə markerləri (• variant, √ düz cavab) yeni sətirdən başlasın
     t = re.sub(rf"(?<!\n)\s+([{_BULLET_CHARS}{_CHECK_CHARS}])\s*", r"\n\1 ", t)

@@ -140,6 +140,15 @@ def split_code_segments(value) -> list[dict]:
     return segments
 
 
+def is_code_line(line) -> bool:
+    """Tək sətirdə «güclü» kod əlaməti varmı (``_STRONG``) — idxal parserləri üçün (sahib 2026-12-03).
+
+    Göstərmə qaydası ilə EYNİ meyar: parser kod sətrini boşluqla birləşdirməsin / girintisini atmasın.
+    """
+    text = "" if line is None else str(line)
+    return bool(text.strip()) and any(pattern.search(text) for pattern in _STRONG)
+
+
 def has_code_block(value) -> bool:
     return any(segment["type"] == "code" for segment in split_code_segments(value))
 
@@ -160,4 +169,4 @@ def render_code_text(value) -> SafeString:
     return mark_safe("".join(parts))  # noqa: S308 — hər seqment yuxarıda escape olunub
 
 
-__all__ = ["has_code_block", "render_code_text", "split_code_segments"]
+__all__ = ["has_code_block", "is_code_line", "render_code_text", "split_code_segments"]
