@@ -55,6 +55,11 @@ DEFAULT_MIN_GROUP_SIZE = 3
 #: qrupda hər iştirakçı digərinin cavabını hesablaya bilər).
 MIN_GROUP_SIZE_FLOOR = 3
 MIN_GROUP_SIZE_CEIL = 50
+#: Davam edən ANONİM ümumi sorğunun canlı ÜMUMİ nəticəsi (sahib 2026-12-02) yalnız bu qədər
+#: cavab toplananda açılır (sorğunun öz k-həddi böyükdürsə, o). Tenant yalnız ARTIRA bilər
+#: (``Organization.settings["surveys"]["live_results_min"]``).
+LIVE_RESULTS_MIN_RESPONSES = 30
+LIVE_RESULTS_MIN_CEIL = 10000
 
 DEFAULT_CLOSE_AFTER_DAYS = 30
 DEFAULT_GRACE_DAYS = 3

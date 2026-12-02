@@ -123968,3 +123968,39 @@ msgstr "işaretli sorular zorunludur"
 msgctxt "surveys.inbox"
 msgid "(yeni tabda açılır)"
 msgstr "(yeni sekmede açılır)"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Ən azı %(k)s cavab toplananda burada canlı ümumi nəticə görünəcək."
+msgstr "En az %(k)s yanıt toplandığında burada canlı genel sonuçlar görünecek."
+
+msgctxt "surveys.builder"
+msgid "Canlı ümumi nəticə — sorğu davam edir, rəqəmlər dəyişə bilər"
+msgstr "Canlı genel sonuçlar — anket devam ediyor, rakamlar değişebilir"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "canlı nəticə həddi: %(k)s cavab"
+msgstr "canlı sonuç eşiği: %(k)s yanıt"
+
+msgctxt "surveys.builder"
+msgid "Yalnız bütün sorğu üzrə ümumi nəticə göstərilir: fakültə/kafedra, qrup və auditoriya üzrə bölgü və CSV ixracı sorğu bağlanana qədər gizlidir. Faizlər 5-ə yuvarlaqdır, açıq cavablar tarixsiz və qarışıq sıradadır."
+msgstr "Yalnızca anketin tamamına ait genel sonuçlar gösterilir: fakülte/bölüm, grup ve hedef kitleye göre dağılım ile CSV dışa aktarımı anket kapanana kadar gizlidir. Yüzdeler 5'e yuvarlanır, açık uçlu yanıtlar tarihsiz ve karışık sıradadır."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Bu sualın cavab sayı canlı nəticə həddindən (%(k)s) azdır — gizlidir."
+msgstr "Bu sorunun yanıt sayısı canlı sonuç eşiğinin (%(k)s) altında — gizli."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "və daha %(n)s cavab (sorğu bağlandıqdan sonra CSV ixracında)"
+msgstr "ve %(n)s yanıt daha (anket kapandıktan sonra CSV dışa aktarımında)"
+
+msgctxt "surveys.results"
+msgid "Ümumi sorğuların nəticələri → Sorğu qurucusu"
+msgstr "Genel anket sonuçları → Anket oluşturucu"
+
+msgctxt "surveys.results"
+msgid "Bu bölmə yalnız müəllim qiymətləndirməsini göstərir. Ümumi sorğuların (məs. sistemin qiymətləndirilməsi) nəticələri «Sorğu qurucusu»nda, sorğunun «Nəticələr» tab-ındadır."
+msgstr "Bu bölüm yalnızca öğretmen değerlendirmesini gösterir. Genel anketlerin (ör. sistem değerlendirmesi) sonuçları «Anket oluşturucu»da, anketin «Sonuçlar» sekmesindedir."

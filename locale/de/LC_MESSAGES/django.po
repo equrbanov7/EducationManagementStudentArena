@@ -126431,3 +126431,39 @@ msgstr "kennzeichnet Pflichtfragen"
 msgctxt "surveys.inbox"
 msgid "(yeni tabda açılır)"
 msgstr "(öffnet in neuem Tab)"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Ən azı %(k)s cavab toplananda burada canlı ümumi nəticə görünəcək."
+msgstr "Sobald mindestens %(k)s Antworten vorliegen, erscheinen hier die laufenden Gesamtergebnisse."
+
+msgctxt "surveys.builder"
+msgid "Canlı ümumi nəticə — sorğu davam edir, rəqəmlər dəyişə bilər"
+msgstr "Laufende Gesamtergebnisse — die Umfrage läuft noch, die Zahlen können sich ändern"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "canlı nəticə həddi: %(k)s cavab"
+msgstr "Schwelle für laufende Ergebnisse: %(k)s Antworten"
+
+msgctxt "surveys.builder"
+msgid "Yalnız bütün sorğu üzrə ümumi nəticə göstərilir: fakültə/kafedra, qrup və auditoriya üzrə bölgü və CSV ixracı sorğu bağlanana qədər gizlidir. Faizlər 5-ə yuvarlaqdır, açıq cavablar tarixsiz və qarışıq sıradadır."
+msgstr "Es werden nur Gesamtergebnisse der ganzen Umfrage angezeigt: Aufschlüsselungen nach Fakultät/Lehrstuhl, Gruppe und Zielgruppe sowie der CSV-Export bleiben bis zum Ende der Umfrage verborgen. Prozente sind auf 5 gerundet, offene Antworten ohne Datum und in gemischter Reihenfolge."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Bu sualın cavab sayı canlı nəticə həddindən (%(k)s) azdır — gizlidir."
+msgstr "Diese Frage hat weniger Antworten als die Schwelle für laufende Ergebnisse (%(k)s) — ausgeblendet."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "və daha %(n)s cavab (sorğu bağlandıqdan sonra CSV ixracında)"
+msgstr "und %(n)s weitere Antworten (im CSV-Export nach Ende der Umfrage)"
+
+msgctxt "surveys.results"
+msgid "Ümumi sorğuların nəticələri → Sorğu qurucusu"
+msgstr "Ergebnisse allgemeiner Umfragen → Umfrage-Baukasten"
+
+msgctxt "surveys.results"
+msgid "Bu bölmə yalnız müəllim qiymətləndirməsini göstərir. Ümumi sorğuların (məs. sistemin qiymətləndirilməsi) nəticələri «Sorğu qurucusu»nda, sorğunun «Nəticələr» tab-ındadır."
+msgstr "Dieser Bereich zeigt nur die Lehrevaluation. Ergebnisse allgemeiner Umfragen (z. B. der Systembewertung) finden Sie im «Umfrage-Baukasten» auf dem Reiter «Ergebnisse» der Umfrage."

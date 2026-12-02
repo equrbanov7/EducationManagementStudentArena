@@ -221,6 +221,10 @@ def _results_context(request, survey, manage) -> dict:
         data["results"] = question_results(survey, with_identity=manage and not survey.anonymous)
         data["respondents"] = respondents(survey) if manage and not survey.anonymous else []
         data["export_url"] = reverse("surveys:builder_export", args=[survey.pk])
+    elif state == "live":
+        # Sahib 2026-12-02: davam edən anonim sorğu — ≥ live_min cavabda YALNIZ ümumi aqreqat
+        # (ixrac, respondentlər, bölgü yoxdur); həddən az olanda ``suppressed`` → köhnə mesaj.
+        data["results"] = question_results(survey, live=True)
     return data
 
 

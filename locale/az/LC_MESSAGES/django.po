@@ -124073,3 +124073,39 @@ msgstr "işarəli suallar məcburidir"
 msgctxt "surveys.inbox"
 msgid "(yeni tabda açılır)"
 msgstr "(yeni tabda açılır)"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Ən azı %(k)s cavab toplananda burada canlı ümumi nəticə görünəcək."
+msgstr "Ən azı %(k)s cavab toplananda burada canlı ümumi nəticə görünəcək."
+
+msgctxt "surveys.builder"
+msgid "Canlı ümumi nəticə — sorğu davam edir, rəqəmlər dəyişə bilər"
+msgstr "Canlı ümumi nəticə — sorğu davam edir, rəqəmlər dəyişə bilər"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "canlı nəticə həddi: %(k)s cavab"
+msgstr "canlı nəticə həddi: %(k)s cavab"
+
+msgctxt "surveys.builder"
+msgid "Yalnız bütün sorğu üzrə ümumi nəticə göstərilir: fakültə/kafedra, qrup və auditoriya üzrə bölgü və CSV ixracı sorğu bağlanana qədər gizlidir. Faizlər 5-ə yuvarlaqdır, açıq cavablar tarixsiz və qarışıq sıradadır."
+msgstr "Yalnız bütün sorğu üzrə ümumi nəticə göstərilir: fakültə/kafedra, qrup və auditoriya üzrə bölgü və CSV ixracı sorğu bağlanana qədər gizlidir. Faizlər 5-ə yuvarlaqdır, açıq cavablar tarixsiz və qarışıq sıradadır."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Bu sualın cavab sayı canlı nəticə həddindən (%(k)s) azdır — gizlidir."
+msgstr "Bu sualın cavab sayı canlı nəticə həddindən (%(k)s) azdır — gizlidir."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "və daha %(n)s cavab (sorğu bağlandıqdan sonra CSV ixracında)"
+msgstr "və daha %(n)s cavab (sorğu bağlandıqdan sonra CSV ixracında)"
+
+msgctxt "surveys.results"
+msgid "Ümumi sorğuların nəticələri → Sorğu qurucusu"
+msgstr "Ümumi sorğuların nəticələri → Sorğu qurucusu"
+
+msgctxt "surveys.results"
+msgid "Bu bölmə yalnız müəllim qiymətləndirməsini göstərir. Ümumi sorğuların (məs. sistemin qiymətləndirilməsi) nəticələri «Sorğu qurucusu»nda, sorğunun «Nəticələr» tab-ındadır."
+msgstr "Bu bölmə yalnız müəllim qiymətləndirməsini göstərir. Ümumi sorğuların (məs. sistemin qiymətləndirilməsi) nəticələri «Sorğu qurucusu»nda, sorğunun «Nəticələr» tab-ındadır."

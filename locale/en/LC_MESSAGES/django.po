@@ -124810,3 +124810,39 @@ msgstr "marks a required question"
 msgctxt "surveys.inbox"
 msgid "(yeni tabda açılır)"
 msgstr "(opens in a new tab)"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Ən azı %(k)s cavab toplananda burada canlı ümumi nəticə görünəcək."
+msgstr "Once at least %(k)s responses are collected, live overall results will appear here."
+
+msgctxt "surveys.builder"
+msgid "Canlı ümumi nəticə — sorğu davam edir, rəqəmlər dəyişə bilər"
+msgstr "Live overall results — the survey is still open, figures may change"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "canlı nəticə həddi: %(k)s cavab"
+msgstr "live results threshold: %(k)s responses"
+
+msgctxt "surveys.builder"
+msgid "Yalnız bütün sorğu üzrə ümumi nəticə göstərilir: fakültə/kafedra, qrup və auditoriya üzrə bölgü və CSV ixracı sorğu bağlanana qədər gizlidir. Faizlər 5-ə yuvarlaqdır, açıq cavablar tarixsiz və qarışıq sıradadır."
+msgstr "Only overall results for the whole survey are shown: breakdowns by faculty/department, group and audience, as well as CSV export, stay hidden until the survey closes. Percentages are rounded to 5; open answers are undated and shuffled."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Bu sualın cavab sayı canlı nəticə həddindən (%(k)s) azdır — gizlidir."
+msgstr "This question has fewer responses than the live results threshold (%(k)s) — hidden."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "və daha %(n)s cavab (sorğu bağlandıqdan sonra CSV ixracında)"
+msgstr "and %(n)s more responses (in the CSV export after the survey closes)"
+
+msgctxt "surveys.results"
+msgid "Ümumi sorğuların nəticələri → Sorğu qurucusu"
+msgstr "General survey results → Survey builder"
+
+msgctxt "surveys.results"
+msgid "Bu bölmə yalnız müəllim qiymətləndirməsini göstərir. Ümumi sorğuların (məs. sistemin qiymətləndirilməsi) nəticələri «Sorğu qurucusu»nda, sorğunun «Nəticələr» tab-ındadır."
+msgstr "This section covers teacher evaluation only. Results of general surveys (e.g. the system evaluation) are in the «Survey builder», on the survey's «Results» tab."
