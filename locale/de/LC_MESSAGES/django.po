@@ -126658,3 +126658,11 @@ msgstr "Mindestens 2 Noten für die Aktivitätspunktzahl"
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda fəallıq balının ortası ən azı 2 qiymətə bölünür: tələbənin cəmi 1 seminar (və ya 1 laboratoriya) qiyməti varsa, ikinci qiymət 0 sayılır (10 + 0 → 5). Fəndə həm seminar, həm laboratoriya varsa 1 seminar + 1 laboratoriya qiyməti kifayətdir. Söndürüləndə orta yalnız yazılmış qiymətlərdən çıxarılır. Yalnız 2026/2027 və sonrakı semestrlərə aiddir."
 msgstr "Wenn aktiviert, wird der Aktivitätsdurchschnitt durch mindestens 2 Noten geteilt: Hat ein Studierender nur 1 Seminar- (oder 1 Labor-)Note, zählt die zweite als 0 (10 + 0 → 5). Hat das Fach Seminare und Labore, genügen 1 Seminar- + 1 Labornote. Wenn deaktiviert, zählen nur die eingetragenen Noten. Gilt nur für Semester ab 2026/2027."
+
+msgctxt "registrar.journal_autosave"
+msgid "Diqqət: {n} xana başqa vərəqdə və ya cihazda artıq dəyişdirilib — üzərinə yazılmadı. Səhifəni yeniləyib həmin xanaları yoxlayın."
+msgstr "Achtung: {n} Zellen wurden bereits in einem anderen Tab oder Gerät geändert — nicht überschrieben. Laden Sie die Seite neu und prüfen Sie diese Zellen."
+
+#, python-format
+msgid "%(n)s xana başqa vərəqdə və ya cihazda artıq dəyişdirilib — köhnə dəyər üzərinə yazılmadı. Jurnal yenidən açıldı, xanaları yoxlayın."
+msgstr "%(n)s Zellen wurden bereits in einem anderen Tab oder Gerät geändert — der alte Wert wurde nicht darübergeschrieben. Das Journal wurde neu geladen, bitte prüfen Sie die Zellen."

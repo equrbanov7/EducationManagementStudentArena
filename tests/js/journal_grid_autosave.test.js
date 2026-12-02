@@ -17,11 +17,12 @@ const JS = (name) => fs.readFileSync(path.join(ROOT, "apps/registrar/static/regi
 const GRID = JS("journal_grid.js");
 const AUTOSAVE = JS("journal_grid_autosave.js");
 
-function cell(lesson, enrollment, att) {
+function cell(lesson, enrollment, att, orig) {
     const opt = (value, label) =>
         '<option value="' + value + '"' + ((att === "absent" ? "qb" : att === "present" ? "ie" : "") === value ? " selected" : "") + ">" + label + "</option>";
     return (
         "<td>" +
+        (orig === undefined ? "" : '<input type="hidden" name="orig__' + lesson + "__" + enrollment + '" value="' + orig + '" data-jd-orig>') +
         '<input type="hidden" name="att__' + lesson + "__" + enrollment + '" value="' + att + '" data-jd-att data-jd-sem-att>' +
         '<div class="jd2-semselect"><select data-jd-semselect data-lesson="' + lesson + '">' +
         opt("", "—") + opt("qb", "q/b") + opt("ie", "i/e") +
@@ -29,15 +30,19 @@ function cell(lesson, enrollment, att) {
     );
 }
 
-function page({ draft } = {}) {
+function page({ draft, orig } = {}) {
     const html =
         '<div class="jd-page" data-offering-id="o1">' +
         '<form method="post" data-jd-draft="grid" data-jd-autosave data-jd-autosave-url="/jurnal/o1/">' +
         '<input type="hidden" name="csrfmiddlewaretoken" value="tok">' +
         '<input type="hidden" name="action" value="save_marks">' +
-        "<table><tbody><tr>" + cell("L1", "E1", "") + cell("L1", "E2", "absent") + cell("L1", "E3", "") + "</tr></tbody></table>" +
+        "<table><tbody><tr>" +
+        cell("L1", "E1", "", orig ? "" : undefined) +
+        cell("L1", "E2", "absent", orig ? "absent|" : undefined) +
+        cell("L1", "E3", "", orig ? "" : undefined) +
+        "</tr></tbody></table>" +
         '<div class="jd2-savebar"><span data-jd-autosave-status data-msg-saving="saving" data-msg-saved="saved" ' +
-        'data-msg-partial="partial {n}" data-msg-retrying="retrying" data-msg-failed="failed"></span>' +
+        'data-msg-partial="partial {n}" data-msg-conflict="conflict {n}" data-msg-retrying="retrying" data-msg-failed="failed"></span>' +
         '<button type="button" data-jd-autosave-retry hidden>retry</button>' +
         '<button type="submit">save</button></div>' +
         '</form><button type="button" data-jd-bulk="present" data-lesson="L1">i/e</button><input id="outside"></div>';
@@ -241,4 +246,63 @@ test("a cell restored from the browser draft is saved automatically on load", ()
     const sent = p.fields(p.calls[0]);
     assert.equal(sent.att__L1__E1, "absent");
     assert.ok(!("att__L1__E2" in sent) && !("att__L1__E3" in sent));
+});
+
+
+// ── 2026-12-02: «gördüyüm dəyər» (orig__) — köhnə vərəq daha yeni dəyəri silməsin ──────────────────────────
+test("the orig field travels with the cell and is refreshed after a confirmed save", async () => {
+    const p = page({ orig: true });
+    p.choose(0, "ie");
+    p.tick(900);
+    assert.equal(p.fields(p.calls[0]).orig__L1__E1, "");
+    p.calls[0].resolve({ ok: true, sent: 1, written: 1, rejected: 0, skipped: 0, conflict: 0, conflict_cells: [] });
+    await p.settle();
+    assert.equal(p.window.document.querySelector("[name=orig__L1__E1]").value, "present|");
+    p.choose(0, "qb");
+    p.tick(900);
+    assert.equal(p.fields(p.calls[1]).orig__L1__E1, "present|", "the next change is compared with the fresh value");
+});
+
+test("a conflicting cell is flagged and reported, not shown as saved", async () => {
+    const p = page({ orig: true });
+    p.choose(0, "ie");
+    p.tick(900);
+    p.calls[0].resolve({ ok: true, sent: 1, written: 0, rejected: 0, skipped: 0, conflict: 1, conflict_cells: ["L1__E1"] });
+    await p.settle();
+    assert.equal(p.statusText(), "conflict 1");
+    const td = p.window.document.querySelector("[name=orig__L1__E1]").closest("td");
+    assert.ok(td.classList.contains("jd-cell--conflict"));
+    assert.equal(p.window.document.querySelector("[name=orig__L1__E1]").value, "", "orig is not advanced on conflict");
+    p.tick(60000);
+    assert.equal(p.calls.length, 1, "the refused cell is not re-sent in a loop");
+});
+
+test("a locked-cell refusal (mark_locked) does not stop autosave for the rest of the page", async () => {
+    const p = page({ orig: true });
+    p.choose(1, "ie");
+    p.tick(900);
+    p.calls[0].reject(
+        Object.assign(new Error("HTTP 409"), { status: 409, payload: { ok: false, code: "mark_locked", message: "kilid" } })
+    );
+    await p.settle();
+    assert.equal(p.statusText(), "kilid");
+    p.choose(2, "qb");
+    p.tick(900);
+    assert.equal(p.calls.length, 2, "later changes are still saved");
+    assert.equal(p.fields(p.calls[1]).att__L1__E3, "absent");
+    assert.ok(!("att__L1__E2" in p.fields(p.calls[1])), "the locked cell is not re-sent");
+});
+
+test("a draft cell is NOT restored when the server value changed since the draft was written", () => {
+    const p = page({
+        orig: true,
+        draft: { att__L1__E1: "present", orig__L1__E1: "", att__L1__E2: "present", orig__L1__E2: "present|" },
+    });
+    // E1: server still empty (orig "" === draft orig "") → restored and saved; E2: server now «absent|» ≠ draft «present|».
+    assert.equal(p.window.document.querySelector("[name=att__L1__E1]").value, "present");
+    assert.equal(p.window.document.querySelector("[name=att__L1__E2]").value, "absent");
+    p.tick(900);
+    const sent = p.fields(p.calls[0]);
+    assert.equal(sent.att__L1__E1, "present");
+    assert.ok(!("att__L1__E2" in sent));
 });
