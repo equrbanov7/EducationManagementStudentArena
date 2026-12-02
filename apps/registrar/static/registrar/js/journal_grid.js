@@ -188,10 +188,17 @@
             return;
         }
 
-        // Qrup seçimi cədvəlində sətir kliki (düymənin özü istisna).
+        // Qrup seçimi cədvəlində sətir kliki (düymənin özü istisna). Sahib 2026-12-02: jurnal YENİ TABDA
+        // açılır (siyahı tabı qalır); brauzer pəncərəni bloklasa eyni tabda açılır.
         var listRow = event.target.closest("[data-jl-href]");
         if (listRow && !event.target.closest("a, button, input, select, details, summary")) {
-            window.location.href = listRow.getAttribute("data-jl-href");
+            var journalUrl = listRow.getAttribute("data-jl-href");
+            var opened = window.open(journalUrl, "_blank");
+            if (opened) {
+                try { opened.opener = null; } catch (e) { /* ignore */ }
+            } else {
+                window.location.href = journalUrl;
+            }
             return;
         }
 
