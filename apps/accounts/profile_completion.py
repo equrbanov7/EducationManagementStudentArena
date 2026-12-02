@@ -41,6 +41,9 @@ from core.validators import FIN_PATTERN, normalize_fin
 from .quiz_test_accounts import EMAIL_DOMAIN as QUIZ_TEST_EMAIL_DOMAIN
 from .quiz_test_accounts import USERNAMES as QUIZ_TEST_USERNAMES
 from .quiz_test_accounts import is_quiz_test_account
+from .quiz_test_accounts_az import EMAIL_DOMAIN as QUIZ_TEST_AZ_EMAIL_DOMAIN
+from .quiz_test_accounts_az import USERNAMES as QUIZ_TEST_AZ_USERNAMES
+from .quiz_test_accounts_az import is_quiz_test_account as is_quiz_test_az_account
 
 _CTX = "accounts.profile_completion"
 
@@ -184,7 +187,7 @@ def is_exempt_user(user) -> bool:
     if str(getattr(user, "username", "") or "").lower().startswith(QA_USERNAME_PREFIX):
         return True
     # Sahib 2026-11-20: müvəqqəti quiz test hesabları (``testuserN``, FİN-siz) dərhal quiz yazmalıdır.
-    if is_quiz_test_account(user):
+    if is_quiz_test_account(user) or is_quiz_test_az_account(user):  # + AZ dəsti (sahib 2026-12-03)
         return True
     profile = getattr(user, "profile", None)
     if profile is None:
@@ -261,6 +264,12 @@ def missing_users_q(prefix: str = "") -> Q:
         Q(**{f"{prefix}is_superuser": True})
         | Q(**{f"{prefix}username__istartswith": QA_USERNAME_PREFIX})
         | Q(**{f"{prefix}username__in": QUIZ_TEST_USERNAMES, f"{prefix}email__iendswith": "@" + QUIZ_TEST_EMAIL_DOMAIN})
+        | Q(
+            **{
+                f"{prefix}username__in": QUIZ_TEST_AZ_USERNAMES,
+                f"{prefix}email__iendswith": "@" + QUIZ_TEST_AZ_EMAIL_DOMAIN,
+            }
+        )
         | Q(**{f"{prefix}is_active": False})
         | ~Q(**{f"{prefix}profile__access_state": "active"})
         | Q(**{f"{prefix}profile__is_deleted": True})

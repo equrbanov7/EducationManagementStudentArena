@@ -426,6 +426,10 @@
 #   attach_course_groups_20261201 — sahib 2026-12-01: Fəridə Əlizadənin 13 kursuna (id 6–18) «636/2 az» + «633 (İ)»
 #       qrupları BİLDİRİŞSİZ (sabitlər koddadır). `batch` boş — əlavə et; `batch=undo` — bu əmrin əlavə etdiklərini sil
 #       (apply=true + confirm=APPLY). Loga YALNIZ saylar (`course_groups:`).
+#   create_quiz_test_accounts_az_20261203 — sahib 2026-12-03: quiz üçün 20 MÜVƏQQƏTİ test tələbə hesabı, ikinci dəst
+#       (testuseraz1 … testuseraz20, parol koddadır — sahibin istəyi), kök «testqrupaz» qrupunda; ilk-giriş / OTP / profil
+#       tamamlama qapısı yoxdur. Məntiq create_quiz_test_accounts_20261120 ilə eynidir. `batch` boş — yarat; `batch=undo`
+#       — sil (apply=true + confirm=APPLY). Loga YALNIZ saylar (`quiz_test_az:`), parol çap olunmur.
 #   create_quiz_test_accounts_20261120 — sahib 2026-11-20: quiz üçün 30 MÜVƏQQƏTİ test tələbə hesabı (testuser1 …
 #       testuser30, parol koddadır — sahibin istəyi), hamısı yeni kök «TestQrup» qrupunda (arxiv test proqramı, enrolled
 #       qeyd); ilk-giriş / OTP / profil tamamlama qapısı yoxdur. İdempotent (parol + blok yenilənir). `batch` boş —
@@ -722,6 +726,7 @@ on:
           - move_psixologiya_rows_20261115
           - move_ekologiya_rows_20261117
           - create_quiz_test_accounts_20261120
+          - create_quiz_test_accounts_az_20261203
           - attach_course_groups_20261201
           - publish_reviewed_syllabi_20261110
           - fix_azdili_journals_20261110
@@ -2056,6 +2061,18 @@ jobs:
                 echo "batch: boş və ya 'undo' olmalıdır" >&2; exit 2
               fi
               ;;
+            create_quiz_test_accounts_az_20261203)
+              # Sahib 2026-12-03: 20 müvəqqəti test hesabı (testuseraz1..20, testqrupaz; sabitlər koddadır).
+              # batch boş — yarat / yenilə; batch=undo — bu əmrin yaratdıqlarını sil (apply=true + confirm=APPLY).
+              actor="$(superadmin_actor)"; test -n "$actor" || { echo "aktiv superadmin tapılmadı" >&2; exit 1; }
+              echo "::add-mask::$actor"
+              args=(--org "$ORG" --actor "$actor")
+              if [ "$BATCH" = "undo" ]; then
+                args+=(--undo)
+              elif [ -n "$BATCH" ]; then
+                echo "batch yalnız 'undo' ola bilər" >&2; exit 2
+              fi
+              ;;
             create_quiz_test_accounts_20261120)
               # Sahib 2026-11-20: quiz üçün 30 müvəqqəti test hesabı (testuser1..30, TestQrup; sabitlər koddadır).
               # batch boş — yarat / yenilə; batch=undo — bu əmrin yaratdıqlarını sil (apply=true + confirm=APPLY).
@@ -3274,6 +3291,17 @@ jobs:
             # Loga YALNIZ «course_groups:» sətirləri (rejim + saylar — ad yoxdur) və rədd kodu.
             docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
             grep -E '^course_groups: [a-z_]+=[a-z0-9_]+( [a-z_]+=[a-z0-9_]+)*$' "$RUNNER_TEMP/out.log" | head -n 5 > "$RUNNER_TEMP/summary.log" || true
+            cat "$RUNNER_TEMP/summary.log"
+            if [ "${status:-0}" != 0 ]; then
+              grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
+              rm -f "$RUNNER_TEMP/out.log"
+              exit "$status"
+            fi
+            rm -f "$RUNNER_TEMP/out.log"
+          elif [ "$COMMAND" = "create_quiz_test_accounts_az_20261203" ]; then
+            # Loga YALNIZ «quiz_test_az:» sətirləri (saylar, rejim, paket id — parol / ad yoxdur) və rədd kodu.
+            docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
+            grep -E '^quiz_test_az: [a-z_]+=[a-z0-9_-]+( [a-z_]+=[a-z0-9_-]+)*$' "$RUNNER_TEMP/out.log" | head -n 20 > "$RUNNER_TEMP/summary.log" || true
             cat "$RUNNER_TEMP/summary.log"
             if [ "${status:-0}" != 0 ]; then
               grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
