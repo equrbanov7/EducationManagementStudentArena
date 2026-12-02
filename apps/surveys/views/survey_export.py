@@ -5,7 +5,8 @@
   ekranda göstərilən nə varsa, o.
 * ŞƏXSLİ sorğu + ``survey.manage``: respondent başına sətir (ad, istifadəçi adı, vaxt, cavablar).
 * Hər xana formula-neytrallaşdırılır (``core.export_safety``), ixrac audit jurnalına yazılır.
-* Anonim sorğunun nəticəsi hələ dərc olunmayıbsa (davam edir) — 409.
+* Anonim sorğunun nəticəsi hələ dərc olunmayıbsa (davam edir) — 409. Şəxsli sorğu bitməyibsə —
+  RİM rəhbərindən başqa hamıya 409 (sahib 2026-12-02).
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from core.export_safety import safe_csv_writer
 from ..constants import CHOICE_KINDS, TEXT_KINDS, QuestionKind, SurveyKind
 from ..models import Survey, SurveySubmission, SurveySubmissionAnswer
 from ..services.access import can_manage_campaigns, results_scope
-from ..services.survey_results import likert_labels, question_results, results_state
+from ..services.survey_results import likert_labels, question_results, visible_results_state
 
 CTX = "surveys.export"
 
@@ -134,7 +135,8 @@ def export_csv(request, survey_id):
     if not (manage or results_scope(request.user, organization, request=request).is_org_wide):
         return JsonResponse({"ok": False, "error": "forbidden"}, status=403)
     survey = _survey(request, survey_id)
-    if results_state(survey) != "ready":
+    # Bitməmiş sorğunun ixracı yalnız RİM rəhbərinə (şəxsli sorğu); anonim sorğu bağlanana qədər heç kimə.
+    if visible_results_state(survey, request.user, request=request) != "ready":
         return JsonResponse({"ok": False, "error": "survey_open"}, status=409)
     buffer = io.StringIO()
     buffer.write("﻿")

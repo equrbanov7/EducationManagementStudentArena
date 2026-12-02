@@ -67,23 +67,56 @@ def campaign_label(row) -> str:
     return name if not year or year in name else f"{year} · {name}"
 
 
-def period_options(campaigns) -> list:
+def _is_open(row) -> bool:
+    return row.get("effective_status") == "open"
+
+
+def _option_label(row) -> str:
+    label = campaign_label(row)
+    if _is_open(row):
+        return pgettext(CTX, "%(label)s — davam edir (canlı nəticə)") % {"label": label}
+    return label
+
+
+def _sets(campaigns, live_access):
+    """(nəticə dəsti, yalnız-iştirak dəsti). RİM rəhbəri (``live_access``) açıq kampaniyanın
+    NƏTİCƏSİNİ də görür; digərləri üçün açıq kampaniya yalnız iştirakdır (M-1)."""
+    results = guard.result_campaigns(campaigns, include_live=live_access)
+    live = [row for row in guard.live_campaigns(campaigns) if row not in results]
+    return results, live
+
+
+def _all_label(rows) -> str:
+    if any(_is_open(row) for row in rows):
+        return pgettext(CTX, "Bütün dövrlər (davam edən daxil)")
+    return pgettext(CTX, "Bütün bağlı dövrlər")
+
+
+def period_options(campaigns, *, live_access=False) -> list:
     """Dövr select-i: son BAĞLI kampaniya (defolt), bütün bağlı dövrlər, tədris illəri,
-    bağlı kampaniyalar və — ayrıca — davam edən kampaniyalar («yalnız iştirak»)."""
-    published, live = guard.published_campaigns(campaigns), guard.live_campaigns(campaigns)
+    bağlı kampaniyalar və — ayrıca — davam edən kampaniyalar («yalnız iştirak»).
+
+    ``live_access`` (yalnız RİM rəhbəri, sahib 2026-12-02): davam edən kampaniya da nəticə
+    dəstidir — ən yeni kampaniya (açıqdırsa da) defoltdur, etiketində «davam edir (canlı nəticə)».
+    """
+    published, live = _sets(campaigns, live_access)
     options = []
     if published:
-        latest = campaign_label(published[0])
-        options.append({"value": "", "label": pgettext(CTX, "Son bağlı kampaniya — %(label)s") % {"label": latest}})
+        latest = published[0]
+        if _is_open(latest):
+            first = pgettext(CTX, "Davam edən kampaniya — %(label)s (canlı nəticə)") % {"label": campaign_label(latest)}
+        else:
+            first = pgettext(CTX, "Son bağlı kampaniya — %(label)s") % {"label": campaign_label(latest)}
+        options.append({"value": "", "label": first})
         if len(published) > 1:
-            options.append({"value": "all", "label": pgettext(CTX, "Bütün bağlı dövrlər")})
+            options.append({"value": "all", "label": _all_label(published)})
         years: dict = {}
         for row in published:
             years.setdefault(row.get("academic_year") or "", []).append(row)
         for year, rows in years.items():
             if year and len(rows) > 1:
                 options.append({"value": f"y:{year}", "label": pgettext(CTX, "%(year)s — bütün il") % {"year": year}})
-        options.extend({"value": str(row["id"]), "label": campaign_label(row)} for row in published)
+        options.extend({"value": str(row["id"]), "label": _option_label(row)} for row in published)
     for row in live:
         options.append(
             {
@@ -108,19 +141,21 @@ def _single(published, index, mode) -> PeriodChoice:
         value=str(row["id"]) if mode == "campaign" else "",
         campaign_ids=(row["id"],),
         label=campaign_label(row),
+        is_open=_is_open(row),
         previous_ids=(previous["id"],) if previous else (),
         previous_label=campaign_label(previous) if previous else "",
     )
 
 
-def resolve_period(raw, campaigns) -> PeriodChoice:
+def resolve_period(raw, campaigns, *, live_access=False) -> PeriodChoice:
     """``er_period`` → kampaniya dəsti (+ müqayisə üçün əvvəlki dəst).
 
     M-1: nəticə dəstinə YALNIZ bağlı kampaniyalar düşür; davam edən kampaniya seçiləndə
     (və ya hələ bağlı kampaniya yoxdursa) ``live=True`` — yalnız iştirak göstərilir.
+    ``live_access`` (RİM rəhbəri): açıq kampaniya da nəticə dəstinə düşür (``is_open=True``).
     """
     raw = str(raw or "").strip()
-    published, live = guard.published_campaigns(campaigns), guard.live_campaigns(campaigns)
+    published, live = _sets(campaigns, live_access)
     if not published:
         if live:
             return _live_choice(live[0], "")
@@ -130,7 +165,8 @@ def resolve_period(raw, campaigns) -> PeriodChoice:
             mode="all",
             value="all",
             campaign_ids=tuple(row["id"] for row in published),
-            label=pgettext(CTX, "Bütün bağlı dövrlər"),
+            label=_all_label(published),
+            is_open=any(_is_open(row) for row in published),
         )
     if raw.startswith("y:"):
         year = raw[2:]
@@ -144,6 +180,7 @@ def resolve_period(raw, campaigns) -> PeriodChoice:
                 value=raw,
                 campaign_ids=tuple(row["id"] for row in rows),
                 label=pgettext(CTX, "%(year)s — bütün il") % {"year": year},
+                is_open=any(_is_open(row) for row in rows),
                 previous_ids=tuple(row["id"] for row in previous),
                 previous_label=previous_year or "",
             )
@@ -171,9 +208,9 @@ def raw_params(params) -> dict:
     return result
 
 
-def parse_query(params, campaigns) -> ResultsQuery:
+def parse_query(params, campaigns, *, live_access=False) -> ResultsQuery:
     raw = raw_params(params)
-    period = resolve_period(raw.get("period"), campaigns)
+    period = resolve_period(raw.get("period"), campaigns, live_access=live_access)
     filters = ResultFilters.from_params({name: raw.get(name, "") for name in FILTER_PARAMS})
     filters = replace(filters, campaign_ids=period.campaign_ids)
     tab = raw.get("tab") if raw.get("tab") in TABS else TAB_OVERVIEW
@@ -194,6 +231,8 @@ class Resolved:
     filters: ResultFilters
     choices: dict | None = None
     teacher_name: str = ""
+    #: RİM rəhbəri — davam edən kampaniyanın nəticəsini görür (``access.can_view_live_results``).
+    live_access: bool = False
 
     @property
     def campaign_ids(self) -> list:
@@ -206,7 +245,7 @@ class Resolved:
     @property
     def family(self) -> tuple:
         """Seçilə bilən bağlı dövr dəstləri — iç-içə dəstlər qaydası üçün (``analytics_guard``)."""
-        return guard.campaign_family(self.campaigns)
+        return guard.campaign_family(self.campaigns, include_live=self.live_access)
 
 
 def resolve(request, *, with_choices=False):
@@ -225,7 +264,8 @@ def resolve(request, *, with_choices=False):
     campaigns = public.campaign_choices(organization)
     # Audit 2026-09-28 SV-2/SV-3: effektiv bağlı kampaniyanın ilk dərci (bufer köçürülür, dəst donur).
     public.publish_due(campaigns)
-    query = parse_query(request.GET, campaigns)
+    live_access = public.can_view_live_results(user, organization, request=request)
+    query = parse_query(request.GET, campaigns, live_access=live_access)
     filters = query.filters
     campaign_ids = list(query.period.campaign_ids)
     teacher_name = ""
@@ -238,7 +278,7 @@ def resolve(request, *, with_choices=False):
     if results and with_choices:
         choices = public.filter_choices(organization, scope, filters, campaign_ids)
         filters = choices["effective"]
-    return Resolved(organization, scope, campaigns, query, filters, choices, teacher_name)
+    return Resolved(organization, scope, campaigns, query, filters, choices, teacher_name, live_access)
 
 
 def effective_params(query, filters=None) -> dict:

@@ -70,6 +70,14 @@ def published_campaigns(campaigns) -> list:
     return [row for row in campaigns if row.get("effective_status") == "closed"]
 
 
+def result_campaigns(campaigns, *, include_live=False) -> list:
+    """Nəticəsi hesablanan kampaniyalar: bağlılar; ``include_live`` (yalnız RİM rəhbəri — sahib
+    2026-12-02, :func:`apps.surveys.services.access.can_view_live_results`) ilə AÇIQ kampaniyalar da."""
+    if not include_live:
+        return published_campaigns(campaigns)
+    return [row for row in campaigns if row.get("effective_status") in ("closed", "open")]
+
+
 def live_campaigns(campaigns) -> list:
     """Davam edən (açıq/planlaşdırılmış) kampaniyalar — yalnız iştirak göstərilir."""
     return [row for row in campaigns if row.get("effective_status") in ("open", "scheduled")]
@@ -195,9 +203,10 @@ class CampaignFamily:
     thresholds: dict = field(default_factory=dict)
 
 
-def campaign_family(campaigns) -> CampaignFamily:
-    """Hər tək bağlı kampaniya, ≥ 2 kampaniyalı tədris ili və «bütün dövrlər» (təkrarsız)."""
-    rows = published_campaigns(campaigns)
+def campaign_family(campaigns, *, include_live=False) -> CampaignFamily:
+    """Hər tək bağlı kampaniya, ≥ 2 kampaniyalı tədris ili və «bütün dövrlər» (təkrarsız);
+    ``include_live`` — RİM rəhbərinin canlı görünüşündə açıq kampaniyalar da (:func:`result_campaigns`)."""
+    rows = result_campaigns(campaigns, include_live=include_live)
     sets = [frozenset([row["id"]]) for row in rows]
     years: dict = defaultdict(list)
     for row in rows:

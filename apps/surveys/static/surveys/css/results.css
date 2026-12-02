@@ -184,6 +184,80 @@
     color: var(--ems-primary-600);
 }
 
+/* ── Davam edən ümumi sorğular (yalnız RİM rəhbəri, 2026-12-02) ───────── */
+.svr-live-surveys {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-3);
+    padding: 14px 16px;
+    border: 1px solid var(--ems-warning-bd);
+    border-radius: var(--ems-r-xl);
+    background: var(--ems-warning-bg);
+}
+
+.svr-live-surveys__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ems-sp-3);
+    margin: 0;
+    font-size: var(--ems-fs-md);
+    font-weight: 600;
+    color: var(--ems-neutral-800);
+}
+
+.svr-live-surveys__text {
+    margin: 0;
+    font-size: var(--ems-fs-sm);
+    color: var(--ems-neutral-600);
+}
+
+.svr-live-surveys__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.svr-live-surveys__link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ems-sp-3);
+    padding: 10px 12px;
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-lg);
+    background: var(--ems-bg);
+    color: var(--ems-neutral-700);
+    text-decoration: none;
+}
+
+.svr-live-surveys__link:hover,
+.svr-live-surveys__link:focus-visible {
+    border-color: var(--ems-primary-300);
+    background: var(--ems-primary-50);
+}
+
+.svr-live-surveys__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+    color: var(--ems-neutral-800);
+}
+
+.svr-live-surveys__meta {
+    font-size: var(--ems-fs-sm);
+    color: var(--ems-neutral-500);
+}
+
+.svr-live-surveys__cta {
+    color: var(--ems-primary-700);
+    font-size: var(--ems-fs-sm);
+    white-space: nowrap;
+}
+
 /* ── Filtr paneli: server axtarışlı müəllim seçicisi ──────────────────── */
 .svr-filters .svr-picker,
 .svr-filters .svr-picker .ems-ss {

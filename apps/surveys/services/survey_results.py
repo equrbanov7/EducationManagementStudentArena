@@ -31,9 +31,10 @@ from django.db.models import Count
 from django.utils import timezone
 from django.utils.translation import pgettext
 
-from ..constants import CHOICE_KINDS, DEFAULT_MIN_GROUP_SIZE, TEXT_KINDS, QuestionKind
+from ..constants import CHOICE_KINDS, DEFAULT_MIN_GROUP_SIZE, TEXT_KINDS, QuestionKind, SurveyKind, SurveyStatus
 from ..defaults import LIKERT_LABELS
-from ..models import SurveyParticipation, SurveySubmission, SurveySubmissionAnswer
+from ..models import Survey, SurveyParticipation, SurveySubmission, SurveySubmissionAnswer
+from .access import can_view_live_results
 from .analytics_guard import count_bucket, round5
 from .audience import audience_user_ids, normalize_filter, unit_rows, user_locations
 from .config import survey_config
@@ -69,6 +70,45 @@ def results_state(survey, today=None) -> str:
         return "ready"
     publish_if_due(survey, today)
     return "ready" if survey.results_published_at else "live"
+
+
+def is_finished(survey, today=None) -> bool:
+    """Sorğu bitibmi: nəticə dərc olunub və ya effektiv status bağlı / arxiv."""
+    if survey.results_published_at:
+        return True
+    today = today or timezone.localdate()
+    return survey.effective_status(today) in (SurveyStatus.CLOSED, SurveyStatus.ARCHIVED)
+
+
+def visible_results_state(survey, user, request=None, today=None) -> str:
+    """İstifadəçiyə görə nəticə vəziyyəti: ``draft`` | ``locked`` | ``live`` | ``ready``.
+
+    Sahib 2026-12-02: BİTMƏMİŞ sorğunun nəticəsini (anonim canlı aqreqat da, şəxsli sorğunun
+    canlı nəticəsi də) YALNIZ RİM rəhbəri görür (``access.can_view_live_results``); digərlərinə
+    sorğu bağlanana qədər ``locked`` — yalnız iştirak. Anonimlik hədləri RİM rəhbərinə də qalır.
+    """
+    today = today or timezone.localdate()
+    state = results_state(survey, today)
+    if state == "draft" or is_finished(survey, today):
+        return state
+    if can_view_live_results(user, survey.organization, request=request):
+        return state
+    return "locked"
+
+
+def open_general_surveys(organization, today=None, limit=20) -> list:
+    """Davam edən (dərc olunmuş, bitməmiş) ümumi sorğular — RİM rəhbərinin «canlı nəticə» keçidləri üçün."""
+    if organization is None:
+        return []
+    today = today or timezone.localdate()
+    rows = (
+        Survey.objects.filter(
+            organization=organization, status=SurveyStatus.PUBLISHED, results_published_at__isnull=True
+        )
+        .exclude(kind=SurveyKind.TEACHER_EVALUATION)
+        .order_by("-published_at", "-created_at")[:limit]
+    )
+    return [survey for survey in rows if survey.effective_status(today) == SurveyStatus.PUBLISHED]
 
 
 def _pct(part, whole, anonymous=False):

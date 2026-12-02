@@ -168,7 +168,7 @@ def detail_context(request, teacher_id):
     questions = _questions(detail, benchmarks) if visible else []
     likert = _likert(detail, questions) if visible else []
     teacher_filters = replace(filters, teacher_id=teacher_id, department_id=detail["department_id"])
-    trend = trend_block(organization, scope, teacher_filters, resolved.campaigns)
+    trend = trend_block(organization, scope, teacher_filters, resolved.campaigns, live_access=resolved.live_access)
     participation = public.participation_rows(organization, scope, teacher_filters, campaign_ids, per_teacher=False)
     rate = None if participation.get("approximate") or not visible else participation.get("rate")
     qs = query_string(query, filters, state=False)

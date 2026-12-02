@@ -1,5 +1,6 @@
 {% load i18n %}
-{% comment %}«Nəticələr» tab-ı. Anonim sorğu: bağlanana qədər iştirak + (≥ canlı hədd cavabda) YALNIZ ümumi canlı nəticə, sonra
+{% comment %}«Nəticələr» tab-ı. Sahib 2026-12-02: bitməmiş sorğunun nəticəsi (canlı) YALNIZ RİM rəhbərinə — digərlərinə
+``locked`` (iştirak + qıfıl qeydi). Anonim sorğu: bağlanana qədər iştirak + (≥ canlı hədd cavabda) YALNIZ ümumi canlı nəticə, sonra
 k-qaydası ilə paylanmalar (yalnız faiz), açıq cavablar təsadüfi sırada. Şəxsli sorğu: canlı nəticə,
 respondentlər yalnız idarəçiyə. Zolaqlar `<progress>` elementidir (inline style yoxdur — CSP).{% endcomment %}
 {% if res.teacher %}
@@ -35,7 +36,15 @@ respondentlər yalnız idarəçiyə. Zolaqlar `<progress>` elementidir (inline s
 </section>
 {% endwith %}
 
-{% if res.state == "live" and res.results.suppressed %}
+{% if res.state == "locked" %}
+<div class="svb-notice" role="note" data-svb-results-locked>
+    <i class="fas fa-lock" aria-hidden="true"></i>
+    <div class="svb-notice__body">
+        <p>{% trans "Sorğu hələ bitməyib — nəticələr sorğu bağlandıqdan sonra görünəcək." context "surveys.builder" %}</p>
+        <p class="svc-note">{% trans "Bitməmiş sorğunun nəticəsini yalnız RİM rəhbəri görür. İndi yalnız iştirak göstərilir." context "surveys.builder" %}</p>
+    </div>
+</div>
+{% elif res.state == "live" and res.results.suppressed %}
 <div class="svb-notice" role="note">
     <i class="fas fa-hourglass-half" aria-hidden="true"></i>
     <div class="svb-notice__body">

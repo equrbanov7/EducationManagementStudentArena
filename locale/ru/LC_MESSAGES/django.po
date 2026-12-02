@@ -125162,3 +125162,54 @@ msgstr "Результаты общих опросов → Конструкто�
 msgctxt "surveys.results"
 msgid "Bu bölmə yalnız müəllim qiymətləndirməsini göstərir. Ümumi sorğuların (məs. sistemin qiymətləndirilməsi) nəticələri «Sorğu qurucusu»nda, sorğunun «Nəticələr» tab-ındadır."
 msgstr "Этот раздел показывает только оценку преподавателей. Результаты общих опросов (например, оценки системы) находятся в «Конструкторе опросов», на вкладке опроса «Результаты»."
+
+#, python-format
+msgctxt "surveys.results"
+msgid "%(label)s — davam edir (canlı nəticə)"
+msgstr "%(label)s — продолжается (текущие результаты)"
+
+msgctxt "surveys.results"
+msgid "Bütün dövrlər (davam edən daxil)"
+msgstr "Все периоды (включая текущий)"
+
+#, python-format
+msgctxt "surveys.results"
+msgid "Davam edən kampaniya — %(label)s (canlı nəticə)"
+msgstr "Текущая кампания — %(label)s (текущие результаты)"
+
+msgctxt "surveys.results"
+msgid "davam edir · canlı nəticə"
+msgstr "продолжается · текущие результаты"
+
+msgctxt "surveys.results"
+msgid "Kampaniya davam edir — rəqəmlər dəyişə bilər. Bitməmiş kampaniyanın nəticəsini yalnız RİM rəhbəri görür; digər istifadəçilər üçün nəticə kampaniya bağlanandan sonra açılır. Cavab sayları dəqiq deyil, aralıqla göstərilir (məs. «10+»)."
+msgstr "Кампания продолжается — цифры могут измениться. Результаты незавершённой кампании видит только руководитель Центра цифрового развития; для остальных пользователей они откроются после закрытия кампании. Число ответов показывается не точно, а диапазоном (напр. «10+»)."
+
+msgctxt "surveys.results"
+msgid "Davam edən sorğular — canlı nəticə"
+msgstr "Текущие опросы — текущие результаты"
+
+msgctxt "surveys.results"
+msgid "yalnız RİM rəhbəri"
+msgstr "только руководитель ЦЦР"
+
+msgctxt "surveys.results"
+msgid "Bu sorğular hələ bitməyib — nəticələri digər istifadəçilər üçün sorğu bağlanana qədər gizlidir."
+msgstr "Эти опросы ещё не завершены — для остальных пользователей их результаты скрыты до закрытия."
+
+#, python-format
+msgctxt "surveys.results"
+msgid "bağlanır: %(date)s"
+msgstr "закрывается: %(date)s"
+
+msgctxt "surveys.results"
+msgid "Canlı nəticəyə bax"
+msgstr "Смотреть текущие результаты"
+
+msgctxt "surveys.builder"
+msgid "Sorğu hələ bitməyib — nəticələr sorğu bağlandıqdan sonra görünəcək."
+msgstr "Опрос ещё не завершён — результаты появятся после его закрытия."
+
+msgctxt "surveys.builder"
+msgid "Bitməmiş sorğunun nəticəsini yalnız RİM rəhbəri görür. İndi yalnız iştirak göstərilir."
+msgstr "Результаты незавершённого опроса видит только руководитель Центра цифрового развития. Сейчас показывается только участие."

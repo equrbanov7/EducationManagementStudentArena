@@ -97,7 +97,11 @@ def _select(name, label, options, value, *, wide=False) -> dict:
 
 def _filter_fields(resolved, filters, question_options, urls) -> list:
     period = _select(
-        "period", pgettext(CTX, "Dövr"), period_options(resolved.campaigns), resolved.query.period.value, wide=True
+        "period",
+        pgettext(CTX, "Dövr"),
+        period_options(resolved.campaigns, live_access=resolved.live_access),
+        resolved.query.period.value,
+        wide=True,
     )
     if resolved.live or resolved.choices is None:
         return [period]
@@ -275,6 +279,24 @@ def builder_results_url(request, organization, base_url, can_manage=None) -> str
     return f"{base_url}?section=surveys-builder" if can_manage else ""
 
 
+def live_survey_links(request, organization, base_url) -> list:
+    """RİM rəhbəri üçün davam edən ümumi sorğuların canlı nəticə keçidləri (sahib 2026-12-02);
+    başqalarına boş — onlar bitməmiş sorğunun nəticəsini görmür."""
+    user = getattr(request, "user", None)
+    if organization is None or not public.can_view_live_results(user, organization, request=request):
+        return []
+    from ..services.survey_results import open_general_surveys
+
+    return [
+        {
+            "title": survey.title,
+            "closes_on": survey.closes_on,
+            "url": f"{base_url}?section=surveys-builder&survey={survey.pk}&tab=results",
+        }
+        for survey in open_general_surveys(organization)
+    ]
+
+
 def _base(resolved, request, base_url, filters, urls) -> dict:
     scope = resolved.scope
     can_manage = public.can_manage_campaigns(request.user, resolved.organization, request=request)
@@ -283,6 +305,7 @@ def _base(resolved, request, base_url, filters, urls) -> dict:
         "scope_label": scope_label(scope),
         "can_manage": can_manage,
         "builder_url": builder_results_url(request, resolved.organization, base_url, can_manage),
+        "live_surveys": live_survey_links(request, resolved.organization, base_url),
         "period": resolved.query.period,
         "filters": filters,
         "base_url": base_url,
@@ -322,7 +345,11 @@ def panel_context(context) -> dict:
     base_url = context.get("profile_base_url") or reverse("accounts:profile")
     if resolved is None:
         organization = getattr(request, "organization", None)
-        return {"state": "forbidden", "builder_url": builder_results_url(request, organization, base_url)}
+        return {
+            "state": "forbidden",
+            "builder_url": builder_results_url(request, organization, base_url),
+            "live_surveys": live_survey_links(request, organization, base_url),
+        }
     organization, scope, query = resolved.organization, resolved.scope, resolved.query
     if not resolved.campaigns or not resolved.campaign_ids:
         can_manage = public.can_manage_campaigns(request.user, organization, request=request)
@@ -331,6 +358,7 @@ def panel_context(context) -> dict:
             "can_manage": can_manage,
             "campaigns_url": f"{base_url}?section=evaluation-campaigns",
             "builder_url": builder_results_url(request, organization, base_url, can_manage),
+            "live_surveys": live_survey_links(request, organization, base_url),
         }
     if resolved.live:
         return _live_context(resolved, request, base_url)
@@ -354,7 +382,16 @@ def panel_context(context) -> dict:
     elif query.tab == TAB_OVERVIEW:
         from .results_overview import overview_tab
 
-        extra = overview_tab(organization, scope, filters, summary, query, family=family, campaigns=resolved.campaigns)
+        extra = overview_tab(
+            organization,
+            scope,
+            filters,
+            summary,
+            query,
+            family=family,
+            campaigns=resolved.campaigns,
+            live_access=resolved.live_access,
+        )
     elif query.tab == TAB_GENERAL:
         from .results_general import general_tab
 

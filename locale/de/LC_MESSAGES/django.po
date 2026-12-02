@@ -126575,3 +126575,54 @@ msgstr "Ergebnisse allgemeiner Umfragen → Umfrage-Baukasten"
 msgctxt "surveys.results"
 msgid "Bu bölmə yalnız müəllim qiymətləndirməsini göstərir. Ümumi sorğuların (məs. sistemin qiymətləndirilməsi) nəticələri «Sorğu qurucusu»nda, sorğunun «Nəticələr» tab-ındadır."
 msgstr "Dieser Bereich zeigt nur die Lehrevaluation. Ergebnisse allgemeiner Umfragen (z. B. der Systembewertung) finden Sie im «Umfrage-Baukasten» auf dem Reiter «Ergebnisse» der Umfrage."
+
+#, python-format
+msgctxt "surveys.results"
+msgid "%(label)s — davam edir (canlı nəticə)"
+msgstr "%(label)s — läuft (laufende Ergebnisse)"
+
+msgctxt "surveys.results"
+msgid "Bütün dövrlər (davam edən daxil)"
+msgstr "Alle Zeiträume (einschließlich des laufenden)"
+
+#, python-format
+msgctxt "surveys.results"
+msgid "Davam edən kampaniya — %(label)s (canlı nəticə)"
+msgstr "Laufende Kampagne — %(label)s (laufende Ergebnisse)"
+
+msgctxt "surveys.results"
+msgid "davam edir · canlı nəticə"
+msgstr "läuft · laufende Ergebnisse"
+
+msgctxt "surveys.results"
+msgid "Kampaniya davam edir — rəqəmlər dəyişə bilər. Bitməmiş kampaniyanın nəticəsini yalnız RİM rəhbəri görür; digər istifadəçilər üçün nəticə kampaniya bağlanandan sonra açılır. Cavab sayları dəqiq deyil, aralıqla göstərilir (məs. «10+»)."
+msgstr "Die Kampagne läuft noch — die Zahlen können sich ändern. Ergebnisse einer laufenden Kampagne sieht nur die Leitung des Zentrums für digitale Entwicklung; für andere Nutzer werden sie nach Abschluss der Kampagne freigegeben. Antwortzahlen sind nicht exakt und werden als Bereich angezeigt (z. B. „10+“)."
+
+msgctxt "surveys.results"
+msgid "Davam edən sorğular — canlı nəticə"
+msgstr "Laufende Umfragen — laufende Ergebnisse"
+
+msgctxt "surveys.results"
+msgid "yalnız RİM rəhbəri"
+msgstr "nur Leitung des ZDE"
+
+msgctxt "surveys.results"
+msgid "Bu sorğular hələ bitməyib — nəticələri digər istifadəçilər üçün sorğu bağlanana qədər gizlidir."
+msgstr "Diese Umfragen sind noch nicht beendet — ihre Ergebnisse bleiben für andere Nutzer bis zum Abschluss verborgen."
+
+#, python-format
+msgctxt "surveys.results"
+msgid "bağlanır: %(date)s"
+msgstr "endet: %(date)s"
+
+msgctxt "surveys.results"
+msgid "Canlı nəticəyə bax"
+msgstr "Laufende Ergebnisse ansehen"
+
+msgctxt "surveys.builder"
+msgid "Sorğu hələ bitməyib — nəticələr sorğu bağlandıqdan sonra görünəcək."
+msgstr "Die Umfrage ist noch nicht beendet — die Ergebnisse erscheinen nach ihrem Abschluss."
+
+msgctxt "surveys.builder"
+msgid "Bitməmiş sorğunun nəticəsini yalnız RİM rəhbəri görür. İndi yalnız iştirak göstərilir."
+msgstr "Ergebnisse einer laufenden Umfrage sieht nur die Leitung des Zentrums für digitale Entwicklung. Derzeit wird nur die Teilnahme angezeigt."

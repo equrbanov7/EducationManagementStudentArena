@@ -260,7 +260,14 @@ def build_tables(resolved, filters, wanted, *, scope_label="") -> list:
     overview = teachers = general = {}
     if {"questions", "departments", "trend"} & set(wanted):
         overview = overview_tab(
-            organization, scope, filters, summary, query, family=family, campaigns=resolved.campaigns
+            organization,
+            scope,
+            filters,
+            summary,
+            query,
+            family=family,
+            campaigns=resolved.campaigns,
+            live_access=resolved.live_access,
         )
         overview = overview["overview"]
     if "teachers" in wanted:
