@@ -48,7 +48,7 @@ def _csv_bytes(table) -> bytes:
     return buffer.getvalue().encode("utf-8")
 
 
-def _xlsx_bytes(tables) -> bytes:
+def xlsx_bytes(tables) -> bytes:
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
@@ -122,7 +122,7 @@ def export(request, fmt):
     else:
         dataset = ""
         tables = build_tables(resolved, resolved.filters, DATASETS, scope_label=label)
-        payload = _xlsx_bytes(tables)
+        payload = xlsx_bytes(tables)
         content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         rows = sum(len(table["rows"]) for table in tables)
     _audit(request, resolved, fmt, dataset, rows)

@@ -35,7 +35,7 @@ from ..constants import CHOICE_KINDS, DEFAULT_MIN_GROUP_SIZE, TEXT_KINDS, Questi
 from ..defaults import LIKERT_LABELS
 from ..models import Survey, SurveyParticipation, SurveySubmission, SurveySubmissionAnswer
 from .access import can_view_live_results
-from .analytics_guard import count_bucket, round5
+from .analytics_guard import complement_ok, count_bucket, round5
 from .audience import audience_user_ids, normalize_filter, unit_rows, user_locations
 from .config import survey_config
 from .survey_buffer import publish_if_due
@@ -142,7 +142,7 @@ def likert_labels(question) -> list:
     ]
 
 
-def _number_card(question, counts, n, anonymous):
+def number_card(question, counts, n, anonymous):
     low, high = {QuestionKind.LIKERT5: (1, 5), QuestionKind.NPS: (0, 10), QuestionKind.YESNO: (0, 1)}.get(
         question.kind, (1, 10)
     )
@@ -178,7 +178,7 @@ def _number_card(question, counts, n, anonymous):
     return card
 
 
-def _choice_card(question, choice_counts, respondents, anonymous):
+def choice_card(question, choice_counts, respondents, anonymous):
     options = question.options if isinstance(question.options, dict) else {}
     rows = []
     for item in options.get("choices") or []:
@@ -193,19 +193,30 @@ def _choice_card(question, choice_counts, respondents, anonymous):
     return {"buckets": rows}
 
 
-def question_results(survey, *, with_identity=False, live=False) -> dict:
-    """``{"k", "n", "n_label", "suppressed", "live", "questions": [...]}`` — bax modul sənədi.
+def question_results(survey, *, with_identity=False, live=False, filters=None) -> dict:
+    """``{"k", "n", "n_label", "suppressed", "live", "filtered", "questions": [...]}`` — bax modul sənədi.
 
     ``live=True`` — davam edən anonim sorğunun canlı, YALNIZ ümumi (aqreqat) rejimi: hədd
     ``live_min_of`` (sorğu və hər sual üçün), kimlik yoxdur, mətnlər sabit HMAC sırasında.
+    ``filters`` (``survey_breakdown.SurveyFilters``, sahib 2026-12-03) — cavabın struktur
+    snapshot-u üzrə süzgəc; canlı rejimdə nəzərə alınmır. Anonim sorğuda süzülmüş say (və hər
+    sualın sayı) ümumidən 0 və ya ``≥ k`` fərqlənməlidir (``complement_ok``), əks halda gizlidir.
     """
     anonymous = survey.anonymous
     live = bool(live and anonymous)
     k = live_min_of(survey) if live else k_of(survey)
     with_identity = with_identity and not live
+    filtered = bool(filters is not None and filters.active and not live)
     submissions = SurveySubmission.objects.filter(survey=survey)
+    answers = SurveySubmissionAnswer.objects.filter(submission__survey=survey)
+    totals = {}
+    if filtered:
+        base_n = submissions.count()
+        totals = dict(answers.values("question_id").annotate(c=Count("id")).values_list("question_id", "c"))
+        submissions = submissions.filter(**filters.lookup())
+        answers = answers.filter(**filters.lookup("submission__"))
     n = submissions.count()
-    suppressed = anonymous and n < k
+    suppressed = anonymous and (n < k or (filtered and not complement_ok(n, k, base_n)))
     questions = list(survey.template.questions.select_related("page").order_by("order", "code"))
     result = {
         "k": k,
@@ -213,11 +224,11 @@ def question_results(survey, *, with_identity=False, live=False) -> dict:
         "n_label": count_bucket(n),
         "suppressed": suppressed,
         "live": live,
+        "filtered": filtered,
     }
     if suppressed:
         result["questions"] = []
         return result
-    answers = SurveySubmissionAnswer.objects.filter(submission__survey=survey)
     answered = dict(answers.values("question_id").annotate(c=Count("id")).values_list("question_id", "c"))
     numbers: dict = defaultdict(Counter)
     for question_id, number, count in (
@@ -261,7 +272,8 @@ def question_results(survey, *, with_identity=False, live=False) -> dict:
             "kind": question.kind,
             "answered_label": count_bucket(count),
             "answered": None if anonymous else count,
-            "hidden": anonymous and count < k,
+            "hidden": anonymous
+            and (count < k or (filtered and not complement_ok(count, k, totals.get(question.pk, 0)))),
             "is_text": question.kind in TEXT_KINDS,
             "avg": None,
             "nps": None,
@@ -277,9 +289,9 @@ def question_results(survey, *, with_identity=False, live=False) -> dict:
                 card["texts"] = items[:TEXT_LIMIT]
                 card["texts_more"] = max(len(items) - TEXT_LIMIT, 0)
             elif question.kind in CHOICE_KINDS:
-                card.update(_choice_card(question, choices.get(question.pk, Counter()), count, anonymous))
+                card.update(choice_card(question, choices.get(question.pk, Counter()), count, anonymous))
             else:
-                card.update(_number_card(question, numbers.get(question.pk, Counter()), count, anonymous))
+                card.update(number_card(question, numbers.get(question.pk, Counter()), count, anonymous))
         cards.append(card)
     result["questions"] = cards
     return result
@@ -326,11 +338,11 @@ def participation(survey) -> dict:
         }
         if not members:
             continue
-        rows.append(_rate_row(unit["name"], len(members), len(members & done), anonymous))
-    return {**_rate_row("", total["expected"], total["completed"], anonymous), "units": rows}
+        rows.append(rate_row(unit["name"], len(members), len(members & done), anonymous))
+    return {**rate_row("", total["expected"], total["completed"], anonymous), "units": rows}
 
 
-def _rate_row(label, expected, completed, anonymous) -> dict:
+def rate_row(label, expected, completed, anonymous) -> dict:
     rate = (100.0 * completed / expected) if expected else None
     if anonymous:
         return {

@@ -1,0 +1,17 @@
+{% load i18n %}
+{% comment %}Sahib 2026-12-03: bitmiş ümumi sorğunun struktur filtrləri (fakültə / ixtisas / kurs / respondent) —
+layihənin avto filtr paneli (`ems_ui/_filter_bar.html`, `sv_*` parametrləri; tab/sorğu parametrləri toxunulmur).
+Snapshot-dan əvvəlki köhnə cavablar yalnız ümumi nəticədə sayılır — qeyd aşağıdadır.
+``bd`` = ``survey_breakdown.breakdown_context``.{% endcomment %}
+<section class="svb-card svb-bd" aria-labelledby="svb-bd-title" data-svb-breakdown>
+    <h3 id="svb-bd-title" class="svb-card__title">{% trans "Filtrlər və bölgü" context "surveys.breakdown" %}</h3>
+    {% include "partials/ems_ui/_filter_bar.html" with filter_section=bd.section filter_prefix="sv_" filter_base_url=bd.base_url filter_fields=bd.fields filter_auto=True filter_bootstrap=True %}
+    <p class="svc-note svb-bd__note">{% trans "Hər sualın altında nəticə ixtisas və kurs üzrə bölünür. Anonimlik həddindən (k) az cavablı xana «<k» kimi gizlidir." context "surveys.breakdown" %}</p>
+    {% if bd.unassigned %}
+    <p class="svc-note svb-bd__note svb-bd__note--old" data-svb-unassigned>
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
+        {% blocktrans trimmed with n=bd.unassigned_label context "surveys.breakdown" %}{{ n }} cavab bölgüsüz (köhnə cavablar){% endblocktrans %} —
+        {% trans "ixtisas və kurs məlumatı yığılmağa başlamazdan əvvəl verilib: ümumi nəticədə sayılır, filtr seçiləndə nəzərə alınmır, bölgüdə «Bölgüsüz» sətrindədir." context "surveys.breakdown" %}
+    </p>
+    {% endif %}
+</section>

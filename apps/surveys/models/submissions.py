@@ -11,6 +11,9 @@ ANONİMLİK MÜQAVİLƏSİ (``responses.py`` ilə eyni prinsip; dəyişdirməzd�
   təsadüfi sıra ilə köçürülür (``services/survey_buffer.py``; Audit 2026-09-28 SV-3 qaydası).
   Server qaralaması (``SurveyDraft``) anonim sorğuda YAZILMIR — avtomatik saxlama brauzerin
   ``sessionStorage``-ındadır (tab bağlananda silinir).
+* Struktur snapshot-u (sahib 2026-12-03): ``SurveySubmission``-da respondentin növü, ixtisası,
+  kursu və fakültəsi saxlanılır (qrup / şəxs / vaxt YOX); anonim yolda bufer sətrinə yazılır və
+  partiya ilə köçür. Bölgü xanaları k-həddi + tamamlayıcı qayda ilə gizlədilir.
 * ŞƏXSLİ (anonim olmayan) sorğuda cavab birbaşa ``respondent`` + ``submitted_at`` ilə yazılır;
   şəxsləri yalnız ``survey.manage`` daşıyan idarəçi görür.
 * ``SurveyGateSkip`` — «bir dəfə keç» izi (şəxsli, məzmunsuz).
@@ -24,6 +27,7 @@ from django.conf import settings
 from django.db import models
 from django.utils.translation import pgettext_lazy
 
+from ..constants import RespondentKind
 from .builder import Survey
 from .templates import SurveyQuestion
 
@@ -49,7 +53,13 @@ class SurveyParticipation(models.Model):
 
 
 class SurveySubmission(models.Model):
-    """Cavab — ANONİM sorğuda ``respondent``/``submitted_at`` QƏSDƏN boşdur."""
+    """Cavab — ANONİM sorğuda ``respondent``/``submitted_at`` QƏSDƏN boşdur.
+
+    Struktur snapshot-u (sahib 2026-12-03): göndəriş anında respondentin növü (tələbə / əməkdaş),
+    tələbənin aktiv akademik qeydindən ixtisası, kursu və fakültəsi — nəticələrin ixtisas / kurs
+    üzrə bölgüsü üçün. Qrup, şəxs, vaxt YAZILMIR; anonim sorğuda bölgü xanaları k-həddi ilə
+    gizlədilir (``services/survey_breakdown.py``). Köhnə cavablarda hamısı boşdur (bölgüsüz).
+    """
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organization = models.ForeignKey("organizations.Organization", on_delete=models.CASCADE, related_name="+")
@@ -58,6 +68,12 @@ class SurveySubmission(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     submitted_at = models.DateTimeField(null=True, blank=True)
+    respondent_kind = models.CharField(max_length=8, choices=RespondentKind.choices, blank=True, default="")
+    program = models.ForeignKey("registrar.Program", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    course_year = models.PositiveSmallIntegerField(null=True, blank=True)
+    faculty = models.ForeignKey(
+        "organizations.OrgUnit", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
 
     class Meta:
         verbose_name = pgettext_lazy(_CTX, "sorğu cavabı (forma)")

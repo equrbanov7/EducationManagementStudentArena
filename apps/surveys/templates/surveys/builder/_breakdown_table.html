@@ -1,0 +1,36 @@
+{% load i18n %}
+{% comment %}Bir sualın ixtisas və ya kurs üzrə bölgüsü (``survey_breakdown._table``). Gizli xana — «<k».
+Kontekst: ``table``, ``title`` (xülasə mətni), ``head`` (birinci sütun başlığı).{% endcomment %}
+<details class="svb-bd__details" data-svb-breakdown-table="{{ table.dimension }}">
+    <summary class="svb-bd__summary">{{ title }}</summary>
+    <div class="svb-tablewrap">
+        <table class="svb-table svb-bd__table">
+            <thead>
+                <tr>
+                    <th scope="col">{{ head }}</th>
+                    <th scope="col">{% trans "Cavab" context "surveys.breakdown" %}</th>
+                    {% for column in table.columns %}<th scope="col">{{ column }}</th>{% endfor %}
+                    {% if table.has_avg %}<th scope="col">{% trans "Orta" context "surveys.builder" %}</th>{% endif %}
+                    {% if table.has_nps %}<th scope="col">NPS</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in table.rows %}
+                <tr{% if row.suppressed %} class="is-suppressed"{% endif %}>
+                    <th scope="row">{{ row.label }}</th>
+                    <td>{{ row.n_label }}</td>
+                    {% if row.suppressed %}
+                    {% for column in table.columns %}<td class="svb-bd__hidden">{{ table.k_label }}</td>{% endfor %}
+                    {% if table.has_avg %}<td class="svb-bd__hidden">{{ table.k_label }}</td>{% endif %}
+                    {% if table.has_nps %}<td class="svb-bd__hidden">{{ table.k_label }}</td>{% endif %}
+                    {% else %}
+                    {% for cell in row.cells %}<td>{{ cell.pct }}%{% if cell.count is not None %} <span class="svc-note">({{ cell.count }})</span>{% endif %}</td>{% endfor %}
+                    {% if table.has_avg %}<td>{% if row.avg is not None %}{{ row.avg }}{% else %}—{% endif %}</td>{% endif %}
+                    {% if table.has_nps %}<td>{% if row.nps is not None %}{{ row.nps }}{% else %}—{% endif %}</td>{% endif %}
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</details>

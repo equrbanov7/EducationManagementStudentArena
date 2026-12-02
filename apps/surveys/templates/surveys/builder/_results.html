@@ -2,7 +2,9 @@
 {% comment %}«Nəticələr» tab-ı. Sahib 2026-12-02: bitməmiş sorğunun nəticəsi (canlı) YALNIZ RİM rəhbərinə — digərlərinə
 ``locked`` (iştirak + qıfıl qeydi). Anonim sorğu: bağlanana qədər iştirak + (≥ canlı hədd cavabda) YALNIZ ümumi canlı nəticə, sonra
 k-qaydası ilə paylanmalar (yalnız faiz), açıq cavablar təsadüfi sırada. Şəxsli sorğu: canlı nəticə,
-respondentlər yalnız idarəçiyə. Zolaqlar `<progress>` elementidir (inline style yoxdur — CSP).{% endcomment %}
+respondentlər yalnız idarəçiyə. Zolaqlar `<progress>` elementidir (inline style yoxdur — CSP).
+Sahib 2026-12-03: bitmiş sorğuda struktur filtrləri (``sv_*``), hər sualın ixtisas / kurs bölgüsü (k-həddi ilə),
+iştirak ixtisas / kurs üzrə və Excel ixracı («Ümumi» / «Ətraflı»). Canlı nəticədə filtr / bölgü YOXDUR.{% endcomment %}
 {% if res.teacher %}
 <div class="svb-notice" role="note">
     <i class="fas fa-circle-info" aria-hidden="true"></i>
@@ -33,6 +35,7 @@ respondentlər yalnız idarəçiyə. Zolaqlar `<progress>` elementidir (inline s
         </table>
     </div>
     {% endif %}
+    {% if res.participation_by %}{% include "surveys/builder/_participation_by.html" with by=res.participation_by %}{% endif %}
 </section>
 {% endwith %}
 
@@ -65,9 +68,18 @@ respondentlər yalnız idarəçiyə. Zolaqlar `<progress>` elementidir (inline s
 {% else %}
 <div class="svb-results-head">
     <p class="svc-note">{% if res.results.n is not None %}{% blocktrans trimmed with n=res.results.n context "surveys.builder" %}Cavab sayı: {{ n }}{% endblocktrans %}{% else %}{% blocktrans trimmed with n=res.results.n_label context "surveys.builder" %}Cavab sayı: {{ n }}{% endblocktrans %}{% endif %}{% if bp.survey.anonymous %} · {% blocktrans trimmed with k=res.results.k context "surveys.builder" %}anonimlik həddi k = {{ k }}{% endblocktrans %}{% endif %}</p>
-    {% if res.export_url %}<a class="svc-btn svc-btn--ghost" href="{{ res.export_url }}"><i class="fas fa-file-csv" aria-hidden="true"></i> {% trans "CSV ixrac" context "surveys.builder" %}</a>{% endif %}
+    {% if res.export_url or res.xlsx_summary_url %}
+    <div class="svb-results-head__actions">
+        {% if res.xlsx_summary_url %}<a class="svc-btn svc-btn--ghost" href="{{ res.xlsx_summary_url }}" data-svb-xlsx="summary"><i class="fas fa-file-excel" aria-hidden="true"></i> {% trans "Excel (ümumi)" context "surveys.breakdown" %}</a>
+        <a class="svc-btn svc-btn--ghost" href="{{ res.xlsx_detail_url }}" data-svb-xlsx="detail"><i class="fas fa-table-cells" aria-hidden="true"></i> {% trans "Excel (ətraflı)" context "surveys.breakdown" %}</a>{% endif %}
+        {% if res.export_url %}<a class="svc-btn svc-btn--ghost" href="{{ res.export_url }}"><i class="fas fa-file-csv" aria-hidden="true"></i> {% trans "CSV ixrac" context "surveys.builder" %}</a>{% endif %}
+    </div>
+    {% endif %}
 </div>
-{% if res.results.suppressed %}
+{% if res.breakdown %}{% include "surveys/builder/_breakdown_filters.html" with bd=res.breakdown %}{% endif %}
+{% if res.results.suppressed and res.results.filtered %}
+<p class="svc-empty" data-svb-filter-hidden><i class="fas fa-user-shield" aria-hidden="true"></i> {% trans "Seçilmiş filtr üzrə cavab sayı anonimlik həddindən (k) azdır və ya kiçik qrupu açar — nəticə gizlidir. Filtri genişləndirin." context "surveys.breakdown" %}</p>
+{% elif res.results.suppressed %}
 <p class="svc-empty"><i class="fas fa-user-shield" aria-hidden="true"></i> {% trans "Cavab sayı anonimlik həddindən (k) azdır — nəticələr gizlidir." context "surveys.builder" %}</p>
 {% else %}
 {% include "surveys/builder/_result_cards.html" with results=res.results %}

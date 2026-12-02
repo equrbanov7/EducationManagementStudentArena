@@ -125270,3 +125270,213 @@ msgstr "закрыт: %(date)s"
 msgctxt "surveys.results"
 msgid "Nəticəyə bax"
 msgstr "Смотреть результаты"
+
+msgctxt "surveys.choice"
+msgid "Tələbə"
+msgstr "Студент"
+
+msgctxt "surveys.choice"
+msgid "Əməkdaş"
+msgstr "Сотрудники"
+
+#, python-format
+msgctxt "surveys.breakdown"
+msgid "%(n)s cavab bölgüsüz (köhnə cavablar)"
+msgstr "%(n)s ответов без разбивки (старые ответы)"
+
+#, python-format
+msgctxt "surveys.breakdown"
+msgid "%(roman)s kurs"
+msgstr "%(roman)s курс"
+
+msgctxt "surveys.breakdown"
+msgid "Bölgüsüz"
+msgstr "Без разбивки"
+
+msgctxt "surveys.breakdown"
+msgid "Cavab"
+msgstr "Ответы"
+
+msgctxt "surveys.breakdown"
+msgid "Excel (ümumi)"
+msgstr "Excel (сводный)"
+
+msgctxt "surveys.breakdown"
+msgid "Excel (ətraflı)"
+msgstr "Excel (подробный)"
+
+msgctxt "surveys.breakdown"
+msgid "Fakültə"
+msgstr "Факультет"
+
+msgctxt "surveys.breakdown"
+msgid "Filtrlər və bölgü"
+msgstr "Фильтры и разбивка"
+
+msgctxt "surveys.breakdown"
+msgid "Hamısı"
+msgstr "Все"
+
+msgctxt "surveys.breakdown"
+msgid "Hər sualın altında nəticə ixtisas və kurs üzrə bölünür. Anonimlik həddindən (k) az cavablı xana «<k» kimi gizlidir."
+msgstr "Под каждым вопросом результат разбит по специальностям и курсам. Ячейки с числом ответов ниже порога анонимности (k) скрыты как «<k»."
+
+msgctxt "surveys.breakdown"
+msgid "Kurs"
+msgstr "Курс"
+
+msgctxt "surveys.breakdown"
+msgid "Kurs üzrə bölgü"
+msgstr "Разбивка по курсам"
+
+msgctxt "surveys.breakdown"
+msgid "Naməlum ixtisas"
+msgstr "Неизвестная специальность"
+
+msgctxt "surveys.breakdown"
+msgid "Respondent"
+msgstr "Респондент"
+
+msgctxt "surveys.breakdown"
+msgid "Seçilmiş filtr üzrə cavab sayı anonimlik həddindən (k) azdır və ya kiçik qrupu açar — nəticə gizlidir. Filtri genişləndirin."
+msgstr "Число ответов по выбранному фильтру ниже порога анонимности (k) или раскрыло бы малую группу — результат скрыт. Расширьте фильтр."
+
+msgctxt "surveys.breakdown"
+msgid "ixtisas və kurs məlumatı yığılmağa başlamazdan əvvəl verilib: ümumi nəticədə sayılır, filtr seçiləndə nəzərə alınmır, bölgüdə «Bölgüsüz» sətrindədir."
+msgstr "они даны до начала сбора данных о специальности и курсе: учитываются в общем результате, при выборе фильтра не учитываются, в разбивке — строка «Без разбивки»."
+
+msgctxt "surveys.breakdown"
+msgid "İxtisas"
+msgstr "Специальность"
+
+msgctxt "surveys.breakdown"
+msgid "İxtisas üzrə bölgü"
+msgstr "Разбивка по специальностям"
+
+msgctxt "surveys.breakdown"
+msgid "İştirak ixtisas üzrə"
+msgstr "Участие по специальностям"
+
+msgctxt "surveys.breakdown"
+msgid "İştirak kurs üzrə"
+msgstr "Участие по курсам"
+
+msgctxt "surveys.breakdown"
+msgid "Əməkdaş"
+msgstr "Сотрудники"
+
+msgctxt "surveys.export"
+msgid "Anonim sorğu: yalnız faizlər (5-ə yuvarlaq), saylar səbətlə; k-dan az cavablı xana «<k» kimi gizlidir."
+msgstr "Анонимный опрос: только проценты (округлены до 5), числа — диапазонами; ячейки с числом ответов меньше k скрыты как «<k»."
+
+msgctxt "surveys.export"
+msgid "Anonimlik həddi (k)"
+msgstr "Порог анонимности (k)"
+
+msgctxt "surveys.export"
+msgid "Auditoriya"
+msgstr "Аудитория"
+
+msgctxt "surveys.export"
+msgid "Açıq cavablar"
+msgstr "Открытые ответы"
+
+msgctxt "surveys.export"
+msgid "Bölgüsüz (köhnə) cavablar"
+msgstr "Ответы без разбивки (старые)"
+
+msgctxt "surveys.export"
+msgid "Cavab"
+msgstr "Ответ"
+
+msgctxt "surveys.export"
+msgid "Cavab sayı k-həddindən azdır (və ya filtr kiçik qrup yaradır) — nəticələr gizlidir."
+msgstr "Число ответов ниже порога k (или фильтр создаёт малую группу) — результаты скрыты."
+
+msgctxt "surveys.export"
+msgid "Dolduran"
+msgstr "Заполнили"
+
+msgctxt "surveys.export"
+msgid "Dəyər"
+msgstr "Значение"
+
+msgctxt "surveys.export"
+msgid "Faiz (%)"
+msgstr "Процент (%)"
+
+msgctxt "surveys.export"
+msgid "Filtr yoxdur (bütün cavablar)"
+msgstr "Без фильтра (все ответы)"
+
+msgctxt "surveys.export"
+msgid "Filtrlər"
+msgstr "Фильтры"
+
+msgctxt "surveys.export"
+msgid "Hesabat"
+msgstr "Отчёт"
+
+msgctxt "surveys.export"
+msgid "Kurs"
+msgstr "Курс"
+
+msgctxt "surveys.export"
+msgid "Kurs üzrə"
+msgstr "По курсам"
+
+msgctxt "surveys.export"
+msgid "Məlumat"
+msgstr "Сведения"
+
+msgctxt "surveys.export"
+msgid "Nəticələr"
+msgstr "Результаты"
+
+msgctxt "surveys.export"
+msgid "Qeyd"
+msgstr "Примечание"
+
+msgctxt "surveys.export"
+msgid "Sahə"
+msgstr "Поле"
+
+msgctxt "surveys.export"
+msgid "Say"
+msgstr "Количество"
+
+msgctxt "surveys.export"
+msgid "Sorğu"
+msgstr "Опрос"
+
+msgctxt "surveys.export"
+msgid "Tarix"
+msgstr "Дата"
+
+msgctxt "surveys.export"
+msgid "Ümumi"
+msgstr "Сводный"
+
+msgctxt "surveys.export"
+msgid "İxtisas"
+msgstr "Специальность"
+
+msgctxt "surveys.export"
+msgid "İxtisas üzrə"
+msgstr "По специальностям"
+
+msgctxt "surveys.export"
+msgid "İştirak (%)"
+msgstr "Участие (%)"
+
+msgctxt "surveys.export"
+msgid "İştirak — ixtisas üzrə"
+msgstr "Участие — специальности"
+
+msgctxt "surveys.export"
+msgid "İştirak — kurs üzrə"
+msgstr "Участие — курсы"
+
+msgctxt "surveys.export"
+msgid "Ətraflı"
+msgstr "Подробный"
