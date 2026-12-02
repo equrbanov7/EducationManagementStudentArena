@@ -375,6 +375,10 @@
             .catch(function (err) {
                 var code = err && err.payload && err.payload.error;
                 var field = ERROR_FIELDS[code];
+                // Sahib 2026-12-02: FİN başqa hesabdadır → sahibin kartı + «FİN-i bu hesaba köçür» (`fin_move.js`).
+                if (code === "fin_taken" && err.payload.holder && ns.finMove) {
+                    ns.finMove.showHolder(err.payload.holder, payload.fin);
+                }
                 if (field && document.querySelector('[data-rim-field-error="' + field + '"]')) {
                     fieldError(field, ns.errorMessage(err));
                 } else {

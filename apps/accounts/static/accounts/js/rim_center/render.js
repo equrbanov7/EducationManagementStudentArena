@@ -105,6 +105,8 @@
             '<span class="rim-card-username"><i class="fas fa-at"></i>' +
             esc(user.username) +
             "</span>" +
+            // Sahib 2026-12-02: dəqiq FİN üzrə tapılan sətir (üzvlüksüz / silinmiş / arxiv də) — `fin_move.js`.
+            (ns.finMove ? ns.finMove.badge(user) : "") +
             '<div class="rim-card-meta">' +
             metaLine(user) +
             "</div>" +

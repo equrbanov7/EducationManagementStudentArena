@@ -124811,6 +124811,114 @@ msgctxt "surveys.inbox"
 msgid "(yeni tabda açılır)"
 msgstr "(opens in a new tab)"
 
+msgctxt "accounts.rim.fin_move"
+msgid "Bu FİN sizin idarə etmədiyiniz hesabdadır (başqa təşkilat və ya yüksək səlahiyyət). Superadmin-ə müraciət edin."
+msgstr "This FIN belongs to an account you do not manage (another organization or a higher authority). Contact a superadmin."
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu FİN bağlı hesab cütündədir (eyni şəxsin tələbə və işçi hesabı). Köçürmə bağı pozardı — superadmin-ə müraciət edin."
+msgstr "This FIN is on a linked account pair (the same person's student and staff accounts). Moving it would break the link — contact a superadmin."
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN yazılmalıdır."
+msgstr "Enter the FIN."
+
+#, python-format
+msgctxt "accounts.rim.fin_move"
+msgid "Səbəb ən azı %(min)s simvol olmalıdır."
+msgstr "The reason must be at least %(min)s characters."
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu hesab bağlı FİN cütündədir — FİN köçürmə burada aparılmır. Superadmin-ə müraciət edin."
+msgstr "This account is part of a linked FIN pair — FIN transfer is not done here. Contact a superadmin."
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu FİN artıq heç bir hesabda deyil — adi qaydada «Yadda saxla» ilə yazın."
+msgstr "This FIN is no longer on any account — enter it the usual way with «Save»."
+
+msgctxt "accounts.rim.modal"
+msgid "FİN bu hesaba köçürüldü; əvvəlki hesabdan silindi."
+msgstr "The FIN was moved to this account and removed from the previous one."
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN üzrə tapıldı"
+msgstr "Found by FIN"
+
+msgctxt "accounts.rim.fin_move"
+msgid "üzvlüyü yoxdur"
+msgstr "no membership"
+
+msgctxt "accounts.rim.fin_move"
+msgid "silinib"
+msgstr "deleted"
+
+msgctxt "accounts.rim.fin_move"
+msgid "arxiv"
+msgstr "archived"
+
+msgctxt "accounts.rim.fin_move"
+msgid "bloklanıb"
+msgstr "blocked"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu hesab yalnız FİN üzrə tapılıb — təşkilat üzvlüyü yoxdur, buradan dəyişmək olmur. FİN başqa şəxsə aiddirsə, həmin şəxsin kartında FİN-i yazıb «Yadda saxla» basın və «FİN-i bu hesaba köçür» seçin."
+msgstr "This account was found only by FIN — it has no organization membership and cannot be changed here. If the FIN belongs to someone else, enter it on that person's card, press «Save» and choose «Move FIN to this account»."
+
+msgctxt "accounts.rim.fin_move"
+msgid "Bu FİN hazırda başqa hesabdadır"
+msgstr "This FIN is currently on another account"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Hesab nömrəsi"
+msgstr "Account number"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Vəziyyət"
+msgstr "Status"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Təşkilat"
+msgstr "Organization"
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN-i bu hesaba köçür"
+msgstr "Move FIN to this account"
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN köçürülsün?"
+msgstr "Move the FIN?"
+
+msgctxt "accounts.rim.fin_move"
+msgid "FİN %%(fin)s «%%(from)s» hesabından silinəcək və «%%(to)s» hesabına yazılacaq. Əvvəlki hesaba bildiriş getmir — o, növbəti girişdə öz FİN-ini yazmalı olacaq. Davam edilsin?"
+msgstr "FIN %%(fin)s will be removed from the account «%%(from)s» and written to «%%(to)s». The previous account is not notified — it will have to enter its own FIN at the next sign-in. Continue?"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Səbəb (məcburi, ən azı %%(min)s simvol)"
+msgstr "Reason (required, at least %%(min)s characters)"
+
+msgctxt "accounts.rim.fin_move"
+msgid "məs. şəxsiyyət vəsiqəsi ilə yoxlanıldı, FİN bu şəxsə aiddir"
+msgstr "e.g. checked against the ID card, the FIN belongs to this person"
+
+#, python-format
+msgctxt "registrar.journal"
+msgid "Əvvəlki dərslər (%(n)s)"
+msgstr "Earlier lessons (%(n)s)"
+
+#, python-format
+msgctxt "registrar.journal"
+msgid "Hamısını göstər (%(total)s)"
+msgstr "Show all (%(total)s)"
+
+#, python-format
+msgctxt "registrar.journal"
+msgid "Son %(n)s dərs"
+msgstr "Last %(n)s lessons"
+
+msgctxt "accounts.rim.fin_move"
+msgid "Səbəb ən azı %%(min)s simvol olmalıdır."
+msgstr "The reason must be at least %%(min)s characters."
+
 #, python-format
 msgctxt "surveys.builder"
 msgid "Ən azı %(k)s cavab toplananda burada canlı ümumi nəticə görünəcək."

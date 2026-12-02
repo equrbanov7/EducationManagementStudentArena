@@ -51,19 +51,21 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                 <span class="jd2-lwnav__label">
                     {% blocktrans context "registrar.journal" with first=journal.lesson_window.first_seq last=journal.lesson_window.last_seq total=journal.lesson_window.total %}{{ first }}–{{ last }} / {{ total }} dərs{% endblocktrans %}
                 </span>
-                <a class="ems-pager__btn"
+                {% comment %}Sahib 2026-12-02: köhnə dərslər «itib» sanılırdı — gizlənən say düymədə, düymə qabarıqdır.{% endcomment %}
+                <a class="ems-pager__btn{% if journal.lesson_window.has_next %} jd2-lwnav__older{% endif %}"
                    href="?{{ journal_nav_query }}{% if journal_nav_query %}&amp;{% endif %}lw={{ journal.lesson_window.size }}&amp;lo={{ journal.lesson_window.next_offset }}"
-                   {% if not journal.lesson_window.has_next %}aria-disabled="true" tabindex="-1"{% endif %}>
-                    {% trans "Əvvəlki dərslər" context "registrar.journal" %} <i class="fas fa-chevron-right"></i>
+                   {% if not journal.lesson_window.has_next %}aria-disabled="true" tabindex="-1"{% endif %}
+                   data-jd-older-lessons>
+                    {% if journal.lesson_window.older_count %}{% blocktrans context "registrar.journal" with n=journal.lesson_window.older_count %}Əvvəlki dərslər ({{ n }}){% endblocktrans %}{% else %}{% trans "Əvvəlki dərslər" context "registrar.journal" %}{% endif %} <i class="fas fa-chevron-right"></i>
                 </a>
-                <a class="jd2-lwnav__all" href="?{{ journal_nav_query }}{% if journal_nav_query %}&amp;{% endif %}lw=0">{% trans "Hamısını göstər" context "registrar.journal" %}</a>
+                <a class="jd2-lwnav__all" href="?{{ journal_nav_query }}{% if journal_nav_query %}&amp;{% endif %}lw=0">{% blocktrans context "registrar.journal" with total=journal.lesson_window.total %}Hamısını göstər ({{ total }}){% endblocktrans %}</a>
             </nav>
-            {% elif journal.lesson_window.total > journal.lesson_window.size %}
+            {% elif journal.lesson_window.total > journal.lesson_window.default_size %}
             <nav class="jd2-lwnav" aria-label="{% trans 'Dərs sütunları' context 'registrar.journal' %}">
                 <span class="jd2-lwnav__label">
                     {% blocktrans context "registrar.journal" with total=journal.lesson_window.total %}Bütün {{ total }} dərs göstərilir{% endblocktrans %}
                 </span>
-                <a class="jd2-lwnav__all" href="?{{ journal_nav_query }}{% if journal_nav_query %}&amp;{% endif %}lw=20">{% trans "Son 20 dərs" context "registrar.journal" %}</a>
+                <a class="jd2-lwnav__all" href="?{{ journal_nav_query }}{% if journal_nav_query %}&amp;{% endif %}lw={{ journal.lesson_window.default_size }}">{% blocktrans context "registrar.journal" with n=journal.lesson_window.default_size %}Son {{ n }} dərs{% endblocktrans %}</a>
             </nav>
             {% endif %}
             <div class="journal-grid-wrap jd-grid-wrap jd2-grid-wrap" data-journal-grid>

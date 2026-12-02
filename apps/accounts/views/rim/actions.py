@@ -60,6 +60,8 @@ ALLOWED_ACTIONS = frozenset(
         "graduate",
         "archive_staff",
         "unarchive_staff",
+        # Sahib 2026-12-02: «FİN başqa hesabdadır» → FİN-i bu hesaba köçür (``services/rim/fin_move.py``).
+        "move_fin",
     }
 )
 
@@ -79,8 +81,9 @@ def _read_payload(request) -> dict:
 
 
 def _error_response(exc: RimAccessError) -> JsonResponse:
+    # ``extra`` — xətanın əlavə datası (məs. ``fin_taken`` → FİN-in sahibi, yalnız ``user.edit`` aktoruna).
     return JsonResponse(
-        {"ok": False, "error": exc.reason_code, "message": exc.message},
+        {"ok": False, "error": exc.reason_code, "message": exc.message, **(getattr(exc, "extra", None) or {})},
         status=exc.status,
     )
 

@@ -45,6 +45,8 @@
 
     function summary(user) {
         var html = '<div class="rim-summary">' + ns.render.statusBadge(user) + ns.render.flags(user) + "</div>";
+        // Sahib 2026-12-02: FİN üzrə açılmış (üzvlüksüz) hesab — necə həll ediləcəyini izah edən qeyd (`fin_move.js`).
+        html += ns.finMove ? ns.finMove.cardNote(user) : "";
         if (!user.manageable && user.not_manageable_message) {
             html += '<p class="rim-warning" role="note"><i class="fas fa-lock" aria-hidden="true"></i> ' +
                 esc(user.not_manageable_message) + "</p>";
