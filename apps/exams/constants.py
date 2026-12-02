@@ -121,6 +121,10 @@ EXAM_CATEGORY_META = {
     "practice": {"color": "#0891B2", "soft": "#E0F7FB", "deep": "#155E63"},
 }
 
+# Sahib 2026-12-03: bölmə üzrə sual balının icazəli aralığı (``QuestionBlock.points``).
+QUESTION_BLOCK_POINTS_MIN = 1
+QUESTION_BLOCK_POINTS_MAX = 100
+
 # Dashboard-da çip kimi göstərilən kateqoriyalar (dizaynla eyni: Final/Midterm/Quiz).
 EXAM_CATEGORY_FILTER_ORDER = ("final", "midterm", "quiz")
 

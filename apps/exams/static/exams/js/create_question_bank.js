@@ -96,6 +96,10 @@
                 '            <label><i class="far fa-clock"></i> ' + I18N_QBANK.labelBlockTimeMinutes + ':</label>' +
                 '            <input type="number" name="block_time_' + uniqueID + '" class="form-control-custom" placeholder="' + I18N_QBANK.placeholderUnlimited + '">' +
                 '        </div>' +
+                '        <div class="form-group time-input-group">' +
+                '            <label><i class="fas fa-star"></i> ' + I18N_QBANK.labelBlockPoints + ':</label>' +
+                '            <input type="number" name="block_points_' + uniqueID + '" min="1" max="100" step="1" class="form-control-custom" placeholder="' + I18N_QBANK.placeholderBlockPoints + '">' +
+                '        </div>' +
                 (QBANK_SHOW_BLOCK_PAINT ? (
                 '        <div class="form-group">' +
                 '            <label class="paint-setting-row">' +

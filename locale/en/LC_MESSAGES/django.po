@@ -125272,3 +125272,23 @@ msgstr "Participation — year"
 msgctxt "surveys.export"
 msgid "Ətraflı"
 msgstr "Detailed"
+
+msgctxt "exams.template.create_question_bank"
+msgid "Bal (hər sual)"
+msgstr "Points (each question)"
+
+msgctxt "exams.template.create_question_bank"
+msgid "Boş: hər sual öz balı"
+msgstr "Blank: each question keeps its own points"
+
+msgctxt "exams.model.question_block.field"
+msgid "Bal (hər sual)"
+msgstr "Points (each question)"
+
+msgctxt "exams.model.question_block.help"
+msgid "Bölmənin hər sualının balı. Boş qalsa hər sual öz balını saxlayır."
+msgstr "Points for every question in the section. If blank, each question keeps its own points."
+
+msgctxt "exams.form.question.placeholder"
+msgid "Boş: bölmənin balı (yoxdursa 1)"
+msgstr "Blank: the section's points (or 1)"

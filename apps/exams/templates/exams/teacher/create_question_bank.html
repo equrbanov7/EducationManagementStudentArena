@@ -115,6 +115,18 @@
                                    placeholder="{% trans 'placeholder_unlimited' context 'exams.template.create_question_bank' %}">
                         </div>
 
+                        {% comment %}Sahib 2026-12-03: bölmə üzrə bal — doludursa bölmənin bütün sualları bu balı alır.{% endcomment %}
+                        <div class="form-group time-input-group">
+                            <label for="block-points-{{ forloop.counter }}"><i class="fas fa-star"></i> {% trans "Bal (hər sual)" context "exams.template.create_question_bank" %}:</label>
+                            <input type="number"
+                                   id="block-points-{{ forloop.counter }}"
+                                   name="block_points_{{ forloop.counter }}"
+                                   value="{{ item.obj.points|default:'' }}"
+                                   min="1" max="100" step="1"
+                                   class="form-control-custom"
+                                   placeholder="{% trans 'Boş: hər sual öz balı' context 'exams.template.create_question_bank' %}">
+                        </div>
+
                         {% if exam.exam_type == "written" %}
                             <div class="form-group">
                                 <label class="paint-setting-row">
@@ -167,6 +179,11 @@
                         <div class="form-group time-input-group">
                             <label for="block-time-1"><i class="far fa-clock"></i> {% trans "label_block_time_minutes" context "exams.template.create_question_bank" %}:</label>
                             <input type="number" id="block-time-1" name="block_time_1" class="form-control-custom" placeholder="{% trans 'placeholder_unlimited' context 'exams.template.create_question_bank' %}">
+                        </div>
+
+                        <div class="form-group time-input-group">
+                            <label for="block-points-1"><i class="fas fa-star"></i> {% trans "Bal (hər sual)" context "exams.template.create_question_bank" %}:</label>
+                            <input type="number" id="block-points-1" name="block_points_1" min="1" max="100" step="1" class="form-control-custom" placeholder="{% trans 'Boş: hər sual öz balı' context 'exams.template.create_question_bank' %}">
                         </div>
 
                         {% if exam.exam_type == "written" %}

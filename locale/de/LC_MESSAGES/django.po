@@ -126893,3 +126893,23 @@ msgstr "Beteiligung — Studienjahr"
 msgctxt "surveys.export"
 msgid "Ətraflı"
 msgstr "Detailliert"
+
+msgctxt "exams.template.create_question_bank"
+msgid "Bal (hər sual)"
+msgstr "Punkte (je Frage)"
+
+msgctxt "exams.template.create_question_bank"
+msgid "Boş: hər sual öz balı"
+msgstr "Leer: jede Frage behält ihre Punkte"
+
+msgctxt "exams.model.question_block.field"
+msgid "Bal (hər sual)"
+msgstr "Punkte (je Frage)"
+
+msgctxt "exams.model.question_block.help"
+msgid "Bölmənin hər sualının balı. Boş qalsa hər sual öz balını saxlayır."
+msgstr "Punkte für jede Frage des Abschnitts. Leer: jede Frage behält ihre eigenen Punkte."
+
+msgctxt "exams.form.question.placeholder"
+msgid "Boş: bölmənin balı (yoxdursa 1)"
+msgstr "Leer: Punkte des Abschnitts (sonst 1)"

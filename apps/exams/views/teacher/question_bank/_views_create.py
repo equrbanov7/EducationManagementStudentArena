@@ -23,6 +23,7 @@ from ._helpers import (
     _append_navigation_query,
     _default_exam_language,
     _normalize_exam_language,
+    _optional_block_points,
     _optional_non_negative_int,
     _parse_written_questions,
     _question_bank_title_context,
@@ -223,6 +224,7 @@ def _apply_question_bank_post(request, exam, navigation_query):
             content_text = request.POST.get(content_key, "")
             time_key = f"block_time_{ui_id}"
             time_val = _optional_non_negative_int(request.POST.get(time_key))
+            block_points = _optional_block_points(request.POST.get(f"block_points_{ui_id}"))
             block_paint_enabled = request.POST.get(f"block_enable_paint_{ui_id}") == "on"
             db_id_key = f"block_db_id_{ui_id}"
             db_id = request.POST.get(db_id_key)
@@ -253,6 +255,7 @@ def _apply_question_bank_post(request, exam, navigation_query):
                         block = block_qs.first()
                         block.name = block_name
                         block.time_limit_minutes = time_val
+                        block.points = block_points
                         block.enable_paint = block_paint_enabled
                         block.order = current_order  # ✅ Düzgün order
                         block.save()
@@ -263,6 +266,7 @@ def _apply_question_bank_post(request, exam, navigation_query):
                         exam=exam,
                         name=block_name,
                         time_limit_minutes=time_val,
+                        points=block_points,
                         enable_paint=block_paint_enabled,
                         order=current_order,  # ✅ Düzgün order (ui_id deyil)
                     )
@@ -275,6 +279,14 @@ def _apply_question_bank_post(request, exam, navigation_query):
                 _sync_written_block_questions(
                     block, questions, language=selected_language, language_variant=selected_variant
                 )
+                # Sahib 2026-12-03: bölmə balı təyin edilibsə bölmənin BÜTÜN aktiv sualları (mətndən
+                # sinxronlananlar + tək-tək əlavə olunanlar) bu balı alır — bir UPDATE sorğusu.
+                # Boş dəyər sualların balına toxunmur. Deaktiv köhnə versiyalar (``replaces``)
+                # keçmiş cəhdlər üçün OLDUĞU KİMİ qalır; keçmiş cavabların balını snapshot qoruyur.
+                if block.points:
+                    ExamQuestion.objects.filter(block=block, is_active=True).exclude(points=block.points).update(
+                        points=block.points
+                    )
 
     if exam.exam_type == "coding":
         sync_coding_questions_for_exam(exam)
