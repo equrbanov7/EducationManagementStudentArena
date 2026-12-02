@@ -280,6 +280,9 @@ def get_student_semester_enrollments(*, record, period):
             # olmadan hər sətir ayrıca sorğu edərdi (N+1).
             "offering__instructor",
         )
+        # Sabit sıra (2026-12-02): sıra verilməyəndə Postgres eyni sorğuya fərqli sıra qaytara bilir — kabinet
+        # «Fənlərim» kartları iki renderdə yer dəyişirdi (CI: fragment == tam kontekst testi).
+        .order_by("offering__subject__name", "offering__subject__code", "pk")
     )
 
 

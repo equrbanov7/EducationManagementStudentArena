@@ -242,15 +242,11 @@ def handle_save_marks(request, offering):
                     raw = AttendanceStatus.PRESENT
                 else:
                     continue  # boş xana — işarə yazılmır
-            entries.append(
-                {
-                    "lesson_id": lesson_id,
-                    "enrollment_id": enrollment_id,
-                    "status": raw,
-                    "score": score,
-                    "expected": expected,
-                }
-            )
+            entry = {"lesson_id": lesson_id, "enrollment_id": enrollment_id, "status": raw, "expected": expected}
+            if score is not None:
+                # Bal sahəsi GÖNDƏRİLMƏYİBSƏ açar yoxdur — ``save_marks`` mövcud balı saxlayır (2026-12-02).
+                entry["score"] = score
+            entries.append(entry)
     else:
         for key in request.POST:
             if not key.startswith("cell__"):

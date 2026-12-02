@@ -319,9 +319,10 @@ def save_marks(
                 # Səhv dəyər SƏSSİZ 0-a çevrilmir — xana toxunulmadan qalır (P3-10).
                 rejected += 1
                 continue
-        elif status != AttendanceStatus.ABSENT and entry.get("score") is None and mark is not None:
-            # Bal sahəsi ümumiyyətlə GÖNDƏRİLMƏYİB (məs. mühazirə kimi açılmış köhnə vərəq) — mövcud bal saxlanır,
-            # silinmir (sahib 2026-12-02). Boş sahə ("") isə açıq «balı sil» deməkdir.
+        elif status != AttendanceStatus.ABSENT and "score" not in entry and mark is not None:
+            # Bal sahəsi ümumiyyətlə GÖNDƏRİLMƏYİB (``score`` açarı yoxdur — məs. mühazirə kimi açılmış köhnə
+            # vərəq) — mövcud bal saxlanır, silinmir (sahib 2026-12-02). Boş sahə ("") və ya servis çağırışında
+            # açıq ``score=None`` əvvəlki kimi «bal yoxdur» deməkdir.
             score = mark.score
 
         old_status = mark.status if mark is not None else None
@@ -459,9 +460,9 @@ def _differs(mark, entry, lesson) -> bool:
         status = AttendanceStatus.PRESENT
     if status != mark.status:
         return True
-    raw = entry.get("score")
-    if raw is None:
+    if "score" not in entry:
         return False  # bal sahəsi göndərilməyib — mövcud bal saxlanır (yuxarıdakı qayda)
+    raw = entry.get("score")
     if not gradebook.lesson_allows_score(lesson):
         # A lecture form has no score input. Omission must not turn a stored
         # legacy number (including zero) into empty. Explicit RIM clear/change
