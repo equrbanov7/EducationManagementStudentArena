@@ -1,0 +1,32 @@
+{% load i18n %}
+{% comment %}Sual kartları — «Nəticələr» tab-ında həm bağlı (tam), həm canlı ümumi (anonim, davam edən)
+rejimdə eyni şablon. ``results`` = ``question_results(...)`` nəticəsi.{% endcomment %}
+{% for card in results.questions %}
+<article class="svb-card svb-result" aria-labelledby="svb-r-{{ forloop.counter }}">
+    <header class="svb-result__head">
+        <h3 id="svb-r-{{ forloop.counter }}" class="svb-result__title"><span class="svb-q__num">{{ forloop.counter }}</span> {{ card.question.display_text }}</h3>
+        <span class="svc-note">{% if card.answered is not None %}{% blocktrans trimmed with n=card.answered context "surveys.builder" %}{{ n }} cavab{% endblocktrans %}{% else %}{% blocktrans trimmed with n=card.answered_label context "surveys.builder" %}{{ n }} cavab{% endblocktrans %}{% endif %}</span>
+    </header>
+    {% if card.hidden %}
+    <p class="svc-note"><i class="fas fa-user-shield" aria-hidden="true"></i> {% if results.live %}{% blocktrans trimmed with k=results.k context "surveys.builder" %}Bu sualın cavab sayı canlı nəticə həddindən ({{ k }}) azdır — gizlidir.{% endblocktrans %}{% else %}{% trans "Bu suala k-dan az cavab verilib — gizlidir." context "surveys.builder" %}{% endif %}</p>
+    {% elif card.is_text %}
+    {% if card.texts %}
+    <ul class="svb-texts">
+        {% for item in card.texts %}<li class="svb-texts__item">{{ item.text }}{% if item.who %} <span class="svb-texts__who">— {{ item.who }}</span>{% endif %}</li>{% endfor %}
+    </ul>
+    {% if card.texts_more %}<p class="svc-note">{% if results.live %}{% blocktrans trimmed with n=card.texts_more context "surveys.builder" %}və daha {{ n }} cavab (sorğu bağlandıqdan sonra CSV ixracında){% endblocktrans %}{% else %}{% blocktrans trimmed with n=card.texts_more context "surveys.builder" %}və daha {{ n }} cavab (CSV ixracında){% endblocktrans %}{% endif %}</p>{% endif %}
+    {% else %}<p class="svc-note">{% trans "Açıq cavab yoxdur." context "surveys.builder" %}</p>{% endif %}
+    {% else %}
+    {% if card.avg is not None %}<p class="svb-result__kpi">{% trans "Orta" context "surveys.builder" %}: <strong>{{ card.avg }}</strong>{% if card.nps %} · NPS: <strong>{{ card.nps.score }}</strong> <span class="svc-note">({% trans "tərəfdar" context "surveys.builder" %} {{ card.nps.promoters }}%, {% trans "neytral" context "surveys.builder" %} {{ card.nps.passives }}%, {% trans "tənqidçi" context "surveys.builder" %} {{ card.nps.detractors }}%)</span>{% endif %}</p>{% endif %}
+    <ul class="svb-bars">
+        {% for bucket in card.buckets %}
+        <li class="svb-bars__row">
+            <span class="svb-bars__label">{{ bucket.label }}</span>
+            <progress class="svb-bars__bar" value="{{ bucket.pct }}" max="100">{{ bucket.pct }}%</progress>
+            <span class="svb-bars__pct">{{ bucket.pct }}%{% if bucket.count is not None %} <span class="svc-note">({{ bucket.count }})</span>{% endif %}</span>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</article>
+{% endfor %}

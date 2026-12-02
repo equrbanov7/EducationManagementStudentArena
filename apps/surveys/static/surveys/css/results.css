@@ -133,6 +133,57 @@
     color: var(--ems-neutral-600);
 }
 
+/* ── Ümumi sorğuların nəticələrinə keçid (2026-12-02) ─────────────────── */
+.svr-builder-link {
+    display: flex;
+    align-items: center;
+    gap: var(--ems-sp-5);
+    padding: 12px 16px;
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-xl);
+    background: var(--ems-bg);
+    color: var(--ems-neutral-700);
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.svr-builder-link:hover,
+.svr-builder-link:focus-visible {
+    border-color: var(--ems-primary-300);
+    background: var(--ems-primary-50);
+    color: var(--ems-neutral-800);
+}
+
+.svr-builder-link__icon {
+    flex: none;
+    font-size: 18px;
+    color: var(--ems-primary-600);
+}
+
+.svr-builder-link__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.svr-builder-link__title {
+    font-size: var(--ems-fs-md);
+    color: var(--ems-primary-700);
+}
+
+.svr-builder-link__text {
+    font-size: var(--ems-fs-sm);
+    line-height: 1.5;
+    color: var(--ems-neutral-600);
+}
+
+.svr-builder-link__arrow {
+    flex: none;
+    color: var(--ems-primary-600);
+}
+
 /* ── Filtr paneli: server axtarışlı müəllim seçicisi ──────────────────── */
 .svr-filters .svr-picker,
 .svr-filters .svr-picker .ems-ss {

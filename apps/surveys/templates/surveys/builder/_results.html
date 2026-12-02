@@ -1,5 +1,5 @@
 {% load i18n %}
-{% comment %}«Nəticələr» tab-ı. Anonim sorğu: bağlanana qədər yalnız iştirak (səbət/5-lik faiz), sonra
+{% comment %}«Nəticələr» tab-ı. Anonim sorğu: bağlanana qədər iştirak + (≥ canlı hədd cavabda) YALNIZ ümumi canlı nəticə, sonra
 k-qaydası ilə paylanmalar (yalnız faiz), açıq cavablar təsadüfi sırada. Şəxsli sorğu: canlı nəticə,
 respondentlər yalnız idarəçiyə. Zolaqlar `<progress>` elementidir (inline style yoxdur — CSP).{% endcomment %}
 {% if res.teacher %}
@@ -35,11 +35,24 @@ respondentlər yalnız idarəçiyə. Zolaqlar `<progress>` elementidir (inline s
 </section>
 {% endwith %}
 
-{% if res.state == "live" %}
+{% if res.state == "live" and res.results.suppressed %}
 <div class="svb-notice" role="note">
     <i class="fas fa-hourglass-half" aria-hidden="true"></i>
-    <p>{% trans "Anonim sorğu davam edir — nəticələr sorğu bağlandıqdan sonra görünəcək (canlı nəticə cavab verənin kimliyini aça bilər)." context "surveys.builder" %}</p>
+    <div class="svb-notice__body">
+        <p>{% trans "Anonim sorğu davam edir — nəticələr sorğu bağlandıqdan sonra görünəcək (canlı nəticə cavab verənin kimliyini aça bilər)." context "surveys.builder" %}</p>
+        <p class="svc-note">{% blocktrans trimmed with k=res.results.k context "surveys.builder" %}Ən azı {{ k }} cavab toplananda burada canlı ümumi nəticə görünəcək.{% endblocktrans %}</p>
+    </div>
 </div>
+{% elif res.state == "live" %}
+<div class="svb-notice svb-notice--warn svb-live" role="note" data-svb-live-results>
+    <i class="fas fa-tower-broadcast" aria-hidden="true"></i>
+    <div class="svb-notice__body">
+        <p class="svb-live__title">{% trans "Canlı ümumi nəticə — sorğu davam edir, rəqəmlər dəyişə bilər" context "surveys.builder" %}</p>
+        <p>{% blocktrans trimmed with n=res.results.n_label context "surveys.builder" %}Cavab sayı: {{ n }}{% endblocktrans %} · {% blocktrans trimmed with k=res.results.k context "surveys.builder" %}canlı nəticə həddi: {{ k }} cavab{% endblocktrans %}</p>
+        <p class="svc-note">{% trans "Yalnız bütün sorğu üzrə ümumi nəticə göstərilir: fakültə/kafedra, qrup və auditoriya üzrə bölgü və CSV ixracı sorğu bağlanana qədər gizlidir. Faizlər 5-ə yuvarlaqdır, açıq cavablar tarixsiz və qarışıq sıradadır." context "surveys.builder" %}</p>
+    </div>
+</div>
+{% include "surveys/builder/_result_cards.html" with results=res.results %}
 {% else %}
 <div class="svb-results-head">
     <p class="svc-note">{% if res.results.n is not None %}{% blocktrans trimmed with n=res.results.n context "surveys.builder" %}Cavab sayı: {{ n }}{% endblocktrans %}{% else %}{% blocktrans trimmed with n=res.results.n_label context "surveys.builder" %}Cavab sayı: {{ n }}{% endblocktrans %}{% endif %}{% if bp.survey.anonymous %} · {% blocktrans trimmed with k=res.results.k context "surveys.builder" %}anonimlik həddi k = {{ k }}{% endblocktrans %}{% endif %}</p>
@@ -48,35 +61,7 @@ respondentlər yalnız idarəçiyə. Zolaqlar `<progress>` elementidir (inline s
 {% if res.results.suppressed %}
 <p class="svc-empty"><i class="fas fa-user-shield" aria-hidden="true"></i> {% trans "Cavab sayı anonimlik həddindən (k) azdır — nəticələr gizlidir." context "surveys.builder" %}</p>
 {% else %}
-{% for card in res.results.questions %}
-<article class="svb-card svb-result" aria-labelledby="svb-r-{{ forloop.counter }}">
-    <header class="svb-result__head">
-        <h3 id="svb-r-{{ forloop.counter }}" class="svb-result__title"><span class="svb-q__num">{{ forloop.counter }}</span> {{ card.question.display_text }}</h3>
-        <span class="svc-note">{% if card.answered is not None %}{% blocktrans trimmed with n=card.answered context "surveys.builder" %}{{ n }} cavab{% endblocktrans %}{% else %}{% blocktrans trimmed with n=card.answered_label context "surveys.builder" %}{{ n }} cavab{% endblocktrans %}{% endif %}</span>
-    </header>
-    {% if card.hidden %}
-    <p class="svc-note"><i class="fas fa-user-shield" aria-hidden="true"></i> {% trans "Bu suala k-dan az cavab verilib — gizlidir." context "surveys.builder" %}</p>
-    {% elif card.is_text %}
-    {% if card.texts %}
-    <ul class="svb-texts">
-        {% for item in card.texts %}<li class="svb-texts__item">{{ item.text }}{% if item.who %} <span class="svb-texts__who">— {{ item.who }}</span>{% endif %}</li>{% endfor %}
-    </ul>
-    {% if card.texts_more %}<p class="svc-note">{% blocktrans trimmed with n=card.texts_more context "surveys.builder" %}və daha {{ n }} cavab (CSV ixracında){% endblocktrans %}</p>{% endif %}
-    {% else %}<p class="svc-note">{% trans "Açıq cavab yoxdur." context "surveys.builder" %}</p>{% endif %}
-    {% else %}
-    {% if card.avg is not None %}<p class="svb-result__kpi">{% trans "Orta" context "surveys.builder" %}: <strong>{{ card.avg }}</strong>{% if card.nps %} · NPS: <strong>{{ card.nps.score }}</strong> <span class="svc-note">({% trans "tərəfdar" context "surveys.builder" %} {{ card.nps.promoters }}%, {% trans "neytral" context "surveys.builder" %} {{ card.nps.passives }}%, {% trans "tənqidçi" context "surveys.builder" %} {{ card.nps.detractors }}%)</span>{% endif %}</p>{% endif %}
-    <ul class="svb-bars">
-        {% for bucket in card.buckets %}
-        <li class="svb-bars__row">
-            <span class="svb-bars__label">{{ bucket.label }}</span>
-            <progress class="svb-bars__bar" value="{{ bucket.pct }}" max="100">{{ bucket.pct }}%</progress>
-            <span class="svb-bars__pct">{{ bucket.pct }}%{% if bucket.count is not None %} <span class="svc-note">({{ bucket.count }})</span>{% endif %}</span>
-        </li>
-        {% endfor %}
-    </ul>
-    {% endif %}
-</article>
-{% endfor %}
+{% include "surveys/builder/_result_cards.html" with results=res.results %}
 {% endif %}
 
 {% if res.respondents %}

@@ -125126,3 +125126,39 @@ msgstr "Последние %(n)s занятий"
 msgctxt "accounts.rim.fin_move"
 msgid "Səbəb ən azı %%(min)s simvol olmalıdır."
 msgstr "Причина должна содержать не менее %%(min)s символов."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Ən azı %(k)s cavab toplananda burada canlı ümumi nəticə görünəcək."
+msgstr "Когда наберётся не менее %(k)s ответов, здесь появятся текущие общие результаты."
+
+msgctxt "surveys.builder"
+msgid "Canlı ümumi nəticə — sorğu davam edir, rəqəmlər dəyişə bilər"
+msgstr "Текущие общие результаты — опрос продолжается, цифры могут измениться"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "canlı nəticə həddi: %(k)s cavab"
+msgstr "порог текущих результатов: %(k)s ответов"
+
+msgctxt "surveys.builder"
+msgid "Yalnız bütün sorğu üzrə ümumi nəticə göstərilir: fakültə/kafedra, qrup və auditoriya üzrə bölgü və CSV ixracı sorğu bağlanana qədər gizlidir. Faizlər 5-ə yuvarlaqdır, açıq cavablar tarixsiz və qarışıq sıradadır."
+msgstr "Показываются только общие результаты по всему опросу: разбивка по факультетам/кафедрам, группам и аудитории, а также экспорт CSV скрыты до закрытия опроса. Проценты округлены до 5, открытые ответы без дат и в перемешанном порядке."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Bu sualın cavab sayı canlı nəticə həddindən (%(k)s) azdır — gizlidir."
+msgstr "У этого вопроса меньше ответов, чем порог текущих результатов (%(k)s), — скрыто."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "və daha %(n)s cavab (sorğu bağlandıqdan sonra CSV ixracında)"
+msgstr "и ещё %(n)s ответов (в экспорте CSV после закрытия опроса)"
+
+msgctxt "surveys.results"
+msgid "Ümumi sorğuların nəticələri → Sorğu qurucusu"
+msgstr "Результаты общих опросов → Конструктор опросов"
+
+msgctxt "surveys.results"
+msgid "Bu bölmə yalnız müəllim qiymətləndirməsini göstərir. Ümumi sorğuların (məs. sistemin qiymətləndirilməsi) nəticələri «Sorğu qurucusu»nda, sorğunun «Nəticələr» tab-ındadır."
+msgstr "Этот раздел показывает только оценку преподавателей. Результаты общих опросов (например, оценки системы) находятся в «Конструкторе опросов», на вкладке опроса «Результаты»."

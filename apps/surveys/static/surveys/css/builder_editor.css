@@ -362,3 +362,16 @@
         grid-row: 2;
     }
 }
+
+/* ── Canlı ümumi nəticə (anonim, davam edən sorğu — 2026-12-02) ─────── */
+.svb-notice__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-1, 4px);
+    min-width: 0;
+}
+
+.svb-live__title {
+    font-weight: 700;
+    color: var(--ems-warning-800, var(--ems-neutral-800));
+}
