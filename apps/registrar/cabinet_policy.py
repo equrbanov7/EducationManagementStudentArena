@@ -75,7 +75,7 @@ def other_period_subject_rows(organization, record, period, semester_number, exi
         .exclude(status=Enrollment.Status.DROPPED)
         .exclude(id__in=seen)
         .select_related("offering__subject", "offering__course", "offering__instructor", "offering__period")
-        .order_by("-offering__period__start_date", "offering__subject__code")
+        .order_by("-offering__period__start_date", "offering__subject__code", "pk")
     )
     if not extra:
         return []
