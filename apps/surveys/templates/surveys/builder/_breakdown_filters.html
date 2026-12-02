@@ -1,11 +1,33 @@
 {% load i18n %}
 {% comment %}Sahib 2026-12-03: bitmiş ümumi sorğunun struktur filtrləri (fakültə / ixtisas / kurs / respondent) —
-layihənin avto filtr paneli (`ems_ui/_filter_bar.html`, `sv_*` parametrləri; tab/sorğu parametrləri toxunulmur).
+tam səhifə GET forması (`sv_*` parametrləri; bölmə / sorğu / tab gizli sahədə qalır).
 Snapshot-dan əvvəlki köhnə cavablar yalnız ümumi nəticədə sayılır — qeyd aşağıdadır.
 ``bd`` = ``survey_breakdown.breakdown_context``.{% endcomment %}
 <section class="svb-card svb-bd" aria-labelledby="svb-bd-title" data-svb-breakdown>
     <h3 id="svb-bd-title" class="svb-card__title">{% trans "Filtrlər və bölgü" context "surveys.breakdown" %}</h3>
-    {% include "partials/ems_ui/_filter_bar.html" with filter_section=bd.section filter_prefix="sv_" filter_base_url=bd.base_url filter_fields=bd.fields filter_auto=True filter_bootstrap=True %}
+    {# Tam səhifə GET forması (hər iki bölmədə): fraqment naviqasiyası yox — «Sorğu qurucusu» AJAX-safe deyil (CI 2026-12-03). #}
+    <form class="svb-bd__form" method="get" action="{{ bd.base_url }}" data-force-navigation="true">
+        <input type="hidden" name="section" value="{{ bd.section }}">
+        {% if bd.section == "surveys-builder" %}
+        <input type="hidden" name="survey" value="{{ bp.survey.pk }}">
+        <input type="hidden" name="tab" value="results">
+        {% else %}
+        <input type="hidden" name="er_survey" value="{{ bp.survey.pk }}">
+        {% endif %}
+        <div class="svb-bd__fields">
+            {% for field in bd.fields %}
+            <div class="svb-bd__field">
+                <label for="svb-bd-{{ field.name }}">{{ field.label }}</label>
+                <div class="bootstrap-single-select bootstrap-single-select--ems">
+                    <select class="bootstrap-single-select__native" id="svb-bd-{{ field.name }}" name="{{ field.name }}" data-bootstrap-select{% if field.searchable %} data-live-search="true"{% endif %}>
+                        {% for option in field.options %}<option value="{{ option.value }}"{% if option.value|stringformat:"s" == field.value|stringformat:"s" %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <button type="submit" class="svc-btn">{% trans "Tətbiq et" context "ui.filters" %}</button>
+    </form>
     <p class="svc-note svb-bd__note">{% trans "Hər sualın altında nəticə ixtisas və kurs üzrə bölünür. Anonimlik həddindən (k) az cavablı xana «<k» kimi gizlidir." context "surveys.breakdown" %}</p>
     {% if bd.unassigned %}
     <p class="svc-note svb-bd__note svb-bd__note--old" data-svb-unassigned>
