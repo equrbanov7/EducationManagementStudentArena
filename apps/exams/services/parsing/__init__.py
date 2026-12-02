@@ -6,6 +6,7 @@ yolları (`from apps.exams.services.parsing import X`) dəyişmədən işləsin.
 
 from .extraction import *  # noqa: F401,F403
 from ._core import *  # noqa: F401,F403
+from .code_lines import FENCE_RE, looks_like_code  # noqa: F401 — yazılı blok parseri (sahib 2026-12-03)
 
 from .extraction import (  # noqa: F401
     logger,
@@ -82,4 +83,6 @@ __all__ = [
     "SEVERITY_WARNING",
     "SEVERITY_INFO",
     "parse_bulk_mcq",
+    "FENCE_RE",
+    "looks_like_code",
 ]

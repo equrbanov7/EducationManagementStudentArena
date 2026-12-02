@@ -6,6 +6,9 @@ import re
 from dataclasses import dataclass
 from typing import Any, Sequence
 
+from apps.exams.constants import ANSWERLINE_RE, OPTION_RE, QUESTION_RE
+from core.code_text import is_code_line
+
 from ..pdf_math import remap_symbol_pua
 from .manifest import PageRect, Rect
 from .noise import is_section_heading
@@ -63,8 +66,49 @@ def segment_content(
     parts = _line_parts(start, end, lines)
     owned, spill = _partition(parts, start, end, slice_plan)
     combined = [*owned[:1], *prefix, *owned[1:]] if owned else [*prefix]
-    text = remap_symbol_pua(_SPACE_RE.sub(" ", " ".join(part.text for part in combined if part.text)).strip())
+    text = remap_symbol_pua(_joined_text(combined))
     return text, [part.box for part in combined], tuple(spill)
+
+
+#: Rəqəm, marker (• √ * +) və ya kiril/latın variant etiketi ilə başlayan sətir — ön-emal onu sual/variant edə bilər.
+_RISKY_START_RE = re.compile(r"^\s*(?:\d|[*+•◦▪‣●○·√✓✔]|[A-Ea-eА-Еа-е]\s*(?:\)|\.(?=\s)))")
+
+
+def _is_structural(text: str) -> bool:
+    """Parserin sual/variant/cavab sərhədi saydığı sətir — sətir sonu ilə ayrılsa idxal sayı pozular."""
+    return bool(
+        _RISKY_START_RE.match(text)
+        or OPTION_RE.match(text)
+        or QUESTION_RE.match(text)
+        or ANSWERLINE_RE.match(text)
+        or _END_QUESTION_TOKEN_RE.search(text)
+    )
+
+
+def _joined_text(parts: Sequence[TextPart]) -> str:
+    """Segment sətirləri: adi mətn boşluqla (əvvəlki kimi), KOD sətirləri ayrı sətirdə + girinti (sahib 2026-12-03).
+
+    Girinti PDF-də simvol deyil, mövqedir — kod sətrinin sol kənarı ən sol kod sətrindən neçə simvol enində
+    sağdadırsa, o qədər boşluq qoyulur (monoşrift kodda dəqiqdir).
+    """
+    kept = [part for part in parts if part.text]
+    code = [is_code_line(part.text) and not _is_structural(part.text) for part in kept]
+    if not any(code):
+        return _SPACE_RE.sub(" ", " ".join(part.text for part in kept)).strip()
+    code_parts = [part for part, is_code in zip(kept, code) if is_code]
+    widths = sorted(
+        (part.box.rect.x1 - part.box.rect.x0) / len(part.text) for part in code_parts if len(part.text) >= 4
+    )
+    char_width = widths[len(widths) // 2] if widths else 0.0
+    left = min(part.box.rect.x0 for part in code_parts)
+    chunks: list[str] = []
+    for index, (part, is_code) in enumerate(zip(kept, code)):
+        if index and (is_code or code[index - 1]) and not _is_structural(part.text):
+            columns = round((part.box.rect.x0 - left) / char_width) if is_code and char_width > 0 else 0
+            chunks.append("\n" + " " * max(0, min(columns, 40)) + part.text)
+        else:
+            chunks.append((" " if index else "") + part.text)
+    return "".join(chunks).strip()
 
 
 def _line_parts(start: Any, end: Any | None, lines: Sequence[Any]) -> list[TextPart]:

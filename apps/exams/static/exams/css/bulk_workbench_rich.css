@@ -84,3 +84,5 @@
 .wb-paste-chip__remove:hover, .wb-paste-chip__remove:focus-visible { background: var(--ems-primary-200); color: var(--ems-blue-900); outline: none; }
 .custom-editor.is-dragover { box-shadow: inset 0 0 0 2px var(--ems-primary-600); background: var(--ems-primary-50); }
 .upload-zone.is-dragover { border-color: var(--ems-primary-600); background: var(--ems-neutral-50); }
+/* Sahib 2026-12-03: kod nümunəsi önizləmədə də alt-alta — sətir sonu + girinti (saxlanan mətn kimi). */
+.bulk-page-wrapper .q-text, .bulk-page-wrapper .opt-text { white-space: pre-wrap; }

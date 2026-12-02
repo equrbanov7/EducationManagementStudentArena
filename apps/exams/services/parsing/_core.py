@@ -13,9 +13,9 @@ from apps.exams.constants import ANSWERLINE_RE, LABELS, OPTION_RE, QUESTION_RE
 from apps.exams.services.utils import _norm
 
 from .answer_markers import apply_answer_key, split_answer_key
+from .code_lines import dedent_lines, join_code_aware
 from .extraction import (
     END_QUESTION_RE,
-    JOINED_OPTION_BOUNDARY_RE,
     _convert_marker_options,
     _merge_bare_question_numbers,
     _normalize_cyrillic_option_labels,
@@ -24,6 +24,13 @@ from .line_join import _join_line, _join_option, _start_block_option
 from .math_text import sanitize_math_text
 from .media_markers import extract_media_refs
 from .option_markers import _option_from_match
+from .unlabeled_block import (  # noqa: F401 — fasad (parsing/__init__) bu adları _core-dan ixrac edir
+    _coerce_unlabeled_options,
+    _is_option_continuation,
+    _looks_like_question_prompt,
+    _question_line_index,
+    _split_unlabeled_question_and_options,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -85,126 +92,15 @@ def _finish_question(current: dict | None) -> dict | None:
     return current
 
 
-def _is_option_continuation(line: str) -> bool:
-    if not line:
-        return False
-    return line[0].islower() or line[0] in ",;:-)]}"
-
-
-def _coerce_unlabeled_options(option_lines: list[str]) -> list[str]:
-    cleaned = [line.strip() for line in option_lines if line.strip()]
-    if len(option_lines) <= len(LABELS):
-        while len(cleaned) < len(LABELS):
-            for idx in range(len(cleaned) - 1, -1, -1):
-                parts = JOINED_OPTION_BOUNDARY_RE.split(cleaned[idx], maxsplit=1)
-                if len(parts) == 2 and all(len(part.strip()) > 2 for part in parts):
-                    cleaned[idx : idx + 1] = [parts[0].strip(), parts[1].strip()]
-                    break
-            else:
-                break
-        return cleaned
-
-    options: list[str] = []
-    total = len(option_lines)
-
-    for idx, line in enumerate(option_lines):
-        text = line.strip()
-        if not text:
-            continue
-
-        remaining_lines = total - idx
-        remaining_slots_after_new_option = len(LABELS) - len(options) - 1
-        can_start_new_option = len(options) < len(LABELS) and remaining_lines - 1 >= remaining_slots_after_new_option
-
-        if options and _is_option_continuation(text):
-            options[-1] += " " + text
-        elif can_start_new_option:
-            options.append(text)
-        elif options:
-            options[-1] += " " + text
-
-    return options[: len(LABELS)]
-
-
-def _question_line_index(lines: list[str]) -> int:
-    last_possible_question_index = max(0, len(lines) - len(LABELS))
-    for idx in range(last_possible_question_index, -1, -1):
-        line = lines[idx]
-        if QUESTION_RE.match(line) or "?" in line:
-            return idx
-    if len(lines) > len(LABELS):
-        return len(lines) - len(LABELS) - 1
-    return 0
-
-
-def _looks_like_question_prompt(line: str) -> bool:
-    text = (line or "").strip()
-    if not text:
-        return False
-
-    lower = text.lower()
-    question_markers = (
-        "?",
-        ":",
-        # az
-        "hansı",
-        "hansıdır",
-        "hansidir",
-        "nədir",
-        "nedir",
-        "nəyi",
-        "neyi",
-        "kimdir",
-        "harada",
-        "necə",
-        "nece",
-        "aiddir",
-        "aid edilir",
-        "istifadə",
-        "istifade",
-        "aşağıdakı",
-        "asagidaki",
-        # en
-        "which",
-        "what",
-        "following",
-        # ru
-        "какой",
-        "какая",
-        "какое",
-        "которы",
-        "что такое",
-        "является",
-        "следующ",
-        # tr
-        "hangisi",
-        "aşağıdaki",
-        "nelerdir",
-    )
-    return any(marker in lower for marker in question_markers)
-
-
-def _split_unlabeled_question_and_options(lines: list[str], q_idx: int) -> tuple[list[str], list[str]]:
-    question_lines = [lines[q_idx]]
-    option_start = q_idx + 1
-
-    while option_start < len(lines) and len(lines) - option_start > len(LABELS):
-        candidate = lines[option_start]
-        if not _looks_like_question_prompt(candidate):
-            break
-        question_lines.append(candidate)
-        option_start += 1
-
-    return question_lines, lines[option_start:]
-
-
 def _parse_unlabeled_end_question_block(lines: list[str], fallback_no: int) -> dict | None:
     if len(lines) < 2:
         return None
 
     q_idx = _question_line_index(lines)
     question_lines, option_lines = _split_unlabeled_question_and_options(lines, q_idx)
-    q_no, q_text = _strip_question_number(" ".join(question_lines), fallback_no)
+    # Sahib 2026-12-03: adi mətn sətirləri boşluqla (əvvəlki kimi), kod nümunəsi sətir sonu + girinti ilə.
+    q_no, q_text = _strip_question_number(question_lines[0], fallback_no)
+    q_text = join_code_aware([q_text, *question_lines[1:]])
 
     if len(option_lines) < 2:
         return None
@@ -288,7 +184,7 @@ def _parse_end_question_blocks(raw_text: str) -> list[dict]:
             if any(OPTION_RE.match(line) for line in block)
             else _parse_unlabeled_end_question_block
         )
-        parsed = parser(block, fallback_no)
+        parsed = parser(dedent_lines(block), fallback_no)
         if parsed:
             questions.append(_drop_correct_defaulted_warning(parsed))
         block = []
@@ -297,8 +193,9 @@ def _parse_end_question_blocks(raw_text: str) -> list[dict]:
         return any(OPTION_RE.match(entry) for entry in current_block)
 
     for raw in raw_text.splitlines():
-        line = raw.strip()
-        if not line:
+        # Sahib 2026-12-03: yalnız sağ boşluq atılır — kod sətrinin GİRİNTİSİ qalır (regex-lər ``^\s*`` ilə).
+        line = raw.rstrip()
+        if not line.strip():
             continue
         if END_QUESTION_RE.match(line):
             flush_block()
@@ -468,6 +365,8 @@ def parse_bulk_mcq(raw_text: str):
     # Ön-emal: kiril etiketləri (rus tərcümələri), tək qalmış sual nömrələri
     # və bullet/√ markerləri parserin tanıdığı "A) / *B)" formasına salınır.
     raw_text = _normalize_cyrillic_option_labels(raw_text or "")
+    # Sahib 2026-12-03: bütöv sürüşmüş (hamısı girintili) mətn kod sayılmasın — yalnız NİSBİ girinti qalır.
+    raw_text = "\n".join(dedent_lines(raw_text.splitlines()))
     # S1 (2026-10-08): sonda «Cavablar: 1-A 2-B …» açarı — sual kimi oxunmasın, sonra tətbiq olunur.
     raw_text, answer_key = split_answer_key(raw_text)
     raw_text = _isolate_end_question_markers(raw_text)

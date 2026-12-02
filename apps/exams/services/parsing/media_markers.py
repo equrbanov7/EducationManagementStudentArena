@@ -6,28 +6,45 @@ q_no lövbəri ilə eyni ideya, amma mətnin özündə). Parser sonda markerlər
 mətn/variantlardan ÇIXARIR (bazaya, fingerprint-ə düşmür) və
 ``question["media_refs"] = {"stem": [1], "A": [2], …}`` kimi saxlayır;
 ``import_media`` DOCX bağlaması bu istinadlarla şəkilləri modelə bağlayır.
+
+Sahib 2026-12-03: markerli sualda kod nümunəsi bir sətrə düşürdü — əvvəl bütün
+mətn ``" ".join(text.split())`` ilə yastılanırdı. İndi YALNIZ markerin yanındakı
+boşluq atılır; sətir sonu və girinti (kod) olduğu kimi qalır.
 """
 
 from __future__ import annotations
 
 import re
 
-MARKER_RE = re.compile(r"\s*\[\[img:(\d{1,4})\]\]\s*")
+#: Marker + yanındakı ÜFÜQİ boşluq (sətir sonu tutulmur — kod sətirləri birləşməsin).
+MARKER_RE = re.compile(r"[ \t]*\[\[img:(\d{1,4})\]\][ \t]*")
+
+
+def _strip_line_markers(line: str, refs: list[int]) -> str:
+    def _take(match):
+        refs.append(int(match.group(1)))
+        inside = match.start() > 0 and match.end() < len(line)
+        return " " if inside else ""
+
+    return MARKER_RE.sub(_take, line).rstrip()
 
 
 def split_media_markers(text: str) -> tuple[str, list[int]]:
-    """Mətndən markerləri çıxar → ``(təmiz_mətn, [indekslər])`` (sıra qorunur)."""
+    """Mətndən markerləri çıxar → ``(təmiz_mətn, [indekslər])`` (sıra qorunur, sətirlər qalır)."""
 
     if not text or "[[img:" not in text:
         return text or "", []
     refs: list[int] = []
-
-    def _take(match):
-        refs.append(int(match.group(1)))
-        return " "
-
-    cleaned = MARKER_RE.sub(_take, text)
-    return " ".join(cleaned.split()), refs
+    lines: list[str] = []
+    for line in text.split("\n"):
+        if "[[img:" not in line:
+            lines.append(line)
+            continue
+        cleaned = _strip_line_markers(line, refs)
+        if cleaned.strip():
+            lines.append(cleaned)
+        # Yalnız markerdən ibarət sətir (Word-də ayrıca paraqrafda şəkil) tam atılır.
+    return "\n".join(lines).strip(), refs
 
 
 def extract_media_refs(question: dict) -> dict:
