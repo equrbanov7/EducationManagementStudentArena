@@ -124175,3 +124175,23 @@ msgstr "Öğretim üyelerinin tüm üniversiteye açtığı dersler — herkes g
 msgctxt "courses.catalog"
 msgid "Kursa bax"
 msgstr "Derse bak"
+
+msgctxt "registrar.journal"
+msgid "Cəmi 1 qiymət — 2-ci qiymət 0 sayılır"
+msgstr "Yalnızca 1 not — 2. not 0 sayılır"
+
+msgctxt "registrar.journal"
+msgid "Ən azı 2 qiymət sayılır: ikinci qiymət yazılmayıbsa 0 hesablanır (10 + 0 → 5)."
+msgstr "En az 2 not sayılır: ikinci not girilmemişse 0 olarak hesaplanır (10 + 0 → 5)."
+
+msgctxt "syllabus.assessment"
+msgid "Ən azı 2 qiymət sayılır: tələbənin semestrdə cəmi 1 qiyməti varsa, ikinci qiymət 0 hesablanır (məsələn, 10 + 0 = 5 bal)."
+msgstr "En az 2 not sayılır: öğrencinin dönemde yalnızca 1 notu varsa ikinci not 0 olarak hesaplanır (örneğin, 10 + 0 = 5 puan)."
+
+msgctxt "core.runtime_settings"
+msgid "Fəallıq balı üçün ən azı 2 qiymət"
+msgstr "Etkinlik puanı için en az 2 not"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda fəallıq balının ortası ən azı 2 qiymətə bölünür: tələbənin cəmi 1 seminar (və ya 1 laboratoriya) qiyməti varsa, ikinci qiymət 0 sayılır (10 + 0 → 5). Fəndə həm seminar, həm laboratoriya varsa 1 seminar + 1 laboratoriya qiyməti kifayətdir. Söndürüləndə orta yalnız yazılmış qiymətlərdən çıxarılır. Yalnız 2026/2027 və sonrakı semestrlərə aiddir."
+msgstr "Açıkken etkinlik ortalaması en az 2 nota bölünür: öğrencinin yalnızca 1 seminer (veya 1 laboratuvar) notu varsa ikinci not 0 sayılır (10 + 0 → 5). Derste hem seminer hem laboratuvar varsa 1 seminer + 1 laboratuvar notu yeterlidir. Kapalıyken ortalama yalnızca girilen notlardan hesaplanır. Yalnızca 2026/2027 ve sonraki dönemler için geçerlidir."

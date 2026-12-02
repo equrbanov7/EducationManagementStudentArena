@@ -125017,3 +125017,23 @@ msgstr "Courses teachers have opened to the whole university — anyone can view
 msgctxt "courses.catalog"
 msgid "Kursa bax"
 msgstr "View course"
+
+msgctxt "registrar.journal"
+msgid "Cəmi 1 qiymət — 2-ci qiymət 0 sayılır"
+msgstr "Only 1 grade — the 2nd grade counts as 0"
+
+msgctxt "registrar.journal"
+msgid "Ən azı 2 qiymət sayılır: ikinci qiymət yazılmayıbsa 0 hesablanır (10 + 0 → 5)."
+msgstr "At least 2 grades are counted: if the second grade is missing it counts as 0 (10 + 0 → 5)."
+
+msgctxt "syllabus.assessment"
+msgid "Ən azı 2 qiymət sayılır: tələbənin semestrdə cəmi 1 qiyməti varsa, ikinci qiymət 0 hesablanır (məsələn, 10 + 0 = 5 bal)."
+msgstr "At least 2 grades are counted: if a student has only 1 grade in the semester, the second grade counts as 0 (for example, 10 + 0 = 5 points)."
+
+msgctxt "core.runtime_settings"
+msgid "Fəallıq balı üçün ən azı 2 qiymət"
+msgstr "At least 2 grades for the activity score"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda fəallıq balının ortası ən azı 2 qiymətə bölünür: tələbənin cəmi 1 seminar (və ya 1 laboratoriya) qiyməti varsa, ikinci qiymət 0 sayılır (10 + 0 → 5). Fəndə həm seminar, həm laboratoriya varsa 1 seminar + 1 laboratoriya qiyməti kifayətdir. Söndürüləndə orta yalnız yazılmış qiymətlərdən çıxarılır. Yalnız 2026/2027 və sonrakı semestrlərə aiddir."
+msgstr "When on, the activity average is divided by at least 2 grades: if a student has only 1 seminar (or 1 lab) grade, the second grade counts as 0 (10 + 0 → 5). If the subject has both seminars and labs, 1 seminar + 1 lab grade is enough. When off, the average uses only the grades entered. Applies only to 2026/2027 and later semesters."

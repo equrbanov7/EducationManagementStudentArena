@@ -7,6 +7,12 @@ Sahib: «10 bal seminar … fəndə laboratoriya da varsa 5 + 5».  Midterm reji
 * seminar VƏ laboratoriya   → aktivlik = ``round2(min(seminar ortası, 10) / 2) + round2(min(lab ortası, 10) / 2)``;
   balı olmayan növ 0 verir (məs. hələ lab balı yoxdursa yalnız seminarın yarısı sayılır).
 
+MİNİMUM 2 QİYMƏT (sahib 2026-12-02): «tələbənin 2 seminar alma məcburiyyəti olsun».  Tək növlü (və ya birgə orta)
+hesabda məxrəc ``max(qiymət sayı, 2)``-dir — çatışmayan qiymət 0 sayılır: yalnız seminar, 1 qiymət 10 → (10 + 0) / 2
+= 5; yalnız laboratoriya da eyni.  Seminar VƏ laboratoriya olan fəndə 5 + 5 bölgüsü dəyişmir — hər növün payı öz
+ortasının yarısıdır, yəni 1 seminar (10) + 1 laboratoriya (10) = 2 qiymət → 10 qalır.  RİM-də
+``academic.activity_min_two`` söndürülsə məxrəc yenə qiymət sayıdır (``min_count=0``).
+
 RİM «Sistem tənzimləmələri»ndə ``academic.activity_split`` söndürülsə köhnə qayda qayıdır: bütün balı olan dərs
 işarələrinin BİRGƏ ortası (``entry_standard.activity_part`` — bayt-bayt əvvəlki kimi).
 
@@ -35,6 +41,8 @@ _TWO_PLACES = Decimal("0.01")
 _HALF = Decimal("2")
 #: Aktivlik hissəsinin tavanı = dərs balının tavanı (``gradebook.LESSON_SCORE_MAX``).
 ACTIVITY_MAX = Decimal("10")
+#: Aktivlik ortasında sayılan minimum qiymət sayı (sahib 2026-12-02; RİM ``academic.activity_min_two``).
+MIN_SCORES = 2
 
 SEMINAR = "seminar"
 LAB = "lab"
@@ -95,6 +103,8 @@ class ActivityDetail:
     seminar_part: Decimal | None = None
     lab_part: Decimal | None = None
     kinds: int = 0
+    #: Minimum-2 qaydası ilə 0 sayılan çatışmayan qiymət sayı (yalnız görünüş; 5 + 5 bölgüsündə 0).
+    missing: int = 0
     # Hesab üçün lazım olmayan fənn növlərini başlıq göstəriləndə toplu oxu.
     label_bits: Callable[[], int] | None = field(default=None, repr=False, compare=False)
 
@@ -111,12 +121,15 @@ class ActivityDetail:
         return ""
 
 
-def pooled_mean(score_sum, score_count) -> Decimal:
-    """Birgə orta (köhnə qayda): 2 onluğa yarım-yuxarı, sonra 10 ilə kəsilir; bal yoxdursa 0."""
+def pooled_mean(score_sum, score_count, min_count=0) -> Decimal:
+    """Birgə orta: 2 onluğa yarım-yuxarı, sonra 10 ilə kəsilir; bal yoxdursa 0.
+
+    ``min_count`` — məxrəcin alt həddi (minimum-2 qaydası: 1 qiymət 10 → 10 / 2 = 5); 0 — köhnə qayda."""
     count = int(score_count or 0)
     if count <= 0:
         return ZERO
-    mean = (Decimal(score_sum or 0) / Decimal(count)).quantize(_TWO_PLACES, rounding=ROUND_HALF_UP)
+    divisor = max(count, int(min_count or 0))
+    mean = (Decimal(score_sum or 0) / Decimal(divisor)).quantize(_TWO_PLACES, rounding=ROUND_HALF_UP)
     return min(mean, ACTIVITY_MAX)
 
 
@@ -139,9 +152,16 @@ def resolve(bits) -> int:
     return int(bits or 0)
 
 
-def activity(totals: LessonTotals, bits=None, *, split_enabled: bool) -> ActivityDetail:
+def missing_scores(count, min_count=0) -> int:
+    """Minimum-2 qaydasında 0 sayılan qiymət sayı; heç bal yoxdursa 0 (hissə onsuz da 0-dır)."""
+    count = int(count or 0)
+    return max(int(min_count or 0) - count, 0) if count else 0
+
+
+def activity(totals: LessonTotals, bits=None, *, split_enabled: bool, min_count: int = 0) -> ActivityDetail:
     """Aktivlik hissəsi — qayda TƏK yerdə.  ``bits`` yalnız tələbənin ÖZ balları bir növdə olanda oxunur
-    (ikisində də varsa fənn onsuz da hər iki növlüdür; heç balı yoxdursa hissə hər halda 0-dır)."""
+    (ikisində də varsa fənn onsuz da hər iki növlüdür; heç balı yoxdursa hissə hər halda 0-dır).
+    ``min_count`` — tək növlü / birgə ortanın minimum qiymət sayı (:data:`MIN_SCORES`; 0 — qayda söndürülüb)."""
     sem_mean = _mean(totals.seminar, totals.seminar_count)
     lab_mean = _mean(totals.lab, totals.lab_count)
     own = totals.own_bits
@@ -159,7 +179,13 @@ def activity(totals: LessonTotals, bits=None, *, split_enabled: bool) -> Activit
     elif callable(bits) and own != BOTH:
         label_bits = bits
     return ActivityDetail(
-        pooled_mean(totals.total, totals.count), False, sem_mean, lab_mean, kinds=known & BOTH, label_bits=label_bits
+        pooled_mean(totals.total, totals.count, min_count),
+        False,
+        sem_mean,
+        lab_mean,
+        kinds=known & BOTH,
+        missing=missing_scores(totals.count, min_count),
+        label_bits=label_bits,
     )
 
 
@@ -388,6 +414,7 @@ __all__ = [
     "KIND_ATTR",
     "LAB",
     "LAB_BIT",
+    "MIN_SCORES",
     "SEMINAR",
     "SEMINAR_BIT",
     "ActivityDetail",
@@ -401,6 +428,7 @@ __all__ = [
     "half_part",
     "known_bits",
     "mark_kind",
+    "missing_scores",
     "pooled_mean",
     "remember",
     "resolve",

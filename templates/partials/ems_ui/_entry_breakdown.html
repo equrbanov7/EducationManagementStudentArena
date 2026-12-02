@@ -28,6 +28,8 @@ Zolaqlar native `<progress>`-dir (dinamik en üçün inline style lazım deyil).
         {% endif %}
         {% with detail=parts.activity_detail %}{% if detail.split %}
         <span class="ems-breakdown__note">{% trans "seminar" context "registrar.journal" %} {{ detail.seminar_part|floatformat:"-2" }} + {% trans "lab" context "registrar.journal" %} {{ detail.lab_part|floatformat:"-2" }}</span>
+        {% elif detail.missing %}
+        <span class="ems-breakdown__note" data-activity-missing>{% trans "Cəmi 1 qiymət — 2-ci qiymət 0 sayılır" context "registrar.journal" %}</span>
         {% endif %}{% endwith %}
     </li>
     <li class="ems-breakdown__item">

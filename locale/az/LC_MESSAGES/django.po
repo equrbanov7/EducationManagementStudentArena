@@ -124280,3 +124280,23 @@ msgstr "Müəllimlərin bütün universitet üçün açdığı kurslar — hər 
 msgctxt "courses.catalog"
 msgid "Kursa bax"
 msgstr "Kursa bax"
+
+msgctxt "registrar.journal"
+msgid "Cəmi 1 qiymət — 2-ci qiymət 0 sayılır"
+msgstr "Cəmi 1 qiymət — 2-ci qiymət 0 sayılır"
+
+msgctxt "registrar.journal"
+msgid "Ən azı 2 qiymət sayılır: ikinci qiymət yazılmayıbsa 0 hesablanır (10 + 0 → 5)."
+msgstr "Ən azı 2 qiymət sayılır: ikinci qiymət yazılmayıbsa 0 hesablanır (10 + 0 → 5)."
+
+msgctxt "syllabus.assessment"
+msgid "Ən azı 2 qiymət sayılır: tələbənin semestrdə cəmi 1 qiyməti varsa, ikinci qiymət 0 hesablanır (məsələn, 10 + 0 = 5 bal)."
+msgstr "Ən azı 2 qiymət sayılır: tələbənin semestrdə cəmi 1 qiyməti varsa, ikinci qiymət 0 hesablanır (məsələn, 10 + 0 = 5 bal)."
+
+msgctxt "core.runtime_settings"
+msgid "Fəallıq balı üçün ən azı 2 qiymət"
+msgstr "Fəallıq balı üçün ən azı 2 qiymət"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda fəallıq balının ortası ən azı 2 qiymətə bölünür: tələbənin cəmi 1 seminar (və ya 1 laboratoriya) qiyməti varsa, ikinci qiymət 0 sayılır (10 + 0 → 5). Fəndə həm seminar, həm laboratoriya varsa 1 seminar + 1 laboratoriya qiyməti kifayətdir. Söndürüləndə orta yalnız yazılmış qiymətlərdən çıxarılır. Yalnız 2026/2027 və sonrakı semestrlərə aiddir."
+msgstr "Yandırılanda fəallıq balının ortası ən azı 2 qiymətə bölünür: tələbənin cəmi 1 seminar (və ya 1 laboratoriya) qiyməti varsa, ikinci qiymət 0 sayılır (10 + 0 → 5). Fəndə həm seminar, həm laboratoriya varsa 1 seminar + 1 laboratoriya qiyməti kifayətdir. Söndürüləndə orta yalnız yazılmış qiymətlərdən çıxarılır. Yalnız 2026/2027 və sonrakı semestrlərə aiddir."

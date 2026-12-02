@@ -7,6 +7,7 @@ from decimal import Decimal
 
 from django.db.models import Count, F, Sum
 
+from core import academic_rules
 from core.language_level_rule import (  # noqa: F401 — ATTENDANCE_MAX bu modulun açıq sabitidir (çağıranlar oxuyur)
     ABSENCE_LIMIT,
     ACTIVITY_MAX,
@@ -354,7 +355,10 @@ def parts_for(
         for mark in marks
         if mark.score is not None and activity_kinds.mark_kind(mark) == "seminar"
     ]
-    activity = activity_kinds.pooled_mean(sum(seminar, Decimal(0)), len(seminar)) if seminar else Decimal(0)
+    # Sahib 2026-12-02: ən azı 2 praktiki məşğələ qiyməti sayılır (1 qiymət 10 → 5) — RİM açarı ilə.
+    flags = getattr(rule, "flags", None)
+    min_count = flags.activity_min_count if flags is not None else academic_rules.activity_min_count()
+    activity = activity_kinds.pooled_mean(sum(seminar, Decimal(0)), len(seminar), min_count) if seminar else Decimal(0)
     activity = max(Decimal(0), activity)
     midterm_ids = {component.pk for component in components if component.kind == "kollokvium"}
     if component_scores is None:

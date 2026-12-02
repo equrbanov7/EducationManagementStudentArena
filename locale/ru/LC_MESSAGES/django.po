@@ -125225,3 +125225,23 @@ msgstr "Курсы, открытые преподавателями для вс�
 msgctxt "courses.catalog"
 msgid "Kursa bax"
 msgstr "Открыть курс"
+
+msgctxt "registrar.journal"
+msgid "Cəmi 1 qiymət — 2-ci qiymət 0 sayılır"
+msgstr "Всего 1 оценка — 2-я оценка считается как 0"
+
+msgctxt "registrar.journal"
+msgid "Ən azı 2 qiymət sayılır: ikinci qiymət yazılmayıbsa 0 hesablanır (10 + 0 → 5)."
+msgstr "Учитываются минимум 2 оценки: если второй оценки нет, она считается как 0 (10 + 0 → 5)."
+
+msgctxt "syllabus.assessment"
+msgid "Ən azı 2 qiymət sayılır: tələbənin semestrdə cəmi 1 qiyməti varsa, ikinci qiymət 0 hesablanır (məsələn, 10 + 0 = 5 bal)."
+msgstr "Учитываются минимум 2 оценки: если у студента за семестр только 1 оценка, вторая считается как 0 (например, 10 + 0 = 5 баллов)."
+
+msgctxt "core.runtime_settings"
+msgid "Fəallıq balı üçün ən azı 2 qiymət"
+msgstr "Минимум 2 оценки для балла активности"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda fəallıq balının ortası ən azı 2 qiymətə bölünür: tələbənin cəmi 1 seminar (və ya 1 laboratoriya) qiyməti varsa, ikinci qiymət 0 sayılır (10 + 0 → 5). Fəndə həm seminar, həm laboratoriya varsa 1 seminar + 1 laboratoriya qiyməti kifayətdir. Söndürüləndə orta yalnız yazılmış qiymətlərdən çıxarılır. Yalnız 2026/2027 və sonrakı semestrlərə aiddir."
+msgstr "Если включено, среднее балла активности делится минимум на 2 оценки: если у студента только 1 оценка за семинар (или 1 за лабораторную), вторая считается как 0 (10 + 0 → 5). Если по предмету есть и семинары, и лабораторные, достаточно 1 оценки за семинар + 1 за лабораторную. Если выключено, среднее считается только по выставленным оценкам. Относится только к семестрам 2026/2027 и позже."
