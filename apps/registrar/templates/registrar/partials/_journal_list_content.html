@@ -219,7 +219,7 @@ başlığı artıq <h1> verdiyi üçün embed-də <h2>-yə enilir.{% endcomment 
                     <td class="jl-col-kind" data-label="{% trans "DƏRS TİPİ" context "registrar.journal" %}">{% if offering.kind_label %}<span class="jl-kind">{{ offering.kind_label }}</span>{% else %}<span class="jl-kind jl-kind--none">—</span>{% endif %}</td>
                     <td class="jl-col-count" data-label="{% trans "TƏLƏBƏ SAYI" context "registrar.journal" %}"><span class="jl-students {% if not offering.student_count %}jl-students--zero{% endif %}"><i class="fas fa-user-group" aria-hidden="true"></i>{{ offering.student_count }}</span></td>
                     <td class="jl-col-action">
-                        <a class="jl-open-btn" href="{% if offering.journal_entry_url %}{{ offering.journal_entry_url }}{% else %}{% url 'registrar:journal_detail' offering.id %}{% if offering.journal_own_history_link %}?own_history=1&amp;next={{ jl_history_next }}{% elif journal_selected_kind %}?kind={{ journal_selected_kind }}{% endif %}{% endif %}">
+                        <a class="jl-open-btn" target="_blank" rel="noopener" href="{% if offering.journal_entry_url %}{{ offering.journal_entry_url }}{% else %}{% url 'registrar:journal_detail' offering.id %}{% if offering.journal_own_history_link %}?own_history=1&amp;next={{ jl_history_next }}{% elif journal_selected_kind %}?kind={{ journal_selected_kind }}{% endif %}{% endif %}">
                             {% trans "Jurnalı aç" context "registrar.journal" %} <i class="fas fa-arrow-right" aria-hidden="true"></i>
                         </a>
                     </td>
@@ -231,7 +231,7 @@ başlığı artıq <h1> verdiyi üçün embed-də <h2>-yə enilir.{% endcomment 
                     <td><div class="jl-group-line"><span class="jl-group jl-group--lab">{{ lab.label }}</span><span class="jl-subject">{{ offering.subject.name }}</span></div></td>
                     <td class="jl-col-kind" data-label="{% trans "DƏRS TİPİ" context "registrar.journal" %}"><span class="jl-kind">{% trans "Laboratoriya" context "registrar.schedule" %}</span></td>
                     <td class="jl-col-count" data-label="{% trans "TƏLƏBƏ SAYI" context "registrar.journal" %}"><span class="jl-students"><i class="fas fa-user-group" aria-hidden="true"></i>{{ lab.count }}</span></td>
-                    <td class="jl-col-action"><a class="jl-open-btn" href="{% url 'registrar:journal_detail' offering.id %}?kind=lab&amp;lab={{ lab.number }}">{% trans "Jurnalı aç" context "registrar.journal" %} <i class="fas fa-arrow-right" aria-hidden="true"></i></a></td>
+                    <td class="jl-col-action"><a class="jl-open-btn" target="_blank" rel="noopener" href="{% url 'registrar:journal_detail' offering.id %}?kind=lab&amp;lab={{ lab.number }}">{% trans "Jurnalı aç" context "registrar.journal" %} <i class="fas fa-arrow-right" aria-hidden="true"></i></a></td>
                 </tr>
                 {% endfor %}
                 {% comment %}Seminar alt qrupları (sahib 2026-11-08): yalnız «Seminar» süzgəcində — «536 Bİ2» → o alt qrupun tələbələri.{% endcomment %}
@@ -241,7 +241,7 @@ başlığı artıq <h1> verdiyi üçün embed-də <h2>-yə enilir.{% endcomment 
                     <td><div class="jl-group-line"><span class="jl-group jl-group--lab">{{ seminar.label }}</span><span class="jl-subject">{{ offering.subject.name }}</span></div></td>
                     <td class="jl-col-kind" data-label="{% trans "DƏRS TİPİ" context "registrar.journal" %}"><span class="jl-kind">{% trans "Seminar" context "registrar.lesson_kind" %}</span></td>
                     <td class="jl-col-count" data-label="{% trans "TƏLƏBƏ SAYI" context "registrar.journal" %}"><span class="jl-students"><i class="fas fa-user-group" aria-hidden="true"></i>{{ seminar.count }}</span></td>
-                    <td class="jl-col-action"><a class="jl-open-btn" href="{% url 'registrar:journal_detail' offering.id %}?kind=seminar&amp;seminar={{ seminar.number }}">{% trans "Jurnalı aç" context "registrar.journal" %} <i class="fas fa-arrow-right" aria-hidden="true"></i></a></td>
+                    <td class="jl-col-action"><a class="jl-open-btn" target="_blank" rel="noopener" href="{% url 'registrar:journal_detail' offering.id %}?kind=seminar&amp;seminar={{ seminar.number }}">{% trans "Jurnalı aç" context "registrar.journal" %} <i class="fas fa-arrow-right" aria-hidden="true"></i></a></td>
                 </tr>
                 {% endfor %}
                 {% endfor %}
