@@ -39,10 +39,21 @@ def build_specs(spec_cls) -> tuple:
     )  # fmt: skip
 
 
+#: Səhifədə açar «Seminar və laboratoriya ayrıca (5 + 5 bal)» açarının ARDINCA göstərilir.
+AFTER_KEY = "academic.activity_split"
+
+
 def register(groups: tuple, specs: dict, spec_cls) -> tuple:
-    """Açarı ``SPECS``-ə əlavə edir; ``GROUPS`` DƏYİŞMİR (açar mövcud «academic» qrupundadır)."""
-    specs.update({spec.key: spec for spec in build_specs(spec_cls)})
+    """Açarı ``SPECS``-də :data:`AFTER_KEY`-dən sonra yerləşdirir (yerində, eyni lüğət obyekti); ``GROUPS`` DƏYİŞMİR."""
+    new = {spec.key: spec for spec in build_specs(spec_cls)}
+    items = [(key, spec) for key, spec in specs.items() if key not in new]
+    specs.clear()
+    for key, spec in items:
+        specs[key] = spec
+        if key == AFTER_KEY:
+            specs.update(new)
+    specs.update({key: spec for key, spec in new.items() if key not in specs})
     return groups
 
 
-__all__ = ["GROUP_CODE", "KEY_ACTIVITY_MIN_TWO", "build_specs", "register"]
+__all__ = ["AFTER_KEY", "GROUP_CODE", "KEY_ACTIVITY_MIN_TWO", "build_specs", "register"]

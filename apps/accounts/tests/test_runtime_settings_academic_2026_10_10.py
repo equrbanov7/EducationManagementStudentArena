@@ -149,6 +149,7 @@ class AcademicRulesSettingsTest(TestCase):
             [
                 "academic.selfwork_enabled",
                 "academic.activity_split",
+                "academic.activity_min_two",  # sahib 2026-12-02 — fəallıq balında ən azı 2 qiymət
                 "academic.coursework_enabled",
                 "syllabus.hours_from_load",  # sahib 2026-10-12
                 "academic.university_wide_chairs",  # sahib 2026-11-22 — Xarici dillər kafedrası
