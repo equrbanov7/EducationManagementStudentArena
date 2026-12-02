@@ -2,8 +2,15 @@
 
 AÇIQLAMA NƏZARƏTİ (anonim sorğu; müəllim qiymətləndirməsinin M-1/M-2 qaydaları ilə eyni ruh):
 
-* CANLI NƏTİCƏ YOXDUR: nəticə yalnız ilk dərcdən sonra (``results_published_at`` — bağlanma /
-  ``closes_on`` keçəndən sonra ilk baxış); davam edən sorğuda yalnız iştirak göstərilir.
+* Tam nəticə yalnız ilk dərcdən sonra (``results_published_at`` — bağlanma / ``closes_on``
+  keçəndən sonra ilk baxış).
+* CANLI ÜMUMİ NƏTİCƏ (sahib 2026-12-02, ``question_results(live=True)``): davam edən anonim
+  sorğuda cəmi cavab ``≥ live_min`` (:func:`live_min_of` — ``LIVE_RESULTS_MIN_RESPONSES`` = 30,
+  tenant artıra bilər, sorğunun k-həddi böyükdürsə o) olanda yalnız BÜTÜN sorğu üzrə aqreqat
+  göstərilir: hər sualın həddi də ``live_min``-dir, kimlik yoxdur, ixrac / bölgü yoxdur, mətn
+  cavabları sabit «təsadüfi» sırada (HMAC açarı ilə — göndəriş sırasını açmır, yükləmələr arasında
+  da sıra dəyişmir). Cavablar buferdən ≥ k-lıq partiyalarla köçdüyü üçün iki baxış arasındakı
+  fərq tək cavabı açmır; faizlər 5-ə, orta 0,1-ə yuvarlaqdır.
 * ``n < k`` → bütün nəticə gizli; sualın özünün cavab sayı ``< k`` (məcburi olmayan sual) → o sual
   gizli. Paylanmalar yalnız FAİZLƏ (xam say yoxdur), saylar səbətlə (``count_bucket``), iştirak
   faizi 5-ə yuvarlaq (``round5``).
@@ -13,9 +20,12 @@ AÇIQLAMA NƏZARƏTİ (anonim sorğu; müəllim qiymətləndirməsinin M-1/M-2 q
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import random
 from collections import Counter, defaultdict
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db.models import Count
 from django.utils import timezone
@@ -26,6 +36,7 @@ from ..defaults import LIKERT_LABELS
 from ..models import SurveyParticipation, SurveySubmission, SurveySubmissionAnswer
 from .analytics_guard import count_bucket, round5
 from .audience import audience_user_ids, normalize_filter, unit_rows, user_locations
+from .config import survey_config
 from .survey_buffer import publish_if_due
 
 _RANDOM = random.SystemRandom()
@@ -36,6 +47,17 @@ def k_of(survey) -> int:
     if not survey.anonymous:
         return 1
     return max(int(survey.min_group_size or DEFAULT_MIN_GROUP_SIZE), DEFAULT_MIN_GROUP_SIZE)
+
+
+def live_min_of(survey) -> int:
+    """Canlı ümumi nəticənin həddi: ``max(tenant live_results_min (≥ 30), sorğunun k-həddi)``."""
+    return max(survey_config(survey.organization).live_results_min, k_of(survey))
+
+
+def _stable_order_key(survey, answer_id) -> str:
+    """Mətn cavabının sabit «təsadüfi» sıra açarı — gizli açarlı HMAC, göndəriş sırasından asılı deyil."""
+    message = f"{survey.pk}:{answer_id}".encode()
+    return hmac.new(settings.SECRET_KEY.encode(), message, hashlib.sha256).hexdigest()
 
 
 def results_state(survey, today=None) -> str:
@@ -116,15 +138,27 @@ def _choice_card(question, choice_counts, respondents, anonymous):
     return {"buckets": rows}
 
 
-def question_results(survey, *, with_identity=False) -> dict:
-    """``{"k", "n", "n_label", "suppressed", "questions": [...]}`` — bax modul sənədi."""
-    k = k_of(survey)
+def question_results(survey, *, with_identity=False, live=False) -> dict:
+    """``{"k", "n", "n_label", "suppressed", "live", "questions": [...]}`` — bax modul sənədi.
+
+    ``live=True`` — davam edən anonim sorğunun canlı, YALNIZ ümumi (aqreqat) rejimi: hədd
+    ``live_min_of`` (sorğu və hər sual üçün), kimlik yoxdur, mətnlər sabit HMAC sırasında.
+    """
     anonymous = survey.anonymous
+    live = bool(live and anonymous)
+    k = live_min_of(survey) if live else k_of(survey)
+    with_identity = with_identity and not live
     submissions = SurveySubmission.objects.filter(survey=survey)
     n = submissions.count()
     suppressed = anonymous and n < k
     questions = list(survey.template.questions.select_related("page").order_by("order", "code"))
-    result = {"k": k, "n": None if anonymous else n, "n_label": count_bucket(n), "suppressed": suppressed}
+    result = {
+        "k": k,
+        "n": None if anonymous else n,
+        "n_label": count_bucket(n),
+        "suppressed": suppressed,
+        "live": live,
+    }
     if suppressed:
         result["questions"] = []
         return result
@@ -155,6 +189,12 @@ def question_results(survey, *, with_identity=False) -> dict:
             "submission__respondent__" + user_model.USERNAME_FIELD,
         ):
             texts[question_id].append({"text": text, "who": f"{first or ''} {last or ''}".strip() or username or ""})
+    elif live:
+        keyed: dict = defaultdict(list)
+        for question_id, text, answer_id in text_rows.values_list("question_id", "text", "pk"):
+            keyed[question_id].append((_stable_order_key(survey, answer_id), text))
+        for question_id, items in keyed.items():
+            texts[question_id] = [{"text": text, "who": ""} for _key, text in sorted(items)]
     else:
         for question_id, text in text_rows.values_list("question_id", "text"):
             texts[question_id].append({"text": text, "who": ""})
@@ -177,7 +217,7 @@ def question_results(survey, *, with_identity=False) -> dict:
         if not card["hidden"]:
             if question.kind in TEXT_KINDS:
                 items = texts.get(question.pk, [])
-                if anonymous:
+                if anonymous and not live:
                     _RANDOM.shuffle(items)
                 card["texts"] = items[:TEXT_LIMIT]
                 card["texts_more"] = max(len(items) - TEXT_LIMIT, 0)

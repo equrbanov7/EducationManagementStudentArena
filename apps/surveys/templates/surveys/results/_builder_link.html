@@ -1,0 +1,13 @@
+{% load i18n %}
+{% comment %}Sahib 2026-12-02: bu bölmə yalnız müəllim qiymətləndirməsini əhatə edir — ümumi (qurucu) sorğuların
+nəticələrinə keçid. ``rp.builder_url`` yalnız qurucu nəticələrini görə bilənə (survey.manage) doludur.{% endcomment %}
+{% if rp.builder_url %}
+<a class="svr-builder-link" href="{{ rp.builder_url }}" data-svr-builder-link>
+    <i class="fas fa-square-poll-horizontal svr-builder-link__icon" aria-hidden="true"></i>
+    <span class="svr-builder-link__body">
+        <strong class="svr-builder-link__title">{% trans "Ümumi sorğuların nəticələri → Sorğu qurucusu" context "surveys.results" %}</strong>
+        <span class="svr-builder-link__text">{% trans "Bu bölmə yalnız müəllim qiymətləndirməsini göstərir. Ümumi sorğuların (məs. sistemin qiymətləndirilməsi) nəticələri «Sorğu qurucusu»nda, sorğunun «Nəticələr» tab-ındadır." context "surveys.results" %}</span>
+    </span>
+    <i class="fas fa-arrow-right svr-builder-link__arrow" aria-hidden="true"></i>
+</a>
+{% endif %}

@@ -266,12 +266,23 @@ def apply_publishing(summary, filters, published) -> dict:
     return summary
 
 
+def builder_results_url(request, organization, base_url, can_manage=None) -> str:
+    """«Ümumi sorğuların nəticələri → Sorğu qurucusu» keçidi (sahib 2026-12-02) — yalnız qurucu
+    nəticələrini görə bilənə (``survey.manage``, qurucunun öz qaydası); əks halda boş."""
+    if can_manage is None:
+        user = getattr(request, "user", None)
+        can_manage = organization is not None and public.can_manage_campaigns(user, organization, request=request)
+    return f"{base_url}?section=surveys-builder" if can_manage else ""
+
+
 def _base(resolved, request, base_url, filters, urls) -> dict:
     scope = resolved.scope
+    can_manage = public.can_manage_campaigns(request.user, resolved.organization, request=request)
     return {
         "is_org_wide": scope.is_org_wide,
         "scope_label": scope_label(scope),
-        "can_manage": public.can_manage_campaigns(request.user, resolved.organization, request=request),
+        "can_manage": can_manage,
+        "builder_url": builder_results_url(request, resolved.organization, base_url, can_manage),
         "period": resolved.query.period,
         "filters": filters,
         "base_url": base_url,
@@ -308,15 +319,18 @@ def _live_context(resolved, request, base_url) -> dict:
 def panel_context(context) -> dict:
     request = context.get("request")
     resolved = resolve(request, with_choices=True) if request is not None else None
-    if resolved is None:
-        return {"state": "forbidden"}
-    organization, scope, query = resolved.organization, resolved.scope, resolved.query
     base_url = context.get("profile_base_url") or reverse("accounts:profile")
+    if resolved is None:
+        organization = getattr(request, "organization", None)
+        return {"state": "forbidden", "builder_url": builder_results_url(request, organization, base_url)}
+    organization, scope, query = resolved.organization, resolved.scope, resolved.query
     if not resolved.campaigns or not resolved.campaign_ids:
+        can_manage = public.can_manage_campaigns(request.user, organization, request=request)
         return {
             "state": "no_campaign",
-            "can_manage": public.can_manage_campaigns(request.user, organization, request=request),
+            "can_manage": can_manage,
             "campaigns_url": f"{base_url}?section=evaluation-campaigns",
+            "builder_url": builder_results_url(request, organization, base_url, can_manage),
         }
     if resolved.live:
         return _live_context(resolved, request, base_url)
