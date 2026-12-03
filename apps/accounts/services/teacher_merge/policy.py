@@ -300,6 +300,8 @@ _KEEP_EVIDENCE = (
     "verification.DocumentSeal.issued_by",
     "verification.DocumentSeal.revoked_by",
     "verification.DocumentSeal.subject_user",
+    # Kurs sertifikatı (2026-12-03) — QR möhürü ilə bağlı verilmiş rəsmi sənəd; möhürün subject_user-i kimi mənbədə qalır.
+    "courses.CourseCertificate.user",
 )
 
 _KEEP_STUDENT = (
