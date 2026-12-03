@@ -223,3 +223,30 @@
         display: inline;
     }
 }
+
+/* ── İdarəçi önbaxışı (sahib 2026-12-04) — formanın üstündə sarı zolaq ── */
+.svf-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ems-sp-3, 8px) var(--ems-sp-4, 10px);
+    margin-bottom: var(--ems-sp-4, 10px);
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
+    border: 1px solid var(--ems-warning-bd, #fde68a);
+    border-radius: var(--ems-r-lg, 10px);
+    background: var(--ems-warning-bg, #fffbeb);
+    color: var(--ems-neutral-800, #1e293b);
+}
+
+.svf-preview > i {
+    color: var(--ems-warning-600, #d97706);
+}
+
+.svf-preview > div {
+    flex: 1 1 240px;
+}
+
+.svf-preview__back {
+    font-weight: 600;
+    white-space: nowrap;
+}

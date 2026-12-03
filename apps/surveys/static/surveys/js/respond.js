@@ -181,6 +181,9 @@
 
     function onChange(form) {
         updateProgress(form);
+        if (form.hasAttribute("data-svr-preview")) {
+            return;  // önbaxış — nə server, nə sessionStorage qaralaması
+        }
         if (form.getAttribute("data-draft-url")) {
             saveServer(form);
         } else {
@@ -274,6 +277,12 @@
             recheck(field);
         });
         window.EMSDelegate.on("submit", "form[data-svr-form]", function (event, form) {
+            if (form.hasAttribute("data-svr-preview")) {
+                event.preventDefault();  // sahib 2026-12-04: önbaxışda heç nə göndərilmir
+                validate(form);
+                unlock(form);
+                return;
+            }
             var invalid = validate(form);
             if (invalid) {
                 event.preventDefault();
