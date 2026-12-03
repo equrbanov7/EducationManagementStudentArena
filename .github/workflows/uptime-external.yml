@@ -1,0 +1,124 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# Kənardan əlçatanlıq nəzarəti (sahib 2026-12-03)
+# ═══════════════════════════════════════════════════════════════════════════
+# 2026-12-03 ~15:00 universitet şəbəkə girişində (router/firewall) 80/443 port
+# ötürülməsi dayandı: server, nginx və app konteynerləri sağlam idi, daxildən
+# sayt açılırdı, amma internetdən «Connection refused». Serverin öz monitorinqi
+# (blackbox-exporter/alertmanager) içəridən yoxladığı üçün bunu görmədi.
+#
+# Bu iş GitHub-un ÖZ runner-ində (universitet şəbəkəsindən kənarda) hər ~5 dəqiqə
+# saytı açır:
+#   * 3 cəhdin hamısı alınmazsa → `sayt-elcatmaz` etiketli issue açılır (sahib
+#     təyin olunur → e-poçt bildirişi). Açıq issue varsa təkrar yazılmır.
+#   * sayt yenidən açılanda → issue-ya «bərpa olundu» + kəsinti müddəti yazılır,
+#     issue bağlanır (ikinci bildiriş).
+# Server-ə, prod-a heç nə toxunmur; self-hosted runner istifadə OLUNMUR.
+# Repo publikdir — issue mətnində IP, daxili ünvan və ya sirr yazılmır.
+# ═══════════════════════════════════════════════════════════════════════════
+
+name: 🌐 Kənardan əlçatanlıq
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime-external
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: 🌐 ems.wcu.edu.az kənardan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SITE_URL: https://ems.wcu.edu.az/ping/
+      SITE_NAME: ems.wcu.edu.az
+      LABEL: sayt-elcatmaz
+      ASSIGNEE: ${{ github.repository_owner }}
+      ATTEMPTS: "3"
+      PAUSE_SECONDS: "20"
+    steps:
+      - name: 🔎 Saytı yoxla və bildiriş ver
+        shell: bash
+        run: |
+          set -uo pipefail
+
+          code="000"
+          reason=""
+          for attempt in $(seq 1 "$ATTEMPTS"); do
+            err_file="$(mktemp)"
+            code="$(curl -sS -o /dev/null -w '%{http_code}' --connect-timeout 10 -m 20 "$SITE_URL" 2>"$err_file" || true)"
+            reason="$(head -c 200 "$err_file" | tr -d '\r' | sed -E 's/[0-9]{1,3}(\.[0-9]{1,3}){3}(:[0-9]+)?/<ip>/g')"
+            rm -f "$err_file"
+            echo "Cəhd $attempt: HTTP $code ${reason}"
+            if [[ "$code" =~ ^[23][0-9][0-9]$ ]]; then
+              break
+            fi
+            if [[ "$attempt" -lt "$ATTEMPTS" ]]; then
+              sleep "$PAUSE_SECONDS"
+            fi
+          done
+
+          now_baku="$(TZ=Asia/Baku date '+%d.%m.%Y %H:%M')"
+          open_issue="$(gh issue list --label "$LABEL" --state open --limit 1 --json number --jq '.[0].number // empty' 2>/dev/null || true)"
+
+          if [[ "$code" =~ ^[23][0-9][0-9]$ ]]; then
+            echo "✅ Sayt açılır (HTTP $code)."
+            echo "✅ $SITE_NAME kənardan açılır (HTTP $code), $now_baku" >> "$GITHUB_STEP_SUMMARY"
+            if [[ -n "$open_issue" ]]; then
+              created="$(gh issue view "$open_issue" --json createdAt --jq '.createdAt' 2>/dev/null || true)"
+              created_epoch="$(date -u -d "$created" +%s 2>/dev/null || true)"
+              duration=""
+              if [[ "$created_epoch" =~ ^[0-9]+$ ]]; then
+                duration=" Təxmini kəsinti müddəti: ~$(( ( $(date -u +%s) - created_epoch ) / 60 )) dəqiqə (ilk qeyddən bu yoxlamaya qədər)."
+              fi
+              gh issue comment "$open_issue" --body "✅ **Bərpa olundu** — $now_baku (Bakı vaxtı) sayt yenidən kənardan açılır (HTTP $code).$duration" || true
+              gh issue close "$open_issue" || true
+            fi
+            exit 0
+          fi
+
+          if [[ "$code" == "000" ]]; then
+            kind="bağlantı qurulmur (şəbəkə / router / firewall və ya server əlçatmazdır)"
+          else
+            kind="server xəta qaytarır (HTTP $code)"
+          fi
+          echo "❌ Sayt kənardan açılmır: $kind"
+          echo "❌ $SITE_NAME kənardan açılmır — $kind, $now_baku" >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ -n "$open_issue" ]]; then
+            echo "Açıq issue #$open_issue artıq var — təkrar bildiriş göndərilmir."
+            exit 0
+          fi
+
+          gh label create "$LABEL" --color B60205 --description "Sayt internetdən açılmır (avtomatik nəzarət)" >/dev/null 2>&1 || true
+          body_file="$(mktemp)"
+          {
+            echo "**$SITE_NAME internetdən açılmır** — ilk qeyd: $now_baku (Bakı vaxtı)."
+            echo
+            echo "- Nəticə: $kind"
+            echo "- Texniki səbəb: \`${reason:-HTTP $code}\`"
+            echo "- Yoxlama: universitet şəbəkəsindən KƏNARDA, $ATTEMPTS cəhd, aralarında $PAUSE_SECONDS san."
+            echo
+            echo "**İlk baxılacaqlar:**"
+            echo "1. Daxili şəbəkədən sayt açılırmı? Açılırsa, problem universitetin şəbəkə girişindədir (router/firewall-da 80/443 port ötürülməsi, provayder)."
+            echo "2. Daxildən də açılmırsa — \`gh workflow run prod-audit.yml --ref main\` ilə serverin vəziyyətinə baxın (yalnız oxuma)."
+            echo
+            echo "Sayt yenidən açılanda bu issue avtomatik bağlanacaq."
+          } > "$body_file"
+          if ! gh issue create --title "⚠️ $SITE_NAME internetdən açılmır ($now_baku)" --label "$LABEL" --assignee "$ASSIGNEE" --body-file "$body_file"; then
+            gh issue create --title "⚠️ $SITE_NAME internetdən açılmır ($now_baku)" --label "$LABEL" --body-file "$body_file"
+          fi
+          rm -f "$body_file"
+          # İş özü uğurlu bitir: bildiriş issue ilə gedir, hər 5 dəqiqədə «failed run» e-poçtu ilə spam olmasın.
+          exit 0
