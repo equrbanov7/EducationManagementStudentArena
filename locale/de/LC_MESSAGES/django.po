@@ -127290,3 +127290,224 @@ msgstr "Für Teilzeitstudierende genügt 1 Note für die Aktivitätspunktzahl"
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə tətbiq olunmur: bütün fənlərdə 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələr üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir."
 msgstr "Wenn aktiviert, gilt die Regel «mindestens 2 Noten» nicht für Teilzeitstudierende: In allen Fächern genügt 1 Note (1 Note 10 → 10). Für Vollzeitstudierende ändert sich die Regel nicht. Teilzeit — Studierende, deren Studienakte oder Gruppe die Studienform «Teilzeit» hat."
+
+msgctxt "surveys.breakdown"
+msgid "Bölgü"
+msgstr "Aufschlüsselung"
+
+msgctxt "surveys.breakdown"
+msgid "Fakültə üzrə bölgü"
+msgstr "Aufschlüsselung nach Fakultät"
+
+msgctxt "surveys.breakdown"
+msgid "Hər sualın altında nəticə seçilmiş «Bölgü» üzrə (standart — ixtisas və kurs) bölünür. Anonimlik həddindən (k) az cavablı xana «<k» kimi gizlidir."
+msgstr "Unter jeder Frage wird das Ergebnis nach der gewählten „Aufschlüsselung“ (Standard — Studiengang und Studienjahr) aufgeteilt. Eine Zelle mit weniger Antworten als der Anonymitätsschwelle (k) wird als „<k“ ausgeblendet."
+
+msgctxt "surveys.breakdown"
+msgid "Naməlum fakültə"
+msgstr "Unbekannte Fakultät"
+
+msgctxt "surveys.breakdown"
+msgid "Naməlum qrup"
+msgstr "Unbekannte Gruppe"
+
+msgctxt "surveys.breakdown"
+msgid "Qrup"
+msgstr "Gruppe"
+
+msgctxt "surveys.breakdown"
+msgid "Qrup üzrə bölgü"
+msgstr "Aufschlüsselung nach Gruppe"
+
+msgctxt "surveys.breakdown"
+msgid "İxtisas + kurs"
+msgstr "Studiengang + Studienjahr"
+
+msgctxt "surveys.builder"
+msgid "Cədvəl suallarında: «1) 5 · 2) 4 …» — meyarın nömrəsi və balı; «—» = «İstifadə etmirəm»."
+msgstr "Bei Tabellenfragen: „1) 5 · 2) 4 …“ — Nummer des Kriteriums und Punktzahl; „—“ = „Nutze ich nicht“."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "%(n)s cavabın sahibi müəyyən edilmir (möhür qoşulmazdan əvvəl verilib)."
+msgstr "Der Urheber von %(n)s Antworten lässt sich nicht bestimmen (vor dem Anbringen des Siegels abgegeben)."
+
+msgctxt "surveys.builder"
+msgid "Ad, soyad"
+msgstr "Vor- und Nachname"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Auditoriya: %(n)s"
+msgstr "Zielgruppe: %(n)s"
+
+msgctxt "surveys.builder"
+msgid "Bu bölmə yalnız sizin hesabınızda görünür. Digər istifadəçilər sorğunu anonim görür və bu bölmənin varlığından xəbərsizdir."
+msgstr "Dieser Bereich ist nur in Ihrem Konto sichtbar. Andere Nutzer sehen die Umfrage anonym und wissen nichts von der Existenz dieses Bereichs."
+
+msgctxt "surveys.builder"
+msgid "Bu sorğuda «Məxfi açar» qoşulmayıb — cavabların sahibi saxlanılmayıb, yalnız iştirakçı siyahısı görünür."
+msgstr "In dieser Umfrage ist kein „Vertraulicher Schlüssel“ angebracht — die Urheber der Antworten wurden nicht gespeichert, nur die Teilnehmerliste ist sichtbar."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Cavablar və sahibləri (%(n)s)"
+msgstr "Antworten und ihre Urheber (%(n)s)"
+
+msgctxt "surveys.builder"
+msgid "Cəmi"
+msgstr "Gesamt"
+
+msgctxt "surveys.builder"
+msgid "Gizlilik keçidi"
+msgstr "Datenschutzschalter"
+
+msgctxt "surveys.builder"
+msgid "Gün"
+msgstr "Tag"
+
+msgctxt "surveys.builder"
+msgid "Gündəlik iştirak"
+msgstr "Tägliche Teilnahme"
+
+msgctxt "surveys.builder"
+msgid "Hələ dolduran yoxdur."
+msgstr "Noch hat niemand teilgenommen."
+
+msgctxt "surveys.builder"
+msgid "Həmin gün dolduran"
+msgstr "An diesem Tag ausgefüllt"
+
+msgctxt "surveys.builder"
+msgid "Hər meyar: 1–5 bal"
+msgstr "Jedes Kriterium: 1–5 Punkte"
+
+msgctxt "surveys.builder"
+msgid "Hər meyar: 1–5 bal + «İstifadə etmirəm»"
+msgstr "Jedes Kriterium: 1–5 Punkte + „Nutze ich nicht“"
+
+msgctxt "surveys.builder"
+msgid "Meyar"
+msgstr "Kriterium"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Meyar %(n)s"
+msgstr "Kriterium %(n)s"
+
+msgctxt "surveys.builder"
+msgid "Meyarlar üzrə nəticə"
+msgstr "Ergebnis nach Kriterien"
+
+msgctxt "surveys.builder"
+msgid "Meyarlar — hər sətirdə bir (hər biri 1–5 bal ilə qiymətləndirilir)"
+msgstr "Kriterien — eines pro Zeile (jedes wird mit 1–5 Punkten bewertet)"
+
+msgctxt "surveys.builder"
+msgid "Meyarların sayı və sırası dəyişmir — yalnız yazı düzəlişi."
+msgstr "Anzahl und Reihenfolge der Kriterien ändern sich nicht — nur Textkorrekturen."
+
+msgctxt "surveys.builder"
+msgid "Məxfi açar (yalnız siz görürsünüz)"
+msgstr "Vertraulicher Schlüssel (nur für Sie sichtbar)"
+
+msgctxt "surveys.builder"
+msgid "Naməlum"
+msgstr "Unbekannt"
+
+msgctxt "surveys.builder"
+msgid "Qrup / ixtisas"
+msgstr "Gruppe / Studiengang"
+
+msgctxt "surveys.builder"
+msgid "Respondent"
+msgstr "Befragte(r)"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Sorğunu dolduranlar (%(n)s)"
+msgstr "Umfrageteilnehmer (%(n)s)"
+
+msgctxt "surveys.builder"
+msgid "Tarix"
+msgstr "Datum"
+
+msgctxt "surveys.builder"
+msgid "bu gün"
+msgstr "heute"
+
+msgctxt "surveys.builder"
+msgid "buferdə"
+msgstr "im Puffer (ausstehender Stapel)"
+
+msgctxt "surveys.builder"
+msgid "hamıya anonim görünür; «Nəticələr»də gizlilik keçidi ilə cavabı kimin verdiyini yalnız siz aça bilərsiniz."
+msgstr "für alle anonym sichtbar; in den „Ergebnissen“ können nur Sie mit dem Datenschutzschalter aufdecken, wer geantwortet hat."
+
+msgctxt "surveys.builder"
+msgid "k-dan az cavab — gizlidir"
+msgstr "weniger als k Antworten — verborgen"
+
+msgctxt "surveys.builder"
+msgid "«İstifadə etmirəm» variantı"
+msgstr "Option „Nutze ich nicht“"
+
+msgctxt "surveys.builder"
+msgid "Ümumi orta (bütün meyarlar)"
+msgstr "Gesamtdurchschnitt (alle Kriterien)"
+
+msgctxt "surveys.builder"
+msgid "İştirak oranı"
+msgstr "Teilnahmequote"
+
+msgctxt "surveys.builder"
+msgid "Şəxsi görünüş — yalnız siz"
+msgstr "Private Ansicht — nur Sie"
+
+msgctxt "surveys.choice"
+msgid "Cədvəl sualı (meyarlar × 1–5)"
+msgstr "Matrixfrage (Kriterien × 1–5)"
+
+msgctxt "surveys.export"
+msgid "Fakültə üzrə"
+msgstr "Nach Fakultät"
+
+msgctxt "surveys.export"
+msgid "Qrup üzrə"
+msgstr "Nach Gruppe"
+
+msgctxt "surveys.form"
+msgid "Hər meyar üzrə bir cavab seçin."
+msgstr "Wählen Sie für jedes Kriterium eine Antwort aus."
+
+msgctxt "surveys.respond"
+msgid "Cavabınız anonim göstərilir: nəticələrə baxan əməkdaşlar adınızı görmür, nəticələr yalnız ümumiləşdirilmiş şəkildə təhlil olunur. Fakültə, ixtisas, kurs və qrup məlumatınız profilinizdən avtomatik götürülür. Təhlükəsizlik məqsədilə istisna hallarda cavabın sahibi müəyyən edilə bilər."
+msgstr "Ihre Antwort wird anonym angezeigt: Mitarbeitende, die die Ergebnisse einsehen, sehen Ihren Namen nicht, die Ergebnisse werden nur zusammengefasst ausgewertet. Fakultät, Studiengang, Studienjahr und Gruppe werden automatisch aus Ihrem Profil übernommen. Aus Sicherheitsgründen kann in Ausnahmefällen die Person hinter einer Antwort festgestellt werden."
+
+msgctxt "surveys.respond"
+msgid "Cavablarınız məxfidir: nəticələrə baxan əməkdaşlar adınızı görmür, nəticələr yalnız ümumiləşdirilmiş şəkildə göstərilir. Fakültə, ixtisas, kurs və qrup məlumatınız profilinizdən avtomatik götürülür. Təhlükəsizlik məqsədilə cavabın sahibi yalnız sistem rəhbərliyi üçün müəyyən edilə bilər."
+msgstr "Ihre Antworten sind vertraulich: Mitarbeitende, die die Ergebnisse einsehen, sehen Ihren Namen nicht; die Ergebnisse werden nur zusammengefasst angezeigt. Fakultät, Studiengang, Studienjahr und Gruppe werden automatisch aus Ihrem Profil übernommen. Aus Sicherheitsgründen kann der Urheber einer Antwort nur von der Systemleitung ermittelt werden."
+
+msgctxt "surveys.respond"
+msgid "Hər meyar üzrə bir cavab seçin."
+msgstr "Wählen Sie für jedes Kriterium eine Antwort aus."
+
+msgctxt "surveys.respond"
+msgid "Məxfi sorğu"
+msgstr "Vertrauliche Umfrage"
+
+msgctxt "surveys.respond"
+msgid "Qiymətləndirmə meyarı"
+msgstr "Bewertungskriterium"
+
+msgctxt "surveys.respond"
+msgid "İstifadə etmirəm"
+msgstr "Nutze ich nicht"
+
+msgctxt "surveys.respond"
+msgid "ən aşağı"
+msgstr "niedrigste"
+
+msgctxt "surveys.respond"
+msgid "ən yüksək"
+msgstr "höchste"

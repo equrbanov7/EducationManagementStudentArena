@@ -32,7 +32,9 @@ class QuestionEditorTest(TestCase):
 
     def test_every_generic_kind_is_stored_with_options(self):
         rows = {q.kind: q for q in questions_of(self.survey)}
-        self.assertEqual(set(rows), {k for k in QuestionKind.values if k != QuestionKind.SCALE10})
+        # Cədvəl sualı (2026-12-03) öz test faylındadır (test_satisfaction_survey_2026_12_03).
+        expected = {k for k in QuestionKind.values if k not in (QuestionKind.SCALE10, QuestionKind.MATRIX)}
+        self.assertEqual(set(rows), expected)
         choices = rows[QuestionKind.SINGLE].options["choices"]
         self.assertEqual([c["label"] for c in choices], ["Mərkəzi", "Fakültə", "Onlayn"])
         self.assertEqual(len({c["key"] for c in choices}), 3)

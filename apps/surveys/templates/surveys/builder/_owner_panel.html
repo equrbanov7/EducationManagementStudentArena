@@ -1,0 +1,84 @@
+{% load i18n %}
+{% comment %}Sahib 2026-12-03: YALNIZ sahib hesabına render olunur (``survey_identity.owner_panel`` FAIL-CLOSED) —
+başqalarında bu blok, keçid və parametr heç yaranmır. İştirakçı adları + «Gizlilik keçidi»: açıq olanda hər cavabın sahibi.
+Keçid tam səhifə GET-dir (`?sv_reveal=1`).{% endcomment %}
+<section class="svb-card svb-owner" id="svb-owner" aria-labelledby="svb-owner-title" data-svb-owner>
+    <header class="svb-owner__head">
+        <div>
+            <h3 id="svb-owner-title" class="svb-card__title"><i class="fas fa-user-lock" aria-hidden="true"></i> {% trans "Şəxsi görünüş — yalnız siz" context "surveys.builder" %}</h3>
+            <p class="svc-note">{% trans "Bu bölmə yalnız sizin hesabınızda görünür. Digər istifadəçilər sorğunu anonim görür və bu bölmənin varlığından xəbərsizdir." context "surveys.builder" %}</p>
+        </div>
+        {% if own.can_reveal %}
+        <a class="svb-switch{% if own.reveal %} is-on{% endif %}" href="{{ own.toggle_url }}" role="switch" aria-checked="{% if own.reveal %}true{% else %}false{% endif %}" data-force-navigation="true">
+            <span class="svb-switch__track" aria-hidden="true"><span class="svb-switch__thumb"></span></span>
+            <span class="svb-switch__label"><i class="fas {% if own.reveal %}fa-eye{% else %}fa-eye-slash{% endif %}" aria-hidden="true"></i> {% trans "Gizlilik keçidi" context "surveys.builder" %}</span>
+        </a>
+        {% else %}
+        <p class="svc-note svb-owner__hint"><i class="fas fa-circle-info" aria-hidden="true"></i> {% trans "Bu sorğuda «Məxfi açar» qoşulmayıb — cavabların sahibi saxlanılmayıb, yalnız iştirakçı siyahısı görünür." context "surveys.builder" %}</p>
+        {% endif %}
+    </header>
+
+    {% if own.reveal %}
+    {% with rv=own.revealed %}
+    <details class="svb-bd__details" open data-svb-revealed>
+        <summary class="svb-bd__summary">{% blocktrans trimmed with n=rv.rows|length context "surveys.builder" %}Cavablar və sahibləri ({{ n }}){% endblocktrans %}</summary>
+        <p class="svc-note">{% trans "Cədvəl suallarında: «1) 5 · 2) 4 …» — meyarın nömrəsi və balı; «—» = «İstifadə etmirəm»." context "surveys.builder" %}</p>
+        {% if rv.unknown %}<p class="svc-note">{% blocktrans trimmed with n=rv.unknown context "surveys.builder" %}{{ n }} cavabın sahibi müəyyən edilmir (möhür qoşulmazdan əvvəl verilib).{% endblocktrans %}</p>{% endif %}
+        <div class="svb-tablewrap svb-owner__scroll">
+            <table class="svb-table svb-owner__table">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans "Respondent" context "surveys.builder" %}</th>
+                        <th scope="col">{% trans "Qrup / ixtisas" context "surveys.builder" %}</th>
+                        {% for question in rv.questions %}<th scope="col" title="{{ question.display_text }}">{{ forloop.counter }}. {{ question.display_text|truncatechars:60 }}</th>{% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rv.rows %}
+                    <tr>
+                        <th scope="row">{% if row.known %}{{ row.name }}<br><span class="svc-note">{{ row.username }}</span>{% else %}<span class="svc-note">{% trans "Naməlum" context "surveys.builder" %}</span>{% endif %}{% if row.pending %} <span class="svc-chip svc-chip--muted">{% trans "buferdə" context "surveys.builder" %}</span>{% endif %}</th>
+                        <td>{{ row.place.group|default:"—" }}{% if row.place.program %}<br><span class="svc-note">{{ row.place.program }}{% if row.place.course %} · {{ row.place.course }}{% endif %}</span>{% endif %}</td>
+                        {% for value in row.answers %}<td>{{ value|default:"—" }}</td>{% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </details>
+    {% endwith %}
+    {% endif %}
+
+    <details class="svb-bd__details"{% if not own.reveal %} open{% endif %} data-svb-participants>
+        <summary class="svb-bd__summary">{% blocktrans trimmed with n=own.count context "surveys.builder" %}Sorğunu dolduranlar ({{ n }}){% endblocktrans %}</summary>
+        {% if own.participants %}
+        <div class="svb-tablewrap svb-owner__scroll">
+            <table class="svb-table">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">{% trans "Ad, soyad" context "surveys.builder" %}</th>
+                        <th scope="col">{% trans "Fakültə" context "surveys.breakdown" %}</th>
+                        <th scope="col">{% trans "İxtisas" context "surveys.breakdown" %}</th>
+                        <th scope="col">{% trans "Kurs" context "surveys.breakdown" %}</th>
+                        <th scope="col">{% trans "Qrup" context "surveys.breakdown" %}</th>
+                        <th scope="col">{% trans "Tarix" context "surveys.builder" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for person in own.participants %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <th scope="row">{{ person.name }}<br><span class="svc-note">{{ person.username }}</span></th>
+                        <td>{{ person.faculty|default:"—" }}</td>
+                        <td>{{ person.program|default:"—" }}</td>
+                        <td>{{ person.course|default:"—" }}</td>
+                        <td>{{ person.group|default:"—" }}</td>
+                        <td>{{ person.day|date:"d.m.Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}<p class="svc-note">{% trans "Hələ dolduran yoxdur." context "surveys.builder" %}</p>{% endif %}
+    </details>
+</section>

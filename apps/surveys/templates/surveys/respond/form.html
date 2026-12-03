@@ -12,6 +12,7 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
 {% block extraCss %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'surveys/css/respond_form.css' %}?v=20261202-1">
 <link rel="stylesheet" href="{% static 'surveys/css/respond_controls.css' %}?v=20261202-1">
+<link rel="stylesheet" href="{% static 'surveys/css/respond_matrix.css' %}?v=20261203-1">
 {% endblock %}
 
 {% block survey_content %}
@@ -26,7 +27,9 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
         <div class="svf-hero__heading">
             <h1 class="svf-hero__title">{{ survey.title }}</h1>
             <ul class="svf-chips" aria-label="{% trans 'Sorğu haqqında' context 'surveys.respond' %}">
-                {% if survey.anonymous %}
+                {% if survey.anonymous and survey.confidential %}
+                <li class="svf-chip svf-chip--anon"><i class="fas fa-user-secret" aria-hidden="true"></i> {% trans "Anonim sorğu" context "surveys.respond" %}</li>
+                {% elif survey.anonymous %}
                 <li class="svf-chip svf-chip--anon"><i class="fas fa-user-secret" aria-hidden="true"></i> {% trans "Anonim sorğu" context "surveys.respond" %}</li>
                 {% else %}
                 <li class="svf-chip"><i class="fas fa-id-card" aria-hidden="true"></i> {% trans "Adla sorğu" context "surveys.respond" %}</li>
@@ -44,7 +47,9 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
         </div>
     </div>
     {% if survey.description %}<p class="svf-hero__lead">{{ survey.description|linebreaksbr }}</p>{% endif %}
-    {% if survey.anonymous %}
+    {% if survey.anonymous and survey.confidential %}
+    <p class="svf-note svf-note--anon"><i class="fas fa-shield-halved" aria-hidden="true"></i> <span>{% trans "Cavabınız anonim göstərilir: nəticələrə baxan əməkdaşlar adınızı görmür, nəticələr yalnız ümumiləşdirilmiş şəkildə təhlil olunur. Fakültə, ixtisas, kurs və qrup məlumatınız profilinizdən avtomatik götürülür. Təhlükəsizlik məqsədilə istisna hallarda cavabın sahibi müəyyən edilə bilər." context "surveys.respond" %}</span></p>
+    {% elif survey.anonymous %}
     <p class="svf-note svf-note--anon"><i class="fas fa-shield-halved" aria-hidden="true"></i> <span>{% trans "Cavabınız adınızla saxlanılmır: yalnız «doldurdu» qeydi qalır, nəticələr ən azı k cavab yığılanda və sorğu bağlandıqdan sonra ümumiləşdirilmiş şəkildə görünür. Yarımçıq cavablar yalnız bu brauzer tabında saxlanılır." context "surveys.respond" %}</span></p>
     {% else %}
     <p class="svf-note"><i class="fas fa-circle-info" aria-hidden="true"></i> <span>{% trans "Bu sorğu anonim deyil — cavablarınızı adınızla sorğunun idarəçiləri görür. Yarımçıq cavablar avtomatik saxlanılır." context "surveys.respond" %}</span></p>
@@ -70,7 +75,7 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
       data-draft-url="{{ draft_url }}" data-storage-key="{% if survey.anonymous %}{{ storage_key }}{% endif %}"
       data-total="{{ total }}" data-label-progress="{% trans '__N__ / __T__ cavablanıb' context 'surveys.respond' %}"
       data-label-saved="{% trans 'Yadda saxlanıldı' context 'surveys.respond' %}" data-label-local="{% trans 'Bu tabda saxlanıldı' context 'surveys.respond' %}"
-      data-label-required="{% trans 'Bu sual məcburidir.' context 'surveys.respond' %}" data-label-min="{% trans 'Ən azı __N__ seçim edin.' context 'surveys.respond' %}" data-label-max="{% trans 'Ən çoxu __N__ seçim edə bilərsiniz.' context 'surveys.respond' %}">
+      data-label-required="{% trans 'Bu sual məcburidir.' context 'surveys.respond' %}" data-label-matrix="{% trans 'Hər meyar üzrə bir cavab seçin.' context 'surveys.respond' %}" data-label-min="{% trans 'Ən azı __N__ seçim edin.' context 'surveys.respond' %}" data-label-max="{% trans 'Ən çoxu __N__ seçim edə bilərsiniz.' context 'surveys.respond' %}">
     {% csrf_token %}
     {% if required_total %}<p class="svf-legend"><span class="svf-q__req" aria-hidden="true">*</span> {% trans "işarəli suallar məcburidir" context "surveys.respond" %}</p>{% endif %}
     {% for section in sections %}
@@ -88,7 +93,7 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
     <div class="svf-submit">
         <p class="svf-submit__note"><i class="fas fa-lock" aria-hidden="true"></i> {% trans "Göndərdikdən sonra cavabı dəyişmək mümkün deyil." context "surveys.respond" %}</p>
         <button type="submit" class="svf-submit__btn" data-svy-submit>
-            <i class="fas fa-paper-plane" aria-hidden="true"></i> {% if survey.anonymous %}{% trans "Anonim göndər" context "surveys.respond" %}{% else %}{% trans "Göndər" context "surveys.respond" %}{% endif %}
+            <i class="fas fa-paper-plane" aria-hidden="true"></i> {% if survey.anonymous and not survey.confidential %}{% trans "Anonim göndər" context "surveys.respond" %}{% else %}{% trans "Göndər" context "surveys.respond" %}{% endif %}
         </button>
     </div>
 </form>
@@ -96,5 +101,5 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
 {% endblock %}
 
 {% block extraJs %}{{ block.super }}
-<script src="{% static 'surveys/js/respond.js' %}?v=20261202-1" defer></script>
+<script src="{% static 'surveys/js/respond.js' %}?v=20261203-1" defer></script>
 {% endblock %}

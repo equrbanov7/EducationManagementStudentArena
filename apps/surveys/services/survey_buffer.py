@@ -94,14 +94,15 @@ def _existing_refs(items) -> list:
     """Buferdə gözləyərkən silinmiş ixtisas / fakültəyə istinad FK xətası ilə flush-u əbədi sındırmasın
     (L8 ilə eyni ruh) — mövcud olmayan istinad boşaldılır, cavabın özü qalır."""
     known = {}
-    for field in ("program", "faculty"):
+    fields = ("program", "faculty", "group")
+    for field in fields:
         ids = {profile.get(f"{field}_id") for _rows, profile in items} - {None}
         model = SurveySubmission._meta.get_field(field).related_model
         known[field] = set(model.objects.filter(pk__in=ids).values_list("pk", flat=True)) if ids else set()
     result = []
     for rows, profile in items:
         profile = dict(profile)
-        for field in ("program", "faculty"):
+        for field in fields:
             if profile.get(f"{field}_id") not in known[field]:
                 profile[f"{field}_id"] = None
         result.append((rows, profile))

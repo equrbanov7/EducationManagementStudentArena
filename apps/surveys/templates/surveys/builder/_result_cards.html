@@ -17,7 +17,7 @@ rejimdə eyni şablon. ``results`` = ``question_results(...)`` nəticəsi.{% end
     {% if card.texts_more %}<p class="svc-note">{% if results.live %}{% blocktrans trimmed with n=card.texts_more context "surveys.builder" %}və daha {{ n }} cavab (sorğu bağlandıqdan sonra CSV ixracında){% endblocktrans %}{% else %}{% blocktrans trimmed with n=card.texts_more context "surveys.builder" %}və daha {{ n }} cavab (CSV ixracında){% endblocktrans %}{% endif %}</p>{% endif %}
     {% else %}<p class="svc-note">{% trans "Açıq cavab yoxdur." context "surveys.builder" %}</p>{% endif %}
     {% else %}
-    {% if card.avg is not None %}<p class="svb-result__kpi">{% trans "Orta" context "surveys.builder" %}: <strong>{{ card.avg }}</strong>{% if card.nps %} · NPS: <strong>{{ card.nps.score }}</strong> <span class="svc-note">({% trans "tərəfdar" context "surveys.builder" %} {{ card.nps.promoters }}%, {% trans "neytral" context "surveys.builder" %} {{ card.nps.passives }}%, {% trans "tənqidçi" context "surveys.builder" %} {{ card.nps.detractors }}%)</span>{% endif %}</p>{% endif %}
+    {% if card.avg is not None %}<p class="svb-result__kpi">{% if card.matrix %}{% trans "Ümumi orta (bütün meyarlar)" context "surveys.builder" %}{% else %}{% trans "Orta" context "surveys.builder" %}{% endif %}: <strong>{{ card.avg }}</strong>{% if card.nps %} · NPS: <strong>{{ card.nps.score }}</strong> <span class="svc-note">({% trans "tərəfdar" context "surveys.builder" %} {{ card.nps.promoters }}%, {% trans "neytral" context "surveys.builder" %} {{ card.nps.passives }}%, {% trans "tənqidçi" context "surveys.builder" %} {{ card.nps.detractors }}%)</span>{% endif %}</p>{% endif %}
     <ul class="svb-bars">
         {% for bucket in card.buckets %}
         <li class="svb-bars__row">
@@ -27,12 +27,41 @@ rejimdə eyni şablon. ``results`` = ``question_results(...)`` nəticəsi.{% end
         </li>
         {% endfor %}
     </ul>
-    {% if card.by_program %}
+    {% if card.matrix %}
+    {% comment %}Sahib 2026-12-03: cədvəl sualı — hər meyar üzrə orta, 1–5 paylanması və «İstifadə etmirəm» payı.{% endcomment %}
+    <div class="svb-tablewrap">
+        <table class="svb-table svb-matrix" data-svb-matrix-result>
+            <caption class="svc-sr">{% trans "Meyarlar üzrə nəticə" context "surveys.builder" %}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "Meyar" context "surveys.builder" %}</th>
+                    <th scope="col">{% trans "Orta" context "surveys.builder" %}</th>
+                    {% for score in card.matrix_scale %}<th scope="col">{{ score }}</th>{% endfor %}
+                    {% if card.matrix_na %}<th scope="col">{% trans "İstifadə etmirəm" context "surveys.respond" %}</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in card.matrix %}
+                <tr{% if item.hidden %} class="is-suppressed"{% endif %}>
+                    <th scope="row">{{ item.label }}</th>
+                    {% if item.hidden %}
+                    <td colspan="{% if card.matrix_na %}7{% else %}6{% endif %}" class="svb-bd__hidden">{% trans "k-dan az cavab — gizlidir" context "surveys.builder" %}</td>
+                    {% else %}
+                    <td class="svb-matrix__avg">{% if item.avg is not None %}<strong>{{ item.avg }}</strong>{% else %}—{% endif %}</td>
+                    {% for cell in item.cells %}<td>{{ cell.pct }}%</td>{% endfor %}
+                    {% if card.matrix_na %}<td class="svc-note">{{ item.na_pct }}%</td>{% endif %}
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+    {% if card.breakdowns %}
     <div class="svb-bd__group">
-        {% trans "İxtisas üzrə bölgü" context "surveys.breakdown" as svb_bd_program %}{% trans "İxtisas" context "surveys.breakdown" as svb_bd_program_head %}
-        {% include "surveys/builder/_breakdown_table.html" with table=card.by_program title=svb_bd_program head=svb_bd_program_head %}
-        {% trans "Kurs üzrə bölgü" context "surveys.breakdown" as svb_bd_year %}{% trans "Kurs" context "surveys.breakdown" as svb_bd_year_head %}
-        {% include "surveys/builder/_breakdown_table.html" with table=card.by_course_year title=svb_bd_year head=svb_bd_year_head %}
+        {% for table in card.breakdowns %}
+        {% include "surveys/builder/_breakdown_table.html" with table=table title=table.title head=table.head %}
+        {% endfor %}
     </div>
     {% endif %}
     {% endif %}

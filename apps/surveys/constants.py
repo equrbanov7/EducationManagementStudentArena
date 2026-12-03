@@ -33,6 +33,9 @@ class QuestionKind(models.TextChoices):
     NPS = "nps", pgettext_lazy(_CTX, "Reytinq / NPS (0–10)")
     YESNO = "yesno", pgettext_lazy(_CTX, "Bəli / Xeyr")
     SHORT_TEXT = "short_text", pgettext_lazy(_CTX, "Qısa mətn")
+    #: Sahib 2026-12-03 (Məmnuniyyət sorğusu): BİR sualın altında bir neçə meyar — hər meyar 1–5
+    #: (+ istəyə görə «İstifadə etmirəm»). Cavab ``choices`` = ``["<sətir açarı>=<1..5|na>", …]``.
+    MATRIX = "matrix", pgettext_lazy(_CTX, "Cədvəl sualı (meyarlar × 1–5)")
 
 
 class CampaignStatus(models.TextChoices):
@@ -131,6 +134,7 @@ class SurveyStatus(models.TextChoices):
 TEACHER_EVAL_KINDS = (QuestionKind.LIKERT5, QuestionKind.SCALE10, QuestionKind.TEXT)
 GENERIC_KINDS = (
     QuestionKind.LIKERT5,
+    QuestionKind.MATRIX,
     QuestionKind.SINGLE,
     QuestionKind.MULTI,
     QuestionKind.NPS,
@@ -149,6 +153,10 @@ NUMBER_RANGES = {
 }
 
 SHORT_TEXT_MAX_LENGTH = 300
+#: Cədvəl sualı (``QuestionKind.MATRIX``): bal şkalası, «İstifadə etmirəm» açarı, sətir həddi.
+MATRIX_SCALE = (1, 5)
+MATRIX_NA = "na"
+MATRIX_MAX_ROWS = 20
 QUESTION_TEXT_MAX_LENGTH = 1000
 HELP_TEXT_MAX_LENGTH = 300
 OPTION_MAX_LENGTH = 200
@@ -170,4 +178,9 @@ SESSION_SURVEY_DEFER_KEY = "survey_gate_generic_defer"
 SESSION_SURVEY_SKIP_KEY = "survey_gate_generic_skip"
 
 EVENT_SURVEY_OPENED = "survey_opened"
+
+#: Məxfi sorğunun (``Survey.confidential``) cavab verənini AÇA bilən YEGANƏ hesab(lar) — sahib
+#: 2026-12-03: «tək məndə olacaq». Rol / ``*`` icazəsi / superadmin BƏS DEYİL — yalnız bu istifadəçi
+#: adı (``settings.SURVEY_IDENTITY_OWNER_USERNAMES`` ilə əvəzlənə bilər). Bax ``services/survey_seal.py``.
+IDENTITY_OWNER_USERNAMES = ("elvin.qurbanov.2024",)
 AUDIT_SURVEY_RESOURCE = "surveys.survey"

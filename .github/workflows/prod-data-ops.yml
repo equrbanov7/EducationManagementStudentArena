@@ -588,6 +588,7 @@ on:
           - apply_org_structure
           - seed_staff_roster
           - surveys_shuffle_responses
+          - surveys_seed_satisfaction
           - superadmin_role_count
           - recompute_syllabus_completion
           - syllabus_auto_approve_pending
@@ -1278,6 +1279,10 @@ jobs:
               ;;
             surveys_shuffle_responses)
               # Audit 2026-09-28 SV-3: köhnə sorğu cavablarının qəbzlə fiziki sıra əlaqəsini qırır.
+              args=(--org "$ORG")
+              ;;
+            surveys_seed_satisfaction)
+              # Sahib 2026-12-03: «Tələbə məmnuniyyəti sorğusu» QARALAMA kimi (idempotent, mövcuddursa toxunmur).
               args=(--org "$ORG")
               ;;
             superadmin_role_count)

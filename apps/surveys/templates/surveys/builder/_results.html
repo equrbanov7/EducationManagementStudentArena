@@ -38,6 +38,8 @@ iştirak ixtisas / kurs üzrə və Excel ixracı («Ümumi» / «Ətraflı»). C
     {% if res.participation_by %}{% include "surveys/builder/_participation_by.html" with by=res.participation_by %}{% endif %}
 </section>
 {% endwith %}
+{% if res.daily.rows %}{% include "surveys/builder/_daily.html" with daily=res.daily %}{% endif %}
+{% if res.owner %}{% include "surveys/builder/_owner_panel.html" with own=res.owner %}{% endif %}
 
 {% if res.state == "locked" %}
 <div class="svb-notice" role="note" data-svb-results-locked>

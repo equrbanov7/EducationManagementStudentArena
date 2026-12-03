@@ -44,7 +44,11 @@ XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 def _dimension_title(dimension) -> str:
-    return pgettext(CTX, "İxtisas üzrə") if dimension == "program" else pgettext(CTX, "Kurs üzrə")
+    return {
+        "faculty": pgettext(CTX, "Fakültə üzrə"),
+        "program": pgettext(CTX, "İxtisas üzrə"),
+        "group": pgettext(CTX, "Qrup üzrə"),
+    }.get(dimension, pgettext(CTX, "Kurs üzrə"))
 
 
 def _filter_text(survey, filters) -> str:
@@ -89,6 +93,25 @@ def _hidden_message() -> list:
     return [[pgettext(CTX, "Cavab sayı k-həddindən azdır (və ya filtr kiçik qrup yaradır) — nəticələr gizlidir.")]]
 
 
+def _matrix_rows(card, text, anonymous, answered) -> list:
+    """Cədvəl sualı (sahib 2026-12-03): hər meyar ayrıca sətir — orta və «İstifadə etmirəm» payı."""
+    rows = []
+    for item in card.get("matrix") or []:
+        label = f"{text} → {item['label']}"
+        if item["hidden"]:
+            rows.append([label, pgettext(CTX, "gizli (k-dan az cavab)")] + ([] if anonymous else [""]) + ["", answered])
+            continue
+        spread = ", ".join(f"{cell['score']}: {cell['pct']}%" for cell in item["cells"])
+        if card.get("matrix_na") and item["na_pct"] is not None:
+            spread += f"; {pgettext('surveys.respond', 'İstifadə etmirəm')}: {item['na_pct']}%"
+        rows.append(
+            [label, spread, ""]
+            + ([] if anonymous else [item["scored"]])
+            + [item["avg"] if item["avg"] is not None else "", answered]
+        )
+    return rows
+
+
 def _result_table(results, anonymous) -> dict:
     header = [pgettext(CTX, "Sual"), pgettext(CTX, "Variant"), pgettext(CTX, "Faiz (%)")]
     header += [] if anonymous else [pgettext(CTX, "Say")]
@@ -107,6 +130,7 @@ def _result_table(results, anonymous) -> dict:
             rows.append(row + [card.get("avg") if card.get("avg") is not None else "", answered])
         if card.get("nps"):
             rows.append([text, "NPS", card["nps"]["score"]] + ([] if anonymous else [""]) + ["", answered])
+        rows.extend(_matrix_rows(card, text, anonymous, answered))
     return {
         "title": pgettext(CTX, "Nəticələr"),
         "header": header,
@@ -185,7 +209,7 @@ def build_tables(survey, filters, mode) -> list:
     tables = [_info_table(survey, results, filters, mode)]
     if mode == "detail":
         attach_breakdowns(survey, results, filters)
-        tables.extend(_detail_table(results, dimension) for dimension in DIMENSIONS)
+        tables.extend(_detail_table(results, dimension) for dimension in (tuple(filters.by) or DIMENSIONS))
         return tables
     tables.append(_result_table(results, survey.anonymous))
     if not results["suppressed"]:

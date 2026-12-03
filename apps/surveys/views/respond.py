@@ -23,7 +23,15 @@ from django.views.decorators.http import require_http_methods, require_POST
 from ..constants import SHORT_TEXT_MAX_LENGTH, TEXT_MAX_LENGTH, QuestionKind
 from ..defaults import TEXT_PRIVACY_HINT
 from ..services import survey_gate
-from ..services.answers import choice_keys, field_name, validate_answers
+from ..services.answers import (
+    choice_keys,
+    field_name,
+    matrix_allows_na,
+    matrix_rows,
+    matrix_values,
+    row_field_name,
+    validate_answers,
+)
 from ..services.survey_respond import (
     AlreadyAnswered,
     RespondError,
@@ -89,6 +97,20 @@ def _row(question, value, error):
         row["min"], row["max"] = options.get("min"), options.get("max")
     elif question.kind == QuestionKind.YESNO:
         row["choices"] = [("1", pgettext(_CTX, "Bəli")), ("0", pgettext(_CTX, "Xeyr"))]
+    elif question.kind == QuestionKind.MATRIX:
+        # Sahib 2026-12-03: meyarlar cədvəli — hər sətir öz radio qrupudur (1–5 + «İstifadə etmirəm»).
+        picked = value if isinstance(value, dict) else {}
+        row["scale"] = [str(score) for score in matrix_values(question) if score != "na"]
+        row["na"] = matrix_allows_na(question)
+        row["matrix"] = [
+            {
+                "key": item["key"],
+                "label": item.get("label", ""),
+                "name": row_field_name(question, item["key"]),
+                "value": picked.get(item["key"], ""),
+            }
+            for item in matrix_rows(question)
+        ]
     row["maxlength"] = SHORT_TEXT_MAX_LENGTH if question.kind == QuestionKind.SHORT_TEXT else TEXT_MAX_LENGTH
     return row
 
@@ -109,7 +131,8 @@ def _sections(survey, questions, values=None, errors=None):
                     "rows": [],
                 }
             )
-        value = values.get(question.code, [] if question.kind == QuestionKind.MULTI else "")
+        empty = [] if question.kind == QuestionKind.MULTI else ({} if question.kind == QuestionKind.MATRIX else "")
+        value = values.get(question.code, empty)
         sections[index[key]]["rows"].append(_row(question, value, errors.get(question.code, "")))
     return sections
 
@@ -117,6 +140,14 @@ def _sections(survey, questions, values=None, errors=None):
 def _draft_to_values(questions, draft) -> dict:
     values = {}
     for question in questions:
+        if question.kind == QuestionKind.MATRIX:
+            allowed = matrix_values(question)
+            values[question.code] = {
+                item["key"]: draft.get(row_field_name(question, item["key"]))
+                for item in matrix_rows(question)
+                if draft.get(row_field_name(question, item["key"])) in allowed
+            }
+            continue
         raw = draft.get(field_name(question))
         if question.kind == QuestionKind.MULTI:
             keys = choice_keys(question)

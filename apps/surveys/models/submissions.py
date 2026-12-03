@@ -74,6 +74,13 @@ class SurveySubmission(models.Model):
     faculty = models.ForeignKey(
         "organizations.OrgUnit", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
+    #: Sahib 2026-12-03: tələbənin akademik qrupu (snapshot) — qrup üzrə filtr / bölgü üçün (k-həddi ilə).
+    group = models.ForeignKey(
+        "organizations.OrgUnit", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    #: Məxfi sorğunun respondent möhürü (Fernet, ``survey_seal``) — açarı olmadan oxunmur; adi
+    #: anonim / şəxsli sorğuda BOŞDUR.
+    sealed = models.TextField(blank=True, default="")
 
     class Meta:
         verbose_name = pgettext_lazy(_CTX, "sorğu cavabı (forma)")
