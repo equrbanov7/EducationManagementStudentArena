@@ -32,6 +32,12 @@
         if (window.console && window.console.warn) { window.console.warn(text); }
     }
 
+    function isEmptyFormData(body) {
+        if (typeof window.FormData === "undefined" || !(body instanceof window.FormData)) return false;
+        if (typeof body.keys !== "function") return false;
+        return body.keys().next().done === true;
+    }
+
     function retryWithFreshToken(url, options) {
         var session = window.EMSSession;
         if (!session || typeof session.refreshToken !== "function") return null;
@@ -58,6 +64,12 @@
         if (options.data !== undefined && body === undefined) {
             headers["Content-Type"] = headers["Content-Type"] || "application/json";
             body = JSON.stringify(options.data);
+        }
+        if (isEmptyFormData(body)) {
+            // Boş FormData brauzerdə sahəsiz `multipart/form-data` gövdəsi olur; prod-un Daphne/Twisted qatı onu
+            // Django-ya çatmadan «400 Bad Request» ilə rədd edir (sahib 2026-12-03: nəzarət otağında «Bərpa et»).
+            // Gövdəsiz POST eyni mənanı verir (request.POST boşdur) və hər serverdə keçir.
+            body = undefined;
         }
         if (UNSAFE_METHOD.test(method) && !headers["X-CSRFToken"]) {
             headers["X-CSRFToken"] = EMSCore.getCsrfToken() || "";

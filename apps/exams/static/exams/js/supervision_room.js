@@ -301,7 +301,10 @@
         var body = new FormData();
         if (kind === "resume") {
             var extra = document.getElementById("svr-resume-extra");
-            if (extra && extra.checked && !row.manual_lock) body.append("grant_extra_chance", "1");
+            // Sahib 2026-12-03 («yazılı imtahanda bərpa et işləmir»): sahə HƏMİŞƏ göndərilir. Əvvəl yalnız «əlavə şans»
+            // seçiləndə əlavə olunurdu — əl ilə dayandırmada (və seçilməmiş avtomatik kilid bərpasında) gövdə BOŞ
+            // multipart idi və prod-un Daphne/Twisted qatı onu Django-ya çatmadan «400 Bad Request» ilə rədd edirdi.
+            body.append("grant_extra_chance", extra && extra.checked && !row.manual_lock ? "1" : "0");
         } else {
             var reason = document.getElementById("svr-pause-reason");
             body.append("reason", reason ? reason.value : "");

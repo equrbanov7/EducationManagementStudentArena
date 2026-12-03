@@ -203,7 +203,7 @@ JS Django şablonundan keçmir, ona görə data-atributla ötürülür).{% endco
          Section script-lərindən ƏVVƏL yüklənməlidir ki, global mövcud olsun. -->
     {# Faza 6.3: EMSCore (getCookie/fetchJSON) — bütün custom JS-dən əvvəl. #}
     <script src="{% static 'js/core/csrf.js' %}?v=20260702-1"></script>
-    <script src="{% static 'js/core/http.js' %}?v=20261202-keep"></script>
+    <script src="{% static 'js/core/http.js' %}?v=20261203-emptyfd"></script>
     {# Sessiya pingi + təzə CSRF tokeni + «sessiya başa çatdı» pəncərəsi (sahib 2026-10-27) — yalnız daxil olmuşa #}
     {% include "partials/_session_keepalive.html" %}
     <script src="{% static 'js/ems_ajax_init.js' %}?v=20260905-earlyq"></script>
