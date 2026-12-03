@@ -15,6 +15,16 @@
         {% nav_icon "notebook-text" "sidebar-menu-icon" %}
         <span class="sidebar-menu-text">{% trans "Elektron jurnal" context "profile.sidebar" %}</span>
     </a>
+    {% if role_capabilities.can_open_staff_journals %}{# MR-1129: tələbə + laborant — heyət jurnalları da #}
+</li>
+<li class="sidebar-menu-item">
+    <a href="{% url 'registrar:journal_list' %}" target="_blank" rel="noopener"
+       class="sidebar-menu-link" data-testid="sidebar-staff-journals">
+        {% nav_icon "notebook-text" "sidebar-menu-icon" %}
+        <span class="sidebar-menu-text">{% trans "İş jurnalları" context "profile.sidebar" %}</span>
+        {% nav_icon "external-link" "sidebar-menu-ext" %}
+    </a>
+    {% endif %}
     {% else %}
     <a href="{% url 'registrar:journal_list' %}" target="_blank" rel="noopener"
        class="sidebar-menu-link">

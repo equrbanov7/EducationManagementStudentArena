@@ -125865,3 +125865,8 @@ msgstr "Перейти к экзамену"
 msgctxt "courses.certificate"
 msgid "Sertifikatlarım"
 msgstr "Мои сертификаты"
+
+#: apps/accounts/templates/accounts/profile/sidebar/items/_my_journal.html:24
+msgctxt "profile.sidebar"
+msgid "İş jurnalları"
+msgstr "Рабочие журналы"

@@ -124920,3 +124920,8 @@ msgstr "İmtahana keç"
 msgctxt "courses.certificate"
 msgid "Sertifikatlarım"
 msgstr "Sertifikatlarım"
+
+#: apps/accounts/templates/accounts/profile/sidebar/items/_my_journal.html:24
+msgctxt "profile.sidebar"
+msgid "İş jurnalları"
+msgstr "İş jurnalları"
