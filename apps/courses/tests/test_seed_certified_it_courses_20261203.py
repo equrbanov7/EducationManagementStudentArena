@@ -76,11 +76,14 @@ class SeedItCoursesTest(_CatalogBase):
             self.assertEqual(exam.random_question_count, 15)
             self.assertEqual(exam.questions.count(), 20)
             self.assertEqual(course.topics.count(), 6)
+            self.assertTrue(course.cover_image.name.endswith(".png"), course.cover_image.name)
         self.assertEqual(
             ExamQuestionOption.objects.filter(question__exam__course__in=courses, is_correct=True).count(), 120
         )
 
-        self.assertIn("courses_existing=6", self._run("--apply"))
+        rerun = self._run("--apply")
+        self.assertIn("courses_existing=6", rerun)
+        self.assertIn("covers_added=0", rerun)
         self.assertEqual(self._seeded().count(), 6)
 
         self.assertIn("courses_deleted=6", self._run("--undo", "--apply"))

@@ -3,7 +3,8 @@
 Sahib: «IT sektorundan 5–6 sertifikatlı kurs yarat». Kataloq ``apps.courses.it_catalog``-dadır: Frontend,
 Backend, Full-Stack, Data Analyst, AI / ML, Kibertəhlükəsizlik. Hər kurs:
 
-* YAYIMLANMIŞ, «Bütün universitet» görünüşlü, sertifikatlı (istiqamət + ad + minimum 80%);
+* YAYIMLANMIŞ, «Bütün universitet» görünüşlü, sertifikatlı (istiqamət + ad + minimum 80%), istiqamət rəngli örtüklə
+  (``it_catalog.covers``; mövcud örtüksüz seed kursuna təkrar çağırışda əlavə olunur);
 * 6 mövzu — məqsəd + praktiki tapşırıq (mövzu təsvirində), YouTube video dərsləri və sənədləşmə keçidləri
   («Link» resursları; YouTube kursda oynadılır);
 * TEST tipli sertifikat imtahanı: 20 suallıq bank, hər cəhddə təsadüfi 15 sual, 40 dəqiqə, 3 cəhd; variantların
@@ -26,11 +27,13 @@ from collections import Counter
 
 from django.apps import apps as django_apps
 from django.contrib.auth import get_user_model
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import router, transaction
 from django.db.models.deletion import Collector
 
 from apps.courses.it_catalog import COURSES
+from apps.courses.it_catalog.covers import cover_png
 from apps.courses.models import Course, CourseCertificate, CourseResource, CourseTopic
 from apps.exams.models import Exam, ExamAttempt, ExamQuestion, ExamQuestionOption
 from core.audit import log_action
@@ -125,7 +128,18 @@ def _create_course(spec, *, organization, owner):
             resources += 1
     exam = _create_exam(spec, course=course, owner=owner)
     Course.objects.filter(pk=course.pk).update(certificate_exam=exam)
+    _attach_cover(course, spec)
     return course, len(spec["topics"]), resources, exam.questions.count()
+
+
+def _attach_cover(course, spec) -> bool:
+    """İstiqamətə uyğun örtük şəkli (``it_catalog.covers``) — yalnız örtüyü OLMAYAN kursa."""
+    if course.cover_image:
+        return False
+    png = cover_png(track=spec["track"], headline=spec["title"], certificate_title=spec["certificate_title"])
+    course.cover_image.save(f"it-{spec['key']}-{course.pk}.png", ContentFile(png), save=False)
+    Course.objects.filter(pk=course.pk).update(cover_image=course.cover_image.name)
+    return True
 
 
 def _create_exam(spec, *, course, owner):
@@ -173,10 +187,12 @@ def seed(organization, actor, owner_username, counts):
     for spec in COURSES:
         if spec["key"] in existing:
             counts["courses_existing"] += 1
+            counts["covers_added"] += int(_attach_cover(existing[spec["key"]], spec))
             continue
         course, topics, resources, questions = _create_course(spec, organization=organization, owner=owner)
         _audit(actor, organization, course, {"key": spec["key"], "topics": topics, "questions": questions})
         counts["courses_created"] += 1
+        counts["covers_added"] += 1
         counts["topics"] += topics
         counts["resources"] += resources
         counts["questions"] += questions
