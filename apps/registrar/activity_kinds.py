@@ -13,6 +13,11 @@ hesabda məxrəc ``max(qiymət sayı, 2)``-dir — çatışmayan qiymət 0 sayı
 ortasının yarısıdır, yəni 1 seminar (10) + 1 laboratoriya (10) = 2 qiymət → 10 qalır.  RİM-də
 ``academic.activity_min_two`` söndürülsə məxrəc yenə qiymət sayıdır (``min_count=0``).
 
+QİYABİ (sahib 2026-12-03): «qiyabilərdə, 2 yox 1 qiymət bəs edir hər şeyə, bütün fənlərə aiddir» — qiyabi tələbədə
+minimum 1-dir (RİM ``academic.activity_part_time_one``): 1 qiymət 10 → 10.  Qiyabi əlaməti
+(:mod:`apps.registrar.part_time`) yalnız tələbənin qiymət sayı minimumdan az olanda oxunur
+(:func:`effective_min_count`).
+
 RİM «Sistem tənzimləmələri»ndə ``academic.activity_split`` söndürülsə köhnə qayda qayıdır: bütün balı olan dərs
 işarələrinin BİRGƏ ortası (``entry_standard.activity_part`` — bayt-bayt əvvəlki kimi).
 
@@ -158,10 +163,35 @@ def missing_scores(count, min_count=0) -> int:
     return max(int(min_count or 0) - count, 0) if count else 0
 
 
-def activity(totals: LessonTotals, bits=None, *, split_enabled: bool, min_count: int = 0) -> ActivityDetail:
+def effective_min_count(min_count, count, part_time=None, part_time_min_count=None) -> int:
+    """Bu tələbənin minimum qiymət sayı: qiyabidirsə ``part_time_min_count`` (sahib 2026-12-03), əks halda
+    ``min_count``.  ``part_time`` — ``bool``, tənbəl çağırış və ya ``None`` (əyani); o YALNIZ qiymət sayı
+    minimumdan az olanda (nəticə dəyişə bilən yeganə hal) oxunur — qalan hallarda sorğu yoxdur."""
+    min_count = int(min_count or 0)
+    count = int(count or 0)
+    if part_time is None or part_time_min_count is None or not 0 < count < min_count:
+        return min_count
+    part_min = int(part_time_min_count or 0)
+    if part_min >= min_count:
+        return min_count
+    from apps.registrar.part_time import resolve as resolve_part_time
+
+    return part_min if resolve_part_time(part_time) else min_count
+
+
+def activity(
+    totals: LessonTotals,
+    bits=None,
+    *,
+    split_enabled: bool,
+    min_count: int = 0,
+    part_time=None,
+    part_time_min_count=None,
+) -> ActivityDetail:
     """Aktivlik hissəsi — qayda TƏK yerdə.  ``bits`` yalnız tələbənin ÖZ balları bir növdə olanda oxunur
     (ikisində də varsa fənn onsuz da hər iki növlüdür; heç balı yoxdursa hissə hər halda 0-dır).
-    ``min_count`` — tək növlü / birgə ortanın minimum qiymət sayı (:data:`MIN_SCORES`; 0 — qayda söndürülüb)."""
+    ``min_count`` — tək növlü / birgə ortanın minimum qiymət sayı (:data:`MIN_SCORES`; 0 — qayda söndürülüb);
+    ``part_time`` / ``part_time_min_count`` — qiyabi tələbənin minimumu (:func:`effective_min_count`)."""
     sem_mean = _mean(totals.seminar, totals.seminar_count)
     lab_mean = _mean(totals.lab, totals.lab_count)
     own = totals.own_bits
@@ -178,6 +208,7 @@ def activity(totals: LessonTotals, bits=None, *, split_enabled: bool, min_count:
         known = own | bits
     elif callable(bits) and own != BOTH:
         label_bits = bits
+    min_count = effective_min_count(min_count, totals.count, part_time, part_time_min_count)
     return ActivityDetail(
         pooled_mean(totals.total, totals.count, min_count),
         False,
@@ -428,6 +459,7 @@ __all__ = [
     "half_part",
     "known_bits",
     "mark_kind",
+    "effective_min_count",
     "missing_scores",
     "pooled_mean",
     "remember",

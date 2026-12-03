@@ -124920,3 +124920,15 @@ msgstr "İmtahana keç"
 msgctxt "courses.certificate"
 msgid "Sertifikatlarım"
 msgstr "Sertifikatlarım"
+
+msgctxt "syllabus.assessment"
+msgid "Qiyabi tələbələrdə 1 qiymət kifayətdir."
+msgstr "Qiyabi tələbələrdə 1 qiymət kifayətdir."
+
+msgctxt "core.runtime_settings"
+msgid "Qiyabi tələbələrdə fəallıq üçün 1 qiymət kifayətdir"
+msgstr "Qiyabi tələbələrdə fəallıq üçün 1 qiymət kifayətdir"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə tətbiq olunmur: bütün fənlərdə 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələr üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir."
+msgstr "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə tətbiq olunmur: bütün fənlərdə 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələr üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir."

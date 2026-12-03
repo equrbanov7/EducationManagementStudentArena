@@ -1,0 +1,119 @@
+"""Qiyabi tələbə əlaməti — fəallıq balının minimum qiymət sayı üçün TƏK mənbə (sahib 2026-12-03).
+
+Sahib: «qiyabilərdə, 2 yox 1 qiymət bəs edir hər şeyə, bütün fənlərə aiddir». Minimum-2 qaydası
+(:func:`core.academic_rules.activity_min_count`, RİM ``academic.activity_min_two``) qiyabi tələbədə 1-dir
+(RİM ``academic.activity_part_time_one``).
+
+QİYABİ — tələbənin təşkilatdakı HƏR HANSI akademik qeydi (``StudentAcademicRecord``) qiyabidir:
+
+* qeydin öz forması ``education_form = part_time``, VƏ YA
+* qeydin qrupunun forması (``OrgUnit.settings.education_form = part_time`` — qrup kodu qaydası, «4 rəqəm →
+  qiyabi», sahib 2026-10-25; ``fix_group_education_form`` onu saxlayır).
+
+Əlamət yalnız LAZIM OLANDA oxunur: minimum qayda yalnız tələbənin 1 (minimumdan az) qiyməti olanda nəticəni
+dəyişir (:func:`apps.registrar.activity_kinds.effective_min_count`), ona görə çağıranlar dəyəri tənbəl verir —
+toplu dəstdə bütün tələbələr üçün TƏK sorğu (:class:`PendingPartTime`), tək sətirdə bir ``EXISTS``
+(:func:`student_is_part_time`).  Heç kimin 1 qiyməti yoxdursa sorğu ümumiyyətlə olmur.
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from functools import partial
+
+from django.db.models import Q
+
+PART_TIME = "part_time"
+
+
+def part_time_q(prefix: str = "") -> Q:
+    """``StudentAcademicRecord`` sətrinin qiyabi şərti (``prefix`` — sorğu modelindən qeydə gedən yol)."""
+    return Q(**{f"{prefix}education_form": PART_TIME}) | Q(**{f"{prefix}group__settings__education_form": PART_TIME})
+
+
+def _records():
+    from apps.registrar.models import StudentAcademicRecord
+
+    return StudentAcademicRecord.objects
+
+
+def part_time_student_ids(organization_id, student_ids) -> frozenset:
+    """Verilmiş tələbələrdən qiyabi olanlar (``str(student_id)`` dəsti) — TƏK sorğu.
+
+    ``student_ids`` siyahı və ya alt-sorğu (``queryset.values("student_id")``) ola bilər."""
+    if organization_id is None:
+        return frozenset()
+    rows = (
+        _records()
+        .filter(part_time_q(), organization_id=organization_id, student_id__in=student_ids)
+        .values_list("student_id", flat=True)
+        .distinct()
+    )
+    return frozenset(str(student_id) for student_id in rows)
+
+
+def student_is_part_time(enrollment) -> bool:
+    """Tək yazılışın tələbəsi qiyabidirmi (bir ``EXISTS`` sorğusu)."""
+    student_id = getattr(enrollment, "student_id", None)
+    organization_id = getattr(enrollment, "organization_id", None)
+    if student_id is None or organization_id is None:
+        return False
+    return _records().filter(part_time_q(), organization_id=organization_id, student_id=student_id).exists()
+
+
+def resolve(value) -> bool:
+    """Hazır ``bool``, tənbəl çağırış və ya ``None`` (əyani) → ``bool``."""
+    if callable(value):
+        value = value()
+    return bool(value)
+
+
+class PendingPartTime:
+    """Toplu dəstin tələbələri — İLK ehtiyacda hamısı təşkilat başına TƏK sorğu ilə oxunur.
+
+    ``students`` — ``{organization_id: student_ids}`` (siyahı / alt-sorğu) və ya ``(organization_id, student_id)``
+    cütləri."""
+
+    __slots__ = ("_students", "_ids")
+
+    def __init__(self, students):
+        if isinstance(students, dict):
+            self._students = dict(students)
+        else:
+            grouped: dict = defaultdict(set)
+            for organization_id, student_id in students:
+                if organization_id is not None and student_id is not None:
+                    grouped[organization_id].add(student_id)
+            self._students = dict(grouped)
+        self._ids = None
+
+    @classmethod
+    def for_enrollments(cls, enrollments) -> PendingPartTime:
+        return cls((e.organization_id, e.student_id) for e in enrollments or ())
+
+    def covers(self, organization_id, student_id) -> bool:
+        """Tələbə dəstdədirmi (yoxdursa çağıran tək-sətir yoluna keçir)."""
+        student_ids = self._students.get(organization_id)
+        return isinstance(student_ids, set) and student_id in student_ids
+
+    def get(self, student_id) -> bool:
+        if self._ids is None:
+            ids: set = set()
+            for organization_id, student_ids in self._students.items():
+                ids |= part_time_student_ids(organization_id, student_ids)
+            self._ids = frozenset(ids)
+        return str(student_id) in self._ids
+
+    def lazy(self, student_id):
+        """``EntryRule.part_time`` / ``compose_from_totals(part_time=…)`` üçün tənbəl dəyər."""
+        return partial(self.get, student_id)
+
+
+__all__ = [
+    "PART_TIME",
+    "PendingPartTime",
+    "part_time_q",
+    "part_time_student_ids",
+    "resolve",
+    "student_is_part_time",
+]

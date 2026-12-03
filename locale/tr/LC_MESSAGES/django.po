@@ -124815,3 +124815,15 @@ msgstr "Sınava geç"
 msgctxt "courses.certificate"
 msgid "Sertifikatlarım"
 msgstr "Sertifikalarım"
+
+msgctxt "syllabus.assessment"
+msgid "Qiyabi tələbələrdə 1 qiymət kifayətdir."
+msgstr "Uzaktan (yarı zamanlı) öğrenciler için 1 not yeterlidir."
+
+msgctxt "core.runtime_settings"
+msgid "Qiyabi tələbələrdə fəallıq üçün 1 qiymət kifayətdir"
+msgstr "Yarı zamanlı öğrenciler için etkinlik puanında 1 not yeterlidir"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə tətbiq olunmur: bütün fənlərdə 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələr üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir."
+msgstr "Açıkken «en az 2 not» kuralı yarı zamanlı öğrencilere uygulanmaz: tüm derslerde 1 not yeterlidir (1 not 10 → 10). Tam zamanlı öğrenciler için kural değişmez. Yarı zamanlı — akademik kaydında veya grubunda öğrenim şekli «Yarı zamanlı» olan öğrencidir."

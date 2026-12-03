@@ -125657,3 +125657,15 @@ msgstr "Go to the exam"
 msgctxt "courses.certificate"
 msgid "Sertifikatlarım"
 msgstr "My certificates"
+
+msgctxt "syllabus.assessment"
+msgid "Qiyabi tələbələrdə 1 qiymət kifayətdir."
+msgstr "For part-time students 1 grade is enough."
+
+msgctxt "core.runtime_settings"
+msgid "Qiyabi tələbələrdə fəallıq üçün 1 qiymət kifayətdir"
+msgstr "For part-time students 1 grade is enough for the activity score"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə tətbiq olunmur: bütün fənlərdə 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələr üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir."
+msgstr "When on, the «at least 2 grades» rule does not apply to part-time students: 1 grade is enough in every subject (1 grade of 10 → 10). The rule does not change for full-time students. Part-time — a student whose academic record or group has the education form «Part-time»."

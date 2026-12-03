@@ -52,6 +52,7 @@ from functools import partial
 from types import SimpleNamespace
 
 from apps.registrar import activity_kinds, attendance, exam_eligibility, interim_assessment
+from apps.registrar import part_time as part_time_rules
 from core import academic_rules
 
 ZERO = Decimal("0")
@@ -80,6 +81,8 @@ class RuleFlags:
     activity_split: bool
     #: Fəallıq ortasının minimum qiymət sayı (sahib 2026-12-02: 2; RİM-də söndürülübsə 0).
     activity_min_count: int = activity_kinds.MIN_SCORES
+    #: Qiyabi tələbənin minimumu (sahib 2026-12-03: 1; RİM ``academic.activity_part_time_one`` söndürülübsə = yuxarıdakı).
+    activity_min_count_part_time: int = academic_rules.ACTIVITY_MIN_SCORES_PART_TIME
 
 
 def rule_flags() -> RuleFlags:
@@ -88,6 +91,7 @@ def rule_flags() -> RuleFlags:
         midterm_max=Decimal(academic_rules.midterm_max()),
         activity_split=academic_rules.activity_split(),
         activity_min_count=academic_rules.activity_min_count(),
+        activity_min_count_part_time=academic_rules.activity_min_count(part_time=True),
     )
 
 
@@ -103,7 +107,9 @@ class EntryRule:
     ``lesson_hours`` / ``limit_percent`` / ``exempt`` — buraxılış qərarının İŞLƏTDİYİ dəyərlər;
     ``None`` olanı tək-sətir yolunda oxunur (:func:`attendance_inputs`).  ``activity_bits`` — açılışın
     seminar/lab növ maskası (:mod:`apps.registrar.activity_kinds`; ədəd və ya tənbəl çağırış, ``None`` —
-    lazım olanda oxunur); ``flags`` — toplu dəstin bir dəfə oxuduğu RİM bayraqları (``None`` — indi oxunur)."""
+    lazım olanda oxunur); ``flags`` — toplu dəstin bir dəfə oxuduğu RİM bayraqları (``None`` — indi oxunur);
+    ``part_time`` — tələbə qiyabidirmi (``bool`` və ya tənbəl toplu çağırış, :mod:`apps.registrar.part_time`;
+    ``None`` — lazım olanda tək-sətir yolu ilə oxunur)."""
 
     midterm: bool
     lesson_hours: Decimal | None = None
@@ -111,6 +117,7 @@ class EntryRule:
     exempt: bool | None = None
     activity_bits: object = None
     flags: RuleFlags | None = None
+    part_time: object = None
 
 
 #: Keçmiş dövrlər (kollokvium rejimi) — köhnə qayda.
@@ -250,19 +257,27 @@ def compose_from_totals(
     lesson_totals=None,
     activity_bits=None,
     flags=None,
+    part_time=None,
 ) -> EntryParts:
     """Aqreqat dəyərlərdən (SQL güzgüləri: ``analytics``, ``analytics_fast``, ``academic_summary``)
     — :func:`parts_for` ilə EYNİ düstur, yalnız giriş formasıdır.
 
     ``lesson_totals`` (:class:`activity_kinds.LessonTotals`) verilməsə yalnız birgə cəm/say (``score_sum`` /
-    ``score_count``) bilinir — 5 + 5 bölgüsü üçün növ cəmləri və açılışın ``activity_bits`` maskası lazımdır."""
+    ``score_count``) bilinir — 5 + 5 bölgüsü üçün növ cəmləri və açılışın ``activity_bits`` maskası lazımdır.
+    ``part_time`` — tələbə qiyabidirmi (``bool`` / tənbəl çağırış; ``None`` — əyani sayılır), yalnız 1 qiyməti
+    olanda oxunur (sahib 2026-12-03, :func:`activity_kinds.effective_min_count`)."""
     flags = flags or rule_flags()
     att, barred = attendance_part(
         lesson_hours=lesson_hours, absence_hours=absence_hours, limit_percent=limit_percent, exempt=exempt
     )
     totals = lesson_totals if lesson_totals is not None else activity_kinds.LessonTotals(score_sum, score_count)
     detail = activity_kinds.activity(
-        totals, activity_bits, split_enabled=flags.activity_split, min_count=flags.activity_min_count
+        totals,
+        activity_bits,
+        split_enabled=flags.activity_split,
+        min_count=flags.activity_min_count,
+        part_time=part_time,
+        part_time_min_count=flags.activity_min_count_part_time,
     )
     return compose(
         attendance_score=att,
@@ -330,6 +345,9 @@ def parts_for(enrollment, cap, *, rule, components, marks=None, component_scores
     if counted and selfwork_points is None:
         selfwork_points = selfwork_rules.selfwork_total_for(enrollment)
     hours, limit, exempt = attendance_inputs(enrollment, rule)
+    part_time = (
+        rule.part_time if rule.part_time is not None else partial(part_time_rules.student_is_part_time, enrollment)
+    )
     return compose_from_totals(
         cap=cap,
         lesson_hours=hours,
@@ -342,6 +360,7 @@ def parts_for(enrollment, cap, *, rule, components, marks=None, component_scores
         selfwork_points=selfwork_points or ZERO,
         selfwork_counted=counted,
         flags=flags,
+        part_time=part_time,
     )
 
 
