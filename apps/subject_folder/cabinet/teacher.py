@@ -11,7 +11,8 @@ sayğacı və nişanları göstərilmir — data qalır.
 from __future__ import annotations
 
 from django.apps import apps as django_apps
-from django.db.models import Q
+from django.db.models import F, Q
+from django.utils import timezone
 from django.utils.translation import pgettext
 
 from .. import public
@@ -45,15 +46,22 @@ def _period_label(period) -> str:
 
 
 def teachable_pairs(organization, user) -> list[dict]:
-    """Aktorun tədris etdiyi (fənn, semestr) cütləri — «Yeni qovluq» dialoqu (2 sorğu)."""
+    """Aktorun tədris etdiyi (fənn, semestr) cütləri — «Yeni qovluq» dialoqu (2 sorğu).
+
+    Yalnız BİTMƏMİŞ semestrlər (MR-001116, 2026-12-03): köhnə illərin (2024/2025, 2025/2026) köçürülmüş açılışları
+    seçicini doldururdu və müəllim cari semestrin fənnini tapa bilmirdi. Semestri olmayan açılış da düşmür
+    (qovluq semestrə bağlıdır; avtomatik təyinat da yalnız bitməmiş semestri tutur).
+    """
     if not lookups.has_instructor_authority(user, organization):
         return []
+    today = timezone.localdate()
     offerings = (
         lookups.offering_model()
-        .objects.filter(organization=organization, is_active=True)
+        .objects.filter(organization=organization, is_active=True, period__isnull=False)
+        .filter(Q(period__end_date__isnull=True) | Q(period__end_date__gte=today))
         .filter(lookups.taught_offerings_q(user))
         .select_related("subject", "period")
-        .order_by("-period__start_date", "subject__name")
+        .order_by(F("period__start_date").desc(nulls_last=True), "subject__name")
         .distinct()
     )
     existing = set(
