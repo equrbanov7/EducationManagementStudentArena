@@ -23,10 +23,11 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Mapping
+from functools import partial
 
 from django.db.models import F
 
-from apps.registrar import activity_kinds, entry_standard, exam_eligibility, read_memo, selfwork_points
+from apps.registrar import activity_kinds, entry_standard, exam_eligibility, part_time, read_memo, selfwork_points
 from apps.registrar.models import (
     AssessmentComponent,
     ComponentKind,
@@ -89,6 +90,9 @@ class FinalsBatch:
     seminar/lab maskası (``activity_bits``, 5 + 5 aktivlik) komponent sorğusunun ÖZÜNDƏN gəlir, komponenti
     olmayan Midterm açılışları üçün isə yalnız lazım olanda hamısına TƏK sorğu (``pending_bits``).
     Sərbəst iş sayılmayan (söndürülmüş) Midterm açılışlarının sərbəst iş cəmi ümumiyyətlə oxunmur.
+
+    QİYABİ (sahib 2026-12-03): fəallığın minimum qiymət sayı qiyabi tələbədə 1-dir — əlamət yalnız 1 qiymətli tələbə
+    olanda dəstin BÜTÜN tələbələri üçün TƏK sorğu ilə oxunur (``pending_part_time``, :mod:`apps.registrar.part_time`).
     """
 
     __slots__ = (
@@ -113,6 +117,7 @@ class FinalsBatch:
         "pending_bits",
         "level_absence_counts",
         "level_absence_hours",
+        "pending_part_time",
     )
 
     def __init__(self, **kwargs):
@@ -159,7 +164,16 @@ class FinalsBatch:
             exempt=self.exempt_for(enrollment),
             activity_bits=self.activity_bits_for(offering.id),
             flags=self.flags,
+            part_time=self.part_time_for(enrollment),
         )
+
+    def part_time_for(self, enrollment):
+        """Tələbə qiyabidirmi — tənbəl toplu çağırış (ilk ehtiyacda dəstin bütün tələbələri üçün TƏK sorğu)."""
+        if self.pending_part_time is None:
+            self.pending_part_time = part_time.PendingPartTime.for_enrollments(self.enrollments)
+        if not self.pending_part_time.covers(enrollment.organization_id, enrollment.student_id):
+            return partial(part_time.student_is_part_time, enrollment)  # dəstdə olmayan sətir — tək-sətir yolu
+        return self.pending_part_time.lazy(enrollment.student_id)
 
     def activity_bits_for(self, offering_id):
         """Açılışın seminar/lab maskası: hazır ədəd, tənbəl toplu çağırış və ya ``None`` (tək-sətir yolu oxuyur)."""

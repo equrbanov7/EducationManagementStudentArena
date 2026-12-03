@@ -14,7 +14,7 @@ kollokvium, sərbəst iş) hesabı və görüntüsü DƏYİŞMİR — dövr qər
 Testlər ``RUNTIME_SETTINGS_ENABLED=False`` ilə işləyir (defolt oxunur); köhnə qaydanı yoxlamaq üçün
 ``@override_settings(ACADEMIC_SELFWORK_ENABLED=True)`` / ``ACADEMIC_ACTIVITY_SPLIT=False`` /
 ``JOURNAL_LESSON_ACTIVATION=True`` / ``JOURNAL_OFF_SCHEDULE_FLAG=True`` / ``AI_ASSISTANT_BUTTON=False`` / ``EXAM_AVAILABLE_PAGE=True`` /
-``ACADEMIC_COURSEWORK_ENABLED=True`` / ``ACADEMIC_ACTIVITY_MIN_TWO=False``.
+``ACADEMIC_COURSEWORK_ENABLED=True`` / ``ACADEMIC_ACTIVITY_MIN_TWO=False`` / ``ACADEMIC_ACTIVITY_PART_TIME_ONE=False``.
 """
 
 from __future__ import annotations
@@ -33,6 +33,8 @@ ATTENDANCE_MAX = 10
 ACTIVITY_MAX = 10
 #: Fəallıq ortasının minimum qiymət sayı (sahib 2026-12-02; = ``registrar.activity_kinds.MIN_SCORES``).
 ACTIVITY_MIN_SCORES = 2
+#: Qiyabi tələbədə fəallıq üçün 1 qiymət kifayətdir (sahib 2026-12-03: «qiyabilərdə 2 yox 1 qiymət bəs edir»).
+ACTIVITY_MIN_SCORES_PART_TIME = 1
 SELFWORK_POINTS = 10
 #: Sərbəst iş söndürüləndə onun balı midterm-ə keçir: 20 + 10 = 30.
 MIDTERM_MAX_WITH_SELFWORK = 20
@@ -63,9 +65,21 @@ def activity_min_two() -> bool:
     return runtime_settings.get_bool("academic.activity_min_two")
 
 
-def activity_min_count() -> int:
-    """Fəallıq ortasının minimum qiymət sayı: qayda açıqdırsa 2, söndürülübsə 0 (məxrəc = qiymət sayı)."""
-    return ACTIVITY_MIN_SCORES if activity_min_two() else 0
+def activity_part_time_one() -> bool:
+    """Qiyabi tələbədə fəallıq üçün 1 qiymət kifayətdir — minimum-2 qaydası ona tətbiq olunmur (sahib 2026-12-03:
+    «qiyabilərdə, 2 yox 1 qiymət bəs edir hər şeyə, bütün fənlərə aiddir»). Qiyabi əlaməti:
+    :mod:`apps.registrar.part_time`."""
+    return runtime_settings.get_bool("academic.activity_part_time_one")
+
+
+def activity_min_count(part_time: bool = False) -> int:
+    """Fəallıq ortasının minimum qiymət sayı: qayda açıqdırsa 2 (qiyabi tələbədə 1), söndürülübsə 0
+    (məxrəc = qiymət sayı)."""
+    if not activity_min_two():
+        return 0
+    if part_time and activity_part_time_one():
+        return ACTIVITY_MIN_SCORES_PART_TIME
+    return ACTIVITY_MIN_SCORES
 
 
 def coursework_enabled() -> bool:
@@ -193,6 +207,7 @@ def snapshot() -> dict:
         "activity_max": ACTIVITY_MAX,
         "activity_split": activity_split(),
         "activity_min_two": activity_min_two(),
+        "activity_part_time_one": activity_part_time_one(),
         "coursework": coursework_enabled(),
         "lesson_activation": lesson_activation_enabled(),
         "off_schedule_flag": off_schedule_flag_enabled(),
@@ -211,6 +226,7 @@ __all__ = [
     "SELFWORK_POINTS",
     "activity_min_count",
     "activity_min_two",
+    "activity_part_time_one",
     "activity_split",
     "ai_assistant_button_enabled",
     "coursework_active_for_offering",

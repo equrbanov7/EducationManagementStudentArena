@@ -124816,6 +124816,18 @@ msgctxt "courses.certificate"
 msgid "Sertifikatlarım"
 msgstr "Sertifikalarım"
 
+msgctxt "syllabus.assessment"
+msgid "Qiyabi tələbələrdə 1 qiymət kifayətdir."
+msgstr "Uzaktan (yarı zamanlı) öğrenciler için 1 not yeterlidir."
+
+msgctxt "core.runtime_settings"
+msgid "Qiyabi tələbələrdə fəallıq üçün 1 qiymət kifayətdir"
+msgstr "Yarı zamanlı öğrenciler için etkinlik puanında 1 not yeterlidir"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə tətbiq olunmur: bütün fənlərdə 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələr üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir."
+msgstr "Açıkken «en az 2 not» kuralı yarı zamanlı öğrencilere uygulanmaz: tüm derslerde 1 not yeterlidir (1 not 10 → 10). Tam zamanlı öğrenciler için kural değişmez. Yarı zamanlı — akademik kaydında veya grubunda öğrenim şekli «Yarı zamanlı» olan öğrencidir."
+
 msgctxt "surveys.breakdown"
 msgid "Bölgü"
 msgstr "Dağılım"
@@ -124847,6 +124859,10 @@ msgstr "Gruba göre dağılım"
 msgctxt "surveys.breakdown"
 msgid "İxtisas + kurs"
 msgstr "Program + sınıf"
+
+msgctxt "surveys.builder"
+msgid "Cədvəl suallarında: «1) 5 · 2) 4 …» — meyarın nömrəsi və balı; «—» = «İstifadə etmirəm»."
+msgstr "Tablo sorularında: “1) 5 · 2) 4 …” — ölçüt numarası ve puan; “—” = “Kullanmıyorum”."
 
 #, python-format
 msgctxt "surveys.builder"
@@ -125002,6 +125018,10 @@ msgid "Hər meyar üzrə bir cavab seçin."
 msgstr "Her ölçüt için bir yanıt seçin."
 
 msgctxt "surveys.respond"
+msgid "Cavabınız anonim göstərilir: nəticələrə baxan əməkdaşlar adınızı görmür, nəticələr yalnız ümumiləşdirilmiş şəkildə təhlil olunur. Fakültə, ixtisas, kurs və qrup məlumatınız profilinizdən avtomatik götürülür. Təhlükəsizlik məqsədilə istisna hallarda cavabın sahibi müəyyən edilə bilər."
+msgstr "Cevabınız anonim gösterilir: sonuçları görüntüleyen personel adınızı görmez, sonuçlar yalnızca toplu olarak analiz edilir. Fakülte, bölüm, sınıf ve grup bilgileriniz profilinizden otomatik olarak alınır. Güvenlik amacıyla istisnai durumlarda cevabın sahibi belirlenebilir."
+
+msgctxt "surveys.respond"
 msgid "Cavablarınız məxfidir: nəticələrə baxan əməkdaşlar adınızı görmür, nəticələr yalnız ümumiləşdirilmiş şəkildə göstərilir. Fakültə, ixtisas, kurs və qrup məlumatınız profilinizdən avtomatik götürülür. Təhlükəsizlik məqsədilə cavabın sahibi yalnız sistem rəhbərliyi üçün müəyyən edilə bilər."
 msgstr "Yanıtlarınız gizlidir: sonuçlara bakan çalışanlar adınızı görmez, sonuçlar yalnızca özet halinde gösterilir. Fakülte, program, sınıf ve grup bilgileriniz profilinizden otomatik alınır. Güvenlik amacıyla yanıtın sahibi yalnızca sistem yönetimi tarafından belirlenebilir."
 
@@ -125028,11 +125048,3 @@ msgstr "en düşük"
 msgctxt "surveys.respond"
 msgid "ən yüksək"
 msgstr "en yüksek"
-
-msgctxt "surveys.builder"
-msgid "Cədvəl suallarında: «1) 5 · 2) 4 …» — meyarın nömrəsi və balı; «—» = «İstifadə etmirəm»."
-msgstr "Tablo sorularında: “1) 5 · 2) 4 …” — ölçüt numarası ve puan; “—” = “Kullanmıyorum”."
-
-msgctxt "surveys.respond"
-msgid "Cavabınız anonim göstərilir: nəticələrə baxan əməkdaşlar adınızı görmür, nəticələr yalnız ümumiləşdirilmiş şəkildə təhlil olunur. Fakültə, ixtisas, kurs və qrup məlumatınız profilinizdən avtomatik götürülür. Təhlükəsizlik məqsədilə istisna hallarda cavabın sahibi müəyyən edilə bilər."
-msgstr "Cevabınız anonim gösterilir: sonuçları görüntüleyen personel adınızı görmez, sonuçlar yalnızca toplu olarak analiz edilir. Fakülte, bölüm, sınıf ve grup bilgileriniz profilinizden otomatik olarak alınır. Güvenlik amacıyla istisnai durumlarda cevabın sahibi belirlenebilir."

@@ -16,11 +16,20 @@ test that locks the two implementations together.
 from __future__ import annotations
 
 from decimal import ROUND_HALF_UP, Decimal
+from functools import partial
 
 from django.db.models import Count, DecimalField, F, Sum
 from django.db.models.functions import Cast, Least
 
-from apps.registrar import credit_source, entry_standard, exam_eligibility, finals, gradebook, language_level_analytics
+from apps.registrar import (
+    credit_source,
+    entry_standard,
+    exam_eligibility,
+    finals,
+    gradebook,
+    language_level_analytics,
+    part_time,
+)
 from apps.registrar.models import (
     AssessmentComponent,
     AssessmentScheme,
@@ -217,6 +226,8 @@ def _evaluate(enrollment, maps):
             selfwork_points=maps["selfwork_sums"].get(enrollment.id, Decimal("0")),
             selfwork_counted=offering.id in maps["selfwork_offerings"],
             flags=maps["rule_flags"],
+            # Qiyabi tələbədə fəallıq üçün 1 qiymət kifayətdir (sahib 2026-12-03) — yalnız lazım olanda, toplu.
+            part_time=_part_time(enrollment, maps),
         ).total
     else:
         if offering.id in maps["component_offerings"]:
@@ -466,9 +477,18 @@ def build_evaluation_maps_for(organization, *, enrollment_ids, offering_ids, stu
         "exams": _exam_map(enrollment_ids),
         "resits": _resit_map(enrollment_ids),
         "records": _record_map(organization, student_ids, records),
+        "part_time": part_time.PendingPartTime({getattr(organization, "pk", organization): student_ids}),
         "credits": _credit_resolver(records, offering_ids, offerings),
         "organization": organization,  # U17: tenant hərf şkalası
     }
+
+
+def _part_time(enrollment, maps):
+    """Tələbə qiyabidirmi — map-ın tənbəl toplu oxusu (yalnız 1 qiymətli tələbədə sorğu, hamısına TƏK)."""
+    pending = maps.get("part_time")
+    if pending is None:
+        return partial(part_time.student_is_part_time, enrollment)
+    return pending.lazy(enrollment.student_id)
 
 
 def evaluate_enrollment(enrollment, maps) -> dict:

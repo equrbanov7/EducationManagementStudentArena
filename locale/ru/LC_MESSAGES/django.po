@@ -125866,6 +125866,18 @@ msgctxt "courses.certificate"
 msgid "Sertifikatlarım"
 msgstr "Мои сертификаты"
 
+msgctxt "syllabus.assessment"
+msgid "Qiyabi tələbələrdə 1 qiymət kifayətdir."
+msgstr "Для студентов заочной формы достаточно 1 оценки."
+
+msgctxt "core.runtime_settings"
+msgid "Qiyabi tələbələrdə fəallıq üçün 1 qiymət kifayətdir"
+msgstr "Для студентов заочной формы для балла активности достаточно 1 оценки"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə tətbiq olunmur: bütün fənlərdə 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələr üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir."
+msgstr "Если включено, правило «минимум 2 оценки» не применяется к студентам заочной формы: по всем предметам достаточно 1 оценки (1 оценка 10 → 10). Для студентов очной формы правило не меняется. Заочный — студент, у которого в академической записи или в группе указана форма обучения «Заочная»."
+
 msgctxt "surveys.breakdown"
 msgid "Bölgü"
 msgstr "Разбивка"
@@ -125897,6 +125909,10 @@ msgstr "Разбивка по группам"
 msgctxt "surveys.breakdown"
 msgid "İxtisas + kurs"
 msgstr "Специальность + курс"
+
+msgctxt "surveys.builder"
+msgid "Cədvəl suallarında: «1) 5 · 2) 4 …» — meyarın nömrəsi və balı; «—» = «İstifadə etmirəm»."
+msgstr "В табличных вопросах: «1) 5 · 2) 4 …» — номер критерия и балл; «—» = «Не пользуюсь»."
 
 #, python-format
 msgctxt "surveys.builder"
@@ -126052,6 +126068,10 @@ msgid "Hər meyar üzrə bir cavab seçin."
 msgstr "Выберите один ответ по каждому критерию."
 
 msgctxt "surveys.respond"
+msgid "Cavabınız anonim göstərilir: nəticələrə baxan əməkdaşlar adınızı görmür, nəticələr yalnız ümumiləşdirilmiş şəkildə təhlil olunur. Fakültə, ixtisas, kurs və qrup məlumatınız profilinizdən avtomatik götürülür. Təhlükəsizlik məqsədilə istisna hallarda cavabın sahibi müəyyən edilə bilər."
+msgstr "Ваш ответ отображается анонимно: сотрудники, просматривающие результаты, не видят вашего имени, результаты анализируются только в обобщённом виде. Факультет, специальность, курс и группа берутся из вашего профиля автоматически. В целях безопасности в исключительных случаях автор ответа может быть установлен."
+
+msgctxt "surveys.respond"
 msgid "Cavablarınız məxfidir: nəticələrə baxan əməkdaşlar adınızı görmür, nəticələr yalnız ümumiləşdirilmiş şəkildə göstərilir. Fakültə, ixtisas, kurs və qrup məlumatınız profilinizdən avtomatik götürülür. Təhlükəsizlik məqsədilə cavabın sahibi yalnız sistem rəhbərliyi üçün müəyyən edilə bilər."
 msgstr "Ваши ответы конфиденциальны: сотрудники, просматривающие результаты, не видят вашего имени, результаты показываются только в обобщённом виде. Сведения о факультете, специальности, курсе и группе берутся из вашего профиля автоматически. В целях безопасности владельца ответа может определить только руководство системы."
 
@@ -126078,11 +126098,3 @@ msgstr "наименьшая"
 msgctxt "surveys.respond"
 msgid "ən yüksək"
 msgstr "наивысшая"
-
-msgctxt "surveys.builder"
-msgid "Cədvəl suallarında: «1) 5 · 2) 4 …» — meyarın nömrəsi və balı; «—» = «İstifadə etmirəm»."
-msgstr "В табличных вопросах: «1) 5 · 2) 4 …» — номер критерия и балл; «—» = «Не пользуюсь»."
-
-msgctxt "surveys.respond"
-msgid "Cavabınız anonim göstərilir: nəticələrə baxan əməkdaşlar adınızı görmür, nəticələr yalnız ümumiləşdirilmiş şəkildə təhlil olunur. Fakültə, ixtisas, kurs və qrup məlumatınız profilinizdən avtomatik götürülür. Təhlükəsizlik məqsədilə istisna hallarda cavabın sahibi müəyyən edilə bilər."
-msgstr "Ваш ответ отображается анонимно: сотрудники, просматривающие результаты, не видят вашего имени, результаты анализируются только в обобщённом виде. Факультет, специальность, курс и группа берутся из вашего профиля автоматически. В целях безопасности в исключительных случаях автор ответа может быть установлен."
