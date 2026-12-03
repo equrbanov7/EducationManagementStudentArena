@@ -127,7 +127,7 @@ dəyişəndə ipucunu/accept-i yeniləyir, faylı yükləmədən əvvəl yoxlay�
                         <label for="resourceUrl" class="ems-field__label">{% trans "field_url" context "courses.partial.resource_modal" %} <span class="ems-field__req" aria-hidden="true">*</span></label>
                         <input type="url" class="ems-input" id="resourceUrl" name="url"
                                placeholder="{% trans 'placeholder_url' context 'courses.partial.resource_modal' %}">
-                        <p class="ems-field__hint">{% trans "help_external_link" context "courses.partial.resource_modal" %}</p>
+                        <p class="ems-field__hint">{% trans "help_external_link" context "courses.partial.resource_modal" %} {% trans "YouTube və ya Vimeo linki kursda video dərs kimi oynadılır." context "courses.resource_embed" %}</p>
                     </div>
 
                     <div id="resourceErrors" class="ems-msg ems-msg--error ems-bsd__errors d-none" role="alert"></div>

@@ -1,5 +1,6 @@
 {% load i18n %}
 {% load static %}
+{% load course_resources %}
 {% comment %}
 Mövzular paneli (2026-09-28 redizayn). Fayl adı tarixi səbəbdən «accordion»-dur;
 artıq Bootstrap akkordeonu yoxdur — panel başlığı `course_dashboard.html`-dədir.
@@ -64,9 +65,36 @@ Açılıb-bağlanma: `[data-cd-topic-toggle]` → course_panel.js.
       </div>
 
       <div class="cd-topic__body" id="topicResources{{ topic.id }}" hidden>
+        {% if topic.description %}
+          {# 2026-12-03: «Məqsəd: …» / «Praktiki tapşırıq: …» abzasları başlıqlı bloklar kimi (course_resources.topic_blocks). #}
+          <div class="cd-topic__blocks">
+            {% for block in topic.description|topic_blocks %}
+              <div class="cd-topic__block cd-topic__block--{{ block.kind }}">
+                {% if block.label %}<span class="cd-topic__block-label"><i class="fas {{ block.icon }}" aria-hidden="true"></i> {{ block.label }}</span>{% endif %}
+                <p>{{ block.text|linebreaksbr }}</p>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
         {% if res_count %}
+          {# 2026-12-03: YouTube / Vimeo video dərsləri mövzunun başında kart kimi (kliklə yüklənən oynadıcı). #}
+          {% with ordered=topic.resources.all|dictsort:"created_at" %}
+          <ol class="cd-lessons">
+            {% for resource in ordered %}{% if resource.video_embed %}
+            <li class="cd-lesson">
+              {% include "courses/partials/_resource_embed.html" %}
+              <div class="cd-lesson__meta">
+                <span class="cd-lesson__n">{% include "courses/partials/_cd_icon.html" with icon="play" size=12 %}</span>
+                <div>
+                  <h4 class="cd-lesson__title">{{ resource.title }}</h4>
+                  {% if resource.description %}<p class="cd-lesson__desc">{{ resource.description|truncatechars:140 }}</p>{% endif %}
+                </div>
+              </div>
+            </li>
+            {% endif %}{% endfor %}
+          </ol>
           <ul class="cd-res-list">
-            {% for resource in topic.resources.all %}
+            {% for resource in ordered %}{% if not resource.video_embed %}
             <li class="cd-res-item{% if resource.file and resource.is_video_file %} cd-res-item--video{% endif %}">
               <span class="cd-res-ic cd-res-ic--{{ resource.resource_type }}" aria-hidden="true">
                 {% if resource.resource_type == 'link' %}{% include "courses/partials/_cd_icon.html" with icon="link" size=16 %}
@@ -109,8 +137,9 @@ Açılıb-bağlanma: `[data-cd-topic-toggle]` → course_panel.js.
                 </details>
               {% endif %}
             </li>
-            {% endfor %}
+            {% endif %}{% endfor %}
           </ul>
+          {% endwith %}
         {% else %}
           <p class="cd-topic__empty">{% trans "empty_resource" context "courses.partial.topic_accordion" %}</p>
         {% endif %}
@@ -153,3 +182,4 @@ Açılıb-bağlanma: `[data-cd-topic-toggle]` → course_panel.js.
 {% endif %}
 
 <script src="{% static 'courses/js/topic_accordion.js' %}?v=20260928-1" defer></script>
+<script src="{% static 'courses/js/resource_embed.js' %}?v=20261203-vid" defer></script>

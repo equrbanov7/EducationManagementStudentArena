@@ -22,6 +22,10 @@ FACT_LABELS = {
     "course": pgettext_lazy(_CTX, "Kurs"),
     "education_form": pgettext_lazy(_CTX, "Təhsil forması"),
     "student_status": pgettext_lazy(_CTX, "Tələbənin statusu"),
+    # «Kurs sertifikatı» (2026-12-03) — kursun adı «course» açarındadır (yuxarıda).
+    "certificate": pgettext_lazy(_CTX, "Sertifikat"),
+    "certificate_track": pgettext_lazy(_CTX, "İstiqamət"),
+    "result": pgettext_lazy(_CTX, "Nəticə"),
 }
 
 

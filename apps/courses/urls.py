@@ -18,6 +18,7 @@ Namespace: courses:
 from django.urls import path
 
 from . import views
+from .certificates import views as certificate_views
 
 app_name = "courses"
 
@@ -43,6 +44,11 @@ urlpatterns = [
     # Bir kursun statistikası (sahib / idarə edən / nəzarət) + «Bəyən» (JSON, sahibdən başqa hər baxan)
     path("<int:course_id>/stats/", views.CourseStatsView.as_view(), name="course_stats"),
     path("<int:course_id>/like/", views.CourseLikeView.as_view(), name="course_like"),
+    # «Sertifikatlı kurs» (2026-12-03): tələbə sertifikatı alır → HTML sertifikat + möhürlü PDF (QR → /yoxla/<kod>/)
+    path("<int:course_id>/certificate/claim/", certificate_views.claim_certificate, name="certificate_claim"),
+    path("<int:course_id>/certificate/join/", certificate_views.join_certified_course, name="certificate_join"),
+    path("certificate/<uuid:certificate_id>/", certificate_views.certificate_detail, name="certificate_detail"),
+    path("certificate/<uuid:certificate_id>/pdf/", certificate_views.certificate_pdf, name="certificate_pdf"),
     # GET /courses/<id>/edit/ → Kurs redaksiya
     path("<int:course_id>/edit/", views.EditCourseView.as_view(), name="edit_course"),
     # POST /courses/<id>/delete/ → Kurs sil

@@ -328,3 +328,50 @@ body.ems-cc-confirming .modal-backdrop { z-index: 1200; }
 .mc-empty-title { font-weight: 800; color: var(--ems-neutral-900); margin-bottom: 12px; }
 .mc-empty-text { color: var(--ems-neutral-500); max-width: 480px; margin: 0 auto 24px; }
 .mc-btn--auto-lg { width: auto; padding: 14px 28px; display: inline-block; }
+
+/* ═══ Sertifikatlı kurs (2026-12-03) — açar + ayarlar bloku (.ems-cc-cert) ═══ */
+.ems-cc-cert {
+    margin: 0 0 22px; padding: 0; min-width: 0; overflow: hidden;
+    border: 1.5px solid var(--ems-neutral-200, #e2e8f0); border-radius: 16px;
+    background: var(--ems-bg, #fff); transition: border-color .2s, box-shadow .2s;
+}
+.ems-cc-cert.is-on {
+    border-color: #c9a227;
+    box-shadow: 0 10px 28px -18px rgba(201, 162, 39, .9);
+}
+.ems-cc-cert__head {
+    display: flex; align-items: center; gap: 14px; margin: 0; padding: 16px 18px; cursor: pointer;
+}
+.ems-cc-cert.is-on .ems-cc-cert__head {
+    background: linear-gradient(110deg, #0f172a 0%, #312e81 65%, #4f46e5 100%); color: #fff;
+}
+.ems-cc-cert__icon {
+    flex: 0 0 auto; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+    background: #fdf3d1; color: #8a6a00;
+}
+.ems-cc-cert.is-on .ems-cc-cert__icon { background: linear-gradient(145deg, #f6d77a, #c9a227); color: #3b2a00; }
+.ems-cc-cert__titles { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.ems-cc-cert__title { font-weight: 800; font-size: 15px; }
+.ems-cc-cert__hint { font-size: 12.5px; line-height: 1.45; color: var(--ems-neutral-600, #475569); }
+.ems-cc-cert.is-on .ems-cc-cert__hint { color: rgba(255, 255, 255, .78); }
+.ems-cc-cert__body { padding: 18px 18px 4px; border-top: 1px solid var(--ems-neutral-100, #f1f5f9); }
+.ems-cc-cert__body[hidden] { display: none; }
+.ems-cc-cert__grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 14px; }
+@media (max-width: 600px) { .ems-cc-cert__grid { grid-template-columns: 1fr; } }
+
+/* iOS üslublu açar — real checkbox görünməz qalır (klaviatura + forma kontraktı). */
+.ems-cc-switch { position: relative; flex: 0 0 auto; width: 46px; height: 26px; }
+.ems-cc-switch__input {
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1;
+}
+.ems-cc-switch__track {
+    position: absolute; inset: 0; border-radius: 999px; background: var(--ems-neutral-300, #cbd5e1);
+    transition: background .2s;
+}
+.ems-cc-switch__track::after {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .3); transition: transform .2s;
+}
+.ems-cc-switch__input:checked + .ems-cc-switch__track { background: #c9a227; }
+.ems-cc-switch__input:checked + .ems-cc-switch__track::after { transform: translateX(20px); }
+.ems-cc-switch__input:focus-visible + .ems-cc-switch__track { outline: 3px solid rgba(79, 70, 229, .45); outline-offset: 2px; }

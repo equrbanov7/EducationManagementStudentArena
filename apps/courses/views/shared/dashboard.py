@@ -20,6 +20,8 @@ from django.views.generic import DetailView
 
 from apps.courses import dashboard_sources
 from apps.courses.access import resolve_course_access
+from apps.courses.certificates.access import can_manage_certificates, certificate_form_kwargs
+from apps.courses.certificates.panel import build_panel as build_certificate_panel
 from apps.courses.engagement import course_engagement, record_course_view
 from apps.courses.forms import CourseForm, CourseResourceForm, CourseTopicForm
 from apps.courses.models import Course, CourseMembership
@@ -120,6 +122,7 @@ _TAB_META = (
 
 def _build_dashboard_tabs(context):
     manage = context["can_manage_course"]
+    certificate_panel = context.get("certificate_panel")
     counts = {
         "topics": len(context["topics"]),
         "assignments": len(context["assignments"] if manage else context["assignments_with_user_data"]),
@@ -128,6 +131,7 @@ def _build_dashboard_tabs(context):
         "projects": len(context["projects"] if manage else context["projects_with_user_data"]),
         "resources": len(context["resources"]),
         "members": len(context["members"]),
+        "certificate": (certificate_panel.get("manage") or {}).get("issued_count", 0) if certificate_panel else 0,
     }
     tabs = []
     for key, icon, (label_ctx, label_id), hint_id in _TAB_META:
@@ -141,6 +145,20 @@ def _build_dashboard_tabs(context):
                 "hint": pgettext("courses.dashboard", hint_id),
                 "count": counts[key],
             }
+        )
+    if certificate_panel:
+        # 2026-12-03: sertifikatlı kursda ikinci tab — tələbəyə imtahan/nəticə yolu, idarə edənə verilənlər.
+        tabs.insert(
+            1,
+            {
+                "key": "certificate",
+                "icon": "award",
+                "label": pgettext("courses.certificate", "Sertifikat"),
+                "hint": pgettext(
+                    "courses.certificate", "Sertifikat imtahanı, tələb olunan nəticə və verilmiş sertifikatlar."
+                ),
+                "count": counts["certificate"],
+            },
         )
     return tabs, counts
 
@@ -389,7 +407,7 @@ class CourseDashboardView(LoginRequiredMixin, DetailView):
             # Form instance-ları
             # ─────────────────────────────────────────────────────────────────
             context["topic_form"] = CourseTopicForm()
-            context["edit_course_form"] = CourseForm(instance=course)
+            context["edit_course_form"] = CourseForm(instance=course, **certificate_form_kwargs(self.request, course))
             context["resource_form"] = CourseResourceForm()
 
             # ─────────────────────────────────────────────────────────────────
@@ -424,6 +442,15 @@ class CourseDashboardView(LoginRequiredMixin, DetailView):
             context["is_visitor"] and can_oversee_course(self.request, course)
         )
 
+        context["certificate_panel"] = build_certificate_panel(
+            course=course,
+            user=user,
+            is_student=context["is_student"],
+            # Verilmiş sertifikatlar siyahısı yalnız kurs SAHİBİNƏ və açar daşıyana (ikinci müəllim baxa bilməz — review).
+            can_manage=context["is_owner"],
+            can_certify=can_manage_certificates(self.request),
+            is_visitor=context["is_visitor"],
+        )
         context["dashboard_tabs"], context["tab_counts"] = _build_dashboard_tabs(context)
         members = context["members"]
         context["student_member_count"] = sum(1 for m in members if m.role == "student")

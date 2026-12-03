@@ -49,14 +49,14 @@
 <div class="field{% if form.subject.errors %} has-error{% endif %}" data-ems-cc-subject>
   <label for="{{ form.subject.id_for_label }}" class="flabel">
     {{ form.subject.label }}
-    <span class="req">*</span>
+    <span class="opt">{% trans "optional" context "courses.create_page" %}</span>
   </label>
   <div class="bootstrap-single-select bootstrap-single-select--ems">{{ form.subject }}</div>
   <div class="ems-cc-groups" data-ems-cc-groups hidden>
     <span class="ems-cc-groups__label">{% trans "Əlavə olunacaq qruplar:" context "courses.create_page" %}</span>
     <span class="ems-cc-groups__list" data-ems-cc-groups-list></span>
   </div>
-  <div class="fhint">{% trans "Bu fənn üzrə dərs dediyiniz qruplara əlavə olunacaq; kursu yaratdıqdan sonra digər qrupları və ya ayrıca tələbəni üzvlər bölməsindən əlavə edə bilərsiniz." context "courses.create_page" %} {% trans "Heç bir fənnə aid olmayan ümumi kurs üçün siyahının sonundakı «Fənnə aid deyil» seçimini və «Bütün universitet» görünürlüyünü seçin." context "courses.create_page" %}</div>
+  <div class="fhint">{% trans "Bu fənn üzrə dərs dediyiniz qruplara əlavə olunacaq; kursu yaratdıqdan sonra digər qrupları və ya ayrıca tələbəni üzvlər bölməsindən əlavə edə bilərsiniz." context "courses.create_page" %} {% trans "Fənn seçmək məcburi deyil: «Fənnə aid deyil» qalsa kurs ümumi (məs. sertifikatlı) kurs kimi yaranır və üzvləri sonra özünüz əlavə edirsiniz." context "courses.create_page" %}</div>
   {{ form.subject_rows|json_script:"emsCcSubjectGroups" }}
   {% if form.subject.errors %}
     <div class="field-error">
@@ -137,6 +137,58 @@
       </span>
     </label>
     {% endfor %}
+  </div>
+</fieldset>
+{% endif %}
+
+{# Sertifikatlı kurs (2026-12-03) — yalnız `course_certificate.manage` açarı olana (RİM) render olunur #}
+{% if form.certificate_enabled %}
+<fieldset class="field ems-cc-cert{% if form.certificate_enabled.value %} is-on{% endif %}" data-ems-cc-cert>
+  <legend class="visually-hidden">{% trans "Sertifikatlı kurs" context "courses.certificate" %}</legend>
+  <label class="ems-cc-cert__head" for="{{ form.certificate_enabled.id_for_label }}">
+    <span class="ems-cc-cert__icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.2 13.6-1.7 7.4 5.5-3 5.5 3-1.7-7.4"/></svg>
+    </span>
+    <span class="ems-cc-cert__titles">
+      <span class="ems-cc-cert__title">{% trans "Sertifikatlı kurs" context "courses.certificate" %}</span>
+      <span class="ems-cc-cert__hint">{% trans "Tələbə sertifikat imtahanından tələb olunan nəticəni göstərəndə QR kodlu rəsmi sertifikat alır." context "courses.certificate" %}</span>
+    </span>
+    <span class="ems-cc-switch">{{ form.certificate_enabled }}<span class="ems-cc-switch__track" aria-hidden="true"></span></span>
+  </label>
+
+  <div class="ems-cc-cert__body" data-ems-cc-cert-body{% if not form.certificate_enabled.value %} hidden{% endif %}>
+    <div class="ems-cc-cert__grid">
+      <div class="field{% if form.certificate_track.errors %} has-error{% endif %}">
+        <label for="{{ form.certificate_track.id_for_label }}" class="flabel">{{ form.certificate_track.label }} <span class="req">*</span></label>
+        <div class="bootstrap-single-select bootstrap-single-select--ems">{{ form.certificate_track }}</div>
+        {% if form.certificate_track.errors %}<div class="field-error">{{ form.certificate_track.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="field{% if form.certificate_pass_percent.errors %} has-error{% endif %}">
+        <label for="{{ form.certificate_pass_percent.id_for_label }}" class="flabel">{{ form.certificate_pass_percent.label }}</label>
+        {{ form.certificate_pass_percent }}
+        <div class="fhint">{% trans "70–100 arası, defolt 80." context "courses.certificate" %}</div>
+        {% if form.certificate_pass_percent.errors %}<div class="field-error">{{ form.certificate_pass_percent.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+    <div class="field{% if form.certificate_title.errors %} has-error{% endif %}">
+      <label for="{{ form.certificate_title.id_for_label }}" class="flabel">{{ form.certificate_title.label }} <span class="opt">{% trans "optional" context "courses.create_page" %}</span></label>
+      {{ form.certificate_title }}
+      <div class="fhint">{% trans "Sertifikatda iri hərflərlə yazılır. Boş qalsa istiqamətin adı yazılır (məs. «Frontend Developer»)." context "courses.certificate" %}</div>
+      {% if form.certificate_title.errors %}<div class="field-error">{{ form.certificate_title.errors.0 }}</div>{% endif %}
+    </div>
+    {% if form.certificate_exam %}
+    <div class="field{% if form.certificate_exam.errors %} has-error{% endif %}">
+      <label for="{{ form.certificate_exam.id_for_label }}" class="flabel">{{ form.certificate_exam.label }}</label>
+      <div class="bootstrap-single-select bootstrap-single-select--ems">{{ form.certificate_exam }}</div>
+      <div class="fhint">{% trans "Yalnız bu kursun TEST imtahanları. Tələbə ən azı 10 suallıq cəhddə minimum nəticəni göstərməlidir." context "courses.certificate" %}</div>
+      {% if form.certificate_exam.errors %}<div class="field-error">{{ form.certificate_exam.errors.0 }}</div>{% endif %}
+    </div>
+    {% elif not is_edit %}
+    <div class="ems-cc-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <span>{% trans "Kursu yaratdıqdan sonra «İmtahanlar» bölməsində test imtahanı qurun və «Redaktə et» pəncərəsində onu sertifikat imtahanı kimi seçin." context "courses.certificate" %}</span>
+    </div>
+    {% endif %}
   </div>
 </fieldset>
 {% endif %}

@@ -33,6 +33,9 @@ CONTENT_SECURITY_POLICY = {
             "data:",
             "blob:",
             *MICROSOFT_CLARITY_IMG_SRC,
+            # Kurs video dərslərinin önizləmə şəkilləri (apps/courses/video_embed.py, 2026-12-03).
+            "https://i.ytimg.com",
+            "https://vumbnail.com",
         ],
         "media-src": [
             SELF,
@@ -56,6 +59,12 @@ CONTENT_SECURITY_POLICY = {
             "ws://localhost:8000",
             "ws://0.0.0.0:8000",
             *MICROSOFT_CLARITY_CONNECT_SRC,
+        ],
+        # Kurs video dərsləri — yalnız klikdən sonra qurulan YouTube (nocookie) / Vimeo oynadıcısı (2026-12-03).
+        "frame-src": [
+            SELF,
+            "https://www.youtube-nocookie.com",
+            "https://player.vimeo.com",
         ],
         "object-src": [NONE],
         "base-uri": [SELF],

@@ -1,6 +1,6 @@
 """Kurslar 2026-12-01 (sahib): fənn seçimi + avtomatik qruplar, «Bütün universitet», nəzarət kataloqu, kart oxu.
 
-* yaradılışda fənn MƏCBURİDİR (yükü olan müəllimdə); seçilən fənnin qrupları bildirişsiz əlavə olunur, kursun
+* yaradılışda fənn seçilir (2026-12-03-dən istəyə bağlı); seçilən fənnin qrupları bildirişsiz əlavə olunur, kursun
   kafedrası fənnin kafedrasıdır;
 * «Bütün universitet» — yayımlanmış kurs üzv olmayana yalnız-oxu açılır; qaralama tələbə üzvə də açılmır;
 * ``course.oversee`` əhatəsi: kafedra müdiri öz kafedrasını, dekanlıq laborantı öz fakültəsini, rektor hamısını görür;
@@ -115,10 +115,11 @@ class CreateWithSubjectTest(_CatalogBase):
         self.assertIn("üzvlər bölməsindən", html)
         self.assertIn('name="visibility"', html)
 
-    def test_subject_is_required_when_teacher_has_load(self):
+    def test_subject_is_optional_when_teacher_has_load(self):
+        # 2026-12-03 (sahib): fənn seçmək məcburi deyil — boş seçim ümumi kurs yaradır.
         response = self.client.post(self.URL, {"status": "draft", "title": "Layihə kursu"}, **AJAX)
-        self.assertEqual(response.status_code, 400)
-        self.assertFalse(Course.objects.filter(title="Layihə kursu").exists())
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertIsNone(Course.objects.get(title="Layihə kursu").subject_id)
 
     def test_create_attaches_subject_groups_without_notifications(self):
         response = self.client.post(

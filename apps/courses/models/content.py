@@ -183,6 +183,15 @@ class CourseResource(models.Model):
         return self.file_extension in _PLAYABLE_VIDEO_EXTENSIONS
 
     @property
+    def video_embed(self):
+        """YouTube / Vimeo ünvanıdırsa kursda oynadılan ``VideoEmbed`` (``apps.courses.video_embed``), deyilsə ``None``."""
+        if self.file or not self.url:
+            return None
+        from apps.courses.video_embed import embed_for
+
+        return embed_for(self.url)
+
+    @property
     def is_quicktime_video(self):
         """iPhone ``.MOV`` (çox vaxt HEVC) — Chrome/Android-də oynamaya bilər, «Endir» ehtiyatı göstərilir."""
         return self.file_extension == ".mov"

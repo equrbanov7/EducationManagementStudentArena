@@ -34,6 +34,8 @@ class DocType(models.TextChoices):
     ENROLLMENT_CERTIFICATE = "enrollment_certificate", pgettext_lazy(
         "verification.doc_type", "Təhsil aldığı yer haqqında arayış"
     )
+    #: Sertifikatlı kursun sertifikatı (sahib 2026-12-03) — ``courses.certificates``.
+    COURSE_CERTIFICATE = "course_certificate", pgettext_lazy("verification.doc_type", "Kurs sertifikatı")
 
 
 class DocumentSeal(models.Model):

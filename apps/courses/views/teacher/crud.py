@@ -22,6 +22,7 @@ from django.utils.translation import pgettext
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, UpdateView, View
 
+from apps.courses.certificates.access import can_manage_certificates, certificate_form_kwargs
 from apps.courses.forms import COURSE_STATUS_CHOICES, CourseForm
 from apps.courses.group_attach import attach_subject_groups
 from apps.courses.models import Course
@@ -100,6 +101,7 @@ class CreateCourseView(LoginRequiredMixin, CreateView):
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["subject_rows"] = self._subject_rows()
+        kwargs["allow_certificate"] = can_manage_certificates(self.request)
         if self._can_superadmin_select_organization():
             kwargs["allow_organization_selection"] = True
             kwargs["organization_queryset"] = self._organization_selection_queryset()
@@ -208,6 +210,11 @@ class EditCourseView(IsCourseOwnerMixin, UpdateView):
 
     def _is_ajax(self):
         return self.request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs.update(certificate_form_kwargs(self.request, self.object))
+        return kwargs
 
     def _render_body(self, form):
         return render_to_string(

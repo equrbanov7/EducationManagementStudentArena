@@ -18,6 +18,7 @@ from .default_roles_teaching_office import TEACHING_OFFICE_ROLES, apply_teaching
 from .default_roles_vice_dean import DEAN_OFFICE_ROLES, VICE_DEAN_ROLES
 from .permissions_announcements import apply_announcement_grants
 from .permissions_appeal_subject import apply_subject_appeal_grants
+from .permissions_course_certificate import apply_course_certificate_grants
 from .permissions_document_seal import apply_document_seal_grants
 from .permissions_hr import apply_hr_grants
 from .permissions_hr_contracts import apply_hr_contract_grants
@@ -588,12 +589,11 @@ apply_workload_load_grants(UNIVERSITY_ROLES)
 apply_hr_contract_grants(UNIVERSITY_ROLES)
 # «Transkript və arayış vermək» (2026-10-19): `transcript.issue`. Mövcud: verification/0004.
 apply_transcript_grants(UNIVERSITY_ROLES)
-
 # Tyutor + laborant (2026-10-27): kafedranın sillabus / dərs materialına OXU. Mövcud: organizations/0074.
 apply_unit_view_grants(UNIVERSITY_ROLES)
-# Laborant (2026-10-29): öz kafedrasının «Yük bölgüsü» — baxış + redaktə. Mövcud: organizations/0077.
-apply_lab_workload_grants(UNIVERSITY_ROLES)
+apply_lab_workload_grants(UNIVERSITY_ROLES)  # 2026-10-29 laborant «Yük bölgüsü». Mövcud: organizations/0077.
 apply_subject_appeal_grants(UNIVERSITY_ROLES)
+apply_course_certificate_grants(UNIVERSITY_ROLES)  # 2026-12-03 sertifikatlı kurs (RİM). Mövcud: courses/0007.
 
 # Rol auditi (2026-10-13, sahib «tövsiyə olunan variantlarla»): açar verilişi/alınması + ölü açarlar.
 # Mövcud tenantlar: organizations/0061. SONUNCU olmalıdır — əvvəlki addımların əlavələrini də süzür.

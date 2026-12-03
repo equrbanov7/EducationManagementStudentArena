@@ -1,7 +1,7 @@
 """Kurslar 2026-12-02 (sahib): «Fənnə aid deyil — ümumi kurs» seçimi.
 
 Yükü olan müəllim fənnə bağlı olmayan kurs (məs. bütün universitet üçün «AI alətləri») yarada bilsin:
-* seçim yalnız «Bütün universitet» görünürlüyü ilə qəbul olunur;
+* 2026-12-03 (sahib «fənn seçmək məcbur deyil»): boş seçim = ümumi kurs, istənilən görünürlüklə;
 * kurs fənnsiz və kafedrasız yaranır, heç bir qrup/tələbə əlavə olunmur, bildiriş getmir.
 """
 
@@ -21,17 +21,18 @@ class GeneralCourseOptionTest(_CatalogBase):
 
     def test_modal_offers_general_option(self):
         html = self.client.get(self.URL).content.decode()
-        self.assertIn(f'value="{CourseForm.GENERAL_SUBJECT}"', html)
-        self.assertIn("Fənnə aid deyil", html)
+        self.assertIn('<option value="" selected>Fənnə aid deyil', html)
 
-    def test_general_course_requires_university_visibility(self):
+    def test_general_course_allowed_with_group_visibility(self):
         response = self.client.post(
             self.URL,
             {"status": "draft", "title": "AI bələdçisi", "subject": CourseForm.GENERAL_SUBJECT, "visibility": "groups"},
             **AJAX,
         )
-        self.assertEqual(response.status_code, 400)
-        self.assertFalse(Course.objects.filter(title="AI bələdçisi").exists())
+        self.assertEqual(response.status_code, 200, response.content)
+        course = Course.objects.get(title="AI bələdçisi")
+        self.assertIsNone(course.subject_id)
+        self.assertFalse(course.is_university_wide)
 
     def test_general_university_course_has_no_subject_and_no_members(self):
         response = self.client.post(

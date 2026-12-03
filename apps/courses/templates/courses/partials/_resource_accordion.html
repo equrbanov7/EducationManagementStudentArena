@@ -16,7 +16,8 @@ ilə işləyir. View `resources`-i `select_related("topic")` ilə verir (N+1 yox
     <article class="cd-res-card">
       <div class="cd-res-card__top">
         <span class="cd-res-ic cd-res-ic--{{ resource.resource_type }}" aria-hidden="true">
-          {% if resource.resource_type == 'link' %}{% include "courses/partials/_cd_icon.html" with icon="link" size=18 %}
+          {% if resource.video_embed %}{% include "courses/partials/_cd_icon.html" with icon="play" size=18 %}
+          {% elif resource.resource_type == 'link' %}{% include "courses/partials/_cd_icon.html" with icon="link" size=18 %}
           {% elif resource.resource_type == 'video' %}{% include "courses/partials/_cd_icon.html" with icon="video" size=18 %}
           {% else %}{% include "courses/partials/_cd_icon.html" with icon="file" size=18 %}{% endif %}
         </span>
@@ -41,6 +42,8 @@ ilə işləyir. View `resources`-i `select_related("topic")` ilə verir (N+1 yox
 
       {% if resource.file and resource.is_video_file %}
         {% include "courses/partials/_resource_video.html" with preload="metadata" %}
+      {% elif resource.video_embed %}
+        {% include "courses/partials/_resource_embed.html" %}
       {% endif %}
 
       <div class="cd-res-card__foot">
@@ -84,3 +87,4 @@ ilə işləyir. View `resources`-i `select_related("topic")` ilə verir (N+1 yox
 {% endif %}
 
 <script src="{% static 'courses/js/resource_accordion.js' %}?v=20261019-res" defer></script>
+<script src="{% static 'courses/js/resource_embed.js' %}?v=20261203-vid" defer></script>

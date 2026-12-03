@@ -433,3 +433,55 @@
 .cst-page .ems-table th.ems-table__num[scope="col"] {
     text-align: right;
 }
+
+/* ── «Sertifikat» çipi kurs kartlarında (2026-12-03) ─────────────────── */
+.crs-cert-chip {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 5px;
+    width: max-content;
+    padding: 2px 9px;
+    border: 1px solid #ecd28a;
+    border-radius: var(--ems-r-pill, 999px);
+    background: linear-gradient(90deg, #fff7db, #fdecc0);
+    color: #7a5b00;
+    font-size: var(--ems-fs-xs, 0.75rem);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ── «Sertifikatlarım» zolağı — tələbənin «Kurslarım» bölməsi (2026-12-03) ── */
+.crs-mycerts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid #ecd28a;
+    border-radius: var(--ems-r-lg, 12px);
+    background: linear-gradient(90deg, #fffbeb, #fff7db);
+}
+.crs-mycerts__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #7a5b00;
+    font-weight: 800;
+    font-size: var(--ems-fs-sm, 0.875rem);
+}
+.crs-mycerts__item {
+    display: inline-grid;
+    gap: 1px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #0f172a, #4f46e5);
+    color: #fff;
+    text-decoration: none;
+    line-height: 1.25;
+}
+.crs-mycerts__item b { font-size: 13px; }
+.crs-mycerts__item span { font-size: 11px; color: #f6d77a; }
+.crs-mycerts__item:hover,
+.crs-mycerts__item:focus-visible { color: #fff; box-shadow: 0 8px 18px -10px rgba(79, 70, 229, .9); }

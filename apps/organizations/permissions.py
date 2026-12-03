@@ -25,6 +25,7 @@ from core.permissions import (  # noqa: F401
 from .permissions_account import merge_account_permissions
 from .permissions_accounting import merge_accounting_permissions
 from .permissions_announcements import merge_announcement_permissions
+from .permissions_course_certificate import merge_course_certificate_permissions
 from .permissions_document_seal import merge_document_seal_permissions
 from .permissions_hr import merge_hr_permissions
 from .permissions_hr_contracts import merge_hr_contract_permissions
@@ -468,10 +469,8 @@ merge_stage3(PERMISSION_CATEGORIES, PERMISSION_CATEGORY_LABELS, PERMISSION_LABEL
 merge_account_permissions(PERMISSION_CATEGORIES, PERMISSION_CATEGORY_LABELS, PERMISSION_LABELS)
 merge_system_permissions(PERMISSION_CATEGORIES, PERMISSION_CATEGORY_LABELS, PERMISSION_LABELS)  # 2026-10-01 monitorinq
 merge_announcement_permissions(PERMISSION_CATEGORIES, PERMISSION_CATEGORY_LABELS, PERMISSION_LABELS)  # 2026-10-06
-# «Kadr analitikası» (2026-10-11) — `people.hr_analytics` («people» kateqoriyasına, HR).
-merge_hr_permissions(PERMISSION_CATEGORIES, PERMISSION_CATEGORY_LABELS, PERMISSION_LABELS)
-# Rol auditi (2026-10-13) — `exam_center.decide`, `student.records_view`, `user.import_staff`.
-merge_role_audit_permissions(PERMISSION_CATEGORIES, PERMISSION_CATEGORY_LABELS, PERMISSION_LABELS)
+merge_hr_permissions(PERMISSION_CATEGORIES, PERMISSION_CATEGORY_LABELS, PERMISSION_LABELS)  # 2026-10-11 kadr
+merge_role_audit_permissions(PERMISSION_CATEGORIES, PERMISSION_CATEGORY_LABELS, PERMISSION_LABELS)  # 2026-10-13 audit
 # «Mühasibatlıq» + 25% təkrar imtahan (2026-10-18) — `accounting.view`, `retake.payment_verify`, `retake.manage`.
 merge_accounting_permissions(PERMISSION_CATEGORIES, PERMISSION_CATEGORY_LABELS, PERMISSION_LABELS)
 merge_document_seal_permissions(PERMISSION_CATEGORIES, PERMISSION_CATEGORY_LABELS, PERMISSION_LABELS)  # 2026-10-18
@@ -480,6 +479,7 @@ merge_transcript_permissions(PERMISSION_CATEGORIES, PERMISSION_CATEGORY_LABELS, 
 merge_workload_load_permissions(PERMISSION_CATEGORIES, PERMISSION_CATEGORY_LABELS, PERMISSION_LABELS)  # 2026-10-23
 merge_unit_view_permissions(PERMISSION_CATEGORIES, PERMISSION_CATEGORY_LABELS, PERMISSION_LABELS)  # 2026-10-27
 merge_rim_staff_permissions(PERMISSION_CATEGORIES, PERMISSION_CATEGORY_LABELS, PERMISSION_LABELS)  # 2026-11-12
+merge_course_certificate_permissions(PERMISSION_CATEGORIES, PERMISSION_CATEGORY_LABELS, PERMISSION_LABELS)  # 2026-12-03
 
 
 def get_permission_label(permission: str) -> str:

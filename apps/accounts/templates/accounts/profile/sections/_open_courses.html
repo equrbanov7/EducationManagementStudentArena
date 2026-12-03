@@ -17,7 +17,7 @@ yayımladığı kurslar — «Kurslarım» və «Təyin olunmuş kurslar» bölm
                 {% if cover_image_url %}<img src="{{ cover_image_url }}" alt="" loading="lazy">{% else %}<i class="fas fa-building-columns"></i>{% endif %}
             </span>
             <span class="mc-card__body">
-                <span class="mc-card__title">{{ course.title }}</span>
+                {% include "courses/partials/_certificate_chip.html" %}<span class="mc-card__title">{{ course.title }}</span>
                 {% if course.description %}<span class="mc-card__desc">{{ course.description }}</span>{% endif %}
                 <span class="mc-card__stats">
                     <span class="mc-stat"><i class="fas fa-user" aria-hidden="true"></i> {{ course.owner.get_full_name|default:course.owner.username }}</span>
