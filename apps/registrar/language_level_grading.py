@@ -4,6 +4,7 @@ from collections import defaultdict
 from collections.abc import Mapping
 from copy import copy
 from decimal import Decimal
+from functools import partial
 
 from django.db.models import Count, F, Sum
 
@@ -326,6 +327,7 @@ def parts_for(
 ):
     from . import activity_kinds, entry_standard
     from . import language_business_grading as business
+    from . import part_time as part_time_rules
     from .gradebook_components import round_score
     from .models import AssessmentComponent, ComponentScore, LessonMark
 
@@ -355,9 +357,15 @@ def parts_for(
         for mark in marks
         if mark.score is not None and activity_kinds.mark_kind(mark) == "seminar"
     ]
-    # Sahib 2026-12-02: ən azı 2 praktiki məşğələ qiyməti sayılır (1 qiymət 10 → 5) — RİM açarı ilə.
+    # Sahib 2026-12-02: ən azı 2 praktiki məşğələ qiyməti sayılır (1 qiymət 10 → 5) — RİM açarı ilə; qiyabi
+    # tələbədə 1 qiymət kifayətdir (sahib 2026-12-03) — əlamət yalnız 1 qiymət olanda oxunur.
     flags = getattr(rule, "flags", None)
     min_count = flags.activity_min_count if flags is not None else academic_rules.activity_min_count()
+    part_min = flags.activity_min_count_part_time if flags is not None else academic_rules.activity_min_count(True)
+    part_time = getattr(rule, "part_time", None)
+    if part_time is None:
+        part_time = partial(part_time_rules.student_is_part_time, enrollment)
+    min_count = activity_kinds.effective_min_count(min_count, len(seminar), part_time, part_min)
     activity = activity_kinds.pooled_mean(sum(seminar, Decimal(0)), len(seminar), min_count) if seminar else Decimal(0)
     activity = max(Decimal(0), activity)
     midterm_ids = {component.pk for component in components if component.kind == "kollokvium"}

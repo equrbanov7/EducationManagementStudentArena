@@ -69,6 +69,7 @@ from apps.registrar import (
     exam_eligibility,
     language_level_analytics,
     language_level_grading,
+    part_time,
     selfwork_points,
 )
 from apps.registrar.finals import effective_exam_score
@@ -371,6 +372,8 @@ def build_period_analytics(*, organization, period, scope_q=None) -> dict:
     exams = _exam_map(enrollment_ids)
     resits = _resit_map(enrollment_ids)
     records = _record_map(organization, flat.values("student_id"))
+    # Qiyabi tələbədə fəallıq üçün 1 qiymət kifayətdir (sahib 2026-12-03) — yalnız 1 qiymətli tələbə olanda TƏK sorğu.
+    part_time_students = part_time.PendingPartTime({organization.pk: flat.values("student_id")})
     # R01: tələbənin plan krediti (fənn + semestr → kataloq) — 2 sabit sorğu, sətir başına lüğət axtarışı.
     credits = credit_source.resolver_for_students(
         organization, flat.values("student_id"), subject_ids={row[14] for row in info.values()}
@@ -438,6 +441,7 @@ def build_period_analytics(*, organization, period, scope_q=None) -> dict:
                 selfwork_points=selfwork_sums.get(enrollment_key, _ZERO),
                 selfwork_counted=has_selfwork,
                 flags=flags,
+                part_time=part_time_students.lazy(student_key),
             ).total
         else:
             if use_components:

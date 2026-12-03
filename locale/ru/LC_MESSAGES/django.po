@@ -125865,3 +125865,15 @@ msgstr "Перейти к экзамену"
 msgctxt "courses.certificate"
 msgid "Sertifikatlarım"
 msgstr "Мои сертификаты"
+
+msgctxt "syllabus.assessment"
+msgid "Qiyabi tələbələrdə 1 qiymət kifayətdir."
+msgstr "Для студентов заочной формы достаточно 1 оценки."
+
+msgctxt "core.runtime_settings"
+msgid "Qiyabi tələbələrdə fəallıq üçün 1 qiymət kifayətdir"
+msgstr "Для студентов заочной формы для балла активности достаточно 1 оценки"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə tətbiq olunmur: bütün fənlərdə 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələr üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir."
+msgstr "Если включено, правило «минимум 2 оценки» не применяется к студентам заочной формы: по всем предметам достаточно 1 оценки (1 оценка 10 → 10). Для студентов очной формы правило не меняется. Заочный — студент, у которого в академической записи или в группе указана форма обучения «Заочная»."

@@ -26,6 +26,9 @@ RECOGNITION_ALLOWANCE = 1
 LAB_GROUP_ALLOWANCE = 1
 #: 2026-11-07: seminar alt qrupları (``SeminarGroup``) qridə SABİT 1 sorğu əlavə edir (``seminar_groups.prime``).
 SEMINAR_GROUP_ALLOWANCE = 1
+#: 2026-12-03: qiyabi əlaməti (fəallıqda 1 qiymət, :mod:`apps.registrar.part_time`) — YALNIZ minimumdan az qiyməti olan
+#: tələbə varsa SABİT 1 sorğu (dəstin bütün tələbələri üçün toplu, tənbəl); belə tələbə yoxdursa sorğu yoxdur.
+PART_TIME_ALLOWANCE = 1
 CREDIT_SURFACES = (
     "transcript/",
     "period_analytics/",
@@ -66,6 +69,8 @@ class _ParityChecks:
     expected: dict = {}
     #: Yeni dövrün orta yekunu (``period_analytics`` və ``academic_summary`` eyni nəticələrdən).
     new_avg_total = ""
+    #: Birgə ortada 1 qiymətli tələbə var → qiyabi əlaməti oxunur (:data:`PART_TIME_ALLOWANCE`).
+    part_time_lookup = False
 
     def test_all_mirrors_and_query_budgets(self):
         probe = MirrorProbe(self)
@@ -94,6 +99,7 @@ class _ParityChecks:
             for surface, count in probe.queries.items():
                 with self.subTest(query_budget=surface):
                     allowance = CREDIT_SOURCE_ALLOWANCE if surface.startswith(CREDIT_SURFACES) else 0
+                    allowance += PART_TIME_ALLOWANCE if self.part_time_lookup else 0
                     if surface.startswith("transcript/"):
                         allowance += RECOGNITION_ALLOWANCE
                     if surface.startswith("journal_grid/"):
@@ -120,3 +126,4 @@ class EntryStandardPooledMinTwoParityTest(_ParityChecks, EntryStandardFixture, T
 
     expected = EXPECTED_POOLED_MIN_TWO
     new_avg_total = "62.67"  # (74 + 60 + 54) / 3
+    part_time_lookup = True  # M1/s1-in yeganə lab balı — əyani olduğu yoxlanır

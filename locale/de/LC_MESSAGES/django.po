@@ -127278,3 +127278,15 @@ msgstr "Zur Prüfung"
 msgctxt "courses.certificate"
 msgid "Sertifikatlarım"
 msgstr "Meine Zertifikate"
+
+msgctxt "syllabus.assessment"
+msgid "Qiyabi tələbələrdə 1 qiymət kifayətdir."
+msgstr "Für Teilzeitstudierende genügt 1 Note."
+
+msgctxt "core.runtime_settings"
+msgid "Qiyabi tələbələrdə fəallıq üçün 1 qiymət kifayətdir"
+msgstr "Für Teilzeitstudierende genügt 1 Note für die Aktivitätspunktzahl"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə tətbiq olunmur: bütün fənlərdə 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələr üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir."
+msgstr "Wenn aktiviert, gilt die Regel «mindestens 2 Noten» nicht für Teilzeitstudierende: In allen Fächern genügt 1 Note (1 Note 10 → 10). Für Vollzeitstudierende ändert sich die Regel nicht. Teilzeit — Studierende, deren Studienakte oder Gruppe die Studienform «Teilzeit» hat."
