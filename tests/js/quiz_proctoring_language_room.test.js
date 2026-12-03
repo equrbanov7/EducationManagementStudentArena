@@ -268,8 +268,36 @@ test("supervision room: renders locked first-class rows with «Bərpa et» and p
         assert.equal(post.url, "/exams/q/supervision/attempts/11/resume/");
         assert.equal(post.opts.body.get("grant_extra_chance"), "1");
 
+        // Sahib 2026-12-03: «əlavə şans» seçilməyəndə də sahə göndərilir (boş multipart prod-da 400 alırdı).
+        calls.length = 0;
+        resume.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+        doc.querySelector('[data-svr-confirm="resume"]').dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+        const plain = calls.find((call) => call.opts.method === "POST");
+        assert.equal(plain.opts.body.get("grant_extra_chance"), "0");
+
         doc.getElementById("svr-state-filter").value = "locked";
         doc.getElementById("svr-state-filter").dispatchEvent(new w.Event("change", { bubbles: true }));
         assert.equal(doc.querySelectorAll("#svr-rows tr").length, 1);
+    } finally { w.close(); }
+});
+
+test("supervision room: restoring a teacher-paused (manual) student never sends an empty form body", async () => {
+    // Sahib 2026-12-03 (yazılı imtahan): əl ilə dayandırmada «əlavə şans» gizlidir — əvvəl FormData sahəsiz gedirdi və
+    // prod-un Daphne/Twisted qatı onu «400 Bad Request» ilə rədd edirdi («Bərpa et» heç nə etmirdi).
+    const snapshot = {
+        counts: { locked: 1, in_exam: 1 },
+        rows: [row(21, { state: "locked", manual_lock: true, can_resume: true, can_pause: false })],
+    };
+    const { w, doc, calls } = await room(snapshot);
+    try {
+        doc.querySelector('[data-svr-action="resume"][data-attempt-id="21"]')
+            .dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+        assert.equal(doc.querySelector("[data-svr-extra-wrap]").hidden, true);
+        doc.getElementById("svr-resume-extra").checked = true; // gizli qutu seçilsə belə əlavə şans verilmir
+        doc.querySelector('[data-svr-confirm="resume"]').dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+        const post = calls.find((call) => call.opts.method === "POST");
+        assert.equal(post.url, "/exams/q/supervision/attempts/21/resume/");
+        assert.deepEqual(Array.from(post.opts.body.keys()), ["grant_extra_chance"]);
+        assert.equal(post.opts.body.get("grant_extra_chance"), "0");
     } finally { w.close(); }
 });
