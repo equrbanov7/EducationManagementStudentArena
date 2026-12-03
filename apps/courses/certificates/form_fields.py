@@ -1,6 +1,6 @@
 """Kurs formasında «Sertifikatlı kurs» sahələri (sahib 2026-12-03).
 
-``CourseForm`` bu sahələri YALNIZ ``allow_certificate=True`` olanda saxlayır (``course.certificate`` açarı —
+``CourseForm`` bu sahələri YALNIZ ``allow_certificate=True`` olanda saxlayır (``course_certificate.manage`` açarı —
 bu gün RİM); açarı olmayanda sahələr formadan çıxarılır və kursun mövcud dəyərləri dəyişmir (ModelForm
 yalnız formadakı sahələri yazır). ``forms.py`` ölçü büdcəsindədir — məntiq buradadır.
 

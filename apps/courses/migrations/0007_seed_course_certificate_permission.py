@@ -1,9 +1,9 @@
-"""`course.certificate` açarını MÖVCUD tenantların RİM rollarına verir (sahib 2026-12-03).
+"""`course_certificate.manage` açarını MÖVCUD tenantların RİM rollarına verir (sahib 2026-12-03).
 
 Yeni təşkilatlar açarı ``default_roles_university`` → ``apply_course_certificate_grants`` ilə alır; bu
 miqrasiya köhnə tenantları eyni vəziyyətə gətirir (``verification/0002`` naxışı):
 
-* ``*`` və ya ``course.*`` daşıyan rola TOXUNULMUR;
+* ``*`` və ya ``course_certificate.*`` daşıyan rola TOXUNULMUR;
 * açar artıq varsa heç nə dəyişmir → İDEMPOTENTDİR.
 
 Rol siyahısı QƏSDƏN burada DONDURULUB. Geri dönüş: açarı yalnız bu rollardan götürür.
@@ -11,8 +11,8 @@ Rol siyahısı QƏSDƏN burada DONDURULUB. Geri dönüş: açarı yalnız bu rol
 
 from django.db import migrations
 
-_KEY = "course.certificate"
-_COVERING = ("*", "course.*")
+_KEY = "course_certificate.manage"
+_COVERING = ("*", "course_certificate.*")
 _ROLES = ("ikt_rehber", "rim_staff")
 
 

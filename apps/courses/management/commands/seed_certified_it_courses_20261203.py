@@ -13,7 +13,8 @@ Sahib: kursun sahibi — təşkilatın aktiv RİM rəhbəri (``ikt_rehber`` üzv
 dəyişmək olar. Tələbələr kursa kurs səhifəsindəki «Sertifikat proqramına qoşul» ilə özləri qoşulur.
 
 İdempotent: kurs ``settings[MARK] = key`` ilə tanınır, mövcud kurs yenidən yaradılmır. DEFOLT DRY-RUN.
-``--undo`` YALNIZ bu əmrin yaratdığı və hələ sertifikat / imtahan cəhdi OLMAYAN kursları silir.
+``--undo`` YALNIZ bu əmrin yaratdığı və seed-dən sonra HEÇ BİR məlumat (üzv, tapşırıq, təqdimat, əlavə mövzu/resurs,
+imtahan cəhdi, sertifikat) yaranmamış kursları silir; qalanları saxlayır (``courses_kept_in_use``).
 Stdout-a YALNIZ saylar (``it_courses:``); gözlənilməz xəta ``CommandError: it_courses_failed_<sinif>_<mətn>``.
 """
 
@@ -26,7 +27,8 @@ from collections import Counter
 from django.apps import apps as django_apps
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
+from django.db import router, transaction
+from django.db.models.deletion import Collector
 
 from apps.courses.it_catalog import COURSES
 from apps.courses.models import Course, CourseCertificate, CourseResource, CourseTopic
@@ -180,13 +182,40 @@ def seed(organization, actor, owner_username, counts):
         counts["questions"] += questions
 
 
+#: Silinəndə yalnız bu cədvəllərə toxunulmasına icazə var (seed-in özü + baxış/bəyənmə statistikası).
+UNDO_ALLOWED = frozenset(
+    {"courses.Course", "courses.CourseTopic", "courses.CourseResource", "courses.CourseViewDay", "courses.CourseLike"}
+)
+
+
+def _in_use(course, exams) -> bool:
+    """Kursda seed-dən sonra yaranmış İSTƏNİLƏN məlumat varsa (üzv, tapşırıq, təqdimat, cəhd, sertifikat) ``True``.
+
+    Review 2026-12-03: ``course.delete()`` CASCADE ilə üzvlükləri, tapşırıqları və təqdimatları da silərdi —
+    ona görə silinəcək hər şey ``Collector`` ilə yığılır və icazəli siyahıdan kənar bir sətir varsa kurs saxlanılır.
+    """
+    if CourseCertificate.objects.filter(course=course).exists():
+        return True
+    if ExamAttempt.objects.filter(exam__in=exams).exists():
+        return True
+    spec = next((item for item in COURSES if item["key"] == (course.settings or {}).get(MARK)), None)
+    if spec is not None:
+        if course.topics.count() != len(spec["topics"]):
+            return True
+        expected = sum(len(topic["videos"]) + len(topic["links"]) for topic in spec["topics"])
+        if course.resources.count() != expected:
+            return True
+    collector = Collector(using=router.db_for_write(Course))
+    collector.collect([course])
+    if any(model._meta.label not in UNDO_ALLOWED and rows for model, rows in collector.data.items()):
+        return True
+    return any(qs.model._meta.label not in UNDO_ALLOWED and qs.exists() for qs in collector.fast_deletes)
+
+
 def undo(organization, actor, counts):
     for key, course in _existing(organization).items():
         exams = list(Exam.objects.filter(course=course))
-        if (
-            CourseCertificate.objects.filter(course=course).exists()
-            or ExamAttempt.objects.filter(exam__in=exams).exists()
-        ):
+        if _in_use(course, exams):
             counts["courses_kept_in_use"] += 1
             continue
         _audit(actor, organization, course, {"undo": True, "key": key})

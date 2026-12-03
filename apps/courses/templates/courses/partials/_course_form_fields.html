@@ -141,7 +141,7 @@
 </fieldset>
 {% endif %}
 
-{# Sertifikatlı kurs (2026-12-03) — yalnız `course.certificate` açarı olana (RİM) render olunur #}
+{# Sertifikatlı kurs (2026-12-03) — yalnız `course_certificate.manage` açarı olana (RİM) render olunur #}
 {% if form.certificate_enabled %}
 <fieldset class="field ems-cc-cert{% if form.certificate_enabled.value %} is-on{% endif %}" data-ems-cc-cert>
   <legend class="visually-hidden">{% trans "Sertifikatlı kurs" context "courses.certificate" %}</legend>

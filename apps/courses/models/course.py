@@ -177,7 +177,7 @@ class Course(models.Model):
     )
 
     # ══════════════════════════════════════════════════════════════════════════
-    # 2026-12-03 (sahib): SERTİFİKATLI KURS. Yalnız ``course.certificate`` açarı olan (bu gün RİM) qurur;
+    # 2026-12-03 (sahib): SERTİFİKATLI KURS. Yalnız ``course_certificate.manage`` açarı olan (bu gün RİM) qurur;
     # tələbə ``certificate_exam`` (kursun TEST imtahanı) üzrə ``certificate_pass_percent``-dən yüksək nəticə
     # göstərəndə QR möhürlü rəsmi sertifikat alır (``apps.courses.certificates``).
     # ══════════════════════════════════════════════════════════════════════════

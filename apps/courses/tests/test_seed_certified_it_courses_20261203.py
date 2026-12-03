@@ -99,3 +99,12 @@ class SeedItCoursesTest(_CatalogBase):
     def test_requires_superadmin_actor(self):
         with self.assertRaises(CommandError):
             call_command("seed_certified_it_courses_20261203", "--org", self.org.slug, "--actor", "it_seed_rim")
+
+    def test_undo_keeps_course_with_members(self):
+        self._run("--apply")
+        course = self._seeded().first()
+        CourseMembership.objects.create(course=course, user=self.student, role="student")
+        output = self._run("--undo", "--apply")
+        self.assertIn("courses_kept_in_use=1", output)
+        self.assertIn("courses_deleted=5", output)
+        self.assertTrue(Course.objects.filter(pk=course.pk).exists())

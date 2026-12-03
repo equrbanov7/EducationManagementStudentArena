@@ -1,7 +1,7 @@
 """Sertifikatlı kurs (sahib 2026-12-03).
 
 * fənn seçmək MƏCBURİ deyil (yükü olan müəllim də fənnsiz kurs yaradır);
-* «Sertifikatlı kurs» sahələri yalnız ``course.certificate`` açarı olana (RİM) görünür / yazılır;
+* «Sertifikatlı kurs» sahələri yalnız ``course_certificate.manage`` açarı olana (RİM) görünür / yazılır;
 * tələbə sertifikatı yalnız TEST imtahanında ≥ hədd, ≥ 10 suallıq, ləğv edilməmiş cəhdlə alır;
 * sertifikat bir dəfə verilir, PDF baytları möhürün həşi ilə eynidir, publik /yoxla/ faktları göstərir;
 * başqa tələbə sertifikata baxa bilmir.
@@ -28,7 +28,6 @@ from apps.exams.models import (
     ExamQuestionOption,
     ExamResultAnnulment,
 )
-from apps.organizations.models import Membership
 from apps.verification.models import DocType, DocumentSeal
 
 from .test_subject_share_oversight_2026_12_01 import AJAX, _CatalogBase
@@ -227,10 +226,19 @@ class QrSvgTest(_CertBase):
 class RolesTemplateTest(_CertBase):
     def test_rim_roles_carry_key(self):
         role = self.org.roles.get(name="ikt_rehber")
-        self.assertTrue("course.certificate" in role.permissions or "*" in role.permissions)
-        self.assertFalse(Membership.objects.none().exists())
-        self.assertNotIn("course.certificate", self.org.roles.get(name="teacher").permissions)
+        self.assertTrue("course_certificate.manage" in role.permissions or "*" in role.permissions)
+        self.assertNotIn("course_certificate.manage", self.org.roles.get(name="teacher").permissions)
         self.assertEqual(ProfileRole.STUDENT, "student")
+
+    def test_course_wildcard_roles_do_not_get_certificates(self):
+        # Review 2026-12-03: dekan / prorektor / kafedra müdiri «course.*» daşıyır — açar onlara keçməməlidir.
+        from core.permissions import has_permission
+
+        self.assertFalse(has_permission(["course.*"], "course_certificate.manage"))
+        for name in ("dean", "vice_rector", "chair_head"):
+            role = self.org.roles.filter(name=name).first()
+            if role is not None and "*" not in role.permissions:
+                self.assertFalse(has_permission(role.permissions, "course_certificate.manage"), name)
 
 
 class MyCertificatesStripTest(_CertBase):
@@ -247,3 +255,76 @@ class MyCertificatesStripTest(_CertBase):
         self._login(self.student)
         html = self._dashboard(self.cert_course).content.decode()
         self.assertIn('data-cd-goto="exams"', html)
+
+
+class CertificateRlsTest(_CertBase):
+    def test_certificate_table_has_forced_rls_policy(self):
+        from django.db import connection
+
+        if connection.vendor != "postgresql":
+            self.skipTest("PostgreSQL")
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT c.relrowsecurity, c.relforcerowsecurity, "
+                "(SELECT count(*) FROM pg_policy p WHERE p.polrelid = c.oid) "
+                "FROM pg_class c WHERE c.relname = 'courses_coursecertificate'"
+            )
+            self.assertEqual(cursor.fetchone(), (True, True, 1))
+
+
+class ReviewFixesTest(_CertBase):
+    def test_pdf_bytes_survive_organization_rename(self):
+        self._attempt(self.student, 12)
+        certificate = issue_certificate(course=self.cert_course, user=self.student)
+        seal = DocumentSeal.objects.get(code=certificate.seal_code)
+        self.assertTrue(certificate.pdf_file)
+        self.org.name = "Tamam başqa ad"
+        self.org.save(update_fields=["name"])
+        certificate.refresh_from_db()
+        self.assertEqual(hashlib.sha256(render_pdf(certificate)).hexdigest(), seal.file_sha256)
+        self.assertEqual(seal.payload.get("ref"), str(certificate.pk))
+
+    def test_owner_without_key_cannot_enable_certificate_on_edit(self):
+        plain = Course.objects.create(owner=self.teacher, title="Adi kurs", organization=self.org)
+        response = self.client.post(
+            reverse("courses:edit_course", args=[plain.pk]),
+            {"title": "Adi kurs", "status": "draft", "certificate_enabled": "on", "certificate_track": "ai"},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertIn(response.status_code, (200, 302))
+        plain.refresh_from_db()
+        self.assertFalse(plain.certificate_enabled)
+
+    def test_join_refused_for_non_eligible_cases(self):
+        url = reverse("courses:certificate_join", args=[self.cert_course.pk])
+        # 1) tələbə olmayan (müəllim) — kurs sahibi olduğu üçün üzv kimi əlavə olunmur
+        self.cert_course.visibility = Course.VISIBILITY_UNIVERSITY
+        self.cert_course.save(update_fields=["visibility"])
+        self._login(self.rim)
+        self.client.post(url)
+        self.assertFalse(CourseMembership.objects.filter(course=self.cert_course, user=self.rim).exists())
+        # 2) yalnız qruplara açıq kurs — kənar tələbə qoşula bilmir
+        self.cert_course.visibility = Course.VISIBILITY_GROUPS
+        self.cert_course.save(update_fields=["visibility"])
+        self._login(self.outsider)
+        self.client.post(url)
+        self.assertFalse(CourseMembership.objects.filter(course=self.cert_course, user=self.outsider).exists())
+        # 3) qaralama — universitetə açıq olsa da qoşulmaq olmur
+        Course.objects.filter(pk=self.cert_course.pk).update(visibility=Course.VISIBILITY_UNIVERSITY, status="draft")
+        self.client.post(url)
+        self.assertFalse(CourseMembership.objects.filter(course=self.cert_course, user=self.outsider).exists())
+        # 4) yayımlanmış + universitetə açıq — qoşulur
+        Course.objects.filter(pk=self.cert_course.pk).update(status="published")
+        self.client.post(url)
+        self.assertTrue(
+            CourseMembership.objects.filter(course=self.cert_course, user=self.outsider, role="student").exists()
+        )
+
+    def test_assistant_teacher_does_not_see_issued_list(self):
+        self._attempt(self.student, 12)
+        issue_certificate(course=self.cert_course, user=self.student)
+        helper = self._staff("crt_helper", "teacher", None)
+        CourseMembership.objects.create(course=self.cert_course, user=helper, role="teacher")
+        self._login(helper)
+        html = self._dashboard(self.cert_course).content.decode()
+        self.assertNotIn("Verilmiş sertifikatlar", html)

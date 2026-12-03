@@ -1,8 +1,8 @@
 """Kim sertifikatlı kurs qurur və kim verilmiş sertifikata baxır (sahib 2026-12-03).
 
-* **Qurmaq** (kurs formasında «Sertifikatlı kurs» sahələri): ``course.certificate`` açarı — bu gün RİM rolları;
+* **Qurmaq** (kurs formasında «Sertifikatlı kurs» sahələri): ``course_certificate.manage`` açarı — bu gün RİM rolları;
   sahib başqa rola «Rollar» redaktorundan verir.
-* **Sertifikata baxmaq / PDF**: sertifikatın sahibi, kursun sahibi və ``course.certificate`` açarı olan əməkdaş.
+* **Sertifikata baxmaq / PDF**: sertifikatın sahibi, kursun sahibi və ``course_certificate.manage`` açarı olan əməkdaş.
   Kənar şəxs yalnız publik ``/yoxla/<kod>/`` səhifəsini görür (maskalı ad).
 """
 
@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from core.permissions import request_has_permission
 
-PERM_COURSE_CERTIFICATE = "course.certificate"
+PERM_COURSE_CERTIFICATE = "course_certificate.manage"
 
 
 def can_manage_certificates(request) -> bool:

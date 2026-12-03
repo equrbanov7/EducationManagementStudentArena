@@ -446,7 +446,8 @@ class CourseDashboardView(LoginRequiredMixin, DetailView):
             course=course,
             user=user,
             is_student=context["is_student"],
-            can_manage=context["can_manage_course"],
+            # Verilmiş sertifikatlar siyahısı yalnız kurs SAHİBİNƏ və açar daşıyana (ikinci müəllim baxa bilməz — review).
+            can_manage=context["is_owner"],
             can_certify=can_manage_certificates(self.request),
             is_visitor=context["is_visitor"],
         )

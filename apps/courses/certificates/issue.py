@@ -10,8 +10,10 @@ istiqamət və nəticə görünür.
 
 from __future__ import annotations
 
+import logging
 from decimal import ROUND_HALF_UP, Decimal
 
+from django.core.files.base import ContentFile
 from django.db import transaction
 from django.utils import translation
 from django.utils.translation import pgettext
@@ -23,6 +25,7 @@ from .eligibility import STATE_ELIGIBLE, STATE_ISSUED, certificate_status
 from .pdf import CertificateFacts, render_certificate_pdf
 
 _CTX = "courses.certificate"
+logger = logging.getLogger("courses")
 #: Rəsmi sənəd həmişə dövlət dilində qurulur — baytlar möhürün ``file_sha256``-ı ilə hər yükləmədə eyni qalsın
 #: (interfeys dili ingilis/rus olsa belə).
 DOCUMENT_LANGUAGE = "az"
@@ -66,6 +69,8 @@ def facts_for(certificate: CourseCertificate, organization) -> CertificateFacts:
 
 def _public_payload(certificate: CourseCertificate, user, organization, facts: CertificateFacts) -> dict:
     return {
+        # Daxili istinad (publik səhifədə göstərilmir): eyni gün eyni faktlı iki fərqli kursun möhürü qarışmasın.
+        "ref": str(certificate.pk),
         "holder": mask_holder_name(user),
         "org": getattr(organization, "name", "") or "",
         "facts": [
@@ -78,7 +83,13 @@ def _public_payload(certificate: CourseCertificate, user, organization, facts: C
 
 
 def render_pdf(certificate: CourseCertificate) -> bytes:
-    """Mövcud sertifikatın PDF-i — möhürün kodu + verilmə anı ilə (baytlar möhürdəki həşlə eynidir)."""
+    """Sertifikatın PDF-i: verilmə anında saxlanmış baytlar; fayl yoxdursa möhürün kodu + anı ilə yenidən qurulur."""
+    if certificate.pdf_file:
+        try:
+            with certificate.pdf_file.open("rb") as handle:
+                return handle.read()
+        except Exception:  # noqa: BLE001 — storage problemi PDF-i bloklamasın, deterministik ehtiyat yol var
+            logger.warning("courses.certificate: saxlanmış PDF oxunmadı (%s)", certificate.seal_code)
     organization = certificate.organization
     with translation.override(DOCUMENT_LANGUAGE):
         return render_certificate_pdf(
@@ -118,7 +129,7 @@ def issue_certificate(*, course, user, request=None) -> CourseCertificate:
         def _render(mark):
             return render_certificate_pdf(organization=organization, facts=facts, mark=mark)
 
-        _data, seal = issue_sealed_document(
+        data, seal = issue_sealed_document(
             organization=organization,
             doc_type=DocType.COURSE_CERTIFICATE,
             subject_user=user,
@@ -130,6 +141,7 @@ def issue_certificate(*, course, user, request=None) -> CourseCertificate:
         )
         certificate.seal_code = seal.code
         certificate.issued_at = seal.issued_at
+        certificate.pdf_file.save(f"{certificate.pk.hex}.pdf", ContentFile(data), save=False)
         certificate.save(force_insert=True)
     return certificate
 

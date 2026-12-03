@@ -67,6 +67,7 @@ class Migration(migrations.Migration):
                 ("track", models.CharField(blank=True, default="", max_length=16)),
                 ("teacher_name", models.CharField(blank=True, default="", max_length=200)),
                 ("seal_code", models.CharField(max_length=40, unique=True)),
+                ("pdf_file", models.FileField(blank=True, default="", upload_to="course_certificates/%Y/%m/")),
                 ("issued_at", models.DateTimeField()),
             ],
             options={
