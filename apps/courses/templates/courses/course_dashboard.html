@@ -25,7 +25,8 @@ CSP: inline stil/skript yoxdur; dinamik dəyərlər data-* atributlarındadır.
     <link rel="stylesheet" href="{% static 'courses/css/course_accent.css' %}?v=20261018-crs">
     <link rel="stylesheet" href="{% static 'courses/css/course_panel_tabs.css' %}?v=20260928-1">
     <link rel="stylesheet" href="{% static 'courses/css/course_engagement.css' %}?v=20261202-eng">
-    {% if is_owner %}<link rel="stylesheet" href="{% static 'courses/css/course_create.css' %}?v=20261202-border">{% endif %}
+    {% if certificate_panel %}<link rel="stylesheet" href="{% static 'courses/css/course_certificate.css' %}?v=20261203-crt">{% endif %}
+    {% if is_owner %}<link rel="stylesheet" href="{% static 'courses/css/course_create.css' %}?v=20261203-crt">{% endif %}
     <link rel="stylesheet" href="{% static 'courses/css/course_panel_sections.css' %}?v=20261018-crs">
     {# 2026-10-19: resurs modalının fayl zonası/irəliləyişi + video oynadıcı (hamı üçün — tələbələr də izləyir). #}
     <link rel="stylesheet" href="{% static 'courses/css/course_resource_media.css' %}?v=20261019-res">
@@ -67,7 +68,7 @@ CSP: inline stil/skript yoxdur; dinamik dəyərlər data-* atributlarındadır.
     <script src="{% static 'courses/js/course_like.js' %}?v=20261202-eng" defer></script>
     {% if is_owner %}
     <script src="{% static 'courses/js/course_ai_drawer.js' %}?v=20260928-1" defer></script>
-    <script src="{% static 'courses/js/course_create_form.js' %}?v=20261201-subj2" defer></script>
+    <script src="{% static 'courses/js/course_create_form.js' %}?v=20261203-crt" defer></script>
     {% endif %}
 {% endblock %}
 
@@ -128,6 +129,12 @@ CSP: inline stil/skript yoxdur; dinamik dəyərlər data-* atributlarındadır.
             {% include "courses/partials/_cd_icon.html" with icon="calendar" size=14 %}
             <span class="visually-hidden">{% trans "label_created" context "courses.dashboard" %}:</span> {{ course.created_at|date:"d.m.Y" }}
           </span>
+          {% if course.certificate_enabled %}
+          <span class="crt-chip" title="{% trans 'Bu kurs QR möhürlü rəsmi sertifikat verir' context 'courses.certificate' %}">
+            {% include "courses/partials/_cd_icon.html" with icon="award" size=14 %}
+            {% trans "Sertifikatlı" context "courses.certificate" %} · {{ course.certificate_display_title }}
+          </span>
+          {% endif %}
           {% if can_manage_course and linked_syllabus %}
           <span class="cd-syl-chip" title="{% trans 'Bağlı sillabus' context 'courses.syllabus_import' %}">
             <i class="fas fa-file-lines" aria-hidden="true"></i>
@@ -333,6 +340,8 @@ CSP: inline stil/skript yoxdur; dinamik dəyərlər data-* atributlarındadır.
             {% include 'courses/partials/_resource_accordion.html' %}
           {% elif tab.key == "members" %}
             {% include 'courses/partials/_member_accordion.html' %}
+          {% elif tab.key == "certificate" %}
+            {% include 'courses/partials/_certificate_panel.html' %}
           {% endif %}
         </div>
       </section>

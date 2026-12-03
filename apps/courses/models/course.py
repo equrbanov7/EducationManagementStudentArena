@@ -176,6 +176,50 @@ class Course(models.Model):
         verbose_name="Kimlər görür",
     )
 
+    # ══════════════════════════════════════════════════════════════════════════
+    # 2026-12-03 (sahib): SERTİFİKATLI KURS. Yalnız ``course.certificate`` açarı olan (bu gün RİM) qurur;
+    # tələbə ``certificate_exam`` (kursun TEST imtahanı) üzrə ``certificate_pass_percent``-dən yüksək nəticə
+    # göstərəndə QR möhürlü rəsmi sertifikat alır (``apps.courses.certificates``).
+    # ══════════════════════════════════════════════════════════════════════════
+    CERTIFICATE_TRACK_CHOICES = (
+        ("frontend", "Frontend Developer"),
+        ("backend", "Backend Developer"),
+        ("fullstack", "Full-Stack Developer"),
+        ("mobile", "Mobile Developer"),
+        ("data", "Data Analyst / Data Science"),
+        ("ai", "AI / Machine Learning"),
+        ("devops", "DevOps / Cloud"),
+        ("security", "Cyber Security"),
+        ("uiux", "UI/UX Design"),
+        ("qa", "QA / Software Testing"),
+        ("other", "Digər"),
+    )
+    CERTIFICATE_PASS_MIN = 70
+    CERTIFICATE_PASS_DEFAULT = 80
+
+    certificate_enabled = models.BooleanField(default=False, verbose_name="Sertifikatlı kurs")
+    certificate_track = models.CharField(
+        max_length=16, choices=CERTIFICATE_TRACK_CHOICES, blank=True, default="", verbose_name="Sertifikat istiqaməti"
+    )
+    certificate_title = models.CharField(
+        max_length=120,
+        blank=True,
+        default="",
+        verbose_name="Sertifikatın adı",
+        help_text="Sertifikatda böyük yazılan ixtisas adı (boşdursa istiqamətin adı).",
+    )
+    certificate_pass_percent = models.PositiveSmallIntegerField(
+        default=CERTIFICATE_PASS_DEFAULT, verbose_name="Sertifikat üçün minimum nəticə (%)"
+    )
+    certificate_exam = models.ForeignKey(
+        "exams.Exam",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="Sertifikat imtahanı",
+    )
+
     class Meta:
         verbose_name = "Kurs"
         verbose_name_plural = "Kurslar"
@@ -185,6 +229,12 @@ class Course(models.Model):
             models.Index(fields=["status"]),
             # `slug` Meta indeksi silindi (2026-09-14): sahənin `unique=True`
             # indeksi eyni sütunu örtür (data auditi 2026-09-13 §6.2, miqrasiya 0002).
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(certificate_pass_percent__gte=70, certificate_pass_percent__lte=100),
+                name="courses_course_cert_pass_range",
+            ),
         ]
 
     def __str__(self):
@@ -219,6 +269,15 @@ class Course(models.Model):
             raise ValidationError(pgettext_lazy("courses.model.course.error", "organization_required"))
 
         super().save(*args, **kwargs)
+
+    @property
+    def certificate_display_title(self):
+        """Sertifikatda böyük yazılan ad — əl ilə yazılıb, yoxdursa istiqamət, o da yoxdursa kursun adı."""
+        if self.certificate_title:
+            return self.certificate_title
+        if self.certificate_track and self.certificate_track != "other":
+            return self.get_certificate_track_display()
+        return self.title
 
     @property
     def is_university_wide(self):

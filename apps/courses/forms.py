@@ -19,6 +19,7 @@ from django.utils.translation import pgettext, pgettext_lazy
 
 from core.upload_security import IMAGE_ALLOWED_EXTENSIONS, randomize_uploaded_filename, validate_uploaded_file
 
+from .certificates.form_fields import CERTIFICATE_FIELDS, clean_certificate_fields, setup_certificate_fields
 from .models import Course, CourseResource, CourseTopic
 from .resource_upload import LINK_KIND, kind_label, prepare_resource_file
 
@@ -78,28 +79,29 @@ class CourseForm(forms.ModelForm):
         label=pgettext_lazy("courses.create_page", "Bu kurs hansı fənn üçündür?"),
     )
 
-    #: «Fənnə aid deyil» seçimi — kurs fənnsiz yaranır, qrup əlavə olunmur, yalnız «Bütün universitet» ilə icazəlidir.
-    GENERAL_SUBJECT = "__general__"
+    #: Köhnə «Fənnə aid deyil» dəyəri (2026-12-02) — 2026-12-03-dən boş seçim eyni mənanı daşıyır.
+    GENERAL_SUBJECT = ""
 
     def __init__(self, *args, **kwargs):
         allow_organization_selection = kwargs.pop("allow_organization_selection", False)
         organization_queryset = kwargs.pop("organization_queryset", None)
         initial_organization = kwargs.pop("initial_organization", None)
         subject_rows = kwargs.pop("subject_rows", None)
+        allow_certificate = kwargs.pop("allow_certificate", False)
+        certificate_exam_queryset = kwargs.pop("certificate_exam_queryset", None)
         super().__init__(*args, **kwargs)
         self._clear_missing_cover_image = False
         self.subject_rows = list(subject_rows or [])
         if subject_rows:
-            self.fields["subject"].required = True
-            self.fields["subject"].choices = (
-                [("", pgettext_lazy("courses.create_page", "Fənni seçin"))]
-                + [
-                    (row["id"], f"{row['name']} ({row['code']})" if row.get("code") else row["name"])
-                    for row in self.subject_rows
-                ]
-                # 2026-12-02 (sahib): fənnə bağlı olmayan ümumi kurs (məs. «AI alətləri») — yalnız «Bütün universitet».
-                + [(self.GENERAL_SUBJECT, pgettext_lazy("courses.create_page", "Fənnə aid deyil — ümumi kurs"))]
-            )
+            # 2026-12-03 (sahib): fənn seçmək MƏCBURİ DEYİL — boş = fənnə aid olmayan ümumi kurs (məs. sertifikatlı
+            # «Frontend» kursu); belə kursa qrup avtomatik əlavə olunmur, üzvlər sonra «Üzvlər» bölməsindən əlavə edilir.
+            self.fields["subject"].required = False
+            self.fields["subject"].choices = [
+                ("", pgettext_lazy("courses.create_page", "Fənnə aid deyil — ümumi kurs")),
+            ] + [
+                (row["id"], f"{row['name']} ({row['code']})" if row.get("code") else row["name"])
+                for row in self.subject_rows
+            ]
             self.fields["subject"].widget.attrs.update(
                 {
                     "class": "ems-select bootstrap-single-select__native",
@@ -114,11 +116,9 @@ class CourseForm(forms.ModelForm):
                         "data-live-search-placeholder": pgettext("courses.create_page", "Fənni axtar…"),
                     }
                 )
-            self.fields["subject"].error_messages["required"] = pgettext_lazy(
-                "courses.create_page", "Kursun hansı fənn üçün olduğunu seçin."
-            )
         else:
             self.fields.pop("subject", None)
+        setup_certificate_fields(self, allow=allow_certificate, exam_queryset=certificate_exam_queryset)
         if "status" in self.fields:
             self.fields["status"].choices = COURSE_STATUS_CHOICES
         if "visibility" in self.fields:
@@ -147,7 +147,14 @@ class CourseForm(forms.ModelForm):
 
     class Meta:
         model = Course
-        fields = ["title", "description", "cover_image", "status", "visibility"]
+        fields = [
+            "title",
+            "description",
+            "cover_image",
+            "status",
+            "visibility",
+            *CERTIFICATE_FIELDS,
+        ]
         widgets = {
             "visibility": forms.RadioSelect(),
             "title": forms.TextInput(
@@ -197,15 +204,7 @@ class CourseForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        if self.subject_rows and cleaned.get("subject") == self.GENERAL_SUBJECT:
-            if cleaned.get("visibility") != "university":
-                self.add_error(
-                    "subject",
-                    pgettext_lazy(
-                        "courses.create_page",
-                        "Fənnə aid olmayan ümumi kurs yalnız «Bütün universitet» görünürlüyü ilə yaradıla bilər.",
-                    ),
-                )
+        clean_certificate_fields(self, cleaned)
         return cleaned
 
     def selected_subject_row(self):

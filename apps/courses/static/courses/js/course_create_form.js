@@ -158,6 +158,17 @@
     }
   }
 
+  /* ── «Sertifikatlı kurs» açarı (2026-12-03) ──────────────────────────────
+     Açar söndürülüdə ayarlar gizlənir (dəyərlər formada qalır — server yalnız açıq olanda yoxlayır). */
+  function syncCertificate(form) {
+    var box = form.querySelector("[data-ems-cc-cert]");
+    var toggle = box && box.querySelector("[data-ems-cc-cert-toggle]");
+    var body = box && box.querySelector("[data-ems-cc-cert-body]");
+    if (!box || !toggle || !body) return;
+    box.classList.toggle("is-on", toggle.checked);
+    body.hidden = !toggle.checked;
+  }
+
   if (!window.__emsCourseFormDelegates) {
     window.__emsCourseFormDelegates = true;
     document.addEventListener("change", function (event) {
@@ -168,6 +179,9 @@
         if (form) updateSubjectGroups(form);
       } else if (target.matches('[data-ems-cc-visibility] input[type="radio"]')) {
         confirmUniversity(target);
+      } else if (target.matches("[data-ems-cc-cert-toggle]")) {
+        var certForm = target.closest("form");
+        if (certForm) syncCertificate(certForm);
       }
     });
   }
@@ -178,6 +192,7 @@
     initCover(form);
     initCounter(form);
     updateSubjectGroups(form);
+    syncCertificate(form);
   }
 
   window.EMSCourseForm = EMSCourseForm;

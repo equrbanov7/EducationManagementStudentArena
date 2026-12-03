@@ -1,0 +1,325 @@
+/*
+ * courses/css/certificate_page.css — kurs sertifikatının HTML görünüşü (2026-12-03).
+ *
+ * Vərəq A4 üfüqi nisbətindədir (297:210) və konteynerə görə miqyaslanır (`container-type` + `cqw`):
+ * ekranda da, çapda da eyni kompozisiya. Çapda yalnız `.crtp-sheet` çıxır (toolbar/navbar gizlənir).
+ * Rənglər sertifikat PDF-i ilə eynidir: tünd göy → indiqo zolaq, qızılı aksent, firuzəyi künc.
+ */
+
+.crtp {
+    --crt-navy: #0f172a;
+    --crt-indigo: #4f46e5;
+    --crt-teal: #0d9488;
+    --crt-gold: #c9a227;
+    --crt-gold-soft: #f4e6ba;
+    --crt-ink: #111827;
+    --crt-muted: #64748b;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+}
+
+.crtp-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.crtp-toolbar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* ── Vərəq ─────────────────────────────────────────────────────────── */
+.crtp-sheet {
+    container-type: inline-size;
+    position: relative;
+    display: grid;
+    grid-template-columns: 17.8% 1fr;
+    aspect-ratio: 297 / 210;
+    overflow: hidden;
+    background: #fff;
+    color: var(--crt-ink);
+    border-radius: 14px;
+    box-shadow: 0 30px 60px -30px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+.crtp-band {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 7cqw 1.4cqw 4cqw;
+    background: linear-gradient(180deg, var(--crt-navy) 0%, #312e81 55%, var(--crt-indigo) 100%);
+    border-right: 0.36cqw solid var(--crt-gold);
+    color: #fff;
+    text-align: center;
+}
+
+.crtp-band__logo {
+    display: grid;
+    place-items: center;
+    width: 9.5cqw;
+    height: 9.5cqw;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.crtp-band__logo img {
+    width: 76%;
+    height: 76%;
+    object-fit: contain;
+}
+
+.crtp-band__org {
+    margin-top: 2.2cqw;
+    font-size: 1.05cqw;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+    text-transform: uppercase;
+}
+
+.crtp-band__seal {
+    display: grid;
+    gap: 0.4cqw;
+    margin-top: auto;
+    padding-bottom: 1.2cqw;
+    border-bottom: 0.15cqw solid var(--crt-gold);
+    color: var(--crt-gold-soft);
+    font-size: 1.05cqw;
+    font-weight: 800;
+    letter-spacing: 0.3em;
+}
+
+.crtp-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 2.2cqw;
+    padding: 4.5cqw 5cqw 3cqw;
+    border: 0.11cqw solid var(--crt-gold-soft);
+    text-align: center;
+}
+
+.crtp-corner {
+    position: absolute;
+    pointer-events: none;
+}
+
+.crtp-corner--a {
+    top: -2.2cqw;
+    right: -2.2cqw;
+    width: 17.8cqw;
+    height: 14.3cqw;
+    background: #e7e6fb;
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.crtp-corner--b {
+    top: -2.2cqw;
+    right: -2.2cqw;
+    width: 9.5cqw;
+    height: 7.6cqw;
+    background: #79c7c0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.crtp-corner--c {
+    bottom: -2.2cqw;
+    right: -2.2cqw;
+    width: 20.2cqw;
+    height: 13cqw;
+    background: #f4e8c6;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.crtp-title {
+    position: relative;
+    margin: 0;
+    color: var(--crt-navy);
+    font-size: 4.1cqw;
+    font-weight: 900;
+    letter-spacing: 0.22em;
+    line-height: 1.1;
+}
+
+.crtp-subtitle {
+    margin: 0.9cqw 0 0;
+    color: var(--crt-gold);
+    font-size: 1.15cqw;
+    font-weight: 800;
+    letter-spacing: 0.3em;
+}
+
+.crtp-lead {
+    margin: 3.6cqw 0 0;
+    color: var(--crt-muted);
+    font-size: 1.4cqw;
+}
+
+.crtp-name {
+    margin: 1.4cqw 0 0;
+    padding: 0 2cqw 0.9cqw;
+    border-bottom: 0.14cqw solid var(--crt-gold);
+    font-size: 3.6cqw;
+    font-weight: 800;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.crtp-text {
+    max-width: 78%;
+    margin: 2.2cqw 0 0;
+    font-size: 1.4cqw;
+    line-height: 1.5;
+}
+
+.crtp-pill {
+    margin-top: 2cqw;
+    padding: 1.05cqw 3.2cqw;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #312e81, var(--crt-indigo));
+    color: #fff;
+    font-size: 2.2cqw;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 0 1.2cqw 2.4cqw -1.4cqw rgba(79, 70, 229, 0.9);
+}
+
+.crtp-track {
+    margin: 1cqw 0 0;
+    color: var(--crt-muted);
+    font-size: 1.15cqw;
+}
+
+.crtp-foot {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 3cqw;
+    width: 100%;
+    margin-top: auto;
+    text-align: left;
+}
+
+.crtp-sign {
+    display: grid;
+    gap: 0.6cqw;
+    min-width: 14cqw;
+}
+
+.crtp-sign b {
+    padding-bottom: 0.6cqw;
+    border-bottom: 0.08cqw solid var(--crt-muted);
+    font-size: 1.45cqw;
+}
+
+.crtp-sign span {
+    color: var(--crt-muted);
+    font-size: 1.02cqw;
+}
+
+.crtp-rosette {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    width: 7.6cqw;
+    height: 7.6cqw;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--crt-gold) 58%, #fff 59%, #fff 64%, #d8bb5a 65%);
+    color: #fff;
+    font-size: 0.8cqw;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.crtp-rosette b {
+    font-size: 1cqw;
+}
+
+.crtp-verify {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.4cqw;
+    margin-left: auto;
+}
+
+.crtp-verify__text {
+    display: grid;
+    gap: 0.35cqw;
+    text-align: right;
+    font-size: 1cqw;
+}
+
+.crtp-verify__text span {
+    color: var(--crt-indigo);
+}
+
+.crtp-verify__text code {
+    color: var(--crt-navy);
+    font-size: 1cqw;
+    font-weight: 700;
+}
+
+.crtp-qr {
+    width: 9.6cqw;
+    height: 9.6cqw;
+    padding: 0.5cqw;
+    border: 0.08cqw solid #e2e8f0;
+    border-radius: 0.6cqw;
+    background: #fff;
+    color: var(--crt-navy);
+}
+
+.crtp-note {
+    margin: 18px auto 0;
+    max-width: 760px;
+    color: var(--ems-neutral-600, #64748b);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+/* Kiçik ekran: vərəq miqyaslanır, toolbar düymələri tam en. */
+@media (max-width: 575.98px) {
+    .crtp-toolbar__actions {
+        width: 100%;
+    }
+
+    .crtp-toolbar__actions .ems-btn {
+        flex: 1 1 auto;
+    }
+}
+
+/* ── Çap ───────────────────────────────────────────────────────────── */
+@page {
+    size: A4 landscape;
+    margin: 0;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    .crtp-sheet,
+    .crtp-sheet * {
+        visibility: visible;
+    }
+
+    .crtp-sheet {
+        position: fixed;
+        inset: 0;
+        width: 297mm;
+        height: 210mm;
+        border-radius: 0;
+        box-shadow: none;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}

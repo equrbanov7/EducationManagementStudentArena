@@ -124450,3 +124450,331 @@ msgstr "Bölümdeki her sorunun puanı. Boş bırakılırsa her soru kendi puan�
 msgctxt "exams.form.question.placeholder"
 msgid "Boş: bölmənin balı (yoxdursa 1)"
 msgstr "Boş: bölümün puanı (yoksa 1)"
+
+msgctxt "courses.certificate"
+msgid "70–100 arası, defolt 80."
+msgstr "70 ile 100 arası, varsayılan 80."
+
+msgctxt "courses.certificate"
+msgid "Bax"
+msgstr "Görüntüle"
+
+msgctxt "courses.certificate"
+msgid "Bu kurs QR möhürlü rəsmi sertifikat verir"
+msgstr "Bu kurs QR mühürlü resmi sertifika verir"
+
+msgctxt "courses.certificate"
+msgid "Bu kurs sertifikat vermir."
+msgstr "Bu kurs sertifika vermiyor."
+
+msgctxt "courses.certificate"
+msgid "Hələ heç kim sertifikat almayıb."
+msgstr "Henüz kimse sertifika almadı."
+
+msgctxt "courses.certificate"
+msgid "Keçid kopyalandı"
+msgstr "Bağlantı kopyalandı"
+
+msgctxt "courses.certificate"
+msgid "Kod"
+msgstr "Doğrulama kodu"
+
+#, python-format
+msgctxt "courses.certificate"
+msgid "Kurs sertifikatı: %(title)s"
+msgstr "Kurs sertifikası: %(title)s"
+
+msgctxt "courses.certificate"
+msgid "Kurs yayımlananda tələbələr sertifikat ala biləcək."
+msgstr "Kurs yayımlandığında öğrenciler sertifika alabilecek."
+
+msgctxt "courses.certificate"
+msgid "Kursu yaratdıqdan sonra «İmtahanlar» bölməsində test imtahanı qurun və «Redaktə et» pəncərəsində onu sertifikat imtahanı kimi seçin."
+msgstr "Kursu oluşturduktan sonra «Sınavlar» bölümünde bir test sınavı hazırlayın ve «Düzenle» penceresinde onu sertifika sınavı olarak seçin."
+
+msgctxt "courses.certificate"
+msgid "Kursun sertifikat imtahanı hələ hazır deyil."
+msgstr "Kursun sertifika sınavı henüz hazır değil."
+
+msgctxt "courses.certificate"
+msgid "Minimum nəticə (%)"
+msgstr "Minimum sonuç (%)"
+
+msgctxt "courses.certificate"
+msgid "Minimum nəticə 70 ilə 100 arasında olmalıdır."
+msgstr "Minimum sonuç 70 ile 100 arasında olmalıdır."
+
+msgctxt "courses.certificate"
+msgid "Mövzuları və video dərsləri keçin"
+msgstr "Konuları ve video dersleri tamamlayın"
+
+msgctxt "courses.certificate"
+msgid "Nəticə"
+msgstr "Sonuç"
+
+msgctxt "courses.certificate"
+msgid "Nəticə hələ kifayət deyil"
+msgstr "Sonuç henüz yeterli değil"
+
+#, python-format
+msgctxt "courses.certificate"
+msgid "Nəticə: %(score)s · %(date)s"
+msgstr "Sonuç: %(score)s · %(date)s"
+
+msgctxt "courses.certificate"
+msgid "PDF yüklə"
+msgstr "PDF indir"
+
+msgctxt "courses.certificate"
+msgid "QR kod — sertifikatın yoxlama səhifəsi"
+msgstr "QR kod — sertifika doğrulama sayfası"
+
+msgctxt "courses.certificate"
+msgid "Rəsmi sertifikat · QR ilə yoxlanılır"
+msgstr "Resmi sertifika · QR ile doğrulanır"
+
+msgctxt "courses.certificate"
+msgid "Sertifikat"
+msgstr "Sertifika"
+
+msgctxt "courses.certificate"
+msgid "Sertifikat bir dəfə verilir, sahibinin adı ilə möhürlənir və istənilən şəxs QR kodla həqiqiliyini yoxlaya bilər."
+msgstr "Sertifika bir kez verilir, sahibinin adıyla mühürlenir ve herkes QR kodla gerçekliğini doğrulayabilir."
+
+msgctxt "courses.certificate"
+msgid "Sertifikat imtahanı"
+msgstr "Sertifika sınavı"
+
+msgctxt "courses.certificate"
+msgid "Sertifikat imtahanı hələ açılmayıb"
+msgstr "Sertifika sınavı henüz açılmadı"
+
+msgctxt "courses.certificate"
+msgid "Sertifikat imtahanı seçilməyib — «Redaktə et» pəncərəsindən kursun test imtahanını seçin."
+msgstr "Sertifika sınavı seçilmedi — «Düzenle» penceresinden kursun test sınavını seçin."
+
+msgctxt "courses.certificate"
+msgid "Sertifikat imtahanı yalnız TEST tipli ola bilər (bal avtomatik və obyektiv hesablanır)."
+msgstr "Sertifika sınavı yalnızca TEST türünde olabilir (puan otomatik ve objektif hesaplanır)."
+
+msgctxt "courses.certificate"
+msgid "Sertifikat imtahanı, tələb olunan nəticə və verilmiş sertifikatlar."
+msgstr "Sertifika sınavı, gereken sonuç ve verilen sertifikalar."
+
+msgctxt "courses.certificate"
+msgid "Sertifikat imtahanını hələ verməmisiniz"
+msgstr "Sertifika sınavına henüz girmediniz"
+
+msgctxt "courses.certificate"
+msgid "Sertifikat imtahanını verin"
+msgstr "Sertifika sınavına girin"
+
+msgctxt "courses.certificate"
+msgid "Sertifikat istiqaməti"
+msgstr "Sertifika alanı"
+
+msgctxt "courses.certificate"
+msgid "Sertifikat verilə bilmədi."
+msgstr "Sertifika verilemedi."
+
+msgctxt "courses.certificate"
+msgid "Sertifikat yalnız kursun tələbələrinə verilir."
+msgstr "Sertifika yalnızca kursun öğrencilerine verilir."
+
+msgctxt "courses.certificate"
+msgid "Sertifikata bax"
+msgstr "Sertifikayı görüntüle"
+
+msgctxt "courses.certificate"
+msgid "Sertifikatda iri hərflərlə yazılır. Boş qalsa istiqamətin adı yazılır (məs. «Frontend Developer»)."
+msgstr "Sertifikada büyük harflerle yazılır. Boş bırakılırsa alan adı kullanılır (ör. «Frontend Developer»)."
+
+msgctxt "courses.certificate"
+msgid "Sertifikatda yazılacaq ad"
+msgstr "Sertifikada yazılacak ad"
+
+msgctxt "courses.certificate"
+msgid "Sertifikatlı"
+msgstr "Sertifikalı"
+
+msgctxt "courses.certificate"
+msgid "Sertifikatlı kurs"
+msgstr "Sertifikalı kurs"
+
+msgctxt "courses.certificate"
+msgid "Sertifikatı al"
+msgstr "Sertifikayı al"
+
+#, python-format
+msgctxt "courses.certificate"
+msgid "Sertifikatın həqiqiliyini istənilən şəxs QR kodu oxutmaqla və ya %(url)s ünvanında kodu yazmaqla yoxlaya bilər. Yoxlama səhifəsində sahibin adı qısaldılmış göstərilir."
+msgstr "Herkes sertifikanın gerçekliğini QR kodu okutarak veya %(url)s adresinde kodu girerek doğrulayabilir. Doğrulama sayfasında sahibin adı kısaltılmış gösterilir."
+
+msgctxt "courses.certificate"
+msgid "Sertifikatın istiqamətini seçin."
+msgstr "Sertifika alanını seçin."
+
+msgctxt "courses.certificate"
+msgid "Seçilmiş imtahan artıq bu kursa bağlı deyil və ya silinib — yenisini seçin."
+msgstr "Seçilen sınav artık bu kursa bağlı değil veya silindi — yenisini seçin."
+
+msgctxt "courses.certificate"
+msgid "Tarix"
+msgstr "Tarih"
+
+msgctxt "courses.certificate"
+msgid "Təbriklər! Sertifikatınız hazırdır."
+msgstr "Tebrikler! Sertifikanız hazır."
+
+msgctxt "courses.certificate"
+msgid "Təbriklər! Sertifikatınız verilib."
+msgstr "Tebrikler! Sertifikanız verildi."
+
+msgctxt "courses.certificate"
+msgid "Tələb olunan nəticəyə doğru irəliləyiş"
+msgstr "Gereken sonuca doğru ilerleme"
+
+msgctxt "courses.certificate"
+msgid "Tələbə"
+msgstr "Öğrenci"
+
+msgctxt "courses.certificate"
+msgid "Tələbə sertifikat imtahanından tələb olunan nəticəni göstərəndə QR kodlu rəsmi sertifikat alır."
+msgstr "Öğrenci sertifika sınavında gereken sonucu aldığında QR kodlu resmi sertifika alır."
+
+msgctxt "courses.certificate"
+msgid "Verilmiş sertifikatlar"
+msgstr "Verilen sertifikalar"
+
+msgctxt "courses.certificate"
+msgid "Yalnız bu kursun TEST imtahanları. Tələbə ən azı 10 suallıq cəhddə minimum nəticəni göstərməlidir."
+msgstr "Yalnızca bu kursun TEST sınavları. Öğrenci en az 10 soruluk bir denemede minimum sonucu almalıdır."
+
+msgctxt "courses.certificate"
+msgid "Yoxlama keçidini kopyala"
+msgstr "Doğrulama bağlantısını kopyala"
+
+msgctxt "courses.certificate"
+msgid "məs. Frontend Developer (React)"
+msgstr "ör. Frontend Developer (React)"
+
+#, python-format
+msgctxt "courses.certificate"
+msgid "test imtahanı, ən azı %(n)s sual."
+msgstr "en az %(n)s soruluk test sınavı."
+
+#, python-format
+msgctxt "courses.certificate"
+msgid "«%(course)s» kursunu uğurla başa vurmuş və yekun sertifikat imtahanından %(score)s nəticə göstərmişdir."
+msgstr "«%(course)s» kursunu başarıyla tamamlamış ve final sertifika sınavında %(score)s sonuç elde etmiştir."
+
+msgctxt "courses.certificate"
+msgid "«Digər» istiqamətdə sertifikatın adını yazın."
+msgstr "«Diğer» alanı için sertifikanın adını yazın."
+
+msgctxt "courses.certificate"
+msgid "«Kimi gör» rejimində sertifikat alınmır."
+msgstr "«Farklı görüntüle» modunda sertifika alınamaz."
+
+msgctxt "courses.certificate"
+msgid "«Mövzular» və «Resurslar» bölmələrindəki materialları ardıcıl öyrənin, tapşırıqları icra edin."
+msgstr "«Konular» ve «Kaynaklar» bölümlerindeki materyalleri sırayla çalışın, görevleri yapın."
+
+msgctxt "courses.certificate"
+msgid "Çap et"
+msgstr "Yazdır"
+
+msgctxt "courses.certificate"
+msgid "İmtahan nəticəniz sertifikat üçün tələb olunan həddən aşağıdır."
+msgstr "Sınav sonucunuz sertifika için gereken eşiğin altında."
+
+msgctxt "courses.certificate"
+msgid "İmtahan seçilməyib"
+msgstr "Sınav seçilmedi"
+
+msgctxt "courses.certificate"
+msgid "İstiqaməti seçin"
+msgstr "Alan seçin"
+
+msgctxt "courses.certificate"
+msgid "Şərtləri ödədiniz — sertifikatınızı ala bilərsiniz."
+msgstr "Şartları sağladınız — sertifikanızı alabilirsiniz."
+
+#, python-format
+msgctxt "courses.certificate"
+msgid "Ən azı %(pct)s%% nəticə göstərin"
+msgstr "En az %%%(pct)s sonuç alın"
+
+#, python-format
+msgctxt "courses.certificate"
+msgid "Ən yaxşı nəticəniz: %(score)s · tələb: %(pct)s%%"
+msgstr "En iyi sonucunuz: %(score)s · gereken: %%%(pct)s"
+
+msgctxt "courses.certificate"
+msgid "Əvvəlcə sertifikat imtahanını tamamlayın."
+msgstr "Önce sertifika sınavını tamamlayın."
+
+msgctxt "courses.certificate.pdf"
+msgid "Bu sertifikat təsdiq edir ki,"
+msgstr "Bu sertifika şunu onaylar:"
+
+msgctxt "courses.certificate.pdf"
+msgid "Həqiqiliyini yoxlayın"
+msgstr "Gerçekliğini doğrulayın"
+
+msgctxt "courses.certificate.pdf"
+msgid "Kurs müəllimi"
+msgstr "Kurs eğitmeni"
+
+msgctxt "courses.certificate.pdf"
+msgid "RƏSMİ"
+msgstr "RESMİ"
+
+msgctxt "courses.certificate.pdf"
+msgid "SERTİFİKAT"
+msgstr "SERTİFİKA"
+
+msgctxt "courses.certificate.pdf"
+msgid "Sertifikat"
+msgstr "Sertifika"
+
+msgctxt "courses.certificate.pdf"
+msgid "TƏSDİQ"
+msgstr "ONAY"
+
+msgctxt "courses.certificate.pdf"
+msgid "UĞURLU TAMAMLAMA HAQQINDA"
+msgstr "BAŞARIYLA TAMAMLAMA"
+
+msgctxt "courses.certificate.pdf"
+msgid "Verilmə tarixi"
+msgstr "Veriliş tarihi"
+
+#, python-format
+msgctxt "courses.certificate.pdf"
+msgid "«%(course)s» kursunu uğurla başa vurmuş və yekun sertifikat imtahanından %(score)s nəticə göstərmişdir."
+msgstr "«%(course)s» kursunu başarıyla tamamlamış ve final sertifika sınavında %(score)s sonuç elde etmiştir."
+
+msgctxt "courses.create_page"
+msgid "Fənn seçmək məcburi deyil: «Fənnə aid deyil» qalsa kurs ümumi (məs. sertifikatlı) kurs kimi yaranır və üzvləri sonra özünüz əlavə edirsiniz."
+msgstr "Ders seçmek zorunlu değildir: «Derse bağlı değil» bırakılırsa kurs genel (ör. sertifikalı) kurs olarak oluşturulur ve üyeleri sonra kendiniz eklersiniz."
+
+msgctxt "organizations.permission.label"
+msgid "Sertifikatlı kurs yaratmaq (QR möhürlü sertifikat verən kurs)"
+msgstr "Sertifikalı kurs oluşturma (QR mühürlü sertifika veren kurslar)"
+
+msgctxt "verification.doc_type"
+msgid "Kurs sertifikatı"
+msgstr "Kurs sertifikası"
+
+msgctxt "verification.fact"
+msgid "Nəticə"
+msgstr "Sonuç"
+
+msgctxt "verification.fact"
+msgid "Sertifikat"
+msgstr "Sertifika"
+
+msgctxt "verification.fact"
+msgid "İstiqamət"
+msgstr "Alan"

@@ -1,0 +1,133 @@
+{% load i18n %}
+{% comment %}
+  «Sertifikat» tabı (sahib 2026-12-03). Kontekst: `certificate_panel` (apps/courses/certificates/panel.py).
+  Stillər: courses/css/course_certificate.css (.crt-*). İnline stil/skript yoxdur; irəliləyiş — `<progress>`.
+{% endcomment %}
+{% with p=certificate_panel %}
+<div class="crt-panel">
+  <div class="crt-hero">
+    <div class="crt-hero__badge" aria-hidden="true">
+      {% include "courses/partials/_cd_icon.html" with icon="award" size=30 stroke=1.8 %}
+    </div>
+    <div class="crt-hero__text">
+      <span class="crt-hero__eyebrow">{% trans "Rəsmi sertifikat · QR ilə yoxlanılır" context "courses.certificate" %}</span>
+      <h3 class="crt-hero__title">{{ p.title }}</h3>
+      {% if p.track_label and p.track_label != p.title %}<span class="crt-hero__track">{{ p.track_label }}</span>{% endif %}
+    </div>
+  </div>
+
+  <ol class="crt-steps">
+    <li class="crt-step">
+      <span class="crt-step__n">1</span>
+      <div>
+        <b>{% trans "Mövzuları və video dərsləri keçin" context "courses.certificate" %}</b>
+        <p>{% trans "«Mövzular» və «Resurslar» bölmələrindəki materialları ardıcıl öyrənin, tapşırıqları icra edin." context "courses.certificate" %}</p>
+      </div>
+    </li>
+    <li class="crt-step">
+      <span class="crt-step__n">2</span>
+      <div>
+        <b>{% trans "Sertifikat imtahanını verin" context "courses.certificate" %}</b>
+        <p>
+          {% if p.exam %}«{{ p.exam.title }}» — {% endif %}
+          {% blocktrans context "courses.certificate" with n=p.min_questions %}test imtahanı, ən azı {{ n }} sual.{% endblocktrans %}
+        </p>
+      </div>
+    </li>
+    <li class="crt-step">
+      <span class="crt-step__n">3</span>
+      <div>
+        <b>{% blocktrans context "courses.certificate" with pct=p.required_percent %}Ən azı {{ pct }}% nəticə göstərin{% endblocktrans %}</b>
+        <p>{% trans "Sertifikat bir dəfə verilir, sahibinin adı ilə möhürlənir və istənilən şəxs QR kodla həqiqiliyini yoxlaya bilər." context "courses.certificate" %}</p>
+      </div>
+    </li>
+  </ol>
+
+  {% if p.student %}
+  <div class="crt-status crt-status--{{ p.student.state }}">
+    {% if p.student.state == "issued" %}
+      <div class="crt-status__main">
+        <b>{% trans "Təbriklər! Sertifikatınız verilib." context "courses.certificate" %}</b>
+        <span>{% blocktrans context "courses.certificate" with score=p.student.best_text date=p.student.certificate.issued_at|date:"d.m.Y" %}Nəticə: {{ score }} · {{ date }}{% endblocktrans %}</span>
+      </div>
+      <div class="crt-status__actions">
+        <a class="ems-btn ems-btn--primary" href="{% url 'courses:certificate_detail' p.student.certificate.pk %}">
+          {% include "courses/partials/_cd_icon.html" with icon="award" size=16 %} {% trans "Sertifikata bax" context "courses.certificate" %}
+        </a>
+        <a class="ems-btn" href="{% url 'courses:certificate_pdf' p.student.certificate.pk %}">
+          {% include "courses/partials/_cd_icon.html" with icon="download" size=16 %} PDF
+        </a>
+      </div>
+    {% else %}
+      <div class="crt-status__main">
+        {% if p.student.state == "eligible" %}
+          <b>{% trans "Şərtləri ödədiniz — sertifikatınızı ala bilərsiniz." context "courses.certificate" %}</b>
+        {% elif p.student.state == "below" %}
+          <b>{% trans "Nəticə hələ kifayət deyil" context "courses.certificate" %}</b>
+        {% elif p.student.state == "no_attempt" %}
+          <b>{% trans "Sertifikat imtahanını hələ verməmisiniz" context "courses.certificate" %}</b>
+        {% else %}
+          <b>{% trans "Sertifikat imtahanı hələ açılmayıb" context "courses.certificate" %}</b>
+        {% endif %}
+        {% if p.student.best_text %}
+        <span>{% blocktrans context "courses.certificate" with score=p.student.best_text pct=p.required_percent %}Ən yaxşı nəticəniz: {{ score }} · tələb: {{ pct }}%{% endblocktrans %}</span>
+        <progress class="crt-progress" max="100" value="{{ p.student.progress }}" aria-label="{% trans 'Tələb olunan nəticəyə doğru irəliləyiş' context 'courses.certificate' %}">{{ p.student.progress }}%</progress>
+        {% endif %}
+      </div>
+      {% if p.student.state == "eligible" %}
+      <form method="post" action="{% url 'courses:certificate_claim' course.id %}" class="crt-status__actions">
+        {% csrf_token %}
+        <button type="submit" class="ems-btn ems-btn--primary crt-claim">
+          {% include "courses/partials/_cd_icon.html" with icon="award" size=16 %} {% trans "Sertifikatı al" context "courses.certificate" %}
+        </button>
+      </form>
+      {% endif %}
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if p.manage %}
+  <div class="crt-manage">
+    {% if p.manage.problem_text %}
+      <div class="cd-note cd-note--warning" role="note">
+        {% include "courses/partials/_cd_icon.html" with icon="alert" size=16 %}<span>{{ p.manage.problem_text }}</span>
+      </div>
+    {% elif not p.manage.is_published %}
+      <div class="cd-note cd-note--warning" role="note">
+        {% include "courses/partials/_cd_icon.html" with icon="alert" size=16 %}<span>{% trans "Kurs yayımlananda tələbələr sertifikat ala biləcək." context "courses.certificate" %}</span>
+      </div>
+    {% endif %}
+    <h4 class="crt-manage__title">
+      {% trans "Verilmiş sertifikatlar" context "courses.certificate" %}
+      <span class="crt-manage__count">{{ p.manage.issued_count }}</span>
+    </h4>
+    {% if p.manage.issued %}
+    <div class="crt-table-wrap">
+      <table class="crt-table">
+        <thead><tr>
+          <th>{% trans "Tələbə" context "courses.certificate" %}</th>
+          <th class="crt-num">{% trans "Nəticə" context "courses.certificate" %}</th>
+          <th>{% trans "Tarix" context "courses.certificate" %}</th>
+          <th>{% trans "Kod" context "courses.certificate" %}</th>
+          <th></th>
+        </tr></thead>
+        <tbody>
+        {% for item in p.manage.issued %}
+          <tr>
+            <td>{{ item.row.holder_name }}</td>
+            <td class="crt-num">{{ item.score_text }}</td>
+            <td>{{ item.row.issued_at|date:"d.m.Y" }}</td>
+            <td><code>{{ item.row.seal_code }}</code></td>
+            <td class="crt-num"><a href="{% url 'courses:certificate_detail' item.row.pk %}">{% trans "Bax" context "courses.certificate" %}</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="crt-empty">{% trans "Hələ heç kim sertifikat almayıb." context "courses.certificate" %}</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endwith %}

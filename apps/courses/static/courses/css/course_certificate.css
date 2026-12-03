@@ -1,0 +1,292 @@
+/*
+ * courses/css/course_certificate.css — «Sertifikatlı kurs» (2026-12-03).
+ *
+ * 1) Kurs başlığında «Sertifikatlı · …» çipi (`.crt-chip`).
+ * 2) «Sertifikat» tabı (`.crt-panel`): başlıq kartı, 3 addım, tələbə vəziyyəti (+ `<progress>`), idarə cədvəli.
+ * Rənglər `--ems-*` tokenləridir; qızılı/indiqo aksent sertifikat blankı ilə eynidir.
+ */
+
+.crt-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: var(--ems-r-pill, 999px);
+    background: linear-gradient(90deg, #fff7db, #fdecc0);
+    border: 1px solid #ecd28a;
+    color: #7a5b00;
+    font-size: var(--ems-fs-xs, 0.75rem);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.crt-panel {
+    display: grid;
+    gap: 18px;
+}
+
+/* ── Başlıq kartı ─────────────────────────────────────────────────── */
+.crt-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 22px 24px;
+    overflow: hidden;
+    border-radius: var(--ems-r-xl, 16px);
+    background: linear-gradient(120deg, #0f172a 0%, #312e81 60%, #4f46e5 100%);
+    color: #fff;
+    box-shadow: 0 12px 30px -16px rgba(49, 46, 129, 0.65);
+}
+
+.crt-hero::after {
+    content: "";
+    position: absolute;
+    right: -40px;
+    top: -60px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212, 160, 23, 0.45), rgba(212, 160, 23, 0) 70%);
+    pointer-events: none;
+}
+
+.crt-hero__badge {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #f6d77a, #c9a227);
+    color: #3b2a00;
+    box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.12);
+}
+
+.crt-hero__text {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.crt-hero__eyebrow {
+    color: #f6d77a;
+    font-size: var(--ems-fs-xs, 0.75rem);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.crt-hero__title {
+    margin: 0;
+    color: #fff;
+    font-size: 1.45rem;
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.crt-hero__track {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: var(--ems-fs-sm, 0.875rem);
+}
+
+/* ── Addımlar ─────────────────────────────────────────────────────── */
+.crt-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.crt-step {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--ems-neutral-200);
+    border-radius: var(--ems-r-lg, 12px);
+    background: var(--ems-bg);
+}
+
+.crt-step b {
+    display: block;
+    color: var(--ems-text);
+    font-size: var(--ems-fs-sm, 0.875rem);
+}
+
+.crt-step p {
+    margin: 4px 0 0;
+    color: var(--ems-neutral-600);
+    font-size: var(--ems-fs-xs, 0.78rem);
+    line-height: 1.45;
+}
+
+.crt-step__n {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--ems-primary-50, #eef2ff);
+    color: var(--ems-primary-600, #4f46e5);
+    font-weight: 800;
+    font-size: 0.85rem;
+}
+
+/* ── Tələbənin vəziyyəti ──────────────────────────────────────────── */
+.crt-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: var(--ems-r-lg, 12px);
+    border: 1px solid var(--ems-neutral-200);
+    background: var(--ems-bg-subtle, #f8fafc);
+}
+
+.crt-status--eligible,
+.crt-status--issued {
+    border-color: #a7e3c9;
+    background: linear-gradient(90deg, #ecfdf5, #f0fdf9);
+}
+
+.crt-status--below {
+    border-color: var(--ems-warning-bd, #f3d48b);
+    background: #fffbeb;
+}
+
+.crt-status__main {
+    display: grid;
+    gap: 6px;
+    min-width: 220px;
+    flex: 1 1 260px;
+}
+
+.crt-status__main b {
+    color: var(--ems-text);
+}
+
+.crt-status__main span {
+    color: var(--ems-neutral-600);
+    font-size: var(--ems-fs-sm, 0.875rem);
+}
+
+.crt-status__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.crt-claim {
+    box-shadow: 0 8px 20px -10px rgba(79, 70, 229, 0.8);
+}
+
+.crt-progress {
+    width: 100%;
+    max-width: 360px;
+    height: 8px;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--ems-neutral-200);
+    appearance: none;
+}
+
+.crt-progress::-webkit-progress-bar {
+    background: var(--ems-neutral-200);
+    border-radius: 999px;
+}
+
+.crt-progress::-webkit-progress-value {
+    background: linear-gradient(90deg, #4f46e5, #0d9488);
+    border-radius: 999px;
+}
+
+.crt-progress::-moz-progress-bar {
+    background: linear-gradient(90deg, #4f46e5, #0d9488);
+    border-radius: 999px;
+}
+
+/* ── İdarə: verilmiş sertifikatlar ────────────────────────────────── */
+.crt-manage {
+    display: grid;
+    gap: 12px;
+}
+
+.crt-manage__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ems-text);
+}
+
+.crt-manage__count {
+    padding: 1px 9px;
+    border-radius: 999px;
+    background: var(--ems-neutral-100);
+    color: var(--ems-neutral-700);
+    font-size: 0.78rem;
+}
+
+.crt-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--ems-neutral-200);
+    border-radius: var(--ems-r-lg, 12px);
+}
+
+.crt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--ems-fs-sm, 0.875rem);
+}
+
+.crt-table th,
+.crt-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--ems-neutral-100);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.crt-table th {
+    background: var(--ems-bg-subtle, #f8fafc);
+    color: var(--ems-neutral-600);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.crt-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.crt-table code {
+    font-size: 0.78rem;
+    color: var(--ems-neutral-700);
+}
+
+.crt-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.crt-empty {
+    margin: 0;
+    color: var(--ems-neutral-600);
+}
+
+@media (max-width: 575.98px) {
+    .crt-hero {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
