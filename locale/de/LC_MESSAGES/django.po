@@ -127495,3 +127495,7 @@ msgstr "höchste"
 msgctxt "surveys.builder"
 msgid "Cədvəl suallarında: «1) 5 · 2) 4 …» — meyarın nömrəsi və balı; «—» = «İstifadə etmirəm»."
 msgstr "Bei Tabellenfragen: „1) 5 · 2) 4 …“ — Nummer des Kriteriums und Punktzahl; „—“ = „Nutze ich nicht“."
+
+msgctxt "surveys.respond"
+msgid "Cavabınız anonim göstərilir: nəticələrə baxan əməkdaşlar adınızı görmür, nəticələr yalnız ümumiləşdirilmiş şəkildə təhlil olunur. Fakültə, ixtisas, kurs və qrup məlumatınız profilinizdən avtomatik götürülür. Təhlükəsizlik məqsədilə istisna hallarda cavabın sahibi müəyyən edilə bilər."
+msgstr "Ihre Antwort wird anonym angezeigt: Mitarbeitende, die die Ergebnisse einsehen, sehen Ihren Namen nicht, die Ergebnisse werden nur zusammengefasst ausgewertet. Fakultät, Studiengang, Studienjahr und Gruppe werden automatisch aus Ihrem Profil übernommen. Aus Sicherheitsgründen kann in Ausnahmefällen die Person hinter einer Antwort festgestellt werden."

@@ -256,6 +256,25 @@ ENTRIES = {
         },
         "surveys.respond": {
             (
+                "Cavabınız anonim göstərilir: nəticələrə baxan əməkdaşlar adınızı görmür, nəticələr yalnız ümumiləşdirilmiş "
+                "şəkildə təhlil olunur. Fakültə, ixtisas, kurs və qrup məlumatınız profilinizdən avtomatik götürülür. "
+                "Təhlükəsizlik məqsədilə istisna hallarda cavabın sahibi müəyyən edilə bilər."
+            ): t(
+                "Your answer is shown anonymously: staff who view the results do not see your name, and results are analysed "
+                "only in aggregate. Your faculty, programme, year and group are taken automatically from your profile. For "
+                "security reasons, the author of an answer may be identified in exceptional cases.",
+                "Ваш ответ отображается анонимно: сотрудники, просматривающие результаты, не видят вашего имени, результаты "
+                "анализируются только в обобщённом виде. Факультет, специальность, курс и группа берутся из вашего профиля "
+                "автоматически. В целях безопасности в исключительных случаях автор ответа может быть установлен.",
+                "Cevabınız anonim gösterilir: sonuçları görüntüleyen personel adınızı görmez, sonuçlar yalnızca toplu olarak "
+                "analiz edilir. Fakülte, bölüm, sınıf ve grup bilgileriniz profilinizden otomatik olarak alınır. Güvenlik "
+                "amacıyla istisnai durumlarda cevabın sahibi belirlenebilir.",
+                "Ihre Antwort wird anonym angezeigt: Mitarbeitende, die die Ergebnisse einsehen, sehen Ihren Namen nicht, die "
+                "Ergebnisse werden nur zusammengefasst ausgewertet. Fakultät, Studiengang, Studienjahr und Gruppe werden "
+                "automatisch aus Ihrem Profil übernommen. Aus Sicherheitsgründen kann in Ausnahmefällen die Person hinter "
+                "einer Antwort festgestellt werden.",
+            ),
+            (
                 "Cavablarınız məxfidir: nəticələrə baxan əməkdaşlar adınızı görmür, nəticələr yalnız "
                 "ümumiləşdirilmiş şəkildə göstərilir. Fakültə, ixtisas, kurs və qrup məlumatınız profilinizdən "
                 "avtomatik götürülür. Təhlükəsizlik məqsədilə cavabın sahibi yalnız sistem rəhbərliyi üçün "

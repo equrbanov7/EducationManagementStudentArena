@@ -201,8 +201,8 @@ class ConfidentialTest(SatisfactionWorld):
             Survey.objects.filter(pk=survey.pk).update(confidential=True)
             builder.publish(survey)
         page = client_for(self.w["org"], self.w["students"][0]).get(reverse("surveys:take", args=[survey.pk]))
-        self.assertContains(page, "Məxfi sorğu")
-        self.assertContains(page, "sistem rəhbərliyi")
+        self.assertContains(page, "Anonim sorğu")  # sahib 2026-12-03: nişan «Anonim»
+        self.assertContains(page, "istisna hallarda cavabın sahibi müəyyən edilə bilər")  # açıqlama sətri qalır
 
 
 class StatsTest(SatisfactionWorld):

@@ -28,7 +28,7 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
             <h1 class="svf-hero__title">{{ survey.title }}</h1>
             <ul class="svf-chips" aria-label="{% trans 'Sorğu haqqında' context 'surveys.respond' %}">
                 {% if survey.anonymous and survey.confidential %}
-                <li class="svf-chip svf-chip--anon"><i class="fas fa-user-shield" aria-hidden="true"></i> {% trans "Məxfi sorğu" context "surveys.respond" %}</li>
+                <li class="svf-chip svf-chip--anon"><i class="fas fa-user-secret" aria-hidden="true"></i> {% trans "Anonim sorğu" context "surveys.respond" %}</li>
                 {% elif survey.anonymous %}
                 <li class="svf-chip svf-chip--anon"><i class="fas fa-user-secret" aria-hidden="true"></i> {% trans "Anonim sorğu" context "surveys.respond" %}</li>
                 {% else %}
@@ -48,7 +48,7 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
     </div>
     {% if survey.description %}<p class="svf-hero__lead">{{ survey.description|linebreaksbr }}</p>{% endif %}
     {% if survey.anonymous and survey.confidential %}
-    <p class="svf-note svf-note--anon"><i class="fas fa-shield-halved" aria-hidden="true"></i> <span>{% trans "Cavablarınız məxfidir: nəticələrə baxan əməkdaşlar adınızı görmür, nəticələr yalnız ümumiləşdirilmiş şəkildə göstərilir. Fakültə, ixtisas, kurs və qrup məlumatınız profilinizdən avtomatik götürülür. Təhlükəsizlik məqsədilə cavabın sahibi yalnız sistem rəhbərliyi üçün müəyyən edilə bilər." context "surveys.respond" %}</span></p>
+    <p class="svf-note svf-note--anon"><i class="fas fa-shield-halved" aria-hidden="true"></i> <span>{% trans "Cavabınız anonim göstərilir: nəticələrə baxan əməkdaşlar adınızı görmür, nəticələr yalnız ümumiləşdirilmiş şəkildə təhlil olunur. Fakültə, ixtisas, kurs və qrup məlumatınız profilinizdən avtomatik götürülür. Təhlükəsizlik məqsədilə istisna hallarda cavabın sahibi müəyyən edilə bilər." context "surveys.respond" %}</span></p>
     {% elif survey.anonymous %}
     <p class="svf-note svf-note--anon"><i class="fas fa-shield-halved" aria-hidden="true"></i> <span>{% trans "Cavabınız adınızla saxlanılmır: yalnız «doldurdu» qeydi qalır, nəticələr ən azı k cavab yığılanda və sorğu bağlandıqdan sonra ümumiləşdirilmiş şəkildə görünür. Yarımçıq cavablar yalnız bu brauzer tabında saxlanılır." context "surveys.respond" %}</span></p>
     {% else %}
