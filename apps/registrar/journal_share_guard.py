@@ -94,12 +94,21 @@ def _assign_self(request) -> None:
     request.POST = post
 
 
+def _full_co_teacher(scope_) -> bool:
+    """Bütün növləri və sətirləri əhatə edən payın sahibi, amma açılışın sahibi deyil (MR-001095)."""
+    return scope_.full and scope_.teacher_id is not None and not scope_.is_owner
+
+
 def detail_post_guard(request, offering):
     """``journal_detail`` POST — əhatədən kənar yazı → 403; hər şey qaydasındadırsa None."""
     scope_ = journal_scope(request.user, offering)
-    if scope_.full:
-        return None
     action = request.POST.get("action")
+    if scope_.full:
+        # MR-001095: tam paylı həmkarın (mühazirə + seminar) yeni dərsi modalın defolt sahəsi (açılışın sahibi)
+        # ilə başqasının adına düşürdü — həmkarın jurnalında «mənim dərsim deyil» kimi görünürdü.
+        if action == "add_lesson" and _full_co_teacher(scope_):
+            _assign_self(request)
+        return None
     if action in SCORE_ACTIONS:
         allowed = scope_.can_manage_scores and (action != "save_components" or scope_.is_owner)
         return None if allowed and _rows_ok(scope_, request.POST) else deny(request)
@@ -167,7 +176,7 @@ def slot_activation(user, offering, slot):
     """«Aktivləşdir» — ``(icazə, müəllim əvəzi)``: slot növü əhatədə olmalıdır; pay sahibinin dərsi öz adına."""
     scope_ = journal_scope(user, offering)
     if scope_.full:
-        return True, None
+        return True, (user if _full_co_teacher(scope_) else None)
     if not scope_.allows_kind(slot.kind):
         return False, None
     return True, (None if scope_.is_owner and scope_.enrollment_ids is None else user)
