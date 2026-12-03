@@ -1,0 +1,20 @@
+{% load i18n %}
+{% comment %}
+YouTube / Vimeo video dərsi (2026-12-03) — `resource.video_embed` (apps/courses/video_embed.py).
+Kliklə yüklənən oynadıcı: əvvəl yalnız önizləmə şəkli; «Oynat» → resource_embed.js iframe qurur
+(`data-embed-src` serverdə tanınmış ID-dən qurulub — istifadəçi URL-i birbaşa iframe-ə getmir).
+{% endcomment %}
+{% with embed=resource.video_embed %}
+<div class="cd-embed" data-resource-embed data-embed-src="{{ embed.embed_url }}"
+     data-embed-title="{{ resource.title }}">
+  <button type="button" class="cd-embed__facade" data-resource-embed-play
+          aria-label="{% blocktrans context 'courses.resource_embed' with title=resource.title %}Videonu oynat: {{ title }}{% endblocktrans %}">
+    <img class="cd-embed__thumb" src="{{ embed.thumbnail_url }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+    <span class="cd-embed__shade" aria-hidden="true"></span>
+    <span class="cd-embed__play" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+    </span>
+    <span class="cd-embed__provider">{{ embed.provider_label }}</span>
+  </button>
+</div>
+{% endwith %}

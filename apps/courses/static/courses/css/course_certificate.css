@@ -290,3 +290,13 @@
         align-items: flex-start;
     }
 }
+
+.crt-hero-join {
+    display: inline-flex;
+    margin: 0;
+}
+
+.crt-status--join {
+    border-color: #c7d2fe;
+    background: linear-gradient(90deg, #eef2ff, #f5f3ff);
+}

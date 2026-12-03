@@ -241,3 +241,127 @@
         max-height: 240px;
     }
 }
+
+/* ═══ Video dərslər (2026-12-03): YouTube / Vimeo kliklə yüklənən oynadıcı + mövzu daxilində dərs kartları ═══ */
+.cd-embed {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #0f172a;
+}
+.cd-embed__facade {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.cd-embed__thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .35s ease;
+}
+.cd-embed__shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0) 45%, rgba(15, 23, 42, .65) 100%);
+}
+.cd-embed__play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .92);
+    color: #4f46e5;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 10px 30px -8px rgba(15, 23, 42, .7);
+    transition: transform .2s ease, background .2s ease;
+}
+.cd-embed__play svg { margin-left: 4px; }
+.cd-embed__provider {
+    position: absolute;
+    left: 12px;
+    bottom: 10px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, .7);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .03em;
+}
+.cd-embed__facade:hover .cd-embed__thumb,
+.cd-embed__facade:focus-visible .cd-embed__thumb { transform: scale(1.04); }
+.cd-embed__facade:hover .cd-embed__play,
+.cd-embed__facade:focus-visible .cd-embed__play { transform: translate(-50%, -50%) scale(1.08); background: #fff; }
+.cd-embed__facade:focus-visible { outline: 3px solid rgba(79, 70, 229, .6); outline-offset: -3px; }
+.cd-embed__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* Mövzu daxilində video dərslər — kart şəbəkəsi (siyahıdan əvvəl). */
+.cd-lessons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+}
+.cd-lesson {
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid var(--ems-neutral-200, #e2e8f0);
+    border-radius: 14px;
+    background: var(--ems-bg, #fff);
+}
+.cd-lesson__meta { display: flex; align-items: flex-start; gap: 8px; padding: 0 4px 2px; }
+.cd-lesson__n {
+    flex: 0 0 auto;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--ems-primary-50, #eef2ff);
+    color: var(--ems-primary-600, #4f46e5);
+    font-size: 11px;
+    font-weight: 800;
+}
+.cd-lesson__title { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.35; color: var(--ems-text, #0f172a); }
+.cd-lesson__desc { margin: 2px 0 0; font-size: 12.5px; color: var(--ems-neutral-600, #475569); line-height: 1.45; }
+/* Mövzu təsviri blokları: «Məqsəd» (indiqo) və «Praktiki tapşırıq» (kəhrəba) yan-yana, telefonda alt-alta. */
+.cd-topic__blocks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin: 0 0 16px;
+}
+.cd-topic__block {
+    padding: 12px 14px;
+    border: 1px solid var(--ems-neutral-200, #e2e8f0);
+    border-left: 4px solid var(--ems-neutral-300, #cbd5e1);
+    border-radius: 10px;
+    background: var(--ems-bg-subtle, #f8fafc);
+}
+.cd-topic__block p { margin: 4px 0 0; color: var(--ems-text, #0f172a); font-size: 13.5px; line-height: 1.6; }
+.cd-topic__block--goal { border-left-color: #4f46e5; background: #f5f7ff; }
+.cd-topic__block--task { border-left-color: #d97706; background: #fffaf0; }
+.cd-topic__block--note { border-left-color: #0d9488; background: #f0fdfa; }
+.cd-topic__block-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+    color: var(--ems-neutral-700, #334155);
+}
+.cd-topic__block--goal .cd-topic__block-label { color: #4338ca; }
+.cd-topic__block--task .cd-topic__block-label { color: #b45309; }
+/* Açılmış mövzunun başlığında təsvir təkrarlanmasın — tam mətn bloklardadır. */
+.cd-topic__toggle[aria-expanded="true"] .cd-topic__desc { display: none; }
+.cd-res-card .cd-embed { margin-top: 10px; }

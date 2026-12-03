@@ -32,7 +32,20 @@ def _exam_problem_text(problem: str) -> str:
     }.get(problem, "")
 
 
-def build_panel(*, course, user, is_student: bool, can_manage: bool, can_certify: bool) -> dict | None:
+def can_self_enroll(course, user, *, is_visitor: bool) -> bool:
+    """Kənar TƏLƏBƏ «Bütün universitet» görünən yayımlanmış sertifikatlı kursa özü qoşula bilər (2026-12-03)."""
+    return bool(
+        is_visitor
+        and course.certificate_enabled
+        and course.status == "published"
+        and course.is_university_wide
+        and getattr(user, "is_student", False)
+    )
+
+
+def build_panel(
+    *, course, user, is_student: bool, can_manage: bool, can_certify: bool, is_visitor: bool = False
+) -> dict | None:
     if not course.certificate_enabled:
         return None
     exam = course.certificate_exam if course.certificate_exam_id else None
@@ -44,6 +57,7 @@ def build_panel(*, course, user, is_student: bool, can_manage: bool, can_certify
         "min_questions": eligibility.MIN_DELIVERED_QUESTIONS,
         "student": None,
         "manage": None,
+        "can_join": can_self_enroll(course, user, is_visitor=is_visitor),
     }
     if is_student:
         status = eligibility.certificate_status(course, user)
@@ -72,4 +86,4 @@ def build_panel(*, course, user, is_student: bool, can_manage: bool, can_certify
     return panel
 
 
-__all__ = ["build_panel"]
+__all__ = ["build_panel", "can_self_enroll"]

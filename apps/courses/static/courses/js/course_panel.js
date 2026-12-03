@@ -87,6 +87,17 @@
     var tab = e.target.closest("[data-cd-tab]");
     if (tab) { activate(tab.getAttribute("data-cd-tab"), { push: true }); return; }
 
+    /* Panel daxilindən başqa taba keçid (məs. «Sertifikat» → «İmtahanlar», 2026-12-03). */
+    var go = e.target.closest("[data-cd-goto]");
+    if (go) {
+      e.preventDefault();
+      if (activate(go.getAttribute("data-cd-goto"), { push: true })) {
+        var wrap = document.querySelector("[data-cd-tabs-wrap]");
+        if (wrap && wrap.scrollIntoView) { wrap.scrollIntoView({ block: "start", behavior: "smooth" }); }
+      }
+      return;
+    }
+
     var toggle = e.target.closest("[data-cd-topic-toggle]");
     if (toggle) {
       var body = document.getElementById(toggle.getAttribute("aria-controls"));

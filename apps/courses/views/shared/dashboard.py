@@ -448,6 +448,7 @@ class CourseDashboardView(LoginRequiredMixin, DetailView):
             is_student=context["is_student"],
             can_manage=context["can_manage_course"],
             can_certify=can_manage_certificates(self.request),
+            is_visitor=context["is_visitor"],
         )
         context["dashboard_tabs"], context["tab_counts"] = _build_dashboard_tabs(context)
         members = context["members"]

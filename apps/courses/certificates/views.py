@@ -18,7 +18,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.courses.access import resolve_course_access
-from apps.courses.models import CourseCertificate
+from apps.courses.models import CourseCertificate, CourseMembership
 from apps.verification.public import mark_for
 from core.helpers import _tenant_scoped_courses
 from core.tenancy import get_request_organization
@@ -26,6 +26,7 @@ from core.tenancy import get_request_organization
 from . import eligibility
 from .access import can_view_certificate
 from .issue import CertificateNotAllowed, facts_for, format_percent, issue_certificate, render_pdf
+from .panel import can_self_enroll
 from .qr_svg import qr_svg_path
 
 _CTX = "courses.certificate"
@@ -58,6 +59,24 @@ def claim_certificate(request, course_id):
         return redirect(f"{dashboard}#sec-certificate")
     messages.success(request, pgettext(_CTX, "Təbriklər! Sertifikatınız hazırdır."))
     return redirect("courses:certificate_detail", certificate_id=certificate.pk)
+
+
+@login_required
+@require_POST
+def join_certified_course(request, course_id):
+    """Kənar tələbə universitet üzrə açıq sertifikatlı kursa qoşulur (imtahana giriş üçün kurs üzvlüyü lazımdır)."""
+    course = get_object_or_404(_tenant_scoped_courses(request), pk=course_id)
+    access = resolve_course_access(request, course)
+    dashboard = reverse("courses:course_dashboard", args=[course.pk])
+    if getattr(request, "is_view_as", False) or not can_self_enroll(course, request.user, is_visitor=access.is_visitor):
+        messages.error(request, pgettext(_CTX, "Bu kursa özünüz qoşula bilməzsiniz."))
+        return redirect(dashboard)
+    _membership, created = CourseMembership.objects.get_or_create(
+        course=course, user=request.user, defaults={"role": "student"}
+    )
+    if created:
+        messages.success(request, pgettext(_CTX, "Kursa qoşuldunuz. Uğurlar — sertifikat sizi gözləyir!"))
+    return redirect(f"{dashboard}#sec-certificate")
 
 
 def _certificate_or_404(request, certificate_id):
@@ -114,4 +133,4 @@ def certificate_pdf(request, certificate_id):
     return response
 
 
-__all__ = ["certificate_detail", "certificate_pdf", "claim_certificate", "refusal_message"]
+__all__ = ["certificate_detail", "certificate_pdf", "claim_certificate", "join_certified_course", "refusal_message"]

@@ -231,3 +231,19 @@ class RolesTemplateTest(_CertBase):
         self.assertFalse(Membership.objects.none().exists())
         self.assertNotIn("course.certificate", self.org.roles.get(name="teacher").permissions)
         self.assertEqual(ProfileRole.STUDENT, "student")
+
+
+class MyCertificatesStripTest(_CertBase):
+    def test_student_sees_own_certificates_in_courses_section(self):
+        self._attempt(self.student, 12)
+        certificate = issue_certificate(course=self.cert_course, user=self.student)
+        self._login(self.student)
+        html = self.client.get(reverse("accounts:profile") + "?section=assigned-courses").content.decode()
+        self.assertIn("Sertifikatlarım", html)
+        self.assertIn(reverse("courses:certificate_detail", args=[certificate.pk]), html)
+
+    def test_below_threshold_shows_go_to_exam(self):
+        self._attempt(self.student, 9)
+        self._login(self.student)
+        html = self._dashboard(self.cert_course).content.decode()
+        self.assertIn('data-cd-goto="exams"', html)

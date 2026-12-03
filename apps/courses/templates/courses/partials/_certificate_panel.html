@@ -43,6 +43,21 @@
     </li>
   </ol>
 
+  {% if p.can_join %}
+  <div class="crt-status crt-status--join">
+    <div class="crt-status__main">
+      <b>{% trans "Bu sertifikat proqramı bütün universitet tələbələrinə açıqdır" context "courses.certificate" %}</b>
+      <span>{% trans "Qoşulduqdan sonra tapşırıqları icra edə və sertifikat imtahanını verə bilərsiniz." context "courses.certificate" %}</span>
+    </div>
+    <form method="post" action="{% url 'courses:certificate_join' course.id %}" class="crt-status__actions">
+      {% csrf_token %}
+      <button type="submit" class="ems-btn ems-btn--primary crt-claim">
+        {% include "courses/partials/_cd_icon.html" with icon="plus" size=16 stroke=2.4 %} {% trans "Sertifikat proqramına qoşul" context "courses.certificate" %}
+      </button>
+    </form>
+  </div>
+  {% endif %}
+
   {% if p.student %}
   <div class="crt-status crt-status--{{ p.student.state }}">
     {% if p.student.state == "issued" %}
@@ -74,6 +89,13 @@
         <progress class="crt-progress" max="100" value="{{ p.student.progress }}" aria-label="{% trans 'Tələb olunan nəticəyə doğru irəliləyiş' context 'courses.certificate' %}">{{ p.student.progress }}%</progress>
         {% endif %}
       </div>
+      {% if p.student.state == "no_attempt" or p.student.state == "below" %}
+      <div class="crt-status__actions">
+        <button type="button" class="ems-btn ems-btn--primary" data-cd-goto="exams">
+          {% include "courses/partials/_cd_icon.html" with icon="doc" size=16 %} {% trans "İmtahana keç" context "courses.certificate" %}
+        </button>
+      </div>
+      {% endif %}
       {% if p.student.state == "eligible" %}
       <form method="post" action="{% url 'courses:certificate_claim' course.id %}" class="crt-status__actions">
         {% csrf_token %}

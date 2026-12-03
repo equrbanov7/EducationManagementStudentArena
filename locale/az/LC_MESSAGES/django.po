@@ -124883,3 +124883,40 @@ msgstr "Sertifikat"
 msgctxt "verification.fact"
 msgid "İstiqamət"
 msgstr "İstiqamət"
+
+#, python-format
+msgctxt "courses.resource_embed"
+msgid "Videonu oynat: %(title)s"
+msgstr "Videonu oynat: %(title)s"
+
+msgctxt "courses.resource_embed"
+msgid "YouTube və ya Vimeo linki kursda video dərs kimi oynadılır."
+msgstr "YouTube və ya Vimeo linki kursda video dərs kimi oynadılır."
+
+msgctxt "courses.certificate"
+msgid "Bu kursa özünüz qoşula bilməzsiniz."
+msgstr "Bu kursa özünüz qoşula bilməzsiniz."
+
+msgctxt "courses.certificate"
+msgid "Kursa qoşuldunuz. Uğurlar — sertifikat sizi gözləyir!"
+msgstr "Kursa qoşuldunuz. Uğurlar — sertifikat sizi gözləyir!"
+
+msgctxt "courses.certificate"
+msgid "Bu sertifikat proqramı bütün universitet tələbələrinə açıqdır"
+msgstr "Bu sertifikat proqramı bütün universitet tələbələrinə açıqdır"
+
+msgctxt "courses.certificate"
+msgid "Qoşulduqdan sonra tapşırıqları icra edə və sertifikat imtahanını verə bilərsiniz."
+msgstr "Qoşulduqdan sonra tapşırıqları icra edə və sertifikat imtahanını verə bilərsiniz."
+
+msgctxt "courses.certificate"
+msgid "Sertifikat proqramına qoşul"
+msgstr "Sertifikat proqramına qoşul"
+
+msgctxt "courses.certificate"
+msgid "İmtahana keç"
+msgstr "İmtahana keç"
+
+msgctxt "courses.certificate"
+msgid "Sertifikatlarım"
+msgstr "Sertifikatlarım"

@@ -288,6 +288,38 @@ ENTRIES = {
             "«Konular» ve «Kaynaklar» bölümlerindeki materyalleri sırayla çalışın, görevleri yapın.",
             "Bearbeiten Sie die Materialien in den Bereichen „Themen“ und „Ressourcen“ und erledigen Sie die Aufgaben.",
         ),
+        "Bu kursa özünüz qoşula bilməzsiniz.": t(
+            "You cannot join this course yourself.",
+            "Вы не можете сами записаться на этот курс.",
+            "Bu kursa kendiniz katılamazsınız.",
+            "Sie können diesem Kurs nicht selbst beitreten.",
+        ),
+        "Kursa qoşuldunuz. Uğurlar — sertifikat sizi gözləyir!": t(
+            "You have joined the course. Good luck — your certificate awaits!",
+            "Вы записались на курс. Удачи — сертификат ждёт вас!",
+            "Kursa katıldınız. Bol şans — sertifikanız sizi bekliyor!",
+            "Sie sind dem Kurs beigetreten. Viel Erfolg – Ihr Zertifikat wartet!",
+        ),
+        "Bu sertifikat proqramı bütün universitet tələbələrinə açıqdır": t(
+            "This certificate programme is open to all university students",
+            "Эта сертификационная программа открыта для всех студентов университета",
+            "Bu sertifika programı tüm üniversite öğrencilerine açıktır",
+            "Dieses Zertifikatsprogramm steht allen Studierenden der Universität offen",
+        ),
+        "Qoşulduqdan sonra tapşırıqları icra edə və sertifikat imtahanını verə bilərsiniz.": t(
+            "After joining you can complete the tasks and take the certification exam.",
+            "После записи вы сможете выполнять задания и сдать сертификационный экзамен.",
+            "Katıldıktan sonra görevleri yapabilir ve sertifika sınavına girebilirsiniz.",
+            "Nach dem Beitritt können Sie die Aufgaben bearbeiten und die Zertifikatsprüfung ablegen.",
+        ),
+        "Sertifikat proqramına qoşul": t(
+            "Join the certificate programme",
+            "Записаться на сертификационную программу",
+            "Sertifika programına katıl",
+            "Dem Zertifikatsprogramm beitreten",
+        ),
+        "Sertifikatlarım": t("My certificates", "Мои сертификаты", "Sertifikalarım", "Meine Zertifikate"),
+        "İmtahana keç": t("Go to the exam", "Перейти к экзамену", "Sınava geç", "Zur Prüfung"),
         "Çap et": t("Print", "Печать", "Yazdır", "Drucken"),
         "İmtahan nəticəniz sertifikat üçün tələb olunan həddən aşağıdır.": t(
             "Your exam result is below the level required for the certificate.",
@@ -360,6 +392,20 @@ ENTRIES = {
             "Создавать курсы с сертификатом (курсы, выдающие сертификаты с QR-печатью)",
             "Sertifikalı kurs oluşturma (QR mühürlü sertifika veren kurslar)",
             "Zertifikatskurse anlegen (Kurse, die Zertifikate mit QR-Siegel vergeben)",
+        ),
+    },
+    "courses.resource_embed": {
+        "Videonu oynat: %(title)s": t(
+            "Play video: %(title)s",
+            "Воспроизвести видео: %(title)s",
+            "Videoyu oynat: %(title)s",
+            "Video abspielen: %(title)s",
+        ),
+        "YouTube və ya Vimeo linki kursda video dərs kimi oynadılır.": t(
+            "A YouTube or Vimeo link is played inside the course as a video lesson.",
+            "Ссылка YouTube или Vimeo воспроизводится в курсе как видеоурок.",
+            "YouTube veya Vimeo bağlantısı kursta video ders olarak oynatılır.",
+            "Ein YouTube- oder Vimeo-Link wird im Kurs als Videolektion abgespielt.",
         ),
     },
     "verification.doc_type": {
