@@ -198,7 +198,10 @@ def update_settings(survey, values: dict, *, by_user=None, request=None) -> Surv
             from .survey_notify import notify_if_due
 
             notify_if_due(survey)  # açılış bu günə çəkilibsə — bildiriş (bir dəfə)
-        audit(survey, by_user=by_user, action="update", changes=changes, request=request)
+        # Məxfi açar audit jurnalına YAZILMIR (sahib 2026-12-03: «başqa kimsə bilməsin»).
+        public_changes = {key: value for key, value in changes.items() if key != "confidential"}
+        if public_changes:
+            audit(survey, by_user=by_user, action="update", changes=public_changes, request=request)
     return survey
 
 
@@ -209,7 +212,7 @@ def _generic_values(survey, values, *, draft, answered) -> dict:
             raise BuilderError(pgettext(_CTX, "Bu sorğunun növünü dəyişmək olmaz."))
         new["kind"] = values["kind"]
     frozen = not draft
-    for key in ("anonymous", "audience", "audience_filter"):
+    for key in ("anonymous", "confidential", "audience", "audience_filter"):
         if key not in values:
             continue
         value = normalize_filter(values[key]) if key == "audience_filter" else values[key]
@@ -220,7 +223,9 @@ def _generic_values(survey, values, *, draft, answered) -> dict:
             raise BuilderError(
                 pgettext(_CTX, "Dərc olunmuş sorğunun anonimliyi və auditoriyası dəyişmir — dublikat yaradın.")
             )
-        new[key] = bool(value) if key == "anonymous" else value
+        new[key] = bool(value) if key in ("anonymous", "confidential") else value
+    if not new.get("anonymous", survey.anonymous):
+        new["confidential"] = False  # məxfi açar yalnız anonim sorğuda mənalıdır
     if "opens_on" in values and values["opens_on"] != survey.opens_on:
         if frozen and survey.opens_on and survey.opens_on <= timezone.localdate():
             raise BuilderError(pgettext(_CTX, "Artıq açılmış sorğunun açılış tarixi dəyişmir."))

@@ -30,6 +30,7 @@ nəzərə almır). Kilidli sualda struktur sahələri `disabled`-dir.{% endcomme
     <p class="svb-q__text">{{ row.q.text }}</p>
     {% if row.q.help_text %}<p class="svb-q__help">{{ row.q.help_text }}</p>{% endif %}
     {% if row.choices %}<ul class="svb-q__opts">{% for label in row.choices %}<li>{{ label }}</li>{% endfor %}</ul>{% endif %}
+    {% if row.rows %}<ol class="svb-q__opts svb-q__opts--matrix">{% for label in row.rows %}<li>{{ label }}</li>{% endfor %}</ol>{% if row.matrix_na %}<p class="svc-note">{% trans "Hər meyar: 1–5 bal + «İstifadə etmirəm»" context "surveys.builder" %}</p>{% else %}<p class="svc-note">{% trans "Hər meyar: 1–5 bal" context "surveys.builder" %}</p>{% endif %}{% endif %}
 
     <details class="svb-q__edit">
         <summary><i class="fas fa-pen" aria-hidden="true"></i> {% trans "Redaktə et" context "surveys.builder" %}</summary>
@@ -82,6 +83,12 @@ nəzərə almır). Kilidli sualda struktur sahələri `disabled`-dir.{% endcomme
                 <label class="svb-picker__label" for="svb-qc-{{ row.q.pk }}">{% trans "Variantlar — hər sətirdə bir" context "surveys.builder" %}</label>
                 <textarea id="svb-qc-{{ row.q.pk }}" class="svc-input svb-textarea" name="choices_text" rows="4">{{ row.choices_text }}</textarea>
                 {% if row.locked %}<p class="svc-note">{% trans "Variantların sayı və sırası dəyişmir — yalnız yazı düzəlişi." context "surveys.builder" %}</p>{% endif %}
+            </div>
+            <div class="svb-kindbox" data-svb-kinds="matrix">
+                <label class="svb-picker__label" for="svb-qr-{{ row.q.pk }}">{% trans "Meyarlar — hər sətirdə bir (hər biri 1–5 bal ilə qiymətləndirilir)" context "surveys.builder" %}</label>
+                <textarea id="svb-qr-{{ row.q.pk }}" class="svc-input svb-textarea" name="rows_text" rows="6">{{ row.rows_text }}</textarea>
+                <label class="svc-check"><input type="checkbox" name="matrix_na" value="1"{% if row.matrix_na %} checked{% endif %}{% if row.locked %} disabled{% endif %}> <span>{% trans "«İstifadə etmirəm» variantı" context "surveys.builder" %}</span></label>
+                {% if row.locked %}<p class="svc-note">{% trans "Meyarların sayı və sırası dəyişmir — yalnız yazı düzəlişi." context "surveys.builder" %}</p>{% endif %}
             </div>
             <div class="svb-row svb-kindbox" data-svb-kinds="multi">
                 <div class="svc-field svc-field--narrow"><label for="svb-qmin-{{ row.q.pk }}">{% trans "Ən az seçim" context "surveys.builder" %}</label><input id="svb-qmin-{{ row.q.pk }}" class="svc-input" type="number" min="0" max="30" name="min_choices" value="{{ row.min|default_if_none:'' }}"{% if row.locked %} disabled{% endif %}></div>

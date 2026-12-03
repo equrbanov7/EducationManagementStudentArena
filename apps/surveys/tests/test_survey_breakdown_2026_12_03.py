@@ -1,7 +1,7 @@
 """Sahib 2026-12-03 — ümumi sorğu nəticələri ixtisas / kurs üzrə: snapshot, filtrlər, bölgü, Excel.
 
 * Yeni göndərişdə (anonim — bufer + köçürmə, şəxsli — birbaşa) cavab respondentin növü, ixtisası,
-  kursu, fakültəsi ilə yazılır; qrup / şəxs / vaxt yazılmır. Köhnə (snapshot-suz) cavablar bölgüsüz.
+  kursu, fakültəsi və (sahib 2026-12-03) qrupu ilə yazılır; şəxs / vaxt yazılmır. Köhnə (snapshot-suz) cavablar bölgüsüz.
 * Bölgü xanası k-dan az → «<k», qardaş qaydası; filtr kiçik qrup / tamamlayıcı fərq yaradırsa gizli.
 * Davam edən sorğu RİM rəhbərindən başqasına qıfıllı qalır; canlı nəticədə filtr / bölgü / ixrac yoxdur.
 * XLSX «Ümumi» və «Ətraflı» — vərəqlər, «<k» xanaları, audit; icazə CSV ilə eyni.
@@ -111,8 +111,17 @@ class SnapshotOnSubmitTest(BreakdownWorld):
         self.assertEqual(student["program_id"], self.p1.pk)
         self.assertEqual(student["course_year"], 2)
         self.assertEqual(student["faculty_id"], self.w["faculty"].pk)
+        self.assertEqual(student["group_id"], self.w["group"].pk)  # sahib 2026-12-03: qrup da yazılır
         self.assertEqual(
-            staff, {"respondent_kind": "staff", "program_id": None, "course_year": None, "faculty_id": None}
+            staff,
+            {
+                "respondent_kind": "staff",
+                "program_id": None,
+                "course_year": None,
+                "faculty_id": None,
+                "group_id": None,
+                "sealed": "",
+            },
         )
         self.assertEqual(bare["respondent_kind"], "student")  # akademik qeydsiz tələbə
         self.assertIsNone(bare["program_id"])
@@ -125,19 +134,27 @@ class SnapshotOnSubmitTest(BreakdownWorld):
         self.assertEqual(response.status_code, 302)
         with bypass_rls():
             payload = SurveyPendingSubmission.objects.get(survey=survey).payload
+            # Sahib 2026-12-03: qrup da snapshot-dadır; adi (məxfi olmayan) anonim sorğuda möhür BOŞDUR.
             self.assertEqual(
                 payload["profile"],
-                {"kind": "student", "program": str(self.p2.pk), "course_year": 3, "faculty": str(self.w["faculty"].pk)},
+                {
+                    "kind": "student",
+                    "program": str(self.p2.pk),
+                    "course_year": 3,
+                    "faculty": str(self.w["faculty"].pk),
+                    "group": str(self.g3.pk),
+                    "seal": "",
+                },
             )
-            self.assertNotIn("group", str(payload))
             flush(survey.pk, final=True)
             submission = SurveySubmission.objects.get(survey=survey)
         self.assertIsNone(submission.respondent_id)
         self.assertIsNone(submission.submitted_at)
         self.assertEqual(
-            (submission.respondent_kind, submission.program_id, submission.course_year),
-            ("student", self.p2.pk, 3),
+            (submission.respondent_kind, submission.program_id, submission.course_year, submission.group_id),
+            ("student", self.p2.pk, 3, self.g3.pk),
         )
+        self.assertEqual(submission.sealed, "")
 
     def test_staff_submission_goes_to_staff_bucket(self):
         survey = make_survey(self.w, kinds=KINDS, k=3, audience="everyone")

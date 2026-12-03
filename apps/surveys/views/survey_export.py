@@ -24,10 +24,11 @@ from django.views.decorators.http import require_GET
 
 from core.export_safety import safe_csv_writer
 
-from ..constants import CHOICE_KINDS, TEXT_KINDS, QuestionKind, SurveyKind
+from ..constants import TEXT_KINDS, SurveyKind
 from ..models import Survey, SurveySubmission, SurveySubmissionAnswer
 from ..services.access import can_manage_campaigns, results_scope
-from ..services.survey_results import likert_labels, question_results, visible_results_state
+from ..services.answer_labels import answer_label
+from ..services.survey_results import question_results, visible_results_state
 
 CTX = "surveys.export"
 
@@ -67,20 +68,16 @@ def _aggregate_rows(survey) -> list:
             rows.append([text, bucket["label"], f"{bucket['pct']}%", card.get("avg", ""), card["answered_label"]])
         if card.get("nps"):
             rows.append([text, "NPS", card["nps"]["score"], "", card["answered_label"]])
+        for item in card.get("matrix") or []:
+            if item["hidden"]:
+                rows.append([f"{text} → {item['label']}", pgettext(CTX, "gizli (k-dan az cavab)"), "", "", ""])
+                continue
+            for cell in item["cells"]:
+                rows.append([f"{text} → {item['label']}", cell["score"], f"{cell['pct']}%", item["avg"], ""])
+            if card.get("matrix_na"):
+                na = pgettext("surveys.respond", "İstifadə etmirəm")
+                rows.append([f"{text} → {item['label']}", na, f"{item['na_pct']}%", "", ""])
     return rows
-
-
-def _answer_label(question, number, choices, text) -> str:
-    if question.kind in TEXT_KINDS:
-        return text
-    if question.kind in CHOICE_KINDS:
-        labels = {item.get("key"): item.get("label", "") for item in (question.options or {}).get("choices") or []}
-        return "; ".join(labels.get(key, key) for key in choices or [])
-    if question.kind == QuestionKind.YESNO:
-        return pgettext("surveys.respond", "Bəli") if number == 1 else pgettext("surveys.respond", "Xeyr")
-    if question.kind == QuestionKind.LIKERT5 and number:
-        return f"{number} — {likert_labels(question)[number - 1]}"
-    return "" if number is None else str(number)
 
 
 def _respondent_rows(survey, questions) -> list:
@@ -103,7 +100,7 @@ def _respondent_rows(survey, questions) -> list:
         )
     ):
         given = answers.get(pk, {})
-        cells = [_answer_label(question, *given[question.pk]) if question.pk in given else "" for question in questions]
+        cells = [answer_label(question, *given[question.pk]) if question.pk in given else "" for question in questions]
         stamp = timezone.localtime(at).strftime("%Y-%m-%d %H:%M") if at else ""
         rows.append([f"{first or ''} {last or ''}".strip(), username or "", stamp, *cells])
     return rows

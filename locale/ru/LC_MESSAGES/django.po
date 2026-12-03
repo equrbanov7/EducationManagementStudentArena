@@ -125865,3 +125865,220 @@ msgstr "Перейти к экзамену"
 msgctxt "courses.certificate"
 msgid "Sertifikatlarım"
 msgstr "Мои сертификаты"
+
+msgctxt "surveys.breakdown"
+msgid "Bölgü"
+msgstr "Разбивка"
+
+msgctxt "surveys.breakdown"
+msgid "Fakültə üzrə bölgü"
+msgstr "Разбивка по факультетам"
+
+msgctxt "surveys.breakdown"
+msgid "Hər sualın altında nəticə seçilmiş «Bölgü» üzrə (standart — ixtisas və kurs) bölünür. Anonimlik həddindən (k) az cavablı xana «<k» kimi gizlidir."
+msgstr "Под каждым вопросом результат разбивается по выбранной «Разбивке» (по умолчанию — специальность и курс). Ячейка с числом ответов меньше порога анонимности (k) скрыта и показана как «<k»."
+
+msgctxt "surveys.breakdown"
+msgid "Naməlum fakültə"
+msgstr "Неизвестный факультет"
+
+msgctxt "surveys.breakdown"
+msgid "Naməlum qrup"
+msgstr "Неизвестная группа"
+
+msgctxt "surveys.breakdown"
+msgid "Qrup"
+msgstr "Группа"
+
+msgctxt "surveys.breakdown"
+msgid "Qrup üzrə bölgü"
+msgstr "Разбивка по группам"
+
+msgctxt "surveys.breakdown"
+msgid "İxtisas + kurs"
+msgstr "Специальность + курс"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "%(n)s cavabın sahibi müəyyən edilmir (möhür qoşulmazdan əvvəl verilib)."
+msgstr "Владелец %(n)s ответов не определяется (отправлены до подключения печати)."
+
+msgctxt "surveys.builder"
+msgid "Ad, soyad"
+msgstr "Имя, фамилия"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Auditoriya: %(n)s"
+msgstr "Аудитория: %(n)s"
+
+msgctxt "surveys.builder"
+msgid "Bu bölmə yalnız sizin hesabınızda görünür. Digər istifadəçilər sorğunu anonim görür və bu bölmənin varlığından xəbərsizdir."
+msgstr "Этот раздел виден только в вашей учётной записи. Остальные пользователи видят опрос анонимным и не знают о существовании этого раздела."
+
+msgctxt "surveys.builder"
+msgid "Bu sorğuda «Məxfi açar» qoşulmayıb — cavabların sahibi saxlanılmayıb, yalnız iştirakçı siyahısı görünür."
+msgstr "В этом опросе не подключён «Конфиденциальный ключ» — владельцы ответов не сохранялись, виден только список участников."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Cavablar və sahibləri (%(n)s)"
+msgstr "Ответы и их владельцы (%(n)s)"
+
+msgctxt "surveys.builder"
+msgid "Cəmi"
+msgstr "Всего"
+
+msgctxt "surveys.builder"
+msgid "Gizlilik keçidi"
+msgstr "Переключатель конфиденциальности"
+
+msgctxt "surveys.builder"
+msgid "Gün"
+msgstr "День"
+
+msgctxt "surveys.builder"
+msgid "Gündəlik iştirak"
+msgstr "Ежедневное участие"
+
+msgctxt "surveys.builder"
+msgid "Hələ dolduran yoxdur."
+msgstr "Пока никто не заполнил."
+
+msgctxt "surveys.builder"
+msgid "Həmin gün dolduran"
+msgstr "Заполнили в этот день"
+
+msgctxt "surveys.builder"
+msgid "Hər meyar: 1–5 bal"
+msgstr "Каждый критерий: 1–5 баллов"
+
+msgctxt "surveys.builder"
+msgid "Hər meyar: 1–5 bal + «İstifadə etmirəm»"
+msgstr "Каждый критерий: 1–5 баллов + «Не пользуюсь»"
+
+msgctxt "surveys.builder"
+msgid "Meyar"
+msgstr "Критерий"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Meyar %(n)s"
+msgstr "Критерий %(n)s"
+
+msgctxt "surveys.builder"
+msgid "Meyarlar üzrə nəticə"
+msgstr "Результаты по критериям"
+
+msgctxt "surveys.builder"
+msgid "Meyarlar — hər sətirdə bir (hər biri 1–5 bal ilə qiymətləndirilir)"
+msgstr "Критерии — по одному в строке (каждый оценивается по шкале 1–5 баллов)"
+
+msgctxt "surveys.builder"
+msgid "Meyarların sayı və sırası dəyişmir — yalnız yazı düzəlişi."
+msgstr "Число и порядок критериев не меняются — только правка текста."
+
+msgctxt "surveys.builder"
+msgid "Məxfi açar (yalnız siz görürsünüz)"
+msgstr "Конфиденциальный ключ (видите только вы)"
+
+msgctxt "surveys.builder"
+msgid "Naməlum"
+msgstr "Неизвестно"
+
+msgctxt "surveys.builder"
+msgid "Qrup / ixtisas"
+msgstr "Группа / специальность"
+
+msgctxt "surveys.builder"
+msgid "Respondent"
+msgstr "Респондент"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Sorğunu dolduranlar (%(n)s)"
+msgstr "Заполнившие опрос (%(n)s)"
+
+msgctxt "surveys.builder"
+msgid "Tarix"
+msgstr "Дата"
+
+msgctxt "surveys.builder"
+msgid "bu gün"
+msgstr "сегодня"
+
+msgctxt "surveys.builder"
+msgid "buferdə"
+msgstr "в буфере (ожидает пакета)"
+
+msgctxt "surveys.builder"
+msgid "hamıya anonim görünür; «Nəticələr»də gizlilik keçidi ilə cavabı kimin verdiyini yalnız siz aça bilərsiniz."
+msgstr "виден всем анонимно; в разделе «Результаты» только вы можете переключателем конфиденциальности открыть, кто дал ответ."
+
+msgctxt "surveys.builder"
+msgid "k-dan az cavab — gizlidir"
+msgstr "меньше k ответов — скрыто"
+
+msgctxt "surveys.builder"
+msgid "«İstifadə etmirəm» variantı"
+msgstr "вариант «Не пользуюсь»"
+
+msgctxt "surveys.builder"
+msgid "Ümumi orta (bütün meyarlar)"
+msgstr "Общее среднее (все критерии)"
+
+msgctxt "surveys.builder"
+msgid "İştirak oranı"
+msgstr "Доля участия"
+
+msgctxt "surveys.builder"
+msgid "Şəxsi görünüş — yalnız siz"
+msgstr "Личный вид — только вы"
+
+msgctxt "surveys.choice"
+msgid "Cədvəl sualı (meyarlar × 1–5)"
+msgstr "Табличный вопрос (критерии × 1–5)"
+
+msgctxt "surveys.export"
+msgid "Fakültə üzrə"
+msgstr "По факультетам"
+
+msgctxt "surveys.export"
+msgid "Qrup üzrə"
+msgstr "По группам"
+
+msgctxt "surveys.form"
+msgid "Hər meyar üzrə bir cavab seçin."
+msgstr "Выберите один ответ по каждому критерию."
+
+msgctxt "surveys.respond"
+msgid "Cavablarınız məxfidir: nəticələrə baxan əməkdaşlar adınızı görmür, nəticələr yalnız ümumiləşdirilmiş şəkildə göstərilir. Fakültə, ixtisas, kurs və qrup məlumatınız profilinizdən avtomatik götürülür. Təhlükəsizlik məqsədilə cavabın sahibi yalnız sistem rəhbərliyi üçün müəyyən edilə bilər."
+msgstr "Ваши ответы конфиденциальны: сотрудники, просматривающие результаты, не видят вашего имени, результаты показываются только в обобщённом виде. Сведения о факультете, специальности, курсе и группе берутся из вашего профиля автоматически. В целях безопасности владельца ответа может определить только руководство системы."
+
+msgctxt "surveys.respond"
+msgid "Hər meyar üzrə bir cavab seçin."
+msgstr "Выберите один ответ по каждому критерию."
+
+msgctxt "surveys.respond"
+msgid "Məxfi sorğu"
+msgstr "Конфиденциальный опрос"
+
+msgctxt "surveys.respond"
+msgid "Qiymətləndirmə meyarı"
+msgstr "Критерий оценки"
+
+msgctxt "surveys.respond"
+msgid "İstifadə etmirəm"
+msgstr "Не пользуюсь"
+
+msgctxt "surveys.respond"
+msgid "ən aşağı"
+msgstr "наименьшая"
+
+msgctxt "surveys.respond"
+msgid "ən yüksək"
+msgstr "наивысшая"
+
+msgctxt "surveys.builder"
+msgid "Cədvəl suallarında: «1) 5 · 2) 4 …» — meyarın nömrəsi və balı; «—» = «İstifadə etmirəm»."
+msgstr "В табличных вопросах: «1) 5 · 2) 4 …» — номер критерия и балл; «—» = «Не пользуюсь»."

@@ -31,7 +31,16 @@ from django.db.models import Count
 from django.utils import timezone
 from django.utils.translation import pgettext
 
-from ..constants import CHOICE_KINDS, DEFAULT_MIN_GROUP_SIZE, TEXT_KINDS, QuestionKind, SurveyKind, SurveyStatus
+from ..constants import (
+    CHOICE_KINDS,
+    DEFAULT_MIN_GROUP_SIZE,
+    MATRIX_NA,
+    MATRIX_SCALE,
+    TEXT_KINDS,
+    QuestionKind,
+    SurveyKind,
+    SurveyStatus,
+)
 from ..defaults import LIKERT_LABELS
 from ..models import Survey, SurveyParticipation, SurveySubmission, SurveySubmissionAnswer
 from .access import can_view_live_results
@@ -143,9 +152,12 @@ def likert_labels(question) -> list:
 
 
 def number_card(question, counts, n, anonymous):
-    low, high = {QuestionKind.LIKERT5: (1, 5), QuestionKind.NPS: (0, 10), QuestionKind.YESNO: (0, 1)}.get(
-        question.kind, (1, 10)
-    )
+    low, high = {
+        QuestionKind.LIKERT5: (1, 5),
+        QuestionKind.MATRIX: (1, 5),
+        QuestionKind.NPS: (0, 10),
+        QuestionKind.YESNO: (0, 1),
+    }.get(question.kind, (1, 10))
     total = sum(counts.values())
     labels = {}
     if question.kind == QuestionKind.LIKERT5:
@@ -163,7 +175,7 @@ def number_card(question, counts, n, anonymous):
         for score in order
     ]
     card = {"buckets": buckets}
-    if total and question.kind in (QuestionKind.LIKERT5, QuestionKind.NPS, QuestionKind.SCALE10):
+    if total and question.kind in (QuestionKind.LIKERT5, QuestionKind.MATRIX, QuestionKind.NPS, QuestionKind.SCALE10):
         card["avg"] = round(sum(score * c for score, c in counts.items()) / total, 1 if anonymous else 2)
     if total and question.kind == QuestionKind.NPS:
         promoters = sum(c for score, c in counts.items() if score >= 9)
@@ -191,6 +203,61 @@ def choice_card(question, choice_counts, respondents, anonymous):
             }
         )
     return {"buckets": rows}
+
+
+def matrix_counts(answer_rows) -> dict:
+    """``[(question_id, choices)]`` → ``{question_id: {row_key: Counter(1..5 | "na")}}``."""
+    from .answers import decode_matrix
+
+    result: dict = defaultdict(lambda: defaultdict(Counter))
+    for question_id, choices in answer_rows:
+        for row_key, value in decode_matrix(choices).items():
+            result[question_id][row_key][value] += 1
+    return result
+
+
+def matrix_card(question, per_row, n, anonymous, k):
+    """Cədvəl sualının kartı (sahib 2026-12-03): ümumi paylanma (bütün meyarların balları birlikdə —
+    «indeks») + hər meyar üzrə orta, 1–5 faizləri və «İstifadə etmirəm» payı. Anonim sorğuda balla
+    cavablanmış sayı ``< k`` olan meyar gizlidir."""
+    from .answers import matrix_allows_na, matrix_rows
+
+    combined: Counter = Counter()
+    rows = []
+    for item in matrix_rows(question):
+        counts = per_row.get(item["key"], Counter())
+        na = counts.get(MATRIX_NA, 0)
+        scores = Counter({score: c for score, c in counts.items() if score != MATRIX_NA})
+        scored = sum(scores.values())
+        combined.update(scores)
+        hidden = anonymous and scored < k
+        rows.append(
+            {
+                "label": item.get("label", ""),
+                "hidden": hidden,
+                "avg": (
+                    None
+                    if hidden or not scored
+                    else round(sum(score * c for score, c in scores.items()) / scored, 1 if anonymous else 2)
+                ),
+                "cells": (
+                    []
+                    if hidden
+                    else [
+                        {"score": score, "pct": _pct(scores.get(score, 0), scored, anonymous)}
+                        for score in range(MATRIX_SCALE[0], MATRIX_SCALE[1] + 1)
+                    ]
+                ),
+                "na_pct": None if hidden else _pct(na, scored + na, anonymous),
+                "scored": None if anonymous else scored,
+                "na": None if anonymous else na,
+            }
+        )
+    card = number_card(question, combined, n, anonymous)
+    card["matrix"] = rows
+    card["matrix_na"] = matrix_allows_na(question)
+    card["matrix_scale"] = list(range(MATRIX_SCALE[0], MATRIX_SCALE[1] + 1))
+    return card
 
 
 def question_results(survey, *, with_identity=False, live=False, filters=None) -> dict:
@@ -242,6 +309,12 @@ def question_results(survey, *, with_identity=False, live=False, filters=None) -
     choices: dict = defaultdict(Counter)
     for question_id, keys in answers.filter(question_id__in=choice_ids).values_list("question_id", "choices"):
         choices[question_id].update(keys or [])
+    matrix_ids = [q.pk for q in questions if q.kind == QuestionKind.MATRIX]
+    matrices = (
+        matrix_counts(answers.filter(question_id__in=matrix_ids).values_list("question_id", "choices"))
+        if matrix_ids
+        else {}
+    )
     text_ids = [q.pk for q in questions if q.kind in TEXT_KINDS]
     texts: dict = defaultdict(list)
     text_rows = answers.filter(question_id__in=text_ids).exclude(text="")
@@ -290,6 +363,8 @@ def question_results(survey, *, with_identity=False, live=False, filters=None) -
                 card["texts_more"] = max(len(items) - TEXT_LIMIT, 0)
             elif question.kind in CHOICE_KINDS:
                 card.update(choice_card(question, choices.get(question.pk, Counter()), count, anonymous))
+            elif question.kind == QuestionKind.MATRIX:
+                card.update(matrix_card(question, matrices.get(question.pk, {}), count, anonymous, k))
             else:
                 card.update(number_card(question, numbers.get(question.pk, Counter()), count, anonymous))
         cards.append(card)

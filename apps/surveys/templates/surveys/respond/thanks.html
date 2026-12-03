@@ -6,7 +6,8 @@
     <p class="svy-thanks__icon"><i class="fas fa-circle-check" aria-hidden="true"></i></p>
     <h1 class="svy-title">{% trans "Təşəkkür edirik!" context "surveys.respond" %}</h1>
     <p class="svy-lead">
-        {% if survey.anonymous %}{% trans "Cavabınız anonim şəkildə qeydə alındı. Nəticələr sorğu bağlandıqdan sonra ümumiləşdirilmiş şəkildə təhlil olunacaq." context "surveys.respond" %}
+        {% if survey.anonymous and survey.confidential %}{% trans "Cavabınız qeydə alındı." context "surveys.respond" %}
+        {% elif survey.anonymous %}{% trans "Cavabınız anonim şəkildə qeydə alındı. Nəticələr sorğu bağlandıqdan sonra ümumiləşdirilmiş şəkildə təhlil olunacaq." context "surveys.respond" %}
         {% else %}{% trans "Cavabınız qeydə alındı." context "surveys.respond" %}{% endif %}
     </p>
     <div class="svy-actions">
