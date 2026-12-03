@@ -32,6 +32,7 @@ urlpatterns = [
     path("neticeler/ixrac/<str:fmt>/", results_export.export, name="results_export"),
     # Sorğu qurucusu (2026-09-30) — respondent səhifələri (hər auditoriya üzvü).
     path("s/<uuid:survey_id>/", respond.take, name="take"),
+    path("s/<uuid:survey_id>/onbaxis/", respond.preview, name="preview"),
     path("s/<uuid:survey_id>/qaralama/", respond.draft, name="draft"),
     path("s/<uuid:survey_id>/kec/", respond.skip, name="skip"),
     path("s/<uuid:survey_id>/sonra/", respond.defer_survey, name="survey_defer"),

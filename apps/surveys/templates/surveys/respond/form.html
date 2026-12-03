@@ -12,13 +12,22 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
 {% block extraCss %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'surveys/css/respond_form.css' %}?v=20261202-1">
 <link rel="stylesheet" href="{% static 'surveys/css/respond_controls.css' %}?v=20261202-1">
-<link rel="stylesheet" href="{% static 'surveys/css/respond_matrix.css' %}?v=20261203-1">
+<link rel="stylesheet" href="{% static 'surveys/css/respond_matrix.css' %}?v=20261204-1">
 {% endblock %}
 
 {% block survey_content %}
 <div class="svf">
+{% if preview %}
+<div class="svf-preview" role="note" data-svr-preview-banner>
+    <i class="fas fa-eye" aria-hidden="true"></i>
+    <div>
+        <strong>{% trans "Önbaxış" context "surveys.respond" %}</strong> — {% trans "forma tələbəyə belə görünəcək. Seçimləri sınaya bilərsiniz, amma cavab göndərilmir və heç nə yadda saxlanmır." context "surveys.respond" %}
+    </div>
+    <a class="svf-preview__back" href="{{ back_url }}">{% trans "Qurucuya qayıt" context "surveys.respond" %}</a>
+</div>
+{% endif %}
 <nav class="svf-crumbs" aria-label="{% trans 'Sorğu naviqasiyası' context 'surveys.respond' %}">
-    <a class="svf-back" href="{{ inbox_url }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {% trans "Sorğular" context "surveys.respond" %}</a>
+    <a class="svf-back" href="{% if preview %}{{ back_url }}{% else %}{{ inbox_url }}{% endif %}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {% trans "Sorğular" context "surveys.respond" %}</a>
 </nav>
 
 <header class="svf-hero">
@@ -71,7 +80,7 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
 </div>
 {% endif %}
 
-<form method="post" class="svf-form" data-svy-form data-svr-form novalidate
+<form method="post" class="svf-form" data-svy-form data-svr-form novalidate{% if preview %} data-svr-preview action="#"{% endif %}
       data-draft-url="{{ draft_url }}" data-storage-key="{% if survey.anonymous %}{{ storage_key }}{% endif %}"
       data-total="{{ total }}" data-label-progress="{% trans '__N__ / __T__ cavablanıb' context 'surveys.respond' %}"
       data-label-saved="{% trans 'Yadda saxlanıldı' context 'surveys.respond' %}" data-label-local="{% trans 'Bu tabda saxlanıldı' context 'surveys.respond' %}"
@@ -92,7 +101,7 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
 
     <div class="svf-submit">
         <p class="svf-submit__note"><i class="fas fa-lock" aria-hidden="true"></i> {% trans "Göndərdikdən sonra cavabı dəyişmək mümkün deyil." context "surveys.respond" %}</p>
-        <button type="submit" class="svf-submit__btn" data-svy-submit>
+        <button type="submit" class="svf-submit__btn" data-svy-submit{% if preview %} disabled title="{% trans 'Önbaxışda cavab göndərilmir' context 'surveys.respond' %}"{% endif %}>
             <i class="fas fa-paper-plane" aria-hidden="true"></i> {% if survey.anonymous and not survey.confidential %}{% trans "Anonim göndər" context "surveys.respond" %}{% else %}{% trans "Göndər" context "surveys.respond" %}{% endif %}
         </button>
     </div>
@@ -101,5 +110,5 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
 {% endblock %}
 
 {% block extraJs %}{{ block.super }}
-<script src="{% static 'surveys/js/respond.js' %}?v=20261203-1" defer></script>
+<script src="{% static 'surveys/js/respond.js' %}?v=20261204-1" defer></script>
 {% endblock %}

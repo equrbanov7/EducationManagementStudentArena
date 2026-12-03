@@ -125048,3 +125048,35 @@ msgstr "en düşük"
 msgctxt "surveys.respond"
 msgid "ən yüksək"
 msgstr "en yüksek"
+
+msgctxt "surveys.builder"
+msgid "Dəyişikliklər yadda saxlanmayıb"
+msgstr "Değişiklikler kaydedilmedi"
+
+msgctxt "surveys.builder"
+msgid "Son dəyişiklikləriniz yadda saxlanılıb. Sorğu dərc olunsun? Açılış günü auditoriyaya bildiriş gedəcək; dərcdən sonra anonimlik və auditoriya dəyişmir."
+msgstr "Son değişiklikleriniz kaydedildi. Anket yayımlansın mı? Açılış günü hedef kitleye bildirim gidecek; yayından sonra anonimlik ve hedef kitle değişmez."
+
+msgctxt "surveys.builder"
+msgid "Yadda saxlamağa keç"
+msgstr "Kaydetmeye git"
+
+msgctxt "surveys.builder"
+msgid "Yadda saxlanmamış dəyişiklikləriniz var. Əvvəl «Yadda saxla» düyməsini basın — sonra dərc edin (və ya digər əməli edin), əks halda son dəyişikliklər itəcək."
+msgstr "Kaydedilmemiş değişiklikleriniz var. Önce “Kaydet” düğmesine basın, ardından yayımlayın (veya diğer işlemi yapın); aksi halde son değişiklikler kaybolur."
+
+msgctxt "surveys.respond"
+msgid "Qurucuya qayıt"
+msgstr "Oluşturucuya dön"
+
+msgctxt "surveys.respond"
+msgid "forma tələbəyə belə görünəcək. Seçimləri sınaya bilərsiniz, amma cavab göndərilmir və heç nə yadda saxlanmır."
+msgstr "öğrenciler formu böyle görecek. Seçenekleri deneyebilirsiniz, ancak cevap gönderilmez ve hiçbir şey kaydedilmez."
+
+msgctxt "surveys.respond"
+msgid "Önbaxış"
+msgstr "Önizleme"
+
+msgctxt "surveys.respond"
+msgid "Önbaxışda cavab göndərilmir"
+msgstr "Önizlemede cevap gönderilmez"

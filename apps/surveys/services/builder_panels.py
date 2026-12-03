@@ -275,7 +275,8 @@ def _editor_context(request, organization, survey, tab, manage) -> dict:
         "next_url": _editor_url(survey, tab),
         "locked": is_locked(survey),
         "question_count": survey.template.questions.count(),
-        "take_url": reverse("surveys:take", args=[survey.pk]) if not survey.is_teacher_evaluation else "",
+        # Sahib 2026-12-04: «Formaya bax» — idarəçi önbaxışı (qaralama da açılır, cavab göndərilmir).
+        "take_url": reverse("surveys:preview", args=[survey.pk]) if not survey.is_teacher_evaluation else "",
         "grace_until": survey.grace_until,
         "is_default": survey.is_teacher_evaluation and survey.template.is_default,
     }

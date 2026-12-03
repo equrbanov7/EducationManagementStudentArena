@@ -20,9 +20,11 @@ from django.utils import timezone
 from django.utils.translation import pgettext
 from django.views.decorators.http import require_http_methods, require_POST
 
-from ..constants import SHORT_TEXT_MAX_LENGTH, TEXT_MAX_LENGTH, QuestionKind
+from ..constants import SHORT_TEXT_MAX_LENGTH, TEXT_MAX_LENGTH, QuestionKind, SurveyKind
 from ..defaults import TEXT_PRIVACY_HINT
+from ..models import Survey
 from ..services import survey_gate
+from ..services.access import can_manage_campaigns
 from ..services.answers import (
     choice_keys,
     field_name,
@@ -209,6 +211,40 @@ def take(request, survey_id):
         return redirect("surveys:survey_thanks", survey_id=survey.pk)
     values = _draft_to_values(questions, load_draft(survey, request.user))
     return render(request, "surveys/respond/form.html", _form_context(request, survey, questions, values))
+
+
+@login_required
+@require_http_methods(["GET"])
+def preview(request, survey_id):
+    """Sahib 2026-12-04: idarəçinin önbaxışı — formanı tələbənin görəcəyi kimi göstərir (qaralama da daxil).
+
+    Yalnız ``survey.manage`` (təşkilat miqyası); auditoriya / tarix / iştirak yoxlanmır, cavab GÖNDƏRİLMİR
+    (yalnız GET, forma ``data-svr-preview`` ilə kilidlidir), qaralama / sessionStorage yazılmır."""
+    if getattr(request, "is_view_as", False):
+        return _unavailable(request, "view_as")
+    organization = getattr(request, "organization", None)
+    if organization is None or not can_manage_campaigns(request.user, organization, request=request):
+        raise Http404
+    try:
+        pk = uuid.UUID(str(survey_id))
+    except (TypeError, ValueError, AttributeError) as exc:
+        raise Http404 from exc
+    survey = (
+        Survey.objects.filter(organization=organization, pk=pk)
+        .exclude(kind=SurveyKind.TEACHER_EVALUATION)
+        .select_related("template")
+        .first()
+    )
+    if survey is None:
+        raise Http404
+    questions = _questions(survey)
+    context = _form_context(request, survey, questions)
+    context.update(preview=True, draft_url="", storage_key="", back_url=_builder_url(survey))
+    return render(request, "surveys/respond/form.html", context)
+
+
+def _builder_url(survey) -> str:
+    return reverse("accounts:profile") + f"?section=surveys-builder&survey={survey.pk}"
 
 
 @login_required
