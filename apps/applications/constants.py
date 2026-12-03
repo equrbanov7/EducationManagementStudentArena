@@ -296,7 +296,8 @@ DEFAULT_UNIT_SEED = (
         "code": "imtahan",
         "name": "İmtahan Mərkəzi",
         "note": "imtahan təşkili, PIN, nəticə",
-        "handler_role_names": ["exam_center", "exam_center_head"],
+        # 2026-12-03 (sahib): İmtahan Mərkəzinin işçisi də gələn müraciətə cavab verir (mövcud: applications 0015).
+        "handler_role_names": ["exam_center", "exam_center_head", "exam_center_staff"],
         "resolve_by": ResolveBy.ORGANIZATION.value,
         "default_sla_days": 3,
     },
