@@ -263,6 +263,23 @@ test("the orig field travels with the cell and is refreshed after a confirmed sa
     assert.equal(p.fields(p.calls[1]).orig__L1__E1, "present|", "the next change is compared with the fresh value");
 });
 
+// MR-1169 (2026-12-04): səhvən q/b seçilib, sorğu uçuşdaykən düzəldilir — düzəliş toqquşma sayılıb atılmamalıdır.
+test("a correction made while the first save is in flight is compared with the SENT value, not the screen", async () => {
+    const p = page({ orig: true });
+    p.choose(0, "qb");
+    p.tick(900);
+    assert.equal(p.calls.length, 1);
+    assert.equal(p.fields(p.calls[0]).att__L1__E1, "absent");
+    p.choose(0, "ie");
+    p.calls[0].resolve({ ok: true, sent: 1, written: 1, rejected: 0, skipped: 0, conflict: 0, conflict_cells: [] });
+    await p.settle();
+    assert.equal(p.window.document.querySelector("[name=orig__L1__E1]").value, "absent|", "orig = what the server stored");
+    p.tick(900);
+    assert.equal(p.calls.length, 2);
+    assert.equal(p.fields(p.calls[1]).att__L1__E1, "present");
+    assert.equal(p.fields(p.calls[1]).orig__L1__E1, "absent|", "the correction matches the server and is not a conflict");
+});
+
 test("a conflicting cell is flagged and reported, not shown as saved", async () => {
     const p = page({ orig: true });
     p.choose(0, "ie");
