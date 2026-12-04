@@ -9,8 +9,11 @@ Necə işləyir:
 * Qaydaların TƏK nüvəsi ``attempt_time_extension.extend_locked_attempt``-dir (bir tələbəyə əlavə ilə eyni): sətir
   kilidi, 1–60 dəq/addım, cəmi ≤ 120 dəq, ``now >= deadline`` → imtina, cəhd başına audit, commit-dən sonra WS
   ``time_extended`` (CƏM ``extra_time_seconds``). Burada yalnız hədəf siyahısı + dövr + xülasə var.
-* Hər cəhd ÖZ qısa tranzaksiyasında (``ATOMIC_REQUESTS`` açıqdırsa savepoint) və pk sırası ilə kilidlənir —
-  sweep (``skip_locked``) və tələbənin POST-u ilə deadlock olmur, bir cəhdin imtinası digərlərini geri qaytarmır.
+* Hər cəhd öz ``atomic`` blokunda və pk sırası ilə kilidlənir — sweep (``skip_locked``) və tələbənin POST-u ilə
+  deadlock olmur, bir cəhdin imtinası digərlərini geri qaytarmır. Diqqət: prod-da ``ATOMIC_REQUESTS=True`` olduğu
+  üçün bu bloklar sorğunun xarici tranzaksiyasında SAVEPOINT-dir — sətir kilidləri sorğu bitənə qədər qalır (200
+  nəfərlik zalda ~1–2 s; həmin tələbələrin autosave-i bir anlıq gözləyir). RLS konteksti sorğu tranzaksiyasına
+  bağlı olduğu üçün ``non_atomic_requests``-ə keçilmir (şüurlu seçim, rəy 2026-12-05).
 * Hədd keçən / bitmiş / vaxtı keçmiş / müddətsiz / uzaqlaşdırılmış cəhd «qismən» uzadılmır — ÖTÜRÜLÜR və
   səbəbi ilə qaytarılır (``cap``, ``finished``, ``expired``, ``no_deadline``, ``removed``, ``hall``). Proqnozlaşdırıla
   bilən qayda: ya tam N dəqiqə, ya heç nə.

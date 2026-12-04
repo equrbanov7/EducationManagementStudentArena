@@ -32,6 +32,7 @@ from apps.exams.services.offline_late_flush import (
 from ._answer_write_loop import _answers_by_question_id, _attempt_answers_queryset, write_posted_answers
 from ._autosave_writer import current_writer_state, own_stale_write_allowed, request_writer
 from ._helpers import build_exam_result_url, bump_autosave_revision, remember_autosave_write
+from .access_guard import USER_EXCLUDED_ANNOTATION
 
 #: Uğurlu oflayn tətbiqin izi — cavabı itən eyni sorğunun təkrarı yenidən yazılmır (idempotent uğur).
 _REPLAY_TTL = 2 * 60 * 60
@@ -155,6 +156,9 @@ def finished_attempt_offline_flush(request, attempt, *, return_to):
     if _is_replay(request, attempt):
         return _response(request, attempt, return_to=return_to)
     code = refusal_code(request, attempt, now=timezone.now())
+    # Rəy 2026-12-05: sonradan istisna siyahısına salınan tələbə (açıq cəhddə olduğu kimi) yaza bilməz.
+    if code is None and getattr(attempt, USER_EXCLUDED_ANNOTATION, False) and not getattr(attempt, "is_trial", False):
+        code = REFUSED_NOT_ELIGIBLE
     if code is None and not same_writer_allowed(request, attempt):
         code = REFUSED_WRITER_MISMATCH
     if code is not None:

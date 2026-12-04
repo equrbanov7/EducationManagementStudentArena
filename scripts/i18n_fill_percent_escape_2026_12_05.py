@@ -34,7 +34,7 @@ def main():
             path = BASE / "locale" / lang / "LC_MESSAGES" / f"{domain}.po"
             if not os.path.exists(path):
                 continue
-            po = polib.pofile(str(path), wrapwidth=0)
+            po = polib.pofile(str(path))
             entries = {(e.msgctxt or "", e.msgid): e for e in po if not e.obsolete}
             added = 0
             for ctx, msgid in sorted(keys):

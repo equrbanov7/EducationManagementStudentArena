@@ -25,9 +25,11 @@
     // qaldıqca yenidən göndərilir (offline_finish.js). Modul yoxdursa (köhnə keş) — bir dəfəlik adi təhvil.
     var TIME_UP_SEND_DELAY_MS = 1500;
 
-    function sendTimeUpFinish(ctx, delayMs) {
+    // reason: "time_up" — imtahanın ÜMUMİ taymeri 00:00 (server deadline-ı hələ gəlməyibsə cəhdi bağlamır, əlavə vaxt
+    // bildirir); "question_time_up" — son sualın öz taymeri bitdi, imtahan adi qaydada bağlanır (rəy 2026-12-05).
+    function sendTimeUpFinish(ctx, delayMs, reason) {
         if (ns.offlineFinish) {
-            ns.offlineFinish.start(ctx, "time_up", { delayMs: delayMs });
+            ns.offlineFinish.start(ctx, reason || "time_up", { delayMs: delayMs });
             return;
         }
         setTimeout(function () {
@@ -54,7 +56,7 @@
             ns.progress.syncMarkedQuestionInput(ctx);
             ns.config.refreshFormCsrfToken(ctx);
             ns.draft.persistLocalDraft(ctx);
-            sendTimeUpFinish(ctx, 0);
+            sendTimeUpFinish(ctx, 0, "question_time_up");
         }
         ns.progress.updateProgress(ctx);
     }

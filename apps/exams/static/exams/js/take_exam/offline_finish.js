@@ -258,6 +258,12 @@
                         ns.offlineFinish.stop(ctx);
                         return;
                     }
+                    // 400/403/404 (giriş sessiyası ləğv / şəbəkə qapısı / cəhd tapılmadı) — təkrar mənasızdır:
+                    // dayanılır, tələbəyə nəzarətçiyə müraciət mesajı, qaralama saxlanılır (rəy 2026-12-05).
+                    if (err && [400, 403, 404].indexOf(Number(err.status)) !== -1) {
+                        ns.offlineFinish.refused(ctx, null);
+                        return;
+                    }
                     st.failures += 1;
                     st.httpError = Boolean(err && err.status);
                     show(ctx);

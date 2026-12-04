@@ -355,3 +355,37 @@ class TimerFinishBeforeServerDeadlineTests(_Base):
         self.attempt.refresh_from_db()
         self.assertEqual(self.attempt.status, "submitted")
         self.assertEqual(self.text(self.q1), "bitirdim")
+
+
+class ReviewHardeningTests(_Base):
+    """Rəy 2026-12-05: gecikmiş təhvil bir dəfə; nəticə görüləndən sonra yox; deaktiv imtahan; sübut tavanı."""
+
+    def test_second_late_flush_is_refused_after_first_applied(self):
+        self.expire_by_sweep()
+        first = self.post(**{str(self.q1.id): "birinci"}).json()
+        self.assertTrue(first["offline_synced"])
+        second = self.post(seq=5, base="", **{str(self.q1.id): "ikinci"}).json()
+        self.assertFalse(second["offline_synced"])
+        self.assertEqual(second["offline_refused"], service.REFUSED_SUBMITTED)
+        self.assertEqual(self.text(self.q1), "birinci")
+
+    def test_late_flush_refused_after_result_page_seen(self):
+        self.expire_by_sweep()
+        result_url = reverse("exams:exam_result", args=[self.exam.slug, self.attempt.id])
+        self.client.get(result_url)
+        data = self.post(**{str(self.q1.id): "açarı gördüm"}).json()
+        self.assertEqual(data["offline_refused"], service.REFUSED_SUBMITTED)
+        self.assertEqual(self.text(self.q1), "")
+
+    def test_late_flush_refused_for_deactivated_exam(self):
+        self.expire_by_sweep()
+        Exam.objects.filter(pk=self.exam.pk).update(is_active=False)
+        data = self.post(**{str(self.q1.id): "deaktiv"}).json()
+        self.assertEqual(data["offline_refused"], service.REFUSED_NOT_ELIGIBLE)
+        self.assertEqual(self.text(self.q1), "")
+
+    def test_refusal_evidence_rows_are_capped(self):
+        self.backdate(minutes_past_deadline=20)
+        for seq in range(1, 6):
+            self.post(seq=seq, **{str(self.q1.id): f"gec {seq}"})
+        self.assertEqual(self.audit_rows(service.AUDIT_REFUSED).count(), service.MAX_REFUSAL_EVIDENCE_ROWS)

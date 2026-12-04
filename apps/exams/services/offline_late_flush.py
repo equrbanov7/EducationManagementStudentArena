@@ -27,11 +27,12 @@ import json
 import logging
 
 from django.apps import apps as django_apps
+from django.core.cache import cache
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import pgettext
 
-from apps.exams.domain.attempt_deadline import offline_sync_open, write_window_end
+from apps.exams.domain.attempt_deadline import offline_sync_open, offline_sync_window, write_window_end
 from core.audit import log_action
 from core.constants import AuditAction
 
@@ -113,6 +114,48 @@ def _entry_session_invalid(request, attempt) -> bool:
     return not final_attempt_entry_session_valid(request, attempt)
 
 
+#: Nəticə səhifəsi açılıbsa (cavab açarı / verdikt görünə bilər) gecikmiş təhvil artıq qəbul olunmur (rəy 2026-12-05).
+RESULT_SEEN_KEY = "exams:offline_flush:result_seen:{pk}"
+#: Bir cəhdə yazılan imtina sübutu sətirlərinin tavanı (təkrar POST ilə AuditLog şişməsin).
+MAX_REFUSAL_EVIDENCE_ROWS = 3
+
+
+def _audit_rows(attempt, reason_prefix):
+    AuditLog = django_apps.get_model("audit", "AuditLog")
+    return AuditLog.objects.filter(object_id=str(attempt.pk), reason__startswith=reason_prefix)
+
+
+def _already_synced(attempt) -> bool:
+    """Bu cəhdə gecikmiş oflayn cavab artıq BİR dəfə tətbiq olunub — ikinci tətbiq yoxdur."""
+    return _audit_rows(attempt, AUDIT_SYNCED).exists()
+
+
+def mark_result_seen(attempt) -> None:
+    """Vaxta görə bağlanmış cəhdin nəticə səhifəsi oflayn pəncərə daxilində açıldı — sonrakı təhvil rədd olunur."""
+    if getattr(attempt, "status", "") != "expired" or not offline_sync_open(attempt, at_time=timezone.now()):
+        return
+    timeout = max(60, int(offline_sync_window().total_seconds()) + 60)
+    try:
+        cache.set(RESULT_SEEN_KEY.format(pk=attempt.pk), 1, timeout=timeout)
+    except Exception:  # noqa: BLE001 — keş xətası nəticə səhifəsini sındırmamalıdır
+        logger.warning("offline_late_flush: result-seen marker not stored for attempt=%s", attempt.pk)
+
+
+def _result_seen(attempt) -> bool:
+    try:
+        return bool(cache.get(RESULT_SEEN_KEY.format(pk=attempt.pk)))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _exam_closed_for_writes(attempt) -> bool:
+    """Açıq cəhdin giriş qapısı (arxiv / silinmiş / deaktiv imtahan) bitmiş cəhdin gecikmiş təhvilinə də aiddir."""
+    exam = attempt.exam
+    if exam.is_archived or getattr(exam, "is_deleted", False):
+        return True
+    return not exam.is_active and not getattr(attempt, "is_trial", False)
+
+
 def refusal_code(request, attempt, *, now=None):
     """Bitmiş cəhdə oflayn cavab tətbiq oluna bilərmi → ``None`` (bəli) və ya imtina kodu.
 
@@ -129,6 +172,11 @@ def refusal_code(request, attempt, *, now=None):
         return REFUSED_REMOVED
     if not offline_sync_open(attempt, at_time=now):
         return REFUSED_WINDOW_PASSED
+    # Rəy 2026-12-05: tətbiq yalnız bir dəfə; nəticə səhifəsi görüləndən sonra yox (açarı görüb yenidən yazmaq olmasın).
+    if _already_synced(attempt) or _result_seen(attempt):
+        return REFUSED_SUBMITTED
+    if _exam_closed_for_writes(attempt):
+        return REFUSED_NOT_ELIGIBLE
     if _has_teacher_grading(attempt):
         return REFUSED_GRADED
     if _has_appeal(attempt) or _entry_session_invalid(request, attempt):
@@ -237,8 +285,14 @@ def _window_context(attempt, now):
 
 
 def record_refusal(request, attempt, code) -> None:
-    """Rədd edilən oflayn təhvil — göndərilən cavablar heyət üçün sübut kimi ``AuditLog``-a."""
+    """Rədd edilən oflayn təhvil — göndərilən cavablar heyət üçün sübut kimi ``AuditLog``-a (cəhd başına tavanla)."""
     now = timezone.now()
+    try:
+        if _audit_rows(attempt, AUDIT_REFUSED).count() >= MAX_REFUSAL_EVIDENCE_ROWS:
+            logger.warning("offline_late_flush: refused attempt=%s code=%s (evidence cap)", attempt.pk, code)
+            return
+    except Exception:  # noqa: BLE001 — sübut sayı alınmasa da yazmağa çalışırıq
+        pass
     _safe_audit(
         action=AuditAction.DENY,
         user=getattr(request, "user", None) if getattr(request.user, "is_authenticated", False) else None,
@@ -305,6 +359,7 @@ __all__ = [
     "REFUSED_WINDOW_PASSED",
     "REFUSED_WRITER_MISMATCH",
     "is_offline_flush",
+    "mark_result_seen",
     "posted_answers_evidence",
     "record_refusal",
     "refinalize_after_late_sync",
