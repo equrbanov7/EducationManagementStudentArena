@@ -199,13 +199,21 @@ def faculties_for_units(unit_ids) -> dict:
     return result
 
 
-def group_course_year(group_settings) -> int | None:
-    raw = group_settings.get("course_year") if isinstance(group_settings, dict) else None
-    try:
-        value = int(raw)
-    except (TypeError, ValueError):
-        return None
-    return value if 1 <= value <= 10 else None
+def group_course_year(group_settings, group_name="", *, today=None) -> int | None:
+    """Qrupun CARİ kursu — registrar-ın TƏK qaydası (``registrar.services.group_course_year``).
+
+    Əvvəl yalnız açıq ``settings.course_year`` oxunurdu; reyestr qruplarının çoxunda o yazılmayıb, kurs
+    KOHORT ilindən (``settings.admission_year`` / «233 İ az» adı) gəlir — sahibin «Sorğunu dolduranlar»
+    siyahısında «Kurs» hamıda «—» idi (2026-12-04). Tədris ili sentyabrdan başlayır; bilinmirsə ``None``.
+    """
+    from types import SimpleNamespace
+
+    from apps.organizations.public import holiday_current_academic_year
+    from apps.registrar.public import services as registrar_services
+
+    group = SimpleNamespace(settings=group_settings if isinstance(group_settings, dict) else {}, name=group_name or "")
+    course = registrar_services.group_course_year(group, str(holiday_current_academic_year(today)))
+    return course or None
 
 
 # ── Cavab snapshot-u (yalnız açılış/müəllim/struktur atributları) ────────────
@@ -217,7 +225,7 @@ def offering_snapshot(organization, offering_id, teacher_id) -> dict:
         _model("registrar", "CourseOffering")
         .objects.filter(organization=organization, pk=offering_id)
         .select_related("group")
-        .only("pk", "subject_id", "group_id", "group__settings", "group__parent_id")
+        .only("pk", "subject_id", "group_id", "group__settings", "group__name", "group__parent_id")
         .first()
     )
     if offering is None:
@@ -227,7 +235,7 @@ def offering_snapshot(organization, offering_id, teacher_id) -> dict:
     program_id = None
     course_year = None
     if offering.group_id:
-        course_year = group_course_year(offering.group.settings)
+        course_year = group_course_year(offering.group.settings, offering.group.name)
         if offering.group.parent_id:
             program_id = (
                 _model("registrar", "Program")
@@ -251,7 +259,7 @@ def student_snapshot(organization, student) -> dict:
         _model("registrar", "StudentAcademicRecord")
         .objects.filter(organization=organization, student=student, is_active=True)
         .select_related("group")
-        .only("pk", "program_id", "group_id", "group__settings", "group__path")
+        .only("pk", "program_id", "group_id", "group__settings", "group__name", "group__path")
         .order_by("-created_at")
         .first()
     )
@@ -262,7 +270,7 @@ def student_snapshot(organization, student) -> dict:
         "group_id": record.group_id,
         "program_id": record.program_id,
         "faculty_id": faculty_id,
-        "course_year": group_course_year(record.group.settings) if record.group_id else None,
+        "course_year": group_course_year(record.group.settings, record.group.name) if record.group_id else None,
     }
 
 
@@ -288,17 +296,19 @@ def active_student_rows(organization, student_ids=None) -> list:
     queryset = _model("registrar", "StudentAcademicRecord").objects.filter(organization=organization, is_active=True)
     if student_ids is not None:
         queryset = queryset.filter(student_id__in=list(student_ids))
-    rows = []
-    for student_id, group_id, group_path, group_settings, program_id in queryset.values_list(
-        "student_id", "group_id", "group__path", "group__settings", "program_id"
+    rows, courses = [], {}  # kurs qrupa görədir — hər qrup üçün bir dəfə hesablanır
+    for student_id, group_id, group_path, group_settings, group_name, program_id in queryset.values_list(
+        "student_id", "group_id", "group__path", "group__settings", "group__name", "program_id"
     ):
+        if group_id and group_id not in courses:
+            courses[group_id] = group_course_year(group_settings, group_name)
         rows.append(
             {
                 "student_id": student_id,
                 "group_id": group_id,
                 "group_path": group_path or "",
                 "program_id": program_id,
-                "course_year": group_course_year(group_settings),
+                "course_year": courses.get(group_id),
             }
         )
     return rows
