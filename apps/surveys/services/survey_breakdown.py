@@ -37,10 +37,20 @@ from .audience import unit_labels
 from .survey_results import choice_card, number_card
 
 CTX = "surveys.breakdown"
-PARAMS = {"faculty_id": "sv_faculty", "program_id": "sv_program", "course_year": "sv_year", "kind": "sv_kind"}
+PARAMS = {
+    "faculty_id": "sv_faculty",
+    "program_id": "sv_program",
+    "course_year": "sv_year",
+    "group_id": "sv_group",
+    "kind": "sv_kind",
+}
+#: Sahib 2026-12-03: «hər cür statistikanı seçmək» — bölgü ölçüsü seçilir (``?sv_by=``); boş — ixtisas + kurs.
+BY_PARAM = "sv_by"
 STAFF_KEY = "staff"
 NONE_KEY = "none"
 DIMENSIONS = ("program", "course_year")
+ALL_DIMENSIONS = ("faculty", "program", "course_year", "group")
+_DIM_FIELD = {"faculty": "faculty_id", "program": "program_id", "course_year": "course_year", "group": "group_id"}
 
 
 @dataclass(frozen=True)
@@ -48,7 +58,9 @@ class SurveyFilters:
     faculty_id: uuid.UUID | None = None
     program_id: uuid.UUID | None = None
     course_year: int | None = None
+    group_id: uuid.UUID | None = None
     kind: str = ""
+    by: tuple = DIMENSIONS
 
     @property
     def active(self) -> bool:
@@ -57,7 +69,7 @@ class SurveyFilters:
     def lookup(self, prefix="") -> dict:
         """ORM süzgəci — ``prefix="submission__"`` cavab sətirləri üçün."""
         result = {}
-        for field in ("faculty_id", "program_id", "course_year"):
+        for field in ("faculty_id", "program_id", "course_year", "group_id"):
             if getattr(self, field) is not None:
                 result[f"{prefix}{field}"] = getattr(self, field)
         if self.kind:
@@ -65,7 +77,10 @@ class SurveyFilters:
         return result
 
     def params(self) -> dict:
-        return {name: str(getattr(self, field)) for field, name in PARAMS.items() if getattr(self, field)}
+        result = {name: str(getattr(self, field)) for field, name in PARAMS.items() if getattr(self, field)}
+        if tuple(self.by) != DIMENSIONS and len(self.by) == 1:
+            result[BY_PARAM] = self.by[0]
+        return result
 
     def querystring(self) -> str:
         return urlencode(self.params())
@@ -86,11 +101,14 @@ def parse_filters(params) -> SurveyFilters:
     except (TypeError, ValueError):
         year = 0
     kind = params.get(PARAMS["kind"]) or ""
+    by = params.get(BY_PARAM) or ""
     return SurveyFilters(
         faculty_id=_uuid(params.get(PARAMS["faculty_id"])),
         program_id=_uuid(params.get(PARAMS["program_id"])),
         course_year=year if 1 <= year <= 10 else None,
+        group_id=_uuid(params.get(PARAMS["group_id"])),
         kind=kind if kind in RespondentKind.values else "",
+        by=(by,) if by in ALL_DIMENSIONS else DIMENSIONS,
     )
 
 
@@ -114,6 +132,24 @@ def special_label(key) -> str:
 
 def program_labels(organization_id, program_ids) -> dict:
     return bridge.program_display_labels(organization_id, program_ids)
+
+
+def dimension_title(dimension) -> str:
+    return {
+        "faculty": pgettext(CTX, "Fakültə üzrə bölgü"),
+        "program": pgettext(CTX, "İxtisas üzrə bölgü"),
+        "course_year": pgettext(CTX, "Kurs üzrə bölgü"),
+        "group": pgettext(CTX, "Qrup üzrə bölgü"),
+    }.get(dimension, "")
+
+
+def dimension_head(dimension) -> str:
+    return {
+        "faculty": pgettext(CTX, "Fakültə"),
+        "program": pgettext(CTX, "İxtisas"),
+        "course_year": pgettext(CTX, "Kurs"),
+        "group": pgettext(CTX, "Qrup"),
+    }.get(dimension, "")
 
 
 def unassigned_count(survey) -> int:
@@ -147,6 +183,7 @@ def filter_fields(survey, filters) -> list:
     org = survey.organization_id
     faculties = unit_labels(org, [str(pk) for pk in _present(survey, "faculty_id")])
     programs = program_labels(org, _present(survey, "program_id"))
+    groups = unit_labels(org, [str(pk) for pk in _present(survey, "group_id")])
     years = sorted(_present(survey, "course_year"))
     kinds = set(_present(survey, "respondent_kind")) - {""}
     kind_labels = dict(RespondentKind.choices)
@@ -172,11 +209,30 @@ def filter_fields(survey, filters) -> list:
             [{"value": str(year), "label": year_label(year)} for year in years],
         ),
         _select(
+            PARAMS["group_id"],
+            pgettext(CTX, "Qrup"),
+            value.get(PARAMS["group_id"], ""),
+            [{"value": pk, "label": name} for pk, name in sorted(groups.items(), key=lambda item: item[1])],
+            searchable=len(groups) > 8,
+        ),
+        _select(
             PARAMS["kind"],
             pgettext(CTX, "Respondent"),
             value.get(PARAMS["kind"], ""),
             [{"value": kind, "label": str(kind_labels[kind])} for kind in RespondentKind.values if kind in kinds],
         ),
+        {
+            **_select(
+                BY_PARAM,
+                pgettext(CTX, "Bölgü"),
+                value.get(BY_PARAM, ""),
+                [{"value": dim, "label": dimension_head(dim)} for dim in ALL_DIMENSIONS],
+            ),
+            "options": [
+                {"value": "", "label": pgettext(CTX, "İxtisas + kurs")},
+                *[{"value": dim, "label": dimension_head(dim)} for dim in ALL_DIMENSIONS],
+            ],
+        },
     ]
 
 
@@ -188,42 +244,64 @@ def group_label(dimension, key, labels) -> str:
         return special_label(key)
     if dimension == "course_year":
         return year_label(key)
-    return labels.get(str(key)) or pgettext(CTX, "Naməlum ixtisas")
+    unknown = {
+        "faculty": pgettext(CTX, "Naməlum fakültə"),
+        "group": pgettext(CTX, "Naməlum qrup"),
+    }.get(dimension, pgettext(CTX, "Naməlum ixtisas"))
+    return labels.get(str(key)) or unknown
 
 
-def group_key(dimension, kind, program_id, course_year):
-    value = program_id if dimension == "program" else course_year
+def group_key(dimension, kind, values):
+    """``values`` — ``{"faculty_id", "program_id", "course_year", "group_id"}`` snapshot dəyərləri."""
+    value = values.get(_DIM_FIELD[dimension])
     if value is not None:
         return value
     return STAFF_KEY if kind == RespondentKind.STAFF else NONE_KEY
 
 
-def _collect(survey, filters, questions):
-    """``{(dimension, question_id, key): {"n", "numbers": Counter, "choices": Counter}}`` (3 sorğu)."""
+_SNAP = ("submission__faculty_id", "submission__program_id", "submission__course_year", "submission__group_id")
+
+
+def _collect(survey, filters, questions, dimensions=DIMENSIONS):
+    """``{(dimension, question_id, key): {"n", "numbers": Counter, "choices": Counter}}`` (3–4 sorğu).
+
+    Cədvəl sualı (sahib 2026-12-03): bütün meyarların balları ``numbers``-ə birlikdə düşür (indeks)."""
+    from ..constants import MATRIX_NA, QuestionKind
+    from .answers import decode_matrix
+
     answers = SurveySubmissionAnswer.objects.filter(
         submission__survey=survey, question_id__in=[q.pk for q in questions], **filters.lookup("submission__")
     )
-    fields = ("question_id", "submission__respondent_kind", "submission__program_id", "submission__course_year")
+    fields = ("question_id", "submission__respondent_kind", *_SNAP)
+    width = len(fields)
     data: dict = defaultdict(lambda: {"n": 0, "numbers": Counter(), "choices": Counter()})
 
-    def keys(question_id, kind, program_id, year):
-        return [(dim, question_id, group_key(dim, kind, program_id, year)) for dim in DIMENSIONS]
+    def keys(row):
+        question_id, kind = row[0], row[1]
+        values = dict(zip(("faculty_id", "program_id", "course_year", "group_id"), row[2:width], strict=True))
+        return [(dim, question_id, group_key(dim, kind, values)) for dim in dimensions]
 
     for row in answers.values(*fields).annotate(c=Count("id")).values_list(*fields, "c"):
-        for key in keys(*row[:4]):
-            data[key]["n"] += row[4]
+        for key in keys(row):
+            data[key]["n"] += row[width]
     for row in (
         answers.filter(number__isnull=False)
         .values(*fields, "number")
         .annotate(c=Count("id"))
         .values_list(*fields, "number", "c")
     ):
-        for key in keys(*row[:4]):
-            data[key]["numbers"][row[4]] += row[5]
+        for key in keys(row):
+            data[key]["numbers"][row[width]] += row[width + 1]
     choice_ids = [q.pk for q in questions if q.kind in CHOICE_KINDS]
     for row in answers.filter(question_id__in=choice_ids).values_list(*fields, "choices"):
-        for key in keys(*row[:4]):
-            data[key]["choices"].update(row[4] or [])
+        for key in keys(row):
+            data[key]["choices"].update(row[width] or [])
+    matrix_ids = [q.pk for q in questions if q.kind == QuestionKind.MATRIX]
+    if matrix_ids:
+        for row in answers.filter(question_id__in=matrix_ids).values_list(*fields, "choices"):
+            scores = Counter(value for value in decode_matrix(row[width]).values() if value != MATRIX_NA)
+            for key in keys(row):
+                data[key]["numbers"].update(scores)
     return data
 
 
@@ -268,6 +346,8 @@ def _table(question, dimension, rows_by_key, labels, overall, anonymous, k):
             row["cells"], row["nps"], row["n_label"] = [], None, f"<{k}"
     return {
         "dimension": dimension,
+        "title": dimension_title(dimension),
+        "head": dimension_head(dimension),
         "columns": [bucket["label"] for bucket in overall.get("buckets", [])],
         "has_avg": overall.get("avg") is not None,
         "has_nps": bool(overall.get("nps")),
@@ -287,16 +367,28 @@ def attach_breakdowns(survey, results, filters) -> bool:
     if not cards:
         return False
     k, anonymous = results["k"], survey.anonymous
-    data = _collect(survey, filters, [card["question"] for card in cards])
-    program_ids = {key for (dim, _q, key) in data if dim == "program" and key not in (STAFF_KEY, NONE_KEY)}
-    labels = program_labels(survey.organization_id, program_ids)
+    dimensions = tuple(filters.by) or DIMENSIONS
+    data = _collect(survey, filters, [card["question"] for card in cards], dimensions)
+
+    def ids(dimension):
+        return {str(key) for (dim, _q, key) in data if dim == dimension and key not in (STAFF_KEY, NONE_KEY)}
+
+    labels = {}
+    if "program" in dimensions:
+        labels.update(program_labels(survey.organization_id, ids("program")))
+    units = ids("faculty") | ids("group")
+    if units:
+        labels.update(unit_labels(survey.organization_id, list(units)))
     for card in cards:
         question = card["question"]
-        for dimension in DIMENSIONS:
+        card["breakdowns"] = []
+        for dimension in dimensions:
             rows_by_key = {
                 key: entry for (dim, qid, key), entry in data.items() if dim == dimension and qid == question.pk
             }
-            card[f"by_{dimension}"] = _table(question, dimension, rows_by_key, labels, card, anonymous, k)
+            table = _table(question, dimension, rows_by_key, labels, card, anonymous, k)
+            card[f"by_{dimension}"] = table
+            card["breakdowns"].append(table)
     return True
 
 
@@ -305,6 +397,7 @@ def breakdown_context(survey, results, filters, *, section, base_url) -> dict:
     old = unassigned_count(survey)
     attach_breakdowns(survey, results, filters)
     return {
+        "by": tuple(filters.by),
         "fields": filter_fields(survey, filters),
         "active": filters.active,
         "section": section,

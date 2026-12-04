@@ -20,6 +20,44 @@ arası davam edir). 2026-12-02: kart dizaynı — `surveys/css/respond_form.css`
         </label>
         {% endfor %}
     </div>
+    {% elif row.kind == "matrix" %}
+    {% comment %}Sahib 2026-12-03: cədvəl sualı — meyar sətirləri × 1–5 (+ «İstifadə etmirəm»). Masaüstündə cədvəl,
+    telefonda hər meyar ayrıca kart (CSS: respond_matrix.css). Hər sətir öz radio qrupudur.{% endcomment %}
+    <p class="svf-matrix__legend" aria-hidden="true"><span>1 — {% trans "ən aşağı" context "surveys.respond" %}</span><span>5 — {% trans "ən yüksək" context "surveys.respond" %}</span></p>
+    <table class="svf-matrix" data-svr-matrix>
+        <thead>
+            <tr>
+                <th scope="col" class="svf-matrix__crit">{% trans "Qiymətləndirmə meyarı" context "surveys.respond" %}</th>
+                {% for score in row.scale %}<th scope="col" class="svf-matrix__head">{{ score }}</th>{% endfor %}
+                {% if row.na %}<th scope="col" class="svf-matrix__head svf-matrix__head--na">{% trans "İstifadə etmirəm" context "surveys.respond" %}</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in row.matrix %}
+            <tr class="svf-matrix__row" role="radiogroup" aria-labelledby="{{ item.name }}-label" data-svr-row>
+                <th scope="row" class="svf-matrix__label" id="{{ item.name }}-label"><span class="svf-matrix__idx" aria-hidden="true">{{ forloop.counter }}.</span> {{ item.label }}</th>
+                {% for score in row.scale %}
+                <td class="svf-matrix__cell">
+                    <label class="svf-matrix__opt">
+                        <input class="svf-vh" type="radio" name="{{ item.name }}" value="{{ score }}"{% if item.value == score %} checked{% endif %}>
+                        <span class="svf-matrix__face" aria-hidden="true">{{ score }}</span>
+                        <span class="svf-sr">{{ item.label }} — {{ score }}</span>
+                    </label>
+                </td>
+                {% endfor %}
+                {% if row.na %}
+                <td class="svf-matrix__cell svf-matrix__cell--na">
+                    <label class="svf-matrix__opt svf-matrix__opt--na">
+                        <input class="svf-vh" type="radio" name="{{ item.name }}" value="na"{% if item.value == "na" %} checked{% endif %}>
+                        <span class="svf-matrix__face svf-matrix__face--na" aria-hidden="true"><i class="fas fa-ban"></i><span class="svf-matrix__na-text">{% trans "İstifadə etmirəm" context "surveys.respond" %}</span></span>
+                        <span class="svf-sr">{{ item.label }} — {% trans "İstifadə etmirəm" context "surveys.respond" %}</span>
+                    </label>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
     {% elif row.kind == "nps" %}
     <div class="svf-nps">
         {% for score in row.choices %}

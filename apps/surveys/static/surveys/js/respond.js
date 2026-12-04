@@ -41,7 +41,23 @@
         return data;
     }
 
+    // Sahib 2026-12-03: cədvəl sualı — hər meyar sətri (`[data-svr-row]`) ayrıca radio qrupudur;
+    // sual yalnız BÜTÜN sətirlər seçiləndə «cavablanıb» sayılır.
+    function missingRows(fieldset) {
+        var rows = fieldset.querySelectorAll("[data-svr-row]");
+        var missing = [];
+        for (var i = 0; i < rows.length; i += 1) {
+            if (!rows[i].querySelector("input:checked")) {
+                missing.push(rows[i]);
+            }
+        }
+        return missing;
+    }
+
     function answered(fieldset) {
+        if (fieldset.getAttribute("data-kind") === "matrix") {
+            return missingRows(fieldset).length === 0;
+        }
         var inputs = fieldset.querySelectorAll("input, textarea");
         for (var i = 0; i < inputs.length; i += 1) {
             var el = inputs[i];
@@ -165,6 +181,9 @@
 
     function onChange(form) {
         updateProgress(form);
+        if (form.hasAttribute("data-svr-preview")) {
+            return;  // önbaxış — nə server, nə sessionStorage qaralaması
+        }
         if (form.getAttribute("data-draft-url")) {
             saveServer(form);
         } else {
@@ -188,6 +207,18 @@
         var chosen = set.querySelectorAll("input[type='checkbox']:checked").length;
         var min = parseInt(set.getAttribute("data-min"), 10) || 0;
         var max = parseInt(set.getAttribute("data-max"), 10) || 0;
+        if (set.getAttribute("data-kind") === "matrix") {
+            var missing = missingRows(set);
+            var rows = set.querySelectorAll("[data-svr-row]");
+            var strict = set.getAttribute("data-required") === "1" || set.classList.contains("is-invalid");
+            for (var r = 0; r < rows.length; r += 1) {
+                rows[r].classList.toggle("is-missing", strict && missing.indexOf(rows[r]) !== -1);
+            }
+            if (set.getAttribute("data-required") === "1" && missing.length) {
+                text = form.getAttribute("data-label-matrix") || form.getAttribute("data-label-required") || "";
+            }
+            return text;
+        }
         if (set.getAttribute("data-required") === "1" && !answered(set)) {
             text = form.getAttribute("data-label-required") || "";
         } else if (set.getAttribute("data-kind") === "multi" && chosen) {
@@ -246,11 +277,18 @@
             recheck(field);
         });
         window.EMSDelegate.on("submit", "form[data-svr-form]", function (event, form) {
+            if (form.hasAttribute("data-svr-preview")) {
+                event.preventDefault();  // sahib 2026-12-04: önbaxışda heç nə göndərilmir
+                validate(form);
+                unlock(form);
+                return;
+            }
             var invalid = validate(form);
             if (invalid) {
                 event.preventDefault();
                 unlock(form);
-                var focusable = invalid.querySelector("input, textarea");
+                var gap = invalid.querySelector("[data-svr-row].is-missing input");
+                var focusable = gap || invalid.querySelector("input, textarea");
                 invalid.scrollIntoView({ behavior: "smooth", block: "center" });
                 if (focusable) {
                     focusable.focus({ preventScroll: true });

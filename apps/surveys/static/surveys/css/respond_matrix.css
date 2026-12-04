@@ -1,0 +1,252 @@
+/* =========================================================================
+   Ümumi sorğu forması — CƏDVƏL SUALI (sahib 2026-12-03, «Məmnuniyyət sorğusu»).
+   Bir sualın altında meyarlar × 1–5 (+ «İstifadə etmirəm»).
+   * ≥ 720px: əsl cədvəl — meyar sütunu + bərabər bal sütunları, sətirlər zolaqlı.
+   * < 720px: hər meyar ayrıca kart; bal düymələri bir sırada, «İstifadə etmirəm» tam enlə.
+   Tokenlər (--svf-*) respond_form.css-dəki `.svf` kökündəndir. Doğma radio `.svf-vh` ilə gizli,
+   amma fokuslanır; seçilmiş üz — primary dolğu (NPS / Likert ilə eyni dil).
+   ========================================================================= */
+
+.svf-matrix__legend {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ems-sp-4, 10px);
+    margin: 0 0 var(--ems-sp-3, 8px);
+    color: var(--svf-muted);
+    font-size: var(--ems-fs-sm, 12px);
+}
+
+.svf-matrix {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--svf-line-strong);
+    border-radius: var(--ems-r-lg, 10px);
+    overflow: hidden;
+    background: var(--ems-bg, #fff);
+    font-size: var(--ems-fs-md, 14px);
+}
+
+.svf-matrix thead th {
+    padding: var(--ems-sp-3, 8px) var(--ems-sp-2, 6px);
+    border-bottom: 1px solid var(--svf-line-strong);
+    background: var(--ems-neutral-50, #f8fafc);
+    color: var(--svf-muted);
+    font-size: var(--ems-fs-sm, 12px);
+    font-weight: 600;
+    text-align: center;
+}
+
+.svf-matrix thead .svf-matrix__crit {
+    text-align: left;
+    padding-left: var(--ems-sp-5, 12px);
+}
+
+.svf-matrix__head {
+    width: 56px;
+}
+
+.svf-matrix__head--na {
+    width: 92px;
+    line-height: 1.2;
+}
+
+.svf-matrix__row + .svf-matrix__row > * {
+    border-top: 1px solid var(--svf-line);
+}
+
+.svf-matrix__row:nth-child(even) > * {
+    background: var(--ems-neutral-50, #f8fafc);
+}
+
+.svf-matrix__label {
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
+    color: var(--svf-ink);
+    font-weight: 500;
+    line-height: 1.45;
+    text-align: left;
+}
+
+.svf-matrix__idx {
+    color: var(--svf-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.svf-matrix__cell {
+    padding: var(--ems-sp-2, 6px);
+    text-align: center;
+    vertical-align: middle;
+}
+
+.svf-matrix__opt {
+    position: relative;
+    display: inline-block;
+    margin: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+.svf-matrix__face {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--svf-line-strong);
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-bg, #fff);
+    color: var(--ems-neutral-700, #334155);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.svf-matrix__face--na {
+    width: 40px;
+    color: var(--svf-muted);
+    font-weight: 500;
+}
+
+.svf-matrix__na-text {
+    display: none;
+}
+
+.svf-matrix__opt:hover .svf-matrix__face {
+    border-color: var(--ems-primary-300, #93c5fd);
+    background: var(--svf-accent-soft);
+}
+
+.svf-vh:checked + .svf-matrix__face {
+    border-color: var(--svf-accent);
+    background: var(--svf-accent);
+    color: var(--ems-neutral-0, #fff);
+    box-shadow: 0 4px 12px -6px rgba(37, 99, 235, 0.7);
+}
+
+.svf-vh:checked + .svf-matrix__face--na {
+    border-color: var(--ems-neutral-500, #64748b);
+    background: var(--ems-neutral-500, #64748b);
+}
+
+.svf-vh:focus-visible + .svf-matrix__face {
+    outline: 2px solid var(--ems-primary-500, #3b82f6);
+    outline-offset: 2px;
+}
+
+/* Cavablanmamış sətir — xəta vəziyyətində incə qırmızı işarə (JS `is-missing` qoyur). */
+.svf-matrix__row.is-missing > .svf-matrix__label {
+    box-shadow: inset 3px 0 0 var(--ems-danger-500, #ef4444);
+}
+
+/* ── Telefon: hər meyar kart ── */
+@media (max-width: 719.98px) {
+    .svf-matrix,
+    .svf-matrix tbody,
+    .svf-matrix__row {
+        display: block;
+        width: 100%;
+    }
+
+    .svf-matrix {
+        border: 0;
+        border-radius: 0;
+        overflow: visible;
+        background: transparent;
+    }
+
+    .svf-matrix thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .svf-matrix__row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--ems-sp-2, 6px);
+        margin-bottom: var(--ems-sp-3, 8px);
+        padding: var(--ems-sp-4, 10px);
+        border: 1px solid var(--svf-line-strong);
+        border-radius: var(--ems-r-lg, 10px);
+        background: var(--ems-bg, #fff);
+    }
+
+    .svf-matrix__row + .svf-matrix__row > *,
+    .svf-matrix__row:nth-child(even) > * {
+        border-top: 0;
+        background: transparent;
+    }
+
+    .svf-matrix__label {
+        flex: 1 1 100%;
+        padding: 0 0 var(--ems-sp-2, 6px);
+    }
+
+    .svf-matrix__row.is-missing {
+        border-color: var(--ems-danger-300, #fca5a5);
+    }
+
+    .svf-matrix__row.is-missing > .svf-matrix__label {
+        box-shadow: none;
+    }
+
+    .svf-matrix__cell {
+        flex: 1 1 0;
+        padding: 0;
+    }
+
+    .svf-matrix__cell--na {
+        flex: 1 1 100%;
+    }
+
+    .svf-matrix__opt,
+    .svf-matrix__face {
+        display: grid;
+        width: 100%;
+    }
+
+    .svf-matrix__face {
+        height: 44px;
+        border-radius: var(--ems-r-md, 8px);
+    }
+
+    .svf-matrix__face--na {
+        grid-auto-flow: column;
+        gap: var(--ems-sp-2, 6px);
+        justify-content: center;
+    }
+
+    .svf-matrix__na-text {
+        display: inline;
+    }
+}
+
+/* ── İdarəçi önbaxışı (sahib 2026-12-04) — formanın üstündə sarı zolaq ── */
+.svf-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ems-sp-3, 8px) var(--ems-sp-4, 10px);
+    margin-bottom: var(--ems-sp-4, 10px);
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
+    border: 1px solid var(--ems-warning-bd, #fde68a);
+    border-radius: var(--ems-r-lg, 10px);
+    background: var(--ems-warning-bg, #fffbeb);
+    color: var(--ems-neutral-800, #1e293b);
+}
+
+.svf-preview > i {
+    color: var(--ems-warning-600, #d97706);
+}
+
+.svf-preview > div {
+    flex: 1 1 240px;
+}
+
+.svf-preview__back {
+    font-weight: 600;
+    white-space: nowrap;
+}

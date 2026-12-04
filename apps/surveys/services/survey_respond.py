@@ -35,6 +35,7 @@ from ..models import (
 from .answers import draft_values
 from .audience import user_in_audience
 from .survey_buffer import enqueue
+from .survey_seal import seal_for
 from .survey_snapshot import respondent_profile
 
 _CTX = "surveys.respond"
@@ -67,7 +68,7 @@ def submit(survey, user, cleaned) -> None:
     today = timezone.localdate()
     if not survey.is_active_on(today):
         raise RespondError(pgettext(_CTX, "Sorğu artıq qəbul edilmir."))
-    profile = respondent_profile(survey.organization_id, user)
+    profile = {**respondent_profile(survey.organization_id, user), "sealed": seal_for(survey, user)}
     with transaction.atomic():
         try:
             with transaction.atomic():

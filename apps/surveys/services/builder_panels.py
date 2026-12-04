@@ -35,8 +35,10 @@ from .audience import normalize_filter, unit_choices
 from .questions import allowed_kinds, is_locked
 from .survey_breakdown import breakdown_context, parse_filters
 from .survey_builder import GENERIC_SURVEY_KINDS, default_close_date
+from .survey_identity import daily_participation, owner_panel
 from .survey_participation import participation_breakdown
 from .survey_results import likert_labels, participation, question_results, respondents, visible_results_state
+from .survey_seal import is_identity_owner
 
 STATUS_FILTERS = ("active", "draft", "published", "closed", "archived", "all")
 TABS = ("settings", "questions", "results")
@@ -136,6 +138,9 @@ def _question_row(question, locked) -> dict:
         "kind_label": str(dict(QuestionKind.choices).get(question.kind, question.kind)),
         "choices_text": _options_text(question),
         "choices": [item.get("label", "") for item in options.get("choices") or []],
+        "rows_text": "\n".join(item.get("label", "") for item in options.get("rows") or []),
+        "rows": [item.get("label", "") for item in options.get("rows") or []],
+        "matrix_na": bool(options.get("na")) if question.kind == QuestionKind.MATRIX else True,
         "labels": [labels[index] if index < len(labels) else "" for index in range(5)],
         "label_defaults": likert_labels(question) if question.kind == QuestionKind.LIKERT5 else [],
         "anchors": [anchors[index] if index < len(anchors) else "" for index in range(2)],
@@ -210,6 +215,7 @@ def _settings_context(request, survey) -> dict:
         "k_ceil": MIN_GROUP_SIZE_CEIL,
         "defer_max": MAX_DEFER_DAYS,
         "suggested_close": default_close_date(today),
+        "identity_owner": is_identity_owner(getattr(request, "user", None), request),
         "today": today,
     }
 
@@ -223,6 +229,12 @@ def _results_context(request, survey, manage, section="surveys-builder") -> dict
     if state != "draft":
         # Sahib 2026-12-03: iştirak ixtisas / kurs üzrə — qəbzdən, bütün respondentlər üçün.
         data["participation_by"] = participation_breakdown(survey)
+        # Sahib 2026-12-03: gündəlik iştirak (hamıya; anonim sorğuda sahibdən başqasına səbətlə) və
+        # YALNIZ sahib hesabına: iştirakçı adları + «gizlilik keçidi» (başqalarında bu açar heç yaranmır).
+        owner = is_identity_owner(getattr(request, "user", None), request)
+        data["daily"] = daily_participation(survey, exact=owner)
+        if owner:
+            data["owner"] = owner_panel(survey, request, reveal=request.GET.get("sv_reveal") == "1")
     if state == "ready":
         # Sahib 2026-12-03: struktur filtrləri + ixtisas / kurs bölgüsü (k-həddi ilə) + XLSX ixracı.
         filters = parse_filters(getattr(request, "GET", {}))
@@ -263,7 +275,8 @@ def _editor_context(request, organization, survey, tab, manage) -> dict:
         "next_url": _editor_url(survey, tab),
         "locked": is_locked(survey),
         "question_count": survey.template.questions.count(),
-        "take_url": reverse("surveys:take", args=[survey.pk]) if not survey.is_teacher_evaluation else "",
+        # Sahib 2026-12-04: «Formaya bax» — idarəçi önbaxışı (qaralama da açılır, cavab göndərilmir).
+        "take_url": reverse("surveys:preview", args=[survey.pk]) if not survey.is_teacher_evaluation else "",
         "grace_until": survey.grace_until,
         "is_default": survey.is_teacher_evaluation and survey.template.is_default,
     }

@@ -1,0 +1,155 @@
+/* =========================================================================
+   Sorğu statistikası (sahib 2026-12-03): gündəlik iştirak, cədvəl sualının nəticəsi,
+   sahibin şəxsi görünüşü + «Gizlilik keçidi» açarı. builder_editor.css tokenləri ilə eyni dil.
+   ========================================================================= */
+
+/* ── Gündəlik iştirak ── */
+.svb-daily__head,
+.svb-owner__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ems-sp-4, 10px);
+    margin-bottom: var(--ems-sp-3, 8px);
+}
+
+.svb-daily__table td,
+.svb-daily__table th {
+    white-space: nowrap;
+}
+
+.svb-daily__barcol {
+    width: 45%;
+    min-width: 180px;
+}
+
+.svb-daily__barcol .svb-bars__bar {
+    width: calc(100% - 64px);
+    vertical-align: middle;
+}
+
+.svb-daily__pct {
+    display: inline-block;
+    min-width: 56px;
+    margin-left: var(--ems-sp-2, 6px);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.svb-daily__table tr.is-today > * {
+    background: var(--ems-primary-50, #eff6ff);
+}
+
+.svb-daily .svb-tablewrap {
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+/* ── Cədvəl sualının nəticəsi ── */
+.svb-matrix th[scope="row"] {
+    min-width: 260px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: normal;
+}
+
+.svb-matrix td {
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.svb-matrix__avg strong {
+    color: var(--ems-primary-700, #1d4ed8);
+    font-size: var(--ems-fs-lg, 15px);
+}
+
+/* ── Sahibin şəxsi görünüşü ── */
+.svb-owner {
+    border-color: var(--ems-warning-bd, #fde68a);
+    background: linear-gradient(180deg, var(--ems-warning-bg, #fffbeb) 0, var(--ems-bg, #fff) 120px);
+}
+
+.svb-owner__scroll {
+    max-height: 560px;
+    overflow: auto;
+}
+
+.svb-owner__table th,
+.svb-owner__table td {
+    min-width: 140px;
+    vertical-align: top;
+}
+
+.svb-owner__table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--ems-neutral-50, #f8fafc);
+}
+
+.svb-owner__hint {
+    max-width: 420px;
+}
+
+.svb-toggle--private {
+    padding: var(--ems-sp-3, 8px);
+    border: 1px dashed var(--ems-warning-bd, #fde68a);
+    border-radius: var(--ems-r-md, 8px);
+    background: var(--ems-warning-bg, #fffbeb);
+}
+
+/* «Gizlilik keçidi» — keçid kimi işləyən açar (tam səhifə GET). */
+.svb-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ems-sp-3, 8px);
+    padding: var(--ems-sp-2, 6px) var(--ems-sp-4, 10px);
+    border: 1px solid var(--ems-neutral-300, #cbd5e1);
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-bg, #fff);
+    color: var(--ems-neutral-700, #334155);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.svb-switch:hover,
+.svb-switch:focus-visible {
+    border-color: var(--ems-primary-400, #60a5fa);
+    color: var(--ems-neutral-900, #0f172a);
+    text-decoration: none;
+}
+
+.svb-switch__track {
+    position: relative;
+    width: 38px;
+    height: 22px;
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-neutral-300, #cbd5e1);
+    transition: background-color 0.15s ease;
+}
+
+.svb-switch__thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--ems-neutral-0, #fff);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.3);
+    transition: transform 0.15s ease;
+}
+
+.svb-switch.is-on {
+    border-color: var(--ems-warning-500, #f59e0b);
+}
+
+.svb-switch.is-on .svb-switch__track {
+    background: var(--ems-warning-500, #f59e0b);
+}
+
+.svb-switch.is-on .svb-switch__thumb {
+    transform: translateX(16px);
+}

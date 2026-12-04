@@ -30,6 +30,13 @@ radio kartlarıdır (native select yoxdur); vahid/proqram siyahıları axtarış
             <input type="checkbox" name="anonymous" value="1"{% if survey.anonymous %} checked{% endif %}{% if st.frozen %} disabled{% endif %}>
             <span><strong>{% trans "Anonim sorğu" context "surveys.builder" %}</strong> — {% trans "cavab adla saxlanılmır; nəticələr yalnız bağlandıqdan sonra və ən azı k cavab olanda görünür." context "surveys.builder" %}</span>
         </label>
+        {% if st.identity_owner %}
+        {% comment %}Sahib 2026-12-03: yalnız sahib hesabına render olunur — başqalarında bu sətir YOXDUR.{% endcomment %}
+        <label class="svc-check svb-toggle svb-toggle--private">
+            <input type="checkbox" name="confidential" value="1"{% if survey.confidential %} checked{% endif %}{% if st.frozen %} disabled{% endif %}>
+            <span><strong><i class="fas fa-user-lock" aria-hidden="true"></i> {% trans "Məxfi açar (yalnız siz görürsünüz)" context "surveys.builder" %}</strong> — {% trans "hamıya anonim görünür; «Nəticələr»də gizlilik keçidi ilə cavabı kimin verdiyini yalnız siz aça bilərsiniz." context "surveys.builder" %}</span>
+        </label>
+        {% endif %}
         {% endif %}
     </fieldset>
 

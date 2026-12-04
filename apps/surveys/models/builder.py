@@ -52,6 +52,11 @@ class Survey(UUIDModel, TimeStampedModel):
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
     anonymous = models.BooleanField(default=True)
+    #: Sahib 2026-12-03: MƏXFİ anonim sorğu — hamıya (idarəçi, nəticə baxanlar) anonim görünür, amma
+    #: cavabın yanında şifrələnmiş respondent möhürü saxlanılır (``SurveySubmission.sealed``) və onu
+    #: YALNIZ ``IDENTITY_OWNER_USERNAMES`` hesabı aça bilər (``services/survey_seal.py``). Bayrağı da
+    #: yalnız o hesab görür və qoyur; dərcdən sonra dəyişmir.
+    confidential = models.BooleanField(default=False)
     audience = models.CharField(max_length=16, choices=Audience.choices, default=Audience.STUDENTS)
     #: Struktur daraltması: ``{"units": [uuid], "programs": [uuid], "course_years": [int]}``
     #: (bax ``services/audience.py``; proqram / kurs yalnız tələbələrə aiddir).

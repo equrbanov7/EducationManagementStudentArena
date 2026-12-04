@@ -24,6 +24,7 @@ from ..constants import (
     CHOICE_KINDS,
     GENERIC_KINDS,
     HELP_TEXT_MAX_LENGTH,
+    MATRIX_MAX_ROWS,
     MAX_OPTIONS,
     MAX_PAGES,
     MAX_QUESTIONS,
@@ -94,12 +95,12 @@ def _new_key(existing) -> str:
             return key
 
 
-def parse_choices(raw_text, existing, *, locked) -> list:
+def parse_choices(raw_text, existing, *, locked, minimum=MIN_OPTIONS, maximum=MAX_OPTIONS) -> list:
     labels = [line.strip() for line in (raw_text or "").splitlines() if line.strip()]
-    if len(labels) < MIN_OPTIONS:
-        raise BuilderError(pgettext(_CTX, "Ən azı %(n)s seçim yazın (hər sətirdə bir).") % {"n": MIN_OPTIONS})
-    if len(labels) > MAX_OPTIONS:
-        raise BuilderError(pgettext(_CTX, "Ən çoxu %(n)s seçim ola bilər.") % {"n": MAX_OPTIONS})
+    if len(labels) < minimum:
+        raise BuilderError(pgettext(_CTX, "Ən azı %(n)s seçim yazın (hər sətirdə bir).") % {"n": minimum})
+    if len(labels) > maximum:
+        raise BuilderError(pgettext(_CTX, "Ən çoxu %(n)s seçim ola bilər.") % {"n": maximum})
     if any(len(label) > OPTION_MAX_LENGTH for label in labels):
         raise BuilderError(pgettext(_CTX, "Seçim %(n)s simvoldan uzun ola bilməz.") % {"n": OPTION_MAX_LENGTH})
     if len({label.casefold() for label in labels}) != len(labels):
@@ -161,6 +162,14 @@ def build_options(kind, data, existing, *, locked) -> dict:
                 raise BuilderError(pgettext(_CTX, "Minimum seçim sayı maksimumdan böyük ola bilməz."))
             options.update({"min": low, "max": high})
         return options
+    if kind == QuestionKind.MATRIX:
+        # Sahib 2026-12-03: bir sualın altında meyarlar (hər sətir bir meyar, 1–5 + «İstifadə etmirəm»).
+        raw = data.get("rows_text")
+        if raw is None and not existing:
+            raw = "\n".join(pgettext(_CTX, "Meyar %(n)s") % {"n": index} for index in (1, 2))
+        rows = parse_choices(raw, existing.get("rows"), locked=locked, minimum=1, maximum=MATRIX_MAX_ROWS)
+        na = bool(existing.get("na")) if locked else (_flag(data, "matrix_na") if "rows_text" in data else True)
+        return {"rows": rows, "na": na}
     if kind == QuestionKind.LIKERT5:
         labels = _labels(data, "label_", 5, existing.get("labels"), locked=locked)
         return {"labels": labels} if labels else {}

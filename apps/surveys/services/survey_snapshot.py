@@ -8,7 +8,9 @@ Göndəriş anında respondentin:
   ``StudentAcademicRecord``-dan, müəllim qiymətləndirməsinin ümumi bölməsi ilə EYNİ mənbə
   (``registrar_bridge.student_snapshot``).
 
-Qrup, şəxs, vaxt YAZILMIR. Anonim sorğuda snapshot bufer sətrinin ``payload["profile"]``-ına düşür
+Sahib 2026-12-03: tələbənin akademik QRUPU da yazılır (qrup üzrə filtr / bölgü — k-həddi ilə) və
+məxfi sorğuda respondent möhürü (``sealed`` — şifrəli, yalnız sahib hesabı açır, ``survey_seal``).
+Şəxs, vaxt YAZILMIR. Anonim sorğuda snapshot bufer sətrinin ``payload["profile"]``-ına düşür
 və ≥ k partiya ilə köçür (``survey_buffer``); şəxsli sorğuda birbaşa ``SurveySubmission``-a yazılır.
 """
 
@@ -21,8 +23,15 @@ from ..constants import RespondentKind
 from .audience import FAMILY_STUDENTS, user_families
 
 #: ``SurveySubmission`` sahələri (``**profile`` ilə ötürülür).
-PROFILE_FIELDS = ("respondent_kind", "program_id", "course_year", "faculty_id")
-EMPTY_PROFILE = {"respondent_kind": "", "program_id": None, "course_year": None, "faculty_id": None}
+PROFILE_FIELDS = ("respondent_kind", "program_id", "course_year", "faculty_id", "group_id", "sealed")
+EMPTY_PROFILE = {
+    "respondent_kind": "",
+    "program_id": None,
+    "course_year": None,
+    "faculty_id": None,
+    "group_id": None,
+    "sealed": "",
+}
 
 
 def respondent_profile(organization_id, user) -> dict:
@@ -36,6 +45,8 @@ def respondent_profile(organization_id, user) -> dict:
             "program_id": record.get("program_id"),
             "course_year": record.get("course_year"),
             "faculty_id": record.get("faculty_id"),
+            "group_id": record.get("group_id"),
+            "sealed": "",
         }
     families = user_families(organization_id, [user.pk]).get(user.pk, set())
     if families - {FAMILY_STUDENTS}:
@@ -70,6 +81,8 @@ def to_payload(profile) -> dict:
         "program": str(profile["program_id"]) if profile.get("program_id") else None,
         "course_year": profile.get("course_year"),
         "faculty": str(profile["faculty_id"]) if profile.get("faculty_id") else None,
+        "group": str(profile["group_id"]) if profile.get("group_id") else None,
+        "seal": profile.get("sealed") or "",
     }
 
 
@@ -83,4 +96,6 @@ def from_payload(raw) -> dict:
         "program_id": _uuid_or_none(raw.get("program")),
         "course_year": _year_or_none(raw.get("course_year")),
         "faculty_id": _uuid_or_none(raw.get("faculty")),
+        "group_id": _uuid_or_none(raw.get("group")),
+        "sealed": raw.get("seal") if isinstance(raw.get("seal"), str) else "",
     }

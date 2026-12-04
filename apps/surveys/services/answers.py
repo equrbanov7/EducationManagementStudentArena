@@ -10,13 +10,80 @@ from __future__ import annotations
 
 from django.utils.translation import pgettext
 
-from ..constants import NUMBER_RANGES, SHORT_TEXT_MAX_LENGTH, TEXT_MAX_LENGTH, QuestionKind
+from ..constants import MATRIX_NA, MATRIX_SCALE, NUMBER_RANGES, SHORT_TEXT_MAX_LENGTH, TEXT_MAX_LENGTH, QuestionKind
 
 _CTX = "surveys.form"
 
 
 def field_name(question) -> str:
     return f"q_{question.code}"
+
+
+# ── Cədvəl sualı (sahib 2026-12-03) ─────────────────────────────────────────
+
+
+def matrix_rows(question) -> list:
+    """``[{"key", "label"}]`` — cədvəl sualının meyarları (sabit açarlarla)."""
+    options = question.options if isinstance(question.options, dict) else {}
+    return [item for item in options.get("rows") or [] if isinstance(item, dict) and item.get("key")]
+
+
+def matrix_allows_na(question) -> bool:
+    options = question.options if isinstance(question.options, dict) else {}
+    return bool(options.get("na"))
+
+
+def row_field_name(question, row_key) -> str:
+    return f"q_{question.code}__{row_key}"
+
+
+def matrix_values(question) -> list:
+    low, high = MATRIX_SCALE
+    values = [str(score) for score in range(low, high + 1)]
+    return [*values, MATRIX_NA] if matrix_allows_na(question) else values
+
+
+def decode_matrix(choices) -> dict:
+    """``["r1=4", "r2=na"]`` → ``{"r1": 4, "r2": "na"}`` (etibarsız element atılır)."""
+    result = {}
+    for item in choices or []:
+        key, _sep, raw = str(item).partition("=")
+        if not key or not raw:
+            continue
+        if raw == MATRIX_NA:
+            result[key] = MATRIX_NA
+            continue
+        try:
+            score = int(raw)
+        except ValueError:
+            continue
+        if MATRIX_SCALE[0] <= score <= MATRIX_SCALE[1]:
+            result[key] = score
+    return result
+
+
+def _matrix(question, data, errors, values):
+    """Hər meyar ``q_<code>__<açar>`` sahəsidir. Məcburi sualda HƏR meyar cavablanmalıdır."""
+    allowed = matrix_values(question)
+    picked, encoded, missing = {}, [], False
+    for row in matrix_rows(question):
+        raw = _values(data, row_field_name(question, row["key"]))
+        value = raw[0] if raw else ""
+        picked[row["key"]] = value
+        if not value:
+            missing = True
+            continue
+        if value not in allowed:
+            errors[question.code] = pgettext(_CTX, "Seçim etibarsızdır — səhifəni yeniləyin.")
+            continue
+        encoded.append(f"{row['key']}={value}")
+    values[question.code] = picked
+    if question.code in errors:
+        return None
+    if question.required and missing:
+        errors[question.code] = pgettext(_CTX, "Hər meyar üzrə bir cavab seçin.")
+        return None
+    return encoded or None
 
 
 def _values(data, name) -> list:
@@ -68,8 +135,13 @@ def validate_answers(questions, data):
     """``(cleaned, errors, values)`` — ``values`` formanın təkrar göstərilməsi üçün xam dəyərlər."""
     cleaned, errors, values = [], {}, {}
     for question in questions:
-        picked = _values(data, field_name(question))
         kind = question.kind
+        if kind == QuestionKind.MATRIX:
+            encoded = _matrix(question, data, errors, values)
+            if encoded:
+                cleaned.append((question, None, encoded, ""))
+            continue
+        picked = _values(data, field_name(question))
         if kind == QuestionKind.MULTI:
             values[question.code] = picked
         else:

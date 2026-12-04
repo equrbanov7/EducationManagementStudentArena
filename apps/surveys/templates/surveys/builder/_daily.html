@@ -1,0 +1,36 @@
+{% load i18n %}
+{% comment %}Sahib 2026-12-03: gündəlik iştirak — qəbzdən (``survey_identity.daily_participation``), ən yeni gün yuxarıda.
+Zolaq — yığılan iştirak faizi (`<progress>`, inline style yoxdur). Anonim sorğuda sahibdən başqasına saylar səbətlə.{% endcomment %}
+<section class="svb-card svb-daily" aria-labelledby="svb-daily-title" data-svb-daily>
+    <header class="svb-daily__head">
+        <h3 id="svb-daily-title" class="svb-card__title"><i class="fas fa-calendar-days" aria-hidden="true"></i> {% trans "Gündəlik iştirak" context "surveys.builder" %}</h3>
+        <span class="svc-note">{% blocktrans trimmed with n=daily.expected context "surveys.builder" %}Auditoriya: {{ n }}{% endblocktrans %}</span>
+    </header>
+    <div class="svb-tablewrap">
+        <table class="svb-table svb-daily__table">
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "Gün" context "surveys.builder" %}</th>
+                    <th scope="col">{% trans "Həmin gün dolduran" context "surveys.builder" %}</th>
+                    <th scope="col">{% trans "Cəmi" context "surveys.builder" %}</th>
+                    <th scope="col" class="svb-daily__barcol">{% trans "İştirak oranı" context "surveys.builder" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in daily.rows %}
+                <tr{% if row.is_today %} class="is-today"{% endif %}>
+                    <th scope="row">{{ row.day|date:"d.m.Y" }}{% if row.is_today %} <span class="svc-chip svc-chip--open">{% trans "bu gün" context "surveys.builder" %}</span>{% endif %}</th>
+                    <td>{{ row.count }}</td>
+                    <td>{{ row.total }}</td>
+                    <td class="svb-daily__barcol">
+                        {% if row.rate is not None %}
+                        <progress class="svb-bars__bar" value="{{ row.rate|stringformat:'s' }}" max="100">{{ row.rate }}%</progress>
+                        <span class="svb-daily__pct">{% if not daily.exact %}≈ {% endif %}{{ row.rate }}%</span>
+                        {% else %}—{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>

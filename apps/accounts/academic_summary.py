@@ -59,7 +59,7 @@ from apps.registrar.models import (
 )
 from apps.registrar.public import analytics, credit_source, effective_exam_score
 from apps.registrar.public import eligibility_rules as exam_eligibility
-from apps.registrar.public import entry_standard, selfwork_points
+from apps.registrar.public import entry_standard, part_time, selfwork_points
 from core import language_level_rule
 
 _ZERO = Decimal("0")
@@ -336,6 +336,8 @@ def accumulate_summary(organization, enrollment_qs, acc) -> None:
     exams = _exam_map(enrollment_ids)
     resits = _resit_map(enrollment_ids)
     records = _record_map(organization, flat.values("student_id"))
+    # Qiyabi tələbədə fəallıq üçün 1 qiymət kifayətdir (sahib 2026-12-03) — yalnız 1 qiymətli tələbə olanda TƏK sorğu.
+    part_time_students = part_time.PendingPartTime({organization.pk: flat.values("student_id")})
     # R01: tələbənin plan krediti (fənn + semestr → kataloq) — 2 sabit sorğu, sətir başına lüğət axtarışı.
     credits = credit_source.resolver_for_students(
         organization, flat.values("student_id"), subject_ids={row[9] for row in info.values()}
@@ -390,6 +392,7 @@ def accumulate_summary(organization, enrollment_qs, acc) -> None:
                 selfwork_points=selfwork_sums.get(enrollment_key, _ZERO),
                 selfwork_counted=has_selfwork,
                 flags=flags,
+                part_time=part_time_students.lazy(student_key),
             ).total
         else:
             if use_components:

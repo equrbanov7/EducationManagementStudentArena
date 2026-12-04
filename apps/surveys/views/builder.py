@@ -28,6 +28,7 @@ from ..models import Survey, SurveyPage, SurveyQuestion
 from ..services import questions as editor
 from ..services import survey_builder as builder
 from ..services.access import can_manage_campaigns
+from ..services.survey_seal import is_identity_owner
 
 _CTX = "surveys.builder"
 
@@ -108,7 +109,7 @@ def create(request):
     return redirect(editor_url(survey, "questions"))
 
 
-def settings_values(post, survey) -> dict:
+def settings_values(post, survey, *, identity_owner=False) -> dict:
     """Formadan DƏYİŞƏ BİLƏN sahələr (dondurulmuş sahələr formada söndürülüb, burada oxunmur)."""
     values = {"title": post.get("title", survey.title), "description": post.get("description", "")}
     if survey.is_teacher_evaluation:
@@ -125,6 +126,9 @@ def settings_values(post, survey) -> dict:
                 "course_years": post.getlist("course_years"),
             },
         )
+        if identity_owner:
+            # Sahib 2026-12-03: «Məxfi açar» bayrağını YALNIZ sahib hesabı görür və qoyur.
+            values["confidential"] = post.get("confidential") == "1"
     if "opens_on" in post:
         values["opens_on"] = _date(post.get("opens_on"))
     values["closes_on"] = _date(post.get("closes_on"))
@@ -144,7 +148,10 @@ def update(request, survey_id):
         return _forbidden()
     survey = _survey(organization, survey_id)
     try:
-        builder.update_settings(survey, settings_values(request.POST, survey), by_user=request.user, request=request)
+        owner = is_identity_owner(request.user, request)
+        builder.update_settings(
+            survey, settings_values(request.POST, survey, identity_owner=owner), by_user=request.user, request=request
+        )
         messages.success(request, pgettext(_CTX, "Ayarlar yadda saxlanıldı."))
     except ValidationError as exc:
         messages.error(request, " ".join(exc.messages))
