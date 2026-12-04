@@ -21,13 +21,15 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import pgettext, pgettext_lazy
-from django.views.decorators.http import require_POST
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_POST
 
 from ..constants import SurveyStatus
 from ..models import Survey, SurveyPage, SurveyQuestion
 from ..services import questions as editor
 from ..services import survey_builder as builder
 from ..services.access import can_manage_campaigns
+from ..services.survey_access import can_edit_viewers, viewer_candidates
 from ..services.survey_seal import is_identity_owner
 
 _CTX = "surveys.builder"
@@ -109,11 +111,15 @@ def create(request):
     return redirect(editor_url(survey, "questions"))
 
 
-def settings_values(post, survey, *, identity_owner=False) -> dict:
+def settings_values(post, survey, *, identity_owner=False, viewers_editor=False) -> dict:
     """Formadan DƏYİŞƏ BİLƏN sahələr (dondurulmuş sahələr formada söndürülüb, burada oxunmur)."""
     values = {"title": post.get("title", survey.title), "description": post.get("description", "")}
     if survey.is_teacher_evaluation:
         return values
+    if viewers_editor and post.get("viewers_form") == "1":
+        # Sahib 2026-12-05: «Nəticələri görə bilənlər» — yalnız yaradan / RİM rəhbəri dəyişir (view yoxlayır);
+        # işarə sahəsi olmayan köhnə forma siyahını SİLMİR.
+        values["results_viewers"] = {"units": post.getlist("viewer_units"), "users": post.getlist("viewer_users")}
     draft = survey.status == SurveyStatus.DRAFT
     if draft:
         values.update(
@@ -149,9 +155,13 @@ def update(request, survey_id):
     survey = _survey(organization, survey_id)
     try:
         owner = is_identity_owner(request.user, request)
-        builder.update_settings(
-            survey, settings_values(request.POST, survey, identity_owner=owner), by_user=request.user, request=request
+        values = settings_values(
+            request.POST,
+            survey,
+            identity_owner=owner,
+            viewers_editor=can_edit_viewers(survey, request.user, request=request),
         )
+        builder.update_settings(survey, values, by_user=request.user, request=request)
         messages.success(request, pgettext(_CTX, "Ayarlar yadda saxlanıldı."))
     except ValidationError as exc:
         messages.error(request, " ".join(exc.messages))
@@ -281,3 +291,29 @@ def questions(request, survey_id):
         "surveys/builder/_questions.html", {"ed": editor_questions_context(request, survey)}, request=request
     )
     return JsonResponse({"ok": ok, "message": message, "html": html}, status=status)
+
+
+@never_cache
+@login_required
+@require_GET
+def viewer_candidates_view(request, survey_id):
+    """«Nəticələri görə bilənlər» şəxs seçicisi — ``?q=`` / ``?offset=`` / ``?limit=`` → ``{"results", "has_more"}``.
+
+    Yalnız siyahını dəyişə bilənə (yaradan / RİM rəhbəri, ``survey.manage`` ilə); əks halda 403.
+    """
+    organization = _guard(request)
+    if organization is None:
+        return JsonResponse({"results": [], "has_more": False}, status=403)
+    survey = _survey(organization, survey_id)
+    if not can_edit_viewers(survey, request.user, request=request):
+        return JsonResponse({"results": [], "has_more": False}, status=403)
+    try:
+        offset = max(0, int(request.GET.get("offset", 0)))
+    except (TypeError, ValueError):
+        offset = 0
+    try:
+        limit = max(1, min(int(request.GET.get("limit", 10)), 30))
+    except (TypeError, ValueError):
+        limit = 10
+    rows, has_more = viewer_candidates(organization.pk, str(request.GET.get("q", ""))[:100], offset=offset, limit=limit)
+    return JsonResponse({"results": rows, "has_more": has_more})

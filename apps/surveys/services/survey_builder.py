@@ -200,6 +200,10 @@ def update_settings(survey, values: dict, *, by_user=None, request=None) -> Surv
             notify_if_due(survey)  # açılış bu günə çəkilibsə — bildiriş (bir dəfə)
         # Məxfi açar audit jurnalına YAZILMIR (sahib 2026-12-03: «başqa kimsə bilməsin»).
         public_changes = {key: value for key, value in changes.items() if key != "confidential"}
+        if "results_viewers" in public_changes:
+            from .survey_access import viewers_summary
+
+            public_changes["results_viewers"] = viewers_summary(survey.organization_id, changes["results_viewers"])
         if public_changes:
             audit(survey, by_user=by_user, action="update", changes=public_changes, request=request)
     return survey
@@ -258,6 +262,13 @@ def _generic_values(survey, values, *, draft, answered) -> dict:
         if k != survey.min_group_size and survey.results_published_at:
             raise BuilderError(pgettext(_CTX, "Nəticələr dərc olunandan sonra k-həddi dəyişmir."))
         new["min_group_size"] = k
+    if "results_viewers" in values:
+        # Sahib 2026-12-05: «Nəticələri görə bilənlər» — istənilən vəziyyətdə dəyişir (view icazəni yoxlayır).
+        from .survey_access import clean_viewers, normalize_viewers
+
+        viewers = clean_viewers(survey.organization_id, values["results_viewers"])
+        if viewers != normalize_viewers(survey.results_viewers):
+            new["results_viewers"] = viewers
     return new
 
 

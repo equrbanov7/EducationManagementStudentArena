@@ -4,7 +4,7 @@ Kartlar sadə linkdir; «Bu dəfə keç» / «Sonra doldur» düymələri qapın
 2026-12-02 (sahib): «Doldur» formanı YENİ TABDA açır; kabinet tabına qayıdanda bölmə (gözləyən sayı +
 yan menyu nişanı) `inbox.js` ilə səssiz yenilənir. Stil/skript xarici faylda.{% endcomment %}
 <link rel="stylesheet" href="{% static 'surveys/css/survey_cabinet.css' %}?v=20260930-1">
-<link rel="stylesheet" href="{% static 'surveys/css/inbox.css' %}?v=20261202-1">
+<link rel="stylesheet" href="{% static 'surveys/css/inbox.css' %}?v=20261205-1">
 <script src="{% static 'surveys/js/inbox.js' %}?v=20261202-1"></script>
 {% survey_inbox_panel as ip %}
 <div class="svc svi">
@@ -26,6 +26,11 @@ yan menyu nişanı) `inbox.js` ilə səssiz yenilənir. Stil/skript xarici fayld
             <p class="ems-state__body">{% trans "Səhifəni yeniləyin; problem qalırsa İKT dəstəyinə müraciət edin." context "surveys.inbox" %}</p>
         </div>
     </div>
+    {% elif ip.result_view %}
+    {% comment %}Sahib 2026-12-05: nəticəsini görə bildiyiniz bitmiş sorğu (yaradan / ayarlarda icazə verilən) —
+    «Sorğu nəticələri» ilə eyni yalnız-oxu görünüş (``?sv_result=<id>``).{% endcomment %}
+    <link rel="stylesheet" href="{% static 'surveys/css/results.css' %}?v=20261202-done">
+    {% include "surveys/results/_survey_result.html" with rp=ip.result_view %}
     {% else %}
     <header class="svi-head">
         <p class="svc-intro">{% trans "Universitetin sizə ünvanladığı sorğular. Məcburi sorğular doldurulmayınca kabinet bağlana bilər; anonim sorğularda cavabınız adınızla saxlanılmır." context "surveys.inbox" %}</p>
@@ -104,6 +109,17 @@ yan menyu nişanı) `inbox.js` ilə səssiz yenilənir. Stil/skript xarici fayld
         <ul class="svi-list">
             {% for item in ip.closed %}
             <li class="svi-row svi-row--closed"><i class="fas fa-lock svi-row__icon" aria-hidden="true"></i> <span class="svi-row__title">{{ item.survey.title }}</span> <span class="svi-row__meta">{% trans "doldurulmayıb" context "surveys.inbox" %}{% if item.survey.closes_on %} · {{ item.survey.closes_on|date:"d.m.Y" }}{% endif %}</span></li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    {% if ip.result_links %}
+    <section class="svi-group" aria-labelledby="svi-results-title" data-svi-result-links>
+        <h2 id="svi-results-title" class="svi-group__title">{% trans "Nəticələrinə baxa bildiyiniz sorğular" context "surveys.inbox" %}</h2>
+        <ul class="svi-list">
+            {% for item in ip.result_links %}
+            <li class="svi-row"><i class="fas fa-square-poll-horizontal svi-row__icon" aria-hidden="true"></i> <a class="svi-row__title svi-row__link" href="{{ item.url }}">{{ item.title }}</a>{% if item.closes_on %} <span class="svi-row__meta">{% blocktrans trimmed with date=item.closes_on|date:"d.m.Y" context "surveys.inbox" %}bağlanıb: {{ date }}{% endblocktrans %}</span>{% endif %}</li>
             {% endfor %}
         </ul>
     </section>

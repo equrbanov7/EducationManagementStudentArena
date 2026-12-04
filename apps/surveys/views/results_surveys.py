@@ -6,9 +6,15 @@ nəticəyə baxmaq icazəsi (``can_view_results``) olan hər kəs bitmiş sorğu
 görür. Qaydalar qurucudakı ilə eynidir (``visible_results_state`` + ``question_results``):
 
 * bitməmiş sorğu → yalnız RİM rəhbəri (canlı), digərlərinə ``locked``;
-* anonim sorğu → k-həddi, yalnız faiz; şəxsli sorğuda respondent siyahısı və şəxsli cavab YALNIZ idarəçiyə;
-* CSV / XLSX ixracı — ixrac view-unun öz qaydası (idarəçi və ya təşkilat miqyaslı nəticə icazəsi);
+* anonim sorğu → k-həddi, yalnız faiz; şəxsli sorğuda respondent siyahısı və şəxsli cavab YALNIZ tam baxıcıya
+  (yaradan / RİM rəhbəri — ``survey_access.is_full_viewer``);
+* CSV / XLSX ixracı — ekranla eyni qayda (``survey_access.can_view_survey_results``);
 * struktur filtrləri (fakültə / ixtisas / kurs / respondent) və bölgü — ``?sv_*`` (sahib 2026-12-03).
+
+Sahib 2026-12-05: «nəticələri sorğunu quran şəxs və RİM rəhbəri görsün … ayarlarda seçilmiş şöbə və ya şəxs».
+Siyahı və görünüş artıq ``survey.results.view`` açarına yox, HƏR SORĞUNUN öz qaydasına baxır
+(``services/survey_access.py``): açar yalnız bölməyə girişdir. Açarı olmayan icazəli şəxs eyni görünüşü
+«Sorğular» bölməsində açır (``?section=surveys-inbox&sv_result=<id>``).
 """
 
 from __future__ import annotations
@@ -22,27 +28,21 @@ from ..models import Survey
 PARAM = "er_survey"
 
 
-def can_see(request, organization) -> bool:
+def finished_survey_links(request, organization, base_url, section="evaluation-results", param=PARAM) -> list:
+    """Bitmiş ümumi sorğulardan istifadəçinin nəticəsini görə bildikləri (yaradan / RİM rəhbəri / icazəli)."""
     user = getattr(request, "user", None)
     if organization is None or user is None:
-        return False
-    return public.can_view_results(user, organization, request=request) or public.can_view_live_results(
-        user, organization, request=request
-    )
-
-
-def finished_survey_links(request, organization, base_url) -> list:
-    if not can_see(request, organization):
         return []
+    from ..services.survey_access import viewable_surveys
     from ..services.survey_results import finished_general_surveys
 
     return [
         {
             "title": survey.title,
             "closes_on": survey.closes_on,
-            "url": f"{base_url}?section=evaluation-results&{PARAM}={survey.pk}",
+            "url": f"{base_url}?section={section}&{param}={survey.pk}",
         }
-        for survey in finished_general_surveys(organization)
+        for survey in viewable_surveys(finished_general_surveys(organization), user, request=request)
     ]
 
 
@@ -55,30 +55,34 @@ def _survey(organization, raw):
         Survey.objects.filter(organization=organization, pk=pk)
         .exclude(status=SurveyStatus.DRAFT)
         .exclude(kind=SurveyKind.TEACHER_EVALUATION)
-        .select_related("template", "organization")
+        .select_related("template", "organization", "created_by")
         .first()
     )
 
 
-def survey_result_context(request, organization, base_url) -> dict | None:
-    """``?er_survey=<id>`` — icazə və sorğu varsa ``state="survey"`` konteksti, əks halda ``None``."""
-    raw = request.GET.get(PARAM) if request is not None else None
-    if not raw or not can_see(request, organization):
+def survey_result_context(request, organization, base_url, section="evaluation-results", param=PARAM) -> dict | None:
+    """``?er_survey=<id>`` (və ya ``sv_result``) — sorğu var və istifadəçi onun nəticəsini görə bilirsə
+    ``state="survey"`` konteksti, əks halda ``None`` (görünüş siyahıya düşür)."""
+    raw = request.GET.get(param) if request is not None else None
+    if not raw or organization is None:
         return None
     survey = _survey(organization, raw)
     if survey is None:
         return None
     from ..services.builder_panels import results_context
+    from ..services.survey_access import can_view_survey_results
 
     user = request.user
+    # Bitməmiş sorğunun canlı nəticəsi (RİM rəhbəri) ayrıca yoxlanır — ``visible_results_state``.
+    if not can_view_survey_results(survey, user, request=request):
+        return None
     manage = public.can_manage_campaigns(user, organization, request=request)
-    res = results_context(request, survey, manage, section="evaluation-results")
-    if not (manage or public.results_scope(user, organization, request=request).is_org_wide):
-        res["export_url"] = res["xlsx_summary_url"] = res["xlsx_detail_url"] = ""
+    res = results_context(request, survey, manage, section=section)
     return {
         "state": "survey",
         "bp": {"survey": survey},
         "res": res,
         "survey": survey,
-        "back_url": f"{base_url}?section=evaluation-results",
+        "back_url": f"{base_url}?section={section}",
+        "section": section,
     }

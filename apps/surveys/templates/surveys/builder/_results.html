@@ -1,5 +1,6 @@
 {% load i18n %}
-{% comment %}«Nəticələr» tab-ı. Sahib 2026-12-02: bitməmiş sorğunun nəticəsi (canlı) YALNIZ RİM rəhbərinə — digərlərinə
+{% comment %}«Nəticələr» tab-ı. Sahib 2026-12-05: nəticəni yalnız yaradan, RİM rəhbəri və ayarlarda icazə verilənlər görür —
+digər idarəçiyə ``denied`` (yalnız iştirak). Sahib 2026-12-02: bitməmiş sorğunun nəticəsi (canlı) YALNIZ RİM rəhbərinə — digərlərinə
 ``locked`` (iştirak + qıfıl qeydi). Anonim sorğu: bağlanana qədər iştirak + (≥ canlı hədd cavabda) YALNIZ ümumi canlı nəticə, sonra
 k-qaydası ilə paylanmalar (yalnız faiz), açıq cavablar təsadüfi sırada. Şəxsli sorğu: canlı nəticə,
 respondentlər yalnız idarəçiyə. Zolaqlar `<progress>` elementidir (inline style yoxdur — CSP).
@@ -49,6 +50,14 @@ iştirak ixtisas / kurs üzrə və Excel ixracı («Ümumi» / «Ətraflı»). C
         <p class="svc-note">{% trans "Bitməmiş sorğunun nəticəsini yalnız RİM rəhbəri görür. İndi yalnız iştirak göstərilir." context "surveys.builder" %}</p>
     </div>
 </div>
+{% elif res.state == "denied" %}
+<div class="svb-notice" role="note" data-svb-results-denied>
+    <i class="fas fa-user-lock" aria-hidden="true"></i>
+    <div class="svb-notice__body">
+        <p>{% trans "Bu sorğunun nəticələrinə baxmaq icazəniz yoxdur." context "surveys.builder" %}</p>
+        <p class="svc-note">{% trans "Nəticələri sorğunu yaradan, RİM rəhbəri və sorğunun ayarlarında «Nəticələri görə bilənlər» siyahısına əlavə olunanlar görür. İndi yalnız iştirak göstərilir." context "surveys.builder" %}</p>
+    </div>
+</div>
 {% elif res.state == "live" and res.results.suppressed %}
 <div class="svb-notice" role="note">
     <i class="fas fa-hourglass-half" aria-hidden="true"></i>
@@ -89,7 +98,7 @@ iştirak ixtisas / kurs üzrə və Excel ixracı («Ümumi» / «Ətraflı»). C
 
 {% if res.respondents %}
 <section class="svb-card" aria-labelledby="svb-resp-title">
-    <h3 id="svb-resp-title" class="svb-card__title">{% trans "Respondentlər (yalnız idarəçi görür)" context "surveys.builder" %}</h3>
+    <h3 id="svb-resp-title" class="svb-card__title">{% trans "Respondentlər (yalnız sorğunu yaradan və RİM rəhbəri görür)" context "surveys.builder" %}</h3>
     <div class="svb-tablewrap">
         <table class="svb-table">
             <thead><tr><th scope="col">{% trans "Ad" context "surveys.builder" %}</th><th scope="col">{% trans "İstifadəçi adı" context "surveys.builder" %}</th><th scope="col">{% trans "Vaxt" context "surveys.builder" %}</th></tr></thead>

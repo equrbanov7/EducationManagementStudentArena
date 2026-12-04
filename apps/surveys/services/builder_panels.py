@@ -33,6 +33,17 @@ from .access import can_manage_campaigns
 from .analytics_guard import count_bucket
 from .audience import normalize_filter, unit_choices
 from .questions import allowed_kinds, is_locked
+from .survey_access import (
+    can_edit_viewers,
+    is_full_viewer,
+    is_granted_viewer,
+    may_view_any,
+    normalize_viewers,
+    person_label,
+    viewer_people,
+    viewer_unit_choices,
+    viewers_summary,
+)
 from .survey_breakdown import breakdown_context, parse_filters
 from .survey_builder import GENERIC_SURVEY_KINDS, default_close_date
 from .survey_identity import daily_participation, owner_panel
@@ -217,14 +228,43 @@ def _settings_context(request, survey) -> dict:
         "suggested_close": default_close_date(today),
         "identity_owner": is_identity_owner(getattr(request, "user", None), request),
         "today": today,
+        "viewers": _viewers_context(request, survey) if not survey.is_teacher_evaluation else None,
     }
+
+
+def _viewers_context(request, survey) -> dict:
+    """Sahib 2026-12-05: «Nəticələri görə bilənlər» — yaradan / RİM rəhbəri redaktə edir, digərləri yalnız oxuyur."""
+    viewers = normalize_viewers(survey.results_viewers)
+    editable = can_edit_viewers(survey, getattr(request, "user", None), request=request)
+    people = viewer_people(survey.organization_id, viewers["users"])
+    creator = survey.created_by
+    data = {
+        "editable": editable,
+        "creator": person_label(creator) if creator is not None else "",
+        "people": people,
+        "selected_units": len(viewers["units"]),
+    }
+    if editable:
+        data["units"] = [
+            {**unit, "checked": unit["id"] in viewers["units"]} for unit in viewer_unit_choices(survey.organization)
+        ]
+        data["candidates_url"] = reverse("surveys:builder_viewer_candidates", args=[survey.pk])
+    else:
+        data["summary"] = viewers_summary(survey.organization_id, viewers)
+    return data
 
 
 def _results_context(request, survey, manage, section="surveys-builder") -> dict:
     if survey.is_teacher_evaluation:
         return {"teacher": True, "results_url": reverse("accounts:profile") + "?section=evaluation-results"}
+    user = getattr(request, "user", None)
     # Sahib 2026-12-02: bitməmiş sorğunun nəticəsi yalnız RİM rəhbərinə (``visible_results_state``).
-    state = visible_results_state(survey, getattr(request, "user", None), request=request)
+    state = visible_results_state(survey, user, request=request)
+    # Sahib 2026-12-05: nəticəni yalnız yaradan, RİM rəhbəri və ayarlarda icazə verilənlər görür; digər
+    # idarəçiyə yalnız iştirak (``denied``). Respondent adları (şəxsli sorğu) yalnız tam baxıcıya.
+    full = is_full_viewer(survey, user, request=request)
+    if state in ("ready", "live") and not (full or is_granted_viewer(survey, user, request=request)):
+        state = "denied"
     data = {"teacher": False, "state": state, "participation": participation(survey) if state != "draft" else None}
     if state != "draft":
         # Sahib 2026-12-03: iştirak ixtisas / kurs üzrə — qəbzdən, bütün respondentlər üçün.
@@ -238,8 +278,9 @@ def _results_context(request, survey, manage, section="surveys-builder") -> dict
     if state == "ready":
         # Sahib 2026-12-03: struktur filtrləri + ixtisas / kurs bölgüsü (k-həddi ilə) + XLSX ixracı.
         filters = parse_filters(getattr(request, "GET", {}))
-        data["results"] = question_results(survey, with_identity=manage and not survey.anonymous, filters=filters)
-        data["respondents"] = respondents(survey) if manage and not survey.anonymous else []
+        identity = full and not survey.anonymous
+        data["results"] = question_results(survey, with_identity=identity, filters=filters)
+        data["respondents"] = respondents(survey) if identity else []
         data["export_url"] = reverse("surveys:builder_export", args=[survey.pk])
         data["breakdown"] = breakdown_context(
             survey, data["results"], filters, section=section, base_url=reverse("accounts:profile")
@@ -300,7 +341,7 @@ def builder_panel(context) -> dict:
         try:
             survey = (
                 Survey.objects.filter(organization=organization, pk=uuid.UUID(raw))
-                .select_related("template", "organization")
+                .select_related("template", "organization", "created_by")
                 .first()
             )
         except (TypeError, ValueError):
@@ -319,8 +360,28 @@ def inbox_panel(context) -> dict:
     if organization is None:
         return {"available": False}
     inbox = build_inbox(request)
-    return {
+    data = {
         "available": True,
         **inbox,
         "count": len(inbox["pending"]) + (1 if inbox["campaign"] and inbox["campaign"]["pending"] else 0),
     }
+    data.update(_inbox_results(context, request, organization))
+    return data
+
+
+INBOX_RESULT_PARAM = "sv_result"
+
+
+def _inbox_results(context, request, organization) -> dict:
+    """Sahib 2026-12-05: nəticəsini görə bildiyiniz bitmiş sorğular (yaradan / ayarlarda icazə verilən) —
+    «Sorğu nəticələri» açarı olmayan şəxs də nəticəni burada açır (``?sv_result=<id>``, eyni qaydalar)."""
+    if getattr(request, "is_view_as", False) or not may_view_any(getattr(request, "user", None), request):
+        return {"result_links": [], "result_view": None}
+    from ..views.results_surveys import finished_survey_links, survey_result_context
+
+    base_url = context.get("profile_base_url") or reverse("accounts:profile")
+    view = survey_result_context(request, organization, base_url, section="surveys-inbox", param=INBOX_RESULT_PARAM)
+    if view is not None:
+        return {"result_links": [], "result_view": view}
+    links = finished_survey_links(request, organization, base_url, section="surveys-inbox", param=INBOX_RESULT_PARAM)
+    return {"result_links": links, "result_view": None}

@@ -42,6 +42,9 @@ urlpatterns = [
     path("qurucu/<uuid:survey_id>/ayarlar/", builder.update, name="builder_update"),
     path("qurucu/<uuid:survey_id>/emel/", builder.action, name="builder_action"),
     path("qurucu/<uuid:survey_id>/suallar/", builder.questions, name="builder_questions"),
+    path(
+        "qurucu/<uuid:survey_id>/neticeye-baxanlar/", builder.viewer_candidates_view, name="builder_viewer_candidates"
+    ),
     path("qurucu/<uuid:survey_id>/ixrac.csv", survey_export.export_csv, name="builder_export"),
     # Sahib 2026-12-03: XLSX — «Ümumi» / «Ətraflı» (ixtisas / kurs bölgüsü), cari ``sv_*`` filtrləri ilə.
     path("qurucu/<uuid:survey_id>/ixrac.xlsx", survey_xlsx.export_xlsx, name="builder_export_xlsx"),
