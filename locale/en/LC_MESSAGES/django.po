@@ -125891,6 +125891,38 @@ msgctxt "surveys.respond"
 msgid "ən yüksək"
 msgstr "highest"
 
+msgctxt "surveys.builder"
+msgid "Dəyişikliklər yadda saxlanmayıb"
+msgstr "Changes are not saved"
+
+msgctxt "surveys.builder"
+msgid "Son dəyişiklikləriniz yadda saxlanılıb. Sorğu dərc olunsun? Açılış günü auditoriyaya bildiriş gedəcək; dərcdən sonra anonimlik və auditoriya dəyişmir."
+msgstr "Your latest changes are saved. Publish the survey? The audience will be notified on the opening day; anonymity and audience cannot be changed after publishing."
+
+msgctxt "surveys.builder"
+msgid "Yadda saxlamağa keç"
+msgstr "Go to Save"
+
+msgctxt "surveys.builder"
+msgid "Yadda saxlanmamış dəyişiklikləriniz var. Əvvəl «Yadda saxla» düyməsini basın — sonra dərc edin (və ya digər əməli edin), əks halda son dəyişikliklər itəcək."
+msgstr "You have unsaved changes. Press “Save” first, then publish (or take the other action); otherwise your latest changes will be lost."
+
+msgctxt "surveys.respond"
+msgid "Qurucuya qayıt"
+msgstr "Back to the builder"
+
+msgctxt "surveys.respond"
+msgid "forma tələbəyə belə görünəcək. Seçimləri sınaya bilərsiniz, amma cavab göndərilmir və heç nə yadda saxlanmır."
+msgstr "this is how students will see the form. You can try the options, but nothing is submitted or saved."
+
+msgctxt "surveys.respond"
+msgid "Önbaxış"
+msgstr "Preview"
+
+msgctxt "surveys.respond"
+msgid "Önbaxışda cavab göndərilmir"
+msgstr "Answers are not submitted in preview"
+
 msgctxt "labs.science_room"
 msgid "İT"
 msgstr "IT"

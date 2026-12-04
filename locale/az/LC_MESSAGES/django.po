@@ -125154,6 +125154,38 @@ msgctxt "surveys.respond"
 msgid "ən yüksək"
 msgstr "ən yüksək"
 
+msgctxt "surveys.builder"
+msgid "Dəyişikliklər yadda saxlanmayıb"
+msgstr "Dəyişikliklər yadda saxlanmayıb"
+
+msgctxt "surveys.builder"
+msgid "Son dəyişiklikləriniz yadda saxlanılıb. Sorğu dərc olunsun? Açılış günü auditoriyaya bildiriş gedəcək; dərcdən sonra anonimlik və auditoriya dəyişmir."
+msgstr "Son dəyişiklikləriniz yadda saxlanılıb. Sorğu dərc olunsun? Açılış günü auditoriyaya bildiriş gedəcək; dərcdən sonra anonimlik və auditoriya dəyişmir."
+
+msgctxt "surveys.builder"
+msgid "Yadda saxlamağa keç"
+msgstr "Yadda saxlamağa keç"
+
+msgctxt "surveys.builder"
+msgid "Yadda saxlanmamış dəyişiklikləriniz var. Əvvəl «Yadda saxla» düyməsini basın — sonra dərc edin (və ya digər əməli edin), əks halda son dəyişikliklər itəcək."
+msgstr "Yadda saxlanmamış dəyişiklikləriniz var. Əvvəl «Yadda saxla» düyməsini basın — sonra dərc edin (və ya digər əməli edin), əks halda son dəyişikliklər itəcək."
+
+msgctxt "surveys.respond"
+msgid "Qurucuya qayıt"
+msgstr "Qurucuya qayıt"
+
+msgctxt "surveys.respond"
+msgid "forma tələbəyə belə görünəcək. Seçimləri sınaya bilərsiniz, amma cavab göndərilmir və heç nə yadda saxlanmır."
+msgstr "forma tələbəyə belə görünəcək. Seçimləri sınaya bilərsiniz, amma cavab göndərilmir və heç nə yadda saxlanmır."
+
+msgctxt "surveys.respond"
+msgid "Önbaxış"
+msgstr "Önbaxış"
+
+msgctxt "surveys.respond"
+msgid "Önbaxışda cavab göndərilmir"
+msgstr "Önbaxışda cavab göndərilmir"
+
 msgctxt "labs.science_room"
 msgid "İT"
 msgstr "İT"

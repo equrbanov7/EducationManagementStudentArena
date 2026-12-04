@@ -126099,6 +126099,38 @@ msgctxt "surveys.respond"
 msgid "ən yüksək"
 msgstr "наивысшая"
 
+msgctxt "surveys.builder"
+msgid "Dəyişikliklər yadda saxlanmayıb"
+msgstr "Изменения не сохранены"
+
+msgctxt "surveys.builder"
+msgid "Son dəyişiklikləriniz yadda saxlanılıb. Sorğu dərc olunsun? Açılış günü auditoriyaya bildiriş gedəcək; dərcdən sonra anonimlik və auditoriya dəyişmir."
+msgstr "Последние изменения сохранены. Опубликовать опрос? В день открытия аудитория получит уведомление; после публикации анонимность и аудитория не меняются."
+
+msgctxt "surveys.builder"
+msgid "Yadda saxlamağa keç"
+msgstr "Перейти к сохранению"
+
+msgctxt "surveys.builder"
+msgid "Yadda saxlanmamış dəyişiklikləriniz var. Əvvəl «Yadda saxla» düyməsini basın — sonra dərc edin (və ya digər əməli edin), əks halda son dəyişikliklər itəcək."
+msgstr "У вас есть несохранённые изменения. Сначала нажмите «Сохранить», затем опубликуйте (или выполните другое действие), иначе последние изменения будут потеряны."
+
+msgctxt "surveys.respond"
+msgid "Qurucuya qayıt"
+msgstr "Вернуться в конструктор"
+
+msgctxt "surveys.respond"
+msgid "forma tələbəyə belə görünəcək. Seçimləri sınaya bilərsiniz, amma cavab göndərilmir və heç nə yadda saxlanmır."
+msgstr "так форму увидят студенты. Можно попробовать варианты, но ответ не отправляется и ничего не сохраняется."
+
+msgctxt "surveys.respond"
+msgid "Önbaxış"
+msgstr "Предпросмотр"
+
+msgctxt "surveys.respond"
+msgid "Önbaxışda cavab göndərilmir"
+msgstr "В предпросмотре ответ не отправляется"
+
 msgctxt "labs.science_room"
 msgid "İT"
 msgstr "ИТ"

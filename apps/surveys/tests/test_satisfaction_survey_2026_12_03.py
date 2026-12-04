@@ -248,3 +248,36 @@ class SeedCommandTest(SatisfactionWorld):
         self.assertEqual(kinds.count(QuestionKind.MATRIX), 12)
         self.assertEqual(len(kinds), 16)
         self.assertIn("artıq var", out.getvalue())
+
+
+class PreviewAndUnsavedTest(SatisfactionWorld):
+    """Sahib 2026-12-04: idarəçi formanı tələbə kimi görür (qaralama da); dərc əvvəli saxlanmamış dəyişiklik qoruyucusu."""
+
+    def test_manager_previews_draft_without_side_effects(self):
+        survey = self.draft()
+        url = reverse("surveys:preview", args=[survey.pk])
+        page = self.page(self.qc, url)
+        self.assertEqual(page.status_code, 200)
+        content = page.content.decode()
+        self.assertIn("data-svr-preview", content)
+        self.assertIn("data-svr-matrix", content)
+        self.assertIn('data-storage-key=""', content)
+        self.assertIn('data-draft-url=""', content)
+        response = client_for(self.w["org"], self.qc).post(url, matrix_payload(survey))
+        self.assertEqual(response.status_code, 405)
+        with bypass_rls():
+            self.assertFalse(SurveyParticipation.objects.filter(survey=survey).exists())
+
+    def test_preview_is_manager_only(self):
+        survey = self.draft()
+        url = reverse("surveys:preview", args=[survey.pk])
+        self.assertEqual(self.page(self.w["students"][0], url).status_code, 404)
+        self.assertEqual(self.page(self.chair, url).status_code, 404)
+
+    def test_editor_links_preview_and_loads_guard(self):
+        survey = self.draft()
+        content = self.page(self.qc, PROFILE + f"?section=surveys-builder&survey={survey.pk}").content.decode()
+        self.assertIn(reverse("surveys:preview", args=[survey.pk]), content)
+        self.assertIn("data-svb-unsaved=", content)
+        self.assertIn("builder_unsaved.js", content)
+        self.assertIn("data-svb-guard", content)
