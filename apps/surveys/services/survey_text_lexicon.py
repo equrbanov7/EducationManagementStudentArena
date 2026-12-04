@@ -22,38 +22,52 @@ def fold(text) -> str:
 #: («=exam» — «example» imtahan deyil).
 CONCEPTS = (
     ("internet", "İnternet / Wi-Fi", ("internet", "wifi", "wi-fi", "vayfay", "sebeke", "интернет", "вайфай")),
-    ("food", "Yeməkxana / bufet", ("yemek", "bufet", "kafe", "kafeter", "qida", "nahar", "menyu", "столов", "еда")),
+    (
+        "food",
+        "Yeməkxana / bufet",
+        ("yemek", "bufet", "kafe", "kafeter", "qida", "menyu", "yemekxan", "столов", "еда", "буфет"),
+    ),
+    ("smoking", "Siqaret çəkilməsi", ("siqaret", "papiros", "tustu", "сигарет", "курен", "курят")),
     ("library", "Kitabxana", ("kitabxan", "library", "библиот")),
-    ("teachers", "Müəllimlər", ("muellim", "pedaqoq", "professor", "dosent", "teacher", "преподав", "учител")),
-    ("lessons", "Dərslər / tədris", ("ders", "muhazir", "seminar", "tedris", "lesson", "лекци", "занят")),
-    ("subjects", "Fənlər / proqram", ("fenn", "kurikulum", "subject", "предмет")),
-    ("schedule", "Dərs cədvəli", ("cedvel", "qrafik", "расписан")),
+    (
+        "teachers",
+        "Müəllimlər",
+        ("muellim", "mellim", "muallim", "malim", "pedaqoq", "professor", "dosent", "teacher", "преподав", "учител"),
+    ),
+    ("lessons", "Mühazirə / seminar", ("muhazir", "seminar", "tedris", "lesson", "лекци", "занят")),
+    ("practical", "Praktiki dərs / təcrübə", ("praktik", "tecrube", "internship", "karyera", "практик")),
+    ("subjects", "Fənlər / ixtisas proqramı", ("fenn", "kurikulum", "ixtisas", "subject", "предмет")),
+    ("schedule", "Dərs cədvəli / saatlar", ("cedvel", "qrafik", "saat", "расписан")),
+    ("breaks", "Fasilə / nahar vaxtı", ("fasile", "tenef", "nahar", "gunorta", "перерыв")),
+    ("holidays", "Bayram / tətil günləri", ("bayram", "tetil", "каникул", "праздн")),
+    ("attendance", "Davamiyyət / qayıb", ("qayib", "davamiyy", "istirak", "пропуск")),
+    ("exams", "İmtahan / midterm", ("imtahan", "midterm", "=exam", "=exams", "examin", "sessiya", "kollokv", "экзамен")),
+    ("grades", "Qiymət / bal", ("qiymet", "=bal", "ballar", "bali", "ballari", "оценк")),
     ("cleanliness", "Təmizlik / sanitariya", ("temiz", "tualet", "sanitar", "gigiyen", "cirkli", "murdar", "туалет")),
-    ("climate", "İstilik / havalandırma", ("isitm", "istilik", "kondisioner", "kondisaner", "havalandir")),
-    ("exams", "İmtahan / qiymətləndirmə", ("imtahan", "=exam", "=exams", "examin", "sessiya", "экзамен")),
+    ("climate", "İstilik / havalandırma", ("isitm", "istilik", "kondisioner", "kondisaner", "havalandir", "soyuq")),
     ("fees", "Ödəniş / təhsil haqqı", ("odenis", "haqq", "endirim", "оплат")),
+    ("scholarship", "Təqaüd", ("teqaud", "stipend", "стипенд")),
     (
         "rooms",
         "Auditoriya / bina",
-        ("auditor", "sinif", "otaq", "bina", "korpus", "lift", "pilleken", "parta", "skamya", "stul", "lovhe"),
+        ("auditor", "sinif", "otaq", "bina", "korpus", "lift", "pilleken", "parta", "skamya", "stul", "ayna", "kreslo"),
     ),
     (
         "equipment",
-        "Kompüter / avadanlıq",
-        ("komputer", "kompyuter", "proyektor", "texnik", "avadanliq", "laborator", "компьютер"),
+        "Kompüter / laboratoriya",
+        ("komputer", "kompyuter", "proyektor", "texnik", "avadanliq", "laborator", "lovhe", "компьютер"),
     ),
-    (
-        "portal",
-        "Elektron sistem / portal",
-        ("sistem", "portal", "sayt", "platform", "elektron", "e-universitet", "lms"),
-    ),
-    ("transport", "Nəqliyyat / parkovka", ("neqliyyat", "avtobus", "parkovka", "dayanacaq", "metro")),
+    ("portal", "Elektron sistem / portal", ("sistem", "portal", "sayt", "platform", "elektron", "e-universitet", "lms")),
+    ("transport", "Nəqliyyat / parkovka", ("neqliyyat", "avtobus", "parkovka", "dayanacaq", "metro", "probka")),
     ("activities", "Tədbirlər / klublar", ("tedbir", "klub", "idman", "ekskursiya", "konfrans", "festival")),
     ("admin", "Dekanlıq / inzibati işlər", ("dekan", "inzibati", "rehberlik", "administras", "arayis", "kadr")),
-    ("scholarship", "Təqaüd", ("teqaud", "stipend", "стипенд")),
-    ("practice", "Təcrübə / karyera", ("tecrube", "praktika", "internship", "karyera", "практик")),
-    ("language", "Xarici dil", ("ingilis", "english", "англ")),
+    ("staff", "Personal / xidmət", ("personal", "xadime", "muhafiz", "isciler", "охран")),
+    ("language", "Xarici dil / tədris dili", ("ingilis", "english", "=rus", "rusca", "англ", "русск")),
 )
+
+#: Hər cavabda keçən, mövzu deyə bilməyən söz BAŞLANĞICLARI (qatlanmış): «dərs», «dərslər», «dərsdə»…
+#: Sahib 2026-12-05: «Dərslər / tədris» 70 % alıb hər şeyi udurdu — konkret mövzular itirdi.
+GENERIC_PREFIXES = ("ders", "univer", "telebe", "tehsil")
 
 #: Mövzu ola bilməyən (çox ümumi) sözlər — qatlanmış kök başlanğıcı.
 GENERIC = frozenset("""
@@ -78,6 +92,7 @@ COMPLAINT_WORDS = frozenset("""
     cetin cetindir cetinlik catismir catmir catismazliq xarab xarabdir gecikir gecikme kesilir cirkli
     soyuq soyuqdur bahali bahadir darixdirici yorucu yetersiz kifayetsiz sikayet teessuf eziyyet
     deyil deyildir deyiller yox yoxdur yoxdu yavas yavasdir qarisiq ednaqolay narahat narahatliq
+    edaletsiz edaletsizdir edaletsizlik absurd absurddur biabir hormetsiz hormetsizlik veclemirler
     bad poor slow worst problem problems terrible плохо плохой нет проблема проблемы ужасно медленно
     """.split())
 SUGGESTION_WORDS = frozenset("""
@@ -88,7 +103,7 @@ SUGGESTION_WORDS = frozenset("""
 PRAISE_WORDS = frozenset("""
     ela eladir yaxsi yaxsidir yaxsiydi mukemmel mukemmeldir gozel gozeldir super razi raziyam razidir
     memnun memnunam memnunuq tesekkur tesekkurler tesekkurlerimi sagolun sagol beyenirem beyendim
-    mohtesem qeseng xos xosdur
+    mohtesem qeseng xos xosdur maraqli maraqlidir faydali faydalidir
     good great excellent thanks thank perfect nice хорошо отлично спасибо нравится супер
     """.split())
 #: Tərifi ləğv edən növbəti söz («yaxşı deyil», «razı qalmadım»).

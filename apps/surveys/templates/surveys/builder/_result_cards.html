@@ -1,8 +1,8 @@
 {% load i18n static %}
 {% comment %}Sual kartları — «Nəticələr» tab-ında həm bağlı (tam), həm canlı ümumi (anonim, davam edən)
 rejimdə eyni şablon. ``results`` = ``question_results(...)`` nəticəsi.
-Sahib 2026-12-05: açıq sualda əvvəl avtomatik təhlil (``card.insights``), xam cavablar açılan siyahıda.{% endcomment %}
-<link rel="stylesheet" href="{% static 'surveys/css/survey_text_insights.css' %}?v=20261205-1">
+Sahib 2026-12-05: açıq sualda əvvəl bütün cavablar (öz içində sürüşən siyahı), altında avtomatik təhlil (``card.insights``).{% endcomment %}
+<link rel="stylesheet" href="{% static 'surveys/css/survey_text_insights.css' %}?v=20261205-2">
 {% for card in results.questions %}
 <article class="svb-card svb-result" aria-labelledby="svb-r-{{ forloop.counter }}">
     <header class="svb-result__head">
@@ -13,14 +13,14 @@ Sahib 2026-12-05: açıq sualda əvvəl avtomatik təhlil (``card.insights``), x
     <p class="svc-note"><i class="fas fa-user-shield" aria-hidden="true"></i> {% if results.live %}{% blocktrans trimmed with k=results.k context "surveys.builder" %}Bu sualın cavab sayı canlı nəticə həddindən ({{ k }}) azdır — gizlidir.{% endblocktrans %}{% else %}{% trans "Bu suala k-dan az cavab verilib — gizlidir." context "surveys.builder" %}{% endif %}</p>
     {% elif card.is_text %}
     {% if card.texts %}
-    {% if card.insights %}{% include "surveys/builder/_text_insights.html" with ins=card.insights %}{% endif %}
-    <details class="svti-raw"{% if not card.insights %} open{% endif %}>
+    <details class="svti-raw" open>
     <summary class="svti-raw__summary">{% trans "Bütün cavablar" context "surveys.builder" %} <span class="svc-note">({% if card.answered is not None %}{{ card.answered }}{% else %}{{ card.answered_label }}{% endif %})</span></summary>
     <ul class="svb-texts">
         {% for item in card.texts %}<li class="svb-texts__item">{{ item.text }}{% if item.who %} <span class="svb-texts__who">— {{ item.who }}</span>{% endif %}</li>{% endfor %}
     </ul>
     </details>
     {% if card.texts_more %}<p class="svc-note">{% if results.live %}{% blocktrans trimmed with n=card.texts_more context "surveys.builder" %}və daha {{ n }} cavab (sorğu bağlandıqdan sonra CSV ixracında){% endblocktrans %}{% else %}{% blocktrans trimmed with n=card.texts_more context "surveys.builder" %}və daha {{ n }} cavab (CSV ixracında){% endblocktrans %}{% endif %}</p>{% endif %}
+    {% if card.insights %}{% include "surveys/builder/_text_insights.html" with ins=card.insights %}{% endif %}
     {% else %}<p class="svc-note">{% trans "Açıq cavab yoxdur." context "surveys.builder" %}</p>{% endif %}
     {% else %}
     {% if card.avg is not None %}<p class="svb-result__kpi">{% if card.matrix %}{% trans "Ümumi orta (bütün meyarlar)" context "surveys.builder" %}{% else %}{% trans "Orta" context "surveys.builder" %}{% endif %}: <strong>{{ card.avg }}</strong>{% if card.nps %} · NPS: <strong>{{ card.nps.score }}</strong> <span class="svc-note">({% trans "tərəfdar" context "surveys.builder" %} {{ card.nps.promoters }}%, {% trans "neytral" context "surveys.builder" %} {{ card.nps.passives }}%, {% trans "tənqidçi" context "surveys.builder" %} {{ card.nps.detractors }}%)</span>{% endif %}</p>{% endif %}

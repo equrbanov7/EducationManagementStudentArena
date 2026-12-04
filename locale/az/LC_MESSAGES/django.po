@@ -125856,3 +125856,97 @@ msgstr "Əsas təklif:"
 msgctxt "surveys.builder"
 msgid "Əsas şikayət:"
 msgstr "Əsas şikayət:"
+
+msgctxt "surveys.builder"
+msgid "Əsas nəticələr"
+msgstr "Əsas nəticələr"
+
+msgctxt "surveys.builder"
+msgid "əsasən şikayət"
+msgstr "əsasən şikayət"
+
+msgctxt "surveys.builder"
+msgid "əsasən təklif"
+msgstr "əsasən təklif"
+
+msgctxt "surveys.builder"
+msgid "əsasən razılıq"
+msgstr "əsasən razılıq"
+
+msgctxt "surveys.builder"
+msgid "%%s — siyahıdan çıxar"
+msgstr "%%s — siyahıdan çıxar"
+
+msgctxt "surveys.builder"
+msgid "Ad, soyad və ya istifadəçi adı ilə axtar"
+msgstr "Ad, soyad və ya istifadəçi adı ilə axtar"
+
+msgctxt "surveys.builder"
+msgid "Başqa heç kim — vəzifəsindən asılı olmayaraq — bu sorğunun nəticəsini görmür, yalnız aşağıda seçdikləriniz."
+msgstr "Başqa heç kim — vəzifəsindən asılı olmayaraq — bu sorğunun nəticəsini görmür, yalnız aşağıda seçdikləriniz."
+
+msgctxt "surveys.builder"
+msgid "Bu siyahını yalnız sorğunu yaradan və RİM rəhbəri dəyişə bilər."
+msgstr "Bu siyahını yalnız sorğunu yaradan və RİM rəhbəri dəyişə bilər."
+
+msgctxt "surveys.builder"
+msgid "Bu sorğunun nəticələrinə baxmaq icazəniz yoxdur."
+msgstr "Bu sorğunun nəticələrinə baxmaq icazəniz yoxdur."
+
+msgctxt "surveys.builder"
+msgid "Nəticələri görə bilənlər"
+msgstr "Nəticələri görə bilənlər"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Nəticələri həmişə sorğunu yaradan (%(name)s) və RİM rəhbəri görür."
+msgstr "Nəticələri həmişə sorğunu yaradan (%(name)s) və RİM rəhbəri görür."
+
+msgctxt "surveys.builder"
+msgid "Nəticələri həmişə sorğunu yaradan və RİM rəhbəri görür."
+msgstr "Nəticələri həmişə sorğunu yaradan və RİM rəhbəri görür."
+
+msgctxt "surveys.builder"
+msgid "Nəticələri sorğunu yaradan, RİM rəhbəri və sorğunun ayarlarında «Nəticələri görə bilənlər» siyahısına əlavə olunanlar görür. İndi yalnız iştirak göstərilir."
+msgstr "Nəticələri sorğunu yaradan, RİM rəhbəri və sorğunun ayarlarında «Nəticələri görə bilənlər» siyahısına əlavə olunanlar görür. İndi yalnız iştirak göstərilir."
+
+msgctxt "surveys.builder"
+msgid "Respondentlər (yalnız sorğunu yaradan və RİM rəhbəri görür)"
+msgstr "Respondentlər (yalnız sorğunu yaradan və RİM rəhbəri görür)"
+
+msgctxt "surveys.builder"
+msgid "Uyğun əməkdaş və ya müəllim tapılmadı."
+msgstr "Uyğun əməkdaş və ya müəllim tapılmadı."
+
+msgctxt "surveys.builder"
+msgid "Yalnız aktiv əməkdaş və müəllim hesabları seçilə bilər."
+msgstr "Yalnız aktiv əməkdaş və müəllim hesabları seçilə bilər."
+
+msgctxt "surveys.builder"
+msgid "Şöbə (vahid) seçiləndə onun və alt bölmələrinin bütün əməkdaş və müəllimləri görür (tələbələr yox). Əlavə olunanlar yalnız ümumi nəticəni (faizlər, anonimlik həddi ilə) və Excel / CSV ixracını görür — cavab verənlərin adları açılmır."
+msgstr "Şöbə (vahid) seçiləndə onun və alt bölmələrinin bütün əməkdaş və müəllimləri görür (tələbələr yox). Əlavə olunanlar yalnız ümumi nəticəni (faizlər, anonimlik həddi ilə) və Excel / CSV ixracını görür — cavab verənlərin adları açılmır."
+
+msgctxt "surveys.builder"
+msgid "Şöbələr"
+msgstr "Şöbələr"
+
+msgctxt "surveys.builder"
+msgid "Şöbələr və struktur vahidləri"
+msgstr "Şöbələr və struktur vahidləri"
+
+msgctxt "surveys.builder"
+msgid "Şəxslər"
+msgstr "Şəxslər"
+
+msgctxt "surveys.inbox"
+msgid "Nəticələrinə baxa bildiyiniz sorğular"
+msgstr "Nəticələrinə baxa bildiyiniz sorğular"
+
+#, python-format
+msgctxt "surveys.inbox"
+msgid "bağlanıb: %(date)s"
+msgstr "bağlanıb: %(date)s"
+
+msgctxt "surveys.results"
+msgid "Sorğulara qayıt"
+msgstr "Sorğulara qayıt"
