@@ -7,6 +7,8 @@
 #   normalize_interim_components — Midterm dövrlərində (2026/2027-dən) cari jurnalların boş
 #       K1–K3 komponentlərini tək «Midterm» komponentinə gətirir; 2026-10-11-dən Midterm tavanını
 #       sərbəst işsiz qaydaya görə 30-a QALDIRIR (mövcud ballar qalır).
+#   send_group_course_check_20261205 — (sahib 2026-12-05) hər məktəbin dekanlığına «Qrupların kursunun
+#       dəqiqləşdirilməsi» müraciəti + Word cədvəli (göndərən RİM rəhbəri). Emalçısı olmayan məktəbə göndərmir.
 #   seed_creative_work_subjects — «Fərdi yaradıcılıq işi fənləri» (sahib 2026-12-04): sahibin 24 dizayn fənni
 #       kataloqda adla tapılıb RİM siyahısına ƏLAVƏ olunur; tapılmayan / çoxmənalı olanlar hesabatda (yazılmır).
 #   recompute_syllabus_completion — açıq sillabus versiyalarının tamamlanma faizini cari qaydaya görə
@@ -596,6 +598,7 @@ on:
           - surveys_shuffle_responses
           - surveys_seed_satisfaction
           - seed_creative_work_subjects
+          - send_group_course_check_20261205
           - superadmin_role_count
           - recompute_syllabus_completion
           - syllabus_auto_approve_pending
@@ -1292,6 +1295,11 @@ jobs:
             surveys_seed_satisfaction)
               # Sahib 2026-12-03: «Tələbə məmnuniyyəti sorğusu» QARALAMA kimi (idempotent, mövcuddursa toxunmur).
               args=(--org "$ORG")
+              ;;
+            send_group_course_check_20261205)
+              # Sahib 2026-12-05: dekanlıqlara kurs dəqiqləşdirmə müraciəti (Müraciətlər → Dekanlıq, məktəb əhatəsi).
+              # Idempotent (eyni mövzu ikinci dəfə yaranmır). Loga məktəb adları + saylar düşür (şəxsi məlumat yoxdur).
+              args=(--org "$ORG" --actor "elvin.qurbanov.2024")
               ;;
             seed_creative_work_subjects)
               # Sahib 2026-12-04: «Fərdi yaradıcılıq işi fənləri» siyahısı — sahibin fənləri kataloqda ADLA (idempotent,
