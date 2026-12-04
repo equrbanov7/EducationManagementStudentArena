@@ -109,8 +109,10 @@ class InsightsServiceTest(SimpleTestCase):
     def test_themes_tones_and_quotes(self):
         data = text_insights(sample(), salt="s")
         labels = [theme["label"] for theme in data["themes"]]
-        self.assertEqual(len(labels), 3)
-        self.assertEqual(set(labels), {"İnternet / Wi-Fi", "Yeməkxana / bufet", "Müəllimlər"})
+        # «korpusda» / «auditoriyalarda» — internet cavablarının yarısında bina da konkret mövzudur
+        # (sahib 2026-12-05: mövzular üst-üstə düşə bilər, hər biri öz payı ilə).
+        self.assertEqual(len(labels), 4)
+        self.assertEqual(set(labels), {"İnternet / Wi-Fi", "Yeməkxana / bufet", "Müəllimlər", "Auditoriya / bina"})
         by_label = {theme["label"]: theme for theme in data["themes"]}
         self.assertEqual(by_label["İnternet / Wi-Fi"]["tone"], "complaint")
         self.assertEqual(by_label["Müəllimlər"]["tone"], "praise")
@@ -158,7 +160,39 @@ class InsightsServiceTest(SimpleTestCase):
     def test_scale(self):
         rows = sample(per_theme=1200, silent=400)
         data = text_insights(rows, k=5, anonymous=True, salt="s")
-        self.assertEqual(len(data["themes"]), 3)
+        self.assertEqual(len(data["themes"]), 4)
+
+    def test_broad_word_does_not_swallow_concrete_topics(self):
+        # Sahib 2026-12-05: «Dərslər / tədris» 70 % alıb siqaret, qayıb, bufet şikayətlərini gizlədirdi.
+        rows = (
+            ["Dərslər yaxşıdır amma korpusun qarşısında siqaret çəkirlər, qadağan olunsun"] * 3
+            + ["Dərsdən sonra həyətdə siqaret tüstüsü çox narahat edir"] * 3
+            + ["Dərsdə qayıb yazılır, probkada qalanda da qayıb olur — ədalətsizdir"] * 3
+            + ["Dərsə 2 dəqiqə gecikəndə qayıb yazırlar, ədalətsizdir"] * 2
+            + ["Dərslərdən sonra bufetdə yemək bahadır"] * 4
+            + ["Dərslər maraqlıdır, təşəkkür edirəm"] * 5
+        )
+        data = text_insights(rows, salt="s")
+        labels = [theme["label"] for theme in data["themes"]]
+        self.assertIn("Siqaret çəkilməsi", labels)
+        self.assertIn("Davamiyyət / qayıb", labels)
+        self.assertIn("Yeməkxana / bufet", labels)
+        self.assertFalse([label for label in labels if fold(label).startswith("ders")])
+        by_label = {theme["label"]: theme for theme in data["themes"]}
+        self.assertEqual(by_label["Siqaret çəkilməsi"]["count_label"], "6")
+        self.assertEqual(by_label["Davamiyyət / qayıb"]["tone"], "complaint")
+
+    def test_twin_topics_merge_into_one_line(self):
+        rows = ["Korpusun qarşısında siqaret çəkirlər"] * 6 + ["Wifi zəifdir"] * 6 + ["Bufet bahadır"] * 6
+        labels = [theme["label"] for theme in text_insights(rows, salt="s")["themes"]]
+        self.assertEqual(sum("Siqaret çəkilməsi" in label for label in labels), 1)
+        self.assertIn("Auditoriya / bina · Siqaret çəkilməsi", labels)
+
+    def test_topic_in_most_answers_is_not_a_theme(self):
+        rows = [f"Müəllimlər yaxşıdır, {extra}" for extra in ("wifi zəifdir", "bufet bahadır", "siqaret çəkilir")] * 4
+        labels = [theme["label"] for theme in text_insights(rows, salt="s")["themes"]]
+        self.assertNotIn("Müəllimlər", labels)  # 100 % — heç nə demir
+        self.assertTrue({"İnternet / Wi-Fi", "Yeməkxana / bufet", "Siqaret çəkilməsi"} <= set(labels))
 
 
 def seed_texts(survey, texts):
@@ -211,4 +245,8 @@ class InsightsIntegrationTest(TestCase):
         self.assertContains(page, "survey_text_insights.css")
         self.assertContains(page, "İnternet / Wi-Fi")
         self.assertContains(page, "svti-raw")
+        self.assertContains(page, "Əsas nəticələr")
         self.assertNotContains(page, "<style")
+        html = page.content.decode()
+        # Sahib 2026-12-05: bütün cavablar yuxarıda, statistik təhlil altda.
+        self.assertLess(html.index('class="svti-raw"'), html.index("data-svti "))

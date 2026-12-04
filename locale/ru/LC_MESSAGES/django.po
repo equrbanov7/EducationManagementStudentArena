@@ -126807,3 +126807,97 @@ msgstr "Главное предложение:"
 msgctxt "surveys.builder"
 msgid "Əsas şikayət:"
 msgstr "Главная жалоба:"
+
+msgctxt "surveys.builder"
+msgid "Əsas nəticələr"
+msgstr "Основные выводы"
+
+msgctxt "surveys.builder"
+msgid "əsasən şikayət"
+msgstr "в основном жалобы"
+
+msgctxt "surveys.builder"
+msgid "əsasən təklif"
+msgstr "в основном предложения"
+
+msgctxt "surveys.builder"
+msgid "əsasən razılıq"
+msgstr "в основном удовлетворённость"
+
+msgctxt "surveys.builder"
+msgid "%%s — siyahıdan çıxar"
+msgstr "%%s — удалить из списка"
+
+msgctxt "surveys.builder"
+msgid "Ad, soyad və ya istifadəçi adı ilə axtar"
+msgstr "Поиск по имени, фамилии или логину"
+
+msgctxt "surveys.builder"
+msgid "Başqa heç kim — vəzifəsindən asılı olmayaraq — bu sorğunun nəticəsini görmür, yalnız aşağıda seçdikləriniz."
+msgstr "Никто другой — независимо от должности — не видит результаты этого опроса, только выбранные ниже."
+
+msgctxt "surveys.builder"
+msgid "Bu siyahını yalnız sorğunu yaradan və RİM rəhbəri dəyişə bilər."
+msgstr "Изменить этот список могут только автор опроса и руководитель ЦЦР."
+
+msgctxt "surveys.builder"
+msgid "Bu sorğunun nəticələrinə baxmaq icazəniz yoxdur."
+msgstr "У вас нет доступа к результатам этого опроса."
+
+msgctxt "surveys.builder"
+msgid "Nəticələri görə bilənlər"
+msgstr "Кто видит результаты"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Nəticələri həmişə sorğunu yaradan (%(name)s) və RİM rəhbəri görür."
+msgstr "Результаты всегда видят автор опроса (%(name)s) и руководитель RİM."
+
+msgctxt "surveys.builder"
+msgid "Nəticələri həmişə sorğunu yaradan və RİM rəhbəri görür."
+msgstr "Результаты всегда видят автор опроса и руководитель RİM."
+
+msgctxt "surveys.builder"
+msgid "Nəticələri sorğunu yaradan, RİM rəhbəri və sorğunun ayarlarında «Nəticələri görə bilənlər» siyahısına əlavə olunanlar görür. İndi yalnız iştirak göstərilir."
+msgstr "Результаты видят автор опроса, руководитель RİM и те, кто добавлен в список «Кто видит результаты» в настройках опроса. Сейчас показано только участие."
+
+msgctxt "surveys.builder"
+msgid "Respondentlər (yalnız sorğunu yaradan və RİM rəhbəri görür)"
+msgstr "Респонденты (видят только автор опроса и руководитель RİM)"
+
+msgctxt "surveys.builder"
+msgid "Uyğun əməkdaş və ya müəllim tapılmadı."
+msgstr "Подходящий сотрудник или преподаватель не найден."
+
+msgctxt "surveys.builder"
+msgid "Yalnız aktiv əməkdaş və müəllim hesabları seçilə bilər."
+msgstr "Можно выбрать только активные учётные записи сотрудников и преподавателей."
+
+msgctxt "surveys.builder"
+msgid "Şöbə (vahid) seçiləndə onun və alt bölmələrinin bütün əməkdaş və müəllimləri görür (tələbələr yox). Əlavə olunanlar yalnız ümumi nəticəni (faizlər, anonimlik həddi ilə) və Excel / CSV ixracını görür — cavab verənlərin adları açılmır."
+msgstr "При выборе отдела (подразделения) результаты видят все сотрудники и преподаватели его и дочерних подразделений (не студенты). Добавленные видят только общие результаты (проценты, с порогом анонимности) и выгрузку Excel / CSV — имена респондентов не раскрываются."
+
+msgctxt "surveys.builder"
+msgid "Şöbələr"
+msgstr "Отделы"
+
+msgctxt "surveys.builder"
+msgid "Şöbələr və struktur vahidləri"
+msgstr "Отделы и структурные подразделения"
+
+msgctxt "surveys.builder"
+msgid "Şəxslər"
+msgstr "Лица"
+
+msgctxt "surveys.inbox"
+msgid "Nəticələrinə baxa bildiyiniz sorğular"
+msgstr "Опросы, результаты которых вы можете смотреть"
+
+#, python-format
+msgctxt "surveys.inbox"
+msgid "bağlanıb: %(date)s"
+msgstr "закрыт: %(date)s"
+
+msgctxt "surveys.results"
+msgid "Sorğulara qayıt"
+msgstr "Вернуться к опросам"

@@ -234,6 +234,35 @@
 /* ── Xam cavablar (açılan siyahı) ── */
 .svti-raw {
     margin-top: var(--ems-sp-2, 6px);
+    margin-bottom: var(--ems-sp-3, 10px);
+}
+
+/* Sahib 2026-12-05: bütün cavablar yuxarıda — öz içində sürüşür ki, təhlil dərhal altında görünsün. */
+.svti-raw .svb-texts {
+    max-height: 28rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: var(--ems-sp-2, 6px);
+}
+
+.svti-findings {
+    margin: 0 0 var(--ems-sp-3, 10px);
+    padding-left: 1.4em;
+    display: grid;
+    gap: var(--ems-sp-2, 6px);
+    font-size: var(--ems-fs-base, 13px);
+}
+
+.svti-findings__item .svti-dot {
+    margin-right: 4px;
+}
+
+.svti-findings__quote {
+    display: block;
+    margin-top: 2px;
+    font-style: italic;
+    color: var(--ems-text-muted, #4b5563);
+    quotes: "«" "»";
 }
 
 .svti-raw__summary {
@@ -266,5 +295,10 @@
 @media print {
     .svti-raw:not([open]) {
         display: none;
+    }
+
+    .svti-raw .svb-texts {
+        max-height: none;
+        overflow: visible;
     }
 }
