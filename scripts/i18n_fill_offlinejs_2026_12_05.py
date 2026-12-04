@@ -108,7 +108,7 @@ ENTRIES = {
             "İndi yenidən cəhd et": t(
                 "Try again now", "Повторить сейчас", "Şimdi tekrar dene", "Jetzt erneut versuchen"
             ),
-            "Tamam": t("OK", "ОК", "Tamam", "OK"),
+            "Tamam": t("OK", "ОК", "Anladım", "OK"),
         },
     },
 }

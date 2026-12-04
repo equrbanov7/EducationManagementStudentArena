@@ -113222,3 +113222,96 @@ msgstr "Give %%(minutes)s minutes of extra time to the %%(count)s students takin
 msgctxt "exams.time_extension"
 msgid "İmtahanda olan bütün tələbələrə %%(minutes)s dəqiqə əlavə vaxt verilsin? Hər birinin qalan vaxtının üstünə gələcək."
 msgstr "Give %%(minutes)s minutes of extra time to all students taking the exam? It is added on top of each one's remaining time."
+msgctxt "surveys.builder"
+msgid "Əsas nəticələr"
+msgstr "Key findings"
+
+msgctxt "surveys.builder"
+msgid "əsasən şikayət"
+msgstr "mostly complaints"
+
+msgctxt "surveys.builder"
+msgid "əsasən təklif"
+msgstr "mostly suggestions"
+
+msgctxt "surveys.builder"
+msgid "əsasən razılıq"
+msgstr "mostly satisfaction"
+
+msgctxt "surveys.builder"
+msgid "%%s — siyahıdan çıxar"
+msgstr "%%s — remove from the list"
+
+msgctxt "surveys.builder"
+msgid "Ad, soyad və ya istifadəçi adı ilə axtar"
+msgstr "Search by name, surname or username"
+
+msgctxt "surveys.builder"
+msgid "Başqa heç kim — vəzifəsindən asılı olmayaraq — bu sorğunun nəticəsini görmür, yalnız aşağıda seçdikləriniz."
+msgstr "No one else — whatever their position — sees this survey's results, only those you select below."
+
+msgctxt "surveys.builder"
+msgid "Bu siyahını yalnız sorğunu yaradan və RİM rəhbəri dəyişə bilər."
+msgstr "Only the survey's creator and the head of the Digital Development Centre can change this list."
+
+msgctxt "surveys.builder"
+msgid "Bu sorğunun nəticələrinə baxmaq icazəniz yoxdur."
+msgstr "You are not allowed to view this survey's results."
+
+msgctxt "surveys.builder"
+msgid "Nəticələri görə bilənlər"
+msgstr "Who can see the results"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Nəticələri həmişə sorğunu yaradan (%(name)s) və RİM rəhbəri görür."
+msgstr "The survey's creator (%(name)s) and the head of the RİM always see the results."
+
+msgctxt "surveys.builder"
+msgid "Nəticələri həmişə sorğunu yaradan və RİM rəhbəri görür."
+msgstr "The survey's creator and the head of the RİM always see the results."
+
+msgctxt "surveys.builder"
+msgid "Nəticələri sorğunu yaradan, RİM rəhbəri və sorğunun ayarlarında «Nəticələri görə bilənlər» siyahısına əlavə olunanlar görür. İndi yalnız iştirak göstərilir."
+msgstr "The results are seen by the survey's creator, the head of the RİM and those added to «Who can see the results» in the survey settings. Only participation is shown now."
+
+msgctxt "surveys.builder"
+msgid "Respondentlər (yalnız sorğunu yaradan və RİM rəhbəri görür)"
+msgstr "Respondents (visible only to the survey's creator and the head of the RİM)"
+
+msgctxt "surveys.builder"
+msgid "Uyğun əməkdaş və ya müəllim tapılmadı."
+msgstr "No matching staff member or teacher was found."
+
+msgctxt "surveys.builder"
+msgid "Yalnız aktiv əməkdaş və müəllim hesabları seçilə bilər."
+msgstr "Only active staff and teacher accounts can be selected."
+
+msgctxt "surveys.builder"
+msgid "Şöbə (vahid) seçiləndə onun və alt bölmələrinin bütün əməkdaş və müəllimləri görür (tələbələr yox). Əlavə olunanlar yalnız ümumi nəticəni (faizlər, anonimlik həddi ilə) və Excel / CSV ixracını görür — cavab verənlərin adları açılmır."
+msgstr "When a department (unit) is selected, all staff and teachers of it and its sub-units can see the results (not students). Added people see only the overall results (percentages, with the anonymity threshold) and the Excel / CSV export — respondents' names are not revealed."
+
+msgctxt "surveys.builder"
+msgid "Şöbələr"
+msgstr "Departments"
+
+msgctxt "surveys.builder"
+msgid "Şöbələr və struktur vahidləri"
+msgstr "Departments and organisational units"
+
+msgctxt "surveys.builder"
+msgid "Şəxslər"
+msgstr "People"
+
+msgctxt "surveys.inbox"
+msgid "Nəticələrinə baxa bildiyiniz sorğular"
+msgstr "Surveys whose results you can view"
+
+#, python-format
+msgctxt "surveys.inbox"
+msgid "bağlanıb: %(date)s"
+msgstr "closed: %(date)s"
+
+msgctxt "surveys.results"
+msgid "Sorğulara qayıt"
+msgstr "Back to surveys"

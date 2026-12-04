@@ -143,7 +143,7 @@ ENTRIES = {
                 "Wird zur Restzeit jedes aktiven Studierenden addiert und erscheint sofort auf dem Bildschirm. "
                 "Wer fertig ist oder das Gesamtlimit von 120 Minuten überschreiten würde, erhält sie nicht.",
             ),
-            "Geri": t("Back", "Назад", "Geri", "Zurück"),
+            "Geri": t("Back", "Назад", "Geri dön", "Zurück"),
             "Davam et": t("Continue", "Продолжить", "Devam et", "Weiter"),
             "Təsdiq et — əlavə vaxt ver": t(
                 "Confirm — give extra time",

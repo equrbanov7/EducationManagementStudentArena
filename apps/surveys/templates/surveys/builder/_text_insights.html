@@ -1,6 +1,6 @@
 {% load i18n %}
 {% comment %}Sahib 2026-12-05: açıq sualın avtomatik təhlili — ``ins`` = ``survey_text_insights.text_insights(...)``.
-Nəticə cümlələri, ton bölgüsü (şikayət / təklif / razılıq), mövzu tezliyi qrafiki (`<progress>` — inline style yoxdur)
+Nəticə cümlələri, «Əsas nəticələr» (mövzu + pay + ton + nümunə), ton bölgüsü (şikayət / təklif / razılıq), mövzu tezliyi qrafiki (`<progress>` — inline style yoxdur)
 və hər mövzuya 2–3 nümunə. Anonim sorğuda k-dan az xana gizlidir, faizlər 5-ə yuvarlaq, saylar səbətlə.{% endcomment %}
 <section class="svti" data-svti aria-label="{% trans 'Açıq cavabların avtomatik təhlili' context 'surveys.builder' %}">
     <header class="svti__head">
@@ -16,10 +16,16 @@ və hər mövzuya 2–3 nümunə. Anonim sorğuda k-dan az xana gizlidir, faizl�
         </p>
         {% endif %}
         {% if ins.themes %}
-        <p class="svti__lead">
-            {% trans "Ən çox səslənən mövzular:" context "surveys.builder" %}
-            {% for theme in ins.themes|slice:":3" %}<strong>«{{ theme.label }}»</strong> ({% if ins.anonymous %}≈{% endif %}{{ theme.pct_label }}%){% if not forloop.last %}, {% endif %}{% endfor %}.
-        </p>
+        <h4 class="svti__title">{% trans "Əsas nəticələr" context "surveys.builder" %}</h4>
+        <ol class="svti-findings" data-svti-findings>
+            {% for theme in ins.themes|slice:":5" %}
+            <li class="svti-findings__item">
+                <span class="svti-dot svti-dot--{{ theme.tone|default:'neutral' }}" aria-hidden="true"></span>
+                <strong>{{ theme.label }}</strong> — {% if ins.anonymous %}≈{% endif %}{{ theme.pct_label }}% <span class="svc-note">({% blocktrans trimmed with n=theme.count_label context "surveys.builder" %}{{ n }} cavab{% endblocktrans %})</span>{% if theme.tone == "complaint" %}, {% trans "əsasən şikayət" context "surveys.builder" %}{% elif theme.tone == "suggestion" %}, {% trans "əsasən təklif" context "surveys.builder" %}{% elif theme.tone == "praise" %}, {% trans "əsasən razılıq" context "surveys.builder" %}{% endif %}{% if theme.terms %} · <span class="svc-note">{{ theme.terms|slice:":4"|join:", " }}</span>{% endif %}
+                {% if theme.quotes %}<q class="svti-findings__quote">{{ theme.quotes.0 }}</q>{% endif %}
+            </li>
+            {% endfor %}
+        </ol>
         {% endif %}
         {% if ins.leaders %}
         <ul class="svti__leaders">
