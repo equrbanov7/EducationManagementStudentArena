@@ -408,7 +408,20 @@ export function setupRoom(root) {
         e.preventDefault();
         action();
     });
-    cards.forEach(card => card.querySelector("[data-open]").addEventListener("click", () => open(card)));
+    // Kabinet bölməsində kart kliki təcrübəni YENİ TABDA, yan menyusuz tam pəncərəli səhifədə açır
+    // (2026-12-05, sahib: «tapşırığa klik edəndə yeni tabda, geniş açılsın»). Tam pəncərəli səhifənin özündə — yerində.
+    // Yeni tab bloklanarsa (popup qadağası) — əvvəlki kimi elə burada açılır. Avtomatik saxlama yeni tabda bərpa olunur.
+    const standalone = root.dataset.standalone === "1";
+    function openCard(card) {
+        const pageUrl = root.dataset.pageUrl;
+        if (standalone || !pageUrl) return open(card);
+        const params = new URLSearchParams({room: card.dataset.subject || "", open: card.dataset.experiment || ""});
+        const tab = window.open(`${pageUrl}?${params}`, "_blank");
+        if (!tab) return open(card);
+        try { tab.opener = null; } catch { /* noopener — köhnə tab yeni tabdan idarə olunmasın */ }
+        return null;
+    }
+    cards.forEach(card => card.querySelector("[data-open]").addEventListener("click", () => openCard(card)));
     $("[data-back]").addEventListener("click", back);
     playBtn.addEventListener("click", () => setPaused(!time.paused));
     $("[data-speed]").addEventListener("click", e => {

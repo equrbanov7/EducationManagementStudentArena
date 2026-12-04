@@ -158,7 +158,7 @@ class LiveAggregateResultsTest(TestCase):
         self.assertContains(page, "qrup və auditoriya üzrə bölgü")
         export_url = reverse("surveys:builder_export", args=[survey.pk])
         self.assertNotContains(page, export_url)
-        self.assertNotContains(page, "Respondentlər (yalnız idarəçi görür)")
+        self.assertNotContains(page, "svb-resp-title")
         export = client_for(self.w["org"], self.rim).get(export_url)
         self.assertEqual(export.status_code, 409)
         with bypass_rls():

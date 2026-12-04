@@ -125753,3 +125753,106 @@ msgstr ""
 msgctxt "registrar.creative_work"
 msgid "Yazılıb: %(n)s / %(total)s"
 msgstr "Yazılıb: %(n)s / %(total)s"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "%(n)s cavab açar sözlərə görə qruplaşdırılıb — təxmini nəticədir, dəqiqləşdirmək üçün cavabların özünə baxın."
+msgstr "%(n)s cavab açar sözlərə görə qruplaşdırılıb — təxmini nəticədir, dəqiqləşdirmək üçün cavabların özünə baxın."
+
+msgctxt "surveys.builder"
+msgid "Avtomatik təhlil"
+msgstr "Avtomatik təhlil"
+
+msgctxt "surveys.builder"
+msgid "Açıq cavabların avtomatik təhlili"
+msgstr "Açıq cavabların avtomatik təhlili"
+
+msgctxt "surveys.builder"
+msgid "Bir cavab həm şikayət, həm təklif ola bilər — faizlər üst-üstə düşə bilər."
+msgstr "Bir cavab həm şikayət, həm təklif ola bilər — faizlər üst-üstə düşə bilər."
+
+msgctxt "surveys.builder"
+msgid "Bütün cavablar"
+msgstr "Bütün cavablar"
+
+msgctxt "surveys.builder"
+msgid "Cavablar:"
+msgstr "Cavablar:"
+
+msgctxt "surveys.builder"
+msgid "Cavabın növü"
+msgstr "Cavabın növü"
+
+msgctxt "surveys.builder"
+msgid "Fikir bildirməyib"
+msgstr "Fikir bildirməyib"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Heç bir ümumi mövzuya düşməyən tək-tək fikirlər: %(pct)s%%."
+msgstr "Heç bir ümumi mövzuya düşməyən tək-tək fikirlər: %(pct)s%%."
+
+msgctxt "surveys.builder"
+msgid "Mövzular (tezlik)"
+msgstr "Mövzular (tezlik)"
+
+msgctxt "surveys.builder"
+msgid "Neytral / digər"
+msgstr "Neytral / digər"
+
+msgctxt "surveys.builder"
+msgid "Razılıq / tərif"
+msgstr "Razılıq / tərif"
+
+msgctxt "surveys.builder"
+msgid "Təklif"
+msgstr "Təklif"
+
+msgctxt "surveys.builder"
+msgid "Təkrarlanan mövzu tapılmadı — cavablar çox müxtəlifdir."
+msgstr "Təkrarlanan mövzu tapılmadı — cavablar çox müxtəlifdir."
+
+msgctxt "surveys.builder"
+msgid "fikir bildirməyib («yoxdur», «heç nə»)"
+msgstr "fikir bildirməyib («yoxdur», «heç nə»)"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "k-dan az cavablı mövzular gizlədilib: %(n)s."
+msgstr "k-dan az cavablı mövzular gizlədilib: %(n)s."
+
+msgctxt "surveys.builder"
+msgid "k-dan az — gizlidir"
+msgstr "k-dan az — gizlidir"
+
+msgctxt "surveys.builder"
+msgid "razılıq"
+msgstr "razılıq"
+
+msgctxt "surveys.builder"
+msgid "təklif"
+msgstr "təklif"
+
+msgctxt "surveys.builder"
+msgid "Şikayət"
+msgstr "Şikayət"
+
+msgctxt "surveys.builder"
+msgid "şikayət"
+msgstr "şikayət"
+
+msgctxt "surveys.builder"
+msgid "Ən çox bəyənilən:"
+msgstr "Ən çox bəyənilən:"
+
+msgctxt "surveys.builder"
+msgid "Ən çox səslənən mövzular:"
+msgstr "Ən çox səslənən mövzular:"
+
+msgctxt "surveys.builder"
+msgid "Əsas təklif:"
+msgstr "Əsas təklif:"
+
+msgctxt "surveys.builder"
+msgid "Əsas şikayət:"
+msgstr "Əsas şikayət:"

@@ -14,7 +14,9 @@ export function createDialogs(root) {
         const done = new Promise(resolve => { settle = resolve; });
         const prev = document.activeElement;
         const box = h("div", {class: ["itl-modal", wide && "is-wide", cls], role: "dialog", "aria-modal": "true", "aria-label": title || "Dialoq"});
-        const overlay = h("div", {class: "itl-overlay"}, box);
+        // data-scroll-lock-ignore: dialoq səhnənin İÇİNDƏDİR, səhifə modalı deyil — qlobal kilid (modal_scroll_lock.js)
+        // səhifə scroll-unu bağlamasın; əks halda kabinetdə ekrandan uzun səhnədə dialoqun aşağısı əlçatmaz qalırdı (2026-12-05).
+        const overlay = h("div", {class: "itl-overlay", "data-scroll-lock-ignore": true}, box);
         const api = {
             el: box, done,
             close(value = null) {
@@ -49,6 +51,16 @@ export function createDialogs(root) {
         });
         root.append(overlay);
         open.add(api);
+        // Səhnə ekrandan uzundursa (kabinet) dialoqun aşağısı görünmürdü — görünən sahəyə gətir.
+        // Gecikmə: təcrübə açılanda qabıq (room.js) özü səhnəyə yumşaq sürüşür; ondan sonra yoxlanılır.
+        const reveal = () => {
+            if (!box.isConnected || document.fullscreenElement || typeof box.scrollIntoView !== "function") return;
+            const r = box.getBoundingClientRect();
+            if (r.top < 0 || r.bottom > window.innerHeight) box.scrollIntoView({block: "nearest", behavior: "smooth"});
+        };
+        // requestAnimationFrame yox: jsdom-da (tests/js) yoxdur; iki gecikmə — dərhal və qabığın sürüşməsindən sonra.
+        window.setTimeout(reveal, 0);
+        window.setTimeout(reveal, 650);
         (box.querySelector("[data-autofocus]") || box.querySelector(".itl-modal-body input, .itl-modal-body textarea") || box.querySelector(FOCUSABLE))?.focus({preventScroll: true});
         return api;
     }

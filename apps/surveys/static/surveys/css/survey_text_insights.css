@@ -1,0 +1,270 @@
+/* =========================================================================
+   Açıq cavabların avtomatik təhlili (sahib 2026-12-05) — builder_editor.css-in
+   .svb-bars / <progress> qrafik dili ilə eyni; ton rəngləri layihə tokenlərindən.
+   ========================================================================= */
+
+.svti {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-4, 10px);
+    padding: var(--ems-sp-4, 10px);
+    border: 1px solid var(--ems-neutral-200, #e5e7eb);
+    border-radius: var(--ems-r-lg, 10px);
+    background: var(--ems-neutral-50, #f9fafb);
+}
+
+.svti__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ems-sp-3, 8px);
+}
+
+.svti__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-primary-50, #eff6ff);
+    color: var(--ems-primary-700, #1d4ed8);
+    font-size: var(--ems-fs-sm, 12px);
+    font-weight: 700;
+}
+
+.svti__summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-2, 6px);
+}
+
+.svti__lead {
+    margin: 0;
+    font-size: var(--ems-fs-base, 13px);
+    line-height: 1.55;
+    color: var(--ems-text);
+}
+
+.svti__leaders {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ems-sp-2, 6px) var(--ems-sp-5, 14px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--ems-fs-base, 13px);
+    color: var(--ems-neutral-700);
+}
+
+.svti__leaders li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.svti__grid {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(320px, 2fr);
+    gap: var(--ems-sp-5, 14px);
+    align-items: start;
+}
+
+.svti__block {
+    min-width: 0;
+    padding: var(--ems-sp-3, 8px) var(--ems-sp-4, 10px);
+    border-radius: var(--ems-r-lg, 10px);
+    background: var(--ems-surface, #fff);
+}
+
+.svti__title {
+    margin: 0 0 var(--ems-sp-3, 8px);
+    font-size: var(--ems-fs-base, 13px);
+    font-weight: 700;
+    color: var(--ems-neutral-700);
+}
+
+.svti__foot {
+    margin: var(--ems-sp-3, 8px) 0 0;
+}
+
+.svti__hidden {
+    font-size: var(--ems-fs-sm, 12px);
+    color: var(--ems-neutral-500);
+}
+
+.svti-bars .svb-bars__row {
+    grid-template-columns: minmax(90px, 140px) 1fr 52px;
+}
+
+/* ── Ton rəngləri ── */
+.svti-tone--complaint {
+    color: var(--ems-danger-strong, #b91c1c);
+}
+
+.svti-tone--suggestion {
+    color: var(--ems-primary-700, #1d4ed8);
+}
+
+.svti-tone--praise {
+    color: var(--ems-success-700, #15803d);
+}
+
+.svti-dot {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--ems-neutral-400, #9ca3af);
+}
+
+.svti-dot--complaint {
+    background: var(--ems-danger-500, #ef4444);
+}
+
+.svti-dot--suggestion {
+    background: var(--ems-primary-600, #2563eb);
+}
+
+.svti-dot--praise {
+    background: var(--ems-success-600, #16a34a);
+}
+
+.svti-tone-row--complaint .svb-bars__bar::-webkit-progress-value,
+.svti-theme--complaint .svb-bars__bar::-webkit-progress-value {
+    background: var(--ems-danger-500, #ef4444);
+}
+
+.svti-tone-row--complaint .svb-bars__bar::-moz-progress-bar,
+.svti-theme--complaint .svb-bars__bar::-moz-progress-bar {
+    background: var(--ems-danger-500, #ef4444);
+}
+
+.svti-tone-row--praise .svb-bars__bar::-webkit-progress-value,
+.svti-theme--praise .svb-bars__bar::-webkit-progress-value {
+    background: var(--ems-success-600, #16a34a);
+}
+
+.svti-tone-row--praise .svb-bars__bar::-moz-progress-bar,
+.svti-theme--praise .svb-bars__bar::-moz-progress-bar {
+    background: var(--ems-success-600, #16a34a);
+}
+
+.svti-tone-row--neutral .svb-bars__bar::-webkit-progress-value,
+.svti-tone-row--silent .svb-bars__bar::-webkit-progress-value,
+.svti-theme--neutral .svb-bars__bar::-webkit-progress-value {
+    background: var(--ems-neutral-400, #9ca3af);
+}
+
+.svti-tone-row--neutral .svb-bars__bar::-moz-progress-bar,
+.svti-tone-row--silent .svb-bars__bar::-moz-progress-bar,
+.svti-theme--neutral .svb-bars__bar::-moz-progress-bar {
+    background: var(--ems-neutral-400, #9ca3af);
+}
+
+/* ── Mövzular ── */
+.svti-themes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-3, 8px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.svti-theme {
+    padding-bottom: var(--ems-sp-3, 8px);
+    border-bottom: 1px dashed var(--ems-neutral-200, #e5e7eb);
+}
+
+.svti-theme:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.svti-theme__row {
+    display: grid;
+    grid-template-columns: minmax(120px, 210px) 1fr 84px;
+    align-items: center;
+    gap: var(--ems-sp-3, 8px);
+    font-size: var(--ems-fs-base, 13px);
+}
+
+.svti-theme__label {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.svti-theme__terms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 4px 0 0;
+}
+
+.svti-chip {
+    padding: 1px 8px;
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-neutral-100, #f3f4f6);
+    color: var(--ems-neutral-700);
+    font-size: var(--ems-fs-xs, 11px);
+}
+
+.svti-quotes {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 6px 0 0;
+    padding: 0 0 0 var(--ems-sp-3, 8px);
+    border-left: 2px solid var(--ems-neutral-200, #e5e7eb);
+    list-style: none;
+}
+
+.svti-quotes__item {
+    font-size: var(--ems-fs-sm, 12px);
+    font-style: italic;
+    line-height: 1.45;
+    color: var(--ems-neutral-600, #4b5563);
+    overflow-wrap: anywhere;
+}
+
+/* ── Xam cavablar (açılan siyahı) ── */
+.svti-raw {
+    margin-top: var(--ems-sp-2, 6px);
+}
+
+.svti-raw__summary {
+    cursor: pointer;
+    padding: var(--ems-sp-2, 6px) 0;
+    font-size: var(--ems-fs-base, 13px);
+    font-weight: 600;
+    color: var(--ems-primary-700, #1d4ed8);
+}
+
+.svti-raw[open] .svti-raw__summary {
+    margin-bottom: var(--ems-sp-2, 6px);
+}
+
+@media (max-width: 860px) {
+    .svti__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .svti-theme__row {
+        grid-template-columns: 1fr 72px;
+    }
+
+    .svti-theme__bar {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+}
+
+@media print {
+    .svti-raw:not([open]) {
+        display: none;
+    }
+}

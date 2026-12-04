@@ -1,0 +1,83 @@
+{% load i18n %}
+{% comment %}Sahib 2026-12-05: açıq sualın avtomatik təhlili — ``ins`` = ``survey_text_insights.text_insights(...)``.
+Nəticə cümlələri, ton bölgüsü (şikayət / təklif / razılıq), mövzu tezliyi qrafiki (`<progress>` — inline style yoxdur)
+və hər mövzuya 2–3 nümunə. Anonim sorğuda k-dan az xana gizlidir, faizlər 5-ə yuvarlaq, saylar səbətlə.{% endcomment %}
+<section class="svti" data-svti aria-label="{% trans 'Açıq cavabların avtomatik təhlili' context 'surveys.builder' %}">
+    <header class="svti__head">
+        <span class="svti__badge"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> {% trans "Avtomatik təhlil" context "surveys.builder" %}</span>
+        <span class="svc-note">{% blocktrans trimmed with n=ins.total_label context "surveys.builder" %}{{ n }} cavab açar sözlərə görə qruplaşdırılıb — təxmini nəticədir, dəqiqləşdirmək üçün cavabların özünə baxın.{% endblocktrans %}</span>
+    </header>
+
+    <div class="svti__summary" data-svti-summary>
+        {% if ins.tones_visible %}
+        <p class="svti__lead">
+            {% trans "Cavablar:" context "surveys.builder" %}
+            {% for tone in ins.tones %}{% if not tone.hidden %}<strong class="svti-tone svti-tone--{{ tone.key }}">{% if ins.anonymous %}≈{% endif %}{{ tone.pct_label }}%</strong> {% if tone.key == "complaint" %}{% trans "şikayət" context "surveys.builder" %}{% elif tone.key == "suggestion" %}{% trans "təklif" context "surveys.builder" %}{% else %}{% trans "razılıq" context "surveys.builder" %}{% endif %} · {% endif %}{% endfor %}{% if not ins.silent.hidden %}{% if ins.anonymous %}≈{% endif %}{{ ins.silent.pct_label }}% {% trans "fikir bildirməyib («yoxdur», «heç nə»)" context "surveys.builder" %}{% endif %}
+        </p>
+        {% endif %}
+        {% if ins.themes %}
+        <p class="svti__lead">
+            {% trans "Ən çox səslənən mövzular:" context "surveys.builder" %}
+            {% for theme in ins.themes|slice:":3" %}<strong>«{{ theme.label }}»</strong> ({% if ins.anonymous %}≈{% endif %}{{ theme.pct_label }}%){% if not forloop.last %}, {% endif %}{% endfor %}.
+        </p>
+        {% endif %}
+        {% if ins.leaders %}
+        <ul class="svti__leaders">
+            {% if ins.leaders.complaint %}<li><span class="svti-dot svti-dot--complaint" aria-hidden="true"></span>{% trans "Əsas şikayət:" context "surveys.builder" %} <strong>{{ ins.leaders.complaint }}</strong></li>{% endif %}
+            {% if ins.leaders.suggestion %}<li><span class="svti-dot svti-dot--suggestion" aria-hidden="true"></span>{% trans "Əsas təklif:" context "surveys.builder" %} <strong>{{ ins.leaders.suggestion }}</strong></li>{% endif %}
+            {% if ins.leaders.praise %}<li><span class="svti-dot svti-dot--praise" aria-hidden="true"></span>{% trans "Ən çox bəyənilən:" context "surveys.builder" %} <strong>{{ ins.leaders.praise }}</strong></li>{% endif %}
+        </ul>
+        {% endif %}
+    </div>
+
+    <div class="svti__grid">
+        <div class="svti__block">
+            <h4 class="svti__title">{% trans "Cavabın növü" context "surveys.builder" %}</h4>
+            <ul class="svb-bars svti-bars">
+                {% for tone in ins.tones %}
+                <li class="svb-bars__row svti-tone-row svti-tone-row--{{ tone.key }}">
+                    <span class="svb-bars__label">{% if tone.key == "complaint" %}{% trans "Şikayət" context "surveys.builder" %}{% elif tone.key == "suggestion" %}{% trans "Təklif" context "surveys.builder" %}{% else %}{% trans "Razılıq / tərif" context "surveys.builder" %}{% endif %}</span>
+                    {% if tone.hidden %}<span class="svti__hidden">{% trans "k-dan az — gizlidir" context "surveys.builder" %}</span><span></span>
+                    {% else %}<progress class="svb-bars__bar" value="{{ tone.pct }}" max="100">{{ tone.pct }}%</progress><span class="svb-bars__pct">{{ tone.pct_label }}%</span>{% endif %}
+                </li>
+                {% endfor %}
+                <li class="svb-bars__row svti-tone-row svti-tone-row--neutral">
+                    <span class="svb-bars__label">{% trans "Neytral / digər" context "surveys.builder" %}</span>
+                    {% if ins.neutral.hidden %}<span class="svti__hidden">{% trans "k-dan az — gizlidir" context "surveys.builder" %}</span><span></span>
+                    {% else %}<progress class="svb-bars__bar" value="{{ ins.neutral.pct }}" max="100">{{ ins.neutral.pct }}%</progress><span class="svb-bars__pct">{{ ins.neutral.pct_label }}%</span>{% endif %}
+                </li>
+                <li class="svb-bars__row svti-tone-row svti-tone-row--silent">
+                    <span class="svb-bars__label">{% trans "Fikir bildirməyib" context "surveys.builder" %}</span>
+                    {% if ins.silent.hidden %}<span class="svti__hidden">{% trans "k-dan az — gizlidir" context "surveys.builder" %}</span><span></span>
+                    {% else %}<progress class="svb-bars__bar" value="{{ ins.silent.pct }}" max="100">{{ ins.silent.pct }}%</progress><span class="svb-bars__pct">{{ ins.silent.pct_label }}%</span>{% endif %}
+                </li>
+            </ul>
+            <p class="svc-note svti__foot">{% trans "Bir cavab həm şikayət, həm təklif ola bilər — faizlər üst-üstə düşə bilər." context "surveys.builder" %}</p>
+        </div>
+
+        <div class="svti__block">
+            <h4 class="svti__title">{% trans "Mövzular (tezlik)" context "surveys.builder" %}</h4>
+            {% if ins.themes %}
+            <ol class="svti-themes" data-svti-themes>
+                {% for theme in ins.themes %}
+                <li class="svti-theme svti-theme--{{ theme.tone|default:'neutral' }}">
+                    <div class="svti-theme__row">
+                        <span class="svti-theme__label"><span class="svti-dot svti-dot--{{ theme.tone|default:'neutral' }}" aria-hidden="true"></span>{{ theme.label }}</span>
+                        <progress class="svb-bars__bar svti-theme__bar" value="{{ theme.bar }}" max="100">{{ theme.pct_label }}%</progress>
+                        <span class="svb-bars__pct">{{ theme.pct_label }}% <span class="svc-note">({{ theme.count_label }})</span></span>
+                    </div>
+                    {% if theme.terms %}<p class="svti-theme__terms">{% for term in theme.terms %}<span class="svti-chip">{{ term }}</span>{% endfor %}</p>{% endif %}
+                    {% if theme.quotes %}
+                    <ul class="svti-quotes">{% for quote in theme.quotes %}<li class="svti-quotes__item">«{{ quote }}»</li>{% endfor %}</ul>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ol>
+            {% else %}
+            <p class="svc-note">{% trans "Təkrarlanan mövzu tapılmadı — cavablar çox müxtəlifdir." context "surveys.builder" %}</p>
+            {% endif %}
+            {% if not ins.other.hidden and ins.other.pct %}<p class="svc-note svti__foot">{% blocktrans trimmed with pct=ins.other.pct_label context "surveys.builder" %}Heç bir ümumi mövzuya düşməyən tək-tək fikirlər: {{ pct }}%.{% endblocktrans %}</p>{% endif %}
+            {% if ins.hidden_themes %}<p class="svc-note svti__foot"><i class="fas fa-user-shield" aria-hidden="true"></i> {% blocktrans trimmed with n=ins.hidden_themes context "surveys.builder" %}k-dan az cavablı mövzular gizlədilib: {{ n }}.{% endblocktrans %}</p>{% endif %}
+        </div>
+    </div>
+</section>

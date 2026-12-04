@@ -18,7 +18,13 @@ from apps.audit.models import AuditLog
 from apps.organizations.models import OrgUnit
 from apps.registrar.models import Curriculum, Program, StudentAcademicRecord
 from apps.surveys.constants import QuestionKind
-from apps.surveys.models import SurveyParticipation, SurveyPendingSubmission, SurveySubmission, SurveySubmissionAnswer
+from apps.surveys.models import (
+    Survey,
+    SurveyParticipation,
+    SurveyPendingSubmission,
+    SurveySubmission,
+    SurveySubmissionAnswer,
+)
 from apps.surveys.services import survey_builder as builder
 from apps.surveys.services.survey_breakdown import attach_breakdowns, parse_filters
 from apps.surveys.services.survey_buffer import enqueue, flush
@@ -290,15 +296,19 @@ class BreakdownResultsTest(BreakdownWorld):
         self.assertContains(hidden, "data-svb-filter-hidden")
         self.assertNotContains(hidden, "svb-bars__row")
 
-    def test_results_section_view_has_breakdown_but_no_export_for_scoped_viewer(self):
+    def test_results_section_view_for_granted_viewer_only(self):
+        """Sahib 2026-12-05: kafedra ayarlarda seçiləndə müdir bölgünü də, ixracı da görür; seçilməyən rektor — heç nə."""
         url = SECTION + f"&er_survey={self.survey.pk}"
+        self.assertNotContains(self.page(self.chair, url), "data-svr-survey-result")
+        with bypass_rls():
+            Survey.objects.filter(pk=self.survey.pk).update(results_viewers={"units": [str(self.w["chair_a"].pk)]})
         chair = self.page(self.chair, url)
         self.assertContains(chair, "data-svr-survey-result")
         self.assertContains(chair, "data-svb-breakdown")
         self.assertContains(chair, 'data-section="evaluation-results"')
-        self.assertNotContains(chair, "data-svb-xlsx")
+        self.assertContains(chair, 'data-svb-xlsx="detail"')
         rector = self.page(self.rector, url)
-        self.assertContains(rector, 'data-svb-xlsx="detail"')
+        self.assertNotContains(rector, "data-svr-survey-result")
 
     def test_participation_by_program_and_year(self):
         survey = make_survey(self.w, kinds=KINDS, k=3)
@@ -387,9 +397,12 @@ class LiveAndExportTest(BreakdownWorld):
     def test_permissions_match_csv_rule(self):
         self.assertEqual(self.xlsx(self.w["teacher_a"], self.done).status_code, 403)
         self.assertEqual(self.xlsx(self.chair, self.done).status_code, 403)
-        self.assertEqual(self.xlsx(self.rector, self.done).status_code, 200)
-        # Bitməmiş şəxsli sorğu: yalnız RİM rəhbəri.
-        self.assertEqual(self.xlsx(self.rector, self.named_open).status_code, 409)
+        # Sahib 2026-12-05: rektor (``*``) icazə siyahısında deyilsə ixrac edə bilmir; yaradan / RİM rəhbəri edir.
+        self.assertEqual(self.xlsx(self.rector, self.done).status_code, 403)
+        self.assertEqual(self.xlsx(self.qc, self.done).status_code, 200)
+        self.assertEqual(self.xlsx(self.rim, self.done).status_code, 200)
+        # Bitməmiş şəxsli sorğu: yalnız RİM rəhbəri (yaradana da 409).
+        self.assertEqual(self.xlsx(self.qc, self.named_open).status_code, 409)
         book = self.book(self.xlsx(self.rim, self.named_open, "?mode=summary"))
         header = [cell.value for cell in book["Nəticələr"][1]]
         self.assertIn("Say", header)  # şəxsli — say da
