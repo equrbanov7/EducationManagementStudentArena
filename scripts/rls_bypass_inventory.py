@@ -52,6 +52,12 @@ CATEGORY_RULES = (
         "D",
         "saatlıq cavabsız sorğu bağlanması (rls_worker_atomic; kilidli sətrin öz tenantı)",
     ),
+    # 2026-12-05: dekanlıqlara kurs dəqiqləşdirmə müraciəti — --org + aktiv --actor, defolt dry-run, idempotent.
+    (
+        "apps/applications/management/commands/send_group_course_check_20261205.py",
+        "C",
+        "idarə əmrləri (--org ilə, RİM aktoru, defolt dry-run)",
+    ),
     (
         "apps/applications/management/commands/close_stale_waiting_info.py",
         "C",
