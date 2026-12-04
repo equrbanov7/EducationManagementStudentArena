@@ -10,10 +10,9 @@ from django.urls import reverse
 
 from apps.audit.models import AuditLog
 from apps.exams.models import ExamAttempt, ExamRoom
-
 from core.rate_limit import _RATE_LIMIT_FALLBACK_CACHE
 
-from .test_quiz_proctoring_2026_11_06 import _QuizBase, _login_with_org
+from .test_quiz_proctoring_2026_11_06 import _login_with_org, _QuizBase
 
 
 class _RoomTimeBase(_QuizBase):

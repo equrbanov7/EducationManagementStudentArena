@@ -23,7 +23,6 @@ from apps.exams.services.session_time_extension import (
     extend_session_time,
     session_targets,
 )
-
 from core.rate_limit import _RATE_LIMIT_FALLBACK_CACHE
 
 from .test_final_center_flow import _FlowBase
