@@ -5,6 +5,5 @@
 .jd2-crw-summary { font-weight: 600; color: var(--ems-neutral-700, #334155); }
 .jd2-crw-note { margin: 0; font-size: 13px; color: var(--ems-neutral-500, #64748b); }
 .jd2-crw-table .jd2-crw-score { width: 140px; text-align: center; }
-.jd2-crw-input { width: 88px; text-align: center; }
 .jd2-crw-empty { text-align: center; color: var(--ems-neutral-500, #64748b); }
 .jd2-crw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }

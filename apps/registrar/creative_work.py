@@ -152,6 +152,8 @@ def tab_context(offering) -> dict:
         "component": component,
         "rows": rows,
         "max": CREATIVE_MAX,
+        # Bal seçicisi (Midterm xanası ilə eyni rəqəm şəbəkəsi, sahib 2026-12-04: «select option kimi olsun»): 0–10.
+        "options": [str(n) for n in range(int(CREATIVE_MAX) + 1)],
         "entered": len(entered),
         "mean": (sum(entered, ZERO) / len(entered)).quantize(Decimal("0.01")) if entered else None,
     }
