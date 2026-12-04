@@ -198,7 +198,7 @@ export function buildExec(caps, priv) {
     g.add("clock set <time:line>", "Set the time and date", c => c.out("% Clock is driven by the lab simulation time (no NTP source configured)"));
     g.add("clear mac address-table [dynamic]", "MAC forwarding table", () => {});
     g.add("clear arp-cache", "Clear the entire ARP cache", () => {});
-    g.add("clear counters", "Clear counters on one or all interfaces", c => c.ask("Clear \"show interface\" counters on all interfaces [confirm]", () => {}));
+    g.add("clear counters", "Clear counters on one or all interfaces", c => c.ask("Clear \"show interface\" counters on all interfaces [confirm]", () => c.lab.engine?.clearCounters?.(c.dev.id)));
     g.add("clear logging", "Clear logging buffer", c => c.ask("Clear logging buffer [confirm]", (line, next) => next.clearLog()));
     g.add("clear ip nat translation *", "Delete all dynamic translations", () => {});
     g.add("clear ip dhcp binding *", "Clear all automatic bindings", c => {

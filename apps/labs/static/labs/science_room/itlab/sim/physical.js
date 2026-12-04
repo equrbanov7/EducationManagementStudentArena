@@ -6,7 +6,7 @@
 //   {type:"cable-cut", link}            kabel qırılıb → link.ok=false, link.fault="cut"; həll: replaceCable / yeni kabel   *
 //   {type:"loose", link}                birləşdirici boşdur → link dövri düşür (flap); həll: reseat(link) / yenidən taxmaq *
 //   {type:"psu-fail", dev, psu}         qida bloku sıradan çıxıb; həll: pullPsu + insertPsu (isti dəyişmə)                 *
-//   {type:"fan-fail", dev}              ventilyator dayanıb → qızma → ~40 san-yə qoruyucu sönmə; həll: clearFault          *
+//   {type:"fan-fail", dev}              ventilyator dayanıb → qızma → ~40 san-yə qoruyucu sönmə; həll: replaceFan(dev)     *
 //   {type:"airflow-blocked", dev}       hava yolu bağlıdır (eyni nəticə, bir az yavaş)                                     *
 //   {type:"sfp-fail", dev, port}        SFP modulu ölüb; həll: removeSfp + insertSfp                                       *
 //   {type:"mains-fail", feed:"A"|"B"}   şəhər xətti kəsilib (world.room.faults); yalnız o xətdəki avadanlıq sönür          *
@@ -20,6 +20,7 @@ import * as R from "./physical_rack.js";
 import * as P from "./physical_power.js";
 import * as T from "./physical_thermal.js";
 import * as C from "./physical_cable.js";
+import * as G from "./physical_geo.js";
 import {registerChecks} from "./physical_checks.js";
 
 const ROOM_FAULTS = new Set(["mains-fail", "cooling-fail"]);
@@ -144,6 +145,17 @@ export function install(lab) {
         return true;
     }
 
+    /** Nasaz ventilyator modulunu yenisi ilə əvəz edir (isti dəyişmə). dev — id və ya cihaz obyekti. */
+    function replaceFan(target) {
+        const d = dev(typeof target === "string" ? target : target?.id);
+        if (!d) return {ok: false, error: "no-device", detail: "Cihaz tapılmadı."};
+        if (!(d.faults || []).some(f => f.type === "fan-fail")) return {ok: false, error: "no-fault", detail: `${d.name}: ventilyatorlar işləyir — dəyişməyə ehtiyac yoxdur.`};
+        clearFault({type: "fan-fail", dev: d.id});
+        const shut = d.faults.some(f => f.type === "thermal-shutdown");
+        lab.log(`${d.name}: nasaz ventilyator modulu yenisi ilə əvəz olundu${shut ? " — cihaz soyuyandan sonra güc düyməsi ilə yandırın" : ""}.`, {dev: d.id});
+        return {ok: true, shutdown: shut};
+    }
+
     function load(id) {
         const st = current(), d = dev(id);
         if (d && P.isProvider(d)) {
@@ -262,8 +274,11 @@ export function install(lab) {
         reseat: linkId => C.reseat(lab, linkId),
         replaceCable: (linkId, cableKey) => C.replaceCable(lab, linkId, cableKey),
         trace: (devId, portId) => C.trace(lab, devId, portId),
+        suggestLength: (a, b) => G.suggestLength(lab, a, b),
+        setRun: (a, b, metres) => G.setRun(lab, a, b, metres),
+        lengthPresets: () => [...G.LENGTH_PRESETS],
         // nasazlıqlar və ümumi vəziyyət
-        fault, clearFault, warnings,
+        fault, clearFault, replaceFan, warnings,
     };
 
     lab.on("change", () => { if (!busy) recompute(); });

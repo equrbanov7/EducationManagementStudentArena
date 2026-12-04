@@ -171,7 +171,12 @@ export function drawRear(B, deps) {
     if (active) {
         const r = Math.min(15, H / 2 - 5.5);
         const n = Math.max(0, Math.min(4, Math.floor((B.right - fx - 4) / (2 * r + 5))));
-        for (let i = 0; i < n; i++) B.add(K.fan(fx + r + i * (2 * r + 5), H > 60 ? 22 : H / 2, r));
+        for (let i = 0; i < n; i++) {                              // sistem ventilyator modulları (isti dəyişmə: «Fiziki» tabı)
+            const f = K.fan(fx + r + i * (2 * r + 5), H > 60 ? 22 : H / 2, r);
+            f.classList.add("itl-rack-fan--sys");
+            f.setAttribute("data-fan", String(i + 1));
+            B.add(f);
+        }
         if (n) B.add(K.led(fx + n * (2 * r + 5) + 2, 7.5, "fan", {r: 1.3}), K.text(fx + n * (2 * r + 5) + 5, 9, "FAN", {size: 2.8, anchor: "start", fill: "#93a0ad"}));
     }
 }

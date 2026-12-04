@@ -298,6 +298,7 @@ function renderRoom(ui, container) {
         if (id) for (const n of svg.querySelectorAll(`.itl-rack-port[data-dev="${esc(id)}"]`)) n.setAttribute("tabindex", "0");
     }));
     const timer = setInterval(() => { if (alive && root.isConnected) { applyAll(); hud.refresh(); } }, 1000);   // batareya / temperatur
+    timer.unref?.();                                                 // node (testlər): taymer prosesi saxlamasın
     ui.room = {beginPlace: src => dnd.beginPlace(src), focus, setFace, fit: () => zoom.fit(), mode: () => mode};
     paintBar();
     refresh();

@@ -190,3 +190,43 @@ test("real şəbəkə mühərriki ilə: server provayderə qoşulub apt update/i
     assert.equal(lab.checks.run({type: "ping", from: "isp", to: ip.split("/")[0]}).ok, false, "OS sönülüdür");
     assert.ok(lab.checks.run({type: "bmc", dev: "s1", ip: "10.10.99.21"}).ok);
 });
+
+test("bind9: CNAME qeydi zonaya düşür; nslookup/dig göstərilən serverdən soruşur; loopback şəbəkəsiz cavab verir", {skip: !fs.existsSync(path.join(ROOM, "itlab/sim/engine.js"))}, async () => {
+    const {createLab} = await load("itlab/sim/lab.js");
+    const {installNet} = await load("itlab/sim/engine.js");
+    const S = await load("itlab/sim/server/index.js");
+    const lab = createLab();
+    installNet(lab);
+    const srv = S.install(lab);
+    lab.add("srv-1u", {id: "ns", name: "NS1"});
+    lab.add("srv-1u", {id: "cl", name: "CL1"});
+    assert.ok(srv.provision("ns", {os: "linux", hostname: "ns1", ip: "10.0.0.10/24", dns: ["10.0.0.99"], packages: ["bind9"]}).ok);
+    assert.ok(srv.provision("cl", {os: "linux", hostname: "cl1", ip: "10.0.0.20/24", dns: ["10.0.0.99"]}).ok);        // 10.0.0.99 — mövcud olmayan server
+    srv.sh("ns", ["write /etc/bind/named.conf.local <<EOF", 'zone "wcu.lan" {', "    type master;", '    file "/etc/bind/db.wcu.lan";', "};", "EOF",
+        "write /etc/bind/db.wcu.lan <<EOF", "$TTL 3600", "@   IN  SOA ns1.wcu.lan. admin.wcu.lan. ( 1 3600 600 86400 3600 )", "@   IN  NS  ns1.wcu.lan.", "ns1 IN  A   10.0.0.10",
+        "srv-intra IN A 10.0.0.30", "intranet IN CNAME srv-intra", "portal  IN  CNAME  srv-intra.wcu.lan.", "EOF", "systemctl restart named"]);
+    assert.deepEqual(lab.dev("ns").cfg.dnsZone, {"ns1.wcu.lan": "10.0.0.10", "srv-intra.wcu.lan": "10.0.0.30", "intranet.wcu.lan": {cname: "srv-intra.wcu.lan"}, "portal.wcu.lan": {cname: "srv-intra.wcu.lan"}});
+    // loopback: kabel yoxdur, amma öz bind9-u cavab verir (CNAME zənciri ilə)
+    let out = srv.sh("ns", ["dig @127.0.0.1 intranet.wcu.lan +short", "dig @127.0.0.1 yoxdur.wcu.lan", "nslookup portal.wcu.lan 10.0.0.10", "dig +short intranet.wcu.lan", "systemctl stop named", "dig @127.0.0.1 intranet.wcu.lan"]);
+    assert.equal(out[0], "10.0.0.30");
+    assert.match(out[1], /status: NXDOMAIN/);
+    assert.match(out[2], /Server:\s+10\.0\.0\.10[\s\S]*Address: 10\.0\.0\.30/);
+    assert.equal(out[3], "", "susmaya görə resolv.conf-dakı (əlçatmaz) server soruşulur");
+    assert.match(out[5], /127\.0\.0\.1#53: connection refused/);
+    srv.sh("ns", ["systemctl start named"]);
+    // şəbəkə üzərindən: müştərinin resolv.conf-u başqa serveri göstərir, amma açıq verilən server soruşulur
+    assert.ok(lab.connect("ns:eno1", "cl:eno1").ok);
+    lab.changed("test");
+    assert.ok(lab.engine.ping("cl", "10.0.0.10", {quiet: true}).ok);
+    out = srv.sh("cl", ["nslookup intranet.wcu.lan", "nslookup intranet.wcu.lan 10.0.0.10", "dig @10.0.0.10 portal.wcu.lan", "dig @10.0.0.10 intranet.wcu.lan +short", "host intranet.wcu.lan 10.0.0.10", "nslookup yoxdur.wcu.lan 10.0.0.10"]);
+    assert.match(out[0], /10\.0\.0\.99#53: timed out/);
+    assert.match(out[1], /Server:\s+10\.0\.0\.10\nAddress:\s+10\.0\.0\.10#53[\s\S]*Address: 10\.0\.0\.30/);
+    assert.match(out[2], /ANSWER: 1[\s\S]*10\.0\.0\.30[\s\S]*SERVER: 10\.0\.0\.10#53/);
+    assert.equal(out[3], "10.0.0.30");
+    assert.match(out[4], /Address: 10\.0\.0\.10#53[\s\S]*has address 10\.0\.0\.30/);
+    assert.match(out[5], /server can't find yoxdur\.wcu\.lan: NXDOMAIN/);
+    assert.deepEqual(lab.dev("cl").cfg.dns, ["10.0.0.99"], "sorğudan sonra resolv.conf dəyişmir");
+    srv.sh("cl", ["resolvectl dns eno1 10.0.0.10"]);
+    assert.equal(lab.engine.resolve("cl", "intranet.wcu.lan").ip, "10.0.0.30", "mühərrik CNAME-i izləyir");
+    assert.match(srv.sh("cl", ["ping -c 1 intranet.wcu.lan"])[0], /PING intranet\.wcu\.lan \(10\.0\.0\.30\)/);
+});

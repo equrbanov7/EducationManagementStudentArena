@@ -3,7 +3,12 @@
 // klik — Enter (real BIOS-da siçan olmur, amma planşetdə klaviaturasız keçmək mümkün olmalıdır).
 import {h} from "../dom.js";
 
-const lineEl = line => (typeof line === "string" ? h("div", {class: "itl-srv-ln"}, line || " ") : h("div", {class: ["itl-srv-ln", line.cls && `is-${line.cls}`]}, line.text || " "));
+const OK_TAG = "[  OK  ]";
+function lineEl(line) {
+    if (typeof line === "string") return h("div", {class: "itl-srv-ln"}, line || "\u00a0");
+    if (line.cls === "ok-tag" && line.text.startsWith(OK_TAG)) return h("div", {class: "itl-srv-ln"}, "[", h("span", {class: "itl-srv-oktag"}, "  OK  "), "]", line.text.slice(OK_TAG.length));
+    return h("div", {class: ["itl-srv-ln", line.cls && `is-${line.cls}`]}, line.text || "\u00a0");
+}
 
 /** Düymə işarələri sətri (klaviatura qısayolları kliklə də işləsin). */
 export function keyBar(keys, send) {

@@ -19,7 +19,7 @@ function pageFor(os, root, server) {
  */
 export const UNITS = {
     "ssh": {
-        desc: "OpenBSD Secure Shell server", prog: "sshd", mem: 0.01,
+        desc: "Secure Shell server", prog: "sshd", mem: 0.01,
         check: (lab, dev) => { const c = C.sshdConf(dev.os.files); return c.error ? c : null; },
         listens: (lab, dev) => { const c = C.sshdConf(dev.os.files); return c.error ? [] : [{name: "ssh", proto: "tcp", port: c.port, addr: "0.0.0.0"}]; },
         started: "Server listening on 0.0.0.0 port {port}.",
@@ -214,7 +214,7 @@ export function restartUnit(lab, dev, rawName) {
     return startUnit(lab, dev, name);
 }
 
-/** Paket quraşdırılanda vahidləri qeydiyyata alır (Debian üslubu: dərhal enable + start). */
+/** Paket quraşdırılanda vahidləri qeydiyyata alır (deb paket üslubu: dərhal enable + start). */
 export function registerUnits(lab, dev, pkg, {start = true} = {}) {
     const out = [];
     for (const name of pkgUnits(pkg)) {

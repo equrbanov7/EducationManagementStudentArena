@@ -147,7 +147,7 @@ test("cabling: two clicks connect; impossible plugs are refused; SFP in hand is 
     assert.ok(events >= 3);
     // rəf ↔ iş yeri: üfüqi kabel uzundur
     c.click("acc", "Gi0/2");
-    assert.equal(c.click("pc1", "eth0").link.len, 20);
+    assert.equal(c.click("pc1", "eth0").link.len, 30, "rəf ↔ iş otağı: üfüqi kabel (standart 30 m)");
     // qida kabeli
     c.pick("power-c13");
     assert.equal(c.click("acc", "Gi0/3").error, "shape");

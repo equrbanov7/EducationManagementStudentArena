@@ -117,10 +117,10 @@ function l4(lab, proto, src, dst, port, opts = {}) {
 export const tcp = (lab, src, dst, port, opts) => l4(lab, "tcp", src, dst, port, opts);
 export const udp = (lab, src, dst, port, opts) => l4(lab, "udp", src, dst, port, opts);
 
-/** resolve(lab, src, name) → {ok, ip, server, reason, detail} */
+/** resolve(lab, src, name) → {ok, ip, server, reason, cause?, detail}; cause: "nxdomain" | "service-down" | marşrut səbəbi */
 export function resolve(lab, src, name) {
     const snap = getSnap(lab), node = sourceNode(snap, src);
     if (!node) return {ok: false, ip: null, server: null, reason: "bad-target", detail: `Mənbə cihaz tapılmadı: ${src}`};
     const res = resolveName(snap, node, name);
-    return {ok: res.ok, ip: res.ip, server: res.server, reason: res.reason, detail: res.detail};
+    return {ok: res.ok, ip: res.ip, server: res.server, reason: res.reason, ...(res.cause ? {cause: res.cause} : {}), detail: res.detail};
 }

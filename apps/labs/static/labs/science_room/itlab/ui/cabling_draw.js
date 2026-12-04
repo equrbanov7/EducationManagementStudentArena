@@ -115,34 +115,56 @@ export function pullCable(root, linkId, fn) {
     setTimeout(fn, 240);
 }
 
-/** Kabelin pəncərəsinin məzmunu (HTML). onDone() — bağlamaq üçün. */
+/** Kabelin pəncərəsinin məzmunu (HTML). onDone() — bağlamaq üçün. Uzunluq: iri sahə + hazır dəyərlər (dərhal yazılır). */
 export function cablePanel(ui, linkId, onDone, pull) {
     const lab = ui.lab, P = lab.physical, link = lab.world.links[linkId];
     if (!link) return null;
     const spec = lab.cables[link.cable] || {title: link.cable};
     const st = cableStyle(lab, link.cable);
     const name = end => `${lab.world.devices[end.dev]?.name || end.dev} · ${end.port}`;
-    const issues = P ? P.cableIssues(linkId) : link.ok === false ? ["damaged"] : [];
+    const getIssues = () => (P ? P.cableIssues(linkId) : link.ok === false ? ["damaged"] : []);
+    const issues = getIssues();
     const label = h("input", {class: "itl-rack-input", type: "text", maxlength: 28, value: link.label || "", placeholder: "məs. SW1-Gi0/1 → PP1-07", "aria-label": "Kabelin etiketi"});
-    const len = h("input", {class: "itl-rack-input itl-rack-input--num", type: "number", min: "0.5", step: "0.5", value: String(link.len ?? 2), "aria-label": "Kabelin uzunluğu, metr"});
+    const len = h("input", {class: "itl-rack-input itl-rack-input--len", type: "number", min: "0.5", step: "0.5", value: String(link.len ?? 2), "aria-label": "Kabelin uzunluğu, metr"});
+    const diag = h("ul", {class: "itl-rack-pop__diag"}), presets = h("div", {class: "itl-rack-len__presets", role: "group", "aria-label": "Hazır uzunluqlar, metr"});
+    const limit = h("small", {class: "itl-rack-len__max"});
+    const plan = P?.suggestLength ? P.suggestLength(link.a, link.b) : null;
     const save = () => {
         if (!lab.world.links[linkId]) return;
         if (label.value.trim() !== (link.label || "")) { P ? P.setLabel(linkId, label.value) : (link.label = label.value.trim(), lab.changed("label", {link: linkId})); ui.flag?.("label"); }
         const n = Number(String(len.value).replace(",", "."));
-        if (Number.isFinite(n) && n > 0 && n !== link.len) { P ? P.setLength(linkId, n) : (link.len = n, lab.changed("cable-len", {link: linkId})); }
+        if (Number.isFinite(n) && n > 0 && n !== link.len) { P ? P.setLength(linkId, n) : (link.len = n, lab.changed("cable-len", {link: linkId})); ui.flag?.("cable-len"); }
     };
+    function paint() {
+        diag.replaceChildren();
+        const now = getIssues();
+        if (now.length) for (const code of now) diag.append(h("li", {class: "is-bad"}, P?.issueText(code) || code));
+        else diag.append(h("li", {class: "is-ok"}, "Baxış: kabel və birləşdiricilər sağlam görünür."));
+        const held = presets.contains(document.activeElement) ? document.activeElement.getAttribute("data-fk") : null;   // fokus itməsin
+        presets.replaceChildren();
+        const pick = (m, text, title) => h("button", {type: "button", class: ["itl-rack-chip", link.len === m && "is-on", spec.maxLen && m > spec.maxLen && "is-warn"], "aria-pressed": String(link.len === m),
+            "data-fk": `len:${text}`, title: title || (spec.maxLen && m > spec.maxLen ? `${fmt(m)} m — bu kabel üçün həddən artıqdır (maks. ${fmt(spec.maxLen)} m)` : `${fmt(m)} m`),
+            onClick: () => { len.value = String(m); save(); paint(); }}, text);
+        for (const m of P?.lengthPresets?.() || [1, 3, 5, 10, 30, 100, 300, 1200]) presets.append(pick(m, fmt(m)));
+        if (plan && plan !== link.len) presets.append(pick(plan, `plana görə ≈ ${fmt(plan)}`, "Rəflərin və otaqların planına görə təxmini uzunluq"));
+        if (held) ([...presets.children].find(n => n.getAttribute("data-fk") === held) || presets.querySelector(".is-on"))?.focus?.();
+        const over = spec.maxLen && link.len > spec.maxLen;
+        limit.textContent = spec.maxLen ? `maks. ${fmt(spec.maxLen)} m${over ? " — keçilib!" : ""}` : "";
+        limit.classList.toggle("is-bad", !!over);
+    }
     label.addEventListener("keydown", ev => { if (ev.key === "Enter") { save(); onDone(); } });
     len.addEventListener("keydown", ev => { if (ev.key === "Enter") { save(); onDone(); } });
+    len.addEventListener("change", () => { save(); paint(); });
     const btn = (text, cls, fn, title) => h("button", {type: "button", class: ["itl-rack-btn", cls], title: title || null, onClick: fn}, text);
-    const diag = h("ul", {class: "itl-rack-pop__diag"});
-    if (issues.length) for (const code of issues) diag.append(h("li", {class: "is-bad"}, P?.issueText(code) || code));
-    else diag.append(h("li", {class: "is-ok"}, "Baxış: kabel və birləşdiricilər sağlam görünür."));
+    paint();
     return h("div", {class: "itl-rack-pop__body"},
         h("div", {class: "itl-rack-pop__head"}, h("span", {class: "itl-rack-swatch", vars: {"--c": st.color === "#101215" || st.color === "#1a1d21" ? "#59626e" : st.color}}), h("strong", null, spec.title)),
         h("p", {class: "itl-rack-pop__ends"}, name(link.a), h("span", {"aria-hidden": "true"}, " ↔ "), name(link.b)),
         diag,
+        h("div", {class: "itl-rack-len"},
+            h("label", {class: "itl-rack-len__main"}, h("span", null, "Uzunluq"), len, h("b", {"aria-hidden": "true"}, "m"), limit),
+            presets),
         h("label", {class: "itl-rack-field"}, h("span", null, "Etiket"), label),
-        h("label", {class: "itl-rack-field"}, h("span", null, "Uzunluq, m"), len, spec.maxLen ? h("small", null, `maks. ${fmt(spec.maxLen)} m`) : null),
         h("div", {class: "itl-rack-pop__row"},
             btn("Yadda saxla", "is-primary", () => { save(); onDone(); }),
             btn("Yenidən tax", "", () => { P?.reseat(linkId); ui.toast?.("Birləşdiricilər çıxarılıb «çıqq» səsinə qədər yenidən taxıldı.", "ok"); onDone(); }, "Hər iki ucluğu çıxarıb möhkəm taxır"),

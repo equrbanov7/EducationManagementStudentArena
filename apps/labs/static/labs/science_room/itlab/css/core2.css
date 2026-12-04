@@ -169,6 +169,7 @@
 .itl-cfg { display: grid; grid-template-columns: 148px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 0; overflow: hidden; }
 .itl-cfg-nav { display: grid; gap: 2px; align-content: start; padding: 10px 6px; border-right: 1px solid var(--itl-line); background: #141e2b; overflow-y: auto; }
 .itl-cfg-navbtn { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--itl-muted); font-weight: 700; text-align: left; }
+button.itl-cfg-navbtn { color: var(--itl-muted); font-weight: 700; }   /* room.css düymə sıfırlamasına qarşı (bax core.css) */
 .itl-cfg-navbtn:hover { color: var(--itl-text); background: rgba(147, 164, 184, .08); }
 .itl-cfg-navbtn.is-on { background: var(--itl-accent-soft); color: #d9eeff; box-shadow: 3px 0 0 var(--itl-accent) inset; }
 .itl-cfg-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }

@@ -4,7 +4,7 @@
 import {deviceUp} from "./world.js";
 
 const snaps = new WeakMap();      // world → snap
-const runtimes = new WeakMap();   // world → {nat: Map<devId, [...]>}  (rev-dən asılı olmayan iş vaxtı vəziyyəti)
+const runtimes = new WeakMap();   // world → {nat, dhcp, counters}  (rev-dən asılı olmayan iş vaxtı vəziyyəti; saxlamaya yazılmır)
 
 /**
  * Cihazların «həyat əlamətləri»nin ucuz izi (qida düyməsi, qida, ƏS vəziyyəti). Bəzi altsistemlər yoxlama zamanı
@@ -43,7 +43,7 @@ export function memo(snap, key, build) {
 
 export function runtime(lab) {
     let rt = runtimes.get(lab.world);
-    if (!rt) { rt = {nat: new Map()}; runtimes.set(lab.world, rt); }
+    if (!rt) { rt = {nat: new Map(), dhcp: new Map(), counters: new Map()}; runtimes.set(lab.world, rt); }
     return rt;
 }
 

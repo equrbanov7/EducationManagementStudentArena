@@ -1,5 +1,6 @@
 // İT laboratoriyası — şəbəkə tapşırıq yoxlamaları (lab.checks): ping, tcp, dns, dhcp, link, cfg, port, vlan, route, noloop.
-// Yoxlamalar dünyanı dəyişmir və «packet» hadisəsi yaymır (tez-tez işə düşür).
+// Yoxlamalar «packet» hadisəsi yaymır (tez-tez işə düşür). Dünyaya toxunan yeganə şey: ping/tcp/dns/dhcp yoxlamasından
+// əvvəl DHCP müştərilərinin fon işi (`sync`) — VLAN-ı dəyişmiş və ya linki düşüb-qalxmış müştəri icarəsini yeniləyir.
 import {getSnap} from "./net_snapshot.js";
 import {ping, tcp, udp, resolve} from "./diag.js";
 import {leaseOf} from "./services.js";
@@ -100,9 +101,10 @@ function checkLink(lab, c) {
     return up ? {ok: true, detail: "Link yuxarıdır."} : {ok: false, detail: `${c.a} ↔ ${c.b}: link aşağıdır — ${l1Text(fits[0].reason)}.`};
 }
 
-export function registerNetChecks(lab) {
-    const reg = lab.checks.register;
+export function registerNetChecks(lab, sync = () => {}) {
     const quiet = {quiet: true, count: 1};
+    const LIVE = new Set(["ping", "tcp", "dns", "dhcp"]);
+    const reg = (type, fn) => lab.checks.register(type, LIVE.has(type) ? (l, c) => { sync(); return fn(l, c); } : fn);
 
     reg("ping", (l, c) => { const r = ping(l, c.from, c.to, {...quiet, srcIf: c.srcIf}); return {ok: r.ok, detail: r.detail, reason: r.reason}; });
     reg("tcp", (l, c) => { const r = (c.proto === "udp" ? udp : tcp)(l, c.from, c.to, c.port, quiet); return {ok: r.ok, detail: r.detail, reason: r.reason}; });

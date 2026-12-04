@@ -1,9 +1,12 @@
 // İT laboratoriyası — topologiyanın avtomatik düzülüşü (saf funksiyalar, DOM yoxdur).
-// Qatlar rola görə: internet → şəbəkə ekranı → marşrutlaşdırıcı → nüvə (L3) → giriş kommutatoru → serverlər → son cihazlar.
+// Qatlar rola görə: internet → şəbəkə ekranı → marşrutlaşdırıcı → nüvə (L3) → giriş kommutatoru → host-lar (server, ATS, AP, son cihazlar) → VM.
+// Server/ATS və son cihazlar BİR sətirdədir: aralıq sətir olsaydı, kommutatordan aşağı gedən xətlər onların üstündən keçərdi.
 export const LAYER_OF = {
     isp: 0, pstn: 0, firewall: 1, router: 2, l3switch: 3, switch: 4, patchpanel: 4, wallport: 4, kvm: 4,
-    server: 5, nas: 5, pbx: 5, ap: 5, vm: 6, pc: 6, laptop: 6, phone: 6, printer: 6, pdu: 7, ups: 7,
+    server: 5, nas: 5, pbx: 5, ap: 5, pc: 5, laptop: 5, phone: 5, printer: 5, vm: 6, pdu: 7, ups: 7,
 };
+const KIND_RANK = {server: 0, nas: 1, pbx: 2, ap: 3, printer: 4, pc: 5, laptop: 6, phone: 7};
+const byRole = (a, b) => (KIND_RANK[a.kind] ?? 9) - (KIND_RANK[b.kind] ?? 9) || a.name.localeCompare(b.name, "az", {numeric: true});
 export const GAP_X = 150, GAP_Y = 130;
 const HIDDEN_POWER = new Set(["pdu", "ups"]);
 
@@ -36,7 +39,7 @@ export function autoLayout(world, opts = {}) {
     const order = [...layers.keys()].sort((a, b) => a - b);
     const slot = new Map();
     const place = list => list.forEach((dev, i) => slot.set(dev.id, i - (list.length - 1) / 2));
-    for (const key of order) { layers.get(key).sort((a, b) => a.name.localeCompare(b.name, "az", {numeric: true})); place(layers.get(key)); }
+    for (const key of order) { layers.get(key).sort(byRole); place(layers.get(key)); }
     const bary = (dev, fallback) => {
         const ns = [...(nb.get(dev.id) || [])].filter(id => slot.has(id));
         return ns.length ? ns.reduce((sum, id) => sum + slot.get(id), 0) / ns.length : fallback;
@@ -46,19 +49,22 @@ export function autoLayout(world, opts = {}) {
         for (const key of seq) {
             const list = layers.get(key);
             const score = new Map(list.map(dev => [dev.id, bary(dev, slot.get(dev.id))]));
-            list.sort((a, b) => score.get(a.id) - score.get(b.id) || a.name.localeCompare(b.name, "az", {numeric: true}));
+            list.sort((a, b) => score.get(a.id) - score.get(b.id) || byRole(a, b));
             place(list);
         }
     }
     const out = {};
+    let y = 0;
     order.forEach((key, row) => {
         const list = layers.get(key);
-        // çox geniş qat iki sıraya bölünür (şahmat) ki, ekrana sığsın
-        const wrap = list.length > 9 ? Math.ceil(list.length / 2) : list.length;
+        // çox geniş qat iki sıraya bölünür (şahmat) ki, ekrana sığsın; geniş sətrə xətlər yastı düşməsin deyə əlavə məsafə verilir
+        const wrap = list.length > 8 ? Math.ceil(list.length / 2) : list.length;
+        if (row) y += GAP_Y + (wrap > 4 ? 50 : 0);
         list.forEach((dev, i) => {
             const col = i % wrap, sub = Math.floor(i / wrap);
-            out[dev.id] = {x: Math.round((col - (wrap - 1) / 2) * GAP_X + (sub ? GAP_X / 2 : 0)), y: Math.round(row * GAP_Y + sub * 86)};
+            out[dev.id] = {x: Math.round((col - (wrap - 1) / 2) * GAP_X + (sub ? GAP_X / 2 : 0)), y: Math.round(y + sub * 86)};
         });
+        if (list.length > wrap) y += 86;
     });
     return out;
 }

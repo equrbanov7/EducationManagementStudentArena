@@ -1,7 +1,7 @@
 // SERVER UI — «BMC» tabı: zolaqdankənar idarəetmə veb-interfeysi saxta brauzer çərçivəsində. Server sönülü olsa da
 // (növbətçi qida varsa) işləyir. Əlçatmazdırsa brauzerin səhv səhifəsi səbəbi izah edir (qida / kabel / IP).
 import {h, clear, disposer} from "../dom.js";
-import {browserFrame, led, badge, meter, field, choice, btn, section, kv, fmtGB, simTime} from "./kit.js";
+import {browserFrame, embedFrame, led, badge, meter, field, choice, btn, section, kv, fmtGB, simTime} from "./kit.js";
 import {createScreen} from "./screen_view.js";
 
 const logged = new WeakMap();          // lab → Set(devId) — pəncərə bağlanıb açılanda giriş qalsın
@@ -11,7 +11,8 @@ const STATE_AZ = {off: "Sönülüdür", post: "POST", setup: "BIOS/RAID utiliti"
 const BOOT_AZ = {cd: "Virtual CD/DVD", disk: "Sərt disk", pxe: "Şəbəkə (PXE)", bios: "BIOS quraşdırması"};
 const NAV = [["overview", "İcmal"], ["sensors", "Sensorlar"], ["power", "Qida"], ["media", "Virtual media"], ["console", "Uzaq konsol"], ["storage", "Saxlama"], ["sel", "Hadisə jurnalı"], ["net", "Şəbəkə"], ["user", "Parol"]];
 
-export function renderBmc(ui, container, dev) {
+/** opts.embed — PC brauzerinin içində (ui.pages): öz brauzer çərçivəsi çəkilmir, əlçatanlığı brauzer özü yoxlayıb. */
+export function renderBmc(ui, container, dev, opts = {}) {
     const {lab} = ui, devId = dev.id, S = lab.server;
     const d = disposer();
     const host = h("div", {class: "itl-srv-bmc"});
@@ -110,7 +111,7 @@ export function renderBmc(ui, container, dev) {
     function paint(force) {
         const i = info();
         if (!i) { clear(host); host.append(h("div", {class: "itl-empty"}, "Bu cihazda BMC yoxdur.")); return; }
-        const want = !i.reach.ok ? "error" : !isIn() ? "login" : `app:${page}`;
+        const want = !i.reach.ok && !opts.embed ? "error" : !isIn() ? "login" : `app:${page}`;
         const sig = JSON.stringify(i, (k, v) => (k === "progress" && typeof v === "number" ? Math.floor(v) : v));
         if (!force && want === mode) {
             if (view?.refresh) { view.refresh(); return; }
@@ -120,7 +121,7 @@ export function renderBmc(ui, container, dev) {
         if (view?.dispose) view.dispose();
         view = null; mode = want; lastSig = sig;
         clear(host);
-        const frame = browserFrame({url: `https:${"//"}${i.ip || "0.0.0.0"}/${want.startsWith("app") ? `#/${page}` : ""}`, secure: false, title: "Özüimzalı sertifikat", onReload: () => paint(true)});
+        const frame = opts.embed ? embedFrame() : browserFrame({url: `https:${"//"}${i.ip || "0.0.0.0"}/${want.startsWith("app") ? `#/${page}` : ""}`, secure: false, title: "Özüimzalı sertifikat", onReload: () => paint(true)});
         host.append(frame.el);
         if (want === "error") { frame.body.append(errorPage(i)); return; }
         if (want === "login") { frame.body.append(loginPage(i)); return; }

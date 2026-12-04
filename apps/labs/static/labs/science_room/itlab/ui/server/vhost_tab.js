@@ -1,7 +1,7 @@
 // SERVER UI — «vHost» tabı: hipervizorun veb-müştərisi (saxta brauzerdə). Host resursları, virtual maşınlar (yarat,
 // işə sal, konsol, ISO, snapshot), virtual kommutatorlar və VLAN-lı port qrupları, datastore.
 import {h, clear, disposer} from "../dom.js";
-import {browserFrame, led, badge, meter, field, choice, btn, section, kv, fmtGB, simTime} from "./kit.js";
+import {browserFrame, embedFrame, led, badge, meter, field, choice, btn, section, kv, fmtGB, simTime} from "./kit.js";
 import {createScreen} from "./screen_view.js";
 
 const logged = new WeakMap();
@@ -9,7 +9,7 @@ const NAV = [["host", "Host"], ["vms", "Virtual maşınlar"], ["net", "Şəbək�
 const VM_STATE = {off: "Sönülü", post: "POST", setup: "BIOS", "no-boot": "ƏS yoxdur", installer: "Quraşdırıcı", booting: "Yüklənir", running: "İşləyir", panic: "Xəta"};
 const num = v => Number(String(v).replace(",", "."));
 
-export function renderVhost(ui, container, dev) {
+export function renderVhost(ui, container, dev, opts = {}) {
     const {lab} = ui, hostId = dev.id, S = lab.server;
     const d = disposer();
     const root = h("div", {class: "itl-srv-bmc itl-srv-hv"});
@@ -121,7 +121,7 @@ export function renderVhost(ui, container, dev) {
         if (view?.dispose) view.dispose();
         view = null; mode = want; lastSig = sig;
         clear(root);
-        const frame = browserFrame({url: `https:${"//"}${ip || "0.0.0.0"}/ui/${want.startsWith("app") ? `#/${page}` : ""}`, secure: false, title: "Özüimzalı sertifikat", onReload: () => paint(true)});
+        const frame = opts.embed ? embedFrame() : browserFrame({url: `https:${"//"}${ip || "0.0.0.0"}/ui/${want.startsWith("app") ? `#/${page}` : ""}`, secure: false, title: "Özüimzalı sertifikat", onReload: () => paint(true)});
         root.append(frame.el);
         if (want === "down" || want === "noip") {
             frame.body.append(h("div", {class: "itl-srv-neterr"}, h("b", null, "Bu sayta daxil olmaq mümkün deyil"), h("span", {class: "itl-mono"}, "ERR_ADDRESS_UNREACHABLE"),

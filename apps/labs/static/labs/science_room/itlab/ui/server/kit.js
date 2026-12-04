@@ -16,6 +16,12 @@ export function browserFrame({url, title, secure = true, onReload}, ...content) 
     return {el: frame, body};
 }
 
+/** PC brauzerinin içində (ui.pages) göstəriləndə: çərçivəsiz eyni gövdə. */
+export function embedFrame() {
+    const body = h("div", {class: "itl-srv-web-body"});
+    return {el: h("div", {class: "itl-srv-web is-embed"}, body), body};
+}
+
 function lockIcon(secure) {
     return s("svg", {class: "itl-srv-web-lock", viewBox: "0 0 16 16", width: 12, height: 12, "aria-hidden": "true"},
         secure ? [s("rect", {x: 3, y: 7, width: 10, height: 7, rx: 1.5, fill: "currentColor"}), s("path", {d: "M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2", fill: "none", stroke: "currentColor", "stroke-width": 1.6})]

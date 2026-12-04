@@ -15,6 +15,7 @@ export const REASONS = {
     "no-sfp": "SFP modulu taxılmayıb",
     "sfp-mismatch": "SFP modulları və ya optik kabel uyğun gəlmir",
     "sfp-fail": "SFP modulu sıradan çıxıb",
+    "cage-occupied": "DAC kabel üçün SFP yuvası boş olmalıdır",
     "too-long": "Kabel icazə verilən uzunluqdan uzundur",
     "peer-off": "Qarşı cihaz sönülüdür",
     "peer-shutdown": "Qarşı port söndürülüb (shutdown)",
@@ -25,6 +26,7 @@ export const REASONS = {
     "wifi-unset": "Wi-Fi şəbəkəsi (SSID) seçilməyib",
     "wifi-no-ssid": "Belə adlı Wi-Fi şəbəkəsi görünmür",
     "wifi-psk": "Wi-Fi açarı (parol) səhvdir",
+    "wifi-isolated": "Qonaq şəbəkəsində müştəri izolyasiyası",
     // L2
     "vlan-mismatch": "VLAN uyğunsuzluğu",
     "loop": "L2 dövrəsi — yayım fırtınası (broadcast storm)",
@@ -55,6 +57,7 @@ const L1_TEXT = {
     "no-cable": "kabel taxılmayıb", "open": "kabelin o biri ucu heç yerə taxılmayıb", "cable-damaged": "kabel zədəlidir",
     "cable-mismatch": "kabel növü bu porta uyğun deyil", "no-sfp": "SFP modulu taxılmayıb",
     "sfp-mismatch": "SFP modulları (növ/sürət) və ya optik kabel bir-birinə uyğun gəlmir", "sfp-fail": "SFP modulu sıradan çıxıb", "too-long": "kabel icazə verilən uzunluqdan uzundur",
+    "cage-occupied": "DAC kabelin öz ucluğu birbaşa SFP+ yuvasına girir, yuvada isə SFP modulu qalıb — modulu çıxarın (yuva boş olmalıdır)",
     "peer-off": "qarşı cihaz sönülüdür", "peer-shutdown": "qarşı tərəfdəki port söndürülüb (shutdown)", "power-off": "cihaz sönülüdür",
     "port-shutdown": "port söndürülüb (shutdown)", "link-down": "link düşüb",
     "wifi-off": "simsiz adapter sönülüdür", "wifi-unset": "Wi-Fi şəbəkəsi seçilməyib", "wifi-no-ssid": "belə adlı şəbəkəni yayan giriş nöqtəsi yoxdur",
@@ -119,6 +122,9 @@ export function explain(reason, info = {}) {
             if (i.why === "isolated") return `${node}: ${i.ip} (${i.target}) ilə eyni yayım domenində deyil — aradakı kabelləri və portları yoxlayın.`;
             return i.direct === false ? `${node}: növbəti hop ${i.ip} ARP sorğusuna cavab vermir — bu ünvanlı cihaz şəbəkədə yoxdur.`
                 : `${node}: ${i.ip} eyni şəbəkədə olmalıdır, amma ARP sorğusuna cavab verən yoxdur — belə ünvanlı host yoxdur.`;
+        case "wifi-isolated":
+            return `${node} və ${i.target} eyni «${i.ssid}» Wi-Fi şəbəkəsindədir, amma ${i.ap} giriş nöqtəsində müştəri izolyasiyası (client isolation) ` +
+                "açıqdır — qonaq cihazları bir-birini görmür, yalnız şlüzə və internetə çıxa bilir.";
         case "vlan-mismatch": return `${node} → ${i.ip}: ${vlanText(i)}.`;
         case "acl-deny":
             return `${node}: «${i.acl}» ACL-i paketi rədd etdi (${i.if} interfeysi, ${i.dir === "in" ? "giriş" : "çıxış"} istiqaməti; ` +

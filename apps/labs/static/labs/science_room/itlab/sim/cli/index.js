@@ -1,6 +1,6 @@
 // NOS CLI — şəbəkə əməliyyat sisteminin («NOS») əmr sətri: marşrutlaşdırıcı, kommutator, L3 kommutator, firewall.
 // install(lab): "nos" sessiya növünü qeyd edir (`lab.cli(devId)`, `lab.run(devId, [...])`) və `lab.nos` köməkçilərini verir.
-import {markBoot, tracker} from "./logs.js";
+import {markBoot, syncLinks, tracker} from "./logs.js";
 import {createSession} from "./session.js";
 import {configLines, liveView} from "./show_run.js";
 import {bootFrom, ensureStartup, hasStartup, saveStartup, syncDerived} from "./state.js";
@@ -35,6 +35,11 @@ export function install(lab) {
                 markBoot(dev);
                 lab.changed("cfg", {dev: dev.id, boot: true});
             } finally { busy = false; }
+        }
+        // Jurnal hadisə anında yazılır: iki əmr arasında düşüb-qalxan link (boş birləşdirici, kabelin yenidən taxılması)
+        // də %LINK-3-UPDOWN sətri verir. Konsolu heç açılmamış cihazlar ilk «link-flap» hadisəsindən izlənir.
+        for (const dev of Object.values(lab.world.devices)) {
+            if (isNos(dev) && (tracker(dev).states || evt?.kind === "link-flap")) syncLinks(lab, dev);
         }
     });
 

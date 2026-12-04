@@ -5,10 +5,11 @@ import {associations, wifiPortOf} from "./wifi.js";
 import {stp, isSwitch, ingressVlan, egressTag} from "./net_stp.js";
 import {reach, pathOf, phoneVoiceTag} from "./l2.js";
 import {nodes, usable} from "./l3.js";
+import {natProxy} from "./nat.js";
 
 /**
  * → {ok:true, target: Iface, path:[{dev,in,out,vlan}]} | {ok:false, reason, info}
- * reason: "link-down"|"port-shutdown"|"wifi-down"|"loop"|"dup-ip"|"arp-fail"|"vlan-mismatch"|"power-off"|"not-booted"
+ * reason: "link-down"|"port-shutdown"|"wifi-down"|"loop"|"dup-ip"|"arp-fail"|"vlan-mismatch"|"wifi-isolated"|"power-off"|"not-booted"
  */
 export function l2Resolve(snap, outIf, ip) {
     if (!outIf.up || !outIf.l2) return {ok: false, reason: downReason(outIf), info: {dev: outIf.node.name, if: outIf.id, l1: outIf.down, side: "local"}};
@@ -22,6 +23,8 @@ export function l2Resolve(snap, outIf, ip) {
         return {ok: false, reason: "dup-ip", info: {ip, devs: found.map(i => i.node.name)}};
     }
     if (found.length) return {ok: true, target: found[0], path: pathOf(r.hits.get(found[0].key))};
+    const proxy = (natProxy(snap, idx.list).get(ip) || []).filter(seen);     // NAT ünvanı üçün proxy-ARP
+    if (proxy.length) return {ok: true, target: proxy[0], path: pathOf(r.hits.get(proxy[0].key)), proxy: true};
     return diagnose(snap, outIf, ip, idx);
 }
 
@@ -38,9 +41,20 @@ function diagnose(snap, outIf, ip, idx) {
     const c = all.find(usable) || all.find(i => i.node.alive) || all[0];
     if (!c.node.alive) return {ok: false, reason: c.node.why, info: {dev: c.node.name, ip, side: "target"}};
     if (!c.up) return {ok: false, reason: downReason(c), info: {dev: c.node.name, if: c.id, l1: c.down, ip, side: "target"}};
+    const iso = isolation(snap, outIf, c);
+    if (iso) return {ok: false, reason: "wifi-isolated", info: {...iso, ip, dev: outIf.node.name, target: c.node.name}};
     const v = vlanDiagnosis(snap, outIf, c);
     if (v) return {ok: false, reason: "vlan-mismatch", info: {...v, ip, target: c.node.name}};
     return {ok: false, reason: "arp-fail", info: {ip, why: "isolated", dev: outIf.node.name, if: outIf.id, target: c.node.name}};
+}
+
+/** İki Wi-Fi müştərisi eyni giriş nöqtəsində, eyni SSID/VLAN-dadır, amma müştəri izolyasiyası açıqdır → {ssid, ap} | null */
+function isolation(snap, outIf, target) {
+    if (outIf.l2?.t !== "wifi" || target.l2?.t !== "wifi") return null;
+    const wifi = associations(snap), a = wifi.byClient.get(outIf.l2.dev), b = wifi.byClient.get(target.l2.dev);
+    if (!a || !b || a.ap !== b.ap || a.tag !== b.tag || !(a.isolate || b.isolate)) return null;
+    const ap = snap.world.devices[a.ap];
+    return {ssid: a.isolate ? a.ssid : b.ssid, ap: ap?.cfg?.hostname || ap?.name || a.ap};
 }
 
 /** Fiziki qonşuluq qrafı (VLAN nəzərə alınmadan): devId → [{to, out, in}] */

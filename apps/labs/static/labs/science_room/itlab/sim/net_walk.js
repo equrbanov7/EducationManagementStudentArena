@@ -125,7 +125,7 @@ export function walk(snap, srcNode, pkt0, ctx = {}) {
         }
         const l2 = l2Resolve(snap, outIf, r.nextHop);
         if (!l2.ok) {
-            const arp = l2.reason === "arp-fail" || l2.reason === "vlan-mismatch" || l2.reason === "dup-ip";
+            const arp = l2.reason === "arp-fail" || l2.reason === "vlan-mismatch" || l2.reason === "dup-ip" || l2.reason === "wifi-isolated";
             return fail(l2.reason, {...l2.info, outIf: outIf.id, nextHop: r.nextHop, direct: !r.route.via, dst: p.dst}, arp ? "arp" : "drop", arp ? 2 : 1);
         }
         const direct = !r.route.via;

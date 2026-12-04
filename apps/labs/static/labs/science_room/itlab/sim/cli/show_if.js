@@ -34,8 +34,11 @@ function counters(c, port, st) {
     const pin = active * Math.floor(up * (3 + (seed % 7)) + (seed % 50));
     const pout = active * Math.floor(up * (2 + (seed % 5)) + (seed % 30));
     const link = port.link ? c.lab.world.links[port.link] : null;
-    const crc = link && link.ok === false ? 40 + (seed % 60) : 0;
-    return {pin, pout, bin: pin * (180 + (seed % 400)), bout: pout * (160 + (seed % 300)), crc, rate: active * (800 + (seed % 9) * 1000)};
+    let live = null;                                        // mühərrikin sayğacları: flap / boş birləşdirici (link qalxmış olsa da qalır)
+    try { live = c.lab.engine?.counters?.(c.dev.id, port.id) || null; } catch (err) { live = null; }
+    const crc = (link && link.ok === false ? 40 + (seed % 60) : 0) + (live?.crc || 0);
+    return {pin, pout, bin: pin * (180 + (seed % 400)), bout: pout * (160 + (seed % 300)), crc, rate: active * (800 + (seed % 9) * 1000),
+        resets: 1 + (live?.resets || 0)};
 }
 
 function physDetail(c, port) {
@@ -63,7 +66,7 @@ function physDetail(c, port) {
     out.push(`     ${n.pin} packets input, ${n.bin} bytes, 0 no buffer`);
     out.push(`     ${n.crc} input errors, ${n.crc} CRC, 0 frame, 0 overrun, 0 ignored`);
     out.push(`     ${n.pout} packets output, ${n.bout} bytes, 0 underruns`);
-    out.push("     0 output errors, 0 collisions, 1 interface resets");
+    out.push(`     0 output errors, 0 collisions, ${n.resets} interface resets`);
     return out;
 }
 

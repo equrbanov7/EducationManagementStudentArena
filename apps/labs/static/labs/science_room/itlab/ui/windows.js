@@ -120,15 +120,17 @@ export function createWindows(ui, layer, strip) {
         const dev = ui.lab.dev(devId);
         const b = bounds();
         const win = {dev: devId, x: 0, y: 0, w: 0, h: 0, tab: null, min: false, handle: null, tabIds: ""};
-        const wide = ["server", "vm", "nas", "pc", "laptop"].includes(dev.kind);
-        // susmaya görə mərkəzi iş sahəsinin üstündə açılır (rəf və tapşırıq paneli mümkün qədər açıq qalsın)
+        const [prefW, prefH] = ["server", "vm", "nas", "pc", "laptop"].includes(dev.kind) ? [880, 600] : dev.kind === "phone" ? [800, 680] : [820, 540];
+        // susmaya görə mərkəzi iş sahəsinin üstündə və onun eninə sığaraq açılır (rəf və tapşırıq paneli açıq qalsın)
         const center = layer.parentElement?.querySelector(".itl-center")?.getBoundingClientRect();
         const lr = layer.getBoundingClientRect();
         const area = center && center.width > 300 ? {x: center.left - lr.left, y: center.top - lr.top, w: center.width, h: center.height} : {x: 0, y: 0, w: b.w, h: b.h};
-        win.w = saved?.w || Math.min(wide ? 880 : 820, Math.max(MIN_W, b.w - 40));
-        win.h = saved?.h || Math.min(wide ? 600 : 540, Math.max(MIN_H, b.h - 110));
-        win.x = saved?.x ?? Math.max(12, Math.min(area.x + (area.w - win.w) / 2, b.w - win.w - 12)) + ((cascade % 5) - 1) * 26;
-        win.y = saved?.y ?? Math.max(8, Math.min(area.y + 46, b.h - win.h - 50)) + (cascade % 5) * 24;
+        const step = cascade % 5;
+        win.w = saved?.w || Math.min(prefW, Math.max(MIN_W, (area.w >= 560 ? area.w : b.w) - 16));
+        win.h = saved?.h || Math.min(prefH, Math.max(MIN_H, b.h - 110));
+        const slack = Math.max(0, area.w - win.w - 16);
+        win.x = saved?.x ?? clamp(area.x + 8 + clamp(slack / 2 + (step - 1) * 26, 0, slack), 8, Math.max(8, b.w - win.w - 8));
+        win.y = saved?.y ?? clamp(area.y + 46 + step * 24, 8, Math.max(8, b.h - win.h - 12));
         cascade++;
         win.nameEl = h("strong", {class: "itl-win-name"});
         win.subEl = h("small", {class: "itl-win-sub"});

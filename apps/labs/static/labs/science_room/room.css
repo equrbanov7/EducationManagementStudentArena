@@ -16,7 +16,9 @@
 }
 .sr-room *, .sr-room *::before, .sr-room *::after { box-sizing: border-box; }
 .sr-room [hidden] { display: none !important; }
-.sr-room button { font: inherit; color: inherit; cursor: pointer; }
+/* İT laboratoriyasının (.itl-app) düymələri öz rəng/şriftini təyin edir — sıfırlama onlara toxunmur. */
+.sr-room button:where(:not(.itl-app *)) { font: inherit; color: inherit; }
+.sr-room button { cursor: pointer; }
 .sr-room button:disabled { cursor: not-allowed; opacity: .55; }
 .sr-room :is(button, input, textarea, canvas, [tabindex]):focus-visible { outline: 3px solid var(--sr-accent); outline-offset: 2px; }
 .sr-room h2, .sr-room h3, .sr-room h4, .sr-room p { margin: 0; }

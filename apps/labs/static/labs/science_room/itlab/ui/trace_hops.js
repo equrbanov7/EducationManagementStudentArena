@@ -13,6 +13,7 @@ export const REASON_AZ = {
     "no-ip": "IP ünvanı yoxdur", "no-gateway": "standart şlüz yoxdur", "no-route": "marşrut yoxdur", "arp-fail": "ARP cavabı yoxdur", "vlan-mismatch": "VLAN uyğun gəlmir",
     "acl-deny": "ACL qadağan edir", "fw-deny": "firewall siyasəti qadağan edir", "host-fw": "host firewall-u bağlıdır", "nat-missing": "NAT qaydası yoxdur",
     "service-down": "xidmət işləmir", "dns-fail": "DNS ad çevrilmədi", "dup-ip": "təkrarlanan IP ünvanı", "ttl": "TTL bitdi (dövrə)", "loop": "L2 dövrəsi", "wifi-down": "Wi-Fi bağlantısı yoxdur", "mtu": "MTU aşılıb",
+    "wifi-isolated": "qonaq şəbəkəsində müştəri izolyasiyası", "cage-occupied": "DAC üçün SFP yuvası boş olmalıdır",
 };
 const BAD = new Set(["deny", "drop"]);
 

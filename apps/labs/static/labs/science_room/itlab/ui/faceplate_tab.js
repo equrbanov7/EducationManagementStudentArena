@@ -28,7 +28,7 @@ export function renderPhysicalTab(ui, container, dev0) {
     const devId = dev0.id;
     const dev = () => lab.dev(devId);
     const P = () => lab.physical;
-    let sig = "", sideSig = "", selPort = null, roots = [], alive = true, mountRack = null;
+    let sig = "", sideSig = "", selPort = null, roots = [], alive = true, mountRack = null, swapping = false;
     const faces = h("div", {class: "itl-rack-tab__faces"});
     const side = h("div", {class: "itl-rack-tab__side"});
     const root = h("div", {class: "itl-rack-tab"}, faces, side);
@@ -116,6 +116,34 @@ export function renderPhysicalTab(ui, container, dev0) {
             if (psus.length >= 2) out.push(h("p", {class: ["itl-rack-note", P().redundant(devId) ? "is-ok" : ""]}, P().redundant(devId) ? "Ehtiyatlı qida: iki blok müstəqil mənbələrdədir." : "Ehtiyat üçün iki bloku FƏRQLİ PDU və xətlərə (A və B) taxın."));
         }
         return out.length ? sec("Qida", ...out) : null;
+    }
+
+    /** Soyutma nasazlıqları: ventilyator modulunun isti dəyişməsi (köhnə modul çıxır, yenisi yerinə oturur). */
+    function swapFan() {
+        if (swapping) return;
+        const fans = [...faces.querySelectorAll(".itl-rack-fan--sys")];
+        const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const finish = () => {
+            swapping = false;
+            const res = P().replaceFan(devId);
+            ui.flag?.("fan-replace");
+            done(res, res.shutdown ? "Ventilyator modulu dəyişdirildi. Cihaz soyuyandan sonra güc düyməsi ilə yandırın." : "Ventilyator modulu dəyişdirildi — hava axını bərpa olundu.");
+        };
+        if (!fans.length || reduce) return finish();
+        swapping = true;
+        for (const n of fans) n.classList.add("is-swapping");
+        setTimeout(finish, 380);                                     // köhnə modul çıxdı → yenisi girərkən nasazlıq silinir
+        setTimeout(() => { for (const n of fans) n.classList.remove("is-swapping"); }, 800);
+    }
+    function coolSec(dv) {
+        const has = t => dv.faults?.some(f => f.type === t);
+        if (!P() || (!has("fan-fail") && !has("airflow-blocked"))) return null;
+        const out = [];
+        if (has("fan-fail")) out.push(h("p", {class: "itl-rack-note is-bad"}, "Ventilyator modulu dayanıb (arxa paneldə FAN LED-i qırmızıdır) — cihaz qızır və bir azdan qoruyucu rejimdə sönəcək."),
+            row(h("button", {type: "button", class: "itl-rack-btn is-primary", "data-fk": "fan", onClick: swapFan}, "Ventilyatoru dəyiş"), h("span", {class: "itl-rack-state"}, "isti dəyişmə — cihazı söndürmək lazım deyil")));
+        if (has("airflow-blocked")) out.push(h("p", {class: "itl-rack-note is-bad"}, "Hava yolu bağlıdır: ön barmaqlığın qarşısı tutulub."),
+            row(h("button", {type: "button", class: "itl-rack-btn", onClick: () => done({ok: P().clearFault({type: "airflow-blocked", dev: devId})}, "Hava yolu açıldı.")}, "Hava yolunu aç")));
+        return sec("Soyutma", ...out);
     }
 
     function portSec(dv) {
@@ -219,8 +247,10 @@ export function renderPhysicalTab(ui, container, dev0) {
 
     function buildSide() {
         const dv = dev();
+        const held = side.contains(document.activeElement) ? document.activeElement.getAttribute("data-fk") : null;   // fokus itməsin
         clear(side);
-        for (const part of [powerSec(dv), portSec(dv), diskSec(dv), mountSec(dv), passportSec(dv)]) if (part) side.append(part);
+        for (const part of [powerSec(dv), coolSec(dv), portSec(dv), diskSec(dv), mountSec(dv), passportSec(dv)]) if (part) side.append(part);
+        if (held) [...side.querySelectorAll("[data-fk]")].find(n => n.getAttribute("data-fk") === held)?.focus?.();
     }
 
     function refresh() {

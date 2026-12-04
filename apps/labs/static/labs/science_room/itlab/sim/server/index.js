@@ -82,6 +82,7 @@ export function install(lab) {
         return s;
     }
 
+    const tickState = {acc: 0, pending: false};
     const api = {
         isos: ISOS, packages: PACKAGES, hypervisor: HV,
         ensure: devId => get(devId),
@@ -159,13 +160,18 @@ export function install(lab) {
         },
         /** Vaxtı irəli aparır (lab.onTick bunu çağırır). */
         tick(dt) {
-            let changed = false;
+            let hard = false;
             for (const dev of hosts()) {
                 ensure(lab, dev);
-                if (B.advance(lab, dev, dt)) changed = true;
-                if (dev.kind === "server" && bmcTick(lab, dev, dt)) changed = true;
+                const before = `${dev.os.state}|${dev.os.boot?.phase}`;
+                if (B.advance(lab, dev, dt)) tickState.pending = true;
+                if (dev.kind === "server" && bmcTick(lab, dev, dt)) hard = true;
+                if (before !== `${dev.os.state}|${dev.os.boot?.phase}`) hard = true;
             }
-            if (changed) lab.changed("server", {tick: true});
+            // Vəziyyət keçidi dərhal bildirilir; POST/quraşdırma/rebuild irəliləyişi isə saniyədə ən çox ~10 dəfə
+            // (hər kadrda lab.changed bütün UI-ni və mühərrik keşlərini yeniləyərdi).
+            tickState.acc += dt;
+            if (hard || (tickState.pending && tickState.acc >= 0.1)) { tickState.pending = false; tickState.acc = 0; lab.changed("server", {tick: true}); }
         },
     };
 

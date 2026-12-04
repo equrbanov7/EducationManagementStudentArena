@@ -17,6 +17,7 @@ import {dhcpRenew, dhcpRelease, leases, leaseOf, autoDhcp} from "./services.js";
 import {ping, traceroute, tcp, udp, resolve} from "./diag.js";
 import {REASONS, explain, explainLink, reasonTitle, l1Text} from "./net_reasons.js";
 import {registerNetChecks} from "./net_checks.js";
+import {installCounters, countersOf, clearCounters} from "./net_counters.js";
 
 export {REASONS, explain, reasonTitle};
 
@@ -42,6 +43,9 @@ export function installNet(lab) {
         linkState(linkId) { const st = linkState(snap(), linkId); return {...st, detail: explainLink(st)}; },
         portState(devId, portId) { const st = portState(snap(), devId, portId); return {...st, detail: explainLink(st)}; },
         neighbors: devId => neighbors(snap(), devId),
+        /** İnterfeys xəta sayğacları (boş birləşdirici / flap): {crc, input, resets, flaps} */
+        counters: (devId, portId) => countersOf(lab, devId, portId),
+        clearCounters: devId => clearCounters(lab, devId),
         // ── L2 ──
         macTable: switchId => macTable(snap(), switchId),
         loops: () => loops(snap()),
@@ -69,7 +73,8 @@ export function installNet(lab) {
         invalidate: () => invalidate(lab),
     };
 
-    registerNetChecks(lab);
+    registerNetChecks(lab, () => autoDhcp(lab, auto));
+    installCounters(lab);
     lab.onTick(() => { autoDhcp(lab, auto); });
     return lab.engine;
 }

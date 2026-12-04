@@ -48,12 +48,14 @@ const ISP_ZONE = {
     "bulud.example.az": "198.51.100.83",
     "mail.example.az": "198.51.100.25",
     "ntp.example.az": "198.51.100.123",
+    "archive.example.az": "198.51.100.84",   // Linux paket güzgüsü (apt) — sim/server/util.js MIRROR_HOST
 };
 const ISP_SITES = {
     "www.example.az": {title: "Example AZ", body: "Sınaq saytı — internet bağlantınız işləyir."},
     "portal.example.az": {title: "Portal", body: "Tələbə portalı (nümunə)."},
     "xeber.example.az": {title: "Xəbərlər", body: "Günün xəbərləri (nümunə)."},
     "bulud.example.az": {title: "Bulud", body: "Bulud xidmətləri (nümunə)."},
+    "archive.example.az": {title: "Paket arxivi", body: "Linux Server 24 LTS paket güzgüsü (nümunə)."},
 };
 const ISP_DEFAULTS = {
     on: true,
@@ -61,7 +63,7 @@ const ISP_DEFAULTS = {
         ipRouting: true, routes: [],
         loopbacks: {
             Lo0: {ip: "198.51.100.1", mask: 32}, Lo53: {ip: "198.51.100.53", mask: 32}, Lo80: {ip: "198.51.100.80", mask: 32},
-            Lo81: {ip: "198.51.100.81", mask: 32}, Lo82: {ip: "198.51.100.82", mask: 32}, Lo83: {ip: "198.51.100.83", mask: 32},
+            Lo81: {ip: "198.51.100.81", mask: 32}, Lo82: {ip: "198.51.100.82", mask: 32}, Lo83: {ip: "198.51.100.83", mask: 32}, Lo84: {ip: "198.51.100.84", mask: 32},
             Lo25: {ip: "198.51.100.25", mask: 32}, Lo123: {ip: "198.51.100.123", mask: 32}, Lo8: {ip: "8.8.8.8", mask: 32},
         },
         dnsZone: ISP_ZONE,

@@ -28,15 +28,58 @@ export function lookup(c, name) {
         const parts = row.replace(/#.*$/, "").trim().split(/\s+/);
         if (parts.length > 1 && ipValid(parts[0]) && parts.slice(1).some(x => x.toLowerCase() === n)) return {ip: parts[0]};
     }
-    const dns = c.dev.cfg.dns || [];
-    if (!dns.length || !c.lab.engine?.resolve) return {error: "dns"};
-    const tryName = q => safe(() => c.lab.engine.resolve(c.dev.id, q));
-    let r = tryName(name);
-    if (!r?.ok && c.os.search && !name.includes(".")) r = tryName(`${name}.${c.os.search}`) || r;
-    if (r?.ok && r.ip) return {ip: r.ip, server: r.server || dns[0]};
-    return {error: r?.cause === "nxdomain" ? "nx" : "dns", server: r?.server};
+    return dnsQuery(c, name);
 }
 const isLocal = (c, ip) => ip.startsWith("127.") || ownIps(c).includes(ip);
+
+/** Zonada ad → IP (CNAME zənciri ilə). */
+function zoneIp(zone, name) {
+    let cur = String(name).toLowerCase().replace(/\.$/, "");
+    for (let depth = 0; depth < 5; depth++) {
+        const key = Object.keys(zone || {}).find(k => k.toLowerCase().replace(/\.$/, "") === cur);
+        if (key === undefined) return null;
+        const v = zone[key], ip = typeof v === "string" ? v : v?.a || v?.ip || "";
+        if (ipValid(ip)) return ip;
+        if (!v?.cname) return null;
+        cur = String(v.cname).toLowerCase().replace(/\.$/, "");
+    }
+    return null;
+}
+
+/** Bir DNS serverə sorğu. Öz ünvanı / 127.x → yerli bind9 (şəbəkəsiz də cavab verir); başqası → mühərrik. */
+function askDns(c, name, server, depth = 0) {
+    const cfg = c.dev.cfg;
+    if (isLocal(c, server) && server !== "127.0.0.53") {
+        if (!(c.dev.services || []).some(s => s.proto === "udp" && s.port === 53 && s.up !== false)) return {error: "refused", server};
+        const ip = zoneIp(cfg.dnsZone, name);
+        if (ip) return {ip, server};
+        if (depth < 2) for (const fw of cfg.dnsForwarders || []) { const up = isLocal(c, fw) ? null : askDns(c, name, fw, depth + 1); if (up?.ip) return {ip: up.ip, server}; }
+        return {error: "nx", server};
+    }
+    if (!c.lab.engine?.resolve) return {error: "dns", server};
+    const saved = {dns: cfg.dns, hosts: cfg.hosts};                       // mühərrik yalnız cfg.dns-ə baxır: sorğu müddətinə dəyişirik
+    cfg.dns = [server]; cfg.hosts = {};
+    let r = null;
+    try { r = safe(() => c.lab.engine.resolve(c.dev.id, name)); }
+    finally { cfg.dns = saved.dns; if (saved.hosts === undefined) delete cfg.hosts; else cfg.hosts = saved.hosts; }
+    if (r?.ok && r.ip) return {ip: r.ip, server};
+    const text = `${r?.cause || ""} ${r?.detail || ""}`;
+    return {error: /nxdomain/i.test(text) ? "nx" : /service-down|xidməti işləmir/.test(text) ? "refused" : "dns", server};
+}
+
+/** DNS sorğusu (hosts faylına baxmır). server verilməyibsə resolv.conf sırası ilə. → {ip, server} | {error:"dns"|"nx"|"refused", server} */
+export function dnsQuery(c, name, server) {
+    const servers = server ? [server] : (c.dev.cfg.dns || []).filter(ipValid);
+    let last = {error: "dns", server: servers[0]};
+    for (const s of servers) {
+        let r = askDns(c, name, s);
+        if (!r.ip && c.os.search && !String(name).includes(".")) { const r2 = askDns(c, `${name}.${c.os.search}`, s); if (r2.ip) r = r2; }
+        if (r.ip) return r;
+        last = r;
+        if (r.error === "nx") break;                                       // cavab gəldi (ad yoxdur) — növbəti serverə keçilmir
+    }
+    return last;
+}
 
 function ifaceLines(c, port, idx, brief) {
     const up = linkUp(c, port);
@@ -265,17 +308,22 @@ function dns(c, args, stdin, name) {
     const names = args.filter(a => !a.startsWith("+") && !a.startsWith("-") && !a.startsWith("@") && !/^(A|AAAA|ANY|MX|NS)$/.test(a));
     const q = names[0];
     if (!q) return fail(name === "dig" ? "usage: dig [@server] name [+short]" : `usage: ${name} name`);
-    const server = (args.find(a => a.startsWith("@")) || "").slice(1) || (name === "nslookup" && names[1]) || (c.dev.cfg.dns || [])[0] || "";
-    const res = lookup(c, q);
+    const given = (args.find(a => a.startsWith("@")) || "").slice(1) || ((name === "nslookup" || name === "host") && names[1]) || "";
+    const explicit = !given ? "" : ipValid(given) ? given : lookup(c, given).ip || "";
+    if (given && !explicit) return fail(`${name}: couldn't get address for '${given}': not found`);
+    const res = ipValid(q) ? {ip: q} : dnsQuery(c, q, explicit || undefined);
+    const server = res.server || explicit || (c.dev.cfg.dns || [])[0] || "";
+    const down = res.error === "dns" || res.error === "refused";
+    const downMsg = [`;; communications error to ${server || "127.0.0.53"}#53: ${res.error === "refused" ? "connection refused" : "timed out"}`, ";; no servers could be reached"];
     const short = args.includes("+short");
     if (name === "dig") {
         if (short) return res.ip ? [res.ip] : [];
-        if (res.error === "dns") return fail([`;; communications error to ${server || "127.0.0.53"}#53: timed out`, ";; no servers could be reached"], 9);
+        if (down) return fail(downMsg, 9);
         return [`; <<>> DiG 9.18.28 <<>> ${args.join(" ")}`, ";; global options: +cmd", ";; Got answer:", `;; ->>HEADER<<- opcode: QUERY, status: ${res.ip ? "NOERROR" : "NXDOMAIN"}, id: 40${q.length}7`, `;; flags: qr rd ra; QUERY: 1, ANSWER: ${res.ip ? 1 : 0}, AUTHORITY: 0, ADDITIONAL: 1`, "",
             ";; QUESTION SECTION:", `;${q}.\t\t\tIN\tA`, "", ...(res.ip ? [";; ANSWER SECTION:", `${q}.\t\t300\tIN\tA\t${res.ip}`, ""] : []), ";; Query time: 2 msec", `;; SERVER: ${res.server || server || "127.0.0.53"}#53(${res.server || server || "127.0.0.53"}) (UDP)`];
     }
-    if (name === "host") return res.ip ? [`${q} has address ${res.ip}`] : fail(res.error === "nx" ? `Host ${q} not found: 3(NXDOMAIN)` : ";; communications error: timed out\n;; no servers could be reached".split("\n"));
-    if (res.error === "dns") return fail([";; communications error to " + (server || "127.0.0.53") + "#53: timed out", ";; no servers could be reached"]);
+    if (name === "host") return res.ip ? [...(explicit ? ["Using domain server:", `Name: ${given}`, `Address: ${explicit}#53`, "Aliases: ", ""] : []), `${q} has address ${res.ip}`] : fail(res.error === "nx" ? `Host ${q} not found: 3(NXDOMAIN)` : downMsg);
+    if (down) return fail(downMsg);
     const head = [`Server:\t\t${res.server || server || "127.0.0.53"}`, `Address:\t${res.server || server || "127.0.0.53"}#53`, ""];
     return res.ip ? [...head, "Non-authoritative answer:", `Name:\t${q}`, `Address: ${res.ip}`] : {out: [...head, `** server can't find ${q}: NXDOMAIN`], code: 1};
 }

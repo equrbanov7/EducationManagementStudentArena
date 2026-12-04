@@ -2,7 +2,7 @@
 // Real həyatdakı kimi: səhv kabeli taxmaq olur, sadəcə link qalxmır. Qaydalar:
 //   • hər iki cihaz qidalanır, port «shutdown» deyil, kabel zədəsizdir (link.ok)
 //   • kabel port növünə uyğundur (CABLES.ends); optikada hər iki tərəfdə eyni növ/sürət SFP var
-//   • DAC yalnız SFP+ yuvaları arasında, ≤ 5 m; mis kabel ≤ 100 m (patch panel daxil, bütün seqment)
+//   • DAC yalnız BOŞ SFP+ yuvaları arasında (yuvada modul qalıbsa link qalxmır), ≤ 5 m; mis kabel ≤ 100 m (patch panel daxil, bütün seqment)
 //   • patch panel / divar rozetkası passiv keçiddir: ön `n` ↔ arxa `Rn` — iki kabel bir seqment sayılır
 //   • sürət = iki ucun (port + SFP) minimumu
 import {memo, powered} from "./net_snapshot.js";
@@ -34,7 +34,10 @@ function cutLinks(snap) {
 function fitError(snap, dev, port, cable) {
     const media = port.media;
     if (!OPTIC.has(media)) return cable.ends.includes(media) ? null : "cable-mismatch";
-    if (cable.key === "dac") return media === "sfp+" ? null : "cable-mismatch";
+    if (cable.key === "dac") {                                // DAC-ın öz ucluğu yuvaya girir: yuva boş olmalıdır
+        if (media !== "sfp+") return "cable-mismatch";
+        return port.sfp ? "cage-occupied" : null;
+    }
     const sfp = port.sfp ? snap.lab.sfps[port.sfp] : null;
     if (cable.fiber) {
         if (!sfp) return "no-sfp";

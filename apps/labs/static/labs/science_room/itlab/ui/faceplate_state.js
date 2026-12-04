@@ -105,7 +105,7 @@ export function deviceState(lab, dev, opts = {}) {
             txt.lcd4 = show ? (l.onBattery ? `QALIB ≈ ${l.runtimeMin} dəq` : "ŞƏBƏKƏ REJİMİ") : "";
         }
     }
-    return {led, txt, on, fed};
+    return {led, txt, on, fed, fans: has("fan-fail") ? "fail" : on ? "run" : "stop"};
 }
 
 /** root altındakı LED / mətn qovşaqlarını yeniləyir. Qovşaq siyahısı root-da keşlənir (struktur dəyişəndə root yenidən qurulur). */
@@ -125,6 +125,7 @@ export function applyState(root, lab, dev, opts = {}) {
     }
     const power = st.on ? "on" : st.fed ? "standby" : "dead";
     if (root.getAttribute("data-power") !== power) root.setAttribute("data-power", power);
+    if (root.getAttribute("data-fans") !== st.fans) root.setAttribute("data-fans", st.fans);
     return st;
 }
 

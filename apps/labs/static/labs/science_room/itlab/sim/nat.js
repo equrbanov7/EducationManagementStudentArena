@@ -3,10 +3,37 @@
 // Sessiyalar paketin gedişində yaranır (ctx.sessions) və cavab paketi geri tərcümə olunur; son tərcümələr
 // `natTable(devId)` üçün iş vaxtı yaddaşında saxlanır (saxlamaya yazılmır — real cihazda da yenidən yüklənəndə silinir).
 import {aclSelects} from "./acl.js";
-import {runtime} from "./net_snapshot.js";
+import {runtime, memo} from "./net_snapshot.js";
+import {isIp, inSubnet} from "./ip.js";
 
 const inList = (list, ifId) => Array.isArray(list) && list.includes(ifId);
 const samePort = (a, b) => Number(a ?? 0) === Number(b ?? 0);
+
+/**
+ * Proxy-ARP: statik NAT / port yönləndirmə ilə «sahib olunan» xarici ünvanlar. Real marşrutlaşdırıcı kimi cihaz
+ * xarici (outside) interfeysinin öz şəbəkəsinə düşən `outsideIp` üçün ARP sorğusuna özü cavab verir —
+ * əks halda provayder həmin ünvanı heç kimdə tapmaz. → Map<ip, [Iface]>
+ */
+export function natProxy(snap, nodeList) {
+    return memo(snap, "natProxy", () => {
+        const out = new Map();
+        for (const node of nodeList) {
+            const nat = node.bmc ? null : node.dev.cfg?.nat;
+            if (!nat || !Array.isArray(nat.static) || !nat.static.length) continue;
+            for (const iface of node.ifaces) {
+                if (!iface.ip || !inList(nat.outside, iface.id)) continue;
+                for (const st of nat.static) {
+                    const ip = st.outsideIp;
+                    if (!ip || !isIp(ip) || !st.insideIp || ip === iface.ip || (st.outIf && st.outIf !== iface.id)) continue;
+                    if (!inSubnet(ip, iface.ip, iface.mask)) continue;
+                    if (!out.has(ip)) out.set(ip, []);
+                    if (!out.get(ip).includes(iface)) out.get(ip).push(iface);
+                }
+            }
+        }
+        return out;
+    });
+}
 
 /** Determinik efemer port (eyni axın → eyni port; təsadüfi ədəd işlədilmir). */
 export function ephemeralPort(src, dst, dport) {

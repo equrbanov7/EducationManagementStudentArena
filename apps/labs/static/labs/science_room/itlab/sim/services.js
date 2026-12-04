@@ -2,8 +2,11 @@
 // DNS:  hostun cfg.dns serverlərinə udp/53 sorğusu → serverin `dns` xidməti + cfg.dnsZone; cfg.dnsForwarders ilə yuxarı server.
 // DHCP: DISCOVER yayımdır — yalnız eyni yayım domenindəki serverə çatır; başqa şəbəkədəki serverə yalnız
 //       relay (cfg.helpers[ifId] = serverIp, «ip helper-address») vasitəsilə. İcarələr serverin cfg.dhcp.leases-indədir.
-import {getSnap} from "./net_snapshot.js";
+import {getSnap, runtime} from "./net_snapshot.js";
 import {isIp, parseIp, formatIp, toPrefix, inSubnet, hostRange, isLinkLocal} from "./ip.js";
+import {l1Peer} from "./l1.js";
+import {associations} from "./wifi.js";
+import {isSwitch} from "./net_stp.js";
 import {reach} from "./l2.js";
 import {nodes, usable} from "./l3.js";
 import {downReason} from "./net_arp.js";
@@ -136,6 +139,73 @@ function viaRelay(snap, relay) {
     return {ok: true, server, pool, via: relay};
 }
 
+/**
+ * DHCP müştəri portunun «qoşulma izi»: link + qoşulduğu yayım domenini təyin edən ilk kommutator portu (rejim, VLAN,
+ * səs VLAN-ı; telefonun arxasındakı kompüter üçün telefonun uplinki), Wi-Fi-da AP/SSID/teq, VM-də port qrupu.
+ * İz dəyişəndə (VLAN dəyişdi, kabel başqa porta taxıldı, link düşüb-qalxdı) köhnə icarə etibarsız sayılır.
+ */
+function attachPrint(snap, dev, port) {
+    if (port.media === "wifi") {
+        const a = associations(snap).byClient.get(dev.id);
+        return a ? `wifi|${a.ap}|${a.ssid}|${a.tag}` : "down";
+    }
+    if (port.vnet && dev.place?.host) {
+        const iface = nodes(snap).byId.get(dev.id)?.ifaces.find(i => i.port === port.id);
+        return iface?.up && iface.l2 ? `vm|${iface.l2.host}|${iface.l2.vswitch}|${iface.l2.vlan}` : "down";
+    }
+    const parts = [];
+    let cur = {dev: dev.id, port: port.id};
+    for (let i = 0; i < 4; i++) {
+        const peer = l1Peer(snap, cur.dev, cur.port);
+        if (!peer) return "down";
+        const far = snap.world.devices[peer.dev], l2 = far.ports.find(p => p.id === peer.port)?.l2;
+        if (far.kind === "phone" && peer.port === "pc") { parts.push(far.id); cur = {dev: far.id, port: "lan"}; continue; }
+        parts.push(`${peer.dev}:${peer.port}`);
+        if (isSwitch(far) && l2) parts.push(l2.mode === "trunk" ? `trunk|${l2.native ?? ""}|${JSON.stringify(l2.allowed ?? "all")}` : `access|${l2.vlan ?? ""}|${l2.voice ?? ""}`);
+        break;
+    }
+    return `up|${parts.join("|")}`;
+}
+
+const printKey = (dev, port) => `${dev.id}:${port.id}`;
+const NO_OFFER = new Set(["dhcp-no-server", "dhcp-no-pool", "dhcp-pool-empty"]);
+
+function dropLeases(lab, mac, keep) {
+    let n = 0;
+    for (const other of Object.values(lab.world.devices)) {
+        if (other !== keep && other.cfg?.dhcp?.leases?.[mac]) { delete other.cfg.dhcp.leases[mac]; n++; }
+    }
+    return n;
+}
+
+/**
+ * Köhnəlmiş icarələr: müştəri portunun qoşulma izi icarə alınan andan dəyişibsə (və link qalxıbsa) müştəri real
+ * avadanlıq kimi DHCP-ni yenidən başladır; yeni yayım domenində cavab yoxdursa köhnə ünvan silinir. → yenilənənlərin sayı
+ */
+function refreshStale(lab) {
+    const snap = getSnap(lab), prints = runtime(lab).dhcp, stale = [];
+    for (const dev of Object.values(lab.world.devices)) {
+        for (const port of dev.ports) {
+            if (!port.l3?.dhcp || port.role === "bmc") continue;
+            const key = printKey(dev, port), now = attachPrint(snap, dev, port), was = prints.get(key);
+            prints.set(key, now);
+            if (was === undefined || was === now || now === "down") continue;
+            if (port.l3.ip && !isLinkLocal(port.l3.ip)) stale.push([dev, port]);
+        }
+    }
+    for (const [dev, port] of stale) {
+        const res = dhcpRenew(lab, dev.id, port.id, {quiet: true});
+        if (res.ok) continue;
+        if (!NO_OFFER.has(res.reason)) { prints.set(printKey(dev, port), "retry"); continue; }   // müştəri hələ hazır deyil (yüklənir, dövrə) — sonra
+        Object.assign(port.l3, {ip: "", mask: 0});               // serverdəki qeyd qalır: müştəri qayıtsa eyni ünvanı alacaq
+        dev.cfg.gateway = "";
+        dev.cfg.dns = [];
+        lab.changed("dhcp", {dev: dev.id, port: port.id});
+        lab.log(`DHCP: ${dev.cfg?.hostname || dev.name} yeni şəbəkədə ünvan ala bilmədi — köhnə icarə etibarsızdır.`, {level: "warn", dev: dev.id});
+    }
+    return stale.length;
+}
+
 function apipa(mac) {
     const hex = String(mac || "").replace(/[^0-9a-fA-F]/g, "");
     const a = parseInt(hex.slice(8, 10) || "1", 16) || 1, b = parseInt(hex.slice(10, 12) || "1", 16) || 1;
@@ -191,7 +261,9 @@ export function dhcpRenew(lab, devId, portId, opts = {}) {
     dev.cfg.gateway = lease.gateway;
     dev.cfg.dns = dns;
     serverDev.cfg.dhcp.leases[port.mac] = {ip, pool: pool.name, host: dev.cfg.hostname || dev.name, dev: dev.id, t: lab.world.clock};
-    if (!same) {
+    const moved = dropLeases(lab, port.mac, serverDev);        // başqa serverdəki köhnə icarə qalmır
+    runtime(lab).dhcp.set(printKey(dev, port), attachPrint(snap, dev, port));
+    if (!same || moved) {
         lab.changed("dhcp", {dev: devId, port: port.id});
         lab.log(`DHCP: ${node.name} ${ip}/${mask} ünvanını aldı (server: ${offer.server.name}${offer.via ? `, relay: ${offer.via.relay.name}` : ""})`, {dev: devId});
     }
@@ -204,9 +276,7 @@ export function dhcpRelease(lab, devId, portId) {
     const dev = lab.world.devices[devId];
     const port = dev ? pickPort(dev, portId) : null;
     if (!port) return {ok: false, reason: "dhcp-not-client"};
-    for (const other of Object.values(lab.world.devices)) {
-        if (other.cfg?.dhcp?.leases?.[port.mac]) delete other.cfg.dhcp.leases[port.mac];
-    }
+    dropLeases(lab, port.mac, null);
     const had = !!port.l3.ip;
     Object.assign(port.l3, {ip: "", mask: 0});
     if (port.l3.dhcp) { dev.cfg.gateway = ""; dev.cfg.dns = []; }
@@ -236,10 +306,18 @@ export function leaseOf(snap, devId, portId) {
     return {ok: false};
 }
 
-/** Ünvansız qalmış DHCP müştəriləri üçün səssiz cəhd (tick-də; dünya dəyişməyibsə təkrar etmir). */
+/**
+ * DHCP müştərilərinin fon işi (tick-də və şəbəkə yoxlamalarından əvvəl; dünya dəyişməyibsə heç nə etmir):
+ * qoşulması dəyişmiş müştərilər icarəni yeniləyir, ünvansız qalanlar səssiz yenidən cəhd edir.
+ */
 export function autoDhcp(lab, state) {
-    if (state.rev === lab.world.rev) return 0;
-    let got = 0;
+    if (state.busy || state.rev === lab.world.rev) return 0;
+    state.busy = true;
+    try { return runAuto(lab, state); } finally { state.busy = false; }
+}
+
+function runAuto(lab, state) {
+    let got = refreshStale(lab);
     for (const dev of Object.values(lab.world.devices)) {
         for (const port of dev.ports) {
             if (!port.l3?.dhcp || port.role === "bmc") continue;

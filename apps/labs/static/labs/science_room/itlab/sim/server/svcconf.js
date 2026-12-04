@@ -188,15 +188,22 @@ export function bindConf(files) {
             if (/^\$ORIGIN\s+(\S+)/.test(row)) { origin = /^\$ORIGIN\s+(\S+)/.exec(row)[1].replace(/\.$/, ""); continue; }
             if (row.startsWith("$") || /\b(SOA|NS|MX|TXT|PTR|SRV)\b/.test(row) || /^[\d\s()]+$/.test(row) || row === ")") continue;
             const parts = row.split(/\s+/);
-            const ai = parts.indexOf("A");
-            if (ai < 0) { if (parts.includes("CNAME")) continue; problems.push(`${file[1]}:${i + 1}: unknown RR type or syntax error near '${parts[0]}'`); bad = true; continue; }
+            const ai = parts.indexOf("A"), ci = parts.indexOf("CNAME");
+            const full = h => (h === "@" ? origin : h.endsWith(".") ? h.slice(0, -1) : `${h}.${origin}`).toLowerCase();
+            if (ai < 0 && ci > 0) {                                            // ləqəb: `intranet IN CNAME srv-intra` → {cname: "srv-intra.<zona>"}
+                const target = parts[ci + 1];
+                if (!target || /^\s/.test(rows[i])) { problems.push(`${file[1]}:${i + 1}: CNAME needs an owner name and a target`); bad = true; continue; }
+                zone[full(parts[0])] = {cname: full(target)};
+                last = parts[0];
+                continue;
+            }
+            if (ai < 0) { problems.push(`${file[1]}:${i + 1}: unknown RR type or syntax error near '${parts[0]}'`); bad = true; continue; }
             const ip = parts[ai + 1];
             if (!ipValid(ip)) { problems.push(`${file[1]}:${i + 1}: bad dotted quad '${ip ?? ""}'`); bad = true; continue; }
             let host = /^\s/.test(rows[i]) ? last : parts[0];
             if (host === "IN" || host === "A" || /^\d+$/.test(host)) host = last;
             last = host;
-            const fqdn = host === "@" ? origin : host.endsWith(".") ? host.slice(0, -1) : `${host}.${origin}`;
-            zone[fqdn.toLowerCase()] = ip;
+            zone[full(host)] = ip;
         }
         if (bad) problems.push(`zone ${name}/IN: loaded with errors (bad records skipped)`);
         else problems.push(`zone ${name}/IN: loaded serial 1`);

@@ -1,6 +1,8 @@
 // İT laboratoriyası — «Server otağı» görünüşünün kiçik HUD paneli: xətlər üzrə qida yükü, UPS batareyası,
 // rəflərin temperaturu və xəbərdarlıqlar (klik → cihaza fokus). Yalnız GÖZLƏ görünən şeylər göstərilir:
 // nasazlıq axtarışı (ticket) rejimində kabel problemləri burada açılmır — onları LED-lərdən tapmaq lazımdır.
+// Qəza təlimi: hər xəttin yanında «Gərginliyi kəs / Bərpa et» — {type:"mains-fail", feed} nasazlığını yazır/silir;
+// nəyin işlək qaldığı LED-lərdən, UPS-in batareya ehtiyatı isə bu paneldən (lab.tick ilə azalır) görünür.
 import {h, clear} from "./dom.js";
 
 const kw = w => (w >= 1000 ? `${(w / 1000).toFixed(2).replace(".", ",")} kVt` : `${Math.round(w)} Vt`);
@@ -18,6 +20,26 @@ export function createHud(ui, container, opts = {}) {
     function bar(pct, level) {
         return h("span", {class: ["itl-rack-meter", level && `is-${level}`], role: "img", "aria-label": `${pct} faiz`},
             h("span", {class: "itl-rack-meter__fill", vars: {"--p": `${Math.max(0, Math.min(100, pct))}%`}}));
+    }
+
+    /** Xətti kəsir / bərpa edir və nəticəni bir cümlə ilə deyir (nə söndü, hansı UPS batareyaya keçdi). */
+    function drill(feed, cut) {
+        const P = lab.physical, devs = () => Object.values(lab.world.devices).filter(d => d.kind !== "vm");
+        const alive = d => !!d.power.on && d.power.fed !== false;
+        const before = new Set(devs().filter(alive).map(d => d.id));
+        if (cut) P.fault({type: "mains-fail", feed}); else P.clearFault({type: "mains-fail", feed});
+        P.recompute();
+        ui.flag?.(cut ? "mains-cut" : "mains-restore");
+        if (!cut) { ui.toast?.(`Xətt ${feed}: şəbəkə gərginliyi bərpa olundu.`, "ok"); return refresh(); }
+        const dark = devs().filter(d => d.kind !== "pdu" && d.kind !== "ups" && before.has(d.id) && !alive(d)).map(d => d.name);
+        const batt = devs().filter(d => d.kind === "ups" && P.load(d.id).onBattery).map(d => d.name);
+        const cabled = devs().some(d => d.kind === "pdu" || d.kind === "ups" ? d.cfg?.feed === feed : false);
+        const parts = [`Xətt ${feed}: şəbəkə gərginliyi kəsildi.`];
+        if (dark.length) parts.push(`Söndü: ${dark.slice(0, 4).join(", ")}${dark.length > 4 ? ` və daha ${dark.length - 4}` : ""}.`);
+        if (batt.length) parts.push(`Batareyaya keçdi: ${batt.join(", ")}.`);
+        if (!dark.length && !batt.length) parts.push(cabled ? "Heç bir cihaz sönmədi — ehtiyat işləyir." : "Bu xətdən heç nə qidalanmır: ona PDU/UPS qoşulmayıb.");
+        ui.toast?.(parts.join(" "), dark.length ? "warn" : "ok");
+        refresh();
     }
 
     function collect() {
@@ -38,6 +60,7 @@ export function createHud(ui, container, opts = {}) {
         const next = JSON.stringify(data);
         if (next === sig) return;
         sig = next;
+        const held = body.contains(document.activeElement) ? document.activeElement.getAttribute("data-feed") : null;   // fokus itməsin
         clear(body);
         const power = h("section", {class: "itl-rack-hud__sec"}, h("h5", null, "Qida"));
         for (const f of data.feeds) {
@@ -45,6 +68,10 @@ export function createHud(ui, container, opts = {}) {
             power.append(h("div", {class: ["itl-rack-hud__row", !f.ok && "is-dead"]},
                 h("span", {class: ["itl-rack-feeddot", `is-${f.id}`]}, f.id),
                 h("span", {class: "itl-rack-hud__label"}, f.ok ? `Xətt ${f.id}` : `Xətt ${f.id} — kəsilib`),
+                opts.allowMainsDrill === false ? null : h("button", {type: "button", class: ["itl-rack-chip", "itl-rack-hud__cut", !f.ok && "is-on"], "aria-pressed": String(!f.ok), "data-feed": f.id,
+                    "aria-label": f.ok ? `Xətt ${f.id}: şəbəkə gərginliyini kəs` : `Xətt ${f.id}: şəbəkə gərginliyini bərpa et`,
+                    title: f.ok ? "Qəza təlimi: şəbəkə gərginliyini kəs — nəyin işlək qaldığına baxın" : "Şəbəkə gərginliyini bərpa et",
+                    onClick: () => drill(f.id, f.ok)}, f.ok ? "Gərginliyi kəs" : "Bərpa et"),
                 f.maxWatts ? bar(f.pct, level) : null,
                 h("span", {class: "itl-rack-hud__val"}, f.maxWatts ? `${kw(f.watts)} / ${kw(f.maxWatts)}` : "qoşulmayıb")));
         }
@@ -75,6 +102,7 @@ export function createHud(ui, container, opts = {}) {
         }
         if (data.warns.length) warn.append(list);
         body.append(power, heat, warn);
+        if (held) body.querySelector(`[data-feed="${held}"]`)?.focus?.();
     }
     refresh();
     return {refresh, dispose() { root.remove(); }};

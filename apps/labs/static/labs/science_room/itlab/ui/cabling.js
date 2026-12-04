@@ -5,7 +5,7 @@
 //   cable.from   — birinci seçilmiş uc {dev, port} və ya null
 //   pick(key|null) · pickSfp(key|null) · cancel() · click(devId, portId) → {ok, action, …}
 //   subscribe(fn) → off   (vəziyyət dəyişəndə; əlavə olaraq ui.emit("cable", cable) varsa o da çağırılır)
-//   lengthFor(a, b) → metr  (otaq görünüşü öz həndəsəsinə görə əvəz edə bilər)
+//   lengthFor(a, b) → metr  (istəyə görə əvəzləmə; standart — lab.physical.suggestLength: rəflərin və otaqların planı)
 // Fiziki cəhətdən MÜMKÜN olmayan birləşmə (məs. qida ucluğu RJ45 yuvasına) rədd edilir; qalan hər şey taxılır —
 // link qalxmasa, səbəbi LED-lərdən və kabelə baxmaqla tapılır (lab.physical.cableIssues).
 
@@ -57,17 +57,8 @@ export function createCabling(ui) {
         return REJECT.modular;
     }
 
-    function defaultLength(a, b) {
-        const w = lab().world, da = w.devices[a.dev], db = w.devices[b.dev];
-        const ra = da?.place?.rack || null, rb = db?.place?.rack || null;
-        if (ra && rb && ra === rb) {
-            const du = Math.abs((da.place.u || 0) - (db.place.u || 0));
-            return Math.max(0.5, Math.round((0.6 + du * 0.045 + (da.place.u === 0 || db.place.u === 0 ? 0.3 : 0)) * 2) / 2);
-        }
-        if (ra && rb) return 5;                                      // qonşu rəf
-        if (!ra && !rb) return 3;                                    // masa üstü / stend
-        return 20;                                                   // rəf ↔ iş yeri (üfüqi kabel)
-    }
+    /** Yeni kabelin başlanğıc uzunluğu: otağın planından (sim/physical_geo.js); sonra kabelin pəncərəsində dəyişdirilir. */
+    const defaultLength = (a, b) => lab().physical?.suggestLength?.(a, b) || 2;
 
     const cable = {
         type: null, sfp: null, from: null,
@@ -121,7 +112,7 @@ export function createCabling(ui) {
             cable.from = null;
             if (res.ok) {
                 const text = `${lab().cables[cable.type]?.title || cable.type}: ${nameOf(a.dev, a.port)} ↔ ${nameOf(b.dev, b.port)}`;
-                say(text, "ok");
+                say(`${text} · ≈ ${String(res.link.len).replace(".", ",")} m`, "ok");
                 lab().log(`Kabel taxıldı — ${text}`);
                 try { ui.flag?.("cable"); } catch (err) { /* telemetriya yoxdur */ }
                 try { ui.ctx?.sound?.("click"); } catch (err) { /* səs yoxdur */ }
