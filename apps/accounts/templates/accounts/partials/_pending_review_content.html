@@ -4,7 +4,7 @@
 
 
 {% comment %}C3 (2026-07-03): mikro inline-style-lar klass-lara köçürüldü (external CSS).{% endcomment %}
-<link rel="stylesheet" href="{% static 'accounts/css/pending_review.css' %}">
+<link rel="stylesheet" href="{% static 'accounts/css/pending_review.css' %}?v=20261205-redesign">
 
 <div class="pr-filter-card">
     <form method="get" class="js-auto-filter-form" data-auto-filter-form>
@@ -78,75 +78,83 @@
 
 {% if review_items %}
     <div class="pr-list-container">
-        <h3 class="pr-section-title">
-            <i class="fas fa-list-check"></i>
-            {% trans "list_title" context "profile.pending_review" %} ({{ total_count }})
-        </h3>
+        <div class="pr-list-head">
+            <h3 class="pr-section-title">
+                <i class="fas fa-list-check" aria-hidden="true"></i>
+                {% trans "list_title" context "profile.pending_review" %}
+            </h3>
+            <span class="pr-count-pill">{{ total_count }}</span>
+        </div>
 
+        <ul class="pr-list">
         {% for item in review_items %}
-            <div class="pr-item-card">
-                <div class="pr-item-icon">
+            <li class="pr-item-card{% if item.status == 'late' or item.status == 'expired' %} pr-item-card--warn{% endif %}">
+                <div class="pr-item-icon" aria-hidden="true">
                     <i class="{{ item.icon }}"></i>
                 </div>
 
                 <div class="pr-item-content">
-                    <h4 class="pr-item-title">
-                        {{ item.title }}
-                        <span class="pr-badge pr-badge-type">{{ item.type_label }}</span>
-                        {% if item.supervision_removed %}
-                            <span class="pr-badge pr-badge-proctor pending-review-1"
-                                  title="{% trans 'Bu cəhd imtahan nəzarəti (proktorinq) tərəfindən pozuntuya görə dayandırılıb' %}">
-                                <i class="fas fa-shield-alt me-1"></i>{% trans 'Nəzarətçi atıb' %}
+                    <div class="pr-item-head">
+                        <h4 class="pr-item-title">{{ item.title }}</h4>
+                        <div class="pr-item-chips">
+                            <span class="pr-badge pr-badge-type">{{ item.type_label }}</span>
+                            <span class="pr-badge pr-badge-status pr-badge-status--{{ item.status|default:'other' }}">
+                                {% if item.status == 'submitted' %}
+                                    {% trans "status_submitted" context "profile.pending_review" %}
+                                {% elif item.status == 'expired' %}
+                                    {% trans "status_expired" context "profile.pending_review" %}
+                                {% elif item.status == 'pending' %}
+                                    {% trans "status_pending" context "profile.pending_review" %}
+                                {% elif item.status == 'late' %}
+                                    {% trans "status_late" context "profile.pending_review" %}
+                                {% else %}
+                                    {{ item.status }}
+                                {% endif %}
+                            </span>
+                            {% if item.supervision_removed %}
+                                <span class="pr-badge pr-badge-proctor"
+                                      title="{% trans 'Bu cəhd imtahan nəzarəti (proktorinq) tərəfindən pozuntuya görə dayandırılıb' %}">
+                                    <i class="fas fa-shield-alt" aria-hidden="true"></i>{% trans 'Nəzarətçi atıb' %}
+                                </span>
+                            {% endif %}
+                            {% if item.is_recheck and item.review_window_seconds_left > 0 %}
+                                <span class="pr-badge pr-badge-recheck"><i class="fas fa-redo" aria-hidden="true"></i>{% trans 'Yenidən yoxla' %}</span>
+                            {% elif not item.can_view_student_identity and item.review_window_seconds_left > 0 %}
+                                <span class="pr-badge pr-badge-recheck"><i class="fas fa-user-secret" aria-hidden="true"></i>{% trans 'Anonim' %}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="pr-item-meta">
+                        <span class="pr-meta-item pr-meta-item--student">
+                            <i class="fas fa-user-graduate" aria-hidden="true"></i>
+                            {% if item.student_display %}{{ item.student_display }}{% else %}{% trans 'Anonim tələbə' %}{% endif %}
+                        </span>
+                        {% if item.creator_display %}
+                            <span class="pr-meta-item">
+                                <i class="fas fa-chalkboard-teacher" aria-hidden="true"></i>{% trans 'Müəllim:' %} {{ item.creator_display }}
                             </span>
                         {% endif %}
-                        {% if item.is_recheck and item.review_window_seconds_left > 0 %}
-                            <span class="pr-badge pr-badge-recheck"><i class="fas fa-redo me-1"></i>{% trans 'Yenidən yoxla' %}</span>
-                        {% elif not item.can_view_student_identity and item.review_window_seconds_left > 0 %}
-                            <span class="pr-badge pr-badge-recheck"><i class="fas fa-user-secret me-1"></i>{% trans 'Anonim' %}</span>
+                        {% if item.course_title %}
+                            <span class="pr-meta-item">
+                                <i class="fas fa-book" aria-hidden="true"></i>{{ item.course_title }}
+                            </span>
                         {% endif %}
-                    </h4>
-                    
-                    <div class="pr-item-meta">
-                        <strong>
-                            <i class="fas fa-user-graduate me-1 text-primary"></i>
-                            {% if item.student_display %}{{ item.student_display }}{% else %}{% trans 'Anonim tələbə' %}{% endif %}
-                        </strong>
-                        {% if item.creator_display %}
-                            <span class="pr-item-meta-divider">•</span>
-                            <span><i class="fas fa-chalkboard-teacher me-1 text-primary"></i>{% trans 'Müəllim:' %} {{ item.creator_display }}</span>
-                        {% endif %}
-                        <span class="pr-item-meta-divider">•</span>
-                        <span>{{ item.course_title|default:"-" }}</span>
-                        
                         {% if item.group_name %}
-                            <span class="pr-item-meta-divider">•</span>
-                            <span>{% trans "group_prefix" context "profile.pending_review" %}: {{ item.group_name }}</span>
+                            <span class="pr-meta-item">
+                                <i class="fas fa-users" aria-hidden="true"></i>{% trans "group_prefix" context "profile.pending_review" %}: {{ item.group_name }}
+                            </span>
                         {% endif %}
-                        
                         {% if item.submitted_at %}
-                            <span class="pr-item-meta-divider">•</span>
-                            <span><i class="far fa-paper-plane me-1"></i>{% trans 'Göndərilib:' %} {{ item.submitted_at|date:"d.m.Y H:i" }}</span>
+                            <span class="pr-meta-item">
+                                <i class="far fa-paper-plane" aria-hidden="true"></i>{% trans 'Göndərilib:' %} {{ item.submitted_at|date:"d.m.Y H:i" }}
+                            </span>
                         {% endif %}
-                        
-                        <span class="pr-item-meta-divider">•</span>
-                        <span class="pr-badge pr-badge-status {% if item.status == 'submitted' or item.status == 'late' or item.status == 'pending' %}pending{% else %}graded{% endif %}">
-                            {% if item.status == 'submitted' %}
-                                {% trans "status_submitted" context "profile.pending_review" %}
-                            {% elif item.status == 'expired' %}
-                                {% trans "status_expired" context "profile.pending_review" %}
-                            {% elif item.status == 'pending' %}
-                                {% trans "status_pending" context "profile.pending_review" %}
-                            {% elif item.status == 'late' %}
-                                {% trans "status_late" context "profile.pending_review" %}
-                            {% else %}
-                                {{ item.status }}
-                            {% endif %}
-                        </span>
                     </div>
 
                     {% if item.countdown_mode == 'recheck' and item.review_window_seconds_left > 0 %}
                         <div class="pr-timer-box">
-                            <i class="fas fa-hourglass-half"></i>
+                            <i class="fas fa-hourglass-half" aria-hidden="true"></i>
                             <span data-review-queue-countdown
                                   data-seconds="{{ item.review_window_seconds_left }}">
                                 {% trans 'Yenidən yoxlama vaxtı hesablanır...' %}
@@ -156,18 +164,19 @@
                 </div>
 
                 <div class="pr-item-action">
-                    <a href="{{ item.action_url }}" class="pr-btn-review">
+                    <a href="{{ item.action_url }}" class="pr-btn-review{% if item.action_code == 'view' %} pr-btn-review--ghost{% endif %}">
                         {% if item.action_code == 'recheck' %}
-                            <i class="fas fa-search"></i> {% trans 'Yenidən yoxla' %}
+                            <i class="fas fa-search" aria-hidden="true"></i> {% trans 'Yenidən yoxla' %}
                         {% elif item.action_code == 'view' %}
-                            <i class="fas fa-eye"></i> {% trans 'Bax' %}
+                            <i class="fas fa-eye" aria-hidden="true"></i> {% trans 'Bax' %}
                         {% else %}
-                            <i class="fas fa-check-double"></i> {% trans 'Yoxla' %}
+                            <i class="fas fa-check" aria-hidden="true"></i> {% trans 'Yoxla' %}
                         {% endif %}
                     </a>
                 </div>
-            </div>
+            </li>
         {% endfor %}
+        </ul>
     </div>
 
     {% if not embedded_in_profile %}
