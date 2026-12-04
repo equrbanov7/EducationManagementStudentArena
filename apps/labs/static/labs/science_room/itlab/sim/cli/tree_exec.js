@@ -64,17 +64,17 @@ function bootLines(c) {
 }
 
 function reload(c) {
-    const confirm = ctx => ctx.ask("Proceed with reload? [confirm]", (line, next) => {
+    const confirmReload = ctx => ctx.ask("Proceed with reload? [confirm]", (line, next) => {
         const t = line.trim().toLowerCase();
         if (t && !t.startsWith("y")) return;
         next.reboot(bootLines(next));
     });
-    if (!isDirty(c.dev)) { confirm(c); return; }
+    if (!isDirty(c.dev)) { confirmReload(c); return; }
     c.ask("System configuration has been modified. Save? [yes/no]: ", (line, next) => {
         const t = line.trim().toLowerCase();
         if (t.startsWith("y")) save(next);
         else if (!t.startsWith("n")) { next.out("% Please answer 'yes' or 'no'."); reload(next); return; }
-        confirm(next);
+        confirmReload(next);
     });
 }
 

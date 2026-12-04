@@ -53,7 +53,7 @@ export function createDialogs(root) {
         return api;
     }
 
-    function confirm(text, {title = "Təsdiq", ok = "Bəli", cancel = "Ləğv et", danger = false} = {}) {
+    function confirmDialog(text, {title = "Təsdiq", ok = "Bəli", cancel = "Ləğv et", danger = false} = {}) {
         const lines = [].concat(text).map(t => h("p", {}, t));
         return modal({title, body: lines, actions: [{label: cancel, value: false, kind: "ghost"}, {label: ok, value: true, kind: danger ? "danger" : "primary", autofocus: true}]}).done.then(v => v === true);
     }
@@ -124,7 +124,7 @@ export function createDialogs(root) {
     }
 
     return {
-        modal, confirm, prompt, menu, popover, closeFloating,
+        modal, confirm: confirmDialog, prompt, menu, popover, closeFloating,
         dispose() { closeFloating(); for (const m of [...open]) m.close(null); },
     };
 }
