@@ -465,6 +465,7 @@ CORE_GUIDES += (
 # Tələbələr üçün tarixçə və jurnal, yazan müəllim üçün dərs və düzəliş ayrı suallardır.
 _REUSE = {
     "science-room": "science-room",
+    "creative-work-subjects": "section-system-settings",  # 2026-12-04: eyni RİM qrupu, ayrıca video yoxdur
     "journal-watch": "journal-watch",
     "my-journal": "grades",
     "my-results": "grades",

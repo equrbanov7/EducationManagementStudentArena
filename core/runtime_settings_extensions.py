@@ -30,6 +30,7 @@ _MODULES = (
     "core.runtime_settings_university_scope",  # «academic»: Xarici dillər kafedrası — bütün universitet (2026-11-22)
     "core.runtime_settings_language_business",  # «academic»: işgüzar kommunikasiya — sərbəst iş + midterm 10 (2026-11-22)
     "core.runtime_settings_activity",  # «academic»: fəallıq balında ən azı 2 qiymət (2026-12-02)
+    "core.runtime_settings_creative_work",  # «academic»: dizayn fənlərində fərdi yaradıcılıq işi 10 (2026-12-04)
 )
 
 

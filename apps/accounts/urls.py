@@ -12,6 +12,7 @@ from .views import account_password_reset as password_reset_views
 from .views import account_username_change as username_change_views
 from .views import accounting as accounting_views
 from .views import accounting_rates as accounting_rates_views
+from .views import creative_work_subjects as creative_work_subjects_views
 from .views import exam_score_draft as exam_score_draft_views
 from .views import exam_score_entry_changes as exam_score_changes_views
 from .views import exam_score_import as exam_score_import_views
@@ -410,6 +411,17 @@ urlpatterns = [
         "system-settings/remote-journal/action/",
         remote_journal_access_views.remote_journal_access_action,
         name="remote_journal_access_action",
+    ),
+    # 2026-12-04: «Fərdi yaradıcılıq işi fənləri» — fənn axtarışı (GET) + əlavə et / çıxar (JSON POST); RİM rəhbəri.
+    path(
+        "system-settings/creative-work/candidates/",
+        creative_work_subjects_views.creative_work_subjects_candidates,
+        name="creative_work_subjects_candidates",
+    ),
+    path(
+        "system-settings/creative-work/action/",
+        creative_work_subjects_views.creative_work_subjects_action,
+        name="creative_work_subjects_action",
     ),
     # 2026-10-10: «Jurnal təmizliyi» — siyahı (GET) + önizləmə/tətbiq/bərpa (tək JSON POST); RİM rəhbəri.
     path("journal-hygiene/rows/", journal_hygiene_views.journal_hygiene_rows, name="journal_hygiene_rows"),

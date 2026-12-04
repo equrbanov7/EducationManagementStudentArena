@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="{% static 'registrar/css/jd2_kselect.css' %}?v=20260926-1">
     <link rel="stylesheet" href="{% static 'registrar/css/jd2_window.css' %}?v=20261202-older">
     <link rel="stylesheet" href="{% static 'registrar/css/jd_midterm_auto.css' %}?v=20261021-auto">
+    {% if creative_active %}<link rel="stylesheet" href="{% static 'registrar/css/journal_creative_work.css' %}?v=20261204-crw">{% endif %}
     {% comment %}Sahib 2026-10-10: rubrik qiymətləndirməsi gizlidir (`REGISTRAR_RUBRICS_ENABLED`) —
     `rubric_grade.css` yalnız rubrik səhifəsinin özündə yüklənir (jurnalda heç bir rubrik sinfi yoxdur).{% endcomment %}
     <link rel="stylesheet" href="{% static 'registrar/css/correction.css' %}?v=20260831-excuse">
@@ -152,6 +153,11 @@
                 {% trans "Sərbəst iş" context "registrar.journal" %}
             </button>
             {% endif %}
+            {% if creative_active %}{# sahib 2026-12-04: «Fərdi yaradıcılıq işi» — yalnız RİM siyahısındakı fənlərdə #}
+            <button type="button" class="jd2-tab{% if active_tab == "yaradiciliq" %} is-active{% endif %}" role="tab" aria-selected="{% if active_tab == "yaradiciliq" %}true{% else %}false{% endif %}" data-jt-url="?jt=yaradiciliq" data-jtab="yaradiciliq" id="jd-tab-yaradiciliq" aria-controls="jd-panel-yaradiciliq">
+                {% trans "Fərdi yaradıcılıq işi" context "registrar.creative_work" %}
+            </button>
+            {% endif %}
             <button type="button" class="jd2-tab{% if active_tab == "yekun" %} is-active{% endif %}" role="tab" aria-selected="{% if active_tab == "yekun" %}true{% else %}false{% endif %}" data-jt-url="?jt=yekun" data-jtab="yekun" data-jd-step-of="6" id="jd-tab-yekun" aria-controls="jd-panel-yekun">
                 {% trans "Yekun qiymət" context "registrar.journal" %}
             </button>
@@ -252,6 +258,13 @@
         {% if active_tab == "serbest" and selfwork_active %}
         <section class="jd-panel is-active" data-jtab-panel="serbest" id="jd-panel-serbest" role="tabpanel" aria-labelledby="jd-tab-serbest">
             {% include "registrar/partials/_jd_selfwork.html" %}
+        </section>
+        {% endif %}
+
+        {# ═══ Fərdi yaradıcılıq işi (sahib 2026-12-04) ═════════════════════ #}
+        {% if active_tab == "yaradiciliq" and creative_active %}
+        <section class="jd-panel is-active" data-jtab-panel="yaradiciliq" id="jd-panel-yaradiciliq" role="tabpanel" aria-labelledby="jd-tab-yaradiciliq">
+            {% include "registrar/partials/_jd_creative_work.html" %}
         </section>
         {% endif %}
 

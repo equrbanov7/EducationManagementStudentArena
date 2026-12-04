@@ -436,6 +436,19 @@ ADMINISTRATION = {
         "",
         0,
     ),
+    "creative-work-subjects": (
+        "Fərdi yaradıcılıq işi olan fənlər siyahısı necə dəyişdirilir?",
+        (
+            "«Fənn əlavə et» hissəsində fənni adı və ya kodu ilə tapın və «Əlavə et» əməlini təsdiqləyin. Həmin fənnin "
+            "jurnalında «Fərdi yaradıcılıq işi» tabı açılır, giriş balı davamiyyət 10 + midterm 30 + fərdi "
+            "yaradıcılıq işi 10 olur.",
+            "Fənni siyahıdan çıxarmaq üçün sətrində «Çıxar» seçin. Yazılmış ballar silinmir. Qaydanı bütünlüklə "
+            "söndürmək üçün «Sistem tənzimləmələri» → «Akademik qaydalar»dakı açardan istifadə edin.",
+        ),
+        "fərdi yaradıcılıq işi dizayn fənn siyahı RİM giriş balı midterm",
+        "",
+        0,
+    ),
     "hr-contracts": (
         "HR əməkdaşın müqaviləsini necə qeydə alıb təsdiqə göndərir?",
         (

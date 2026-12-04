@@ -51,6 +51,8 @@ LAB_GROUPS_SECTION_PARTIALS: dict[str, str] = {
 #: tag-ı ilə (qapı render vaxtı yenidən yoxlanır), əməllər JSON POST-dur (``accounts:remote_journal_access_action``).
 REMOTE_JOURNAL_ACCESS_SECTION_PARTIALS: dict[str, str] = {
     "remote-journal-access": "accounts/profile/sections/_remote_journal_access.html",
+    # «Fərdi yaradıcılıq işi fənləri» (sahib 2026-12-04) — eyni qapı və naxış ({% creative_work_subjects_panel %}).
+    "creative-work-subjects": "accounts/profile/sections/_creative_work_subjects.html",
 }
 
 #: ``sections_api``-a birləşən əlavə bölmələr (Əmək müqavilələri + Xarici nəticələrin tanınması).

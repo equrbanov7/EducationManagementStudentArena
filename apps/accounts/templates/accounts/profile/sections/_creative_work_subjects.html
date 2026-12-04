@@ -1,0 +1,120 @@
+{% load i18n static creative_work_subjects_tags %}
+{% comment %}
+«Fərdi yaradıcılıq işi fənləri» (sahib 2026-12-04: «Bir də bunu aktiv etmək üçün də yer olsun, əlavə fənn olarsa
+əlavə edə bilək»). Bu fənlərin jurnalında «Fərdi yaradıcılıq işi» tabı açılır; giriş balı = davamiyyət 10 + midterm 30
++ fərdi yaradıcılıq işi 10. Açar «Sistem tənzimləmələri» → «Akademik qaydalar»dadır.
+
+Menyu qapısı «Sistem tənzimləmələri» ilə EYNİDİR (rbac_sections.py); data qapısı `{% creative_work_subjects_panel %}`
+tag-ında render vaxtı yenidən yoxlanır. Seçici server-backed `EMSSearchableSelect`-dir (native select yox); əməllər
+JSON POST-dur (URL və mətnlər data-atributlarda — `accounts/js/profile/creative_work_subjects.js`). CSS / JS panelin
+İÇİNDƏDİR (AJAX-safe).
+{% endcomment %}
+{% if 'creative-work-subjects' in allowed_sections %}
+<section class="profile-section-panel profile-section--creative-work-subjects {% if active_section == 'creative-work-subjects' %}is-active{% endif %}"
+         data-profile-section-panel="creative-work-subjects"
+         data-source-url="{{ profile_base_url }}?section=creative-work-subjects">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/creative_work_subjects.css' %}?v=20261204-1">
+{% creative_work_subjects_panel as cws %}
+{% if not cws.has_access %}
+    {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-lock" state_title=cws.access_denied_message %}
+{% else %}
+<div class="cws" data-cws-root
+     data-action-url="{{ cws.action_url }}"
+     data-msg-generic="{% trans 'Əməl alınmadı. Bir azdan yenidən cəhd edin.' context 'accounts.creative_work_subjects' %}"
+     data-msg-add-title="{% trans 'Fənn siyahıya əlavə olunsun?' context 'accounts.creative_work_subjects' %}"
+     data-msg-add-body="{{ cws.add_body }}"
+     data-msg-add-ok="{% trans 'Əlavə et' context 'accounts.creative_work_subjects' %}"
+     data-msg-remove-title="{% trans 'Fənn siyahıdan çıxarılsın?' context 'accounts.creative_work_subjects' %}"
+     data-msg-remove-body="{{ cws.remove_body }}"
+     data-msg-remove-ok="{% trans 'Çıxar' context 'accounts.creative_work_subjects' %}">
+    {% trans "Bu fənlərdə imtahana qədər bal = davamiyyət 10 + midterm 30 + fərdi yaradıcılıq işi 10. Müəllim balı jurnalın «Fərdi yaradıcılıq işi» tabında yazır." context "accounts.creative_work_subjects" as cws_sub %}
+    {% include "partials/ems_ui/_content_header.html" with header_subtitle=cws_sub %}
+
+    <div class="cws-status {% if cws.enabled %}cws-status--on{% else %}cws-status--off{% endif %}" role="status">
+        {% if cws.enabled %}
+            <i class="fas fa-circle-check" aria-hidden="true"></i>
+            {% trans "Qayda aktivdir." context "accounts.creative_work_subjects" %}
+        {% else %}
+            <i class="fas fa-circle-pause" aria-hidden="true"></i>
+            {% trans "Qayda söndürülüb — bütün fənlər adi qayda ilə hesablanır." context "accounts.creative_work_subjects" %}
+        {% endif %}
+        <a class="cws-status__link" href="{{ cws.settings_url }}">{% trans "Açarı «Sistem tənzimləmələri»ndə dəyişin" context "accounts.creative_work_subjects" %}</a>
+    </div>
+
+    <form class="ems-card cws-add" data-cws-add-form novalidate>
+        <div class="ems-card__head">
+            <h2 class="ems-card__title">{% trans "Fənn əlavə et" context "accounts.creative_work_subjects" %}</h2>
+        </div>
+        <div class="ems-card__body cws-add__body">
+            <div class="ems-field cws-add__subject">
+                <label class="ems-field__label" for="cws-subject-search">{% trans "Fənn" context "accounts.creative_work_subjects" %}</label>
+                <div class="ems-ss cws-ms"
+                     data-cws-picker
+                     data-url="{{ cws.candidates_url }}"
+                     data-empty="{% trans 'Uyğun fənn tapılmadı.' context 'accounts.creative_work_subjects' %}">
+                    <div class="ems-ss__chips cws-ms__chips">
+                        <input type="text" id="cws-subject-search" class="ems-ss__search cws-ms__search"
+                               placeholder="{% trans 'Fənnin adı və ya kodu üzrə axtar' context 'accounts.creative_work_subjects' %}"
+                               autocomplete="off">
+                    </div>
+                    <div class="ems-ss__menu cws-ms__menu"></div>
+                </div>
+            </div>
+            <div class="cws-add__actions">
+                <button type="submit" class="ems-btn ems-btn--primary" data-cws-add disabled>
+                    <i class="fas fa-plus" aria-hidden="true"></i> {% trans "Əlavə et" context "accounts.creative_work_subjects" %}
+                </button>
+            </div>
+        </div>
+        <p class="ems-field__hint cws-add__hint">{% trans "Qayda yalnız 2026/2027 və sonrakı semestrlərə aiddir. Fənn çıxarılanda yazılmış ballar silinmir, fənn adi qaydaya qayıdır." context "accounts.creative_work_subjects" %}</p>
+    </form>
+
+    {% if cws.missing %}
+    <p class="cws-warn">{% blocktrans with n=cws.missing context "accounts.creative_work_subjects" %}Siyahıdakı {{ n }} fənn bu təşkilatın kataloqunda görünmür.{% endblocktrans %}</p>
+    {% endif %}
+
+    {% if cws.rows %}
+    <div class="ems-tablewrap">
+        <div class="ems-tablescroll">
+            <table class="ems-table ems-table--zebra cws-table">
+                <caption class="visually-hidden">{% trans "Fərdi yaradıcılıq işi fənləri" context "accounts.creative_work_subjects" %}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans "Fənn" context "accounts.creative_work_subjects" %}</th>
+                        <th scope="col">{% trans "Kod" context "accounts.creative_work_subjects" %}</th>
+                        <th scope="col">{% trans "Kafedra" context "accounts.creative_work_subjects" %}</th>
+                        <th scope="col"><span class="visually-hidden">{% trans "Əməl" context "accounts.creative_work_subjects" %}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in cws.rows %}
+                    <tr>
+                        <th scope="row">
+                            <span class="cws-strong">{{ row.name }}</span>
+                            {% if row.archived %}<span class="cws-badge">{% trans "Arxivdə" context "accounts.creative_work_subjects" %}</span>{% endif %}
+                        </th>
+                        <td>{{ row.code|default:"—" }}</td>
+                        <td>{{ row.chair|default:"—" }}</td>
+                        <td class="ems-table__nowrap">
+                            <button type="button" class="ems-btn ems-btn--sm ems-btn--danger" data-cws-remove
+                                    data-subject="{{ row.id }}" data-name="{{ row.name }}">
+                                <i class="fas fa-xmark" aria-hidden="true"></i> {% trans "Çıxar" context "accounts.creative_work_subjects" %}
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="cws-count">{% blocktrans with n=cws.count context "accounts.creative_work_subjects" %}Siyahıda {{ n }} fənn.{% endblocktrans %}</p>
+    {% else %}
+        {% trans "Siyahı boşdur" context "accounts.creative_work_subjects" as st_title %}
+        {% trans "Heç bir fəndə fərdi yaradıcılıq işi yoxdur. Yuxarıdan fənn əlavə edin." context "accounts.creative_work_subjects" as st_body %}
+        {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-palette" state_title=st_title state_body=st_body %}
+    {% endif %}
+</div>
+<script src="{% static 'accounts/js/profile/creative_work_subjects.js' %}?v=20261204-1" defer></script>
+{% endif %}
+</section>
+{% endif %}

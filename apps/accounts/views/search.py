@@ -89,6 +89,7 @@ _NAV_ICONS = {
     "credit-recognition": "fa-earth-europe",
     "journal-removals": "fa-user-minus",
     "remote-journal-access": "fa-globe",
+    "creative-work-subjects": "fa-palette",
     "subgroup-students": "fa-users-viewfinder",
     "lab-groups": "fa-flask",
     "teaching-appeals": "fa-scale-balanced",

@@ -1,0 +1,62 @@
+{% load journal_names i18n %}
+{% comment %}«Fərdi yaradıcılıq işi» tabı (sahib 2026-12-04) — yalnız RİM siyahısındakı fənlərdə (`creative_active`).
+Hər tələbəyə bir bal (0–10); bal imtahana qədər bala fəallığın YERİNƏ düşür (davamiyyət 10 + midterm 30 + bu 10).
+Kilid digər jurnal balları kimi: boş xana açıq, yazılmış xana `mark_edit_window_label` ərzində dəyişir, sonra yalnız
+«Jurnal düzəlişi» rejimində sənədli düzəliş (`data-corr-target="component"` — midterm xanası ilə eyni axın).
+Kontekst: `creative_work` = creative_work.tab_context (+ bölünmüş jurnalda `readonly`). JS yoxdur — adi forma POST-u.{% endcomment %}
+{% with cw=creative_work %}
+<div class="jd2-crw" data-creative-work>
+    <div class="jd2-panel-label jd2-crw-head">
+        <span>{% trans "FƏRDİ YARADICILIQ İŞİ" context "registrar.creative_work" %} · /{{ cw.max|floatformat:"-2" }}</span>
+        <span class="jd2-crw-summary">{% blocktrans with n=cw.entered total=cw.rows|length context "registrar.creative_work" %}Yazılıb: {{ n }} / {{ total }}{% endblocktrans %}{% if cw.mean is not None %} · {% trans "Orta" context "registrar.creative_work" %}: {{ cw.mean|floatformat:"-2" }}{% endif %}</span>
+    </div>
+    <p class="jd2-crw-note">{% trans "Bu fəndə imtahana qədər bal = davamiyyət 10 + midterm 30 + fərdi yaradıcılıq işi 10. Seminar / laboratoriya balları giriş balına düşmür." context "registrar.creative_work" %}</p>
+    {% if can_edit and not correction_mode and not cw.readonly %}<form method="post" action="{% url 'registrar:journal_creative_work_save' offering.id %}" class="jd2-crw-form">{% csrf_token %}{% endif %}
+    <table class="jd2-cw-table jd2-crw-table">
+        <thead>
+            <tr>
+                <th class="jd2-cw-no">№</th>
+                <th>{% trans "SOYAD AD ATA ADI" context "registrar.journal" %}</th>
+                <th class="jd2-crw-score">{% trans "BAL" context "registrar.journal" %} /{{ cw.max|floatformat:"-2" }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in cw.rows %}
+            <tr>
+                <td class="jd2-cw-no">{{ forloop.counter }}</td>
+                <td class="jd2-cw-name">{{ row.student|journal_name }}</td>
+                <td class="jd2-crw-score">
+                    {% if correction_mode and cw.component %}
+                    <button type="button" class="jd2-ro jd2-kcorr {% if row.score is not None %}jd2-ro--ie{% else %}jd2-ro--empty{% endif %}{% if row.corrected %} corr-fixed{% endif %}"
+                            data-corr-cell data-corr-target="component"
+                            data-component-id="{{ cw.component.id }}" data-enrollment-id="{{ row.enrollment.id }}"
+                            data-student="{{ row.student|journal_name }}"
+                            data-kind="{% trans 'Fərdi yaradıcılıq işi' context 'registrar.creative_work' %}" data-cm-max="{{ cw.component.max_score }}"
+                            data-cm-score="{% if row.score is not None %}{{ row.score|floatformat:'-2' }}{% endif %}"
+                            {% if row.corrected %}data-history="{{ row.corr_key }}"{% endif %}>
+                        {% if row.score is not None %}{{ row.score|floatformat:'-2' }}{% else %}—{% endif %}{% if row.corrected %}<span class="corr-fixed-badge">✎</span>{% endif %}
+                    </button>
+                    {% elif can_edit and not cw.readonly and not row.locked %}
+                    <input type="number" class="ems-input jd2-crw-input" name="crscore__{{ row.enrollment.id }}" min="0" max="{{ cw.max|floatformat:'0' }}" step="any" inputmode="decimal"
+                           value="{% if row.score is not None %}{{ row.score|floatformat:'-2' }}{% endif %}"
+                           aria-label="{% blocktrans with name=row.student|journal_name context 'registrar.creative_work' %}{{ name }} — fərdi yaradıcılıq işi balı{% endblocktrans %}">
+                    {% else %}
+                    <span class="jd2-ro {% if row.score is not None %}jd2-ro--ie{% else %}jd2-ro--empty{% endif %}{% if row.corrected %} corr-fixed{% endif %}">{% if row.score is not None %}{{ row.score|floatformat:'-2' }}{% else %}—{% endif %}{% if row.corrected %}<button type="button" class="corr-fixed-badge" data-corr-history="{{ row.corr_key }}" data-corr-type="component" title="{% trans 'Düzəliş olunub — tarixçəni gör' context 'registrar.correction' %}">✎</button>{% endif %}</span>
+                    {% if row.locked and can_edit %}<i class="fas fa-lock jcell-lock" title="{% blocktrans with w=mark_edit_window_label context 'registrar.journal' %}Redaktə pəncərəsi ({{ w }}) bağlanıb{% endblocktrans %}"></i>{% endif %}
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="jd2-crw-empty">{% trans "Jurnalda tələbə yoxdur." context "registrar.creative_work" %}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if can_edit and not correction_mode and not cw.readonly %}
+    <div class="jd2-crw-actions">
+        <button type="submit" class="jd2-apply-btn">{% trans "Yadda saxla" context "registrar.creative_work" %}</button>
+        <span class="jd2-cw-note">{% blocktrans with w=mark_edit_window_label context "registrar.creative_work" %}Yazılan bal {{ w }} ərzində dəyişdirilə bilər, sonra kilidlənir (dəyişiklik yalnız sənədli düzəlişlə).{% endblocktrans %}</span>
+    </div>
+    </form>
+    {% endif %}
+</div>
+{% endwith %}

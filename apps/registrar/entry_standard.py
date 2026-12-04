@@ -33,6 +33,8 @@ DÜSTUR (Midterm rejimi) — TƏK yer :func:`compose`
   YALNIZ SELF_WORK komponenti olan jurnalda (canlı yazı yolları komponenti həmişə yaradır) VƏ yalnız
   RİM «Sistem tənzimləmələri»ndə sərbəst iş AÇIQDIRSA (sahib 2026-10-10: ləğv olunub, defolt söndürülü;
   açılanda midterm yenidən 20 olur — cəm 50 qalır).
+* **Fərdi yaradıcılıq işi (0–10)** — sahib 2026-12-04, RİM siyahısındakı fənlərdə fəallığın YERİNƏ
+  (``EntryParts.activity``, ``creative=True``) — :mod:`apps.registrar.creative_work`.
 * GENERIC komponentlər (köhnə çəkili sxem / köçürmə qalığı) bu rejimdə giriş balına DAXİL
   DEYİL — standartın dörd hissəsi var (2026-09-25 prod nüsxəsi: 2026/2027 açılışlarında 0).
 * **Giriş balı** = ``round_score(min(cəm, entry_score_max))`` — tam ədəd, yarım-yuxarı.
@@ -51,7 +53,7 @@ from decimal import Decimal
 from functools import partial
 from types import SimpleNamespace
 
-from apps.registrar import activity_kinds, attendance, exam_eligibility, interim_assessment
+from apps.registrar import activity_kinds, attendance, creative_work, exam_eligibility, interim_assessment
 from apps.registrar import part_time as part_time_rules
 from core import academic_rules
 
@@ -70,6 +72,7 @@ _MODE_ATTR = "_ems_entry_midterm"
 
 _KOLLOKVIUM = "kollokvium"
 _SELF_WORK = "self_work"
+CREATIVE_MAX = creative_work.CREATIVE_MAX
 
 
 @dataclass(frozen=True)
@@ -83,6 +86,11 @@ class RuleFlags:
     activity_min_count: int = activity_kinds.MIN_SCORES
     #: Qiyabi tələbənin minimumu (sahib 2026-12-03: 1; RİM ``academic.activity_part_time_one`` söndürülübsə = yuxarıdakı).
     activity_min_count_part_time: int = academic_rules.ACTIVITY_MIN_SCORES_PART_TIME
+    #: «Fərdi yaradıcılıq işi» fənləri (sahib 2026-12-04; RİM açarı söndürülübsə boş) — kataloq ``Subject`` id-ləri.
+    creative_subjects: frozenset = frozenset()
+
+    def is_creative(self, subject_id) -> bool:
+        return creative_work.subject_listed(subject_id, self.creative_subjects)
 
 
 def rule_flags() -> RuleFlags:
@@ -92,6 +100,7 @@ def rule_flags() -> RuleFlags:
         activity_split=academic_rules.activity_split(),
         activity_min_count=academic_rules.activity_min_count(),
         activity_min_count_part_time=academic_rules.activity_min_count(part_time=True),
+        creative_subjects=academic_rules.creative_work_subjects(),
     )
 
 
@@ -150,6 +159,8 @@ class EntryParts:
     #: sərbəst iş) — yalnız görünüş.
     practical_selfwork: bool = field(default=False, compare=False)
     activity_parts: tuple | None = field(default=None, compare=False)
+    #: Sahib 2026-12-04: ``activity`` = «Fərdi yaradıcılıq işi» balı (≤ 10), fəallıq deyil (:mod:`core.creative_work_rule`).
+    creative: bool = False
 
     @property
     def raw_sum(self) -> Decimal:
@@ -220,7 +231,16 @@ def selfwork_part(points, *, counted: bool, active: bool | None = None) -> Decim
 
 
 def compose(
-    *, attendance_score, activity, midterm, selfwork, cap, attendance_barred=False, activity_detail=None, flags=None
+    *,
+    attendance_score,
+    activity,
+    midterm,
+    selfwork,
+    cap,
+    attendance_barred=False,
+    activity_detail=None,
+    flags=None,
+    creative=False,
 ) -> EntryParts:
     """Hissələr → :class:`EntryParts` (cəm ``cap`` ilə kəsilir, ``round_score`` ilə tam ədəd)."""
     # Dövri idxal: ``gradebook_components`` bu modulu idxal edir.
@@ -239,6 +259,7 @@ def compose(
         midterm_max=flags.midterm_max,
         selfwork_active=flags.selfwork,
         activity_detail=activity_detail or activity_kinds.ActivityDetail(activity),
+        creative=creative,
     )
 
 
@@ -258,6 +279,7 @@ def compose_from_totals(
     activity_bits=None,
     flags=None,
     part_time=None,
+    creative_points=None,
 ) -> EntryParts:
     """Aqreqat dəyərlərdən (SQL güzgüləri: ``analytics``, ``analytics_fast``, ``academic_summary``)
     — :func:`parts_for` ilə EYNİ düstur, yalnız giriş formasıdır.
@@ -265,11 +287,26 @@ def compose_from_totals(
     ``lesson_totals`` (:class:`activity_kinds.LessonTotals`) verilməsə yalnız birgə cəm/say (``score_sum`` /
     ``score_count``) bilinir — 5 + 5 bölgüsü üçün növ cəmləri və açılışın ``activity_bits`` maskası lazımdır.
     ``part_time`` — tələbə qiyabidirmi (``bool`` / tənbəl çağırış; ``None`` — əyani sayılır), yalnız 1 qiyməti
-    olanda oxunur (sahib 2026-12-03, :func:`activity_kinds.effective_min_count`)."""
+    olanda oxunur (sahib 2026-12-03, :func:`activity_kinds.effective_min_count`).
+
+    ``creative_points`` — «Fərdi yaradıcılıq işi» balı (sahib 2026-12-04; ``None`` — adi fənn): fəallığın yerinə."""
     flags = flags or rule_flags()
     att, barred = attendance_part(
         lesson_hours=lesson_hours, absence_hours=absence_hours, limit_percent=limit_percent, exempt=exempt
     )
+    if creative_points is not None:
+        value = creative_work.clamp(creative_points)
+        return compose(
+            attendance_score=att,
+            activity=value,
+            midterm=midterm_part(interim_total, flags.midterm_max),
+            selfwork=selfwork_part(selfwork_points, counted=selfwork_counted, active=flags.selfwork),
+            cap=cap,
+            attendance_barred=barred,
+            activity_detail=activity_kinds.ActivityDetail(value),
+            flags=flags,
+            creative=True,
+        )
     totals = lesson_totals if lesson_totals is not None else activity_kinds.LessonTotals(score_sum, score_count)
     detail = activity_kinds.activity(
         totals,
@@ -323,31 +360,36 @@ def parts_for(enrollment, cap, *, rule, components, marks=None, component_scores
     from apps.registrar.models import ComponentScore
 
     flags = rule.flags or rule_flags()
+    offering = _cached(enrollment, "offering")
+    creative = creative_work.creative_caps(flags, enrollment, offering, components)  # sahib 2026-12-04
     interim = {c.id: _dec(c.max_score) for c in components if c.kind == _KOLLOKVIUM}
     interim_total = ZERO
-    if interim:
+    if interim or creative:
         if component_scores is None:
-            component_scores = ComponentScore.objects.filter(component_id__in=list(interim), enrollment=enrollment)
+            wanted = [*interim, *(creative or ())]
+            component_scores = list(ComponentScore.objects.filter(component_id__in=wanted, enrollment=enrollment))
         interim_total = sum(
             (min(cs.score or ZERO, interim[cs.component_id]) for cs in component_scores if cs.component_id in interim),
             ZERO,
         )
-    offering = _cached(enrollment, "offering")
-    bits = rule.activity_bits if rule.activity_bits is not None else activity_kinds.known_bits(offering)
-    if marks is None:
-        marks = _own_scored_marks(enrollment, with_bits=flags.activity_split and bits is None)
-        if bits is None:
-            bits = activity_kinds.known_bits(offering, marks)
-    if bits is None:  # yalnız tələbənin balları TƏK növdə olanda oxunur (activity_kinds.activity)
-        bits = partial(_offering_bits, enrollment)
-    totals = activity_kinds.totals_from_marks(marks, need_kinds=flags.activity_split)
+    points = None if creative is None else creative_work.capped_sum(creative, component_scores or ())
+    totals = bits = part_time = None
+    if points is None:  # fərdi yaradıcılıq işi fənnində fəallıq hesablanmır — dərs balları oxunmur
+        bits = rule.activity_bits if rule.activity_bits is not None else activity_kinds.known_bits(offering)
+        if marks is None:
+            marks = _own_scored_marks(enrollment, with_bits=flags.activity_split and bits is None)
+            if bits is None:
+                bits = activity_kinds.known_bits(offering, marks)
+        if bits is None:  # yalnız tələbənin balları TƏK növdə olanda oxunur (activity_kinds.activity)
+            bits = partial(_offering_bits, enrollment)
+        totals = activity_kinds.totals_from_marks(marks, need_kinds=flags.activity_split)
+        part_time = (
+            rule.part_time if rule.part_time is not None else partial(part_time_rules.student_is_part_time, enrollment)
+        )
     counted = flags.selfwork and any(c.kind == _SELF_WORK for c in components)
     if counted and selfwork_points is None:
         selfwork_points = selfwork_rules.selfwork_total_for(enrollment)
     hours, limit, exempt = attendance_inputs(enrollment, rule)
-    part_time = (
-        rule.part_time if rule.part_time is not None else partial(part_time_rules.student_is_part_time, enrollment)
-    )
     return compose_from_totals(
         cap=cap,
         lesson_hours=hours,
@@ -361,6 +403,7 @@ def parts_for(enrollment, cap, *, rule, components, marks=None, component_scores
         selfwork_counted=counted,
         flags=flags,
         part_time=part_time,
+        creative_points=points,
     )
 
 
@@ -518,6 +561,7 @@ __all__ = [
     "ACTIVITY_BITS_ATTR",
     "ACTIVITY_MAX",
     "ATTENDANCE_MAX",
+    "CREATIVE_MAX",
     "EntryParts",
     "EntryRule",
     "LEGACY",

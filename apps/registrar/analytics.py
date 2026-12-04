@@ -105,18 +105,26 @@ def _kollokvium_sum_map(enrollment_ids):
     return _capped_component_sum(enrollment_ids, kinds=["kollokvium"])
 
 
-def _entry_sum_maps(enrollment_ids):
-    """Generic və Midterm cəmləri bir sorğuda; hər bal öz komponent tavanı ilə."""
+def _entry_sum_maps(enrollment_ids, creative_out: dict | None = None):
+    """Generic və Midterm cəmləri bir sorğuda; hər bal öz komponent tavanı ilə.
+
+    ``creative_out`` verilibsə «Fərdi yaradıcılıq işi» cəmləri də EYNİ sorğudan ora yazılır (sahib 2026-12-04)."""
     field = DecimalField(max_digits=8, decimal_places=2)
     capped = Least(F("score"), Cast(F("component__max_score"), field), output_field=field)
     rows = (
-        ComponentScore.objects.filter(enrollment_id__in=enrollment_ids, component__kind__in=("generic", "kollokvium"))
+        ComponentScore.objects.filter(
+            enrollment_id__in=enrollment_ids,
+            component__kind__in=(
+                ("generic", "kollokvium") if creative_out is None else ("generic", "kollokvium", "creative_work")
+            ),
+        )
         .values("enrollment_id", "component__kind")
         .annotate(total=Sum(capped))
     )
     generic, interim = {}, {}
     for row in rows:
-        target = generic if row["component__kind"] == "generic" else interim
+        kind = row["component__kind"]
+        target = generic if kind == "generic" else interim if kind == "kollokvium" else creative_out
         target[row["enrollment_id"]] = row["total"] or Decimal("0")
     return generic, interim
 
@@ -193,6 +201,14 @@ def _credit_resolver(records, offering_ids, offerings=None):
 # ── Per-enrollment result (mirrors finals.compute_final_result) ─────────────
 
 
+def _creative_points(enrollment, maps):
+    """«Fərdi yaradıcılıq işi» fənnində həmin bal (sahib 2026-12-04), adi fəndə ``None`` — ``entry_standard`` güzgüsü."""
+    sums = maps.get("creative_sums")
+    if sums is None or not maps["rule_flags"].is_creative(enrollment.offering.subject_id):
+        return None
+    return sums.get(enrollment.id, Decimal("0"))
+
+
 def _evaluate(enrollment, maps):
     override = language_level_analytics.evaluation_override(enrollment, maps)
     if override is not None:
@@ -228,6 +244,7 @@ def _evaluate(enrollment, maps):
             flags=maps["rule_flags"],
             # Qiyabi tələbədə fəallıq üçün 1 qiymət kifayətdir (sahib 2026-12-03) — yalnız lazım olanda, toplu.
             part_time=_part_time(enrollment, maps),
+            creative_points=_creative_points(enrollment, maps),
         ).total
     else:
         if offering.id in maps["component_offerings"]:
@@ -443,15 +460,16 @@ def build_evaluation_maps_for(organization, *, enrollment_ids, offering_ids, stu
     (:func:`entry_standard.midterm_offering_ids`).
     """
     generic_offerings, selfwork_offerings = _component_offerings(offering_ids)
-    component_sums, kollokvium_sums = _entry_sum_maps(enrollment_ids)
+    # Yeni qayda (sahib 2026-10-10): RİM bayraqları bir dəfə (sahib 2026-12-04: «Fərdi yaradıcılıq işi» fənləri də).
+    rule_flags = entry_standard.rule_flags()
+    creative_sums: dict | None = {} if rule_flags.creative_subjects else None
+    component_sums, kollokvium_sums = _entry_sum_maps(enrollment_ids, creative_sums)
     if offerings is not None:
         flags = entry_standard.midterm_flags(offerings, organization=organization)
         midterm_offerings = frozenset(oid for oid, flag in flags.items() if flag)
     else:
         midterm_offerings = entry_standard.midterm_offering_ids(offering_ids)
-    # Yeni qayda (sahib 2026-10-10): RİM bayraqları bir dəfə; Midterm açılışlarının seminar/lab maskası
-    # (5 + 5 aktivlik) — yalnız bölgü açıqdırsa, TƏK sorğu.
-    rule_flags = entry_standard.rule_flags()
+    # Midterm açılışlarının seminar/lab maskası (5 + 5 aktivlik) — yalnız bölgü açıqdırsa, TƏK sorğu.
     activity_bits = (
         entry_standard.activity_bits_map(midterm_offerings) if rule_flags.activity_split and midterm_offerings else {}
     )
@@ -472,6 +490,7 @@ def build_evaluation_maps_for(organization, *, enrollment_ids, offering_ids, stu
         "activity_bits": activity_bits,
         "component_sums": component_sums,
         "kollokvium_sums": kollokvium_sums,
+        "creative_sums": creative_sums,
         "selfwork_sums": _selfwork_map(enrollment_ids),
         "lesson_totals": _lesson_sum_map(enrollment_ids),
         "exams": _exam_map(enrollment_ids),

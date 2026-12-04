@@ -202,6 +202,7 @@ def get_final_breakdown(offering):
     # Midterm dövründə (sahib 2026-10-10) sütun yoxdur, lövhə də oxunmur.
     # «Xarici dildə işgüzar kommunikasiya» (sahib 2026-11-22): praktiki məşğələ + sərbəst iş BİR sütundadır (/10).
     business = level and language_business_grading.is_business(offering)
+    creative = standard and not level and entry_batch.flags.is_creative(offering.subject_id)
     selfwork_active = (not standard or entry_batch.flags.selfwork) and not business
     selfwork_totals = (
         {r["enrollment"].id: r["total"] for r in get_selfwork_board(offering, with_structure=False)["rows"]}
@@ -292,8 +293,10 @@ def get_final_breakdown(offering):
         "standard": standard,
         # Yeni qayda (sahib 2026-10-10): sərbəst iş sütunu, 5 + 5 aktivlik sütunları, midterm tavanı.
         "selfwork_active": selfwork_active,
-        "activity_split": standard and not business and entry_batch.activity_split_for(offering),
+        "activity_split": standard and not business and not creative and entry_batch.activity_split_for(offering),
         "business": business,
+        # Sahib 2026-12-04: «Fərdi yaradıcılıq işi» fənni — aktivlik sütunu bu baldır (seminar/lab ortası yox).
+        "creative": creative,
         # Səviyyə fənni (``core.language_level_rule``, sahib 2026-11-08): midterm /10, seminar = «Praktiki məşğələ».
         "midterm_max": Decimal(levels.MIDTERM_MAX) if level else entry_batch.flags.midterm_max,
         "practical": practical_label.offering_is_practical(offering),

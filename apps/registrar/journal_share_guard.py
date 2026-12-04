@@ -201,13 +201,15 @@ def restrict_detail_context(context, scope_) -> None:
     """``journal_detail`` GET kontekstini əhatəyə qədər daralt (tam əhatədə toxunulmur)."""
     if scope_.full:
         return
-    for key in ("finals", "final_breakdown", "kollokvium_grid", "selfwork_board"):
+    for key in ("finals", "final_breakdown", "kollokvium_grid", "selfwork_board", "creative_work"):
         context[key] = _keep_rows(context.get(key), scope_)
     context["coursework_rows"] = [
         row for row in context.get("coursework_rows") or [] if scope_.allows_enrollment(row["enrollment"].id)
     ]
     if not scope_.can_manage_scores:
         context["kollokvium_grid"] = _readonly_interim(context.get("kollokvium_grid"))
+        if isinstance(context.get("creative_work"), dict):  # «Fərdi yaradıcılıq işi» (2026-12-04) — yalnız oxu
+            context["creative_work"] = {**context["creative_work"], "readonly": True}
     tabs = [
         tab for tab in context.get("journal_kind_tabs") or [] if not tab["value"] or scope_.allows_kind(tab["value"])
     ]
