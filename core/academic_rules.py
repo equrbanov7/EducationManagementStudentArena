@@ -196,6 +196,15 @@ def coursework_active_for_offering(offering) -> bool:
     return coursework_active_for_period(getattr(offering, "period", None), getattr(offering, "organization", None))
 
 
+def creative_work_subjects() -> frozenset:
+    """«Fərdi yaradıcılıq işi» qaydası İNDİ tətbiq olunan fənlərin id-ləri (RİM açarı + siyahı; sahib 2026-12-04).
+
+    Dövr qapısı (yalnız midterm rejimi) registrar-dadır — :mod:`apps.registrar.creative_work`."""
+    from core import creative_work_rule
+
+    return creative_work_rule.active_subject_ids()
+
+
 def snapshot() -> dict:
     """Şablonlar üçün (``core.context_processors.feature_flags`` → ``academic_rules``)."""
     selfwork = selfwork_enabled()
@@ -232,6 +241,7 @@ __all__ = [
     "coursework_active_for_offering",
     "coursework_active_for_period",
     "coursework_enabled",
+    "creative_work_subjects",
     "available_exams_page_enabled",
     "business_selfwork_offering",
     "contact_page_enabled",

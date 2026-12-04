@@ -107,6 +107,7 @@ _GENERIC_KIND = "generic"
 _KOLLOKVIUM_KIND = "kollokvium"
 _SELF_WORK_KIND = "self_work"
 _ENTRY_KINDS = (_GENERIC_KIND, _KOLLOKVIUM_KIND)
+_CREATIVE_KIND = "creative_work"  # «Fərdi yaradıcılıq işi» (sahib 2026-12-04, ``entry_standard``)
 
 #: Tələbə qeydi olmayan sətir üçün defolt: (qayıb həddi, istisna, proqram yoxdur).
 _NO_RECORD = (_DEFAULT_ABSENCE_LIMIT, False, None, "", "")
@@ -124,7 +125,7 @@ def _text(field: str):
 # ── Yazılış-səviyyəli map-lar (``analytics.build_evaluation_maps_for`` güzgüsü) ──
 
 
-def _component_sum_maps(enrollment_ids) -> tuple[dict, dict]:
+def _component_sum_maps(enrollment_ids, creative_out: dict | None = None) -> tuple[dict, dict]:
     """(generic, kollokvium) cəmləri — ``analytics._capped_component_sum`` güzgüsü.
 
     Riyaziyyat eynidir (bal öz komponent tavanı ilə kəsilir), fərq yalnız
@@ -136,7 +137,10 @@ def _component_sum_maps(enrollment_ids) -> tuple[dict, dict]:
     decimal_field = DecimalField(max_digits=8, decimal_places=2)
     capped = Least(F("score"), Cast(F("component__max_score"), decimal_field), output_field=decimal_field)
     rows = (
-        ComponentScore.objects.filter(enrollment_id__in=enrollment_ids, component__kind__in=_ENTRY_KINDS)
+        ComponentScore.objects.filter(
+            enrollment_id__in=enrollment_ids,
+            component__kind__in=_ENTRY_KINDS if creative_out is None else (*_ENTRY_KINDS, _CREATIVE_KIND),
+        )
         .annotate(key_text=_text("enrollment_id"))
         .values_list("key_text")
         .annotate(
@@ -144,13 +148,18 @@ def _component_sum_maps(enrollment_ids) -> tuple[dict, dict]:
             kollokvium_total=Sum(capped, filter=Q(component__kind=_KOLLOKVIUM_KIND)),
         )
     )
+    if creative_out is not None:
+        # Sahib 2026-12-04: «Fərdi yaradıcılıq işi» cəmi EYNİ keçiddə (yalnız siyahıda fənn olanda — sorğu sayı eyni).
+        rows = rows.annotate(creative_total=Sum(capped, filter=Q(component__kind=_CREATIVE_KIND)))
     generic: dict = {}
     kollokvium: dict = {}
-    for key, generic_total, kollokvium_total in rows:
+    for key, generic_total, kollokvium_total, *rest in rows:
         if generic_total is not None:
             generic[key] = generic_total
         if kollokvium_total is not None:
             kollokvium[key] = kollokvium_total
+        if rest and rest[0] is not None:
+            creative_out[key] = rest[0]
     return generic, kollokvium
 
 
@@ -365,7 +374,8 @@ def build_period_analytics(*, organization, period, scope_q=None) -> dict:
         # ``if not enrollments`` qolu ilə eyni payload.
         return {"has_data": False, "period": period, "totals": None, "programs": [], "groups": [], "at_risk": []}
 
-    component_sums, kollokvium_sums = _component_sum_maps(enrollment_ids)
+    creative_sums: dict | None = {} if midterm and flags.creative_subjects else None
+    component_sums, kollokvium_sums = _component_sum_maps(enrollment_ids, creative_sums)
     # Sərbəst iş söndürülmüş Midterm dövründə sayılmır — cəmi oxunmur da (keçmiş dövrdə həmişə sayılır).
     selfwork_sums = _selfwork_map(enrollment_ids) if not midterm or flags.selfwork else {}
     lesson_totals = _lesson_sum_map(enrollment_ids, lesson_source_ids)
@@ -442,6 +452,11 @@ def build_period_analytics(*, organization, period, scope_q=None) -> dict:
                 selfwork_counted=has_selfwork,
                 flags=flags,
                 part_time=part_time_students.lazy(student_key),
+                creative_points=(
+                    creative_sums.get(enrollment_key, _ZERO)
+                    if creative_sums is not None and flags.is_creative(subject_id)
+                    else None
+                ),
             ).total
         else:
             if use_components:

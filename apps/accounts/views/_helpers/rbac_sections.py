@@ -375,6 +375,8 @@ def apply_permission_section_gates(
         (is_rim_head and has_journal_watch_access(user, organization), "journal-watch"),
         # «Kənardan jurnal girişi» — sahib 2026-11-20: «Sistem tənzimləmələri» ilə EYNİ qapı (RİM rəhbəri / superadmin).
         (bool(is_superadmin or is_rim_head), "remote-journal-access"),
+        # «Fərdi yaradıcılıq işi fənləri» — sahib 2026-12-04: eyni qapı (RİM rəhbəri / superadmin).
+        (bool(is_superadmin or is_rim_head), "creative-work-subjects"),
         # «Jurnal təmizliyi» — sahib 2026-10-10: eyni qapı; yazı servisdə `journal.correct` ilə yenidən yoxlanılır.
         (bool(is_superadmin or is_rim_head), "journal-hygiene"),
         # «Jurnaldan çıxarılmalar» — sahib 2026-11-04: səbəbli çıxarılma qeydləri; eyni qapı (yalnız oxu + ixrac).

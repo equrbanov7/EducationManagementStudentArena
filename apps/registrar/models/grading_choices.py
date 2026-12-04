@@ -61,6 +61,9 @@ class ComponentKind(models.TextChoices):
     GENERIC = "generic", pgettext_lazy("registrar.component_kind", "Generic")
     KOLLOKVIUM = "kollokvium", pgettext_lazy("registrar.component_kind", "Kollokvium")
     SELF_WORK = "self_work", pgettext_lazy("registrar.component_kind", "Independent work")
+    #: Sahib 2026-12-04: «Fərdi yaradıcılıq işi» (0–10) — yalnız RİM siyahısındakı fənlərdə, fəallığın yerinə
+    #: giriş balına düşür (:mod:`apps.registrar.creative_work`).
+    CREATIVE_WORK = "creative_work", pgettext_lazy("registrar.component_kind", "Individual creative work")
 
 
 class ResitReason(models.TextChoices):

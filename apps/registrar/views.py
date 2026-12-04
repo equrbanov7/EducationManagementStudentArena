@@ -80,7 +80,7 @@ def journal_list(request):
 
 
 #: Jurnalın tabları — hər biri AYRICA səhifə yükü ilə render olunur (P1-8).
-_JOURNAL_TABS = ("grid", "kollokvium", "kurs-isi", "serbest", "yekun")
+_JOURNAL_TABS = ("grid", "kollokvium", "kurs-isi", "serbest", "yaradiciliq", "yekun")
 
 
 @login_required
@@ -188,10 +188,14 @@ def journal_detail(request, offering_id):
 
     selfwork_active = selfwork_active_for_offering(offering)
     coursework_active = coursework_active_for_offering(offering)  # sahib 2026-10-11: «Kurs işi» də açarla
+    from apps.registrar import creative_work  # sahib 2026-12-04: «Fərdi yaradıcılıq işi» — RİM siyahısındakı fənlərdə
+
+    creative_active = creative_work.is_creative(offering)
     if (
         active_tab not in _JOURNAL_TABS
         or (active_tab == "serbest" and not selfwork_active)
         or (active_tab == "kurs-isi" and not coursework_active)
+        or (active_tab == creative_work.TAB and not creative_active)
     ):
         active_tab = "grid"
     # DƏRS TİPİ süzgəci (sahib tələbi 2026-09-06): siyahıdakı «Mühazirə/Seminar/
@@ -270,6 +274,8 @@ def journal_detail(request, offering_id):
         "selfwork_active": selfwork_active,  # tab, stepper addımı, düzəliş modalı (sahib 2026-10-10)
         "coursework_active": coursework_active,  # eyni üç yer — «Kurs işi» (sahib 2026-10-11)
         "coursework_rows": coursework_rows,
+        "creative_active": creative_active,
+        "creative_work": creative_work.tab_context(offering) if active_tab == creative_work.TAB else None,
         "org_rubrics": _org_rubrics(offering.organization),
         # Profilə baxış (view-as) altında jurnal yalnız-oxudur (sahib 2026-11-27) — yazını middleware də bağlayır.
         "can_edit": is_direct_editor

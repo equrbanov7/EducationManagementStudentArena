@@ -7,6 +7,8 @@
 #   normalize_interim_components — Midterm dövrlərində (2026/2027-dən) cari jurnalların boş
 #       K1–K3 komponentlərini tək «Midterm» komponentinə gətirir; 2026-10-11-dən Midterm tavanını
 #       sərbəst işsiz qaydaya görə 30-a QALDIRIR (mövcud ballar qalır).
+#   seed_creative_work_subjects — «Fərdi yaradıcılıq işi fənləri» (sahib 2026-12-04): sahibin 24 dizayn fənni
+#       kataloqda adla tapılıb RİM siyahısına ƏLAVƏ olunur; tapılmayan / çoxmənalı olanlar hesabatda (yazılmır).
 #   recompute_syllabus_completion — açıq sillabus versiyalarının tamamlanma faizini cari qaydaya görə
 #       yenidən hesablayır (sərbəst iş söndürülüb → 7 bölmə; təsdiqlənmişlərə toxunmur).
 #   syllabus_auto_approve_pending — «Sillabus təsdiqi tələb olunur» açarı SÖNÜLÜ olanda (RİM «Sistem tənzimləmələri»,
@@ -593,6 +595,7 @@ on:
           - seed_staff_roster
           - surveys_shuffle_responses
           - surveys_seed_satisfaction
+          - seed_creative_work_subjects
           - superadmin_role_count
           - recompute_syllabus_completion
           - syllabus_auto_approve_pending
@@ -1288,6 +1291,11 @@ jobs:
               ;;
             surveys_seed_satisfaction)
               # Sahib 2026-12-03: «Tələbə məmnuniyyəti sorğusu» QARALAMA kimi (idempotent, mövcuddursa toxunmur).
+              args=(--org "$ORG")
+              ;;
+            seed_creative_work_subjects)
+              # Sahib 2026-12-04: «Fərdi yaradıcılıq işi fənləri» siyahısı — sahibin fənləri kataloqda ADLA (idempotent,
+              # yalnız ƏLAVƏ edir). Loga fənn adları / kodları düşür (şəxsi məlumat yoxdur).
               args=(--org "$ORG")
               ;;
             superadmin_role_count)

@@ -126419,3 +126419,288 @@ msgstr "Текущие семестры"
 msgctxt "subject_folder.ui"
 msgid "Hamısı (arxiv daxil)"
 msgstr "Все (включая архив)"
+
+msgctxt "profile.section"
+msgid "Fərdi yaradıcılıq işi fənləri"
+msgstr "Дисциплины с индивидуальной творческой работой"
+
+msgctxt "profile.subjects"
+msgid "Fərdi yaradıcılıq işi olan fənlər"
+msgstr "Дисциплины с индивидуальной творческой работой"
+
+msgctxt "registrar.component_kind"
+msgid "Individual creative work"
+msgstr "Индивидуальная творческая работа"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"«Fərdi yaradıcılıq işi»: davamiyyət 10 + midterm 30 + fərdi yaradıcılıq işi "
+"10"
+msgstr ""
+"«Индивидуальная творческая работа»: посещаемость 10 + мидтерм 30 + "
+"индивидуальная творческая работа 10"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Yandırılanda «Fərdi yaradıcılıq işi fənləri» siyahısındakı fənlərin "
+"jurnalında «Fərdi yaradıcılıq işi» tabı açılır: müəllim hər tələbəyə 0–10 "
+"bal yazır. Bu fənlərdə imtahana qədər bal = davamiyyət 10 + midterm 30 + "
+"fərdi yaradıcılıq işi 10; seminar / laboratoriya balları giriş balına "
+"düşmür. Siyahını «Fərdi yaradıcılıq işi fənləri» səhifəsində dəyişin. "
+"Söndürüləndə bütün fənlər adi qayda ilə hesablanır, yazılmış ballar "
+"silinmir. Yalnız 2026/2027 və sonrakı semestrlərə aiddir."
+msgstr ""
+"Если включено, в журналах дисциплин из списка «Дисциплины с индивидуальной "
+"творческой работой» появляется вкладка «Индивидуальная творческая работа»: "
+"преподаватель ставит каждому студенту 0–10 баллов. В этих дисциплинах балл "
+"до экзамена = посещаемость 10 + мидтерм 30 + индивидуальная творческая "
+"работа 10; оценки семинаров / лабораторных не учитываются. Список меняется "
+"на странице «Дисциплины с индивидуальной творческой работой». Если "
+"выключено, все дисциплины считаются по обычному правилу, внесённые баллы "
+"сохраняются. Действует только для семестров 2026/2027 и позже."
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Arxivdə"
+msgstr "В архиве"
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Açarı «Sistem tənzimləmələri»ndə dəyişin"
+msgstr "Переключатель — в «Системных настройках»"
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Bu bölmə yalnız RİM rəhbəri üçündür."
+msgstr "Этот раздел доступен только руководителю РИМ."
+
+msgctxt "accounts.creative_work_subjects"
+msgid ""
+"Bu fənlərdə imtahana qədər bal = davamiyyət 10 + midterm 30 + fərdi "
+"yaradıcılıq işi 10. Müəllim balı jurnalın «Fərdi yaradıcılıq işi» tabında "
+"yazır."
+msgstr ""
+"В этих дисциплинах балл до экзамена = посещаемость 10 + мидтерм 30 + "
+"индивидуальная творческая работа 10. Преподаватель ставит балл во вкладке "
+"журнала «Индивидуальная творческая работа»."
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Bu fənn artıq siyahıdadır."
+msgstr "Эта дисциплина уже в списке."
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Bu fənn siyahıda deyil."
+msgstr "Этой дисциплины нет в списке."
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Bu əməl yalnız RİM rəhbəri üçündür."
+msgstr "Это действие доступно только руководителю РИМ."
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Fənn"
+msgstr "Дисциплина"
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Fənn kataloqda tapılmadı və ya aktiv deyil."
+msgstr "Дисциплина не найдена в каталоге или неактивна."
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Fənn siyahıdan çıxarılsın?"
+msgstr "Убрать дисциплину из списка?"
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Fənn siyahıya əlavə olunsun?"
+msgstr "Добавить дисциплину в список?"
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Fənn əlavə et"
+msgstr "Добавить дисциплину"
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Fənnin adı və ya kodu üzrə axtar"
+msgstr "Поиск по названию или коду дисциплины"
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Fərdi yaradıcılıq işi fənləri"
+msgstr "Дисциплины с индивидуальной творческой работой"
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Heç bir fəndə fərdi yaradıcılıq işi yoxdur. Yuxarıdan fənn əlavə edin."
+msgstr ""
+"Ни в одной дисциплине нет индивидуальной творческой работы. Добавьте "
+"дисциплину выше."
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Kafedra"
+msgstr "Кафедра"
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Kod"
+msgstr "Код"
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Naməlum əməl."
+msgstr "Неизвестное действие."
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Qayda aktivdir."
+msgstr "Правило включено."
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Qayda söndürülüb — bütün fənlər adi qayda ilə hesablanır."
+msgstr "Правило выключено — все дисциплины считаются по обычному правилу."
+
+msgctxt "accounts.creative_work_subjects"
+msgid ""
+"Qayda yalnız 2026/2027 və sonrakı semestrlərə aiddir. Fənn çıxarılanda "
+"yazılmış ballar silinmir, fənn adi qaydaya qayıdır."
+msgstr ""
+"Правило действует только для семестров 2026/2027 и позже. При удалении "
+"дисциплины внесённые баллы сохраняются, дисциплина возвращается к обычному "
+"правилу."
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Siyahı boşdur"
+msgstr "Список пуст"
+
+#, python-format
+msgctxt "accounts.creative_work_subjects"
+msgid "Siyahıda %(n)s fənn."
+msgstr "В списке дисциплин: %(n)s."
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Siyahıda çox fənn var."
+msgstr "В списке слишком много дисциплин."
+
+#, python-format
+msgctxt "accounts.creative_work_subjects"
+msgid "Siyahıdakı %(n)s fənn bu təşkilatın kataloqunda görünmür."
+msgstr "Дисциплин из списка, которых нет в каталоге этой организации: %(n)s."
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Uyğun fənn tapılmadı."
+msgstr "Подходящая дисциплина не найдена."
+
+msgctxt "accounts.creative_work_subjects"
+msgid "artıq siyahıdadır"
+msgstr "уже в списке"
+
+#, python-format
+msgctxt "accounts.creative_work_subjects"
+msgid ""
+"«%(name)s» fənni adi qaydaya qayıdacaq. Yazılmış fərdi yaradıcılıq işi "
+"balları silinmir."
+msgstr ""
+"Дисциплина «%(name)s» вернётся к обычному правилу. Внесённые баллы за "
+"творческую работу сохраняются."
+
+#, python-format
+msgctxt "accounts.creative_work_subjects"
+msgid ""
+"«%(name)s» fənninin jurnalında «Fərdi yaradıcılıq işi» açılacaq; giriş balı "
+"= davamiyyət 10 + midterm 30 + fərdi yaradıcılıq işi 10."
+msgstr ""
+"В журнале дисциплины «%(name)s» появится «Индивидуальная творческая работа»;"
+" балл до экзамена = посещаемость 10 + мидтерм 30 + индивидуальная творческая"
+" работа 10."
+
+#, python-format
+msgctxt "accounts.creative_work_subjects"
+msgid "«%(name)s» siyahıdan çıxarıldı."
+msgstr "«%(name)s» убрана из списка."
+
+#, python-format
+msgctxt "accounts.creative_work_subjects"
+msgid "«%(name)s» siyahıya əlavə olundu."
+msgstr "«%(name)s» добавлена в список."
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Çıxar"
+msgstr "Убрать"
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Əlavə et"
+msgstr "Добавить"
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Əməl"
+msgstr "Действие"
+
+msgctxt "accounts.creative_work_subjects"
+msgid "Əməl alınmadı. Bir azdan yenidən cəhd edin."
+msgstr "Действие не выполнено. Повторите попытку чуть позже."
+
+#, python-format
+msgctxt "registrar.creative_work"
+msgid "%(name)s — fərdi yaradıcılıq işi balı"
+msgstr "%(name)s — балл за индивидуальную творческую работу"
+
+msgctxt "registrar.creative_work"
+msgid ""
+"Bu fəndə imtahana qədər bal = davamiyyət 10 + midterm 30 + fərdi yaradıcılıq"
+" işi 10. Seminar / laboratoriya balları giriş balına düşmür."
+msgstr ""
+"В этой дисциплине балл до экзамена = посещаемость 10 + мидтерм 30 + "
+"индивидуальная творческая работа 10. Оценки семинаров / лабораторных не "
+"учитываются."
+
+msgctxt "registrar.creative_work"
+msgid "Davamiyyət"
+msgstr "Посещаемость"
+
+msgctxt "registrar.creative_work"
+msgid "FƏRDİ YARADICILIQ İŞİ"
+msgstr "ИНДИВИДУАЛЬНАЯ ТВОРЧЕСКАЯ РАБОТА"
+
+msgctxt "registrar.creative_work"
+msgid "Fərdi yaradıcılıq işi"
+msgstr "Индивидуальная творческая работа"
+
+#, python-format
+msgctxt "registrar.creative_work"
+msgid "Fərdi yaradıcılıq işi balları yadda saxlanıldı (%(n)s xana)."
+msgstr "Баллы за индивидуальную творческую работу сохранены (ячеек: %(n)s)."
+
+msgctxt "registrar.creative_work"
+msgid ""
+"Giriş balı = davamiyyət (10) + Midterm (30) + fərdi yaradıcılıq işi (10); "
+"tam ədədə yuvarlaqlaşdırılır (tavan"
+msgstr ""
+"Балл допуска = посещаемость (10) + мидтерм (30) + индивидуальная творческая "
+"работа (10); округляется до целого (максимум"
+
+msgctxt "registrar.creative_work"
+msgid "Jurnalda tələbə yoxdur."
+msgstr "В журнале нет студентов."
+
+msgctxt "registrar.creative_work"
+msgid "Midterm"
+msgstr "Мидтерм"
+
+msgctxt "registrar.creative_work"
+msgid ""
+"Müəllimin jurnalın «Fərdi yaradıcılıq işi» tabında yazdığı bal (0–10); "
+"seminar / laboratoriya balları bu fəndə giriş balına düşmür."
+msgstr ""
+"Балл (0–10), который преподаватель ставит во вкладке журнала «Индивидуальная"
+" творческая работа»; оценки семинаров / лабораторных в этой дисциплине не "
+"учитываются."
+
+msgctxt "registrar.creative_work"
+msgid "Orta"
+msgstr "Среднее"
+
+msgctxt "registrar.creative_work"
+msgid "Yadda saxla"
+msgstr "Сохранить"
+
+#, python-format
+msgctxt "registrar.creative_work"
+msgid ""
+"Yazılan bal %(w)s ərzində dəyişdirilə bilər, sonra kilidlənir (dəyişiklik "
+"yalnız sənədli düzəlişlə)."
+msgstr ""
+"Внесённый балл можно изменить в течение %(w)s, затем он блокируется "
+"(изменение — только документированной правкой)."
+
+#, python-format
+msgctxt "registrar.creative_work"
+msgid "Yazılıb: %(n)s / %(total)s"
+msgstr "Внесено: %(n)s / %(total)s"

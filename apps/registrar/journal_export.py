@@ -190,8 +190,22 @@ def build_journal_workbook(*, offering, journal, finals, lesson_timing: bool = F
     # ── Vərəq 2: Yekun nəticə ────────────────────────────────────────────────
     ws2 = workbook.create_sheet(pgettext("registrar.finals", "Yekun nəticə")[:31])
     ws2.sheet_view.showGridLines = False
+    # Sahib 2026-12-04: «Fərdi yaradıcılıq işi» fənnində giriş balının hissələri ayrıca sütunlardadır
+    # (davamiyyət + fərdi yaradıcılıq işi + midterm); digər fənlərin faylı dəyişmir.
+    creative = any(getattr(row["result"].get("entry_parts"), "creative", False) for row in finals["rows"])
+    part_head = (
+        [
+            pgettext("registrar.creative_work", "Davamiyyət"),
+            pgettext("registrar.creative_work", "Fərdi yaradıcılıq işi"),
+            pgettext("registrar.creative_work", "Midterm"),
+        ]
+        if creative
+        else []
+    )
+    shift = len(part_head)
     head2 = [
         _("Tələbə"),
+        *part_head,
         _("Giriş"),
         _("İmtahan"),
         _("Yekun"),
@@ -227,10 +241,17 @@ def build_journal_workbook(*, offering, journal, finals, lesson_timing: bool = F
         else:
             outcome = _("Davam edir")
         resit = result.get("resit")
+        parts = result.get("entry_parts")
+        part_cells = (
+            [float(parts.attendance), float(parts.activity), float(parts.midterm)]
+            if creative and parts is not None
+            else [""] * shift
+        )
         sheet_append(
             ws2,
             [
                 names.get(row["student"].pk) or journal_student_name(row["student"]),
+                *part_cells,
                 float(result["entry_score"]),
                 float(result["exam_score"]) if result["exam_score"] is not None else "",
                 float(result["total"]) if result["graded"] else "",
@@ -246,16 +267,16 @@ def build_journal_workbook(*, offering, journal, finals, lesson_timing: bool = F
         for col in range(1, len(head2) + 1):
             c = ws2.cell(row=excel_row, column=col)
             c.border = border
-            c.alignment = left if col in (1, 9) else center
+            c.alignment = left if col in (1, 9 + shift) else center
             if row_fill:
                 c.fill = row_fill
         if result["barred"] or result["failed"]:
-            ws2.cell(row=excel_row, column=7).font = barred_font
+            ws2.cell(row=excel_row, column=7 + shift).font = barred_font
         elif result["passed"]:
-            ws2.cell(row=excel_row, column=7).font = present_font
+            ws2.cell(row=excel_row, column=7 + shift).font = present_font
 
     ws2.column_dimensions["A"].width = 30
-    ws2.column_dimensions["I"].width = 28
+    ws2.column_dimensions[get_column_letter(9 + shift)].width = 28
     for col in range(2, len(head2)):
         ws2.column_dimensions[get_column_letter(col)].width = 13
     ws2.freeze_panes = f"A{head2_row + 1}"

@@ -181,10 +181,40 @@ def level_assessment_weights_view(rows) -> dict | None:
     }
 
 
+def creative_assessment_weights_view(rows) -> dict | None:
+    """«Fərdi yaradıcılıq işi» fənlərinin struktur zolağı (sahib 2026-12-04) — tələbənin belə fənni varsa, yoxsa ``None``.
+
+    Fənn qərarı hesabın ÖZÜNDƏN gəlir (``EntryParts.creative`` — RİM siyahısı + açar + dövr): davamiyyət 10 · fərdi
+    yaradıcılıq işi 10 · midterm 30 · yekun imtahan 50."""
+    from core import academic_rules, creative_work_rule
+
+    names = []
+    for row in rows or ():
+        parts = (row.get("final") or {}).get("entry_parts")
+        name = getattr(row.get("subject"), "name", "")
+        if getattr(parts, "creative", False) and name and name not in names:
+            names.append(name)
+    if not names:
+        return None
+    midterm = academic_rules.midterm_max()
+    selfwork = academic_rules.selfwork_max()
+    semester = academic_rules.ATTENDANCE_MAX + creative_work_rule.CREATIVE_MAX + midterm + selfwork
+    return {
+        "subjects": names,
+        "attendance": academic_rules.ATTENDANCE_MAX,
+        "creative": creative_work_rule.CREATIVE_MAX,
+        "midterm": midterm,
+        "selfwork": selfwork,
+        "final": 100 - semester,
+        "total": 100,
+    }
+
+
 __all__ = [
     "TRANSCRIPT_APPLICATION_KIND",
     "approved_syllabus_offerings",
     "assessment_weights_view",
+    "creative_assessment_weights_view",
     "level_assessment_weights_view",
     "other_period_subject_rows",
     "transcript_policy",
