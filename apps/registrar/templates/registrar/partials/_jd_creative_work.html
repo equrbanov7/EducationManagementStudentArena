@@ -37,9 +37,22 @@ Kontekst: `creative_work` = creative_work.tab_context (+ bölünmüş jurnalda `
                         {% if row.score is not None %}{{ row.score|floatformat:'-2' }}{% else %}—{% endif %}{% if row.corrected %}<span class="corr-fixed-badge">✎</span>{% endif %}
                     </button>
                     {% elif can_edit and not cw.readonly and not row.locked %}
-                    <input type="number" class="ems-input jd2-crw-input" name="crscore__{{ row.enrollment.id }}" min="0" max="{{ cw.max|floatformat:'0' }}" step="any" inputmode="decimal"
-                           value="{% if row.score is not None %}{{ row.score|floatformat:'-2' }}{% endif %}"
-                           aria-label="{% blocktrans with name=row.student|journal_name context 'registrar.creative_work' %}{{ name }} — fərdi yaradıcılıq işi balı{% endblocktrans %}">
+                    {% comment %}Midterm xanası ilə EYNİ seçici (sahib 2026-12-04: «select option kimi olsun») — layihənin
+                    bootstrap-select komponenti, `jd2-kselect` rəqəm şəbəkəsi. `data-jd-*` hook-u YOXDUR: bu forma adi POST-dur,
+                    jurnal şəbəkəsinin autosave / cəm JS-inə qoşulmur. Köhnə kəsr bal (məs. 8.5) şəbəkədə yoxdursa ayrıca
+                    seçim kimi qalır — «Yadda saxla» onu boş göndərib silməsin.{% endcomment %}
+                    {% with cur=row.score|floatformat:'-2' %}
+                    <div class="bootstrap-single-select jd2-semselect jd2-kselect">
+                        <select class="bootstrap-single-select__native jd2-semnative" data-bootstrap-select name="crscore__{{ row.enrollment.id }}"
+                                aria-label="{% blocktrans with name=row.student|journal_name context 'registrar.creative_work' %}{{ name }} — fərdi yaradıcılıq işi balı{% endblocktrans %}">
+                            <option value="" {% if row.score is None %}selected{% endif %}>—</option>
+                            {% for s in cw.options %}
+                            <option value="{{ s }}" {% if row.score is not None and cur == s %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                            {% if row.score is not None and cur not in cw.options %}<option value="{{ cur }}" selected>{{ cur }}</option>{% endif %}
+                        </select>
+                    </div>
+                    {% endwith %}
                     {% else %}
                     <span class="jd2-ro {% if row.score is not None %}jd2-ro--ie{% else %}jd2-ro--empty{% endif %}{% if row.corrected %} corr-fixed{% endif %}">{% if row.score is not None %}{{ row.score|floatformat:'-2' }}{% else %}—{% endif %}{% if row.corrected %}<button type="button" class="corr-fixed-badge" data-corr-history="{{ row.corr_key }}" data-corr-type="component" title="{% trans 'Düzəliş olunub — tarixçəni gör' context 'registrar.correction' %}">✎</button>{% endif %}</span>
                     {% if row.locked and can_edit %}<i class="fas fa-lock jcell-lock" title="{% blocktrans with w=mark_edit_window_label context 'registrar.journal' %}Redaktə pəncərəsi ({{ w }}) bağlanıb{% endblocktrans %}"></i>{% endif %}

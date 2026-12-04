@@ -211,6 +211,10 @@ class CreativeParityTest(_CreativeFixture, TestCase):
         target = self.enrollments["M1"]["esd_s2"]
         self.assertContains(response, f'name="crscore__{target.pk}"')
         self.assertContains(response, "journal_creative_work.css")
+        # Sahib 2026-12-04: bal xanası Midterm kimi seçicidir (layihənin bootstrap-select-i), boş input deyil.
+        self.assertContains(response, f'data-bootstrap-select name="crscore__{target.pk}"')
+        self.assertNotContains(response, 'class="ems-input jd2-crw-input"')
+        self.assertContains(response, '<option value="10" >10</option>', html=False)
         save = reverse("registrar:journal_creative_work_save", args=[offering.pk])
         response = client.post(save, {f"crscore__{target.pk}": "8,5"})
         self.assertEqual(response.status_code, 302)
@@ -219,6 +223,10 @@ class CreativeParityTest(_CreativeFixture, TestCase):
                 component__offering=offering, component__kind="creative_work", enrollment=target
             )
         self.assertEqual(stored.score, Decimal("8.5"))
+        # Köhnə kəsr bal şəbəkədə yoxdur — seçili ayrıca seçim kimi qalır (növbəti «Yadda saxla» onu silməsin).
+        response = client.get(url, {"jt": creative_work.TAB})
+        # (az lokalında floatformat «8,50» verir — save «,»-u «.»-ya çevirir.)
+        self.assertRegex(response.content.decode(), r'<option value="8[.,]50?" selected>8[.,]50?</option>')
         # Siyahıda olmayan fənn: tab yoxdur, POST 404.
         other = self.offerings["M2"]
         response = client.get(reverse("registrar:journal_detail", args=[other.pk]), {"jt": creative_work.TAB})
