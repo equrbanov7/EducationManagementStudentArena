@@ -48,6 +48,7 @@ from .analytics_guard import complement_ok, count_bucket, round5
 from .audience import audience_user_ids, normalize_filter, unit_rows, user_locations
 from .config import survey_config
 from .survey_buffer import publish_if_due
+from .survey_text_insights import text_insights
 
 _RANDOM = random.SystemRandom()
 TEXT_LIMIT = 300
@@ -277,6 +278,7 @@ def question_results(survey, *, with_identity=False, live=False, filters=None) -
     submissions = SurveySubmission.objects.filter(survey=survey)
     answers = SurveySubmissionAnswer.objects.filter(submission__survey=survey)
     totals = {}
+    unfiltered_answers = answers
     if filtered:
         base_n = submissions.count()
         totals = dict(answers.values("question_id").annotate(c=Count("id")).values_list("question_id", "c"))
@@ -337,6 +339,14 @@ def question_results(survey, *, with_identity=False, live=False, filters=None) -
     else:
         for question_id, text in text_rows.values_list("question_id", "text"):
             texts[question_id].append({"text": text, "who": ""})
+    # Sahib 2026-12-05: açıq cavabların avtomatik təhlili (``survey_text_insights``). Anonim sorğuda
+    # süzgəc aktivdirsə, mövzu / ton xanaları süzülməmiş saydan tamamlayıcı fərqlə yoxlanır.
+    baseline: dict = defaultdict(list)
+    if filtered and anonymous and text_ids:
+        for question_id, text in (
+            unfiltered_answers.filter(question_id__in=text_ids).exclude(text="").values_list("question_id", "text")
+        ):
+            baseline[question_id].append(text)
     cards = []
     for question in questions:
         count = answered.get(question.pk, 0)
@@ -353,10 +363,18 @@ def question_results(survey, *, with_identity=False, live=False, filters=None) -
             "buckets": [],
             "texts": [],
             "texts_more": 0,
+            "insights": None,
         }
         if not card["hidden"]:
             if question.kind in TEXT_KINDS:
                 items = texts.get(question.pk, [])
+                card["insights"] = text_insights(
+                    [item["text"] for item in items],
+                    k=k,
+                    anonymous=anonymous,
+                    baseline_texts=baseline.get(question.pk, []) if filtered and anonymous else None,
+                    salt=f"{survey.pk}:{question.pk}",
+                )
                 if anonymous and not live:
                     _RANDOM.shuffle(items)
                 card["texts"] = items[:TEXT_LIMIT]

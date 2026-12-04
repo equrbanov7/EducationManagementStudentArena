@@ -128116,3 +128116,106 @@ msgstr ""
 msgctxt "registrar.creative_work"
 msgid "Yazılıb: %(n)s / %(total)s"
 msgstr "Eingetragen: %(n)s / %(total)s"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "%(n)s cavab açar sözlərə görə qruplaşdırılıb — təxmini nəticədir, dəqiqləşdirmək üçün cavabların özünə baxın."
+msgstr "%(n)s Antworten nach Schlüsselwörtern gruppiert — ein ungefähres Ergebnis; Einzelheiten in den Antworten selbst."
+
+msgctxt "surveys.builder"
+msgid "Avtomatik təhlil"
+msgstr "Automatische Analyse"
+
+msgctxt "surveys.builder"
+msgid "Açıq cavabların avtomatik təhlili"
+msgstr "Automatische Analyse der offenen Antworten"
+
+msgctxt "surveys.builder"
+msgid "Bir cavab həm şikayət, həm təklif ola bilər — faizlər üst-üstə düşə bilər."
+msgstr "Eine Antwort kann zugleich Beschwerde und Vorschlag sein — Prozentwerte können sich überschneiden."
+
+msgctxt "surveys.builder"
+msgid "Bütün cavablar"
+msgstr "Alle Antworten"
+
+msgctxt "surveys.builder"
+msgid "Cavablar:"
+msgstr "Antworten:"
+
+msgctxt "surveys.builder"
+msgid "Cavabın növü"
+msgstr "Art der Antwort"
+
+msgctxt "surveys.builder"
+msgid "Fikir bildirməyib"
+msgstr "Keine Meinung"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Heç bir ümumi mövzuya düşməyən tək-tək fikirlər: %(pct)s%%."
+msgstr "Einzelmeinungen ohne gemeinsames Thema: %(pct)s%%."
+
+msgctxt "surveys.builder"
+msgid "Mövzular (tezlik)"
+msgstr "Themen (Häufigkeit)"
+
+msgctxt "surveys.builder"
+msgid "Neytral / digər"
+msgstr "Neutral / sonstiges"
+
+msgctxt "surveys.builder"
+msgid "Razılıq / tərif"
+msgstr "Zufriedenheit / Lob"
+
+msgctxt "surveys.builder"
+msgid "Təklif"
+msgstr "Vorschlag"
+
+msgctxt "surveys.builder"
+msgid "Təkrarlanan mövzu tapılmadı — cavablar çox müxtəlifdir."
+msgstr "Kein wiederkehrendes Thema gefunden — die Antworten sind sehr unterschiedlich."
+
+msgctxt "surveys.builder"
+msgid "fikir bildirməyib («yoxdur», «heç nə»)"
+msgstr "ohne Meinung («keine», «nichts»)"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "k-dan az cavablı mövzular gizlədilib: %(n)s."
+msgstr "Ausgeblendete Themen mit weniger als k Antworten: %(n)s."
+
+msgctxt "surveys.builder"
+msgid "k-dan az — gizlidir"
+msgstr "weniger als k — ausgeblendet"
+
+msgctxt "surveys.builder"
+msgid "razılıq"
+msgstr "Zufriedenheit"
+
+msgctxt "surveys.builder"
+msgid "təklif"
+msgstr "Vorschlag"
+
+msgctxt "surveys.builder"
+msgid "Şikayət"
+msgstr "Beschwerde"
+
+msgctxt "surveys.builder"
+msgid "şikayət"
+msgstr "Beschwerde"
+
+msgctxt "surveys.builder"
+msgid "Ən çox bəyənilən:"
+msgstr "Am meisten geschätzt:"
+
+msgctxt "surveys.builder"
+msgid "Ən çox səslənən mövzular:"
+msgstr "Am häufigsten genannte Themen:"
+
+msgctxt "surveys.builder"
+msgid "Əsas təklif:"
+msgstr "Hauptvorschlag:"
+
+msgctxt "surveys.builder"
+msgid "Əsas şikayət:"
+msgstr "Hauptbeschwerde:"
