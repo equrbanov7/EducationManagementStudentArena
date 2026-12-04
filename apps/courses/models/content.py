@@ -2,6 +2,8 @@
 
 from pathlib import PurePosixPath
 
+from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
 
 from .course import (
@@ -115,6 +117,13 @@ class CourseResource(models.Model):
         ("link", "Xarici Link"),
         ("document", "Sənəd"),
         ("video", "Video"),
+        ("lab", "Laboratoriya ssenarisi"),
+    )
+
+    #: 2026-12-04: «Laboratoriya otağı» İT qapısındakı ssenarinin identifikatoru (məs. ``it_vlan``). URL deyil —
+    #: domen mühitdən asılıdır; keçid şablonda ``accounts:science_room_page`` ilə qurulur (``_resource_lab.html``).
+    LAB_SCENARIO_VALIDATOR = RegexValidator(
+        r"^[a-z][a-z0-9_]{1,39}$", "Ssenari identifikatoru: kiçik hərf, rəqəm və _."
     )
 
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="resources", verbose_name="Kurs")
@@ -150,6 +159,15 @@ class CourseResource(models.Model):
 
     url = models.URLField(blank=True, verbose_name="URL Linki", help_text="Məs: https://docs.python.org")
 
+    lab_scenario = models.CharField(
+        max_length=40,
+        blank=True,
+        default="",
+        validators=[LAB_SCENARIO_VALIDATOR],
+        verbose_name="Laboratoriya ssenarisi",
+        help_text="Yalnız «Laboratoriya ssenarisi» tipi üçün: məs. it_vlan",
+    )
+
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Yaradılma Tarixi")
 
     class Meta:
@@ -162,6 +180,20 @@ class CourseResource(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.get_resource_type_display()})"
+
+    def clean(self):
+        super().clean()
+        if self.resource_type == "lab":
+            if not self.lab_scenario:
+                raise ValidationError({"lab_scenario": "Laboratoriya ssenarisi üçün identifikator daxil edin."})
+            if self.url or self.file:
+                raise ValidationError("Laboratoriya resursunda fayl və ya xarici URL olmur.")
+        elif self.lab_scenario:
+            raise ValidationError({"lab_scenario": "Ssenari yalnız «Laboratoriya ssenarisi» tipində göstərilir."})
+
+    @property
+    def is_lab(self):
+        return self.resource_type == "lab" and bool(self.lab_scenario)
 
     def is_file(self):
         """Bu resurs fayl mı?"""

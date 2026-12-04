@@ -1,0 +1,26 @@
+{% load static i18n %}
+{# «Yer və kosmos» otağının təcrübə kartları. Yeni kart: <article> blokunu köçürün, data-experiment / data-task-total / data-src dəyişin. #}
+<article class="sr-card" data-subject="astronomy" data-experiment="moonphase" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/moonphase.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="1.7"><circle cx="48" cy="48" r="13" fill="currentColor"/><circle cx="82" cy="48" r="13" fill="currentColor"/><path d="M82 35a13 13 0 0 1 0 26c9-7 9-19 0-26z" fill="#fff2bf" stroke="none"/><circle cx="116" cy="48" r="13" fill="currentColor"/><path d="M116 35a13 13 0 0 1 0 26z" fill="#fff2bf" stroke="none"/><circle cx="150" cy="48" r="13" fill="#fff2bf"/></g><path d="M39 72c35 9 88 8 119-1" fill="none" stroke="currentColor" stroke-dasharray="2 4"/></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Yer və kosmos" %}</span><strong>{% translate "Ayın fazaları" %}</strong>
+      <span class="sr-card-desc">{% translate "Ayı orbit boyunca sürüşdürün və Yerdən görünən fazanı izləyin." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="astronomy" data-experiment="seasons" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/seasons.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><circle cx="66" cy="47" r="15" fill="#f5cf78" stroke="#bd9245"/><path d="m64 22-1-6m-11 16-6-5m4 21h-9m17 18-4 6m27-8 5 5" stroke="#bd9245"/><path d="M89 33h22m-22 14h20m-20 14h18" stroke="#bd9245" stroke-dasharray="3 4"/><circle cx="132" cy="48" r="21" fill="#bfd6d1"/><ellipse cx="132" cy="48" rx="7" ry="20" transform="rotate(23 132 48)"/><path d="m120 74 23-52m-29 20 36 13"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Yer və kosmos" %}</span><strong>{% translate "Fəsillər və Günəş hündürlüyü" %}</strong>
+      <span class="sr-card-desc">{% translate "Yeri orbitdə hərəkət etdirin, enliyi seçin, Günəşin hündürlüyünü ölçün." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="astronomy" data-experiment="kepler" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/kepler.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M44.5 48 47 23.6A64 38 0 0 0 47 72.4Z" fill="#7c3aed" fill-opacity=".2" stroke-width="1.5"/><path d="M44.5 48 158.6 40.1A64 38 0 0 1 158.6 55.9Z" fill="#7c3aed" fill-opacity=".2" stroke-width="1.5"/><ellipse cx="96" cy="48" rx="64" ry="38"/><path d="M32 48h128" stroke-dasharray="3 4" opacity=".45"/><path d="m144 45 6 6m0-6-6 6" opacity=".55"/><circle cx="44.5" cy="48" r="7" fill="#f2b84b"/><circle cx="128" cy="15" r="5" fill="currentColor"/><path d="M128 15 108 8m0 0 5.8-1.7M108 8l3.5 4.9"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Yer və kosmos" %}</span><strong>{% translate "Planet orbitləri" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Planeti itələyin, elliptik orbiti, sahələr qanununu və periodu ölçün." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>

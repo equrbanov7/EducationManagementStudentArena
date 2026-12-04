@@ -1,0 +1,20 @@
+{% load static i18n %}
+{% comment %} «İT» otağının ssenari kartları. YENİ KART: aşağıdakı <article> blokunu köçürün və dörd yeri dəyişin —
+   data-experiment (= experiments/<id>.js və SCIENCE_EXPERIMENTS-dəki id), data-task-total (= ssenarinin tasks sayı),
+   data-src, ad + təsvir (labs.science_room konteksti). Qapıdakı say və irəliləyiş avtomatik yenilənir.{% endcomment %}
+<article class="sr-card" data-subject="it" data-experiment="it_lan" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/it_lan.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="52" y="10" width="88" height="20" rx="3" fill="#fff"/><path d="M61 17v6m9-6v6m9-6v6m9-6v6m9-6v6m9-6v6" opacity=".7"/><circle cx="127" cy="20" r="2.4" fill="#22c55e" stroke="none"/><circle cx="134" cy="20" r="2.4" fill="#f59e0b" stroke="none"/><path d="M70 30v10q0 6-6 6H46q-6 0-6 6v6M96 30v28M122 30v10q0 6 6 6h18q6 0 6 6v6" stroke="#3b82c4"/><rect x="24" y="58" width="32" height="20" rx="2.5" fill="#fff"/><rect x="80" y="58" width="32" height="20" rx="2.5" fill="#fff"/><rect x="136" y="58" width="32" height="20" rx="2.5" fill="#fff"/><path d="M40 78v6m-7 0h14M96 78v6m-7 0h14M152 78v6m-7 0h14"/><path d="M31 68h8l3-4 3 8 3-4h3" stroke="#22a06b" stroke-width="1.6"/><path d="M88 65h14M88 71h9M144 65h14M144 71h9" stroke-width="1.6" opacity=".5"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "İT" context "labs.science_room" %}</span><strong>{% translate "İlk ofis şəbəkəsi" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Kommutatoru rack-ə quraşdırın, kompüterləri kabellə qoşun, IP ünvan verin və ping ilə yoxlayın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="it" data-experiment="it_sandbox" data-task-total="5">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/it_sandbox.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="68" y="6" width="56" height="84" rx="4" fill="#fff"/><path d="M74 6v84m44-84v84" opacity=".35"/><rect x="78" y="14" width="36" height="9" rx="1.5"/><rect x="78" y="28" width="36" height="9" rx="1.5"/><rect x="78" y="42" width="36" height="16" rx="1.5" fill="currentColor" fill-opacity=".12"/><rect x="78" y="72" width="36" height="10" rx="1.5" stroke-dasharray="3 3" opacity=".6"/><g stroke="none"><circle cx="83" cy="18.5" r="1.7" fill="#22c55e"/><circle cx="88" cy="18.5" r="1.7" fill="#22c55e"/><circle cx="83" cy="32.5" r="1.7" fill="#f59e0b"/><circle cx="108" cy="50" r="2.2" fill="#3b82c4"/></g><path d="M84 47h14m-14 6h9" stroke-width="1.6" opacity=".6"/><path d="M124 18h14q8 0 8 8v10q0 8 8 8h10M124 33h8q6 0 6 6v25q0 8 8 8h18" stroke="#3b82c4"/><circle cx="168" cy="44" r="4" fill="#fff"/><circle cx="168" cy="72" r="4" fill="#fff"/><circle cx="34" cy="48" r="17" stroke-dasharray="4 4" opacity=".6"/><path d="M34 40v16m-8-8h16" stroke="#22a06b" stroke-width="2.6"/><path d="M51 48h17" stroke-dasharray="2 4" opacity=".6"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "İT" context "labs.science_room" %}</span><strong>{% translate "Sərbəst rejim" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Bütün avadanlıq sərbəstdir: öz şəbəkənizi və server otağınızı istədiyiniz kimi qurun." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>

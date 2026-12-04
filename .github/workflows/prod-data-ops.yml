@@ -430,6 +430,10 @@
 #       AI/ML, Kibertəhlükəsizlik) — mövzular, YouTube video dərsləri, 20 suallıq TEST sertifikat imtahanı; sahibi təşkilatın
 #       RİM rəhbəri. İdempotent. `batch` boş — yarat; `batch=undo` — istifadə olunmamış kursları sil (apply=true +
 #       confirm=APPLY). Loga YALNIZ saylar (`it_courses:`).
+#   seed_infra_course_20261204 — sahib 2026-12-04: «Şəbəkə və Server İnfrastrukturu» sertifikatlı kursu (12 mövzu İT
+#       laboratoriyası ssenariləri ilə, YouTube dərsləri, «Laboratoriyada aç» resursları, 40 suallıq TEST imtahanı); yuxarıdakı
+#       6 kursa toxunmur. İdempotent. `batch` boş — yarat; `batch=undo` — istifadə olunmamış kursu sil (apply=true +
+#       confirm=APPLY). Loga YALNIZ saylar (`it_courses:`).
 #   create_quiz_test_accounts_az_20261203 — sahib 2026-12-03: quiz üçün 20 MÜVƏQQƏTİ test tələbə hesabı, ikinci dəst
 #       (testuseraz1 … testuseraz20, parol koddadır — sahibin istəyi), kök «testqrupaz» qrupunda; ilk-giriş / OTP / profil
 #       tamamlama qapısı yoxdur. Məntiq create_quiz_test_accounts_20261120 ilə eynidir. `batch` boş — yarat; `batch=undo`
@@ -734,6 +738,7 @@ on:
           - create_quiz_test_accounts_az_20261203
           - attach_course_groups_20261201
           - seed_certified_it_courses_20261203
+          - seed_infra_course_20261204
           - publish_reviewed_syllabi_20261110
           - fix_azdili_journals_20261110
           - apply_lab_splits_20261108
@@ -2058,8 +2063,9 @@ jobs:
                 echo "batch yalnız 'undo' ola bilər" >&2; exit 2
               fi
               ;;
-            seed_certified_it_courses_20261203)
+            seed_certified_it_courses_20261203|seed_infra_course_20261204)
               # Sahib 2026-12-03: 6 sertifikatlı IT kursu (kataloq koddadır). batch boş — yarat; batch=undo — sil.
+              # 2026-12-04: seed_infra_course_20261204 — eyni qayda, tək «İnfrastruktur» kursu.
               actor="$(superadmin_actor)"; test -n "$actor" || { echo "aktiv superadmin tapılmadı" >&2; exit 1; }
               echo "::add-mask::$actor"
               args=(--org "$ORG" --actor "$actor")
@@ -3309,7 +3315,7 @@ jobs:
               exit "$status"
             fi
             rm -f "$RUNNER_TEMP/out.log"
-          elif [ "$COMMAND" = "seed_certified_it_courses_20261203" ]; then
+          elif [ "$COMMAND" = "seed_certified_it_courses_20261203" ] || [ "$COMMAND" = "seed_infra_course_20261204" ]; then
             # Loga YALNIZ «it_courses:» sətirləri (rejim + saylar — ad yoxdur) və rədd kodu.
             docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
             grep -E '^it_courses: [a-z_]+=[a-z0-9_]+( [a-z_]+=[a-z0-9_]+)*$' "$RUNNER_TEMP/out.log" | head -n 5 > "$RUNNER_TEMP/summary.log" || true

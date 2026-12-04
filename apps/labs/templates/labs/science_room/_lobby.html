@@ -1,0 +1,33 @@
+{% load i18n %}
+{# Dəhliz (sahib 2026-12-04: «otaqlar qapı kimi olsun — klikləyirsən, qapı açılır, içəri girirsən»). Hər qapı doors/_<fənn>.html-dədir. #}
+<div class="sr-lobby" data-lobby>
+  <header class="sr-intro">
+    <div class="sr-intro-copy">
+      <h2>{% translate "Laboratoriyalar" context "labs.science_room" %}</h2>
+      <p>{% translate "Qapını seçin və otağa daxil olun: hər otağın öz təcrübələri, avadanlığı və tapşırıqları var." context "labs.science_room" %}</p>
+    </div>
+    <div class="sr-intro-actions">
+      <button type="button" class="sr-btn sr-btn-ghost" data-show-saves><svg class="sr-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg> {% translate "Saxlanmış işlərim" context "labs.science_room" %}</button>
+      <a class="sr-btn sr-btn-ghost" data-newtab target="_blank" rel="noopener" href="{% url 'accounts:science_room_page' %}"><svg class="sr-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> {% translate "Yeni tabda aç" context "labs.science_room" %}</a>
+    </div>
+    <div class="sr-find">
+      <label class="sr-search">
+        <svg class="sr-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></g></svg>
+        <span class="sr-visually-hidden">{% translate "Təcrübə axtar" context "labs.science_room" %}</span>
+        <input type="search" data-search autocomplete="off" enterkeyhint="search" placeholder="{% translate 'Təcrübə axtar: fotoeffekt, pH, orbit…' context 'labs.science_room' %}">
+      </label>
+      <span class="sr-count" data-count role="status"></span>
+    </div>
+  </header>
+  <div class="sr-lobby-stage" data-lobby-stage>
+    <ol class="sr-corridor" data-corridor aria-label="{% translate 'Laboratoriya otaqları' context 'labs.science_room' %}">
+      {% include "labs/science_room/doors/_physics.html" %}
+      {% include "labs/science_room/doors/_chemistry.html" %}
+      {% include "labs/science_room/doors/_mathematics.html" %}
+      {% include "labs/science_room/doors/_biology.html" %}
+      {% include "labs/science_room/doors/_astronomy.html" %}
+      {% include "labs/science_room/doors/_it.html" %}
+    </ol>
+    <span class="sr-flood" data-flood aria-hidden="true"></span>
+  </div>
+</div>

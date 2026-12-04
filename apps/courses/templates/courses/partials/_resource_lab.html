@@ -1,0 +1,14 @@
+{% load i18n %}
+{% comment %}
+«Laboratoriyada aç» düyməsi (2026-12-04) — `resource.lab_scenario` (məs. `it_vlan`) → «Laboratoriya otağı» İT qapısı.
+Keçid `accounts:science_room_page` url adından qurulur (domen mühitdən asılıdır); ad hələ yoxdursa düymə gizlədilir.
+{% endcomment %}
+{% url 'accounts:science_room_page' as lab_url %}
+{% if lab_url and resource.lab_scenario %}
+<a class="ems-btn ems-btn--primary cd-lab-btn" href="{{ lab_url }}?room=it&amp;open={{ resource.lab_scenario|urlencode }}"
+   target="_blank" rel="noopener"
+   aria-label="{% translate 'Laboratoriyada aç' context 'courses.resource_lab' %}: {{ resource.title }}">
+  {% include "courses/partials/_cd_icon.html" with icon="external" size=15 %}
+  {% translate "Laboratoriyada aç" context "courses.resource_lab" %}
+</a>
+{% endif %}

@@ -1,0 +1,66 @@
+{% load static i18n %}
+{# «Fizika» otağının təcrübə kartları. Yeni kart: <article> blokunu köçürün, data-experiment / data-task-total / data-src dəyişin. #}
+<article class="sr-card" data-subject="physics" data-experiment="photoelectric" data-task-total="5">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/photoelectric.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 30l37 14m-36-2 34 13m-34 1 31 11" stroke="#cc8536"/><path d="M72 22h56c21 0 30 12 30 28s-10 29-29 29H72a28 28 0 0 1 0-57z" fill="#fff"/><path d="M75 34v33m48-28v24m-48-12h-9m57 0h27"/><path d="M69 78v9h65v-9"/><g fill="currentColor"><circle cx="89" cy="46" r="2"/><circle cx="102" cy="53" r="2"/><circle cx="113" cy="43" r="2"/></g></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Fizika" %}</span><strong>{% translate "Fotoeffekt" %}</strong>
+      <span class="sr-card-desc">{% translate "Metalı lampaya qoyun, işığın dalğa uzunluğunu dəyişin, elektronları sayın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="physics" data-experiment="pendulum" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/pendulum.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M57 18h82m-70 0-5 7m18-7-5 7m18-7-5 7m18-7-5 7m18-7-5 7"/><path d="M98 20v55m0-55 29 50" stroke-dasharray="3 4" opacity=".56"/><path d="m98 20-27 49"/><circle cx="69" cy="72" r="9" fill="currentColor"/><circle cx="129" cy="73" r="9" opacity=".38"/><path d="M76 82q22 12 47 0" stroke-dasharray="3 4"/><circle cx="98" cy="20" r="3" fill="#cf954f"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Fizika" %}</span><strong>{% translate "Rəqqasın periodu" %}</strong>
+      <span class="sr-card-desc">{% translate "Kürəni çəkib buraxın, ipin uzunluğunu və planeti dəyişin, periodu ölçün." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="physics" data-experiment="circuit" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/circuit.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="132" cy="30" r="19" fill="#f6d77a" stroke="none" opacity=".5"/><path d="M40 45V30h22m30 0h30m20 0h28v48h-70m-8 0H40V63"/><path d="m62 30 25-12"/><circle cx="62" cy="30" r="2.5" fill="currentColor"/><circle cx="92" cy="30" r="2.5" fill="currentColor"/><circle cx="132" cy="30" r="10" fill="#fff"/><path d="m126 32 2-5 2 5 2-5 2 5 2-5"/><path d="M92 66v24m8-19v14"/><circle cx="40" cy="54" r="9" fill="#fff"/><path d="m40 57 4-7"/><g fill="#5aa9e6" stroke="none"><circle cx="118" cy="78" r="2.5"/><circle cx="136" cy="78" r="2.5"/><circle cx="154" cy="78" r="2.5"/><circle cx="170" cy="62" r="2.5"/></g></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Fizika" %}</span><strong>{% translate "Elektrik dövrəsi" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Batareyanı, lampaları və açarı lövhəyə qoşun, cərəyanı və gərginliyi ölçün." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="physics" data-experiment="optics" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/optics.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="62" y="34" width="72" height="40" rx="3" fill="#e3f2f7"/><path d="M84 18v32m20 14v28" stroke-dasharray="3 4" opacity=".5"/><path d="M54 18l30 16 20 40 30 16" stroke="#d4573e"/><path d="M84 34l30-16" stroke="#d4573e" opacity=".4"/><path d="M84 25a9 9 0 0 0-7.9 4.8"/><rect x="31" y="7" width="22" height="10" rx="3" transform="rotate(28 42 12)"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Fizika" %}</span><strong>{% translate "İşığın sınması" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Lazer şüasını şüşəyə, prizmaya və linzaya yönəldin, bucaqları ölçün." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="physics" data-experiment="projectile" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/projectile.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 82h164"/><path d="M60 47Q104-2 150 78" stroke-dasharray="3 5"/><path d="M28 65 54 47l4 6-26 18z" fill="#fff"/><circle cx="36" cy="72" r="9" fill="#fff"/><circle cx="36" cy="72" r="2" fill="currentColor"/><path d="m28 70-2 4-2-2-2 4"/><circle cx="19" cy="78" r="3" fill="#dd8c83"/><circle cx="122" cy="42" r="5" fill="#cf954f"/><ellipse cx="150" cy="80" rx="15" ry="4" fill="#dd8c83"/><ellipse cx="150" cy="80" rx="6" ry="1.6" fill="#fff"/><path d="M170 80V56"/><path d="m170 56 12 4-12 4z" fill="#cc8536"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Fizika" %}</span><strong>{% translate "Atılan cismin hərəkəti" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Topun bucağını və sürətini qurun, mərmini atıb hədəfi vurun, uçuş məsafəsini ölçün." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="physics" data-experiment="motion" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/motion.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 78h172"/><path d="M14 87h14m12 0h14m12 0h14m12 0h14m12 0h14m12 0h14" opacity=".45"/><path d="M60 70H48V58q0-4 5-5l11-2 10-11q2-2 6-2h22q4 0 6 2l11 11 15 3q6 1 6 6v10h-12" fill="#fff"/><path d="M76 70h36"/><path d="M70 51l8-9h13v9zm25-9h8l9 9H95z" fill="#e3f2f7"/><circle cx="68" cy="70" r="8" fill="#fff"/><circle cx="120" cy="70" r="8" fill="#fff"/><circle cx="68" cy="70" r="2" fill="currentColor"/><circle cx="120" cy="70" r="2" fill="currentColor"/><path d="M48 60h4" stroke="#d4573e" stroke-width="4"/><path d="M12 48h24M6 58h30M16 67h18" opacity=".5"/><path d="M166 78V48"/><rect x="158" y="12" width="16" height="36" rx="5" fill="#fff"/><circle cx="166" cy="20" r="3.5" fill="#dd8c83"/><circle cx="166" cy="30" r="3.5"/><circle cx="166" cy="40" r="3.5"/><path d="M26 22q22-14 44 0" stroke="#cc8536"/><path d="M48 23l9-9" stroke="#cc8536"/><circle cx="48" cy="23" r="2" fill="#cc8536" stroke="none"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Fizika" %}</span><strong>{% translate "Avtomobilin hərəkəti" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Qazı və əyləci idarə edin, sürəti, təcili və gedilən yolu qrafiklərdən oxuyun, əyləc yolunu ölçün." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="physics" data-experiment="collision" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/collision.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 76h164"/><rect x="30" y="48" width="46" height="18" rx="4" fill="currentColor"/><path d="M38 48v-8h30v8"/><circle cx="41" cy="70" r="5"/><circle cx="65" cy="70" r="5"/><path d="m76 57 3-5 3 10 3-10 3 10 3-5"/><rect x="116" y="48" width="46" height="18" rx="4" opacity=".38"/><circle cx="127" cy="70" r="5"/><circle cx="151" cy="70" r="5"/><path d="m116 57-3-5-3 10-3-10-3 10-3-5"/><path d="M96 24v9M84 30l5 7M108 30l-5 7M79 43h8M105 43h8" stroke="#cf954f"/><circle cx="96" cy="44" r="4" fill="#cf954f" stroke="none"/><path d="M22 28h30m-8-6 8 6-8 6"/><path d="M170 28h-16m7-5-7 5 7 5" opacity=".56"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Fizika" %}</span><strong>{% translate "Toqquşmalar" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Arabacıqları toqquşdurun və ya partlayışla ayırın, impulsun və enerjinin saxlanmasını yoxlayın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="physics" data-experiment="heating" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/heating.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 84h164"/><path d="M53 41h30v13a3 3 0 0 1-3 3H56a3 3 0 0 1-3-3z" fill="#93a8d0" stroke="none"/><path d="M48 22l3 3v29a5 5 0 0 0 5 5h24a5 5 0 0 0 5-5V25l3-3"/><rect x="58" y="35" width="10" height="10" rx="2" fill="#fff"/><path d="M73 49h.01M77 44h.01"/><path d="M40 60h56M45 84l4-24M91 84l-4-24"/><path d="M68 81c-7-4-6-10 0-17 6 7 7 13 0 17z" fill="#cf954f" stroke="none"/><path d="M60 84h16"/><path d="M60 15c-3-3 3-5 0-8M76 15c-3-3 3-5 0-8" opacity=".56"/><path d="M114 20v56h62" opacity=".56"/><path d="M116 72l8-16h13l11-18h15l9-14" stroke="#cf954f"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Fizika" %}</span><strong>{% translate "İstilik və hal dəyişməsi" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Buzu qızdırın: əriməni, qaynamanı və qızma əyrisini müşahidə edin, istilik miqdarını hesablayın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>

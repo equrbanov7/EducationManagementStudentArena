@@ -365,3 +365,16 @@
 /* Açılmış mövzunun başlığında təsvir təkrarlanmasın — tam mətn bloklardadır. */
 .cd-topic__toggle[aria-expanded="true"] .cd-topic__desc { display: none; }
 .cd-res-card .cd-embed { margin-top: 10px; }
+
+/* 2026-12-04: «Laboratoriyada aç» kartı (resource_type=lab) — mövzunun başında. */
+.cd-res-ic--lab { background: #ecfeff; color: #0e7490; }
+.cd-lab-cta {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin: 0 0 14px; padding: 12px 14px;
+    border: 1px solid #a5f3fc; border-left: 4px solid #0891b2; border-radius: 10px;
+    background: #f0fdfe;
+}
+.cd-lab-cta__text { flex: 1 1 220px; min-width: 0; }
+.cd-lab-cta__title { margin: 0; font-size: 14px; font-weight: 700; color: var(--ems-text, #0f172a); }
+.cd-lab-cta__desc { margin: 2px 0 0; font-size: 13px; color: var(--ems-neutral-700, #334155); }
+.cd-lab-btn { white-space: nowrap; }

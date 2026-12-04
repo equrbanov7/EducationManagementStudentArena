@@ -189,7 +189,7 @@ class CourseResourceAdmin(admin.ModelAdmin):
         (
             "Resurs Tipi",
             {
-                "fields": ("resource_type", "file", "url"),
+                "fields": ("resource_type", "file", "url", "lab_scenario"),
             },
         ),
     )
@@ -200,6 +200,8 @@ class CourseResourceAdmin(admin.ModelAdmin):
             return f"📄 Fayl ({obj.file.name.split('/')[-1]})"
         elif obj.url:
             return "🔗 Link"
+        elif obj.lab_scenario:
+            return f"🧪 Laboratoriya ({obj.lab_scenario})"
         return "⚠️ Boş"
 
     is_file_or_link.short_description = "Tür"
