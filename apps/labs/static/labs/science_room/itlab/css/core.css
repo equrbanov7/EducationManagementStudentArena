@@ -201,12 +201,14 @@ textarea.itl-input { height: auto; padding: 8px 9px; resize: vertical; line-heig
 .itl-strip-item.is-min { opacity: .7; border-style: dashed; }
 
 /* ── dialoqlar, menyular, popover ── */
-.itl-overlay { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(6, 11, 18, .66); backdrop-filter: blur(3px); }
-.itl-modal { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(100%, 460px); max-height: 100%; border-radius: 14px; border: 1px solid #3a4c63; background: var(--itl-panel); box-shadow: var(--itl-shadow); overflow: hidden; user-select: text; -webkit-user-select: text; }
+/* 2026-12-05 (sahib: «tapşırıq pəncərəsini aşağı sürüşdürə bilmirəm»): flex — modalın max-height-i örtüyün hündürlüyünə
+   görə hesablanır; üstəlik ekranın görünən hündürlüyündən (100dvh) uzun olmur, gövdə öz içində sürüşür. */
+.itl-overlay { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto; overscroll-behavior: contain; background: rgba(6, 11, 18, .66); backdrop-filter: blur(3px); }
+.itl-modal { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(100%, 460px); max-height: min(100%, calc(100dvh - 40px)); flex-shrink: 0; border-radius: 14px; border: 1px solid #3a4c63; background: var(--itl-panel); box-shadow: var(--itl-shadow); overflow: hidden; user-select: text; -webkit-user-select: text; }
 .itl-modal.is-wide { width: min(100%, 760px); }
 .itl-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 12px 12px 18px; border-bottom: 1px solid var(--itl-line); }
 .itl-modal-head h3 { font-size: 16px; font-weight: 800; }
-.itl-modal-body { display: grid; gap: 12px; padding: 16px 18px; overflow-y: auto; font-size: 13.5px; line-height: 1.55; color: #d5dfea; align-content: start; }
+.itl-modal-body { display: grid; gap: 12px; padding: 16px 18px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; font-size: 13.5px; line-height: 1.55; color: #d5dfea; align-content: start; }
 .itl-modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--itl-line); background: #141e2b; }
 .itl-menu, .itl-popover { position: absolute; z-index: 70; min-width: 200px; max-width: 340px; padding: 5px; border-radius: 10px; border: 1px solid #3a4c63; background: #1b2838; box-shadow: var(--itl-shadow); }
 .itl-menu-title { padding: 6px 9px 7px; font-size: 11px; font-weight: 800; letter-spacing: .05em; color: var(--itl-muted); border-bottom: 1px solid var(--itl-line-soft); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

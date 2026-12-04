@@ -37,8 +37,10 @@
     // `visibility:hidden` + `aria-hidden="true"` ilə gizlənir (məs. kurs yaratma modalı) —
     // bunlar kilid SAYILMAMALIDIR, əks halda səhifə scroll-u həmişəlik bağlanır (2026-09-26
     // baq). Opaklıq yoxlanmır: açılış animasiyası 0-dan başlayır, kilid gecikməsin.
+    // `data-scroll-lock-ignore` (2026-12-05): konteyner daxili dialoqlar (məs. İT laboratoriyasının
+    // səhnə içi pəncərələri) səhifə modalı deyil — səhifə scroll-unu bağlamamalıdır.
     function isVisible(el) {
-        if (el.closest('[aria-hidden="true"], [inert]')) {
+        if (el.closest('[aria-hidden="true"], [inert], [data-scroll-lock-ignore]')) {
             return false;
         }
         if (typeof el.checkVisibility === "function") {

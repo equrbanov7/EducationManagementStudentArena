@@ -14,7 +14,9 @@ export function createDialogs(root) {
         const done = new Promise(resolve => { settle = resolve; });
         const prev = document.activeElement;
         const box = h("div", {class: ["itl-modal", wide && "is-wide", cls], role: "dialog", "aria-modal": "true", "aria-label": title || "Dialoq"});
-        const overlay = h("div", {class: "itl-overlay"}, box);
+        // data-scroll-lock-ignore: dialoq səhnənin İÇİNDƏDİR, səhifə modalı deyil — qlobal kilid (modal_scroll_lock.js)
+        // səhifə scroll-unu bağlamasın; əks halda kabinetdə ekrandan uzun səhnədə dialoqun aşağısı əlçatmaz qalırdı (2026-12-05).
+        const overlay = h("div", {class: "itl-overlay", "data-scroll-lock-ignore": true}, box);
         const api = {
             el: box, done,
             close(value = null) {

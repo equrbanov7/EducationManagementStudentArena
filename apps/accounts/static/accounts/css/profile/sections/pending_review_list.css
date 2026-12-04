@@ -1,0 +1,406 @@
+/* pending_review_list.css — «Yoxlanılacaq» növbəsi (_pending_review_content.html).
+   pending_review.css-dən ayrıldı (modul ölçüsü limiti); nəticələr/cavablar üslubları orada qalır. */
+
+/* ── «Yoxlanılacaq» siyahısı (2026-12-05 yenidən dizayn) ─────────────────
+   Sakit, token əsaslı görünüş: ağ kartlar, neytral kontur, bir əsas rəng.
+   Gradient düymə və rəngli fon ləğv edildi (sahib: «rəngləri yenilə»). */
+.pr-filter-card {
+    border: 1px solid var(--ems-border);
+    background: var(--ems-bg);
+    border-radius: 12px;
+    padding: 0.875rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.pr-filter-grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) repeat(3, minmax(190px, 220px));
+    gap: 0.6rem;
+    align-items: center;
+}
+
+.pr-filter-grid--5col {
+    grid-template-columns: repeat(4, minmax(160px, 1fr));
+}
+
+.pr-filter-grid--5col .pr-filter-search-full {
+    grid-column: 1 / -1;
+}
+
+.pr-form-control {
+    width: 100%;
+    min-height: 40px;
+    border: 1px solid var(--ems-neutral-300);
+    border-radius: 8px;
+    background: var(--ems-bg);
+    color: var(--ems-neutral-800);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.925rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pr-form-control::placeholder {
+    color: var(--ems-neutral-500);
+}
+
+.pr-form-control:focus {
+    border-color: var(--ems-primary-500);
+    box-shadow: 0 0 0 3px var(--ems-primary-100);
+    outline: none;
+}
+
+.pending-review-select-wrap {
+    width: 100%;
+}
+
+.pending-review-select-wrap .bootstrap-single-select__toggle {
+    min-height: 40px;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    border-color: var(--ems-neutral-300);
+    background: var(--ems-bg);
+    box-shadow: none;
+    font-size: 0.925rem;
+    font-weight: 500;
+}
+
+.pending-review-select-wrap .bootstrap-single-select__toggle:hover {
+    border-color: var(--ems-neutral-400);
+    background: var(--ems-bg);
+}
+
+.pending-review-select-wrap .bootstrap-single-select__toggle:focus,
+.pending-review-select-wrap .bootstrap-single-select__toggle.show {
+    border-color: var(--ems-primary-500);
+    box-shadow: 0 0 0 3px var(--ems-primary-100);
+}
+
+.pending-review-select-wrap .bootstrap-single-select__menu {
+    margin-top: 0.35rem;
+    border-radius: 10px;
+}
+
+.pr-list-container {
+    margin-top: 1.25rem;
+}
+
+.pr-list-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.pr-section-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ems-text);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.pr-section-title i {
+    color: var(--ems-neutral-500);
+    font-size: 0.95rem;
+}
+
+.pr-count-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--ems-neutral-100);
+    color: var(--ems-neutral-700);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.pr-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.pr-item-card {
+    position: relative;
+    display: flex;
+    gap: 0.875rem;
+    align-items: center;
+    border: 1px solid var(--ems-border);
+    border-radius: 12px;
+    background: var(--ems-bg);
+    padding: 0.875rem 1rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pr-item-card:hover {
+    border-color: var(--ems-primary-200);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.pr-item-card--warn {
+    box-shadow: inset 3px 0 0 var(--ems-warning-500);
+}
+
+.pr-item-card--warn:hover {
+    box-shadow: inset 3px 0 0 var(--ems-warning-500), 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.pr-item-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--ems-primary-50);
+    color: var(--ems-primary-600);
+    font-size: 1rem;
+}
+
+.pr-item-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.pr-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+    margin-bottom: 0.35rem;
+}
+
+.pr-item-title {
+    margin: 0;
+    font-size: 0.975rem;
+    font-weight: 700;
+    color: var(--ems-text);
+    overflow-wrap: anywhere;
+}
+
+.pr-item-chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.pr-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1;
+    padding: 0.28rem 0.5rem;
+    white-space: nowrap;
+}
+
+.pr-badge-type {
+    background: var(--ems-neutral-100);
+    color: var(--ems-neutral-700);
+}
+
+.pr-badge-recheck {
+    background: var(--ems-primary-50);
+    color: var(--ems-primary-700);
+}
+
+.pr-badge-status,
+.pr-badge-status--other {
+    background: var(--ems-neutral-100);
+    color: var(--ems-neutral-700);
+}
+
+.pr-badge-status--submitted,
+.pr-badge-status--pending {
+    background: var(--ems-success-100);
+    color: var(--ems-success-700);
+}
+
+.pr-badge-status--late,
+.pr-badge-status--expired {
+    background: var(--ems-warning-100);
+    color: var(--ems-warning-800);
+}
+
+.pr-item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    color: var(--ems-neutral-600);
+    font-size: 0.85rem;
+}
+
+.pr-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.pr-meta-item i {
+    color: var(--ems-neutral-400);
+    font-size: 0.8rem;
+    width: 0.9rem;
+    text-align: center;
+}
+
+.pr-meta-item--student {
+    color: var(--ems-neutral-900);
+    font-weight: 600;
+}
+
+.pr-meta-item--student i {
+    color: var(--ems-primary-500);
+}
+
+.pr-timer-box {
+    margin-top: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--ems-primary-200);
+    border-radius: 6px;
+    background: var(--ems-primary-50);
+    color: var(--ems-primary-800);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.pr-item-action {
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.pr-btn-review {
+    border: 1px solid var(--ems-primary-600);
+    background: var(--ems-primary-600);
+    color: var(--ems-neutral-0);
+    font-weight: 600;
+    font-size: 0.9rem;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.pr-btn-review:hover,
+.pr-btn-review:focus-visible {
+    color: var(--ems-neutral-0);
+    background: var(--ems-primary-700);
+    border-color: var(--ems-primary-700);
+}
+
+.pr-btn-review:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--ems-primary-200);
+}
+
+.pr-btn-review--ghost {
+    background: var(--ems-bg);
+    color: var(--ems-primary-700);
+    border-color: var(--ems-primary-200);
+}
+
+.pr-btn-review--ghost:hover,
+.pr-btn-review--ghost:focus-visible {
+    background: var(--ems-primary-50);
+    color: var(--ems-primary-800);
+    border-color: var(--ems-primary-300);
+}
+
+.pr-empty-state {
+    margin-top: 1rem;
+    text-align: center;
+    padding: 2.5rem 1rem;
+    border: 1px dashed var(--ems-neutral-300);
+    border-radius: 12px;
+    background: var(--ems-bg-subtle);
+    color: var(--ems-neutral-500);
+}
+
+.pr-empty-state i {
+    font-size: 2rem;
+    margin-bottom: 0.65rem;
+    color: var(--ems-neutral-400);
+}
+
+.pr-empty-state h4 {
+    margin: 0 0 0.25rem;
+    color: var(--ems-neutral-900);
+}
+
+@media (max-width: 991px) {
+    .pr-filter-grid,
+    .pr-filter-grid--5col {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .pr-filter-grid input[name="search"],
+    .pr-filter-grid .pr-filter-search-full {
+        grid-column: 1 / -1;
+    }
+
+    .pending-review-results-filter-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .pending-review-results-filter-grid input[name="evaluated_search"] {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 768px) {
+    .pr-filter-grid,
+    .pr-filter-grid--5col {
+        grid-template-columns: 1fr;
+    }
+
+    .pr-item-card {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 0.65rem 0.75rem;
+        padding: 0.8rem;
+    }
+
+    .pr-item-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 0.9rem;
+    }
+
+    .pr-item-content {
+        flex-basis: calc(100% - 50px);
+    }
+
+    .pr-item-meta {
+        gap: 0.2rem 0.75rem;
+    }
+
+    .pr-item-action {
+        flex-basis: 100%;
+        margin-left: 0;
+    }
+
+    .pr-btn-review {
+        width: 100%;
+        justify-content: center;
+    }
+}

@@ -1,5 +1,3 @@
-/* pending_review.css
- * Source: extracted verbatim from the inline <style> in
- * _pending_review_content.html (C3 micro inline-style class).
- */
-.pending-review-1 { background:#fceaea;color:#a32d2d;border:1px solid #e24b4a; }
+/* pending_review.css — _pending_review_content.html partial-ın öz kiçik qaydaları.
+ * Əsas görünüş: profile/sections/pending_review.css. */
+.pr-badge-proctor { background: var(--ems-danger-100); color: var(--ems-danger-strong); border: 1px solid var(--ems-danger-200); }
