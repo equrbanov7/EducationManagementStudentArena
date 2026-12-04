@@ -10,10 +10,16 @@ from django.db.migrations.executor import MigrationExecutor
 from django.test import TransactionTestCase
 from django.urls import reverse
 
+import pytest
+
 from apps.organizations.models import Membership, Organization, OrgUnit, Role
 from apps.organizations.name_matching import is_registry_name_collision
 from core.constants import OrganizationType, OrgUnitType, RoleScopeType
 from core.rls import set_rls_tenant
+
+# Each test migrates organizations back to 0088 and forward to the leaves; the graph grows with
+# every release, so the 300 s CI default is too tight (same budget as other migration tests).
+pytestmark = pytest.mark.timeout(1200)
 
 
 class RegistryNameMigrationTests(TransactionTestCase):
