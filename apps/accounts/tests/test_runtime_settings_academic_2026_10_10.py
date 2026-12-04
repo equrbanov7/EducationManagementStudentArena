@@ -155,6 +155,7 @@ class AcademicRulesSettingsTest(TestCase):
                 "syllabus.hours_from_load",  # sahib 2026-10-12
                 "academic.university_wide_chairs",  # sahib 2026-11-22 — Xarici dillər kafedrası
                 "academic.language_business_profile",  # sahib 2026-11-22 — işgüzar kommunikasiya profili
+                "academic.creative_work_enabled",  # sahib 2026-12-04 — fərdi yaradıcılıq işi
             ],
         )
         self.assertIn('id="ssConfirmDialog"', content)  # açar dəyişəndə təsdiq pəncərəsi
