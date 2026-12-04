@@ -226,6 +226,18 @@ def _role_capabilities(user, profile):
     can_view_owned_learning = is_superadmin or is_teacher or is_org_admin or is_exam_center
     can_review_submissions = is_superadmin or is_teacher
     can_view_student_assignments = is_student or member_is_learner(user, active_organization)  # B7 (2026-10-13)
+    # MR-1129 (2026-12-03): tələbə + heyət (laborant, tyutor …) — sidebar-da öz tələbə jurnalının yanında
+    # heyət jurnalları (/jurnal/) linki də. Öz qrupu heyət rolu ilə bağlıdır (organizations.self_conflict).
+    can_open_staff_journals = bool(
+        is_student
+        and active_organization is not None
+        and (
+            is_teacher
+            or is_org_admin
+            or can_manage_journal_roster
+            or get_permission_scope(user, active_organization, "journal.view").has_structure_access
+        )
+    )
     # MƏZUN: hesab sahibi, amma tələbə deyil — səthi `alumni_sections()`-dədir (P2-32).
     is_alumni = _user_has_any_role(user, {"alumni"})
     can_manage_blog = getattr(user, "is_authenticated", False)
@@ -505,6 +517,7 @@ def _role_capabilities(user, profile):
         "is_superadmin": is_superadmin,
         "is_student": is_student,
         "is_teacher": is_teacher,
+        "can_open_staff_journals": can_open_staff_journals,
         "is_org_admin": is_org_admin,
         "is_hr": is_hr,
         "is_exam_center": is_exam_center,

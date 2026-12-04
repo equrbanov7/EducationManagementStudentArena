@@ -124816,6 +124816,11 @@ msgctxt "courses.certificate"
 msgid "Sertifikatlarım"
 msgstr "Sertifikalarım"
 
+#: apps/accounts/templates/accounts/profile/sidebar/items/_my_journal.html:24
+msgctxt "profile.sidebar"
+msgid "İş jurnalları"
+msgstr "Personel defterleri"
+
 msgctxt "syllabus.assessment"
 msgid "Qiyabi tələbələrdə 1 qiymət kifayətdir."
 msgstr "Uzaktan (yarı zamanlı) öğrenciler için 1 not yeterlidir."
