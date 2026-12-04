@@ -125866,6 +125866,11 @@ msgctxt "courses.certificate"
 msgid "Sertifikatlarım"
 msgstr "Мои сертификаты"
 
+#: apps/accounts/templates/accounts/profile/sidebar/items/_my_journal.html:24
+msgctxt "profile.sidebar"
+msgid "İş jurnalları"
+msgstr "Рабочие журналы"
+
 msgctxt "syllabus.assessment"
 msgid "Qiyabi tələbələrdə 1 qiymət kifayətdir."
 msgstr "Для студентов заочной формы достаточно 1 оценки."
@@ -126406,3 +126411,11 @@ msgstr "Постройте новый корпус факультета с ну�
 msgctxt "courses.resource_lab"
 msgid "Laboratoriyada aç"
 msgstr "Открыть в лаборатории"
+
+msgctxt "subject_folder.ui"
+msgid "Cari semestrlər"
+msgstr "Текущие семестры"
+
+msgctxt "subject_folder.ui"
+msgid "Hamısı (arxiv daxil)"
+msgstr "Все (включая архив)"

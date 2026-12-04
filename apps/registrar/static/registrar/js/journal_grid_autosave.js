@@ -127,14 +127,24 @@
         return orig ? orig.name.slice("orig__".length) : "";
     }
 
-    function refreshOrig(select) {
+    // Xananın HAZIRKI dəyəri (`status|bal`) — göndəriş anında götürülür.
+    function cellValue(select) {
         var cell = select.closest("td") || select.parentElement;
-        var orig = cell && cell.querySelector("input[data-jd-orig]");
-        if (!orig) return;
+        if (!cell) return "";
         var att = cell.querySelector("input[data-jd-sem-att]");
         var score = cell.querySelector("input[data-jd-sem-score]");
         var status = att ? att.value : "";
-        orig.value = status ? status + "|" + (score ? score.value : "") : "";
+        return status ? status + "|" + (score ? score.value : "") : "";
+    }
+
+    // MR-1169 (2026-12-04): `orig` serverə GÖNDƏRİLƏN dəyərə çəkilir, cavab gələndə ekranda olan dəyərə yox.
+    // Əks halda sorğu uçuşdaykən edilən düzəliş (məs. səhvən q/b → dərhal 8) «gördüyüm dəyər» kimi yazılır,
+    // növbəti göndəriş serverlə toqquşur və düzəliş atılırdı — ilk toxunulan variant qalırdı.
+    function refreshOrig(select, sentValue) {
+        var cell = select.closest("td") || select.parentElement;
+        var orig = cell && cell.querySelector("input[data-jd-orig]");
+        if (!orig) return;
+        orig.value = sentValue === undefined ? cellValue(select) : sentValue;
     }
 
     function markConflict(select) {
@@ -157,7 +167,7 @@
             return;
         }
         var sentValues = controls.map(function (select) {
-            return [select, select.value];
+            return [select, select.value, cellValue(select)];
         });
         var url = form.getAttribute("data-jd-autosave-url") || form.action;
         st.inflight = true;
@@ -179,7 +189,7 @@
                     // Toqquşan xana da «göndərilmiş» sayılır (təkrar göndəriş eyni rəddi alar) — amma işarələnir.
                     st.saved.set(pair[0], pair[1]);
                     if (conflicts[cellKey(pair[0])]) markConflict(pair[0]);
-                    else refreshOrig(pair[0]);
+                    else refreshOrig(pair[0], pair[2]);
                 });
                 var lost = (data.skipped || 0) + (data.rejected || 0);
                 if (data.conflict > 0) status(form, "partial", message(form, "conflict").replace("{n}", String(data.conflict)));

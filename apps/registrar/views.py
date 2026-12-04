@@ -65,8 +65,13 @@ from .journal_read_memo import offering_for_detail as _offering_for_detail  # no
 def journal_list(request):
     """Müəllimin öz offering-ləri; tələbə ailəsi öz kabinet jurnalına yönlənir (2026-09-12)."""
     from apps.registrar import corrections, page_contexts
+    from apps.registrar.student_staff import has_staff_membership
 
-    if page_contexts.is_student_family_user(getattr(request, "organization", None), request.user):
+    organization = getattr(request, "organization", None)
+    # Tələbə + heyət rolu (MR-1129): heyət siyahısında qalır; öz qrupu detalda self-conflict ilə bağlıdır.
+    if page_contexts.is_student_family_user(organization, request.user) and not has_staff_membership(
+        organization, request.user
+    ):
         return redirect(f"{reverse('accounts:profile')}?section=my-journal")
     context = page_contexts.journal_list_context(request.user, request=request)
     context["active_main_nav"] = "journal"
