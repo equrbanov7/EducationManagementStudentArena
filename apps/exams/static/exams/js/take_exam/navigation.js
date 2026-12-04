@@ -85,7 +85,9 @@
             }
 
             window.addEventListener("beforeunload", function (event) {
-                if (!ctx.hasUnsavedChanges || ctx.isFinishingExam) {
+                // 2026-12-05: göndərilməmiş «bitir» (oflayn) də xəbərdarlıq tələb edir; uğurlu keçiddə yox.
+                var finishPending = ns.offlineFinish && ns.offlineFinish.isPending(ctx);
+                if ((!ctx.hasUnsavedChanges && !finishPending) || ctx.isFinishingExam) {
                     return;
                 }
                 ns.draft.persistLocalDraft(ctx);
@@ -112,8 +114,14 @@
                 confirmFinishBtn.disabled = true;
                 ctx.finishRequestInFlight = true;
                 ns.progress.syncMarkedQuestionInput(ctx);
+                ns.draft.persistLocalDraft(ctx);
 
-                ns.draft.sendDraft(ctx, "finish").catch(function () {
+                ns.draft.sendDraft(ctx, "finish").catch(function (err) {
+                    // 2026-12-05: şəbəkə/server xətası — sorğu atılmır, oflayn axın tab açıq qaldıqca göndərir.
+                    if (ns.offlineFinish && ns.offlineFinish.takeOver(ctx, err)) {
+                        finishConfirmBackdrop.style.display = "none";
+                        return;
+                    }
                     ctx.finishRequestInFlight = false;
                     confirmFinishBtn.disabled = false;
                 });

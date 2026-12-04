@@ -6,6 +6,10 @@
  * status sorğusu ilə yenidən yükləmədən alır. Blokun görünməsi snapshot JSON-unun `time_actions`-ındandır;
  * modal həyat dövrü snapshot_modal.js-in `fxc:snapshot-open|render|close` hadisələri ilə gəlir.
  * AJAX-safe: hadisələr bir dəfə (EMSReady.once) document-ə bağlanır, elementlər hər dəfə yenidən oxunur.
+ *
+ * Sahib 2026-12-05: «Kimə» seçimi — «Yalnız bu tələbə» (standart) / «Bütün zal (aktiv imtahanda olanlar)». Zal
+ * seçiləndə əvvəl serverdən aktiv say alınır (GET data-hall-url), təsdiq mətni sayı açıq deyir, sonra POST eyni
+ * ünvana (oturum monitorunda oturum, zal monitorunda zal) gedir.
  */
 (function () {
     "use strict";
@@ -39,10 +43,25 @@
         setText(root, "[data-time-given]", text);
     }
 
+    function fmt(template, values) {
+        var out = String(template || "");
+        Object.keys(values).forEach(function (key) {
+            out = out.split("%(" + key + ")s").join(String(values[key]));
+        });
+        return out;
+    }
+
+    function scope(root) {
+        var checked = part(root, "[data-time-scope]:checked");
+        return checked && checked.value === "hall" && root.dataset.hallUrl ? "hall" : "student";
+    }
+
     function reset() {
         var root = tools();
         if (!root) return;
         root.hidden = true;
+        var student = part(root, "[data-time-scope][value='student']");
+        if (student) student.checked = true;
         setText(root, "[data-time-note]", "");
         setText(root, "[data-time-warning]", "");
         var reason = part(root, "[data-time-reason]");
@@ -72,6 +91,8 @@
         var input = part(root, "[data-time-minutes]");
         var value = parseInt(input ? input.value : "", 10);
         if (isNaN(value) || value < 1) return 0;
+        // Bütün zal: hər tələbənin öz həddi server tərəfində yoxlanır (keçənlər ötürülür) — burada yalnız addım həddi.
+        if (scope(root) === "hall") return Math.min(value, 60);
         return Math.min(value, current.maxMinutes || value);
     }
 
@@ -81,10 +102,10 @@
         setText(root, "[data-time-warning]", (payload && payload.error) || root.dataset.i18nFailed || "");
     }
 
-    function submit(root, minutes, reason) {
+    function submit(root, minutes, reason, hall) {
         if (busy || current.ticketId == null) return;
         busy = true;
-        var url = fillUrl(root.dataset.urlTemplate, current.sessionId, current.ticketId);
+        var url = hall ? root.dataset.hallUrl : fillUrl(root.dataset.urlTemplate, current.sessionId, current.ticketId);
         // Forma kimi (request.POST) — URLSearchParams brauzerdə Content-Type-ı özü qoyur.
         var body = new URLSearchParams({ minutes: String(minutes), reason: reason });
         window.EMSCore.fetchJSON(url, { method: "POST", body: body })
@@ -96,7 +117,7 @@
                 }
                 setText(root, "[data-time-warning]", "");
                 setText(root, "[data-time-note]", payload.message || "");
-                setGiven(root, parseInt(payload.extra_minutes, 10) || 0);
+                if (!hall) setGiven(root, parseInt(payload.extra_minutes, 10) || 0);
                 var reasonEl = part(root, "[data-time-reason]");
                 if (reasonEl) reasonEl.value = "";
                 if (window.FXCSnapshot && typeof window.FXCSnapshot.reload === "function") {
@@ -123,12 +144,39 @@
             if (reasonEl) reasonEl.focus();
             return;
         }
-        var message = String(root.dataset.i18nConfirm || "").replace("%(minutes)s", String(minutes));
-        if (window.EMSConfirm && typeof window.EMSConfirm.open === "function") {
-            window.EMSConfirm.open({ body: message }).then(function (ok) { if (ok) submit(root, minutes, reason); });
+        if (scope(root) === "hall") {
+            confirmHall(root, minutes, reason);
             return;
         }
-        submit(root, minutes, reason);
+        var message = String(root.dataset.i18nConfirm || "").replace("%(minutes)s", String(minutes));
+        ask(message, function () { submit(root, minutes, reason, false); });
+    }
+
+    function ask(message, onOk) {
+        if (window.EMSConfirm && typeof window.EMSConfirm.open === "function") {
+            window.EMSConfirm.open({ body: message }).then(function (ok) { if (ok) onOk(); });
+            return;
+        }
+        onOk();
+    }
+
+    // Bütün zal: aktiv sayı serverdən (təsdiq mətni dəqiq olsun); alınmasa ümumi mətn.
+    function confirmHall(root, minutes, reason) {
+        if (busy) return;
+        busy = true;
+        var proceed = function (count) {
+            busy = false;
+            var message = count > 0
+                ? fmt(root.dataset.i18nConfirmHall, { count: count, minutes: minutes })
+                : fmt(root.dataset.i18nConfirmHallAny, { minutes: minutes });
+            ask(message, function () { submit(root, minutes, reason, true); });
+        };
+        window.EMSCore.fetchJSON(root.dataset.hallUrl)
+            .then(function (payload) {
+                var count = parseInt(payload && payload.active, 10);
+                proceed(isNaN(count) ? -1 : count);
+            })
+            .catch(function () { proceed(-1); });
     }
 
     window.EMSReady.once("fxc-snapshot-time-actions", function () {

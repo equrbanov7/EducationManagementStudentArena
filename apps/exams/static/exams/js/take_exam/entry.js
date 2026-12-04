@@ -17,6 +17,8 @@
         ns.timers.initTimeWarning(ctx);
         ns.files.init(ctx);
         ns.draft.init(ctx);
+        // Sahib 2026-12-05: oflayn bitirmə (vaxt bitdi / «Bitir» bağlantısız) — qoşulma, panel, qaralama.
+        if (ns.offlineFinish) ns.offlineFinish.init(ctx);
         ns.syncStatus.init(ctx);
         ns.resync.init(ctx);
         ns.timers.initExamTimer(ctx);

@@ -28,6 +28,11 @@ cəhd vaxta görə BAĞLANMIR (əvvəl 60 s-lik sweep pauzadakı cəhdi deadline
 «Bərpa et» artıq «İmtahan bitib» deyirdi); bərpada pauza müddəti əlavə vaxt kimi qaytarılır
 (``services/supervision/actions.py``). Unudulmuş pauza sonsuz açıq qalmasın deyə tavan var:
 deadline + ``MANUAL_PAUSE_MAX_SECONDS``.
+
+Sahib 2026-12-05 («internet kəsiləndə yazdıqları itməsin»): oflayn qalan brauzerin vaxt bitəndən sonra
+göndərdiyi ``offline_flush`` təhvili ``write_window_end + EXAM_OFFLINE_SYNC_WINDOW_SECONDS`` anına qədər
+qəbul olunur (``offline_sync_open``; qərar ``services/offline_late_flush.py``-dədir). Adi yazılar üçün
+grace (15 s) dəyişmir.
 """
 
 from __future__ import annotations
@@ -117,13 +122,40 @@ def write_window_closed(attempt, *, at_time) -> bool:
     return _window_end_applies(attempt) and at_time > end + extra_time(attempt) + _pause_allowance(attempt)
 
 
+def write_window_end(attempt):
+    """Yazı pəncərəsinin sonu (grace-siz): deadline; müddətsizdə ``end_datetime`` + əlavə vaxt; yoxdursa ``None``."""
+    deadline = attempt.deadline_at
+    if deadline is not None:
+        return deadline
+    if _window_end_applies(attempt):
+        return attempt.exam.end_datetime + extra_time(attempt)
+    return None
+
+
+def offline_sync_window() -> timedelta:
+    """Oflayn təhvilin deadline-dan sonra qəbul olunduğu pəncərə (sahib 2026-12-05); 0 → söndürülüb."""
+    return timedelta(seconds=max(0, int(getattr(settings, "EXAM_OFFLINE_SYNC_WINDOW_SECONDS", 0) or 0)))
+
+
+def offline_sync_open(attempt, *, at_time) -> bool:
+    """``at_time`` anında oflayn təhvil (``offline_flush``) hələ qəbul oluna bilərmi."""
+    window = offline_sync_window()
+    end = write_window_end(attempt)
+    if not window or end is None:
+        return False
+    return at_time <= end + window
+
+
 __all__ = [
     "MANUAL_PAUSE_MAX_SECONDS",
     "attempt_deadline_at",
     "extra_time",
     "lazy_expiry_cutoff",
     "manual_pause_active",
+    "offline_sync_open",
+    "offline_sync_window",
     "submit_grace",
     "time_limit_reached",
     "write_window_closed",
+    "write_window_end",
 ]

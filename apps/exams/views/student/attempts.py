@@ -3,8 +3,6 @@ import json
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import ValidationError
-from django.db.models import Prefetch
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -15,7 +13,7 @@ from apps.exams.constants import ATTEMPT_FINISHED_STATUSES
 from apps.exams.domain.attempt_deadline import write_window_closed
 from apps.exams.features import exam_supervision_enabled, practical_exam_disabled_message, practical_exams_enabled
 from apps.exams.metrics import record_autosave
-from apps.exams.models import Exam, ExamAnswer, ExamAttempt, ExamQuestionOption
+from apps.exams.models import Exam, ExamAttempt
 from apps.exams.services.attempts import (
     _start_or_resume_attempt,
     generate_random_questions_for_attempt,
@@ -25,12 +23,12 @@ from apps.exams.services.attempts import (
 )
 from apps.exams.services.center_exams import center_entry_required_message, is_center_exam
 from apps.exams.services.exam_network import exam_network_allowed
-from apps.exams.services.question_timer import question_timer_expired
+from apps.exams.services.offline_late_flush import is_offline_flush, timer_finish_before_deadline
 from apps.exams.services.start_intent import has_valid_start_intent
 from apps.exams.services.trial_run import is_trial_run_request
 from apps.exams.views.shared.tenant import tenant_scoped_exams
 
-from ._answer_writes import TestAnswerWriteBatch, _save_test_answer_if_changed, _save_written_answer_if_changed
+from ._answer_write_loop import _answers_by_question_id, _attempt_answers_queryset, write_posted_answers
 from ._autosave_writer import current_writer_state
 from ._final_device import exam_network_blocked_response, final_device_guarded
 from ._helpers import (
@@ -42,68 +40,14 @@ from ._helpers import (
     bump_autosave_revision,
     current_return_to,
     ensure_student_exam_tenant_context,
-    finish_skips_absent_question,
     posted_autosave_question_ids,
     remember_autosave_write,
     resolve_author_failure_redirect,
     resolve_exam_failure_redirect,
-    selected_option_ids_from_request,
 )
 from ._take_post_lock import finished_attempt_response, run_locked_take_exam_post
-from ._timer_write_guard import reject_unstarted_timed_write
 from .access_guard import USER_EXCLUDED_ANNOTATION, ensure_active_attempt_access, user_exclusion_annotation
 from .script_data import take_exam_script_data
-
-
-def _attempt_answers_queryset(attempt, *, question_ids=None, with_options=True, with_files=True, for_write=False):
-    """
-    Return the answers (with question + optional options/files prefetch) for `attempt`.
-
-    P2.E — when `question_ids` is provided (autosave fast-path) the queryset is
-    narrowed to only the changed questions so we don't load the full answer set
-    for every autosave request.
-
-    Perf 2026-10-06: variantlar/seçimlər yalnız test imtahanında oxunur
-    (`with_options`), cavab faylları isə yalnız yazılı imtahan səhifəsində
-    göstərilir (`with_files`) — POST yolu faylları heç oxumur (əvəzləmə
-    `answer.files.all().delete()` öz sorğusudur).
-    """
-    prefetch = []
-    if with_options and for_write:
-        prefetch.extend(
-            (
-                Prefetch(
-                    "question__options", queryset=ExamQuestionOption.objects.only("id", "question_id", "is_correct")
-                ),
-                Prefetch("selected_options", queryset=ExamQuestionOption.objects.only("id")),
-            )
-        )
-    elif with_options:
-        prefetch += ["question__options", "selected_options"]
-    if with_files:
-        prefetch.append("files")
-    if for_write:
-        # Timers only need the exam's default duration. Bind the already locked exam below.
-        qs = attempt.answers.select_related("question")
-    else:
-        qs = attempt.answers.select_related("question", "question__exam", "question__block")
-    if prefetch:
-        qs = qs.prefetch_related(*prefetch)
-    qs = qs.order_by("id")
-    if question_ids is not None:
-        qs = qs.filter(question_id__in=list(question_ids))
-    return qs
-
-
-def _answers_by_question_id(answers, *, with_options):
-    """`{question_id: {"answer", "selected_option_ids"}}` — seçimlər yalnız prefetch olunubsa."""
-    return {
-        a.question_id: {
-            "answer": a,
-            "selected_option_ids": {option.id for option in a.selected_options.all()} if with_options else set(),
-        }
-        for a in answers
-    }
 
 
 def _marked_question_ids_from_request(request, valid_question_ids):
@@ -279,7 +223,11 @@ def _handle_take_exam_post(request, *, attempt, action, is_ajax, return_to):
     # final submit, autosave, and timer-expiry paths from racing each other.
     # Audit 2026-09-28 EX28-07: deadline `end_datetime` ilə kəsilir; müddətsiz
     # imtahanda `end_datetime` keçibsə də vaxt bitmiş sayılır (grace daxilində yazı saxlanır).
-    is_time_up = write_window_closed(attempt, at_time=timezone.now())
+    now = timezone.now()
+    is_time_up = write_window_closed(attempt, at_time=now)
+    # Sahib 2026-12-05: brauzerin 00:00 təhvili server deadline-ından əvvəldirsə (əlavə vaxt brauzerə çatmayıb)
+    # cəhd bağlanmır — cavablar yazılır, `finished:false` + `extra_time_seconds` (bax offline_late_flush).
+    defer_timer_finish = not is_time_up and timer_finish_before_deadline(request, action, attempt, now=now)
 
     autosave_question_ids_for_fetch = posted_autosave_question_ids(request, action=action)
     with_options = exam.exam_type == "test"
@@ -323,72 +271,26 @@ def _handle_take_exam_post(request, *, attempt, action, is_ajax, return_to):
         request, attempt, loaded_question_ids=[a.question_id for a in answers] if full_answer_set else None
     )
 
-    autosave_changed_question_ids = autosave_question_ids_for_fetch
-    form_has_presence_markers = any(key.startswith("q_present_") for key in request.POST)
+    offline_flush = is_offline_flush(request, action)
+    # Sahib 2026-12-05: döngü `_answer_write_loop.py`-dadır (oflayn təhvil eyni yazı yolunu işlədir);
+    # `offline_flush` təhvilində strict taymer / fayl xətası bütün təhvili dayandırmır (`lenient`).
+    early_response, created_missing = write_posted_answers(
+        request,
+        attempt,
+        questions,
+        answers_by_qid,
+        action=action,
+        is_ajax=is_ajax,
+        return_to=return_to,
+        changed_question_ids=autosave_question_ids_for_fetch,
+        lenient=offline_flush,
+    )
+    if early_response is not None:
+        return early_response
+    if created_missing:
+        full_answer_set = False
 
-    # Perf auditi 2026-09-13 F-05: test cavablarının yazıları döngüdə
-    # deyil, sonda TOPLU gedir (bax `TestAnswerWriteBatch`) — sorğu sayı
-    # sual sayından asılı olmur. Erkən `return`-lardan əvvəl də `flush()`
-    # çağırılır ki, əvvəlki sualların yazısı (köhnə davranış) itməsin.
-    write_batch = TestAnswerWriteBatch()
-
-    for q in questions:
-        if autosave_changed_question_ids is not None and q.id not in autosave_changed_question_ids:
-            continue
-        if autosave_changed_question_ids is None and finish_skips_absent_question(
-            request, q.id, form_has_presence_markers=form_has_presence_markers
-        ):
-            continue
-        timer_guard = reject_unstarted_timed_write(
-            request, attempt, q, exam_type=exam.exam_type, action=action, is_ajax=is_ajax
-        )
-        if timer_guard is not None:
-            write_batch.flush()
-            return timer_guard
-        # Server deadline keçmiş sualın yazısı saxlanmır.
-        if question_timer_expired(attempt, q):
-            continue
-
-        answer_data = answers_by_qid.get(q.id) or {}
-        ans = answer_data.get("answer")
-        if ans is None:
-            # Müdafiə qolu: `questions` elə `answers`-dən çıxarılır, yəni
-            # praktikada bura düşülmür (F-05 ölçüsündə 0 dəfə).
-            ans, _ = ExamAnswer.objects.get_or_create(attempt=attempt, question=q)
-            answer_data = {"answer": ans, "selected_option_ids": set()}
-            full_answer_set = False  # yeni cavab `answers`-də yoxdur — bal hesabı təkrar oxusun
-
-        if exam.exam_type == "test" and q.answer_mode in ("single", "multiple"):
-            _save_test_answer_if_changed(
-                ans,
-                q,
-                selected_option_ids_from_request(request, q),
-                answer_data.get("selected_option_ids", set()),
-                batch=write_batch,
-            )
-        else:
-            try:
-                _save_written_answer_if_changed(
-                    request,
-                    ans,
-                    q,
-                    allow_binary_uploads=(action != "autosave" or settings.EXAM_AUTOSAVE_BINARY_UPLOADS_ENABLED),
-                )
-            except ValidationError as exc:
-                write_batch.flush()
-                if is_ajax:
-                    return JsonResponse({"success": False, "error": exc.messages[0]}, status=400)
-                messages.error(request, exc.messages[0])
-                return redirect(
-                    append_return_to(
-                        reverse("exams:take_exam", kwargs={"slug": exam.slug, "attempt_id": attempt.id}),
-                        return_to,
-                    )
-                )
-
-    write_batch.flush()
-
-    finishing = action == "finish" or is_time_up
+    finishing = (action == "finish" and not defer_timer_finish) or is_time_up
     finish_extra_fields = None
     if exam.exam_type == "test" and (action != "autosave" or is_time_up):
         # Perf 2026-10-06: tam cavab dəsti artıq yüklənib (yazılar seçim
@@ -406,13 +308,11 @@ def _handle_take_exam_post(request, *, attempt, action, is_ajax, return_to):
         status = "expired" if is_time_up else "submitted"
         attempt.mark_finished(status=status, extra_update_fields=finish_extra_fields)
         if is_ajax:
-            return JsonResponse(
-                {
-                    "success": True,
-                    "finished": True,
-                    "redirect_url": build_exam_result_url(attempt, return_to=return_to),
-                }
-            )
+            payload = {"success": True, "finished": True}
+            if offline_flush:
+                payload["offline_synced"] = True  # oflayn təhvil açıq cəhdə yazıldı (grace-dən sonra da)
+            payload["redirect_url"] = build_exam_result_url(attempt, return_to=return_to)
+            return JsonResponse(payload)
         return redirect(build_exam_result_url(attempt, return_to=return_to))
 
     if action == "save_draft" and attempt.status != "draft":

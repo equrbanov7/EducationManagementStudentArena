@@ -78,3 +78,58 @@ sorğular `supervision_room.js`. Tələbənin adı və detal JS ilə doldurulur.
         </div>
     </div>
 </div>
+
+{# ── Əlavə vaxt (bir tələbə / hamıya) — Sahib 2026-12-05, supervision_room_time.js ─────────── #}
+<div class="ems-overlay ems-overlay--dialog" id="svr-time-dialog" hidden
+     data-i18n-title-one="{% trans 'Tələbəyə əlavə vaxt' context 'exams.time_extension' %}"
+     data-i18n-title-all="{% trans 'İmtahanda olan hamıya əlavə vaxt' context 'exams.time_extension' %}"
+     data-i18n-given="{% trans 'Artıq verilib: +%(minutes)s dəq' context 'exams.time_extension' %}"
+     data-i18n-active="{% trans 'Hazırda aktiv imtahanda: %(count)s tələbə' context 'exams.time_extension' %}"
+     data-i18n-none="{% trans 'Hazırda davam edən imtahanda olan tələbə yoxdur.' context 'exams.time_extension' %}"
+     data-i18n-confirm-all="{% trans 'İmtahanda olan %(count)s tələbəyə %(minutes)s dəqiqə əlavə vaxt verilsin? Hər birinin qalan vaxtının üstünə gələcək.' context 'exams.time_extension' %}"
+     data-i18n-confirm-any="{% trans 'İmtahanda olan bütün tələbələrə %(minutes)s dəqiqə əlavə vaxt verilsin? Hər birinin qalan vaxtının üstünə gələcək.' context 'exams.time_extension' %}"
+     data-i18n-minutes-required="{% trans 'Bir dəfəyə 1–60 dəqiqə əlavə etmək olar.' context 'exams.time_extension' %}"
+     data-i18n-reason-required="{% trans 'Əlavə vaxtın səbəbini yazın.' context 'exams.time_extension' %}"
+     data-i18n-failed="{% trans 'Əməliyyat mümkün olmadı.' context 'exams.supervision_room' %}">
+    <div class="ems-dialog" role="dialog" aria-modal="true" aria-labelledby="svr-time-dialog-title">
+        <div class="ems-dialog__head">
+            <div>
+                <h2 class="ems-dialog__title" id="svr-time-dialog-title" data-svr-time-title>{% trans "Tələbəyə əlavə vaxt" context "exams.time_extension" %}</h2>
+                <p class="ems-dialog__sub" data-svr-time-sub aria-live="polite"></p>
+            </div>
+            <button type="button" class="ems-dialog__x" data-ems-overlay-close aria-label="{% trans 'Bağla' context 'exams.supervision_room' %}">×</button>
+        </div>
+        <div class="ems-dialog__body svr-time">
+            <div class="svr-time__step" data-svr-time-step="form">
+                <span class="ems-badge ems-badge--warning svr-time__given" data-svr-time-given hidden></span>
+                <div class="svr-time__row">
+                    <label class="svr-time__field" for="svr-time-minutes">
+                        <span class="ems-field__label">{% trans "Dəqiqə" context "exams.time_extension" %}</span>
+                        <input type="number" id="svr-time-minutes" class="ems-input svr-time__minutes" data-svr-time-minutes
+                               min="1" max="60" step="1" value="5" inputmode="numeric" required>
+                    </label>
+                    <div class="svr-time__quick" role="group" aria-label="{% trans 'Tez seçim' context 'exams.time_extension' %}">
+                        <button type="button" class="ems-btn ems-btn--sm" data-svr-time-quick="5">+5</button>
+                        <button type="button" class="ems-btn ems-btn--sm" data-svr-time-quick="10">+10</button>
+                        <button type="button" class="ems-btn ems-btn--sm" data-svr-time-quick="15">+15</button>
+                    </div>
+                </div>
+                <label class="ems-field__label" for="svr-time-reason">{% trans "Səbəb (məcburi)" context "exams.time_extension" %}</label>
+                <textarea id="svr-time-reason" class="ems-textarea" rows="2" maxlength="500" data-svr-time-reason
+                          placeholder="{% trans 'Məs.: kompüter dondu, tələbə 7 dəqiqə itirdi' context 'exams.time_extension' %}"></textarea>
+                <p class="svr-dialog__text svr-time__hint">{% trans "Vaxt tələbənin qalan vaxtının üstünə gəlir və ekranında dərhal görünür. Cəmi 120 dəqiqədən çox verilmir; zalda (imtahan mərkəzində) yazanlara əlavə vaxt zal monitorundan verilir." context "exams.time_extension" %}</p>
+            </div>
+            <p class="svr-time__confirm" data-svr-time-step="confirm" hidden></p>
+            <p class="svr-time__note" data-svr-time-note aria-live="polite" hidden></p>
+            <p class="svr-dialog__error" data-svr-time-warning role="alert" hidden></p>
+        </div>
+        <div class="ems-dialog__foot">
+            <button type="button" class="ems-btn" data-ems-overlay-close>{% trans "Bağla" context "exams.supervision_room" %}</button>
+            <button type="button" class="ems-btn" data-svr-time-action="back" hidden>{% trans "Geri" context "exams.time_extension" %}</button>
+            <button type="button" class="ems-btn ems-btn--primary" data-svr-time-action="next" hidden>{% trans "Davam et" context "exams.time_extension" %}</button>
+            <button type="button" class="ems-btn ems-btn--primary" data-svr-time-action="submit">
+                <i class="fas fa-plus" aria-hidden="true"></i> {% trans "Əlavə vaxt ver" context "exams.time_extension" %}
+            </button>
+        </div>
+    </div>
+</div>

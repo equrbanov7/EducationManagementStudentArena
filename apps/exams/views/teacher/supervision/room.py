@@ -72,6 +72,13 @@ def _in_center_hall(exam, attempt) -> bool:
     return is_center_exam(exam) and bool(attempt.room_id or attempt_has_center_ticket(attempt))
 
 
+def _room_snapshot(exam):
+    """Otaq snapshot-u + əlavə vaxt sahələri (Sahib 2026-12-05, ``room_time.decorate_time_rows``)."""
+    from .room_time import decorate_time_rows
+
+    return decorate_time_rows(exam_room_snapshot(exam))
+
+
 @login_required
 @require_GET
 def exam_supervision_room(request, slug):
@@ -88,7 +95,7 @@ def exam_supervision_room(request, slug):
         {
             "exam": exam,
             "exam_crumbs": exam_breadcrumbs(request, exam, current=pgettext(_CTX, "Nəzarət otağı")),
-            "snapshot": exam_room_snapshot(exam),
+            "snapshot": _room_snapshot(exam),
             "supervision_config": get_supervision_config(exam),
             "supervision_feature_enabled": exam_supervision_enabled(),
             "poll_seconds": ROOM_POLL_SECONDS,
@@ -105,7 +112,7 @@ def exam_supervision_room_snapshot(request, slug):
     exam = _room_exam(request, slug)
     if exam is None:
         return _no_org_response()
-    return JsonResponse(exam_room_snapshot(exam))
+    return JsonResponse(_room_snapshot(exam))
 
 
 @login_required
