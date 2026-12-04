@@ -5,5 +5,29 @@
 .jd2-crw-summary { font-weight: 600; color: var(--ems-neutral-700, #334155); }
 .jd2-crw-note { margin: 0; font-size: 13px; color: var(--ems-neutral-500, #64748b); }
 .jd2-crw-table .jd2-crw-score { width: 140px; text-align: center; }
+/* Bal seçicisi (sahib 2026-12-05) — layihənin standart `bootstrap-single-select--ems` komponenti; burada yalnız
+   xanaya uyğun en / hündürlük. Menyu JS ilə düymənin altında / üstündə (fixed) açılır — adi siyahı; sətirlər bir az
+   yığcamdır ki, 12 bənd (— · 0 … 10) JS-in 320px menyu tavanına scroll-suz sığsın. */
+.jd2-crw-select { width: 104px; margin: 0 auto; }
+.jd2-crw-select .bootstrap-single-select__toggle {
+    min-height: 36px;
+    padding: 5px 10px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+.jd2-crw-select .bootstrap-single-select__toggle.is-placeholder { color: var(--ems-neutral-500, #64748b); }
+.jd2-crw-select .bootstrap-single-select__menu { min-width: 104px; }
+.jd2-crw-select .bootstrap-single-select__option {
+    padding: 2px 10px;
+    font-size: 13.5px;
+    line-height: 1.35;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+}
 .jd2-crw-empty { text-align: center; color: var(--ems-neutral-500, #64748b); }
 .jd2-crw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
+/* Telefon / toxunuşlu ekran — jurnalın digər seçiciləri kimi (journal_layout.css §9) ≥ 44px; orada siyahı scroll olur. */
+@media (max-width: 640px), (pointer: coarse) {
+    .jd2-crw-select .bootstrap-single-select__toggle { min-height: 44px; }
+    .jd2-crw-select .bootstrap-single-select__option { min-height: 44px; font-size: 14px; }
+}

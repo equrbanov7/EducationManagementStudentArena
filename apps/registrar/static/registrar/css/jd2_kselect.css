@@ -4,7 +4,11 @@
    səhv görünür». Dar sütunlu siyahıda «10», «11» iki sətrə bölünürdü və 22 bənd scroll
    istəyirdi. İndi RƏQƏM ŞƏBƏKƏSİDİR: 4 sütun, bütün ballar scroll-suz görünür; seçilmiş
    bal rəngi ilə seçilir (✓ işarəsi şəbəkədə gizlidir). JS menyuya inline `width` = düymə
-   eni verir — `min-width` onu üstələyir; `margin-left` menyunu düymənin altında mərkəzləyir. */
+   eni verir — `min-width` onu üstələyir; `margin-left` menyunu düymənin altında mərkəzləyir.
+   2026-12-05: bootstrap_select.js ≥ 6 variantda menyuya avto-axtarış qutusu qoyur (2026-10-27) — şəbəkədə o qutu
+   birinci xanaya düşüb «—» ilə üst-üstə gəlirdi. Şablonda `data-live-search="false"`; bu qayda isə ehtiyat. */
+.jd2-kselect .bootstrap-single-select__search,
+.jd2-kselect .bootstrap-single-select__search-empty { grid-column: 1 / -1; }
 .jd2-kselect .dropdown-menu.bootstrap-single-select__menu {
     display: none;
     min-width: 188px;

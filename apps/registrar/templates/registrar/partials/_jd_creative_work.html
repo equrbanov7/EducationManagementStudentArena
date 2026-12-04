@@ -37,13 +37,15 @@ Kontekst: `creative_work` = creative_work.tab_context (+ bölünmüş jurnalda `
                         {% if row.score is not None %}{{ row.score|floatformat:'-2' }}{% else %}—{% endif %}{% if row.corrected %}<span class="corr-fixed-badge">✎</span>{% endif %}
                     </button>
                     {% elif can_edit and not cw.readonly and not row.locked %}
-                    {% comment %}Midterm xanası ilə EYNİ seçici (sahib 2026-12-04: «select option kimi olsun») — layihənin
-                    bootstrap-select komponenti, `jd2-kselect` rəqəm şəbəkəsi. `data-jd-*` hook-u YOXDUR: bu forma adi POST-dur,
-                    jurnal şəbəkəsinin autosave / cəm JS-inə qoşulmur. Köhnə kəsr bal (məs. 8.5) şəbəkədə yoxdursa ayrıca
-                    seçim kimi qalır — «Yadda saxla» onu boş göndərib silməsin.{% endcomment %}
+                    {% comment %}Layihənin standart seçicisi (`bootstrap-single-select--ems`, sistemin digər ekranlarındakı kimi) — adi
+                    açılan SİYAHI: — · 0 … 10 (sahib 2026-12-05: «select option başqa ekranlardakı kimi açılsın»). Midterm-in
+                    `jd2-kselect` rəqəm şəbəkəsi İŞLƏNMİR: 12 bəndlik siyahıya komponentin avto-axtarış qutusu şəbəkə xanasına
+                    düşürdü. `data-live-search="false"` — 12 rəqəmə axtarış lazım deyil (ox düymələri işləyir). `data-jd-*`
+                    hook-u YOXDUR: bu forma adi POST-dur, jurnal şəbəkəsinin autosave / cəm JS-inə qoşulmur. Köhnə kəsr bal
+                    (məs. 8.5) siyahıda yoxdursa ayrıca seçim kimi qalır — «Yadda saxla» onu boş göndərib silməsin.{% endcomment %}
                     {% with cur=row.score|floatformat:'-2' %}
-                    <div class="bootstrap-single-select jd2-semselect jd2-kselect">
-                        <select class="bootstrap-single-select__native jd2-semnative" data-bootstrap-select name="crscore__{{ row.enrollment.id }}"
+                    <div class="bootstrap-single-select bootstrap-single-select--ems jd2-crw-select">
+                        <select class="ems-select bootstrap-single-select__native" data-bootstrap-select data-live-search="false" name="crscore__{{ row.enrollment.id }}"
                                 aria-label="{% blocktrans with name=row.student|journal_name context 'registrar.creative_work' %}{{ name }} — fərdi yaradıcılıq işi balı{% endblocktrans %}">
                             <option value="" {% if row.score is None %}selected{% endif %}>—</option>
                             {% for s in cw.options %}
