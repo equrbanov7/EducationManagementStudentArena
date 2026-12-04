@@ -33,7 +33,12 @@ CONTEXTS = {
         "Dəhlizə qayıt": ("Back to the corridor", "Вернуться в коридор", "Koridora dön", "Zurück zum Flur"),
         "Yeni tabda aç": ("Open in new tab", "Открыть в новой вкладке", "Yeni sekmede aç", "In neuem Tab öffnen"),
         "Bu otaqda axtar": ("Search in this room", "Поиск в этой комнате", "Bu odada ara", "In diesem Raum suchen"),
-        "Bu otaqda axtar…": ("Search in this room…", "Поиск в этой комнате…", "Bu odada ara…", "In diesem Raum suchen…"),
+        "Bu otaqda axtar…": (
+            "Search in this room…",
+            "Поиск в этой комнате…",
+            "Bu odada ara…",
+            "In diesem Raum suchen…",
+        ),
         "Təcrübəni yeni tabda, geniş pəncərədə aç": (
             "Open the experiment in a new tab with a wider window",
             "Открыть эксперимент в новой вкладке, в широком окне",
@@ -41,7 +46,12 @@ CONTEXTS = {
             "Experiment in neuem Tab mit größerem Fenster öffnen",
         ),
         "Otaq {n}": ("Room {n}", "Кабинет {n}", "Oda {n}", "Raum {n}"),
-        "Dəhlizə qayıtdınız": ("You are back in the corridor", "Вы вернулись в коридор", "Koridora döndünüz", "Sie sind zurück im Flur"),
+        "Dəhlizə qayıtdınız": (
+            "You are back in the corridor",
+            "Вы вернулись в коридор",
+            "Koridora döndünüz",
+            "Sie sind zurück im Flur",
+        ),
         "Başqa söz yazın və ya axtarışı təmizləyin.": (
             "Try another word or clear the search.",
             "Введите другое слово или очистите поиск.",
@@ -82,7 +92,12 @@ CONTEXTS = {
             "Kimya laboratuvarına girdiniz",
             "Sie haben das Chemielabor betreten",
         ),
-        "Riyaziyyat laboratoriyası": ("Mathematics laboratory", "Лаборатория математики", "Matematik laboratuvarı", "Mathematiklabor"),
+        "Riyaziyyat laboratoriyası": (
+            "Mathematics laboratory",
+            "Лаборатория математики",
+            "Matematik laboratuvarı",
+            "Mathematiklabor",
+        ),
         "Funksiyalar, qrafiklər, ehtimal və triqonometriya": (
             "Functions, graphs, probability and trigonometry",
             "Функции, графики, вероятность и тригонометрия",
@@ -95,7 +110,12 @@ CONTEXTS = {
             "Matematik laboratuvarına girdiniz",
             "Sie haben das Mathematiklabor betreten",
         ),
-        "Biologiya laboratoriyası": ("Biology laboratory", "Лаборатория биологии", "Biyoloji laboratuvarı", "Biologielabor"),
+        "Biologiya laboratoriyası": (
+            "Biology laboratory",
+            "Лаборатория биологии",
+            "Biyoloji laboratuvarı",
+            "Biologielabor",
+        ),
         "Fotosintez, transpirasiya və populyasiyalar": (
             "Photosynthesis, transpiration and populations",
             "Фотосинтез, транспирация и популяции",
@@ -165,7 +185,12 @@ CONTEXTS = {
             "Merkez ofisi iki şubeye /30 hatlarla bağlayın, statik ve varsayılan rotaları yazın — dönüş yolunu unutmayın.",
             "Verbinden Sie die Zentrale über /30-Verbindungen mit zwei Filialen, tragen Sie statische und Default-Routen ein — und vergessen Sie den Rückweg nicht.",
         ),
-        "DHCP və DNS xidmətləri": ("DHCP and DNS services", "Службы DHCP и DNS", "DHCP ve DNS hizmetleri", "DHCP- und DNS-Dienste"),
+        "DHCP və DNS xidmətləri": (
+            "DHCP and DNS services",
+            "Службы DHCP и DNS",
+            "DHCP ve DNS hizmetleri",
+            "DHCP- und DNS-Dienste",
+        ),
         "Hər VLAN üçün DHCP hovuzu və relay qurun, serverdə DNS zonası yazın — daxili portal adla açılsın.": (
             "Set up a DHCP pool and relay for each VLAN and write a DNS zone on the server so the intranet portal opens by name.",
             "Настройте пул DHCP и relay для каждого VLAN и создайте зону DNS на сервере, чтобы внутренний портал открывался по имени.",
@@ -184,7 +209,12 @@ CONTEXTS = {
             "Ofisi servis sağlayıcıya bağlayın: genel adres, varsayılan rota, PAT ve yalnızca web portu için yönlendirme.",
             "Binden Sie das Büro an den Provider an: öffentliche Adresse, Default-Route, PAT und Weiterleitung nur für den Web-Port.",
         ),
-        "Firewall: zonalar və DMZ": ("Firewall: zones and DMZ", "Межсетевой экран: зоны и DMZ", "Güvenlik duvarı: bölgeler ve DMZ", "Firewall: Zonen und DMZ"),
+        "Firewall: zonalar və DMZ": (
+            "Firewall: zones and DMZ",
+            "Межсетевой экран: зоны и DMZ",
+            "Güvenlik duvarı: bölgeler ve DMZ",
+            "Firewall: Zonen und DMZ",
+        ),
         "Şəbəkə ekranında INSIDE, DMZ və OUTSIDE zonalarını qurun, saytı internetə yalnız 80/443 ilə açın və DMZ-ni daxili şəbəkədən ayırın.": (
             "Build INSIDE, DMZ and OUTSIDE zones on the firewall, publish the website to the internet on 80/443 only and keep the DMZ away from the internal network.",
             "Создайте на межсетевом экране зоны INSIDE, DMZ и OUTSIDE, откройте сайт в интернет только по портам 80/443 и отделите DMZ от внутренней сети.",
@@ -203,14 +233,24 @@ CONTEXTS = {
             "İki Wi-Fi erişim noktasında personel ve misafir ağlarını ayrı VLAN'larda kurun: misafirler yalnızca internete çıksın ve birbirini görmesin.",
             "Richten Sie auf zwei WLAN-Access-Points Mitarbeiter- und Gastnetze in getrennten VLANs ein: Gäste erreichen nur das Internet und sehen sich nicht gegenseitig.",
         ),
-        "IP-ATS və IP telefoniya": ("IP PBX and IP telephony", "IP-АТС и IP-телефония", "IP santral ve IP telefon", "IP-Telefonanlage und IP-Telefonie"),
+        "IP-ATS və IP telefoniya": (
+            "IP PBX and IP telephony",
+            "IP-АТС и IP-телефония",
+            "IP santral ve IP telefon",
+            "IP-Telefonanlage und IP-Telefonie",
+        ),
         "Klinikada IP telefoniyanı işə salın: səs VLAN-ı, avtomatik sazlama, daxili nömrələr, zəng qrupu və 9 ilə şəhərə çıxış.": (
             "Bring IP telephony up in a clinic: voice VLAN, auto-provisioning, extensions, a ring group and dialing 9 for an outside line.",
             "Запустите IP-телефонию в клинике: голосовой VLAN, автонастройка, внутренние номера, группа вызова и выход в город через 9.",
             "Bir klinikte IP telefonu devreye alın: ses VLAN'ı, otomatik yapılandırma, dahili numaralar, çağrı grubu ve 9 ile şehir hattına çıkış.",
             "Nehmen Sie in einer Klinik die IP-Telefonie in Betrieb: Voice-VLAN, automatische Provisionierung, Nebenstellen, Rufgruppe und Amtsholung mit 9.",
         ),
-        "Nasazlıq biletləri: şəbəkə": ("Trouble tickets: network", "Заявки о неисправностях: сеть", "Arıza kayıtları: ağ", "Störungstickets: Netzwerk"),
+        "Nasazlıq biletləri: şəbəkə": (
+            "Trouble tickets: network",
+            "Заявки о неисправностях: сеть",
+            "Arıza kayıtları: ağ",
+            "Störungstickets: Netzwerk",
+        ),
         "Filialda bazar ertəsi səhəri gələn altı bileti bağlayın: əlaməti yoxlayın, kök səbəbi tapın və yalnız onu düzəldin.": (
             "Close six Monday-morning tickets at a branch office: verify the symptom, find the root cause and fix only that.",
             "Закройте шесть заявок, пришедших в филиал в понедельник утром: проверьте симптом, найдите первопричину и исправьте только её.",
@@ -229,14 +269,24 @@ CONTEXTS = {
             "Boş bir rafa UPS, PDU, anahtar ve sunucuları monte edin, beslemeyi A/B hatları üzerinden yedekli kurun ve elektrik kesintisine hazırlanın.",
             "Montieren Sie USV, PDUs, Switch und Server in einem leeren Rack, legen Sie die Stromversorgung über die Zuleitungen A/B redundant aus und bereiten Sie sich auf einen Stromausfall vor.",
         ),
-        "Kabellər, portlar və transiverlər": ("Cables, ports and transceivers", "Кабели, порты и трансиверы", "Kablolar, portlar ve transceiver'lar", "Kabel, Ports und Transceiver"),
+        "Kabellər, portlar və transiverlər": (
+            "Cables, ports and transceivers",
+            "Кабели, порты и трансиверы",
+            "Kablolar, portlar ve transceiver'lar",
+            "Kabel, Ports und Transceiver",
+        ),
         "Binaları məsafəyə uyğun optika ilə birləşdirin, serveri DAC ilə qoşun, ofisi patch panel üzərindən kabelləyin və kommutatoru konsoldan sazlayın.": (
             "Link the buildings with fiber suited to the distance, connect the server with a DAC, cable the office through a patch panel and configure the switch from the console.",
             "Соедините здания оптикой, подходящей по расстоянию, подключите сервер DAC-кабелем, проложите кабели офиса через патч-панель и настройте коммутатор через консоль.",
             "Binaları mesafeye uygun fiberle birleştirin, sunucuyu DAC ile bağlayın, ofisi patch panel üzerinden kablolayın ve anahtarı konsoldan yapılandırın.",
             "Verbinden Sie die Gebäude mit zur Entfernung passender Glasfaser, schließen Sie den Server per DAC an, verkabeln Sie das Büro über ein Patchpanel und konfigurieren Sie den Switch über die Konsole.",
         ),
-        "Nasazlıq biletləri: fiziki qat": ("Trouble tickets: physical layer", "Заявки о неисправностях: физический уровень", "Arıza kayıtları: fiziksel katman", "Störungstickets: physische Schicht"),
+        "Nasazlıq biletləri: fiziki qat": (
+            "Trouble tickets: physical layer",
+            "Заявки о неисправностях: физический уровень",
+            "Arıza kayıtları: fiziksel katman",
+            "Störungstickets: physische Schicht",
+        ),
         "Altı bilet: kəsik kabel, səhv transiver, sıradan çıxmış qida bloku, düşmüş avtomat, isinən rəf və boş birləşdirici — LED-lər və show əmrləri ilə səbəbi tapın.": (
             "Six tickets: a cut cable, a wrong transceiver, a failed power supply, a tripped breaker, an overheating rack and a loose connector — find each cause with LEDs and show commands.",
             "Шесть заявок: перерезанный кабель, неверный трансивер, отказавший блок питания, сработавший автомат, перегревающаяся стойка и разболтанный разъём — найдите причину по светодиодам и командам show.",
@@ -279,7 +329,12 @@ CONTEXTS = {
             "BIOS'ta sanallaştırmayı açın, hipervizörü kurun, VLAN'lar için port grupları oluşturun, kaynak sınırları içinde iki VM ayağa kaldırın ve güncellemeden önce anlık görüntü alın.",
             "Aktivieren Sie die Virtualisierung im BIOS, installieren Sie den Hypervisor, legen Sie Portgruppen für die VLANs an, starten Sie zwei VMs innerhalb der Ressourcenlimits und erstellen Sie vor dem Update einen Snapshot.",
         ),
-        "Nasazlıq biletləri: server": ("Trouble tickets: servers", "Заявки о неисправностях: серверы", "Arıza kayıtları: sunucular", "Störungstickets: Server"),
+        "Nasazlıq biletləri: server": (
+            "Trouble tickets: servers",
+            "Заявки о неисправностях: серверы",
+            "Arıza kayıtları: sunucular",
+            "Störungstickets: Server",
+        ),
         "Elektrik işlərindən sonra gələn altı server biletini bağlayın: jurnal, disk, BMC və konsolla kök səbəbi tapın və yalnız onu düzəldin.": (
             "Close six server tickets that arrived after electrical maintenance: use logs, disks, the BMC and the console to find the root cause and fix only that.",
             "Закройте шесть заявок по серверам, пришедших после электромонтажных работ: найдите первопричину по журналам, дискам, BMC и консоли и исправьте только её.",
