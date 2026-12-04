@@ -23,8 +23,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from ..constants import TEXT_KINDS
-from ..services.access import can_manage_campaigns, results_scope
 from ..services.analytics_guard import count_bucket
+from ..services.survey_access import can_view_survey_results
 from ..services.survey_breakdown import (
     DIMENSIONS,
     attach_breakdowns,
@@ -239,11 +239,10 @@ def _audit(request, survey, mode, filters, rows):
 @login_required
 @require_GET
 def export_xlsx(request, survey_id):
-    organization = getattr(request, "organization", None)
-    manage = can_manage_campaigns(request.user, organization, request=request)
-    if not (manage or results_scope(request.user, organization, request=request).is_org_wide):
-        return JsonResponse({"ok": False, "error": "forbidden"}, status=403)
     survey = _survey(request, survey_id)
+    # Sahib 2026-12-05: ixrac ekranla eyni qaydadadır — yaradan, RİM rəhbəri, ayarlarda icazə verilən.
+    if not can_view_survey_results(survey, request.user, request=request):
+        return JsonResponse({"ok": False, "error": "forbidden"}, status=403)
     if visible_results_state(survey, request.user, request=request) != "ready":
         return JsonResponse({"ok": False, "error": "survey_open"}, status=409)
     mode = request.GET.get("mode") if request.GET.get("mode") in MODES else "summary"

@@ -11,6 +11,8 @@ Snapshot-dan əvvəlki köhnə cavablar yalnız ümumi nəticədə sayılır —
         {% if bd.section == "surveys-builder" %}
         <input type="hidden" name="survey" value="{{ bp.survey.pk }}">
         <input type="hidden" name="tab" value="results">
+        {% elif bd.section == "surveys-inbox" %}
+        <input type="hidden" name="sv_result" value="{{ bp.survey.pk }}">
         {% else %}
         <input type="hidden" name="er_survey" value="{{ bp.survey.pk }}">
         {% endif %}

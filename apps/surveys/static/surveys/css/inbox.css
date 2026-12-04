@@ -179,3 +179,14 @@
         padding: 32px 16px;
     }
 }
+
+/* ── Sahib 2026-12-05: «Nəticələrinə baxa bildiyiniz sorğular» ─────────────── */
+.svi-row__link {
+    color: var(--ems-primary-700, var(--ems-primary));
+    text-decoration: none;
+}
+
+.svi-row__link:hover,
+.svi-row__link:focus-visible {
+    text-decoration: underline;
+}

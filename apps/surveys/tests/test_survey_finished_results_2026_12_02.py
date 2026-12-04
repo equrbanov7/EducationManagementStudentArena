@@ -36,6 +36,10 @@ class FinishedSurveyResultsTest(TestCase):
         seed(cls.running, 3)
         with bypass_rls():
             builder.close(cls.done)
+            # Sahib 2026-12-05: nəticəni yaradan + RİM rəhbəri + ayarlarda seçilənlər görür — kafedra seçilib.
+            for survey in (cls.done, cls.running):
+                survey.results_viewers = {"units": [str(cls.w["chair_a"].pk)]}
+                survey.save(update_fields=["results_viewers"])
 
     def _get(self, user, url):
         return client_for(self.w["org"], user).get(url)
@@ -44,7 +48,7 @@ class FinishedSurveyResultsTest(TestCase):
         with bypass_rls():
             self.assertEqual([s.pk for s in finished_general_surveys(self.w["org"])], [self.done.pk])
 
-    def test_chair_head_sees_finished_list_and_results(self):
+    def test_chair_head_of_granted_unit_sees_finished_list_and_results(self):
         chair = self.w["chair_head"]
         page = self._get(chair, SECTION)
         self.assertContains(page, LIST)
@@ -54,8 +58,8 @@ class FinishedSurveyResultsTest(TestCase):
         self.assertContains(result, VIEW)
         self.assertContains(result, "svb-bars__row")
         self.assertNotContains(result, LOCKED)
-        # Şəxsli sorğunun respondent siyahısı yalnız idarəçiyə.
-        self.assertNotContains(result, "Respondentlər (yalnız idarəçi görür)")
+        # Şəxsli sorğunun respondent siyahısı yalnız yaradan / RİM rəhbərinə.
+        self.assertNotContains(result, "svb-resp-title")
 
     def test_running_survey_stays_locked_for_non_rim(self):
         result = self._get(self.w["chair_head"], SECTION + f"&er_survey={self.running.pk}")

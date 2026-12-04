@@ -61,6 +61,10 @@ class Survey(UUIDModel, TimeStampedModel):
     #: Struktur daraltması: ``{"units": [uuid], "programs": [uuid], "course_years": [int]}``
     #: (bax ``services/audience.py``; proqram / kurs yalnız tələbələrə aiddir).
     audience_filter = models.JSONField(default=dict, blank=True)
+    #: Sahib 2026-12-05: ümumi sorğunun nəticəsini sorğunu yaradan və RİM rəhbərindən BAŞQA kim görür:
+    #: ``{"units": [uuid], "users": [int]}`` — vahid seçiləndə onun (alt-ağac daxil) əməkdaş/müəllim
+    #: üzvləri. Yalnız aqreqat açılır (kimlik, möhür yox). Bax ``services/survey_access.py``.
+    results_viewers = models.JSONField(default=dict, blank=True)
     opens_on = models.DateField(null=True, blank=True)
     closes_on = models.DateField(null=True, blank=True)
     mandatory = models.BooleanField(default=False)

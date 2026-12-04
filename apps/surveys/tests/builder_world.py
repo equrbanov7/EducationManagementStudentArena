@@ -50,10 +50,20 @@ def make_survey(
     opens_on=None,
     closes_on=None,
     k=3,
+    creator="auto",
 ):
-    """Qaralama yaradır, ayarları yazır, sualları əlavə edir və (istəyə görə) dərc edir."""
+    """Qaralama yaradır, ayarları yazır, sualları əlavə edir və (istəyə görə) dərc edir.
+
+    ``creator`` (sahib 2026-12-05 — nəticəni yaradan görür): defolt ``"auto"`` — dünyanın keyfiyyət rəhbəri
+    (:func:`manager`, ``<slug>_qch``) artıq yaradılıbsa sorğunu o qurur; ``None`` — yaradansız.
+    """
+    if creator == "auto":
+        from django.contrib.auth import get_user_model
+
+        with bypass_rls():
+            creator = get_user_model().objects.filter(username=f"{world['org'].slug}_qch").first()
     with bypass_rls():
-        survey = builder.create_survey(world["org"], kind=kind, title=title)
+        survey = builder.create_survey(world["org"], kind=kind, title=title, by_user=creator)
         values = {
             "anonymous": anonymous,
             "audience": audience,

@@ -1,9 +1,11 @@
 """Sorğu qurucusu (2026-09-30) — ümumi sorğunun CSV ixracı (``/sorgu/qurucu/<id>/ixrac.csv``).
 
-* ANONİM sorğu, və ya şəxsli sorğunu idarəçi OLMAYAN nəticə baxıcısı: yalnız AQREQATLAR (sual →
+* ANONİM sorğu, və ya şəxsli sorğunu tam baxıcı OLMAYAN icazəli şəxs: yalnız AQREQATLAR (sual →
   variant → faiz / orta; açıq cavablar identifikatorsuz, təsadüfi sırada, yalnız k keçəndə) —
   ekranda göstərilən nə varsa, o.
-* ŞƏXSLİ sorğu + ``survey.manage``: respondent başına sətir (ad, istifadəçi adı, vaxt, cavablar).
+* ŞƏXSLİ sorğu + tam baxıcı (yaradan / RİM rəhbəri — sahib 2026-12-05): respondent başına sətir (ad, istifadəçi
+  adı, vaxt, cavablar). Ayarlarda icazə verilənə yalnız aqreqat.
+* Kim ixrac edə bilər: ``survey_access.can_view_survey_results`` (ekranla eyni), əks halda 403.
 * Hər xana formula-neytrallaşdırılır (``core.export_safety``), ixrac audit jurnalına yazılır.
 * Anonim sorğunun nəticəsi hələ dərc olunmayıbsa (davam edir) — 409. Şəxsli sorğu bitməyibsə —
   RİM rəhbərindən başqa hamıya 409 (sahib 2026-12-02).
@@ -26,8 +28,8 @@ from core.export_safety import safe_csv_writer
 
 from ..constants import TEXT_KINDS, SurveyKind
 from ..models import Survey, SurveySubmission, SurveySubmissionAnswer
-from ..services.access import can_manage_campaigns, results_scope
 from ..services.answer_labels import answer_label
+from ..services.survey_access import can_view_survey_results, is_full_viewer
 from ..services.survey_results import question_results, visible_results_state
 
 CTX = "surveys.export"
@@ -127,18 +129,17 @@ def _audit(request, survey, mode, rows):
 @login_required
 @require_GET
 def export_csv(request, survey_id):
-    organization = getattr(request, "organization", None)
-    manage = can_manage_campaigns(request.user, organization, request=request)
-    if not (manage or results_scope(request.user, organization, request=request).is_org_wide):
-        return JsonResponse({"ok": False, "error": "forbidden"}, status=403)
     survey = _survey(request, survey_id)
+    # Sahib 2026-12-05: ixrac ekranla eyni qaydadadır — yaradan, RİM rəhbəri, ayarlarda icazə verilən.
+    if not can_view_survey_results(survey, request.user, request=request):
+        return JsonResponse({"ok": False, "error": "forbidden"}, status=403)
     # Bitməmiş sorğunun ixracı yalnız RİM rəhbərinə (şəxsli sorğu); anonim sorğu bağlanana qədər heç kimə.
     if visible_results_state(survey, request.user, request=request) != "ready":
         return JsonResponse({"ok": False, "error": "survey_open"}, status=409)
     buffer = io.StringIO()
     buffer.write("﻿")
     writer = safe_csv_writer(buffer)
-    if manage and not survey.anonymous:
+    if not survey.anonymous and is_full_viewer(survey, request.user, request=request):
         questions = list(survey.template.questions.order_by("order", "code"))
         writer.writerow(
             [pgettext(CTX, "Ad"), pgettext(CTX, "İstifadəçi adı"), pgettext(CTX, "Vaxt")]

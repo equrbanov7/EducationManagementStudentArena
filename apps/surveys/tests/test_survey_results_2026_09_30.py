@@ -8,6 +8,7 @@ from django.urls import reverse
 
 from apps.audit.models import AuditLog
 from apps.surveys.constants import QuestionKind
+from apps.surveys.models import Survey
 from apps.surveys.services import survey_builder as builder
 from apps.surveys.services.survey_results import question_results, results_state
 from core.rls import bypass_rls
@@ -68,7 +69,12 @@ class AnonymousResultsTest(TestCase):
                 self.assertIsNone(bucket["count"])
         texts = next(card for card in data["questions"] if card["kind"] == QuestionKind.TEXT)["texts"]
         self.assertEqual({item["who"] for item in texts}, {""})
-        response = client_for(self.w["org"], self.qc_staff).get(reverse("surveys:builder_export", args=[survey.pk]))
+        export_url = reverse("surveys:builder_export", args=[survey.pk])
+        # Sahib 2026-12-05: «survey.results.view» açarı bəs deyil — ayarlarda şəxs kimi seçiləndən sonra ixrac edir.
+        self.assertEqual(client_for(self.w["org"], self.qc_staff).get(export_url).status_code, 403)
+        with bypass_rls():
+            Survey.objects.filter(pk=survey.pk).update(results_viewers={"users": [self.qc_staff.pk]})
+        response = client_for(self.w["org"], self.qc_staff).get(export_url)
         self.assertEqual(response.status_code, 200)
         body = response.content.decode("utf-8")
         self.assertIn("'=HYPERLINK", body)  # formula neytrallaşdırılıb
@@ -127,6 +133,8 @@ class NamedResultsTest(TestCase):
         content = manager_csv.content.decode("utf-8")
         self.assertIn(self.w["students"][0].username, content)
         self.assertIn("'+cmd", content)
+        with bypass_rls():
+            Survey.objects.filter(pk=survey.pk).update(results_viewers={"users": [self.qc_staff.pk]})
         viewer_csv = client_for(self.w["org"], self.qc_staff).get(reverse("surveys:builder_export", args=[survey.pk]))
         self.assertEqual(viewer_csv.status_code, 200)
         self.assertNotIn(self.w["students"][0].username, viewer_csv.content.decode("utf-8"))
