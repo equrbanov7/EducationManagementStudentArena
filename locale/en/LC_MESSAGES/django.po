@@ -126198,3 +126198,11 @@ msgstr "Build a faculty's new building from scratch: rack and A/B power, VLANs, 
 msgctxt "courses.resource_lab"
 msgid "Laboratoriyada aç"
 msgstr "Open in lab"
+
+msgctxt "subject_folder.ui"
+msgid "Cari semestrlər"
+msgstr "Current semesters"
+
+msgctxt "subject_folder.ui"
+msgid "Hamısı (arxiv daxil)"
+msgstr "All (including archive)"

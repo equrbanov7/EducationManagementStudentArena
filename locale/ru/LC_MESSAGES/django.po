@@ -126406,3 +126406,11 @@ msgstr "Постройте новый корпус факультета с ну�
 msgctxt "courses.resource_lab"
 msgid "Laboratoriyada aç"
 msgstr "Открыть в лаборатории"
+
+msgctxt "subject_folder.ui"
+msgid "Cari semestrlər"
+msgstr "Текущие семестры"
+
+msgctxt "subject_folder.ui"
+msgid "Hamısı (arxiv daxil)"
+msgstr "Все (включая архив)"

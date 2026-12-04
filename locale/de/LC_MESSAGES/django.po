@@ -127819,3 +127819,11 @@ msgstr "Bauen Sie das neue Gebäude einer Fakultät von Grund auf auf: Rack und 
 msgctxt "courses.resource_lab"
 msgid "Laboratoriyada aç"
 msgstr "Im Labor öffnen"
+
+msgctxt "subject_folder.ui"
+msgid "Cari semestrlər"
+msgstr "Aktuelle Semester"
+
+msgctxt "subject_folder.ui"
+msgid "Hamısı (arxiv daxil)"
+msgstr "Alle (inkl. Archiv)"
