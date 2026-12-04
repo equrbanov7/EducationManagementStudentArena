@@ -51,6 +51,15 @@ export function createDialogs(root) {
         });
         root.append(overlay);
         open.add(api);
+        // Səhnə ekrandan uzundursa (kabinet) dialoqun aşağısı görünmürdü — görünən sahəyə gətir.
+        // Gecikmə: təcrübə açılanda qabıq (room.js) özü səhnəyə yumşaq sürüşür; ondan sonra yoxlanılır.
+        const reveal = () => {
+            if (!box.isConnected || document.fullscreenElement) return;
+            const r = box.getBoundingClientRect();
+            if (r.top < 0 || r.bottom > window.innerHeight) box.scrollIntoView({block: "nearest", behavior: "smooth"});
+        };
+        window.requestAnimationFrame(reveal);
+        window.setTimeout(reveal, 650);
         (box.querySelector("[data-autofocus]") || box.querySelector(".itl-modal-body input, .itl-modal-body textarea") || box.querySelector(FOCUSABLE))?.focus({preventScroll: true});
         return api;
     }
