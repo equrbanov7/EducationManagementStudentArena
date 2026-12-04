@@ -84,7 +84,7 @@ müəllimə açıqdır (0–10; yazılmış bal jurnal balının redaktə müdd�
                         </button>{% if cell.auto %}{% include "registrar/partials/_jd_midterm_auto_badge.html" with source=cell.auto %}{% endif %}
                         {% elif can_edit and cell.editable %}
                         <div class="bootstrap-single-select jd2-semselect jd2-kselect">
-                            <select class="bootstrap-single-select__native jd2-semnative" data-bootstrap-select data-jd-kscore
+                            <select class="bootstrap-single-select__native jd2-semnative" data-bootstrap-select data-live-search="false" data-jd-kscore
                                     name="kscore__{{ cell.component.id }}__{{ row.enrollment.id }}">
                                 <option value="" {% if cell.score is None %}selected{% endif %}>—</option>
                                 {% for s in kollokvium_score_options %}

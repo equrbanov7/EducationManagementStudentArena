@@ -88,6 +88,26 @@ class CreativeRuleTests(SimpleTestCase):
         self.assertEqual((view["attendance"], view["creative"], view["midterm"], view["final"]), (10, 10, 30, 50))
 
 
+class ScoreGridPickerMarkupTests(SimpleTestCase):
+    """Sahib 2026-12-05: `jd2-kselect` (Midterm / kollokvium rəqəm şəbəkəsi) menyusu CSS grid-dir — bootstrap_select.js
+    ≥ 6 variantda avto-axtarış qutusu qoşanda o qutu şəbəkənin birinci xanasına düşüb «—» ilə üst-üstə gəlirdi.
+    Şəbəkə seçicisi həmişə `data-live-search="false"` daşımalıdır."""
+
+    def test_grid_selects_disable_live_search(self):
+        import re
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1] / "templates"
+        found = 0
+        for path in root.rglob("*.html"):
+            text = path.read_text(encoding="utf-8")
+            for match in re.finditer(r'<div class="[^"]*\bjd2-kselect\b[^"]*">\s*(<select\b[^>]*>)', text):
+                found += 1
+                with self.subTest(template=path.name):
+                    self.assertIn('data-live-search="false"', match.group(1))
+        self.assertGreaterEqual(found, 1)
+
+
 class SeedMatcherTests(SimpleTestCase):
     def test_owner_names_match_catalog_spellings(self):
         from apps.accounts.management.commands import seed_creative_work_subjects as seed
@@ -211,8 +231,12 @@ class CreativeParityTest(_CreativeFixture, TestCase):
         target = self.enrollments["M1"]["esd_s2"]
         self.assertContains(response, f'name="crscore__{target.pk}"')
         self.assertContains(response, "journal_creative_work.css")
-        # Sahib 2026-12-04: bal xanası Midterm kimi seçicidir (layihənin bootstrap-select-i), boş input deyil.
-        self.assertContains(response, f'data-bootstrap-select name="crscore__{target.pk}"')
+        # Sahib 2026-12-04/05: bal xanası layihənin standart seçicisidir (`bootstrap-single-select--ems`, adi siyahı) —
+        # boş input da, Midterm-in `jd2-kselect` rəqəm şəbəkəsi də deyil; 12 bəndə avto-axtarış qutusu qoşulmur.
+        self.assertContains(response, f'data-bootstrap-select data-live-search="false" name="crscore__{target.pk}"')
+        self.assertContains(response, "bootstrap-single-select bootstrap-single-select--ems jd2-crw-select")
+        panel = response.content.decode().split("data-creative-work", 1)[1]
+        self.assertNotIn("jd2-kselect", panel)
         self.assertNotContains(response, 'class="ems-input jd2-crw-input"')
         self.assertContains(response, '<option value="10" >10</option>', html=False)
         save = reverse("registrar:journal_creative_work_save", args=[offering.pk])
