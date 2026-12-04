@@ -10,10 +10,16 @@ from django.db.migrations.executor import MigrationExecutor
 from django.test import TransactionTestCase
 from django.urls import reverse
 
+import pytest
+
 from apps.organizations.models import Membership, Organization, OrgUnit, Role
 from apps.organizations.name_matching import is_registry_name_collision
 from core.constants import OrganizationType, OrgUnitType, RoleScopeType
 from core.rls import set_rls_tenant
+
+#: Hər test miqrasiya qrafını organizations 0088-ə geri və sona qədər irəli aparır — yeni miqrasiyalar (məs. registrar
+#: 0131, 2026-12-04) bu yolu uzadır və CI runner-də 300 s limitini keçir. Digər miqrasiya testləri kimi 1200 s.
+pytestmark = pytest.mark.timeout(1200)
 
 
 class RegistryNameMigrationTests(TransactionTestCase):
