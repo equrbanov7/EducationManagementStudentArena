@@ -126593,3 +126593,96 @@ msgstr "Main suggestion:"
 msgctxt "surveys.builder"
 msgid "Əsas şikayət:"
 msgstr "Main complaint:"
+
+msgctxt "accounts.public_profile"
+msgid "Kurslar"
+msgstr "Courses"
+
+msgctxt "accounts.public_profile"
+msgid "Hamısı kataloqda"
+msgstr "All in the catalogue"
+
+msgctxt "accounts.public_profile"
+msgid "mövzu"
+msgstr "topics"
+
+msgctxt "accounts.public_profile"
+msgid "Sertifikatlı kursu bitirən tələbə QR kodla yoxlanılan rəsmi sertifikat alır."
+msgstr "Students who complete a certified course receive an official certificate verifiable by QR code."
+
+msgctxt "accounts.public_profile"
+msgid "Nümunəyə bax"
+msgstr "See a sample"
+
+msgctxt "accounts.public_profile"
+msgid "Sertifikatlar"
+msgstr "Certificates"
+
+msgctxt "accounts.public_profile"
+msgid "Kurs sertifikatı nümunəsi"
+msgstr "Sample course certificate"
+
+msgctxt "accounts.public_profile"
+msgid "Yoxlanılır"
+msgstr "Verifiable"
+
+msgctxt "accounts.public_profile"
+msgid "Hələ sertifikat yoxdur. Profilinizdə «Akademik fəaliyyət» → «Sertifikat» əlavə edib faylını yükləyin — burada görünəcək."
+msgstr "No certificates yet. Add one under «Academic activity» → «Certificate» in your profile and upload its file — it will appear here."
+
+msgctxt "accounts.public_profile"
+msgid "Məqalələr və nəşrlər"
+msgstr "Articles and publications"
+
+msgctxt "accounts.public_profile"
+msgid "Bu istifadəçi hələ kurs, sertifikat və ya məqalə paylaşmayıb."
+msgstr "This user has not shared any courses, certificates or articles yet."
+
+msgctxt "accounts.public_profile"
+msgid "açıq kurs"
+msgstr "open courses"
+
+msgctxt "accounts.public_profile"
+msgid "sertifikat"
+msgstr "certificates"
+
+msgctxt "accounts.public_profile"
+msgid "Profilinizi zənginləşdirin"
+msgstr "Enrich your profile"
+
+msgctxt "accounts.public_profile"
+msgid "«Kurslarım»da kursu «Bütün universitet» görünüşü ilə yayımlayın — burada görünəcək."
+msgstr "Publish a course in «My courses» with «Whole university» visibility — it will appear here."
+
+msgctxt "accounts.public_profile"
+msgid "Kurslarım"
+msgstr "My courses"
+
+msgctxt "accounts.public_profile"
+msgid "Sertifikat, məqalə, təhsil və təcrübənizi faylı ilə birgə əlavə edin."
+msgstr "Add your certificates, articles, education and experience together with their files."
+
+msgctxt "accounts.public_profile"
+msgid "Özünüz haqqında qısa məlumat yazın."
+msgstr "Write a short note about yourself."
+
+msgctxt "courses.certificate"
+msgid "NÜMUNƏ"
+msgstr "SAMPLE"
+
+msgctxt "courses.certificate"
+msgid "Sertifikat nümunəsi"
+msgstr "Sample certificate"
+
+msgctxt "courses.certificate"
+msgid "Geri"
+msgstr "Back"
+
+msgctxt "courses.certificate"
+msgid "Veb proqramlaşdırmanın əsasları"
+msgstr "Web programming fundamentals"
+
+#, python-format
+msgctxt "courses.certificate"
+msgid "Bu, nümunədir. Sertifikatlı kursun yekun imtahanından ən azı %(percent)s nəticə göstərən tələbə belə rəsmi sertifikat alır: PDF yükləyir, çap edir, hər kəs isə QR kodla həqiqiliyini yoxlayır."
+msgstr "This is a sample. A student who scores at least %(percent)s in the final exam of a certified course receives an official certificate like this: they download the PDF, print it, and anyone can verify it by QR code."

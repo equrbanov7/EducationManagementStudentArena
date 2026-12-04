@@ -125750,3 +125750,96 @@ msgstr "Ana öneri:"
 msgctxt "surveys.builder"
 msgid "Əsas şikayət:"
 msgstr "Ana şikâyet:"
+
+msgctxt "accounts.public_profile"
+msgid "Kurslar"
+msgstr "Verdiği kurslar"
+
+msgctxt "accounts.public_profile"
+msgid "Hamısı kataloqda"
+msgstr "Tümü katalogda"
+
+msgctxt "accounts.public_profile"
+msgid "mövzu"
+msgstr "konu"
+
+msgctxt "accounts.public_profile"
+msgid "Sertifikatlı kursu bitirən tələbə QR kodla yoxlanılan rəsmi sertifikat alır."
+msgstr "Sertifikalı kursu tamamlayan öğrenci QR kodla doğrulanabilen resmi sertifika alır."
+
+msgctxt "accounts.public_profile"
+msgid "Nümunəyə bax"
+msgstr "Örneğe bak"
+
+msgctxt "accounts.public_profile"
+msgid "Sertifikatlar"
+msgstr "Sertifikalar"
+
+msgctxt "accounts.public_profile"
+msgid "Kurs sertifikatı nümunəsi"
+msgstr "Kurs sertifikası örneği"
+
+msgctxt "accounts.public_profile"
+msgid "Yoxlanılır"
+msgstr "Doğrulanabilir"
+
+msgctxt "accounts.public_profile"
+msgid "Hələ sertifikat yoxdur. Profilinizdə «Akademik fəaliyyət» → «Sertifikat» əlavə edib faylını yükləyin — burada görünəcək."
+msgstr "Henüz sertifika yok. Profilinizde «Akademik faaliyet» → «Sertifika» ekleyip dosyasını yükleyin — burada görünecek."
+
+msgctxt "accounts.public_profile"
+msgid "Məqalələr və nəşrlər"
+msgstr "Makaleler ve yayınlar"
+
+msgctxt "accounts.public_profile"
+msgid "Bu istifadəçi hələ kurs, sertifikat və ya məqalə paylaşmayıb."
+msgstr "Bu kullanıcı henüz kurs, sertifika veya makale paylaşmadı."
+
+msgctxt "accounts.public_profile"
+msgid "açıq kurs"
+msgstr "açık kurs"
+
+msgctxt "accounts.public_profile"
+msgid "sertifikat"
+msgstr "sertifika"
+
+msgctxt "accounts.public_profile"
+msgid "Profilinizi zənginləşdirin"
+msgstr "Profilinizi zenginleştirin"
+
+msgctxt "accounts.public_profile"
+msgid "«Kurslarım»da kursu «Bütün universitet» görünüşü ilə yayımlayın — burada görünəcək."
+msgstr "«Kurslarım»da kursu «Tüm üniversite» görünürlüğüyle yayımlayın — burada görünecek."
+
+msgctxt "accounts.public_profile"
+msgid "Kurslarım"
+msgstr "Benim kurslarım"
+
+msgctxt "accounts.public_profile"
+msgid "Sertifikat, məqalə, təhsil və təcrübənizi faylı ilə birgə əlavə edin."
+msgstr "Sertifika, makale, eğitim ve deneyiminizi dosyasıyla birlikte ekleyin."
+
+msgctxt "accounts.public_profile"
+msgid "Özünüz haqqında qısa məlumat yazın."
+msgstr "Kendiniz hakkında kısa bir bilgi yazın."
+
+msgctxt "courses.certificate"
+msgid "NÜMUNƏ"
+msgstr "ÖRNEK"
+
+msgctxt "courses.certificate"
+msgid "Sertifikat nümunəsi"
+msgstr "Sertifika örneği"
+
+msgctxt "courses.certificate"
+msgid "Geri"
+msgstr "Geri dön"
+
+msgctxt "courses.certificate"
+msgid "Veb proqramlaşdırmanın əsasları"
+msgstr "Web programlamanın temelleri"
+
+#, python-format
+msgctxt "courses.certificate"
+msgid "Bu, nümunədir. Sertifikatlı kursun yekun imtahanından ən azı %(percent)s nəticə göstərən tələbə belə rəsmi sertifikat alır: PDF yükləyir, çap edir, hər kəs isə QR kodla həqiqiliyini yoxlayır."
+msgstr "Bu bir örnektir. Sertifikalı kursun final sınavında en az %(percent)s başarı gösteren öğrenci böyle resmi bir sertifika alır: PDF indirir, yazdırır, herkes de QR kodla doğruluğunu kontrol eder."

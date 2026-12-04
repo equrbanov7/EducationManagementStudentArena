@@ -1,0 +1,64 @@
+{% load i18n static %}
+{% comment %}Sertifikat vərəqi (2026-12-05: certificate_detail.html-dən çıxarıldı — nümunə səhifəsi də eyni vərəqi göstərir).
+Kontekst: `certificate` (holder_name, course_title, certificate_title, teacher_name), `facts`, `organization`, `mark`
+(url / short_url / code), `qr_path`, `qr_size`, `issued_local`, `score_text`; `is_sample` — «NÜMUNƏ» su nişanı.{% endcomment %}
+  <article class="crtp-sheet{% if is_sample %} crtp-sheet--sample{% endif %}" aria-label="{% trans 'Sertifikat' context 'courses.certificate' %}">
+    <aside class="crtp-band">
+      <div class="crtp-band__logo">
+        {% if organization.logo %}<img src="{{ organization.logo.url }}" alt="">{% else %}<img src="{% static 'brand/wcu-logo-circle.png' %}" alt="">{% endif %}
+      </div>
+      <div class="crtp-band__org">{{ facts.org_name }}</div>
+      <div class="crtp-band__seal">
+        <span>{% trans "RƏSMİ" context "courses.certificate.pdf" %}</span>
+        <span>{% trans "SERTİFİKAT" context "courses.certificate.pdf" %}</span>
+      </div>
+    </aside>
+
+    <div class="crtp-body">
+      {% if is_sample %}<span class="crtp-watermark" aria-hidden="true">{% trans "NÜMUNƏ" context "courses.certificate" %}</span>{% endif %}
+      <span class="crtp-corner crtp-corner--a" aria-hidden="true"></span>
+      <span class="crtp-corner crtp-corner--b" aria-hidden="true"></span>
+      <span class="crtp-corner crtp-corner--c" aria-hidden="true"></span>
+
+      <h1 class="crtp-title">{% trans "SERTİFİKAT" context "courses.certificate.pdf" %}</h1>
+      <p class="crtp-subtitle">{% trans "UĞURLU TAMAMLAMA HAQQINDA" context "courses.certificate.pdf" %}</p>
+
+      <p class="crtp-lead">{% trans "Bu sertifikat təsdiq edir ki," context "courses.certificate.pdf" %}</p>
+      <p class="crtp-name">{{ certificate.holder_name }}</p>
+      <p class="crtp-text">
+        {% blocktrans context "courses.certificate" with course=certificate.course_title score=score_text %}«{{ course }}» kursunu uğurla başa vurmuş və yekun sertifikat imtahanından {{ score }} nəticə göstərmişdir.{% endblocktrans %}
+      </p>
+      <div class="crtp-pill">{{ certificate.certificate_title }}</div>
+      {% if facts.track_label and facts.track_label|lower != certificate.certificate_title|lower %}
+        <p class="crtp-track">{{ facts.track_label }}</p>
+      {% endif %}
+
+      <footer class="crtp-foot">
+        <div class="crtp-sign">
+          <b>{{ issued_local|date:"d.m.Y" }}</b>
+          <span>{% trans "Verilmə tarixi" context "courses.certificate.pdf" %}</span>
+        </div>
+        <div class="crtp-sign">
+          <b>{{ certificate.teacher_name|default:"—" }}</b>
+          <span>{% trans "Kurs müəllimi" context "courses.certificate.pdf" %}</span>
+        </div>
+        <div class="crtp-rosette" aria-hidden="true">
+          <span>{% trans "TƏSDİQ" context "courses.certificate.pdf" %}</span>
+          <b>{{ issued_local|date:"Y" }}</b>
+        </div>
+        <div class="crtp-verify">
+          <div class="crtp-verify__text">
+            <b>{% trans "Həqiqiliyini yoxlayın" context "courses.certificate.pdf" %}</b>
+            <span>{{ mark.short_url }}</span>
+            <code>{{ mark.code }}</code>
+          </div>
+          <svg class="crtp-qr" viewBox="-2 -2 {{ qr_size|add:4 }} {{ qr_size|add:4 }}" role="img"
+               aria-label="{% trans 'QR kod — sertifikatın yoxlama səhifəsi' context 'courses.certificate' %}"
+               shape-rendering="crispEdges">
+            <rect x="-2" y="-2" width="{{ qr_size|add:4 }}" height="{{ qr_size|add:4 }}" fill="#ffffff"/>
+            <path d="{{ qr_path }}" fill="currentColor"/>
+          </svg>
+        </div>
+      </footer>
+    </div>
+  </article>

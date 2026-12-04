@@ -323,3 +323,39 @@
         -webkit-print-color-adjust: exact;
     }
 }
+
+/* ── Nümunə sertifikat (2026-12-05) — `/courses/certificate/sample/` ───────
+   Diaqonal «NÜMUNƏ» su nişanı: rəsmi sertifikatla qarışdırılmasın (QR heç bir möhürə aparmır). */
+.crtp-watermark {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    color: rgb(79 70 229 / 9%);
+    font-size: 15cqw;
+    font-weight: 900;
+    letter-spacing: 1.2cqw;
+    pointer-events: none;
+    transform: rotate(-18deg);
+    user-select: none;
+}
+
+.crtp-sample-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 auto 16px;
+    padding: 12px 16px;
+    border: 1px solid #f1dc9d;
+    border-radius: 12px;
+    background: #fffaf0;
+    color: #6b4d00;
+    font-size: 0.85rem;
+    line-height: 1.55;
+}
+
+.crtp-sample-banner i {
+    margin-top: 3px;
+    color: var(--crt-gold);
+}

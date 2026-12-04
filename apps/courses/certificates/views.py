@@ -133,4 +133,85 @@ def certificate_pdf(request, certificate_id):
     return response
 
 
-__all__ = ["certificate_detail", "certificate_pdf", "claim_certificate", "join_certified_course", "refusal_message"]
+#: Nümunə sertifikatın kodu — real möhür kodu formatına bənzəyir, amma heç vaxt verilmir (yoxlama «tapılmadı» deyir).
+SAMPLE_CODE = "NUMUNE-0000-0000"
+
+
+def _sample_course(request):
+    """Təşkilatın baxana görünən sertifikatlı kurslarından biri (sorğu — tək sətir); yoxdursa ``None``."""
+    return (
+        _tenant_scoped_courses(request)
+        .filter(certificate_enabled=True, status="published")
+        .only("title", "certificate_title", "certificate_track", "certificate_pass_percent", "owner")
+        .select_related("owner")
+        .order_by("pk")
+        .first()
+    )
+
+
+@never_cache
+@login_required
+@require_GET
+def certificate_sample(request):
+    """Sertifikatın NÜMUNƏSİ (sahib 2026-12-05) — yalnız göstəriş; heç nə yazmır, möhür yaratmır."""
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from apps.courses.models import Course
+
+    organization = get_request_organization(request)
+    course = _sample_course(request) if organization is not None else None
+    holder = " ".join(str(request.user.get_full_name() or "").split()) or request.user.username
+    if course is not None:
+        course_title = course.title
+        certificate_title = course.certificate_title or course.title
+        track = course.certificate_track or ""
+        teacher = " ".join(str(course.owner.get_full_name() or "").split()) if course.owner_id else ""
+        pass_percent = course.certificate_pass_percent or Course.CERTIFICATE_PASS_DEFAULT
+    else:
+        course_title = pgettext(_CTX, "Veb proqramlaşdırmanın əsasları")
+        certificate_title = "Frontend Developer"
+        track, teacher, pass_percent = "frontend", "", Course.CERTIFICATE_PASS_DEFAULT
+    track_label = "" if track in ("", "other") else str(dict(Course.CERTIFICATE_TRACK_CHOICES).get(track, ""))
+    now = timezone.now()
+    mark = mark_for(SAMPLE_CODE, now)
+    detail_path = reverse("verification:detail", args=[SAMPLE_CODE])
+    mark = replace(mark, url=mark.url.replace(detail_path, reverse("verification:home")))
+    qr = qr_svg_path(mark.url)
+    sample = SimpleNamespace(
+        holder_name=holder, course_title=course_title, certificate_title=certificate_title, teacher_name=teacher
+    )
+    context = {
+        "certificate": sample,
+        "facts": SimpleNamespace(org_name=getattr(organization, "name", "") or "", track_label=track_label),
+        "organization": organization,
+        "mark": mark,
+        "qr_path": qr.path,
+        "qr_size": qr.size,
+        "issued_local": timezone.localtime(now),
+        "score_text": format_percent(92),
+        "pass_percent": f"{pass_percent}%",
+        "back_url": (
+            request.META.get("HTTP_REFERER", "") if _same_origin_referer(request) else reverse("courses:catalog")
+        ),
+    }
+    return render(request, "courses/certificate_sample.html", context)
+
+
+def _same_origin_referer(request) -> bool:
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    referer = request.META.get("HTTP_REFERER", "")
+    return bool(referer) and url_has_allowed_host_and_scheme(
+        referer, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    )
+
+
+__all__ = [
+    "certificate_detail",
+    "certificate_pdf",
+    "certificate_sample",
+    "claim_certificate",
+    "join_certified_course",
+    "refusal_message",
+]

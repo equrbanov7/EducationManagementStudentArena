@@ -47,6 +47,7 @@ urlpatterns = [
     # «Sertifikatlı kurs» (2026-12-03): tələbə sertifikatı alır → HTML sertifikat + möhürlü PDF (QR → /yoxla/<kod>/)
     path("<int:course_id>/certificate/claim/", certificate_views.claim_certificate, name="certificate_claim"),
     path("<int:course_id>/certificate/join/", certificate_views.join_certified_course, name="certificate_join"),
+    path("certificate/sample/", certificate_views.certificate_sample, name="certificate_sample"),
     path("certificate/<uuid:certificate_id>/", certificate_views.certificate_detail, name="certificate_detail"),
     path("certificate/<uuid:certificate_id>/pdf/", certificate_views.certificate_pdf, name="certificate_pdf"),
     # GET /courses/<id>/edit/ → Kurs redaksiya

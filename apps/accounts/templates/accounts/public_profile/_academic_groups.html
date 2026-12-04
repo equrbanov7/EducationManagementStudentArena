@@ -1,0 +1,35 @@
+{% load i18n %}
+{% comment %}Açıq profil: «Akademik fəaliyyət» qrupları (2026-12-05 — ayrı kartlara bölünəndən sonra ortaq hissə).
+Kontekst: `groups` (academic_profile._group siyahısı), `hide_labels` — tək qruplu kartda növ başlığı göstərilmir.
+Qoşma çipi baxan DAXİL OLMUŞ olanda (səhifə onsuz da girişlidir); fayl `protected_media`-dan keçir.{% endcomment %}
+<div class="public-academic-groups public-academic-groups--band">
+    {% for group in groups %}
+    <div class="public-academic-group">
+        {% if not hide_labels %}
+        <div class="public-academic-group__label">
+            <i class="fas {{ group.icon }}" aria-hidden="true"></i>
+            {{ group.label }}
+            <span class="public-academic-group__count">{{ group.items|length }}</span>
+        </div>
+        {% endif %}
+        <ul class="public-academic-list">
+            {% for item in group.items %}
+            <li class="public-academic-item">
+                <span class="public-academic-item__title">
+                    {% if item.link %}
+                    <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">{{ item.title }}
+                        <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                    {% else %}{{ item.title }}{% endif %}
+                </span>
+                {% if item.detail or item.year %}
+                <span class="public-academic-item__meta">{{ item.detail }}{% if item.detail and item.year %} · {% endif %}{% if item.year %}{{ item.year }}{% endif %}</span>
+                {% endif %}
+                {% if item.attachment and group.allows_attachment and request.user.is_authenticated %}
+                {% include "accounts/profile/sections/_academic_attachment_chip.html" with show_name=False %}
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+</div>

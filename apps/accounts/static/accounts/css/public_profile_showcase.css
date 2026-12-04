@@ -1,0 +1,287 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Açıq profil — «Kurslar», «Sertifikatlar», önizləmə məsləhətləri · 2026-12-05
+   ──────────────────────────────────────────────────────────────────────────
+   Əsas faylın (`public_profile.css`) dilini davam etdirir: neytral kart, tək
+   vurğu, kölgə yalnız hover-də. Kurs kartı — üfüqi «tile» (örtük solda), çünki
+   profil sütunu kataloq qədər enli deyil. Rəng: `--ems-*` token-ləri.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.ppx-count {
+    margin-left: 2px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--ems-neutral-100);
+    color: var(--ems-neutral-600);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.ppx-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ems-primary-700);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.ppx-more:hover {
+    text-decoration: underline;
+}
+
+.ppx-more i {
+    font-size: 0.7rem;
+}
+
+.ppx-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ppx-chip--gold {
+    background: #fdf3d7;
+    color: #7a5600;
+}
+
+.ppx-chip--ok {
+    background: var(--ems-success-50, #ecfdf5);
+    color: var(--ems-success-700, #047857);
+}
+
+/* ── Kurslar ─────────────────────────────────────────────────────────────── */
+.ppx-courses {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.ppx-course {
+    --ppx-accent: var(--ems-primary-600);
+    --ppx-accent-soft: var(--ems-primary-50);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 10px 36px 10px 10px;
+    border: 1px solid var(--ems-neutral-200);
+    border-radius: 14px;
+    background: var(--ems-neutral-0);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.ppx-course:hover,
+.ppx-course:focus-visible {
+    border-color: var(--ppx-accent);
+    box-shadow: 0 6px 18px rgb(15 23 42 / 8%);
+    transform: translateY(-1px);
+}
+
+.ppx-course[data-accent="teal"] { --ppx-accent: #0d9488; --ppx-accent-soft: #e6f6f4; }
+.ppx-course[data-accent="violet"] { --ppx-accent: #7c3aed; --ppx-accent-soft: #f2ecfe; }
+.ppx-course[data-accent="amber"] { --ppx-accent: #d97706; --ppx-accent-soft: #fdf3e3; }
+.ppx-course[data-accent="rose"] { --ppx-accent: #e11d48; --ppx-accent-soft: #fdebef; }
+.ppx-course[data-accent="sky"] { --ppx-accent: #0284c7; --ppx-accent-soft: #e6f3fb; }
+.ppx-course[data-accent="emerald"] { --ppx-accent: #059669; --ppx-accent-soft: #e6f6ef; }
+.ppx-course[data-accent="indigo"] { --ppx-accent: #4f46e5; --ppx-accent-soft: #eeedfd; }
+
+.ppx-course__cover {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 104px;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--ppx-accent-soft);
+    color: var(--ppx-accent);
+    font-size: 1.3rem;
+}
+
+.ppx-course__cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ppx-course__body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.ppx-course__title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.88rem;
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--ems-neutral-900);
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.ppx-course__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    color: var(--ems-neutral-500);
+    font-size: 0.72rem;
+}
+
+.ppx-course__meta i {
+    margin-right: 4px;
+}
+
+.ppx-course__subject {
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ppx-course__go {
+    position: absolute;
+    right: 14px;
+    color: var(--ems-neutral-300);
+    font-size: 0.75rem;
+    transition: color 0.15s, transform 0.15s;
+}
+
+.ppx-course:hover .ppx-course__go {
+    color: var(--ppx-accent);
+    transform: translateX(2px);
+}
+
+.ppx-note--inline a {
+    margin-left: 4px;
+    font-weight: 700;
+    color: var(--ems-primary-700);
+}
+
+/* ── Sertifikatlar ───────────────────────────────────────────────────────── */
+.ppx-certs {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+}
+
+.ppx-cert {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid #efe2bb;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #fffaf0, var(--ems-neutral-0) 60%);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.ppx-cert:hover,
+.ppx-cert:focus-visible {
+    border-color: #c9a227;
+    box-shadow: 0 6px 18px rgb(120 86 0 / 10%);
+}
+
+.ppx-cert__seal {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fdf3d7;
+    color: #b0870f;
+    box-shadow: inset 0 0 0 2px #f1dc9d;
+}
+
+.ppx-cert__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.ppx-cert__title {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--ems-neutral-900);
+}
+
+.ppx-cert__meta {
+    overflow: hidden;
+    color: var(--ems-neutral-500);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ppx-hint {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px dashed var(--ems-neutral-200);
+    border-radius: 12px;
+    color: var(--ems-neutral-500);
+    font-size: 0.82rem;
+    line-height: 1.55;
+}
+
+/* ── Önizləmə məsləhətləri (yalnız sahib) ────────────────────────────────── */
+.ppx-card--tips {
+    border-color: var(--ems-primary-200);
+    background: var(--ems-primary-50);
+}
+
+.ppx-tips {
+    display: grid;
+    gap: 12px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--ems-neutral-700);
+}
+
+.ppx-tips li {
+    display: flex;
+    gap: 10px;
+}
+
+.ppx-tips li > i {
+    flex: none;
+    margin-top: 3px;
+    color: var(--ems-neutral-300);
+}
+
+.ppx-tips li.is-done > i {
+    color: var(--ems-success-600, #059669);
+}
+
+.ppx-tips a {
+    margin-left: 2px;
+    font-weight: 700;
+    color: var(--ems-primary-700);
+}
+
+@media (max-width: 720px) {
+    .ppx-courses {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

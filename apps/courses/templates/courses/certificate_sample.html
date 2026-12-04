@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% comment %}
+Kurs sertifikatının NÜMUNƏSİ (sahib 2026-12-05: «sertifikat necə görünür, nümunə qoy»). Rəsmi sertifikatla eyni
+vərəq (`_certificate_sheet.html`), üstündə «NÜMUNƏ» su nişanı; ad — baxanın öz adı («sizinki belə olacaq»), kurs —
+təşkilatın sertifikatlı kurslarından biri (yoxdursa ümumi ad). QR yalnız yoxlama səhifəsinin girişinə aparır —
+heç bir möhür yaradılmır, verilənlər bazasına heç nə yazılmır.
+{% endcomment %}
+
+{% block title %}{% trans "Sertifikat nümunəsi" context "courses.certificate" %}{% endblock %}
+
+{% block extraCss %}
+    <link rel="stylesheet" href="{% static 'css/ems_ui/controls.css' %}?v=20260909-hover">
+    <link rel="stylesheet" href="{% static 'courses/css/certificate_page.css' %}?v=20261205-sample">
+{% endblock %}
+
+{% block extraJs %}
+    <script src="{% static 'courses/js/course_certificate.js' %}?v=20261203-crt" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="crtp">
+  <div class="crtp-toolbar">
+    <a class="ems-btn ems-btn--ghost" href="{{ back_url }}">
+      {% include "courses/partials/_cd_icon.html" with icon="chevl" size=16 %} {% trans "Geri" context "courses.certificate" %}
+    </a>
+    <div class="crtp-toolbar__actions">
+      <button type="button" class="ems-btn" data-crt-print>
+        {% include "courses/partials/_cd_icon.html" with icon="file" size=16 %} {% trans "Çap et" context "courses.certificate" %}
+      </button>
+    </div>
+  </div>
+
+  <p class="crtp-sample-banner" role="note">
+    <i class="fas fa-circle-info" aria-hidden="true"></i>
+    <span>{% blocktrans context "courses.certificate" with percent=pass_percent %}Bu, nümunədir. Sertifikatlı kursun yekun imtahanından ən azı {{ percent }} nəticə göstərən tələbə belə rəsmi sertifikat alır: PDF yükləyir, çap edir, hər kəs isə QR kodla həqiqiliyini yoxlayır.{% endblocktrans %}</span>
+  </p>
+
+  {% include "courses/partials/_certificate_sheet.html" with is_sample=True %}
+</div>
+{% endblock %}
