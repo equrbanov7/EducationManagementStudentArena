@@ -126704,3 +126704,106 @@ msgstr ""
 msgctxt "registrar.creative_work"
 msgid "Yazılıb: %(n)s / %(total)s"
 msgstr "Внесено: %(n)s / %(total)s"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "%(n)s cavab açar sözlərə görə qruplaşdırılıb — təxmini nəticədir, dəqiqləşdirmək üçün cavabların özünə baxın."
+msgstr "%(n)s ответов сгруппированы по ключевым словам — результат приблизительный, для уточнения смотрите сами ответы."
+
+msgctxt "surveys.builder"
+msgid "Avtomatik təhlil"
+msgstr "Автоматический анализ"
+
+msgctxt "surveys.builder"
+msgid "Açıq cavabların avtomatik təhlili"
+msgstr "Автоматический анализ открытых ответов"
+
+msgctxt "surveys.builder"
+msgid "Bir cavab həm şikayət, həm təklif ola bilər — faizlər üst-üstə düşə bilər."
+msgstr "Один ответ может быть и жалобой, и предложением — проценты могут пересекаться."
+
+msgctxt "surveys.builder"
+msgid "Bütün cavablar"
+msgstr "Все ответы"
+
+msgctxt "surveys.builder"
+msgid "Cavablar:"
+msgstr "Ответы:"
+
+msgctxt "surveys.builder"
+msgid "Cavabın növü"
+msgstr "Тип ответа"
+
+msgctxt "surveys.builder"
+msgid "Fikir bildirməyib"
+msgstr "Без мнения"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Heç bir ümumi mövzuya düşməyən tək-tək fikirlər: %(pct)s%%."
+msgstr "Единичные мнения вне общих тем: %(pct)s%%."
+
+msgctxt "surveys.builder"
+msgid "Mövzular (tezlik)"
+msgstr "Темы (частота)"
+
+msgctxt "surveys.builder"
+msgid "Neytral / digər"
+msgstr "Нейтрально / другое"
+
+msgctxt "surveys.builder"
+msgid "Razılıq / tərif"
+msgstr "Удовлетворение / похвала"
+
+msgctxt "surveys.builder"
+msgid "Təklif"
+msgstr "Предложение"
+
+msgctxt "surveys.builder"
+msgid "Təkrarlanan mövzu tapılmadı — cavablar çox müxtəlifdir."
+msgstr "Повторяющихся тем не найдено — ответы очень разные."
+
+msgctxt "surveys.builder"
+msgid "fikir bildirməyib («yoxdur», «heç nə»)"
+msgstr "без мнения («нет», «ничего»)"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "k-dan az cavablı mövzular gizlədilib: %(n)s."
+msgstr "Скрыто тем с числом ответов меньше k: %(n)s."
+
+msgctxt "surveys.builder"
+msgid "k-dan az — gizlidir"
+msgstr "меньше k — скрыто"
+
+msgctxt "surveys.builder"
+msgid "razılıq"
+msgstr "удовлетворение"
+
+msgctxt "surveys.builder"
+msgid "təklif"
+msgstr "предложение"
+
+msgctxt "surveys.builder"
+msgid "Şikayət"
+msgstr "Жалоба"
+
+msgctxt "surveys.builder"
+msgid "şikayət"
+msgstr "жалоба"
+
+msgctxt "surveys.builder"
+msgid "Ən çox bəyənilən:"
+msgstr "Больше всего нравится:"
+
+msgctxt "surveys.builder"
+msgid "Ən çox səslənən mövzular:"
+msgstr "Самые частые темы:"
+
+msgctxt "surveys.builder"
+msgid "Əsas təklif:"
+msgstr "Главное предложение:"
+
+msgctxt "surveys.builder"
+msgid "Əsas şikayət:"
+msgstr "Главная жалоба:"
