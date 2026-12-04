@@ -350,6 +350,13 @@ class CourseResourceForm(forms.ModelForm):
             ),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # «Laboratoriya ssenarisi» resursu yalnız kataloqdan (seed) gəlir — modalda seçim kimi göstərilmir.
+        self.fields["resource_type"].choices = [
+            choice for choice in self.fields["resource_type"].choices if choice[0] != "lab"
+        ]
+
     def clean_url(self):
         url = (self.cleaned_data.get("url") or "").strip()
         if url and urlsplit(url).scheme.lower() not in ("http", "https"):

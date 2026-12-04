@@ -60,6 +60,8 @@ ilə işləyir. View `resources`-i `select_related("topic")` ilə verir (N+1 yox
             {% include "courses/partials/_cd_icon.html" with icon="download" size=15 %}
             {% trans "action_download" context "courses.partial.resource_accordion" %}
           </a>
+        {% elif resource.is_lab %}
+          {% include "courses/partials/_resource_lab.html" %}
         {% elif resource.url %}
           <a href="{{ resource.url }}" class="ems-btn ems-btn--sm" target="_blank" rel="noopener noreferrer">
             {% include "courses/partials/_cd_icon.html" with icon="external" size=15 %}

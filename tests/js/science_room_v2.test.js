@@ -9,19 +9,9 @@ const os = require("node:os");
 const path = require("node:path");
 const {pathToFileURL} = require("node:url");
 const {JSDOM} = require("jsdom");
+const {ROOT, ROOM, copyTree, templateSources} = require("./science_room_helper");
 
-const ROOT = path.resolve(__dirname, "../..");
-const ROOM = path.join(ROOT, "apps/labs/static/labs/science_room");
 let tmp;
-
-function copyTree(src, dst) {
-    fs.mkdirSync(dst, {recursive: true});
-    for (const entry of fs.readdirSync(src, {withFileTypes: true})) {
-        const from = path.join(src, entry.name), to = path.join(dst, entry.name);
-        if (entry.isDirectory()) copyTree(from, to);
-        else if (entry.name.endsWith(".js")) fs.copyFileSync(from, to);
-    }
-}
 const load = rel => import(pathToFileURL(path.join(tmp, rel)).href);
 
 before(() => {
@@ -29,6 +19,8 @@ before(() => {
     fs.writeFileSync(path.join(tmp, "package.json"), '{"type":"module"}');
     copyTree(path.join(ROOM, "kit"), path.join(tmp, "kit"));
     copyTree(path.join(ROOM, "experiments"), path.join(tmp, "experiments"));
+    // İT ssenariləri (experiments/it_*.js) ../itlab/… modullarını import edir.
+    if (fs.existsSync(path.join(ROOM, "itlab"))) copyTree(path.join(ROOM, "itlab"), path.join(tmp, "itlab"));
     const dom = new JSDOM("<!doctype html><body></body>");
     global.window = dom.window;
     global.document = dom.window.document;
@@ -37,45 +29,66 @@ before(() => {
     dom.window.HTMLCanvasElement.prototype.getContext = () => null;
 });
 
-const catalogue = () => {
-    const html = fs.readFileSync(path.join(ROOT, "apps/labs/templates/labs/science_room/panel.html"), "utf8");
-    return [...html.matchAll(/data-experiment="(\w+)"/g)].map(m => m[1]);
-};
+// Kartlar fənn üzrə ayrı şablonlardadır (_cards_<fənn>.html) — hamısı birlikdə oxunur.
+const catalogue = () => [...templateSources().matchAll(/data-experiment="(\w+)"/g)].map(m => m[1]);
+// İT ssenarilərini başqa komanda yazır: modul hələ diskdə yoxdursa, ona toxunan yoxlamalar ötürülür —
+// amma «bütün modullar yerindədir» testi qırmızı qalır, yəni çatışmazlıq gizlənmir.
+const onDisk = id => fs.existsSync(path.join(ROOM, "experiments", id + ".js"));
+const ready = () => catalogue().filter(onDisk);
 const backendIds = () => {
     const py = fs.readFileSync(path.join(ROOT, "apps/labs/models/science_room.py"), "utf8");
     const block = py.slice(py.indexOf("SCIENCE_EXPERIMENTS"), py.indexOf(")", py.indexOf("SCIENCE_EXPERIMENTS")));
     return [...block.matchAll(/"(\w+)"/g)].map(m => m[1]);
 };
 
-test("catalogue cards, backend whitelist and experiment modules are the same twenty-three ids", () => {
+test("catalogue cards and the backend whitelist are the same ids (classic rooms + IT scenarios)", () => {
     const cards = catalogue();
-    assert.equal(cards.length, 23);
+    assert.ok(cards.length >= 25, "23 klassik təcrübə + ən azı iki İT ssenarisi");
     assert.equal(new Set(cards).size, cards.length, "təkrarlanan kart");
     assert.deepEqual([...cards].sort(), [...backendIds()].sort());
-    for (const id of cards) assert.ok(fs.existsSync(path.join(ROOM, "experiments", id + ".js")), id + ".js yoxdur");
+    assert.ok(cards.includes("it_lan") && cards.includes("it_sandbox"));
+    // Hər kartın fənni üçün dəhlizdə qapı var.
+    const html = templateSources();
+    const doors = new Set([...html.matchAll(/data-door="(\w+)"/g)].map(m => m[1]));
+    assert.deepEqual([...doors].sort(), ["astronomy", "biology", "chemistry", "it", "mathematics", "physics"]);
+    for (const [, subject] of html.matchAll(/class="sr-card" data-subject="(\w+)"/g)) assert.ok(doors.has(subject), subject);
+});
+
+test("every catalogue card has its experiment module on disk", () => {
+    const missing = catalogue().filter(id => !onDisk(id));
+    assert.deepEqual(missing, [], "experiments/<id>.js yoxdur: " + missing.join(", "));
 });
 
 test("every experiment module exports the mount contract", async () => {
-    for (const id of catalogue()) {
+    for (const id of ready()) {
         const mod = await load(`experiments/${id}.js`);
         const meta = mod.default;
         assert.equal(meta.id, id);
         assert.equal(typeof meta.mount, "function", id);
         assert.ok(meta.title && meta.goal, id + ": title/goal");
-        assert.ok(meta.renderer === undefined || meta.renderer === "three", id);
+        assert.ok([undefined, "three", "dom"].includes(meta.renderer), id);
+        // İT ssenariləri DOM təcrübəsidir: geniş səhnə, ixracsız (CONTRACT §6.6).
+        if (id.startsWith("it_")) assert.deepEqual([meta.renderer, meta.layout, meta.exports], ["dom", "wide", false], id);
     }
 });
 
 test("v3: every experiment lists 4–6 tasks and its card announces the same total", async () => {
-    const html = fs.readFileSync(path.join(ROOT, "apps/labs/templates/labs/science_room/panel.html"), "utf8");
+    const html = templateSources();
     const totals = Object.fromEntries([...html.matchAll(/data-experiment="(\w+)" data-task-total="(\d+)"/g)].map(m => [m[1], Number(m[2])]));
-    for (const id of catalogue()) {
-        const {tasks} = (await load(`experiments/${id}.js`)).default;
-        assert.ok(Array.isArray(tasks) && tasks.length >= 4 && tasks.length <= 6, id + ": 4–6 tapşırıq");
+    for (const id of ready()) {
+        const meta = (await load(`experiments/${id}.js`)).default;
+        const tasks = meta.tasks || [];
         const ids = tasks.map(t => t.id);
         assert.equal(new Set(ids).size, ids.length, id + ": tapşırıq id-ləri unikal olmalıdır");
-        for (const t of tasks) assert.ok(typeof t.id === "string" && /^[a-z0-9-]+$/.test(t.id) && t.text?.length > 8, `${id}: ${t.id}`);
         assert.equal(totals[id], tasks.length, id + ": kartın data-task-total dəyəri");
+        if (meta.renderer === "dom") {
+            // İT ssenariləri: tapşırıqları itlab/ui özü izləyir (ctx.complete); sərbəst rejimdə tapşırıq olmaya bilər.
+            assert.ok(tasks.length <= 6 && (tasks.length >= 4 || id === "it_sandbox"), id + ": 4–6 tapşırıq");
+            for (const t of tasks) assert.ok(typeof t.id === "string" && /^[a-z0-9_-]+$/.test(t.id) && t.text?.length > 8, `${id}: ${t.id}`);
+            continue;
+        }
+        assert.ok(tasks.length >= 4 && tasks.length <= 6, id + ": 4–6 tapşırıq");
+        for (const t of tasks) assert.ok(typeof t.id === "string" && /^[a-z0-9-]+$/.test(t.id) && t.text?.length > 8, `${id}: ${t.id}`);
         const src = fs.readdirSync(path.join(ROOM, "experiments")).filter(f => f === `${id}.js` || f.startsWith(`${id}_`))
             .map(f => fs.readFileSync(path.join(ROOM, "experiments", f), "utf8")).join("\n");
         assert.match(src, /complete\?\.\(/, id + ": ctx.complete?.() çağırılmır");

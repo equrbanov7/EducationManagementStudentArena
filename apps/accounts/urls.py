@@ -23,6 +23,7 @@ from .views import lessons_log_lazy as lessons_log_lazy_views
 from .views import network_zone_page
 from .views import remote_journal_access as remote_journal_access_views
 from .views import schedule_download
+from .views import science_room_page as science_room_page_views
 from .views import science_room_saves as science_room_views
 from .views import session_ping as session_ping_views
 from .views import subgroup_students as subgroup_students_views
@@ -184,6 +185,8 @@ urlpatterns = [
     path("profile-avatar/<int:user_id>/", views.profile_avatar, name="profile_avatar"),
     # 2026-10-01: profil şəklini yerində yüklə / dəyiş / sil (JSON).
     path("profile/api/avatar/", views.profile_avatar_api, name="profile_avatar_api"),
+    # Laboratoriya otağı — tam pəncərəli səhifə (2026-12-04; dərin keçid: ?room=<fənn>&open=<təcrübə>).
+    path("profile/lab/", science_room_page_views.science_room_page, name="science_room_page"),
     # Laboratoriya otağı (2026-11-29) — istifadəçinin saxladığı təcrübələr (model: apps.labs).
     path("profile/api/science-room/saves/", science_room_views.science_saves, name="science_saves"),
     path(

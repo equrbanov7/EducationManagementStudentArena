@@ -6,8 +6,12 @@ YouTube video dərsləri + rəsmi sənədləşmə keçidləri) və TEST imtahan�
 Yaradan: ``manage.py seed_certified_it_courses_20261203``.
 """
 
-from . import ai_ml, backend, cyber, data, frontend, fullstack
+from . import ai_ml, backend, cyber, data, frontend, fullstack, infra
 
 COURSES = (frontend.COURSE, backend.COURSE, fullstack.COURSE, data.COURSE, ai_ml.COURSE, cyber.COURSE)
 
-__all__ = ["COURSES"]
+#: 2026-12-04: «Şəbəkə və Server İnfrastrukturu» — ayrıca seed (``seed_infra_course_20261204``); ``COURSES``-a
+#: DAXİL DEYİL ki, 2026-12-03 seed-i və onun ``--undo``-su bu kursa toxunmasın.
+INFRA_COURSE = infra.COURSE
+
+__all__ = ["COURSES", "INFRA_COURSE"]

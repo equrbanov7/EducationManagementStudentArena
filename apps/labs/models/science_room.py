@@ -43,7 +43,40 @@ SCIENCE_EXPERIMENTS = (
     "heating",
     "equation",
     "grapher",
+    # İT laboratoriyası, 2026-12-04: ssenarilər — kurs sırası ilə
+    "it_rack",
+    "it_cabling",
+    "it_lan",
+    "it_vlan",
+    "it_routing",
+    "it_dhcp_dns",
+    "it_internet",
+    "it_firewall",
+    "it_server_install",
+    "it_linux_services",
+    "it_virtualization",
+    "it_pbx",
+    "it_wifi",
+    "it_tshoot_l1",
+    "it_tshoot_net",
+    "it_tshoot_server",
+    "it_campus",
+    "it_sandbox",
 )
+
+#: Dəhlizdəki qapılar — kartların ``data-subject`` dəyərləri ilə eynidir (dərin keçid: ``?room=<fənn>``).
+SCIENCE_ROOMS = ("physics", "chemistry", "mathematics", "biology", "astronomy", "it")
+
+
+def science_deep_link(params) -> dict[str, str]:
+    """``?room=<fənn>&open=<təcrübə>`` dərin keçidinin YALNIZ tanınan dəyərləri (naməlum → boş sətir)."""
+    room = params.get("room", "") if params is not None else ""
+    experiment = params.get("open", "") if params is not None else ""
+    return {
+        "room": room if room in SCIENCE_ROOMS else "",
+        "open": experiment if experiment in SCIENCE_EXPERIMENTS else "",
+    }
+
 
 #: Bir saxlamanın JSON ölçüsü (bayt) — jurnal + qeydlər üçün kifayətdir.
 SCIENCE_SAVE_MAX_BYTES = 256 * 1024

@@ -1,0 +1,35 @@
+{% load i18n %}
+<li class="sr-door" data-subject="astronomy" data-door-number="105"
+    data-door-title="{% translate 'Yer və kosmos laboratoriyası' context 'labs.science_room' %}"
+    data-door-tagline="{% translate 'Ayın fazaları, fəsillər və planet orbitləri' context 'labs.science_room' %}"
+    data-door-announce="{% translate 'Yer və kosmos laboratoriyasına daxil oldunuz' context 'labs.science_room' %}">
+  <button type="button" class="sr-door-btn" data-door="astronomy" title="{% translate 'Ayın fazaları, fəsillər və planet orbitləri' context 'labs.science_room' %}">
+    <span class="sr-door-scene" aria-hidden="true">
+      <span class="sr-door-way">
+        <span class="sr-door-sign"><b>105</b>{% translate "Yer və kosmos" %}</span>
+        <span class="sr-door-frame">
+          <span class="sr-door-inside"></span>
+          <span class="sr-door-leaf"><svg class="sr-door-art" viewBox="0 0 120 252" preserveAspectRatio="none" focusable="false">
+            <rect class="sr-d-slab" width="120" height="252"/><rect class="sr-d-bevel" x="3" y="3" width="114" height="246" rx="2"/>
+            <circle class="sr-d-trim" cx="60" cy="80" r="42"/><circle cx="60" cy="80" r="38.5" fill="none" stroke="#c7d2fe" stroke-width="3"/>
+            <g fill="#e0e7ff"><circle cx="60" cy="41.5" r="1.5"/><circle cx="87.2" cy="52.8" r="1.5"/><circle cx="98.5" cy="80" r="1.5"/><circle cx="87.2" cy="107.2" r="1.5"/><circle cx="60" cy="118.5" r="1.5"/><circle cx="32.8" cy="107.2" r="1.5"/><circle cx="21.5" cy="80" r="1.5"/><circle cx="32.8" cy="52.8" r="1.5"/></g>
+            <circle cx="60" cy="80" r="33" fill="#0b1437"/>
+            <g fill="#fff"><circle class="sr-anim-twinkle" cx="42" cy="62" r="1"/><circle class="sr-anim-twinkle sr-delay-1" cx="78" cy="58" r="1.2"/><circle class="sr-anim-twinkle sr-delay-2" cx="82" cy="98" r=".9"/><circle class="sr-anim-twinkle sr-delay-1" cx="40" cy="100" r="1.1"/><circle cx="52" cy="54" r=".7" opacity=".7"/><circle cx="70" cy="106" r=".7" opacity=".7"/><circle cx="34" cy="80" r=".7" opacity=".6"/></g>
+            <ellipse cx="60" cy="80" rx="23" ry="23" fill="none" stroke="#93a5e8" stroke-width=".7" stroke-dasharray="1.5 3" opacity=".7"/>
+            <circle cx="60" cy="80" r="10" fill="#4f8fe8"/><path d="M53 76q4-5 9-3t2 6-6 2-3 5-4-3 2-7zM64 84q4-1 4 2t-4 3z" fill="#57c08a"/><path d="M60 70a10 10 0 0 1 0 20 14 14 0 0 0 0-20z" fill="#0b1437" opacity=".35"/>
+            <g class="sr-anim-orbit"><circle cx="83" cy="80" r="3.6" fill="#f5f1dc"/><circle cx="84" cy="79" r="1" fill="#cfc9ae"/></g>
+            <rect class="sr-d-panel" x="17" y="142" width="86" height="94" rx="3"/>
+            <g class="sr-d-inlay"><path d="M66 166a20 20 0 1 0 14 34 16 16 0 1 1-14-34z"/><path d="m46 170 1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5zM84 206l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></g>
+            <g class="sr-d-handle"><rect x="98" y="130" width="10" height="24" rx="3.5"/><rect x="86" y="139" width="20" height="5.5" rx="2.75"/><circle cx="103" cy="149.5" r="1.3" class="sr-d-key"/></g><rect class="sr-d-hinge" x="0" y="30" width="3.5" height="12" rx="1"/><rect class="sr-d-hinge" x="0" y="120" width="3.5" height="12" rx="1"/><rect class="sr-d-hinge" x="0" y="210" width="3.5" height="12" rx="1"/>
+          </svg></span>
+        </span>
+        <span class="sr-door-spill"></span>
+      </span>
+    </span>
+    <span class="sr-door-cap">
+      <strong>{% translate "Yer və kosmos" %}</strong>
+      <span class="sr-door-count" data-door-count></span>
+      <span class="sr-door-progress" data-door-progress hidden><span><i></i></span><b></b></span>
+    </span>
+  </button>
+</li>

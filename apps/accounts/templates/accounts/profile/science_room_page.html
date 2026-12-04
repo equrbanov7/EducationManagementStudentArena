@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static i18n %}
+{# Laboratoriya otağının tam pəncərəli səhifəsi (accounts:science_room_page): yan menyu yoxdur, nazik üst zolaq + eyni panel. #}
+
+{% block title %}{% translate "Laboratoriya otağı" context "profile.sidebar" %} — {{ site_brand_name }}{% endblock %}
+
+{% block extraCss %}
+<link rel="stylesheet" href="{% static 'labs/science_room/room_page.css' %}">
+{% endblock %}
+
+{% block navbar %}
+<header class="srp-bar">
+    <a class="srp-brand" href="{{ science_cabinet_url }}" aria-label="{{ site_brand_name }}">
+        <img src="{% static 'brand/wcu-official-mark.png' %}?v=20261001" alt="" width="28" height="28" decoding="async">
+        <span class="srp-title">{% translate "Laboratoriya otağı" context "profile.sidebar" %}</span>
+    </a>
+    <span class="srp-user" title="{{ request.user.get_full_name|default:request.user.username }}">{{ request.user.get_full_name|default:request.user.username }}</span>
+    <a class="srp-back" href="{{ science_cabinet_url }}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{% translate "Kabinetə qayıt" context "labs.science_room" %}</span></a>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="srp-main">
+    {% include "labs/science_room/panel.html" %}
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+{% block global_search %}{% endblock %}
+{% block global_search_js %}{% endblock %}
+{% block ai_assistant %}{% endblock %}
+{% block ai_assistant_js %}{% endblock %}

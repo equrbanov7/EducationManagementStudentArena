@@ -2,6 +2,11 @@
 // sıfırla, tam ekran), saxlama / avtomatik saxlama / saxlanmışlar siyahısı.
 // Təcrübə modulları experiments/<id>.js-dədir; hər biri `export default {id, title, goal, mount(ctx)}`.
 // Statik URL-lər (hash-li) şablondan data-atributlarla gəlir; bölmə AJAX ilə də yüklənə bilər.
+// Dəhliz / qapılar / otaq görünüşü room_lobby.js-dədir. DOM təcrübələri (İT laboratoriyası):
+// meta.renderer === "dom" → kətan yoxdur, ctx.stage = null, ctx.viewport = səhnədəki boş .sr-dom qutusu;
+// meta.layout === "wide" → [data-work][data-layout="wide"]; meta.exports === false → «İxrac» gizlənir.
+import {createLobby} from "./room_lobby.js";
+
 const mounted = new WeakSet();
 
 function csrf() {
@@ -22,7 +27,7 @@ async function api(url, {method = "GET", data, keepalive = false} = {}) {
     return payload;
 }
 
-function setupRoom(root) {
+export function setupRoom(root) {
     if (!root || mounted.has(root)) return;
     mounted.add(root);
     const $ = sel => root.querySelector(sel);
@@ -104,7 +109,8 @@ function setupRoom(root) {
         try { cur.inst?.destroy?.(); } catch (e) { console.error(e); }
         sound?.stopAll();
         cur.stage?.destroy();
-        stageEl.querySelectorAll("canvas").forEach(c => c.remove());
+        stageEl.querySelectorAll("canvas, .sr-dom").forEach(c => c.remove());
+        delete work.dataset.layout; delete work.dataset.renderer;
         sideEl.replaceChildren(); bottomEl.replaceChildren(); toastsEl.replaceChildren();
         hint("");
         closeExport();
@@ -130,6 +136,7 @@ function setupRoom(root) {
                     fromAuto = !!state;
                 } catch { state = null; }
             }
+            const dom = meta.renderer === "dom";
             const THREE = meta.renderer === "three" ? await loadThree() : null;
             if (request !== pending || !root.isConnected) return;
             if (cur) { await autosave(); teardown(); }
@@ -139,10 +146,20 @@ function setupRoom(root) {
             $("[data-goal]").textContent = meta.goal || "";
             notes.value = state?.notes || "";
             autosaveEl.textContent = writeBlocked ? t.viewAs : "";
+            if (dom) work.dataset.renderer = "dom";
+            if (meta.layout === "wide") work.dataset.layout = "wide";
+            $("[data-speed]").hidden = dom;
+            $("[data-export]").hidden = meta.exports === false;
             work.hidden = false; catalog.hidden = true;
+            lobby.attach(card.dataset.subject, id);
             setPaused(false);
-            let stage = null;
-            if (meta.renderer !== "three") {
+            let stage = null, viewport = stageEl;
+            if (dom) {
+                // Təcrübə öz DOM-unu bu boş qutuya qurur (ipucu / bildiriş qatları səhnədə qalır).
+                viewport = document.createElement("div");
+                viewport.className = "sr-dom";
+                stageEl.prepend(viewport);
+            } else if (meta.renderer !== "three") {
                 const canvas = document.createElement("canvas");
                 canvas.className = "sr-canvas";
                 canvas.tabIndex = 0;
@@ -153,7 +170,7 @@ function setupRoom(root) {
                 stage.timeScale = time.scale;
             }
             const ctx = {
-                kit: k, stage, THREE, viewport: stageEl, time,
+                kit: k, stage, THREE, viewport, time,
                 side: k.createPanel(sideEl), bottom: k.createPanel(bottomEl),
                 saved: state?.data ?? null,
                 changed: markDirty, toast, hint, announce,
@@ -168,12 +185,15 @@ function setupRoom(root) {
             dirty = false;
             feedback.textContent = "";
             $("[data-title]").focus({preventScroll: true});
-            root.scrollIntoView({block: "start", behavior: "smooth"});
+            root.scrollIntoView?.({block: "start", behavior: "smooth"});
             if (fromAuto) toast(t.restored, {action: {label: t.fresh, onClick: () => { cur.inst.reset?.(); notes.value = ""; cur.done.clear(); renderTasks(); markDirty(); }}, duration: 7000});
             else if (restoredFrom) toast(`${t.saved}: ${restoredFrom}`);
         } catch (err) {
             console.error(err);
-            if (request === pending) { feedback.textContent = t.error; work.hidden = true; catalog.hidden = false; }
+            if (request === pending) {
+                if (cur?.id === id) teardown();      // yarımçıq qurulmuş təcrübə qalmasın
+                feedback.textContent = t.error; work.hidden = true; catalog.hidden = false;
+            }
         } finally {
             if (request === pending) catalog.removeAttribute("aria-busy");
         }
@@ -182,12 +202,13 @@ function setupRoom(root) {
     async function back() {
         ++pending;
         await autosave();
+        const card = cur?.card;
         teardown();
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         work.hidden = true; catalog.hidden = false;
+        lobby.attach(card?.dataset.subject, null);
         refreshBadges();
-        const opener = root.querySelector(".sr-card [data-open]:focus") || cards[0]?.querySelector("[data-open]");
-        opener?.focus({preventScroll: true});
+        (card && !card.hidden ? card : cards.find(c => !c.hidden))?.querySelector("[data-open]").focus({preventScroll: true});
     }
 
     function setPaused(p) {
@@ -279,29 +300,15 @@ function setupRoom(root) {
         $("[data-export-toggle]").setAttribute("aria-expanded", "false");
     }
 
-    // ── kataloq: axtarış + fənn süzgəci ──────────────────────────────────
-    let subject = "all";
-    // EMSSearch (search_fold.js) yoxdursa: az hərflərini sadə formaya salan ehtiyat.
-    const plain = text => text.toLocaleLowerCase("az").replace(/[əıöüğşç]/g, ch => ({ə: "e", ı: "i", ö: "o", ü: "u", ğ: "g", ş: "s", ç: "c"})[ch]);
-    function applyFilter() {
-        const q = $("[data-search]").value.trim();
-        const match = q ? (window.EMSSearch?.matcher ? window.EMSSearch.matcher(q, {compact: false}) : text => plain(text).includes(plain(q))) : null;
-        let shown = 0;
-        cards.forEach(card => {
-            const text = card.querySelector(".sr-card-copy").textContent;
-            const ok = (subject === "all" || card.dataset.subject === subject) && (!match || match(text));
-            card.hidden = !ok;
-            if (ok) shown++;
-        });
-        $("[data-count]").textContent = fill(t.found || "{count}", {count: shown});
-        $("[data-empty]").hidden = shown > 0;
-    }
+    // ── dəhliz + otaq görünüşü (room_lobby.js) ────────────────────────────
+    const lobby = createLobby(root, {t, cards, fill, getSound: () => sound});
 
     // ── saxlanmışlar ──────────────────────────────────────────────────────
     async function refreshBadges() {
         try {
             const res = await api(savesUrl);
             const auto = new Map((res.autosaves || []).map(s => [s.experiment, s]));
+            lobby.setProgress(auto);
             cards.forEach(c => {
                 const save = auto.get(c.dataset.experiment);
                 c.querySelector("[data-resume]").hidden = !save;
@@ -371,17 +378,6 @@ function setupRoom(root) {
     }
 
     // ── hadisələr ─────────────────────────────────────────────────────────
-    root.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => {
-        root.querySelectorAll("[data-filter]").forEach(f => f.setAttribute("aria-pressed", String(f === button)));
-        subject = button.dataset.filter;
-        applyFilter();
-    }));
-    $("[data-search]").addEventListener("input", applyFilter);
-    $("[data-search]").addEventListener("keydown", e => {
-        if (e.key === "Escape" && e.target.value) { e.preventDefault(); e.target.value = ""; applyFilter(); }
-        if (e.key === "Enter") { e.preventDefault(); cards.find(c => !c.hidden)?.querySelector("[data-open]").click(); }
-    });
-    applyFilter();
     $("[data-export-toggle]").addEventListener("click", e => {
         const menu = $("[data-export-menu]");
         menu.hidden = !menu.hidden;
@@ -394,7 +390,8 @@ function setupRoom(root) {
     $("[data-export]").addEventListener("keydown", e => { if (e.key === "Escape") { closeExport(); $("[data-export-toggle]").focus(); } });
     $("[data-task-pill]").addEventListener("click", () => {
         const box = $("[data-tasks]");
-        box.scrollIntoView({block: "center", behavior: "smooth"});
+        if (work.dataset.layout === "wide") return;   // geniş səhnədə tapşırıq paneli təcrübənin öz içindədir
+        box.scrollIntoView?.({block: "center", behavior: "smooth"});
         box.classList.remove("is-flash"); void box.offsetWidth; box.classList.add("is-flash");
     });
     // Klaviatura: Boşluq (fasilə), R (sıfırla), F (tam ekran), S (saxla) — yazı sahəsində deyilsə.
@@ -402,6 +399,9 @@ function setupRoom(root) {
         if (!cur || work.hidden || !root.isConnected || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
         if (e.target.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true'], dialog[open]")) return;
         if (document.querySelector("dialog[open]")) return;
+        // DOM təcrübələrində (terminal, formalar) qısayollar YALNIZ fokus alət panelində / səhifənin özündə olanda işləyir:
+        // səhnədə «s» və ya boşluq yazmaq heç vaxt saxlama / fasilə açmamalıdır.
+        if (cur.meta.renderer === "dom" && e.target !== document.body && e.target !== document.documentElement && !e.target.closest?.(".sr-topbar")) return;
         const key = e.key.length === 1 ? e.key.toLocaleLowerCase("az") : e.key;
         const action = {" ": () => setPaused(!time.paused), r: () => $("[data-reset]").click(), f: () => $("[data-fullscreen]").click(), s: openSaveDialog, m: () => soundBtn?.click()}[key];
         if (!action || (key === " " && e.target.closest?.("button, a, [role='radio'], [role='button']"))) return;
@@ -459,9 +459,20 @@ function setupRoom(root) {
     });
     document.addEventListener("fullscreenchange", () => cur?.stage?.resize());
     notes.addEventListener("input", markDirty);
+    // «Yeni tabda aç» (təcrübə açıqkən): iş əvvəlcə saxlanılır, bu tabda otağa qayıdılır — eyni iş iki tabda paralel dəyişməsin.
+    root.querySelectorAll("[data-newtab]").forEach(a => a.addEventListener("click", () => {
+        if (!cur) return;
+        autosave({keepalive: true});
+        window.setTimeout(back, 0);
+    }));
     window.addEventListener("pagehide", () => autosave({keepalive: true}));
     document.addEventListener("visibilitychange", () => { if (document.hidden) autosave({keepalive: true}); });
     refreshBadges();
+    // Dərin keçid (?room=<fənn>&open=<təcrübə>): server yalnız tanınan dəyərləri data-initial-*-a yazır.
+    const deepCard = cards.find(c => c.dataset.experiment === root.dataset.initialOpen);
+    const deepRoom = deepCard?.dataset.subject || root.dataset.initialRoom;
+    if (deepRoom) lobby.enter(deepRoom, {animate: false, focus: false, quiet: true});
+    if (deepCard) open(deepCard);
 }
 
 document.querySelectorAll("[data-science-room]").forEach(setupRoom);

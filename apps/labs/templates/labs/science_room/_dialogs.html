@@ -1,0 +1,19 @@
+{% load i18n %}
+<dialog class="sr-dialog" data-save-dialog aria-labelledby="sr-save-title">
+  <form method="dialog" class="sr-dialog-body" data-save-form>
+    <h3 id="sr-save-title">{% translate "İşi yadda saxla" context "labs.science_room" %}</h3>
+    <label class="sr-field"><span>{% translate "Ad" %}</span><input type="text" name="title" maxlength="120" required data-save-title></label>
+    <p class="sr-dialog-error" data-save-error></p>
+    <div class="sr-dialog-actions">
+      <button type="button" class="sr-btn sr-btn-ghost" data-dialog-close>{% translate "Ləğv et" %}</button>
+      <button type="submit" class="sr-btn">{% translate "Yadda saxla" %}</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="sr-dialog sr-dialog-wide" data-saves-dialog aria-labelledby="sr-saves-title">
+  <div class="sr-dialog-body">
+    <div class="sr-dialog-head"><h3 id="sr-saves-title">{% translate "Saxlanmış işlərim" context "labs.science_room" %}</h3>
+      <button type="button" class="sr-btn sr-btn-ghost" data-dialog-close>{% translate "Bağla" %}</button></div>
+    <ul class="sr-save-list" data-save-list></ul>
+  </div>
+</dialog>

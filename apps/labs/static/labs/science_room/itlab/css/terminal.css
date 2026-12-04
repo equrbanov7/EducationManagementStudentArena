@@ -1,0 +1,297 @@
+/* İT laboratoriyası — terminal vidceti (itl-term-*) və şəbəkə cihazlarının «CLI» tabı (itl-cli-*).
+   Rəng tokenləri css/core.css-də `.itl-app` üzərində təyin olunur; burada ehtiyat dəyərlər də verilir. */
+
+.itl-term {
+    --itl-term-fs: 13px;
+    --itl-term-bg: #0a0f16;
+    --itl-term-fg: #d7e3f1;
+    --itl-term-dim: var(--itl-muted, #93a4b8);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 280px;
+    height: 100%;
+    border: 1px solid var(--itl-line, #2c3b4f);
+    border-radius: var(--itl-radius, 10px);
+    background: var(--itl-term-bg);
+    color: var(--itl-term-fg);
+    overflow: hidden;
+}
+
+.itl-term.is-focused {
+    border-color: var(--itl-accent, #3ea6ff);
+    box-shadow: 0 0 0 1px var(--itl-accent, #3ea6ff);
+}
+
+/* ── başlıq zolağı ── */
+.itl-term-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--itl-line, #2c3b4f);
+    background: var(--itl-panel-2, #1e2b3b);
+    font-size: 12px;
+    line-height: 1.2;
+}
+
+.itl-term-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--itl-ok, #3ddc84);
+    box-shadow: 0 0 6px var(--itl-ok, #3ddc84);
+}
+
+.itl-term-title {
+    flex: none;
+    max-width: 45%;
+    overflow: hidden;
+    color: var(--itl-text, #e6edf5);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.itl-term-keys {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--itl-term-dim);
+    font-size: 11px;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.itl-term-btn {
+    flex: none;
+    min-width: 30px;
+    min-height: 26px;
+    padding: 2px 8px;
+    border: 1px solid var(--itl-line, #2c3b4f);
+    border-radius: 6px;
+    background: var(--itl-panel, #17212e);
+    color: var(--itl-text, #e6edf5);
+    font: inherit;
+    cursor: pointer;
+}
+
+.itl-term-btn:hover {
+    border-color: var(--itl-accent, #3ea6ff);
+}
+
+.itl-term-btn:focus-visible {
+    outline: 2px solid var(--itl-accent, #3ea6ff);
+    outline-offset: 1px;
+}
+
+/* ── ekran ── */
+.itl-term-screen {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 8px 10px 10px;
+    overflow: auto;
+    contain: inline-size;      /* enli cədvəl sətirləri pəncərəni genəltməsin — ekran özü sürüşür */
+    font-family: var(--itl-mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+    font-size: var(--itl-term-fs);
+    font-variant-ligatures: none;
+    line-height: 1.38;
+    cursor: text;
+    scrollbar-color: var(--itl-line, #2c3b4f) transparent;
+    scrollbar-width: thin;
+}
+
+/* Çıxış sətirləri bükülmür (cədvəllərin sütunları pozulmasın) — dar pəncərədə üfüqi sürüşdürmə var;
+   yazılan sətir isə bükülür ki, uzun əmr həmişə göz qabağında olsun. */
+.itl-term-line {
+    margin: 0;
+    white-space: pre;
+    tab-size: 8;
+}
+
+.itl-term-inputline {
+    position: sticky;
+    left: 0;
+    max-width: 100%;
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.itl-term-echo {
+    color: #ffffff;
+}
+
+.itl-term-log {
+    color: var(--itl-warn, #ffb020);
+}
+
+.itl-term-note {
+    color: #ffd7a1;
+}
+
+.itl-term-prompt {
+    color: var(--itl-ok, #3ddc84);
+}
+
+.itl-term[data-kind="linux"] .itl-term-prompt {
+    color: #7ee0a2;
+}
+
+.itl-term[data-kind="pc"] .itl-term-prompt {
+    color: var(--itl-term-fg);
+}
+
+.itl-term-typed {
+    color: #ffffff;
+}
+
+.itl-term-caret {
+    display: inline-block;
+    min-width: 0.62em;
+    outline: 1px solid var(--itl-term-dim);
+    outline-offset: -1px;
+    color: inherit;
+}
+
+.itl-term.is-focused .itl-term-caret {
+    outline: none;
+    background: var(--itl-term-fg);
+    color: var(--itl-term-bg);
+    animation: itl-term-blink 1.1s steps(1, end) infinite;
+}
+
+@keyframes itl-term-blink {
+    0%,
+    55% {
+        background: var(--itl-term-fg);
+        color: var(--itl-term-bg);
+    }
+
+    56%,
+    100% {
+        background: transparent;
+        color: var(--itl-term-fg);
+    }
+}
+
+/* Real giriş sahəsi: görünmür, amma fokus alır (mobil klaviatura, IME). 16px — iOS böyütməsin. */
+.itl-term-input {
+    position: absolute;
+    bottom: 6px;
+    left: 8px;
+    width: 1px;
+    height: 1.4em;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    font-size: 16px;
+    opacity: 0;
+    outline: none;
+    overflow: hidden;
+    resize: none;
+    white-space: pre;
+}
+
+.itl-term ::selection {
+    background: var(--itl-accent, #3ea6ff);
+    color: #06121f;
+}
+
+/* ── CLI tabı ── */
+.itl-cli {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    height: 100%;
+    min-height: 340px;
+}
+
+.itl-cli-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--itl-muted, #93a4b8);
+    font-size: 12px;
+}
+
+.itl-cli-plug {
+    width: 14px;
+    height: 10px;
+    border: 2px solid #7dd3fc;
+    border-top-width: 4px;
+    border-radius: 2px 2px 4px 4px;
+}
+
+.itl-cli-serial {
+    padding: 1px 6px;
+    border: 1px solid var(--itl-line, #2c3b4f);
+    border-radius: 999px;
+    font-family: var(--itl-mono, ui-monospace, Menlo, Consolas, monospace);
+    font-size: 11px;
+}
+
+.itl-cli.is-off .itl-cli-note {
+    opacity: 0.55;
+}
+
+.itl-cli-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.itl-cli-off {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 280px;
+    padding: 16px;
+    border: 1px solid var(--itl-line, #2c3b4f);
+    border-radius: var(--itl-radius, 10px);
+    background: #05080c;
+    text-align: center;
+}
+
+.itl-cli-off-title {
+    color: var(--itl-muted, #93a4b8);
+    font-family: var(--itl-mono, ui-monospace, Menlo, Consolas, monospace);
+    font-size: 14px;
+    letter-spacing: 0.04em;
+}
+
+.itl-cli-off-hint {
+    max-width: 46ch;
+    color: #5f7087;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+    .itl-term-keys {
+        display: none;
+    }
+
+    .itl-term-screen {
+        padding: 6px 8px 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .itl-term.is-focused .itl-term-caret {
+        animation: none;
+    }
+}

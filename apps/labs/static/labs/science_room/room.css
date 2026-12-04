@@ -16,7 +16,9 @@
 }
 .sr-room *, .sr-room *::before, .sr-room *::after { box-sizing: border-box; }
 .sr-room [hidden] { display: none !important; }
-.sr-room button { font: inherit; color: inherit; cursor: pointer; }
+/* İT laboratoriyasının (.itl-app) düymələri öz rəng/şriftini təyin edir — sıfırlama onlara toxunmur. */
+.sr-room button:where(:not(.itl-app *)) { font: inherit; color: inherit; }
+.sr-room button { cursor: pointer; }
 .sr-room button:disabled { cursor: not-allowed; opacity: .55; }
 .sr-room :is(button, input, textarea, canvas, [tabindex]):focus-visible { outline: 3px solid var(--sr-accent); outline-offset: 2px; }
 .sr-room h2, .sr-room h3, .sr-room h4, .sr-room p { margin: 0; }
@@ -53,13 +55,6 @@
         var(--sr-paper);
 }
 .sr-intro-copy p { color: var(--sr-muted); margin-top: .45rem; max-width: 70ch; }
-.sr-filters { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .4rem; }
-.sr-filters button {
-    border: 1px solid var(--sr-line); background: var(--sr-paper); border-radius: 999px;
-    padding: .38rem .95rem; font-size: .875rem; font-weight: 650; min-height: 2.4rem;
-}
-.sr-filters button:hover { border-color: var(--sr-accent); }
-.sr-filters button[aria-pressed="true"] { background: var(--sr-ink); border-color: var(--sr-ink); color: #fff; }
 .sr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr)); gap: 1rem; }
 .sr-card { position: relative; }
 .sr-card-open {
@@ -394,3 +389,16 @@
 .lab-input.is-error .lab-input-msg { color: #b91c1c; font-weight: 600; }
 .lab-input.is-ok .lab-input-msg { color: #15803d; font-weight: 600; }
 .sr-tool[data-sound][aria-pressed="false"] .sr-sound-on, .sr-tool[data-sound][aria-pressed="true"] .sr-sound-off { display: none; }
+
+/* ── v5 (2026-12-04): DOM təcrübələri (İT laboratoriyası) — geniş səhnə ─────────────────
+   meta.renderer === "dom": kətan yoxdur, təcrübə .sr-dom qutusuna qurulur (grid → uşaq bütün sahəni tutur).
+   meta.layout === "wide": [data-work][data-layout="wide"] — səhnə tam en, inspektor + jurnal gizli. */
+.sr-dom { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: 100%; height: 100%; min-width: 0; min-height: inherit; }
+.sr-work[data-layout="wide"] .sr-lab { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage"; }
+.sr-work[data-layout="wide"] .sr-stage { aspect-ratio: auto; min-height: calc(100vh - 150px); background: #0f1720; border-color: #1e2b3b; }
+.sr-work[data-layout="wide"] :is(.sr-inspector, .sr-journal) { display: none; }
+.sr-work[data-layout="wide"] .sr-lab:fullscreen { padding: 0; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+.sr-work[data-layout="wide"] .sr-lab:fullscreen .sr-stage { height: 100%; min-height: 0; border: 0; border-radius: 0; }
+.sr-work[data-layout="wide"] .sr-topbar { gap: .55rem; margin-bottom: .75rem; }
+.sr-work[data-layout="wide"] .sr-heading h2 { font-size: clamp(1.1rem, 1.8vw, 1.4rem); }
+.sr-work[data-layout="wide"] .sr-heading p { display: none; }

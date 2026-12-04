@@ -1,0 +1,42 @@
+{% load static i18n %}
+{# «Kimya» otağının təcrübə kartları. Yeni kart: <article> blokunu köçürün, data-experiment / data-task-total / data-src dəyişin. #}
+<article class="sr-card" data-subject="chemistry" data-experiment="indicator" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/indicator.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M46 24h26m-23 1v38a10 10 0 0 0 20 0V25m12-1h26m-23 1v38a10 10 0 0 0 20 0V25m12-1h26m-23 1v38a10 10 0 0 0 20 0V25"/><path d="M52 49h14v15a7 7 0 0 1-14 0z" fill="#dd8c83" stroke="none"/><path d="M87 44h14v20a7 7 0 0 1-14 0z" fill="#afbd84" stroke="none"/><path d="M122 52h14v12a7 7 0 0 1-14 0z" fill="#93a8d0" stroke="none"/><path d="M39 80h112"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Kimya" %}</span><strong>{% translate "pH indikatoru" %}</strong>
+      <span class="sr-card-desc">{% translate "Məhlulları sınaq şüşələrinə tökün, indikator damızdırın, rəngi pH ilə tutuşdurun." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="chemistry" data-experiment="bubbles" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/bubbles.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M62 20h31m-26 0v20L48 69q-4 9 7 9h49q10 0 6-9L89 40V20"/><path d="M56 63q14-8 29-1t18 1l6 11H51z" fill="#b8d2cd" stroke="none"/><circle cx="78" cy="56" r="3"/><circle cx="84" cy="44" r="2"/><circle cx="79" cy="31" r="2"/><path d="M124 29v45m-5 0h11"/><circle cx="124" cy="29" r="9" fill="#fff"/><path d="m124 29 4-4"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Kimya" %}</span><strong>{% translate "Qaz qabarcıqları" %}</strong>
+      <span class="sr-card-desc">{% translate "Metalı turşuya atın, ayrılan qazı silindrdə toplayın, sürəti ölçün." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="chemistry" data-experiment="reactions" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/reactions.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M58 30h22m-18 0v14L44 74q-3 7 5 7h44q8 0 5-7L80 44V30"/><path d="M50 66q12-6 22 0t22 0l4 9H46z" fill="#f2c48d" stroke="none"/><circle cx="62" cy="22" r="5" fill="#fff"/><circle cx="74" cy="14" r="7" fill="#fff"/><circle cx="66" cy="6" r="4" fill="#fff"/><path d="M118 26h20l-3 6v38q0 9-7 9t-7-9V32z" fill="#fff"/><path d="M121 52h14v18q0 6-7 6t-7-6z" fill="#9ec6e8" stroke="none"/><path d="m106 40-10 10m4-14-10 10" stroke="#cc8536"/><path d="M150 70l6-9 6 9" stroke="#e46b4f"/><path d="M156 61v-6"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Kimya" %}</span><strong>{% translate "Reaksiya masası" %}</strong>
+      <span class="sr-card-desc">{% translate "Reaktivləri seçin, qaba tökün, qızdırın və reaksiyanın gedişinə baxın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="chemistry" data-experiment="titration" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/titration.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M50 10v74m-12 0h30M50 22h26" opacity=".7"/><path d="M81 31h6v18h-6z" fill="#93a8d0" stroke="none"/><path d="M80 8v42h8V8M80 16h3m-3 8h3m-3 8h3m-3 8h3M83 50l1 7h0l1-7M76 52h16"/><path d="M84 61v2"/><path d="M71 80h26l4 5q1 3-2 3H69q-3 0-2-3z" fill="#dd9bbd" stroke="none"/><path d="M79 66h10m-9 0v8L67 85q-1 3 2 3h30q3 0 2-3L88 74v-8"/><path d="M118 18v64h54" opacity=".7"/><path d="M121 74q14-1 20-6t4-12l1-20q2-8 9-10t15-2"/><path d="M145 82V46" stroke-dasharray="3 4" stroke="#b6873c"/><circle cx="145" cy="46" r="3" fill="#fff"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Kimya" %}</span><strong>{% translate "Titrləmə" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Büretdən titrant damızdırın, indikatorun rəng dəyişməsini tutun və pH əyrisindən qatılığı tapın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="chemistry" data-experiment="equation" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/equation.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="34" cy="52" r="11" fill="#f2c48d"/><circle cx="48" cy="40" r="7" fill="#93a8d0"/><path d="M62 50h10m-5-5v10"/><circle cx="87" cy="50" r="9"/><path d="M104 50h22m-6-6 6 6-6 6"/><path d="M139 66q9-5 15 0t15 0l4 9q1 5-4 5h-30q-5 0-4-5z" fill="#f2c48d" stroke="none"/><path d="M146 26h16m-13 0v16l-14 32q-2 6 4 6h30q6 0 4-6l-14-32V26"/><circle cx="150" cy="58" r="2.5"/><circle cx="158" cy="50" r="2"/><path d="M154 8v8m-10-4 5 5m15-5-5 5" opacity=".7"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Kimya" %}</span><strong>{% translate "Reaksiya konstruktoru" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "İstənilən reaksiyanın tənliyini yazın: əmsallar tarazlanır, molekullar toqquşur, reaksiya gözünüzün önündə baş verir." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>

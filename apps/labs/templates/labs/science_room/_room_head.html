@@ -1,0 +1,18 @@
+{% load i18n %}
+{# Otağın başlığı: dəhlizə qayıt, otağın adı, otaq daxili axtarış, «Yeni tabda aç». Mətnləri room_lobby.js qapının data-atributlarından doldurur. #}
+<header class="sr-roomhead" data-room-head hidden>
+  <div class="sr-roomhead-nav">
+    <button type="button" class="sr-back" data-leave><svg class="sr-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{% translate "Dəhlizə qayıt" context "labs.science_room" %}</span></button>
+    <span class="sr-chip" data-room-number></span>
+    <a class="sr-btn sr-btn-ghost sr-roomhead-tab" data-newtab target="_blank" rel="noopener" href="{% url 'accounts:science_room_page' %}"><svg class="sr-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> {% translate "Yeni tabda aç" context "labs.science_room" %}</a>
+  </div>
+  <div class="sr-heading"><h2 tabindex="-1" data-room-title></h2><p data-room-tagline></p></div>
+  <div class="sr-find">
+    <label class="sr-search">
+      <svg class="sr-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></g></svg>
+      <span class="sr-visually-hidden">{% translate "Bu otaqda axtar" context "labs.science_room" %}</span>
+      <input type="search" data-room-search autocomplete="off" enterkeyhint="search" placeholder="{% translate 'Bu otaqda axtar…' context 'labs.science_room' %}">
+    </label>
+    <span class="sr-count" data-room-count role="status"></span>
+  </div>
+</header>
