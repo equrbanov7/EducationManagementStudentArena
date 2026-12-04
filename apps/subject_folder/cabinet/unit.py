@@ -8,12 +8,13 @@ Sorğu sayı sətir sayından asılı deyil (sayğac subquery-dir, siyahı ``LIS
 
 from __future__ import annotations
 
-from django.db.models import Count, IntegerField, OuterRef, Q, Subquery, Value
+from django.db.models import Count, F, IntegerField, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Coalesce
+from django.utils import timezone
 from django.utils.translation import pgettext
 
 from .. import public
-from ..constants import SECTION_UNIT
+from ..constants import SECTION_UNIT, FolderStatus
 from ..models import FolderMaterial, SubjectFolder
 from ..services import lookups, unit_view
 from ..services.queries import tolerant_q
@@ -23,6 +24,9 @@ _CTX = "subject_folder.ui"
 
 #: Siyahıda göstərilən qovluq tavanı (süzgəc + axtarış daraldır).
 LIST_CAP = 120
+
+#: «Semestr» süzgəcində bütün semestrləri (arxiv daxil) açan dəyər; boş dəyər = yalnız cari (bitməmiş) semestrlər.
+PERIOD_ALL = "all"
 
 
 def unit_panel(context) -> dict:
@@ -39,7 +43,23 @@ def unit_panel(context) -> dict:
 
 
 def _period_label(period) -> str:
-    return getattr(period, "name", "") or pgettext(_CTX, "Semestrsiz")
+    """Semestr adı + tədris ili («Payız · 2026/2027») — adlar illər üzrə təkrarlanır, il olmadan seçilmir."""
+    name = getattr(period, "name", "") or ""
+    if not name:
+        return pgettext(_CTX, "Semestrsiz")
+    year = str(getattr(period, "academic_year", "") or "").strip()
+    return f"{name} · {year}" if year and year not in name else name
+
+
+def _current_q() -> Q:
+    """Cari görünüş (MR-001175, 2026-12-04): aktiv qovluq + semestri bitməyib (və ya semestrsiz).
+
+    Laborant keçmiş illərin «Payız» / «Yaz» qovluqlarını cari olanlardan ayıra bilmirdi; arxiv «Hamısı» seçimindədir.
+    """
+    today = timezone.localdate()
+    return Q(status=FolderStatus.ACTIVE) & (
+        Q(period__isnull=True) | Q(period__end_date__isnull=True) | Q(period__end_date__gte=today)
+    )
 
 
 def _visible_material_count():
@@ -55,15 +75,20 @@ def _visible_material_count():
 
 
 def _list_state(request, organization, user, base, urls) -> dict:
-    period_id = common.uuid_param(request, "period")
+    show_all = common.param(request, "period") == PERIOD_ALL
+    period_id = None if show_all else common.uuid_param(request, "period")
     search = common.param(request, "q", limit=120)
     folders = unit_view.visible_folders(user, organization).select_related("subject", "period", "owner")
-    periods = {
-        pk: name
-        for pk, name in folders.order_by().exclude(period=None).values_list("period_id", "period__name").distinct()
-    }
+    period_rows = (
+        SubjectFolder._meta.get_field("period")
+        .related_model.objects.filter(pk__in=folders.order_by().exclude(period=None).values("period_id"))
+        .order_by(F("start_date").desc(nulls_last=True), "name")
+    )
+    period_options = [{"value": str(period.pk), "label": _period_label(period)} for period in period_rows]
     if period_id is not None:
         folders = folders.filter(period_id=period_id)
+    elif not show_all:
+        folders = folders.filter(_current_q())
     clause = tolerant_q(
         search, ("title", "subject__name", "owner__first_name", "owner__last_name"), compact_fields=("subject__code",)
     )
@@ -83,23 +108,25 @@ def _list_state(request, organization, user, base, urls) -> dict:
         }
         for folder in folders[:LIST_CAP]
     ]
-    everything = [{"value": "", "label": pgettext(_CTX, "Hamısı")}]
+    everything = [
+        {"value": "", "label": pgettext(_CTX, "Cari semestrlər")},
+        {"value": PERIOD_ALL, "label": pgettext(_CTX, "Hamısı (arxiv daxil)")},
+    ]
     return {
         "state": "list",
         "urls": urls,
         "folders": rows,
         "has_more": total > LIST_CAP,
         "list_cap": LIST_CAP,
-        "is_filtered": bool(period_id or search),
+        "is_filtered": bool(period_id or show_all or search),
         "filter_count_label": pgettext(_CTX, "Nəticə: %(count)d qovluq") % {"count": total},
         "filter_fields": [
             {
                 "name": "sf_period",
                 "label": pgettext(_CTX, "Semestr"),
                 "kind": "select",
-                "options": everything
-                + [{"value": str(pk), "label": name} for pk, name in sorted(periods.items(), key=lambda x: x[1])],
-                "value": str(period_id or ""),
+                "options": everything + period_options,
+                "value": PERIOD_ALL if show_all else str(period_id or ""),
             },
             {
                 "name": "sf_q",
@@ -183,4 +210,4 @@ def _material_row(material) -> dict:
     }
 
 
-__all__ = ["LIST_CAP", "unit_panel"]
+__all__ = ["LIST_CAP", "PERIOD_ALL", "unit_panel"]

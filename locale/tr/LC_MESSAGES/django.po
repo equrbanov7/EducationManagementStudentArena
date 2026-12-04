@@ -125356,3 +125356,11 @@ msgstr "Fakültenin yeni binasını sıfırdan kurun: raf ve A/B besleme, VLAN'l
 msgctxt "courses.resource_lab"
 msgid "Laboratoriyada aç"
 msgstr "Laboratuvarda aç"
+
+msgctxt "subject_folder.ui"
+msgid "Cari semestrlər"
+msgstr "Mevcut dönemler"
+
+msgctxt "subject_folder.ui"
+msgid "Hamısı (arxiv daxil)"
+msgstr "Tümü (arşiv dahil)"
