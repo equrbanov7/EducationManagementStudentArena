@@ -1,7 +1,7 @@
 // SERVER — Linux qabığı: host firewall (ufw → cfg.hostFw) və xidmətlərin konfiq yoxlama alətləri (nginx -t,
 // apache2ctl configtest, sshd -t, dhcpd -t, named-checkconf/-checkzone, testparm, exportfs, rndc, mysql -e).
 import * as C from "./svcconf.js";
-import {syncServices, restartUnit, journal, syslog} from "./services.js";
+import {UNITS, syncServices, restartUnit, journal, syslog} from "./services.js";
 import {ipValid, parseCidr} from "./util.js";
 
 const fail = (msg, code = 1) => ({out: [].concat(msg), code});
@@ -99,7 +99,7 @@ function nginx(c, args) {
     if (args[0] === "-s") {
         if (!c.os.units.nginx?.active) return fail('nginx: [error] open() "/run/nginx.pid" failed (2: No such file or directory)');
         if (conf.error) return fail(conf.error);
-        if (args[1] === "reload") { journal(c.lab, c.dev, "nginx", "signal process started: reload"); syncServices(c.lab, c.dev); return []; }
+        if (args[1] === "reload") { journal(c.lab, c.dev, "nginx", "signal process started: reload"); UNITS.nginx.onStart(c.lab, c.dev); syncServices(c.lab, c.dev); return []; }
         if (args[1] === "stop" || args[1] === "quit") { c.os.units.nginx.active = false; syncServices(c.lab, c.dev); return []; }
     }
     return fail("usage: nginx [-t] [-v] [-s reload|stop]");

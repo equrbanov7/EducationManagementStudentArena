@@ -31,7 +31,8 @@ export function buildVlan() {
 export function buildLine() {
     const g = grammar({...COMMON, "transport": "Define transport protocols for line", "login": "Enable password checking",
         "transport input": "Define which protocols to use when connecting to the terminal server",
-        "<protocols>": "ssh | telnet | all | none (space separated)"});
+        "<protocols>": "ssh | telnet | all | none (space separated)", "access-class": "Filter connections based on an IP access list",
+        "<acl>": "IP access list (standard or extended) name or number; sources it denies get 'connection refused'", "in": "Filter incoming connections"});
     const row = c => lineOf(c.cfg, c.st.sel.line);
     g.add("password <pw:line>", "Set a password", (c, a) => { row(c).password = a.pw.replace(/^0\s+/, ""); c.touch(); });
     g.add("no password", "", c => { row(c).password = ""; c.touch(); });
@@ -55,6 +56,22 @@ export function buildLine() {
         c.touch();
     });
     g.add("no transport input", "", c => { row(c).transport = ["telnet"]; c.touch(); });
+    const vtyOnly = c => c.st.sel.line === "vty" || (c.err("Access class filters incoming telnet/ssh sessions; configure it on vty lines"), false);
+    g.add("access-class <acl:word> in", "Filter incoming connections", (c, a) => {
+        if (!vtyOnly(c)) return;
+        if (!c.cfg.acls?.[a.acl]) c.out(`% Warning: access-list ${a.acl} is not defined yet (every source is permitted until it is created)`);
+        row(c).accessClass = String(a.acl);
+        c.touch();
+    });
+    const drop = (c, a) => {
+        if (!vtyOnly(c)) return;
+        const line = row(c);
+        if (a.acl && line.accessClass !== a.acl) { c.err(`Access class ${a.acl} is not applied to this line`); return; }
+        delete line.accessClass;
+        c.touch();
+    };
+    g.add("no access-class <acl:word> in", "Filter incoming connections", drop);
+    g.add("no access-class", "Filter connections based on an IP access list", drop);
     g.add("exec-timeout <minutes:0-35791> [<seconds:0-2147483>]", "Set the EXEC timeout", () => {});
     g.add("[no] logging synchronous", "Synchronized message output", () => {});
     return leave(g);

@@ -87,7 +87,8 @@ function vlanDiagnosis(snap, outIf, target) {
         if (cur !== from && !transits(world.devices[cur])) continue;
         for (const edge of adj.get(cur) || []) {
             if (prev.has(edge.to)) continue;
-            if (cur === from && outIf.l2.t === "port" && edge.out !== outIf.l2.port) continue;
+            if (cur === from && TAGGED.has(outIf.l2.t) && edge.out !== outIf.l2.port) continue;
+            if (edge.to === to && TAGGED.has(target.l2.t) && edge.in !== target.l2.port) continue;   // hədəfin MƏHZ öz portuna gələn yol (məs. BMC ≠ eno1)
             prev.set(edge.to, {dev: cur, out: edge.out, in: edge.in});
             queue.push(edge.to);
         }
@@ -105,9 +106,11 @@ function vlanDiagnosis(snap, outIf, target) {
     return replay(snap, outIf, target, steps);
 }
 
+const TAGGED = new Set(["port", "hv"]);                    // l2 mənbələri: {port, tag} daşıyan fiziki uclar
+
 function replay(snap, outIf, target, steps) {
     const world = snap.world, blocked = stp(snap).blocked;
-    let tag = outIf.l2.t === "port" || outIf.l2.t === "phone" ? outIf.l2.tag ?? null : null;
+    let tag = TAGGED.has(outIf.l2.t) || outIf.l2.t === "phone" ? outIf.l2.tag ?? null : null;
     let vlan = outIf.l2.t === "svi" ? Number(outIf.l2.vlan) : null;
     const name = dev => dev.cfg?.hostname || dev.name;
     for (const step of steps) {
@@ -132,7 +135,7 @@ function replay(snap, outIf, target, steps) {
         if (!out?.l2 || blocked.has(endKey(dev.id, step.out))) return null;
         const e = egressTag(dev, out, vlan);
         if (e === undefined) {
-            const last = step === steps[steps.length - 1], wantTag = target.l2.t === "port" ? target.l2.tag ?? null : null;
+            const last = step === steps[steps.length - 1], wantTag = TAGGED.has(target.l2.t) ? target.l2.tag ?? null : null;
             if (last && wantTag !== null && out.l2.mode !== "trunk") {
                 return {why: "need-trunk", dev: name(dev), port: step.out, vlan, portVlan: out.l2.vlan, want: wantTag, target: target.node.name, if: target.id};
             }
@@ -141,7 +144,7 @@ function replay(snap, outIf, target, steps) {
         tag = e;
     }
     if (target.l2.t === "svi") return {why: "generic"};
-    const want = target.l2.t === "phone" ? phoneVoiceTag(snap, world.devices[target.l2.dev]) : target.l2.t === "port" ? target.l2.tag ?? null : null;
+    const want = target.l2.t === "phone" ? phoneVoiceTag(snap, world.devices[target.l2.dev]) : TAGGED.has(target.l2.t) ? target.l2.tag ?? null : null;
     if (tag !== want) return {why: "end-tag", got: tag, want, dev: target.node.name, if: target.id};
     return {why: "generic"};
 }

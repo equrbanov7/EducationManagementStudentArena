@@ -174,6 +174,7 @@ function lineLines(cfg) {
     const vty = cfg.lines?.vty;
     out.push("line vty 0 4");
     if (vty) {
+        if (vty.accessClass) out.push(` access-class ${vty.accessClass} in`);
         if (vty.password) out.push(` password ${vty.password}`);
         out.push(vty.login === "local" ? " login local" : vty.login === false ? " no login" : " login");
         const transport = vty.transport || ["telnet"];

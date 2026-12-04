@@ -110,10 +110,10 @@ function l4(lab, proto, src, dst, port, opts = {}) {
     const rt = roundtrip(snap, node, {proto, dst: target.ip, dport: Number(port), sport: ephemeralPort(node.id, target.ip, port)}, {srcIf: opts.srcIf});
     return done({...out, ok: rt.ok, reason: rt.reason, hops: rt.hops, replyHops: rt.replyHops, ip: target.ip, phase: rt.phase, at: rt.at || null,
         detail: rt.ok ? `${target.ip}:${port} (${proto}) ilə bağlantı quruldu${rt.service?.name ? ` — «${rt.service.name}» xidməti cavab verir` : ""}.` : rt.detail,
-        service: rt.service ? {...rt.service} : null, target: rt.dstNode ? rt.dstNode.dev.id : null, targetNode: rt.dstNode ? rt.dstNode.id : null});
+        ...(rt.cause ? {cause: rt.cause, acl: rt.acl} : {}), service: rt.service ? {...rt.service} : null, target: rt.dstNode ? rt.dstNode.dev.id : null, targetNode: rt.dstNode ? rt.dstNode.id : null});
 }
 
-/** tcp(lab, src, dst, port) → {ok, reason, detail, hops, ip, service, target} */
+/** tcp(lab, src, dst, port) → {ok, reason, detail, hops, ip, service, target}; xidmətin `acl`-i (access-class) rədd edəndə reason:"service-down", cause:"access-class", acl */
 export const tcp = (lab, src, dst, port, opts) => l4(lab, "tcp", src, dst, port, opts);
 export const udp = (lab, src, dst, port, opts) => l4(lab, "udp", src, dst, port, opts);
 

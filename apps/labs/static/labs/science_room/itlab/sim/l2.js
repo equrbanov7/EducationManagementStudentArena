@@ -96,7 +96,7 @@ function flood(snap, origin) {
             hit(portKey(nic.vm.id, nic.port.id, null), cons(path, {dev: host.id, in: source, out: `vm:${nic.vm.id}`, vlan: vlan || null, virtual: label}));
         }
         if (!fromVm) return;
-        if (!vlan) for (const up of vs.uplinks || []) hit(portKey(host.id, up, null), path);
+        for (const up of vs.uplinks || []) hit(portKey(host.id, up, vlan || null), path);   // hostun öz (idarəetmə) interfeysi: eyni VLAN-dadırsa
         const active = (vs.uplinks || []).find(up => l1Peer(snap, host.id, up));
         if (active) tx(host, active, vlan || null, cons(path, {dev: host.id, in: source, out: active, vlan: vlan || null, virtual: label}));
     }
@@ -156,8 +156,9 @@ function flood(snap, origin) {
         if (host && vs) hvInject(host, vs, Number(o.vlan) || 0, dev.id, null, null);
     } else if (o.t === "hv") {
         const vs = vswitchOfUplink(dev, o.port);
-        if (vs) hvInject(dev, vs, 0, null, o.port, null);
-        tx(dev, o.port, null, null);
+        const tag = Number(o.tag) || null;                     // idarəetmə interfeysi VLAN teqlidirsə, kadr uplinkdən teqli çıxır
+        if (vs) hvInject(dev, vs, tag || 0, null, o.port, null);
+        tx(dev, o.port, tag, null);
     } else if (o.t === "wifi") {
         const ap = world.devices[o.ap];
         if (ap) apInject(ap, o.tag ?? null, dev.id, null);

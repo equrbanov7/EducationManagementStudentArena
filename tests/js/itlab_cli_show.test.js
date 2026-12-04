@@ -44,6 +44,8 @@ const FW_SETUP = ["enable", "conf t", "zone security LAN", "zone security WAN", 
     "zone-member security WAN", "ip nat outside", "no shutdown", "interface gi0/1", "ip address 192.168.1.1 255.255.255.0",
     "zone-member security LAN", "ip nat inside", "no shutdown", "exit", "policy from LAN to WAN permit ip any any",
     "policy from WAN to LAN permit tcp any 192.168.1.10 443 log", "policy from WAN to LAN deny ip any any",
+    "policy from LAN to self permit tcp 192.168.1.0/24 any 22,443", "policy from WAN to self deny ip any any log",
+    "ip access-list standard MGMT", "permit 192.168.1.0 0.0.0.255", "exit", "line vty 0 4", "password vty-pass", "access-class MGMT in", "exit",
     "ip nat inside source list any interface gi0/0 overload", "no ip routing", "ip routing", "end"];
 
 test("show running-config round-trip: applying the generated config to a fresh device gives the same cfg", async () => {

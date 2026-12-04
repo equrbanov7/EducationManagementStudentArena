@@ -43,8 +43,24 @@ SCIENCE_EXPERIMENTS = (
     "heating",
     "equation",
     "grapher",
-    # İT otağı, 2026-12-04: ssenarilər — hər yeni ssenarinin id-si bura və _cards_it.html-ə əlavə olunur
+    # İT laboratoriyası, 2026-12-04: ssenarilər — kurs sırası ilə
+    "it_rack",
+    "it_cabling",
     "it_lan",
+    "it_vlan",
+    "it_routing",
+    "it_dhcp_dns",
+    "it_internet",
+    "it_firewall",
+    "it_server_install",
+    "it_linux_services",
+    "it_virtualization",
+    "it_pbx",
+    "it_wifi",
+    "it_tshoot_l1",
+    "it_tshoot_net",
+    "it_tshoot_server",
+    "it_campus",
     "it_sandbox",
 )
 

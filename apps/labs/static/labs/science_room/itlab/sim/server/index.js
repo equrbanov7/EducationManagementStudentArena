@@ -26,7 +26,7 @@ import {vm, vswitch, bootVhost, haltVms, destroyVms, stats, setMgmt, compatError
 import {screen, activeTui} from "./screens.js";
 import {createShell} from "./shell.js";
 import {bmc, tick as bmcTick} from "./bmc.js";
-import {syncServices} from "./services.js";
+import {syncServices, refreshPages} from "./services.js";
 import {registerChecks} from "./checks.js";
 import {fault} from "./faults.js";
 import {fastForward, provision, install as scriptInstall, biosSet} from "./script.js";
@@ -191,6 +191,7 @@ export function install(lab) {
                 const up = B.machineUp(lab, dev);
                 if ((!up && dev.os.state !== "off") || (up && dev.os.state === "off")) B.advance(lab, dev, 0);
                 else if (dev.kind === "server" && dev.hw.bmc) syncServices(lab, dev);
+                refreshPages(lab, dev);                                 // fayl qabıqdan kənar dəyişibsə də, veb-server diskdəkini verir
             }
         } finally { busy = false; }
     });

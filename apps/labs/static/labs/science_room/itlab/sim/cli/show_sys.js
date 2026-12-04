@@ -3,7 +3,7 @@ import {dataPorts, longName} from "./ifnames.js";
 import {tracker} from "./logs.js";
 import {configLines, liveView, NOS_VERSION, snapView, withHeader} from "./show_run.js";
 import {hasStartup} from "./state.js";
-import {macDots, serialFor, uptimeText} from "./util.js";
+import {lpad, macDots, pad, serialFor, uptimeText} from "./util.js";
 
 const uptime = c => c.lab.world.clock - (c.dev.nv?.bootAt || 0);
 
@@ -84,6 +84,19 @@ export function showStartup(c) {
 export function showUsers(c) {
     return ["    Line       User       Host(s)              Idle       Location",
         `*  0 ${c.st.vty ? "vty 0" : "con 0"}                idle                 00:00:00`];
+}
+
+/** «show line»: AccI — vty-yə bağlanmış giriş ACL-i (access-class … in). */
+export function showLine(c) {
+    const acl = c.cfg.lines?.vty?.accessClass || "-";
+    const row = (mark, tty, typ, accI) => `${mark}${lpad(tty, 5)} ${pad(typ, 8)}${pad("", 9)}${pad("-", 5)}${pad("-", 7)}${pad("-", 5)}${pad("-", 5)}${pad(accI, Math.max(8, String(accI).length + 1))}${lpad(0, 5)}${lpad(0, 8)}${lpad("0/0", 9)}${lpad("-", 6)}`;
+    const out = ["   Tty Typ     Tx/Rx    A    Modem  Roty AccO AccI     Uses   Noise Overruns   Int",
+        row(c.st.vty ? " " : "*", 0, "CTY", "-")];
+    for (let i = 0; i < 5; i++) out.push(row(c.st.vty && i === 0 ? "*" : " ", i + 1, "VTY", acl));
+    const vty = c.cfg.lines?.vty;
+    const transport = vty?.transport || ["telnet"];
+    out.push("", `Line vty 0 4: transport input ${transport.length ? transport.join(" ") : "none"}, access-class in: ${acl === "-" ? "not set (any source may connect)" : acl}`);
+    return out;
 }
 
 export function showFlash() {

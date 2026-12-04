@@ -304,6 +304,70 @@ test("management plane: enable secret, banner, users, line vty → ssh/telnet se
     assert.equal(dev.cfg.banner, "Birinci setir\nIkinci setir ");
 });
 
+test("line vty access-class: stored on the line, mirrored to the ssh/telnet services, shown in running-config and show line", async () => {
+    const lab = await world();
+    const out = run(lab, "sw1", ["enable", "conf t", "ip access-list standard MGMT", "permit 192.168.10.0 0.0.0.255", "exit",
+        "line vty 0 4", "password vty-pass", "login", "transport input ssh telnet", "access-class NOPE in", "access-class MGMT in", "end"]);
+    const dev = lab.dev("sw1");
+    assert.match(out, /% Warning: access-list NOPE is not defined yet/);
+    assert.equal(dev.cfg.lines.vty.accessClass, "MGMT");
+    assert.deepEqual(dev.services.map(x => [x.name, x.up, x.acl]), [["telnet", true, "MGMT"], ["ssh", true, "MGMT"]]);
+    assert.match(run(lab, "sw1", "show running-config"), /\nip access-list standard MGMT\n permit 192\.168\.10\.0 0\.0\.0\.255\n[\s\S]*\nline vty 0 4\n access-class MGMT in\n password vty-pass\n login\n transport input ssh telnet\n/);
+    const line = run(lab, "sw1", "show line");
+    assert.match(line, /Tty Typ\s+Tx\/Rx\s+A\s+Modem\s+Roty AccO AccI\s+Uses/);
+    assert.match(line, /\n\*\s+0 CTY\s+-\s+-\s+-\s+-\s+-\s+0/);
+    assert.match(line, /\n\s+1 VTY\s+-\s+-\s+-\s+-\s+MGMT\s+0/);
+    assert.match(line, /Line vty 0 4: transport input ssh telnet, access-class in: MGMT/);
+    assert.match(run(lab, "sw1", "show access-lists"), /Standard IP access list MGMT/);
+    // konsol xəttində və səhv adla «no» rədd olunur; düzgün «no» həm xətdən, həm xidmətlərdən silir
+    const bad = run(lab, "sw1", ["conf t", "line con 0", "access-class MGMT in", "line vty 0 4", "no access-class OTHER in", "end"]);
+    assert.match(bad, /configure it on vty lines/);
+    assert.match(bad, /Access class OTHER is not applied to this line/);
+    assert.equal(dev.cfg.lines.vty.accessClass, "MGMT");
+    assert.equal(dev.cfg.lines.con?.accessClass, undefined);
+    lab.run("sw1", ["conf t", "line vty 0 4", "no access-class MGMT in", "end"]);
+    assert.equal("accessClass" in dev.cfg.lines.vty, false);
+    assert.deepEqual(dev.services.map(x => "acl" in x), [false, false]);
+    assert.match(run(lab, "sw1", "show line"), /access-class in: not set \(any source may connect\)/);
+    lab.run("sw1", ["conf t", "line vty 0 4", "access-class 10 in", "no access-class", "end"]);
+    assert.equal("accessClass" in dev.cfg.lines.vty, false);
+    // kömək və interfeysə bağlama: L2 kommutatorda ACL yalnız idarəetmə üçündür
+    const s = lab.cli("sw1");
+    s.exec("conf t");
+    s.exec("line vty 0 4");
+    assert.match(s.help("access-class ").join("\n"), /WORD\s+IP access list \(standard or extended\)/);
+    s.exec("interface gi0/1");
+    assert.match(s.exec("ip access-group MGMT in").lines.join("\n"), /% Invalid input detected/);
+});
+
+test("firewall policy to self: grammar, reserved zone names, running-config, show policy and '?' help", async () => {
+    const lab = await world();
+    const out = run(lab, "fw", ["enable", "conf t", "zone security self", "zone security any", "zone security LAN", "zone security WAN", "exit",
+        "policy from LAN to self permit tcp 192.168.1.0/24 any 22,443",
+        "policy from WAN to self deny ip any any log",
+        "policy from any to self permit icmp any any",
+        "policy from self to WAN permit ip any any",
+        "policy from MARS to self permit ip any any"]);
+    const fw = lab.dev("fw").cfg;
+    assert.match(out, /'self' is a reserved zone name/);
+    assert.match(out, /'any' is a reserved zone name/);
+    assert.match(out, /'self' is valid only as the destination zone/);
+    assert.match(out, /Zone MARS does not exist/);
+    assert.deepEqual(Object.keys(fw.zones), ["LAN", "WAN"]);
+    assert.deepEqual(fw.policies, [
+        {from: "LAN", to: "self", action: "permit", proto: "tcp", src: "192.168.1.0/24", dst: "any", port: "22,443"},
+        {from: "WAN", to: "self", action: "deny", proto: "ip", src: "any", dst: "any", port: "any", log: true},
+        {from: "any", to: "self", action: "permit", proto: "icmp", src: "any", dst: "any", port: "any"}]);
+    assert.match(run(lab, "fw", "do show running-config"), /\npolicy from LAN to self permit tcp 192\.168\.1\.0\/24 any 22,443\npolicy from WAN to self deny ip any any log\npolicy from any to self permit icmp any any\n/);
+    const table = run(lab, "fw", "do show policy");
+    assert.match(table, /20\s+WAN\s+self\s+deny\s+ip\s+any\s+any\s+any log/);
+    assert.match(table, /Traffic to the firewall itself \(To = self\) is permitted by default/);
+    const s = lab.cli("fw");
+    assert.match(s.help("policy from WAN to ").join("\n"), /WORD\s+Destination zone name, any, or self = traffic addressed to the firewall itself .*permitted by default/);
+    lab.run("fw", ["no policy from WAN to self deny ip any any"]);
+    assert.equal(fw.policies.length, 2);
+});
+
 test("sub-mode commands fall through to global config (interface → vlan → interface)", async () => {
     const lab = await world();
     const s = lab.cli("sw1");

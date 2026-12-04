@@ -125153,3 +125153,279 @@ msgstr "ən aşağı"
 msgctxt "surveys.respond"
 msgid "ən yüksək"
 msgstr "ən yüksək"
+
+msgctxt "labs.science_room"
+msgid "İT"
+msgstr "İT"
+
+msgctxt "labs.science_room"
+msgid "İlk ofis şəbəkəsi"
+msgstr "İlk ofis şəbəkəsi"
+
+msgctxt "labs.science_room"
+msgid "Kommutatoru rack-ə quraşdırın, kompüterləri kabellə qoşun, IP ünvan verin və ping ilə yoxlayın."
+msgstr "Kommutatoru rack-ə quraşdırın, kompüterləri kabellə qoşun, IP ünvan verin və ping ilə yoxlayın."
+
+msgctxt "labs.science_room"
+msgid "Sərbəst rejim"
+msgstr "Sərbəst rejim"
+
+msgctxt "labs.science_room"
+msgid "Bütün avadanlıq sərbəstdir: öz şəbəkənizi və server otağınızı istədiyiniz kimi qurun."
+msgstr "Bütün avadanlıq sərbəstdir: öz şəbəkənizi və server otağınızı istədiyiniz kimi qurun."
+
+msgctxt "labs.science_room"
+msgid "Dəhlizə qayıt"
+msgstr "Dəhlizə qayıt"
+
+msgctxt "labs.science_room"
+msgid "Yeni tabda aç"
+msgstr "Yeni tabda aç"
+
+msgctxt "labs.science_room"
+msgid "Bu otaqda axtar"
+msgstr "Bu otaqda axtar"
+
+msgctxt "labs.science_room"
+msgid "Bu otaqda axtar…"
+msgstr "Bu otaqda axtar…"
+
+msgctxt "labs.science_room"
+msgid "Təcrübəni yeni tabda, geniş pəncərədə aç"
+msgstr "Təcrübəni yeni tabda, geniş pəncərədə aç"
+
+msgctxt "labs.science_room"
+msgid "Otaq {n}"
+msgstr "Otaq {n}"
+
+msgctxt "labs.science_room"
+msgid "Dəhlizə qayıtdınız"
+msgstr "Dəhlizə qayıtdınız"
+
+msgctxt "labs.science_room"
+msgid "Başqa söz yazın və ya axtarışı təmizləyin."
+msgstr "Başqa söz yazın və ya axtarışı təmizləyin."
+
+msgctxt "labs.science_room"
+msgid "Laboratoriyalar"
+msgstr "Laboratoriyalar"
+
+msgctxt "labs.science_room"
+msgid "Qapını seçin və otağa daxil olun: hər otağın öz təcrübələri, avadanlığı və tapşırıqları var."
+msgstr "Qapını seçin və otağa daxil olun: hər otağın öz təcrübələri, avadanlığı və tapşırıqları var."
+
+msgctxt "labs.science_room"
+msgid "Laboratoriya otaqları"
+msgstr "Laboratoriya otaqları"
+
+msgctxt "labs.science_room"
+msgid "Fizika laboratoriyası"
+msgstr "Fizika laboratoriyası"
+
+msgctxt "labs.science_room"
+msgid "Mexanika, elektrik, optika və istilik təcrübələri"
+msgstr "Mexanika, elektrik, optika və istilik təcrübələri"
+
+msgctxt "labs.science_room"
+msgid "Fizika laboratoriyasına daxil oldunuz"
+msgstr "Fizika laboratoriyasına daxil oldunuz"
+
+msgctxt "labs.science_room"
+msgid "Kimya laboratoriyası"
+msgstr "Kimya laboratoriyası"
+
+msgctxt "labs.science_room"
+msgid "Məhlullar, reaksiyalar, titrləmə və qazlar"
+msgstr "Məhlullar, reaksiyalar, titrləmə və qazlar"
+
+msgctxt "labs.science_room"
+msgid "Kimya laboratoriyasına daxil oldunuz"
+msgstr "Kimya laboratoriyasına daxil oldunuz"
+
+msgctxt "labs.science_room"
+msgid "Riyaziyyat laboratoriyası"
+msgstr "Riyaziyyat laboratoriyası"
+
+msgctxt "labs.science_room"
+msgid "Funksiyalar, qrafiklər, ehtimal və triqonometriya"
+msgstr "Funksiyalar, qrafiklər, ehtimal və triqonometriya"
+
+msgctxt "labs.science_room"
+msgid "Riyaziyyat laboratoriyasına daxil oldunuz"
+msgstr "Riyaziyyat laboratoriyasına daxil oldunuz"
+
+msgctxt "labs.science_room"
+msgid "Biologiya laboratoriyası"
+msgstr "Biologiya laboratoriyası"
+
+msgctxt "labs.science_room"
+msgid "Fotosintez, transpirasiya və populyasiyalar"
+msgstr "Fotosintez, transpirasiya və populyasiyalar"
+
+msgctxt "labs.science_room"
+msgid "Biologiya laboratoriyasına daxil oldunuz"
+msgstr "Biologiya laboratoriyasına daxil oldunuz"
+
+msgctxt "labs.science_room"
+msgid "Yer və kosmos laboratoriyası"
+msgstr "Yer və kosmos laboratoriyası"
+
+msgctxt "labs.science_room"
+msgid "Ayın fazaları, fəsillər və planet orbitləri"
+msgstr "Ayın fazaları, fəsillər və planet orbitləri"
+
+msgctxt "labs.science_room"
+msgid "Yer və kosmos laboratoriyasına daxil oldunuz"
+msgstr "Yer və kosmos laboratoriyasına daxil oldunuz"
+
+msgctxt "labs.science_room"
+msgid "İT laboratoriyası"
+msgstr "İT laboratoriyası"
+
+msgctxt "labs.science_room"
+msgid "Server otağı, şəbəkə, kabellər, ƏS quraşdırılması"
+msgstr "Server otağı, şəbəkə, kabellər, ƏS quraşdırılması"
+
+msgctxt "labs.science_room"
+msgid "İT laboratoriyasına daxil oldunuz"
+msgstr "İT laboratoriyasına daxil oldunuz"
+
+msgctxt "labs.science_room"
+msgid "Giriş icazəsi verildi"
+msgstr "Giriş icazəsi verildi"
+
+msgctxt "labs.science_room"
+msgid "Kabinetə qayıt"
+msgstr "Kabinetə qayıt"
+
+msgctxt "labs.science_room"
+msgid "VLAN və VLAN-lararası marşrutlaşdırma"
+msgstr "VLAN və VLAN-lararası marşrutlaşdırma"
+
+msgctxt "labs.science_room"
+msgid "Şəbəkəni VLAN-lara bölün, mərtəbələri trunk ilə birləşdirin, VLAN-ları marşrutlaşdırın və qonaqları ACL ilə ayırın."
+msgstr "Şəbəkəni VLAN-lara bölün, mərtəbələri trunk ilə birləşdirin, VLAN-ları marşrutlaşdırın və qonaqları ACL ilə ayırın."
+
+msgctxt "labs.science_room"
+msgid "Statik marşrutlaşdırma: baş ofis və filiallar"
+msgstr "Statik marşrutlaşdırma: baş ofis və filiallar"
+
+msgctxt "labs.science_room"
+msgid "Baş ofisi iki filialla /30 xətlərlə birləşdirin, statik və default marşrutları yazın — qayıdış yolunu unutmayın."
+msgstr "Baş ofisi iki filialla /30 xətlərlə birləşdirin, statik və default marşrutları yazın — qayıdış yolunu unutmayın."
+
+msgctxt "labs.science_room"
+msgid "DHCP və DNS xidmətləri"
+msgstr "DHCP və DNS xidmətləri"
+
+msgctxt "labs.science_room"
+msgid "Hər VLAN üçün DHCP hovuzu və relay qurun, serverdə DNS zonası yazın — daxili portal adla açılsın."
+msgstr "Hər VLAN üçün DHCP hovuzu və relay qurun, serverdə DNS zonası yazın — daxili portal adla açılsın."
+
+msgctxt "labs.science_room"
+msgid "İnternetə çıxış: NAT/PAT və port yönləndirmə"
+msgstr "İnternetə çıxış: NAT/PAT və port yönləndirmə"
+
+msgctxt "labs.science_room"
+msgid "Ofisi provayderə qoşun: ictimai ünvan, default route, PAT və yalnız veb port üçün yönləndirmə."
+msgstr "Ofisi provayderə qoşun: ictimai ünvan, default route, PAT və yalnız veb port üçün yönləndirmə."
+
+msgctxt "labs.science_room"
+msgid "Firewall: zonalar və DMZ"
+msgstr "Firewall: zonalar və DMZ"
+
+msgctxt "labs.science_room"
+msgid "Şəbəkə ekranında INSIDE, DMZ və OUTSIDE zonalarını qurun, saytı internetə yalnız 80/443 ilə açın və DMZ-ni daxili şəbəkədən ayırın."
+msgstr "Şəbəkə ekranında INSIDE, DMZ və OUTSIDE zonalarını qurun, saytı internetə yalnız 80/443 ilə açın və DMZ-ni daxili şəbəkədən ayırın."
+
+msgctxt "labs.science_room"
+msgid "Simsiz şəbəkə: işçi və qonaq SSID-ləri"
+msgstr "Simsiz şəbəkə: işçi və qonaq SSID-ləri"
+
+msgctxt "labs.science_room"
+msgid "İki Wi-Fi nöqtəsində işçi və qonaq şəbəkələrini ayrı VLAN-larda qurun: qonaqlar yalnız internetə çıxsın və bir-birini görməsin."
+msgstr "İki Wi-Fi nöqtəsində işçi və qonaq şəbəkələrini ayrı VLAN-larda qurun: qonaqlar yalnız internetə çıxsın və bir-birini görməsin."
+
+msgctxt "labs.science_room"
+msgid "IP-ATS və IP telefoniya"
+msgstr "IP-ATS və IP telefoniya"
+
+msgctxt "labs.science_room"
+msgid "Klinikada IP telefoniyanı işə salın: səs VLAN-ı, avtomatik sazlama, daxili nömrələr, zəng qrupu və 9 ilə şəhərə çıxış."
+msgstr "Klinikada IP telefoniyanı işə salın: səs VLAN-ı, avtomatik sazlama, daxili nömrələr, zəng qrupu və 9 ilə şəhərə çıxış."
+
+msgctxt "labs.science_room"
+msgid "Nasazlıq biletləri: şəbəkə"
+msgstr "Nasazlıq biletləri: şəbəkə"
+
+msgctxt "labs.science_room"
+msgid "Filialda bazar ertəsi səhəri gələn altı bileti bağlayın: əlaməti yoxlayın, kök səbəbi tapın və yalnız onu düzəldin."
+msgstr "Filialda bazar ertəsi səhəri gələn altı bileti bağlayın: əlaməti yoxlayın, kök səbəbi tapın və yalnız onu düzəldin."
+
+msgctxt "labs.science_room"
+msgid "Server otağı: rack montajı və enerji"
+msgstr "Server otağı: rack montajı və enerji"
+
+msgctxt "labs.science_room"
+msgid "Boş rəfə UPS, PDU, kommutator və serverləri quraşdırın, qidanı A/B xətləri üzrə ehtiyatlı qurun və elektrik kəsilməsinə hazır olun."
+msgstr "Boş rəfə UPS, PDU, kommutator və serverləri quraşdırın, qidanı A/B xətləri üzrə ehtiyatlı qurun və elektrik kəsilməsinə hazır olun."
+
+msgctxt "labs.science_room"
+msgid "Kabellər, portlar və transiverlər"
+msgstr "Kabellər, portlar və transiverlər"
+
+msgctxt "labs.science_room"
+msgid "Binaları məsafəyə uyğun optika ilə birləşdirin, serveri DAC ilə qoşun, ofisi patch panel üzərindən kabelləyin və kommutatoru konsoldan sazlayın."
+msgstr "Binaları məsafəyə uyğun optika ilə birləşdirin, serveri DAC ilə qoşun, ofisi patch panel üzərindən kabelləyin və kommutatoru konsoldan sazlayın."
+
+msgctxt "labs.science_room"
+msgid "Nasazlıq biletləri: fiziki qat"
+msgstr "Nasazlıq biletləri: fiziki qat"
+
+msgctxt "labs.science_room"
+msgid "Altı bilet: kəsik kabel, səhv transiver, sıradan çıxmış qida bloku, düşmüş avtomat, isinən rəf və boş birləşdirici — LED-lər və show əmrləri ilə səbəbi tapın."
+msgstr "Altı bilet: kəsik kabel, səhv transiver, sıradan çıxmış qida bloku, düşmüş avtomat, isinən rəf və boş birləşdirici — LED-lər və show əmrləri ilə səbəbi tapın."
+
+msgctxt "labs.science_room"
+msgid "Server: BMC, RAID və əməliyyat sistemi"
+msgstr "Server: BMC, RAID və əməliyyat sistemi"
+
+msgctxt "labs.science_room"
+msgid "Yeni serveri rəfə quraşdırın, BMC-ni idarəetmə şəbəkəsinə çıxarın, RAID 1 və hot spare yaradın, Linux-u virtual media ilə qurun və SSH ilə daxil olun."
+msgstr "Yeni serveri rəfə quraşdırın, BMC-ni idarəetmə şəbəkəsinə çıxarın, RAID 1 və hot spare yaradın, Linux-u virtual media ilə qurun və SSH ilə daxil olun."
+
+msgctxt "labs.science_room"
+msgid "Linux serverdə xidmətlər: veb və firewall"
+msgstr "Linux serverdə xidmətlər: veb və firewall"
+
+msgctxt "labs.science_room"
+msgid "Serverin şəbəkəsini qalıcı düzəldin, nginx ilə daxili portalı dərc edin, ufw ilə SSH-ı yalnız IT şəbəkəsinə açın və həmkarınıza sudo hesabı verin."
+msgstr "Serverin şəbəkəsini qalıcı düzəldin, nginx ilə daxili portalı dərc edin, ufw ilə SSH-ı yalnız IT şəbəkəsinə açın və həmkarınıza sudo hesabı verin."
+
+msgctxt "labs.science_room"
+msgid "Virtuallaşdırma: hipervizor və virtual maşınlar"
+msgstr "Virtuallaşdırma: hipervizor və virtual maşınlar"
+
+msgctxt "labs.science_room"
+msgid "BIOS-da virtuallaşdırmanı açın, hipervizoru quraşdırın, VLAN-lar üçün port qrupları yaradın, resurs limitləri daxilində iki VM qaldırın və yeniləmədən əvvəl snapshot alın."
+msgstr "BIOS-da virtuallaşdırmanı açın, hipervizoru quraşdırın, VLAN-lar üçün port qrupları yaradın, resurs limitləri daxilində iki VM qaldırın və yeniləmədən əvvəl snapshot alın."
+
+msgctxt "labs.science_room"
+msgid "Nasazlıq biletləri: server"
+msgstr "Nasazlıq biletləri: server"
+
+msgctxt "labs.science_room"
+msgid "Elektrik işlərindən sonra gələn altı server biletini bağlayın: jurnal, disk, BMC və konsolla kök səbəbi tapın və yalnız onu düzəldin."
+msgstr "Elektrik işlərindən sonra gələn altı server biletini bağlayın: jurnal, disk, BMC və konsolla kök səbəbi tapın və yalnız onu düzəldin."
+
+msgctxt "labs.science_room"
+msgid "Yekun layihə: kampus şəbəkəsi və server otağı"
+msgstr "Yekun layihə: kampus şəbəkəsi və server otağı"
+
+msgctxt "labs.science_room"
+msgid "Fakültənin yeni binasını sıfırdan qurun: rəf və A/B qida, VLAN-lar, Linux serverdə portal və DNS, firewall ilə internet, tələbə Wi-Fi-ı, IP telefoniya və konfiqlərin təhvili."
+msgstr "Fakültənin yeni binasını sıfırdan qurun: rəf və A/B qida, VLAN-lar, Linux serverdə portal və DNS, firewall ilə internet, tələbə Wi-Fi-ı, IP telefoniya və konfiqlərin təhvili."
+
+msgctxt "courses.resource_lab"
+msgid "Laboratoriyada aç"
+msgstr "Laboratoriyada aç"

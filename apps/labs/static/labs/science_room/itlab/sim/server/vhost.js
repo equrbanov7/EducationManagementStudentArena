@@ -54,6 +54,7 @@ export function applyMgmt(lab, dev) {
         dev.cfg.dns = [...(m.dns || [])];
     }
     if (m.vlan) port.l3.vlan = m.vlan; else delete port.l3.vlan;
+    for (const vs of dev.cfg.vswitches || []) for (const g of vs.groups || []) if (g.name === "Management Network") g.vlan = m.vlan || 0;
 }
 
 /** → null | səhv mətni */

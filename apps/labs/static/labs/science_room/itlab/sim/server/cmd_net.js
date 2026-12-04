@@ -3,7 +3,7 @@
 // «şəbəkə əlçatmazdır» səhvləri verir.
 import {parseArgs} from "./cmd_files.js";
 import {applyNetplan, netplanFiles, parseNetplan} from "./netcfg.js";
-import {listeners, syncServices, syslog} from "./services.js";
+import {listeners, syncServices, syslog, refreshPages} from "./services.js";
 import {sshdConf} from "./svcconf.js";
 import {clockSkew} from "./runtime.js";
 import {nics, ipValid, parseCidr, network, broadcast, sameSubnet, findByIp, isHostDev, prefixToMask} from "./util.js";
@@ -262,6 +262,7 @@ function parseUrl(text) {
 }
 
 function fetchPage(c, url) {
+    refreshPages(c.lab, c.dev);                                         // `echo … > index.html && curl localhost` — eyni sətirdə də təzə məzmun
     const u = parseUrl(url);
     if (!u) return {err: `curl: (3) URL rejected: Malformed input to a URL function`, code: 3};
     const res = lookup(c, u.host);

@@ -23,7 +23,8 @@ export function capsOf(dev) {
         routes: kind !== "switch",              // ip route / ip routing
         nat: kind === "router" || kind === "firewall",
         dhcp: kind !== "switch",
-        acl: kind !== "switch",
+        acl: kind !== "switch",                 // ip access-group (interfeysə bağlama)
+        aclDef: true,                           // ACL tərifi hər cihazda (L2 kommutatorda «line vty» → access-class üçün)
     };
 }
 
@@ -137,11 +138,13 @@ export function syncDhcp(dev) {
     if (dhcp.enabled === undefined) dhcp.enabled = true;
 }
 
-function setService(dev, name, port, up) {
+function setService(dev, name, port, up, acl) {
     dev.services ||= [];
-    const row = dev.services.find(s => s.name === name);
+    let row = dev.services.find(s => s.name === name);
     if (row) row.up = up;
-    else dev.services.push({name, proto: "tcp", port, up});
+    else dev.services.push(row = {name, proto: "tcp", port, up});
+    if (acl) row.acl = acl;                       // «access-class <acl> in» — NET `roundtrip` mənbəni bu ACL ilə yoxlayır
+    else delete row.acl;
 }
 
 /**
@@ -153,8 +156,8 @@ export function syncServices(dev) {
     if (!vty) return;
     const transport = vty.transport || ["telnet"];
     const canLogin = vty.login === "local" ? (dev.cfg.users || []).length > 0 : !!vty.password;
-    setService(dev, "telnet", 23, transport.includes("telnet") && canLogin);
-    setService(dev, "ssh", 22, transport.includes("ssh") && canLogin);
+    setService(dev, "telnet", 23, transport.includes("telnet") && canLogin, vty.accessClass);
+    setService(dev, "ssh", 22, transport.includes("ssh") && canLogin, vty.accessClass);
 }
 
 export function syncDerived(dev) {

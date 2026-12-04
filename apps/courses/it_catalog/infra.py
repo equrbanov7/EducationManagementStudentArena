@@ -15,11 +15,23 @@ LAB = "Laboratoriya otağında İT qapısından «{name}» ssenarisini açın v�
 
 #: Əlavə məşq ssenariləri (son mövzuda): Wi-Fi, problem həlli (L1 / şəbəkə / server) və yekun «kampus» layihəsi.
 EXTRA_LABS = [
-    ("it_wifi", "Wi-Fi şəbəkəsi", "SSID, WPA2 və VLAN ilə simsiz şəbəkə qurun."),
-    ("it_tshoot_l1", "Problem həlli: fiziki qat", "Kabel, port, enerji və LED əlamətləri ilə nasazlığı tapın."),
-    ("it_tshoot_net", "Problem həlli: şəbəkə", "ping, traceroute və show əmrləri ilə şəbəkə nasazlığını aşkarlayın."),
-    ("it_tshoot_server", "Problem həlli: server", "Açılmayan və ya əlçatmaz serveri BMC və loglarla diaqnoz edin."),
-    ("it_campus", "Yekun layihə: kampus şəbəkəsi", "Bütün bacarıqları birləşdirib kiçik kampus infrastrukturu qurun."),
+    ("it_wifi", "Simsiz şəbəkə: işçi və qonaq SSID-ləri", "SSID, WPA2 və VLAN ilə simsiz şəbəkə qurun."),
+    ("it_tshoot_l1", "Nasazlıq biletləri: fiziki qat", "Kabel, port, enerji və LED əlamətləri ilə nasazlığı tapın."),
+    (
+        "it_tshoot_net",
+        "Nasazlıq biletləri: şəbəkə",
+        "ping, traceroute və show əmrləri ilə şəbəkə nasazlığını aşkarlayın.",
+    ),
+    (
+        "it_tshoot_server",
+        "Nasazlıq biletləri: server",
+        "Açılmayan və ya əlçatmaz serveri BMC və loglarla diaqnoz edin.",
+    ),
+    (
+        "it_campus",
+        "Yekun layihə: kampus şəbəkəsi və server otağı",
+        "Bütün bacarıqları birləşdirib kiçik kampus infrastrukturu qurun.",
+    ),
 ]
 
 COURSE = {
@@ -57,7 +69,9 @@ COURSE = {
                 ("19-inch rack", WIKI + "19-inch_rack", "U ölçüsü və rack standartı."),
                 ("Power distribution unit (PDU)", WIKI + "Power_distribution_unit", "PDU növləri."),
             ],
-            "labs": [("it_rack", "Server otağı və rack", "Rack montajı, A/B enerji və soyutma praktikası.")],
+            "labs": [
+                ("it_rack", "Server otağı: rack montajı və enerji", "Rack montajı, A/B enerji və soyutma praktikası.")
+            ],
         },
         {
             "title": "2. Kabellər, portlar və transiverlər (Cat6, fiber MM/SM, SFP, konsol, patch panel)",
@@ -100,7 +114,7 @@ COURSE = {
                 ("Subnetwork (alt şəbəkə)", WIKI + "Subnetwork", "Prefiks və maska hesabı."),
                 ("RFC 1918: xüsusi ünvan blokları", RFC + "rfc1918", "10/8, 172.16/12, 192.168/16."),
             ],
-            "labs": [("it_lan", "İlk LAN", "Kommutator, IP ünvanlama və ping.")],
+            "labs": [("it_lan", "İlk ofis şəbəkəsi", "Kommutator, IP ünvanlama və ping.")],
         },
         {
             "title": "4. VLAN, trunk və VLAN-lararası marşrutlaşdırma",
@@ -118,7 +132,7 @@ COURSE = {
                 ("Inter-VLAN Routing (Router on a Stick)", YT + "3II2RwiXImg", "Jeremy's IT Lab."),
             ],
             "links": [("IEEE 802.1Q", WIKI + "IEEE_802.1Q", "VLAN teqi və trunk.")],
-            "labs": [("it_vlan", "VLAN, trunk və VLAN-lararası marşrutlaşdırma", "VLAN, trunk və inter-VLAN routing.")],
+            "labs": [("it_vlan", "VLAN və VLAN-lararası marşrutlaşdırma", "VLAN, trunk və inter-VLAN routing.")],
         },
         {
             "title": "5. Statik marşrutlaşdırma və filiallar",
@@ -139,7 +153,9 @@ COURSE = {
                 ("Routing table", WIKI + "Routing_table", "Cədvəlin tərkibi."),
                 ("Static routing", WIKI + "Static_routing", "Statik marşrut."),
             ],
-            "labs": [("it_routing", "Statik marşrutlaşdırma və filiallar", "Statik marşrutlar və filial əlaqəsi.")],
+            "labs": [
+                ("it_routing", "Statik marşrutlaşdırma: baş ofis və filiallar", "Statik marşrutlar və filial əlaqəsi.")
+            ],
         },
         {
             "title": "6. DHCP və DNS",
@@ -160,7 +176,7 @@ COURSE = {
                 ("RFC 2131: DHCP", RFC + "rfc2131", "Protokolun təsviri."),
                 ("RFC 1035: DNS", RFC + "rfc1035", "Domen adları sistemi."),
             ],
-            "labs": [("it_dhcp_dns", "DHCP və DNS", "DHCP pool, relay və DNS qeydləri.")],
+            "labs": [("it_dhcp_dns", "DHCP və DNS xidmətləri", "DHCP pool, relay və DNS qeydləri.")],
         },
         {
             "title": "7. İnternetə çıxış: NAT/PAT",
@@ -177,7 +193,9 @@ COURSE = {
                 ("Public və Private IP ünvan", YT + "po8ZFG0Xc4Q", "PowerCert."),
             ],
             "links": [("RFC 3022: Traditional NAT", RFC + "rfc3022", "NAT və PAT.")],
-            "labs": [("it_internet", "İnternetə çıxış: NAT/PAT", "NAT overload və port yönləndirmə.")],
+            "labs": [
+                ("it_internet", "İnternetə çıxış: NAT/PAT və port yönləndirmə", "NAT overload və port yönləndirmə.")
+            ],
         },
         {
             "title": "8. Firewall, zonalar və DMZ",
@@ -202,7 +220,7 @@ COURSE = {
                 ),
                 ("DMZ (computing)", WIKI + "DMZ_(computing)", "Arxitektura nümunələri."),
             ],
-            "labs": [("it_firewall", "Firewall, zonalar və DMZ", "Zonalar, siyasətlər və DMZ.")],
+            "labs": [("it_firewall", "Firewall: zonalar və DMZ", "Zonalar, siyasətlər və DMZ.")],
         },
         {
             "title": "9. Server: BMC, RAID və əməliyyat sisteminin quraşdırılması",
@@ -255,7 +273,13 @@ COURSE = {
                     "ufw istifadəsi.",
                 ),
             ],
-            "labs": [("it_linux_services", "Linux serverdə xidmətlər", "systemctl, SSH, veb server və ufw.")],
+            "labs": [
+                (
+                    "it_linux_services",
+                    "Linux serverdə xidmətlər: SSH, veb, firewall",
+                    "systemctl, SSH, veb server və ufw.",
+                )
+            ],
         },
         {
             "title": "11. Virtuallaşdırma: hypervisor və VM-lər",
@@ -276,7 +300,7 @@ COURSE = {
             "links": [("Hypervisor", WIKI + "Hypervisor", "Type 1 və Type 2.")],
             "labs": [
                 ("it_virtualization", "Virtuallaşdırma: hypervisor və VM-lər", "vHost, VM və virtual şəbəkə."),
-                ("it_tshoot_server", "Problem həlli: server", "Server və VM nasazlığının diaqnozu."),
+                ("it_tshoot_server", "Nasazlıq biletləri: server", "Server və VM nasazlığının diaqnozu."),
             ],
         },
         {

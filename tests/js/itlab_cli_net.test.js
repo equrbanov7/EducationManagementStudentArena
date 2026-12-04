@@ -137,3 +137,82 @@ test("telnet from the router reaches the switch only when line vty allows it", a
     lab.run("sw1", ["conf t", "interface vlan 10", "shutdown", "end"]);
     assert.match(run(lab, "r1", "ssh -l admin 192.168.10.2"), /% Connection timed out; remote host not responding/);
 });
+
+test("line vty access-class is enforced by the engine: only permitted sources may telnet/ssh into the device", async t => {
+    if (!mods) return t.skip("NET mühərriki yoxdur");
+    const lab = build();
+    lab.run("sw1", SW1);
+    lab.run("r1", R1);
+    assert.equal(lab.engine.tcp("pc1", "192.168.10.2", 23).ok, true, "access-class yoxdur → istənilən mənbə qoşulur");
+    lab.run("sw1", ["conf t", "ip access-list standard MGMT", "permit host 192.168.10.1", "exit", "line vty 0 4", "access-class MGMT in", "end"]);
+    assert.equal(lab.engine.tcp("r1", "192.168.10.2", 23).ok, true, "icazəli mənbə (şlüz)");
+    const refused = lab.engine.tcp("pc1", "192.168.10.2", 23);
+    assert.equal(refused.ok, false);
+    assert.equal(refused.reason, "service-down", "cihaz RST qaytarır — bağlantı rədd edilir");
+    assert.equal(refused.cause, "access-class");
+    assert.equal(refused.acl, "MGMT");
+    assert.match(refused.detail, /«MGMT» ACL-i \(access-class\) 192\.168\.10\.11 ünvanından/);
+    assert.equal(refused.hops[refused.hops.length - 1].code, "acl-deny");
+    assert.equal(lab.engine.tcp("pc2", "192.168.10.2", 23).ok, false, "başqa VLAN-dan marşrutlanan mənbə də rədd olunur");
+    assert.equal(lab.engine.ping("pc1", "192.168.10.2").ok, true, "access-class yalnız vty girişini süzür, ping işləyir");
+    // CLI: icazəli marşrutlaşdırıcıdan telnet açılır
+    const s = lab.cli("r1");
+    s.exec("telnet 192.168.10.2");
+    assert.equal(s.prompt(), "Password: ");
+    s.exec("vty-pass");
+    assert.equal(s.prompt(), "SW1>");
+    s.exec("exit");
+    // siyahıya PC1 əlavə olunur → dərhal qoşula bilir
+    lab.run("sw1", ["conf t", "ip access-list standard MGMT", "permit host 192.168.10.11", "end"]);
+    assert.equal(lab.engine.tcp("pc1", "192.168.10.2", 23).ok, true);
+    // genişləndirilmiş ACL: yalnız VLAN 20-dən və yalnız ssh; marşrutlaşdırıcının özü artıq rədd olunur
+    lab.run("sw1", ["conf t", "access-list 120 permit tcp 192.168.20.0 0.0.0.255 any eq 22", "line vty 0 4", "transport input ssh telnet", "access-class 120 in", "end"]);
+    assert.equal(lab.engine.tcp("pc2", "192.168.10.2", 22).ok, true);
+    assert.equal(lab.engine.tcp("pc2", "192.168.10.2", 23).ok, false);
+    assert.equal(lab.engine.tcp("pc1", "192.168.10.2", 22).ok, false);
+    assert.match(run(lab, "r1", "ssh -l admin 192.168.10.2"), /% Connection refused by remote host/);
+    assert.match(run(lab, "r1", "telnet 192.168.10.2"), /% Connection refused by remote host/);
+    // «no access-class» → yenə hamıya açıq; saxlanmış konfiqurasiya yenidən yüklənəndə qayda qalır
+    lab.run("sw1", ["write memory", "conf t", "line vty 0 4", "no access-class 120 in", "end"]);
+    assert.equal(lab.engine.tcp("pc1", "192.168.10.2", 23).ok, true);
+    lab.run("sw1", ["reload", "no", ""]);
+    lab.run("sw1", ["enable", "Lab-2026"]);
+    assert.equal(lab.dev("sw1").cfg.lines.vty.accessClass, "120");
+    assert.equal(lab.engine.tcp("pc1", "192.168.10.2", 23).ok, false);
+    assert.equal(lab.engine.tcp("pc2", "192.168.10.2", 22).ok, true);
+});
+
+test("firewall: traffic to self is permitted by default and restricted by 'policy … to self' rules", async t => {
+    if (!mods) return t.skip("NET mühərriki yoxdur");
+    const lab = mods.lab.createLab();
+    mods.net.install(lab);
+    mods.cli.install(lab);
+    lab.add("fw-200", {id: "fw", name: "FW", on: true});
+    lab.add("pc", {id: "in1", name: "IN1", on: true, ports: {eth0: {l3: {ip: "192.168.1.10", mask: 24}}}, cfg: {gateway: "192.168.1.1"}});
+    lab.add("pc", {id: "out1", name: "OUT1", on: true, ports: {eth0: {l3: {ip: "203.0.113.10", mask: 24}}}, cfg: {gateway: "203.0.113.2"}});
+    lab.connect("fw:Gi0/0", "out1:eth0");
+    lab.connect("fw:Gi0/1", "in1:eth0");
+    lab.run("fw", ["enable", "conf t", "zone security LAN", "zone security WAN", "exit",
+        "interface gi0/0", "ip address 203.0.113.2 255.255.255.0", "zone-member security WAN", "no shutdown",
+        "interface gi0/1", "ip address 192.168.1.1 255.255.255.0", "zone-member security LAN", "no shutdown", "exit",
+        "policy from LAN to WAN permit ip any any", "end"]);
+    assert.equal(lab.engine.ping("in1", "203.0.113.10").ok, true, "tranzit qayda işləyir");
+    // standart: firewall-un özünə gələn trafik hər iki zonadan icazəlidir
+    assert.equal(lab.engine.ping("out1", "203.0.113.2").ok, true);
+    assert.equal(lab.engine.tcp("out1", "203.0.113.2", 443).ok, true);
+    assert.equal(lab.engine.tcp("in1", "192.168.1.1", 443).ok, true);
+    lab.run("fw", ["conf t", "policy from LAN to self permit tcp 192.168.1.0/24 any 443", "policy from WAN to self deny ip any any", "end"]);
+    const ping = lab.engine.ping("out1", "203.0.113.2");
+    assert.equal(ping.ok, false);
+    assert.equal(ping.reason, "fw-deny");
+    assert.equal(lab.engine.tcp("out1", "203.0.113.2", 443).ok, false);
+    assert.equal(lab.engine.tcp("in1", "192.168.1.1", 443).ok, true);
+    assert.equal(lab.engine.ping("in1", "192.168.1.1").ok, true, "LAN-dan uyğun «to self» qaydası yoxdur → standart icazə");
+    assert.equal(lab.engine.ping("in1", "203.0.113.10").ok, true, "«to self» qaydaları tranzit trafikə toxunmur");
+    // ilk uyğun qayda həlledicidir: «deny»-dan sonra əlavə olunan «permit icmp» təsir etmir, «deny» silinəndə açılır
+    lab.run("fw", ["conf t", "policy from WAN to self permit icmp any any", "end"]);
+    assert.equal(lab.engine.ping("out1", "203.0.113.2").ok, false);
+    lab.run("fw", ["conf t", "no policy from WAN to self deny ip any any", "end"]);
+    assert.equal(lab.engine.ping("out1", "203.0.113.2").ok, true);
+    assert.match(run(lab, "fw", "show policy"), /30\s+WAN\s+self\s+permit\s+icmp\s+any\s+any\s+any/);
+});

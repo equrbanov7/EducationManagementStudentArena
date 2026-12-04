@@ -24,7 +24,8 @@ const WORDS = {
     "tcp": "Transmission Control Protocol", "udp": "User Datagram Protocol", "icmp": "Internet Control Message Protocol", "log": "Log matches",
     "<name>": "Name", "<net>": "Destination prefix", "<via>": "Forwarding router's address", "<metric>": "Distance metric for this route",
     "<acl>": "Access list number or name", "<src>": "Source: any | A.B.C.D | A.B.C.D/len", "<dst>": "Destination: any | A.B.C.D | A.B.C.D/len",
-    "<port>": "Destination port: 443 | 80,443 | 1000-2000", "<from>": "Zone name", "<to>": "Zone name", "<ids>": "VLAN IDs 1-4094 (e.g. 10 or 10,20,30-35)",
+    "<port>": "Destination port: 443 | 80,443 | 1000-2000", "<from>": "Source zone name, or any",
+    "<to>": "Destination zone name, any, or self = traffic addressed to the firewall itself (mgmt ssh/https, ping): permitted by default, 'to self' rules restrict it", "<ids>": "VLAN IDs 1-4094 (e.g. 10 or 10,20,30-35)",
     "<range>": "Interface range, e.g. gi0/1 - 4 , gi0/10", "<rule>": "permit|deny <source> — or <proto> <source> <destination> [eq <port>]",
     "version": "Configuration file version (ignored)", "vlan": "Vlan commands", "hostname": "Set system's network name",
     "do": "To run exec commands in config mode", "access-list": "Add an access list entry",
@@ -122,9 +123,15 @@ function removeInterface(c, a) {
     c.touch();
 }
 
+/** «self» — firewall-un özünə ünvanlanmış trafik (idarəetmə ssh/https, ping); «any» — istənilən zona. Zona adı kimi yaradıla bilməz. */
+const RESERVED_ZONES = new Set(["self", "any"]);
+
 function policy(c, a) {
     const zones = c.cfg.zones || {};
-    for (const z of [a.from, a.to]) if (!zones[z]) { c.err(`Zone ${z} does not exist (create it with: zone security ${z})`); return; }
+    if (a.from === "self") { c.err("Traffic originated by the firewall itself is not filtered; 'self' is valid only as the destination zone"); return; }
+    for (const z of [a.from, a.to]) {
+        if (!zones[z] && !RESERVED_ZONES.has(z)) { c.err(`Zone ${z} does not exist (create it with: zone security ${z})`); return; }
+    }
     const src = readSelector(a.src), dst = readSelector(a.dst);
     if (!src) { c.bad(a._at.src); return; }
     if (!dst) { c.bad(a._at.dst); return; }
@@ -148,6 +155,7 @@ function policy(c, a) {
 
 function addFirewall(g) {
     g.add("zone security <name:word>", "Create a security zone", (c, a) => {
+        if (RESERVED_ZONES.has(a.name)) { c.err(`'${a.name}' is a reserved zone name`); return; }
         const zones = bag(c.cfg, "zones");
         zones[a.name] ||= [];
         c.touch();
@@ -207,7 +215,7 @@ function addServices(g, caps) {
             g.add(`${no}ip nat inside source static <lip:ip> <gip:ip>`, "Inside global IP address", natStatic);
         }
     }
-    if (caps.acl) {
+    if (caps.aclDef) {
         g.add("access-list <n:1-199> <rule:line>", "Add an access list entry", numberedAcl);
         g.add("no access-list <n:1-199>", "", (c, a) => { delete bag(c.cfg, "acls")[a.n]; c.touch(); });
         g.add("ip access-list <type:standard|extended> <name:word>", "Access-list name", (c, a) => {

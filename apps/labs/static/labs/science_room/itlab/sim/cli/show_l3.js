@@ -178,5 +178,6 @@ export function showPolicy(c) {
         out.push(`${pad((i + 1) * 10, 5)}${pad(p.from, 12)}${pad(p.to, 12)}${pad(p.action, 8)}${pad(p.proto || "ip", 7)}${pad(p.src || "any", 20)}${pad(p.dst || "any", 20)}${p.port || "any"}${p.log ? " log" : ""}`);
     });
     if (!list.length) out.push("(no policies — all inter-zone traffic is dropped)");
+    out.push("", "Traffic to the firewall itself (To = self) is permitted by default; the first matching 'to self' rule decides.");
     return out;
 }

@@ -5,6 +5,7 @@ import {walk} from "./net_walk.js";
 import {explain} from "./net_reasons.js";
 import {nodes} from "./l3.js";
 import {isIp, inSubnet} from "./ip.js";
+import {aclDecision} from "./acl.js";
 
 /** Qovşaqda dinləyən xidmət: {svc} | {svc:null, stopped: xidmət|null} */
 export function findService(node, proto, port, ip) {
@@ -59,6 +60,20 @@ export function roundtrip(snap, srcNode, pkt, opts = {}) {
             res.at = {dev: fwd.dstNode.dev.id, node: fwd.dstNode.id, name: fwd.dstNode.name, if: null};
             res.hops = [...fwd.hops, {dev: fwd.dstNode.dev.id, name: fwd.dstNode.name, inIf: null, outIf: null, layer: 4, action: "drop",
                 note: res.detail, srcIp: fwd.pkt.src, dstIp: fwd.pkt.dst, code: "service-down"}];
+            return res;
+        }
+        // Xidmətə bağlanmış giriş ACL-i (NOS: «line vty» → «access-class <acl> in»): icazəsiz mənbəyə cihaz özü RST qaytarır.
+        const guard = found.svc.acl ? aclDecision(fwd.dstNode.dev, found.svc.acl, {proto: pkt.proto, src: fwd.pkt.src, dst: fwd.pkt.dst, sport: fwd.pkt.sport, dport: fwd.pkt.dport}) : null;
+        if (guard && !guard.permit) {
+            res.phase = "service";
+            res.reason = "service-down";
+            res.cause = "access-class";
+            res.acl = String(found.svc.acl);
+            res.detail = `${fwd.dstNode.name}: «${found.svc.acl}» ACL-i (access-class) ${fwd.pkt.src} ünvanından «${found.svc.name || fwd.pkt.dport}» xidmətinə girişi rədd etdi — ` +
+                `${guard.implicit ? "siyahının sonundakı gizli «deny any» qaydası" : `${guard.index + 1}-ci sətir`} (bağlantı rədd edildi).`;
+            res.at = {dev: fwd.dstNode.dev.id, node: fwd.dstNode.id, name: fwd.dstNode.name, if: null};
+            res.hops = [...fwd.hops, {dev: fwd.dstNode.dev.id, name: fwd.dstNode.name, inIf: null, outIf: null, layer: 4, action: "deny",
+                note: res.detail, srcIp: fwd.pkt.src, dstIp: fwd.pkt.dst, code: "acl-deny"}];
             return res;
         }
         res.service = found.svc;

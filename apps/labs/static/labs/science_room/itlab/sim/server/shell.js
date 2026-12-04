@@ -7,7 +7,7 @@
 //   • nano: exec nəticəsində `editor:{path, text, readonly}` qayıdır — UI redaktor açır, `session.writeFile(path, text)` ilə yazır.
 import {makeFs, normPath, dirname, basename} from "./fs.js";
 import {CMD_PKG, DISTRO} from "./osdata.js";
-import {authlog} from "./services.js";
+import {authlog, refreshPages} from "./services.js";
 import {nics} from "./util.js";
 import {FILE_CMDS} from "./cmd_files.js";
 import {NET_CMDS} from "./cmd_net.js";
@@ -252,6 +252,7 @@ export function createShell(lab, dev, opts = {}) {
 
     function finish(res) {
         res = norm(res);
+        refreshPages(lab, dev);                                         // əmr index.html-i dəyişibsə, veb-server yeni məzmunu verir
         if (res.ask) sess.ask = res.ask;
         if (res.nest) sess.nested = res.nest;
         const out = {lines: res.out};
@@ -343,7 +344,7 @@ export function createShell(lab, dev, opts = {}) {
             const c = ctx(sess.editRoot || false);
             if (!c.canWrite(path)) return `Error writing ${path}: Permission denied`;
             const err = fs.write(path, text.endsWith("\n") || !text ? text : text + "\n");
-            if (!err) lab.changed("server", {dev: dev.id, file: path});
+            if (!err) { refreshPages(lab, dev); lab.changed("server", {dev: dev.id, file: path}); }
             return err ? `Error writing ${path}: ${err}` : null;
         },
         /** Başsız: parolsuz daxil ol (ssenari solve() / testlər). */

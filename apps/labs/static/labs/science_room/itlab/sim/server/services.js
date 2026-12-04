@@ -13,6 +13,34 @@ function pageFor(os, root, server) {
     return {title, body, status: 200, html};
 }
 
+// Veb-server konfiqi işə düşəndə / reload olunanda oxunur (`unit.run`), səhifə faylı isə hər sorğuda diskdən:
+// index.html-i dəyişmək dərhal görünür, nginx.conf / sites-* dəyişikliyi isə reload/restart tələb edir — realdakı kimi.
+const WEB = {nginx: {parse: C.nginxConf, server: "nginx/1.24.0", fallback: [80]}, apache2: {parse: C.apacheConf, server: "Apache/2.4.58", fallback: []}};
+function webConf(dev, unit, fresh = false) {
+    const u = dev.os.units?.[unit];
+    if (!fresh && u?.active && u.run) return u.run;
+    const c = WEB[unit].parse(dev.os.files);
+    return c.error ? null : {root: c.root, ports: c.ports.length ? c.ports : WEB[unit].fallback};
+}
+const webListens = unit => (lab, dev) => { const c = webConf(dev, unit); return !c ? [] : c.ports.map(port => ({name: port === 443 ? "https" : "http", proto: "tcp", port, addr: "0.0.0.0", page: pageFor(dev.os, c.root, WEB[unit].server)})); };
+const webStart = unit => (lab, dev) => { const u = dev.os.units[unit], c = webConf(dev, unit, true); if (u && c) u.run = c; };
+
+/** Fayl dəyişəndən sonra: işləyən veb-serverlərin `dev.services[].page` məzmununu diskdəki index.html ilə uzlaşdırır. → dəyişdimi */
+export function refreshPages(lab, dev) {
+    const os = dev.os;
+    if (os?.state !== "running" || os.live || os.distro !== "linux") return false;
+    let changed = false;
+    for (const row of dev.services || []) {
+        if (row.src !== "srv" || !WEB[row.unit] || !row.page) continue;
+        const c = webConf(dev, row.unit);
+        if (!c) continue;
+        const page = pageFor(os, c.root, WEB[row.unit].server);
+        if (page.html !== row.page.html || page.status !== row.page.status) { row.page = page; changed = true; }
+    }
+    if (changed) lab.changed("server", {dev: dev.id, page: true});
+    return changed;
+}
+
 /**
  * Vahid tərifləri. check(lab, dev) → null | {error, extra?} (konfiq səhvi — start alınmır);
  * listens(lab, dev) → [{name, proto, port, addr, page?}]; onStart/onStop — yan təsirlər (cfg.dhcp, cfg.dnsZone).
@@ -28,12 +56,12 @@ export const UNITS = {
         desc: "A high performance web server and a reverse proxy server", prog: "nginx", mem: 0.02, logs: "/var/log/nginx/error.log",
         fullMsg: 'nginx: [emerg] open() "/var/log/nginx/error.log" failed (28: No space left on device)',
         check: (lab, dev) => { const c = C.nginxConf(dev.os.files); return c.error ? {error: c.error, extra: ["nginx: configuration file /etc/nginx/nginx.conf test failed"]} : null; },
-        listens: (lab, dev) => { const c = C.nginxConf(dev.os.files); return c.error ? [] : (c.ports.length ? c.ports : [80]).map(port => ({name: port === 443 ? "https" : "http", proto: "tcp", port, addr: "0.0.0.0", page: pageFor(dev.os, c.root, "nginx/1.24.0")})); },
+        listens: webListens("nginx"), onStart: webStart("nginx"),
     },
     "apache2": {
         desc: "The Apache HTTP Server", prog: "apache2", mem: 0.05, logs: "/var/log/apache2/error.log",
         check: (lab, dev) => { const c = C.apacheConf(dev.os.files); return c.error ? {error: c.error, extra: ["Action 'start' failed.", "The Apache error log may have more information."]} : null; },
-        listens: (lab, dev) => { const c = C.apacheConf(dev.os.files); return c.error ? [] : c.ports.map(port => ({name: port === 443 ? "https" : "http", proto: "tcp", port, addr: "0.0.0.0", page: pageFor(dev.os, c.root, "Apache/2.4.58")})); },
+        listens: webListens("apache2"), onStart: webStart("apache2"),
     },
     "isc-dhcp-server": {
         desc: "ISC DHCP IPv4 server", prog: "dhcpd", mem: 0.01,

@@ -64,7 +64,10 @@ function physIface(snap, node, dev, port, wifi) {
         return makeIface(node, {...common, vlan: tag, l2: {t: "phone", dev: dev.id, tag}, key: portKey(dev.id, "lan", tag)});
     }
     if (dev.kind === "ap") return makeIface(node, {...common, l2: {t: "apmgmt", dev: dev.id, port: port.id}, key: portKey(dev.id, port.id, null)});
-    if (vswitchOfUplink(dev, port.id)) return makeIface(node, {...common, l2: {t: "hv", dev: dev.id, port: port.id}, key: portKey(dev.id, port.id, null)});
+    if (vswitchOfUplink(dev, port.id)) {
+        const tag = Number(port.l3?.vlan) || null;                      // hipervizorun idarəetmə interfeysinin VLAN teqi (0/boş → teqsiz)
+        return makeIface(node, {...common, vlan: tag, l2: {t: "hv", dev: dev.id, port: port.id, tag}, key: portKey(dev.id, port.id, tag)});
+    }
     return makeIface(node, {...common, l2: {t: "port", dev: dev.id, port: port.id, tag: null}, key: portKey(dev.id, port.id, null)});
 }
 

@@ -6,7 +6,7 @@ import {showIntDescription, showIntStatus, showIntSwitchport, showIntTrunk, show
 import {showMac, showNeighbors, showPower, showStp, showVlan} from "./show_l2.js";
 import {showAcl, showArp, showDhcpBinding, showDhcpPool, showIpInterface, showIpRoute, showNat, showPolicy, showZones} from "./show_l3.js";
 import {NOS_VERSION} from "./show_run.js";
-import {showClock, showFlash, showInventory, showLogging, showRunning, showStartup, showUsers, showVersion} from "./show_sys.js";
+import {showClock, showFlash, showInventory, showLogging, showRunning, showStartup, showLine, showUsers, showVersion} from "./show_sys.js";
 import {hasStartup, isDirty, nvOf, saveStartup} from "./state.js";
 import {secretHash} from "./util.js";
 import {ifRows} from "./view.js";
@@ -106,6 +106,7 @@ function addShow(g, caps, priv) {
     show("inventory", "Show the physical inventory", showInventory);
     show("logging", "Show the contents of logging buffers", showLogging);
     show("users", "Display information about terminal lines", showUsers);
+    show("line", "TTY line information (AccI = access-class in)", showLine);
     show("flash:", "Display information about flash: file system", showFlash);
     if (priv) {
         show("running-config", "Current operating configuration", showRunning);
@@ -138,7 +139,7 @@ function addShow(g, caps, priv) {
         show("ip dhcp pool", "DHCP pools information", showDhcpPool);
     }
     if (caps.nat) show("ip nat translations", "Translation entries", showNat);
-    if (caps.acl) {
+    if (caps.aclDef) {
         show("access-lists [<name:word>]", "List access lists", showAcl);
         show("ip access-lists [<name:word>]", "List IP access lists", showAcl);
     }
