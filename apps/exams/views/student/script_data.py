@@ -1,4 +1,8 @@
-"""Browser script payload builders for student exam pages."""
+"""Browser script payload builders for student exam pages.
+
+Sahib 2026-12-05: oflayn bitirmə (take_exam/offline_finish.js) mətnləri və daha aydın «bağlantı yoxdur»
+bannerı — yazmağa davam et, cavablar bu kompüterdədir, səhifəni bağlama/yeniləmə.
+"""
 
 from django.utils.translation import pgettext
 
@@ -21,9 +25,12 @@ def take_exam_script_data(remaining_seconds, extra_time_seconds=0):
             ),
             "autosaveOffline": pgettext(
                 "exams.template.take_exam",
-                "Cavablar hələ serverə yazılmayıb. Onlar brauzerdə saxlanılır və bağlantı bərpa olunanda avtomatik göndəriləcək — internet bağlantısını yoxlayın, səhifəni bağlamayın.",
+                "İnternet bağlantısı yoxdur. Yazmağa davam edin — cavablarınız bu kompüterdə saxlanılır və "
+                "bağlantı bərpa olunan kimi avtomatik göndəriləcək. Səhifəni bağlamayın və yeniləməyin.",
             ),
-            "autosaveRecovered": pgettext("exams.template.take_exam", "Cavablarınız yenidən saxlanılır."),
+            "autosaveRecovered": pgettext(
+                "exams.template.take_exam", "Bağlantı bərpa olundu — cavablarınız serverə yazıldı."
+            ),
             # 2026-10-21: yalnız HƏQİQİ konflikt (başqa tab/kompüter eyni sualı fərqli cavablayıb) bloklayır.
             "autosaveConflict": pgettext(
                 "exams.template.take_exam",
@@ -46,6 +53,21 @@ def take_exam_script_data(remaining_seconds, extra_time_seconds=0):
             "finishAllAnswered": pgettext("exams.template.take_exam", "confirm_finish_all_answered"),
             "timeUpMessage": pgettext("exams.template.take_exam", "time_up_auto_submit"),
             "timeExtended": pgettext("exams.time_extension", "Sizə %(minutes)s dəqiqə əlavə vaxt verildi."),
+            # Sahib 2026-12-05: oflayn bitirmə paneli (#examOfflineFinish, offline_finish.js).
+            "offlineFinishTitle": pgettext("exams.template.take_exam", "İnternet bağlantısı yoxdur"),
+            "offlineFinishTimeUpTitle": pgettext("exams.template.take_exam", "İmtahan vaxtı bitdi"),
+            "offlineFinishSending": pgettext("exams.template.take_exam", "Cavablar göndərilir…"),
+            "offlineFinishWaiting": pgettext(
+                "exams.template.take_exam", "Bağlantı gözlənilir. Növbəti cəhd: %(seconds)s saniyə sonra."
+            ),
+            "offlineFinishWaitingServer": pgettext(
+                "exams.template.take_exam", "Server hələ cavab vermir. Növbəti cəhd: %(seconds)s saniyə sonra."
+            ),
+            "offlineFinishRefusedTitle": pgettext("exams.template.take_exam", "Cavablar qəbul edilmədi"),
+            "offlineFinishRefused": pgettext(
+                "exams.template.take_exam",
+                "Cavablarınız vaxt bitdikdən sonra qəbul edilə bilmədi. Zəhmət olmasa, nəzarətçiyə xəbər verin.",
+            ),
             "mark": pgettext("exams.template.take_exam", "Mark"),
             "marked": pgettext("exams.template.take_exam", "Marked"),
         },

@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="{% static 'exams/css/take_exam/proctor.css' %}?v=20261120-net">
     <link rel="stylesheet" href="{% static 'exams/css/take_exam/ux.css' %}?v=20261021-tab2">
     <link rel="stylesheet" href="{% static 'exams/css/take_exam/id_card.css' %}?v=20261017-pkgd">
+    <link rel="stylesheet" href="{% static 'exams/css/take_exam/offline_finish.css' %}?v=20261205-offline">
 {% endblock %}
 
 {% block content %}
@@ -374,6 +375,7 @@
     </div>
 </div>
 
+{% include "exams/student/partials/_take_exam_offline_finish.html" %}
 {% include "exams/student/partials/_take_exam_scripts.html" %}
 {% endblock %}
 

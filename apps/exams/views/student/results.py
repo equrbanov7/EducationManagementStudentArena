@@ -199,6 +199,10 @@ def exam_result(request, slug, attempt_id):
     attempt.expire_if_time_limit_reached()
     if not attempt.is_finished:
         return redirect("exams:take_exam", slug=exam.slug, attempt_id=attempt.id)
+    # Sahib 2026-12-05: nəticə görüldü — bu cəhdə sonradan gələn gecikmiş oflayn təhvil qəbul olunmur.
+    from apps.exams.services.offline_late_flush import mark_result_seen
+
+    mark_result_seen(attempt)
     return_to = current_return_to(request)
     back_url, history_url = _resolve_result_navigation(request, exam, return_to)
     is_profile_results = _is_profile_results_request(request, return_to)

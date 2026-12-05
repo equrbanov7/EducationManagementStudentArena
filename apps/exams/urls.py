@@ -169,6 +169,15 @@ urlpatterns = [
         views.exam_center_ticket_extra_time,
         name="exam_center_ticket_extra_time",
     ),
+    # Sahib 2026-12-05: bütün zala / oturuma əlavə vaxt (GET = aktiv say, POST = əlavə).
+    path(
+        "center/sessions/<int:session_id>/extra-time/",
+        views.exam_center_session_extra_time,
+        name="exam_center_session_extra_time",
+    ),
+    path(
+        "center/rooms/<int:room_id>/extra-time/", views.exam_center_room_extra_time, name="exam_center_room_extra_time"
+    ),
     path("center/attempts/<int:attempt_id>/annul/", views.exam_center_attempt_annul, name="exam_center_attempt_annul"),
     path(
         "center/attempts/<int:attempt_id>/restore/",
@@ -531,6 +540,16 @@ urlpatterns = [
         "<slug:slug>/supervision/attempts/<int:attempt_id>/pause/",
         views.exam_supervision_attempt_pause,
         name="exam_supervision_attempt_pause",
+    ),
+    path(
+        "<slug:slug>/supervision/attempts/<int:attempt_id>/extra-time/",
+        views.exam_supervision_attempt_extra_time,
+        name="exam_supervision_attempt_extra_time",
+    ),
+    path(
+        "<slug:slug>/supervision/extra-time/",
+        views.exam_supervision_room_extra_time,
+        name="exam_supervision_room_extra_time",
     ),
     path(
         "supervision/photo/<int:user_id>/",

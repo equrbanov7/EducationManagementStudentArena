@@ -125844,3 +125844,348 @@ msgstr "kapandı: %(date)s"
 msgctxt "surveys.results"
 msgid "Sorğulara qayıt"
 msgstr "Anketlere dön"
+
+msgctxt "exams.offline_flush"
+msgid ""
+"İmtahan vaxtı bitəndən çox sonra göndərildiyi üçün bu cavablar nəticəyə "
+"əlavə edilmədi. Cavablarınız imtahan mərkəzi üçün saxlanıldı — nəzarətçiyə "
+"müraciət edin."
+msgstr ""
+"Bu cevaplar sınav süresi bittikten çok sonra gönderildiği için sonuca "
+"eklenmedi. Cevaplarınız sınav merkezi için saklandı — gözetmene başvurun."
+
+msgctxt "exams.offline_flush"
+msgid ""
+"İmtahan artıq təhvil verilib — sonradan göndərilən cavablar nəticəyə əlavə "
+"edilmədi."
+msgstr ""
+"Sınav zaten teslim edildi — sonradan gönderilen cevaplar sonuca eklenmedi."
+
+msgctxt "exams.offline_flush"
+msgid ""
+"Bu imtahan nəzarətçi tərəfindən dayandırılıb və ya nəticəsi ləğv edilib — "
+"cavablar qəbul edilmədi."
+msgstr ""
+"Bu sınav gözetmen tarafından durduruldu veya sonucu iptal edildi — cevaplar "
+"kabul edilmedi."
+
+msgctxt "exams.offline_flush"
+msgid ""
+"Cavablarınız artıq yoxlanılıb — sonradan göndərilən cavablar qəbul edilmədi."
+" Nəzarətçiyə müraciət edin."
+msgstr ""
+"Cevaplarınız zaten değerlendirildi — sonradan gönderilen cevaplar kabul "
+"edilmedi. Gözetmene başvurun."
+
+msgctxt "exams.offline_flush"
+msgid ""
+"Bu cavablar imtahanın son yazıldığı səhifədən gəlmədiyi üçün qəbul edilmədi."
+" Cavablarınız imtahan mərkəzi üçün saxlanıldı — nəzarətçiyə müraciət edin."
+msgstr ""
+"Bu cevaplar sınavın en son yazıldığı sayfadan gelmediği için kabul edilmedi."
+" Cevaplarınız sınav merkezi için saklandı — gözetmene başvurun."
+
+msgctxt "exams.offline_flush"
+msgid ""
+"Sonradan göndərilən cavablar qəbul edilmədi. Cavablarınız imtahan mərkəzi "
+"üçün saxlanıldı — nəzarətçiyə müraciət edin."
+msgstr ""
+"Sonradan gönderilen cevaplar kabul edilmedi. Cevaplarınız sınav merkezi için"
+" saklandı — gözetmene başvurun."
+
+msgctxt "exams.offline_flush"
+msgid "Əlaqə bərpa olundu — cavablarınız qəbul edildi."
+msgstr "Bağlantı yeniden kuruldu — cevaplarınız kabul edildi."
+
+msgctxt "exams.template.take_exam"
+msgid ""
+"İnternet bağlantısı yoxdur. Yazmağa davam edin — cavablarınız bu kompüterdə "
+"saxlanılır və bağlantı bərpa olunan kimi avtomatik göndəriləcək. Səhifəni "
+"bağlamayın və yeniləməyin."
+msgstr ""
+"İnternet bağlantısı yok. Yazmaya devam edin — cevaplarınız bu bilgisayarda "
+"saklanıyor ve bağlantı geri gelir gelmez otomatik olarak gönderilecek. "
+"Sayfayı kapatmayın ve yenilemeyin."
+
+msgctxt "exams.template.take_exam"
+msgid "Bağlantı bərpa olundu — cavablarınız serverə yazıldı."
+msgstr "Bağlantı yeniden kuruldu — cevaplarınız sunucuya kaydedildi."
+
+msgctxt "exams.template.take_exam"
+msgid "İnternet bağlantısı yoxdur"
+msgstr "İnternet bağlantısı yok"
+
+msgctxt "exams.template.take_exam"
+msgid "İmtahan vaxtı bitdi"
+msgstr "Sınav süresi doldu"
+
+msgctxt "exams.template.take_exam"
+msgid "Cavablar göndərilir…"
+msgstr "Cevaplar gönderiliyor…"
+
+#, python-format
+msgctxt "exams.template.take_exam"
+msgid "Bağlantı gözlənilir. Növbəti cəhd: %(seconds)s saniyə sonra."
+msgstr "Bağlantı bekleniyor. Sonraki deneme %(seconds)s saniye sonra."
+
+#, python-format
+msgctxt "exams.template.take_exam"
+msgid "Server hələ cavab vermir. Növbəti cəhd: %(seconds)s saniyə sonra."
+msgstr "Sunucu henüz yanıt vermiyor. Sonraki deneme %(seconds)s saniye sonra."
+
+msgctxt "exams.template.take_exam"
+msgid "Cavablar qəbul edilmədi"
+msgstr "Cevaplar kabul edilmedi"
+
+msgctxt "exams.template.take_exam"
+msgid ""
+"Cavablarınız vaxt bitdikdən sonra qəbul edilə bilmədi. Zəhmət olmasa, "
+"nəzarətçiyə xəbər verin."
+msgstr ""
+"Cevaplarınız süre dolduktan sonra kabul edilemedi. Lütfen gözetmene haber "
+"verin."
+
+msgctxt "exams.template.take_exam"
+msgid ""
+"Cavablarınız bu kompüterdə saxlanılıb. Səhifəni bağlamayın və yeniləməyin — "
+"bağlantı bərpa olunan kimi cavablar avtomatik göndəriləcək."
+msgstr ""
+"Cevaplarınız bu bilgisayarda kaydedildi. Sayfayı kapatmayın ve yenilemeyin —"
+" bağlantı geri gelir gelmez cevaplar otomatik olarak gönderilecek."
+
+msgctxt "exams.template.take_exam"
+msgid "İndi yenidən cəhd et"
+msgstr "Şimdi tekrar dene"
+
+msgctxt "exams.template.take_exam"
+msgid "Tamam"
+msgstr "Anladım"
+
+msgctxt "exams.time_extension"
+msgid "Tələbə imtahandan uzaqlaşdırılıb — əlavə vaxt verilmir."
+msgstr "Öğrenci sınavdan uzaklaştırıldı — ek süre verilmez."
+
+msgctxt "exams.time_extension"
+msgid "bitirib"
+msgstr "bitirdi"
+
+msgctxt "exams.time_extension"
+msgid "vaxtı bitib"
+msgstr "süresi doldu"
+
+msgctxt "exams.time_extension"
+msgid "vaxt limiti yoxdur"
+msgstr "süre sınırı yok"
+
+msgctxt "exams.time_extension"
+msgid "120 dəq hədd"
+msgstr "120 dk sınırı"
+
+msgctxt "exams.time_extension"
+msgid "uzaqlaşdırılıb"
+msgstr "uzaklaştırıldı"
+
+msgctxt "exams.time_extension"
+msgid "zal monitorunda"
+msgstr "salon monitöründe"
+
+#, python-format
+msgctxt "exams.time_extension"
+msgid "%(count)d tələbəyə %(minutes)d dəqiqə əlavə vaxt verildi."
+msgstr "%(count)d öğrenciye %(minutes)d dakika ek süre verildi."
+
+#, python-format
+msgctxt "exams.time_extension"
+msgid "%(count)d tələbəyə verilmədi (%(reasons)s)."
+msgstr "%(count)d öğrenciye verilmedi (%(reasons)s)."
+
+msgctxt "exams.time_extension"
+msgid "Zalda davam edən imtahanda olan tələbə yoxdur."
+msgstr "Salonda şu anda sınavı devam eden öğrenci yok."
+
+msgctxt "exams.time_extension"
+msgid ""
+"Bu tələbə imtahan zalındadır — əlavə vaxt zal monitorundan (nəzarətçi) "
+"verilir."
+msgstr ""
+"Bu öğrenci sınav salonunda — ek süre salon monitöründen (gözetmen) verilir."
+
+#, python-format
+msgctxt "exams.time_extension"
+msgid "Tələbəyə %(added)d dəqiqə əlavə olundu (cəmi əlavə: %(total)d dəq)."
+msgstr "Öğrenciye %(added)d dakika eklendi (toplam ek: %(total)d dk)."
+
+msgctxt "exams.time_extension"
+msgid "İmtahanda davam edən tələbə yoxdur."
+msgstr "Şu anda sınavı devam eden öğrenci yok."
+
+#, python-format
+msgctxt "exams.time_extension"
+msgid ""
+"Zaldakı %(count)s aktiv tələbəyə %(minutes)s dəqiqə əlavə vaxt verilsin? Hər"
+" birinin qalan vaxtının üstünə gələcək."
+msgstr ""
+"Salondaki %(count)s aktif öğrenciye %(minutes)s dakika ek süre verilsin mi? "
+"Her birinin kalan süresinin üstüne eklenecek."
+
+#, python-format
+msgctxt "exams.time_extension"
+msgid ""
+"Zaldakı bütün aktiv tələbələrə %(minutes)s dəqiqə əlavə vaxt verilsin? Hər "
+"birinin qalan vaxtının üstünə gələcək."
+msgstr ""
+"Salondaki tüm aktif öğrencilere %(minutes)s dakika ek süre verilsin mi? Her "
+"birinin kalan süresinin üstüne eklenecek."
+
+msgctxt "exams.time_extension"
+msgid "Kimə"
+msgstr "Kime"
+
+msgctxt "exams.time_extension"
+msgid "Yalnız bu tələbə"
+msgstr "Yalnızca bu öğrenci"
+
+msgctxt "exams.time_extension"
+msgid "Bütün zal (aktiv imtahanda olanlar)"
+msgstr "Tüm salon (sınavı devam edenler)"
+
+#, python-format
+msgctxt "exams.time_extension"
+msgid "Hazırda aktiv imtahanda: %(count)s tələbə"
+msgstr "Şu anda sınavda: %(count)s öğrenci"
+
+msgctxt "exams.time_extension"
+msgid "Zalda hazırda davam edən imtahanda olan tələbə yoxdur."
+msgstr "Salonda şu anda sınavı devam eden öğrenci yok."
+
+msgctxt "exams.time_extension"
+msgid "Zala əlavə vaxt"
+msgstr "Salona ek süre"
+
+msgctxt "exams.time_extension"
+msgid "Məs.: zalda internet 10 dəqiqə kəsildi"
+msgstr "Örn.: salonda internet 10 dakika kesildi"
+
+msgctxt "exams.time_extension"
+msgid ""
+"Hər aktiv tələbənin qalan vaxtının üstünə gəlir; ekranlarında dərhal "
+"görünür. İmtahanı bitirmiş və ya cəmi 120 dəqiqə həddini keçəcək tələbələrə "
+"verilmir."
+msgstr ""
+"Her aktif öğrencinin kalan süresinin üstüne eklenir ve ekranlarında hemen "
+"görünür. Sınavı bitirmiş veya toplam 120 dakika sınırını aşacak öğrencilere "
+"verilmez."
+
+msgctxt "exams.time_extension"
+msgid "Geri"
+msgstr "Geri dön"
+
+msgctxt "exams.time_extension"
+msgid "Davam et"
+msgstr "Devam et"
+
+msgctxt "exams.time_extension"
+msgid "Təsdiq et — əlavə vaxt ver"
+msgstr "Onayla — ek süre ver"
+
+msgctxt "exams.time_extension"
+msgid "Hamısına əlavə vaxt"
+msgstr "Herkese ek süre"
+
+msgctxt "exams.time_extension"
+msgid "+ vaxt"
+msgstr "+ süre"
+
+msgctxt "exams.time_extension"
+msgid "Tələbəyə əlavə vaxt"
+msgstr "Öğrenciye ek süre"
+
+msgctxt "exams.time_extension"
+msgid "İmtahanda olan hamıya əlavə vaxt"
+msgstr "Sınavdaki herkese ek süre"
+
+msgctxt "exams.time_extension"
+msgid "Hazırda davam edən imtahanda olan tələbə yoxdur."
+msgstr "Şu anda sınavı devam eden öğrenci yok."
+
+#, python-format
+msgctxt "exams.time_extension"
+msgid ""
+"İmtahanda olan %(count)s tələbəyə %(minutes)s dəqiqə əlavə vaxt verilsin? "
+"Hər birinin qalan vaxtının üstünə gələcək."
+msgstr ""
+"Sınavdaki %(count)s öğrenciye %(minutes)s dakika ek süre verilsin mi? Her "
+"birinin kalan süresinin üstüne eklenecek."
+
+#, python-format
+msgctxt "exams.time_extension"
+msgid ""
+"İmtahanda olan bütün tələbələrə %(minutes)s dəqiqə əlavə vaxt verilsin? Hər "
+"birinin qalan vaxtının üstünə gələcək."
+msgstr ""
+"Sınavdaki tüm öğrencilere %(minutes)s dakika ek süre verilsin mi? Her "
+"birinin kalan süresinin üstüne eklenecek."
+
+msgctxt "exams.time_extension"
+msgid "Bir dəfəyə 1–60 dəqiqə əlavə etmək olar."
+msgstr "Tek seferde 1–60 dakika eklenebilir."
+
+msgctxt "exams.time_extension"
+msgid ""
+"Vaxt tələbənin qalan vaxtının üstünə gəlir və ekranında dərhal görünür. Cəmi"
+" 120 dəqiqədən çox verilmir; zalda (imtahan mərkəzində) yazanlara əlavə vaxt"
+" zal monitorundan verilir."
+msgstr ""
+"Süre öğrencinin kalan süresinin üstüne eklenir ve ekranında hemen görünür. "
+"Toplam 120 dakikadan fazla verilmez; sınav salonunda yazanlara ek süre salon"
+" monitöründen verilir."
+
+#, python-format
+msgctxt "exams.time_extension"
+msgid "Artıq verilib: +%(minutes)s dəq"
+msgstr "Zaten verildi: +%(minutes)s dk"
+
+#, python-format
+msgctxt "exams.time_extension"
+msgid ""
+"Bu tələbəyə %(minutes)s dəqiqə əlavə vaxt verilsin? Yalnız onun vaxtı "
+"uzanacaq, digər tələbələrə toxunulmur."
+msgstr ""
+"Bu öğrenciye %(minutes)s dakika ek süre verilsin mi? Yalnızca onun süresi "
+"uzar, diğer öğrenciler etkilenmez."
+
+msgctxt "exams.time_extension"
+msgid "Hazırda aktiv imtahanda: %%(count)s tələbə"
+msgstr "Şu anda sınavda: %%(count)s öğrenci"
+
+msgctxt "exams.time_extension"
+msgid ""
+"Zaldakı %%(count)s aktiv tələbəyə %%(minutes)s dəqiqə əlavə vaxt verilsin? "
+"Hər birinin qalan vaxtının üstünə gələcək."
+msgstr ""
+"Salondaki %%(count)s aktif öğrenciye %%(minutes)s dakika ek süre verilsin "
+"mi? Her birinin kalan süresinin üstüne eklenecek."
+
+msgctxt "exams.time_extension"
+msgid ""
+"Zaldakı bütün aktiv tələbələrə %%(minutes)s dəqiqə əlavə vaxt verilsin? Hər "
+"birinin qalan vaxtının üstünə gələcək."
+msgstr ""
+"Salondaki tüm aktif öğrencilere %%(minutes)s dakika ek süre verilsin mi? Her"
+" birinin kalan süresinin üstüne eklenecek."
+
+msgctxt "exams.time_extension"
+msgid ""
+"İmtahanda olan %%(count)s tələbəyə %%(minutes)s dəqiqə əlavə vaxt verilsin? "
+"Hər birinin qalan vaxtının üstünə gələcək."
+msgstr ""
+"Sınavdaki %%(count)s öğrenciye %%(minutes)s dakika ek süre verilsin mi? Her "
+"birinin kalan süresinin üstüne eklenecek."
+
+msgctxt "exams.time_extension"
+msgid ""
+"İmtahanda olan bütün tələbələrə %%(minutes)s dəqiqə əlavə vaxt verilsin? Hər"
+" birinin qalan vaxtının üstünə gələcək."
+msgstr ""
+"Sınavdaki tüm öğrencilere %%(minutes)s dakika ek süre verilsin mi? Her "
+"birinin kalan süresinin üstüne eklenecek."

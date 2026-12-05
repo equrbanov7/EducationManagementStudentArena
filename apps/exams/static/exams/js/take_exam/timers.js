@@ -20,22 +20,25 @@
         return secondsLeft;
     }
 
-    // 2026-11-20 (sahib: «internet gedəndə … bal bərpa etmək olmur»): vaxt bitəndə bağlantı yox idisə
-    // avtomatik təhvil BİR dəfə düşüb itirdi — son cavablar serverə çatmırdı. Şəbəkə xətasında server
-    // grace pəncərəsi (EXAM_SUBMIT_GRACE_SECONDS) ərzində bir neçə dəfə yenidən cəhd edilir.
-    var FINISH_NETWORK_RETRIES = 5;
-    var FINISH_RETRY_MS = 3000;
+    // 2026-11-20 → Sahib 2026-12-05: vaxt bitəndə bağlantı yox idisə avtomatik təhvil itirdi (əvvəl 5×3 s).
+    // İndi cavab sahələri dərhal kilidlənir, qaralama yazılır və TAM «bitir» `offline_flush=1` ilə tab açıq
+    // qaldıqca yenidən göndərilir (offline_finish.js). Modul yoxdursa (köhnə keş) — bir dəfəlik adi təhvil.
+    var TIME_UP_SEND_DELAY_MS = 1500;
 
-    function sendTimeUpFinish(ctx, triesLeft) {
-        ctx.finishRequestInFlight = true;
-        ns.draft.sendDraft(ctx, "finish").catch(function (err) {
-            ctx.finishRequestInFlight = false;
-            if (triesLeft > 0 && ctx.examTimeUp && err && err.name === "TypeError") {
-                setTimeout(function () {
-                    if (ctx.examTimeUp && !ctx.isFinishingExam) sendTimeUpFinish(ctx, triesLeft - 1);
-                }, FINISH_RETRY_MS);
-            }
-        });
+    // reason: "time_up" — imtahanın ÜMUMİ taymeri 00:00 (server deadline-ı hələ gəlməyibsə cəhdi bağlamır, əlavə vaxt
+    // bildirir); "question_time_up" — son sualın öz taymeri bitdi, imtahan adi qaydada bağlanır (rəy 2026-12-05).
+    function sendTimeUpFinish(ctx, delayMs, reason) {
+        if (ns.offlineFinish) {
+            ns.offlineFinish.start(ctx, reason || "time_up", { delayMs: delayMs });
+            return;
+        }
+        setTimeout(function () {
+            if (ctx.isFinishingExam) return;
+            ctx.finishRequestInFlight = true;
+            ns.draft.sendDraft(ctx, "finish").catch(function () {
+                ctx.finishRequestInFlight = false;
+            });
+        }, delayMs);
     }
 
     function handleQuestionTimerExpiry(ctx, slideElement) {
@@ -52,11 +55,8 @@
         } else {
             ns.progress.syncMarkedQuestionInput(ctx);
             ns.config.refreshFormCsrfToken(ctx);
-            ctx.finishRequestInFlight = true;
             ns.draft.persistLocalDraft(ctx);
-            ns.draft.sendDraft(ctx, "finish").catch(function () {
-                ctx.finishRequestInFlight = false;
-            });
+            sendTimeUpFinish(ctx, 0, "question_time_up");
         }
         ns.progress.updateProgress(ctx);
     }
@@ -337,9 +337,7 @@
                         ns.config.refreshFormCsrfToken(ctx);
                         ns.draft.persistLocalDraft(ctx);
 
-                        setTimeout(function () {
-                            sendTimeUpFinish(ctx, FINISH_NETWORK_RETRIES);
-                        }, 1500);
+                        sendTimeUpFinish(ctx, TIME_UP_SEND_DELAY_MS);
                         return;
                     }
 
@@ -353,6 +351,20 @@
                 ctx.examTimerInterval = setInterval(ctx.examTimerTick, 1000);
             } else {
                 document.getElementById("timer-value").textContent = "00:00";
+                // 2026-12-05: səhifə vaxt bitmiş halda açıldı (server grace pəncərəsi, cəhd hələ açıqdır) —
+                // lokal qaralama bərpa olunsun (navigation.init), sonra təhvil (əvvəl heç nə göndərilmirdi).
+                if (!isNaN(remainingSeconds) && ns.offlineFinish) {
+                    ctx.examTimeUp = true;
+                    // Pauza/əlavə vaxt gəlsə applyExtraTime səhifəni yeniləsin (təhvil göndərilmir).
+                    ctx.examTimerDeadlineMs = Date.now();
+                    ns.timers.bindTimeExtension(ctx);
+                    // start() qaralamanı YAZIR — bərpadan (navigation.init, settled-dən sonra) əvvəl çağırılmamalıdır.
+                    ns.writer.settled(ctx).then(function () {
+                        setTimeout(function () {
+                            sendTimeUpFinish(ctx, 0);
+                        }, TIME_UP_SEND_DELAY_MS);
+                    });
+                }
             }
         },
 
