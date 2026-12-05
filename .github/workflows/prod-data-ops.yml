@@ -2715,11 +2715,14 @@ jobs:
               fi
               ;;
             fix_ikt_syllabi_20261206)
-              # İrina «Müasir İKT»: sillabuslar QKU-575-ə + gözləyən versiya təsdiqi. batch boş — yaz; iktsyl-… — geri.
+              # İrina «Müasir İKT»: sillabuslar QKU-575-ə + gözləyən versiya təsdiqi. batch boş — yaz; iktsyl-… — geri;
+              # batch=share — 3/336F1 dosyesini 3/336F2 jurnalına paylaş.
               actor="$(superadmin_actor)"; test -n "$actor" || { echo "aktiv superadmin tapılmadı" >&2; exit 1; }
               echo "::add-mask::$actor"
               args=(--org "$ORG" --actor "$actor")
-              if [ -n "$BATCH" ]; then
+              if [ "$BATCH" = "share" ]; then
+                args+=(--share)
+              elif [ -n "$BATCH" ]; then
                 match "$BATCH" '^iktsyl-[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$' || { echo "batch = boş və ya iktsyl-…" >&2; exit 2; }
                 args+=(--undo "--batch=$BATCH")
               fi

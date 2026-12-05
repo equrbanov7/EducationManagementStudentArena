@@ -57,6 +57,7 @@ class Command(BaseCommand):
         parser.add_argument("--apply", action="store_true", help="Faktiki yaz (defolt: dry-run)")
         parser.add_argument("--batch", default="", help="Qaçış id-si (iktsyl-…); --undo üçün məcburi")
         parser.add_argument("--undo", action="store_true", help="--batch qaçışını geri qaytar")
+        parser.add_argument("--share", action="store_true", help="3/336F1 dosyesini 3/336F2 jurnalına paylaş")
 
     def handle(self, *args, **options):
         batch = str(options["batch"] or "").strip()
@@ -70,6 +71,8 @@ class Command(BaseCommand):
             try:
                 if options["undo"]:
                     fixer.undo(organization=organization, actor=actor, counts=counts, batch=batch)
+                elif options["share"]:
+                    used["batch"] = fixer.share_sibling(organization=organization, actor=actor, counts=counts)
                 else:
                     used["batch"] = fixer.run(organization=organization, actor=actor, counts=counts)
             except fixer.Refused:

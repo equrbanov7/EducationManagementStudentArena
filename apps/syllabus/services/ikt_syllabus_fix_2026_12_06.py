@@ -29,7 +29,7 @@ from core.constants import AuditAction
 
 from ..constants import SyllabusStatus
 from ..models import Syllabus, SyllabusShare
-from . import workflow
+from . import sharing, workflow
 from .offerings import approved_version_for, syllabus_for_offering
 
 RESOURCE = "syllabus.ikt_syllabi_20261206"
@@ -59,6 +59,11 @@ PIN = Pin(
     ),
     extra_groups=("036 P ing",),
 )
+
+
+#: 3/336F2-nin öz dosyesi heç vaxt olmayıb; eyni yük sətrindəki (az patok) 3/336F1-in təsdiqlənmiş dosyesi ona.
+#: Ümumi ``carry_approved_syllabi_20261108`` iki az namizədi (036 P, 3/336F1) görüb «ambiguous» sayır.
+SHARE = ("7ca7b959-6bb7-4b4a-8e77-1410367f18b2", "45bbc4f6-0aa1-48ee-99eb-9fc425e8a3e6")
 
 
 class Refused(Exception):
@@ -216,6 +221,44 @@ def run(*, organization, actor, counts: Counter, pin: Pin | None = None) -> str:
     return batch
 
 
+def share_sibling(*, organization, actor, counts: Counter, pair: tuple = SHARE) -> str:
+    """Mənbə jurnalın təsdiqlənmiş dosyesini boş qardaş jurnala paylaşır (``sharing.link_carry`` qaydaları 1–3)."""
+    from django.apps import apps
+
+    Offering = apps.get_model("registrar", "CourseOffering")
+    source_offering = Offering.objects.filter(organization=organization, pk=pair[0]).first()
+    target = Offering.objects.filter(organization=organization, pk=pair[1]).first()
+    if source_offering is None or target is None:
+        raise Refused("share_journal_missing")
+    source = Syllabus.objects.filter(organization=organization, offering_id=source_offering.pk, is_active=True).first()
+    if source is None or approved_version_for(source, metadata_only=True) is None:
+        raise Refused("share_source_not_approved")
+    code, row = sharing.link_carry(syllabus=source, offering=target, user=actor)
+    counts[f"share_{code}"] += 1
+    if row is None:
+        raise Refused(f"share_{code}")
+    batch = new_batch()
+    found = syllabus_for_offering(
+        organization=organization,
+        offering_id=target.pk,
+        subject_id=target.subject_id,
+        period_id=target.period_id,
+        instructor_id=target.instructor_id,
+    )
+    counts["target_has_approved"] += int(approved_version_for(found, metadata_only=True) is not None)
+    log_action(
+        AuditAction.UPDATE,
+        user=actor,
+        organization=organization,
+        resource_type=RESOURCE,
+        resource_id=batch,
+        resource_repr="İrina Abbaszadə · Müasir İKT sillabusu 3/336F2-yə paylaşıldı",
+        new_values={"batch": batch, "shares": [str(row.pk)]},
+        reason=REASON,
+    )
+    return batch
+
+
 def undo(*, organization, actor, counts: Counter, batch: str) -> None:
     from django.apps import apps
 
@@ -230,9 +273,11 @@ def undo(*, organization, actor, counts: Counter, batch: str) -> None:
     if AuditLog.objects.filter(organization=organization, resource_type=UNDO_RESOURCE, resource_id=batch).exists():
         raise Refused("batch_already_undone")
     data = dict(receipt.new_values or {})
+    for share_id in data.get("shares") or []:
+        counts["shares_removed"] += int(sharing.unlink_carry(share_id=share_id, organization=organization, user=actor))
     counts["syllabi_restored"] += Syllabus.objects.filter(
-        pk__in=data.get("syllabi") or [], subject_id=data["new_subject"]
-    ).update(subject_id=data["old_subject"], updated_at=timezone.now())
+        pk__in=data.get("syllabi") or [], subject_id=data.get("new_subject")
+    ).update(subject_id=data.get("old_subject"), updated_at=timezone.now())
     counts["approvals_kept"] += len(data.get("approved_versions") or [])
     log_action(
         AuditAction.UPDATE,
@@ -246,4 +291,4 @@ def undo(*, organization, actor, counts: Counter, batch: str) -> None:
     )
 
 
-__all__ = ["PIN", "Pin", "Refused", "run", "undo"]
+__all__ = ["PIN", "SHARE", "Pin", "Refused", "run", "share_sibling", "undo"]
