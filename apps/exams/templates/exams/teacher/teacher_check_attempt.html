@@ -72,6 +72,7 @@ köhnə JS müqaviləsinə görə saxlanılıb — indi görünən sahədir.
         </div>
         {% endif %}
         {% include "exams/teacher/partials/check_attempt/_midterm_journal_note.html" %}
+        {% include "exams/teacher/partials/check_attempt/_finish_review.html" %}
 
         <form method="post" id="gradingForm" class="tca-form" novalidate>
             {% csrf_token %}

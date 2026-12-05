@@ -129422,6 +129422,39 @@ msgctxt "registrar.final_results"
 msgid "Nəticə yoxdur"
 msgstr "Kein Ergebnis"
 
+msgctxt "exams.teacher.grading"
+msgid "Bu cəhdin yoxlaması artıq bitib."
+msgstr "Die Bewertung dieses Versuchs ist bereits abgeschlossen."
+
+msgctxt "exams.teacher.grading"
+msgid "Tələbənin internetsiz yazdığı cavablar hələ gələ bilər — yoxlamanı bir az sonra bitirin."
+msgstr "Offline geschriebene Antworten des Studenten können noch eintreffen — schließen Sie die Bewertung etwas später ab."
+
+msgctxt "exams.teacher.grading"
+msgid "Cavabı olan bütün suallara bal qoyun, sonra yoxlamanı bitirin."
+msgstr "Bewerten Sie alle beantworteten Fragen und schließen Sie dann die Bewertung ab."
+
+msgctxt "exams.teacher.grading"
+msgid "Yoxlama bitdi — cəhd yoxlanılmış kimi qeyd olundu."
+msgstr "Bewertung abgeschlossen — der Versuch ist als bewertet markiert."
+
+msgctxt "exams.teacher.grading"
+msgid "Yoxlanılacaq cavab qalmayıb"
+msgstr "Keine Antworten mehr zu bewerten"
+
+#, python-format
+msgctxt "exams.teacher.grading"
+msgid "Tələbənin internetsiz yazdığı cavablar %(time)s-a qədər gələ bilər. Bu vaxtdan sonra cəhd avtomatik bağlanacaq və ya yoxlamanı özünüz bitirə bilərsiniz."
+msgstr "Offline geschriebene Antworten des Studenten können bis %(time)s eintreffen. Danach wird der Versuch automatisch geschlossen, oder Sie schließen die Bewertung selbst ab."
+
+msgctxt "exams.teacher.grading"
+msgid "Tələbə yoxlanılacaq cavab yazmayıb (boş cavab 0 bal sayılır). Yoxlamanı bitirin — cəhd «Yoxlama gözləyənlər» siyahısından çıxacaq."
+msgstr "Der Student hat keine zu bewertende Antwort geschrieben (eine leere Antwort zählt 0 Punkte). Schließen Sie die Bewertung ab — der Versuch verschwindet aus der Liste «Ausstehende Bewertung»."
+
+msgctxt "exams.teacher.grading"
+msgid "Yoxlamanı bitir"
+msgstr "Bewertung abschließen"
+
 msgctxt "surveys.builder"
 msgid "Başqa heç kim — vəzifəsindən asılı olmayaraq — bu sorğunu (qurucuda, nəticələrdə, heç yerdə) görmür, yalnız aşağıda seçdikləriniz."
 msgstr "Niemand sonst — unabhängig von der Position — sieht diese Umfrage (im Editor, in den Ergebnissen, nirgends), nur die unten Ausgewählten."

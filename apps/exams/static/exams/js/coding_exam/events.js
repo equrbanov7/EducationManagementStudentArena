@@ -275,7 +275,7 @@ export function bindCodingExamEvents(ctx) {
     window.addEventListener("message", ctx.handlePreviewMessage);
 
     window.addEventListener("beforeunload", function (event) {
-        if (!ctx.hasUnsavedChanges || ctx.isSubmitting) {
+        if ((!ctx.hasUnsavedChanges && !ctx.hasPendingSaves()) || ctx.isSubmitting) {
             return;
         }
         event.preventDefault();

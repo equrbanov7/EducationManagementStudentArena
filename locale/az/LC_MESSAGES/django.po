@@ -127050,6 +127050,39 @@ msgctxt "registrar.final_results"
 msgid "Nəticə yoxdur"
 msgstr "Nəticə yoxdur"
 
+msgctxt "exams.teacher.grading"
+msgid "Bu cəhdin yoxlaması artıq bitib."
+msgstr "Bu cəhdin yoxlaması artıq bitib."
+
+msgctxt "exams.teacher.grading"
+msgid "Tələbənin internetsiz yazdığı cavablar hələ gələ bilər — yoxlamanı bir az sonra bitirin."
+msgstr "Tələbənin internetsiz yazdığı cavablar hələ gələ bilər — yoxlamanı bir az sonra bitirin."
+
+msgctxt "exams.teacher.grading"
+msgid "Cavabı olan bütün suallara bal qoyun, sonra yoxlamanı bitirin."
+msgstr "Cavabı olan bütün suallara bal qoyun, sonra yoxlamanı bitirin."
+
+msgctxt "exams.teacher.grading"
+msgid "Yoxlama bitdi — cəhd yoxlanılmış kimi qeyd olundu."
+msgstr "Yoxlama bitdi — cəhd yoxlanılmış kimi qeyd olundu."
+
+msgctxt "exams.teacher.grading"
+msgid "Yoxlanılacaq cavab qalmayıb"
+msgstr "Yoxlanılacaq cavab qalmayıb"
+
+#, python-format
+msgctxt "exams.teacher.grading"
+msgid "Tələbənin internetsiz yazdığı cavablar %(time)s-a qədər gələ bilər. Bu vaxtdan sonra cəhd avtomatik bağlanacaq və ya yoxlamanı özünüz bitirə bilərsiniz."
+msgstr "Tələbənin internetsiz yazdığı cavablar %(time)s-a qədər gələ bilər. Bu vaxtdan sonra cəhd avtomatik bağlanacaq və ya yoxlamanı özünüz bitirə bilərsiniz."
+
+msgctxt "exams.teacher.grading"
+msgid "Tələbə yoxlanılacaq cavab yazmayıb (boş cavab 0 bal sayılır). Yoxlamanı bitirin — cəhd «Yoxlama gözləyənlər» siyahısından çıxacaq."
+msgstr "Tələbə yoxlanılacaq cavab yazmayıb (boş cavab 0 bal sayılır). Yoxlamanı bitirin — cəhd «Yoxlama gözləyənlər» siyahısından çıxacaq."
+
+msgctxt "exams.teacher.grading"
+msgid "Yoxlamanı bitir"
+msgstr "Yoxlamanı bitir"
+
 msgctxt "surveys.builder"
 msgid "Başqa heç kim — vəzifəsindən asılı olmayaraq — bu sorğunu (qurucuda, nəticələrdə, heç yerdə) görmür, yalnız aşağıda seçdikləriniz."
 msgstr "Başqa heç kim — vəzifəsindən asılı olmayaraq — bu sorğunu (qurucuda, nəticələrdə, heç yerdə) görmür, yalnız aşağıda seçdikləriniz."
