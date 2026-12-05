@@ -167,6 +167,7 @@ INTENTIONAL_EXEMPTIONS = {
     # 2026-12-05 MR-001180 pay köçürməsi + MR-001175 köhnə sillabuslar: eyni `relocate_twin_enrollment.run_plan` gövdəsi.
     "apps/registrar/management/commands/move_share_students_20261205.py",
     "apps/registrar/management/commands/retire_old_syllabi_20261205.py",
+    "apps/registrar/management/commands/switch_felsefe_syllabus_20261205.py",
     "apps/registrar/management/commands/deactivate_journal_share_20261126.py",
     "apps/registrar/management/commands/split_shared_lessons_20261126.py",
     "apps/registrar/management/commands/merge_334f_journals_20261126.py",

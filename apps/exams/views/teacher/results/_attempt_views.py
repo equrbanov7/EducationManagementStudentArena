@@ -303,6 +303,9 @@ def teacher_check_attempt(request, slug, attempt_id):
         )
         from apps.notifications.public import notify_student_about_feedback
 
+        if request.POST.get("finish_review") == "1":
+            return _finish_review_post(request, attempt, view_attempt_url, results_return_url)
+
         try:
             attempt, grading_changed = apply_manual_grading(
                 attempt_id=attempt.id,
@@ -345,8 +348,57 @@ def teacher_check_attempt(request, slug, attempt_id):
         "identity_window_seconds_left": identity_window_seconds,
         # 2026-10-24 (sahib): yazılı / kodlaşdırma midtermi — «saxlanan bal jurnala avtomatik yazılır» qeydi.
         "midterm_journal_note": grading_note_state(exam),
+        # Sahib 2026-12-05: yoxlanılacaq cavabı qalmayan cəhd ölü nöqtədə qalmasın — «Yoxlamanı bitir».
+        **_finish_review_context(attempt, qa_list),
     }
     return render(request, "exams/teacher/teacher_check_attempt.html", context)
+
+
+def _finish_review_context(attempt, qa_list):
+    from apps.exams.domain.attempt_deadline import offline_sync_window, write_window_end
+    from apps.exams.services.empty_attempt_review import offline_answers_may_arrive
+
+    now = timezone.now()
+    pending = [item for item in qa_list if item.get("has_answer_content") and item["answer"].teacher_score is None]
+    can_finish = not attempt.checked_by_teacher and not pending
+    offline_wait_until = None
+    if can_finish and offline_answers_may_arrive(attempt, now=now):
+        offline_wait_until = write_window_end(attempt) + offline_sync_window()
+    return {"can_finish_review": can_finish, "finish_review_wait_until": offline_wait_until}
+
+
+def _finish_review_post(request, attempt, view_attempt_url, results_return_url):
+    """«Yoxlamanı bitir» — yoxlanılacaq cavabı qalmayan cəhdi bağlayır (boş cavab 0 sayılır)."""
+    from apps.exams.services.empty_attempt_review import (
+        REASON_ALREADY_CHECKED,
+        REASON_OFFLINE_WINDOW_OPEN,
+        FinishReviewNotAllowed,
+        finish_review,
+    )
+    from apps.exams.services.manual_grading import ManualGradingAttemptNotFinished, ManualGradingWindowClosed
+
+    try:
+        finish_review(attempt_id=attempt.id, grader=request.user)
+    except (ManualGradingAttemptNotFinished, ManualGradingWindowClosed):
+        messages.error(request, pgettext_lazy("exams.view.results.message", "cannot_edit_after_five_minutes"))
+        return redirect(view_attempt_url)
+    except FinishReviewNotAllowed as exc:
+        if exc.code == REASON_ALREADY_CHECKED:
+            messages.info(request, pgettext("exams.teacher.grading", "Bu cəhdin yoxlaması artıq bitib."))
+            return redirect(results_return_url)
+        if exc.code == REASON_OFFLINE_WINDOW_OPEN:
+            message = pgettext(
+                "exams.teacher.grading",
+                "Tələbənin internetsiz yazdığı cavablar hələ gələ bilər — yoxlamanı bir az sonra bitirin.",
+            )
+        else:
+            message = pgettext(
+                "exams.teacher.grading", "Cavabı olan bütün suallara bal qoyun, sonra yoxlamanı bitirin."
+            )
+        messages.warning(request, message)
+        return redirect(request.get_full_path())
+    messages.success(request, pgettext("exams.teacher.grading", "Yoxlama bitdi — cəhd yoxlanılmış kimi qeyd olundu."))
+    return redirect(results_return_url)
 
 
 @login_required

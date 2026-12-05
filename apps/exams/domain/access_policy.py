@@ -167,6 +167,14 @@ class ExamAccessPolicyMixin:
                 still_active = True
         return still_active
 
+    def _open_attempt_outlives_end(self, user: User) -> bool:
+        """İmtahanın ``end_datetime``-ı keçsə də tələbənin ÖZ açıq cəhdinin vaxtı hələ bitməyib (sahib 2026-12-05).
+
+        Zal cəhdi və ya nəzarətçinin verdiyi əlavə vaxt cəhdin deadline-ını ``end_datetime``-dan o yana
+        aparır; kompüter dəyişəndə / brauzer çökəndə tələbə start yolu ilə həmin cəhdə qayıda bilməlidir.
+        Yeni cəhd açılmır — vaxtı bitmiş cəhd burada da bağlanır (``expire_if_time_limit_reached``)."""
+        return self._user_has_active_attempt(user)
+
     def _user_has_active_attempt(self, user: User) -> bool:
         return self._expire_and_any_still_open(
             self.attempts.filter(user=user, status__in=["draft", "in_progress"]).order_by("-started_at")
@@ -339,7 +347,7 @@ class ExamAccessPolicyMixin:
             start_str = self.start_datetime.strftime("%d.%m.%Y %H:%M")
             return False, pgettext("exams.model.access", "exam_not_started").format(start_str=start_str)
 
-        if not trial and self.is_after_end():
+        if not trial and self.is_after_end() and not self._open_attempt_outlives_end(user):
             return False, pgettext("exams.model.access", "exam_ended")
 
         # EXAM-P1-03: exclusion public imtahanlara da şamildir və aktiv cəhdin
