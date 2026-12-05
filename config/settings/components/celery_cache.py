@@ -106,6 +106,12 @@ CELERY_BEAT_SCHEDULE = {
         "task": "exams.expire_overdue_attempts",
         "schedule": 60.0,  # seconds
     },
+    # Cavabsız bitmiş yazılı / praktiki cəhd yoxlama növbəsində ilişib qalmasın (sahib 2026-12-05):
+    # oflayn pəncərə bağlanandan sonra 0 balla «yoxlanılıb» bağlanır. 5 dəqiqədən bir.
+    "exams-close-empty-manual-attempts": {
+        "task": "exams.close_empty_manual_attempts",
+        "schedule": 300.0,  # seconds
+    },
     # Sorğu platforması (2026-09-30): açılış tarixi çatmış sorğular üçün auditoriyaya in-app
     # bildiriş (hər sorğu üçün bir dəfə — `notified_at`). Saatda bir.
     "surveys-notify-due": {

@@ -41,6 +41,11 @@ def _attempt_has_any_answer(attempt) -> bool:
     if attempt.answers.filter(Q(has_paint=True) | Q(paint_image__isnull=False)).exists():
         return True
 
+    # Praktiki (coding) imtahanın kod qaralamaları ``CodingSubmission``-dadır (sahib 2026-12-05): onlar
+    # sayılmasa, yenidən girişdə sual dəsti yenidən qurulur və tələbənin yazdığı kod «yetim» qalır.
+    if attempt.coding_submissions.exists():
+        return True
+
     return False
 
 

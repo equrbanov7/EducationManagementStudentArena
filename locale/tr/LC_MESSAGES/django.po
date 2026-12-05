@@ -126940,3 +126940,36 @@ msgstr "Kaldı — bütünleme"
 msgctxt "registrar.final_results"
 msgid "Nəticə yoxdur"
 msgstr "Sonuç yok"
+
+msgctxt "exams.teacher.grading"
+msgid "Bu cəhdin yoxlaması artıq bitib."
+msgstr "Bu denemenin değerlendirmesi zaten tamamlandı."
+
+msgctxt "exams.teacher.grading"
+msgid "Tələbənin internetsiz yazdığı cavablar hələ gələ bilər — yoxlamanı bir az sonra bitirin."
+msgstr "Öğrencinin çevrimdışı yazdığı cevaplar hâlâ gelebilir — değerlendirmeyi biraz sonra bitirin."
+
+msgctxt "exams.teacher.grading"
+msgid "Cavabı olan bütün suallara bal qoyun, sonra yoxlamanı bitirin."
+msgstr "Cevaplanan tüm sorulara puan verin, sonra değerlendirmeyi bitirin."
+
+msgctxt "exams.teacher.grading"
+msgid "Yoxlama bitdi — cəhd yoxlanılmış kimi qeyd olundu."
+msgstr "Değerlendirme bitti — deneme değerlendirilmiş olarak işaretlendi."
+
+msgctxt "exams.teacher.grading"
+msgid "Yoxlanılacaq cavab qalmayıb"
+msgstr "Değerlendirilecek cevap kalmadı"
+
+#, python-format
+msgctxt "exams.teacher.grading"
+msgid "Tələbənin internetsiz yazdığı cavablar %(time)s-a qədər gələ bilər. Bu vaxtdan sonra cəhd avtomatik bağlanacaq və ya yoxlamanı özünüz bitirə bilərsiniz."
+msgstr "Öğrencinin çevrimdışı yazdığı cevaplar %(time)s saatine kadar gelebilir. Bundan sonra deneme otomatik kapanır veya değerlendirmeyi kendiniz bitirebilirsiniz."
+
+msgctxt "exams.teacher.grading"
+msgid "Tələbə yoxlanılacaq cavab yazmayıb (boş cavab 0 bal sayılır). Yoxlamanı bitirin — cəhd «Yoxlama gözləyənlər» siyahısından çıxacaq."
+msgstr "Öğrenci değerlendirilecek cevap yazmadı (boş cevap 0 puan sayılır). Değerlendirmeyi bitirin — deneme «Değerlendirme bekleyenler» listesinden çıkacak."
+
+msgctxt "exams.teacher.grading"
+msgid "Yoxlamanı bitir"
+msgstr "Değerlendirmeyi bitir"

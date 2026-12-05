@@ -170,6 +170,21 @@ def expire_overdue_attempts():
     return expired
 
 
+@shared_task(name="exams.close_empty_manual_attempts")
+def close_empty_manual_attempts():
+    """
+    Cavabsız bitmiş yazılı / praktiki cəhdləri 0 balla «yoxlanılıb» bağlayır (sahib 2026-12-05) — onlar
+    müəllimin «Yoxlama gözləyənlər» siyahısında əbədi qalmasın. Oflayn təhvil pəncərəsi açıq olan cəhd
+    gözləyir. Qlobal sweep; hər cəhd öz imtahanının təşkilatına yazılır.
+    """
+    from apps.exams.services.empty_attempt_review import close_empty_manual_attempts as sweep
+
+    closed = sweep(scope=_worker_bypass_scope)
+    if closed:
+        logger.info("close_empty_manual_attempts: closed %d attempt(s)", closed)
+    return closed
+
+
 @shared_task(name="exams.reap_stuck_extraction_jobs")
 def reap_stuck_extraction_jobs(lease_seconds: int = 1200):
     """EXAM-P1-15: crash-safe lease reaper.

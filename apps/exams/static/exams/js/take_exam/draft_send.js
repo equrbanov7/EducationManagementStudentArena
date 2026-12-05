@@ -68,7 +68,12 @@
             formData.append("changed_questions[]", questionId);
             appendFieldsByName(ctx, formData, "q_" + questionId);
             if (ctx.autoSaveBinaryUploadsEnabled) {
-                appendFieldsByName(ctx, formData, "file_" + questionId + "[]");
+                // Sahib 2026-12-05 (kompüter dəyişəndə fayl/rəsm itməsin): fayllar YALNIZ seçimi dəyişən suala
+                // göndərilir — server göndərilməyən faylı silmir, hər mətn autosave-i onları təkrar yükləmir.
+                // Rəsm sahələri isə həmişə: `paint_enabled` olmasa server rəsmi silir.
+                if (ctx.binaryDirtyQuestionIds.has(String(questionId))) {
+                    appendFieldsByName(ctx, formData, "file_" + questionId + "[]");
+                }
                 appendFieldsByName(ctx, formData, "paint_enabled_" + questionId);
                 appendFieldsByName(ctx, formData, "paint_clear_" + questionId);
                 appendFieldsByName(ctx, formData, "paint_data_" + questionId);
