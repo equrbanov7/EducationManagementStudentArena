@@ -27,6 +27,8 @@ from __future__ import annotations
 
 import re
 
+from django.db.models import Q
+
 KINDS = ("lecture", "seminar", "lab")
 _NUMBER = re.compile(r"\d+")
 
@@ -69,8 +71,27 @@ def _split_total(total: int, sections: int, exact: bool, lecture: int) -> int:
     return share
 
 
+#: Sahib 2026-12-05: sətrin fənn üzrə RƏSMİ saatı (bir qrup üçün, modalda məcburi) — varsa hər şeydən üstündür.
+OFFICIAL_FIELDS = (
+    ("lecture", "official_lecture_hours"),
+    ("seminar", "official_seminar_hours"),
+    ("lab", "official_lab_hours"),
+)
+
+
+def row_official_hours(row) -> dict:
+    """Sətrin rəsmi saatı ``{növ: saat}`` (boş növlər atılır); rəsmi saat yazılmayıbsa ``{}``."""
+    return {kind: _int(getattr(row, field, 0)) for kind, field in OFFICIAL_FIELDS if _int(getattr(row, field, 0))}
+
+
 def row_group_hours(row, *, group_count: int | None = None) -> dict:
-    """BİR tapşırıq sətrindən bir qrupa düşən ``{növ: saat}`` (boş növlər atılır)."""
+    """BİR tapşırıq sətrindən bir qrupa düşən ``{növ: saat}`` (boş növlər atılır).
+
+    Sahib 2026-12-05: sətirdə fənnin RƏSMİ saatı yazılıbsa (bir qrup üçün) — o götürülür; müəllimin jurnal saatı
+    (``*_plan``) ondan az ola bilər (fərq «Passiv»dir), fənnin saatı isə rəsmidir."""
+    official = row_official_hours(row)
+    if official:
+        return official
     lecture = _int(row.lecture_plan) or _int(row.lecture_total)
     hours = {"lecture": lecture} if lecture else {}
     groups = None
@@ -124,6 +145,42 @@ def _row_matches(row, group_ids, offering) -> bool:
     return getattr(row, "row_kind", "") != INTENSIVE_ROW_KIND
 
 
+def _offering_rows(offering):
+    """Açılışın yük sətirləri (``workload_hours_for_offering`` süzgəci) — ``None``: mənbə yoxdur."""
+    TaskRow = _task_row_model()
+    if TaskRow is None:
+        return None
+    rows = TaskRow.objects.filter(
+        organization_id=offering.organization_id, subject_id=offering.subject_id, period_id=offering.period_id
+    ).exclude(task__status="cancelled")
+    if is_intensive(offering):
+        return rows.filter(intensive_offering_id=offering.pk)
+    if offering.group_id:
+        return rows.filter(groups=offering.group_id)
+    return rows.exclude(row_kind=INTENSIVE_ROW_KIND)
+
+
+def official_hours_for_offering(offering) -> dict:
+    """Açılışın yük sətirlərindəki fənnin RƏSMİ saatı (bir qrup üçün) — ``{}``: rəsmi saat yazılmayıb.
+
+    Sahib 2026-12-05: «sillabus buna əsasən formalaşsın» — :func:`apps.registrar.plan_hours.plan_hours_for_offering`
+    bunu tədris planından və yük payından ƏVVƏL götürür. Bir neçə sətir → növ üzrə ən böyüyü (təkrar sətirlər)."""
+    if offering is None or not (getattr(offering, "subject_id", None) and getattr(offering, "period_id", None)):
+        return {}
+    rows = _offering_rows(offering)
+    if rows is None:
+        return {}
+    fields = [field for _kind, field in OFFICIAL_FIELDS]
+    values = rows.filter(
+        Q(official_lecture_hours__gt=0) | Q(official_seminar_hours__gt=0) | Q(official_lab_hours__gt=0)
+    )
+    shares = [
+        {kind: _int(value) for (kind, _field), value in zip(OFFICIAL_FIELDS, item, strict=True) if _int(value)}
+        for item in values.values_list(*fields)
+    ]
+    return merge_group_hours(shares)
+
+
 def workload_hours_for_offering(offering) -> dict:
     """Açılışın (fənn + dövr + qrup) yük sətirlərindən BİR QRUPUN bölgüsü (``{}`` — sətir yoxdur)."""
     if offering is None or not (getattr(offering, "subject_id", None) and getattr(offering, "period_id", None)):
@@ -132,20 +189,10 @@ def workload_hours_for_offering(offering) -> dict:
 
     if cohort_hours := hours_for_offering(offering):
         return cohort_hours
-    TaskRow = _task_row_model()
-    if TaskRow is None:
+    # MR-654/659 (2026-11-23): intensiv kursun saatı YALNIZ öz sətrindəndir (16 + 9) — ``_offering_rows``.
+    rows = _offering_rows(offering)
+    if rows is None:
         return {}
-    rows = TaskRow.objects.filter(
-        organization_id=offering.organization_id, subject_id=offering.subject_id, period_id=offering.period_id
-    ).exclude(task__status="cancelled")
-    if is_intensive(offering):
-        # MR-654/659 (2026-11-23): intensiv kursun saatı YALNIZ öz sətrindəndir (16 + 9). Qrupsuz açılış əvvəl fənnin
-        # BÜTÜN sətirlərinin ən böyüyünü (adi qrupların 30 + 30) alırdı → sillabus 15 həftə göstərirdi.
-        rows = rows.filter(intensive_offering_id=offering.pk)
-    elif offering.group_id:
-        rows = rows.filter(groups=offering.group_id)
-    else:
-        rows = rows.exclude(row_kind=INTENSIVE_ROW_KIND)
     shares = [row_group_hours(row, group_count=row.groups.count) for row in rows.order_by("-updated_at")]
     return merge_group_hours(shares)
 
@@ -185,7 +232,10 @@ def workload_hours_by_offering(offerings) -> dict:
 
 
 __all__ = [
+    "OFFICIAL_FIELDS",
     "merge_group_hours",
+    "official_hours_for_offering",
+    "row_official_hours",
     "row_group_hours",
     "section_count",
     "workload_hours_by_offering",

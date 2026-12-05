@@ -181,6 +181,10 @@ class TeachingTaskRow(UUIDModel, TimeStampedModel, OrderedModel):
     official_lecture_hours = models.PositiveIntegerField(default=0, db_default=0)
     official_seminar_hours = models.PositiveIntegerField(default=0, db_default=0)
     official_lab_hours = models.PositiveIntegerField(default=0, db_default=0)
+    # Sahib 2026-12-05: bəzi fənlərdə seminar yox «Praktiki məşğələ» keçir. YALNIZ AD: saxlanan dərs növü ``seminar``
+    # qalır (bal, pay, yük, passiv avto-doldurma dəyişmir); bayraq açılışın ``seminar_is_practical``-na ötürülür
+    # (``services.practical_sync``) və jurnal / cədvəl / sillabusda «Seminar» əvəzinə «Praktiki məşğələ» görünür.
+    seminar_is_practical = models.BooleanField(default=False, db_default=False)
     consult_hours = models.PositiveIntegerField(default=0)
     exam_hours = models.PositiveIntegerField(default=0)
     thesis_hours = models.PositiveIntegerField(default=0)

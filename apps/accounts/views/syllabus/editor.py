@@ -28,7 +28,7 @@ from __future__ import annotations
 from django.urls import reverse
 from django.utils.translation import pgettext_lazy
 
-from apps.registrar.public import credit_source
+from apps.registrar.public import credit_source, offering_is_practical
 from apps.syllabus.public import (
     MIN_DESCRIPTION_CHARS,
     MIN_GOAL_CHARS,
@@ -50,7 +50,7 @@ from apps.syllabus.public import (
 
 from . import editor_panels as panels_builder
 from .labels import HOUR_KIND_LABELS, STATUS_TONES, issue_text
-from .plan_hours_source import ensure_plan_hours, override_state
+from .plan_hours_source import ensure_plan_hours_tracked, official_pending, override_state
 from .preview import build_preview_blocks
 from .reuse_context import editor_reuse_state
 from .share_context import editor_share_state
@@ -404,7 +404,7 @@ def build_syllabus_editor_section(request, *, organization, version) -> dict:
         }
 
     syllabus = context["syllabus"]
-    plan_hours, plan_manual = ensure_plan_hours(syllabus, context, write=set_plan_hours)
+    plan_hours, plan_manual, rewritten = ensure_plan_hours_tracked(syllabus, context, write=set_plan_hours)
     # Sahib 2026-09-21: təzə qaralamada saat bölgüsü plandan ÖZÜ düzülür
     # (2-2-…-qalıq).  Yazıldısa context yenidən qurulur ki, revision/tamamlanma
     # şablona təzə getsin (optimistik kilid köhnə revision ilə qalmasın).
@@ -412,7 +412,8 @@ def build_syllabus_editor_section(request, *, organization, version) -> dict:
         plan_hours
         and context.get("view_state") == "normal"
         and context.get("can_edit", context.get("is_author"))
-        and seed_week_hours(context["version"], plan_hours)
+        # Sahib 2026-12-05: plan saatı (fənnin rəsmi saatı) indicə dəyişdisə qaralamanın cədvəli ona uyğunlaşır.
+        and seed_week_hours(context["version"], plan_hours, refit=rewritten)
     ):
         context = build_syllabus_editor_context(request, organization=organization, version=version)
     completion = context["completion"]
@@ -470,7 +471,11 @@ def build_syllabus_editor_section(request, *, organization, version) -> dict:
     week_data = section_map.get(SectionKey.WEEK.value, {})
     week_rows = _week_rows(week_data, tags, plan_hours)
     hours = _hour_totals(week_rows, plan_hours)
+    week_blank = panels_builder.blank_week_row(tags, plan_hours, week_rows)
+    if syllabus.offering_id and offering_is_practical(syllabus.offering):
+        panels_builder.relabel_practical(week_rows, hours, week_blank)  # sahib 2026-12-05: yalnız ad
     hours["has_plan"] = bool(plan_hours)
+    hours["official_pending"] = official_pending(syllabus, context["version"])
     hours["credit"] = credit_source.syllabus_credit_for_offering(syllabus.offering) or syllabus.subject.ects
     # Əl ilə daxil edilən saat: forma həmişə görünür (seçilmiş dəyərlərlə) — sonradan düzəltmək olur.
     hours["manual"] = plan_manual and context["view_state"] == "normal"
@@ -540,7 +545,7 @@ def build_syllabus_editor_section(request, *, organization, version) -> dict:
             "outcome_tags": tags,
             "week_rows": week_rows,
             # «+ Sətir əlavə et» üçün boş sətir şablonu (nömrə `__N__`, JS əvəz edir).
-            "week_blank_row": panels_builder.blank_week_row(tags, plan_hours, week_rows),
+            "week_blank_row": week_blank,
             # Plandan ARTIQ sətir sayı — şablon xəbərdarlıq qutusunu bununla açır.
             "week_extra_count": sum(1 for row in week_rows if row["is_extra"]),
             "hours": hours,

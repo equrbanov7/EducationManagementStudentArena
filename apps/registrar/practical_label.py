@@ -10,7 +10,8 @@ Bayraq AÇILIŞDADIR (``CourseOffering.seminar_is_practical``), fənndə yox:
   semestrdə həm praktiki, həm adi seminar jurnalı ilə keçib; fənn kartı isə ixtisaslar arasında ortaqdır;
 * növ etiketi onsuz da açılışın dərs / slot sətrindən oxunur — əlavə JOIN yoxdur.
 
-Yalnız fənnin açıq şəkildə Dizayn kafedrasına aid olduğu və bayraq ``True`` olan açılışda insana göstərilən hər «Seminar» etiketi «Praktiki məşğələ» olur: jurnal sütun başlığı,
+Yalnız fənnin açıq şəkildə Dizayn kafedrasına aid olduğu (və ya — sahib 2026-12-05 — «Dərs yükü» plan sətrində seminarın
+açıq «Praktiki məşğələ» seçildiyi) və bayraq ``True`` olan açılışda insana göstərilən hər «Seminar» etiketi «Praktiki məşğələ» olur: jurnal sütun başlığı,
 tip pillələri və dərs modalının növ seçicisi, cədvəl hüceyrəsi, «Keçilmiş dərslər», tələbənin jurnal / davamiyyət
 tarixçəsi.
 
@@ -82,11 +83,17 @@ def _subject_is_practical(subject_id) -> bool:
 
 
 def offering_is_practical(offering) -> bool:
-    from .design_practical_scope import is_design_offering
+    """Səviyyə fənni (həmişə) və ya bayraqlı açılış + (dizayn / dil kafedrası VƏ YA yük sətrinin açıq seçimi).
+
+    Sahib 2026-12-05: «Dərs yükü» plan sətrindəki «Seminar / Praktiki məşğələ» seçimi kafedra adından asılı deyil
+    (``workload.services.practical_sync`` bayrağı açılışa yazır; qapı :func:`workload_declares_practical`)."""
+    from .design_practical_scope import is_design_offering, workload_declares_practical
 
     if subject_forces_practical(offering):
         return True
-    return bool(getattr(offering, "seminar_is_practical", False)) and is_design_offering(offering)
+    if not getattr(offering, "seminar_is_practical", False):
+        return False
+    return is_design_offering(offering) or workload_declares_practical(offering)
 
 
 def kind_choices(offering=None, labels: dict | None = None) -> list:

@@ -127373,3 +127373,28 @@ msgstr ""
 msgctxt "registrar.journal_explain"
 msgid "Bu jurnalda tələbəyə hələ qeyd yazılmayıb."
 msgstr "Bu jurnalda öğrenci için henüz kayıt yok."
+
+msgctxt "accounts.workload"
+msgid "Seminarın növü"
+msgstr "Seminer türü"
+
+msgctxt "accounts.workload"
+msgid "Praktiki məşğələ"
+msgstr "Uygulama dersi"
+
+msgctxt "accounts.workload"
+msgid "Yalnız ad dəyişir: jurnalda, cədvəldə və sillabusda «Seminar» əvəzinə «Praktiki məşğələ» yazılır. Saat, bal və bölgü eynidir."
+msgstr "Yalnızca ad değişir: defterde, ders programında ve izlencede «Seminer» yerine «Uygulama dersi» yazılır. Saat, puan ve dağılım aynıdır."
+
+msgctxt "accounts.workload"
+msgid "Sillabusun həftəlik planı da bu saatla qurulur (1 dərs = 2 saat)."
+msgstr "İzlencenin haftalık planı da bu saatlerle oluşturulur (1 ders = 2 saat)."
+
+msgctxt "accounts.syllabus"
+msgid "Praktiki məşğələ"
+msgstr "Uygulama dersi"
+
+#, python-format
+msgctxt "accounts.syllabus"
+msgid "Fənnin «Dərs yükü»ndəki rəsmi saatı fərqlidir: %(hours)s. Təsdiqlənmiş sillabus dəyişmir — yeni versiya açılanda həftəlik plan bu saatla qurulacaq."
+msgstr "Dersin «Ders yükü»ndeki resmi saati farklı: %(hours)s. Onaylanmış izlence değişmez — yeni sürüm açıldığında haftalık plan bu saatlerle oluşturulacak."

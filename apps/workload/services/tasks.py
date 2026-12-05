@@ -51,6 +51,7 @@ ROW_SCALAR_FIELDS = (
     "official_lecture_hours",
     "official_seminar_hours",
     "official_lab_hours",
+    "seminar_is_practical",
     "consult_hours",
     "exam_hours",
     "thesis_hours",
@@ -171,7 +172,14 @@ def list_years(*, organization, chair_ids=None) -> list[str]:
 # ── Sətir validasiyası ──────────────────────────────────────────────────────
 
 
+#: Məntiqi sahələr (modal: «Seminar / Praktiki məşğələ» seçimi, sahib 2026-12-05).
+_BOOL_FIELDS = {"seminar_is_practical"}
+_TRUE = {"1", "true", "on", "yes"}
+
+
 def _coerce(field: str, value):
+    if field in _BOOL_FIELDS:
+        return value if isinstance(value, bool) else str(value or "").strip().lower() in _TRUE
     if field in _INT_FIELDS:
         # QA 2026-09-05 (P3-22): JSON `true`/`false` `int(value)`-dan səssizcə
         # 1/0 alırdı (`bool` `int`-in alt-sinifidir) — məntiqi dəyər ədəd DEYİL,
