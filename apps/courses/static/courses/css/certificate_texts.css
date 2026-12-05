@@ -1,0 +1,136 @@
+/*
+ * courses/css/certificate_texts.css — sertifikat mətnləri redaktoru (2026-12-05).
+ * Solda forma, sağda yapışqan (sticky) canlı önizləmə; ≤1100 px-də önizləmə formanın ÜSTÜNƏ keçir.
+ */
+
+.crtx.crtp {
+    max-width: 1480px;
+}
+
+.crtx-heading h1 {
+    margin: 0;
+    color: var(--ems-fg, #0f172a);
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.crtx-heading p {
+    max-width: 720px;
+    margin: 4px 0 0;
+    color: var(--ems-fg-muted, #64748b);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.crtx-layout {
+    display: grid;
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.crtx-form {
+    display: grid;
+    gap: 14px;
+}
+
+.crtx-group {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--ems-border, #e2e8f0);
+    border-radius: 14px;
+    background: var(--ems-neutral-0, #fff);
+}
+
+.crtx-group legend {
+    float: left;
+    width: 100%;
+    margin: 0 0 2px;
+    padding: 0;
+    color: var(--ems-fg, #0f172a);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.crtx-field {
+    display: grid;
+    gap: 4px;
+}
+
+.crtx-field .ems-textarea {
+    resize: vertical;
+}
+
+.crtx-hint {
+    color: var(--ems-fg-muted, #64748b);
+    font-size: 0.76rem;
+    line-height: 1.45;
+}
+
+.crtx-error {
+    color: var(--ems-danger-600, #dc2626);
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.crtx-field--error .ems-input,
+.crtx-field--error .ems-textarea {
+    border-color: var(--ems-danger-500, #ef4444);
+}
+
+.crtx-alert {
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    background: #fef2f2;
+    color: #991b1b;
+    font-size: 0.85rem;
+}
+
+.crtx-actions {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 0;
+    background: linear-gradient(180deg, transparent, var(--ems-bg, #f8fafc) 30%);
+}
+
+.crtx-preview {
+    position: sticky;
+    top: calc(var(--ems-header-h, 64px) + 16px);
+}
+
+.crtx-preview__label {
+    margin: 0 0 8px;
+    color: var(--ems-fg-muted, #64748b);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+@media (max-width: 1100px) {
+    .crtx-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .crtx-preview {
+        position: static;
+        order: -1;
+    }
+}
+
+/* Önizləmə vərəqi ekranın hündürlüyünə sığsın (sticky — aşağı hissəsi kəsilməsin). */
+@media (min-width: 1101px) {
+    .crtx-preview .crtp-sheet {
+        max-width: calc((100vh - var(--ems-header-h, 64px) - 160px) * 842 / 595);
+        margin: 0 auto;
+    }
+}

@@ -3,17 +3,17 @@
  *
  * Vərəq A4 üfüqi nisbətindədir (297:210) və konteynerə görə miqyaslanır (`container-type` + `cqw`):
  * ekranda da, çapda da eyni kompozisiya. Çapda yalnız `.crtp-sheet` çıxır (toolbar/navbar gizlənir).
- * Rənglər sertifikat PDF-i ilə eynidir: tünd göy → indiqo zolaq, qızılı aksent, firuzəyi künc.
+ * Rənglər sertifikat PDF-i ilə eynidir (2026-12-05 redizayn): tünd-göy + tutqun qızılı, fil sümüyü vərəq.
  */
 
 .crtp {
-    --crt-navy: #0f172a;
-    --crt-indigo: #4f46e5;
-    --crt-teal: #0d9488;
-    --crt-gold: #c9a227;
-    --crt-gold-soft: #f4e6ba;
-    --crt-ink: #111827;
-    --crt-muted: #64748b;
+    --crt-navy: #142b4b;
+    --crt-gold: #b28d3d;
+    --crt-gold-light: #dfcea5;
+    --crt-paper: #fdfbf5;
+    --crt-watermark: #f6f2e8;
+    --crt-ink: #1c2330;
+    --crt-muted: #626b7a;
     max-width: 1120px;
     margin: 0 auto;
     padding: 20px 16px 48px;
@@ -34,245 +34,364 @@
     gap: 8px;
 }
 
-/* ── Vərəq ─────────────────────────────────────────────────────────── */
+/* ── Vərəq — RƏSMİ blank (2026-12-05 redizayn; PDF ilə eyni ölçülər: 1 pt ≈ 0.1188cqw) ───────────── */
+@font-face {
+    font-family: "WCU Cert Serif";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/DejaVuSerif.woff") format("woff");
+}
+
+@font-face {
+    font-family: "WCU Cert Serif";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/DejaVuSerif-Bold.woff") format("woff");
+}
+
+@font-face {
+    font-family: "WCU Cert Serif";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/DejaVuSerif-Italic.woff") format("woff");
+}
+
 .crtp-sheet {
+    --crt-serif: "WCU Cert Serif", "DejaVu Serif", Georgia, "Times New Roman", serif;
+    --crt-sans: "DejaVu Sans", "Manrope", system-ui, sans-serif;
     container-type: inline-size;
     position: relative;
-    display: grid;
-    grid-template-columns: 17.8% 1fr;
-    aspect-ratio: 297 / 210;
+    aspect-ratio: 842 / 595;
     overflow: hidden;
-    background: #fff;
+    background: var(--crt-paper);
     color: var(--crt-ink);
-    border-radius: 14px;
+    font-family: var(--crt-serif);
+    border-radius: 4px;
     box-shadow: 0 30px 60px -30px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(15, 23, 42, 0.06);
 }
 
-.crtp-band {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 7cqw 1.4cqw 4cqw;
-    background: linear-gradient(180deg, var(--crt-navy) 0%, #312e81 55%, var(--crt-indigo) 100%);
-    border-right: 0.36cqw solid var(--crt-gold);
-    color: #fff;
-    text-align: center;
+/* Çərçivə: tünd-göy xarici (5 pt), qızılı (1.4 pt) + açıq qızılı (0.5 pt) daxili xətt. */
+.crtp-sheet::before,
+.crtp-sheet::after,
+.crtp-frame {
+    position: absolute;
+    pointer-events: none;
+    content: "";
 }
 
-.crtp-band__logo {
-    display: grid;
-    place-items: center;
-    width: 9.5cqw;
-    height: 9.5cqw;
-    border-radius: 50%;
-    background: #fff;
+.crtp-sheet::before {
+    inset: 1.37cqw;
+    border: 0.594cqw solid var(--crt-navy);
 }
 
-.crtp-band__logo img {
-    width: 76%;
-    height: 76%;
-    object-fit: contain;
+.crtp-sheet::after {
+    inset: 2.77cqw;
+    border: 0.166cqw solid var(--crt-gold);
 }
 
-.crtp-band__org {
-    margin-top: 2.2cqw;
-    font-size: 1.05cqw;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    line-height: 1.35;
-    text-transform: uppercase;
-}
-
-.crtp-band__seal {
-    display: grid;
-    gap: 0.4cqw;
-    margin-top: auto;
-    padding-bottom: 1.2cqw;
-    border-bottom: 0.15cqw solid var(--crt-gold);
-    color: var(--crt-gold-soft);
-    font-size: 1.05cqw;
-    font-weight: 800;
-    letter-spacing: 0.3em;
-}
-
-.crtp-body {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin: 2.2cqw;
-    padding: 4.5cqw 5cqw 3cqw;
-    border: 0.11cqw solid var(--crt-gold-soft);
-    text-align: center;
+.crtp-frame {
+    inset: 3.33cqw;
+    border: 0.07cqw solid var(--crt-gold-light);
 }
 
 .crtp-corner {
     position: absolute;
+    width: 4.04cqw;
+    height: 4.04cqw;
+    border: 0 solid var(--crt-gold);
     pointer-events: none;
 }
 
-.crtp-corner--a {
-    top: -2.2cqw;
-    right: -2.2cqw;
-    width: 17.8cqw;
-    height: 14.3cqw;
-    background: #e7e6fb;
-    clip-path: polygon(0 0, 100% 0, 100% 100%);
+.crtp-corner::after {
+    position: absolute;
+    width: 0.6cqw;
+    height: 0.6cqw;
+    background: var(--crt-gold);
+    content: "";
+    transform: rotate(45deg);
 }
 
-.crtp-corner--b {
-    top: -2.2cqw;
-    right: -2.2cqw;
-    width: 9.5cqw;
-    height: 7.6cqw;
-    background: #79c7c0;
-    clip-path: polygon(0 0, 100% 0, 100% 100%);
+.crtp-corner--tl { top: 4.28cqw; left: 4.28cqw; border-width: 0.19cqw 0 0 0.19cqw; }
+.crtp-corner--tr { top: 4.28cqw; right: 4.28cqw; border-width: 0.19cqw 0.19cqw 0 0; }
+.crtp-corner--bl { bottom: 4.28cqw; left: 4.28cqw; border-width: 0 0 0.19cqw 0.19cqw; }
+.crtp-corner--br { right: 4.28cqw; bottom: 4.28cqw; border-width: 0 0.19cqw 0.19cqw 0; }
+.crtp-corner--tl::after { top: 0.6cqw; left: 0.6cqw; }
+.crtp-corner--tr::after { top: 0.6cqw; right: 0.6cqw; }
+.crtp-corner--bl::after { bottom: 0.6cqw; left: 0.6cqw; }
+.crtp-corner--br::after { right: 0.6cqw; bottom: 0.6cqw; }
+
+/* Solğun «WCU» su nişanı — mətnin arxasında. */
+.crtp-wm {
+    position: absolute;
+    inset: 9cqw 0 0;
+    display: grid;
+    place-items: center;
+    color: var(--crt-watermark);
+    font-size: 22.5cqw;
+    font-weight: 700;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
 }
 
-.crtp-corner--c {
-    bottom: -2.2cqw;
-    right: -2.2cqw;
-    width: 20.2cqw;
-    height: 13cqw;
-    background: #f4e8c6;
-    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+.crtp-inner {
+    position: absolute;
+    inset: 5.2cqw 6cqw 4.6cqw;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    line-height: 1;
+}
+
+:where(.crtp-inner) :where(p, h1) {
+    margin: 0;
+}
+
+/* Bootstrap reboot `p`/`h1` alt boşluğu (0,0,1) yuxarıdakı :where-i üstələyir — yalnız alt boşluğu sıfırla. */
+.crtp-inner p,
+.crtp-inner h1 {
+    margin-bottom: 0;
+}
+
+.crtp-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.crtp-logo {
+    width: 5.94cqw;
+    height: 5.94cqw;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.crtp-brand {
+    margin-top: 1.43cqw;
+    padding-left: 0.6cqw;
+    color: var(--crt-navy);
+    font-size: 1.78cqw;
+    font-weight: 700;
+    letter-spacing: 0.33em;
+    line-height: 1;
+}
+
+.crtp-org {
+    margin-top: 0.67cqw;
+    color: var(--crt-muted);
+    font-family: var(--crt-sans);
+    font-size: 0.95cqw;
+    letter-spacing: 0.2em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.crtp-divider {
+    position: relative;
+    width: 10.9cqw;
+    height: 0.6cqw;
+    margin-top: 0.95cqw;
+    background: linear-gradient(var(--crt-gold), var(--crt-gold)) left center / 4.5cqw 0.095cqw no-repeat,
+        linear-gradient(var(--crt-gold), var(--crt-gold)) right center / 4.5cqw 0.095cqw no-repeat;
+}
+
+.crtp-divider::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.5cqw;
+    height: 0.5cqw;
+    background: var(--crt-gold);
+    content: "";
+    transform: translate(-50%, -50%) rotate(45deg);
 }
 
 .crtp-title {
-    position: relative;
-    margin: 0;
+    margin-top: 1.72cqw;
+    padding-left: 0.83cqw;
     color: var(--crt-navy);
-    font-size: 4.1cqw;
-    font-weight: 900;
-    letter-spacing: 0.22em;
-    line-height: 1.1;
+    font-size: 4.75cqw;
+    font-weight: 700;
+    letter-spacing: 0.175em;
+    line-height: 1;
+    text-transform: uppercase;
 }
 
 .crtp-subtitle {
-    margin: 0.9cqw 0 0;
+    display: flex;
+    align-items: center;
+    gap: 1.66cqw;
+    margin-top: 0.8cqw;
     color: var(--crt-gold);
-    font-size: 1.15cqw;
-    font-weight: 800;
-    letter-spacing: 0.3em;
+    font-family: var(--crt-sans);
+    font-size: 1.07cqw;
+    font-weight: 700;
+    letter-spacing: 0.33em;
+    text-transform: uppercase;
+    line-height: 1;
+}
+
+.crtp-subtitle::before,
+.crtp-subtitle::after {
+    width: 4.75cqw;
+    height: 0.095cqw;
+    background: var(--crt-gold);
+    content: "";
 }
 
 .crtp-lead {
-    margin: 3.6cqw 0 0;
+    margin-top: 2.87cqw;
     color: var(--crt-muted);
-    font-size: 1.4cqw;
+    font-size: 1.48cqw;
+    font-style: italic;
 }
 
 .crtp-name {
-    margin: 1.4cqw 0 0;
-    padding: 0 2cqw 0.9cqw;
-    border-bottom: 0.14cqw solid var(--crt-gold);
-    font-size: 3.6cqw;
-    font-weight: 800;
-    line-height: 1.15;
+    min-width: 45cqw;
+    margin-top: 1.37cqw;
+    padding: 0 3cqw 0.83cqw;
+    border-bottom: 0.107cqw solid var(--crt-gold);
+    color: var(--crt-navy);
+    font-size: 3.56cqw;
+    font-weight: 700;
+    line-height: 1;
     overflow-wrap: anywhere;
 }
 
 .crtp-text {
-    max-width: 78%;
-    margin: 2.2cqw 0 0;
-    font-size: 1.4cqw;
-    line-height: 1.5;
+    max-width: 66.5cqw;
+    margin-top: 1.78cqw;
+    font-size: 1.43cqw;
+    line-height: 1.42;
 }
 
-.crtp-pill {
-    margin-top: 2cqw;
-    padding: 1.05cqw 3.2cqw;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #312e81, var(--crt-indigo));
-    color: #fff;
-    font-size: 2.2cqw;
-    font-weight: 800;
-    letter-spacing: 0.08em;
+.crtp-cred-label {
+    margin-top: 1.43cqw;
+    color: var(--crt-gold);
+    font-family: var(--crt-sans);
+    font-size: 0.89cqw;
+    font-weight: 700;
+    letter-spacing: 0.29em;
     text-transform: uppercase;
-    box-shadow: 0 1.2cqw 2.4cqw -1.4cqw rgba(79, 70, 229, 0.9);
+}
+
+.crtp-cred {
+    margin-top: 0.71cqw;
+    color: var(--crt-navy);
+    font-size: 2.02cqw;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    line-height: 1;
+    text-transform: uppercase;
 }
 
 .crtp-track {
-    margin: 1cqw 0 0;
+    margin-top: 0.57cqw;
     color: var(--crt-muted);
-    font-size: 1.15cqw;
+    font-family: var(--crt-sans);
+    font-size: 1.07cqw;
 }
 
 .crtp-foot {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    gap: 3cqw;
-    width: 100%;
-    margin-top: auto;
-    text-align: left;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: end;
+    justify-items: center;
+    position: absolute;
+    right: 0;
+    bottom: 2.77cqw;
+    left: 0;
 }
 
 .crtp-sign {
     display: grid;
-    gap: 0.6cqw;
-    min-width: 14cqw;
+    gap: 0.78cqw;
+    width: 15.2cqw;
+    margin-bottom: 2.07cqw;
 }
 
 .crtp-sign b {
-    padding-bottom: 0.6cqw;
-    border-bottom: 0.08cqw solid var(--crt-muted);
-    font-size: 1.45cqw;
+    padding-bottom: 0.44cqw;
+    border-bottom: 0.07cqw solid var(--crt-muted);
+    font-size: 1.37cqw;
+    font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
 .crtp-sign span {
     color: var(--crt-muted);
-    font-size: 1.02cqw;
+    font-family: var(--crt-sans);
+    font-size: 0.95cqw;
 }
 
-.crtp-rosette {
+.crtp-seal {
     display: grid;
     place-items: center;
     align-content: center;
-    width: 7.6cqw;
-    height: 7.6cqw;
+    width: 9.74cqw;
+    height: 9.74cqw;
+    margin-bottom: 0;
     border-radius: 50%;
-    background: radial-gradient(circle, var(--crt-gold) 58%, #fff 59%, #fff 64%, #d8bb5a 65%);
-    color: #fff;
-    font-size: 0.8cqw;
-    font-weight: 800;
-    letter-spacing: 0.08em;
+    background: radial-gradient(circle closest-side, var(--crt-gold) 0 73%, var(--crt-paper) 73.5% 75%,
+            var(--crt-gold) 75.5% 84%, var(--crt-paper) 84.5% 91%, var(--crt-gold-light) 91.5% 100%);
+    color: var(--crt-paper);
+    line-height: 1.05;
 }
 
-.crtp-rosette b {
-    font-size: 1cqw;
+.crtp-seal span,
+.crtp-seal small {
+    font-family: var(--crt-sans);
+    font-size: 0.71cqw;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
 }
 
-.crtp-verify {
-    display: flex;
-    align-items: flex-end;
-    gap: 1.4cqw;
-    margin-left: auto;
-}
-
-.crtp-verify__text {
-    display: grid;
-    gap: 0.35cqw;
-    text-align: right;
-    font-size: 1cqw;
-}
-
-.crtp-verify__text span {
-    color: var(--crt-indigo);
-}
-
-.crtp-verify__text code {
-    color: var(--crt-navy);
-    font-size: 1cqw;
+.crtp-seal b {
+    margin: 0.2cqw 0;
+    font-size: 1.78cqw;
     font-weight: 700;
 }
 
+.crtp-verify {
+    display: grid;
+    justify-items: center;
+    gap: 0.4cqw;
+    color: var(--crt-navy);
+    font-family: var(--crt-sans);
+}
+
+.crtp-verify b {
+    font-size: 0.89cqw;
+}
+
+.crtp-verify code {
+    margin-top: 0.3cqw;
+    color: var(--crt-navy);
+    font-family: var(--crt-sans);
+    font-size: 0.89cqw;
+    font-weight: 700;
+}
+
+.crtp-verify span {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--crt-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.83cqw;
+}
+
 .crtp-qr {
-    width: 9.6cqw;
-    height: 9.6cqw;
-    padding: 0.5cqw;
-    border: 0.08cqw solid #e2e8f0;
-    border-radius: 0.6cqw;
+    width: 8.1cqw;
+    height: 8.1cqw;
+    padding: 0.45cqw;
+    border: 0.07cqw solid var(--crt-gold-light);
     background: #fff;
     color: var(--crt-navy);
 }
@@ -332,12 +451,13 @@
     z-index: 3;
     display: grid;
     place-items: center;
-    color: rgb(79 70 229 / 9%);
-    font-size: 15cqw;
+    color: rgb(124 92 160 / 13%);
+    font-family: var(--crt-sans);
+    font-size: 11cqw;
     font-weight: 900;
     letter-spacing: 1.2cqw;
     pointer-events: none;
-    transform: rotate(-18deg);
+    transform: rotate(-16deg);
     user-select: none;
 }
 

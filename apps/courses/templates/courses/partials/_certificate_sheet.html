@@ -1,34 +1,36 @@
 {% load i18n static %}
-{% comment %}Sertifikat vərəqi (2026-12-05: certificate_detail.html-dən çıxarıldı — nümunə səhifəsi də eyni vərəqi göstərir).
-Kontekst: `certificate` (holder_name, course_title, certificate_title, teacher_name), `facts`, `organization`, `mark`
-(url / short_url / code), `qr_path`, `qr_size`, `issued_local`, `score_text`; `is_sample` — «NÜMUNƏ» su nişanı.{% endcomment %}
-  <article class="crtp-sheet{% if is_sample %} crtp-sheet--sample{% endif %}" aria-label="{% trans 'Sertifikat' context 'courses.certificate' %}">
-    <aside class="crtp-band">
-      <div class="crtp-band__logo">
-        {% if organization.logo %}<img src="{{ organization.logo.url }}" alt="">{% else %}<img src="{% static 'brand/wcu-logo-circle.png' %}" alt="">{% endif %}
-      </div>
-      <div class="crtp-band__org">{{ facts.org_name }}</div>
-      <div class="crtp-band__seal">
-        <span>{% trans "RƏSMİ" context "courses.certificate.pdf" %}</span>
-        <span>{% trans "SERTİFİKAT" context "courses.certificate.pdf" %}</span>
-      </div>
-    </aside>
+{% comment %}Sertifikat vərəqi — PDF (certificates/pdf.py) ilə eyni RƏSMİ dizayn (sahib 2026-12-05 redizayn: sol zolaq yox,
+fil sümüyü vərəq, tünd-göy + qızılı çərçivə, WCU). Kontekst: `certificate` (holder_name, course_title, certificate_title,
+teacher_name), `facts.track_label`, `organization`, `texts` (texts.resolve), `body_text`, `mark`, `qr_path`, `qr_size`,
+`issued_local`, `score_text`; `is_sample` — «NÜMUNƏ» su nişanı. `data-crt-text` — redaktorun canlı önizləmə qarmaqları.{% endcomment %}
+  <article class="crtp-sheet{% if is_sample %} crtp-sheet--sample{% endif %}" lang="az" data-crt-sheet
+           data-course="{{ certificate.course_title }}" data-score="{{ score_text }}"
+           aria-label="{% trans 'Sertifikat' context 'courses.certificate' %}">
+    <span class="crtp-frame" aria-hidden="true"></span>
+    <span class="crtp-corner crtp-corner--tl" aria-hidden="true"></span>
+    <span class="crtp-corner crtp-corner--tr" aria-hidden="true"></span>
+    <span class="crtp-corner crtp-corner--bl" aria-hidden="true"></span>
+    <span class="crtp-corner crtp-corner--br" aria-hidden="true"></span>
+    <span class="crtp-wm" aria-hidden="true" data-crt-text="brand" data-crt-fallback="WCU">{{ texts.brand|default:"WCU" }}</span>
+    {% if is_sample %}<span class="crtp-watermark" aria-hidden="true">{% trans "NÜMUNƏ" context "courses.certificate" %}</span>{% endif %}
 
-    <div class="crtp-body">
-      {% if is_sample %}<span class="crtp-watermark" aria-hidden="true">{% trans "NÜMUNƏ" context "courses.certificate" %}</span>{% endif %}
-      <span class="crtp-corner crtp-corner--a" aria-hidden="true"></span>
-      <span class="crtp-corner crtp-corner--b" aria-hidden="true"></span>
-      <span class="crtp-corner crtp-corner--c" aria-hidden="true"></span>
+    <div class="crtp-inner">
+      <header class="crtp-head">
+        {% if organization.logo %}<img class="crtp-logo" src="{{ organization.logo.url }}" alt="">{% else %}<img class="crtp-logo" src="{% static 'brand/wcu-logo-circle.png' %}" alt="">{% endif %}
+        <p class="crtp-brand" data-crt-text="brand">{{ texts.brand }}</p>
+        <p class="crtp-org" data-crt-text="org_line">{{ texts.org_line }}</p>
+        <span class="crtp-divider" aria-hidden="true"></span>
+      </header>
 
-      <h1 class="crtp-title">{% trans "SERTİFİKAT" context "courses.certificate.pdf" %}</h1>
-      <p class="crtp-subtitle">{% trans "UĞURLU TAMAMLAMA HAQQINDA" context "courses.certificate.pdf" %}</p>
+      <h1 class="crtp-title" data-crt-text="title">{{ texts.title }}</h1>
+      <p class="crtp-subtitle"><span data-crt-text="subtitle">{{ texts.subtitle }}</span></p>
 
-      <p class="crtp-lead">{% trans "Bu sertifikat təsdiq edir ki," context "courses.certificate.pdf" %}</p>
+      <p class="crtp-lead" data-crt-text="lead">{{ texts.lead }}</p>
       <p class="crtp-name">{{ certificate.holder_name }}</p>
-      <p class="crtp-text">
-        {% blocktrans context "courses.certificate" with course=certificate.course_title score=score_text %}«{{ course }}» kursunu uğurla başa vurmuş və yekun sertifikat imtahanından {{ score }} nəticə göstərmişdir.{% endblocktrans %}
-      </p>
-      <div class="crtp-pill">{{ certificate.certificate_title }}</div>
+      <p class="crtp-text" data-crt-body>{{ body_text }}</p>
+
+      <p class="crtp-cred-label" data-crt-text="credential_label">{{ texts.credential_label }}</p>
+      <p class="crtp-cred">{{ certificate.certificate_title }}</p>
       {% if facts.track_label and facts.track_label|lower != certificate.certificate_title|lower %}
         <p class="crtp-track">{{ facts.track_label }}</p>
       {% endif %}
@@ -36,28 +38,31 @@ Kontekst: `certificate` (holder_name, course_title, certificate_title, teacher_n
       <footer class="crtp-foot">
         <div class="crtp-sign">
           <b>{{ issued_local|date:"d.m.Y" }}</b>
-          <span>{% trans "Verilmə tarixi" context "courses.certificate.pdf" %}</span>
+          <span data-crt-text="date_label">{{ texts.date_label }}</span>
         </div>
         <div class="crtp-sign">
           <b>{{ certificate.teacher_name|default:"—" }}</b>
-          <span>{% trans "Kurs müəllimi" context "courses.certificate.pdf" %}</span>
+          <span data-crt-text="teacher_label">{{ texts.teacher_label }}</span>
         </div>
-        <div class="crtp-rosette" aria-hidden="true">
-          <span>{% trans "TƏSDİQ" context "courses.certificate.pdf" %}</span>
-          <b>{{ issued_local|date:"Y" }}</b>
+        <div class="crtp-seal" aria-hidden="true">
+          <span data-crt-text="seal_text">{{ texts.seal_text }}</span>
+          <b data-crt-text="brand" data-crt-fallback="WCU">{{ texts.brand|default:"WCU" }}</b>
+          <small>{{ issued_local|date:"Y" }}</small>
+        </div>
+        <div class="crtp-sign">
+          <b data-crt-text="signer_name">{{ texts.signer_name|default:"—" }}</b>
+          <span data-crt-text="signer_label">{{ texts.signer_label }}</span>
         </div>
         <div class="crtp-verify">
-          <div class="crtp-verify__text">
-            <b>{% trans "Həqiqiliyini yoxlayın" context "courses.certificate.pdf" %}</b>
-            <span>{{ mark.short_url }}</span>
-            <code>{{ mark.code }}</code>
-          </div>
+          <b data-crt-text="verify_label">{{ texts.verify_label }}</b>
           <svg class="crtp-qr" viewBox="-2 -2 {{ qr_size|add:4 }} {{ qr_size|add:4 }}" role="img"
                aria-label="{% trans 'QR kod — sertifikatın yoxlama səhifəsi' context 'courses.certificate' %}"
                shape-rendering="crispEdges">
             <rect x="-2" y="-2" width="{{ qr_size|add:4 }}" height="{{ qr_size|add:4 }}" fill="#ffffff"/>
             <path d="{{ qr_path }}" fill="currentColor"/>
           </svg>
+          <code>{{ mark.code }}</code>
+          <span>{{ mark.short_url }}</span>
         </div>
       </footer>
     </div>

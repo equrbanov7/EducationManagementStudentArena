@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% comment %}
+Sertifikat mətnlərinin redaktoru (sahib 2026-12-05). Solda forma, sağda canlı önizləmə — eyni vərəq partial-ı
+(`_certificate_sheet.html`, «NÜMUNƏ» su nişanı ilə). JS: certificate_texts.js (yazdıqca `[data-crt-text]`-ləri
+yeniləyir; boş sahə defolta düşür). Saxlanan mətn yalnız YENİ sertifikatlara təsir edir.
+{% endcomment %}
+
+{% block title %}{% trans "Sertifikat mətnləri" context "courses.certificate.texts" %}{% endblock %}
+
+{% block extraCss %}
+    <link rel="stylesheet" href="{% static 'css/ems_ui/controls.css' %}?v=20260909-hover">
+    <link rel="stylesheet" href="{% static 'courses/css/certificate_page.css' %}?v=20261205-official">
+    <link rel="stylesheet" href="{% static 'courses/css/certificate_texts.css' %}?v=20261205-1">
+{% endblock %}
+
+{% block extraJs %}
+    <script src="{% static 'courses/js/certificate_texts.js' %}?v=20261205-1" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="crtp crtx">
+  <div class="crtp-toolbar">
+    <div class="crtx-heading">
+      <h1>{% trans "Sertifikat mətnləri" context "courses.certificate.texts" %}</h1>
+      <p>{% trans "Sertifikatın üzərindəki yazıları burada dəyişin — önizləmədə dərhal görünür. Saxlanan mətn yalnız bundan sonra veriləcək sertifikatlara tətbiq olunur; verilmiş sertifikatlar dəyişmir." context "courses.certificate.texts" %}</p>
+    </div>
+    <div class="crtp-toolbar__actions">
+      <a class="ems-btn" href="{% url 'courses:certificate_sample' %}">
+        {% include "courses/partials/_cd_icon.html" with icon="file" size=16 %} {% trans "Nümunə səhifəsi" context "courses.certificate.texts" %}
+      </a>
+      <a class="ems-btn" href="{% url 'courses:certificate_sample_pdf' %}" target="_blank" rel="noopener">
+        {% include "courses/partials/_cd_icon.html" with icon="download" size=16 %} {% trans "Nümunə PDF" context "courses.certificate.texts" %}
+      </a>
+    </div>
+  </div>
+
+  <div class="crtx-layout">
+    <form class="crtx-form" method="post" data-crt-texts-form novalidate>
+      {% csrf_token %}
+      {% if has_errors %}
+        <p class="crtx-alert" role="alert">{% trans "Bəzi sahələr çox uzundur — qırmızı ilə işarələnənləri qısaldın." context "courses.certificate.texts" %}</p>
+      {% endif %}
+      {% for group in groups %}
+        <fieldset class="crtx-group">
+          <legend>{{ group.title }}</legend>
+          {% for field in group.fields %}
+            <div class="crtx-field{% if field.error %} crtx-field--error{% endif %}">
+              <label class="ems-field__label" for="crtx-{{ field.key }}">{{ field.label }}</label>
+              {% if field.multiline %}
+                <textarea class="ems-textarea" id="crtx-{{ field.key }}" name="{{ field.key }}" rows="3"
+                          maxlength="{{ field.max_length }}" placeholder="{{ field.default }}"
+                          data-crt-field="{{ field.key }}" data-default="{{ field.default }}">{{ field.value }}</textarea>
+                <small class="crtx-hint">{% trans "{course} — kursun adı, {score} — imtahan nəticəsi; sertifikatda avtomatik dolur." context "courses.certificate.texts" %}</small>
+              {% else %}
+                <input class="ems-input" type="text" id="crtx-{{ field.key }}" name="{{ field.key }}" value="{{ field.value }}"
+                       maxlength="{{ field.max_length }}" placeholder="{{ field.default }}"
+                       data-crt-field="{{ field.key }}" data-default="{{ field.default }}">
+              {% endif %}
+              {% if field.error %}<small class="crtx-error">{% blocktrans context "courses.certificate.texts" with n=field.error %}Ən çox {{ n }} simvol.{% endblocktrans %}</small>{% endif %}
+            </div>
+          {% endfor %}
+        </fieldset>
+      {% endfor %}
+      <div class="crtx-actions">
+        <button type="submit" class="ems-btn ems-btn--primary" name="action" value="save">
+          {% trans "Yadda saxla" context "courses.certificate.texts" %}
+        </button>
+        {% if is_customized %}
+          <button type="submit" class="ems-btn ems-btn--ghost" name="action" value="reset" formnovalidate>
+            {% trans "Defolt mətnləri bərpa et" context "courses.certificate.texts" %}
+          </button>
+        {% endif %}
+      </div>
+    </form>
+
+    <section class="crtx-preview" aria-label="{% trans 'Önizləmə' context 'courses.certificate.texts' %}">
+      <p class="crtx-preview__label">{% trans "Canlı önizləmə" context "courses.certificate.texts" %}</p>
+      {% include "courses/partials/_certificate_sheet.html" with is_sample=True %}
+    </section>
+  </div>
+</div>
+{% endblock %}

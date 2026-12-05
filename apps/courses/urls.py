@@ -18,6 +18,7 @@ Namespace: courses:
 from django.urls import path
 
 from . import views
+from .certificates import template_views as certificate_template_views
 from .certificates import views as certificate_views
 
 app_name = "courses"
@@ -48,6 +49,8 @@ urlpatterns = [
     path("<int:course_id>/certificate/claim/", certificate_views.claim_certificate, name="certificate_claim"),
     path("<int:course_id>/certificate/join/", certificate_views.join_certified_course, name="certificate_join"),
     path("certificate/sample/", certificate_views.certificate_sample, name="certificate_sample"),
+    path("certificate/sample/pdf/", certificate_views.certificate_sample_pdf, name="certificate_sample_pdf"),
+    path("certificate/texts/", certificate_template_views.certificate_texts, name="certificate_texts"),
     path("certificate/<uuid:certificate_id>/", certificate_views.certificate_detail, name="certificate_detail"),
     path("certificate/<uuid:certificate_id>/pdf/", certificate_views.certificate_pdf, name="certificate_pdf"),
     # GET /courses/<id>/edit/ → Kurs redaksiya

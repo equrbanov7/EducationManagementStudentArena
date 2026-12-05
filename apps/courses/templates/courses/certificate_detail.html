@@ -3,8 +3,8 @@
 {% load i18n %}
 
 {% comment %}
-Kurs sertifikatı — HTML görünüş (sahib 2026-12-03). PDF ilə eyni dizayn dili: solda tünd-indiqo zolaq,
-qızılı çərçivə, iri ad, ixtisas nişanı, imza xətləri, rozet və QR (publik /yoxla/<kod>/).
+Kurs sertifikatı — HTML görünüş (sahib 2026-12-03). PDF ilə eyni RƏSMİ dizayn (2026-12-05): fil sümüyü
+vərəq, tünd-göy + qızılı çərçivə, WCU, imza xətləri, möhür və QR (publik /yoxla/<kod>/).
 QR — server tərəfdə qurulan tək <path> (inline skript/stil yoxdur). Çap: course_certificate.js (`window.print`),
 çap CSS-i yalnız sertifikat vərəqini A4 üfüqi çıxarır.
 {% endcomment %}
@@ -13,7 +13,7 @@ QR — server tərəfdə qurulan tək <path> (inline skript/stil yoxdur). Çap: 
 
 {% block extraCss %}
     <link rel="stylesheet" href="{% static 'css/ems_ui/controls.css' %}?v=20260909-hover">
-    <link rel="stylesheet" href="{% static 'courses/css/certificate_page.css' %}?v=20261203-crt">
+    <link rel="stylesheet" href="{% static 'courses/css/certificate_page.css' %}?v=20261205-official">
 {% endblock %}
 
 {% block extraJs %}

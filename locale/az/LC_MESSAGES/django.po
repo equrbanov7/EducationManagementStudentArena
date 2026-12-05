@@ -125949,3 +125949,197 @@ msgstr "Veb proqramlaşdırmanın əsasları"
 msgctxt "courses.certificate"
 msgid "Bu, nümunədir. Sertifikatlı kursun yekun imtahanından ən azı %(percent)s nəticə göstərən tələbə belə rəsmi sertifikat alır: PDF yükləyir, çap edir, hər kəs isə QR kodla həqiqiliyini yoxlayır."
 msgstr "Bu, nümunədir. Sertifikatlı kursun yekun imtahanından ən azı %(percent)s nəticə göstərən tələbə belə rəsmi sertifikat alır: PDF yükləyir, çap edir, hər kəs isə QR kodla həqiqiliyini yoxlayır."
+
+msgctxt "courses.certificate.texts"
+msgid "Qısa ad (WCU)"
+msgstr "Qısa ad (WCU)"
+
+msgctxt "courses.certificate.texts"
+msgid "Təşkilatın adı"
+msgstr "Təşkilatın adı"
+
+msgctxt "courses.certificate.texts"
+msgid "Başlıq"
+msgstr "Başlıq"
+
+msgctxt "courses.certificate.texts"
+msgid "Alt başlıq"
+msgstr "Alt başlıq"
+
+msgctxt "courses.certificate.texts"
+msgid "Giriş cümləsi"
+msgstr "Giriş cümləsi"
+
+msgctxt "courses.certificate.texts"
+msgid "Əsas mətn"
+msgstr "Əsas mətn"
+
+msgctxt "courses.certificate.texts"
+msgid "İxtisas sözü"
+msgstr "İxtisas sözü"
+
+msgctxt "courses.certificate.texts"
+msgid "Tarix imzası"
+msgstr "Tarix imzası"
+
+msgctxt "courses.certificate.texts"
+msgid "Müəllim imzası"
+msgstr "Müəllim imzası"
+
+msgctxt "courses.certificate.texts"
+msgid "İkinci imza — ad"
+msgstr "İkinci imza — ad"
+
+msgctxt "courses.certificate.texts"
+msgid "İkinci imza — vəzifə"
+msgstr "İkinci imza — vəzifə"
+
+msgctxt "courses.certificate.texts"
+msgid "Möhürdəki söz"
+msgstr "Möhürdəki söz"
+
+msgctxt "courses.certificate.texts"
+msgid "QR üstündəki yazı"
+msgstr "QR üstündəki yazı"
+
+msgctxt "courses.certificate.texts"
+msgid "Başlıq hissəsi"
+msgstr "Başlıq hissəsi"
+
+msgctxt "courses.certificate.texts"
+msgid "İmzalar, möhür və QR"
+msgstr "İmzalar, möhür və QR"
+
+msgctxt "courses.certificate.texts"
+msgid "Sertifikat mətnləri"
+msgstr "Sertifikat mətnləri"
+
+msgctxt "courses.certificate.texts"
+msgid "Defolt mətnlər bərpa olundu."
+msgstr "Defolt mətnlər bərpa olundu."
+
+msgctxt "courses.certificate.texts"
+msgid "Sertifikat mətnləri yadda saxlanıldı. Yeni sertifikatlar bu mətnlə veriləcək."
+msgstr "Sertifikat mətnləri yadda saxlanıldı. Yeni sertifikatlar bu mətnlə veriləcək."
+
+msgctxt "courses.certificate.texts"
+msgid "Sertifikatın üzərindəki yazıları burada dəyişin — önizləmədə dərhal görünür. Saxlanan mətn yalnız bundan sonra veriləcək sertifikatlara tətbiq olunur; verilmiş sertifikatlar dəyişmir."
+msgstr "Sertifikatın üzərindəki yazıları burada dəyişin — önizləmədə dərhal görünür. Saxlanan mətn yalnız bundan sonra veriləcək sertifikatlara tətbiq olunur; verilmiş sertifikatlar dəyişmir."
+
+msgctxt "courses.certificate.texts"
+msgid "Nümunə səhifəsi"
+msgstr "Nümunə səhifəsi"
+
+msgctxt "courses.certificate.texts"
+msgid "Nümunə PDF"
+msgstr "Nümunə PDF"
+
+msgctxt "courses.certificate.texts"
+msgid "Bəzi sahələr çox uzundur — qırmızı ilə işarələnənləri qısaldın."
+msgstr "Bəzi sahələr çox uzundur — qırmızı ilə işarələnənləri qısaldın."
+
+msgctxt "courses.certificate.texts"
+msgid "{course} — kursun adı, {score} — imtahan nəticəsi; sertifikatda avtomatik dolur."
+msgstr "{course} — kursun adı, {score} — imtahan nəticəsi; sertifikatda avtomatik dolur."
+
+#, python-format
+msgctxt "courses.certificate.texts"
+msgid "Ən çox %(n)s simvol."
+msgstr "Ən çox %(n)s simvol."
+
+msgctxt "courses.certificate.texts"
+msgid "Yadda saxla"
+msgstr "Yadda saxla"
+
+msgctxt "courses.certificate.texts"
+msgid "Defolt mətnləri bərpa et"
+msgstr "Defolt mətnləri bərpa et"
+
+msgctxt "courses.certificate.texts"
+msgid "Önizləmə"
+msgstr "Önizləmə"
+
+msgctxt "courses.certificate.texts"
+msgid "Canlı önizləmə"
+msgstr "Canlı önizləmə"
+
+msgctxt "courses.certificate"
+msgid "Mətnləri redaktə et"
+msgstr "Mətnləri redaktə et"
+
+msgctxt "courses.certificate"
+msgid "Nümunə PDF"
+msgstr "Nümunə PDF"
+
+msgctxt "courses.certificate"
+msgid "Sertifikatın mətnlərini redaktə et"
+msgstr "Sertifikatın mətnlərini redaktə et"
+
+msgctxt "courses.certificate"
+msgid "başlıq, WCU, imzalar; bütün sertifikatlı kurslar üçün ortaqdır."
+msgstr "başlıq, WCU, imzalar; bütün sertifikatlı kurslar üçün ortaqdır."
+
+msgctxt "verification.public"
+msgid "Sertifikat həqiqidir"
+msgstr "Sertifikat həqiqidir"
+
+msgctxt "verification.public"
+msgid "Sertifikat ləğv edilib"
+msgstr "Sertifikat ləğv edilib"
+
+msgctxt "verification.public"
+msgid "Sertifikatın məlumatları"
+msgstr "Sertifikatın məlumatları"
+
+msgctxt "verification.public"
+msgid "Məxfilik üçün soyad qısaldılıb."
+msgstr "Məxfilik üçün soyad qısaldılıb."
+
+msgctxt "verification.public"
+msgid "Kurs"
+msgstr "Kurs"
+
+msgctxt "verification.public"
+msgid "Nəticə"
+msgstr "Nəticə"
+
+msgctxt "verification.public"
+msgid "İstiqamət"
+msgstr "İstiqamət"
+
+msgctxt "verification.public"
+msgid "Həqiqiliyindən necə əmin olmaq olar?"
+msgstr "Həqiqiliyindən necə əmin olmaq olar?"
+
+msgctxt "verification.public"
+msgid "Ünvanı yoxlayın."
+msgstr "Ünvanı yoxlayın."
+
+#, python-format
+msgctxt "verification.public"
+msgid "Brauzerin ünvan sətrində <code class=\"dv-host\">%(host)s</code> olmalıdır. Başqa ünvanda açılan «yoxlama» səhifəsinə etibar etməyin."
+msgstr "Brauzerin ünvan sətrində <code class=\"dv-host\">%(host)s</code> olmalıdır. Başqa ünvanda açılan «yoxlama» səhifəsinə etibar etməyin."
+
+msgctxt "verification.public"
+msgid "Məlumatları tutuşdurun."
+msgstr "Məlumatları tutuşdurun."
+
+msgctxt "verification.public"
+msgid "Sənəddəki ad, başlıq, kurs, nəticə, tarix və yoxlama kodu yuxarıdakılarla eyni olmalıdır."
+msgstr "Sənəddəki ad, başlıq, kurs, nəticə, tarix və yoxlama kodu yuxarıdakılarla eyni olmalıdır."
+
+msgctxt "verification.public"
+msgid "PDF faylı yoxlayın — ən etibarlı yol."
+msgstr "PDF faylı yoxlayın — ən etibarlı yol."
+
+msgctxt "verification.public"
+msgid "Faylın bir hərfi belə dəyişdirilibsə, sistem bunu dərhal görür."
+msgstr "Faylın bir hərfi belə dəyişdirilibsə, sistem bunu dərhal görür."
+
+msgctxt "verification.public"
+msgid "Rəqəmsal iz (SHA-256) — özünüz yoxlamaq üçün"
+msgstr "Rəqəmsal iz (SHA-256) — özünüz yoxlamaq üçün"
+
+msgctxt "verification.public"
+msgid "Kompüterinizdə faylın SHA-256 həşini hesablayın (macOS/Linux: shasum -a 256 fayl.pdf, Windows: certutil -hashfile fayl.pdf SHA256) — nəticə bu izlə eyni olmalıdır."
+msgstr "Kompüterinizdə faylın SHA-256 həşini hesablayın (macOS/Linux: shasum -a 256 fayl.pdf, Windows: certutil -hashfile fayl.pdf SHA256) — nəticə bu izlə eyni olmalıdır."

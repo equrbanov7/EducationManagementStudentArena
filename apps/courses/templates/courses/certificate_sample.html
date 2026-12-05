@@ -12,7 +12,7 @@ heç bir möhür yaradılmır, verilənlər bazasına heç nə yazılmır.
 
 {% block extraCss %}
     <link rel="stylesheet" href="{% static 'css/ems_ui/controls.css' %}?v=20260909-hover">
-    <link rel="stylesheet" href="{% static 'courses/css/certificate_page.css' %}?v=20261205-sample">
+    <link rel="stylesheet" href="{% static 'courses/css/certificate_page.css' %}?v=20261205-official">
 {% endblock %}
 
 {% block extraJs %}
@@ -26,6 +26,14 @@ heç bir möhür yaradılmır, verilənlər bazasına heç nə yazılmır.
       {% include "courses/partials/_cd_icon.html" with icon="chevl" size=16 %} {% trans "Geri" context "courses.certificate" %}
     </a>
     <div class="crtp-toolbar__actions">
+      {% if can_edit_texts %}
+      <a class="ems-btn ems-btn--primary" href="{% url 'courses:certificate_texts' %}" data-crt-edit-texts>
+        {% include "courses/partials/_cd_icon.html" with icon="edit" size=16 %} {% trans "Mətnləri redaktə et" context "courses.certificate" %}
+      </a>
+      {% endif %}
+      <a class="ems-btn" href="{% url 'courses:certificate_sample_pdf' %}" target="_blank" rel="noopener">
+        {% include "courses/partials/_cd_icon.html" with icon="download" size=16 %} {% trans "Nümunə PDF" context "courses.certificate" %}
+      </a>
       <button type="button" class="ems-btn" data-crt-print>
         {% include "courses/partials/_cd_icon.html" with icon="file" size=16 %} {% trans "Çap et" context "courses.certificate" %}
       </button>
