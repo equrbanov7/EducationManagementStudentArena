@@ -562,3 +562,12 @@ def run_export_job(job_id):
         job.finished_at = timezone.now()
         job.save(update_fields=["result_file", "status", "result_meta", "finished_at"])
         return job.status
+
+
+@shared_task(name="exams.warm_final_results", ignore_result=True, soft_time_limit=600, time_limit=660)
+def warm_final_results() -> str:
+    """«Yekun imtahan nəticələri»: aktiv təşkilatların cari semestr dəstini keşə əvvəlcədən qurur (2026-12-06)."""
+    from apps.exams.services.final_results_warm import warm_current_periods
+
+    with _worker_bypass_scope():
+        return "; ".join(warm_current_periods())
