@@ -271,6 +271,10 @@ def retire_parents(parents, counts: Counter) -> list:
     return done
 
 
+def _shell_has_lessons(shell) -> bool:
+    return _m("registrar.Lesson").objects.filter(offering=shell).exists()
+
+
 def delete_shells(moves, counts: Counter) -> list:
     snapshots = []
     for key, _kept, shell in moves:
@@ -283,23 +287,22 @@ def delete_shells(moves, counts: Counter) -> list:
             for obj in getattr(exc, "protected_objects", None) or getattr(exc, "restricted_objects", None) or ():
                 counts[f"{key}_protected_{obj._meta.label_lower.replace('.', '_')}"] += 1
             raise Refused(f"{key}_shell_protected") from None
-        objects = []
-        for queryset in collector.fast_deletes:
-            label = queryset.model._meta.label_lower
-            found = list(queryset)
-            if found and label not in DELETABLE:
-                counts[f"{key}_linked_{label.replace('.', '_')}"] += len(found)
-                raise Refused(f"{key}_shell_linked")
-            objects.extend(found)
-        for model_class, found in collector.data.items():
+        # An EMPTY shell (no lessons) may also take its auto-created journal config; anything else → refuse.
+        allowed = DELETABLE | ({"registrar.assessmentscheme"} if not _shell_has_lessons(shell) else set())
+        objects, blocked = [], False
+        found_sets = [(queryset.model, list(queryset)) for queryset in collector.fast_deletes]
+        found_sets += list(collector.data.items())
+        for model_class, found in found_sets:
             label = model_class._meta.label_lower
-            if label not in DELETABLE:
+            if found and label not in allowed:
                 counts[f"{key}_linked_{label.replace('.', '_')}"] += len(found)
-                raise Refused(f"{key}_shell_linked")
+                blocked = True
             objects.extend(found)
+        if blocked:
+            raise Refused(f"{key}_shell_linked")
         for obj in objects:
             counts[f"{key}_deleted_{obj._meta.model_name}"] += 1
-        order = ["courseoffering", "enrollment", "lesson", "lessonmark"]
+        order = ["courseoffering", "assessmentscheme", "enrollment", "lesson", "lessonmark"]
         objects.sort(key=lambda obj: order.index(obj._meta.model_name))
         snapshots.append(serializers.serialize("json", objects))
         shell.delete()

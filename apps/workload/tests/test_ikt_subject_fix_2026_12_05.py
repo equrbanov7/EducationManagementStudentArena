@@ -16,7 +16,7 @@ from django.core.management import call_command
 from django.test import TestCase
 
 from apps.organizations.models import OrgUnit
-from apps.registrar.models import CourseOffering, Enrollment, Lesson, LessonMark, Subject
+from apps.registrar.models import AssessmentScheme, CourseOffering, Enrollment, Lesson, LessonMark, Subject
 from apps.workload.constants import TaskStatus
 from apps.workload.models import TeacherAssignment
 from apps.workload.services import ikt_subject_fix_2026_12_05 as fixer
@@ -167,6 +167,49 @@ class IktSubjectFixTests(TestCase):
         self.assertTrue(CourseOffering.objects.filter(pk=twin.pk).exists())
         self.assertEqual(counts["f2az_shell_left"], 1)
         self.assertEqual(counts["f2az_shell_same_group_no"], 1)
+
+    def test_empty_active_shell_goes_with_its_scheme(self):
+        """036 P case: the official-card journal is active but empty (no lessons) with an auto journal config."""
+        group2 = OrgUnit.objects.create(
+            organization=self.org,
+            name="IKT-036",
+            slug="iktfix-036",
+            unit_type=OrgUnitType.GROUP,
+            parent=self.stack["specialty"],
+        )
+
+        def offering(subject, active=True):
+            return CourseOffering.objects.create(
+                organization=self.org,
+                subject=subject,
+                period=self.period,
+                group=group2,
+                instructor=self.teacher,
+                lesson_hours=60,
+                is_active=active,
+            )
+
+        kept2, empty = offering(self.old), offering(self.new)
+        Enrollment.objects.create(organization=self.org, offering=kept2, student=self.student)
+        Enrollment.objects.create(organization=self.org, offering=empty, student=self.student)
+        AssessmentScheme.objects.get_or_create(organization=self.org, offering=empty)
+        pin = self.pin._replace(moves=(("pmain", str(kept2.pk), str(empty.pk)), *self.pin.moves))
+        counts = Counter()
+        batch = fixer.run(organization=self.org, actor=self.admin, counts=counts, pin=pin)
+        self.assertFalse(CourseOffering.objects.filter(pk=empty.pk).exists())
+        kept2.refresh_from_db()
+        self.assertEqual(kept2.subject_id, self.new.pk)
+        self.assertEqual(counts["pmain_deleted_assessmentscheme"], 1)
+        fixer.undo(organization=self.org, actor=self.admin, counts=Counter(), batch=batch, pin=pin)
+        self.assertTrue(AssessmentScheme.objects.filter(offering_id=empty.pk).exists())
+        kept2.refresh_from_db()
+        self.assertEqual(kept2.subject_id, self.old.pk)
+
+    def test_shell_with_lessons_keeps_scheme_guard(self):
+        AssessmentScheme.objects.get_or_create(organization=self.org, offering=self.shell)
+        with self.assertRaises(fixer.Refused) as ctx:
+            self.run_fix()
+        self.assertEqual(ctx.exception.code, "f2az_shell_linked")
 
     def test_undo_restores_everything(self):
         batch, _counts = self.run_fix()
