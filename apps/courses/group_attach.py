@@ -98,4 +98,15 @@ def attach_subject_groups(*, course, organization, subject_id, teacher, request=
     return [group.name for group in groups], added
 
 
-__all__ = ["attach_registry_groups", "attach_subject_groups"]
+def subject_rows_for_course(course) -> list[dict]:
+    """«Kursu redaktə et» fənn seçicisi (2026-12-05): kurs sahibinin cari dövrdə dərs dediyi fənlər + kursun HAZIRKI
+    fənni (sahib artıq həmin fənni demirsə də seçili görünsün və saxlanılanda itməsin). Sətir forması
+    ``taught_subject_rows`` ilə eynidir."""
+    rows = course_groups.taught_subject_rows(organization=course.organization, teacher=course.owner)
+    current = course.subject if course.subject_id else None
+    if current is not None and all(row["id"] != str(current.pk) for row in rows):
+        rows.append({"id": str(current.pk), "code": current.code or "", "name": current.name or "", "groups": []})
+    return rows
+
+
+__all__ = ["attach_registry_groups", "attach_subject_groups", "subject_rows_for_course"]

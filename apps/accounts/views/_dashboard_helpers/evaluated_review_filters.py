@@ -6,8 +6,9 @@ Sahib 2026-10-27:
   ``başlanğıc – son`` tarix-saat (``gg.aa.iiii ss:dd``, layihənin ``EMSDateTime`` sahəsi; ISO da
   qəbul olunur). Yalnız tarix yazılan «son» günün SONUNA qədərdir. Hazır seçim aktivdirsə aralıq
   sahələri nəzərə alınmır (və boşaldılır) — iki ziddiyyətli süzgəc eyni vaxtda işləmir.
-* «Növ» — mövcud növlərə (İmtahanlar / test / yazılı / Laboratoriya …) imtahan KATEQORİYASI
-  əlavə olunur: Midterm / Final / Quiz (``Exam.exam_type_extended``).
+* «Növ» — işin növü / imtahanın formatı (İmtahanlar / test / yazılı / praktiki / Laboratoriya …).
+* «Mərhələ» (2026-12-05) — imtahan KATEQORİYASI ayrıca seçicidə: Sınaq / Midterm / Final
+  (``Exam.exam_type_extended``); əvvəl «Növ»-ün içində idi.
 * «Fənn» — sətirlərin fənni (imtahan: akademik fənn və ya kurs; digər işlər: kurs).
 
 Tarix sahəsi: qiymətləndirmə anı, yoxdursa təhvil anı — ekrandakı «Tarix» sütunu ilə eyni qayda.
@@ -22,10 +23,13 @@ from datetime import timedelta
 from django.db.models import Q
 from django.utils import timezone
 
-#: «Növ» seçicisində imtahanın alt növü (2026-10-17): ``exam_test`` / ``exam_written`` → «exams» + növ süzgəci.
-EXAM_KIND_FILTERS = {"exam_test": "test", "exam_written": "written"}
-#: «Növ» seçicisində imtahan kateqoriyası (2026-10-27): Midterm / Final / Quiz.
+#: «Növ» seçicisində imtahanın FORMATI (2026-10-17; praktiki 2026-12-05): test / yazılı / praktiki → «exams» + növ.
+EXAM_KIND_FILTERS = {"exam_test": "test", "exam_written": "written", "exam_coding": "coding"}
+#: Köhnə linklər (2026-10-27): kateqoriya «Növ»-də idi (``evaluated_type=exam_midterm``) — indi «Mərhələ»yə keçir.
 EXAM_CATEGORY_FILTERS = {"exam_midterm": "midterm", "exam_final": "final", "exam_quiz": "quiz"}
+#: «Mərhələ» seçicisi (sahib 2026-12-05: «sınaq/midterm/final bir seçim, yazılı/praktiki/test başqa seçim»):
+#: ``evaluated_stage`` = ``Exam.exam_type_extended``. Mərhələ seçiləndə yalnız imtahan sətirləri qalır.
+EXAM_STAGE_FILTERS = ("quiz", "midterm", "final")
 #: «Dövr» süzgəci — qiymətləndirmə (yoxsa göndərilmə) tarixi son N gün daxilində.
 PERIOD_FILTERS = {"7": 7, "30": 30, "90": 90}
 #: «Dövr» = istifadəçinin seçdiyi tarix-saat aralığı.

@@ -44,7 +44,7 @@
   {% endif %}
 </div>
 
-{# Fənn (2026-12-01) — yalnız yaradılışda; seçilən fənnin qrupları kursa avtomatik əlavə olunur #}
+{# Fənn (2026-12-01) — yaradılışda seçilən fənnin qrupları avtomatik əlavə olunur; redaktədə (2026-12-05) yalnız bağlantı dəyişir #}
 {% if form.subject %}
 <div class="field{% if form.subject.errors %} has-error{% endif %}" data-ems-cc-subject>
   <label for="{{ form.subject.id_for_label }}" class="flabel">
@@ -52,12 +52,16 @@
     <span class="opt">{% trans "optional" context "courses.create_page" %}</span>
   </label>
   <div class="bootstrap-single-select bootstrap-single-select--ems">{{ form.subject }}</div>
+  {% if is_edit %}
+  <div class="fhint">{% trans "Kursu fənlə əlaqələndirin və ya «Fənnə aid deyil» seçib əlaqəni silin. Kursun üzvləri dəyişmir — qrupları «Üzvlər» bölməsindən idarə edin." context "courses.create_page" %}</div>
+  {% else %}
   <div class="ems-cc-groups" data-ems-cc-groups hidden>
     <span class="ems-cc-groups__label">{% trans "Əlavə olunacaq qruplar:" context "courses.create_page" %}</span>
     <span class="ems-cc-groups__list" data-ems-cc-groups-list></span>
   </div>
   <div class="fhint">{% trans "Bu fənn üzrə dərs dediyiniz qruplara əlavə olunacaq; kursu yaratdıqdan sonra digər qrupları və ya ayrıca tələbəni üzvlər bölməsindən əlavə edə bilərsiniz." context "courses.create_page" %} {% trans "Fənn seçmək məcburi deyil: «Fənnə aid deyil» qalsa kurs ümumi (məs. sertifikatlı) kurs kimi yaranır və üzvləri sonra özünüz əlavə edirsiniz." context "courses.create_page" %}</div>
   {{ form.subject_rows|json_script:"emsCcSubjectGroups" }}
+  {% endif %}
   {% if form.subject.errors %}
     <div class="field-error">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>

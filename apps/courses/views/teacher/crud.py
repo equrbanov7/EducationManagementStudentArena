@@ -24,7 +24,7 @@ from django.views.generic import CreateView, UpdateView, View
 
 from apps.courses.certificates.access import can_manage_certificates, certificate_form_kwargs
 from apps.courses.forms import COURSE_STATUS_CHOICES, CourseForm
-from apps.courses.group_attach import attach_subject_groups
+from apps.courses.group_attach import attach_subject_groups, subject_rows_for_course
 from apps.courses.models import Course
 from apps.organizations.models import Organization
 from apps.registrar.public import course_groups
@@ -214,7 +214,27 @@ class EditCourseView(IsCourseOwnerMixin, UpdateView):
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs.update(certificate_form_kwargs(self.request, self.object))
+        kwargs["subject_rows"] = subject_rows_for_course(self.object)
         return kwargs
+
+    def _apply_subject(self, form):
+        """2026-12-05 (sahib): redaktədə fənn bağlamaq / dəyişmək / silmək (məcburi deyil). Qruplara toxunulmur —
+        üzvlər «Üzvlər» bölməsindən idarə olunur. Yeni fənn kursu onun kafedrasına (``unit``) yerləşdirir."""
+        if "subject" not in form.fields:
+            return
+        course = form.instance
+        value = str(form.cleaned_data.get("subject") or "")
+        if value == str(course.subject_id or ""):
+            return
+        if not value:
+            course.subject = None
+            return
+        subject = course_groups.resolve_subject(organization=course.organization, subject_id=value)
+        if subject is None:
+            return
+        course.subject = subject
+        if subject.chair_unit_id:
+            course.unit_id = subject.chair_unit_id
 
     def _render_body(self, form):
         return render_to_string(
@@ -228,6 +248,7 @@ class EditCourseView(IsCourseOwnerMixin, UpdateView):
         return redirect(f"{reverse('courses:course_dashboard', args=[self.object.id])}?edit=1")
 
     def form_valid(self, form):
+        self._apply_subject(form)
         messages.success(
             self.request,
             pgettext("courses.view.message", "course_updated").format(title=form.instance.title),

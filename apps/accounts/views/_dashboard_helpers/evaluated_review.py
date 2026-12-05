@@ -26,6 +26,7 @@ from .._helpers.task_kind_visibility import hidden_task_filters, visible_task_fi
 from .evaluated_review_filters import (
     EXAM_CATEGORY_FILTERS,
     EXAM_KIND_FILTERS,
+    EXAM_STAGE_FILTERS,
     PERIOD_FILTERS,
     attempt_window_q,
     graded_window_q,
@@ -114,6 +115,7 @@ def fill_evaluated_checkers(items):
 __all__ = [
     "EXAM_CATEGORY_FILTERS",
     "EXAM_KIND_FILTERS",
+    "EXAM_STAGE_FILTERS",
     "PERIOD_FILTERS",
     "_collect_evaluated_review_items",
     "fill_evaluated_checkers",
@@ -187,12 +189,20 @@ def _param(request, name, override=None):
 
 
 def _collect_evaluated_review_items(
-    request, search=None, filter_type=None, filter_group=None, submitted_order=None, period=None, *, paginate=False
+    request,
+    search=None,
+    filter_type=None,
+    filter_group=None,
+    submitted_order=None,
+    period=None,
+    *,
+    stage=None,
+    paginate=False,
 ):
     """Süzülmüş sətirlər + seçici vəziyyəti.
 
     Qaytarır: ``(items, search, type, group, groups, order, period, extras)`` — ``extras``:
-    ``subject`` / ``subjects`` (fənn süzgəci), ``date_from`` / ``date_to`` (aralığın kanonik mətni).
+    ``subject`` / ``subjects`` (fənn süzgəci), ``stage`` (imtahan mərhələsi), ``date_from`` / ``date_to``.
     İmtahan sətirlərində ``attempt`` obyekti saxlanılır (ixrac + «Yoxlayan» görünən səhifə üçün);
     «Yoxlayan» imtahan sətirlərində səhifələmədən SONRA doldurulur (``fill_evaluated_checkers``).
     """
@@ -201,13 +211,18 @@ def _collect_evaluated_review_items(
     hidden_types = hidden_task_filters("review-results")
     raw_type = (filter_type if filter_type is not None else request.GET.get("evaluated_type", "all")) or "all"
     exam_kind = EXAM_KIND_FILTERS.get(raw_type.lower(), "")
-    exam_category = EXAM_CATEGORY_FILTERS.get(raw_type.lower(), "")
+    legacy_category = EXAM_CATEGORY_FILTERS.get(raw_type.lower(), "")
+    # 2026-12-05: mərhələ (Sınaq / Midterm / Final) ayrıca seçicidir; köhnə ``evaluated_type=exam_midterm`` də işləyir.
+    raw_stage = _param(request, "evaluated_stage", stage).lower()
+    exam_category = raw_stage if raw_stage in EXAM_STAGE_FILTERS else legacy_category
     normalized_type = (
         "exams"
-        if exam_kind or exam_category
+        if exam_kind or legacy_category
         else visible_task_filter("review-results", _normalize_pending_review_type(raw_type))
     )
-    selected_type = raw_type.lower() if exam_kind or exam_category else normalized_type
+    selected_type = raw_type.lower() if exam_kind else normalized_type
+    # Mərhələ yalnız imtahandadır — seçiləndə tapşırıq / layihə / lab sətirləri yığılmır.
+    collect_tasks = not exam_category
     window = resolve_date_window(
         _param(request, "evaluated_period", period),
         _param(request, "evaluated_from"),
@@ -240,6 +255,7 @@ def _collect_evaluated_review_items(
         section="review-results",
         evaluated_search=search_query,
         evaluated_type=selected_type,
+        evaluated_stage=exam_category,
         evaluated_group=selected_group,
         evaluated_period=selected_period,
         evaluated_from=window.from_text,
@@ -312,7 +328,7 @@ def _collect_evaluated_review_items(
                 for att in attempts
             )
 
-    if normalized_type in {"all", "assignments"} and "assignments" not in hidden_types:
+    if collect_tasks and normalized_type in {"all", "assignments"} and "assignments" not in hidden_types:
         submissions = (
             Submission.objects.filter(
                 assignment__course__in=teacher_courses,
@@ -354,7 +370,7 @@ def _collect_evaluated_review_items(
                 }
             )
 
-    if normalized_type in {"all", "projects"} and "projects" not in hidden_types:
+    if collect_tasks and normalized_type in {"all", "projects"} and "projects" not in hidden_types:
         project_submissions = (
             ProjectSubmission.objects.filter(
                 project__course__in=teacher_courses,
@@ -402,7 +418,7 @@ def _collect_evaluated_review_items(
                 }
             )
 
-    if normalized_type in {"all", "labs"}:
+    if collect_tasks and normalized_type in {"all", "labs"}:
         lab_submissions = (
             LabSubmission.objects.filter(
                 assignment__lab__course__in=teacher_courses,
@@ -500,6 +516,7 @@ def _collect_evaluated_review_items(
             "page": page,
             "subject": selected_subject,
             "subjects": available_subjects,
+            "stage": exam_category,
             "date_from": window.from_text,
             "date_to": window.to_text,
         },

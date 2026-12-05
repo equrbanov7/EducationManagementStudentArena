@@ -2,7 +2,7 @@
 
 ``build_review_results_context`` siyahını kollektordan alır; burada yalnız ekranın
 özü qurulur: KPI kartları, filtr paneli sahələri, boş vəziyyət mətni və görünən
-səhifənin sətir bəzəkləri (baş hərflər, növ nişanı, apellyasiya statusu).
+səhifənin sətir bəzəkləri (baş hərflər, növ + mərhələ çipləri, apellyasiya statusu).
 
 SORĞU QAYDASI: KPI-lər artıq yaddaşdakı siyahıdan sayılır (0 sorğu); apellyasiya
 statusu bütün süzülmüş imtahan cəhdləri üçün TƏK sorğu ilə gəlir
@@ -18,7 +18,11 @@ from datetime import timedelta
 from django.utils import timezone
 from django.utils.translation import pgettext
 
-from apps.accounts.views._dashboard_helpers.evaluated_review_filters import PERIOD_CUSTOM, PERIOD_FILTERS
+from apps.accounts.views._dashboard_helpers.evaluated_review_filters import (
+    EXAM_STAGE_FILTERS,
+    PERIOD_CUSTOM,
+    PERIOD_FILTERS,
+)
 from apps.accounts.views._helpers.task_kind_visibility import hidden_task_filters
 
 CTX = "accounts.review_results"
@@ -38,10 +42,10 @@ _OPEN_APPEAL_TONE = "warning"
 
 
 def _type_label(item):
+    """İşin növü / imtahanın formatı (Test / Yazılı / Praktiki / Lab …). 2026-12-05-dən mərhələ (Sınaq / Midterm /
+    Final) bura qarışdırılmır — ayrıca çip (``stage_label``) və ayrıca «Mərhələ» süzgəci."""
     if item["type"] == "exam":
-        kind = item.get("exam_kind_label") or pgettext("profile.pending_review", "type_exam")
-        # 2026-10-27: kateqoriya (Midterm / Final / Quiz) növün yanında — «Növ» süzgəci ilə eyni dil.
-        return f"{kind} · {item['exam_category_label']}" if item.get("exam_category_label") else kind
+        return item.get("exam_kind_label") or pgettext("profile.pending_review", "type_exam")
     return {
         "assignment": pgettext("profile.pending_review", "type_assignment"),
         "project": pgettext("profile.pending_review", "type_project"),
@@ -70,6 +74,7 @@ def decorate_rows(page_items, appeal_map):
         item["type_modifier"] = modifier
         item["type_icon"] = icon
         item["type_label"] = _type_label(item)
+        item["stage_label"] = (item.get("exam_category_label") or "") if item["type"] == "exam" else ""
         item["is_exam"] = item["type"] == "exam"
         item["row_date"] = _item_date(item)
         appeal = appeal_map.get(item.get("attempt_id")) if item["type"] == "exam" else None
@@ -119,12 +124,10 @@ def _type_options():
     options = [
         {"value": "all", "label": pgettext("profile.pending_review", "type_all")},
         {"value": "exams", "label": pgettext(CTX, "İmtahanlar (hamısı)")},
-        {"value": "exam_test", "label": pgettext(CTX, "İmtahan — test")},
-        {"value": "exam_written", "label": pgettext(CTX, "İmtahan — yazılı")},
-        # 2026-10-27 (sahib): imtahan kateqoriyası — Midterm / Final / Quiz.
-        {"value": "exam_midterm", "label": pgettext(CTX, "İmtahan — Midterm")},
-        {"value": "exam_final", "label": pgettext(CTX, "İmtahan — Final")},
-        {"value": "exam_quiz", "label": pgettext(CTX, "İmtahan — Quiz")},
+        # 2026-12-05 (sahib): «Növ» = imtahanın FORMATI; mərhələ (Sınaq / Midterm / Final) — ayrıca «Mərhələ».
+        {"value": "exam_test", "label": pgettext(CTX, "Test")},
+        {"value": "exam_written", "label": pgettext(CTX, "Yazılı")},
+        {"value": "exam_coding", "label": pgettext(CTX, "Praktiki")},
     ]
     if "assignments" not in hidden:
         options.append({"value": "assignments", "label": pgettext("profile.pending_review", "type_assignment")})
@@ -134,8 +137,26 @@ def _type_options():
     return options
 
 
+def _stage_options():
+    labels = {"quiz": pgettext(CTX, "Sınaq"), "midterm": pgettext(CTX, "Midterm"), "final": pgettext(CTX, "Final")}
+    return [{"value": "", "label": pgettext(CTX, "Bütün mərhələlər")}] + [
+        {"value": key, "label": labels[key]} for key in EXAM_STAGE_FILTERS
+    ]
+
+
 def build_filter_fields(
-    *, search, filter_type, group, groups, period, order, subject="", subjects=(), date_from="", date_to=""
+    *,
+    search,
+    filter_type,
+    group,
+    groups,
+    period,
+    order,
+    subject="",
+    subjects=(),
+    date_from="",
+    date_to="",
+    stage="",
 ):
     period_labels = {
         "7": pgettext(CTX, "Son 7 gün"),
@@ -160,6 +181,13 @@ def build_filter_fields(
             "value": filter_type,
             "default": "all",
             "options": _type_options(),
+        },
+        {
+            "name": "evaluated_stage",
+            "label": pgettext(CTX, "Mərhələ"),
+            "kind": "select",
+            "value": stage,
+            "options": _stage_options(),
         },
         {
             "name": "evaluated_group",
