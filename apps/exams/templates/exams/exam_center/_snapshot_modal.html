@@ -1,6 +1,8 @@
 {% load i18n %}
 {% comment %}Tələbə canlı görüntü modalı ("çiyni üzərindən") — session və room
-monitorların HƏR İKİSİ istifadə edir. Render + əməliyyatlar snapshot_modal.js-dədir.{% endcomment %}
+monitorların HƏR İKİSİ istifadə edir. Render + əməliyyatlar snapshot_modal.js-dədir.
+Sahib 2026-12-05: «bütün zal» əlavə vaxtının ünvanı — oturum monitorunda oturum, zal monitorunda zal.{% endcomment %}
+{% if session %}{% url 'exams:exam_center_session_extra_time' session_id=session.pk as hall_time_url %}{% elif room %}{% url 'exams:exam_center_room_extra_time' room_id=room.pk as hall_time_url %}{% endif %}
 <div class="fxc-modal" id="fxc-snapshot-modal" hidden role="dialog" aria-modal="true" aria-labelledby="fxc-snapshot-title"
      data-snapshot-url-template="{% url 'exams:exam_center_ticket_snapshot' session_id=0 ticket_id=0 %}"
      data-resume-url-template="{% url 'exams:exam_center_ticket_resume' session_id=0 ticket_id=0 %}"
@@ -92,12 +94,28 @@ monitorların HƏR İKİSİ istifadə edir. Render + əməliyyatlar snapshot_mod
          data-i18n-confirm="{% trans 'Bu tələbəyə %(minutes)s dəqiqə əlavə vaxt verilsin? Yalnız onun vaxtı uzanacaq, digər tələbələrə toxunulmur.' context 'exams.time_extension' %}"
          data-i18n-given="{% trans 'Artıq verilib: +%(minutes)s dəq' context 'exams.time_extension' %}"
          data-i18n-reason-required="{% trans 'Əlavə vaxtın səbəbini yazın.' context 'exams.time_extension' %}"
-         data-i18n-failed="{% trans 'Əməliyyat mümkün olmadı.' context 'exams.final_center.monitor_pin' %}">
+         data-i18n-failed="{% trans 'Əməliyyat mümkün olmadı.' context 'exams.final_center.monitor_pin' %}"
+         data-hall-url="{{ hall_time_url|default:'' }}"
+         data-i18n-confirm-hall="{% trans 'Zaldakı %(count)s aktiv tələbəyə %(minutes)s dəqiqə əlavə vaxt verilsin? Hər birinin qalan vaxtının üstünə gələcək.' context 'exams.time_extension' %}"
+         data-i18n-confirm-hall-any="{% trans 'Zaldakı bütün aktiv tələbələrə %(minutes)s dəqiqə əlavə vaxt verilsin? Hər birinin qalan vaxtının üstünə gələcək.' context 'exams.time_extension' %}">
       <div class="fxc-time-tools__head">
         <i class="fas fa-clock" aria-hidden="true"></i>
         <span class="fxc-time-tools__label">{% trans "Əlavə vaxt" context "exams.time_extension" %}</span>
         <span class="fxc-time-tools__given" data-time-given hidden></span>
       </div>
+      {% if hall_time_url %}
+      {# Sahib 2026-12-05: kimə — yalnız bu tələbə (standart) və ya zaldakı bütün aktiv tələbələr. #}
+      <div class="fxc-time-scope" role="radiogroup" aria-label="{% trans 'Kimə' context 'exams.time_extension' %}">
+        <label class="fxc-time-scope__opt">
+          <input type="radio" name="fxc-time-scope" value="student" data-time-scope checked>
+          <span><i class="fas fa-user" aria-hidden="true"></i> {% trans "Yalnız bu tələbə" context "exams.time_extension" %}</span>
+        </label>
+        <label class="fxc-time-scope__opt">
+          <input type="radio" name="fxc-time-scope" value="hall" data-time-scope>
+          <span><i class="fas fa-users" aria-hidden="true"></i> {% trans "Bütün zal (aktiv imtahanda olanlar)" context "exams.time_extension" %}</span>
+        </label>
+      </div>
+      {% endif %}
       <div class="fxc-time-tools__row">
         <label class="fxc-time-tools__field" for="fxc-time-minutes">
           <span>{% trans "Dəqiqə" context "exams.time_extension" %}</span>
@@ -140,3 +158,62 @@ monitorların HƏR İKİSİ istifadə edir. Render + əməliyyatlar snapshot_mod
     </div>
   </div>
 </div>
+{% if hall_time_url %}
+{% comment %}
+  Sahib 2026-12-05: monitorun başlığındakı «Zala əlavə vaxt» düyməsinin dialoqu — tələbə açmadan bütün zala
+  (aktiv imtahanda olanlara) +N dəq. Açanda server aktiv sayı verir (GET); «Davam et» → təsdiq addımı → POST.
+  Açma/bağlama + fokus `ems_ui/overlay.js`, məntiq `final_center/hall_time_actions.js`.
+{% endcomment %}
+<div class="ems-overlay ems-overlay--dialog" id="fxc-hall-time-dialog" hidden
+     data-url="{{ hall_time_url }}"
+     data-i18n-active="{% trans 'Hazırda aktiv imtahanda: %(count)s tələbə' context 'exams.time_extension' %}"
+     data-i18n-none="{% trans 'Zalda hazırda davam edən imtahanda olan tələbə yoxdur.' context 'exams.time_extension' %}"
+     data-i18n-confirm="{% trans 'Zaldakı %(count)s aktiv tələbəyə %(minutes)s dəqiqə əlavə vaxt verilsin? Hər birinin qalan vaxtının üstünə gələcək.' context 'exams.time_extension' %}"
+     data-i18n-confirm-any="{% trans 'Zaldakı bütün aktiv tələbələrə %(minutes)s dəqiqə əlavə vaxt verilsin? Hər birinin qalan vaxtının üstünə gələcək.' context 'exams.time_extension' %}"
+     data-i18n-minutes-required="{% trans 'Dəqiqə sayını rəqəmlə yazın.' context 'exams.time_extension' %}"
+     data-i18n-reason-required="{% trans 'Əlavə vaxtın səbəbini yazın.' context 'exams.time_extension' %}"
+     data-i18n-failed="{% trans 'Əməliyyat mümkün olmadı.' context 'exams.final_center.monitor_pin' %}">
+  <div class="ems-dialog" role="dialog" aria-modal="true" aria-labelledby="fxc-hall-time-title">
+    <div class="ems-dialog__head">
+      <div>
+        <h2 class="ems-dialog__title" id="fxc-hall-time-title"><i class="fas fa-clock" aria-hidden="true"></i> {% trans "Zala əlavə vaxt" context "exams.time_extension" %}</h2>
+        <p class="ems-dialog__sub" data-hall-active aria-live="polite"></p>
+      </div>
+      <button type="button" class="ems-dialog__x" data-ems-overlay-close aria-label="{% trans 'Bağla' %}">×</button>
+    </div>
+    <div class="ems-dialog__body fxc-time-tools fxc-time-tools--dialog">
+      <div class="fxc-hall-time__step" data-hall-step="form">
+        <div class="fxc-time-tools__row">
+          <label class="fxc-time-tools__field" for="fxc-hall-time-minutes">
+            <span>{% trans "Dəqiqə" context "exams.time_extension" %}</span>
+            <input type="number" id="fxc-hall-time-minutes" class="fxc-time-tools__minutes" data-hall-minutes
+                   min="1" max="60" step="1" value="10" inputmode="numeric" required>
+          </label>
+          <div class="fxc-time-tools__quick" role="group" aria-label="{% trans 'Tez seçim' context 'exams.time_extension' %}">
+            <button type="button" class="fxc-btn fxc-btn-sm fxc-btn-ghost" data-hall-quick="5">+5</button>
+            <button type="button" class="fxc-btn fxc-btn-sm fxc-btn-ghost" data-hall-quick="10">+10</button>
+            <button type="button" class="fxc-btn fxc-btn-sm fxc-btn-ghost" data-hall-quick="15">+15</button>
+          </div>
+        </div>
+        <label class="fxc-time-tools__field" for="fxc-hall-time-reason">
+          <span>{% trans "Səbəb (məcburi)" context "exams.time_extension" %}</span>
+          <textarea id="fxc-hall-time-reason" class="fxc-time-tools__reason" data-hall-reason rows="2" maxlength="500"
+                    placeholder="{% trans 'Məs.: zalda internet 10 dəqiqə kəsildi' context 'exams.time_extension' %}"></textarea>
+        </label>
+        <p class="fxc-hall-time__hint">{% trans "Hər aktiv tələbənin qalan vaxtının üstünə gəlir; ekranlarında dərhal görünür. İmtahanı bitirmiş və ya cəmi 120 dəqiqə həddini keçəcək tələbələrə verilmir." context "exams.time_extension" %}</p>
+      </div>
+      <p class="fxc-hall-time__confirm" data-hall-step="confirm" hidden></p>
+      <p class="fxc-time-tools__note" data-hall-note aria-live="polite" hidden></p>
+      <p class="fxc-time-tools__warn" data-hall-warning role="alert" hidden></p>
+    </div>
+    <div class="ems-dialog__foot">
+      <button type="button" class="ems-btn" data-ems-overlay-close>{% trans "Bağla" %}</button>
+      <button type="button" class="ems-btn" data-hall-action="back" hidden>{% trans "Geri" context "exams.time_extension" %}</button>
+      <button type="button" class="ems-btn ems-btn--primary" data-hall-action="next">{% trans "Davam et" context "exams.time_extension" %}</button>
+      <button type="button" class="ems-btn ems-btn--primary" data-hall-action="submit" hidden>
+        <i class="fas fa-plus" aria-hidden="true"></i> {% trans "Təsdiq et — əlavə vaxt ver" context "exams.time_extension" %}
+      </button>
+    </div>
+  </div>
+</div>
+{% endif %}

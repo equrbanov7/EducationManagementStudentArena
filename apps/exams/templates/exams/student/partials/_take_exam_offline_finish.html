@@ -1,0 +1,34 @@
+{% load i18n %}
+{% comment %}Sahib 2026-12-05: «Bitir» basıldı / vaxt bitdi, amma bağlantı yoxdur — cavablar bu kompüterdə
+saxlanılır və tab açıq qaldıqca avtomatik göndərilir (take_exam/offline_finish.js). Panel yalnız xəta və ya
+yavaş cavabda görünür; başlıq və vəziyyət mətnləri skript datasından (script_data.py) gəlir.{% endcomment %}
+<div class="exam-offline-finish"
+     id="examOfflineFinish"
+     role="alertdialog"
+     aria-modal="true"
+     aria-labelledby="examOfflineFinishTitle"
+     aria-describedby="examOfflineFinishBody"
+     data-mode="waiting"
+     hidden>
+    <div class="exam-offline-finish__card">
+        <div class="exam-offline-finish__icon" aria-hidden="true">
+            <i class="fas fa-wifi"></i>
+        </div>
+        <h3 class="exam-offline-finish__title" id="examOfflineFinishTitle" data-offline-finish-title>
+            {% trans "İnternet bağlantısı yoxdur" context "exams.template.take_exam" %}
+        </h3>
+        <p class="exam-offline-finish__body" id="examOfflineFinishBody">
+            {% trans "Cavablarınız bu kompüterdə saxlanılıb. Səhifəni bağlamayın və yeniləməyin — bağlantı bərpa olunan kimi cavablar avtomatik göndəriləcək." context "exams.template.take_exam" %}
+        </p>
+        <p class="exam-offline-finish__state" data-offline-finish-state role="status" aria-live="polite"></p>
+        <div class="exam-offline-finish__actions">
+            <button type="button" class="nav-btn btn-outline" data-offline-finish-retry>
+                <i class="fas fa-rotate" aria-hidden="true"></i>
+                {% trans "İndi yenidən cəhd et" context "exams.template.take_exam" %}
+            </button>
+            <button type="button" class="nav-btn btn-danger" data-offline-finish-ok hidden>
+                {% trans "Tamam" context "exams.template.take_exam" %}
+            </button>
+        </div>
+    </div>
+</div>

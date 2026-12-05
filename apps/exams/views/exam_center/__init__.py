@@ -2,7 +2,7 @@
 
 from .device_change import exam_center_final_device_change
 from .duties import exam_center_attempt_note, exam_center_room_duty_create, exam_center_room_duty_revoke
-from .extra_time import exam_center_ticket_extra_time
+from .extra_time import exam_center_room_extra_time, exam_center_session_extra_time, exam_center_ticket_extra_time
 from .halls import exam_center_room_exam_hall
 from .monitor import (
     exam_center_session_cancel,
@@ -53,6 +53,8 @@ __all__ = [
     "exam_center_attempt_annul",
     "exam_center_attempt_restore",
     "exam_center_ticket_extra_time",
+    "exam_center_room_extra_time",
+    "exam_center_session_extra_time",
     "exam_center_attempt_note",
     "exam_center_room_duty_create",
     "exam_center_room_duty_revoke",

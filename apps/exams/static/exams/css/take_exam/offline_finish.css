@@ -1,0 +1,108 @@
+/* Sahib 2026-12-05: oflayn bitirmə paneli + kilidli cavab sahələri (take_exam/offline_finish.js).
+   Vaxt bitəndə / «Bitir» bağlantısız qalanda sahələr kilidlənir (disabled YOX — POST-a düşməlidir),
+   sakit, bloklayan panel «səhifəni bağlamayın» deyir və göndərişin vəziyyətini göstərir. */
+
+.exam-form--offline-locked .question-stage .slides-wrapper,
+.exam-form--offline-locked .question-sidebar {
+    opacity: 0.6;
+    pointer-events: none;
+    user-select: none;
+}
+
+.exam-offline-finish {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.exam-offline-finish[hidden] {
+    display: none;
+}
+
+.exam-offline-finish__card {
+    width: min(100%, 480px);
+    padding: 28px 26px 24px;
+    border: 1px solid var(--exam-border);
+    border-radius: 20px;
+    background: var(--ems-neutral-0);
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.24);
+    text-align: center;
+}
+
+.exam-offline-finish__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 12px;
+    border-radius: 50%;
+    background: var(--exam-amber-soft);
+    color: var(--ems-warning-800);
+    font-size: 1.5rem;
+}
+
+.exam-offline-finish[data-mode="refused"] .exam-offline-finish__icon {
+    background: var(--exam-red-soft);
+    color: var(--ems-danger-strong);
+}
+
+.exam-offline-finish__title {
+    margin: 0 0 8px;
+    color: var(--exam-text);
+    font-size: 1.25rem;
+    font-weight: 900;
+}
+
+.exam-offline-finish__body {
+    margin: 0 0 14px;
+    color: var(--exam-muted);
+    line-height: 1.5;
+}
+
+.exam-offline-finish[data-mode="refused"] .exam-offline-finish__body {
+    display: none;
+}
+
+.exam-offline-finish__state {
+    margin: 0 0 16px;
+    padding: 11px 14px;
+    border: 1px solid var(--exam-amber);
+    border-radius: 14px;
+    background: var(--exam-amber-soft);
+    color: var(--ems-warning-800);
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+.exam-offline-finish__state:empty {
+    display: none;
+}
+
+.exam-offline-finish[data-mode="sending"] .exam-offline-finish__state {
+    border-color: var(--ems-primary-300);
+    background: var(--exam-blue-soft);
+    color: var(--exam-blue-strong);
+}
+
+.exam-offline-finish[data-mode="refused"] .exam-offline-finish__state {
+    border-color: var(--exam-red);
+    background: var(--exam-red-soft);
+    color: var(--ems-danger-strong);
+}
+
+.exam-offline-finish__actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.exam-offline-finish__actions [hidden] {
+    display: none;
+}

@@ -35,7 +35,20 @@ REASON_MAX = 500
 
 
 class TimeExtensionError(ValueError):
-    """İstifadəçiyə göstərilən (tərcümə olunmuş) imtina mesajı."""
+    """İstifadəçiyə göstərilən (tərcümə olunmuş) imtina mesajı.
+
+    ``code`` — maşın üçün səbəb (zal/otaq üzrə toplu əlavədə «ötürüldü» siyahısı üçün): ``finished``,
+    ``no_deadline``, ``expired``, ``cap``, ``removed``; giriş xətalarında boşdur.
+    """
+
+    code = ""
+
+
+def _refusal(message, code: str) -> TimeExtensionError:
+    """Səbəb kodlu imtina (``code`` atributu; B042: ``__init__`` imzası dəyişdirilmir)."""
+    error = TimeExtensionError(message)
+    error.code = code
+    return error
 
 
 def extra_minutes(attempt) -> int:
@@ -67,71 +80,101 @@ def _parse_minutes(raw) -> int:
     return minutes
 
 
+def parse_extension_request(minutes, reason) -> tuple[int, str]:
+    """Dəqiqə + səbəb girişini yoxla → ``(minutes, reason)``; xətada ``TimeExtensionError`` (kodsuz)."""
+    minutes = _parse_minutes(minutes)
+    reason = (reason or "").strip()[:REASON_MAX]
+    if not reason:
+        raise TimeExtensionError(pgettext("exams.time_extension", "Əlavə vaxtın səbəbini yazın."))
+    return minutes, reason
+
+
 def extend_attempt_time(attempt, by, *, minutes, reason: str, request=None) -> dict:
     """Davam edən cəhdə ``minutes`` dəqiqə əlavə et → yeni vəziyyət (``deadline_at``, ``remaining_seconds``…).
 
     İmtina hallarında ``TimeExtensionError`` (mətn istifadəçiyə göstərilir).
     """
-    minutes = _parse_minutes(minutes)
-    reason = (reason or "").strip()[:REASON_MAX]
-    if not reason:
-        raise TimeExtensionError(pgettext("exams.time_extension", "Əlavə vaxtın səbəbini yazın."))
-
+    minutes, reason = parse_extension_request(minutes, reason)
     with transaction.atomic():
-        locked = (
-            ExamAttempt.objects.select_for_update(of=("self",))
-            .select_related("exam", "exam__organization")
-            .filter(pk=attempt.pk)
-            .first()
+        state = extend_locked_attempt(attempt.pk, by, minutes=minutes, reason=reason, request=request)
+    attempt.extra_time_seconds = state["extra_time_seconds"]
+    return state
+
+
+def extend_locked_attempt(
+    attempt_id, by, *, minutes: int, reason: str, request=None, refuse_removed: bool = False, audit_scope: str = ""
+) -> dict:
+    """Qaydaların TƏK nüvəsi: cəhd sətrini kilidlə, yoxla, yaz, audit et, WS xəbərini commit-ə qoy.
+
+    ÇAĞIRAN ``transaction.atomic()`` içində çağırmalıdır (kilid həmin tranzaksiyanın sonunadək qalır) və
+    ``minutes``/``reason``-u əvvəlcədən ``parse_extension_request`` ilə yoxlamalıdır. Bir tələbə
+    (``extend_attempt_time``) və zal/otaq üzrə toplu əlavə (``session_time_extension``) eyni qaydanı işlədir.
+    ``refuse_removed`` — toplu əlavə nəzarətdən uzaqlaşdırılmış cəhdə vaxt yazmır; ``audit_scope`` — audit
+    səbəbinə əlavə etiket (məs. ``session:12``).
+    """
+    locked = (
+        ExamAttempt.objects.select_for_update(of=("self",))
+        .select_related("exam", "exam__organization")
+        .filter(pk=attempt_id)
+        .first()
+    )
+    if locked is None or locked.is_finished:
+        raise _refusal(
+            pgettext("exams.time_extension", "Tələbə imtahanı artıq bitirib — əlavə vaxt verilə bilməz."),
+            "finished",
         )
-        if locked is None or locked.is_finished:
-            raise TimeExtensionError(
-                pgettext("exams.time_extension", "Tələbə imtahanı artıq bitirib — əlavə vaxt verilə bilməz.")
-            )
-        old_deadline = locked.deadline_at
-        if old_deadline is None:
-            raise TimeExtensionError(
-                pgettext("exams.time_extension", "Bu imtahanda vaxt limiti yoxdur — əlavə vaxt lazım deyil.")
-            )
-        # Deadline keçibsə əlavə vaxt verilmir — brauzer taymeri 00:00-da artıq avtomatik təhvil göndərir; grace
-        # yalnız tələbənin son POST-u üçündür (deadline-dan sonra «uğurlu» uzatma yanıltıcı olardı).
-        if timezone.now() >= old_deadline:
-            raise TimeExtensionError(
-                pgettext(
-                    "exams.time_extension",
-                    "İmtahan vaxtı artıq bitib — əlavə vaxt yalnız davam edən imtahana verilir.",
-                )
-            )
-        if minutes > remaining_extension_minutes(locked):
-            raise TimeExtensionError(
-                pgettext(
-                    "exams.time_extension",
-                    "Bir tələbəyə cəmi %(max)d dəqiqədən çox əlavə vaxt verilə bilməz (artıq verilib: %(given)d dəq).",
-                )
-                % {"max": MAX_TOTAL_MINUTES, "given": extra_minutes(locked)}
-            )
-        old_extra = int(locked.extra_time_seconds or 0)
-        locked.extra_time_seconds = old_extra + minutes * 60
-        locked.save(update_fields=["extra_time_seconds"])
-        new_deadline = locked.deadline_at
-        log_action(
-            AuditAction.UPDATE,
-            user=by,
-            organization=locked.exam.organization,
-            obj=locked,
-            old_values={"extra_time_seconds": old_extra, "deadline_at": old_deadline.isoformat()},
-            new_values={
-                "extra_time_seconds": locked.extra_time_seconds,
-                "deadline_at": new_deadline.isoformat(),
-                "added_minutes": minutes,
-            },
-            reason=f"exam_attempt_time_extended[+{minutes}m]: {reason}"[:500],
-            request=request,
-            resource_type="exams.ExamAttempt",
-            resource_id=str(locked.pk),
-            resource_repr=getattr(locked.exam, "title", ""),
+    if refuse_removed and locked.supervision_status == "removed":
+        raise _refusal(
+            pgettext("exams.time_extension", "Tələbə imtahandan uzaqlaşdırılıb — əlavə vaxt verilmir."),
+            "removed",
         )
-    attempt.extra_time_seconds = locked.extra_time_seconds
+    old_deadline = locked.deadline_at
+    if old_deadline is None:
+        raise _refusal(
+            pgettext("exams.time_extension", "Bu imtahanda vaxt limiti yoxdur — əlavə vaxt lazım deyil."),
+            "no_deadline",
+        )
+    # Deadline keçibsə əlavə vaxt verilmir — brauzer taymeri 00:00-da artıq avtomatik təhvil göndərir; grace
+    # yalnız tələbənin son POST-u üçündür (deadline-dan sonra «uğurlu» uzatma yanıltıcı olardı).
+    if timezone.now() >= old_deadline:
+        raise _refusal(
+            pgettext(
+                "exams.time_extension",
+                "İmtahan vaxtı artıq bitib — əlavə vaxt yalnız davam edən imtahana verilir.",
+            ),
+            "expired",
+        )
+    if minutes > remaining_extension_minutes(locked):
+        raise _refusal(
+            pgettext(
+                "exams.time_extension",
+                "Bir tələbəyə cəmi %(max)d dəqiqədən çox əlavə vaxt verilə bilməz (artıq verilib: %(given)d dəq).",
+            )
+            % {"max": MAX_TOTAL_MINUTES, "given": extra_minutes(locked)},
+            "cap",
+        )
+    old_extra = int(locked.extra_time_seconds or 0)
+    locked.extra_time_seconds = old_extra + minutes * 60
+    locked.save(update_fields=["extra_time_seconds"])
+    new_deadline = locked.deadline_at
+    tag = f"[{audit_scope}]" if audit_scope else ""
+    log_action(
+        AuditAction.UPDATE,
+        user=by,
+        organization=locked.exam.organization,
+        obj=locked,
+        old_values={"extra_time_seconds": old_extra, "deadline_at": old_deadline.isoformat()},
+        new_values={
+            "extra_time_seconds": locked.extra_time_seconds,
+            "deadline_at": new_deadline.isoformat(),
+            "added_minutes": minutes,
+        },
+        reason=f"exam_attempt_time_extended[+{minutes}m]{tag}: {reason}"[:500],
+        request=request,
+        resource_type="exams.ExamAttempt",
+        resource_id=str(locked.pk),
+        resource_repr=getattr(locked.exam, "title", ""),
+    )
     remaining = max(0, int((new_deadline - timezone.now()).total_seconds()))
     state = {
         "attempt_id": locked.pk,
@@ -168,6 +211,8 @@ __all__ = [
     "TimeExtensionError",
     "can_extend",
     "extend_attempt_time",
+    "extend_locked_attempt",
     "extra_minutes",
+    "parse_extension_request",
     "remaining_extension_minutes",
 ]

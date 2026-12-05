@@ -18,6 +18,11 @@ yoxlamalarını həmin kilid altında, eyni ardıcıllıqla BİR dəfə edir:
 5. EXAM-P1-06 OCC (stale tab → 409, idempotent replay), sonra ``write_answers``
    (kilid altında deadline/``is_time_up``, yazılar, revision, finish).
 
+Sahib 2026-12-05 — oflayn təhvil (``submit_action=finish`` + ``offline_flush=1``, bax
+``services/offline_late_flush.py``): açıq cəhd oflayn pəncərə daxilində (2)-də grace-ə görə bağlanmır —
+yazılar saxlanıb «expired» bağlanır; bitmiş cəhdə gələndə şəbəkə/zal kompüteri qapıları YENƏ işləyir,
+sonra ``_offline_late_flush`` cavabları tətbiq edir və ya sübutla rədd edir. Bayraqsız POST dəyişməyib.
+
 EX-09: ``of=("self",)`` — JOIN-lənmiş ``exams_exam`` sətri kilidlənmir.
 Kodlaşdırma (coding) imtahanı və tapılmayan attempt üçün ``None`` qaytarılır —
 ``take_exam`` köhnə yola (404 / coding səhifəsi) düşür.
@@ -29,15 +34,19 @@ from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import pgettext
 
+from apps.exams.domain.attempt_deadline import offline_sync_open, write_window_closed
 from apps.exams.features import exam_supervision_enabled
 from apps.exams.models import ExamAttempt
 from apps.exams.services.exam_network import enforce_attempt_network
 from apps.exams.services.final_center.device_binding import enforce_final_device
+from apps.exams.services.offline_late_flush import is_offline_flush
 from apps.exams.views.shared.tenant import tenant_scoped_exams
 
 from ._helpers import append_return_to, autosave_occ_conflict_response, build_exam_result_url, current_return_to
+from ._offline_late_flush import finished_attempt_offline_flush, open_attempt_conflict_after_deadline
 from .access_guard import (
     USER_EXCLUDED_ANNOTATION,
     active_attempt_access_denial_reason,
@@ -112,6 +121,7 @@ def run_locked_take_exam_post(request, *, slug, attempt_id, write_answers):
 def _run_locked(request, *, slug, attempt_id, write_answers):
     action = (request.POST.get("submit_action") or "").strip()
     is_ajax = is_ajax_request(request)
+    offline_flush = is_offline_flush(request, action)
     return_to = current_return_to(request)
 
     with transaction.atomic():
@@ -127,7 +137,8 @@ def _run_locked(request, *, slug, attempt_id, write_answers):
             raise PermissionDenied(reason)
         # 2026-10-13 (gecə): final/midterm yazısı (autosave/finish) yalnız universitet şəbəkəsindən —
         # ``ExamNetworkDenied`` tranzaksiyanı geri qaytarır, 403 view qatında (``final_device_guarded``).
-        if not attempt.is_finished:
+        # Sahib 2026-12-05: oflayn təhvil bitmiş cəhdə də yazır — qapılar ondan da yan keçilməsin.
+        if not attempt.is_finished or offline_flush:
             enforce_attempt_network(request, attempt)
             # 2026-10-21: sərt zal rejimi — yazı da yalnız qeydli zal kompüterindən (``HallComputerDenied`` → 403).
             from apps.exams.services.center_exams import ensure_center_hall_computer
@@ -146,12 +157,23 @@ def _run_locked(request, *, slug, attempt_id, write_answers):
         # (2) Audit 2026-09-13 EX-05 / 2026-09-28 EX28-04, EX28-07: grace pəncərəsi
         # daxilindəki yazı aşağıda `is_time_up` ilə saxlanıb «expired» olur; grace
         # keçibsə cəhd burada (gövdə oxunmadan) bağlanır.
-        if not is_manual_supervision_lock:
+        # Sahib 2026-12-05: oflayn təhvil pəncərə daxilindədirsə açıq cəhd burada bağlanmır — yazılar
+        # `write_answers`-də saxlanıb `is_time_up` ilə «expired» bağlanır.
+        # Nəzarət kilidindəki (``locked``) cəhd yazı qəbul etmir — onu açıq saxlamağın mənası yoxdur.
+        keep_open_for_offline_flush = (
+            offline_flush
+            and not attempt.is_finished
+            and attempt.supervision_status != "locked"
+            and offline_sync_open(attempt, at_time=timezone.now())
+        )
+        if not is_manual_supervision_lock and not keep_open_for_offline_flush:
             attempt.expire_if_write_window_closed()
         # (3) Resume pəncərəsi tələbə qayıtmadan bitibsə — indi bitir.
         if supervision_enabled:
             attempt.expire_if_resume_window_expired()
         if attempt.is_finished:
+            if offline_flush:
+                return finished_attempt_offline_flush(request, attempt, return_to=return_to)
             return finished_attempt_response(request, attempt, return_to=return_to)
 
         # (4) Tələbə həqiqətən imtahana qayıdıb → «resumed» halını təmizlə ki,
@@ -173,6 +195,10 @@ def _run_locked(request, *, slug, attempt_id, write_answers):
         # 409 alır (helper-də; base_revision yoxdursa geriyə-uyğun).
         occ_conflict = autosave_occ_conflict_response(request, attempt, action)
         if occ_conflict is not None:
+            # Sahib 2026-12-05: vaxtı bitmiş oflayn təhvilə 409 verilsə brauzer bitməyi gözləyib qalır —
+            # cəhd bağlanır, başqa tabla toqquşan cavablar sübut kimi saxlanıb rədd edilir.
+            if offline_flush and write_window_closed(attempt, at_time=timezone.now()):
+                return open_attempt_conflict_after_deadline(request, attempt, return_to=return_to)
             return occ_conflict
 
         return write_answers(request, attempt=attempt, action=action, is_ajax=is_ajax, return_to=return_to)

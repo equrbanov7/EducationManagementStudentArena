@@ -12,7 +12,7 @@ Dinamik dəyərlər data-atributlarda / JSON bloklarındadır (CSP: inline JS/CS
 {% block extraCss %}
     {% include "partials/ems_ui/_assets.html" %}
     <link rel="stylesheet" href="{% static 'exams/css/teacher_page_shell.css' %}?v=20261010-wp3exams">
-    <link rel="stylesheet" href="{% static 'exams/css/supervision_room.css' %}?v=20261106-room">
+    <link rel="stylesheet" href="{% static 'exams/css/supervision_room.css' %}?v=20261205-time">
 {% endblock %}
 
 {% block content %}
@@ -22,6 +22,8 @@ Dinamik dəyərlər data-atributlarda / JSON bloklarındadır (CSP: inline JS/CS
      data-resume-url-template="{% url 'exams:exam_supervision_attempt_resume' exam.slug 0 %}"
      data-pause-url-template="{% url 'exams:exam_supervision_attempt_pause' exam.slug 0 %}"
      data-hall-monitor-url="{% url 'exams:exam_center_room_list' %}"
+     data-time-url-template="{% url 'exams:exam_supervision_attempt_extra_time' exam.slug 0 %}"
+     data-time-all-url="{% url 'exams:exam_supervision_room_extra_time' exam.slug %}"
      data-poll-seconds="{{ poll_seconds }}">
     {% csrf_token %}
     {% url 'exams:teacher_exam_detail' exam.slug as exam_detail_url %}
@@ -72,7 +74,13 @@ Dinamik dəyərlər data-atributlarda / JSON bloklarındadır (CSP: inline JS/CS
         <section class="ems-card svr-card" aria-labelledby="svr-table-title">
             <div class="svr-card__head">
                 <h2 class="svr-card__title" id="svr-table-title">{% trans "Tələbələr" context "exams.supervision_room" %}</h2>
-                <span class="svr-conn" id="svr-conn" data-state="live" aria-live="polite">{% trans "Canlı" context "exams.supervision_room" %}</span>
+                <div class="svr-card__tools">
+                    {# Sahib 2026-12-05: imtahanda olan hamıya əlavə vaxt (görünmə snapshot-un time_actions-ından). #}
+                    <button type="button" class="ems-btn ems-btn--sm" data-svr-time-all aria-haspopup="dialog" hidden>
+                        <i class="fas fa-clock" aria-hidden="true"></i> {% trans "Hamısına əlavə vaxt" context "exams.time_extension" %}
+                    </button>
+                    <span class="svr-conn" id="svr-conn" data-state="live" aria-live="polite">{% trans "Canlı" context "exams.supervision_room" %}</span>
+                </div>
             </div>
             <div class="etp-toolbar svr-toolbar" role="search">
                 <div class="etp-toolbar__field etp-toolbar__field--grow">
@@ -128,5 +136,6 @@ Dinamik dəyərlər data-atributlarda / JSON bloklarındadır (CSP: inline JS/CS
 {% endblock %}
 
 {% block extraJs %}
-    <script src="{% static 'exams/js/supervision_room.js' %}?v=20261203-resume" defer></script>
+    <script src="{% static 'exams/js/supervision_room.js' %}?v=20261205-time" defer></script>
+    <script src="{% static 'exams/js/supervision_room_time.js' %}?v=20261205-time" defer></script>
 {% endblock %}
