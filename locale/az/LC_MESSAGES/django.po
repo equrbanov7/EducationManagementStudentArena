@@ -127214,3 +127214,7 @@ msgstr "Seçilməyib"
 msgctxt "courses.catalog"
 msgid "yeni pəncərədə açılır"
 msgstr "yeni pəncərədə açılır"
+
+msgctxt "accounts.rim.modal"
+msgid "Tələbə reyestrində aç"
+msgstr "Tələbə reyestrində aç"

@@ -129586,3 +129586,7 @@ msgstr "Nicht ausgewählt"
 msgctxt "courses.catalog"
 msgid "yeni pəncərədə açılır"
 msgstr "öffnet in neuem Tab"
+
+msgctxt "accounts.rim.modal"
+msgid "Tələbə reyestrində aç"
+msgstr "Im Studierendenregister öffnen"

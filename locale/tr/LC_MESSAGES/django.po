@@ -127105,3 +127105,7 @@ msgstr "Seçilmedi"
 msgctxt "courses.catalog"
 msgid "yeni pəncərədə açılır"
 msgstr "yeni sekmede açılır"
+
+msgctxt "accounts.rim.modal"
+msgid "Tələbə reyestrində aç"
+msgstr "Öğrenci kayıt defterinde aç"
