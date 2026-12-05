@@ -888,7 +888,8 @@ class ContractTest(StudentServicesBase):
 
         unit = [row for row in DEFAULT_UNIT_SEED if row["code"] == "telebe"][0]
         self.assertEqual(unit["handler_role_names"][0], "student_services")
-        self.assertIn("hr", unit["handler_role_names"])
+        # 2026-12-05 (sahib): kadr (`hr`) fallback-ı çıxarıldı — mərkəzin öz rolu var.
+        self.assertNotIn("hr", unit["handler_role_names"])
 
     def test_section_registry_is_consistent(self):
         from apps.accounts.views.profile._sections.labels import (
