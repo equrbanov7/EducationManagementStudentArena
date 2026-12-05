@@ -128091,7 +128091,7 @@ msgstr "Attendance"
 
 msgctxt "registrar.journal_explain"
 msgid "Midterm"
-msgstr "Midterm"
+msgstr "Midterm exam"
 
 msgctxt "registrar.journal_explain"
 msgid "Sərbəst iş"

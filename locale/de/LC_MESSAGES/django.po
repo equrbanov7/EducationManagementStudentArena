@@ -129726,7 +129726,7 @@ msgstr "Anwesenheit"
 
 msgctxt "registrar.journal_explain"
 msgid "Midterm"
-msgstr "Midterm"
+msgstr "Zwischenprüfung (Midterm)"
 
 msgctxt "registrar.journal_explain"
 msgid "Sərbəst iş"

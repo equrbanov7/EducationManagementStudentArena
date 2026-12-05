@@ -128306,7 +128306,7 @@ msgstr "Посещаемость"
 
 msgctxt "registrar.journal_explain"
 msgid "Midterm"
-msgstr "Midterm"
+msgstr "Промежуточный экзамен (Midterm)"
 
 msgctxt "registrar.journal_explain"
 msgid "Sərbəst iş"

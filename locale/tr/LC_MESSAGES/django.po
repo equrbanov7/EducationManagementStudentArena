@@ -127352,7 +127352,7 @@ msgstr "Ders"
 
 msgctxt "registrar.journal_explain"
 msgid "Saat"
-msgstr "Saat"
+msgstr "Ders saati"
 
 msgctxt "registrar.journal_explain"
 msgid "Qeyd"

@@ -70,7 +70,7 @@ STRINGS = {
         "Vorprüfungspunkte = Anwesenheit + %(act)s + Midterm + Selbststudium; auf ganze Zahl gerundet (Obergrenze",
     ),
     (_X, "Davamiyyət"): ("Attendance", "Посещаемость", "Devam", "Anwesenheit"),
-    (_X, "Midterm"): ("Midterm", "Midterm", "Ara sınav", "Midterm"),
+    (_X, "Midterm"): ("Midterm exam", "Промежуточный экзамен (Midterm)", "Ara sınav", "Zwischenprüfung (Midterm)"),
     (_X, "Sərbəst iş"): ("Independent work", "Самостоятельная работа", "Bağımsız çalışma", "Selbststudium"),
     (_X, "İmtahana qədər bal"): ("Pre-exam score", "Балл до экзамена", "Sınav öncesi puan", "Punkte vor der Prüfung"),
     (_X, "tavan %(cap)s ilə kəsilir"): (
@@ -181,7 +181,7 @@ STRINGS = {
     ),
     (_X, "Tarix"): ("Date", "Дата", "Tarih", "Datum"),
     (_X, "Dərs"): ("Class", "Занятие", "Ders", "Stunde"),
-    (_X, "Saat"): ("Hours", "Часы", "Saat", "Std."),
+    (_X, "Saat"): ("Hours", "Часы", "Ders saati", "Std."),
     (_X, "Qeyd"): ("Entry", "Отметка", "Kayıt", "Eintrag"),
     (_X, "Bal"): ("Score", "Балл", "Puan", "Punkte"),
     (_X, "Bu jurnalda: %(qb)s q/b xanası · qayıb limitinə sayılan: %(hours)s saat."): (
