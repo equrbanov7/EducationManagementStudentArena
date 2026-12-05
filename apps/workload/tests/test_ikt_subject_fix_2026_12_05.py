@@ -216,8 +216,27 @@ class IktSubjectFixTests(TestCase):
         kept2.refresh_from_db()
         self.assertEqual(kept2.subject_id, self.old.pk)
 
-    def test_shell_with_lessons_keeps_scheme_guard(self):
+    def test_inactive_shell_with_evidence_is_swapped_not_deleted(self):
+        """3/336F1 case: an inactive shell holding evidence stays — it takes the old card, the kept takes the new."""
         AssessmentScheme.objects.get_or_create(organization=self.org, offering=self.shell)
+        cells = LessonMark.objects.filter(lesson__offering=self.shell).count()
+        batch, counts = self.run_fix()
+        self.shell.refresh_from_db()
+        self.kept.refresh_from_db()
+        self.assertEqual(self.shell.subject_id, self.old.pk)
+        self.assertEqual(self.kept.subject_id, self.new.pk)
+        self.assertEqual(LessonMark.objects.filter(lesson__offering=self.shell).count(), cells)
+        self.assertEqual(counts["f2az_shell_swapped"], 1)
+        self.assertFalse(Subject.objects.filter(code__startswith="Tikt-").exists())
+        fixer.undo(organization=self.org, actor=self.admin, counts=Counter(), batch=batch, pin=self.pin)
+        self.shell.refresh_from_db()
+        self.kept.refresh_from_db()
+        self.assertEqual(self.shell.subject_id, self.new.pk)
+        self.assertEqual(self.kept.subject_id, self.old.pk)
+
+    def test_active_shell_with_evidence_refuses(self):
+        AssessmentScheme.objects.get_or_create(organization=self.org, offering=self.shell)
+        CourseOffering._base_manager.filter(pk=self.shell.pk).update(is_active=True)
         with self.assertRaises(fixer.Refused) as ctx:
             self.run_fix()
         self.assertEqual(ctx.exception.code, "f2az_shell_linked")

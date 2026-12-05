@@ -277,8 +277,9 @@ def _shell_has_lessons(shell) -> bool:
     return _m("registrar.Lesson").objects.filter(offering=shell).exists()
 
 
-def delete_shells(moves, counts: Counter) -> list:
-    snapshots = []
+def delete_shells(moves, counts: Counter) -> tuple[list, list]:
+    """Delete stale shells; an INACTIVE shell that holds evidence (hygiene decision …) is swapped instead."""
+    snapshots, swapped = [], []
     for key, _kept, shell in moves:
         if shell is None:
             continue
@@ -288,7 +289,10 @@ def delete_shells(moves, counts: Counter) -> list:
         except (ProtectedError, RestrictedError) as exc:
             for obj in getattr(exc, "protected_objects", None) or getattr(exc, "restricted_objects", None) or ():
                 counts[f"{key}_protected_{obj._meta.label_lower.replace('.', '_')}"] += 1
-            raise Refused(f"{key}_shell_protected") from None
+            if shell.is_active:
+                raise Refused(f"{key}_shell_protected") from None
+            swapped.append(_swap_mark(key, shell, counts))
+            continue
         # An EMPTY shell (no lessons) may also take its auto-created journal config; anything else → refuse.
         allowed = DELETABLE | (EMPTY_SHELL_CONFIG if not _shell_has_lessons(shell) else set())
         objects, blocked = [], False
@@ -301,7 +305,10 @@ def delete_shells(moves, counts: Counter) -> list:
                 blocked = True
             objects.extend(found)
         if blocked:
-            raise Refused(f"{key}_shell_linked")
+            if shell.is_active:
+                raise Refused(f"{key}_shell_linked")
+            swapped.append(_swap_mark(key, shell, counts))
+            continue
         for obj in objects:
             counts[f"{key}_deleted_{obj._meta.model_name}"] += 1
         order = ["courseoffering", "assessmentscheme", "assessmentcomponent", "enrollment", "lesson", "lessonmark"]
@@ -309,7 +316,26 @@ def delete_shells(moves, counts: Counter) -> list:
         snapshots.append(serializers.serialize("json", objects))
         shell.delete()
         counts["shells_deleted"] += 1
-    return snapshots
+    return snapshots, swapped
+
+
+def _swap_mark(key, shell, counts: Counter) -> str:
+    counts[f"{key}_shell_swapped"] += 1
+    return str(shell.pk)
+
+
+def _swap_subjects(organization, batch, kept_ids, swapped, from_id, to_id, counts: Counter, key: str):
+    """Kept journals ``from → to``; swapped shells ``to → from`` via a throw-away card (unique slot per subject)."""
+    if not swapped:
+        _switch(kept_ids, from_id, to_id, counts, key)
+        return
+    temp = _m("registrar.Subject").objects.create(
+        organization=organization, code=f"T{batch}"[:32], name="ikt swap (müvəqqəti)", is_active=False
+    )
+    _switch(swapped, to_id, temp.pk, counts, "shells_parked")
+    _switch(kept_ids, from_id, to_id, counts, key)
+    _switch(swapped, temp.pk, from_id, counts, "shells_swapped")
+    temp.delete()
 
 
 def _switch(offering_ids, from_id, to_id, counts: Counter, key: str):
@@ -360,10 +386,12 @@ def run(*, organization, actor, counts: Counter, pin: Pin | None = None) -> str:
             raise Refused("row_state")
     copied = copy_lesson(organization, pin, counts)
     retired = retire_parents(parents, counts)
-    snapshots = delete_shells(moves, counts)
+    snapshots, swapped = delete_shells(moves, counts)
     kept_ids = [kept.pk for _key, kept, _shell in moves]
     before = {str(pk): fingerprint(pk) for pk in kept_ids}
-    _switch(kept_ids, pin.old_subject, pin.new_subject, counts, "offerings_switched")
+    _swap_subjects(
+        organization, batch, kept_ids, swapped, pin.old_subject, pin.new_subject, counts, "offerings_switched"
+    )
     changed = [pk for pk in kept_ids if fingerprint(pk) != before[str(pk)]]
     if changed:
         raise Refused("journal_data_changed")
@@ -381,6 +409,7 @@ def run(*, organization, actor, counts: Counter, pin: Pin | None = None) -> str:
             "copied": copied,
             "parents": retired,
             "shells": snapshots,
+            "swapped": swapped,
             "kept": [str(pk) for pk in kept_ids],
             "rows": list(pin.rows),
             "old_subject": pin.old_subject,
@@ -408,7 +437,16 @@ def undo(*, organization, actor, counts: Counter, batch: str, pin: Pin | None = 
         raise Refused("batch_already_undone")
     data = dict(receipt.new_values or {})
     _rows_to(organization, actor, list(reversed(data["rows"])), data["old_subject"], counts, "rows_restored")
-    _switch(data["kept"], data["new_subject"], data["old_subject"], counts, "offerings_restored")
+    _swap_subjects(
+        organization,
+        batch,
+        data["kept"],
+        data.get("swapped") or [],
+        data["new_subject"],
+        data["old_subject"],
+        counts,
+        "offerings_restored",
+    )
     for snapshot in data["shells"]:
         for item in serializers.deserialize("json", snapshot):
             item.save()
