@@ -1,0 +1,11 @@
+{% load i18n %}{% comment %}«RİM-ə müraciət» modalının sahələri — kontekst (tələbə, fənn, ballar) JS ilə `data-efr-apply-context`-ə yazılır
+və müraciət mətninin əvvəlinə avtomatik əlavə olunur; istifadəçi yalnız nəyin səhv olduğunu yazır.{% endcomment %}
+<input type="hidden" name="kind" value="texniki">
+<input type="hidden" name="subject" value="" data-efr-apply-subject>
+<dl class="efr-apply__ctx" data-efr-apply-context hidden></dl>
+<div class="ems-field">
+  <label class="ems-field__label" for="efr-apply-text">{% trans "Nə səhvdir?" context "exams.final_results" %}</label>
+  <textarea id="efr-apply-text" class="ems-textarea" rows="6" maxlength="5000" data-efr-apply-text required
+            placeholder="{% trans 'Məsələn: imtahan balı 38 olmalıdır, sistemdə 28 görünür. Vərəqin şəkli məndədir.' context 'exams.final_results' %}"></textarea>
+  <small class="efr-apply__hint">{% trans "Tələbə, fənn və sistemdəki ballar müraciətə avtomatik əlavə olunur." context "exams.final_results" %}</small>
+</div>

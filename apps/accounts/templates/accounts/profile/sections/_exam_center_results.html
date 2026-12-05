@@ -1,0 +1,162 @@
+{% load static i18n %}
+{% comment %}
+«Yekun imtahan nəticələri» (imtahan mərkəzi, sahib 2026-12-06) — semestr üzrə hər tələbənin hər fənn üzrə
+giriş balı, imtahan balı, apellyasiya dəyişikliyi, yekun və A–F qiyməti; kəsilənlər (q/b və təkrar imtahan),
+ÜMG reytinqi, Excel ixracı və «Balda səhv var? — RİM-ə müraciət» modalı.
+
+Məlumat AJAX ilə gəlir (`accounts/js/profile/exam_center_results.js` → `exams:exam_center_results_data`):
+filtr seçimləri kaskadlı olaraq cavabla gəlir (layihənin axtarışlı Bootstrap seçicisi — uzun siyahıda axtarış),
+qrup seçilməyibsə cədvəl səhifələnir (`EMSPager`), qrup seçiləndə çərçivə daxilində aşağı sürüşdükcə yüklənir.
+Müraciət `applications:create` (`kind=texniki` → RİM) ilə göndərilir. CSP: inline JS/CSS yoxdur
+(`#efr-i18n` — yalnız JSON data bloku).
+{% endcomment %}
+{% if 'exam-center-results' in allowed_sections %}
+{% trans "Hər tələbənin hər fənn üzrə yekun nəticəsi: giriş balı, imtahan balı, apellyasiya, yekun bal və qiymət (A–F). Filtrləri seçin — cədvəl dərhal yenilənir; sütun başlığı sıralayır." context "exams.final_results" as efr_subtitle %}
+<section class="profile-section-panel profile-section--exam-center-results {% if active_section == 'exam-center-results' %}is-active{% endif %}"
+         data-profile-section-panel="exam-center-results"
+         data-source-url="{{ profile_base_url }}?section=exam-center-results">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/exam_center_results.css' %}?v=20261206-2">
+
+<div class="efr"
+     data-efr
+     data-data-url="{% url 'exams:exam_center_results_data' %}"
+     data-export-url="{% url 'exams:exam_center_results_export' %}"
+     data-apply-url="{% url 'applications:create' %}"
+     data-applications-url="{{ profile_base_url }}?section=applications">
+  {% include "partials/ems_ui/_content_header.html" with header_subtitle=efr_subtitle header_actions_include="accounts/profile/sections/_exam_center_results_actions.html" %}
+
+  {% trans "Tədris ili" context "exams.final_results" as l_year %}{% trans "Semestr" context "exams.final_results" as l_period %}{% trans "Fakültə" context "exams.final_results" as l_faculty %}{% trans "İxtisas" context "exams.final_results" as l_specialty %}{% trans "Kafedra (fənnin)" context "exams.final_results" as l_chair %}{% trans "Kurs" context "exams.final_results" as l_course %}{% trans "Təhsil forması" context "exams.final_results" as l_form %}{% trans "Qrup" context "exams.final_results" as l_group %}{% trans "Fənn" context "exams.final_results" as l_subject %}{% trans "İmtahan növü" context "exams.final_results" as l_kind %}{% trans "Nəticə" context "exams.final_results" as l_status %}
+  <div class="ems-filters efr-filters" role="search">
+    {% include "accounts/profile/sections/_exam_center_results_select.html" with key="year" label_text=l_year %}
+    {% include "accounts/profile/sections/_exam_center_results_select.html" with key="period" label_text=l_period %}
+    {% include "accounts/profile/sections/_exam_center_results_select.html" with key="faculty" label_text=l_faculty searchable=True %}
+    {% include "accounts/profile/sections/_exam_center_results_select.html" with key="specialty" label_text=l_specialty searchable=True %}
+    {% include "accounts/profile/sections/_exam_center_results_select.html" with key="chair" label_text=l_chair searchable=True %}
+    {% include "accounts/profile/sections/_exam_center_results_select.html" with key="course" label_text=l_course %}
+    {% include "accounts/profile/sections/_exam_center_results_select.html" with key="form" label_text=l_form %}
+    {% include "accounts/profile/sections/_exam_center_results_select.html" with key="group" label_text=l_group searchable=True %}
+    {% include "accounts/profile/sections/_exam_center_results_select.html" with key="subject" label_text=l_subject searchable=True %}
+    {% include "accounts/profile/sections/_exam_center_results_select.html" with key="kind" label_text=l_kind %}
+    {% include "accounts/profile/sections/_exam_center_results_select.html" with key="status" label_text=l_status %}
+    <div class="ems-field ems-field--wide efr-field--search">
+      <label class="ems-field__label" for="efr-q">{% trans "Tələbə axtar" context "exams.final_results" %}</label>
+      <input type="search" id="efr-q" class="ems-input" data-efr-q
+             placeholder="{% trans 'Ad, soyad, ata adı, istifadəçi adı və ya FİN' context 'exams.final_results' %}" autocomplete="off">
+    </div>
+  </div>
+
+  <p class="efr-meta" data-efr-meta aria-live="polite"></p>
+
+  <div class="ems-kpis efr-kpis" data-efr-kpis>
+    {% for i in "123456" %}<div class="ems-kpi ems-kpi--skeleton" aria-hidden="true"></div>{% endfor %}
+  </div>
+
+  <div class="efr-letters" data-efr-letters hidden></div>
+
+  <details class="efr-top" data-efr-top-box open>
+    <summary class="efr-top__head">
+      <span class="efr-top__title"><i class="fas fa-trophy" aria-hidden="true"></i> {% trans "Ən yüksək ÜMG" context "exams.final_results" %}</span>
+      <span class="efr-top__hint">{% trans "Seçilmiş fakültə / ixtisas / qrup / kurs / forma üzrə ilk 10 tələbə" context "exams.final_results" %}</span>
+    </summary>
+    <div class="efr-top__body">
+      <div class="efr-seg" role="group" aria-label="{% trans 'ÜMG əhatəsi' context 'exams.final_results' %}">
+        <button type="button" class="efr-seg__btn is-active" data-efr-uomg="semester" aria-pressed="true">{% trans "Bu semestr" context "exams.final_results" %}</button>
+        <button type="button" class="efr-seg__btn" data-efr-uomg="year" aria-pressed="false">{% trans "Bütün tədris ili" context "exams.final_results" %}</button>
+      </div>
+      <ol class="efr-top__list" data-efr-top></ol>
+    </div>
+  </details>
+
+  <div class="efr-tablebox" data-efr-box>
+    <div class="ems-tablescroll efr-scroll" data-efr-scroll>
+      <table class="ems-table ems-table--compact efr-table">
+        <thead>
+          <tr>
+            <th scope="col" class="efr-col-n">#</th>
+            <th scope="col" data-efr-sort="name"><button type="button" class="ems-sort">{% trans "Tələbə" context "exams.final_results" %} <small class="efr-th-note">· {% trans "FİN" context "exams.final_results" %}</small> <span class="ems-sort__arrow" aria-hidden="true">↕</span></button></th>
+            <th scope="col" data-efr-sort="group"><button type="button" class="ems-sort">{% trans "Qrup" context "exams.final_results" %} <span class="ems-sort__arrow" aria-hidden="true">↕</span></button></th>
+            <th scope="col" data-efr-sort="subject"><button type="button" class="ems-sort">{% trans "Fənn" context "exams.final_results" %} <span class="ems-sort__arrow" aria-hidden="true">↕</span></button></th>
+            <th scope="col" class="ems-table__num" data-efr-sort="entry"><button type="button" class="ems-sort">{% trans "Giriş" context "exams.final_results" %} <span class="ems-sort__arrow" aria-hidden="true">↕</span></button></th>
+            <th scope="col" class="ems-table__num" data-efr-sort="exam"><button type="button" class="ems-sort">{% trans "İmtahan" context "exams.final_results" %} <span class="ems-sort__arrow" aria-hidden="true">↕</span></button></th>
+            <th scope="col" class="ems-table__num" data-efr-sort="appeal"><button type="button" class="ems-sort">{% trans "Apellyasiya" context "exams.final_results" %} <span class="ems-sort__arrow" aria-hidden="true">↕</span></button></th>
+            <th scope="col" class="ems-table__num" data-efr-sort="total"><button type="button" class="ems-sort">{% trans "Yekun" context "exams.final_results" %} <span class="ems-sort__arrow" aria-hidden="true">↕</span></button></th>
+            <th scope="col" data-efr-sort="letter"><button type="button" class="ems-sort">{% trans "Qiymət" context "exams.final_results" %} <span class="ems-sort__arrow" aria-hidden="true">↕</span></button></th>
+            <th scope="col" data-efr-sort="status"><button type="button" class="ems-sort">{% trans "Nəticə" context "exams.final_results" %} <span class="ems-sort__arrow" aria-hidden="true">↕</span></button></th>
+            <th scope="col" class="efr-col-act"><span class="sr-only">{% trans "Müraciət" context "exams.final_results" %}</span></th>
+          </tr>
+        </thead>
+        <tbody data-efr-rows></tbody>
+      </table>
+      <div class="efr-more" data-efr-more hidden><span class="efr-spinner" aria-hidden="true"></span> {% trans "Yüklənir…" context "exams.final_results" %}</div>
+    </div>
+    <div class="efr-state" data-efr-state hidden></div>
+    <div class="efr-pager" data-efr-pager></div>
+  </div>
+
+  {% trans "Balda səhv var? — RİM-ə müraciət" context "exams.final_results" as efr_dialog_title %}
+  {% trans "Müraciət «Texniki problem» kimi RİM-ə gedir; cavabı «Müraciətlər» bölməsində görəcəksiniz." context "exams.final_results" as efr_dialog_sub %}
+  {% trans "Göndər" context "exams.final_results" as efr_dialog_submit %}
+  {% include "partials/ems_ui/_form_dialog.html" with form_dialog_id="efr-apply" form_dialog_title=efr_dialog_title form_dialog_subtitle=efr_dialog_sub form_dialog_body_include="accounts/profile/sections/_exam_center_results_apply.html" form_dialog_submit_label=efr_dialog_submit %}
+</div>
+
+<script type="application/json" id="efr-i18n">{
+  "all": "{% trans 'Hamısı'|escapejs %}",
+  "short_passed": "{% trans 'Keçdi' context 'registrar.final_results' as v %}{{ v|escapejs }}",
+  "short_failed": "{% trans 'Kəsildi' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "short_none": "{% trans 'Nəticə yoxdur' context 'registrar.final_results' as v %}{{ v|escapejs }}",
+  "short_qb": "{% trans 'q/b' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "short_exam25": "{% trans 'təkrar' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "search": "{% trans 'Axtar…'|escapejs %}",
+  "empty": "{% trans 'Uyğun nəticə yoxdur'|escapejs %}",
+  "none": "{% trans 'Bu filtrlərə uyğun nəticə tapılmadı.'|escapejs %}",
+  "error": "{% trans 'Məlumat yüklənmədi. Yenidən cəhd edin.'|escapejs %}",
+  "loading": "{% trans 'Nəticələr hesablanır…'|escapejs %}",
+  "rows": "{% trans 'sətir'|escapejs %}",
+  "updated": "{% trans 'hesablanıb'|escapejs %}",
+  "kpi_count": "{% trans 'Tələbə × fənn'|escapejs %}",
+  "kpi_passed": "{% trans 'Keçdi'|escapejs %}",
+  "kpi_failed": "{% trans 'Kəsildi'|escapejs %}",
+  "kpi_qb": "{% trans 'q/b (buraxılmayıb)'|escapejs %}",
+  "kpi_exam25": "{% trans 'təkrar imtahan'|escapejs %}",
+  "kpi_none": "{% trans 'Nəticə yoxdur'|escapejs %}",
+  "kpi_appeal": "{% trans 'Apellyasiya'|escapejs %}",
+  "kpi_avg": "{% trans 'Orta yekun bal'|escapejs %}",
+  "kpi_rate": "{% trans 'keçid faizi'|escapejs %}",
+  "appeal_up": "{% trans 'Apellyasiyada artırılıb'|escapejs %}",
+  "appeal_down": "{% trans 'Apellyasiyada azaldılıb'|escapejs %}",
+  "appeal_same": "{% trans 'Apellyasiyada dəyişməyib'|escapejs %}",
+  "resit": "{% trans 'Təkrar imtahan balı'|escapejs %}",
+  "report": "{% trans 'Səhv var?'|escapejs %}",
+  "report_title": "{% trans 'Bu balda səhv var — RİM-ə yaz'|escapejs %}",
+  "credits": "{% trans 'kredit'|escapejs %}",
+  "subjects": "{% trans 'fənn'|escapejs %}",
+  "fails": "{% trans 'kəsr'|escapejs %}",
+  "top_empty": "{% trans 'ÜMG hesablamaq üçün qiymətlənmiş nəticə yoxdur.'|escapejs %}",
+  "sent": "{% trans 'Müraciət RİM-ə göndərildi.'|escapejs %}",
+  "send_failed": "{% trans 'Göndərilmədi — mətni yoxlayın və yenidən cəhd edin.'|escapejs %}",
+  "too_short": "{% trans 'Ən azı 20 simvol yazın — nə səhvdir və düzgün bal nə olmalıdır.'|escapejs %}",
+  "subject_prefix": "{% trans 'Yekun bal səhvi'|escapejs %}",
+  "general_subject": "{% trans 'Yekun imtahan nəticələrində səhv'|escapejs %}",
+  "ctx_student": "{% trans 'Tələbə'|escapejs %}",
+  "ctx_subject": "{% trans 'Fənn'|escapejs %}",
+  "ctx_group": "{% trans 'Qrup'|escapejs %}",
+  "ctx_scores": "{% trans 'Sistemdə: giriş / imtahan / apellyasiya / yekun'|escapejs %}",
+  "ctx_period": "{% trans 'Dövr'|escapejs %}",
+  "kind_test": "{% trans 'Test'|escapejs %}",
+  "kind_written": "{% trans 'Yazılı'|escapejs %}",
+  "kind_practical": "{% trans 'Praktiki'|escapejs %}",
+  "st_passed": "{% trans 'Keçənlər'|escapejs %}",
+  "st_failed": "{% trans 'Kəsilənlər (hamısı)'|escapejs %}",
+  "st_qb": "{% trans 'Kəsilən — q/b (buraxılmayıb)'|escapejs %}",
+  "st_exam25": "{% trans 'Kəsilən — təkrar imtahan'|escapejs %}",
+  "st_none": "{% trans 'Nəticəsi yoxdur'|escapejs %}",
+  "st_appeal": "{% trans 'Apellyasiya verənlər'|escapejs %}",
+  "st_resit": "{% trans 'Təkrar imtahan balı ilə'|escapejs %}",
+  "form_full_time": "{% trans 'Əyani'|escapejs %}",
+  "form_part_time": "{% trans 'Qiyabi'|escapejs %}",
+  "form_distance": "{% trans 'Distant'|escapejs %}"
+}</script>
+<script defer src="{% static 'accounts/js/profile/exam_center_results.js' %}?v=20261206-2"></script>
+<script defer src="{% static 'accounts/js/profile/exam_center_results_apply.js' %}?v=20261206-1"></script>
+</section>
+{% endif %}

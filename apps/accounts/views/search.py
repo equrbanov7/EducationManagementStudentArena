@@ -105,6 +105,7 @@ _NAV_ICONS = {
     "schedule-manage": "fa-calendar-plus",
     "exam-center-pins": "fa-hashtag",
     "exam-center-stats": "fa-chart-pie",
+    "exam-center-results": "fa-table-list",
     "applications": "fa-inbox",
 }
 MIN_ENTITY_QUERY = 2

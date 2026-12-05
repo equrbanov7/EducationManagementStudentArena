@@ -191,6 +191,8 @@ urlpatterns = [
     ),
     path("center/reports/", views.exam_center_reports, name="exam_center_reports"),
     path("center/stats/data/", views.exam_center_stats_data, name="exam_center_stats_data"),
+    path("center/results/data/", views.exam_center_results_data, name="exam_center_results_data"),
+    path("center/results/export/", views.exam_center_results_export, name="exam_center_results_export"),
     path("center/stats/export/", views.exam_center_stats_export, name="exam_center_stats_export"),
     path("center/stats/filters/", views.exam_center_stats_filters, name="exam_center_stats_filters"),
     path("center/stats/charts/", views.exam_center_stats_charts, name="exam_center_stats_charts"),

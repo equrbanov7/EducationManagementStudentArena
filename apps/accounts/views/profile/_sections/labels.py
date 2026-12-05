@@ -26,6 +26,7 @@ DIRECT_PROFILE_SECTION_TEMPLATES = {
     "superadmin-exam-rooms": "accounts/profile/sections/superadmin/_superadmin_exam_rooms.html",
     "exam-center-pins": "accounts/profile/sections/_exam_center_pins.html",
     "exam-center-stats": "accounts/profile/sections/_exam_center_stats.html",
+    "exam-center-results": "accounts/profile/sections/_exam_center_results.html",
     "academic-records": "accounts/profile/sections/_academic_records.html",
     "appeal-stats": "accounts/profile/sections/_appeal_stats.html",
     "kollokvium-windows": "accounts/profile/sections/_kollokvium_windows.html",
@@ -134,6 +135,7 @@ def build_section_titles() -> dict:
         "superadmin-exam-rooms": pgettext_lazy("profile.section", "Universitet otaqları"),
         "exam-center-pins": pgettext_lazy("profile.section", "PIN axtarışı"),
         "exam-center-stats": pgettext_lazy("profile.section", "İmtahan statistikaları"),
+        "exam-center-results": pgettext_lazy("profile.section", "Yekun imtahan nəticələri"),
         # Sahib 2026-09-25: 3 kollokvium → TƏK midterm (bölmə keçmiş dövrlər üçün K1–K3-ü də göstərir).
         "kollokvium-windows": pgettext_lazy("profile.section", "Midterm pəncərələri"),
         "exam-score-entry": pgettext_lazy("profile.section", "İmtahan balının daxil edilməsi"),

@@ -288,6 +288,7 @@ def _role_capabilities(user, profile):
             "superadmin-exam-rooms",  # imtahan zalı + kompüter/MAC idarəsi
             "exam-center-pins",  # PIN axtarışı (canlı search + inline detal)
             "exam-center-stats",  # imtahan statistikaları / nəticələr
+            "exam-center-results",  # yekun imtahan nəticələri (sahib 2026-12-06)
             "appeal-stats",  # apellyasiya statistikası (imtahan mərkəzi)
             "kollokvium-windows",  # kollokvium bal-yazma pəncərələri (imtahan mərkəzi)
             "exam-score-entry",  # kağız imtahan balının daxil edilməsi (imtahan mərkəzi)
@@ -353,6 +354,8 @@ def _role_capabilities(user, profile):
                     "my-exams",
                     "exam-center-pins",
                     "exam-center-stats",
+                    # Sahib 2026-12-06: «Yekun imtahan nəticələri» — giriş / imtahan / apellyasiya / yekun / A–F.
+                    "exam-center-results",
                     "appeal-stats",
                     "kollokvium-windows",
                     "exam-chance",

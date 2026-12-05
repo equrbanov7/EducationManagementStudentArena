@@ -127037,3 +127037,340 @@ msgid ""
 msgstr ""
 "Give %%(minutes)s minutes of extra time to all students taking the exam? It "
 "is added on top of each one's remaining time."
+
+msgid "Apellyasiya"
+msgstr "Appeal"
+
+msgid "Apellyasiya verənlər"
+msgstr "Appealed"
+
+msgid "Apellyasiyada artırılıb"
+msgstr "Raised on appeal"
+
+msgid "Apellyasiyada azaldılıb"
+msgstr "Lowered on appeal"
+
+msgid "Apellyasiyada dəyişməyib"
+msgstr "Unchanged on appeal"
+
+msgid "Axtar…"
+msgstr "Search…"
+
+msgid "Bu balda səhv var — RİM-ə yaz"
+msgstr "This score is wrong — write to the Registrar"
+
+msgid "Bu filtrlərə uyğun nəticə tapılmadı."
+msgstr "No results match these filters."
+
+msgid "Distant"
+msgstr "Distance"
+
+msgid "Dövr"
+msgstr "Period"
+
+msgid "Göndərilmədi — mətni yoxlayın və yenidən cəhd edin."
+msgstr "Not sent — check the text and try again."
+
+msgid "Keçənlər"
+msgstr "Passed"
+
+msgid "Kəsilən — q/b (buraxılmayıb)"
+msgstr "Failed — not admitted (n/a)"
+
+msgid "Kəsilən — təkrar imtahan"
+msgstr "Failed — resit exam"
+
+msgid "Kəsilənlər (hamısı)"
+msgstr "Failed (all)"
+
+msgid "Müraciət RİM-ə göndərildi."
+msgstr "The request was sent to the Registrar."
+
+msgid "Məlumat yüklənmədi. Yenidən cəhd edin."
+msgstr "Data could not be loaded. Please try again."
+
+msgid "Nəticələr hesablanır…"
+msgstr "Calculating results…"
+
+msgid "Nəticəsi yoxdur"
+msgstr "No result"
+
+msgid "Orta yekun bal"
+msgstr "Average final score"
+
+msgid "Praktiki"
+msgstr "Practical"
+
+msgid "Qiyabi"
+msgstr "Part-time"
+
+msgid "Sistemdə: giriş / imtahan / apellyasiya / yekun"
+msgstr "In the system: entry / exam / appeal / final"
+
+msgid "Səhv var?"
+msgstr "Wrong?"
+
+msgid "Təkrar imtahan balı"
+msgstr "Resit score"
+
+msgid "Təkrar imtahan balı ilə"
+msgstr "With resit score"
+
+msgid "Tələbə × fənn"
+msgstr "Student × subject"
+
+msgid "Uyğun nəticə yoxdur"
+msgstr "No matching results"
+
+msgid "Yekun bal səhvi"
+msgstr "Final score error"
+
+msgid "Yekun imtahan nəticələrində səhv"
+msgstr "Error in final exam results"
+
+msgid "fənn"
+msgstr "subjects"
+
+msgid "hesablanıb"
+msgstr "calculated at"
+
+msgid "keçid faizi"
+msgstr "pass rate"
+
+msgid "kredit"
+msgstr "credits"
+
+msgid "kəsr"
+msgstr "failed"
+
+msgid "q/b (buraxılmayıb)"
+msgstr "n/a (not admitted)"
+
+msgid "sətir"
+msgstr "rows"
+
+msgid "təkrar imtahan"
+msgstr "resit"
+
+msgid "ÜMG hesablamaq üçün qiymətlənmiş nəticə yoxdur."
+msgstr "There are no graded results to calculate the GPA."
+
+msgid "Ən azı 20 simvol yazın — nə səhvdir və düzgün bal nə olmalıdır."
+msgstr "Write at least 20 characters — what is wrong and what the correct score should be."
+
+msgid "Əyani"
+msgstr "Full-time"
+
+msgctxt "exams.final_results"
+msgid "Ad, soyad, ata adı, istifadəçi adı və ya FİN"
+msgstr "First name, last name, patronymic, username or PIN"
+
+msgctxt "exams.final_results"
+msgid "Apellyasiya"
+msgstr "Appeal"
+
+msgctxt "exams.final_results"
+msgid "Axtar…"
+msgstr "Search…"
+
+msgctxt "exams.final_results"
+msgid "Balda səhv var? — RİM-ə müraciət"
+msgstr "Wrong score? — Request to the Registrar"
+
+msgctxt "exams.final_results"
+msgid "Bu semestr"
+msgstr "This semester"
+
+msgctxt "exams.final_results"
+msgid "Bütün tədris ili"
+msgstr "Whole academic year"
+
+msgctxt "exams.final_results"
+msgid "Excel yüklə"
+msgstr "Download Excel"
+
+msgctxt "exams.final_results"
+msgid "FİN"
+msgstr "PIN"
+
+msgctxt "exams.final_results"
+msgid "Fənn"
+msgstr "Subject"
+
+msgctxt "exams.final_results"
+msgid "Giriş"
+msgstr "Entry"
+
+msgctxt "exams.final_results"
+msgid "Göndər"
+msgstr "Send"
+
+msgctxt "exams.final_results"
+msgid "Hamısı"
+msgstr "All"
+
+msgctxt "exams.final_results"
+msgid "Hər tələbənin hər fənn üzrə yekun nəticəsi: giriş balı, imtahan balı, apellyasiya, yekun bal və qiymət (A–F). Filtrləri seçin — cədvəl dərhal yenilənir; sütun başlığı sıralayır."
+msgstr "Each student's final result per subject: entry score, exam score, appeal, final score and grade (A–F). Choose filters — the table updates at once; a column header sorts it."
+
+msgctxt "exams.final_results"
+msgid "Müraciət"
+msgstr "Request"
+
+msgctxt "exams.final_results"
+msgid "Müraciət «Texniki problem» kimi RİM-ə gedir; cavabı «Müraciətlər» bölməsində görəcəksiniz."
+msgstr "The request goes to the Registrar as a «Technical problem»; you will see the reply in «Requests»."
+
+msgctxt "exams.final_results"
+msgid "Məsələn: imtahan balı 38 olmalıdır, sistemdə 28 görünür. Vərəqin şəkli məndədir."
+msgstr "For example: the exam score should be 38, the system shows 28. I have a photo of the sheet."
+
+msgctxt "exams.final_results"
+msgid "Nə səhvdir?"
+msgstr "What is wrong?"
+
+msgctxt "exams.final_results"
+msgid "Nəticə"
+msgstr "Result"
+
+msgctxt "exams.final_results"
+msgid "Qiymət"
+msgstr "Grade"
+
+msgctxt "exams.final_results"
+msgid "Qrup"
+msgstr "Group"
+
+msgctxt "exams.final_results"
+msgid "Seçilmiş fakültə / ixtisas / qrup / kurs / forma üzrə ilk 10 tələbə"
+msgstr "Top 10 students for the chosen faculty / specialty / group / year / form"
+
+msgctxt "exams.final_results"
+msgid "Sıfırla"
+msgstr "Reset"
+
+msgctxt "exams.final_results"
+msgid "Səhv var? RİM-ə yaz"
+msgstr "Wrong? Write to the Registrar"
+
+msgctxt "exams.final_results"
+msgid "Tədris dövrü tapılmadı."
+msgstr "No academic period found."
+
+msgctxt "exams.final_results"
+msgid "Tələbə"
+msgstr "Student"
+
+msgctxt "exams.final_results"
+msgid "Tələbə axtar"
+msgstr "Search student"
+
+msgctxt "exams.final_results"
+msgid "Tələbə, fənn və sistemdəki ballar müraciətə avtomatik əlavə olunur."
+msgstr "The student, subject and scores in the system are added to the request automatically."
+
+msgctxt "exams.final_results"
+msgid "Uyğun nəticə yoxdur"
+msgstr "No matching results"
+
+msgctxt "exams.final_results"
+msgid "Yekun"
+msgstr "Final"
+
+#, python-format
+msgctxt "exams.final_results"
+msgid "Yekun imtahan nəticələri — %(period)s"
+msgstr "Final exam results — %(period)s"
+
+msgctxt "exams.final_results"
+msgid "Yenilə"
+msgstr "Refresh"
+
+msgctxt "exams.final_results"
+msgid "Yüklənir…"
+msgstr "Loading…"
+
+msgctxt "exams.final_results"
+msgid "ÜMG əhatəsi"
+msgstr "GPA scope"
+
+msgctxt "exams.final_results"
+msgid "İmtahan"
+msgstr "Exam"
+
+msgctxt "exams.final_results"
+msgid "Ən son balları yenidən hesabla"
+msgstr "Recalculate with the latest scores"
+
+msgctxt "exams.final_results"
+msgid "Ən yüksək ÜMG"
+msgstr "Highest GPA"
+
+msgctxt "profile.section"
+msgid "Yekun imtahan nəticələri"
+msgstr "Final exam results"
+
+#, python-format
+msgctxt "registrar.final_results"
+msgid "%(n)s kurs"
+msgstr "Year %(n)s"
+
+msgctxt "registrar.final_results"
+msgid "Keçdi"
+msgstr "Passed"
+
+msgctxt "registrar.final_results"
+msgid "Kəsildi — imtahana buraxılmayıb (q/b)"
+msgstr "Failed — not admitted to the exam (n/a)"
+
+msgctxt "registrar.final_results"
+msgid "Kəsildi — təkrar imtahan"
+msgstr "Failed — resit exam"
+
+msgctxt "registrar.final_results"
+msgid "Nəticə yoxdur"
+msgstr "No result"
+
+msgctxt "exams.final_results"
+msgid "Tədris ili"
+msgstr "Academic year"
+
+msgctxt "exams.final_results"
+msgid "Semestr"
+msgstr "Semester"
+
+msgctxt "exams.final_results"
+msgid "Fakültə"
+msgstr "Faculty"
+
+msgctxt "exams.final_results"
+msgid "İxtisas"
+msgstr "Specialty"
+
+msgctxt "exams.final_results"
+msgid "Kafedra (fənnin)"
+msgstr "Department (of subject)"
+
+msgctxt "exams.final_results"
+msgid "Kurs"
+msgstr "Year"
+
+msgctxt "exams.final_results"
+msgid "Təhsil forması"
+msgstr "Study form"
+
+msgctxt "exams.final_results"
+msgid "İmtahan növü"
+msgstr "Exam type"
+
+msgctxt "exams.final_results"
+msgid "Kəsildi"
+msgstr "Failed"
+
+msgctxt "exams.final_results"
+msgid "q/b"
+msgstr "n/a"
+
+msgctxt "exams.final_results"
+msgid "təkrar"
+msgstr "resit"

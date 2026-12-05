@@ -128670,3 +128670,340 @@ msgid ""
 msgstr ""
 "Allen Studierenden in der Prüfung %%(minutes)s Minuten zusätzliche Zeit "
 "geben? Sie wird zur Restzeit jedes Einzelnen addiert."
+
+msgid "Apellyasiya"
+msgstr "Einspruch"
+
+msgid "Apellyasiya verənlər"
+msgstr "Mit Einspruch"
+
+msgid "Apellyasiyada artırılıb"
+msgstr "Im Einspruch erhöht"
+
+msgid "Apellyasiyada azaldılıb"
+msgstr "Im Einspruch gesenkt"
+
+msgid "Apellyasiyada dəyişməyib"
+msgstr "Im Einspruch unverändert"
+
+msgid "Axtar…"
+msgstr "Suchen…"
+
+msgid "Bu balda səhv var — RİM-ə yaz"
+msgstr "Diese Punktzahl ist falsch — an das Prüfungsamt schreiben"
+
+msgid "Bu filtrlərə uyğun nəticə tapılmadı."
+msgstr "Keine Ergebnisse für diese Filter."
+
+msgid "Distant"
+msgstr "Fernstudium"
+
+msgid "Dövr"
+msgstr "Zeitraum"
+
+msgid "Göndərilmədi — mətni yoxlayın və yenidən cəhd edin."
+msgstr "Nicht gesendet — Text prüfen und erneut versuchen."
+
+msgid "Keçənlər"
+msgstr "Bestanden"
+
+msgid "Kəsilən — q/b (buraxılmayıb)"
+msgstr "Nicht bestanden — nicht zugelassen (n. z.)"
+
+msgid "Kəsilən — təkrar imtahan"
+msgstr "Nicht bestanden — Wiederholungsprüfung"
+
+msgid "Kəsilənlər (hamısı)"
+msgstr "Nicht bestanden (alle)"
+
+msgid "Müraciət RİM-ə göndərildi."
+msgstr "Die Anfrage wurde an das Prüfungsamt gesendet."
+
+msgid "Məlumat yüklənmədi. Yenidən cəhd edin."
+msgstr "Daten konnten nicht geladen werden. Bitte erneut versuchen."
+
+msgid "Nəticələr hesablanır…"
+msgstr "Ergebnisse werden berechnet…"
+
+msgid "Nəticəsi yoxdur"
+msgstr "Kein Ergebnis"
+
+msgid "Orta yekun bal"
+msgstr "Durchschnittliche Endnote"
+
+msgid "Praktiki"
+msgstr "Praktisch"
+
+msgid "Qiyabi"
+msgstr "Fernstudium (Teilzeit)"
+
+msgid "Sistemdə: giriş / imtahan / apellyasiya / yekun"
+msgstr "Im System: Zulassung / Prüfung / Einspruch / Endnote"
+
+msgid "Səhv var?"
+msgstr "Fehler?"
+
+msgid "Təkrar imtahan balı"
+msgstr "Punktzahl der Wiederholung"
+
+msgid "Təkrar imtahan balı ilə"
+msgstr "Mit Wiederholungspunktzahl"
+
+msgid "Tələbə × fənn"
+msgstr "Student × Fach"
+
+msgid "Uyğun nəticə yoxdur"
+msgstr "Keine passenden Ergebnisse"
+
+msgid "Yekun bal səhvi"
+msgstr "Fehler in der Endnote"
+
+msgid "Yekun imtahan nəticələrində səhv"
+msgstr "Fehler in den Abschlussprüfungsergebnissen"
+
+msgid "fənn"
+msgstr "Fächer"
+
+msgid "hesablanıb"
+msgstr "berechnet um"
+
+msgid "keçid faizi"
+msgstr "Bestehensquote"
+
+msgid "kredit"
+msgstr "Credits"
+
+msgid "kəsr"
+msgstr "nicht bestanden"
+
+msgid "q/b (buraxılmayıb)"
+msgstr "n. z. (nicht zugelassen)"
+
+msgid "sətir"
+msgstr "Zeilen"
+
+msgid "təkrar imtahan"
+msgstr "Wiederholung"
+
+msgid "ÜMG hesablamaq üçün qiymətlənmiş nəticə yoxdur."
+msgstr "Keine benoteten Ergebnisse zur Berechnung des Notendurchschnitts."
+
+msgid "Ən azı 20 simvol yazın — nə səhvdir və düzgün bal nə olmalıdır."
+msgstr "Mindestens 20 Zeichen — was falsch ist und wie die richtige Punktzahl lautet."
+
+msgid "Əyani"
+msgstr "Vollzeit"
+
+msgctxt "exams.final_results"
+msgid "Ad, soyad, ata adı, istifadəçi adı və ya FİN"
+msgstr "Vorname, Nachname, Vatersname, Benutzername oder FIN"
+
+msgctxt "exams.final_results"
+msgid "Apellyasiya"
+msgstr "Einspruch"
+
+msgctxt "exams.final_results"
+msgid "Axtar…"
+msgstr "Suchen…"
+
+msgctxt "exams.final_results"
+msgid "Balda səhv var? — RİM-ə müraciət"
+msgstr "Falsche Punktzahl? — Anfrage an das Prüfungsamt"
+
+msgctxt "exams.final_results"
+msgid "Bu semestr"
+msgstr "Dieses Semester"
+
+msgctxt "exams.final_results"
+msgid "Bütün tədris ili"
+msgstr "Gesamtes Studienjahr"
+
+msgctxt "exams.final_results"
+msgid "Excel yüklə"
+msgstr "Excel herunterladen"
+
+msgctxt "exams.final_results"
+msgid "FİN"
+msgstr "FIN"
+
+msgctxt "exams.final_results"
+msgid "Fənn"
+msgstr "Fach"
+
+msgctxt "exams.final_results"
+msgid "Giriş"
+msgstr "Zulassung"
+
+msgctxt "exams.final_results"
+msgid "Göndər"
+msgstr "Senden"
+
+msgctxt "exams.final_results"
+msgid "Hamısı"
+msgstr "Alle"
+
+msgctxt "exams.final_results"
+msgid "Hər tələbənin hər fənn üzrə yekun nəticəsi: giriş balı, imtahan balı, apellyasiya, yekun bal və qiymət (A–F). Filtrləri seçin — cədvəl dərhal yenilənir; sütun başlığı sıralayır."
+msgstr "Endergebnis jedes Studierenden je Fach: Zulassungs-, Prüfungspunktzahl, Einspruch, Endnote und Note (A–F). Filter wählen — die Tabelle aktualisiert sich sofort; ein Spaltenkopf sortiert."
+
+msgctxt "exams.final_results"
+msgid "Müraciət"
+msgstr "Anfrage"
+
+msgctxt "exams.final_results"
+msgid "Müraciət «Texniki problem» kimi RİM-ə gedir; cavabı «Müraciətlər» bölməsində görəcəksiniz."
+msgstr "Die Anfrage geht als «Technisches Problem» an das Prüfungsamt; die Antwort sehen Sie unter «Anfragen»."
+
+msgctxt "exams.final_results"
+msgid "Məsələn: imtahan balı 38 olmalıdır, sistemdə 28 görünür. Vərəqin şəkli məndədir."
+msgstr "Beispiel: Die Prüfungspunktzahl sollte 38 sein, im System steht 28. Ein Foto des Blatts liegt vor."
+
+msgctxt "exams.final_results"
+msgid "Nə səhvdir?"
+msgstr "Was ist falsch?"
+
+msgctxt "exams.final_results"
+msgid "Nəticə"
+msgstr "Ergebnis"
+
+msgctxt "exams.final_results"
+msgid "Qiymət"
+msgstr "Note"
+
+msgctxt "exams.final_results"
+msgid "Qrup"
+msgstr "Gruppe"
+
+msgctxt "exams.final_results"
+msgid "Seçilmiş fakültə / ixtisas / qrup / kurs / forma üzrə ilk 10 tələbə"
+msgstr "Die besten 10 Studierenden für Fakultät / Fachrichtung / Gruppe / Jahrgang / Form"
+
+msgctxt "exams.final_results"
+msgid "Sıfırla"
+msgstr "Zurücksetzen"
+
+msgctxt "exams.final_results"
+msgid "Səhv var? RİM-ə yaz"
+msgstr "Fehler? An das Prüfungsamt"
+
+msgctxt "exams.final_results"
+msgid "Tədris dövrü tapılmadı."
+msgstr "Kein Studienzeitraum gefunden."
+
+msgctxt "exams.final_results"
+msgid "Tələbə"
+msgstr "Student"
+
+msgctxt "exams.final_results"
+msgid "Tələbə axtar"
+msgstr "Studierende suchen"
+
+msgctxt "exams.final_results"
+msgid "Tələbə, fənn və sistemdəki ballar müraciətə avtomatik əlavə olunur."
+msgstr "Studierende, Fach und Punktzahlen im System werden der Anfrage automatisch hinzugefügt."
+
+msgctxt "exams.final_results"
+msgid "Uyğun nəticə yoxdur"
+msgstr "Keine passenden Ergebnisse"
+
+msgctxt "exams.final_results"
+msgid "Yekun"
+msgstr "Endnote"
+
+#, python-format
+msgctxt "exams.final_results"
+msgid "Yekun imtahan nəticələri — %(period)s"
+msgstr "Abschlussprüfungsergebnisse — %(period)s"
+
+msgctxt "exams.final_results"
+msgid "Yenilə"
+msgstr "Aktualisieren"
+
+msgctxt "exams.final_results"
+msgid "Yüklənir…"
+msgstr "Wird geladen…"
+
+msgctxt "exams.final_results"
+msgid "ÜMG əhatəsi"
+msgstr "Umfang des Notendurchschnitts"
+
+msgctxt "exams.final_results"
+msgid "İmtahan"
+msgstr "Prüfung"
+
+msgctxt "exams.final_results"
+msgid "Ən son balları yenidən hesabla"
+msgstr "Mit den neuesten Punktzahlen neu berechnen"
+
+msgctxt "exams.final_results"
+msgid "Ən yüksək ÜMG"
+msgstr "Höchster Notendurchschnitt"
+
+msgctxt "profile.section"
+msgid "Yekun imtahan nəticələri"
+msgstr "Abschlussprüfungsergebnisse"
+
+#, python-format
+msgctxt "registrar.final_results"
+msgid "%(n)s kurs"
+msgstr "%(n)s. Studienjahr"
+
+msgctxt "registrar.final_results"
+msgid "Keçdi"
+msgstr "Bestanden"
+
+msgctxt "registrar.final_results"
+msgid "Kəsildi — imtahana buraxılmayıb (q/b)"
+msgstr "Nicht bestanden — nicht zur Prüfung zugelassen (n. z.)"
+
+msgctxt "registrar.final_results"
+msgid "Kəsildi — təkrar imtahan"
+msgstr "Nicht bestanden — Wiederholungsprüfung"
+
+msgctxt "registrar.final_results"
+msgid "Nəticə yoxdur"
+msgstr "Kein Ergebnis"
+
+msgctxt "exams.final_results"
+msgid "Tədris ili"
+msgstr "Studienjahr"
+
+msgctxt "exams.final_results"
+msgid "Semestr"
+msgstr "Semester (Halbjahr)"
+
+msgctxt "exams.final_results"
+msgid "Fakültə"
+msgstr "Fakultät"
+
+msgctxt "exams.final_results"
+msgid "İxtisas"
+msgstr "Fachrichtung"
+
+msgctxt "exams.final_results"
+msgid "Kafedra (fənnin)"
+msgstr "Lehrstuhl (des Fachs)"
+
+msgctxt "exams.final_results"
+msgid "Kurs"
+msgstr "Studienjahr (Jahrgang)"
+
+msgctxt "exams.final_results"
+msgid "Təhsil forması"
+msgstr "Studienform"
+
+msgctxt "exams.final_results"
+msgid "İmtahan növü"
+msgstr "Prüfungsart"
+
+msgctxt "exams.final_results"
+msgid "Kəsildi"
+msgstr "Nicht bestanden"
+
+msgctxt "exams.final_results"
+msgid "q/b"
+msgstr "n. z."
+
+msgctxt "exams.final_results"
+msgid "təkrar"
+msgstr "Wiederholung"
