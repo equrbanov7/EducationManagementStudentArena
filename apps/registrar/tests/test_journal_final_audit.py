@@ -1,5 +1,6 @@
 """«Yekun qiymət» tabının audit sütunları (UNEC müqayisəsi P3, 2026-09-25):
-Auditoriya saatı (plan / keçirilib) · Buraxılan saat · Qayıb % — kanonik məxrəclə, əlavə sorğusuz."""
+Auditoriya saatı (plan / keçirilib) · Buraxılan (üzrsüz q/b sayı) — kanonik məxrəclə, əlavə sorğusuz.
+Sahib 2026-12-05: «Qayıb %» sütunu çıxarılıb, buraxılan saat yox, q/b sayı göstərilir."""
 
 import datetime
 from decimal import Decimal
@@ -109,9 +110,10 @@ class FinalBreakdownAuditColumnsTest(TestCase):
         self.assertEqual(breakdown["held_hours"], 6)
         absent = self._row(breakdown, self.enrollments[0])
         self.assertEqual(absent["absence_hours"], 4)
-        self.assertEqual(absent["absence_pct"], Decimal("20.0"))
+        self.assertEqual(absent["qb_count"], 2)  # iki 2 saatlıq dərs → 2 q/b (saat yox)
+        self.assertNotIn("absence_pct", absent)
         clean = self._row(breakdown, self.enrollments[1])
-        self.assertEqual(clean["absence_pct"], Decimal("0.0"))
+        self.assertEqual(clean["qb_count"], 0)
 
     def test_fallback_denominator_is_the_lesson_sum(self):
         with bypass_rls():
@@ -120,15 +122,7 @@ class FinalBreakdownAuditColumnsTest(TestCase):
         breakdown = self._breakdown()
         # `exam_eligibility.lesson_hours_for` — plan yoxdursa BÜTÜN dərslərin saatı (4 × 2).
         self.assertEqual(breakdown["lesson_hours"], Decimal("8"))
-        self.assertEqual(self._row(breakdown, self.enrollments[0])["absence_pct"], Decimal("50.0"))
-
-    def test_no_denominator_shows_no_percent(self):
-        with bypass_rls():
-            self.offering.lesson_hours = 0
-            self.offering.save(update_fields=["lesson_hours"])
-            self.offering.lessons.all().delete()
-        breakdown = self._breakdown()
-        self.assertTrue(all(row["absence_pct"] is None for row in breakdown["rows"]))
+        self.assertEqual(self._row(breakdown, self.enrollments[0])["qb_count"], 2)
 
     def test_columns_add_no_queries_per_row(self):
         def count():
@@ -159,7 +153,8 @@ class FinalBreakdownAuditColumnsTest(TestCase):
         session.save()
         resp = client.get(reverse("registrar:journal_detail", args=[self.offering.id]), {"jt": "yekun"})
         self.assertEqual(resp.status_code, 200)
-        for header in ("AUDİTORİYA SAATI", "BURAXILAN SAAT", "QAYIB %"):
+        for header in ("AUDİTORİYA SAATI", "BURAXILAN", "üzrsüz q/b sayı"):
             self.assertContains(resp, header)
-        self.assertContains(resp, "jd2-fb-pct")
+        for gone in ("QAYIB %", "jd2-fb-pct", "buraxılan ÷ plan"):
+            self.assertNotContains(resp, gone)
         self.assertContains(resp, "6 / 20")

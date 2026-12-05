@@ -1,0 +1,105 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   journal_final_explain.css — «Yekun qiymət»: sətrə klik → «niyə bu bal?» dialoqu
+   (sahib 2026-12-05). Markup: registrar/partials/_jd_final_explain.html;
+   açılış: ems_ui/overlay.js + registrar/js/journal_final_explain.js.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Sətir klikləndikdə izah açılır — kursor və hover işarəsi. */
+.jd2-fbtable .jfx-row { cursor: pointer; }
+.jd2-fbtable .jfx-row:hover > td { background: var(--ems-primary-50, #eef4ff); }
+
+/* Ad düyməsi — görünüşcə adi ad, klaviatura ilə fokuslanır. */
+.jfx-open {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 700;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.jfx-open:hover,
+.jfx-open:focus-visible { text-decoration: underline; }
+
+.jfx {
+    display: grid;
+    gap: 14px;
+    font-size: 13px;
+    color: var(--ems-neutral-800);
+}
+
+/* ── Xülasə ─────────────────────────────────────────────────────────── */
+.jfx-sum { width: 100%; border-collapse: collapse; }
+.jfx-sum th,
+.jfx-sum td { padding: 5px 8px; border-bottom: 1px solid var(--ems-neutral-200); }
+.jfx-sum th { text-align: left; font-weight: 600; }
+.jfx-sum td { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.jfx-sum td.jfx-max { width: 1%; white-space: nowrap; font-weight: 500; color: var(--ems-neutral-500); }
+.jfx-sum__total th,
+.jfx-sum__total td { border-bottom: 0; font-size: 14px; color: var(--ems-primary-700); }
+.jfx-sum__total td { font-weight: 800; }
+
+/* ── Bölmələr ───────────────────────────────────────────────────────── */
+.jfx-sec {
+    display: grid;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--ems-neutral-200);
+}
+.jfx-sec__title {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 800;
+}
+.jfx-sec__val { font-variant-numeric: tabular-nums; color: var(--ems-primary-700); }
+.jfx-line { margin: 0; line-height: 1.45; color: var(--ems-neutral-600); }
+.jfx-line--bad { color: var(--ems-danger-700); font-weight: 700; }
+.jfx-line--rule {
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--ems-warning-100);
+    color: var(--ems-warning-800);
+    font-weight: 600;
+}
+.jfx-formula {
+    margin: 0;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--ems-neutral-100);
+    font-variant-numeric: tabular-nums;
+}
+.jfx-zero { color: var(--ems-danger-700); font-weight: 700; }
+
+.jfx-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.jfx-item { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.jfx-item__date { font-variant-numeric: tabular-nums; font-weight: 700; }
+.jfx-item__score { margin-left: auto; font-weight: 700; }
+
+/* ── Tarixli qeydlər ────────────────────────────────────────────────── */
+.jfx-days { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.jfx-days th,
+.jfx-days td { padding: 4px 8px; border-bottom: 1px solid var(--ems-neutral-200); text-align: left; }
+.jfx-days th { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--ems-neutral-500); }
+.jfx-days tr.is-qb td { background: var(--ems-danger-50, #fff1f1); }
+.jfx-st { display: inline-block; min-width: 30px; padding: 1px 6px; border-radius: 999px; text-align: center; font-weight: 700; }
+.jfx-st--absent { background: var(--ems-danger-100); color: var(--ems-danger-700); }
+.jfx-st--excused { background: var(--ems-warning-100); color: var(--ems-warning-800); }
+.jfx-st--present { background: var(--ems-success-100, #e7f7ee); color: var(--ems-success-700, #17663a); }
+
+/* ── Altlıq: tək «Bağla» ────────────────────────────────────────────── */
+.jfx-close {
+    padding: 7px 16px;
+    border: 1px solid var(--ems-neutral-300);
+    border-radius: 8px;
+    background: var(--ems-neutral-50);
+    color: var(--ems-neutral-800);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.jfx-close:hover { background: var(--ems-neutral-100); }
+.jfx-close:focus-visible { outline: 2px solid var(--ems-primary-600); outline-offset: 2px; }

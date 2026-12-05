@@ -128029,3 +128029,194 @@ msgstr "opens in a new tab"
 msgctxt "accounts.rim.modal"
 msgid "Tələbə reyestrində aç"
 msgstr "Open in student registry"
+
+msgctxt "registrar.journal"
+msgid "BURAXILAN"
+msgstr "MISSED"
+
+msgctxt "registrar.journal"
+msgid "üzrsüz q/b sayı"
+msgstr "unexcused absences (count)"
+
+msgctxt "registrar.journal_explain"
+msgid "Balın izahı — klikləyin"
+msgstr "Score explanation — click"
+
+msgctxt "registrar.journal_explain"
+msgid "Balın izahı"
+msgstr "Score explanation"
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Seminar / Laboratoriya = seminar ortasının yarısı + laboratoriya ortasının "
+"yarısı (5 + 5); balı olmayan növ 0 sayılır."
+msgstr ""
+"Seminar / Lab = half of the seminar average + half of the lab average (5 + "
+"5); a type without marks counts as 0."
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Buraxılan = üzrsüz q/b sayı (1 q/b = 2 saatlıq dərs); buraxılış həddi saatla"
+" hesablanır."
+msgstr ""
+"Missed = number of unexcused absences (1 absence = a 2-hour class); the "
+"admission limit is counted in hours."
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Tələbənin sətrinə klikləyin — balın necə yığıldığı tarixləri ilə açılır."
+msgstr "Click a student's row to see how the score was built up, with dates."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Giriş balı = davamiyyət + %(act)s + Midterm; tam ədədə yuvarlaqlaşdırılır "
+"(tavan"
+msgstr ""
+"Pre-exam score = attendance + %(act)s + Midterm; rounded to a whole number "
+"(cap"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Giriş balı = davamiyyət + %(act)s + Midterm + sərbəst iş; tam ədədə "
+"yuvarlaqlaşdırılır (tavan"
+msgstr ""
+"Pre-exam score = attendance + %(act)s + Midterm + independent work; rounded "
+"to a whole number (cap"
+
+msgctxt "registrar.journal_explain"
+msgid "Davamiyyət"
+msgstr "Attendance"
+
+msgctxt "registrar.journal_explain"
+msgid "Midterm"
+msgstr "Midterm exam"
+
+msgctxt "registrar.journal_explain"
+msgid "Sərbəst iş"
+msgstr "Independent work"
+
+msgctxt "registrar.journal_explain"
+msgid "İmtahana qədər bal"
+msgstr "Pre-exam score"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "tavan %(cap)s ilə kəsilir"
+msgstr "capped at %(cap)s"
+
+msgctxt "registrar.journal_explain"
+msgid "tam ədədə yuvarlaqlaşdırılır"
+msgstr "rounded to a whole number"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "Plan: %(plan)s saat · buraxılan (üzrsüz): %(hours)s saat = %(qb)s q/b"
+msgstr "Plan: %(plan)s h · missed (unexcused): %(hours)s h = %(qb)s absences"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "hədd %(pct)s%% = %(allowed)s saat"
+msgstr "limit %(pct)s%% = %(allowed)s h"
+
+msgctxt "registrar.journal_explain"
+msgid "Buraxılan saat həddi keçib — davamiyyət 0, tələbə imtahana buraxılmır."
+msgstr ""
+"The absence limit is exceeded — attendance is 0 and the student is not "
+"admitted to the exam."
+
+msgctxt "registrar.journal_explain"
+msgid "Plan saatı məlum deyil — davamiyyət tam 10 sayılır."
+msgstr "Planned hours are unknown — attendance counts as a full 10."
+
+msgctxt "registrar.journal_explain"
+msgid "Rəsmi istisna (idmançı): hədd buraxılışı dayandırmır."
+msgstr "Official exemption (athlete): the limit does not block admission."
+
+msgctxt "registrar.journal_explain"
+msgid "yazılmayıb"
+msgstr "not entered"
+
+msgctxt "registrar.journal_explain"
+msgid "Midterm balı yazılmayıb — 0."
+msgstr "No Midterm score entered — 0."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Müəllimin «Fərdi yaradıcılıq işi» tabında yazdığı bal: %(score)s / 10 "
+"(%(date)s). Seminar / laboratoriya balları bu fəndə sayılmır."
+msgstr ""
+"Score entered by the teacher on the “Individual creative work” tab: "
+"%(score)s / 10 (%(date)s). Seminar / lab marks do not count in this subject."
+
+msgctxt "registrar.journal_explain"
+msgid "«Fərdi yaradıcılıq işi» balı yazılmayıb — 0."
+msgstr "No “Individual creative work” score entered — 0."
+
+msgctxt "registrar.journal_explain"
+msgid "bal yoxdur"
+msgstr "no marks"
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Fəndə seminar və laboratoriya var: hər növün ortasının yarısı toplanır (5 + "
+"5); balı olmayan növ 0 sayılır."
+msgstr ""
+"The subject has seminars and labs: half of each type's average is added (5 +"
+" 5); a type without marks counts as 0."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Minimum iki qiymət qaydası: tələbənin %(n)s qiyməti var — çatışmayan qiymət "
+"0 sayılır, cəm %(d)s-yə bölünür."
+msgstr ""
+"Minimum-two-marks rule: the student has %(n)s mark(s) — the missing mark "
+"counts as 0 and the sum is divided by %(d)s."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "%(n)s qiymətin ədədi ortası (tavan 10)."
+msgstr "Average of %(n)s marks (cap 10)."
+
+msgctxt "registrar.journal_explain"
+msgid "Bal yoxdur — 0."
+msgstr "No marks — 0."
+
+msgctxt "registrar.journal_explain"
+msgid "Dərslər üzrə qeydlər"
+msgstr "Entries by class"
+
+msgctxt "registrar.journal_explain"
+msgid "Tarix"
+msgstr "Date"
+
+msgctxt "registrar.journal_explain"
+msgid "Dərs"
+msgstr "Class"
+
+msgctxt "registrar.journal_explain"
+msgid "Saat"
+msgstr "Hours"
+
+msgctxt "registrar.journal_explain"
+msgid "Qeyd"
+msgstr "Entry"
+
+msgctxt "registrar.journal_explain"
+msgid "Bal"
+msgstr "Score"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Bu jurnalda: %(qb)s q/b xanası · qayıb limitinə sayılan: %(hours)s saat."
+msgstr ""
+"In this journal: %(qb)s absence cells · counted towards the absence limit: "
+"%(hours)s h."
+
+msgctxt "registrar.journal_explain"
+msgid "Bu jurnalda tələbəyə hələ qeyd yazılmayıb."
+msgstr "No entries for this student in this journal yet."

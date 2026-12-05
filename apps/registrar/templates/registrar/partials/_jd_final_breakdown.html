@@ -8,20 +8,23 @@ kommunikasiya» (sahib 2026-11-22, business): bir «Praktiki / sərbəst iş»/1
 + Midterm/10. Rəqəmlər
 get_final_breakdown-dan gəlir, şablonda yazılmır.
 Keçmiş dövrlərdə kollokvium, seminar, laboratoriya və kurs işi sütunları saxlanılır.
-Giriş balı və standartın hissələri eyni kanonik hesabdan gəlir.{% endcomment %}
+Giriş balı və standartın hissələri eyni kanonik hesabdan gəlir.
+Sahib 2026-12-05: «Qayıb %» sütunu yoxdur; «Buraxılan» sütunu üzrsüz q/b SAYIDIR (saat yox — qridin «QAYIB» sütunu
+ilə eyni rəqəm); aktivlik sütununun adı fənnə görədir (Seminar / Laboratoriya / ikisi / Praktiki məşğələ / Fərdi
+yaradıcılıq işi); sətrə klik «niyə bu bal?» dialoqunu açır (_jd_final_explain.html, journal_final_explain.js).{% endcomment %}
 {% with midterm=final_breakdown.interim.is_midterm %}
+{% if final_breakdown.creative %}{% trans "Fərdi yaradıcılıq işi" context "registrar.creative_work" as act_label %}{% elif final_breakdown.business %}{% trans "Praktiki / sərbəst iş" context "registrar.journal" as act_label %}{% elif final_breakdown.practical or final_breakdown.level %}{% trans "Praktiki məşğələ" context "registrar.activity_label" as act_label %}{% elif final_breakdown.activity_label == "both" %}{% trans "Seminar / Laboratoriya" context "registrar.activity_label" as act_label %}{% elif final_breakdown.activity_label == "lab" %}{% trans "Laboratoriya" context "registrar.activity_label" as act_label %}{% else %}{% trans "Seminar" context "registrar.activity_label" as act_label %}{% endif %}
 <div class="journal-grid-wrap jd2-grid-wrap" data-journal-grid>
     <table class="jd2-table jd2-fbtable">
         <thead>
             <tr>
                 <th rowspan="2" class="jd2-th-student">{% trans "№ · SOYAD AD ATA ADI" context "registrar.journal" %}</th>
                 <th rowspan="2" class="jd2-fb-aud">{% trans "AUDİTORİYA SAATI" context "registrar.journal" %}<div class="jd2-th-sub">{% trans "keçirilib / plan" context "registrar.journal" %}</div></th>
-                <th rowspan="2" class="jd2-fb-aud">{% trans "BURAXILAN SAAT" context "registrar.journal" %}<div class="jd2-th-sub">{% trans "üzrsüz q/b" context "registrar.journal" %}</div></th>
-                <th rowspan="2" class="jd2-fb-aud">{% trans "QAYIB %" context "registrar.journal" %}<div class="jd2-th-sub">{% trans "buraxılan ÷ plan" context "registrar.journal" %}</div></th>
+                <th rowspan="2" class="jd2-fb-aud">{% trans "BURAXILAN" context "registrar.journal" %}<div class="jd2-th-sub">{% trans "üzrsüz q/b sayı" context "registrar.journal" %}</div></th>
                 <th rowspan="2">{% trans "DAVAMİYYƏT" context "registrar.journal" %}<div class="jd2-th-sub">/10</div></th>
                 {% if midterm %}
                 <th rowspan="2" class="jd2-fb-midterm">{% trans "MIDTERM" context "registrar.journal" %}<div class="jd2-th-sub">/{{ final_breakdown.midterm_max|floatformat:"-2" }}</div></th>
-                <th {% if final_breakdown.activity_split %}colspan="3" {% endif %}class="jd2-fb-semhead">{% if final_breakdown.creative %}{% trans "Fərdi yaradıcılıq işi" context "registrar.creative_work" %}<div class="jd2-th-sub">/10</div>{% elif final_breakdown.business %}{% trans "Praktiki / sərbəst iş" context "registrar.journal" %}<div class="jd2-th-sub">/10</div>{% else %}{% trans "Aktivlik" context "registrar.journal" %}<div class="jd2-th-sub">{% if final_breakdown.practical %}{% trans "praktiki məşğələ" context "registrar.journal" %} {% endif %}/10</div>{% endif %}</th>
+                <th {% if final_breakdown.activity_split %}colspan="3" {% endif %}class="jd2-fb-semhead">{{ act_label }}<div class="jd2-th-sub">/10</div></th>
                 {% else %}
                 <th colspan="{{ final_breakdown.kolls|length|add:2 }}" class="jd2-fb-semhead">{% trans "SEMİNAR" context "registrar.journal" %}</th>
                 {% endif %}
@@ -47,15 +50,14 @@ Giriş balı və standartın hissələri eyni kanonik hesabdan gəlir.{% endcomm
         </thead>
         <tbody>
             {% for row in final_breakdown.rows %}
-            <tr class="jd2-row {% if row.barred %}is-barred{% elif row.warning %}is-warning{% endif %}">
+            <tr class="jd2-row {% if row.barred %}is-barred{% elif row.warning %}is-warning{% endif %}{% if row.explain %} jfx-row{% endif %}"{% if row.explain %} data-jfx-row="jfx-{{ row.enrollment.id }}"{% endif %}>
                 <td class="jd2-td-student">
                     <span class="jd2-stu-no">{{ forloop.counter }}</span>
-                    <span class="jd2-stu-name">{{ row.student|journal_name }}</span>
+                    {% if row.explain %}<button type="button" class="jd2-stu-name jfx-open" data-ems-overlay-open="jfx-{{ row.enrollment.id }}" aria-haspopup="dialog" title="{% trans 'Balın izahı — klikləyin' context 'registrar.journal_explain' %}">{{ row.student|journal_name }}</button>{% else %}<span class="jd2-stu-name">{{ row.student|journal_name }}</span>{% endif %}
                 </td>
                 <td class="jd2-fb-num jd2-fb-dim">{{ final_breakdown.held_hours }} / {{ final_breakdown.lesson_hours|floatformat:'-1' }}</td>
-                <td class="jd2-fb-num{% if row.absence_hours %} jd2-fb-absent{% endif %}">{{ row.absence_hours|floatformat:'-1' }}</td>
-                <td class="jd2-fb-num jd2-fb-pct{% if row.barred %} is-barred{% elif row.warning %} is-warning{% endif %}"
-                    title="{% trans 'Buraxılış həddi' context 'registrar.journal' %}: {{ row.eligibility.limit_percent }}% · {% trans 'icazəli' context 'registrar.journal' %} {{ row.allowed_absence|floatformat:'-1' }} {% trans 'saat' context 'registrar.journal' %}">{% if row.absence_pct is not None %}{{ row.absence_pct|floatformat:1 }}%{% else %}—{% endif %}</td>
+                <td class="jd2-fb-num jd2-fb-qb{% if row.qb_count %} jd2-fb-absent{% endif %}{% if row.barred %} is-barred{% elif row.warning %} is-warning{% endif %}"
+                    title="{{ row.absence_hours }} {% trans 'saat' context 'registrar.journal' %} · {% trans 'Buraxılış həddi' context 'registrar.journal' %}: {{ row.eligibility.limit_percent }}% · {% trans 'icazəli' context 'registrar.journal' %} {{ row.allowed_absence|floatformat:'-1' }} {% trans 'saat' context 'registrar.journal' %}">{{ row.qb_count|floatformat:'-1' }}</td>
                 <td class="jd2-fb-num {% if row.dav is None %}jd2-fb-dim{% endif %}">{% if midterm %}{{ row.parts.attendance|floatformat:"-2" }}{% elif row.dav is not None %}{{ row.dav|floatformat:'-2' }}{% else %}—{% endif %}</td>
                 {% if midterm %}
                 <td class="jd2-fb-num jd2-fb-accent">{{ row.parts.midterm|floatformat:"-2" }}</td>
@@ -94,12 +96,21 @@ Giriş balı və standartın hissələri eyni kanonik hesabdan gəlir.{% endcomm
     </table>
 </div>
 <div class="jd2-footbar">
-    <span class="jd2-foot-note">{% if midterm %}{% if final_breakdown.creative %}{% trans "Giriş balı = davamiyyət (10) + Midterm (30) + fərdi yaradıcılıq işi (10); tam ədədə yuvarlaqlaşdırılır (tavan" context "registrar.creative_work" %}{% elif final_breakdown.business %}{% trans "Giriş balı = davamiyyət + Midterm + praktiki / sərbəst iş (hər biri 10); tam ədədə yuvarlaqlaşdırılır (tavan" context "registrar.journal" %}{% elif final_breakdown.selfwork_active %}{% trans "Giriş balı = davamiyyət + aktivlik + Midterm + sərbəst iş; tam ədədə yuvarlaqlaşdırılır (tavan" context "registrar.journal" %}{% else %}{% trans "Giriş balı = davamiyyət + aktivlik + Midterm; tam ədədə yuvarlaqlaşdırılır (tavan" context "registrar.journal" %}{% endif %}{% else %}{% trans "İmtahana qədər bal — jurnalın kanonik giriş balıdır (dərs balları + kollokvium + sərbəst iş, tavan" context "registrar.journal" %}{% endif %} {{ final_breakdown.entry_max }}).</span>
-    {% if midterm and final_breakdown.activity_split %}<span class="jd2-foot-note">{% trans "Aktivlik = seminar ortasının yarısı + laboratoriya ortasının yarısı (5 + 5); balı olmayan növ 0 sayılır." context "registrar.journal" %}</span>{% endif %}
-    <span class="jd2-foot-note">{% trans "Qayıb % = buraxılan saat ÷ auditoriya saatı (plan) — buraxılış qərarı ilə eyni məxrəc." context "registrar.journal" %}</span>
+    <span class="jd2-foot-note">{% if midterm %}{% if final_breakdown.creative %}{% trans "Giriş balı = davamiyyət (10) + Midterm (30) + fərdi yaradıcılıq işi (10); tam ədədə yuvarlaqlaşdırılır (tavan" context "registrar.creative_work" %}{% elif final_breakdown.business %}{% trans "Giriş balı = davamiyyət + Midterm + praktiki / sərbəst iş (hər biri 10); tam ədədə yuvarlaqlaşdırılır (tavan" context "registrar.journal" %}{% elif final_breakdown.selfwork_active %}{% blocktrans with act=act_label context "registrar.journal_explain" %}Giriş balı = davamiyyət + {{ act }} + Midterm + sərbəst iş; tam ədədə yuvarlaqlaşdırılır (tavan{% endblocktrans %}{% else %}{% blocktrans with act=act_label context "registrar.journal_explain" %}Giriş balı = davamiyyət + {{ act }} + Midterm; tam ədədə yuvarlaqlaşdırılır (tavan{% endblocktrans %}{% endif %}{% else %}{% trans "İmtahana qədər bal — jurnalın kanonik giriş balıdır (dərs balları + kollokvium + sərbəst iş, tavan" context "registrar.journal" %}{% endif %} {{ final_breakdown.entry_max }}).</span>
+    {% if midterm and final_breakdown.activity_split %}<span class="jd2-foot-note">{% trans "Seminar / Laboratoriya = seminar ortasının yarısı + laboratoriya ortasının yarısı (5 + 5); balı olmayan növ 0 sayılır." context "registrar.journal_explain" %}</span>{% endif %}
+    <span class="jd2-foot-note">{% trans "Buraxılan = üzrsüz q/b sayı (1 q/b = 2 saatlıq dərs); buraxılış həddi saatla hesablanır." context "registrar.journal_explain" %}</span>
+    {% if midterm %}<span class="jd2-foot-note">{% trans "Tələbənin sətrinə klikləyin — balın necə yığıldığı tarixləri ilə açılır." context "registrar.journal_explain" %}</span>{% endif %}
     <span class="jd2-foot-chips">
         <span class="jd2-limitchip jd2-limitchip--warn">■ {% trans "Qayıb limitinə yaxın" context "registrar.journal" %}</span>
         <span class="jd2-limitchip jd2-limitchip--barred">■ {% trans "Kəsilir — imtahana buraxılmır" context "registrar.journal" %}</span>
     </span>
 </div>
+{% if midterm %}
+{% trans "Balın izahı" context "registrar.journal_explain" as jfx_title %}
+{% for row in final_breakdown.rows %}{% if row.explain %}
+{% with jfx_eid=row.enrollment.id|stringformat:"s" %}{% with jfx_id="jfx-"|add:jfx_eid %}
+{% include "partials/ems_ui/_dialog.html" with dialog_id=jfx_id dialog_title=jfx_title dialog_subtitle=row.student|journal_name dialog_body_include="registrar/partials/_jd_final_explain.html" dialog_foot_include="registrar/partials/_jd_final_explain_foot.html" dialog_wide=True x=row.explain parts=row.parts %}
+{% endwith %}{% endwith %}
+{% endif %}{% endfor %}
+{% endif %}
 {% endwith %}
