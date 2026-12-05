@@ -108,3 +108,30 @@ def test_journal_still_on_old_subject_refuses(world):
         fixer.run(organization=world["org"], actor=world["admin"], counts=Counter(), pin=world["pin"])
     assert caught.value.code == "journal_not_on_new_subject"
     assert Syllabus.objects.filter(subject_id=world["pin"].old_subject).count() == 1
+
+
+def test_share_sibling_gives_empty_journal_the_approved_syllabus(world):
+    fixer.run(organization=world["org"], actor=world["admin"], counts=Counter(), pin=world["pin"])
+    offering = world["offering"]
+    from apps.organizations.models import OrgUnit
+    from core.constants import OrgUnitType
+
+    group2 = OrgUnit.objects.create(
+        organization=world["org"], name="IKTS-2", slug="iktsyl-g2", unit_type=OrgUnitType.GROUP
+    )
+    sibling = CourseOffering.objects.create(
+        organization=world["org"],
+        subject=world["new"],
+        period=offering.period,
+        group=group2,
+        instructor=offering.instructor,
+        lesson_hours=offering.lesson_hours,
+    )
+    counts = Counter()
+    batch = fixer.share_sibling(
+        organization=world["org"], actor=world["admin"], counts=counts, pair=(str(offering.pk), str(sibling.pk))
+    )
+    assert counts["share_linked"] == 1
+    assert counts["target_has_approved"] == 1
+    fixer.undo(organization=world["org"], actor=world["admin"], counts=(undone := Counter()), batch=batch)
+    assert undone["shares_removed"] == 1
