@@ -7,6 +7,11 @@ kataloq kartında kafedra çox vaxt BOŞDUR — onda açılışın RƏSMİ kafed
 
 from django.db.models import F, Q
 
+#: Sahib 2026-12-05: kafedra «Dərs yükü» plan sətrində seminarı AÇIQ «Praktiki məşğələ» seçibsə — kafedra adından
+#: asılı olmayaraq etiket işləyir (:func:`workload_declares_practical`). Köhnə köçürmə bayraqları (2026-11-02
+#: məhdudiyyəti) isə əvvəlki kimi yalnız dizayn / dil kafedralarında.
+WORKLOAD_MEMO = "_workload_practical_memo"
+
 # Structural unit names, not role names or user-controlled subject-title substrings.
 DESIGN_CHAIR_NAMES = ("Dizayn kafedrası", "Design department", "Department of Design")
 LANGUAGE_CHAIR_NAMES = (
@@ -59,6 +64,56 @@ def is_design_offering(offering):
 
 
 def prime(offerings) -> None:
+    """TOPLU memo: dizayn / dil kafedrası (:func:`_prime_design`) və yük sətrinin «praktiki» seçimi
+    (:func:`_prime_workload`, sahib 2026-12-05) — sabit sayda sorğu."""
+    offerings = [offering for offering in offerings if offering is not None and getattr(offering, "pk", None)]
+    _prime_design(offerings)
+    _prime_workload(offerings)
+
+
+def _prime_workload(offerings) -> None:
+    """Bayraqlı, dizayn / dil kafedrasına aid OLMAYAN açılışlar üçün :func:`workload_declares_practical` — BİR sorğu."""
+    pending: dict = {}
+    for offering in offerings:
+        if WORKLOAD_MEMO in offering.__dict__ or not getattr(offering, "seminar_is_practical", False):
+            continue
+        if offering.__dict__.get(MEMO) is not False:
+            continue  # dizayn / dil (True) — yük yoxlamasına ehtiyac yoxdur; həll olunmayıb — tək-tək yol
+        pending.setdefault(offering.pk, []).append(offering)
+    if not pending:
+        return
+    from django.apps import apps as django_apps
+
+    first = next(iter(pending.values()))[0]
+    keys, intensive = set(), set()
+    try:
+        row_model = django_apps.get_model("workload", "TeachingTaskRow")
+    except LookupError:
+        row_model = None
+    if row_model is not None:
+        subjects = {copies[0].subject_id for copies in pending.values()}
+        rows = (
+            row_model.objects.filter(organization_id=first.organization_id, seminar_is_practical=True)
+            .filter(Q(subject_id__in=subjects) | Q(intensive_offering_id__in=list(pending)))
+            .exclude(task__status="cancelled")
+            .order_by()
+        )
+        for subject_id, period_id, group_id, intensive_id in rows.values_list(
+            "subject_id", "period_id", "groups", "intensive_offering_id"
+        ):
+            keys.add((subject_id, period_id, group_id))
+            if intensive_id:
+                intensive.add(intensive_id)
+    for offering_id, copies in pending.items():
+        sample = copies[0]
+        value = offering_id in intensive or (
+            bool(sample.group_id) and (sample.subject_id, sample.period_id, sample.group_id) in keys
+        )
+        for offering in copies:
+            offering.__dict__[WORKLOAD_MEMO] = value
+
+
+def _prime_design(offerings) -> None:
     """TOPLU memo (PERF 2026-11-11): siyahının «praktiki» bayraqlı açılışları üçün :func:`is_design_offering`
     nəticəsini SABİT sayda sorğu ilə əvvəlcədən doldurur.
 
@@ -145,3 +200,43 @@ def _official_chair_is_practical(offering) -> bool:
     )
     allowed = {name.casefold() for name in PRACTICAL_CHAIR_NAMES}
     return any(name.casefold() in allowed for name in names)
+
+
+def workload_declares_practical(offering) -> bool:
+    """Açılışın yük sətri (fənn + semestr + qrup; intensiv — öz sətri) «Praktiki məşğələ» seçilibmi.
+
+    Yalnız bayraqlı açılış üçün çağırılır (``offering_is_practical``) — adi açılışa sorğu əlavə olunmur. Nəticə
+    nüsxədə və request memo-sunda (açılış başına BİR sorğu) saxlanılır. Model ``get_model`` ilə: registrar →
+    workload Python importu yaranmır (modul-sərhəd qapısı)."""
+    if offering is None or not getattr(offering, "pk", None):
+        return False
+    if WORKLOAD_MEMO in offering.__dict__:
+        return offering.__dict__[WORKLOAD_MEMO]
+    from . import read_memo
+
+    memo = read_memo.bucket("workload_practical_offerings")
+    if memo is not None and offering.pk in memo:
+        value = memo[offering.pk]
+    else:
+        value = _workload_row_is_practical(offering)
+        if memo is not None:
+            memo[offering.pk] = value
+    offering.__dict__[WORKLOAD_MEMO] = value
+    return value
+
+
+def _workload_row_is_practical(offering) -> bool:
+    from django.apps import apps as django_apps
+
+    try:
+        row_model = django_apps.get_model("workload", "TeachingTaskRow")
+    except LookupError:
+        return False
+    match = Q(intensive_offering_id=offering.pk)
+    if offering.group_id and offering.subject_id and offering.period_id:
+        match |= Q(subject_id=offering.subject_id, period_id=offering.period_id, groups=offering.group_id)
+    return (
+        row_model.objects.filter(match, organization_id=offering.organization_id, seminar_is_practical=True)
+        .exclude(task__status="cancelled")
+        .exists()
+    )

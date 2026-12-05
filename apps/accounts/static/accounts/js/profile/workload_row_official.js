@@ -4,6 +4,8 @@
  *  • Canlı xülasə: «Rəsmi: 45 s · Müəllim: 35 s · Passiv (avtomatik): 10 s» — müəllimin saatı = bölmə 4-ün PLAN
  *    sahələri (bir axın / qrup üçün), rəsmi = bu bölmə (bir qrup üçün). Rəsmi boşdursa — «məcburidir» qeydi;
  *    növ üzrə müəllimin saatı rəsmidən çoxdursa — xəbərdarlıq (server də rədd edir: `official_hours.prepare_official`).
+ *  • «Seminarın növü» (Seminar / Praktiki məşğələ, radio `seminar_is_practical`) — bölmə 4 və 5-dəki «Seminar»
+ *    adı canlı dəyişir; saxlanan növ seminar qalır (`workload.services.practical_sync`).
  *  • Tədris planından fənn seçiləndə (`applyPlan`) planın kontakt saatları rəsmi sahələrə yazılır (boş sahələrə).
  *
  * `EMSWorkloadRowModal.sync` doldurmadan sonra `sync(form)` çağırır. Dinləyicilər `EMSDelegate` ilə bir dəfə
@@ -27,9 +29,22 @@
         return isFinite(value) && value > 0 ? value : 0;
     }
 
+    function isPractical(form) {
+        var choice = form && form.querySelector("[data-wl-practical-choice]:checked");
+        return !!choice && choice.value === "1";
+    }
+
+    /** «Seminar» ↔ «Praktiki məşğələ» adı bölmə 4 və 5-də (yalnız ad — sahə adları dəyişmir). */
+    function relabel(form, box) {
+        var label = isPractical(form) ? box.dataset.practical : box.dataset.seminar;
+        form.querySelectorAll("[data-wl-seminar-label]").forEach(function (el) { el.textContent = label; });
+        return label;
+    }
+
     Official.sync = function sync(form) {
         var box = form && form.querySelector("[data-wl-official-summary]");
         if (!box) return;
+        var seminarLabel = relabel(form, box);
         var official = 0;
         var teacher = 0;
         var over = "";
@@ -38,7 +53,8 @@
             var plan = num(form.elements[kind + "_plan"]);
             official += own;
             teacher += plan;
-            if (!over && plan > own) over = fmt(box.dataset.over, { kind: box.dataset[kind] || kind });
+            var name = kind === "seminar" ? seminarLabel : box.dataset[kind];
+            if (!over && plan > own) over = fmt(box.dataset.over, { kind: name || kind });
         });
         var rowKind = form.elements.row_kind ? form.elements.row_kind.value : "teaching";
         var section = form.querySelector("[data-wl-official]");
@@ -75,7 +91,9 @@
             scope + "[data-wl-official-kind], " + scope + "[data-wl-plan]",
             function (event, el) { Official.sync(el.form); }
         );
-        EMSDelegate.on("change", scope + '[name="row_kind"]', function (event, el) { Official.sync(el.form); });
+        EMSDelegate.on("change", scope + '[name="row_kind"], ' + scope + "[data-wl-practical-choice]", function (event, el) {
+            Official.sync(el.form);
+        });
     }
 
     if (typeof window.EMSReady === "function" && typeof window.EMSReady.once === "function") {

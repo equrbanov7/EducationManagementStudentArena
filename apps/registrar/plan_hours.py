@@ -81,7 +81,12 @@ def plan_hours_for_offering(offering):
 
     if cohort_hours := hours_for_offering(offering):
         return cohort_hours
-    from .plan_hours_load import is_intensive
+    from .plan_hours_load import is_intensive, official_hours_for_offering
+
+    # Sahib 2026-12-05: «Dərs yükü» plan sətrindəki fənnin RƏSMİ saatı (bir qrup üçün, modalda məcburi) — sillabus
+    # «buna əsasən formalaşsın». Yazılıbsa tədris planından və yük payından ÜSTÜNDÜR; yazılmayıbsa köhnə sıra.
+    if official := official_hours_for_offering(offering):
+        return official
 
     if is_intensive(offering):
         # İntensiv kursun saatı kursun öz yük sətridir (müəllim 25 saatı 16 + 9 bölür) — tədris planının 30 + 30-u deyil.

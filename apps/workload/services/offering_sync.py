@@ -84,6 +84,7 @@ COUNTER_KEYS = (
     "hours_updated",
     # Sahib 2026-11-26: saatı dəyişən açılışın sillabus versiyalarının plan saatı (təsdiqlənmiş daxil) yeniləndi.
     "syllabus_plan_hours_updated",
+    "practical_flagged",
     "instructor_set",
     "instructor_replaced",
     "instructor_cleared",
@@ -465,6 +466,12 @@ class _Sync(SyncWrites, ElectiveFlow):
 
         self.counters["slot_teachers_released"] += schedule_stale_teachers.release(
             offering_ids=self.offering_ids, by_user=self.actor_user, request=self.request
+        )
+        # Sahib 2026-12-05: «Praktiki məşğələ» sətrinin açılışları (yeni yaradılan da) — yalnız ad, yalnız AÇIR.
+        from .practical_sync import flag_offerings
+
+        self.counters["practical_flagged"] += flag_offerings(
+            self.offering_ids, user=self.actor_user, request=self.request
         )
         self._refresh_syllabus_hours()
 

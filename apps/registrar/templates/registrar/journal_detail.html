@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{% static 'registrar/css/jd2.css' %}?v=20261025-topic">
     <link rel="stylesheet" href="{% static 'registrar/css/jd2_theme.css' %}?v=20261126-taken">
     <link rel="stylesheet" href="{% static 'registrar/css/jd2_kselect.css' %}?v=20261205-1">
-    <link rel="stylesheet" href="{% static 'registrar/css/jd2_window.css' %}?v=20261202-older">
+    <link rel="stylesheet" href="{% static 'registrar/css/jd2_window.css' %}?v=20261205-qb">
     <link rel="stylesheet" href="{% static 'registrar/css/jd_midterm_auto.css' %}?v=20261021-auto">
     {% if creative_active %}<link rel="stylesheet" href="{% static 'registrar/css/journal_creative_work.css' %}?v=20261205-crw3">{% endif %}
     {% comment %}Sahib 2026-10-10: rubrik qiymətləndirməsi gizlidir (`REGISTRAR_RUBRICS_ENABLED`) —
@@ -23,6 +23,7 @@
     {# «Əvvəlki jurnal» çipinin tarixli dialoqu (sahib 2026-12-01): ortaq dialoq qabığı + siyahı. #}
     <link rel="stylesheet" href="{% static 'css/ems_ui/overlay.css' %}?v=20261019-mob">
     <link rel="stylesheet" href="{% static 'registrar/css/carry_over_marks.css' %}?v=20261201-carry">
+    {% if active_tab == "yekun" %}<link rel="stylesheet" href="{% static 'registrar/css/journal_final_explain.css' %}?v=20261205-jfx">{% endif %}{# «Yekun»: sətrə klik → balın izahı (sahib 2026-12-05) #}
     <link rel="stylesheet" href="{% static 'registrar/css/journal_subject_exempt.css' %}?v=20261104-reason">
     <link rel="stylesheet" href="{% static 'registrar/css/journal_removal_reason.css' %}?v=20261104-reason">
     <link rel="stylesheet" href="{% static 'registrar/css/journal_roster_restore.css' %}?v=20261115-restore">
@@ -372,6 +373,7 @@
     <script src="{% static 'registrar/js/journal_detail.js' %}?v=20260715-jbatch2"></script>
     {# «Əvvəlki jurnal» dialoqu — açılış/fokus/Escape (sahib 2026-12-01). #}
     <script src="{% static 'js/ems_ui/overlay.js' %}?v=20261015-reqfields"></script>
+    {% if active_tab == "yekun" %}<script src="{% static 'registrar/js/journal_final_explain.js' %}?v=20261205-jfx"></script>{% endif %}
     {% if excused_management_url %}<script src="{% static 'registrar/js/excused_management.js' %}?v=20261101"></script>{% endif %}
     <script src="{% static 'registrar/js/syllabus_view.js' %}?v=20261115-syledit"></script>
     {# Banner: bu fənnin mövcud sillabusları + «dəyişmədən tətbiq et» təklifi (sahib 2026-11-08). #}

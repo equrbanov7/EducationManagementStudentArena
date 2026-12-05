@@ -37,13 +37,17 @@ gəlir; RİM `academic.selfwork_enabled` yandırılanda midterm 20 + sərbəst i
     </span>
     {% for row in se.hours.rows %}
     <span class="syl-hourchip syl-hourchip--{{ row.kind }}{% if not row.ok %} is-bad{% endif %}" data-syl-hour-chip="{{ row.kind }}">
-      {% if row.kind == 'lecture' %}{% trans "Mühazirə" context "accounts.syllabus" %}
-      {% elif row.kind == 'seminar' %}{% trans "Seminar" context "accounts.syllabus" %}
-      {% else %}{% trans "Laboratoriya" context "accounts.syllabus" %}{% endif %}
+      {{ row.label }}
       <b data-syl-hour-have>{{ row.have }}</b>/<span data-syl-hour-plan>{{ row.planned }}</span>
     </span>
     {% endfor %}
   </div>
+
+  {% if se.hours.official_pending %}
+  {% comment %}Sahib 2026-12-05: sillabus «Dərs yükü»ndəki fənnin RƏSMİ saatı ilə qurulur; təsdiqlənmiş versiya səssizcə
+  dəyişmir — fərq burada göstərilir, yeni versiyada rəsmi saat tətbiq olunur.{% endcomment %}
+  <p class="syl-hintbox" data-syl-official-pending>{% blocktrans with hours=se.hours.official_pending context "accounts.syllabus" %}Fənnin «Dərs yükü»ndəki rəsmi saatı fərqlidir: {{ hours }}. Təsdiqlənmiş sillabus dəyişmir — yeni versiya açılanda həftəlik plan bu saatla qurulacaq.{% endblocktrans %}</p>
+  {% endif %}
 
   {% if se.hours.manual %}
   {% comment %}Sahib 2026-09-20: plan/yük sətri tapılmayanda müəllim fənnin saatını özü seçir

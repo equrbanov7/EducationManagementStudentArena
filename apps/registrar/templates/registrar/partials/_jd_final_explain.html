@@ -1,0 +1,131 @@
+{% load i18n %}
+{% comment %}«Yekun qiymət» — tələbə sətrinin «niyə bu bal?» izahı (sahib 2026-12-05). Dialoqun məzmunu
+(_jd_final_breakdown.html → partials/ems_ui/_dialog.html). Kontekst: ``x`` = row.explain
+(:mod:`apps.registrar.final_breakdown_explain`), ``parts`` = EntryParts, ``row``, ``final_breakdown``, ``act_label``.
+YALNIZ görünüş: hissələrin dəyəri kanonik EntryParts-dandır, siyahılar həmin hesabın girişləridir.
+Stil: registrar/css/journal_final_explain.css.{% endcomment %}
+<div class="jfx" data-jfx-body>
+    {# ── Xülasə: hissələr → İmtahana qədər bal ─────────────────────────── #}
+    <table class="jfx-sum">
+        <tbody>
+            <tr><th scope="row">{% trans "Davamiyyət" context "registrar.journal_explain" %}</th><td>{{ parts.attendance|floatformat:"-2" }}</td><td class="jfx-max">/ {{ parts.attendance_max|floatformat:"-2" }}</td></tr>
+            <tr><th scope="row">{% trans "Midterm" context "registrar.journal_explain" %}</th><td>{{ parts.midterm|floatformat:"-2" }}</td><td class="jfx-max">/ {{ final_breakdown.midterm_max|floatformat:"-2" }}</td></tr>
+            <tr><th scope="row">{{ act_label }}</th><td>{{ parts.activity|floatformat:"-2" }}</td><td class="jfx-max">/ {{ parts.activity_max|floatformat:"-2" }}</td></tr>
+            {% if final_breakdown.selfwork_active %}<tr><th scope="row">{% trans "Sərbəst iş" context "registrar.journal_explain" %}</th><td>{{ parts.selfwork|floatformat:"-2" }}</td><td class="jfx-max">/ {{ parts.selfwork_max|floatformat:"-2" }}</td></tr>{% endif %}
+        </tbody>
+        <tfoot>
+            <tr class="jfx-sum__total">
+                <th scope="row">{% trans "İmtahana qədər bal" context "registrar.journal_explain" %}</th>
+                <td>{{ row.entry|floatformat:"-2" }}</td>
+                <td class="jfx-max">/ {{ final_breakdown.entry_max }}</td>
+            </tr>
+        </tfoot>
+    </table>
+    <p class="jfx-formula">
+        {{ parts.attendance|floatformat:"-2" }} + {{ parts.midterm|floatformat:"-2" }} + {{ parts.activity|floatformat:"-2" }}{% if final_breakdown.selfwork_active %} + {{ parts.selfwork|floatformat:"-2" }}{% endif %}
+        = {{ parts.raw_sum|floatformat:"-2" }}
+        {% if parts.capped %}→ {% blocktrans with cap=final_breakdown.entry_max context "registrar.journal_explain" %}tavan {{ cap }} ilə kəsilir{% endblocktrans %} → <strong>{{ parts.total|floatformat:"-2" }}</strong>
+        {% elif parts.rounded_from is not None %}→ {% trans "tam ədədə yuvarlaqlaşdırılır" context "registrar.journal_explain" %} → <strong>{{ parts.total|floatformat:"-2" }}</strong>
+        {% else %}= <strong>{{ parts.total|floatformat:"-2" }}</strong>{% endif %}
+    </p>
+
+    {# ── Davamiyyət ─────────────────────────────────────────────────────── #}
+    {% with a=x.attendance %}
+    <section class="jfx-sec">
+        <h3 class="jfx-sec__title">{% trans "Davamiyyət" context "registrar.journal_explain" %} <span class="jfx-sec__val">{{ a.value|floatformat:"-2" }} / 10</span></h3>
+        <p class="jfx-line">
+            {% blocktrans with plan=a.lesson_hours|floatformat:"-1" hours=a.absence_hours qb=row.qb_count|floatformat:"-1" context "registrar.journal_explain" %}Plan: {{ plan }} saat · buraxılan (üzrsüz): {{ hours }} saat = {{ qb }} q/b{% endblocktrans %}{% if a.limit_percent is not None %} · {% blocktrans with pct=a.limit_percent allowed=a.allowed_hours|floatformat:"-2" context "registrar.journal_explain" %}hədd {{ pct }}% = {{ allowed }} saat{% endblocktrans %}{% endif %}
+        </p>
+        {% if not final_breakdown.level %}
+        {% if a.barred %}
+        <p class="jfx-line jfx-line--bad">{% trans "Buraxılan saat həddi keçib — davamiyyət 0, tələbə imtahana buraxılmır." context "registrar.journal_explain" %}</p>
+        {% elif not a.hours_known %}
+        <p class="jfx-line">{% trans "Plan saatı məlum deyil — davamiyyət tam 10 sayılır." context "registrar.journal_explain" %}</p>
+        {% else %}
+        <p class="jfx-formula">10 × ({{ a.lesson_hours|floatformat:"-1" }} − {{ a.absence_hours }}) ÷ {{ a.lesson_hours|floatformat:"-1" }} = <strong>{{ a.value|floatformat:"-2" }}</strong></p>
+        {% if a.exempt %}<p class="jfx-line">{% trans "Rəsmi istisna (idmançı): hədd buraxılışı dayandırmır." context "registrar.journal_explain" %}</p>{% endif %}
+        {% endif %}
+        {% endif %}
+    </section>
+    {% endwith %}
+
+    {# ── Midterm ────────────────────────────────────────────────────────── #}
+    <section class="jfx-sec">
+        <h3 class="jfx-sec__title">{% trans "Midterm" context "registrar.journal_explain" %} <span class="jfx-sec__val">{{ parts.midterm|floatformat:"-2" }} / {{ final_breakdown.midterm_max|floatformat:"-2" }}</span></h3>
+        {% if x.midterm %}
+        <ul class="jfx-list">
+            {% for m in x.midterm %}
+            <li class="jfx-item">
+                <span class="jfx-item__date">{% if m.date %}{{ m.date|date:"d.m.Y" }}{% else %}—{% endif %}</span>
+                <span class="jfx-item__kind">{{ m.name }}</span>
+                <span class="jfx-item__score">{% if m.score is not None %}{{ m.score|floatformat:"-2" }} / {{ m.max }}{% else %}{% trans "yazılmayıb" context "registrar.journal_explain" %}{% endif %}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="jfx-line">{% trans "Midterm balı yazılmayıb — 0." context "registrar.journal_explain" %}</p>
+        {% endif %}
+    </section>
+
+    {# ── Seminar / laboratoriya / fərdi yaradıcılıq işi ────────────────── #}
+    <section class="jfx-sec">
+        <h3 class="jfx-sec__title">{{ act_label }} <span class="jfx-sec__val">{{ parts.activity|floatformat:"-2" }} / {{ parts.activity_max|floatformat:"-2" }}</span></h3>
+        {% if parts.creative %}
+        <p class="jfx-line">
+            {% if x.creative and x.creative.score is not None %}{% blocktrans with score=x.creative.score|floatformat:"-2" date=x.creative.date|date:"d.m.Y" context "registrar.journal_explain" %}Müəllimin «Fərdi yaradıcılıq işi» tabında yazdığı bal: {{ score }} / 10 ({{ date }}). Seminar / laboratoriya balları bu fəndə sayılmır.{% endblocktrans %}
+            {% else %}{% trans "«Fərdi yaradıcılıq işi» balı yazılmayıb — 0." context "registrar.journal_explain" %}{% endif %}
+        </p>
+        {% elif x.activity and x.activity.split %}
+        {% with v=x.activity %}
+        <p class="jfx-formula">{% trans "Seminar" context "registrar.activity_label" %}: {% if v.seminar_count %}({% for t in v.seminar_terms %}{{ t|floatformat:"-2" }}{% if not forloop.last %} + {% endif %}{% endfor %}) ÷ {{ v.seminar_count }} = {{ v.seminar_mean|floatformat:"-2" }} → ÷ 2 = <strong>{{ v.seminar_part|floatformat:"-2" }}</strong>{% else %}{% trans "bal yoxdur" context "registrar.journal_explain" %} → <strong>0</strong>{% endif %}</p>
+        <p class="jfx-formula">{% trans "Laboratoriya" context "registrar.activity_label" %}: {% if v.lab_count %}({% for t in v.lab_terms %}{{ t|floatformat:"-2" }}{% if not forloop.last %} + {% endif %}{% endfor %}) ÷ {{ v.lab_count }} = {{ v.lab_mean|floatformat:"-2" }} → ÷ 2 = <strong>{{ v.lab_part|floatformat:"-2" }}</strong>{% else %}{% trans "bal yoxdur" context "registrar.journal_explain" %} → <strong>0</strong>{% endif %}</p>
+        <p class="jfx-line">{% trans "Fəndə seminar və laboratoriya var: hər növün ortasının yarısı toplanır (5 + 5); balı olmayan növ 0 sayılır." context "registrar.journal_explain" %}</p>
+        {% endwith %}
+        {% elif x.activity %}
+        {% with v=x.activity %}
+        {% if v.count %}
+        <p class="jfx-formula">({% for t in v.terms %}{% if forloop.counter > v.count %}<span class="jfx-zero">{{ t|floatformat:"-2" }}</span>{% else %}{{ t|floatformat:"-2" }}{% endif %}{% if not forloop.last %} + {% endif %}{% endfor %}) ÷ {{ v.divisor }} = <strong>{{ v.value|floatformat:"-2" }}</strong></p>
+        {% if v.missing %}
+        <p class="jfx-line jfx-line--rule">{% blocktrans with n=v.count d=v.divisor context "registrar.journal_explain" %}Minimum iki qiymət qaydası: tələbənin {{ n }} qiyməti var — çatışmayan qiymət 0 sayılır, cəm {{ d }}-yə bölünür.{% endblocktrans %}</p>
+        {% else %}
+        <p class="jfx-line">{% blocktrans with n=v.count context "registrar.journal_explain" %}{{ n }} qiymətin ədədi ortası (tavan 10).{% endblocktrans %}</p>
+        {% endif %}
+        {% else %}
+        <p class="jfx-line">{% trans "Bal yoxdur — 0." context "registrar.journal_explain" %}</p>
+        {% endif %}
+        {% endwith %}
+        {% endif %}
+    </section>
+
+    {# ── Tarixli qeydlər: dərs, q/b, bal ─────────────────────────────────── #}
+    <section class="jfx-sec">
+        <h3 class="jfx-sec__title">{% trans "Dərslər üzrə qeydlər" context "registrar.journal_explain" %}</h3>
+        {% if x.items %}
+        <table class="jfx-days">
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "Tarix" context "registrar.journal_explain" %}</th>
+                    <th scope="col">{% trans "Dərs" context "registrar.journal_explain" %}</th>
+                    <th scope="col">{% trans "Saat" context "registrar.journal_explain" %}</th>
+                    <th scope="col">{% trans "Qeyd" context "registrar.journal_explain" %}</th>
+                    <th scope="col">{% trans "Bal" context "registrar.journal_explain" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in x.items %}
+                <tr class="{% if item.is_absent %}is-qb{% endif %}">
+                    <td>{% if item.date %}{{ item.date|date:"d.m.Y" }}{% else %}—{% endif %}</td>
+                    <td>{{ item.kind_display }}</td>
+                    <td>{{ item.hours }}</td>
+                    <td><span class="jfx-st jfx-st--{{ item.status }}">{{ item.status_short }}</span></td>
+                    <td>{% if item.score is not None %}{{ item.score|floatformat:"-2" }}{% else %}—{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="jfx-line">{% blocktrans with qb=x.absent_items hours=row.absence_hours context "registrar.journal_explain" %}Bu jurnalda: {{ qb }} q/b xanası · qayıb limitinə sayılan: {{ hours }} saat.{% endblocktrans %}</p>
+        {% else %}
+        <p class="jfx-line">{% trans "Bu jurnalda tələbəyə hələ qeyd yazılmayıb." context "registrar.journal_explain" %}</p>
+        {% endif %}
+    </section>
+</div>

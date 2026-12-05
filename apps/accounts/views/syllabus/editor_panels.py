@@ -399,7 +399,19 @@ def methods(catalog, data) -> dict:
     return {"catalog": chips, "custom": custom, "custom_count": len(custom)}
 
 
+#: Sahib 2026-12-05: «Dərs yükü» sətrində seminar «Praktiki məşğələ» seçilibsə — sillabusda da həmin ad (yalnız ad).
+PRACTICAL_LABEL = pgettext_lazy(_CTX, "Praktiki məşğələ")
+
+
+def relabel_practical(week_rows, hours, blank) -> None:
+    """Seminar sütun / çip / boş sətir adlarını «Praktiki məşğələ» edir (açar ``seminar`` qalır)."""
+    for item in [*hours.get("rows", ()), *(cell for row in [*week_rows, blank] for cell in row.get("cells", ()))]:
+        if item.get("kind", item.get("key")) == "seminar":
+            item["label"] = PRACTICAL_LABEL
+
+
 __all__ = [
+    "relabel_practical",
     "CARRIED_LABELS",
     "HOUR_CHOICES",
     "SELFWORK_ARCHIVED_KEYS",

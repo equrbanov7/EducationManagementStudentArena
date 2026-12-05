@@ -24,7 +24,10 @@ class EntryStandardUITest(EntryStandardFixture, TestCase):
             for key, midterm in (("M1", True), ("K1", False)):
                 data = journal_extras.get_final_breakdown(self.fresh_offering(key))
                 html = _render(data)
-                self.assertEqual("Aktivlik" in html, midterm)
+                header = html.split("</thead>", 1)[0]
+                # Sahib 2026-12-05: «Aktivlik» yazılmır — fənnə görə (M1-də seminar + lab).
+                self.assertNotIn("Aktivlik", header)
+                self.assertEqual("Seminar / Laboratoriya" in header, midterm)
                 self.assertEqual("Kollokvium orta balı" in html, not midterm)
                 self.assertEqual("LAB. İŞİ" in html, not midterm)
                 # Sərbəst iş yalnız keçmiş dövrdə (yeni qaydada RİM-də söndürülüb).
@@ -40,7 +43,7 @@ class EntryStandardUITest(EntryStandardFixture, TestCase):
                     self.assertIn("8,33", html)  # seminar ortası (25 / 3)
                     self.assertIn("8,67", html)  # 4.17 + 4.50
                     self.assertIn("5 + 5", html)
-                    self.assertNotIn("Kollokvium 1", html)
+                    self.assertNotIn("Kollokvium 1", header)
 
     def test_seminar_only_offering_keeps_single_activity_column(self):
         with bypass_rls():

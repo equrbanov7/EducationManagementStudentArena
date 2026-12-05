@@ -272,9 +272,11 @@ __all__ = [
     "subject_recode",
 ]
 
+from .plan_hours_load import official_hours_for_offering  # noqa: E402,F401
 from .practical_label import offering_is_practical  # noqa: E402,F401
 
 __all__.append("offering_is_practical")
+__all__.append("official_hours_for_offering")  # sahib 2026-12-05: «Dərs yükü» sətrinin rəsmi saatı (sillabus)
 
 from .journal_assignment_sources import register_history_restore_actions  # noqa: E402,F401
 from .reviewed_catalog import create_reviewed_subject, exact_title_candidates  # noqa: E402,F401
