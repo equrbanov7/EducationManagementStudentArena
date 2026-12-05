@@ -485,3 +485,24 @@
 .crs-mycerts__item span { font-size: 11px; color: #f6d77a; }
 .crs-mycerts__item:hover,
 .crs-mycerts__item:focus-visible { color: #fff; box-shadow: 0 8px 18px -10px rgba(79, 70, 229, .9); }
+
+/* ── «Sahə» çipi kurs kartlarında (2026-12-05) ─────────────────────────── */
+.crs-area-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    padding: 2px 9px;
+    border: 1px solid var(--ems-neutral-200, #e2e8f0);
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-neutral-50, #f8fafc);
+    color: var(--ems-neutral-700, #334155);
+    font-size: var(--ems-fs-xs, 0.75rem);
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.crs-area-chip > i {
+    color: var(--ems-primary-600, #4f46e5);
+}

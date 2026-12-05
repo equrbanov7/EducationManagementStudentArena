@@ -7,6 +7,7 @@ from django.db import models
 from django.utils.text import slugify
 from django.utils.translation import pgettext_lazy
 
+from ..areas import AREA_CHOICES, AREA_ICONS, area_label
 from ._base import (
     User,
 )
@@ -176,6 +177,10 @@ class Course(models.Model):
         verbose_name="Kimlər görür",
     )
 
+    # 2026-12-05 (sahib): kursun SAHƏSİ (İT, süni intellekt, pedaqogika, dil …) — yaradılışda / redaktədə seçilir,
+    # «Kurslarım» və kataloq bu sahə ilə süzülür. Siyahı ``apps.courses.areas``-dadır; boş = «Seçilməyib».
+    area = models.CharField(max_length=16, choices=AREA_CHOICES, blank=True, default="", verbose_name="Sahə")
+
     # ══════════════════════════════════════════════════════════════════════════
     # 2026-12-03 (sahib): SERTİFİKATLI KURS. Yalnız ``course_certificate.manage`` açarı olan (bu gün RİM) qurur;
     # tələbə ``certificate_exam`` (kursun TEST imtahanı) üzrə ``certificate_pass_percent``-dən yüksək nəticə
@@ -278,6 +283,14 @@ class Course(models.Model):
         if self.certificate_track and self.certificate_track != "other":
             return self.get_certificate_track_display()
         return self.title
+
+    @property
+    def area_display(self):
+        return area_label(self.area)
+
+    @property
+    def area_icon(self):
+        return AREA_ICONS.get(self.area, "fa-shapes")
 
     @property
     def is_university_wide(self):

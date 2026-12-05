@@ -129454,3 +129454,135 @@ msgstr "Der Student hat keine zu bewertende Antwort geschrieben (eine leere Antw
 msgctxt "exams.teacher.grading"
 msgid "Yoxlamanı bitir"
 msgstr "Bewertung abschließen"
+
+msgctxt "courses.area"
+msgid "İnformasiya texnologiyaları və proqramlaşdırma"
+msgstr "Informationstechnologie und Programmierung"
+
+msgctxt "courses.area"
+msgid "Süni intellekt və verilənlər"
+msgstr "Künstliche Intelligenz und Daten"
+
+msgctxt "courses.area"
+msgid "Kibertəhlükəsizlik"
+msgstr "Cybersicherheit"
+
+msgctxt "courses.area"
+msgid "Şəbəkə və sistemlər"
+msgstr "Netzwerke und Systeme"
+
+msgctxt "courses.area"
+msgid "Mühəndislik və texnologiya"
+msgstr "Ingenieurwesen und Technik"
+
+msgctxt "courses.area"
+msgid "Riyaziyyat və təbiət elmləri"
+msgstr "Mathematik und Naturwissenschaften"
+
+msgctxt "courses.area"
+msgid "İqtisadiyyat və biznes"
+msgstr "Wirtschaft und Business"
+
+msgctxt "courses.area"
+msgid "Hüquq"
+msgstr "Recht"
+
+msgctxt "courses.area"
+msgid "Pedaqogika və təhsil"
+msgstr "Pädagogik und Bildung"
+
+msgctxt "courses.area"
+msgid "Dillər və filologiya"
+msgstr "Sprachen und Philologie"
+
+msgctxt "courses.area"
+msgid "Humanitar və sosial elmlər"
+msgstr "Geistes- und Sozialwissenschaften"
+
+msgctxt "courses.area"
+msgid "Səhiyyə və tibb"
+msgstr "Gesundheit und Medizin"
+
+msgctxt "courses.area"
+msgid "İncəsənət və dizayn"
+msgstr "Kunst und Design"
+
+msgctxt "courses.area"
+msgid "Şəxsi inkişaf və bacarıqlar"
+msgstr "Persönliche Entwicklung und Kompetenzen"
+
+msgctxt "courses.area"
+msgid "Digər"
+msgstr "Sonstiges"
+
+msgctxt "courses.area"
+msgid "Kursun sahəsi"
+msgstr "Fachgebiet des Kurses"
+
+msgctxt "courses.area"
+msgid "Seçilməyib"
+msgstr "Nicht ausgewählt"
+
+msgctxt "courses.area"
+msgid "Kurs hansı sahəyə aiddir (məs. İT, süni intellekt, pedaqogika, dil). Kurs siyahısında və kataloqda bu sahəyə görə axtarmaq olur."
+msgstr "Zu welchem Fachgebiet der Kurs gehört (z. B. IT, künstliche Intelligenz, Pädagogik, Sprachen). Kursliste und Katalog lassen sich danach filtern."
+
+msgctxt "courses.list"
+msgid "Sertifikat"
+msgstr "Zertifikat"
+
+msgctxt "courses.list"
+msgid "Bütün kurslar"
+msgstr "Alle Kurse"
+
+msgctxt "courses.list"
+msgid "Yalnız sertifikatlı"
+msgstr "Nur mit Zertifikat"
+
+msgctxt "courses.list"
+msgid "Sertifikatsız"
+msgstr "Ohne Zertifikat"
+
+msgctxt "courses.list"
+msgid "Sahə"
+msgstr "Fachgebiet"
+
+msgctxt "courses.list"
+msgid "Bütün sahələr"
+msgstr "Alle Fachgebiete"
+
+msgctxt "courses.list"
+msgid "Seçilməyib"
+msgstr "Nicht ausgewählt"
+
+msgctxt "courses.catalog"
+msgid "Sertifikat"
+msgstr "Zertifikat"
+
+msgctxt "courses.catalog"
+msgid "Bütün kurslar"
+msgstr "Alle Kurse"
+
+msgctxt "courses.catalog"
+msgid "Yalnız sertifikatlı"
+msgstr "Nur mit Zertifikat"
+
+msgctxt "courses.catalog"
+msgid "Sertifikatsız"
+msgstr "Ohne Zertifikat"
+
+msgctxt "courses.catalog"
+msgid "Sahə"
+msgstr "Fachgebiet"
+
+msgctxt "courses.catalog"
+msgid "Bütün sahələr"
+msgstr "Alle Fachgebiete"
+
+msgctxt "courses.catalog"
+msgid "Seçilməyib"
+msgstr "Nicht ausgewählt"
+
+msgctxt "courses.catalog"
+msgid "yeni pəncərədə açılır"
+msgstr "öffnet in neuem Tab"

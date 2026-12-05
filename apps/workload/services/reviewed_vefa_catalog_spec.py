@@ -16,7 +16,7 @@ def _load(name, expected):
 
 PINS = _load("reviewed_vefa_catalog_pins.json", "e49caa7b7c7dbbf4ec14ad8c1dae6e0b4fd5b134e4a82657aa00871875e1500b")
 SCHEMA = _load(
-    "reviewed_two_catalog_schema_pins.json", "76b8cc1792591fad63377e09338e85552a19a4e3c361598094da2472289227c9"
+    "reviewed_two_catalog_schema_pins.json", "50acc5a3ddd3ee0057215462d8706e52cb8d63c4c89af56d664dbbb58b243e7a"
 )
 ORG = PINS["organization_id"]
 PERIOD = PINS["period_id"]

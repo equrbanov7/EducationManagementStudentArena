@@ -24,6 +24,15 @@ from django.utils.translation import pgettext
 from core.search_text import tolerant_q
 
 from . import presentation
+from .areas import (
+    AREA_KEYS,
+    AREA_NONE,
+    CERT_KEYS,
+    area_filter_options,
+    area_q,
+    certificate_filter_options,
+    certificate_q,
+)
 from .course_list import _count_subquery
 from .engagement import like_count_expression, viewer_count_expression
 from .models import Course, CourseMembership, CourseResource, CourseTopic
@@ -58,9 +67,11 @@ def _uuid_or_none(value):
 
 
 def _options(base):
-    subjects, units = {}, {}
-    rows = base.values_list("subject_id", "subject__name", "unit_id", "unit__name").distinct()
-    for subject_id, subject_name, unit_id, unit_name in rows:
+    subjects, units, areas = {}, {}, set()
+    rows = base.values_list("subject_id", "subject__name", "unit_id", "unit__name", "area").distinct()
+    for subject_id, subject_name, unit_id, unit_name, area in rows:
+        if area:
+            areas.add(area)
         if subject_id:
             subjects[subject_id] = subject_name or ""
         if unit_id:
@@ -72,10 +83,10 @@ def _options(base):
             key=lambda option: option["label"].casefold(),
         )
 
-    return as_options(subjects), as_options(units)
+    return as_options(subjects), as_options(units), areas
 
 
-def _filter_fields(state, *, has_scope, subject_options, unit_options):
+def _filter_fields(state, *, has_scope, subject_options, unit_options, area_keys):
     show_options = [
         {"value": "", "label": pgettext(CTX, "Hamısı")},
         {"value": "open", "label": pgettext(CTX, "Hamıya açıq kurslar")},
@@ -100,6 +111,34 @@ def _filter_fields(state, *, has_scope, subject_options, unit_options):
             "options": show_options,
         },
     ]
+    # 2026-12-05 (sahib): «Sertifikatlı» və «Sahə» süzgəcləri («Kurslarım»dakı ilə eyni).
+    fields.append(
+        {
+            "name": PREFIX + "cert",
+            "label": pgettext(CTX, "Sertifikat"),
+            "kind": "select",
+            "value": state["cert"],
+            "options": certificate_filter_options(
+                all_label=pgettext(CTX, "Bütün kurslar"),
+                yes_label=pgettext(CTX, "Yalnız sertifikatlı"),
+                no_label=pgettext(CTX, "Sertifikatsız"),
+            ),
+        }
+    )
+    fields.append(
+        {
+            "name": PREFIX + "area",
+            "label": pgettext(CTX, "Sahə"),
+            "kind": "select",
+            "value": state["area"],
+            "searchable": len(area_keys) > 8,
+            "options": area_filter_options(
+                all_label=pgettext(CTX, "Bütün sahələr"),
+                none_label=pgettext(CTX, "Seçilməyib"),
+                present_keys=area_keys | ({state["area"]} if state["area"] in AREA_KEYS else set()),
+            ),
+        }
+    )
     if unit_options:
         fields.append(
             {
@@ -150,6 +189,9 @@ def _apply(queryset, state, *, user_id, scope, organization):
         queryset = queryset.filter(owner_id=user_id)
     elif show == "scope" and scope.has_structure_access:
         queryset = queryset.filter(scope_courses_q(scope, organization))
+    for condition in (certificate_q(state["cert"]), area_q(state["area"])):
+        if condition is not None:
+            queryset = queryset.filter(condition)
     unit_id = _uuid_or_none(state["unit"])
     if unit_id:
         queryset = queryset.filter(unit_id=unit_id)
@@ -173,6 +215,8 @@ def build_course_catalog(*, request, organization, params) -> dict:
     state = {
         "q": _clean(params, "q")[:120],
         "show": _clean(params, "show", SHOW_KEYS),
+        "cert": _clean(params, "cert", CERT_KEYS),
+        "area": _clean(params, "area", (*AREA_KEYS, AREA_NONE)),
         "unit": _clean(params, "unit"),
         "subject": _clean(params, "subject"),
         "sort": _clean(params, "sort", SORTS, "updated"),
@@ -186,7 +230,7 @@ def build_course_catalog(*, request, organization, params) -> dict:
         open=Count("id", filter=Q(visibility=Course.VISIBILITY_UNIVERSITY), distinct=True),
         mine=Count("id", filter=Q(owner_id=user_id), distinct=True),
     )
-    subject_options, unit_options = _options(base) if stats["total"] else ([], [])
+    subject_options, unit_options, area_keys = _options(base) if stats["total"] else ([], [], set())
 
     filtered = _apply(base, state, user_id=user_id, scope=scope, organization=organization)
     filtered = filtered.select_related("owner", "subject", "unit", "syllabus__subject").annotate(
@@ -199,7 +243,7 @@ def build_course_catalog(*, request, organization, params) -> dict:
     filtered = filtered.order_by(*SORTS[state["sort"]])
 
     paginator = Paginator(filtered, PAGE_SIZE)
-    is_filtered = bool(state["q"] or state["show"] or state["unit"] or state["subject"])
+    is_filtered = any(state[key] for key in ("q", "show", "cert", "area", "unit", "subject"))
     if not is_filtered:
         paginator.__dict__["count"] = stats["total"]
     page_obj = paginator.get_page(params.get(PREFIX + "page"))
@@ -228,6 +272,7 @@ def build_course_catalog(*, request, organization, params) -> dict:
             has_scope=scope.has_structure_access,
             subject_options=subject_options,
             unit_options=unit_options,
+            area_keys=area_keys,
         ),
         "filter_count_label": pgettext(CTX, "Nəticə: %(n)s kurs") % {"n": paginator.count},
         "total": stats["total"],

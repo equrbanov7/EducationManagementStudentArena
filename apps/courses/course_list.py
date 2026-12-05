@@ -5,7 +5,7 @@ kurs/üzv/mövzu/imtahan sorğuları və task modullarının sayğac registry-si
 
 SORĞU BÜDCƏSİ (kart sayından ASILI DEYİL):
   1. KPI aqreqatı (status sayları + sillabusa bağlı + unikal tələbə) — tək ``aggregate``;
-  2. filtr seçimləri (bağlı sillabusların fənləri + kursların semestrləri; kurs yoxdursa atlanır);
+  2. filtr seçimləri (bağlı sillabusların fənləri + kursların semestrləri + sahələri; kurs yoxdursa atlanır);
   3. səhifələyicinin ``COUNT``-u — YALNIZ filtr tətbiq olunanda (əks halda 1-dəki ``total``);
   4. görünən səhifənin kartları — mövzu/tələbə/qrup/imtahan/tapşırıq sayları korrelyasiyalı
      alt-sorğularla eyni SELECT-dədir, fənn/sillabus/semestr ``select_related``;
@@ -29,6 +29,15 @@ from core.search_text import tolerant_q
 from core.ui import status_catalog
 
 from . import dashboard_sources, presentation
+from .areas import (
+    AREA_KEYS,
+    AREA_NONE,
+    CERT_KEYS,
+    area_filter_options,
+    area_q,
+    certificate_filter_options,
+    certificate_q,
+)
 from .engagement import like_count_expression, viewer_count_expression
 from .models import Course, CourseMembership, CourseTopic
 
@@ -128,20 +137,19 @@ def _kpis(base_courses):
 
 
 def _filter_options(base_courses):
-    subjects, periods = {}, {}
-    rows = (
-        base_courses.filter(Q(syllabus__isnull=False) | Q(period__isnull=False) | Q(subject__isnull=False))
-        .values_list(
-            "syllabus__subject_id",
-            "syllabus__subject__name",
-            "subject_id",
-            "subject__name",
-            "period_id",
-            "period__name",
-        )
-        .distinct()
-    )
-    for syl_subject_id, syl_subject_name, subject_id, subject_name, period_id, period_name in rows:
+    subjects, periods, areas = {}, {}, set()
+    rows = base_courses.values_list(
+        "syllabus__subject_id",
+        "syllabus__subject__name",
+        "subject_id",
+        "subject__name",
+        "period_id",
+        "period__name",
+        "area",
+    ).distinct()
+    for syl_subject_id, syl_subject_name, subject_id, subject_name, period_id, period_name, area in rows:
+        if area:
+            areas.add(area)
         if syl_subject_id:
             subjects[syl_subject_id] = syl_subject_name or ""
         if subject_id:
@@ -151,10 +159,10 @@ def _filter_options(base_courses):
     as_options = lambda mapping: sorted(  # noqa: E731
         ({"value": str(key), "label": label} for key, label in mapping.items()), key=lambda o: o["label"].casefold()
     )
-    return as_options(subjects), as_options(periods)
+    return as_options(subjects), as_options(periods), areas
 
 
-def _filter_fields(state, subject_options, period_options):
+def _filter_fields(state, subject_options, period_options, area_keys):
     fields = [
         {
             "name": PREFIX + "q",
@@ -173,6 +181,34 @@ def _filter_fields(state, subject_options, period_options):
             + [{"value": key, "label": status_catalog.label("course", key)} for key in STATUS_KEYS],
         },
     ]
+    # 2026-12-05 (sahib): «Sertifikatlı» və «Sahə» süzgəcləri.
+    fields.append(
+        {
+            "name": PREFIX + "cert",
+            "label": pgettext(CTX, "Sertifikat"),
+            "kind": "select",
+            "value": state["cert"],
+            "options": certificate_filter_options(
+                all_label=pgettext(CTX, "Bütün kurslar"),
+                yes_label=pgettext(CTX, "Yalnız sertifikatlı"),
+                no_label=pgettext(CTX, "Sertifikatsız"),
+            ),
+        }
+    )
+    fields.append(
+        {
+            "name": PREFIX + "area",
+            "label": pgettext(CTX, "Sahə"),
+            "kind": "select",
+            "value": state["area"],
+            "searchable": len(area_keys) > 8,
+            "options": area_filter_options(
+                all_label=pgettext(CTX, "Bütün sahələr"),
+                none_label=pgettext(CTX, "Seçilməyib"),
+                present_keys=area_keys | ({state["area"]} if state["area"] in AREA_KEYS else set()),
+            ),
+        }
+    )
     if subject_options:
         fields.append(
             {
@@ -215,6 +251,9 @@ def _filter_fields(state, subject_options, period_options):
 def _apply_filters(queryset, state):
     if state["status"]:
         queryset = queryset.filter(status=state["status"])
+    for condition in (certificate_q(state["cert"]), area_q(state["area"])):
+        if condition is not None:
+            queryset = queryset.filter(condition)
     subject_id = _uuid_or_none(state["subject"])
     if subject_id:
         queryset = queryset.filter(Q(syllabus__subject_id=subject_id) | Q(subject_id=subject_id))
@@ -269,6 +308,8 @@ def build_teacher_course_list(*, base_queryset, params, user) -> dict:
     state = {
         "q": _clean(params, "q")[:120],
         "status": _clean(params, "status", STATUS_KEYS),
+        "cert": _clean(params, "cert", CERT_KEYS),
+        "area": _clean(params, "area", (*AREA_KEYS, AREA_NONE)),
         "subject": _clean(params, "subject"),
         "period": _clean(params, "period"),
         "sort": _clean(params, "sort", SORTS, "newest"),
@@ -276,7 +317,7 @@ def build_teacher_course_list(*, base_queryset, params, user) -> dict:
     base_ids = base_queryset.order_by().values("id")
     base_courses = Course.objects.filter(id__in=base_ids)
     stats, kpi_tiles = _kpis(base_courses)
-    subject_options, period_options = _filter_options(base_courses) if stats["total"] else ([], [])
+    subject_options, period_options, area_keys = _filter_options(base_courses) if stats["total"] else ([], [], set())
 
     filtered = _apply_filters(base_courses, state)
     filtered = _annotate_cards(
@@ -285,7 +326,7 @@ def build_teacher_course_list(*, base_queryset, params, user) -> dict:
     filtered = filtered.select_related("syllabus__current_version").order_by(*SORTS[state["sort"]])
 
     paginator = Paginator(filtered, PAGE_SIZE)
-    filtered_flag = bool(state["q"] or state["status"] or state["subject"] or state["period"])
+    filtered_flag = any(state[key] for key in ("q", "status", "cert", "area", "subject", "period"))
     if not filtered_flag:
         # Filtrsiz siyahının ölçüsü KPI aqreqatındakı `total`-dır — səhifələyicinin ayrıca COUNT-u lazım deyil.
         paginator.__dict__["count"] = stats["total"]
@@ -302,7 +343,7 @@ def build_teacher_course_list(*, base_queryset, params, user) -> dict:
         "return_to": f"{reverse('accounts:profile')}?{_pagination_query(state)}"
         + (f"&{PREFIX}page={page_obj.number}" if page_obj.number > 1 else ""),
         "kpi_tiles": kpi_tiles,
-        "filter_fields": _filter_fields(state, subject_options, period_options),
+        "filter_fields": _filter_fields(state, subject_options, period_options, area_keys),
         "filter_count_label": pgettext(CTX, "Nəticə: %(n)s kurs") % {"n": paginator.count},
         "result_count": paginator.count,
         "total": stats["total"],
