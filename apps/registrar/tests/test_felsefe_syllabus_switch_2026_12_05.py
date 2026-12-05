@@ -165,6 +165,7 @@ def test_old_year_journals_are_blocked_and_nothing_written(world):
         assert counts["skipped_period_mismatch"] == "2"
         assert counts["target_old_year"] == "2"
         assert counts["target_period_current"] == "2"
+        assert counts["target_twin_in_new_period"] == "1"  # o2 (g2) ↔ n2 (g2, 2026/2027)
         assert batch == ""
     assert Syllabus.objects.get(pk=old.pk).is_active
     assert set(SyllabusShare.objects.filter(syllabus=old).values_list("offering_id", flat=True)) == {offerings["o3"].pk}

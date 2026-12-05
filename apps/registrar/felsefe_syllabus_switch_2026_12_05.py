@@ -142,6 +142,17 @@ def _diagnose(offering, new, counts) -> None:
         counts["target_same_period_as_new"] += 1
     if _model("registrar", "Lesson").objects.filter(offering=offering, date__gte=LESSONS_SINCE).exists():
         counts["target_lessons_this_autumn"] += 1
+    if offering.period_id != new.period_id:
+        twin = _model("registrar", "CourseOffering").objects.filter(
+            organization_id=offering.organization_id,
+            subject_id=offering.subject_id,
+            group_id=offering.group_id,
+            period_id=new.period_id,
+        )
+        if twin.exists():
+            counts["target_twin_in_new_period"] += 1
+            if twin.filter(is_active=True).exists():
+                counts["target_active_twin_in_new_period"] += 1
 
 
 def _blocker(offering, new, new_hours) -> str:
