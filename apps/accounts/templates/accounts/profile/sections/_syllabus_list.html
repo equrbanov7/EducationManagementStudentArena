@@ -61,7 +61,7 @@ Davranış (filtr/əməl/drawer): accounts/js/profile/syllabus_list.js
           <label for="syl-year">{% trans "Akademik il" context "accounts.syllabus" %}</label>
           <div class="bootstrap-single-select bootstrap-single-select--ems syl-selectwrap">
               <select id="syl-year" class="syl-select bootstrap-single-select__native" data-syl-filter="year" data-bootstrap-select>
-                <option value="">{% trans "Bütün illər" context "accounts.syllabus" %}</option>
+                <option value="all" {% if sl.filters.year == "all" %}selected{% endif %}>{% trans "Bütün illər" context "accounts.syllabus" %}</option>
                 {% for option in sl.filter_options.years %}
                 <option value="{{ option.key }}" {% if option.key == sl.filters.year %}selected{% endif %}>{{ option.label }}</option>
                 {% endfor %}

@@ -56,12 +56,16 @@ def test_teacher_sees_only_the_current_academic_year(world):
     assert [year["key"] for year in forced["filter_options"]["years"]] == [world["period"].academic_year]
 
 
-def test_leader_keeps_all_years(world):
+def test_leader_defaults_to_current_year_and_all_years_on_demand(world):
+    """MR-001175 (sahib 2026-12-05): rəhbər də defolt cari ili görür; keçən illər «Bütün illər» (``year=all``) ilə."""
     from apps.syllabus import services
 
     permissions = services.resolve_actor(world["head"], world["org"]).permissions
     section = _section(world, "head", permissions)
-    assert {str(world["current"].pk), str(world["old"].pk)} <= _ids(section)
+    assert str(world["current"].pk) in _ids(section)
+    assert str(world["old"].pk) not in _ids(section)
+    every = _section(world, "head", permissions, year="all")
+    assert {str(world["current"].pk), str(world["old"].pk)} <= _ids(every)
 
 
 def test_teacher_current_year_keeps_periodless_base_syllabus(world):
