@@ -138,6 +138,36 @@ class IktSubjectFixTests(TestCase):
         self.assertEqual(self.kept.subject_id, self.old.pk)
         self.assertFalse(Lesson.objects.filter(offering=self.kept, date=DAY).exists())
 
+    def test_shell_in_other_group_unit_is_left(self):
+        """Same label, other group unit: the shell does not block the slot — switch the kept journal, keep the shell."""
+        other = OrgUnit.objects.create(
+            organization=self.org,
+            name=self.group.name,
+            slug="iktfix-twin",
+            unit_type=OrgUnitType.GROUP,
+            parent=self.stack["specialty"],
+        )
+        self.shell.delete()
+        twin = CourseOffering.objects.create(
+            organization=self.org,
+            subject=self.new,
+            period=self.period,
+            group=other,
+            instructor=self.teacher,
+            lesson_hours=60,
+            is_active=False,
+        )
+        copy = list(self.pin.lesson_copy)
+        copy[1] = str(twin.pk)
+        pin = self.pin._replace(moves=(("f2az", str(self.kept.pk), str(twin.pk)),), lesson_copy=tuple(copy))
+        counts = Counter()
+        fixer.run(organization=self.org, actor=self.admin, counts=counts, pin=pin)
+        self.kept.refresh_from_db()
+        self.assertEqual(self.kept.subject_id, self.new.pk)
+        self.assertTrue(CourseOffering.objects.filter(pk=twin.pk).exists())
+        self.assertEqual(counts["f2az_shell_left"], 1)
+        self.assertEqual(counts["f2az_shell_same_group_no"], 1)
+
     def test_undo_restores_everything(self):
         batch, _counts = self.run_fix()
         fixer.undo(organization=self.org, actor=self.admin, counts=Counter(), batch=batch, pin=self.pin)

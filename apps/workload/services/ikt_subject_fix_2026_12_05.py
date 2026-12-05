@@ -68,15 +68,15 @@ PIN = Pin(
     new_subject="a36c765c-b1dc-46bd-ae55-9364edd30bb5",
     period="a4f88744-8d49-4772-84ef-c28a96c3b372",
     moves=(
-        ("p036", "d01458df-b7f2-4277-aee1-549e5809ae4e", "c138413e-b777-4505-9a08-f9d81468a231"),
-        ("f1az", "7ca7b959-6bb7-4b4a-8e77-1410367f18b2", "b2172a35-5b0b-4633-9cc4-b1899383bb99"),
-        ("f2az", "45bbc4f6-0aa1-48ee-99eb-9fc425e8a3e6", "6f7ed532-a850-444f-b2b6-5180e57fe90b"),
-        ("f1ing", "78a9f4eb-afa0-48ff-bae4-e7204b3ed31b", "a8c0f5cc-1614-4d02-b85d-00e34fe1021d"),
-        ("f2ing", "1d6986bb-4e05-4ecd-b4c9-e4114ed567e5", "fe206d6c-10da-43ed-86b0-342a12ed7b8f"),
+        ("pmain", "d01458df-b7f2-4277-aee1-549e5809ae4e", "c138413e-b777-4505-9a08-f9d81468a231"),
+        ("faz_one", "7ca7b959-6bb7-4b4a-8e77-1410367f18b2", "b2172a35-5b0b-4633-9cc4-b1899383bb99"),
+        ("faz_two", "45bbc4f6-0aa1-48ee-99eb-9fc425e8a3e6", "6f7ed532-a850-444f-b2b6-5180e57fe90b"),
+        ("fing_one", "78a9f4eb-afa0-48ff-bae4-e7204b3ed31b", "a8c0f5cc-1614-4d02-b85d-00e34fe1021d"),
+        ("fing_two", "1d6986bb-4e05-4ecd-b4c9-e4114ed567e5", "fe206d6c-10da-43ed-86b0-342a12ed7b8f"),
     ),
     parents=(
-        ("p3336f", "c8832119-e21e-40b8-956b-538acd12442c"),
-        ("p336f", "6d386809-8847-453f-b5aa-06cd25c65db7"),
+        ("patok_az", "c8832119-e21e-40b8-956b-538acd12442c"),
+        ("patok_ing", "6d386809-8847-453f-b5aa-06cd25c65db7"),
     ),
     lesson_copy=(
         "c8832119-e21e-40b8-956b-538acd12442c",
@@ -126,7 +126,22 @@ def _offering(pk):
     return found
 
 
-def _check(organization, pin: Pin):
+def _flag(counts: Counter | None, key: str, name: str, ok: bool) -> None:
+    """Refusal diagnostics (digit-free keys: prod-data-ops prints only ``[a-z_]+=…`` pairs)."""
+    if counts is not None:
+        counts[f"{key}_{name}_{'yes' if ok else 'no'}"] += 1
+
+
+def _slot_taken(kept, subject_id) -> bool:
+    return (
+        _m("registrar.CourseOffering")
+        ._base_manager.filter(period_id=kept.period_id, subject_id=subject_id, group_id=kept.group_id)
+        .exclude(pk=kept.pk)
+        .exists()
+    )
+
+
+def _check(organization, pin: Pin, counts: Counter | None = None):
     moves = []
     for key, kept_id, shell_id in pin.moves:
         kept = _offering(kept_id)
@@ -135,16 +150,30 @@ def _check(organization, pin: Pin):
         if str(kept.subject_id) == pin.new_subject:
             raise Refused("already_applied")
         shell = _offering(shell_id)
+        _flag(counts, key, "kept_old_subject", str(kept.subject_id) == pin.old_subject)
+        _flag(counts, key, "kept_active", kept.is_active)
         if str(kept.subject_id) != pin.old_subject or not kept.is_active:
             raise Refused(f"{key}_kept_state")
-        if str(shell.subject_id) != pin.new_subject or shell.group_id != kept.group_id:
+        _flag(counts, key, "shell_new_subject", str(shell.subject_id) == pin.new_subject)
+        _flag(counts, key, "shell_same_group", shell.group_id == kept.group_id)
+        _flag(counts, key, "shell_active", shell.is_active)
+        if str(shell.subject_id) != pin.new_subject:
             raise Refused(f"{key}_shell_state")
         if str(shell.period_id) != pin.period:
             raise Refused(f"{key}_shell_scope")
+        if shell.group_id != kept.group_id:
+            # Same label, other group unit: the shell does not hold the kept journal's slot → leave it alone,
+            # unless something else holds the (period, official subject, group) slot.
+            if _slot_taken(kept, pin.new_subject):
+                raise Refused(f"{key}_slot_taken")
+            if counts is not None:
+                counts[f"{key}_shell_left"] += 1
+            shell = None
         moves.append((key, kept, shell))
     parents = []
     for key, parent_id in pin.parents:
         parent = _offering(parent_id)
+        _flag(counts, key, "parent_active", parent.is_active)
         if str(parent.subject_id) != pin.new_subject or str(parent.period_id) != pin.period or not parent.is_active:
             raise Refused(f"{key}_parent_state")
         parents.append((key, parent))
@@ -245,6 +274,8 @@ def retire_parents(parents, counts: Counter) -> list:
 def delete_shells(moves, counts: Counter) -> list:
     snapshots = []
     for key, _kept, shell in moves:
+        if shell is None:
+            continue
         collector = Collector(using="default")
         try:
             collector.collect([shell])
@@ -317,7 +348,7 @@ def _rows_to(organization, actor, row_ids, subject_id, counts: Counter, key: str
 def run(*, organization, actor, counts: Counter, pin: Pin | None = None) -> str:
     pin = pin or PIN
     batch = new_batch()
-    moves, parents = _check(organization, pin)
+    moves, parents = _check(organization, pin, counts)
     for row_id in pin.rows:
         row = _m("workload.TeachingTaskRow").objects.filter(pk=row_id, organization=organization).first()
         if row is None or str(row.subject_id) != pin.old_subject or str(row.period_id) != pin.period:
