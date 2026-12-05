@@ -1,0 +1,200 @@
+"""İmtahan mərkəzi — «Yekun imtahan nəticələri» bölməsinin uçları (sahib 2026-12-06).
+
+* ``center/results/data/`` — JSON: dövr seçimləri, kaskad filtr seçimləri, xülasə, ÜMG reytinqi və cədvəl
+  sətirləri (``page`` — səhifələnən rejim; ``offset`` — qrup seçiləndə çərçivə daxilində tənbəl yükləmə).
+* ``center/results/export/`` — eyni filtrlərlə Excel (.xlsx).
+
+Hesablama ``apps.registrar.public.final_results`` (keşli semestr dəsti) və ``final_results_query``-dədir;
+burada yalnız icazə və dövr həlli qalır (onlayn imtahan növləri — ``services.final_results_warm``).
+İcazə: imtahan mərkəzi (rəhbər + işçi; RİM rəhbəri / əməkdaşı rol aliası ilə) və superadmin — statistika ilə eyni.
+"""
+
+from __future__ import annotations
+
+import datetime
+import io
+
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse, JsonResponse
+from django.utils import timezone
+from django.utils.translation import pgettext, pgettext_lazy
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET
+
+from apps.exams.services.final_results_warm import online_kinds
+from apps.registrar.public import final_results, final_results_query
+from core.export_safety import sheet_cell
+
+from .statistics import _stats_org
+
+_CTX = "exams.final_results"
+PAGE_SIZE = 50
+LAZY_PAGE = 40
+EXPORT_MAX = 60000
+XLSX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+def _season_label(period) -> str:
+    return period.name or ""
+
+
+def _period_payload(selected, items) -> dict:
+    years, seasons = [], []
+    for period in items:
+        if period.academic_year not in years:
+            years.append(period.academic_year)
+        if period.academic_year == selected.academic_year:
+            seasons.append({"id": str(period.pk), "text": _season_label(period)})
+    return {
+        "year": selected.academic_year,
+        "period": str(selected.pk),
+        "label": f"{selected.academic_year} — {_season_label(selected)}",
+        "years": years,
+        "seasons": list(reversed(seasons)),
+    }
+
+
+def _load(request, organization):
+    params = request.GET
+    period, items = final_results.resolve_period(
+        organization, year=str(params.get("year") or "")[:16], period_id=str(params.get("period") or "")[:40]
+    )
+    if period is None:
+        return None, None, items
+    refresh = params.get("refresh") == "1"
+    data = final_results.dataset(organization, period, online_kinds=online_kinds(period), refresh=refresh)
+    return period, data, items
+
+
+def _uomg_datasets(request, organization, period, items, data):
+    """ÜMG əhatəsi: ``semester`` (defolt) və ya ``year`` — seçilmiş tədris ilinin bütün semestrləri."""
+    if request.GET.get("uomg") != "year":
+        return [data]
+    sets = [data]
+    for other in items:
+        if other.academic_year == period.academic_year and other.pk != period.pk:
+            sets.append(final_results.dataset(organization, other, online_kinds=online_kinds(other)))
+    return sets
+
+
+def _int(raw, default=0, *, low=0, high=10**6):
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        return default
+    return max(low, min(high, value))
+
+
+@never_cache
+@login_required
+@require_GET
+def exam_center_results_data(request):
+    organization = _stats_org(request)
+    period, data, items = _load(request, organization)
+    if period is None:
+        return JsonResponse({"empty": True, "message": pgettext(_CTX, "Tədris dövrü tapılmadı.")})
+    flt = final_results_query.Filters.from_params(request.GET)
+    rows = final_results_query.sort_rows(data, final_results_query.filter_rows(data, flt), flt)
+    payload = {
+        "period": _period_payload(period, items),
+        "built_at": timezone.localtime(
+            datetime.datetime.fromtimestamp(data["built_at"], tz=datetime.timezone.utc)
+        ).strftime("%H:%M"),
+        "total": len(rows),
+        "lazy": bool(flt.group),
+    }
+    if request.GET.get("offset") is not None:
+        offset = _int(request.GET.get("offset"))
+        chunk = rows[offset : offset + LAZY_PAGE]
+        payload.update(rows=final_results_query.serialize(data, chunk), has_more=offset + len(chunk) < len(rows))
+        return JsonResponse(payload)
+    if flt.group:
+        payload.update(rows=final_results_query.serialize(data, rows[:LAZY_PAGE]), has_more=len(rows) > LAZY_PAGE)
+    else:
+        pages = max(1, -(-len(rows) // PAGE_SIZE))
+        page = _int(request.GET.get("page"), 1, low=1, high=pages)
+        start = (page - 1) * PAGE_SIZE
+        payload.update(
+            rows=final_results_query.serialize(data, rows[start : start + PAGE_SIZE]),
+            page=page,
+            pages=pages,
+            first=start + 1 if rows else 0,
+            last=min(start + PAGE_SIZE, len(rows)),
+        )
+    if request.GET.get("rows_only") != "1":
+        payload.update(
+            options=final_results_query.options(data, flt),
+            summary=final_results_query.summary(rows),
+            top=final_results_query.top_uomg(_uomg_datasets(request, organization, period, items, data), flt),
+        )
+    return JsonResponse(payload)
+
+
+_COLUMNS = (
+    (pgettext_lazy(_CTX, "Soyad Ad Ata adı"), "name", 34),
+    (pgettext_lazy(_CTX, "İstifadəçi adı"), "username", 18),
+    (pgettext_lazy(_CTX, "FİN"), "fin", 10),
+    (pgettext_lazy(_CTX, "Qrup"), "group", 14),
+    (pgettext_lazy(_CTX, "Kurs"), "course", 6),
+    (pgettext_lazy(_CTX, "Fənn"), "subject", 36),
+    (pgettext_lazy(_CTX, "İmtahan növü"), "kind_label", 12),
+    (pgettext_lazy(_CTX, "Giriş balı"), "entry", 10),
+    (pgettext_lazy(_CTX, "İmtahan balı"), "exam", 12),
+    (pgettext_lazy(_CTX, "Apellyasiya balı"), "appeal", 14),
+    (pgettext_lazy(_CTX, "Dəyişiklik"), "appeal_delta", 11),
+    (pgettext_lazy(_CTX, "Yekun bal"), "total", 10),
+    (pgettext_lazy(_CTX, "Qiymət"), "letter", 8),
+    (pgettext_lazy(_CTX, "Nəticə"), "status_label", 34),
+)
+
+
+def build_results_xlsx(data, rows, *, title) -> bytes:
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = pgettext(_CTX, "Yekun nəticələr")
+    sheet_cell(sheet, row=1, column=1, value=title).font = Font(bold=True, size=13)
+    header_fill = PatternFill("solid", fgColor="1E3A8A")
+    for col, (label, _key, width) in enumerate(_COLUMNS, start=1):
+        cell = sheet_cell(sheet, row=3, column=col, value=str(label))
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.fill = header_fill
+        cell.alignment = Alignment(vertical="center", wrap_text=True)
+        sheet.column_dimensions[get_column_letter(col)].width = width
+    fail_fill = PatternFill("solid", fgColor="FEE2E2")
+    for index, item in enumerate(final_results_query.serialize(data, rows), start=4):
+        for col, (_label, key, _width) in enumerate(_COLUMNS, start=1):
+            value = item.get(key)
+            sheet_cell(sheet, row=index, column=col, value="" if value is None else value)
+        if item["status"] == "failed":
+            for col in range(1, len(_COLUMNS) + 1):
+                sheet.cell(row=index, column=col).fill = fail_fill
+    sheet.freeze_panes = "B4"
+    sheet.auto_filter.ref = f"A3:{get_column_letter(len(_COLUMNS))}{max(3, len(rows) + 3)}"
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+    return buffer.getvalue()
+
+
+@never_cache
+@login_required
+@require_GET
+def exam_center_results_export(request):
+    organization = _stats_org(request)
+    period, data, _items = _load(request, organization)
+    if period is None:
+        return HttpResponse(pgettext(_CTX, "Tədris dövrü tapılmadı."), status=404, content_type="text/plain")
+    flt = final_results_query.Filters.from_params(request.GET)
+    rows = final_results_query.sort_rows(data, final_results_query.filter_rows(data, flt), flt)[:EXPORT_MAX]
+    title = pgettext(_CTX, "Yekun imtahan nəticələri — %(period)s") % {"period": data["period"]["label"]}
+    content = build_results_xlsx(data, rows, title=title)
+    response = HttpResponse(content, content_type=XLSX_CONTENT_TYPE)
+    stamp = timezone.localtime().strftime("%Y%m%d-%H%M")
+    response["Content-Disposition"] = f'attachment; filename="yekun-neticeler-{stamp}.xlsx"'
+    return response
+
+
+__all__ = ["exam_center_results_data", "exam_center_results_export", "build_results_xlsx"]

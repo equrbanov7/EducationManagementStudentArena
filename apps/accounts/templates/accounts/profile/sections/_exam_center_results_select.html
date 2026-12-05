@@ -1,0 +1,14 @@
+{% load i18n %}{% comment %}«Yekun imtahan nəticələri» filtr sahəsi — layihənin Bootstrap seçicisi (native select görünmür). Variantları
+JS doldurur (`exam_center_results.js` → `EMSBootstrapSelect.refresh`); `searchable` — uzun siyahıda menyu daxilində axtarış.
+Parametrlər: key, label_text, searchable.{% endcomment %}
+<div class="ems-field efr-field">
+  <label class="ems-field__label" for="efr-f-{{ key }}">{{ label_text }}</label>
+  <div class="bootstrap-single-select bootstrap-single-select--ems">
+    <select id="efr-f-{{ key }}" class="ems-select bootstrap-single-select__native" data-bootstrap-select data-efr-filter="{{ key }}"{% if searchable %}
+            data-live-search="true"
+            data-live-search-placeholder="{% trans 'Axtar…' context 'exams.final_results' %}"
+            data-live-search-empty="{% trans 'Uyğun nəticə yoxdur' context 'exams.final_results' %}"{% endif %}>
+      <option value="">{% trans "Hamısı" context "exams.final_results" %}</option>
+    </select>
+  </div>
+</div>

@@ -210,6 +210,8 @@ uyğunsuzluğu tutur.
                 {% include "accounts/profile/sections/_exam_center_pins.html" %}
             {% elif active_section == "exam-center-stats" and 'exam-center-stats' in allowed_sections %}
                 {% include "accounts/profile/sections/_exam_center_stats.html" %}
+            {% elif active_section == "exam-center-results" and 'exam-center-results' in allowed_sections %}
+                {% include "accounts/profile/sections/_exam_center_results.html" %}
             {% elif active_section == "appeal-stats" and 'appeal-stats' in allowed_sections %}
                 {% include "accounts/profile/sections/_appeal_stats.html" %}
             {% elif active_section == "kollokvium-windows" and 'kollokvium-windows' in allowed_sections %}

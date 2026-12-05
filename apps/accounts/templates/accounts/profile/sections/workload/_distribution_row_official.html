@@ -1,0 +1,26 @@
+{% load i18n %}
+{% comment %}
+Sahib 2026-12-05: plan sətrinin İKİNCİ hissəsi — fənnin RƏSMİ saatı (bir qrup üçün), MƏCBURİ. Müəllimin jurnal saatı
+(bölmə 4) ondan az ola bilər; fərq jurnalda «Passiv» dərslərlə avtomatik doldurulur (`registrar.passive_autofill`).
+Canlı xülasə: `workload_row_official.js`. Server yoxlaması: `workload.services.official_hours.prepare_official`.
+{% endcomment %}
+<section class="wl-rowform__section wl-official" aria-labelledby="wl-row-s5" data-wl-official>
+  <h6 class="wl-rowform__title" id="wl-row-s5"><span class="wl-rowform__num" aria-hidden="true">5</span>{% trans "Fənnin rəsmi saatı" context "accounts.workload" %}
+    <span class="wl-official__required">{% trans "məcburi" context "accounts.workload" %}</span></h6>
+  <p class="wl-rowform__hint" id="wl-row-official-hint">{% trans "Bir qrup üçün fənnin tədris planındakı saatı (məs. 30 mühazirə + 15 seminar = 45). Müəllim öz saatını jurnalda yazıb bitirəndə qalan hissə «Passiv» dərslərlə avtomatik doldurulur: semestrin əvvəlindən, bayram və qeyri-iş günləri keçilməklə, müəllimin və qrupun boş günlərinə." context "accounts.workload" %}</p>
+  <div class="wl-rowform__grid wl-rowform__grid--compact">
+    <label class="wl-form__field"><span>{% trans "Mühazirə" context "accounts.workload" %}</span>
+      <input type="number" name="official_lecture_hours" min="0" inputmode="numeric" placeholder="0" data-wl-official-kind="lecture" aria-describedby="wl-row-official-hint"></label>
+    <label class="wl-form__field"><span>{% trans "Seminar" context "accounts.workload" %}</span>
+      <input type="number" name="official_seminar_hours" min="0" inputmode="numeric" placeholder="0" data-wl-official-kind="seminar" aria-describedby="wl-row-official-hint"></label>
+    <label class="wl-form__field"><span>{% trans "Laboratoriya" context "accounts.workload" %}</span>
+      <input type="number" name="official_lab_hours" min="0" inputmode="numeric" placeholder="0" data-wl-official-kind="lab" aria-describedby="wl-row-official-hint"></label>
+  </div>
+  <p class="wl-official__summary" data-wl-official-summary aria-live="polite"
+     data-template="{% trans 'Rəsmi: %(official)s s · Müəllim: %(teacher)s s · Passiv (avtomatik): %(passive)s s' context 'accounts.workload' %}"
+     data-empty="{% trans 'Rəsmi saat yazılmayıb — yadda saxlamaq üçün ən azı bir növü doldurun.' context 'accounts.workload' %}"
+     data-over="{% trans '%(kind)s: müəllimin saatı rəsmi saatdan çoxdur.' context 'accounts.workload' %}"
+     data-lecture="{% trans 'Mühazirə' context 'accounts.workload' %}"
+     data-seminar="{% trans 'Seminar' context 'accounts.workload' %}"
+     data-lab="{% trans 'Laboratoriya' context 'accounts.workload' %}"></p>
+</section>

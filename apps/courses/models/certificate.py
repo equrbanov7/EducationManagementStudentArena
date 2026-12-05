@@ -39,6 +39,9 @@ class CourseCertificate(models.Model):
     seal_code = models.CharField(max_length=40, unique=True)
     pdf_file = models.FileField(upload_to="course_certificates/%Y/%m/", blank=True, default="")
     issued_at = models.DateTimeField()
+    #: Verilmə anındakı sertifikat mətnləri (``certificates.texts.resolve``) — təşkilat mətni sonra dəyişsə də
+    #: HTML görünüş və ehtiyat PDF möhürlənmiş nüsxə ilə eyni qalır (2026-12-05). Köhnə sertifikatlarda boşdur.
+    texts = models.JSONField(default=dict, blank=True)
 
     class Meta:
         verbose_name = "Kurs sertifikatı"

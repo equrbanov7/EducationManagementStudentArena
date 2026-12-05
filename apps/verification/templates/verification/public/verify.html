@@ -11,7 +11,7 @@ CSP: stil/skript YOXDUR — hamısı xarici CSS; ikonlar inline SVG (skript deyi
 
 {% block extraCss %}
 <link rel="stylesheet" href="{% static 'css/ems_ui/controls.css' %}?v=20261018-pkga">
-<link rel="stylesheet" href="{% static 'verification/css/verify.css' %}?v=20261018-dv1">
+<link rel="stylesheet" href="{% static 'verification/css/verify.css' %}?v=20261205-cert">
 {% endblock %}
 
 {% block content %}
@@ -36,7 +36,11 @@ CSP: stil/skript YOXDUR — hamısı xarici CSS; ikonlar inline SVG (skript deyi
                 </span>
                 <div>
                     <h1 class="dv-status__title" id="dv-title">
-                        {% if state == "valid" %}{% trans "Sənəd etibarlıdır" context "verification.public" %}{% else %}{% trans "Sənəd ləğv edilib" context "verification.public" %}{% endif %}
+                        {% if is_course_certificate %}
+                            {% if state == "valid" %}{% trans "Sertifikat həqiqidir" context "verification.public" %}{% else %}{% trans "Sertifikat ləğv edilib" context "verification.public" %}{% endif %}
+                        {% else %}
+                            {% if state == "valid" %}{% trans "Sənəd etibarlıdır" context "verification.public" %}{% else %}{% trans "Sənəd ləğv edilib" context "verification.public" %}{% endif %}
+                        {% endif %}
                     </h1>
                     <p class="dv-status__text">
                         {% if state == "valid" %}
@@ -54,56 +58,96 @@ CSP: stil/skript YOXDUR — hamısı xarici CSS; ikonlar inline SVG (skript deyi
                 </div>
             {% endif %}
 
-            <dl class="dv-facts">
-                <div class="dv-facts__row"><dt>{% trans "Sənədin növü" context "verification.public" %}</dt><dd>{{ seal.doc_type_label }}</dd></div>
-                {% if org_name %}<div class="dv-facts__row"><dt>{% trans "Verən təşkilat" context "verification.public" %}</dt><dd>{{ org_name }}</dd></div>{% endif %}
-                <div class="dv-facts__row"><dt>{% trans "Verilmə tarixi" context "verification.public" %}</dt><dd>{{ seal.issued_at|date:"d.m.Y H:i" }}</dd></div>
-                <div class="dv-facts__row"><dt>{% trans "Sənədin sahibi" context "verification.public" %}</dt><dd>{{ holder }}</dd></div>
-                {% for label, value in facts %}
-                    <div class="dv-facts__row"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
-                {% endfor %}
-                <div class="dv-facts__row"><dt>{% trans "Yoxlama kodu" context "verification.public" %}</dt><dd class="dv-code">{{ seal.code }}</dd></div>
-            </dl>
-
-            <p class="dv-note">
-                {% trans "Səhifə yalnız sənədin əsas göstəricilərini göstərir. Tam məzmunu sənədin özü ilə tutuşdurun və ya faylı aşağıda müqayisə edin." context "verification.public" %}
-            </p>
-
-            {% if can_compare %}
-                <form class="dv-compare" method="post" enctype="multipart/form-data" action="{% url 'verification:detail' seal.code %}">
-                    {% csrf_token %}
-                    <h2 class="dv-compare__title">{% trans "Faylı müqayisə et" context "verification.public" %}</h2>
-                    <p class="dv-compare__hint">
-                        {% blocktrans trimmed context "verification.public" with mb=upload_max_mb %}Sizə verilmiş PDF faylı seçin — sistem onun rəqəmsal izini (SHA-256) universitetin verdiyi nüsxə ilə tutuşdurur. Fayl saxlanılmır. Ən çox {{ mb }} MB.{% endblocktrans %}
-                    </p>
-                    {% if compare_result %}
-                        <div class="dv-result dv-result--{{ compare_result }}" role="status">
-                            {% if compare_result == "match" %}
-                                {% if compare_revoked %}
-                                    {% trans "Fayl verilmiş nüsxə ilə eynidir, lakin sənəd ləğv edilib." context "verification.public" %}
-                                {% else %}
-                                    {% trans "Fayl universitetin verdiyi nüsxə ilə tam eynidir." context "verification.public" %}
-                                {% endif %}
-                            {% elif compare_result == "mismatch" %}
-                                {% trans "Fayl verilmiş nüsxə ilə eyni DEYİL — dəyişdirilmiş və ya başqa sənəd ola bilər." context "verification.public" %}
-                            {% elif compare_result == "not_pdf" %}
-                                {% trans "Seçilən fayl PDF deyil." context "verification.public" %}
-                            {% elif compare_result == "too_large" %}
-                                {% trans "Fayl çox böyükdür." context "verification.public" %}
-                            {% else %}
-                                {% trans "Fayl seçilməyib." context "verification.public" %}
-                            {% endif %}
+            {% if is_course_certificate %}
+                <article class="dv-cert{% if state == 'revoked' %} dv-cert--revoked{% endif %}" aria-label="{% trans 'Sertifikatın məlumatları' context 'verification.public' %}">
+                    <header class="dv-cert__head">
+                        <img class="dv-cert__logo" src="{% static 'brand/wcu-logo-circle.png' %}" alt="" width="44" height="44">
+                        <div>
+                            <p class="dv-cert__brand">WCU</p>
+                            {% if org_name %}<p class="dv-cert__org">{{ org_name }}</p>{% endif %}
                         </div>
-                    {% endif %}
-                    <div class="dv-compare__row">
-                        <label class="dv-file">
-                            <span class="visually-hidden">{% trans "PDF fayl" context "verification.public" %}</span>
-                            <input class="dv-file__input" type="file" name="{{ upload_field }}" accept="application/pdf,.pdf" required>
-                        </label>
-                        <button type="submit" class="ems-btn ems-btn--primary">{% trans "Müqayisə et" context "verification.public" %}</button>
-                    </div>
-                </form>
+                    </header>
+                    <p class="dv-cert__kicker">{{ seal.doc_type_label }}</p>
+                    {% if certificate.title %}<h2 class="dv-cert__title">{{ certificate.title }}</h2>{% endif %}
+                    <p class="dv-cert__holder">{{ holder }}</p>
+                    <p class="dv-cert__holder-note">{% trans "Məxfilik üçün soyad qısaldılıb." context "verification.public" %}</p>
+                    <dl class="dv-cert__grid">
+                        {% if certificate.course %}<div class="dv-cert__cell dv-cert__cell--wide"><dt>{% trans "Kurs" context "verification.public" %}</dt><dd>{{ certificate.course }}</dd></div>{% endif %}
+                        {% if certificate.result %}<div class="dv-cert__cell"><dt>{% trans "Nəticə" context "verification.public" %}</dt><dd>{{ certificate.result }}</dd></div>{% endif %}
+                        <div class="dv-cert__cell"><dt>{% trans "Verilmə tarixi" context "verification.public" %}</dt><dd>{{ seal.issued_at|date:"d.m.Y" }}</dd></div>
+                        {% if certificate.track %}<div class="dv-cert__cell"><dt>{% trans "İstiqamət" context "verification.public" %}</dt><dd>{{ certificate.track }}</dd></div>{% endif %}
+                        <div class="dv-cert__cell dv-cert__cell--wide"><dt>{% trans "Yoxlama kodu" context "verification.public" %}</dt><dd class="dv-code">{{ seal.code }}</dd></div>
+                    </dl>
+                </article>
+            {% else %}
+                <dl class="dv-facts">
+                    <div class="dv-facts__row"><dt>{% trans "Sənədin növü" context "verification.public" %}</dt><dd>{{ seal.doc_type_label }}</dd></div>
+                    {% if org_name %}<div class="dv-facts__row"><dt>{% trans "Verən təşkilat" context "verification.public" %}</dt><dd>{{ org_name }}</dd></div>{% endif %}
+                    <div class="dv-facts__row"><dt>{% trans "Verilmə tarixi" context "verification.public" %}</dt><dd>{{ seal.issued_at|date:"d.m.Y H:i" }}</dd></div>
+                    <div class="dv-facts__row"><dt>{% trans "Sənədin sahibi" context "verification.public" %}</dt><dd>{{ holder }}</dd></div>
+                    {% for label, value in facts %}
+                        <div class="dv-facts__row"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+                    {% endfor %}
+                    <div class="dv-facts__row"><dt>{% trans "Yoxlama kodu" context "verification.public" %}</dt><dd class="dv-code">{{ seal.code }}</dd></div>
+                </dl>
             {% endif %}
+
+            <section class="dv-steps" aria-labelledby="dv-steps-title">
+                <h2 class="dv-steps__title" id="dv-steps-title">{% trans "Həqiqiliyindən necə əmin olmaq olar?" context "verification.public" %}</h2>
+                <ol class="dv-steps__list">
+                    <li class="dv-step">
+                        <b>{% trans "Ünvanı yoxlayın." context "verification.public" %}</b>
+                        <span>{% blocktrans trimmed context "verification.public" with host=site_host %}Brauzerin ünvan sətrində <code class="dv-host">{{ host }}</code> olmalıdır. Başqa ünvanda açılan «yoxlama» səhifəsinə etibar etməyin.{% endblocktrans %}</span>
+                    </li>
+                    <li class="dv-step">
+                        <b>{% trans "Məlumatları tutuşdurun." context "verification.public" %}</b>
+                        <span>{% trans "Sənəddəki ad, başlıq, kurs, nəticə, tarix və yoxlama kodu yuxarıdakılarla eyni olmalıdır." context "verification.public" %}</span>
+                    </li>
+                    {% if can_compare %}
+                    <li class="dv-step dv-step--key">
+                        <b>{% trans "PDF faylı yoxlayın — ən etibarlı yol." context "verification.public" %}</b>
+                        <span>{% trans "Faylın bir hərfi belə dəyişdirilibsə, sistem bunu dərhal görür." context "verification.public" %}</span>
+                        <form class="dv-compare" method="post" enctype="multipart/form-data" action="{% url 'verification:detail' seal.code %}">
+                            {% csrf_token %}
+                            <p class="dv-compare__hint">
+                                {% blocktrans trimmed context "verification.public" with mb=upload_max_mb %}Sizə verilmiş PDF faylı seçin — sistem onun rəqəmsal izini (SHA-256) universitetin verdiyi nüsxə ilə tutuşdurur. Fayl saxlanılmır. Ən çox {{ mb }} MB.{% endblocktrans %}
+                            </p>
+                            {% if compare_result %}
+                                <div class="dv-result dv-result--{{ compare_result }}" role="status">
+                                    {% if compare_result == "match" %}
+                                        {% if compare_revoked %}
+                                            {% trans "Fayl verilmiş nüsxə ilə eynidir, lakin sənəd ləğv edilib." context "verification.public" %}
+                                        {% else %}
+                                            {% trans "Fayl universitetin verdiyi nüsxə ilə tam eynidir." context "verification.public" %}
+                                        {% endif %}
+                                    {% elif compare_result == "mismatch" %}
+                                        {% trans "Fayl verilmiş nüsxə ilə eyni DEYİL — dəyişdirilmiş və ya başqa sənəd ola bilər." context "verification.public" %}
+                                    {% elif compare_result == "not_pdf" %}
+                                        {% trans "Seçilən fayl PDF deyil." context "verification.public" %}
+                                    {% elif compare_result == "too_large" %}
+                                        {% trans "Fayl çox böyükdür." context "verification.public" %}
+                                    {% else %}
+                                        {% trans "Fayl seçilməyib." context "verification.public" %}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                            <div class="dv-compare__row">
+                                <label class="dv-file">
+                                    <span class="visually-hidden">{% trans "PDF fayl" context "verification.public" %}</span>
+                                    <input class="dv-file__input" type="file" name="{{ upload_field }}" accept="application/pdf,.pdf" required>
+                                </label>
+                                <button type="submit" class="ems-btn ems-btn--primary">{% trans "Müqayisə et" context "verification.public" %}</button>
+                            </div>
+                        </form>
+                        <details class="dv-fp">
+                            <summary>{% trans "Rəqəmsal iz (SHA-256) — özünüz yoxlamaq üçün" context "verification.public" %}</summary>
+                            <code class="dv-fp__hash">{% for group in fingerprint_groups %}<span>{{ group }}</span>{% endfor %}</code>
+                            <p class="dv-fp__hint">{% trans "Kompüterinizdə faylın SHA-256 həşini hesablayın (macOS/Linux: shasum -a 256 fayl.pdf, Windows: certutil -hashfile fayl.pdf SHA256) — nəticə bu izlə eyni olmalıdır." context "verification.public" %}</p>
+                        </details>
+                    </li>
+                    {% endif %}
+                </ol>
+            </section>
 
             <p class="dv-again"><a class="dv-link" href="{% url 'verification:home' %}">{% trans "Başqa kodu yoxla" context "verification.public" %}</a></p>
         {% else %}

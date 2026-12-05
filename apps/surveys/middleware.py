@@ -51,6 +51,7 @@ class SurveyGateMiddleware:
             "appeal-stats",
             "exam-center-pins",
             "exam-center-stats",
+            "exam-center-results",
             "exam-chance",
             "exam-score-entry",
             "my-exams",

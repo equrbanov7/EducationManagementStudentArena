@@ -24,10 +24,12 @@ from core.helpers import _tenant_scoped_courses
 from core.tenancy import get_request_organization
 
 from . import eligibility
-from .access import can_view_certificate
-from .issue import CertificateNotAllowed, facts_for, format_percent, issue_certificate, render_pdf
+from .access import can_manage_certificates, can_view_certificate
+from .issue import CertificateNotAllowed, facts_for, format_percent, issue_certificate, render_pdf, texts_for
 from .panel import can_self_enroll
 from .qr_svg import qr_svg_path
+from .texts import fill_body
+from .texts import resolve as resolve_texts
 
 _CTX = "courses.certificate"
 
@@ -102,14 +104,18 @@ def certificate_detail(request, certificate_id):
     facts = facts_for(certificate, organization)
     mark = mark_for(certificate.seal_code, certificate.issued_at)
     qr = qr_svg_path(mark.url)
+    texts = texts_for(certificate)
+    score_text = format_percent(certificate.score_percent)
     context = {
         "certificate": certificate,
+        "texts": texts,
+        "body_text": fill_body(texts, course=certificate.course_title, score=score_text),
         "facts": facts,
         "mark": mark,
         "qr_path": qr.path,
         "qr_size": qr.size,
         "issued_local": timezone.localtime(certificate.issued_at),
-        "score_text": format_percent(certificate.score_percent),
+        "score_text": score_text,
         "organization": organization,
         "is_holder": certificate.user_id == request.user.pk,
         "course_url": (
@@ -133,4 +139,131 @@ def certificate_pdf(request, certificate_id):
     return response
 
 
-__all__ = ["certificate_detail", "certificate_pdf", "claim_certificate", "join_certified_course", "refusal_message"]
+#: Nümunə sertifikatın kodu — real möhür kodu formatına bənzəyir, amma heç vaxt verilmir (yoxlama «tapılmadı» deyir).
+SAMPLE_CODE = "NUMUNE-0000-0000"
+
+
+def _sample_course(request):
+    """Təşkilatın baxana görünən sertifikatlı kurslarından biri (sorğu — tək sətir); yoxdursa ``None``."""
+    return (
+        _tenant_scoped_courses(request)
+        .filter(certificate_enabled=True, status="published")
+        .only("title", "certificate_title", "certificate_track", "certificate_pass_percent", "owner")
+        .select_related("owner")
+        .order_by("pk")
+        .first()
+    )
+
+
+def sample_context(request) -> dict:
+    """Nümunə vərəqin konteksti (nümunə səhifəsi və mətn redaktorunun önizləməsi) — heç nə yazmır."""
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from apps.courses.models import Course
+
+    organization = get_request_organization(request)
+    course = _sample_course(request) if organization is not None else None
+    holder = " ".join(str(request.user.get_full_name() or "").split()) or request.user.username
+    if course is not None:
+        course_title = course.title
+        certificate_title = course.certificate_title or course.title
+        track = course.certificate_track or ""
+        teacher = " ".join(str(course.owner.get_full_name() or "").split()) if course.owner_id else ""
+        pass_percent = course.certificate_pass_percent or Course.CERTIFICATE_PASS_DEFAULT
+    else:
+        course_title = pgettext(_CTX, "Veb proqramlaşdırmanın əsasları")
+        certificate_title = "Frontend Developer"
+        track, teacher, pass_percent = "frontend", "", Course.CERTIFICATE_PASS_DEFAULT
+    track_label = "" if track in ("", "other") else str(dict(Course.CERTIFICATE_TRACK_CHOICES).get(track, ""))
+    now = timezone.now()
+    mark = mark_for(SAMPLE_CODE, now)
+    detail_path = reverse("verification:detail", args=[SAMPLE_CODE])
+    mark = replace(mark, url=mark.url.replace(detail_path, reverse("verification:home")))
+    qr = qr_svg_path(mark.url)
+    texts = resolve_texts(organization)
+    score_text = format_percent(92)
+    org_name = getattr(organization, "name", "") or ""
+    return {
+        "certificate": SimpleNamespace(
+            holder_name=holder, course_title=course_title, certificate_title=certificate_title, teacher_name=teacher
+        ),
+        "facts": SimpleNamespace(
+            holder_name=holder,
+            course_title=course_title,
+            certificate_title=certificate_title,
+            track_label=track_label,
+            score_percent=score_text,
+            teacher_name=teacher,
+            org_name=org_name,
+        ),
+        "texts": texts,
+        "body_text": fill_body(texts, course=course_title, score=score_text),
+        "organization": organization,
+        "mark": mark,
+        "qr_path": qr.path,
+        "qr_size": qr.size,
+        "issued_local": timezone.localtime(now),
+        "score_text": score_text,
+        "pass_percent": f"{pass_percent}%",
+        "can_edit_texts": organization is not None and can_manage_certificates(request),
+    }
+
+
+@never_cache
+@login_required
+@require_GET
+def certificate_sample(request):
+    """Sertifikatın NÜMUNƏSİ (sahib 2026-12-05) — yalnız göstəriş; heç nə yazmır, möhür yaratmır."""
+    context = sample_context(request)
+    context["back_url"] = (
+        request.META.get("HTTP_REFERER", "") if _same_origin_referer(request) else reverse("courses:catalog")
+    )
+    return render(request, "courses/certificate_sample.html", context)
+
+
+@never_cache
+@login_required
+@require_GET
+def certificate_sample_pdf(request):
+    """Nümunənin PDF-i — rəsmi PDF-in eyni çəkicisi, «NÜMUNƏ» su nişanı ilə; möhürlənmir, saxlanmır."""
+    from django.utils import translation
+
+    from .issue import DOCUMENT_LANGUAGE
+    from .pdf import CertificateFacts, render_certificate_pdf
+
+    context = sample_context(request)
+    facts = context["facts"]
+    with translation.override(DOCUMENT_LANGUAGE):
+        data = render_certificate_pdf(
+            organization=context["organization"],
+            facts=CertificateFacts(**vars(facts)),
+            mark=context["mark"],
+            texts=context["texts"],
+            sample=True,
+        )
+    response = HttpResponse(data, content_type="application/pdf")
+    response["Content-Disposition"] = 'inline; filename="sertifikat-numune.pdf"'
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+def _same_origin_referer(request) -> bool:
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    referer = request.META.get("HTTP_REFERER", "")
+    return bool(referer) and url_has_allowed_host_and_scheme(
+        referer, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    )
+
+
+__all__ = [
+    "certificate_detail",
+    "certificate_pdf",
+    "certificate_sample",
+    "certificate_sample_pdf",
+    "claim_certificate",
+    "join_certified_course",
+    "refusal_message",
+    "sample_context",
+]

@@ -36,6 +36,7 @@ from core.utils import get_client_ip
 
 from . import codes, facts, upload
 from .lookup import STATUS_REVOKED, find_by_code
+from .models import DocType
 
 logger = logging.getLogger("verification")
 
@@ -139,15 +140,30 @@ def _audit_lookup(request, seal, result: str) -> None:
         logger.exception("verification: lookup audit yazılmadı")
 
 
-def _seal_context(seal) -> dict:
+def _seal_context(request, seal) -> dict:
     payload = seal.payload or {}
+    raw_facts = dict(
+        item for item in (payload.get("facts") or []) if isinstance(item, (list, tuple)) and len(item) == 2
+    )
+    digest = seal.file_sha256 or ""
     return {
         "seal": seal,
         "state": seal.status,
         "facts": facts.labelled(payload.get("facts")),
         "holder": payload.get("holder") or "—",
         "org_name": payload.get("org") or "",
-        "can_compare": bool(seal.file_sha256),
+        "can_compare": bool(digest),
+        # 2026-12-05 (sahib: «QR-dan açılan səhifə səliqəli olsun, həqiqiliyi real təsdiqləmək mümkün olsun»):
+        # kurs sertifikatı üçün xüsusi kart + «necə əmin olmaq olar» addımları (domen, məlumatlar, PDF izi).
+        "is_course_certificate": seal.doc_type == DocType.COURSE_CERTIFICATE,
+        "certificate": {
+            "title": str(raw_facts.get("certificate") or ""),
+            "course": str(raw_facts.get("course") or ""),
+            "track": str(raw_facts.get("certificate_track") or ""),
+            "result": str(raw_facts.get("result") or ""),
+        },
+        "site_host": request.get_host(),
+        "fingerprint_groups": [digest[i : i + 8] for i in range(0, len(digest), 8)],
     }
 
 
@@ -186,7 +202,7 @@ def verify_detail(request, code):
         _record_miss(request)
         return _not_found_page(request)
     _audit_lookup(request, seal, seal.status)
-    return _page(request, _seal_context(seal))
+    return _page(request, _seal_context(request, seal))
 
 
 @csrf_protect
@@ -217,7 +233,7 @@ def _upload_result(request, code, *, forced=None):
     else:
         result = upload.compare(uploaded, seal.file_sha256)
     _audit_lookup(request, seal, f"upload_{result}")
-    context = _seal_context(seal)
+    context = _seal_context(request, seal)
     context["compare_result"] = result
     context["compare_revoked"] = seal.status == STATUS_REVOKED
     return _page(request, context)

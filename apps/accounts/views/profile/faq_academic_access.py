@@ -55,6 +55,7 @@ MEDIA_FLAGS = {
     "section-question-chair-review": ("faq_review_chair_questions",),
     "section-exam-center-pins": ("faq_exam_center",),
     "section-exam-center-stats": ("faq_exam_center",),
+    "section-exam-center-results": ("faq_exam_center",),
     "section-manage-appeals": ("faq_decide_appeal",),
     "section-superadmin-exam-rooms": ("faq_manage_exam_rooms",),
     "section-retake-desk": ("faq_verify_retake_payment",),

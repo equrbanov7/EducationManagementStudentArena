@@ -1,0 +1,13 @@
+{% load i18n %}{% comment %}«Yekun imtahan nəticələri» başlıq əməlləri (`exam_center_results.js` `data-efr-*` qarmaqlarını dinləyir).{% endcomment %}
+<button type="button" class="ems-btn" data-efr-reset>
+    <i class="fas fa-rotate-left" aria-hidden="true"></i>{% trans "Sıfırla" context "exams.final_results" %}
+</button>
+<button type="button" class="ems-btn" data-efr-refresh title="{% trans 'Ən son balları yenidən hesabla' context 'exams.final_results' %}">
+    <i class="fas fa-arrows-rotate" aria-hidden="true"></i>{% trans "Yenilə" context "exams.final_results" %}
+</button>
+<button type="button" class="ems-btn" data-efr-report-general>
+    <i class="fas fa-circle-exclamation" aria-hidden="true"></i>{% trans "Səhv var? RİM-ə yaz" context "exams.final_results" %}
+</button>
+<button type="button" class="ems-btn ems-btn--primary" data-efr-export>
+    <i class="fas fa-file-excel" aria-hidden="true"></i>{% trans "Excel yüklə" context "exams.final_results" %}
+</button>
