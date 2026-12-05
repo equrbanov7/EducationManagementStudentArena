@@ -5,6 +5,7 @@
  *   «Bərpa et»  → POST resume  (kilidli tələbə; istəyə görə əlavə şans)
  *   «Dayandır»  → POST pause   (müvəqqəti kilid, cəhd təhvil verilmir)
  *   «Bax»       → GET attempt  (canlı irəliləyiş + nəzarət xronologiyası)
+ *   «+ vaxt»    → supervision_room_time.js (Sahib 2026-12-05: bir tələbəyə / hamıya əlavə vaxt)
  * Server hər əməldə icazəni və vəziyyəti yenidən yoxlayır; düymələr yalnız ipucudur.
  * AJAX-safe: init `EMSReady` (idempotent), hadisələr `EMSDelegate` (document səviyyəsi).
  */
@@ -105,7 +106,9 @@
         tr.appendChild(el("td", "svr-num" + (row.violation_count ? " svr-num--hot" : ""), row.violation_count + limit));
         var answered = row.answered === null || row.answered === undefined ? "—" : row.answered + " / " + row.question_total;
         tr.appendChild(el("td", "svr-num", answered));
-        tr.appendChild(el("td", "svr-num", row.state === "completed" ? formatTime(row.finished_at) : formatRemaining(row.remaining_seconds)));
+        var left = el("td", "svr-num", row.state === "completed" ? formatTime(row.finished_at) : formatRemaining(row.remaining_seconds));
+        if (row.extra_minutes) left.appendChild(el("span", "ems-badge ems-badge--warning svr-extra", "+" + row.extra_minutes));
+        tr.appendChild(left);
 
         var hb = el("td");
         hb.appendChild(heartbeatCell(row));
@@ -125,6 +128,7 @@
             hall.href = state.root.getAttribute("data-hall-monitor-url") || "#";
             actions.appendChild(hall);
         }
+        if (row.can_extend) actions.appendChild(actionButton("extend", row, t("extend"), "ghost", "fa-clock"));
         actions.appendChild(actionButton("details", row, t("details"), "ghost", "fa-eye"));
         tr.appendChild(actions);
         return tr;
@@ -165,6 +169,15 @@
             node.textContent = counts[key] !== undefined ? counts[key] : 0;
         });
         render();
+        // Əlavə vaxt modulu (supervision_room_time.js) «Hamısına» düyməsini bu məlumatla göstərir / gizlədir.
+        document.dispatchEvent(new CustomEvent("svr:snapshot", { detail: snapshot }));
+    }
+
+    function refreshNow() {
+        if (!state.root) return;
+        state.failures = 0;
+        window.clearTimeout(state.timer);
+        poll();
     }
 
     function setConn(live) {
@@ -337,6 +350,9 @@
         schedule();
     });
 
+    // Sahib 2026-12-05: əlavə vaxt modulu üçün kiçik API (sətir + dərhal yeniləmə).
+    window.SVRRoom = { rowById: rowById, refresh: refreshNow, label: t };
+
     window.EMSReady.once("supervision-room", function () {
         window.EMSDelegate.on("click", "#svr-root [data-svr-action]", function (event, button) {
             var row = rowById(button.getAttribute("data-attempt-id"));
@@ -344,7 +360,9 @@
             var kind = button.getAttribute("data-svr-action");
             if (kind === "resume") openResume(row);
             else if (kind === "pause") openPause(row);
-            else openDetails(row);
+            else if (kind === "extend") {
+                if (window.SVRTime) window.SVRTime.openOne(row);
+            } else openDetails(row);
         });
         window.EMSDelegate.on("click", "[data-svr-confirm]", function (event, button) {
             confirmAction(button.getAttribute("data-svr-confirm"));

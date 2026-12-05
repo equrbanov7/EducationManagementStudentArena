@@ -25,13 +25,16 @@ from .room import (  # noqa: F401
     exam_supervision_room,
     exam_supervision_room_snapshot,
 )
+from .room_time import exam_supervision_attempt_extra_time, exam_supervision_room_extra_time  # noqa: F401
 from .signals import heartbeat_api, log_signal_api  # noqa: F401
 
 __all__ = [
+    "exam_supervision_attempt_extra_time",
     "exam_supervision_attempt_pause",
     "exam_supervision_attempt_resume",
     "exam_supervision_attempt_snapshot",
     "exam_supervision_room",
+    "exam_supervision_room_extra_time",
     "exam_supervision_room_snapshot",
     "heartbeat_api",
     "log_incident_api",

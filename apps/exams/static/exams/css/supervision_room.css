@@ -250,3 +250,79 @@
         justify-content: flex-start;
     }
 }
+
+/* Sahib 2026-12-05: əlavə vaxt — başlıq düyməsi, sətir nişanı, dialoq (supervision_room_time.js). */
+.svr-card__tools {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--ems-sp-4);
+}
+
+.svr-card__tools [hidden],
+#svr-time-dialog [hidden] {
+    display: none;
+}
+
+.svr-extra {
+    margin-left: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.svr-time,
+.svr-time__step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-3);
+}
+
+.svr-time__given {
+    align-self: flex-start;
+}
+
+.svr-time__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--ems-sp-4);
+}
+
+.svr-time__field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.svr-time__minutes {
+    width: 96px;
+    font-variant-numeric: tabular-nums;
+}
+
+.svr-time__quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.svr-time__hint {
+    margin: 0;
+    font-size: var(--ems-fs-sm);
+    color: var(--ems-text-muted, var(--ems-text));
+}
+
+.svr-time__confirm {
+    margin: 0;
+    padding: var(--ems-sp-4);
+    border-radius: 10px;
+    background: var(--ems-warning-bg);
+    border: 1px solid var(--ems-warning-bd);
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--ems-text);
+}
+
+.svr-time__note {
+    margin: 0;
+    color: var(--ems-success-700);
+    font-weight: 700;
+}

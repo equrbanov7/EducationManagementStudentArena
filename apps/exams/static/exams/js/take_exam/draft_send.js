@@ -80,6 +80,11 @@
 
     function noop() {}
 
+    // Sahib 2026-12-05: sorğular vaxt limiti ilə (offline_finish.js) — modul yoxdursa adi fetch.
+    function send(url, init, action) {
+        return ns.offlineFinish ? ns.offlineFinish.timedFetch(url, init, action) : fetch(url, init);
+    }
+
     function track(ctx, request) {
         var tracked = request.then(noop, noop).then(function () {
             if (ctx.saveInFlight === tracked) ctx.saveInFlight = null;
@@ -141,6 +146,11 @@
 
         afterResync: function (ctx, action, options, outcome) {
             if (outcome.finished) {
+                // 2026-12-05: cəhd bağlanıb, bu tabda isə serverə çatmamış cavab var → əvvəl oflayn-bitirmə.
+                var offline = ns.offlineFinish;
+                if (offline && !(options && options.offlineFlush) && ctx.hasUnsavedChanges && offline.flushBeforeLeave(ctx)) {
+                    return null;
+                }
                 ns.draft.clearLocalDraft(ctx);
                 ns.navigation.prepareExamFinishNavigation(ctx);
                 if (outcome.redirectUrl) window.location.href = outcome.redirectUrl;
@@ -175,8 +185,10 @@
 
         performSend: function (ctx, effectiveAction, effectiveOptions) {
             var sentRevision = ctx.answerRevision;
+            var hadUnsynced = Boolean(ctx.hasUnsavedChanges);
             var sentDirtyQuestionIds = effectiveAction === "autosave" ? new Set(ctx.dirtyQuestionIds) : new Set();
             var formData = buildDraftFormData(ctx, effectiveAction);
+            if (ns.offlineFinish) ns.offlineFinish.decorate(formData, effectiveOptions);
             var sentValues = ns.resync
                 ? ns.resync.snapshot(effectiveAction === "autosave" ? Array.from(sentDirtyQuestionIds) : allQuestionIds())
                 : {};
@@ -190,14 +202,14 @@
                 notification = ns.notifications.show(ctx.i18n.autosaveSaving, "info");
             }
 
-            return fetch(window.location.href, {
+            return send(window.location.href, {
                 method: "POST",
                 headers: {
                     "X-Requested-With": "XMLHttpRequest",
                     "X-CSRFToken": ns.config.getCsrfToken(ctx)
                 },
                 body: formData
-            })
+            }, effectiveAction)
                 .then(function (res) {
                     ns.retry.noteResponse(ctx, res);
                     // EXAM-P1-06: OCC konflikti — başqa tab daha yeni yazıb.
@@ -225,7 +237,9 @@
                         });
                     }
                     if (!res.ok) {
-                        throw new Error(res.status === 403 ? "csrf_or_session" : "Draft save failed");
+                        var failure = new Error(res.status === 403 ? "csrf_or_session" : "Draft save failed");
+                        failure.status = res.status;
+                        throw failure;
                     }
                     var contentType = res.headers.get("content-type") || "";
                     if (contentType.indexOf("application/json") === -1) {
@@ -240,6 +254,12 @@
                 })
                 .then(function (data) {
                     if (data && data.resync) {
+                        if (notification) ns.notifications.hide(notification);
+                        return data;
+                    }
+                    // 2026-12-05: «artıq bitib» + serverə çatmamış cavablar / oflayn-bitirmənin rəddi (offline_finish.js).
+                    if (data && data.finished && ns.offlineFinish &&
+                            ns.offlineFinish.interceptFinished(ctx, data, effectiveOptions, hadUnsynced)) {
                         if (notification) ns.notifications.hide(notification);
                         return data;
                     }
@@ -325,7 +345,8 @@
                     if (effectiveAction === "autosave") {
                         // 2026-11-20: şəbəkə xətası (fetch düşdü) → 30 s-lik adi fasilə yox, tez-tez yoxla ki,
                         // bağlantı qayıdan kimi cavablar serverə çatsın (oflayn sorğu dərhal düşür, yük yoxdur).
-                        ns.draft.queueAutoSave(ctx, err && err.name === "TypeError" ? OFFLINE_RETRY_MS : undefined);
+                        var offline = ns.offlineFinish ? ns.offlineFinish.isNetworkError(err) : err && err.name === "TypeError";
+                        ns.draft.queueAutoSave(ctx, offline ? OFFLINE_RETRY_MS : undefined);
                     }
 
                     if (!effectiveOptions.silent || effectiveAction === "save_draft") {

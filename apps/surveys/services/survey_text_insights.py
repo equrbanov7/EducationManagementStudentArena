@@ -46,6 +46,7 @@ from .survey_text_lexicon import (
     COMPLAINT_WORDS,
     CONCEPTS,
     GENERIC,
+    GENERIC_PREFIXES,
     NEGATORS,
     PRAISE_WORDS,
     SILENT,
@@ -59,12 +60,18 @@ from .survey_text_lexicon import (
 MIN_TEXTS = 8
 #: Bir sual üzrə təhlilə daxil olan mətnlərin tavanı (CPU sərhədi).
 ANALYSIS_CAP = 10000
-MAX_THEMES = 8
+MAX_THEMES = 10
+#: Lüğətdən kənar (sərbəst söz) mövzuların tavanı — konkret lüğət mövzuları önə keçir.
+MAX_FREE_THEMES = 3
 QUOTES_PER_THEME = 3
 QUOTE_CHARS = 180
 #: Mövzunun minimal payı (cavabların 1 %-i) və birgə işlənmə həddi (birləşdirmə üçün).
 MIN_SHARE = 0.01
 ABSORB_RATIO = 0.6
+#: Cavabların bu payından çoxunda keçən açar «hər şey haqqında»dır — mövzu sayılmır (sahib 2026-12-05).
+GENERAL_SHARE = 0.4
+#: Bu qədər üst-üstə düşən iki lüğət mövzusu bir sətrə birləşir.
+TWIN_RATIO = 0.8
 TONES = ("complaint", "suggestion", "praise")
 
 _TOKEN_RE = re.compile(r"[^\W\d_]+(?:-[^\W\d_]+)*", re.UNICODE)
@@ -204,7 +211,7 @@ def analyse_text(text, surfaces=None) -> Doc:
             key = "c:" + concept
         else:
             root = stem(token)
-            if root in GENERIC or token in GENERIC or len(root) < 3:
+            if root in GENERIC or token in GENERIC or len(root) < 3 or token.startswith(GENERIC_PREFIXES):
                 continue
             key = "t:" + root
         terms.add(key)
@@ -226,21 +233,56 @@ def _index(docs, attr) -> dict:
     return index
 
 
-def cluster(docs, *, support) -> list:
-    """Acgöz örtük — ``[{"keys": set, "members": set}]`` (sənəd indeksləri), ən böyüyü birinci."""
-    anchors = _index(docs, "anchors")
-    candidates = {key: members for key, members in anchors.items() if len(members) >= support}
-    uncovered = {position for position, doc in enumerate(docs) if doc.anchors}
+def concept_themes(docs, *, support, content) -> list:
+    """Lüğət mövzuları — hər biri ayrıca (bir cavab bir neçə mövzuda ola bilər), ən böyüyü birinci.
+
+    Sahib 2026-12-05: acgöz örtük ən geniş mövzuya (məs. «dərslər», 70 %) bütün cavabları verib konkret
+    şikayətləri (yeməkxana, siqaret, qayıb …) gizlədirdi. İndi hər konkret mövzu öz payı ilə görünür;
+    cavabların ``GENERAL_SHARE``-dən çoxunda keçən mövzu heç nə demədiyi üçün buraxılır.
+    """
+    ceiling = GENERAL_SHARE * max(content, 1)
+    themes = [
+        {"keys": {key}, "members": set(members)}
+        for key, members in _index(docs, "anchors").items()
+        if key.startswith("c:") and support <= len(members) <= ceiling
+    ]
+    themes.sort(key=lambda theme: (-len(theme["members"]), sorted(theme["keys"])))
+    merged: list = []
+    for theme in themes:
+        # Demək olar ki, həmişə birgə keçən iki mövzu («korpusun qarşısında siqaret») bir sətirdir.
+        twin = next((kept for kept in merged if _jaccard(kept["members"], theme["members"]) >= TWIN_RATIO), None)
+        if twin:
+            twin["keys"] |= theme["keys"]
+            twin["members"] |= theme["members"]
+        else:
+            merged.append(theme)
+    return merged[:MAX_THEMES]
+
+
+def _jaccard(left, right) -> float:
+    return len(left & right) / len(left | right) if left or right else 0.0
+
+
+def cluster(docs, *, support, skip=frozenset(), content=None, limit=MAX_THEMES) -> list:
+    """Lüğətdən kənar sözlər üzrə acgöz örtük — ``[{"keys": set, "members": set}]``, ən böyüyü birinci.
+
+    ``skip`` — artıq lüğət mövzusuna düşmüş cavablar (onlar yenidən sayılmır); ``content`` verilibsə,
+    cavabların ``GENERAL_SHARE``-dən çoxunda keçən söz lövbər ola bilməz.
+    """
+    anchors = {key: members for key, members in _index(docs, "anchors").items() if not key.startswith("c:")}
+    ceiling = GENERAL_SHARE * content if content else float("inf")
+    candidates = {key: members for key, members in anchors.items() if support <= len(members) <= ceiling}
+    uncovered = {position for position, doc in enumerate(docs) if doc.anchors and position not in skip}
     min_gain = max(2, math.ceil(support / 2))
     themes = []
-    while candidates and len(themes) < MAX_THEMES:
+    while candidates and len(themes) < limit:
         best = min(candidates, key=lambda key: (-len(candidates[key] & uncovered), -len(candidates[key]), key))
         if len(candidates[best] & uncovered) < min_gain:
             break
         members = set(candidates.pop(best))
         keys = {best}
         for key in sorted(anchors):
-            if key in keys or key.startswith("c:") or len(anchors[key]) < 2 or len(anchors[key]) > len(members):
+            if key in keys or len(anchors[key]) < 2 or len(anchors[key]) > len(members):
                 continue
             if len(anchors[key] & members) >= ABSORB_RATIO * len(anchors[key]):
                 keys.add(key)
@@ -373,7 +415,11 @@ def text_insights(texts, *, k=1, anonymous=False, baseline_texts=None, salt="") 
 
     anchor_df = {key: len(members) for key, members in _index(docs, "anchors").items()}
     themes, hidden_themes, covered, shown_keys = [], 0, set(), set()
-    for theme in cluster(docs, support=support):
+    concepts = concept_themes(docs, support=support, content=content)
+    in_concepts = set().union(*(theme["members"] for theme in concepts)) if concepts else set()
+    free = cluster(docs, support=support, skip=in_concepts, content=content, limit=MAX_FREE_THEMES)
+    found = sorted(concepts + free, key=lambda theme: (-len(theme["members"]), sorted(theme["keys"])))
+    for theme in found[:MAX_THEMES]:
         keys, members = theme["keys"], theme["members"]
         count = len(members)
         cell = guard.cell(count, base_count(lambda doc, keys=keys: bool(doc.anchors & keys)))
@@ -394,10 +440,12 @@ def text_insights(texts, *, k=1, anonymous=False, baseline_texts=None, salt="") 
             short_label(key, surfaces) for key, n in sorted(cooc.items(), key=lambda i: (-i[1], i[0])) if n >= floor
         ]
         anchor = min(keys, key=lambda key: (not key.startswith("c:"), -anchor_df.get(key, 0), key))
+        concept_keys = sorted((key for key in keys if key.startswith("c:")), key=lambda key: (-anchor_df[key], key))
         themes.append(
             {
-                "label": label_of(anchor, surfaces),
-                "terms": [short_label(key, surfaces) for key in sorted(keys - {anchor})][:3] + chips[:3],
+                "label": " · ".join(label_of(key, surfaces) for key in concept_keys) or label_of(anchor, surfaces),
+                "terms": [short_label(key, surfaces) for key in sorted(keys - {anchor}) if not key.startswith("c:")][:3]
+                + chips[:3],
                 **cell,
                 "tone": dominant,
                 "tone_counts": {tone: tone_counts.get(tone, 0) for tone in TONES},

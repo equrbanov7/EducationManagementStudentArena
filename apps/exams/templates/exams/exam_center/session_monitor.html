@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="{% static 'exams/css/final_center/monitor.css' %}?v=20261018-pkgd2">
     <link rel="stylesheet" href="{% static 'exams/css/final_center/proctor_identity.css' %}?v=20261017-pkgd">
     <link rel="stylesheet" href="{% static 'exams/css/final_center/snapshot_pin.css' %}?v=20261026-pin">
-    <link rel="stylesheet" href="{% static 'exams/css/final_center/snapshot_time.css' %}?v=20261117-xtime">
+    <link rel="stylesheet" href="{% static 'exams/css/final_center/snapshot_time.css' %}?v=20261205-hall">
 {% endblock %}
 
 {% block content %}
@@ -61,6 +61,12 @@
           <i class="fas fa-door-open" aria-hidden="true"></i> {% trans "Girişi aç" %}
         </button>
       </form>
+      {% endif %}
+      {% if session.state == "entry_open" or session.state == "active" %}
+      {# Sahib 2026-12-05: oturumdakı bütün aktiv tələbələrə əlavə vaxt (dialoq _snapshot_modal.html-də). #}
+      <button type="button" class="fxc-btn fxc-btn-ghost" data-hall-time-open aria-haspopup="dialog">
+        <i class="fas fa-clock" aria-hidden="true"></i> {% trans "Zala əlavə vaxt" context "exams.time_extension" %}
+      </button>
       {% endif %}
       <button type="button" class="fxc-btn fxc-btn-success" id="fxc-start-btn" hidden>
         <i class="fas fa-play" aria-hidden="true"></i> {% trans "İmtahanı başlat" %}
@@ -255,6 +261,7 @@
     <script src="{% static 'exams/js/final_center/proctor_identity.js' %}?v=20261013-note" defer></script>
     <script src="{% static 'exams/js/final_center/snapshot_modal.js' %}?v=20261117-xtime" defer></script>
     <script src="{% static 'exams/js/final_center/snapshot_pin_actions.js' %}?v=20261026-pin" defer></script>
-    <script src="{% static 'exams/js/final_center/snapshot_time_actions.js' %}?v=20261117-xtime" defer></script>
+    <script src="{% static 'exams/js/final_center/snapshot_time_actions.js' %}?v=20261205-hall" defer></script>
+    <script src="{% static 'exams/js/final_center/hall_time_actions.js' %}?v=20261205-hall" defer></script>
     <script src="{% static 'exams/js/final_center/room_monitor.js' %}?v=20261117-xtime" defer></script>
 {% endblock %}
