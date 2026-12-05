@@ -71,6 +71,55 @@
     background: linear-gradient(180deg, var(--ems-warning-bg, #fffbeb) 0, var(--ems-bg, #fff) 120px);
 }
 
+/* Sahib 2026-12-05: bölmə defolt bağlı <details> — başlıq klik zonasıdır. */
+.svb-owner__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ems-sp-2, 6px) var(--ems-sp-4, 10px);
+    cursor: pointer;
+    list-style: none;
+}
+
+.svb-owner__summary::-webkit-details-marker {
+    display: none;
+}
+
+.svb-owner__summary::after {
+    content: "\f078";
+    font-family: "Font Awesome 6 Free", "Font Awesome 5 Free";
+    font-weight: 900;
+    color: var(--ems-neutral-500);
+    transition: transform 0.15s ease;
+}
+
+.svb-owner[open] > .svb-owner__summary::after {
+    transform: rotate(180deg);
+}
+
+.svb-owner__summary-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ems-neutral-800);
+    font-weight: 700;
+}
+
+.svb-owner__summary-hint {
+    flex: 1;
+    color: var(--ems-neutral-500);
+    font-size: 0.82rem;
+}
+
+.svb-owner[open] > .svb-owner__summary {
+    margin-bottom: var(--ems-sp-3, 8px);
+}
+
+.svb-owner[open] .svb-owner__summary-hint {
+    visibility: hidden;
+}
+
 .svb-owner__scroll {
     max-height: 560px;
     overflow: auto;

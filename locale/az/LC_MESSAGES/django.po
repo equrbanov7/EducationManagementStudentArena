@@ -127083,6 +127083,78 @@ msgctxt "exams.teacher.grading"
 msgid "Yoxlamanı bitir"
 msgstr "Yoxlamanı bitir"
 
+msgctxt "surveys.builder"
+msgid "Başqa heç kim — vəzifəsindən asılı olmayaraq — bu sorğunu (qurucuda, nəticələrdə, heç yerdə) görmür, yalnız aşağıda seçdikləriniz."
+msgstr "Başqa heç kim — vəzifəsindən asılı olmayaraq — bu sorğunu (qurucuda, nəticələrdə, heç yerdə) görmür, yalnız aşağıda seçdikləriniz."
+
+msgctxt "surveys.builder"
+msgid "Soldan şöbə seçəndə onun və alt bölmələrinin bütün əməkdaş və müəllimləri sağda işarəli görünür — kimisə çıxarmaq üçün işarəsini götürün. Başqa şəxsi əlavə etmək üçün sağda adını yazın. Seçilənlər sorğunu dəyişə bilməz — yalnız ümumi nəticəni (faizlər, anonimlik həddi ilə) və Excel / CSV ixracını görür — cavab verənlərin adları açılmır."
+msgstr "Soldan şöbə seçəndə onun və alt bölmələrinin bütün əməkdaş və müəllimləri sağda işarəli görünür — kimisə çıxarmaq üçün işarəsini götürün. Başqa şəxsi əlavə etmək üçün sağda adını yazın. Seçilənlər sorğunu dəyişə bilməz — yalnız ümumi nəticəni (faizlər, anonimlik həddi ilə) və Excel / CSV ixracını görür — cavab verənlərin adları açılmır."
+
+msgctxt "surveys.builder"
+msgid "Axtarmaq üçün ən az {n} hərf yazın — və ya soldan şöbə seçin"
+msgstr "Axtarmaq üçün ən az {n} hərf yazın — və ya soldan şöbə seçin"
+
+msgctxt "surveys.builder"
+msgid "Nəticə tapılmadı"
+msgstr "Nəticə tapılmadı"
+
+msgctxt "surveys.builder"
+msgid "Seçilmiş şöbə ilə daxildir — işarəni götürsəniz nəticəni görməyəcək"
+msgstr "Seçilmiş şöbə ilə daxildir — işarəni götürsəniz nəticəni görməyəcək"
+
+msgctxt "surveys.builder"
+msgid "Şöbə axtar"
+msgstr "Şöbə axtar"
+
+msgctxt "surveys.builder"
+msgid "Seçilib"
+msgstr "Seçilib"
+
+msgctxt "surveys.builder"
+msgid "Nəticəni görəcək şəxslər"
+msgstr "Nəticəni görəcək şəxslər"
+
+msgctxt "surveys.builder"
+msgid "Ad, soyad, ata adı və ya istifadəçi adı"
+msgstr "Ad, soyad, ata adı və ya istifadəçi adı"
+
+msgctxt "surveys.builder"
+msgid "Görəcək"
+msgstr "Görəcək"
+
+msgctxt "surveys.builder"
+msgid "+ yaradan və RİM"
+msgstr "+ yaradan və RİM"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Nəticələri həmişə sorğunu yaradan (%(name)s) və RİM görür; sorğunu da yalnız onlar dəyişə bilər."
+msgstr "Nəticələri həmişə sorğunu yaradan (%(name)s) və RİM görür; sorğunu da yalnız onlar dəyişə bilər."
+
+msgctxt "surveys.builder"
+msgid "Nəticələri həmişə sorğunu yaradan və RİM görür; sorğunu da yalnız onlar dəyişə bilər."
+msgstr "Nəticələri həmişə sorğunu yaradan və RİM görür; sorğunu da yalnız onlar dəyişə bilər."
+
+msgctxt "surveys.builder"
+msgid "Bu sorğunun nəticəsi sizə ayarlarda açılıb — yalnız baxa bilərsiniz."
+msgstr "Bu sorğunun nəticəsi sizə ayarlarda açılıb — yalnız baxa bilərsiniz."
+
+msgctxt "surveys.builder"
+msgid "Kim nə cavab verib — yalnız sizə görünür"
+msgstr "Kim nə cavab verib — yalnız sizə görünür"
+
+msgctxt "surveys.builder"
+msgid "Gizli bölmə: açmaq üçün klikləyin"
+msgstr "Gizli bölmə: açmaq üçün klikləyin"
+
+msgctxt "surveys.builder"
+msgid "Cavabların sahiblərini gizlət"
+msgstr "Cavabların sahiblərini gizlət"
+
+msgctxt "surveys.builder"
+msgid "Cavabların sahiblərini göstər"
+msgstr "Cavabların sahiblərini göstər"
 msgctxt "courses.area"
 msgid "İnformasiya texnologiyaları və proqramlaşdırma"
 msgstr "İnformasiya texnologiyaları və proqramlaşdırma"

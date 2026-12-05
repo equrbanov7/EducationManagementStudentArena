@@ -128037,6 +128037,78 @@ msgctxt "exams.teacher.grading"
 msgid "Yoxlamanı bitir"
 msgstr "Завершить проверку"
 
+msgctxt "surveys.builder"
+msgid "Başqa heç kim — vəzifəsindən asılı olmayaraq — bu sorğunu (qurucuda, nəticələrdə, heç yerdə) görmür, yalnız aşağıda seçdikləriniz."
+msgstr "Больше никто — независимо от должности — не видит этот опрос (в конструкторе, в результатах, нигде), только выбранные ниже."
+
+msgctxt "surveys.builder"
+msgid "Soldan şöbə seçəndə onun və alt bölmələrinin bütün əməkdaş və müəllimləri sağda işarəli görünür — kimisə çıxarmaq üçün işarəsini götürün. Başqa şəxsi əlavə etmək üçün sağda adını yazın. Seçilənlər sorğunu dəyişə bilməz — yalnız ümumi nəticəni (faizlər, anonimlik həddi ilə) və Excel / CSV ixracını görür — cavab verənlərin adları açılmır."
+msgstr "При выборе подразделения слева все его сотрудники и преподаватели (включая дочерние) отмечаются справа — снимите отметку, чтобы исключить человека. Чтобы добавить другого, введите имя справа. Выбранные не могут изменять опрос — видят только общий результат (проценты, с порогом анонимности) и выгрузку Excel / CSV — имена респондентов не раскрываются."
+
+msgctxt "surveys.builder"
+msgid "Axtarmaq üçün ən az {n} hərf yazın — və ya soldan şöbə seçin"
+msgstr "Введите не менее {n} букв для поиска — или выберите подразделение слева"
+
+msgctxt "surveys.builder"
+msgid "Nəticə tapılmadı"
+msgstr "Ничего не найдено"
+
+msgctxt "surveys.builder"
+msgid "Seçilmiş şöbə ilə daxildir — işarəni götürsəniz nəticəni görməyəcək"
+msgstr "Включён через выбранное подразделение — снимите отметку, и он не увидит результат"
+
+msgctxt "surveys.builder"
+msgid "Şöbə axtar"
+msgstr "Поиск подразделения"
+
+msgctxt "surveys.builder"
+msgid "Seçilib"
+msgstr "Выбрано"
+
+msgctxt "surveys.builder"
+msgid "Nəticəni görəcək şəxslər"
+msgstr "Кто увидит результаты"
+
+msgctxt "surveys.builder"
+msgid "Ad, soyad, ata adı və ya istifadəçi adı"
+msgstr "Имя, фамилия, отчество или логин"
+
+msgctxt "surveys.builder"
+msgid "Görəcək"
+msgstr "Увидят"
+
+msgctxt "surveys.builder"
+msgid "+ yaradan və RİM"
+msgstr "+ автор и РИМ"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Nəticələri həmişə sorğunu yaradan (%(name)s) və RİM görür; sorğunu da yalnız onlar dəyişə bilər."
+msgstr "Результаты всегда видят автор опроса (%(name)s) и РИМ; изменять опрос могут только они."
+
+msgctxt "surveys.builder"
+msgid "Nəticələri həmişə sorğunu yaradan və RİM görür; sorğunu da yalnız onlar dəyişə bilər."
+msgstr "Результаты всегда видят автор опроса и РИМ; изменять опрос могут только они."
+
+msgctxt "surveys.builder"
+msgid "Bu sorğunun nəticəsi sizə ayarlarda açılıb — yalnız baxa bilərsiniz."
+msgstr "Результаты этого опроса открыты вам в настройках — доступен только просмотр."
+
+msgctxt "surveys.builder"
+msgid "Kim nə cavab verib — yalnız sizə görünür"
+msgstr "Кто что ответил — видно только вам"
+
+msgctxt "surveys.builder"
+msgid "Gizli bölmə: açmaq üçün klikləyin"
+msgstr "Скрытый раздел: нажмите, чтобы открыть"
+
+msgctxt "surveys.builder"
+msgid "Cavabların sahiblərini gizlət"
+msgstr "Скрыть авторов ответов"
+
+msgctxt "surveys.builder"
+msgid "Cavabların sahiblərini göstər"
+msgstr "Показать авторов ответов"
 msgctxt "courses.area"
 msgid "İnformasiya texnologiyaları və proqramlaşdırma"
 msgstr "Информационные технологии и программирование"

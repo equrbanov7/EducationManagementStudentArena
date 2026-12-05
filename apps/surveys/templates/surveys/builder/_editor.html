@@ -15,6 +15,7 @@ Tab-lar adi linklərdir (tam səhifə); təhlükəli əməllər EMSConfirm ilə 
             <span class="svb-head__count">{% blocktrans trimmed with n=bp.question_count context "surveys.builder" %}Suallar: {{ n }}{% endblocktrans %}</span>
         </p>
     </div>
+    {% if bp.editable %}
     <div class="svb-head__actions">
         {% if bp.survey.status == "draft" %}
         <form method="post" action="{{ bp.action_url }}" data-svb-guard>
@@ -69,6 +70,10 @@ Tab-lar adi linklərdir (tam səhifə); təhlükəli əməllər EMSConfirm ilə 
         </form>
         {% endif %}
     </div>
+    {% else %}
+    {# Sahib 2026-12-05: ayarlarda seçilən baxıcı — yalnız nəticə, dəyişiklik yoxdur. #}
+    <p class="svb-head__readonly"><i class="fas fa-eye" aria-hidden="true"></i> {% trans "Bu sorğunun nəticəsi sizə ayarlarda açılıb — yalnız baxa bilərsiniz." context "surveys.builder" %}</p>
+    {% endif %}
 </header>
 
 <nav class="svb-tabs" aria-label="{% trans 'Redaktor bölmələri' context 'surveys.builder' %}">

@@ -2,6 +2,9 @@
 
 * ``surveys-builder`` (``survey.manage``): siyahı (filtr, kartlar, yeni sorğu forması) və
   ``?survey=<id>`` ilə redaktor — «Ayarlar», «Suallar», «Nəticələr» tab-ları (``&tab=``).
+  Sahib 2026-12-05: ümumi sorğu yalnız yaradana, RİM rəhbərinə və ayarlarda seçilənlərə görünür
+  (``survey_access.can_see_in_builder``); seçilən (icazəli) baxıcı yalnız «Nəticələr»i oxuyur —
+  ayar / sual / əməliyyat yoxdur (``can_manage_survey``). Qalan idarəçi sorğunu siyahıda belə görmür.
 * ``surveys-inbox`` (hər üzv): gözləyən / tamamlanmış / bağlı sorğular.
 
 İcazə FAIL-CLOSED yenidən yoxlanılır; GET-də yalnız özünü bərpa edən yazılar (sarğısız dəstlərin
@@ -35,14 +38,18 @@ from .audience import normalize_filter, unit_choices
 from .questions import allowed_kinds, is_locked
 from .survey_access import (
     can_edit_viewers,
+    can_manage_survey,
+    can_see_in_builder,
     is_full_viewer,
     is_granted_viewer,
+    is_rim,
     may_view_any,
     normalize_viewers,
     person_label,
+    viewable_surveys,
+    viewer_count,
     viewer_people,
     viewer_unit_choices,
-    viewers_summary,
 )
 from .survey_breakdown import breakdown_context, parse_filters
 from .survey_builder import GENERIC_SURVEY_KINDS, default_close_date
@@ -85,7 +92,7 @@ def _list_context(request, organization, status_filter) -> dict:
         queryset = queryset.exclude(status=SurveyStatus.ARCHIVED)
     elif status_filter != "all":
         queryset = queryset.filter(status=status_filter)
-    surveys = list(queryset.annotate(done=Count("participations")).order_by("-created_at")[:200])
+    surveys = _visible_surveys(request, queryset.annotate(done=Count("participations")).order_by("-created_at"))
     template_ids = [survey.template_id for survey in surveys if survey.is_teacher_evaluation]
     used = dict(
         SurveyCampaign.objects.filter(template_id__in=template_ids)
@@ -93,11 +100,14 @@ def _list_context(request, organization, status_filter) -> dict:
         .annotate(c=Count("id"))
         .values_list("template_id", "c")
     )
+    user = getattr(request, "user", None)
     rows = []
     for survey in surveys:
+        editable = can_manage_survey(survey, user, request=request)
         rows.append(
             {
                 "survey": survey,
+                "editable": editable,
                 "kind_label": _kind_label(survey.kind),
                 "status": survey.effective_status(today),
                 "audience_label": str(dict(Audience.choices).get(survey.audience, "")),
@@ -105,7 +115,7 @@ def _list_context(request, organization, status_filter) -> dict:
                 "done_label": count_bucket(survey.done) if survey.anonymous else survey.done,
                 "is_default": survey.is_teacher_evaluation and survey.template.is_default,
                 "campaigns": used.get(survey.template_id, 0),
-                "edit_url": _editor_url(survey),
+                "edit_url": _editor_url(survey) if editable else "",
                 "results_url": _editor_url(survey, "results"),
             }
         )
@@ -121,6 +131,23 @@ def _list_context(request, organization, status_filter) -> dict:
         "audiences": _choices(Audience),
         "create_url": reverse("surveys:builder_create"),
     }
+
+
+def _visible_surveys(request, queryset, limit=200) -> list:
+    """Sahib 2026-12-05: qurucu siyahısında yalnız görə bildiyiniz sorğular — müəllim qiymətləndirmə dəstləri
+    (idarəçinin işi) + ümumi sorğulardan yaratdığınız, RİM rəhbəri olaraq hamısı, ya da ayarlarda sizə
+    (şöbənizə) açılanlar. Seçilməmiş idarəçi sorğunun adını belə görmür."""
+    from django.db.models import Q
+
+    user = getattr(request, "user", None)
+    organization = getattr(request, "organization", None)
+    if not (is_rim(user, organization, request=request) or is_identity_owner(user, request)):
+        queryset = queryset.filter(
+            Q(kind=SurveyKind.TEACHER_EVALUATION) | Q(created_by_id=getattr(user, "pk", None)) | ~Q(results_viewers={})
+        )
+    surveys = list(queryset[: limit * 2])
+    visible = set(survey.pk for survey in viewable_surveys(surveys, user, request=request))
+    return [survey for survey in surveys if survey.is_teacher_evaluation or survey.pk in visible][:limit]
 
 
 def _list_url() -> str:
@@ -233,7 +260,7 @@ def _settings_context(request, survey) -> dict:
 
 
 def _viewers_context(request, survey) -> dict:
-    """Sahib 2026-12-05: «Nəticələri görə bilənlər» — yaradan / RİM rəhbəri redaktə edir, digərləri yalnız oxuyur."""
+    """Sahib 2026-12-05: «Nəticələri görə bilənlər» — ayarlar tab-ı yalnız yaradana / RİM rəhbərinə açılır."""
     viewers = normalize_viewers(survey.results_viewers)
     editable = can_edit_viewers(survey, getattr(request, "user", None), request=request)
     people = viewer_people(survey.organization_id, viewers["users"])
@@ -242,15 +269,15 @@ def _viewers_context(request, survey) -> dict:
         "editable": editable,
         "creator": person_label(creator) if creator is not None else "",
         "people": people,
+        "excluded": viewer_people(survey.organization_id, viewers["excluded"]),
         "selected_units": len(viewers["units"]),
+        "will_see": viewer_count(survey.organization_id, viewers),
     }
     if editable:
         data["units"] = [
             {**unit, "checked": unit["id"] in viewers["units"]} for unit in viewer_unit_choices(survey.organization)
         ]
         data["candidates_url"] = reverse("surveys:builder_viewer_candidates", args=[survey.pk])
-    else:
-        data["summary"] = viewers_summary(survey.organization_id, viewers)
     return data
 
 
@@ -265,6 +292,9 @@ def _results_context(request, survey, manage, section="surveys-builder") -> dict
     full = is_full_viewer(survey, user, request=request)
     if state in ("ready", "live") and not (full or is_granted_viewer(survey, user, request=request)):
         state = "denied"
+    if state == "denied":
+        # Sahib 2026-12-05: seçilməyən heç nə görmür — iştirak, gündəlik say, adlar da yox.
+        return {"teacher": False, "state": state, "participation": None}
     data = {"teacher": False, "state": state, "participation": participation(survey) if state != "draft" else None}
     if state != "draft":
         # Sahib 2026-12-03: iştirak ixtisas / kurs üzrə — qəbzdən, bütün respondentlər üçün.
@@ -303,14 +333,19 @@ def results_context(request, survey, manage, section="surveys-builder") -> dict:
 
 def _editor_context(request, organization, survey, tab, manage) -> dict:
     today = timezone.localdate()
+    # Sahib 2026-12-05: ayarlarda seçilən (icazəli) baxıcı yalnız «Nəticələr»i oxuyur.
+    editable = can_manage_survey(survey, getattr(request, "user", None), request=request)
+    tabs = TABS if editable else ("results",)
+    tab = tab if tab in tabs else tabs[0]
     context = {
         "mode": "editor",
         "survey": survey,
         "tab": tab,
         "manage": manage,
+        "editable": editable,
         "status": survey.effective_status(today),
         "kind_label": _kind_label(survey.kind),
-        "tabs": [{"value": value, "url": _editor_url(survey, value), "active": value == tab} for value in TABS],
+        "tabs": [{"value": value, "url": _editor_url(survey, value), "active": value == tab} for value in tabs],
         "list_url": _list_url(),
         "action_url": reverse("surveys:builder_action", args=[survey.pk]),
         "next_url": _editor_url(survey, tab),
@@ -341,11 +376,13 @@ def builder_panel(context) -> dict:
         try:
             survey = (
                 Survey.objects.filter(organization=organization, pk=uuid.UUID(raw))
-                .select_related("template", "organization", "created_by")
+                .select_related("template", "organization", "created_by__profile")
                 .first()
             )
         except (TypeError, ValueError):
             survey = None
+        if survey is not None and not can_see_in_builder(survey, user, request=request):
+            survey = None  # seçilməyən idarəçi — sorğu yoxmuş kimi siyahıya düşür
         if survey is not None:
             tab = request.GET.get("tab") if request.GET.get("tab") in TABS else "settings"
             return {"has_access": True, **_editor_context(request, organization, survey, tab, manage)}

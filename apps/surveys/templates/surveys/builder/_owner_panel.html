@@ -1,17 +1,20 @@
 {% load i18n %}
 {% comment %}Sahib 2026-12-03: YALNIZ sahib hesabına render olunur (``survey_identity.owner_panel`` FAIL-CLOSED) —
 başqalarında bu blok, keçid və parametr heç yaranmır. İştirakçı adları + «Gizlilik keçidi»: açıq olanda hər cavabın sahibi.
-Keçid tam səhifə GET-dir (`?sv_reveal=1`).{% endcomment %}
-<section class="svb-card svb-owner" id="svb-owner" aria-labelledby="svb-owner-title" data-svb-owner>
+Keçid tam səhifə GET-dir (`?sv_reveal=1`).
+Sahib 2026-12-05: bütün bölmə DEFOLT BAĞLIDIR (`<details>` — yalnız açar qoşulanda açıq gəlir) və adı ilk oxunuşda
+başa düşülür: «Kim nə cavab verib — yalnız sizə görünür». Açar: «Cavabların sahiblərini göstər / gizlət».{% endcomment %}
+<details class="svb-card svb-owner" id="svb-owner"{% if own.reveal %} open{% endif %} data-svb-owner>
+    <summary class="svb-owner__summary">
+        <span class="svb-owner__summary-title"><i class="fas fa-user-lock" aria-hidden="true"></i> {% trans "Kim nə cavab verib — yalnız sizə görünür" context "surveys.builder" %}</span>
+        <span class="svb-owner__summary-hint">{% trans "Gizli bölmə: açmaq üçün klikləyin" context "surveys.builder" %}</span>
+    </summary>
     <header class="svb-owner__head">
-        <div>
-            <h3 id="svb-owner-title" class="svb-card__title"><i class="fas fa-user-lock" aria-hidden="true"></i> {% trans "Şəxsi görünüş — yalnız siz" context "surveys.builder" %}</h3>
-            <p class="svc-note">{% trans "Bu bölmə yalnız sizin hesabınızda görünür. Digər istifadəçilər sorğunu anonim görür və bu bölmənin varlığından xəbərsizdir." context "surveys.builder" %}</p>
-        </div>
+        <p class="svc-note">{% trans "Bu bölmə yalnız sizin hesabınızda görünür. Digər istifadəçilər sorğunu anonim görür və bu bölmənin varlığından xəbərsizdir." context "surveys.builder" %}</p>
         {% if own.can_reveal %}
         <a class="svb-switch{% if own.reveal %} is-on{% endif %}" href="{{ own.toggle_url }}" role="switch" aria-checked="{% if own.reveal %}true{% else %}false{% endif %}" data-force-navigation="true">
             <span class="svb-switch__track" aria-hidden="true"><span class="svb-switch__thumb"></span></span>
-            <span class="svb-switch__label"><i class="fas {% if own.reveal %}fa-eye{% else %}fa-eye-slash{% endif %}" aria-hidden="true"></i> {% trans "Gizlilik keçidi" context "surveys.builder" %}</span>
+            <span class="svb-switch__label"><i class="fas {% if own.reveal %}fa-eye{% else %}fa-eye-slash{% endif %}" aria-hidden="true"></i> {% if own.reveal %}{% trans "Cavabların sahiblərini gizlət" context "surveys.builder" %}{% else %}{% trans "Cavabların sahiblərini göstər" context "surveys.builder" %}{% endif %}</span>
         </a>
         {% else %}
         <p class="svc-note svb-owner__hint"><i class="fas fa-circle-info" aria-hidden="true"></i> {% trans "Bu sorğuda «Məxfi açar» qoşulmayıb — cavabların sahibi saxlanılmayıb, yalnız iştirakçı siyahısı görünür." context "surveys.builder" %}</p>
@@ -48,7 +51,7 @@ Keçid tam səhifə GET-dir (`?sv_reveal=1`).{% endcomment %}
     {% endwith %}
     {% endif %}
 
-    <details class="svb-bd__details"{% if not own.reveal %} open{% endif %} data-svb-participants>
+    <details class="svb-bd__details" data-svb-participants>
         <summary class="svb-bd__summary">{% blocktrans trimmed with n=own.count context "surveys.builder" %}Sorğunu dolduranlar ({{ n }}){% endblocktrans %}</summary>
         {% if own.participants %}
         <div class="svb-tablewrap svb-owner__scroll">
@@ -81,4 +84,4 @@ Keçid tam səhifə GET-dir (`?sv_reveal=1`).{% endcomment %}
         </div>
         {% else %}<p class="svc-note">{% trans "Hələ dolduran yoxdur." context "surveys.builder" %}</p>{% endif %}
     </details>
-</section>
+</details>

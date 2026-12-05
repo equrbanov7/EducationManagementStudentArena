@@ -152,56 +152,67 @@ radio kartlarıdır (native select yoxdur); vahid/proqram siyahıları axtarış
     {% endif %}
 
     {% with vw=st.viewers %}{% if vw %}
-    {% comment %}Sahib 2026-12-05: «Nəticələri görə bilənlər». Yaradan + RİM rəhbəri həmişə görür; əlavə vahid (alt
-    bölmələri ilə, yalnız əməkdaş / müəllim üzvlər) və şəxs buradan seçilir. Redaktəni yalnız yaradan / RİM rəhbəri
-    görür (``survey_access.can_edit_viewers``); digər idarəçiyə yalnız-oxu siyahı. Şəxs seçicisi server-backed
-    ``EMSSearchableSelect``-dir; seçim gizli ``viewer_users`` sahələrinə yazılır (JS olmasa mövcud siyahı qalır).{% endcomment %}
+    {% comment %}Sahib 2026-12-05: «Nəticələri görə bilənlər» — imtahan yaradarkən «Giriş» seçicisinin EYNİ məntiqi:
+    solda şöbələr (axtarış, checkbox, «Seçilib: N»; seçilənlər yuxarıda), sağda nəticəni görəcək şəxslər — seçilmiş
+    şöbələrin əməkdaş / müəllimləri yaşıl, işarəli gəlir (işarəni götürmək = istisna, qırmızı), ad yazıb başqa şəxs də
+    əlavə olunur. Etiket «Soyad Ad Ata adı · istifadəçi adı». Yaradan + RİM (rəhbər və əməkdaş) həmişə görür və dəyişir; seçilməyən heç kim
+    sorğunu heç yerdə görmür (``survey_access``). JS: builder_viewers.js — gizli ``viewer_users`` / ``viewer_excluded``
+    sahələrini yazır (JS olmasa server-render olunmuş siyahı qalır). Bu blok yalnız yaradana / RİM-ə çıxır.{% endcomment %}
     <fieldset class="svb-card svb-viewers" data-svb-viewers>
         <legend class="svb-card__title">{% trans "Nəticələri görə bilənlər" context "surveys.builder" %}</legend>
         <p class="svc-note">
-            {% if vw.creator %}{% blocktrans trimmed with name=vw.creator context "surveys.builder" %}Nəticələri həmişə sorğunu yaradan ({{ name }}) və RİM rəhbəri görür.{% endblocktrans %}{% else %}{% trans "Nəticələri həmişə sorğunu yaradan və RİM rəhbəri görür." context "surveys.builder" %}{% endif %}
-            {% trans "Başqa heç kim — vəzifəsindən asılı olmayaraq — bu sorğunun nəticəsini görmür, yalnız aşağıda seçdikləriniz." context "surveys.builder" %}
+            {% if vw.creator %}{% blocktrans trimmed with name=vw.creator context "surveys.builder" %}Nəticələri həmişə sorğunu yaradan ({{ name }}) və RİM görür; sorğunu da yalnız onlar dəyişə bilər.{% endblocktrans %}{% else %}{% trans "Nəticələri həmişə sorğunu yaradan və RİM görür; sorğunu da yalnız onlar dəyişə bilər." context "surveys.builder" %}{% endif %}
+            {% trans "Başqa heç kim — vəzifəsindən asılı olmayaraq — bu sorğunu (qurucuda, nəticələrdə, heç yerdə) görmür, yalnız aşağıda seçdikləriniz." context "surveys.builder" %}
         </p>
-        <p class="svc-note">{% trans "Şöbə (vahid) seçiləndə onun və alt bölmələrinin bütün əməkdaş və müəllimləri görür (tələbələr yox). Əlavə olunanlar yalnız ümumi nəticəni (faizlər, anonimlik həddi ilə) və Excel / CSV ixracını görür — cavab verənlərin adları açılmır." context "surveys.builder" %}</p>
+        <p class="svc-note">{% trans "Soldan şöbə seçəndə onun və alt bölmələrinin bütün əməkdaş və müəllimləri sağda işarəli görünür — kimisə çıxarmaq üçün işarəsini götürün. Başqa şəxsi əlavə etmək üçün sağda adını yazın. Seçilənlər sorğunu dəyişə bilməz — yalnız ümumi nəticəni (faizlər, anonimlik həddi ilə) və Excel / CSV ixracını görür — cavab verənlərin adları açılmır." context "surveys.builder" %}</p>
         {% if vw.editable %}
         <input type="hidden" name="viewers_form" value="1">
-        <div class="svb-pickers">
-            <div class="svb-picker">
-                <label class="svb-picker__label" for="svb-viewer-units-q">{% trans "Şöbələr və struktur vahidləri" context "surveys.builder" %}</label>
-                <input id="svb-viewer-units-q" class="svc-input svb-picker__search" type="search" data-svb-filter="svb-viewer-units" placeholder="{% trans 'Axtar…' context 'surveys.builder' %}" autocomplete="off">
-                <ul id="svb-viewer-units" class="svb-picker__list">
-                    {% for unit in vw.units %}
-                    <li class="svb-picker__item svb-picker__item--l{{ unit.level|default:0 }}" data-svb-label="{{ unit.label|lower }}">
-                        <label class="svc-check"><input type="checkbox" name="viewer_units" value="{{ unit.id }}"{% if unit.checked %} checked{% endif %}> <span>{{ unit.label }}</span></label>
-                    </li>
-                    {% empty %}<li class="svc-note">{% trans "Struktur vahidi yoxdur." context "surveys.builder" %}</li>{% endfor %}
-                </ul>
-            </div>
-            <div class="svb-picker">
-                <label class="svb-picker__label" for="svb-viewer-search">{% trans "Şəxslər" context "surveys.builder" %}</label>
-                <div class="svbv-ms" data-svb-viewer-picker
-                     data-url="{{ vw.candidates_url }}"
-                     data-empty="{% trans 'Uyğun əməkdaş və ya müəllim tapılmadı.' context 'surveys.builder' %}"
-                     data-remove-label="{% trans '%s — siyahıdan çıxar' context 'surveys.builder' %}">
-                    <div class="ems-ss__chips svbv-ms__chips">
-                        <input type="text" id="svb-viewer-search" class="ems-ss__search svbv-ms__search"
-                               placeholder="{% trans 'Ad, soyad və ya istifadəçi adı ilə axtar' context 'surveys.builder' %}"
-                               autocomplete="off">
-                    </div>
-                    <div class="ems-ss__menu svbv-ms__menu"></div>
+        <div class="svbv" data-svbv
+             data-url="{{ vw.candidates_url }}"
+             data-min-query="{% trans 'Axtarmaq üçün ən az {n} hərf yazın — və ya soldan şöbə seçin' context 'surveys.builder' %}"
+             data-nothing="{% trans 'Nəticə tapılmadı' context 'surveys.builder' %}"
+             data-member-title="{% trans 'Seçilmiş şöbə ilə daxildir — işarəni götürsəniz nəticəni görməyəcək' context 'surveys.builder' %}">
+            <div class="svbv-col">
+                <label class="svbv-col__label" for="svbv-units-q">{% trans "Şöbələr və struktur vahidləri" context "surveys.builder" %}</label>
+                <div class="svbv-search">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input id="svbv-units-q" class="svbv-search__input" type="text" data-svb-filter="svbv-units" placeholder="{% trans 'Şöbə axtar' context 'surveys.builder' %}" autocomplete="off">
                 </div>
-                <div hidden data-svb-viewer-inputs>
+                <div id="svbv-units" class="svbv-list" data-svbv-units>
+                    <div class="svbv-list__selected" data-svbv-units-selected></div>
+                    <div class="svbv-list__rest" data-svbv-units-rest>
+                        {% for unit in vw.units %}
+                        <label class="svbv-item svbv-item--l{{ unit.level|default:0 }}" data-svb-label="{{ unit.label|lower }}" data-order="{{ forloop.counter0 }}">
+                            <input type="checkbox" class="svbv-item__check" name="viewer_units" value="{{ unit.id }}"{% if unit.checked %} checked{% endif %}>
+                            <span class="svbv-item__text">{{ unit.label }}</span>
+                        </label>
+                        {% empty %}<p class="svbv-empty">{% trans "Struktur vahidi yoxdur." context "surveys.builder" %}</p>{% endfor %}
+                    </div>
+                </div>
+                <div class="svbv-counter">{% trans "Seçilib" context "surveys.builder" %}: <b data-svbv-units-count>{{ vw.selected_units }}</b></div>
+            </div>
+            <div class="svbv-col">
+                <label class="svbv-col__label" for="svbv-people-q">{% trans "Nəticəni görəcək şəxslər" context "surveys.builder" %}</label>
+                <div class="svbv-search">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input id="svbv-people-q" class="svbv-search__input" type="text" data-svbv-people-q placeholder="{% trans 'Ad, soyad, ata adı və ya istifadəçi adı' context 'surveys.builder' %}" autocomplete="off">
+                </div>
+                <div class="svbv-list" data-svbv-people>
+                    <div class="svbv-list__selected" data-svbv-people-selected></div>
+                    <div class="svbv-list__rest" data-svbv-people-rest></div>
+                </div>
+                <div class="svbv-counter">
+                    {% trans "Görəcək" context "surveys.builder" %}: <b data-svbv-will-see>{{ vw.will_see }}</b>
+                    <span class="svbv-counter__plus">{% trans "+ yaradan və RİM" context "surveys.builder" %}</span>
+                </div>
+                <div hidden data-svbv-users>
                     {% for person in vw.people %}<input type="hidden" name="viewer_users" value="{{ person.id }}" data-text="{{ person.text }}">{% endfor %}
                 </div>
-                <p class="svc-note">{% trans "Yalnız aktiv əməkdaş və müəllim hesabları seçilə bilər." context "surveys.builder" %}</p>
+                <div hidden data-svbv-excluded>
+                    {% for person in vw.excluded %}<input type="hidden" name="viewer_excluded" value="{{ person.id }}" data-text="{{ person.text }}">{% endfor %}
+                </div>
             </div>
         </div>
-        {% else %}
-        <dl class="svc-stats svb-viewers__summary">
-            <div><dt>{% trans "Şöbələr" context "surveys.builder" %}</dt><dd>{% for name in vw.summary.units %}{{ name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd></div>
-            <div><dt>{% trans "Şəxslər" context "surveys.builder" %}</dt><dd>{% for name in vw.summary.users %}{{ name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd></div>
-        </dl>
-        <p class="svc-note">{% trans "Bu siyahını yalnız sorğunu yaradan və RİM rəhbəri dəyişə bilər." context "surveys.builder" %}</p>
         {% endif %}
     </fieldset>
     {% endif %}{% endwith %}

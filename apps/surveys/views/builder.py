@@ -4,7 +4,8 @@ Bölmənin özü kabinetdə render olunur (``?section=surveys-builder`` → ``su
 bu uclar əməli icra edib eyni host-dakı ``next``-ə qayıdır. Sual redaktoru XHR ilə çağırılır və
 ``{"ok", "message", "html"}`` qaytarır (siyahı serverdə yenidən render olunur — JS yalnız
 dəyişdirir); JS-siz forma POST-u da işləyir (yönləndirmə + mesaj). İcazə hər ucda FAIL-CLOSED
-yenidən yoxlanılır; view-as READONLY yazıları middleware bloklayır.
+yenidən yoxlanılır; view-as READONLY yazıları middleware bloklayır. Sahib 2026-12-05: ümumi sorğunu
+yalnız tam baxıcı (yaradan / RİM rəhbəri) dəyişir — digər ``survey.manage`` daşıyıcısına sorğu YOXDUR (404).
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ from ..models import Survey, SurveyPage, SurveyQuestion
 from ..services import questions as editor
 from ..services import survey_builder as builder
 from ..services.access import can_manage_campaigns
-from ..services.survey_access import can_edit_viewers, viewer_candidates
+from ..services.survey_access import can_edit_viewers, can_manage_survey, viewer_candidates, viewer_count
 from ..services.survey_seal import is_identity_owner
 
 _CTX = "surveys.builder"
@@ -64,13 +65,14 @@ def _guard(request):
     return organization
 
 
-def _survey(organization, survey_id) -> Survey:
+def _survey(organization, survey_id, request) -> Survey:
+    """Dəyişə bildiyiniz sorğu — başqasının ümumi sorğusu (siz seçilməmisinizsə və ya yalnız baxıcısınızsa) 404."""
     try:
         pk = uuid.UUID(str(survey_id))
     except (TypeError, ValueError, AttributeError) as exc:
         raise Http404 from exc
     survey = Survey.objects.filter(organization=organization, pk=pk).select_related("template", "organization").first()
-    if survey is None:
+    if survey is None or not can_manage_survey(survey, request.user, request=request):
         raise Http404
     return survey
 
@@ -119,7 +121,11 @@ def settings_values(post, survey, *, identity_owner=False, viewers_editor=False)
     if viewers_editor and post.get("viewers_form") == "1":
         # Sahib 2026-12-05: «Nəticələri görə bilənlər» — yalnız yaradan / RİM rəhbəri dəyişir (view yoxlayır);
         # işarə sahəsi olmayan köhnə forma siyahını SİLMİR.
-        values["results_viewers"] = {"units": post.getlist("viewer_units"), "users": post.getlist("viewer_users")}
+        values["results_viewers"] = {
+            "units": post.getlist("viewer_units"),
+            "users": post.getlist("viewer_users"),
+            "excluded": post.getlist("viewer_excluded"),
+        }
     draft = survey.status == SurveyStatus.DRAFT
     if draft:
         values.update(
@@ -152,7 +158,7 @@ def update(request, survey_id):
     organization = _guard(request)
     if organization is None:
         return _forbidden()
-    survey = _survey(organization, survey_id)
+    survey = _survey(organization, survey_id, request)
     try:
         owner = is_identity_owner(request.user, request)
         values = settings_values(
@@ -183,7 +189,7 @@ def action(request, survey_id):
     organization = _guard(request)
     if organization is None:
         return _forbidden()
-    survey = _survey(organization, survey_id)
+    survey = _survey(organization, survey_id, request)
     name = (request.POST.get("action") or "").strip()
     target = _next(request, editor_url(survey))
     try:
@@ -276,7 +282,7 @@ def questions(request, survey_id):
                 {"ok": False, "message": pgettext(_CTX, "Bu əməliyyat üçün icazəniz yoxdur.")}, status=403
             )
         return _forbidden()
-    survey = _survey(organization, survey_id)
+    survey = _survey(organization, survey_id, request)
     op = (request.POST.get("op") or "").strip()
     try:
         message, ok, status = _run_op(request, survey, op), True, 200
@@ -293,20 +299,37 @@ def questions(request, survey_id):
     return JsonResponse({"ok": ok, "message": message, "html": html}, status=status)
 
 
+def _id_list(raw, cap=2000) -> list:
+    return [part for part in str(raw or "").split(",") if part.strip()][:cap]
+
+
 @never_cache
 @login_required
 @require_GET
 def viewer_candidates_view(request, survey_id):
-    """«Nəticələri görə bilənlər» şəxs seçicisi — ``?q=`` / ``?offset=`` / ``?limit=`` → ``{"results", "has_more"}``.
+    """«Nəticələri görə bilənlər» sağ siyahısı — imtahan seçicisinin məntiqi.
 
-    Yalnız siyahını dəyişə bilənə (yaradan / RİM rəhbəri, ``survey.manage`` ilə); əks halda 403.
+    ``?q=&offset=&limit=&units=<uuid,…>`` → ``{"results": [{"id","text","unit","member"}], "has_more", "min_query"}``
+    (seçilmiş vahidlərin üzvləri ``member`` ilə əvvəldə); ``?count=1&units=&users=&excluded=`` →
+    ``{"will_see": n}``. Yalnız siyahını dəyişə bilənə (yaradan / RİM rəhbəri); əks halda 403.
     """
     organization = _guard(request)
     if organization is None:
         return JsonResponse({"results": [], "has_more": False}, status=403)
-    survey = _survey(organization, survey_id)
+    try:
+        survey = _survey(organization, survey_id, request)
+    except Http404:
+        return JsonResponse({"results": [], "has_more": False}, status=404)
     if not can_edit_viewers(survey, request.user, request=request):
         return JsonResponse({"results": [], "has_more": False}, status=403)
+    units = _id_list(request.GET.get("units"), 200)
+    if request.GET.get("count") == "1":
+        raw = {
+            "units": units,
+            "users": _id_list(request.GET.get("users")),
+            "excluded": _id_list(request.GET.get("excluded")),
+        }
+        return JsonResponse({"will_see": viewer_count(organization.pk, raw)})
     try:
         offset = max(0, int(request.GET.get("offset", 0)))
     except (TypeError, ValueError):
@@ -315,5 +338,10 @@ def viewer_candidates_view(request, survey_id):
         limit = max(1, min(int(request.GET.get("limit", 10)), 30))
     except (TypeError, ValueError):
         limit = 10
-    rows, has_more = viewer_candidates(organization.pk, str(request.GET.get("q", ""))[:100], offset=offset, limit=limit)
-    return JsonResponse({"results": rows, "has_more": has_more})
+    from ..services.survey_access import normalize_viewers
+
+    unit_ids = normalize_viewers({"units": units})["units"]
+    data = viewer_candidates(
+        organization.pk, str(request.GET.get("q", ""))[:100], offset=offset, limit=limit, unit_ids=unit_ids
+    )
+    return JsonResponse(data)

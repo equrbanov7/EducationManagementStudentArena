@@ -4,7 +4,7 @@ Rollar (hər biri ekran, siyahı, CSV / XLSX ixracı üzrə):
 
 * yaradan (``created_by``, keyfiyyət rəhbəri) — tam nəticə, şəxsli sorğuda respondentlər, siyahını dəyişir;
 * RİM rəhbəri (``ikt_rehber``) — eyni;
-* başqa idarəçi (``survey.manage``) — qurucuda yalnız iştirak («denied»), siyahını dəyişə bilmir;
+* başqa idarəçi (``survey.manage``) — sorğunu HEÇ YERDƏ görmür (qurucu siyahısı, redaktor, əməliyyatlar 404);
 * icazə verilmiş vahidin üzvü (kafedra müdiri / müəllim, alt vahid daxil) və seçilmiş şəxs — yalnız aqreqat;
 * icazəsiz (rektor ``*``, dekan — seçilmiş vahidin YUXARISI, keyfiyyət əməkdaşı, başqa kafedra müəllimi,
   tələbə) — heç nə, ixrac 403;
@@ -142,7 +142,7 @@ class SurveyResultsViewersTest(TestCase):
         }
         with bypass_rls():
             cleaned = clean_viewers(w["org"].pk, raw)
-        self.assertEqual(cleaned, {"units": [str(w["chair_a"].pk)], "users": [w["teacher_a"].pk]})
+        self.assertEqual(cleaned, {"units": [str(w["chair_a"].pk)], "users": [w["teacher_a"].pk], "excluded": []})
 
     # ── qurucu tab-ı ─────────────────────────────────────────────────────
 
@@ -154,9 +154,10 @@ class SurveyResultsViewersTest(TestCase):
                 self.assertContains(page, RESPONDENTS)
                 self.assertNotContains(page, DENIED)
 
-    def test_other_manager_sees_participation_only(self):
+    def test_other_manager_sees_nothing(self):
         page = self._tab(self.other_manager)
-        self.assertContains(page, DENIED)
+        self.assertNotContains(page, TITLE)
+        self.assertNotContains(page, DENIED)
         self.assertNotContains(page, BARS)
         self.assertNotContains(page, RESPONDENTS)
         csv, xlsx = self._exports(self.other_manager)
@@ -166,24 +167,24 @@ class SurveyResultsViewersTest(TestCase):
     def test_settings_viewers_block_editable_only_for_creator(self):
         mine = self._tab(self.creator, "settings")
         self.assertContains(mine, 'name="viewers_form"')
-        self.assertContains(mine, "data-svb-viewer-picker")
+        self.assertContains(mine, "data-svbv-people")
         self.assertContains(mine, 'name="viewer_users" value="%s"' % self.w["teacher_d"].pk)
         theirs = self._tab(self.other_manager, "settings")
-        self.assertContains(theirs, "data-svb-viewers")
+        self.assertNotContains(theirs, "data-svb-viewers")
         self.assertNotContains(theirs, 'name="viewers_form"')
-        self.assertContains(theirs, "Kafedra A")
 
     def test_other_manager_cannot_change_viewers(self):
         url = reverse("surveys:builder_update", args=[self.survey.pk])
-        client_for(self.w["org"], self.other_manager).post(
+        response = client_for(self.w["org"], self.other_manager).post(
             url,
             {"title": TITLE, "viewers_form": "1", "viewer_users": [self.other_manager.pk], "closes_on": ""},
         )
+        self.assertEqual(response.status_code, 404)
         with bypass_rls():
             self.survey.refresh_from_db()
         self.assertNotIn(self.other_manager.pk, self.survey.results_viewers.get("users", []))
         candidates = reverse("surveys:builder_viewer_candidates", args=[self.survey.pk])
-        self.assertEqual(self._get(self.other_manager, candidates).status_code, 403)
+        self.assertEqual(self._get(self.other_manager, candidates).status_code, 404)
 
     def test_creator_changes_viewers_with_audit(self):
         w = self.w
@@ -204,7 +205,8 @@ class SurveyResultsViewersTest(TestCase):
         with bypass_rls():
             self.running.refresh_from_db()
             self.assertEqual(
-                self.running.results_viewers, {"units": [str(w["chair_b"].pk)], "users": [w["teacher_e"].pk]}
+                self.running.results_viewers,
+                {"units": [str(w["chair_b"].pk)], "users": [w["teacher_e"].pk], "excluded": []},
             )
             log = AuditLog.objects.filter(resource_type="surveys.survey", resource_id=str(self.running.pk)).latest(
                 "created_at"
@@ -226,8 +228,11 @@ class SurveyResultsViewersTest(TestCase):
         data = self._get(self.creator, url + "?q=svview_te").json()
         ids = {row["id"] for row in data["results"]}
         self.assertIn(str(self.w["teacher_e"].pk), ids)
-        everyone = self._get(self.creator, url + "?limit=30").json()
+        everyone = self._get(self.creator, url + "?q=svview&limit=30").json()
         self.assertNotIn(str(self.w["students"][0].pk), {row["id"] for row in everyone["results"]})
+        empty = self._get(self.creator, url).json()
+        self.assertEqual(empty["results"], [])
+        self.assertEqual(empty["min_query"], 2)
 
     # ── «Sorğu nəticələri» bölməsi və ixrac ────────────────────────────────
 

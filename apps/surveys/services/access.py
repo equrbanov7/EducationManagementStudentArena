@@ -34,7 +34,7 @@ def can_view_results(user, organization, request=None) -> bool:
 
 
 def can_view_live_results(user, organization, request=None) -> bool:
-    """Bitməmiş (davam edən) sorğunun nəticəsini görən — YALNIZ RİM rəhbəri və superadmin
+    """Bitməmiş (davam edən) sorğunun nəticəsini görən — YALNIZ RİM (rəhbər və 2026-12-05-dən əməkdaş) və superadmin
     (sahib 2026-12-02: «digərləri üçün bloklansa da … RİM rəhbəri görə bilsin»).
 
     ``*`` icazəsi bəs deyil (rektor da ``*`` daşıyır) — rol açarı ``ikt_rehber`` yoxlanır
@@ -44,7 +44,11 @@ def can_view_live_results(user, organization, request=None) -> bool:
         return False
     if is_superadmin_user(user) or getattr(user, "is_superuser", False):
         return True
-    return bool(getattr(user, "is_ikt_rehber", False))
+    if getattr(user, "is_ikt_rehber", False):
+        return True
+    # Sahib 2026-12-05: «RİM də bütün sorğuların nəticələrini, hər şeyini görə bilsin» — RİM əməkdaşı da.
+    has_role = getattr(user, "has_role", None)
+    return bool(callable(has_role) and has_role("rim_staff"))
 
 
 def can_manage_campaigns(user, organization, request=None) -> bool:
