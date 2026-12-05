@@ -129662,3 +129662,39 @@ msgstr "öffnet in neuem Tab"
 msgctxt "accounts.rim.modal"
 msgid "Tələbə reyestrində aç"
 msgstr "Im Studierendenregister öffnen"
+
+msgctxt "courses.create_page"
+msgid "Kursu fənlə əlaqələndirin və ya «Fənnə aid deyil» seçib əlaqəni silin. Kursun üzvləri dəyişmir — qrupları «Üzvlər» bölməsindən idarə edin."
+msgstr "Verknüpfen Sie den Kurs mit einem Fach oder wählen Sie „Keinem Fach zugeordnet“, um die Verknüpfung zu entfernen. Die Kursmitglieder ändern sich nicht – Gruppen verwalten Sie im Bereich „Mitglieder“."
+
+msgctxt "accounts.review_results"
+msgid "Test"
+msgstr "Test"
+
+msgctxt "accounts.review_results"
+msgid "Yazılı"
+msgstr "Schriftlich"
+
+msgctxt "accounts.review_results"
+msgid "Praktiki"
+msgstr "Praktisch"
+
+msgctxt "accounts.review_results"
+msgid "Mərhələ"
+msgstr "Phase"
+
+msgctxt "accounts.review_results"
+msgid "Bütün mərhələlər"
+msgstr "Alle Phasen"
+
+msgctxt "accounts.review_results"
+msgid "Sınaq"
+msgstr "Quiz"
+
+msgctxt "accounts.review_results"
+msgid "Midterm"
+msgstr "Zwischenprüfung"
+
+msgctxt "accounts.review_results"
+msgid "Final"
+msgstr "Abschlussprüfung"

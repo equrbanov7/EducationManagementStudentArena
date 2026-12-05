@@ -81,6 +81,7 @@ def build_review_results_context(request) -> dict:
     applied = {
         "evaluated_search": evaluated_review_search_query,
         "evaluated_type": evaluated_review_filter_type if evaluated_review_filter_type != "all" else "",
+        "evaluated_stage": extras["stage"],
         "evaluated_group": evaluated_review_filter_group,
         "evaluated_subject": extras["subject"],
         "evaluated_period": evaluated_review_period,
@@ -118,6 +119,7 @@ def build_review_results_context(request) -> dict:
             subjects=extras["subjects"],
             date_from=extras["date_from"],
             date_to=extras["date_to"],
+            stage=extras["stage"],
         ),
         "evaluated_review_export_url": export_url,
         "evaluated_review_count_label": pgettext("accounts.review_results", "Nəticə: %(n)s")

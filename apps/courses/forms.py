@@ -72,7 +72,8 @@ class CourseForm(forms.ModelForm):
         empty_label=pgettext_lazy("courses.form.course.placeholder", "select_organization"),
     )
 
-    # 2026-12-01 (sahib): «Bu kurs hansı fənn üçündür» — YALNIZ yaradılışda (``subject_rows`` verilir). Seçimlər
+    # 2026-12-01 (sahib): «Bu kurs hansı fənn üçündür» — ``subject_rows`` verilən formada (yaradılış; 2026-12-05-dən
+    # redaktə də — ``group_attach.subject_rows_for_course``: sahibin fənləri + kursun hazırkı fənni). Seçimlər
     # müəllimin cari semestrdə dərs dediyi fənlərdir (``registrar.course_groups.taught_subject_rows``); seçilən fənnin
     # qrupları kurs yaradılanda avtomatik əlavə olunur. Yükü olmayan müəllimdə sahə yoxdur (kurs fənnsiz yaradılır).
     subject = forms.ChoiceField(
@@ -117,6 +118,8 @@ class CourseForm(forms.ModelForm):
                         "data-live-search-placeholder": pgettext("courses.create_page", "Fənni axtar…"),
                     }
                 )
+            if self.instance.pk and self.instance.subject_id:
+                self.initial.setdefault("subject", str(self.instance.subject_id))
         else:
             self.fields.pop("subject", None)
         setup_certificate_fields(self, allow=allow_certificate, exam_queryset=certificate_exam_queryset)
@@ -222,6 +225,12 @@ class CourseForm(forms.ModelForm):
         if self.add_prefix("area") not in self.data:
             return getattr(self.instance, "area", "") or ""
         return self.cleaned_data.get("area") or ""
+
+    def clean_subject(self):
+        # Redaktədə fənn göndərilməyəndə (köhnə forma / API) kursun cari fənni qalır — boşa yazılmır.
+        if self.instance.pk and self.add_prefix("subject") not in self.data:
+            return str(self.instance.subject_id or "")
+        return self.cleaned_data.get("subject") or ""
 
     def clean(self):
         cleaned = super().clean()

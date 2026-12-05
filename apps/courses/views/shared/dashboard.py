@@ -24,6 +24,7 @@ from apps.courses.certificates.access import can_manage_certificates, certificat
 from apps.courses.certificates.panel import build_panel as build_certificate_panel
 from apps.courses.engagement import course_engagement, record_course_view
 from apps.courses.forms import CourseForm, CourseResourceForm, CourseTopicForm
+from apps.courses.group_attach import subject_rows_for_course
 from apps.courses.models import Course, CourseMembership
 from apps.courses.oversight import can_oversee_course
 from apps.courses.presentation import course_identity
@@ -407,7 +408,11 @@ class CourseDashboardView(LoginRequiredMixin, DetailView):
             # Form instance-ları
             # ─────────────────────────────────────────────────────────────────
             context["topic_form"] = CourseTopicForm()
-            context["edit_course_form"] = CourseForm(instance=course, **certificate_form_kwargs(self.request, course))
+            context["edit_course_form"] = CourseForm(
+                instance=course,
+                subject_rows=subject_rows_for_course(course),
+                **certificate_form_kwargs(self.request, course),
+            )
             context["resource_form"] = CourseResourceForm()
 
             # ─────────────────────────────────────────────────────────────────

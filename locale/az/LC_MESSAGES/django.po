@@ -127290,3 +127290,39 @@ msgstr "yeni pəncərədə açılır"
 msgctxt "accounts.rim.modal"
 msgid "Tələbə reyestrində aç"
 msgstr "Tələbə reyestrində aç"
+
+msgctxt "courses.create_page"
+msgid "Kursu fənlə əlaqələndirin və ya «Fənnə aid deyil» seçib əlaqəni silin. Kursun üzvləri dəyişmir — qrupları «Üzvlər» bölməsindən idarə edin."
+msgstr "Kursu fənlə əlaqələndirin və ya «Fənnə aid deyil» seçib əlaqəni silin. Kursun üzvləri dəyişmir — qrupları «Üzvlər» bölməsindən idarə edin."
+
+msgctxt "accounts.review_results"
+msgid "Test"
+msgstr "Test"
+
+msgctxt "accounts.review_results"
+msgid "Yazılı"
+msgstr "Yazılı"
+
+msgctxt "accounts.review_results"
+msgid "Praktiki"
+msgstr "Praktiki"
+
+msgctxt "accounts.review_results"
+msgid "Mərhələ"
+msgstr "Mərhələ"
+
+msgctxt "accounts.review_results"
+msgid "Bütün mərhələlər"
+msgstr "Bütün mərhələlər"
+
+msgctxt "accounts.review_results"
+msgid "Sınaq"
+msgstr "Sınaq"
+
+msgctxt "accounts.review_results"
+msgid "Midterm"
+msgstr "Midterm"
+
+msgctxt "accounts.review_results"
+msgid "Final"
+msgstr "Final"

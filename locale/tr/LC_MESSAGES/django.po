@@ -127181,3 +127181,39 @@ msgstr "yeni sekmede açılır"
 msgctxt "accounts.rim.modal"
 msgid "Tələbə reyestrində aç"
 msgstr "Öğrenci kayıt defterinde aç"
+
+msgctxt "courses.create_page"
+msgid "Kursu fənlə əlaqələndirin və ya «Fənnə aid deyil» seçib əlaqəni silin. Kursun üzvləri dəyişmir — qrupları «Üzvlər» bölməsindən idarə edin."
+msgstr "Kursu bir dersle ilişkilendirin veya bağlantıyı kaldırmak için «Derse bağlı değil» seçin. Kursun üyeleri değişmez — grupları «Üyeler» bölümünden yönetin."
+
+msgctxt "accounts.review_results"
+msgid "Test"
+msgstr "Test"
+
+msgctxt "accounts.review_results"
+msgid "Yazılı"
+msgstr "Yazılı"
+
+msgctxt "accounts.review_results"
+msgid "Praktiki"
+msgstr "Pratik"
+
+msgctxt "accounts.review_results"
+msgid "Mərhələ"
+msgstr "Aşama"
+
+msgctxt "accounts.review_results"
+msgid "Bütün mərhələlər"
+msgstr "Tüm aşamalar"
+
+msgctxt "accounts.review_results"
+msgid "Sınaq"
+msgstr "Quiz"
+
+msgctxt "accounts.review_results"
+msgid "Midterm"
+msgstr "Vize"
+
+msgctxt "accounts.review_results"
+msgid "Final"
+msgstr "Final"

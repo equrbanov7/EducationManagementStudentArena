@@ -89,6 +89,28 @@
 }
 
 /* ── Növ nişanı — imtahan tipi palitrası (test sky · yazılı rose · praktiki violet) ── */
+/* 2026-12-05: növ (format) + mərhələ — iki ayrı çip, dar sütunda alt-alta keçir */
+.rr-kind {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ems-sp-1);
+}
+
+.rr-stage {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ems-h-chip);
+    padding: 2px 8px;
+    border: 1px solid var(--ems-neutral-200);
+    border-radius: var(--ems-r-pill);
+    background: var(--ems-neutral-50);
+    color: var(--ems-neutral-700);
+    font-size: var(--ems-fs-xs);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
 .rr-type {
     display: inline-flex;
     align-items: center;

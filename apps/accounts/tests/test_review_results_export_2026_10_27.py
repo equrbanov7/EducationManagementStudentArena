@@ -3,8 +3,8 @@
 * Excel: imtahanın öz nəticə səhifəsi ilə EYNİ sütunlar (``apps.exams.services.results_export.HEADERS``),
   zal + kompüter (cəhdin qeydli kompüteri və ya final bileti), ata adı, fənn, kateqoriya, status;
   ixrac ekrandakı süzgəc / əhatə ilə eynidir; icazə qapısı bölmə ilə eynidir.
-* Süzgəclər: «Qrup» və «Fənn» menyuda axtarışlı, «Növ»-də Midterm / Final / Quiz, «Dövr»-də
-  istənilən tarix-saat aralığı.
+* Süzgəclər: «Qrup» və «Fənn» menyuda axtarışlı, «Növ» = format (test / yazılı / praktiki), ayrıca
+  «Mərhələ» = Sınaq / Midterm / Final (2026-12-05), «Dövr»-də istənilən tarix-saat aralığı.
 * «Yoxlayan»: avtomatik test → «Avtomatik (sistem)», insan bal qoyubsa onun adı.
 """
 
@@ -192,8 +192,8 @@ class ReviewResultsExportTest(_Base):
         self.assertTrue(written["Status"])
 
     def test_export_follows_on_screen_filters(self):
-        _, items = self._items(evaluated_type="exam_midterm")
-        header, rows = self._export(evaluated_type="exam_midterm")
+        _, items = self._items(evaluated_stage="midterm")
+        header, rows = self._export(evaluated_stage="midterm")
         self.assertEqual(len(rows), len(items))
         self.assertEqual({row["Kateqoriya"] for row in rows}, {self.midterm})
 
@@ -207,10 +207,12 @@ class ReviewResultsExportTest(_Base):
         self.assertEqual({row["Qruplar"] for row in rows}, {"RRX G1"})
 
     def test_export_url_on_page_carries_applied_filters(self):
-        response, _ = self._items(evaluated_type="exam_midterm", evaluated_group="nope")
+        response, _ = self._items(evaluated_type="exam_test", evaluated_stage="midterm", evaluated_group="nope")
         export_url = response.context["evaluated_review_ui"]["export_url"]
         self.assertTrue(export_url.startswith(reverse(EXPORT)))
-        self.assertIn("evaluated_type=exam_midterm", export_url)
+        self.assertIn("evaluated_type=exam_test", export_url)
+        self.assertIn("evaluated_stage=midterm", export_url)
+        self.assertIn("evaluated_stage=midterm", response.context["evaluated_review_pagination_query"])
         self.assertNotIn("evaluated_group", export_url)  # tanınmayan qrup tətbiq olunmur
         self.assertIn(export_url.replace("&", "&amp;"), response.json()["html"])
 
@@ -240,9 +242,14 @@ class ReviewResultsFiltersTest(_Base):
         self.assertIn(
             self.world["subject"].name, [option["value"] for option in fields["evaluated_subject"]["options"]]
         )
+        # 2026-12-05: «Növ» = format (test / yazılı / praktiki), «Mərhələ» = Sınaq / Midterm / Final — ayrı seçicilər.
         type_values = [option["value"] for option in fields["evaluated_type"]["options"]]
-        for value in ("exams", "exam_test", "exam_written", "exam_midterm", "exam_final", "exam_quiz", "labs"):
+        for value in ("exams", "exam_test", "exam_written", "exam_coding", "labs"):
             self.assertIn(value, type_values)
+        for value in ("exam_midterm", "exam_final", "exam_quiz"):
+            self.assertNotIn(value, type_values)
+        stage_values = [option["value"] for option in fields["evaluated_stage"]["options"]]
+        self.assertEqual(stage_values, ["", "quiz", "midterm", "final"])
         self.assertIn("custom", [option["value"] for option in fields["evaluated_period"]["options"]])
         self.assertEqual(fields["evaluated_from"]["kind"], "datetime")
         self.assertEqual(fields["evaluated_to"]["range_select"], "evaluated_period")
@@ -252,12 +259,42 @@ class ReviewResultsFiltersTest(_Base):
         self.assertIn('data-ems-range-select="evaluated_period"', html)
 
     def test_category_filter(self):
-        _, items = self._items(evaluated_type="exam_midterm")
-        self.assertEqual({item["title"] for item in items}, {self.world["exams"]["test"].title})
-        _, items = self._items(evaluated_type="exam_quiz")
-        self.assertEqual({item["title"] for item in items}, {self.world["exams"]["written"].title})
-        _, items = self._items(evaluated_type="exam_final")
+        test_title, written_title = self.world["exams"]["test"].title, self.world["exams"]["written"].title
+        _, items = self._items(evaluated_stage="midterm")
+        self.assertEqual({item["title"] for item in items}, {test_title})
+        _, items = self._items(evaluated_stage="quiz")
+        self.assertEqual({item["title"] for item in items}, {written_title})
+        _, items = self._items(evaluated_stage="final")
         self.assertEqual(items, [])
+
+    def test_stage_and_format_filters_combine(self):
+        written_title = self.world["exams"]["written"].title
+        _, items = self._items(evaluated_type="exam_written", evaluated_stage="quiz")
+        self.assertEqual({item["title"] for item in items}, {written_title})
+        _, items = self._items(evaluated_type="exam_test", evaluated_stage="quiz")
+        self.assertEqual(items, [])
+        _, items = self._items(evaluated_type="exam_coding")
+        self.assertEqual(items, [])  # bu dünyada praktiki imtahan yoxdur
+        # Mərhələ yalnız imtahandadır — lab + mərhələ boş siyahıdır.
+        _, items = self._items(evaluated_type="labs", evaluated_stage="midterm")
+        self.assertEqual(items, [])
+        # Tanınmayan mərhələ nəzərə alınmır.
+        _, all_items = self._items()
+        _, items = self._items(evaluated_stage="bogus")
+        self.assertEqual(len(items), len(all_items))
+
+    def test_legacy_category_link_maps_to_stage(self):
+        response, items = self._items(evaluated_type="exam_midterm")
+        self.assertEqual({item["title"] for item in items}, {self.world["exams"]["test"].title})
+        fields = {field["name"]: field for field in response.context["evaluated_review_ui"]["filter_fields"]}
+        self.assertEqual(fields["evaluated_stage"]["value"], "midterm")
+        self.assertEqual(fields["evaluated_type"]["value"], "exams")
+
+    def test_row_shows_format_and_stage_as_separate_chips(self):
+        response, _ = self._items(evaluated_stage="midterm")
+        html = response.json()["html"]
+        self.assertIn(f'<span class="rr-stage">{self.midterm}</span>', html)
+        self.assertNotIn(f"{self.test_kind} · {self.midterm}", html)
 
     def test_subject_filter(self):
         _, items = self._items(evaluated_subject=self.world["subject"].name)

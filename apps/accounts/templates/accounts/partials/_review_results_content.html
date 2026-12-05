@@ -50,8 +50,11 @@ Desktopda cədvəl, ≤768 px-də hər sətir kartdır (CSS, `data-label`). CSS:
                             {% if item.creator_display %}<span class="rr-task__course">{% trans "Yaradan" context "profile.my_exams.center" %}: {{ item.creator_display }}</span>{% endif %}
                         </td>
                         <td class="rr-cell" data-label="{% trans 'Növ' context 'accounts.review_results' %}">
-                            <span class="rr-type rr-type--{{ item.type_modifier }}">
-                                <i class="fas {{ item.type_icon }}" aria-hidden="true"></i>{{ item.type_label }}
+                            <span class="rr-kind">
+                                <span class="rr-type rr-type--{{ item.type_modifier }}">
+                                    <i class="fas {{ item.type_icon }}" aria-hidden="true"></i>{{ item.type_label }}
+                                </span>
+                                {% if item.stage_label %}<span class="rr-stage">{{ item.stage_label }}</span>{% endif %}
                             </span>
                         </td>
                         <td class="rr-cell" data-label="{% trans 'Qrup' context 'accounts.review_results' %}">
