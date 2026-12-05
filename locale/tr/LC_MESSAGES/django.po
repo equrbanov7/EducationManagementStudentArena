@@ -126190,6 +126190,82 @@ msgstr ""
 "Sınavdaki tüm öğrencilere %%(minutes)s dakika ek süre verilsin mi? Her "
 "birinin kalan süresinin üstüne eklenecek."
 
+msgctxt "workload.official_hours"
+msgid "Mühazirə"
+msgstr "Ders (teori)"
+
+msgctxt "workload.official_hours"
+msgid "Seminar"
+msgstr "Seminer"
+
+msgctxt "workload.official_hours"
+msgid "Laboratoriya"
+msgstr "Laboratuvar"
+
+msgctxt "workload.official_hours"
+msgid "Fənnin rəsmi saatını yazın (bir qrup üçün mühazirə, seminar, laboratoriya) — bu hissə məcburidir."
+msgstr "Dersin resmi saatini girin (bir grup için teori, seminer, laboratuvar) — bu kısım zorunludur."
+
+#, python-format
+msgctxt "workload.official_hours"
+msgid "%(kind)s: müəllimin jurnal saatı (%(plan)s) fənnin rəsmi saatından (%(official)s) çox ola bilməz."
+msgstr "%(kind)s: öğretmenin defter saati (%(plan)s) dersin resmi saatini (%(official)s) aşamaz."
+
+#, python-format
+msgctxt "workload.plan_row_duplicates"
+msgid "patok (%(n)s qrup)"
+msgstr "ortak ders (%(n)s grup)"
+
+msgctxt "workload.plan_row_duplicates"
+msgid "Bu qrupun bu fənn üzrə plan sətri artıq var (başqa kafedrada və ya bu sənəddə). Yenə də əlavə edilsin?"
+msgstr "Bu grubun bu ders için zaten bir plan satırı var (başka bölümde veya bu belgede). Yine de eklensin mi?"
+
+msgctxt "registrar.passive_autofill"
+msgid "Passiv saat (avtomatik)"
+msgstr "Pasif saat (otomatik)"
+
+msgctxt "core.runtime_settings"
+msgid "Passiv saatın avtomatik doldurulması"
+msgstr "Pasif saatlerin otomatik doldurulması"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılıbsa müəllim jurnalda öz yük saatını yazıb bitirəndə fənnin rəsmi saatına qədər qalan hissə «Passiv» dərslərlə avtomatik doldurulur: semestrin əvvəlindən, bayram və qeyri-iş günləri keçilməklə, müəllimin və qrupun boş saatlarına, həftədə 2–3 dərs. Söndürüləndə yeni doldurma olmur, yaradılmış passiv dərslər qalır."
+msgstr "Açıksa öğretmen kendi yük saatlerini deftere girdikten sonra dersin resmi saatine kadar kalan kısım otomatik olarak «Pasif» derslerle doldurulur: dönem başından itibaren, bayram ve tatil günleri atlanarak, öğretmenin ve grubun boş saatlerine, haftada 2–3 ders. Kapalıyken yeni doldurma yapılmaz, oluşturulmuş pasif dersler kalır."
+
+msgctxt "accounts.workload"
+msgid "Müəllimin jurnal saatı"
+msgstr "Öğretmenin defter saati"
+
+msgctxt "accounts.workload"
+msgid "Müəllimin jurnalda yazacağı və yükünə düşən saat. Plan — bir axın və ya bir qrup üçün saat. Cəmi = plan × say, avtomatik hesablanır; lazım olsa əl ilə dəyişin."
+msgstr "Öğretmenin deftere gireceği ve yüküne sayılan saat. Plan — bir akış veya bir grup için saat. Toplam = plan × sayı, otomatik hesaplanır; gerekirse elle değiştirin."
+
+msgctxt "accounts.workload"
+msgid "Fənnin rəsmi saatı"
+msgstr "Dersin resmi saati"
+
+msgctxt "accounts.workload"
+msgid "məcburi"
+msgstr "zorunlu"
+
+msgctxt "accounts.workload"
+msgid "Bir qrup üçün fənnin tədris planındakı saatı (məs. 30 mühazirə + 15 seminar = 45). Müəllim öz saatını jurnalda yazıb bitirəndə qalan hissə «Passiv» dərslərlə avtomatik doldurulur: semestrin əvvəlindən, bayram və qeyri-iş günləri keçilməklə, müəllimin və qrupun boş günlərinə."
+msgstr "Dersin bir grup için öğretim planındaki saati (ör. 30 teori + 15 seminer = 45). Öğretmen kendi saatlerini deftere girdikten sonra kalan kısım otomatik olarak «Pasif» derslerle doldurulur: dönem başından itibaren, bayram ve tatil günleri atlanarak, öğretmenin ve grubun boş günlerine."
+
+#, python-format
+msgctxt "accounts.workload"
+msgid "Rəsmi: %%(official)s s · Müəllim: %%(teacher)s s · Passiv (avtomatik): %%(passive)s s"
+msgstr "Resmi: %%(official)s s · Öğretmen: %%(teacher)s s · Pasif (otomatik): %%(passive)s s"
+
+msgctxt "accounts.workload"
+msgid "Rəsmi saat yazılmayıb — yadda saxlamaq üçün ən azı bir növü doldurun."
+msgstr "Resmi saat girilmedi — kaydetmek için en az bir türü doldurun."
+
+#, python-format
+msgctxt "accounts.workload"
+msgid "%%(kind)s: müəllimin saatı rəsmi saatdan çoxdur."
+msgstr "%%(kind)s: öğretmenin saati resmi saatten fazla."
+
 msgid "Apellyasiya"
 msgstr "İtiraz"
 
@@ -126312,6 +126388,50 @@ msgstr "En az 20 karakter yazın — ne yanlış ve doğru puan ne olmalı."
 
 msgid "Əyani"
 msgstr "Örgün"
+
+msgctxt "exams.final_results"
+msgid "Kəsildi"
+msgstr "Kaldı"
+
+msgctxt "exams.final_results"
+msgid "q/b"
+msgstr "d/y"
+
+msgctxt "exams.final_results"
+msgid "təkrar"
+msgstr "bütünleme"
+
+msgctxt "exams.final_results"
+msgid "Tədris ili"
+msgstr "Öğretim yılı"
+
+msgctxt "exams.final_results"
+msgid "Semestr"
+msgstr "Dönem (yarıyıl)"
+
+msgctxt "exams.final_results"
+msgid "Fakültə"
+msgstr "Fakülte"
+
+msgctxt "exams.final_results"
+msgid "İxtisas"
+msgstr "Bölüm"
+
+msgctxt "exams.final_results"
+msgid "Kafedra (fənnin)"
+msgstr "Bölüm (dersin)"
+
+msgctxt "exams.final_results"
+msgid "Kurs"
+msgstr "Sınıf"
+
+msgctxt "exams.final_results"
+msgid "Təhsil forması"
+msgstr "Öğrenim şekli"
+
+msgctxt "exams.final_results"
+msgid "İmtahan növü"
+msgstr "Sınav türü"
 
 msgctxt "exams.final_results"
 msgid "Ad, soyad, ata adı, istifadəçi adı və ya FİN"
@@ -126482,47 +126602,3 @@ msgstr "Kaldı — bütünleme"
 msgctxt "registrar.final_results"
 msgid "Nəticə yoxdur"
 msgstr "Sonuç yok"
-
-msgctxt "exams.final_results"
-msgid "Tədris ili"
-msgstr "Öğretim yılı"
-
-msgctxt "exams.final_results"
-msgid "Semestr"
-msgstr "Dönem (yarıyıl)"
-
-msgctxt "exams.final_results"
-msgid "Fakültə"
-msgstr "Fakülte"
-
-msgctxt "exams.final_results"
-msgid "İxtisas"
-msgstr "Bölüm"
-
-msgctxt "exams.final_results"
-msgid "Kafedra (fənnin)"
-msgstr "Bölüm (dersin)"
-
-msgctxt "exams.final_results"
-msgid "Kurs"
-msgstr "Sınıf"
-
-msgctxt "exams.final_results"
-msgid "Təhsil forması"
-msgstr "Öğrenim şekli"
-
-msgctxt "exams.final_results"
-msgid "İmtahan növü"
-msgstr "Sınav türü"
-
-msgctxt "exams.final_results"
-msgid "Kəsildi"
-msgstr "Kaldı"
-
-msgctxt "exams.final_results"
-msgid "q/b"
-msgstr "d/y"
-
-msgctxt "exams.final_results"
-msgid "təkrar"
-msgstr "bütünleme"

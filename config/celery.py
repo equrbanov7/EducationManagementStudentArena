@@ -68,3 +68,8 @@ def _register_retention_beat(sender, **kwargs):
         "ai-assistant-purge-logs",
         {"task": "ai_assistant.purge_logs", "schedule": crontab(hour=3, minute=20)},
     )
+    # Sahib 2026-12-05: rəsmi saata qədər «Passiv» dərslər — bu günə qədər sığmayan saat hər gecə yenidən yerləşir.
+    schedule.setdefault(
+        "registrar-passive-autofill",
+        {"task": "registrar.passive_autofill_nightly", "schedule": crontab(hour=2, minute=40)},
+    )

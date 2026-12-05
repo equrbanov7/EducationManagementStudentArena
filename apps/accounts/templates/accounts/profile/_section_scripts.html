@@ -114,15 +114,16 @@ xülasə və çekmecə məntiqi qalır. Göndəriş ortaq `teaching_office.js`-d
 {# 2026-10-25: tənbəl yükləmə + müəllimə görə süzgəc — əsas moduldan ƏVVƏL (o, `EMSWorkloadList`-i null-safe oxuyur). #}
 <script src="{% static 'accounts/js/profile/workload_distribution_list.js' %}?v=20261109-cards"></script>
 {# 2026-12-01: sətir modalının bölmələri — fəsil/ixtisas qeydləri, «Cəmi» = plan × say, yığılan «Digər yüklər». #}
-<script src="{% static 'accounts/js/profile/workload_row_modal.js' %}?v=20261201-rowmodal"></script>
-<script src="{% static 'accounts/js/profile/workload_distribution_forms.js' %}?v=20261201-rowmodal"></script>
+<script src="{% static 'accounts/js/profile/workload_row_official.js' %}?v=20261205-official"></script>
+<script src="{% static 'accounts/js/profile/workload_row_modal.js' %}?v=20261205-official"></script>
+<script src="{% static 'accounts/js/profile/workload_distribution_forms.js' %}?v=20261205-official"></script>
 <script src="{% static 'accounts/js/profile/workload_distribution.js' %}?v=20261201-rowmodal"></script>
 {# 2026-11-12: «Bölgünü təsdiqlə» dialoqu — natamam sətirlər + «Aydındır, Vakant saxla və təsdiqlə» (əsas moduldan SONRA). #}
 <script src="{% static 'accounts/js/profile/workload_distribution_confirm.js' %}?v=20261112-vacant"></script>
 <script src="{% static 'accounts/js/profile/workload_row_transfer.js' %}?v=20261128-workload"></script>
 {% comment %}2026-10-15: təsdiqlənmiş bölgünün redaktəsi (düzəliş dialoqu + təkrar sorğu), fəaliyyətin
 çıxarılması, bölgünün redaktəsi, «Redaktə et» keçidinin sətir fokusu — əsas moduldan SONRA.{% endcomment %}
-<script src="{% static 'accounts/js/profile/workload_distribution_amend.js' %}?v=20261109-cards"></script>
+<script src="{% static 'accounts/js/profile/workload_distribution_amend.js' %}?v=20261205-dup"></script>
 {# 2026-11-09: axın (patok) və seminar/lab qrup bölgüsü seçiciləri — əsas və düzəliş modullarından SONRA. #}
 <script src="{% static 'accounts/js/profile/workload_distribution_pickers.js' %}?v=20261119-clarity"></script>
 {# 2026-11-26: «Bölgü sehrbazı» (kartın «Bölüşdür» düyməsi) — əsas modul + addım 1 + addım 2–3 + addım 4–5 (eyni ad sahəsi). #}

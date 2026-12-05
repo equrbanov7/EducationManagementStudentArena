@@ -86,7 +86,7 @@
   "registrar.LanguageLevelPlacement": "bb109dbdf145d98ee19ec58bcc9254d5a3e3a5966a7f07da7dfdfd83b4f2fe74",
   "registrar.LegacyGradeFact": "5e7e9e5dc9693ed57de1aec418e9abf8449b437e6340a13ec4b1c14d45ea2845",
   "registrar.LegacyGradeReview": "063d31501a338bb3c6b7b503daabfef7dc45f341e690c01f1f7e051b2e2d732d",
-  "registrar.Lesson": "84e66a94d52ba82ce12966b0e6ed84f6021ae245607b6513f35bc63e9f50ef35",
+  "registrar.Lesson": "7de06da3fc7b6ee2a77c5479a26bab54a2d27d42f5ae9abf0def2ef69fba9f92",
   "registrar.LessonCorrection": "c0f4aae47fc2ececaa3a1dc3affe324a44f65fd840bd0ade48c8602411683a78",
   "registrar.LessonMark": "0182059d1520e19c20c3296547dca6d70ab2997c46ceb518bcbe0aedc5de35b8",
   "registrar.PassiveHour": "90bb6d5a0bbd605f8deab88bcd2e6f44079c31e0f6c4168286deaae81d5448b2",
@@ -120,6 +120,6 @@
   "workload.LoadObjection": "53cdc0269ed9ca77ba75effe3338dd2636024a08f013eebb2415ad10cc13c6cb",
   "workload.TaskRowReview": "d53ee9b61be251f9f8b59dd99971a60021f10837eea11d308d6d51f6cf734f4d",
   "workload.TeacherAssignment": "35e96e0cf9fe06cfe6b3ddb454ea6971c98ab7e619b2fc40926b866331dda771",
-  "workload.TeachingTaskRow": "cb69ac51e3cefcb2d6c563b9bd70a23292c5e293fc29e6b5de59a9347cbe3075",
+  "workload.TeachingTaskRow": "d9cd4c1c72acb754688c104cca3fa26a2d1ab612250df4a031a8bc3da119f308",
   "workload.TeachingTaskRow_groups": "d6bece953620332f44c4cf5d97f47ff0d8e2bd0edadc8356329fdc9ac8d1a7ee"
 }

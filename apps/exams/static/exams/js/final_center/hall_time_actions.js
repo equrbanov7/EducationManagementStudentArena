@@ -155,11 +155,11 @@
 
     window.EMSReady.once("fxc-hall-time-actions", function () {
         window.EMSDelegate.on("click", "[data-hall-time-open]", function () { open(); });
-        window.EMSDelegate.on("click", "#" + DIALOG_ID + " [data-hall-quick]", function (evt, btn) {
+        window.EMSDelegate.on("click", "#fxc-hall-time-dialog [data-hall-quick]", function (evt, btn) {
             var input = part(dialog(), "[data-hall-minutes]");
             if (input) input.value = btn.dataset.hallQuick;
         });
-        window.EMSDelegate.on("click", "#" + DIALOG_ID + " [data-hall-action]", function (evt, btn) {
+        window.EMSDelegate.on("click", "#fxc-hall-time-dialog [data-hall-action]", function (evt, btn) {
             var root = dialog();
             if (!root) return;
             var action = btn.dataset.hallAction;

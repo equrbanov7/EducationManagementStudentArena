@@ -4139,3 +4139,9 @@ msgstr "Stream"
 
 msgid "Axın üzrə saat"
 msgstr "Hours per stream"
+
+msgid "Plan sətri artıq var"
+msgstr "Plan row already exists"
+
+msgid "Yenə də əlavə et"
+msgstr "Add anyway"
