@@ -5,7 +5,7 @@
 * ``center/results/export/`` — eyni filtrlərlə Excel (.xlsx).
 
 Hesablama ``apps.registrar.public.final_results`` (keşli semestr dəsti) və ``final_results_query``-dədir;
-burada yalnız icazə, dövr həlli və onlayn imtahan növlərinin xəritəsi (``Exam`` bu moduldadır) qalır.
+burada yalnız icazə və dövr həlli qalır (onlayn imtahan növləri — ``services.final_results_warm``).
 İcazə: imtahan mərkəzi (rəhbər + işçi; RİM rəhbəri / əməkdaşı rol aliası ilə) və superadmin — statistika ilə eyni.
 """
 
@@ -21,7 +21,7 @@ from django.utils.translation import pgettext, pgettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
-from apps.exams.models import Exam
+from apps.exams.services.final_results_warm import online_kinds
 from apps.registrar.public import final_results, final_results_query
 from core.export_safety import sheet_cell
 
@@ -30,22 +30,8 @@ from .statistics import _stats_org
 _CTX = "exams.final_results"
 PAGE_SIZE = 50
 LAZY_PAGE = 40
-EXPORT_MAX = 30000
+EXPORT_MAX = 60000
 XLSX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-
-
-def _online_kinds(period):
-    """``{açılış_id: exam_type}`` — semestrin onlayn YEKUN imtahanları (bir sorğu)."""
-
-    def load():
-        rows = (
-            Exam.objects.filter(exam_type_extended="final", journal_offerings__period=period)
-            .values_list("journal_offerings__id", "exam_type")
-            .distinct()
-        )
-        return {str(offering_id): exam_type for offering_id, exam_type in rows if offering_id}
-
-    return load
 
 
 def _season_label(period) -> str:
@@ -76,7 +62,7 @@ def _load(request, organization):
     if period is None:
         return None, None, items
     refresh = params.get("refresh") == "1"
-    data = final_results.dataset(organization, period, online_kinds=_online_kinds(period), refresh=refresh)
+    data = final_results.dataset(organization, period, online_kinds=online_kinds(period), refresh=refresh)
     return period, data, items
 
 
@@ -87,7 +73,7 @@ def _uomg_datasets(request, organization, period, items, data):
     sets = [data]
     for other in items:
         if other.academic_year == period.academic_year and other.pk != period.pk:
-            sets.append(final_results.dataset(organization, other, online_kinds=_online_kinds(other)))
+            sets.append(final_results.dataset(organization, other, online_kinds=online_kinds(other)))
     return sets
 
 

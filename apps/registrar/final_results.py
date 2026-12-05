@@ -1,8 +1,9 @@
 """«Yekun imtahan nəticələri» — bir semestrin bütün yazılışlarının yekun cədvəli (sahib 2026-12-06).
 
 İmtahan mərkəzi kabinetində (``exam-center-results``) filtr / sıralama / səhifələmə / Excel bu modulun
-qurduğu **semestr dəstindən** işləyir. Dəst bir dəfə hesablanır və 10 dəqiqə keşlənir (``Yenilə`` düyməsi
-keşi atır): semestrdə ~20 000 yazılış var və hər birinin giriş balı jurnaldan hesablanır, ona görə hər
+qurduğu **semestr dəstindən** işləyir. Dəst bir dəfə hesablanır və 30 dəqiqə keşlənir (``Yenilə`` düyməsi
+keşi atır; cari semestri ``exams.warm_final_results`` iş saatlarında 10 dəqiqədən bir təzələyir — prod-da soyuq
+qurma ~30 san çəkir): semestrdə ~20 000 yazılış var və hər birinin giriş balı jurnaldan hesablanır, ona görə hər
 filtr dəyişikliyində yenidən hesablamaq olmaz (analitika paneli ilə eyni miqyas, bax ``analytics_fast``).
 
 Riyaziyyat TƏK mənbədən — :func:`analytics.evaluate_enrollment` (``finals.compute_final_result`` güzgüsü):
@@ -32,7 +33,10 @@ from . import analytics, exam_eligibility, finals
 from .models import CourseOffering, Enrollment, ExamScoreEntry
 from .models.catalog_meta import EducationForm
 
-CACHE_TTL = 600
+CACHE_TTL = 1800
+#: Eyni dəsti paralel iki sorğu qurmasın (dogpile): ikinci gələn birincinin nəticəsini gözləyir.
+BUILD_LOCK_TTL = 180
+BUILD_WAIT_SECONDS = 90
 CACHE_VERSION = 2
 
 #: Kompakt sətir: yazılış üzrə bir tuple.
@@ -336,15 +340,40 @@ def _offering_kinds(meta, kinds, enrollments) -> dict:
     return result
 
 
+def _cached(key):
+    cached = cache.get(key)
+    if isinstance(cached, dict) and cached.get("version") == CACHE_VERSION:
+        return cached
+    return None
+
+
 def dataset(organization, period, *, online_kinds=None, refresh=False) -> dict:
-    """Keşli semestr dəsti — ``refresh`` keşi atıb yenidən hesablayır."""
+    """Keşli semestr dəsti — ``refresh`` keşi atıb yenidən hesablayır.
+
+    Keş boşdursa və dəsti başqa proses artıq qurursa (kilid), onun nəticəsi ``BUILD_WAIT_SECONDS`` gözlənilir;
+    vaxt bitsə və ya ``refresh`` istənsə — özü qurur.
+    """
     key = cache_key(organization.pk, period.pk)
+    lock_key = f"{key}:lock"
     if not refresh:
-        cached = cache.get(key)
-        if isinstance(cached, dict) and cached.get("version") == CACHE_VERSION:
+        cached = _cached(key)
+        if cached is not None:
             return cached
-    data = build_dataset(organization, period, online_kinds=online_kinds() if callable(online_kinds) else online_kinds)
-    cache.set(key, data, CACHE_TTL)
+        if not cache.add(lock_key, 1, BUILD_LOCK_TTL):
+            deadline = time.monotonic() + BUILD_WAIT_SECONDS
+            while time.monotonic() < deadline:
+                time.sleep(0.5)
+                cached = _cached(key)
+                if cached is not None:
+                    return cached
+    else:
+        cache.add(lock_key, 1, BUILD_LOCK_TTL)
+    try:
+        loaded = online_kinds() if callable(online_kinds) else online_kinds
+        data = build_dataset(organization, period, online_kinds=loaded)
+        cache.set(key, data, CACHE_TTL)
+    finally:
+        cache.delete(lock_key)
     return data
 
 

@@ -72,6 +72,8 @@ CELERY_TASK_ROUTES = {
     # 2026-10-06: fərdi PIN-lərin toplu PBKDF2 hash-i (CPU-bound, gecikməyə dözümlü —
     # PIN şifrəli nüsxədən dərhal görünür, ilk giriş tək sətri özü hash edir).
     "exams.hash_pending_student_pins": {"queue": "heavy"},
+    # «Yekun imtahan nəticələri» keş isitməsi (~30 s DB oxuması) — dəqiqəlik imtahan süpürgələrini saxlamasın.
+    "exams.warm_final_results": {"queue": "heavy"},
 }
 # A long OCR/AI job must not hold prefetched slots hostage; re-queue on crash.
 CELERY_WORKER_PREFETCH_MULTIPLIER = _env_int_setting("CELERY_PREFETCH_MULTIPLIER", 1, minimum=1)
@@ -150,6 +152,12 @@ CELERY_BEAT_SCHEDULE = {
     # Gün sonu təhlükəsizlik süpürgəsi: hər gün 22:00-da (Asia/Baku) hələ açıq
     # qalmış zal oturumlarını avtomatik bağlayır — aktivləri bitirir, giriş açıq
     # amma başlamamışları ləğv edir. Heç bir imtahan gecəyə qalmasın deyə.
+    # «Yekun imtahan nəticələri» (2026-12-06): cari semestr dəsti prod-da soyuq ~30 s qurulur — iş saatlarında
+    # (07:00–21:59 Asia/Baku) 10 dəqiqədən bir keşə əvvəlcədən yazılır (keş 30 dəq, ``heavy`` növbəsi).
+    "exams-warm-final-results": {
+        "task": "exams.warm_final_results",
+        "schedule": crontab(minute="*/10", hour="7-21"),
+    },
     "exams-auto-close-daily-room-sessions": {
         "task": "exams.auto_close_daily_room_sessions",
         "schedule": crontab(hour=22, minute=0),
