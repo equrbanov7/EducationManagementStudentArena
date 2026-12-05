@@ -11,8 +11,12 @@ nəticəsini. Ayarlarda kimin görəcəyini seçmək olsun — seçilmiş şöb�
   ``users`` (seçilmiş şəxslər) və ``units`` (seçilmiş vahidlər): vahidin özündə və ALT vahidlərində
   əməkdaş / müəllim üzvlüyü olan hər kəs (tələbə üzvlüyü sayılmır). Onlar yalnız aqreqatı görür (faiz,
   k-həddi) — respondent adı, möhür, «gizlilik keçidi» açılmır.
+  ``excluded`` — seçilmiş vahidin üzvü olsa da ayrıca çıxarılan şəxslər (imtahan seçicisindəki kimi:
+  vahid üzvü işarəli gəlir, işarəni götürmək = istisna); ``users``-də olan istisna sayılmır.
 * Qalan hər kəs (``survey.results.view`` / ``survey.manage`` daşısa da — kafedra müdiri, tədris şöbəsi,
-  keyfiyyət, prorektor, rektor …) bu sorğunun nəticəsini görmür; qurucuda idarəçi yalnız iştirakı görür.
+  keyfiyyət, prorektor, rektor …) bu sorğunu heç yerdə görmür (sahib 2026-12-05 ikinci tələb: «mən
+  seçmədiyim biri onu görməsin — sorğu qurucusu, nəticəsi, hər şeyində»): qurucu siyahısında yoxdur,
+  redaktoru / iştirakı / əməliyyatları açılmır (:func:`can_see_in_builder`, :func:`can_manage_survey`).
 
 Bitməmiş sorğu qaydası (sahib 2026-12-02 — canlı nəticə yalnız RİM rəhbərinə) ayrıca qalır:
 ``survey_results.visible_results_state``. Müəllim qiymətləndirməsi (kampaniya) bu modula aid deyil —
@@ -35,18 +39,32 @@ from .survey_seal import is_identity_owner
 _STUDENT_UNIT_TYPES = ("group", "specialty", "class", "parallel", "grade_level")
 
 
-def normalize_viewers(raw) -> dict:
-    """Etibarlı, təkrarsız siyahı: ``{"units": [uuid str], "users": [int]}``."""
-    raw = raw if isinstance(raw, dict) else {}
-    users = []
-    for item in raw.get("users") or []:
+#: İstisna siyahısının həddi — böyük vahiddən bir neçə yüz nəfəri çıxarmaq mümkün olsun.
+MAX_EXCLUDED = 2000
+#: Şəxs axtarışında kataloq üçün minimum hərf (imtahan seçicisi ilə eyni qayda).
+MIN_QUERY = 2
+
+
+def _int_list(values, cap) -> list:
+    result = []
+    for item in values or []:
         try:
             value = int(item)
         except (TypeError, ValueError):
             continue
-        if value > 0 and value not in users:
-            users.append(value)
-    return {"units": _uuid_list(raw.get("units")), "users": users[:MAX_FILTER_ITEMS]}
+        if value > 0 and value not in result:
+            result.append(value)
+    return result[:cap]
+
+
+def normalize_viewers(raw) -> dict:
+    """Etibarlı, təkrarsız siyahı: ``{"units": [uuid str], "users": [int], "excluded": [int]}``."""
+    raw = raw if isinstance(raw, dict) else {}
+    return {
+        "units": _uuid_list(raw.get("units")),
+        "users": _int_list(raw.get("users"), MAX_FILTER_ITEMS),
+        "excluded": _int_list(raw.get("excluded"), MAX_EXCLUDED),
+    }
 
 
 def has_grants(survey) -> bool:
@@ -127,7 +145,7 @@ def is_granted_viewer(survey, user, request=None, *, _units=None, _paths=None) -
     viewers = normalize_viewers(survey.results_viewers)
     if user.pk in viewers["users"]:
         return True
-    if not viewers["units"]:
+    if not viewers["units"] or user.pk in viewers["excluded"]:
         return False
     units = _units if _units is not None else _staff_units(user, survey.organization_id, request)
     if not units:
@@ -145,6 +163,27 @@ def can_view_survey_results(survey, user, request=None) -> bool:
     if survey is None or survey.is_teacher_evaluation:
         return False
     return is_full_viewer(survey, user, request=request) or is_granted_viewer(survey, user, request=request)
+
+
+def can_see_in_builder(survey, user, request=None) -> bool:
+    """Qurucuda sorğunu (siyahıda, redaktorda) görmək. Müəllim qiymətləndirməsi — idarəçinin işidir (açıq);
+    ümumi sorğu — yalnız tam baxıcı və ya ayarlarda seçilmiş (icazəli) baxıcı. Çağıran ``survey.manage``-i
+    ayrıca yoxlayır."""
+    if survey is None:
+        return False
+    if survey.is_teacher_evaluation:
+        return True
+    return can_view_survey_results(survey, user, request=request)
+
+
+def can_manage_survey(survey, user, request=None) -> bool:
+    """Sorğunu dəyişmək (ayarlar, suallar, dərc / bağla / sil …). Ümumi sorğuda YALNIZ tam baxıcı (yaradan,
+    RİM rəhbəri) — icazəli baxıcı nəticəni yalnız oxuyur."""
+    if survey is None:
+        return False
+    if survey.is_teacher_evaluation:
+        return True
+    return is_full_viewer(survey, user, request=request)
 
 
 def may_view_any(user, request=None) -> bool:
@@ -214,45 +253,121 @@ def _staff_memberships(organization_id):
     ).exclude(role__name__in=sorted(student_like - {""}))
 
 
-def viewer_people(organization_id, user_ids) -> list:
-    """Seçilmiş şəxslərin çip etiketləri ``[{"id", "text"}]`` (aktiv əməkdaş / müəllim üzvlər)."""
-    if not user_ids:
-        return []
+def _member_condition(organization_id, unit_ids):
+    """Seçilmiş vahidlərin özündə və alt-ağacında olan üzvlük şərti (``None`` — vahid yoxdur)."""
+    from django.db.models import Q
+
+    paths = _unit_paths(organization_id, unit_ids)
+    if not paths:
+        return None
+    condition = Q(scope_unit_id__in=list(paths))
+    for path in paths.values():
+        if path:
+            condition |= Q(scope_unit__path__startswith=f"{path}/")
+    return condition
+
+
+def unit_member_ids(organization_id, unit_ids) -> set:
+    """Seçilmiş vahidlərin (alt bölmələri ilə) aktiv əməkdaş / müəllim üzvləri — :func:`is_granted_viewer` ilə eyni."""
+    condition = _member_condition(organization_id, unit_ids)
+    if condition is None:
+        return set()
+    return set(_staff_memberships(organization_id).filter(condition).values_list("user_id", flat=True))
+
+
+def viewer_count(organization_id, raw) -> int:
+    """Ayarlardakı siyahıya görə nəticəni görəcək şəxs sayı (yaradan və RİM rəhbəri xaric)."""
+    viewers = normalize_viewers(raw)
+    members = unit_member_ids(organization_id, viewers["units"]) - set(viewers["excluded"])
+    users = (
+        set(_staff_memberships(organization_id).filter(user_id__in=viewers["users"]).values_list("user_id", flat=True))
+        if viewers["users"]
+        else set()
+    )
+    return len(members | users)
+
+
+def _people(organization_id, user_ids):
     from django.contrib.auth import get_user_model
 
     User = get_user_model()
     allowed = set(_staff_memberships(organization_id).filter(user_id__in=user_ids).values_list("user_id", flat=True))
-    users = {user.pk: user for user in User.objects.filter(pk__in=allowed)}
+    return {user.pk: user for user in User.objects.filter(pk__in=allowed).select_related("profile")}
+
+
+def viewer_people(organization_id, user_ids) -> list:
+    """Seçilmiş şəxslərin etiketləri ``[{"id", "text"}]`` (aktiv əməkdaş / müəllim üzvlər)."""
+    if not user_ids:
+        return []
+    users = _people(organization_id, user_ids)
     return [{"id": str(pk), "text": person_label(users[pk])} for pk in user_ids if pk in users]
 
 
 def person_label(user) -> str:
-    name = f"{user.last_name or ''} {user.first_name or ''}".strip()
+    """«Soyad Ad Ata adı · istifadəçi adı» — eyni adlı əməkdaşlar ata adı və hesabla ayrılır (``profile``
+    ``select_related`` olunmalıdır)."""
+    from core.person_names import person_label as full_name
+
+    name = full_name(user)
     username = getattr(user, user.USERNAME_FIELD, "") or ""
-    return f"{name} ({username})" if name else str(username)
+    return f"{name} · {username}" if name and name != username else str(username)
 
 
-def viewer_candidates(organization_id, query: str, *, offset: int, limit: int) -> tuple[list, bool]:
-    """Şəxs seçicisi: aktiv əməkdaş / müəllim üzvlər, dözümlü ad axtarışı (``core.search_text``)."""
+def _unit_names(organization_id, user_ids) -> dict:
+    names: dict = {}
+    rows = (
+        _staff_memberships(organization_id)
+        .filter(user_id__in=user_ids, scope_unit__isnull=False)
+        .order_by("user_id", "scope_unit__level", "scope_unit__name")
+        .values_list("user_id", "scope_unit__name")
+    )
+    for user_id, name in rows:
+        names.setdefault(user_id, name)
+    return names
+
+
+def viewer_candidates(organization_id, query: str, *, offset: int, limit: int, unit_ids=()) -> dict:
+    """Sağ siyahı (imtahan seçicisinin məntiqi): seçilmiş vahidlərin üzvləri ``member`` ilə əvvəldə; qısa / boş
+    sorğuda yalnız onlar, ≥ :data:`MIN_QUERY` hərfdə bütün aktiv əməkdaş / müəllimlər arasında dözümlü axtarış
+    (ad, soyad, ata adı, istifadəçi adı)."""
     from django.contrib.auth import get_user_model
-    from django.db.models import Exists, OuterRef
+    from django.db.models import Case, Exists, IntegerField, OuterRef, Value, When
 
     from core.search_text import tolerant_q
 
     User = get_user_model()
+    members = unit_member_ids(organization_id, list(unit_ids)) if unit_ids else set()
     users = User.objects.filter(is_active=True).filter(
         Exists(_staff_memberships(organization_id).filter(user_id=OuterRef("pk")))
     )
-    condition = tolerant_q(query or "", ("first_name", "last_name", User.USERNAME_FIELD))
-    if condition is not None:
-        users = users.filter(condition)
-    page = list(users.order_by("last_name", "first_name", "pk")[offset : offset + limit + 1])
+    query = (query or "").strip()
+    if len(query) < MIN_QUERY:
+        if not members:
+            return {"results": [], "has_more": False, "min_query": MIN_QUERY}
+        users = users.filter(pk__in=members)
+    else:
+        condition = tolerant_q(query, ("first_name", "last_name", "profile__patronymic", User.USERNAME_FIELD))
+        if condition is not None:
+            users = users.filter(condition)
+    order = ("last_name", "first_name", "pk")
+    if members:
+        rank = Case(When(pk__in=members, then=Value(0)), default=Value(1), output_field=IntegerField())
+        users = users.annotate(member_rank=rank)
+        order = ("member_rank",) + order
+    page = list(users.select_related("profile").order_by(*order)[offset : offset + limit + 1])
     has_more = len(page) > limit
-    return [{"id": str(user.pk), "text": person_label(user)} for user in page[:limit]], has_more
+    page = page[:limit]
+    units = _unit_names(organization_id, [user.pk for user in page])
+    rows = [
+        {"id": str(user.pk), "text": person_label(user), "unit": units.get(user.pk, ""), "member": user.pk in members}
+        for user in page
+    ]
+    return {"results": rows, "has_more": has_more, "min_query": MIN_QUERY}
 
 
 def clean_viewers(organization_id, raw) -> dict:
-    """Formadan gələn siyahını təşkilata görə süzür: mövcud (tələbə olmayan) vahidlər, aktiv əməkdaş üzvlər."""
+    """Formadan gələn siyahını təşkilata görə süzür: mövcud (tələbə olmayan) vahidlər, aktiv əməkdaş üzvlər;
+    istisna yalnız seçilmiş vahidlərin üzvləri üçün saxlanır (vahid götürülüb­sə istisnası da düşür)."""
     viewers = normalize_viewers(raw)
     units = []
     if viewers["units"]:
@@ -270,7 +385,11 @@ def clean_viewers(organization_id, raw) -> dict:
             _staff_memberships(organization_id).filter(user_id__in=viewers["users"]).values_list("user_id", flat=True)
         )
         users = [pk for pk in viewers["users"] if pk in valid_users]
-    return {"units": units, "users": users}
+    excluded = []
+    if viewers["excluded"] and units:
+        members = unit_member_ids(organization_id, units)
+        excluded = [pk for pk in viewers["excluded"] if pk in members and pk not in users]
+    return {"units": units, "users": users, "excluded": excluded}
 
 
 def viewers_summary(organization_id, raw) -> dict:
@@ -282,4 +401,5 @@ def viewers_summary(organization_id, raw) -> dict:
     return {
         "units": [labels[key] for key in viewers["units"] if key in labels],
         "users": [item["text"] for item in viewer_people(organization_id, viewers["users"])],
+        "excluded": [item["text"] for item in viewer_people(organization_id, viewers["excluded"])],
     }

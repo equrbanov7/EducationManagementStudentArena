@@ -52,7 +52,7 @@
 {% for row in bp.rows %}
 <article class="svc-camp svb-card svq-card svq-card--{{ row.status }}" aria-labelledby="svb-card-{{ forloop.counter }}">
     <header class="svq-card__head">
-        <h3 id="svb-card-{{ forloop.counter }}" class="svc-camp__title svq-card__title"><a class="svb-card__link" href="{{ row.edit_url }}">{{ row.survey.title }}</a></h3>
+        <h3 id="svb-card-{{ forloop.counter }}" class="svc-camp__title svq-card__title"><a class="svb-card__link" href="{{ row.edit_url|default:row.results_url }}">{{ row.survey.title }}</a></h3>
         <div class="svq-chips">
             {% include "surveys/builder/_status_chip.html" with status=row.status teacher=row.survey.is_teacher_evaluation %}
             <span class="svc-chip svc-chip--muted">{{ row.kind_label }}</span>
@@ -73,7 +73,7 @@
         {% endif %}
     </dl>
     <div class="svc-camp__actions svq-card__foot">
-        <a class="svc-btn svc-btn--ghost" href="{{ row.edit_url }}"><i class="fas fa-pen" aria-hidden="true"></i> {% trans "Redaktə et" context "surveys.builder" %}</a>
+        {% if row.editable %}<a class="svc-btn svc-btn--ghost" href="{{ row.edit_url }}"><i class="fas fa-pen" aria-hidden="true"></i> {% trans "Redaktə et" context "surveys.builder" %}</a>{% endif %}
         {% if not row.survey.is_teacher_evaluation and row.survey.status != "draft" %}
         <a class="svc-btn svc-btn--ghost" href="{{ row.results_url }}"><i class="fas fa-chart-column" aria-hidden="true"></i> {% trans "Nəticələr" context "surveys.builder" %}</a>
         {% endif %}

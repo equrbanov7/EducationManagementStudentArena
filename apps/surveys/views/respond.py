@@ -235,7 +235,10 @@ def preview(request, survey_id):
         .select_related("template")
         .first()
     )
-    if survey is None:
+    from ..services.survey_access import can_see_in_builder
+
+    # Sahib 2026-12-05: başqasının sorğusunu (seçilməmisinizsə) önbaxışda da görmürsünüz.
+    if survey is None or not can_see_in_builder(survey, request.user, request=request):
         raise Http404
     questions = _questions(survey)
     context = _form_context(request, survey, questions)

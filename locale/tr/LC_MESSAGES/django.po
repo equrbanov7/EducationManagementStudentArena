@@ -126189,3 +126189,67 @@ msgid ""
 msgstr ""
 "Sınavdaki tüm öğrencilere %%(minutes)s dakika ek süre verilsin mi? Her "
 "birinin kalan süresinin üstüne eklenecek."
+
+msgctxt "surveys.builder"
+msgid "Başqa heç kim — vəzifəsindən asılı olmayaraq — bu sorğunu (qurucuda, nəticələrdə, heç yerdə) görmür, yalnız aşağıda seçdikləriniz."
+msgstr "Başka hiç kimse — görevinden bağımsız olarak — bu anketi (oluşturucuda, sonuçlarda, hiçbir yerde) görmez, yalnızca aşağıda seçtikleriniz."
+
+msgctxt "surveys.builder"
+msgid "Soldan şöbə seçəndə onun və alt bölmələrinin bütün əməkdaş və müəllimləri sağda işarəli görünür — kimisə çıxarmaq üçün işarəsini götürün. Başqa şəxsi əlavə etmək üçün sağda adını yazın. Seçilənlər yalnız ümumi nəticəni (faizlər, anonimlik həddi ilə) və Excel / CSV ixracını görür — cavab verənlərin adları açılmır."
+msgstr "Soldan birim seçtiğinizde onun ve alt birimlerinin tüm personeli ve öğretmenleri sağda işaretli görünür — birini çıkarmak için işaretini kaldırın. Başka birini eklemek için sağda adını yazın. Seçilenler yalnızca genel sonucu (yüzdeler, anonimlik eşiğiyle) ve Excel / CSV dışa aktarımını görür — yanıtlayanların adları açılmaz."
+
+msgctxt "surveys.builder"
+msgid "Axtarmaq üçün ən az {n} hərf yazın — və ya soldan şöbə seçin"
+msgstr "Aramak için en az {n} harf yazın — veya soldan birim seçin"
+
+msgctxt "surveys.builder"
+msgid "Nəticə tapılmadı"
+msgstr "Sonuç bulunamadı"
+
+msgctxt "surveys.builder"
+msgid "Seçilmiş şöbə ilə daxildir — işarəni götürsəniz nəticəni görməyəcək"
+msgstr "Seçilen birim üzerinden dahil — işareti kaldırırsanız sonucu görmeyecek"
+
+msgctxt "surveys.builder"
+msgid "Şöbə axtar"
+msgstr "Birim ara"
+
+msgctxt "surveys.builder"
+msgid "Seçilib"
+msgstr "Seçildi"
+
+msgctxt "surveys.builder"
+msgid "Nəticəni görəcək şəxslər"
+msgstr "Sonucu görecek kişiler"
+
+msgctxt "surveys.builder"
+msgid "Ad, soyad, ata adı və ya istifadəçi adı"
+msgstr "Ad, soyad, baba adı veya kullanıcı adı"
+
+msgctxt "surveys.builder"
+msgid "Görəcək"
+msgstr "Görecek"
+
+msgctxt "surveys.builder"
+msgid "+ yaradan və RİM rəhbəri"
+msgstr "+ oluşturan ve RİM başkanı"
+
+msgctxt "surveys.builder"
+msgid "Bu sorğunun nəticəsi sizə ayarlarda açılıb — yalnız baxa bilərsiniz."
+msgstr "Bu anketin sonucu ayarlarda size açıldı — yalnızca görüntüleyebilirsiniz."
+
+msgctxt "surveys.builder"
+msgid "Kim nə cavab verib — yalnız sizə görünür"
+msgstr "Kim ne yanıtladı — yalnızca size görünür"
+
+msgctxt "surveys.builder"
+msgid "Gizli bölmə: açmaq üçün klikləyin"
+msgstr "Gizli bölüm: açmak için tıklayın"
+
+msgctxt "surveys.builder"
+msgid "Cavabların sahiblərini gizlət"
+msgstr "Yanıt sahiplerini gizle"
+
+msgctxt "surveys.builder"
+msgid "Cavabların sahiblərini göstər"
+msgstr "Yanıt sahiplerini göster"
