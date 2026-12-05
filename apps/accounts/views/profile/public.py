@@ -95,6 +95,25 @@ def _viewer_can_see_contact(request, profile_user):
     ).exists()
 
 
+#: 2026-12-05 (sahib): «Akademik fəaliyyət» qrupları açıq profildə mənaya görə ayrı kartlara düşür — sertifikatlar
+#: kurs sertifikatları ilə bir yerdə, məqalə / kitab «Məqalələr və nəşrlər»-də, qalanı «Akademik fəaliyyət»-də.
+_CERTIFICATE_KINDS = frozenset({"certificate"})
+_PUBLICATION_KINDS = frozenset({"publication", "book"})
+
+
+def _split_academic_groups(groups):
+    certificates, publications, other = [], [], []
+    for group in groups:
+        kind = group["kind"]
+        if kind in _CERTIFICATE_KINDS:
+            certificates.append(group)
+        elif kind in _PUBLICATION_KINDS:
+            publications.append(group)
+        else:
+            other.append(group)
+    return certificates, publications, other
+
+
 #: Tələbə ailəsi — yalnız bu rollarda aktiv üzvlüyü olan hədəf «tələbə» sayılır
 #: (``core.people_visibility._STUDENT_ROLE_NAMES`` ilə eyni dəst).
 _STUDENT_ROLE_NAMES = frozenset({"student", "lead_student", "alumni"})
@@ -177,6 +196,22 @@ def public_user_profile(request, username):
         role_label=getattr(getattr(admin_membership, "role", None), "display_name", "") or "",
     )
 
+    certificate_groups, publication_groups, other_groups = _split_academic_groups(
+        academic_profile.display_groups_for(profile_user)
+    )
+    from apps.courses.public import public_showcase_context
+
+    showcase = public_showcase_context(request, profile_user)
+    has_any_content = bool(
+        (profile.bio or "").strip()
+        or showcase["courses"]
+        or showcase["certificates"]
+        or certificate_groups
+        or publication_groups
+        or other_groups
+        or posts_result["context"].get("published_posts_count")
+    )
+
     context = {
         "profile_user": profile_user,
         "profile": profile,
@@ -185,7 +220,11 @@ def public_user_profile(request, username):
         "profile_location": (profile.location or "").strip(),
         "admin_membership": admin_membership,
         "admin_position_label": admin_position_label,
-        "academic_display_groups": academic_profile.display_groups_for(profile_user),
+        "academic_display_groups": other_groups,
+        "certificate_groups": certificate_groups,
+        "publication_groups": publication_groups,
+        "showcase": showcase,
+        "has_any_content": has_any_content,
         "contact_phones": contact_phones,
         "is_self_preview": is_self_preview,
         **posts_result["context"],

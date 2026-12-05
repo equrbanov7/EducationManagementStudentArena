@@ -18,6 +18,10 @@ adı SAXLANILIR). `partials/ems_ui/_content_header.html` bunu `header_actions_in
 <a href="{% url 'courses:catalog' %}" class="ems-btn ems-btn--ghost" data-mc-catalog-link>
     <i class="fas fa-building-columns" aria-hidden="true"></i> {% trans "Kurs kataloqu" context "courses.catalog" %}
 </a>
+{# 2026-12-05 (sahib): sertifikatlı kursun verdiyi sertifikatın nümunəsi — «necə görünür?» #}
+<a href="{% url 'courses:certificate_sample' %}" class="ems-btn ems-btn--ghost" data-mc-cert-sample-link>
+    <i class="fas fa-award" aria-hidden="true"></i> {% trans "Sertifikat nümunəsi" context "courses.certificate" %}
+</a>
 {# 2026-12-02: bütün kurslarımın baxış / bəyənmə statistikası #}
 <a href="{% url 'courses:analytics' %}" class="ems-btn ems-btn--ghost" data-mc-stats-link>
     <i class="fas fa-chart-column" aria-hidden="true"></i> {% trans "Statistika" context "courses.analytics" %}

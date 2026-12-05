@@ -1,0 +1,36 @@
+{% load i18n %}
+{% comment %}Açıq profil: «Sertifikatlar» (2026-12-05, sahib) — iki mənbə bir kartda:
+1) sistemdə QAZANILMIŞ kurs sertifikatları (`showcase.certificates`) — kənar baxan publik yoxlama səhifəsinə
+   (`/yoxla/<kod>/`, maskalı ad), sahib öz daxili sertifikat səhifəsinə gedir;
+2) sahibin profilinə YÜKLƏDİYİ sertifikatlar («Akademik fəaliyyət» → Sertifikat, qoşma faylı ilə).
+Sahibin önizləməsində boşdursa — necə doldurmaq + nümunə sertifikat keçidi.{% endcomment %}
+<section class="ppx-card" aria-labelledby="ppx-certs-title">
+    <div class="ppx-card__bar">
+        <h2 class="ppx-card__title" id="ppx-certs-title"><i class="fas fa-award" aria-hidden="true"></i>{% trans 'Sertifikatlar' context 'accounts.public_profile' %}</h2>
+        <a class="ppx-more" href="{% url 'courses:certificate_sample' %}">{% trans 'Kurs sertifikatı nümunəsi' context 'accounts.public_profile' %} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    {% if showcase.certificates %}
+    <ul class="ppx-certs">
+        {% for cert in showcase.certificates %}
+        <li>
+            <a class="ppx-cert" href="{{ cert.url }}" target="_blank" rel="noopener">
+                <span class="ppx-cert__seal" aria-hidden="true"><i class="fas fa-award"></i></span>
+                <span class="ppx-cert__body">
+                    <span class="ppx-cert__title">{{ cert.title }}</span>
+                    <span class="ppx-cert__meta">{{ cert.course_title }} · {{ cert.issued_at|date:"d.m.Y" }}</span>
+                </span>
+                <span class="ppx-chip ppx-chip--ok"><i class="fas fa-qrcode" aria-hidden="true"></i>{% trans 'Yoxlanılır' context 'accounts.public_profile' %}</span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% if certificate_groups %}
+    {% include "accounts/public_profile/_academic_groups.html" with groups=certificate_groups hide_labels=True %}
+    {% endif %}
+    {% if not showcase.certificates and not certificate_groups %}
+    <p class="ppx-hint">
+        {% trans 'Hələ sertifikat yoxdur. Profilinizdə «Akademik fəaliyyət» → «Sertifikat» əlavə edib faylını yükləyin — burada görünəcək.' context 'accounts.public_profile' %}
+    </p>
+    {% endif %}
+</section>

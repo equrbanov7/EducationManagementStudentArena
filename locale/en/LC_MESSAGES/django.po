@@ -127114,6 +127114,293 @@ msgctxt "accounts.workload"
 msgid "%%(kind)s: müəllimin saatı rəsmi saatdan çoxdur."
 msgstr "%%(kind)s: the teacher's hours exceed the official hours."
 
+msgctxt "accounts.public_profile"
+msgid "Kurslar"
+msgstr "Courses"
+
+msgctxt "accounts.public_profile"
+msgid "Hamısı kataloqda"
+msgstr "All in the catalogue"
+
+msgctxt "accounts.public_profile"
+msgid "mövzu"
+msgstr "topics"
+
+msgctxt "accounts.public_profile"
+msgid "Sertifikatlı kursu bitirən tələbə QR kodla yoxlanılan rəsmi sertifikat alır."
+msgstr "Students who complete a certified course receive an official certificate verifiable by QR code."
+
+msgctxt "accounts.public_profile"
+msgid "Nümunəyə bax"
+msgstr "See a sample"
+
+msgctxt "accounts.public_profile"
+msgid "Sertifikatlar"
+msgstr "Certificates"
+
+msgctxt "accounts.public_profile"
+msgid "Kurs sertifikatı nümunəsi"
+msgstr "Sample course certificate"
+
+msgctxt "accounts.public_profile"
+msgid "Yoxlanılır"
+msgstr "Verifiable"
+
+msgctxt "accounts.public_profile"
+msgid "Hələ sertifikat yoxdur. Profilinizdə «Akademik fəaliyyət» → «Sertifikat» əlavə edib faylını yükləyin — burada görünəcək."
+msgstr "No certificates yet. Add one under «Academic activity» → «Certificate» in your profile and upload its file — it will appear here."
+
+msgctxt "accounts.public_profile"
+msgid "Məqalələr və nəşrlər"
+msgstr "Articles and publications"
+
+msgctxt "accounts.public_profile"
+msgid "Bu istifadəçi hələ kurs, sertifikat və ya məqalə paylaşmayıb."
+msgstr "This user has not shared any courses, certificates or articles yet."
+
+msgctxt "accounts.public_profile"
+msgid "açıq kurs"
+msgstr "open courses"
+
+msgctxt "accounts.public_profile"
+msgid "sertifikat"
+msgstr "certificates"
+
+msgctxt "accounts.public_profile"
+msgid "Profilinizi zənginləşdirin"
+msgstr "Enrich your profile"
+
+msgctxt "accounts.public_profile"
+msgid "«Kurslarım»da kursu «Bütün universitet» görünüşü ilə yayımlayın — burada görünəcək."
+msgstr "Publish a course in «My courses» with «Whole university» visibility — it will appear here."
+
+msgctxt "accounts.public_profile"
+msgid "Kurslarım"
+msgstr "My courses"
+
+msgctxt "accounts.public_profile"
+msgid "Sertifikat, məqalə, təhsil və təcrübənizi faylı ilə birgə əlavə edin."
+msgstr "Add your certificates, articles, education and experience together with their files."
+
+msgctxt "accounts.public_profile"
+msgid "Özünüz haqqında qısa məlumat yazın."
+msgstr "Write a short note about yourself."
+
+msgctxt "courses.certificate"
+msgid "NÜMUNƏ"
+msgstr "SAMPLE"
+
+msgctxt "courses.certificate"
+msgid "Sertifikat nümunəsi"
+msgstr "Sample certificate"
+
+msgctxt "courses.certificate"
+msgid "Geri"
+msgstr "Back"
+
+msgctxt "courses.certificate"
+msgid "Veb proqramlaşdırmanın əsasları"
+msgstr "Web programming fundamentals"
+
+#, python-format
+msgctxt "courses.certificate"
+msgid "Bu, nümunədir. Sertifikatlı kursun yekun imtahanından ən azı %(percent)s nəticə göstərən tələbə belə rəsmi sertifikat alır: PDF yükləyir, çap edir, hər kəs isə QR kodla həqiqiliyini yoxlayır."
+msgstr "This is a sample. A student who scores at least %(percent)s in the final exam of a certified course receives an official certificate like this: they download the PDF, print it, and anyone can verify it by QR code."
+
+msgctxt "courses.certificate.texts"
+msgid "Qısa ad (WCU)"
+msgstr "Short name (WCU)"
+
+msgctxt "courses.certificate.texts"
+msgid "Təşkilatın adı"
+msgstr "Organisation name"
+
+msgctxt "courses.certificate.texts"
+msgid "Başlıq"
+msgstr "Title"
+
+msgctxt "courses.certificate.texts"
+msgid "Alt başlıq"
+msgstr "Subtitle"
+
+msgctxt "courses.certificate.texts"
+msgid "Giriş cümləsi"
+msgstr "Opening line"
+
+msgctxt "courses.certificate.texts"
+msgid "Əsas mətn"
+msgstr "Main text"
+
+msgctxt "courses.certificate.texts"
+msgid "İxtisas sözü"
+msgstr "Credential label"
+
+msgctxt "courses.certificate.texts"
+msgid "Tarix imzası"
+msgstr "Date caption"
+
+msgctxt "courses.certificate.texts"
+msgid "Müəllim imzası"
+msgstr "Teacher caption"
+
+msgctxt "courses.certificate.texts"
+msgid "İkinci imza — ad"
+msgstr "Second signature — name"
+
+msgctxt "courses.certificate.texts"
+msgid "İkinci imza — vəzifə"
+msgstr "Second signature — position"
+
+msgctxt "courses.certificate.texts"
+msgid "Möhürdəki söz"
+msgstr "Word on the seal"
+
+msgctxt "courses.certificate.texts"
+msgid "QR üstündəki yazı"
+msgstr "Caption above the QR"
+
+msgctxt "courses.certificate.texts"
+msgid "Başlıq hissəsi"
+msgstr "Header"
+
+msgctxt "courses.certificate.texts"
+msgid "İmzalar, möhür və QR"
+msgstr "Signatures, seal and QR"
+
+msgctxt "courses.certificate.texts"
+msgid "Sertifikat mətnləri"
+msgstr "Certificate texts"
+
+msgctxt "courses.certificate.texts"
+msgid "Defolt mətnlər bərpa olundu."
+msgstr "Default texts restored."
+
+msgctxt "courses.certificate.texts"
+msgid "Sertifikat mətnləri yadda saxlanıldı. Yeni sertifikatlar bu mətnlə veriləcək."
+msgstr "Certificate texts saved. New certificates will be issued with this text."
+
+msgctxt "courses.certificate.texts"
+msgid "Sertifikatın üzərindəki yazıları burada dəyişin — önizləmədə dərhal görünür. Saxlanan mətn yalnız bundan sonra veriləcək sertifikatlara tətbiq olunur; verilmiş sertifikatlar dəyişmir."
+msgstr "Change the wording on the certificate here — the preview updates instantly. Saved text applies only to certificates issued from now on; issued certificates do not change."
+
+msgctxt "courses.certificate.texts"
+msgid "Nümunə səhifəsi"
+msgstr "Sample page"
+
+msgctxt "courses.certificate.texts"
+msgid "Nümunə PDF"
+msgstr "Sample PDF"
+
+msgctxt "courses.certificate.texts"
+msgid "Bəzi sahələr çox uzundur — qırmızı ilə işarələnənləri qısaldın."
+msgstr "Some fields are too long — shorten the ones marked in red."
+
+msgctxt "courses.certificate.texts"
+msgid "{course} — kursun adı, {score} — imtahan nəticəsi; sertifikatda avtomatik dolur."
+msgstr "{course} — course name, {score} — exam result; filled in automatically on the certificate."
+
+#, python-format
+msgctxt "courses.certificate.texts"
+msgid "Ən çox %(n)s simvol."
+msgstr "At most %(n)s characters."
+
+msgctxt "courses.certificate.texts"
+msgid "Yadda saxla"
+msgstr "Save"
+
+msgctxt "courses.certificate.texts"
+msgid "Defolt mətnləri bərpa et"
+msgstr "Restore default texts"
+
+msgctxt "courses.certificate.texts"
+msgid "Önizləmə"
+msgstr "Preview"
+
+msgctxt "courses.certificate.texts"
+msgid "Canlı önizləmə"
+msgstr "Live preview"
+
+msgctxt "courses.certificate"
+msgid "Mətnləri redaktə et"
+msgstr "Edit texts"
+
+msgctxt "courses.certificate"
+msgid "Nümunə PDF"
+msgstr "Sample PDF"
+
+msgctxt "courses.certificate"
+msgid "Sertifikatın mətnlərini redaktə et"
+msgstr "Edit certificate texts"
+
+msgctxt "courses.certificate"
+msgid "başlıq, WCU, imzalar; bütün sertifikatlı kurslar üçün ortaqdır."
+msgstr "title, WCU, signatures; shared by all certified courses."
+
+msgctxt "verification.public"
+msgid "Sertifikat həqiqidir"
+msgstr "The certificate is genuine"
+
+msgctxt "verification.public"
+msgid "Sertifikat ləğv edilib"
+msgstr "The certificate has been revoked"
+
+msgctxt "verification.public"
+msgid "Sertifikatın məlumatları"
+msgstr "Certificate details"
+
+msgctxt "verification.public"
+msgid "Məxfilik üçün soyad qısaldılıb."
+msgstr "The surname is shortened for privacy."
+
+msgctxt "verification.public"
+msgid "Kurs"
+msgstr "Course"
+
+msgctxt "verification.public"
+msgid "Nəticə"
+msgstr "Result"
+
+msgctxt "verification.public"
+msgid "İstiqamət"
+msgstr "Track"
+
+msgctxt "verification.public"
+msgid "Həqiqiliyindən necə əmin olmaq olar?"
+msgstr "How can you be sure it is genuine?"
+
+msgctxt "verification.public"
+msgid "Ünvanı yoxlayın."
+msgstr "Check the address."
+
+#, python-format
+msgctxt "verification.public"
+msgid "Brauzerin ünvan sətrində <code class=\"dv-host\">%(host)s</code> olmalıdır. Başqa ünvanda açılan «yoxlama» səhifəsinə etibar etməyin."
+msgstr "The browser address bar must show <code class=\"dv-host\">%(host)s</code>. Do not trust a “verification” page opened at any other address."
+
+msgctxt "verification.public"
+msgid "Məlumatları tutuşdurun."
+msgstr "Compare the details."
+
+msgctxt "verification.public"
+msgid "Sənəddəki ad, başlıq, kurs, nəticə, tarix və yoxlama kodu yuxarıdakılarla eyni olmalıdır."
+msgstr "The name, title, course, result, date and verification code on the document must match the ones above."
+
+msgctxt "verification.public"
+msgid "PDF faylı yoxlayın — ən etibarlı yol."
+msgstr "Check the PDF file — the most reliable way."
+
+msgctxt "verification.public"
+msgid "Faylın bir hərfi belə dəyişdirilibsə, sistem bunu dərhal görür."
+msgstr "If even a single letter of the file was changed, the system detects it at once."
+
+msgctxt "verification.public"
+msgid "Rəqəmsal iz (SHA-256) — özünüz yoxlamaq üçün"
+msgstr "Digital fingerprint (SHA-256) — to check it yourself"
+
+msgctxt "verification.public"
+msgid "Kompüterinizdə faylın SHA-256 həşini hesablayın (macOS/Linux: shasum -a 256 fayl.pdf, Windows: certutil -hashfile fayl.pdf SHA256) — nəticə bu izlə eyni olmalıdır."
+msgstr "Compute the file's SHA-256 hash on your computer (macOS/Linux: shasum -a 256 file.pdf, Windows: certutil -hashfile file.pdf SHA256) — the result must equal this fingerprint."
+
 msgid "Apellyasiya"
 msgstr "Appeal"
 
@@ -127236,6 +127523,38 @@ msgstr "Write at least 20 characters — what is wrong and what the correct scor
 
 msgid "Əyani"
 msgstr "Full-time"
+
+msgctxt "exams.final_results"
+msgid "Soyad Ad Ata adı"
+msgstr "Last name, first name, patronymic"
+
+msgctxt "exams.final_results"
+msgid "İstifadəçi adı"
+msgstr "Username"
+
+msgctxt "exams.final_results"
+msgid "Giriş balı"
+msgstr "Entry score"
+
+msgctxt "exams.final_results"
+msgid "İmtahan balı"
+msgstr "Exam score"
+
+msgctxt "exams.final_results"
+msgid "Apellyasiya balı"
+msgstr "Appeal score"
+
+msgctxt "exams.final_results"
+msgid "Dəyişiklik"
+msgstr "Change"
+
+msgctxt "exams.final_results"
+msgid "Yekun bal"
+msgstr "Final score"
+
+msgctxt "exams.final_results"
+msgid "Yekun nəticələr"
+msgstr "Final results"
 
 msgctxt "exams.final_results"
 msgid "Kəsildi"
@@ -127430,23 +127749,6 @@ msgctxt "profile.section"
 msgid "Yekun imtahan nəticələri"
 msgstr "Final exam results"
 
-
-msgctxt "registrar.final_results"
-msgid "Keçdi"
-msgstr "Passed"
-
-msgctxt "registrar.final_results"
-msgid "Kəsildi — imtahana buraxılmayıb (q/b)"
-msgstr "Failed — not admitted to the exam (n/a)"
-
-msgctxt "registrar.final_results"
-msgid "Kəsildi — təkrar imtahan"
-msgstr "Failed — resit exam"
-
-msgctxt "registrar.final_results"
-msgid "Nəticə yoxdur"
-msgstr "No result"
-
 msgctxt "registrar.final_results"
 msgid "1-ci kurs"
 msgstr "Year 1"
@@ -127471,34 +127773,18 @@ msgctxt "registrar.final_results"
 msgid "6-cı kurs"
 msgstr "Year 6"
 
-msgctxt "exams.final_results"
-msgid "Soyad Ad Ata adı"
-msgstr "Last name, first name, patronymic"
+msgctxt "registrar.final_results"
+msgid "Keçdi"
+msgstr "Passed"
 
-msgctxt "exams.final_results"
-msgid "İstifadəçi adı"
-msgstr "Username"
+msgctxt "registrar.final_results"
+msgid "Kəsildi — imtahana buraxılmayıb (q/b)"
+msgstr "Failed — not admitted to the exam (n/a)"
 
-msgctxt "exams.final_results"
-msgid "Giriş balı"
-msgstr "Entry score"
+msgctxt "registrar.final_results"
+msgid "Kəsildi — təkrar imtahan"
+msgstr "Failed — resit exam"
 
-msgctxt "exams.final_results"
-msgid "İmtahan balı"
-msgstr "Exam score"
-
-msgctxt "exams.final_results"
-msgid "Apellyasiya balı"
-msgstr "Appeal score"
-
-msgctxt "exams.final_results"
-msgid "Dəyişiklik"
-msgstr "Change"
-
-msgctxt "exams.final_results"
-msgid "Yekun bal"
-msgstr "Final score"
-
-msgctxt "exams.final_results"
-msgid "Yekun nəticələr"
-msgstr "Final results"
+msgctxt "registrar.final_results"
+msgid "Nəticə yoxdur"
+msgstr "No result"

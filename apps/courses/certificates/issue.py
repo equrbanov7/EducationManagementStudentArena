@@ -23,6 +23,7 @@ from apps.verification.public import DocType, issue_sealed_document, mark_for, m
 
 from .eligibility import STATE_ELIGIBLE, STATE_ISSUED, certificate_status
 from .pdf import CertificateFacts, render_certificate_pdf
+from .texts import resolve as resolve_texts
 
 _CTX = "courses.certificate"
 logger = logging.getLogger("courses")
@@ -96,7 +97,13 @@ def render_pdf(certificate: CourseCertificate) -> bytes:
             organization=organization,
             facts=facts_for(certificate, organization),
             mark=mark_for(certificate.seal_code, certificate.issued_at),
+            texts=texts_for(certificate),
         )
+
+
+def texts_for(certificate: CourseCertificate) -> dict:
+    """Sertifikatın mətnləri: verilmə anındakı snapshot; köhnə (snapshotsuz) sertifikatda təşkilatın cari mətni."""
+    return resolve_texts(certificate.organization, snapshot=certificate.texts or None)
 
 
 def issue_certificate(*, course, user, request=None) -> CourseCertificate:
@@ -125,9 +132,10 @@ def issue_certificate(*, course, user, request=None) -> CourseCertificate:
             teacher_name=(_full_name(owner) if owner else "")[:200],
         )
         facts = facts_for(certificate, organization)
+        certificate.texts = resolve_texts(organization)
 
         def _render(mark):
-            return render_certificate_pdf(organization=organization, facts=facts, mark=mark)
+            return render_certificate_pdf(organization=organization, facts=facts, mark=mark, texts=certificate.texts)
 
         data, seal = issue_sealed_document(
             organization=organization,
@@ -146,4 +154,4 @@ def issue_certificate(*, course, user, request=None) -> CourseCertificate:
     return certificate
 
 
-__all__ = ["CertificateNotAllowed", "facts_for", "format_percent", "issue_certificate", "render_pdf"]
+__all__ = ["CertificateNotAllowed", "facts_for", "format_percent", "issue_certificate", "render_pdf", "texts_for"]
