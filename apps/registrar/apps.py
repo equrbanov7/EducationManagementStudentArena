@@ -22,6 +22,17 @@ class RegistrarConfig(AppConfig):
         _register_lesson_author_freeze()
         _register_syllabus_carry()
         _register_enrollment_events()
+        _register_passive_autofill()
+
+
+def _register_passive_autofill():
+    """Sahib 2026-12-05: müəllim yük saatını yazıb bitirəndə rəsmi saata qədər «Passiv» dərslər (``passive_autofill``)."""
+    from django.db.models.signals import post_save
+
+    from .models import Lesson
+    from .passive_autofill import lesson_changed
+
+    post_save.connect(lesson_changed, sender=Lesson, dispatch_uid="registrar_passive_autofill_lesson_saved")
 
 
 def _register_enrollment_events():

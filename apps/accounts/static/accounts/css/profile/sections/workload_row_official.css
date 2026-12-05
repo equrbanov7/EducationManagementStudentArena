@@ -1,0 +1,34 @@
+/* «Plan sətri» modalının 5-ci bölməsi — fənnin rəsmi saatı (sahib 2026-12-05, məcburi).
+ * `workload_row_modal.css`-dən SONRA yüklənir; bölmə çərçivəsi `.wl-rowform__section`-dandır. */
+
+.wl-official {
+  border-color: var(--ems-primary-100, #d5e3fb);
+  background: var(--ems-primary-50, #eef4ff);
+}
+
+.wl-official__required {
+  margin-inline-start: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  color: var(--ems-danger-700, #b42318);
+  background: var(--ems-danger-50, #fef3f2);
+}
+
+.wl-official__summary {
+  margin: 10px 0 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ems-primary-800, #1e3a8a);
+  background: var(--ems-surface, #fff);
+}
+
+.wl-official__summary.is-warning {
+  color: var(--ems-warning-800, #93370d);
+  background: var(--ems-warning-50, #fffaeb);
+}

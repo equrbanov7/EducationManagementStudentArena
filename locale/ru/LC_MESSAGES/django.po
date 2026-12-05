@@ -126901,3 +126901,79 @@ msgstr "закрыт: %(date)s"
 msgctxt "surveys.results"
 msgid "Sorğulara qayıt"
 msgstr "Вернуться к опросам"
+
+msgctxt "workload.official_hours"
+msgid "Mühazirə"
+msgstr "Лекция"
+
+msgctxt "workload.official_hours"
+msgid "Seminar"
+msgstr "Семинар"
+
+msgctxt "workload.official_hours"
+msgid "Laboratoriya"
+msgstr "Лабораторная"
+
+msgctxt "workload.official_hours"
+msgid "Fənnin rəsmi saatını yazın (bir qrup üçün mühazirə, seminar, laboratoriya) — bu hissə məcburidir."
+msgstr "Укажите официальные часы предмета (лекция, семинар, лабораторная на одну группу) — это обязательно."
+
+#, python-format
+msgctxt "workload.official_hours"
+msgid "%(kind)s: müəllimin jurnal saatı (%(plan)s) fənnin rəsmi saatından (%(official)s) çox ola bilməz."
+msgstr "%(kind)s: часы преподавателя в журнале (%(plan)s) не могут превышать официальные часы предмета (%(official)s)."
+
+#, python-format
+msgctxt "workload.plan_row_duplicates"
+msgid "patok (%(n)s qrup)"
+msgstr "поток (%(n)s групп)"
+
+msgctxt "workload.plan_row_duplicates"
+msgid "Bu qrupun bu fənn üzrə plan sətri artıq var (başqa kafedrada və ya bu sənəddə). Yenə də əlavə edilsin?"
+msgstr "У этой группы уже есть строка плана по этому предмету (на другой кафедре или в этом документе). Всё равно добавить?"
+
+msgctxt "registrar.passive_autofill"
+msgid "Passiv saat (avtomatik)"
+msgstr "Пассивные часы (автоматически)"
+
+msgctxt "core.runtime_settings"
+msgid "Passiv saatın avtomatik doldurulması"
+msgstr "Автоматическое заполнение пассивных часов"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılıbsa müəllim jurnalda öz yük saatını yazıb bitirəndə fənnin rəsmi saatına qədər qalan hissə «Passiv» dərslərlə avtomatik doldurulur: semestrin əvvəlindən, bayram və qeyri-iş günləri keçilməklə, müəllimin və qrupun boş saatlarına, həftədə 2–3 dərs. Söndürüləndə yeni doldurma olmur, yaradılmış passiv dərslər qalır."
+msgstr "Если включено, после того как преподаватель внёс в журнал свои часы нагрузки, остаток до официальных часов предмета автоматически заполняется «пассивными» занятиями: с начала семестра, без праздников и нерабочих дней, в свободное время преподавателя и группы, 2–3 занятия в неделю. Если выключено, новое заполнение не выполняется, созданные пассивные занятия остаются."
+
+msgctxt "accounts.workload"
+msgid "Müəllimin jurnal saatı"
+msgstr "Часы преподавателя в журнале"
+
+msgctxt "accounts.workload"
+msgid "Müəllimin jurnalda yazacağı və yükünə düşən saat. Plan — bir axın və ya bir qrup üçün saat. Cəmi = plan × say, avtomatik hesablanır; lazım olsa əl ilə dəyişin."
+msgstr "Часы, которые преподаватель внесёт в журнал и которые идут в его нагрузку. План — часы на один поток или одну группу. Итого = план × количество, считается автоматически; при необходимости измените вручную."
+
+msgctxt "accounts.workload"
+msgid "Fənnin rəsmi saatı"
+msgstr "Официальные часы предмета"
+
+msgctxt "accounts.workload"
+msgid "məcburi"
+msgstr "обязательно"
+
+msgctxt "accounts.workload"
+msgid "Bir qrup üçün fənnin tədris planındakı saatı (məs. 30 mühazirə + 15 seminar = 45). Müəllim öz saatını jurnalda yazıb bitirəndə qalan hissə «Passiv» dərslərlə avtomatik doldurulur: semestrin əvvəlindən, bayram və qeyri-iş günləri keçilməklə, müəllimin və qrupun boş günlərinə."
+msgstr "Часы предмета по учебному плану на одну группу (напр. 30 лекций + 15 семинаров = 45). Когда преподаватель внесёт свои часы в журнал, остаток автоматически заполняется «пассивными» занятиями: с начала семестра, без праздников и нерабочих дней, в свободные дни преподавателя и группы."
+
+#, python-format
+msgctxt "accounts.workload"
+msgid "Rəsmi: %%(official)s s · Müəllim: %%(teacher)s s · Passiv (avtomatik): %%(passive)s s"
+msgstr "Официально: %%(official)s ч · Преподаватель: %%(teacher)s ч · Пассивно (авто): %%(passive)s ч"
+
+msgctxt "accounts.workload"
+msgid "Rəsmi saat yazılmayıb — yadda saxlamaq üçün ən azı bir növü doldurun."
+msgstr "Официальные часы не указаны — чтобы сохранить, заполните хотя бы один вид."
+
+#, python-format
+msgctxt "accounts.workload"
+msgid "%%(kind)s: müəllimin saatı rəsmi saatdan çoxdur."
+msgstr "%%(kind)s: часы преподавателя превышают официальные."

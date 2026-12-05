@@ -103,6 +103,11 @@ def off_schedule_flag_enabled() -> bool:
     return runtime_settings.get_bool("journal.off_schedule_flag")
 
 
+def passive_autofill_enabled() -> bool:
+    """Sahib 2026-12-05: müəllim yük saatını yazıb bitirəndə rəsmi saata qədər «Passiv» dərslərin avto-doldurulması."""
+    return runtime_settings.get_bool("journal.passive_autofill")
+
+
 def ai_assistant_button_enabled() -> bool:
     """Küncdəki AI köməkçi düyməsi ümumiyyətlə göstərilirmi (istifadəçi öz ekranında ayrıca gizlədə bilər)."""
     return runtime_settings.get_bool("ai.assistant_button")

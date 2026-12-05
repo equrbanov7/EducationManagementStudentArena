@@ -4137,3 +4137,9 @@ msgstr "Поток"
 
 msgid "Axın üzrə saat"
 msgstr "Часы на поток"
+
+msgid "Plan sətri artıq var"
+msgstr "Строка плана уже есть"
+
+msgid "Yenə də əlavə et"
+msgstr "Всё равно добавить"

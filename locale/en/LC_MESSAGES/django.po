@@ -126687,3 +126687,79 @@ msgstr "closed: %(date)s"
 msgctxt "surveys.results"
 msgid "Sorğulara qayıt"
 msgstr "Back to surveys"
+
+msgctxt "workload.official_hours"
+msgid "Mühazirə"
+msgstr "Lecture"
+
+msgctxt "workload.official_hours"
+msgid "Seminar"
+msgstr "Seminars"
+
+msgctxt "workload.official_hours"
+msgid "Laboratoriya"
+msgstr "Laboratory"
+
+msgctxt "workload.official_hours"
+msgid "Fənnin rəsmi saatını yazın (bir qrup üçün mühazirə, seminar, laboratoriya) — bu hissə məcburidir."
+msgstr "Enter the subject's official hours (lecture, seminar, laboratory for one group) — this part is required."
+
+#, python-format
+msgctxt "workload.official_hours"
+msgid "%(kind)s: müəllimin jurnal saatı (%(plan)s) fənnin rəsmi saatından (%(official)s) çox ola bilməz."
+msgstr "%(kind)s: the teacher's journal hours (%(plan)s) cannot exceed the subject's official hours (%(official)s)."
+
+#, python-format
+msgctxt "workload.plan_row_duplicates"
+msgid "patok (%(n)s qrup)"
+msgstr "joint lecture (%(n)s groups)"
+
+msgctxt "workload.plan_row_duplicates"
+msgid "Bu qrupun bu fənn üzrə plan sətri artıq var (başqa kafedrada və ya bu sənəddə). Yenə də əlavə edilsin?"
+msgstr "This group already has a plan row for this subject (in another department or in this document). Add anyway?"
+
+msgctxt "registrar.passive_autofill"
+msgid "Passiv saat (avtomatik)"
+msgstr "Passive hours (automatic)"
+
+msgctxt "core.runtime_settings"
+msgid "Passiv saatın avtomatik doldurulması"
+msgstr "Automatic filling of passive hours"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılıbsa müəllim jurnalda öz yük saatını yazıb bitirəndə fənnin rəsmi saatına qədər qalan hissə «Passiv» dərslərlə avtomatik doldurulur: semestrin əvvəlindən, bayram və qeyri-iş günləri keçilməklə, müəllimin və qrupun boş saatlarına, həftədə 2–3 dərs. Söndürüləndə yeni doldurma olmur, yaradılmış passiv dərslər qalır."
+msgstr "When on, once the teacher has entered their own load hours in the journal, the rest up to the subject's official hours is filled automatically with “Passive” lessons: from the start of the semester, skipping holidays and non-working days, in free time slots of both the teacher and the group, 2–3 lessons a week. When off, no new filling happens; passive lessons already created remain."
+
+msgctxt "accounts.workload"
+msgid "Müəllimin jurnal saatı"
+msgstr "Teacher's journal hours"
+
+msgctxt "accounts.workload"
+msgid "Müəllimin jurnalda yazacağı və yükünə düşən saat. Plan — bir axın və ya bir qrup üçün saat. Cəmi = plan × say, avtomatik hesablanır; lazım olsa əl ilə dəyişin."
+msgstr "Hours the teacher will enter in the journal and that count towards their load. Plan — hours for one stream or one group. Total = plan × count, calculated automatically; change it manually if needed."
+
+msgctxt "accounts.workload"
+msgid "Fənnin rəsmi saatı"
+msgstr "Official hours of the subject"
+
+msgctxt "accounts.workload"
+msgid "məcburi"
+msgstr "required"
+
+msgctxt "accounts.workload"
+msgid "Bir qrup üçün fənnin tədris planındakı saatı (məs. 30 mühazirə + 15 seminar = 45). Müəllim öz saatını jurnalda yazıb bitirəndə qalan hissə «Passiv» dərslərlə avtomatik doldurulur: semestrin əvvəlindən, bayram və qeyri-iş günləri keçilməklə, müəllimin və qrupun boş günlərinə."
+msgstr "The subject's hours in the curriculum for one group (e.g. 30 lecture + 15 seminar = 45). Once the teacher has entered their own hours in the journal, the rest is filled automatically with “Passive” lessons: from the start of the semester, skipping holidays and non-working days, on days free for both the teacher and the group."
+
+#, python-format
+msgctxt "accounts.workload"
+msgid "Rəsmi: %%(official)s s · Müəllim: %%(teacher)s s · Passiv (avtomatik): %%(passive)s s"
+msgstr "Official: %%(official)s h · Teacher: %%(teacher)s h · Passive (automatic): %%(passive)s h"
+
+msgctxt "accounts.workload"
+msgid "Rəsmi saat yazılmayıb — yadda saxlamaq üçün ən azı bir növü doldurun."
+msgstr "Official hours are not filled in — fill in at least one type to save."
+
+#, python-format
+msgctxt "accounts.workload"
+msgid "%%(kind)s: müəllimin saatı rəsmi saatdan çoxdur."
+msgstr "%%(kind)s: the teacher's hours exceed the official hours."

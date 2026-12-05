@@ -41,8 +41,12 @@ from ..services import (
     unassign_amended,
 )
 from ..services.all_chairs import ALL_CHAIRS
+from ..services.official_hours import INPUT_CODES as OFFICIAL_INPUT_CODES
+from ..services.official_hours import OFFICIAL_FIELDS, prepare_official
+from ..services.passive_targets import schedule_for_row
 from ..services.patok import LEAD_ERRORS
 from ..services.patok_streams import STREAM_ERRORS
+from ..services.plan_row_duplicates import DuplicatePlanRow, ensure_no_duplicate, log_forced_duplicate
 from ..services.row_derivation import period_season, prepare_row_payload, specialty_by_group
 from ..services.tasks import ROW_HAS_OBJECTIONS, TOTAL_BELOW_ASSIGNED
 from ._base import active_organization, actor_for, denied, error, json_body, no_org
@@ -72,6 +76,7 @@ _INPUT_CODES = frozenset(
         "workload.sub_number_invalid",
         "workload.sub_number_activity",
         *STREAM_ERRORS,
+        *OFFICIAL_INPUT_CODES,  # sahib 2026-12-05: rəsmi saat məcburidir / müəllimin saatı ondan çox ola bilməz
     }
 )
 
@@ -412,6 +417,11 @@ def row_save(request) -> JsonResponse:
             row = TeachingTaskRow.objects.filter(pk=row_pk, task=instance).first() if row_pk is not None else None
             if row is None:
                 return error("workload.row_not_found", "Sətir tapılmadı.", status=404)
+        # Sahib 2026-12-05: fənnin rəsmi saatı məcburidir; eyni qrup + fənn başqa sətirdədirsə — təsdiqlə əlavə.
+        # İcazə ƏVVƏL: baxış hüququ olan başqa kafedraların sətirlərini 409 cavabında görməsin.
+        ensure_can_manage(actor, instance.chair_id)
+        payload = prepare_official(payload, row)
+        forced = ensure_no_duplicate(task=instance, data=payload, row=row)
         saved = save_row_amended(
             task=instance,
             actor=actor,
@@ -421,9 +431,17 @@ def row_save(request) -> JsonResponse:
             shrink=_truthy(payload.get("shrink_assignments")),
             request=request,
         )
+    except DuplicatePlanRow as exc:
+        return JsonResponse(
+            {"ok": False, "error": exc.code, "message": exc.message, "duplicates": exc.duplicates}, status=409
+        )
     except WorkloadDenied as exc:
         # Audit 2026-09-28 W2: bölünmüş saatdan az cəm — vəziyyət toqquşması (409).
         return _write_denied(exc)
+    if forced:
+        log_forced_duplicate(task=instance, row=saved, duplicates=forced, actor=actor, request=request)
+    if any(field in payload for field, _plan in OFFICIAL_FIELDS.values()):
+        schedule_for_row(saved)  # rəsmi saata qədər passiv dərslər — commit-dən sonra (sahib 2026-12-05)
     return JsonResponse(
         {"ok": True, "row_id": str(saved.pk), "warnings": row_warnings(saved), "task": _task_payload(instance)}
     )

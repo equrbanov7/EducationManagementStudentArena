@@ -196,6 +196,9 @@ class Lesson(ReferenceIdentityValidationMixin, UUIDModel, TimeStampedModel):
     #: «Passiv» dərs (sahib 2026-11-14): saat yazılır, amma müəllimin keçirilmiş saatına / həddə / yükə / qayıb
     #: məxrəcinə DÜŞMÜR, xana yazılmır; «Keçilmiş dərslər»də ayrıca sayılır. Qaydalar: :mod:`apps.registrar.passive_lessons`.
     is_passive = models.BooleanField(default=False, db_default=False, help_text="Passiv dərs — saat hesabına düşmür.")
+    #: Sistemin özü yaratdığı passiv dərs (sahib 2026-12-05, :mod:`apps.registrar.passive_autofill`): müəllim yük
+    #: saatını yazıb bitirəndə fənnin rəsmi saatına qədər qalan hissə. Yalnız bu dərsləri sistem silir/yeniləyir.
+    auto_passive = models.BooleanField(default=False, db_default=False, help_text="Sistemin avtomatik passiv dərsi.")
 
     objects = models.Manager()
 

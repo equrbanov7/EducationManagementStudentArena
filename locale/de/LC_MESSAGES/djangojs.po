@@ -4206,3 +4206,9 @@ msgstr "Strom"
 
 msgid "Axın üzrə saat"
 msgstr "Stunden je Strom"
+
+msgid "Plan sətri artıq var"
+msgstr "Planzeile existiert bereits"
+
+msgid "Yenə də əlavə et"
+msgstr "Trotzdem hinzufügen"

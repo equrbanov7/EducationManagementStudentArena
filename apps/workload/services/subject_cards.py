@@ -29,6 +29,7 @@ from types import SimpleNamespace
 from ..constants import Activity, EducationForm, RowKind
 from .offering_rules import multiplier, per_group_hours
 from .offering_shares import _assignment_group
+from .official_hours import has_official, official_hours
 from .patok import is_partner, partner_lectures
 from .queries import _ACTIVITY_LABELS, MAX_PAGE_LIMIT, _label, _serialize, base_rows_queryset, task_rows
 
@@ -205,7 +206,8 @@ def _subject_hours(rows) -> list:
     for row in rows:
         if row.row_kind != RowKind.TEACHING:
             continue
-        hours = per_group_hours(row)
+        # Sahib 2026-12-05: rəsmi saat yazılıbsa fənnin öz saatı odur (müəllimin jurnal saatı ondan az ola bilər).
+        hours = official_hours(row) if has_official(row) else per_group_hours(row)
         counters = by_form.setdefault(row.education_form or "", {kind: Counter() for kind in _OWN_KINDS})
         for kind in _OWN_KINDS:
             if int(hours.get(kind) or 0) > 0:

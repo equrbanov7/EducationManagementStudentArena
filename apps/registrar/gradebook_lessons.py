@@ -16,7 +16,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import pgettext
 
-from apps.registrar import grade_audit, journal_edit_windows
+from apps.registrar import grade_audit, journal_edit_windows, passive_autofill
 from apps.registrar.models import CourseOffering, Lesson, LessonKind, LessonMark
 from core import academic_rules
 
@@ -580,7 +580,7 @@ def delete_lesson(*, lesson, by_user=None, allow_locked=False, full_edit=False) 
     offering = lesson.offering
     label = f"{lesson.date} · {lesson.get_kind_display()}"
     touched = [m.enrollment for m in LessonMark.objects.filter(lesson=lesson).select_related("enrollment")]
-    lesson.delete()
+    passive_autofill.delete_lesson_row(lesson)  # sahib 2026-12-05: + rəsmi saata qədər passiv balans (commit-dən sonra)
     for enrollment in touched:
         recompute_absence_hours(enrollment=enrollment)
     grade_audit.log_grade_changes(
