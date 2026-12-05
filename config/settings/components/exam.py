@@ -17,7 +17,9 @@ idarə olunur (asılılıqlar: bax base.py).
 # .env ilə override oluna bilər (böyük miqyasda artırın).
 EXAM_AUTOSAVE_INTERVAL_MS = _env_int_setting("EXAM_AUTOSAVE_INTERVAL_MS", 30_000, minimum=10_000)
 EXAM_AUTOSAVE_JITTER_MS = _env_int_setting("EXAM_AUTOSAVE_JITTER_MS", 10_000, minimum=0)
-EXAM_AUTOSAVE_BINARY_UPLOADS_ENABLED = _env_bool_setting("EXAM_AUTOSAVE_BINARY_UPLOADS_ENABLED", False)
+# Sahib 2026-12-05: yazılı imtahanda tələbə kompüter dəyişəndə / brauzer çökəndə yüklədiyi fayl və rəsm də
+# serverdə olsun — autosave onları da yazır (fayl yalnız seçimi dəyişən suala göndərilir, take_exam/draft_send.js).
+EXAM_AUTOSAVE_BINARY_UPLOADS_ENABLED = _env_bool_setting("EXAM_AUTOSAVE_BINARY_UPLOADS_ENABLED", True)
 # Audit 2026-09-13 EX-05: taymer 0-a düşəndə client 1,5 s sonra «finish»
 # göndərir; server isə POST-u oxumadan cəhdi «expired» edirdi — son cavab(lar)
 # itirdi. Deadline-dan sonra bu qədər saniyə ərzində gələn yazı kilid altında

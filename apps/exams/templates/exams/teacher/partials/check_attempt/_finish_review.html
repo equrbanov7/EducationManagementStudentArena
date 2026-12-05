@@ -1,0 +1,31 @@
+{% load i18n %}
+{% comment %}
+Sahib 2026-12-05: yoxlanılacaq (məzmunlu) cavabı qalmayan cəhd — məs. tələbə imtahanı açıb heç nə yazmadan
+bitirib — «Yoxlama gözləyənlər»-də ilişib qalmasın. «Yoxlamanı bitir» cəhdi qoyulmuş balların cəmi ilə
+(boş cavab 0) bağlayır və siyahıdan çıxarır. Vaxta görə bağlanmış cəhdə oflayn cavablar hələ gələ bilərsə
+(`finish_review_wait_until`) düymə yerinə gözləmə qeydi göstərilir. Ayrı forma: #gradingForm-un içində deyil.
+{% endcomment %}
+{% if can_finish_review %}
+<div class="ems-banner ems-banner--info tca-banner" role="note" data-tca-finish-review>
+    <i class="fas fa-flag-checkered tca-banner__icon" aria-hidden="true"></i>
+    <div>
+        <div class="ems-banner__title">{% trans "Yoxlanılacaq cavab qalmayıb" context "exams.teacher.grading" %}</div>
+        <div class="ems-banner__body">
+            {% if finish_review_wait_until %}
+                {% blocktrans with time=finish_review_wait_until|date:"H:i" context "exams.teacher.grading" %}Tələbənin internetsiz yazdığı cavablar {{ time }}-a qədər gələ bilər. Bu vaxtdan sonra cəhd avtomatik bağlanacaq və ya yoxlamanı özünüz bitirə bilərsiniz.{% endblocktrans %}
+            {% else %}
+                {% trans "Tələbə yoxlanılacaq cavab yazmayıb (boş cavab 0 bal sayılır). Yoxlamanı bitirin — cəhd «Yoxlama gözləyənlər» siyahısından çıxacaq." context "exams.teacher.grading" %}
+            {% endif %}
+        </div>
+    </div>
+    {% if not finish_review_wait_until %}
+    <form method="post" class="ems-banner__actions">
+        {% csrf_token %}
+        <input type="hidden" name="finish_review" value="1">
+        <button type="submit" class="ems-btn ems-btn--primary" data-tca-finish-review-btn>
+            <i class="fas fa-check" aria-hidden="true"></i><span>{% trans "Yoxlamanı bitir" context "exams.teacher.grading" %}</span>
+        </button>
+    </form>
+    {% endif %}
+</div>
+{% endif %}

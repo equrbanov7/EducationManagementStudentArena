@@ -290,9 +290,12 @@ export function installRunner(ctx) {
         ctx.setConsoleMeta(ctx.i18n.runWaiting || "Waiting for runner...");
         if (ctx.runBtn) ctx.runBtn.disabled = true;
 
+        var runQuestionId = ctx.currentQuestion().id;
         ctx.requestJson(ctx.config.runUrl, ctx.collectPayload())
             .then(function (body) {
                 ctx.hasUnsavedChanges = false;
+                // İcra kodu serverdə saxladı — bu sualın köhnə (uğursuz) autosave snapshot-u onu əzməsin.
+                if (ctx.pendingSaves) delete ctx.pendingSaves[runQuestionId];
                 if (body.finished && body.redirect_url) {
                     navigateAway(body.redirect_url);
                     return;
