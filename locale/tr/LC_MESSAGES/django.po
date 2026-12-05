@@ -126265,3 +126265,290 @@ msgstr "Resmi saat girilmedi — kaydetmek için en az bir türü doldurun."
 msgctxt "accounts.workload"
 msgid "%%(kind)s: müəllimin saatı rəsmi saatdan çoxdur."
 msgstr "%%(kind)s: öğretmenin saati resmi saatten fazla."
+
+msgctxt "accounts.public_profile"
+msgid "Kurslar"
+msgstr "Verdiği kurslar"
+
+msgctxt "accounts.public_profile"
+msgid "Hamısı kataloqda"
+msgstr "Tümü katalogda"
+
+msgctxt "accounts.public_profile"
+msgid "mövzu"
+msgstr "konu"
+
+msgctxt "accounts.public_profile"
+msgid "Sertifikatlı kursu bitirən tələbə QR kodla yoxlanılan rəsmi sertifikat alır."
+msgstr "Sertifikalı kursu tamamlayan öğrenci QR kodla doğrulanabilen resmi sertifika alır."
+
+msgctxt "accounts.public_profile"
+msgid "Nümunəyə bax"
+msgstr "Örneğe bak"
+
+msgctxt "accounts.public_profile"
+msgid "Sertifikatlar"
+msgstr "Sertifikalar"
+
+msgctxt "accounts.public_profile"
+msgid "Kurs sertifikatı nümunəsi"
+msgstr "Kurs sertifikası örneği"
+
+msgctxt "accounts.public_profile"
+msgid "Yoxlanılır"
+msgstr "Doğrulanabilir"
+
+msgctxt "accounts.public_profile"
+msgid "Hələ sertifikat yoxdur. Profilinizdə «Akademik fəaliyyət» → «Sertifikat» əlavə edib faylını yükləyin — burada görünəcək."
+msgstr "Henüz sertifika yok. Profilinizde «Akademik faaliyet» → «Sertifika» ekleyip dosyasını yükleyin — burada görünecek."
+
+msgctxt "accounts.public_profile"
+msgid "Məqalələr və nəşrlər"
+msgstr "Makaleler ve yayınlar"
+
+msgctxt "accounts.public_profile"
+msgid "Bu istifadəçi hələ kurs, sertifikat və ya məqalə paylaşmayıb."
+msgstr "Bu kullanıcı henüz kurs, sertifika veya makale paylaşmadı."
+
+msgctxt "accounts.public_profile"
+msgid "açıq kurs"
+msgstr "açık kurs"
+
+msgctxt "accounts.public_profile"
+msgid "sertifikat"
+msgstr "sertifika"
+
+msgctxt "accounts.public_profile"
+msgid "Profilinizi zənginləşdirin"
+msgstr "Profilinizi zenginleştirin"
+
+msgctxt "accounts.public_profile"
+msgid "«Kurslarım»da kursu «Bütün universitet» görünüşü ilə yayımlayın — burada görünəcək."
+msgstr "«Kurslarım»da kursu «Tüm üniversite» görünürlüğüyle yayımlayın — burada görünecek."
+
+msgctxt "accounts.public_profile"
+msgid "Kurslarım"
+msgstr "Benim kurslarım"
+
+msgctxt "accounts.public_profile"
+msgid "Sertifikat, məqalə, təhsil və təcrübənizi faylı ilə birgə əlavə edin."
+msgstr "Sertifika, makale, eğitim ve deneyiminizi dosyasıyla birlikte ekleyin."
+
+msgctxt "accounts.public_profile"
+msgid "Özünüz haqqında qısa məlumat yazın."
+msgstr "Kendiniz hakkında kısa bir bilgi yazın."
+
+msgctxt "courses.certificate"
+msgid "NÜMUNƏ"
+msgstr "ÖRNEK"
+
+msgctxt "courses.certificate"
+msgid "Sertifikat nümunəsi"
+msgstr "Sertifika örneği"
+
+msgctxt "courses.certificate"
+msgid "Geri"
+msgstr "Geri dön"
+
+msgctxt "courses.certificate"
+msgid "Veb proqramlaşdırmanın əsasları"
+msgstr "Web programlamanın temelleri"
+
+#, python-format
+msgctxt "courses.certificate"
+msgid "Bu, nümunədir. Sertifikatlı kursun yekun imtahanından ən azı %(percent)s nəticə göstərən tələbə belə rəsmi sertifikat alır: PDF yükləyir, çap edir, hər kəs isə QR kodla həqiqiliyini yoxlayır."
+msgstr "Bu bir örnektir. Sertifikalı kursun final sınavında en az %(percent)s başarı gösteren öğrenci böyle resmi bir sertifika alır: PDF indirir, yazdırır, herkes de QR kodla doğruluğunu kontrol eder."
+
+msgctxt "courses.certificate.texts"
+msgid "Qısa ad (WCU)"
+msgstr "Kısa ad (WCU)"
+
+msgctxt "courses.certificate.texts"
+msgid "Təşkilatın adı"
+msgstr "Kurum adı"
+
+msgctxt "courses.certificate.texts"
+msgid "Başlıq"
+msgstr "Başlık metni"
+
+msgctxt "courses.certificate.texts"
+msgid "Alt başlıq"
+msgstr "Alt başlık metni"
+
+msgctxt "courses.certificate.texts"
+msgid "Giriş cümləsi"
+msgstr "Giriş cümlesi"
+
+msgctxt "courses.certificate.texts"
+msgid "Əsas mətn"
+msgstr "Ana metin"
+
+msgctxt "courses.certificate.texts"
+msgid "İxtisas sözü"
+msgstr "Uzmanlık etiketi"
+
+msgctxt "courses.certificate.texts"
+msgid "Tarix imzası"
+msgstr "Tarih etiketi"
+
+msgctxt "courses.certificate.texts"
+msgid "Müəllim imzası"
+msgstr "Öğretmen etiketi"
+
+msgctxt "courses.certificate.texts"
+msgid "İkinci imza — ad"
+msgstr "İkinci imza — ad soyad"
+
+msgctxt "courses.certificate.texts"
+msgid "İkinci imza — vəzifə"
+msgstr "İkinci imza — unvan"
+
+msgctxt "courses.certificate.texts"
+msgid "Möhürdəki söz"
+msgstr "Mühürdeki kelime"
+
+msgctxt "courses.certificate.texts"
+msgid "QR üstündəki yazı"
+msgstr "QR üstündeki yazı metni"
+
+msgctxt "courses.certificate.texts"
+msgid "Başlıq hissəsi"
+msgstr "Başlık bölümü"
+
+msgctxt "courses.certificate.texts"
+msgid "İmzalar, möhür və QR"
+msgstr "İmzalar, mühür ve QR"
+
+msgctxt "courses.certificate.texts"
+msgid "Sertifikat mətnləri"
+msgstr "Sertifika metinleri"
+
+msgctxt "courses.certificate.texts"
+msgid "Defolt mətnlər bərpa olundu."
+msgstr "Varsayılan metinler geri yüklendi."
+
+msgctxt "courses.certificate.texts"
+msgid "Sertifikat mətnləri yadda saxlanıldı. Yeni sertifikatlar bu mətnlə veriləcək."
+msgstr "Sertifika metinleri kaydedildi. Yeni sertifikalar bu metinle verilecek."
+
+msgctxt "courses.certificate.texts"
+msgid "Sertifikatın üzərindəki yazıları burada dəyişin — önizləmədə dərhal görünür. Saxlanan mətn yalnız bundan sonra veriləcək sertifikatlara tətbiq olunur; verilmiş sertifikatlar dəyişmir."
+msgstr "Sertifikanın üzerindeki yazıları burada değiştirin — önizlemede hemen görünür. Kaydedilen metin yalnızca bundan sonra verilecek sertifikalara uygulanır; verilmiş sertifikalar değişmez."
+
+msgctxt "courses.certificate.texts"
+msgid "Nümunə səhifəsi"
+msgstr "Örnek sayfası"
+
+msgctxt "courses.certificate.texts"
+msgid "Nümunə PDF"
+msgstr "Örnek PDF"
+
+msgctxt "courses.certificate.texts"
+msgid "Bəzi sahələr çox uzundur — qırmızı ilə işarələnənləri qısaldın."
+msgstr "Bazı alanlar çok uzun — kırmızıyla işaretlenenleri kısaltın."
+
+msgctxt "courses.certificate.texts"
+msgid "{course} — kursun adı, {score} — imtahan nəticəsi; sertifikatda avtomatik dolur."
+msgstr "{course} — kurs adı, {score} — sınav sonucu; sertifikada otomatik doldurulur."
+
+#, python-format
+msgctxt "courses.certificate.texts"
+msgid "Ən çox %(n)s simvol."
+msgstr "En fazla %(n)s karakter."
+
+msgctxt "courses.certificate.texts"
+msgid "Yadda saxla"
+msgstr "Kaydet"
+
+msgctxt "courses.certificate.texts"
+msgid "Defolt mətnləri bərpa et"
+msgstr "Varsayılan metinleri geri yükle"
+
+msgctxt "courses.certificate.texts"
+msgid "Önizləmə"
+msgstr "Önizleme"
+
+msgctxt "courses.certificate.texts"
+msgid "Canlı önizləmə"
+msgstr "Canlı önizleme"
+
+msgctxt "courses.certificate"
+msgid "Mətnləri redaktə et"
+msgstr "Metinleri düzenle"
+
+msgctxt "courses.certificate"
+msgid "Nümunə PDF"
+msgstr "Örnek PDF"
+
+msgctxt "courses.certificate"
+msgid "Sertifikatın mətnlərini redaktə et"
+msgstr "Sertifika metinlerini düzenle"
+
+msgctxt "courses.certificate"
+msgid "başlıq, WCU, imzalar; bütün sertifikatlı kurslar üçün ortaqdır."
+msgstr "başlık, WCU, imzalar; tüm sertifikalı kurslar için ortaktır."
+
+msgctxt "verification.public"
+msgid "Sertifikat həqiqidir"
+msgstr "Sertifika gerçektir"
+
+msgctxt "verification.public"
+msgid "Sertifikat ləğv edilib"
+msgstr "Sertifika iptal edildi"
+
+msgctxt "verification.public"
+msgid "Sertifikatın məlumatları"
+msgstr "Sertifika bilgileri"
+
+msgctxt "verification.public"
+msgid "Məxfilik üçün soyad qısaldılıb."
+msgstr "Gizlilik için soyadı kısaltıldı."
+
+msgctxt "verification.public"
+msgid "Kurs"
+msgstr "Kurs adı"
+
+msgctxt "verification.public"
+msgid "Nəticə"
+msgstr "Sonuç"
+
+msgctxt "verification.public"
+msgid "İstiqamət"
+msgstr "Alan"
+
+msgctxt "verification.public"
+msgid "Həqiqiliyindən necə əmin olmaq olar?"
+msgstr "Gerçek olduğundan nasıl emin olunur?"
+
+msgctxt "verification.public"
+msgid "Ünvanı yoxlayın."
+msgstr "Adresi kontrol edin."
+
+#, python-format
+msgctxt "verification.public"
+msgid "Brauzerin ünvan sətrində <code class=\"dv-host\">%(host)s</code> olmalıdır. Başqa ünvanda açılan «yoxlama» səhifəsinə etibar etməyin."
+msgstr "Tarayıcının adres çubuğunda <code class=\"dv-host\">%(host)s</code> olmalıdır. Başka adreste açılan «doğrulama» sayfasına güvenmeyin."
+
+msgctxt "verification.public"
+msgid "Məlumatları tutuşdurun."
+msgstr "Bilgileri karşılaştırın."
+
+msgctxt "verification.public"
+msgid "Sənəddəki ad, başlıq, kurs, nəticə, tarix və yoxlama kodu yuxarıdakılarla eyni olmalıdır."
+msgstr "Belgedeki ad, başlık, kurs, sonuç, tarih ve doğrulama kodu yukarıdakilerle aynı olmalıdır."
+
+msgctxt "verification.public"
+msgid "PDF faylı yoxlayın — ən etibarlı yol."
+msgstr "PDF dosyasını kontrol edin — en güvenilir yol."
+
+msgctxt "verification.public"
+msgid "Faylın bir hərfi belə dəyişdirilibsə, sistem bunu dərhal görür."
+msgstr "Dosyanın tek bir harfi bile değiştirildiyse sistem bunu hemen fark eder."
+
+msgctxt "verification.public"
+msgid "Rəqəmsal iz (SHA-256) — özünüz yoxlamaq üçün"
+msgstr "Dijital iz (SHA-256) — kendiniz kontrol etmek için"
+
+msgctxt "verification.public"
+msgid "Kompüterinizdə faylın SHA-256 həşini hesablayın (macOS/Linux: shasum -a 256 fayl.pdf, Windows: certutil -hashfile fayl.pdf SHA256) — nəticə bu izlə eyni olmalıdır."
+msgstr "Bilgisayarınızda dosyanın SHA-256 özetini hesaplayın (macOS/Linux: shasum -a 256 dosya.pdf, Windows: certutil -hashfile dosya.pdf SHA256) — sonuç bu izle aynı olmalıdır."

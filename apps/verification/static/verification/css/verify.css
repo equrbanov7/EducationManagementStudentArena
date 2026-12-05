@@ -2,7 +2,7 @@
    375 px-də: kart tam en (16 px kənar), form sətri sütuna düşür, fakt cədvəli iki sətirli olur. */
 
 .dv-shell {
-    max-width: 640px;
+    max-width: 680px;
     margin: 0 auto;
     padding: 32px 16px 40px;
     min-height: 100vh;
@@ -310,5 +310,247 @@
     .dv-facts__row {
         grid-template-columns: 1fr;
         gap: 2px;
+    }
+}
+
+/* ── kurs sertifikatı kartı (2026-12-05) — sertifikatın rəsmi rəngləri: tünd-göy + tutqun qızılı ───────── */
+.dv-cert {
+    position: relative;
+    margin: 0 0 18px;
+    padding: 22px 22px 18px;
+    border: 1px solid #dfcea5;
+    border-radius: var(--ems-r-lg, 12px);
+    background: #fdfbf5;
+    box-shadow: inset 0 0 0 4px #fdfbf5, inset 0 0 0 5px #e9dcbc;
+    color: #1c2330;
+    text-align: center;
+}
+
+.dv-cert--revoked {
+    filter: grayscale(0.9);
+    opacity: 0.75;
+}
+
+.dv-cert__head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: left;
+}
+
+.dv-cert__logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+}
+
+.dv-cert__brand {
+    margin: 0;
+    color: #142b4b;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    line-height: 1.1;
+}
+
+.dv-cert__org {
+    margin: 2px 0 0;
+    color: #626b7a;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.dv-cert__kicker {
+    margin: 16px 0 0;
+    color: #b28d3d;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+.dv-cert__title {
+    margin: 4px 0 0;
+    color: #142b4b;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.dv-cert__holder {
+    display: inline-block;
+    margin: 12px 0 0;
+    padding: 0 18px 6px;
+    border-bottom: 1px solid #b28d3d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.dv-cert__holder-note {
+    margin: 4px 0 0;
+    color: #626b7a;
+    font-size: 11px;
+}
+
+.dv-cert__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 16px 0 0;
+    text-align: left;
+}
+
+.dv-cert__cell {
+    padding: 9px 12px;
+    border: 1px solid #ece3cc;
+    border-radius: var(--ems-r-md, 10px);
+    background: #fff;
+}
+
+.dv-cert__cell--wide {
+    grid-column: 1 / -1;
+}
+
+.dv-cert__cell dt {
+    color: #626b7a;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.dv-cert__cell dd {
+    margin: 2px 0 0;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* ── «necə əmin olmaq olar» addımları ─────────────────────────────────────────────── */
+.dv-steps {
+    margin-top: 18px;
+}
+
+.dv-steps__title {
+    margin: 0 0 10px;
+    font-size: var(--ems-fs-md, 15px);
+    font-weight: 700;
+}
+
+.dv-steps__list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: dv-step;
+}
+
+.dv-step {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px 12px 50px;
+    border: 1px solid var(--ems-border, #e2e8f0);
+    border-radius: var(--ems-r-lg, 12px);
+    background: var(--ems-bg-subtle, #f8fafc);
+    font-size: var(--ems-fs-sm, 13px);
+    counter-increment: dv-step;
+}
+
+.dv-step::before {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #142b4b;
+    color: #fff;
+    content: counter(dv-step);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.dv-step span {
+    color: var(--ems-fg-muted, #475569);
+    line-height: 1.5;
+}
+
+.dv-step--key {
+    border-color: #dfcea5;
+    background: #fffcf3;
+}
+
+.dv-step--key::before {
+    background: #b28d3d;
+}
+
+.dv-step .dv-compare {
+    margin-top: 10px;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.dv-host {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: #142b4b;
+    color: #fff;
+    font-family: var(--ems-ff-mono, ui-monospace, monospace);
+    font-size: 12px;
+}
+
+.dv-fp {
+    margin-top: 10px;
+    font-size: var(--ems-fs-xs, 12px);
+}
+
+.dv-fp summary {
+    color: var(--ems-link, #2563eb);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dv-fp__hash {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: var(--ems-r-md, 10px);
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: var(--ems-ff-mono, ui-monospace, monospace);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+}
+
+.dv-fp__hint {
+    margin: 6px 0 0;
+    color: var(--ems-fg-muted, #64748b);
+    line-height: 1.5;
+}
+
+@media (max-width: 520px) {
+    .dv-cert {
+        padding: 18px 14px 14px;
+    }
+
+    .dv-cert__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dv-step {
+        padding-left: 46px;
     }
 }

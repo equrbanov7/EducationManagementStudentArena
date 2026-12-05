@@ -25,6 +25,7 @@ olanda görünür.
     <link rel="stylesheet" href="{% static 'accounts/css/public_profile_panels.css' %}?v=20260907-redesign">
     <link rel="stylesheet" href="{% static 'accounts/css/public_profile_academic.css' %}?v=20260907-redesign">
     <link rel="stylesheet" href="{% static 'accounts/css/profile/academic_attachment.css' %}?v=20261001-1">
+    <link rel="stylesheet" href="{% static 'accounts/css/public_profile_showcase.css' %}?v=20261205-1">
 {% endblock %}
 
 {% block content %}
@@ -67,8 +68,14 @@ olanda görünür.
                 </div>
                 {% comment %}Sayğac YALNIZ sıfırdan böyük olanda: «0 açıq post» heç
                 nə demir, amma ekranın ən iri rəqəmi olurdu.{% endcomment %}
-                {% if published_posts_count or category_count %}
+                {% if published_posts_count or category_count or showcase.courses_total or showcase.certificates %}
                 <div class="ppx-hero__stats">
+                    {% if showcase.courses_total %}
+                    <span class="ppx-stat"><strong>{{ showcase.courses_total }}</strong>{% trans 'açıq kurs' context 'accounts.public_profile' %}</span>
+                    {% endif %}
+                    {% if showcase.certificates %}
+                    <span class="ppx-stat"><strong>{{ showcase.certificates|length }}</strong>{% trans 'sertifikat' context 'accounts.public_profile' %}</span>
+                    {% endif %}
                     {% if published_posts_count %}
                     <span class="ppx-stat"><strong>{{ published_posts_count }}</strong>{% trans 'açıq paylaşım' context 'accounts.public_profile' %}</span>
                     {% endif %}
@@ -89,44 +96,32 @@ olanda görünür.
                 </section>
                 {% endif %}
 
-                {% if academic_display_groups %}
+                {# 2026-12-05 (sahib): kurslar → sertifikatlar → məqalələr → qalan akademik fəaliyyət → paylaşımlar #}
+                {% if showcase.courses %}
+                {% include "accounts/public_profile/_courses.html" %}
+                {% endif %}
+
+                {% if showcase.certificates or certificate_groups or is_self_preview %}
+                {% include "accounts/public_profile/_certificates.html" %}
+                {% endif %}
+
+                {% if publication_groups %}
                 <section class="ppx-card">
-                    <h2 class="ppx-card__title"><i class="fas fa-award" aria-hidden="true"></i>{% trans 'Akademik fəaliyyət' context 'profile.edit_v2' %}</h2>
-                    <div class="public-academic-groups public-academic-groups--band">
-                        {% for group in academic_display_groups %}
-                        <div class="public-academic-group">
-                            <div class="public-academic-group__label">
-                                <i class="fas {{ group.icon }}" aria-hidden="true"></i>
-                                {{ group.label }}
-                                <span class="public-academic-group__count">{{ group.items|length }}</span>
-                            </div>
-                            <ul class="public-academic-list">
-                                {% for item in group.items %}
-                                <li class="public-academic-item">
-                                    <span class="public-academic-item__title">
-                                        {% if item.link %}
-                                        <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">{{ item.title }}
-                                            <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
-                                        {% else %}{{ item.title }}{% endif %}
-                                    </span>
-                                    {% if item.detail or item.year %}
-                                    <span class="public-academic-item__meta">{{ item.detail }}{% if item.detail and item.year %} · {% endif %}{% if item.year %}{{ item.year }}{% endif %}</span>
-                                    {% endif %}
-                                    {% comment %}Qoşma yalnız DAXİL OLMUŞ baxana (avatar qaydası) —
-                                    anonim üçün fayl route-u girişə yönləndirir.{% endcomment %}
-                                    {% if item.attachment and group.allows_attachment and request.user.is_authenticated %}
-                                    {% include "accounts/profile/sections/_academic_attachment_chip.html" with show_name=False %}
-                                    {% endif %}
-                                </li>
-                                {% endfor %}
-                            </ul>
-                        </div>
-                        {% endfor %}
-                    </div>
+                    <h2 class="ppx-card__title"><i class="fas fa-file-lines" aria-hidden="true"></i>{% trans 'Məqalələr və nəşrlər' context 'accounts.public_profile' %}</h2>
+                    {% include "accounts/public_profile/_academic_groups.html" with groups=publication_groups hide_labels=False %}
                 </section>
                 {% endif %}
 
-                {# ── Paylaşımlar: axtarış BAŞLIQDA, çünki yalnız bunu süzür ── #}
+                {% if academic_display_groups %}
+                <section class="ppx-card">
+                    <h2 class="ppx-card__title"><i class="fas fa-award" aria-hidden="true"></i>{% trans 'Akademik fəaliyyət' context 'profile.edit_v2' %}</h2>
+                    {% include "accounts/public_profile/_academic_groups.html" with groups=academic_display_groups hide_labels=False %}
+                </section>
+                {% endif %}
+
+                {% comment %}Paylaşımlar: axtarış BAŞLIQDA, çünki yalnız bunu süzür. 2026-12-05: boş və süzgəcsizdirsə,
+                YALNIZ profildə heç nə olmayanda görünür (boş kart əsas sütunu tutmasın).{% endcomment %}
+                {% if published_posts_count or search_query or selected_category or not has_any_content %}
                 <section class="ppx-card">
                     <div class="ppx-card__bar">
                         <h2 class="ppx-card__title"><i class="far fa-newspaper" aria-hidden="true"></i>{% trans 'Paylaşımlar' %}</h2>
@@ -189,14 +184,39 @@ olanda görünür.
                         <p class="ppx-empty__title">{% trans 'Göstəriləcək açıq paylaşım tapılmadı' %}</p>
                         <p class="ppx-empty__note">
                             {% if search_query or selected_category %}{% trans 'Filtrləri dəyişin və ya sıfırlayıb yenidən yoxlayın.' %}
-                            {% else %}{% trans 'Bu istifadəçi hələ açıq post paylaşmayıb.' %}{% endif %}
+                            {% elif not has_any_content %}{% trans 'Bu istifadəçi hələ kurs, sertifikat və ya məqalə paylaşmayıb.' context 'accounts.public_profile' %}{% else %}{% trans 'Bu istifadəçi hələ açıq post paylaşmayıb.' %}{% endif %}
                         </p>
                     </div>
                     {% endif %}
                 </section>
+                {% endif %}
             </main>
 
             <aside class="ppx-col ppx-col--side">
+                {% if is_self_preview %}
+                {# 2026-12-05: yalnız sahibin önizləməsində — profilə nə əlavə etmək olar #}
+                <section class="ppx-card ppx-card--tips">
+                    <h2 class="ppx-card__title"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>{% trans 'Profilinizi zənginləşdirin' context 'accounts.public_profile' %}</h2>
+                    <ul class="ppx-tips">
+                        <li class="{% if showcase.courses %}is-done{% endif %}">
+                            <i class="fas {% if showcase.courses %}fa-circle-check{% else %}fa-circle{% endif %}" aria-hidden="true"></i>
+                            <span>{% trans '«Kurslarım»da kursu «Bütün universitet» görünüşü ilə yayımlayın — burada görünəcək.' context 'accounts.public_profile' %}
+                                <a href="{% url 'accounts:profile' %}?section=my-courses">{% trans 'Kurslarım' context 'accounts.public_profile' %}</a></span>
+                        </li>
+                        <li class="{% if certificate_groups or publication_groups or academic_display_groups %}is-done{% endif %}">
+                            <i class="fas {% if certificate_groups or publication_groups or academic_display_groups %}fa-circle-check{% else %}fa-circle{% endif %}" aria-hidden="true"></i>
+                            <span>{% trans 'Sertifikat, məqalə, təhsil və təcrübənizi faylı ilə birgə əlavə edin.' context 'accounts.public_profile' %}
+                                <a href="{% url 'accounts:profile' %}?section=edit-profile">{% trans 'Akademik fəaliyyət' context 'profile.edit_v2' %}</a></span>
+                        </li>
+                        <li class="{% if profile_bio %}is-done{% endif %}">
+                            <i class="fas {% if profile_bio %}fa-circle-check{% else %}fa-circle{% endif %}" aria-hidden="true"></i>
+                            <span>{% trans 'Özünüz haqqında qısa məlumat yazın.' context 'accounts.public_profile' %}
+                                <a href="{% url 'accounts:profile' %}?section=edit-profile">{% trans 'Haqqında' %}</a></span>
+                        </li>
+                    </ul>
+                </section>
+                {% endif %}
+
                 {% if contact_phones %}
                 <section class="ppx-card">
                     <h2 class="ppx-card__title"><i class="fas fa-phone" aria-hidden="true"></i>{% trans 'Əlaqə' context 'accounts.public_profile' %}</h2>

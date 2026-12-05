@@ -438,6 +438,10 @@
 #       laboratoriyası ssenariləri ilə, YouTube dərsləri, «Laboratoriyada aç» resursları, 40 suallıq TEST imtahanı); yuxarıdakı
 #       6 kursa toxunmur. İdempotent. `batch` boş — yarat; `batch=undo` — istifadə olunmamış kursu sil (apply=true +
 #       confirm=APPLY). Loga YALNIZ saylar (`it_courses:`).
+#   refresh_course_covers_20261205 — sahib 2026-12-05: sahibin «Kurslarım» 9 kursuna (id-lər və gözlənilən adlar koddadır)
+#       mətnsiz yeni örtük (apps/courses/cover_art.py) + qaralamada qalan kursu `publish_course` ilə dərc edir. Ad / sahib
+#       uyğun gəlməsə heç nə yazılmır. İdempotent. `batch` boş — yenilə; `batch=undo` — köhnə örtük + statusu qaytar
+#       (apply=true + confirm=APPLY). Loga YALNIZ saylar (`course_covers:`).
 #   create_quiz_test_accounts_az_20261203 — sahib 2026-12-03: quiz üçün 20 MÜVƏQQƏTİ test tələbə hesabı, ikinci dəst
 #       (testuseraz1 … testuseraz20, parol koddadır — sahibin istəyi), kök «testqrupaz» qrupunda; ilk-giriş / OTP / profil
 #       tamamlama qapısı yoxdur. Məntiq create_quiz_test_accounts_20261120 ilə eynidir. `batch` boş — yarat; `batch=undo`
@@ -751,6 +755,7 @@ on:
           - attach_course_groups_20261201
           - seed_certified_it_courses_20261203
           - seed_infra_course_20261204
+          - refresh_course_covers_20261205
           - publish_reviewed_syllabi_20261110
           - fix_azdili_journals_20261110
           - apply_lab_splits_20261108
@@ -2087,7 +2092,7 @@ jobs:
                 echo "batch yalnız 'undo' ola bilər" >&2; exit 2
               fi
               ;;
-            seed_certified_it_courses_20261203|seed_infra_course_20261204)
+            seed_certified_it_courses_20261203|seed_infra_course_20261204|refresh_course_covers_20261205)
               # Sahib 2026-12-03: 6 sertifikatlı IT kursu (kataloq koddadır). batch boş — yarat; batch=undo — sil.
               # 2026-12-04: seed_infra_course_20261204 — eyni qayda, tək «İnfrastruktur» kursu.
               actor="$(superadmin_actor)"; test -n "$actor" || { echo "aktiv superadmin tapılmadı" >&2; exit 1; }
@@ -3352,6 +3357,17 @@ jobs:
             # Loga YALNIZ «fin_holder:» sətirləri (id, bəli/xeyr, vəziyyət, slug, tarix — istifadəçi adı / ad / FİN yox) və rədd kodu.
             docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
             grep -E '^fin_holder: [a-z_]+=[a-z0-9_,|-]+( [a-z_]+=[a-z0-9_,|-]+)*$' "$RUNNER_TEMP/out.log" | head -n 40 > "$RUNNER_TEMP/summary.log" || true
+            cat "$RUNNER_TEMP/summary.log"
+            if [ "${status:-0}" != 0 ]; then
+              grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
+              rm -f "$RUNNER_TEMP/out.log"
+              exit "$status"
+            fi
+            rm -f "$RUNNER_TEMP/out.log"
+          elif [ "$COMMAND" = "refresh_course_covers_20261205" ]; then
+            # Loga YALNIZ «course_covers:» sətirləri (rejim + saylar — ad yoxdur) və rədd kodu.
+            docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
+            grep -E '^course_covers: [a-z_]+=[a-z0-9_]+( [a-z_]+=[a-z0-9_]+)*$' "$RUNNER_TEMP/out.log" | head -n 5 > "$RUNNER_TEMP/summary.log" || true
             cat "$RUNNER_TEMP/summary.log"
             if [ "${status:-0}" != 0 ]; then
               grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true

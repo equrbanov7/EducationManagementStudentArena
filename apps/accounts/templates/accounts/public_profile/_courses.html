@@ -1,0 +1,39 @@
+{% load i18n %}
+{% comment %}Açıq profil: «Kurslar» (2026-12-05, sahib) — müəllimin YAYIMLANMIŞ, «Bütün universitet» görünüşlü kursları
+(`showcase.courses`, apps/courses/profile_showcase.py). Kart kursun panelinə aparır (universitet kursu hər kəsə
+yalnız oxu açıqdır). Örtük yoxdursa — kursun vurğu rəngi + ikonu.{% endcomment %}
+<section class="ppx-card" aria-labelledby="ppx-courses-title">
+    <div class="ppx-card__bar">
+        <h2 class="ppx-card__title" id="ppx-courses-title"><i class="fas fa-graduation-cap" aria-hidden="true"></i>{% trans 'Kurslar' context 'accounts.public_profile' %}<span class="ppx-count">{{ showcase.courses_total }}</span></h2>
+        {% if showcase.courses_more_url %}
+        <a class="ppx-more" href="{{ showcase.courses_more_url }}">{% trans 'Hamısı kataloqda' context 'accounts.public_profile' %} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        {% endif %}
+    </div>
+    <div class="ppx-courses">
+        {% for course in showcase.courses %}
+        {% with cover=course.cover_image_url %}
+        <a class="ppx-course" href="{% url 'courses:course_dashboard' course.pk %}" data-accent="{{ course.ui_accent }}">
+            <span class="ppx-course__cover{% if cover %} has-img{% endif %}" aria-hidden="true">
+                {% if cover %}<img src="{{ cover }}" alt="" loading="lazy">{% else %}<i class="fas {{ course.ui_icon }}"></i>{% endif %}
+            </span>
+            <span class="ppx-course__body">
+                <span class="ppx-course__title">{{ course.title }}</span>
+                <span class="ppx-course__meta">
+                    {% if course.certificate_enabled %}<span class="ppx-chip ppx-chip--gold"><i class="fas fa-award" aria-hidden="true"></i>{% trans 'Sertifikat' context 'courses.certificate' %}</span>{% endif %}
+                    {% if course.card_topic_count %}<span><i class="fas fa-book-open" aria-hidden="true"></i>{{ course.card_topic_count }} {% trans 'mövzu' context 'accounts.public_profile' %}</span>{% endif %}
+                    {% if course.subject %}<span class="ppx-course__subject">{{ course.subject.name }}</span>{% endif %}
+                </span>
+            </span>
+            <i class="fas fa-arrow-right ppx-course__go" aria-hidden="true"></i>
+        </a>
+        {% endwith %}
+        {% endfor %}
+    </div>
+    {% if showcase.has_certified_course %}
+    <p class="ppx-note ppx-note--inline">
+        <i class="fas fa-award" aria-hidden="true"></i>
+        {% trans 'Sertifikatlı kursu bitirən tələbə QR kodla yoxlanılan rəsmi sertifikat alır.' context 'accounts.public_profile' %}
+        <a href="{% url 'courses:certificate_sample' %}">{% trans 'Nümunəyə bax' context 'accounts.public_profile' %}</a>
+    </p>
+    {% endif %}
+</section>
