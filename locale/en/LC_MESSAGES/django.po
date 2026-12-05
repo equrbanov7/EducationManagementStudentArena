@@ -127788,3 +127788,135 @@ msgstr "Failed — resit exam"
 msgctxt "registrar.final_results"
 msgid "Nəticə yoxdur"
 msgstr "No result"
+
+msgctxt "courses.area"
+msgid "İnformasiya texnologiyaları və proqramlaşdırma"
+msgstr "Information technology and programming"
+
+msgctxt "courses.area"
+msgid "Süni intellekt və verilənlər"
+msgstr "Artificial intelligence and data"
+
+msgctxt "courses.area"
+msgid "Kibertəhlükəsizlik"
+msgstr "Cybersecurity"
+
+msgctxt "courses.area"
+msgid "Şəbəkə və sistemlər"
+msgstr "Networks and systems"
+
+msgctxt "courses.area"
+msgid "Mühəndislik və texnologiya"
+msgstr "Engineering and technology"
+
+msgctxt "courses.area"
+msgid "Riyaziyyat və təbiət elmləri"
+msgstr "Mathematics and natural sciences"
+
+msgctxt "courses.area"
+msgid "İqtisadiyyat və biznes"
+msgstr "Economics and business"
+
+msgctxt "courses.area"
+msgid "Hüquq"
+msgstr "Law"
+
+msgctxt "courses.area"
+msgid "Pedaqogika və təhsil"
+msgstr "Pedagogy and education"
+
+msgctxt "courses.area"
+msgid "Dillər və filologiya"
+msgstr "Languages and philology"
+
+msgctxt "courses.area"
+msgid "Humanitar və sosial elmlər"
+msgstr "Humanities and social sciences"
+
+msgctxt "courses.area"
+msgid "Səhiyyə və tibb"
+msgstr "Health and medicine"
+
+msgctxt "courses.area"
+msgid "İncəsənət və dizayn"
+msgstr "Arts and design"
+
+msgctxt "courses.area"
+msgid "Şəxsi inkişaf və bacarıqlar"
+msgstr "Personal development and skills"
+
+msgctxt "courses.area"
+msgid "Digər"
+msgstr "Other"
+
+msgctxt "courses.area"
+msgid "Kursun sahəsi"
+msgstr "Course field"
+
+msgctxt "courses.area"
+msgid "Seçilməyib"
+msgstr "Not selected"
+
+msgctxt "courses.area"
+msgid "Kurs hansı sahəyə aiddir (məs. İT, süni intellekt, pedaqogika, dil). Kurs siyahısında və kataloqda bu sahəyə görə axtarmaq olur."
+msgstr "Which field the course belongs to (e.g. IT, artificial intelligence, pedagogy, languages). Course lists and the catalog can be filtered by this field."
+
+msgctxt "courses.list"
+msgid "Sertifikat"
+msgstr "Certificate"
+
+msgctxt "courses.list"
+msgid "Bütün kurslar"
+msgstr "All courses"
+
+msgctxt "courses.list"
+msgid "Yalnız sertifikatlı"
+msgstr "Certified only"
+
+msgctxt "courses.list"
+msgid "Sertifikatsız"
+msgstr "Without certificate"
+
+msgctxt "courses.list"
+msgid "Sahə"
+msgstr "Field"
+
+msgctxt "courses.list"
+msgid "Bütün sahələr"
+msgstr "All fields"
+
+msgctxt "courses.list"
+msgid "Seçilməyib"
+msgstr "Not selected"
+
+msgctxt "courses.catalog"
+msgid "Sertifikat"
+msgstr "Certificate"
+
+msgctxt "courses.catalog"
+msgid "Bütün kurslar"
+msgstr "All courses"
+
+msgctxt "courses.catalog"
+msgid "Yalnız sertifikatlı"
+msgstr "Certified only"
+
+msgctxt "courses.catalog"
+msgid "Sertifikatsız"
+msgstr "Without certificate"
+
+msgctxt "courses.catalog"
+msgid "Sahə"
+msgstr "Field"
+
+msgctxt "courses.catalog"
+msgid "Bütün sahələr"
+msgstr "All fields"
+
+msgctxt "courses.catalog"
+msgid "Seçilməyib"
+msgstr "Not selected"
+
+msgctxt "courses.catalog"
+msgid "yeni pəncərədə açılır"
+msgstr "opens in a new tab"

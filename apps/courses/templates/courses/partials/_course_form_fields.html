@@ -67,6 +67,24 @@
 </div>
 {% endif %}
 
+{# Kursun sahəsi (2026-12-05) — «Kurslarım» və kataloqda «Sahə» süzgəci bu seçimlə işləyir #}
+{% if form.area %}
+<div class="field{% if form.area.errors %} has-error{% endif %}" data-ems-cc-area>
+  <label for="{{ form.area.id_for_label }}" class="flabel">
+    {{ form.area.label }}
+    <span class="opt">{% trans "optional" context "courses.create_page" %}</span>
+  </label>
+  <div class="bootstrap-single-select bootstrap-single-select--ems">{{ form.area }}</div>
+  <div class="fhint">{% trans "Kurs hansı sahəyə aiddir (məs. İT, süni intellekt, pedaqogika, dil). Kurs siyahısında və kataloqda bu sahəyə görə axtarmaq olur." context "courses.area" %}</div>
+  {% if form.area.errors %}
+    <div class="field-error">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+      {{ form.area.errors.0 }}
+    </div>
+  {% endif %}
+</div>
+{% endif %}
+
 {# Təsvir #}
 <div class="field{% if form.description.errors %} has-error{% endif %}">
   <label for="{{ form.description.id_for_label }}" class="flabel">

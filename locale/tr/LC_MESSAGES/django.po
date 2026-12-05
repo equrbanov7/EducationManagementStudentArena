@@ -126940,3 +126940,135 @@ msgstr "Kaldı — bütünleme"
 msgctxt "registrar.final_results"
 msgid "Nəticə yoxdur"
 msgstr "Sonuç yok"
+
+msgctxt "courses.area"
+msgid "İnformasiya texnologiyaları və proqramlaşdırma"
+msgstr "Bilgi teknolojileri ve programlama"
+
+msgctxt "courses.area"
+msgid "Süni intellekt və verilənlər"
+msgstr "Yapay zekâ ve veri"
+
+msgctxt "courses.area"
+msgid "Kibertəhlükəsizlik"
+msgstr "Siber güvenlik"
+
+msgctxt "courses.area"
+msgid "Şəbəkə və sistemlər"
+msgstr "Ağlar ve sistemler"
+
+msgctxt "courses.area"
+msgid "Mühəndislik və texnologiya"
+msgstr "Mühendislik ve teknoloji"
+
+msgctxt "courses.area"
+msgid "Riyaziyyat və təbiət elmləri"
+msgstr "Matematik ve doğa bilimleri"
+
+msgctxt "courses.area"
+msgid "İqtisadiyyat və biznes"
+msgstr "Ekonomi ve işletme"
+
+msgctxt "courses.area"
+msgid "Hüquq"
+msgstr "Hukuk"
+
+msgctxt "courses.area"
+msgid "Pedaqogika və təhsil"
+msgstr "Pedagoji ve eğitim"
+
+msgctxt "courses.area"
+msgid "Dillər və filologiya"
+msgstr "Diller ve filoloji"
+
+msgctxt "courses.area"
+msgid "Humanitar və sosial elmlər"
+msgstr "Beşeri ve sosyal bilimler"
+
+msgctxt "courses.area"
+msgid "Səhiyyə və tibb"
+msgstr "Sağlık ve tıp"
+
+msgctxt "courses.area"
+msgid "İncəsənət və dizayn"
+msgstr "Sanat ve tasarım"
+
+msgctxt "courses.area"
+msgid "Şəxsi inkişaf və bacarıqlar"
+msgstr "Kişisel gelişim ve beceriler"
+
+msgctxt "courses.area"
+msgid "Digər"
+msgstr "Diğer"
+
+msgctxt "courses.area"
+msgid "Kursun sahəsi"
+msgstr "Kursun alanı"
+
+msgctxt "courses.area"
+msgid "Seçilməyib"
+msgstr "Seçilmedi"
+
+msgctxt "courses.area"
+msgid "Kurs hansı sahəyə aiddir (məs. İT, süni intellekt, pedaqogika, dil). Kurs siyahısında və kataloqda bu sahəyə görə axtarmaq olur."
+msgstr "Kursun hangi alana ait olduğu (ör. BT, yapay zekâ, pedagoji, dil). Kurs listesinde ve katalogda bu alana göre arama yapılabilir."
+
+msgctxt "courses.list"
+msgid "Sertifikat"
+msgstr "Sertifika"
+
+msgctxt "courses.list"
+msgid "Bütün kurslar"
+msgstr "Tüm kurslar"
+
+msgctxt "courses.list"
+msgid "Yalnız sertifikatlı"
+msgstr "Yalnızca sertifikalı"
+
+msgctxt "courses.list"
+msgid "Sertifikatsız"
+msgstr "Sertifikasız"
+
+msgctxt "courses.list"
+msgid "Sahə"
+msgstr "Alan"
+
+msgctxt "courses.list"
+msgid "Bütün sahələr"
+msgstr "Tüm alanlar"
+
+msgctxt "courses.list"
+msgid "Seçilməyib"
+msgstr "Seçilmedi"
+
+msgctxt "courses.catalog"
+msgid "Sertifikat"
+msgstr "Sertifika"
+
+msgctxt "courses.catalog"
+msgid "Bütün kurslar"
+msgstr "Tüm kurslar"
+
+msgctxt "courses.catalog"
+msgid "Yalnız sertifikatlı"
+msgstr "Yalnızca sertifikalı"
+
+msgctxt "courses.catalog"
+msgid "Sertifikatsız"
+msgstr "Sertifikasız"
+
+msgctxt "courses.catalog"
+msgid "Sahə"
+msgstr "Alan"
+
+msgctxt "courses.catalog"
+msgid "Bütün sahələr"
+msgstr "Tüm alanlar"
+
+msgctxt "courses.catalog"
+msgid "Seçilməyib"
+msgstr "Seçilmedi"
+
+msgctxt "courses.catalog"
+msgid "yeni pəncərədə açılır"
+msgstr "yeni sekmede açılır"

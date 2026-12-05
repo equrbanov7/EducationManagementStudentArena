@@ -127049,3 +127049,135 @@ msgstr "Kəsildi — təkrar imtahan"
 msgctxt "registrar.final_results"
 msgid "Nəticə yoxdur"
 msgstr "Nəticə yoxdur"
+
+msgctxt "courses.area"
+msgid "İnformasiya texnologiyaları və proqramlaşdırma"
+msgstr "İnformasiya texnologiyaları və proqramlaşdırma"
+
+msgctxt "courses.area"
+msgid "Süni intellekt və verilənlər"
+msgstr "Süni intellekt və verilənlər"
+
+msgctxt "courses.area"
+msgid "Kibertəhlükəsizlik"
+msgstr "Kibertəhlükəsizlik"
+
+msgctxt "courses.area"
+msgid "Şəbəkə və sistemlər"
+msgstr "Şəbəkə və sistemlər"
+
+msgctxt "courses.area"
+msgid "Mühəndislik və texnologiya"
+msgstr "Mühəndislik və texnologiya"
+
+msgctxt "courses.area"
+msgid "Riyaziyyat və təbiət elmləri"
+msgstr "Riyaziyyat və təbiət elmləri"
+
+msgctxt "courses.area"
+msgid "İqtisadiyyat və biznes"
+msgstr "İqtisadiyyat və biznes"
+
+msgctxt "courses.area"
+msgid "Hüquq"
+msgstr "Hüquq"
+
+msgctxt "courses.area"
+msgid "Pedaqogika və təhsil"
+msgstr "Pedaqogika və təhsil"
+
+msgctxt "courses.area"
+msgid "Dillər və filologiya"
+msgstr "Dillər və filologiya"
+
+msgctxt "courses.area"
+msgid "Humanitar və sosial elmlər"
+msgstr "Humanitar və sosial elmlər"
+
+msgctxt "courses.area"
+msgid "Səhiyyə və tibb"
+msgstr "Səhiyyə və tibb"
+
+msgctxt "courses.area"
+msgid "İncəsənət və dizayn"
+msgstr "İncəsənət və dizayn"
+
+msgctxt "courses.area"
+msgid "Şəxsi inkişaf və bacarıqlar"
+msgstr "Şəxsi inkişaf və bacarıqlar"
+
+msgctxt "courses.area"
+msgid "Digər"
+msgstr "Digər"
+
+msgctxt "courses.area"
+msgid "Kursun sahəsi"
+msgstr "Kursun sahəsi"
+
+msgctxt "courses.area"
+msgid "Seçilməyib"
+msgstr "Seçilməyib"
+
+msgctxt "courses.area"
+msgid "Kurs hansı sahəyə aiddir (məs. İT, süni intellekt, pedaqogika, dil). Kurs siyahısında və kataloqda bu sahəyə görə axtarmaq olur."
+msgstr "Kurs hansı sahəyə aiddir (məs. İT, süni intellekt, pedaqogika, dil). Kurs siyahısında və kataloqda bu sahəyə görə axtarmaq olur."
+
+msgctxt "courses.list"
+msgid "Sertifikat"
+msgstr "Sertifikat"
+
+msgctxt "courses.list"
+msgid "Bütün kurslar"
+msgstr "Bütün kurslar"
+
+msgctxt "courses.list"
+msgid "Yalnız sertifikatlı"
+msgstr "Yalnız sertifikatlı"
+
+msgctxt "courses.list"
+msgid "Sertifikatsız"
+msgstr "Sertifikatsız"
+
+msgctxt "courses.list"
+msgid "Sahə"
+msgstr "Sahə"
+
+msgctxt "courses.list"
+msgid "Bütün sahələr"
+msgstr "Bütün sahələr"
+
+msgctxt "courses.list"
+msgid "Seçilməyib"
+msgstr "Seçilməyib"
+
+msgctxt "courses.catalog"
+msgid "Sertifikat"
+msgstr "Sertifikat"
+
+msgctxt "courses.catalog"
+msgid "Bütün kurslar"
+msgstr "Bütün kurslar"
+
+msgctxt "courses.catalog"
+msgid "Yalnız sertifikatlı"
+msgstr "Yalnız sertifikatlı"
+
+msgctxt "courses.catalog"
+msgid "Sertifikatsız"
+msgstr "Sertifikatsız"
+
+msgctxt "courses.catalog"
+msgid "Sahə"
+msgstr "Sahə"
+
+msgctxt "courses.catalog"
+msgid "Bütün sahələr"
+msgstr "Bütün sahələr"
+
+msgctxt "courses.catalog"
+msgid "Seçilməyib"
+msgstr "Seçilməyib"
+
+msgctxt "courses.catalog"
+msgid "yeni pəncərədə açılır"
+msgstr "yeni pəncərədə açılır"

@@ -6,7 +6,7 @@ yayımladığı kurslar — «Kurslarım» və «Təyin olunmuş kurslar» bölm
 <section class="mc-open" aria-labelledby="mcOpenTitle" data-mc-open-courses>
     <div class="mc-open__head">
         <h3 id="mcOpenTitle" class="mc-open__title"><i class="fas fa-building-columns" aria-hidden="true"></i> {% trans "Hamıya açıq kurslar" context "courses.catalog" %}</h3>
-        <a href="{% url 'courses:catalog' %}?cc_show=open" class="ems-btn ems-btn--ghost">{% trans "Kataloqda hamısı" context "courses.catalog" %} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        <a href="{% url 'courses:catalog' %}?cc_show=open" class="ems-btn ems-btn--ghost" target="_blank" rel="noopener">{% trans "Kataloqda hamısı" context "courses.catalog" %} <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i><span class="visually-hidden"> ({% trans "yeni pəncərədə açılır" context "courses.catalog" %})</span></a>
     </div>
     <p class="mc-open__text">{% trans "Müəllimlərin bütün universitet üçün açdığı kurslar — hər kəs baxa bilər." context "courses.catalog" %}</p>
     <div class="mc-grid" data-mc-grid>
@@ -17,7 +17,7 @@ yayımladığı kurslar — «Kurslarım» və «Təyin olunmuş kurslar» bölm
                 {% if cover_image_url %}<img src="{{ cover_image_url }}" alt="" loading="lazy">{% else %}<i class="fas fa-building-columns"></i>{% endif %}
             </span>
             <span class="mc-card__body">
-                {% include "courses/partials/_certificate_chip.html" %}<span class="mc-card__title">{{ course.title }}</span>
+                {% include "courses/partials/_certificate_chip.html" %}{% include "courses/partials/_area_chip.html" %}<span class="mc-card__title">{{ course.title }}</span>
                 {% if course.description %}<span class="mc-card__desc">{{ course.description }}</span>{% endif %}
                 <span class="mc-card__stats">
                     <span class="mc-stat"><i class="fas fa-user" aria-hidden="true"></i> {{ course.owner.get_full_name|default:course.owner.username }}</span>
