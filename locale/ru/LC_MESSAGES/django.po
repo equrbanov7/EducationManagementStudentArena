@@ -128168,3 +128168,7 @@ msgstr "Не выбрано"
 msgctxt "courses.catalog"
 msgid "yeni pəncərədə açılır"
 msgstr "откроется в новой вкладке"
+
+msgctxt "accounts.rim.modal"
+msgid "Tələbə reyestrində aç"
+msgstr "Открыть в реестре студентов"
