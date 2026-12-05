@@ -4116,3 +4116,9 @@ msgstr "Axın"
 
 msgid "Axın üzrə saat"
 msgstr "Axın üzrə saat"
+
+msgid "Plan sətri artıq var"
+msgstr "Plan sətri artıq var"
+
+msgid "Yenə də əlavə et"
+msgstr "Yenə də əlavə et"

@@ -4120,3 +4120,9 @@ msgstr "Akış"
 
 msgid "Axın üzrə saat"
 msgstr "Akış başına saat"
+
+msgid "Plan sətri artıq var"
+msgstr "Plan satırı zaten var"
+
+msgid "Yenə də əlavə et"
+msgstr "Yine de ekle"
