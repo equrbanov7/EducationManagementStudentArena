@@ -290,6 +290,10 @@ def _scope_switch(context, visible, *, scope: str, organization, user):
     }
 
 
+#: «Bütün illər» seçiminin URL dəyəri — boş ``year`` geniş baxışda CARİ il deməkdir (MR-001175).
+YEAR_ALL = "all"
+
+
 def _current_academic_year(organization) -> str:
     """Cari semestrin tədris ili (``is_current``); tapılmasa boş."""
     from apps.organizations.models import AcademicPeriod
@@ -408,7 +412,17 @@ def build_syllabus_list_section(request, *, organization) -> dict:
         services.resolve_actor(request.user, organization, request=request)
     )
     if current_year_only:
-        academic_year = _current_academic_year(organization) or academic_year
+        academic_year = _current_academic_year(organization) or ("" if academic_year == YEAR_ALL else academic_year)
+    # MR-001175 (sahib 2026-12-05): geniş əhatəli baxışda da (laborant, kafedra/RİM) defolt CARİ tədris ilidir —
+    # keçən illərin sillabusları (köhnə illərin jurnalları ilə birlikdə qalır) yalnız «Bütün illər» (``year=all``)
+    # və ya konkret il seçiləndə görünür.
+    year_choice = academic_year
+    if not current_year_only:
+        if academic_year == YEAR_ALL:
+            academic_year = ""
+        elif not academic_year:
+            academic_year = _current_academic_year(organization)
+            year_choice = academic_year or YEAR_ALL
 
     context = build_syllabus_list_context(
         request,
@@ -503,7 +517,7 @@ def build_syllabus_list_section(request, *, organization) -> dict:
             "rows": list(page.object_list),
             "filters": {
                 "q": search,
-                "year": academic_year,
+                "year": year_choice,
                 "semester": semester,
                 "unit": unit,
                 "teacher": teacher,
