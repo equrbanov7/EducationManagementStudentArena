@@ -129662,3 +129662,199 @@ msgstr "öffnet in neuem Tab"
 msgctxt "accounts.rim.modal"
 msgid "Tələbə reyestrində aç"
 msgstr "Im Studierendenregister öffnen"
+
+msgctxt "registrar.journal"
+msgid "BURAXILAN"
+msgstr "FEHLZEITEN"
+
+msgctxt "registrar.journal"
+msgid "üzrsüz q/b sayı"
+msgstr "Anzahl unentschuldigter Fehltage"
+
+msgctxt "registrar.journal_explain"
+msgid "Balın izahı — klikləyin"
+msgstr "Punkteerklärung — klicken"
+
+msgctxt "registrar.journal_explain"
+msgid "Balın izahı"
+msgstr "Punkteerklärung"
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Seminar / Laboratoriya = seminar ortasının yarısı + laboratoriya ortasının "
+"yarısı (5 + 5); balı olmayan növ 0 sayılır."
+msgstr ""
+"Seminar / Labor = halber Seminardurchschnitt + halber Labordurchschnitt (5 +"
+" 5); eine Art ohne Noten zählt 0."
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Buraxılan = üzrsüz q/b sayı (1 q/b = 2 saatlıq dərs); buraxılış həddi saatla"
+" hesablanır."
+msgstr ""
+"Fehlzeiten = Anzahl unentschuldigter Fehltage (1 Fehltag = 2-stündige "
+"Stunde); die Zulassungsgrenze wird in Stunden berechnet."
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Tələbənin sətrinə klikləyin — balın necə yığıldığı tarixləri ilə açılır."
+msgstr ""
+"Klicken Sie auf die Zeile eines Studierenden — die Zusammensetzung der "
+"Punkte wird mit Daten angezeigt."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Giriş balı = davamiyyət + %(act)s + Midterm; tam ədədə yuvarlaqlaşdırılır "
+"(tavan"
+msgstr ""
+"Vorprüfungspunkte = Anwesenheit + %(act)s + Midterm; auf ganze Zahl gerundet"
+" (Obergrenze"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Giriş balı = davamiyyət + %(act)s + Midterm + sərbəst iş; tam ədədə "
+"yuvarlaqlaşdırılır (tavan"
+msgstr ""
+"Vorprüfungspunkte = Anwesenheit + %(act)s + Midterm + Selbststudium; auf "
+"ganze Zahl gerundet (Obergrenze"
+
+msgctxt "registrar.journal_explain"
+msgid "Davamiyyət"
+msgstr "Anwesenheit"
+
+msgctxt "registrar.journal_explain"
+msgid "Midterm"
+msgstr "Midterm"
+
+msgctxt "registrar.journal_explain"
+msgid "Sərbəst iş"
+msgstr "Selbststudium"
+
+msgctxt "registrar.journal_explain"
+msgid "İmtahana qədər bal"
+msgstr "Punkte vor der Prüfung"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "tavan %(cap)s ilə kəsilir"
+msgstr "auf %(cap)s begrenzt"
+
+msgctxt "registrar.journal_explain"
+msgid "tam ədədə yuvarlaqlaşdırılır"
+msgstr "auf ganze Zahl gerundet"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "Plan: %(plan)s saat · buraxılan (üzrsüz): %(hours)s saat = %(qb)s q/b"
+msgstr ""
+"Plan: %(plan)s Std. · versäumt (unentschuldigt): %(hours)s Std. = %(qb)s "
+"Fehltage"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "hədd %(pct)s%% = %(allowed)s saat"
+msgstr "Grenze %(pct)s%% = %(allowed)s Std."
+
+msgctxt "registrar.journal_explain"
+msgid "Buraxılan saat həddi keçib — davamiyyət 0, tələbə imtahana buraxılmır."
+msgstr ""
+"Fehlzeitengrenze überschritten — Anwesenheit 0, keine Prüfungszulassung."
+
+msgctxt "registrar.journal_explain"
+msgid "Plan saatı məlum deyil — davamiyyət tam 10 sayılır."
+msgstr "Planstunden unbekannt — Anwesenheit zählt voll mit 10."
+
+msgctxt "registrar.journal_explain"
+msgid "Rəsmi istisna (idmançı): hədd buraxılışı dayandırmır."
+msgstr ""
+"Offizielle Ausnahme (Sportler): die Grenze verhindert die Zulassung nicht."
+
+msgctxt "registrar.journal_explain"
+msgid "yazılmayıb"
+msgstr "nicht eingetragen"
+
+msgctxt "registrar.journal_explain"
+msgid "Midterm balı yazılmayıb — 0."
+msgstr "Keine Midterm-Punkte eingetragen — 0."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Müəllimin «Fərdi yaradıcılıq işi» tabında yazdığı bal: %(score)s / 10 "
+"(%(date)s). Seminar / laboratoriya balları bu fəndə sayılmır."
+msgstr ""
+"Von der Lehrkraft im Reiter „Individuelle kreative Arbeit“ eingetragene "
+"Punkte: %(score)s / 10 (%(date)s). Seminar- / Labornoten zählen in diesem "
+"Fach nicht."
+
+msgctxt "registrar.journal_explain"
+msgid "«Fərdi yaradıcılıq işi» balı yazılmayıb — 0."
+msgstr "Keine Punkte für „Individuelle kreative Arbeit“ eingetragen — 0."
+
+msgctxt "registrar.journal_explain"
+msgid "bal yoxdur"
+msgstr "keine Noten"
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Fəndə seminar və laboratoriya var: hər növün ortasının yarısı toplanır (5 + "
+"5); balı olmayan növ 0 sayılır."
+msgstr ""
+"Das Fach hat Seminare und Labore: je die Hälfte des Durchschnitts wird "
+"addiert (5 + 5); eine Art ohne Noten zählt 0."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Minimum iki qiymət qaydası: tələbənin %(n)s qiyməti var — çatışmayan qiymət "
+"0 sayılır, cəm %(d)s-yə bölünür."
+msgstr ""
+"Regel „mindestens zwei Noten“: der/die Studierende hat %(n)s Note(n) — die "
+"fehlende zählt 0, die Summe wird durch %(d)s geteilt."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "%(n)s qiymətin ədədi ortası (tavan 10)."
+msgstr "Durchschnitt aus %(n)s Noten (Obergrenze 10)."
+
+msgctxt "registrar.journal_explain"
+msgid "Bal yoxdur — 0."
+msgstr "Keine Noten — 0."
+
+msgctxt "registrar.journal_explain"
+msgid "Dərslər üzrə qeydlər"
+msgstr "Einträge je Stunde"
+
+msgctxt "registrar.journal_explain"
+msgid "Tarix"
+msgstr "Datum"
+
+msgctxt "registrar.journal_explain"
+msgid "Dərs"
+msgstr "Stunde"
+
+msgctxt "registrar.journal_explain"
+msgid "Saat"
+msgstr "Std."
+
+msgctxt "registrar.journal_explain"
+msgid "Qeyd"
+msgstr "Eintrag"
+
+msgctxt "registrar.journal_explain"
+msgid "Bal"
+msgstr "Punkte"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Bu jurnalda: %(qb)s q/b xanası · qayıb limitinə sayılan: %(hours)s saat."
+msgstr ""
+"In diesem Journal: %(qb)s Fehltag-Zellen · auf die Fehlzeitengrenze "
+"angerechnet: %(hours)s Std."
+
+msgctxt "registrar.journal_explain"
+msgid "Bu jurnalda tələbəyə hələ qeyd yazılmayıb."
+msgstr "In diesem Journal gibt es noch keine Einträge für diese Person."
