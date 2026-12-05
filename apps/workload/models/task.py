@@ -175,6 +175,12 @@ class TeachingTaskRow(UUIDModel, TimeStampedModel, OrderedModel):
     seminar_total = models.PositiveIntegerField(default=0)
     lab_plan = models.PositiveIntegerField(default=0)
     lab_total = models.PositiveIntegerField(default=0)
+    # Sahib 2026-12-05: plan sahələri (``*_plan``) müəllimin JURNALDA yazacağı saatdır (məs. 25 + 10); fənnin
+    # RƏSMİ saatı (bir qrup üçün, məs. 30 + 15 = 45) ayrıcadır. Fərq «Passiv» dərslərlə avtomatik doldurulur
+    # (``registrar.passive_autofill``). 0 = rəsmi saat yazılmayıb (köhnə sətir) — avto-doldurma yoxdur.
+    official_lecture_hours = models.PositiveIntegerField(default=0, db_default=0)
+    official_seminar_hours = models.PositiveIntegerField(default=0, db_default=0)
+    official_lab_hours = models.PositiveIntegerField(default=0, db_default=0)
     consult_hours = models.PositiveIntegerField(default=0)
     exam_hours = models.PositiveIntegerField(default=0)
     thesis_hours = models.PositiveIntegerField(default=0)

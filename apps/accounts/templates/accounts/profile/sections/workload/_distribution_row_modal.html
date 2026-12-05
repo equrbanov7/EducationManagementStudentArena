@@ -1,8 +1,8 @@
 {% load i18n %}
   {% comment %}
   ══ MODAL — sətir yaratma/redaktə ══
-  Sahib 2026-12-01: 25 sahəli düz şəbəkə → bölmələr (1 Fənn və dövr · 2 Qruplar · 3 Kredit · 4 Dərs saatları ·
-  5 Digər yüklər). «Fəsil» seçimi yoxdur — semestrdən törədilir (gizli `season` yalnız semestrsiz sətrin öz fəslini
+  Sahib 2026-12-01: 25 sahəli düz şəbəkə → bölmələr (1 Fənn və dövr · 2 Qruplar · 3 Kredit · 4 Müəllimin jurnal
+  saatı · 5 Fənnin rəsmi saatı (sahib 2026-12-05, məcburi) · 6 Digər yüklər). «Fəsil» seçimi yoxdur — semestrdən törədilir (gizli `season` yalnız semestrsiz sətrin öz fəslini
   saxlayır); «İxtisas» qruplardan törədilir, açıq seçim «Əlavə sahələr»dədir. Sahə adları (API müqaviləsi) DƏYİŞMİR.
   Qeydlər, «Cəmi» avtomatik hesabı və bölmələrin açılması: `workload_row_modal.js`.
   {% endcomment %}
@@ -115,8 +115,8 @@
             </section>
 
             <section class="wl-rowform__section" aria-labelledby="wl-row-s4">
-              <h6 class="wl-rowform__title" id="wl-row-s4"><span class="wl-rowform__num" aria-hidden="true">4</span>{% trans "Dərs saatları" context "accounts.workload" %}</h6>
-              <p class="wl-rowform__hint" id="wl-row-hours-hint">{% trans "Plan — bir axın və ya bir qrup üçün saat. Cəmi = plan × say, avtomatik hesablanır; lazım olsa əl ilə dəyişin." context "accounts.workload" %}</p>
+              <h6 class="wl-rowform__title" id="wl-row-s4"><span class="wl-rowform__num" aria-hidden="true">4</span>{% trans "Müəllimin jurnal saatı" context "accounts.workload" %}</h6>
+              <p class="wl-rowform__hint" id="wl-row-hours-hint">{% trans "Müəllimin jurnalda yazacağı və yükünə düşən saat. Plan — bir axın və ya bir qrup üçün saat. Cəmi = plan × say, avtomatik hesablanır; lazım olsa əl ilə dəyişin." context "accounts.workload" %}</p>
               <table class="wl-hours" aria-describedby="wl-row-hours-hint"
                      data-mismatch="{% trans 'Plan × say = %(hours)s s — cəmi əl ilə dəyişdirilib' context 'accounts.workload' %}">
                 <thead>
@@ -150,8 +150,10 @@
               </table>
             </section>
 
+            {% include "accounts/profile/sections/workload/_distribution_row_official.html" %}
+
             <details class="wl-rowform__section wl-rowform__more" data-wl-other-loads>
-              <summary class="wl-rowform__title"><span class="wl-rowform__num" aria-hidden="true">5</span>{% trans "Digər yüklər" context "accounts.workload" %}
+              <summary class="wl-rowform__title"><span class="wl-rowform__num" aria-hidden="true">6</span>{% trans "Digər yüklər" context "accounts.workload" %}
                 <span class="wl-rowform__sum" data-wl-other-sum data-template="{% trans 'cəmi %(hours)s s' context 'accounts.workload' %}"></span></summary>
               <p class="wl-rowform__hint">{% trans "Məsləhət, imtahan, buraxılış işi və təcrübə saatları — yalnız planda varsa doldurun." context "accounts.workload" %}</p>
               <div class="wl-rowform__grid wl-rowform__grid--compact">

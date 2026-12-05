@@ -93,6 +93,8 @@
         form.elements.subject_text.value = "";
         // 2026-12-01: semestr boşdursa fəslə uyğun dövr seçilir; fəsil/ixtisas qeydləri yenilənir.
         if (window.EMSWorkloadRowModal) window.EMSWorkloadRowModal.planApplied(form, row);
+        // 2026-12-05: planın kontakt saatları = fənnin rəsmi saatı (boş sahələrə).
+        if (window.EMSWorkloadRowOfficial) window.EMSWorkloadRowOfficial.applyPlan(form, row);
     };
 
     /**

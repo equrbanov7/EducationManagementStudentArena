@@ -10,6 +10,7 @@ class WorkloadConfig(AppConfig):
         from apps.registrar.public import (
             register_history_restore_actions,
             register_joint_journal_candidates,
+            register_passive_targets,
             register_teacher_journal_assignments,
             register_teacher_journal_plan_hours,
         )
@@ -26,3 +27,6 @@ class WorkloadConfig(AppConfig):
         register_teacher_journal_assignments(teacher_journal_assignments)
         register_teacher_journal_plan_hours(teacher_journal_plan_hours)
         register_joint_journal_candidates(joint_journal_candidates)
+        from .services.passive_targets import passive_targets
+
+        register_passive_targets(passive_targets)  # sahib 2026-12-05: rəsmi saata qədər passiv avto-doldurma

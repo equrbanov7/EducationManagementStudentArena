@@ -8,7 +8,8 @@
  * dialoqu (səbəb + qeyd) açılır və EYNİ sorğu `amend_reason` / `amend_note` ilə təkrarlanır.
  * `workload.total_below_assigned` (409) — serverin dəqiq mesajı (hansı bölgü neçəyə enəcək) açıq dialoqda
  * göstərilir, eyni düymənin təkrarı sorğunu `shrink_assignments=1` ilə göndərir (2026-11-11; dialoqsuz
- * çağırışda — EMSConfirm). Bitəndə «Bölgünü təsdiqlə» sənədi yenidən bağlayır.
+ * çağırışda — EMSConfirm). `workload.duplicate_plan_row` (409, sahib 2026-12-05) — təsdiq modalı, razılıqda sorğu
+ * `force_duplicate=1` ilə təkrarlanır. Bitəndə «Bölgünü təsdiqlə» sənədi yenidən bağlayır.
  *
  * Əsas vəziyyət `window.EMSWorkloadDist`-dən oxunur (əsas modul); burada fetch yalnız yazı üçündür.
  * AJAX-safe: `EMSDelegate.on` (bir dəfə) + DOM hər çağırışda yenidən axtarılır.
@@ -93,6 +94,20 @@
             })
             .catch(function (err) {
                 var payload = (err && err.payload) || {};
+                // Sahib 2026-12-05: bu qrupun bu fənn üzrə plan sətri artıq var (başqa kafedrada da ola bilər) —
+                // təsdiq modalı; razılıqda EYNİ sorğu `force_duplicate=1` ilə təkrarlanır (server auditə yazır).
+                if (payload.error === "workload.duplicate_plan_row" && !opts.data.force_duplicate) {
+                    window.EMSConfirm.open({
+                        title: gettext("Plan sətri artıq var"),
+                        body: payload.message || "",
+                        confirmLabel: gettext("Yenə də əlavə et"),
+                    }).then(function (ok) {
+                        if (!ok) return;
+                        opts.data.force_duplicate = "1";
+                        write(opts);
+                    });
+                    return;
+                }
                 if (payload.error === "workload.amendment_required" && PENDING !== opts) {
                     PENDING = opts;
                     showAmend(opts.modal);

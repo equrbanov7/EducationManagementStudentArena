@@ -297,3 +297,10 @@ def language_cohort_navigation(request, capabilities):
     from .templatetags.language_cohort_links import language_cohort_nav
 
     return language_cohort_nav({"request": request, "role_capabilities": capabilities})
+
+
+# Sahib 2026-12-05: rəsmi saata qədər «Passiv» dərslərin avto-doldurulması — dərs yükü hədəfləri qoşur və tətikləyir.
+from .passive_autofill import register_passive_targets  # noqa: E402,F401
+from .passive_autofill import schedule as schedule_passive_autofill  # noqa: E402,F401
+
+__all__ += ["register_passive_targets", "schedule_passive_autofill"]

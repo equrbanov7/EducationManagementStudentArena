@@ -156,6 +156,7 @@
         otherLoads(form, false);
         seasonNote(form);
         specialtyNote(form);
+        if (window.EMSWorkloadRowOfficial) window.EMSWorkloadRowOfficial.sync(form); // rəsmi saat (2026-12-05)
     };
 
     /** Plan təklifi seçiləndə: semestr boşdursa təklifin fəslinə uyğun (seçilmiş tədris ilinin) dövrü seç. */
