@@ -127182,6 +127182,198 @@ msgctxt "accounts.rim.modal"
 msgid "Tələbə reyestrində aç"
 msgstr "Öğrenci kayıt defterinde aç"
 
+msgctxt "registrar.journal"
+msgid "BURAXILAN"
+msgstr "DEVAMSIZLIK"
+
+msgctxt "registrar.journal"
+msgid "üzrsüz q/b sayı"
+msgstr "mazeretsiz devamsızlık sayısı"
+
+msgctxt "registrar.journal_explain"
+msgid "Balın izahı — klikləyin"
+msgstr "Puan açıklaması — tıklayın"
+
+msgctxt "registrar.journal_explain"
+msgid "Balın izahı"
+msgstr "Puan açıklaması"
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Seminar / Laboratoriya = seminar ortasının yarısı + laboratoriya ortasının "
+"yarısı (5 + 5); balı olmayan növ 0 sayılır."
+msgstr ""
+"Seminer / Laboratuvar = seminer ortalamasının yarısı + laboratuvar "
+"ortalamasının yarısı (5 + 5); notu olmayan tür 0 sayılır."
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Buraxılan = üzrsüz q/b sayı (1 q/b = 2 saatlıq dərs); buraxılış həddi saatla"
+" hesablanır."
+msgstr ""
+"Devamsızlık = mazeretsiz devamsızlık sayısı (1 devamsızlık = 2 saatlik "
+"ders); sınav sınırı saatle hesaplanır."
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Tələbənin sətrinə klikləyin — balın necə yığıldığı tarixləri ilə açılır."
+msgstr ""
+"Öğrencinin satırına tıklayın — puanın nasıl oluştuğu tarihleriyle açılır."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Giriş balı = davamiyyət + %(act)s + Midterm; tam ədədə yuvarlaqlaşdırılır "
+"(tavan"
+msgstr ""
+"Sınav öncesi puan = devam + %(act)s + Ara sınav; tam sayıya yuvarlanır "
+"(tavan"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Giriş balı = davamiyyət + %(act)s + Midterm + sərbəst iş; tam ədədə "
+"yuvarlaqlaşdırılır (tavan"
+msgstr ""
+"Sınav öncesi puan = devam + %(act)s + Ara sınav + bağımsız çalışma; tam "
+"sayıya yuvarlanır (tavan"
+
+msgctxt "registrar.journal_explain"
+msgid "Davamiyyət"
+msgstr "Devam"
+
+msgctxt "registrar.journal_explain"
+msgid "Midterm"
+msgstr "Ara sınav"
+
+msgctxt "registrar.journal_explain"
+msgid "Sərbəst iş"
+msgstr "Bağımsız çalışma"
+
+msgctxt "registrar.journal_explain"
+msgid "İmtahana qədər bal"
+msgstr "Sınav öncesi puan"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "tavan %(cap)s ilə kəsilir"
+msgstr "%(cap)s tavanıyla sınırlanır"
+
+msgctxt "registrar.journal_explain"
+msgid "tam ədədə yuvarlaqlaşdırılır"
+msgstr "tam sayıya yuvarlanır"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "Plan: %(plan)s saat · buraxılan (üzrsüz): %(hours)s saat = %(qb)s q/b"
+msgstr ""
+"Plan: %(plan)s saat · kaçırılan (mazeretsiz): %(hours)s saat = %(qb)s "
+"devamsızlık"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "hədd %(pct)s%% = %(allowed)s saat"
+msgstr "sınır %%%(pct)s = %(allowed)s saat"
+
+msgctxt "registrar.journal_explain"
+msgid "Buraxılan saat həddi keçib — davamiyyət 0, tələbə imtahana buraxılmır."
+msgstr "Devamsızlık sınırı aşıldı — devam 0, öğrenci sınava alınmaz."
+
+msgctxt "registrar.journal_explain"
+msgid "Plan saatı məlum deyil — davamiyyət tam 10 sayılır."
+msgstr "Plan saati bilinmiyor — devam tam 10 sayılır."
+
+msgctxt "registrar.journal_explain"
+msgid "Rəsmi istisna (idmançı): hədd buraxılışı dayandırmır."
+msgstr "Resmi muafiyet (sporcu): sınır sınava girişi engellemez."
+
+msgctxt "registrar.journal_explain"
+msgid "yazılmayıb"
+msgstr "girilmedi"
+
+msgctxt "registrar.journal_explain"
+msgid "Midterm balı yazılmayıb — 0."
+msgstr "Ara sınav puanı girilmedi — 0."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Müəllimin «Fərdi yaradıcılıq işi» tabında yazdığı bal: %(score)s / 10 "
+"(%(date)s). Seminar / laboratoriya balları bu fəndə sayılmır."
+msgstr ""
+"Öğretmenin «Bireysel yaratıcı çalışma» sekmesinde girdiği puan: %(score)s / "
+"10 (%(date)s). Seminer / laboratuvar notları bu derste sayılmaz."
+
+msgctxt "registrar.journal_explain"
+msgid "«Fərdi yaradıcılıq işi» balı yazılmayıb — 0."
+msgstr "«Bireysel yaratıcı çalışma» puanı girilmedi — 0."
+
+msgctxt "registrar.journal_explain"
+msgid "bal yoxdur"
+msgstr "not yok"
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Fəndə seminar və laboratoriya var: hər növün ortasının yarısı toplanır (5 + "
+"5); balı olmayan növ 0 sayılır."
+msgstr ""
+"Derste seminer ve laboratuvar var: her türün ortalamasının yarısı toplanır "
+"(5 + 5); notu olmayan tür 0 sayılır."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Minimum iki qiymət qaydası: tələbənin %(n)s qiyməti var — çatışmayan qiymət "
+"0 sayılır, cəm %(d)s-yə bölünür."
+msgstr ""
+"En az iki not kuralı: öğrencinin %(n)s notu var — eksik not 0 sayılır, "
+"toplam %(d)s'ye bölünür."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "%(n)s qiymətin ədədi ortası (tavan 10)."
+msgstr "%(n)s notun aritmetik ortalaması (tavan 10)."
+
+msgctxt "registrar.journal_explain"
+msgid "Bal yoxdur — 0."
+msgstr "Not yok — 0."
+
+msgctxt "registrar.journal_explain"
+msgid "Dərslər üzrə qeydlər"
+msgstr "Derslere göre kayıtlar"
+
+msgctxt "registrar.journal_explain"
+msgid "Tarix"
+msgstr "Tarih"
+
+msgctxt "registrar.journal_explain"
+msgid "Dərs"
+msgstr "Ders"
+
+msgctxt "registrar.journal_explain"
+msgid "Saat"
+msgstr "Ders saati"
+
+msgctxt "registrar.journal_explain"
+msgid "Qeyd"
+msgstr "Kayıt"
+
+msgctxt "registrar.journal_explain"
+msgid "Bal"
+msgstr "Puan"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Bu jurnalda: %(qb)s q/b xanası · qayıb limitinə sayılan: %(hours)s saat."
+msgstr ""
+"Bu jurnalda: %(qb)s devamsızlık hücresi · devamsızlık sınırına sayılan: "
+"%(hours)s saat."
+
+msgctxt "registrar.journal_explain"
+msgid "Bu jurnalda tələbəyə hələ qeyd yazılmayıb."
+msgstr "Bu jurnalda öğrenci için henüz kayıt yok."
+
 msgctxt "accounts.workload"
 msgid "Seminarın növü"
 msgstr "Seminer türü"

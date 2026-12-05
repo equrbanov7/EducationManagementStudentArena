@@ -128245,6 +128245,198 @@ msgctxt "accounts.rim.modal"
 msgid "Tələbə reyestrində aç"
 msgstr "Открыть в реестре студентов"
 
+msgctxt "registrar.journal"
+msgid "BURAXILAN"
+msgstr "ПРОПУЩЕНО"
+
+msgctxt "registrar.journal"
+msgid "üzrsüz q/b sayı"
+msgstr "число неуважительных пропусков"
+
+msgctxt "registrar.journal_explain"
+msgid "Balın izahı — klikləyin"
+msgstr "Расшифровка балла — нажмите"
+
+msgctxt "registrar.journal_explain"
+msgid "Balın izahı"
+msgstr "Расшифровка балла"
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Seminar / Laboratoriya = seminar ortasının yarısı + laboratoriya ortasının "
+"yarısı (5 + 5); balı olmayan növ 0 sayılır."
+msgstr ""
+"Семинар / Лаборатория = половина среднего по семинарам + половина среднего "
+"по лабораторным (5 + 5); вид без оценок считается 0."
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Buraxılan = üzrsüz q/b sayı (1 q/b = 2 saatlıq dərs); buraxılış həddi saatla"
+" hesablanır."
+msgstr ""
+"Пропущено = число неуважительных пропусков (1 пропуск = 2-часовое занятие); "
+"допуск считается в часах."
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Tələbənin sətrinə klikləyin — balın necə yığıldığı tarixləri ilə açılır."
+msgstr "Нажмите на строку студента — откроется, как сложился балл, с датами."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Giriş balı = davamiyyət + %(act)s + Midterm; tam ədədə yuvarlaqlaşdırılır "
+"(tavan"
+msgstr ""
+"Допуск. балл = посещаемость + %(act)s + Midterm; округляется до целого "
+"(максимум"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Giriş balı = davamiyyət + %(act)s + Midterm + sərbəst iş; tam ədədə "
+"yuvarlaqlaşdırılır (tavan"
+msgstr ""
+"Допуск. балл = посещаемость + %(act)s + Midterm + самостоятельная работа; "
+"округляется до целого (максимум"
+
+msgctxt "registrar.journal_explain"
+msgid "Davamiyyət"
+msgstr "Посещаемость"
+
+msgctxt "registrar.journal_explain"
+msgid "Midterm"
+msgstr "Промежуточный экзамен (Midterm)"
+
+msgctxt "registrar.journal_explain"
+msgid "Sərbəst iş"
+msgstr "Самостоятельная работа"
+
+msgctxt "registrar.journal_explain"
+msgid "İmtahana qədər bal"
+msgstr "Балл до экзамена"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "tavan %(cap)s ilə kəsilir"
+msgstr "ограничено максимумом %(cap)s"
+
+msgctxt "registrar.journal_explain"
+msgid "tam ədədə yuvarlaqlaşdırılır"
+msgstr "округляется до целого"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "Plan: %(plan)s saat · buraxılan (üzrsüz): %(hours)s saat = %(qb)s q/b"
+msgstr ""
+"План: %(plan)s ч · пропущено (неуважительно): %(hours)s ч = %(qb)s пропусков"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "hədd %(pct)s%% = %(allowed)s saat"
+msgstr "лимит %(pct)s%% = %(allowed)s ч"
+
+msgctxt "registrar.journal_explain"
+msgid "Buraxılan saat həddi keçib — davamiyyət 0, tələbə imtahana buraxılmır."
+msgstr ""
+"Лимит пропусков превышен — посещаемость 0, студент не допускается к "
+"экзамену."
+
+msgctxt "registrar.journal_explain"
+msgid "Plan saatı məlum deyil — davamiyyət tam 10 sayılır."
+msgstr "Плановые часы неизвестны — посещаемость считается полной (10)."
+
+msgctxt "registrar.journal_explain"
+msgid "Rəsmi istisna (idmançı): hədd buraxılışı dayandırmır."
+msgstr "Официальное исключение (спортсмен): лимит не блокирует допуск."
+
+msgctxt "registrar.journal_explain"
+msgid "yazılmayıb"
+msgstr "не выставлено"
+
+msgctxt "registrar.journal_explain"
+msgid "Midterm balı yazılmayıb — 0."
+msgstr "Балл Midterm не выставлен — 0."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Müəllimin «Fərdi yaradıcılıq işi» tabında yazdığı bal: %(score)s / 10 "
+"(%(date)s). Seminar / laboratoriya balları bu fəndə sayılmır."
+msgstr ""
+"Балл, выставленный преподавателем во вкладке «Индивидуальная творческая "
+"работа»: %(score)s / 10 (%(date)s). Баллы семинаров / лабораторных в этой "
+"дисциплине не учитываются."
+
+msgctxt "registrar.journal_explain"
+msgid "«Fərdi yaradıcılıq işi» balı yazılmayıb — 0."
+msgstr "Балл «Индивидуальная творческая работа» не выставлен — 0."
+
+msgctxt "registrar.journal_explain"
+msgid "bal yoxdur"
+msgstr "нет оценок"
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Fəndə seminar və laboratoriya var: hər növün ortasının yarısı toplanır (5 + "
+"5); balı olmayan növ 0 sayılır."
+msgstr ""
+"В дисциплине есть семинары и лабораторные: складывается половина среднего "
+"каждого вида (5 + 5); вид без оценок считается 0."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Minimum iki qiymət qaydası: tələbənin %(n)s qiyməti var — çatışmayan qiymət "
+"0 sayılır, cəm %(d)s-yə bölünür."
+msgstr ""
+"Правило минимум двух оценок: у студента %(n)s оценка — недостающая считается"
+" 0, сумма делится на %(d)s."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "%(n)s qiymətin ədədi ortası (tavan 10)."
+msgstr "Среднее из %(n)s оценок (максимум 10)."
+
+msgctxt "registrar.journal_explain"
+msgid "Bal yoxdur — 0."
+msgstr "Оценок нет — 0."
+
+msgctxt "registrar.journal_explain"
+msgid "Dərslər üzrə qeydlər"
+msgstr "Записи по занятиям"
+
+msgctxt "registrar.journal_explain"
+msgid "Tarix"
+msgstr "Дата"
+
+msgctxt "registrar.journal_explain"
+msgid "Dərs"
+msgstr "Занятие"
+
+msgctxt "registrar.journal_explain"
+msgid "Saat"
+msgstr "Часы"
+
+msgctxt "registrar.journal_explain"
+msgid "Qeyd"
+msgstr "Отметка"
+
+msgctxt "registrar.journal_explain"
+msgid "Bal"
+msgstr "Балл"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Bu jurnalda: %(qb)s q/b xanası · qayıb limitinə sayılan: %(hours)s saat."
+msgstr ""
+"В этом журнале: %(qb)s ячеек пропусков · учитывается в лимите: %(hours)s ч."
+
+msgctxt "registrar.journal_explain"
+msgid "Bu jurnalda tələbəyə hələ qeyd yazılmayıb."
+msgstr "В этом журнале у студента пока нет отметок."
+
 msgctxt "accounts.workload"
 msgid "Seminarın növü"
 msgstr "Вид семинара"

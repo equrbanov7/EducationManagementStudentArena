@@ -157,8 +157,9 @@ def get_final_breakdown(offering):
 
     UNEC «Yekun qiymət» kimi audit sütunları (2026-09-25): Auditoriya saatı (plan =
     buraxılış qərarının KANONİK məxrəci ``exam_eligibility.lesson_hours_for``, keçirilib =
-    bu günə qədərki dərslərin saatı), Buraxılan saat (``Enrollment.absence_hours``) və
-    Qayıb % (buraxılan ÷ plan, 1 onluq) — hamısı artıq oxunmuş datadan, ƏLAVƏ SORĞU YOXDUR.
+    bu günə qədərki dərslərin saatı) və buraxılan üzrsüz q/b SAYI (sahib 2026-12-05: saat yox, q/b sayı; «Qayıb %»
+    sütunu çıxarılıb) — hamısı artıq oxunmuş datadan, ƏLAVƏ SORĞU YOXDUR.  Sətrə klik «niyə bu bal?» modalını açır
+    (:mod:`apps.registrar.final_breakdown_explain`).
 
     İmtahana qədər bal KANONİK :func:`gradebook.entry_score_for`-dan gəlir —
     sütunlar informativdir, cəm mənbəyi dəyişmir.
@@ -170,7 +171,13 @@ def get_final_breakdown(offering):
     ilə açılır; sərbəst iş sütunu yalnız ``selfwork_active`` olanda (söndürülübsə lövhə oxunmur da).
     Hissələr giriş balının ÖZÜNDƏN gəlir (``entry_parts_for`` — eyni toplu dəst, eyni
     davamiyyət girişləri), yəni cəm ilə bölgü ayrıla bilməz; keçmiş dövrlər köhnə sütunlarla."""
-    from apps.registrar import finals_batch, gradebook, gradebook_components, language_business_grading
+    from apps.registrar import (
+        final_breakdown_explain,
+        finals_batch,
+        gradebook,
+        gradebook_components,
+        language_business_grading,
+    )
     from apps.registrar import language_level_grading as levels
     from apps.registrar import practical_label
     from apps.registrar.models import LessonKind, LessonMark
@@ -230,10 +237,6 @@ def get_final_breakdown(offering):
     def _avg(values):
         return (sum(values) / len(values)).quantize(Decimal("0.1")) if values else None
 
-    def _pct(hours):
-        # Qayıb % — buraxılış qaydası ilə EYNİ məxrəc; məxrəc yoxdursa «—» (0% yalan olardı).
-        return (Decimal(hours) * 100 / allowed).quantize(Decimal("0.1")) if allowed > 0 else None
-
     rows = []
     for e in enrollments:
         agg = per_student.get(e.id, {"absent": 0, "sem": [], "lab": []})
@@ -281,11 +284,15 @@ def get_final_breakdown(offering):
                 "eligibility": eligibility,
                 "warning": warning,
                 "absence_hours": e.absence_hours,
-                "absence_pct": _pct(absence_hours),
+                # Üzrsüz q/b SAYI (sahib 2026-12-05) — müəllim qridinin «QAYIB» sütunu ilə eyni rəqəm: saat ÷ 2
+                # (``attendance.qb_display``, 2026-11-18); səviyyə jurnalında qayda say əsaslıdır — q/b xanalarının sayı.
+                "qb_count": agg["absent"] if level else eligibility["absence_count"],
+                "marks": entry_marks.get(e.id, ()),  # modal üçün; ``final_breakdown_explain.attach`` götürür
                 "allowed_absence": row_limit.allowed_hours,  # tələbənin ÖZ həddi (F-06)
             }
         )
-    return {
+    activity_split = standard and not business and not creative and entry_batch.activity_split_for(offering)
+    result = {
         "interim": interim,
         "kolls": kolls,
         "rows": rows,
@@ -293,7 +300,14 @@ def get_final_breakdown(offering):
         "standard": standard,
         # Yeni qayda (sahib 2026-10-10): sərbəst iş sütunu, 5 + 5 aktivlik sütunları, midterm tavanı.
         "selfwork_active": selfwork_active,
-        "activity_split": standard and not business and not creative and entry_batch.activity_split_for(offering),
+        "activity_split": activity_split,
+        # Fənnin seminar / lab maskası — aktivlik sütununun adı (sahib 2026-12-05: «Aktivlik» yox, fənnə görə).
+        "activity_bits": (
+            final_breakdown_explain.subject_bits(entry_batch, offering, lessons_all)
+            if standard and not business and not creative
+            else 0
+        ),
+        "level": level,
         "business": business,
         # Sahib 2026-12-04: «Fərdi yaradıcılıq işi» fənni — aktivlik sütunu bu baldır (seminar/lab ortası yox).
         "creative": creative,
@@ -305,6 +319,8 @@ def get_final_breakdown(offering):
         "lesson_hours": allowed,  # Auditoriya saatı — plan (buraxılışın kanonik məxrəci)
         "held_hours": held_hours,  # Auditoriya saatı — bu günə qədər keçirilib
     }
+    result["activity_label"] = final_breakdown_explain.activity_label(result)
+    return final_breakdown_explain.attach(result, offering, kolls=kolls, kscore_map=kscore_map)
 
 
 # ── Yeni-dərs modalının köməkçiləri (views-dən köçürülüb — modul büdcəsi) ────

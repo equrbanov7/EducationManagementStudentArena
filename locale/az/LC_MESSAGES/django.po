@@ -127291,6 +127291,196 @@ msgctxt "accounts.rim.modal"
 msgid "Tələbə reyestrində aç"
 msgstr "Tələbə reyestrində aç"
 
+msgctxt "registrar.journal"
+msgid "BURAXILAN"
+msgstr "BURAXILAN"
+
+msgctxt "registrar.journal"
+msgid "üzrsüz q/b sayı"
+msgstr "üzrsüz q/b sayı"
+
+msgctxt "registrar.journal_explain"
+msgid "Balın izahı — klikləyin"
+msgstr "Balın izahı — klikləyin"
+
+msgctxt "registrar.journal_explain"
+msgid "Balın izahı"
+msgstr "Balın izahı"
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Seminar / Laboratoriya = seminar ortasının yarısı + laboratoriya ortasının "
+"yarısı (5 + 5); balı olmayan növ 0 sayılır."
+msgstr ""
+"Seminar / Laboratoriya = seminar ortasının yarısı + laboratoriya ortasının "
+"yarısı (5 + 5); balı olmayan növ 0 sayılır."
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Buraxılan = üzrsüz q/b sayı (1 q/b = 2 saatlıq dərs); buraxılış həddi saatla"
+" hesablanır."
+msgstr ""
+"Buraxılan = üzrsüz q/b sayı (1 q/b = 2 saatlıq dərs); buraxılış həddi saatla"
+" hesablanır."
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Tələbənin sətrinə klikləyin — balın necə yığıldığı tarixləri ilə açılır."
+msgstr ""
+"Tələbənin sətrinə klikləyin — balın necə yığıldığı tarixləri ilə açılır."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Giriş balı = davamiyyət + %(act)s + Midterm; tam ədədə yuvarlaqlaşdırılır "
+"(tavan"
+msgstr ""
+"Giriş balı = davamiyyət + %(act)s + Midterm; tam ədədə yuvarlaqlaşdırılır "
+"(tavan"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Giriş balı = davamiyyət + %(act)s + Midterm + sərbəst iş; tam ədədə "
+"yuvarlaqlaşdırılır (tavan"
+msgstr ""
+"Giriş balı = davamiyyət + %(act)s + Midterm + sərbəst iş; tam ədədə "
+"yuvarlaqlaşdırılır (tavan"
+
+msgctxt "registrar.journal_explain"
+msgid "Davamiyyət"
+msgstr "Davamiyyət"
+
+msgctxt "registrar.journal_explain"
+msgid "Midterm"
+msgstr "Midterm"
+
+msgctxt "registrar.journal_explain"
+msgid "Sərbəst iş"
+msgstr "Sərbəst iş"
+
+msgctxt "registrar.journal_explain"
+msgid "İmtahana qədər bal"
+msgstr "İmtahana qədər bal"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "tavan %(cap)s ilə kəsilir"
+msgstr "tavan %(cap)s ilə kəsilir"
+
+msgctxt "registrar.journal_explain"
+msgid "tam ədədə yuvarlaqlaşdırılır"
+msgstr "tam ədədə yuvarlaqlaşdırılır"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "Plan: %(plan)s saat · buraxılan (üzrsüz): %(hours)s saat = %(qb)s q/b"
+msgstr "Plan: %(plan)s saat · buraxılan (üzrsüz): %(hours)s saat = %(qb)s q/b"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "hədd %(pct)s%% = %(allowed)s saat"
+msgstr "hədd %(pct)s%% = %(allowed)s saat"
+
+msgctxt "registrar.journal_explain"
+msgid "Buraxılan saat həddi keçib — davamiyyət 0, tələbə imtahana buraxılmır."
+msgstr ""
+"Buraxılan saat həddi keçib — davamiyyət 0, tələbə imtahana buraxılmır."
+
+msgctxt "registrar.journal_explain"
+msgid "Plan saatı məlum deyil — davamiyyət tam 10 sayılır."
+msgstr "Plan saatı məlum deyil — davamiyyət tam 10 sayılır."
+
+msgctxt "registrar.journal_explain"
+msgid "Rəsmi istisna (idmançı): hədd buraxılışı dayandırmır."
+msgstr "Rəsmi istisna (idmançı): hədd buraxılışı dayandırmır."
+
+msgctxt "registrar.journal_explain"
+msgid "yazılmayıb"
+msgstr "yazılmayıb"
+
+msgctxt "registrar.journal_explain"
+msgid "Midterm balı yazılmayıb — 0."
+msgstr "Midterm balı yazılmayıb — 0."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Müəllimin «Fərdi yaradıcılıq işi» tabında yazdığı bal: %(score)s / 10 "
+"(%(date)s). Seminar / laboratoriya balları bu fəndə sayılmır."
+msgstr ""
+"Müəllimin «Fərdi yaradıcılıq işi» tabında yazdığı bal: %(score)s / 10 "
+"(%(date)s). Seminar / laboratoriya balları bu fəndə sayılmır."
+
+msgctxt "registrar.journal_explain"
+msgid "«Fərdi yaradıcılıq işi» balı yazılmayıb — 0."
+msgstr "«Fərdi yaradıcılıq işi» balı yazılmayıb — 0."
+
+msgctxt "registrar.journal_explain"
+msgid "bal yoxdur"
+msgstr "bal yoxdur"
+
+msgctxt "registrar.journal_explain"
+msgid ""
+"Fəndə seminar və laboratoriya var: hər növün ortasının yarısı toplanır (5 + "
+"5); balı olmayan növ 0 sayılır."
+msgstr ""
+"Fəndə seminar və laboratoriya var: hər növün ortasının yarısı toplanır (5 + "
+"5); balı olmayan növ 0 sayılır."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Minimum iki qiymət qaydası: tələbənin %(n)s qiyməti var — çatışmayan qiymət "
+"0 sayılır, cəm %(d)s-yə bölünür."
+msgstr ""
+"Minimum iki qiymət qaydası: tələbənin %(n)s qiyməti var — çatışmayan qiymət "
+"0 sayılır, cəm %(d)s-yə bölünür."
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid "%(n)s qiymətin ədədi ortası (tavan 10)."
+msgstr "%(n)s qiymətin ədədi ortası (tavan 10)."
+
+msgctxt "registrar.journal_explain"
+msgid "Bal yoxdur — 0."
+msgstr "Bal yoxdur — 0."
+
+msgctxt "registrar.journal_explain"
+msgid "Dərslər üzrə qeydlər"
+msgstr "Dərslər üzrə qeydlər"
+
+msgctxt "registrar.journal_explain"
+msgid "Tarix"
+msgstr "Tarix"
+
+msgctxt "registrar.journal_explain"
+msgid "Dərs"
+msgstr "Dərs"
+
+msgctxt "registrar.journal_explain"
+msgid "Saat"
+msgstr "Saat"
+
+msgctxt "registrar.journal_explain"
+msgid "Qeyd"
+msgstr "Qeyd"
+
+msgctxt "registrar.journal_explain"
+msgid "Bal"
+msgstr "Bal"
+
+#, python-format
+msgctxt "registrar.journal_explain"
+msgid ""
+"Bu jurnalda: %(qb)s q/b xanası · qayıb limitinə sayılan: %(hours)s saat."
+msgstr ""
+"Bu jurnalda: %(qb)s q/b xanası · qayıb limitinə sayılan: %(hours)s saat."
+
+msgctxt "registrar.journal_explain"
+msgid "Bu jurnalda tələbəyə hələ qeyd yazılmayıb."
+msgstr "Bu jurnalda tələbəyə hələ qeyd yazılmayıb."
+
 msgctxt "accounts.workload"
 msgid "Seminarın növü"
 msgstr "Seminarın növü"
