@@ -75,8 +75,8 @@ def world():
     world["apps"] = {
         # tələbə (a ağacı) → koordinator (ixtisas a)
         "koordinator": _submit(world, world["student"], "diger", "Seçmə fənn bloku"),
-        # tələbə (a ağacı) → Tələbə Xidmətləri Mərkəzi (mərkəzi şöbə)
-        "telebe": _submit(world, world["student"], "transkript", "Transkript lazımdır"),
+        # tələbə (a ağacı) → Tələbə Xidmətləri Mərkəzi (mərkəzi şöbə; 2026-12-05-dən klub/tələbə həyatı)
+        "telebe": _submit(world, world["student"], "telebe_heyati", "Tələbə klubu məsələsi"),
         # müəllim (kafedra a) → kafedra müdirliyi
         "kafedra": _submit(world, world["teacher"], "teqdimat", "Kafedraya təqdimat"),
         # tələbə (b ağacı) → dekanlıq (fakültə b)
