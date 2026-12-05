@@ -155,16 +155,16 @@ radio kartlarıdır (native select yoxdur); vahid/proqram siyahıları axtarış
     {% comment %}Sahib 2026-12-05: «Nəticələri görə bilənlər» — imtahan yaradarkən «Giriş» seçicisinin EYNİ məntiqi:
     solda şöbələr (axtarış, checkbox, «Seçilib: N»; seçilənlər yuxarıda), sağda nəticəni görəcək şəxslər — seçilmiş
     şöbələrin əməkdaş / müəllimləri yaşıl, işarəli gəlir (işarəni götürmək = istisna, qırmızı), ad yazıb başqa şəxs də
-    əlavə olunur. Etiket «Soyad Ad Ata adı · istifadəçi adı». Yaradan + RİM rəhbəri həmişə görür; seçilməyən heç kim
+    əlavə olunur. Etiket «Soyad Ad Ata adı · istifadəçi adı». Yaradan + RİM (rəhbər və əməkdaş) həmişə görür və dəyişir; seçilməyən heç kim
     sorğunu heç yerdə görmür (``survey_access``). JS: builder_viewers.js — gizli ``viewer_users`` / ``viewer_excluded``
-    sahələrini yazır (JS olmasa server-render olunmuş siyahı qalır). Bu blok yalnız yaradana / RİM rəhbərinə çıxır.{% endcomment %}
+    sahələrini yazır (JS olmasa server-render olunmuş siyahı qalır). Bu blok yalnız yaradana / RİM-ə çıxır.{% endcomment %}
     <fieldset class="svb-card svb-viewers" data-svb-viewers>
         <legend class="svb-card__title">{% trans "Nəticələri görə bilənlər" context "surveys.builder" %}</legend>
         <p class="svc-note">
-            {% if vw.creator %}{% blocktrans trimmed with name=vw.creator context "surveys.builder" %}Nəticələri həmişə sorğunu yaradan ({{ name }}) və RİM rəhbəri görür.{% endblocktrans %}{% else %}{% trans "Nəticələri həmişə sorğunu yaradan və RİM rəhbəri görür." context "surveys.builder" %}{% endif %}
+            {% if vw.creator %}{% blocktrans trimmed with name=vw.creator context "surveys.builder" %}Nəticələri həmişə sorğunu yaradan ({{ name }}) və RİM görür; sorğunu da yalnız onlar dəyişə bilər.{% endblocktrans %}{% else %}{% trans "Nəticələri həmişə sorğunu yaradan və RİM görür; sorğunu da yalnız onlar dəyişə bilər." context "surveys.builder" %}{% endif %}
             {% trans "Başqa heç kim — vəzifəsindən asılı olmayaraq — bu sorğunu (qurucuda, nəticələrdə, heç yerdə) görmür, yalnız aşağıda seçdikləriniz." context "surveys.builder" %}
         </p>
-        <p class="svc-note">{% trans "Soldan şöbə seçəndə onun və alt bölmələrinin bütün əməkdaş və müəllimləri sağda işarəli görünür — kimisə çıxarmaq üçün işarəsini götürün. Başqa şəxsi əlavə etmək üçün sağda adını yazın. Seçilənlər yalnız ümumi nəticəni (faizlər, anonimlik həddi ilə) və Excel / CSV ixracını görür — cavab verənlərin adları açılmır." context "surveys.builder" %}</p>
+        <p class="svc-note">{% trans "Soldan şöbə seçəndə onun və alt bölmələrinin bütün əməkdaş və müəllimləri sağda işarəli görünür — kimisə çıxarmaq üçün işarəsini götürün. Başqa şəxsi əlavə etmək üçün sağda adını yazın. Seçilənlər sorğunu dəyişə bilməz — yalnız ümumi nəticəni (faizlər, anonimlik həddi ilə) və Excel / CSV ixracını görür — cavab verənlərin adları açılmır." context "surveys.builder" %}</p>
         {% if vw.editable %}
         <input type="hidden" name="viewers_form" value="1">
         <div class="svbv" data-svbv
@@ -203,7 +203,7 @@ radio kartlarıdır (native select yoxdur); vahid/proqram siyahıları axtarış
                 </div>
                 <div class="svbv-counter">
                     {% trans "Görəcək" context "surveys.builder" %}: <b data-svbv-will-see>{{ vw.will_see }}</b>
-                    <span class="svbv-counter__plus">{% trans "+ yaradan və RİM rəhbəri" context "surveys.builder" %}</span>
+                    <span class="svbv-counter__plus">{% trans "+ yaradan və RİM" context "surveys.builder" %}</span>
                 </div>
                 <div hidden data-svbv-users>
                     {% for person in vw.people %}<input type="hidden" name="viewer_users" value="{{ person.id }}" data-text="{{ person.text }}">{% endfor %}

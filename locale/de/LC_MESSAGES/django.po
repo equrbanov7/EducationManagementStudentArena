@@ -129427,8 +129427,8 @@ msgid "Başqa heç kim — vəzifəsindən asılı olmayaraq — bu sorğunu (qu
 msgstr "Niemand sonst — unabhängig von der Position — sieht diese Umfrage (im Editor, in den Ergebnissen, nirgends), nur die unten Ausgewählten."
 
 msgctxt "surveys.builder"
-msgid "Soldan şöbə seçəndə onun və alt bölmələrinin bütün əməkdaş və müəllimləri sağda işarəli görünür — kimisə çıxarmaq üçün işarəsini götürün. Başqa şəxsi əlavə etmək üçün sağda adını yazın. Seçilənlər yalnız ümumi nəticəni (faizlər, anonimlik həddi ilə) və Excel / CSV ixracını görür — cavab verənlərin adları açılmır."
-msgstr "Wählen Sie links eine Abteilung, erscheinen rechts alle Mitarbeitenden und Lehrkräfte (inkl. Untereinheiten) angehakt — Haken entfernen, um jemanden auszuschließen. Rechts einen Namen eingeben, um weitere Personen hinzuzufügen. Ausgewählte sehen nur das Gesamtergebnis (Prozente, mit Anonymitätsschwelle) und den Excel- / CSV-Export — Namen der Befragten bleiben verborgen."
+msgid "Soldan şöbə seçəndə onun və alt bölmələrinin bütün əməkdaş və müəllimləri sağda işarəli görünür — kimisə çıxarmaq üçün işarəsini götürün. Başqa şəxsi əlavə etmək üçün sağda adını yazın. Seçilənlər sorğunu dəyişə bilməz — yalnız ümumi nəticəni (faizlər, anonimlik həddi ilə) və Excel / CSV ixracını görür — cavab verənlərin adları açılmır."
+msgstr "Wählen Sie links eine Abteilung, erscheinen rechts alle Mitarbeitenden und Lehrkräfte (inkl. Untereinheiten) angehakt — Haken entfernen, um jemanden auszuschließen. Rechts einen Namen eingeben, um weitere Personen hinzuzufügen. Ausgewählte können die Umfrage nicht ändern — sie sehen nur das Gesamtergebnis (Prozente, mit Anonymitätsschwelle) und den Excel- / CSV-Export — Namen der Befragten bleiben verborgen."
 
 msgctxt "surveys.builder"
 msgid "Axtarmaq üçün ən az {n} hərf yazın — və ya soldan şöbə seçin"
@@ -129463,8 +129463,17 @@ msgid "Görəcək"
 msgstr "Sehen werden"
 
 msgctxt "surveys.builder"
-msgid "+ yaradan və RİM rəhbəri"
-msgstr "+ Ersteller und RİM-Leitung"
+msgid "+ yaradan və RİM"
+msgstr "+ Ersteller und RİM"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Nəticələri həmişə sorğunu yaradan (%(name)s) və RİM görür; sorğunu da yalnız onlar dəyişə bilər."
+msgstr "Die Ergebnisse sehen immer der Ersteller (%(name)s) und RİM; nur sie dürfen die Umfrage ändern."
+
+msgctxt "surveys.builder"
+msgid "Nəticələri həmişə sorğunu yaradan və RİM görür; sorğunu da yalnız onlar dəyişə bilər."
+msgstr "Die Ergebnisse sehen immer der Ersteller und RİM; nur sie dürfen die Umfrage ändern."
 
 msgctxt "surveys.builder"
 msgid "Bu sorğunun nəticəsi sizə ayarlarda açılıb — yalnız baxa bilərsiniz."

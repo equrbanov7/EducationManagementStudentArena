@@ -32,7 +32,7 @@ from ..constants import (
     SurveyStatus,
 )
 from ..models import Survey, SurveyCampaign
-from .access import can_manage_campaigns, can_view_live_results
+from .access import can_manage_campaigns
 from .analytics_guard import count_bucket
 from .audience import normalize_filter, unit_choices
 from .questions import allowed_kinds, is_locked
@@ -42,6 +42,7 @@ from .survey_access import (
     can_see_in_builder,
     is_full_viewer,
     is_granted_viewer,
+    is_rim,
     may_view_any,
     normalize_viewers,
     person_label,
@@ -140,7 +141,7 @@ def _visible_surveys(request, queryset, limit=200) -> list:
 
     user = getattr(request, "user", None)
     organization = getattr(request, "organization", None)
-    if not (can_view_live_results(user, organization, request=request) or is_identity_owner(user, request)):
+    if not (is_rim(user, organization, request=request) or is_identity_owner(user, request)):
         queryset = queryset.filter(
             Q(kind=SurveyKind.TEACHER_EVALUATION) | Q(created_by_id=getattr(user, "pk", None)) | ~Q(results_viewers={})
         )

@@ -3,8 +3,8 @@
 Sahibin tələbi: «sorğu qurulanda nəticələri sorğunu quran şəxs və RİM rəhbəri görsün; digərləri yalnız öz
 nəticəsini. Ayarlarda kimin görəcəyini seçmək olsun — seçilmiş şöbə və ya seçilmiş şəxs».
 
-* **Tam baxıcı** (:func:`is_full_viewer`): sorğunu yaradan (``Survey.created_by``), RİM rəhbəri
-  (``ikt_rehber`` rolu — ``access.can_view_live_results`` ilə eyni qapı), superadmin və kimlik sahibi
+* **Tam baxıcı** (:func:`is_full_viewer`): sorğunu yaradan (``Survey.created_by``), RİM — rəhbər
+  (``ikt_rehber``) və əməkdaş (``rim_staff``, sahib 2026-12-05), :func:`is_rim` —, superadmin və kimlik sahibi
   hesabı (``survey_seal.is_identity_owner``). Ayarlardakı siyahını yalnız onlar dəyişir; şəxsli sorğuda
   respondent adları (ekran / CSV) da yalnız onlara açılır.
 * **İcazə verilmiş baxıcı** (:func:`is_granted_viewer`): ``Survey.results_viewers`` —
@@ -76,13 +76,19 @@ def _authenticated(user) -> bool:
     return bool(user is not None and getattr(user, "is_authenticated", False) and getattr(user, "is_active", True))
 
 
+def is_rim(user, organization, request=None) -> bool:
+    """RİM (rəhbər ``ikt_rehber`` və ya əməkdaş ``rim_staff``) / superadmin — sahib 2026-12-05: «RİM də bütün
+    sorğuların nəticələrini, hər şeyini görə bilsin, redaktə də edə bilsin». Rol aktiv təşkilatdadır."""
+    return can_view_live_results(user, organization, request=request)
+
+
 def is_full_viewer(survey, user, request=None) -> bool:
-    """Yaradan / RİM rəhbəri / superadmin / kimlik sahibi — tam nəticə və icazə siyahısının idarəsi."""
+    """Yaradan / RİM (rəhbər və əməkdaş) / superadmin / kimlik sahibi — tam nəticə, redaktə və icazə siyahısı."""
     if survey is None or not _authenticated(user):
         return False
     if survey.created_by_id and survey.created_by_id == user.pk:
         return True
-    if can_view_live_results(user, survey.organization, request=request):
+    if is_rim(user, survey.organization, request=request):
         return True
     return is_identity_owner(user, request)
 

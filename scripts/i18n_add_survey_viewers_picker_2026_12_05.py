@@ -38,24 +38,24 @@ STRINGS = {
         _B,
         "Soldan şöbə seçəndə onun və alt bölmələrinin bütün əməkdaş və müəllimləri sağda işarəli görünür — "
         "kimisə çıxarmaq üçün işarəsini götürün. Başqa şəxsi əlavə etmək üçün sağda adını yazın. Seçilənlər "
-        "yalnız ümumi nəticəni (faizlər, anonimlik həddi ilə) və Excel / CSV ixracını görür — cavab verənlərin "
-        "adları açılmır.",
+        "sorğunu dəyişə bilməz — yalnız ümumi nəticəni (faizlər, anonimlik həddi ilə) və Excel / CSV ixracını "
+        "görür — cavab verənlərin adları açılmır.",
     ): (
         "When you pick a department on the left, all its staff and teachers (including sub-units) appear "
         "ticked on the right — untick someone to leave them out. Type a name on the right to add anyone else. "
-        "Selected people only see the overall result (percentages, with the anonymity threshold) and the "
+        "Selected people cannot change the survey — they only see the overall result (percentages, with the anonymity threshold) and the "
         "Excel / CSV export — respondents' names are never shown.",
         "При выборе подразделения слева все его сотрудники и преподаватели (включая дочерние) отмечаются "
         "справа — снимите отметку, чтобы исключить человека. Чтобы добавить другого, введите имя справа. "
-        "Выбранные видят только общий результат (проценты, с порогом анонимности) и выгрузку Excel / CSV — "
+        "Выбранные не могут изменять опрос — видят только общий результат (проценты, с порогом анонимности) и выгрузку Excel / CSV — "
         "имена респондентов не раскрываются.",
         "Soldan birim seçtiğinizde onun ve alt birimlerinin tüm personeli ve öğretmenleri sağda işaretli "
         "görünür — birini çıkarmak için işaretini kaldırın. Başka birini eklemek için sağda adını yazın. "
-        "Seçilenler yalnızca genel sonucu (yüzdeler, anonimlik eşiğiyle) ve Excel / CSV dışa aktarımını "
+        "Seçilenler anketi değiştiremez — yalnızca genel sonucu (yüzdeler, anonimlik eşiğiyle) ve Excel / CSV dışa aktarımını "
         "görür — yanıtlayanların adları açılmaz.",
         "Wählen Sie links eine Abteilung, erscheinen rechts alle Mitarbeitenden und Lehrkräfte (inkl. "
         "Untereinheiten) angehakt — Haken entfernen, um jemanden auszuschließen. Rechts einen Namen eingeben, "
-        "um weitere Personen hinzuzufügen. Ausgewählte sehen nur das Gesamtergebnis (Prozente, mit "
+        "um weitere Personen hinzuzufügen. Ausgewählte können die Umfrage nicht ändern — sie sehen nur das Gesamtergebnis (Prozente, mit "
         "Anonymitätsschwelle) und den Excel- / CSV-Export — Namen der Befragten bleiben verborgen.",
     ),
     ("django", _B, "Axtarmaq üçün ən az {n} hərf yazın — və ya soldan şöbə seçin"): (
@@ -86,11 +86,27 @@ STRINGS = {
         "Vorname, Nachname, Vatersname oder Benutzername",
     ),
     ("django", _B, "Görəcək"): ("Will see", "Увидят", "Görecek", "Sehen werden"),
-    ("django", _B, "+ yaradan və RİM rəhbəri"): (
-        "+ the creator and the head of RIM",
-        "+ автор и руководитель РИМ",
-        "+ oluşturan ve RİM başkanı",
-        "+ Ersteller und RİM-Leitung",
+    ("django", _B, "+ yaradan və RİM"): (
+        "+ the creator and RİM",
+        "+ автор и РИМ",
+        "+ oluşturan ve RİM birimi",
+        "+ Ersteller und RİM",
+    ),
+    (
+        "django",
+        _B,
+        "Nəticələri həmişə sorğunu yaradan (%(name)s) və RİM görür; sorğunu da yalnız onlar dəyişə bilər.",
+    ): (
+        "The survey creator (%(name)s) and RİM always see the results; only they can change the survey.",
+        "Результаты всегда видят автор опроса (%(name)s) и РИМ; изменять опрос могут только они.",
+        "Sonuçları her zaman anketi oluşturan (%(name)s) ve RİM görür; anketi yalnızca onlar değiştirebilir.",
+        "Die Ergebnisse sehen immer der Ersteller (%(name)s) und RİM; nur sie dürfen die Umfrage ändern.",
+    ),
+    ("django", _B, "Nəticələri həmişə sorğunu yaradan və RİM görür; sorğunu da yalnız onlar dəyişə bilər."): (
+        "The survey creator and RİM always see the results; only they can change the survey.",
+        "Результаты всегда видят автор опроса и РИМ; изменять опрос могут только они.",
+        "Sonuçları her zaman anketi oluşturan ve RİM görür; anketi yalnızca onlar değiştirebilir.",
+        "Die Ergebnisse sehen immer der Ersteller und RİM; nur sie dürfen die Umfrage ändern.",
     ),
     ("django", _B, "Bu sorğunun nəticəsi sizə ayarlarda açılıb — yalnız baxa bilərsiniz."): (
         "The results of this survey were shared with you in its settings — you can only view them.",
@@ -136,7 +152,9 @@ def main():
                 if dom != domain or (ctx, msgid) in existing:
                     continue
                 msgstr = {"az": msgid, "en": en, "ru": ru, "tr": tr, "de": de}[lang]
-                chunks.append(polib.POEntry(msgctxt=ctx, msgid=msgid, msgstr=msgstr).__unicode__(wrapwidth=0))
+                flags = ["python-format"] if "%(" in msgid else []
+                entry = polib.POEntry(msgctxt=ctx, msgid=msgid, msgstr=msgstr, flags=flags)
+                chunks.append(entry.__unicode__(wrapwidth=0))
             if chunks:
                 with open(path, "a", encoding="utf-8") as handle:
                     handle.write("\n" + "\n".join(chunks))

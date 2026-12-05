@@ -68,6 +68,11 @@ _RIM_STAFF_PERMISSIONS = [
     # jurnalda dərs günü əlavə et / sil, cədvəl redaktoru. Siyahı və QƏSDƏN verilməyənlər: ``permissions_rim_staff``.
     *RIM_STAFF_DAILY_PERMISSIONS,
     PERM_FAQ_VIDEO_MANAGE,
+    # 2026-12-05 (sahib): «RİM də bütün sorğuların nəticələrini, hər şeyini görə bilsin, redaktə də edə bilsin» —
+    # sorğu qurucusu + nəticələr; ümumi sorğuda tam baxıcı: `surveys.services.survey_access.is_rim`.
+    # Mövcud tenantlar: `organizations 0095`.
+    "survey.manage",
+    "survey.results.view",
 ]
 
 RIM_STAFF_ROLES = [

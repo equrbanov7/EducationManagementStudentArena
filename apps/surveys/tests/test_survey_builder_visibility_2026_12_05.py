@@ -39,6 +39,7 @@ class SurveyBuilderVisibilityTest(TestCase):
             cls.creator = manager(w, "qch")
             cls.outsider = manager(w, "qch_out")
             cls.unit_manager = member(org, "svvis_qch_unit", "quality_control_head", unit=w["chair_a"])
+            cls.rim_staff = member(org, "svvis_rim_staff", "rim_staff")
             profile = w["teacher_e"].profile
             profile.patronymic = "Vüqar oğlu"
             profile.save(update_fields=["patronymic"])
@@ -164,6 +165,28 @@ class SurveyBuilderVisibilityTest(TestCase):
             url + f"?count=1&units={unit}&users={w['teacher_d'].pk}&excluded={w['teacher_a'].pk}",
         ).json()
         self.assertEqual(count["will_see"], len(members - {w["teacher_a"].pk}) + 1)
+
+    # ── RİM ────────────────────────────────────────────────────────────────
+
+    def test_rim_staff_sees_and_edits_every_survey(self):
+        """Sahib 2026-12-05: «RİM də bütün sorğuların nəticələrini, hər şeyini görə bilsin, redaktə də edə bilsin»."""
+        self._grant({})
+        listing = self._get(self.rim_staff, BUILDER + "&status=all")
+        self.assertContains(listing, TITLE)
+        settings = self._editor(self.rim_staff, "settings")
+        self.assertContains(settings, 'name="viewers_form"')
+        self.assertContains(settings, 'value="archive"')
+        results = self._editor(self.rim_staff, "results")
+        self.assertContains(results, "svb-bars__row")
+        running = make_survey(self.w, title="Davam edən RİM sorğusu", anonymous=True, k=3)
+        seed(running, 4)
+        page = self._get(self.rim_staff, BUILDER + f"&survey={running.pk}&tab=results")
+        self.assertNotContains(page, "data-svb-results-locked")
+        response = self._post(self.rim_staff, "surveys:builder_action", {"action": "archive"})
+        self.assertEqual(response.status_code, 302)
+        with bypass_rls():
+            self.survey.refresh_from_db()
+        self.assertEqual(self.survey.status, "archived")
 
     # ── sahibin paneli ────────────────────────────────────────────────────
 
