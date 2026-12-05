@@ -184,11 +184,11 @@
     window.EMSReady.once("supervision-room-time", function () {
         document.addEventListener("svr:snapshot", function (event) { toggleAllButton(event.detail); });
         window.EMSDelegate.on("click", "[data-svr-time-all]", function () { openAll(); });
-        window.EMSDelegate.on("click", "#" + DIALOG_ID + " [data-svr-time-quick]", function (event, btn) {
+        window.EMSDelegate.on("click", "#svr-time-dialog [data-svr-time-quick]", function (event, btn) {
             var input = part(dialog(), "[data-svr-time-minutes]");
             if (input) input.value = btn.getAttribute("data-svr-time-quick");
         });
-        window.EMSDelegate.on("click", "#" + DIALOG_ID + " [data-svr-time-action]", function (event, btn) {
+        window.EMSDelegate.on("click", "#svr-time-dialog [data-svr-time-action]", function (event, btn) {
             var dlg = dialog();
             if (!dlg) return;
             var action = btn.getAttribute("data-svr-time-action");
