@@ -127430,10 +127430,6 @@ msgctxt "profile.section"
 msgid "Yekun imtahan nəticələri"
 msgstr "Final exam results"
 
-#, python-format
-msgctxt "registrar.final_results"
-msgid "%(n)s kurs"
-msgstr "Year %(n)s"
 
 msgctxt "registrar.final_results"
 msgid "Keçdi"
@@ -127450,3 +127446,59 @@ msgstr "Failed — resit exam"
 msgctxt "registrar.final_results"
 msgid "Nəticə yoxdur"
 msgstr "No result"
+
+msgctxt "registrar.final_results"
+msgid "1-ci kurs"
+msgstr "Year 1"
+
+msgctxt "registrar.final_results"
+msgid "2-ci kurs"
+msgstr "Year 2"
+
+msgctxt "registrar.final_results"
+msgid "3-cü kurs"
+msgstr "Year 3"
+
+msgctxt "registrar.final_results"
+msgid "4-cü kurs"
+msgstr "Year 4"
+
+msgctxt "registrar.final_results"
+msgid "5-ci kurs"
+msgstr "Year 5"
+
+msgctxt "registrar.final_results"
+msgid "6-cı kurs"
+msgstr "Year 6"
+
+msgctxt "exams.final_results"
+msgid "Soyad Ad Ata adı"
+msgstr "Last name, first name, patronymic"
+
+msgctxt "exams.final_results"
+msgid "İstifadəçi adı"
+msgstr "Username"
+
+msgctxt "exams.final_results"
+msgid "Giriş balı"
+msgstr "Entry score"
+
+msgctxt "exams.final_results"
+msgid "İmtahan balı"
+msgstr "Exam score"
+
+msgctxt "exams.final_results"
+msgid "Apellyasiya balı"
+msgstr "Appeal score"
+
+msgctxt "exams.final_results"
+msgid "Dəyişiklik"
+msgstr "Change"
+
+msgctxt "exams.final_results"
+msgid "Yekun bal"
+msgstr "Final score"
+
+msgctxt "exams.final_results"
+msgid "Yekun nəticələr"
+msgstr "Final results"

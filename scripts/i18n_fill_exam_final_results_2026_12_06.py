@@ -144,6 +144,19 @@ ENTRIES = {
             "Əyani": t("Full-time", "Очное", "Örgün", "Vollzeit"),
         },
         "exams.final_results": {
+            "Soyad Ad Ata adı": t(
+                "Last name, first name, patronymic",
+                "Фамилия, имя, отчество",
+                "Soyad, ad, baba adı",
+                "Nachname, Vorname, Vatersname",
+            ),
+            "İstifadəçi adı": t("Username", "Логин", "Kullanıcı adı", "Benutzername"),
+            "Giriş balı": t("Entry score", "Балл допуска", "Giriş puanı", "Zulassungspunktzahl"),
+            "İmtahan balı": t("Exam score", "Балл экзамена", "Sınav puanı", "Prüfungspunktzahl"),
+            "Apellyasiya balı": t("Appeal score", "Балл апелляции", "İtiraz puanı", "Einspruchspunktzahl"),
+            "Dəyişiklik": t("Change", "Изменение", "Değişiklik (fark)", "Änderung"),
+            "Yekun bal": t("Final score", "Итоговый балл", "Final puanı", "Endpunktzahl"),
+            "Yekun nəticələr": t("Final results", "Итоговые результаты", "Final sonuçları", "Endergebnisse"),
             "Kəsildi": t("Failed", "Не сдал", "Kaldı", "Nicht bestanden"),
             "q/b": t("n/a", "н/д", "d/y", "n. z."),
             "təkrar": t("resit", "пересдача", "bütünleme", "Wiederholung"),
@@ -269,7 +282,12 @@ ENTRIES = {
             ),
         },
         "registrar.final_results": {
-            "%(n)s kurs": t("Year %(n)s", "%(n)s курс", "%(n)s. sınıf", "%(n)s. Studienjahr"),
+            "1-ci kurs": t("Year 1", "1 курс", "1. sınıf", "1. Studienjahr"),
+            "2-ci kurs": t("Year 2", "2 курс", "2. sınıf", "2. Studienjahr"),
+            "3-cü kurs": t("Year 3", "3 курс", "3. sınıf", "3. Studienjahr"),
+            "4-cü kurs": t("Year 4", "4 курс", "4. sınıf", "4. Studienjahr"),
+            "5-ci kurs": t("Year 5", "5 курс", "5. sınıf", "5. Studienjahr"),
+            "6-cı kurs": t("Year 6", "6 курс", "6. sınıf", "6. Studienjahr"),
             "Keçdi": t("Passed", "Сдал", "Geçti", "Bestanden"),
             "Kəsildi — imtahana buraxılmayıb (q/b)": t(
                 "Failed — not admitted to the exam (n/a)",

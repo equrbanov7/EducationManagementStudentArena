@@ -17,7 +17,7 @@ import io
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
-from django.utils.translation import pgettext
+from django.utils.translation import pgettext, pgettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
@@ -145,20 +145,20 @@ def exam_center_results_data(request):
 
 
 _COLUMNS = (
-    ("Soyad Ad Ata adı", "name", 34),
-    ("İstifadəçi adı", "username", 18),
-    ("FİN", "fin", 10),
-    ("Qrup", "group", 14),
-    ("Kurs", "course", 6),
-    ("Fənn", "subject", 36),
-    ("İmtahan növü", "kind_label", 12),
-    ("Giriş balı", "entry", 10),
-    ("İmtahan balı", "exam", 12),
-    ("Apellyasiya balı", "appeal", 14),
-    ("Dəyişiklik", "appeal_delta", 11),
-    ("Yekun bal", "total", 10),
-    ("Qiymət", "letter", 8),
-    ("Nəticə", "status_label", 34),
+    (pgettext_lazy(_CTX, "Soyad Ad Ata adı"), "name", 34),
+    (pgettext_lazy(_CTX, "İstifadəçi adı"), "username", 18),
+    (pgettext_lazy(_CTX, "FİN"), "fin", 10),
+    (pgettext_lazy(_CTX, "Qrup"), "group", 14),
+    (pgettext_lazy(_CTX, "Kurs"), "course", 6),
+    (pgettext_lazy(_CTX, "Fənn"), "subject", 36),
+    (pgettext_lazy(_CTX, "İmtahan növü"), "kind_label", 12),
+    (pgettext_lazy(_CTX, "Giriş balı"), "entry", 10),
+    (pgettext_lazy(_CTX, "İmtahan balı"), "exam", 12),
+    (pgettext_lazy(_CTX, "Apellyasiya balı"), "appeal", 14),
+    (pgettext_lazy(_CTX, "Dəyişiklik"), "appeal_delta", 11),
+    (pgettext_lazy(_CTX, "Yekun bal"), "total", 10),
+    (pgettext_lazy(_CTX, "Qiymət"), "letter", 8),
+    (pgettext_lazy(_CTX, "Nəticə"), "status_label", 34),
 )
 
 
@@ -169,11 +169,11 @@ def build_results_xlsx(data, rows, *, title) -> bytes:
 
     workbook = Workbook()
     sheet = workbook.active
-    sheet.title = "Yekun nəticələr"
+    sheet.title = pgettext(_CTX, "Yekun nəticələr")
     sheet_cell(sheet, row=1, column=1, value=title).font = Font(bold=True, size=13)
     header_fill = PatternFill("solid", fgColor="1E3A8A")
     for col, (label, _key, width) in enumerate(_COLUMNS, start=1):
-        cell = sheet_cell(sheet, row=3, column=col, value=label)
+        cell = sheet_cell(sheet, row=3, column=col, value=str(label))
         cell.font = Font(bold=True, color="FFFFFF")
         cell.fill = header_fill
         cell.alignment = Alignment(vertical="center", wrap_text=True)

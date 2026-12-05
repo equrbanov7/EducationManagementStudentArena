@@ -116,13 +116,15 @@
                 }
                 node.appendChild(option);
             });
-            if (!found && current && keepAll !== false) {
-                // Seçilmiş dəyər daralmış siyahıda yoxdur — filtr düşür (növbəti sorğu onsuz gedəcək).
+            var dropped = !found && current && keepAll !== false;
+            if (dropped) {
+                // Seçilmiş dəyər daralmış siyahıda yoxdur — filtr düşür, çağıran cədvəli onsuz yenidən yükləyir.
                 state.values[key] = "";
             }
             if (window.EMSBootstrapSelect) {
                 window.EMSBootstrapSelect.refresh(node);
             }
+            return Boolean(dropped);
         }
 
         function staticOptions() {
@@ -153,12 +155,9 @@
         }
 
         function fillOptions(options) {
-            if (!options) {
-                return;
-            }
-            ["faculty", "specialty", "chair", "group", "subject", "course"].forEach(function (key) {
-                fill(key, options[key]);
-            });
+            return Boolean(options) && ["faculty", "specialty", "chair", "group", "subject", "course"].filter(function (key) {
+                return fill(key, options[key]);
+            }).length > 0;
         }
 
         // ── Göstərmə ───────────────────────────────────────────────────────
@@ -216,8 +215,7 @@
                 who.appendChild(el("b", "", item.name));
                 who.appendChild(el("small", "", item.username + (item.group ? " · " + item.group : "")));
                 li.appendChild(who);
-                var facts = el("span", "efr-top__facts", item.credits + " " + T.credits + " · " + item.subjects + " " + T.subjects + (item.fails ? " · " + item.fails + " " + T.fails : ""));
-                li.appendChild(facts);
+                li.appendChild(el("span", "efr-top__facts", item.credits + " " + T.credits + " · " + item.subjects + " " + T.subjects + (item.fails ? " · " + item.fails + " " + T.fails : "")));
                 li.appendChild(el("span", "efr-top__score", fmt(item.uomg)));
                 list.appendChild(li);
             });
@@ -252,8 +250,7 @@
             }
             who.appendChild(sub);
             tr.appendChild(who);
-            var group = el("td", "efr-group", row.group || "—");
-            tr.appendChild(group);
+            tr.appendChild(el("td", "efr-group", row.group || "—"));
             var subject = el("td", "efr-subject");
             subject.appendChild(el("span", "efr-subject__name", row.subject));
             if (row.kind_label) {
@@ -414,7 +411,10 @@
                     }
                     if (!opts.rowsOnly) {
                         fillPeriod(data.period);
-                        fillOptions(data.options);
+                        if (fillOptions(data.options)) {
+                            load(); // görünməyən (atılmış) filtrlə süzülmüş cavabı göstərmə
+                            return;
+                        }
                         renderSummary(data.summary);
                         renderTop(data.top);
                     }

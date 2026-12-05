@@ -12,7 +12,7 @@ Burada an_student0-a apellyasiya tarixçəsi də yazılır: ilkin 40 → apellya
 from __future__ import annotations
 
 from django.core.cache import cache
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 
 from apps.registrar import final_results
 from apps.registrar import final_results_query as query
@@ -145,3 +145,59 @@ class FinalResultsDatasetTests(_AnalyticsBase):
         self.assertEqual(period, self.period)
         self.assertEqual(chosen, self.period)
         self.assertIn(self.period, items)
+
+
+def _synthetic(rows):
+    """Minimal dataset: one group, one offering; rows given as partial dicts."""
+    defaults = dict(
+        offering="o1",
+        entry=0,
+        exam=None,
+        exam_before=None,
+        appeal=None,
+        total=None,
+        letter="",
+        status="none",
+        reason="",
+        credit=5,
+        uomg=False,
+        resit=False,
+        kind="",
+        points=0,
+    )
+    data = {
+        "rows": [],
+        "students": {},
+        "groups": {"g1": ("G-1", 1, "", "")},
+        "offerings": {"o1": ("s1", "Fənn", "g1", (), "")},
+        "units": {},
+    }
+    for index, partial in enumerate(rows):
+        values = {**defaults, "id": f"e{index}", "student": partial.get("student", f"u{index}"), **partial}
+        data["rows"].append(tuple(values[name] for name in final_results.ROW_FIELDS))
+        data["students"].setdefault(values["student"], (values["student"], values["student"], "", "full_time"))
+    return data
+
+
+class FinalResultsReviewCasesTests(SimpleTestCase):
+    def test_barred_subject_counts_in_uomg_with_entry_score(self):
+        rows = [dict(student="s", total=90, points=90, letter="A", status="passed", uomg=True) for _ in range(3)] + [
+            dict(student="s", total=None, points=15, letter="F", status="failed", reason="qb", uomg=True)
+        ]
+        top = query.top_uomg([_synthetic(rows)], query.Filters())
+        self.assertEqual(top[0]["uomg"], 71.25)
+        self.assertEqual(top[0]["fails"], 1)
+
+    def test_letter_shares_never_exceed_hundred_percent(self):
+        rows = [dict(total=95, letter="A", status="passed")] * 2 + [dict(letter="F", status="failed", reason="qb")] * 2
+        summary = query.summary(_synthetic(rows)["rows"])
+        shares = {item["letter"]: item["pct"] for item in summary["letters"]}
+        self.assertEqual((shares["A"], shares["F"]), (50, 50))
+
+    def test_resit_after_appeal_shows_effective_exam(self):
+        data = _synthetic([dict(exam=30, exam_before=10, appeal=15, total=50, resit=True, status="failed")])
+        item = query.serialize(data, data["rows"])[0]
+        self.assertEqual((item["exam"], item["appeal"], item["appeal_delta"]), (30, 15, 5))
+
+    def test_course_label_is_one_translatable_string(self):
+        self.assertEqual(query.course_label(3), "3-cü kurs")

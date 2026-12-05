@@ -230,7 +230,9 @@ def serialize(data, rows) -> list:
                 "kind": row[IDX["kind"]],
                 "kind_label": kinds.get(row[IDX["kind"]], ""),
                 "entry": row[IDX["entry"]],
-                "exam": before if appeal is not None else row[IDX["exam"]],
+                # Apellyasiya varsa «İmtahan» = apellyasiyadan əvvəlki bal; sonra təkrar imtahan olubsa — effektiv
+                # (təkrar) bal, yoxsa yekun görünən xanaların cəmi olmaz.
+                "exam": before if appeal is not None and not row[IDX["resit"]] else row[IDX["exam"]],
                 "appeal": appeal,
                 "appeal_delta": (round(appeal - before, 2) if appeal is not None and before is not None else None),
                 "total": row[IDX["total"]],
@@ -265,6 +267,7 @@ def summary(rows) -> dict:
             total_sum += row[IDX["total"]]
             graded += 1
     count = len(rows)
+    lettered = sum(letters.values())
     decided = counts["passed"] + counts["failed"]
     return {
         "count": count,
@@ -272,8 +275,9 @@ def summary(rows) -> dict:
         "graded": graded,
         "average": round(total_sum / graded, 1) if graded else None,
         "pass_rate": round(100 * counts["passed"] / decided) if decided else None,
+        # Məxrəc — hərfi olan sətirlər (balsız q/b da F sayılır), cəm 100%-i keçməsin.
         "letters": [
-            {"letter": letter, "count": value, "pct": round(100 * value / graded) if graded else 0}
+            {"letter": letter, "count": value, "pct": round(100 * value / lettered) if lettered else 0}
             for letter, value in letters.items()
         ],
     }
@@ -290,7 +294,7 @@ def top_uomg(datasets, flt: Filters, *, limit=10) -> list:
     acc: dict = {}
     for data in datasets:
         for row in filter_rows(data, scope):
-            if not row[IDX["uomg"]] or row[IDX["total"]] is None:
+            if not row[IDX["uomg"]]:
                 continue
             student_id = row[IDX["student"]]
             item = acc.get(student_id)
@@ -306,7 +310,7 @@ def top_uomg(datasets, flt: Filters, *, limit=10) -> list:
                     "fails": 0,
                 }
             credit = row[IDX["credit"]] or 0
-            item["points"] += row[IDX["total"]] * credit
+            item["points"] += row[IDX["points"]] * credit
             item["credits"] += credit
             item["subjects"] += 1
             item["fails"] += 1 if row[IDX["status"]] == "failed" else 0
@@ -332,11 +336,17 @@ def top_uomg(datasets, flt: Filters, *, limit=10) -> list:
 # ── Seçimlər (kaskad) ───────────────────────────────────────────────────────
 
 
-_ORDINAL = {1: "1-ci", 2: "2-ci", 3: "3-cü", 4: "4-cü", 5: "5-ci", 6: "6-cı"}
-
-
 def course_label(value) -> str:
-    return pgettext(_CTX, "%(n)s kurs") % {"n": _ORDINAL.get(value, str(value))}
+    # Sıra şəkilçisi dilə görə fərqlidir — hər kurs ayrıca tərcümə sətridir (yalnız rəqəm ötürmək az-da yanlışdır).
+    labels = {
+        1: pgettext(_CTX, "1-ci kurs"),
+        2: pgettext(_CTX, "2-ci kurs"),
+        3: pgettext(_CTX, "3-cü kurs"),
+        4: pgettext(_CTX, "4-cü kurs"),
+        5: pgettext(_CTX, "5-ci kurs"),
+        6: pgettext(_CTX, "6-cı kurs"),
+    }
+    return labels.get(value, str(value))
 
 
 def _sorted_options(pairs) -> list:

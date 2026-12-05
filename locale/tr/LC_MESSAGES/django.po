@@ -126582,10 +126582,6 @@ msgctxt "profile.section"
 msgid "Yekun imtahan nəticələri"
 msgstr "Final sınav sonuçları"
 
-#, python-format
-msgctxt "registrar.final_results"
-msgid "%(n)s kurs"
-msgstr "%(n)s. sınıf"
 
 msgctxt "registrar.final_results"
 msgid "Keçdi"
@@ -126602,3 +126598,59 @@ msgstr "Kaldı — bütünleme"
 msgctxt "registrar.final_results"
 msgid "Nəticə yoxdur"
 msgstr "Sonuç yok"
+
+msgctxt "registrar.final_results"
+msgid "1-ci kurs"
+msgstr "1. sınıf"
+
+msgctxt "registrar.final_results"
+msgid "2-ci kurs"
+msgstr "2. sınıf"
+
+msgctxt "registrar.final_results"
+msgid "3-cü kurs"
+msgstr "3. sınıf"
+
+msgctxt "registrar.final_results"
+msgid "4-cü kurs"
+msgstr "4. sınıf"
+
+msgctxt "registrar.final_results"
+msgid "5-ci kurs"
+msgstr "5. sınıf"
+
+msgctxt "registrar.final_results"
+msgid "6-cı kurs"
+msgstr "6. sınıf"
+
+msgctxt "exams.final_results"
+msgid "Soyad Ad Ata adı"
+msgstr "Soyad, ad, baba adı"
+
+msgctxt "exams.final_results"
+msgid "İstifadəçi adı"
+msgstr "Kullanıcı adı"
+
+msgctxt "exams.final_results"
+msgid "Giriş balı"
+msgstr "Giriş puanı"
+
+msgctxt "exams.final_results"
+msgid "İmtahan balı"
+msgstr "Sınav puanı"
+
+msgctxt "exams.final_results"
+msgid "Apellyasiya balı"
+msgstr "İtiraz puanı"
+
+msgctxt "exams.final_results"
+msgid "Dəyişiklik"
+msgstr "Değişiklik (fark)"
+
+msgctxt "exams.final_results"
+msgid "Yekun bal"
+msgstr "Final puanı"
+
+msgctxt "exams.final_results"
+msgid "Yekun nəticələr"
+msgstr "Final sonuçları"

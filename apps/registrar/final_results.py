@@ -33,7 +33,7 @@ from .models import CourseOffering, Enrollment, ExamScoreEntry
 from .models.catalog_meta import EducationForm
 
 CACHE_TTL = 600
-CACHE_VERSION = 1
+CACHE_VERSION = 2
 
 #: Kompakt sətir: yazılış üzrə bir tuple.
 ROW_FIELDS = (
@@ -52,6 +52,7 @@ ROW_FIELDS = (
     "uomg",  # ÜMG-yə daxildir (bool)
     "resit",  # təkrar imtahan balı ilə (bool)
     "kind",  # test / written / practical / ""
+    "points",  # ÜMG üçün yekun (int) — q/b kəsilməsində də (giriş balı); göstərilmir
 )
 IDX = {name: index for index, name in enumerate(ROW_FIELDS)}
 
@@ -101,7 +102,8 @@ def _enrollments(organization, period):
             "subject_id",
         )
     }
-    enrollments = list(qs.only("id", "student_id", "offering_id", "absence_hours"))
+    # ``legacy_qb_fail`` — donmuş açılışda ``finals.legacy_attendance_fail`` oxuyur (təxirə salınsa N+1).
+    enrollments = list(qs.only("id", "student_id", "offering_id", "absence_hours", "legacy_qb_fail"))
     for enrollment in enrollments:
         offering = offerings.get(enrollment.offering_id)
         if offering is not None:
@@ -220,10 +222,16 @@ def _offering_meta(organization, offerings, online_kinds) -> dict:
 
 def _row(enrollment, result, maps, kinds, appeals, offering_kind) -> tuple:
     key = str(enrollment.id)
-    exam_value, _bonus = maps["exams"].get(enrollment.id, (None, Decimal("0")))
+    graded = bool(result.get("graded"))
+    if "effective_exam" in result:
+        # Səviyyəli dil fənni: kanonik nəticə ``compute_final_result``-dandır (imtahan 70-ə qədər kəsilir).
+        effective = result.get("effective_exam")
+    else:
+        exam_value, _bonus = maps["exams"].get(enrollment.id, (None, Decimal("0")))
+        frozen = enrollment.offering_id in maps.get("frozen_offerings", frozenset())
+        resit_value = maps["resits"].get(enrollment.id)
+        effective = finals.effective_exam_score(exam_value, resit_value, legacy=frozen) if graded else None
     resit = maps["resits"].get(enrollment.id)
-    frozen = enrollment.offering_id in maps.get("frozen_offerings", frozenset())
-    effective = finals.effective_exam_score(exam_value, resit, legacy=frozen) if result.get("graded") else None
     before, appeal = appeals.get(key, (None, None))
     if result.get("passed"):
         status, reason = "passed", ""
@@ -233,10 +241,11 @@ def _row(enrollment, result, maps, kinds, appeals, offering_kind) -> tuple:
         reason = "qb" if code == exam_eligibility.FAIL_REASON_BARRED else "exam25"
     else:
         status, reason = "none", ""
-    graded = bool(result.get("graded"))
+    # Köçürülmüş «yalnız giriş» kursu: yekun = giriş balı (imtahan yoxdur) — göstərilir.
+    shown = graded or bool(result.get("legacy_entry_only"))
     # ``evaluate_enrollment`` hərf qaytarmır (yalnız ``gpa``) — eyni yuvarlaqlaşdırılmış yekundan, finals güzgüsü.
     # Buraxılmayan (q/b, bal yoxdur) da kəsilmişdir → F.
-    if graded:
+    if shown:
         letter = finals.score_to_letter(result.get("total"), maps.get("organization"))[0] or ""
     else:
         letter = "F" if status == "failed" else ""
@@ -248,7 +257,7 @@ def _row(enrollment, result, maps, kinds, appeals, offering_kind) -> tuple:
         _num(effective),
         before,
         appeal,
-        int(result.get("total") or 0) if graded else None,
+        int(result.get("total") or 0) if shown else None,
         letter,
         status,
         reason,
@@ -256,6 +265,8 @@ def _row(enrollment, result, maps, kinds, appeals, offering_kind) -> tuple:
         bool((result.get("passed") or result.get("failed")) and not result.get("uomg_excluded", False)),
         resit is not None,
         kinds.get(key) or offering_kind or "",
+        # ÜMG balı — kanonik ``analytics._Bucket``: q/b kəsilməsi də (giriş balı ilə) ortalamaya düşür.
+        int(result.get("total") or 0),
     )
 
 
