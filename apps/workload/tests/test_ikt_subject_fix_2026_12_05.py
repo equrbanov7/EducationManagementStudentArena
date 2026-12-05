@@ -16,7 +16,15 @@ from django.core.management import call_command
 from django.test import TestCase
 
 from apps.organizations.models import OrgUnit
-from apps.registrar.models import AssessmentScheme, CourseOffering, Enrollment, Lesson, LessonMark, Subject
+from apps.registrar.models import (
+    AssessmentComponent,
+    AssessmentScheme,
+    CourseOffering,
+    Enrollment,
+    Lesson,
+    LessonMark,
+    Subject,
+)
 from apps.workload.constants import TaskStatus
 from apps.workload.models import TeacherAssignment
 from apps.workload.services import ikt_subject_fix_2026_12_05 as fixer
@@ -193,6 +201,7 @@ class IktSubjectFixTests(TestCase):
         Enrollment.objects.create(organization=self.org, offering=kept2, student=self.student)
         Enrollment.objects.create(organization=self.org, offering=empty, student=self.student)
         AssessmentScheme.objects.get_or_create(organization=self.org, offering=empty)
+        AssessmentComponent.objects.create(organization=self.org, offering=empty, name="Seminar")
         pin = self.pin._replace(moves=(("pmain", str(kept2.pk), str(empty.pk)), *self.pin.moves))
         counts = Counter()
         batch = fixer.run(organization=self.org, actor=self.admin, counts=counts, pin=pin)
@@ -200,8 +209,10 @@ class IktSubjectFixTests(TestCase):
         kept2.refresh_from_db()
         self.assertEqual(kept2.subject_id, self.new.pk)
         self.assertEqual(counts["pmain_deleted_assessmentscheme"], 1)
+        self.assertEqual(counts["pmain_deleted_assessmentcomponent"], 1)
         fixer.undo(organization=self.org, actor=self.admin, counts=Counter(), batch=batch, pin=pin)
         self.assertTrue(AssessmentScheme.objects.filter(offering_id=empty.pk).exists())
+        self.assertTrue(AssessmentComponent.objects.filter(offering_id=empty.pk, name="Seminar").exists())
         kept2.refresh_from_db()
         self.assertEqual(kept2.subject_id, self.old.pk)
 

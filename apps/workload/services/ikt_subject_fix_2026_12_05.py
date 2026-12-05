@@ -51,6 +51,8 @@ REASON = "İrina Abbaszadə «Müasir İKT»: payız jurnalları və yük sətir
 ROW_NOTE = "Fənn rəsmi ada (QKU-575) düzəldildi — mövcud jurnal saxlanılır (fix_ikt_subject_20261205)"
 #: Collector may only remove these (anything else → refuse).
 DELETABLE = {"registrar.courseoffering", "registrar.enrollment", "registrar.lesson", "registrar.lessonmark"}
+#: Auto-created journal config an EMPTY shell (no lessons) may take along — never scores (component scores block).
+EMPTY_SHELL_CONFIG = {"registrar.assessmentscheme", "registrar.assessmentcomponent"}
 
 
 class Pin(NamedTuple):
@@ -288,7 +290,7 @@ def delete_shells(moves, counts: Counter) -> list:
                 counts[f"{key}_protected_{obj._meta.label_lower.replace('.', '_')}"] += 1
             raise Refused(f"{key}_shell_protected") from None
         # An EMPTY shell (no lessons) may also take its auto-created journal config; anything else → refuse.
-        allowed = DELETABLE | ({"registrar.assessmentscheme"} if not _shell_has_lessons(shell) else set())
+        allowed = DELETABLE | (EMPTY_SHELL_CONFIG if not _shell_has_lessons(shell) else set())
         objects, blocked = [], False
         found_sets = [(queryset.model, list(queryset)) for queryset in collector.fast_deletes]
         found_sets += list(collector.data.items())
@@ -302,7 +304,7 @@ def delete_shells(moves, counts: Counter) -> list:
             raise Refused(f"{key}_shell_linked")
         for obj in objects:
             counts[f"{key}_deleted_{obj._meta.model_name}"] += 1
-        order = ["courseoffering", "assessmentscheme", "enrollment", "lesson", "lessonmark"]
+        order = ["courseoffering", "assessmentscheme", "assessmentcomponent", "enrollment", "lesson", "lessonmark"]
         objects.sort(key=lambda obj: order.index(obj._meta.model_name))
         snapshots.append(serializers.serialize("json", objects))
         shell.delete()
