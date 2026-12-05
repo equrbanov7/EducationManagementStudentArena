@@ -189,6 +189,18 @@ ADMINISTRATION = {
         "I00-00-imtahan-icmal",
         199,
     ),
+    "exam-center-results": (
+        "Tələbələrin yekun imtahan nəticələrinə (giriş, imtahan, apellyasiya, A–F) necə baxım?",
+        (
+            "«Yekun imtahan nəticələri»ndə tədris ilini və semestri seçin, sonra fakültə, ixtisas, kurs, qrup və "
+            "fənni süzün. Uzun siyahılarda seçimin içində axtarış var; sütun başlığına basmaq sıralayır.",
+            "Kəsilənləri «Nəticə» süzgəci ilə ayırın, ən yüksək ÜMG siyahısına baxın və lazım olsa Excel yükləyin. "
+            "Balda səhv görsəniz sətirdəki «Səhv var?» ilə RİM-ə yazın.",
+        ),
+        "yekun imtahan nəticə giriş balı apellyasiya qiymət ÜMG kəsilən Excel qrup fənn",
+        "I00-00-imtahan-icmal",
+        199,
+    ),
     "appeal-stats": (
         "Apellyasiyaların sayından konkret müraciətə necə keçim?",
         (

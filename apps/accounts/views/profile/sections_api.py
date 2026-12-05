@@ -90,6 +90,7 @@ SECTION_PARTIALS: dict[str, str] = EXTRA_SECTION_PARTIALS | {
     "superadmin-exam-rooms": "accounts/profile/sections/superadmin/_superadmin_exam_rooms.html",
     "exam-center-pins": "accounts/profile/sections/_exam_center_pins.html",
     "exam-center-stats": "accounts/profile/sections/_exam_center_stats.html",
+    "exam-center-results": "accounts/profile/sections/_exam_center_results.html",
     "appeal-stats": "accounts/profile/sections/_appeal_stats.html",
     "kollokvium-windows": "accounts/profile/sections/_kollokvium_windows.html",
     "exam-score-entry": "accounts/profile/sections/_exam_score_entry.html",

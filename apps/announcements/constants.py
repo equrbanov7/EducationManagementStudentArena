@@ -39,7 +39,9 @@ POPUP_EXEMPT_PREFIXES = (
     "/accounts/logout",
     "/accounts/profile/api/",
 )
-POPUP_EXEMPT_SECTIONS = frozenset({"assigned-exams", "my-exams", "exam-center-pins", "exam-center-stats"})
+POPUP_EXEMPT_SECTIONS = frozenset(
+    {"assigned-exams", "my-exams", "exam-center-pins", "exam-center-stats", "exam-center-results"}
+)
 
 TITLE_MAX = 200
 SUMMARY_MAX = 300

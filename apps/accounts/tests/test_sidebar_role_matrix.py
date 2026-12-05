@@ -168,7 +168,13 @@ class SidebarRoleMatrixTest(TestCase):
         expected = {
             "org_admin": {"my-exams", "my-courses", "role-assignment", "manage-roles"},
             "teacher": {"my-exams", "my-courses", "pending-review", "review-results"},
-            "exam_center_head": {"my-exams", "exam-center-pins", "exam-center-stats", "academic-records"},
+            "exam_center_head": {
+                "my-exams",
+                "exam-center-pins",
+                "exam-center-stats",
+                "exam-center-results",
+                "academic-records",
+            },
             "student": {"assigned-exams", "assigned-courses", "my-results"},
             # Sahib 2026-10-17 (FIX-H): «Heyət idarəetməsi» tələbə tərəfi açarı ilə — HR-da yoxdur.
             "hr": {"role-assignment", "manage-roles"},

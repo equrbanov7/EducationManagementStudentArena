@@ -3,6 +3,7 @@
 from .device_change import exam_center_final_device_change
 from .duties import exam_center_attempt_note, exam_center_room_duty_create, exam_center_room_duty_revoke
 from .extra_time import exam_center_room_extra_time, exam_center_session_extra_time, exam_center_ticket_extra_time
+from .final_results import exam_center_results_data, exam_center_results_export
 from .halls import exam_center_room_exam_hall
 from .monitor import (
     exam_center_session_cancel,
@@ -64,6 +65,8 @@ __all__ = [
     "exam_center_stats_ai",
     "exam_center_stats_charts",
     "exam_center_stats_data",
+    "exam_center_results_data",
+    "exam_center_results_export",
     "exam_center_stats_export",
     "exam_center_stats_filters",
     "stats_faculty_search",
