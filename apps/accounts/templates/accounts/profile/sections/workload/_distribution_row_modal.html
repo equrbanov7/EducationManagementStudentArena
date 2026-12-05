@@ -135,7 +135,7 @@
                     <td><input type="number" name="lecture_total" min="0" value="0" inputmode="numeric" data-wl-total="lecture" aria-label="{% trans 'Mühazirə (cəmi)' context 'accounts.workload' %}"></td>
                   </tr>
                   <tr data-wl-hours-row="seminar">
-                    <th scope="row">{% trans "Seminar" context "accounts.workload" %}<small class="wl-hours__sub">{% trans "qrup və alt qruplar" context "accounts.workload" %}</small></th>
+                    <th scope="row"><span data-wl-seminar-label>{% trans "Seminar" context "accounts.workload" %}</span><small class="wl-hours__sub">{% trans "qrup və alt qruplar" context "accounts.workload" %}</small></th>
                     <td><input type="number" name="subgroup_count" min="0" value="1" inputmode="numeric" data-wl-count="seminar" aria-label="{% trans 'Seminar qruplarının və altqruplarının sayı' context 'accounts.workload' %}"></td>
                     <td><input type="number" name="seminar_plan" min="0" value="0" inputmode="numeric" data-wl-plan="seminar" aria-label="{% trans 'Seminar (plan)' context 'accounts.workload' %}"></td>
                     <td><input type="number" name="seminar_total" min="0" value="0" inputmode="numeric" data-wl-total="seminar" aria-label="{% trans 'Seminar (cəmi)' context 'accounts.workload' %}"></td>

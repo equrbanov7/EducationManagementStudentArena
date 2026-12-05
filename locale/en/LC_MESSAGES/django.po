@@ -128029,3 +128029,28 @@ msgstr "opens in a new tab"
 msgctxt "accounts.rim.modal"
 msgid "Tələbə reyestrində aç"
 msgstr "Open in student registry"
+
+msgctxt "accounts.workload"
+msgid "Seminarın növü"
+msgstr "Seminar type"
+
+msgctxt "accounts.workload"
+msgid "Praktiki məşğələ"
+msgstr "Practical session"
+
+msgctxt "accounts.workload"
+msgid "Yalnız ad dəyişir: jurnalda, cədvəldə və sillabusda «Seminar» əvəzinə «Praktiki məşğələ» yazılır. Saat, bal və bölgü eynidir."
+msgstr "Only the name changes: the journal, timetable and syllabus show «Practical session» instead of «Seminar». Hours, grades and distribution stay the same."
+
+msgctxt "accounts.workload"
+msgid "Sillabusun həftəlik planı da bu saatla qurulur (1 dərs = 2 saat)."
+msgstr "The syllabus weekly plan is built from these hours too (1 class = 2 hours)."
+
+msgctxt "accounts.syllabus"
+msgid "Praktiki məşğələ"
+msgstr "Practical session"
+
+#, python-format
+msgctxt "accounts.syllabus"
+msgid "Fənnin «Dərs yükü»ndəki rəsmi saatı fərqlidir: %(hours)s. Təsdiqlənmiş sillabus dəyişmir — yeni versiya açılanda həftəlik plan bu saatla qurulacaq."
+msgstr "The subject's official hours in «Teaching load» differ: %(hours)s. The approved syllabus does not change — the weekly plan will use these hours when a new version is opened."

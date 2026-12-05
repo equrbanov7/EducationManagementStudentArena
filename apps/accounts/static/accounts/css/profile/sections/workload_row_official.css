@@ -32,3 +32,73 @@
   color: var(--ems-warning-800, #93370d);
   background: var(--ems-warning-50, #fffaeb);
 }
+
+/* «Seminarın növü»: Seminar / Praktiki məşğələ — iki düyməli seçici (radio, yalnız ad; sahib 2026-12-05). */
+.wl-official__kind {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.wl-official__kind-legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ems-text, #1f2937);
+}
+
+.wl-official__seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--ems-border, #d1d5db);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--ems-surface, #fff);
+}
+
+.wl-official__seg-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-right: 1px solid var(--ems-border, #d1d5db);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ems-text, #1f2937);
+  cursor: pointer;
+  user-select: none;
+}
+
+.wl-official__seg-btn:last-child {
+  border-right: 0;
+}
+
+.wl-official__seg-btn input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.wl-official__seg-btn:hover {
+  background: var(--ems-neutral-100, #f1f3f5);
+}
+
+.wl-official__seg-btn:has(input:checked) {
+  color: #fff;
+  background: var(--ems-primary-600, #2563eb);
+}
+
+.wl-official__seg-btn:has(input:focus-visible) {
+  outline: 2px solid var(--ems-primary-500, #3b82f6);
+  outline-offset: -2px;
+}
+
+.wl-official__kind-hint {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  color: var(--ems-text-muted, #6b7280);
+}

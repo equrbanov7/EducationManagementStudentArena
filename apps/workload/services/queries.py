@@ -246,6 +246,7 @@ def _serialize(task, rows: list, *, amend_targets=None) -> tuple[list[dict], lis
             {
                 "id": str(row.pk),
                 "hours": {field: int(getattr(row, field, 0) or 0) for field in _ROW_HOUR_FIELDS},
+                "seminar_is_practical": bool(row.seminar_is_practical),  # «Praktiki məşğələ» (yalnız ad)
                 "specialty_id": str(row.specialty_id) if row.specialty_id else "",
                 "is_amend_target": row.pk in amend_targets,
                 "season": row.season,

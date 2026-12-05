@@ -47,6 +47,10 @@
                 data[field.name] = field.checked ? "1" : "";
                 return;
             }
+            if (field.type === "radio") {
+                if (field.checked) data[field.name] = field.value; // yalnız seçilən (məs. «Seminar / Praktiki»)
+                return;
+            }
             if (field.multiple) {
                 data[field.name] = Array.prototype.filter
                     .call(field.options, function (option) {
@@ -128,7 +132,7 @@
         if (!row) return Forms.fillRow(form, null);
         // 2026-12-01: ixtisas köçürülmür — yeni sətrin qruplarından törəyir (patokda qruplar fərqli ixtisasdan ola bilər).
         var keep = ["subject_id", "subject", "period_id", "period_label", "season",
-            "row_kind", "education_form", "degree_level", "credits"];
+            "row_kind", "education_form", "degree_level", "credits", "seminar_is_practical"];
         var copy = { groups: [], hours: { credits_value: (row.hours || {}).credits_value } };
         keep.forEach(function (name) { copy[name] = row[name]; });
         Forms.fillRow(form, copy, true);
@@ -178,6 +182,8 @@
         Object.keys(row.hours || {}).forEach(function (name) {
             mapping[name] = row.hours[name];
         });
+        // Radio qrupu (RadioNodeList) — `.value` uyğun düyməni seçir (sahib 2026-12-05: «Praktiki məşğələ»).
+        mapping.seminar_is_practical = row.seminar_is_practical ? "1" : "0";
         Object.keys(mapping).forEach(function (name) {
             var field = elements[name];
             if (field && mapping[name] != null) field.value = mapping[name];

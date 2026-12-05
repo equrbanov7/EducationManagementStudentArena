@@ -12,7 +12,7 @@ from django.db import transaction
 
 from ..constants import EDITABLE_STATUSES, LESSON_HOUR_KINDS, SectionKey
 from ..models import SyllabusSection, SyllabusVersion
-from ..week_plan import seed_missing_hours
+from ..week_plan import fit_rows_to_hours, seed_missing_hours
 from .drafts import recompute_completion
 
 
@@ -71,11 +71,12 @@ def set_plan_hours(version, hours: dict | None):
 
 
 @transaction.atomic
-def seed_week_hours(version, plan_hours=None) -> bool:
+def seed_week_hours(version, plan_hours=None, *, refit: bool = False) -> bool:
     """Həftəlik cədvəlin saatını PLANDAN standart bölgü ilə doldurur (bir dəfə).
 
     Sahib 2026-09-21: sətir sayı və saat özü tənzimlənsin.  Yalnız cəmi 0 olan
     dərs növünə yazılır (təzə qaralama); müəllimin yazdığı bölgüyə toxunulmur.
+    ``refit`` (sahib 2026-12-05) — plan saatı indicə dəyişib: cəmi plandan fərqli növ yenidən düzülür.
     Redaktəyə açıq olmayan versiya dəyişmir.  Qayıdış: nəsə yazıldısa ``True``.
     """
     if version.status not in EDITABLE_STATUSES:
@@ -90,7 +91,12 @@ def seed_week_hours(version, plan_hours=None) -> bool:
     if row is None:
         return False
     data = dict(row.data or {})
-    rows, changed = seed_missing_hours(data.get("rows") or [], hours)
+    if refit:
+        # Sahib 2026-12-05: qaralamanın plan saatı (rəsmi saat) İNDİCƏ dəyişdi — cəmi plana uyğun gəlməyən növ
+        # 2-2-…-qalıq yenidən düzülür (mövzu / nəticə toxunulmaz; cəmi bərabər növə toxunulmur).
+        rows, changed = fit_rows_to_hours(data.get("rows") or [], hours)
+    else:
+        rows, changed = seed_missing_hours(data.get("rows") or [], hours)
     if not changed:
         return False
     data["rows"] = rows

@@ -74,6 +74,39 @@ def ensure_plan_hours(syllabus, context, *, write) -> tuple[dict, bool]:
     return plan_hours, author
 
 
+def ensure_plan_hours_tracked(syllabus, context, *, write) -> tuple[dict, bool, bool]:
+    """:func:`ensure_plan_hours` + «plan saatı indicə yazıldımı» (redaktor qaralamanın cədvəlini uyğunlaşdırsın)."""
+    wrote = []
+
+    def tracked(version, hours):
+        wrote.append(True)
+        return write(version, hours)
+
+    plan_hours, manual = ensure_plan_hours(syllabus, context, write=tracked)
+    return plan_hours, manual, bool(wrote)
+
+
+def official_pending(syllabus, version) -> str:
+    """Təsdiqlənmiş versiya üçün: «Dərs yükü»ndəki fənnin rəsmi saatı versiyanınkından fərqlidirsə — onun mətni.
+
+    Sahib 2026-12-05: sillabus rəsmi saata görə qurulur, amma TƏSDİQLƏNMİŞ versiya səssizcə yenidən yazılmır —
+    redaktor fərqi göstərir; rəsmi saat yeni versiyada (``ensure_plan_hours``) tətbiq olunur. Kafedranın əl ilə
+    düzəlişi varsa o üstündür — qeyd yoxdur."""
+    if (
+        syllabus is None
+        or getattr(version, "status", "") != SyllabusStatus.APPROVED
+        or not getattr(syllabus, "offering_id", None)
+        or services.clean_override_hours(getattr(syllabus, "plan_hours_override", None))
+    ):
+        return ""
+    from apps.registrar.public import official_hours_for_offering
+
+    official = services.clean_override_hours(official_hours_for_offering(syllabus.offering))
+    if not official or official == services.clean_override_hours(version.plan_hours):
+        return ""
+    return " · ".join(f"{HOUR_KIND_LABELS[kind]} {official[kind]}" for kind in _KINDS if official.get(kind))
+
+
 def override_state(request, organization, syllabus, version, options) -> dict:
     """Redaktorun «Plan saatını düzəlt» forması üçün context (icazə yoxdursa ``{"allowed": False}``)."""
     actor = services.resolve_actor(getattr(request, "user", None), organization, request=request)
@@ -155,4 +188,11 @@ def syllabus_plan_hours_override(request, version_id):
     return JsonResponse({"ok": True, "message": str(message), **result})
 
 
-__all__ = ["ensure_plan_hours", "official_plan_hours", "override_state", "syllabus_plan_hours_override"]
+__all__ = [
+    "ensure_plan_hours",
+    "ensure_plan_hours_tracked",
+    "official_pending",
+    "official_plan_hours",
+    "override_state",
+    "syllabus_plan_hours_override",
+]

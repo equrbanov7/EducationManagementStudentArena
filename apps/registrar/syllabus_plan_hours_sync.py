@@ -19,7 +19,10 @@ Qayda (əmrlə EYNİ)
 * arxivdən başqa BÜTÜN versiyalar (təsdiqlənmiş DAXİL) — yalnız ``plan_hours`` sütunu
   (``services.write_version_plan_hours``); bölmələrə / həftəlik bölgüyə TOXUNULMUR;
 * plan saatı BOŞ olan kilidli versiya (köçürülmüş/bağlı nüsxə) doldurulmur — yalnız əmrin ``--fill-empty``-si ilə;
-* mənbə tapılmayan versiyaya toxunulmur; hər yazı ``audit_auditlog``-a düşür.
+* mənbə tapılmayan versiyaya toxunulmur; hər yazı ``audit_auditlog``-a düşür;
+* sahib 2026-12-05: saat «Dərs yükü» sətrinin RƏSMİ saatındandırsa (``plan_hours_load.official_hours_for_offering``)
+  TƏSDİQLƏNMİŞ versiya yenidən yazılmır (``official_locked_kept``) — yalnız qaralama / yenidən işləmə; yeni versiya
+  açılanda rəsmi saat ``ensure_plan_hours`` ilə düşür.
 
 Sorğu büdcəsi: sinxronda versiyalar BİR toplu sorğu ilə oxunur — sillabusu olmayan açılış üçün başqa sorğu yoxdur;
 gözlənilən saat yalnız sillabusu olan açılış üçün (açılış başına bir dəfə, memo) hesablanır.
@@ -77,12 +80,35 @@ def expected_plan_hours(syllabus, memo: dict, *, resolve=None) -> dict:
     return memo[offering.pk]
 
 
-def classify(version, stored: dict, expected: dict, *, fill_empty: bool = False) -> tuple[str, bool]:
-    """``(sayğac açarı, düzəldilsinmi)`` — əmrin hesabatı və sinxron eyni qərarı verir."""
+def official_source(syllabus, memo: dict) -> bool:
+    """Gözlənilən saat «Dərs yükü» sətrinin RƏSMİ saatındandırmı (sahib 2026-12-05; düzəliş yoxdursa)."""
+    if norm(syllabus.plan_hours_override):
+        return False
+    offering = syllabus.offering if syllabus.offering_id else None
+    if offering is None:
+        return False
+    key = ("official", offering.pk)
+    if key not in memo:
+        from .plan_hours_load import official_hours_for_offering
+
+        memo[key] = bool(official_hours_for_offering(offering))
+    return memo[key]
+
+
+def classify(
+    version, stored: dict, expected: dict, *, fill_empty: bool = False, keep_locked: bool = False
+) -> tuple[str, bool]:
+    """``(sayğac açarı, düzəldilsinmi)`` — əmrin hesabatı və sinxron eyni qərarı verir.
+
+    ``keep_locked`` (sahib 2026-12-05): saat «Dərs yükü» sətrinin RƏSMİ saatından gəlirsə TƏSDİQLƏNMİŞ (kilidli)
+    versiya səssizcə yenidən yazılmır — rəsmi saat qaralama / yenidən işləmə versiyasına və yeni versiyaya düşür
+    (redaktor təsdiqlənmiş versiyada fərqi qeyd kimi göstərir)."""
     if not expected:
         return "no_source", False
     if stored == expected:
         return "ok", False
+    if keep_locked and version.status not in EDITABLE:
+        return f"official_locked_kept:{version.status}", False
     if not stored and version.status not in EDITABLE and not fill_empty:
         return f"empty_locked_skipped:{version.status}", False
     kind = "fill" if not stored else ("lower" if sum(expected.values()) < sum(stored.values()) else "other")
@@ -144,7 +170,7 @@ def _refresh(ids, *, user, request) -> dict:
         counts["checked"] += 1
         stored = norm(version.plan_hours)
         expected = expected_plan_hours(version.syllabus, memo)
-        key, fix = classify(version, stored, expected)
+        key, fix = classify(version, stored, expected, keep_locked=official_source(version.syllabus, memo))
         if not fix:
             counts[key.split(":", 1)[0]] += 1
             continue
@@ -159,6 +185,7 @@ __all__ = [
     "REASON_SYNC",
     "classify",
     "expected_plan_hours",
+    "official_source",
     "norm",
     "refresh_offering_syllabus_plan_hours",
     "versions_queryset",

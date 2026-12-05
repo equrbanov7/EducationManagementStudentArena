@@ -71,7 +71,13 @@ class Command(BaseCommand):
             counts["scanned"] += 1
             expected = shared.expected_plan_hours(version.syllabus, memo, resolve=plan_hours_for_offering)
             stored = shared.norm(version.plan_hours)
-            key, fix = shared.classify(version, stored, expected, fill_empty=fill_empty)
+            key, fix = shared.classify(
+                version,
+                stored,
+                expected,
+                fill_empty=fill_empty,
+                keep_locked=shared.official_source(version.syllabus, memo),
+            )
             counts[key] += 1
             if not fix:
                 continue
