@@ -128109,3 +128109,138 @@ msgstr "Скрыть авторов ответов"
 msgctxt "surveys.builder"
 msgid "Cavabların sahiblərini göstər"
 msgstr "Показать авторов ответов"
+msgctxt "courses.area"
+msgid "İnformasiya texnologiyaları və proqramlaşdırma"
+msgstr "Информационные технологии и программирование"
+
+msgctxt "courses.area"
+msgid "Süni intellekt və verilənlər"
+msgstr "Искусственный интеллект и данные"
+
+msgctxt "courses.area"
+msgid "Kibertəhlükəsizlik"
+msgstr "Кибербезопасность"
+
+msgctxt "courses.area"
+msgid "Şəbəkə və sistemlər"
+msgstr "Сети и системы"
+
+msgctxt "courses.area"
+msgid "Mühəndislik və texnologiya"
+msgstr "Инженерия и технологии"
+
+msgctxt "courses.area"
+msgid "Riyaziyyat və təbiət elmləri"
+msgstr "Математика и естественные науки"
+
+msgctxt "courses.area"
+msgid "İqtisadiyyat və biznes"
+msgstr "Экономика и бизнес"
+
+msgctxt "courses.area"
+msgid "Hüquq"
+msgstr "Право"
+
+msgctxt "courses.area"
+msgid "Pedaqogika və təhsil"
+msgstr "Педагогика и образование"
+
+msgctxt "courses.area"
+msgid "Dillər və filologiya"
+msgstr "Языки и филология"
+
+msgctxt "courses.area"
+msgid "Humanitar və sosial elmlər"
+msgstr "Гуманитарные и социальные науки"
+
+msgctxt "courses.area"
+msgid "Səhiyyə və tibb"
+msgstr "Здравоохранение и медицина"
+
+msgctxt "courses.area"
+msgid "İncəsənət və dizayn"
+msgstr "Искусство и дизайн"
+
+msgctxt "courses.area"
+msgid "Şəxsi inkişaf və bacarıqlar"
+msgstr "Личностное развитие и навыки"
+
+msgctxt "courses.area"
+msgid "Digər"
+msgstr "Другое"
+
+msgctxt "courses.area"
+msgid "Kursun sahəsi"
+msgstr "Область курса"
+
+msgctxt "courses.area"
+msgid "Seçilməyib"
+msgstr "Не выбрано"
+
+msgctxt "courses.area"
+msgid "Kurs hansı sahəyə aiddir (məs. İT, süni intellekt, pedaqogika, dil). Kurs siyahısında və kataloqda bu sahəyə görə axtarmaq olur."
+msgstr "К какой области относится курс (например, ИТ, искусственный интеллект, педагогика, языки). В списке курсов и в каталоге можно искать по этой области."
+
+msgctxt "courses.list"
+msgid "Sertifikat"
+msgstr "Сертификат"
+
+msgctxt "courses.list"
+msgid "Bütün kurslar"
+msgstr "Все курсы"
+
+msgctxt "courses.list"
+msgid "Yalnız sertifikatlı"
+msgstr "Только с сертификатом"
+
+msgctxt "courses.list"
+msgid "Sertifikatsız"
+msgstr "Без сертификата"
+
+msgctxt "courses.list"
+msgid "Sahə"
+msgstr "Область"
+
+msgctxt "courses.list"
+msgid "Bütün sahələr"
+msgstr "Все области"
+
+msgctxt "courses.list"
+msgid "Seçilməyib"
+msgstr "Не выбрано"
+
+msgctxt "courses.catalog"
+msgid "Sertifikat"
+msgstr "Сертификат"
+
+msgctxt "courses.catalog"
+msgid "Bütün kurslar"
+msgstr "Все курсы"
+
+msgctxt "courses.catalog"
+msgid "Yalnız sertifikatlı"
+msgstr "Только с сертификатом"
+
+msgctxt "courses.catalog"
+msgid "Sertifikatsız"
+msgstr "Без сертификата"
+
+msgctxt "courses.catalog"
+msgid "Sahə"
+msgstr "Область"
+
+msgctxt "courses.catalog"
+msgid "Bütün sahələr"
+msgstr "Все области"
+
+msgctxt "courses.catalog"
+msgid "Seçilməyib"
+msgstr "Не выбрано"
+
+msgctxt "courses.catalog"
+msgid "yeni pəncərədə açılır"
+msgstr "откроется в новой вкладке"
+
+msgctxt "accounts.rim.modal"
+msgid "Tələbə reyestrində aç"
+msgstr "Открыть в реестре студентов"

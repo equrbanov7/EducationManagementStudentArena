@@ -1,6 +1,6 @@
 """«Transkript sorğusu» → «Transkripti hazırla və əlavə et» (sahib 2026-10-26).
 
-Tələbə Xidmətləri («telebe» şöbəsinin emalçısı, ``student_services`` — ``transcript.issue`` açarı şablondan)
+RİM («rim» şöbəsinin emalçısı — 2026-12-05-dən; əvvəl Tələbə Xidmətləri idi; ``transcript.issue`` açarı şablondan)
 müraciətə staff yükləməsi ilə EYNİ möhürlü transkripti (QR + yoxlama kodu) açıq qeyd kimi əlavə edir; sahib
 onu müraciətdən endirir; status dəyişmir; ``registrar.transcript_pdf`` audit sətri yazılır. Emalçı olmayan /
 ``transcript.issue``-suz / əhatədən kənar aktor blok görmür və POST 403/404 alır; view-as 403.
@@ -58,7 +58,7 @@ class TranscriptApplicationAttachTest(TestCase):
         return client_for(self.w["org"], user).post(reverse("applications:issue_transcript", args=[target.pk]))
 
     def test_handler_sees_the_tool_without_a_place_field(self):
-        response = self._detail(self.w["txm"])
+        response = self._detail(self.w["rim"])
         self.assertEqual(response.status_code, 200)
         payload = _body(response)["application"]
         tool = payload["document_tool"]
@@ -76,7 +76,7 @@ class TranscriptApplicationAttachTest(TestCase):
 
         with bypass_rls():
             status_before = Application.objects.get(pk=self.application.pk).status
-        response = self._issue(self.w["txm"])
+        response = self._issue(self.w["rim"])
         self.assertEqual(response.status_code, 200, response.content)
         payload = _body(response)["application"]
         seals = _seals(self.w)
@@ -113,8 +113,8 @@ class TranscriptApplicationAttachTest(TestCase):
         self.assertIn(seal.code, pdf_text(content))
 
     def test_retry_returns_the_existing_attachment(self):
-        self.assertEqual(self._issue(self.w["txm"]).status_code, 200)
-        second = self._issue(self.w["txm"])
+        self.assertEqual(self._issue(self.w["rim"]).status_code, 200)
+        second = self._issue(self.w["rim"])
         self.assertEqual(second.status_code, 200)
         self.assertEqual(len(_seals(self.w)), 1)
         with bypass_rls():
@@ -125,15 +125,15 @@ class TranscriptApplicationAttachTest(TestCase):
         """Transkript məzuna / xaric olunana da verilir (staff yükləməsi kimi) — arayışın aktivlik şərti yoxdur."""
         with bypass_rls():
             StudentAcademicRecord.objects.filter(pk=self.w["record"].pk).update(status=AcademicStatus.EXPELLED)
-        self.assertEqual(_body(self._detail(self.w["txm"]))["application"]["document_tool"]["blocked"], "")
-        self.assertEqual(self._issue(self.w["txm"]).status_code, 200)
+        self.assertEqual(_body(self._detail(self.w["rim"]))["application"]["document_tool"]["blocked"], "")
+        self.assertEqual(self._issue(self.w["rim"]).status_code, 200)
 
     def test_nothing_to_certify_is_refused_with_409(self):
         with mock.patch(
             "apps.registrar.transcript_issue.transcript_service.build_student_transcript",
             return_value={"has_record": False},
         ):
-            response = self._issue(self.w["txm"])
+            response = self._issue(self.w["rim"])
         self.assertEqual(response.status_code, 409)
         self.assertTrue(_body(response)["errors"]["__all__"][0])
         self.assertEqual(_seals(self.w), [])
@@ -144,18 +144,21 @@ class TranscriptApplicationAttachTest(TestCase):
         self.assertEqual(self._detail(self.w["dean"]).status_code, 404)
         self.assertEqual(self._issue(self.w["dean"]).status_code, 404)
         self.assertEqual(self._issue(self.w["student"]).status_code, 404)
+        # 2026-12-05: Tələbə Xidmətləri Mərkəzinə transkript sorğusu GƏLMİR (sahib).
+        self.assertEqual(self._detail(self.w["txm"]).status_code, 404)
+        self.assertEqual(self._issue(self.w["txm"]).status_code, 404)
         self.assertEqual(_seals(self.w), [])
 
     def test_handler_without_transcript_issue_gets_no_tool_and_404(self):
         with mock.patch(f"{_SERVICE}.can_issue_documents", return_value=False):
-            self.assertIsNone(_body(self._detail(self.w["txm"]))["application"]["document_tool"])
-            self.assertEqual(self._issue(self.w["txm"]).status_code, 404)
+            self.assertIsNone(_body(self._detail(self.w["rim"]))["application"]["document_tool"])
+            self.assertEqual(self._issue(self.w["rim"]).status_code, 404)
         self.assertEqual(_seals(self.w), [])
 
     def test_out_of_scope_student_gets_no_tool_and_404(self):
         with mock.patch(f"{_SERVICE}.issuable_record_for_student", return_value=None):
-            self.assertIsNone(_body(self._detail(self.w["txm"]))["application"]["document_tool"])
-            self.assertEqual(self._issue(self.w["txm"]).status_code, 404)
+            self.assertIsNone(_body(self._detail(self.w["rim"]))["application"]["document_tool"])
+            self.assertEqual(self._issue(self.w["rim"]).status_code, 404)
         self.assertEqual(_seals(self.w), [])
 
     def test_transcript_url_on_an_arayis_application_is_404(self):
@@ -167,12 +170,12 @@ class TranscriptApplicationAttachTest(TestCase):
                 subject="Arayış sorğusu",
                 body="Təhsil arayışı lazımdır.",
             )
-        self.assertEqual(self._issue(self.w["txm"], application=arayis).status_code, 404)
+        self.assertEqual(self._issue(self.w["rim"], application=arayis).status_code, 404)
         self.assertEqual(_seals(self.w), [])
 
     def test_view_as_is_blocked(self):
         request = RequestFactory().post("/")
-        request.user = self.w["txm"]
+        request.user = self.w["rim"]
         request.real_user = self.w["owner"]
         request.is_view_as = True
         request.organization = self.w["org"]

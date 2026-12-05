@@ -188,16 +188,26 @@
         );
     }
 
+    /* «Tələbə reyestrində aç» — qrup dəyişmə, dondurma və s. reyestrdə olur (sahib 2026-12-05).
+       URL serverdən gəlir; reyestrə baxış icazəsi yoxdursa boşdur → düymə çıxmır. */
+    function registryLink(card) {
+        if (!card.registry_url) {
+            return "";
+        }
+        return '<div class="rim-sec__foot"><a class="rim-btn rim-btn--ghost rim-btn--sm" data-rim-registry-link href="' +
+            esc(card.registry_url) + '"><i class="fas fa-id-card" aria-hidden="true"></i> ' + esc(t("open_in_registry")) + "</a></div>";
+    }
+
     function academicBlock(card) {
         var records = card.records || [];
         if (!records.length) {
-            return '<p class="rim-note">' + esc(card.disabled_reason || t("no_academic_record")) + "</p>";
+            return '<p class="rim-note">' + esc(card.disabled_reason || t("no_academic_record")) + "</p>" + registryLink(card);
         }
         return '<div class="rim-detail-grid">' + records.map(function (record) {
             return '<div class="rim-detail-item"><span class="rim-detail-key">' + esc(t("academic_record")) + "</span>" +
                 '<span class="rim-detail-value">' + esc([record.group, record.program].filter(Boolean).join(" · ") || "—") +
                 '</span><span class="rim-pill rim-pill--' + esc(record.status) + '">' + esc(record.status_label) + "</span></div>";
-        }).join("") + "</div>";
+        }).join("") + "</div>" + registryLink(card);
     }
 
     function positionSection(user) {

@@ -19,6 +19,7 @@ from django.utils.translation import pgettext, pgettext_lazy
 
 from core.upload_security import IMAGE_ALLOWED_EXTENSIONS, randomize_uploaded_filename, validate_uploaded_file
 
+from .areas import AREA_CHOICES
 from .certificates.form_fields import CERTIFICATE_FIELDS, clean_certificate_fields, setup_certificate_fields
 from .models import Course, CourseResource, CourseTopic
 from .resource_upload import LINK_KIND, kind_label, prepare_resource_file
@@ -119,6 +120,19 @@ class CourseForm(forms.ModelForm):
         else:
             self.fields.pop("subject", None)
         setup_certificate_fields(self, allow=allow_certificate, exam_queryset=certificate_exam_queryset)
+        if "area" in self.fields:
+            # 2026-12-05 (sahib): kursun sahəsi — məcburi deyil; boş = «Seçilməyib» (köhnə kurslar belədir).
+            area = self.fields["area"]
+            area.required = False
+            area.label = pgettext_lazy("courses.area", "Kursun sahəsi")
+            area.choices = [("", pgettext_lazy("courses.area", "Seçilməyib"))] + list(AREA_CHOICES)
+            area.widget.attrs.update(
+                {
+                    "class": "ems-select bootstrap-single-select__native",
+                    "data-bootstrap-select": "",
+                    "data-ems-cc-area-select": "",
+                }
+            )
         if "status" in self.fields:
             self.fields["status"].choices = COURSE_STATUS_CHOICES
         if "visibility" in self.fields:
@@ -153,6 +167,7 @@ class CourseForm(forms.ModelForm):
             "cover_image",
             "status",
             "visibility",
+            "area",
             *CERTIFICATE_FIELDS,
         ]
         widgets = {
@@ -201,6 +216,12 @@ class CourseForm(forms.ModelForm):
         if value in {"groups", "university"}:
             return value
         return getattr(self.instance, "visibility", "") or "groups"
+
+    def clean_area(self):
+        # Sahə göndərilməyəndə (köhnə forma / API) kursun cari sahəsi qalır — boşa yazılmır.
+        if self.add_prefix("area") not in self.data:
+            return getattr(self.instance, "area", "") or ""
+        return self.cleaned_data.get("area") or ""
 
     def clean(self):
         cleaned = super().clean()

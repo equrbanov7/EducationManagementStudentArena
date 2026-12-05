@@ -16,6 +16,7 @@
     <div class="mcl-card__body">
         <div class="mcl-card__eyebrow">
             {% include "courses/partials/_certificate_chip.html" %}
+            {% include "courses/partials/_area_chip.html" %}
             {% ems_status_badge "course" course.status dot=True nowrap=True %}
             {% if course.is_university_wide %}
                 <span class="mcl-open" title="{% trans 'Bütün universitetə açıqdır' context 'courses.list' %}">

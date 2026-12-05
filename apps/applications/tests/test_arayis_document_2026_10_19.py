@@ -1,6 +1,6 @@
 """«Arayış sorğusu» → «Arayışı hazırla və əlavə et» (sahib 2026-10-19).
 
-Emalçı (Tələbə xidmətləri — «telebe» şöbəsi) + ``transcript.issue`` əhatəsi olan aktor müraciətə möhürlü
+Emalçı (2026-12-05-dən RİM — «rim» şöbəsi; əvvəl Tələbə xidmətləri idi) + ``transcript.issue`` əhatəsi olan aktor müraciətə möhürlü
 arayış PDF-ini açıq qeyd kimi əlavə edir; sahib onu görür. Emalçı olmayan (dekan) blok görmür, aktiv olmayan
 tələbə üçün blok imtina mətni göstərir və POST 409 qaytarır. View-as rejimində 403.
 """
@@ -50,13 +50,13 @@ class ArayisApplicationTest(TestCase):
         return client.post(reverse("applications:issue_arayis", args=[self.application.pk]), {"place": place})
 
     def test_handler_sees_the_tool_and_attaches_a_sealed_pdf(self):
-        response = self._detail(self.w["txm"])
+        response = self._detail(self.w["rim"])
         self.assertEqual(response.status_code, 200)
         tool = _body(response)["application"]["arayis_tool"]
         self.assertIsNotNone(tool)
         self.assertEqual(tool["blocked"], "")
 
-        response = self._issue(self.w["txm"])
+        response = self._issue(self.w["rim"])
         self.assertEqual(response.status_code, 200, response.content)
         payload = _body(response)["application"]
         self.assertTrue(any(item["name"].endswith(".pdf") for item in payload["attachments"]))
@@ -75,6 +75,9 @@ class ArayisApplicationTest(TestCase):
     def test_non_handler_gets_no_tool_and_404(self):
         self.assertEqual(self._detail(self.w["dean"]).status_code, 404)
         self.assertEqual(self._issue(self.w["dean"]).status_code, 404)
+        # 2026-12-05: Tələbə Xidmətləri Mərkəzinə arayış sorğusu GƏLMİR (sahib).
+        self.assertEqual(self._detail(self.w["txm"]).status_code, 404)
+        self.assertEqual(self._issue(self.w["txm"]).status_code, 404)
         self.assertEqual(self._issue(self.w["student"]).status_code, 404)
         with bypass_rls():
             self.assertFalse(DocumentSeal.objects.filter(subject_user=self.w["student"]).exists())
@@ -82,9 +85,9 @@ class ArayisApplicationTest(TestCase):
     def test_inactive_student_is_refused(self):
         with bypass_rls():
             StudentAcademicRecord.objects.filter(pk=self.w["record"].pk).update(status=AcademicStatus.EXPELLED)
-        tool = _body(self._detail(self.w["txm"]))["application"]["arayis_tool"]
+        tool = _body(self._detail(self.w["rim"]))["application"]["arayis_tool"]
         self.assertTrue(tool["blocked"])
-        response = self._issue(self.w["txm"])
+        response = self._issue(self.w["rim"])
         self.assertEqual(response.status_code, 409)
         with bypass_rls():
             self.assertFalse(ApplicationAttachment.objects.filter(application=self.application).exists())
@@ -92,7 +95,7 @@ class ArayisApplicationTest(TestCase):
 
     def test_view_as_is_blocked(self):
         request = RequestFactory().post("/", {"place": ""})
-        request.user = self.w["txm"]
+        request.user = self.w["rim"]
         request.real_user = self.w["owner"]
         request.is_view_as = True
         request.organization = self.w["org"]
@@ -104,8 +107,8 @@ class ArayisApplicationTest(TestCase):
 
     def test_retry_returns_the_existing_attachment_instead_of_a_second_one(self):
         """Rəy 2026-10-19 (MEDIUM): təkrar klik / iki tab — eyni məzmun ikinci qeyd + fayl YARATMIR."""
-        first = self._issue(self.w["txm"])
-        second = self._issue(self.w["txm"])
+        first = self._issue(self.w["rim"])
+        second = self._issue(self.w["rim"])
         self.assertEqual(first.status_code, 200)
         self.assertEqual(second.status_code, 200)
         with bypass_rls():
@@ -124,7 +127,7 @@ class ArayisApplicationTest(TestCase):
         self.assertTrue(tool["again_label"])
 
     def test_tool_reports_no_attachment_before_issuing(self):
-        tool = _body(self._detail(self.w["txm"]))["application"]["arayis_tool"]
+        tool = _body(self._detail(self.w["rim"]))["application"]["arayis_tool"]
         self.assertEqual(tool["attached"], [])
 
     def test_sender_upload_named_like_an_arayis_does_not_count(self):
@@ -138,7 +141,7 @@ class ArayisApplicationTest(TestCase):
                 [ContentFile(b"%PDF-1.4 fake", name="Arayış_Elvin_2026-10-19_QKUAP-AAAA-BBBB-CCCC-DDDD.pdf")],
                 uploaded_by=self.w["student"],
             )
-        tool = _body(self._detail(self.w["txm"]))["application"]["arayis_tool"]
+        tool = _body(self._detail(self.w["rim"]))["application"]["arayis_tool"]
         self.assertEqual(tool["attached"], [])
 
     def test_issue_locks_the_application_row(self):
@@ -147,7 +150,7 @@ class ArayisApplicationTest(TestCase):
         from django.test.utils import CaptureQueriesContext
 
         with CaptureQueriesContext(connection) as ctx:
-            self.assertEqual(self._issue(self.w["txm"]).status_code, 200)
+            self.assertEqual(self._issue(self.w["rim"]).status_code, 200)
         locks = [
             q["sql"]
             for q in ctx.captured_queries
@@ -157,10 +160,10 @@ class ArayisApplicationTest(TestCase):
 
     def test_another_place_adds_a_second_arayis_and_the_list_shows_both(self):
         """Sahib 2026-10-19: «Yeni arayış hazırla (başqa yer üçün)» — başqa yer → yeni möhür + yeni fayl."""
-        self.assertEqual(self._issue(self.w["txm"], place="Səbail rayon hərbi komissarlığına").status_code, 200)
-        second = self._issue(self.w["txm"], place="Kapital Bank ASC-yə")
+        self.assertEqual(self._issue(self.w["rim"], place="Səbail rayon hərbi komissarlığına").status_code, 200)
+        second = self._issue(self.w["rim"], place="Kapital Bank ASC-yə")
         self.assertEqual(second.status_code, 200)
-        again = self._issue(self.w["txm"], place="Kapital Bank ASC-yə")  # eyni yer → mövcud fayl
+        again = self._issue(self.w["rim"], place="Kapital Bank ASC-yə")  # eyni yer → mövcud fayl
         self.assertEqual(again.status_code, 200)
         with bypass_rls():
             seals = {
@@ -177,6 +180,6 @@ class ArayisApplicationTest(TestCase):
         self.assertTrue(all(row["download_url"] for row in rows))
 
     def test_empty_place_is_listed_with_the_default_wording(self):
-        self.assertEqual(self._issue(self.w["txm"], place="").status_code, 200)
-        rows = _body(self._detail(self.w["txm"]))["application"]["arayis_tool"]["attached"]
+        self.assertEqual(self._issue(self.w["rim"], place="").status_code, 200)
+        rows = _body(self._detail(self.w["rim"]))["application"]["arayis_tool"]["attached"]
         self.assertEqual(rows[0]["place"], "tələb olunan yerə")

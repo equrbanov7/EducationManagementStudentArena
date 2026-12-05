@@ -46,21 +46,10 @@ def _cabinet_label(family: str) -> str:
 
 
 def _role_label(user, organization) -> str:
-    """Aktiv üzvlüyün ən yüksək rolu — yalnız GÖRÜNTÜ üçün (qapı DEYİL)."""
-    from apps.organizations.public import get_active_memberships
+    """Əsas üzvlüyün vəzifə nişanı — yalnız GÖRÜNTÜ üçün (qapı DEYİL); bax ``position_label``."""
+    from .position_label import primary_position_label
 
-    membership = (
-        get_active_memberships(user, organization)
-        .filter(organization=organization)
-        .select_related("role")
-        .order_by("-role__level")
-        .first()
-    )
-    if membership is None:
-        return ""
-    from core.roles import resolve_seeded_role_label
-
-    return str(resolve_seeded_role_label(membership.role.name, membership.role.display_name) or "")
+    return primary_position_label(user, organization)
 
 
 def build_applications_section(

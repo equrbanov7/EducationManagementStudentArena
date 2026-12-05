@@ -389,6 +389,24 @@ class RimGraduationTests(RimModalBase):
         other_record.refresh_from_db()
         self.assertEqual(other_record.status, "enrolled")
 
+    def test_student_card_links_to_registry_record(self):
+        # Sahib 2026-12-05: RİM kartından tələbənin reyestr qeydinə keçid (qrup dəyişmə və s. orada).
+        card = self.detail(self.student).json()["user"]["graduation"]
+        self.assertEqual(card["registry_url"], f"{reverse('accounts:profile')}?section=student-registry&sr_q=std.grad")
+        page = self.client.get(card["registry_url"])
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'data-profile-section-panel="student-registry"')
+
+    def test_registry_link_needs_registry_view(self):
+        self.revoke("student.registry_view")
+        card = self.detail(self.student).json()["user"]["graduation"]
+        self.assertEqual(card["registry_url"], "")
+
+    def test_registry_link_hidden_when_record_outside_registry_scope(self):
+        StudentAcademicRecord.objects.filter(pk=self.record.pk).delete()
+        card = self.detail(self.student).json()["user"]["graduation"]
+        self.assertEqual(card["registry_url"], "")
+
     def test_teacher_has_no_graduation(self):
         self.assertIsNone(self.detail(self.teacher).json()["user"]["graduation"])
         response = self.act("graduate", self.teacher, order_number="M-1", order_date="2026-11-04")

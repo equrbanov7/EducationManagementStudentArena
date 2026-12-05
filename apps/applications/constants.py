@@ -218,14 +218,16 @@ DEFAULT_UNIT_SEED = (
     {
         "code": "telebe",
         "name": "Tələbə Xidmətləri Mərkəzi",
-        "note": "sənəd, arayış, transkript, qeydiyyat",
-        # 2026-09 (handoff Mərhələ 3): şöbənin ÖZ rolu yarandı —
-        # `student_services` (bax `organizations/default_roles_student_services.py`).
-        # `hr` FALLBACK kimi SAXLANILIR: mövcud tenantlarda əməkdaşlar hələ
-        # kadr rolu ilə işləyir, siyahıdan çıxarılsa növbə birdən sahibsiz qalardı.
-        "handler_role_names": ["student_services", "hr"],
+        # 2026-12-05 (sahib): mərkəz (Tələbə dəstək mərkəzi) tələbə klubları və tələbə həyatı
+        # problemlərinə baxır, lazım olsa başqa şöbəyə yönləndirir. Transkript, arayış, akademik və
+        # bal məsələləri BURA GƏLMİR — rəsmi sənəd sorğuları RİM-ə gedir (aşağıdakı növlər).
+        "note": "tələbə klubları, tələbə həyatı, sosial məsələlər",
+        # `student_services` — şöbənin ÖZ rolu (bax `organizations/default_roles_student_services.py`).
+        # 2026-12-05: `hr` fallback-ı çıxarıldı — mərkəzin rəhbəri var, kadr şöbəsinə tələbə
+        # problemləri getməməlidir (mövcud: applications 0016).
+        "handler_role_names": ["student_services"],
         "resolve_by": ResolveBy.ORGANIZATION.value,
-        "default_sla_days": 3,
+        "default_sla_days": 5,
     },
     {
         "code": "tedris",
@@ -310,6 +312,14 @@ GRADE_APPEAL_HINT = (
     "Rəsmi apellyasiya «Apellyasiyalarım» bölməsindən verilir — bu müraciət " "yalnız dekanlığa izah/sual kanalıdır."
 )
 
+#: Rəsmi sənəd sorğuları (transkript, arayış, məlumat düzəlişi, diplom/sənəd) — 2026-12-05-dən RİM-ə gedir
+#: (sahib: «transkript, arayış, akademik işlər Tələbə Xidmətləri Mərkəzinə gəlməsin»). Faktiki icraçı
+#: onsuz da RİM idi; mövcud tenantlar + köhnə müraciətlər — applications 0016.
+DOCUMENT_KIND_CODES = ("transkript", "arayis", "melumat", "senedler")
+
+#: Tələbə Xidmətləri Mərkəzinin (``telebe``) YEGANƏ növü — tələbə klubları və tələbə həyatı.
+STUDENT_LIFE_KIND_CODE = "telebe_heyati"
+
 #: (code, label, note, allowed_sender_families, unit_code, sla_days, palette, route_overrides)
 DEFAULT_KIND_SEED = (
     {
@@ -326,7 +336,7 @@ DEFAULT_KIND_SEED = (
         "label": "Transkript sorğusu",
         "note": "Rəsmi transkriptin verilməsi",
         "allowed_sender_families": ["student"],
-        "unit_code": "telebe",
+        "unit_code": "rim",
         "sla_days": 3,
         "badge_palette": "primary",
     },
@@ -335,7 +345,7 @@ DEFAULT_KIND_SEED = (
         "label": "Arayış sorğusu",
         "note": "Təhsil, hərbi və ya bank arayışı",
         "allowed_sender_families": ["student"],
-        "unit_code": "telebe",
+        "unit_code": "rim",
         "sla_days": 2,
         "badge_palette": "primary",
     },
@@ -416,7 +426,7 @@ DEFAULT_KIND_SEED = (
         "label": "Tələbə məlumatının düzəlişi",
         "note": "Ad, soyad, əlaqə və ya şəxsiyyət sənədi məlumatı",
         "allowed_sender_families": ["student"],
-        "unit_code": "telebe",
+        "unit_code": "rim",
         "sla_days": 3,
         "badge_palette": "primary",
     },
@@ -425,7 +435,7 @@ DEFAULT_KIND_SEED = (
         "label": "Sənəd sorğusu",
         "note": "Diplom, diploma əlavə və digər rəsmi sənəd",
         "allowed_sender_families": ["student"],
-        "unit_code": "telebe",
+        "unit_code": "rim",
         "sla_days": 3,
         "badge_palette": "primary",
     },
@@ -446,6 +456,15 @@ DEFAULT_KIND_SEED = (
         "unit_code": "imtahan",
         "sla_days": 3,
         "badge_palette": "warning",
+    },
+    {
+        "code": STUDENT_LIFE_KIND_CODE,
+        "label": "Tələbə həyatı və klublar",
+        "note": "Tələbə klubları, tədbirlər, tələbə həyatı və sosial problemlər — Tələbə Xidmətləri Mərkəzinə",
+        "allowed_sender_families": ["student"],
+        "unit_code": "telebe",
+        "sla_days": 5,
+        "badge_palette": "primary",
     },
     {
         # «Digər» hər ailə üçün AYRI ünvana gedir — ona görə route_overrides.
@@ -470,6 +489,7 @@ __all__ = [
     "CLOSED_STATUSES",
     "DEFAULT_KIND_SEED",
     "DEFAULT_UNIT_SEED",
+    "DOCUMENT_KIND_CODES",
     "EventKind",
     "GRADE_APPEAL_HINT",
     "GRADE_APPEAL_KIND_CODE",
@@ -492,6 +512,7 @@ __all__ = [
     "RESOLVE_BY_UNIT_TYPE",
     "ResolveBy",
     "STATUS_PALETTE",
+    "STUDENT_LIFE_KIND_CODE",
     "SENDER_FAMILIES",
     "SenderFamily",
     "ApplicationStatus",
