@@ -54,7 +54,7 @@ Sahib 2026-12-05: açıq sualda əvvəl bütün cavablar (öz içində sürüş�
                     <td colspan="{% if card.matrix_na %}7{% else %}6{% endif %}" class="svb-bd__hidden">{% trans "k-dan az cavab — gizlidir" context "surveys.builder" %}</td>
                     {% else %}
                     <td class="svb-matrix__avg">{% if item.avg is not None %}<strong>{{ item.avg }}</strong>{% else %}—{% endif %}</td>
-                    {% for cell in item.cells %}<td>{{ cell.pct }}%</td>{% endfor %}
+                    {% for cell in item.cells %}<td>{{ cell.pct }}%{% if cell.count is not None %} <span class="svc-note">({{ cell.count }})</span>{% endif %}</td>{% endfor %}
                     {% if card.matrix_na %}<td class="svc-note">{{ item.na_pct }}%</td>{% endif %}
                     {% endif %}
                 </tr>

@@ -21,7 +21,7 @@ iştirak ixtisas / kurs üzrə və Excel ixracı («Ümumi» / «Ətraflı»). C
     <dl class="svc-stats">
         <div><dt>{% trans "Auditoriya" context "surveys.builder" %}</dt><dd>{{ part.expected }}</dd></div>
         <div><dt>{% trans "Dolduran" context "surveys.builder" %}</dt><dd>{{ part.completed }}</dd></div>
-        <div><dt>{% trans "İştirak" context "surveys.builder" %}</dt><dd>{% if part.rate is not None %}{% if bp.survey.anonymous %}≈ {% endif %}{{ part.rate }}%{% else %}—{% endif %}</dd></div>
+        <div><dt>{% trans "İştirak" context "surveys.builder" %}</dt><dd>{% if part.rate is not None %}{% if bp.survey.anonymous and not res.exact %}≈ {% endif %}{{ part.rate }}%{% else %}—{% endif %}</dd></div>
     </dl>
     {% if part.units %}
     <div class="svb-tablewrap">

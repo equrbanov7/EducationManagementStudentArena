@@ -129465,3 +129465,42 @@ msgstr "Scale end labels"
 msgctxt "surveys.builder"
 msgid "Hər dili ayrıca açıb yazın. Boş xana respondentə Azərbaycan dilində göstərilir; cavablar və nəticələr dildən asılı deyil."
 msgstr "Open each language and write its translation. An empty field is shown to respondents in Azerbaijani; answers and results do not depend on the language."
+
+msgctxt "surveys.breakdown"
+msgid ""
+"Nəticəni kimlərin cavabına görə süzmək və hər sualın altında nəyə görə "
+"bölmək istədiyinizi seçin."
+msgstr ""
+"Choose whose answers to include and how to split the result under each "
+"question."
+
+msgctxt "surveys.breakdown"
+msgid "Filtrləri sıfırla"
+msgstr "Reset filters"
+
+msgctxt "surveys.breakdown"
+msgid "Seçilmiş filtrlər"
+msgstr "Selected filters"
+
+msgctxt "surveys.breakdown"
+msgid "Kimlərin cavabı"
+msgstr "Whose answers"
+
+msgctxt "surveys.breakdown"
+msgid "Nəticəni necə bölək"
+msgstr "How to split the result"
+
+#, python-format
+msgctxt "surveys.breakdown"
+msgid ""
+"Hər sualın altında «%(by)s» üzrə cədvəl açılır: faiz və (RİM rəhbərinə) "
+"dəqiq say. Anonimlik həddindən az cavablı xana gizlədilir."
+msgstr ""
+"Under each question a table by “%(by)s” opens: percentages and (for the QA "
+"head) exact counts. Cells with fewer answers than the anonymity threshold "
+"are hidden."
+
+#, python-format
+msgctxt "surveys.breakdown"
+msgid "İştirak — %(dim)s üzrə"
+msgstr "Participation by %(dim)s"

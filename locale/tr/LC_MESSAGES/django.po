@@ -128564,3 +128564,41 @@ msgstr "Ölçeğin uç etiketleri"
 msgctxt "surveys.builder"
 msgid "Hər dili ayrıca açıb yazın. Boş xana respondentə Azərbaycan dilində göstərilir; cavablar və nəticələr dildən asılı deyil."
 msgstr "Her dili ayrı açıp yazın. Boş alan katılımcıya Azerbaycanca gösterilir; cevaplar ve sonuçlar dile bağlı değildir."
+
+msgctxt "surveys.breakdown"
+msgid ""
+"Nəticəni kimlərin cavabına görə süzmək və hər sualın altında nəyə görə "
+"bölmək istədiyinizi seçin."
+msgstr ""
+"Kimlerin cevaplarının dahil edileceğini ve her sorunun altında sonucun neye "
+"göre bölüneceğini seçin."
+
+msgctxt "surveys.breakdown"
+msgid "Filtrləri sıfırla"
+msgstr "Filtreleri sıfırla"
+
+msgctxt "surveys.breakdown"
+msgid "Seçilmiş filtrlər"
+msgstr "Seçilen filtreler"
+
+msgctxt "surveys.breakdown"
+msgid "Kimlərin cavabı"
+msgstr "Kimlerin cevabı"
+
+msgctxt "surveys.breakdown"
+msgid "Nəticəni necə bölək"
+msgstr "Sonuç nasıl bölünsün"
+
+#, python-format
+msgctxt "surveys.breakdown"
+msgid ""
+"Hər sualın altında «%(by)s» üzrə cədvəl açılır: faiz və (RİM rəhbərinə) "
+"dəqiq say. Anonimlik həddindən az cavablı xana gizlədilir."
+msgstr ""
+"Her sorunun altında «%(by)s» göre tablo açılır: yüzdeler ve (KGB başkanına) "
+"kesin sayılar. Anonimlik eşiğinden az cevaplı hücre gizlenir."
+
+#, python-format
+msgctxt "surveys.breakdown"
+msgid "İştirak — %(dim)s üzrə"
+msgstr "Katılım — %(dim)s bazında"

@@ -292,8 +292,8 @@ def question_results(survey, *, with_identity=False, live=False, filters=None, e
     if filtered:
         base_n = submissions.count()
         totals = dict(answers.values("question_id").annotate(c=Count("id")).values_list("question_id", "c"))
-        submissions = submissions.filter(**filters.lookup())
-        answers = answers.filter(**filters.lookup("submission__"))
+        submissions = submissions.filter(**filters.lookup(survey=survey))
+        answers = answers.filter(**filters.lookup("submission__", survey))
     n = submissions.count()
     suppressed = anonymous and (n < k or (filtered and not complement_ok(n, k, base_n)))
     questions = list(survey.template.questions.select_related("page").order_by("order", "code"))
