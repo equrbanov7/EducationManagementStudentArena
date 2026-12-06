@@ -92,11 +92,25 @@ test("a group-less seminar assignment from the card pre-fills every seminar sect
     const { W, row } = setup({ totals: { seminar: 30, lab: 0 }, plans: { seminar: 15, lab: 0 }, assignments: [shared] });
     const units = W.unitKeys(row).seminar;
     assert.ok(units.length >= 2);
+    shared.hours = 15 * units.length; // köhnə saat bölmələri dəqiq örtür
     units.forEach((unit) => {
         const state = W.unitState(row, "seminar", unit);
         assert.equal(state.teacher, "t1");
         assert.equal(state.hours, 15);
+        assert.equal(state.suggested, true);
     });
+});
+
+test("a group-less assignment that does not cover every section is not spread (no silent hour increase)", () => {
+    const shared = {
+        id: "x", activity: "seminar", teacher_id: "t1", teacher_name: "T1", hours: 15, group_id: "",
+        sub_number: null, is_vacant: false, is_hourly_paid: false, note_group_id: "",
+    };
+    const other = { ...shared, id: "y", teacher_id: "t2", teacher_name: "T2" };
+    for (const assignments of [[shared], [shared, other]]) {
+        const { W, row } = setup({ totals: { seminar: 30, lab: 0 }, plans: { seminar: 15, lab: 0 }, assignments });
+        W.unitKeys(row).seminar.forEach((unit) => assert.equal(W.unitState(row, "seminar", unit).teacher, ""));
+    }
 });
 
 test("a note naming one group pre-fills only that group's section", () => {

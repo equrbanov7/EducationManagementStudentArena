@@ -128932,3 +128932,43 @@ msgstr "%%(kind)s: the intensive hours exceed the subject's regular hours."
 msgctxt "accounts.workload_intensive"
 msgid "Tarix və səbəb"
 msgstr "Dates and reason"
+
+msgctxt "accounts.workload"
+msgid "Bu pəncərə nə edir?"
+msgstr "What does this window do?"
+
+msgctxt "accounts.workload"
+msgid "Bölmə"
+msgstr "Section"
+
+msgctxt "accounts.workload"
+msgid "Daha çox sətir göstər"
+msgstr "Show more rows"
+
+msgctxt "accounts.workload"
+msgid "Fənn adı, qrup (məs. 409) və ya müəllim…"
+msgstr "Subject, group (e.g. 409) or teacher…"
+
+msgctxt "accounts.workload"
+msgid "Fənn səhvən sizin kafedranın yük bölgüsünə düşübsə və onu başqa kafedra tədris edirsə, həmin sətri (fənn + qruplar) o kafedranın yük bölgüsünə köçürün. Saatlar və müəllim bölgüsü sətirlə gedir; jurnal və qiymətlər saxlanılır."
+msgstr "If a subject landed in your department's workload by mistake and another department teaches it, move that row (subject + groups) to that department's workload. Hours and teacher assignments move with the row; the journal and grades are kept."
+
+msgctxt "accounts.workload"
+msgid "Hansı kafedraya köçürülsün?"
+msgstr "Move to which department?"
+
+msgctxt "accounts.workload"
+msgid "Kafedranın yük sətirləri"
+msgstr "Department workload rows"
+
+msgctxt "accounts.workload"
+msgid "Köçürüləcək sətri tapın"
+msgstr "Find the row to move"
+
+msgctxt "accounts.workload"
+msgid "Məs.: fənni Marketinq kafedrası tədris edir"
+msgstr "E.g. the subject is taught by the Marketing department"
+
+msgctxt "accounts.workload"
+msgid "Sətir müəllim bölgüsü və saatları ilə köçürülür. Jurnal və qiymətlər saxlanılır. Bu sətirdə saxlanmamış dəyişiklik varsa, əvvəlcə yadda saxlayın."
+msgstr "The row moves with its teacher assignments and hours. The journal and grades are kept. If this row has unsaved changes, save them first."

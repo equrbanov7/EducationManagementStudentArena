@@ -4122,3 +4122,43 @@ msgstr "Plan sətri artıq var"
 
 msgid "Yenə də əlavə et"
 msgstr "Yenə də əlavə et"
+
+#, javascript-format
+msgid "%(shown)s / %(total)s sətir göstərilir — köçürmək istədiyinizi seçin."
+msgstr "%(shown)s / %(total)s sətir göstərilir — köçürmək istədiyinizi seçin."
+
+msgid "Adsız fənn"
+msgstr "Adsız fənn"
+
+msgid "Bu kafedranın bölgüsündə köçürülə bilən sətir yoxdur."
+msgstr "Bu kafedranın bölgüsündə köçürülə bilən sətir yoxdur."
+
+msgid "Bu kafedranın məktəbindəki ixtisaslar üçün aktiv tədris planı tapılmadı. Fənni aşağıdakı «Fənn (kataloq)» sahəsindən seçin."
+msgstr "Bu kafedranın məktəbindəki ixtisaslar üçün aktiv tədris planı tapılmadı. Fənni aşağıdakı «Fənn (kataloq)» sahəsindən seçin."
+
+msgid "Bu köhnə bölgülər silinəcək (qrupsuz bölgünün yerinə yuxarıdakı bölmə bölgüləri yazılır):"
+msgstr "Bu köhnə bölgülər silinəcək (qrupsuz bölgünün yerinə yuxarıdakı bölmə bölgüləri yazılır):"
+
+msgid "Fənni seçin və ya adını yazın."
+msgstr "Fənni seçin və ya adını yazın."
+
+msgid "Fənnin kreditini yazın — kreditsiz plan sətri saxlanmır."
+msgstr "Fənnin kreditini yazın — kreditsiz plan sətri saxlanmır."
+
+msgid "Fənnin rəsmi saatını yazın (5-ci bölmə) — ən azı bir növ."
+msgstr "Fənnin rəsmi saatını yazın (5-ci bölmə) — ən azı bir növ."
+
+msgid "Kartdakı qrupsuz bölgüdən götürülüb — yoxlayın"
+msgstr "Kartdakı qrupsuz bölgüdən götürülüb — yoxlayın"
+
+msgid "Seçilmiş sətir:"
+msgstr "Seçilmiş sətir:"
+
+msgid "Tədris planı yüklənir…"
+msgstr "Tədris planı yüklənir…"
+
+msgid "təklif"
+msgstr "təklif"
+
+msgid "«%s» üzrə sətir tapılmadı. Fənnin adını və ya qrup nömrəsini başqa cür yazın."
+msgstr "«%s» üzrə sətir tapılmadı. Fənnin adını və ya qrup nömrəsini başqa cür yazın."

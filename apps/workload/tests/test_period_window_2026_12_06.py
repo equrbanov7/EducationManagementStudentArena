@@ -59,7 +59,11 @@ class PeriodWindowTest(_Stack):
         self.assertNotIn(str(self.old.pk), ids)
 
     def test_row_save_rejects_an_older_period(self):
-        body = {"task_id": str(self.task.pk), "subject_id": str(self.stack["subject"].pk), "period_id": str(self.old.pk)}
+        body = {
+            "task_id": str(self.task.pk),
+            "subject_id": str(self.stack["subject"].pk),
+            "period_id": str(self.old.pk),
+        }
         response = self.client.post(reverse("workload:row_save"), data=body, content_type="application/json")
         self.assertEqual(response.status_code, 400, response.content)
         self.assertEqual(response.json()["error"], "workload.period_too_old")

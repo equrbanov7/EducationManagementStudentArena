@@ -143,6 +143,8 @@ def plan_offering(offering, *, today=None) -> dict:
     if offering.is_intensive:
         counted["seminar"] += counted.pop("lab")  # intensiv sətirdə lab sütunu yoxdur — seminar saatına sayılır
         counted["lab"] = 0
+        manual["seminar"] += manual.pop("lab")  # əllə açılmış passiv lab da seminar hədəfindən çıxılır
+        manual["lab"] = 0
         until = max((lesson.date for lesson in held), default=None)  # semestrin əvvəlindən son dərs gününə qədər
     autos = [lesson for lesson in lessons if lesson.auto_passive]
     auto = _passive_hours(autos)

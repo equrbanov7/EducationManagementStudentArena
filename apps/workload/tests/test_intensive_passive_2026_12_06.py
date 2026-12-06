@@ -183,6 +183,24 @@ class IntensiveAutofillTest(_Base):
         second = self.apply()
         self.assertFalse(any(entry["add"] or entry["remove"] for entry in second["kinds"]))  # idempotent
 
+    def test_manual_passive_lab_counts_toward_seminar(self):
+        """Yoxlama 2026-12-06: intensivdə əllə açılmış passiv lab seminar hədəfindən çıxılır (lab = seminar)."""
+        self.make(official=(10, 10))
+        self.full_plan()
+        Lesson.objects.create(
+            organization=self.org,
+            offering=self.offering,
+            date=datetime.date(2026, 9, 2),
+            kind="lab",
+            hours=2,
+            start_time=datetime.time(9, 0),
+            end_time=datetime.time(10, 30),
+            instructor=self.teacher,
+            is_passive=True,
+        )
+        self.apply()
+        self.assertEqual(sum(x.hours for x in self.autos("seminar")), 2)  # 10 − 6 keçilib − 2 əllə passiv lab
+
     def test_kind_without_intensive_hours_is_filled_fully(self):
         self.make(lecture=0, seminar=6, official=(10, 10))  # yalnız seminar intensivi (dialoqun defoltu kimi)
         self.teach([(datetime.date(2026, 9, d), "seminar") for d in (16, 17, 18)])

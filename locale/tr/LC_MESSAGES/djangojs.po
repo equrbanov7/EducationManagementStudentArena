@@ -4126,3 +4126,43 @@ msgstr "Plan satırı zaten var"
 
 msgid "Yenə də əlavə et"
 msgstr "Yine de ekle"
+
+#, javascript-format
+msgid "%(shown)s / %(total)s sətir göstərilir — köçürmək istədiyinizi seçin."
+msgstr "%(shown)s / %(total)s satır gösteriliyor — taşımak istediğinizi seçin."
+
+msgid "Adsız fənn"
+msgstr "Adsız ders"
+
+msgid "Bu kafedranın bölgüsündə köçürülə bilən sətir yoxdur."
+msgstr "Bu bölümün yük dağılımında taşınabilecek satır yok."
+
+msgid "Bu kafedranın məktəbindəki ixtisaslar üçün aktiv tədris planı tapılmadı. Fənni aşağıdakı «Fənn (kataloq)» sahəsindən seçin."
+msgstr "Bu bölümün okulundaki programlar için aktif öğretim planı bulunamadı. Dersi aşağıdaki «Ders (katalog)» alanından seçin."
+
+msgid "Bu köhnə bölgülər silinəcək (qrupsuz bölgünün yerinə yuxarıdakı bölmə bölgüləri yazılır):"
+msgstr "Bu eski dağılımlar silinecek (grupsuz dağılımın yerine yukarıdaki bölüm dağılımları yazılır):"
+
+msgid "Fənni seçin və ya adını yazın."
+msgstr "Dersi seçin veya adını yazın."
+
+msgid "Fənnin kreditini yazın — kreditsiz plan sətri saxlanmır."
+msgstr "Dersin kredisini girin — kredisiz plan satırı kaydedilmez."
+
+msgid "Fənnin rəsmi saatını yazın (5-ci bölmə) — ən azı bir növ."
+msgstr "Dersin resmi saatini girin (5. bölüm) — en az bir tür."
+
+msgid "Kartdakı qrupsuz bölgüdən götürülüb — yoxlayın"
+msgstr "Karttaki grupsuz dağılımdan alındı — kontrol edin"
+
+msgid "Seçilmiş sətir:"
+msgstr "Seçilen satır:"
+
+msgid "Tədris planı yüklənir…"
+msgstr "Öğretim planı yükleniyor…"
+
+msgid "təklif"
+msgstr "öneri"
+
+msgid "«%s» üzrə sətir tapılmadı. Fənnin adını və ya qrup nömrəsini başqa cür yazın."
+msgstr "«%s» için satır bulunamadı. Ders adını veya grup numarasını farklı yazın."

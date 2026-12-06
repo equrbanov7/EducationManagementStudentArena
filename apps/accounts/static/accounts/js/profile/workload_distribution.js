@@ -302,8 +302,7 @@
             if (!form || !fields || !save || !title) return;
             title.textContent = row ? title.dataset.edit : title.dataset.create;
             q("[data-wl-plan-picker]").hidden = true;
-            var planStatusNode = q("[data-wl-plan-status]");
-            if (planStatusNode) planStatusNode.hidden = true;
+            window.EMSWorkloadPlaces.status(q("[data-wl-plan-status]"), "");
             var planButton = q("[data-wl-import-curriculum]");
             planButton.setAttribute("aria-expanded", "false");
             planButton.disabled = false;
@@ -426,13 +425,7 @@
             }
             var request = rowModalRequest;
             var chair = filters().chair;
-            var status = q("[data-wl-plan-status]");
-            function planStatus(text, isError) {
-                if (!status) return;
-                status.textContent = text || "";
-                status.hidden = !text;
-                status.classList.toggle("is-error", !!isError);
-            }
+            function planStatus(text, isError) { window.EMSWorkloadPlaces.status(q("[data-wl-plan-status]"), text, isError); }
             button.disabled = true;
             planStatus(gettext("Tədris planı yüklənir…"));
             window.EMSCore.fetchJSON(host.dataset.curriculumUrl + "?chair=" + encodeURIComponent(chair))
@@ -445,23 +438,7 @@
                     }
                     planStatus("");
                     var select = q("[data-wl-plan-choice]");
-                    forms().planChoices(select, rows, function (row) {
-                        var label = fmt(gettext("%(subject)s · %(program)s · Semestr %(semester)s · %(credits)s kredit"), {
-                            subject: row.subject_name + (row.subject_code ? " (" + row.subject_code + ")" : ""),
-                            program: row.specialty_name, semester: row.semester_number, credits: row.credits || "—",
-                        });
-                        if (!row.has_variants) return label;
-                        var detail = fmt(gettext("Qəbul ili %(years)s · mühazirə %(lecture)s s · seminar %(seminar)s s · laboratoriya %(lab)s s"), {
-                            years: row.admission_years.join(", "), lecture: row.lecture_hours,
-                            seminar: row.seminar_hours, lab: row.lab_hours,
-                        });
-                        if (row.is_elective) {
-                            detail += " · " + (row.elective_group
-                                ? fmt(gettext("Seçmə blok %(group)s"), { group: row.elective_group })
-                                : gettext("Seçmə fənn"));
-                        }
-                        return label + " · " + detail;
-                    });
+                    forms().planChoices(select, rows, forms().planLabel);
                     box.hidden = false;
                     button.setAttribute("aria-expanded", "true");
                     var toggle = box.querySelector(".bootstrap-single-select__toggle");
@@ -499,16 +476,7 @@
             form.elements.is_hourly_paid.checked = !!(assignment && assignment.is_hourly_paid);
             if (form.elements.group_id) form.elements.group_id.value = assignment ? assignment.group_id || "" : ""; // qrup bağı
             if (form.elements.sub_number) form.elements.sub_number.value = assignment ? assignment.sub_number || "" : "";
-            // Struktur bölmə (qrup / alt qrup) varsa onu göstər; sərbəst «Qrup qeydi» onda heç nəyi dəyişmir — gizlənir.
-            var place = assignment && Render && Render.placeLabel ? Render.placeLabel(assignment) : "";
-            var placeBox = form.querySelector("[data-wl-assign-place]");
-            var placeText = form.querySelector("[data-wl-assign-place-text]");
-            if (placeBox && placeText) {
-                placeText.textContent = place;
-                placeBox.hidden = !place;
-            }
-            var note = form.querySelector("[data-wl-assign-note]");
-            if (note) note.hidden = !!(assignment && assignment.group_id);
+            window.EMSWorkloadPlaces.fillAssign(form, assignment); // bölmə (qrup · Lab-1) + «Qrup qeydi»
         }
         var activitySelect = q("[data-wl-assign-activity]");
         if (activitySelect && Render) {

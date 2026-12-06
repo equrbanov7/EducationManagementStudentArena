@@ -12,6 +12,12 @@
     "use strict";
 
     var Forms = (window.EMSWorkloadForms = window.EMSWorkloadForms || {});
+    var gettext = window.gettext || function (value) { return value; };
+    function fmt(template, params) {
+        return window.interpolate ? window.interpolate(template, params, true) : template.replace(/%\((\w+)\)s/g, function (m, k) {
+            return params[k] != null ? params[k] : "";
+        });
+    }
 
     function refresh(select) {
         // `group_ids` — stilli çoxseçim (EMSMultiSelect): `option.selected` yazısı mutasiya vermir, açıq yenilə.
@@ -64,6 +70,25 @@
             data[field.name] = field.value;
         });
         return data;
+    };
+
+    /** «Tədris planından fənn seç» variantının mətni (əsas moduldan çıxarılıb — modul ölçüsü, 2026-12-06). */
+    Forms.planLabel = function planLabel(row) {
+        var label = fmt(gettext("%(subject)s · %(program)s · Semestr %(semester)s · %(credits)s kredit"), {
+            subject: row.subject_name + (row.subject_code ? " (" + row.subject_code + ")" : ""),
+            program: row.specialty_name, semester: row.semester_number, credits: row.credits || "—",
+        });
+        if (!row.has_variants) return label;
+        var detail = fmt(gettext("Qəbul ili %(years)s · mühazirə %(lecture)s s · seminar %(seminar)s s · laboratoriya %(lab)s s"), {
+            years: row.admission_years.join(", "), lecture: row.lecture_hours,
+            seminar: row.seminar_hours, lab: row.lab_hours,
+        });
+        if (row.is_elective) {
+            detail += " · " + (row.elective_group
+                ? fmt(gettext("Seçmə blok %(group)s"), { group: row.elective_group })
+                : gettext("Seçmə fənn"));
+        }
+        return label + " · " + detail;
     };
 
     Forms.planChoices = function planChoices(select, rows, label) {

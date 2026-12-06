@@ -128041,3 +128041,43 @@ msgstr "%%(kind)s: yoğun kursun saati dersin normal saatinden fazla."
 msgctxt "accounts.workload_intensive"
 msgid "Tarix və səbəb"
 msgstr "Tarihler ve neden"
+
+msgctxt "accounts.workload"
+msgid "Bu pəncərə nə edir?"
+msgstr "Bu pencere ne yapar?"
+
+msgctxt "accounts.workload"
+msgid "Bölmə"
+msgstr "Bölüm"
+
+msgctxt "accounts.workload"
+msgid "Daha çox sətir göstər"
+msgstr "Daha fazla satır göster"
+
+msgctxt "accounts.workload"
+msgid "Fənn adı, qrup (məs. 409) və ya müəllim…"
+msgstr "Ders adı, grup (ör. 409) veya öğretmen…"
+
+msgctxt "accounts.workload"
+msgid "Fənn səhvən sizin kafedranın yük bölgüsünə düşübsə və onu başqa kafedra tədris edirsə, həmin sətri (fənn + qruplar) o kafedranın yük bölgüsünə köçürün. Saatlar və müəllim bölgüsü sətirlə gedir; jurnal və qiymətlər saxlanılır."
+msgstr "Ders yanlışlıkla bölümünüzün yük dağılımına düştüyse ve onu başka bölüm veriyorsa, o satırı (ders + gruplar) o bölümün yük dağılımına taşıyın. Saatler ve öğretmen dağılımı satırla birlikte gider; yoklama ve notlar korunur."
+
+msgctxt "accounts.workload"
+msgid "Hansı kafedraya köçürülsün?"
+msgstr "Hangi bölüme taşınsın?"
+
+msgctxt "accounts.workload"
+msgid "Kafedranın yük sətirləri"
+msgstr "Bölümün yük satırları"
+
+msgctxt "accounts.workload"
+msgid "Köçürüləcək sətri tapın"
+msgstr "Taşınacak satırı bulun"
+
+msgctxt "accounts.workload"
+msgid "Məs.: fənni Marketinq kafedrası tədris edir"
+msgstr "Ör.: dersi Pazarlama bölümü veriyor"
+
+msgctxt "accounts.workload"
+msgid "Sətir müəllim bölgüsü və saatları ilə köçürülür. Jurnal və qiymətlər saxlanılır. Bu sətirdə saxlanmamış dəyişiklik varsa, əvvəlcə yadda saxlayın."
+msgstr "Satır öğretmen dağılımı ve saatleriyle taşınır. Yoklama ve notlar korunur. Bu satırda kaydedilmemiş değişiklik varsa önce kaydedin."

@@ -130604,3 +130604,43 @@ msgstr "%%(kind)s: Die Intensivstunden übersteigen die regulären Stunden."
 msgctxt "accounts.workload_intensive"
 msgid "Tarix və səbəb"
 msgstr "Daten und Grund"
+
+msgctxt "accounts.workload"
+msgid "Bu pəncərə nə edir?"
+msgstr "Was macht dieses Fenster?"
+
+msgctxt "accounts.workload"
+msgid "Bölmə"
+msgstr "Abschnitt"
+
+msgctxt "accounts.workload"
+msgid "Daha çox sətir göstər"
+msgstr "Weitere Zeilen anzeigen"
+
+msgctxt "accounts.workload"
+msgid "Fənn adı, qrup (məs. 409) və ya müəllim…"
+msgstr "Fach, Gruppe (z. B. 409) oder Lehrkraft…"
+
+msgctxt "accounts.workload"
+msgid "Fənn səhvən sizin kafedranın yük bölgüsünə düşübsə və onu başqa kafedra tədris edirsə, həmin sətri (fənn + qruplar) o kafedranın yük bölgüsünə köçürün. Saatlar və müəllim bölgüsü sətirlə gedir; jurnal və qiymətlər saxlanılır."
+msgstr "Ist ein Fach versehentlich in der Lehrverteilung Ihres Lehrstuhls gelandet und wird es von einem anderen Lehrstuhl unterrichtet, verschieben Sie diese Zeile (Fach + Gruppen) in dessen Lehrverteilung. Stunden und Lehrkraftzuteilung gehen mit; Journal und Noten bleiben erhalten."
+
+msgctxt "accounts.workload"
+msgid "Hansı kafedraya köçürülsün?"
+msgstr "An welchen Lehrstuhl verschieben?"
+
+msgctxt "accounts.workload"
+msgid "Kafedranın yük sətirləri"
+msgstr "Lastzeilen des Lehrstuhls"
+
+msgctxt "accounts.workload"
+msgid "Köçürüləcək sətri tapın"
+msgstr "Zu verschiebende Zeile suchen"
+
+msgctxt "accounts.workload"
+msgid "Məs.: fənni Marketinq kafedrası tədris edir"
+msgstr "Z. B.: Das Fach unterrichtet der Lehrstuhl Marketing"
+
+msgctxt "accounts.workload"
+msgid "Sətir müəllim bölgüsü və saatları ilə köçürülür. Jurnal və qiymətlər saxlanılır. Bu sətirdə saxlanmamış dəyişiklik varsa, əvvəlcə yadda saxlayın."
+msgstr "Die Zeile wird mit Lehrkraftzuteilung und Stunden verschoben. Journal und Noten bleiben erhalten. Hat diese Zeile ungespeicherte Änderungen, speichern Sie sie zuerst."

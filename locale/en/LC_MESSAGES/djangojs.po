@@ -4145,3 +4145,43 @@ msgstr "Plan row already exists"
 
 msgid "Yenə də əlavə et"
 msgstr "Add anyway"
+
+#, javascript-format
+msgid "%(shown)s / %(total)s sətir göstərilir — köçürmək istədiyinizi seçin."
+msgstr "Showing %(shown)s / %(total)s rows — choose the one to move."
+
+msgid "Adsız fənn"
+msgstr "Untitled subject"
+
+msgid "Bu kafedranın bölgüsündə köçürülə bilən sətir yoxdur."
+msgstr "This department's workload has no rows that can be moved."
+
+msgid "Bu kafedranın məktəbindəki ixtisaslar üçün aktiv tədris planı tapılmadı. Fənni aşağıdakı «Fənn (kataloq)» sahəsindən seçin."
+msgstr "No active curriculum was found for the specialties of this department's school. Choose the subject in the «Subject (catalogue)» field below."
+
+msgid "Bu köhnə bölgülər silinəcək (qrupsuz bölgünün yerinə yuxarıdakı bölmə bölgüləri yazılır):"
+msgstr "These old assignments will be removed (the section assignments above replace the group-less ones):"
+
+msgid "Fənni seçin və ya adını yazın."
+msgstr "Choose the subject or type its name."
+
+msgid "Fənnin kreditini yazın — kreditsiz plan sətri saxlanmır."
+msgstr "Enter the subject's credits — a plan row without credits is not saved."
+
+msgid "Fənnin rəsmi saatını yazın (5-ci bölmə) — ən azı bir növ."
+msgstr "Enter the subject's official hours (section 5) — at least one type."
+
+msgid "Kartdakı qrupsuz bölgüdən götürülüb — yoxlayın"
+msgstr "Taken from the card's group-less assignment — please check"
+
+msgid "Seçilmiş sətir:"
+msgstr "Selected row:"
+
+msgid "Tədris planı yüklənir…"
+msgstr "Loading the curriculum…"
+
+msgid "təklif"
+msgstr "suggested"
+
+msgid "«%s» üzrə sətir tapılmadı. Fənnin adını və ya qrup nömrəsini başqa cür yazın."
+msgstr "No rows found for «%s». Try a different subject name or group number."

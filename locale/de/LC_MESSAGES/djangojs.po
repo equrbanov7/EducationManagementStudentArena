@@ -4212,3 +4212,43 @@ msgstr "Planzeile existiert bereits"
 
 msgid "Yenə də əlavə et"
 msgstr "Trotzdem hinzufügen"
+
+#, javascript-format
+msgid "%(shown)s / %(total)s sətir göstərilir — köçürmək istədiyinizi seçin."
+msgstr "%(shown)s / %(total)s Zeilen angezeigt — wählen Sie die zu verschiebende."
+
+msgid "Adsız fənn"
+msgstr "Unbenanntes Fach"
+
+msgid "Bu kafedranın bölgüsündə köçürülə bilən sətir yoxdur."
+msgstr "Die Lehrverteilung dieses Lehrstuhls hat keine verschiebbaren Zeilen."
+
+msgid "Bu kafedranın məktəbindəki ixtisaslar üçün aktiv tədris planı tapılmadı. Fənni aşağıdakı «Fənn (kataloq)» sahəsindən seçin."
+msgstr "Für die Fachrichtungen der Schule dieses Lehrstuhls wurde kein aktiver Lehrplan gefunden. Wählen Sie das Fach unten im Feld «Fach (Katalog)»."
+
+msgid "Bu köhnə bölgülər silinəcək (qrupsuz bölgünün yerinə yuxarıdakı bölmə bölgüləri yazılır):"
+msgstr "Diese alten Zuteilungen werden entfernt (gruppenlose Zuteilungen werden durch die obigen Abschnittszuteilungen ersetzt):"
+
+msgid "Fənni seçin və ya adını yazın."
+msgstr "Wählen Sie das Fach oder geben Sie seinen Namen ein."
+
+msgid "Fənnin kreditini yazın — kreditsiz plan sətri saxlanmır."
+msgstr "Geben Sie die Credits des Fachs ein — eine Planzeile ohne Credits wird nicht gespeichert."
+
+msgid "Fənnin rəsmi saatını yazın (5-ci bölmə) — ən azı bir növ."
+msgstr "Geben Sie die offiziellen Stunden des Fachs ein (Abschnitt 5) — mindestens eine Art."
+
+msgid "Kartdakı qrupsuz bölgüdən götürülüb — yoxlayın"
+msgstr "Aus der gruppenlosen Zuteilung der Karte übernommen — bitte prüfen"
+
+msgid "Seçilmiş sətir:"
+msgstr "Ausgewählte Zeile:"
+
+msgid "Tədris planı yüklənir…"
+msgstr "Lehrplan wird geladen…"
+
+msgid "təklif"
+msgstr "Vorschlag"
+
+msgid "«%s» üzrə sətir tapılmadı. Fənnin adını və ya qrup nömrəsini başqa cür yazın."
+msgstr "Keine Zeilen für «%s» gefunden. Versuchen Sie einen anderen Fachnamen oder eine andere Gruppennummer."

@@ -52,7 +52,8 @@
         if (!text(form, "subject_id") && !text(form, "subject_text")) {
             out.push({ field: form.elements.subject_id, message: gettext("Fənni seçin və ya adını yazın.") });
         }
-        if (teaching && num(form, "credits_value") <= 0 && !/\d/.test(text(form, "credits"))) {
+        var planCredit = parseInt((text(form, "credits").match(/\d+/) || ["0"])[0], 10); // server: ilk ədəd > 0
+        if (teaching && num(form, "credits_value") <= 0 && !(planCredit > 0)) {
             out.push({ field: form.elements.credits_value, also: form.elements.credits,
                 message: gettext("Fənnin kreditini yazın — kreditsiz plan sətri saxlanmır.") });
         }

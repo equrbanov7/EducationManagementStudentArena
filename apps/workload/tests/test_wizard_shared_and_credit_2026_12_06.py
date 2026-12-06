@@ -76,10 +76,13 @@ class RowCreditTests(SimpleTestCase):
         self.assertEqual(data["credits"], "5")
 
     def test_other_row_kinds_and_untouched_payloads_pass(self):
-        self.assertEqual(prepare_credit({"credits_value": "0", "row_kind": "practice"}), {
-            "credits_value": "0",
-            "row_kind": "practice",
-        })
+        self.assertEqual(
+            prepare_credit({"credits_value": "0", "row_kind": "practice"}),
+            {
+                "credits_value": "0",
+                "row_kind": "practice",
+            },
+        )
         self.assertEqual(prepare_credit({"lecture_total": 20}), {"lecture_total": 20})
 
 
