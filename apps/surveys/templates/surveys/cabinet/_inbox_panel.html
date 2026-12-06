@@ -58,8 +58,8 @@ yan menyu nişanı) `inbox.js` ilə səssiz yenilənir. Stil/skript xarici fayld
         {% for item in ip.pending %}
         <article class="svi-card svi-card--pending{% if item.survey.mandatory %} svi-card--mandatory{% endif %}">
             <div class="svi-card__body">
-                <h3 class="svi-card__title">{{ item.survey.title }}</h3>
-                {% if item.survey.description %}<p class="svi-card__text">{{ item.survey.description|truncatechars:220 }}</p>{% endif %}
+                <h3 class="svi-card__title">{{ item.survey.display_title }}</h3>
+                {% if item.survey.display_description %}<p class="svi-card__text">{{ item.survey.display_description|truncatechars:220 }}</p>{% endif %}
                 <p class="svi-card__meta">
                     {% if item.survey.anonymous %}<span class="svc-chip svc-chip--muted"><i class="fas fa-user-secret" aria-hidden="true"></i> {% trans "Anonim" context "surveys.inbox" %}</span>{% else %}<span class="svc-chip svc-chip--muted"><i class="fas fa-id-card" aria-hidden="true"></i> {% trans "Adla" context "surveys.inbox" %}</span>{% endif %}
                     {% if item.survey.mandatory %}<span class="svc-chip svc-chip--warn">{% trans "Məcburi" context "surveys.inbox" %}</span>{% else %}<span class="svc-chip svc-chip--muted">{% trans "Könüllü" context "surveys.inbox" %}</span>{% endif %}
@@ -97,7 +97,7 @@ yan menyu nişanı) `inbox.js` ilə səssiz yenilənir. Stil/skript xarici fayld
             <li class="svi-row"><i class="fas fa-circle-check svi-row__icon" aria-hidden="true"></i> <span class="svi-row__title">{% trans "Müəllimlərin anonim qiymətləndirilməsi" context "surveys.inbox" %}</span></li>
             {% endif %}
             {% for item in ip.completed %}
-            <li class="svi-row"><i class="fas fa-circle-check svi-row__icon" aria-hidden="true"></i> <span class="svi-row__title">{{ item.survey.title }}</span> <span class="svi-row__meta">{{ item.completed_on|date:"d.m.Y" }}</span></li>
+            <li class="svi-row"><i class="fas fa-circle-check svi-row__icon" aria-hidden="true"></i> <span class="svi-row__title">{{ item.survey.display_title }}</span> <span class="svi-row__meta">{{ item.completed_on|date:"d.m.Y" }}</span></li>
             {% endfor %}
         </ul>
     </section>
@@ -108,7 +108,7 @@ yan menyu nişanı) `inbox.js` ilə səssiz yenilənir. Stil/skript xarici fayld
         <h2 id="svi-closed-title" class="svi-group__title">{% trans "Bağlı" context "surveys.inbox" %}</h2>
         <ul class="svi-list">
             {% for item in ip.closed %}
-            <li class="svi-row svi-row--closed"><i class="fas fa-lock svi-row__icon" aria-hidden="true"></i> <span class="svi-row__title">{{ item.survey.title }}</span> <span class="svi-row__meta">{% trans "doldurulmayıb" context "surveys.inbox" %}{% if item.survey.closes_on %} · {{ item.survey.closes_on|date:"d.m.Y" }}{% endif %}</span></li>
+            <li class="svi-row svi-row--closed"><i class="fas fa-lock svi-row__icon" aria-hidden="true"></i> <span class="svi-row__title">{{ item.survey.display_title }}</span> <span class="svi-row__meta">{% trans "doldurulmayıb" context "surveys.inbox" %}{% if item.survey.closes_on %} · {{ item.survey.closes_on|date:"d.m.Y" }}{% endif %}</span></li>
             {% endfor %}
         </ul>
     </section>

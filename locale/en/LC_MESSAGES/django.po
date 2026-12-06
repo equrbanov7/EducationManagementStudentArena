@@ -129404,3 +129404,40 @@ msgid ""
 msgstr ""
 "WCU E-University · %(when)s · %(state)s · exact counts, no identities; "
 "anonymity threshold k = %(k)s (cells with fewer than k answers are hidden)"
+
+msgctxt "surveys.builder"
+msgid "Sorğunun dilləri"
+msgstr "Survey languages"
+
+msgctxt "surveys.builder"
+msgid "Azərbaycan dili əsasdır. Əlavə dil seçsəniz, sualların tərcüməsini «Suallar» tab-ında hər sualın redaktə formasında yazırsınız. Respondentin səhifə dili sorğunun dillərindəndirsə suallar o dildə, deyilsə və ya tərcümə boşdursa Azərbaycan dilində göstərilir. Nəticələr həmişə Azərbaycan dilindədir."
+msgstr "Azerbaijani is the main language. If you add a language, write the question translations in each question's edit form on the «Questions» tab. If the respondent's page language is one of the survey's languages, the questions are shown in it; otherwise, or if a translation is empty, they are shown in Azerbaijani. Results are always in Azerbaijani."
+
+msgctxt "surveys.builder"
+msgid "Tərcümələr"
+msgstr "Translations"
+
+msgctxt "surveys.builder"
+msgid "boş sahə Azərbaycan dilindəki mətnlə göstərilir."
+msgstr "an empty field is shown with the Azerbaijani text."
+
+msgctxt "surveys.builder"
+msgid "Variantların tərcüməsi — Azərbaycan dilindəki sıra ilə, hər sətirdə bir"
+msgstr "Option translations — in the Azerbaijani order, one per line"
+
+msgctxt "surveys.builder"
+msgid "Meyarların tərcüməsi — Azərbaycan dilindəki sıra ilə, hər sətirdə bir"
+msgstr "Criteria translations — in the Azerbaijani order, one per line"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "«%(field)s» tərcüməsində sətir sayı az mətndəkindən (%(n)s) çox ola bilməz."
+msgstr "The «%(field)s» translation cannot have more lines than the Azerbaijani text (%(n)s)."
+
+msgctxt "surveys.builder"
+msgid "Variantlar"
+msgstr "Options"
+
+msgctxt "surveys.builder"
+msgid "Meyarlar"
+msgstr "Criteria"

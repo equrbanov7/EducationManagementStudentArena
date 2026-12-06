@@ -116,6 +116,10 @@ def create(request):
 def settings_values(post, survey, *, identity_owner=False, viewers_editor=False) -> dict:
     """Formadan DƏYİŞƏ BİLƏN sahələr (dondurulmuş sahələr formada söndürülüb, burada oxunmur)."""
     values = {"title": post.get("title", survey.title), "description": post.get("description", "")}
+    if post.get("languages_form") == "1":
+        # Sahib 2026-12-07: sorğunun dilləri + ad/təsvir tərcüməsi; işarəsiz köhnə forma dilləri SİLMİR.
+        values["languages"] = post.getlist("languages")
+        values["translations"] = post
     if survey.is_teacher_evaluation:
         return values
     if viewers_editor and post.get("viewers_form") == "1":
