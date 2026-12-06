@@ -132,7 +132,7 @@
                 var options = "";
                 for (var i = 0; i < count; i += 1) {
                     options += '<option value="' + i + '"' + (unit.stream === i ? " selected" : "") + ">" +
-                        esc(fmt(gettext("Axın %(n)s"), { n: i + 1 })) + "</option>";
+                        esc(fmt(gettext("Patok %(n)s"), { n: i + 1 })) + "</option>";
                 }
                 return (
                     '<div class="wl-su" data-row-id="' + esc(unit.row_id) + '">' +
@@ -173,14 +173,14 @@
                 var plans = {};
                 stream.units.forEach(function (u) { plans[u.plan] = true; });
                 var mismatch = Object.keys(plans).length > 1
-                    ? '<p class="wl-sp__warn" role="note">' + esc(fmt(gettext("Mühazirə saatları fərqlidir: %(list)s — bir axında eyni olmalıdır. Əvvəlcə sətirləri «Redaktə» ilə düzəldin."), {
+                    ? '<p class="wl-sp__warn" role="note">' + esc(fmt(gettext("Mühazirə saatları fərqlidir: %(list)s — bir patokda eyni olmalıdır. Əvvəlcə sətirləri «Redaktə» ilə düzəldin."), {
                         list: stream.units.map(function (u) { return u.label + " " + hours(u.plan); }).join(", "),
                     })) + "</p>"
                     : "";
                 // Nəticədə axınlar ardıcıl nömrələnir (seçicidəki «Axın N» boşluq buraxa bilər — birləşəndə).
                 return (
                     '<div class="wl-sp" data-stream="' + stream.index + '">' +
-                    '<div class="wl-sp__head"><span class="wl-sp__title">' + esc(fmt(gettext("Axın %(n)s"), { n: n + 1 })) + "</span>" +
+                    '<div class="wl-sp__head"><span class="wl-sp__title">' + esc(fmt(gettext("Patok %(n)s"), { n: n + 1 })) + "</span>" +
                     '<span class="wl-sp__groups">' + stream.units.map(function (u) { return esc(u.label); }).join(" · ") + "</span>" +
                     '<span class="wl-sp__mode">' + esc(stream.units.length > 1 || stream.units[0].multi
                         ? gettext("birlikdə dinləyir") : gettext("tək qrup")) + "</span>" +
@@ -208,8 +208,8 @@
         });
         node.hidden = !streams.length;
         node.textContent = load < separate
-            ? fmt(gettext("Yekun: %(n)s axın · müəllimlərin yükünə cəmi %(load)s (axınlar birləşdirilməsəydi %(separate)s olardı)."), { n: streams.length, load: hours(load), separate: hours(separate) })
-            : fmt(gettext("Yekun: %(n)s axın · müəllimlərin yükünə cəmi %(load)s."), { n: streams.length, load: hours(load) });
+            ? fmt(gettext("Yekun: %(n)s patok · müəllimlərin yükünə cəmi %(load)s (patoklar birləşdirilməsəydi %(separate)s olardı)."), { n: streams.length, load: hours(load), separate: hours(separate) })
+            : fmt(gettext("Yekun: %(n)s patok · müəllimlərin yükünə cəmi %(load)s."), { n: streams.length, load: hours(load) });
     }
 
     /** Sürətli düymələr: «Hamısı bir axında» / «Hər qrup ayrıca». */

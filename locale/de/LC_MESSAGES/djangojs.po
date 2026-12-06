@@ -352,8 +352,7 @@ msgstr ""
 
 #: apps/accounts/static/accounts/js/permission_editor/labels.js:269
 msgid "Aktiv: icazə açıqdır, funksiya işləyir."
-msgstr ""
-"Aktiv: Die Berechtigung ist eingeschaltet, die Funktion ist verfügbar."
+msgstr "Aktiv: Die Berechtigung ist eingeschaltet, die Funktion ist verfügbar."
 
 #: apps/accounts/static/accounts/js/permission_editor/labels.js:270
 msgid "Deaktiv: icazə bağlıdır, funksiya məhduddur."
@@ -525,7 +524,8 @@ msgstr "Die Prüfung konnte nicht gestartet werden."
 
 #: apps/accounts/static/accounts/js/profile/create_exam_modal.js:7
 msgid "<div class=\"create-exam-modal-loading\">Form yüklənir...</div>"
-msgstr "<div class=\"create-exam-modal-loading\">Formular wird geladen...</div>"
+msgstr ""
+"<div class=\"create-exam-modal-loading\">Formular wird geladen...</div>"
 
 #: apps/accounts/static/accounts/js/profile/create_exam_modal.js:234
 #: apps/exams/static/exams/js/aiQuestionBank.js:37
@@ -534,24 +534,24 @@ msgstr "Wird erstellt..."
 
 #: apps/accounts/static/accounts/js/profile/create_exam_modal.js:281
 msgid ""
-"<div class=\"create-exam-modal-error\">Form yenilənmədi. Yenidən cəhd "
-"edin.</div>"
+"<div class=\"create-exam-modal-error\">Form yenilənmədi. Yenidən cəhd edin.</"
+"div>"
 msgstr ""
 "<div class=\"create-exam-modal-error\">Das Formular wurde nicht "
 "aktualisiert. Bitte versuchen Sie es erneut.</div>"
 
 #: apps/accounts/static/accounts/js/profile/create_exam_modal.js:285
 msgid ""
-"<div class=\"create-exam-modal-error\">Xəta baş verdi. Yenidən cəhd "
-"edin.</div>"
+"<div class=\"create-exam-modal-error\">Xəta baş verdi. Yenidən cəhd edin.</"
+"div>"
 msgstr ""
 "<div class=\"create-exam-modal-error\">Ein Fehler ist aufgetreten. Bitte "
 "versuchen Sie es erneut.</div>"
 
 #: apps/accounts/static/accounts/js/profile/create_exam_modal.js:344
 msgid ""
-"<div class=\"create-exam-modal-error\">Form yüklənmədi. Yenidən cəhd "
-"edin.</div>"
+"<div class=\"create-exam-modal-error\">Form yüklənmədi. Yenidən cəhd edin.</"
+"div>"
 msgstr ""
 "<div class=\"create-exam-modal-error\">Das Formular konnte nicht geladen "
 "werden. Bitte versuchen Sie es erneut.</div>"
@@ -747,15 +747,16 @@ msgstr "<span class=\"stats-ai-meta__pill\">AI-Antwort wird vorbereitet</span>"
 
 #: apps/accounts/static/accounts/js/statistics/ai_summary.js:49
 msgid "<span class=\"stats-ai-meta__pill\">Filtr üzrə AI xülasə</span>"
-msgstr "<span class=\"stats-ai-meta__pill\">AI-Zusammenfassung nach Filter</span>"
+msgstr ""
+"<span class=\"stats-ai-meta__pill\">AI-Zusammenfassung nach Filter</span>"
 
 #: apps/accounts/static/accounts/js/statistics/ai_summary.js:58
 msgid ""
 "<span class=\"stats-ai-meta__pill stats-ai-meta__pill--success\">Keşdən "
 "cavab</span>"
 msgstr ""
-"<span class=\"stats-ai-meta__pill stats-ai-meta__pill--success\">Antwort aus"
-" dem Cache</span>"
+"<span class=\"stats-ai-meta__pill stats-ai-meta__pill--success\">Antwort aus "
+"dem Cache</span>"
 
 #: apps/accounts/static/accounts/js/statistics/ai_summary.js:68
 msgid ""
@@ -767,11 +768,11 @@ msgstr ""
 
 #: apps/accounts/static/accounts/js/statistics/ai_summary.js:78
 msgid ""
-"<span class=\"stats-ai-meta__pill stats-ai-meta__pill--danger\">AI "
-"xətası</span>"
+"<span class=\"stats-ai-meta__pill stats-ai-meta__pill--danger\">AI xətası</"
+"span>"
 msgstr ""
-"<span class=\"stats-ai-meta__pill stats-ai-meta__pill--danger\">AI-"
-"Fehler</span>"
+"<span class=\"stats-ai-meta__pill stats-ai-meta__pill--danger\">AI-Fehler</"
+"span>"
 
 #: apps/accounts/static/accounts/js/statistics/charts.js:221
 msgid "Keçid"
@@ -869,8 +870,7 @@ msgstr "Systemfehler"
 
 #: apps/blog/static/js/user_profile/context.js:23
 msgid "Yalnız JPG, JPEG, JFIF, PNG, GIF və WEBP formatları dəstəklənir."
-msgstr ""
-"Nur die Formate JPG, JPEG, JFIF, PNG, GIF und WEBP werden unterstützt."
+msgstr "Nur die Formate JPG, JPEG, JFIF, PNG, GIF und WEBP werden unterstützt."
 
 #: apps/blog/static/js/user_profile/context.js:27
 msgid "Şəkil ölçüsü maksimum 25 MB ola bilər."
@@ -983,8 +983,7 @@ msgstr "Welchen Kurs möchten Sie aufbauen?"
 
 #: apps/courses/static/courses/js/course_ai_drawer.js:53
 msgid "Məs: “Veb texnologiyaları, 2-ci kurs, 14 həftə. Praktiki yönümlü.”"
-msgstr ""
-"Z. B.: „Webtechnologien, 2. Studienjahr, 14 Wochen. Praxisorientiert.“"
+msgstr "Z. B.: „Webtechnologien, 2. Studienjahr, 14 Wochen. Praxisorientiert.“"
 
 #: apps/courses/static/courses/js/course_ai_drawer.js:53
 msgid "Örn: “Web teknolojileri, 2. sınıf, 14 hafta”"
@@ -1008,8 +1007,7 @@ msgstr ""
 
 #: apps/courses/static/courses/js/course_ai_drawer.js:55
 msgid ""
-"AI konulardan gruplara kadar her şeyi önerir. Hiçbir şey otomatik "
-"uygulanmaz."
+"AI konulardan gruplara kadar her şeyi önerir. Hiçbir şey otomatik uygulanmaz."
 msgstr ""
 "Die AI schlägt alles vor – von den Themen bis zu den Gruppen. Nichts wird "
 "automatisch übernommen."
@@ -1107,8 +1105,8 @@ msgstr ""
 #: apps/courses/static/courses/js/course_ai_drawer.js:68
 msgid "AI önerilerini seçtiniz. Şimdi “Ekle” ile kursa ekleyin."
 msgstr ""
-"Sie haben die AI-Vorschläge ausgewählt. Fügen Sie sie jetzt mit „Hinzufügen“"
-" dem Kurs hinzu."
+"Sie haben die AI-Vorschläge ausgewählt. Fügen Sie sie jetzt mit „Hinzufügen“ "
+"dem Kurs hinzu."
 
 #: apps/courses/static/courses/js/course_ai_drawer.js:69
 msgid "bölmə"
@@ -1466,19 +1464,19 @@ msgstr ""
 
 #: apps/exams/static/exams/js/examBankPicker.js:82
 msgid ""
-"<div class=\"bankpicker-empty\"><i class=\"fas fa-triangle-"
-"exclamation\"></i><p>Yüklənmə xətası. Yenidən cəhd edin.</p></div>"
+"<div class=\"bankpicker-empty\"><i class=\"fas fa-triangle-exclamation\"></"
+"i><p>Yüklənmə xətası. Yenidən cəhd edin.</p></div>"
 msgstr ""
-"<div class=\"bankpicker-empty\"><i class=\"fas fa-triangle-"
-"exclamation\"></i><p>Ladefehler. Bitte versuchen Sie es erneut.</p></div>"
+"<div class=\"bankpicker-empty\"><i class=\"fas fa-triangle-exclamation\"></"
+"i><p>Ladefehler. Bitte versuchen Sie es erneut.</p></div>"
 
 #: apps/exams/static/exams/js/examBankPicker.js:111
 msgid ""
-"<div class=\"bankpicker-empty\"><i class=\"fas fa-triangle-"
-"exclamation\"></i><p>Yüklənmə xətası.</p></div>"
+"<div class=\"bankpicker-empty\"><i class=\"fas fa-triangle-exclamation\"></"
+"i><p>Yüklənmə xətası.</p></div>"
 msgstr ""
-"<div class=\"bankpicker-empty\"><i class=\"fas fa-triangle-"
-"exclamation\"></i><p>Ladefehler.</p></div>"
+"<div class=\"bankpicker-empty\"><i class=\"fas fa-triangle-exclamation\"></"
+"i><p>Ladefehler.</p></div>"
 
 #: apps/exams/static/exams/js/examBankPicker.js:177
 msgid " seçilib"
@@ -1515,8 +1513,8 @@ msgid ""
 "Tələbənin imtahanını birdəfəlik dayandırmaq istəyirsiniz? İmtahan dərhal "
 "təslim ediləcək və geri qaytarıla bilməyəcək."
 msgstr ""
-"Möchten Sie die Prüfung des Studierenden endgültig beenden? Die Prüfung wird"
-" sofort abgegeben und kann nicht wiederhergestellt werden."
+"Möchten Sie die Prüfung des Studierenden endgültig beenden? Die Prüfung wird "
+"sofort abgegeben und kann nicht wiederhergestellt werden."
 
 #: apps/exams/static/exams/js/exam_live_monitor/actions.js:73
 #: apps/exams/static/exams/js/exam_live_monitor/actions.js:128
@@ -1771,11 +1769,11 @@ msgstr "Fragen beantwortet"
 
 #: apps/exams/static/exams/js/exam_live_monitor/snapshot_modal.js:229
 msgid ""
-"<div class=\"modal-loading\"><i class=\"fas fa-circle-notch fa-"
-"spin\"></i><p>Yüklənir…</p></div>"
+"<div class=\"modal-loading\"><i class=\"fas fa-circle-notch fa-spin\"></"
+"i><p>Yüklənir…</p></div>"
 msgstr ""
-"<div class=\"modal-loading\"><i class=\"fas fa-circle-notch fa-"
-"spin\"></i><p>Wird geladen…</p></div>"
+"<div class=\"modal-loading\"><i class=\"fas fa-circle-notch fa-spin\"></"
+"i><p>Wird geladen…</p></div>"
 
 #: apps/exams/static/exams/js/exam_live_monitor/snapshot_modal.js:235
 msgid "<div class=\"modal-loading\">Məlumat yüklənmədi.</div>"
@@ -1926,8 +1924,7 @@ msgstr "."
 #: apps/exams/static/exams/js/question_form.js:114
 msgid "Cavab rejimini tək seçimdən çoxlu seçimə dəyişmək lazımdır."
 msgstr ""
-"Der Antwortmodus muss von Einfachauswahl auf Mehrfachauswahl geändert "
-"werden."
+"Der Antwortmodus muss von Einfachauswahl auf Mehrfachauswahl geändert werden."
 
 #: apps/exams/static/exams/js/teacher_questions_bank.js:38
 msgid "İmtina"
@@ -1955,8 +1952,7 @@ msgstr "Ja, aktivieren"
 
 #: apps/exams/static/exams/js/teacher_questions_bank.js:45
 msgid "Seçilmiş {count} sual həmişəlik silinəcək. Davam edək?"
-msgstr ""
-"Die {count} ausgewählten Fragen werden endgültig gelöscht. Fortfahren?"
+msgstr "Die {count} ausgewählten Fragen werden endgültig gelöscht. Fortfahren?"
 
 #: apps/exams/static/exams/js/teacher_questions_bank.js:46
 msgid "Seçilmiş {count} sual deaktiv ediləcək. Davam edək?"
@@ -2021,8 +2017,8 @@ msgstr "Frage hinzufügen"
 
 #: apps/exams/static/exams/js/testQuestionBank.js:371
 msgid ""
-"Bu fayl növü təhlükəsizlik səbəbi ilə qəbul edilmir. Yalnız .pdf / .txt / "
-".png / .jpg yükləyin."
+"Bu fayl növü təhlükəsizlik səbəbi ilə qəbul edilmir. Yalnız .pdf / .txt / ."
+"png / .jpg yükləyin."
 msgstr ""
 "Dieser Dateityp wird aus Sicherheitsgründen nicht akzeptiert. Bitte laden "
 "Sie nur .pdf / .txt / .png / .jpg hoch."
@@ -2070,8 +2066,7 @@ msgstr "Warten auf Teilnehmer"
 
 #: apps/live_exam/static/js/host_lobby/utils.js:206
 msgid "Müəllim Başla düyməsini sıxan kimi ilk sual yayımlanacaq."
-msgstr ""
-"Die erste Frage wird angezeigt, sobald die Lehrkraft auf Start drückt."
+msgstr "Die erste Frage wird angezeigt, sobald die Lehrkraft auf Start drückt."
 
 #: apps/live_exam/static/js/host_lobby/utils.js:207
 msgid "{count} iştirakçı qoşulub"
@@ -2137,8 +2132,7 @@ msgstr "Teilnehmer werden hier angezeigt."
 #: apps/live_exam/static/js/host_lobby/utils.js:257
 msgid "Öğretmen yeniden açana kadar yeni katılımcı giremez."
 msgstr ""
-"Bis die Lehrkraft ihn wieder öffnet, können keine neuen Teilnehmer "
-"beitreten."
+"Bis die Lehrkraft ihn wieder öffnet, können keine neuen Teilnehmer beitreten."
 
 #: apps/live_exam/static/js/host_lobby/utils.js:258
 msgid "Katılımcıyı çıkar"
@@ -2219,8 +2213,7 @@ msgid "İmtahan başlayır — yönləndirilirsiniz…"
 msgstr "Die Prüfung beginnt — Sie werden weitergeleitet…"
 
 msgid "Oturum bitdi. Nəzarətçiyə müraciət edin."
-msgstr ""
-"Die Sitzung ist beendet. Bitte wenden Sie sich an die Aufsichtsperson."
+msgstr "Die Sitzung ist beendet. Bitte wenden Sie sich an die Aufsichtsperson."
 
 msgid "İmtahandan çıxarıldınız. Nəzarətçiyə müraciət edin."
 msgstr ""
@@ -2811,8 +2804,8 @@ msgstr "letzte erfolgreiche Aktualisierung: %(time)s"
 
 msgid "Monitorinq asılılığı bərpa olunana qədər məlumat yoxdur."
 msgstr ""
-"Bis die Abhängigkeit der Überwachung wiederhergestellt ist, sind keine Daten"
-" verfügbar."
+"Bis die Abhängigkeit der Überwachung wiederhergestellt ist, sind keine Daten "
+"verfügbar."
 
 msgid "Yeniləndi: %(time)s"
 msgstr "Aktualisiert: %(time)s"
@@ -2877,8 +2870,8 @@ msgstr "Korrektur löschen"
 
 msgid "Bu düzəlişi geri almaq istəyirsiniz? Xana əvvəlki dəyərinə qayıdacaq."
 msgstr ""
-"Möchten Sie diese Korrektur rückgängig machen? Die Zelle erhält wieder ihren"
-" vorherigen Wert."
+"Möchten Sie diese Korrektur rückgängig machen? Die Zelle erhält wieder ihren "
+"vorherigen Wert."
 
 msgid "Sınaq rejimi — imtahan dayandırılmadı"
 msgstr "Probemodus — die Prüfung wurde nicht beendet"
@@ -3041,8 +3034,8 @@ msgid "hesablanır…"
 msgstr "wird berechnet…"
 
 msgid ""
-"{q}-ci sualda izahı ən azı {min} simvol yazmalısınız, ya da “Apellyasiya et”"
-" düyməsini söndürməlisiniz."
+"{q}-ci sualda izahı ən azı {min} simvol yazmalısınız, ya da “Apellyasiya et” "
+"düyməsini söndürməlisiniz."
 msgstr ""
 "Bei Frage {q} müssen Sie eine Erläuterung mit mindestens {min} Zeichen "
 "schreiben oder den Schalter „Einspruch“ ausschalten."
@@ -3051,9 +3044,8 @@ msgid ""
 "{q}-ci sualda səbəb tipini seçib izahı ən azı {min} simvol yazmalısınız, ya "
 "da “Apellyasiya et” düyməsini söndürməlisiniz."
 msgstr ""
-"Bei Frage {q} müssen Sie die Art des Grundes wählen und eine Erläuterung mit"
-" mindestens {min} Zeichen schreiben oder den Schalter „Einspruch“ "
-"ausschalten."
+"Bei Frage {q} müssen Sie die Art des Grundes wählen und eine Erläuterung mit "
+"mindestens {min} Zeichen schreiben oder den Schalter „Einspruch“ ausschalten."
 
 msgid ""
 "{q}-ci sualda səbəb tipini seçməlisiniz, ya da “Apellyasiya et” düyməsini "
@@ -3152,11 +3144,11 @@ msgid "Aç"
 msgstr "Öffnen"
 
 msgid ""
-"Bu fayl növü təhlükəsizlik səbəbi ilə qəbul edilmir. Yalnız .pdf / .docx / "
-".txt / .png / .jpg yükləyin."
+"Bu fayl növü təhlükəsizlik səbəbi ilə qəbul edilmir. Yalnız .pdf / .docx / ."
+"txt / .png / .jpg yükləyin."
 msgstr ""
-"Dieser Dateityp wird aus Sicherheitsgründen nicht akzeptiert. Laden Sie nur "
-".pdf / .docx / .txt / .png / .jpg hoch."
+"Dieser Dateityp wird aus Sicherheitsgründen nicht akzeptiert. Laden Sie nur ."
+"pdf / .docx / .txt / .png / .jpg hoch."
 
 msgid "Bitmə vaxtı başlama vaxtından sonra olmalıdır."
 msgstr "Die Endzeit muss nach der Startzeit liegen."
@@ -3325,15 +3317,15 @@ msgid "Aparıcı seçilməyib — mühazirə yükə düşmür"
 msgstr "Keine führende Zeile gewählt — Vorlesung zählt nicht zur Belastung"
 
 #, javascript-format
-msgid "Axın %(n)s"
+msgid "Patok %(n)s"
 msgstr "Strom %(n)s"
 
 msgid "Axınları dəyiş"
 msgstr "Ströme ändern"
 
 msgid ""
-"Bir sətrin qrupları birlikdə hərəkət edir — ayırmaq üçün sətri «Redaktə» ilə"
-" bölün."
+"Bir sətrin qrupları birlikdə hərəkət edir — ayırmaq üçün sətri «Redaktə» ilə "
+"bölün."
 msgstr ""
 "Die Gruppen einer Zeile bewegen sich gemeinsam — zum Trennen die Zeile über "
 "„Bearbeiten“ aufteilen."
@@ -3450,7 +3442,7 @@ msgstr ""
 "Zuteilung wird wie oben beschrieben gekürzt."
 
 msgid ""
-"Mühazirə saatları fərqlidir: %(list)s — bir axında eyni olmalıdır. Əvvəlcə "
+"Mühazirə saatları fərqlidir: %(list)s — bir patokda eyni olmalıdır. Əvvəlcə "
 "sətirləri «Redaktə» ilə düzəldin."
 msgstr ""
 "Die Vorlesungsstunden unterscheiden sich: %(list)s — innerhalb eines Stroms "
@@ -3483,8 +3475,8 @@ msgid "«Vakant» saxlanıldı: %(hours)s saat (%(rows)s sətir)."
 msgstr "„Unbesetzt“ belassen: %(hours)s Std. (%(rows)s Zeilen)."
 
 msgid ""
-"Eyni fənnin digər qruplarında saat fərqlidir. Səhvdirsə «Tapşırıq sətirləri»"
-" → «Redaktə» ilə düzəldin."
+"Eyni fənnin digər qruplarında saat fərqlidir. Səhvdirsə «Tapşırıq sətirləri» "
+"→ «Redaktə» ilə düzəldin."
 msgstr ""
 "Die Stunden weichen von den anderen Gruppen desselben Fachs ab. Falls das "
 "ein Fehler ist, korrigieren Sie ihn über „Auftragszeilen“ → „Bearbeiten“."
@@ -3494,20 +3486,20 @@ msgid "digər qruplarda %(hours)s — saatı yoxlayın"
 msgstr "andere Gruppen haben %(hours)s — Stunden prüfen"
 
 msgid ""
-"Bu sətrin qrupları mühazirəni bir neçə axında keçir, amma sətir qruplara "
+"Bu sətrin qrupları mühazirəni bir neçə patokda keçir, amma sətir qruplara "
 "ayrılmayıb."
 msgstr ""
 "Die Gruppen dieser Zeile hören die Vorlesung in mehreren Strömen, die Zeile "
 "ist aber nicht nach Gruppen aufgeteilt."
 
 #, javascript-format
-msgid "%(n)s axın bir sətirdə"
+msgid "%(n)s patok bir sətirdə"
 msgstr "%(n)s Ströme in einer Zeile"
 
-msgid "Axının mühazirəçisi başqa kartdadır"
+msgid "Patokun mühazirəçisi başqa kartdadır"
 msgstr "Der Dozent des Stroms steht auf einer anderen Karte"
 
-msgid "Axına bağlanmayıb — mühazirə heç kimin yükünə düşmür"
+msgid "Patoka bağlanmayıb — mühazirə heç kimin yükünə düşmür"
 msgstr "Keinem Strom zugeordnet — die Vorlesung zählt zu niemandes Lehrlast"
 
 msgid ""
@@ -3545,11 +3537,11 @@ msgid "Mühazirəçi seç"
 msgstr "Dozenten wählen"
 
 msgid ""
-"Axın (patok) — mühazirəni birlikdə dinləyən qruplar. Bir axının saatı "
-"müəllimin yükünə 1 dəfə yazılır, jurnal isə hər qrupda açılır."
+"Patok — mühazirəni birlikdə dinləyən qruplar. Bir patokun saatı müəllimin "
+"yükünə 1 dəfə yazılır, jurnal isə hər qrupda açılır."
 msgstr ""
-"Strom — Gruppen, die die Vorlesung gemeinsam hören. Die Stunden eines Stroms"
-" zählen einmal zur Lehrlast, das Journal wird für jede Gruppe geöffnet."
+"Strom — Gruppen, die die Vorlesung gemeinsam hören. Die Stunden eines Stroms "
+"zählen einmal zur Lehrlast, das Journal wird für jede Gruppe geöffnet."
 
 #, javascript-format
 msgid "Bölünməyib: %(hours)s"
@@ -3558,8 +3550,8 @@ msgstr "Nicht verteilt: %(hours)s"
 msgid ""
 "Bu qruplar məşğələni birlikdə keçir — saat müəllimin yükünə 1 dəfə yazılır."
 msgstr ""
-"Diese Gruppen haben den Unterricht gemeinsam — die Stunden zählen einmal zur"
-" Lehrlast."
+"Diese Gruppen haben den Unterricht gemeinsam — die Stunden zählen einmal zur "
+"Lehrlast."
 
 msgid "Qruplar birlikdə keçir"
 msgstr "Gruppen gemeinsam"
@@ -3605,8 +3597,7 @@ msgstr "Lehrkraft und Stunden"
 
 msgid "Saat bölünüb, amma müəllim hələ təyin edilməyib (vakant)."
 msgstr ""
-"Die Stunden sind verteilt, aber noch keiner Lehrkraft zugewiesen "
-"(unbesetzt)."
+"Die Stunden sind verteilt, aber noch keiner Lehrkraft zugewiesen (unbesetzt)."
 
 #, javascript-format
 msgid "Vakant: %(hours)s"
@@ -3619,8 +3610,8 @@ msgid "Natamam"
 msgstr "Unvollständig"
 
 msgid ""
-"Bu fəndə heç bir axına bağlanmamış mühazirə sətri var — «Axınları dəyiş» ilə"
-" qrupları axına salın."
+"Bu fəndə heç bir patoka bağlanmamış mühazirə sətri var — «Patok qrupu yarat» "
+"ilə qrupları patoka salın."
 msgstr ""
 "In diesem Fach gibt es eine Vorlesungszeile ohne Strom — ordnen Sie die "
 "Gruppen mit „Ströme ändern“ einem Strom zu."
@@ -3630,14 +3621,14 @@ msgstr "hören gemeinsam"
 
 #, javascript-format
 msgid ""
-"Yekun: %(n)s axın · müəllimlərin yükünə cəmi %(load)s (axınlar "
+"Yekun: %(n)s patok · müəllimlərin yükünə cəmi %(load)s (patoklar "
 "birləşdirilməsəydi %(separate)s olardı)."
 msgstr ""
 "Ergebnis: %(n)s Ströme · insgesamt %(load)s Lehrlast (ohne Zusammenlegung "
 "wären es %(separate)s)."
 
 #, javascript-format
-msgid "Yekun: %(n)s axın · müəllimlərin yükünə cəmi %(load)s."
+msgid "Yekun: %(n)s patok · müəllimlərin yükünə cəmi %(load)s."
 msgstr "Ergebnis: %(n)s Ströme · insgesamt %(load)s Lehrlast."
 
 #, javascript-format
@@ -3650,8 +3641,8 @@ msgstr "nicht verteilt: %(hours)s"
 
 msgid ""
 "Bu saat qruplara ayrılmadan bütün sətrə yazılıb. Hər qrupa ayrıca müəllim "
-"vermək üçün buradakı müəllimi silin və yuxarıdakı qrupların altında «Müəllim"
-" əlavə et» düyməsinə basın."
+"vermək üçün buradakı müəllimi silin və yuxarıdakı qrupların altında «Müəllim "
+"əlavə et» düyməsinə basın."
 msgstr ""
 "Diese Stunden sind ohne Aufteilung nach Gruppen für die ganze Zeile "
 "eingetragen. Um jeder Gruppe eine eigene Lehrkraft zu geben, entfernen Sie "
@@ -3675,8 +3666,7 @@ msgstr "%(group)s: Mit „%(name)s“ sind Stunden verknüpft."
 
 #, python-format
 msgid "%(groups)s laboratoriyanı birlikdə keçir — bir bölmə, bir müəllim."
-msgstr ""
-"%(groups)s haben das Labor gemeinsam — ein Abschnitt, eine Lehrperson."
+msgstr "%(groups)s haben das Labor gemeinsam — ein Abschnitt, eine Lehrperson."
 
 #, python-format
 msgid "%(groups)s seminarı birlikdə keçir — bir bölmə, bir müəllim."
@@ -3774,8 +3764,8 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Axında keçir: aparıcı «%(groups)s», mühazirəçi — %(teacher)s. Dəyişmək üçün "
-"kartda «Axınları dəyiş»."
+"Patokda keçir: aparıcı «%(groups)s», mühazirəçi — %(teacher)s. Dəyişmək üçün "
+"kartda «Patok qrupu yarat»."
 msgstr ""
 "Im Strom: führend „%(groups)s“, Lehrende(r) — %(teacher)s. Ändern über "
 "„Ströme ändern“ auf der Karte."
@@ -3789,11 +3779,10 @@ msgstr "Sie dürfen die Abschnitte dieses Journals nicht ändern."
 msgid "Bu köhnə bölgülər silinəcək:"
 msgstr "Diese alten Zuteilungen werden entfernt:"
 
-msgid ""
-"Bu mərhələdə sətrin cəmi dəyişdirilmir — tədris şöbəsinə müraciət edin."
+msgid "Bu mərhələdə sətrin cəmi dəyişdirilmir — tədris şöbəsinə müraciət edin."
 msgstr ""
-"In dieser Phase wird die Zeilensumme nicht geändert — wenden Sie sich an das"
-" Studienbüro."
+"In dieser Phase wird die Zeilensumme nicht geändert — wenden Sie sich an das "
+"Studienbüro."
 
 msgid ""
 "Bu qrupun jurnalı hələ yaradılmayıb. Tələbələri bölmək üçün əvvəlcə jurnalı "
@@ -3806,8 +3795,8 @@ msgid ""
 "Bu qrupun jurnalı hələ yoxdur — tapşırıq dekanlıqda təsdiqlənəndən sonra "
 "yaranacaq. İndi yalnız say seçilir, tələbələr sonra bölünür."
 msgstr ""
-"Diese Gruppe hat noch kein Journal — es entsteht nach der Freigabe durch das"
-" Dekanat. Jetzt wird nur die Anzahl gewählt, Studierende später."
+"Diese Gruppe hat noch kein Journal — es entsteht nach der Freigabe durch das "
+"Dekanat. Jetzt wird nur die Anzahl gewählt, Studierende später."
 
 msgid ""
 "Bölgü artıq təsdiqlənib — «Təsdiqlə» basanda düzəliş səbəbi və qeydi "
@@ -3892,8 +3881,8 @@ msgstr "Vorlesung %(h)s"
 
 #, python-format
 msgid ""
-"Mühazirə bir neçə müəllim arasında bölünüb: %(list)s. Dəyişmək üçün «Ətraflı"
-" cədvəl»."
+"Mühazirə bir neçə müəllim arasında bölünüb: %(list)s. Dəyişmək üçün «Ətraflı "
+"cədvəl»."
 msgstr ""
 "Die Vorlesung ist auf mehrere Lehrende verteilt: %(list)s. Ändern über "
 "„Detaillierte Tabelle“."
@@ -3951,8 +3940,7 @@ msgid "Seçilib: %(n)s qrup"
 msgstr "Ausgewählt: %(n)s Gruppen"
 
 msgid "Seçilmiş qruplarda laboratoriya saatı yoxdur — bu addımı keçin."
-msgstr ""
-"Die gewählten Gruppen haben keine Laborstunden — Schritt überspringen."
+msgstr "Die gewählten Gruppen haben keine Laborstunden — Schritt überspringen."
 
 msgid "Seçilmiş qruplarda seminar saatı yoxdur — bu addımı keçin."
 msgstr ""
@@ -3966,8 +3954,8 @@ msgid ""
 "Sətrin %(kind)s cəmi %(total)s, bölmələrə görə isə %(need)s lazımdır — "
 "«Yoxla» addımında sətri bir kliklə düzəldə bilərsiniz."
 msgstr ""
-"Die %(kind)s-Summe der Zeile ist %(total)s, die Abschnitte brauchen %(need)s"
-" — im Schritt „Prüfen“ mit einem Klick korrigierbar."
+"Die %(kind)s-Summe der Zeile ist %(total)s, die Abschnitte brauchen %(need)s "
+"— im Schritt „Prüfen“ mit einem Klick korrigierbar."
 
 msgid "Tələbə"
 msgstr "Studierende"
@@ -4057,7 +4045,9 @@ msgid "Seçim üçün variant yoxdur"
 msgstr "Keine Auswahlmöglichkeiten verfügbar"
 
 msgid "%(subject)s · %(program)s · Semestr %(semester)s · %(credits)s kredit"
-msgstr "%(subject)s · %(program)s · Semester %(semester)s · %(credits)s Leistungspunkte"
+msgstr ""
+"%(subject)s · %(program)s · Semester %(semester)s · %(credits)s "
+"Leistungspunkte"
 
 msgid "Plan sətirləri (%(n)s)"
 msgstr "Planzeilen (%(n)s)"
@@ -4095,14 +4085,18 @@ msgstr "Untergruppen: %(sections)s"
 msgid "Planda %(n)s alt qrup"
 msgstr "Untergruppen laut Plan: %(n)s"
 
-msgid "%(n)s axın"
+msgid "%(n)s patok"
 msgstr "Vorlesungszüge: %(n)s"
 
 msgid "%(n)s qrup ayrıca keçir"
 msgstr "Getrennt unterrichtete Gruppen: %(n)s"
 
-msgid "Qəbul ili %(years)s · mühazirə %(lecture)s s · seminar %(seminar)s s · laboratoriya %(lab)s s"
-msgstr "Zulassungsjahr %(years)s · Vorlesung %(lecture)s Std. · Seminar %(seminar)s Std. · Labor %(lab)s Std."
+msgid ""
+"Qəbul ili %(years)s · mühazirə %(lecture)s s · seminar %(seminar)s s · "
+"laboratoriya %(lab)s s"
+msgstr ""
+"Zulassungsjahr %(years)s · Vorlesung %(lecture)s Std. · Seminar %(seminar)s "
+"Std. · Labor %(lab)s Std."
 
 msgid "Seçmə blok %(group)s"
 msgstr "Wahlbereich %(group)s"
@@ -4182,10 +4176,15 @@ msgid "Fənn (%(form)s): %(hours)s"
 msgstr "Fach (%(form)s): %(hours)s"
 
 msgid "Fənnin öz saatı — bir qrup üçün sillabus yükü (plan sətrindən)."
-msgstr "Eigene Stunden des Fachs — Syllabus-Last für eine Gruppe (aus der Planzeile)."
+msgstr ""
+"Eigene Stunden des Fachs — Syllabus-Last für eine Gruppe (aus der Planzeile)."
 
-msgid "Mühazirəni bir neçə qrup birlikdə dinləyir: saat müəllimin yükünə 1 dəfə yazılır, jurnal hər qrupda açılır."
-msgstr "Mehrere Gruppen hören die Vorlesung gemeinsam: Die Stunden zählen einmal zur Lehrlast, das Journal wird für jede Gruppe geöffnet."
+msgid ""
+"Mühazirəni bir neçə qrup birlikdə dinləyir: saat müəllimin yükünə 1 dəfə "
+"yazılır, jurnal hər qrupda açılır."
+msgstr ""
+"Mehrere Gruppen hören die Vorlesung gemeinsam: Die Stunden zählen einmal zur "
+"Lehrlast, das Journal wird für jede Gruppe geöffnet."
 
 #, javascript-format
 msgid "Patok · %(n)s qrup birlikdə"
@@ -4198,13 +4197,17 @@ msgstr "Last: %(hours)s Std."
 msgid "Yeni plan sətri"
 msgstr "Neue Planzeile"
 
-msgid "Bu fənn üzrə yeni plan sətri: fənn, semestr və kredit hazır gəlir — qrupu və saatları yazın."
-msgstr "Neue Planzeile für dieses Fach: Fach, Semester und Credits sind ausgefüllt — Gruppe und Stunden eintragen."
+msgid ""
+"Bu fənn üzrə yeni plan sətri: fənn, semestr və kredit hazır gəlir — qrupu və "
+"saatları yazın."
+msgstr ""
+"Neue Planzeile für dieses Fach: Fach, Semester und Credits sind ausgefüllt — "
+"Gruppe und Stunden eintragen."
 
 msgid "Axın"
 msgstr "Strom"
 
-msgid "Axın üzrə saat"
+msgid "Patok üzrə saat"
 msgstr "Stunden je Strom"
 
 msgid "Plan sətri artıq var"
@@ -4215,7 +4218,8 @@ msgstr "Trotzdem hinzufügen"
 
 #, javascript-format
 msgid "%(shown)s / %(total)s sətir göstərilir — köçürmək istədiyinizi seçin."
-msgstr "%(shown)s / %(total)s Zeilen angezeigt — wählen Sie die zu verschiebende."
+msgstr ""
+"%(shown)s / %(total)s Zeilen angezeigt — wählen Sie die zu verschiebende."
 
 msgid "Adsız fənn"
 msgstr "Unbenanntes Fach"
@@ -4223,20 +4227,32 @@ msgstr "Unbenanntes Fach"
 msgid "Bu kafedranın bölgüsündə köçürülə bilən sətir yoxdur."
 msgstr "Die Lehrverteilung dieses Lehrstuhls hat keine verschiebbaren Zeilen."
 
-msgid "Bu kafedranın məktəbindəki ixtisaslar üçün aktiv tədris planı tapılmadı. Fənni aşağıdakı «Fənn (kataloq)» sahəsindən seçin."
-msgstr "Für die Fachrichtungen der Schule dieses Lehrstuhls wurde kein aktiver Lehrplan gefunden. Wählen Sie das Fach unten im Feld «Fach (Katalog)»."
+msgid ""
+"Bu kafedranın məktəbindəki ixtisaslar üçün aktiv tədris planı tapılmadı. "
+"Fənni aşağıdakı «Fənn (kataloq)» sahəsindən seçin."
+msgstr ""
+"Für die Fachrichtungen der Schule dieses Lehrstuhls wurde kein aktiver "
+"Lehrplan gefunden. Wählen Sie das Fach unten im Feld «Fach (Katalog)»."
 
-msgid "Bu köhnə bölgülər silinəcək (qrupsuz bölgünün yerinə yuxarıdakı bölmə bölgüləri yazılır):"
-msgstr "Diese alten Zuteilungen werden entfernt (gruppenlose Zuteilungen werden durch die obigen Abschnittszuteilungen ersetzt):"
+msgid ""
+"Bu köhnə bölgülər silinəcək (qrupsuz bölgünün yerinə yuxarıdakı bölmə "
+"bölgüləri yazılır):"
+msgstr ""
+"Diese alten Zuteilungen werden entfernt (gruppenlose Zuteilungen werden "
+"durch die obigen Abschnittszuteilungen ersetzt):"
 
 msgid "Fənni seçin və ya adını yazın."
 msgstr "Wählen Sie das Fach oder geben Sie seinen Namen ein."
 
 msgid "Fənnin kreditini yazın — kreditsiz plan sətri saxlanmır."
-msgstr "Geben Sie die Credits des Fachs ein — eine Planzeile ohne Credits wird nicht gespeichert."
+msgstr ""
+"Geben Sie die Credits des Fachs ein — eine Planzeile ohne Credits wird nicht "
+"gespeichert."
 
 msgid "Fənnin rəsmi saatını yazın (5-ci bölmə) — ən azı bir növ."
-msgstr "Geben Sie die offiziellen Stunden des Fachs ein (Abschnitt 5) — mindestens eine Art."
+msgstr ""
+"Geben Sie die offiziellen Stunden des Fachs ein (Abschnitt 5) — mindestens "
+"eine Art."
 
 msgid "Kartdakı qrupsuz bölgüdən götürülüb — yoxlayın"
 msgstr "Aus der gruppenlosen Zuteilung der Karte übernommen — bitte prüfen"
@@ -4250,5 +4266,11 @@ msgstr "Lehrplan wird geladen…"
 msgid "təklif"
 msgstr "Vorschlag"
 
-msgid "«%s» üzrə sətir tapılmadı. Fənnin adını və ya qrup nömrəsini başqa cür yazın."
-msgstr "Keine Zeilen für «%s» gefunden. Versuchen Sie einen anderen Fachnamen oder eine andere Gruppennummer."
+msgid ""
+"«%s» üzrə sətir tapılmadı. Fənnin adını və ya qrup nömrəsini başqa cür yazın."
+msgstr ""
+"Keine Zeilen für «%s» gefunden. Versuchen Sie einen anderen Fachnamen oder "
+"eine andere Gruppennummer."
+
+msgid "Patok qrupu yarat"
+msgstr "Ströme ändern"

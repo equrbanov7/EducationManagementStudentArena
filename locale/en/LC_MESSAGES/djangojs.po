@@ -524,24 +524,24 @@ msgstr "Creating..."
 
 #: apps/accounts/static/accounts/js/profile/create_exam_modal.js:281
 msgid ""
-"<div class=\"create-exam-modal-error\">Form yenilənmədi. Yenidən cəhd "
-"edin.</div>"
+"<div class=\"create-exam-modal-error\">Form yenilənmədi. Yenidən cəhd edin.</"
+"div>"
 msgstr ""
 "<div class=\"create-exam-modal-error\">The form was not refreshed. Please "
 "try again.</div>"
 
 #: apps/accounts/static/accounts/js/profile/create_exam_modal.js:285
 msgid ""
-"<div class=\"create-exam-modal-error\">Xəta baş verdi. Yenidən cəhd "
-"edin.</div>"
+"<div class=\"create-exam-modal-error\">Xəta baş verdi. Yenidən cəhd edin.</"
+"div>"
 msgstr ""
-"<div class=\"create-exam-modal-error\">An error occurred. Please try "
-"again.</div>"
+"<div class=\"create-exam-modal-error\">An error occurred. Please try again.</"
+"div>"
 
 #: apps/accounts/static/accounts/js/profile/create_exam_modal.js:344
 msgid ""
-"<div class=\"create-exam-modal-error\">Form yüklənmədi. Yenidən cəhd "
-"edin.</div>"
+"<div class=\"create-exam-modal-error\">Form yüklənmədi. Yenidən cəhd edin.</"
+"div>"
 msgstr ""
 "<div class=\"create-exam-modal-error\">The form could not be loaded. Please "
 "try again.</div>"
@@ -631,8 +631,7 @@ msgstr ""
 
 #: apps/accounts/static/accounts/js/register_wizard/step2.js:231
 msgid "Email təsdiqindən sonra təşkilata tələbə kimi qoşulacaqsınız."
-msgstr ""
-"After email confirmation, you will join the organisation as a student."
+msgstr "After email confirmation, you will join the organisation as a student."
 
 #: apps/accounts/static/accounts/js/register_wizard/step2.js:234
 msgid ""
@@ -730,7 +729,8 @@ msgstr "<span class=\"stats-ai-meta__pill\">Current filters applied</span>"
 
 #: apps/accounts/static/accounts/js/statistics/ai_summary.js:33
 msgid "<span class=\"stats-ai-meta__pill\">AI cavabı hazırlanır</span>"
-msgstr "<span class=\"stats-ai-meta__pill\">AI response is being prepared</span>"
+msgstr ""
+"<span class=\"stats-ai-meta__pill\">AI response is being prepared</span>"
 
 #: apps/accounts/static/accounts/js/statistics/ai_summary.js:49
 msgid "<span class=\"stats-ai-meta__pill\">Filtr üzrə AI xülasə</span>"
@@ -754,11 +754,11 @@ msgstr ""
 
 #: apps/accounts/static/accounts/js/statistics/ai_summary.js:78
 msgid ""
-"<span class=\"stats-ai-meta__pill stats-ai-meta__pill--danger\">AI "
-"xətası</span>"
+"<span class=\"stats-ai-meta__pill stats-ai-meta__pill--danger\">AI xətası</"
+"span>"
 msgstr ""
-"<span class=\"stats-ai-meta__pill stats-ai-meta__pill--danger\">AI "
-"error</span>"
+"<span class=\"stats-ai-meta__pill stats-ai-meta__pill--danger\">AI error</"
+"span>"
 
 #: apps/accounts/static/accounts/js/statistics/charts.js:221
 msgid "Keçid"
@@ -991,8 +991,7 @@ msgstr ""
 
 #: apps/courses/static/courses/js/course_ai_drawer.js:55
 msgid ""
-"AI konulardan gruplara kadar her şeyi önerir. Hiçbir şey otomatik "
-"uygulanmaz."
+"AI konulardan gruplara kadar her şeyi önerir. Hiçbir şey otomatik uygulanmaz."
 msgstr ""
 "AI suggests everything from topics to groups. Nothing is applied "
 "automatically."
@@ -1447,19 +1446,19 @@ msgstr ""
 
 #: apps/exams/static/exams/js/examBankPicker.js:82
 msgid ""
-"<div class=\"bankpicker-empty\"><i class=\"fas fa-triangle-"
-"exclamation\"></i><p>Yüklənmə xətası. Yenidən cəhd edin.</p></div>"
+"<div class=\"bankpicker-empty\"><i class=\"fas fa-triangle-exclamation\"></"
+"i><p>Yüklənmə xətası. Yenidən cəhd edin.</p></div>"
 msgstr ""
-"<div class=\"bankpicker-empty\"><i class=\"fas fa-triangle-"
-"exclamation\"></i><p>Loading error. Please try again.</p></div>"
+"<div class=\"bankpicker-empty\"><i class=\"fas fa-triangle-exclamation\"></"
+"i><p>Loading error. Please try again.</p></div>"
 
 #: apps/exams/static/exams/js/examBankPicker.js:111
 msgid ""
-"<div class=\"bankpicker-empty\"><i class=\"fas fa-triangle-"
-"exclamation\"></i><p>Yüklənmə xətası.</p></div>"
+"<div class=\"bankpicker-empty\"><i class=\"fas fa-triangle-exclamation\"></"
+"i><p>Yüklənmə xətası.</p></div>"
 msgstr ""
-"<div class=\"bankpicker-empty\"><i class=\"fas fa-triangle-"
-"exclamation\"></i><p>Loading error.</p></div>"
+"<div class=\"bankpicker-empty\"><i class=\"fas fa-triangle-exclamation\"></"
+"i><p>Loading error.</p></div>"
 
 #: apps/exams/static/exams/js/examBankPicker.js:177
 msgid " seçilib"
@@ -1750,11 +1749,11 @@ msgstr "questions answered"
 
 #: apps/exams/static/exams/js/exam_live_monitor/snapshot_modal.js:229
 msgid ""
-"<div class=\"modal-loading\"><i class=\"fas fa-circle-notch fa-"
-"spin\"></i><p>Yüklənir…</p></div>"
+"<div class=\"modal-loading\"><i class=\"fas fa-circle-notch fa-spin\"></"
+"i><p>Yüklənir…</p></div>"
 msgstr ""
-"<div class=\"modal-loading\"><i class=\"fas fa-circle-notch fa-"
-"spin\"></i><p>Loading…</p></div>"
+"<div class=\"modal-loading\"><i class=\"fas fa-circle-notch fa-spin\"></"
+"i><p>Loading…</p></div>"
 
 #: apps/exams/static/exams/js/exam_live_monitor/snapshot_modal.js:235
 msgid "<div class=\"modal-loading\">Məlumat yüklənmədi.</div>"
@@ -1899,8 +1898,7 @@ msgstr "th"
 
 #: apps/exams/static/exams/js/question_form.js:114
 msgid "Cavab rejimini tək seçimdən çoxlu seçimə dəyişmək lazımdır."
-msgstr ""
-"The answer mode must be changed from single choice to multiple choice."
+msgstr "The answer mode must be changed from single choice to multiple choice."
 
 #: apps/exams/static/exams/js/teacher_questions_bank.js:38
 msgid "İmtina"
@@ -1958,8 +1956,8 @@ msgstr "Delete question bank"
 msgid ""
 "Bütün sual bankı və içindəki {count} sual həmişəlik silinəcək. Davam edək?"
 msgstr ""
-"The entire question bank and the {count} questions in it will be permanently"
-" deleted. Continue?"
+"The entire question bank and the {count} questions in it will be permanently "
+"deleted. Continue?"
 
 #: apps/exams/static/exams/js/teacher_questions_bank.js:53
 msgid "Dil üzrə sil"
@@ -1993,11 +1991,11 @@ msgstr "Add question"
 
 #: apps/exams/static/exams/js/testQuestionBank.js:371
 msgid ""
-"Bu fayl növü təhlükəsizlik səbəbi ilə qəbul edilmir. Yalnız .pdf / .txt / "
-".png / .jpg yükləyin."
+"Bu fayl növü təhlükəsizlik səbəbi ilə qəbul edilmir. Yalnız .pdf / .txt / ."
+"png / .jpg yükləyin."
 msgstr ""
-"This file type is not accepted for security reasons. Please upload only .pdf"
-" / .txt / .png / .jpg."
+"This file type is not accepted for security reasons. Please upload only ."
+"pdf / .txt / .png / .jpg."
 
 #: apps/exams/static/exams/js/testQuestionBank.js:377
 msgid "Fayl ölçüsü 45MB-dan böyükdür."
@@ -2042,8 +2040,7 @@ msgstr "Waiting for participants"
 
 #: apps/live_exam/static/js/host_lobby/utils.js:206
 msgid "Müəllim Başla düyməsini sıxan kimi ilk sual yayımlanacaq."
-msgstr ""
-"The first question will be shown as soon as the teacher presses Start."
+msgstr "The first question will be shown as soon as the teacher presses Start."
 
 #: apps/live_exam/static/js/host_lobby/utils.js:207
 msgid "{count} iştirakçı qoşulub"
@@ -2087,8 +2084,7 @@ msgstr "Waiting for participants"
 
 #: apps/live_exam/static/js/host_lobby/utils.js:251
 msgid "Öğretmen Başlat'a basar basmaz ilk soru gösterilecek."
-msgstr ""
-"The first question will be shown as soon as the teacher presses Start."
+msgstr "The first question will be shown as soon as the teacher presses Start."
 
 #: apps/live_exam/static/js/host_lobby/utils.js:252
 msgid "{count} katılımcı bağlandı"
@@ -2971,8 +2967,7 @@ msgstr "Reason"
 
 msgid "Səbəb tipini seçin və izahı ən azı {min} simvol yazın."
 msgstr ""
-"Choose the reason type and write an explanation of at least {min} "
-"characters."
+"Choose the reason type and write an explanation of at least {min} characters."
 
 msgid "Tip"
 msgstr "Type"
@@ -2990,18 +2985,18 @@ msgid "hesablanır…"
 msgstr "calculating…"
 
 msgid ""
-"{q}-ci sualda izahı ən azı {min} simvol yazmalısınız, ya da “Apellyasiya et”"
-" düyməsini söndürməlisiniz."
+"{q}-ci sualda izahı ən azı {min} simvol yazmalısınız, ya da “Apellyasiya et” "
+"düyməsini söndürməlisiniz."
 msgstr ""
-"For question {q} you must write an explanation of at least {min} characters,"
-" or turn off the “Appeal” toggle."
+"For question {q} you must write an explanation of at least {min} characters, "
+"or turn off the “Appeal” toggle."
 
 msgid ""
 "{q}-ci sualda səbəb tipini seçib izahı ən azı {min} simvol yazmalısınız, ya "
 "da “Apellyasiya et” düyməsini söndürməlisiniz."
 msgstr ""
-"For question {q} you must choose the reason type and write an explanation of"
-" at least {min} characters, or turn off the “Appeal” toggle."
+"For question {q} you must choose the reason type and write an explanation of "
+"at least {min} characters, or turn off the “Appeal” toggle."
 
 msgid ""
 "{q}-ci sualda səbəb tipini seçməlisiniz, ya da “Apellyasiya et” düyməsini "
@@ -3099,11 +3094,11 @@ msgid "Aç"
 msgstr "Open"
 
 msgid ""
-"Bu fayl növü təhlükəsizlik səbəbi ilə qəbul edilmir. Yalnız .pdf / .docx / "
-".txt / .png / .jpg yükləyin."
+"Bu fayl növü təhlükəsizlik səbəbi ilə qəbul edilmir. Yalnız .pdf / .docx / ."
+"txt / .png / .jpg yükləyin."
 msgstr ""
-"This file type is not accepted for security reasons. Upload only .pdf / "
-".docx / .txt / .png / .jpg."
+"This file type is not accepted for security reasons. Upload only .pdf / ."
+"docx / .txt / .png / .jpg."
 
 msgid "Bitmə vaxtı başlama vaxtından sonra olmalıdır."
 msgstr "The end time must be after the start time."
@@ -3268,15 +3263,15 @@ msgid "Aparıcı seçilməyib — mühazirə yükə düşmür"
 msgstr "No lead row selected — lecture is not counted in the load"
 
 #, javascript-format
-msgid "Axın %(n)s"
+msgid "Patok %(n)s"
 msgstr "Stream %(n)s"
 
 msgid "Axınları dəyiş"
 msgstr "Change streams"
 
 msgid ""
-"Bir sətrin qrupları birlikdə hərəkət edir — ayırmaq üçün sətri «Redaktə» ilə"
-" bölün."
+"Bir sətrin qrupları birlikdə hərəkət edir — ayırmaq üçün sətri «Redaktə» ilə "
+"bölün."
 msgstr ""
 "The groups of one row move together — split the row via “Edit” to separate "
 "them."
@@ -3393,11 +3388,11 @@ msgstr ""
 "as described above."
 
 msgid ""
-"Mühazirə saatları fərqlidir: %(list)s — bir axında eyni olmalıdır. Əvvəlcə "
+"Mühazirə saatları fərqlidir: %(list)s — bir patokda eyni olmalıdır. Əvvəlcə "
 "sətirləri «Redaktə» ilə düzəldin."
 msgstr ""
-"Lecture hours differ: %(list)s — they must be equal within one stream. First"
-" fix the rows with “Edit”."
+"Lecture hours differ: %(list)s — they must be equal within one stream. First "
+"fix the rows with “Edit”."
 
 msgid ""
 "Sətrin cəmindən çox saat bölünüb: %(groups)s. Saatı azaldın və ya əvvəlcə "
@@ -3425,8 +3420,8 @@ msgid "«Vakant» saxlanıldı: %(hours)s saat (%(rows)s sətir)."
 msgstr "Kept “Vacant”: %(hours)s hours (%(rows)s rows)."
 
 msgid ""
-"Eyni fənnin digər qruplarında saat fərqlidir. Səhvdirsə «Tapşırıq sətirləri»"
-" → «Redaktə» ilə düzəldin."
+"Eyni fənnin digər qruplarında saat fərqlidir. Səhvdirsə «Tapşırıq sətirləri» "
+"→ «Redaktə» ilə düzəldin."
 msgstr ""
 "The hours differ from the other groups of the same subject. If this is a "
 "mistake, fix it via “Assignment rows” → “Edit”."
@@ -3436,20 +3431,20 @@ msgid "digər qruplarda %(hours)s — saatı yoxlayın"
 msgstr "other groups have %(hours)s — check the hours"
 
 msgid ""
-"Bu sətrin qrupları mühazirəni bir neçə axında keçir, amma sətir qruplara "
+"Bu sətrin qrupları mühazirəni bir neçə patokda keçir, amma sətir qruplara "
 "ayrılmayıb."
 msgstr ""
-"The groups of this row attend the lecture in several streams, but the row is"
-" not split by group."
+"The groups of this row attend the lecture in several streams, but the row is "
+"not split by group."
 
 #, javascript-format
-msgid "%(n)s axın bir sətirdə"
+msgid "%(n)s patok bir sətirdə"
 msgstr "%(n)s streams in one row"
 
-msgid "Axının mühazirəçisi başqa kartdadır"
+msgid "Patokun mühazirəçisi başqa kartdadır"
 msgstr "The stream's lecturer is on another card"
 
-msgid "Axına bağlanmayıb — mühazirə heç kimin yükünə düşmür"
+msgid "Patoka bağlanmayıb — mühazirə heç kimin yükünə düşmür"
 msgstr "Not linked to a stream — the lecture counts towards nobody's load"
 
 msgid ""
@@ -3488,8 +3483,8 @@ msgid "Mühazirəçi seç"
 msgstr "Choose lecturer"
 
 msgid ""
-"Axın (patok) — mühazirəni birlikdə dinləyən qruplar. Bir axının saatı "
-"müəllimin yükünə 1 dəfə yazılır, jurnal isə hər qrupda açılır."
+"Patok — mühazirəni birlikdə dinləyən qruplar. Bir patokun saatı müəllimin "
+"yükünə 1 dəfə yazılır, jurnal isə hər qrupda açılır."
 msgstr ""
 "A stream is a set of groups that attend the lecture together. A stream's "
 "hours count towards the teacher's load once, while a journal is opened for "
@@ -3502,8 +3497,8 @@ msgstr "Not distributed: %(hours)s"
 msgid ""
 "Bu qruplar məşğələni birlikdə keçir — saat müəllimin yükünə 1 dəfə yazılır."
 msgstr ""
-"These groups have the class together — the hours count towards the teacher's"
-" load once."
+"These groups have the class together — the hours count towards the teacher's "
+"load once."
 
 msgid "Qruplar birlikdə keçir"
 msgstr "Groups taught together"
@@ -3561,8 +3556,8 @@ msgid "Natamam"
 msgstr "Incomplete"
 
 msgid ""
-"Bu fəndə heç bir axına bağlanmamış mühazirə sətri var — «Axınları dəyiş» ilə"
-" qrupları axına salın."
+"Bu fəndə heç bir patoka bağlanmamış mühazirə sətri var — «Patok qrupu yarat» "
+"ilə qrupları patoka salın."
 msgstr ""
 "This subject has a lecture row that is not linked to any stream — use "
 "“Change streams” to put the groups into a stream."
@@ -3572,14 +3567,14 @@ msgstr "attend together"
 
 #, javascript-format
 msgid ""
-"Yekun: %(n)s axın · müəllimlərin yükünə cəmi %(load)s (axınlar "
+"Yekun: %(n)s patok · müəllimlərin yükünə cəmi %(load)s (patoklar "
 "birləşdirilməsəydi %(separate)s olardı)."
 msgstr ""
 "Result: %(n)s streams · %(load)s towards teacher load in total (without "
 "merging the streams it would be %(separate)s)."
 
 #, javascript-format
-msgid "Yekun: %(n)s axın · müəllimlərin yükünə cəmi %(load)s."
+msgid "Yekun: %(n)s patok · müəllimlərin yükünə cəmi %(load)s."
 msgstr "Result: %(n)s streams · %(load)s towards teacher load in total."
 
 #, javascript-format
@@ -3592,8 +3587,8 @@ msgstr "not distributed: %(hours)s"
 
 msgid ""
 "Bu saat qruplara ayrılmadan bütün sətrə yazılıb. Hər qrupa ayrıca müəllim "
-"vermək üçün buradakı müəllimi silin və yuxarıdakı qrupların altında «Müəllim"
-" əlavə et» düyməsinə basın."
+"vermək üçün buradakı müəllimi silin və yuxarıdakı qrupların altında «Müəllim "
+"əlavə et» düyməsinə basın."
 msgstr ""
 "These hours are recorded for the whole row without splitting by group. To "
 "give each group its own teacher, remove the teacher here and press “Add "
@@ -3635,8 +3630,8 @@ msgid ""
 "%(groups)s: %(kind)s üçün %(used)s paylanıb, sətrin cəmi %(total)s. «Sətri "
 "düzəlt» seçin və ya saatı azaldın."
 msgstr ""
-"%(groups)s: %(used)s allocated for %(kind)s, but the row total is %(total)s."
-" Choose “Fix the row” or reduce the hours."
+"%(groups)s: %(used)s allocated for %(kind)s, but the row total is %(total)s. "
+"Choose “Fix the row” or reduce the hours."
 
 #, python-format
 msgid "%(kind)s cəmi: %(old)s → %(new)s"
@@ -3713,8 +3708,8 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Axında keçir: aparıcı «%(groups)s», mühazirəçi — %(teacher)s. Dəyişmək üçün "
-"kartda «Axınları dəyiş»."
+"Patokda keçir: aparıcı «%(groups)s», mühazirəçi — %(teacher)s. Dəyişmək üçün "
+"kartda «Patok qrupu yarat»."
 msgstr ""
 "Taught in a stream: lead “%(groups)s”, lecturer — %(teacher)s. To change it "
 "use “Change streams” on the card."
@@ -3728,8 +3723,7 @@ msgstr "You are not allowed to change the sections of this journal."
 msgid "Bu köhnə bölgülər silinəcək:"
 msgstr "These old allocations will be removed:"
 
-msgid ""
-"Bu mərhələdə sətrin cəmi dəyişdirilmir — tədris şöbəsinə müraciət edin."
+msgid "Bu mərhələdə sətrin cəmi dəyişdirilmir — tədris şöbəsinə müraciət edin."
 msgstr ""
 "The row total is not changed at this stage — contact the teaching office."
 
@@ -3829,8 +3823,8 @@ msgstr "Lecture %(h)s"
 
 #, python-format
 msgid ""
-"Mühazirə bir neçə müəllim arasında bölünüb: %(list)s. Dəyişmək üçün «Ətraflı"
-" cədvəl»."
+"Mühazirə bir neçə müəllim arasında bölünüb: %(list)s. Dəyişmək üçün «Ətraflı "
+"cədvəl»."
 msgstr ""
 "The lecture is split between several teachers: %(list)s. To change it use "
 "“Detailed table”."
@@ -3966,8 +3960,8 @@ msgid ""
 "Bölgü artıq təsdiqlənib — dəyişiklik audit jurnalına yazılır. Səbəbi seçin "
 "və qısa qeyd yazın."
 msgstr ""
-"The allocation is already approved — the change is written to the audit log."
-" Choose a reason and write a short note."
+"The allocation is already approved — the change is written to the audit log. "
+"Choose a reason and write a short note."
 
 msgid "Qeyd"
 msgstr "Note"
@@ -3983,14 +3977,15 @@ msgid ""
 "%(group)s: «%(name)s» bölməsində tələbə yoxdur — tələbə yerləşdirin və ya "
 "bölmə sayını azaldın."
 msgstr ""
-"%(group)s: section “%(name)s” has no students — place students or reduce the"
-" number of sections."
+"%(group)s: section “%(name)s” has no students — place students or reduce the "
+"number of sections."
 
 msgid "Seçim üçün variant yoxdur"
 msgstr "No options available"
 
 msgid "%(subject)s · %(program)s · Semestr %(semester)s · %(credits)s kredit"
-msgstr "%(subject)s · %(program)s · Semester %(semester)s · %(credits)s credits"
+msgstr ""
+"%(subject)s · %(program)s · Semester %(semester)s · %(credits)s credits"
 
 msgid "Plan sətirləri (%(n)s)"
 msgstr "Plan rows (%(n)s)"
@@ -4028,14 +4023,18 @@ msgstr "Subgroups: %(sections)s"
 msgid "Planda %(n)s alt qrup"
 msgstr "Planned subgroups: %(n)s"
 
-msgid "%(n)s axın"
+msgid "%(n)s patok"
 msgstr "Lecture streams: %(n)s"
 
 msgid "%(n)s qrup ayrıca keçir"
 msgstr "Groups taught separately: %(n)s"
 
-msgid "Qəbul ili %(years)s · mühazirə %(lecture)s s · seminar %(seminar)s s · laboratoriya %(lab)s s"
-msgstr "Admission year %(years)s · lectures %(lecture)s h · seminars %(seminar)s h · labs %(lab)s h"
+msgid ""
+"Qəbul ili %(years)s · mühazirə %(lecture)s s · seminar %(seminar)s s · "
+"laboratoriya %(lab)s s"
+msgstr ""
+"Admission year %(years)s · lectures %(lecture)s h · seminars %(seminar)s h · "
+"labs %(lab)s h"
 
 msgid "Seçmə blok %(group)s"
 msgstr "Elective block %(group)s"
@@ -4115,10 +4114,16 @@ msgid "Fənn (%(form)s): %(hours)s"
 msgstr "Subject (%(form)s): %(hours)s"
 
 msgid "Fənnin öz saatı — bir qrup üçün sillabus yükü (plan sətrindən)."
-msgstr "The subject's own hours — the syllabus load for one group (from the plan row)."
+msgstr ""
+"The subject's own hours — the syllabus load for one group (from the plan "
+"row)."
 
-msgid "Mühazirəni bir neçə qrup birlikdə dinləyir: saat müəllimin yükünə 1 dəfə yazılır, jurnal hər qrupda açılır."
-msgstr "Several groups attend the lecture together: the hours count towards the teacher's load once, a journal is opened for every group."
+msgid ""
+"Mühazirəni bir neçə qrup birlikdə dinləyir: saat müəllimin yükünə 1 dəfə "
+"yazılır, jurnal hər qrupda açılır."
+msgstr ""
+"Several groups attend the lecture together: the hours count towards the "
+"teacher's load once, a journal is opened for every group."
 
 #, javascript-format
 msgid "Patok · %(n)s qrup birlikdə"
@@ -4131,13 +4136,17 @@ msgstr "Load: %(hours)s hours"
 msgid "Yeni plan sətri"
 msgstr "New plan row"
 
-msgid "Bu fənn üzrə yeni plan sətri: fənn, semestr və kredit hazır gəlir — qrupu və saatları yazın."
-msgstr "New plan row for this subject: the subject, semester and credits are filled in — add the group and hours."
+msgid ""
+"Bu fənn üzrə yeni plan sətri: fənn, semestr və kredit hazır gəlir — qrupu və "
+"saatları yazın."
+msgstr ""
+"New plan row for this subject: the subject, semester and credits are filled "
+"in — add the group and hours."
 
 msgid "Axın"
 msgstr "Stream"
 
-msgid "Axın üzrə saat"
+msgid "Patok üzrə saat"
 msgstr "Hours per stream"
 
 msgid "Plan sətri artıq var"
@@ -4156,11 +4165,19 @@ msgstr "Untitled subject"
 msgid "Bu kafedranın bölgüsündə köçürülə bilən sətir yoxdur."
 msgstr "This department's workload has no rows that can be moved."
 
-msgid "Bu kafedranın məktəbindəki ixtisaslar üçün aktiv tədris planı tapılmadı. Fənni aşağıdakı «Fənn (kataloq)» sahəsindən seçin."
-msgstr "No active curriculum was found for the specialties of this department's school. Choose the subject in the «Subject (catalogue)» field below."
+msgid ""
+"Bu kafedranın məktəbindəki ixtisaslar üçün aktiv tədris planı tapılmadı. "
+"Fənni aşağıdakı «Fənn (kataloq)» sahəsindən seçin."
+msgstr ""
+"No active curriculum was found for the specialties of this department's "
+"school. Choose the subject in the «Subject (catalogue)» field below."
 
-msgid "Bu köhnə bölgülər silinəcək (qrupsuz bölgünün yerinə yuxarıdakı bölmə bölgüləri yazılır):"
-msgstr "These old assignments will be removed (the section assignments above replace the group-less ones):"
+msgid ""
+"Bu köhnə bölgülər silinəcək (qrupsuz bölgünün yerinə yuxarıdakı bölmə "
+"bölgüləri yazılır):"
+msgstr ""
+"These old assignments will be removed (the section assignments above replace "
+"the group-less ones):"
 
 msgid "Fənni seçin və ya adını yazın."
 msgstr "Choose the subject or type its name."
@@ -4183,5 +4200,9 @@ msgstr "Loading the curriculum…"
 msgid "təklif"
 msgstr "suggested"
 
-msgid "«%s» üzrə sətir tapılmadı. Fənnin adını və ya qrup nömrəsini başqa cür yazın."
+msgid ""
+"«%s» üzrə sətir tapılmadı. Fənnin adını və ya qrup nömrəsini başqa cür yazın."
 msgstr "No rows found for «%s». Try a different subject name or group number."
+
+msgid "Patok qrupu yarat"
+msgstr "Change streams"

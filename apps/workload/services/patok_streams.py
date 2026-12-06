@@ -39,12 +39,12 @@ from .scoping import WorkloadDenied, ensure_can_distribute
 
 #: Rədd kodları (HTTP 400 — giriş xətası).
 STREAM_ERRORS = {
-    "workload.stream_rows_foreign": "Axın sətirləri bu tapşırığa aid deyil.",
-    "workload.stream_row_repeated": "Bir sətir yalnız bir axında ola bilər.",
-    "workload.stream_rows_mismatch": "Axın sətirləri eyni fənn, mövsüm və semestrdə olmalıdır.",
-    "workload.stream_no_lecture": "Mühazirə saatı olmayan sətir axına salına bilmir.",
-    "workload.stream_teacher_invalid": "Axının mühazirəçisi düzgün göstərilməyib.",
-    "workload.stream_plan_mismatch": "Bir axındakı qrupların mühazirə saatı eyni olmalıdır.",
+    "workload.stream_rows_foreign": "Patok sətirləri bu tapşırığa aid deyil.",
+    "workload.stream_row_repeated": "Bir sətir yalnız bir patokda ola bilər.",
+    "workload.stream_rows_mismatch": "Patok sətirləri eyni fənn, mövsüm və semestrdə olmalıdır.",
+    "workload.stream_no_lecture": "Mühazirə saatı olmayan sətir patoka salına bilmir.",
+    "workload.stream_teacher_invalid": "Patokun mühazirəçisi düzgün göstərilməyib.",
+    "workload.stream_plan_mismatch": "Bir patokdakı qrupların mühazirə saatı eyni olmalıdır.",
 }
 VACANT = "vacant"
 
@@ -146,9 +146,9 @@ def _ensure_same_plan(stream) -> None:
         "workload.stream_plan_mismatch",
         pgettext(
             "workload",
-            "Bir axında qrupların mühazirə saatı eyni olmalıdır, burada fərqlidir: %(hours)s. Əvvəlcə «Tapşırıq "
+            "Bir patokda qrupların mühazirə saatı eyni olmalıdır, burada fərqlidir: %(hours)s. Əvvəlcə «Tapşırıq "
             "sətirləri»ndə hər sətri «Redaktə» ilə düzəldin (məs. 45 saatlıq fənn: «Mühazirə» 30, «Seminar» 15), "
-            "sonra axınları birləşdirin.",
+            "sonra patokları birləşdirin.",
         )
         % {"hours": hours},
     )
