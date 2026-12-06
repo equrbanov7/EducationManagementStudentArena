@@ -32,6 +32,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from ..constants import TEXT_KINDS
+from ..services.access import can_view_live_results
 from ..services.analytics_guard import count_bucket
 from ..services.survey_access import can_view_survey_results
 from ..services.survey_breakdown import (
@@ -45,12 +46,14 @@ from ..services.survey_breakdown import (
     unassigned_count,
 )
 from ..services.survey_report import average_pivots, participation_tables
+from ..services.survey_report_full import distribution_sheet, full_report
 from ..services.survey_results import is_finished, question_results, visible_results_state
 from .results_export import xlsx_bytes
 from .survey_export import _survey
+from .xlsx_styled import styled_xlsx
 
 CTX = "surveys.export"
-MODES = ("summary", "detail")
+MODES = ("summary", "detail", "full")
 XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
@@ -69,7 +72,7 @@ def _filter_text(survey, filters) -> str:
     return "; ".join(parts)
 
 
-def _info_table(survey, results, filters, mode, interim=False) -> dict:
+def _info_table(survey, results, filters, mode, interim=False, exact=False) -> dict:
     old = unassigned_count(survey)
     rows = [
         [pgettext(CTX, "Sorğu"), survey.title],
@@ -87,11 +90,19 @@ def _info_table(survey, results, filters, mode, interim=False) -> dict:
         [pgettext(CTX, "Cavab sayı"), results["n"] if results["n"] is not None else results["n_label"]],
         [
             pgettext(CTX, "Bölgüsüz (köhnə) cavablar"),
-            count_bucket(old) if survey.anonymous else old,
+            count_bucket(old) if survey.anonymous and not exact else old,
         ],
         [pgettext(CTX, "Tarix"), timezone.localtime().strftime("%d.%m.%Y %H:%M")],
     ]
-    if survey.anonymous:
+    if survey.anonymous and exact:
+        rows.append([pgettext(CTX, "Anonimlik həddi (k)"), results["k"]])
+        rows.append(
+            [
+                pgettext(CTX, "Qeyd"),
+                pgettext(CTX, "Dəqiq saylar və faizlər (RİM hesabatı); k-dan az cavablı xana «<k» kimi gizlidir."),
+            ]
+        )
+    elif survey.anonymous:
         rows.append([pgettext(CTX, "Anonimlik həddi (k)"), results["k"]])
         rows.append(
             [
@@ -201,25 +212,36 @@ def _detail_table(results, dimension) -> dict:
     return {"title": _dimension_title(dimension), "header": header, "rows": rows or _hidden_message()}
 
 
-def build_tables(survey, filters, mode, *, interim=False) -> list:
-    results = question_results(survey, filters=filters)
-    tables = [_info_table(survey, results, filters, mode, interim)]
+def _plain(sheet) -> dict:
+    """Rəngli vərəq təsvirini (``survey_report_full``) sadə cədvələ çevirir (``xlsx_bytes`` üçün)."""
+    block = sheet["blocks"][0]
+    rows = [[cell.get("v") if isinstance(cell, dict) else cell for cell in row] for row in block["rows"]]
+    return {"title": sheet["title"], "header": block["header"], "rows": rows, "max_width": 14, "header_height": 110}
+
+
+def build_tables(survey, filters, mode, *, interim=False, exact=False) -> list:
+    """``exact`` (sahib 2026-12-07, RİM rəhbəri / superadmin): dəqiq say və faiz, bütün açıq cavablar."""
+    results = question_results(survey, filters=filters, exact=exact)
+    tables = [_info_table(survey, results, filters, mode, interim, exact)]
     if mode == "detail":
         # ``sv_by`` verilməyibsə (ixtisas + kurs) — hesabatın bütün beş ölçüsü.
         if tuple(filters.by) == DIMENSIONS:
             filters = replace(filters, by=REPORT_DIMENSIONS)
-        attach_breakdowns(survey, results, filters)
-        tables.extend(_detail_table(results, dimension) for dimension in filters.by)
+        attach_breakdowns(survey, results, filters, exact=exact)
+        if exact:  # hər qrup üçün «say» və «%» yan-yana
+            tables.extend(_plain(distribution_sheet(results, dimension)) for dimension in filters.by)
+        else:
+            tables.extend(_detail_table(results, dimension) for dimension in filters.by)
         return tables
-    tables.append(_result_table(results, survey.anonymous))
+    tables.append(_result_table(results, survey.anonymous and not exact))
     if not results["suppressed"]:
         tables.append(_text_table(results))
-    tables.extend(participation_tables(survey))
-    tables.extend(average_pivots(survey, results, filters))
+    tables.extend(participation_tables(survey, exact=exact))
+    tables.extend(average_pivots(survey, results, filters, exact=exact))
     return tables
 
 
-def _audit(request, survey, mode, filters, rows):
+def _audit(request, survey, mode, filters, rows, exact=False):
     from core.audit import log_action
     from core.constants import AuditAction
 
@@ -232,7 +254,13 @@ def _audit(request, survey, mode, filters, rows):
         resource_id=str(survey.pk),
         resource_repr=f"XLSX · {mode}",
         reason=pgettext(CTX, "Sorğu nəticələrinin ixracı"),
-        new_values={"mode": mode, "filters": filters.params(), "rows": rows, "anonymous": survey.anonymous},
+        new_values={
+            "mode": mode,
+            "filters": filters.params(),
+            "rows": rows,
+            "anonymous": survey.anonymous,
+            "exact": exact,
+        },
     )
 
 
@@ -250,9 +278,20 @@ def export_xlsx(request, survey_id):
     interim = not is_finished(survey)
     mode = request.GET.get("mode") if request.GET.get("mode") in MODES else "summary"
     filters = parse_filters(request.GET)
-    tables = build_tables(survey, filters, mode, interim=interim)
-    _audit(request, survey, f"{mode}{'-interim' if interim else ''}", filters, sum(len(t["rows"]) for t in tables))
-    response = HttpResponse(xlsx_bytes(tables), content_type=XLSX_TYPE)
+    # Sahib 2026-12-07: RİM rəhbəri (və superadmin) dəqiq rəqəmlər alır; «Tam hesabat» yalnız onlara.
+    exact = can_view_live_results(request.user, survey.organization, request=request)
+    if mode == "full":
+        if not exact:
+            return JsonResponse({"ok": False, "error": "forbidden"}, status=403)
+        sheets = full_report(survey, filters, interim=interim)
+        rows = sum(len(block["rows"]) for sheet in sheets for block in sheet["blocks"])
+        payload = styled_xlsx(sheets)
+    else:
+        tables = build_tables(survey, filters, mode, interim=interim, exact=exact)
+        rows = sum(len(t["rows"]) for t in tables)
+        payload = xlsx_bytes(tables)
+    _audit(request, survey, f"{mode}{'-interim' if interim else ''}", filters, rows, exact)
+    response = HttpResponse(payload, content_type=XLSX_TYPE)
     stamp = timezone.localtime().strftime("%Y-%m-%d-%H%M") if interim else timezone.localdate().isoformat()
     kind = f"araliq-{mode}" if interim else mode
     response["Content-Disposition"] = f'attachment; filename="sorgu-{str(survey.pk)[:8]}-{kind}-{stamp}.xlsx"'

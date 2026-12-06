@@ -67,21 +67,26 @@ def _columns(cards) -> list:
     return columns
 
 
-def _pivot(survey, dimension, cards, data, labels, k) -> dict:
+def _pivot(survey, dimension, cards, data, labels, k, exact=False) -> dict:
     anonymous = survey.anonymous
+    rounded = anonymous and not exact
     tables, keys = {}, set()
     for card in cards:
         question = card["question"]
         rows_by_key = {key: entry for (dim, qid, key), entry in data.items() if dim == dimension and qid == question.pk}
         keys |= set(rows_by_key)
-        table = _table(question, dimension, rows_by_key, labels, card, anonymous, k)
+        table = _table(question, dimension, rows_by_key, labels, card, anonymous, k, exact)
         tables[question.pk] = ({row["key"]: row for row in table["rows"]}, rows_by_key)
     columns = _columns(cards)
     hidden = f"<{k}"
     rows = []
     for key in order_keys(dimension, list(keys), labels):
         n = max((tables[card["question"].pk][1].get(key, {"n": 0})["n"] for card in cards), default=0)
-        row = [group_label(dimension, key, labels), (hidden if n < k else count_bucket(n)) if anonymous else n]
+        if anonymous and n < k:
+            count = hidden
+        else:
+            count = count_bucket(n) if rounded else n
+        row = [group_label(dimension, key, labels), count]
         for _head, card, row_key, metric in columns:
             shown, raw = tables[card["question"].pk]
             cell = shown.get(str(key))
@@ -94,7 +99,7 @@ def _pivot(survey, dimension, cards, data, labels, k) -> dict:
             elif row_key is None:
                 row.append(cell["avg"] if cell["avg"] is not None else "")
             else:
-                value, scored = _avg(raw[key]["rows"].get(row_key, Counter()), anonymous)
+                value, scored = _avg(raw[key]["rows"].get(row_key, Counter()), rounded)
                 row.append(hidden if anonymous and scored < k else ("" if value is None else value))
         rows.append(row)
     return {
@@ -106,7 +111,7 @@ def _pivot(survey, dimension, cards, data, labels, k) -> dict:
     }
 
 
-def average_pivots(survey, results, filters=None, dimensions=REPORT_DIMENSIONS) -> list:
+def average_pivots(survey, results, filters=None, dimensions=REPORT_DIMENSIONS, *, exact=False) -> list:
     """Hər ölçü üçün «Orta bal — …» cədvəli (nəticə gizlidirsə boş siyahı); ``filters`` — ekrandakı struktur
     süzgəci (``results`` də onunla hesablanıb)."""
     if results.get("suppressed"):
@@ -121,7 +126,7 @@ def average_pivots(survey, results, filters=None, dimensions=REPORT_DIMENSIONS) 
     filters = filters if filters is not None else SurveyFilters()
     data = _collect(survey, filters, [card["question"] for card in cards], tuple(dimensions))
     labels = breakdown_labels(survey, data)
-    return [_pivot(survey, dimension, cards, data, labels, results["k"]) for dimension in dimensions]
+    return [_pivot(survey, dimension, cards, data, labels, results["k"], exact) for dimension in dimensions]
 
 
 def _rate_table(title, head, rows) -> dict:
@@ -132,9 +137,9 @@ def _rate_table(title, head, rows) -> dict:
     }
 
 
-def participation_tables(survey) -> list:
+def participation_tables(survey, *, exact=False) -> list:
     """«İştirak — …» cədvəlləri: fakültə (struktur vahidi), ixtisas, kurs, tədris bölməsi, ixtisas × kurs."""
-    overall = participation(survey)
+    overall = participation(survey, exact=exact)
     tables = [
         _rate_table(
             _title(pgettext(CTX, "İştirak"), "faculty"),
@@ -142,7 +147,7 @@ def participation_tables(survey) -> list:
             [{**overall, "label": pgettext(CTX, "Cəmi")}, *overall["units"]],
         )
     ]
-    data = participation_breakdown(survey, PARTICIPATION_DIMENSIONS)
+    data = participation_breakdown(survey, PARTICIPATION_DIMENSIONS, exact=exact)
     for dimension in PARTICIPATION_DIMENSIONS:
         tables.append(
             _rate_table(_title(pgettext(CTX, "İştirak"), dimension), dimension_head(dimension), data[dimension])

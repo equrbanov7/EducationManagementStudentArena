@@ -373,16 +373,17 @@ def order_keys(dimension, keys, labels):
     return sorted(keys, key=sort_key)
 
 
-def _row(question, label, entry, anonymous, k):
+def _row(question, label, entry, anonymous, k, exact=False):
     n = entry["n"]
+    rounded = anonymous and not exact
     if question.kind in CHOICE_KINDS:
-        card = choice_card(question, entry["choices"], n, anonymous)
+        card = choice_card(question, entry["choices"], n, rounded)
     else:
-        card = number_card(question, entry["numbers"], n, anonymous)
+        card = number_card(question, entry["numbers"], n, rounded)
     return {
         "label": label,
         "n": n,
-        "n_label": count_bucket(n) if anonymous else n,
+        "n_label": count_bucket(n) if rounded else n,
         "suppressed": anonymous and n < k,
         "cells": [{"pct": bucket["pct"], "count": bucket["count"]} for bucket in card["buckets"]],
         "avg": card.get("avg"),
@@ -390,10 +391,14 @@ def _row(question, label, entry, anonymous, k):
     }
 
 
-def _table(question, dimension, rows_by_key, labels, overall, anonymous, k):
+def _table(question, dimension, rows_by_key, labels, overall, anonymous, k, exact=False):
+    """``exact`` (RİM hesabatı, 2026-12-07): dəqiq say / faiz; ``< k`` və qardaş qaydası ilə gizlətmə qalır."""
     keys = order_keys(dimension, list(rows_by_key), labels)
     rows = [
-        {**_row(question, group_label(dimension, key, labels), rows_by_key[key], anonymous, k), "key": str(key)}
+        {
+            **_row(question, group_label(dimension, key, labels), rows_by_key[key], anonymous, k, exact),
+            "key": str(key),
+        }
         for key in keys
     ]
     if anonymous:
@@ -429,7 +434,7 @@ def breakdown_labels(survey, data) -> dict:
     return labels
 
 
-def attach_breakdowns(survey, results, filters) -> bool:
+def attach_breakdowns(survey, results, filters, *, exact=False) -> bool:
     """Görünən hər rəqəmli/seçim sualının kartına ``by_program`` / ``by_course_year`` cədvəli əlavə edir.
 
     Yalnız tam (``ready``) nəticədə çağırılır; gizli və ya canlı nəticədə heç nə etmir.
@@ -451,7 +456,7 @@ def attach_breakdowns(survey, results, filters) -> bool:
             rows_by_key = {
                 key: entry for (dim, qid, key), entry in data.items() if dim == dimension and qid == question.pk
             }
-            table = _table(question, dimension, rows_by_key, labels, card, anonymous, k)
+            table = _table(question, dimension, rows_by_key, labels, card, anonymous, k, exact)
             card[f"by_{dimension}"] = table
             card["breakdowns"].append(table)
     return True

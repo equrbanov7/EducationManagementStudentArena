@@ -217,10 +217,10 @@ def matrix_counts(answer_rows) -> dict:
     return result
 
 
-def matrix_card(question, per_row, n, anonymous, k):
+def matrix_card(question, per_row, n, anonymous, k, *, hide=None):
     """Cədvəl sualının kartı (sahib 2026-12-03): ümumi paylanma (bütün meyarların balları birlikdə —
     «indeks») + hər meyar üzrə orta, 1–5 faizləri və «İstifadə etmirəm» payı. Anonim sorğuda balla
-    cavablanmış sayı ``< k`` olan meyar gizlidir."""
+    cavablanmış sayı ``< k`` olan meyar gizlidir (``hide`` — dəqiq rejimdə yuvarlaqlaşdırma olmadan da gizlətmə)."""
     from .answers import matrix_allows_na, matrix_rows
 
     combined: Counter = Counter()
@@ -231,7 +231,7 @@ def matrix_card(question, per_row, n, anonymous, k):
         scores = Counter({score: c for score, c in counts.items() if score != MATRIX_NA})
         scored = sum(scores.values())
         combined.update(scores)
-        hidden = anonymous and scored < k
+        hidden = (anonymous if hide is None else hide) and scored < k
         rows.append(
             {
                 "label": item.get("label", ""),
@@ -245,7 +245,11 @@ def matrix_card(question, per_row, n, anonymous, k):
                     []
                     if hidden
                     else [
-                        {"score": score, "pct": _pct(scores.get(score, 0), scored, anonymous)}
+                        {
+                            "score": score,
+                            "pct": _pct(scores.get(score, 0), scored, anonymous),
+                            "count": None if anonymous else scores.get(score, 0),
+                        }
                         for score in range(MATRIX_SCALE[0], MATRIX_SCALE[1] + 1)
                     ]
                 ),
@@ -261,7 +265,7 @@ def matrix_card(question, per_row, n, anonymous, k):
     return card
 
 
-def question_results(survey, *, with_identity=False, live=False, filters=None) -> dict:
+def question_results(survey, *, with_identity=False, live=False, filters=None, exact=False) -> dict:
     """``{"k", "n", "n_label", "suppressed", "live", "filtered", "questions": [...]}`` — bax modul sənədi.
 
     ``live=True`` — davam edən anonim sorğunun canlı, YALNIZ ümumi (aqreqat) rejimi: hədd
@@ -269,8 +273,14 @@ def question_results(survey, *, with_identity=False, live=False, filters=None) -
     ``filters`` (``survey_breakdown.SurveyFilters``, sahib 2026-12-03) — cavabın struktur
     snapshot-u üzrə süzgəc; canlı rejimdə nəzərə alınmır. Anonim sorğuda süzülmüş say (və hər
     sualın sayı) ümumidən 0 və ya ``≥ k`` fərqlənməlidir (``complement_ok``), əks halda gizlidir.
+
+    ``exact=True`` (sahib 2026-12-07, yalnız RİM rəhbərinin XLSX hesabatı): anonim sorğuda da DƏQİQ saylar və
+    faizlər (səbət / 5-lik yuvarlaq yox) və BÜTÜN açıq cavablar (sabit HMAC sırasında, 300 həddi yox). Gizlətmə
+    qaydaları (``n < k``, sualın ``< k`` cavabı, ``complement_ok``) dəyişmir; kimlik yenə yoxdur.
     """
     anonymous = survey.anonymous
+    exact = bool(exact and not live)
+    rounded = anonymous and not exact
     live = bool(live and anonymous)
     k = live_min_of(survey) if live else k_of(survey)
     with_identity = with_identity and not live
@@ -289,7 +299,7 @@ def question_results(survey, *, with_identity=False, live=False, filters=None) -
     questions = list(survey.template.questions.select_related("page").order_by("order", "code"))
     result = {
         "k": k,
-        "n": None if anonymous else n,
+        "n": None if rounded else n,
         "n_label": count_bucket(n),
         "suppressed": suppressed,
         "live": live,
@@ -330,7 +340,7 @@ def question_results(survey, *, with_identity=False, live=False, filters=None) -
             "submission__respondent__" + user_model.USERNAME_FIELD,
         ):
             texts[question_id].append({"text": text, "who": f"{first or ''} {last or ''}".strip() or username or ""})
-    elif live:
+    elif live or exact:
         keyed: dict = defaultdict(list)
         for question_id, text, answer_id in text_rows.values_list("question_id", "text", "pk"):
             keyed[question_id].append((_stable_order_key(survey, answer_id), text))
@@ -354,7 +364,7 @@ def question_results(survey, *, with_identity=False, live=False, filters=None) -
             "question": question,
             "kind": question.kind,
             "answered_label": count_bucket(count),
-            "answered": None if anonymous else count,
+            "answered": None if rounded else count,
             "hidden": anonymous
             and (count < k or (filtered and not complement_ok(count, k, totals.get(question.pk, 0)))),
             "is_text": question.kind in TEXT_KINDS,
@@ -371,20 +381,21 @@ def question_results(survey, *, with_identity=False, live=False, filters=None) -
                 card["insights"] = text_insights(
                     [item["text"] for item in items],
                     k=k,
-                    anonymous=anonymous,
+                    anonymous=rounded,
                     baseline_texts=baseline.get(question.pk, []) if filtered and anonymous else None,
                     salt=f"{survey.pk}:{question.pk}",
                 )
-                if anonymous and not live:
+                if anonymous and not live and not exact:
                     _RANDOM.shuffle(items)
-                card["texts"] = items[:TEXT_LIMIT]
-                card["texts_more"] = max(len(items) - TEXT_LIMIT, 0)
+                limit = len(items) if exact else TEXT_LIMIT
+                card["texts"] = items[:limit]
+                card["texts_more"] = max(len(items) - limit, 0)
             elif question.kind in CHOICE_KINDS:
-                card.update(choice_card(question, choices.get(question.pk, Counter()), count, anonymous))
+                card.update(choice_card(question, choices.get(question.pk, Counter()), count, rounded))
             elif question.kind == QuestionKind.MATRIX:
-                card.update(matrix_card(question, matrices.get(question.pk, {}), count, anonymous, k))
+                card.update(matrix_card(question, matrices.get(question.pk, {}), count, rounded, k, hide=anonymous))
             else:
-                card.update(number_card(question, numbers.get(question.pk, Counter()), count, anonymous))
+                card.update(number_card(question, numbers.get(question.pk, Counter()), count, rounded))
         cards.append(card)
     result["questions"] = cards
     return result
@@ -411,9 +422,10 @@ def respondents(survey) -> list:
     ]
 
 
-def participation(survey) -> dict:
-    """Gözlənilən / tamamlayan / faiz + vahidlər üzrə (anonim sorğuda səbət və 5-lik faiz)."""
-    anonymous = survey.anonymous
+def participation(survey, *, exact=False) -> dict:
+    """Gözlənilən / tamamlayan / faiz + vahidlər üzrə (anonim sorğuda səbət və 5-lik faiz; ``exact`` —
+    RİM hesabatında dəqiq say və 0,1-lik faiz: iştirak qəbzdən gəlir, cavabın məzmunu deyil)."""
+    anonymous = survey.anonymous and not exact
     audience = audience_user_ids(survey)
     done = set(SurveyParticipation.objects.filter(survey=survey).values_list("user_id", flat=True)) & audience
     total = {"expected": len(audience), "completed": len(done)}
@@ -431,11 +443,11 @@ def participation(survey) -> dict:
         }
         if not members:
             continue
-        rows.append(rate_row(unit["name"], len(members), len(members & done), anonymous))
-    return {**rate_row("", total["expected"], total["completed"], anonymous), "units": rows}
+        rows.append(rate_row(unit["name"], len(members), len(members & done), anonymous, exact=exact))
+    return {**rate_row("", total["expected"], total["completed"], anonymous, exact=exact), "units": rows}
 
 
-def rate_row(label, expected, completed, anonymous) -> dict:
+def rate_row(label, expected, completed, anonymous, *, exact=False) -> dict:
     rate = (100.0 * completed / expected) if expected else None
     if anonymous:
         return {
@@ -448,5 +460,5 @@ def rate_row(label, expected, completed, anonymous) -> dict:
         "label": label,
         "expected": expected,
         "completed": completed,
-        "rate": round(rate) if rate is not None else None,
+        "rate": (round(rate, 1) if exact else round(rate)) if rate is not None else None,
     }

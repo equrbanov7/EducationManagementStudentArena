@@ -55,7 +55,7 @@ def _keys_by_user(survey, user_ids) -> dict:
     return result
 
 
-def participation_breakdown(survey, dimensions=DIMENSIONS) -> dict:
+def participation_breakdown(survey, dimensions=DIMENSIONS, *, exact=False) -> dict:
     """``{ölçü: [rows]}`` — hər sətir ``rate_row`` forması; ölçülər ``PARTICIPATION_DIMENSIONS``-dən."""
     dimensions = tuple(dim for dim in dimensions if dim in PARTICIPATION_DIMENSIONS)
     audience = audience_user_ids(survey)
@@ -79,6 +79,7 @@ def participation_breakdown(survey, dimensions=DIMENSIONS) -> dict:
         rows = []
         for key in order_keys(dimension, list(groups), labels):
             expected, completed = groups[key]
-            rows.append(rate_row(group_label(dimension, key, labels), expected, completed, survey.anonymous))
+            label = group_label(dimension, key, labels)
+            rows.append(rate_row(label, expected, completed, survey.anonymous and not exact, exact=exact))
         result[dimension] = rows
     return result
