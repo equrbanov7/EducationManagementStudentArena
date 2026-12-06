@@ -302,6 +302,7 @@
             if (!form || !fields || !save || !title) return;
             title.textContent = row ? title.dataset.edit : title.dataset.create;
             q("[data-wl-plan-picker]").hidden = true;
+            window.EMSWorkloadPlaces.status(q("[data-wl-plan-status]"), "");
             var planButton = q("[data-wl-import-curriculum]");
             planButton.setAttribute("aria-expanded", "false");
             planButton.disabled = false;
@@ -337,6 +338,8 @@
                 showError(q("[data-wl-row-error]"), gettext("Əvvəlcə tapşırıq yaradılmalıdır."));
                 return;
             }
+            // Sahib 2026-12-06: boş məcburi sahələr (kredit, rəsmi saat, fənn) sorğudan ƏVVƏL göstərilir.
+            if (window.EMSWorkloadRowCheck && !window.EMSWorkloadRowCheck.ok(q("[data-wl-row-form]"))) return;
             var payload = forms().values(q("[data-wl-row-form]"));
             payload.task_id = STATE.task.id;
             payload.group_ids = payload.group_ids || [];
@@ -422,41 +425,27 @@
             }
             var request = rowModalRequest;
             var chair = filters().chair;
+            function planStatus(text, isError) { window.EMSWorkloadPlaces.status(q("[data-wl-plan-status]"), text, isError); }
             button.disabled = true;
-            showError(q("[data-wl-row-error]"), "");
+            planStatus(gettext("Tədris planı yüklənir…"));
             window.EMSCore.fetchJSON(host.dataset.curriculumUrl + "?chair=" + encodeURIComponent(chair))
                 .then(function (payload) {
                     if (request !== rowModalRequest || host !== root() || chair !== filters().chair) return;
                     var rows = payload.results || [];
                     if (!rows.length) {
-                        showError(q("[data-wl-row-error]"), gettext("Bu kafedranın ixtisasları üçün aktiv tədris planı sətri tapılmadı."));
+                        planStatus(gettext("Bu kafedranın məktəbindəki ixtisaslar üçün aktiv tədris planı tapılmadı. Fənni aşağıdakı «Fənn (kataloq)» sahəsindən seçin."), true);
                         return;
                     }
+                    planStatus("");
                     var select = q("[data-wl-plan-choice]");
-                    forms().planChoices(select, rows, function (row) {
-                        var label = fmt(gettext("%(subject)s · %(program)s · Semestr %(semester)s · %(credits)s kredit"), {
-                            subject: row.subject_name + (row.subject_code ? " (" + row.subject_code + ")" : ""),
-                            program: row.specialty_name, semester: row.semester_number, credits: row.credits || "—",
-                        });
-                        if (!row.has_variants) return label;
-                        var detail = fmt(gettext("Qəbul ili %(years)s · mühazirə %(lecture)s s · seminar %(seminar)s s · laboratoriya %(lab)s s"), {
-                            years: row.admission_years.join(", "), lecture: row.lecture_hours,
-                            seminar: row.seminar_hours, lab: row.lab_hours,
-                        });
-                        if (row.is_elective) {
-                            detail += " · " + (row.elective_group
-                                ? fmt(gettext("Seçmə blok %(group)s"), { group: row.elective_group })
-                                : gettext("Seçmə fənn"));
-                        }
-                        return label + " · " + detail;
-                    });
+                    forms().planChoices(select, rows, forms().planLabel);
                     box.hidden = false;
                     button.setAttribute("aria-expanded", "true");
                     var toggle = box.querySelector(".bootstrap-single-select__toggle");
                     (toggle || select).focus();
                 })
                 .catch(function (err) {
-                    if (request === rowModalRequest && host === root()) showError(q("[data-wl-row-error]"), messageFor(err && err.payload));
+                    if (request === rowModalRequest && host === root()) planStatus(messageFor(err && err.payload), true);
                 })
                 .finally(function () { if (request === rowModalRequest) button.disabled = false; });
         });
@@ -487,6 +476,7 @@
             form.elements.is_hourly_paid.checked = !!(assignment && assignment.is_hourly_paid);
             if (form.elements.group_id) form.elements.group_id.value = assignment ? assignment.group_id || "" : ""; // qrup bağı
             if (form.elements.sub_number) form.elements.sub_number.value = assignment ? assignment.sub_number || "" : "";
+            window.EMSWorkloadPlaces.fillAssign(form, assignment); // bölmə (qrup · Lab-1) + «Qrup qeydi»
         }
         var activitySelect = q("[data-wl-assign-activity]");
         if (activitySelect && Render) {

@@ -4,7 +4,8 @@ Adi axında doldurma ÖZÜ işləyir (dərs yazılanda və rəsmi saat dəyişə
 Bu əmr: önizləmə (defolt dry-run — nə əlavə / silinəcək, tarix + saat ilə) və toplu tətbiq (``--apply``).
 
 * ``--org`` təşkilatın slug-ı və ya ``all``; ``--offering`` (təkrarlana bilər) — yalnız bu jurnallar.
-* Namizədlər: rəsmi saatı yazılmış plan sətirlərinin (fənn + semestr + qrup) açılışları.
+* Namizədlər: rəsmi saatı yazılmış plan sətirlərinin (fənn + semestr + qrup) açılışları və rəsmi saatı yazılmış
+  intensiv sətirlərin öz jurnalları (sahib 2026-12-06).
 * Stdout: ``passive_autofill: açar=dəyər`` sayları; ``-v 2`` — jurnal üzrə sətirlər.
 """
 
@@ -20,7 +21,7 @@ from django.db.models import Q
 from core.rls import bypass_rls
 from core.rls_pooling import rls_worker_atomic
 
-from ...models import CourseOffering
+from ...models import CourseFormat, CourseOffering
 from ...passive_autofill import apply_offering
 
 PREFIX = "passive_autofill:"
@@ -28,16 +29,21 @@ _OFFICIAL = Q(official_lecture_hours__gt=0) | Q(official_seminar_hours__gt=0) | 
 
 
 def candidate_offerings(organization, offering_ids=()):
-    queryset = CourseOffering.objects.filter(organization=organization, is_active=True, group__isnull=False)
+    queryset = CourseOffering.objects.filter(organization=organization, is_active=True).filter(
+        Q(group__isnull=False) | Q(course_format=CourseFormat.INTENSIVE)
+    )
     if offering_ids:
         return queryset.filter(pk__in=offering_ids)
     Row = django_apps.get_model("workload", "TeachingTaskRow")
+    intensive = Row.objects.filter(_OFFICIAL, organization=organization, intensive_offering__isnull=False).values(
+        "intensive_offering_id"
+    )
     keys = set(
         Row.objects.filter(_OFFICIAL, organization=organization, subject__isnull=False, period__isnull=False)
         .values_list("subject_id", "period_id", "groups__id")
         .distinct()
     )
-    match = Q(pk__in=[])
+    match = Q(pk__in=intensive)
     for subject_id, period_id, group_id in keys:
         if group_id:
             match |= Q(subject_id=subject_id, period_id=period_id, group_id=group_id)
@@ -87,7 +93,7 @@ class Command(BaseCommand):
                         if verbose and (entry["add"] or entry["remove"]):
                             dates = ",".join(f"{day:%d.%m}@{start:%H:%M}" for day, start, _e, _h in entry["add"])
                             self.stdout.write(
-                                f"{PREFIX} offering={offering.pk} group={offering.group.name} "
+                                f"{PREFIX} offering={offering.pk} group={getattr(offering.group, 'name', 'intensiv')} "
                                 f"subject={offering.subject.name} kind={entry['kind']} official={entry['official']} "
                                 f"counted={entry['counted']} target={entry['target']} add=[{dates}] "
                                 f"remove={len(entry['remove'])}"

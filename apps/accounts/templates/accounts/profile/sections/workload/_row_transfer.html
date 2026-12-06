@@ -1,9 +1,15 @@
 {% load i18n %}
-<fieldset class="wl-form__field wl-form__field--wide" data-wl-transfer hidden
+{% comment %}
+Sətri başqa kafedraya köçürmə. İki yerdə görünür: «Plan sətrini redaktə et» modalının sonunda və
+«Başqa kafedraya göndər» rejimində 2-ci addım kimi (forma `wl-rowform--transfer` sinfi alır, nömrə və seçilmiş sətir
+xülasəsi yalnız o zaman görünür — `workload_row_transfer.js`).
+{% endcomment %}
+<fieldset class="wl-form__field wl-form__field--wide wl-xfer-target" data-wl-transfer hidden
           data-url="{% url 'workload:row_transfer' %}"
           data-options-url="{% url 'workload:row_transfer_destinations' %}">
-  <legend>{% trans "Başqa kafedraya köçür" context "accounts.workload" %}</legend>
-  <p>{% trans "Sətir müəllim bölgüsü və saatları ilə köçürülür. Jurnal və qiymətlər saxlanılır. Digər redaktələri əvvəlcə yadda saxlayın." context "accounts.workload" %}</p>
+  <legend><span class="wl-rowform__num wl-xfer-target__num" aria-hidden="true">2</span>{% trans "Hansı kafedraya köçürülsün?" context "accounts.workload" %}</legend>
+  <p class="wl-xfer-target__picked" data-wl-transfer-picked hidden></p>
+  <p class="wl-xfer-target__hint">{% trans "Sətir müəllim bölgüsü və saatları ilə köçürülür. Jurnal və qiymətlər saxlanılır. Bu sətirdə saxlanmamış dəyişiklik varsa, əvvəlcə yadda saxlayın." context "accounts.workload" %}</p>
   <label class="wl-form__field">
     <span>{% trans "Hədəf kafedra" context "accounts.workload" %}</span>
     <div class="bootstrap-single-select">
@@ -15,10 +21,11 @@
   </label>
   <label class="wl-form__field">
     <span>{% trans "Köçürmə səbəbi" context "accounts.workload" %}</span>
-    <textarea rows="2" maxlength="2000" data-wl-transfer-note></textarea>
+    <textarea rows="2" maxlength="2000" data-wl-transfer-note
+              placeholder="{% trans "Məs.: fənni Marketinq kafedrası tədris edir" context "accounts.workload" %}"></textarea>
   </label>
-  <button type="button" class="wl-btn wl-btn--ghost" data-wl-transfer-submit disabled>
-    {% trans "Kafedraya köçür" context "accounts.workload" %}
+  <button type="button" class="wl-btn wl-btn--primary" data-wl-transfer-submit disabled>
+    <i class="fas fa-right-left" aria-hidden="true"></i> {% trans "Kafedraya köçür" context "accounts.workload" %}
   </button>
   <p role="status" data-wl-transfer-status></p>
 </fieldset>

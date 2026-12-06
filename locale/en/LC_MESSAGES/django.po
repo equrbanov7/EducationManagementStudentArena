@@ -128832,3 +128832,143 @@ msgstr ""
 "The subject's official hours in «Teaching load» differ: %(hours)s. The "
 "approved syllabus does not change — the weekly plan will use these hours "
 "when a new version is opened."
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "Fənnin adi saatı: %%(total)s saat · %%(lecture)s mühazirə · %%(seminar)s seminar"
+msgstr "Subject's regular hours: %%(total)s h · %%(lecture)s lecture · %%(seminar)s seminar"
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "(%%(lab)s saat laboratoriya seminara daxildir)"
+msgstr "(%%(lab)s h of laboratory included in seminar)"
+
+msgctxt "accounts.workload_intensive"
+msgid "Bu fənnin adi saatı sistemdə tapılmadı — 3-cü bölmədə əl ilə yazın."
+msgstr "The subject's regular hours were not found — enter them in section 3."
+
+msgctxt "accounts.workload_intensive"
+msgid "Fənnin saatı yüklənir…"
+msgstr "Loading the subject's hours…"
+
+msgctxt "accounts.workload_intensive"
+msgid "Fənn seçiləndə onun adi (rəsmi) saatı burada görünəcək."
+msgstr "Once a subject is selected, its regular (official) hours appear here."
+
+msgctxt "accounts.workload_intensive"
+msgid "Müəllim və tələbələr"
+msgstr "Teacher and students"
+
+msgctxt "accounts.workload_intensive"
+msgid "Saatlar"
+msgstr "Hours"
+
+msgctxt "accounts.workload_intensive"
+msgid "Fənnin adi saatı — bir qrup üçün tədris planındakı saat (fənn seçiləndə dolur, lazım olsa dəyişin). İntensivdə — müəllimin bu kursda keçəcəyi və yükünə düşən saat."
+msgstr "Subject's regular hours — the curriculum hours for one group (filled when the subject is selected; change if needed). In the intensive course — the hours the teacher teaches in this course and that count toward their workload."
+
+msgctxt "accounts.workload_intensive"
+msgid "Növ"
+msgstr "Type"
+
+msgctxt "accounts.workload_intensive"
+msgid "Fənnin adi saatı"
+msgstr "Subject's regular hours"
+
+msgctxt "accounts.workload_intensive"
+msgid "İntensivdə"
+msgstr "In the intensive course"
+
+msgctxt "accounts.workload_intensive"
+msgid "Passiv (avtomatik)"
+msgstr "Passive (automatic)"
+
+msgctxt "accounts.workload_intensive"
+msgid "Mühazirə"
+msgstr "Lecture"
+
+msgctxt "accounts.workload_intensive"
+msgid "Seminar"
+msgstr "Seminars"
+
+msgctxt "accounts.workload_intensive"
+msgid "Mühazirə — fənnin adi saatı"
+msgstr "Lecture — subject's regular hours"
+
+msgctxt "accounts.workload_intensive"
+msgid "Mühazirə — intensivdə"
+msgstr "Lecture — in the intensive course"
+
+msgctxt "accounts.workload_intensive"
+msgid "Seminar — fənnin adi saatı"
+msgstr "Seminar — subject's regular hours"
+
+msgctxt "accounts.workload_intensive"
+msgid "Seminar — intensivdə"
+msgstr "Seminar — in the intensive course"
+
+msgctxt "accounts.workload_intensive"
+msgid "Cəmi"
+msgstr "Total"
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "Müəllim intensivin %%(teacher)s saatını jurnalda yazıb bitirəndən sonra qalan %%(passive)s saat «Passiv» kimi avtomatik doldurulur — semestrin əvvəlindən son dərs gününə qədər, bayrama düşməyən və müəllimin, tələbənin cədvəli ilə toqquşmayan günlərə."
+msgstr "Once the teacher has recorded the %%(teacher)s intensive hours in the journal, the remaining %%(passive)s hours are filled automatically as «Passive» — from the start of the semester to the last lesson day, on days that are not holidays and do not clash with the teacher's or the student's timetable."
+
+msgctxt "accounts.workload_intensive"
+msgid "Passiv saat qalmır — intensivin saatı fənnin adi saatına bərabərdir."
+msgstr "No passive hours remain — the intensive hours equal the subject's regular hours."
+
+msgctxt "accounts.workload_intensive"
+msgid "Fənnin adi saatını yazın — qalan (passiv) saat bununla hesablanır."
+msgstr "Enter the subject's regular hours — the remaining (passive) hours are calculated from them."
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "%%(kind)s: intensivin saatı fənnin adi saatından çoxdur."
+msgstr "%%(kind)s: the intensive hours exceed the subject's regular hours."
+
+msgctxt "accounts.workload_intensive"
+msgid "Tarix və səbəb"
+msgstr "Dates and reason"
+
+msgctxt "accounts.workload"
+msgid "Bu pəncərə nə edir?"
+msgstr "What does this window do?"
+
+msgctxt "accounts.workload"
+msgid "Bölmə"
+msgstr "Section"
+
+msgctxt "accounts.workload"
+msgid "Daha çox sətir göstər"
+msgstr "Show more rows"
+
+msgctxt "accounts.workload"
+msgid "Fənn adı, qrup (məs. 409) və ya müəllim…"
+msgstr "Subject, group (e.g. 409) or teacher…"
+
+msgctxt "accounts.workload"
+msgid "Fənn səhvən sizin kafedranın yük bölgüsünə düşübsə və onu başqa kafedra tədris edirsə, həmin sətri (fənn + qruplar) o kafedranın yük bölgüsünə köçürün. Saatlar və müəllim bölgüsü sətirlə gedir; jurnal və qiymətlər saxlanılır."
+msgstr "If a subject landed in your department's workload by mistake and another department teaches it, move that row (subject + groups) to that department's workload. Hours and teacher assignments move with the row; the journal and grades are kept."
+
+msgctxt "accounts.workload"
+msgid "Hansı kafedraya köçürülsün?"
+msgstr "Move to which department?"
+
+msgctxt "accounts.workload"
+msgid "Kafedranın yük sətirləri"
+msgstr "Department workload rows"
+
+msgctxt "accounts.workload"
+msgid "Köçürüləcək sətri tapın"
+msgstr "Find the row to move"
+
+msgctxt "accounts.workload"
+msgid "Məs.: fənni Marketinq kafedrası tədris edir"
+msgstr "E.g. the subject is taught by the Marketing department"
+
+msgctxt "accounts.workload"
+msgid "Sətir müəllim bölgüsü və saatları ilə köçürülür. Jurnal və qiymətlər saxlanılır. Bu sətirdə saxlanmamış dəyişiklik varsa, əvvəlcə yadda saxlayın."
+msgstr "The row moves with its teacher assignments and hours. The journal and grades are kept. If this row has unsaved changes, save them first."

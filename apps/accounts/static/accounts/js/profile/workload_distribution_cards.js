@@ -517,6 +517,7 @@
 
     function cardHtml(card, labels, teacher) {
         if (card.intensive && typeof Render.rowHtml === "function") return Render.rowHtml(card.rows[0], labels, teacher);
+        if (window.EMSWorkloadPlaces) window.EMSWorkloadPlaces.remember(card, sectionLabel); // çip «qrup · Lab-1»
         var editable = card.row_kind === "teaching";
         var meta = [card.period_label || card.season_label];
         if (card.credits) meta.push(fmt(gettext("%(credits)s kredit"), { credits: card.credits }));

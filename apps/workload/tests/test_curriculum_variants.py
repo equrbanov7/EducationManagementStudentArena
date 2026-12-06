@@ -67,3 +67,22 @@ class CurriculumVariantTest(TestCase):
             [(r["is_elective"], r["elective_group"]) for r in self.suggestions()],
             [(True, "A"), (True, "B"), (False, "")],
         )
+
+
+class SchoolLevelSpecialtyTest(CurriculumVariantTest):
+    """Sahib 2026-12-06: prod strukturu — ixtisas məktəbin (fakültənin) altındadır, kafedranın yox.
+
+    «Tədris planından fənn seç» əvvəl boş qaytarırdı (kafedranın alt-ağacında ixtisas yoxdur); təklif indi kafedranın
+    üst vahidinə enir. Sətir generatorunun dar qaydası (``chair_specialty_ids``) dəyişmir.
+    """
+
+    def test_specialty_under_the_school_still_yields_suggestions(self):
+        from apps.workload.services.curriculum_import import chair_specialty_ids
+
+        specialty = self.stack["specialty"]
+        specialty.parent = self.stack["faculty"]
+        specialty.save()
+        self.assertEqual(chair_specialty_ids(self.org, self.stack["chair"]), [])
+        self.plan_row(2026, 6, (30, 15, 0))
+        (row,) = self.suggestions()
+        self.assertEqual(row["specialty_id"], str(specialty.pk))

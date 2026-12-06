@@ -68,6 +68,8 @@ köçürməsi axını var (:mod:`apps.registrar.transfer`).
 
 from __future__ import annotations
 
+import datetime
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
@@ -92,10 +94,22 @@ _CTX = "registrar.guest_roster"
 def period_allows_roster(period) -> bool:
     """Akademik dövr siyahı dəyişikliyinə açıqdırmı (fail-closed).
 
-    Meyar UYDURULMUR — rəsmi qrup köçürməsi (:mod:`apps.registrar.transfer`)
-    ilə EYNİDİR: yalnız AKTİV CARİ dövr. Dövrü olmayan açılış da bağlı sayılır.
+    AKTİV dövr və: CARİ dövr (rəsmi qrup köçürməsi — :mod:`apps.registrar.transfer` — ilə eyni) və ya hələ
+    BAŞLAMAMIŞ gələcək dövr. Sahib 2026-12-06: «keçmiş dövr deyir, amma mən 2026/2027 Yaz semestrini seçmişəm» —
+    qadağa keçmiş dövrün transkriptini qorumaq üçündür; gələcək semestrin jurnalı (bölgü sehrbazı, alt qruplar)
+    əvvəlcədən qurulur. Dövrü olmayan açılış bağlı sayılır.
     """
-    return bool(getattr(period, "is_current", False) and getattr(period, "is_active", False))
+    if period is None or not getattr(period, "is_active", False):
+        return False
+    if getattr(period, "is_current", False):
+        return True
+    start = getattr(period, "start_date", None)
+    if isinstance(start, str):  # yaddaşdakı obyekt (hələ DB-dən oxunmayıb) mətn tarix saxlaya bilər
+        try:
+            start = datetime.date.fromisoformat(start)
+        except ValueError:
+            return False
+    return bool(start and start > timezone.localdate())
 
 
 def roster_block_reason(offering) -> str:

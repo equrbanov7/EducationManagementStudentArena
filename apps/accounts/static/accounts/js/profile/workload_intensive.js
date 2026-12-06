@@ -6,6 +6,10 @@
  * tələbə dəyişəndə `intensive_preview` hər tələbənin vəziyyətini göstərir (yazılacaq / adi jurnalda
  * aktivdir / yazıla bilməz). Kafedra «Yük bölgüsü»nün süzgəcindən oxunur (`[data-wl-chair]`).
  *
+ * Sahib 2026-12-06: fənn seçiləndə onun ADİ (rəsmi) saatı göstərilir və «Fənnin adi saatı» sütununa yazılır
+ * (`intensive_norm`); saat cədvəli canlı hesablanır: passiv = adi − intensivdə (mühazirə/seminar ayrıca). Müəllim
+ * intensivi jurnalda bitirəndə qalan saat «Passiv» kimi avtomatik dolur (server: `registrar.passive_autofill`).
+ *
  * AJAX-safe: `EMSDelegate.on` (bir dəfə) + DOM hər çağırışda yenidən axtarılır; əsas modul
  * (`window.EMSWorkloadDist`) null-safe oxunur.
  */
@@ -31,6 +35,108 @@
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#39;");
+    }
+
+    function fmt(template, params) {
+        return String(template || "").replace(/%\((\w+)\)s/g, function (match, key) {
+            return params && params[key] != null ? String(params[key]) : match;
+        });
+    }
+
+    function num(input) {
+        var value = parseInt(input && input.value, 10);
+        return isNaN(value) || value < 0 ? 0 : value;
+    }
+
+    /* ── Saat cədvəli: adi − intensivdə = passiv (növ üzrə) ─────────────────── */
+    function recalc() {
+        var el = modalEl();
+        if (!el) return;
+        var sums = { official: 0, plan: 0, passive: 0 };
+        var over = [];
+        el.querySelectorAll("[data-wli-kind]").forEach(function (row) {
+            var official = num(row.querySelector("[data-wli-official]"));
+            var plan = num(row.querySelector("[data-wli-plan]"));
+            var passive = Math.max(0, official - plan);
+            var isOver = official > 0 && plan > official;
+            row.classList.toggle("is-over", isOver);
+            if (isOver) over.push(row.dataset.wliKind);
+            var cell = row.querySelector("[data-wli-passive]");
+            if (cell) cell.textContent = String(passive);
+            sums.official += official;
+            sums.plan += plan;
+            sums.passive += passive;
+        });
+        Object.keys(sums).forEach(function (key) {
+            var node = el.querySelector('[data-wli-sum="' + key + '"]');
+            if (node) node.textContent = String(sums[key]);
+        });
+        var summary = el.querySelector("[data-wli-summary]");
+        if (!summary) return;
+        var data = summary.dataset;
+        var text;
+        if (over.length) {
+            text = over.map(function (kind) { return fmt(data.over, { kind: data[kind] || kind }); }).join(" ");
+        } else if (!sums.official) {
+            text = data.empty;
+        } else if (!sums.passive) {
+            text = data.none;
+        } else {
+            text = fmt(data.template, { teacher: sums.plan, passive: sums.passive });
+        }
+        summary.textContent = text || "";
+        summary.classList.toggle("is-over", over.length > 0);
+    }
+
+    /* ── Fənnin adi saatı (intensive_norm) ───────────────────────────────── */
+    var normSeq = 0;
+
+    function setNorm(state, hours) {
+        var node = document.querySelector("[data-wli-norm]");
+        if (!node) return;
+        var data = node.dataset;
+        var text = data.empty;
+        if (state === "loading") text = data.loading;
+        else if (state === "missing") text = data.missing;
+        else if (state === "found") {
+            text = fmt(data.template, hours);
+            if (hours.lab) text += " " + fmt(data.lab, hours);
+        }
+        node.textContent = text || "";
+        node.classList.toggle("is-found", state === "found");
+        node.classList.toggle("is-missing", state === "missing");
+    }
+
+    function fillOfficial(hours) {
+        var el = modalEl();
+        if (!el) return;
+        ["lecture", "seminar"].forEach(function (kind) {
+            var input = el.querySelector('[data-wli-kind="' + kind + '"] [data-wli-official]');
+            if (input) input.value = String(hours[kind] || 0);
+        });
+        recalc();
+    }
+
+    function loadNorm() {
+        var p = pickers();
+        var seq = ++normSeq;
+        if (!p || !p.subject.value()) {
+            setNorm("empty");
+            return;
+        }
+        setNorm("loading");
+        post("intensive_norm")
+            .then(function (payload) {
+                if (seq !== normSeq) return;
+                var hours = (payload && payload.hours) || {};
+                if (hours.total) {
+                    setNorm("found", hours);
+                    fillOfficial(hours);
+                } else {
+                    setNorm("missing");
+                }
+            })
+            .catch(function () { if (seq === normSeq) setNorm("missing"); });
     }
 
     function showError(text) {
@@ -66,6 +172,7 @@
         };
         if (!pickers.subject || !pickers.teacher || !pickers.students) return null;
         pickers.subject.on("change", preview);
+        pickers.subject.on("change", loadNorm);
         pickers.students.on("change", preview);
         return pickers;
     }
@@ -133,6 +240,9 @@
         }
         renderStudents([]);
         showError("");
+        normSeq += 1;
+        setNorm("empty");
+        recalc();
     }
 
     function open() {
@@ -189,6 +299,7 @@
         EMSDelegate.on("click", "[data-wl-open-intensive]", function () { open(); });
         EMSDelegate.on("click", "[data-wli-submit]", function (event, button) { submit(button); });
         EMSDelegate.on("click", "[data-wl-intensive-cancel]", function (event, button) { cancel(button); });
+        EMSDelegate.on("input", "[data-wli-official], [data-wli-plan]", function () { recalc(); });
     }
 
     if (typeof window.EMSReady === "function") {

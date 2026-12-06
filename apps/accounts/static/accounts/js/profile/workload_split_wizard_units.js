@@ -50,6 +50,33 @@
         return row.assignments.filter(function (a) { return KINDS.indexOf(a.activity) >= 0 && assignmentKey(row, a) === unitKey; });
     }
 
+    /* Sahib 2026-12-06 («seminarları paylamışam, amma Bölüşdür-lə daxil olanda təyin olunmayıb deyir»): kartda
+     * («Seminar bölgüsü» modalı) qrupsuz — bütün sətrə — yazılmış bölgü sehrbazın qrup bölmələrinə uyğun gəlmirdi və
+     * boş görünürdü. İndi İLKİN TƏKLİF kimi keçir («təklif» nişanı ilə), amma yalnız saat dəqiq uyğun gələndə —
+     * müəllimin yükü səssizcə artmasın və müəllimlər qruplara təxminən paylanmasın (yoxlama 2026-12-06):
+     *   qeydi tək qrupu göstərir (`note_group_id`) və saatı o qrupun bölmələrinin cəminə bərabərdir → o qrupa;
+     *   qrupsuz bölgülərin hamısı BİR müəllimindir və saat cəmi bütün bölmələrin cəminə bərabərdir → hər bölməyə.
+     * Saat bölmənin planıdır; «Təsdiqlə»də köhnə qrupsuz bölgü yeni bölmə bölgüləri ilə əvəzlənir (5-ci addımda görünür). */
+    function sharedHint(row, activity, unit) {
+        if (!unit.group || (row.groups || []).length < 2) return null;
+        var loose = row.assignments.filter(function (a) {
+            return a.activity === activity && !a.group_id && !a.sub_number;
+        });
+        if (!loose.length) return null;
+        var units = W.unitKeys(row)[activity];
+        var plan = row.plans[activity] || 0;
+        function sum(items) { return items.reduce(function (total, a) { return total + (Number(a.hours) || 0); }, 0); }
+        var noted = loose.filter(function (a) { return a.note_group_id === unit.group; });
+        var groupUnits = units.filter(function (u) { return u.group === unit.group; }).length;
+        if (noted.length === 1 && sum(noted) === plan * groupUnits) return noted[0];
+        var shared = loose.filter(function (a) { return !a.note_group_id; });
+        if (!shared.length || shared.length !== loose.length) return null;
+        var teachers = {};
+        shared.forEach(function (a) { teachers[a.is_vacant ? W.VACANT : String(a.teacher_id)] = true; });
+        if (Object.keys(teachers).length !== 1 || sum(shared) !== plan * units.length) return null;
+        return shared[0];
+    }
+
     W.unitState = function (row, activity, unit) {
         var k = key(row, activity, unit);
         if (!W.S.units[k]) {
@@ -62,10 +89,15 @@
             } else if (found.length > 1) {
                 st.keep = true;
                 st.hours = found.reduce(function (sum, a) { return sum + a.hours; }, 0);
-            } else if (unit.sub) {
+            } else {
                 // Bütün qrupa yazılmış müəllim yeni alt qruplara ilkin təklif kimi keçir (sonra dəyişmək olar).
-                var whole = existing(row, key(row, activity, { group: unit.group, sub: null }));
-                if (whole.length === 1 && !whole[0].is_vacant) st.teacher = String(whole[0].teacher_id);
+                var whole = unit.sub ? existing(row, key(row, activity, { group: unit.group, sub: null })) : [];
+                var hint = whole.length === 1 ? whole[0] : sharedHint(row, activity, unit);
+                if (hint && !hint.is_vacant) {
+                    st.teacher = String(hint.teacher_id);
+                    st.hourly = !!hint.is_hourly_paid;
+                    st.suggested = whole.length !== 1; // kartdakı qrupsuz bölgüdən təklif — nişanla göstərilir
+                }
             }
             W.S.units[k] = st;
         }
@@ -79,8 +111,18 @@
         return kindLabel(activity) + " — " + W.sectionLabel(row, unit.group, activity, unit.sub);
     }
 
-    function unitSize(unit, activity) {
-        if (!unit.group) return null;
+    // Sahib 2026-12-06: mühazirə / «birlikdə» bölmə — sətrin bütün qruplarının tələbə cəmi (əvvəl «—» idi).
+    function rowStudents(row) {
+        var total = null;
+        (row.groups || []).forEach(function (groupId) {
+            var size = W.sectionSize(groupId, "seminar", 0);
+            if (size != null) total = (total || 0) + size;
+        });
+        return total;
+    }
+
+    function unitSize(unit, activity, row) {
+        if (!unit.group) return row ? rowStudents(row) : null;
         return W.sectionSize(unit.group, activity, unit.sub);
     }
 
@@ -173,10 +215,13 @@
         units.forEach(function (unit) {
             var k = key(row, activity, unit);
             var st = W.unitState(row, activity, unit);
-            var size = unitSize(unit, activity);
+            var size = unitSize(unit, activity, row);
             var extra = st.found.filter(function (a) { return a.teacher_id; }).map(function (a) { return { id: a.teacher_id, name: a.teacher_name }; });
             html += '<div class="wl-wiz-unit' + (st.teacher || st.keep ? "" : " is-empty") + '" data-wl-wiz-unit="' + esc(k) + '">' +
-                '<span class="wl-wiz-unit__label">' + esc(unitLabel(row, activity, unit)) + "</span>" +
+                '<span class="wl-wiz-unit__label">' + esc(unitLabel(row, activity, unit)) +
+                (st.suggested && st.teacher ? ' <span class="wl-badge wl-badge--info" title="' +
+                    esc(gettext("Kartdakı qrupsuz bölgüdən götürülüb — yoxlayın")) + '">' + esc(gettext("təklif")) + "</span>" : "") +
+                "</span>" +
                 '<span class="wl-wiz-unit__size">' + (size != null ? esc(fmt(gettext("%(n)s tələbə"), { n: size })) : "") + "</span>" +
                 '<span class="wl-wiz-unit__teacher">' +
                 (st.keep
@@ -284,13 +329,14 @@
         var html = "";
         if (row.lecture_editable && W.active(row, "lecture")) {
             var st = lectureState(row);
-            html += "<tr><td>" + esc(fmt(gettext("Mühazirə — %(groups)s"), { groups: row.label })) + "</td><td>—</td><td>" + esc(W.teacherName(st.teacher)) +
+            var lectureSize = rowStudents(row);
+            html += "<tr><td>" + esc(fmt(gettext("Mühazirə — %(groups)s"), { groups: row.label })) + "</td><td>" + (lectureSize != null ? esc(lectureSize) : "—") + "</td><td>" + esc(W.teacherName(st.teacher)) +
                 (st.teacher !== st.initial ? ' <span class="wl-badge wl-badge--info">' + esc(gettext("dəyişir")) + "</span>" : "") + "</td><td>" + esc(W.hours(row.totals.lecture)) + "</td></tr>";
         }
         KINDS.forEach(function (activity) {
             W.unitKeys(row)[activity].forEach(function (unit) {
                 var u = W.unitState(row, activity, unit);
-                var size = unitSize(unit, activity);
+                var size = unitSize(unit, activity, row);
                 var who = u.keep ? u.found.map(function (a) { return a.teacher_name; }).join(", ") : W.teacherName(u.teacher);
                 html += '<tr class="' + (u.teacher || u.keep ? "" : "is-empty") + '"><td>' + esc(unitLabel(row, activity, unit)) + "</td><td>" + (size != null ? esc(size) : "—") + "</td><td>" + esc(who) + "</td><td>" +
                     esc(u.teacher || u.keep ? W.hours(u.hours) : "—") + "</td></tr>";
@@ -317,7 +363,7 @@
         });
         if (empty) html += '<p class="wl-wiz-note wl-wiz-note--warn"><i class="fas fa-user-slash" aria-hidden="true"></i> <span>' + esc(fmt(gettext("%(n)s bölməyə müəllim seçilməyib — onların saatı «bölünməyib» qalacaq."), { n: empty })) + "</span></p>";
         if (gone.length) {
-            html += '<div class="wl-wiz-note wl-wiz-note--warn"><i class="fas fa-trash-can" aria-hidden="true"></i> <span>' + esc(gettext("Bu köhnə bölgülər silinəcək:")) + "<ul>" +
+            html += '<div class="wl-wiz-note wl-wiz-note--warn"><i class="fas fa-trash-can" aria-hidden="true"></i> <span>' + esc(gettext("Bu köhnə bölgülər silinəcək (qrupsuz bölgünün yerinə yuxarıdakı bölmə bölgüləri yazılır):")) + "<ul>" +
                 gone.map(function (a) { return "<li>" + esc(kindLabel(a.activity) + " · " + a.teacher_name + " · " + W.hours(a.hours)) + "</li>"; }).join("") + "</ul></span></div>";
         }
         if (W.S.data.task.needs_amendment) html += amendBlock();
@@ -420,6 +466,7 @@
             var st = W.unitState(ref.row, ref.activity, ref.unit);
             if (st.keep) { st.keep = false; st.hours = ref.row.plans[ref.activity] || st.hours; }
             st.teacher = field.value;
+            st.suggested = false;
             W.render.teachers(W.q('[data-wl-wiz-panel="teachers"]'));
         });
         D.on("change", "[data-wl-wiz-teacher-all]", function (event, field) {

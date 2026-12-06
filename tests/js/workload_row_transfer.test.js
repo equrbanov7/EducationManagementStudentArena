@@ -14,7 +14,7 @@ function setup(fetchJSON) {
     const handlers = {};
     w.EMSCore = { fetchJSON };
     w.EMSWorkloadDist = { state: { task: { id: "source-task" } }, messageFor: payload => payload ? payload.message : "failed" };
-    w.EMSDelegate = { on: (_event, selector, fn) => { handlers[selector] = fn; } };
+    w.EMSDelegate = { on: (event, selector, fn) => { handlers[event === "keydown" ? `keydown ${selector}` : selector] = fn; } };
     w.EMSReady = { once: (_key, fn) => fn() };
     w.EMSBootstrapSelect = { refresh() {} };
     w.eval(source);
@@ -107,45 +107,76 @@ function sourcePicker(fetchJSON) {
     root.dataset.rowsUrl = "/rows/";
     w.document.body.append(root, dialog);
     dialog.innerHTML = `<h2 data-wl-row-heading></h2><div data-wl-row-fields></div>
-        <div data-wl-transfer-picker hidden><input data-wl-transfer-search><select data-wl-transfer-source></select>
-        <button data-wl-transfer-more hidden></button><p data-wl-source-status></p></div>
+        <div data-wl-transfer-picker hidden><input data-wl-transfer-search><p data-wl-source-status></p>
+        <div data-wl-transfer-source role="listbox"></div>
+        <button data-wl-transfer-more hidden></button></div>
         <button data-wl-import-curriculum></button><button data-wl-save-row></button>`;
+    const picked = w.document.createElement("p");
+    picked.dataset.wlTransferPicked = "";
+    picked.hidden = true;
+    form.querySelector("[data-wl-transfer]").prepend(picked);
     dialog.appendChild(form);
     form.dataset.wlRowForm = "";
     w.EMSWorkloadDist.q = selector => w.document.querySelector(selector);
     w.EMSWorkloadDist.modal = () => ({ show() { dialog.dataset.shown = "1"; } });
-    return { ...state, dialog, picker: dialog.querySelector("[data-wl-transfer-source]") };
+    const items = () => [...dialog.querySelectorAll("[data-wl-transfer-row]")];
+    return { ...state, dialog, picked, items, list: dialog.querySelector("[data-wl-transfer-source]"),
+        message: dialog.querySelector("[data-wl-source-status]") };
 }
 
-test("toolbar opens the existing dialog, pages the selected task and reuses the destination lookup", async () => {
+test("toolbar opens the dialog, shows rows as a visible list, pages and reuses the destination lookup", async () => {
     const urls = [];
     const s = sourcePicker(url => {
         urls.push(new URL(url, "https://test.invalid"));
         if (url.startsWith("/choices/")) return Promise.resolve({ results: [{ id: "target", name: "Kafedra" }] });
         const second = urls.at(-1).searchParams.get("offset") === "50";
-        return Promise.resolve({ rows: second ? [{ id: "b", subject: "Fənn B", groups: [{ name: "Qrup 2" }] }]
+        return Promise.resolve({ rows: second ? [{ id: "b", subject: "Fənn B", groups: [{ name: "Qrup 2" }],
+            total_hours: 75, assignments: [{ teacher_name: "Soyad Ad" }, { teacher_name: "Soyad Ad" }] }]
             : [{ id: "a", subject: "<Fənn A>", groups_text: "Qrup 1" }, { id: "skip", intensive: {} }],
-            next_offset: second ? 51 : 50, has_more: !second });
+            total: 3, next_offset: second ? 51 : 50, has_more: !second });
     });
     s.handlers["[data-wl-open-transfer]"]();
     await tick();
     assert.equal(s.dialog.dataset.shown, "1");
     assert.equal(urls[0].searchParams.get("task"), "source-task");
     assert.equal(s.dialog.querySelector("[data-wl-row-fields]").hidden, true);
-    assert.equal(s.picker.options.length, 2);
-    assert.equal(s.picker.options[1].textContent, "<Fənn A> · Qrup 1");
+    assert.equal(s.form.classList.contains("wl-rowform--transfer"), true);
+    assert.equal(s.items().length, 1); // intensiv sətir göstərilmir
+    assert.equal(s.items()[0].querySelector("strong").textContent, "<Fənn A>");
+    assert.equal(s.items()[0].querySelector("Fənn"), null); // ad mətn kimi, HTML kimi yox
+    assert.equal(s.items()[0].dataset.label, "<Fənn A> · Qrup 1");
+    assert.match(s.message.textContent, /1 \/ 2/);
     s.handlers["[data-wl-transfer-more]"]();
     await tick();
-    assert.equal(s.picker.options[2].textContent, "Fənn B · Qrup 2");
-    s.picker.value = "b";
-    s.handlers["[data-wl-transfer-source]"]({}, s.picker);
+    assert.equal(s.items().length, 2);
+    assert.match(s.items()[1].textContent, /75 saat · Soyad Ad$/);
+    s.handlers["[data-wl-transfer-row]"]({}, s.items()[1]);
     await tick();
+    assert.equal(s.items()[1].getAttribute("aria-selected"), "true");
+    assert.equal(s.items()[0].getAttribute("aria-selected"), "false");
+    assert.equal(s.picked.hidden, false);
+    assert.match(s.picked.textContent, /Fənn B · Qrup 2/);
     assert.equal(urls.at(-1).searchParams.get("row_id"), "b");
     assert.equal(s.select.options[1].value, "target");
     s.api.setMode(false);
+    assert.equal(s.form.classList.contains("wl-rowform--transfer"), false);
+    assert.equal(s.picked.hidden, true);
     assert.equal(s.dialog.querySelector("[data-wl-transfer-picker]").hidden, true);
     assert.equal(s.dialog.querySelector("[data-wl-row-fields]").hidden, false);
     assert.equal(s.dialog.querySelector("[data-wl-save-row]").hidden, false);
+});
+
+test("search with no matches says so instead of leaving an empty dropdown", async () => {
+    const s = sourcePicker(() => Promise.resolve({ rows: [], total: 0, next_offset: 0, has_more: false }));
+    s.handlers["[data-wl-open-transfer]"]();
+    await tick();
+    assert.equal(s.list.hidden, true);
+    assert.match(s.message.textContent, /köçürülə bilən sətir yoxdur/);
+    s.dialog.querySelector("[data-wl-transfer-search]").value = "xyz";
+    s.handlers["[data-wl-transfer-search]"]();
+    await new Promise(resolve => setTimeout(resolve, 300));
+    await tick();
+    assert.match(s.message.textContent, /«xyz» üzrə sətir tapılmadı/);
 });
 
 test("a late source response cannot repopulate a row editor reopened in its original mode", async () => {
@@ -155,5 +186,5 @@ test("a late source response cannot repopulate a row editor reopened in its orig
     s.api.setMode(false);
     resolve({ rows: [{ id: "old", subject: "Old" }], has_more: false });
     await tick();
-    assert.equal(s.picker.options.length, 1);
+    assert.equal(s.items().length, 0);
 });

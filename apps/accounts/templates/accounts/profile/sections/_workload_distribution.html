@@ -360,7 +360,12 @@ və `profile.html`-dən yüklənir; dinamik dəyərlər `data-*` atributları il
               <span>{% trans "Saat" context "accounts.workload" %}</span>
               <input type="number" name="hours" min="1" value="1" required>
             </label>
-            <label class="wl-form__field">
+            {# Sahib 2026-12-06: redaktədə bölgünün bölməsi (qrup · Lab-1) görünsün — `Render.placeLabel`. #}
+            <p class="wl-assign__place" data-wl-assign-place hidden>
+              <i class="fas fa-layer-group" aria-hidden="true"></i>
+              <span>{% trans "Bölmə" context "accounts.workload" %}:</span> <strong data-wl-assign-place-text></strong>
+            </p>
+            <label class="wl-form__field" data-wl-assign-note>
               <span>{% trans "Qrup qeydi" context "accounts.workload" %}</span>
               <input type="text" name="groups_note" maxlength="255" placeholder="{% trans '236 İ ing, 2-ci yarımqrup' context 'accounts.workload' %}">
             </label>

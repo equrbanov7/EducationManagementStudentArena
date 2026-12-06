@@ -4143,3 +4143,43 @@ msgstr "Строка плана уже есть"
 
 msgid "Yenə də əlavə et"
 msgstr "Всё равно добавить"
+
+#, javascript-format
+msgid "%(shown)s / %(total)s sətir göstərilir — köçürmək istədiyinizi seçin."
+msgstr "Показано %(shown)s / %(total)s строк — выберите строку для переноса."
+
+msgid "Adsız fənn"
+msgstr "Предмет без названия"
+
+msgid "Bu kafedranın bölgüsündə köçürülə bilən sətir yoxdur."
+msgstr "В нагрузке этой кафедры нет строк, которые можно перенести."
+
+msgid "Bu kafedranın məktəbindəki ixtisaslar üçün aktiv tədris planı tapılmadı. Fənni aşağıdakı «Fənn (kataloq)» sahəsindən seçin."
+msgstr "Для специальностей школы этой кафедры не найден активный учебный план. Выберите предмет в поле «Предмет (каталог)» ниже."
+
+msgid "Bu köhnə bölgülər silinəcək (qrupsuz bölgünün yerinə yuxarıdakı bölmə bölgüləri yazılır):"
+msgstr "Эти старые распределения будут удалены (распределения без группы заменяются распределениями по разделам выше):"
+
+msgid "Fənni seçin və ya adını yazın."
+msgstr "Выберите предмет или введите его название."
+
+msgid "Fənnin kreditini yazın — kreditsiz plan sətri saxlanmır."
+msgstr "Укажите кредиты предмета — строка плана без кредитов не сохраняется."
+
+msgid "Fənnin rəsmi saatını yazın (5-ci bölmə) — ən azı bir növ."
+msgstr "Укажите официальные часы предмета (раздел 5) — хотя бы один вид."
+
+msgid "Kartdakı qrupsuz bölgüdən götürülüb — yoxlayın"
+msgstr "Взято из распределения без группы на карточке — проверьте"
+
+msgid "Seçilmiş sətir:"
+msgstr "Выбранная строка:"
+
+msgid "Tədris planı yüklənir…"
+msgstr "Загрузка учебного плана…"
+
+msgid "təklif"
+msgstr "предложено"
+
+msgid "«%s» üzrə sətir tapılmadı. Fənnin adını və ya qrup nömrəsini başqa cür yazın."
+msgstr "По запросу «%s» строки не найдены. Попробуйте иначе написать предмет или номер группы."

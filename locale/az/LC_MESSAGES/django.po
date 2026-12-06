@@ -128037,3 +128037,143 @@ msgid ""
 msgstr ""
 "Fənnin «Dərs yükü»ndəki rəsmi saatı fərqlidir: %(hours)s. Təsdiqlənmiş "
 "sillabus dəyişmir — yeni versiya açılanda həftəlik plan bu saatla qurulacaq."
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "Fənnin adi saatı: %%(total)s saat · %%(lecture)s mühazirə · %%(seminar)s seminar"
+msgstr "Fənnin adi saatı: %%(total)s saat · %%(lecture)s mühazirə · %%(seminar)s seminar"
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "(%%(lab)s saat laboratoriya seminara daxildir)"
+msgstr "(%%(lab)s saat laboratoriya seminara daxildir)"
+
+msgctxt "accounts.workload_intensive"
+msgid "Bu fənnin adi saatı sistemdə tapılmadı — 3-cü bölmədə əl ilə yazın."
+msgstr "Bu fənnin adi saatı sistemdə tapılmadı — 3-cü bölmədə əl ilə yazın."
+
+msgctxt "accounts.workload_intensive"
+msgid "Fənnin saatı yüklənir…"
+msgstr "Fənnin saatı yüklənir…"
+
+msgctxt "accounts.workload_intensive"
+msgid "Fənn seçiləndə onun adi (rəsmi) saatı burada görünəcək."
+msgstr "Fənn seçiləndə onun adi (rəsmi) saatı burada görünəcək."
+
+msgctxt "accounts.workload_intensive"
+msgid "Müəllim və tələbələr"
+msgstr "Müəllim və tələbələr"
+
+msgctxt "accounts.workload_intensive"
+msgid "Saatlar"
+msgstr "Saatlar"
+
+msgctxt "accounts.workload_intensive"
+msgid "Fənnin adi saatı — bir qrup üçün tədris planındakı saat (fənn seçiləndə dolur, lazım olsa dəyişin). İntensivdə — müəllimin bu kursda keçəcəyi və yükünə düşən saat."
+msgstr "Fənnin adi saatı — bir qrup üçün tədris planındakı saat (fənn seçiləndə dolur, lazım olsa dəyişin). İntensivdə — müəllimin bu kursda keçəcəyi və yükünə düşən saat."
+
+msgctxt "accounts.workload_intensive"
+msgid "Növ"
+msgstr "Növ"
+
+msgctxt "accounts.workload_intensive"
+msgid "Fənnin adi saatı"
+msgstr "Fənnin adi saatı"
+
+msgctxt "accounts.workload_intensive"
+msgid "İntensivdə"
+msgstr "İntensivdə"
+
+msgctxt "accounts.workload_intensive"
+msgid "Passiv (avtomatik)"
+msgstr "Passiv (avtomatik)"
+
+msgctxt "accounts.workload_intensive"
+msgid "Mühazirə"
+msgstr "Mühazirə"
+
+msgctxt "accounts.workload_intensive"
+msgid "Seminar"
+msgstr "Seminar"
+
+msgctxt "accounts.workload_intensive"
+msgid "Mühazirə — fənnin adi saatı"
+msgstr "Mühazirə — fənnin adi saatı"
+
+msgctxt "accounts.workload_intensive"
+msgid "Mühazirə — intensivdə"
+msgstr "Mühazirə — intensivdə"
+
+msgctxt "accounts.workload_intensive"
+msgid "Seminar — fənnin adi saatı"
+msgstr "Seminar — fənnin adi saatı"
+
+msgctxt "accounts.workload_intensive"
+msgid "Seminar — intensivdə"
+msgstr "Seminar — intensivdə"
+
+msgctxt "accounts.workload_intensive"
+msgid "Cəmi"
+msgstr "Cəmi"
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "Müəllim intensivin %%(teacher)s saatını jurnalda yazıb bitirəndən sonra qalan %%(passive)s saat «Passiv» kimi avtomatik doldurulur — semestrin əvvəlindən son dərs gününə qədər, bayrama düşməyən və müəllimin, tələbənin cədvəli ilə toqquşmayan günlərə."
+msgstr "Müəllim intensivin %%(teacher)s saatını jurnalda yazıb bitirəndən sonra qalan %%(passive)s saat «Passiv» kimi avtomatik doldurulur — semestrin əvvəlindən son dərs gününə qədər, bayrama düşməyən və müəllimin, tələbənin cədvəli ilə toqquşmayan günlərə."
+
+msgctxt "accounts.workload_intensive"
+msgid "Passiv saat qalmır — intensivin saatı fənnin adi saatına bərabərdir."
+msgstr "Passiv saat qalmır — intensivin saatı fənnin adi saatına bərabərdir."
+
+msgctxt "accounts.workload_intensive"
+msgid "Fənnin adi saatını yazın — qalan (passiv) saat bununla hesablanır."
+msgstr "Fənnin adi saatını yazın — qalan (passiv) saat bununla hesablanır."
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "%%(kind)s: intensivin saatı fənnin adi saatından çoxdur."
+msgstr "%%(kind)s: intensivin saatı fənnin adi saatından çoxdur."
+
+msgctxt "accounts.workload_intensive"
+msgid "Tarix və səbəb"
+msgstr "Tarix və səbəb"
+
+msgctxt "accounts.workload"
+msgid "Bu pəncərə nə edir?"
+msgstr "Bu pəncərə nə edir?"
+
+msgctxt "accounts.workload"
+msgid "Bölmə"
+msgstr "Bölmə"
+
+msgctxt "accounts.workload"
+msgid "Daha çox sətir göstər"
+msgstr "Daha çox sətir göstər"
+
+msgctxt "accounts.workload"
+msgid "Fənn adı, qrup (məs. 409) və ya müəllim…"
+msgstr "Fənn adı, qrup (məs. 409) və ya müəllim…"
+
+msgctxt "accounts.workload"
+msgid "Fənn səhvən sizin kafedranın yük bölgüsünə düşübsə və onu başqa kafedra tədris edirsə, həmin sətri (fənn + qruplar) o kafedranın yük bölgüsünə köçürün. Saatlar və müəllim bölgüsü sətirlə gedir; jurnal və qiymətlər saxlanılır."
+msgstr "Fənn səhvən sizin kafedranın yük bölgüsünə düşübsə və onu başqa kafedra tədris edirsə, həmin sətri (fənn + qruplar) o kafedranın yük bölgüsünə köçürün. Saatlar və müəllim bölgüsü sətirlə gedir; jurnal və qiymətlər saxlanılır."
+
+msgctxt "accounts.workload"
+msgid "Hansı kafedraya köçürülsün?"
+msgstr "Hansı kafedraya köçürülsün?"
+
+msgctxt "accounts.workload"
+msgid "Kafedranın yük sətirləri"
+msgstr "Kafedranın yük sətirləri"
+
+msgctxt "accounts.workload"
+msgid "Köçürüləcək sətri tapın"
+msgstr "Köçürüləcək sətri tapın"
+
+msgctxt "accounts.workload"
+msgid "Məs.: fənni Marketinq kafedrası tədris edir"
+msgstr "Məs.: fənni Marketinq kafedrası tədris edir"
+
+msgctxt "accounts.workload"
+msgid "Sətir müəllim bölgüsü və saatları ilə köçürülür. Jurnal və qiymətlər saxlanılır. Bu sətirdə saxlanmamış dəyişiklik varsa, əvvəlcə yadda saxlayın."
+msgstr "Sətir müəllim bölgüsü və saatları ilə köçürülür. Jurnal və qiymətlər saxlanılır. Bu sətirdə saxlanmamış dəyişiklik varsa, əvvəlcə yadda saxlayın."

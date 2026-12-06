@@ -17,12 +17,18 @@
           <form class="wl-form wl-rowform" data-wl-row-form novalidate>
             <input type="hidden" name="row_id" data-wl-row-id>
             <input type="hidden" name="season" data-wl-row-season>
+            {% comment %}Sahib 2026-12-06: xəta formanın ƏN ÜSTÜNDƏ (əvvəl ən altda idi, görünmürdü); «Yadda saxla»da boş
+            məcburi sahələr qırmızı çərçivə ilə göstərilir və modal xətaya sürüşür — `workload_row_validate.js`.{% endcomment %}
+            <p class="wl-form__error wl-rowform__error" data-wl-row-error role="alert" tabindex="-1" hidden></p>
             {% include "accounts/profile/sections/workload/_transfer_source_picker.html" %}
             <fieldset class="border-0 p-0 m-0" data-wl-row-fields>
             <div class="wl-rowform__plan">
               <button type="button" class="wl-btn wl-btn--ghost wl-btn--sm" data-wl-import-curriculum aria-controls="wl-plan-picker" aria-expanded="false">
                 <i class="fas fa-list" aria-hidden="true"></i> {% trans "Tədris planından fənn seç" context "accounts.workload" %}
               </button>
+              {% comment %}2026-12-06: yükləmə / «plan tapılmadı» mesajı düymənin YANINDA — əvvəl formanın ən altına yazılırdı
+              və «klikləyəndə heç nə baş vermir» kimi görünürdü.{% endcomment %}
+              <p class="wl-rowform__hint" data-wl-plan-status role="status" aria-live="polite" hidden></p>
               <div id="wl-plan-picker" class="wl-rowform__picker" data-wl-plan-picker hidden>
                 <label class="wl-form__field" for="wl-plan-choice">{% trans "Tədris planının sətri" context "accounts.workload" %}</label>
                 <div class="bootstrap-single-select">
@@ -181,7 +187,6 @@
               </div>
             </details>
             </fieldset>
-            <p class="wl-form__error" data-wl-row-error role="alert" hidden></p>
             <ul class="wl-form__warnings" data-wl-row-warnings hidden></ul>
             {% include "accounts/profile/sections/workload/_row_transfer.html" %}
           </form>

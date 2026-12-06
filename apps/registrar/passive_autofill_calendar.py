@@ -10,6 +10,8 @@ QAYDALAR
 * Saat: universitetin standart cütlərindən (``schedule.STANDARD_LESSON_TIMES``) İLKİ ki, həmin vaxtda nə MÜƏLLİMİN,
   nə QRUPUN cədvəl slotu (həftə günü + üst/alt həftə) və ya jurnal dərsi var. Saatsız dərs bütün günü tutur.
 * Həftədə əvvəl ən çox 2, çatmırsa 3, yenə çatmırsa hər iş günü (sahib: «həftədə 2–3, lazım olsa çox»).
+* İntensiv kurs (qrupsuz, sahib 2026-12-06): «qrup» əvəzinə kursun TƏLƏBƏLƏRİ — onların həmin semestrdəki bütün
+  qeydiyyatlarının və öz qruplarının cədvəli / dərsləri; son gün — intensivin son dərs günü (``until``).
 """
 
 from __future__ import annotations
@@ -45,6 +47,37 @@ def _overlaps(a_start, a_end, b_start, b_end) -> bool:
     return a_start < b_end and b_start < a_end
 
 
+def _audience(offering) -> Q:
+    """Kimin cədvəli ilə toqquşmamalı: qrup jurnalında qrup; intensivdə kursun tələbələri (qeydiyyat + öz qrupu)."""
+    if offering.group_id:
+        return Q(offering__group_id=offering.group_id)
+    audience = Q(offering_id=offering.pk)
+    if not getattr(offering, "is_intensive", False):
+        return audience
+    from .models import Enrollment, StudentAcademicRecord
+
+    live = (Enrollment.Status.ENROLLED, Enrollment.Status.COMPLETED)
+    rows = list(
+        Enrollment.objects.filter(offering_id=offering.pk, status__in=live).values_list("student_id", "source_group_id")
+    )
+    student_ids = {student for student, _group in rows}
+    if not student_ids:
+        return audience
+    group_ids = {group for _student, group in rows if group}
+    group_ids |= set(
+        StudentAcademicRecord.objects.filter(
+            organization_id=offering.organization_id, student_id__in=student_ids, group__isnull=False
+        ).values_list("group_id", flat=True)
+    )
+    offering_ids = Enrollment.objects.filter(
+        organization_id=offering.organization_id,
+        student_id__in=student_ids,
+        status__in=live,
+        offering__period_id=offering.period_id,
+    ).values_list("offering_id", flat=True)
+    return audience | Q(offering_id__in=offering_ids) | Q(offering__group_id__in=group_ids)
+
+
 class BusyMap:
     """Müəllimin və qrupun dövr üzrə məşğulluğu: həftəlik cədvəl slotları + konkret tarixli jurnal dərsləri."""
 
@@ -56,7 +89,7 @@ class BusyMap:
         self.period = offering.period
         self.teacher_ids = {pk for pk in teacher_ids if pk}
         org_id = offering.organization_id
-        audience = Q(offering__group_id=offering.group_id) if offering.group_id else Q(offering_id=offering.pk)
+        audience = _audience(offering)
         teacher_q = Q(instructor_id__in=self.teacher_ids) | Q(
             instructor__isnull=True, offering__instructor_id__in=self.teacher_ids
         )
@@ -109,8 +142,10 @@ class BusyMap:
         self.per_week[day.isocalendar()[:2]] += 1
 
 
-def working_days(offering, calendar, *, today=None):
-    """Semestrin əvvəlindən BU GÜNƏ qədər iş günləri (bayram / qeyri-iş günü çıxılır).
+def working_days(offering, calendar, *, today=None, until=None):
+    """Semestrin əvvəlindən BU GÜNƏ (``until`` verilibsə — ondan da gec olmayaraq) qədər iş günləri.
+
+    Bayram / qeyri-iş günü çıxılır. ``until`` — intensiv kursun son dərs günü (sahib 2026-12-06).
 
     Gələcək tarixə dərs yazılmır (jurnalın adi qaydası) — yerləşməyən saat ``unplaced`` qalır və növbəti tətikdə
     (dərs yazılanda, sətir saxlananda, gecə əmri) yenidən sınanır.
@@ -120,6 +155,8 @@ def working_days(offering, calendar, *, today=None):
     if start is None:
         return []
     end = today or timezone.localdate()
+    if until is not None:
+        end = min(end, until)
     period_end = _as_date(getattr(period, "end_date", None))
     if period_end is not None:
         end = min(end, period_end)

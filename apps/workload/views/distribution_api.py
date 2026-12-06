@@ -48,6 +48,7 @@ from ..services.patok_streams import STREAM_ERRORS
 from ..services.plan_row_duplicates import DuplicatePlanRow, ensure_no_duplicate, log_forced_duplicate
 from ..services.practical_sync import after_row_save
 from ..services.row_derivation import period_season, prepare_row_payload, specialty_by_group
+from ..services.row_rules import ROW_RULE_CODES, period_choices, prepare_rules
 from ..services.tasks import ROW_HAS_OBJECTIONS, TOTAL_BELOW_ASSIGNED
 from ._base import active_organization, actor_for, denied, error, json_body, no_org
 from .all_chairs_api import all_chairs_rows
@@ -77,6 +78,7 @@ _INPUT_CODES = frozenset(
         "workload.sub_number_activity",
         *STREAM_ERRORS,
         *OFFICIAL_INPUT_CODES,  # sahib 2026-12-05: rəsmi saat məcburidir / müəllimin saatı ondan çox ola bilməz
+        *ROW_RULE_CODES,  # sahib 2026-12-06: keçmiş illərin semestri / kreditsiz sətir (``services.row_rules``)
     }
 )
 
@@ -286,7 +288,6 @@ def options(request) -> JsonResponse:
         return denied(exc)
 
     OrgUnit = django_apps.get_model("organizations", "OrgUnit")
-    AcademicPeriod = django_apps.get_model("organizations", "AcademicPeriod")
     Subject = django_apps.get_model("registrar", "Subject")
 
     specialties = list(
@@ -303,11 +304,7 @@ def options(request) -> JsonResponse:
             "id", "name", "path"
         )[:2000]
     )
-    periods = list(
-        AcademicPeriod.objects.filter(organization=organization, is_active=True)
-        .order_by("-start_date")
-        .only("id", "name", "academic_year", "start_date")[:40]
-    )
+    periods = period_choices(organization)  # 2026-12-06: cari, sonrakılar və bir əvvəlki semestr
     # Sahib 2026-12-01: modalda «Fəsil» yoxdur — dövrün fəsli və qrupun ixtisası qeyd kimi göstərilir.
     group_specialty = specialty_by_group(groups, [item["id"] for item in specialties])
     search = (request.GET.get("q") or "").strip()
@@ -369,7 +366,7 @@ def curriculum(request) -> JsonResponse:
         ensure_can_manage(actor, chair.pk)
     except WorkloadDenied as exc:
         return denied(exc)
-    suggestions = curriculum_row_suggestions(organization=organization, chair=chair)
+    suggestions = curriculum_row_suggestions(organization=organization, chair=chair, limit=1000)  # məktəb səviyyəsi
     return JsonResponse({"ok": True, "results": suggestions, "count": len(suggestions)})
 
 
@@ -421,6 +418,7 @@ def row_save(request) -> JsonResponse:
         # İcazə ƏVVƏL: baxış hüququ olan başqa kafedraların sətirlərini 409 cavabında görməsin.
         ensure_can_manage(actor, instance.chair_id)
         previous_practical = row.seminar_is_practical if row is not None else None
+        payload = prepare_rules(organization, payload, row)  # 2026-12-06: semestr pəncərəsi + məcburi kredit
         payload = prepare_official(payload, row)
         forced = ensure_no_duplicate(task=instance, data=payload, row=row)
         saved = save_row_amended(
