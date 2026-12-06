@@ -131118,3 +131118,42 @@ msgstr "Optionen"
 msgctxt "surveys.builder"
 msgid "Meyarlar"
 msgstr "Kriterien"
+
+msgctxt "surveys.breakdown"
+msgid ""
+"Nəticəni kimlərin cavabına görə süzmək və hər sualın altında nəyə görə "
+"bölmək istədiyinizi seçin."
+msgstr ""
+"Wählen Sie, wessen Antworten zählen und wie das Ergebnis unter jeder Frage "
+"aufgeteilt wird."
+
+msgctxt "surveys.breakdown"
+msgid "Filtrləri sıfırla"
+msgstr "Filter zurücksetzen"
+
+msgctxt "surveys.breakdown"
+msgid "Seçilmiş filtrlər"
+msgstr "Gewählte Filter"
+
+msgctxt "surveys.breakdown"
+msgid "Kimlərin cavabı"
+msgstr "Wessen Antworten"
+
+msgctxt "surveys.breakdown"
+msgid "Nəticəni necə bölək"
+msgstr "Wie das Ergebnis aufgeteilt wird"
+
+#, python-format
+msgctxt "surveys.breakdown"
+msgid ""
+"Hər sualın altında «%(by)s» üzrə cədvəl açılır: faiz və (RİM rəhbərinə) "
+"dəqiq say. Anonimlik həddindən az cavablı xana gizlədilir."
+msgstr ""
+"Unter jeder Frage öffnet sich eine Tabelle nach „%(by)s“: Prozente und (für "
+"die QM-Leitung) genaue Anzahlen. Zellen mit weniger Antworten als die "
+"Anonymitätsschwelle sind verborgen."
+
+#, python-format
+msgctxt "surveys.breakdown"
+msgid "İştirak — %(dim)s üzrə"
+msgstr "Teilnahme nach %(dim)s"

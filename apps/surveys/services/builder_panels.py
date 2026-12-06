@@ -324,7 +324,7 @@ def _results_context(request, survey, manage, section="surveys-builder") -> dict
         # Sahib 2026-12-03: gündəlik iştirak (hamıya; anonim sorğuda sahibdən başqasına səbətlə) və
         # YALNIZ sahib hesabına: iştirakçı adları + «gizlilik keçidi» (başqalarında bu açar heç yaranmır).
         owner = is_identity_owner(getattr(request, "user", None), request)
-        data["daily"] = daily_participation(survey, exact=owner)
+        data["daily"] = daily_participation(survey, exact=owner or rim)
         if owner:
             data["owner"] = owner_panel(survey, request, reveal=request.GET.get("sv_reveal") == "1")
     if state == "ready":

@@ -129639,3 +129639,41 @@ msgstr "Варианты"
 msgctxt "surveys.builder"
 msgid "Meyarlar"
 msgstr "Критерии"
+
+msgctxt "surveys.breakdown"
+msgid ""
+"Nəticəni kimlərin cavabına görə süzmək və hər sualın altında nəyə görə "
+"bölmək istədiyinizi seçin."
+msgstr ""
+"Выберите, чьи ответы учитывать и как разбить результат под каждым вопросом."
+
+msgctxt "surveys.breakdown"
+msgid "Filtrləri sıfırla"
+msgstr "Сбросить фильтры"
+
+msgctxt "surveys.breakdown"
+msgid "Seçilmiş filtrlər"
+msgstr "Выбранные фильтры"
+
+msgctxt "surveys.breakdown"
+msgid "Kimlərin cavabı"
+msgstr "Чьи ответы"
+
+msgctxt "surveys.breakdown"
+msgid "Nəticəni necə bölək"
+msgstr "Как разбить результат"
+
+#, python-format
+msgctxt "surveys.breakdown"
+msgid ""
+"Hər sualın altında «%(by)s» üzrə cədvəl açılır: faiz və (RİM rəhbərinə) "
+"dəqiq say. Anonimlik həddindən az cavablı xana gizlədilir."
+msgstr ""
+"Под каждым вопросом открывается таблица по «%(by)s»: проценты и (для "
+"руководителя ОКО) точные числа. Ячейки с ответами меньше порога анонимности "
+"скрыты."
+
+#, python-format
+msgctxt "surveys.breakdown"
+msgid "İştirak — %(dim)s üzrə"
+msgstr "Участие — по: %(dim)s"

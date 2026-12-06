@@ -214,7 +214,9 @@ def filter_fields(survey, filters) -> list:
         return [{"value": pk, "label": name} for pk, name in sorted(items.items(), key=lambda item: item[1])]
 
     return [
-        _select(PARAMS["faculty_id"], pgettext(CTX, "Fakültə"), value.get(PARAMS["faculty_id"], ""), by_name(faculties)),
+        _select(
+            PARAMS["faculty_id"], pgettext(CTX, "Fakültə"), value.get(PARAMS["faculty_id"], ""), by_name(faculties)
+        ),
         _select(
             PARAMS["program_id"],
             pgettext(CTX, "İxtisas"),
