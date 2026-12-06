@@ -321,8 +321,13 @@ def _results_context(request, survey, manage, section="surveys-builder") -> dict
         data["xlsx_detail_url"] = f"{xlsx}?mode=detail{extra}"
     elif state == "live":
         # Sahib 2026-12-02: davam edən anonim sorğu — ≥ live_min cavabda YALNIZ ümumi aqreqat
-        # (ixrac, respondentlər, bölgü yoxdur); həddən az olanda ``suppressed`` → köhnə mesaj.
+        # (respondentlər, ekranda bölgü yoxdur); həddən az olanda ``suppressed`` → köhnə mesaj.
         data["results"] = question_results(survey, live=True)
+        # Sahib 2026-12-06: «live» yalnız RİM / superadminə qayıdır — sorğu gedərkən aralıq Excel hesabatı
+        # (fakültə / ixtisas / kurs / bölmə / ixtisas × kurs bölgüləri, k-qoruması ilə; ``survey_xlsx``).
+        xlsx = reverse("surveys:builder_export_xlsx", args=[survey.pk])
+        data["xlsx_interim_url"] = f"{xlsx}?mode=summary"
+        data["xlsx_interim_detail_url"] = f"{xlsx}?mode=detail"
     return data
 
 

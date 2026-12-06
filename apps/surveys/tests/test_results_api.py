@@ -34,7 +34,7 @@ def _answers(template, section, *, score, overall, text=""):
 class ResultsApiTest(TestCase):
     @classmethod
     def setUpTestData(cls):
-        w = cls.w = build_world("svres", students=4)
+        w = cls.w = build_world("svres", students=4, records=False)
         with bypass_rls():
             # Fizika müəllimi B-nin ikinci qrupda (1 tələbə) açılışı — tamamlayıcı qayda üçün.
             from apps.organizations.models import OrgUnit

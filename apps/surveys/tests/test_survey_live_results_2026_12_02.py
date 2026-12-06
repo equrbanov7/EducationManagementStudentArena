@@ -155,7 +155,9 @@ class LiveAggregateResultsTest(TestCase):
         seed(survey, 40)
         page = results_page(self.w, self.rim, survey)
         self.assertContains(page, LIVE_TITLE)
-        self.assertContains(page, "qrup və auditoriya üzrə bölgü")
+        # Sahib 2026-12-06: bölgü ekranda yox, RİM-in aralıq Excel hesabatındadır.
+        self.assertContains(page, "aralıq Excel hesabatındadır")
+        self.assertContains(page, 'data-svb-xlsx="interim"')
         export_url = reverse("surveys:builder_export", args=[survey.pk])
         self.assertNotContains(page, export_url)
         self.assertNotContains(page, "svb-resp-title")

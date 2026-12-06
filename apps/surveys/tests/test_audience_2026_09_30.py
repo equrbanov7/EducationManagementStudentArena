@@ -23,7 +23,7 @@ def _memberships(org, user):
 class AudienceTest(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.w = build_world("svaud", students=2)
+        cls.w = build_world("svaud", students=2, records=False)
         org = cls.w["org"]
         with bypass_rls():
             cls.dean = member(org, "svaud_dean", "dean", unit=cls.w["faculty"])
@@ -118,5 +118,6 @@ class AudienceTest(TestCase):
         survey = make_survey(self.w, audience="students", anonymous=False)
         with bypass_rls():
             data = participation(survey)
-        self.assertEqual((data["expected"], data["completed"], data["rate"]), (2, 0, 0))
+        # 2026-12-06: qrupsuz tələbə 1 hədəfə düşmür (yalnız qrupla aktiv qeydi olan sayılır).
+        self.assertEqual((data["expected"], data["completed"], data["rate"]), (1, 0, 0))
         self.assertEqual([row["label"] for row in data["units"]], ["Fakültə F"])

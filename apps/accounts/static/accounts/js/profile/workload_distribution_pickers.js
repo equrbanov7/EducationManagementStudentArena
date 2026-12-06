@@ -443,6 +443,8 @@
             var details = q('[data-wl-card-rows][data-card-id="' + (btn.dataset.cardId || "").replace(/[^0-9a-fA-F-]/g, "") + '"]');
             if (details) {
                 details.open = !details.open;
+                // Sahib 2026-12-06: açıq olanda düymə «basılı» görünsün (CSS `[aria-expanded="true"]`).
+                btn.setAttribute("aria-expanded", String(details.open));
                 if (details.open && details.scrollIntoView) details.scrollIntoView({ block: "nearest" });
             }
         });

@@ -64,6 +64,7 @@ iştirak ixtisas / kurs üzrə və Excel ixracı («Ümumi» / «Ətraflı»). C
     <div class="svb-notice__body">
         <p>{% trans "Anonim sorğu davam edir — nəticələr sorğu bağlandıqdan sonra görünəcək (canlı nəticə cavab verənin kimliyini aça bilər)." context "surveys.builder" %}</p>
         <p class="svc-note">{% blocktrans trimmed with k=res.results.k context "surveys.builder" %}Ən azı {{ k }} cavab toplananda burada canlı ümumi nəticə görünəcək.{% endblocktrans %}</p>
+        {% include "surveys/builder/_interim_actions.html" %}
     </div>
 </div>
 {% elif res.state == "live" %}
@@ -72,7 +73,8 @@ iştirak ixtisas / kurs üzrə və Excel ixracı («Ümumi» / «Ətraflı»). C
     <div class="svb-notice__body">
         <p class="svb-live__title">{% trans "Canlı ümumi nəticə — sorğu davam edir, rəqəmlər dəyişə bilər" context "surveys.builder" %}</p>
         <p>{% blocktrans trimmed with n=res.results.n_label context "surveys.builder" %}Cavab sayı: {{ n }}{% endblocktrans %} · {% blocktrans trimmed with k=res.results.k context "surveys.builder" %}canlı nəticə həddi: {{ k }} cavab{% endblocktrans %}</p>
-        <p class="svc-note">{% trans "Yalnız bütün sorğu üzrə ümumi nəticə göstərilir: fakültə/kafedra, qrup və auditoriya üzrə bölgü və CSV ixracı sorğu bağlanana qədər gizlidir. Faizlər 5-ə yuvarlaqdır, açıq cavablar tarixsiz və qarışıq sıradadır." context "surveys.builder" %}</p>
+        <p class="svc-note">{% trans "Ekranda yalnız bütün sorğu üzrə ümumi nəticə göstərilir. Fakültə, ixtisas, kurs, tədris bölməsi və ixtisas × kurs üzrə bölgü aralıq Excel hesabatındadır (anonimlik həddi ilə). Faizlər 5-ə yuvarlaqdır, açıq cavablar tarixsiz və qarışıq sıradadır." context "surveys.builder" %}</p>
+        {% include "surveys/builder/_interim_actions.html" %}
     </div>
 </div>
 {% include "surveys/builder/_result_cards.html" with results=res.results %}

@@ -66,9 +66,14 @@ def xlsx_bytes(tables) -> bytes:
         for row in table["rows"]:
             sheet_append(sheet, ["" if value is None else value for value in row])
         sheet.freeze_panes = "A2"
+        # Geniş bölgü vərəqləri (sorğu hesabatı, 2026-12-06): dar sütun + hündür, sətirə bükülən başlıq.
+        cap = table.get("max_width") or 60
+        if table.get("header_height"):
+            sheet.row_dimensions[1].height = table["header_height"]
+            sheet.freeze_panes = "C2"
         for column, header in enumerate(table["header"], start=1):
             values = [header, *(row[column - 1] for row in table["rows"] if column - 1 < len(row))]
-            width = min(max(len(str(value or "")) for value in values) + 2, 60)
+            width = min(max(len(str(value or "")) for value in values) + 2, 60 if column == 1 else cap)
             sheet.column_dimensions[get_column_letter(column)].width = max(width, 6)
     buffer = io.BytesIO()
     workbook.save(buffer)

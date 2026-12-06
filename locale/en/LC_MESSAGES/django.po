@@ -129019,3 +129019,97 @@ msgstr "Lecture streams (joint lectures)"
 msgctxt "accounts.workload"
 msgid "Hamısı bir patokda"
 msgstr "All in one stream"
+
+msgctxt "surveys.breakdown"
+msgid "Azərbaycan bölməsi"
+msgstr "Azerbaijani section"
+
+msgctxt "surveys.breakdown"
+msgid "İngilis bölməsi"
+msgstr "English section"
+
+msgctxt "surveys.breakdown"
+msgid "Rus bölməsi"
+msgstr "Russian section"
+
+msgctxt "surveys.breakdown"
+msgid "Bölmə təyin olunmayıb"
+msgstr "Section not set"
+
+msgctxt "surveys.breakdown"
+msgid "Tədris bölməsi üzrə bölgü"
+msgstr "Breakdown by teaching section"
+
+msgctxt "surveys.breakdown"
+msgid "İxtisas və kurs üzrə bölgü"
+msgstr "Breakdown by programme and year"
+
+msgctxt "surveys.breakdown"
+msgid "Tədris bölməsi"
+msgstr "Teaching section"
+
+msgctxt "surveys.breakdown"
+msgid "İxtisas və kurs"
+msgstr "Programme and year"
+
+#, python-format
+msgctxt "surveys.export"
+msgid "%(q)s — indeks"
+msgstr "%(q)s — index"
+
+msgctxt "surveys.export"
+msgid "Orta bal"
+msgstr "Average score"
+
+msgctxt "surveys.export"
+msgid "Hədəf"
+msgstr "Target"
+
+msgctxt "surveys.export"
+msgid "İştirak"
+msgstr "Participation"
+
+msgctxt "surveys.export"
+msgid "Cəmi"
+msgstr "Total"
+
+#, python-format
+msgctxt "surveys.export"
+msgid "Paylanma — %(dim)s"
+msgstr "Distribution — %(dim)s"
+
+msgctxt "surveys.export"
+msgid "Vəziyyət"
+msgstr "Status"
+
+#, python-format
+msgctxt "surveys.export"
+msgid ""
+"ARALIQ HESABAT — sorğu davam edir, rəqəmlər dəyişə bilər (bağlanma: %(day)s)"
+msgstr ""
+"INTERIM REPORT — the survey is still running, figures may change (closes: "
+"%(day)s)"
+
+msgctxt "surveys.export"
+msgid "Yekun nəticə"
+msgstr "Final result"
+
+msgctxt "surveys.builder"
+msgid ""
+"Ekranda yalnız bütün sorğu üzrə ümumi nəticə göstərilir. Fakültə, ixtisas, "
+"kurs, tədris bölməsi və ixtisas × kurs üzrə bölgü aralıq Excel "
+"hesabatındadır (anonimlik həddi ilə). Faizlər 5-ə yuvarlaqdır, açıq cavablar"
+" tarixsiz və qarışıq sıradadır."
+msgstr ""
+"Only the overall result for the whole survey is shown on screen. The "
+"breakdown by faculty, programme, year, teaching section and programme × year"
+" is in the interim Excel report (with the anonymity threshold). Percentages "
+"are rounded to 5, open answers are undated and shuffled."
+
+msgctxt "surveys.builder"
+msgid "Aralıq hesabat (Excel)"
+msgstr "Interim report (Excel)"
+
+msgctxt "surveys.builder"
+msgid "Aralıq hesabat — ətraflı paylanma"
+msgstr "Interim report — detailed distribution"

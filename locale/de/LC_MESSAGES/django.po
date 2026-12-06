@@ -130695,3 +130695,97 @@ msgstr "Vorlesungsströme (gemeinsame Vorlesungen)"
 msgctxt "accounts.workload"
 msgid "Hamısı bir patokda"
 msgstr "Alle in einem Strom"
+
+msgctxt "surveys.breakdown"
+msgid "Azərbaycan bölməsi"
+msgstr "Aserbaidschanische Abteilung"
+
+msgctxt "surveys.breakdown"
+msgid "İngilis bölməsi"
+msgstr "Englische Abteilung"
+
+msgctxt "surveys.breakdown"
+msgid "Rus bölməsi"
+msgstr "Russische Abteilung"
+
+msgctxt "surveys.breakdown"
+msgid "Bölmə təyin olunmayıb"
+msgstr "Abteilung nicht festgelegt"
+
+msgctxt "surveys.breakdown"
+msgid "Tədris bölməsi üzrə bölgü"
+msgstr "Aufschlüsselung nach Unterrichtsabteilung"
+
+msgctxt "surveys.breakdown"
+msgid "İxtisas və kurs üzrə bölgü"
+msgstr "Aufschlüsselung nach Studiengang und Jahr"
+
+msgctxt "surveys.breakdown"
+msgid "Tədris bölməsi"
+msgstr "Unterrichtsabteilung"
+
+msgctxt "surveys.breakdown"
+msgid "İxtisas və kurs"
+msgstr "Studiengang und Jahr"
+
+#, python-format
+msgctxt "surveys.export"
+msgid "%(q)s — indeks"
+msgstr "%(q)s — Index"
+
+msgctxt "surveys.export"
+msgid "Orta bal"
+msgstr "Durchschnittswert"
+
+msgctxt "surveys.export"
+msgid "Hədəf"
+msgstr "Zielgruppe"
+
+msgctxt "surveys.export"
+msgid "İştirak"
+msgstr "Teilnahme"
+
+msgctxt "surveys.export"
+msgid "Cəmi"
+msgstr "Gesamt"
+
+#, python-format
+msgctxt "surveys.export"
+msgid "Paylanma — %(dim)s"
+msgstr "Verteilung — %(dim)s"
+
+msgctxt "surveys.export"
+msgid "Vəziyyət"
+msgstr "Status"
+
+#, python-format
+msgctxt "surveys.export"
+msgid ""
+"ARALIQ HESABAT — sorğu davam edir, rəqəmlər dəyişə bilər (bağlanma: %(day)s)"
+msgstr ""
+"ZWISCHENBERICHT — die Umfrage läuft noch, die Zahlen können sich ändern "
+"(Ende: %(day)s)"
+
+msgctxt "surveys.export"
+msgid "Yekun nəticə"
+msgstr "Endergebnis"
+
+msgctxt "surveys.builder"
+msgid ""
+"Ekranda yalnız bütün sorğu üzrə ümumi nəticə göstərilir. Fakültə, ixtisas, "
+"kurs, tədris bölməsi və ixtisas × kurs üzrə bölgü aralıq Excel "
+"hesabatındadır (anonimlik həddi ilə). Faizlər 5-ə yuvarlaqdır, açıq cavablar"
+" tarixsiz və qarışıq sıradadır."
+msgstr ""
+"Auf dem Bildschirm wird nur das Gesamtergebnis der Umfrage angezeigt. Die "
+"Aufschlüsselung nach Fakultät, Studiengang, Jahr, Unterrichtsabteilung und "
+"Studiengang × Jahr steht im Excel-Zwischenbericht (mit Anonymitätsschwelle)."
+" Prozente sind auf 5 gerundet, offene Antworten ohne Datum und gemischt."
+
+msgctxt "surveys.builder"
+msgid "Aralıq hesabat (Excel)"
+msgstr "Zwischenbericht (Excel)"
+
+msgctxt "surveys.builder"
+msgid "Aralıq hesabat — ətraflı paylanma"
+msgstr "Zwischenbericht — detaillierte Verteilung"

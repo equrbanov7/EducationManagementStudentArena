@@ -14,7 +14,16 @@ from django.contrib.auth import get_user_model
 from django.test import Client
 
 from apps.organizations.models import AcademicPeriod, Membership, Organization, OrgUnit
-from apps.registrar.models import AssessmentScheme, CourseOffering, Enrollment, Lesson, Program, Subject
+from apps.registrar.models import (
+    AssessmentScheme,
+    CourseOffering,
+    Curriculum,
+    Enrollment,
+    Lesson,
+    Program,
+    StudentAcademicRecord,
+    Subject,
+)
 from core.constants import AcademicPeriodType, OrganizationType, OrgUnitType
 from core.rls import bypass_rls
 
@@ -41,7 +50,9 @@ def close_journal(org, offering):
     )
 
 
-def build_world(slug: str, *, students: int = 4) -> dict:
+def build_world(slug: str, *, students: int = 4, records: bool = True) -> dict:
+    """``records`` — hər tələbəyə G qrupunda aktiv akademik qeyd (2026-12-06-dan sorğu auditoriyası yalnız qrupla
+    qeydi olan tələbəni sayır); qeydləri özü quran test ``records=False`` ötürür."""
     owner = User.objects.create_user(f"{slug}_owner", f"{slug}_owner@qku.edu.az", PW)
     with bypass_rls():
         org = Organization.objects.create(
@@ -78,7 +89,7 @@ def build_world(slug: str, *, students: int = 4) -> dict:
             end_date=datetime.date(2027, 1, 31),
             is_current=True,
         )
-        Program.objects.create(organization=org, code=f"P-{slug}", name="Proqram")
+        program = Program.objects.create(organization=org, code=f"P-{slug}", name="Proqram")
         teacher_a = member(org, f"{slug}_ta", "teacher", unit=chair_a)
         teacher_b = member(org, f"{slug}_tb", "teacher", unit=chair_b)
         teacher_c = member(org, f"{slug}_tc", "teacher", unit=chair_a)
@@ -99,6 +110,16 @@ def build_world(slug: str, *, students: int = 4) -> dict:
             student = member(org, f"{slug}_s{index}", "student")
             for offering in (off_math, off_phys):
                 Enrollment.objects.create(organization=org, student=student, offering=offering)
+            if records:
+                curriculum = Curriculum.objects.get_or_create(organization=org, program=program, admission_year=2025)[0]
+                StudentAcademicRecord.objects.create(
+                    organization=org,
+                    student=student,
+                    program=program,
+                    curriculum=curriculum,
+                    group=group,
+                    admission_year=2025,
+                )
             student_users.append(student)
     return {
         "org": org,

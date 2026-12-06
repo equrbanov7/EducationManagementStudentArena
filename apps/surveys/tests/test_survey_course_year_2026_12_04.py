@@ -61,7 +61,7 @@ class GroupCourseYearRuleTest(TestCase):
 class OwnerParticipantsCourseTest(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.w = build_world("svcy", students=5)
+        cls.w = build_world("svcy", students=5, records=False)
         org = cls.w["org"]
         with bypass_rls():
             program = Program.objects.get(organization=org)

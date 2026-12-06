@@ -128122,3 +128122,96 @@ msgstr "Ders akışları (ortak dersler)"
 msgctxt "accounts.workload"
 msgid "Hamısı bir patokda"
 msgstr "Hepsi tek akışta"
+
+msgctxt "surveys.breakdown"
+msgid "Azərbaycan bölməsi"
+msgstr "Azerbaycan bölümü"
+
+msgctxt "surveys.breakdown"
+msgid "İngilis bölməsi"
+msgstr "İngilizce bölümü"
+
+msgctxt "surveys.breakdown"
+msgid "Rus bölməsi"
+msgstr "Rusça bölümü"
+
+msgctxt "surveys.breakdown"
+msgid "Bölmə təyin olunmayıb"
+msgstr "Bölüm belirtilmemiş"
+
+msgctxt "surveys.breakdown"
+msgid "Tədris bölməsi üzrə bölgü"
+msgstr "Öğretim bölümüne göre dağılım"
+
+msgctxt "surveys.breakdown"
+msgid "İxtisas və kurs üzrə bölgü"
+msgstr "Program ve sınıfa göre dağılım"
+
+msgctxt "surveys.breakdown"
+msgid "Tədris bölməsi"
+msgstr "Öğretim bölümü"
+
+msgctxt "surveys.breakdown"
+msgid "İxtisas və kurs"
+msgstr "Program ve sınıf"
+
+#, python-format
+msgctxt "surveys.export"
+msgid "%(q)s — indeks"
+msgstr "%(q)s — endeks"
+
+msgctxt "surveys.export"
+msgid "Orta bal"
+msgstr "Ortalama puan"
+
+msgctxt "surveys.export"
+msgid "Hədəf"
+msgstr "Hedef"
+
+msgctxt "surveys.export"
+msgid "İştirak"
+msgstr "Katılım"
+
+msgctxt "surveys.export"
+msgid "Cəmi"
+msgstr "Toplam"
+
+#, python-format
+msgctxt "surveys.export"
+msgid "Paylanma — %(dim)s"
+msgstr "Dağılım — %(dim)s"
+
+msgctxt "surveys.export"
+msgid "Vəziyyət"
+msgstr "Durum"
+
+#, python-format
+msgctxt "surveys.export"
+msgid ""
+"ARALIQ HESABAT — sorğu davam edir, rəqəmlər dəyişə bilər (bağlanma: %(day)s)"
+msgstr ""
+"ARA RAPOR — anket devam ediyor, rakamlar değişebilir (kapanış: %(day)s)"
+
+msgctxt "surveys.export"
+msgid "Yekun nəticə"
+msgstr "Nihai sonuç"
+
+msgctxt "surveys.builder"
+msgid ""
+"Ekranda yalnız bütün sorğu üzrə ümumi nəticə göstərilir. Fakültə, ixtisas, "
+"kurs, tədris bölməsi və ixtisas × kurs üzrə bölgü aralıq Excel "
+"hesabatındadır (anonimlik həddi ilə). Faizlər 5-ə yuvarlaqdır, açıq cavablar"
+" tarixsiz və qarışıq sıradadır."
+msgstr ""
+"Ekranda yalnızca tüm anketin genel sonucu gösterilir. Fakülte, program, "
+"sınıf, öğretim bölümü ve program × sınıf dağılımı ara Excel raporundadır "
+"(anonimlik eşiğiyle). Yüzdeler 5'e yuvarlanır, açık cevaplar tarihsiz ve "
+"karışık sıradadır."
+
+msgctxt "surveys.builder"
+msgid "Aralıq hesabat (Excel)"
+msgstr "Ara rapor (Excel)"
+
+msgctxt "surveys.builder"
+msgid "Aralıq hesabat — ətraflı paylanma"
+msgstr "Ara rapor — ayrıntılı dağılım"
