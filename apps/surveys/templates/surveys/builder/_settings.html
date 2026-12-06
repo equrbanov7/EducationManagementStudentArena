@@ -40,6 +40,35 @@ radio kartlarıdır (native select yoxdur); vahid/proqram siyahıları axtarış
         {% endif %}
     </fieldset>
 
+    {% comment %}Sahib 2026-12-07: çoxdilli sorğu — az əsasdır (həmişə); əlavə dil seçiləndə onun ad/təsvir
+    sahələri açılır (builder_langs.js; JS-siz yadda saxladıqdan sonra görünür). Dil istənilən vəziyyətdə
+    dəyişir — tərcümə struktur deyil.{% endcomment %}
+    <fieldset class="svb-card" data-svb-languages>
+        <input type="hidden" name="languages_form" value="1">
+        <legend class="svb-card__title">{% trans "Sorğunun dilləri" context "surveys.builder" %}</legend>
+        <p class="svc-note">{% trans "Azərbaycan dili əsasdır. Əlavə dil seçsəniz, sualların tərcüməsini «Suallar» tab-ında hər sualın redaktə formasında yazırsınız. Respondentin səhifə dili sorğunun dillərindəndirsə suallar o dildə, deyilsə və ya tərcümə boşdursa Azərbaycan dilində göstərilir. Nəticələr həmişə Azərbaycan dilindədir." context "surveys.builder" %}</p>
+        <div class="svb-years svb-langs__pick">
+            {% get_language_info for "az" as base_lang %}<label class="svb-chipcheck"><input type="checkbox" checked disabled> <span>{{ base_lang.name_local }}</span></label>
+            {% for lang in st.languages %}
+            <label class="svb-chipcheck"><input type="checkbox" name="languages" value="{{ lang.code }}" data-svb-lang-toggle{% if lang.checked %} checked{% endif %}> <span>{{ lang.label }}</span></label>
+            {% endfor %}
+        </div>
+        {% for lang in st.languages %}
+        <div class="svb-langs__meta" data-svb-lang-block="{{ lang.code }}"{% if not lang.checked %} hidden{% endif %}>
+            <p class="svb-picker__label">{{ lang.label }}</p>
+            <div class="svc-field svb-field--wide">
+                <label for="svb-title-{{ lang.code }}">{% trans "Ad" context "surveys.builder" %} ({{ lang.code|upper }})</label>
+                <input id="svb-title-{{ lang.code }}" class="svc-input" type="text" name="tr_{{ lang.code }}_title" maxlength="200" value="{{ lang.title }}" placeholder="{{ survey.title }}" lang="{{ lang.code }}">
+            </div>
+            <div class="svc-field svb-field--wide">
+                <label for="svb-description-{{ lang.code }}">{% trans "Təsvir (respondentə göstərilir)" context "surveys.builder" %} ({{ lang.code|upper }})</label>
+                <textarea id="svb-description-{{ lang.code }}" class="svc-input svb-textarea" name="tr_{{ lang.code }}_description" rows="2" maxlength="2000" lang="{{ lang.code }}">
+{{ lang.description }}</textarea>
+            </div>
+        </div>
+        {% endfor %}
+    </fieldset>
+
     {% if survey.is_teacher_evaluation %}
     <div class="svb-notice" role="note">
         <i class="fas fa-circle-info" aria-hidden="true"></i>

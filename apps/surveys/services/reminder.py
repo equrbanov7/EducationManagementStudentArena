@@ -72,18 +72,27 @@ def _campaign_item(request, today, hidden):
     return None
 
 
+def _title(row) -> str:
+    """Sahib 2026-12-07: çoxdilli sorğu — respondentin dili sorğunun dillərindəndirsə tərcümə olunmuş ad."""
+    from .survey_i18n import respond_language
+
+    lang = respond_language(row.get("languages"))
+    bucket = (row.get("translations") or {}).get(lang) if lang else None
+    return (bucket.get("title") if isinstance(bucket, dict) else "") or row["title"]
+
+
 def _survey_items(request, ids) -> list:
     from ..models import Survey
 
     rows = (
         Survey.objects.filter(organization=request.organization, pk__in=ids)
         .order_by("-mandatory", "closes_on", "created_at")
-        .values("pk", "title", "mandatory", "closes_on")
+        .values("pk", "title", "mandatory", "closes_on", "languages", "translations")
     )
     return [
         {
             "id": str(row["pk"]),
-            "title": row["title"],
+            "title": _title(row),
             "url": reverse("surveys:take", args=[row["pk"]]),
             "mandatory": bool(row["mandatory"]),
             "closes_on": row["closes_on"],

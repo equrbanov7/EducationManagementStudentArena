@@ -128596,3 +128596,40 @@ msgid ""
 msgstr ""
 "WCU E-Universitet · %(when)s · %(state)s · dəqiq saylar, kimliksiz; "
 "anonimlik həddi k = %(k)s (k-dan az cavablı xana gizlidir)"
+
+msgctxt "surveys.builder"
+msgid "Sorğunun dilləri"
+msgstr "Sorğunun dilləri"
+
+msgctxt "surveys.builder"
+msgid "Azərbaycan dili əsasdır. Əlavə dil seçsəniz, sualların tərcüməsini «Suallar» tab-ında hər sualın redaktə formasında yazırsınız. Respondentin səhifə dili sorğunun dillərindəndirsə suallar o dildə, deyilsə və ya tərcümə boşdursa Azərbaycan dilində göstərilir. Nəticələr həmişə Azərbaycan dilindədir."
+msgstr "Azərbaycan dili əsasdır. Əlavə dil seçsəniz, sualların tərcüməsini «Suallar» tab-ında hər sualın redaktə formasında yazırsınız. Respondentin səhifə dili sorğunun dillərindəndirsə suallar o dildə, deyilsə və ya tərcümə boşdursa Azərbaycan dilində göstərilir. Nəticələr həmişə Azərbaycan dilindədir."
+
+msgctxt "surveys.builder"
+msgid "Tərcümələr"
+msgstr "Tərcümələr"
+
+msgctxt "surveys.builder"
+msgid "boş sahə Azərbaycan dilindəki mətnlə göstərilir."
+msgstr "boş sahə Azərbaycan dilindəki mətnlə göstərilir."
+
+msgctxt "surveys.builder"
+msgid "Variantların tərcüməsi — Azərbaycan dilindəki sıra ilə, hər sətirdə bir"
+msgstr "Variantların tərcüməsi — Azərbaycan dilindəki sıra ilə, hər sətirdə bir"
+
+msgctxt "surveys.builder"
+msgid "Meyarların tərcüməsi — Azərbaycan dilindəki sıra ilə, hər sətirdə bir"
+msgstr "Meyarların tərcüməsi — Azərbaycan dilindəki sıra ilə, hər sətirdə bir"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "«%(field)s» tərcüməsində sətir sayı az mətndəkindən (%(n)s) çox ola bilməz."
+msgstr "«%(field)s» tərcüməsində sətir sayı az mətndəkindən (%(n)s) çox ola bilməz."
+
+msgctxt "surveys.builder"
+msgid "Variantlar"
+msgstr "Variantlar"
+
+msgctxt "surveys.builder"
+msgid "Meyarlar"
+msgstr "Meyarlar"

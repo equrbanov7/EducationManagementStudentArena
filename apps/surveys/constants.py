@@ -162,6 +162,10 @@ HELP_TEXT_MAX_LENGTH = 300
 OPTION_MAX_LENGTH = 200
 TITLE_MAX_LENGTH = 200
 DESCRIPTION_MAX_LENGTH = 2000
+#: Sahib 2026-12-07: çoxdilli sorğu — az ƏSAS dildir (həmişə var, nəticələr az mətnlə); əlavə dillər
+#: istəyə görədir. Respondentin aktiv dili sorğunun dillərindən biridirsə suallar o dildə göstərilir.
+SURVEY_BASE_LANGUAGE = "az"
+SURVEY_EXTRA_LANGUAGES = ("en", "ru", "tr", "de")
 MAX_QUESTIONS = 80
 MAX_PAGES = 20
 MAX_OPTIONS = 30

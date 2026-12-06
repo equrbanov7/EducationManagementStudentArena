@@ -180,6 +180,7 @@ def update_settings(survey, values: dict, *, by_user=None, request=None) -> Surv
             new["description"] = description
         if not teacher:
             new.update(_generic_values(survey, values, draft=draft, answered=answered))
+        new.update(_language_values(survey, values))
         changes = {key: value for key, value in new.items() if getattr(survey, key) != value}
         if not changes:
             return survey
@@ -269,6 +270,19 @@ def _generic_values(survey, values, *, draft, answered) -> dict:
         viewers = clean_viewers(survey.organization_id, values["results_viewers"])
         if viewers != normalize_viewers(survey.results_viewers):
             new["results_viewers"] = viewers
+    return new
+
+
+def _language_values(survey, values) -> dict:
+    """Sahib 2026-12-07: dillər və ad/təsvir tərcümələri — mətn, struktur deyil: istənilən vəziyyətdə dəyişir."""
+    from .survey_i18n import clean_languages, clean_meta
+
+    new = {}
+    languages = clean_languages(values["languages"]) if "languages" in values else list(survey.languages or [])
+    if "languages" in values:
+        new["languages"] = languages
+    if "translations" in values:
+        new["translations"] = clean_meta(values["translations"], survey.translations, languages)
     return new
 
 
@@ -425,6 +439,7 @@ def duplicate(survey, *, by_user=None, request=None) -> Survey:
                 title=page.title,
                 description=page.description,
                 order=page.order,
+                translations=page.translations or {},
             )
         SurveyQuestion.objects.bulk_create(
             SurveyQuestion(
@@ -440,6 +455,7 @@ def duplicate(survey, *, by_user=None, request=None) -> Survey:
                 order=question.order,
                 page=pages.get(question.page_id),
                 options=question.options or {},
+                translations=question.translations or {},
             )
             for question in source.questions.all()
         )
@@ -456,6 +472,8 @@ def duplicate(survey, *, by_user=None, request=None) -> Survey:
             gate_policy=survey.gate_policy,
             defer_days=survey.defer_days,
             min_group_size=survey.min_group_size,
+            languages=list(survey.languages or []),
+            translations=survey.translations or {},
             created_by=by_user if getattr(by_user, "pk", None) else None,
         )
         audit(clone, by_user=by_user, action="create", changes={"duplicate_of": survey.pk}, request=request)

@@ -34,6 +34,7 @@ from ..services.answers import (
     row_field_name,
     validate_answers,
 )
+from ..services.survey_i18n import page_text, question_text, respond_language
 from ..services.survey_respond import (
     AlreadyAnswered,
     RespondError,
@@ -71,13 +72,15 @@ def _load(request, survey_id):
     return survey, None
 
 
-def _row(question, value, error):
+def _row(question, value, error, lang=""):
     options = question.options if isinstance(question.options, dict) else {}
+    # Sahib 2026-12-07: respondentin dili sorğunun dillərindəndirsə tərcümə (boş sahə — az); açarlar eynidir.
+    shown = question_text(question, lang)
     row = {
         "question": question,
         "name": field_name(question),
-        "text": question.display_text,
-        "help": question.display_help_text,
+        "text": shown["text"],
+        "help": shown["help"],
         "kind": question.kind,
         "value": value,
         "values": value if isinstance(value, list) else ([value] if value else []),
@@ -95,7 +98,10 @@ def _row(question, value, error):
         row["anchor_low"] = anchors[0] if anchors and anchors[0] else pgettext(_CTX, "Ən aşağı")
         row["anchor_high"] = anchors[1] if len(anchors) > 1 and anchors[1] else pgettext(_CTX, "Ən yüksək")
     elif question.kind in (QuestionKind.SINGLE, QuestionKind.MULTI):
-        row["choices"] = [(item["key"], item.get("label", "")) for item in options.get("choices") or []]
+        row["choices"] = [
+            (item["key"], shown["choices"].get(item["key"]) or item.get("label", ""))
+            for item in options.get("choices") or []
+        ]
         row["min"], row["max"] = options.get("min"), options.get("max")
     elif question.kind == QuestionKind.YESNO:
         row["choices"] = [("1", pgettext(_CTX, "Bəli")), ("0", pgettext(_CTX, "Xeyr"))]
@@ -107,7 +113,7 @@ def _row(question, value, error):
         row["matrix"] = [
             {
                 "key": item["key"],
-                "label": item.get("label", ""),
+                "label": shown["rows"].get(item["key"]) or item.get("label", ""),
                 "name": row_field_name(question, item["key"]),
                 "value": picked.get(item["key"], ""),
             }
@@ -119,6 +125,7 @@ def _row(question, value, error):
 
 def _sections(survey, questions, values=None, errors=None):
     values, errors = values or {}, errors or {}
+    lang = respond_language(survey.languages)
     pages = {page.pk: page for page in survey.template.pages.all()}
     sections, index = [], {}
     for question in questions:
@@ -128,14 +135,14 @@ def _sections(survey, questions, values=None, errors=None):
             index[key] = len(sections)
             sections.append(
                 {
-                    "title": page.title if page else "",
-                    "description": page.description if page else "",
+                    "title": page_text(page, "title", lang),
+                    "description": page_text(page, "description", lang),
                     "rows": [],
                 }
             )
         empty = [] if question.kind == QuestionKind.MULTI else ({} if question.kind == QuestionKind.MATRIX else "")
         value = values.get(question.code, empty)
-        sections[index[key]]["rows"].append(_row(question, value, errors.get(question.code, "")))
+        sections[index[key]]["rows"].append(_row(question, value, errors.get(question.code, ""), lang))
     return sections
 
 

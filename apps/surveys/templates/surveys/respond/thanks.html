@@ -1,6 +1,6 @@
 {% extends "surveys/base_survey.html" %}
 {% load i18n %}
-{% block title %}{{ survey.title }} - {{ site_brand_name }}{% endblock %}
+{% block title %}{{ survey.display_title }} - {{ site_brand_name }}{% endblock %}
 {% block survey_content %}
 <section class="svy-block svy-block--thanks">
     <p class="svy-thanks__icon"><i class="fas fa-circle-check" aria-hidden="true"></i></p>

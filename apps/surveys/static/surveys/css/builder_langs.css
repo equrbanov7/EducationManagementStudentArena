@@ -1,0 +1,73 @@
+/* Sorğu qurucusu — çoxdilli sorğu (sahib 2026-12-07): sual formasında dil tab-ları,
+   «Ayarlar»da dil seçimi və ad/təsvir tərcüməsi blokları. */
+
+.svb-langs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-2, 8px);
+    margin-top: var(--ems-sp-2, 8px);
+    padding: var(--ems-sp-3, 12px);
+    border: 1px dashed var(--ems-neutral-300, #d0d5dd);
+    border-radius: var(--ems-r-lg, 10px);
+    background: var(--ems-neutral-50, #f9fafb);
+}
+
+.svb-langs__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ems-sp-1, 4px);
+    border-bottom: 1px solid var(--ems-neutral-200, #eaecf0);
+}
+
+.svb-langs__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 14px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--ems-neutral-600, #475467);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+}
+
+.svb-langs__tab[aria-selected="true"] {
+    border-bottom-color: var(--ems-primary-600, #1d4ed8);
+    color: var(--ems-primary-700, #1e40af);
+}
+
+.svb-langs__tab:focus-visible {
+    outline: 2px solid var(--ems-primary-500, #3b82f6);
+    outline-offset: 2px;
+}
+
+/* Tərcüməsi yazılmamış dil — kiçik xəbərdarlıq nöqtəsi. */
+.svb-langs__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ems-warning-500, #f59e0b);
+}
+
+.svb-langs__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-2, 8px);
+}
+
+.svb-langs__panel[hidden],
+.svb-langs__meta[hidden] {
+    display: none;
+}
+
+.svb-langs__meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-2, 8px);
+    margin-top: var(--ems-sp-3, 12px);
+    padding-top: var(--ems-sp-3, 12px);
+    border-top: 1px solid var(--ems-neutral-200, #eaecf0);
+}
