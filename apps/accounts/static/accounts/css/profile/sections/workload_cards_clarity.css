@@ -449,3 +449,20 @@
   background: var(--ems-primary-50, #eef4ff);
   border: 1px solid var(--ems-primary-100, #d5e3fb);
 }
+
+/* Sahib 2026-12-06: «Plan sətirləri (N)» düyməsi — siyahı açıq olanda «basılı» görünür (mavi fon, çərçivə),
+ * yenidən klikləyəndə bağlanır və adi görünüşə qayıdır. Vəziyyət `aria-expanded`-dən gəlir. */
+.wl-card [data-wl-card-rows-toggle][aria-expanded="true"] {
+  color: var(--ems-primary-700, #1b4fa0);
+  background: var(--ems-primary-50, #eef4ff);
+  border-color: var(--ems-primary-500, #3b82f6);
+  box-shadow: inset 0 0 0 1px var(--ems-primary-500, #3b82f6);
+}
+
+.wl-card [data-wl-card-rows-toggle][aria-expanded="true"]:hover {
+  background: var(--ems-primary-100, #d5e3fb);
+}
+
+.wl-card [data-wl-card-rows-toggle][aria-expanded="true"] > i {
+  color: var(--ems-primary-600, #2563eb);
+}
