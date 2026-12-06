@@ -9,7 +9,7 @@ Select-lər layihə komponentidir (bootstrap-single-select); stil/skript xarici 
 <link rel="stylesheet" href="{% static 'surveys/css/survey_breakdown.css' %}?v=20261203-2">
 <link rel="stylesheet" href="{% static 'surveys/css/survey_stats.css' %}?v=20261205-owner">
 <link rel="stylesheet" href="{% static 'surveys/css/builder_viewers.css' %}?v=20261205-2">
-<link rel="stylesheet" href="{% static 'surveys/css/builder_langs.css' %}?v=20261207-1">
+<link rel="stylesheet" href="{% static 'surveys/css/builder_langs.css' %}?v=20261207-2">
 {% survey_builder_panel as bp %}
 <div class="svc svb svq" data-svb-unsaved="{% trans 'Yadda saxlanmamış dəyişiklikləriniz var. Əvvəl «Yadda saxla» düyməsini basın — sonra dərc edin (və ya digər əməli edin), əks halda son dəyişikliklər itəcək.' context 'surveys.builder' %}" data-svb-unsaved-title="{% trans 'Dəyişikliklər yadda saxlanmayıb' context 'surveys.builder' %}" data-svb-unsaved-go="{% trans 'Yadda saxlamağa keç' context 'surveys.builder' %}">
     {% if not bp.has_access %}
@@ -24,4 +24,4 @@ Select-lər layihə komponentidir (bootstrap-single-select); stil/skript xarici 
 <script src="{% static 'surveys/js/builder_unsaved.js' %}?v=20261204-2" defer></script>
 <script src="{% static 'surveys/js/builder.js' %}?v=20261111-fold" defer></script>
 <script src="{% static 'surveys/js/builder_viewers.js' %}?v=20261205-2" defer></script>
-<script src="{% static 'surveys/js/builder_langs.js' %}?v=20261207-1" defer></script>
+<script src="{% static 'surveys/js/builder_langs.js' %}?v=20261207-2" defer></script>

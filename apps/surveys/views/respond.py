@@ -34,7 +34,7 @@ from ..services.answers import (
     row_field_name,
     validate_answers,
 )
-from ..services.survey_i18n import page_text, question_text, respond_language
+from ..services.survey_i18n import nps_anchors, page_text, question_text, respond_language, scale_labels
 from ..services.survey_respond import (
     AlreadyAnswered,
     RespondError,
@@ -46,7 +46,6 @@ from ..services.survey_respond import (
     submit,
     survey_for,
 )
-from ..services.survey_results import likert_labels
 
 _CTX = "surveys.respond"
 
@@ -88,15 +87,13 @@ def _row(question, value, error, lang=""):
     }
     if question.kind == QuestionKind.LIKERT5:
         row["choices"] = [
-            (str(score), label) for score, label in zip(range(1, 6), likert_labels(question), strict=True)
+            (str(score), label) for score, label in zip(range(1, 6), scale_labels(question, lang), strict=True)
         ]
     elif question.kind == QuestionKind.NPS:
-        anchors = options.get("anchors") or []
         row["choices"] = [str(score) for score in range(0, 11)]
-        # 2026-12-02 (sahib): standart uclar neytraldır — «Heç ehtimal etmirəm / Mütləq» tövsiyə sualına
-        # uyğun idi, «sistemi necə qiymətləndirirsiniz?» kimi suallara yox. Xüsusi uclar olduğu kimi qalır.
-        row["anchor_low"] = anchors[0] if anchors and anchors[0] else pgettext(_CTX, "Ən aşağı")
-        row["anchor_high"] = anchors[1] if len(anchors) > 1 and anchors[1] else pgettext(_CTX, "Ən yüksək")
+        # 2026-12-02 (sahib): standart uclar neytraldır — «Ən aşağı / Ən yüksək». Xüsusi uclar olduğu kimi
+        # qalır; 2026-12-07: çoxdilli sorğuda uc etiketin tərcüməsi önə keçir (``survey_i18n.nps_anchors``).
+        row["anchor_low"], row["anchor_high"] = nps_anchors(question, lang)
     elif question.kind in (QuestionKind.SINGLE, QuestionKind.MULTI):
         row["choices"] = [
             (item["key"], shown["choices"].get(item["key"]) or item.get("label", ""))

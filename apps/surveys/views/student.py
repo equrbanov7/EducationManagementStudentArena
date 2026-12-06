@@ -22,13 +22,13 @@ from django.utils.translation import pgettext
 from django.views.decorators.http import require_http_methods, require_POST
 
 from ..constants import Section
-from ..defaults import LIKERT_LABELS, SCALE_ANCHORS, TEXT_PRIVACY_HINT
+from ..defaults import SCALE_ANCHORS, TEXT_PRIVACY_HINT
 from ..forms import field_name, validate_answers
 from ..models import Survey, SurveyCampaign
 from ..services.gate import deferral_active, is_student_account, set_deferral, store_counts
 from ..services.gate_snapshot import active_entries, snapshot_is_stale, sync_gate_snapshot
 from ..services.submit import AlreadySubmitted, SubmissionClosed, submit_target
-from ..services.survey_i18n import question_text, respond_language
+from ..services.survey_i18n import question_text, respond_language, scale_labels
 from ..services.targets import find_target, next_pending, student_targets
 from ..services.templates import template_questions
 
@@ -160,7 +160,6 @@ def _respond_language(questions) -> str:
 
 def _question_rows(questions, values=None, errors=None):
     values, errors = values or {}, errors or {}
-    likert = [(score, pgettext("surveys.scale", label)) for score, label in LIKERT_LABELS]
     rows = []
     lang = _respond_language(questions)
     for question in questions:
@@ -173,7 +172,12 @@ def _question_rows(questions, values=None, errors=None):
                 "help": shown["help"],
                 "value": values.get(question.code, ""),
                 "error": errors.get(question.code, ""),
-                "choices": likert if question.kind == "likert5" else list(range(1, 11)),
+                # 2026-12-07: Likert etiketi — tərcümə → xüsusi az etiket → standart (``survey_i18n.scale_labels``).
+                "choices": (
+                    list(zip(range(1, 6), scale_labels(question, lang), strict=True))
+                    if question.kind == "likert5"
+                    else list(range(1, 11))
+                ),
             }
         )
     return rows

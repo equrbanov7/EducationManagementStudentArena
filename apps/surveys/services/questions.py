@@ -262,7 +262,7 @@ def update_question(survey, question, data, *, by_user=None, request=None) -> Su
         same_family = kind == question.kind or (kind in CHOICE_KINDS and question.kind in CHOICE_KINDS)
         options = build_options(kind, data, question.options if same_family else {}, locked=locked)
         translations = prune_question(
-            clean_question(data, question.translations, survey.languages, kind, options), options
+            clean_question(data, question.translations, survey.languages, kind, options), options, kind
         )
         if locked:
             if not (_typo_ok(question.text, text) and _typo_ok(question.help_text, help_text)):

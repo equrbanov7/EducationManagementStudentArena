@@ -15,6 +15,7 @@ nəzərə almır). Kilidli sualda struktur sahələri `disabled`-dir.{% endcomme
         {% if row.q.required %}<span class="svc-chip svc-chip--warn">{% trans "Məcburi" context "surveys.builder" %}</span>{% endif %}
         {% if ed.teacher and row.q.in_index %}<span class="svc-chip svc-chip--open">{% trans "İndeksə daxil" context "surveys.builder" %}</span>{% endif %}
         {% if row.metric %}<span class="svc-chip svc-chip--open" title="{% trans 'Nəticə panelinin göstəricisini qidalandırır' context 'surveys.builder' %}">{% trans "Göstərici" context "surveys.builder" %}</span>{% endif %}
+        {% for lang in row.langs %}<span class="svc-chip svt-chip svt-chip--{{ lang.state }}" title="{{ lang.label }}: {{ lang.filled }}/{{ lang.total }}"><i class="fas fa-language" aria-hidden="true"></i> {{ lang.code|upper }} {{ lang.filled }}/{{ lang.total }}</span>{% endfor %}
         {% if row.revisions %}<span class="svc-chip svc-chip--muted">{% blocktrans trimmed with n=row.revisions context "surveys.builder" %}Düzəlişlər: {{ n }}{% endblocktrans %}</span>{% endif %}
         {% if not row.locked %}
         <span class="svb-q__tools">
@@ -111,41 +112,18 @@ nəzərə almır). Kilidli sualda struktur sahələri `disabled`-dir.{% endcomme
                 </div>
             </fieldset>
             {% if row.langs %}
-            {% comment %}Sahib 2026-12-07: çoxdilli sorğu — hər əlavə dil üçün tab (builder_langs.js). Boş sahə
-            respondentə Azərbaycan dilində göstərilir. Variant / meyar tərcüməsi az siyahının EYNİ sətrinə
-            uyğundur (cavab eyni açara yazılır). Tərcümə struktur deyil — kilidli sorğuda da düzəlir.{% endcomment %}
-            <div class="svb-langs" data-svb-langs>
-                <p class="svb-picker__label" id="svb-ql-{{ row.q.pk }}">{% trans "Tərcümələr" context "surveys.builder" %}</p>
-                <div class="svb-langs__tabs" role="tablist" aria-labelledby="svb-ql-{{ row.q.pk }}">
-                    {% for lang in row.langs %}
-                    <button type="button" class="svb-langs__tab" role="tab" id="svb-qlt-{{ row.q.pk }}-{{ lang.code }}" aria-controls="svb-qlp-{{ row.q.pk }}-{{ lang.code }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"{% if not forloop.first %} tabindex="-1"{% endif %} data-svb-lang-tab="{{ lang.code }}">{{ lang.code|upper }}{% if not lang.filled %} <span class="svb-langs__dot" aria-hidden="true"></span>{% endif %}</button>
-                    {% endfor %}
-                </div>
-                {% for lang in row.langs %}
-                <div class="svb-langs__panel" role="tabpanel" id="svb-qlp-{{ row.q.pk }}-{{ lang.code }}" aria-labelledby="svb-qlt-{{ row.q.pk }}-{{ lang.code }}" data-svb-lang-panel="{{ lang.code }}"{% if not forloop.first %} hidden{% endif %}>
-                    <p class="svc-note">{{ lang.label }} — {% trans "boş sahə Azərbaycan dilindəki mətnlə göstərilir." context "surveys.builder" %}</p>
-                    <div class="svc-field svb-field--wide">
-                        <label for="svb-qt-{{ row.q.pk }}-{{ lang.code }}">{% trans "Sual" context "surveys.builder" %} ({{ lang.code|upper }})</label>
-                        <textarea id="svb-qt-{{ row.q.pk }}-{{ lang.code }}" class="svc-input svb-textarea" name="tr_{{ lang.code }}_text" rows="2" maxlength="1000" placeholder="{{ row.q.text }}" lang="{{ lang.code }}">
-{{ lang.text }}</textarea>
+            {% comment %}Sahib 2026-12-07: çoxdilli sorğu — hər əlavə dil ayrıca açılan panel (_translation_panel.html).
+            Tərcümə struktur deyil — kilidli sorğuda da düzəlir; cavab eyni açara yazılır.{% endcomment %}
+            <section class="svt" aria-labelledby="svt-h-{{ row.q.pk }}">
+                <header class="svt__head">
+                    <span class="svt__icon" aria-hidden="true"><i class="fas fa-language"></i></span>
+                    <div>
+                        <h4 id="svt-h-{{ row.q.pk }}" class="svt__title">{% trans "Tərcümələr" context "surveys.builder" %}</h4>
+                        <p class="svt__hint">{% trans "Hər dili ayrıca açıb yazın. Boş xana respondentə Azərbaycan dilində göstərilir; cavablar və nəticələr dildən asılı deyil." context "surveys.builder" %}</p>
                     </div>
-                    <div class="svc-field svb-field--wide">
-                        <label for="svb-qh-{{ row.q.pk }}-{{ lang.code }}">{% trans "İzah (istəyə görə)" context "surveys.builder" %} ({{ lang.code|upper }})</label>
-                        <input id="svb-qh-{{ row.q.pk }}-{{ lang.code }}" class="svc-input" type="text" name="tr_{{ lang.code }}_help" maxlength="300" value="{{ lang.help }}" placeholder="{{ row.q.help_text }}" lang="{{ lang.code }}">
-                    </div>
-                    <div class="svb-kindbox" data-svb-kinds="single multi">
-                        <label class="svb-picker__label" for="svb-qc-{{ row.q.pk }}-{{ lang.code }}">{% trans "Variantların tərcüməsi — Azərbaycan dilindəki sıra ilə, hər sətirdə bir" context "surveys.builder" %}</label>
-                        <textarea id="svb-qc-{{ row.q.pk }}-{{ lang.code }}" class="svc-input svb-textarea" name="tr_{{ lang.code }}_choices" rows="4" placeholder="{{ row.choices_text }}" lang="{{ lang.code }}">
-{{ lang.choices_text }}</textarea>
-                    </div>
-                    <div class="svb-kindbox" data-svb-kinds="matrix">
-                        <label class="svb-picker__label" for="svb-qr-{{ row.q.pk }}-{{ lang.code }}">{% trans "Meyarların tərcüməsi — Azərbaycan dilindəki sıra ilə, hər sətirdə bir" context "surveys.builder" %}</label>
-                        <textarea id="svb-qr-{{ row.q.pk }}-{{ lang.code }}" class="svc-input svb-textarea" name="tr_{{ lang.code }}_rows" rows="6" placeholder="{{ row.rows_text }}" lang="{{ lang.code }}">
-{{ lang.rows_text }}</textarea>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
+                </header>
+                {% for lang in row.langs %}{% include "surveys/builder/_translation_panel.html" with start_open=forloop.first %}{% endfor %}
+            </section>
             {% endif %}
             <div class="svb-actions">
                 <button type="submit" class="svc-btn svc-btn--primary"><i class="fas fa-floppy-disk" aria-hidden="true"></i> {% trans "Yadda saxla" context "surveys.builder" %}</button>

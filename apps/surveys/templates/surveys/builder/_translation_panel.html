@@ -1,0 +1,49 @@
+{% load i18n %}
+{% comment %}Çoxdilli sorğu (sahib 2026-12-07, 2-ci dövrə): BİR dilin tərcümə paneli — `lang`
+(services/survey_i18n._panel: code, label, groups[title, kinds, items], filled, total, state).
+Hər dil ayrıca açılıb-bağlanır (<details>, JS-siz), bir neçəsi eyni vaxtda açıq ola bilər. Hər sətir
+«Azərbaycanca mənbə | tərcümə» cütüdür; boş xana respondentə az mətnlə göstərilir (placeholder —
+respondentin həmin dildə görəcəyi). `lang_toggle` — «Ayarlar»da dil seçimi ilə göstər/gizlət
+(data-svb-lang-block, builder_langs.js). Sayğac builder_langs.js ilə canlı yenilənir.{% endcomment %}
+{% get_language_info for "az" as base_lang %}
+<details class="svt-lang svt-lang--{{ lang.state }}" data-svt-lang{% if lang_toggle %} data-svb-lang-block="{{ lang.code }}"{% if not lang.checked %} hidden{% endif %}{% endif %}{% if start_open %} open{% endif %}>
+    <summary class="svt-lang__sum">
+        <span class="svt-code" aria-hidden="true">{{ lang.code|upper }}</span>
+        <span class="svt-lang__name">{{ lang.label }}</span>
+        <span class="svt-lang__state" data-svt-state>
+            <i class="fas fa-circle-check svt-lang__icon svt-lang__icon--done" aria-hidden="true"></i>
+            <i class="fas fa-circle-half-stroke svt-lang__icon svt-lang__icon--partial" aria-hidden="true"></i>
+            <i class="far fa-circle svt-lang__icon svt-lang__icon--empty" aria-hidden="true"></i>
+            <span><span data-svt-filled>{{ lang.filled }}</span>/<span data-svt-total>{{ lang.total }}</span> {% trans "tərcümə olunub" context "surveys.builder" %}</span>
+        </span>
+        <i class="fas fa-chevron-down svt-lang__chev" aria-hidden="true"></i>
+    </summary>
+    <div class="svt-lang__body">
+        <div class="svt-cols" aria-hidden="true">
+            <span>{{ base_lang.name_local }} · {% trans "əsas" context "surveys.builder" %}</span>
+            <span lang="{{ lang.code }}">{{ lang.label }}</span>
+        </div>
+        {% for group in lang.groups %}
+        <div class="svt-group"{% if group.kinds %} data-svb-kinds="{{ group.kinds }}"{% endif %}>
+            <p class="svt-group__title">{{ group.title }}</p>
+            {% for item in group.items %}
+            <div class="svt-pair">
+                <div class="svt-pair__src">
+                    {% if item.label %}<span class="svt-pair__num">{{ item.label }}</span>{% endif %}
+                    <span class="svt-pair__text" lang="az">{% if item.source %}{{ item.source }}{% else %}<span class="svt-pair__none">—</span>{% endif %}</span>
+                </div>
+                <div class="svt-pair__dst">
+                    <label class="svc-sr" for="{{ item.id }}">{{ group.title }}{% if item.label %} {{ item.label }}{% endif %} ({{ lang.label }})</label>
+                    {% if item.multiline %}
+                    <textarea id="{{ item.id }}" class="svc-input svb-textarea svt-input" name="{{ item.name }}" rows="2" maxlength="{{ item.maxlength }}" placeholder="{{ item.placeholder }}" lang="{{ lang.code }}"{% if item.required %} data-svt-req{% endif %}>
+{{ item.value }}</textarea>
+                    {% else %}
+                    <input id="{{ item.id }}" class="svc-input svt-input" type="text" name="{{ item.name }}" maxlength="{{ item.maxlength }}" value="{{ item.value }}" placeholder="{{ item.placeholder }}" lang="{{ lang.code }}"{% if item.required %} data-svt-req{% endif %}>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</details>

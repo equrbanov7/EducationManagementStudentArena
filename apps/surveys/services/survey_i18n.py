@@ -7,15 +7,21 @@ Müqavilə:
   Əlavə dillər ``Survey.languages``-dədir (``SURVEY_EXTRA_LANGUAGES`` alt-çoxluğu).
 * Tərcümələr ayrıca JSON-dadır (``Survey/SurveyPage/SurveyQuestion.translations``); seçim və meyar
   tərcümələri az AÇARLARINA bağlanır — respondent hansı dildə görsə də cavab eyni açara yazılır,
-  nəticə / bölgü / XLSX hesabatı dəyişmir və az mətnlə qalır.
+  nəticə / bölgü / XLSX hesabatı dəyişmir və az mətnlə qalır. Sual: ``text``, ``help``,
+  ``choices`` / ``rows`` (``{key: label}``), ``labels`` (Likert 1–5), ``anchors`` (NPS 0 / 10).
 * Göstəriş: respondentin aktiv dili (``get_language()``) sorğunun dillərindəndirsə tərcümə, yoxdursa
   (və ya tərcümə sahəsi boşdursa) az mətn (``display_text`` — defolt dəstin kataloq tərcüməsi qalır).
+  Şkala etiketi: tərcümə → az xüsusi etiket → standart etiket (kataloqdan, aktiv dildə).
 * Tərcümə STRUKTUR DEYİL: dərc olunmuş / cavab gəlmiş (kilidli) sorğuda da düzəldilə bilər.
+* Qurucu forması (sahib 2026-12-07, 2-ci dövrə): hər dil ayrıca açılıb-bağlanan paneldir, hər sahə
+  «az mənbə | tərcümə» cütüdür; sahə adları ``tr_<dil>_<sahə>`` (``choice_<açar>``, ``row_<açar>``,
+  ``label_<i>``, ``anchor_<i>``). Formada OLMAYAN sahə köhnə tərcüməni saxlayır.
 """
 
 from __future__ import annotations
 
 from django.conf import settings
+from django.utils import translation
 from django.utils.translation import get_language, pgettext
 
 from ..constants import (
@@ -27,10 +33,13 @@ from ..constants import (
     TITLE_MAX_LENGTH,
     QuestionKind,
 )
+from ..defaults import LIKERT_LABELS
 from .survey_builder import BuilderError
 
 _CTX = "surveys.builder"
 PAGE_DESCRIPTION_MAX_LENGTH = 1000
+SCALE_LABEL_MAX_LENGTH = 80
+_ANCHOR_DEFAULTS = ("Ən aşağı", "Ən yüksək")  # ``surveys.respond`` konteksti (views/respond.py)
 
 
 # ── Dil seçimi ──────────────────────────────────────────────────────────────
@@ -66,6 +75,14 @@ def _bucket(translations, lang) -> dict:
     return value if isinstance(value, dict) else {}
 
 
+def _options(question) -> dict:
+    return question.options if isinstance(question.options, dict) else {}
+
+
+def _nth(values, index) -> str:
+    return values[index] if isinstance(values, list) and index < len(values) and values[index] else ""
+
+
 # ── Göstəriş (respondent) ───────────────────────────────────────────────────
 
 
@@ -82,9 +99,28 @@ def page_text(page, field, lang) -> str:
     return value or getattr(page, field, "") or ""
 
 
+def scale_labels(question, lang) -> list:
+    """Likert 1–5 etiketləri: tərcümə → az xüsusi etiket → standart (aktiv dildə, kataloqdan)."""
+    tr = _bucket(question.translations, lang).get("labels") if lang else None
+    custom = _options(question).get("labels")
+    return [
+        _nth(tr, index) or _nth(custom, index) or pgettext("surveys.scale", label)
+        for index, (_score, label) in enumerate(LIKERT_LABELS)
+    ]
+
+
+def nps_anchors(question, lang) -> list:
+    tr = _bucket(question.translations, lang).get("anchors") if lang else None
+    custom = _options(question).get("anchors")
+    return [
+        _nth(tr, index) or _nth(custom, index) or pgettext("surveys.respond", default)
+        for index, default in enumerate(_ANCHOR_DEFAULTS)
+    ]
+
+
 def question_text(question, lang) -> dict:
     """``{"text", "help", "choices": {key: label}, "rows": {key: label}}`` — boş tərcümə az-a düşür."""
-    options = question.options if isinstance(question.options, dict) else {}
+    options = _options(question)
     tr = _bucket(question.translations, lang) if lang else {}
 
     def labels(name):
@@ -148,49 +184,52 @@ def clean_meta(data, current, languages, *, description_limit=DESCRIPTION_MAX_LE
     return result
 
 
-def _lines(raw, items, label) -> dict:
-    """Hər sətir az siyahısının eyni mövqeyindəki açarın tərcüməsidir; boş sətir — az mətn."""
-    lines = [line.strip() for line in str(raw or "").splitlines()]
-    while lines and not lines[-1]:
-        lines.pop()
-    if len(lines) > len(items):
-        raise BuilderError(
-            pgettext(_CTX, "«%(field)s» tərcüməsində sətir sayı az mətndəkindən (%(n)s) çox ola bilməz.")
-            % {"field": label, "n": len(items)}
-        )
-    if any(len(line) > OPTION_MAX_LENGTH for line in lines):
-        raise BuilderError(pgettext(_CTX, "Seçim %(n)s simvoldan uzun ola bilməz.") % {"n": OPTION_MAX_LENGTH})
-    return {item["key"]: line for item, line in zip(items, lines, strict=False) if line and item.get("key")}
+def _keyed(data, lang, prefix, items, old) -> dict:
+    """Seçim / meyar tərcüməsi: hər az açarı üçün ``tr_<dil>_<prefix>_<açar>``; formada yoxdursa köhnəsi."""
+    old = old if isinstance(old, dict) else {}
+    result = {}
+    for item in items or []:
+        key = item.get("key") if isinstance(item, dict) else None
+        if not key:
+            continue
+        name = f"tr_{lang}_{prefix}_{key}"
+        value = _clip(data.get(name), OPTION_MAX_LENGTH, pgettext(_CTX, "Variantlar")) if name in data else old.get(key)
+        if value:
+            result[key] = value
+    return result
+
+
+def _listed(data, lang, prefix, count, old) -> list:
+    values = []
+    for index in range(count):
+        name = f"tr_{lang}_{prefix}_{index}"
+        value = data.get(name) if name in data else _nth(old, index)
+        values.append(_clip(value, SCALE_LABEL_MAX_LENGTH, pgettext(_CTX, "Etiket")))
+    return values if any(values) else []
 
 
 def clean_question(data, current, languages, kind, options) -> dict:
-    """Sualın tərcümələri: ``tr_<dil>_text``, ``tr_<dil>_help``, ``tr_<dil>_choices``, ``tr_<dil>_rows``.
-
-    Seçim / meyar tərcüməsi az açarlarına (``options``-un YENİ halına) bağlanır.
-    """
+    """Sualın tərcümələri (bax modul sənədi). Seçim / meyar tərcüməsi ``options``-un YENİ halına bağlanır."""
     result = current if isinstance(current, dict) else {}
     options = options if isinstance(options, dict) else {}
     for lang in clean_languages(languages):
         if f"tr_{lang}_text" not in data:
             continue
+        old = _bucket(result, lang)
         values = {
             "text": _clip(data.get(f"tr_{lang}_text"), QUESTION_TEXT_MAX_LENGTH, pgettext(_CTX, "Sual")),
             "help": _clip(data.get(f"tr_{lang}_help"), HELP_TEXT_MAX_LENGTH, pgettext(_CTX, "İzah")),
-            "choices": {},
-            "rows": {},
+            "choices": _keyed(data, lang, "choice", options.get("choices"), old.get("choices")),
+            "rows": _keyed(data, lang, "row", options.get("rows"), old.get("rows")),
+            "labels": _listed(data, lang, "label", 5, old.get("labels")) if kind == QuestionKind.LIKERT5 else [],
+            "anchors": _listed(data, lang, "anchor", 2, old.get("anchors")) if kind == QuestionKind.NPS else [],
         }
-        if kind in (QuestionKind.SINGLE, QuestionKind.MULTI):
-            values["choices"] = _lines(
-                data.get(f"tr_{lang}_choices"), options.get("choices") or [], pgettext(_CTX, "Variantlar")
-            )
-        elif kind == QuestionKind.MATRIX:
-            values["rows"] = _lines(data.get(f"tr_{lang}_rows"), options.get("rows") or [], pgettext(_CTX, "Meyarlar"))
         result = _merge(result, lang, values)
     return result
 
 
-def prune_question(translations, options) -> dict:
-    """Növ / seçim dəyişəndə artıq olmayan açarların tərcümələrini at."""
+def prune_question(translations, options, kind=None) -> dict:
+    """Növ / seçim dəyişəndə artıq olmayan açarların (və növə aid olmayan etiketlərin) tərcümələrini at."""
     if not isinstance(translations, dict):
         return {}
     options = options if isinstance(options, dict) else {}
@@ -206,60 +245,205 @@ def prune_question(translations, options) -> dict:
                 clean[name] = mapped
             else:
                 clean.pop(name, None)
+        if kind is not None and kind != QuestionKind.LIKERT5:
+            clean.pop("labels", None)
+        if kind is not None and kind != QuestionKind.NPS:
+            clean.pop("anchors", None)
         if clean:
             result[lang] = clean
     return result
 
 
-# ── Qurucu: redaktor konteksti ──────────────────────────────────────────────
+# ── Qurucu: redaktor konteksti (dil panelləri) ──────────────────────────────
+
+
+def _item(
+    scope,
+    lang,
+    name,
+    label,
+    source,
+    value,
+    *,
+    placeholder="",
+    multiline=False,
+    maxlength=OPTION_MAX_LENGTH,
+    required=None,
+):
+    """Bir «az mənbə | tərcümə» cütü. ``required`` — sayğaca düşür (defolt: az mənbəsi varsa)."""
+    return {
+        "required": bool(source) if required is None else bool(required),
+        "id": f"svt-{scope}-{lang}-{name}",
+        "name": f"tr_{lang}_{name}",
+        "label": label,
+        "source": source,
+        "value": value or "",
+        "placeholder": placeholder or source,
+        "multiline": multiline,
+        "maxlength": maxlength,
+    }
+
+
+def _panel(code, groups) -> dict:
+    # Az mənbəsi boş olan (məs. izahsız sual) və standart şkala etiketi (kataloqdan özü tərcümə olunur)
+    # saya düşmür — tərcüməsi tələb olunmur.
+    items = [item for group in groups for item in group["items"] if item["required"] or item["value"]]
+    filled = sum(1 for item in items if item["value"])
+    return {
+        "code": code,
+        "label": language_label(code),
+        "groups": groups,
+        "filled": filled,
+        "total": len(items),
+        "state": "done" if items and filled == len(items) else ("partial" if filled else "empty"),
+    }
+
+
+def _meta_groups(code, obj, bucket, description_limit) -> list:
+    return [
+        {
+            "title": pgettext(_CTX, "Ad"),
+            "kinds": "",
+            "items": [_item(obj.pk, code, "title", "", obj.title, bucket.get("title"), maxlength=TITLE_MAX_LENGTH)],
+        },
+        {
+            "title": pgettext(_CTX, "İzah"),
+            "kinds": "",
+            "items": [
+                _item(
+                    obj.pk,
+                    code,
+                    "description",
+                    "",
+                    obj.description,
+                    bucket.get("description"),
+                    multiline=True,
+                    maxlength=description_limit,
+                )
+            ],
+        },
+    ]
 
 
 def settings_rows(survey) -> list:
-    """«Ayarlar»: hər əlavə dil — seçilib, ad/təsvir tərcüməsi (az mətn placeholder kimi)."""
+    """«Ayarlar»: hər əlavə dil — seçilib, ad/təsvir paneli (az mənbə | tərcümə)."""
     chosen = survey_languages(survey)
-    return [
-        {
-            "code": code,
-            "label": language_label(code),
-            "checked": code in chosen,
-            "title": _bucket(survey.translations, code).get("title", ""),
-            "description": _bucket(survey.translations, code).get("description", ""),
-        }
-        for code in SURVEY_EXTRA_LANGUAGES
-    ]
+    rows = []
+    for code in SURVEY_EXTRA_LANGUAGES:
+        bucket = _bucket(survey.translations, code)
+        panel = _panel(code, _meta_groups(code, survey, bucket, DESCRIPTION_MAX_LENGTH))
+        rows.append({**panel, "checked": code in chosen})
+    return rows
 
 
 def page_rows(page, languages) -> list:
-    return [
+    rows = []
+    for code in clean_languages(languages):
+        bucket = _bucket(page.translations, code)
+        rows.append(_panel(code, _meta_groups(code, page, bucket, PAGE_DESCRIPTION_MAX_LENGTH)))
+    return rows
+
+
+def _scale_texts(custom, context, defaults, code) -> tuple:
+    """Şkala etiketi: ``(az mənbə, hədəf dildə respondentin görəcəyi)`` — xüsusi az etiket və ya standart."""
+
+    def texts(lang):
+        with translation.override(lang):
+            return [_nth(custom, index) or pgettext(context, label) for index, label in enumerate(defaults)]
+
+    return texts("az"), texts(code)
+
+
+def _question_groups(question, code, bucket) -> list:
+    options = _options(question)
+    qid = question.pk
+    groups = [
         {
-            "code": code,
-            "label": language_label(code),
-            "title": _bucket(page.translations, code).get("title", ""),
-            "description": _bucket(page.translations, code).get("description", ""),
-        }
-        for code in clean_languages(languages)
+            "title": pgettext(_CTX, "Sual"),
+            "kinds": "",
+            "items": [
+                _item(
+                    qid,
+                    code,
+                    "text",
+                    "",
+                    question.text,
+                    bucket.get("text"),
+                    multiline=True,
+                    maxlength=QUESTION_TEXT_MAX_LENGTH,
+                )
+            ],
+        },
+        {
+            "title": pgettext(_CTX, "İzah"),
+            "kinds": "",
+            "items": [
+                _item(qid, code, "help", "", question.help_text, bucket.get("help"), maxlength=HELP_TEXT_MAX_LENGTH)
+            ],
+        },
     ]
+    for name, prefix, kinds, title in (
+        ("choices", "choice", "single multi", pgettext(_CTX, "Variantlar")),
+        ("rows", "row", "matrix", pgettext(_CTX, "Meyarlar")),
+    ):
+        mapped = bucket.get(name) if isinstance(bucket.get(name), dict) else {}
+        items = [
+            _item(qid, code, f"{prefix}_{entry['key']}", str(index), entry.get("label", ""), mapped.get(entry["key"]))
+            for index, entry in enumerate(options.get(name) or [], start=1)
+            if isinstance(entry, dict) and entry.get("key")
+        ]
+        if items:
+            groups.append({"title": title, "kinds": kinds, "items": items})
+    if question.kind == QuestionKind.LIKERT5:
+        defaults = [label for _score, label in LIKERT_LABELS]
+        az, shown = _scale_texts(options.get("labels"), "surveys.scale", defaults, code)
+        groups.append(
+            {
+                "title": pgettext(_CTX, "Şkala etiketləri"),
+                "kinds": "likert5",
+                "items": [
+                    _item(
+                        qid,
+                        code,
+                        f"label_{index}",
+                        str(index + 1),
+                        az[index],
+                        _nth(bucket.get("labels"), index),
+                        placeholder=shown[index],
+                        maxlength=SCALE_LABEL_MAX_LENGTH,
+                        required=_nth(options.get("labels"), index),
+                    )
+                    for index in range(5)
+                ],
+            }
+        )
+    if question.kind == QuestionKind.NPS:
+        az, shown = _scale_texts(options.get("anchors"), "surveys.respond", _ANCHOR_DEFAULTS, code)
+        groups.append(
+            {
+                "title": pgettext(_CTX, "Şkalanın uc etiketləri"),
+                "kinds": "nps",
+                "items": [
+                    _item(
+                        qid,
+                        code,
+                        f"anchor_{index}",
+                        ("0", "10")[index],
+                        az[index],
+                        _nth(bucket.get("anchors"), index),
+                        placeholder=shown[index],
+                        maxlength=SCALE_LABEL_MAX_LENGTH,
+                        required=_nth(options.get("anchors"), index),
+                    )
+                    for index in range(2)
+                ],
+            }
+        )
+    return groups
 
 
 def question_rows(question, languages) -> list:
-    options = question.options if isinstance(question.options, dict) else {}
-
-    def lines(bucket, name):
-        mapped = bucket.get(name) if isinstance(bucket.get(name), dict) else {}
-        return "\n".join(mapped.get(item.get("key"), "") for item in options.get(name) or []).rstrip("\n")
-
-    rows = []
-    for code in clean_languages(languages):
-        bucket = _bucket(question.translations, code)
-        rows.append(
-            {
-                "code": code,
-                "label": language_label(code),
-                "text": bucket.get("text", ""),
-                "help": bucket.get("help", ""),
-                "choices_text": lines(bucket, "choices"),
-                "rows_text": lines(bucket, "rows"),
-                "filled": bool(bucket.get("text")),
-            }
-        )
-    return rows
+    return [
+        _panel(code, _question_groups(question, code, _bucket(question.translations, code)))
+        for code in clean_languages(languages)
+    ]
