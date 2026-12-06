@@ -1,73 +1,400 @@
-/* Sorğu qurucusu — çoxdilli sorğu (sahib 2026-12-07): sual formasında dil tab-ları,
-   «Ayarlar»da dil seçimi və ad/təsvir tərcüməsi blokları. */
+/* Sorğu qurucusu — çoxdilli sorğu (sahib 2026-12-07, 2-ci dövrə).
+   * .svt       — tərcümələr bloku: hər dil ayrıca açılıb-bağlanan panel (<details>), içində
+                  «Azərbaycanca mənbə | tərcümə» cütləri (dar ekranda alt-alta).
+   * .svl       — «Ayarlar»: dil kartları (seçim) + seçilmiş dillərin ad/təsvir panelləri.
+   * .svt-chip  — sual kartının başlığında dil üzrə doluluq çipi. */
 
-.svb-langs {
+/* ── Tərcümələr bloku ──────────────────────────────────────────────── */
+.svt {
     display: flex;
     flex-direction: column;
-    gap: var(--ems-sp-2, 8px);
-    margin-top: var(--ems-sp-2, 8px);
-    padding: var(--ems-sp-3, 12px);
-    border: 1px dashed var(--ems-neutral-300, #d0d5dd);
-    border-radius: var(--ems-r-lg, 10px);
-    background: var(--ems-neutral-50, #f9fafb);
+    gap: var(--ems-sp-3, 8px);
+    width: 100%;
+    margin-top: var(--ems-sp-2, 6px);
 }
 
-.svb-langs__tabs {
+.svt__head {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--ems-sp-1, 4px);
-    border-bottom: 1px solid var(--ems-neutral-200, #eaecf0);
+    align-items: flex-start;
+    gap: var(--ems-sp-3, 8px);
 }
 
-.svb-langs__tab {
+.svt__icon {
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
-    gap: 6px;
-    min-height: 36px;
-    padding: 6px 14px;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    background: none;
-    color: var(--ems-neutral-600, #475467);
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--ems-r-lg, 10px);
+    background: var(--ems-primary-50);
+    color: var(--ems-primary-700);
+}
+
+.svt__title {
+    margin: 0;
+    font-size: var(--ems-fs-md, 14px);
     font-weight: 700;
-    letter-spacing: 0.04em;
-    cursor: pointer;
+    color: var(--ems-text);
 }
 
-.svb-langs__tab[aria-selected="true"] {
-    border-bottom-color: var(--ems-primary-600, #1d4ed8);
-    color: var(--ems-primary-700, #1e40af);
+.svt__hint {
+    margin: 2px 0 0;
+    font-size: var(--ems-fs-sm, 12px);
+    line-height: 1.45;
+    color: var(--ems-neutral-600);
 }
 
-.svb-langs__tab:focus-visible {
-    outline: 2px solid var(--ems-primary-500, #3b82f6);
-    outline-offset: 2px;
+/* Dil kodu nişanı (EN / RU …) — panel başlığında və dil kartlarında eyni. */
+.svt-code {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 26px;
+    padding: 0 6px;
+    border-radius: var(--ems-r-sm, 6px);
+    background: var(--ems-primary-600);
+    color: var(--ems-neutral-0, #fff);
+    font-size: var(--ems-fs-xs, 11px);
+    font-weight: 800;
+    letter-spacing: 0.06em;
 }
 
-/* Tərcüməsi yazılmamış dil — kiçik xəbərdarlıq nöqtəsi. */
-.svb-langs__dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--ems-warning-500, #f59e0b);
+/* ── Bir dilin paneli ─────────────────────────────────────────────── */
+.svt-lang {
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-xl, 12px);
+    background: var(--ems-bg);
+    overflow: hidden;
 }
 
-.svb-langs__panel {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ems-sp-2, 8px);
-}
-
-.svb-langs__panel[hidden],
-.svb-langs__meta[hidden] {
+.svt-lang[hidden] {
     display: none;
 }
 
-.svb-langs__meta {
+.svt-lang[open] {
+    border-color: var(--ems-primary-200);
+    box-shadow: var(--ems-sh-card);
+}
+
+.svt-lang__sum {
+    display: flex;
+    align-items: center;
+    gap: var(--ems-sp-3, 8px);
+    min-height: 48px;
+    padding: var(--ems-sp-2, 6px) var(--ems-sp-4, 10px);
+    background: var(--ems-neutral-50);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+
+.svt-lang__sum::-webkit-details-marker {
+    display: none;
+}
+
+.svt-lang__sum:hover {
+    background: var(--ems-primary-50);
+}
+
+.svt-lang__sum:focus-visible {
+    outline: 2px solid var(--ems-primary-500);
+    outline-offset: -2px;
+}
+
+.svt-lang[open] > .svt-lang__sum {
+    border-bottom: 1px solid var(--ems-border);
+}
+
+.svt-lang__name {
+    font-weight: 700;
+    color: var(--ems-text);
+}
+
+.svt-lang__state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    padding: 3px 10px;
+    border-radius: var(--ems-r-pill, 999px);
+    font-size: var(--ems-fs-xs, 11px);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.svt-lang__icon {
+    display: none;
+}
+
+.svt-lang--done .svt-lang__state {
+    background: var(--ems-success-100);
+    color: var(--ems-success-700);
+}
+
+.svt-lang--partial .svt-lang__state {
+    background: var(--ems-warning-100);
+    color: var(--ems-warning-800);
+}
+
+.svt-lang--empty .svt-lang__state {
+    background: var(--ems-neutral-100);
+    color: var(--ems-neutral-600);
+}
+
+.svt-lang--done .svt-lang__icon--done,
+.svt-lang--partial .svt-lang__icon--partial,
+.svt-lang--empty .svt-lang__icon--empty {
+    display: inline;
+}
+
+.svt-lang__chev {
+    color: var(--ems-neutral-500);
+    transition: transform 0.15s ease;
+}
+
+.svt-lang[open] .svt-lang__chev {
+    transform: rotate(180deg);
+}
+
+.svt-lang__body {
     display: flex;
     flex-direction: column;
-    gap: var(--ems-sp-2, 8px);
-    margin-top: var(--ems-sp-3, 12px);
-    padding-top: var(--ems-sp-3, 12px);
-    border-top: 1px solid var(--ems-neutral-200, #eaecf0);
+    gap: var(--ems-sp-4, 10px);
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px) var(--ems-sp-5, 12px);
+}
+
+/* Sütun başlıqları: «Azərbaycanca · əsas» | «English». */
+.svt-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: var(--ems-sp-4, 10px);
+    font-size: var(--ems-fs-2xs, 10px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ems-neutral-500);
+}
+
+.svt-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-2, 6px);
+}
+
+.svt-group[hidden] {
+    display: none;
+}
+
+.svt-group__title {
+    margin: 0;
+    font-size: var(--ems-fs-sm, 12px);
+    font-weight: 700;
+    color: var(--ems-neutral-700);
+}
+
+.svt-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: var(--ems-sp-4, 10px);
+    align-items: start;
+}
+
+.svt-pair__src {
+    display: flex;
+    gap: var(--ems-sp-2, 6px);
+    align-items: flex-start;
+    min-height: 40px;
+    padding: 9px 12px;
+    border-radius: var(--ems-r-lg, 10px);
+    background: var(--ems-neutral-50);
+    color: var(--ems-neutral-700);
+    font-size: var(--ems-fs-base, 13px);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.svt-pair__num {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 4px;
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-neutral-200);
+    color: var(--ems-neutral-700);
+    font-size: var(--ems-fs-xs, 11px);
+    font-weight: 700;
+}
+
+.svt-pair__none {
+    color: var(--ems-neutral-400);
+}
+
+.svt-pair__dst .svt-input {
+    width: 100%;
+}
+
+/* Bölmə adı/izahı — daha yığcam. */
+.svt--compact .svt-lang__sum {
+    min-height: 42px;
+}
+
+/* ── Sual kartı başlığında dil çipi ───────────────────────────────── */
+.svt-chip--done {
+    border-color: var(--ems-success-100);
+    background: var(--ems-success-100);
+    color: var(--ems-success-700);
+}
+
+.svt-chip--partial {
+    border-color: var(--ems-warning-100);
+    background: var(--ems-warning-50);
+    color: var(--ems-warning-800);
+}
+
+/* ── «Ayarlar»: dil kartları ──────────────────────────────────────── */
+.svl__lead,
+.svl-picks,
+.svl-panels {
+    width: 100%;
+}
+
+.svl-picks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: var(--ems-sp-3, 8px);
+}
+
+.svl-pick {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+}
+
+.svl-pick input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.svl-pick__face {
+    display: flex;
+    align-items: center;
+    gap: var(--ems-sp-3, 8px);
+    min-height: 58px;
+    padding: var(--ems-sp-3, 8px) var(--ems-sp-4, 10px);
+    border: 1px solid var(--ems-neutral-300);
+    border-radius: var(--ems-r-xl, 12px);
+    background: var(--ems-bg);
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.svl-pick:hover .svl-pick__face {
+    border-color: var(--ems-primary-300);
+}
+
+.svl-pick__face .svt-code {
+    background: var(--ems-neutral-200);
+    color: var(--ems-neutral-700);
+}
+
+.svl-pick__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.svl-pick__text strong {
+    font-size: var(--ems-fs-base, 13px);
+    color: var(--ems-text);
+}
+
+.svl-pick__text small {
+    font-size: var(--ems-fs-xs, 11px);
+    color: var(--ems-neutral-500);
+}
+
+.svl-pick__mark {
+    margin-left: auto;
+    color: var(--ems-neutral-400);
+}
+
+.svl-pick__on,
+.svl-pick__mark--on {
+    display: none;
+}
+
+.svl-pick input:checked + .svl-pick__face {
+    border-color: var(--ems-primary-600);
+    background: var(--ems-primary-50);
+}
+
+.svl-pick input:checked + .svl-pick__face .svt-code {
+    background: var(--ems-primary-600);
+    color: var(--ems-neutral-0, #fff);
+}
+
+.svl-pick input:checked + .svl-pick__face .svl-pick__on,
+.svl-pick input:checked + .svl-pick__face .svl-pick__mark--on {
+    display: inline;
+}
+
+.svl-pick input:checked + .svl-pick__face .svl-pick__off,
+.svl-pick input:checked + .svl-pick__face .svl-pick__mark--off {
+    display: none;
+}
+
+.svl-pick input:checked + .svl-pick__face .svl-pick__mark--on,
+.svl-pick input:checked + .svl-pick__face .svl-pick__on {
+    color: var(--ems-primary-700);
+}
+
+.svl-pick input:focus-visible + .svl-pick__face {
+    outline: 1px solid var(--ems-neutral-400);
+    outline-offset: 1px;
+    box-shadow: var(--ems-sh-focus);
+}
+
+.svl-pick--base {
+    cursor: default;
+}
+
+.svl-pick--base .svl-pick__face {
+    border-style: dashed;
+    background: var(--ems-neutral-50);
+}
+
+.svl-pick--base .svt-code {
+    background: var(--ems-primary-600);
+    color: var(--ems-neutral-0, #fff);
+}
+
+/* Telefon: mənbə və tərcümə alt-alta. */
+@media (max-width: 720px) {
+    .svt-cols {
+        display: none;
+    }
+
+    .svt-pair {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--ems-sp-1, 4px);
+    }
+
+    .svt-lang__sum {
+        gap: var(--ems-sp-2, 6px);
+    }
+
+    .svt-lang__name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 }

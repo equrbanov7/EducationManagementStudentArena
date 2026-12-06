@@ -131118,3 +131118,27 @@ msgstr "Optionen"
 msgctxt "surveys.builder"
 msgid "Meyarlar"
 msgstr "Kriterien"
+
+msgctxt "surveys.builder"
+msgid "tərcümə olunub"
+msgstr "übersetzt"
+
+msgctxt "surveys.builder"
+msgid "əsas"
+msgstr "Hauptsprache"
+
+msgctxt "surveys.builder"
+msgid "Əsas dil"
+msgstr "Hauptsprache"
+
+msgctxt "surveys.builder"
+msgid "Şkala etiketləri"
+msgstr "Skalenbeschriftungen"
+
+msgctxt "surveys.builder"
+msgid "Şkalanın uc etiketləri"
+msgstr "Beschriftungen der Skalenenden"
+
+msgctxt "surveys.builder"
+msgid "Hər dili ayrıca açıb yazın. Boş xana respondentə Azərbaycan dilində göstərilir; cavablar və nəticələr dildən asılı deyil."
+msgstr "Öffnen Sie jede Sprache einzeln und schreiben Sie die Übersetzung. Ein leeres Feld wird auf Aserbaidschanisch angezeigt; Antworten und Ergebnisse hängen nicht von der Sprache ab."

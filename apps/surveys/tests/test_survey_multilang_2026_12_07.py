@@ -82,19 +82,26 @@ class MultilangBuilderTest(TestCase):
     def test_question_translation_is_keyed_by_choice_keys(self):
         self._settings(languages=["en"])
         self.survey.refresh_from_db()
+        keys = [c["key"] for c in self.single.options["choices"]]
         response = self._update_question(
             self.single,
             tr_en_text="Which library do you use most?",
             tr_en_help="Pick one",
-            tr_en_choices="Central\n\nOnline",
+            **{
+                f"tr_en_choice_{keys[0]}": "Central",
+                f"tr_en_choice_{keys[1]}": " ",
+                f"tr_en_choice_{keys[2]}": "Online",
+            },
         )
         self.assertEqual(response.status_code, 200, response.content)
         html = response.json()["html"]
         self.assertIn('name="tr_en_text"', html)
+        self.assertIn(f'name="tr_en_choice_{keys[1]}"', html)
+        self.assertIn("data-svt-lang", html)
+        self.assertNotIn("data-svb-lang-block", html)  # sual paneli gizlədilmir (yalnız «Ayarlar»da)
         self.assertIn("Which library do you use most?", html)
         with bypass_rls():
             question = SurveyQuestion.objects.get(pk=self.single.pk)
-        keys = [c["key"] for c in question.options["choices"]]
         self.assertEqual(
             question.translations,
             {
@@ -108,13 +115,33 @@ class MultilangBuilderTest(TestCase):
         # az mətn və açarlar dəyişməyib.
         self.assertEqual([c["label"] for c in question.options["choices"]], ["Mərkəzi", "Fakültə", "Onlayn"])
 
-    def test_more_translated_lines_than_choices_is_rejected(self):
+    def test_missing_choice_field_keeps_old_translation_and_long_value_is_rejected(self):
         self._settings(languages=["en"])
         self.survey.refresh_from_db()
-        response = self._update_question(self.single, tr_en_text="Q", tr_en_choices="a\nb\nc\nd")
-        self.assertEqual(response.status_code, 400)
+        key = self.single.options["choices"][0]["key"]
+        self._update_question(self.single, tr_en_text="Q", **{f"tr_en_choice_{key}": "Central"})
+        self._update_question(self.single, tr_en_text="Q2")  # variant sahəsi formada yoxdur
         with bypass_rls():
-            self.assertEqual(SurveyQuestion.objects.get(pk=self.single.pk).translations, {})
+            self.assertEqual(
+                SurveyQuestion.objects.get(pk=self.single.pk).translations["en"]["choices"], {key: "Central"}
+            )
+        response = self._update_question(self.single, tr_en_text="Q3", **{f"tr_en_choice_{key}": "x" * 300})
+        self.assertEqual(response.status_code, 400)
+
+    def test_likert_labels_are_translatable(self):
+        self._settings(languages=["en"])
+        self.survey.refresh_from_db()
+        likert = next(q for q in questions_of(self.survey) if q.kind == QuestionKind.LIKERT5)
+        response = self._update_question(
+            likert, tr_en_text="I am satisfied", tr_en_label_0="Not at all", tr_en_label_4="Fully"
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        html = response.json()["html"]
+        self.assertIn('name="tr_en_label_2"', html)
+        self.assertIn("Qismən razıyam", html)  # az mənbə sütunu
+        with bypass_rls():
+            question = SurveyQuestion.objects.get(pk=likert.pk)
+        self.assertEqual(question.translations["en"]["labels"], ["Not at all", "", "", "", "Fully"])
 
     def test_locked_survey_accepts_translation_but_not_structure(self):
         self._settings(languages=["en"])
@@ -202,6 +229,17 @@ class MultilangRespondTest(TestCase):
         self.assertContains(page, "Xidmətdən razıyam")  # tərcüməsiz sual — az
         self.assertNotContains(page, "Ən çox hansı kitabxananı istifadə edirsiniz?")
         self.assertContains(page, f'value="{self.keys[0]}"')  # açar dəyişmir
+
+    def test_english_likert_uses_translated_then_default_labels(self):
+        with bypass_rls():
+            SurveyQuestion.objects.filter(pk=self.likert.pk).update(
+                translations={"en": {"text": "I am satisfied", "labels": ["Not at all", "", "", "", ""]}}
+            )
+        page = _client(self.w, self.w["students"][0], "en").get(reverse("surveys:take", args=[self.survey.pk]))
+        self.assertContains(page, "I am satisfied")
+        self.assertContains(page, "Not at all")
+        self.assertContains(page, "Disagree")  # tərcüməsiz etiket — standart (kataloq, en)
+        self.assertNotContains(page, "Tamamilə razı deyiləm")
 
     def test_language_outside_survey_languages_falls_back_to_az(self):
         page = _client(self.w, self.w["students"][0], "ru").get(reverse("surveys:take", args=[self.survey.pk]))

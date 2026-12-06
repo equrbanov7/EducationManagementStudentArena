@@ -129639,3 +129639,27 @@ msgstr "Варианты"
 msgctxt "surveys.builder"
 msgid "Meyarlar"
 msgstr "Критерии"
+
+msgctxt "surveys.builder"
+msgid "tərcümə olunub"
+msgstr "переведено"
+
+msgctxt "surveys.builder"
+msgid "əsas"
+msgstr "основной"
+
+msgctxt "surveys.builder"
+msgid "Əsas dil"
+msgstr "Основной язык"
+
+msgctxt "surveys.builder"
+msgid "Şkala etiketləri"
+msgstr "Метки шкалы"
+
+msgctxt "surveys.builder"
+msgid "Şkalanın uc etiketləri"
+msgstr "Крайние метки шкалы"
+
+msgctxt "surveys.builder"
+msgid "Hər dili ayrıca açıb yazın. Boş xana respondentə Azərbaycan dilində göstərilir; cavablar və nəticələr dildən asılı deyil."
+msgstr "Откройте каждый язык и впишите перевод. Пустое поле показывается респонденту на азербайджанском; ответы и результаты не зависят от языка."
