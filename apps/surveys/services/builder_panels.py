@@ -32,7 +32,7 @@ from ..constants import (
     SurveyStatus,
 )
 from ..models import Survey, SurveyCampaign
-from .access import can_manage_campaigns
+from .access import can_manage_campaigns, can_view_live_results
 from .analytics_guard import count_bucket
 from .audience import normalize_filter, unit_choices
 from .questions import allowed_kinds, is_locked
@@ -319,6 +319,9 @@ def _results_context(request, survey, manage, section="surveys-builder") -> dict
         extra = f"&{filters.querystring()}" if filters.active else ""
         data["xlsx_summary_url"] = f"{xlsx}?mode=summary{extra}"
         data["xlsx_detail_url"] = f"{xlsx}?mode=detail{extra}"
+        # Sahib 2026-12-07: «Tam hesabat» (dəqiq saylar, bütün açıq cavablar, rəngli) — RİM rəhbəri / superadmin.
+        if can_view_live_results(user, survey.organization, request=request):
+            data["xlsx_full_url"] = f"{xlsx}?mode=full{extra}"
     elif state == "live":
         # Sahib 2026-12-02: davam edən anonim sorğu — ≥ live_min cavabda YALNIZ ümumi aqreqat
         # (respondentlər, ekranda bölgü yoxdur); həddən az olanda ``suppressed`` → köhnə mesaj.
@@ -328,6 +331,7 @@ def _results_context(request, survey, manage, section="surveys-builder") -> dict
         xlsx = reverse("surveys:builder_export_xlsx", args=[survey.pk])
         data["xlsx_interim_url"] = f"{xlsx}?mode=summary"
         data["xlsx_interim_detail_url"] = f"{xlsx}?mode=detail"
+        data["xlsx_full_url"] = f"{xlsx}?mode=full"
     return data
 
 

@@ -1,6 +1,7 @@
 {% load i18n %}{# Sahib 2026-12-06: davam edən sorğunun aralıq Excel hesabatı — yalnız RİM / superadmin (``builder_panels``). #}
 {% if res.xlsx_interim_url %}
 <div class="svb-results-head__actions">
+    <a class="svc-btn svc-btn--primary" href="{{ res.xlsx_full_url }}" data-svb-xlsx="full"><i class="fas fa-file-excel" aria-hidden="true"></i> {% trans "Tam hesabat — dəqiq rəqəmlər (Excel)" context "surveys.builder" %}</a>
     <a class="svc-btn svc-btn--ghost" href="{{ res.xlsx_interim_url }}" data-svb-xlsx="interim"><i class="fas fa-file-excel" aria-hidden="true"></i> {% trans "Aralıq hesabat (Excel)" context "surveys.builder" %}</a>
     <a class="svc-btn svc-btn--ghost" href="{{ res.xlsx_interim_detail_url }}" data-svb-xlsx="interim-detail"><i class="fas fa-table-cells" aria-hidden="true"></i> {% trans "Aralıq hesabat — ətraflı paylanma" context "surveys.builder" %}</a>
 </div>

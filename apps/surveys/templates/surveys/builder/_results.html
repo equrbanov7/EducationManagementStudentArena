@@ -83,6 +83,7 @@ iştirak ixtisas / kurs üzrə və Excel ixracı («Ümumi» / «Ətraflı»). C
     <p class="svc-note">{% if res.results.n is not None %}{% blocktrans trimmed with n=res.results.n context "surveys.builder" %}Cavab sayı: {{ n }}{% endblocktrans %}{% else %}{% blocktrans trimmed with n=res.results.n_label context "surveys.builder" %}Cavab sayı: {{ n }}{% endblocktrans %}{% endif %}{% if bp.survey.anonymous %} · {% blocktrans trimmed with k=res.results.k context "surveys.builder" %}anonimlik həddi k = {{ k }}{% endblocktrans %}{% endif %}</p>
     {% if res.export_url or res.xlsx_summary_url %}
     <div class="svb-results-head__actions">
+        {% if res.xlsx_full_url %}<a class="svc-btn svc-btn--primary" href="{{ res.xlsx_full_url }}" data-svb-xlsx="full"><i class="fas fa-file-excel" aria-hidden="true"></i> {% trans "Tam hesabat — dəqiq rəqəmlər (Excel)" context "surveys.builder" %}</a>{% endif %}
         {% if res.xlsx_summary_url %}<a class="svc-btn svc-btn--ghost" href="{{ res.xlsx_summary_url }}" data-svb-xlsx="summary"><i class="fas fa-file-excel" aria-hidden="true"></i> {% trans "Excel (ümumi)" context "surveys.breakdown" %}</a>
         <a class="svc-btn svc-btn--ghost" href="{{ res.xlsx_detail_url }}" data-svb-xlsx="detail"><i class="fas fa-table-cells" aria-hidden="true"></i> {% trans "Excel (ətraflı)" context "surveys.breakdown" %}</a>{% endif %}
         {% if res.export_url %}<a class="svc-btn svc-btn--ghost" href="{{ res.export_url }}"><i class="fas fa-file-csv" aria-hidden="true"></i> {% trans "CSV ixrac" context "surveys.builder" %}</a>{% endif %}

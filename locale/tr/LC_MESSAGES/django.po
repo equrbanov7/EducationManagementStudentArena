@@ -128215,3 +128215,291 @@ msgstr "Ara rapor (Excel)"
 msgctxt "surveys.builder"
 msgid "Aralıq hesabat — ətraflı paylanma"
 msgstr "Ara rapor — ayrıntılı dağılım"
+
+msgctxt "surveys.builder"
+msgid "Tam hesabat — dəqiq rəqəmlər (Excel)"
+msgstr "Tam rapor — kesin rakamlar (Excel)"
+
+msgctxt "surveys.export"
+msgid ""
+"Dəqiq saylar və faizlər (RİM hesabatı); k-dan az cavablı xana «<k» kimi "
+"gizlidir."
+msgstr ""
+"Kesin sayılar ve yüzdeler (KGB raporu); k'dan az cevaplı hücre «<k» olarak "
+"gizlidir."
+
+#, python-format
+msgctxt "surveys.export"
+msgid "gizli (%(k)s-dan az cavab)"
+msgstr "gizli (%(k)s'dan az cevap)"
+
+msgctxt "surveys.export"
+msgid "Hədəf auditoriya (nəfər)"
+msgstr "Hedef kitle (kişi)"
+
+msgctxt "surveys.export"
+msgid "Sorğunu dolduran (nəfər)"
+msgstr "Anketi dolduran (kişi)"
+
+msgctxt "surveys.export"
+msgid "dolduran / hədəf"
+msgstr "dolduran / hedef"
+
+msgctxt "surveys.export"
+msgid "Nəticəyə düşən cavab"
+msgstr "Sonuçlara giren cevap"
+
+msgctxt "surveys.export"
+msgid ""
+"anonim sorğuda cavablar ≥ k-lıq partiyalarla köçür — dolduranla fərq bufer "
+"növbəsidir"
+msgstr ""
+"anonim ankette cevaplar ≥ k'lık partilerle aktarılır — doldurandan fark "
+"tampon kuyruğudur"
+
+#, python-format
+msgctxt "surveys.export"
+msgid "%(q)s — orta"
+msgstr "%(q)s — ortalama"
+
+#, python-format
+msgctxt "surveys.export"
+msgid "tövsiyə edən (9–10): %(p)s nəfər · tənqidçi (0–6): %(d)s nəfər"
+msgstr "tavsiye eden (9–10): %(p)s kişi · eleştiren (0–6): %(d)s kişi"
+
+#, python-format
+msgctxt "surveys.export"
+msgid "%(q)s — NPS"
+msgstr "%(q)s — NPS puanı"
+
+msgctxt "surveys.export"
+msgid "Göstərici"
+msgstr "Gösterge"
+
+msgctxt "surveys.export"
+msgid "Bölmələr üzrə indeks (meyarların orta balı) — yüksəkdən aşağıya"
+msgstr "Bölümlere göre endeks (kriterlerin ortalaması) — yüksekten düşüğe"
+
+msgctxt "surveys.export"
+msgid "Bölmə"
+msgstr "Bölüm"
+
+msgctxt "surveys.export"
+msgid "Orta (1–5)"
+msgstr "Ortalama (1–5)"
+
+msgctxt "surveys.export"
+msgid "4–5 bal payı"
+msgstr "4–5 payı"
+
+msgctxt "surveys.export"
+msgid "1–2 bal payı"
+msgstr "1–2 payı"
+
+msgctxt "surveys.export"
+msgid "Verilən bal sayı"
+msgstr "Verilen puan sayısı"
+
+msgctxt "surveys.export"
+msgid "Ən zəif 8 meyar"
+msgstr "En zayıf 8 kriter"
+
+msgctxt "surveys.export"
+msgid "Ən güclü 8 meyar"
+msgstr "En güçlü 8 kriter"
+
+msgctxt "surveys.export"
+msgid "1–2 bal"
+msgstr "1–2 puan"
+
+msgctxt "surveys.export"
+msgid "4–5 bal"
+msgstr "4–5 puan"
+
+msgctxt "surveys.export"
+msgid "Meyar"
+msgstr "Kriter"
+
+msgctxt "surveys.export"
+msgid "İstifadə etmirəm (say)"
+msgstr "Kullanmıyorum (sayı)"
+
+msgctxt "surveys.export"
+msgid "Xülasə"
+msgstr "Özet"
+
+msgctxt "surveys.export"
+msgid "Tövsiyə edən (9–10)"
+msgstr "Tavsiye eden (9–10)"
+
+msgctxt "surveys.export"
+msgid "Neytral (7–8)"
+msgstr "Nötr (7–8)"
+
+msgctxt "surveys.export"
+msgid "Tənqidçi (0–6)"
+msgstr "Eleştiren (0–6)"
+
+msgctxt "surveys.export"
+msgid "(çox seçim — faiz cavab verənlərə görədir)"
+msgstr "(çoklu seçim — yüzde cevaplayanlara göre)"
+
+msgctxt "surveys.export"
+msgid "Suallar"
+msgstr "Sorular"
+
+msgctxt "surveys.export"
+msgid "Suallar üzrə cavablar — hər variantı neçə nəfər seçib"
+msgstr "Sorulara göre cevaplar — her seçeneği kaç kişi seçti"
+
+msgctxt "surveys.export"
+msgid ""
+"Faiz = variantı seçən / suala cavab verən. Cədvəl sualları «Meyarlar» "
+"vərəqindədir."
+msgstr ""
+"Yüzde = seçeneği seçen / soruyu cevaplayan. Tablo soruları «Kriterler» "
+"sayfasındadır."
+
+msgctxt "surveys.export"
+msgid "Say (nəfər)"
+msgstr "Sayı (kişi)"
+
+msgctxt "surveys.export"
+msgid "Faiz"
+msgstr "Yüzde"
+
+msgctxt "surveys.export"
+msgid "Cavab verən"
+msgstr "Cevaplayan"
+
+msgctxt "surveys.export"
+msgid "İstifadə etmirəm — say"
+msgstr "Kullanmıyorum — sayı"
+
+msgctxt "surveys.export"
+msgid "İstifadə etmirəm — %"
+msgstr "Kullanmıyorum — %"
+
+msgctxt "surveys.export"
+msgid "Bal verən"
+msgstr "Puan veren"
+
+msgctxt "surveys.export"
+msgid "Meyarlar"
+msgstr "Kriterler"
+
+msgctxt "surveys.export"
+msgid "Cədvəl sualları — hər meyar üzrə 1–5 bal: say və faiz"
+msgstr "Tablo soruları — her kriter için 1–5 puan: sayı ve yüzde"
+
+msgctxt "surveys.export"
+msgid ""
+"Faiz 1–5 bal verənlər arasındadır; «İstifadə etmirəm» payı həmin meyara "
+"cavab verənlərin hamısına görə."
+msgstr ""
+"Yüzdeler 1–5 puan verenler arasındadır; «Kullanmıyorum» payı o kritere cevap"
+" verenlerin hepsine göredir."
+
+msgctxt "surveys.export"
+msgid "Cavab verən (nəfər)"
+msgstr "Cevaplayan (kişi)"
+
+msgctxt "surveys.export"
+msgid "Bölmələr"
+msgstr "Bölümler"
+
+msgctxt "surveys.export"
+msgid "Bölmə indeksi — bölmənin bütün meyarlarının balları birlikdə"
+msgstr "Bölüm endeksi — bölümün tüm kriter puanları birlikte"
+
+msgctxt "surveys.export"
+msgid ""
+"Bal sayı = bölmədəki bütün meyarlar üzrə verilən balların cəmi (bir nəfər "
+"bir neçə bal verir)."
+msgstr ""
+"Puan sayısı = bölümdeki tüm kriterlere verilen puanların toplamı (bir kişi "
+"birkaç puan verir)."
+
+#, python-format
+msgctxt "surveys.export"
+msgid "%(q)s — mövzular (avtomatik təhlil)"
+msgstr "%(q)s — konular (otomatik analiz)"
+
+msgctxt "surveys.export"
+msgid "Mövzu"
+msgstr "Konu"
+
+msgctxt "surveys.export"
+msgid "Əsas ton"
+msgstr "Ana ton"
+
+msgctxt "surveys.export"
+msgid "Açar sözlər"
+msgstr "Anahtar kelimeler"
+
+#, python-format
+msgctxt "surveys.export"
+msgid "%(q)s — %(n)s nəfər yazıb"
+msgstr "%(q)s — %(n)s kişi yazdı"
+
+msgctxt "surveys.export"
+msgid "Açıq cavablar — hamısı"
+msgstr "Açık cevaplar — tümü"
+
+msgctxt "surveys.export"
+msgid ""
+"Kimliksiz; sıra göndəriş vaxtı ilə bağlı deyil. Mətn olduğu kimi saxlanıb."
+msgstr ""
+"Kimliksiz; sıra gönderim zamanına bağlı değil. Metin olduğu gibi "
+"korunmuştur."
+
+msgctxt "surveys.export"
+msgid "Hədəf (nəfər)"
+msgstr "Hedef (kişi)"
+
+msgctxt "surveys.export"
+msgid "Dolduran (nəfər)"
+msgstr "Dolduran (kişi)"
+
+msgctxt "surveys.export"
+msgid "İştirak — hədəf auditoriya və dolduranlar (dəqiq say)"
+msgstr "Katılım — hedef kitle ve dolduranlar (kesin sayı)"
+
+msgctxt "surveys.export"
+msgid ""
+"Fakültə, ixtisas, kurs, tədris bölməsi və ixtisas × kurs üzrə; qəbzdən, "
+"cavabın məzmunu oxunmur."
+msgstr ""
+"Fakülte, program, sınıf, öğretim bölümü ve program × sınıf bazında; "
+"makbuzdan, cevap içeriği okunmaz."
+
+msgctxt "surveys.export"
+msgid "Sətir = qrup, sütun = sual / meyar, xana = orta bal; «<k» — az cavab."
+msgstr ""
+"Satır = grup, sütun = soru / kriter, hücre = ortalama; «<k» — az cevap."
+
+msgctxt "surveys.export"
+msgid "say"
+msgstr "sayı"
+
+#, python-format
+msgctxt "surveys.export"
+msgid "Paylanma — %(dim)s: hər variantı neçə nəfər seçib (say və faiz)"
+msgstr "Dağılım — %(dim)s: her seçeneği kaç kişi seçti (sayı ve yüzde)"
+
+msgctxt "surveys.export"
+msgid ""
+"Faiz = qrupda variantı seçən / qrupda suala cavab verən; «<k» — qrupda az "
+"cavab (gizli)."
+msgstr ""
+"Yüzde = grupta seçeneği seçen / grupta cevaplayan; «<k» — grupta az cevap "
+"(gizli)."
+
+#, python-format
+msgctxt "surveys.export"
+msgid ""
+"WCU E-Universitet · %(when)s · %(state)s · dəqiq saylar, kimliksiz; "
+"anonimlik həddi k = %(k)s (k-dan az cavablı xana gizlidir)"
+msgstr ""
+"WCU E-Üniversite · %(when)s · %(state)s · kesin sayılar, kimliksiz; "
+"anonimlik eşiği k = %(k)s (k'dan az cevaplı hücre gizlidir)"
