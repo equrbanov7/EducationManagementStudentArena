@@ -1,14 +1,25 @@
 {% load i18n %}
-<div data-wl-transfer-picker hidden>
-  <label class="wl-form__field"><span>{% trans "Fənn və ya qrupu axtar" context "accounts.workload" %}</span>
-    <input type="search" class="form-control" data-wl-transfer-search autocomplete="off">
-  </label>
-  <div class="wl-form__field">
-    <label for="wl-transfer-source">{% trans "Göndəriləcək tapşırıq sətri" context "accounts.workload" %}</label>
-    <div class="bootstrap-single-select bootstrap-single-select--ems">
-      <select class="form-select bootstrap-single-select__native" data-bootstrap-select id="wl-transfer-source" data-wl-transfer-source></select>
+{% comment %}
+«Başqa kafedraya göndər» — 1-ci addım: köçürüləcək sətri tapmaq (sahib 2026-12-06: «nə işə yaradığı bilinmir,
+axtarış gəlmir»). Əvvəl nəticələr bağlı açılan siyahıya düşürdü, ekranda heç nə dəyişmirdi; indi axtarışın altında
+görünən siyahıdır (`workload_row_transfer.js`). 2-ci addım (hədəf kafedra + səbəb) — `_row_transfer.html`.
+{% endcomment %}
+<div class="wl-xfer" data-wl-transfer-picker hidden>
+  <div class="wl-xfer__intro">
+    <i class="fas fa-circle-info" aria-hidden="true"></i>
+    <div>
+      <strong>{% trans "Bu pəncərə nə edir?" context "accounts.workload" %}</strong>
+      <p>{% trans "Fənn səhvən sizin kafedranın yük bölgüsünə düşübsə və onu başqa kafedra tədris edirsə, həmin sətri (fənn + qruplar) o kafedranın yük bölgüsünə köçürün. Saatlar və müəllim bölgüsü sətirlə gedir; jurnal və qiymətlər saxlanılır." context "accounts.workload" %}</p>
     </div>
   </div>
-  <button type="button" class="wl-btn wl-btn--ghost" data-wl-transfer-more hidden>{% trans "Daha çox sətir" context "accounts.workload" %}</button>
-  <p class="wl-aside__hint" data-wl-source-status role="status"></p>
+  <div class="wl-xfer__step">
+    <label class="wl-xfer__label" for="wl-transfer-search"><span class="wl-rowform__num" aria-hidden="true">1</span>{% trans "Köçürüləcək sətri tapın" context "accounts.workload" %}</label>
+    <input type="search" class="form-control" id="wl-transfer-search" data-wl-transfer-search autocomplete="off"
+           placeholder="{% trans "Fənn adı, qrup (məs. 409) və ya müəllim…" context "accounts.workload" %}"
+           aria-controls="wl-transfer-results">
+    <p class="wl-xfer__count" data-wl-source-status role="status" aria-live="polite"></p>
+    <div class="wl-xfer__list" id="wl-transfer-results" role="listbox" data-wl-transfer-source
+         aria-label="{% trans "Kafedranın yük sətirləri" context "accounts.workload" %}"></div>
+    <button type="button" class="wl-btn wl-btn--ghost wl-btn--sm" data-wl-transfer-more hidden>{% trans "Daha çox sətir göstər" context "accounts.workload" %}</button>
+  </div>
 </div>

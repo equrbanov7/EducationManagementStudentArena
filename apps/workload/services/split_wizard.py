@@ -28,6 +28,7 @@ from ..constants import AMENDMENT_SCOPED_STATUSES, EDITABLE_STATUSES, RowKind, T
 from ..models import TeachingTaskRow
 from .group_aliases import verified_aliases
 from .offering_rules import multiplier, per_group_hours, plan_reached_chair
+from .offering_shares import _assignment_group
 from .patok import is_partner, partner_lectures
 from .row_edit import amendment_needed
 from .scoping import WorkloadDenied, ensure_can_distribute
@@ -153,8 +154,19 @@ def _row_payload(task, row, partners) -> dict:
         ),
         # Mühazirəçini burada yalnız sadə halda seçmək olar: axının aparıcısı, ən çox bir mühazirə bölgüsü.
         "lecture_editable": not partner and int(row.lecture_total or 0) > 0 and len(lectures) <= 1,
-        "assignments": [assignment_payload(a) for a in row.assignments.all()],
+        "assignments": [_with_note_group(assignment_payload(a), a, row, groups) for a in row.assignments.all()],
     }
+
+
+def _with_note_group(payload: dict, assignment, row, groups) -> dict:
+    """Qrupsuz bölgünün «qeyd»i sətrin TƏK qrupunu göstərirsə — ``note_group_id`` (kartdakı xətt bölgüsü ilə eyni,
+    ``offering_shares._assignment_group``). Sehrbaz onu həmin qrupun bölməsinə ilkin təklif kimi qoyur."""
+    payload["note_group_id"] = ""
+    if assignment.group_id is None and len(groups) > 1:
+        matched = [group for group in groups if _assignment_group(assignment, row, group) is True]
+        if len(matched) == 1:
+            payload["note_group_id"] = str(matched[0].pk)
+    return payload
 
 
 def journal_keys(rows) -> dict:

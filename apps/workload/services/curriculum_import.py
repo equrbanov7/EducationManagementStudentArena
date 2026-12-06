@@ -44,6 +44,20 @@ def chair_specialty_ids(organization, chair) -> list:
     )
 
 
+def suggestion_specialty_ids(organization, chair) -> list:
+    """«Tədris planından fənn seç» üçün ixtisaslar: kafedranın alt-ağacı, boşdursa kafedranın üst vahidininki.
+
+    Sahib 2026-12-06: «klikləyəndə heç nə baş vermir». Yeni struktur (2026-09-27) ixtisasları məktəbin altında
+    saxlayır (``məktəb/ixtisas``), kafedranın altında yox — ``chair_specialty_ids`` hər kafedra üçün boş qaytarırdı və
+    seçici heç açılmırdı. Təklif üçün kafedranın məktəbi (``parent``) götürülür; sətir generatoru
+    (``generation``) isə ``chair_specialty_ids``-in dar qaydasında qalır (bütün məktəbin planını kafedraya yazmasın).
+    """
+    own = chair_specialty_ids(organization, chair)
+    if own or not getattr(chair, "parent_id", None):
+        return own
+    return chair_specialty_ids(organization, chair.parent)
+
+
 def _credits_for(plan_row) -> int:
     """Kredit dəyəri — plan sətrinin krediti (> 0), yoxdursa fənn kataloqundan (``credit_source.plan_row_credit``)."""
     from apps.registrar.public import credit_source
@@ -55,7 +69,7 @@ def curriculum_row_suggestions(*, organization, chair, limit: int = 200) -> list
     """Kafedranın ixtisaslarının aktiv tədris planlarından sətir təklifləri."""
     if limit <= 0:
         return []
-    specialty_ids = chair_specialty_ids(organization, chair)
+    specialty_ids = suggestion_specialty_ids(organization, chair)
     if not specialty_ids:
         return []
     program_ids = list(
@@ -129,4 +143,4 @@ def curriculum_row_suggestions(*, organization, chair, limit: int = 200) -> list
     return suggestions
 
 
-__all__ = ["chair_specialty_ids", "curriculum_row_suggestions"]
+__all__ = ["chair_specialty_ids", "curriculum_row_suggestions", "suggestion_specialty_ids"]

@@ -302,6 +302,8 @@
             if (!form || !fields || !save || !title) return;
             title.textContent = row ? title.dataset.edit : title.dataset.create;
             q("[data-wl-plan-picker]").hidden = true;
+            var planStatusNode = q("[data-wl-plan-status]");
+            if (planStatusNode) planStatusNode.hidden = true;
             var planButton = q("[data-wl-import-curriculum]");
             planButton.setAttribute("aria-expanded", "false");
             planButton.disabled = false;
@@ -337,6 +339,8 @@
                 showError(q("[data-wl-row-error]"), gettext("Əvvəlcə tapşırıq yaradılmalıdır."));
                 return;
             }
+            // Sahib 2026-12-06: boş məcburi sahələr (kredit, rəsmi saat, fənn) sorğudan ƏVVƏL göstərilir.
+            if (window.EMSWorkloadRowCheck && !window.EMSWorkloadRowCheck.ok(q("[data-wl-row-form]"))) return;
             var payload = forms().values(q("[data-wl-row-form]"));
             payload.task_id = STATE.task.id;
             payload.group_ids = payload.group_ids || [];
@@ -422,16 +426,24 @@
             }
             var request = rowModalRequest;
             var chair = filters().chair;
+            var status = q("[data-wl-plan-status]");
+            function planStatus(text, isError) {
+                if (!status) return;
+                status.textContent = text || "";
+                status.hidden = !text;
+                status.classList.toggle("is-error", !!isError);
+            }
             button.disabled = true;
-            showError(q("[data-wl-row-error]"), "");
+            planStatus(gettext("Tədris planı yüklənir…"));
             window.EMSCore.fetchJSON(host.dataset.curriculumUrl + "?chair=" + encodeURIComponent(chair))
                 .then(function (payload) {
                     if (request !== rowModalRequest || host !== root() || chair !== filters().chair) return;
                     var rows = payload.results || [];
                     if (!rows.length) {
-                        showError(q("[data-wl-row-error]"), gettext("Bu kafedranın ixtisasları üçün aktiv tədris planı sətri tapılmadı."));
+                        planStatus(gettext("Bu kafedranın məktəbindəki ixtisaslar üçün aktiv tədris planı tapılmadı. Fənni aşağıdakı «Fənn (kataloq)» sahəsindən seçin."), true);
                         return;
                     }
+                    planStatus("");
                     var select = q("[data-wl-plan-choice]");
                     forms().planChoices(select, rows, function (row) {
                         var label = fmt(gettext("%(subject)s · %(program)s · Semestr %(semester)s · %(credits)s kredit"), {
@@ -456,7 +468,7 @@
                     (toggle || select).focus();
                 })
                 .catch(function (err) {
-                    if (request === rowModalRequest && host === root()) showError(q("[data-wl-row-error]"), messageFor(err && err.payload));
+                    if (request === rowModalRequest && host === root()) planStatus(messageFor(err && err.payload), true);
                 })
                 .finally(function () { if (request === rowModalRequest) button.disabled = false; });
         });
@@ -487,6 +499,16 @@
             form.elements.is_hourly_paid.checked = !!(assignment && assignment.is_hourly_paid);
             if (form.elements.group_id) form.elements.group_id.value = assignment ? assignment.group_id || "" : ""; // qrup bağı
             if (form.elements.sub_number) form.elements.sub_number.value = assignment ? assignment.sub_number || "" : "";
+            // Struktur bölmə (qrup / alt qrup) varsa onu göstər; sərbəst «Qrup qeydi» onda heç nəyi dəyişmir — gizlənir.
+            var place = assignment && Render && Render.placeLabel ? Render.placeLabel(assignment) : "";
+            var placeBox = form.querySelector("[data-wl-assign-place]");
+            var placeText = form.querySelector("[data-wl-assign-place-text]");
+            if (placeBox && placeText) {
+                placeText.textContent = place;
+                placeBox.hidden = !place;
+            }
+            var note = form.querySelector("[data-wl-assign-note]");
+            if (note) note.hidden = !!(assignment && assignment.group_id);
         }
         var activitySelect = q("[data-wl-assign-activity]");
         if (activitySelect && Render) {

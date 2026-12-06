@@ -349,3 +349,100 @@
     overflow: visible;
   }
 }
+
+/* ── «Plan sətirləri (N)» açarı (sahib 2026-12-06: «daha görünən olsun, klikləyəndə açıldığı bilinsin»):
+ *    kartın bütün eni boyunca açıq fonlu zolaq, sağda dönən ox. ───────────────────────────────────── */
+.wl-card__rows {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.wl-card__rows > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ems-primary-700, #1b4fa0);
+  background: var(--ems-primary-50, #eef4ff);
+  border: 1px solid var(--ems-primary-100, #d5e3fb);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  user-select: none;
+}
+
+.wl-card__rows > summary::-webkit-details-marker {
+  display: none;
+}
+
+.wl-card__rows > summary::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline: 2px 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+.wl-card__rows[open] > summary::before {
+  content: "";
+  transform: rotate(45deg) translate(-2px, -2px);
+}
+
+.wl-card__rows > summary:hover {
+  background: var(--ems-primary-100, #d5e3fb);
+  border-color: var(--ems-primary-300, #93b4f0);
+}
+
+.wl-card__rows > summary:focus-visible {
+  outline: 2px solid var(--ems-primary-600, #2563eb);
+  outline-offset: 2px;
+}
+
+.wl-card__rows[open] > summary {
+  border-radius: 10px 10px 0 0;
+}
+
+.wl-card__rows[open] > .wl-card__rows-body {
+  margin-top: 0;
+  padding: 10px;
+  border: 1px solid var(--ems-primary-100, #d5e3fb);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+}
+
+/* Sahib 2026-12-06: «Plan sətirləri» çipində bölgünün bölməsi (qrup · Lab-1) — hamısı eyni görünməsin. */
+.wl-assign-chip__place {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  white-space: nowrap;
+}
+
+.wl-assign-chip:not(.is-match) .wl-assign-chip__place {
+  background: #fff;
+  border-color: var(--ems-primary-100, #d5e3fb);
+}
+
+/* «Müəllimə bölgü» modalında bölgünün bölməsi. */
+.wl-assign__place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  color: var(--ems-primary-700, #1b4fa0);
+  background: var(--ems-primary-50, #eef4ff);
+  border: 1px solid var(--ems-primary-100, #d5e3fb);
+}

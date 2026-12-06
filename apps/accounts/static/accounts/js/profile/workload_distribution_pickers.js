@@ -312,14 +312,15 @@
             if (line.joint_elsewhere) badges += '<span class="wl-badge wl-badge--info">' + esc(gettext("Birgə — saat başqa sətirdədir")) + "</span>";
             if (line.shared) badges += '<span class="wl-badge">' + esc(gettext("Qruplara ayrılmayıb")) + "</span>";
             html +=
-                '<tr class="wl-kt__group"><th scope="rowgroup" colspan="5">' +
+                // 2026-12-06: flex `th`-də yox, içindəki `div`-də — əvvəl başlıq sətri yalnız 1-ci sütun enində qalırdı.
+                '<tr class="wl-kt__group"><th scope="rowgroup" colspan="5"><div class="wl-kt__head">' +
                 '<span class="wl-kt__name">' + esc(line.label) + "</span> " + badges +
                 '<span class="wl-kt__plan">' + esc(fmt(gettext("qrup planı %(hours)s"), { hours: hours(line.plan) })) + "</span>" +
                 '<span class="wl-kt__remaining' + (remaining < 0 ? " is-over" : remaining > 0 ? " is-open" : "") + '">' +
                 esc(remaining < 0
                     ? fmt(gettext("artıq bölünüb: %(hours)s"), { hours: hours(-remaining) })
                     : fmt(gettext("bölünməyib: %(hours)s"), { hours: hours(remaining) })) + "</span>" +
-                "</th></tr>";
+                "</div></th></tr>";
             if (line.shared) {
                 // 2026-11-19: saat bütün sətrə yazılıb — qrup-qrup bölmək üçün nə etmək lazım olduğu burada deyilir.
                 html += '<tr class="wl-kt__hint"><td colspan="5">' +
@@ -334,10 +335,10 @@
                     "<td>" + select('data-wl-kind-field="teacher_id" data-line="' + li + '" data-item="' + ii + '"', teacherOptions(item.teacher_id, extra), true) + "</td>" +
                     "<td>" + (line.sections && line.sections.length
                         ? select('data-wl-kind-field="sub_number" data-line="' + li + '" data-item="' + ii + '"', sectionOptions(line, item.sub_number), false)
-                        : '<span class="wl-kt__muted">—</span>') + "</td>" +
-                    '<td><input type="number" class="wl-kt__hours" min="1" value="' + esc(item.hours) + '" data-wl-kind-field="hours" data-line="' + li + '" data-item="' + ii + '" aria-label="' + esc(gettext("Saat")) + '"></td>' +
+                        : '<span class="wl-kt__muted">' + esc(gettext("Bütün qrup")) + "</span>") + "</td>" +
+                    '<td><span class="wl-kt__hours-wrap"><input type="number" class="wl-kt__hours" min="1" value="' + esc(item.hours) + '" data-wl-kind-field="hours" data-line="' + li + '" data-item="' + ii + '" aria-label="' + esc(gettext("Saat")) + '"><span class="wl-kt__unit" aria-hidden="true">' + esc(gettext("saat")) + "</span></span></td>" +
                     '<td><label class="wl-kt__hourly"><input type="checkbox" data-wl-kind-field="hourly" data-line="' + li + '" data-item="' + ii + '"' + (item.hourly ? " checked" : "") + "> " + esc(gettext("saathesabı")) + "</label></td>" +
-                    '<td><button type="button" class="wl-chip__btn wl-chip__btn--remove" data-wl-kind-remove data-line="' + li + '" data-item="' + ii + '" aria-label="' + esc(gettext("Sətri sil")) + '">&times;</button></td>' +
+                    '<td><button type="button" class="wl-kt__remove" data-wl-kind-remove data-line="' + li + '" data-item="' + ii + '" aria-label="' + esc(gettext("Sətri sil")) + '" title="' + esc(gettext("Sətri sil")) + '"><i class="fas fa-xmark" aria-hidden="true"></i></button></td>' +
                     "</tr>";
             });
             if (!line.joint_elsewhere) {

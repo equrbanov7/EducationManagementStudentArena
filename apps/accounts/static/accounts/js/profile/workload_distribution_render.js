@@ -97,6 +97,19 @@
         return teacher === "vacant" ? !!item.is_vacant : String(item.teacher_id) === String(teacher);
     }
 
+    /** Bölgünün yeri: kartdan gələn jurnal bölməsi (`places`), yoxdursa qrup adı (+ №) və ya qrup qeydi. */
+    function placeLabel(item) {
+        if (!item) return "";
+        var known = (Render.places || {})[item.id];
+        if (known) return known;
+        if (item.activity === "lecture") return "";
+        var group = item.group_name || "";
+        if (group && item.sub_number) {
+            return group + " · " + (item.activity === "lab" ? "Lab-" : gettext("Seminar") + "-") + item.sub_number;
+        }
+        return group || item.groups_note || "";
+    }
+
     function assignmentChips(row, teacher) {
         if (!row.assignments || !row.assignments.length) return "";
         return (
@@ -114,6 +127,7 @@
                         " · " +
                         item.hours +
                         "s" +
+                        (placeLabel(item) ? '<span class="wl-assign-chip__place">' + esc(placeLabel(item)) + "</span>" : "") +
                         '<button type="button" class="wl-assign-chip__edit" aria-label="' + esc(gettext("Bölgünü redaktə et")) + '"' +
                         ' data-wl-assign-edit data-row-id="' + esc(row.id) + '" data-assignment-id="' + esc(item.id) +
                         '"><i class="fas fa-pen" aria-hidden="true"></i></button>' +
@@ -267,6 +281,7 @@
 
     /** 2026-11-09: fənn kartının açılan «Sətirlər» hissəsi köhnə sətir kartını təkrar işlədir (`workload_distribution_cards.js`). */
     Render.rowHtml = rowHtml;
+    Render.placeLabel = placeLabel;
 
     /**
      * Sətir kartlarını cədvəl sahəsinə yazır. ``opts.append`` — mövcud kartların ARDINA əlavə (tənbəl yükləmə,

@@ -1,0 +1,219 @@
+/* «Mühazirə / Seminar / Laboratoriya bölgüsü» modalı (`#wlKindModal`, sahib 2026-12-06: «səliqəli olsun»).
+ * Hər qrup — başlıqlı kart görünüşü; seçicilər yığcam və eyni ölçüdə; saat «N saat» sahəsi; sil — ikon düymə.
+ * `workload_cards.css`-dən SONRA yüklənir (köhnə `.wl-kt` qaydalarının üstünə yazır). Markup: `renderKind()` —
+ * `workload_distribution_pickers.js`. */
+
+#wlKindModal .modal-body > .wl-aside__hint:first-child {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ems-neutral-700, #334155);
+  background: var(--ems-primary-50, #eef4ff);
+  border: 1px solid var(--ems-primary-100, #d5e3fb);
+}
+
+#wlKindModal .wl-kt {
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.84rem;
+}
+
+#wlKindModal .wl-kt thead th {
+  padding: 6px 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: transparent;
+  border-bottom: 1px solid var(--ems-neutral-200, #e2e8f0);
+}
+
+#wlKindModal .wl-kt__c-teacher { width: auto; }
+#wlKindModal .wl-kt__c-sub { width: 22%; }
+#wlKindModal .wl-kt__c-hours { width: 128px; }
+#wlKindModal .wl-kt__c-pay { width: 128px; }
+#wlKindModal .wl-kt__c-del { width: 48px; }
+
+/* ── Qrup başlığı: bütün en boyunca zolaq ───────────────────────────── */
+#wlKindModal .wl-kt__group th {
+  display: table-cell;
+  padding: 14px 0 0;
+  border-bottom: 0;
+}
+
+#wlKindModal .wl-kt__group:first-child th {
+  padding-top: 10px;
+}
+
+#wlKindModal .wl-kt__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 12px;
+  border-radius: 10px 10px 0 0;
+  background: var(--ems-neutral-50, #f7f9fc);
+  border: 1px solid var(--ems-neutral-200, #e2e8f0);
+  border-bottom: 0;
+}
+
+#wlKindModal .wl-kt__name {
+  font-size: 0.92rem;
+}
+
+#wlKindModal .wl-kt__plan {
+  font-size: 0.78rem;
+}
+
+#wlKindModal .wl-kt__remaining {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--ems-success-bg, #e7f6ec);
+}
+
+#wlKindModal .wl-kt__remaining.is-open {
+  background: var(--ems-warning-bg, #fdf6e3);
+}
+
+#wlKindModal .wl-kt__remaining.is-over {
+  background: var(--ems-danger-bg, #fdecea);
+}
+
+/* ── Müəllim sətirləri: kartın gövdəsi ──────────────────────────────── */
+#wlKindModal .wl-kt__item td,
+#wlKindModal .wl-kt__hint td,
+#wlKindModal .wl-kt__add td {
+  padding: 8px 10px;
+  background: #fff;
+  border-inline: 0;
+  border-bottom: 1px solid var(--ems-neutral-100, #eef2f7);
+}
+
+#wlKindModal .wl-kt__item td:first-child,
+#wlKindModal .wl-kt__hint td:first-child,
+#wlKindModal .wl-kt__add td:first-child {
+  border-left: 1px solid var(--ems-neutral-200, #e2e8f0);
+}
+
+#wlKindModal .wl-kt__item td:last-child,
+#wlKindModal .wl-kt__hint td:last-child,
+#wlKindModal .wl-kt__add td:last-child {
+  border-right: 1px solid var(--ems-neutral-200, #e2e8f0);
+}
+
+#wlKindModal .wl-kt__add td {
+  padding: 6px 10px 10px;
+  border-bottom: 1px solid var(--ems-neutral-200, #e2e8f0);
+  border-radius: 0 0 10px 10px;
+}
+
+/* Birgə sətir (müəllim əlavə etmək olmur) — son müəllim sətri kartı bağlayır. */
+#wlKindModal .wl-kt__item:has(+ .wl-kt__group) td,
+#wlKindModal .wl-kt__item:last-child td {
+  border-bottom-color: var(--ems-neutral-200, #e2e8f0);
+}
+
+#wlKindModal .wl-kt__add .wl-btn {
+  font-size: 0.8rem;
+}
+
+/* ── Yığcam seçicilər (müəllim + alt qrup eyni ölçüdə) ─────────────── */
+#wlKindModal .wl-kt .bootstrap-single-select__toggle {
+  min-height: 38px;
+  height: 38px;
+  padding: 0 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border-radius: 9px;
+  background: #fff;
+  border: 1px solid var(--ems-neutral-300, #cbd5e1);
+  box-shadow: none;
+}
+
+#wlKindModal .wl-kt .bootstrap-single-select__toggle:hover,
+#wlKindModal .wl-kt .bootstrap-single-select__toggle.show {
+  border-color: var(--ems-primary-400, #6c97e6);
+}
+
+#wlKindModal .wl-kt [data-wl-kind-field="sub_number"] + .bootstrap-single-select__dropdown .bootstrap-single-select__toggle {
+  font-weight: 500;
+}
+
+#wlKindModal .wl-kt__muted {
+  font-size: 0.8rem;
+}
+
+/* ── Saat: «15 saat» ────────────────────────────────────────────────── */
+#wlKindModal .wl-kt__hours-wrap {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  border: 1px solid var(--ems-neutral-300, #cbd5e1);
+  border-radius: 9px;
+  background: #fff;
+  overflow: hidden;
+}
+
+#wlKindModal .wl-kt__hours-wrap:focus-within {
+  border-color: var(--ems-primary-600, #2563eb);
+  box-shadow: 0 0 0 3px var(--ems-primary-100, #d5e3fb);
+}
+
+#wlKindModal .wl-kt__hours {
+  width: 58px;
+  height: 100%;
+  padding: 0 4px 0 10px;
+  border: 0;
+  border-radius: 0;
+  font-weight: 700;
+  text-align: right;
+  background: transparent;
+  outline: none;
+}
+
+#wlKindModal .wl-kt__unit {
+  padding: 0 10px 0 4px;
+  font-size: 0.76rem;
+  color: var(--ems-neutral-500, #64748b);
+}
+
+/* ── Sil ────────────────────────────────────────────────────────────── */
+#wlKindModal .wl-kt__remove {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--ems-neutral-500, #64748b);
+  background: transparent;
+  cursor: pointer;
+}
+
+#wlKindModal .wl-kt__remove:hover,
+#wlKindModal .wl-kt__remove:focus-visible {
+  color: var(--ems-danger, #b42318);
+  background: var(--ems-danger-bg, #fdecea);
+  border-color: var(--ems-danger-bd, #f5c2bd);
+}
+
+@media (max-width: 640px) {
+  #wlKindModal .wl-kt {
+    table-layout: auto;
+  }
+
+  #wlKindModal .wl-kt__item {
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    border-inline: 1px solid var(--ems-neutral-200, #e2e8f0);
+  }
+
+  #wlKindModal .wl-kt__item td {
+    border: 0;
+    padding: 4px 8px;
+  }
+}

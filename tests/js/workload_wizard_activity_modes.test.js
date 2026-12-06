@@ -83,3 +83,29 @@ test("a lab-only row can be combined from its lab step without resetting the dor
     assert.deepEqual({ ...W.fixData(row) }, { lab_total: 15, lab_group_count: 1 });
     assert.equal(W.groupPayload(row, "a").apply_journal, false);
 });
+
+test("a group-less seminar assignment from the card pre-fills every seminar section (owner 2026-12-06)", () => {
+    const shared = {
+        id: "x", activity: "seminar", teacher_id: "t1", teacher_name: "T1", hours: 30, group_id: "",
+        sub_number: null, is_vacant: false, is_hourly_paid: false, note_group_id: "",
+    };
+    const { W, row } = setup({ totals: { seminar: 30, lab: 0 }, plans: { seminar: 15, lab: 0 }, assignments: [shared] });
+    const units = W.unitKeys(row).seminar;
+    assert.ok(units.length >= 2);
+    units.forEach((unit) => {
+        const state = W.unitState(row, "seminar", unit);
+        assert.equal(state.teacher, "t1");
+        assert.equal(state.hours, 15);
+    });
+});
+
+test("a note naming one group pre-fills only that group's section", () => {
+    const noted = {
+        id: "n", activity: "seminar", teacher_id: "t2", teacher_name: "T2", hours: 15, group_id: "",
+        sub_number: null, is_vacant: false, is_hourly_paid: false, note_group_id: "b",
+    };
+    const { W, row } = setup({ totals: { seminar: 30, lab: 0 }, plans: { seminar: 15, lab: 0 }, assignments: [noted] });
+    W.unitKeys(row).seminar.forEach((unit) => {
+        assert.equal(W.unitState(row, "seminar", unit).teacher, unit.group === "b" ? "t2" : "");
+    });
+});

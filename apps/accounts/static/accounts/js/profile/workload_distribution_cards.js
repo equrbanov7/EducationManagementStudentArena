@@ -515,8 +515,24 @@
         return map;
     }
 
+    /* Sahib 2026-12-06: «Plan sətirləri»ndəki və redaktə modalındakı bölgü çipi hansı qrupun hansı seminar / lab
+     * bölməsi olduğunu göstərsin (əvvəl hamısı «Müəllim · Laboratoriya · 15s» idi). Kartın seminar/lab xətləri
+     * bölmə adını jurnaldan bilir — `Render.places`-ə yazılır (bölgü id → «testqrupaz · Lab-1»). */
+    function rememberPlaces(card) {
+        var places = Render.places || (Render.places = {});
+        ["seminar", "lab"].forEach(function (kind) {
+            ((card[kind] && card[kind].lines) || []).forEach(function (line) {
+                (line.entries || []).forEach(function (entry) {
+                    var place = sectionLabel(entry, line.sections) || (line.group_id || line.joint ? line.label : "");
+                    if (place) places[entry.id] = place;
+                });
+            });
+        });
+    }
+
     function cardHtml(card, labels, teacher) {
         if (card.intensive && typeof Render.rowHtml === "function") return Render.rowHtml(card.rows[0], labels, teacher);
+        rememberPlaces(card);
         var editable = card.row_kind === "teaching";
         var meta = [card.period_label || card.season_label];
         if (card.credits) meta.push(fmt(gettext("%(credits)s kredit"), { credits: card.credits }));
