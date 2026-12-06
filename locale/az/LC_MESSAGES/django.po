@@ -128634,6 +128634,30 @@ msgctxt "surveys.builder"
 msgid "Meyarlar"
 msgstr "Meyarlar"
 
+msgctxt "surveys.builder"
+msgid "tərcümə olunub"
+msgstr "tərcümə olunub"
+
+msgctxt "surveys.builder"
+msgid "əsas"
+msgstr "əsas"
+
+msgctxt "surveys.builder"
+msgid "Əsas dil"
+msgstr "Əsas dil"
+
+msgctxt "surveys.builder"
+msgid "Şkala etiketləri"
+msgstr "Şkala etiketləri"
+
+msgctxt "surveys.builder"
+msgid "Şkalanın uc etiketləri"
+msgstr "Şkalanın uc etiketləri"
+
+msgctxt "surveys.builder"
+msgid "Hər dili ayrıca açıb yazın. Boş xana respondentə Azərbaycan dilində göstərilir; cavablar və nəticələr dildən asılı deyil."
+msgstr "Hər dili ayrıca açıb yazın. Boş xana respondentə Azərbaycan dilində göstərilir; cavablar və nəticələr dildən asılı deyil."
+
 msgctxt "surveys.breakdown"
 msgid ""
 "Nəticəni kimlərin cavabına görə süzmək və hər sualın altında nəyə görə "

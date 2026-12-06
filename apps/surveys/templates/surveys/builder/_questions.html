@@ -52,12 +52,12 @@ idarələri yoxdur, yalnız mətn düzəlişi.{% endcomment %}
                 {% csrf_token %}<input type="hidden" name="op" value="update_page"><input type="hidden" name="page_id" value="{{ group.page.pk }}"><input type="hidden" name="next" value="{{ ed.next_url }}">
                 <div class="svc-field svb-field--wide"><label for="svb-pt-{{ group.key }}">{% trans "Bölmənin adı" context "surveys.builder" %}</label><input id="svb-pt-{{ group.key }}" class="svc-input" type="text" name="title" maxlength="200" value="{{ group.page.title }}"></div>
                 <div class="svc-field svb-field--wide"><label for="svb-pd-{{ group.key }}">{% trans "İzah" context "surveys.builder" %}</label><textarea id="svb-pd-{{ group.key }}" class="svc-input svb-textarea" name="description" rows="2" maxlength="1000">{{ group.page.description }}</textarea></div>
-                {% for lang in group.langs %}
-                {% comment %}Sahib 2026-12-07: bölmə adının / izahının əlavə dil tərcüməsi (boş — az mətn).{% endcomment %}
-                <div class="svc-field svb-field--wide"><label for="svb-pt-{{ group.key }}-{{ lang.code }}">{% trans "Bölmənin adı" context "surveys.builder" %} ({{ lang.code|upper }})</label><input id="svb-pt-{{ group.key }}-{{ lang.code }}" class="svc-input" type="text" name="tr_{{ lang.code }}_title" maxlength="200" value="{{ lang.title }}" placeholder="{{ group.page.title }}" lang="{{ lang.code }}"></div>
-                <div class="svc-field svb-field--wide"><label for="svb-pd-{{ group.key }}-{{ lang.code }}">{% trans "İzah" context "surveys.builder" %} ({{ lang.code|upper }})</label><textarea id="svb-pd-{{ group.key }}-{{ lang.code }}" class="svc-input svb-textarea" name="tr_{{ lang.code }}_description" rows="2" maxlength="1000" lang="{{ lang.code }}">
-{{ lang.description }}</textarea></div>
-                {% endfor %}
+                {% if group.langs %}
+                {% comment %}Sahib 2026-12-07: bölmə adının / izahının tərcüməsi — hər dil ayrıca panel.{% endcomment %}
+                <div class="svt svt--compact">
+                    {% for lang in group.langs %}{% include "surveys/builder/_translation_panel.html" %}{% endfor %}
+                </div>
+                {% endif %}
                 <button type="submit" class="svc-btn svc-btn--ghost">{% trans "Yadda saxla" context "surveys.builder" %}</button>
             </form>
         </details>
