@@ -34,6 +34,7 @@ from ..constants import CHOICE_KINDS, TEXT_KINDS, RespondentKind
 from ..models import SurveySubmission, SurveySubmissionAnswer
 from .analytics_guard import count_bucket, finalize
 from .audience import unit_labels
+from .audience_scope import LANGUAGES, group_language, language_label
 from .survey_results import choice_card, number_card
 
 CTX = "surveys.breakdown"
@@ -49,7 +50,10 @@ BY_PARAM = "sv_by"
 STAFF_KEY = "staff"
 NONE_KEY = "none"
 DIMENSIONS = ("program", "course_year")
-ALL_DIMENSIONS = ("faculty", "program", "course_year", "group")
+#: Sahib 2026-12-06: «hansı ixtisasın kursu … az / eng olaraq da» — tədris bölməsi (qrupun dili) və ixtisas × kurs.
+ALL_DIMENSIONS = ("faculty", "program", "course_year", "language", "program_course", "group")
+#: Hesabatın (XLSX) bölgü vərəqləri.
+REPORT_DIMENSIONS = ("faculty", "program", "course_year", "language", "program_course")
 _DIM_FIELD = {"faculty": "faculty_id", "program": "program_id", "course_year": "course_year", "group": "group_id"}
 
 
@@ -139,6 +143,8 @@ def dimension_title(dimension) -> str:
         "faculty": pgettext(CTX, "Fakültə üzrə bölgü"),
         "program": pgettext(CTX, "İxtisas üzrə bölgü"),
         "course_year": pgettext(CTX, "Kurs üzrə bölgü"),
+        "language": pgettext(CTX, "Tədris bölməsi üzrə bölgü"),
+        "program_course": pgettext(CTX, "İxtisas və kurs üzrə bölgü"),
         "group": pgettext(CTX, "Qrup üzrə bölgü"),
     }.get(dimension, "")
 
@@ -148,6 +154,8 @@ def dimension_head(dimension) -> str:
         "faculty": pgettext(CTX, "Fakültə"),
         "program": pgettext(CTX, "İxtisas"),
         "course_year": pgettext(CTX, "Kurs"),
+        "language": pgettext(CTX, "Tədris bölməsi"),
+        "program_course": pgettext(CTX, "İxtisas və kurs"),
         "group": pgettext(CTX, "Qrup"),
     }.get(dimension, "")
 
@@ -244,6 +252,11 @@ def group_label(dimension, key, labels) -> str:
         return special_label(key)
     if dimension == "course_year":
         return year_label(key)
+    if dimension == "language":
+        return language_label(key)
+    if dimension == "program_course":
+        program, year = split_program_course(key)
+        return f"{labels.get(program) or pgettext(CTX, 'Naməlum ixtisas')} · {year_label(year)}"
     unknown = {
         "faculty": pgettext(CTX, "Naməlum fakültə"),
         "group": pgettext(CTX, "Naməlum qrup"),
@@ -251,9 +264,24 @@ def group_label(dimension, key, labels) -> str:
     return labels.get(str(key)) or unknown
 
 
+def program_course_key(program_id, course_year):
+    return f"{program_id}|{course_year}" if program_id is not None and course_year is not None else None
+
+
+def split_program_course(key):
+    program, _sep, year = str(key).partition("|")
+    return program, int(year) if year.isdigit() else 0
+
+
 def group_key(dimension, kind, values):
-    """``values`` — ``{"faculty_id", "program_id", "course_year", "group_id"}`` snapshot dəyərləri."""
-    value = values.get(_DIM_FIELD[dimension])
+    """``values`` — ``{"faculty_id", "program_id", "course_year", "group_id", "language"}`` snapshot dəyərləri
+    (``language`` — cavabın qrupunun tədris bölməsi, :func:`_group_languages`)."""
+    if dimension == "language":
+        value = values.get("language") or None
+    elif dimension == "program_course":
+        value = program_course_key(values.get("program_id"), values.get("course_year"))
+    else:
+        value = values.get(_DIM_FIELD[dimension])
     if value is not None:
         return value
     return STAFF_KEY if kind == RespondentKind.STAFF else NONE_KEY
@@ -262,10 +290,27 @@ def group_key(dimension, kind, values):
 _SNAP = ("submission__faculty_id", "submission__program_id", "submission__course_year", "submission__group_id")
 
 
-def _collect(survey, filters, questions, dimensions=DIMENSIONS):
-    """``{(dimension, question_id, key): {"n", "numbers": Counter, "choices": Counter}}`` (3–4 sorğu).
+def _group_languages(survey, dimensions) -> dict:
+    """``{group_id: dil}`` — cavablardakı qrupların tədris bölməsi (yalnız ``language`` ölçüsündə, 2 sorğu)."""
+    if "language" not in dimensions:
+        return {}
+    from django.apps import apps as django_apps
 
-    Cədvəl sualı (sahib 2026-12-03): bütün meyarların balları ``numbers``-ə birlikdə düşür (indeks)."""
+    OrgUnit = django_apps.get_model("organizations", "OrgUnit")
+    return {
+        pk: group_language(settings, name)
+        for pk, settings, name in OrgUnit.objects.filter(pk__in=_present(survey, "group_id")).values_list(
+            "pk", "settings", "name"
+        )
+    }
+
+
+def _collect(survey, filters, questions, dimensions=DIMENSIONS):
+    """``{(dimension, question_id, key): {"n", "numbers": Counter, "choices": Counter, "rows": {row: Counter}}}``
+    (3–6 sorğu).
+
+    Cədvəl sualı (sahib 2026-12-03): bütün meyarların balları ``numbers``-ə birlikdə düşür (indeks); hər meyarın
+    balları ayrıca ``rows``-dadır (hesabatın orta bal vərəqləri, sahib 2026-12-06)."""
     from ..constants import MATRIX_NA, QuestionKind
     from .answers import decode_matrix
 
@@ -274,11 +319,13 @@ def _collect(survey, filters, questions, dimensions=DIMENSIONS):
     )
     fields = ("question_id", "submission__respondent_kind", *_SNAP)
     width = len(fields)
-    data: dict = defaultdict(lambda: {"n": 0, "numbers": Counter(), "choices": Counter()})
+    data: dict = defaultdict(lambda: {"n": 0, "numbers": Counter(), "choices": Counter(), "rows": defaultdict(Counter)})
+    languages = _group_languages(survey, dimensions)
 
     def keys(row):
         question_id, kind = row[0], row[1]
         values = dict(zip(("faculty_id", "program_id", "course_year", "group_id"), row[2:width], strict=True))
+        values["language"] = languages.get(values["group_id"])
         return [(dim, question_id, group_key(dim, kind, values)) for dim in dimensions]
 
     for row in answers.values(*fields).annotate(c=Count("id")).values_list(*fields, "c"):
@@ -299,9 +346,12 @@ def _collect(survey, filters, questions, dimensions=DIMENSIONS):
     matrix_ids = [q.pk for q in questions if q.kind == QuestionKind.MATRIX]
     if matrix_ids:
         for row in answers.filter(question_id__in=matrix_ids).values_list(*fields, "choices"):
-            scores = Counter(value for value in decode_matrix(row[width]).values() if value != MATRIX_NA)
+            decoded = decode_matrix(row[width])
+            scores = Counter(value for value in decoded.values() if value != MATRIX_NA)
             for key in keys(row):
                 data[key]["numbers"].update(scores)
+                for row_key, value in decoded.items():
+                    data[key]["rows"][row_key][value] += 1
     return data
 
 
@@ -311,7 +361,14 @@ def order_keys(dimension, keys, labels):
             return (1, "")
         if key == NONE_KEY:
             return (2, "")
-        return (0, f"{int(key):03d}" if dimension == "course_year" else str(labels.get(str(key), "")).lower())
+        if dimension == "course_year":
+            return (0, f"{int(key):03d}")
+        if dimension == "language":
+            return (0, f"{LANGUAGES.index(key) if key in LANGUAGES else 9}{key}")
+        if dimension == "program_course":
+            program, year = split_program_course(key)
+            return (0, f"{str(labels.get(program) or labels.get(str(key), '')).lower()}|{year:03d}")
+        return (0, str(labels.get(str(key), "")).lower())
 
     return sorted(keys, key=sort_key)
 
@@ -356,6 +413,22 @@ def _table(question, dimension, rows_by_key, labels, overall, anonymous, k):
     }
 
 
+def breakdown_labels(survey, data) -> dict:
+    """``_collect`` açarlarının etiketləri: ixtisas (ixtisas × kurs daxil), fakültə və qrup adları (≤ 2 sorğu)."""
+
+    def ids(dimension):
+        return {str(key) for (dim, _q, key) in data if dim == dimension and key not in (STAFF_KEY, NONE_KEY)}
+
+    labels = {}
+    programs = ids("program") | {split_program_course(key)[0] for key in ids("program_course")}
+    if programs:
+        labels.update(program_labels(survey.organization_id, programs))
+    units = ids("faculty") | ids("group")
+    if units:
+        labels.update(unit_labels(survey.organization_id, list(units)))
+    return labels
+
+
 def attach_breakdowns(survey, results, filters) -> bool:
     """Görünən hər rəqəmli/seçim sualının kartına ``by_program`` / ``by_course_year`` cədvəli əlavə edir.
 
@@ -370,15 +443,7 @@ def attach_breakdowns(survey, results, filters) -> bool:
     dimensions = tuple(filters.by) or DIMENSIONS
     data = _collect(survey, filters, [card["question"] for card in cards], dimensions)
 
-    def ids(dimension):
-        return {str(key) for (dim, _q, key) in data if dim == dimension and key not in (STAFF_KEY, NONE_KEY)}
-
-    labels = {}
-    if "program" in dimensions:
-        labels.update(program_labels(survey.organization_id, ids("program")))
-    units = ids("faculty") | ids("group")
-    if units:
-        labels.update(unit_labels(survey.organization_id, list(units)))
+    labels = breakdown_labels(survey, data)
     for card in cards:
         question = card["question"]
         card["breakdowns"] = []

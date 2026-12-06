@@ -288,7 +288,8 @@ def offering_labels(offering_ids) -> dict:
 
 
 def active_student_rows(organization, student_ids=None) -> list:
-    """Aktiv akademik qeydlər: ``[{"student_id", "group_id", "group_path", "program_id", "course_year"}]``.
+    """Aktiv akademik qeydlər: ``[{"student_id", "group_id", "group_path", "program_id", "course_year", "language"}]``
+    (``language`` — qrupun tədris bölməsi, ``services.audience_scope.group_language``; qrupsuz qeyddə ``""``).
 
     ``student_ids`` verilərsə yalnız onlar (qapı yoxlaması — 1 sorğu); əks halda bütün təşkilat
     (iştirak faizi — 1 sorğu, yalnız lazımi sütunlar).
@@ -296,12 +297,15 @@ def active_student_rows(organization, student_ids=None) -> list:
     queryset = _model("registrar", "StudentAcademicRecord").objects.filter(organization=organization, is_active=True)
     if student_ids is not None:
         queryset = queryset.filter(student_id__in=list(student_ids))
-    rows, courses = [], {}  # kurs qrupa görədir — hər qrup üçün bir dəfə hesablanır
+    from .services.audience_scope import group_language
+
+    rows, courses, languages = [], {}, {}  # kurs / dil qrupa görədir — hər qrup üçün bir dəfə hesablanır
     for student_id, group_id, group_path, group_settings, group_name, program_id in queryset.values_list(
         "student_id", "group_id", "group__path", "group__settings", "group__name", "program_id"
     ):
         if group_id and group_id not in courses:
             courses[group_id] = group_course_year(group_settings, group_name)
+            languages[group_id] = group_language(group_settings, group_name)
         rows.append(
             {
                 "student_id": student_id,
@@ -309,6 +313,7 @@ def active_student_rows(organization, student_ids=None) -> list:
                 "group_path": group_path or "",
                 "program_id": program_id,
                 "course_year": courses.get(group_id),
+                "language": languages.get(group_id, ""),
             }
         )
     return rows

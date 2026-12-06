@@ -11,6 +11,8 @@ Hesabın «bizimdir» işarəsi İKİ şərtdir: istifadəçi adı siyahıdadır
 
 from __future__ import annotations
 
+from core.quiz_account_domains import QUIZ_TEST_EMAIL_DOMAIN
+
 COUNT = 30
 USERNAMES = tuple(f"testuser{index}" for index in range(1, COUNT + 1))
 PASSWORD = "12345678"  # nosec B105 — sahibin açıq istəyi (2026-11-20): müvəqqəti quiz hesabları
@@ -18,7 +20,7 @@ GROUP_NAME = "TestQrup"
 GROUP_SLUG = "quiz-test-20261120-testqrup"
 #: Qrupun ``settings`` açarı — undo yalnız bu işarəli qrupu silir.
 GROUP_MARKER_KEY = "quiz_test_accounts_20261120"
-EMAIL_DOMAIN = "quiz-test-20261120.invalid"
+EMAIL_DOMAIN = QUIZ_TEST_EMAIL_DOMAIN
 PROGRAM_CODE = "QUIZ-TEST-20261120"
 PROGRAM_NAME = "Test quiz (müvəqqəti)"
 ADMISSION_YEAR = 2026

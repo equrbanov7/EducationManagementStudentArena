@@ -10,6 +10,8 @@ qrupunda; ilk-giriş / e-poçt / profil tamamlama qapısı yoxdur. Yaradan / sil
 
 from __future__ import annotations
 
+from core.quiz_account_domains import QUIZ_TEST_AZ_EMAIL_DOMAIN
+
 COUNT = 20
 USERNAMES = tuple(f"testuseraz{index}" for index in range(1, COUNT + 1))
 PASSWORD = "12345678"  # nosec B105 — sahibin açıq istəyi (2026-12-03): müvəqqəti quiz hesabları
@@ -17,7 +19,7 @@ GROUP_NAME = "testqrupaz"
 GROUP_SLUG = "quiz-test-az-20261203-testqrupaz"
 #: Qrupun ``settings`` açarı — undo yalnız bu işarəli qrupu silir.
 GROUP_MARKER_KEY = "quiz_test_accounts_az_20261203"
-EMAIL_DOMAIN = "quiz-test-az-20261203.invalid"
+EMAIL_DOMAIN = QUIZ_TEST_AZ_EMAIL_DOMAIN
 PROGRAM_CODE = "QUIZ-TEST-AZ-20261203"
 PROGRAM_NAME = "Test quiz AZ (müvəqqəti)"
 ADMISSION_YEAR = 2026

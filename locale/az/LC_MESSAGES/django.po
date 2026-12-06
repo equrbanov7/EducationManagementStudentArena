@@ -128217,3 +128217,96 @@ msgstr "Patok qrupları (mühazirə)"
 msgctxt "accounts.workload"
 msgid "Hamısı bir patokda"
 msgstr "Hamısı bir patokda"
+
+msgctxt "surveys.breakdown"
+msgid "Azərbaycan bölməsi"
+msgstr "Azərbaycan bölməsi"
+
+msgctxt "surveys.breakdown"
+msgid "İngilis bölməsi"
+msgstr "İngilis bölməsi"
+
+msgctxt "surveys.breakdown"
+msgid "Rus bölməsi"
+msgstr "Rus bölməsi"
+
+msgctxt "surveys.breakdown"
+msgid "Bölmə təyin olunmayıb"
+msgstr "Bölmə təyin olunmayıb"
+
+msgctxt "surveys.breakdown"
+msgid "Tədris bölməsi üzrə bölgü"
+msgstr "Tədris bölməsi üzrə bölgü"
+
+msgctxt "surveys.breakdown"
+msgid "İxtisas və kurs üzrə bölgü"
+msgstr "İxtisas və kurs üzrə bölgü"
+
+msgctxt "surveys.breakdown"
+msgid "Tədris bölməsi"
+msgstr "Tədris bölməsi"
+
+msgctxt "surveys.breakdown"
+msgid "İxtisas və kurs"
+msgstr "İxtisas və kurs"
+
+#, python-format
+msgctxt "surveys.export"
+msgid "%(q)s — indeks"
+msgstr "%(q)s — indeks"
+
+msgctxt "surveys.export"
+msgid "Orta bal"
+msgstr "Orta bal"
+
+msgctxt "surveys.export"
+msgid "Hədəf"
+msgstr "Hədəf"
+
+msgctxt "surveys.export"
+msgid "İştirak"
+msgstr "İştirak"
+
+msgctxt "surveys.export"
+msgid "Cəmi"
+msgstr "Cəmi"
+
+#, python-format
+msgctxt "surveys.export"
+msgid "Paylanma — %(dim)s"
+msgstr "Paylanma — %(dim)s"
+
+msgctxt "surveys.export"
+msgid "Vəziyyət"
+msgstr "Vəziyyət"
+
+#, python-format
+msgctxt "surveys.export"
+msgid ""
+"ARALIQ HESABAT — sorğu davam edir, rəqəmlər dəyişə bilər (bağlanma: %(day)s)"
+msgstr ""
+"ARALIQ HESABAT — sorğu davam edir, rəqəmlər dəyişə bilər (bağlanma: %(day)s)"
+
+msgctxt "surveys.export"
+msgid "Yekun nəticə"
+msgstr "Yekun nəticə"
+
+msgctxt "surveys.builder"
+msgid ""
+"Ekranda yalnız bütün sorğu üzrə ümumi nəticə göstərilir. Fakültə, ixtisas, "
+"kurs, tədris bölməsi və ixtisas × kurs üzrə bölgü aralıq Excel "
+"hesabatındadır (anonimlik həddi ilə). Faizlər 5-ə yuvarlaqdır, açıq cavablar"
+" tarixsiz və qarışıq sıradadır."
+msgstr ""
+"Ekranda yalnız bütün sorğu üzrə ümumi nəticə göstərilir. Fakültə, ixtisas, "
+"kurs, tədris bölməsi və ixtisas × kurs üzrə bölgü aralıq Excel "
+"hesabatındadır (anonimlik həddi ilə). Faizlər 5-ə yuvarlaqdır, açıq cavablar"
+" tarixsiz və qarışıq sıradadır."
+
+msgctxt "surveys.builder"
+msgid "Aralıq hesabat (Excel)"
+msgstr "Aralıq hesabat (Excel)"
+
+msgctxt "surveys.builder"
+msgid "Aralıq hesabat — ətraflı paylanma"
+msgstr "Aralıq hesabat — ətraflı paylanma"

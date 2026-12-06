@@ -122,7 +122,7 @@ class SubmitFlowTest(TestCase):
         publish_results(self.campaign.pk)  # SV-3: buferdən köçürmə (ilk dərc)
         general = SurveyResponse.objects.get(scope=Section.GENERAL)
         self.assertIsNone(general.teacher_id)
-        self.assertEqual(general.group_id, None)  # tələbənin akademik qeydi yoxdur → snapshot boş
+        self.assertEqual(general.group_id, self.w["group"].pk)  # akademik qeydin qrupu snapshot-a düşür
         self.assertEqual(self.client.get("/accounts/profile/").status_code, 200)
 
     def test_closed_campaign_refuses_submission(self):

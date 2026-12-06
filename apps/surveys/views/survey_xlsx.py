@@ -7,13 +7,22 @@
 * **Ətraflı** (``detail``): hər sual × variant faizi ixtisas və kurs üzrə (iki vərəq); k-dan az
   cavablı xana «<k», qardaş qaydası ilə gizlədilən xana da «<k».
 
+Sahib 2026-12-06: hesabatda fakültə, ixtisas, kurs, tədris bölməsi (az / ing / rus) və ixtisas × kurs üzrə
+«Orta bal» və «İştirak» vərəqləri də var (``services/survey_report``, k-qoruması ekranla eyni); «Ətraflı»
+rejim də bu beş ölçü üzrədir.
+
 YALNIZ AQREQATLAR — şəxs, qrup, vaxt yoxdur (şəxsli sorğunun respondent sətirləri CSV ixracındadır).
-İcazə CSV ilə EYNİDİR (``survey_export.export_csv``): idarəçi və ya təşkilat miqyaslı nəticə əhatəsi;
-nəticə ``ready`` olmalıdır (bitməmiş şəxsli sorğu yalnız RİM rəhbərinə, davam edən anonim — heç kimə).
+İcazə ekranla EYNİDİR (``can_view_survey_results``). Bitmiş sorğu — ``ready``; DAVAM EDƏN sorğunun
+**aralıq hesabatı** (sahib 2026-12-06: «RİM rəhbəri istədiyi vaxt sorğu gedərkən aralıq hesabat yükləyə bilsin»)
+— yalnız canlı nəticəni görənə (``access.can_view_live_results``: RİM və superadmin; ``visible_results_state``
+digərlərinə ``locked`` qaytarır → 409). Aralıq hesabat da eyni k-qaydası ilədir və «Məlumat» vərəqində
+«sorğu davam edir» qeydi daşıyır.
 Hər xana formula-neytrallaşdırılır (``core.export_safety.sheet_append``), ixrac audit jurnalına yazılır.
 """
 
 from __future__ import annotations
+
+from dataclasses import replace
 
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
@@ -27,14 +36,16 @@ from ..services.analytics_guard import count_bucket
 from ..services.survey_access import can_view_survey_results
 from ..services.survey_breakdown import (
     DIMENSIONS,
+    REPORT_DIMENSIONS,
     attach_breakdowns,
+    dimension_head,
     filter_fields,
     order_keys,
     parse_filters,
     unassigned_count,
 )
-from ..services.survey_participation import participation_breakdown
-from ..services.survey_results import question_results, visible_results_state
+from ..services.survey_report import average_pivots, participation_tables
+from ..services.survey_results import is_finished, question_results, visible_results_state
 from .results_export import xlsx_bytes
 from .survey_export import _survey
 
@@ -44,11 +55,7 @@ XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 def _dimension_title(dimension) -> str:
-    return {
-        "faculty": pgettext(CTX, "Fakültə üzrə"),
-        "program": pgettext(CTX, "İxtisas üzrə"),
-        "group": pgettext(CTX, "Qrup üzrə"),
-    }.get(dimension, pgettext(CTX, "Kurs üzrə"))
+    return pgettext(CTX, "Paylanma — %(dim)s") % {"dim": dimension_head(dimension)}
 
 
 def _filter_text(survey, filters) -> str:
@@ -62,10 +69,19 @@ def _filter_text(survey, filters) -> str:
     return "; ".join(parts)
 
 
-def _info_table(survey, results, filters, mode) -> dict:
+def _info_table(survey, results, filters, mode, interim=False) -> dict:
     old = unassigned_count(survey)
     rows = [
         [pgettext(CTX, "Sorğu"), survey.title],
+        [
+            pgettext(CTX, "Vəziyyət"),
+            (
+                pgettext(CTX, "ARALIQ HESABAT — sorğu davam edir, rəqəmlər dəyişə bilər (bağlanma: %(day)s)")
+                % {"day": survey.closes_on.strftime("%d.%m.%Y") if survey.closes_on else "—"}
+                if interim
+                else pgettext(CTX, "Yekun nəticə")
+            ),
+        ],
         [pgettext(CTX, "Hesabat"), pgettext(CTX, "Ətraflı") if mode == "detail" else pgettext(CTX, "Ümumi")],
         [pgettext(CTX, "Filtrlər"), _filter_text(survey, filters)],
         [pgettext(CTX, "Cavab sayı"), results["n"] if results["n"] is not None else results["n_label"]],
@@ -73,7 +89,7 @@ def _info_table(survey, results, filters, mode) -> dict:
             pgettext(CTX, "Bölgüsüz (köhnə) cavablar"),
             count_bucket(old) if survey.anonymous else old,
         ],
-        [pgettext(CTX, "Tarix"), timezone.localdate().strftime("%d.%m.%Y")],
+        [pgettext(CTX, "Tarix"), timezone.localtime().strftime("%d.%m.%Y %H:%M")],
     ]
     if survey.anonymous:
         rows.append([pgettext(CTX, "Anonimlik həddi (k)"), results["k"]])
@@ -152,25 +168,6 @@ def _text_table(results) -> dict:
     }
 
 
-def _participation_tables(survey) -> list:
-    data = participation_breakdown(survey)
-    tables = []
-    for dimension in DIMENSIONS:
-        head = pgettext(CTX, "İxtisas") if dimension == "program" else pgettext(CTX, "Kurs")
-        tables.append(
-            {
-                "title": (
-                    pgettext(CTX, "İştirak — ixtisas üzrə")
-                    if dimension == "program"
-                    else pgettext(CTX, "İştirak — kurs üzrə")
-                ),
-                "header": [head, pgettext(CTX, "Auditoriya"), pgettext(CTX, "Dolduran"), pgettext(CTX, "İştirak (%)")],
-                "rows": [[row["label"], row["expected"], row["completed"], row["rate"]] for row in data[dimension]],
-            }
-        )
-    return tables
-
-
 def _detail_table(results, dimension) -> dict:
     key = f"by_{dimension}"
     groups: dict = {}
@@ -204,17 +201,21 @@ def _detail_table(results, dimension) -> dict:
     return {"title": _dimension_title(dimension), "header": header, "rows": rows or _hidden_message()}
 
 
-def build_tables(survey, filters, mode) -> list:
+def build_tables(survey, filters, mode, *, interim=False) -> list:
     results = question_results(survey, filters=filters)
-    tables = [_info_table(survey, results, filters, mode)]
+    tables = [_info_table(survey, results, filters, mode, interim)]
     if mode == "detail":
+        # ``sv_by`` verilməyibsə (ixtisas + kurs) — hesabatın bütün beş ölçüsü.
+        if tuple(filters.by) == DIMENSIONS:
+            filters = replace(filters, by=REPORT_DIMENSIONS)
         attach_breakdowns(survey, results, filters)
-        tables.extend(_detail_table(results, dimension) for dimension in (tuple(filters.by) or DIMENSIONS))
+        tables.extend(_detail_table(results, dimension) for dimension in filters.by)
         return tables
     tables.append(_result_table(results, survey.anonymous))
     if not results["suppressed"]:
         tables.append(_text_table(results))
-    tables.extend(_participation_tables(survey))
+    tables.extend(participation_tables(survey))
+    tables.extend(average_pivots(survey, results, filters))
     return tables
 
 
@@ -243,14 +244,17 @@ def export_xlsx(request, survey_id):
     # Sahib 2026-12-05: ixrac ekranla eyni qaydadadır — yaradan, RİM rəhbəri, ayarlarda icazə verilən.
     if not can_view_survey_results(survey, request.user, request=request):
         return JsonResponse({"ok": False, "error": "forbidden"}, status=403)
-    if visible_results_state(survey, request.user, request=request) != "ready":
+    # «live» yalnız canlı nəticəni görənə qayıdır (RİM / superadmin) — aralıq hesabat; digərlərinə «locked» → 409.
+    if visible_results_state(survey, request.user, request=request) not in ("ready", "live"):
         return JsonResponse({"ok": False, "error": "survey_open"}, status=409)
+    interim = not is_finished(survey)
     mode = request.GET.get("mode") if request.GET.get("mode") in MODES else "summary"
     filters = parse_filters(request.GET)
-    tables = build_tables(survey, filters, mode)
-    _audit(request, survey, mode, filters, sum(len(table["rows"]) for table in tables))
+    tables = build_tables(survey, filters, mode, interim=interim)
+    _audit(request, survey, f"{mode}{'-interim' if interim else ''}", filters, sum(len(t["rows"]) for t in tables))
     response = HttpResponse(xlsx_bytes(tables), content_type=XLSX_TYPE)
-    stamp = timezone.localdate().isoformat()
-    response["Content-Disposition"] = f'attachment; filename="sorgu-{str(survey.pk)[:8]}-{mode}-{stamp}.xlsx"'
+    stamp = timezone.localtime().strftime("%Y-%m-%d-%H%M") if interim else timezone.localdate().isoformat()
+    kind = f"araliq-{mode}" if interim else mode
+    response["Content-Disposition"] = f'attachment; filename="sorgu-{str(survey.pk)[:8]}-{kind}-{stamp}.xlsx"'
     response["X-Content-Type-Options"] = "nosniff"
     return response

@@ -71,7 +71,7 @@ def seed(survey, count, *, kind="", program=None, year=None, faculty=None, liker
 class BreakdownWorld(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.w = build_world("svbd", students=6)
+        cls.w = build_world("svbd", students=6, records=False)
         org = cls.w["org"]
         cls.qc = manager(cls.w)
         with bypass_rls():
@@ -322,7 +322,8 @@ class BreakdownResultsTest(BreakdownWorld):
         self.assertEqual(programs[f"{self.p1.code} · {self.p1.name}"]["expected"], "<5")
         self.assertEqual(programs[f"{self.p1.code} · {self.p1.name}"]["rate"], 100)
         self.assertEqual(programs[f"{self.p2.code} · {self.p2.name}"]["rate"], 0)
-        self.assertIn("Bölgüsüz", programs)
+        # 2026-12-06: qeydsiz tələbə auditoriyada deyil — «Bölgüsüz» sətri yaranmır.
+        self.assertNotIn("Bölgüsüz", programs)
         self.assertEqual([row["label"] for row in data["course_year"]][:2], ["II kurs", "III kurs"])
 
 
@@ -359,8 +360,10 @@ class LiveAndExportTest(BreakdownWorld):
         rim = self.page(self.rim, self.builder_results(self.live, f"&sv_program={self.p1.pk}"))
         self.assertContains(rim, "data-svb-live-results")
         self.assertNotContains(rim, "data-svb-breakdown")
-        self.assertNotContains(rim, "data-svb-xlsx")
-        self.assertEqual(self.xlsx(self.rim, self.live).status_code, 409)
+        # Sahib 2026-12-06: ekranda bölgü yenə yoxdur, amma RİM aralıq Excel hesabatını yükləyir.
+        self.assertContains(rim, 'data-svb-xlsx="interim"')
+        self.assertNotContains(rim, 'data-svb-xlsx="summary"')
+        self.assertEqual(self.xlsx(self.rim, self.live).status_code, 200)
         self.assertEqual(self.xlsx(self.qc, self.live).status_code, 409)
 
     def test_summary_workbook(self):
@@ -368,7 +371,21 @@ class LiveAndExportTest(BreakdownWorld):
         book = self.book(self.xlsx(self.qc, self.done))
         self.assertEqual(
             book.sheetnames,
-            ["Məlumat", "Nəticələr", "Açıq cavablar", "İştirak — ixtisas üzrə", "İştirak — kurs üzrə"],
+            [
+                "Məlumat",
+                "Nəticələr",
+                "Açıq cavablar",
+                "İştirak — Fakültə",
+                "İştirak — İxtisas",
+                "İştirak — Kurs",
+                "İştirak — Tədris bölməsi",
+                "İştirak — İxtisas və kurs",
+                "Orta bal — Fakültə",
+                "Orta bal — İxtisas",
+                "Orta bal — Kurs",
+                "Orta bal — Tədris bölməsi",
+                "Orta bal — İxtisas və kurs",
+            ],
         )
         results = [[cell.value for cell in row] for row in book["Nəticələr"].iter_rows(values_only=False)]
         self.assertEqual(results[0][:3], ["Sual", "Variant", "Faiz (%)"])
@@ -384,8 +401,8 @@ class LiveAndExportTest(BreakdownWorld):
 
     def test_detail_workbook_marks_small_cells(self):
         book = self.book(self.xlsx(self.qc, self.done, "?mode=detail&sv_kind=student"))
-        self.assertEqual(book.sheetnames, ["Məlumat", "İxtisas üzrə", "Kurs üzrə"])
-        sheet = book["İxtisas üzrə"]
+        self.assertEqual(book.sheetnames[:3], ["Məlumat", "Paylanma — Fakültə", "Paylanma — İxtisas"])
+        sheet = book["Paylanma — İxtisas"]
         header = [cell.value for cell in sheet[1]]
         self.assertEqual(header[:3], ["Sual", "Variant", "Ümumi"])
         self.assertIn(f"{self.p2.code} · {self.p2.name}", header)

@@ -20,8 +20,12 @@ alt-ağacı, ``organizations.scoping.UnitScope.unit_subtree_q`` ilə eyni mənti
 * ``programs`` / ``course_years`` — YALNIZ tələbə atributlarıdır: seçiləndə auditoriyada yalnız
   uyğun tələbələr qalır (müəllim/heyət düşür).
 
-Sorğu büdcəsi: istifadəçi yoxlaması (:func:`user_in_audience`) daraltma yoxdursa SIFIR sorğu
-(üzvlüklər middleware-dən), varsa 1–2 sorğu; iştirak hesabı (:func:`audience_user_ids`) 2–3 sorğu.
+Sahib 2026-12-06: tələbə ailəsinə yalnız REAL tələbə düşür — aktiv akademik qeydi qrupla olan, köhnə sistem
+bölməsinə aid olmayan, test hesabı olmayan (``audience_scope.eligible_student_rows``). Müəllim / heyətə toxunulmur.
+
+Sorğu büdcəsi: istifadəçi yoxlaması (:func:`user_in_audience`) qeyri-tələbə üçün daraltma yoxdursa SIFIR sorğu
+(üzvlüklər middleware-dən), tələbə üçün 2–4 sorğu (qapıda sessiyada keşlənir); iştirak hesabı
+(:func:`audience_user_ids`) 4–6 sorğu.
 """
 
 from __future__ import annotations
@@ -35,6 +39,7 @@ from core.roles import ProfileRole
 
 from .. import registrar_bridge as bridge
 from ..constants import MAX_FILTER_ITEMS, STUDENT_ROLE_NAMES, Audience
+from .audience_scope import eligible_student_rows
 
 FAMILY_STUDENTS = Audience.STUDENTS.value
 FAMILY_TEACHERS = Audience.TEACHERS.value
@@ -175,12 +180,13 @@ def user_in_audience(survey, user, memberships) -> bool:
         return False
     flt = normalize_filter(survey.audience_filter)
     if not (flt["units"] or flt["programs"] or flt["course_years"]):
-        return True
+        # Qeyri-tələbə ailəsi kifayətdir; yalnız tələbədirsə — real tələbə olmalıdır (sahib 2026-12-06).
+        return bool(families - {FAMILY_STUDENTS}) or bool(eligible_student_rows(survey.organization_id, [user.pk]))
     roots = _unit_paths(survey.organization_id, flt["units"])
     if flt["units"] and not roots:
         return False  # seçilmiş vahidlər silinib — heç kim (fail-closed)
     if FAMILY_STUDENTS in families:
-        for row in bridge.active_student_rows(survey.organization_id, [user.pk]):
+        for row in eligible_student_rows(survey.organization_id, [user.pk]):
             if _student_row_matches(row, flt, roots):
                 return True
     if families - {FAMILY_STUDENTS} and flt["units"] and not (flt["programs"] or flt["course_years"]):
@@ -221,8 +227,7 @@ def audience_user_ids(survey) -> set:
     organization = survey.organization_id
     base = _memberships(organization)
     flt = normalize_filter(survey.audience_filter)
-    if not (flt["units"] or flt["programs"] or flt["course_years"]):
-        return set(base.filter(_family_q(families)).values_list("user_id", flat=True))
+    narrowed = bool(flt["units"] or flt["programs"] or flt["course_years"])
     roots = _unit_paths(organization, flt["units"])
     if flt["units"] and not roots:
         return set()
@@ -230,15 +235,17 @@ def audience_user_ids(survey) -> set:
     if FAMILY_STUDENTS in families:
         students = {
             row["student_id"]
-            for row in bridge.active_student_rows(organization)
-            if _student_row_matches(row, flt, roots)
+            for row in eligible_student_rows(organization)
+            if not narrowed or _student_row_matches(row, flt, roots)
         }
         if students:
             result |= set(
                 base.filter(_family_q({FAMILY_STUDENTS}), user_id__in=students).values_list("user_id", flat=True)
             )
     others = families - {FAMILY_STUDENTS}
-    if others and flt["units"] and not (flt["programs"] or flt["course_years"]):
+    if others and not narrowed:
+        result |= set(base.filter(_family_q(others)).values_list("user_id", flat=True))
+    elif others and flt["units"] and not (flt["programs"] or flt["course_years"]):
         unit_q = Q(pk__in=[])
         for root_id, root_path in roots.items():
             unit_q |= Q(scope_unit_id=root_id) | Q(scope_unit__path__startswith=f"{root_path}/")

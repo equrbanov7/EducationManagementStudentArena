@@ -14,12 +14,23 @@ from collections import defaultdict
 from .. import registrar_bridge as bridge
 from ..models import SurveyParticipation
 from .audience import FAMILY_STUDENTS, audience_user_ids, user_families
-from .survey_breakdown import NONE_KEY, STAFF_KEY, group_label, order_keys, program_labels
+from .survey_breakdown import (
+    DIMENSIONS,
+    NONE_KEY,
+    STAFF_KEY,
+    group_label,
+    order_keys,
+    program_course_key,
+    program_labels,
+    split_program_course,
+)
 from .survey_results import rate_row
+
+PARTICIPATION_DIMENSIONS = ("program", "course_year", "language", "program_course")
 
 
 def _keys_by_user(survey, user_ids) -> dict:
-    """``{user_id: (program_key, year_key)}``."""
+    """``{user_id: {ölçü: açar}}`` — ``program`` / ``course_year`` / ``language`` / ``program_course``."""
     organization = survey.organization_id
     records = {}
     for row in bridge.active_student_rows(organization, user_ids if len(user_ids) <= 500 else None):
@@ -31,29 +42,38 @@ def _keys_by_user(survey, user_ids) -> dict:
     for user_id in user_ids:
         row = records.get(user_id)
         if row is not None:
-            result[user_id] = (row["program_id"] or NONE_KEY, row["course_year"] or NONE_KEY)
+            result[user_id] = {
+                "program": row["program_id"] or NONE_KEY,
+                "course_year": row["course_year"] or NONE_KEY,
+                "language": row["language"] or NONE_KEY,
+                "program_course": program_course_key(row["program_id"], row["course_year"]) or NONE_KEY,
+            }
             continue
         family = families.get(user_id, set())
         key = STAFF_KEY if family - {FAMILY_STUDENTS} else NONE_KEY
-        result[user_id] = (key, key)
+        result[user_id] = dict.fromkeys(PARTICIPATION_DIMENSIONS, key)
     return result
 
 
-def participation_breakdown(survey) -> dict:
-    """``{"program": [rows], "course_year": [rows]}`` — hər sətir ``rate_row`` forması."""
+def participation_breakdown(survey, dimensions=DIMENSIONS) -> dict:
+    """``{ölçü: [rows]}`` — hər sətir ``rate_row`` forması; ölçülər ``PARTICIPATION_DIMENSIONS``-dən."""
+    dimensions = tuple(dim for dim in dimensions if dim in PARTICIPATION_DIMENSIONS)
     audience = audience_user_ids(survey)
     if not audience:
-        return {"program": [], "course_year": []}
+        return {dim: [] for dim in dimensions}
     done = set(SurveyParticipation.objects.filter(survey=survey).values_list("user_id", flat=True)) & audience
     keys = _keys_by_user(survey, audience)
-    counts = {"program": defaultdict(lambda: [0, 0]), "course_year": defaultdict(lambda: [0, 0])}
-    for user_id, (program_key, year_key) in keys.items():
-        for dimension, key in (("program", program_key), ("course_year", year_key)):
-            counts[dimension][key][0] += 1
-            counts[dimension][key][1] += 1 if user_id in done else 0
-    labels = program_labels(
-        survey.organization_id, [key for key in counts["program"] if key not in (STAFF_KEY, NONE_KEY)]
-    )
+    counts = {dim: defaultdict(lambda: [0, 0]) for dim in dimensions}
+    for user_id, by_dim in keys.items():
+        for dimension in dimensions:
+            counts[dimension][by_dim[dimension]][0] += 1
+            counts[dimension][by_dim[dimension]][1] += 1 if user_id in done else 0
+    wanted = set()
+    for dimension in ("program", "program_course"):
+        for key in counts.get(dimension, {}):
+            if key not in (STAFF_KEY, NONE_KEY):
+                wanted.add(key if dimension == "program" else split_program_course(key)[0])
+    labels = program_labels(survey.organization_id, list(wanted))
     result = {}
     for dimension, groups in counts.items():
         rows = []
