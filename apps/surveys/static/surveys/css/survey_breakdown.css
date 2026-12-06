@@ -124,3 +124,177 @@
     gap: 4px;
     min-width: 180px;
 }
+
+/* =========================================================================
+   Sahib 2026-12-07: «Filtrlər və bölgü» paneli yenidən — iki blok («Kimlərin cavabı» / «Nəticəni necə
+   bölək»), seçilmiş filtr nişanları, «Sıfırla». Kart blok düzülüşlüdür (flex sətir sığmırdı).
+   ========================================================================= */
+.svb-bdf {
+    display: block;
+    border-color: var(--ems-primary-100, #dbeafe);
+    background: linear-gradient(180deg, var(--ems-primary-50, #eff6ff) 0, var(--ems-bg, #fff) 140px);
+}
+
+.svb-bdf > * + * {
+    margin-top: var(--ems-sp-4, 10px);
+}
+
+.svb-bdf__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ems-sp-3, 8px) var(--ems-sp-4, 10px);
+}
+
+.svb-bdf__titles {
+    min-width: 0;
+    flex: 1 1 320px;
+}
+
+.svb-bdf__titles .svb-card__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 4px;
+}
+
+.svb-bdf__titles .svb-card__title > i {
+    color: var(--ems-primary-600, #2563eb);
+}
+
+.svb-bdf__titles .svc-note {
+    margin: 0;
+}
+
+.svb-bdf__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ems-sp-2, 6px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.svb-bdf__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    padding: 3px 10px;
+    border: 1px solid var(--ems-primary-200, #bfdbfe);
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-bg, #fff);
+    color: var(--ems-neutral-700, #334155);
+    font-size: var(--ems-fs-sm, 12px);
+}
+
+.svb-bdf__chip > span {
+    color: var(--ems-neutral-500, #64748b);
+}
+
+.svb-bdf__chip > strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.svb-bdf__form.svb-bd__form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ems-sp-4, 10px);
+    align-items: stretch;
+}
+
+.svb-bdf__block {
+    min-width: 0;
+    margin: 0;
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-4, 10px) var(--ems-sp-4, 10px);
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-radius-lg, 12px);
+    background: var(--ems-bg, #fff);
+}
+
+.svb-bdf__block--by {
+    border-style: dashed;
+    border-color: var(--ems-primary-200, #bfdbfe);
+}
+
+.svb-bdf__legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    float: none;
+    width: auto;
+    margin: 0 0 var(--ems-sp-3, 8px);
+    padding: 0;
+    color: var(--ems-neutral-800, #1e293b);
+    font-size: var(--ems-fs-base, 13px);
+    font-weight: 700;
+}
+
+.svb-bdf__step {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ems-primary-600, #2563eb);
+    color: #fff;
+    font-size: 12px;
+}
+
+.svb-bdf__grid.svb-bd__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--ems-sp-3, 8px) var(--ems-sp-4, 10px);
+}
+
+.svb-bdf__field.svb-bd__field {
+    min-width: 0;
+}
+
+.svb-bdf__field > label {
+    color: var(--ems-neutral-600, #475569);
+    font-size: var(--ems-fs-sm, 12px);
+    font-weight: 600;
+}
+
+.svb-bdf__field.is-set > label {
+    color: var(--ems-primary-700, #1d4ed8);
+}
+
+.svb-bdf__by {
+    display: grid;
+    grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+    gap: var(--ems-sp-3, 8px) var(--ems-sp-4, 10px);
+    align-items: end;
+}
+
+.svb-bdf__hint {
+    margin: 0;
+}
+
+.svb-bdf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--ems-sp-2, 6px);
+}
+
+.svb-bd__scroll {
+    max-height: 480px;
+    overflow: auto;
+}
+
+@media (max-width: 640px) {
+    .svb-bdf__by {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .svb-bdf__actions .svc-btn,
+    .svb-bdf__reset {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+}

@@ -1,20 +1,19 @@
 {% load i18n %}
 {% comment %}Sahib 2026-12-03: iştirak ixtisas və kurs üzrə — qəbzdən (``survey_participation``), BÜTÜN respondentlər
-(köhnə göndərişlər də) daxil. Anonim sorğuda saylar səbətlə, faiz 5-ə yuvarlaq. ``by`` = ``participation_breakdown``.{% endcomment %}
-{% for dimension, rows in by.items %}
-{% if rows %}
-<details class="svb-bd__details" data-svb-participation-by="{{ dimension }}">
-    <summary class="svb-bd__summary">{% if dimension == "program" %}{% trans "İştirak ixtisas üzrə" context "surveys.breakdown" %}{% else %}{% trans "İştirak kurs üzrə" context "surveys.breakdown" %}{% endif %}</summary>
-    <div class="svb-tablewrap">
-        <table class="svb-table">
-            <thead><tr><th scope="col">{% if dimension == "program" %}{% trans "İxtisas" context "surveys.breakdown" %}{% else %}{% trans "Kurs" context "surveys.breakdown" %}{% endif %}</th><th scope="col">{% trans "Auditoriya" context "surveys.builder" %}</th><th scope="col">{% trans "Dolduran" context "surveys.builder" %}</th><th scope="col">{% trans "İştirak" context "surveys.builder" %}</th></tr></thead>
+(köhnə göndərişlər də) daxil. Anonim sorğuda saylar səbətlə, faiz 5-ə yuvarlaq. Sahib 2026-12-07: RİM rəhbəri dəqiq say
+görür, tədris bölməsi və ixtisas × kurs da əlavə olunur. ``by`` = ``[{"dimension", "head", "rows"}]``.{% endcomment %}
+{% for item in by %}
+<details class="svb-bd__details" data-svb-participation-by="{{ item.dimension }}">
+    <summary class="svb-bd__summary">{% blocktrans trimmed with dim=item.head context "surveys.breakdown" %}İştirak — {{ dim }} üzrə{% endblocktrans %} <span class="svc-note">({{ item.rows|length }})</span></summary>
+    <div class="svb-tablewrap svb-bd__scroll">
+        <table class="svb-table svb-bd__table">
+            <thead><tr><th scope="col">{{ item.head }}</th><th scope="col">{% trans "Auditoriya" context "surveys.builder" %}</th><th scope="col">{% trans "Dolduran" context "surveys.builder" %}</th><th scope="col">{% trans "İştirak" context "surveys.builder" %}</th></tr></thead>
             <tbody>
-                {% for row in rows %}
+                {% for row in item.rows %}
                 <tr><th scope="row">{{ row.label }}</th><td>{{ row.expected }}</td><td>{{ row.completed }}</td><td>{% if row.rate is not None %}{{ row.rate }}%{% else %}—{% endif %}</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </details>
-{% endif %}
 {% endfor %}

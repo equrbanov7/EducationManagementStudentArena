@@ -1,12 +1,31 @@
 {% load i18n %}
-{% comment %}Sahib 2026-12-03: bitmiş ümumi sorğunun struktur filtrləri (fakültə / ixtisas / kurs / respondent) —
-tam səhifə GET forması (`sv_*` parametrləri; bölmə / sorğu / tab gizli sahədə qalır).
-Snapshot-dan əvvəlki köhnə cavablar yalnız ümumi nəticədə sayılır — qeyd aşağıdadır.
+{% comment %}Sahib 2026-12-03: bitmiş ümumi sorğunun struktur filtrləri — tam səhifə GET forması (`sv_*` parametrləri;
+bölmə / sorğu / tab gizli sahədə qalır). Snapshot-dan əvvəlki köhnə cavablar yalnız ümumi nəticədə sayılır.
+Sahib 2026-12-07: panel yenidən qurulub — «Kimlərin cavabı» (fakültə / ixtisas / kurs / tədris bölməsi / qrup /
+respondent) və «Nəticəni necə bölək» (Bölgü) ayrı bloklardadır, seçilmiş filtrlər nişan kimi görünür, «Sıfırla» var.
 ``bd`` = ``survey_breakdown.breakdown_context``.{% endcomment %}
-<section class="svb-card svb-bd" aria-labelledby="svb-bd-title" data-svb-breakdown>
-    <h3 id="svb-bd-title" class="svb-card__title">{% trans "Filtrlər və bölgü" context "surveys.breakdown" %}</h3>
+<section class="svb-card svb-bd svb-bdf" aria-labelledby="svb-bd-title" data-svb-breakdown>
+    <header class="svb-bdf__head">
+        <div class="svb-bdf__titles">
+            <h3 id="svb-bd-title" class="svb-card__title"><i class="fas fa-sliders" aria-hidden="true"></i> {% trans "Filtrlər və bölgü" context "surveys.breakdown" %}</h3>
+            <p class="svc-note">{% trans "Nəticəni kimlərin cavabına görə süzmək və hər sualın altında nəyə görə bölmək istədiyinizi seçin." context "surveys.breakdown" %}</p>
+        </div>
+        {% if bd.chips %}
+        <a class="svc-btn svc-btn--ghost svb-bdf__reset" data-force-navigation="true" data-svb-reset
+           href="{{ bd.base_url }}?section={{ bd.section }}{% if bd.section == 'surveys-builder' %}&amp;survey={{ bp.survey.pk }}&amp;tab=results{% elif bd.section == 'surveys-inbox' %}&amp;sv_result={{ bp.survey.pk }}{% else %}&amp;er_survey={{ bp.survey.pk }}{% endif %}">
+            <i class="fas fa-rotate-left" aria-hidden="true"></i> {% trans "Filtrləri sıfırla" context "surveys.breakdown" %}
+        </a>
+        {% endif %}
+    </header>
+
+    {% if bd.chips %}
+    <ul class="svb-bdf__chips" aria-label="{% trans 'Seçilmiş filtrlər' context 'surveys.breakdown' %}" data-svb-chips>
+        {% for chip in bd.chips %}<li class="svb-bdf__chip"><span>{{ chip.label }}:</span> <strong>{{ chip.value }}</strong></li>{% endfor %}
+    </ul>
+    {% endif %}
+
     {# Tam səhifə GET forması (hər iki bölmədə): fraqment naviqasiyası yox — «Sorğu qurucusu» AJAX-safe deyil (CI 2026-12-03). #}
-    <form class="svb-bd__form" method="get" action="{{ bd.base_url }}" data-force-navigation="true">
+    <form class="svb-bd__form svb-bdf__form" method="get" action="{{ bd.base_url }}" data-force-navigation="true">
         <input type="hidden" name="section" value="{{ bd.section }}">
         {% if bd.section == "surveys-builder" %}
         <input type="hidden" name="survey" value="{{ bp.survey.pk }}">
@@ -16,26 +35,52 @@ Snapshot-dan əvvəlki köhnə cavablar yalnız ümumi nəticədə sayılır —
         {% else %}
         <input type="hidden" name="er_survey" value="{{ bp.survey.pk }}">
         {% endif %}
-        <div class="svb-bd__fields">
-            {% for field in bd.fields %}
-            <div class="svb-bd__field">
-                <label for="svb-bd-{{ field.name }}">{{ field.label }}</label>
-                <div class="bootstrap-single-select bootstrap-single-select--ems">
-                    <select class="bootstrap-single-select__native" id="svb-bd-{{ field.name }}" name="{{ field.name }}" data-bootstrap-select{% if field.searchable %} data-live-search="true"{% endif %}>
-                        {% for option in field.options %}<option value="{{ option.value }}"{% if option.value|stringformat:"s" == field.value|stringformat:"s" %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
-                    </select>
+
+        <fieldset class="svb-bdf__block">
+            <legend class="svb-bdf__legend"><span class="svb-bdf__step">1</span> {% trans "Kimlərin cavabı" context "surveys.breakdown" %}</legend>
+            <div class="svb-bd__fields svb-bdf__grid">
+                {% for field in bd.fields %}
+                <div class="svb-bd__field svb-bdf__field{% if field.value %} is-set{% endif %}">
+                    <label for="svb-bd-{{ field.name }}">{{ field.label }}</label>
+                    <div class="bootstrap-single-select bootstrap-single-select--ems">
+                        <select class="bootstrap-single-select__native" id="svb-bd-{{ field.name }}" name="{{ field.name }}" data-bootstrap-select{% if field.searchable %} data-live-search="true"{% endif %}>
+                            {% for option in field.options %}<option value="{{ option.value }}"{% if option.value|stringformat:"s" == field.value|stringformat:"s" %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
+                        </select>
+                    </div>
                 </div>
+                {% endfor %}
             </div>
-            {% endfor %}
+        </fieldset>
+
+        {% with field=bd.by_field %}
+        {% if field %}
+        <fieldset class="svb-bdf__block svb-bdf__block--by">
+            <legend class="svb-bdf__legend"><span class="svb-bdf__step">2</span> {% trans "Nəticəni necə bölək" context "surveys.breakdown" %}</legend>
+            <div class="svb-bdf__by">
+                <div class="svb-bd__field svb-bdf__field">
+                    <label for="svb-bd-{{ field.name }}">{{ field.label }}</label>
+                    <div class="bootstrap-single-select bootstrap-single-select--ems">
+                        <select class="bootstrap-single-select__native" id="svb-bd-{{ field.name }}" name="{{ field.name }}" data-bootstrap-select>
+                            {% for option in field.options %}<option value="{{ option.value }}"{% if option.value == field.value %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <p class="svc-note svb-bdf__hint">{% blocktrans trimmed with by=bd.by_title context "surveys.breakdown" %}Hər sualın altında «{{ by }}» üzrə cədvəl açılır: faiz və (RİM rəhbərinə) dəqiq say. Anonimlik həddindən az cavablı xana gizlədilir.{% endblocktrans %}</p>
+            </div>
+        </fieldset>
+        {% endif %}
+        {% endwith %}
+
+        <div class="svb-bdf__actions">
+            <button type="submit" class="svc-btn svc-btn--primary"><i class="fas fa-filter" aria-hidden="true"></i> {% trans "Tətbiq et" context "ui.filters" %}</button>
         </div>
-        <button type="submit" class="svc-btn">{% trans "Tətbiq et" context "ui.filters" %}</button>
     </form>
-    <p class="svc-note svb-bd__note">{% trans "Hər sualın altında nəticə seçilmiş «Bölgü» üzrə (standart — ixtisas və kurs) bölünür. Anonimlik həddindən (k) az cavablı xana «<k» kimi gizlidir." context "surveys.breakdown" %}</p>
+
     {% if bd.unassigned %}
     <p class="svc-note svb-bd__note svb-bd__note--old" data-svb-unassigned>
         <i class="fas fa-circle-info" aria-hidden="true"></i>
-        {% blocktrans trimmed with n=bd.unassigned_label context "surveys.breakdown" %}{{ n }} cavab bölgüsüz (köhnə cavablar){% endblocktrans %} —
-        {% trans "ixtisas və kurs məlumatı yığılmağa başlamazdan əvvəl verilib: ümumi nəticədə sayılır, filtr seçiləndə nəzərə alınmır, bölgüdə «Bölgüsüz» sətrindədir." context "surveys.breakdown" %}
+        <span>{% blocktrans trimmed with n=bd.unassigned_label context "surveys.breakdown" %}{{ n }} cavab bölgüsüz (köhnə cavablar){% endblocktrans %} —
+        {% trans "ixtisas və kurs məlumatı yığılmağa başlamazdan əvvəl verilib: ümumi nəticədə sayılır, filtr seçiləndə nəzərə alınmır, bölgüdə «Bölgüsüz» sətrindədir." context "surveys.breakdown" %}</span>
     </p>
     {% endif %}
 </section>

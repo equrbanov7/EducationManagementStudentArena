@@ -33,14 +33,14 @@ başa düşülür: «Kim nə cavab verib — yalnız sizə görünür». Açar: 
                     <tr>
                         <th scope="col">{% trans "Respondent" context "surveys.builder" %}</th>
                         <th scope="col">{% trans "Qrup / ixtisas" context "surveys.builder" %}</th>
-                        {% for question in rv.questions %}<th scope="col" title="{{ question.display_text }}">{{ forloop.counter }}. {{ question.display_text|truncatechars:60 }}</th>{% endfor %}
+                        {% for question in rv.questions %}<th scope="col" title="{{ question.display_text }}"><span class="svb-owner__q">{{ forloop.counter }}. {{ question.display_text }}</span></th>{% endfor %}
                     </tr>
                 </thead>
                 <tbody>
                     {% for row in rv.rows %}
                     <tr>
                         <th scope="row">{% if row.known %}{{ row.name }}<br><span class="svc-note">{{ row.username }}</span>{% else %}<span class="svc-note">{% trans "Naməlum" context "surveys.builder" %}</span>{% endif %}{% if row.pending %} <span class="svc-chip svc-chip--muted">{% trans "buferdə" context "surveys.builder" %}</span>{% endif %}</th>
-                        <td>{{ row.place.group|default:"—" }}{% if row.place.program %}<br><span class="svc-note">{{ row.place.program }}{% if row.place.course %} · {{ row.place.course }}{% endif %}</span>{% endif %}</td>
+                        <td class="svb-owner__place">{{ row.place.group|default:"—" }}{% if row.place.program %}<br><span class="svc-note">{{ row.place.program }}{% if row.place.course %} · {{ row.place.course }}{% endif %}</span>{% endif %}</td>
                         {% for value in row.answers %}<td>{{ value|default:"—" }}</td>{% endfor %}
                     </tr>
                     {% endfor %}

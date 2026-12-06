@@ -125,17 +125,84 @@
     overflow: auto;
 }
 
+/* Sahib 2026-12-07: «Cavablar və sahibləri» sığmırdı — <details> kartı flex olanda məzmun yuvası
+   (::details-content) tək flex elementi kimi daralır. Kart blok, cədvəl kartın içində sürüşür,
+   respondent sütunu solda sabit, sual sütunları oxunaqlı enlikdə və mətn sətirə bükülür. */
+.svb-owner {
+    display: block;
+}
+
+.svb-owner > * + *,
+.svb-owner > .svb-bd__details + .svb-bd__details {
+    margin-top: var(--ems-sp-3, 8px);
+}
+
+.svb-owner .svb-bd__details {
+    width: 100%;
+    max-width: 100%;
+}
+
+.svb-owner__table {
+    width: max-content;
+    min-width: 100%;
+}
+
 .svb-owner__table th,
 .svb-owner__table td {
-    min-width: 140px;
+    min-width: 150px;
+    max-width: 320px;
     vertical-align: top;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .svb-owner__table thead th {
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: 2;
+    min-width: 180px;
     background: var(--ems-neutral-50, #f8fafc);
+    box-shadow: inset 0 -1px 0 var(--ems-border);
+}
+
+.svb-owner__q {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+
+.svb-owner__table tbody th[scope="row"],
+.svb-owner__table thead th:first-child {
+    position: sticky;
+    left: 0;
+    min-width: 200px;
+    max-width: 240px;
+    background: var(--ems-bg, #fff);
+    box-shadow: inset -1px 0 0 var(--ems-border);
+}
+
+.svb-owner__table thead th:first-child {
+    z-index: 3;
+    background: var(--ems-neutral-50, #f8fafc);
+}
+
+.svb-owner__table tbody th[scope="row"] {
+    z-index: 1;
+}
+
+.svb-owner__table tbody tr:nth-child(even) > * {
+    background: var(--ems-neutral-50, #f8fafc);
+}
+
+.svb-owner__table tbody td {
+    font-size: var(--ems-fs-sm, 12px);
+    line-height: 1.45;
+}
+
+.svb-owner__table .svb-owner__place {
+    min-width: 170px;
 }
 
 .svb-owner__hint {

@@ -43,6 +43,7 @@ PARAMS = {
     "program_id": "sv_program",
     "course_year": "sv_year",
     "group_id": "sv_group",
+    "language": "sv_lang",
     "kind": "sv_kind",
 }
 #: Sahib 2026-12-03: «hər cür statistikanı seçmək» — bölgü ölçüsü seçilir (``?sv_by=``); boş — ixtisas + kurs.
@@ -63,6 +64,7 @@ class SurveyFilters:
     program_id: uuid.UUID | None = None
     course_year: int | None = None
     group_id: uuid.UUID | None = None
+    language: str = ""
     kind: str = ""
     by: tuple = DIMENSIONS
 
@@ -70,12 +72,18 @@ class SurveyFilters:
     def active(self) -> bool:
         return any(getattr(self, field) for field in PARAMS)
 
-    def lookup(self, prefix="") -> dict:
-        """ORM süzgəci — ``prefix="submission__"`` cavab sətirləri üçün."""
+    def lookup(self, prefix="", survey=None) -> dict:
+        """ORM süzgəci — ``prefix="submission__"`` cavab sətirləri üçün.
+
+        Tədris bölməsi (sahib 2026-12-07) cavabda saxlanmır — qrupun dilindən gəlir: cavablardakı həmin
+        bölmənin qrupları ilə süzülür (``survey`` lazımdır; yoxdursa bölmə süzgəci heç nə qaytarmır)."""
         result = {}
         for field in ("faculty_id", "program_id", "course_year", "group_id"):
             if getattr(self, field) is not None:
                 result[f"{prefix}{field}"] = getattr(self, field)
+        if self.language:
+            languages = _group_languages(survey, ("language",)) if survey is not None else {}
+            result[f"{prefix}group_id__in"] = [pk for pk, code in languages.items() if code == self.language]
         if self.kind:
             result[f"{prefix}respondent_kind"] = self.kind
         return result
@@ -98,19 +106,21 @@ def _uuid(raw):
 
 
 def parse_filters(params) -> SurveyFilters:
-    """``?sv_faculty&sv_program&sv_year&sv_kind`` — yanlış dəyər səssizcə atılır."""
+    """``?sv_faculty&sv_program&sv_year&sv_group&sv_lang&sv_kind&sv_by`` — yanlış dəyər səssizcə atılır."""
     params = params or {}
     try:
         year = int(params.get(PARAMS["course_year"]) or 0)
     except (TypeError, ValueError):
         year = 0
     kind = params.get(PARAMS["kind"]) or ""
+    language = params.get(PARAMS["language"]) or ""
     by = params.get(BY_PARAM) or ""
     return SurveyFilters(
         faculty_id=_uuid(params.get(PARAMS["faculty_id"])),
         program_id=_uuid(params.get(PARAMS["program_id"])),
         course_year=year if 1 <= year <= 10 else None,
         group_id=_uuid(params.get(PARAMS["group_id"])),
+        language=language if language in LANGUAGES else "",
         kind=kind if kind in RespondentKind.values else "",
         by=(by,) if by in ALL_DIMENSIONS else DIMENSIONS,
     )
@@ -187,27 +197,29 @@ def _select(name, label, value, options, *, searchable=False) -> dict:
 
 
 def filter_fields(survey, filters) -> list:
-    """Filtr paneli: yalnız cavablarda olan fakültə / ixtisas / kurs / növ dəyərləri (4 sorğu)."""
+    """Filtr paneli: yalnız cavablarda olan fakültə / ixtisas / kurs / qrup / bölmə / növ dəyərləri (5 sorğu).
+
+    Sonuncu sahə «Bölgü» seçimidir (``"role": "by"``) — panel onu ayrıca blokda göstərir."""
     org = survey.organization_id
     faculties = unit_labels(org, [str(pk) for pk in _present(survey, "faculty_id")])
     programs = program_labels(org, _present(survey, "program_id"))
     groups = unit_labels(org, [str(pk) for pk in _present(survey, "group_id")])
+    languages = set(_group_languages(survey, ("language",)).values())
     years = sorted(_present(survey, "course_year"))
     kinds = set(_present(survey, "respondent_kind")) - {""}
     kind_labels = dict(RespondentKind.choices)
     value = filters.params()
+
+    def by_name(items):
+        return [{"value": pk, "label": name} for pk, name in sorted(items.items(), key=lambda item: item[1])]
+
     return [
-        _select(
-            PARAMS["faculty_id"],
-            pgettext(CTX, "Fakültə"),
-            value.get(PARAMS["faculty_id"], ""),
-            [{"value": pk, "label": name} for pk, name in sorted(faculties.items(), key=lambda item: item[1])],
-        ),
+        _select(PARAMS["faculty_id"], pgettext(CTX, "Fakültə"), value.get(PARAMS["faculty_id"], ""), by_name(faculties)),
         _select(
             PARAMS["program_id"],
             pgettext(CTX, "İxtisas"),
             value.get(PARAMS["program_id"], ""),
-            [{"value": pk, "label": name} for pk, name in sorted(programs.items(), key=lambda item: item[1])],
+            by_name(programs),
             searchable=len(programs) > 8,
         ),
         _select(
@@ -217,10 +229,16 @@ def filter_fields(survey, filters) -> list:
             [{"value": str(year), "label": year_label(year)} for year in years],
         ),
         _select(
+            PARAMS["language"],
+            pgettext(CTX, "Tədris bölməsi"),
+            value.get(PARAMS["language"], ""),
+            [{"value": code, "label": language_label(code)} for code in LANGUAGES if code in languages],
+        ),
+        _select(
             PARAMS["group_id"],
             pgettext(CTX, "Qrup"),
             value.get(PARAMS["group_id"], ""),
-            [{"value": pk, "label": name} for pk, name in sorted(groups.items(), key=lambda item: item[1])],
+            by_name(groups),
             searchable=len(groups) > 8,
         ),
         _select(
@@ -230,18 +248,24 @@ def filter_fields(survey, filters) -> list:
             [{"value": kind, "label": str(kind_labels[kind])} for kind in RespondentKind.values if kind in kinds],
         ),
         {
-            **_select(
-                BY_PARAM,
-                pgettext(CTX, "Bölgü"),
-                value.get(BY_PARAM, ""),
-                [{"value": dim, "label": dimension_head(dim)} for dim in ALL_DIMENSIONS],
-            ),
+            **_select(BY_PARAM, pgettext(CTX, "Bölgü"), value.get(BY_PARAM, ""), []),
+            "role": "by",
             "options": [
                 {"value": "", "label": pgettext(CTX, "İxtisas + kurs")},
                 *[{"value": dim, "label": dimension_head(dim)} for dim in ALL_DIMENSIONS],
             ],
         },
     ]
+
+
+def _chips(fields) -> list:
+    """Seçilmiş filtrlər — paneldə «Seçilib:» nişanları (``Bölgü`` daxil deyil)."""
+    chips = []
+    for field in fields:
+        if field["value"]:
+            label = next((opt["label"] for opt in field["options"] if opt["value"] == field["value"]), field["value"])
+            chips.append({"label": field["label"], "value": label})
+    return chips
 
 
 # ── Sual × qrup bölgüsü ─────────────────────────────────────────────────────
@@ -315,7 +339,9 @@ def _collect(survey, filters, questions, dimensions=DIMENSIONS):
     from .answers import decode_matrix
 
     answers = SurveySubmissionAnswer.objects.filter(
-        submission__survey=survey, question_id__in=[q.pk for q in questions], **filters.lookup("submission__")
+        submission__survey=survey,
+        question_id__in=[q.pk for q in questions],
+        **filters.lookup("submission__", survey),
     )
     fields = ("question_id", "submission__respondent_kind", *_SNAP)
     width = len(fields)
@@ -462,17 +488,24 @@ def attach_breakdowns(survey, results, filters, *, exact=False) -> bool:
     return True
 
 
-def breakdown_context(survey, results, filters, *, section, base_url) -> dict:
-    """Şablon konteksti: filtr paneli, «bölgüsüz» qeydi, kartlara bölgü cədvəlləri."""
+def breakdown_context(survey, results, filters, *, section, base_url, exact=False) -> dict:
+    """Şablon konteksti: filtr paneli (filtrlər + «Bölgü» ayrıca), seçilmiş nişanlar, «bölgüsüz» qeydi,
+    kartlara bölgü cədvəlləri. ``exact`` — RİM rəhbəri: bölgüdə dəqiq say (k-gizlətmə qalır)."""
     old = unassigned_count(survey)
-    attach_breakdowns(survey, results, filters)
+    attach_breakdowns(survey, results, filters, exact=exact)
+    fields = filter_fields(survey, filters)
+    filters_only = [field for field in fields if field.get("role") != "by"]
+    by_field = next((field for field in fields if field.get("role") == "by"), None)
     return {
         "by": tuple(filters.by),
-        "fields": filter_fields(survey, filters),
+        "by_title": dimension_head(filters.by[0]) if len(filters.by) == 1 else pgettext(CTX, "İxtisas + kurs"),
+        "fields": filters_only,
+        "by_field": by_field,
+        "chips": _chips(filters_only),
         "active": filters.active,
         "section": section,
         "base_url": base_url,
         "unassigned": old,
-        "unassigned_label": count_bucket(old) if survey.anonymous else old,
+        "unassigned_label": old if exact or not survey.anonymous else count_bucket(old),
         "filter_hidden": bool(filters.active and results.get("suppressed")),
     }
