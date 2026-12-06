@@ -20,32 +20,95 @@
   border-left: 3px solid var(--ems-warning-400, #f59e0b);
 }
 
+/* ── Dialoq (sahib 2026-12-06): «Plan sətri əlavə et» üslubu — bölmələr `workload_row_modal.css`-in `wl-rowform__*`
+   siniflərindəndir; burada yalnız intensivə məxsus hissələr (fənnin adi saatı, saat cədvəlinin passiv sütunu). ── */
 .wli__intro {
-  margin: 0 0 12px;
+  margin: 0;
   color: var(--ems-neutral-600, #4b5563);
-  font-size: 0.86rem;
-}
-
-.wli .wl-form__field.wli__wide {
-  grid-column: 1 / -1;
+  font-size: 0.84rem;
+  line-height: 1.45;
 }
 
 .wli .wl-form__field > span {
   display: block;
-  margin-bottom: 4px;
+}
+
+.wli__norm {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ems-neutral-500, #64748b);
+  background: var(--ems-neutral-50, #f7f9fc);
+  border: 1px dashed var(--ems-neutral-200, #e2e8f0);
+}
+
+.wli__norm.is-found {
+  color: var(--ems-primary-700, #1b4fa0);
+  background: var(--ems-primary-50, #eef4ff);
+  border: 1px solid var(--ems-primary-100, #d5e3fb);
+}
+
+.wli__norm.is-missing {
+  color: var(--ems-warning-700, #b45309);
+  background: var(--ems-warning-50, #fffbeb);
+  border: 1px solid var(--ems-warning-200, #fde68a);
 }
 
 .wli__release {
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  margin: 12px 0 4px;
-  font-size: 0.84rem;
+  margin: 10px 0 0;
+  font-size: 0.82rem;
   color: var(--ems-neutral-700, #374151);
 }
 
 .wli__release input {
   margin-top: 3px;
+}
+
+.wli-hours thead th:first-child {
+  width: 22%;
+}
+
+.wli-hours tfoot th,
+.wli-hours tfoot td {
+  padding: 6px;
+  font-weight: 700;
+  color: var(--ems-neutral-900, #1b2733);
+  border-block-start: 1px solid var(--ems-neutral-200, #e2e8f0);
+  font-variant-numeric: tabular-nums;
+}
+
+.wli-hours__passive {
+  display: block;
+  min-height: 36px;
+  padding: 8px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ems-warning-700, #b45309);
+  background: var(--ems-warning-50, #fffbeb);
+  border: 1px solid var(--ems-warning-200, #fde68a);
+}
+
+.wli-hours tr.is-over input[data-wli-plan] {
+  border-color: var(--ems-danger-400, #f87171);
+  background: var(--ems-danger-50, #fef2f2);
+}
+
+.wli__summary {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ems-neutral-600, #4b5563);
+}
+
+.wli__summary.is-over {
+  color: var(--ems-danger-700, #b91c1c);
+  font-weight: 600;
 }
 
 .wli__students {
@@ -54,6 +117,10 @@
   padding: 0;
   display: grid;
   gap: 6px;
+}
+
+.wli__students:empty {
+  display: none;
 }
 
 .wli__student {

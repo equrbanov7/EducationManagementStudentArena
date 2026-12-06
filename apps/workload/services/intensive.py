@@ -17,6 +17,12 @@ Sənəd statusu DƏYİŞMİR və dekanlıq zəncirindən keçmir: intensiv kurs 
 bölgü redaktoru intensiv sətrə yazmır (``ensure_not_intensive``); dəyişiklik = «Ləğv et» (dərs yoxdursa) +
 yenidən yarat.
 
+FƏNNİN RƏSMİ SAATI (sahib 2026-12-06): dialoq fənnin adi saatını da göndərir (``official_lecture_hours`` /
+``official_seminar_hours``, bir qrup üçün; təklif — :mod:`.intensive_norm`). Sətrin ``official_*_hours``-una yazılır;
+müəllim intensivin öz saatını jurnalda tam yazandan sonra fərq (rəsmi − intensiv) jurnalda «Passiv» dərslərlə
+avtomatik dolur (``registrar.passive_autofill`` + :mod:`.passive_targets`). Sahələr gövdədə YOXDURSA (köhnə çağırış)
+— 0 qalır, doldurma olmur.
+
 İCAZƏ: kafedranın bölgü açarı (``workload.distribute`` — kafedra müdiri öz kafedrası, RİM hamısı) və ya
 Tədris şöbəsinin ``workload.load_import`` açarı («Dərs yükü faylı» ilə eyni qayda).
 """
@@ -83,6 +89,25 @@ def _int(value) -> int:
         raise WorkloadDenied("workload.invalid_number", "Saat rəqəm olmalıdır.")
 
 
+def _official(lecture: int, seminar: int, official_lecture, official_seminar) -> tuple[int, int]:
+    """Fənnin rəsmi saatı (bir qrup üçün). Verilməyibsə ``(0, 0)``; verilibsə məcburi və intensivdən az olmamalıdır."""
+    if official_lecture is None and official_seminar is None:
+        return 0, 0
+    official = {"lecture": _int(official_lecture), "seminar": _int(official_seminar)}
+    if not any(official.values()):
+        raise WorkloadDenied(
+            "workload.official_hours_required",
+            "Fənnin adi (rəsmi) saatını yazın — intensivdən qalan saat «Passiv» kimi bununla doldurulur.",
+        )
+    for kind, plan, label in (("lecture", lecture, "Mühazirə"), ("seminar", seminar, "Seminar")):
+        if plan > official[kind]:
+            raise WorkloadDenied(
+                "workload.official_below_plan",
+                f"{label}: intensivin saatı ({plan}) fənnin rəsmi saatından ({official[kind]}) çox ola bilməz.",
+            )
+    return official["lecture"], official["seminar"]
+
+
 def _resolve(organization, *, subject_id, teacher_id, student_ids):
     Subject = django_apps.get_model("registrar", "Subject")
     from django.contrib.auth import get_user_model
@@ -144,6 +169,8 @@ def create_intensive(
     note,
     release_source=False,
     request=None,
+    official_lecture_hours=None,
+    official_seminar_hours=None,
 ) -> dict:
     chair = resolve_chair(organization, chair_id)
     if not can_create(actor, chair.pk):
@@ -151,6 +178,7 @@ def create_intensive(
     lecture, seminar = _int(lecture_hours), _int(seminar_hours)
     if not 0 < lecture + seminar <= MAX_HOURS:
         raise WorkloadDenied("workload.intensive_hours", f"Mühazirə + seminar saatı 1–{MAX_HOURS} arasında olmalıdır.")
+    official_lecture, official_seminar = _official(lecture, seminar, official_lecture_hours, official_seminar_hours)
     period = current_period(organization)
     if period is None:
         raise WorkloadDenied("workload.intensive_period_closed", "Cari aktiv semestr yoxdur.")
@@ -202,6 +230,8 @@ def create_intensive(
         seminar_plan=seminar,
         seminar_total=seminar,
         total_hours=lecture + seminar,
+        official_lecture_hours=official_lecture,
+        official_seminar_hours=official_seminar,
         credits_value=min(int(getattr(subject, "ects", 0) or 0), 60),
         review_status=RowReviewStatus.REVIEWED,
         note=f"İntensiv kurs ({offering.starts_on:%d.%m.%Y}–{offering.ends_on:%d.%m.%Y}): {offering.format_note}",
@@ -229,6 +259,8 @@ def create_intensive(
             "teacher": str(teacher.pk),
             "lecture": lecture,
             "seminar": seminar,
+            "official_lecture": official_lecture,
+            "official_seminar": official_seminar,
             "students": len(students),
             "released": opened["released"],
             "carried_lessons": opened.get("carried_lessons", 0),
