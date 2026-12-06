@@ -16,9 +16,14 @@ HESAB (növ üzrə, bir tələbə üçün — lab / seminar alt qrupları ``lab_
   (rəsmi saat azalıb və s.) silinir.
 * ``plan = 0`` olan növ (müəllimin o növdə yükü yoxdur — patok tərəfdaşı və s.) TOXUNULMUR.
 
+İNTENSİV KURS (sahib 2026-12-06): qrupsuz intensiv jurnal da doldurulur — hədəf intensiv sətrindəndir (``plan`` =
+intensivin saatı, ``official`` = fənnin adi saatı). Fərqlər: laboratoriya dərsi seminar saatına sayılır (intensiv sətir
+qaydası); intensivdə saatı 0 olan növ də (məs. yalnız seminar keçilib) fənnin adi saatına qədər passiv dolur; tarixlər semestrin əvvəlindən intensivin SON (sayılan) DƏRS GÜNÜNƏ qədərdir; məşğulluq qrupun yox, kursun
+TƏLƏBƏLƏRİNİN (qeydiyyatları + öz qrupları) və müəllimin cədvəlindən oxunur (:class:`.passive_autofill_calendar.BusyMap`).
+
 TƏHLÜKƏSİZLİK
 * Yalnız ``auto_passive`` dərslər yaradılır / silinir; müəllimin dərslərinə, qeydlərinə (i/e, q/b, bal) toxunulmur
-  (passiv dərsdə xana yoxdur). Kilidli jurnal, intensiv kurs, dil səviyyə kohortu — keçilir.
+  (passiv dərsdə xana yoxdur). Kilidli jurnal, dil səviyyə kohortu — keçilir.
 * İdempotent: təkrar çağırış eyni vəziyyətdə heç nə etmir. ``dry_run`` — yalnız plan (``passive_autofill`` əmri).
 * Hər real dəyişiklik auditə yazılır (``registrar.passive_autofill``) və jurnalın «Dəyişiklik tarixçəsi»nə düşür.
 
@@ -105,9 +110,7 @@ def _skip_reason(offering) -> str:
 
     if not offering.is_active:
         return "inactive"
-    if offering.is_intensive:
-        return "intensive"
-    if not offering.group_id:
+    if not offering.group_id and not offering.is_intensive:
         return "no_group"
     if not available(offering):
         return "language_cohort"
@@ -133,12 +136,21 @@ def plan_offering(offering, *, today=None) -> dict:
             "kind", "hours", "date", "lab_group", "seminar_group", "is_passive", "auto_passive"
         )
     )
-    counted = _hours_by_kind([lesson for lesson in lessons if not lesson.is_passive])
+    held = [lesson for lesson in lessons if not lesson.is_passive]
+    counted = _hours_by_kind(held)
     manual = _student_hours([lesson for lesson in lessons if lesson.is_passive and not lesson.auto_passive])
+    until = None
+    if offering.is_intensive:
+        counted["seminar"] += counted.pop("lab")  # intensiv sətirdə lab sütunu yoxdur — seminar saatına sayılır
+        counted["lab"] = 0
+        until = max((lesson.date for lesson in held), default=None)  # semestrin əvvəlindən son dərs gününə qədər
     autos = [lesson for lesson in lessons if lesson.auto_passive]
     auto = _passive_hours(autos)
-    active = {kind: data for kind, data in targets.items() if int(data.get("plan") or 0) > 0}
-    reached = bool(active) and all(counted[kind] >= int(data["plan"]) for kind, data in active.items())
+    # İntensivdə ``plan = 0`` növ də doldurulur (yalnız seminar keçilən intensiv — fənnin mühazirəsi tam passiv olur);
+    # adi jurnalda belə növ patok tərəfdaşınındır və toxunulmur. «Çatıb» yoxlaması yalnız saatı olan növlər üzrədir.
+    active = {k: d for k, d in targets.items() if int(d.get("plan") or 0) > 0 or offering.is_intensive}
+    planned = {k: d for k, d in active.items() if int(d.get("plan") or 0) > 0}
+    reached = bool(planned) and all(counted[kind] >= int(data["plan"]) for kind, data in planned.items())
     busy = None
     days = []
     for kind, data in active.items():
@@ -170,7 +182,7 @@ def plan_offering(offering, *, today=None) -> dict:
 
                 teacher_ids = {d.get("teacher_id") for d in active.values()} | {offering.instructor_id}
                 busy = BusyMap(offering, teacher_ids, auto_days=[x.date for x in autos])
-                days = working_days(offering, work_calendar(offering.organization_id), today=today)
+                days = working_days(offering, work_calendar(offering.organization_id), today=today, until=until)
             count = (missing + PAIR_HOURS - 1) // PAIR_HOURS
             slots = pick_slots(busy, days, count)
             left = missing

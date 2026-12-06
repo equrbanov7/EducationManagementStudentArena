@@ -129032,3 +129032,103 @@ msgstr ""
 "Официальные часы предмета в «Учебной нагрузке» отличаются: %(hours)s. "
 "Утверждённый силлабус не меняется — при открытии новой версии недельный план "
 "будет построен по этим часам."
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "Fənnin adi saatı: %%(total)s saat · %%(lecture)s mühazirə · %%(seminar)s seminar"
+msgstr "Обычные часы предмета: %%(total)s ч · %%(lecture)s лекция · %%(seminar)s семинар"
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "(%%(lab)s saat laboratoriya seminara daxildir)"
+msgstr "(%%(lab)s ч лабораторных включены в семинар)"
+
+msgctxt "accounts.workload_intensive"
+msgid "Bu fənnin adi saatı sistemdə tapılmadı — 3-cü bölmədə əl ilə yazın."
+msgstr "Обычные часы предмета не найдены — укажите их вручную в разделе 3."
+
+msgctxt "accounts.workload_intensive"
+msgid "Fənnin saatı yüklənir…"
+msgstr "Загрузка часов предмета…"
+
+msgctxt "accounts.workload_intensive"
+msgid "Fənn seçiləndə onun adi (rəsmi) saatı burada görünəcək."
+msgstr "После выбора предмета здесь появятся его обычные (официальные) часы."
+
+msgctxt "accounts.workload_intensive"
+msgid "Müəllim və tələbələr"
+msgstr "Преподаватель и студенты"
+
+msgctxt "accounts.workload_intensive"
+msgid "Saatlar"
+msgstr "Часы"
+
+msgctxt "accounts.workload_intensive"
+msgid "Fənnin adi saatı — bir qrup üçün tədris planındakı saat (fənn seçiləndə dolur, lazım olsa dəyişin). İntensivdə — müəllimin bu kursda keçəcəyi və yükünə düşən saat."
+msgstr "Обычные часы предмета — часы учебного плана для одной группы (заполняются при выборе предмета, при необходимости измените). В интенсиве — часы, которые преподаватель проведёт в этом курсе и которые войдут в его нагрузку."
+
+msgctxt "accounts.workload_intensive"
+msgid "Növ"
+msgstr "Вид"
+
+msgctxt "accounts.workload_intensive"
+msgid "Fənnin adi saatı"
+msgstr "Обычные часы предмета"
+
+msgctxt "accounts.workload_intensive"
+msgid "İntensivdə"
+msgstr "В интенсиве"
+
+msgctxt "accounts.workload_intensive"
+msgid "Passiv (avtomatik)"
+msgstr "Пассив (автоматически)"
+
+msgctxt "accounts.workload_intensive"
+msgid "Mühazirə"
+msgstr "Лекция"
+
+msgctxt "accounts.workload_intensive"
+msgid "Seminar"
+msgstr "Семинар"
+
+msgctxt "accounts.workload_intensive"
+msgid "Mühazirə — fənnin adi saatı"
+msgstr "Лекция — обычные часы предмета"
+
+msgctxt "accounts.workload_intensive"
+msgid "Mühazirə — intensivdə"
+msgstr "Лекция — в интенсиве"
+
+msgctxt "accounts.workload_intensive"
+msgid "Seminar — fənnin adi saatı"
+msgstr "Семинар — обычные часы предмета"
+
+msgctxt "accounts.workload_intensive"
+msgid "Seminar — intensivdə"
+msgstr "Семинар — в интенсиве"
+
+msgctxt "accounts.workload_intensive"
+msgid "Cəmi"
+msgstr "Итого"
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "Müəllim intensivin %%(teacher)s saatını jurnalda yazıb bitirəndən sonra qalan %%(passive)s saat «Passiv» kimi avtomatik doldurulur — semestrin əvvəlindən son dərs gününə qədər, bayrama düşməyən və müəllimin, tələbənin cədvəli ilə toqquşmayan günlərə."
+msgstr "После того как преподаватель запишет в журнал %%(teacher)s ч интенсива, оставшиеся %%(passive)s ч автоматически заполняются как «Пассив» — с начала семестра до последнего дня занятий, в дни без праздников и без пересечений с расписанием преподавателя и студента."
+
+msgctxt "accounts.workload_intensive"
+msgid "Passiv saat qalmır — intensivin saatı fənnin adi saatına bərabərdir."
+msgstr "Пассивных часов не остаётся — часы интенсива равны обычным часам предмета."
+
+msgctxt "accounts.workload_intensive"
+msgid "Fənnin adi saatını yazın — qalan (passiv) saat bununla hesablanır."
+msgstr "Укажите обычные часы предмета — по ним рассчитываются оставшиеся (пассивные) часы."
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "%%(kind)s: intensivin saatı fənnin adi saatından çoxdur."
+msgstr "%%(kind)s: часы интенсива превышают обычные часы предмета."
+
+msgctxt "accounts.workload_intensive"
+msgid "Tarix və səbəb"
+msgstr "Даты и причина"

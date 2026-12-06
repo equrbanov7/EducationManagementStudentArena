@@ -12,7 +12,11 @@ olmalı idi. :func:`change_intensive_hours` BİR tranzaksiyada:
 5. istəyə bağlı ``credits`` (sahib 2026-12-02, MR-001071): sətrin ``credits``/``credits_value``-u və açılışın
    ``credits_override``-ı (fərdi tədris planına görə; tələbənin krediti bundan oxunur). Verilməyibsə dəyişmir.
 
-Qeydiyyatlara və dərslərə toxunulmur.
+6. istəyə bağlı fənnin RƏSMİ saatı (sahib 2026-12-06, ``official_lecture_hours`` / ``official_seminar_hours``):
+   intensivin saatından az ola bilməz; verilməyibsə dəyişmir. Saxlanandan sonra (commit) jurnalın «Passiv»
+   avto-doldurması yenidən hesablanır (``registrar.passive_autofill``).
+
+Qeydiyyatlara və müəllimin dərslərinə toxunulmur.
 """
 
 from __future__ import annotations
@@ -25,7 +29,7 @@ from core.http_ids import parse_uuid
 
 from ..constants import Activity, RowKind
 from ..models import TeacherAssignment, TeachingTaskRow
-from .intensive import MAX_HOURS, _int, _registrar, can_create
+from .intensive import MAX_HOURS, _int, _official, _registrar, can_create
 from .scoping import WorkloadDenied
 
 MIN_REASON_LENGTH = 10
@@ -93,7 +97,17 @@ def _credits(raw):
 
 @transaction.atomic
 def change_intensive_hours(
-    *, organization, actor, row_id, lecture_hours, seminar_hours, reason, request=None, credits=None
+    *,
+    organization,
+    actor,
+    row_id,
+    lecture_hours,
+    seminar_hours,
+    reason,
+    request=None,
+    credits=None,
+    official_lecture_hours=None,
+    official_seminar_hours=None,
 ) -> dict:
     row = _locked_row(organization, row_id)
     if not can_create(actor, row.task.chair_id):
@@ -113,7 +127,16 @@ def change_intensive_hours(
         raise WorkloadDenied("workload.intensive_hours", f"Mühazirə + seminar saatı 1–{MAX_HOURS} arasında olmalıdır.")
     held = _check_held(offering, lecture, seminar)
     new_credits = _credits(credits)
+    given = official_lecture_hours is not None or official_seminar_hours is not None
+    if given:
+        official = _official(lecture, seminar, official_lecture_hours, official_seminar_hours)
+    else:
+        official = (row.official_lecture_hours, row.official_seminar_hours)
+        if any(official):  # rəsmi saat əvvəl yazılıb — yeni intensiv saatı ondan çox ola bilməz
+            official = _official(lecture, seminar, *official)
     old = {
+        "official_lecture": row.official_lecture_hours,
+        "official_seminar": row.official_seminar_hours,
         "lecture": row.lecture_total,
         "seminar": row.seminar_total,
         "lesson_hours": offering.lesson_hours,
@@ -126,8 +149,18 @@ def change_intensive_hours(
     row.lecture_plan = row.lecture_total = lecture
     row.seminar_plan = row.seminar_total = seminar
     row.total_hours = lecture + seminar
+    row.official_lecture_hours, row.official_seminar_hours = official
     row.save(
-        update_fields=["lecture_plan", "lecture_total", "seminar_plan", "seminar_total", "total_hours", "updated_at"]
+        update_fields=[
+            "lecture_plan",
+            "lecture_total",
+            "seminar_plan",
+            "seminar_total",
+            "total_hours",
+            "official_lecture_hours",
+            "official_seminar_hours",
+            "updated_at",
+        ]
     )
     _sync_assignments(
         row,
@@ -157,6 +190,8 @@ def change_intensive_hours(
             "lesson_hours": lecture + seminar,
             "held": held,
             "credits": row.credits_value,
+            "official_lecture": official[0],
+            "official_seminar": official[1],
             "reason_text": reason,
         },
         reason="workload.intensive_hours_changed",
@@ -165,6 +200,7 @@ def change_intensive_hours(
         resource_id=str(row.pk),
         resource_repr=f"{row.subject_label} · İntensiv",
     )
+    _registrar().schedule_passive_autofill([offering.pk], trigger="intensive_hours")
     return {
         "row_id": str(row.pk),
         "lecture": lecture,
@@ -172,6 +208,8 @@ def change_intensive_hours(
         "total": lecture + seminar,
         "held": held,
         "credits": row.credits_value,
+        "official_lecture": official[0],
+        "official_seminar": official[1],
     }
 
 

@@ -2,9 +2,15 @@
 {% comment %}
 «İntensiv kurs» dialoqu (sahib 2026-10-25) — «Yük bölgüsü» bölməsinin İÇİNDƏ (AJAX swap-da itməsin).
 
+Sahib 2026-12-06: «Plan sətri əlavə et» modalının üslubu — nömrəli bölmələr (`wl-rowform__*`, `workload_row_modal.css`)
+və yığcam saat cədvəli: 1 Fənn (fənnin ADİ saatı görünür) · 2 Müəllim və tələbələr · 3 Saatlar (fənnin adi saatı ×
+intensivdə × passiv) · 4 Tarix və səbəb. Müəllim intensivin öz saatını jurnalda yazıb bitirəndə qalan saat «Passiv»
+kimi avtomatik dolur (`workload.services.passive_targets` → `registrar.passive_autofill`).
+
 Bir addımda: tapşırıq sətri (row_kind=intensive) + müəllim bölgüsü + qrupsuz jurnal (tarix aralığı, saat) +
 seçilmiş tələbələrin qeydiyyatı. Seçicilər server-backed `EMSSearchableSelect`-dir (native select yox);
-məntiq `workload_intensive.js`-dədir, URL-lər data-atributlardadır (xarici JS template engine-dən keçmir).
+məntiq `workload_intensive.js`-dədir, URL-lər və mətnlər data-atributlardadır (xarici JS template engine-dən keçmir).
+Sahə adları (API müqaviləsi: `lecture_hours`, `seminar_hours`, `official_*_hours`, `starts_on`, …) DƏYİŞMİR.
 {% endcomment %}
 <div class="modal fade wl-modal wli" id="wlIntensiveModal" tabindex="-1" aria-hidden="true" aria-labelledby="wlIntensiveTitle"
      data-wli-modal
@@ -21,51 +27,107 @@ məntiq `workload_intensive.js`-dədir, URL-lər data-atributlardadır (xarici J
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Bağla' context 'accounts.workload' %}"></button>
       </div>
       <div class="modal-body">
-        <p class="wli__intro">{% trans "Az saatlı, 1–2 tələbə üçün qısa kurs. Saat müəllimin yükünə «İntensiv» kimi düşür, jurnal açılır və tələbələr yazılır. Müəllim dərsləri tarix aralığında istədiyi günlərə yazır (bir gündə bir neçə dərs də olar); cədvəl tələb olunmur." context "accounts.workload_intensive" %}</p>
-        <form class="wl-form" data-wli-form novalidate>
-          <div class="wl-form__grid">
-            <div class="wl-form__field wli__wide">
-              <span>{% trans "Fənn" context "accounts.workload_intensive" %}</span>
+        <form class="wl-form wl-rowform" data-wli-form novalidate>
+          <p class="wli__intro">{% trans "Az saatlı, 1–2 tələbə üçün qısa kurs. Saat müəllimin yükünə «İntensiv» kimi düşür, jurnal açılır və tələbələr yazılır. Müəllim dərsləri tarix aralığında istədiyi günlərə yazır (bir gündə bir neçə dərs də olar); cədvəl tələb olunmur." context "accounts.workload_intensive" %}</p>
+
+          <section class="wl-rowform__section" aria-labelledby="wli-s1">
+            <h6 class="wl-rowform__title" id="wli-s1"><span class="wl-rowform__num" aria-hidden="true">1</span>{% trans "Fənn" context "accounts.workload_intensive" %}</h6>
+            <div class="wl-form__field">
               {% trans "Fənn adı və ya kodu…" context "accounts.workload_intensive" as wli_subject_ph %}
               {% include "accounts/profile/sections/_searchable_picker.html" with prefix="wli" hook="wli-subject" placeholder=wli_subject_ph %}
             </div>
-            <div class="wl-form__field wli__wide">
-              <span>{% trans "Müəllim" context "accounts.workload_intensive" %}</span>
-              {% trans "Müəllimin adı…" context "accounts.workload_intensive" as wli_teacher_ph %}
-              {% include "accounts/profile/sections/_searchable_picker.html" with prefix="wli" hook="wli-teacher" placeholder=wli_teacher_ph %}
+            <p class="wli__norm" data-wli-norm aria-live="polite"
+               data-template="{% trans 'Fənnin adi saatı: %(total)s saat · %(lecture)s mühazirə · %(seminar)s seminar' context 'accounts.workload_intensive' %}"
+               data-lab="{% trans '(%(lab)s saat laboratoriya seminara daxildir)' context 'accounts.workload_intensive' %}"
+               data-missing="{% trans 'Bu fənnin adi saatı sistemdə tapılmadı — 3-cü bölmədə əl ilə yazın.' context 'accounts.workload_intensive' %}"
+               data-loading="{% trans 'Fənnin saatı yüklənir…' context 'accounts.workload_intensive' %}"
+               data-empty="{% trans 'Fənn seçiləndə onun adi (rəsmi) saatı burada görünəcək.' context 'accounts.workload_intensive' %}">{% trans "Fənn seçiləndə onun adi (rəsmi) saatı burada görünəcək." context "accounts.workload_intensive" %}</p>
+          </section>
+
+          <section class="wl-rowform__section" aria-labelledby="wli-s2">
+            <h6 class="wl-rowform__title" id="wli-s2"><span class="wl-rowform__num" aria-hidden="true">2</span>{% trans "Müəllim və tələbələr" context "accounts.workload_intensive" %}</h6>
+            <div class="wl-rowform__grid">
+              <div class="wl-form__field wl-rowform__full">
+                <span>{% trans "Müəllim" context "accounts.workload_intensive" %}</span>
+                {% trans "Müəllimin adı…" context "accounts.workload_intensive" as wli_teacher_ph %}
+                {% include "accounts/profile/sections/_searchable_picker.html" with prefix="wli" hook="wli-teacher" placeholder=wli_teacher_ph %}
+              </div>
+              <div class="wl-form__field wl-rowform__full">
+                <span>{% trans "Tələbələr" context "accounts.workload_intensive" %}</span>
+                {% trans "Ad, soyad və ya qrup…" context "accounts.workload_intensive" as wli_students_ph %}
+                {% include "accounts/profile/sections/_searchable_picker.html" with prefix="wli" hook="wli-students" placeholder=wli_students_ph %}
+              </div>
             </div>
-            <div class="wl-form__field wli__wide">
-              <span>{% trans "Tələbələr" context "accounts.workload_intensive" %}</span>
-              {% trans "Ad, soyad və ya qrup…" context "accounts.workload_intensive" as wli_students_ph %}
-              {% include "accounts/profile/sections/_searchable_picker.html" with prefix="wli" hook="wli-students" placeholder=wli_students_ph %}
+            <ul class="wli__students" data-wli-students aria-live="polite"></ul>
+            <label class="wli__release">
+              <input type="checkbox" name="release_source" value="1">
+              <span>{% trans "Tələbə bu fənni bu semestr adi jurnalda keçirsə — oradan intensivə köçür (ikiqat qiymət olmasın; köhnə bal mənbədə saxlanılır, qayıb saatı köçür)" context "accounts.workload_intensive" %}</span>
+            </label>
+          </section>
+
+          <section class="wl-rowform__section" aria-labelledby="wli-s3">
+            <h6 class="wl-rowform__title" id="wli-s3"><span class="wl-rowform__num" aria-hidden="true">3</span>{% trans "Saatlar" context "accounts.workload_intensive" %}</h6>
+            <p class="wl-rowform__hint" id="wli-hours-hint">{% trans "Fənnin adi saatı — bir qrup üçün tədris planındakı saat (fənn seçiləndə dolur, lazım olsa dəyişin). İntensivdə — müəllimin bu kursda keçəcəyi və yükünə düşən saat." context "accounts.workload_intensive" %}</p>
+            <table class="wl-hours wli-hours" aria-describedby="wli-hours-hint">
+              <thead>
+                <tr>
+                  <th scope="col">{% trans "Növ" context "accounts.workload_intensive" %}</th>
+                  <th scope="col">{% trans "Fənnin adi saatı" context "accounts.workload_intensive" %}</th>
+                  <th scope="col">{% trans "İntensivdə" context "accounts.workload_intensive" %}</th>
+                  <th scope="col">{% trans "Passiv (avtomatik)" context "accounts.workload_intensive" %}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-wli-kind="lecture">
+                  <th scope="row">{% trans "Mühazirə" context "accounts.workload_intensive" %}</th>
+                  <td><input type="number" name="official_lecture_hours" min="0" max="999" step="1" value="0" inputmode="numeric" data-wli-official aria-label="{% trans 'Mühazirə — fənnin adi saatı' context 'accounts.workload_intensive' %}"></td>
+                  <td><input type="number" name="lecture_hours" min="0" max="120" step="1" value="0" inputmode="numeric" data-wli-plan aria-label="{% trans 'Mühazirə — intensivdə' context 'accounts.workload_intensive' %}"></td>
+                  <td><output class="wli-hours__passive" data-wli-passive>0</output></td>
+                </tr>
+                <tr data-wli-kind="seminar">
+                  <th scope="row">{% trans "Seminar" context "accounts.workload_intensive" %}</th>
+                  <td><input type="number" name="official_seminar_hours" min="0" max="999" step="1" value="0" inputmode="numeric" data-wli-official aria-label="{% trans 'Seminar — fənnin adi saatı' context 'accounts.workload_intensive' %}"></td>
+                  <td><input type="number" name="seminar_hours" min="0" max="120" step="1" value="10" inputmode="numeric" data-wli-plan aria-label="{% trans 'Seminar — intensivdə' context 'accounts.workload_intensive' %}"></td>
+                  <td><output class="wli-hours__passive" data-wli-passive>0</output></td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr class="wli-hours__total">
+                  <th scope="row">{% trans "Cəmi" context "accounts.workload_intensive" %}</th>
+                  <td><output data-wli-sum="official">0</output></td>
+                  <td><output data-wli-sum="plan">0</output></td>
+                  <td><output data-wli-sum="passive">0</output></td>
+                </tr>
+              </tfoot>
+            </table>
+            <p class="wli__summary" data-wli-summary aria-live="polite"
+               data-template="{% trans 'Müəllim intensivin %(teacher)s saatını jurnalda yazıb bitirəndən sonra qalan %(passive)s saat «Passiv» kimi avtomatik doldurulur — semestrin əvvəlindən son dərs gününə qədər, bayrama düşməyən və müəllimin, tələbənin cədvəli ilə toqquşmayan günlərə.' context 'accounts.workload_intensive' %}"
+               data-none="{% trans 'Passiv saat qalmır — intensivin saatı fənnin adi saatına bərabərdir.' context 'accounts.workload_intensive' %}"
+               data-empty="{% trans 'Fənnin adi saatını yazın — qalan (passiv) saat bununla hesablanır.' context 'accounts.workload_intensive' %}"
+               data-over="{% trans '%(kind)s: intensivin saatı fənnin adi saatından çoxdur.' context 'accounts.workload_intensive' %}"
+               data-lecture="{% trans 'Mühazirə' context 'accounts.workload_intensive' %}"
+               data-seminar="{% trans 'Seminar' context 'accounts.workload_intensive' %}"></p>
+          </section>
+
+          <section class="wl-rowform__section" aria-labelledby="wli-s4">
+            <h6 class="wl-rowform__title" id="wli-s4"><span class="wl-rowform__num" aria-hidden="true">4</span>{% trans "Tarix və səbəb" context "accounts.workload_intensive" %}</h6>
+            <div class="wl-rowform__grid">
+              <label class="wl-form__field">
+                <span>{% trans "Başlama tarixi" context "accounts.workload_intensive" %}</span>
+                <input type="date" name="starts_on" required>
+              </label>
+              <label class="wl-form__field">
+                <span>{% trans "Bitmə tarixi" context "accounts.workload_intensive" %}</span>
+                <input type="date" name="ends_on" required>
+              </label>
+              <label class="wl-form__field wl-rowform__full">
+                <span>{% trans "Səbəb" context "accounts.workload_intensive" %}</span>
+                <input type="text" name="note" maxlength="255" required
+                       placeholder="{% trans 'məs. yenidən tədris, akademik fərq' context 'accounts.workload_intensive' %}">
+              </label>
             </div>
-            <label class="wl-form__field">
-              <span>{% trans "Mühazirə saatı" context "accounts.workload_intensive" %}</span>
-              <input type="number" name="lecture_hours" min="0" max="120" step="1" value="0" inputmode="numeric">
-            </label>
-            <label class="wl-form__field">
-              <span>{% trans "Seminar saatı" context "accounts.workload_intensive" %}</span>
-              <input type="number" name="seminar_hours" min="0" max="120" step="1" value="10" inputmode="numeric">
-            </label>
-            <label class="wl-form__field">
-              <span>{% trans "Başlama tarixi" context "accounts.workload_intensive" %}</span>
-              <input type="date" name="starts_on" required>
-            </label>
-            <label class="wl-form__field">
-              <span>{% trans "Bitmə tarixi" context "accounts.workload_intensive" %}</span>
-              <input type="date" name="ends_on" required>
-            </label>
-            <label class="wl-form__field wli__wide">
-              <span>{% trans "Səbəb" context "accounts.workload_intensive" %}</span>
-              <input type="text" name="note" maxlength="255" required
-                     placeholder="{% trans 'məs. yenidən tədris, akademik fərq' context 'accounts.workload_intensive' %}">
-            </label>
-          </div>
-          <label class="wli__release">
-            <input type="checkbox" name="release_source" value="1">
-            <span>{% trans "Tələbə bu fənni bu semestr adi jurnalda keçirsə — oradan intensivə köçür (ikiqat qiymət olmasın; köhnə bal mənbədə saxlanılır, qayıb saatı köçür)" context "accounts.workload_intensive" %}</span>
-          </label>
-          <ul class="wli__students" data-wli-students aria-live="polite"></ul>
+          </section>
+
           <p class="wli__error" role="alert" data-wli-error hidden></p>
         </form>
       </div>
