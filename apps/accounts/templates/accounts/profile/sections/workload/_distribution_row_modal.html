@@ -122,21 +122,21 @@
 
             <section class="wl-rowform__section" aria-labelledby="wl-row-s4">
               <h6 class="wl-rowform__title" id="wl-row-s4"><span class="wl-rowform__num" aria-hidden="true">4</span>{% trans "Müəllimin jurnal saatı" context "accounts.workload" %}</h6>
-              <p class="wl-rowform__hint" id="wl-row-hours-hint">{% trans "Müəllimin jurnalda yazacağı və yükünə düşən saat. Plan — bir axın və ya bir qrup üçün saat. Cəmi = plan × say, avtomatik hesablanır; lazım olsa əl ilə dəyişin." context "accounts.workload" %}</p>
+              <p class="wl-rowform__hint" id="wl-row-hours-hint">{% trans "Müəllimin jurnalda yazacağı və yükünə düşən saat. Plan — bir patok və ya bir qrup üçün saat. Cəmi = plan × say, avtomatik hesablanır; lazım olsa əl ilə dəyişin." context "accounts.workload" %}</p>
               <table class="wl-hours" aria-describedby="wl-row-hours-hint"
                      data-mismatch="{% trans 'Plan × say = %(hours)s s — cəmi əl ilə dəyişdirilib' context 'accounts.workload' %}">
                 <thead>
                   <tr>
                     <th scope="col">{% trans "Növ" context "accounts.workload" %}</th>
-                    <th scope="col">{% trans "Axın / qrup sayı" context "accounts.workload" %}</th>
-                    <th scope="col">{% trans "Plan (bir axın / qrup üçün)" context "accounts.workload" %}</th>
+                    <th scope="col">{% trans "Patok / qrup sayı" context "accounts.workload" %}</th>
+                    <th scope="col">{% trans "Plan (bir patok / qrup üçün)" context "accounts.workload" %}</th>
                     <th scope="col">{% trans "Cəmi" context "accounts.workload" %}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr data-wl-hours-row="lecture">
-                    <th scope="row">{% trans "Mühazirə" context "accounts.workload" %}<small class="wl-hours__sub">{% trans "axın — birlikdə dinləyən qruplar" context "accounts.workload" %}</small></th>
-                    <td><input type="number" name="union_count" min="0" value="1" inputmode="numeric" data-wl-count="lecture" aria-label="{% trans 'Mühazirə axınlarının sayı' context 'accounts.workload' %}"></td>
+                    <th scope="row">{% trans "Mühazirə" context "accounts.workload" %}<small class="wl-hours__sub">{% trans "patok — birlikdə dinləyən qruplar" context "accounts.workload" %}</small></th>
+                    <td><input type="number" name="union_count" min="0" value="1" inputmode="numeric" data-wl-count="lecture" aria-label="{% trans 'Mühazirə patoklarının sayı' context 'accounts.workload' %}"></td>
                     <td><input type="number" name="lecture_plan" min="0" value="0" inputmode="numeric" data-wl-plan="lecture" aria-label="{% trans 'Mühazirə (plan)' context 'accounts.workload' %}"></td>
                     <td><input type="number" name="lecture_total" min="0" value="0" inputmode="numeric" data-wl-total="lecture" aria-label="{% trans 'Mühazirə (cəmi)' context 'accounts.workload' %}"></td>
                   </tr>

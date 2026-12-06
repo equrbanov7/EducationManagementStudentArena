@@ -184,7 +184,7 @@
         if (!W.active(row, "lecture") && !row.partner) return "";
         var html = '<div class="wl-wiz-act wl-wiz-act--lecture"><div class="wl-wiz-act__head"><span class="wl-wiz-act__title">' + esc(gettext("Mühazirə")) + "</span></div>";
         if (row.partner) {
-            html += '<p class="wl-wiz-act__info">' + esc(fmt(gettext("Axında keçir: aparıcı «%(groups)s», mühazirəçi — %(teacher)s. Dəyişmək üçün kartda «Axınları dəyiş»."), {
+            html += '<p class="wl-wiz-act__info">' + esc(fmt(gettext("Patokda keçir: aparıcı «%(groups)s», mühazirəçi — %(teacher)s. Dəyişmək üçün kartda «Patok qrupu yarat»."), {
                 groups: row.partner.lead_groups || "—", teacher: row.partner.teacher_name || gettext("Vakant"),
             })) + "</p>";
         } else if (row.lecture_editable) {

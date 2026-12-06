@@ -99,12 +99,12 @@ test("axın nömrəli sətirdir, birlikdə dinləyən qruplar yazılır, patok k
     }));
     const streams = host.querySelectorAll(".wl-stream");
     assert.equal(streams.length, 2);
-    assert.equal(streams[0].querySelector(".wl-stream__tag").textContent, "Axın 1");
+    assert.equal(streams[0].querySelector(".wl-stream__tag").textContent, "Patok 1");
     assert.deepEqual([...streams[0].querySelectorAll(".wl-pill")].map((n) => n.textContent), ["236 İT", "236 K"]);
     assert.match(streams[0].querySelector(".wl-stream__mode").textContent, /2 qrup birlikdə/);
     assert.match(streams[1].querySelector(".wl-stream__mode").textContent, /tək qrup/);
-    assert.match(host.querySelector(".wl-kind__rule").textContent, /Axın \(patok\)/);
-    assert.match(host.querySelector("[data-wl-streams-open]").textContent, /Axınları dəyiş/);
+    assert.match(host.querySelector(".wl-kind__rule").textContent, /Patok — mühazirəni/);
+    assert.match(host.querySelector("[data-wl-streams-open]").textContent, /Patok qrupu yarat/);
     assert.equal(host.querySelector(".wl-kind--lecture .wl-kind__step").textContent, "1");
 });
 
@@ -475,7 +475,7 @@ test("mühazirəçisiz axın seminar kimi «seçilməyib» qeydi göstərir, ax�
         ] },
     }));
     const lecture = host.querySelector(".wl-kind--lecture");
-    assert.match(lecture.querySelector(".wl-lines__head").textContent, /Axın üzrə saat/);
+    assert.match(lecture.querySelector(".wl-lines__head").textContent, /Patok üzrə saat/);
     assert.match(lecture.querySelector(".wl-line__vacant").textContent, /Mühazirəçi seçilməyib/);
     assert.match(lecture.querySelector("[data-wl-assign-open]").textContent, /Bölünməyib: 45 s/);
 });

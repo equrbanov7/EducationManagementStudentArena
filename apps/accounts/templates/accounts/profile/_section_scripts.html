@@ -109,7 +109,7 @@ xülasə və çekmecə məntiqi qalır. Göndəriş ortaq `teaching_office.js`-d
 <script src="{% static 'accounts/js/profile/workload_distribution_render.js' %}?v=20261206-split"></script>
 {# 2026-11-09: fənn kartı render-i (`EMSWorkloadRender.cards`) — render modulundan SONRA, əsas moduldan ƏVVƏL. #}
 <script src="{% static 'accounts/js/profile/workload_card_explorer.js' %}?v=20261128-rim"></script>
-<script src="{% static 'accounts/js/profile/workload_distribution_cards.js' %}?v=20261206-split"></script>
+<script src="{% static 'accounts/js/profile/workload_distribution_cards.js' %}?v=20261206-patok"></script>
 {# 2026-11-19: yer saxlanması (işlənən kart, açıq sətirlər, sağ panel) + sağ paneldə müəllim axtarışı — əsas moduldan ƏVVƏL. #}
 <script src="{% static 'accounts/js/profile/workload_distribution_anchor.js' %}?v=20261119-clarity"></script>
 {# 2026-10-25: tənbəl yükləmə + müəllimə görə süzgəc — əsas moduldan ƏVVƏL (o, `EMSWorkloadList`-i null-safe oxuyur). #}
@@ -127,12 +127,12 @@ xülasə və çekmecə məntiqi qalır. Göndəriş ortaq `teaching_office.js`-d
 çıxarılması, bölgünün redaktəsi, «Redaktə et» keçidinin sətir fokusu — əsas moduldan SONRA.{% endcomment %}
 <script src="{% static 'accounts/js/profile/workload_distribution_amend.js' %}?v=20261205-dup"></script>
 {# 2026-11-09: axın (patok) və seminar/lab qrup bölgüsü seçiciləri — əsas və düzəliş modullarından SONRA. #}
-<script src="{% static 'accounts/js/profile/workload_distribution_pickers.js' %}?v=20261206-kind"></script>
+<script src="{% static 'accounts/js/profile/workload_distribution_pickers.js' %}?v=20261206-patok"></script>
 {# 2026-11-26: «Bölgü sehrbazı» (kartın «Bölüşdür» düyməsi) — əsas modul + addım 1 + addım 2–3 + addım 4–5 (eyni ad sahəsi). #}
 <script src="{% static 'accounts/js/profile/workload_split_wizard.js' %}?v=20261126-wizard5"></script>
 <script src="{% static 'accounts/js/profile/workload_split_wizard_groups.js' %}?v=20261127-plan"></script>
 <script src="{% static 'accounts/js/profile/workload_split_wizard_sections.js' %}?v=20261127-plan"></script>
-<script src="{% static 'accounts/js/profile/workload_split_wizard_units.js' %}?v=20261206-exact"></script>
+<script src="{% static 'accounts/js/profile/workload_split_wizard_units.js' %}?v=20261206-patok"></script>
 {# 2026-10-25: «İntensiv kurs» dialoqu (sətir + bölgü + jurnal + qeydiyyat bir addımda). #}
 <script src="{% static 'accounts/js/profile/workload_intensive.js' %}?v=20261206-intensive-modal"></script>
 {% endif %}

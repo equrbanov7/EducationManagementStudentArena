@@ -339,14 +339,17 @@
   }
 }
 
-/* Dar ekranda panel siyahının altına düşür (`workload_dialog.css`, ≤992px) — öz sürüşməsi lazım deyil. */
+/* Dar ekranda (≤992px) panel siyahının ÜSTÜNDƏdir (`workload_filter.css`): müəllim siyahısı 260px-də öz içində sürüşür.
+ * Sahib 2026-12-06 («pis görünür, dizayn pozulub»): əvvəl burada `overflow: visible` idi — 260px hündürlüklü siyahının
+ * daşan müəllim zolaqları (`.wl-teacher__bar`, position: relative) aşağıdakı kartların ÜSTÜNƏ çəkilirdi. */
 @media (max-width: 992px) {
   .wl__aside {
     max-height: none;
   }
 
   .wl__aside .wl-teachers {
-    overflow: visible;
+    max-height: 260px;
+    overflow-y: auto;
   }
 }
 

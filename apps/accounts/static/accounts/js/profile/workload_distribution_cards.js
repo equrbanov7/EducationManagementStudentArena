@@ -162,13 +162,13 @@
         if (!stream.orphan) {
             return stream.union_count > 1
                 ? '<span class="wl-badge wl-badge--info" title="' +
-                  esc(gettext("Bu sətrin qrupları mühazirəni bir neçə axında keçir, amma sətir qruplara ayrılmayıb.")) + '">' +
-                  esc(fmt(gettext("%(n)s axın bir sətirdə"), { n: stream.union_count })) + "</span>"
+                  esc(gettext("Bu sətrin qrupları mühazirəni bir neçə patokda keçir, amma sətir qruplara ayrılmayıb.")) + '">' +
+                  esc(fmt(gettext("%(n)s patok bir sətirdə"), { n: stream.union_count })) + "</span>"
                 : "";
         }
         var text = stream.warning === "foreign_lead"
-            ? gettext("Axının mühazirəçisi başqa kartdadır")
-            : gettext("Axına bağlanmayıb — mühazirə heç kimin yükünə düşmür");
+            ? gettext("Patokun mühazirəçisi başqa kartdadır")
+            : gettext("Patoka bağlanmayıb — mühazirə heç kimin yükünə düşmür");
         if (stream.lead_teacher_name) text += " · " + stream.lead_teacher_name;
         return '<span class="wl-badge wl-badge--warn">' + esc(text) + "</span>";
     }
@@ -200,10 +200,10 @@
             assigned += Number(stream.assigned) || 0;
             remaining += Math.max(0, Number(stream.remaining) || 0);
         });
-        var mode = joint ? fmt(gettext("%(n)s axın"), { n: streams.length }) :
+        var mode = joint ? fmt(gettext("%(n)s patok"), { n: streams.length }) :
             streams.length > 1 ? fmt(gettext("%(n)s qrup ayrıca keçir"), { n: streams.length }) : "";
         var summary = (mode ? mode + " · " : "") + balanceLabel(lecture.load_hours, assigned, remaining);
-        var action = joint ? gettext("Axınları dəyiş") : streams.length > 1 ? gettext("Patok qur") : gettext("Mühazirəçi seç");
+        var action = joint ? gettext("Patok qrupu yarat") : streams.length > 1 ? gettext("Patok qur") : gettext("Mühazirəçi seç");
         var button = editable
             ? '<button type="button" class="wl-btn wl-btn--ghost wl-btn--sm" data-wl-streams-open data-card-id="' +
               esc(card.id) + '" title="' +
@@ -217,12 +217,12 @@
             kindHead(1, labels.lecture || gettext("Mühazirə"), esc(summary), button) +
             (many
                 ? '<p class="wl-kind__rule"><i class="fas fa-circle-info" aria-hidden="true"></i> <span>' +
-                  esc(gettext("Axın (patok) — mühazirəni birlikdə dinləyən qruplar. Bir axının saatı müəllimin yükünə 1 dəfə yazılır, jurnal isə hər qrupda açılır.")) +
+                  esc(gettext("Patok — mühazirəni birlikdə dinləyən qruplar. Bir patokun saatı müəllimin yükünə 1 dəfə yazılır, jurnal isə hər qrupda açılır.")) +
                   "</span></p>"
                 : "") +
             '<ul class="wl-lines wl-streams' + (simple ? " wl-lines--simple" : "") + '">' +
-            '<li class="wl-lines__head" aria-hidden="true"><span>' + esc(many ? gettext("Axın") : gettext("Qrup")) +
-            "</span><span>" + esc(many ? gettext("Axın üzrə saat") : gettext("Qrup üzrə saat")) + "</span><span>" +
+            '<li class="wl-lines__head" aria-hidden="true"><span>' + esc(many ? gettext("Patok") : gettext("Qrup")) +
+            "</span><span>" + esc(many ? gettext("Patok üzrə saat") : gettext("Qrup üzrə saat")) + "</span><span>" +
             esc(gettext("Müəllim və ayrılan saat")) + "</span></li>" +
             streams
                 .map(function (stream, index) {
@@ -238,7 +238,7 @@
                         '<li class="wl-line wl-stream' + cls + '" data-row-id="' + esc(stream.lead_row_id) +
                         '" data-lead-row-id="' + esc(stream.lead_row_id) + '" data-group-id="lecture">' +
                         '<span class="wl-line__identity">' +
-                        (many ? '<span class="wl-stream__tag">' + esc(fmt(gettext("Axın %(n)s"), { n: index + 1 })) + "</span>" : "") +
+                        (many ? '<span class="wl-stream__tag">' + esc(fmt(gettext("Patok %(n)s"), { n: index + 1 })) + "</span>" : "") +
                         '<span class="wl-line__group wl-stream__groups">' + pills(stream.groups) + "</span>" +
                         (badges ? '<span class="wl-line__badges">' + badges + "</span>" : "") + "</span>" +
                         '<span class="wl-line__plan">' + esc(hours(stream.hours)) + "</span>" +
@@ -562,7 +562,7 @@
             groupChips(card.groups) +
             ((card.warnings || []).indexOf("patok_unlinked") >= 0
                 ? '<p class="wl-card__warn"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> ' +
-                  esc(gettext("Bu fəndə heç bir axına bağlanmamış mühazirə sətri var — «Axınları dəyiş» ilə qrupları axına salın.")) + "</p>"
+                  esc(gettext("Bu fəndə heç bir patoka bağlanmamış mühazirə sətri var — «Patok qrupu yarat» ilə qrupları patoka salın.")) + "</p>"
                 : "") +
             lecture +
             seminar +
