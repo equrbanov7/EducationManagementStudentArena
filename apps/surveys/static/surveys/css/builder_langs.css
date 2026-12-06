@@ -232,7 +232,7 @@
 }
 
 .svt-pair__none {
-    color: var(--ems-neutral-400);
+    color: var(--ems-neutral-500);
 }
 
 .svt-pair__dst .svt-input {
@@ -323,7 +323,7 @@
 
 .svl-pick__mark {
     margin-left: auto;
-    color: var(--ems-neutral-400);
+    color: var(--ems-neutral-500);
 }
 
 .svl-pick__on,
