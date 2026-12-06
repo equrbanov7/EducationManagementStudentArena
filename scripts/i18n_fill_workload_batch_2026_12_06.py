@@ -26,9 +26,13 @@ CTX = "accounts.workload"
 ENTRIES = {
     "django": {
         CTX: {
-            "Bu pəncərə nə edir?": t("What does this window do?", "Что делает это окно?", "Bu pencere ne yapar?", "Was macht dieses Fenster?"),
+            "Bu pəncərə nə edir?": t(
+                "What does this window do?", "Что делает это окно?", "Bu pencere ne yapar?", "Was macht dieses Fenster?"
+            ),
             "Bölmə": t("Section", "Раздел", "Bölüm", "Abschnitt"),
-            "Daha çox sətir göstər": t("Show more rows", "Показать больше строк", "Daha fazla satır göster", "Weitere Zeilen anzeigen"),
+            "Daha çox sətir göstər": t(
+                "Show more rows", "Показать больше строк", "Daha fazla satır göster", "Weitere Zeilen anzeigen"
+            ),
             "Fənn adı, qrup (məs. 409) və ya müəllim…": t(
                 "Subject, group (e.g. 409) or teacher…",
                 "Предмет, группа (напр. 409) или преподаватель…",
@@ -41,9 +45,24 @@ ENTRIES = {
                 "Ders yanlışlıkla bölümünüzün yük dağılımına düştüyse ve onu başka bölüm veriyorsa, o satırı (ders + gruplar) o bölümün yük dağılımına taşıyın. Saatler ve öğretmen dağılımı satırla birlikte gider; yoklama ve notlar korunur.",
                 "Ist ein Fach versehentlich in der Lehrverteilung Ihres Lehrstuhls gelandet und wird es von einem anderen Lehrstuhl unterrichtet, verschieben Sie diese Zeile (Fach + Gruppen) in dessen Lehrverteilung. Stunden und Lehrkraftzuteilung gehen mit; Journal und Noten bleiben erhalten.",
             ),
-            "Hansı kafedraya köçürülsün?": t("Move to which department?", "В какую кафедру перенести?", "Hangi bölüme taşınsın?", "An welchen Lehrstuhl verschieben?"),
-            "Kafedranın yük sətirləri": t("Department workload rows", "Строки нагрузки кафедры", "Bölümün yük satırları", "Lastzeilen des Lehrstuhls"),
-            "Köçürüləcək sətri tapın": t("Find the row to move", "Найдите строку для переноса", "Taşınacak satırı bulun", "Zu verschiebende Zeile suchen"),
+            "Hansı kafedraya köçürülsün?": t(
+                "Move to which department?",
+                "В какую кафедру перенести?",
+                "Hangi bölüme taşınsın?",
+                "An welchen Lehrstuhl verschieben?",
+            ),
+            "Kafedranın yük sətirləri": t(
+                "Department workload rows",
+                "Строки нагрузки кафедры",
+                "Bölümün yük satırları",
+                "Lastzeilen des Lehrstuhls",
+            ),
+            "Köçürüləcək sətri tapın": t(
+                "Find the row to move",
+                "Найдите строку для переноса",
+                "Taşınacak satırı bulun",
+                "Zu verschiebende Zeile suchen",
+            ),
             "Məs.: fənni Marketinq kafedrası tədris edir": t(
                 "E.g. the subject is taught by the Marketing department",
                 "Напр.: предмет преподаёт кафедра маркетинга",
@@ -110,7 +129,12 @@ ENTRIES = {
                 "Aus der gruppenlosen Zuteilung der Karte übernommen — bitte prüfen",
             ),
             "Seçilmiş sətir:": t("Selected row:", "Выбранная строка:", "Seçilen satır:", "Ausgewählte Zeile:"),
-            "Tədris planı yüklənir…": t("Loading the curriculum…", "Загрузка учебного плана…", "Öğretim planı yükleniyor…", "Lehrplan wird geladen…"),
+            "Tədris planı yüklənir…": t(
+                "Loading the curriculum…",
+                "Загрузка учебного плана…",
+                "Öğretim planı yükleniyor…",
+                "Lehrplan wird geladen…",
+            ),
             "təklif": t("suggested", "предложено", "öneri", "Vorschlag"),
             "«%s» üzrə sətir tapılmadı. Fənnin adını və ya qrup nömrəsini başqa cür yazın.": t(
                 "No rows found for «%s». Try a different subject name or group number.",
