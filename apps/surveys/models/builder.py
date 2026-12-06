@@ -65,6 +65,11 @@ class Survey(UUIDModel, TimeStampedModel):
     #: ``{"units": [uuid], "users": [int]}`` — vahid seçiləndə onun (alt-ağac daxil) əməkdaş/müəllim
     #: üzvləri. Yalnız aqreqat açılır (kimlik, möhür yox). Bax ``services/survey_access.py``.
     results_viewers = models.JSONField(default=dict, blank=True)
+    #: Sahib 2026-12-07: çoxdilli sorğu — az-dan BAŞQA dillər (``SURVEY_EXTRA_LANGUAGES`` alt-çoxluğu, məs.
+    #: ``["en", "ru"]``). Boş — yalnız az. Ad / təsvir tərcüməsi: ``translations`` =
+    #: ``{"en": {"title", "description"}}``; boş sahə az mətnə düşür (``services/survey_i18n.py``).
+    languages = models.JSONField(default=list, blank=True)
+    translations = models.JSONField(default=dict, blank=True)
     opens_on = models.DateField(null=True, blank=True)
     closes_on = models.DateField(null=True, blank=True)
     mandatory = models.BooleanField(default=False)
@@ -135,6 +140,19 @@ class Survey(UUIDModel, TimeStampedModel):
         if self.closes_on and day > self.closes_on:
             return False
         return True
+
+    @property
+    def display_title(self) -> str:
+        """Respondentə: aktiv dil sorğunun dillərindəndirsə tərcümə, əks halda az ad."""
+        from ..services.survey_i18n import survey_text
+
+        return survey_text(self, "title")
+
+    @property
+    def display_description(self) -> str:
+        from ..services.survey_i18n import survey_text
+
+        return survey_text(self, "description")
 
     def effective_status(self, day) -> str:
         if self.status == SurveyStatus.PUBLISHED and not self.is_teacher_evaluation:

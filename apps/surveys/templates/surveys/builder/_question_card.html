@@ -110,6 +110,43 @@ nəzərə almır). Kilidli sualda struktur sahələri `disabled`-dir.{% endcomme
                     <input class="svc-input" type="text" name="anchor_1" maxlength="80" value="{{ row.anchors.1 }}" aria-label="10" placeholder="{% trans 'Ən yüksək' context 'surveys.respond' %}">
                 </div>
             </fieldset>
+            {% if row.langs %}
+            {% comment %}Sahib 2026-12-07: çoxdilli sorğu — hər əlavə dil üçün tab (builder_langs.js). Boş sahə
+            respondentə Azərbaycan dilində göstərilir. Variant / meyar tərcüməsi az siyahının EYNİ sətrinə
+            uyğundur (cavab eyni açara yazılır). Tərcümə struktur deyil — kilidli sorğuda da düzəlir.{% endcomment %}
+            <div class="svb-langs" data-svb-langs>
+                <p class="svb-picker__label" id="svb-ql-{{ row.q.pk }}">{% trans "Tərcümələr" context "surveys.builder" %}</p>
+                <div class="svb-langs__tabs" role="tablist" aria-labelledby="svb-ql-{{ row.q.pk }}">
+                    {% for lang in row.langs %}
+                    <button type="button" class="svb-langs__tab" role="tab" id="svb-qlt-{{ row.q.pk }}-{{ lang.code }}" aria-controls="svb-qlp-{{ row.q.pk }}-{{ lang.code }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"{% if not forloop.first %} tabindex="-1"{% endif %} data-svb-lang-tab="{{ lang.code }}">{{ lang.code|upper }}{% if not lang.filled %} <span class="svb-langs__dot" aria-hidden="true"></span>{% endif %}</button>
+                    {% endfor %}
+                </div>
+                {% for lang in row.langs %}
+                <div class="svb-langs__panel" role="tabpanel" id="svb-qlp-{{ row.q.pk }}-{{ lang.code }}" aria-labelledby="svb-qlt-{{ row.q.pk }}-{{ lang.code }}" data-svb-lang-panel="{{ lang.code }}"{% if not forloop.first %} hidden{% endif %}>
+                    <p class="svc-note">{{ lang.label }} — {% trans "boş sahə Azərbaycan dilindəki mətnlə göstərilir." context "surveys.builder" %}</p>
+                    <div class="svc-field svb-field--wide">
+                        <label for="svb-qt-{{ row.q.pk }}-{{ lang.code }}">{% trans "Sual" context "surveys.builder" %} ({{ lang.code|upper }})</label>
+                        <textarea id="svb-qt-{{ row.q.pk }}-{{ lang.code }}" class="svc-input svb-textarea" name="tr_{{ lang.code }}_text" rows="2" maxlength="1000" placeholder="{{ row.q.text }}" lang="{{ lang.code }}">
+{{ lang.text }}</textarea>
+                    </div>
+                    <div class="svc-field svb-field--wide">
+                        <label for="svb-qh-{{ row.q.pk }}-{{ lang.code }}">{% trans "İzah (istəyə görə)" context "surveys.builder" %} ({{ lang.code|upper }})</label>
+                        <input id="svb-qh-{{ row.q.pk }}-{{ lang.code }}" class="svc-input" type="text" name="tr_{{ lang.code }}_help" maxlength="300" value="{{ lang.help }}" placeholder="{{ row.q.help_text }}" lang="{{ lang.code }}">
+                    </div>
+                    <div class="svb-kindbox" data-svb-kinds="single multi">
+                        <label class="svb-picker__label" for="svb-qc-{{ row.q.pk }}-{{ lang.code }}">{% trans "Variantların tərcüməsi — Azərbaycan dilindəki sıra ilə, hər sətirdə bir" context "surveys.builder" %}</label>
+                        <textarea id="svb-qc-{{ row.q.pk }}-{{ lang.code }}" class="svc-input svb-textarea" name="tr_{{ lang.code }}_choices" rows="4" placeholder="{{ row.choices_text }}" lang="{{ lang.code }}">
+{{ lang.choices_text }}</textarea>
+                    </div>
+                    <div class="svb-kindbox" data-svb-kinds="matrix">
+                        <label class="svb-picker__label" for="svb-qr-{{ row.q.pk }}-{{ lang.code }}">{% trans "Meyarların tərcüməsi — Azərbaycan dilindəki sıra ilə, hər sətirdə bir" context "surveys.builder" %}</label>
+                        <textarea id="svb-qr-{{ row.q.pk }}-{{ lang.code }}" class="svc-input svb-textarea" name="tr_{{ lang.code }}_rows" rows="6" placeholder="{{ row.rows_text }}" lang="{{ lang.code }}">
+{{ lang.rows_text }}</textarea>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
             <div class="svb-actions">
                 <button type="submit" class="svc-btn svc-btn--primary"><i class="fas fa-floppy-disk" aria-hidden="true"></i> {% trans "Yadda saxla" context "surveys.builder" %}</button>
             </div>

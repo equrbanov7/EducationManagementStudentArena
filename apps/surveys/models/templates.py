@@ -60,6 +60,8 @@ class SurveyPage(UUIDModel):
     title = models.CharField(max_length=200, blank=True)
     description = models.TextField(blank=True)
     order = models.PositiveSmallIntegerField(default=0)
+    #: Sahib 2026-12-07: ``{"en": {"title", "description"}}`` — bax ``Survey.languages``.
+    translations = models.JSONField(default=dict, blank=True)
 
     class Meta:
         verbose_name = pgettext_lazy(_CTX, "sorğu bölməsi")
@@ -90,6 +92,10 @@ class SurveyQuestion(UUIDModel):
     options = models.JSONField(default=dict, blank=True)
     #: Kilidli (cavablanmış) sualın mətn düzəlişləri — ``[{"at", "by", "text", "help", "choices"}]``.
     history = models.JSONField(default=list, blank=True)
+    #: Sahib 2026-12-07: çoxdilli sorğu — ``{"en": {"text", "help", "choices": {key: label},
+    #: "rows": {key: label}}}``. Açarlar az seçim/meyar açarlarıdır: cavab dildən asılı olmayaraq EYNİ
+    #: açara yazılır, nəticələr az mətnlə qalır. Boş sahə az mətnə düşür (``services/survey_i18n.py``).
+    translations = models.JSONField(default=dict, blank=True)
 
     class Meta:
         verbose_name = pgettext_lazy(_CTX, "sorğu sualı")

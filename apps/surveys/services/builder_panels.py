@@ -53,6 +53,9 @@ from .survey_access import (
 )
 from .survey_breakdown import breakdown_context, dimension_head, parse_filters
 from .survey_builder import GENERIC_SURVEY_KINDS, default_close_date
+from .survey_i18n import page_rows, question_rows
+from .survey_i18n import settings_rows as language_settings_rows
+from .survey_i18n import survey_languages
 from .survey_identity import daily_participation, owner_panel
 from .survey_participation import participation_breakdown
 from .survey_results import likert_labels, participation, question_results, respondents, visible_results_state
@@ -167,7 +170,7 @@ def _options_text(question) -> str:
     return "\n".join(item.get("label", "") for item in options.get("choices") or [])
 
 
-def _question_row(question, locked) -> dict:
+def _question_row(question, locked, languages=()) -> dict:
     options = question.options if isinstance(question.options, dict) else {}
     labels = options.get("labels") or []
     anchors = options.get("anchors") or []
@@ -187,32 +190,35 @@ def _question_row(question, locked) -> dict:
         "revisions": len(question.history or []),
         "metric": question.code in ("overall", "recommend", "satisfaction", "facilities"),
         "locked": locked,
+        "langs": question_rows(question, languages),
     }
 
 
 def editor_questions_context(request, survey) -> dict:
     locked = is_locked(survey)
+    langs = survey_languages(survey)
     questions = list(survey.template.questions.select_related("page").order_by("order", "code"))
     groups = []
     if survey.is_teacher_evaluation:
         for value, label in Section.choices:
-            rows = [_question_row(q, locked) for q in questions if q.section == value]
+            rows = [_question_row(q, locked, langs) for q in questions if q.section == value]
             groups.append({"key": value, "title": str(label), "rows": rows, "page": None})
     else:
         pages = list(survey.template.pages.order_by("order", "id"))
         for index, page in enumerate(pages):
-            rows = [_question_row(q, locked) for q in questions if q.page_id == page.pk]
+            rows = [_question_row(q, locked, langs) for q in questions if q.page_id == page.pk]
             groups.append(
                 {
                     "key": str(page.pk),
                     "title": page.title,
                     "rows": rows,
                     "page": page,
+                    "langs": page_rows(page, langs),
                     "first": index == 0,
                     "last": index == len(pages) - 1,
                 }
             )
-        orphans = [_question_row(q, locked) for q in questions if q.page_id is None]
+        orphans = [_question_row(q, locked, langs) for q in questions if q.page_id is None]
         if orphans:
             groups.append({"key": "", "title": "", "rows": orphans, "page": None})
     kind_labels = dict(QuestionKind.choices)
@@ -226,6 +232,7 @@ def editor_questions_context(request, survey) -> dict:
         "post_url": reverse("surveys:builder_questions", args=[survey.pk]),
         "next_url": _editor_url(survey, "questions"),
         "teacher": survey.is_teacher_evaluation,
+        "languages": langs,
     }
 
 
@@ -256,6 +263,7 @@ def _settings_context(request, survey) -> dict:
         "identity_owner": is_identity_owner(getattr(request, "user", None), request),
         "today": today,
         "viewers": _viewers_context(request, survey) if not survey.is_teacher_evaluation else None,
+        "languages": language_settings_rows(survey),
     }
 
 

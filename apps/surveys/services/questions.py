@@ -8,6 +8,10 @@ yaxın olmalıdır; köhnə mətn ``SurveyQuestion.history``-yə yazılır (vers
 
 Seçim açarları (``choices[].key``) sabitdir: etiket düzəlişi nəticələri qırmır. Mətn sahəsi
 (``choices_text``) — hər sətir bir seçim; sətir mövqeyi köhnə açarı saxlayır.
+
+Çoxdilli sorğu (sahib 2026-12-07): sualın / bölmənin əlavə dil tərcümələri (``tr_<dil>_*`` sahələri,
+``services/survey_i18n.py``) struktur deyil — kilidli sorğuda da sərbəst düzəlir (typo qaydası yoxdur),
+amma kilidli sualda köhnə tərcümə də versiyaya (``history``) yazılır.
 """
 
 from __future__ import annotations
@@ -39,6 +43,7 @@ from ..constants import (
 )
 from ..models import SurveyPage, SurveyQuestion
 from .survey_builder import BuilderError, audit, has_answers
+from .survey_i18n import PAGE_DESCRIPTION_MAX_LENGTH, clean_meta, clean_question, prune_question
 
 _CTX = "surveys.builder"
 
@@ -256,10 +261,14 @@ def update_question(survey, question, data, *, by_user=None, request=None) -> Su
             group = _group_value(survey, data, question)
         same_family = kind == question.kind or (kind in CHOICE_KINDS and question.kind in CHOICE_KINDS)
         options = build_options(kind, data, question.options if same_family else {}, locked=locked)
+        translations = prune_question(
+            clean_question(data, question.translations, survey.languages, kind, options), options
+        )
         if locked:
             if not (_typo_ok(question.text, text) and _typo_ok(question.help_text, help_text)):
                 raise _typo_error()
-            if (text, help_text, options) != (question.text, question.help_text, question.options):
+            before = (question.text, question.help_text, question.options, question.translations or {})
+            if (text, help_text, options, translations) != before:
                 question.history = [
                     *(question.history or []),
                     {
@@ -268,10 +277,12 @@ def update_question(survey, question, data, *, by_user=None, request=None) -> Su
                         "text": question.text,
                         "help": question.help_text,
                         "options": question.options,
+                        "translations": question.translations or {},
                     },
                 ]
         question.text, question.help_text, question.kind = text, help_text, kind
         question.required, question.in_index, question.options = required, in_index, options
+        question.translations = translations
         question.section, question.page = group["section"], group["page"]
         question.save()
         audit(
@@ -372,7 +383,10 @@ def update_page(survey, page, data, *, by_user=None, request=None) -> SurveyPage
         if is_locked(survey) and not (_typo_ok(page.title, title) and _typo_ok(page.description, description)):
             raise _typo_error()
         page.title, page.description = title, description
-        page.save(update_fields=["title", "description"])
+        page.translations = clean_meta(
+            data, page.translations, survey.languages, description_limit=PAGE_DESCRIPTION_MAX_LENGTH
+        )
+        page.save(update_fields=["title", "description", "translations"])
         audit(survey, by_user=by_user, action="page_edit", request=request)
     return page
 
