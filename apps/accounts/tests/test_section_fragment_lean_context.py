@@ -67,7 +67,7 @@ STUDENT_FRAGMENT_BUDGET = {
     # gələn qeydlər — kart nişanı + detalda tarixli siyahı, bütün fənlər üçün TƏK toplu oxu).
     ("my-journal", ""): 24,
     ("my-journal", "&subject={enrollment}&period={period}"): 41,
-    ("my-subjects", ""): 46,
+    ("my-subjects", ""): 47,  # 2026-12-08: +1 sabit — fəndən azad yekun balı
     ("overall-academic", ""): 24,
     ("my-results", ""): 31,
     ("assigned-exams", ""): 21,
