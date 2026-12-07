@@ -208,3 +208,23 @@ test("bfcache pageshow reloads the journal", () => {
     p.window.dispatchEvent(event);
     assert.equal(reloaded, 1);
 });
+
+test("backdated lesson: live text uses the time the lesson was added (sahib 2026-12-08)", () => {
+    const p = page({ cells: [cell("E1", "present")], now: WRITTEN + 130 * 60 });
+    const f = p.window.document.querySelector("form");
+    f.setAttribute(
+        "data-jd-lock-tpl-backdated",
+        "Bu xana kilidlənib: keçmiş tarixə əlavə olunmuş dərsdə i/e və «—» 2 saat sonra kilidlənir. Siz bu dərsi " +
+            "{when}-{when_sfx} əlavə etmisiniz, {elapsed} keçib. Düzəliş üçün RİM-ə müraciət edin."
+    );
+    p.window.document.querySelectorAll("th")[1].setAttribute("data-jd-open", String(WRITTEN));
+    const wrapper = p.window.document.querySelector(".jd2-semselect");
+    p.window.EMSJournalCellLock.lock(wrapper, "backdated");
+    const lock = p.window.document.querySelector('[data-jd-lock="backdated"]');
+    assert.ok(lock);
+    assert.equal(
+        p.window.EMSJournalCellLock.text(lock),
+        "Bu xana kilidlənib: keçmiş tarixə əlavə olunmuş dərsdə i/e və «—» 2 saat sonra kilidlənir. Siz bu dərsi " +
+            "07.12.2026 10:14-də əlavə etmisiniz, 2 saat keçib. Düzəliş üçün RİM-ə müraciət edin."
+    );
+});

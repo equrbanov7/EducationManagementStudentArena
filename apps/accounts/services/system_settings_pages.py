@@ -42,6 +42,7 @@ GROUP_ICONS = {
     "otp": "send",
     "session": "hourglass",
     "journal": "notebook-text",
+    "journal_backdate": "calendar-clock",
     "ai": "cpu",
     "exam": "clipboard-check",
     "profile": "user-pen",

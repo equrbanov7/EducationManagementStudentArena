@@ -128716,3 +128716,42 @@ msgid "%(n)s gün"
 msgid_plural "%(n)s gün"
 msgstr[0] "%(n)s gün"
 msgstr[1] "%(n)s gün"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "keçmiş tarixə əlavə olunmuş dərsdə i/e və «—» %(w)s sonra kilidlənir"
+msgstr "geçmiş tarihe eklenen derste «katıldı» ve «—» %(w)s sonra kilitlenir"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana kilidlənib: %(reason)s. Siz bu dərsi %(when)s əlavə etmisiniz, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Bu hücre kilitlendi: %(reason)s. Bu dersi %(when)s tarihinde eklediniz, %(elapsed)s geçti. Düzeltme için RİM'e başvurun."
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu dərs keçmiş tarixə əlavə olunub — i/e və boş xanalar dərs əlavə olunandan %(w)s ərzində yazılır və dəyişir, sonra kilidlənir. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Bu ders geçmiş tarihe eklendi — «katıldı» kayıtları ve boş hücreler ders eklendikten sonra %(w)s içinde yazılıp değiştirilebilir, sonra kilitlenir. Düzeltme için RİM'e başvurun."
+
+msgctxt "core.runtime_settings"
+msgid "Jurnal: keçmiş tarixə dərs əlavə etmə"
+msgstr "Yoklama defteri: geçmiş tarihe ders ekleme"
+
+msgctxt "core.runtime_settings"
+msgid "Müəllim neçə gün əvvələ dərs əlavə edə bilər"
+msgstr "Öğretmen kaç gün öncesine ders ekleyebilir"
+
+msgctxt "core.runtime_settings"
+msgid "Adi qayda (defolt 7 gün): müəllim bu gündən ən çox N gün əvvəlki tarixə dərs əlavə edə və həmin dərsin boş xanalarına q/b, i/e, bal yaza bilər; daha köhnə tarixə olmaz. Gələcək tarixə dərs açılmır. 0 — yalnız dərsin öz günü. Aşağıdakı «başlanğıc tarixi» yandırılıbsa və bu həddən köhnədirsə, alt hədd o tarix olur. RİM rəhbərinin rəsmi düzəliş yolu bu həddə tabe deyil."
+msgstr "Normal kural (varsayılan 7 gün): öğretmen bugünden en fazla N gün önceki bir tarihe ders ekleyebilir ve o dersin boş hücrelerine devamsızlık, katıldı veya puan yazabilir; daha eski tarihlere izin verilmez. Gelecek tarihe ders açılmaz. 0 — yalnızca dersin kendi günü. Aşağıdaki «başlangıç tarihi» açıksa ve bu sınırdan eskiyse alt sınır o tarih olur. RİM başkanının resmi düzeltme yolu bu sınıra bağlı değildir."
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda müəllim aşağıdakı başlanğıc tarixindən bu günədək istənilən tarixə dərs əlavə edə və həmin dərslərin boş xanalarına q/b, i/e və bal yaza bilər — yuxarıdakı «N gün» həddindən köhnə olsa da (hansı daha köhnədirsə, o işləyir). Gələcək tarixə dərs açılmır; semestr sərhədi və bağlı jurnal qaydası dəyişmir. Söndürüləndə yalnız yuxarıdakı «N gün» qaydası qalır."
+msgstr "Açıkken öğretmen aşağıdaki başlangıç tarihinden bugüne kadar herhangi bir tarihe ders ekleyebilir ve bu derslerin boş hücrelerine devamsızlık, katıldı veya puan yazabilir — yukarıdaki «N gün» sınırından eski olsa bile (hangisi daha eskiyse o geçerlidir). Gelecek tarihe ders açılmaz; dönem sınırı ve kapalı defter kuralı değişmez. Kapalıyken yalnızca yukarıdaki «N gün» kuralı geçerlidir."
+
+msgctxt "core.runtime_settings"
+msgid "Keçmiş tarixə əlavə olunmuş dərsdə i/e və boş xananın düzəliş müddəti"
+msgstr "Geçmiş tarihe eklenen derste «katıldı» ve boş hücre düzeltme süresi"
+
+msgctxt "core.runtime_settings"
+msgid "Yuxarıdakı qaydalarla müəllim keçmiş tarixə (dərs günündən sonra) dərs əlavə edibsə, həmin dərsdə i/e-ni dəyişə və boş xanalara yaza bilər — dərsi əlavə etdiyi andan bu qədər dəqiqə ərzində (adi dərsdəki 24 saatın yerinə); sonra i/e və boş xanalar da kilidlənir, düzəliş yalnız RİM vasitəsilə. q/b və balın öz müddəti dəyişmir (yazıldıqdan 15 dəqiqə). Defolt 120 dəqiqə = 2 saat. 0 — bu qayda işləmir, adi 24 saat qalır."
+msgstr "Yukarıdaki kurallarla öğretmen geçmiş tarihe (ders gününden sonra) ders eklediyse, o derste «katıldı» kayıtlarını dersi eklediği andan itibaren bu kadar dakika içinde değiştirebilir ve boş hücrelere yazabilir (normal dersteki 24 saat yerine); sonra bunlar da kilitlenir, düzeltme yalnızca RİM aracılığıyla. Devamsızlık ve puanın kendi süresi değişmez (yazıldıktan 15 dakika). Varsayılan 120 dakika = 2 saat. 0 — bu kural çalışmaz, normal 24 saat geçerlidir."

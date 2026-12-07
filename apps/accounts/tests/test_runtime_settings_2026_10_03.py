@@ -158,6 +158,7 @@ class RuntimeSettingsTest(TestCase):
                 "otp",
                 "session",
                 "journal",
+                "journal_backdate",  # «Jurnal: keçmiş tarixə dərs əlavə etmə» (2026-12-08)
                 "ai",
                 "exam",
                 "profile",

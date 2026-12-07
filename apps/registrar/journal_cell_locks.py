@@ -20,6 +20,14 @@ DƏYƏR ANI: ``LessonMark.created_at`` — xananın HAZIRKI dəyərinin yazıld�
 (``gradebook_marks.save_marks``) ``created_at`` sıfırlanır; eyni dəyərin təkrar göndərilməsi saatı uzatmır (yazı yoxdur).
 RİM / data bərpası yazısı saatı sıfırlamır (müəllimə pəncərə açılmasın).
 
+KEÇMİŞ TARİXƏ ƏLAVƏ OLUNMUŞ DƏRS (sahib 2026-12-08: «q/b dəyişmə müddəti, bal dəyişmə müddəti qorunsun … i/e və
+«—» 2 saat ərzində dəyişə bilər, sonra o da bloklanır»): dərs sətri dərs günündən SONRAKI gün yaradılıbsa
+(:func:`is_backdated`) i/e və «—» (boş xanaya yazı da) 24 saat yox, dərsin açılışından
+``journal.backdated_edit_minutes`` (defolt 120 dəq.; 0 — qayda yoxdur, 24 saat qalır) ərzində dəyişir, sonra
+``LOCK_BACKDATED`` (:func:`backdated_deadline`). q/b və bal öz qaydasındadır (15 dəq. / dərs sonu + 15 dəq.). Eyni gün
+(dərsdən sonra da) açılan dərs yuxarıdakı qaydalardadır. DB trigger-i dəyişmir: pəncərə ərzində i/e-nin 24 saatı onsuz
+da açıqdır.
+
 DƏRS SONU: ``Lesson.date`` + ``Lesson.end_time`` (təşkilatın saat qurşağı — ``settings.TIME_ZONE``, Bakı);
 ``end_time`` boşdursa dərs gününün sonu (növbəti gün 00:00). DB trigger-i (registrar 0133) eyni hesabı edir.
 """
@@ -36,6 +44,9 @@ _PLURAL_CTX = "registrar.journal_lock"  # keçən vaxt (cəm formaları; JS kata
 
 LOCK_SCORE = "score"  # bal — dərs bitib (sahib 2026-12-07)
 LOCK_EMPTY = "empty"  # «—» boş xana — dərsdən sonra 24 saat keçib (sahib 2026-12-07)
+LOCK_BACKDATED = (
+    "backdated"  # keçmiş tarixə əlavə olunmuş dərsdə i/e və «—» — açılışdan sonrakı müddət bitib (2026-12-08)
+)
 
 
 def lesson_end(lesson) -> _dt.datetime:
@@ -46,6 +57,19 @@ def lesson_end(lesson) -> _dt.datetime:
     else:
         naive = _dt.datetime.combine(lesson.date + _dt.timedelta(days=1), _dt.time.min)
     return timezone.make_aware(naive, tz)
+
+
+def is_backdated(lesson) -> bool:
+    """Dərs sətri dərs günündən SONRA (Bakı tarixi ilə sonrakı gün) yaradılıb — «keçmiş tarixə əlavə olunmuş dərs»."""
+    created = getattr(lesson, "created_at", None)
+    return created is not None and timezone.localtime(created).date() > lesson.date
+
+
+def backdated_deadline(lesson, *, window):
+    """Keçmiş tarixə əlavə olunmuş dərsdə i/e və «—» xananın son anı: açılış + ``window``; tətbiq olunmursa ``None``."""
+    if lesson is None or not window or not is_backdated(lesson):
+        return None
+    return lesson.created_at + window
 
 
 def score_deadline(mark, lesson, *, window: _dt.timedelta) -> _dt.datetime:
@@ -133,6 +157,10 @@ def elapsed_text(delta: _dt.timedelta) -> str:
 
 
 def _reason(code: str, window_text: str) -> str:
+    if code == LOCK_BACKDATED:
+        return pgettext(_CTX, "keçmiş tarixə əlavə olunmuş dərsdə i/e və «—» %(w)s sonra kilidlənir") % {
+            "w": window_text
+        }
     if code == LOCK_SCORE:
         return pgettext(_CTX, "bal dərs bitdikdən sonra dəyişdirilmir")
     if code == LOCK_EMPTY:
@@ -144,6 +172,15 @@ def _reason(code: str, window_text: str) -> str:
 
 def _sentence(code: str, *, reason: str, when: str, elapsed: str = "", end: str = "", opened: bool = False) -> str:
     values = {"reason": reason, "when": when, "elapsed": elapsed, "end": end}
+    if code == LOCK_BACKDATED:
+        return (
+            pgettext(
+                _CTX,
+                "Bu xana kilidlənib: %(reason)s. Siz bu dərsi %(when)s əlavə etmisiniz, %(elapsed)s keçib. Düzəliş "
+                "üçün RİM-ə müraciət edin.",
+            )
+            % values
+        )
     if code == LOCK_SCORE:
         return (
             pgettext(
@@ -180,7 +217,7 @@ def _sentence(code: str, *, reason: str, when: str, elapsed: str = "", end: str 
 
 
 #: Yazılış anı və saatı olan (müəllim yazısı) kilidlər — qalanları (köçürülmüş, rəsmi düzəliş…) köhnə mətndədir.
-TIMED_CODES = ("time", "presence", LOCK_SCORE, LOCK_EMPTY)
+TIMED_CODES = ("time", "presence", LOCK_SCORE, LOCK_EMPTY, LOCK_BACKDATED)
 
 
 def _windows():
@@ -195,6 +232,8 @@ def _window_text(code: str) -> str:
         return windows.duration_text(windows.mark_edit_window())
     if code == "presence":
         return windows.duration_text(windows.presence_edit_window() or windows.empty_edit_window())
+    if code == LOCK_BACKDATED:
+        return windows.duration_text(windows.backdated_edit_window() or _dt.timedelta(0))
     return windows.duration_text(windows.empty_edit_window())
 
 
@@ -209,6 +248,13 @@ def cell_message(code: str, *, mark=None, lesson=None, now=None) -> str:
     """Kilidli xananın tam mətni (sahibin formatı). Vaxtsız kilid — :func:`journal_edit_windows.lock_message`."""
     windows = _windows()
     now = now or timezone.now()
+    if code == LOCK_BACKDATED:
+        lesson = lesson or (mark.lesson if mark is not None else None)
+        if lesson is None or lesson.created_at is None:
+            return windows.lock_message(code)
+        reason = _reason(code, _window_text(code))
+        created = lesson.created_at
+        return _sentence(code, reason=reason, when=stamp(created), elapsed=elapsed_text(now - created))
     if code == LOCK_EMPTY and lesson is not None:
         anchor, opened = empty_anchor(lesson)
         reason = _reason(code, _window_text(code))
@@ -259,6 +305,7 @@ def grid_cell(mark, lesson, rule, *, markable, corrected, allows_score, window, 
         mark,
         lesson,
         rule,
+        backdated_window=rule.backdated_window,
         window=window,
         presence_window=presence_window,
         entry_open=markable,
@@ -279,7 +326,12 @@ def grid_cell(mark, lesson, rule, *, markable, corrected, allows_score, window, 
         cell["written_ts"] = int(mark.created_at.timestamp())
     if writable:
         deadline, code = windows.lock_deadline(
-            mark, lesson, window=window, presence_window=presence_window, empty_window=rule.empty_window
+            mark,
+            lesson,
+            window=window,
+            presence_window=presence_window,
+            empty_window=rule.empty_window,
+            backdated_window=rule.backdated_window,
         )
         if deadline is not None:
             cell.update(lock_at=_iso(deadline), lock_next=code)
@@ -313,7 +365,7 @@ class Refusals:
 
     @staticmethod
     def entry_code(rule, lesson) -> str:
-        return LOCK_EMPTY if rule.empty_locked(lesson) else "entry"
+        return rule.empty_lock_code(lesson) or "entry"
 
     def add(self, lesson, enrollment, mark, entry, code, *, message="") -> str:
         from apps.registrar import grade_audit
@@ -346,11 +398,13 @@ class Refusals:
 
 
 __all__ = [
+    "LOCK_BACKDATED",
     "LOCK_EMPTY",
     "LOCK_SCORE",
     "Refusals",
     "TIMED_CODES",
     "az_locative",
+    "backdated_deadline",
     "cell_message",
     "elapsed_text",
     "empty_anchor",
@@ -358,6 +412,7 @@ __all__ = [
     "empty_expired",
     "empty_message",
     "grid_cell",
+    "is_backdated",
     "lesson_end",
     "mark_value",
     "message_templates",

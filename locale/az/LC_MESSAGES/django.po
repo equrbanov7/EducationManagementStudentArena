@@ -128807,3 +128807,42 @@ msgid "%(n)s gün"
 msgid_plural "%(n)s gün"
 msgstr[0] "%(n)s gün"
 msgstr[1] "%(n)s gün"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "keçmiş tarixə əlavə olunmuş dərsdə i/e və «—» %(w)s sonra kilidlənir"
+msgstr "keçmiş tarixə əlavə olunmuş dərsdə i/e və «—» %(w)s sonra kilidlənir"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana kilidlənib: %(reason)s. Siz bu dərsi %(when)s əlavə etmisiniz, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Bu xana kilidlənib: %(reason)s. Siz bu dərsi %(when)s əlavə etmisiniz, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu dərs keçmiş tarixə əlavə olunub — i/e və boş xanalar dərs əlavə olunandan %(w)s ərzində yazılır və dəyişir, sonra kilidlənir. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Bu dərs keçmiş tarixə əlavə olunub — i/e və boş xanalar dərs əlavə olunandan %(w)s ərzində yazılır və dəyişir, sonra kilidlənir. Düzəliş üçün RİM-ə müraciət edin."
+
+msgctxt "core.runtime_settings"
+msgid "Jurnal: keçmiş tarixə dərs əlavə etmə"
+msgstr "Jurnal: keçmiş tarixə dərs əlavə etmə"
+
+msgctxt "core.runtime_settings"
+msgid "Müəllim neçə gün əvvələ dərs əlavə edə bilər"
+msgstr "Müəllim neçə gün əvvələ dərs əlavə edə bilər"
+
+msgctxt "core.runtime_settings"
+msgid "Adi qayda (defolt 7 gün): müəllim bu gündən ən çox N gün əvvəlki tarixə dərs əlavə edə və həmin dərsin boş xanalarına q/b, i/e, bal yaza bilər; daha köhnə tarixə olmaz. Gələcək tarixə dərs açılmır. 0 — yalnız dərsin öz günü. Aşağıdakı «başlanğıc tarixi» yandırılıbsa və bu həddən köhnədirsə, alt hədd o tarix olur. RİM rəhbərinin rəsmi düzəliş yolu bu həddə tabe deyil."
+msgstr "Adi qayda (defolt 7 gün): müəllim bu gündən ən çox N gün əvvəlki tarixə dərs əlavə edə və həmin dərsin boş xanalarına q/b, i/e, bal yaza bilər; daha köhnə tarixə olmaz. Gələcək tarixə dərs açılmır. 0 — yalnız dərsin öz günü. Aşağıdakı «başlanğıc tarixi» yandırılıbsa və bu həddən köhnədirsə, alt hədd o tarix olur. RİM rəhbərinin rəsmi düzəliş yolu bu həddə tabe deyil."
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda müəllim aşağıdakı başlanğıc tarixindən bu günədək istənilən tarixə dərs əlavə edə və həmin dərslərin boş xanalarına q/b, i/e və bal yaza bilər — yuxarıdakı «N gün» həddindən köhnə olsa da (hansı daha köhnədirsə, o işləyir). Gələcək tarixə dərs açılmır; semestr sərhədi və bağlı jurnal qaydası dəyişmir. Söndürüləndə yalnız yuxarıdakı «N gün» qaydası qalır."
+msgstr "Yandırılanda müəllim aşağıdakı başlanğıc tarixindən bu günədək istənilən tarixə dərs əlavə edə və həmin dərslərin boş xanalarına q/b, i/e və bal yaza bilər — yuxarıdakı «N gün» həddindən köhnə olsa da (hansı daha köhnədirsə, o işləyir). Gələcək tarixə dərs açılmır; semestr sərhədi və bağlı jurnal qaydası dəyişmir. Söndürüləndə yalnız yuxarıdakı «N gün» qaydası qalır."
+
+msgctxt "core.runtime_settings"
+msgid "Keçmiş tarixə əlavə olunmuş dərsdə i/e və boş xananın düzəliş müddəti"
+msgstr "Keçmiş tarixə əlavə olunmuş dərsdə i/e və boş xananın düzəliş müddəti"
+
+msgctxt "core.runtime_settings"
+msgid "Yuxarıdakı qaydalarla müəllim keçmiş tarixə (dərs günündən sonra) dərs əlavə edibsə, həmin dərsdə i/e-ni dəyişə və boş xanalara yaza bilər — dərsi əlavə etdiyi andan bu qədər dəqiqə ərzində (adi dərsdəki 24 saatın yerinə); sonra i/e və boş xanalar da kilidlənir, düzəliş yalnız RİM vasitəsilə. q/b və balın öz müddəti dəyişmir (yazıldıqdan 15 dəqiqə). Defolt 120 dəqiqə = 2 saat. 0 — bu qayda işləmir, adi 24 saat qalır."
+msgstr "Yuxarıdakı qaydalarla müəllim keçmiş tarixə (dərs günündən sonra) dərs əlavə edibsə, həmin dərsdə i/e-ni dəyişə və boş xanalara yaza bilər — dərsi əlavə etdiyi andan bu qədər dəqiqə ərzində (adi dərsdəki 24 saatın yerinə); sonra i/e və boş xanalar da kilidlənir, düzəliş yalnız RİM vasitəsilə. q/b və balın öz müddəti dəyişmir (yazıldıqdan 15 dəqiqə). Defolt 120 dəqiqə = 2 saat. 0 — bu qayda işləmir, adi 24 saat qalır."

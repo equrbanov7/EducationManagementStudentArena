@@ -7,6 +7,7 @@
    * hər ~20 san. vaxtı keçmiş xananı kilidli görünüşə keçirir (select gizlənir, `data-jd-lock` nişanı çıxır —
      klikdə journal_mark_lock.js izah edir). Xanada yadda saxlanmamış dəyər varsa bazadakı dəyərə (`orig__`)
      qaytarılır — ekranda saxlanmamış dəyər qalmasın (sahib: «bir dəqiqə sonra xana yenidən q/b olmuşdu»);
+   * keçmiş tarixə əlavə olunmuş dərsdə (sahib 2026-12-08) kod `backdated`, son an — dərsin açılışı + sərbəst müddət;
    * kilid mətnini CANLI qurur (`text`): «Bu xana kilidlənib: <səbəb>. Siz bunu <gg.aa.iiii ss:dd>-də yazmısınız,
      <N dəqiqə> keçib. Düzəliş üçün RİM-ə müraciət edin.» Şablon formanın `data-jd-lock-tpl-<kod>` atributundadır
      (server — `journal_cell_locks.message_templates`), keçən vaxt göstəriləndə hesablanır; saat qurşağı
@@ -108,7 +109,11 @@
         var written = Number(cell.getAttribute("data-jd-w"));
         var tplCode = code;
         var when = written * 1000;
-        if (code === "empty") {
+        if (code === "backdated") {
+            // Keçmiş tarixə əlavə olunmuş dərs (sahib 2026-12-08): an — dərsin açılışı (sütun başlığı).
+            if (!opened) return "";
+            when = opened * 1000;
+        } else if (code === "empty") {
             if (!end) return "";
             when = (opened || end) * 1000;
             if (opened) tplCode = "empty_open";
@@ -197,7 +202,7 @@
     // Server yazmadığı xana (`locked_cells`): bazadakı dəyərə qayıdır; kilid kodudursa kilidli görünüş.
     function refuse(select, info) {
         var wrapper = select.closest(".jd2-semselect") || select.parentElement;
-        var timed = ["time", "presence", "score", "empty", "legacy", "corrected", "entry", "unsupported_score"];
+        var timed = ["time", "presence", "score", "empty", "backdated", "legacy", "corrected", "entry", "unsupported_score"];
         if (timed.indexOf(info.code) >= 0) {
             var td = select.closest("td");
             var orig = td && td.querySelector("input[data-jd-orig]");

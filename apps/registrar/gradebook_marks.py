@@ -213,6 +213,7 @@ def save_marks(
     locked_reason = ""
     lock_window = journal_edit_windows.mark_edit_window()
     presence_window = journal_edit_windows.presence_edit_window()  # i/e müddəti (sahib 2026-11-21); söndürülü — None
+    backdated_window = journal_edit_windows.backdated_edit_window()  # keçmiş tarixli dərs (sahib 2026-12-08)
     by_user_id = getattr(by_user, "pk", None)
     reason_required = 0  # «Data bərpası»: qapını keçməli, amma səbəbsiz gələn xanalar
     conflict_cells = []  # vərəqin gördüyü dəyər bazadakından fərqlidir — üzərinə yazılmır (journal_mark_version)
@@ -270,6 +271,7 @@ def save_marks(
                 lesson=lesson,
                 window=lock_window,
                 presence_window=presence_window,
+                backdated_window=backdated_window,
                 entry_open=entry_open,
                 unsupported_score=mark.score is not None and not gradebook.lesson_allows_score(lesson),
             )

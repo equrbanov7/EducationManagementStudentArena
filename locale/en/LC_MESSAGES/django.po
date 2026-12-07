@@ -129618,3 +129618,42 @@ msgid "%(n)s gün"
 msgid_plural "%(n)s gün"
 msgstr[0] "%(n)s day"
 msgstr[1] "%(n)s days"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "keçmiş tarixə əlavə olunmuş dərsdə i/e və «—» %(w)s sonra kilidlənir"
+msgstr "in a lesson added for a past date, “present” marks and “—” lock %(w)s later"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana kilidlənib: %(reason)s. Siz bu dərsi %(when)s əlavə etmisiniz, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "This cell is locked: %(reason)s. You added this lesson on %(when)s, %(elapsed)s ago. To correct it, contact the Registrar's Office (RİM)."
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu dərs keçmiş tarixə əlavə olunub — i/e və boş xanalar dərs əlavə olunandan %(w)s ərzində yazılır və dəyişir, sonra kilidlənir. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "This lesson was added for a past date — “present” marks and empty cells can be entered and changed within %(w)s after the lesson was added, then they lock. To correct it, contact the Registrar's Office (RİM)."
+
+msgctxt "core.runtime_settings"
+msgid "Jurnal: keçmiş tarixə dərs əlavə etmə"
+msgstr "Journal: adding lessons for past dates"
+
+msgctxt "core.runtime_settings"
+msgid "Müəllim neçə gün əvvələ dərs əlavə edə bilər"
+msgstr "How many days back a teacher can add a lesson"
+
+msgctxt "core.runtime_settings"
+msgid "Adi qayda (defolt 7 gün): müəllim bu gündən ən çox N gün əvvəlki tarixə dərs əlavə edə və həmin dərsin boş xanalarına q/b, i/e, bal yaza bilər; daha köhnə tarixə olmaz. Gələcək tarixə dərs açılmır. 0 — yalnız dərsin öz günü. Aşağıdakı «başlanğıc tarixi» yandırılıbsa və bu həddən köhnədirsə, alt hədd o tarix olur. RİM rəhbərinin rəsmi düzəliş yolu bu həddə tabe deyil."
+msgstr "Normal rule (default 7 days): a teacher can add a lesson for a date at most N days before today and fill the empty cells of that lesson with absent, present or a score; older dates are not allowed. Lessons cannot be opened for future dates. 0 — only on the lesson day itself. If the “start date” below is switched on and is older than this limit, it becomes the lower bound. The RİM head's official correction path is not bound by this limit."
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda müəllim aşağıdakı başlanğıc tarixindən bu günədək istənilən tarixə dərs əlavə edə və həmin dərslərin boş xanalarına q/b, i/e və bal yaza bilər — yuxarıdakı «N gün» həddindən köhnə olsa da (hansı daha köhnədirsə, o işləyir). Gələcək tarixə dərs açılmır; semestr sərhədi və bağlı jurnal qaydası dəyişmir. Söndürüləndə yalnız yuxarıdakı «N gün» qaydası qalır."
+msgstr "When on, a teacher can add a lesson for any date from the start date below up to today and fill the empty cells of those lessons with absent, present or a score — even if it is older than the “N days” limit above (whichever is older applies). Lessons cannot be opened for future dates; the semester boundary and the closed-journal rule do not change. When off, only the “N days” rule above applies."
+
+msgctxt "core.runtime_settings"
+msgid "Keçmiş tarixə əlavə olunmuş dərsdə i/e və boş xananın düzəliş müddəti"
+msgstr "Edit time for “present” marks and empty cells in a lesson added for a past date"
+
+msgctxt "core.runtime_settings"
+msgid "Yuxarıdakı qaydalarla müəllim keçmiş tarixə (dərs günündən sonra) dərs əlavə edibsə, həmin dərsdə i/e-ni dəyişə və boş xanalara yaza bilər — dərsi əlavə etdiyi andan bu qədər dəqiqə ərzində (adi dərsdəki 24 saatın yerinə); sonra i/e və boş xanalar da kilidlənir, düzəliş yalnız RİM vasitəsilə. q/b və balın öz müddəti dəyişmir (yazıldıqdan 15 dəqiqə). Defolt 120 dəqiqə = 2 saat. 0 — bu qayda işləmir, adi 24 saat qalır."
+msgstr "If, under the rules above, a teacher adds a lesson for a past date (after the lesson day), they can change “present” marks and write into empty cells of that lesson within this many minutes after adding it (instead of the 24 hours of a normal lesson); afterwards “present” marks and empty cells lock too and only RİM can correct them. The own limit for absences and scores does not change (15 minutes after entry). Default 120 minutes = 2 hours. 0 — this rule is off and the normal 24 hours apply."

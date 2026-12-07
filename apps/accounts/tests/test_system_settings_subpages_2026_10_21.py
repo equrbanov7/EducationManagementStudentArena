@@ -154,6 +154,26 @@ class SystemSettingsSubpagesTest(TestCase):
         self.assertEqual(response.status_code, 200, response.content[:300])
         return response
 
+    def test_past_date_lesson_rules_render_together_in_one_group(self):
+        # Sahib 2026-12-08: «bir hissədə olsun — neçə gün əvvələ dərs əlavə edə bilər …» — 4 açar bir qrupda, bu sırada.
+        keys = [
+            "journal.late_entry_days",
+            "journal.backdate_since_enabled",
+            "journal.backdate_since",
+            "journal.backdated_edit_minutes",
+        ]
+        self.assertEqual(_visible_keys("journal_backdate"), keys)
+        codes = [key for key, _label in rs.GROUPS]
+        self.assertEqual(codes.index("journal_backdate"), codes.index("journal") + 1)
+        html = self._fragment(self.rim, ss_group="journal_backdate").json()["html"]
+        self.assertEqual(re.findall(r'data-ss-field="([a-z_.]+)"', html), keys)
+        self.assertIn("Jurnal: keçmiş tarixə dərs əlavə etmə", html)
+        self.assertNotIn(
+            'data-ss-field="journal.late_entry_days"', self._fragment(self.rim, ss_group="journal").json()["html"]
+        )
+        self.assertEqual((rs.SPECS[keys[0]].max, rs.SPECS[keys[0]].default()), (120, 7))
+        self.assertEqual((rs.SPECS[keys[3]].min, rs.SPECS[keys[3]].default()), (0, 120))
+
     # ── sidebar ─────────────────────────────────────────────────────────────
     def test_sidebar_has_own_heading_with_one_child_per_group_for_rim_head(self):
         aside = _aside(self._page(self.rim).content.decode())

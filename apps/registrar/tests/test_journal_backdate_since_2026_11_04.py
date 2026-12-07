@@ -50,7 +50,9 @@ class BackdateRuleUnitTest(SimpleTestCase):
         self.assertEqual(rs.SPECS[KEY_BACKDATE_ENABLED].kind, "bool")
         self.assertEqual(rs.SPECS[KEY_BACKDATE_SINCE].kind, "date")
         self.assertEqual(rs.SPECS[KEY_BACKDATE_SINCE].default(), "2026-09-15")
-        self.assertEqual({rs.SPECS[KEY_BACKDATE_ENABLED].group, rs.SPECS[KEY_BACKDATE_SINCE].group}, {"journal"})
+        # 2026-12-08: keçmiş tarixli dərs qaydaları ayrıca qrupdadır («Jurnal: keçmiş tarixə dərs əlavə etmə»).
+        groups = {rs.SPECS[KEY_BACKDATE_ENABLED].group, rs.SPECS[KEY_BACKDATE_SINCE].group}
+        self.assertEqual(groups, {"journal_backdate"})
         self.assertIsNone(backdate_since())
 
     def test_disabled_keeps_the_seven_day_rule(self):
@@ -179,7 +181,7 @@ class BackdateSettingsPageTest(TestCase):
         try:
             actor = User.objects.create_user("jbs_actor", "jbs_actor@qku.edu.az", "pw")
             groups = {group["key"]: group for group in runtime_settings_admin.describe()}
-            fields = {field["key"]: field for field in groups["journal"]["fields"]}
+            fields = {field["key"]: field for field in groups["journal_backdate"]["fields"]}
             self.assertEqual(fields[KEY_BACKDATE_ENABLED]["kind"], "bool")
             self.assertIs(fields[KEY_BACKDATE_ENABLED]["value"], False)
             self.assertEqual(fields[KEY_BACKDATE_SINCE]["kind"], "date")
