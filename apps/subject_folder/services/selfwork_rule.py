@@ -23,9 +23,8 @@ def offering_active(offering, organization=None) -> bool:
         return False
     if organization is None:
         return academic_rules.selfwork_active_for_offering(offering)
-    return academic_rules.selfwork_active_for_period(
-        getattr(offering, "period", None), organization
-    ) or academic_rules.business_selfwork_offering(offering)
+    # Sahib 2026-12-07: «Xarici dildə işgüzar kommunikasiya»da sərbəst iş YOXDUR — köhnə istisna (#649) çıxarıldı.
+    return academic_rules.selfwork_active_for_period(getattr(offering, "period", None), organization)
 
 
 def folder_active(folder, *, organization=None, offering=None, version=None) -> bool:

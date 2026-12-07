@@ -159,7 +159,7 @@ def build_workbook(*, offering, breakdown: dict) -> bytes:
         cell.font = Font(name="Calibri", color="FFFFFF", bold=row_no == 1, size=size)
         cell.alignment = center
     ws.row_dimensions[1].height = 26
-    ws.append([])
+    sheet_append(ws, [])
 
     sheet_append(ws, head)
     head_row = ws.max_row
