@@ -42,6 +42,7 @@ from .engagement import like_count_expression, viewer_count_expression
 from .models import Course, CourseMembership, CourseTopic
 
 CTX = "courses.list"
+CATALOG_CTX = "courses.catalog"
 PREFIX = "mc_"
 PAGE_SIZE = 12
 STATUS_KEYS = ("published", "draft", "archived")
@@ -50,6 +51,9 @@ SORTS = {
     "updated": ("-updated_at", "-id"),
     "title": ("title", "id"),
     "students": ("-card_student_count", "title", "id"),
+    # 2026-12-08 (sahib): kataloqdakı kimi — unikal baxan / bəyənmə sayına görə.
+    "viewers": ("-card_viewer_count", "title", "id"),
+    "likes": ("-card_like_count", "title", "id"),
 }
 GROUP_CHIP_LIMIT = 4
 
@@ -242,6 +246,9 @@ def _filter_fields(state, subject_options, period_options, area_keys):
                 {"value": "updated", "label": pgettext(CTX, "Son yenilənən")},
                 {"value": "title", "label": pgettext(CTX, "Ada görə (A–Z)")},
                 {"value": "students", "label": pgettext(CTX, "Ən çox tələbə")},
+                # Kataloqun mövcud msgid-ləri (5 dildə tərcümə olunub).
+                {"value": "viewers", "label": pgettext(CATALOG_CTX, "Ən çox baxılan")},
+                {"value": "likes", "label": pgettext(CATALOG_CTX, "Ən çox bəyənilən")},
             ],
         }
     )
