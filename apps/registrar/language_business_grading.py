@@ -5,7 +5,8 @@ dəstidir (:mod:`apps.registrar.language_level_grading` — midterm 10, imtahan 
 funksiyalar yalnız fərqi verir:
 
 * :func:`is_business` — açılış profilə düşürmü (səviyyə dövr qapısı + ad + RİM açarı);
-* :func:`entry_parts` — giriş balı = davamiyyət + midterm + (praktiki məşğələ ortası + sərbəst iş, ≤ 10);
+* :func:`entry_parts` — giriş balı = davamiyyət + midterm + praktiki məşğələ ortası (≤ 10; sahib 2026-12-07: bu fənlərdə
+  sərbəst iş YOXDUR — əvvəl praktiki + sərbəst iş idi);
 * :func:`teacher_cell_open` / :func:`teacher_entries` — İmtahan Mərkəzinin pəncərəsi açıq olmayanda müəllimin
   midterm xanası: boş xana həmişə, yazılmış xana jurnal balının redaktə müddəti ərzində
   (``gradebook.mark_edit_window``); imtahandan avtomatik yazılmış xana heç vaxt (əvvəlki qayda).
@@ -41,27 +42,26 @@ def selfwork_points_for(enrollment, selfwork_points=None) -> Decimal:
     return max(ZERO, min(value, Decimal(rule.SELFWORK_MAX)))
 
 
-def entry_parts(*, attendance, practical, midterm, selfwork, barred):
-    """Profilin :class:`entry_standard.EntryParts`-ı (sahib 2026-11-22 «Praktiki məşğələ balını hesabla seminar kimi»):
-    üçüncü hissə = praktiki məşğələ ortası (səviyyə qaydası kimi, /10) + sərbəst iş, cəmi 10-la kəsilir — bir sütun
-    («Praktiki / sərbəst iş», ``practical_selfwork``); ``activity_parts`` = (praktiki, sərbəst iş) yalnız görünüşdür."""
+def entry_parts(*, attendance, practical, midterm, selfwork=None, barred):
+    """Profilin :class:`entry_standard.EntryParts`-ı: üçüncü hissə = praktiki məşğələ ortası (səviyyə qaydası kimi, /10).
+
+    Sahib 2026-12-07 («bu fənndə sərbəst iş yoxdu, praktiki məşğələdi, adi elə gedir»): sərbəst iş bala DÜŞMÜR və
+    görünmür — ``selfwork`` yalnız köhnə çağırışlarla uyğunluq üçün qəbul olunur və nəzərə alınmır."""
     from . import entry_standard
     from .gradebook_components import round_score
 
-    practical = max(ZERO, practical)
-    combined = min(practical + selfwork, Decimal(rule.PRACTICAL_SELFWORK_MAX))
+    del selfwork  # 2026-12-07: sərbəst iş bu profildə sayılmır
+    practical = min(max(ZERO, practical), Decimal(rule.PRACTICAL_SELFWORK_MAX))
     return entry_standard.EntryParts(
         attendance=attendance,
-        activity=combined,
+        activity=practical,
         midterm=midterm,
         selfwork=ZERO,
-        total=round_score(attendance + combined + midterm),
+        total=round_score(attendance + practical + midterm),
         attendance_barred=barred,
         midterm_max=Decimal(rule.MIDTERM_MAX),
         selfwork_active=False,
         practical=True,
-        practical_selfwork=True,
-        activity_parts=(practical, selfwork),
     )
 
 

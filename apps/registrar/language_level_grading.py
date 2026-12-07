@@ -333,7 +333,8 @@ def parts_for(
 
     if not is_level(enrollment.offering):
         return None
-    # «Xarici dildə işgüzar kommunikasiya» (sahib 2026-11-22): üçüncü 10 bal = praktiki məşğələ ortası + sərbəst iş.
+    # «Xarici dildə işgüzar kommunikasiya» (sahib 2026-11-22): üçüncü 10 bal = praktiki məşğələ ortası (2026-12-07:
+    # sərbəst iş yoxdur).
     business_profile = business.is_business(enrollment.offering)
     if components is None:
         components = list(
@@ -398,13 +399,7 @@ def parts_for(
             attendance=attendance,
             practical=activity,
             midterm=max(Decimal(0), midterm),
-            # Standart qayda kimi YALNIZ SELF_WORK komponenti olan jurnalda (canlı yazı yolları onu həmişə yaradır).
-            selfwork=(
-                business.selfwork_points_for(enrollment, selfwork_points)
-                if any(component.kind == "self_work" for component in components)
-                else Decimal(0)
-            ),
-            barred=check["barred"],
+            barred=check["barred"],  # sərbəst iş bu profildə yoxdur (sahib 2026-12-07)
         )
     return entry_standard.EntryParts(
         attendance=attendance,
