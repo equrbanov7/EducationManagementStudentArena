@@ -130066,3 +130066,7 @@ msgstr "In progress"
 msgctxt "surveys.actions"
 msgid "Əlavə et"
 msgstr "Add"
+
+msgctxt "applications"
+msgid "Kompüter, proyektor, Wi-Fi/internet, printer, turniket/kart oxuyucu, lift və ya işıq xarabdırsa, «Avadanlıq nasazlığı» növünü seçin və otağı, korpusu mətndə yazın. Müraciət birbaşa İnformasiya Texnologiyaları mərkəzinə gedəcək."
+msgstr "If a computer, projector, Wi-Fi/internet, printer, turnstile/card reader, lift or light is broken, choose the «Equipment fault» type and write the room and building in the text. The application will go straight to the Information Technology Centre."

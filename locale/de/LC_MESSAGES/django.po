@@ -131743,3 +131743,7 @@ msgstr "In Bearbeitung"
 msgctxt "surveys.actions"
 msgid "Əlavə et"
 msgstr "Hinzufügen"
+
+msgctxt "applications"
+msgid "Kompüter, proyektor, Wi-Fi/internet, printer, turniket/kart oxuyucu, lift və ya işıq xarabdırsa, «Avadanlıq nasazlığı» növünü seçin və otağı, korpusu mətndə yazın. Müraciət birbaşa İnformasiya Texnologiyaları mərkəzinə gedəcək."
+msgstr "Wenn ein Computer, Beamer, WLAN/Internet, Drucker, Drehkreuz/Kartenleser, Aufzug oder das Licht defekt ist, wählen Sie die Art «Gerätestörung» und geben Sie Raum und Gebäude im Text an. Der Antrag geht direkt an das Zentrum für Informationstechnologie."

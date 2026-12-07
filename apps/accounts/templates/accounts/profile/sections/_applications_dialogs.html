@@ -19,6 +19,11 @@ panel fokuslanır (§7).{% endcomment %}
       <div>
         <span class="apx-field__label">{% trans "Müraciətin növü" context "applications" %} <span class="apx-req">*</span></span>
         <div class="apx-options" data-apx-kind-list></div>
+        {# Sahib 2026-12-08: avadanlıq nasazlığı birbaşa İT mərkəzinə (növ kodu avadanliq). #}
+        <div class="apx-info apx-info--route" data-apx-equipment-hint>
+          <i class="fas fa-screwdriver-wrench" aria-hidden="true"></i>
+          <span>{% trans "Kompüter, proyektor, Wi-Fi/internet, printer, turniket/kart oxuyucu, lift və ya işıq xarabdırsa, «Avadanlıq nasazlığı» növünü seçin və otağı, korpusu mətndə yazın. Müraciət birbaşa İnformasiya Texnologiyaları mərkəzinə gedəcək." context "applications" %}</span>
+        </div>
       </div>
       <div>
         <label class="apx-field__label" for="apx-subject">{% trans "Mövzu" context "applications" %} <span class="apx-req">*</span></label>

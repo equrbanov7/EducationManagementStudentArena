@@ -346,6 +346,10 @@ DOCUMENT_KIND_CODES = ("transkript", "arayis", "melumat", "senedler")
 #: Tələbə Xidmətləri Mərkəzinin (``telebe``) YEGANƏ növü — tələbə klubları və tələbə həyatı.
 STUDENT_LIFE_KIND_CODE = "telebe_heyati"
 
+#: Sahib 2026-12-08: «Avadanlıq nasazlığı» — göndərilən kimi BİRBAŞA İT mərkəzinə (RİM addımı yoxdur).
+#: «Texniki problem» (``texniki``) proqram/sistem məsələsi kimi RİM-də qalır.
+EQUIPMENT_KIND_CODE = "avadanliq"
+
 #: (code, label, note, allowed_sender_families, unit_code, sla_days, palette, route_overrides)
 DEFAULT_KIND_SEED = (
     {
@@ -493,6 +497,17 @@ DEFAULT_KIND_SEED = (
         "badge_palette": "primary",
     },
     {
+        # 2026-12-08 (sahib): otaq/korpus üçün ayrıca sahə yoxdur — mətndə yazılır (mövcud: applications 0018).
+        "code": EQUIPMENT_KIND_CODE,
+        "label": "Avadanlıq nasazlığı",
+        "note": "Kompüter, proyektor, Wi-Fi/internet, printer, turniket/kart oxuyucu, lift, işıq — otağı və "
+        "korpusu mətndə yazın",
+        "allowed_sender_families": ["student", "teacher", "staff"],
+        "unit_code": IT_CENTER_UNIT_CODE,
+        "sla_days": 2,
+        "badge_palette": "warning",
+    },
+    {
         # «Digər» hər ailə üçün AYRI ünvana gedir — ona görə route_overrides.
         "code": "diger",
         "label": "Digər",
@@ -516,6 +531,7 @@ __all__ = [
     "DEFAULT_KIND_SEED",
     "DEFAULT_UNIT_SEED",
     "DOCUMENT_KIND_CODES",
+    "EQUIPMENT_KIND_CODE",
     "EventKind",
     "GRADE_APPEAL_HINT",
     "GRADE_APPEAL_KIND_CODE",

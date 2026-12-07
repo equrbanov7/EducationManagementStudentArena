@@ -130269,3 +130269,7 @@ msgstr "Выполняется"
 msgctxt "surveys.actions"
 msgid "Əlavə et"
 msgstr "Добавить"
+
+msgctxt "applications"
+msgid "Kompüter, proyektor, Wi-Fi/internet, printer, turniket/kart oxuyucu, lift və ya işıq xarabdırsa, «Avadanlıq nasazlığı» növünü seçin və otağı, korpusu mətndə yazın. Müraciət birbaşa İnformasiya Texnologiyaları mərkəzinə gedəcək."
+msgstr "Если не работает компьютер, проектор, Wi-Fi/интернет, принтер, турникет/считыватель карт, лифт или свет, выберите тип «Неисправность оборудования» и укажите в тексте аудиторию и корпус. Обращение сразу попадёт в Центр информационных технологий."

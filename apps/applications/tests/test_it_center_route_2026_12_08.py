@@ -26,7 +26,7 @@ from django.urls import reverse
 import pytest
 
 from apps.applications.constants import DEFAULT_UNIT_SEED, IT_CENTER_UNIT_CODE, ApplicationStatus
-from apps.applications.models import ApplicationUnit
+from apps.applications.models import ApplicationKind, ApplicationUnit
 from apps.applications.services import access, notify, queries, submit, workflow
 from apps.applications.tests.factories import add_member, kind_of, make_unit, make_user, make_world, unit_of
 from apps.organizations.models import OrgUnit
@@ -210,6 +210,8 @@ def _migration():
 
 def test_migration_adds_the_unit_to_an_existing_catalog(world):
     organization = world["organization"]
+    # 0018-dən əvvəlki vəziyyət: «Avadanlıq nasazlığı» növü (it_merkezi-yə PROTECT) hələ yoxdur.
+    ApplicationKind.objects.filter(organization=organization, target_unit__code=IT_CENTER_UNIT_CODE).delete()
     ApplicationUnit.objects.filter(organization=organization, code=IT_CENTER_UNIT_CODE).delete()
     ApplicationUnit.objects.filter(organization=organization, code="rim").update(note="sistem girişi, texniki nasazlıq")
     migration = _migration()

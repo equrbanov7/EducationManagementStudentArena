@@ -129164,3 +129164,7 @@ msgstr "Yürütülüyor"
 msgctxt "surveys.actions"
 msgid "Əlavə et"
 msgstr "Ekle"
+
+msgctxt "applications"
+msgid "Kompüter, proyektor, Wi-Fi/internet, printer, turniket/kart oxuyucu, lift və ya işıq xarabdırsa, «Avadanlıq nasazlığı» növünü seçin və otağı, korpusu mətndə yazın. Müraciət birbaşa İnformasiya Texnologiyaları mərkəzinə gedəcək."
+msgstr "Bilgisayar, projeksiyon, Wi-Fi/internet, yazıcı, turnike/kart okuyucu, asansör veya ışık arızalıysa «Donanım arızası» türünü seçin ve metne oda ile binayı yazın. Başvuru doğrudan Bilgi Teknolojileri Merkezine gidecek."
