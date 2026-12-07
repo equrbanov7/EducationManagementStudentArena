@@ -49,13 +49,14 @@ def _labels():
 
 def paper_exam_items(request, *, exam_kind, exam_category, search_query, student_group_map, return_url) -> list:
     from apps.exams.public import is_exam_center_member
-    from apps.registrar.models import ExamScoreEntry
+    from apps.registrar.public import exam_score_appeals
 
     organization = getattr(request.user, "active_organization", None)
     if organization is None or not wants_paper_rows(exam_kind, exam_category):
         return []
     center = is_exam_center_member(request.user, organization)
-    sheet_rows = ExamScoreEntry.objects.filter(organization=organization, sheet__isnull=False)
+    entries = exam_score_appeals.score_entries
+    sheet_rows = entries(organization).filter(sheet__isnull=False)
     if not center:
         sheet_rows = sheet_rows.filter(enrollment__offering__instructor_id=request.user.pk)
     if exam_kind:
@@ -74,9 +75,11 @@ def paper_exam_items(request, *, exam_kind, exam_category, search_query, student
         sheet_rows = sheet_rows.filter(search_q)
     pair = ("enrollment_id", "assessment")
     # Cütün SON yazısı (düzəliş / apellyasiya vərəqsiz də ola bilər) — bir sorğuda alt-sorğu ilə.
-    last = ExamScoreEntry.objects.filter(
-        organization=organization, enrollment_id=OuterRef("enrollment_id"), assessment=OuterRef("assessment")
-    ).order_by("-created_at")
+    last = (
+        entries(organization)
+        .filter(enrollment_id=OuterRef("enrollment_id"), assessment=OuterRef("assessment"))
+        .order_by("-created_at")
+    )
     meta = (
         sheet_rows.order_by(*pair, "-created_at")
         .distinct(*pair)

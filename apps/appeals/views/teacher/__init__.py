@@ -14,6 +14,7 @@ from .statistics import (
     appeal_stats_data,
     appeal_stats_filters,
 )
+from .statistics_paper import appeal_stats_teacher_search
 from .teaching import (
     build_teaching_appeals_context,
     teaching_appeal_detail,
@@ -37,4 +38,5 @@ __all__ = [
     "appeal_stats_charts",
     "appeal_stats_filters",
     "appeal_stats_ai",
+    "appeal_stats_teacher_search",
 ]
