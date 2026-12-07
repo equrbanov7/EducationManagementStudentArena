@@ -11,8 +11,13 @@ toxunulmur), boş əkizin cədvəl slotları (2026-12-07 ikinci run: cümə müh
 ``offering_id`` DB-də dəyişməzdir, ona görə eyni sahələrlə yeni slot yaranır, köhnəsi yumşaq silinir —, boş əkiz
 ``is_active=False`` olur («Ləğv et» kimi — silmə yoxdur). Gözlənilən vəziyyət dəqiq yoxlanır; uyğun deyilsə :class:`Refused`
 (heç nə yazılmır): fərqli fənn/dövr/müəllim (qrup fərqlidir — bilərəkdən), boş əkizdə dərs və ya tələbə, əsl jurnalın öz
-slotu və ya əsl qrupda həmin gün/saatda başqa slot, əsl jurnalın öz dosyesi, boş əkizə bağlı dosye sayı ≠ 1, əkizə
-paylaşım. ``undo`` hamısını qaytarır.
+slotu və ya əsl qrupda həmin gün/saatda başqa slot, əsl jurnalın öz AKTİV dosyesi, boş əkizə bağlı dosye sayı ≠ 1,
+əkizə paylaşım. ``undo`` hamısını qaytarır.
+
+2026-12-07 üçüncü run: əsl jurnalda öz, amma AKTİV OLMAYAN dosye sətri var (səhifədə «sillabus yazılmayıb»), unikal
+açar ``uniq_syllabus_per_offering`` isə aktivliyə baxmır — dosye köçə bilməz. Onda dosye yerində qalır və əsl jurnala
+«Bir sillabus — bir neçə jurnal» paylaşımı (``SyllabusShare``, mənbə ``carry``) yaranır: müəllif = əsl jurnalın
+müəllimi olduğu üçün paylaşım pilləsi tətbiq olunur.
 Stdout-a yalnız saylar çıxır (açarlarda rəqəm yoxdur).
 """
 
@@ -90,8 +95,10 @@ def _check(organization, empty, real, counts: Counter) -> Syllabus:
         _check_slot_targets(empty, real, Slot)
     if not counts["real_lessons"] or not counts["real_students"]:
         raise Refused("real_is_empty")
-    if Syllabus.objects.filter(organization=organization, offering=real).exists():
+    own = Syllabus.objects.filter(organization=organization, offering=real)
+    if own.filter(is_active=True).exists():
         raise Refused("real_has_own_syllabus")
+    counts["real_inactive_syllabi"] = own.count()
     bound = list(Syllabus.objects.filter(organization=organization, offering=empty))
     counts["bound_syllabi"] = len(bound)
     if len(bound) != 1:
@@ -103,6 +110,8 @@ def _check(organization, empty, real, counts: Counter) -> Syllabus:
     syllabus = bound[0]
     if syllabus.subject_id != real.subject_id:
         raise Refused("syllabus_subject_differs")
+    if counts["real_inactive_syllabi"] and real.instructor_id not in {syllabus.author_id, empty.instructor_id}:
+        raise Refused("share_owner_mismatch")
     return syllabus
 
 
@@ -158,9 +167,17 @@ def run(*, organization, actor, counts: Counter, pin: Pin | None = None) -> str:
     syllabus = _check(organization, empty, real, counts)
     batch = new_batch()
     now = timezone.now()
-    counts["syllabi_moved"] += Syllabus.objects.filter(pk=syllabus.pk, offering_id=empty.pk).update(
-        offering_id=real.pk, updated_at=now
-    )
+    share_id = ""
+    if counts["real_inactive_syllabi"]:
+        share = SyllabusShare.objects.create(
+            organization=organization, syllabus=syllabus, offering_id=real.pk, source="carry", created_by=actor
+        )
+        share_id = str(share.pk)
+        counts["syllabi_shared"] += 1
+    else:
+        counts["syllabi_moved"] += Syllabus.objects.filter(pk=syllabus.pk, offering_id=empty.pk).update(
+            offering_id=real.pk, updated_at=now
+        )
     moved_slots = _move_slots(empty, real, actor, now, counts)
     Offering = _model("CourseOffering")
     counts["journals_cancelled"] += Offering.objects.filter(pk=empty.pk, is_active=True).update(
@@ -182,6 +199,7 @@ def run(*, organization, actor, counts: Counter, pin: Pin | None = None) -> str:
             "empty_group": str(empty.group_id or ""),
             "real_group": str(real.group_id or ""),
             "slots": moved_slots,
+            "share": share_id,
         },
         reason=REASON,
     )
@@ -201,9 +219,14 @@ def undo(*, organization, actor, counts: Counter, batch: str) -> None:
         raise Refused("batch_already_undone")
     data = dict(receipt.new_values or {})
     now = timezone.now()
-    counts["syllabi_restored"] += Syllabus.objects.filter(
-        organization=organization, pk=data.get("syllabus"), offering_id=data.get("real")
-    ).update(offering_id=data.get("empty"), updated_at=now)
+    if data.get("share"):
+        counts["shares_removed"] += SyllabusShare.objects.filter(
+            organization=organization, pk=data["share"], offering_id=data.get("real")
+        ).delete()[0]
+    else:
+        counts["syllabi_restored"] += Syllabus.objects.filter(
+            organization=organization, pk=data.get("syllabus"), offering_id=data.get("real")
+        ).update(offering_id=data.get("empty"), updated_at=now)
     Slot = _model("ScheduleSlot")
     for old_id, new_id in data.get("slots") or []:
         counts["slot_copies_removed"] += Slot.objects.filter(
