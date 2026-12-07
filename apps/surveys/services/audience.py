@@ -171,22 +171,33 @@ def _student_row_matches(row, flt, roots) -> bool:
 # ── Tək istifadəçi (qapı / inbox) ───────────────────────────────────────────
 
 
-def user_in_audience(survey, user, memberships) -> bool:
-    """İstifadəçi bu sorğunun auditoriyasındadırmı (FAIL-CLOSED)."""
+def user_in_audience(survey, user, memberships, *, student_rows=None, unit_paths=None) -> bool:
+    """İstifadəçi bu sorğunun auditoriyasındadırmı (FAIL-CLOSED).
+
+    Çox sorğunu bir dəfəyə yoxlayan çağıran (məs. «Siz dediniz — biz etdik») istifadəçinin
+    ``eligible_student_rows`` sətirlərini (``student_rows``) və bütün filtrlərin vahid yollarını
+    (``unit_paths`` — ``{id: path}``) əvvəlcədən ötürə bilər — onda bu funksiya sorğu göndərmir."""
     if user is None or not getattr(user, "is_authenticated", False):
         return False
     families = role_families(memberships) & audience_families(survey.audience)
     if not families:
         return False
+
+    def _rows():
+        return student_rows if student_rows is not None else eligible_student_rows(survey.organization_id, [user.pk])
+
     flt = normalize_filter(survey.audience_filter)
     if not (flt["units"] or flt["programs"] or flt["course_years"]):
         # Qeyri-tələbə ailəsi kifayətdir; yalnız tələbədirsə — real tələbə olmalıdır (sahib 2026-12-06).
-        return bool(families - {FAMILY_STUDENTS}) or bool(eligible_student_rows(survey.organization_id, [user.pk]))
-    roots = _unit_paths(survey.organization_id, flt["units"])
+        return bool(families - {FAMILY_STUDENTS}) or bool(_rows())
+    if unit_paths is not None:
+        roots = {key: unit_paths[key] for key in flt["units"] if key in unit_paths}
+    else:
+        roots = _unit_paths(survey.organization_id, flt["units"])
     if flt["units"] and not roots:
         return False  # seçilmiş vahidlər silinib — heç kim (fail-closed)
     if FAMILY_STUDENTS in families:
-        for row in eligible_student_rows(survey.organization_id, [user.pk]):
+        for row in _rows():
             if _student_row_matches(row, flt, roots):
                 return True
     if families - {FAMILY_STUDENTS} and flt["units"] and not (flt["programs"] or flt["course_years"]):

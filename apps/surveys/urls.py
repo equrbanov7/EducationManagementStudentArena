@@ -12,6 +12,7 @@ from .views import (
     results_detail,
     results_export,
     student,
+    survey_actions,
     survey_export,
     survey_xlsx,
 )
@@ -45,6 +46,8 @@ urlpatterns = [
     path(
         "qurucu/<uuid:survey_id>/neticeye-baxanlar/", builder.viewer_candidates_view, name="builder_viewer_candidates"
     ),
+    # Sahib 2026-12-08: «Siz dediniz — biz etdik» — görülən tədbirlər (yaradan / RİM / superadmin).
+    path("qurucu/<uuid:survey_id>/tedbirler/", survey_actions.manage_actions, name="builder_actions"),
     path("qurucu/<uuid:survey_id>/ixrac.csv", survey_export.export_csv, name="builder_export"),
     # Sahib 2026-12-03: XLSX — «Ümumi» / «Ətraflı» (ixtisas / kurs bölgüsü), cari ``sv_*`` filtrləri ilə.
     path("qurucu/<uuid:survey_id>/ixrac.xlsx", survey_xlsx.export_xlsx, name="builder_export_xlsx"),

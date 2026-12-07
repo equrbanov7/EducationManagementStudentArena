@@ -62,7 +62,7 @@ from .survey_results import likert_labels, participation, question_results, resp
 from .survey_seal import is_identity_owner
 
 STATUS_FILTERS = ("active", "draft", "published", "closed", "archived", "all")
-TABS = ("settings", "questions", "results")
+TABS = ("settings", "questions", "results", "actions")
 
 
 def _request_org(context):
@@ -390,6 +390,8 @@ def _editor_context(request, organization, survey, tab, manage) -> dict:
     # Sahib 2026-12-05: ayarlarda seçilən (icazəli) baxıcı yalnız «Nəticələr»i oxuyur.
     editable = can_manage_survey(survey, getattr(request, "user", None), request=request)
     tabs = TABS if editable else ("results",)
+    if survey.is_teacher_evaluation:
+        tabs = tuple(value for value in tabs if value != "actions")  # tədbirlər yalnız ümumi sorğuya
     tab = tab if tab in tabs else tabs[0]
     context = {
         "mode": "editor",
@@ -414,6 +416,10 @@ def _editor_context(request, organization, survey, tab, manage) -> dict:
         context["settings"] = _settings_context(request, survey)
     elif tab == "questions":
         context["ed"] = editor_questions_context(request, survey)
+    elif tab == "actions":
+        from .survey_actions import builder_context
+
+        context["acts"] = builder_context(survey)
     else:
         context["res"] = _results_context(request, survey, manage)
     return context
@@ -457,7 +463,18 @@ def inbox_panel(context) -> dict:
         "count": len(inbox["pending"]) + (1 if inbox["campaign"] and inbox["campaign"]["pending"] else 0),
     }
     data.update(_inbox_results(context, request, organization))
+    # Sahib 2026-12-08: «Siz dediniz — biz etdik» — blok (link) və ya ``?sv_actions=1`` ilə tam siyahı.
+    from . import survey_actions
+
+    if request.GET.get(survey_actions.PAGE_PARAM) == "1" and not data["result_view"]:
+        data["actions_view"] = {"rows": survey_actions.visible_action_surveys(request), "back_url": _inbox_url()}
+    else:
+        data["actions_block"] = survey_actions.inbox_block(request)
     return data
+
+
+def _inbox_url() -> str:
+    return reverse("accounts:profile") + "?section=surveys-inbox"
 
 
 INBOX_RESULT_PARAM = "sv_result"

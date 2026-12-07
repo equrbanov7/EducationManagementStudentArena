@@ -129834,3 +129834,235 @@ msgstr "Remember me"
 msgctxt "accounts.login"
 msgid "Paylaşılan / ümumi kompüterdə işarələməyin"
 msgstr "Do not tick this on a shared or public computer"
+
+msgctxt "surveys.actions"
+msgid "Aşağı"
+msgstr "Down"
+
+msgctxt "surveys.actions"
+msgid "Bildirilməmiş dərc olunmuş tədbir: %(n)s"
+msgstr "Published actions not yet announced: %(n)s"
+
+msgctxt "surveys.actions"
+msgid "Bildiriş göndərildi, alıcı sayı: %(n)s."
+msgstr "Notification sent, recipients: %(n)s."
+
+msgctxt "surveys.actions"
+msgid "Bildiriş gedib"
+msgstr "Notified"
+
+msgctxt "surveys.actions"
+msgid "Bildiriş göndər"
+msgstr "Send notification"
+
+msgctxt "surveys.actions"
+msgid "Bildiriş göndəriləcək yeni dərc olunmuş tədbir yoxdur."
+msgstr "There are no newly published actions to announce."
+
+msgctxt "surveys.actions"
+msgid "Bildiriş sorğu dərc olunandan sonra göndərilə bilər."
+msgstr "A notification can be sent after the survey is published."
+
+msgctxt "surveys.actions"
+msgid "Bildiriş yalnız dərc olunmuş və ya bağlanmış sorğu üçün göndərilir."
+msgstr "Notifications are sent only for published or closed surveys."
+
+msgctxt "surveys.actions"
+msgid "Bir sorğuya ən çox %(n)s tədbir əlavə etmək olar."
+msgstr "A survey can have at most %(n)s actions."
+
+msgctxt "surveys.actions"
+msgid "Biz etdik"
+msgstr "We did"
+
+msgctxt "surveys.actions"
+msgid "Bütün dərc olunmuş tədbirlər barədə bildiriş artıq göndərilib."
+msgstr "A notification has already been sent for all published actions."
+
+msgctxt "surveys.actions"
+msgid "Dərc et — auditoriya görsün"
+msgstr "Publish — show to the audience"
+
+msgctxt "surveys.actions"
+msgid "Dərc olunub"
+msgstr "Published"
+
+msgctxt "surveys.actions"
+msgid "Dərc olunub: %(n)s"
+msgstr "Published: %(n)s"
+
+msgctxt "surveys.actions"
+msgid "Gizli"
+msgstr "Hidden"
+
+msgctxt "surveys.actions"
+msgid "Görülən tədbirlər"
+msgstr "Actions taken"
+
+msgctxt "surveys.actions"
+msgid "Görülən və ya planlaşdırılan iş"
+msgstr "Action taken or planned"
+
+msgctxt "surveys.actions"
+msgid "Hələ dərc olunmuş tədbir yoxdur"
+msgstr "No actions published yet"
+
+msgctxt "surveys.actions"
+msgid "Hələ tədbir yoxdur. Aşağıdakı forma ilə ilk tədbiri əlavə edin."
+msgstr "No actions yet. Add the first one with the form below."
+
+msgctxt "surveys.actions"
+msgid "Məsul bölmə (istəyə görə)"
+msgstr "Responsible unit (optional)"
+
+msgctxt "surveys.actions"
+msgid "Mətn çox uzundur — qısaldın."
+msgstr "The text is too long — please shorten it."
+
+msgctxt "surveys.actions"
+msgid "Naməlum əməliyyat."
+msgstr "Unknown operation."
+
+msgctxt "surveys.actions"
+msgid "Planlaşdırılıb"
+msgstr "Planned"
+
+msgctxt "surveys.actions"
+msgid "Sil"
+msgstr "Delete"
+
+msgctxt "surveys.actions"
+msgid "Siz dediniz"
+msgstr "You said"
+
+msgctxt "surveys.actions"
+msgid "Siz dediniz — biz etdik"
+msgstr "You said — we did"
+
+msgctxt "surveys.actions"
+msgid "Sorğu bağlanıb"
+msgstr "Survey closed"
+
+msgctxt "surveys.actions"
+msgid "Sorğuda deyilənlərə cavab olaraq görülən və planlaşdırılan işləri yazın. Dərc olunan bəndləri sorğunun auditoriyası «Sorğular» bölməsində görür. Nəticələr, saylar və adlar göstərilmir."
+msgstr "Write down what was done or is planned in response to the survey. The survey's audience sees published items in the «Surveys» section. Results, counts and names are not shown."
+
+msgctxt "surveys.actions"
+msgid "Sorğulara qayıt"
+msgstr "Back to surveys"
+
+msgctxt "surveys.actions"
+msgid "Sorğularda dediklərinizə əsasən universitetin gördüyü və planlaşdırdığı işlər."
+msgstr "What the university has done and plans to do based on what you said in surveys."
+
+msgctxt "surveys.actions"
+msgid "Sorğuların əsasında görülən işlər dərc olunanda burada görünəcək."
+msgstr "Actions taken based on surveys will appear here once published."
+
+msgctxt "surveys.actions"
+msgid "Sorğularınız əsasında dərc olunmuş tədbirlər: %(n)s. Baxın, rəyiniz nəyi dəyişdi."
+msgstr "Actions published based on your surveys: %(n)s. See what your feedback changed."
+
+msgctxt "surveys.actions"
+msgid "Sorğunun bütün auditoriyasına «tədbirlər dərc olundu» bildirişi göndərilsin? Bildiriş yalnız yeni dərc olunmuş tədbirlər üçün bir dəfə gedir."
+msgstr "Send an «actions published» notification to the whole survey audience? It goes out once, only for newly published actions."
+
+msgctxt "surveys.actions"
+msgid "Sorğunuz əsasında görülən tədbirlər dərc olundu"
+msgstr "Actions taken based on your survey have been published"
+
+msgctxt "surveys.actions"
+msgid "Sıra dəyişdi."
+msgstr "Order changed."
+
+msgctxt "surveys.actions"
+msgid "Tamamlandı"
+msgstr "Completed"
+
+msgctxt "surveys.actions"
+msgid "Tarix (istəyə görə)"
+msgstr "Date (optional)"
+
+msgctxt "surveys.actions"
+msgid "Tarix düzgün formatda deyil."
+msgstr "The date is not in a valid format."
+
+msgctxt "surveys.actions"
+msgid "Tədbir silindi."
+msgstr "Action deleted."
+
+msgctxt "surveys.actions"
+msgid "Tədbir silinsin?"
+msgstr "Delete this action?"
+
+msgctxt "surveys.actions"
+msgid "Tədbir tapılmadı."
+msgstr "Action not found."
+
+msgctxt "surveys.actions"
+msgid "Tədbir yadda saxlanıldı."
+msgstr "Action saved."
+
+msgctxt "surveys.actions"
+msgid "Tədbir əlavə olundu."
+msgstr "Action added."
+
+msgctxt "surveys.actions"
+msgid "Tədbirlər: %(n)s"
+msgstr "Actions: %(n)s"
+
+msgctxt "surveys.actions"
+msgid "Tələbələrin qaldırdığı məsələ — məs. «Müraciətlərə gec cavab verilir»"
+msgstr "Issue raised by students — e.g. «Requests are answered late»"
+
+msgctxt "surveys.actions"
+msgid "Tələbənin görəcəyi səhifə"
+msgstr "Page as students see it"
+
+msgctxt "surveys.actions"
+msgid "Vəziyyət"
+msgstr "Status"
+
+msgctxt "surveys.actions"
+msgid "Vəziyyət düzgün seçilməyib."
+msgstr "The status is not valid."
+
+msgctxt "surveys.actions"
+msgid "Yadda saxla"
+msgstr "Save"
+
+msgctxt "surveys.actions"
+msgid "Yeni tədbir"
+msgstr "New action"
+
+msgctxt "surveys.actions"
+msgid "Yuxarı"
+msgstr "Up"
+
+msgctxt "surveys.actions"
+msgid "görülən tədbir"
+msgstr "action taken"
+
+msgctxt "surveys.actions"
+msgid "görülən tədbirlər"
+msgstr "actions taken"
+
+msgctxt "surveys.actions"
+msgid "«%(title)s» sorğusunda dediklərinizə əsasən görülən işlərə baxın."
+msgstr "See what was done based on what you said in the «%(title)s» survey."
+
+msgctxt "surveys.actions"
+msgid "«Biz etdik» sahəsini doldurun."
+msgstr "Fill in the «We did» field."
+
+msgctxt "surveys.actions"
+msgid "«Siz dediniz» sahəsini doldurun."
+msgstr "Fill in the «You said» field."
+
+msgctxt "surveys.actions"
+msgid "İcra olunur"
+msgstr "In progress"
+
+msgctxt "surveys.actions"
+msgid "Əlavə et"
+msgstr "Add"

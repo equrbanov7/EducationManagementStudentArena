@@ -1,0 +1,65 @@
+{% load i18n %}
+{% comment %}Sahib 2026-12-08: «Görülən tədbirlər» tab-ı — «Siz dediniz — biz etdik». Yalnız yaradan / RİM / superadmin
+görür (builder_panels._editor_context). Hər bənd ayrıca formadır (JS-siz POST → yönləndirmə); vəziyyət layihənin
+select komponentidir. «Bildiriş göndər» yalnız dərc olunmuş, hələ bildirilməmiş bəndlər üçün BİR dəfə gedir.
+Stil: surveys/css/survey_actions.css (svba-*).{% endcomment %}
+{% with acts=bp.acts survey=bp.survey %}
+<section class="svb-card svba-intro" aria-labelledby="svba-title">
+    <h3 id="svba-title" class="svb-card__title"><i class="fas fa-bullhorn" aria-hidden="true"></i> {% trans "Siz dediniz — biz etdik" context "surveys.actions" %}</h3>
+    <p class="svc-note">{% trans "Sorğuda deyilənlərə cavab olaraq görülən və planlaşdırılan işləri yazın. Dərc olunan bəndləri sorğunun auditoriyası «Sorğular» bölməsində görür. Nəticələr, saylar və adlar göstərilmir." context "surveys.actions" %}</p>
+    <div class="svba-intro__row">
+        <span class="svc-chip svc-chip--muted">{% blocktrans trimmed with n=acts.count context "surveys.actions" %}Tədbirlər: {{ n }}{% endblocktrans %}</span>
+        <span class="svc-chip svc-chip--open">{% blocktrans trimmed with n=acts.published context "surveys.actions" %}Dərc olunub: {{ n }}{% endblocktrans %}</span>
+        <a class="svb-link" href="{{ acts.page_url }}" target="_blank" rel="noopener"><i class="fas fa-eye" aria-hidden="true"></i> {% trans "Tələbənin görəcəyi səhifə" context "surveys.actions" %}</a>
+    </div>
+    {% if acts.can_notify %}
+    <form method="post" action="{{ acts.post_url }}" class="svba-notify">
+        {% csrf_token %}<input type="hidden" name="op" value="notify"><input type="hidden" name="next" value="{{ acts.next_url }}">
+        <button type="submit" class="svc-btn svc-btn--primary"{% if not acts.pending_notice %} disabled{% endif %} data-ems-confirm="{% trans 'Sorğunun bütün auditoriyasına «tədbirlər dərc olundu» bildirişi göndərilsin? Bildiriş yalnız yeni dərc olunmuş tədbirlər üçün bir dəfə gedir.' context 'surveys.actions' %}" data-ems-confirm-danger="false">
+            <i class="fas fa-bell" aria-hidden="true"></i> {% trans "Bildiriş göndər" context "surveys.actions" %}
+        </button>
+        <span class="svc-note">{% if acts.pending_notice %}{% blocktrans trimmed with n=acts.pending_notice context "surveys.actions" %}Bildirilməmiş dərc olunmuş tədbir: {{ n }}{% endblocktrans %}{% else %}{% trans "Bütün dərc olunmuş tədbirlər barədə bildiriş artıq göndərilib." context "surveys.actions" %}{% endif %}</span>
+    </form>
+    {% else %}
+    <p class="svc-note">{% trans "Bildiriş sorğu dərc olunandan sonra göndərilə bilər." context "surveys.actions" %}</p>
+    {% endif %}
+</section>
+
+{% for item in acts.items %}
+<article class="svb-card svba-item{% if item.is_published %} is-published{% endif %}">
+    <header class="svba-item__head">
+        <span class="svba-item__num">{{ forloop.counter }}</span>
+        {% if item.is_published %}<span class="svc-chip svc-chip--open"><i class="fas fa-eye" aria-hidden="true"></i> {% trans "Dərc olunub" context "surveys.actions" %}</span>{% else %}<span class="svc-chip svc-chip--draft"><i class="fas fa-eye-slash" aria-hidden="true"></i> {% trans "Gizli" context "surveys.actions" %}</span>{% endif %}
+        {% if item.notified_at %}<span class="svc-chip svc-chip--muted"><i class="fas fa-bell" aria-hidden="true"></i> {% trans "Bildiriş gedib" context "surveys.actions" %}</span>{% endif %}
+        <div class="svba-item__tools">
+            {% if item.pk != acts.first_id %}
+            <form method="post" action="{{ acts.post_url }}">
+                {% csrf_token %}<input type="hidden" name="op" value="move"><input type="hidden" name="direction" value="up"><input type="hidden" name="item" value="{{ item.pk }}"><input type="hidden" name="next" value="{{ acts.next_url }}">
+                <button type="submit" class="svc-btn svc-btn--ghost svba-icon" title="{% trans 'Yuxarı' context 'surveys.actions' %}"><i class="fas fa-arrow-up" aria-hidden="true"></i><span class="svc-sr">{% trans "Yuxarı" context "surveys.actions" %}</span></button>
+            </form>
+            {% endif %}
+            {% if item.pk != acts.last_id %}
+            <form method="post" action="{{ acts.post_url }}">
+                {% csrf_token %}<input type="hidden" name="op" value="move"><input type="hidden" name="direction" value="down"><input type="hidden" name="item" value="{{ item.pk }}"><input type="hidden" name="next" value="{{ acts.next_url }}">
+                <button type="submit" class="svc-btn svc-btn--ghost svba-icon" title="{% trans 'Aşağı' context 'surveys.actions' %}"><i class="fas fa-arrow-down" aria-hidden="true"></i><span class="svc-sr">{% trans "Aşağı" context "surveys.actions" %}</span></button>
+            </form>
+            {% endif %}
+            <form method="post" action="{{ acts.post_url }}">
+                {% csrf_token %}<input type="hidden" name="op" value="delete"><input type="hidden" name="item" value="{{ item.pk }}"><input type="hidden" name="next" value="{{ acts.next_url }}">
+                <button type="submit" class="svc-btn svc-btn--danger svba-icon" title="{% trans 'Sil' context 'surveys.actions' %}" data-ems-confirm="{% trans 'Tədbir silinsin?' context 'surveys.actions' %}"><i class="fas fa-trash" aria-hidden="true"></i><span class="svc-sr">{% trans "Sil" context "surveys.actions" %}</span></button>
+            </form>
+        </div>
+    </header>
+    {% include "surveys/builder/_action_fields.html" with op="update" prefix=item.pk %}
+</article>
+{% empty %}
+<p class="svc-note svba-empty">{% trans "Hələ tədbir yoxdur. Aşağıdakı forma ilə ilk tədbiri əlavə edin." context "surveys.actions" %}</p>
+{% endfor %}
+
+{% if acts.count < acts.max_items %}
+<article class="svb-card svba-item svba-item--new">
+    <h3 class="svb-card__title"><i class="fas fa-plus" aria-hidden="true"></i> {% trans "Yeni tədbir" context "surveys.actions" %}</h3>
+    {% include "surveys/builder/_action_fields.html" with op="add" prefix="new" item=None %}
+</article>
+{% endif %}
+{% endwith %}
