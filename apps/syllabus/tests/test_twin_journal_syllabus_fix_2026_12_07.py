@@ -146,3 +146,47 @@ def test_refuses_slot_move_when_real_group_is_busy_at_that_time(world):
     assert caught.value.code == "real_group_slot_clash"
     world["syllabus"].refresh_from_db()
     assert world["syllabus"].offering_id == world["empty"].pk
+
+
+def test_real_with_inactive_own_syllabus_gets_a_share_and_undo_removes_it(world):
+    from apps.syllabus.models import SyllabusShare
+
+    stale = Syllabus.objects.create(
+        organization=world["org"],
+        subject=world["syllabus"].subject,
+        period=world["syllabus"].period,
+        offering=world["real"],
+        author=world["syllabus"].author,
+        chair_unit=world["syllabus"].chair_unit,
+        is_active=False,
+    )
+    counts = Counter()
+    batch = fixer.run(organization=world["org"], actor=world["actor"], counts=counts, pin=world["pin"])
+    assert counts["syllabi_shared"] == 1 and not counts["syllabi_moved"]
+    world["syllabus"].refresh_from_db()
+    assert world["syllabus"].offering_id == world["empty"].pk  # dosye yerində
+    assert SyllabusShare.objects.filter(syllabus=world["syllabus"], offering=world["real"]).exists()
+    real = CourseOffering.objects.get(pk=world["real"].pk)
+    assert syllabus_for_offering_obj(real) == world["syllabus"]
+    stale.refresh_from_db()
+    assert stale.offering_id == world["real"].pk and stale.is_active is False
+
+    undone = Counter()
+    fixer.undo(organization=world["org"], actor=world["actor"], counts=undone, batch=batch)
+    assert undone["shares_removed"] == 1
+    assert not SyllabusShare.objects.filter(offering=world["real"]).exists()
+    assert CourseOffering.objects.get(pk=world["empty"].pk).is_active is True
+
+
+def test_refuses_when_real_has_an_active_own_syllabus(world):
+    Syllabus.objects.create(
+        organization=world["org"],
+        subject=world["syllabus"].subject,
+        period=world["syllabus"].period,
+        offering=world["real"],
+        author=world["syllabus"].author,
+        chair_unit=world["syllabus"].chair_unit,
+    )
+    with pytest.raises(fixer.Refused) as caught:
+        _run(world)
+    assert caught.value.code == "real_has_own_syllabus"
