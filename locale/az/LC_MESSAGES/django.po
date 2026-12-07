@@ -45509,8 +45509,8 @@ msgstr "Laboratoriya"
 
 #: apps/registrar/templates/registrar/partials/_schedule_content.html:90
 msgctxt "registrar.schedule"
-msgid "həftə fərqi olan dərslər hüceyrədə bölünmüş göstərilir"
-msgstr "həftə fərqi olan dərslər hüceyrədə bölünmüş göstərilir"
+msgid "həftə fərqi olan dərslər xanada bölünmüş göstərilir"
+msgstr "həftə fərqi olan dərslər xanada bölünmüş göstərilir"
 
 #: apps/registrar/templates/registrar/partials/_schedule_content.html:101
 #: apps/registrar/templates/registrar/partials/_schedule_content.html:134
