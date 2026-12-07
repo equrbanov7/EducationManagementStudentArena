@@ -131216,3 +131216,82 @@ msgstr "Sie können diese Anfrage nicht schließen."
 msgctxt "applications.transition"
 msgid "Mətn ən çoxu %(n)s simvol ola bilər."
 msgstr "Der Text darf höchstens %(n)s Zeichen lang sein."
+msgctxt "registrar.journal_timing"
+msgid "Bu bal yalnız dərs bitənədək dəyişdirilə bilər — dərs artıq bitib. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın."
+msgstr "Diese Punktzahl kann nur bis zum Ende der Lehrveranstaltung geändert werden — sie ist bereits beendet. Für eine Änderung reichen Sie beim RİM einen schriftlichen Antrag ein."
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana dərsdən sonra %(w)s ərzində boş qalıb — artıq yazıla bilməz. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın."
+msgstr "Diese Zelle blieb nach der Lehrveranstaltung %(w)s lang leer und kann nicht mehr ausgefüllt werden. Für eine Änderung reichen Sie beim RİM einen schriftlichen Antrag ein."
+
+#, python-format
+msgctxt "registrar.journal"
+msgid "bal dərs bitənədək dəyişdirilə bilər; boş xanaya dərsdən sonra %(e)s ərzində yazılır."
+msgstr "eine Punktzahl kann bis zum Ende der Lehrveranstaltung geändert werden; eine leere Zelle kann innerhalb von %(e)s nach der Lehrveranstaltung ausgefüllt werden."
+
+msgctxt "registrar.journal_timing"
+msgid "bal dərs bitdikdən sonra dəyişdirilmir"
+msgstr "eine Punktzahl kann nach dem Ende der Lehrveranstaltung nicht geändert werden"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "boş xanaya dərsdən %(w)s sonra yazılmır"
+msgstr "eine leere Zelle kann %(w)s nach der Lehrveranstaltung nicht mehr ausgefüllt werden"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "i/e yazıldıqdan %(w)s sonra dəyişdirilmir"
+msgstr "eine Markierung „anwesend“ kann %(w)s nach der Eintragung nicht mehr geändert werden"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "q/b yazıldıqdan %(w)s sonra dəyişdirilmir"
+msgstr "eine Abwesenheit kann %(w)s nach der Eintragung nicht mehr geändert werden"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana kilidlənib: %(reason)s. Siz bunu %(when)s yazmısınız, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Diese Zelle ist gesperrt: %(reason)s. Sie haben dies am %(when)s eingetragen; seitdem sind %(elapsed)s vergangen. Für eine Korrektur wenden Sie sich an das RİM."
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana kilidlənib: %(reason)s. Dərs %(end)s bitib, balı %(when)s yazmısınız. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Diese Zelle ist gesperrt: %(reason)s. Die Lehrveranstaltung endete am %(end)s; Sie haben die Punktzahl am %(when)s eingetragen. Für eine Korrektur wenden Sie sich an das RİM."
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana kilidlənib: %(reason)s. Dərs %(when)s bitib, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Diese Zelle ist gesperrt: %(reason)s. Die Lehrveranstaltung endete am %(when)s; seitdem sind %(elapsed)s vergangen. Für eine Korrektur wenden Sie sich an das RİM."
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana kilidlənib: %(reason)s. Dərs %(when)s açılıb, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Diese Zelle ist gesperrt: %(reason)s. Die Lehrveranstaltung wurde am %(when)s eröffnet; seitdem sind %(elapsed)s vergangen. Für eine Korrektur wenden Sie sich an das RİM."
+
+msgid "Xana kilidlənib — dəyişiklik yazılmadı. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Die Zelle ist gesperrt — die Änderung wurde nicht gespeichert. Für eine Korrektur wenden Sie sich an das RİM."
+
+msgid "Yazılmış qeydi «—» ilə silmək olmaz — xananı q/b, i/e və ya bala dəyişin. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Ein eingetragener Wert kann nicht mit „—“ gelöscht werden — ändern Sie die Zelle in abwesend, anwesend oder eine Punktzahl. Für eine Korrektur wenden Sie sich an das RİM."
+
+#, python-format
+msgctxt "registrar.journal_lock"
+msgid "%(n)s dəqiqə"
+msgid_plural "%(n)s dəqiqə"
+msgstr[0] "%(n)s Minute"
+msgstr[1] "%(n)s Minuten"
+
+#, python-format
+msgctxt "registrar.journal_lock"
+msgid "%(n)s saat"
+msgid_plural "%(n)s saat"
+msgstr[0] "%(n)s Stunde"
+msgstr[1] "%(n)s Stunden"
+
+#, python-format
+msgctxt "registrar.journal_lock"
+msgid "%(n)s gün"
+msgid_plural "%(n)s gün"
+msgstr[0] "%(n)s Tag"
+msgstr[1] "%(n)s Tage"

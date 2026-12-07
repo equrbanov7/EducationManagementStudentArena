@@ -128637,3 +128637,82 @@ msgstr "Bu başvuruyu kapatamazsınız."
 msgctxt "applications.transition"
 msgid "Mətn ən çoxu %(n)s simvol ola bilər."
 msgstr "Metin en fazla %(n)s karakter olabilir."
+msgctxt "registrar.journal_timing"
+msgid "Bu bal yalnız dərs bitənədək dəyişdirilə bilər — dərs artıq bitib. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın."
+msgstr "Bu puan yalnızca ders bitene kadar değiştirilebilir — ders zaten bitti. Değişiklik için RİM'e başvurup dilekçe yazın."
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana dərsdən sonra %(w)s ərzində boş qalıb — artıq yazıla bilməz. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın."
+msgstr "Bu hücre dersten sonra %(w)s boyunca boş kaldı — artık doldurulamaz. Değişiklik için RİM'e başvurup dilekçe yazın."
+
+#, python-format
+msgctxt "registrar.journal"
+msgid "bal dərs bitənədək dəyişdirilə bilər; boş xanaya dərsdən sonra %(e)s ərzində yazılır."
+msgstr "puan ders bitene kadar değiştirilebilir; boş hücre dersten sonra %(e)s içinde doldurulabilir."
+
+msgctxt "registrar.journal_timing"
+msgid "bal dərs bitdikdən sonra dəyişdirilmir"
+msgstr "puan ders bittikten sonra değiştirilemez"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "boş xanaya dərsdən %(w)s sonra yazılmır"
+msgstr "boş hücre dersten %(w)s sonra doldurulamaz"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "i/e yazıldıqdan %(w)s sonra dəyişdirilmir"
+msgstr "«katıldı» kaydı yazıldıktan %(w)s sonra değiştirilemez"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "q/b yazıldıqdan %(w)s sonra dəyişdirilmir"
+msgstr "devamsızlık yazıldıktan %(w)s sonra değiştirilemez"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana kilidlənib: %(reason)s. Siz bunu %(when)s yazmısınız, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Bu hücre kilitlendi: %(reason)s. Bunu %(when)s tarihinde yazdınız, %(elapsed)s geçti. Düzeltme için RİM'e başvurun."
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana kilidlənib: %(reason)s. Dərs %(end)s bitib, balı %(when)s yazmısınız. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Bu hücre kilitlendi: %(reason)s. Ders %(end)s tarihinde bitti, puanı %(when)s tarihinde yazdınız. Düzeltme için RİM'e başvurun."
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana kilidlənib: %(reason)s. Dərs %(when)s bitib, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Bu hücre kilitlendi: %(reason)s. Ders %(when)s tarihinde bitti, %(elapsed)s geçti. Düzeltme için RİM'e başvurun."
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana kilidlənib: %(reason)s. Dərs %(when)s açılıb, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Bu hücre kilitlendi: %(reason)s. Ders %(when)s tarihinde açıldı, %(elapsed)s geçti. Düzeltme için RİM'e başvurun."
+
+msgid "Xana kilidlənib — dəyişiklik yazılmadı. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Hücre kilitli — değişiklik kaydedilmedi. Düzeltme için RİM'e başvurun."
+
+msgid "Yazılmış qeydi «—» ilə silmək olmaz — xananı q/b, i/e və ya bala dəyişin. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Yazılmış kayıt «—» ile silinemez — hücreyi devamsızlık, katıldı veya puan olarak değiştirin. Düzeltme için RİM'e başvurun."
+
+#, python-format
+msgctxt "registrar.journal_lock"
+msgid "%(n)s dəqiqə"
+msgid_plural "%(n)s dəqiqə"
+msgstr[0] "%(n)s dakika"
+msgstr[1] "%(n)s dakika"
+
+#, python-format
+msgctxt "registrar.journal_lock"
+msgid "%(n)s saat"
+msgid_plural "%(n)s saat"
+msgstr[0] "%(n)s saat"
+msgstr[1] "%(n)s saat"
+
+#, python-format
+msgctxt "registrar.journal_lock"
+msgid "%(n)s gün"
+msgid_plural "%(n)s gün"
+msgstr[0] "%(n)s gün"
+msgstr[1] "%(n)s gün"

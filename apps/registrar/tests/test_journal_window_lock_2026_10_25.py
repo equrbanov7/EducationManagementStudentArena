@@ -140,24 +140,26 @@ class MarkLockTest(TestCase):
             mark = self._mark()
             self.assertEqual((mark.status, mark.score), (AttendanceStatus.PRESENT, Decimal("8")))
 
-    def test_locked_after_fifteen_minutes_from_first_write(self):
+    def test_qb_locked_fifteen_minutes_after_it_was_written(self):
+        # Sahib 2026-12-07: saat q/b-nin YAZILDIĞI andan sayılır; eyni dəyərin geri-göndərişi saatı uzatmır.
+        # Bal artıq dərs sonuna kimi dəyişir — bax test_journal_cell_locks_2026_12_07.
         with bypass_rls():
             self._save("absent")
             created = self._mark().created_at
-            self._save("present", "7")  # 2-ci yazı — kilid saatı uzanmır
+            self._save("absent")
             self.assertEqual(self._mark().created_at, created)
             _age(self._mark(), 16)
             result = self._save("present", "9")
             self.assertEqual(result["written"], 0)
             self.assertEqual(result["locked"], 1)
-            self.assertIn("15 dəqiqədən çox əvvəl yazılıb", result["locked_reason"])
-            self.assertEqual(self._mark().score, Decimal("7"))
+            self.assertIn("q/b yazıldıqdan 15 dəqiqə sonra dəyişdirilmir", result["locked_reason"])
+            self.assertEqual(self._mark().status, AttendanceStatus.ABSENT)
 
     def test_unchanged_resubmission_is_not_a_lock_error(self):
         with bypass_rls():
-            self._save("present", "7")
+            self._save("absent")
             _age(self._mark(), 60)
-            result = self._save("present", "7")
+            result = self._save("absent")
             self.assertEqual(result, {"written": 0, "rejected": 0})
 
     def test_legacy_cell_is_always_locked(self):
@@ -249,28 +251,21 @@ class AutosaveLockTest(TestCase):
         with bypass_rls():
             gradebook.save_marks(
                 offering=self.offering,
-                entries=[
-                    {
-                        "lesson_id": self.lesson.id,
-                        "enrollment_id": self.enrollment.id,
-                        "status": "present",
-                        "score": "7",
-                    }
-                ],
+                entries=[{"lesson_id": self.lesson.id, "enrollment_id": self.enrollment.id, "status": "absent"}],
                 by_user=self.teacher,
-            )  # ballı xana (balsız i/e 2026-10-26-dan pəncərədən sonra da dəyişir)
+            )  # q/b xanası (bal 2026-12-07-dən dərs sonuna kimi, i/e 24 saat dəyişir)
             _age(LessonMark.objects.get(lesson=self.lesson), 16)
         client = self._client()
-        resp = self._post(client, autosave="1")
+        resp = self._post(client, autosave="1", **{f"att__{self.lesson.id}__{self.enrollment.id}": "present"})
         self.assertEqual(resp.status_code, 409)
         body = resp.json()
         self.assertEqual(body["code"], "mark_locked")
-        self.assertIn("RİM-ə müraciət edib təqdimat yazın", body["message"])
+        self.assertIn("Düzəliş üçün RİM-ə müraciət edin", body["message"])  # 2026-12-07 mətn formatı
         # Adi «Yadda saxla» — yazı yoxdur, xəbərdarlıq mesajı.
-        resp = self._post(client)
+        resp = self._post(client, **{f"att__{self.lesson.id}__{self.enrollment.id}": "present"})
         self.assertEqual(resp.status_code, 302)
         with bypass_rls():
-            self.assertEqual(LessonMark.objects.get(lesson=self.lesson).status, AttendanceStatus.PRESENT)
+            self.assertEqual(LessonMark.objects.get(lesson=self.lesson).status, AttendanceStatus.ABSENT)
 
     def test_page_renders_lock_marker_and_dialog_texts(self):
         with bypass_rls():

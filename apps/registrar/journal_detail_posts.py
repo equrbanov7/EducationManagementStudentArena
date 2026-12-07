@@ -10,7 +10,7 @@ Hüquq (birbaşa redaktor) və bölünmüş jurnalın əhatəsi ``journal_detail
 from __future__ import annotations
 
 from django.contrib import messages
-from django.db import transaction
+from django.db import InternalError, transaction
 from django.http import Http404, HttpResponseForbidden
 from django.shortcuts import redirect
 from django.urls import reverse
@@ -201,6 +201,25 @@ def _create(request, offering, bypass, full_reason, *, allow_past, **fields):
     return lesson
 
 
+def _frozen_message() -> str:
+    return _("Xana kilidlənib — dəyişiklik yazılmadı. Düzəliş üçün RİM-ə müraciət edin.")
+
+
+def _cleared_cell(lesson_id, enrollment_id, expected) -> dict:
+    """Dolu xanaya «—» gəlib (köhnə vərəq / qaralama) — server silmir; klient xananı əvvəlki dəyərə qaytarır."""
+    message = _(
+        "Yazılmış qeydi «—» ilə silmək olmaz — xananı q/b, i/e və ya bala dəyişin. Düzəliş üçün RİM-ə müraciət edin."
+    )
+    return {
+        "key": f"{lesson_id}__{enrollment_id}",
+        "code": "clear",
+        "value": expected,
+        "written_at": "",
+        "lock_at": "",
+        "message": message,
+    }
+
+
 def handle_save_marks(request, offering):
     """Parse editable grid cells → save_marks.
 
@@ -213,6 +232,7 @@ def handle_save_marks(request, offering):
 
     full_edit = journal_full_edit.active_for(request.user, offering)
     entries = []
+    cleared = []  # «—» dolu xanaya — yazılmır, klientə bildirilir (sahib 2026-12-07: «səssiz itməsin»)
     tri_state = any(key.startswith("att__") for key in request.POST)
     if tri_state:
         for key, raw in request.POST.items():
@@ -241,6 +261,8 @@ def handle_save_marks(request, offering):
                 if (score or "").strip():
                     raw = AttendanceStatus.PRESENT
                 else:
+                    if expected:  # dolu xananı «—» ilə silmək müəllim yolunda yoxdur — yadda saxlanmış sayılmasın
+                        cleared.append(_cleared_cell(lesson_id, enrollment_id, expected))
                     continue  # boş xana — işarə yazılmır
             entry = {"lesson_id": lesson_id, "enrollment_id": enrollment_id, "status": raw, "expected": expected}
             if score is not None:
@@ -286,12 +308,22 @@ def handle_save_marks(request, offering):
             full_reason=journal_full_edit.posted_reason(request) if full_edit else "",
             override_locks=full_edit and journal_full_edit.rim_override(request.user, offering),
         )
+    except InternalError:
+        # Sahib 2026-12-07: DB trigger-i (xana kilidi) servisdən sərt çıxsa 500 + sonsuz təkrar yox — kilid cavabı.
+        if autosave:
+            return journal_autosave.refused(_frozen_message(), code="mark_locked")
+        messages.error(request, _frozen_message())
+        return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
     except AuditWriteFailed:  # data bərpasının audit sətri yazılmadı — heç nə saxlanmadı (fail-closed)
         if autosave:
             return journal_autosave.refused(audit_failure_message(), code="audit_failed")
         messages.error(request, audit_failure_message())
         return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
     written, rejected = result["written"], result["rejected"]
+    if cleared:
+        result["locked_cells"] = [*result.get("locked_cells", []), *cleared]
+        result["locked"] = result.get("locked", 0) + len(cleared)
+        result["locked_reason"] = result.get("locked_reason") or cleared[0]["message"]
     if autosave and result.get("reason_required"):  # klient səbəb dialoqunu açıb təkrar göndərir
         message = journal_full_edit.reason_required_message()
         return journal_autosave.refused(message, code=journal_full_edit.REASON_REQUIRED_CODE)
@@ -301,7 +333,7 @@ def handle_save_marks(request, offering):
         messages.warning(request, journal_full_edit.reason_required_message())
     # dərs günü / yazma pəncərəsi / aktivləşdirmə pəncərəsi; kilidli xana (15 dəq. / köçürülmüş / düzəliş)
     blocked_reason = " ".join(filter(None, (result.get("blocked_reason"), result.get("locked_reason"))))
-    if entries and not written:
+    if (entries or cleared) and not written:
         messages.warning(
             request,
             blocked_reason or _("Heç bir xana yazılmadı — dərs günü qaydası və ya xana kilidi buna imkan vermədi."),

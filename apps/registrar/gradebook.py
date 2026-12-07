@@ -37,7 +37,7 @@ from apps.registrar.models import (
 )
 
 # Redaktə pəncərələri (defolt 120 dəqiqə; RİM rəhbəri «Sistem tənzimləmələri»ndən dəyişir; DB trigger də qoruyur).
-from . import journal_edit_windows  # noqa: E402
+from . import journal_cell_locks, journal_edit_windows  # noqa: E402
 from .journal_edit_windows import LESSON_EDIT_WINDOW, EntryRule, lesson_edit_window, mark_edit_window  # noqa: E402,F401
 
 DEFAULT_LESSON_HOURS = 2
@@ -278,8 +278,7 @@ def get_offering_journal(
     lesson_summary = journal_window.lesson_summaries(lessons, enrollments, mark_map, total_students)
     has_lab_groups = bool(lab_groups.offering_groups(offering))
 
-    # Yeni işarə: dərs günü (+ gecikmiş yazı günləri) və aktivləşdirmə pəncərəsi — servis qaydası ilə EYNİ.
-    entry_rule = EntryRule.current(now=now)
+    entry_rule = EntryRule.current(now=now)  # yeni işarə: dərs günü/gecikmə/aktivləşdirmə/«—» 24 saat — servislə EYNİ
     markable = {lesson.id: entry_rule.allows(lesson) and not lesson.is_passive for lesson in lessons}  # passiv: yox
     lock_window, presence_window = mark_edit_window(), journal_edit_windows.presence_edit_window()  # bir dəfə oxunur
     lesson_meta = [
@@ -333,30 +332,18 @@ def get_offering_journal(
                 )
                 continue
             corrected = mark is not None and mark.id in corrected_mark_ids
-            # Balsız i/e öz müddətində (sahib 2026-11-21) dəyişir — dərsə yeni qeyd yazmaq olursa (2026-10-26).
-            lock_reason = journal_edit_windows.mark_lock_reason(
-                mark,
-                now=now,
-                window=lock_window,
-                presence_window=presence_window,
-                entry_open=markable[lesson.id],
-                unsupported_score=mark is not None and mark.score is not None and not lesson_allows_score(lesson),
-            )
-            locked = corrected or bool(lock_reason)
+            # Sahib 2026-12-07: q/b 15 dəq., bal dərs sonu, i/e 24 saat, boş «—» dərsdən 24 saat + canlı taymer.
             cells.append(
-                {
-                    "lesson": lesson,
-                    "mark": mark,
-                    "allows_score": lesson_allows_score(lesson),
-                    "locked": locked,
-                    # time / legacy / entry / presence (i/e müddəti) — kilidli xana dialoqu (journal_mark_lock.js).
-                    "lock_reason": "" if corrected else lock_reason,
-                    # Rəsmi düzəlişli xana müəllim üçün kilidli (yalnız admin düzəlişi dəyişir).
-                    "corrected": corrected,
-                    # yazıla bilən: mövcud işarə pəncərə içində, YA boş xana yeni qeyd qəbul edən dərsdə
-                    "writable": (not corrected)
-                    and ((mark is not None and not locked) or (mark is None and markable[lesson.id])),
-                }
+                journal_cell_locks.grid_cell(
+                    mark,
+                    lesson,
+                    entry_rule,
+                    markable=markable[lesson.id],
+                    corrected=corrected,
+                    allows_score=lesson_allows_score(lesson),
+                    window=lock_window,
+                    presence_window=presence_window,
+                )
             )
         # Birləşmədən gələn qayıb saatı buraxılış həddinə DAXİLDİR (bax
         # guest_merge): əks halda alt qrup birləşməsi hədd sayğacını sıfırlayardı.
