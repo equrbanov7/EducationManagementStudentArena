@@ -129981,3 +129981,7 @@ msgstr "Ссылка заработает с дня открытия (%(date)s).
 msgctxt "surveys.builder"
 msgid "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
 msgstr "Опрос закрыт — новые ответы по ссылке не принимаются."
+
+msgctxt "applications"
+msgid "Avadanlıq və texniki nasazlıq (kompüter, proyektor, internet, printer, kart oxuyucu və s.) — İnformasiya Texnologiyaları mərkəzi"
+msgstr "Оборудование и технические неисправности (компьютер, проектор, интернет, принтер, считыватель карт и т. п.) — Центр информационных технологий"

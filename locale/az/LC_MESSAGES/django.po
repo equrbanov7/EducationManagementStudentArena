@@ -128967,3 +128967,7 @@ msgstr "Link açılış günündən (%(date)s) işləyəcək."
 msgctxt "surveys.builder"
 msgid "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
 msgstr "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
+
+msgctxt "applications"
+msgid "Avadanlıq və texniki nasazlıq (kompüter, proyektor, internet, printer, kart oxuyucu və s.) — İnformasiya Texnologiyaları mərkəzi"
+msgstr "Avadanlıq və texniki nasazlıq (kompüter, proyektor, internet, printer, kart oxuyucu və s.) — İnformasiya Texnologiyaları mərkəzi"

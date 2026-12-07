@@ -131455,3 +131455,7 @@ msgstr "Der Link funktioniert ab dem Eröffnungstag (%(date)s)."
 msgctxt "surveys.builder"
 msgid "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
 msgstr "Die Umfrage ist geschlossen — über den Link werden keine neuen Antworten angenommen."
+
+msgctxt "applications"
+msgid "Avadanlıq və texniki nasazlıq (kompüter, proyektor, internet, printer, kart oxuyucu və s.) — İnformasiya Texnologiyaları mərkəzi"
+msgstr "Geräte und technische Störungen (Computer, Beamer, Internet, Drucker, Kartenleser usw.) — Zentrum für Informationstechnologie"

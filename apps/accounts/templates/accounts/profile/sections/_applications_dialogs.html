@@ -64,6 +64,11 @@ panel fokuslanır (§7).{% endcomment %}
       <ul class="apx-errors" data-apx-errors hidden></ul>
       <div>
         <span class="apx-field__label">{% trans "Hansı şöbəyə?" context "applications" %} <span class="apx-req">*</span></span>
+        {# Sahib 2026-12-08: hər cür avadanlıq nasazlığı İT mərkəzinə (şöbə kodu it_merkezi). #}
+        <div class="apx-info apx-info--route" data-apx-it-hint>
+          <i class="fas fa-screwdriver-wrench" aria-hidden="true"></i>
+          <span>{% trans "Avadanlıq və texniki nasazlıq (kompüter, proyektor, internet, printer, kart oxuyucu və s.) — İnformasiya Texnologiyaları mərkəzi" context "applications" %}</span>
+        </div>
         <div class="apx-options" data-apx-unit-list></div>
       </div>
       <div>

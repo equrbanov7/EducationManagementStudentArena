@@ -128876,3 +128876,7 @@ msgstr "Bağlantı açılış gününden (%(date)s) itibaren çalışacak."
 msgctxt "surveys.builder"
 msgid "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
 msgstr "Anket kapalı — bağlantı üzerinden yeni yanıt kabul edilmiyor."
+
+msgctxt "applications"
+msgid "Avadanlıq və texniki nasazlıq (kompüter, proyektor, internet, printer, kart oxuyucu və s.) — İnformasiya Texnologiyaları mərkəzi"
+msgstr "Donanım ve teknik arızalar (bilgisayar, projeksiyon, internet, yazıcı, kart okuyucu vb.) — Bilgi Teknolojileri Merkezi"

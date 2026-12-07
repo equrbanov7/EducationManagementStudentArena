@@ -39,6 +39,18 @@ PERM_VIEW_ALL = "application.view_all"
 #: Kataloq redaktəsi ilə idarə olunur: tenant rolu şöbədən çıxarsa səlahiyyət də gedir.
 RESPONDER_UNIT_CODE = "rim"
 
+#: Sahib 2026-12-08 (MR-1226 — 11-ci otaqda kompüterlər işləmir): avadanlıq və texniki nasazlıq (kompüter,
+#: proyektor, Wi-Fi/internet, printer, turniket/kart oxuyucu, lift, işıq) «İnformasiya Texnologiyaları
+#: mərkəzi»nə yönləndirilir. RİM (``rim``) proqram/sistem tərəfidir, avadanlığa baxmır.
+IT_CENTER_UNIT_CODE = "it_merkezi"
+
+#: Şöbə kodu → struktur vahidinin SABİT açarı (``OrgUnit.settings["structure_key"]``-in son hissəsi —
+#: ``apply_org_structure`` planı onu ``"<mənbə>:<açar>"`` kimi yazır, bax ``organizations.structure_plan``).
+#: Bu şöbələri ROL ADI yox, həmin vahidin ÜZVLƏRİ emal edir: mərkəzin işçilərinin ayrıca rolu yoxdur
+#: (heyət siyahısında müdir ``admin_unit_head``, əməkdaşlar ``member`` alıb — o rollar başqa inzibati
+#: şöbələrdə də var, rol adı ilə bağlamaq hamısını emalçı edərdi). Üzvlük vahidin ÖZÜNƏ bağlı olmalıdır.
+MEMBER_HANDLED_UNITS = {IT_CENTER_UNIT_CODE: "it_center"}
+
 
 class SenderFamily(models.TextChoices):
     """Göndərənin ailəsi — hansı növləri yarada biləcəyini müəyyən edir."""
@@ -289,7 +301,8 @@ DEFAULT_UNIT_SEED = (
     {
         "code": "rim",
         "name": "RİM (Rəqəmsal İnkişaf Mərkəzi)",
-        "note": "sistem girişi, texniki nasazlıq",
+        # 2026-12-08: «texniki nasazlıq» çıxdı — avadanlıq nasazlığı İT mərkəzinə gedir (applications 0017).
+        "note": "sistem girişi, hesab, elektron sistem problemləri",
         # 2026-10-26 (sahib): RİM əməkdaşı da RİM şöbəsinin emalçısıdır — əvvəl yalnız rəhbər
         # cavab verə bilirdi, əməkdaş «Bütün müraciətlər»i yalnız OXUYURDU (mövcud: applications 0007).
         "handler_role_names": ["ikt_rehber", "rim_staff"],
@@ -304,6 +317,17 @@ DEFAULT_UNIT_SEED = (
         "handler_role_names": ["exam_center", "exam_center_head", "exam_center_staff"],
         "resolve_by": ResolveBy.ORGANIZATION.value,
         "default_sla_days": 3,
+    },
+    {
+        # 2026-12-08 (sahib): hər cür avadanlıq nasazlığı bura. Emalçı — mərkəzin ÜZVLƏRİ
+        # (``MEMBER_HANDLED_UNITS``), rol siyahısı boşdur; tenant istəsə rol da əlavə edə bilər.
+        "code": IT_CENTER_UNIT_CODE,
+        "name": "İnformasiya Texnologiyaları mərkəzi",
+        "note": "avadanlıq və texniki nasazlıq: kompüter, proyektor, Wi-Fi/internet, printer, turniket və kart "
+        "oxuyucu, lift, işıq",
+        "handler_role_names": [],
+        "resolve_by": ResolveBy.ORGANIZATION.value,
+        "default_sla_days": 2,
     },
 )
 
@@ -496,6 +520,8 @@ __all__ = [
     "GRADE_APPEAL_HINT",
     "GRADE_APPEAL_KIND_CODE",
     "HANDLER_ACTION_SOURCES",
+    "IT_CENTER_UNIT_CODE",
+    "MEMBER_HANDLED_UNITS",
     "MAX_ATTACHMENTS_PER_ACTION",
     "MAX_ATTACHMENT_MB",
     "MAX_BODY_LENGTH",
