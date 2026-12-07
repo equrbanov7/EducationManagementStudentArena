@@ -234,7 +234,11 @@ def filter_fields(survey, filters) -> list:
             PARAMS["language"],
             pgettext(CTX, "Tədris bölməsi"),
             value.get(PARAMS["language"], ""),
-            [{"value": code, "label": language_label(code)} for code in LANGUAGES if code in languages],
+            [
+                {"value": code, "label": language_label(code)}
+                for code in LANGUAGES
+                if code in languages or code == filters.language
+            ],
         ),
         _select(
             PARAMS["group_id"],

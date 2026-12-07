@@ -57,3 +57,8 @@ class ResultsPanelTest(InterimWorld):
         self.assertNotContains(rim, "≈ ")
         creator = self.page(self.qc, self.builder_results(self.survey))
         self.assertNotContains(creator, 'data-svb-participation-by="language"')
+
+    def test_selected_language_without_answers_keeps_its_label(self):
+        page = self.page(self.rim, self.builder_results(self.survey) + "&sv_lang=ru")
+        self.assertContains(page, '<option value="ru" selected>Rus bölməsi</option>', html=False)
+        self.assertNotContains(page, "<strong>ru</strong>")
