@@ -39,12 +39,14 @@ TYPE_META = {
 }
 
 _OPEN_APPEAL_TONE = "warning"
+#: Onlayn cəhd + kağız vərəq sətri (sahib 2026-12-07, ``evaluated_review_paper``) — ikisi də «imtahan».
+_EXAM_TYPES = frozenset({"exam", "paper"})
 
 
 def _type_label(item):
     """İşin növü / imtahanın formatı (Test / Yazılı / Praktiki / Lab …). 2026-12-05-dən mərhələ (Sınaq / Midterm /
     Final) bura qarışdırılmır — ayrıca çip (``stage_label``) və ayrıca «Mərhələ» süzgəci."""
-    if item["type"] == "exam":
+    if item["type"] in _EXAM_TYPES:
         return item.get("exam_kind_label") or pgettext("profile.pending_review", "type_exam")
     return {
         "assignment": pgettext("profile.pending_review", "type_assignment"),
@@ -67,15 +69,15 @@ def decorate_rows(page_items, appeal_map):
     """Görünən səhifənin sətirlərinə ekran sahələri əlavə edir (sorğusuz)."""
     for item in page_items:
         student = item["student"]
-        key = item.get("exam_kind") if item["type"] == "exam" else item["type"]
+        key = item.get("exam_kind") if item["type"] in _EXAM_TYPES else item["type"]
         modifier, icon = TYPE_META.get(key or "", ("exam", "fa-file-alt"))
         item["student_display"] = student.get_full_name() or student.username
         item["initials"] = _initials(student)
         item["type_modifier"] = modifier
         item["type_icon"] = icon
         item["type_label"] = _type_label(item)
-        item["stage_label"] = (item.get("exam_category_label") or "") if item["type"] == "exam" else ""
-        item["is_exam"] = item["type"] == "exam"
+        item["stage_label"] = (item.get("exam_category_label") or "") if item["type"] in _EXAM_TYPES else ""
+        item["is_exam"] = item["type"] in _EXAM_TYPES
         item["row_date"] = _item_date(item)
         appeal = appeal_map.get(item.get("attempt_id")) if item["type"] == "exam" else None
         if appeal:
@@ -86,7 +88,7 @@ def decorate_rows(page_items, appeal_map):
 
 def build_kpi_tiles(items, appeal_map):
     since = timezone.now() - timedelta(days=RECENT_DAYS)
-    exam_count = sum(1 for item in items if item["type"] == "exam")
+    exam_count = sum(1 for item in items if item["type"] in _EXAM_TYPES)
     recent = sum(1 for item in items if _item_date(item) and _item_date(item) >= since)
     students = {item.get("student_id") or item["student"].pk for item in items}
     groups = {item.get("group_name") for item in items if item.get("group_name")}
