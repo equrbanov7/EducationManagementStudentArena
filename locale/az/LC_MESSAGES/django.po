@@ -128967,3 +128967,55 @@ msgstr "Link açılış günündən (%(date)s) işləyəcək."
 msgctxt "surveys.builder"
 msgid "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
 msgstr "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
+
+msgctxt "core.runtime_settings"
+msgid "Hamı (superadmin xaric)"
+msgstr "Hamı (superadmin xaric)"
+
+msgctxt "core.runtime_settings"
+msgid "Yalnız müəllim və əməkdaşlar"
+msgstr "Yalnız müəllim və əməkdaşlar"
+
+msgctxt "core.runtime_settings"
+msgid "Yalnız tələbələr"
+msgstr "Yalnız tələbələr"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» seçimi"
+msgstr "«Məni yadda saxla» seçimi"
+
+msgctxt "core.runtime_settings"
+msgid "Açıqdırsa giriş səhifəsində «Məni yadda saxla» qutusu görünür. İşarələyən istifadəçi brauzeri bağlayıb açanda yenidən daxil olmur. Söndürüləndə qutu gizlənir və əvvəl yadda saxlanmış sessiyalar da növbəti sorğuda adi qaydaya qayıdır. Superadmin üçün heç vaxt işləmir."
+msgstr "Açıqdırsa giriş səhifəsində «Məni yadda saxla» qutusu görünür. İşarələyən istifadəçi brauzeri bağlayıb açanda yenidən daxil olmur. Söndürüləndə qutu gizlənir və əvvəl yadda saxlanmış sessiyalar da növbəti sorğuda adi qaydaya qayıdır. Superadmin üçün heç vaxt işləmir."
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» kimlər üçündür"
+msgstr "«Məni yadda saxla» kimlər üçündür"
+
+msgctxt "core.runtime_settings"
+msgid "Seçimdən istifadə edə bilən istifadəçilər. Başqaları qutunu işarələsə də, sessiyaları adi qayda ilə işləyir. Superadmin həmişə xaricdir."
+msgstr "Seçimdən istifadə edə bilən istifadəçilər. Başqaları qutunu işarələsə də, sessiyaları adi qayda ilə işləyir. Superadmin həmişə xaricdir."
+
+msgctxt "core.runtime_settings"
+msgid "Yadda saxlanmış girişin müddəti"
+msgstr "Yadda saxlanmış girişin müddəti"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» ilə daxil olan istifadəçi girişdən bu qədər gün sonra yenidən daxil olmalıdır (istifadə etsə belə). Dəyişiklik yeni girişlərə aiddir."
+msgstr "«Məni yadda saxla» ilə daxil olan istifadəçi girişdən bu qədər gün sonra yenidən daxil olmalıdır (istifadə etsə belə). Dəyişiklik yeni girişlərə aiddir."
+
+msgctxt "core.runtime_settings"
+msgid "Yadda saxlanmış girişdə hərəkətsizlikdən sonra çıxış"
+msgstr "Yadda saxlanmış girişdə hərəkətsizlikdən sonra çıxış"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» ilə daxil olan istifadəçi bu qədər saat sistemə heç girməsə, yenidən daxil olmalıdır (168 saat = 7 gün). Yuxarıdakı adi hərəkətsizlik limiti onlara aid deyil."
+msgstr "«Məni yadda saxla» ilə daxil olan istifadəçi bu qədər saat sistemə heç girməsə, yenidən daxil olmalıdır (168 saat = 7 gün). Yuxarıdakı adi hərəkətsizlik limiti onlara aid deyil."
+
+msgctxt "accounts.form.login.label"
+msgid "Məni yadda saxla"
+msgstr "Məni yadda saxla"
+
+msgctxt "accounts.login"
+msgid "Paylaşılan / ümumi kompüterdə işarələməyin"
+msgstr "Paylaşılan / ümumi kompüterdə işarələməyin"

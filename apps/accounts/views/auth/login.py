@@ -18,7 +18,7 @@ from ...forms import CustomLoginForm, CustomPasswordResetForm, OTPPasswordResetC
 from ...middleware import POST_LOGIN_REDIRECT_GUARD_SESSION_KEY
 from ...services import get_otp_timer_context
 from ...services.account_block_notice import blocked_login_notice
-from ...session_policy import pop_ended_notice
+from ...session_policy import apply_remember, pop_ended_notice, remember_offered
 from ...tokens import password_reset_token_generator
 from ._shared import (
     _clear_login_rate_limits_after_password_reset,
@@ -172,6 +172,8 @@ class CustomLoginView(LoginView):
                 "login_portal_message": self._audience_message(audience),
                 # Sahib 2026-10-27: sessiya fəaliyyətsizlik / bağlı brauzer qaydası ilə bitibsə — səbəb bir dəfə.
                 "session_ended_notice": pop_ended_notice(self.request) if self.request.method == "GET" else "",
+                # Sahib 2026-12-08: «Məni yadda saxla» qutusu — açar söndürülübsə / portal əhatədə deyilsə gizli.
+                "remember_me_offered": remember_offered(audience),
             }
         )
         # Sahib 2026-10-01: blok zamanı geri sayım. POST-da ``post()`` hesablayır; GET-də (səhifə
@@ -323,6 +325,9 @@ class CustomLoginView(LoginView):
             return self.form_invalid(form)
         response = super().form_valid(form)
         self.request.session[POST_LOGIN_REDIRECT_GUARD_SESSION_KEY] = True
+        # Sahib 2026-12-08: «Məni yadda saxla» — ``login()`` sessiyanı yenilədikdən SONRA; ilk giriş / admin OTP
+        # addımları eyni sessiyada gedir, qeyd onlardan keçir. Superadmin qaçış yolunda ``cleaned_data`` yoxdur.
+        apply_remember(self.request, form.get_user(), bool(getattr(form, "cleaned_data", {}).get("remember_me")))
         return response
 
 

@@ -10,6 +10,13 @@ Sahib: «müəllim brauzeri bağlayıb və ya kompüteri söndürüb yenidən a�
    sorğunun vaxtını (``SEEN_KEY``) saxlayır; açıq səhifə ``static/js/core/session_keepalive.js`` ilə mütəmadi
    «buradayam» pingi göndərir. Bu limit qədər HEÇ BİR sorğu gəlməyibsə sessiya bitir.
 
+«Məni yadda saxla» (sahib 2026-12-08): girişdə qutu işarələnib və istifadəçiyə icazə varsa (``remember_allowed``:
+ümumi açar, rol əhatəsi, superadmin HEÇ VAXT) sessiyada :data:`REMEMBER_KEY` qeyd olunur. Belə sessiyaya yuxarıdakı
+iki qat tətbiq olunmur; ömrü ``session.remember_days`` (mütləq tarix, sürüşmür), fəaliyyətsizlik limiti
+``session.remember_inactivity_hours`` (``SessionTimeoutMiddleware``). Açar söndürüləndə / rol artıq əhatədə deyilsə
+qeyd növbəti sorğuda silinir və sessiya adi qaydaya qayıdır. Parol dəyişikliyi (sessiya hash-i), blok və çıxış
+yadda saxlanmış sessiyanı da adi sessiya kimi bitirir.
+
 İmtahan istisnası: zal bileti sessiyada, imtahan-verən yol, başlanmış cəhd (``in_progress``, son 12 saat) və ya
 aparıcının aktiv canlı imtahanı varsa sessiya HEÇ VAXT bu qatlarla (və fəaliyyətsizlik limiti ilə) bitirilmir.
 Yoxlama yalnız çıxış qərarı anında edilir (nadir) — adi sorğuya sorğu (DB) əlavə etmir.
@@ -34,6 +41,8 @@ SEEN_KEY = "_ems_seen"
 ENDED_KEY = "_ems_session_ended"
 #: Hesab növü (tələbə / heyət) — sessiyada bir dəfə hesablanır (``{"uid": pk, "kind": ...}``).
 KIND_KEY = "_ems_session_kind"
+#: «Məni yadda saxla» ilə yaradılmış sessiya (``True``) — yalnız :func:`apply_remember` yazır.
+REMEMBER_KEY = "_ems_remember"
 
 REASON_IDLE = "idle"
 REASON_PRESENCE = "presence"
@@ -85,8 +94,77 @@ def remember_at_login(request, user) -> None:
         logger.warning("session_policy: login-time kind lookup failed", exc_info=True)
 
 
+def _is_superadmin(request, user) -> bool:
+    """Superadmin faktı: admin 2FA qapısının sessiyaya yazdığı fakt, yoxdursa hesablanır və yazılır (bir dəfə)."""
+    from core.access_facts import FACT_SUPERADMIN, cached_access_facts, remember_access_facts
+    from core.permissions import is_superadmin_user
+
+    cached = cached_access_facts(request.session, user.pk).get(FACT_SUPERADMIN)
+    if isinstance(cached, bool):
+        return cached
+    value = is_superadmin_user(user)
+    remember_access_facts(request, user, **{FACT_SUPERADMIN: value})
+    return value
+
+
+def remember_allowed(request, user) -> bool:
+    """«Məni yadda saxla» bu istifadəçiyə icazəlidirmi: ümumi açar + rol əhatəsi; superadmin HEÇ VAXT."""
+    rs = _session_settings()
+    if not rs.remember_enabled() or _is_superadmin(request, user):
+        return False
+    scope = rs.remember_scope()
+    if scope == rs.REMEMBER_ALL:
+        return True
+    is_student = session_kind(request, user) == "student"
+    return is_student if scope == rs.REMEMBER_STUDENTS else not is_student
+
+
+def remember_offered(audience: str) -> bool:
+    """Giriş səhifəsində qutu göstərilsinmi (portal: «student» / «staff»); son qərar girişdə ``remember_allowed``."""
+    rs = _session_settings()
+    if not rs.remember_enabled():
+        return False
+    scope = rs.remember_scope()
+    if scope == rs.REMEMBER_STUDENTS:
+        return audience == "student"
+    if scope == rs.REMEMBER_STAFF:
+        return audience != "student"
+    return True
+
+
+def apply_remember(request, user, wanted) -> bool:
+    """Girişdən SONRA (``login()`` sessiyanı yeniləyib): seçim + icazə varsa sessiya uzunömürlü olur.
+
+    Ömür mütləq tarixdir (``set_expiry(datetime)``) — sorğular onu uzatmır; kuki ``Secure``/``HttpOnly``/
+    ``SameSite`` bayraqları Django-nun sessiya ayarlarından gəlir (dəyişmir).
+    """
+    session = request.session
+    if wanted and remember_allowed(request, user):
+        session[REMEMBER_KEY] = True
+        session.set_expiry(timezone.now() + timedelta(seconds=_session_settings().remember_seconds()))
+        return True
+    if session.pop(REMEMBER_KEY, None):
+        session.set_expiry(None)
+        apply_browser_close(request, user)
+    return False
+
+
+def remembered(request, user) -> bool:
+    """Bu sorğuda sessiya yadda saxlanmış sayılırmı; icazə artıq yoxdursa qeyd silinir (adi qaydaya qayıdır)."""
+    session = request.session
+    if not session.get(REMEMBER_KEY):
+        return False
+    if remember_allowed(request, user):
+        return True
+    session.pop(REMEMBER_KEY, None)
+    session.set_expiry(None)
+    return False
+
+
 def in_scope(request, user) -> bool:
-    """Brauzer-bağlanma + «brauzer açıq deyil» qaydaları bu istifadəçiyə aiddirmi."""
+    """Brauzer-bağlanma + «brauzer açıq deyil» qaydaları bu istifadəçiyə aiddirmi (yadda saxlanmış sessiyaya yox)."""
+    if request.session.get(REMEMBER_KEY):
+        return False
     rs = _session_settings()
     scope = rs.browser_close_scope()
     if scope == rs.SCOPE_OFF:
@@ -175,8 +253,10 @@ __all__ = [
     "KIND_KEY",
     "REASON_IDLE",
     "REASON_PRESENCE",
+    "REMEMBER_KEY",
     "SEEN_KEY",
     "apply_browser_close",
+    "apply_remember",
     "ended_message",
     "exam_in_progress",
     "heartbeat_seconds",
@@ -184,6 +264,9 @@ __all__ = [
     "parse_stamp",
     "pop_ended_notice",
     "presence_seconds",
+    "remember_allowed",
     "remember_at_login",
+    "remember_offered",
+    "remembered",
     "session_kind",
 ]

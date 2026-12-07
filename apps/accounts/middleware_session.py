@@ -12,6 +12,9 @@ Sahib 2026-10-27 əlavələri (bax :mod:`apps.accounts.session_policy`):
   lokallaşdırılmış «yenidən daxil olun» pəncərəsi göstərir, xam xəta yox); adi sorğu view-a davam edir
   (``login_required`` giriş səhifəsinə aparır, orada səbəb bir dəfə göstərilir).
 * İmtahan gedişində (``session_policy.exam_in_progress``) sessiya bitirilmir.
+
+Sahib 2026-12-08: «Məni yadda saxla» ilə yaradılmış sessiyada (``session_policy.remembered``) fəaliyyətsizlik limiti
+``session.remember_inactivity_hours``-dur, brauzer-bağlanma / «brauzer açıq deyil» qatları tətbiq olunmur.
 """
 
 from __future__ import annotations
@@ -68,10 +71,15 @@ class SessionTimeoutMiddleware:
         self.write_interval = getattr(settings, "SESSION_ACTIVITY_WRITE_INTERVAL", 300)
         self._ping_path = None
 
-    def _timeout_seconds(self):
-        """2026-10-03: «Sistem tənzimləmələri»ndə RİM rəhbərinin dəyəri (saat) varsa o, yoxdursa mühitin ayarı."""
-        from core import runtime_settings
+    def _timeout_seconds(self, remembered=False):
+        """2026-10-03: «Sistem tənzimləmələri»ndə RİM rəhbərinin dəyəri (saat) varsa o, yoxdursa mühitin ayarı.
 
+        2026-12-08: yadda saxlanmış sessiya üçün ayrıca limit (``session.remember_inactivity_hours``).
+        """
+        from core import runtime_settings, runtime_settings_session
+
+        if remembered:
+            return runtime_settings_session.remember_idle_seconds()
         hours = runtime_settings.override("session.idle_hours")
         return int(hours) * 3600 if hours else self.timeout_seconds
 
@@ -105,10 +113,11 @@ class SessionTimeoutMiddleware:
         session = request.session
         last_activity = session_policy.parse_stamp(session.get("last_activity"))
         seen = session_policy.parse_stamp(session.get(session_policy.SEEN_KEY)) or last_activity
+        remembered = session_policy.remembered(request, user)
         presence = session_policy.presence_seconds(request, user)
 
         reason = None
-        if last_activity and (now - last_activity).total_seconds() > self._timeout_seconds():
+        if last_activity and (now - last_activity).total_seconds() > self._timeout_seconds(remembered):
             reason = session_policy.REASON_IDLE
         elif presence and seen and (now - seen).total_seconds() > presence:
             reason = session_policy.REASON_PRESENCE

@@ -129981,3 +129981,55 @@ msgstr "Ссылка заработает с дня открытия (%(date)s).
 msgctxt "surveys.builder"
 msgid "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
 msgstr "Опрос закрыт — новые ответы по ссылке не принимаются."
+
+msgctxt "core.runtime_settings"
+msgid "Hamı (superadmin xaric)"
+msgstr "Все (кроме суперадмина)"
+
+msgctxt "core.runtime_settings"
+msgid "Yalnız müəllim və əməkdaşlar"
+msgstr "Только преподаватели и сотрудники"
+
+msgctxt "core.runtime_settings"
+msgid "Yalnız tələbələr"
+msgstr "Только студенты"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» seçimi"
+msgstr "Опция «Запомнить меня»"
+
+msgctxt "core.runtime_settings"
+msgid "Açıqdırsa giriş səhifəsində «Məni yadda saxla» qutusu görünür. İşarələyən istifadəçi brauzeri bağlayıb açanda yenidən daxil olmur. Söndürüləndə qutu gizlənir və əvvəl yadda saxlanmış sessiyalar da növbəti sorğuda adi qaydaya qayıdır. Superadmin üçün heç vaxt işləmir."
+msgstr "Если включено, на странице входа появляется флажок «Запомнить меня». Пользователю, который его отметил, не нужно входить снова после закрытия и открытия браузера. Если выключено, флажок скрыт, а ранее запомненные сессии при следующем запросе возвращаются к обычным правилам. Для суперадмина не действует никогда."
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» kimlər üçündür"
+msgstr "Кому доступно «Запомнить меня»"
+
+msgctxt "core.runtime_settings"
+msgid "Seçimdən istifadə edə bilən istifadəçilər. Başqaları qutunu işarələsə də, sessiyaları adi qayda ilə işləyir. Superadmin həmişə xaricdir."
+msgstr "Пользователи, которым доступна опция. У остальных сессия работает по обычным правилам, даже если они отметят флажок. Суперадмин всегда исключён."
+
+msgctxt "core.runtime_settings"
+msgid "Yadda saxlanmış girişin müddəti"
+msgstr "Срок запомненного входа"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» ilə daxil olan istifadəçi girişdən bu qədər gün sonra yenidən daxil olmalıdır (istifadə etsə belə). Dəyişiklik yeni girişlərə aiddir."
+msgstr "Пользователь, вошедший с «Запомнить меня», должен войти снова через столько дней после входа (даже если он продолжает работать). Изменение касается новых входов."
+
+msgctxt "core.runtime_settings"
+msgid "Yadda saxlanmış girişdə hərəkətsizlikdən sonra çıxış"
+msgstr "Выход после бездействия при запомненном входе"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» ilə daxil olan istifadəçi bu qədər saat sistemə heç girməsə, yenidən daxil olmalıdır (168 saat = 7 gün). Yuxarıdakı adi hərəkətsizlik limiti onlara aid deyil."
+msgstr "Если пользователь, вошедший с «Запомнить меня», не заходит в систему столько часов, ему нужно войти снова (168 часов = 7 дней). Обычный лимит бездействия выше к нему не применяется."
+
+msgctxt "accounts.form.login.label"
+msgid "Məni yadda saxla"
+msgstr "Запомнить меня"
+
+msgctxt "accounts.login"
+msgid "Paylaşılan / ümumi kompüterdə işarələməyin"
+msgstr "Не отмечайте на общем или публичном компьютере"

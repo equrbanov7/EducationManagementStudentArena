@@ -394,6 +394,30 @@ body.auth-body {
 }
 
 /* --- Forgot-password link --- */
+/* Sahib 2026-12-08: «Məni yadda saxla» — Bootstrap form-check + kiçik xəbərdarlıq. */
+.auth-remember {
+    margin: -6px 0 0;
+    text-align: left;
+}
+
+.auth-remember .form-check-input {
+    cursor: pointer;
+}
+
+.auth-remember__label {
+    color: var(--ems-neutral-700);
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.auth-remember__hint {
+    margin: 2px 0 0;
+    color: var(--ems-text-muted);
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
 .auth-forgot-password {
     text-align: right;
     margin-top: -6px;

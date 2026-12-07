@@ -51,6 +51,14 @@ class CustomLoginForm(AuthenticationForm):
         ),
     )
 
+    # Sahib 2026-12-08: «Məni yadda saxla» — defolt söndürülü; icazə/müddət ``session_policy.apply_remember``-də.
+    remember_me = forms.BooleanField(
+        required=False,
+        initial=False,
+        label=pgettext_lazy("accounts.form.login.label", "Məni yadda saxla"),
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input", "aria-describedby": "id_remember_me_hint"}),
+    )
+
     def confirm_login_allowed(self, user):
         """
         Extend default active-user check with organization suspension guard.

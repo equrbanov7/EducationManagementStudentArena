@@ -131455,3 +131455,55 @@ msgstr "Der Link funktioniert ab dem Eröffnungstag (%(date)s)."
 msgctxt "surveys.builder"
 msgid "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
 msgstr "Die Umfrage ist geschlossen — über den Link werden keine neuen Antworten angenommen."
+
+msgctxt "core.runtime_settings"
+msgid "Hamı (superadmin xaric)"
+msgstr "Alle (außer Superadmin)"
+
+msgctxt "core.runtime_settings"
+msgid "Yalnız müəllim və əməkdaşlar"
+msgstr "Nur Lehrkräfte und Mitarbeitende"
+
+msgctxt "core.runtime_settings"
+msgid "Yalnız tələbələr"
+msgstr "Nur Studierende"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» seçimi"
+msgstr "Option «Angemeldet bleiben»"
+
+msgctxt "core.runtime_settings"
+msgid "Açıqdırsa giriş səhifəsində «Məni yadda saxla» qutusu görünür. İşarələyən istifadəçi brauzeri bağlayıb açanda yenidən daxil olmur. Söndürüləndə qutu gizlənir və əvvəl yadda saxlanmış sessiyalar da növbəti sorğuda adi qaydaya qayıdır. Superadmin üçün heç vaxt işləmir."
+msgstr "Wenn aktiviert, zeigt die Anmeldeseite das Kästchen «Angemeldet bleiben». Wer es ankreuzt, muss sich nach dem Schließen und erneuten Öffnen des Browsers nicht erneut anmelden. Wenn deaktiviert, wird das Kästchen ausgeblendet und bereits gemerkte Sitzungen kehren bei der nächsten Anfrage zu den normalen Regeln zurück. Gilt nie für den Superadmin."
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» kimlər üçündür"
+msgstr "Wer «Angemeldet bleiben» nutzen darf"
+
+msgctxt "core.runtime_settings"
+msgid "Seçimdən istifadə edə bilən istifadəçilər. Başqaları qutunu işarələsə də, sessiyaları adi qayda ilə işləyir. Superadmin həmişə xaricdir."
+msgstr "Benutzer, die die Option nutzen dürfen. Für alle anderen gelten die normalen Regeln, auch wenn sie das Kästchen ankreuzen. Der Superadmin ist immer ausgenommen."
+
+msgctxt "core.runtime_settings"
+msgid "Yadda saxlanmış girişin müddəti"
+msgstr "Dauer der gemerkten Anmeldung"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» ilə daxil olan istifadəçi girişdən bu qədər gün sonra yenidən daxil olmalıdır (istifadə etsə belə). Dəyişiklik yeni girişlərə aiddir."
+msgstr "Wer sich mit «Angemeldet bleiben» anmeldet, muss sich so viele Tage nach der Anmeldung erneut anmelden (auch bei laufender Nutzung). Eine Änderung gilt für neue Anmeldungen."
+
+msgctxt "core.runtime_settings"
+msgid "Yadda saxlanmış girişdə hərəkətsizlikdən sonra çıxış"
+msgstr "Abmeldung nach Inaktivität bei gemerkter Anmeldung"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» ilə daxil olan istifadəçi bu qədər saat sistemə heç girməsə, yenidən daxil olmalıdır (168 saat = 7 gün). Yuxarıdakı adi hərəkətsizlik limiti onlara aid deyil."
+msgstr "Nutzt jemand, der sich mit «Angemeldet bleiben» angemeldet hat, das System so viele Stunden nicht, muss er sich erneut anmelden (168 Stunden = 7 Tage). Das normale Inaktivitätslimit oben gilt für ihn nicht."
+
+msgctxt "accounts.form.login.label"
+msgid "Məni yadda saxla"
+msgstr "Angemeldet bleiben"
+
+msgctxt "accounts.login"
+msgid "Paylaşılan / ümumi kompüterdə işarələməyin"
+msgstr "Nicht auf einem gemeinsam genutzten oder öffentlichen Computer ankreuzen"
