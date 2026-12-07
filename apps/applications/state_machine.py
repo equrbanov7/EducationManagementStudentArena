@@ -8,7 +8,8 @@ submitted ──baxış──▶ in_review ──┬── resolve ──▶ res
      │                           ├── return_for_correction (səbəb) ──▶ returned ──resubmit──▶ submitted
      │                           ├── assign ──▶ assigned
      │                           └── forward (qeyd ≥10) ──▶ forwarded  (cari şöbə DƏYİŞİR)
-     └── cancel (yalnız sahib, açıq ikən) ──▶ cancelled                     [terminal]
+     ├── cancel (yalnız sahib, açıq ikən) ──▶ cancelled                     [terminal]
+     └── close_with_reason (sahib VƏ ya emalçı, açıq ikən, səbəb) ──▶ closed [terminal]
 ```
 
 Bu modul YALNIZ qaydaları saxlayır — DB yazısı ``services.workflow``-dadır.
@@ -22,7 +23,13 @@ from dataclasses import dataclass
 
 from django.utils.translation import pgettext
 
-from .constants import HANDLER_ACTION_SOURCES, OPEN_STATUSES, ApplicationStatus
+from .constants import (
+    HANDLER_ACTION_SOURCES,
+    MAX_CLOSE_REASON_LENGTH,
+    MIN_NOTE_LENGTH,
+    OPEN_STATUSES,
+    ApplicationStatus,
+)
 
 #: ``TransitionDenied`` mətnlərinin tərcümə konteksti (``services.submit`` / ``services.workflow`` eyni
 #: literalı işlədir — i18n skaneri yalnız modulun öz string sabitini həll edir).
@@ -63,11 +70,15 @@ class Action:
     CLOSE = "close"
     CLOSE_WAITING = "close_waiting"
     CANCEL = "cancel"
+    #: Sahib 2026-12-08: «müraciəti bağla» — səbəb MƏCBURİ, yazışmada görünür.
+    CLOSE_WITH_REASON = "close_with_reason"
 
 
 #: Əməli kim edir: ``handler`` (cari şöbə) | ``sender`` (müraciət sahibi).
 ACTOR_HANDLER = "handler"
 ACTOR_SENDER = "sender"
+#: Həm müraciət sahibi, həm də qərar hüququ olan emalçı (``access.can_act``).
+ACTOR_ANY = "any"
 
 
 @dataclass(frozen=True)
@@ -80,6 +91,8 @@ class ActionRule:
     reason_required: bool = False
     #: Əməl mətni (qeyd/səbəb) ən azı neçə simvol olmalıdır.
     min_text_length: int = 0
+    #: Əməl mətninin yuxarı həddi (0 = məhdudiyyət yoxdur).
+    max_text_length: int = 0
 
 
 _HANDLER_SOURCES = frozenset(HANDLER_ACTION_SOURCES)
@@ -188,6 +201,15 @@ RULES = {
         target=ApplicationStatus.CANCELLED.value,
         actor=ACTOR_SENDER,
     ),
+    Action.CLOSE_WITH_REASON: ActionRule(
+        name=Action.CLOSE_WITH_REASON,
+        sources=frozenset(OPEN_STATUSES),
+        target=ApplicationStatus.CLOSED.value,
+        actor=ACTOR_ANY,
+        reason_required=True,
+        min_text_length=MIN_NOTE_LENGTH,
+        max_text_length=MAX_CLOSE_REASON_LENGTH,
+    ),
 }
 
 #: Emalçının cavab qutusundakı əməllər (UI düymələri) — sıralama dizayn §4.7.
@@ -203,6 +225,7 @@ HANDLER_ACTIONS = (
     Action.MARK_SEEN,
 )
 SENDER_ACTIONS = (Action.PROVIDE_INFO, Action.RESUBMIT, Action.CLOSE, Action.REOPEN, Action.CANCEL)
+SHARED_ACTIONS = (Action.CLOSE_WITH_REASON,)
 
 
 def rule_for(action: str) -> ActionRule:
@@ -241,15 +264,23 @@ def ensure_allowed(*, action: str, status: str, text: str = "") -> ActionRule:
             pgettext(_CTX, "Mətn ən azı %(n)s simvol olmalıdır.") % {"n": rule.min_text_length},
             {"action": action, "min_length": rule.min_text_length},
         )
+    if rule.max_text_length and len(cleaned) > rule.max_text_length:
+        raise TransitionDenied(
+            "transition.text_too_long",
+            pgettext(_CTX, "Mətn ən çoxu %(n)s simvol ola bilər.") % {"n": rule.max_text_length},
+            {"action": action, "max_length": rule.max_text_length},
+        )
     return rule
 
 
 def available_actions(*, status: str, is_handler: bool, is_sender: bool) -> tuple:
     """Bu status + bu aktor üçün mümkün əməllər (UI ``allowed_actions``)."""
     actions = []
-    for name in HANDLER_ACTIONS + SENDER_ACTIONS:
+    for name in HANDLER_ACTIONS + SENDER_ACTIONS + SHARED_ACTIONS:
         rule = RULES[name]
         if status not in rule.sources:
+            continue
+        if rule.actor == ACTOR_ANY and not (is_handler or is_sender):
             continue
         if rule.actor == ACTOR_HANDLER and not is_handler:
             continue
@@ -260,6 +291,7 @@ def available_actions(*, status: str, is_handler: bool, is_sender: bool) -> tupl
 
 
 __all__ = [
+    "ACTOR_ANY",
     "ACTOR_HANDLER",
     "ACTOR_SENDER",
     "Action",
@@ -267,6 +299,7 @@ __all__ = [
     "HANDLER_ACTIONS",
     "RULES",
     "SENDER_ACTIONS",
+    "SHARED_ACTIONS",
     "TransitionDenied",
     "available_actions",
     "ensure_allowed",

@@ -129717,3 +129717,22 @@ msgstr "Итоговая ведомость баллов"
 msgctxt "registrar.final_sheet"
 msgid "Yığcam yekun vərəqi Excel (xlsx) olaraq yüklə"
 msgstr "Скачать краткую итоговую ведомость в Excel (xlsx)"
+
+msgctxt "applications.content"
+msgid "Müraciəti bağla"
+msgstr "Закрыть обращение"
+
+msgctxt "applications.content"
+msgid "Müraciət niyə bağlanır? Səbəb yazışmada müəllif və vaxtla görünəcək."
+msgstr ""
+"Почему обращение закрывается? Причина появится в переписке с автором и "
+"временем."
+
+msgctxt "applications.transition"
+msgid "Bu müraciəti bağlaya bilməzsiniz."
+msgstr "Вы не можете закрыть это обращение."
+
+#, python-format
+msgctxt "applications.transition"
+msgid "Mətn ən çoxu %(n)s simvol ola bilər."
+msgstr "Текст может содержать не более %(n)s символов."

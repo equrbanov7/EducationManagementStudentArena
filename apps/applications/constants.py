@@ -198,6 +198,8 @@ MIN_BODY_LENGTH = 20
 MAX_SUBJECT_LENGTH = 255
 MAX_BODY_LENGTH = 20000
 MIN_NOTE_LENGTH = 10
+#: «Müraciəti bağla» səbəbinin yuxarı həddi (sahib 2026-12-08).
+MAX_CLOSE_REASON_LENGTH = 1000
 
 #: «Həll olundu» statusunda cavabsız qalan müraciət neçə iş günündən sonra
 #: avtomatik bağlanır (dizayn §3.4 «tələbə təsdiqləyir və ya avtomatik»).
@@ -497,6 +499,7 @@ __all__ = [
     "MAX_ATTACHMENTS_PER_ACTION",
     "MAX_ATTACHMENT_MB",
     "MAX_BODY_LENGTH",
+    "MAX_CLOSE_REASON_LENGTH",
     "MAX_SUBJECT_LENGTH",
     "MIN_BODY_LENGTH",
     "MIN_NOTE_LENGTH",

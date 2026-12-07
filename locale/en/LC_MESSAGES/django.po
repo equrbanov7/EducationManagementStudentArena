@@ -129520,3 +129520,22 @@ msgstr "Final score sheet"
 msgctxt "registrar.final_sheet"
 msgid "Yığcam yekun vərəqi Excel (xlsx) olaraq yüklə"
 msgstr "Download the compact final sheet as Excel (xlsx)"
+
+msgctxt "applications.content"
+msgid "Müraciəti bağla"
+msgstr "Close request"
+
+msgctxt "applications.content"
+msgid "Müraciət niyə bağlanır? Səbəb yazışmada müəllif və vaxtla görünəcək."
+msgstr ""
+"Why is the request being closed? The reason will appear in the conversation "
+"with its author and time."
+
+msgctxt "applications.transition"
+msgid "Bu müraciəti bağlaya bilməzsiniz."
+msgstr "You cannot close this request."
+
+#, python-format
+msgctxt "applications.transition"
+msgid "Mətn ən çoxu %(n)s simvol ola bilər."
+msgstr "Text can be at most %(n)s characters long."

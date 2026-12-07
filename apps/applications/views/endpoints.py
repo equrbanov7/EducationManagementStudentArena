@@ -218,7 +218,7 @@ def _action_kwargs(request, organization, action):
             "body": request.POST.get("body", ""),
             "files": files,
         }
-    if action in {Action.RETURN_FOR_CORRECTION, Action.REJECT, Action.CANCEL}:
+    if action in {Action.RETURN_FOR_CORRECTION, Action.REJECT, Action.CANCEL, Action.CLOSE_WITH_REASON}:
         return {"reason": text}
     if action in {Action.RESOLVE, Action.REQUEST_INFO, Action.PROVIDE_INFO, Action.REOPEN}:
         return {"text": text, "files": files}

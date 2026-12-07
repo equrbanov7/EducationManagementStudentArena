@@ -128618,3 +128618,22 @@ msgstr "Final puan çizelgesi"
 msgctxt "registrar.final_sheet"
 msgid "Yığcam yekun vərəqi Excel (xlsx) olaraq yüklə"
 msgstr "Kısa final çizelgesini Excel (xlsx) olarak indir"
+
+msgctxt "applications.content"
+msgid "Müraciəti bağla"
+msgstr "Başvuruyu kapat"
+
+msgctxt "applications.content"
+msgid "Müraciət niyə bağlanır? Səbəb yazışmada müəllif və vaxtla görünəcək."
+msgstr ""
+"Başvuru neden kapatılıyor? Gerekçe yazışmada yazarı ve zamanıyla birlikte "
+"görünecek."
+
+msgctxt "applications.transition"
+msgid "Bu müraciəti bağlaya bilməzsiniz."
+msgstr "Bu başvuruyu kapatamazsınız."
+
+#, python-format
+msgctxt "applications.transition"
+msgid "Mətn ən çoxu %(n)s simvol ola bilər."
+msgstr "Metin en fazla %(n)s karakter olabilir."

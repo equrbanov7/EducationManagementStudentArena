@@ -131197,3 +131197,22 @@ msgstr "Abschlussnotenblatt"
 msgctxt "registrar.final_sheet"
 msgid "Yığcam yekun vərəqi Excel (xlsx) olaraq yüklə"
 msgstr "Kompaktes Abschlussblatt als Excel (xlsx) herunterladen"
+
+msgctxt "applications.content"
+msgid "Müraciəti bağla"
+msgstr "Anfrage schließen"
+
+msgctxt "applications.content"
+msgid "Müraciət niyə bağlanır? Səbəb yazışmada müəllif və vaxtla görünəcək."
+msgstr ""
+"Warum wird die Anfrage geschlossen? Der Grund erscheint im Verlauf mit "
+"Verfasser und Zeitpunkt."
+
+msgctxt "applications.transition"
+msgid "Bu müraciəti bağlaya bilməzsiniz."
+msgstr "Sie können diese Anfrage nicht schließen."
+
+#, python-format
+msgctxt "applications.transition"
+msgid "Mətn ən çoxu %(n)s simvol ola bilər."
+msgstr "Der Text darf höchstens %(n)s Zeichen lang sein."
