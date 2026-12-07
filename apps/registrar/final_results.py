@@ -104,6 +104,7 @@ def _enrollments(organization, period):
             "period",
             "group_id",
             "subject_id",
+            "course_format",  # intensiv jurnalda fəallıq üçün 1 qiymət (sahib 2026-12-07) — sorğusuz
         )
     }
     # ``legacy_qb_fail`` — donmuş açılışda ``finals.legacy_attendance_fail`` oxuyur (təxirə salınsa N+1).

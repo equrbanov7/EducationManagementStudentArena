@@ -503,11 +503,12 @@ def build_evaluation_maps_for(organization, *, enrollment_ids, offering_ids, stu
 
 
 def _part_time(enrollment, maps):
-    """Tələbə qiyabidirmi — map-ın tənbəl toplu oxusu (yalnız 1 qiymətli tələbədə sorğu, hamısına TƏK)."""
+    """Tələbə qiyabidirmi — map-ın tənbəl toplu oxusu (yalnız 1 qiymətli tələbədə sorğu, hamısına TƏK); intensiv
+    jurnal (sahib 2026-12-07) yüklənmiş açılışdan, sorğusuz."""
     pending = maps.get("part_time")
     if pending is None:
-        return partial(part_time.student_is_part_time, enrollment)
-    return pending.lazy(enrollment.student_id)
+        return part_time.intensive_or(enrollment, partial(part_time.student_is_part_time, enrollment))
+    return part_time.intensive_or(enrollment, pending.lazy(enrollment.student_id))
 
 
 def evaluate_enrollment(enrollment, maps) -> dict:

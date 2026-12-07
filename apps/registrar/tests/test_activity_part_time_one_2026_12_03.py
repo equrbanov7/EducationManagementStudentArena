@@ -131,7 +131,7 @@ class PartTimeOneSettingTest(SimpleTestCase):
     def test_syllabus_note_mentions_part_time(self):
         note = af.activity_note(("seminar",), split=True, min_two=True, part_time_one=True)
         self.assertIn("Ən azı 2 qiymət", note)
-        self.assertIn("Qiyabi tələbələrdə 1 qiymət kifayətdir", note)
+        self.assertIn("Qiyabi tələbələrdə və intensiv kurslarda 1 qiymət kifayətdir", note)  # sahib 2026-12-07
         self.assertNotIn("Qiyabi", af.activity_note(("seminar",), split=True, min_two=True, part_time_one=False))
         self.assertNotIn("Qiyabi", af.activity_note(("seminar",), split=True, min_two=False, part_time_one=True))
 

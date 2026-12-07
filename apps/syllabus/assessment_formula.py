@@ -102,8 +102,9 @@ MIN_TWO_NOTE = pgettext_lazy(
     "Ən azı 2 qiymət sayılır: tələbənin semestrdə cəmi 1 qiyməti varsa, ikinci qiymət 0 hesablanır "
     "(məsələn, 10 + 0 = 5 bal).",
 )
-#: Qiyabi istisnası (sahib 2026-12-03: «qiyabilərdə, 2 yox 1 qiymət bəs edir hər şeyə, bütün fənlərə aiddir»).
-PART_TIME_ONE_NOTE = pgettext_lazy(_CTX, "Qiyabi tələbələrdə 1 qiymət kifayətdir.")
+#: Qiyabi istisnası (sahib 2026-12-03: «qiyabilərdə, 2 yox 1 qiymət bəs edir hər şeyə, bütün fənlərə aiddir»);
+#: sahib 2026-12-07: intensiv kurslarda da 1 qiymət kifayətdir (eyni RİM açarı).
+PART_TIME_ONE_NOTE = pgettext_lazy(_CTX, "Qiyabi tələbələrdə və intensiv kurslarda 1 qiymət kifayətdir.")
 #: 5 + 5 düsturunun İKİ sətri (seminar + laboratoriya olan fəndə).
 SPLIT_PART_LABELS = {
     SEMINAR: pgettext_lazy(_CTX, "Seminar ballarının ortası"),
@@ -186,7 +187,7 @@ def activity_label(kinds, *, split=None) -> str:
 
 def activity_note(kinds, *, split=None, min_two=None, part_time_one=None) -> str:
     """Fəallıq sətrinin izahı; ``min_two`` — minimum-2 qaydası (``None`` → CARİ RİM tənzimləməsi, sahib 2026-12-02);
-    ``part_time_one`` — qiyabi istisnası (``None`` → CARİ RİM tənzimləməsi, sahib 2026-12-03).
+    ``part_time_one`` — qiyabi və intensiv kurs istisnası (``None`` → CARİ RİM tənzimləməsi, sahib 2026-12-03 / 12-07).
     5 + 5 bölgüsündə (seminar + lab) əlavə cümlə yoxdur — hər növün payı onsuz da öz qiymətlərindən gəlir."""
     kinds = normalize_kinds(kinds)
     split_on = kinds != (LEVEL,) and _split(split)

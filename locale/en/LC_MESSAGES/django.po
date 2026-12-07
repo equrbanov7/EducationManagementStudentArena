@@ -129504,3 +129504,15 @@ msgstr ""
 msgctxt "surveys.breakdown"
 msgid "İştirak — %(dim)s üzrə"
 msgstr "Participation by %(dim)s"
+
+msgctxt "syllabus.assessment"
+msgid "Qiyabi tələbələrdə və intensiv kurslarda 1 qiymət kifayətdir."
+msgstr "For part-time students and in intensive courses 1 grade is enough."
+
+msgctxt "core.runtime_settings"
+msgid "Qiyabi tələbələrdə və intensiv kurslarda fəallıq üçün 1 qiymət kifayətdir"
+msgstr "For part-time students and in intensive courses 1 grade is enough for the activity score"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə və intensiv kurslara tətbiq olunmur: 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələrin adi jurnalları üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir; intensiv kurs — formatı «İntensiv» olan jurnaldır (onun bütün tələbələri)."
+msgstr "When on, the «at least 2 grades» rule does not apply to part-time students and intensive courses: 1 grade is enough (1 grade of 10 → 10). The rule does not change for regular journals of full-time students. Part-time — a student whose academic record or group has the education form «Part-time»; intensive course — a journal with the «Intensive» format (all of its students)."

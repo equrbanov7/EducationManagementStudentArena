@@ -16,7 +16,8 @@ ortasının yarısıdır, yəni 1 seminar (10) + 1 laboratoriya (10) = 2 qiymət
 QİYABİ (sahib 2026-12-03): «qiyabilərdə, 2 yox 1 qiymət bəs edir hər şeyə, bütün fənlərə aiddir» — qiyabi tələbədə
 minimum 1-dir (RİM ``academic.activity_part_time_one``): 1 qiymət 10 → 10.  Qiyabi əlaməti
 (:mod:`apps.registrar.part_time`) yalnız tələbənin qiymət sayı minimumdan az olanda oxunur
-(:func:`effective_min_count`).
+(:func:`effective_min_count`).  INTENSİV KURS (sahib 2026-12-07): intensiv jurnalda da minimum 1-dir — çağıranlar
+``part_time`` dəyərini :func:`apps.registrar.part_time.intensive_or` ilə verir (eyni RİM açarı).
 
 RİM «Sistem tənzimləmələri»ndə ``academic.activity_split`` söndürülsə köhnə qayda qayıdır: bütün balı olan dərs
 işarələrinin BİRGƏ ortası (``entry_standard.activity_part`` — bayt-bayt əvvəlki kimi).

@@ -247,7 +247,7 @@ def _offering_info(offering_ids, *, midterm=False, with_bits=False) -> tuple[dic
 
     Demət: ``(entry_max, pass_threshold, min_exam, komponentlidir?,
     auditoriya_saatı, kredit, donmuşdur?, offering_id, group_id, qrup_adı,
-    fənn_adı, fənn_şifri, sərbəst_iş_komponenti_var?, seminar/lab maskası, fənn_id)``. ``kredit`` KATALOQ
+    fənn_adı, fənn_şifri, sərbəst_iş_komponenti_var?, seminar/lab maskası, fənn_id, intensivdir?)``. ``kredit`` KATALOQ
     dəyəridir — tələbənin plan krediti dövrə (R01) :mod:`credit_source` ilə döngüdə həll olunur.  ``midterm`` — dövr Midterm
     rejimindədir (:mod:`apps.registrar.entry_standard`): dərs balları bütün açılışlar üçün oxunur.
     ``with_bits`` — 5 + 5 aktivlik üçün açılışın maskası EYNİ açılış sorğusunda (sahib 2026-10-10; əlavə sorğu yox).
@@ -276,6 +276,7 @@ def _offering_info(offering_ids, *, midterm=False, with_bits=False) -> tuple[dic
             "group__name",
             "ems_activity_bits",
             "subject_id",
+            "course_format",
         )
     )
     if not rows:
@@ -315,6 +316,7 @@ def _offering_info(offering_ids, *, midterm=False, with_bits=False) -> tuple[dic
         group_name,
         activity_bits,
         subject_id,
+        course_format,
     ) in rows:
         entry_max, pass_threshold, min_exam = schemes.get(key, _DEFAULT_SCHEME)
         # ``exam_eligibility.lesson_hours_for`` güzgüsü: kanonik saat 0/None
@@ -341,6 +343,7 @@ def _offering_info(offering_ids, *, midterm=False, with_bits=False) -> tuple[dic
             key in with_selfwork,
             int(activity_bits or 0),
             subject_id,
+            course_format == part_time.INTENSIVE,
         )
     return info, lesson_source_ids
 
@@ -431,6 +434,7 @@ def build_period_analytics(*, organization, period, scope_q=None) -> dict:
             has_selfwork,
             activity_bits,
             subject_id,
+            intensive,
         ) = info[offering_key]
         limit, exempt, program_id, program_name, program_code = records.get(student_key, _NO_RECORD)
         credit = credits.credit(student_key, subject_id, period=period, catalogue=credit)
@@ -451,7 +455,8 @@ def build_period_analytics(*, organization, period, scope_q=None) -> dict:
                 selfwork_points=selfwork_sums.get(enrollment_key, _ZERO),
                 selfwork_counted=has_selfwork,
                 flags=flags,
-                part_time=part_time_students.lazy(student_key),
+                # Intensiv jurnalda da 1 qiymət kifayətdir (sahib 2026-12-07) — açılış sorğusundan, əlavə sorğusuz.
+                part_time=True if intensive else part_time_students.lazy(student_key),
                 creative_points=(
                     creative_sums.get(enrollment_key, _ZERO)
                     if creative_sums is not None and flags.is_creative(subject_id)

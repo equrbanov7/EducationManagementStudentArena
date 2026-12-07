@@ -220,7 +220,8 @@ def _offering_info(offering_ids, *, with_bits=False) -> tuple[dict, list, dict]:
     """``offering_id`` (mətn) → açılışın bütün sabitləri, tək demət halında.
 
     Demət: ``(entry_max, pass_threshold, min_exam, komponentlidir?,
-    auditoriya_saatı, kredit, donmuşdur?, midterm_rejimi?, sərbəst_iş_komponenti_var?, fənn_id, dövr)``.
+    auditoriya_saatı, kredit, donmuşdur?, midterm_rejimi?, sərbəst_iş_komponenti_var?, fənn_id, dövr, səviyyə_kursu?,
+    intensivdir?)``.
     ``kredit`` KATALOQ dəyəridir — tələbənin plan krediti (R01) döngüdə :mod:`credit_source` ilə həll olunur.
     Rejim (:mod:`apps.registrar.entry_standard`) açılış sətrinin ÖZÜNDƏN — dövr sahələri və
     təşkilatın ``midterm_from_year`` açarı eyni sorğuda JOIN-lə oxunur (əlavə sorğu yoxdur).
@@ -271,6 +272,7 @@ def _offering_info(offering_ids, *, with_bits=False) -> tuple[dict, list, dict]:
             "subject_id",
             "period_id",
             "subject__name",
+            "course_format",
         )
     )
     periods: dict = {}
@@ -285,6 +287,7 @@ def _offering_info(offering_ids, *, with_bits=False) -> tuple[dict, list, dict]:
         subject_id,
         period_id,
         subject_name,
+        course_format,
     ) in rows:
         entry_max, pass_threshold, min_exam = schemes.get(key, _DEFAULT_SCHEME)
         # ``exam_eligibility.lesson_hours_for`` güzgüsü: kanonik saat 0/None
@@ -313,6 +316,7 @@ def _offering_info(offering_ids, *, with_bits=False) -> tuple[dict, list, dict]:
             periods.setdefault(period_id, _PeriodFields(academic_year, start_date)),
             # Köçürülmüş imtahansız səviyyə kursu: yekun = giriş, keçilmiş, ÜOMG-dən xaric (finals güzgüsü, 2026-11-09).
             language_level_rule.is_level_name(subject_name or ""),
+            course_format == part_time.INTENSIVE,  # fəallıqda 1 qiymət (sahib 2026-12-07)
         )
     bits = entry_standard.activity_bits_map(midterm_keys) if with_bits and midterm_keys else {}
     return info, lesson_source_ids, {midterm_keys[oid]: value for oid, value in bits.items()}
@@ -382,6 +386,7 @@ def accumulate_summary(organization, enrollment_qs, acc) -> None:
             subject_id,
             period,
             level_name,
+            intensive,
         ) = info[offering_key]
         limit, exempt = records.get(student_key, (_DEFAULT_ABSENCE_LIMIT, False))
         credit = credits.credit(student_key, subject_id, period=period, catalogue=credit)
@@ -402,7 +407,7 @@ def accumulate_summary(organization, enrollment_qs, acc) -> None:
                 selfwork_points=selfwork_sums.get(enrollment_key, _ZERO),
                 selfwork_counted=has_selfwork,
                 flags=flags,
-                part_time=part_time_students.lazy(student_key),
+                part_time=True if intensive else part_time_students.lazy(student_key),
                 creative_points=(
                     creative_sums.get(enrollment_key, _ZERO)
                     if creative_sums is not None and flags.is_creative(subject_id)

@@ -14,6 +14,10 @@ QİYABİ — tələbənin təşkilatdakı HƏR HANSI akademik qeydi (``StudentAc
 dəyişir (:func:`apps.registrar.activity_kinds.effective_min_count`), ona görə çağıranlar dəyəri tənbəl verir —
 toplu dəstdə bütün tələbələr üçün TƏK sorğu (:class:`PendingPartTime`), tək sətirdə bir ``EXISTS``
 (:func:`student_is_part_time`).  Heç kimin 1 qiyməti yoxdursa sorğu ümumiyyətlə olmur.
+
+İNTENSİV KURS (sahib 2026-12-07): intensiv jurnalda (``CourseOffering.course_format = intensive``) da 1 qiymət
+kifayətdir — qiyabi kimi, eyni RİM açarı ilə.  Əlamət açılışa aiddir (tələbəyə yox): yüklənmiş açılışdan sorğusuz
+oxunur (:func:`is_intensive`, :func:`intensive_or`); toplu SQL güzgüləri onu öz açılış sorğusunda oxuyur.
 """
 
 from __future__ import annotations
@@ -24,6 +28,7 @@ from functools import partial
 from django.db.models import Q
 
 PART_TIME = "part_time"
+INTENSIVE = "intensive"  # ``registrar.CourseFormat.INTENSIVE`` (modul modelləri idxal etmir)
 
 
 def part_time_q(prefix: str = "") -> Q:
@@ -59,6 +64,27 @@ def student_is_part_time(enrollment) -> bool:
     if student_id is None or organization_id is None:
         return False
     return _records().filter(part_time_q(), organization_id=organization_id, student_id=student_id).exists()
+
+
+def is_intensive(offering) -> bool:
+    """Açılış intensiv kursdur (sahib 2026-12-07: fəallıqda 1 qiymət kifayətdir) — yüklənmiş obyektdən, sorğusuz."""
+    return getattr(offering, "course_format", None) == INTENSIVE
+
+
+def intensive_or(enrollment, part_time):
+    """``part_time=`` dəyəri intensiv jurnalı da əhatə etsin: intensivdirsə ``True``, deyilsə verilmiş (tənbəl)
+    qiyabi əlaməti.  Açılış (``course_format`` sahəsi ilə) yaddaşdadırsa qərar indi (sorğusuz); deyilsə tənbəl —
+    yalnız tələbənin qiymət sayı minimumdan az olanda oxunur."""
+    state = getattr(enrollment, "_state", None)
+    offering = state.fields_cache.get("offering") if state is not None else None
+    deferred = getattr(offering, "get_deferred_fields", None)
+    if offering is None or (deferred is not None and "course_format" in deferred()):
+        return partial(_intensive_or, enrollment, part_time)
+    return True if is_intensive(offering) else part_time
+
+
+def _intensive_or(enrollment, part_time) -> bool:
+    return is_intensive(enrollment.offering) or resolve(part_time)
 
 
 def resolve(value) -> bool:
@@ -110,8 +136,11 @@ class PendingPartTime:
 
 
 __all__ = [
+    "INTENSIVE",
     "PART_TIME",
     "PendingPartTime",
+    "intensive_or",
+    "is_intensive",
     "part_time_q",
     "part_time_student_ids",
     "resolve",
