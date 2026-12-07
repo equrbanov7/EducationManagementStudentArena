@@ -127741,12 +127741,8 @@ msgstr ""
 "ortalamasının yarısı (5 + 5); notu olmayan tür 0 sayılır."
 
 msgctxt "registrar.journal_explain"
-msgid ""
-"Buraxılan = üzrsüz q/b sayı (1 q/b = 2 saatlıq dərs); buraxılış həddi saatla "
-"hesablanır."
-msgstr ""
-"Devamsızlık = mazeretsiz devamsızlık sayısı (1 devamsızlık = 2 saatlik "
-"ders); sınav sınırı saatle hesaplanır."
+msgid "Buraxılan = üzrsüz q/b sayı / tələbənin q/b limiti (1 q/b = 2 saatlıq dərs)."
+msgstr "Devamsızlık = mazeretsiz devamsızlık sayısı / öğrencinin devamsızlık sınırı (1 devamsızlık = 2 saatlik ders)."
 
 msgctxt "registrar.journal_explain"
 msgid ""
@@ -128614,3 +128610,11 @@ msgstr "Yarı zamanlı öğrenciler ve yoğun kurslar için etkinlik puanında 1
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə və intensiv kurslara tətbiq olunmur: 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələrin adi jurnalları üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir; intensiv kurs — formatı «İntensiv» olan jurnaldır (onun bütün tələbələri)."
 msgstr "Açıkken «en az 2 not» kuralı yarı zamanlı öğrencilere ve yoğun kurslara uygulanmaz: 1 not yeterlidir (1 not 10 → 10). Tam zamanlı öğrencilerin normal yoklama defterleri için kural değişmez. Yarı zamanlı — akademik kaydında veya grubunda öğrenim şekli «Yarı zamanlı» olan öğrencidir; yoğun kurs — biçimi «Yoğun» olan yoklama defteridir (tüm öğrencileri)."
+
+msgctxt "registrar.final_sheet"
+msgid "Yekun bal vərəqi"
+msgstr "Final puan çizelgesi"
+
+msgctxt "registrar.final_sheet"
+msgid "Yığcam yekun vərəqi Excel (xlsx) olaraq yüklə"
+msgstr "Kısa final çizelgesini Excel (xlsx) olarak indir"

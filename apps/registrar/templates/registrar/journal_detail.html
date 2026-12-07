@@ -189,6 +189,11 @@
                    title="{% trans 'Jurnalı Excel (xlsx) olaraq yüklə' context 'registrar.journal' %}">
                     <i class="fas fa-file-excel"></i> {% trans "Export" context "registrar.journal" %}
                 </a>
+                {# Sahib 2026-12-07: «Yekun qiymət» tabının yığcam xlsx-i — imtahan mərkəzi / dekanlıq üçün (Auditoriya saatı yox). #}
+                <a class="jd2-export-btn" href="{% url 'registrar:final_sheet_xlsx' offering.id %}" data-jd-final-sheet
+                   title="{% trans 'Yığcam yekun vərəqi Excel (xlsx) olaraq yüklə' context 'registrar.final_sheet' %}">
+                    <i class="fas fa-file-lines" aria-hidden="true"></i> {% trans "Yekun bal vərəqi" context "registrar.final_sheet" %}
+                </a>
                 {% comment %}«Dəyişiklik tarixçəsi» (UNEC P1-3): kim, nə vaxt, köhnə → yeni. Panel
                 açılanda JSON-dan oxunur — səhifə yüklənəndə audit sorğusu YOXDUR.{% endcomment %}
                 <button type="button" class="jd2-export-btn jd2-history-btn" data-jhist-open aria-haspopup="dialog"

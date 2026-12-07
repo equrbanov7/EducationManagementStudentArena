@@ -127839,12 +127839,8 @@ msgstr ""
 "yarısı (5 + 5); balı olmayan növ 0 sayılır."
 
 msgctxt "registrar.journal_explain"
-msgid ""
-"Buraxılan = üzrsüz q/b sayı (1 q/b = 2 saatlıq dərs); buraxılış həddi saatla "
-"hesablanır."
-msgstr ""
-"Buraxılan = üzrsüz q/b sayı (1 q/b = 2 saatlıq dərs); buraxılış həddi saatla "
-"hesablanır."
+msgid "Buraxılan = üzrsüz q/b sayı / tələbənin q/b limiti (1 q/b = 2 saatlıq dərs)."
+msgstr "Buraxılan = üzrsüz q/b sayı / tələbənin q/b limiti (1 q/b = 2 saatlıq dərs)."
 
 msgctxt "registrar.journal_explain"
 msgid ""
@@ -128707,3 +128703,11 @@ msgstr "Qiyabi tələbələrdə və intensiv kurslarda fəallıq üçün 1 qiym�
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə və intensiv kurslara tətbiq olunmur: 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələrin adi jurnalları üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir; intensiv kurs — formatı «İntensiv» olan jurnaldır (onun bütün tələbələri)."
 msgstr "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə və intensiv kurslara tətbiq olunmur: 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələrin adi jurnalları üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir; intensiv kurs — formatı «İntensiv» olan jurnaldır (onun bütün tələbələri)."
+
+msgctxt "registrar.final_sheet"
+msgid "Yekun bal vərəqi"
+msgstr "Yekun bal vərəqi"
+
+msgctxt "registrar.final_sheet"
+msgid "Yığcam yekun vərəqi Excel (xlsx) olaraq yüklə"
+msgstr "Yığcam yekun vərəqi Excel (xlsx) olaraq yüklə"

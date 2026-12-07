@@ -320,6 +320,9 @@ def get_final_breakdown(offering):
         "held_hours": held_hours,  # Auditoriya saatı — bu günə qədər keçirilib
     }
     result["activity_label"] = final_breakdown_explain.activity_label(result)
+    from apps.registrar.final_sheet import annotate_limits  # «3/6» q/b + limit başlığı (sahib 2026-12-07)
+
+    annotate_limits(result, offering)
     return final_breakdown_explain.attach(result, offering, kolls=kolls, kscore_map=kscore_map)
 
 

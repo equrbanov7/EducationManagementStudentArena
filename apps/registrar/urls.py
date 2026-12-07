@@ -131,6 +131,7 @@ urlpatterns = [
     # Rubrik qiymətləndirməsi `REGISTRAR_RUBRICS_ENABLED` söndürülü ikən 404 verir (sahib 2026-10-10).
     path("<uuid:offering_id>/rubrik/<uuid:component_id>/", views.rubric_grade_view, name="rubric_grade"),
     path("<uuid:offering_id>/export.xlsx", pdf_views.journal_xlsx, name="journal_xlsx"),
+    path("<uuid:offering_id>/yekun-bal-vereqi.xlsx", pdf_views.final_sheet_xlsx, name="final_sheet_xlsx"),
     # «Sillabusa bax» — jurnal (müəllim) və kabinet (tələbə) üçün ORTAQ oxu səthi.
     path(
         "<uuid:offering_id>/sillabus.json",

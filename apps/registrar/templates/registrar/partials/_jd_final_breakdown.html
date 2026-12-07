@@ -19,8 +19,8 @@ yaradıcılıq işi); sətrə klik «niyə bu bal?» dialoqunu açır (_jd_final
         <thead>
             <tr>
                 <th rowspan="2" class="jd2-th-student">{% trans "№ · SOYAD AD ATA ADI" context "registrar.journal" %}</th>
-                <th rowspan="2" class="jd2-fb-aud">{% trans "AUDİTORİYA SAATI" context "registrar.journal" %}<div class="jd2-th-sub">{% trans "keçirilib / plan" context "registrar.journal" %}</div></th>
-                <th rowspan="2" class="jd2-fb-aud">{% trans "BURAXILAN" context "registrar.journal" %}<div class="jd2-th-sub">{% trans "üzrsüz q/b sayı" context "registrar.journal" %}</div></th>
+                {# Sahib 2026-12-07: «Auditoriya saatı» sütunu yoxdur; «Buraxılan» = q/b / limit, başlıqda limit. #}
+                <th rowspan="2" class="jd2-fb-aud">{% trans "BURAXILAN" context "registrar.journal" %}<div class="jd2-th-sub">{% trans "üzrsüz q/b sayı" context "registrar.journal" %}</div><div class="jd2-th-sub">{% trans "limit" context "registrar.journal" %} {{ final_breakdown.limit_qb }} q/b</div></th>
                 <th rowspan="2">{% trans "DAVAMİYYƏT" context "registrar.journal" %}<div class="jd2-th-sub">/10</div></th>
                 {% if midterm %}
                 <th rowspan="2" class="jd2-fb-midterm">{% trans "MIDTERM" context "registrar.journal" %}<div class="jd2-th-sub">/{{ final_breakdown.midterm_max|floatformat:"-2" }}</div></th>
@@ -55,9 +55,8 @@ yaradıcılıq işi); sətrə klik «niyə bu bal?» dialoqunu açır (_jd_final
                     <span class="jd2-stu-no">{{ forloop.counter }}</span>
                     {% if row.explain %}<button type="button" class="jd2-stu-name jfx-open" data-ems-overlay-open="jfx-{{ row.enrollment.id }}" aria-haspopup="dialog" title="{% trans 'Balın izahı — klikləyin' context 'registrar.journal_explain' %}">{{ row.student|journal_name }}</button>{% else %}<span class="jd2-stu-name">{{ row.student|journal_name }}</span>{% endif %}
                 </td>
-                <td class="jd2-fb-num jd2-fb-dim">{{ final_breakdown.held_hours }} / {{ final_breakdown.lesson_hours|floatformat:'-1' }}</td>
                 <td class="jd2-fb-num jd2-fb-qb{% if row.qb_count %} jd2-fb-absent{% endif %}{% if row.barred %} is-barred{% elif row.warning %} is-warning{% endif %}"
-                    title="{{ row.absence_hours }} {% trans 'saat' context 'registrar.journal' %} · {% trans 'Buraxılış həddi' context 'registrar.journal' %}: {{ row.eligibility.limit_percent }}% · {% trans 'icazəli' context 'registrar.journal' %} {{ row.allowed_absence|floatformat:'-1' }} {% trans 'saat' context 'registrar.journal' %}">{{ row.qb_count|floatformat:'-1' }}</td>
+                    title="{{ row.absence_hours }} {% trans 'saat' context 'registrar.journal' %} · {% trans 'Buraxılış həddi' context 'registrar.journal' %}: {{ row.eligibility.limit_percent }}% · {% trans 'icazəli' context 'registrar.journal' %} {{ row.allowed_absence|floatformat:'-1' }} {% trans 'saat' context 'registrar.journal' %}">{{ row.qb_count|floatformat:'-1' }}/{{ row.limit_qb }}</td>
                 <td class="jd2-fb-num {% if row.dav is None %}jd2-fb-dim{% endif %}">{% if midterm %}{{ row.parts.attendance|floatformat:"-2" }}{% elif row.dav is not None %}{{ row.dav|floatformat:'-2' }}{% else %}—{% endif %}</td>
                 {% if midterm %}
                 <td class="jd2-fb-num jd2-fb-accent">{{ row.parts.midterm|floatformat:"-2" }}</td>
@@ -85,7 +84,7 @@ yaradıcılıq işi); sətrə klik «niyə bu bal?» dialoqunu açır (_jd_final
                 </td>
                 <td class="jd2-fb-qeyd">
                     {% if row.barred %}<span class="jd2-qeyd jd2-qeyd--barred">{% trans "Qayıb limiti keçib — imtahana buraxılmır" context "registrar.journal" %}</span>
-                    {% elif row.warning %}<span class="jd2-qeyd jd2-qeyd--warn">{% trans "Qayıb limitinə yaxın" context "registrar.journal" %} ({{ row.absence_hours }}/{{ row.allowed_absence|floatformat:"-2" }} {% trans "saat" context "registrar.journal" %})</span>
+                    {% elif row.warning %}<span class="jd2-qeyd jd2-qeyd--warn">{% trans "Qayıb limitinə yaxın" context "registrar.journal" %} ({{ row.qb_count|floatformat:"-1" }}/{{ row.limit_qb }} q/b)</span>
                     {% else %}<span class="jd2-qeyd">—</span>{% endif %}
                     {% comment %}Çox cəhd (M2) + apellyasiya sətirləri (Audit 2026-09-28 EXA-03).{% endcomment %}
                     {% include "registrar/partials/_exam_attempt_history.html" with attempts=row.attempts %}
@@ -98,7 +97,7 @@ yaradıcılıq işi); sətrə klik «niyə bu bal?» dialoqunu açır (_jd_final
 <div class="jd2-footbar">
     <span class="jd2-foot-note">{% if midterm %}{% if final_breakdown.creative %}{% trans "Giriş balı = davamiyyət (10) + Midterm (30) + fərdi yaradıcılıq işi (10); tam ədədə yuvarlaqlaşdırılır (tavan" context "registrar.creative_work" %}{% elif final_breakdown.selfwork_active %}{% blocktrans with act=act_label context "registrar.journal_explain" %}Giriş balı = davamiyyət + {{ act }} + Midterm + sərbəst iş; tam ədədə yuvarlaqlaşdırılır (tavan{% endblocktrans %}{% else %}{% blocktrans with act=act_label context "registrar.journal_explain" %}Giriş balı = davamiyyət + {{ act }} + Midterm; tam ədədə yuvarlaqlaşdırılır (tavan{% endblocktrans %}{% endif %}{% else %}{% trans "İmtahana qədər bal — jurnalın kanonik giriş balıdır (dərs balları + kollokvium + sərbəst iş, tavan" context "registrar.journal" %}{% endif %} {{ final_breakdown.entry_max }}).</span>
     {% if midterm and final_breakdown.activity_split %}<span class="jd2-foot-note">{% trans "Seminar / Laboratoriya = seminar ortasının yarısı + laboratoriya ortasının yarısı (5 + 5); balı olmayan növ 0 sayılır." context "registrar.journal_explain" %}</span>{% endif %}
-    <span class="jd2-foot-note">{% trans "Buraxılan = üzrsüz q/b sayı (1 q/b = 2 saatlıq dərs); buraxılış həddi saatla hesablanır." context "registrar.journal_explain" %}</span>
+    <span class="jd2-foot-note">{% trans "Buraxılan = üzrsüz q/b sayı / tələbənin q/b limiti (1 q/b = 2 saatlıq dərs)." context "registrar.journal_explain" %}</span>
     {% if midterm %}<span class="jd2-foot-note">{% trans "Tələbənin sətrinə klikləyin — balın necə yığıldığı tarixləri ilə açılır." context "registrar.journal_explain" %}</span>{% endif %}
     <span class="jd2-foot-chips">
         <span class="jd2-limitchip jd2-limitchip--warn">■ {% trans "Qayıb limitinə yaxın" context "registrar.journal" %}</span>

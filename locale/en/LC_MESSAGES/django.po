@@ -128631,12 +128631,8 @@ msgstr ""
 "5); a type without marks counts as 0."
 
 msgctxt "registrar.journal_explain"
-msgid ""
-"Buraxılan = üzrsüz q/b sayı (1 q/b = 2 saatlıq dərs); buraxılış həddi saatla "
-"hesablanır."
-msgstr ""
-"Missed = number of unexcused absences (1 absence = a 2-hour class); the "
-"admission limit is counted in hours."
+msgid "Buraxılan = üzrsüz q/b sayı / tələbənin q/b limiti (1 q/b = 2 saatlıq dərs)."
+msgstr "Missed = unexcused absences / the student's absence limit (1 absence = a 2-hour class)."
 
 msgctxt "registrar.journal_explain"
 msgid ""
@@ -129516,3 +129512,11 @@ msgstr "For part-time students and in intensive courses 1 grade is enough for th
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə və intensiv kurslara tətbiq olunmur: 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələrin adi jurnalları üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir; intensiv kurs — formatı «İntensiv» olan jurnaldır (onun bütün tələbələri)."
 msgstr "When on, the «at least 2 grades» rule does not apply to part-time students and intensive courses: 1 grade is enough (1 grade of 10 → 10). The rule does not change for regular journals of full-time students. Part-time — a student whose academic record or group has the education form «Part-time»; intensive course — a journal with the «Intensive» format (all of its students)."
+
+msgctxt "registrar.final_sheet"
+msgid "Yekun bal vərəqi"
+msgstr "Final score sheet"
+
+msgctxt "registrar.final_sheet"
+msgid "Yığcam yekun vərəqi Excel (xlsx) olaraq yüklə"
+msgstr "Download the compact final sheet as Excel (xlsx)"

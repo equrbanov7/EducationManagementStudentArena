@@ -1,6 +1,7 @@
 """«Yekun qiymət» tabının audit sütunları (UNEC müqayisəsi P3, 2026-09-25):
 Auditoriya saatı (plan / keçirilib) · Buraxılan (üzrsüz q/b sayı) — kanonik məxrəclə, əlavə sorğusuz.
-Sahib 2026-12-05: «Qayıb %» sütunu çıxarılıb, buraxılan saat yox, q/b sayı göstərilir."""
+Sahib 2026-12-05: «Qayıb %» sütunu çıxarılıb, buraxılan saat yox, q/b sayı göstərilir.
+Sahib 2026-12-07: «Auditoriya saatı» ekrandan çıxıb (data qalır), «Buraxılan» = q/b / limit."""
 
 import datetime
 from decimal import Decimal
@@ -153,8 +154,13 @@ class FinalBreakdownAuditColumnsTest(TestCase):
         session.save()
         resp = client.get(reverse("registrar:journal_detail", args=[self.offering.id]), {"jt": "yekun"})
         self.assertEqual(resp.status_code, 200)
-        for header in ("AUDİTORİYA SAATI", "BURAXILAN", "üzrsüz q/b sayı"):
+        for header in ("BURAXILAN", "üzrsüz q/b sayı"):
             self.assertContains(resp, header)
-        for gone in ("QAYIB %", "jd2-fb-pct", "buraxılan ÷ plan"):
+        # Sahib 2026-12-07: «Auditoriya saatı» sütunu yoxdur; başlıqda q/b limiti, xanada «q/b / limit».
+        for gone in ("AUDİTORİYA SAATI", "keçirilib / plan", "QAYIB %", "jd2-fb-pct", "buraxılan ÷ plan"):
             self.assertNotContains(resp, gone)
-        self.assertContains(resp, "6 / 20")
+        breakdown = resp.context["final_breakdown"]
+        self.assertContains(resp, f"limit {breakdown['limit_qb']} q/b")
+        absent = self._row(breakdown, self.enrollments[0])
+        self.assertContains(resp, f">2/{absent['limit_qb']}</td>")
+        self.assertContains(resp, reverse("registrar:final_sheet_xlsx", args=[self.offering.id]))
