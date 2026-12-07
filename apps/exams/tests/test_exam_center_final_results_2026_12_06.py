@@ -77,3 +77,31 @@ class ExamCenterFinalResultsEndpointTests(_AnalyticsBase):
         self.assertEqual(sheet.cell(row=4, column=2).value, "an_student0")
         self.assertEqual(sheet.cell(row=4, column=12).value, 90)
         self.assertIsNone(sheet.cell(row=5, column=1).value)
+
+
+class ExamCenterFinalSheetTests(_AnalyticsBase):
+    """«Yekun bal vərəqi» imtahan mərkəzinə də açıqdır (sahib 2026-12-07) — «Yekun nəticələr» sətrindən link."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        with bypass_rls():
+            cls.center = User.objects.create_user("efs_center", "efs_center@qku.edu.az", "pw")
+            _assign_user_to_org(cls.center, cls.org, ProfileRole.MEMBER, "exam_center_staff")
+
+    def setUp(self):
+        cache.clear()
+
+    def test_rows_carry_offering_and_center_downloads_sheet(self):
+        self.client.force_login(self.center)
+        payload = self.client.get(reverse("exams:exam_center_results_data")).json()
+        offering_ids = {row["offering"] for row in payload["rows"]}
+        self.assertIn(str(self.offering.pk), offering_ids)
+        response = self.client.get(reverse("registrar:final_sheet_xlsx", args=[self.offering.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("yekun-bal-vereqi-", response["Content-Disposition"])
+
+    def test_student_cannot_download_sheet(self):
+        self.client.force_login(self.students[0])
+        response = self.client.get(reverse("registrar:final_sheet_xlsx", args=[self.offering.pk]))
+        self.assertEqual(response.status_code, 404)

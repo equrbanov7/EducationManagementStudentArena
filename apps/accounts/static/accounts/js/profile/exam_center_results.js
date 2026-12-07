@@ -65,6 +65,7 @@
         var seq = 0;
         var lastPeriod = null;
 
+        var sheetUrl = root.getAttribute("data-sheet-url") || "";
         var rowsBody = root.querySelector("[data-efr-rows]");
         var scroll = root.querySelector("[data-efr-scroll]");
         var box = root.querySelector("[data-efr-box]");
@@ -282,18 +283,7 @@
             chip.title = row.status_label;
             status.appendChild(chip);
             tr.appendChild(status);
-            var act = el("td", "efr-col-act");
-            var btn = el("button", "efr-report");
-            btn.type = "button";
-            btn.title = T.report_title;
-            btn.setAttribute("aria-label", T.report);
-            var icon = el("i", "fas fa-flag");
-            icon.setAttribute("aria-hidden", "true");
-            btn.appendChild(icon);
-            btn._efrRow = row;
-            btn.setAttribute("data-efr-report", "");
-            act.appendChild(btn);
-            tr.appendChild(act);
+            tr.appendChild(window.EMSFinalResultsCells.actions(row, T, sheetUrl));
             return tr;
         }
 

@@ -221,6 +221,7 @@ def serialize(data, rows) -> list:
         out.append(
             {
                 "id": row[IDX["id"]],
+                "offering": row[IDX["offering"]],  # «Yekun bal vərəqi» linki (sahib 2026-12-07)
                 "name": student[0],
                 "username": student[1],
                 "fin": student[2],

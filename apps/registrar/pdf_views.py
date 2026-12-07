@@ -150,11 +150,12 @@ def journal_xlsx(request, offering_id):
 
 def final_sheet_xlsx(request, offering_id):
     """«Yekun bal vərəqi» (sahib 2026-12-07) — «Yekun qiymət» tabının yığcam xlsx-i; giriş jurnal səhifəsi ilə eyni
-    (müəllim, RİM, dekanlıq/tyutor/koordinator öz əhatəsində). Bölünmüş jurnalda yalnız öz sətirləri."""
+    (müəllim, RİM, dekanlıq/tyutor/koordinator öz əhatəsində) + imtahan mərkəzi. Bölünmüş jurnalda yalnız öz sətirləri.
+    """
     from apps.registrar import final_sheet, journal_access, journal_extras, journal_share_guard
 
     offering = journal_access.offering_or_404(request, offering_id)
-    if not journal_access.can_open_journal(request, offering):
+    if not final_sheet.can_download(request, offering):
         raise Http404
     scope = journal_share_guard.scope(request.user, offering)
     breakdown = journal_share_guard.restrict_export(journal_extras.get_final_breakdown(offering), scope)

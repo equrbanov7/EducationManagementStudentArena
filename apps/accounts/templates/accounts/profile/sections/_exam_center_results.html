@@ -15,12 +15,13 @@ Müraciət `applications:create` (`kind=texniki` → RİM) ilə göndərilir. CS
 <section class="profile-section-panel profile-section--exam-center-results {% if active_section == 'exam-center-results' %}is-active{% endif %}"
          data-profile-section-panel="exam-center-results"
          data-source-url="{{ profile_base_url }}?section=exam-center-results">
-<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/exam_center_results.css' %}?v=20261206-2">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/exam_center_results.css' %}?v=20261207-1">
 
 <div class="efr"
      data-efr
      data-data-url="{% url 'exams:exam_center_results_data' %}"
      data-export-url="{% url 'exams:exam_center_results_export' %}"
+     data-sheet-url="{% url 'registrar:final_sheet_xlsx' '00000000-0000-0000-0000-000000000000' %}"
      data-apply-url="{% url 'applications:create' %}"
      data-applications-url="{{ profile_base_url }}?section=applications">
   {% include "partials/ems_ui/_content_header.html" with header_subtitle=efr_subtitle header_actions_include="accounts/profile/sections/_exam_center_results_actions.html" %}
@@ -128,6 +129,7 @@ Müraciət `applications:create` (`kind=texniki` → RİM) ilə göndərilir. CS
   "resit": "{% trans 'Təkrar imtahan balı'|escapejs %}",
   "report": "{% trans 'Səhv var?'|escapejs %}",
   "report_title": "{% trans 'Bu balda səhv var — RİM-ə yaz'|escapejs %}",
+  "sheet": "{% trans 'Yekun bal vərəqi' context 'registrar.final_sheet' as v %}{{ v|escapejs }}",
   "credits": "{% trans 'kredit'|escapejs %}",
   "subjects": "{% trans 'fənn'|escapejs %}",
   "fails": "{% trans 'kəsr'|escapejs %}",
@@ -156,7 +158,8 @@ Müraciət `applications:create` (`kind=texniki` → RİM) ilə göndərilir. CS
   "form_part_time": "{% trans 'Qiyabi'|escapejs %}",
   "form_distance": "{% trans 'Distant'|escapejs %}"
 }</script>
-<script defer src="{% static 'accounts/js/profile/exam_center_results.js' %}?v=20261206-3"></script>
+<script defer src="{% static 'accounts/js/profile/exam_center_results_cells.js' %}?v=20261207-1"></script>
+<script defer src="{% static 'accounts/js/profile/exam_center_results.js' %}?v=20261207-1"></script>
 <script defer src="{% static 'accounts/js/profile/exam_center_results_apply.js' %}?v=20261206-1"></script>
 </section>
 {% endif %}
