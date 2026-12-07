@@ -59,8 +59,22 @@ def _resolve(roster, prefixes, counts: Counter):
     return found
 
 
-def run(*, organization, actor, counts: Counter, batch: str, offering_id=None, teacher_id=None, prefixes=None) -> str:
+def run(
+    *,
+    organization,
+    actor,
+    counts: Counter,
+    batch: str,
+    offering_id=None,
+    teacher_id=None,
+    prefixes=None,
+    subject_mark=None,
+    reason=None,
+) -> str:
+    """``subject_mark`` / ``reason`` — başqa müraciətin sabitlər modulu öz fənnini və səbəbini verir (MR-001242)."""
     batch = batch or new_batch()
+    subject_mark = subject_mark or SUBJECT_MARK
+    reason = reason or REASON
     offering_id = offering_id or OFFERING_ID
     teacher_id = teacher_id or TEACHER_ID
     prefixes = prefixes or ENROLLMENT_PREFIXES
@@ -74,7 +88,7 @@ def run(*, organization, actor, counts: Counter, batch: str, offering_id=None, t
     if offering is None:
         counts["offering_missing"] += 1
         return batch
-    if SUBJECT_MARK not in str(offering.subject.name).casefold() or not offering.is_active:
+    if subject_mark not in str(offering.subject.name).casefold() or not offering.is_active:
         counts["offering_invalid"] += 1
         return batch
     teacher = get_user_model().objects.filter(pk=teacher_id, is_active=True).first()
@@ -117,7 +131,7 @@ def run(*, organization, actor, counts: Counter, batch: str, offering_id=None, t
         AuditAction.UPDATE,
         user=actor,
         organization=organization,
-        reason=REASON,
+        reason=reason,
         resource_type=RESOURCE,
         resource_id=str(share.pk),
         resource_repr="Seminarçının payına çatışmayan tələbələr",
@@ -132,7 +146,7 @@ def run(*, organization, actor, counts: Counter, batch: str, offering_id=None, t
     return batch
 
 
-def undo(*, organization, actor, counts: Counter, batch: str) -> None:
+def undo(*, organization, actor, counts: Counter, batch: str, reason=None) -> None:
     AuditLog = _model("AuditLog", "audit")
     JournalShare = _model("JournalShare")
     for row in AuditLog.objects.filter(organization=organization, resource_type=RESOURCE, new_values__batch=batch):
@@ -152,7 +166,7 @@ def undo(*, organization, actor, counts: Counter, batch: str) -> None:
             AuditAction.UPDATE,
             user=actor,
             organization=organization,
-            reason=UNDO_REASON,
+            reason=reason or UNDO_REASON,
             resource_type=f"{RESOURCE}.undo",
             resource_id=str(share.pk),
             resource_repr="Seminarçının payına əlavə edilmiş tələbələr geri",
