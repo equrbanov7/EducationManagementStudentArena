@@ -177,7 +177,9 @@ def journal_detail(request, offering_id):
     from apps.registrar import journal_window as _jw
     from apps.registrar import syllabus_notice
 
-    window_size, window_offset = _jw.resolve_request_window(request, offering)
+    window_size, window_offset = _jw.resolve_request_window(  # COUNT-lar yalnız grid tabında (digər tablar = 1 sütun)
+        request, offering if request.GET.get("jt", "grid") == "grid" else None
+    )
 
     # AKTİV TAB (P1-8): əvvəl beş tabın hamısı — hər biri 555 sətirlik cədvəl —
     # eyni HTML-ə render olunurdu. İndi yalnız aktiv tabın datası qurulur.
