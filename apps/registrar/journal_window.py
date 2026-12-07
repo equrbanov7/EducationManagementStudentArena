@@ -19,6 +19,12 @@ from django.utils.translation import pgettext
 #: «Əvvəlki dərslər (N)» düyməsi gizlənən dərslərin sayı ilə qabarıq göstərilir. ``?lw=`` / ``?lw=0`` olduğu kimi.
 DEFAULT_LESSON_WINDOW = 30
 
+#: Sahib 2026-12-07: «neçə dərs varsa, sona qədər sürüşdürə bilməlisən» — pəncərə ilə 38 dərsli jurnalda grid 30-cu
+#: sütunda dayanırdı, köhnə dərslər isə yuxarıdakı mövzu planında görünürdü. İndi ``?lw=`` verilməyəndə BÜTÜN dərslər
+#: göstərilir; pəncərə yalnız xana sayı (tələbə × dərs) bu həddi keçəndə qayıdır (555×226 açılış — P1-8). Prod-da bir
+#: xana ≈ 1.3 KB HTML-dir: 6 000 xana ≈ 8 MB-a qədər; adi qrup (25 × 60 = 1 500) və axın mühazirəsi (120 × 45) sığır.
+CELL_BUDGET = 6000
+
 #: İstifadəçiyə təklif olunan pəncərə ölçüləri («hamısı» üçün 0). 20 köhnə keçidlər (``?lw=20``) üçün qalır.
 WINDOW_CHOICES = (10, 20, 30, 50, 0)
 
@@ -95,19 +101,36 @@ def lesson_summaries(lessons, enrollments, mark_map, total_students: int) -> dic
     return summary
 
 
-def resolve_request_window(request):
+def default_size(offering) -> int:
+    """``?lw=`` verilməyəndə pəncərə ölçüsü: 0 (bütün dərslər) və ya böyük jurnalda ``DEFAULT_LESSON_WINDOW``.
+
+    Sahib 2026-12-07: grid həmişə sonuncu (ən köhnə) dərsə qədər sürüşməlidir — yalnız xana sayı ``CELL_BUDGET``-i
+    keçən nəhəng açılışda (axın × yüzlərlə dərs) brauzer donmasın deyə pəncərə saxlanılır. İki ucuz ``COUNT``."""
+    if offering is None:
+        return DEFAULT_LESSON_WINDOW
+    from apps.registrar.models import Enrollment
+
+    lessons = offering.lessons.count()
+    if lessons <= DEFAULT_LESSON_WINDOW:
+        return 0
+    students = offering.enrollments.filter(
+        status=Enrollment.Status.ENROLLED, organization_id=offering.organization_id
+    ).count()
+    return 0 if lessons * max(students, 1) <= CELL_BUDGET else DEFAULT_LESSON_WINDOW
+
+
+def resolve_request_window(request, offering=None):
     """`?lw=` (pəncərə ölçüsü) və `?lo=` (başlanğıc) — təhlükəsiz oxunuş.
 
-    Naməlum ölçü default-a düşür (`?lw=0` = «hamısını göstər»), zibil dəyər
-    istisna vermir. View-dan ayrıdır ki, jurnal görünüşü modul büdcəsini
-    aşmasın (QA 2026-09-05 P1-8).
+    `?lw=` yoxdursa və ya naməlumdursa ölçü :func:`default_size`-dır (adətən «hamısı»); `?lw=0` = «hamısını göstər»,
+    zibil dəyər istisna vermir. View-dan ayrıdır ki, jurnal görünüşü modul büdcəsini aşmasın (QA 2026-09-05 P1-8).
     """
     try:
-        size = int(request.GET.get("lw", DEFAULT_LESSON_WINDOW))
-    except (TypeError, ValueError):
-        size = DEFAULT_LESSON_WINDOW
-    if size and size not in WINDOW_CHOICES:
-        size = DEFAULT_LESSON_WINDOW
+        size = int(request.GET["lw"])
+    except (KeyError, TypeError, ValueError):
+        size = None
+    if size is None or (size and size not in WINDOW_CHOICES):
+        size = default_size(offering)
     try:
         offset = int(request.GET.get("lo", 0))
     except (TypeError, ValueError):
@@ -179,8 +202,10 @@ def kind_tabs(offering, selected_kind: str) -> list:
 
 
 __all__ = [
+    "CELL_BUDGET",
     "DEFAULT_LESSON_WINDOW",
     "WINDOW_CHOICES",
+    "default_size",
     "grid_nav_context",
     "kind_tabs",
     "lesson_summaries",
