@@ -129782,3 +129782,55 @@ msgstr "The survey is closed — no new responses are accepted via the link."
 msgctxt "applications"
 msgid "Avadanlıq və texniki nasazlıq (kompüter, proyektor, internet, printer, kart oxuyucu və s.) — İnformasiya Texnologiyaları mərkəzi"
 msgstr "Equipment and technical faults (computer, projector, internet, printer, card reader, etc.) — Information Technology Centre"
+
+msgctxt "core.runtime_settings"
+msgid "Hamı (superadmin xaric)"
+msgstr "Everyone (except superadmin)"
+
+msgctxt "core.runtime_settings"
+msgid "Yalnız müəllim və əməkdaşlar"
+msgstr "Teachers and staff only"
+
+msgctxt "core.runtime_settings"
+msgid "Yalnız tələbələr"
+msgstr "Students only"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» seçimi"
+msgstr "«Remember me» option"
+
+msgctxt "core.runtime_settings"
+msgid "Açıqdırsa giriş səhifəsində «Məni yadda saxla» qutusu görünür. İşarələyən istifadəçi brauzeri bağlayıb açanda yenidən daxil olmur. Söndürüləndə qutu gizlənir və əvvəl yadda saxlanmış sessiyalar da növbəti sorğuda adi qaydaya qayıdır. Superadmin üçün heç vaxt işləmir."
+msgstr "When on, the login page shows a «Remember me» box. A user who ticks it does not have to sign in again after closing and reopening the browser. When off, the box is hidden and previously remembered sessions return to the normal rules on their next request. Never applies to the superadmin."
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» kimlər üçündür"
+msgstr "Who may use «Remember me»"
+
+msgctxt "core.runtime_settings"
+msgid "Seçimdən istifadə edə bilən istifadəçilər. Başqaları qutunu işarələsə də, sessiyaları adi qayda ilə işləyir. Superadmin həmişə xaricdir."
+msgstr "Users who may use the option. For everyone else the session follows the normal rules even if they tick the box. The superadmin is always excluded."
+
+msgctxt "core.runtime_settings"
+msgid "Yadda saxlanmış girişin müddəti"
+msgstr "Remembered sign-in lifetime"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» ilə daxil olan istifadəçi girişdən bu qədər gün sonra yenidən daxil olmalıdır (istifadə etsə belə). Dəyişiklik yeni girişlərə aiddir."
+msgstr "A user who signed in with «Remember me» must sign in again this many days after signing in (even if they keep using the system). A change applies to new sign-ins."
+
+msgctxt "core.runtime_settings"
+msgid "Yadda saxlanmış girişdə hərəkətsizlikdən sonra çıxış"
+msgstr "Sign-out after inactivity for remembered sign-ins"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» ilə daxil olan istifadəçi bu qədər saat sistemə heç girməsə, yenidən daxil olmalıdır (168 saat = 7 gün). Yuxarıdakı adi hərəkətsizlik limiti onlara aid deyil."
+msgstr "If a user who signed in with «Remember me» does not use the system for this many hours, they must sign in again (168 hours = 7 days). The normal inactivity limit above does not apply to them."
+
+msgctxt "accounts.form.login.label"
+msgid "Məni yadda saxla"
+msgstr "Remember me"
+
+msgctxt "accounts.login"
+msgid "Paylaşılan / ümumi kompüterdə işarələməyin"
+msgstr "Do not tick this on a shared or public computer"

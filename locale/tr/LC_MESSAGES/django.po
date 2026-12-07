@@ -128880,3 +128880,55 @@ msgstr "Anket kapalı — bağlantı üzerinden yeni yanıt kabul edilmiyor."
 msgctxt "applications"
 msgid "Avadanlıq və texniki nasazlıq (kompüter, proyektor, internet, printer, kart oxuyucu və s.) — İnformasiya Texnologiyaları mərkəzi"
 msgstr "Donanım ve teknik arızalar (bilgisayar, projeksiyon, internet, yazıcı, kart okuyucu vb.) — Bilgi Teknolojileri Merkezi"
+
+msgctxt "core.runtime_settings"
+msgid "Hamı (superadmin xaric)"
+msgstr "Herkes (süper yönetici hariç)"
+
+msgctxt "core.runtime_settings"
+msgid "Yalnız müəllim və əməkdaşlar"
+msgstr "Yalnızca öğretmenler ve personel"
+
+msgctxt "core.runtime_settings"
+msgid "Yalnız tələbələr"
+msgstr "Yalnızca öğrenciler"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» seçimi"
+msgstr "«Beni hatırla» seçeneği"
+
+msgctxt "core.runtime_settings"
+msgid "Açıqdırsa giriş səhifəsində «Məni yadda saxla» qutusu görünür. İşarələyən istifadəçi brauzeri bağlayıb açanda yenidən daxil olmur. Söndürüləndə qutu gizlənir və əvvəl yadda saxlanmış sessiyalar da növbəti sorğuda adi qaydaya qayıdır. Superadmin üçün heç vaxt işləmir."
+msgstr "Açıksa giriş sayfasında «Beni hatırla» kutusu görünür. Kutuyu işaretleyen kullanıcı tarayıcıyı kapatıp açtığında yeniden giriş yapmaz. Kapalıysa kutu gizlenir ve daha önce hatırlanan oturumlar bir sonraki istekte normal kurallara döner. Süper yönetici için asla geçerli değildir."
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» kimlər üçündür"
+msgstr "«Beni hatırla» kimler için"
+
+msgctxt "core.runtime_settings"
+msgid "Seçimdən istifadə edə bilən istifadəçilər. Başqaları qutunu işarələsə də, sessiyaları adi qayda ilə işləyir. Superadmin həmişə xaricdir."
+msgstr "Seçeneği kullanabilecek kullanıcılar. Diğerleri kutuyu işaretlese bile oturumları normal kurallarla çalışır. Süper yönetici her zaman hariçtir."
+
+msgctxt "core.runtime_settings"
+msgid "Yadda saxlanmış girişin müddəti"
+msgstr "Hatırlanan girişin süresi"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» ilə daxil olan istifadəçi girişdən bu qədər gün sonra yenidən daxil olmalıdır (istifadə etsə belə). Dəyişiklik yeni girişlərə aiddir."
+msgstr "«Beni hatırla» ile giriş yapan kullanıcı, girişten bu kadar gün sonra (kullanmaya devam etse bile) yeniden giriş yapmalıdır. Değişiklik yeni girişler için geçerlidir."
+
+msgctxt "core.runtime_settings"
+msgid "Yadda saxlanmış girişdə hərəkətsizlikdən sonra çıxış"
+msgstr "Hatırlanan girişte hareketsizlik sonrası çıkış"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» ilə daxil olan istifadəçi bu qədər saat sistemə heç girməsə, yenidən daxil olmalıdır (168 saat = 7 gün). Yuxarıdakı adi hərəkətsizlik limiti onlara aid deyil."
+msgstr "«Beni hatırla» ile giriş yapan kullanıcı sisteme bu kadar saat hiç girmezse yeniden giriş yapmalıdır (168 saat = 7 gün). Yukarıdaki normal hareketsizlik sınırı onlara uygulanmaz."
+
+msgctxt "accounts.form.login.label"
+msgid "Məni yadda saxla"
+msgstr "Beni hatırla"
+
+msgctxt "accounts.login"
+msgid "Paylaşılan / ümumi kompüterdə işarələməyin"
+msgstr "Paylaşılan / ortak bilgisayarda işaretlemeyin"
