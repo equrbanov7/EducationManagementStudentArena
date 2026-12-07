@@ -28,6 +28,7 @@ from collections import Counter
 from typing import NamedTuple
 
 from django.apps import apps
+from django.db.models import Q
 from django.utils import timezone
 
 from core.audit import log_action
@@ -96,7 +97,13 @@ def _check(organization, empty, real, counts: Counter) -> Syllabus:
     if not counts["real_lessons"] or not counts["real_students"]:
         raise Refused("real_is_empty")
     own = Syllabus.objects.filter(organization=organization, offering=real)
-    if own.filter(is_active=True).exists():
+    # Jurnalın «öz» dosyesi yalnız ``syllabus_for_offering``-in bağ pilləsinin GÖTÜRDÜYÜDÜR: aktiv + eyni fənn + eyni
+    # (və ya boş) dövr. Prod-da əsl jurnalın aktiv, amma BAŞQA fənnə/dövrə aid köhnə sətri var — səhifə onu görmür
+    # («sillabus yazılmayıb»), unikal açar isə dosyenin köçməsinə imkan vermir → paylaşım yolu.
+    matching = own.filter(is_active=True, subject_id=real.subject_id).filter(
+        Q(period__isnull=True) | Q(period_id=real.period_id)
+    )
+    if matching.exists():
         raise Refused("real_has_own_syllabus")
     counts["real_inactive_syllabi"] = own.count()
     bound = list(Syllabus.objects.filter(organization=organization, offering=empty))

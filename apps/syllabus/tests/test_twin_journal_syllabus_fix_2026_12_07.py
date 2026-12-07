@@ -190,3 +190,23 @@ def test_refuses_when_real_has_an_active_own_syllabus(world):
     with pytest.raises(fixer.Refused) as caught:
         _run(world)
     assert caught.value.code == "real_has_own_syllabus"
+
+
+def test_real_with_active_other_subject_syllabus_gets_a_share(world):
+    from apps.registrar.models import Subject
+    from apps.syllabus.models import SyllabusShare
+
+    other = Subject.objects.create(organization=world["org"], code="TWS-9", name="Köhnə fənn")
+    Syllabus.objects.create(
+        organization=world["org"],
+        subject=other,
+        period=world["syllabus"].period,
+        offering=world["real"],
+        author=world["syllabus"].author,
+        chair_unit=world["syllabus"].chair_unit,
+    )
+    counts = Counter()
+    fixer.run(organization=world["org"], actor=world["actor"], counts=counts, pin=world["pin"])
+    assert counts["syllabi_shared"] == 1
+    assert SyllabusShare.objects.filter(syllabus=world["syllabus"], offering=world["real"]).exists()
+    assert syllabus_for_offering_obj(CourseOffering.objects.get(pk=world["real"].pk)) == world["syllabus"]
