@@ -16,6 +16,11 @@ qayda təkrarlanmır; əlavə olunan yalnız göstərmə sahələridir:
   praktiki — ``online_kinds`` çağırandan gəlir, çünki ``exams`` modulu buradan idxal oluna bilməz);
 * tələbə (Soyad Ad Ata adı, istifadəçi adı, FİN, təhsil forması), qrup (kurs, fakültə, ixtisas), fənnin kafedrası.
 
+Fəndən çıxarılan / azad edilən tələbə (sahib 2026-12-08): ``dropped`` qeydiyyat dəstə düşmür; NƏTİCƏSİZ sətir də
+göstərilmir, əgər qeydiyyat dondurulubsa (``suspended``), jurnal ləğv olunubsa və ya tələbə bu dövrdə həmin fəndən
+azad edilibsə (əkiz jurnaldakı boş sətri). Azad tələbənin İmtahan Mərkəzinin yazdığı yekun balı (100 üzərindən,
+:mod:`exempt_final`) isə nəticədir — sətir giriş/imtahan balı olmadan, növ «Fəndən azad» ilə görünür.
+
 Dəst kompakt saxlanır (ardıcıllıq: :data:`ROW_FIELDS`) — keş ölçüsü kiçik, açılışı sürətli olsun.
 """
 
@@ -26,10 +31,10 @@ from decimal import Decimal
 
 from django.apps import apps as django_apps
 from django.core.cache import cache
-from django.db.models import TextField
+from django.db.models import Q, TextField
 from django.db.models.functions import Cast
 
-from . import analytics, exam_eligibility, finals
+from . import analytics, exam_eligibility, exempt_final, finals
 from .models import CourseOffering, Enrollment, ExamScoreEntry
 from .models.catalog_meta import EducationForm
 
@@ -37,7 +42,7 @@ CACHE_TTL = 1800
 #: Eyni dəsti paralel iki sorğu qurmasın (dogpile): ikinci gələn birincinin nəticəsini gözləyir.
 BUILD_LOCK_TTL = 180
 BUILD_WAIT_SECONDS = 90
-CACHE_VERSION = 2
+CACHE_VERSION = 3
 
 #: Kompakt sətir: yazılış üzrə bir tuple.
 ROW_FIELDS = (
@@ -55,7 +60,7 @@ ROW_FIELDS = (
     "credit",  # kredit (int)
     "uomg",  # ÜMG-yə daxildir (bool)
     "resit",  # təkrar imtahan balı ilə (bool)
-    "kind",  # test / written / practical / ""
+    "kind",  # test / written / practical / exempt (fəndən azad — yekun 100 üzərindən) / ""
     "points",  # ÜMG üçün yekun (int) — q/b kəsilməsində də (giriş balı); göstərilmir
 )
 IDX = {name: index for index, name in enumerate(ROW_FIELDS)}
@@ -63,6 +68,8 @@ IDX = {name: index for index, name in enumerate(ROW_FIELDS)}
 #: Onlayn imtahanın ``exam_type``-ı → cədvəldəki növ.
 ONLINE_KIND = {"test": "test", "written": "written", "coding": "practical"}
 KINDS = ("test", "written", "practical")
+#: Fəndən azad tələbənin yekun sətri (sahib 2026-12-08) — süzgəc növü deyil, yalnız nişan.
+EXEMPT_KIND = "exempt"
 
 _FACULTY_TYPES = frozenset({"faculty"})
 _SPECIALTY_TYPES = frozenset({"specialty"})
@@ -86,9 +93,10 @@ def _num(value):
 # ── Semestr dəsti ───────────────────────────────────────────────────────────
 
 
-def _enrollments(organization, period):
-    qs = Enrollment.objects.filter(organization=organization, offering__period=period).exclude(
-        status=Enrollment.Status.DROPPED
+def _enrollments(organization, period, exempt_scores=()):
+    """Dəstin qeydiyyatları: ``dropped`` xaric — yalnız qüvvədə olan azad yekunu olanlar (``exempt_scores``) qalır."""
+    qs = Enrollment.objects.filter(organization=organization, offering__period=period).filter(
+        ~Q(status=Enrollment.Status.DROPPED) | Q(pk__in=list(exempt_scores))
     )
     offerings = {
         offering.id: offering
@@ -105,10 +113,11 @@ def _enrollments(organization, period):
             "group_id",
             "subject_id",
             "course_format",  # intensiv jurnalda fəallıq üçün 1 qiymət (sahib 2026-12-07) — sorğusuz
+            "is_active",  # ləğv olunmuş jurnalın nəticəsiz sətri göstərilmir (sahib 2026-12-08)
         )
     }
     # ``legacy_qb_fail`` — donmuş açılışda ``finals.legacy_attendance_fail`` oxuyur (təxirə salınsa N+1).
-    enrollments = list(qs.only("id", "student_id", "offering_id", "absence_hours", "legacy_qb_fail"))
+    enrollments = list(qs.only("id", "student_id", "offering_id", "absence_hours", "legacy_qb_fail", "status"))
     for enrollment in enrollments:
         offering = offerings.get(enrollment.offering_id)
         if offering is not None:
@@ -275,10 +284,45 @@ def _row(enrollment, result, maps, kinds, appeals, offering_kind) -> tuple:
     )
 
 
+def _out_of_journal(enrollment, exempt_pairs) -> bool:
+    """Nəticəsiz sətir jurnalda deyil: dondurulub, jurnal ləğv olunub və ya tələbə bu fəndən azad edilib."""
+    offering = enrollment.offering
+    return (
+        enrollment.status == Enrollment.Status.SUSPENDED
+        or not getattr(offering, "is_active", True)
+        or (enrollment.student_id, offering.subject_id) in exempt_pairs
+    )
+
+
+def _exempt_row(enrollment, score, evaluated, maps, pass_threshold) -> tuple:
+    """Fəndən azad tələbənin sətri: giriş / imtahan yoxdur, yekun = azad yekunu (100 üzərindən)."""
+    result = exempt_final.result_for(score, organization=maps.get("organization"), pass_threshold=pass_threshold)
+    total = int(result["total"])
+    return (
+        str(enrollment.id),
+        str(enrollment.student_id),
+        str(enrollment.offering_id),
+        None,
+        None,
+        None,
+        None,
+        total,
+        result["letter"] or "",
+        "passed" if result["passed"] else "failed",
+        "",
+        int(evaluated.get("credit") or 0),
+        True,
+        False,
+        EXEMPT_KIND,
+        total,
+    )
+
+
 def build_dataset(organization, period, *, online_kinds=None) -> dict:
     """Semestrin bütün yazılışlarının yekun dəsti (keşsiz). Sorğu sayı sabitdir (~20)."""
     started = time.monotonic()
-    qs, enrollments, offerings = _enrollments(organization, period)
+    exempt_scores = exempt_final.period_scores(organization, period)
+    qs, enrollments, offerings = _enrollments(organization, period, exempt_scores)
     rows: list = []
     students: dict = {}
     groups: dict = {}
@@ -296,12 +340,21 @@ def build_dataset(organization, period, *, online_kinds=None) -> dict:
         kinds, appeals = _entry_info(qs)
         meta = _offering_meta(organization, offerings, online_kinds)
         offering_kinds = _offering_kinds(meta, kinds, enrollments)
-        rows = [
-            _row(
-                e, analytics.evaluate_enrollment(e, maps), maps, kinds, appeals, offering_kinds.get(str(e.offering_id))
-            )
-            for e in enrollments
-        ]
+        thresholds = exempt_final.pass_thresholds({e.offering_id for e in enrollments if e.pk in exempt_scores})
+        exempt_pairs = exempt_final.exempt_subject_pairs(organization, period)
+        kept = []
+        for e in enrollments:
+            result = analytics.evaluate_enrollment(e, maps)
+            if e.pk in exempt_scores:
+                rows.append(_exempt_row(e, exempt_scores[e.pk], result, maps, thresholds.get(e.offering_id)))
+                kept.append(e)
+                continue
+            row = _row(e, result, maps, kinds, appeals, offering_kinds.get(str(e.offering_id)))
+            if row[IDX["status"]] == "none" and _out_of_journal(e, exempt_pairs):
+                continue
+            rows.append(row)
+            kept.append(e)
+        enrollments = kept
         students = _students(organization, {e.student_id for e in enrollments})
         groups, unit_names = _structure(
             organization, period, {o.group_id for o in offerings.values() if o.group_id is not None}
@@ -407,6 +460,7 @@ def resolve_period(organization, *, year="", period_id=""):
 
 __all__ = [
     "CACHE_TTL",
+    "EXEMPT_KIND",
     "IDX",
     "KINDS",
     "ROW_FIELDS",

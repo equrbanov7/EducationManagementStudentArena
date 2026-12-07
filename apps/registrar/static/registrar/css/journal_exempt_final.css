@@ -1,0 +1,42 @@
+/* «Yekun qiymət» tabı — fəndən azad olunanların yekun balı (sahib 2026-12-08; _jd_exempt_final.html). */
+.jd2-exfin {
+    margin-top: 18px;
+    border: 1px solid var(--ems-neutral-200, #e2e8f0);
+    border-radius: 12px;
+    background: var(--ems-surface, #fff);
+    padding: 12px 14px;
+}
+.jd2-exfin__title {
+    margin: 0 0 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ems-primary-700, #1d4ed8);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.jd2-exfin__wrap { overflow-x: auto; }
+.jd2-exfin__table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.jd2-exfin__table th,
+.jd2-exfin__table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--ems-neutral-100, #f1f5f9);
+    text-align: left;
+    vertical-align: middle;
+}
+.jd2-exfin__table th { font-weight: 700; color: var(--ems-neutral-600, #475569); font-size: 0.78rem; }
+.jd2-exfin__num { text-align: center; white-space: nowrap; }
+.jd2-exfin__table th.jd2-exfin__num { text-align: center; }
+.jd2-exfin__max { font-weight: 400; color: var(--ems-neutral-500, #64748b); }
+.jd2-exfin__reason { color: var(--ems-neutral-700, #334155); }
+.jd2-exfin__letter {
+    display: inline-block;
+    min-width: 26px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ems-success-50, #ecfdf5);
+    color: var(--ems-success-700, #047857);
+    font-weight: 700;
+}
+.jd2-exfin__letter.is-failed { background: var(--ems-danger-50, #fef2f2); color: var(--ems-danger-700, #b91c1c); }
+.jd2-exfin__note { margin: 8px 0 0; font-size: 0.8rem; color: var(--ems-neutral-500, #64748b); }

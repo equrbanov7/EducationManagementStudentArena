@@ -23,7 +23,7 @@
     {# «Əvvəlki jurnal» çipinin tarixli dialoqu (sahib 2026-12-01): ortaq dialoq qabığı + siyahı. #}
     <link rel="stylesheet" href="{% static 'css/ems_ui/overlay.css' %}?v=20261019-mob">
     <link rel="stylesheet" href="{% static 'registrar/css/carry_over_marks.css' %}?v=20261201-carry">
-    {% if active_tab == "yekun" %}<link rel="stylesheet" href="{% static 'registrar/css/journal_final_explain.css' %}?v=20261205-jfx">{% endif %}{# «Yekun»: sətrə klik → balın izahı (sahib 2026-12-05) #}
+    {% if active_tab == "yekun" %}<link rel="stylesheet" href="{% static 'registrar/css/journal_final_explain.css' %}?v=20261205-jfx"><link rel="stylesheet" href="{% static 'registrar/css/journal_exempt_final.css' %}?v=20261208-exfin">{% endif %}{# «Yekun»: sətrə klik → balın izahı (sahib 2026-12-05) #}
     <link rel="stylesheet" href="{% static 'registrar/css/journal_subject_exempt.css' %}?v=20261104-reason">
     <link rel="stylesheet" href="{% static 'registrar/css/journal_removal_reason.css' %}?v=20261104-reason">
     <link rel="stylesheet" href="{% static 'registrar/css/journal_roster_restore.css' %}?v=20261115-restore">
@@ -278,6 +278,7 @@
         {% if active_tab == "yekun" %}
         <section class="jd-panel is-active" data-jtab-panel="yekun" id="jd-panel-yekun" role="tabpanel" aria-labelledby="jd-tab-yekun">
             {% include "registrar/partials/_jd_final_breakdown.html" %}
+            {% if exempt_final_rows %}{% include "registrar/partials/_jd_exempt_final.html" %}{% endif %}
         </section>
         {% endif %}
 

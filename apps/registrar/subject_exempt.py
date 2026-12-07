@@ -45,6 +45,8 @@ _CTX = "registrar.subject_exempt"
 
 #: Bu səbəblə çıxarılma yalnız HƏMİN jurnala qayıtmağı bloklayır (fəndən real azadolma deyil).
 _MISPLACEMENT_REASONS = (RemovalReason.ADDED_BY_MISTAKE, RemovalReason.GROUP_TRANSFER)
+#: Public ad — «Fəndən azad» yekun balı (``exempt_final``) eyni tərifi işlədir (2026-12-08).
+MISPLACEMENT_REASONS = _MISPLACEMENT_REASONS
 EXEMPT = HygieneCategory.SUBJECT_EXEMPT.value
 REASON_CODE = "subject_exempt"
 #: «Xarici nəticənin tanınması» ilə yaranan azadlığın səbəb kodu (``credit_recognition``).
@@ -345,6 +347,7 @@ def page_context(user, offering) -> dict:
 __all__ = [
     "EXEMPT",
     "HygieneError",
+    "MISPLACEMENT_REASONS",
     "REASON_CODE",
     "RECOGNITION_REASON_CODE",
     "block_reason",

@@ -129657,3 +129657,87 @@ msgstr "Edit time for “present” marks and empty cells in a lesson added for 
 msgctxt "core.runtime_settings"
 msgid "Yuxarıdakı qaydalarla müəllim keçmiş tarixə (dərs günündən sonra) dərs əlavə edibsə, həmin dərsdə i/e-ni dəyişə və boş xanalara yaza bilər — dərsi əlavə etdiyi andan bu qədər dəqiqə ərzində (adi dərsdəki 24 saatın yerinə); sonra i/e və boş xanalar da kilidlənir, düzəliş yalnız RİM vasitəsilə. q/b və balın öz müddəti dəyişmir (yazıldıqdan 15 dəqiqə). Defolt 120 dəqiqə = 2 saat. 0 — bu qayda işləmir, adi 24 saat qalır."
 msgstr "If, under the rules above, a teacher adds a lesson for a past date (after the lesson day), they can change “present” marks and write into empty cells of that lesson within this many minutes after adding it (instead of the 24 hours of a normal lesson); afterwards “present” marks and empty cells lock too and only RİM can correct them. The own limit for absences and scores does not change (15 minutes after entry). Default 120 minutes = 2 hours. 0 — this rule is off and the normal 24 hours apply."
+
+msgctxt "registrar.exam_assessment"
+msgid "Subject exemption — final score"
+msgstr "Subject exemption — final score"
+
+msgctxt "registrar.exempt_final"
+msgid "Bu tələbə bu fəndən azad edilməyib — yekun bal bu bölmədən yazılmır."
+msgstr "This student is not exempted from this subject — the final score cannot be entered in this section."
+
+msgctxt "registrar.exempt_final"
+msgid "Bu tələbələrin giriş və imtahan balı yoxdur — yekun balı 100 üzərindən yazın. Sənəd opsionaldır; boş xana toxunulmur."
+msgstr "These students have no entry or exam score — enter the final score out of 100. A document is optional; empty cells are left unchanged."
+
+msgctxt "registrar.exempt_final"
+msgid "Bu tələbələrin giriş və imtahan balı yoxdur — yekun balı İmtahan Mərkəzi 100 üzərindən yazır."
+msgstr "These students have no entry or exam score — the Exam Center enters the final score out of 100."
+
+msgctxt "registrar.exempt_final"
+msgid "Dəyişiklik yoxdur — yekun bal yenilənmədi."
+msgstr "No changes — the final score was not updated."
+
+msgctxt "registrar.exempt_final"
+msgid "Fəndən azad olunanlar"
+msgstr "Exempted from the subject"
+
+msgctxt "registrar.exempt_final"
+msgid "Fəndən azad olunanlar — yekun bal"
+msgstr "Exempted from the subject — final score"
+
+msgctxt "registrar.exempt_final"
+msgid "Fəndən azad — yekun bal"
+msgstr "Subject exemption — final score"
+
+msgctxt "registrar.exempt_final"
+msgid "Hərf"
+msgstr "Letter"
+
+msgctxt "registrar.exempt_final"
+msgid "Son yazı"
+msgstr "Last entry"
+
+msgctxt "registrar.exempt_final"
+msgid "Səbəb"
+msgstr "Reason"
+
+msgctxt "registrar.exempt_final"
+msgid "Sənəd"
+msgstr "Document"
+
+msgctxt "registrar.exempt_final"
+msgid "Sənəd (opsional)"
+msgstr "Document (optional)"
+
+msgctxt "registrar.exempt_final"
+msgid "Xarici nəticə tanınıb — bal «Xarici nəticələrin tanınması» bölməsindədir."
+msgstr "External result recognised — the score is in the «Recognition of external results» section."
+
+msgctxt "registrar.exempt_final"
+msgid "Yazılmış yekun balı təsdiqdən sonra 15 dəqiqə ərzində dəyişə bilərsiniz; sonra yalnız İmtahan Mərkəzinin rəhbəri / işçisi və ya RİM rəhbəri."
+msgstr "You can change an entered final score within 15 minutes after saving; after that only the Exam Center head / staff or the RİM head can."
+
+msgctxt "registrar.exempt_final"
+msgid "Yekun bal"
+msgstr "Final score"
+
+msgctxt "registrar.exempt_final"
+msgid "Yekun balları yadda saxla"
+msgstr "Save final scores"
+
+msgctxt "registrar.exempt_final"
+msgid "sənəd"
+msgstr "document"
+
+msgctxt "registrar.exempt_final"
+msgid "tanınıb"
+msgstr "recognised"
+
+msgctxt "registrar.exempt_final"
+msgid "yekun bal yazıldı"
+msgstr "final score saved"
+
+msgctxt "registrar.final_results"
+msgid "Fəndən azad"
+msgstr "Exempted"

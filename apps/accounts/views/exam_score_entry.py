@@ -48,6 +48,7 @@ from django.utils.translation import pgettext
 from apps.registrar.models import CourseOffering, ExamScoreSheetSource
 from apps.registrar.public import exam_score_entry as service
 from apps.registrar.public import exam_score_sheets as sheets_service
+from apps.registrar.public import exempt_final_write
 from core import superadmin_waiver
 
 from ._helpers import (
@@ -63,6 +64,7 @@ logger = logging.getLogger(__name__)
 _CTX = "accounts.exam_score_entry"
 
 SECTION = "exam-score-entry"
+EXEMPT_ACTION = exempt_final_write.ACTION
 
 
 class ExamScoreEntryError(Exception):
@@ -201,7 +203,7 @@ def _question_fields(request, enrollment_id, question_count):
 def _handle_save(request, organization, next_url):
     """Toplu yadda saxlama — partiya yaradılır, sətirlər servis qatında bir-bir yazılır."""
     action = (request.POST.get("action") or "").strip()
-    if action != "save_scores":
+    if action not in ("save_scores", EXEMPT_ACTION):
         raise ExamScoreEntryError(pgettext(_CTX, "Naməlum əməliyyat."))
 
     offering = _offering_or_error(request, organization)
@@ -209,6 +211,10 @@ def _handle_save(request, organization, next_url):
     # yaza bilər — servis qatında fail-closed yoxlanır.
     if not _is_superadmin_user(request.user):
         service.assert_offering_in_actor_scope(request.user, organization, offering)
+    if action == EXEMPT_ACTION:  # 2026-12-08: fəndən azad olunanların yekun balı (100 üzərindən)
+        from .exam_score_exempt import save_exempt
+
+        return save_exempt(request, offering, next_url)
 
     # 2026-09-26: bitmiş dövr kilidi — partiya (və skan faylı) yaranmazdan ƏVVƏL
     # yoxlanır; servis (`save_roster_scores`) eyni qapını yenidən tətbiq edir.

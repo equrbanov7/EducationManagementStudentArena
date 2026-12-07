@@ -35,6 +35,7 @@ tavan), «Yekun» sətirlər + apellyasiya / RİM rejimi (`_modebar.html`), qara
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_lock.css' %}?v=20260926-2">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_assessment.css' %}?v=20261025-1">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_appeal.css' %}?v=20261118-1">
+<link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_exempt.css' %}?v=20261208-1">
 
 {% trans "Yazılı imtahan kağız üzərində keçir — nəticəni sistemə İmtahan Mərkəzi köçürür. Qrupu və fənni seçin, vərəq məlumatlarını (tarix, müəllim, protokol) yazın, sonra balları siyahıda daxil edin və ya XLSX/CSV faylından yükləyin." context "registrar.exam_score_entry" as ese_subtitle %}
 {% trans "Köçürmə addımları" context "registrar.exam_score_entry" as ese_steps_label %}
@@ -127,6 +128,7 @@ tavan), «Yekun» sətirlər + apellyasiya / RİM rejimi (`_modebar.html`), qara
 
     <div data-ems-tabpanel="manual">
       {% include "accounts/partials/exam_score_entry/_roster.html" %}
+      {% if s.exempt_rows %}{% include "accounts/partials/exam_score_entry/_exempt.html" %}{% endif %}
     </div>
     <div data-ems-tabpanel="import" hidden>
       {% include "accounts/partials/exam_score_entry/_import.html" %}

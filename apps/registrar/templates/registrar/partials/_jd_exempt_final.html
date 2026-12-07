@@ -1,0 +1,30 @@
+{% load journal_names i18n %}
+{% comment %}«Yekun qiymət» tabının altında: fəndən azad edilmiş tələbələr və İmtahan Mərkəzinin 100 üzərindən yazdığı
+yekun bal (sahib 2026-12-08). Giriş / imtahan balı yoxdur; bal «İmtahan balının daxil edilməsi» → final ekranının
+«Fəndən azad olunanlar» bölməsindən yazılır. Mənbə: apps/registrar/exempt_final.py (``journal_rows``).{% endcomment %}
+<section class="jd2-exfin" aria-labelledby="jd2-exfin-title">
+    <h3 class="jd2-exfin__title" id="jd2-exfin-title"><i class="fas fa-user-check" aria-hidden="true"></i> {% trans "Fəndən azad olunanlar — yekun bal" context "registrar.exempt_final" %}</h3>
+    <div class="jd2-exfin__wrap">
+        <table class="jd2-exfin__table">
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "№ · SOYAD AD ATA ADI" context "registrar.journal" %}</th>
+                    <th scope="col">{% trans "Səbəb" context "registrar.exempt_final" %}</th>
+                    <th scope="col" class="jd2-exfin__num">{% trans "Yekun bal" context "registrar.exempt_final" %} <span class="jd2-exfin__max">/ 100</span></th>
+                    <th scope="col" class="jd2-exfin__num">{% trans "Hərf" context "registrar.exempt_final" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in exempt_final_rows %}
+                <tr>
+                    <td><span class="jd2-stu-no">{{ forloop.counter }}</span> {{ row.student|journal_name }}</td>
+                    <td class="jd2-exfin__reason">{{ row.reason|default:"—" }}</td>
+                    <td class="jd2-exfin__num"><b>{{ row.score_display|default:"—" }}</b></td>
+                    <td class="jd2-exfin__num">{% if row.letter %}<span class="jd2-exfin__letter{% if not row.passed %} is-failed{% endif %}">{{ row.letter }}</span>{% else %}—{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="jd2-exfin__note">{% trans "Bu tələbələrin giriş və imtahan balı yoxdur — yekun balı İmtahan Mərkəzi 100 üzərindən yazır." context "registrar.exempt_final" %}</p>
+</section>

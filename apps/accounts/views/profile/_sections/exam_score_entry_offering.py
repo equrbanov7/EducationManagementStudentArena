@@ -37,6 +37,9 @@ def _fill_offering(
         else service.roster_for_offering(offering=offering)
     )
     section["rows"] = roster["rows"]
+    # 2026-12-08 (sahib): fəndən azad olunanlar — YALNIZ finalda, ən aşağıda; yekun bal 100 üzərindən (giriş yoxdur).
+    section["exempt_rows"] = [] if is_midterm else _exempt_rows(offering)
+    section["exempt_accept"] = service.exam_score_period_lock.EVIDENCE_ACCEPT
     section["exam_score_max"] = roster["exam_score_max"]
     section["journal_locked"] = _journal_locked(offering)
     section.update(_roster_kpis(roster["rows"]))
@@ -111,6 +114,12 @@ def _fill_offering(
     )
     section["import_preview_url"] = reverse("accounts:exam_score_import_preview")
     section["import_apply_url"] = reverse("accounts:exam_score_import_apply")
+
+
+def _exempt_rows(offering) -> list:
+    from apps.registrar.public import exempt_final
+
+    return exempt_final.offering_rows(offering)
 
 
 def _attach_question_cells(rows, question_count_max, maxes) -> None:

@@ -1,0 +1,82 @@
+{% load i18n %}
+{% comment %}«Fəndən azad olunanlar» — YALNIZ final, siyahının («Alt qrup» daxil) ən aşağısında (sahib 2026-12-08).
+
+Sahib: «fəndən azad olubsa bir səbəbi var, orada qeyd də olsun … onların yekun balı ordan yazılacaq, yəni orada toplam
+100 baldan yazılacaq». Bu tələbələrin giriş / çıxış balı YOXDUR — İmtahan Mərkəzi yalnız «Yekun bal» (0..100) yazır;
+sənəd opsionaldır (apellyasiya sənədi kimi). Ayrıca forma (``action=save_exempt``): əsas siyahının JS-i (`data-ese-row`,
+təsdiq dialoqu, qaralama) bu sətirlərə toxunmur; başlıq sətri `tr[data-ese-exempt-divider]` «Alt qrup» başlığı
+(`data-ese-guest-divider`) naxışındadır. Tanınma ilə azad edilənin balı xarici nəticədən gəlir — burada yalnız
+göstərilir. Yazı: apps/registrar/exempt_final_write.py.{% endcomment %}
+<section class="ems-card ese-card ese-exempt" aria-labelledby="ese-exempt-title">
+  <div class="ems-card__head">
+    <div>
+      <h2 class="ems-card__title" id="ese-exempt-title">{% trans "Fəndən azad olunanlar" context "registrar.exempt_final" %}</h2>
+      <p class="ems-card__sub">{% trans "Bu tələbələrin giriş və imtahan balı yoxdur — yekun balı 100 üzərindən yazın. Sənəd opsionaldır; boş xana toxunulmur." context "registrar.exempt_final" %}</p>
+    </div>
+  </div>
+  <form method="post" action="{% url 'accounts:exam_score_entry' %}" enctype="multipart/form-data" class="ese-exempt__form" data-ese-exempt-form novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="action" value="save_exempt">
+    <input type="hidden" name="next" value="{{ s.post_next_url }}">
+    {% if s.is_superadmin %}<input type="hidden" name="organization_id" value="{{ s.selected_org.id }}">{% endif %}
+    <input type="hidden" name="offering_id" value="{{ s.offering.id }}">
+    <div class="ems-tablewrap ese-tablewrap">
+      <div class="ems-tablescroll ese-tablescroll">
+        <table class="ems-table ems-table--zebra ese-table ese-exempt__table">
+          <thead>
+            <tr>
+              <th scope="col">{% trans "Tələbə" context "registrar.exam_score_entry" %}</th>
+              <th scope="col">{% trans "Səbəb" context "registrar.exempt_final" %}</th>
+              <th scope="col" class="ese-th--num">{% trans "Yekun bal" context "registrar.exempt_final" %} <span class="ese-th__max">/ 100</span></th>
+              <th scope="col" class="ese-th--num">{% trans "Hərf" context "registrar.exam_score_entry" %}</th>
+              <th scope="col">{% trans "Sənəd (opsional)" context "registrar.exempt_final" %}</th>
+              <th scope="col">{% trans "Son yazı" context "registrar.exempt_final" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="ese-guest-divider ese-exempt-divider" data-ese-exempt-divider>
+              <th scope="rowgroup" class="ese-guest-divider__cell" colspan="6"><i class="fas fa-user-check" aria-hidden="true"></i> {% trans "Fəndən azad olunanlar" context "registrar.exempt_final" %}</th>
+            </tr>
+            {% trans "Yekun bal" context "registrar.exempt_final" as exf_score_aria %}
+            {% trans "Sənəd" context "registrar.exempt_final" as exf_doc_aria %}
+            {% for row in s.exempt_rows %}
+            <tr class="ese-exempt-row{% if row.score_display %} is-recorded{% endif %}" data-ese-exempt-row data-enrollment="{{ row.enrollment_id }}">
+              <th scope="row">
+                <span class="ese-idx">{{ forloop.counter }}</span>
+                <span class="ese-student">{{ row.name }}</span>
+                <span class="ese-username">{{ row.student.username }}</span>
+              </th>
+              <td class="ese-exempt__reason">{{ row.reason|default:"—" }}</td>
+              <td class="ese-td--num">
+                {% if row.recognized %}
+                <span class="ems-badge ems-badge--info" title="{% trans 'Xarici nəticə tanınıb — bal «Xarici nəticələrin tanınması» bölməsindədir.' context 'registrar.exempt_final' %}">{{ row.score_display|default:"—" }} · {% trans "tanınıb" context "registrar.exempt_final" %}</span>
+                {% else %}
+                <input type="number" class="ems-input ese-score ese-exempt__score" name="exempt__{{ row.enrollment_id }}"
+                       aria-label="{{ exf_score_aria }} — {{ row.name }}" min="0" max="100" step="1" inputmode="numeric"
+                       autocomplete="off" value="{{ row.score_display }}">
+                {% endif %}
+              </td>
+              <td class="ese-td--num">{% if row.letter %}<span class="ems-badge {% if row.passed %}ems-badge--success{% else %}ems-badge--danger{% endif %}">{{ row.letter }}</span>{% else %}<span class="ems-badge ems-badge--muted">—</span>{% endif %}</td>
+              <td class="ese-exempt__doc">
+                {% if not row.recognized %}
+                <input type="file" class="ems-input ese-exempt__file" name="exempt_doc__{{ row.enrollment_id }}" accept="{{ s.exempt_accept }}" aria-label="{{ exf_doc_aria }} — {{ row.name }}">
+                {% endif %}
+                {% if row.evidence_url %}<a class="ese-exempt__doclink" href="{{ row.evidence_url }}" target="_blank" rel="noopener"><i class="fas fa-paperclip" aria-hidden="true"></i> {% trans "sənəd" context "registrar.exempt_final" %}</a>{% endif %}
+              </td>
+              <td class="ese-exempt__by">{% if row.entered_by %}{{ row.entered_by }}<span class="ese-exempt__when">{{ row.entered_at|date:"d.m.Y H:i" }}</span>{% else %}—{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ese-actions">
+      <p class="ese-actions__summary">{% trans "Yazılmış yekun balı təsdiqdən sonra 15 dəqiqə ərzində dəyişə bilərsiniz; sonra yalnız İmtahan Mərkəzinin rəhbəri / işçisi və ya RİM rəhbəri." context "registrar.exempt_final" %}</p>
+      <div class="ese-actions__btns">
+        <button type="submit" class="ems-btn ems-btn--primary">
+          <i class="fas fa-floppy-disk" aria-hidden="true"></i> {% trans "Yekun balları yadda saxla" context "registrar.exempt_final" %}
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
