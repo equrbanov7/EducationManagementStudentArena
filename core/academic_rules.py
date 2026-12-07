@@ -67,8 +67,8 @@ def activity_min_two() -> bool:
 
 def activity_part_time_one() -> bool:
     """Qiyabi tələbədə fəallıq üçün 1 qiymət kifayətdir — minimum-2 qaydası ona tətbiq olunmur (sahib 2026-12-03:
-    «qiyabilərdə, 2 yox 1 qiymət bəs edir hər şeyə, bütün fənlərə aiddir»). Qiyabi əlaməti:
-    :mod:`apps.registrar.part_time`."""
+    «qiyabilərdə, 2 yox 1 qiymət bəs edir hər şeyə, bütün fənlərə aiddir»); sahib 2026-12-07: intensiv kurslarda
+    da. Qiyabi / intensiv əlaməti: :mod:`apps.registrar.part_time`."""
     return runtime_settings.get_bool("academic.activity_part_time_one")
 
 

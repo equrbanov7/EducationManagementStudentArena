@@ -128602,3 +128602,15 @@ msgstr ""
 msgctxt "surveys.breakdown"
 msgid "İştirak — %(dim)s üzrə"
 msgstr "Katılım — %(dim)s bazında"
+
+msgctxt "syllabus.assessment"
+msgid "Qiyabi tələbələrdə və intensiv kurslarda 1 qiymət kifayətdir."
+msgstr "Yarı zamanlı öğrenciler ve yoğun kurslar için 1 not yeterlidir."
+
+msgctxt "core.runtime_settings"
+msgid "Qiyabi tələbələrdə və intensiv kurslarda fəallıq üçün 1 qiymət kifayətdir"
+msgstr "Yarı zamanlı öğrenciler ve yoğun kurslar için etkinlik puanında 1 not yeterlidir"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə və intensiv kurslara tətbiq olunmur: 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələrin adi jurnalları üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir; intensiv kurs — formatı «İntensiv» olan jurnaldır (onun bütün tələbələri)."
+msgstr "Açıkken «en az 2 not» kuralı yarı zamanlı öğrencilere ve yoğun kurslara uygulanmaz: 1 not yeterlidir (1 not 10 → 10). Tam zamanlı öğrencilerin normal yoklama defterleri için kural değişmez. Yarı zamanlı — akademik kaydında veya grubunda öğrenim şekli «Yarı zamanlı» olan öğrencidir; yoğun kurs — biçimi «Yoğun» olan yoklama defteridir (tüm öğrencileri)."

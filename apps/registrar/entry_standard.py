@@ -383,8 +383,9 @@ def parts_for(enrollment, cap, *, rule, components, marks=None, component_scores
         if bits is None:  # yalnız tələbənin balları TƏK növdə olanda oxunur (activity_kinds.activity)
             bits = partial(_offering_bits, enrollment)
         totals = activity_kinds.totals_from_marks(marks, need_kinds=flags.activity_split)
-        part_time = (
-            rule.part_time if rule.part_time is not None else partial(part_time_rules.student_is_part_time, enrollment)
+        part_time = part_time_rules.intensive_or(  # intensiv jurnalda da 1 qiymət (sahib 2026-12-07)
+            enrollment,
+            rule.part_time if rule.part_time is not None else partial(part_time_rules.student_is_part_time, enrollment),
         )
     counted = flags.selfwork and any(c.kind == _SELF_WORK for c in components)
     if counted and selfwork_points is None:

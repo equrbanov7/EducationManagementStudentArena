@@ -129701,3 +129701,15 @@ msgstr ""
 msgctxt "surveys.breakdown"
 msgid "İştirak — %(dim)s üzrə"
 msgstr "Участие — по: %(dim)s"
+
+msgctxt "syllabus.assessment"
+msgid "Qiyabi tələbələrdə və intensiv kurslarda 1 qiymət kifayətdir."
+msgstr "Для студентов заочной формы и на интенсивных курсах достаточно 1 оценки."
+
+msgctxt "core.runtime_settings"
+msgid "Qiyabi tələbələrdə və intensiv kurslarda fəallıq üçün 1 qiymət kifayətdir"
+msgstr "Для студентов заочной формы и на интенсивных курсах для балла активности достаточно 1 оценки"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə və intensiv kurslara tətbiq olunmur: 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələrin adi jurnalları üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir; intensiv kurs — formatı «İntensiv» olan jurnaldır (onun bütün tələbələri)."
+msgstr "Если включено, правило «минимум 2 оценки» не применяется к студентам заочной формы и к интенсивным курсам: достаточно 1 оценки (1 оценка 10 → 10). Для обычных журналов студентов очной формы правило не меняется. Заочный — студент, у которого в академической записи или в группе указана форма обучения «Заочная»; интенсивный курс — журнал с форматом «Интенсивный» (все его студенты)."

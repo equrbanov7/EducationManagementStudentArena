@@ -365,6 +365,7 @@ def parts_for(
     part_time = getattr(rule, "part_time", None)
     if part_time is None:
         part_time = partial(part_time_rules.student_is_part_time, enrollment)
+    part_time = part_time_rules.intensive_or(enrollment, part_time)  # intensiv jurnal da (sahib 2026-12-07)
     min_count = activity_kinds.effective_min_count(min_count, len(seminar), part_time, part_min)
     activity = activity_kinds.pooled_mean(sum(seminar, Decimal(0)), len(seminar), min_count) if seminar else Decimal(0)
     activity = max(Decimal(0), activity)

@@ -128695,3 +128695,15 @@ msgstr ""
 msgctxt "surveys.breakdown"
 msgid "İştirak — %(dim)s üzrə"
 msgstr "İştirak — %(dim)s üzrə"
+
+msgctxt "syllabus.assessment"
+msgid "Qiyabi tələbələrdə və intensiv kurslarda 1 qiymət kifayətdir."
+msgstr "Qiyabi tələbələrdə və intensiv kurslarda 1 qiymət kifayətdir."
+
+msgctxt "core.runtime_settings"
+msgid "Qiyabi tələbələrdə və intensiv kurslarda fəallıq üçün 1 qiymət kifayətdir"
+msgstr "Qiyabi tələbələrdə və intensiv kurslarda fəallıq üçün 1 qiymət kifayətdir"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə və intensiv kurslara tətbiq olunmur: 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələrin adi jurnalları üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir; intensiv kurs — formatı «İntensiv» olan jurnaldır (onun bütün tələbələri)."
+msgstr "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə və intensiv kurslara tətbiq olunmur: 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələrin adi jurnalları üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir; intensiv kurs — formatı «İntensiv» olan jurnaldır (onun bütün tələbələri)."

@@ -6,7 +6,8 @@ Hesab :func:`apps.registrar.activity_kinds.activity`-dədir; oxu nöqtəsi :func
 
 Qiyabi (sahib 2026-12-03): «qiyabilərdə, 2 yox 1 qiymət bəs edir hər şeyə, bütün fənlərə aiddir» — ikinci açar
 (``academic.activity_part_time_one``) qiyabi tələbədə minimumu 1-ə endirir; oxu nöqtəsi
-:func:`core.academic_rules.activity_min_count`, qiyabi əlaməti :mod:`apps.registrar.part_time`.
+:func:`core.academic_rules.activity_min_count`, qiyabi əlaməti :mod:`apps.registrar.part_time`.  Sahib 2026-12-07:
+eyni açar intensiv kursları (``course_format = intensive``) da əhatə edir.
 
 Açar MÖVCUD «academic» qrupuna düşür (yeni qrup yaradılmır). Defolt = YENİ qayda (``ACADEMIC_ACTIVITY_MIN_TWO``).
 ``Spec`` sinfi IMPORT EDİLMİR (dövri import olmasın) — ``runtime_settings`` onu :func:`register`-ə ötürür.
@@ -47,12 +48,13 @@ def build_specs(spec_cls) -> tuple:
         ),
         spec_cls(
             KEY_ACTIVITY_PART_TIME_ONE, GROUP_CODE, "bool", _default_part_time_one,
-            pgettext_lazy(_CTX, "Qiyabi tələbələrdə fəallıq üçün 1 qiymət kifayətdir"),
+            pgettext_lazy(_CTX, "Qiyabi tələbələrdə və intensiv kurslarda fəallıq üçün 1 qiymət kifayətdir"),
             pgettext_lazy(
                 _CTX,
-                "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə tətbiq olunmur: bütün fənlərdə 1 qiymət "
-                "kifayətdir (1 qiymət 10 → 10). Əyani tələbələr üçün qayda dəyişmir. Qiyabi — tələbənin akademik "
-                "qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir.",
+                "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə və intensiv kurslara tətbiq olunmur: 1 "
+                "qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələrin adi jurnalları üçün qayda dəyişmir. Qiyabi — "
+                "tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir; intensiv kurs — "
+                "formatı «İntensiv» olan jurnaldır (onun bütün tələbələri).",
             ),
         ),
     )  # fmt: skip
