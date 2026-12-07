@@ -131418,3 +131418,40 @@ msgstr "Endnote gespeichert"
 msgctxt "registrar.final_results"
 msgid "Fəndən azad"
 msgstr "Befreit"
+
+msgctxt "surveys.builder"
+msgid "Sorğu linki"
+msgstr "Umfragelink"
+
+msgctxt "surveys.builder"
+msgid "Respondentlər sorğunu bu linklə açır. Link yalnız sorğunun auditoriyasına daxil olanlar üçün işləyir."
+msgstr "Befragte öffnen die Umfrage über diesen Link. Er funktioniert nur für Personen aus der Zielgruppe der Umfrage."
+
+msgctxt "surveys.builder"
+msgid "Kopyala"
+msgstr "Kopieren"
+
+msgctxt "surveys.builder"
+msgid "Linki kopyala"
+msgstr "Link kopieren"
+
+msgctxt "surveys.builder"
+msgid "Kopyalandı"
+msgstr "Kopiert"
+
+msgctxt "surveys.builder"
+msgid "Avtomatik kopyalamaq alınmadı — link seçildi, Ctrl+C (Mac-da Cmd+C) ilə kopyalayın."
+msgstr "Automatisches Kopieren fehlgeschlagen — der Link ist markiert, kopieren Sie ihn mit Strg+C (auf dem Mac Cmd+C)."
+
+msgctxt "surveys.builder"
+msgid "Sorğu dərc olunana qədər link açılmayacaq."
+msgstr "Der Link öffnet sich erst, wenn die Umfrage veröffentlicht ist."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Link açılış günündən (%(date)s) işləyəcək."
+msgstr "Der Link funktioniert ab dem Eröffnungstag (%(date)s)."
+
+msgctxt "surveys.builder"
+msgid "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
+msgstr "Die Umfrage ist geschlossen — über den Link werden keine neuen Antworten angenommen."

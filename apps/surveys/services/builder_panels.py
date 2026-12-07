@@ -264,7 +264,30 @@ def _settings_context(request, survey) -> dict:
         "today": today,
         "viewers": _viewers_context(request, survey) if not survey.is_teacher_evaluation else None,
         "languages": language_settings_rows(survey),
+        "share": _share_context(request, survey, today),
     }
+
+
+#: «Ayarlar»dakı link blokunun qeydi: effektiv vəziyyət → ``draft`` / ``scheduled`` / ``closed`` / ``open``.
+_SHARE_STATES = {
+    SurveyStatus.DRAFT: "draft",
+    "scheduled": "scheduled",
+    SurveyStatus.CLOSED: "closed",
+    SurveyStatus.ARCHIVED: "closed",
+}
+
+
+def _share_context(request, survey, today) -> dict | None:
+    """Sahib 2026-12-08: «Ayarlar»ın yuxarısında respondentin açacağı link + «Kopyala».
+
+    Link ``surveys:take``-dir (tam URL serverdə qurulur); qaralamada da göstərilir, açılmasını isə
+    ``can_take`` həll edir. Müəllim qiymətləndirməsi kampaniya ilə gedir — onun linki yoxdur."""
+    if survey.is_teacher_evaluation:
+        return None
+    path = reverse("surveys:take", args=[survey.pk])
+    url = request.build_absolute_uri(path) if request is not None else path
+    state = _SHARE_STATES.get(survey.effective_status(today), "open")
+    return {"url": url, "state": state, "opens_on": survey.opens_on}
 
 
 def _viewers_context(request, survey) -> dict:

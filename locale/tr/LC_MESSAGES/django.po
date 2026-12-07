@@ -128839,3 +128839,40 @@ msgstr "final notu kaydedildi"
 msgctxt "registrar.final_results"
 msgid "Fəndən azad"
 msgstr "Muaf"
+
+msgctxt "surveys.builder"
+msgid "Sorğu linki"
+msgstr "Anket bağlantısı"
+
+msgctxt "surveys.builder"
+msgid "Respondentlər sorğunu bu linklə açır. Link yalnız sorğunun auditoriyasına daxil olanlar üçün işləyir."
+msgstr "Katılımcılar anketi bu bağlantıyla açar. Bağlantı yalnızca anketin hedef kitlesindekiler için çalışır."
+
+msgctxt "surveys.builder"
+msgid "Kopyala"
+msgstr "Bağlantıyı kopyala"
+
+msgctxt "surveys.builder"
+msgid "Linki kopyala"
+msgstr "Bağlantıyı panoya kopyala"
+
+msgctxt "surveys.builder"
+msgid "Kopyalandı"
+msgstr "Panoya kopyalandı"
+
+msgctxt "surveys.builder"
+msgid "Avtomatik kopyalamaq alınmadı — link seçildi, Ctrl+C (Mac-da Cmd+C) ilə kopyalayın."
+msgstr "Otomatik kopyalama başarısız oldu — bağlantı seçildi, Ctrl+C (Mac'te Cmd+C) ile kopyalayın."
+
+msgctxt "surveys.builder"
+msgid "Sorğu dərc olunana qədər link açılmayacaq."
+msgstr "Anket yayımlanana kadar bağlantı açılmayacak."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Link açılış günündən (%(date)s) işləyəcək."
+msgstr "Bağlantı açılış gününden (%(date)s) itibaren çalışacak."
+
+msgctxt "surveys.builder"
+msgid "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
+msgstr "Anket kapalı — bağlantı üzerinden yeni yanıt kabul edilmiyor."

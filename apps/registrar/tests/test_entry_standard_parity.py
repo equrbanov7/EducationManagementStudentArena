@@ -29,6 +29,9 @@ SEMINAR_GROUP_ALLOWANCE = 1
 #: 2026-12-03: qiyabi əlaməti (fəallıqda 1 qiymət, :mod:`apps.registrar.part_time`) — YALNIZ minimumdan az qiyməti olan
 #: tələbə varsa SABİT 1 sorğu (dəstin bütün tələbələri üçün toplu, tənbəl); belə tələbə yoxdursa sorğu yoxdur.
 PART_TIME_ALLOWANCE = 1
+#: 2026-12-08: fəndən azad tələbənin İmtahan Mərkəzinin yazdığı yekun balı (``exempt_final.student_items``) transkriptə və
+#: kredit cəminə SABİT 1 sorğu əlavə edir (tələbənin azad qərarları, toplu; bal yoxdursa əlavə sorğu yoxdur).
+EXEMPT_FINAL_ALLOWANCE = 1
 CREDIT_SURFACES = (
     "transcript/",
     "period_analytics/",
@@ -102,6 +105,8 @@ class _ParityChecks:
                     allowance += PART_TIME_ALLOWANCE if self.part_time_lookup else 0
                     if surface.startswith("transcript/"):
                         allowance += RECOGNITION_ALLOWANCE
+                    if surface.startswith(("transcript/", "credit_totals/")):
+                        allowance += EXEMPT_FINAL_ALLOWANCE
                     if surface.startswith("journal_grid/"):
                         allowance += LAB_GROUP_ALLOWANCE + SEMINAR_GROUP_ALLOWANCE
                     self.assertLessEqual(count, BASELINE["queries"][surface] + allowance)

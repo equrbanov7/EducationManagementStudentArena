@@ -3,6 +3,33 @@
 açılış tarixi, dərcdən sonra k) `disabled`-dir və server onları oxumur. Auditoriya və qapı siyasəti
 radio kartlarıdır (native select yoxdur); vahid/proqram siyahıları axtarışlı checkbox siyahısıdır.{% endcomment %}
 {% with st=bp.settings survey=bp.survey %}
+{% if st.share %}
+{% comment %}Sahib 2026-12-08: sorğunun respondent linki «Ayarlar»ın ən yuxarısında — kopyalamaq üçün.
+Forma XARİCİNDƏdir (sahə adsızdır, «yadda saxlanmamış» izləyicisinə düşmür). Tam URL serverdə qurulur
+(builder_panels._share_context); kopyalama builder_link.js-dədir (clipboard → select + execCommand).
+İkon fa-link — başlıqdakı «Dublikat» (fa-copy) ilə qarışmasın.{% endcomment %}
+<section class="svb-card svb-share" data-svb-share aria-labelledby="svb-share-title"
+         data-copied="{% trans 'Kopyalandı' context 'surveys.builder' %}"
+         data-failed="{% trans 'Avtomatik kopyalamaq alınmadı — link seçildi, Ctrl+C (Mac-da Cmd+C) ilə kopyalayın.' context 'surveys.builder' %}">
+    <h3 id="svb-share-title" class="svb-card__title"><i class="fas fa-link" aria-hidden="true"></i> {% trans "Sorğu linki" context "surveys.builder" %}</h3>
+    <p class="svc-note svb-share__lead">{% trans "Respondentlər sorğunu bu linklə açır. Link yalnız sorğunun auditoriyasına daxil olanlar üçün işləyir." context "surveys.builder" %}</p>
+    <div class="svb-share__row">
+        <label class="svc-sr" for="svb-share-url">{% trans "Sorğu linki" context "surveys.builder" %}</label>
+        <input id="svb-share-url" class="svc-input svb-share__url" type="text" value="{{ st.share.url }}" readonly spellcheck="false" autocomplete="off" data-svb-share-url>
+        <button type="button" class="svc-btn svc-btn--primary svb-share__btn" data-svb-share-copy title="{% trans 'Linki kopyala' context 'surveys.builder' %}">
+            <i class="fas fa-link" aria-hidden="true"></i> {% trans "Kopyala" context "surveys.builder" %}
+        </button>
+    </div>
+    <p class="svb-share__status" data-svb-share-status role="status" aria-live="polite" hidden></p>
+    {% if st.share.state == "draft" %}
+    <p class="svb-share__note svb-share__note--warn"><i class="fas fa-circle-info" aria-hidden="true"></i> {% trans "Sorğu dərc olunana qədər link açılmayacaq." context "surveys.builder" %}</p>
+    {% elif st.share.state == "scheduled" %}
+    <p class="svb-share__note"><i class="fas fa-calendar-day" aria-hidden="true"></i> {% blocktrans trimmed with date=st.share.opens_on|date:"d.m.Y" context "surveys.builder" %}Link açılış günündən ({{ date }}) işləyəcək.{% endblocktrans %}</p>
+    {% elif st.share.state == "closed" %}
+    <p class="svb-share__note svb-share__note--warn"><i class="fas fa-lock" aria-hidden="true"></i> {% trans "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur." context "surveys.builder" %}</p>
+    {% endif %}
+</section>
+{% endif %}
 <form method="post" action="{{ st.post_url }}" class="svb-form" data-svb-settings>
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ bp.next_url }}">
