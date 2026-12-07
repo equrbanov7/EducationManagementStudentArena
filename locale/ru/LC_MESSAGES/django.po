@@ -129944,3 +129944,40 @@ msgstr "итоговый балл сохранён"
 msgctxt "registrar.final_results"
 msgid "Fəndən azad"
 msgstr "Освобождён"
+
+msgctxt "surveys.builder"
+msgid "Sorğu linki"
+msgstr "Ссылка на опрос"
+
+msgctxt "surveys.builder"
+msgid "Respondentlər sorğunu bu linklə açır. Link yalnız sorğunun auditoriyasına daxil olanlar üçün işləyir."
+msgstr "Респонденты открывают опрос по этой ссылке. Она работает только для тех, кто входит в аудиторию опроса."
+
+msgctxt "surveys.builder"
+msgid "Kopyala"
+msgstr "Копировать"
+
+msgctxt "surveys.builder"
+msgid "Linki kopyala"
+msgstr "Копировать ссылку"
+
+msgctxt "surveys.builder"
+msgid "Kopyalandı"
+msgstr "Скопировано"
+
+msgctxt "surveys.builder"
+msgid "Avtomatik kopyalamaq alınmadı — link seçildi, Ctrl+C (Mac-da Cmd+C) ilə kopyalayın."
+msgstr "Не удалось скопировать автоматически — ссылка выделена, скопируйте её с помощью Ctrl+C (Cmd+C на Mac)."
+
+msgctxt "surveys.builder"
+msgid "Sorğu dərc olunana qədər link açılmayacaq."
+msgstr "Ссылка не откроется, пока опрос не будет опубликован."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Link açılış günündən (%(date)s) işləyəcək."
+msgstr "Ссылка заработает с дня открытия (%(date)s)."
+
+msgctxt "surveys.builder"
+msgid "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
+msgstr "Опрос закрыт — новые ответы по ссылке не принимаются."

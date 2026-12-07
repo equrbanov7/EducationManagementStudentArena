@@ -128930,3 +128930,40 @@ msgstr "yekun bal yazıldı"
 msgctxt "registrar.final_results"
 msgid "Fəndən azad"
 msgstr "Fəndən azad"
+
+msgctxt "surveys.builder"
+msgid "Sorğu linki"
+msgstr "Sorğu linki"
+
+msgctxt "surveys.builder"
+msgid "Respondentlər sorğunu bu linklə açır. Link yalnız sorğunun auditoriyasına daxil olanlar üçün işləyir."
+msgstr "Respondentlər sorğunu bu linklə açır. Link yalnız sorğunun auditoriyasına daxil olanlar üçün işləyir."
+
+msgctxt "surveys.builder"
+msgid "Kopyala"
+msgstr "Kopyala"
+
+msgctxt "surveys.builder"
+msgid "Linki kopyala"
+msgstr "Linki kopyala"
+
+msgctxt "surveys.builder"
+msgid "Kopyalandı"
+msgstr "Kopyalandı"
+
+msgctxt "surveys.builder"
+msgid "Avtomatik kopyalamaq alınmadı — link seçildi, Ctrl+C (Mac-da Cmd+C) ilə kopyalayın."
+msgstr "Avtomatik kopyalamaq alınmadı — link seçildi, Ctrl+C (Mac-da Cmd+C) ilə kopyalayın."
+
+msgctxt "surveys.builder"
+msgid "Sorğu dərc olunana qədər link açılmayacaq."
+msgstr "Sorğu dərc olunana qədər link açılmayacaq."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Link açılış günündən (%(date)s) işləyəcək."
+msgstr "Link açılış günündən (%(date)s) işləyəcək."
+
+msgctxt "surveys.builder"
+msgid "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
+msgstr "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."

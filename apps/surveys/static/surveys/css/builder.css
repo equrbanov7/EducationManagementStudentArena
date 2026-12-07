@@ -376,3 +376,65 @@
     margin: 0;
     cursor: pointer;
 }
+
+/* ── «Ayarlar» → sorğu linki + «Kopyala» (sahib 2026-12-08) ─────────────── */
+.svb-share {
+    margin-bottom: var(--ems-sp-5, 12px);
+    border-color: var(--ems-primary-200);
+    background: var(--ems-primary-50);
+}
+
+.svb-share .svb-card__title i {
+    color: var(--ems-primary-600);
+}
+
+.svb-share__lead {
+    width: 100%;
+    margin: 0;
+}
+
+.svb-share__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ems-sp-3, 8px);
+    width: 100%;
+}
+
+.svb-share__url {
+    flex: 1 1 320px;
+    min-width: 0;
+    background: var(--ems-bg);
+    font-family: var(--ems-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+    font-size: var(--ems-fs-sm, 13px);
+    color: var(--ems-text);
+    cursor: text;
+}
+
+.svb-share__btn {
+    flex: 0 0 auto;
+}
+
+.svb-share__status,
+.svb-share__note {
+    width: 100%;
+    margin: 0;
+    font-size: var(--ems-fs-sm, 13px);
+    color: var(--ems-neutral-700);
+}
+
+.svb-share__status.is-ok {
+    color: var(--ems-success-700);
+    font-weight: 600;
+}
+
+.svb-share__status.is-error {
+    color: var(--ems-danger-700);
+}
+
+.svb-share__note i {
+    margin-right: var(--ems-sp-1, 4px);
+}
+
+.svb-share__note--warn {
+    color: var(--ems-warning-700);
+}
