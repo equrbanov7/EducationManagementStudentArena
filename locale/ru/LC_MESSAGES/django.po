@@ -130273,3 +130273,302 @@ msgstr "Добавить"
 msgctxt "applications"
 msgid "Kompüter, proyektor, Wi-Fi/internet, printer, turniket/kart oxuyucu, lift və ya işıq xarabdırsa, «Avadanlıq nasazlığı» növünü seçin və otağı, korpusu mətndə yazın. Müraciət birbaşa İnformasiya Texnologiyaları mərkəzinə gedəcək."
 msgstr "Если не работает компьютер, проектор, Wi-Fi/интернет, принтер, турникет/считыватель карт, лифт или свет, выберите тип «Неисправность оборудования» и укажите в тексте аудиторию и корпус. Обращение сразу попадёт в Центр информационных технологий."
+
+msgctxt "profile.section"
+msgid "Risk altında olan tələbələr"
+msgstr "Студенты в зоне риска"
+
+msgctxt "accounts.at_risk_students"
+msgid "Risk altında olan tələbələr"
+msgstr "Студенты в зоне риска"
+
+msgctxt "accounts.at_risk_students"
+msgid "Ad, soyad və ya istifadəçi adı"
+msgstr "Имя, фамилия или имя пользователя"
+
+msgctxt "accounts.at_risk_students"
+msgid "Aşağı midterm"
+msgstr "Низкий мидтерм"
+
+msgctxt "accounts.at_risk_students"
+msgid ""
+"Bu siyahı tyutor, dekanlıq və tələbə reyestrinə baxa bilən rollar üçündür."
+msgstr ""
+"Этот список предназначен для тьюторов, деканата и ролей с доступом к реестру"
+" студентов."
+
+msgctxt "accounts.at_risk_students"
+msgid "Fənn"
+msgstr "Предмет"
+
+msgctxt "accounts.at_risk_students"
+msgid "Hamısı"
+msgstr "Все"
+
+msgctxt "accounts.at_risk_students"
+msgid "Hazırda risk altında olan tələbə yoxdur"
+msgstr "Сейчас нет студентов в зоне риска"
+
+msgctxt "accounts.at_risk_students"
+msgid "Midterm"
+msgstr "Мидтерм"
+
+#, python-format
+msgctxt "accounts.at_risk_students"
+msgid "Nəticə: %(n)s sətir"
+msgstr "Результат: %(n)s строк"
+
+msgctxt "accounts.at_risk_students"
+msgid "Q/b / limit"
+msgstr "Пропуски / лимит"
+
+msgctxt "accounts.at_risk_students"
+msgid "Q/b limiti keçib"
+msgstr "Лимит пропусков превышен"
+
+msgctxt "accounts.at_risk_students"
+msgid "Q/b limitinə yaxın"
+msgstr "Близко к лимиту пропусков"
+
+msgctxt "accounts.at_risk_students"
+msgid ""
+"Q/b limitinə yaxınlaşan və ya keçən, midterm balı aşağı olan tələbələr — "
+"fənn üzrə. Siyahı hər açılışda yenilənir; tyutor və dekanlıq onu həftədə bir"
+" dəfə bildiriş kimi də alır."
+msgstr ""
+"Студенты, приблизившиеся к лимиту пропусков или превысившие его, а также с "
+"низким баллом за мидтерм — по предметам. Список обновляется при каждом "
+"открытии; тьюторы и деканат раз в неделю получают его и в виде уведомления."
+
+msgctxt "accounts.at_risk_students"
+msgid ""
+"Q/b limitinə yaxınlaşan və ya midterm balı aşağı olan tələbə olanda burada "
+"görünəcək."
+msgstr ""
+"Здесь появятся студенты, приблизившиеся к лимиту пропусков или с низким "
+"баллом за мидтерм."
+
+msgctxt "accounts.at_risk_students"
+msgid "Qrup"
+msgstr "Группа"
+
+msgctxt "accounts.at_risk_students"
+msgid "Süzgəcləri dəyişin və ya «Sıfırla» basın."
+msgstr "Измените фильтры или нажмите «Сбросить»."
+
+msgctxt "accounts.at_risk_students"
+msgid "Süzgəcə uyğun tələbə yoxdur"
+msgstr "Нет студентов, подходящих под фильтры"
+
+msgctxt "accounts.at_risk_students"
+msgid "Səbəb"
+msgstr "Причина"
+
+msgctxt "accounts.at_risk_students"
+msgid "Tələbə"
+msgstr "Студент"
+
+msgctxt "accounts.at_risk_students"
+msgid "Yalnız sizin əhatənizdəki qrupların tələbələri göstərilir."
+msgstr "Показаны только студенты групп из вашей зоны ответственности."
+
+msgctxt "core.runtime_settings"
+msgid "Risk altında olan tələbələr"
+msgstr "Студенты в зоне риска"
+
+msgctxt "core.runtime_settings"
+msgid "Risk altında olan tələbələr barədə xəbərdarlıq"
+msgstr "Предупреждения о студентах в зоне риска"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Yandırılıbsa q/b limitinə yaxınlaşan və ya midterm balı aşağı olan tələbəyə "
+"fənn üzrə bir dəfə bildiriş gedir, tyutor və dekanlıq isə həftədə bir dəfə "
+"öz tələbələrinin siyahısını alır. Söndürüləndə heç bir bildiriş getmir, "
+"kabinetdəki siyahı isə görünməyə davam edir."
+msgstr ""
+"Если включено, студент, приблизившийся к лимиту пропусков или с низким "
+"баллом за мидтерм, получает одно уведомление по предмету, а тьюторы и "
+"деканат раз в неделю получают список своих студентов. Если выключено, "
+"уведомления не отправляются, но список в кабинете остаётся."
+
+msgctxt "core.runtime_settings"
+msgid "Q/b limitinə neçə qalanda xəbərdarlıq"
+msgstr "Предупреждать, когда до лимита пропусков остаётся"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Tələbənin fəndə q/b sayı limitə bu qədər (və ya daha az) qalanda xəbərdarlıq"
+" edilir. Məsələn 1: limit 6-dırsa 5 q/b olanda. 0 — yalnız limit dolanda. "
+"Limit jurnaldakı kimi hesablanır."
+msgstr ""
+"Предупреждение выдаётся, когда до лимита пропусков по предмету остаётся "
+"столько (или меньше). Например 1: при лимите 6 — на 5 пропусках. 0 — только "
+"когда лимит исчерпан. Лимит считается так же, как в журнале."
+
+msgctxt "core.runtime_settings"
+msgid "q/b"
+msgstr "пропуски"
+
+msgctxt "core.runtime_settings"
+msgid "Aşağı midterm balı"
+msgstr "Низкий балл за мидтерм"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Midterm balı yazılıbsa və maksimumun bu faizindən azdırsa xəbərdarlıq "
+"edilir. Məsələn 40%: 30 ballıq midtermdə 12-dən az. 0 — midterm balına görə "
+"xəbərdarlıq edilmir."
+msgstr ""
+"Предупреждение выдаётся, если балл за мидтерм выставлен и ниже этого "
+"процента от максимума. Например 40%: меньше 12 при мидтерме на 30 баллов. 0 "
+"— без предупреждений по мидтерму."
+
+msgctxt "core.runtime_settings"
+msgid "Həftəlik siyahının günü"
+msgstr "День еженедельного списка"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Tyutor və dekanlıq öz tələbələrinin həftəlik siyahısını bu gün səhər alır. "
+"Tələbəyə bildiriş isə həddi keçdiyi ilk səhər gedir."
+msgstr ""
+"Тьюторы и деканат получают еженедельный список своих студентов утром этого "
+"дня. Студент получает уведомление в первое утро после достижения порога."
+
+msgctxt "core.runtime_settings"
+msgid "Bazar ertəsi"
+msgstr "Понедельник"
+
+msgctxt "core.runtime_settings"
+msgid "Çərşənbə axşamı"
+msgstr "Вторник"
+
+msgctxt "core.runtime_settings"
+msgid "Çərşənbə"
+msgstr "Среда"
+
+msgctxt "core.runtime_settings"
+msgid "Cümə axşamı"
+msgstr "Четверг"
+
+msgctxt "core.runtime_settings"
+msgid "Cümə"
+msgstr "Пятница"
+
+msgctxt "core.runtime_settings"
+msgid "Şənbə"
+msgstr "Суббота"
+
+msgctxt "core.runtime_settings"
+msgid "Bazar"
+msgstr "Воскресенье"
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limitinə yaxın"
+msgstr "Близко к лимиту пропусков"
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limiti keçib"
+msgstr "Лимит пропусков превышен"
+
+msgctxt "registrar.at_risk"
+msgid "Aşağı midterm"
+msgstr "Низкий мидтерм"
+
+msgctxt "registrar.at_risk"
+msgid "Midterm balınız aşağıdır"
+msgstr "У вас низкий балл за мидтерм"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"%(subject)s fənnindən midterm balınız aşağıdır: %(score)s. Qalan dərslərdə "
+"fəal olun, sualınız varsa müəlliminizlə danışın."
+msgstr ""
+"Ваш балл за мидтерм по предмету %(subject)s низкий: %(score)s. Будьте "
+"активны на оставшихся занятиях, а если есть вопросы — поговорите с "
+"преподавателем."
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limitini keçmisiniz"
+msgstr "Вы превысили лимит пропусков"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"%(subject)s fənnindən q/b limitini keçmisiniz (%(count)s/%(limit)s). Bu "
+"fəndən imtahana buraxılmırsınız. Sualınız varsa tyutorunuza müraciət edin."
+msgstr ""
+"Вы превысили лимит пропусков по предмету %(subject)s (%(count)s/%(limit)s). "
+"Вы не допускаетесь к экзамену по этому предмету. Если есть вопросы, "
+"обратитесь к тьютору."
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limitinə az qalıb"
+msgstr "Вы близки к лимиту пропусков"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"%(subject)s fənnindən q/b limitinə %(left)s qalıb (%(count)s/%(limit)s). "
+"Limiti keçsəniz, bu fəndən imtahana buraxılmayacaqsınız."
+msgstr ""
+"По предмету %(subject)s до лимита пропусков осталось %(left)s "
+"(%(count)s/%(limit)s). Если превысите лимит, вас не допустят к экзамену по "
+"этому предмету."
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limiti dolub"
+msgstr "Лимит пропусков исчерпан"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"%(subject)s fənnindən q/b limiti dolub (%(count)s/%(limit)s). Daha bir q/b "
+"olsa, bu fəndən imtahana buraxılmayacaqsınız."
+msgstr ""
+"По предмету %(subject)s лимит пропусков исчерпан (%(count)s/%(limit)s). Ещё "
+"один пропуск — и вас не допустят к экзамену по этому предмету."
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "q/b limiti keçib (%(qb)s)"
+msgstr "лимит пропусков превышен (%(qb)s)"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "q/b limitinə yaxın (%(qb)s)"
+msgstr "близко к лимиту пропусков (%(qb)s)"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "aşağı midterm (%(score)s)"
+msgstr "низкий мидтерм (%(score)s)"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "Risk altında olan tələbələr: %(count)s"
+msgstr "Студенты в зоне риска: %(count)s"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"Bu həftə sizin %(count)s tələbəniz risk altındadır: q/b limitinə yaxındır və"
+" ya onu keçib, ya da midterm balı aşağıdır."
+msgstr ""
+"На этой неделе %(count)s ваших студентов в зоне риска: близки к лимиту "
+"пропусков или превысили его, либо имеют низкий балл за мидтерм."
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "… və daha %(more)s sətir — tam siyahı kabinetdədir."
+msgstr "… и ещё %(more)s строк — полный список в кабинете."
+
+msgctxt "registrar.model.at_risk.meta"
+msgid "risk xəbərdarlığı"
+msgstr "предупреждение о риске"
+
+msgctxt "registrar.model.at_risk.meta"
+msgid "risk xəbərdarlıqları"
+msgstr "предупреждения о риске"

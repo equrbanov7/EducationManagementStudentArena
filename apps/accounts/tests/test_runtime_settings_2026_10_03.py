@@ -170,6 +170,7 @@ class RuntimeSettingsTest(TestCase):
                 "syllabus",  # «Sillabus» — kafedra təsdiqi tələb olunur (2026-10-25)
                 "notifications",  # «Bildirişlər» — telefona push (2026-10-25)
                 "applications",  # «Müraciətlər» — gündəlik müraciət limiti (2026-11-04)
+                "at_risk",  # «Risk altında olan tələbələr» — erkən xəbərdarlıq (2026-12-08)
             },
         )
 

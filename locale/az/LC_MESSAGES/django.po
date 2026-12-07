@@ -129259,3 +129259,298 @@ msgstr "Əlavə et"
 msgctxt "applications"
 msgid "Kompüter, proyektor, Wi-Fi/internet, printer, turniket/kart oxuyucu, lift və ya işıq xarabdırsa, «Avadanlıq nasazlığı» növünü seçin və otağı, korpusu mətndə yazın. Müraciət birbaşa İnformasiya Texnologiyaları mərkəzinə gedəcək."
 msgstr "Kompüter, proyektor, Wi-Fi/internet, printer, turniket/kart oxuyucu, lift və ya işıq xarabdırsa, «Avadanlıq nasazlığı» növünü seçin və otağı, korpusu mətndə yazın. Müraciət birbaşa İnformasiya Texnologiyaları mərkəzinə gedəcək."
+
+msgctxt "profile.section"
+msgid "Risk altında olan tələbələr"
+msgstr "Risk altında olan tələbələr"
+
+msgctxt "accounts.at_risk_students"
+msgid "Risk altında olan tələbələr"
+msgstr "Risk altında olan tələbələr"
+
+msgctxt "accounts.at_risk_students"
+msgid "Ad, soyad və ya istifadəçi adı"
+msgstr "Ad, soyad və ya istifadəçi adı"
+
+msgctxt "accounts.at_risk_students"
+msgid "Aşağı midterm"
+msgstr "Aşağı midterm"
+
+msgctxt "accounts.at_risk_students"
+msgid ""
+"Bu siyahı tyutor, dekanlıq və tələbə reyestrinə baxa bilən rollar üçündür."
+msgstr ""
+"Bu siyahı tyutor, dekanlıq və tələbə reyestrinə baxa bilən rollar üçündür."
+
+msgctxt "accounts.at_risk_students"
+msgid "Fənn"
+msgstr "Fənn"
+
+msgctxt "accounts.at_risk_students"
+msgid "Hamısı"
+msgstr "Hamısı"
+
+msgctxt "accounts.at_risk_students"
+msgid "Hazırda risk altında olan tələbə yoxdur"
+msgstr "Hazırda risk altında olan tələbə yoxdur"
+
+msgctxt "accounts.at_risk_students"
+msgid "Midterm"
+msgstr "Midterm"
+
+#, python-format
+msgctxt "accounts.at_risk_students"
+msgid "Nəticə: %(n)s sətir"
+msgstr "Nəticə: %(n)s sətir"
+
+msgctxt "accounts.at_risk_students"
+msgid "Q/b / limit"
+msgstr "Q/b / limit"
+
+msgctxt "accounts.at_risk_students"
+msgid "Q/b limiti keçib"
+msgstr "Q/b limiti keçib"
+
+msgctxt "accounts.at_risk_students"
+msgid "Q/b limitinə yaxın"
+msgstr "Q/b limitinə yaxın"
+
+msgctxt "accounts.at_risk_students"
+msgid ""
+"Q/b limitinə yaxınlaşan və ya keçən, midterm balı aşağı olan tələbələr — "
+"fənn üzrə. Siyahı hər açılışda yenilənir; tyutor və dekanlıq onu həftədə bir"
+" dəfə bildiriş kimi də alır."
+msgstr ""
+"Q/b limitinə yaxınlaşan və ya keçən, midterm balı aşağı olan tələbələr — "
+"fənn üzrə. Siyahı hər açılışda yenilənir; tyutor və dekanlıq onu həftədə bir"
+" dəfə bildiriş kimi də alır."
+
+msgctxt "accounts.at_risk_students"
+msgid ""
+"Q/b limitinə yaxınlaşan və ya midterm balı aşağı olan tələbə olanda burada "
+"görünəcək."
+msgstr ""
+"Q/b limitinə yaxınlaşan və ya midterm balı aşağı olan tələbə olanda burada "
+"görünəcək."
+
+msgctxt "accounts.at_risk_students"
+msgid "Qrup"
+msgstr "Qrup"
+
+msgctxt "accounts.at_risk_students"
+msgid "Süzgəcləri dəyişin və ya «Sıfırla» basın."
+msgstr "Süzgəcləri dəyişin və ya «Sıfırla» basın."
+
+msgctxt "accounts.at_risk_students"
+msgid "Süzgəcə uyğun tələbə yoxdur"
+msgstr "Süzgəcə uyğun tələbə yoxdur"
+
+msgctxt "accounts.at_risk_students"
+msgid "Səbəb"
+msgstr "Səbəb"
+
+msgctxt "accounts.at_risk_students"
+msgid "Tələbə"
+msgstr "Tələbə"
+
+msgctxt "accounts.at_risk_students"
+msgid "Yalnız sizin əhatənizdəki qrupların tələbələri göstərilir."
+msgstr "Yalnız sizin əhatənizdəki qrupların tələbələri göstərilir."
+
+msgctxt "core.runtime_settings"
+msgid "Risk altında olan tələbələr"
+msgstr "Risk altında olan tələbələr"
+
+msgctxt "core.runtime_settings"
+msgid "Risk altında olan tələbələr barədə xəbərdarlıq"
+msgstr "Risk altında olan tələbələr barədə xəbərdarlıq"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Yandırılıbsa q/b limitinə yaxınlaşan və ya midterm balı aşağı olan tələbəyə "
+"fənn üzrə bir dəfə bildiriş gedir, tyutor və dekanlıq isə həftədə bir dəfə "
+"öz tələbələrinin siyahısını alır. Söndürüləndə heç bir bildiriş getmir, "
+"kabinetdəki siyahı isə görünməyə davam edir."
+msgstr ""
+"Yandırılıbsa q/b limitinə yaxınlaşan və ya midterm balı aşağı olan tələbəyə "
+"fənn üzrə bir dəfə bildiriş gedir, tyutor və dekanlıq isə həftədə bir dəfə "
+"öz tələbələrinin siyahısını alır. Söndürüləndə heç bir bildiriş getmir, "
+"kabinetdəki siyahı isə görünməyə davam edir."
+
+msgctxt "core.runtime_settings"
+msgid "Q/b limitinə neçə qalanda xəbərdarlıq"
+msgstr "Q/b limitinə neçə qalanda xəbərdarlıq"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Tələbənin fəndə q/b sayı limitə bu qədər (və ya daha az) qalanda xəbərdarlıq"
+" edilir. Məsələn 1: limit 6-dırsa 5 q/b olanda. 0 — yalnız limit dolanda. "
+"Limit jurnaldakı kimi hesablanır."
+msgstr ""
+"Tələbənin fəndə q/b sayı limitə bu qədər (və ya daha az) qalanda xəbərdarlıq"
+" edilir. Məsələn 1: limit 6-dırsa 5 q/b olanda. 0 — yalnız limit dolanda. "
+"Limit jurnaldakı kimi hesablanır."
+
+msgctxt "core.runtime_settings"
+msgid "q/b"
+msgstr "q/b"
+
+msgctxt "core.runtime_settings"
+msgid "Aşağı midterm balı"
+msgstr "Aşağı midterm balı"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Midterm balı yazılıbsa və maksimumun bu faizindən azdırsa xəbərdarlıq "
+"edilir. Məsələn 40%: 30 ballıq midtermdə 12-dən az. 0 — midterm balına görə "
+"xəbərdarlıq edilmir."
+msgstr ""
+"Midterm balı yazılıbsa və maksimumun bu faizindən azdırsa xəbərdarlıq "
+"edilir. Məsələn 40%: 30 ballıq midtermdə 12-dən az. 0 — midterm balına görə "
+"xəbərdarlıq edilmir."
+
+msgctxt "core.runtime_settings"
+msgid "Həftəlik siyahının günü"
+msgstr "Həftəlik siyahının günü"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Tyutor və dekanlıq öz tələbələrinin həftəlik siyahısını bu gün səhər alır. "
+"Tələbəyə bildiriş isə həddi keçdiyi ilk səhər gedir."
+msgstr ""
+"Tyutor və dekanlıq öz tələbələrinin həftəlik siyahısını bu gün səhər alır. "
+"Tələbəyə bildiriş isə həddi keçdiyi ilk səhər gedir."
+
+msgctxt "core.runtime_settings"
+msgid "Bazar ertəsi"
+msgstr "Bazar ertəsi"
+
+msgctxt "core.runtime_settings"
+msgid "Çərşənbə axşamı"
+msgstr "Çərşənbə axşamı"
+
+msgctxt "core.runtime_settings"
+msgid "Çərşənbə"
+msgstr "Çərşənbə"
+
+msgctxt "core.runtime_settings"
+msgid "Cümə axşamı"
+msgstr "Cümə axşamı"
+
+msgctxt "core.runtime_settings"
+msgid "Cümə"
+msgstr "Cümə"
+
+msgctxt "core.runtime_settings"
+msgid "Şənbə"
+msgstr "Şənbə"
+
+msgctxt "core.runtime_settings"
+msgid "Bazar"
+msgstr "Bazar"
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limitinə yaxın"
+msgstr "Q/b limitinə yaxın"
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limiti keçib"
+msgstr "Q/b limiti keçib"
+
+msgctxt "registrar.at_risk"
+msgid "Aşağı midterm"
+msgstr "Aşağı midterm"
+
+msgctxt "registrar.at_risk"
+msgid "Midterm balınız aşağıdır"
+msgstr "Midterm balınız aşağıdır"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"%(subject)s fənnindən midterm balınız aşağıdır: %(score)s. Qalan dərslərdə "
+"fəal olun, sualınız varsa müəlliminizlə danışın."
+msgstr ""
+"%(subject)s fənnindən midterm balınız aşağıdır: %(score)s. Qalan dərslərdə "
+"fəal olun, sualınız varsa müəlliminizlə danışın."
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limitini keçmisiniz"
+msgstr "Q/b limitini keçmisiniz"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"%(subject)s fənnindən q/b limitini keçmisiniz (%(count)s/%(limit)s). Bu "
+"fəndən imtahana buraxılmırsınız. Sualınız varsa tyutorunuza müraciət edin."
+msgstr ""
+"%(subject)s fənnindən q/b limitini keçmisiniz (%(count)s/%(limit)s). Bu "
+"fəndən imtahana buraxılmırsınız. Sualınız varsa tyutorunuza müraciət edin."
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limitinə az qalıb"
+msgstr "Q/b limitinə az qalıb"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"%(subject)s fənnindən q/b limitinə %(left)s qalıb (%(count)s/%(limit)s). "
+"Limiti keçsəniz, bu fəndən imtahana buraxılmayacaqsınız."
+msgstr ""
+"%(subject)s fənnindən q/b limitinə %(left)s qalıb (%(count)s/%(limit)s). "
+"Limiti keçsəniz, bu fəndən imtahana buraxılmayacaqsınız."
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limiti dolub"
+msgstr "Q/b limiti dolub"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"%(subject)s fənnindən q/b limiti dolub (%(count)s/%(limit)s). Daha bir q/b "
+"olsa, bu fəndən imtahana buraxılmayacaqsınız."
+msgstr ""
+"%(subject)s fənnindən q/b limiti dolub (%(count)s/%(limit)s). Daha bir q/b "
+"olsa, bu fəndən imtahana buraxılmayacaqsınız."
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "q/b limiti keçib (%(qb)s)"
+msgstr "q/b limiti keçib (%(qb)s)"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "q/b limitinə yaxın (%(qb)s)"
+msgstr "q/b limitinə yaxın (%(qb)s)"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "aşağı midterm (%(score)s)"
+msgstr "aşağı midterm (%(score)s)"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "Risk altında olan tələbələr: %(count)s"
+msgstr "Risk altında olan tələbələr: %(count)s"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"Bu həftə sizin %(count)s tələbəniz risk altındadır: q/b limitinə yaxındır və"
+" ya onu keçib, ya da midterm balı aşağıdır."
+msgstr ""
+"Bu həftə sizin %(count)s tələbəniz risk altındadır: q/b limitinə yaxındır və"
+" ya onu keçib, ya da midterm balı aşağıdır."
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "… və daha %(more)s sətir — tam siyahı kabinetdədir."
+msgstr "… və daha %(more)s sətir — tam siyahı kabinetdədir."
+
+msgctxt "registrar.model.at_risk.meta"
+msgid "risk xəbərdarlığı"
+msgstr "risk xəbərdarlığı"
+
+msgctxt "registrar.model.at_risk.meta"
+msgid "risk xəbərdarlıqları"
+msgstr "risk xəbərdarlıqları"

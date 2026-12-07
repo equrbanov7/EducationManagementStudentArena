@@ -26,3 +26,17 @@ def passive_autofill_nightly() -> str:
     with rls_worker_atomic():
         call_command("passive_autofill", org="all", apply=True, stdout=out)
     return out.getvalue()
+
+
+@shared_task(name="registrar.at_risk_alerts")
+def at_risk_alerts() -> str:
+    """«Risk altında olan tələbələr» (sahib 2026-12-08): tələbəyə ilk dəfə həddi keçəndə bildiriş, tyutor və
+    dekanlığa həftəlik siyahı (``at_risk.digest_weekday``). Beat hər səhər işləyir — həftəlik gün «Sistem
+    tənzimləmələri»ndən oxunur; təkrar işləmə heç nəyi ikinci dəfə göndərmir (:mod:`apps.registrar.at_risk_notify`)."""
+    from core.rls import bypass_rls
+    from core.rls_pooling import rls_worker_atomic
+
+    from .at_risk_notify import run_all
+
+    with rls_worker_atomic(), bypass_rls():
+        return str(run_all())

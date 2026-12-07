@@ -73,3 +73,9 @@ def _register_retention_beat(sender, **kwargs):
         "registrar-passive-autofill",
         {"task": "registrar.passive_autofill_nightly", "schedule": crontab(hour=2, minute=40)},
     )
+    # Sahib 2026-12-08: «Risk altında olan tələbələr» — hər səhər 08:10 (Asia/Baku): tələbəyə ilk dəfə həddi keçəndə
+    # bildiriş; tyutor və dekanlığa həftəlik siyahı «Sistem tənzimləmələri»ndəki gündə (defolt bazar ertəsi).
+    schedule.setdefault(
+        "registrar-at-risk-alerts",
+        {"task": "registrar.at_risk_alerts", "schedule": crontab(hour=8, minute=10)},
+    )
