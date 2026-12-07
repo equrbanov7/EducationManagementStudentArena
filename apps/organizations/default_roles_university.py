@@ -112,13 +112,11 @@ UNIVERSITY_ROLES = [
         "description": "Vice rector with broad administrative permissions",
     },
     {
-        # İmtahan Mərkəzi — TƏK rol (sahib qərarı, 2026-09-06). Əvvəl iki sətir
-        # vardı: `exam_center` və `exam_center_head`. Praktikada eyni adamdır və
-        # səlahiyyətlər onsuz da eyni idi (`is_exam_center_head` hər ikisini
-        # qəbul edirdi; yeganə fərq `people.view_contacts` idi). `exam_center`
-        # kataloqdan yığışdırıldı, köhnə üzvlüklər miqrasiya 0046 ilə buraya
-        # köçürülür, ad isə `ROLE_NAME_NORMALIZATION` ilə rəhbərə oxunur.
-        # Zala nəzarətçi təyini və final mərkəzinə giriş bu roldadır.
+        # İmtahan Mərkəzi — TƏK rol (sahib qərarı, 2026-09-06). Əvvəl iki sətir vardı: `exam_center` və
+        # `exam_center_head`. Praktikada eyni adamdır və səlahiyyətlər onsuz da eyni idi (`is_exam_center_head`
+        # hər ikisini qəbul edirdi; yeganə fərq `people.view_contacts` idi). `exam_center` kataloqdan yığışdırıldı,
+        # köhnə üzvlüklər miqrasiya 0046 ilə buraya köçürülür, ad isə `ROLE_NAME_NORMALIZATION` ilə rəhbərə
+        # oxunur. Zala nəzarətçi təyini və final mərkəzinə giriş bu roldadır.
         "name": "exam_center_head",
         "display_name": "Exam Center Head",
         "level": 85,
@@ -131,6 +129,7 @@ UNIVERSITY_ROLES = [
             # final_score.entry `exam.*`-a DAXİL DEYİL (ayrıca prefiks) — açıq verilir.
             "final_score.entry",
             "grade.view",
+            "journal.view",  # sahib 2026-12-07: İM bütün jurnallara yalnız baxış (yazı açarı yoxdur; org 0096).
             "appeal.respond",
             "appeal.decide",
             "people.view_teachers",
@@ -180,6 +179,7 @@ UNIVERSITY_ROLES = [
             "exam.*",
             "final_score.entry",
             "grade.view",
+            "journal.view",  # sahib 2026-12-07: İM bütün jurnallara yalnız baxış (yazı açarı yoxdur; org 0096).
             "analytics.view_all",
             "audit.view",
             "audit.export",
