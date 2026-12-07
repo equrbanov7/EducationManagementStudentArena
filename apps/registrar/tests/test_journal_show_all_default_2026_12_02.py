@@ -1,13 +1,15 @@
 """Jurnal dərs pəncərəsinin yeni defoltu (sahib 2026-12-02: müəllimlər köhnə dərsləri «itib» sanırdı).
 
 * ≤ 30 dərs → hamısı göstərilir, naviqasiya zolağı yoxdur;
-* > 30 dərs → pəncərə 30-dur, «Əvvəlki dərslər (N)» gizlənən köhnə dərslərin sayı ilə qabarıq göstərilir;
+* > 30 dərs → sahib 2026-12-07-dən HAMISI (grid sona qədər sürüşür); pəncərə 30 yalnız xana sayı (tələbə × dərs)
+  ``CELL_BUDGET``-i keçəndə qalır — o halda «Əvvəlki dərslər (N)» gizlənən köhnə dərslərin sayı ilə qabarıqdır;
 * ``?lw=0`` (hamısı) və açıq ``?lw=`` (məs. 20) əvvəlki kimi işləyir.
 """
 
 from __future__ import annotations
 
 import datetime
+from unittest import mock
 
 from django.test import TestCase
 from django.urls import reverse
@@ -55,7 +57,19 @@ class JournalShowAllDefaultTest(TestCase):
         self.assertEqual(len(page.context["journal"]["lessons"]), 30)
         self.assertNotContains(page, "data-jd-older-lessons")
 
-    def test_more_than_thirty_keeps_window_and_shows_hidden_count(self):
+    def test_more_than_thirty_shows_every_lesson_so_the_grid_scrolls_to_the_end(self):
+        # Sahib 2026-12-07: 38 dərsli jurnalda grid 30-cu sütunda dayanırdı — indi bütün dərslər bir səhifədədir.
+        lessons = self._lessons(42)
+        page = self._get()
+        journal = page.context["journal"]
+        self.assertEqual(len(journal["lessons"]), 42)
+        self.assertEqual([row.pk for row in journal["lessons"]], [row.pk for row in reversed(lessons)])
+        self.assertFalse(journal["lesson_window"]["enabled"])
+        self.assertNotContains(page, "data-jd-older-lessons")
+        self.assertContains(page, f'id="jd-lesson-{lessons[0].pk}"')  # ən köhnə dərs sütunu
+
+    @mock.patch("apps.registrar.journal_window.CELL_BUDGET", 1)
+    def test_huge_journal_keeps_window_and_shows_hidden_count(self):
         lessons = self._lessons(42)
         page = self._get()
         journal = page.context["journal"]
@@ -69,6 +83,7 @@ class JournalShowAllDefaultTest(TestCase):
         self.assertContains(page, "(12)")
         self.assertContains(page, "lw=30&amp;lo=30")
 
+    @mock.patch("apps.registrar.journal_window.CELL_BUDGET", 1)
     def test_older_page_has_no_hidden_older_lessons(self):
         self._lessons(42)
         window = self._get(lo=30).context["journal"]["lesson_window"]
@@ -84,4 +99,6 @@ class JournalShowAllDefaultTest(TestCase):
 
     def test_unknown_window_size_falls_back_to_default(self):
         self._lessons(35)
-        self.assertEqual(len(self._get(lw=7).context["journal"]["lessons"]), 30)
+        self.assertEqual(len(self._get(lw=7).context["journal"]["lessons"]), 35)
+        with mock.patch("apps.registrar.journal_window.CELL_BUDGET", 1):
+            self.assertEqual(len(self._get(lw=7).context["journal"]["lessons"]), 30)

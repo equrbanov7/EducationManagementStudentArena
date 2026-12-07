@@ -168,8 +168,8 @@ def journal_detail(request, offering_id):
 
     import datetime as _dt
 
-    # Dərs pəncərəsi (QA 2026-09-05 P1-8): default olaraq YALNIZ son N dərs sütunu
-    # render olunur — 555×226 açılışda səhifə 41.5 MB idi. `?lw=0` → hamısı,
+    # Dərs pəncərəsi (QA 2026-09-05 P1-8): default olaraq bütün dərslər (sahib 2026-12-07); yalnız nəhəng açılışda
+    # son N sütun — 555×226 açılışda səhifə 41.5 MB idi (``journal_window.default_size``). `?lw=0` → hamısı,
     # `?lo=` → pəncərənin başlanğıcı. Düzəliş rejimi də eyni pəncərədən keçir.
     from apps.registrar import journal_activation, journal_close_notices, journal_extras
     from apps.registrar import journal_lab_view as _lab_view
@@ -177,7 +177,7 @@ def journal_detail(request, offering_id):
     from apps.registrar import journal_window as _jw
     from apps.registrar import syllabus_notice
 
-    window_size, window_offset = _jw.resolve_request_window(request)
+    window_size, window_offset = _jw.resolve_request_window(request, offering)
 
     # AKTİV TAB (P1-8): əvvəl beş tabın hamısı — hər biri 555 sətirlik cədvəl —
     # eyni HTML-ə render olunurdu. İndi yalnız aktiv tabın datası qurulur.

@@ -276,7 +276,12 @@ class BackdateAsTeacherTest(_Base):
         today = timezone.localdate()
         for days in range(21):  # yeni dərslər — 20 sütunluq pəncərəni doldurur
             self.lesson(day=today - dt.timedelta(days=days))
-        with _prod_settings(), mock.patch("apps.registrar.journal_window.DEFAULT_LESSON_WINDOW", 20):
+        # Sahib 2026-12-07: adi jurnal bütün dərsləri göstərir — pəncərə yalnız nəhəng açılışda; burada hədd kiçildilir.
+        with (
+            _prod_settings(),
+            mock.patch("apps.registrar.journal_window.DEFAULT_LESSON_WINDOW", 20),
+            mock.patch("apps.registrar.journal_window.CELL_BUDGET", 1),
+        ):
             resp = self.add(day=self.old_day(), follow=False)
             (lesson,) = self.lessons(date=self.old_day())
             self.assertEqual(resp.status_code, 302)

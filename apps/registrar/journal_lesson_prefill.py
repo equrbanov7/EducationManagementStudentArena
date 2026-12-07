@@ -386,13 +386,13 @@ def hours_range_message() -> str:
 def lesson_url(offering, lesson) -> str:
     """Jurnalın ``lesson`` sütununu GÖSTƏRƏN ünvanı (pəncərə + lövbər); dərs yoxdursa adi jurnal ünvanı.
 
-    Grid default olaraq yalnız ən yeni ``journal_window.DEFAULT_LESSON_WINDOW`` dərsi göstərir (sıra: tarix, sonra
+    Böyük jurnalda grid default olaraq yalnız ən yeni ``journal_window.DEFAULT_LESSON_WINDOW`` dərsi göstərir (sıra: tarix, sonra
     yaranma; yenisi solda). Keçmiş tarixə açılmış dərsdən YENİ dərs o qədər və ya çoxdursa, pəncərə həmin dərsdən
     başlayır (``?lo=``) — əks halda müəllim «Dərs əlavə edildi» görür, amma sütunu tapmır (sahib 2026-11-15)."""
     from django.db.models import Q
     from django.urls import reverse
 
-    from .journal_window import DEFAULT_LESSON_WINDOW
+    from .journal_window import default_size
 
     url = reverse("registrar:journal_detail", args=[offering.pk])
     if lesson is None:
@@ -400,7 +400,8 @@ def lesson_url(offering, lesson) -> str:
     newer = offering.lessons.filter(
         Q(date__gt=lesson.date) | Q(date=lesson.date, created_at__gt=lesson.created_at)
     ).count()
-    if newer >= DEFAULT_LESSON_WINDOW:
+    window = default_size(offering)  # 0 → bütün dərslər görünür (sahib 2026-12-07), ``?lo=`` lazım deyil
+    if window and newer >= window:
         url = f"{url}?lo={newer}"
     return f"{url}#jd-lesson-{lesson.pk}"
 
