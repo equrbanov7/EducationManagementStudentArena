@@ -128876,3 +128876,235 @@ msgstr "Bağlantı açılış gününden (%(date)s) itibaren çalışacak."
 msgctxt "surveys.builder"
 msgid "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
 msgstr "Anket kapalı — bağlantı üzerinden yeni yanıt kabul edilmiyor."
+
+msgctxt "surveys.actions"
+msgid "Aşağı"
+msgstr "Aşağıya"
+
+msgctxt "surveys.actions"
+msgid "Bildirilməmiş dərc olunmuş tədbir: %(n)s"
+msgstr "Bildirimi yapılmamış yayımlanmış önlem: %(n)s"
+
+msgctxt "surveys.actions"
+msgid "Bildiriş göndərildi, alıcı sayı: %(n)s."
+msgstr "Bildirim gönderildi, alıcı sayısı: %(n)s."
+
+msgctxt "surveys.actions"
+msgid "Bildiriş gedib"
+msgstr "Bildirildi"
+
+msgctxt "surveys.actions"
+msgid "Bildiriş göndər"
+msgstr "Bildirim gönder"
+
+msgctxt "surveys.actions"
+msgid "Bildiriş göndəriləcək yeni dərc olunmuş tədbir yoxdur."
+msgstr "Bildirilecek yeni yayımlanmış önlem yok."
+
+msgctxt "surveys.actions"
+msgid "Bildiriş sorğu dərc olunandan sonra göndərilə bilər."
+msgstr "Bildirim, anket yayımlandıktan sonra gönderilebilir."
+
+msgctxt "surveys.actions"
+msgid "Bildiriş yalnız dərc olunmuş və ya bağlanmış sorğu üçün göndərilir."
+msgstr "Bildirim yalnızca yayımlanmış veya kapatılmış anket için gönderilir."
+
+msgctxt "surveys.actions"
+msgid "Bir sorğuya ən çox %(n)s tədbir əlavə etmək olar."
+msgstr "Bir ankete en fazla %(n)s önlem eklenebilir."
+
+msgctxt "surveys.actions"
+msgid "Biz etdik"
+msgstr "Biz yaptık"
+
+msgctxt "surveys.actions"
+msgid "Bütün dərc olunmuş tədbirlər barədə bildiriş artıq göndərilib."
+msgstr "Yayımlanan tüm önlemler için bildirim zaten gönderildi."
+
+msgctxt "surveys.actions"
+msgid "Dərc et — auditoriya görsün"
+msgstr "Yayımla — hedef kitle görsün"
+
+msgctxt "surveys.actions"
+msgid "Dərc olunub"
+msgstr "Yayımlandı"
+
+msgctxt "surveys.actions"
+msgid "Dərc olunub: %(n)s"
+msgstr "Yayımlanan: %(n)s"
+
+msgctxt "surveys.actions"
+msgid "Gizli"
+msgstr "Gizlendi"
+
+msgctxt "surveys.actions"
+msgid "Görülən tədbirlər"
+msgstr "Alınan önlemler"
+
+msgctxt "surveys.actions"
+msgid "Görülən və ya planlaşdırılan iş"
+msgstr "Yapılan veya planlanan iş"
+
+msgctxt "surveys.actions"
+msgid "Hələ dərc olunmuş tədbir yoxdur"
+msgstr "Henüz yayımlanmış önlem yok"
+
+msgctxt "surveys.actions"
+msgid "Hələ tədbir yoxdur. Aşağıdakı forma ilə ilk tədbiri əlavə edin."
+msgstr "Henüz önlem yok. Aşağıdaki formla ilk önlemi ekleyin."
+
+msgctxt "surveys.actions"
+msgid "Məsul bölmə (istəyə görə)"
+msgstr "Sorumlu birim (isteğe bağlı)"
+
+msgctxt "surveys.actions"
+msgid "Mətn çox uzundur — qısaldın."
+msgstr "Metin çok uzun — lütfen kısaltın."
+
+msgctxt "surveys.actions"
+msgid "Naməlum əməliyyat."
+msgstr "Bilinmeyen işlem."
+
+msgctxt "surveys.actions"
+msgid "Planlaşdırılıb"
+msgstr "Planlandı"
+
+msgctxt "surveys.actions"
+msgid "Sil"
+msgstr "Kaldır"
+
+msgctxt "surveys.actions"
+msgid "Siz dediniz"
+msgstr "Siz söylediniz"
+
+msgctxt "surveys.actions"
+msgid "Siz dediniz — biz etdik"
+msgstr "Siz söylediniz — biz yaptık"
+
+msgctxt "surveys.actions"
+msgid "Sorğu bağlanıb"
+msgstr "Anket kapandı"
+
+msgctxt "surveys.actions"
+msgid "Sorğuda deyilənlərə cavab olaraq görülən və planlaşdırılan işləri yazın. Dərc olunan bəndləri sorğunun auditoriyası «Sorğular» bölməsində görür. Nəticələr, saylar və adlar göstərilmir."
+msgstr "Ankette söylenenlere yanıt olarak yapılan ve planlanan işleri yazın. Yayımlanan maddeleri anketin hedef kitlesi «Anketler» bölümünde görür. Sonuçlar, sayılar ve isimler gösterilmez."
+
+msgctxt "surveys.actions"
+msgid "Sorğulara qayıt"
+msgstr "Anketlere dön"
+
+msgctxt "surveys.actions"
+msgid "Sorğularda dediklərinizə əsasən universitetin gördüyü və planlaşdırdığı işlər."
+msgstr "Anketlerde söylediklerinize göre üniversitenin yaptığı ve planladığı işler."
+
+msgctxt "surveys.actions"
+msgid "Sorğuların əsasında görülən işlər dərc olunanda burada görünəcək."
+msgstr "Anketlere dayanarak yapılan işler yayımlandığında burada görünecek."
+
+msgctxt "surveys.actions"
+msgid "Sorğularınız əsasında dərc olunmuş tədbirlər: %(n)s. Baxın, rəyiniz nəyi dəyişdi."
+msgstr "Anketlerinize göre yayımlanan önlemler: %(n)s. Geri bildiriminizin neyi değiştirdiğini görün."
+
+msgctxt "surveys.actions"
+msgid "Sorğunun bütün auditoriyasına «tədbirlər dərc olundu» bildirişi göndərilsin? Bildiriş yalnız yeni dərc olunmuş tədbirlər üçün bir dəfə gedir."
+msgstr "Anketin tüm hedef kitlesine «önlemler yayımlandı» bildirimi gönderilsin mi? Bildirim yalnızca yeni yayımlanan önlemler için bir kez gider."
+
+msgctxt "surveys.actions"
+msgid "Sorğunuz əsasında görülən tədbirlər dərc olundu"
+msgstr "Anketinize dayanarak alınan önlemler yayımlandı"
+
+msgctxt "surveys.actions"
+msgid "Sıra dəyişdi."
+msgstr "Sıra değişti."
+
+msgctxt "surveys.actions"
+msgid "Tamamlandı"
+msgstr "Tamamlanmıştır"
+
+msgctxt "surveys.actions"
+msgid "Tarix (istəyə görə)"
+msgstr "Tarih (isteğe bağlı)"
+
+msgctxt "surveys.actions"
+msgid "Tarix düzgün formatda deyil."
+msgstr "Tarih geçerli biçimde değil."
+
+msgctxt "surveys.actions"
+msgid "Tədbir silindi."
+msgstr "Önlem silindi."
+
+msgctxt "surveys.actions"
+msgid "Tədbir silinsin?"
+msgstr "Önlem silinsin mi?"
+
+msgctxt "surveys.actions"
+msgid "Tədbir tapılmadı."
+msgstr "Önlem bulunamadı."
+
+msgctxt "surveys.actions"
+msgid "Tədbir yadda saxlanıldı."
+msgstr "Önlem kaydedildi."
+
+msgctxt "surveys.actions"
+msgid "Tədbir əlavə olundu."
+msgstr "Önlem eklendi."
+
+msgctxt "surveys.actions"
+msgid "Tədbirlər: %(n)s"
+msgstr "Önlemler: %(n)s"
+
+msgctxt "surveys.actions"
+msgid "Tələbələrin qaldırdığı məsələ — məs. «Müraciətlərə gec cavab verilir»"
+msgstr "Öğrencilerin dile getirdiği konu — ör. «Başvurulara geç yanıt veriliyor»"
+
+msgctxt "surveys.actions"
+msgid "Tələbənin görəcəyi səhifə"
+msgstr "Öğrencinin göreceği sayfa"
+
+msgctxt "surveys.actions"
+msgid "Vəziyyət"
+msgstr "Durum"
+
+msgctxt "surveys.actions"
+msgid "Vəziyyət düzgün seçilməyib."
+msgstr "Durum doğru seçilmedi."
+
+msgctxt "surveys.actions"
+msgid "Yadda saxla"
+msgstr "Kaydet"
+
+msgctxt "surveys.actions"
+msgid "Yeni tədbir"
+msgstr "Yeni önlem"
+
+msgctxt "surveys.actions"
+msgid "Yuxarı"
+msgstr "Yukarı"
+
+msgctxt "surveys.actions"
+msgid "görülən tədbir"
+msgstr "alınan önlem"
+
+msgctxt "surveys.actions"
+msgid "görülən tədbirlər"
+msgstr "alınan önlemler"
+
+msgctxt "surveys.actions"
+msgid "«%(title)s» sorğusunda dediklərinizə əsasən görülən işlərə baxın."
+msgstr "«%(title)s» anketinde söylediklerinize göre yapılan işlere göz atın."
+
+msgctxt "surveys.actions"
+msgid "«Biz etdik» sahəsini doldurun."
+msgstr "«Biz yaptık» alanını doldurun."
+
+msgctxt "surveys.actions"
+msgid "«Siz dediniz» sahəsini doldurun."
+msgstr "«Siz söylediniz» alanını doldurun."
+
+msgctxt "surveys.actions"
+msgid "İcra olunur"
+msgstr "Yürütülüyor"
+
+msgctxt "surveys.actions"
+msgid "Əlavə et"
+msgstr "Ekle"

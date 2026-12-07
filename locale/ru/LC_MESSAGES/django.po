@@ -129981,3 +129981,235 @@ msgstr "Ссылка заработает с дня открытия (%(date)s).
 msgctxt "surveys.builder"
 msgid "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
 msgstr "Опрос закрыт — новые ответы по ссылке не принимаются."
+
+msgctxt "surveys.actions"
+msgid "Aşağı"
+msgstr "Вниз"
+
+msgctxt "surveys.actions"
+msgid "Bildirilməmiş dərc olunmuş tədbir: %(n)s"
+msgstr "Опубликованных мер без уведомления: %(n)s"
+
+msgctxt "surveys.actions"
+msgid "Bildiriş göndərildi, alıcı sayı: %(n)s."
+msgstr "Уведомление отправлено, получателей: %(n)s."
+
+msgctxt "surveys.actions"
+msgid "Bildiriş gedib"
+msgstr "Уведомление отправлено"
+
+msgctxt "surveys.actions"
+msgid "Bildiriş göndər"
+msgstr "Отправить уведомление"
+
+msgctxt "surveys.actions"
+msgid "Bildiriş göndəriləcək yeni dərc olunmuş tədbir yoxdur."
+msgstr "Нет новых опубликованных мер для уведомления."
+
+msgctxt "surveys.actions"
+msgid "Bildiriş sorğu dərc olunandan sonra göndərilə bilər."
+msgstr "Уведомление можно отправить после публикации опроса."
+
+msgctxt "surveys.actions"
+msgid "Bildiriş yalnız dərc olunmuş və ya bağlanmış sorğu üçün göndərilir."
+msgstr "Уведомление отправляется только для опубликованного или закрытого опроса."
+
+msgctxt "surveys.actions"
+msgid "Bir sorğuya ən çox %(n)s tədbir əlavə etmək olar."
+msgstr "К одному опросу можно добавить не более %(n)s мер."
+
+msgctxt "surveys.actions"
+msgid "Biz etdik"
+msgstr "Мы сделали"
+
+msgctxt "surveys.actions"
+msgid "Bütün dərc olunmuş tədbirlər barədə bildiriş artıq göndərilib."
+msgstr "Уведомление обо всех опубликованных мерах уже отправлено."
+
+msgctxt "surveys.actions"
+msgid "Dərc et — auditoriya görsün"
+msgstr "Опубликовать — показать аудитории"
+
+msgctxt "surveys.actions"
+msgid "Dərc olunub"
+msgstr "Опубликовано"
+
+msgctxt "surveys.actions"
+msgid "Dərc olunub: %(n)s"
+msgstr "Опубликовано: %(n)s"
+
+msgctxt "surveys.actions"
+msgid "Gizli"
+msgstr "Скрыто"
+
+msgctxt "surveys.actions"
+msgid "Görülən tədbirlər"
+msgstr "Принятые меры"
+
+msgctxt "surveys.actions"
+msgid "Görülən və ya planlaşdırılan iş"
+msgstr "Выполненная или запланированная работа"
+
+msgctxt "surveys.actions"
+msgid "Hələ dərc olunmuş tədbir yoxdur"
+msgstr "Пока нет опубликованных мер"
+
+msgctxt "surveys.actions"
+msgid "Hələ tədbir yoxdur. Aşağıdakı forma ilə ilk tədbiri əlavə edin."
+msgstr "Мер пока нет. Добавьте первую с помощью формы ниже."
+
+msgctxt "surveys.actions"
+msgid "Məsul bölmə (istəyə görə)"
+msgstr "Ответственное подразделение (необязательно)"
+
+msgctxt "surveys.actions"
+msgid "Mətn çox uzundur — qısaldın."
+msgstr "Текст слишком длинный — сократите его."
+
+msgctxt "surveys.actions"
+msgid "Naməlum əməliyyat."
+msgstr "Неизвестная операция."
+
+msgctxt "surveys.actions"
+msgid "Planlaşdırılıb"
+msgstr "Запланировано"
+
+msgctxt "surveys.actions"
+msgid "Sil"
+msgstr "Удалить"
+
+msgctxt "surveys.actions"
+msgid "Siz dediniz"
+msgstr "Вы сказали"
+
+msgctxt "surveys.actions"
+msgid "Siz dediniz — biz etdik"
+msgstr "Вы сказали — мы сделали"
+
+msgctxt "surveys.actions"
+msgid "Sorğu bağlanıb"
+msgstr "Опрос закрыт"
+
+msgctxt "surveys.actions"
+msgid "Sorğuda deyilənlərə cavab olaraq görülən və planlaşdırılan işləri yazın. Dərc olunan bəndləri sorğunun auditoriyası «Sorğular» bölməsində görür. Nəticələr, saylar və adlar göstərilmir."
+msgstr "Опишите, что сделано или запланировано в ответ на опрос. Аудитория опроса видит опубликованные пункты в разделе «Опросы». Результаты, числа и имена не показываются."
+
+msgctxt "surveys.actions"
+msgid "Sorğulara qayıt"
+msgstr "Назад к опросам"
+
+msgctxt "surveys.actions"
+msgid "Sorğularda dediklərinizə əsasən universitetin gördüyü və planlaşdırdığı işlər."
+msgstr "Что университет сделал и планирует сделать по вашим ответам в опросах."
+
+msgctxt "surveys.actions"
+msgid "Sorğuların əsasında görülən işlər dərc olunanda burada görünəcək."
+msgstr "Меры, принятые по итогам опросов, появятся здесь после публикации."
+
+msgctxt "surveys.actions"
+msgid "Sorğularınız əsasında dərc olunmuş tədbirlər: %(n)s. Baxın, rəyiniz nəyi dəyişdi."
+msgstr "Опубликованные меры по вашим опросам: %(n)s. Посмотрите, что изменил ваш отзыв."
+
+msgctxt "surveys.actions"
+msgid "Sorğunun bütün auditoriyasına «tədbirlər dərc olundu» bildirişi göndərilsin? Bildiriş yalnız yeni dərc olunmuş tədbirlər üçün bir dəfə gedir."
+msgstr "Отправить всей аудитории опроса уведомление «меры опубликованы»? Оно отправляется один раз и только для новых опубликованных мер."
+
+msgctxt "surveys.actions"
+msgid "Sorğunuz əsasında görülən tədbirlər dərc olundu"
+msgstr "Опубликованы меры, принятые по итогам вашего опроса"
+
+msgctxt "surveys.actions"
+msgid "Sıra dəyişdi."
+msgstr "Порядок изменён."
+
+msgctxt "surveys.actions"
+msgid "Tamamlandı"
+msgstr "Выполнено"
+
+msgctxt "surveys.actions"
+msgid "Tarix (istəyə görə)"
+msgstr "Дата (необязательно)"
+
+msgctxt "surveys.actions"
+msgid "Tarix düzgün formatda deyil."
+msgstr "Неверный формат даты."
+
+msgctxt "surveys.actions"
+msgid "Tədbir silindi."
+msgstr "Мера удалена."
+
+msgctxt "surveys.actions"
+msgid "Tədbir silinsin?"
+msgstr "Удалить эту меру?"
+
+msgctxt "surveys.actions"
+msgid "Tədbir tapılmadı."
+msgstr "Мера не найдена."
+
+msgctxt "surveys.actions"
+msgid "Tədbir yadda saxlanıldı."
+msgstr "Мера сохранена."
+
+msgctxt "surveys.actions"
+msgid "Tədbir əlavə olundu."
+msgstr "Мера добавлена."
+
+msgctxt "surveys.actions"
+msgid "Tədbirlər: %(n)s"
+msgstr "Мер: %(n)s"
+
+msgctxt "surveys.actions"
+msgid "Tələbələrin qaldırdığı məsələ — məs. «Müraciətlərə gec cavab verilir»"
+msgstr "Проблема, поднятая студентами — напр. «На обращения отвечают поздно»"
+
+msgctxt "surveys.actions"
+msgid "Tələbənin görəcəyi səhifə"
+msgstr "Страница глазами студента"
+
+msgctxt "surveys.actions"
+msgid "Vəziyyət"
+msgstr "Статус"
+
+msgctxt "surveys.actions"
+msgid "Vəziyyət düzgün seçilməyib."
+msgstr "Статус выбран неверно."
+
+msgctxt "surveys.actions"
+msgid "Yadda saxla"
+msgstr "Сохранить"
+
+msgctxt "surveys.actions"
+msgid "Yeni tədbir"
+msgstr "Новая мера"
+
+msgctxt "surveys.actions"
+msgid "Yuxarı"
+msgstr "Вверх"
+
+msgctxt "surveys.actions"
+msgid "görülən tədbir"
+msgstr "принятая мера"
+
+msgctxt "surveys.actions"
+msgid "görülən tədbirlər"
+msgstr "принятые меры"
+
+msgctxt "surveys.actions"
+msgid "«%(title)s» sorğusunda dediklərinizə əsasən görülən işlərə baxın."
+msgstr "Посмотрите, что сделано по вашим ответам в опросе «%(title)s»."
+
+msgctxt "surveys.actions"
+msgid "«Biz etdik» sahəsini doldurun."
+msgstr "Заполните поле «Мы сделали»."
+
+msgctxt "surveys.actions"
+msgid "«Siz dediniz» sahəsini doldurun."
+msgstr "Заполните поле «Вы сказали»."
+
+msgctxt "surveys.actions"
+msgid "İcra olunur"
+msgstr "Выполняется"
+
+msgctxt "surveys.actions"
+msgid "Əlavə et"
+msgstr "Добавить"

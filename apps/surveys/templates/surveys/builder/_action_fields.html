@@ -1,0 +1,40 @@
+{% load i18n %}
+{% comment %}Bir tədbirin forması (``op`` = add / update; ``item`` — mövcud bənd və ya None, ``prefix`` — id-lər üçün).{% endcomment %}
+<form method="post" action="{{ acts.post_url }}" class="svba-form">
+    {% csrf_token %}
+    <input type="hidden" name="op" value="{{ op }}"><input type="hidden" name="next" value="{{ acts.next_url }}">
+    {% if item %}<input type="hidden" name="item" value="{{ item.pk }}">{% endif %}
+    <div class="svc-field svb-field--wide">
+        <label for="svba-said-{{ prefix }}">{% trans "Siz dediniz" context "surveys.actions" %}</label>
+        <input id="svba-said-{{ prefix }}" class="svc-input" type="text" name="said" maxlength="{{ acts.said_max }}" required value="{{ item.said|default:'' }}" placeholder="{% trans 'Tələbələrin qaldırdığı məsələ — məs. «Müraciətlərə gec cavab verilir»' context 'surveys.actions' %}">
+    </div>
+    <div class="svc-field svb-field--wide">
+        <label for="svba-did-{{ prefix }}">{% trans "Biz etdik" context "surveys.actions" %}</label>
+        <textarea id="svba-did-{{ prefix }}" class="svc-input svb-textarea" name="did" rows="3" maxlength="{{ acts.did_max }}" required placeholder="{% trans 'Görülən və ya planlaşdırılan iş' context 'surveys.actions' %}">{{ item.did|default:'' }}</textarea>
+    </div>
+    <div class="svba-form__row">
+        <div class="svc-field">
+            <label for="svba-status-{{ prefix }}">{% trans "Vəziyyət" context "surveys.actions" %}</label>
+            <div class="bootstrap-single-select bootstrap-single-select--ems">
+                <select id="svba-status-{{ prefix }}" name="status" class="bootstrap-single-select__native" data-bootstrap-select>
+                    {% for st in acts.statuses %}<option value="{{ st.value }}"{% if item and item.status == st.value %} selected{% endif %}>{{ st.label }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="svc-field">
+            <label for="svba-resp-{{ prefix }}">{% trans "Məsul bölmə (istəyə görə)" context "surveys.actions" %}</label>
+            <input id="svba-resp-{{ prefix }}" class="svc-input" type="text" name="responsible" maxlength="{{ acts.responsible_max }}" value="{{ item.responsible|default:'' }}">
+        </div>
+        <div class="svc-field svc-field--narrow">
+            <label for="svba-date-{{ prefix }}">{% trans "Tarix (istəyə görə)" context "surveys.actions" %}</label>
+            <input id="svba-date-{{ prefix }}" class="svc-input" type="date" name="due_on" value="{% if item.due_on %}{{ item.due_on|date:'Y-m-d' }}{% endif %}">
+        </div>
+    </div>
+    <div class="svba-form__foot">
+        <label class="svc-check">
+            <input type="checkbox" name="is_published" value="1"{% if item.is_published %} checked{% endif %}>
+            <span>{% trans "Dərc et — auditoriya görsün" context "surveys.actions" %}</span>
+        </label>
+        <button type="submit" class="svc-btn svc-btn--primary">{% if item %}<i class="fas fa-floppy-disk" aria-hidden="true"></i> {% trans "Yadda saxla" context "surveys.actions" %}{% else %}<i class="fas fa-plus" aria-hidden="true"></i> {% trans "Əlavə et" context "surveys.actions" %}{% endif %}</button>
+    </div>
+</form>
