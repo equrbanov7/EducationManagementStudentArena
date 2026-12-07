@@ -131334,3 +131334,87 @@ msgstr "Bearbeitungszeit für „anwesend“ und leere Zellen in einer rückwirk
 msgctxt "core.runtime_settings"
 msgid "Yuxarıdakı qaydalarla müəllim keçmiş tarixə (dərs günündən sonra) dərs əlavə edibsə, həmin dərsdə i/e-ni dəyişə və boş xanalara yaza bilər — dərsi əlavə etdiyi andan bu qədər dəqiqə ərzində (adi dərsdəki 24 saatın yerinə); sonra i/e və boş xanalar da kilidlənir, düzəliş yalnız RİM vasitəsilə. q/b və balın öz müddəti dəyişmir (yazıldıqdan 15 dəqiqə). Defolt 120 dəqiqə = 2 saat. 0 — bu qayda işləmir, adi 24 saat qalır."
 msgstr "Fügt eine Lehrkraft nach den obigen Regeln eine Lehrveranstaltung rückwirkend (nach dem Veranstaltungstag) hinzu, kann sie in dieser Lehrveranstaltung „anwesend“ ändern und leere Zellen ausfüllen — innerhalb so vieler Minuten nach dem Hinzufügen (statt der 24 Stunden einer normalen Lehrveranstaltung); danach werden auch diese gesperrt, Korrekturen nur über das RİM. Die eigene Frist für Abwesenheiten und Punktzahlen bleibt (15 Minuten nach der Eintragung). Standard 120 Minuten = 2 Stunden. 0 — diese Regel ist aus, es gelten die normalen 24 Stunden."
+
+msgctxt "registrar.exam_assessment"
+msgid "Subject exemption — final score"
+msgstr "Fachbefreiung — Endnote"
+
+msgctxt "registrar.exempt_final"
+msgid "Bu tələbə bu fəndən azad edilməyib — yekun bal bu bölmədən yazılmır."
+msgstr "Dieser Studierende ist von diesem Fach nicht befreit — die Endnote wird nicht in diesem Abschnitt eingetragen."
+
+msgctxt "registrar.exempt_final"
+msgid "Bu tələbələrin giriş və imtahan balı yoxdur — yekun balı 100 üzərindən yazın. Sənəd opsionaldır; boş xana toxunulmur."
+msgstr "Diese Studierenden haben keine Eingangs- und Prüfungsnote — tragen Sie die Endnote von 100 ein. Ein Dokument ist optional; leere Felder bleiben unverändert."
+
+msgctxt "registrar.exempt_final"
+msgid "Bu tələbələrin giriş və imtahan balı yoxdur — yekun balı İmtahan Mərkəzi 100 üzərindən yazır."
+msgstr "Diese Studierenden haben keine Eingangs- und Prüfungsnote — das Prüfungszentrum trägt die Endnote von 100 ein."
+
+msgctxt "registrar.exempt_final"
+msgid "Dəyişiklik yoxdur — yekun bal yenilənmədi."
+msgstr "Keine Änderungen — die Endnote wurde nicht aktualisiert."
+
+msgctxt "registrar.exempt_final"
+msgid "Fəndən azad olunanlar"
+msgstr "Vom Fach befreit"
+
+msgctxt "registrar.exempt_final"
+msgid "Fəndən azad olunanlar — yekun bal"
+msgstr "Vom Fach befreit — Endnote"
+
+msgctxt "registrar.exempt_final"
+msgid "Fəndən azad — yekun bal"
+msgstr "Fachbefreiung — Endnote"
+
+msgctxt "registrar.exempt_final"
+msgid "Hərf"
+msgstr "Buchstabe"
+
+msgctxt "registrar.exempt_final"
+msgid "Son yazı"
+msgstr "Letzter Eintrag"
+
+msgctxt "registrar.exempt_final"
+msgid "Səbəb"
+msgstr "Grund"
+
+msgctxt "registrar.exempt_final"
+msgid "Sənəd"
+msgstr "Dokument"
+
+msgctxt "registrar.exempt_final"
+msgid "Sənəd (opsional)"
+msgstr "Dokument (optional)"
+
+msgctxt "registrar.exempt_final"
+msgid "Xarici nəticə tanınıb — bal «Xarici nəticələrin tanınması» bölməsindədir."
+msgstr "Externes Ergebnis anerkannt — die Note steht im Abschnitt «Anerkennung externer Ergebnisse»."
+
+msgctxt "registrar.exempt_final"
+msgid "Yazılmış yekun balı təsdiqdən sonra 15 dəqiqə ərzində dəyişə bilərsiniz; sonra yalnız İmtahan Mərkəzinin rəhbəri / işçisi və ya RİM rəhbəri."
+msgstr "Eine eingetragene Endnote können Sie innerhalb von 15 Minuten nach dem Speichern ändern; danach nur die Leitung / Mitarbeitende des Prüfungszentrums oder die RİM-Leitung."
+
+msgctxt "registrar.exempt_final"
+msgid "Yekun bal"
+msgstr "Endnote"
+
+msgctxt "registrar.exempt_final"
+msgid "Yekun balları yadda saxla"
+msgstr "Endnoten speichern"
+
+msgctxt "registrar.exempt_final"
+msgid "sənəd"
+msgstr "Dokument"
+
+msgctxt "registrar.exempt_final"
+msgid "tanınıb"
+msgstr "anerkannt"
+
+msgctxt "registrar.exempt_final"
+msgid "yekun bal yazıldı"
+msgstr "Endnote gespeichert"
+
+msgctxt "registrar.final_results"
+msgid "Fəndən azad"
+msgstr "Befreit"

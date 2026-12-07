@@ -206,6 +206,7 @@ def restrict_detail_context(context, scope_) -> None:
     context["coursework_rows"] = [
         row for row in context.get("coursework_rows") or [] if scope_.allows_enrollment(row["enrollment"].id)
     ]
+    context["exempt_final_rows"] = []  # azad yekunları yalnız tam əhatədə (bölünmüş jurnalda sətir sahibi yoxdur)
     if not scope_.can_manage_scores:
         context["kollokvium_grid"] = _readonly_interim(context.get("kollokvium_grid"))
         if isinstance(context.get("creative_work"), dict):  # «Fərdi yaradıcılıq işi» (2026-12-04) — yalnız oxu

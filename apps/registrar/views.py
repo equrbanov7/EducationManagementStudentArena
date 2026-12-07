@@ -22,6 +22,7 @@ from django.views.decorators.cache import never_cache
 from . import (
     campus,
     credit_recognition_read,
+    exempt_final,
     finals,
     gradebook,
     journal_edit_windows,
@@ -293,6 +294,8 @@ def journal_detail(request, offering_id):
             if active_tab == "grid" and not (lab_view or seminar_view)
             else []
         ),
+        # Fəndən azad tələbələrin İmtahan Mərkəzinin yazdığı yekun balı — «Yekun qiymət» tabının altında (2026-12-08).
+        "exempt_final_rows": exempt_final.journal_rows(offering) if active_tab == "yekun" else [],
         "journal_locked": journal_locked,
         # RİM xəbərdarlığı — kollokvium lenti ilə EYNİ dizayn (jd2-kmarquee).
         "journal_close_notice": journal_close_notices.journal_banner(offering, today),

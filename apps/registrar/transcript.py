@@ -33,6 +33,7 @@ from apps.registrar import (
     credit_recognition_read,
     credit_source,
     exam_eligibility,
+    exempt_final,
     finals,
     finals_batch,
     legacy_grade_read,
@@ -171,6 +172,18 @@ def student_record_enrollments(*, student, organization):
     )
 
 
+def _exempt_items(organization, student, overridden, *, student_view=False) -> list:
+    """Fəndən azad tələbənin İmtahan Mərkəzinin yazdığı yekun balı (100 üzərindən, sahib 2026-12-08).
+
+    Tanınma ilə eyni qayda: (fənn, dövr) cütünün jurnal sətrini ƏVƏZ edir; tanınma varsa o üstündür."""
+    items = exempt_final.student_items(organization, getattr(student, "pk", None), student_view=student_view)
+    return [item for item in items if (item["subject"].pk, item["period"].pk) not in overridden]
+
+
+def _pairs(items) -> set:
+    return {(item["subject"].pk, item["period"].pk) for item in items}
+
+
 def count_student_record_rows(*, student, organization) -> int:
     """``build_student_overall_record``-un qaytaracağı sətir sayı — tək ``COUNT(*)``.
 
@@ -190,12 +203,14 @@ def count_student_record_rows(*, student, organization) -> int:
     # Boş dublikat sətir siyahısında olmadığı kimi sayğacda da yoxdur (``record_duplicates``, SYS-1).
     hidden = record_duplicates.empty_duplicate_ids(rows)
     recognitions = credit_recognition_read.active_for_student(organization, getattr(student, "pk", None))
-    if not recognitions:
-        return len(rows) - len(hidden)
-    # Tanınma jurnal sətrini əvəz edir (``build_student_transcript``) — əvəzlənən sətir sayılmır.
     overridden = credit_recognition_read.override_keys(recognitions)
+    exempt_items = _exempt_items(organization, student, overridden)
+    if not recognitions and not exempt_items:
+        return len(rows) - len(hidden)
+    # Tanınma / azad yekunu jurnal sətrini əvəz edir (``build_student_transcript``) — əvəzlənən sətir sayılmır.
+    overridden = overridden | _pairs(exempt_items)
     kept = [(subject_id, period_id) for pk, subject_id, period_id, _ended in rows if pk not in hidden]
-    return sum(1 for pair in kept if pair not in overridden) + len(recognitions)
+    return sum(1 for pair in kept if pair not in overridden) + len(recognitions) + len(exempt_items)
 
 
 def _period_started(period, today) -> bool:
@@ -237,6 +252,8 @@ def build_student_transcript(
     )
     recognitions = credit_recognition_read.active_for_student(organization, getattr(student, "pk", None))
     overridden = credit_recognition_read.override_keys(recognitions)
+    exempt_items = _exempt_items(organization, student, overridden, student_view=student_view)
+    overridden = overridden | _pairs(exempt_items)
     enrollments = [
         e for e in enrollments if e.pk not in hidden and (e.offering.subject_id, e.offering.period_id) not in overridden
     ]
@@ -245,7 +262,8 @@ def build_student_transcript(
         today = today or timezone.localdate()
         enrollments = [e for e in enrollments if _period_started(e.offering.period, today)]
         recognitions = [item for item in recognitions if _period_started(item.period, today)]
-    if not enrollments and not recognitions:
+        exempt_items = [item for item in exempt_items if _period_started(item["period"], today)]
+    if not enrollments and not recognitions and not exempt_items:
         return {
             "has_record": False,
             "student": student,
@@ -298,6 +316,14 @@ def build_student_transcript(
     for row in rows:
         row["retake"] = lines.get(row["enrollment_id"])
     rows.extend(credit_recognition_read.transcript_row(item, organization) for item in recognitions)
+    if exempt_items:
+        exempt_credits = credit_source.credits_for_enrollments(
+            [item["enrollment"] for item in exempt_items], organization=organization
+        )
+        rows.extend(
+            exempt_final.transcript_row(item, organization, credit=exempt_credits.get(item["enrollment"].pk))
+            for item in exempt_items
+        )
     rows.sort(key=lambda row: (row["period"].start_date or dt.date.min, row["subject"].code or ""))
 
     # Group into semesters, preserving the chronological (period) order.
@@ -390,10 +416,18 @@ def student_credit_totals(*, student, organization, today=None) -> dict:
     )
     recognitions = credit_recognition_read.active_for_student(organization, getattr(student, "pk", None))
     overridden = credit_recognition_read.override_keys(recognitions)
+    exempt_items = _exempt_items(organization, student, overridden)
+    overridden = overridden | _pairs(exempt_items)
     enrollments = [
         e for e in enrollments if e.pk not in hidden and (e.offering.subject_id, e.offering.period_id) not in overridden
     ]
     recognized = sum(int(item.credit or 0) for item in recognitions)
+    passed_exempt = [item for item in exempt_items if item["score"] >= item["pass_threshold"]]
+    if passed_exempt:  # azad yekunu keçid həddindədirsə kredit toplanmışdır (sahib 2026-12-08)
+        credits = credit_source.credits_for_enrollments(
+            [item["enrollment"] for item in passed_exempt], organization=organization
+        )
+        recognized += sum(int(credits.get(item["enrollment"].pk) or 0) for item in passed_exempt)
     if not enrollments:
         return {"earned": recognized, "in_progress": 0}
 

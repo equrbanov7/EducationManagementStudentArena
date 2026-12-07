@@ -159,6 +159,10 @@ def final_sheet_xlsx(request, offering_id):
         raise Http404
     scope = journal_share_guard.scope(request.user, offering)
     breakdown = journal_share_guard.restrict_export(journal_extras.get_final_breakdown(offering), scope)
+    if scope.full:  # fəndən azad tələbələrin yekun balı vərəqin sonunda (sahib 2026-12-08)
+        from apps.registrar import exempt_final
+
+        breakdown = {**breakdown, "exempt_rows": exempt_final.journal_rows(offering)}
     payload = final_sheet.build_workbook(offering=offering, breakdown=breakdown)
     response = HttpResponse(payload, content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     response["Content-Disposition"] = f'attachment; filename="yekun-bal-vereqi-{offering.subject.code}.xlsx"'

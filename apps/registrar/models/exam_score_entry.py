@@ -80,6 +80,17 @@ class ExamAssessment(models.TextChoices):
     MIDTERM = "midterm", pgettext_lazy("registrar.exam_assessment", "Midterm")
 
 
+#: 2026-12-08 (sahib): fəndən azad edilmiş tələbənin YEKUN balı — 100 üzərindən, giriş/çıxış balı yoxdur. Yalnız
+#: ``ExamScoreEntry.assessment`` üçündür: :class:`ExamAssessment`-ə (ekranın midterm / final seçicisi, vərəq) QƏSDƏN
+#: daxil edilmir. Final oxuyan köhnə yollar ``assessment="final"`` süzdüyü üçün bu sətirlər giriş + imtahan riyaziyyatına
+#: düşmür; oxu / yazı ``apps.registrar.exempt_final`` / ``exempt_final_write``-dadır.
+EXEMPT_ASSESSMENT = "exempt"
+ENTRY_ASSESSMENT_CHOICES = [
+    *ExamAssessment.choices,
+    (EXEMPT_ASSESSMENT, pgettext_lazy("registrar.exam_assessment", "Subject exemption — final score")),
+]
+
+
 #: Sual sayı üçün yuxarı hədd (sahib 2026-09-14: «hər sualdan max 10»; kağız
 #: imtahanda adətən 5 sual olur — defolt 5). ``0`` = tək yekun bal rejimi
 #: (köhnə vərəqlər / yalnız «Bal» sütunlu idxal).
@@ -103,9 +114,12 @@ class ExamScoreEntry(ImmutableCorrectionEvidence):
     kind = models.CharField(max_length=12, choices=ExamScoreEntryKind.choices, default=ExamScoreEntryKind.INITIAL)
     assessment = models.CharField(
         max_length=10,
-        choices=ExamAssessment.choices,
+        choices=ENTRY_ASSESSMENT_CHOICES,
         default=ExamAssessment.FINAL,
-        help_text="Midterm (jurnalın Midterm xanası) və ya final (yekun imtahan balı) — 2026-10-25.",
+        help_text=(
+            "Midterm (jurnalın Midterm xanası), final (yekun imtahan balı) — 2026-10-25; "
+            "exempt — fəndən azad tələbənin 100 üzərindən yekun balı (2026-12-08)."
+        ),
     )
     old_score = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     new_score = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
@@ -168,7 +182,7 @@ class ExamScoreEntry(ImmutableCorrectionEvidence):
                 name="registrar_ese_new_score_range",
             ),
             models.CheckConstraint(
-                condition=models.Q(assessment__in=["final", "midterm"]),
+                condition=models.Q(assessment__in=["final", "midterm", "exempt"]),
                 name="registrar_ese_assessment_valid",
             ),
         ]

@@ -1,0 +1,10 @@
+/* «İmtahan balının daxil edilməsi» — «Fəndən azad olunanlar» bölməsi (sahib 2026-12-08; _exempt.html). */
+.ese-exempt { margin-top: 16px; }
+.ese-exempt-divider .ese-guest-divider__cell { color: var(--ems-primary-700, #1d4ed8); }
+.ese-exempt__reason { max-width: 320px; color: var(--ems-neutral-700, #334155); font-size: 0.85rem; }
+.ese-exempt__score { width: 84px; text-align: center; }
+.ese-exempt__file { max-width: 220px; font-size: 0.8rem; padding: 4px 6px; }
+.ese-exempt__doclink { display: inline-block; margin-top: 4px; font-size: 0.8rem; }
+.ese-exempt__by { font-size: 0.8rem; color: var(--ems-neutral-600, #475569); white-space: nowrap; }
+.ese-exempt__when { display: block; color: var(--ems-neutral-500, #64748b); }
+.ese-exempt-row.is-recorded .ese-exempt__score { border-color: var(--ems-success-500, #10b981); }

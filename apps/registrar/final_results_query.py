@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 
 from django.utils.translation import gettext, pgettext
 
-from .final_results import IDX, KINDS
+from .final_results import EXEMPT_KIND, IDX, KINDS
 from .models.catalog_meta import EducationForm
 
 _CTX = "registrar.final_results"
@@ -174,7 +174,7 @@ def _key(data, sort):
         "fin": lambda row: ((students.get(row[IDX["student"]]) or ("", "", ""))[2], name(row)),
         "group": lambda row: (group(row), name(row), subject(row)),
         "subject": lambda row: (subject(row), group(row), name(row)),
-        "entry": lambda row: (row[IDX["entry"]], name(row)),
+        "entry": lambda row: (number(row[IDX["entry"]]), name(row)),
         "exam": lambda row: (number(row[IDX["exam_before"]] if row[IDX["appeal"]] is not None else row[IDX["exam"]]),),
         "appeal": lambda row: (number(row[IDX["appeal"]]), name(row)),
         "total": lambda row: (number(row[IDX["total"]]), name(row)),
@@ -193,11 +193,20 @@ def sort_rows(data, rows, flt: Filters) -> list:
 
 def _kind_labels() -> dict:
     # Kontekstsiz — şablondakı filtr seçimləri ilə eyni (mövcud) kataloq sətirləri.
-    return {"test": gettext("Test"), "written": gettext("Yazılı"), "practical": gettext("Praktiki")}
+    return {
+        "test": gettext("Test"),
+        "written": gettext("Yazılı"),
+        "practical": gettext("Praktiki"),
+        EXEMPT_KIND: pgettext(_CTX, "Fəndən azad"),
+    }
 
 
 def status_label(row) -> str:
     status, reason = row[IDX["status"]], row[IDX["reason"]]
+    if row[IDX["kind"]] == EXEMPT_KIND:
+        from .exempt_final import status_label as exempt_label
+
+        return exempt_label()
     if status == "passed":
         return pgettext(_CTX, "Keçdi")
     if status == "failed":

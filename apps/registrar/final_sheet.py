@@ -146,6 +146,31 @@ def _columns(breakdown: dict) -> list:
     return cols
 
 
+def exempt_note(row: dict) -> str:
+    """«Fəndən azad — yekun bal: 85 (B) · səbəb» — yekun yazılmayıbsa yalnız səbəb (sahib 2026-12-08)."""
+    from apps.registrar.exempt_final import status_label
+
+    head = status_label()
+    if row.get("score") is not None:
+        head = (
+            f"{head}: {row['score_display']} ({row['letter']})"
+            if row.get("letter")
+            else f"{head}: {row['score_display']}"
+        )
+    return " · ".join(part for part in (head, row.get("reason") or "") if part)
+
+
+def _append_exempt_rows(ws, rows, *, start: int, cols: list) -> None:
+    """Azad tələbələr vərəqin SONUNDA: bal sütunları «—», «Qeyd» sütununda yekun bal + səbəb."""
+    from openpyxl.styles import Font
+
+    for offset, row in enumerate(rows, start=1):
+        values = [start + offset, journal_student_name(row["student"])] + ["—"] * (len(cols) - 1) + [exempt_note(row)]
+        sheet_append(ws, values)
+        for col in range(1, len(values) + 1):
+            ws.cell(row=ws.max_row, column=col).font = Font(italic=True, color="1E3A8A")
+
+
 def build_workbook(*, offering, breakdown: dict) -> bytes:
     """«Yekun bal vərəqi» → xlsx bytes (bir vərəq, çapa hazır)."""
     from openpyxl import Workbook
@@ -206,6 +231,8 @@ def build_workbook(*, offering, breakdown: dict) -> bytes:
             if row.get("barred") and col in (3, len(values) - 1, len(values)):
                 cell.font = Font(color=_BARRED_FONT, bold=True)
 
+    _append_exempt_rows(ws, breakdown.get("exempt_rows") or (), start=len(breakdown.get("rows") or ()), cols=cols)
+
     ws.column_dimensions["A"].width = 5
     ws.column_dimensions["B"].width = 36
     for col in range(3, len(head)):
@@ -221,4 +248,12 @@ def build_workbook(*, offering, breakdown: dict) -> bytes:
     return buffer.getvalue()
 
 
-__all__ = ["activity_label", "annotate_limits", "build_workbook", "can_download", "note_text", "qb_text"]
+__all__ = [
+    "activity_label",
+    "annotate_limits",
+    "build_workbook",
+    "can_download",
+    "exempt_note",
+    "note_text",
+    "qb_text",
+]

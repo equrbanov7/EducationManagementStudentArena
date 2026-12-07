@@ -342,6 +342,7 @@
 
 .efr-kind--test { background: var(--ems-primary-50); color: var(--ems-primary-700); }
 .efr-kind--practical { background: var(--ems-warning-50); color: var(--ems-warning-800); }
+.efr-kind--exempt { background: var(--ems-success-50); color: var(--ems-success-700); }
 
 .efr-total {
     font-weight: 700;

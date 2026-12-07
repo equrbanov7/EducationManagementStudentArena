@@ -129860,3 +129860,87 @@ msgstr "Срок изменения «присутствовал» и пусты
 msgctxt "core.runtime_settings"
 msgid "Yuxarıdakı qaydalarla müəllim keçmiş tarixə (dərs günündən sonra) dərs əlavə edibsə, həmin dərsdə i/e-ni dəyişə və boş xanalara yaza bilər — dərsi əlavə etdiyi andan bu qədər dəqiqə ərzində (adi dərsdəki 24 saatın yerinə); sonra i/e və boş xanalar da kilidlənir, düzəliş yalnız RİM vasitəsilə. q/b və balın öz müddəti dəyişmir (yazıldıqdan 15 dəqiqə). Defolt 120 dəqiqə = 2 saat. 0 — bu qayda işləmir, adi 24 saat qalır."
 msgstr "Если по правилам выше преподаватель добавил занятие задним числом (после дня занятия), он может менять «присутствовал» и заполнять пустые ячейки этого занятия в течение указанного числа минут после добавления (вместо 24 часов обычного занятия); затем они тоже блокируются, исправление — только через РИМ. Собственный срок «н/б» и балла не меняется (15 минут после внесения). По умолчанию 120 минут = 2 часа. 0 — правило не действует, остаются обычные 24 часа."
+
+msgctxt "registrar.exam_assessment"
+msgid "Subject exemption — final score"
+msgstr "Освобождение от предмета — итоговый балл"
+
+msgctxt "registrar.exempt_final"
+msgid "Bu tələbə bu fəndən azad edilməyib — yekun bal bu bölmədən yazılmır."
+msgstr "Этот студент не освобождён от этого предмета — итоговый балл в этом разделе не вводится."
+
+msgctxt "registrar.exempt_final"
+msgid "Bu tələbələrin giriş və imtahan balı yoxdur — yekun balı 100 üzərindən yazın. Sənəd opsionaldır; boş xana toxunulmur."
+msgstr "У этих студентов нет входного и экзаменационного балла — введите итоговый балл из 100. Документ необязателен; пустые ячейки не изменяются."
+
+msgctxt "registrar.exempt_final"
+msgid "Bu tələbələrin giriş və imtahan balı yoxdur — yekun balı İmtahan Mərkəzi 100 üzərindən yazır."
+msgstr "У этих студентов нет входного и экзаменационного балла — итоговый балл из 100 вводит Экзаменационный центр."
+
+msgctxt "registrar.exempt_final"
+msgid "Dəyişiklik yoxdur — yekun bal yenilənmədi."
+msgstr "Изменений нет — итоговый балл не обновлён."
+
+msgctxt "registrar.exempt_final"
+msgid "Fəndən azad olunanlar"
+msgstr "Освобождённые от предмета"
+
+msgctxt "registrar.exempt_final"
+msgid "Fəndən azad olunanlar — yekun bal"
+msgstr "Освобождённые от предмета — итоговый балл"
+
+msgctxt "registrar.exempt_final"
+msgid "Fəndən azad — yekun bal"
+msgstr "Освобождение от предмета — итоговый балл"
+
+msgctxt "registrar.exempt_final"
+msgid "Hərf"
+msgstr "Буква"
+
+msgctxt "registrar.exempt_final"
+msgid "Son yazı"
+msgstr "Последняя запись"
+
+msgctxt "registrar.exempt_final"
+msgid "Səbəb"
+msgstr "Причина"
+
+msgctxt "registrar.exempt_final"
+msgid "Sənəd"
+msgstr "Документ"
+
+msgctxt "registrar.exempt_final"
+msgid "Sənəd (opsional)"
+msgstr "Документ (необязательно)"
+
+msgctxt "registrar.exempt_final"
+msgid "Xarici nəticə tanınıb — bal «Xarici nəticələrin tanınması» bölməsindədir."
+msgstr "Внешний результат признан — балл находится в разделе «Признание внешних результатов»."
+
+msgctxt "registrar.exempt_final"
+msgid "Yazılmış yekun balı təsdiqdən sonra 15 dəqiqə ərzində dəyişə bilərsiniz; sonra yalnız İmtahan Mərkəzinin rəhbəri / işçisi və ya RİM rəhbəri."
+msgstr "Введённый итоговый балл можно изменить в течение 15 минут после сохранения; затем — только руководитель / сотрудник Экзаменационного центра или руководитель RİM."
+
+msgctxt "registrar.exempt_final"
+msgid "Yekun bal"
+msgstr "Итоговый балл"
+
+msgctxt "registrar.exempt_final"
+msgid "Yekun balları yadda saxla"
+msgstr "Сохранить итоговые баллы"
+
+msgctxt "registrar.exempt_final"
+msgid "sənəd"
+msgstr "документ"
+
+msgctxt "registrar.exempt_final"
+msgid "tanınıb"
+msgstr "признано"
+
+msgctxt "registrar.exempt_final"
+msgid "yekun bal yazıldı"
+msgstr "итоговый балл сохранён"
+
+msgctxt "registrar.final_results"
+msgid "Fəndən azad"
+msgstr "Освобождён"
