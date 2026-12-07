@@ -23,7 +23,7 @@ def offering_active(offering, organization=None) -> bool:
         return False
     if organization is None:
         return academic_rules.selfwork_active_for_offering(offering)
-    # Sahib 2026-12-07: «Xarici dildə işgüzar kommunikasiya»da sərbəst iş YOXDUR — köhnə istisna (#649) çıxarıldı.
+    # «İşgüzar kommunikasiya» istisnası 2026-12-07-də götürüldü (sahib: «bu fənndə sərbəst iş yoxdu»).
     return academic_rules.selfwork_active_for_period(getattr(offering, "period", None), organization)
 
 
