@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="{% static 'registrar/css/journal_activation.css' %}?v=20261017-room">
     <link rel="stylesheet" href="{% static 'registrar/css/journal_cell_hint.css' %}?v=20261014-notip">
     <link rel="stylesheet" href="{% static 'registrar/css/journal_autosave.css' %}?v=20261202-orig">
-    <link rel="stylesheet" href="{% static 'registrar/css/journal_mark_lock.css' %}?v=20261025-lock">
+    <link rel="stylesheet" href="{% static 'registrar/css/journal_mark_lock.css' %}?v=20261207-live">
     <link rel="stylesheet" href="{% static 'registrar/css/journal_lab_groups.css' %}?v=20261107-sem1">
     {% if not correction_mode %}<link rel="stylesheet" href="{% static 'registrar/css/journal_idle_close.css' %}?v=20261027-2">{% endif %}
     {% comment %}Sakit düzüm qatı — HƏMİŞƏ SONUNCU yüklənir ki, yuxarıdakı
@@ -399,11 +399,13 @@
     <script src="{% static 'registrar/js/journal_grid_absence.js' %}?v=20261005-live2"></script>
     <script src="{% static 'registrar/js/journal_cell_hint.js' %}?v=20261014-notip"></script>
     {# Kilidli xana (15 dəq. / köçürülmüş) → «RİM-ə müraciət edib təqdimat yazın» dialoqu (sahib 2026-10-25). #}
-    <script src="{% static 'registrar/js/journal_mark_lock.js' %}?v=20261025-lock"></script>
+    <script src="{% static 'registrar/js/journal_mark_lock.js' %}?v=20261207-live"></script>
+    {# Kilid anı canlı (sahib 2026-12-07): vaxtı keçən xana kilidlənir, mətn «… yazmısınız, N dəqiqə keçib». #}
+    <script src="{% static 'registrar/js/journal_cell_lock_timer.js' %}?v=20261207-live"></script>
     {# Yapışqan başlıq sətri — daxili şaquli scroll olmadan (journal_layout.css §8, 2026-10-19). #}
     <script src="{% static 'registrar/js/journal_sticky_head.js' %}?v=20261019-1"></script>
     {# Avtomatik yadda saxlama — journal_grid.js-dən SONRA (qaralama bərpası + `EMSJournalGrid.clearDraft`), sahib 2026-10-14. #}
-    <script src="{% static 'registrar/js/journal_grid_autosave.js' %}?v=20261202-orig"></script>
+    <script src="{% static 'registrar/js/journal_grid_autosave.js' %}?v=20261207-locked"></script>
     {% if full_edit_active %}<script src="{% static 'registrar/js/journal_full_edit.js' %}?v=20261027-fe"></script>{% endif %}
     {# İkiqat göndəriş qapısı — ayrı fayl (QA P3-11). #}
     <script src="{% static 'registrar/js/journal_submit_guard.js' %}?v=20260906-1"></script>

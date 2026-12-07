@@ -86,6 +86,8 @@ class JournalAutosaveTest(TestCase):
                 "blocked": False,
                 "conflict": 0,
                 "conflict_cells": [],
+                "locked": 0,  # 2026-12-07: yazılmayan (kilidli) xanalar ayrıca qayıdır
+                "locked_cells": [],
             },
         )
         (mark,) = self._marks()

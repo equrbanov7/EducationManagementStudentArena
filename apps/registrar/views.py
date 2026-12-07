@@ -17,6 +17,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
 
 from . import (
     campus,
@@ -84,6 +85,7 @@ _JOURNAL_TABS = ("grid", "kollokvium", "kurs-isi", "serbest", "yaradiciliq", "ye
 
 
 @login_required
+@never_cache  # sahib 2026-12-07: «Geri» köhnə grid-i (artıq kilidlənmiş / dəyişmiş xanalar) göstərməsin
 @_read_memo_get  # PERF-1 F-06: GET-də toplu girişlər (donma, hədd, komponentlər) bir dəfə
 def journal_detail(request, offering_id):
     """Lesson-by-lesson journal for one offering: view (GET) + edit (POST).

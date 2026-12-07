@@ -23,3 +23,9 @@
     opacity: 1;
     color: var(--jd-lock-color-strong, #475569);
 }
+
+/* Sahib 2026-12-07: vaxtı keçən yazıla bilən xana canlı kilidlənir (journal_cell_lock_timer.js) — vidcet gizlənir,
+   yerində kilid nişanı çıxır. */
+.jd2-semselect[hidden] {
+    display: none !important;
+}

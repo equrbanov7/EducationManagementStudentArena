@@ -4206,3 +4206,21 @@ msgstr "No rows found for «%s». Try a different subject name or group number."
 
 msgid "Patok qrupu yarat"
 msgstr "Change streams"
+
+msgctxt "registrar.journal_lock"
+msgid "%(n)s dəqiqə"
+msgid_plural "%(n)s dəqiqə"
+msgstr[0] "%(n)s minute"
+msgstr[1] "%(n)s minutes"
+
+msgctxt "registrar.journal_lock"
+msgid "%(n)s saat"
+msgid_plural "%(n)s saat"
+msgstr[0] "%(n)s hour"
+msgstr[1] "%(n)s hours"
+
+msgctxt "registrar.journal_lock"
+msgid "%(n)s gün"
+msgid_plural "%(n)s gün"
+msgstr[0] "%(n)s day"
+msgstr[1] "%(n)s days"

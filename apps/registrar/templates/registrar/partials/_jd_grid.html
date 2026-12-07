@@ -1,4 +1,4 @@
-{% load journal_names i18n %}
+{% load journal_names journal_lock_tags i18n %}
 {% comment %}Qiymətləndirmə tabı (mockup): solda TƏQVİM PLANI (kurs mövzuları +
 keçirilmə tarixi), sağda davamiyyət/bal grid-i. Başlıqlar sadədir (yalnız tarix
 + BU GÜN). Lecture xanası: i/e·q/b çipi. Seminar/lab xanası: bal (0-10) + q/b —
@@ -8,7 +8,7 @@ Dəyişikliklər localStorage qaralamasına düşür (journal_grid.js).{% endcom
 sonra eyni ünvana (`action=save_marks`, `autosave=1` → JSON) gedir; «Yadda saxla» düyməsi ehtiyat
 yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.py.{% endcomment %}
 <form method="post" class="journal-form" data-jd-marks-form data-jd-draft="grid"{% if full_edit_active %} data-jd-full-edit{% endif %}{% if can_edit and journal.lessons and not correction_mode %} data-jd-autosave data-jd-autosave-url="{% url 'registrar:journal_detail' offering.id %}"{% endif %}
-      {% if can_edit and not correction_mode %}data-jd-lock-msg-time="{{ mark_lock_messages.time }}" data-jd-lock-msg-legacy="{{ mark_lock_messages.legacy }}" data-jd-lock-msg-entry="{{ mark_lock_messages.entry }}" data-jd-lock-msg-presence="{{ mark_lock_messages.presence }}" data-jd-lock-msg-unsupported_score="{{ mark_lock_messages.unsupported_score }}" data-jd-lock-url="{{ mark_lock_request_url }}" data-jd-lock-title="{% trans 'Xana kilidlidir' context 'registrar.journal_timing' %}" data-jd-lock-confirm="{% trans 'RİM-ə müraciət yaz' context 'registrar.journal_timing' %}" data-jd-lock-cancel="{% trans 'Bağla' context 'registrar.journal_timing' %}"{% endif %}>
+      {% if can_edit and not correction_mode %}data-jd-lock-msg-time="{{ mark_lock_messages.time }}" data-jd-lock-msg-legacy="{{ mark_lock_messages.legacy }}" data-jd-lock-msg-entry="{{ mark_lock_messages.entry }}" data-jd-lock-msg-presence="{{ mark_lock_messages.presence }}" data-jd-lock-msg-unsupported_score="{{ mark_lock_messages.unsupported_score }}" data-jd-lock-msg-score="{{ mark_lock_messages.score }}" data-jd-lock-msg-empty="{{ mark_lock_messages.empty }}"{% jd_lock_templates as jd_tpl %} data-jd-lock-tpl-time="{{ jd_tpl.time }}" data-jd-lock-tpl-presence="{{ jd_tpl.presence }}" data-jd-lock-tpl-score="{{ jd_tpl.score }}" data-jd-lock-tpl-empty="{{ jd_tpl.empty }}" data-jd-lock-tpl-empty_open="{{ jd_tpl.empty_open }}" data-jd-now="{% jd_now_ts %}" data-jd-tz="{% jd_tz %}" data-jd-lock-url="{{ mark_lock_request_url }}" data-jd-lock-title="{% trans 'Xana kilidlidir' context 'registrar.journal_timing' %}" data-jd-lock-confirm="{% trans 'RİM-ə müraciət yaz' context 'registrar.journal_timing' %}" data-jd-lock-cancel="{% trans 'Bağla' context 'registrar.journal_timing' %}"{% endif %}>
     {% csrf_token %}
     <input type="hidden" name="action" value="save_marks">
     {% if full_edit_active %}{# «Data bərpası»: səbəb dialoqundan (journal_full_edit.js) — hər avtomatik göndərişə qoşulur #}<input type="hidden" name="full_edit_reason" value="" data-jd-autosave-extra data-jd-fe-reason>{% endif %}
@@ -75,7 +75,7 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                             <th class="jd2-th-student">{% trans "№ · SOYAD AD ATA ADI" context "registrar.journal" %}</th>
                             {% for lm in journal.lesson_meta %}
                             <th class="jd2-th-lesson {% if lm.is_today %}is-today{% endif %}{% if not lm.editable %} jd2-th-lesson--locked{% endif %}{% if academic_rules.off_schedule_flag and lm.lesson.off_schedule_reason %} is-offsched{% endif %}{% if lm.passive %} is-passive{% endif %}"
-                                id="jd-lesson-{{ lm.lesson.id }}"
+                                id="jd-lesson-{{ lm.lesson.id }}"{% if can_edit and not correction_mode %} data-jd-end="{{ lm.lesson|jd_end_ts }}"{% with jd_open=lm.lesson|jd_open_ts %}{% if jd_open %} data-jd-open="{{ jd_open }}"{% endif %}{% endwith %}{% endif %}
                                 data-jd-hint-col="{{ lm.lesson.date|date:'d.m.Y' }} · {{ lm.lesson.get_kind_display }}"
                                 title="{% if lm.passive %}{% trans 'Passiv dərs — müəllimin keçirilmiş saatına, həddə və dərs yükünə daxil deyil; xana yazılmır' context 'registrar.passive_lessons' %} · {% endif %}{{ lm.lesson.get_kind_display }}{% if lm.lesson.display_topic %} — {{ lm.lesson.display_topic }}{% endif %}{% if lm.lesson.start_time %} · {{ lm.lesson.start_time|time:'H:i' }}{% endif %}{% if academic_rules.off_schedule_flag and lm.lesson.off_schedule_reason %} · {% trans 'cədvəldən kənar' context 'registrar.journal_activation' %}: {{ lm.lesson.off_schedule_reason }}{% endif %}">
                                 {% if not lm.editable or show_lesson_timing %}
@@ -244,10 +244,10 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                                        value="{% if cell.mark %}{{ cell.mark.status }}{% endif %}" data-jd-att data-jd-sem-att>
                                 <input type="hidden" name="score__{{ cell.lesson.id }}__{{ row.enrollment.id }}"
                                        value="{% if cell.mark and cell.mark.score is not None %}{{ cell.mark.score|floatformat:'-2' }}{% endif %}" data-jd-sem-score>
-                                <div class="bootstrap-single-select jd2-semselect">
+                                <div class="bootstrap-single-select jd2-semselect"{% if cell.lock_at %} data-jd-lock-at="{{ cell.lock_at }}" data-jd-lock-next="{{ cell.lock_next }}"{% endif %}{% if cell.written_ts %} data-jd-w="{{ cell.written_ts }}"{% endif %}>
                                     <select class="bootstrap-single-select__native jd2-semnative" data-bootstrap-select data-jd-semselect
                                             data-lesson="{{ cell.lesson.id }}">
-                                        <option value="" {% if not cell.mark %}selected{% endif %}>—</option>
+                                        {% if not cell.mark or full_edit_active %}<option value="" {% if not cell.mark %}selected{% endif %}>—</option>{% endif %}
                                         <option value="qb" {% if cell.mark and cell.mark.status == 'absent' %}selected{% endif %}>q/b</option>
                                         <option value="ie" {% if cell.mark and cell.mark.status != 'absent' and cell.mark.score is None %}selected{% endif %}>i/e</option>
                                         {% for s in seminar_score_options %}
@@ -263,10 +263,10 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                                        value="{% if cell.mark %}{{ cell.mark.status }}|{% if cell.mark.score is not None %}{{ cell.mark.score|floatformat:'-2' }}{% endif %}{% endif %}" data-jd-orig>
                                 <input type="hidden" name="att__{{ cell.lesson.id }}__{{ row.enrollment.id }}"
                                        value="{% if cell.mark %}{{ cell.mark.status }}{% endif %}" data-jd-att data-jd-sem-att>
-                                <div class="bootstrap-single-select jd2-semselect">
+                                <div class="bootstrap-single-select jd2-semselect"{% if cell.lock_at %} data-jd-lock-at="{{ cell.lock_at }}" data-jd-lock-next="{{ cell.lock_next }}"{% endif %}{% if cell.written_ts %} data-jd-w="{{ cell.written_ts }}"{% endif %}>
                                     <select class="bootstrap-single-select__native jd2-semnative" data-bootstrap-select data-jd-semselect
                                             data-lesson="{{ cell.lesson.id }}">
-                                        <option value="" {% if not cell.mark %}selected{% endif %}>—</option>
+                                        {% if not cell.mark or full_edit_active %}<option value="" {% if not cell.mark %}selected{% endif %}>—</option>{% endif %}
                                         <option value="qb" {% if cell.mark and cell.mark.status == 'absent' %}selected{% endif %}>q/b</option>
                                         <option value="ie" {% if cell.mark and cell.mark.status != 'absent' %}selected{% endif %}>i/e</option>
                                     </select>
@@ -274,20 +274,22 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                                 {% endif %}
                                 {% else %}
                                 {% if cell.mark %}
-                                    {% comment %}Kilidli xana (sahib 2026-10-25): q/b/bal 15 dəq. keçib / köçürülüb, i/e — öz müddəti (sahib 2026-11-21, «presence»)
+                                    {% comment %}Sahib 2026-12-07: q/b yazılışdan 15 dəq., bal dərs sonuna kimi («score»), i/e 24 saat.
+                                    Kilidli xana (sahib 2026-10-25): q/b/bal 15 dəq. keçib / köçürülüb, i/e — öz müddəti (sahib 2026-11-21, «presence»)
                                     və ya dərsin yazma müddəti bitib (2026-10-26; müddət ərzində i/e select qalır) — kilid nişanı, klikdə
                                     «RİM-ə müraciət edib təqdimat yazın» dialoqu (journal_mark_lock.js). Mətn formadadır — xanada yox.{% endcomment %}
                                     {% if can_edit and cell.lock_reason %}{% with lk=cell.lock_reason %}
-                                    {% if cell.mark.status == 'absent' %}<span class="jd2-ro jd2-ro--qb jd2-ro--locked" data-jd-lock="{{ lk }}">q/b</span>
-                                    {% elif cell.mark.status == 'excused' %}<span class="jd2-ro jd2-ro--uq jd2-ro--locked" data-jd-lock="{{ lk }}">üq</span>
-                                    {% elif cell.mark.score is not None %}<span class="jd2-ro jd2-ro--ie jd2-ro--locked" data-jd-lock="{{ lk }}">{{ cell.mark.score|floatformat:'-2' }}</span>
-                                    {% else %}<span class="jd2-ro jd2-ro--ie jd2-ro--locked" data-jd-lock="{{ lk }}">i/e</span>{% endif %}
+                                    {% if cell.mark.status == 'absent' %}<span class="jd2-ro jd2-ro--qb jd2-ro--locked" data-jd-lock="{{ lk }}"{% if cell.written_ts %} data-jd-w="{{ cell.written_ts }}"{% endif %}>q/b</span>
+                                    {% elif cell.mark.status == 'excused' %}<span class="jd2-ro jd2-ro--uq jd2-ro--locked" data-jd-lock="{{ lk }}"{% if cell.written_ts %} data-jd-w="{{ cell.written_ts }}"{% endif %}>üq</span>
+                                    {% elif cell.mark.score is not None %}<span class="jd2-ro jd2-ro--ie jd2-ro--locked" data-jd-lock="{{ lk }}"{% if cell.written_ts %} data-jd-w="{{ cell.written_ts }}"{% endif %}>{{ cell.mark.score|floatformat:'-2' }}</span>
+                                    {% else %}<span class="jd2-ro jd2-ro--ie jd2-ro--locked" data-jd-lock="{{ lk }}"{% if cell.written_ts %} data-jd-w="{{ cell.written_ts }}"{% endif %}>i/e</span>{% endif %}
                                     {% endwith %}{% else %}
                                     {% if cell.mark.status == 'absent' %}<span class="jd2-ro jd2-ro--qb">q/b</span>
                                     {% elif cell.mark.status == 'excused' %}<span class="jd2-ro jd2-ro--uq">üq</span>
                                     {% elif cell.mark.score is not None %}<span class="jd2-ro jd2-ro--ie">{{ cell.mark.score|floatformat:'-2' }}</span>
                                     {% else %}<span class="jd2-ro jd2-ro--ie">i/e</span>{% endif %}
                                     {% endif %}
+                                {% elif can_edit and cell.lock_reason %}{# «—» dərsdən sonra 24 saat boş qalıb (sahib 2026-12-07) #}<span class="jd2-ro jd2-ro--empty jd2-ro--locked" data-jd-lock="{{ cell.lock_reason }}">—</span>
                                 {% else %}<span class="jd2-ro jd2-ro--empty">—</span>{% endif %}
                                 {% if cell.corrected %}<button type="button" class="corr-fixed-badge" data-corr-history="{{ cell.mark.id }}" title="{% trans 'Düzəliş olunub — tarixçəni gör' context 'registrar.correction' %}">✎</button>{% elif cell.legacy_excuse %}<button type="button" class="corr-fixed-badge corr-excuse-badge" data-corr-history="{{ cell.mark.id }}" title="{% trans 'Üzrlü qayıb sənədi var — bax' context 'registrar.legacy_excuse' %}">✎</button>{% endif %}
                                 {% endif %}
@@ -333,7 +335,7 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
     {# ── Alt legend zolağı (mockup) ───────────────────────────────────────── #}
     <div class="jd2-footbar">
         <span class="jd2-foot-legend"><b class="jd2-ie">i/e</b> {% trans "iştirak edib" context "registrar.journal" %} <b class="jd2-qb">q/b</b> {% trans "qayıb" context "registrar.journal" %}</span>
-        <span class="jd2-foot-note">{% if lesson_backdate_since %}{% blocktrans with date=lesson_backdate_since|date:"d.m.Y" w=mark_edit_window_label context "registrar.journal" %}Davamiyyət {{ date }} tarixindən bu günədək keçirilmiş dərslərə qeyd edilə bilər · yazılmış qeyd {{ w }} sonra kilidlənir — düzəliş üçün RİM-ə (sənədli düzəliş) müraciət edilir.{% endblocktrans %}{% elif late_entry_days %}{% blocktrans with d=late_entry_days w=mark_edit_window_label context "registrar.journal" %}Davamiyyət dərs günü və ondan sonra ən çox {{ d }} gün ərzində qeyd edilə bilər · yazılmış qeyd {{ w }} sonra kilidlənir — düzəliş üçün RİM-ə (sənədli düzəliş) müraciət edilir.{% endblocktrans %}{% else %}{% blocktrans with w=mark_edit_window_label context "registrar.journal" %}Davamiyyət yalnız dərs günü qeyd edilə bilər · yazılmış qeyd {{ w }} sonra kilidlənir — düzəliş üçün RİM-ə (sənədli düzəliş) müraciət edilir.{% endblocktrans %}{% endif %}{% if presence_edit_window_label %} · {% blocktrans with p=presence_edit_window_label context "registrar.journal" %}i/e qeydi {{ p }} sonra kilidlənir.{% endblocktrans %}{% endif %}{% if activation_write_label %} · {% blocktrans with a=activation_write_label context "registrar.journal" %}aktivləşdirilmiş dərsə qeydlər aktivləşdirmədən sonra {{ a }} ərzində yazılır.{% endblocktrans %}{% endif %}</span>
+        <span class="jd2-foot-note">{% if lesson_backdate_since %}{% blocktrans with date=lesson_backdate_since|date:"d.m.Y" w=mark_edit_window_label context "registrar.journal" %}Davamiyyət {{ date }} tarixindən bu günədək keçirilmiş dərslərə qeyd edilə bilər · yazılmış qeyd {{ w }} sonra kilidlənir — düzəliş üçün RİM-ə (sənədli düzəliş) müraciət edilir.{% endblocktrans %}{% elif late_entry_days %}{% blocktrans with d=late_entry_days w=mark_edit_window_label context "registrar.journal" %}Davamiyyət dərs günü və ondan sonra ən çox {{ d }} gün ərzində qeyd edilə bilər · yazılmış qeyd {{ w }} sonra kilidlənir — düzəliş üçün RİM-ə (sənədli düzəliş) müraciət edilir.{% endblocktrans %}{% else %}{% blocktrans with w=mark_edit_window_label context "registrar.journal" %}Davamiyyət yalnız dərs günü qeyd edilə bilər · yazılmış qeyd {{ w }} sonra kilidlənir — düzəliş üçün RİM-ə (sənədli düzəliş) müraciət edilir.{% endblocktrans %}{% endif %}{% if presence_edit_window_label %} · {% blocktrans with p=presence_edit_window_label context "registrar.journal" %}i/e qeydi {{ p }} sonra kilidlənir.{% endblocktrans %}{% endif %} · {% blocktrans with e=empty_edit_window_label context "registrar.journal" %}bal dərs bitənədək dəyişdirilə bilər; boş xanaya dərsdən sonra {{ e }} ərzində yazılır.{% endblocktrans %}{% if activation_write_label %} · {% blocktrans with a=activation_write_label context "registrar.journal" %}aktivləşdirilmiş dərsə qeydlər aktivləşdirmədən sonra {{ a }} ərzində yazılır.{% endblocktrans %}{% endif %}</span>
         <span class="jd2-foot-chips">
             <span class="jd2-limitchip jd2-limitchip--warn">■ {% trans "Limitə yaxın" context "registrar.journal" %}</span>
             <span class="jd2-limitchip jd2-limitchip--barred">■ {% trans "Limit keçib — kəsilir" context "registrar.journal" %}</span>

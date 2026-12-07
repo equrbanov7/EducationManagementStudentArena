@@ -101,21 +101,22 @@ class LockReasonTest(TestCase):
             journal_edit_windows.LOCK_PRESENCE,
         )
 
-    def test_qb_and_score_keep_15_minute_lock(self):
-        for status, score in ((AttendanceStatus.ABSENT, None), (AttendanceStatus.PRESENT, Decimal("7"))):
-            self.assertEqual(journal_edit_windows.mark_lock_reason(self._mark(14, status=status, score=score)), "")
+    def test_qb_keeps_15_minute_lock(self):
+        # Sahib 2026-12-07: bal artıq dərs sonuna kimi — bax test_journal_cell_locks_2026_12_07.
+        for status in (AttendanceStatus.ABSENT, AttendanceStatus.EXCUSED):
+            self.assertEqual(journal_edit_windows.mark_lock_reason(self._mark(14, status=status)), "")
             self.assertEqual(
-                journal_edit_windows.mark_lock_reason(self._mark(16, status=status, score=score)),
-                journal_edit_windows.LOCK_TIME,
+                journal_edit_windows.mark_lock_reason(self._mark(16, status=status)), journal_edit_windows.LOCK_TIME
             )
         self.assertEqual(
             journal_edit_windows.mark_lock_reason(self._mark(16, entered_by=None, status=AttendanceStatus.ABSENT)),
             journal_edit_windows.LOCK_LEGACY,
         )
 
-    def test_write_period_still_applies_inside_window(self):
+    def test_ie_window_ignores_write_period(self):
+        # Sahib 2026-12-07: «i/e də 24 saat sonra dəyişə bilməz» — 24 saat ərzində yazma müddətindən asılı deyil.
         mark = self._mark(60)
-        self.assertEqual(journal_edit_windows.mark_lock_reason(mark, entry_open=False), journal_edit_windows.LOCK_ENTRY)
+        self.assertEqual(journal_edit_windows.mark_lock_reason(mark, entry_open=False), "")
 
     @override_settings(JOURNAL_PRESENCE_LOCK_ENABLED=False)
     def test_toggle_off_restores_old_rule(self):
@@ -156,7 +157,7 @@ class ServiceTest(_Base):
             _age(mark, 16)
             result = self._save("present")
             self.assertEqual((result["written"], result["locked"]), (0, 1))
-            self.assertIn("q/b və ya bal 15 dəqiqədən çox əvvəl yazılıb", result["locked_reason"])
+            self.assertIn("q/b yazıldıqdan 15 dəqiqə sonra dəyişdirilmir", result["locked_reason"])
 
     def test_ie_frozen_after_window(self):
         with bypass_rls():
@@ -165,7 +166,7 @@ class ServiceTest(_Base):
             for status, score in (("absent", None), ("present", "8")):
                 result = self._save(status, score)
                 self.assertEqual((result["written"], result["locked"]), (0, 1))
-                self.assertIn("i/e qeydi yazılandan 24 saat keçib", result["locked_reason"])
+                self.assertIn("i/e yazıldıqdan 24 saat sonra dəyişdirilmir", result["locked_reason"])
             mark = self._mark()
             self.assertEqual((mark.status, mark.score), (AttendanceStatus.PRESENT, None))
             # Grid-in geri göndərdiyi eyni dəyər kilid sayılmır.
@@ -195,16 +196,19 @@ class ServiceTest(_Base):
             mark = self._mark()
             self.assertEqual((mark.status, mark.entered_by_id), (AttendanceStatus.ABSENT, self.teacher.pk))
 
-    def test_qb_and_score_15_minute_lock_unchanged(self):
+    def test_qb_15_minute_lock_unchanged_score_until_lesson_end(self):
         with bypass_rls():
             self._save("absent")
             _age(self._mark(), 14)
             self.assertEqual(self._save("present", "6")["written"], 1)
+            _age(self._mark(), 16)  # bal — bu günün saatsız dərsi gün sonunadək bitmir (sahib 2026-12-07)
+            self.assertEqual(self._save("present", "9")["written"], 1)
+            self.assertEqual(self._save("absent")["written"], 1)
             _age(self._mark(), 16)
-            for status, score in (("present", ""), ("absent", None), ("present", "9")):
+            for status, score in (("present", ""), ("present", "9")):
                 result = self._save(status, score)
                 self.assertEqual((result["written"], result["locked"]), (0, 1))
-            self.assertEqual(self._mark().score, Decimal("6"))
+            self.assertEqual(self._mark().status, AttendanceStatus.ABSENT)
 
     def test_empty_cell_in_earlier_lesson_still_writable(self):
         with bypass_rls():
