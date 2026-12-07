@@ -41,6 +41,12 @@
   function esc(s){ var d=document.createElement("div"); d.textContent=(s==null?"":s); return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function detailUrl(id){ return U.detail ? U.detail.replace(/\/0\/?$/, "/"+id+"/") : "#"; }
   function reviewUrl(id){ return U.review ? U.review.replace(/\/0\/?$/, "/"+id+"/") : "#"; }
+  // Kağız (yazılı / praktiki) apellyasiyası: «Detal» → «İmtahan balının daxil edilməsi» (açılış + mərhələ).
+  function viewLink(r){
+    if(r.detail_url){ return '<a class="aps-view" href="'+esc(r.detail_url)+'"><i class="fas fa-eye"></i> '+T.view+'</a>'; }
+    if(!r.appeal_id){ return "—"; }
+    return '<a class="aps-view" href="'+reviewUrl(r.appeal_id)+'" data-appeal-review-url="'+reviewUrl(r.appeal_id)+'" data-no-route-loading><i class="fas fa-eye"></i> '+T.view+'</a>';
+  }
 
   var subjectMS = SS.create(root.querySelector(".js-aps-subject"), { url:U.subject, multi:true, onChange:reload });
   var groupMS   = SS.create(root.querySelector(".js-aps-group"),   { url:U.group,   multi:true, onChange:reload });
@@ -88,7 +94,7 @@
       return '<tr><td><b>'+esc(r.student)+'</b><br><span class="aps-uname">@'+esc(r.username)+'</span></td>'+
         clip(r.group)+clip(r.teacher)+clip(r.exam)+clip(r.subject)+
         '<td>'+esc(r.type||"—")+'</td><td>'+esc(r.items)+'</td><td>'+badge+'</td>'+clip(r.decided_by_teacher)+'<td>'+esc(r.date)+'</td>'+
-        '<td><a class="aps-view" href="'+reviewUrl(r.appeal_id)+'" data-appeal-review-url="'+reviewUrl(r.appeal_id)+'" data-no-route-loading><i class="fas fa-eye"></i> '+T.view+'</a></td></tr>';
+        '<td>'+viewLink(r)+'</td></tr>';
     }).join("");
     // Saytın vahid pager-i (EMSPager, static/js/ems_pager.js) — dinləyici konteynerə bir dəfə bağlanır.
     var pg=data.pagination;

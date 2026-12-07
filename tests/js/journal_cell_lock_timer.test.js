@@ -1,0 +1,230 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Sahib 2026-12-07: «müəllim dəyişibsə itir — bal, i/e, q/b; bir dəqiqə sonra xana yenidən q/b olmuşdu, olmasın».
+   journal_cell_lock_timer.js + journal_grid_autosave.js + journal_grid.js ƏSL DOM-da (jsdom):
+   * server yazmadığı xana (`locked_cells`, 200 və 409) bazadakı dəyərə QAYIDIR, `orig__` saxlanmamış dəyərə
+     yenilənmir, kilid nişanı + mətn çıxır;
+   * vaxtı keçən yazıla bilən xana (`data-jd-lock-at`) taymerlə kilidlənir, saxlanmamış dəyər geri qaytarılır;
+   * canlı mətn: «… 07.12.2026 10:14-də yazmısınız, 17 dəqiqə keçib …»;
+   * `pageshow` (bfcache) → təzə səhifə.
+   ═══════════════════════════════════════════════════════════════════════════ */
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+const { JSDOM } = require("jsdom");
+
+const ROOT = path.resolve(__dirname, "..", "..");
+const JS = (name) => fs.readFileSync(path.join(ROOT, "apps/registrar/static/registrar/js", name), "utf8");
+const GRID = JS("journal_grid.js");
+const AUTOSAVE = JS("journal_grid_autosave.js");
+const TIMER = JS("journal_cell_lock_timer.js");
+
+// 07.12.2026 10:14 Bakı (UTC+4) = 06:14 UTC.
+const WRITTEN = Date.UTC(2026, 11, 7, 6, 14) / 1000;
+const TPL_TIME =
+    "Bu xana kilidlənib: q/b yazıldıqdan 15 dəqiqə sonra dəyişdirilmir. Siz bunu {when}-{when_sfx} yazmısınız, " +
+    "{elapsed} keçib. Düzəliş üçün RİM-ə müraciət edin.";
+
+function cell(enrollment, att, { lockAt = "", written = "" } = {}) {
+    const value = att === "absent" ? "qb" : att === "present" ? "ie" : "";
+    const opt = (v, label) => '<option value="' + v + '"' + (v === value ? " selected" : "") + ">" + label + "</option>";
+    return (
+        "<td>" +
+        '<input type="hidden" name="orig__L1__' + enrollment + '" value="' + (att ? att + "|" : "") + '" data-jd-orig>' +
+        '<input type="hidden" name="att__L1__' + enrollment + '" value="' + att + '" data-jd-att data-jd-sem-att>' +
+        '<div class="jd2-semselect"' +
+        (lockAt ? ' data-jd-lock-at="' + lockAt + '" data-jd-lock-next="time"' : "") +
+        (written ? ' data-jd-w="' + written + '"' : "") +
+        '><select data-jd-semselect data-lesson="L1">' +
+        (att ? "" : opt("", "—")) + opt("qb", "q/b") + opt("ie", "i/e") +
+        "</select></div></td>"
+    );
+}
+
+function page({ cells, now = WRITTEN + 17 * 60 } = {}) {
+    const html =
+        '<div class="jd-page" data-offering-id="o1">' +
+        '<form method="post" data-jd-draft="grid" data-jd-autosave data-jd-autosave-url="/jurnal/o1/" ' +
+        'data-jd-lock-url="/muraciet/" data-jd-lock-msg-time="sabit" data-jd-lock-tpl-time="' + TPL_TIME + '" ' +
+        'data-jd-now="' + now + '" data-jd-tz="Asia/Baku">' +
+        '<input type="hidden" name="csrfmiddlewaretoken" value="tok">' +
+        '<input type="hidden" name="action" value="save_marks">' +
+        '<table><thead><tr><th>ad</th><th data-jd-end="' + (WRITTEN + 3600) + '">07.12</th></tr></thead><tbody>' +
+        cells.map((c) => "<tr><td>s</td>" + c + "</tr>").join("") +
+        "</tbody></table>" +
+        '<span data-jd-autosave-status data-msg-saving="saving" data-msg-saved="saved" data-msg-partial="partial {n}" ' +
+        'data-msg-conflict="conflict {n}" data-msg-retrying="retrying" data-msg-failed="failed"></span>' +
+        '<button type="button" data-jd-autosave-retry hidden>retry</button></form></div>';
+    const dom = new JSDOM("<!doctype html><html><body>" + html + "</body></html>", {
+        runScripts: "outside-only",
+        url: "http://localhost/jurnal/o1/",
+    });
+    const { window } = dom;
+    let clock = 0;
+    const timers = new Map();
+    let seq = 0;
+    window.setTimeout = (fn, ms) => {
+        seq += 1;
+        timers.set(seq, { fn, at: clock + (ms || 0) });
+        return seq;
+    };
+    window.clearTimeout = (id) => timers.delete(id);
+    window.setInterval = () => 0;
+    const tick = (ms) => {
+        clock += ms;
+        for (;;) {
+            const due = [...timers.entries()].filter(([, t]) => t.at <= clock).sort((a, b) => a[1].at - b[1].at)[0];
+            if (!due) break;
+            timers.delete(due[0]);
+            due[1].fn();
+        }
+    };
+    const calls = [];
+    window.EMSCore = {
+        fetchJSON: (url, options) => new Promise((resolve, reject) => calls.push({ url, body: options.body, resolve, reject })),
+    };
+    const toasts = [];
+    window.EMSToast = { show: (msg) => toasts.push(msg) };
+    window.EMSDelegate = {
+        on: (type, selector, fn) =>
+            window.document.addEventListener(type, (event) => {
+                const match = event.target && event.target.closest && event.target.closest(selector);
+                if (match) fn(event, match);
+            }),
+    };
+    window.EMSReady = (fn) => fn();
+    window.EMSReady.once = (key, fn) => fn();
+    window.gettext = (s) => s;
+    window.eval(GRID);
+    window.eval(AUTOSAVE);
+    window.eval(TIMER);
+    const selects = [...window.document.querySelectorAll("[data-jd-semselect]")];
+    const choose = (i, value) => {
+        selects[i].value = value;
+        selects[i].dispatchEvent(new window.Event("change", { bubbles: true }));
+    };
+    const settle = () => new Promise((resolve) => setImmediate(resolve));
+    const orig = (i) => window.document.querySelectorAll("input[data-jd-orig]")[i].value;
+    const statusText = () => window.document.querySelector("[data-jd-autosave-status]").textContent;
+    return { window, tick, calls, toasts, selects, choose, settle, orig, statusText };
+}
+
+const REFUSED = {
+    key: "L1__E1",
+    code: "time",
+    value: "absent|",
+    written_at: "2026-12-07T10:14:00+04:00",
+    lock_at: "2026-12-07T10:29:00+04:00",
+    message: "Bu xana kilidlənib: q/b … Düzəliş üçün RİM-ə müraciət edin.",
+};
+
+test("200 with locked_cells: refused cell returns to the server value, orig untouched, lock shown", async () => {
+    const p = page({ cells: [cell("E1", "absent"), cell("E2", "")] });
+    p.choose(0, "ie");
+    p.choose(1, "qb");
+    p.tick(900);
+    assert.equal(p.calls.length, 1);
+    p.calls[0].resolve({ ok: true, sent: 2, written: 1, rejected: 0, skipped: 1, conflict: 0, locked: 1, locked_cells: [REFUSED] });
+    await p.settle();
+    assert.equal(p.selects[0].value, "qb", "screen shows what the server kept");
+    assert.equal(p.orig(0), "absent|", "orig is NOT replaced by the unsaved value");
+    assert.equal(p.orig(1), "absent|", "saved cell refreshes orig");
+    const lock = p.window.document.querySelector('[data-jd-lock="time"]');
+    assert.ok(lock, "locked marker replaces the select");
+    assert.equal(lock.textContent, "q/b");
+    assert.equal(p.toasts[0], REFUSED.message);
+    assert.equal(p.statusText(), REFUSED.message);
+    p.tick(900);
+    assert.equal(p.calls.length, 1, "refused cell is not re-sent");
+});
+
+test("409 mark_locked with locked_cells reverts the same way", async () => {
+    const p = page({ cells: [cell("E1", "absent")] });
+    p.choose(0, "ie");
+    p.tick(900);
+    const err = new Error("409");
+    err.status = 409;
+    err.payload = { ok: false, code: "mark_locked", message: REFUSED.message, locked_cells: [REFUSED] };
+    p.calls[0].reject(err);
+    await p.settle();
+    assert.equal(p.selects[0].value, "qb");
+    assert.equal(p.orig(0), "absent|");
+    assert.ok(p.window.document.querySelector('[data-jd-lock="time"]'));
+});
+
+test("«—» refusal (code clear) only reverts the value", async () => {
+    const p = page({ cells: [cell("E1", "")] });
+    p.choose(0, "ie");
+    p.tick(900);
+    p.calls[0].resolve({ ok: true, sent: 1, written: 0, rejected: 0, skipped: 1, conflict: 0, locked: 1,
+        locked_cells: [{ key: "L1__E1", code: "clear", value: "present|", message: "silmək olmaz" }] });
+    await p.settle();
+    assert.equal(p.selects[0].value, "ie");
+    assert.equal(p.window.document.querySelector("[data-jd-lock]"), null);
+});
+
+test("timer locks an expired writable cell and drops an unsaved value", () => {
+    const p = page({ cells: [cell("E1", "absent", { written: WRITTEN })], now: WRITTEN + 20 * 60 });
+    p.selects[0].value = "ie"; // saxlanmamış (avtomatik yazı dayanıb)
+    const wrapper = p.window.document.querySelector(".jd2-semselect");
+    wrapper.setAttribute("data-jd-lock-at", "2026-12-07T10:29:00+04:00"); // son an indicə keçib
+    wrapper.setAttribute("data-jd-lock-next", "time");
+    p.window.EMSJournalCellLock.tick();
+    assert.equal(wrapper.hidden, true);
+    assert.equal(p.selects[0].value, "qb");
+    const lock = p.window.document.querySelector('[data-jd-lock="time"]');
+    assert.equal(lock.getAttribute("data-jd-w"), String(WRITTEN));
+});
+
+test("timer leaves a cell alone before its deadline", () => {
+    const p = page({ cells: [cell("E1", "absent", { lockAt: "2026-12-07T10:29:00+04:00", written: WRITTEN })], now: WRITTEN + 60 });
+    p.window.EMSJournalCellLock.tick();
+    assert.equal(p.window.document.querySelector(".jd2-semselect").hidden, false);
+});
+
+test("live text: written time with Azerbaijani suffix and elapsed minutes", () => {
+    const p = page({ cells: [cell("E1", "absent", { lockAt: "2026-12-07T10:29:00+04:00", written: WRITTEN })] });
+    p.window.EMSJournalCellLock.tick();
+    const lock = p.window.document.querySelector('[data-jd-lock="time"]');
+    assert.equal(
+        p.window.EMSJournalCellLock.text(lock),
+        "Bu xana kilidlənib: q/b yazıldıqdan 15 dəqiqə sonra dəyişdirilmir. Siz bunu 07.12.2026 10:14-də yazmısınız, " +
+            "17 dəqiqə keçib. Düzəliş üçün RİM-ə müraciət edin."
+    );
+    assert.equal(p.window.EMSJournalCellLock.elapsed(26 * 3600 * 1000), "26 saat");
+    assert.equal(p.window.EMSJournalCellLock.elapsed(50 * 3600 * 1000), "2 gün");
+});
+
+test("bfcache pageshow reloads the journal", () => {
+    const p = page({ cells: [cell("E1", "")] });
+    let reloaded = 0;
+    p.window.EMSJournalAutosave.reload = () => {
+        reloaded += 1;
+    };
+    const event = new p.window.Event("pageshow");
+    Object.defineProperty(event, "persisted", { value: true });
+    p.window.dispatchEvent(event);
+    assert.equal(reloaded, 1);
+});
+
+test("backdated lesson: live text uses the time the lesson was added (sahib 2026-12-08)", () => {
+    const p = page({ cells: [cell("E1", "present")], now: WRITTEN + 130 * 60 });
+    const f = p.window.document.querySelector("form");
+    f.setAttribute(
+        "data-jd-lock-tpl-backdated",
+        "Bu xana kilidlənib: keçmiş tarixə əlavə olunmuş dərsdə i/e və «—» 2 saat sonra kilidlənir. Siz bu dərsi " +
+            "{when}-{when_sfx} əlavə etmisiniz, {elapsed} keçib. Düzəliş üçün RİM-ə müraciət edin."
+    );
+    p.window.document.querySelectorAll("th")[1].setAttribute("data-jd-open", String(WRITTEN));
+    const wrapper = p.window.document.querySelector(".jd2-semselect");
+    p.window.EMSJournalCellLock.lock(wrapper, "backdated");
+    const lock = p.window.document.querySelector('[data-jd-lock="backdated"]');
+    assert.ok(lock);
+    assert.equal(
+        p.window.EMSJournalCellLock.text(lock),
+        "Bu xana kilidlənib: keçmiş tarixə əlavə olunmuş dərsdə i/e və «—» 2 saat sonra kilidlənir. Siz bu dərsi " +
+            "07.12.2026 10:14-də əlavə etmisiniz, 2 saat keçib. Düzəliş üçün RİM-ə müraciət edin."
+    );
+});

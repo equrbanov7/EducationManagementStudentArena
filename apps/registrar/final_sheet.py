@@ -6,7 +6,9 @@ ortası · (sərbəst iş) · İmtahana qədər bal · Qeyd. Auditoriya saatı Y
 -dən gəlir — ekrandakı tabla eyni mənbə, burada heç nə yenidən hesablanmır.
 
 Giriş jurnal səhifəsi ilə eynidir (``journal_access.can_open_journal``): müəllim, RİM, dekanlıq (dekan, dekan müavini,
-dekanlıq laborantı, tyutor, proqram koordinatoru — ``journal.roster`` əhatəsində) və ``journal.view`` müşahidəçisi.
+dekanlıq laborantı, tyutor, proqram koordinatoru — ``journal.roster`` əhatəsində) və ``journal.view`` müşahidəçisi;
+üstəlik İMTAHAN MƏRKƏZİ (rəhbər/işçi, aktiv təşkilat = jurnalın təşkilatı) — jurnalı açmadan, «Yekun imtahan
+nəticələri» cədvəlindən yükləyir (sahib 2026-12-07, ``can_download``).
 """
 
 from __future__ import annotations
@@ -28,6 +30,25 @@ _WARN_FILL = "FEF3C7"
 _BARRED_FILL = "FEE2E2"
 _BARRED_FONT = "B91C1C"
 _ZEBRA_FILL = "F1F5F9"
+
+
+def can_download(request, offering) -> bool:
+    """Jurnalı aça bilən hər kəs + imtahan mərkəzi üzvü (öz aktiv təşkilatında; superadmin bayrağı sayılmır).
+
+    ``exams.access_policy.is_exam_center_member`` ilə eyni yoxlama — registrar ``apps.exams``-ı import etmir
+    (module_deps)."""
+    from apps.registrar import journal_access
+
+    if journal_access.can_open_journal(request, offering):
+        return True
+    user = request.user
+    active = getattr(user, "active_organization", None)
+    return bool(
+        getattr(user, "is_authenticated", False)
+        and getattr(user, "is_exam_center", False)
+        and active is not None
+        and active.pk == offering.organization_id
+    )
 
 
 def annotate_limits(result: dict, offering) -> dict:
@@ -200,4 +221,4 @@ def build_workbook(*, offering, breakdown: dict) -> bytes:
     return buffer.getvalue()
 
 
-__all__ = ["activity_label", "annotate_limits", "build_workbook", "note_text", "qb_text"]
+__all__ = ["activity_label", "annotate_limits", "build_workbook", "can_download", "note_text", "qb_text"]

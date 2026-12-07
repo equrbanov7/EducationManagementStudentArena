@@ -129717,3 +129717,146 @@ msgstr "Итоговая ведомость баллов"
 msgctxt "registrar.final_sheet"
 msgid "Yığcam yekun vərəqi Excel (xlsx) olaraq yüklə"
 msgstr "Скачать краткую итоговую ведомость в Excel (xlsx)"
+
+msgctxt "applications.content"
+msgid "Müraciəti bağla"
+msgstr "Закрыть обращение"
+
+msgctxt "applications.content"
+msgid "Müraciət niyə bağlanır? Səbəb yazışmada müəllif və vaxtla görünəcək."
+msgstr ""
+"Почему обращение закрывается? Причина появится в переписке с автором и "
+"временем."
+
+msgctxt "applications.transition"
+msgid "Bu müraciəti bağlaya bilməzsiniz."
+msgstr "Вы не можете закрыть это обращение."
+
+#, python-format
+msgctxt "applications.transition"
+msgid "Mətn ən çoxu %(n)s simvol ola bilər."
+msgstr "Текст может содержать не более %(n)s символов."
+msgctxt "registrar.journal_timing"
+msgid "Bu bal yalnız dərs bitənədək dəyişdirilə bilər — dərs artıq bitib. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın."
+msgstr "Этот балл можно изменить только до конца занятия — занятие уже закончилось. Для изменения обратитесь в РИМ с письменным представлением."
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana dərsdən sonra %(w)s ərzində boş qalıb — artıq yazıla bilməz. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın."
+msgstr "Эта ячейка оставалась пустой %(w)s после занятия — заполнить её больше нельзя. Для изменения обратитесь в РИМ с письменным представлением."
+
+#, python-format
+msgctxt "registrar.journal"
+msgid "bal dərs bitənədək dəyişdirilə bilər; boş xanaya dərsdən sonra %(e)s ərzində yazılır."
+msgstr "балл можно изменить до конца занятия; пустую ячейку можно заполнить в течение %(e)s после занятия."
+
+msgctxt "registrar.journal_timing"
+msgid "bal dərs bitdikdən sonra dəyişdirilmir"
+msgstr "балл нельзя изменить после окончания занятия"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "boş xanaya dərsdən %(w)s sonra yazılmır"
+msgstr "пустую ячейку нельзя заполнить спустя %(w)s после занятия"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "i/e yazıldıqdan %(w)s sonra dəyişdirilmir"
+msgstr "отметку «присутствовал» нельзя изменить спустя %(w)s после внесения"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "q/b yazıldıqdan %(w)s sonra dəyişdirilmir"
+msgstr "отметку «н/б» нельзя изменить спустя %(w)s после внесения"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana kilidlənib: %(reason)s. Siz bunu %(when)s yazmısınız, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Ячейка заблокирована: %(reason)s. Вы внесли это %(when)s, прошло %(elapsed)s. Для исправления обратитесь в РИМ."
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana kilidlənib: %(reason)s. Dərs %(end)s bitib, balı %(when)s yazmısınız. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Ячейка заблокирована: %(reason)s. Занятие закончилось %(end)s, балл внесён %(when)s. Для исправления обратитесь в РИМ."
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana kilidlənib: %(reason)s. Dərs %(when)s bitib, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Ячейка заблокирована: %(reason)s. Занятие закончилось %(when)s, прошло %(elapsed)s. Для исправления обратитесь в РИМ."
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana kilidlənib: %(reason)s. Dərs %(when)s açılıb, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Ячейка заблокирована: %(reason)s. Занятие открыто %(when)s, прошло %(elapsed)s. Для исправления обратитесь в РИМ."
+
+msgid "Xana kilidlənib — dəyişiklik yazılmadı. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Ячейка заблокирована — изменение не сохранено. Для исправления обратитесь в РИМ."
+
+msgid "Yazılmış qeydi «—» ilə silmək olmaz — xananı q/b, i/e və ya bala dəyişin. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Внесённую запись нельзя удалить через «—» — измените ячейку на «н/б», «присутствовал» или балл. Для исправления обратитесь в РИМ."
+
+#, python-format
+msgctxt "registrar.journal_lock"
+msgid "%(n)s dəqiqə"
+msgid_plural "%(n)s dəqiqə"
+msgstr[0] "%(n)s минута"
+msgstr[1] "%(n)s минуты"
+msgstr[2] "%(n)s минут"
+msgstr[3] "%(n)s минуты"
+
+#, python-format
+msgctxt "registrar.journal_lock"
+msgid "%(n)s saat"
+msgid_plural "%(n)s saat"
+msgstr[0] "%(n)s час"
+msgstr[1] "%(n)s часа"
+msgstr[2] "%(n)s часов"
+msgstr[3] "%(n)s часа"
+
+#, python-format
+msgctxt "registrar.journal_lock"
+msgid "%(n)s gün"
+msgid_plural "%(n)s gün"
+msgstr[0] "%(n)s день"
+msgstr[1] "%(n)s дня"
+msgstr[2] "%(n)s дней"
+msgstr[3] "%(n)s дня"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "keçmiş tarixə əlavə olunmuş dərsdə i/e və «—» %(w)s sonra kilidlənir"
+msgstr "в занятии, добавленном задним числом, «присутствовал» и «—» блокируются через %(w)s"
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu xana kilidlənib: %(reason)s. Siz bu dərsi %(when)s əlavə etmisiniz, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Ячейка заблокирована: %(reason)s. Вы добавили это занятие %(when)s, прошло %(elapsed)s. Для исправления обратитесь в РИМ."
+
+#, python-format
+msgctxt "registrar.journal_timing"
+msgid "Bu dərs keçmiş tarixə əlavə olunub — i/e və boş xanalar dərs əlavə olunandan %(w)s ərzində yazılır və dəyişir, sonra kilidlənir. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Занятие добавлено задним числом — «присутствовал» и пустые ячейки можно вносить и менять в течение %(w)s после добавления занятия, затем они блокируются. Для исправления обратитесь в РИМ."
+
+msgctxt "core.runtime_settings"
+msgid "Jurnal: keçmiş tarixə dərs əlavə etmə"
+msgstr "Журнал: добавление занятий задним числом"
+
+msgctxt "core.runtime_settings"
+msgid "Müəllim neçə gün əvvələ dərs əlavə edə bilər"
+msgstr "На сколько дней назад преподаватель может добавить занятие"
+
+msgctxt "core.runtime_settings"
+msgid "Adi qayda (defolt 7 gün): müəllim bu gündən ən çox N gün əvvəlki tarixə dərs əlavə edə və həmin dərsin boş xanalarına q/b, i/e, bal yaza bilər; daha köhnə tarixə olmaz. Gələcək tarixə dərs açılmır. 0 — yalnız dərsin öz günü. Aşağıdakı «başlanğıc tarixi» yandırılıbsa və bu həddən köhnədirsə, alt hədd o tarix olur. RİM rəhbərinin rəsmi düzəliş yolu bu həddə tabe deyil."
+msgstr "Обычное правило (по умолчанию 7 дней): преподаватель может добавить занятие не более чем на N дней назад и заполнить пустые ячейки этого занятия («н/б», «присутствовал», балл); более ранние даты недоступны. Занятия на будущие даты не открываются. 0 — только в день занятия. Если ниже включена «начальная дата» и она раньше этого предела, нижней границей становится она. Официальное исправление руководителем РИМ этому пределу не подчиняется."
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda müəllim aşağıdakı başlanğıc tarixindən bu günədək istənilən tarixə dərs əlavə edə və həmin dərslərin boş xanalarına q/b, i/e və bal yaza bilər — yuxarıdakı «N gün» həddindən köhnə olsa da (hansı daha köhnədirsə, o işləyir). Gələcək tarixə dərs açılmır; semestr sərhədi və bağlı jurnal qaydası dəyişmir. Söndürüləndə yalnız yuxarıdakı «N gün» qaydası qalır."
+msgstr "Если включено, преподаватель может добавить занятие на любую дату от начальной даты ниже до сегодняшнего дня и заполнить пустые ячейки этих занятий («н/б», «присутствовал», балл) — даже если это раньше предела «N дней» выше (действует более ранняя граница). Занятия на будущие даты не открываются; граница семестра и правило закрытого журнала не меняются. Если выключено, действует только правило «N дней»."
+
+msgctxt "core.runtime_settings"
+msgid "Keçmiş tarixə əlavə olunmuş dərsdə i/e və boş xananın düzəliş müddəti"
+msgstr "Срок изменения «присутствовал» и пустых ячеек в занятии, добавленном задним числом"
+
+msgctxt "core.runtime_settings"
+msgid "Yuxarıdakı qaydalarla müəllim keçmiş tarixə (dərs günündən sonra) dərs əlavə edibsə, həmin dərsdə i/e-ni dəyişə və boş xanalara yaza bilər — dərsi əlavə etdiyi andan bu qədər dəqiqə ərzində (adi dərsdəki 24 saatın yerinə); sonra i/e və boş xanalar da kilidlənir, düzəliş yalnız RİM vasitəsilə. q/b və balın öz müddəti dəyişmir (yazıldıqdan 15 dəqiqə). Defolt 120 dəqiqə = 2 saat. 0 — bu qayda işləmir, adi 24 saat qalır."
+msgstr "Если по правилам выше преподаватель добавил занятие задним числом (после дня занятия), он может менять «присутствовал» и заполнять пустые ячейки этого занятия в течение указанного числа минут после добавления (вместо 24 часов обычного занятия); затем они тоже блокируются, исправление — только через РИМ. Собственный срок «н/б» и балла не меняется (15 минут после внесения). По умолчанию 120 минут = 2 часа. 0 — правило не действует, остаются обычные 24 часа."

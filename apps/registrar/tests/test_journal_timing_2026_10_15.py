@@ -297,15 +297,16 @@ class TimingSettingsFormTest(TestCase):
         for key in (
             "journal.lesson_edit_minutes",
             "journal.mark_edit_minutes",
-            "journal.late_entry_days",
             "journal.activation_write_minutes",
         ):
             self.assertIn(key, keys)
+        # 2026-12-08: «neçə gün əvvələ» açarı «Jurnal: keçmiş tarixə dərs əlavə etmə» qrupundadır.
+        backdate = {field["key"]: field for field in groups["journal_backdate"]["fields"]}
+        self.assertEqual(backdate["journal.late_entry_days"]["unit"], "gün")
         self.assertNotIn("journal.mark_edit_hours", keys)
         self.assertNotIn("journal.lesson_edit_hours", keys)
         units = {field["key"]: field["unit"] for field in groups["journal"]["fields"]}
         self.assertEqual(units["journal.mark_edit_minutes"], "dəqiqə")
-        self.assertEqual(units["journal.late_entry_days"], "gün")
 
     def test_save_validates_and_drops_legacy_row(self):
         RuntimeSetting.objects.create(key="journal.mark_edit_hours", value=4)
@@ -313,7 +314,7 @@ class TimingSettingsFormTest(TestCase):
         for key, bad in (
             ("journal.mark_edit_minutes", "0"),
             ("journal.mark_edit_minutes", "5000"),
-            ("journal.late_entry_days", "31"),
+            ("journal.late_entry_days", "121"),  # 2026-12-08: hədd 30 → 120 gün
             ("journal.activation_write_minutes", "abc"),
         ):
             with self.assertRaises(runtime_settings_admin.RuntimeSettingsError) as ctx:
@@ -337,7 +338,7 @@ class TimingSettingsFormTest(TestCase):
         session["active_organization"] = self.org.slug
         session.save()
         url = reverse("accounts:system_settings_save")
-        bad = client.post(url, {"journal.late_entry_days": "99"})
+        bad = client.post(url, {"journal.late_entry_days": "121"})
         self.assertEqual(bad.status_code, 400)
         self.assertIn("journal.late_entry_days", bad.json()["errors"])
         good = client.post(url, {"journal.activation_write_minutes": "90"})

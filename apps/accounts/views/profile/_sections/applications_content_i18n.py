@@ -11,6 +11,10 @@ def content_i18n():
         "editApplication": pgettext("applications.content", "Müraciəti redaktə et"),
         "deleteApplication": pgettext("applications.content", "Müraciəti sil"),
         "restoreApplication": pgettext("applications.content", "Müraciəti bərpa et"),
+        "closeApplication": pgettext("applications.content", "Müraciəti bağla"),
+        "closeReasonLabel": pgettext(
+            "applications.content", "Müraciət niyə bağlanır? Səbəb yazışmada müəllif və vaxtla görünəcək."
+        ),
         "editReply": pgettext("applications.content", "Cavabı redaktə et"),
         "deleteReply": pgettext("applications.content", "Cavabı sil"),
         "restoreReply": pgettext("applications.content", "Cavabı bərpa et"),

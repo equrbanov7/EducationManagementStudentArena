@@ -26,12 +26,20 @@ def requested(request) -> bool:
     return request.method == "POST" and request.POST.get(FIELD) == "1"
 
 
-def saved(*, sent: int, written: int, rejected: int = 0, blocked: bool = False, conflict_cells=()) -> JsonResponse:
+def saved(
+    *, sent: int, written: int, rejected: int = 0, blocked: bool = False, conflict_cells=(), locked_cells=()
+) -> JsonResponse:
     """Yazı getdi. ``skipped`` — server qaydası ilə ötürülən xanalar (kilid / dərs günü / pəncərə).
 
     ``conflict_cells`` (2026-12-02) — ``"<dərs>__<qeydiyyat>"`` siyahısı: vərəqin gördüyü dəyər bazadakından fərqli
-    olduğu üçün yazılmayan xanalar (başqa vərəq / cihaz daha yeni dəyər yazıb); klient onları yadda saxlanmış saymır."""
+    olduğu üçün yazılmayan xanalar (başqa vərəq / cihaz daha yeni dəyər yazıb); klient onları yadda saxlanmış saymır.
+
+    ``locked_cells`` (sahib 2026-12-07) — server qaydası ilə YAZILMAYAN xanalar (kilid, «—» müddəti, dərs günü…):
+    ``{"key", "code", "value", "written_at", "lock_at", "message"}``; klient xananı bazadakı ``value``-ya qaytarır,
+    «gördüyüm dəyər»i yeniləmir və mesajı göstərir (əvvəl ekranda müəllimin dəyəri qalırdı, yenilənəndə köhnəsi çıxırdı).
+    """
     conflict_cells = list(conflict_cells or [])
+    locked_cells = list(locked_cells or [])
     skipped = max(0, sent - written - rejected - len(conflict_cells))
     return JsonResponse(
         {
@@ -43,6 +51,8 @@ def saved(*, sent: int, written: int, rejected: int = 0, blocked: bool = False, 
             "blocked": bool(blocked),
             "conflict": len(conflict_cells),
             "conflict_cells": conflict_cells,
+            "locked": len(locked_cells),
+            "locked_cells": locked_cells,
         }
     )
 
@@ -52,11 +62,17 @@ def marks_response(result: dict, *, sent: int) -> JsonResponse:
     409 (``code="mark_locked"``) — API birbaşa çağırılsa da kilid server qərarıdır (sahib 2026-10-25)."""
     written, rejected = result["written"], result["rejected"]
     conflict_cells = result.get("conflict_cells") or []
+    locked_cells = result.get("locked_cells") or []
     if result.get("locked") and not written and not conflict_cells:
-        return refused(result["locked_reason"], code="mark_locked")
-    return saved(sent=sent, written=written, rejected=rejected, conflict_cells=conflict_cells)
+        return refused(result["locked_reason"], code="mark_locked", locked_cells=locked_cells)
+    return saved(
+        sent=sent, written=written, rejected=rejected, conflict_cells=conflict_cells, locked_cells=locked_cells
+    )
 
 
-def refused(message, *, code: str = "refused", status: int = 409) -> JsonResponse:
-    """Heç nə yazılmadı və təkrar cəhd kömək etməz (jurnal bağlı, pəncərə bağlı…)."""
-    return JsonResponse({"ok": False, "code": code, "message": str(message)}, status=status)
+def refused(message, *, code: str = "refused", status: int = 409, locked_cells=()) -> JsonResponse:
+    """Heç nə yazılmadı və təkrar cəhd kömək etməz (jurnal bağlı, pəncərə bağlı…). ``locked_cells`` — :func:`saved`."""
+    payload = {"ok": False, "code": code, "message": str(message)}
+    if locked_cells:
+        payload["locked_cells"] = list(locked_cells)
+    return JsonResponse(payload, status=status)

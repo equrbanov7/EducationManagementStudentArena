@@ -16,6 +16,7 @@ from ..sla import add_working_days, calendar_for
 from ..state_machine import ACTOR_HANDLER, Action, TransitionDenied, ensure_allowed, rule_for
 from . import access, notify
 from .action_lock import refresh_for_action
+from .close_reason import close_with_reason
 from .submit import attach_files
 from .waiting_info import close, close_waiting, resume_sender_comment, resume_sla
 
@@ -575,6 +576,7 @@ ACTION_DISPATCH = {
     Action.CLOSE: close,
     Action.CLOSE_WAITING: close_waiting,
     Action.CANCEL: cancel,
+    Action.CLOSE_WITH_REASON: close_with_reason,
 }
 
 MIN_NOTE = MIN_NOTE_LENGTH

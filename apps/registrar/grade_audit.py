@@ -164,6 +164,7 @@ _KIND_LABELS = {
     "component": "Komponent balı",
     "final": "Yekun imtahan",
     "resit": "Təkrar imtahan",
+    "mark_refused": "Yazılmayan dəyişiklik (xana kilidli)",  # sahib 2026-12-07 — müəllimin rədd olunan cəhdi
 }
 
 

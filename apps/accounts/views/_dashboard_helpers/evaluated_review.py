@@ -34,6 +34,7 @@ from .evaluated_review_filters import (
     resolve_date_window,
     subject_options,
 )
+from .evaluated_review_paper import paper_exam_items
 from .formatters import (
     _attach_registry_groups,
     _build_student_group_map_and_available,
@@ -327,6 +328,17 @@ def _collect_evaluated_review_items(
                 _exam_item(att, request.user.id, profile_return_url, student_group_map.get(att.user_id, ""))
                 for att in attempts
             )
+        # Sahib 2026-12-07: KAĞIZ (yazılı / praktiki) midterm və final — imtahan mərkəzinin köçürdüyü ballar.
+        items.extend(
+            paper_exam_items(
+                request,
+                exam_kind=exam_kind,
+                exam_category=exam_category,
+                search_query=search_query,
+                student_group_map=student_group_map,
+                return_url=profile_return_url,
+            )
+        )
 
     if collect_tasks and normalized_type in {"all", "assignments"} and "assignments" not in hidden_types:
         submissions = (

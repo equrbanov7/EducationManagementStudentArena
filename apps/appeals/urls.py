@@ -30,6 +30,7 @@ urlpatterns = [
     path("stats/charts/", views.appeal_stats_charts, name="appeal_stats_charts"),
     path("stats/filters/", views.appeal_stats_filters, name="appeal_stats_filters"),
     path("stats/ai/", views.appeal_stats_ai, name="appeal_stats_ai"),
+    path("stats/teachers/", views.appeal_stats_teacher_search, name="appeal_stats_teacher_search"),
     # ── Detail (sahib və ya reviewer) ────────────────────────────────────
     path("<int:appeal_id>/", views.appeal_detail, name="appeal_detail"),
 ]

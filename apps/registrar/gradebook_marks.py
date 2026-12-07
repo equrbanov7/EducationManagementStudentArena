@@ -31,6 +31,8 @@ qeyd kimi dəyişir (:class:`~journal_edit_windows.EntryRule`; müddət bitibsə
 başlayır (``created_at`` = dəyişiklik anı).
 SAHİB 2026-11-21: balsız i/e də öz müddətindən (``journal.presence_edit_minutes``, defolt 1 gün; ilk yazılışdan,
 köçürülmüş də) sonra donur — ``LOCK_PRESENCE`` (açar ``journal.presence_lock_enabled`` söndürülüdə 2026-10-26 qaydası).
+SAHİB 2026-12-07 (:mod:`~apps.registrar.journal_cell_locks`): q/b yazılışdan 15 dəq., bal dərs sonuna kimi, i/e 24
+saat, boş «—» xana dərsdən sonra 24 saat; müəllim dəyəri dəyişəndə ``created_at`` sıfırlanır (dəyərin yazılış anı).
 Kilidli xanaya FƏRQLİ dəyər gəlsə yazılmır və ``report=True`` cavabında ``locked`` (say) + ``locked_reason``
 («RİM-ə müraciət edib təqdimat yazın» mətni) qayıdır — view avtomatik yadda saxlamada 409 verir. Grid-in geri
 göndərdiyi DƏYİŞMƏYƏN dəyər kilid sayılmır. Toplu doldurma kilidli xanaya toxunmur (o, yalnız-oxu render olunur).
@@ -46,7 +48,7 @@ from django.db import transaction
 from django.db.models import Q, Sum
 from django.utils import timezone
 
-from apps.registrar import grade_audit, journal_edit_windows
+from apps.registrar import grade_audit, journal_cell_locks, journal_edit_windows
 from apps.registrar import journal_mark_version as mark_version
 from apps.registrar import lab_groups, semester_start
 from apps.registrar.models import AttendanceStatus, Enrollment, Lesson, LessonMark
@@ -211,10 +213,13 @@ def save_marks(
     locked_reason = ""
     lock_window = journal_edit_windows.mark_edit_window()
     presence_window = journal_edit_windows.presence_edit_window()  # i/e müddəti (sahib 2026-11-21); söndürülü — None
+    backdated_window = journal_edit_windows.backdated_edit_window()  # keçmiş tarixli dərs (sahib 2026-12-08)
     by_user_id = getattr(by_user, "pk", None)
     reason_required = 0  # «Data bərpası»: qapını keçməli, amma səbəbsiz gələn xanalar
     conflict_cells = []  # vərəqin gördüyü dəyər bazadakından fərqlidir — üzərinə yazılmır (journal_mark_version)
     full_changes, to_clear, unlock_db = [], [], False
+    # Sahib 2026-12-07: yazılmayan xana səssiz itmir — klientə ``locked_cells`` (səbəb + bazadakı dəyər), RİM-ə audit.
+    refused = journal_cell_locks.Refusals(now=now)
     for (lesson_id, enrollment_id), entry in cells.items():
         lesson = lessons.get(lesson_id)
         enrollment = enrollments.get(enrollment_id)
@@ -238,6 +243,7 @@ def save_marks(
             # Sahib 2026-11-14: semestrin başlanğıcından əvvəlki dərsə xana yazılmır (data bərpası da keçmir).
             blocked += 1
             blocked_reason = blocked_reason or semester_start.mark_message(semester_start.period_start(offering))
+            refused.add(lesson, enrollment, mark, entry, "semester", message=blocked_reason)
             continue
         if not clearing and not lab_groups.applies(lesson, enrollment):
             rejected += 1  # başqa laboratoriya qrupunun dərsi — bu tələbəyə xana yazılmır (sahib 2026-11-06)
@@ -262,8 +268,10 @@ def save_marks(
             lock = journal_edit_windows.mark_lock_reason(
                 mark,
                 now=now,
+                lesson=lesson,
                 window=lock_window,
                 presence_window=presence_window,
+                backdated_window=backdated_window,
                 entry_open=entry_open,
                 unsupported_score=mark.score is not None and not gradebook.lesson_allows_score(lesson),
             )
@@ -274,9 +282,7 @@ def save_marks(
                 continue
             if not (full_edit and override_locks) or lock == journal_edit_windows.LOCK_CORRECTED:
                 locked += 1
-                locked_reason = locked_reason or journal_edit_windows.lock_message(
-                    lock, window=lock_window, presence_window=presence_window
-                )
+                locked_reason = locked_reason or refused.add(lesson, enrollment, mark, entry, lock)
                 continue
             bypass = True
         if entry_rule is not None and mark is None:
@@ -285,6 +291,7 @@ def save_marks(
                 # YENİ işarə yalnız dərs günü (+ ``late_entry_days``) və aktivləşdirmə pəncərəsində yazılır.
                 blocked += 1
                 blocked_reason = blocked_reason or reason
+                refused.add(lesson, enrollment, mark, entry, refused.entry_code(entry_rule, lesson), message=reason)
                 continue
             bypass = bypass or bool(reason)
         bypass = bypass or clearing
@@ -343,13 +350,16 @@ def save_marks(
         elif mark.status != status or mark.score != score or (mark.entered_by_id != by_user_id and not reopened):
             # Dəyişməyən xana (grid hər yazıla bilən xananı geri göndərir) yenidən yazılmır. Açıq i/e xanasının
             # eyni dəyəri «sahib» dəyişmək üçün də yazılmır (köçürülmüş i/e toxunulmadan köçürülmüş qalır).
+            # Sahib 2026-12-07: müəllimin YENİ dəyəri öz saatını alır (10:14-də yazılan q/b 10:29-dək) — RİM / data
+            # bərpası yazısı saatı sıfırlamır (müəllimə pəncərə açılmasın).
+            reopened = reopened or (not bypass and (mark.status != status or mark.score != score))
             mark.status = status
             mark.score = score
             mark.entered_by = by_user
             mark.updated_at = now  # bulk_update `auto_now`-u özü yeniləmir
             if reopened:
-                # Pəncərədən sonra dəyişən i/e YENİ qeyddir — kilid saatı bu andan başlayır (yeni q/b/bal da
-                # yazılışından 15 dəqiqə sonra donur). DB trigger-i köhnə dəyəri i/e olan sətri buraxır (0106).
+                # Dəyişən dəyər YENİ qeyddir — kilid saatı bu andan başlayır (yeni q/b yazılışından 15 dəqiqə
+                # sonra donur; sahib 2026-12-07). DB trigger-i köhnə dəyərin öz qaydası ilə buraxır (0133).
                 mark.created_at = now
                 to_reopen.append(mark)
             else:
@@ -418,6 +428,7 @@ def save_marks(
             request=request,
         )
 
+    refused.log(offering=offering, by_user=by_user, request=request)
     if watch_changes:
         from core.journal_events import journal_cells_changed
 
@@ -434,6 +445,8 @@ def save_marks(
         result.update(blocked=blocked, blocked_reason=blocked_reason)
     if locked:
         result.update(locked=locked, locked_reason=locked_reason)
+    if refused.cells:
+        result["locked_cells"] = refused.cells
     if reason_required:
         result["reason_required"] = reason_required
     if conflict_cells:

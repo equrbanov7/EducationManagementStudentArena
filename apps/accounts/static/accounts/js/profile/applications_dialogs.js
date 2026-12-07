@@ -18,6 +18,8 @@
         cancel: ["dlgCancelTitle", "dlgCancelLabel", false, "free"],
         provide_info: ["dlgProvideTitle", "dlgProvideLabel", true, "note"],
         reopen: ["dlgReopenTitle", "dlgReopenLabel", true, "note"],
+        //: 5-ci: göndər düyməsinin etiketi; 6-cı: mətnin yuxarı həddi (server `MAX_CLOSE_REASON_LENGTH`).
+        close_with_reason: ["closeApplication", "closeReasonLabel", false, "note", "closeApplication", "maxCloseReason"],
     };
 
     function dialog(name) {
@@ -338,9 +340,12 @@
         box.querySelector("[data-apx-reason-title]").textContent = NS.t(config[0]);
         box.querySelector("[data-apx-reason-sub]").textContent = app.number + " · " + app.subject;
         box.querySelector("[data-apx-reason-label]").textContent = NS.t(config[1]);
-        box.querySelector("[data-apx-reason-send]").textContent = NS.t("dlgSend");
+        box.querySelector("[data-apx-reason-send]").textContent = NS.t(config[4] || "dlgSend");
         box.querySelector("[data-apx-reason-files]").hidden = !config[2];
-        box.querySelector("[data-apx-note]").value = "";
+        var note = box.querySelector("[data-apx-note]");
+        var max = config[5] ? Number(NS.root.dataset[config[5]]) || 1000 : 0;
+        if (max) { note.maxLength = max; } else { note.removeAttribute("maxlength"); }
+        note.value = "";
         box.querySelector("[data-apx-counter]").textContent = "";
         renderPicked(box);
     }

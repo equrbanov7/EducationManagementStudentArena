@@ -6,6 +6,7 @@ import pytest
 
 from apps.applications.constants import CLOSED_STATUSES, OPEN_STATUSES, ApplicationStatus
 from apps.applications.state_machine import (
+    ACTOR_ANY,
     ACTOR_HANDLER,
     ACTOR_SENDER,
     RULES,
@@ -150,6 +151,6 @@ def test_available_actions_respect_the_actor():
 def test_every_rule_names_a_known_actor_and_target():
     statuses = {status.value for status in S}
     for name, rule in RULES.items():
-        assert rule.actor in {ACTOR_HANDLER, ACTOR_SENDER}, name
+        assert rule.actor in {ACTOR_ANY, ACTOR_HANDLER, ACTOR_SENDER}, name
         assert rule.sources <= statuses, name
         assert rule.target is None or rule.target in statuses, name

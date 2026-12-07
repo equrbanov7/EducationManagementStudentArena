@@ -19,6 +19,12 @@
    bazada başqa dəyər varsa server xananı yazmır (`conflict_cells`) — köhnə vərəq / ikinci cihaz / qaralama daha yeni
    dəyəri silmir. Kilidli xananın 409-u (`mark_locked`) bütün vərəqi dayandırmır.
 
+   YAZILMAYAN XANA (sahib 2026-12-07: «müəllim dəyişibsə itir … bir dəqiqə sonra xana yenidən q/b olmuşdu»): server
+   kilidli / vaxtı keçmiş / «—» ilə silinən xananı yazmır və `locked_cells`-də qaytarır (kod, bazadakı dəyər, mətn).
+   Belə xana ekranda bazadakı dəyərə QAYIDIR (journal_cell_lock_timer.js `refuse`), `orig__` «gördüyüm dəyər» kimi
+   saxlanmamış dəyərə yenilənmir və mətn toast + status sətrində görünür — 200 və 409 cavabında eyni.
+   `pageshow` (bfcache) — «Geri» ilə qayıdanda köhnə grid yox, təzə səhifə (server də `Cache-Control: no-store`).
+
    SERVER həlledicidir: ünvan və qaydalar «Yadda saxla» ilə EYNİDİR (apps/registrar/journal_autosave.py);
    cavab JSON-dur. Dublikat yoxdur — xana (dərs, qeydiyyat) üzrə unikaldır, təkrar göndəriş eyni dəyəri
    yazır. «Yadda saxla» düyməsi ehtiyat yol kimi işləyir. Uğurdan sonra brauzer qaralaması silinir
@@ -152,6 +158,25 @@
         if (cell) cell.classList.add("jd-cell--conflict");
     }
 
+    // Server yazmadığı xanalar → bazadakı dəyər (sahib 2026-12-07). Qaytarır: {key: true} + ilk mətn.
+    function applyRefused(form, st, cells) {
+        var api = window.EMSJournalCellLock;
+        var byKey = {};
+        var first = "";
+        (cells || []).forEach(function (info) {
+            if (info && info.key) byKey[info.key] = info;
+        });
+        form.querySelectorAll(CONTROL).forEach(function (select) {
+            var info = byKey[cellKey(select)];
+            if (!info) return;
+            first = first || info.message || "";
+            if (api) api.refuse(select, info);
+            st.saved.set(select, select.value);
+        });
+        if (api && first) api.toast(first);
+        return { keys: byKey, message: first };
+    }
+
     function settleClean(form, st) {
         if (!changed(form, st).length && typeof grid().clearDraft === "function") grid().clearDraft();
     }
@@ -185,14 +210,17 @@
                 (data.conflict_cells || []).forEach(function (key) {
                     conflicts[key] = true;
                 });
+                var refused = applyRefused(form, st, data.locked_cells);
                 sentValues.forEach(function (pair) {
+                    if (refused.keys[cellKey(pair[0])]) return; // bazadakı dəyərə qaytarılıb — orig yenilənmir
                     // Toqquşan xana da «göndərilmiş» sayılır (təkrar göndəriş eyni rəddi alar) — amma işarələnir.
                     st.saved.set(pair[0], pair[1]);
                     if (conflicts[cellKey(pair[0])]) markConflict(pair[0]);
                     else refreshOrig(pair[0], pair[2]);
                 });
                 var lost = (data.skipped || 0) + (data.rejected || 0);
-                if (data.conflict > 0) status(form, "partial", message(form, "conflict").replace("{n}", String(data.conflict)));
+                if (refused.message) status(form, "partial", refused.message);
+                else if (data.conflict > 0) status(form, "partial", message(form, "conflict").replace("{n}", String(data.conflict)));
                 else if (lost > 0) status(form, "partial", message(form, "partial").replace("{n}", String(lost)));
                 else status(form, "saved");
                 if (changed(form, st).length) schedule(form);
@@ -206,12 +234,17 @@
                     if (err.payload && err.payload.code === "mark_locked") {
                         // 2026-12-02: kilidli XANA bütün vərəqin avtomatik yazısını dayandırmır — yalnız həmin
                         // xanalar göndərilmiş sayılır (təkrar rədd olunar), sonrakı dəyişikliklər yazılmağa davam edir.
+                        // 2026-12-07: `locked_cells` gəlibsə xanalar bazadakı dəyərə qayıdır (ekranda saxlanmamış dəyər qalmır).
+                        var back = applyRefused(form, st, err.payload.locked_cells);
                         sentValues.forEach(function (pair) {
+                            if (back.keys[cellKey(pair[0])]) return;
                             st.saved.set(pair[0], pair[1]);
                             markConflict(pair[0]);
                         });
-                        status(form, "error", text || message(form, "failed"));
+                        if (!back.message && window.EMSJournalCellLock) window.EMSJournalCellLock.toast(text);
+                        status(form, "error", back.message || text || message(form, "failed"));
                         if (changed(form, st).length) schedule(form);
+                        else settleClean(form, st);
                         return;
                     }
                     // Bağlı jurnal / icazə / sessiya / səbəb tələbi — təkrar kömək etməz; qaralama brauzerdə qalır.
@@ -323,6 +356,10 @@
             window.addEventListener("pagehide", function () {
                 eachForm(beacon);
             });
+            // «Geri» ilə bfcache-dən qayıdanda köhnə grid göstərilməsin (sahib 2026-12-07) — təzə səhifə.
+            window.addEventListener("pageshow", function (event) {
+                if (event.persisted && document.querySelector(FORM)) api.reload();
+            });
             window.addEventListener("beforeunload", function () {
                 eachForm(beacon);
             });
@@ -337,5 +374,14 @@
         return !!(st.inflight || st.timer);
     }
 
-    window.EMSJournalAutosave = { flush: flush, changed: changed, state: state, busy: busy };
+    var api = {
+        flush: flush,
+        changed: changed,
+        state: state,
+        busy: busy,
+        reload: function () {
+            window.location.reload();
+        },
+    };
+    window.EMSJournalAutosave = api;
 })();

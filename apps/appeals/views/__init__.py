@@ -14,6 +14,7 @@ from .teacher import (
     appeal_stats_charts,
     appeal_stats_data,
     appeal_stats_filters,
+    appeal_stats_teacher_search,
     build_manage_appeals_context,
     count_pending_manage_appeals,
     key_correction_apply,
@@ -47,4 +48,5 @@ __all__ = [
     "appeal_stats_charts",
     "appeal_stats_filters",
     "appeal_stats_ai",
+    "appeal_stats_teacher_search",
 ]

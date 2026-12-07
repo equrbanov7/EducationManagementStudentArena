@@ -6,6 +6,8 @@
         var actions = app.content_actions || {};
         var buttons = [];
         if (actions.can_edit) { buttons.push('<button type="button" class="apx-btn" data-apx-edit-application>' + NS.esc(NS.t("editApplication")) + '</button>'); }
+        // Sahib 2026-12-08: «Müraciəti bağla» — səbəb dialoqu açılır; icazə `allowed_actions`-dandır.
+        if ((app.allowed_actions || []).indexOf("close_with_reason") !== -1) { buttons.push('<button type="button" class="apx-btn apx-btn--outline" data-apx-close-application>' + NS.esc(NS.t("closeApplication")) + '</button>'); }
         if (actions.can_delete) { buttons.push('<button type="button" class="apx-btn apx-btn--danger" data-apx-delete-application>' + NS.esc(NS.t("deleteApplication")) + '</button>'); }
         if (actions.can_restore) { buttons.push('<button type="button" class="apx-btn apx-btn--primary" data-apx-restore-application>' + NS.esc(NS.t("restoreApplication")) + '</button>'); }
         if (!buttons.length && !app.deleted_at && !app.edited_at) { return ""; }
@@ -61,6 +63,10 @@
             if (!app) { return; }
             var reply = (app.events || []).filter(function (item) { return item.id === node.getAttribute("data-apx-edit-reply"); })[0];
             if (reply && reply.can_moderate && !reply.is_hidden) { openEditor(app, reply); }
+        });
+        window.EMSDelegate.on("click", "[data-apx-close-application]", function () {
+            var app = NS.current;
+            if (app && (app.allowed_actions || []).indexOf("close_with_reason") !== -1) { NS.dialogs.openForAction("close_with_reason", app); }
         });
         window.EMSDelegate.on("click", "[data-apx-content-save]", save);
         window.EMSDelegate.on("click", "[data-apx-delete-application]", function () { changeVisibility(false); });

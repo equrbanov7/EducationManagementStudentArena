@@ -276,17 +276,7 @@ SPECS: dict[str, Spec] = {
             ),
             pgettext_lazy(_CTX, "dəqiqə"), min=1, max=4320, legacy_key="journal.mark_edit_hours",
         ),
-        Spec(
-            "journal.late_entry_days", "journal", "int", _setting("JOURNAL_LATE_ENTRY_DAYS", 7),
-            pgettext_lazy(_CTX, "Dərs tarixindən sonra gecikmiş yazı müddəti"),
-            pgettext_lazy(
-                _CTX,
-                "Yazma pəncərəsi (defolt 7 gün): müəllim dərs tarixindən ən çox N gün sonra həmin tarixə dərs aça "
-                "və boş xanaya q/b, i/e, bal yaza bilər; müddət bitəndə yazı bağlanır. Gələcək tarixə dərs açılmır. "
-                "0 — yalnız dərsin öz günü. RİM rəhbərinin rəsmi düzəliş yolu bu həddə tabe deyil.",
-            ),
-            pgettext_lazy(_CTX, "gün"), min=0, max=30,
-        ),
+        # ``journal.late_entry_days`` — «Jurnal: keçmiş tarixə dərs əlavə etmə» qrupunda (runtime_settings_journal_backdate).
         # ⚠️ Köhnə saat açarları — gizli (forma göstərmir/saxlamır), bazadakı dəyər fallbackdır. Adı DƏYİŞMƏYİN:
         # trigger (registrar 0084/0089) ``journal.mark_edit_hours``-u da oxuyur.
         Spec(

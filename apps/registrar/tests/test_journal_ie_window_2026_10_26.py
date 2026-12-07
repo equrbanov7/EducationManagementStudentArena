@@ -27,7 +27,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.registrar import gradebook, journal_edit_windows
-from apps.registrar.models import AttendanceStatus, LessonKind, LessonMark
+from apps.registrar.models import AttendanceStatus, Lesson, LessonKind, LessonMark
 from apps.registrar.tests.test_journal_rules import _setup_offering
 from core.rls import bypass_rls
 
@@ -74,9 +74,11 @@ class ServiceRuleTest(_Base):
         mark.created_at = timezone.now() - timedelta(minutes=60)
         self.assertEqual(journal_edit_windows.mark_lock_reason(mark), "")
         self.assertTrue(gradebook.can_edit_mark(mark))
-        self.assertEqual(journal_edit_windows.mark_lock_reason(mark, entry_open=False), journal_edit_windows.LOCK_ENTRY)
+        # Sahib 2026-12-07: i/e 24 saat ərzində yazma müddətindən asılı deyil; bal dərs sonuna kimi.
+        self.assertEqual(journal_edit_windows.mark_lock_reason(mark, entry_open=False), "")
         mark.score = Decimal("7")
-        self.assertEqual(journal_edit_windows.mark_lock_reason(mark), journal_edit_windows.LOCK_TIME)
+        ended = Lesson(date=TODAY() - timedelta(days=1))
+        self.assertEqual(journal_edit_windows.mark_lock_reason(mark, lesson=ended), journal_edit_windows.LOCK_SCORE)
         mark.score, mark.status = None, AttendanceStatus.ABSENT
         self.assertEqual(journal_edit_windows.mark_lock_reason(mark), journal_edit_windows.LOCK_TIME)
         mark.status = AttendanceStatus.EXCUSED
@@ -111,7 +113,7 @@ class ServiceRuleTest(_Base):
             result = self._save("present")
             self.assertEqual(result["written"], 0)
             self.assertEqual(result["locked"], 1)
-            self.assertIn("q/b və ya bal 15 dəqiqədən çox əvvəl yazılıb", result["locked_reason"])
+            self.assertIn("q/b yazıldıqdan 15 dəqiqə sonra dəyişdirilmir", result["locked_reason"])
             self.assertEqual(self._mark().status, AttendanceStatus.ABSENT)
 
     def test_ie_gets_score_after_window(self):
@@ -129,11 +131,14 @@ class ServiceRuleTest(_Base):
             self.assertEqual((result["written"], result["locked"]), (0, 1))
             self.assertEqual(self._mark().status, AttendanceStatus.ABSENT)
             LessonMark.objects.filter(pk=self._mark().pk).delete()
+            # Sahib 2026-12-07: bal dərs sonuna kimi — dünənki (bitmiş) dərsin balı yazılışdan 15 dəq. sonra donur.
+            Lesson.objects.filter(pk=self.lesson.pk).update(date=TODAY() - timedelta(days=1))
             self._save("present", "6")
             _age(self._mark(), 16)
             for status, score in (("present", ""), ("present", "7"), ("absent", None)):
                 result = self._save(status, score)
                 self.assertEqual((result["written"], result["locked"]), (0, 1))
+                self.assertIn("bal dərs bitdikdən sonra dəyişdirilmir", result["locked_reason"])
             mark = self._mark()
             self.assertEqual((mark.status, mark.score), (AttendanceStatus.PRESENT, Decimal("6")))
 
@@ -157,21 +162,20 @@ class ServiceRuleTest(_Base):
             self.assertEqual(result["written"], 0)
             self.assertIn("köhnə sistemdən köçürülüb", result["locked_reason"])
 
-    def test_ie_on_lesson_past_write_period_is_locked(self):
+    def test_ie_on_lesson_past_write_period_follows_its_24_hours(self):
+        # Sahib 2026-12-07: i/e yazıldığı andan 24 saat dəyişir — dərsin yazma müddətindən asılı deyil
+        # (``LOCK_ENTRY`` yalnız ``journal.presence_lock_enabled`` söndürülüdə qalır).
         with bypass_rls():
             old = gradebook.create_lesson(
                 offering=self.offering, date=TODAY() - timedelta(days=8), created_by=self.teacher, allow_past=True
             )
             self._save("present", lesson=old, enforce_day=False)
             _age(self._mark(old), 30)
-            result = self._save("absent", lesson=old)
-            self.assertEqual((result["written"], result["locked"]), (0, 1))
-            self.assertIn("yazma müddəti bitib", result["locked_reason"])
-            self.assertEqual(self._mark(old).status, AttendanceStatus.PRESENT)
             journal = gradebook.get_offering_journal(offering=self.offering)
             cells = {cell["lesson"].pk: cell for cell in journal["rows"][0]["cells"]}
-            self.assertEqual(cells[old.pk]["lock_reason"], journal_edit_windows.LOCK_ENTRY)
-            self.assertFalse(cells[old.pk]["writable"])
+            self.assertEqual((cells[old.pk]["lock_reason"], cells[old.pk]["writable"]), ("", True))
+            self.assertEqual(self._save("absent", lesson=old)["written"], 1)
+            self.assertEqual(self._mark(old).status, AttendanceStatus.ABSENT)
 
     def test_grid_ie_writable_absent_locked(self):
         with bypass_rls():
@@ -209,6 +213,8 @@ class TriggerTest(_Base):
                 LessonMark.objects.filter(pk=mark.pk).update(status=AttendanceStatus.PRESENT)
             with transaction.atomic(), self._unlock():
                 LessonMark.objects.filter(pk=mark.pk).update(status=AttendanceStatus.PRESENT, score=Decimal("5"))
+            # Sahib 2026-12-07 (0133): bal dərs sonuna kimi dəyişir — dərs dünən bitib, yazılış 60 dəq. əvvəl.
+            Lesson.objects.filter(pk=self.lesson.pk).update(date=TODAY() - timedelta(days=1))
             with self.assertRaises(InternalError), transaction.atomic():
                 LessonMark.objects.filter(pk=mark.pk).update(score=Decimal("6"))
             self.assertEqual(self._mark().score, Decimal("5"))

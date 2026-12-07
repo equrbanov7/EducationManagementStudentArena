@@ -28,6 +28,11 @@ tabedir — ``LOCK_ENTRY``; ``created_at`` sıfırlanır, yeni q/b/bal öz 15 d�
 2026-10-26 qaydasındadır. DB trigger-i (registrar 0125) eyni açarları oxuyur. Boş xanaya yazı (:class:`EntryRule`)
 və data bərpası rejimi (``journal.teacher_full_edit`` — bütün kilidləri keçir) dəyişmir.
 
+SAHİB 2026-12-07 (müəllim üçün; bax :mod:`apps.registrar.journal_cell_locks`): q/b — YAZILDIĞI andan 15 dəqiqə
+(«öz yerində qalır»); bal — DƏRS SONUNA kimi (``LOCK_SCORE``); «—» boş xana — dərsdən sonra 24 saat (``LOCK_EMPTY``,
+:class:`EntryRule`); i/e — yazıldığı andan 24 saat (``LOCK_PRESENCE``; yazma müddətindən asılı deyil). ``created_at``
+indi xananın HAZIRKI dəyərinin yazılış anıdır (müəllim dəyəri dəyişəndə sıfırlanır — ``gradebook_marks``).
+
 * dərs sətri (tarix/növ/mövzu/saat/silmə) — yaranışdan sonra ``lesson_edit_window()``;
 * q/b və bal — yazılışdan sonra ``mark_edit_window()`` (balsız i/e — ``presence_edit_window()`` + yazma pəncərəsi);
   Postgres trigger-i eyni açarları oxuyur
@@ -58,6 +63,18 @@ from datetime import timedelta
 from django.utils import timezone
 from django.utils.translation import pgettext
 
+from apps.registrar.journal_cell_locks import (
+    LOCK_BACKDATED,
+    LOCK_EMPTY,
+    LOCK_SCORE,
+    backdated_deadline,
+    cell_message,
+    empty_deadline,
+    empty_expired,
+    empty_message,
+    score_deadline,
+    score_message,
+)
 from apps.registrar.models import AttendanceStatus
 from core.runtime_settings_journal_presence import DEFAULT_PRESENCE_MINUTES
 
@@ -110,6 +127,21 @@ def presence_edit_window() -> timedelta | None:
     if not runtime_settings.get_bool(KEY_PRESENCE_LOCK):
         return None
     return timedelta(minutes=max(1, runtime_settings.get_int(KEY_PRESENCE_MINUTES)))
+
+
+def empty_edit_window() -> timedelta:
+    """«—» boş xananın dərsdən sonrakı yazma müddəti (sahib 2026-12-07: «24 saat») — i/e müddəti ilə eyni açar
+    (``journal.presence_edit_minutes``); i/e kilidi söndürülüdə də defolt 24 saat qalır."""
+    return presence_edit_window() or timedelta(minutes=DEFAULT_PRESENCE_MINUTES)
+
+
+def backdated_edit_window() -> timedelta | None:
+    """Keçmiş tarixə əlavə olunmuş dərsdə i/e və «—» xananın müddəti (sahib 2026-12-08; ``journal.backdated_edit_minutes``,
+    defolt 120 dəq.) — TƏK oxu nöqtəsi; 0 — qayda yoxdur (``None``, i/e və «—» üçün 24 saat qalır)."""
+    from core.runtime_settings_journal_backdate import backdated_edit_minutes
+
+    minutes = backdated_edit_minutes()
+    return timedelta(minutes=minutes) if minutes > 0 else None
 
 
 def late_entry_days() -> int:
@@ -223,7 +255,15 @@ def reopens_presence(mark, *, now=None, window=None) -> bool:
 
 
 def mark_lock_reason(
-    mark, *, now=None, window=None, entry_open=True, unsupported_score=False, presence_window=_UNSET
+    mark,
+    *,
+    now=None,
+    window=None,
+    entry_open=True,
+    unsupported_score=False,
+    presence_window=_UNSET,
+    lesson=None,
+    backdated_window=_UNSET,
 ) -> str:
     """Müəllim bu xananı DƏYİŞƏ bilmirsə səbəb (``LOCK_TIME`` / ``LOCK_LEGACY`` / ``LOCK_ENTRY`` /
     ``LOCK_PRESENCE``), bilirsə «».
@@ -237,21 +277,76 @@ def mark_lock_reason(
 
     Sahib 2026-11-21: balsız i/e öz müddətindən (``presence_window``; ötürülməyibsə :func:`presence_edit_window`,
     açar söndürülüdə ``None`` — 2026-10-26 qaydası) sonra ``LOCK_PRESENCE`` ilə donur, köçürülmüş olsa da.
+
+    Sahib 2026-12-07: i/e öz müddəti ərzində yazma müddətindən asılı olmadan dəyişir; müəllimin balı dərs sonuna
+    kimi, q/b yazılışından 15 dəq. — son an TƏK yerdə: :func:`lock_deadline` (grid ``data-jd-lock-at`` də ondan).
     """
     if mark is None:
         return ""
     if unsupported_score:
         return LOCK_UNSUPPORTED_SCORE
     now = now or timezone.now()
-    if presence_expired(mark, now=now, presence_window=presence_window):
-        return LOCK_PRESENCE
-    if _within_window(mark, now=now, window=window):
-        return ""
+    deadline, code = lock_deadline(
+        mark, lesson, window=window, presence_window=presence_window, backdated_window=backdated_window
+    )
+    if deadline is not None:
+        return "" if now <= deadline else code
+    if is_open_presence(mark):  # i/e kilidi söndürülüdə — 2026-10-26 qaydası
+        return "" if (_within_window(mark, now=now, window=window) or entry_open) else LOCK_ENTRY
+    return LOCK_LEGACY
+
+
+def _lesson_of(mark, lesson):
+    """Xananın dərsi — ötürülməyibsə yalnız artıq yüklənibsə (əlavə sorğu yox)."""
+    if lesson is not None or mark is None:
+        return lesson
+    try:
+        return mark.lesson if type(mark).lesson.is_cached(mark) else None
+    except Exception:  # noqa: BLE001 — model deyil (test qoşması) — dərs məlum deyil
+        return None
+
+
+def lock_deadline(
+    mark, lesson=None, *, window=None, presence_window=_UNSET, empty_window=None, backdated_window=_UNSET
+):
+    """``(son an, kilid kodu)`` — müəllimin bu xananı dəyişə / boş xanaya yaza biləcəyi SON an (sahib 2026-12-07).
+
+    Servis yoxlaması (:func:`mark_lock_reason`, :meth:`EntryRule.empty_locked`) və grid-in canlı taymeri
+    (``data-jd-lock-at``) eyni hesabdan istifadə edir. Vaxt qaydası yoxdursa (köçürülmüş q/b/bal — həmişə kilidli;
+    i/e kilidi söndürülü) ``(None, "")``. ``mark`` boşdursa «—» xananın son anı (``lesson`` vacibdir).
+
+    Keçmiş tarixə əlavə olunmuş dərsdə (sahib 2026-12-08) i/e və «—» xananın son anı — dərsin açılışı +
+    :func:`backdated_edit_window` (``LOCK_BACKDATED``, 24 saatın yerinə); q/b və bal öz qaydasındadır."""
+    backdated = backdated_edit_window() if backdated_window is _UNSET else backdated_window
+    if backdated is not None and (mark is None or is_open_presence(mark)):
+        cut = backdated_deadline(_lesson_of(mark, lesson), window=backdated)
+        if cut is not None:
+            presence = presence_edit_window() if presence_window is _UNSET else presence_window
+            if mark is not None and mark.created_at is not None and presence is not None:
+                if mark.created_at + presence < cut:  # i/e öz 24 saatından uzun açıq qalmır (DB trigger-i ilə eyni)
+                    return mark.created_at + presence, LOCK_PRESENCE
+            return cut, LOCK_BACKDATED
+    if mark is None:
+        return empty_deadline(lesson, window=empty_window or empty_edit_window()), LOCK_EMPTY
+    if mark.created_at is None:
+        return None, ""
     if is_open_presence(mark):
-        return "" if entry_open else LOCK_ENTRY
+        presence = presence_edit_window() if presence_window is _UNSET else presence_window
+        return (mark.created_at + presence, LOCK_PRESENCE) if presence is not None else (None, "")
     if getattr(mark, "entered_by_id", None) is None:
-        return LOCK_LEGACY
-    return LOCK_TIME
+        return None, ""
+    window = window or mark_edit_window()
+    if mark.status == AttendanceStatus.PRESENT and mark.score is not None:
+        return score_deadline(mark, lesson or mark.lesson, window=window), LOCK_SCORE
+    return mark.created_at + window, LOCK_TIME
+
+
+def grid_lock_reason(mark, lesson, rule, **kwargs) -> str:
+    """Grid xanasının kilid səbəbi: mövcud xana — :func:`mark_lock_reason`; boş xana — «—» müddəti bitibsə
+    ``LOCK_EMPTY`` (sahib 2026-12-07; ``rule`` — sorğunun :class:`EntryRule`-u)."""
+    if mark is None:
+        return rule.empty_lock_code(lesson)
+    return mark_lock_reason(mark, now=rule.now, lesson=lesson, **kwargs)
 
 
 def lock_message(reason: str, *, window=None, presence_window=None) -> str:
@@ -280,6 +375,16 @@ def lock_message(reason: str, *, window=None, presence_window=None) -> str:
             "Bu i/e qeydi yazılandan %(w)s keçib və artıq dəyişdirilə bilməz. Dəyişiklik üçün RİM-ə müraciət edib "
             "təqdimat yazın.",
         ) % {"w": duration_text(presence or timedelta(minutes=DEFAULT_PRESENCE_MINUTES))}
+    if reason == LOCK_SCORE:
+        return score_message()
+    if reason == LOCK_EMPTY:
+        return empty_message(duration_text(presence_window or empty_edit_window()))
+    if reason == LOCK_BACKDATED:
+        return pgettext(
+            _CTX,
+            "Bu dərs keçmiş tarixə əlavə olunub — i/e və boş xanalar dərs əlavə olunandan %(w)s ərzində yazılır və "
+            "dəyişir, sonra kilidlənir. Düzəliş üçün RİM-ə müraciət edin.",
+        ) % {"w": duration_text(backdated_edit_window() or timedelta(0))}
     if reason == LOCK_ENTRY:
         return pgettext(
             _CTX,
@@ -320,6 +425,10 @@ class EntryRule:
     activation_window: timedelta | None
     #: Keçmiş tarixli dərs başlanğıcı (:func:`backdate_since`; ``None`` — söndürülü). Sorğu başına bir dəfə oxunur.
     backdate_since: _dt.date | None = None
+    #: «—» boş xananın dərsdən sonrakı yazma müddəti (sahib 2026-12-07, :func:`empty_edit_window`); ``None`` — qayda yox.
+    empty_window: timedelta | None = None
+    #: Keçmiş tarixə əlavə olunmuş dərsdə «—» müddəti (sahib 2026-12-08, :func:`backdated_edit_window`); ``None`` — yox.
+    backdated_window: timedelta | None = None
 
     @classmethod
     def current(cls, *, now=None) -> "EntryRule":
@@ -330,6 +439,8 @@ class EntryRule:
             late_days=late_entry_days(),
             activation_window=activation_write_window(),
             backdate_since=backdate_since(),
+            empty_window=empty_edit_window(),
+            backdated_window=backdated_edit_window(),
         )
 
     @property
@@ -358,7 +469,21 @@ class EntryRule:
                 "Dərs aktivləşdiriləndən %(w)s keçib — q/b, i/e və bal yalnız aktivləşdirmədən sonrakı %(w)s ərzində "
                 "yazılır.",
             ) % {"w": duration_text(self.activation_window)}
+        code = self.empty_lock_code(lesson)
+        if code:
+            return cell_message(code, lesson=lesson, now=self.now)
         return ""
+
+    def empty_lock_code(self, lesson) -> str:
+        """Boş xanaya yazı müddəti bitibsə kod: keçmiş tarixə əlavə olunmuş dərsin sərbəst müddəti (``LOCK_BACKDATED``,
+        sahib 2026-12-08) və ya dərsdən sonrakı 24 saat (``LOCK_EMPTY``, sahib 2026-12-07); bitməyibsə «»."""
+        cut = backdated_deadline(lesson, window=self.backdated_window)
+        if cut is not None:
+            return LOCK_BACKDATED if self.now > cut else ""
+        return LOCK_EMPTY if empty_expired(lesson, now=self.now, window=self.empty_window) else ""
+
+    def empty_locked(self, lesson) -> bool:
+        return bool(self.empty_lock_code(lesson))
 
     def allows(self, lesson) -> bool:
         return not self.block_reason(lesson)
@@ -378,6 +503,7 @@ def template_context(today=None) -> dict:
         "mark_edit_window_label": duration_text(mark_window),
         # i/e xanasının müddəti (sahib 2026-11-21); açar söndürülüdə «» — grid qeydi onu göstərmir.
         "presence_edit_window_label": duration_text(presence) if presence is not None else "",
+        "empty_edit_window_label": duration_text(empty_edit_window()),  # «—» xana (sahib 2026-12-07)
         "late_entry_days": days,
         "lesson_date_min": earliest,
         # Hədd keçmiş tarixli dərs başlanğıcından gəlirsə tarix (modal/grid ipucu «N gün geriyə» yox, onu deyir).
@@ -391,6 +517,9 @@ def template_context(today=None) -> dict:
             LOCK_ENTRY: lock_message(LOCK_ENTRY),
             LOCK_PRESENCE: lock_message(LOCK_PRESENCE, presence_window=presence),
             LOCK_UNSUPPORTED_SCORE: lock_message(LOCK_UNSUPPORTED_SCORE),
+            LOCK_SCORE: lock_message(LOCK_SCORE),
+            LOCK_EMPTY: lock_message(LOCK_EMPTY),
+            LOCK_BACKDATED: lock_message(LOCK_BACKDATED),
         },
         "mark_lock_request_url": fix_request_url(),
     }
@@ -404,23 +533,30 @@ __all__ = [
     "EntryRule",
     "FIX_APPLICATION_KIND",
     "LESSON_EDIT_WINDOW",
+    "LOCK_BACKDATED",
     "LOCK_CORRECTED",
+    "LOCK_EMPTY",
     "LOCK_ENTRY",
     "LOCK_LEGACY",
     "LOCK_PRESENCE",
+    "LOCK_SCORE",
     "LOCK_TIME",
     "LOCK_UNSUPPORTED_SCORE",
     "MARK_EDIT_WINDOW",
     "activation_start",
     "activation_write_window",
     "backdate_since",
+    "backdated_edit_window",
     "duration_text",
     "earliest_entry_date",
+    "empty_edit_window",
     "fix_request_url",
+    "grid_lock_reason",
     "is_open_presence",
     "late_entry_days",
     "lesson_date_error",
     "lesson_edit_window",
+    "lock_deadline",
     "lock_message",
     "mark_edit_window",
     "mark_lock_reason",

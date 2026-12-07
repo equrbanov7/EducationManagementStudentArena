@@ -94,7 +94,7 @@ def locked_marks_count(lesson, *, now=None) -> int:
         1
         for mark in LessonMark.objects.filter(lesson=lesson)
         if mark.status == AttendanceStatus.EXCUSED
-        or journal_edit_windows.mark_lock_reason(mark, now=now, entry_open=entry_open)
+        or journal_edit_windows.mark_lock_reason(mark, now=now, entry_open=entry_open, lesson=lesson)
     )
 
 

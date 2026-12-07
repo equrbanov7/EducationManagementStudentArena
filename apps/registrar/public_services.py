@@ -9,6 +9,7 @@ from . import credit_source  # noqa: F401 — tələbənin fənn krediti: plan (
 from . import dashboard_data  # noqa: F401
 from . import entry_standard  # noqa: F401
 from . import exam_journal_scope  # noqa: F401 — əkiz fənn kartı + sahibin «eyni fənn» cütləri (2026-11-16)
+from . import exam_score_appeals  # noqa: F401 — kağız apellyasiyaları: «Apellyasiya statistikası» (2026-12-07)
 from . import exam_taker_placement_2026_11_11  # noqa: F401 — imtahan verib jurnalda olmayan tələbə (2026-11-11)
 from . import gradebook  # noqa: F401
 from . import grading_scale  # noqa: F401
@@ -173,6 +174,7 @@ __all__ = [
     "dashboard_data",
     "eligibility_rules",
     "entry_standard",
+    "exam_score_appeals",
     "gradebook",
     "grading_scale",
     "handover",

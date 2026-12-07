@@ -404,6 +404,25 @@
     color: var(--ems-danger-600);
 }
 
+/* «Yekun bal vərəqi» linki (sahib 2026-12-07) — «Səhv var?» bayrağının yanında. */
+.efr-sheet {
+    display: inline-block;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: var(--ems-r-md);
+    color: var(--ems-text-muted);
+    font-size: var(--ems-fs-xs);
+    opacity: 0.55;
+    text-decoration: none;
+}
+
+.efr-table tr:hover .efr-sheet,
+.efr-sheet:focus-visible {
+    opacity: 1;
+    border-color: var(--ems-border);
+    color: var(--ems-primary-600);
+}
+
 .efr-more {
     padding: 12px;
     color: var(--ems-text-muted);

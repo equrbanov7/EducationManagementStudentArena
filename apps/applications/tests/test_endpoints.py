@@ -86,6 +86,8 @@ def test_catalog_lists_only_the_kinds_open_to_the_sender(world):
         "min_subject_length": 5,
         "min_body_length": 20,
         "min_note_length": 10,
+        # 2026-12-08 (sahib): «Müraciəti bağla» səbəbinin yuxarı həddi.
+        "max_close_reason_length": 1000,
         # 2026-11-04 (sahib): 5 fayl / 10 MB → 10 fayl / 25 MB, köhnə Word + Excel əlavə olundu.
         "max_files": 10,
         # 2026-11-10 (sahib): 25 → 50 MB; PowerPoint, GIF, JFIF əlavə olundu.

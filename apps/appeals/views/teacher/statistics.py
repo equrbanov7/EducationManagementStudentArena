@@ -35,6 +35,7 @@ from core.search_text import tolerant_q
 
 from ...constants import APPEAL_STATUS_CHOICES, APPEAL_STATUS_VALUES
 from ...models import Appeal
+from . import statistics_paper as paper_stats
 
 _PAGE_SIZE = 15
 
@@ -267,6 +268,8 @@ def _summary(qs):
 def appeal_stats_data(request):
     organization = _stats_org(request)
     appeals = _filtered_appeals(request, organization)
+    # 2026-12-07 (sahib): kağız (yazılı / praktiki) imtahan apellyasiyaları da — `statistics_paper`.
+    paper = paper_stats.paper_appeals(request, organization)
     # Perf auditi 2026-09-13 F-06: `_row` hər apellyasiya üçün
     # `exam.allowed_groups.all()` + `items.count()` atırdı (səhifədə 15 sətir →
     # +30 sorğu). Qruplar prefetch, bənd sayı annotasiya ilə gəlir — YALNIZ
@@ -277,11 +280,18 @@ def appeal_stats_data(request):
         .prefetch_related("exam__allowed_groups", allowed_units_prefetch(), "items__decided_by_teacher")
         .annotate(item_count=Count("items", distinct=True))
     )
-    page_obj = Paginator(listed, _PAGE_SIZE).get_page(request.GET.get("page"))
+    if paper:
+        # Birləşmiş sıralama: açarlar yüngül sorğu ilə, tam sətirlər yalnız səhifədəki onlayn id-lər üçün.
+        page_obj, entries = paper_stats.merged_page(request, appeals, paper, _PAGE_SIZE)
+        online = {a.id: a for a in listed.filter(id__in=[ref for src, ref in entries if src == "online"])}
+        results = [_row(online[ref]) if src == "online" else paper_stats.paper_row(ref) for src, ref in entries]
+    else:
+        page_obj = Paginator(listed, _PAGE_SIZE).get_page(request.GET.get("page"))
+        results = [_row(a) for a in page_obj.object_list]
     return JsonResponse(
         {
-            "results": [_row(a) for a in page_obj.object_list],
-            "summary": _summary(appeals),
+            "results": results,
+            "summary": paper_stats.merge_summary(_summary(appeals), appeals, paper),
             "pagination": {
                 "page": page_obj.number,
                 "num_pages": page_obj.paginator.num_pages,
@@ -297,6 +307,7 @@ def appeal_stats_data(request):
 
 
 def _breakdown(qs, field, label_map=None, limit=10):
+    # `limit=None` — kağız sətirləri ilə birləşmədən əvvəl tam siyahı (`statistics_paper.merge_charts`).
     rows = qs.values(field).annotate(n=Count("id", distinct=True)).order_by("-n")[:limit]
     labels, counts = [], []
     for row in rows:
@@ -339,7 +350,8 @@ def _monthly(qs, limit=24):
         .values("month")
         .annotate(n=Count("id", distinct=True))
         .order_by("month")
-    )[-limit:]
+    )
+    rows = rows[-limit:] if limit else rows
     return {
         "labels": [r["month"].strftime("%Y-%m") for r in rows if r["month"]],
         "counts": [r["n"] for r in rows if r["month"]],
@@ -355,17 +367,19 @@ def _by_status(qs):
     }
 
 
-def _chart_payload(qs):
+def _chart_payload(qs, paper=()):
     from apps.exams.models import Exam
 
     type_labels = dict(Exam.EXAM_TYPE_EXTENDED_CHOICES)
-    return {
+    limit = None if paper else 10  # kağız sətri varsa top-10 birləşmədən SONRA kəsilir
+    payload = {
         "by_status": _by_status(qs),
-        "monthly": _monthly(qs),
-        "by_type": _breakdown(qs, "exam__exam_type_extended", label_map=type_labels),
-        "by_subject": _by_subject(qs),
-        "by_teacher": _by_teacher(qs),
+        "monthly": _monthly(qs, limit=None if paper else 24),
+        "by_type": _breakdown(qs, "exam__exam_type_extended", label_map=type_labels, limit=limit),
+        "by_subject": _by_subject(qs, limit=limit),
+        "by_teacher": _by_teacher(qs, limit=limit),
     }
+    return paper_stats.merge_charts(payload, paper)
 
 
 @login_required
@@ -373,7 +387,7 @@ def _chart_payload(qs):
 def appeal_stats_charts(request):
     organization = _stats_org(request)
     qs = _filtered_appeals(request, organization)
-    return JsonResponse(_chart_payload(qs))
+    return JsonResponse(_chart_payload(qs, paper_stats.paper_appeals(request, organization)))
 
 
 @login_required
@@ -384,12 +398,14 @@ def appeal_stats_filters(request):
     from apps.organizations.models import OrgUnit
     from apps.organizations.public import narrow_kafedra_rows
 
-    # Tədris illəri (2025/2026 formatı) — apellyasiya tarixlərindən sentyabr sərhədi ilə.
+    # Tədris illəri (2025/2026 formatı) — apellyasiya tarixlərindən sentyabr sərhədi ilə (kağız daxil).
+    paper_years, paper_teachers = paper_stats.paper_years_and_teachers(organization)
     year_starts = sorted(
         {
             _academic_year_start(d)
             for d in Appeal.objects.filter(organization=organization).values_list("created_at", flat=True)
-        },
+        }
+        | paper_years,
         reverse=True,
     )
     academic_years = [{"value": str(s), "label": f"{s}/{s + 1}"} for s in year_starts]
@@ -419,6 +435,8 @@ def appeal_stats_filters(request):
             .order_by("author__first_name", "author__last_name")
         )
     ]
+    known = {row["id"] for row in teachers}
+    teachers += [{"id": pk, "name": name} for pk, name in paper_teachers.items() if pk not in known]
     return JsonResponse(
         {
             "academic_years": academic_years,
@@ -440,8 +458,9 @@ def appeal_stats_ai(request):
     """Filtrlənmiş apellyasiyalar üzrə AI xülasə (data-hash keş + rate limit)."""
     organization = _stats_org(request)
     qs = _filtered_appeals(request, organization)
-    charts = _chart_payload(qs)
-    stats = {"summary": _summary(qs), **charts}
+    paper = paper_stats.paper_appeals(request, organization)
+    charts = _chart_payload(qs, paper)
+    stats = {"summary": paper_stats.merge_summary(_summary(qs), qs, paper), **charts}
     result = generate_appeal_statistics_summary(
         stats=stats,
         language_code=get_language(),

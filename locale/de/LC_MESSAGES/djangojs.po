@@ -4274,3 +4274,21 @@ msgstr ""
 
 msgid "Patok qrupu yarat"
 msgstr "Ströme ändern"
+
+msgctxt "registrar.journal_lock"
+msgid "%(n)s dəqiqə"
+msgid_plural "%(n)s dəqiqə"
+msgstr[0] "%(n)s Minute"
+msgstr[1] "%(n)s Minuten"
+
+msgctxt "registrar.journal_lock"
+msgid "%(n)s saat"
+msgid_plural "%(n)s saat"
+msgstr[0] "%(n)s Stunde"
+msgstr[1] "%(n)s Stunden"
+
+msgctxt "registrar.journal_lock"
+msgid "%(n)s gün"
+msgid_plural "%(n)s gün"
+msgstr[0] "%(n)s Tag"
+msgstr[1] "%(n)s Tage"
