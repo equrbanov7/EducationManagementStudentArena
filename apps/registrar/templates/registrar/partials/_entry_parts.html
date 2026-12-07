@@ -7,8 +7,6 @@ Tavanlar hesabın İŞLƏTDİYİ qaydadan gəlir (sahib 2026-10-10): Midterm /30
     {% with detail=parts.activity_detail %}
     {% if parts.creative %}
     <span class="ems-badge ems-badge--neutral" title="{% trans 'Müəllimin jurnalın «Fərdi yaradıcılıq işi» tabında yazdığı bal (0–10); seminar / laboratoriya balları bu fəndə giriş balına düşmür.' context 'registrar.creative_work' %}">{% trans "Fərdi yaradıcılıq işi" context "registrar.creative_work" %}: <strong>{{ parts.activity|floatformat:"-2" }}</strong>/{{ parts.activity_max|floatformat:"-2" }}</span>
-    {% elif parts.practical_selfwork %}
-    <span class="ems-badge ems-badge--neutral" title="{% trans 'Praktiki məşğələ ballarının ortası + sərbəst iş balı; cəmi ən çox 10.' context 'registrar.journal' %}">{% trans "Praktiki / sərbəst iş" context "registrar.journal" %}: <strong>{{ parts.activity|floatformat:"-2" }}</strong>/{{ parts.activity_max|floatformat:"-2" }}</span>
     {% elif detail.split %}
     <span class="ems-badge ems-badge--neutral" title="{% trans 'Fəndə seminar və laboratoriya var: hər növün ədədi ortasının yarısı toplanır (5 + 5); balı olmayan növ 0 sayılır.' context 'registrar.journal' %}">{% include "partials/ems_ui/_activity_label.html" %}: <strong>{{ parts.activity|floatformat:"-2" }}</strong>/{{ parts.activity_max|floatformat:"-2" }} ({% trans "seminar" context "registrar.journal" %} {{ detail.seminar_part|floatformat:"-2" }} + {% trans "lab" context "registrar.journal" %} {{ detail.lab_part|floatformat:"-2" }})</span>
     {% else %}

@@ -191,35 +191,35 @@ class BusinessProfileTests(TestCase):
         return gradebook_components.entry_parts_for(self.enrollment_fresh(), 50)
 
     # ── Komponentlər / hesab ────────────────────────────────────────────────
-    def test_business_practical_plus_selfwork_capped_at_10(self):
+    def test_business_practical_only_selfwork_ignored(self):
+        """Sahib 2026-12-07: «bu fənndə sərbəst iş yoxdu» — praktiki ortası 9, sərbəst iş 6 bala DÜŞMÜR."""
         from apps.registrar import language_business_grading
 
-        self.prepare()  # praktiki ortası 9 + sərbəst iş 6 = 15 → 10
+        self.prepare()  # praktiki ortası 9 + sərbəst iş 6 (sayılmır)
         with bypass_rls():
             self.assertTrue(language_business_grading.is_business(self.offering_fresh()))
             parts = self.parts()
-        self.assertTrue(parts.practical_selfwork)
-        self.assertEqual(parts.activity, Decimal(10))
-        self.assertEqual(parts.activity_parts, (Decimal(9), Decimal(6)))
+        self.assertFalse(parts.practical_selfwork)
+        self.assertTrue(parts.practical)
+        self.assertEqual(parts.activity, Decimal(9))
         self.assertEqual(parts.selfwork, 0)
-        self.assertFalse(parts.selfwork_active)  # ayrıca sütun yoxdur — bir «Praktiki / sərbəst iş» sütunu
+        self.assertFalse(parts.selfwork_active)
         self.assertEqual(parts.midterm, Decimal(8))
         self.assertEqual(parts.midterm_max, Decimal(10))
-        self.assertEqual(parts.total, parts.attendance + Decimal(18))
+        self.assertEqual(parts.total, parts.attendance + Decimal(17))
 
     def test_business_practical_average_counts_like_seminar(self):
         self.prepare(selfwork_points=0, practical=7)
         with bypass_rls():
             parts = self.parts()
         self.assertEqual(parts.activity, Decimal(7))
-        self.assertEqual(parts.activity_parts, (Decimal(7), Decimal(0)))
         self.assertEqual(parts.total, parts.attendance + Decimal(15))
 
-    def test_business_practical_and_selfwork_add_below_cap(self):
+    def test_business_selfwork_points_do_not_add(self):
         self.prepare(selfwork_points=4, practical=3)
         with bypass_rls():
             parts = self.parts()
-        self.assertEqual(parts.activity, Decimal(7))
+        self.assertEqual(parts.activity, Decimal(3))
 
     def test_nolevel_offering_gets_full_profile(self):
         from apps.registrar import (
@@ -242,7 +242,7 @@ class BusinessProfileTests(TestCase):
             self.assertTrue(grid["teacher_write"])
             self.assertEqual(grid["components"][0].max_score, 10)
             parts = self.parts()
-        self.assertEqual(parts.activity, Decimal(10))
+        self.assertEqual(parts.activity, Decimal(9))  # yalnız praktiki ortası (sərbəst iş yoxdur, 2026-12-07)
         self.assertEqual(parts.midterm_max, Decimal(10))
         self.post_midterm(9)
         self.assertEqual(self.cell(), Decimal(9))
@@ -264,7 +264,7 @@ class BusinessProfileTests(TestCase):
     def test_business_final_result_totals_100_with_exam_70(self):
         from apps.registrar import exam_score_assessment, finals, gradebook
 
-        self.prepare(selfwork_points=10, midterm=10)
+        self.prepare(selfwork_points=10, midterm=10, practical=10)
         with bypass_rls():
             FinalGrade.objects.filter(enrollment=self.enrollment).update(exam_score=Decimal(70))
             offering = self.offering_fresh()
@@ -327,13 +327,13 @@ class BusinessProfileTests(TestCase):
         self.assertFalse(parts.practical_selfwork)
         self.assertEqual(parts.activity, Decimal(9))
 
-    def test_selfwork_active_only_for_business(self):
+    def test_selfwork_not_active_for_business_either(self):
         from core import academic_rules
 
         self.prepare()
         with bypass_rls():
             self.assertFalse(academic_rules.selfwork_enabled())
-            self.assertTrue(academic_rules.selfwork_active_for_offering(self.offering_fresh()))
+            self.assertFalse(academic_rules.selfwork_active_for_offering(self.offering_fresh()))
             self.subject.name = REGULAR_NAME
             self.subject.save(update_fields=["name"])
             self.assertFalse(academic_rules.selfwork_active_for_offering(self.offering_fresh()))
@@ -430,14 +430,14 @@ class BusinessProfileTests(TestCase):
         final = self.get(self.teacher, self.journal_url("yekun"))
         self.assertIn('MIDTERM<div class="jd2-th-sub">/10</div>', final)
         self.assertIn("İMTAHANA QƏDƏR BAL<div>/30</div>", final)
-        self.assertIn('class="jd2-fb-semhead">Praktiki / sərbəst iş', final)
+        self.assertIn('class="jd2-fb-semhead">Praktiki məşğələ', final)
         self.assertNotIn("SƏRBƏST İŞ", final)
-        self.assertIn("Giriş balı = davamiyyət + Midterm + praktiki / sərbəst iş", final)
+        self.assertNotIn("sərbəst iş", final.lower().replace("sərbəst iş tabı", ""))
         interim = self.get(self.teacher, self.journal_url("kollokvium"))
         self.assertIn("data-jd-teacher-midterm", interim)
         self.assertIn('name="kscore__', interim)
         selfwork = self.get(self.teacher, self.journal_url("serbest"))
-        self.assertIn('id="jd-panel-serbest"', selfwork)
+        self.assertNotIn('id="jd-panel-serbest"', selfwork)
 
     def test_regular_teacher_journal_unchanged(self):
         self.prepare(REGULAR_NAME)
@@ -452,7 +452,7 @@ class BusinessProfileTests(TestCase):
         subjects = self.get(self.student, reverse("accounts:profile") + "?section=my-subjects")
         self.assertIn("data-business-weights", subjects)
         self.assertIn("Xarici dildə işgüzar kommunikasiya", subjects)
-        self.assertIn("Praktiki / sərbəst iş", subjects)
+        self.assertNotIn("sərbəst iş", subjects.split("data-business-weights", 1)[1].split("</ul>", 1)[0])
         self.assertNotIn("Aktivlik (praktiki məşğələ)", subjects)
 
     # ── Audit əmri ──────────────────────────────────────────────────────────
