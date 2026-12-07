@@ -131455,3 +131455,309 @@ msgstr "Der Link funktioniert ab dem Eröffnungstag (%(date)s)."
 msgctxt "surveys.builder"
 msgid "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
 msgstr "Die Umfrage ist geschlossen — über den Link werden keine neuen Antworten angenommen."
+
+msgctxt "profile.section"
+msgid "Risk altında olan tələbələr"
+msgstr "Gefährdete Studierende"
+
+msgctxt "accounts.at_risk_students"
+msgid "Risk altında olan tələbələr"
+msgstr "Gefährdete Studierende"
+
+msgctxt "accounts.at_risk_students"
+msgid "Ad, soyad və ya istifadəçi adı"
+msgstr "Vorname, Nachname oder Benutzername"
+
+msgctxt "accounts.at_risk_students"
+msgid "Aşağı midterm"
+msgstr "Niedrige Zwischenprüfung"
+
+msgctxt "accounts.at_risk_students"
+msgid ""
+"Bu siyahı tyutor, dekanlıq və tələbə reyestrinə baxa bilən rollar üçündür."
+msgstr ""
+"Diese Liste ist für Tutorinnen und Tutoren, das Dekanat und Rollen mit "
+"Zugriff auf das Studierendenregister."
+
+msgctxt "accounts.at_risk_students"
+msgid "Fənn"
+msgstr "Fach"
+
+msgctxt "accounts.at_risk_students"
+msgid "Hamısı"
+msgstr "Alle"
+
+msgctxt "accounts.at_risk_students"
+msgid "Hazırda risk altında olan tələbə yoxdur"
+msgstr "Derzeit sind keine Studierenden gefährdet"
+
+msgctxt "accounts.at_risk_students"
+msgid "Midterm"
+msgstr "Zwischenprüfung"
+
+#, python-format
+msgctxt "accounts.at_risk_students"
+msgid "Nəticə: %(n)s sətir"
+msgstr "Ergebnis: %(n)s Zeilen"
+
+msgctxt "accounts.at_risk_students"
+msgid "Q/b / limit"
+msgstr "Fehlzeiten / Grenze"
+
+msgctxt "accounts.at_risk_students"
+msgid "Q/b limiti keçib"
+msgstr "Fehlzeitengrenze überschritten"
+
+msgctxt "accounts.at_risk_students"
+msgid "Q/b limitinə yaxın"
+msgstr "Nahe an der Fehlzeitengrenze"
+
+msgctxt "accounts.at_risk_students"
+msgid ""
+"Q/b limitinə yaxınlaşan və ya keçən, midterm balı aşağı olan tələbələr — "
+"fənn üzrə. Siyahı hər açılışda yenilənir; tyutor və dekanlıq onu həftədə bir"
+" dəfə bildiriş kimi də alır."
+msgstr ""
+"Studierende, die sich der Fehlzeitengrenze nähern oder sie überschritten "
+"haben oder eine niedrige Zwischenprüfungsnote haben — nach Fach. Die Liste "
+"wird bei jedem Öffnen aktualisiert; Tutorinnen und Tutoren sowie das Dekanat"
+" erhalten sie zusätzlich einmal pro Woche als Benachrichtigung."
+
+msgctxt "accounts.at_risk_students"
+msgid ""
+"Q/b limitinə yaxınlaşan və ya midterm balı aşağı olan tələbə olanda burada "
+"görünəcək."
+msgstr ""
+"Studierende nahe der Fehlzeitengrenze oder mit niedriger "
+"Zwischenprüfungsnote erscheinen hier."
+
+msgctxt "accounts.at_risk_students"
+msgid "Qrup"
+msgstr "Gruppe"
+
+msgctxt "accounts.at_risk_students"
+msgid "Süzgəcləri dəyişin və ya «Sıfırla» basın."
+msgstr "Ändern Sie die Filter oder klicken Sie auf «Zurücksetzen»."
+
+msgctxt "accounts.at_risk_students"
+msgid "Süzgəcə uyğun tələbə yoxdur"
+msgstr "Keine Studierenden entsprechen den Filtern"
+
+msgctxt "accounts.at_risk_students"
+msgid "Səbəb"
+msgstr "Grund"
+
+msgctxt "accounts.at_risk_students"
+msgid "Tələbə"
+msgstr "Studierende/r"
+
+msgctxt "accounts.at_risk_students"
+msgid "Yalnız sizin əhatənizdəki qrupların tələbələri göstərilir."
+msgstr "Es werden nur Studierende der Gruppen in Ihrem Bereich angezeigt."
+
+msgctxt "core.runtime_settings"
+msgid "Risk altında olan tələbələr"
+msgstr "Gefährdete Studierende"
+
+msgctxt "core.runtime_settings"
+msgid "Risk altında olan tələbələr barədə xəbərdarlıq"
+msgstr "Warnungen zu gefährdeten Studierenden"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Yandırılıbsa q/b limitinə yaxınlaşan və ya midterm balı aşağı olan tələbəyə "
+"fənn üzrə bir dəfə bildiriş gedir, tyutor və dekanlıq isə həftədə bir dəfə "
+"öz tələbələrinin siyahısını alır. Söndürüləndə heç bir bildiriş getmir, "
+"kabinetdəki siyahı isə görünməyə davam edir."
+msgstr ""
+"Wenn aktiviert, erhalten Studierende nahe der Fehlzeitengrenze oder mit "
+"niedriger Zwischenprüfungsnote eine Benachrichtigung pro Fach, und "
+"Tutorinnen und Tutoren sowie das Dekanat erhalten einmal pro Woche eine "
+"Liste ihrer Studierenden. Wenn deaktiviert, werden keine Benachrichtigungen "
+"gesendet, die Liste im Kabinett bleibt aber sichtbar."
+
+msgctxt "core.runtime_settings"
+msgid "Q/b limitinə neçə qalanda xəbərdarlıq"
+msgstr "Warnen, wenn bis zur Fehlzeitengrenze noch so viele übrig sind"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Tələbənin fəndə q/b sayı limitə bu qədər (və ya daha az) qalanda xəbərdarlıq"
+" edilir. Məsələn 1: limit 6-dırsa 5 q/b olanda. 0 — yalnız limit dolanda. "
+"Limit jurnaldakı kimi hesablanır."
+msgstr ""
+"Eine Warnung erfolgt, wenn die Fehlzeiten in einem Fach so viele (oder "
+"weniger) unter der Grenze liegen. Beispiel 1: bei einer Grenze von 6 ab 5 "
+"Fehlzeiten. 0 — nur wenn die Grenze erreicht ist. Die Grenze wird wie im "
+"Journal berechnet."
+
+msgctxt "core.runtime_settings"
+msgid "q/b"
+msgstr "Fehlzeiten"
+
+msgctxt "core.runtime_settings"
+msgid "Aşağı midterm balı"
+msgstr "Niedrige Zwischenprüfungsnote"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Midterm balı yazılıbsa və maksimumun bu faizindən azdırsa xəbərdarlıq "
+"edilir. Məsələn 40%: 30 ballıq midtermdə 12-dən az. 0 — midterm balına görə "
+"xəbərdarlıq edilmir."
+msgstr ""
+"Eine Warnung erfolgt, wenn eine Zwischenprüfungsnote eingetragen ist und "
+"unter diesem Prozentsatz des Maximums liegt. Beispiel 40 %: unter 12 bei "
+"einer 30-Punkte-Prüfung. 0 — keine Warnung nach der Zwischenprüfungsnote."
+
+msgctxt "core.runtime_settings"
+msgid "Həftəlik siyahının günü"
+msgstr "Tag der Wochenliste"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Tyutor və dekanlıq öz tələbələrinin həftəlik siyahısını bu gün səhər alır. "
+"Tələbəyə bildiriş isə həddi keçdiyi ilk səhər gedir."
+msgstr ""
+"Tutorinnen und Tutoren sowie das Dekanat erhalten die Wochenliste ihrer "
+"Studierenden am Morgen dieses Tages. Studierende werden am ersten Morgen "
+"nach Erreichen der Schwelle benachrichtigt."
+
+msgctxt "core.runtime_settings"
+msgid "Bazar ertəsi"
+msgstr "Montag"
+
+msgctxt "core.runtime_settings"
+msgid "Çərşənbə axşamı"
+msgstr "Dienstag"
+
+msgctxt "core.runtime_settings"
+msgid "Çərşənbə"
+msgstr "Mittwoch"
+
+msgctxt "core.runtime_settings"
+msgid "Cümə axşamı"
+msgstr "Donnerstag"
+
+msgctxt "core.runtime_settings"
+msgid "Cümə"
+msgstr "Freitag"
+
+msgctxt "core.runtime_settings"
+msgid "Şənbə"
+msgstr "Samstag"
+
+msgctxt "core.runtime_settings"
+msgid "Bazar"
+msgstr "Sonntag"
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limitinə yaxın"
+msgstr "Nahe an der Fehlzeitengrenze"
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limiti keçib"
+msgstr "Fehlzeitengrenze überschritten"
+
+msgctxt "registrar.at_risk"
+msgid "Aşağı midterm"
+msgstr "Niedrige Zwischenprüfung"
+
+msgctxt "registrar.at_risk"
+msgid "Midterm balınız aşağıdır"
+msgstr "Ihre Zwischenprüfungsnote ist niedrig"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"%(subject)s fənnindən midterm balınız aşağıdır: %(score)s. Qalan dərslərdə "
+"fəal olun, sualınız varsa müəlliminizlə danışın."
+msgstr ""
+"Ihre Zwischenprüfungsnote in %(subject)s ist niedrig: %(score)s. Seien Sie "
+"in den restlichen Stunden aktiv und sprechen Sie bei Fragen mit Ihrer "
+"Lehrkraft."
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limitini keçmisiniz"
+msgstr "Sie haben die Fehlzeitengrenze überschritten"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"%(subject)s fənnindən q/b limitini keçmisiniz (%(count)s/%(limit)s). Bu "
+"fəndən imtahana buraxılmırsınız. Sualınız varsa tyutorunuza müraciət edin."
+msgstr ""
+"Sie haben die Fehlzeitengrenze in %(subject)s überschritten "
+"(%(count)s/%(limit)s). Sie werden zur Prüfung in diesem Fach nicht "
+"zugelassen. Wenden Sie sich bei Fragen an Ihre Tutorin oder Ihren Tutor."
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limitinə az qalıb"
+msgstr "Sie sind nahe an der Fehlzeitengrenze"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"%(subject)s fənnindən q/b limitinə %(left)s qalıb (%(count)s/%(limit)s). "
+"Limiti keçsəniz, bu fəndən imtahana buraxılmayacaqsınız."
+msgstr ""
+"In %(subject)s bleiben Ihnen bis zur Fehlzeitengrenze noch %(left)s "
+"(%(count)s/%(limit)s). Wenn Sie die Grenze überschreiten, werden Sie zur "
+"Prüfung in diesem Fach nicht zugelassen."
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limiti dolub"
+msgstr "Die Fehlzeitengrenze ist erreicht"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"%(subject)s fənnindən q/b limiti dolub (%(count)s/%(limit)s). Daha bir q/b "
+"olsa, bu fəndən imtahana buraxılmayacaqsınız."
+msgstr ""
+"In %(subject)s ist die Fehlzeitengrenze erreicht (%(count)s/%(limit)s). Bei "
+"einer weiteren Fehlzeit werden Sie zur Prüfung in diesem Fach nicht "
+"zugelassen."
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "q/b limiti keçib (%(qb)s)"
+msgstr "Fehlzeitengrenze überschritten (%(qb)s)"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "q/b limitinə yaxın (%(qb)s)"
+msgstr "nahe an der Fehlzeitengrenze (%(qb)s)"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "aşağı midterm (%(score)s)"
+msgstr "niedrige Zwischenprüfung (%(score)s)"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "Risk altında olan tələbələr: %(count)s"
+msgstr "Gefährdete Studierende: %(count)s"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"Bu həftə sizin %(count)s tələbəniz risk altındadır: q/b limitinə yaxındır və"
+" ya onu keçib, ya da midterm balı aşağıdır."
+msgstr ""
+"Diese Woche sind %(count)s Ihrer Studierenden gefährdet: nahe an oder über "
+"der Fehlzeitengrenze oder mit niedriger Zwischenprüfungsnote."
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "… və daha %(more)s sətir — tam siyahı kabinetdədir."
+msgstr ""
+"… und %(more)s weitere Zeilen — die vollständige Liste finden Sie im "
+"Kabinett."
+
+msgctxt "registrar.model.at_risk.meta"
+msgid "risk xəbərdarlığı"
+msgstr "Risikowarnung"
+
+msgctxt "registrar.model.at_risk.meta"
+msgid "risk xəbərdarlıqları"
+msgstr "Risikowarnungen"

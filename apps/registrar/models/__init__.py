@@ -28,6 +28,7 @@ from .admission_meta import (
     FundingType,
     InstructionLanguage,
 )
+from .at_risk_notice import AtRiskNotice
 from .corrections import (
     ComponentScoreCorrection,
     CorrectionField,
@@ -129,6 +130,7 @@ from .subgroup_placement import SubgroupPlacementEvent, SubgroupPlacementKind
 from .transfer_evidence import GroupTransferEvidence
 
 __all__ = [
+    "AtRiskNotice",
     "LanguageLevelCohort",
     "LanguageLevelPlacement",
     "AbsenceCredit",

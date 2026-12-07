@@ -53,6 +53,7 @@ GROUP_ICONS = {
     "monitoring": "activity",
     "syllabus": "file-check",
     "applications": "inbox",
+    "at_risk": "bell",
 }
 DEFAULT_ICON = "sliders-horizontal"
 OVERVIEW_ICON = "layout-dashboard"

@@ -1,0 +1,62 @@
+{% load i18n static at_risk_students_tags %}
+{% comment %}
+«Risk altında olan tələbələr» (sahib 2026-12-08) — q/b limitinə yaxınlaşan / keçən və midterm balı aşağı olan tələbələr.
+Menyu qapısı: rbac_sections.py (`student.records_view`); data qapısı və struktur əhatəsi `{% at_risk_students_panel %}`
+tag-ında render vaxtı yenidən yoxlanır. Süzgəclər `_filter_bar` (avto rejim), səhifə linkləri bölməni yerində yeniləyir
+(AJAX-safe, JS yoxdur). CSS panelin İÇİNDƏDİR.
+{% endcomment %}
+{% if 'at-risk-students' in allowed_sections %}
+<section class="profile-section-panel profile-section--at-risk-students {% if active_section == 'at-risk-students' %}is-active{% endif %}"
+         data-profile-section-panel="at-risk-students"
+         data-source-url="{{ profile_base_url }}?section=at-risk-students">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/at_risk_students.css' %}?v=20261208-1">
+{% at_risk_students_panel as ar %}
+{% if not ar.has_access %}
+    {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-lock" state_title=ar.access_denied_message %}
+{% else %}
+<div class="ars" data-ars-root>
+    {% trans "Q/b limitinə yaxınlaşan və ya keçən, midterm balı aşağı olan tələbələr — fənn üzrə. Siyahı hər açılışda yenilənir; tyutor və dekanlıq onu həftədə bir dəfə bildiriş kimi də alır." context "accounts.at_risk_students" as ar_sub %}
+    {% include "partials/ems_ui/_content_header.html" with header_subtitle=ar_sub %}
+
+    {% if ar.scope_limited %}
+    <p class="ars-scope"><i class="fas fa-circle-info" aria-hidden="true"></i> {% trans "Yalnız sizin əhatənizdəki qrupların tələbələri göstərilir." context "accounts.at_risk_students" %}</p>
+    {% endif %}
+
+    <div class="ems-kpis ems-kpis--4 ars-kpis">
+        <div class="ems-kpi ems-kpi--accent-primary">
+            <div class="ems-kpi__label">{% trans "Tələbə" context "accounts.at_risk_students" %}</div>
+            <div class="ems-kpi__value">{{ ar.stats.students }}</div>
+        </div>
+        <div class="ems-kpi ems-kpi--accent-warning">
+            <div class="ems-kpi__label">{% trans "Q/b limitinə yaxın" context "accounts.at_risk_students" %}</div>
+            <div class="ems-kpi__value">{{ ar.stats.near }}</div>
+        </div>
+        <div class="ems-kpi ems-kpi--accent-danger">
+            <div class="ems-kpi__label">{% trans "Q/b limiti keçib" context "accounts.at_risk_students" %}</div>
+            <div class="ems-kpi__value">{{ ar.stats.over }}</div>
+        </div>
+        <div class="ems-kpi">
+            <div class="ems-kpi__label">{% trans "Aşağı midterm" context "accounts.at_risk_students" %}</div>
+            <div class="ems-kpi__value">{{ ar.stats.midterm }}</div>
+        </div>
+    </div>
+
+    {% include "partials/ems_ui/_filter_bar.html" with filter_section="at-risk-students" filter_prefix="ar_" filter_fields=ar.filter_fields filter_count_label=ar.filter_count_label filter_auto=True filter_bootstrap=True %}
+
+    <div data-ems-filter-target>
+    {% if ar.rows %}
+        {% include "accounts/profile/sections/at_risk_students/_table.html" %}
+    {% elif ar.is_filtered %}
+        {% trans "Süzgəcə uyğun tələbə yoxdur" context "accounts.at_risk_students" as st_title %}
+        {% trans "Süzgəcləri dəyişin və ya «Sıfırla» basın." context "accounts.at_risk_students" as st_body %}
+        {% include "partials/ems_ui/_empty.html" with state_title=st_title state_body=st_body state_icon="fa-magnifying-glass" %}
+    {% else %}
+        {% trans "Hazırda risk altında olan tələbə yoxdur" context "accounts.at_risk_students" as st_title %}
+        {% trans "Q/b limitinə yaxınlaşan və ya midterm balı aşağı olan tələbə olanda burada görünəcək." context "accounts.at_risk_students" as st_body %}
+        {% include "partials/ems_ui/_empty.html" with state_title=st_title state_body=st_body state_icon="fa-user-check" %}
+    {% endif %}
+    </div>
+</div>
+{% endif %}
+</section>
+{% endif %}

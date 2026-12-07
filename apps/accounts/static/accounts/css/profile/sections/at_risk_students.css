@@ -1,0 +1,22 @@
+/* «Risk altında olan tələbələr» — kabinet bölməsi (sahib 2026-12-08).
+ * Şablon: accounts/profile/sections/_at_risk_students.html (+ at_risk_students/_table.html) */
+
+.ars { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ars-scope { margin: 0; font-size: 12.5px; color: var(--ems-neutral-600); }
+.ars-kpis { margin-bottom: 0; }
+
+.ars-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ars-table td, .ars-table th { vertical-align: top; }
+.ars-strong { display: block; font-weight: 700; color: var(--ems-neutral-800); overflow-wrap: anywhere; }
+a.ars-strong { color: var(--ems-primary-700); text-decoration: none; }
+a.ars-strong:hover { text-decoration: underline; }
+.ars-muted { display: block; font-size: 12px; color: var(--ems-neutral-500); overflow-wrap: anywhere; }
+
+.ars-chip {
+    display: inline-flex; align-items: center; margin: 0 4px 3px 0; padding: 1px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; border: 1px solid var(--ems-neutral-200);
+    background: var(--ems-neutral-100); color: var(--ems-neutral-700); white-space: nowrap;
+}
+.ars-chip--near { background: var(--ems-warning-bg); border-color: var(--ems-warning-bd); color: var(--ems-warning-800); }
+.ars-chip--over { background: var(--ems-danger-bg); border-color: var(--ems-danger-200); color: var(--ems-danger-700); }
+.ars-chip--midterm { background: var(--ems-primary-50); border-color: var(--ems-primary-200); color: var(--ems-primary-700); }

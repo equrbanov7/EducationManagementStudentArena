@@ -39,6 +39,8 @@ JOURNAL_REMOVALS_SECTION_PARTIALS: dict[str, str] = {
 #: yerində, ixrac ayrıca GET, əlavə jurnal modalının rəsmi POST-una gedir.
 SUBGROUP_STUDENTS_SECTION_PARTIALS: dict[str, str] = {
     "subgroup-students": "accounts/profile/sections/_subgroup_students.html",
+    # «Risk altında olan tələbələr» (sahib 2026-12-08) — eyni naxış ({% at_risk_students_panel %}, əhatə tag-da).
+    "at-risk-students": "accounts/profile/sections/_at_risk_students.html",
 }
 
 #: «Lab qrupları» (sahib 2026-11-07) — jurnalın laboratoriya qrupları (data ``{% lab_groups_panel %}`` tag-ı ilə, qapı

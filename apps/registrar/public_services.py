@@ -1,6 +1,7 @@
 """Registrar public service exports; implementation ownership stays in registrar."""
 
 from . import analytics  # noqa: F401
+from . import at_risk_read  # noqa: F401 — «Risk altında olan tələbələr» kabinet siyahısı (2026-12-08)
 from . import catalog_console  # noqa: F401
 from . import cohort_plans  # noqa: F401 — qrupun öz qəbul ili planı (workload generation, 2026-10-19)
 from . import course_groups  # noqa: F401
@@ -199,6 +200,7 @@ __all__ = [
     "lab_groups_section",
     "subgroup_students_journals",
     "subgroup_students_read",
+    "at_risk_read",
     "subgroup_students_stats",
     "teacher_journal_list",
     "sync_workload_journal_shares",
