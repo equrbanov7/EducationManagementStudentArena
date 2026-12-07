@@ -89,3 +89,60 @@ def test_refuses_when_real_journal_has_its_own_syllabus(world):
     with pytest.raises(fixer.Refused) as caught:
         _run(world)
     assert caught.value.code == "real_has_own_syllabus"
+
+
+def _slot(world, offering, *, weekday=5, start="15:15", end="16:45", kind="lecture", room="23", week_type="all"):
+    from apps.registrar.models import ScheduleSlot
+
+    return ScheduleSlot.objects.create(
+        organization=world["org"],
+        offering=offering,
+        weekday=weekday,
+        start_time=start,
+        end_time=end,
+        kind=kind,
+        room=room,
+        week_type=week_type,
+    )
+
+
+def test_moves_empty_twin_slots_to_real_journal_and_undo_puts_them_back(world):
+    from apps.registrar.models import ScheduleSlot
+
+    lecture = _slot(world, world["empty"])
+    seminar = _slot(world, world["empty"], start="16:55", end="18:25", kind="seminar", room="28")
+    counts = Counter()
+    batch = fixer.run(organization=world["org"], actor=world["actor"], counts=counts, pin=world["pin"])
+    assert counts["slots_moved"] == 2
+    assert not ScheduleSlot.objects.filter(offering=world["empty"]).exists()
+    copies = ScheduleSlot.objects.filter(offering=world["real"]).order_by("start_time")
+    assert [(s.weekday, str(s.start_time)[:5], s.kind, s.room) for s in copies] == [
+        (5, "15:15", "lecture", "23"),
+        (5, "16:55", "seminar", "28"),
+    ]
+
+    undone = Counter()
+    fixer.undo(organization=world["org"], actor=world["actor"], counts=undone, batch=batch)
+    assert undone["slot_copies_removed"] == 2 and undone["slots_restored"] == 2
+    assert set(ScheduleSlot.objects.filter(offering=world["empty"]).values_list("pk", flat=True)) == {
+        lecture.pk,
+        seminar.pk,
+    }
+    assert not ScheduleSlot.objects.filter(offering=world["real"]).exists()
+
+
+def test_refuses_slot_move_when_real_group_is_busy_at_that_time(world):
+    from apps.registrar.models import CourseOffering as Offering
+    from apps.registrar.models import Subject
+
+    _slot(world, world["empty"])
+    other_subject = Subject.objects.create(organization=world["org"], code="TWX-1", name="Başqa fənn")
+    busy = Offering.objects.create(
+        organization=world["org"], subject=other_subject, period=world["real"].period, group=world["real"].group
+    )
+    _slot(world, busy, start="16:00", end="17:30", week_type="odd")
+    with pytest.raises(fixer.Refused) as caught:
+        _run(world)
+    assert caught.value.code == "real_group_slot_clash"
+    world["syllabus"].refresh_from_db()
+    assert world["syllabus"].offering_id == world["empty"].pk
