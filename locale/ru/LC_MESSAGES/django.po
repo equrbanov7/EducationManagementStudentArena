@@ -128831,12 +128831,8 @@ msgstr ""
 "по лабораторным (5 + 5); вид без оценок считается 0."
 
 msgctxt "registrar.journal_explain"
-msgid ""
-"Buraxılan = üzrsüz q/b sayı (1 q/b = 2 saatlıq dərs); buraxılış həddi saatla "
-"hesablanır."
-msgstr ""
-"Пропущено = число неуважительных пропусков (1 пропуск = 2-часовое занятие); "
-"допуск считается в часах."
+msgid "Buraxılan = üzrsüz q/b sayı / tələbənin q/b limiti (1 q/b = 2 saatlıq dərs)."
+msgstr "Пропущено = неуважительные пропуски / лимит пропусков студента (1 пропуск = 2-часовое занятие)."
 
 msgctxt "registrar.journal_explain"
 msgid ""
@@ -129713,3 +129709,11 @@ msgstr "Для студентов заочной формы и на интенс
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda «ən azı 2 qiymət» qaydası qiyabi tələbələrə və intensiv kurslara tətbiq olunmur: 1 qiymət kifayətdir (1 qiymət 10 → 10). Əyani tələbələrin adi jurnalları üçün qayda dəyişmir. Qiyabi — tələbənin akademik qeydində və ya qrupunda təhsil forması «Qiyabi» olan tələbədir; intensiv kurs — formatı «İntensiv» olan jurnaldır (onun bütün tələbələri)."
 msgstr "Если включено, правило «минимум 2 оценки» не применяется к студентам заочной формы и к интенсивным курсам: достаточно 1 оценки (1 оценка 10 → 10). Для обычных журналов студентов очной формы правило не меняется. Заочный — студент, у которого в академической записи или в группе указана форма обучения «Заочная»; интенсивный курс — журнал с форматом «Интенсивный» (все его студенты)."
+
+msgctxt "registrar.final_sheet"
+msgid "Yekun bal vərəqi"
+msgstr "Итоговая ведомость баллов"
+
+msgctxt "registrar.final_sheet"
+msgid "Yığcam yekun vərəqi Excel (xlsx) olaraq yüklə"
+msgstr "Скачать краткую итоговую ведомость в Excel (xlsx)"

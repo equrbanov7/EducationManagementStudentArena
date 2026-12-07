@@ -148,6 +148,23 @@ def journal_xlsx(request, offering_id):
     return response
 
 
+def final_sheet_xlsx(request, offering_id):
+    """«Yekun bal vərəqi» (sahib 2026-12-07) — «Yekun qiymət» tabının yığcam xlsx-i; giriş jurnal səhifəsi ilə eyni
+    (müəllim, RİM, dekanlıq/tyutor/koordinator öz əhatəsində). Bölünmüş jurnalda yalnız öz sətirləri."""
+    from apps.registrar import final_sheet, journal_access, journal_extras, journal_share_guard
+
+    offering = journal_access.offering_or_404(request, offering_id)
+    if not journal_access.can_open_journal(request, offering):
+        raise Http404
+    scope = journal_share_guard.scope(request.user, offering)
+    breakdown = journal_share_guard.restrict_export(journal_extras.get_final_breakdown(offering), scope)
+    payload = final_sheet.build_workbook(offering=offering, breakdown=breakdown)
+    response = HttpResponse(payload, content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    response["Content-Disposition"] = f'attachment; filename="yekun-bal-vereqi-{offering.subject.code}.xlsx"'
+    _audit_export(offering, request.user)
+    return response
+
+
 def _audit_export(offering, by_user):
     """Best-effort audit entry for a journal export (never blocks the download).
 
