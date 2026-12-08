@@ -402,11 +402,13 @@
     {# Kilidli xana (15 dəq. / köçürülmüş) → «RİM-ə müraciət edib təqdimat yazın» dialoqu (sahib 2026-10-25). #}
     <script src="{% static 'registrar/js/journal_mark_lock.js' %}?v=20261207-live"></script>
     {# Kilid anı canlı (sahib 2026-12-07): vaxtı keçən xana kilidlənir, mətn «… yazmısınız, N dəqiqə keçib». #}
-    <script src="{% static 'registrar/js/journal_cell_lock_timer.js' %}?v=20261208-backdated"></script>
+    <script src="{% static 'registrar/js/journal_cell_lock_timer.js' %}?v=20261208-sync"></script>
+    {# Bir neçə vərəqdə açıq jurnal: kilidə düşməzdən əvvəl təzə məlumat, digər vərəqlər yenilənir (sahib 2026-12-08). #}
+    <script src="{% static 'registrar/js/journal_tab_sync.js' %}?v=20261208-sync2"></script>
     {# Yapışqan başlıq sətri — daxili şaquli scroll olmadan (journal_layout.css §8, 2026-10-19). #}
     <script src="{% static 'registrar/js/journal_sticky_head.js' %}?v=20261019-1"></script>
     {# Avtomatik yadda saxlama — journal_grid.js-dən SONRA (qaralama bərpası + `EMSJournalGrid.clearDraft`), sahib 2026-10-14. #}
-    <script src="{% static 'registrar/js/journal_grid_autosave.js' %}?v=20261208-leave"></script>
+    <script src="{% static 'registrar/js/journal_grid_autosave.js' %}?v=20261208-sync"></script>
     {% if full_edit_active %}<script src="{% static 'registrar/js/journal_full_edit.js' %}?v=20261027-fe"></script>{% endif %}
     {# İkiqat göndəriş qapısı — ayrı fayl (QA P3-11). #}
     <script src="{% static 'registrar/js/journal_submit_guard.js' %}?v=20260906-1"></script>
