@@ -46,6 +46,27 @@ def finished_survey_links(request, organization, base_url, section="evaluation-r
     ]
 
 
+def granted_live_survey_links(request, organization, base_url, section="surveys-inbox", param=PARAM) -> list:
+    """Davam edən ümumi sorğulardan ayarlarda istifadəçiyə (və ya vahidinə) nəticə icazəsi verilənlər — sahib
+    2026-12-08. RİM bunları «Sorğu qurucusu»nda canlı görür, ona görə burada yalnız icazəli baxıcı üçündür."""
+    user = getattr(request, "user", None)
+    if organization is None or user is None or public.can_view_live_results(user, organization, request=request):
+        return []
+    from ..services.survey_access import has_grants, is_granted_viewer
+    from ..services.survey_results import open_general_surveys
+
+    return [
+        {
+            "title": survey.title,
+            "closes_on": survey.closes_on,
+            "live": True,
+            "url": f"{base_url}?section={section}&{param}={survey.pk}",
+        }
+        for survey in open_general_surveys(organization)
+        if has_grants(survey) and is_granted_viewer(survey, user, request=request)
+    ]
+
+
 def _survey(organization, raw):
     try:
         pk = uuid.UUID(str(raw))

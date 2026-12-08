@@ -94,14 +94,22 @@ def visible_results_state(survey, user, request=None, today=None) -> str:
     """İstifadəçiyə görə nəticə vəziyyəti: ``draft`` | ``locked`` | ``live`` | ``ready``.
 
     Sahib 2026-12-02: BİTMƏMİŞ sorğunun nəticəsini (anonim canlı aqreqat da, şəxsli sorğunun
-    canlı nəticəsi də) YALNIZ RİM rəhbəri görür (``access.can_view_live_results``); digərlərinə
-    sorğu bağlanana qədər ``locked`` — yalnız iştirak. Anonimlik hədləri RİM rəhbərinə də qalır.
+    canlı nəticəsi də) RİM görür (``access.can_view_live_results``) və — sahib 2026-12-08 — ayarlarda
+    nəticəyə baxmaq icazəsi verilən şəxs / vahid üzvü (``survey_access.is_granted_viewer``); digərlərinə
+    sorğu bağlanana qədər ``locked`` — yalnız iştirak. Anonimlik hədləri hamıya qalır.
     """
     today = today or timezone.localdate()
     state = results_state(survey, today)
     if state == "draft" or is_finished(survey, today):
         return state
     if can_view_live_results(user, survey.organization, request=request):
+        return state
+    # Sahib 2026-12-08: «icazə verdim, amma aktiv olmadı» — ayarlarda AÇIQ seçilmiş şəxs / vahid
+    # (``results_viewers``) sorğu davam edərkən də aqreqatı görür (k-həddi qalır); yaradan və digər idarəçi
+    # üçün 2026-12-02 qaydası (yalnız iştirak) dəyişmir.
+    from .survey_access import is_granted_viewer
+
+    if is_granted_viewer(survey, user, request=request):
         return state
     return "locked"
 

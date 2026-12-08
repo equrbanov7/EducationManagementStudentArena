@@ -129644,3 +129644,7 @@ msgstr "Yanıt vermediniz — puanınız sıfırlandı"
 msgctxt "live_exam.power_modes"
 msgid "−{points} xal"
 msgstr "−{points} puan"
+
+msgctxt "surveys.inbox"
+msgid "davam edir — canlı nəticə"
+msgstr "devam ediyor — canlı sonuç"
