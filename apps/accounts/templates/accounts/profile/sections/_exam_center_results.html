@@ -10,13 +10,16 @@ filtr seçimləri kaskadlı olaraq cavabla gəlir (layihənin axtarışlı Boots
 qrup seçilməyibsə cədvəl səhifələnir (`EMSPager`), qrup seçiləndə çərçivə daxilində aşağı sürüşdükcə yüklənir.
 Müraciət `applications:create` (`kind=texniki` → RİM) ilə göndərilir. CSP: inline JS/CSS yoxdur
 (`#efr-i18n` — yalnız JSON data bloku).
+Yüklənmə (2026-12-09): ilk boyamada skelet kartlar / ÜMG / cədvəl sətirləri və «hesablanır» mətni (JS gəlməmiş də
+görünür), nazik üst zolaq (`data-efr-progress`), `aria-busy`; cədvəl və xülasə iki paralel sorğu ilə gəlir.
 {% endcomment %}
 {% if 'exam-center-results' in allowed_sections %}
 {% trans "Hər tələbənin hər fənn üzrə yekun nəticəsi: giriş balı, imtahan balı, apellyasiya, yekun bal və qiymət (A–F). Filtrləri seçin — cədvəl dərhal yenilənir; sütun başlığı sıralayır." context "exams.final_results" as efr_subtitle %}
 <section class="profile-section-panel profile-section--exam-center-results {% if active_section == 'exam-center-results' %}is-active{% endif %}"
          data-profile-section-panel="exam-center-results"
          data-source-url="{{ profile_base_url }}?section=exam-center-results">
-<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/exam_center_results.css' %}?v=20261208-2">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/exam_center_results.css' %}?v=20261209-1">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/exam_center_results_loading.css' %}?v=20261209-1">
 
 <div class="efr"
      data-efr
@@ -25,6 +28,7 @@ Müraciət `applications:create` (`kind=texniki` → RİM) ilə göndərilir. CS
      data-sheet-url="{% url 'registrar:final_sheet_xlsx' '00000000-0000-0000-0000-000000000000' %}"
      data-apply-url="{% url 'applications:create' %}"
      data-applications-url="{{ profile_base_url }}?section=applications">
+  <div class="efr-progress is-active" data-efr-progress aria-hidden="true"><span class="efr-progress__bar"></span></div>
   {% include "partials/ems_ui/_content_header.html" with header_subtitle=efr_subtitle header_actions_include="accounts/profile/sections/_exam_center_results_actions.html" %}
 
   {% trans "Tədris ili" context "exams.final_results" as l_year %}{% trans "Semestr" context "exams.final_results" as l_period %}{% trans "Fakültə" context "exams.final_results" as l_faculty %}{% trans "İxtisas" context "exams.final_results" as l_specialty %}{% trans "Kafedra (fənnin)" context "exams.final_results" as l_chair %}{% trans "Kurs" context "exams.final_results" as l_course %}{% trans "Təhsil forması" context "exams.final_results" as l_form %}{% trans "Qrup" context "exams.final_results" as l_group %}{% trans "Fənn" context "exams.final_results" as l_subject %}{% trans "İmtahan növü" context "exams.final_results" as l_kind %}{% trans "Nəticə" context "exams.final_results" as l_status %}
@@ -49,9 +53,10 @@ Müraciət `applications:create` (`kind=texniki` → RİM) ilə göndərilir. CS
 
   <p class="efr-meta" data-efr-meta aria-live="polite"></p>
 
-  <div class="ems-kpis efr-kpis" data-efr-kpis>
-    {% for i in "123456" %}<div class="ems-kpi ems-kpi--skeleton" aria-hidden="true"></div>{% endfor %}
+  <div class="ems-kpis efr-kpis" data-efr-kpis aria-busy="true">
+    {% for i in "123456" %}<div class="ems-kpi ems-kpi--skeleton efr-skel-kpi" aria-hidden="true"><span class="skeleton skeleton-line skeleton-line--w55"></span><span class="skeleton skeleton-line skeleton-line--lg efr-skel-kpi__value"></span><span class="skeleton skeleton-line skeleton-line--w40"></span></div>{% endfor %}
   </div>
+  <div class="efr-state efr-stats-state ems-state" data-efr-stats-state hidden></div>
 
   <div class="efr-letters" data-efr-letters hidden></div>
 
@@ -60,16 +65,20 @@ Müraciət `applications:create` (`kind=texniki` → RİM) ilə göndərilir. CS
       <span class="efr-top__title"><i class="fas fa-trophy" aria-hidden="true"></i> {% trans "Ən yüksək ÜMG" context "exams.final_results" %}</span>
       <span class="efr-top__hint">{% trans "Seçilmiş fakültə / ixtisas / qrup / kurs / forma üzrə ilk 10 tələbə" context "exams.final_results" %}</span>
     </summary>
-    <div class="efr-top__body">
+    <div class="efr-top__body" data-efr-top-body aria-busy="true">
       <div class="efr-seg" role="group" aria-label="{% trans 'ÜMG əhatəsi' context 'exams.final_results' %}">
         <button type="button" class="efr-seg__btn is-active" data-efr-uomg="semester" aria-pressed="true">{% trans "Bu semestr" context "exams.final_results" %}</button>
         <button type="button" class="efr-seg__btn" data-efr-uomg="year" aria-pressed="false">{% trans "Bütün tədris ili" context "exams.final_results" %}</button>
       </div>
-      <ol class="efr-top__list" data-efr-top></ol>
+      <ol class="efr-top__list" data-efr-top>
+        {% for i in "12345" %}<li class="efr-top__item efr-skel-top" aria-hidden="true"><span class="skeleton skeleton-circle efr-skel-top__rank"></span><span class="efr-top__who skeleton-stack"><span class="skeleton skeleton-line skeleton-line--w70"></span><span class="skeleton skeleton-line skeleton-line--w40"></span></span><span class="skeleton skeleton-line efr-skel-top__score"></span></li>{% endfor %}
+      </ol>
     </div>
   </details>
 
-  <div class="efr-tablebox" data-efr-box>
+  <div class="efr-group-sheets" data-efr-group-sheets hidden></div>
+
+  <div class="efr-tablebox" data-efr-box aria-busy="true">
     <div class="ems-tablescroll efr-scroll" data-efr-scroll>
       <table class="ems-table ems-table--compact efr-table">
         <thead>
@@ -89,11 +98,16 @@ Müraciət `applications:create` (`kind=texniki` → RİM) ilə göndərilir. CS
             <th scope="col" class="efr-col-act"><span class="sr-only">{% trans "Müraciət" context "exams.final_results" %}</span></th>
           </tr>
         </thead>
-        <tbody data-efr-rows></tbody>
+        <tbody data-efr-rows>
+          {% for i in "12345678" %}<tr class="efr-skel-row" aria-hidden="true">{% for j in "1234567890123" %}<td><span class="skeleton skeleton-line"></span></td>{% endfor %}</tr>{% endfor %}
+        </tbody>
       </table>
       <div class="efr-more" data-efr-more hidden><span class="efr-spinner" aria-hidden="true"></span> {% trans "Yüklənir…" context "exams.final_results" %}</div>
     </div>
-    <div class="efr-state" data-efr-state hidden></div>
+    <div class="efr-state ems-state" data-efr-state data-kind="loading" role="status">
+      <span class="ems-state__icon efr-spinner" aria-hidden="true"></span>
+      <p class="ems-state__title efr-state__text">{% trans 'Nəticələr hesablanır…' %}</p>
+    </div>
     <div class="efr-pager" data-efr-pager></div>
   </div>
 
@@ -115,6 +129,11 @@ Müraciət `applications:create` (`kind=texniki` → RİM) ilə göndərilir. CS
   "none": "{% trans 'Bu filtrlərə uyğun nəticə tapılmadı.'|escapejs %}",
   "error": "{% trans 'Məlumat yüklənmədi. Yenidən cəhd edin.'|escapejs %}",
   "loading": "{% trans 'Nəticələr hesablanır…'|escapejs %}",
+  "loading_hint": "{% trans 'Böyük semestrdə ilk hesablama bir az çəkə bilər — səhifəni bağlamayın.' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "retry": "{% trans 'Yenidən cəhd et' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "offline": "{% trans 'İnternet bağlantısı yoxdur. Bağlantı bərpa olunanda yenidən cəhd edin.' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "stats_error": "{% trans 'Xülasə və ÜMG reytinqi yüklənmədi.' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "stale": "{% trans 'arxa planda yenilənir' context 'exams.final_results' as v %}{{ v|escapejs }}",
   "rows": "{% trans 'sətir'|escapejs %}",
   "updated": "{% trans 'hesablanıb'|escapejs %}",
   "kpi_count": "{% trans 'Tələbə × fənn'|escapejs %}",
@@ -143,6 +162,8 @@ Müraciət `applications:create` (`kind=texniki` → RİM) ilə göndərilir. CS
   "report": "{% trans 'Səhv var?'|escapejs %}",
   "report_title": "{% trans 'Bu balda səhv var — RİM-ə yaz'|escapejs %}",
   "sheet": "{% trans 'Yekun bal vərəqi' context 'registrar.final_sheet' as v %}{{ v|escapejs }}",
+  "sheet_student": "{% trans 'Tələbənin yekun bal vərəqi' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "sheet_group": "{% trans 'Qrupun yekun bal vərəqi' context 'exams.final_results' as v %}{{ v|escapejs }}",
   "credits": "{% trans 'kredit'|escapejs %}",
   "subjects": "{% trans 'fənn'|escapejs %}",
   "fails": "{% trans 'kəsr'|escapejs %}",
@@ -173,8 +194,10 @@ Müraciət `applications:create` (`kind=texniki` → RİM) ilə göndərilir. CS
   "form_part_time": "{% trans 'Qiyabi'|escapejs %}",
   "form_distance": "{% trans 'Distant'|escapejs %}"
 }</script>
-<script defer src="{% static 'accounts/js/profile/exam_center_results_cells.js' %}?v=20261208-1"></script>
-<script defer src="{% static 'accounts/js/profile/exam_center_results.js' %}?v=20261208-1"></script>
+<script defer src="{% static 'accounts/js/profile/exam_center_results_cells.js' %}?v=20261209-1"></script>
+<script defer src="{% static 'accounts/js/profile/exam_center_results_loading.js' %}?v=20261209-1"></script>
+<script defer src="{% static 'accounts/js/profile/exam_center_results_render.js' %}?v=20261209-1"></script>
+<script defer src="{% static 'accounts/js/profile/exam_center_results.js' %}?v=20261209-1"></script>
 <script defer src="{% static 'accounts/js/profile/exam_center_results_apply.js' %}?v=20261206-1"></script>
 </section>
 {% endif %}

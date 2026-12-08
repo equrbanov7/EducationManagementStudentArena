@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from types import SimpleNamespace
 from unittest import mock
 
@@ -9,13 +10,13 @@ from django.core.cache import cache
 from django.test import SimpleTestCase, override_settings
 
 from apps.exams.services import final_results_warm
-from apps.registrar import final_results
+from apps.registrar import final_results, final_results_cache
 
 _LOCMEM = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "finres-warm"}}
 
 
 def _data(tag):
-    return {"version": final_results.CACHE_VERSION, "tag": tag, "rows": [], "seconds": 0.1}
+    return {"version": final_results.CACHE_VERSION, "tag": tag, "rows": [], "seconds": 0.1, "built_at": time.time()}
 
 
 @override_settings(CACHES=_LOCMEM)
@@ -25,13 +26,16 @@ class DatasetLockTests(SimpleTestCase):
 
     def setUp(self):
         cache.clear()
+        final_results_cache.memo_clear()
         self.key = final_results.cache_key(self.org.pk, self.period.pk)
 
     def test_waits_for_parallel_builder_instead_of_building_again(self):
         cache.add(f"{self.key}:lock", 1, 60)  # başqa proses qurur
 
         def other_process_finishes(_seconds):
-            cache.set(self.key, _data("other"), 60)
+            # Digər proses də cari data versiyası ilə yazır (2026-12-09: versiyasız / köhnə versiyalı dəst rədd olunur).
+            token, _stamp = final_results_cache.versions(self.key)
+            final_results_cache.store(self.key, {**_data("other"), "token": token}, 60)
 
         with (
             mock.patch.object(final_results, "build_dataset") as build,

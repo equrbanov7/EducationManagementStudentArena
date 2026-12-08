@@ -200,6 +200,29 @@ def sort_rows(data, rows, flt: Filters) -> list:
     return sorted(rows, key=_key(data, flt.sort), reverse=flt.desc)
 
 
+def ordered_indices(data, flt: Filters) -> list:
+    """``sort_rows(filter_rows(…))`` ilə EYNİ sıra, amma ``data["rows"]`` indeksləri kimi — keşlənə bilsin
+    (2026-12-09: səhifə vərəqləmək bütün dəsti yenidən süzüb sıralamasın)."""
+    rows = data["rows"]
+    keep = {id(row) for row in filter_rows(data, flt)}
+    key = _key(data, flt.sort)
+    picked = [index for index, row in enumerate(rows) if id(row) in keep]
+    picked.sort(key=lambda index: key(rows[index]), reverse=flt.desc)
+    return picked
+
+
+def group_sheets(data, flt: Filters) -> list:
+    """Qrup seçiləndə qrupun BÜTÖV «Yekun bal vərəqi» linkləri — qrupun fənləri (fənn seçilibsə yalnız o)."""
+    if not flt.group:
+        return []
+    items = [
+        {"offering": offering_id, "subject": subject}
+        for offering_id, (subject_id, subject, group_id, _chairs, _online) in data["offerings"].items()
+        if group_id == flt.group and (not flt.subject or subject_id == flt.subject)
+    ]
+    return sorted(items, key=lambda item: item["subject"].casefold())
+
+
 # ── Göstərmə ────────────────────────────────────────────────────────────────
 
 
@@ -273,6 +296,8 @@ def serialize(data, rows) -> list:
             {
                 "id": row[IDX["id"]],
                 "offering": row[IDX["offering"]],  # «Yekun bal vərəqi» linki (sahib 2026-12-07)
+                # Sətrin vərəqi yalnız bu tələbənin (``?student=<User pk>``, 2026-12-09) — daxili heyət ekranı.
+                "student_id": row[IDX["student"]],
                 "name": student[0],
                 "username": student[1],
                 "fin": student[2],
@@ -461,7 +486,9 @@ __all__ = [
     "SORTS",
     "STATUSES",
     "filter_rows",
+    "group_sheets",
     "options",
+    "ordered_indices",
     "serialize",
     "sort_rows",
     "status_label",

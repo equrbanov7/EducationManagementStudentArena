@@ -130076,3 +130076,31 @@ msgstr "Təkrar imtahanın apellyasiya balı yazıldı."
 msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
+
+msgctxt "exams.final_results"
+msgid "Böyük semestrdə ilk hesablama bir az çəkə bilər — səhifəni bağlamayın."
+msgstr "Böyük semestrdə ilk hesablama bir az çəkə bilər — səhifəni bağlamayın."
+
+msgctxt "exams.final_results"
+msgid "Yenidən cəhd et"
+msgstr "Yenidən cəhd et"
+
+msgctxt "exams.final_results"
+msgid "İnternet bağlantısı yoxdur. Bağlantı bərpa olunanda yenidən cəhd edin."
+msgstr "İnternet bağlantısı yoxdur. Bağlantı bərpa olunanda yenidən cəhd edin."
+
+msgctxt "exams.final_results"
+msgid "Xülasə və ÜMG reytinqi yüklənmədi."
+msgstr "Xülasə və ÜMG reytinqi yüklənmədi."
+
+msgctxt "exams.final_results"
+msgid "arxa planda yenilənir"
+msgstr "arxa planda yenilənir"
+
+msgctxt "exams.final_results"
+msgid "Tələbənin yekun bal vərəqi"
+msgstr "Tələbənin yekun bal vərəqi"
+
+msgctxt "exams.final_results"
+msgid "Qrupun yekun bal vərəqi"
+msgstr "Qrupun yekun bal vərəqi"

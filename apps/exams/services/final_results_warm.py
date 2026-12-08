@@ -12,6 +12,7 @@ from __future__ import annotations
 import logging
 
 from django.apps import apps as django_apps
+from django.core.cache import cache
 
 from apps.exams.models import Exam
 from apps.registrar.public import final_results
@@ -48,3 +49,34 @@ def warm_current_periods() -> list[str]:
             continue
         done.append(f"{organization.slug}: {len(data['rows'])} sətir, {data['seconds']} san")
     return done
+
+
+def _queued_key(organization_id, period_id) -> str:
+    return f"{final_results.cache_key(organization_id, period_id)}:queued"
+
+
+def schedule_rebuild(organization, period) -> bool:
+    """Köhnəlmiş dəsti arxa planda (``heavy`` növbəsi) yenidən qurdur — eyni dəst üçün bir dəfə (2026-12-09).
+
+    Ekran köhnə dəsti dərhal göstərir («hesablanıb HH:MM»), növbəti açılış təzəsini alır."""
+    from apps.exams.tasks import rebuild_final_results
+
+    if not cache.add(_queued_key(organization.pk, period.pk), 1, final_results.BUILD_LOCK_TTL):
+        return False
+    rebuild_final_results.delay(str(organization.pk), str(period.pk))
+    return True
+
+
+def rebuild_period(organization_id, period_id) -> str:
+    """``schedule_rebuild``-in işi: dəsti ``refresh`` ilə yenidən qurub keşə yazır."""
+    Organization = django_apps.get_model("organizations", "Organization")
+    AcademicPeriod = django_apps.get_model("organizations", "AcademicPeriod")
+    try:
+        organization = Organization.objects.get(pk=organization_id)
+        period = AcademicPeriod.objects.get(pk=period_id, organization=organization)
+        data = final_results.dataset(organization, period, online_kinds=online_kinds(period), refresh=True)
+        return f"{organization.slug}: {len(data['rows'])} sətir, {data['seconds']} san"
+    except (Organization.DoesNotExist, AcademicPeriod.DoesNotExist):
+        return "skip"
+    finally:
+        cache.delete(_queued_key(organization_id, period_id))

@@ -130892,3 +130892,31 @@ msgstr "The retake exam appeal score has been recorded."
 msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "An appeal score can only be recorded for a completed 25% application that already has a result."
+
+msgctxt "exams.final_results"
+msgid "Böyük semestrdə ilk hesablama bir az çəkə bilər — səhifəni bağlamayın."
+msgstr "The first calculation of a large semester may take a moment — please keep the page open."
+
+msgctxt "exams.final_results"
+msgid "Yenidən cəhd et"
+msgstr "Try again"
+
+msgctxt "exams.final_results"
+msgid "İnternet bağlantısı yoxdur. Bağlantı bərpa olunanda yenidən cəhd edin."
+msgstr "No internet connection. Try again once the connection is back."
+
+msgctxt "exams.final_results"
+msgid "Xülasə və ÜMG reytinqi yüklənmədi."
+msgstr "The summary and the GPA ranking could not be loaded."
+
+msgctxt "exams.final_results"
+msgid "arxa planda yenilənir"
+msgstr "updating in the background"
+
+msgctxt "exams.final_results"
+msgid "Tələbənin yekun bal vərəqi"
+msgstr "Student's final score sheet"
+
+msgctxt "exams.final_results"
+msgid "Qrupun yekun bal vərəqi"
+msgstr "Group's final score sheet"
