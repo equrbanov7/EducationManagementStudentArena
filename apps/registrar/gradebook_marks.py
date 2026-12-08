@@ -217,6 +217,9 @@ def save_marks(
     by_user_id = getattr(by_user, "pk", None)
     reason_required = 0  # «Data bərpası»: qapını keçməli, amma səbəbsiz gələn xanalar
     conflict_cells = []  # vərəqin gördüyü dəyər bazadakından fərqlidir — üzərinə yazılmır (journal_mark_version)
+    unchanged = (
+        0  # bazadakı ilə EYNİ dəyər (təkrar göndəriş) — yazılmır, amma «yazılmadı» da sayılmır (sahib 2026-12-08)
+    )
     full_changes, to_clear, unlock_db = [], [], False
     # Sahib 2026-12-07: yazılmayan xana səssiz itmir — klientə ``locked_cells`` (səbəb + bazadakı dəyər), RİM-ə audit.
     refused = journal_cell_locks.Refusals(now=now)
@@ -228,9 +231,10 @@ def save_marks(
         mark = existing.get((lesson.id, enrollment.id))
         clearing = entry.get("status") == CLEAR
         expected = entry.get("expected")
-        if expected is not None and not mark_version.matches(mark, expected):
+        if expected is not None and not mark_version.matches_any(mark, expected, entry.get("expected_sent")):
             if mark is not None and not clearing and not _differs(mark, entry, lesson):
-                continue  # göndərilən dəyər onsuz da bazadakıdır — yazılacaq heç nə yoxdur
+                unchanged += 1  # göndərilən dəyər onsuz da bazadakıdır (cavabı itən sorğunun təkrarı) — problem deyil
+                continue
             conflict_cells.append(f"{lesson.id}__{enrollment.id}")
             continue
         if clearing and (mark is None or not full_edit):
@@ -279,6 +283,7 @@ def save_marks(
         if lock:
             # Kilidli xana yazılmır. Grid-in geri göndərdiyi EYNİ dəyər səssiz keçir; fərqli dəyər — kilid cavabı.
             if not (clearing or _differs(mark, entry, lesson)):
+                unchanged += 1
                 continue
             if not (full_edit and override_locks) or lock == journal_edit_windows.LOCK_CORRECTED:
                 locked += 1
@@ -296,6 +301,7 @@ def save_marks(
             bypass = bypass or bool(reason)
         bypass = bypass or clearing
         if bypass and not clearing and mark is not None and not _differs(mark, entry, lesson):
+            unchanged += 1
             continue  # dəyişməyən (geri göndərilən) xana — səbəb tələb olunmur
         if bypass and not full_reason:
             reason_required += 1
@@ -451,6 +457,8 @@ def save_marks(
         result["reason_required"] = reason_required
     if conflict_cells:
         result.update(conflict=len(conflict_cells), conflict_cells=conflict_cells)
+    if unchanged:
+        result["unchanged"] = unchanged
     return result
 
 

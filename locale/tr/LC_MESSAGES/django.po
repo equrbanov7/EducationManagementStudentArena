@@ -129597,6 +129597,10 @@ msgctxt "announcements.manage"
 msgid "Əsas mətn Azərbaycan dilindədir. Əlavə dil seçin və tərcüməni yazın — istifadəçi saytı həmin dildə açanda elan o dildə görünəcək."
 msgstr "Ana metin Azerbaycan Türkçesidir. Ek bir dil seçip çeviriyi yazın — siteyi o dilde açan kullanıcılar duyuruyu o dilde görür."
 
+msgctxt "registrar.journal_autosave"
+msgid "İnternet bağlantısı yoxdur — yazdıqlarınız bu cihazda saxlanılır və bağlantı bərpa olunan kimi avtomatik göndəriləcək. Səhifəni bağlamayın."
+msgstr "İnternet bağlantısı yok — girdikleriniz bu cihazda saklanıyor ve bağlantı geri gelir gelmez otomatik olarak gönderilecek. Sayfayı kapatmayın."
+
 msgctxt "live_exam.power_modes"
 msgid "×4 və ya sıfır"
 msgstr "×4 ya da sıfır"

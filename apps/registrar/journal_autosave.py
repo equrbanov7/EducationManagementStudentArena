@@ -27,7 +27,14 @@ def requested(request) -> bool:
 
 
 def saved(
-    *, sent: int, written: int, rejected: int = 0, blocked: bool = False, conflict_cells=(), locked_cells=()
+    *,
+    sent: int,
+    written: int,
+    rejected: int = 0,
+    blocked: bool = False,
+    conflict_cells=(),
+    locked_cells=(),
+    unchanged: int = 0,
 ) -> JsonResponse:
     """Yazı getdi. ``skipped`` — server qaydası ilə ötürülən xanalar (kilid / dərs günü / pəncərə).
 
@@ -40,7 +47,9 @@ def saved(
     """
     conflict_cells = list(conflict_cells or [])
     locked_cells = list(locked_cells or [])
-    skipped = max(0, sent - written - rejected - len(conflict_cells))
+    # ``unchanged`` (2026-12-08) — bazadakı ilə eyni dəyər (cavabı itən sorğunun təkrarı): yazılmalı bir şey yox idi,
+    # «N xana yazılmadı» xəbərdarlığına düşmür.
+    skipped = max(0, sent - written - rejected - len(conflict_cells) - unchanged)
     return JsonResponse(
         {
             "ok": True,
@@ -66,7 +75,12 @@ def marks_response(result: dict, *, sent: int) -> JsonResponse:
     if result.get("locked") and not written and not conflict_cells:
         return refused(result["locked_reason"], code="mark_locked", locked_cells=locked_cells)
     return saved(
-        sent=sent, written=written, rejected=rejected, conflict_cells=conflict_cells, locked_cells=locked_cells
+        sent=sent,
+        written=written,
+        rejected=rejected,
+        conflict_cells=conflict_cells,
+        locked_cells=locked_cells,
+        unchanged=result.get("unchanged", 0),
     )
 
 

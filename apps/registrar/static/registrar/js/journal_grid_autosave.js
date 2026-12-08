@@ -25,6 +25,15 @@
    saxlanmamış dəyərə yenilənmir və mətn toast + status sətrində görünür — 200 və 409 cavabında eyni.
    `pageshow` (bfcache) — «Geri» ilə qayıdanda köhnə grid yox, təzə səhifə (server də `Cache-Control: no-store`).
 
+   İNTERNET KƏSİLƏNDƏ (sahib 2026-12-08: «internet olmasa yazılsa nə olacaq»):
+   * Xana ekranda və brauzer qaralamasında (localStorage) qalır; vəziyyət sətrində «İnternet yoxdur …» yazılır.
+   * Təkrar cəhd ≤ 30 san.-dən bir; brauzer `online` deyən kimi DƏRHAL göndərilir. İlişən sorğu 20 san.-də kəsilir.
+   * Cavabı itən sorğu serverə çatıb yazılmış ola bilər: göndərilən dəyər xananın gizli `origsent__` sahəsində
+     saxlanır və növbəti göndərişə qoşulur — server onu bu vərəqin ÖZ yazısı kimi tanıyır, düzəliş «toqquşma» sayılmır
+     (apps/registrar/journal_mark_version.matches_any). Qaralama da bu sahəni saxlayır (yenilənmədən sonra bərpa).
+   * Yazılmamış xana varkən və internet yoxdursa səhifədən çıxmaq brauzerin «Səhifəni tərk edirsiniz?» sualını verir;
+     oflayn `sendBeacon` göndərilmiş sayılmır (qaralama silinməsin).
+
    SERVER həlledicidir: ünvan və qaydalar «Yadda saxla» ilə EYNİDİR (apps/registrar/journal_autosave.py);
    cavab JSON-dur. Dublikat yoxdur — xana (dərs, qeydiyyat) üzrə unikaldır, təkrar göndəriş eyni dəyəri
    yazır. «Yadda saxla» düyməsi ehtiyat yol kimi işləyir. Uğurdan sonra brauzer qaralaması silinir
@@ -38,6 +47,8 @@
     var CONTROL = "select[data-jd-semselect], select[data-jd-kscore]";
     var DEBOUNCE_MS = 800;
     var MAX_BACKOFF_MS = 30000;
+    var REQUEST_TIMEOUT_MS = 20000; // ilişən sorğu (Wi-Fi var, internet yox) növbəni saxlamasın
+    var SENT_MAX = 5; // bir xanada yadda saxlanan cavabsız göndəriş sayı
     var states = new WeakMap();
 
     function grid() {
@@ -105,7 +116,7 @@
         el.classList.toggle("is-saving", kind === "saving");
         el.classList.toggle("is-saved", kind === "saved");
         el.classList.toggle("is-warning", kind === "partial");
-        el.classList.toggle("is-error", kind === "error" || kind === "retrying");
+        el.classList.toggle("is-error", kind === "error" || kind === "retrying" || kind === "offline");
     }
 
     function message(form, key) {
@@ -153,6 +164,44 @@
         orig.value = sentValue === undefined ? cellValue(select) : sentValue;
     }
 
+    // ── Cavabı gəlməyən göndəriş (2026-12-08) ─────────────────────────────────────────────────────────
+    function sentField(select, create) {
+        var cell = select.closest("td") || select.parentElement;
+        var orig = cell && cell.querySelector("input[data-jd-orig]");
+        if (!orig) return null;
+        var field = cell.querySelector("input[data-jd-origsent]");
+        if (!field && create) {
+            field = document.createElement("input");
+            field.type = "hidden";
+            field.name = "origsent__" + orig.name.slice("orig__".length);
+            field.setAttribute("data-jd-origsent", "");
+            cell.appendChild(field);
+        }
+        return field;
+    }
+
+    function rememberSent(select, value) {
+        if (!value) return;
+        var field = sentField(select, true);
+        if (!field) return;
+        var list = field.value ? field.value.split(";") : [];
+        if (list.indexOf(value) < 0) list.push(value);
+        field.value = list.slice(-SENT_MAX).join(";");
+    }
+
+    function forgetSent(select) {
+        var field = sentField(select, false);
+        if (field) field.parentNode.removeChild(field);
+    }
+
+    function keepDraft() {
+        if (typeof grid().saveDraft === "function") grid().saveDraft();
+    }
+
+    function offline() {
+        return window.navigator && window.navigator.onLine === false;
+    }
+
     function markConflict(select) {
         var cell = select.closest("td") || select.parentElement;
         if (cell) cell.classList.add("jd-cell--conflict");
@@ -197,8 +246,18 @@
         var url = form.getAttribute("data-jd-autosave-url") || form.action;
         st.inflight = true;
         status(form, "saving");
-        window.EMSCore.fetchJSON(url, { method: "POST", body: payload(form, controls) })
+        var options = { method: "POST", body: payload(form, controls) };
+        var abortTimer = 0;
+        if (typeof window.AbortController === "function") {
+            var controller = new window.AbortController();
+            options.signal = controller.signal;
+            abortTimer = window.setTimeout(function () {
+                controller.abort();
+            }, REQUEST_TIMEOUT_MS);
+        }
+        window.EMSCore.fetchJSON(url, options)
             .then(function (data) {
+                window.clearTimeout(abortTimer);
                 if (!data || typeof data !== "object" || data.ok !== true) {
                     var bad = new Error("autosave: unexpected response");
                     bad.status = 400;
@@ -215,6 +274,7 @@
                     if (refused.keys[cellKey(pair[0])]) return; // bazadakı dəyərə qaytarılıb — orig yenilənmir
                     // Toqquşan xana da «göndərilmiş» sayılır (təkrar göndəriş eyni rəddi alar) — amma işarələnir.
                     st.saved.set(pair[0], pair[1]);
+                    forgetSent(pair[0]); // server cavab verdi — cavabsız göndəriş yoxdur
                     if (conflicts[cellKey(pair[0])]) markConflict(pair[0]);
                     else refreshOrig(pair[0], pair[2]);
                 });
@@ -227,6 +287,7 @@
                 else settleClean(form, st);
             })
             .catch(function (err) {
+                window.clearTimeout(abortTimer);
                 st.inflight = false;
                 var code = err && err.status ? err.status : 0;
                 if (code >= 400 && code < 500 && code !== 408 && code !== 429) {
@@ -259,13 +320,18 @@
                     );
                     return;
                 }
+                // Sorğu serverə çatıb yazılmış ola bilər (cavab itdi) — göndərilən dəyər «öz yazım» kimi saxlanır.
+                sentValues.forEach(function (pair) {
+                    rememberSent(pair[0], pair[2]);
+                });
+                keepDraft();
                 st.attempts += 1;
                 var delay = Math.min(MAX_BACKOFF_MS, 1000 * Math.pow(2, st.attempts));
                 window.clearTimeout(st.retryTimer);
                 st.retryTimer = window.setTimeout(function () {
                     flush(form);
                 }, delay);
-                status(form, "retrying");
+                status(form, offline() ? "offline" : "retrying");
                 var retry = form.querySelector("[data-jd-autosave-retry]");
                 if (retry) retry.hidden = false;
             });
@@ -280,6 +346,8 @@
         if (st.stopped) return;
         var controls = changed(form, st);
         if (!controls.length) return;
+        // Oflayn göndəriş heç yerə çatmır — «göndərilmiş» sayılsa qaralama sonra silinə bilərdi (2026-12-08).
+        if (offline()) return;
         var url = form.getAttribute("data-jd-autosave-url") || form.action;
         var body = payload(form, controls);
         var sent = false;
@@ -305,6 +373,28 @@
 
     function eachForm(fn) {
         Array.prototype.forEach.call(document.querySelectorAll(FORM), fn);
+    }
+
+    // Yazılmamış xana var və çatdırmaq mümkün deyil (oflayn və ya təkrar cəhd gedir).
+    function atRisk() {
+        var risky = false;
+        eachForm(function (form) {
+            var st = state(form);
+            if (st.stopped && !offline()) return; // 4xx rəddi — səbəb artıq göstərilib, qaralama qalır
+            if (changed(form, st).length && (offline() || st.attempts > 0)) risky = true;
+        });
+        return risky;
+    }
+
+    // Bağlantı qayıtdı — gözləmədən göndər (geri çəkilmə taymerini gözləmə).
+    function reconnect() {
+        eachForm(function (form) {
+            var st = state(form);
+            if (st.stopped || !changed(form, st).length) return;
+            st.attempts = 0;
+            window.clearTimeout(st.retryTimer);
+            flush(form);
+        });
     }
 
     if (!window.EMSDelegate || !window.EMSCore || typeof window.EMSCore.fetchJSON !== "function") return;
@@ -360,8 +450,20 @@
             window.addEventListener("pageshow", function (event) {
                 if (event.persisted && document.querySelector(FORM)) api.reload();
             });
-            window.addEventListener("beforeunload", function () {
+            window.addEventListener("beforeunload", function (event) {
+                if (atRisk()) {
+                    // Brauzerin «Səhifəni tərk edirsiniz?» sualı; xanalar qaralamada qalır (sahib 2026-12-08).
+                    event.preventDefault();
+                    event.returnValue = "";
+                    return;
+                }
                 eachForm(beacon);
+            });
+            window.addEventListener("online", reconnect);
+            window.addEventListener("offline", function () {
+                eachForm(function (form) {
+                    if (changed(form, state(form)).length || state(form).inflight) status(form, "offline");
+                });
             });
         };
         if (window.EMSReady.once) window.EMSReady.once("journal-grid-autosave", wire);
@@ -379,6 +481,8 @@
         changed: changed,
         state: state,
         busy: busy,
+        atRisk: atRisk,
+        reconnect: reconnect,
         reload: function () {
             window.location.reload();
         },

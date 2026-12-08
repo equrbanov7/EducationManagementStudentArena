@@ -349,9 +349,14 @@
         // 2026-12-02: qaralama yazılandan sonra serverdə dəyişmiş xana (başqa vərəq / cihaz yazıb) BƏRPA OLUNMUR —
         // qaralamadakı `orig__` (o anda gördüyüm dəyər) təzə render olunandan fərqlidirsə xana atlanır.
         var stale = {};
+        // 2026-12-08: qaralamadakı `origsent__` (cavabı itən öz göndərişim) bazadakı dəyərlə eynidirsə xana köhnəlməyib —
+        // server həmin yazını almışdı; bərpa olunur və təzə `orig__` ilə göndərilir.
         draftForms().forEach(function (form) {
             form.querySelectorAll("input[data-jd-orig]").forEach(function (field) {
-                if (field.name in data && data[field.name] !== field.value) stale[field.name.slice("orig__".length)] = true;
+                if (!(field.name in data) || data[field.name] === field.value) return;
+                var key = field.name.slice("orig__".length);
+                var sent = String(data["origsent__" + key] || "").split(";");
+                if (!field.value || sent.indexOf(field.value) < 0) stale[key] = true;
             });
         });
         function cellOf(name) {
@@ -363,6 +368,7 @@
                 if (!(field.name in data)) return;
                 if (field.type === "hidden" && field.name === "csrfmiddlewaretoken") return;
                 if (field.name === "action") return;
+                if (field.name.indexOf("orig__") === 0) return; // «gördüyüm dəyər» həmişə təzə render olunandır
                 if (stale[cellOf(field.name)]) return;
                 if (field.value !== data[field.name]) {
                     field.value = data[field.name];
@@ -552,5 +558,6 @@
     G.unlockPageScroll = unlockPageScroll;
     // Avtomatik yadda saxlama (journal_grid_autosave.js, 2026-10-14) uğurdan sonra qaralamanı silir.
     G.clearDraft = clearDraft;
+    G.saveDraft = saveDraft;
     G.isDirty = isDirty;
 })();
