@@ -27,6 +27,7 @@ from apps.organizations.default_roles_dean_office import (
 from apps.organizations.default_roles_university import UNIVERSITY_ROLES
 from apps.organizations.models import Membership, OrgUnit
 from apps.organizations.permissions import get_all_permissions
+from apps.organizations.permissions_faculty_workload import FACULTY_WORKLOAD_KEYS
 from apps.registrar.models import Enrollment, StudentAcademicRecord
 from apps.registrar.tests.subgroup_base import SubgroupFixture
 from core.constants import OrgUnitType
@@ -91,14 +92,15 @@ class RoleTemplateTest(DeanOfficeBase):
             self.assertNotIn(key, templates["vice_dean"]["permissions"])
         doa = templates[DEAN_OFFICE_ASSISTANT_ROLE]
         # 2026-12-01: `course.oversee` (kurslara nəzarət baxışı) sonradan öz miqrasiyası ilə verilir — organizations 0094.
-        frozen = set(doa["permissions"]) - {"course.oversee"}
+        # 2026-12-08: fakültənin «Yük bölgüsü» — öz miqrasiyası ilə (organizations 0097, ``permissions_faculty_workload``).
+        frozen = set(doa["permissions"]) - {"course.oversee"} - set(FACULTY_WORKLOAD_KEYS)
         self.assertIn("course.oversee", doa["permissions"])
         self.assertEqual(frozen, set(MIGRATION._PERMISSIONS))
         self.assertEqual(frozen, set(DEAN_OFFICE_ASSISTANT_PERMISSIONS))
         self.assertEqual(doa["display_name"], "Dekanlıq laborantı")
         self.assertLess(doa["level"], 60)
         self.assertLess(doa["level"], templates["vice_dean"]["level"])
-        for key in doa["permissions"]:
+        for key in frozen:
             self.assertFalse(key.startswith(("workload.", "syllabus.", "question.", "member.invite", "role.")), key)
         self.assertEqual(
             {k: set(v) for k, v in DEAN_OFFICE_GRANTS.items()}, {k: set(v) for k, v in MIGRATION.GRANTS.items()}

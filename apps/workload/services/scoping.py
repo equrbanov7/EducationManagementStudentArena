@@ -51,7 +51,33 @@ class WorkloadActor:
             return True
         if unit_id is None:
             return False
-        return bool(user_scope_covers_unit(self.user, self.organization, unit_id, permission=permission))
+        if user_scope_covers_unit(self.user, self.organization, unit_id, permission=permission):
+            return True
+        watcher = self.faculty_q(permission)
+        if watcher is None:
+            return False
+        from django.apps import apps as django_apps
+
+        OrgUnit = django_apps.get_model("organizations", "OrgUnit")
+        return OrgUnit.objects.filter(organization=self.organization, pk=unit_id).filter(watcher).exists()
+
+    def faculty_q(self, permission: str):
+        """Tyutor / proqram koordinatoru — ixtisasa / qrupa bağlı üzvlüyün ƏN YAXIN FAKÜLTƏSİNİN alt-ağacı (sahib
+        2026-12-08: «tyutorlara da yük bölgüsü»; jurnaldakı MR-000380 qaydası). ``OrgUnit`` üzərində ``Q`` və ya
+        ``None`` (belə üzvlük / açar yoxdur)."""
+        if self.user is None or self.organization is None:
+            return None
+        from django.db.models import Q
+
+        from apps.organizations.public import faculty_watcher_paths
+
+        condition = None
+        for path in faculty_watcher_paths(self.user, self.organization, permission):
+            if not path:
+                continue
+            part = Q(path=path) | Q(path__startswith=f"{path}/")
+            condition = part if condition is None else condition | part
+        return condition
 
     def scope_for(self, permission: str):
         if self.is_superadmin:
@@ -142,9 +168,13 @@ def manageable_chairs(actor: WorkloadActor, *, permission: str = PERM_MANAGE):
     scope = actor.scope_for(permission)
     if scope.is_org_wide:
         return base.order_by("name")
-    if not scope.has_structure_access:
+    condition = scope.unit_subtree_q() if scope.has_structure_access else None
+    watcher = actor.faculty_q(permission)
+    if watcher is not None:
+        condition = watcher if condition is None else condition | watcher
+    if condition is None:
         return _empty_units()
-    return base.filter(scope.unit_subtree_q()).order_by("name")
+    return base.filter(condition).order_by("name")
 
 
 def _empty_units():

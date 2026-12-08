@@ -94,7 +94,8 @@ class TutorCircleBase(SubgroupFixture, TestCase):
 
 
 class TutorRoleKeysTest(TutorCircleBase):
-    """Rol şablonu + miqrasiya: açarlar verilib, yük bölgüsü (``workload.distribute``) VERİLMƏYİB."""
+    """Rol şablonu + miqrasiya: açarlar verilib. Yük bölgüsü (``workload.distribute``) 2026-12-08-dən ayrıca verilir
+    (sahib: «tyutorlara da yük bölgüsü» — ``permissions_faculty_workload``, fakültə əhatəsi)."""
 
     def test_template_and_live_role_carry_the_circle_keys(self):
         templates = {role["name"]: role for role in UNIVERSITY_ROLES}
@@ -104,9 +105,9 @@ class TutorRoleKeysTest(TutorCircleBase):
             for key in TUTOR_CIRCLE_GRANTS[name]:
                 self.assertIn(key, permissions, (name, key))
                 self.assertIn(key, catalog, key)
-            # `student.movement` 2026-11-29-dan verilir (``default_roles_tutor_movement``); yük bölgüsü yox.
+            # `student.movement` 2026-11-29-dan (``default_roles_tutor_movement``), yük bölgüsü 2026-12-08-dən.
             self.assertIn("student.movement", permissions)
-            self.assertNotIn("workload.distribute", permissions)
+            self.assertIn("workload.distribute", permissions)
         self.assertEqual(set(templates["tutor"]["permissions"]), set(templates["program_coordinator"]["permissions"]))
         with bypass_rls():
             live = set(self.org.roles.get(name="tutor").permissions)
