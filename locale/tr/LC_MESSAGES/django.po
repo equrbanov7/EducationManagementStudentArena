@@ -130003,3 +130003,31 @@ msgstr "İnternet bağlantısı yok — bilgiler gönderilmedi. Yazdıklarınız
 msgctxt "core.offline"
 msgid "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız bu cihazda saxlanılıb; bağlantı bərpa olunanda yenidən cəhd edin."
 msgstr "İnternet bağlantısı yok — bilgiler gönderilmedi. Yazdıklarınız bu cihazda saklandı; bağlantı geri geldiğinde yeniden deneyin."
+
+msgctxt "accounts.syllabus"
+msgid "Bu cihazda saxlanmış son dəyişiklikləriniz sistemə yazıldı."
+msgstr "Bu cihazda saklanan son değişiklikleriniz sisteme kaydedildi."
+
+msgctxt "accounts.syllabus"
+msgid "Bu cihazda saxlanmış bəzi dəyişikliklər tətbiq olunmadı: həmin bölmə sonradan başqa yerdə dəyişdirilib. Ekrandakı məzmunu yoxlayın."
+msgstr "Bu cihazda saklanan bazı değişiklikler uygulanmadı: o bölüm daha sonra başka bir yerde değiştirildi. Ekrandaki içeriği kontrol edin."
+
+msgctxt "surveys.respond"
+msgid "Bu cihazda saxlanıldı"
+msgstr "Bu cihazda kaydedildi"
+
+msgctxt "surveys.respond"
+msgid "İnternet bağlantısı yoxdur — yazdıqlarınız bu cihazda saxlanılır."
+msgstr "İnternet bağlantısı yok — yazdıklarınız bu cihazda saklanıyor."
+
+msgctxt "surveys.respond"
+msgid "Bu cihazda saxlanmış cavablarınız bərpa olundu."
+msgstr "Bu cihazda saklanan yanıtlarınız geri yüklendi."
+
+msgctxt "surveys.respond"
+msgid "İnternet bağlantısı yoxdur — cavablar göndərilmədi. Yazdıqlarınız bu səhifədə və bu cihazda qalır; bağlantı bərpa olunanda yenidən göndərin."
+msgstr "İnternet bağlantısı yok — yanıtlar gönderilmedi. Yazdıklarınız bu sayfada ve bu cihazda kalıyor; bağlantı geri geldiğinde yeniden gönderin."
+
+msgctxt "surveys.respond"
+msgid "Cavabınız adınızla saxlanılmır: yalnız «doldurdu» qeydi qalır, nəticələr ən azı k cavab yığılanda və sorğu bağlandıqdan sonra ümumiləşdirilmiş şəkildə görünür. Yarımçıq cavablar yalnız bu cihazda saxlanılır və göndərdikdən sonra silinir."
+msgstr "Yanıtınız adınızla saklanmaz: yalnızca “doldurdu” kaydı kalır; sonuçlar en az k yanıt toplandığında ve anket kapandıktan sonra toplu olarak görünür. Yarım kalan yanıtlar yalnızca bu cihazda saklanır ve gönderdikten sonra silinir."

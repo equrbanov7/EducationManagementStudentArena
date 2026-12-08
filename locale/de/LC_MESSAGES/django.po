@@ -132591,3 +132591,31 @@ msgstr "Keine Internetverbindung — es wurde nichts gesendet. Ihre Eingaben sin
 msgctxt "core.offline"
 msgid "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız bu cihazda saxlanılıb; bağlantı bərpa olunanda yenidən cəhd edin."
 msgstr "Keine Internetverbindung — es wurde nichts gesendet. Ihre Eingaben sind auf diesem Gerät gesichert; versuchen Sie es erneut, sobald die Verbindung wieder besteht."
+
+msgctxt "accounts.syllabus"
+msgid "Bu cihazda saxlanmış son dəyişiklikləriniz sistemə yazıldı."
+msgstr "Ihre auf diesem Gerät gespeicherten letzten Änderungen wurden ins System übernommen."
+
+msgctxt "accounts.syllabus"
+msgid "Bu cihazda saxlanmış bəzi dəyişikliklər tətbiq olunmadı: həmin bölmə sonradan başqa yerdə dəyişdirilib. Ekrandakı məzmunu yoxlayın."
+msgstr "Einige auf diesem Gerät gespeicherte Änderungen wurden nicht übernommen: Dieser Abschnitt wurde später an anderer Stelle geändert. Bitte prüfen Sie den angezeigten Inhalt."
+
+msgctxt "surveys.respond"
+msgid "Bu cihazda saxlanıldı"
+msgstr "Auf diesem Gerät gespeichert"
+
+msgctxt "surveys.respond"
+msgid "İnternet bağlantısı yoxdur — yazdıqlarınız bu cihazda saxlanılır."
+msgstr "Keine Internetverbindung — Ihre Eingaben werden auf diesem Gerät gespeichert."
+
+msgctxt "surveys.respond"
+msgid "Bu cihazda saxlanmış cavablarınız bərpa olundu."
+msgstr "Ihre auf diesem Gerät gespeicherten Antworten wurden wiederhergestellt."
+
+msgctxt "surveys.respond"
+msgid "İnternet bağlantısı yoxdur — cavablar göndərilmədi. Yazdıqlarınız bu səhifədə və bu cihazda qalır; bağlantı bərpa olunanda yenidən göndərin."
+msgstr "Keine Internetverbindung — die Antworten wurden nicht gesendet. Ihre Eingaben bleiben auf dieser Seite und auf diesem Gerät; senden Sie erneut, sobald die Verbindung wieder besteht."
+
+msgctxt "surveys.respond"
+msgid "Cavabınız adınızla saxlanılmır: yalnız «doldurdu» qeydi qalır, nəticələr ən azı k cavab yığılanda və sorğu bağlandıqdan sonra ümumiləşdirilmiş şəkildə görünür. Yarımçıq cavablar yalnız bu cihazda saxlanılır və göndərdikdən sonra silinir."
+msgstr "Ihre Antwort wird nicht mit Ihrem Namen gespeichert: Es bleibt nur ein Vermerk „ausgefüllt“, und die Ergebnisse werden zusammengefasst angezeigt, sobald mindestens k Antworten vorliegen und die Umfrage geschlossen ist. Unvollständige Antworten werden nur auf diesem Gerät gespeichert und nach dem Senden gelöscht."

@@ -130908,3 +130908,31 @@ msgstr "No internet connection — nothing was sent. What you entered is still o
 msgctxt "core.offline"
 msgid "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız bu cihazda saxlanılıb; bağlantı bərpa olunanda yenidən cəhd edin."
 msgstr "No internet connection — nothing was sent. What you entered is kept on this device; try again once the connection is back."
+
+msgctxt "accounts.syllabus"
+msgid "Bu cihazda saxlanmış son dəyişiklikləriniz sistemə yazıldı."
+msgstr "Your latest changes kept on this device have been saved to the system."
+
+msgctxt "accounts.syllabus"
+msgid "Bu cihazda saxlanmış bəzi dəyişikliklər tətbiq olunmadı: həmin bölmə sonradan başqa yerdə dəyişdirilib. Ekrandakı məzmunu yoxlayın."
+msgstr "Some changes kept on this device were not applied: that part was changed elsewhere later. Please check what is shown on the screen."
+
+msgctxt "surveys.respond"
+msgid "Bu cihazda saxlanıldı"
+msgstr "Saved on this device"
+
+msgctxt "surveys.respond"
+msgid "İnternet bağlantısı yoxdur — yazdıqlarınız bu cihazda saxlanılır."
+msgstr "No internet connection — what you have written is kept on this device."
+
+msgctxt "surveys.respond"
+msgid "Bu cihazda saxlanmış cavablarınız bərpa olundu."
+msgstr "Your answers kept on this device have been restored."
+
+msgctxt "surveys.respond"
+msgid "İnternet bağlantısı yoxdur — cavablar göndərilmədi. Yazdıqlarınız bu səhifədə və bu cihazda qalır; bağlantı bərpa olunanda yenidən göndərin."
+msgstr "No internet connection — the answers were not sent. What you have written stays on this page and on this device; send again once the connection is back."
+
+msgctxt "surveys.respond"
+msgid "Cavabınız adınızla saxlanılmır: yalnız «doldurdu» qeydi qalır, nəticələr ən azı k cavab yığılanda və sorğu bağlandıqdan sonra ümumiləşdirilmiş şəkildə görünür. Yarımçıq cavablar yalnız bu cihazda saxlanılır və göndərdikdən sonra silinir."
+msgstr "Your answer is not stored with your name: only a “completed” mark remains, and results are shown in aggregate once at least k answers are collected and the survey is closed. Unfinished answers are kept only on this device and are deleted after you send them."

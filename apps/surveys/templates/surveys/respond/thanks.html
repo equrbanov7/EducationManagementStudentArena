@@ -1,8 +1,8 @@
 {% extends "surveys/base_survey.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{{ survey.display_title }} - {{ site_brand_name }}{% endblock %}
 {% block survey_content %}
-<section class="svy-block svy-block--thanks">
+<section class="svy-block svy-block--thanks" data-svr-done="{{ storage_key }}">
     <p class="svy-thanks__icon"><i class="fas fa-circle-check" aria-hidden="true"></i></p>
     <h1 class="svy-title">{% trans "Təşəkkür edirik!" context "surveys.respond" %}</h1>
     <p class="svy-lead">
@@ -15,4 +15,9 @@
         <a class="svy-btn svy-btn--ghost" href="{{ inbox_url }}">{% trans "Kabinetə qayıt" context "surveys.respond" %}</a>
     </div>
 </section>
+{% endblock %}
+
+{% block extraJs %}{{ block.super }}
+{# Sahib 2026-12-09: göndəriş qəbul olundu — cavabların bu cihazdakı nüsxəsi silinir. #}
+<script src="{% static 'surveys/js/respond_done.js' %}?v=20261209-offline" defer></script>
 {% endblock %}
