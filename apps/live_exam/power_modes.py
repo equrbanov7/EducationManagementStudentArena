@@ -20,8 +20,10 @@
 
   Birləşmə: ×4 ×2-ni ƏVƏZ EDİR (×8 olmur; hər iki bayraq basılıbsa sual ×4-dür, ikisi də istehlak olunur);
   bomba ilə birgə: düzgün → ×4, səhv / qismən → bomba sıfırlaması, cavabsız → ×4 sıfırlaması.
-  Sıfırlama dəftəri ``host_settings["_quad_resets"]``-də (cari sualın ``{oyunçu id: silinən bal}``) — reveal
-  paketi ``quad_reset_count`` / şəxsi ``quad_missed`` sahələrini ondan qurur. Miqrasiya yoxdur.
+  Sıfırlama dəftəri ``host_settings["_quad_resets"]``-də — oyunun BÜTÜN ×4 sualları üzrə
+  ``{"<sual id>": {"<oyunçu id>": silinən bal}}`` (oyun boyu saxlanır: kimin balının niyə sıfırlandığı sonradan da
+  görünür; ölçüsü sual × oyunçu sayı ilə məhduddur). Reveal paketi ``quad_reset_count`` / şəxsi ``quad_missed``
+  sahələrini ondan qurur. Miqrasiya yoxdur.
 * ``finale_dance`` — final səhnəsində avatarların rəqs şousu (yalnız təqdimat qatı, bal yoxdur).
 
 ƏDALƏT QAYDASI. Rejim bayraqları sual NƏŞR olunanda digər qaydalarla birgə ``_question_config``-da
@@ -46,7 +48,7 @@ QUAD_MULTIPLIER = 4
 #: Ayarlar → dondurulan qayda açarları.
 POWER_MODE_SETTING_KEYS = ("bomb_mode", "double_mode", "quad_mode")
 
-#: Cari ×4 sualının «cavabsız → sıfırlandı» dəftəri (``host_settings`` gizli açarı).
+#: ×4 suallarının «cavabsız → sıfırlandı» dəftəri — ``{sual id: {oyunçu id: bal}}`` (``host_settings`` gizli açarı).
 QUAD_RESETS_KEY = "_quad_resets"
 
 
@@ -89,7 +91,7 @@ def reset_missed_players(locked, exam_question, config) -> dict[str, int]:
 
     Sessiya sətri ``FOR UPDATE`` ilə kilidlidir — cavablar (``FOR SHARE``) bu anda yazıla bilməz, keçid
     bir dəfə baş verir. Dəftəri ``host_settings``-ə yazır (``save``-i çağıran edir) və qaytarır:
-    ``{"<oyunçu id>": silinən bal}``. ×4 deyil / neytral sual → boş dəftər (köhnə dəftər silinir).
+    ``{"<oyunçu id>": silinən bal}``. ×4 deyil / neytral sual → heç kim sıfırlanmır (əvvəlki sualların qeydi qalır).
     """
     from apps.live_exam.models import LiveAnswer, LivePlayer
 
@@ -105,12 +107,13 @@ def reset_missed_players(locked, exam_question, config) -> dict[str, int]:
         resets = {str(player_id): max(0, int(score or 0)) for player_id, score in missed.values_list("id", "score")}
         if resets:
             LivePlayer.objects.filter(id__in=[int(key) for key in resets]).update(score=0)
-    raw = dict(getattr(locked, "host_settings", None) or {})
     if resets:
-        raw[QUAD_RESETS_KEY] = {"question_id": int(exam_question.id), "players": resets}
-    else:
-        raw.pop(QUAD_RESETS_KEY, None)
-    locked.host_settings = raw
+        raw = dict(getattr(locked, "host_settings", None) or {})
+        history = raw.get(QUAD_RESETS_KEY)
+        history = dict(history) if isinstance(history, dict) else {}
+        history[str(int(exam_question.id))] = resets
+        raw[QUAD_RESETS_KEY] = history
+        locked.host_settings = raw
     return resets
 
 
@@ -118,9 +121,7 @@ def quad_resets_for(session, question_id) -> dict[int, int]:
     """Reveal paketi üçün: bu sualda «cavabsız → sıfırlandı» oyunçular ``{id: silinən bal}``."""
     raw = getattr(session, "host_settings", None) or {}
     ledger = raw.get(QUAD_RESETS_KEY) if isinstance(raw, dict) else None
-    if not isinstance(ledger, dict) or str(ledger.get("question_id")) != str(question_id):
-        return {}
-    players = ledger.get("players")
+    players = ledger.get(str(question_id)) if isinstance(ledger, dict) else None
     if not isinstance(players, dict):
         return {}
     result: dict[int, int] = {}

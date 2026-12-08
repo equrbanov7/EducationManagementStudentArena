@@ -129630,8 +129630,8 @@ msgid "{count} oyunçu cavab vermədi — balları sıfırlandı"
 msgstr "{count} oyuncu yanıt vermedi — puanları sıfırlandı"
 
 msgctxt "live_exam.power_modes"
-msgid "Hamı cavab verdi — heç kim sıfırlanmadı"
-msgstr "Herkes yanıt verdi — kimse sıfırlanmadı"
+msgid "Heç kimin balı sıfırlanmadı"
+msgstr "Kimsenin puanı sıfırlanmadı"
 
 msgctxt "live_exam.power_modes"
 msgid "×4 xal!"

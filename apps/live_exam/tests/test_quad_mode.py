@@ -62,10 +62,11 @@ class QuadModeUnitTests(TestCase):
 
     def test_ledger_reader_ignores_other_questions_and_garbage(self):
         class Session:
-            host_settings = {QUAD_RESETS_KEY: {"question_id": 5, "players": {"7": 900, "x": 1, "8": -3}}}
+            host_settings = {QUAD_RESETS_KEY: {"5": {"7": 900, "x": 1, "8": -3}, "6": "garbage"}}
 
         self.assertEqual(quad_resets_for(Session(), 5), {7: 900, 8: 0})
         self.assertEqual(quad_resets_for(Session(), 6), {})
+        self.assertEqual(quad_resets_for(Session(), 7), {})
 
 
 class QuadModeRoundTests(TestCase):
@@ -148,7 +149,7 @@ class QuadModeRoundTests(TestCase):
         self.assertEqual(self.scores(), {"DupPlayer": 0, "Other": 500 + base * QUAD_MULTIPLIER})
         self.assertEqual(
             self.session.host_settings[QUAD_RESETS_KEY],
-            {"question_id": self.question.pk, "players": {str(self.player.pk): 1000}},
+            {str(self.question.pk): {str(self.player.pk): 1000}},
         )
         for payload in (bundle.host, bundle.players):
             self.assertTrue(payload["is_quad"])
@@ -195,9 +196,9 @@ class QuadModeRoundTests(TestCase):
         self.assertEqual(self.scores(), {"DupPlayer": 1000, "Other": 500})
         self.assertEqual(bundle.host["quad_reset_count"], 0)
 
-    def test_plain_question_does_not_reset_and_clears_old_ledger(self):
+    def test_plain_question_does_not_reset_and_keeps_earlier_history(self):
         raw = dict(self.session.host_settings or {})
-        raw[QUAD_RESETS_KEY] = {"question_id": self.question.pk, "players": {str(self.player.pk): 5}}
+        raw[QUAD_RESETS_KEY] = {"999": {str(self.player.pk): 5}}
         self.session.host_settings = raw
         self.session.save(update_fields=["host_settings"])
         self.publish()
@@ -205,7 +206,8 @@ class QuadModeRoundTests(TestCase):
         self.assertEqual(self.scores(), {"DupPlayer": 1000, "Other": 500})
         self.assertFalse(bundle.host["is_quad"])
         self.assertEqual(bundle.host["quad_reset_count"], 0)
-        self.assertNotIn(QUAD_RESETS_KEY, self.session.host_settings)
+        # Əvvəlki ×4 sualının qeydi oyun boyu qalır (kimin balının niyə sıfırlandığı sonradan da görünür).
+        self.assertEqual(self.session.host_settings[QUAD_RESETS_KEY], {"999": {str(self.player.pk): 5}})
 
     def test_all_answered_auto_reveal_resets_nobody(self):
         self.publish(quad_mode=True)
@@ -297,3 +299,50 @@ class QuadModeRoundTests(TestCase):
         config = resolve_question_config(self.session, self.question)
         self.assertTrue(config.is_quad)
         self.assertFalse(config.is_double)
+
+
+class QuadModeReviewFixTests(QuadModeRoundTests):
+    """2026-12-08 kod yoxlaması: vaxtdan sonra basılma, bomba + ×4 birgə, sual ortasında bitirmə."""
+
+    def _toggle(self, **flags):
+        return update_host_settings_with_modifiers(self.session, flags, max_participants_cap=200)
+
+    def test_quad_pressed_after_time_is_up_does_not_reset_everyone(self):
+        self.publish()
+        self.session.question_ends_at = timezone.now() - timezone.timedelta(seconds=5)
+        self.session.save(update_fields=["question_ends_at"])
+        settings, modifiers = self._toggle(quad_mode=True)
+        self.assertFalse(modifiers["applied"])
+        self.assertTrue(settings["quad_mode"])  # növbəti sual üçün silahlı qalır
+        self.assertFalse(resolve_question_config(self.session, self.question).is_quad)
+        self.reveal()
+        self.assertEqual(self.scores(), {"DupPlayer": 1000, "Other": 500})
+
+    def test_bomb_pressed_on_a_quad_question_keeps_quad(self):
+        self.publish(quad_mode=True)
+        _settings, modifiers = self._toggle(bomb_mode=True)
+        self.assertTrue(modifiers["applied"])
+        config = resolve_question_config(self.session, self.question)
+        self.assertEqual((config.is_bomb, config.is_quad), (True, True))
+
+    def test_quad_pressed_on_a_bomb_question_keeps_bomb(self):
+        self.publish(bomb_mode=True)
+        _settings, modifiers = self._toggle(quad_mode=True)
+        self.assertTrue(modifiers["applied"])
+        config = resolve_question_config(self.session, self.question)
+        self.assertEqual((config.is_bomb, config.is_quad), (True, True))
+        self.submit(self.wrong)  # bomba: səhv → sıfır
+        self.reveal()
+        self.assertEqual(self.scores(), {"DupPlayer": 0, "Other": 0})  # Other cavabsız → ×4 sıfırlaması
+
+    def test_finishing_during_a_quad_question_applies_the_reset(self):
+        from apps.live_exam.services import finish_session
+
+        self.publish(quad_mode=True)
+        self.submit(self.correct_option, player=self.other)
+        finish_session(self.session)
+        self.session.refresh_from_db()
+        self.assertEqual(self.session.state, LiveSession.STATE_FINISHED)
+        base = question_points(self.session, self.question)
+        self.assertEqual(self.scores(), {"DupPlayer": 0, "Other": 500 + base * QUAD_MULTIPLIER})
+        self.assertEqual(quad_resets_for(self.session, self.question.pk), {self.player.pk: 1000})

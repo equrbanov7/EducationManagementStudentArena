@@ -159,7 +159,7 @@ test("host reveal stat shows ×4 and how many unanswered players were reset", as
     assert.match(two, /5 oyunçu cavab vermədi — balları sıfırlandı/);
     assert.match(two, /Ali, Nərmin, Ruslan \+2/);
     assert.match(p.quadStatMarkup(reveal({ quad_reset_count: 1, quad_resets: [{ nickname: "Ali" }] })), /1 oyunçu cavab vermədi — balı sıfırlandı/);
-    assert.match(p.quadStatMarkup(reveal({ quad_reset_count: 0 })), /Hamı cavab verdi/);
+    assert.match(p.quadStatMarkup(reveal({ quad_reset_count: 0 })), /Heç kimin balı sıfırlanmadı/);
 });
 
 /* ── Telefon (oyunçu) ───────────────────────────────────────────── */

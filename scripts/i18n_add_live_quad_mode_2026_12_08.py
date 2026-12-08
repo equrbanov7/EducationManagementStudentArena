@@ -79,11 +79,11 @@ STRINGS = {
         "{count} oyuncu yanıt vermedi — puanları sıfırlandı",
         "{count} Spieler haben nicht geantwortet — Punkte zurückgesetzt",
     ),
-    ("django", _PM, "Hamı cavab verdi — heç kim sıfırlanmadı"): (
-        "Everyone answered — nobody was reset",
-        "Ответили все — никто не обнулён",
-        "Herkes yanıt verdi — kimse sıfırlanmadı",
-        "Alle haben geantwortet — niemand wurde zurückgesetzt",
+    ("django", _PM, "Heç kimin balı sıfırlanmadı"): (
+        "Nobody's score was reset",
+        "Ничьи баллы не обнулены",
+        "Kimsenin puanı sıfırlanmadı",
+        "Niemandes Punkte wurden zurückgesetzt",
     ),
     ("django", _PM, "×4 xal!"): ("×4 points!", "×4 очков!", "×4 puan!", "×4 Punkte!"),
     ("django", _PM, "Cavab vermədiniz — balınız sıfırlandı"): (

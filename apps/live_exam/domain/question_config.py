@@ -71,6 +71,12 @@ def _frozen_snapshot(session, question_id: int) -> dict[str, Any] | None:
     return snapshot
 
 
+def _bomb_key(exam_question) -> dict[str, Any]:
+    correct_ids = [option.id for option in exam_question.options.all() if option.is_correct]
+    is_multi, max_select = selection_limits(exam_question, len(correct_ids))
+    return {"correct_ids": correct_ids, "is_multi": is_multi, "max_select": max_select}
+
+
 def _live_rules(session, exam_question) -> dict[str, Any]:
     settings = normalize_session_settings(getattr(session, "host_settings", None) or {})
     typed_entry = (settings.get("typed_questions") or {}).get(str(exam_question.id))
@@ -84,11 +90,7 @@ def _live_rules(session, exam_question) -> dict[str, Any]:
     # 2026-11-10: per-sual siyahı VƏ YA «Bomba rejimi» açarı (hər nəşr olunan sual bomba).
     is_bomb = int(exam_question.id) in settings.get("bomb_questions", []) or bool(settings.get("bomb_mode"))
     # Bomb penalties must retain the published answer key/selection limits.
-    bomb_key = None
-    if is_bomb:
-        correct_ids = [option.id for option in exam_question.options.all() if option.is_correct]
-        is_multi, max_select = selection_limits(exam_question, len(correct_ids))
-        bomb_key = {"correct_ids": correct_ids, "is_multi": is_multi, "max_select": max_select}
+    bomb_key = _bomb_key(exam_question) if is_bomb else None
     return {
         "bomb_key": bomb_key,
         "answer_input": answer_input,
@@ -153,7 +155,27 @@ def live_modifier_flags(session, exam_question) -> tuple[bool, bool, bool]:
     return bool(rules.get("is_bomb")), bool(rules.get("is_double")), bool(rules.get("is_quad"))
 
 
-def refreeze_question_modifiers(session, exam_question) -> None:
+#: Ayar açarı → dondurulmuş qayda bayrağı.
+MODE_FLAG = {"bomb_mode": "is_bomb", "double_mode": "is_double", "quad_mode": "is_quad"}
+
+
+def requested_modifier_flags(frozen, requested: dict) -> tuple[bool, bool, bool]:
+    """Dondurulmuş qayda + YALNIZ sorğuda gələn rejim açarları → ``(is_bomb, is_double, is_quad)`` (2026-12-08).
+
+    Bir-sual rejimləri nəşrdə istehlak olunur (canlı ayarda artıq ``False``), ona görə sorğuda olmayan rejim
+    dondurulmuş qaydada OLDUĞU KİMİ qalır: ×4 sualında 💣 basmaq ×4-ü silmir (bomba + ×4 birgə). Sorğuda açıq
+    ``False`` gələn rejim (eyni ikona təkrar basmaq) cari sualdan götürülür. ×4 ×2-ni əvəz edir (×8 yoxdur).
+    """
+    flags = {flag: bool(getattr(frozen, flag, False)) for flag in MODE_FLAG.values()}
+    for key, flag in MODE_FLAG.items():
+        if key in requested:
+            flags[flag] = bool(requested[key])
+    if flags["is_quad"]:
+        flags["is_double"] = False
+    return flags["is_bomb"], flags["is_double"], flags["is_quad"]
+
+
+def refreeze_question_modifiers(session, exam_question, flags: tuple[bool, bool, bool] | None = None) -> None:
     """Cari sualın dondurulmuş qaydasını CANLI ayarlarla yenidən qurur, VAXTI isə saxlayır.
 
     2026-11-10 (güc rejimləri): aparıcı bomba / ×2 / ×4 rejimini sual gedərkən dəyişəndə — hələ cavab
@@ -163,6 +185,10 @@ def refreeze_question_modifiers(session, exam_question) -> None:
     previous = _frozen_snapshot(session, exam_question.id) or {}
     rules = _live_rules(session, exam_question)
     rules["time_limit"] = previous.get("time_limit") or configured_time_limit(session, exam_question)
+    if flags is not None:
+        # 2026-12-08: yalnız basılan rejim dəyişir, dondurulmuş digərləri qalır (``requested_modifier_flags``).
+        rules["is_bomb"], rules["is_double"], rules["is_quad"] = flags
+        rules["bomb_key"] = (previous.get("bomb_key") or _bomb_key(exam_question)) if flags[0] else None
     raw = dict(getattr(session, "host_settings", None) or {})
     raw[QUESTION_CONFIG_KEY] = {"question_id": int(exam_question.id), **rules}
     session.host_settings = raw

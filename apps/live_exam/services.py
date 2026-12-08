@@ -43,8 +43,8 @@ from apps.live_exam.auth import remember_kicked_client
 from apps.live_exam.constants import SERVER_AUTO_REVEAL_GRACE_SECONDS
 from apps.live_exam.domain.question_config import (
     freeze_question_config,
-    live_modifier_flags,
     refreeze_question_modifiers,
+    requested_modifier_flags,
     resolve_question_config,
 )
 from apps.live_exam.domain.session import (
@@ -336,12 +336,20 @@ def auto_reveal_if_due(pin: str, question_id: int | None = None, *, now=None):
 
 
 def finish_session(session: LiveSession) -> None:
-    """Mark the session as finished and broadcast the final leaderboard (idempotent)."""
+    """Mark the session as finished and broadcast the final leaderboard (idempotent).
+
+    2026-12-08 (review): sual GEDƏRKƏN bitirilirsə əvvəlcə reveal qaydaları tətbiq olunur — ×4-ün xalı cavab anında
+    yazılıb, cavabsızların sıfırlanması reveal-dədir; yarımçıq qayda yekun liderliyə düşməsin.
+    """
     with transaction.atomic():
         locked = lock_session(session)
         if locked.state == LiveSession.STATE_FINISHED:
             _sync_instance(session, locked, _GAME_FIELDS)
             return
+        if locked.state == LiveSession.STATE_QUESTION:
+            exam_question = get_active_question(locked)
+            if exam_question is not None:
+                _apply_reveal(locked, exam_question, revealed_at=timezone.now())
         _finish_locked(locked)
     _sync_instance(session, locked, _GAME_FIELDS)
     bundle = build_final_bundle(locked, finished_at=timezone.now(), limit=50)
@@ -483,7 +491,7 @@ def _progress_payload(locked: LiveSession) -> dict[str, Any] | None:
     )
 
 
-def _sync_question_modifiers(locked: LiveSession) -> dict[str, Any] | None:
+def _sync_question_modifiers(locked: LiveSession, requested: dict | None = None) -> dict[str, Any] | None:
     """(Kilid altında) bomba / ×2 / ×4 rejimi dəyişəndə cari sualın dondurulmuş qaydası (2026-11-10).
 
     * Sual yoxdur / qayda onsuz da eynidir → ``None`` (heç nə yayımlanmır).
@@ -496,12 +504,16 @@ def _sync_question_modifiers(locked: LiveSession) -> dict[str, Any] | None:
     if exam_question is None:
         return None
     frozen = resolve_question_config(locked, exam_question)
-    if (frozen.is_bomb, frozen.is_double, frozen.is_quad) == live_modifier_flags(locked, exam_question):
+    target = requested_modifier_flags(frozen, requested or {})
+    if target == (frozen.is_bomb, frozen.is_double, frozen.is_quad):
         return None
     answered = LiveAnswer.objects.filter(session_id=locked.id, question_id=exam_question.id).in_game().exists()
-    if answered:
+    # 2026-12-08 (review): cavab pəncərəsi bağlanıbsa (vaxt bitib, reveal gözlənilir) cari sual DƏYİŞMİR — əks halda
+    # vaxtdan sonra basılan ×4 cavab verə bilməyən hamının balını sıfırlayardı. Bayraq növbəti sual üçün qalır.
+    closed = locked.question_ends_at is not None and timezone.now() >= locked.question_ends_at
+    if answered or closed:
         return build_question_modifiers_payload(exam_question.id, frozen, applied=False)
-    refreeze_question_modifiers(locked, exam_question)
+    refreeze_question_modifiers(locked, exam_question, target)
     consume_power_modes(locked)  # bir-sual bayrağı cari suala «xərcləndi»
     locked.save(update_fields=["host_settings"])
     return build_question_modifiers_payload(
@@ -523,7 +535,9 @@ def update_host_settings_with_modifiers(
         locked = lock_session(session)
         settings = update_session_settings(locked, raw_updates, max_participants_cap=max_participants_cap)
         if touches_modes:
-            modifiers = _sync_question_modifiers(locked)
+            modifiers = _sync_question_modifiers(
+                locked, {key: raw_updates[key] for key in POWER_MODE_SETTING_KEYS if key in raw_updates}
+            )
             if modifiers is not None and modifiers.get("applied"):
                 settings = get_host_session_settings(locked)
     _sync_instance(session, locked, ("host_settings", "presentation_style"))

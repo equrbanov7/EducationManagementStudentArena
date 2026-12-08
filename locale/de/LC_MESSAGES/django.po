@@ -132218,8 +132218,8 @@ msgid "{count} oyunçu cavab vermədi — balları sıfırlandı"
 msgstr "{count} Spieler haben nicht geantwortet — Punkte zurückgesetzt"
 
 msgctxt "live_exam.power_modes"
-msgid "Hamı cavab verdi — heç kim sıfırlanmadı"
-msgstr "Alle haben geantwortet — niemand wurde zurückgesetzt"
+msgid "Heç kimin balı sıfırlanmadı"
+msgstr "Niemandes Punkte wurden zurückgesetzt"
 
 msgctxt "live_exam.power_modes"
 msgid "×4 xal!"

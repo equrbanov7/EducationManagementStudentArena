@@ -110,7 +110,7 @@ export function quadStatMarkup(payload) {
             `<span class="hx-stat hx-stat--quad-reset">${icon("quad")}<span>${esc(quadResetText(count))}</span>${shown ? `<em>${esc(shown + more)}</em>` : ""}</span>`
         );
     } else {
-        parts.push(`<span class="hx-stat hx-stat--quad-ok">${icon("check")}<span>${esc(tr("quadResetNone", "Hamı cavab verdi — heç kim sıfırlanmadı"))}</span></span>`);
+        parts.push(`<span class="hx-stat hx-stat--quad-ok">${icon("check")}<span>${esc(tr("quadResetNone", "Heç kimin balı sıfırlanmadı"))}</span></span>`);
     }
     return parts.join("");
 }
