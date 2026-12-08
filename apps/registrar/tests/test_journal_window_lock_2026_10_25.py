@@ -160,7 +160,7 @@ class MarkLockTest(TestCase):
             self._save("absent")
             _age(self._mark(), 60)
             result = self._save("absent")
-            self.assertEqual(result, {"written": 0, "rejected": 0})
+            self.assertEqual(result, {"written": 0, "rejected": 0, "unchanged": 1})
 
     def test_legacy_cell_is_always_locked(self):
         with bypass_rls():

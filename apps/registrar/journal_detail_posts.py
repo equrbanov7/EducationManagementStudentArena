@@ -265,6 +265,10 @@ def handle_save_marks(request, offering):
                         cleared.append(_cleared_cell(lesson_id, enrollment_id, expected))
                     continue  # boş xana — işarə yazılmır
             entry = {"lesson_id": lesson_id, "enrollment_id": enrollment_id, "status": raw, "expected": expected}
+            # 2026-12-08: bu vərəqin cavabı itmiş göndərişi (internet kəsilməsi) — öz yazısı toqquşma sayılmasın.
+            sent = request.POST.get(f"origsent__{lesson_id}__{enrollment_id}")
+            if sent:
+                entry["expected_sent"] = sent
             if score is not None:
                 # Bal sahəsi GÖNDƏRİLMƏYİBSƏ açar yoxdur — ``save_marks`` mövcud balı saxlayır (2026-12-02).
                 entry["score"] = score

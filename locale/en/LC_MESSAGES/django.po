@@ -130501,3 +130501,7 @@ msgstr "«%(lang)s» is selected — enter a title in that language (at least 3 
 msgctxt "announcements.manage"
 msgid "Əsas mətn Azərbaycan dilindədir. Əlavə dil seçin və tərcüməni yazın — istifadəçi saytı həmin dildə açanda elan o dildə görünəcək."
 msgstr "The main text is in Azerbaijani. Choose an extra language and add the translation — users who open the site in that language will see the announcement in it."
+
+msgctxt "registrar.journal_autosave"
+msgid "İnternet bağlantısı yoxdur — yazdıqlarınız bu cihazda saxlanılır və bağlantı bərpa olunan kimi avtomatik göndəriləcək. Səhifəni bağlamayın."
+msgstr "No internet connection — your entries are kept on this device and will be sent automatically as soon as the connection is back. Do not close the page."
