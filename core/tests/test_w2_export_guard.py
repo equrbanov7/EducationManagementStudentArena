@@ -34,6 +34,8 @@ PATTERNS = {
 
 #: Pinlənmiş icazəli dəst: fayl → {pattern: maksimum say}. Say AZALARSA pin-i azaldın.
 ALLOWED: dict[str, dict[str, int]] = {
+    # 2026-12-08: Python kursunun sual bankı — imtahan sualının MƏTNİ (kod nümunəsi), heç nə yazmır.
+    "apps/courses/pro_catalog/python_questions.py": {"csv_writer": 1, "sheet_append": 1},
     # İdarəetmə əmrləri — yalnız operator işlədir, çıxış diskə/konsola gedir.
     "apps/accounts/management/commands/import_users_from_excel.py": {"csv_writer": 1},
     "apps/accounts/management/commands/make_user_import_template.py": {"cell_value": 8},
