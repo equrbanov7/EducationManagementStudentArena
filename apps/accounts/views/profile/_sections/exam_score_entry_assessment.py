@@ -73,6 +73,9 @@ def fill_assessment(request, section, *, offering, organization, service, select
     section["today_label"] = timezone.localdate().strftime("%d.%m.%Y")
     section["entered_by_name"] = request.user.get_full_name() or request.user.username
     _fill_row_states(request, section, organization=organization, service=service, assessment=selected)
+    from .exam_score_entry_concession import fill_concession  # 2026-12-08: «Güzəşt» xanası + dialoq
+
+    fill_concession(request, section, offering=offering, organization=organization, assessment=selected)
 
 
 def _fill_row_states(request, section, *, organization, service, assessment) -> None:

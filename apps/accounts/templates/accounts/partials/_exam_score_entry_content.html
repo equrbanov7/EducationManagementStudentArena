@@ -29,13 +29,16 @@ dəyərlər `data-*` atributları ilə ötürülür. Bölmə skriptləri panel �
 
 2026-10-25 (sahib): MİDTERM / FİNAL seçimi başda (`_assessment.html`), sütun redaktoru (`_columns.html`, cəm =
 tavan), «Yekun» sətirlər + apellyasiya / RİM rejimi (`_modebar.html`), qaralama + «Yadda saxlamamısınız»
-(`exam_score_entry_draft.js`), yekun təsdiq dialoqu (yoxlanma tarixi). Ekran yalnız daxili şəbəkədə açılır.{% endcomment %}
+(`exam_score_entry_draft.js`), yekun təsdiq dialoqu (yoxlanma tarixi). Ekran yalnız daxili şəbəkədə açılır.
+
+2026-12-08 (sahib): «Güzəşt» xanası + dialoqu (`exam_score_entry_concession.{css,js}`, `_concession_dialog.html`).{% endcomment %}
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry.css' %}?v=20260914-3">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_w2.css' %}?v=20261119-doc">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_lock.css' %}?v=20260926-2">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_assessment.css' %}?v=20261025-1">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_appeal.css' %}?v=20261118-1">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_exempt.css' %}?v=20261208-1">
+<link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_concession.css' %}?v=20261208-1">
 
 {% trans "Yazılı imtahan kağız üzərində keçir — nəticəni sistemə İmtahan Mərkəzi köçürür. Qrupu və fənni seçin, vərəq məlumatlarını (tarix, müəllim, protokol) yazın, sonra balları siyahıda daxil edin və ya XLSX/CSV faylından yükləyin." context "registrar.exam_score_entry" as ese_subtitle %}
 {% trans "Köçürmə addımları" context "registrar.exam_score_entry" as ese_steps_label %}
@@ -204,10 +207,11 @@ tavan), «Yekun» sətirlər + apellyasiya / RİM rejimi (`_modebar.html`), qara
      data-leave-body="{% trans 'Daxil etdiyiniz ballar hələ sistemə yazılmayıb (qaralama saxlanılıb). Səhifədən çıxmaq istəyirsiniz?' context 'registrar.exam_score_entry' %}"
      data-leave-confirm="{% trans 'Çıx' context 'registrar.exam_score_entry' %}"
      data-leave-cancel="{% trans 'Qal' context 'registrar.exam_score_entry' %}"></div>
-<script defer src="{% static 'accounts/js/exam_score_entry.js' %}?v=20261118-1"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry.js' %}?v=20261208-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_keys.js' %}?v=20261118-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_columns.js' %}?v=20261117-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_appeal.js' %}?v=20261118-1"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_concession.js' %}?v=20261208-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_confirm.js' %}?v=20261208-net"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_nav.js' %}?v=20261117-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_draft.js' %}?v=20261208-net"></script>

@@ -129749,3 +129749,330 @@ msgstr "İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil et
 msgctxt "registrar.exam_score_entry"
 msgid "Sessiya başa çatıb — ballar sistemə yazılmadı. Daxil etdikləriniz qaralama kimi saxlanılıb; yeni vərəqdə yenidən daxil olun, sonra bu səhifəni yeniləyib «Təsdiq et» düyməsini basın."
 msgstr "Sessiya başa çatıb — ballar sistemə yazılmadı. Daxil etdikləriniz qaralama kimi saxlanılıb; yeni vərəqdə yenidən daxil olun, sonra bu səhifəni yeniləyib «Təsdiq et» düyməsini basın."
+
+msgctxt "registrar.final_sheet"
+msgid "Tələbələrin biliyinin çoxballı sistemlə qiymətləndirilməsi cədvəli"
+msgstr "Tələbələrin biliyinin çoxballı sistemlə qiymətləndirilməsi cədvəli"
+
+msgctxt "registrar.final_sheet"
+msgid "Müəllim"
+msgstr "Müəllim"
+
+msgctxt "registrar.final_sheet"
+msgid "Fənn"
+msgstr "Fənn"
+
+msgctxt "registrar.final_sheet"
+msgid "Qrup"
+msgstr "Qrup"
+
+msgctxt "registrar.final_sheet"
+msgid "Semestr"
+msgstr "Semestr"
+
+msgctxt "registrar.final_sheet"
+msgid "İmza"
+msgstr "İmza"
+
+msgctxt "registrar.final_sheet"
+msgid "Tələbənin soyadı, adı, ata adı"
+msgstr "Tələbənin soyadı, adı, ata adı"
+
+msgctxt "registrar.final_sheet"
+msgid "Davamiyyət"
+msgstr "Davamiyyət"
+
+msgctxt "registrar.final_sheet"
+msgid "Midterm"
+msgstr "Midterm"
+
+msgctxt "registrar.final_sheet"
+msgid "Giriş balı"
+msgstr "Giriş balı"
+
+msgctxt "registrar.final_sheet"
+msgid "İmtahan"
+msgstr "İmtahan"
+
+msgctxt "registrar.final_sheet"
+msgid "İmtahan apellyasiyası"
+msgstr "İmtahan apellyasiyası"
+
+msgctxt "registrar.final_sheet"
+msgid "Güzəşt"
+msgstr "Güzəşt"
+
+msgctxt "registrar.final_sheet"
+msgid "giriş / imtahan"
+msgstr "giriş / imtahan"
+
+msgctxt "registrar.final_sheet"
+msgid "Yekun bal"
+msgstr "Yekun bal"
+
+msgctxt "registrar.final_sheet"
+msgid "Təkrar imtahan (25%)"
+msgstr "Təkrar imtahan (25%)"
+
+msgctxt "registrar.final_sheet"
+msgid "Təkrar imtahan apellyasiyası"
+msgstr "Təkrar imtahan apellyasiyası"
+
+msgctxt "registrar.final_sheet"
+msgid "Təkrar imtahandan sonra yekun"
+msgstr "Təkrar imtahandan sonra yekun"
+
+msgctxt "registrar.final_sheet"
+msgid "Qiymət"
+msgstr "Qiymət"
+
+msgctxt "registrar.final_sheet"
+msgid "Qeyd"
+msgstr "Qeyd"
+
+msgctxt "registrar.final_sheet"
+msgid "Laboratoriya işi var"
+msgstr "Laboratoriya işi var"
+
+msgctxt "registrar.final_sheet"
+msgid "Laboratoriya işi yoxdur"
+msgstr "Laboratoriya işi yoxdur"
+
+#, python-format
+msgctxt "registrar.final_sheet"
+msgid "Seçilmiş dərs saatı: %(hours)s"
+msgstr "Seçilmiş dərs saatı: %(hours)s"
+
+#, python-format
+msgctxt "registrar.final_sheet"
+msgid "Bal vərəqinin kodu: %(code)s"
+msgstr "Bal vərəqinin kodu: %(code)s"
+
+#, python-format
+msgctxt "registrar.final_sheet"
+msgid "Çap edən şəxs: %(name)s"
+msgstr "Çap edən şəxs: %(name)s"
+
+msgctxt "registrar.exam_score_entry_kind"
+msgid "Concession"
+msgstr "Güzəşt"
+
+msgctxt "registrar.exam_score_entry"
+msgid "RİM rəhbəri"
+msgstr "RİM rəhbəri"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İmtahan Mərkəzinin əməkdaşı"
+msgstr "İmtahan Mərkəzinin əməkdaşı"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İmtahan Mərkəzinin rəhbəri"
+msgstr "İmtahan Mərkəzinin rəhbəri"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarı verən şəxs siyahıdan seçilməlidir."
+msgstr "Qərarı verən şəxs siyahıdan seçilməlidir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Ən çox %(n)s bal güzəşt verilə bilər."
+msgstr "Ən çox %(n)s bal güzəşt verilə bilər."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt 1 və ya daha böyük tam ədəd olmalıdır."
+msgstr "Güzəşt 1 və ya daha böyük tam ədəd olmalıdır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşti yalnız İmtahan Mərkəzinin rəhbəri / əməkdaşı və RİM rəhbəri verə bilər."
+msgstr "Güzəşti yalnız İmtahan Mərkəzinin rəhbəri / əməkdaşı və RİM rəhbəri verə bilər."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt qərarının sənədi yüklənməlidir."
+msgstr "Güzəşt qərarının sənədi yüklənməlidir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbəyə artıq güzəşt verilib — dəyişmək üçün əvvəl onu ləğv edin."
+msgstr "Bu tələbəyə artıq güzəşt verilib — dəyişmək üçün əvvəl onu ləğv edin."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yalnız yazılmış bala verilir — əvvəlcə balı daxil edin."
+msgstr "Güzəşt yalnız yazılmış bala verilir — əvvəlcə balı daxil edin."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəştin ləğvi üçün qeyd (səbəb) yazılmalıdır."
+msgstr "Güzəştin ləğvi üçün qeyd (səbəb) yazılmalıdır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbənin qüvvədə olan güzəşti yoxdur."
+msgstr "Bu tələbənin qüvvədə olan güzəşti yoxdur."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt verilib — əvvəl güzəşti ləğv edin."
+msgstr "Güzəşt verilib — əvvəl güzəşti ləğv edin."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bal güzəştdən sonra başqa yolla dəyişdirilib — güzəşt avtomatik ləğv edilə bilməz."
+msgstr "Bal güzəştdən sonra başqa yolla dəyişdirilib — güzəşt avtomatik ləğv edilə bilməz."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yazıla bilmədi — bir az sonra yenidən cəhd edin."
+msgstr "Güzəşt yazıla bilmədi — bir az sonra yenidən cəhd edin."
+
+msgctxt "registrar.exam_score_entry"
+msgid "qərar"
+msgstr "qərar"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Tələbə bu açılışda tapılmadı."
+msgstr "Tələbə bu açılışda tapılmadı."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt verildi"
+msgstr "Güzəşt verildi"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt ləğv edildi"
+msgstr "Güzəşt ləğv edildi"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt"
+msgstr "Güzəşt"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt ver"
+msgstr "Güzəşt ver"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşti ləğv et"
+msgstr "Güzəşti ləğv et"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt mövcud bala əlavə olunur; yekun bal 100-ü keçə bilməz. Qərarın sənədi məcburidir."
+msgstr "Güzəşt mövcud bala əlavə olunur; yekun bal 100-ü keçə bilməz. Qərarın sənədi məcburidir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşti təsdiq et"
+msgstr "Güzəşti təsdiq et"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt geri alınır — bal güzəştdən əvvəlki vəziyyətə qayıdır. Səbəbi qeyd edin."
+msgstr "Güzəşt geri alınır — bal güzəştdən əvvəlki vəziyyətə qayıdır. Səbəbi qeyd edin."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Midterm"
+msgstr "Midterm"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İmtahan"
+msgstr "İmtahan"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Ləğvin səbəbi (qeyd)"
+msgstr "Ləğvin səbəbi (qeyd)"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt (bal)"
+msgstr "Güzəşt (bal)"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Kim daxil edib / kimin qərarı ilə"
+msgstr "Kim daxil edib / kimin qərarı ilə"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarın sənədi (PDF / şəkil)"
+msgstr "Qərarın sənədi (PDF / şəkil)"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Ən çox %(mb)s MB."
+msgstr "Ən çox %(mb)s MB."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qeyd (istəyə bağlı)"
+msgstr "Qeyd (istəyə bağlı)"
+
+msgctxt "registrar.retake"
+msgid "Apellyasiya sənədi"
+msgstr "Apellyasiya sənədi"
+
+msgctxt "registrar.retake"
+msgid "(yalnız «Apellyasiya balı» üçün)"
+msgstr "(yalnız «Apellyasiya balı» üçün)"
+
+msgctxt "exams.final_results"
+msgid "Güzəşt"
+msgstr "Güzəşt"
+
+msgctxt "exams.final_results"
+msgid "giriş / imtahan"
+msgstr "giriş / imtahan"
+
+msgctxt "exams.final_results"
+msgid "Təkrar imtahan"
+msgstr "Təkrar imtahan"
+
+msgctxt "exams.final_results"
+msgid "güzəşt"
+msgstr "güzəşt"
+
+msgctxt "exams.final_results"
+msgid "təkrar imtahan balı"
+msgstr "təkrar imtahan balı"
+
+msgctxt "exams.final_results"
+msgid "apellyasiya ilə"
+msgstr "apellyasiya ilə"
+
+msgctxt "exams.final_results"
+msgid "giriş"
+msgstr "giriş"
+
+msgctxt "exams.final_results"
+msgid "imtahan"
+msgstr "imtahan"
+
+msgctxt "exams.final_results"
+msgid "Güzəştlə giriş balı"
+msgstr "Güzəştlə giriş balı"
+
+msgctxt "exams.final_results"
+msgid "Təkrar imtahanın apellyasiyası"
+msgstr "Təkrar imtahanın apellyasiyası"
+
+msgctxt "exams.final_results"
+msgid "Təkrar imtahandan əvvəl yekun"
+msgstr "Təkrar imtahandan əvvəl yekun"
+
+msgctxt "exams.final_results"
+msgid "təkrar imtahandan sonra"
+msgstr "təkrar imtahandan sonra"
+
+msgctxt "exams.final_results"
+msgid "Güzəşt verilənlər"
+msgstr "Güzəşt verilənlər"
+
+msgctxt "exams.final_results"
+msgid "Təkrar imtahan apellyasiyası olanlar"
+msgstr "Təkrar imtahan apellyasiyası olanlar"
+
+msgctxt "exams.final_results"
+msgid "Güzəşt (giriş)"
+msgstr "Güzəşt (giriş)"
+
+msgctxt "exams.final_results"
+msgid "Güzəşt (imtahan)"
+msgstr "Güzəşt (imtahan)"
+
+msgctxt "exams.final_results"
+msgid "Təkrar imtahan (25%)"
+msgstr "Təkrar imtahan (25%)"
+
+msgctxt "registrar.retake"
+msgid "Apellyasiya balı"
+msgstr "Apellyasiya balı"
+
+msgctxt "registrar.retake"
+msgid "Təkrar imtahanın apellyasiya balı yazıldı."
+msgstr "Təkrar imtahanın apellyasiya balı yazıldı."
+
+msgctxt "registrar.retake"
+msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
+msgstr "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."

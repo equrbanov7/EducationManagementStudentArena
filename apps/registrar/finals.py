@@ -125,6 +125,15 @@ def effective_exam_score(exam, resit, *, legacy=False):
     return resit
 
 
+def total_for(entry, exam, bonus) -> Decimal:
+    """Giriş + imtahan + bonus → 0..100 tam ədəd yekun (U15 clamp) — ``compute_final_result``-un TƏK düsturu.
+
+    ``exam=None`` = imtahan balı yoxdur (0 sayılır). Bal vərəqinin «Yekun bal» (25 %-dən ƏVVƏL) sütunu da bunu
+    işlədir (``main_total``)."""
+    total = Decimal(entry or 0) + Decimal(exam or 0) + Decimal(bonus or 0)
+    return gradebook.round_score(max(Decimal("0"), min(Decimal("100"), total)))
+
+
 def legacy_attendance_fail(enrollment, *, frozen, effective_exam) -> bool:
     """Köhnə sistemin q/b qərarı (``Enrollment.legacy_qb_fail``, SYS-1) — TƏK tərif (analitika güzgüləri də çağırır).
 
@@ -235,8 +244,12 @@ def compute_final_result(*, enrollment, scheme=None, organization=None, exempt=N
         # Donma yalnız lazım olanda soruşulur (toplu dəstdə onsuz da var, tək sətirdə memolu sorğu).
         legacy = frozen if frozen is not None else exam_eligibility.is_frozen(enrollment.offering)
     effective_exam = effective_exam_score(exam_score, resit.resit_score if resit_done else None, legacy=bool(legacy))
+    main_exam = exam_score  # 25 %-dən əvvəlki (əsas) imtahan balı; varsa ``effective_exam`` də var
     if effective_exam is not None and language_level_grading.is_level(enrollment.offering):
-        effective_exam = min(Decimal(language_level_grading.EXAM_MAX), max(Decimal(0), effective_exam))
+        level_max = Decimal(language_level_grading.EXAM_MAX)
+        effective_exam = min(level_max, max(Decimal(0), effective_exam))
+        if main_exam is not None:
+            main_exam = min(level_max, max(Decimal(0), main_exam))
 
     # TƏK MƏNBƏ: «tamamlanmış təkrar imtahan qadağanı qaldırır» qaydası da artıq
     # resolver-in içindədir (``resit_done=``), burada TƏKRARLANMIR.  Tarixi/
@@ -264,9 +277,7 @@ def compute_final_result(*, enrollment, scheme=None, organization=None, exempt=N
 
     bonus = final_grade.bonus if final_grade is not None else Decimal("0")
     graded = effective_exam is not None
-    total = entry_score + (effective_exam or Decimal("0")) + bonus
-    total = max(Decimal("0"), min(Decimal("100"), total))  # bonus/cərimə clamp (U15)
-    total = gradebook.round_score(total)  # tam ədəd — hərf və keçid bundan hesablanır
+    total = total_for(entry_score, effective_exam, bonus)  # tam ədəd — hərf və keçid bundan hesablanır
     letter, gpa = score_to_letter(total, organization)
     exam_ok = graded and effective_exam >= scheme.min_final_exam_score
     passed = graded and not barred and total >= scheme.pass_threshold and exam_ok
@@ -286,6 +297,9 @@ def compute_final_result(*, enrollment, scheme=None, organization=None, exempt=N
         "exam_score": exam_score,
         "effective_exam": effective_exam,
         "total": total,
+        # 2026-12-08: 25 %-dən ƏVVƏLKİ yekun — əsas imtahan balı ilə (təkrar imtahan yoxdursa ``total``-a bərabər);
+        # əsas imtahan balı yoxdursa ``None``. Bal vərəqinin «Yekun bal» sütunu.
+        "main_total": total_for(entry_score, main_exam, bonus) if main_exam is not None else None,
         "letter": letter,
         "gpa": gpa,
         "barred": barred,

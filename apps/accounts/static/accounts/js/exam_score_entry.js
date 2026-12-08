@@ -268,7 +268,8 @@
     function grade(row, examScore, cfg) {
         var entry = Number(row.querySelector("[data-ese-entry]") ? row.querySelector("[data-ese-entry]").getAttribute("data-ese-entry") : 0) || 0;
         var bonus = Number(row.getAttribute("data-bonus") || 0) || 0;
-        var total = roundHalfUp(Math.max(0, Math.min(100, entry + examScore + bonus)));
+        var concession = Number(row.getAttribute("data-concession") || 0) || 0; // 2026-12-08: güzəşt yekuna əlavə olunur
+        var total = roundHalfUp(Math.max(0, Math.min(100, entry + examScore + concession + bonus)));
         var bands = (cfg && cfg.letter_bands) || [];
         var letter = "";
         for (var i = 0; i < bands.length; i += 1) {
@@ -279,7 +280,7 @@
         }
         var failLetter = bands.length ? bands[bands.length - 1][1] : "F";
         var barred = row.getAttribute("data-barred") === "1";
-        var examOk = examScore >= Number(cfg ? cfg.min_final_exam_score : 0);
+        var examOk = examScore + concession >= Number(cfg ? cfg.min_final_exam_score : 0);
         var passed = !barred && examOk && total >= Number(cfg ? cfg.pass_threshold : 0);
         return { entry: entry, total: total, letter: passed ? letter || failLetter : failLetter, failed: !passed };
     }

@@ -164,6 +164,12 @@ def _synthetic(rows):
         resit=False,
         kind="",
         points=0,
+        # 2026-12-08: güzəşt + 25 % sahələri (``ROW_FIELDS``-ə əlavə olunub).
+        con_entry=None,
+        con_exam=None,
+        resit_score=None,
+        resit_appeal=None,
+        total_before=None,
     )
     data = {
         "rows": [],

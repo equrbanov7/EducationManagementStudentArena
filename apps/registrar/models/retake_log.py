@@ -18,7 +18,13 @@ from django.db import models
 from django.utils.translation import pgettext_lazy
 
 from .corrections import ImmutableCorrectionEvidence
-from .retake import RetakeStatus, _random_name, retake_file_validators, retake_receipt_path
+from .retake import (
+    RetakeStatus,
+    _random_name,
+    retake_document_path,
+    retake_file_validators,
+    retake_receipt_path,
+)
 
 _CTX = "registrar.retake"
 
@@ -68,6 +74,11 @@ class RetakeApplicationEvent(ImmutableCorrectionEvidence):
     actor_role = models.CharField(max_length=16, choices=RetakeActorRole.choices, default=RetakeActorRole.SYSTEM)
     note = models.TextField(blank=True)
     metadata = models.JSONField(default=dict, blank=True)
+    #: 2026-12-08 (sahib): hadisənin əsas sənədi — məs. təkrar imtahan APELLYASİYASI qərarı (apellyasiya sənədi
+    #: tənzimləməsi açıq olanda məcburi, servis qatında). Köhnə hadisələrdə boşdur; qorunan media (``retake_media``).
+    document = models.FileField(
+        upload_to=retake_document_path, blank=True, max_length=200, validators=retake_file_validators()
+    )
 
     objects = models.Manager()
 

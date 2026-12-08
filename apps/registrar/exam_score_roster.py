@@ -34,6 +34,8 @@ STATUS_EMPTY = "empty"
 STATUS_RECORDED = "recorded"
 STATUS_CHANGED = "changed"
 STATUS_CHOICES = (STATUS_ALL, STATUS_EMPTY, STATUS_RECORDED, STATUS_CHANGED)
+#: İmtahan balının ÖZÜ olmayan sətirlər (bölgü ``exam_score_ledger``-dədir).
+_NOT_EXAM_KINDS = (ExamScoreEntryKind.APPEAL, ExamScoreEntryKind.CONCESSION)
 
 
 def subjects_for_period(*, organization, period):
@@ -148,6 +150,13 @@ def file_url(field) -> str:
         return ""
 
 
+def _delta_text(entry) -> str:
+    """Güzəşt sətrinin deltası — «+2» / «-2» (ləğv)."""
+    if entry.old_score is None or entry.new_score is None:
+        return ""
+    return f"{int(entry.new_score - entry.old_score):+d}"
+
+
 def entry_row(entry) -> dict:
     """Tarixçə sətri — partiya (vərəq) metadatası ilə (2026-09-12).
 
@@ -168,6 +177,9 @@ def entry_row(entry) -> dict:
         "assessment_label": str(entry.get_assessment_display()),
         "checked_on": sheet.checked_on.strftime("%d.%m.%Y") if sheet is not None and sheet.checked_on else "",
         "is_appeal": entry.kind == ExamScoreEntryKind.APPEAL,
+        "is_concession": entry.kind == ExamScoreEntryKind.CONCESSION,  # 2026-12-08: «Güzəşt +2 · qərar: <ad>»
+        "concession_delta": _delta_text(entry) if entry.kind == ExamScoreEntryKind.CONCESSION else "",
+        "decided_by": entry.decided_by_name,
         "is_change": entry.kind != ExamScoreEntryKind.INITIAL,
         "old": str(int(entry.old_score)) if entry.old_score is not None else "—",
         "new": str(int(entry.new_score)) if entry.new_score is not None else "—",
@@ -228,7 +240,8 @@ def roster_for_offering(*, offering):
     for enrollment in enrollments:
         result = finals.compute_final_result(enrollment=enrollment, scheme=scheme, batch=batch)
         history = entries_by_enrollment.get(str(enrollment.id), [])
-        latest = history[0] if history else None
+        # 2026-12-08: sual bölgüsü İMTAHAN sətrindəndir — apellyasiya / güzəşt sətrində bölgü yoxdur.
+        latest = next((entry for entry in history if entry.kind not in _NOT_EXAM_KINDS), None)
         student = enrollment.student
         rows.append(
             {

@@ -2,7 +2,7 @@
 {% comment %}Bir tələbənin bal tarixçəsi — `<template>` içində server-render olunur,
 `exam_score_entry.js` klik anında çekmecəyə KLONLAYIR (əlavə sorğu yoxdur:
 `roster_for_offering` daxiletmələri və cəhdləri onsuz da toplu oxuyur).
-Kontekst: `row` (siyahı sətri).{% endcomment %}
+Kontekst: `row` (siyahı sətri). 2026-12-08: güzəşt sətri «Güzəşt +2 · qərar: <ad>» kimi.{% endcomment %}
 <div class="ese-hist">
   <div class="ese-hist__head">
     <div class="ese-hist__student">{{ row.name }}</div>
@@ -20,7 +20,8 @@ Kontekst: `row` (siyahı sətri).{% endcomment %}
     <li class="ese-history__item {% if entry.is_change %}is-correction{% endif %}">
       <span class="ese-history__date">{{ entry.date }}</span>
       <span class="ese-history__delta">{{ entry.old }} → <b>{{ entry.new }}</b>{% if entry.question_scores %} <span class="ese-history__q">({{ entry.question_scores|join:" + " }})</span>{% endif %}</span>
-      <span class="ems-badge {% if entry.is_appeal %}ems-badge--info{% elif entry.is_correction %}ems-badge--warning{% else %}ems-badge--success{% endif %}">{{ entry.kind_label }}</span>
+      <span class="ems-badge {% if entry.is_appeal %}ems-badge--info{% elif entry.is_concession %}ems-badge--success ese-concession-badge{% elif entry.is_correction %}ems-badge--warning{% else %}ems-badge--success{% endif %}">{{ entry.kind_label }}{% if entry.is_concession %} {{ entry.concession_delta }}{% endif %}</span>
+      {% if entry.is_concession and entry.decided_by %}<span class="ese-concession-decider">· {% trans "qərar" context "registrar.exam_score_entry" %}: {{ entry.decided_by }}</span>{% endif %}
       {% if entry.reason %}<span class="ese-history__reason">{{ entry.reason }}</span>{% endif %}
       {% if entry.note %}<span class="ese-history__note">{{ entry.note }}</span>{% endif %}
       {% if entry.sheet_id %}

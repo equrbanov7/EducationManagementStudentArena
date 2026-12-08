@@ -320,6 +320,10 @@ def get_final_breakdown(offering):
         "held_hours": held_hours,  # Auditoriya saatı — bu günə qədər keçirilib
     }
     result["activity_label"] = final_breakdown_explain.activity_label(result)
+    # «Yekun bal vərəqi»nin altlığı (sahib 2026-12-08): «Laboratoriya işi var / yoxdur» — oxunmuş dərslərdən, sorğusuz.
+    result["has_lab"] = result["activity_label"] in ("lab", "both") or any(
+        lesson.kind == LessonKind.LAB for lesson in lessons_all
+    )
     from apps.registrar.final_sheet import annotate_limits  # «3/6» q/b + limit başlığı (sahib 2026-12-07)
 
     annotate_limits(result, offering)

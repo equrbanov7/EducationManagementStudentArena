@@ -56,7 +56,7 @@ başqa müraciətdə də varsa xəbərdarlıq nişanı + o müraciətin izinə l
     {% if a.document_url %}<p class="rt-receipt"><i class="fas fa-file-signature" aria-hidden="true"></i> <a class="rt-link" href="{{ a.document_url }}" target="_blank" rel="noopener" data-no-route-loading>{% trans "Qərar sənədi" context "registrar.retake" %}</a></p>{% endif %}
     {% if app.student_note %}<p class="rt-note"><i class="far fa-comment" aria-hidden="true"></i> <span>{{ app.student_note }}</span></p>{% endif %}
 
-    {% if a.can_verify or a.can_admit or a.can_decide_subgroup or a.can_place or a.can_record or a.can_close or a.can_refund_decide %}
+    {% if a.can_verify or a.can_admit or a.can_decide_subgroup or a.can_place or a.can_record or a.can_close or a.can_refund_decide or a.can_appeal_result %}
     <div class="rt-actions" data-rt-subject="{{ app.subject.name }}" data-rt-student="{{ student.get_full_name|default:student.username }}">
         {% if a.can_verify %}
         <button type="button" class="ems-btn ems-btn--success ems-btn--sm" data-ems-overlay-open="rtVerifyDialog" data-rt-open data-rt-url="{% url 'retake:payment' a.id %}" data-rt-action="verify"><i class="fas fa-check" aria-hidden="true"></i> {% trans "Ödənişi təsdiqlə" context "registrar.retake" %}</button>
@@ -88,6 +88,10 @@ başqa müraciətdə də varsa xəbərdarlıq nişanı + o müraciətin izinə l
         {% endif %}
         {% if a.can_record %}
         <button type="button" class="ems-btn ems-btn--sm" data-ems-overlay-open="rtResultDialog" data-rt-open data-rt-url="{% url 'retake:result' a.id %}" data-rt-action="result"><i class="fas fa-pen" aria-hidden="true"></i> {% trans "Nəticəni yaz" context "registrar.retake" %}</button>
+        {% endif %}
+        {% if a.can_appeal_result %}
+        {% comment %}2026-12-08 (sahib): tamamlanmış 25 %-in apellyasiya balı — eyni nəticə dialoqu, apellyasiya ünvanı.{% endcomment %}
+        <button type="button" class="ems-btn ems-btn--sm" data-ems-overlay-open="rtResultDialog" data-rt-open data-rt-url="{% url 'retake:result_appeal' a.id %}" data-rt-action="appeal"><i class="fas fa-scale-balanced" aria-hidden="true"></i> {% trans "Apellyasiya balı" context "registrar.retake" %}</button>
         {% endif %}
     </div>
     {% endif %}

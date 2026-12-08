@@ -46,6 +46,7 @@ from .models import (
     Enrollment,
     ExamAssessment,
     ExamScoreEntry,
+    ExamScoreEntryKind,
 )
 
 logger = logging.getLogger(__name__)
@@ -297,11 +298,19 @@ def _valid_ids(keys) -> list:
 def _latest_questions(enrollment):
     row = (
         ExamScoreEntry.objects.filter(enrollment=enrollment, assessment=ExamAssessment.MIDTERM)
+        .exclude(kind=ExamScoreEntryKind.CONCESSION)  # 2026-12-08: güzəşt sətrində sual bölgüsü yoxdur
         .order_by("-created_at")
         .values_list("question_scores", flat=True)
         .first()
     )
     return row if row else None
+
+
+def _exam_questions(entries) -> list:
+    """İmtahan sətrinin sual bölgüsü — ilk QEYRİ-apellyasiya / QEYRİ-güzəşt sətirdən (2026-12-08)."""
+    skip = (ExamScoreEntryKind.APPEAL, ExamScoreEntryKind.CONCESSION)
+    entry = next((entry for entry in entries if entry.kind not in skip), None)
+    return list(entry.question_scores) if entry is not None and entry.question_scores else []
 
 
 def _result(slots) -> dict:
@@ -363,7 +372,7 @@ def roster_for_offering(*, offering) -> dict:
                 "exam_score": cell.score if cell is not None else None,
                 "has_score": cell is not None and cell.score is not None,
                 "is_changed": any(entry.kind != "initial" for entry in entries),
-                "question_scores": list(entries[0].question_scores) if entries and entries[0].question_scores else [],
+                "question_scores": _exam_questions(entries),
                 "exam_score_max": cap,
                 "entry_score": None,
                 "total": None,

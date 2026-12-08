@@ -46,6 +46,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import pgettext
 
 from apps.registrar.models import CourseOffering, ExamScoreSheetSource
+from apps.registrar.public import exam_score_concession
 from apps.registrar.public import exam_score_entry as service
 from apps.registrar.public import exam_score_sheets as sheets_service
 from apps.registrar.public import exempt_final_write
@@ -65,6 +66,7 @@ _CTX = "accounts.exam_score_entry"
 
 SECTION = "exam-score-entry"
 EXEMPT_ACTION = exempt_final_write.ACTION
+CONCESSION_ACTIONS = (exam_score_concession.GRANT_ACTION, exam_score_concession.REVOKE_ACTION)
 
 
 class ExamScoreEntryError(Exception):
@@ -203,7 +205,7 @@ def _question_fields(request, enrollment_id, question_count):
 def _handle_save(request, organization, next_url):
     """Toplu yadda saxlama — partiya yaradılır, sətirlər servis qatında bir-bir yazılır."""
     action = (request.POST.get("action") or "").strip()
-    if action not in ("save_scores", EXEMPT_ACTION):
+    if action not in ("save_scores", EXEMPT_ACTION, *CONCESSION_ACTIONS):
         raise ExamScoreEntryError(pgettext(_CTX, "Naməlum əməliyyat."))
 
     offering = _offering_or_error(request, organization)
@@ -215,6 +217,10 @@ def _handle_save(request, organization, next_url):
         from .exam_score_exempt import save_exempt
 
         return save_exempt(request, offering, next_url)
+    if action in CONCESSION_ACTIONS:  # 2026-12-08: güzəşt (midterm / final) — ver / ləğv et
+        from .exam_score_concession import handle_concession
+
+        return handle_concession(request, offering, next_url, action=action)
 
     # 2026-09-26: bitmiş dövr kilidi — partiya (və skan faylı) yaranmazdan ƏVVƏL
     # yoxlanır; servis (`save_roster_scores`) eyni qapını yenidən tətbiq edir.

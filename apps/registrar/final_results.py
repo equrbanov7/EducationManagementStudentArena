@@ -10,8 +10,10 @@ Riyaziyyat TƏK mənbədən — :func:`analytics.evaluate_enrollment` (``finals.
 giriş balı, effektiv imtahan balı (təkrar imtahan daxil), yekun, hərf, keçdi / kəsildi, q/b. Burada heç bir
 qayda təkrarlanmır; əlavə olunan yalnız göstərmə sahələridir:
 
-* apellyasiya — ``ExamScoreEntry`` jurnalının son yazısı ``appeal``-dırsa: əvvəlki imtahan balı və yeni bal
-  (``exam_score_appeal.split_entries`` qaydası);
+* apellyasiya / güzəşt — ``exam_score_ledger.ledger_for`` (2026-12-08, TƏK qayda bal vərəqi ilə): əsas imtahan
+  balı (apellyasiya / güzəştdən ƏVVƏL), apellyasiya balı, güzəşt «giriş / imtahan» (Midterm və yekun imtahan);
+* 25 % təkrar imtahan — ``exam_score_ledger.retake_for``: təkrar imtahan balı, onun apellyasiyası və təkrar
+  imtahandan ƏVVƏLKİ yekun (``finals.total_for`` — əsas imtahan balı ilə);
 * imtahan növü — vərəqin növü (yazılı / praktiki), onlayn yekun imtahanda imtahanın növü (test / yazılı /
   praktiki — ``online_kinds`` çağırandan gəlir, çünki ``exams`` modulu buradan idxal oluna bilməz);
 * tələbə (Soyad Ad Ata adı, istifadəçi adı, FİN, təhsil forması), qrup (kurs, fakültə, ixtisas), fənnin kafedrası.
@@ -34,15 +36,15 @@ from django.core.cache import cache
 from django.db.models import Q, TextField
 from django.db.models.functions import Cast
 
-from . import analytics, exam_eligibility, exempt_final, finals
-from .models import CourseOffering, Enrollment, ExamScoreEntry
+from . import analytics, exam_eligibility, exam_score_ledger, exempt_final, finals
+from .models import CourseOffering, Enrollment, ExamScoreEntry, ExamScoreEntryKind
 from .models.catalog_meta import EducationForm
 
 CACHE_TTL = 1800
 #: Eyni dəsti paralel iki sorğu qurmasın (dogpile): ikinci gələn birincinin nəticəsini gözləyir.
 BUILD_LOCK_TTL = 180
 BUILD_WAIT_SECONDS = 90
-CACHE_VERSION = 3
+CACHE_VERSION = 4
 
 #: Kompakt sətir: yazılış üzrə bir tuple.
 ROW_FIELDS = (
@@ -51,7 +53,7 @@ ROW_FIELDS = (
     "offering",  # açılış id (str)
     "entry",  # giriş balı (int)
     "exam",  # effektiv imtahan balı (float | None) — apellyasiya / təkrar daxil
-    "exam_before",  # apellyasiyadan əvvəlki imtahan balı (float | None)
+    "exam_before",  # əsas imtahan balı — apellyasiya / güzəşt / təkrardan ƏVVƏL (float | None)
     "appeal",  # apellyasiya balı (float | None)
     "total",  # yekun (int)
     "letter",  # A–F ("" — nəticə yoxdur)
@@ -62,6 +64,12 @@ ROW_FIELDS = (
     "resit",  # təkrar imtahan balı ilə (bool)
     "kind",  # test / written / practical / exempt (fəndən azad — yekun 100 üzərindən) / ""
     "points",  # ÜMG üçün yekun (int) — q/b kəsilməsində də (giriş balı); göstərilmir
+    # 2026-12-08 (sahib): güzəşt + 25 % təkrar imtahan — ``exam_score_ledger``-dən.
+    "con_entry",  # Midterm güzəşti (giriş balına bişirilib) (float | None — güzəşt yoxdur)
+    "con_exam",  # yekun imtahan güzəşti (imtahan balına bişirilib) (float | None)
+    "resit_score",  # 25 % təkrar imtahan balı — apellyasiyadan ƏVVƏL (float | None)
+    "resit_appeal",  # təkrar imtahanın apellyasiya balı (float | None)
+    "total_before",  # təkrar imtahandan ƏVVƏLKİ yekun (int | None — təkrar imtahan yoxdur)
 )
 IDX = {name: index for index, name in enumerate(ROW_FIELDS)}
 
@@ -125,41 +133,35 @@ def _enrollments(organization, period, exempt_scores=()):
     return qs, [e for e in enrollments if e.offering_id in offerings], offerings
 
 
-def _entry_info(enrollment_qs) -> tuple[dict, dict]:
-    """``({yazılış: vərəq növü}, {yazılış: (əvvəlki imtahan, apellyasiya)})`` — 2 sorğu (apellyasiya varsa)."""
+_SKIP_SHEET_KINDS = (ExamScoreEntryKind.APPEAL.value, ExamScoreEntryKind.CONCESSION.value)
+
+
+def _sheet_kinds(enrollment_qs) -> dict:
+    """``{yazılış: vərəq növü}`` — ən son vərəqli imtahan sətri (apellyasiya / güzəşt sətri növü dəyişmir). 1 sorğu."""
     flat = enrollment_qs.order_by().values("id")
-    latest = (
-        ExamScoreEntry.objects.filter(enrollment_id__in=flat, assessment="final")
+    return {
+        enrollment_id: sheet_kind or ""
+        for enrollment_id, sheet_kind in ExamScoreEntry.objects.filter(
+            enrollment_id__in=flat, assessment="final", sheet__isnull=False
+        )
+        .exclude(kind__in=_SKIP_SHEET_KINDS)
         .order_by("enrollment_id", "-created_at")
         .distinct("enrollment_id")
-        .values_list(Cast("enrollment_id", TextField()), "kind", "sheet__exam_kind")
-    )
-    kinds, appealed = {}, []
-    for enrollment_id, kind, sheet_kind in latest:
-        kinds[enrollment_id] = sheet_kind or ""
-        if kind == "appeal":
-            appealed.append(enrollment_id)
-    appeals = {}
-    if appealed:
-        history: dict = {}
-        for enrollment_id, kind, old, new, sheet_kind in (
-            ExamScoreEntry.objects.filter(enrollment_id__in=appealed, assessment="final")
-            .order_by("enrollment_id", "-created_at")
-            .values_list(Cast("enrollment_id", TextField()), "kind", "old_score", "new_score", "sheet__exam_kind")
-        ):
-            history.setdefault(enrollment_id, []).append({"kind": kind, "old": old, "new": new, "sheet": sheet_kind})
-        for enrollment_id, entries in history.items():
-            before, appeal = None, entries[0]["new"]
-            for item in entries:
-                if item["kind"] != "appeal":
-                    before = item["new"]
-                    if item["sheet"]:
-                        kinds[enrollment_id] = item["sheet"]
-                    break
-            else:
-                before = entries[-1]["old"]
-            appeals[enrollment_id] = (_num(before), _num(appeal))
-    return kinds, appeals
+        .values_list(Cast("enrollment_id", TextField()), "sheet__exam_kind")
+    }
+
+
+def _ledger_info(enrollments, maps) -> tuple[dict, dict]:
+    """``(bal bölgüsü, 25 %)`` — ``exam_score_ledger``: apellyasiya / güzəşt olan cütlər (1 sorğu) + yalnız təkrar
+    imtahanı olan yazılışların ``retake_for``-u (≤ 2 sorğu). Bal vərəqi ilə EYNİ qayda."""
+    ledger = exam_score_ledger.ledger_for([e.id for e in enrollments], only_changed=True)
+    resits = maps.get("resits") or {}
+    retakes = exam_score_ledger.retake_for([e.id for e in enrollments if e.id in resits])
+    return ledger, retakes
+
+
+def _nonzero(value):
+    return _num(value) if value else None
 
 
 def _students(organization, student_ids) -> dict:
@@ -234,19 +236,36 @@ def _offering_meta(organization, offerings, online_kinds) -> dict:
     return meta
 
 
-def _row(enrollment, result, maps, kinds, appeals, offering_kind) -> tuple:
+def _total_before(result, entry, exam, bonus):
+    """Təkrar imtahandan ƏVVƏLKİ yekun (``exam`` = ``FinalGrade`` balı, apellyasiya / güzəşt daxil) —
+    ``compute_final_result["main_total"]`` güzgüsü (``finals.total_for``)."""
+    if "main_total" in result:  # səviyyəli dil fənni: kanonik nəticə (imtahan 70-ə qədər kəsilib)
+        value = result.get("main_total")
+        return int(value) if value is not None else None
+    if exam is None:
+        return None
+    return int(finals.total_for(entry, exam, bonus))
+
+
+def _row(enrollment, result, maps, kinds, ledger, offering_kind) -> tuple:
     key = str(enrollment.id)
     graded = bool(result.get("graded"))
+    exam_value, bonus = maps["exams"].get(enrollment.id, (None, Decimal("0")))
     if "effective_exam" in result:
         # Səviyyəli dil fənni: kanonik nəticə ``compute_final_result``-dandır (imtahan 70-ə qədər kəsilir).
         effective = result.get("effective_exam")
     else:
-        exam_value, _bonus = maps["exams"].get(enrollment.id, (None, Decimal("0")))
         frozen = enrollment.offering_id in maps.get("frozen_offerings", frozenset())
         resit_value = maps["resits"].get(enrollment.id)
         effective = finals.effective_exam_score(exam_value, resit_value, legacy=frozen) if graded else None
     resit = maps["resits"].get(enrollment.id)
-    before, appeal = appeals.get(key, (None, None))
+    final_split, midterm_split = ledger[0].get((key, "final")), ledger[0].get((key, "midterm"))
+    # Əsas imtahan balı apellyasiya / güzəştdən ƏVVƏL: jurnal sətri varsa ondan, yoxdursa ``FinalGrade``-dən.
+    main_exam = final_split.exam if final_split is not None and final_split.exam is not None else exam_value
+    appeal = final_split.appeal if final_split is not None else None
+    retake = ledger[1].get(key) if resit is not None else None
+    taken = retake is not None and retake.taken
+    resit_score = retake.score if taken and retake.score is not None else resit
     if result.get("passed"):
         status, reason = "passed", ""
     elif result.get("failed"):
@@ -263,14 +282,15 @@ def _row(enrollment, result, maps, kinds, appeals, offering_kind) -> tuple:
         letter = finals.score_to_letter(result.get("total"), maps.get("organization"))[0] or ""
     else:
         letter = "F" if status == "failed" else ""
+    entry = int(result.get("entry_score") or 0)
     return (
         key,
         str(enrollment.student_id),
         str(enrollment.offering_id),
-        int(result.get("entry_score") or 0),
+        entry,
         _num(effective),
-        before,
-        appeal,
+        _num(main_exam),
+        _num(appeal),
         int(result.get("total") or 0) if shown else None,
         letter,
         status,
@@ -281,6 +301,11 @@ def _row(enrollment, result, maps, kinds, appeals, offering_kind) -> tuple:
         kinds.get(key) or offering_kind or "",
         # ÜMG balı — kanonik ``analytics._Bucket``: q/b kəsilməsi də (giriş balı ilə) ortalamaya düşür.
         int(result.get("total") or 0),
+        _nonzero(midterm_split.concession) if midterm_split is not None else None,
+        _nonzero(final_split.concession) if final_split is not None else None,
+        _num(resit_score),
+        _num(retake.appeal) if taken else None,
+        _total_before(result, result.get("entry_score") or 0, exam_value, bonus) if resit is not None else None,
     )
 
 
@@ -315,6 +340,11 @@ def _exempt_row(enrollment, score, evaluated, maps, pass_threshold) -> tuple:
         False,
         EXEMPT_KIND,
         total,
+        None,
+        None,
+        None,
+        None,
+        None,
     )
 
 
@@ -337,7 +367,8 @@ def build_dataset(organization, period, *, online_kinds=None) -> dict:
             student_ids=flat.values("student_id"),
         )
         # 1 qiymətli qiyabi qaydası (``part_time``) tənbəl toplu oxuyur — bütün tələbələr üçün bir dəfə.
-        kinds, appeals = _entry_info(qs)
+        kinds = _sheet_kinds(qs)
+        ledger = _ledger_info(enrollments, maps)
         meta = _offering_meta(organization, offerings, online_kinds)
         offering_kinds = _offering_kinds(meta, kinds, enrollments)
         thresholds = exempt_final.pass_thresholds({e.offering_id for e in enrollments if e.pk in exempt_scores})
@@ -349,7 +380,7 @@ def build_dataset(organization, period, *, online_kinds=None) -> dict:
                 rows.append(_exempt_row(e, exempt_scores[e.pk], result, maps, thresholds.get(e.offering_id)))
                 kept.append(e)
                 continue
-            row = _row(e, result, maps, kinds, appeals, offering_kinds.get(str(e.offering_id)))
+            row = _row(e, result, maps, kinds, ledger, offering_kinds.get(str(e.offering_id)))
             if row[IDX["status"]] == "none" and _out_of_journal(e, exempt_pairs):
                 continue
             rows.append(row)
@@ -431,6 +462,18 @@ def dataset(organization, period, *, online_kinds=None, refresh=False) -> dict:
     return data
 
 
+def invalidate(organization_id, period_id) -> None:
+    """Bal yazısından sonra (güzəşt, 25 % nəticəsi / apellyasiyası) semestr dəstini at — növbəti açılış təzə qurur.
+
+    Tranzaksiyanın içindən çağırılırsa ``on_commit``-də işləyir (geri qayıdan yazı keşi boşuna atmasın)."""
+    from django.db import transaction
+
+    if not organization_id or not period_id:
+        return
+    key = cache_key(organization_id, period_id)
+    transaction.on_commit(lambda: cache.delete(key))
+
+
 # ── Dövr seçimi ─────────────────────────────────────────────────────────────
 
 
@@ -467,6 +510,7 @@ __all__ = [
     "build_dataset",
     "cache_key",
     "dataset",
+    "invalidate",
     "periods",
     "resolve_period",
 ]

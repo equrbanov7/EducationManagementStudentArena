@@ -138,13 +138,20 @@ _COLUMNS = (
     (pgettext_lazy(_CTX, "Kurs"), "course", 6),
     (pgettext_lazy(_CTX, "Fənn"), "subject", 36),
     (pgettext_lazy(_CTX, "İmtahan növü"), "kind_label", 12),
-    (pgettext_lazy(_CTX, "Giriş balı"), "entry", 10),
-    (pgettext_lazy(_CTX, "İmtahan balı"), "exam", 12),
+    # 2026-12-08: giriş / imtahan güzəştdən və təkrar imtahandan ƏVVƏL (xanalar toplansın — bal vərəqi qaydası).
+    (pgettext_lazy(_CTX, "Giriş balı"), "entry_base", 10),
+    (pgettext_lazy(_CTX, "İmtahan balı"), "main_exam", 12),
     (pgettext_lazy(_CTX, "Apellyasiya balı"), "appeal", 14),
     (pgettext_lazy(_CTX, "Dəyişiklik"), "appeal_delta", 11),
     (pgettext_lazy(_CTX, "Yekun bal"), "total", 10),
     (pgettext_lazy(_CTX, "Qiymət"), "letter", 8),
     (pgettext_lazy(_CTX, "Nəticə"), "status_label", 34),
+    # 2026-12-08 (sahib): güzəşt və 25 % təkrar imtahan — SONA əlavə olunub (köhnə sütun sırası dəyişmir).
+    (pgettext_lazy(_CTX, "Güzəşt (giriş)"), "con_entry", 10),
+    (pgettext_lazy(_CTX, "Güzəşt (imtahan)"), "con_exam", 10),
+    (pgettext_lazy(_CTX, "Təkrar imtahandan əvvəl yekun"), "total_before", 12),
+    (pgettext_lazy(_CTX, "Təkrar imtahan (25%)"), "resit_score", 12),
+    (pgettext_lazy(_CTX, "Təkrar imtahanın apellyasiyası"), "resit_appeal", 14),
 )
 
 

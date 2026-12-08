@@ -41,6 +41,8 @@ _CTX = "registrar.exam_score_entry"
 PAGE_SIZE = 50
 #: CSV ixracının yuxarı həddi (bir çağırışda) — səhifəsiz, amma sonsuz deyil.
 EXPORT_LIMIT = 5000
+#: Növ filtri qəbul etdiyi dəyərlər — dialoqun dəyişiklik növləri + GÜZƏŞT (2026-12-08).
+FILTER_KINDS = (*ExamScoreEntryKind.change_kinds(), ExamScoreEntryKind.CONCESSION)
 
 
 def scope_q(user, organization, *, permission):
@@ -112,7 +114,7 @@ def changes_queryset(
     """Tenantın bütün DƏYİŞİKLİK sətirləri (``kind != initial``), filtrlərlə, ən yenidən köhnəyə.
 
     ``scope`` — :func:`scope_q` nəticəsi (``None`` → boş nəticə, fail-closed).
-    ``kind`` yalnız ``correction`` / ``appeal`` qəbul edir; başqa dəyər → hər ikisi.
+    ``kind`` — ``correction`` / ``appeal`` / ``concession`` (:data:`FILTER_KINDS`); başqa dəyər → hamısı.
     ``exam_kind`` — ``written`` / ``practical`` (vərəqdən; addendum 2026-09-14).
     """
     if scope is None:
@@ -128,7 +130,7 @@ def changes_queryset(
         queryset = queryset.filter(enrollment__offering__subject_id=subject_id)
     if instructor_id:
         queryset = queryset.filter(enrollment__offering__instructor_id=instructor_id)
-    if kind in ExamScoreEntryKind.change_kinds():
+    if kind in FILTER_KINDS:
         queryset = queryset.filter(kind=kind)
     if date_from is not None:
         queryset = queryset.filter(created_at__date__gte=date_from)
@@ -175,6 +177,22 @@ def _person_label(user) -> str:
     return user.get_full_name() or user.username
 
 
+def _delta(entry) -> str:
+    if entry.old_score is None or entry.new_score is None:
+        return ""
+    return f"{int(entry.new_score - entry.old_score):+d}"
+
+
+def _kind_text(row) -> str:
+    """CSV «Növ» — güzəştdə delta və qərar verən də: «Güzəşt +2 · qərar: Ad Soyad»."""
+    if not row["is_concession"]:
+        return row["kind_label"]
+    text = f"{row['kind_label']} {row['concession_delta']}".strip()
+    if row["decided_by"]:
+        text += f" · {pgettext(_CTX, 'qərar')}: {row['decided_by']}"
+    return text
+
+
 def change_row(entry) -> dict:
     """Cədvəl + CSV üçün ortaq sətir (tarix, tələbə, fənn/qrup, köhnə → yeni, növ, səbəb, kim, sənəd)."""
     enrollment = entry.enrollment
@@ -184,6 +202,7 @@ def change_row(entry) -> dict:
     profile = getattr(student, "profile", None)
     group = getattr(offering, "group", None)
     exam_kind = sheet.exam_kind if sheet is not None else ExamScoreSheetKind.WRITTEN
+    is_concession = entry.kind == ExamScoreEntryKind.CONCESSION
     return {
         "id": str(entry.id),
         "enrollment_id": str(enrollment.id),
@@ -207,6 +226,9 @@ def change_row(entry) -> dict:
         "kind": entry.kind,
         "kind_label": str(entry.get_kind_display()),
         "is_appeal": entry.kind == ExamScoreEntryKind.APPEAL,
+        "is_concession": is_concession,
+        "concession_delta": _delta(entry) if is_concession else "",
+        "decided_by": entry.decided_by_name,
         "reason": str(entry.get_reason_display()) if entry.reason else "",
         "note": entry.note,
         "by": entry.entered_by_name,
@@ -266,7 +288,7 @@ def csv_rows(queryset, *, limit=EXPORT_LIMIT):
             str(row["old"]),
             str(row["new"]),
             " ".join(str(v) for v in row["question_scores"]),
-            row["kind_label"],
+            _kind_text(row),
             row["reason"],
             row["note"],
             row["by"],
@@ -347,6 +369,7 @@ def kind_options() -> list:
 
 __all__ = [
     "EXPORT_LIMIT",
+    "FILTER_KINDS",
     "PAGE_SIZE",
     "change_row",
     "changes_queryset",

@@ -318,6 +318,9 @@ def apply_component_correction(*, component, enrollment, new_score, reason, note
 
     component, enrollment, existing = lock_component(component, enrollment)
     offering = component.offering
+    from .exam_score_concession import assert_component_free
+
+    assert_component_free(component, enrollment)  # 2026-12-08: güzəşt qüvvədədirsə Midterm düzəlişi rədd olunur
     if journal_extras.journal_is_locked(offering):
         raise ValidationError(pgettext("registrar.correction", "The journal is published — it can't be changed."))
     old_score = existing.score if existing else None

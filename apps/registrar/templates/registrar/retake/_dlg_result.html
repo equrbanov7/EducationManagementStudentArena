@@ -9,3 +9,8 @@
     <label class="ems-field__label" for="rtResultNote">{% trans "Qeyd" context "registrar.retake" %} <span class="ems-field__opt">{% trans "(istəyə bağlı)" context "ui.dialog" %}</span></label>
     <textarea class="ems-textarea" id="rtResultNote" name="note" rows="2" maxlength="2000"></textarea>
 </div>
+<div class="ems-field">
+    <label class="ems-field__label" for="rtResultDoc">{% trans "Apellyasiya sənədi" context "registrar.retake" %} <span class="ems-field__opt">{% trans "(yalnız «Apellyasiya balı» üçün)" context "registrar.retake" %}</span></label>
+    <input class="ems-input" type="file" id="rtResultDoc" name="document" accept=".pdf,.jpg,.jpeg,.png">
+    <span class="ems-field__hint">{% trans "PDF, JPG və ya PNG · ən çox 10 MB" context "registrar.retake" %}</span>
+</div>

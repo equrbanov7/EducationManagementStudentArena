@@ -20,7 +20,8 @@ from .models.catalog_meta import EducationForm
 _CTX = "registrar.final_results"
 
 FILTER_KEYS = ("faculty", "specialty", "chair", "group", "course", "form", "subject", "kind", "status")
-STATUSES = ("passed", "failed", "qb", "exam25", "none", "appeal", "resit")
+#: 2026-12-08: «concession» — güzəşt verilənlər, «resit_appeal» — təkrar imtahanın apellyasiyası olanlar.
+STATUSES = ("passed", "failed", "qb", "exam25", "none", "appeal", "resit", "concession", "resit_appeal")
 LETTERS = ("A", "B", "C", "D", "E", "F")
 SORTS = ("name", "group", "subject", "entry", "exam", "appeal", "total", "letter", "status", "fin")
 MAX_SEARCH = 80
@@ -104,7 +105,15 @@ def _status_ok(row, status) -> bool:
         return row[IDX["reason"]] == status
     if status == "appeal":
         return row[IDX["appeal"]] is not None
+    if status == "concession":
+        return _has_concession(row)
+    if status == "resit_appeal":
+        return row[IDX["resit_appeal"]] is not None
     return bool(row[IDX["resit"]])
+
+
+def _has_concession(row) -> bool:
+    return bool(row[IDX["con_entry"]] or row[IDX["con_exam"]])
 
 
 def _matcher(query):
@@ -175,7 +184,10 @@ def _key(data, sort):
         "group": lambda row: (group(row), name(row), subject(row)),
         "subject": lambda row: (subject(row), group(row), name(row)),
         "entry": lambda row: (number(row[IDX["entry"]]), name(row)),
-        "exam": lambda row: (number(row[IDX["exam_before"]] if row[IDX["appeal"]] is not None else row[IDX["exam"]]),),
+        "exam": lambda row: (
+            number(row[IDX["exam_before"]] if row[IDX["exam_before"]] is not None else row[IDX["exam"]]),
+            name(row),
+        ),
         "appeal": lambda row: (number(row[IDX["appeal"]]), name(row)),
         "total": lambda row: (number(row[IDX["total"]]), name(row)),
         "letter": lambda row: (row[IDX["letter"]] or "Z", name(row)),
@@ -216,6 +228,36 @@ def status_label(row) -> str:
     return pgettext(_CTX, "Nəticə yoxdur")
 
 
+def _delta(new, old):
+    return round(new - old, 2) if new is not None and old is not None else None
+
+
+def _minus(value, part):
+    if value is None or not part:
+        return value
+    result = round(value - part, 2)
+    return int(result) if result == int(result) else result
+
+
+def _score_parts(row) -> dict:
+    """Güzəşt + 25 % sahələri (sahib 2026-12-08): xanalar toplansın — giriş / imtahan güzəştdən ƏVVƏL göstərilir.
+
+    ``entry_base`` + (``appeal`` və ya ``main_exam``) + ``con_entry`` + ``con_exam`` = ``total_before`` (və ya
+    təkrar imtahan yoxdursa ``total``); təkrar imtahan əsas imtahanı ƏVƏZ edir (yekun = ``total``)."""
+    resit_score, resit_appeal = row[IDX["resit_score"]], row[IDX["resit_appeal"]]
+    return {
+        "entry_base": _minus(row[IDX["entry"]], row[IDX["con_entry"]]),
+        "main_exam": row[IDX["exam_before"]],
+        "con_entry": row[IDX["con_entry"]],
+        "con_exam": row[IDX["con_exam"]],
+        "concession": _has_concession(row),
+        "resit_score": resit_score,
+        "resit_appeal": resit_appeal,
+        "resit_appeal_delta": _delta(resit_appeal, resit_score),
+        "total_before": row[IDX["total_before"]],
+    }
+
+
 def serialize(data, rows) -> list:
     """JSON sətirləri (səhifə üçün)."""
     students, offerings, groups = data["students"], data["offerings"], data["groups"]
@@ -240,26 +282,29 @@ def serialize(data, rows) -> list:
                 "kind": row[IDX["kind"]],
                 "kind_label": kinds.get(row[IDX["kind"]], ""),
                 "entry": row[IDX["entry"]],
-                # Apellyasiya varsa «İmtahan» = apellyasiyadan əvvəlki bal; sonra təkrar imtahan olubsa — effektiv
-                # (təkrar) bal, yoxsa yekun görünən xanaların cəmi olmaz.
+                # Köhnə açar (RİM müraciəti mətni): apellyasiya varsa apellyasiyadan əvvəlki bal; təkrar imtahan
+                # olubsa — effektiv (təkrar) bal. Cədvəl / Excel 2026-12-08-dən ``main_exam`` + 25 % sahələrindədir.
                 "exam": before if appeal is not None and not row[IDX["resit"]] else row[IDX["exam"]],
                 "appeal": appeal,
-                "appeal_delta": (round(appeal - before, 2) if appeal is not None and before is not None else None),
+                "appeal_delta": _delta(appeal, before),
                 "total": row[IDX["total"]],
                 "letter": row[IDX["letter"]],
                 "status": row[IDX["status"]],
                 "reason": row[IDX["reason"]],
                 "status_label": status_label(row),
                 "resit": row[IDX["resit"]],
+                **_score_parts(row),
             }
         )
     return out
 
 
 def summary(rows) -> dict:
-    """Xülasə zolağı: say, keçdi / kəsildi (q/b, təkrar), nəticəsiz, apellyasiya, orta bal, hərf bölgüsü."""
+    """Xülasə zolağı: say, keçdi / kəsildi (q/b, təkrar), nəticəsiz, apellyasiya, güzəşt, təkrar imtahan (və onun
+    apellyasiyası), orta bal, hərf bölgüsü."""
     letters = {letter: 0 for letter in LETTERS}
-    counts = {"passed": 0, "failed": 0, "qb": 0, "exam25": 0, "none": 0, "appeal": 0, "resit": 0}
+    counts = {key: 0 for key in ("passed", "failed", "qb", "exam25", "none", "appeal", "resit")}
+    counts.update(concession=0, resit_appeal=0)
     total_sum = graded = 0
     for row in rows:
         status = row[IDX["status"]]
@@ -270,6 +315,10 @@ def summary(rows) -> dict:
             counts["appeal"] += 1
         if row[IDX["resit"]]:
             counts["resit"] += 1
+        if _has_concession(row):
+            counts["concession"] += 1
+        if row[IDX["resit_appeal"]] is not None:
+            counts["resit_appeal"] += 1
         letter = row[IDX["letter"]]
         if letter in letters:
             letters[letter] += 1

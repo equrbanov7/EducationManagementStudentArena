@@ -9,6 +9,10 @@ ad yalnız Mühasibatlıq növbəsində göstərilir.
 (``refund_document``). Hamısı eyni iz açarları ilə (``TRAIL_KEYS``) açılır; qaytarılma qərarını əlavə olaraq
 Mühasibatlıq (``retake.payment_verify``) görür — «Qaytarılacaq ödənişlər» növbəsində icra üçün lazımdır.
 
+Təkrar imtahanın APELLYASİYA qərarı (2026-12-08, ``RetakeApplicationEvent.document``) da eyni prefiksdədir: görür
+müraciətin sahibi, izi görən heyət (``TRAIL_KEYS``), superadmin və apellyasiyanı yazan təşkilatın İmtahan Mərkəzi
+(rəhbər / işçi) + RİM rəhbəri (``retake_results.can_appeal``).
+
 ``exam_chance_documents/`` (2026-10-24) — «Yenidən imtahan cəhdi»nin məcburi əsas sənədi (``ExamChanceGrant``).
 Görür: qeydin tələbəsi, superadmin, həmin təşkilatın İmtahan Mərkəzi və 25% izini görən heyət (müraciətə bağlı
 qeyddə müraciətin əhatəsi, əks halda təşkilat-geniş iz açarı).
@@ -19,7 +23,7 @@ from __future__ import annotations
 from django.db.models import Q
 
 from . import retake_access
-from .models import ExamChanceGrant, RetakeApplication, RetakeReceipt
+from .models import ExamChanceGrant, RetakeApplication, RetakeApplicationEvent, RetakeReceipt
 
 
 def _single(queryset, **lookup):
@@ -54,9 +58,28 @@ def check_document_access(user, path: str) -> bool:
     match = Q(decision_document=path) | Q(closure_document=path) | Q(refund_document=path)
     try:
         application = RetakeApplication.objects.select_related("organization").get(match)
-    except (RetakeApplication.DoesNotExist, RetakeApplication.MultipleObjectsReturned):
+    except RetakeApplication.DoesNotExist:
+        return check_event_document_access(user, path)
+    except RetakeApplication.MultipleObjectsReturned:
         return False
     return _allowed(user, application, _document_keys(application, path))
+
+
+def check_event_document_access(user, path: str) -> bool:
+    """Hadisə sənədi (25 % nəticə apellyasiyasının qərarı) — sahib, iz heyəti, superadmin, apellyasiyanı yazanlar."""
+    if not path or not getattr(user, "is_authenticated", False):
+        return False
+    event = _single(RetakeApplicationEvent.objects.select_related("application__organization"), document=path)
+    if event is None:
+        return False
+    application = event.application
+    if _allowed(user, application, retake_access.TRAIL_KEYS):
+        return True
+    if user.is_superuser or getattr(user, "is_superadmin", False):
+        return True
+    from .retake_results import can_appeal
+
+    return _exam_center_member(user, application.organization) or can_appeal(user, application.organization)
 
 
 def _exam_center_member(user, organization) -> bool:
@@ -94,4 +117,9 @@ def check_chance_document_access(user, path: str) -> bool:
     return any(retake_access.has_org_wide_key(user, organization, key) for key in retake_access.TRAIL_KEYS)
 
 
-__all__ = ["check_chance_document_access", "check_document_access", "check_receipt_access"]
+__all__ = [
+    "check_chance_document_access",
+    "check_document_access",
+    "check_event_document_access",
+    "check_receipt_access",
+]
