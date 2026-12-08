@@ -3,27 +3,43 @@
 Sahib 2026-10-27: «özlərinə aid olan kafedra … dərs materialı varsa ona baxmaq olsun». Vəziyyətlər (``state``):
 ``no_org`` · ``noscope`` (açar / əhatə yoxdur) · ``list`` · ``folder`` (``sf_folder``) · ``missing``.
 Əhatə və görünüş qaydası ``services.unit_view``-dadır; bu panel heç bir yazı formu / düyməsi göstərmir.
-Sorğu sayı sətir sayından asılı deyil (sayğac subquery-dir, siyahı ``LIST_CAP`` ilə kəsilir).
+Sorğu sayı sətir sayından asılı deyil (sayğac subquery-dir, siyahı ``PAGE_SIZE``-lik səhifələrlə).
 """
 
 from __future__ import annotations
 
-from django.db.models import Count, F, IntegerField, OuterRef, Q, Subquery, Value
+from urllib.parse import urlencode
+
+from django.db.models import Count, F, IntegerField, OuterRef, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import pgettext
 
+from core.count_page import count_page
+
 from .. import public
 from ..constants import SECTION_UNIT, FolderStatus
 from ..models import FolderMaterial, SubjectFolder
-from ..services import lookups, unit_view
+from ..services import lookups, unit_filters, unit_view
 from ..services.queries import tolerant_q
 from . import common
 
 _CTX = "subject_folder.ui"
 
-#: Siyahıda göstərilən qovluq tavanı (süzgəc + axtarış daraldır).
-LIST_CAP = 120
+#: Bir səhifədə qovluq kartı (sahib 2026-12-08: əvvəlki 120-lik tavan əvəzinə səhifələmə).
+PAGE_SIZE = 24
+
+#: «Material» süzgəci (sahib 2026-12-08): materialı olan / boş qovluqlar.
+_MATERIAL_FILTERS = ("has", "empty")
+
+#: «Sıralama»: boş açar = semestr (yeni → köhnə), fənn, ad.
+_SORTS = {
+    "": ("-period__start_date", "subject__name", "title"),
+    "materials": ("-visible_materials", "subject__name", "title"),
+    "few": ("visible_materials", "subject__name", "title"),
+    "teacher": ("owner__last_name", "owner__first_name", "subject__name"),
+    "subject": ("subject__name", "title", "-period__start_date"),
+}
 
 #: «Semestr» süzgəcində bütün semestrləri (arxiv daxil) açan dəyər; boş dəyər = yalnız cari (bitməmiş) semestrlər.
 PERIOD_ALL = "all"
@@ -74,30 +90,65 @@ def _visible_material_count():
     return Coalesce(Subquery(rows, output_field=IntegerField()), Value(0))
 
 
+def _int_param(request, name: str):
+    value = common.param(request, name, limit=12)
+    return int(value) if value.isdigit() else None
+
+
 def _list_state(request, organization, user, base, urls) -> dict:
     show_all = common.param(request, "period") == PERIOD_ALL
     period_id = None if show_all else common.uuid_param(request, "period")
+    faculty_id = common.uuid_param(request, "faculty")
+    chair_id = common.uuid_param(request, "chair")
+    teacher_id = _int_param(request, "teacher")
+    materials_filter = common.param(request, "materials")
+    materials_filter = materials_filter if materials_filter in _MATERIAL_FILTERS else ""
+    sort = common.param(request, "sort")
+    sort = sort if sort in _SORTS else ""
     search = common.param(request, "q", limit=120)
-    folders = unit_view.visible_folders(user, organization).select_related("subject", "period", "owner")
+    scoped = unit_view.visible_folders(user, organization)
     period_rows = (
         SubjectFolder._meta.get_field("period")
-        .related_model.objects.filter(pk__in=folders.order_by().exclude(period=None).values("period_id"))
+        .related_model.objects.filter(pk__in=scoped.order_by().exclude(period=None).values("period_id"))
         .order_by(F("start_date").desc(nulls_last=True), "name")
     )
     period_options = [{"value": str(period.pk), "label": _period_label(period)} for period in period_rows]
     if period_id is not None:
-        folders = folders.filter(period_id=period_id)
+        scoped = scoped.filter(period_id=period_id)
     elif not show_all:
-        folders = folders.filter(_current_q())
+        scoped = scoped.filter(_current_q())
+    # Sahib 2026-12-08: fakültə / kafedra / müəllim süzgəcləri. Seçim siyahıları semestr süzgəcindən sonrakı
+    # qovluqlardan qurulur; kafedra siyahısı seçilmiş fakültəyə, müəllim siyahısı fakültə + kafedraya daralır.
+    faculty_choices = unit_filters.faculty_options(organization, scoped)
+    chair_choices = unit_filters.chair_options(organization, scoped, faculty_id=faculty_id)
+    folders = scoped
+    if faculty_id is not None:
+        folders = folders.filter(unit_filters.faculty_q(organization, faculty_id))
+    if chair_id is not None:
+        folders = folders.filter(unit_filters.chair_q(organization, chair_id))
+    teacher_choices = unit_filters.teacher_options(folders)
+    if teacher_id is not None:
+        folders = folders.filter(owner_id=teacher_id)
     clause = tolerant_q(
         search, ("title", "subject__name", "owner__first_name", "owner__last_name"), compact_fields=("subject__code",)
     )
     if clause is not None:
         folders = folders.filter(clause)
-    folders = folders.annotate(visible_materials=_visible_material_count()).order_by(
-        "-period__start_date", "subject__name", "title"
+    folders = folders.annotate(visible_materials=_visible_material_count())
+    # Göstəricilər material süzgəcindən ƏVVƏL: «boş qovluq» sayı hər zaman görünür (bir sorğu).
+    totals = folders.order_by().aggregate(
+        n=Count("pk"),
+        materials=Sum("visible_materials"),
+        empty=Count("pk", filter=Q(visible_materials=0)),
+        teachers=Count("owner_id", distinct=True),
     )
-    total = folders.count()
+    if materials_filter == "has":
+        folders = folders.filter(visible_materials__gt=0)
+    elif materials_filter == "empty":
+        folders = folders.filter(visible_materials=0)
+    total = folders.order_by().count() if materials_filter else totals["n"] or 0
+    ordered = folders.select_related("subject", "period", "owner").order_by(*_SORTS[sort], "pk")
+    page = count_page(total, PAGE_SIZE, common.param(request, "page") or 1)
     rows = [
         {
             "folder": folder,
@@ -106,19 +157,31 @@ def _list_state(request, organization, user, base, urls) -> dict:
             "period_label": _period_label(folder.period),
             "materials": folder.visible_materials,
         }
-        for folder in folders[:LIST_CAP]
+        for folder in (ordered[page.start_index() - 1 : page.end_index()] if total else ())
     ]
     everything = [
         {"value": "", "label": pgettext(_CTX, "Cari semestrlər")},
         {"value": PERIOD_ALL, "label": pgettext(_CTX, "Hamısı (arxiv daxil)")},
     ]
+    query = {
+        "section": SECTION_UNIT,
+        "sf_period": PERIOD_ALL if show_all else str(period_id or ""),
+        "sf_faculty": str(faculty_id or ""),
+        "sf_chair": str(chair_id or ""),
+        "sf_teacher": str(teacher_id or ""),
+        "sf_materials": materials_filter,
+        "sf_sort": sort,
+        "sf_q": search,
+    }
     return {
         "state": "list",
         "urls": urls,
         "folders": rows,
-        "has_more": total > LIST_CAP,
-        "list_cap": LIST_CAP,
-        "is_filtered": bool(period_id or show_all or search),
+        "page_obj": page,
+        "pagination_query": urlencode({key: value for key, value in query.items() if value}),
+        "is_filtered": bool(
+            period_id or show_all or search or faculty_id or chair_id or teacher_id or materials_filter
+        ),
         "filter_count_label": pgettext(_CTX, "Nəticə: %(count)d qovluq") % {"count": total},
         "filter_fields": [
             {
@@ -127,6 +190,37 @@ def _list_state(request, organization, user, base, urls) -> dict:
                 "kind": "select",
                 "options": everything + period_options,
                 "value": PERIOD_ALL if show_all else str(period_id or ""),
+            },
+            _select(
+                "sf_faculty", pgettext(_CTX, "Fakültə"), pgettext(_CTX, "Bütün fakültələr"), faculty_choices, faculty_id
+            ),
+            _select("sf_chair", pgettext(_CTX, "Kafedra"), pgettext(_CTX, "Bütün kafedralar"), chair_choices, chair_id),
+            _select(
+                "sf_teacher", pgettext(_CTX, "Müəllim"), pgettext(_CTX, "Bütün müəllimlər"), teacher_choices, teacher_id
+            ),
+            {
+                "name": "sf_materials",
+                "label": pgettext(_CTX, "Material"),
+                "kind": "select",
+                "options": [
+                    {"value": "", "label": pgettext(_CTX, "Hamısı")},
+                    {"value": "has", "label": pgettext(_CTX, "Materialı olanlar")},
+                    {"value": "empty", "label": pgettext(_CTX, "Boş qovluqlar")},
+                ],
+                "value": materials_filter,
+            },
+            {
+                "name": "sf_sort",
+                "label": pgettext(_CTX, "Sıralama"),
+                "kind": "select",
+                "options": [
+                    {"value": "", "label": pgettext(_CTX, "Semestr, fənn")},
+                    {"value": "materials", "label": pgettext(_CTX, "Ən çox material")},
+                    {"value": "few", "label": pgettext(_CTX, "Ən az material")},
+                    {"value": "teacher", "label": pgettext(_CTX, "Müəllim (A–Z)")},
+                    {"value": "subject", "label": pgettext(_CTX, "Fənn (A–Z)")},
+                ],
+                "value": sort,
             },
             {
                 "name": "sf_q",
@@ -141,10 +235,28 @@ def _list_state(request, organization, user, base, urls) -> dict:
             {"label": pgettext(_CTX, "QOVLUQLAR"), "value": total},
             {
                 "label": pgettext(_CTX, "MATERİAL"),
-                "value": sum(row["materials"] for row in rows),
+                "value": totals["materials"] or 0,
                 "note": pgettext(_CTX, "dərc edilmiş"),
             },
+            {
+                "label": pgettext(_CTX, "BOŞ QOVLUQ"),
+                "value": totals["empty"] or 0,
+                "tone": "accent-warning" if totals["empty"] else "accent-success",
+                "note": pgettext(_CTX, "dərc edilmiş materialı yoxdur"),
+            },
+            {"label": pgettext(_CTX, "MÜƏLLİM"), "value": totals["teachers"] or 0},
         ],
+    }
+
+
+def _select(name: str, label: str, all_label: str, options: list[dict], value) -> dict:
+    return {
+        "name": name,
+        "label": label,
+        "kind": "select",
+        "options": [{"value": "", "label": all_label}] + options,
+        "value": str(value or ""),
+        "searchable": True,
     }
 
 
@@ -210,4 +322,4 @@ def _material_row(material) -> dict:
     }
 
 
-__all__ = ["LIST_CAP", "PERIOD_ALL", "unit_panel"]
+__all__ = ["PAGE_SIZE", "PERIOD_ALL", "unit_panel"]

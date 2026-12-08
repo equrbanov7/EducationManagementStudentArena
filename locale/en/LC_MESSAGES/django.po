@@ -130370,3 +130370,67 @@ msgstr "at-risk warning"
 msgctxt "registrar.model.at_risk.meta"
 msgid "risk xəbərdarlıqları"
 msgstr "at-risk warnings"
+
+msgctxt "subject_folder.ui"
+msgid "Fakültə"
+msgstr "Faculty"
+
+msgctxt "subject_folder.ui"
+msgid "Bütün fakültələr"
+msgstr "All faculties"
+
+msgctxt "subject_folder.ui"
+msgid "Kafedra"
+msgstr "Department"
+
+msgctxt "subject_folder.ui"
+msgid "Bütün kafedralar"
+msgstr "All departments"
+
+msgctxt "subject_folder.ui"
+msgid "Bütün müəllimlər"
+msgstr "All teachers"
+
+msgctxt "subject_folder.ui"
+msgid "Materialı olanlar"
+msgstr "With materials"
+
+msgctxt "subject_folder.ui"
+msgid "Boş qovluqlar"
+msgstr "Empty folders"
+
+msgctxt "subject_folder.ui"
+msgid "Sıralama"
+msgstr "Sort"
+
+msgctxt "subject_folder.ui"
+msgid "Semestr, fənn"
+msgstr "Semester, subject"
+
+msgctxt "subject_folder.ui"
+msgid "Ən çox material"
+msgstr "Most materials"
+
+msgctxt "subject_folder.ui"
+msgid "Ən az material"
+msgstr "Fewest materials"
+
+msgctxt "subject_folder.ui"
+msgid "Müəllim (A–Z)"
+msgstr "Teacher (A–Z)"
+
+msgctxt "subject_folder.ui"
+msgid "Fənn (A–Z)"
+msgstr "Subject (A–Z)"
+
+msgctxt "subject_folder.ui"
+msgid "BOŞ QOVLUQ"
+msgstr "EMPTY FOLDERS"
+
+msgctxt "subject_folder.ui"
+msgid "dərc edilmiş materialı yoxdur"
+msgstr "no published materials"
+
+msgctxt "subject_folder.ui"
+msgid "MÜƏLLİM"
+msgstr "TEACHERS"

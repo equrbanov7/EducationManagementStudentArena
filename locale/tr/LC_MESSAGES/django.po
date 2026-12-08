@@ -129465,3 +129465,67 @@ msgstr "risk uyarısı"
 msgctxt "registrar.model.at_risk.meta"
 msgid "risk xəbərdarlıqları"
 msgstr "risk uyarıları"
+
+msgctxt "subject_folder.ui"
+msgid "Fakültə"
+msgstr "Fakülte"
+
+msgctxt "subject_folder.ui"
+msgid "Bütün fakültələr"
+msgstr "Tüm fakülteler"
+
+msgctxt "subject_folder.ui"
+msgid "Kafedra"
+msgstr "Bölüm"
+
+msgctxt "subject_folder.ui"
+msgid "Bütün kafedralar"
+msgstr "Tüm bölümler"
+
+msgctxt "subject_folder.ui"
+msgid "Bütün müəllimlər"
+msgstr "Tüm öğretim üyeleri"
+
+msgctxt "subject_folder.ui"
+msgid "Materialı olanlar"
+msgstr "Materyali olanlar"
+
+msgctxt "subject_folder.ui"
+msgid "Boş qovluqlar"
+msgstr "Boş klasörler"
+
+msgctxt "subject_folder.ui"
+msgid "Sıralama"
+msgstr "Sıralama ölçütü"
+
+msgctxt "subject_folder.ui"
+msgid "Semestr, fənn"
+msgstr "Dönem, ders"
+
+msgctxt "subject_folder.ui"
+msgid "Ən çox material"
+msgstr "En çok materyal"
+
+msgctxt "subject_folder.ui"
+msgid "Ən az material"
+msgstr "En az materyal"
+
+msgctxt "subject_folder.ui"
+msgid "Müəllim (A–Z)"
+msgstr "Öğretim üyesi (A–Z)"
+
+msgctxt "subject_folder.ui"
+msgid "Fənn (A–Z)"
+msgstr "Ders (A–Z)"
+
+msgctxt "subject_folder.ui"
+msgid "BOŞ QOVLUQ"
+msgstr "BOŞ KLASÖR"
+
+msgctxt "subject_folder.ui"
+msgid "dərc edilmiş materialı yoxdur"
+msgstr "yayınlanmış materyal yok"
+
+msgctxt "subject_folder.ui"
+msgid "MÜƏLLİM"
+msgstr "ÖĞRETİM ÜYESİ"

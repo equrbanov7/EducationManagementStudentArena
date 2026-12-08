@@ -130572,3 +130572,67 @@ msgstr "предупреждение о риске"
 msgctxt "registrar.model.at_risk.meta"
 msgid "risk xəbərdarlıqları"
 msgstr "предупреждения о риске"
+
+msgctxt "subject_folder.ui"
+msgid "Fakültə"
+msgstr "Факультет"
+
+msgctxt "subject_folder.ui"
+msgid "Bütün fakültələr"
+msgstr "Все факультеты"
+
+msgctxt "subject_folder.ui"
+msgid "Kafedra"
+msgstr "Кафедра"
+
+msgctxt "subject_folder.ui"
+msgid "Bütün kafedralar"
+msgstr "Все кафедры"
+
+msgctxt "subject_folder.ui"
+msgid "Bütün müəllimlər"
+msgstr "Все преподаватели"
+
+msgctxt "subject_folder.ui"
+msgid "Materialı olanlar"
+msgstr "С материалами"
+
+msgctxt "subject_folder.ui"
+msgid "Boş qovluqlar"
+msgstr "Пустые папки"
+
+msgctxt "subject_folder.ui"
+msgid "Sıralama"
+msgstr "Сортировка"
+
+msgctxt "subject_folder.ui"
+msgid "Semestr, fənn"
+msgstr "Семестр, предмет"
+
+msgctxt "subject_folder.ui"
+msgid "Ən çox material"
+msgstr "Больше всего материалов"
+
+msgctxt "subject_folder.ui"
+msgid "Ən az material"
+msgstr "Меньше всего материалов"
+
+msgctxt "subject_folder.ui"
+msgid "Müəllim (A–Z)"
+msgstr "Преподаватель (А–Я)"
+
+msgctxt "subject_folder.ui"
+msgid "Fənn (A–Z)"
+msgstr "Предмет (А–Я)"
+
+msgctxt "subject_folder.ui"
+msgid "BOŞ QOVLUQ"
+msgstr "ПУСТЫЕ ПАПКИ"
+
+msgctxt "subject_folder.ui"
+msgid "dərc edilmiş materialı yoxdur"
+msgstr "нет опубликованных материалов"
+
+msgctxt "subject_folder.ui"
+msgid "MÜƏLLİM"
+msgstr "ПРЕПОДАВАТЕЛИ"

@@ -23,7 +23,7 @@
         </li>
         {% endfor %}
     </ul>
-    {% if up.has_more %}<p class="sfc-muted">{% blocktrans trimmed with n=up.list_cap context "subject_folder.ui" %}İlk {{ n }} qovluq göstərilir — süzgəc və ya axtarışla daraldın.{% endblocktrans %}</p>{% endif %}
+    {% include "partials/_pagination.html" with page_obj=up.page_obj page_param="sf_page" extra_query=up.pagination_query %}
 {% elif up.is_filtered %}
     {% trans "Süzgəcə uyğun qovluq yoxdur" context "subject_folder.ui" as st_title %}
     {% trans "Süzgəcləri dəyişin və ya axtarış sözünü qısaldın." context "subject_folder.ui" as st_body %}

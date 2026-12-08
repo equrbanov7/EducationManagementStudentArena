@@ -129554,3 +129554,67 @@ msgstr "risk xəbərdarlığı"
 msgctxt "registrar.model.at_risk.meta"
 msgid "risk xəbərdarlıqları"
 msgstr "risk xəbərdarlıqları"
+
+msgctxt "subject_folder.ui"
+msgid "Fakültə"
+msgstr "Fakültə"
+
+msgctxt "subject_folder.ui"
+msgid "Bütün fakültələr"
+msgstr "Bütün fakültələr"
+
+msgctxt "subject_folder.ui"
+msgid "Kafedra"
+msgstr "Kafedra"
+
+msgctxt "subject_folder.ui"
+msgid "Bütün kafedralar"
+msgstr "Bütün kafedralar"
+
+msgctxt "subject_folder.ui"
+msgid "Bütün müəllimlər"
+msgstr "Bütün müəllimlər"
+
+msgctxt "subject_folder.ui"
+msgid "Materialı olanlar"
+msgstr "Materialı olanlar"
+
+msgctxt "subject_folder.ui"
+msgid "Boş qovluqlar"
+msgstr "Boş qovluqlar"
+
+msgctxt "subject_folder.ui"
+msgid "Sıralama"
+msgstr "Sıralama"
+
+msgctxt "subject_folder.ui"
+msgid "Semestr, fənn"
+msgstr "Semestr, fənn"
+
+msgctxt "subject_folder.ui"
+msgid "Ən çox material"
+msgstr "Ən çox material"
+
+msgctxt "subject_folder.ui"
+msgid "Ən az material"
+msgstr "Ən az material"
+
+msgctxt "subject_folder.ui"
+msgid "Müəllim (A–Z)"
+msgstr "Müəllim (A–Z)"
+
+msgctxt "subject_folder.ui"
+msgid "Fənn (A–Z)"
+msgstr "Fənn (A–Z)"
+
+msgctxt "subject_folder.ui"
+msgid "BOŞ QOVLUQ"
+msgstr "BOŞ QOVLUQ"
+
+msgctxt "subject_folder.ui"
+msgid "dərc edilmiş materialı yoxdur"
+msgstr "dərc edilmiş materialı yoxdur"
+
+msgctxt "subject_folder.ui"
+msgid "MÜƏLLİM"
+msgstr "MÜƏLLİM"
