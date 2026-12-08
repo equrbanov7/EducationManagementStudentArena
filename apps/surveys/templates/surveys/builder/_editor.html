@@ -1,5 +1,5 @@
 {% load i18n %}
-{% comment %}Redaktor başlığı + həyat dövrü düymələri + tab-lar (Ayarlar / Suallar / Nəticələr).
+{% comment %}Redaktor başlığı + həyat dövrü düymələri + tab-lar (Ayarlar / Suallar / Nəticələr / Görülən tədbirlər).
 Tab-lar adi linklərdir (tam səhifə); təhlükəli əməllər EMSConfirm ilə (data-ems-confirm).{% endcomment %}
 <nav class="svb-crumbs"><a class="svb-link" href="{{ bp.list_url }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {% trans "Bütün sorğular" context "surveys.builder" %}</a></nav>
 
@@ -81,6 +81,7 @@ Tab-lar adi linklərdir (tam səhifə); təhlükəli əməllər EMSConfirm ilə 
     <a class="svb-tab{% if item.active %} is-active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>
         {% if item.value == "settings" %}<i class="fas fa-sliders" aria-hidden="true"></i> {% trans "Ayarlar" context "surveys.builder" %}
         {% elif item.value == "questions" %}<i class="fas fa-list-check" aria-hidden="true"></i> {% trans "Suallar" context "surveys.builder" %}
+        {% elif item.value == "actions" %}<i class="fas fa-bullhorn" aria-hidden="true"></i> {% trans "Görülən tədbirlər" context "surveys.actions" %}
         {% else %}<i class="fas fa-chart-column" aria-hidden="true"></i> {% trans "Nəticələr" context "surveys.builder" %}{% endif %}
     </a>
     {% endfor %}
@@ -92,6 +93,8 @@ Tab-lar adi linklərdir (tam səhifə); təhlükəli əməllər EMSConfirm ilə 
 <div class="svb-qwrap" data-svb-questions data-post-url="{{ bp.ed.post_url }}">
     {% include "surveys/builder/_questions.html" with ed=bp.ed %}
 </div>
+{% elif bp.tab == "actions" %}
+{% include "surveys/builder/_actions.html" with acts=bp.acts %}
 {% else %}
 {% include "surveys/builder/_results.html" with res=bp.res %}
 {% endif %}

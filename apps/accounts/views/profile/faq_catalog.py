@@ -467,6 +467,7 @@ _REUSE = {
     "science-room": "science-room",
     "creative-work-subjects": "section-system-settings",  # 2026-12-04: eyni RİM qrupu, ayrıca video yoxdur
     "exam-center-results": "section-exam-center-stats",  # 2026-12-06: imtahan mərkəzi qrupu, ayrıca video yoxdur
+    "at-risk-students": "section-people-students",  # 2026-12-08: «Tələbə və heyət» qrupu, ayrıca video yoxdur
     "journal-watch": "journal-watch",
     "my-journal": "grades",
     "my-results": "grades",

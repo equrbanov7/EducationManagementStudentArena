@@ -1,0 +1,38 @@
+{% load i18n %}
+{% comment %}«Risk altında olan tələbələr» cədvəli — server səhifələməsi (linklər bölməni yerində yeniləyir). Kontekst: `ar`.{% endcomment %}
+<div class="ems-tablewrap">
+    <div class="ems-tablescroll">
+        <table class="ems-table ems-table--zebra ars-table">
+            <caption class="ars-sr">{% trans "Risk altında olan tələbələr" context "accounts.at_risk_students" %}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "Tələbə" context "accounts.at_risk_students" %}</th>
+                    <th scope="col">{% trans "Qrup" context "accounts.at_risk_students" %}</th>
+                    <th scope="col">{% trans "Fənn" context "accounts.at_risk_students" %}</th>
+                    <th scope="col" class="ems-table__num">{% trans "Q/b / limit" context "accounts.at_risk_students" %}</th>
+                    <th scope="col" class="ems-table__num">{% trans "Midterm" context "accounts.at_risk_students" %}</th>
+                    <th scope="col">{% trans "Səbəb" context "accounts.at_risk_students" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in ar.rows %}
+                <tr>
+                    <th scope="row">
+                        <span class="ars-strong">{{ row.student_name }}</span>
+                        <span class="ars-muted">{{ row.username }}</span>
+                    </th>
+                    <td>{{ row.group_name|default:"—" }}</td>
+                    <td><a class="ars-strong" href="{% url 'registrar:journal_detail' row.offering_id %}">{{ row.subject_name }}</a></td>
+                    <td class="ems-table__num ems-table__nowrap">{{ row.qb_text }}</td>
+                    <td class="ems-table__num ems-table__nowrap">{{ row.midterm_text|default:"—" }}</td>
+                    <td>
+                        {% if row.qb_level == "over" %}<span class="ars-chip ars-chip--over">{% trans "Q/b limiti keçib" context "accounts.at_risk_students" %}</span>{% elif row.qb_level == "near" %}<span class="ars-chip ars-chip--near">{% trans "Q/b limitinə yaxın" context "accounts.at_risk_students" %}</span>{% endif %}
+                        {% if row.midterm_low %}<span class="ars-chip ars-chip--midterm">{% trans "Aşağı midterm" context "accounts.at_risk_students" %}</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "partials/_pagination.html" with page_obj=ar.page_obj page_param=ar.page_param base_url=ar.pager_base_url extra_query=ar.pagination_query %}

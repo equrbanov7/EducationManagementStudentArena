@@ -318,4 +318,16 @@ ACADEMIC = {
         "D00-00-dekanliq-icmal",
         58,
     ),
+    "at-risk-students": (
+        "Q/b limitinə yaxınlaşan və ya midterm balı aşağı olan tələbələri harada görüm?",
+        (
+            "«Risk altında olan tələbələr»i açın. Siyahıda yalnız sizin qruplarınızın tələbələri var: fənn, q/b sayı "
+            "və limit, midterm balı və səbəb göstərilir.",
+            "Qrup, fənn və ya səbəb üzrə süzün. Tələbə ilə danışın; fənnin adına klikləyib jurnalı açın. Hər həftə "
+            "eyni siyahı sizə bildiriş kimi də gəlir.",
+        ),
+        "risk q/b limit qayıb midterm aşağı bal tyutor dekanlıq xəbərdarlıq",
+        "D00-00-dekanliq-icmal",
+        58,
+    ),
 }

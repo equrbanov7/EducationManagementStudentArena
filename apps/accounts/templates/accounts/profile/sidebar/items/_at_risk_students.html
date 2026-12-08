@@ -1,0 +1,15 @@
+{% load i18n nav_icons %}
+{% comment %}2026-12-08 (sahib): «Risk altında olan tələbələr» — q/b limitinə yaxın / keçən, midterm balı aşağı;
+açar `student.records_view` (qapı: rbac_sections.py; əhatə bölmənin öz qapısında).{% endcomment %}
+{% if 'at-risk-students' in allowed_sections %}
+<li class="sidebar-menu-item">
+    <a href="{{ profile_base_url }}?section=at-risk-students"
+       data-section="at-risk-students"
+       data-title="{% trans 'Risk altında olan tələbələr' context 'profile.section' %}"
+       data-source-url="{{ profile_base_url }}?section=at-risk-students"
+       class="sidebar-menu-link js-profile-section-link {% if active_section == 'at-risk-students' %}active{% endif %}">
+        {% nav_icon "user-minus" "sidebar-menu-icon" %}
+        <span class="sidebar-menu-text">{% trans "Risk altında olan tələbələr" context "profile.section" %}</span>
+    </a>
+</li>
+{% endif %}

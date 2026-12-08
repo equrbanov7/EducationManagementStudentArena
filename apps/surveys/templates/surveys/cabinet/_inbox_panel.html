@@ -5,6 +5,7 @@ Kartlar sadə linkdir; «Bu dəfə keç» / «Sonra doldur» düymələri qapın
 yan menyu nişanı) `inbox.js` ilə səssiz yenilənir. Stil/skript xarici faylda.{% endcomment %}
 <link rel="stylesheet" href="{% static 'surveys/css/survey_cabinet.css' %}?v=20260930-1">
 <link rel="stylesheet" href="{% static 'surveys/css/inbox.css' %}?v=20261205-1">
+<link rel="stylesheet" href="{% static 'surveys/css/survey_actions.css' %}?v=20261208-1">
 <script src="{% static 'surveys/js/inbox.js' %}?v=20261202-1"></script>
 {% survey_inbox_panel as ip %}
 <div class="svc svi">
@@ -31,11 +32,25 @@ yan menyu nişanı) `inbox.js` ilə səssiz yenilənir. Stil/skript xarici fayld
     «Sorğu nəticələri» ilə eyni yalnız-oxu görünüş (``?sv_result=<id>``).{% endcomment %}
     <link rel="stylesheet" href="{% static 'surveys/css/results.css' %}?v=20261202-done">
     {% include "surveys/results/_survey_result.html" with rp=ip.result_view %}
+    {% elif ip.actions_view %}
+    {% include "surveys/cabinet/_actions_page.html" with av=ip.actions_view %}
     {% else %}
     <header class="svi-head">
         <p class="svc-intro">{% trans "Universitetin sizə ünvanladığı sorğular. Məcburi sorğular doldurulmayınca kabinet bağlana bilər; anonim sorğularda cavabınız adınızla saxlanılmır." context "surveys.inbox" %}</p>
         {% if ip.count %}<span class="svc-chip svc-chip--warn">{% blocktrans trimmed with n=ip.count context "surveys.inbox" %}Gözləyir: {{ n }}{% endblocktrans %}</span>{% endif %}
     </header>
+
+    {% if ip.actions_block %}
+    {# Sahib 2026-12-08: «Siz dediniz — biz etdik» — sorğuların əsasında görülən tədbirlər (yalnız dərc olunanlar). #}
+    <a class="svba-teaser" href="{{ ip.actions_block.url }}">
+        <span class="svba-teaser__icon" aria-hidden="true"><i class="fas fa-bullhorn"></i></span>
+        <span class="svba-teaser__body">
+            <strong class="svba-teaser__title">{% trans "Siz dediniz — biz etdik" context "surveys.actions" %}</strong>
+            <span class="svba-teaser__text">{% blocktrans trimmed with n=ip.actions_block.items context "surveys.actions" %}Sorğularınız əsasında dərc olunmuş tədbirlər: {{ n }}. Baxın, rəyiniz nəyi dəyişdi.{% endblocktrans %}</span>
+        </span>
+        <i class="fas fa-arrow-right svba-teaser__go" aria-hidden="true"></i>
+    </a>
+    {% endif %}
 
     <section class="svi-group" aria-labelledby="svi-pending-title">
         {# Heç bir siyahı yoxdursa başlıq görünmür (kart özü deyir) — ekran oxuyucusu üçün qalır. #}

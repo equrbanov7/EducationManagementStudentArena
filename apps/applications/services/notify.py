@@ -20,6 +20,8 @@ from core.audit import log_action
 from core.cache import invalidate_profile_badge_counts_cache
 from core.constants import AuditAction
 
+from .unit_members import bound_memberships
+
 logger = logging.getLogger(__name__)
 
 #: Kabinetdəki bölmə açarı — bildiriş linki bunu ``?section=`` ilə açır.
@@ -73,10 +75,13 @@ def handler_recipients(application):
             application.current_scope_unit,
             role_names=role_names,
         )
+    # İT mərkəzi (sahib 2026-12-08): vahidin üzvləri rol adından asılı olmayaraq emalçıdır.
+    bound = bound_memberships(application.organization, application.current_unit)
     if application.current_unit.requires_recipient:
         memberships = memberships.filter(user_id=application.assigned_to_id)
+        bound = bound.filter(user_id=application.assigned_to_id)
     seen = {}
-    for membership in memberships:
+    for membership in [*memberships, *bound]:
         seen.setdefault(membership.user_id, membership.user)
     return list(seen.values())
 
@@ -86,9 +91,8 @@ def watcher_recipients(application):
 
     users = {}
     for watch in application.watches.select_related("unit", "scope_unit"):
-        for membership in members_covering_unit(
-            application.organization, watch.scope_unit, role_names=watch.unit.role_names
-        ):
+        covering = members_covering_unit(application.organization, watch.scope_unit, role_names=watch.unit.role_names)
+        for membership in [*covering, *bound_memberships(application.organization, watch.unit)]:
             if access.watch_is_visible(membership.user, application, watch):
                 users.setdefault(membership.user_id, membership.user)
     users.pop(application.created_by_id, None)

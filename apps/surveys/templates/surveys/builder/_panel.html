@@ -10,6 +10,7 @@ Select-lər layihə komponentidir (bootstrap-single-select); stil/skript xarici 
 <link rel="stylesheet" href="{% static 'surveys/css/survey_stats.css' %}?v=20261207-owner">
 <link rel="stylesheet" href="{% static 'surveys/css/builder_viewers.css' %}?v=20261205-2">
 <link rel="stylesheet" href="{% static 'surveys/css/builder_langs.css' %}?v=20261207-2">
+<link rel="stylesheet" href="{% static 'surveys/css/survey_actions.css' %}?v=20261208-1">
 {% survey_builder_panel as bp %}
 <div class="svc svb svq" data-svb-unsaved="{% trans 'Yadda saxlanmamış dəyişiklikləriniz var. Əvvəl «Yadda saxla» düyməsini basın — sonra dərc edin (və ya digər əməli edin), əks halda son dəyişikliklər itəcək.' context 'surveys.builder' %}" data-svb-unsaved-title="{% trans 'Dəyişikliklər yadda saxlanmayıb' context 'surveys.builder' %}" data-svb-unsaved-go="{% trans 'Yadda saxlamağa keç' context 'surveys.builder' %}">
     {% if not bp.has_access %}

@@ -129981,3 +129981,594 @@ msgstr "Ссылка заработает с дня открытия (%(date)s).
 msgctxt "surveys.builder"
 msgid "Sorğu bağlıdır — linklə yeni cavab qəbul olunmur."
 msgstr "Опрос закрыт — новые ответы по ссылке не принимаются."
+
+msgctxt "applications"
+msgid "Avadanlıq və texniki nasazlıq (kompüter, proyektor, internet, printer, kart oxuyucu və s.) — İnformasiya Texnologiyaları mərkəzi"
+msgstr "Оборудование и технические неисправности (компьютер, проектор, интернет, принтер, считыватель карт и т. п.) — Центр информационных технологий"
+
+msgctxt "core.runtime_settings"
+msgid "Hamı (superadmin xaric)"
+msgstr "Все (кроме суперадмина)"
+
+msgctxt "core.runtime_settings"
+msgid "Yalnız müəllim və əməkdaşlar"
+msgstr "Только преподаватели и сотрудники"
+
+msgctxt "core.runtime_settings"
+msgid "Yalnız tələbələr"
+msgstr "Только студенты"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» seçimi"
+msgstr "Опция «Запомнить меня»"
+
+msgctxt "core.runtime_settings"
+msgid "Açıqdırsa giriş səhifəsində «Məni yadda saxla» qutusu görünür. İşarələyən istifadəçi brauzeri bağlayıb açanda yenidən daxil olmur. Söndürüləndə qutu gizlənir və əvvəl yadda saxlanmış sessiyalar da növbəti sorğuda adi qaydaya qayıdır. Superadmin üçün heç vaxt işləmir."
+msgstr "Если включено, на странице входа появляется флажок «Запомнить меня». Пользователю, который его отметил, не нужно входить снова после закрытия и открытия браузера. Если выключено, флажок скрыт, а ранее запомненные сессии при следующем запросе возвращаются к обычным правилам. Для суперадмина не действует никогда."
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» kimlər üçündür"
+msgstr "Кому доступно «Запомнить меня»"
+
+msgctxt "core.runtime_settings"
+msgid "Seçimdən istifadə edə bilən istifadəçilər. Başqaları qutunu işarələsə də, sessiyaları adi qayda ilə işləyir. Superadmin həmişə xaricdir."
+msgstr "Пользователи, которым доступна опция. У остальных сессия работает по обычным правилам, даже если они отметят флажок. Суперадмин всегда исключён."
+
+msgctxt "core.runtime_settings"
+msgid "Yadda saxlanmış girişin müddəti"
+msgstr "Срок запомненного входа"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» ilə daxil olan istifadəçi girişdən bu qədər gün sonra yenidən daxil olmalıdır (istifadə etsə belə). Dəyişiklik yeni girişlərə aiddir."
+msgstr "Пользователь, вошедший с «Запомнить меня», должен войти снова через столько дней после входа (даже если он продолжает работать). Изменение касается новых входов."
+
+msgctxt "core.runtime_settings"
+msgid "Yadda saxlanmış girişdə hərəkətsizlikdən sonra çıxış"
+msgstr "Выход после бездействия при запомненном входе"
+
+msgctxt "core.runtime_settings"
+msgid "«Məni yadda saxla» ilə daxil olan istifadəçi bu qədər saat sistemə heç girməsə, yenidən daxil olmalıdır (168 saat = 7 gün). Yuxarıdakı adi hərəkətsizlik limiti onlara aid deyil."
+msgstr "Если пользователь, вошедший с «Запомнить меня», не заходит в систему столько часов, ему нужно войти снова (168 часов = 7 дней). Обычный лимит бездействия выше к нему не применяется."
+
+msgctxt "accounts.form.login.label"
+msgid "Məni yadda saxla"
+msgstr "Запомнить меня"
+
+msgctxt "accounts.login"
+msgid "Paylaşılan / ümumi kompüterdə işarələməyin"
+msgstr "Не отмечайте на общем или публичном компьютере"
+
+msgctxt "surveys.actions"
+msgid "Aşağı"
+msgstr "Вниз"
+
+msgctxt "surveys.actions"
+msgid "Bildirilməmiş dərc olunmuş tədbir: %(n)s"
+msgstr "Опубликованных мер без уведомления: %(n)s"
+
+msgctxt "surveys.actions"
+msgid "Bildiriş göndərildi, alıcı sayı: %(n)s."
+msgstr "Уведомление отправлено, получателей: %(n)s."
+
+msgctxt "surveys.actions"
+msgid "Bildiriş gedib"
+msgstr "Уведомление отправлено"
+
+msgctxt "surveys.actions"
+msgid "Bildiriş göndər"
+msgstr "Отправить уведомление"
+
+msgctxt "surveys.actions"
+msgid "Bildiriş göndəriləcək yeni dərc olunmuş tədbir yoxdur."
+msgstr "Нет новых опубликованных мер для уведомления."
+
+msgctxt "surveys.actions"
+msgid "Bildiriş sorğu dərc olunandan sonra göndərilə bilər."
+msgstr "Уведомление можно отправить после публикации опроса."
+
+msgctxt "surveys.actions"
+msgid "Bildiriş yalnız dərc olunmuş və ya bağlanmış sorğu üçün göndərilir."
+msgstr "Уведомление отправляется только для опубликованного или закрытого опроса."
+
+msgctxt "surveys.actions"
+msgid "Bir sorğuya ən çox %(n)s tədbir əlavə etmək olar."
+msgstr "К одному опросу можно добавить не более %(n)s мер."
+
+msgctxt "surveys.actions"
+msgid "Biz etdik"
+msgstr "Мы сделали"
+
+msgctxt "surveys.actions"
+msgid "Bütün dərc olunmuş tədbirlər barədə bildiriş artıq göndərilib."
+msgstr "Уведомление обо всех опубликованных мерах уже отправлено."
+
+msgctxt "surveys.actions"
+msgid "Dərc et — auditoriya görsün"
+msgstr "Опубликовать — показать аудитории"
+
+msgctxt "surveys.actions"
+msgid "Dərc olunub"
+msgstr "Опубликовано"
+
+msgctxt "surveys.actions"
+msgid "Dərc olunub: %(n)s"
+msgstr "Опубликовано: %(n)s"
+
+msgctxt "surveys.actions"
+msgid "Gizli"
+msgstr "Скрыто"
+
+msgctxt "surveys.actions"
+msgid "Görülən tədbirlər"
+msgstr "Принятые меры"
+
+msgctxt "surveys.actions"
+msgid "Görülən və ya planlaşdırılan iş"
+msgstr "Выполненная или запланированная работа"
+
+msgctxt "surveys.actions"
+msgid "Hələ dərc olunmuş tədbir yoxdur"
+msgstr "Пока нет опубликованных мер"
+
+msgctxt "surveys.actions"
+msgid "Hələ tədbir yoxdur. Aşağıdakı forma ilə ilk tədbiri əlavə edin."
+msgstr "Мер пока нет. Добавьте первую с помощью формы ниже."
+
+msgctxt "surveys.actions"
+msgid "Məsul bölmə (istəyə görə)"
+msgstr "Ответственное подразделение (необязательно)"
+
+msgctxt "surveys.actions"
+msgid "Mətn çox uzundur — qısaldın."
+msgstr "Текст слишком длинный — сократите его."
+
+msgctxt "surveys.actions"
+msgid "Naməlum əməliyyat."
+msgstr "Неизвестная операция."
+
+msgctxt "surveys.actions"
+msgid "Planlaşdırılıb"
+msgstr "Запланировано"
+
+msgctxt "surveys.actions"
+msgid "Sil"
+msgstr "Удалить"
+
+msgctxt "surveys.actions"
+msgid "Siz dediniz"
+msgstr "Вы сказали"
+
+msgctxt "surveys.actions"
+msgid "Siz dediniz — biz etdik"
+msgstr "Вы сказали — мы сделали"
+
+msgctxt "surveys.actions"
+msgid "Sorğu bağlanıb"
+msgstr "Опрос закрыт"
+
+msgctxt "surveys.actions"
+msgid "Sorğuda deyilənlərə cavab olaraq görülən və planlaşdırılan işləri yazın. Dərc olunan bəndləri sorğunun auditoriyası «Sorğular» bölməsində görür. Nəticələr, saylar və adlar göstərilmir."
+msgstr "Опишите, что сделано или запланировано в ответ на опрос. Аудитория опроса видит опубликованные пункты в разделе «Опросы». Результаты, числа и имена не показываются."
+
+msgctxt "surveys.actions"
+msgid "Sorğulara qayıt"
+msgstr "Назад к опросам"
+
+msgctxt "surveys.actions"
+msgid "Sorğularda dediklərinizə əsasən universitetin gördüyü və planlaşdırdığı işlər."
+msgstr "Что университет сделал и планирует сделать по вашим ответам в опросах."
+
+msgctxt "surveys.actions"
+msgid "Sorğuların əsasında görülən işlər dərc olunanda burada görünəcək."
+msgstr "Меры, принятые по итогам опросов, появятся здесь после публикации."
+
+msgctxt "surveys.actions"
+msgid "Sorğularınız əsasında dərc olunmuş tədbirlər: %(n)s. Baxın, rəyiniz nəyi dəyişdi."
+msgstr "Опубликованные меры по вашим опросам: %(n)s. Посмотрите, что изменил ваш отзыв."
+
+msgctxt "surveys.actions"
+msgid "Sorğunun bütün auditoriyasına «tədbirlər dərc olundu» bildirişi göndərilsin? Bildiriş yalnız yeni dərc olunmuş tədbirlər üçün bir dəfə gedir."
+msgstr "Отправить всей аудитории опроса уведомление «меры опубликованы»? Оно отправляется один раз и только для новых опубликованных мер."
+
+msgctxt "surveys.actions"
+msgid "Sorğunuz əsasında görülən tədbirlər dərc olundu"
+msgstr "Опубликованы меры, принятые по итогам вашего опроса"
+
+msgctxt "surveys.actions"
+msgid "Sıra dəyişdi."
+msgstr "Порядок изменён."
+
+msgctxt "surveys.actions"
+msgid "Tamamlandı"
+msgstr "Выполнено"
+
+msgctxt "surveys.actions"
+msgid "Tarix (istəyə görə)"
+msgstr "Дата (необязательно)"
+
+msgctxt "surveys.actions"
+msgid "Tarix düzgün formatda deyil."
+msgstr "Неверный формат даты."
+
+msgctxt "surveys.actions"
+msgid "Tədbir silindi."
+msgstr "Мера удалена."
+
+msgctxt "surveys.actions"
+msgid "Tədbir silinsin?"
+msgstr "Удалить эту меру?"
+
+msgctxt "surveys.actions"
+msgid "Tədbir tapılmadı."
+msgstr "Мера не найдена."
+
+msgctxt "surveys.actions"
+msgid "Tədbir yadda saxlanıldı."
+msgstr "Мера сохранена."
+
+msgctxt "surveys.actions"
+msgid "Tədbir əlavə olundu."
+msgstr "Мера добавлена."
+
+msgctxt "surveys.actions"
+msgid "Tədbirlər: %(n)s"
+msgstr "Мер: %(n)s"
+
+msgctxt "surveys.actions"
+msgid "Tələbələrin qaldırdığı məsələ — məs. «Müraciətlərə gec cavab verilir»"
+msgstr "Проблема, поднятая студентами — напр. «На обращения отвечают поздно»"
+
+msgctxt "surveys.actions"
+msgid "Tələbənin görəcəyi səhifə"
+msgstr "Страница глазами студента"
+
+msgctxt "surveys.actions"
+msgid "Vəziyyət"
+msgstr "Статус"
+
+msgctxt "surveys.actions"
+msgid "Vəziyyət düzgün seçilməyib."
+msgstr "Статус выбран неверно."
+
+msgctxt "surveys.actions"
+msgid "Yadda saxla"
+msgstr "Сохранить"
+
+msgctxt "surveys.actions"
+msgid "Yeni tədbir"
+msgstr "Новая мера"
+
+msgctxt "surveys.actions"
+msgid "Yuxarı"
+msgstr "Вверх"
+
+msgctxt "surveys.actions"
+msgid "görülən tədbir"
+msgstr "принятая мера"
+
+msgctxt "surveys.actions"
+msgid "görülən tədbirlər"
+msgstr "принятые меры"
+
+msgctxt "surveys.actions"
+msgid "«%(title)s» sorğusunda dediklərinizə əsasən görülən işlərə baxın."
+msgstr "Посмотрите, что сделано по вашим ответам в опросе «%(title)s»."
+
+msgctxt "surveys.actions"
+msgid "«Biz etdik» sahəsini doldurun."
+msgstr "Заполните поле «Мы сделали»."
+
+msgctxt "surveys.actions"
+msgid "«Siz dediniz» sahəsini doldurun."
+msgstr "Заполните поле «Вы сказали»."
+
+msgctxt "surveys.actions"
+msgid "İcra olunur"
+msgstr "Выполняется"
+
+msgctxt "surveys.actions"
+msgid "Əlavə et"
+msgstr "Добавить"
+
+msgctxt "applications"
+msgid "Kompüter, proyektor, Wi-Fi/internet, printer, turniket/kart oxuyucu, lift və ya işıq xarabdırsa, «Avadanlıq nasazlığı» növünü seçin və otağı, korpusu mətndə yazın. Müraciət birbaşa İnformasiya Texnologiyaları mərkəzinə gedəcək."
+msgstr "Если не работает компьютер, проектор, Wi-Fi/интернет, принтер, турникет/считыватель карт, лифт или свет, выберите тип «Неисправность оборудования» и укажите в тексте аудиторию и корпус. Обращение сразу попадёт в Центр информационных технологий."
+
+msgctxt "profile.section"
+msgid "Risk altında olan tələbələr"
+msgstr "Студенты в зоне риска"
+
+msgctxt "accounts.at_risk_students"
+msgid "Risk altında olan tələbələr"
+msgstr "Студенты в зоне риска"
+
+msgctxt "accounts.at_risk_students"
+msgid "Ad, soyad və ya istifadəçi adı"
+msgstr "Имя, фамилия или имя пользователя"
+
+msgctxt "accounts.at_risk_students"
+msgid "Aşağı midterm"
+msgstr "Низкий мидтерм"
+
+msgctxt "accounts.at_risk_students"
+msgid ""
+"Bu siyahı tyutor, dekanlıq və tələbə reyestrinə baxa bilən rollar üçündür."
+msgstr ""
+"Этот список предназначен для тьюторов, деканата и ролей с доступом к реестру"
+" студентов."
+
+msgctxt "accounts.at_risk_students"
+msgid "Fənn"
+msgstr "Предмет"
+
+msgctxt "accounts.at_risk_students"
+msgid "Hamısı"
+msgstr "Все"
+
+msgctxt "accounts.at_risk_students"
+msgid "Hazırda risk altında olan tələbə yoxdur"
+msgstr "Сейчас нет студентов в зоне риска"
+
+msgctxt "accounts.at_risk_students"
+msgid "Midterm"
+msgstr "Мидтерм"
+
+#, python-format
+msgctxt "accounts.at_risk_students"
+msgid "Nəticə: %(n)s sətir"
+msgstr "Результат: %(n)s строк"
+
+msgctxt "accounts.at_risk_students"
+msgid "Q/b / limit"
+msgstr "Пропуски / лимит"
+
+msgctxt "accounts.at_risk_students"
+msgid "Q/b limiti keçib"
+msgstr "Лимит пропусков превышен"
+
+msgctxt "accounts.at_risk_students"
+msgid "Q/b limitinə yaxın"
+msgstr "Близко к лимиту пропусков"
+
+msgctxt "accounts.at_risk_students"
+msgid ""
+"Q/b limitinə yaxınlaşan və ya keçən, midterm balı aşağı olan tələbələr — "
+"fənn üzrə. Siyahı hər açılışda yenilənir; tyutor və dekanlıq onu həftədə bir"
+" dəfə bildiriş kimi də alır."
+msgstr ""
+"Студенты, приблизившиеся к лимиту пропусков или превысившие его, а также с "
+"низким баллом за мидтерм — по предметам. Список обновляется при каждом "
+"открытии; тьюторы и деканат раз в неделю получают его и в виде уведомления."
+
+msgctxt "accounts.at_risk_students"
+msgid ""
+"Q/b limitinə yaxınlaşan və ya midterm balı aşağı olan tələbə olanda burada "
+"görünəcək."
+msgstr ""
+"Здесь появятся студенты, приблизившиеся к лимиту пропусков или с низким "
+"баллом за мидтерм."
+
+msgctxt "accounts.at_risk_students"
+msgid "Qrup"
+msgstr "Группа"
+
+msgctxt "accounts.at_risk_students"
+msgid "Süzgəcləri dəyişin və ya «Sıfırla» basın."
+msgstr "Измените фильтры или нажмите «Сбросить»."
+
+msgctxt "accounts.at_risk_students"
+msgid "Süzgəcə uyğun tələbə yoxdur"
+msgstr "Нет студентов, подходящих под фильтры"
+
+msgctxt "accounts.at_risk_students"
+msgid "Səbəb"
+msgstr "Причина"
+
+msgctxt "accounts.at_risk_students"
+msgid "Tələbə"
+msgstr "Студент"
+
+msgctxt "accounts.at_risk_students"
+msgid "Yalnız sizin əhatənizdəki qrupların tələbələri göstərilir."
+msgstr "Показаны только студенты групп из вашей зоны ответственности."
+
+msgctxt "core.runtime_settings"
+msgid "Risk altında olan tələbələr"
+msgstr "Студенты в зоне риска"
+
+msgctxt "core.runtime_settings"
+msgid "Risk altında olan tələbələr barədə xəbərdarlıq"
+msgstr "Предупреждения о студентах в зоне риска"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Yandırılıbsa q/b limitinə yaxınlaşan və ya midterm balı aşağı olan tələbəyə "
+"fənn üzrə bir dəfə bildiriş gedir, tyutor və dekanlıq isə həftədə bir dəfə "
+"öz tələbələrinin siyahısını alır. Söndürüləndə heç bir bildiriş getmir, "
+"kabinetdəki siyahı isə görünməyə davam edir."
+msgstr ""
+"Если включено, студент, приблизившийся к лимиту пропусков или с низким "
+"баллом за мидтерм, получает одно уведомление по предмету, а тьюторы и "
+"деканат раз в неделю получают список своих студентов. Если выключено, "
+"уведомления не отправляются, но список в кабинете остаётся."
+
+msgctxt "core.runtime_settings"
+msgid "Q/b limitinə neçə qalanda xəbərdarlıq"
+msgstr "Предупреждать, когда до лимита пропусков остаётся"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Tələbənin fəndə q/b sayı limitə bu qədər (və ya daha az) qalanda xəbərdarlıq"
+" edilir. Məsələn 1: limit 6-dırsa 5 q/b olanda. 0 — yalnız limit dolanda. "
+"Limit jurnaldakı kimi hesablanır."
+msgstr ""
+"Предупреждение выдаётся, когда до лимита пропусков по предмету остаётся "
+"столько (или меньше). Например 1: при лимите 6 — на 5 пропусках. 0 — только "
+"когда лимит исчерпан. Лимит считается так же, как в журнале."
+
+msgctxt "core.runtime_settings"
+msgid "q/b"
+msgstr "пропуски"
+
+msgctxt "core.runtime_settings"
+msgid "Aşağı midterm balı"
+msgstr "Низкий балл за мидтерм"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Midterm balı yazılıbsa və maksimumun bu faizindən azdırsa xəbərdarlıq "
+"edilir. Məsələn 40%: 30 ballıq midtermdə 12-dən az. 0 — midterm balına görə "
+"xəbərdarlıq edilmir."
+msgstr ""
+"Предупреждение выдаётся, если балл за мидтерм выставлен и ниже этого "
+"процента от максимума. Например 40%: меньше 12 при мидтерме на 30 баллов. 0 "
+"— без предупреждений по мидтерму."
+
+msgctxt "core.runtime_settings"
+msgid "Həftəlik siyahının günü"
+msgstr "День еженедельного списка"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Tyutor və dekanlıq öz tələbələrinin həftəlik siyahısını bu gün səhər alır. "
+"Tələbəyə bildiriş isə həddi keçdiyi ilk səhər gedir."
+msgstr ""
+"Тьюторы и деканат получают еженедельный список своих студентов утром этого "
+"дня. Студент получает уведомление в первое утро после достижения порога."
+
+msgctxt "core.runtime_settings"
+msgid "Bazar ertəsi"
+msgstr "Понедельник"
+
+msgctxt "core.runtime_settings"
+msgid "Çərşənbə axşamı"
+msgstr "Вторник"
+
+msgctxt "core.runtime_settings"
+msgid "Çərşənbə"
+msgstr "Среда"
+
+msgctxt "core.runtime_settings"
+msgid "Cümə axşamı"
+msgstr "Четверг"
+
+msgctxt "core.runtime_settings"
+msgid "Cümə"
+msgstr "Пятница"
+
+msgctxt "core.runtime_settings"
+msgid "Şənbə"
+msgstr "Суббота"
+
+msgctxt "core.runtime_settings"
+msgid "Bazar"
+msgstr "Воскресенье"
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limitinə yaxın"
+msgstr "Близко к лимиту пропусков"
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limiti keçib"
+msgstr "Лимит пропусков превышен"
+
+msgctxt "registrar.at_risk"
+msgid "Aşağı midterm"
+msgstr "Низкий мидтерм"
+
+msgctxt "registrar.at_risk"
+msgid "Midterm balınız aşağıdır"
+msgstr "У вас низкий балл за мидтерм"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"%(subject)s fənnindən midterm balınız aşağıdır: %(score)s. Qalan dərslərdə "
+"fəal olun, sualınız varsa müəlliminizlə danışın."
+msgstr ""
+"Ваш балл за мидтерм по предмету %(subject)s низкий: %(score)s. Будьте "
+"активны на оставшихся занятиях, а если есть вопросы — поговорите с "
+"преподавателем."
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limitini keçmisiniz"
+msgstr "Вы превысили лимит пропусков"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"%(subject)s fənnindən q/b limitini keçmisiniz (%(count)s/%(limit)s). Bu "
+"fəndən imtahana buraxılmırsınız. Sualınız varsa tyutorunuza müraciət edin."
+msgstr ""
+"Вы превысили лимит пропусков по предмету %(subject)s (%(count)s/%(limit)s). "
+"Вы не допускаетесь к экзамену по этому предмету. Если есть вопросы, "
+"обратитесь к тьютору."
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limitinə az qalıb"
+msgstr "Вы близки к лимиту пропусков"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"%(subject)s fənnindən q/b limitinə %(left)s qalıb (%(count)s/%(limit)s). "
+"Limiti keçsəniz, bu fəndən imtahana buraxılmayacaqsınız."
+msgstr ""
+"По предмету %(subject)s до лимита пропусков осталось %(left)s "
+"(%(count)s/%(limit)s). Если превысите лимит, вас не допустят к экзамену по "
+"этому предмету."
+
+msgctxt "registrar.at_risk"
+msgid "Q/b limiti dolub"
+msgstr "Лимит пропусков исчерпан"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"%(subject)s fənnindən q/b limiti dolub (%(count)s/%(limit)s). Daha bir q/b "
+"olsa, bu fəndən imtahana buraxılmayacaqsınız."
+msgstr ""
+"По предмету %(subject)s лимит пропусков исчерпан (%(count)s/%(limit)s). Ещё "
+"один пропуск — и вас не допустят к экзамену по этому предмету."
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "q/b limiti keçib (%(qb)s)"
+msgstr "лимит пропусков превышен (%(qb)s)"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "q/b limitinə yaxın (%(qb)s)"
+msgstr "близко к лимиту пропусков (%(qb)s)"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "aşağı midterm (%(score)s)"
+msgstr "низкий мидтерм (%(score)s)"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "Risk altında olan tələbələr: %(count)s"
+msgstr "Студенты в зоне риска: %(count)s"
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid ""
+"Bu həftə sizin %(count)s tələbəniz risk altındadır: q/b limitinə yaxındır və"
+" ya onu keçib, ya da midterm balı aşağıdır."
+msgstr ""
+"На этой неделе %(count)s ваших студентов в зоне риска: близки к лимиту "
+"пропусков или превысили его, либо имеют низкий балл за мидтерм."
+
+#, python-format
+msgctxt "registrar.at_risk"
+msgid "… və daha %(more)s sətir — tam siyahı kabinetdədir."
+msgstr "… и ещё %(more)s строк — полный список в кабинете."
+
+msgctxt "registrar.model.at_risk.meta"
+msgid "risk xəbərdarlığı"
+msgstr "предупреждение о риске"
+
+msgctxt "registrar.model.at_risk.meta"
+msgid "risk xəbərdarlıqları"
+msgstr "предупреждения о риске"

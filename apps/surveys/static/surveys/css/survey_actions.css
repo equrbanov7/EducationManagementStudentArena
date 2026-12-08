@@ -1,0 +1,231 @@
+/* =========================================================================
+   «Siz dediniz — biz etdik» (sahib 2026-12-08) — sorğudan sonra görülən tədbirlər.
+   Qurucunun «Görülən tədbirlər» tab-ı (svba-intro / svba-item / svba-form) və «Sorğular»
+   bölməsindəki blok (svba-teaser) + tələbə səhifəsi (svba-page / svba-survey / svba-card).
+   survey_cabinet.css-in (.svc-*) üzərinə; rənglər --ems-* tokenlərindən.
+   ========================================================================= */
+
+/* ── Qurucu tab-ı ─────────────────────────────────────────────────────── */
+.svba-intro__row,
+.svba-notify,
+.svba-form__row,
+.svba-form__foot,
+.svba-item__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ems-sp-3, 8px);
+}
+
+.svba-notify {
+    margin-top: var(--ems-sp-3, 8px);
+}
+
+.svba-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-3, 8px);
+}
+
+.svba-item.is-published {
+    border-left: 3px solid var(--ems-success-600);
+}
+
+.svba-item--new {
+    border-style: dashed;
+}
+
+.svba-item__num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ems-neutral-100);
+    color: var(--ems-neutral-700);
+    font-weight: 700;
+    font-size: var(--ems-fs-sm, 12px);
+}
+
+.svba-item__tools {
+    display: flex;
+    gap: var(--ems-sp-2, 6px);
+    margin-left: auto;
+}
+
+.svba-icon {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0 10px;
+}
+
+.svba-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-3, 8px);
+}
+
+.svba-form__foot {
+    justify-content: space-between;
+}
+
+.svba-empty {
+    margin: 0;
+}
+
+/* ── «Sorğular» bölməsindəki blok ─────────────────────────────────────── */
+.svba-teaser {
+    display: flex;
+    align-items: center;
+    gap: var(--ems-sp-4, 10px);
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
+    border: 1px solid var(--ems-primary-200, #bfdbfe);
+    border-radius: var(--ems-r-lg, 9px);
+    background: var(--ems-primary-50);
+    color: var(--ems-text);
+    text-decoration: none;
+}
+
+.svba-teaser:hover,
+.svba-teaser:focus-visible {
+    border-color: var(--ems-primary-500);
+    color: var(--ems-text);
+}
+
+.svba-teaser__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--ems-primary-600);
+    color: var(--ems-neutral-0);
+}
+
+.svba-teaser__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.svba-teaser__title {
+    font-size: var(--ems-fs-md, 14px);
+}
+
+.svba-teaser__text {
+    font-size: var(--ems-fs-base, 13px);
+    color: var(--ems-neutral-600);
+}
+
+.svba-teaser__go {
+    margin-left: auto;
+    color: var(--ems-primary-700);
+}
+
+/* ── Tələbə səhifəsi ──────────────────────────────────────────────────── */
+.svba-back a {
+    color: var(--ems-primary-700);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.svba-back a:hover {
+    text-decoration: underline;
+}
+
+.svba-page__title,
+.svba-survey__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ems-sp-2, 6px);
+    margin: 0;
+}
+
+.svba-page__title {
+    font-size: var(--ems-fs-lg, 18px);
+}
+
+.svba-survey {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-3, 8px);
+}
+
+.svba-survey__title {
+    font-size: var(--ems-fs-md, 15px);
+}
+
+.svba-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-3, 8px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.svba-card {
+    padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
+    border: 1px solid var(--ems-border);
+    border-left: 4px solid var(--ems-neutral-300);
+    border-radius: var(--ems-r-lg, 9px);
+    background: var(--ems-bg);
+}
+
+.svba-card--in_progress {
+    border-left-color: var(--ems-warning-500);
+}
+
+.svba-card--done {
+    border-left-color: var(--ems-success-600);
+}
+
+.svba-card p {
+    margin: 0 0 var(--ems-sp-2, 6px);
+}
+
+.svba-card__tag {
+    display: inline-block;
+    margin-right: var(--ems-sp-1, 4px);
+    padding: 1px 8px;
+    border-radius: var(--ems-r-pill, 999px);
+    background: var(--ems-neutral-100);
+    color: var(--ems-neutral-700);
+    font-size: var(--ems-fs-xs, 11px);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.svba-card__tag--did {
+    background: var(--ems-success-100);
+    color: var(--ems-success-strong);
+}
+
+.svba-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ems-sp-4, 10px);
+    font-size: var(--ems-fs-sm, 12px);
+    color: var(--ems-neutral-600);
+}
+
+.svba-card__meta.svba-card__meta {
+    margin: 0;
+}
+
+.svba-status {
+    font-weight: 700;
+}
+
+.svba-status--done {
+    color: var(--ems-success-strong);
+}
+
+.svba-status--in_progress {
+    color: var(--ems-warning-700, #b45309);
+}

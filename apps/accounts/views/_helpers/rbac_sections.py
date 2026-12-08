@@ -342,6 +342,8 @@ def apply_permission_section_gates(
         (hr_section_visible(permissions, privileged=privileged), "hr-contracts"),
         (employee_section_visible(user, organization), "my-contracts"),  # «Müqavilələrim» — müqaviləsi olan əməkdaş
         (can_view_people_students, "people-students"),
+        # «Risk altında olan tələbələr» (sahib 2026-12-08) — `student.records_view`; əhatə bölmənin öz qapısında.
+        (privileged or has_permission(permissions, "student.records_view"), "at-risk-students"),
         # «25% müraciətləri» (sahib 2026-10-18) — açar + əhatə: registrar `retake_access` (data tag yenə yoxlayır).
         (_retake_desk_visible(user, organization), "retake-desk"),
         # «25% müraciət pəncərəsi» (sahib 2026-10-19: «İmtahan mərkəzi açsın») — `exam_center.decide`.

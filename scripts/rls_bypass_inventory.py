@@ -104,6 +104,7 @@ CATEGORY_RULES = (
     ("apps/subject_folder/services/plagiarism/dispatch.py", "D", "Celery/sinxron oxşarlıq (engine org süzgəcli)"),
     ("apps/subject_folder/management/", "C", "idarə əmrləri"),
     ("apps/surveys/tasks.py", "D", "Celery (rls_worker_atomic; sorğunun öz təşkilatı)"),
+    ("apps/registrar/tasks.py", "D", "Celery (rls_worker_atomic; risk xəbərdarlığı, hər yazılışın öz təşkilatı)"),
     ("apps/surveys/services/pending.py", "D", "anonim cavab buferi köçürməsi (artıq icazəli kampaniya id-si)"),
     ("apps/surveys/services/survey_buffer.py", "D", "anonim cavab buferi köçürməsi (artıq icazəli sorğu id-si)"),
     ("apps/surveys/management/", "C", "idarə əmrləri"),

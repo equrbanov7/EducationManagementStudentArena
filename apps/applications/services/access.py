@@ -28,6 +28,7 @@ from core.permissions import has_permission
 
 from ..constants import PERM_MANAGE, PERM_VIEW_ALL, RESPONDER_UNIT_CODE, ResolveBy
 from ..models import ApplicationUnit, ApplicationWatch
+from .unit_members import bound_structure_key, is_bound_member
 
 
 def _is_privileged(user, organization) -> bool:
@@ -146,7 +147,7 @@ def handles_unit(user, organization, unit: ApplicationUnit, scope_unit) -> bool:
     if unit.requires_scope and scope_unit is None:
         return False
     role_names = set(unit.role_names)
-    if not role_names:
+    if not role_names and not bound_structure_key(unit):
         return False
     scope_unit_id = getattr(scope_unit, "pk", None) if scope_unit is not None else None
     scope_path = ancestor_unit_ids(scope_unit) if scope_unit is not None else []
@@ -154,6 +155,9 @@ def handles_unit(user, organization, unit: ApplicationUnit, scope_unit) -> bool:
         scope_unit_id = None
     for membership in active_memberships(user, organization):
         if membership.role.name in role_names and _covers(membership, scope_unit_id, scope_path):
+            return True
+        # İT mərkəzi (sahib 2026-12-08): vahidin üzvü rol adından asılı olmayaraq emalçıdır.
+        if is_bound_member(unit, membership):
             return True
     return False
 
@@ -164,18 +168,23 @@ def handler_role_for(user, organization, unit: ApplicationUnit) -> str:
         return ""
     role_names = set(unit.role_names)
     for membership in active_memberships(user, organization):
-        if membership.role.name in role_names:
+        if membership.role.name in role_names or is_bound_member(unit, membership):
             return membership.role.name
     memberships = active_memberships(user, organization)
     return memberships[0].role.name if memberships else ""
 
 
 def handled_unit_ids(user, organization) -> set:
-    """İstifadəçinin rol adına görə emal edə biləcəyi bütün şöbələr."""
-    role_names = {membership.role.name for membership in active_memberships(user, organization)}
+    """İstifadəçinin rol adına (və ya İT mərkəzi kimi vahid üzvlüyünə) görə emal edə biləcəyi bütün şöbələr."""
+    memberships = active_memberships(user, organization)
+    role_names = {membership.role.name for membership in memberships}
     if not role_names:
         return set()
-    return {unit.pk for unit in active_units(organization) if role_names & set(unit.role_names)}
+    return {
+        unit.pk
+        for unit in active_units(organization)
+        if role_names & set(unit.role_names) or any(is_bound_member(unit, membership) for membership in memberships)
+    }
 
 
 def responder_unit(organization):
@@ -346,6 +355,11 @@ def _unit_scope_q(user, organization, *, unit_field, scope_field) -> Q:
     permitted = Q(pk__in=[])
     for unit in active_units(organization):
         for membership in memberships:
+            if is_bound_member(unit, membership):
+                # Vahidə bağlı şöbə (İT mərkəzi) təşkilat miqyaslıdır — aidiyyət daraltması yoxdur.
+                bound = Q(**{f"{scope_field}__isnull": False}) if unit.requires_scope else Q()
+                permitted |= Q(**{f"{unit_field}_id": unit.pk}) & bound
+                continue
             if membership.role.name not in unit.role_names:
                 continue
             scope = Q()

@@ -91,6 +91,7 @@ _NAV_ICONS = {
     "remote-journal-access": "fa-globe",
     "creative-work-subjects": "fa-palette",
     "subgroup-students": "fa-users-viewfinder",
+    "at-risk-students": "fa-triangle-exclamation",
     "lab-groups": "fa-flask",
     "teaching-appeals": "fa-scale-balanced",
     "unit-subject-folders": "fa-folder-open",

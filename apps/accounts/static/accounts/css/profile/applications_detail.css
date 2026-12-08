@@ -233,6 +233,11 @@
     text-wrap: pretty;
 }
 
+/* Yönləndirmə dialoqu: «avadanlıq nasazlığı → İT mərkəzi» qaydası (sahib 2026-12-08). */
+.apx-info--route {
+    margin: 6px 0 10px;
+}
+
 .apx-faq-entry {
     display: flex;
     align-items: center;
