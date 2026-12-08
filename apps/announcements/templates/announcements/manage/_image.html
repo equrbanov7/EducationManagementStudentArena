@@ -1,0 +1,25 @@
+{% load i18n %}
+{% comment %}Elan şəkli (sahib 2026-12-08) — kartın üstündə və detalda göstərilir. Server faylı yenidən kodlayır
+(JPEG, uzun tərəf 1600 px, metadata silinir) — `services/images.py`.{% endcomment %}
+<section class="annm-card" aria-labelledby="annm-image-title">
+    <h2 class="annm-card__title" id="annm-image-title">{% trans "Şəkil" context "announcements.manage" %}</h2>
+    <div class="annm-image" data-annm-image>
+        <div class="annm-image__preview{% if not announcement.image %} is-empty{% endif %}" data-annm-image-preview>
+            {% if announcement.image %}
+            <img src="{% url 'announcements:image' announcement.pk %}?v={{ announcement.updated_at|date:'U' }}" alt="" data-annm-image-img>
+            {% else %}
+            <img alt="" data-annm-image-img hidden>
+            <span class="annm-image__placeholder"><i class="far fa-image" aria-hidden="true"></i> {% trans "Şəkil seçilməyib" context "announcements.manage" %}</span>
+            {% endif %}
+        </div>
+        <div class="annm-image__controls">
+            <label class="ems-btn annm-image__pick"><i class="fas fa-upload" aria-hidden="true"></i> {% if announcement.image %}{% trans "Şəkli dəyiş" context "announcements.manage" %}{% else %}{% trans "Şəkil yüklə" context "announcements.manage" %}{% endif %}
+                <input type="file" name="image" accept="{{ image_accept }}" class="annm-image__input" aria-describedby="annm-image-hint" data-annm-image-input>
+            </label>
+            {% if announcement.image %}
+            <label class="annm-switch annm-image__remove"><input type="checkbox" name="remove_image" value="1" data-annm-image-remove> <span>{% trans "Şəkli sil" context "announcements.manage" %}</span></label>
+            {% endif %}
+            <p class="ems-field__hint" id="annm-image-hint">{% blocktrans trimmed with mb=image_max_mb context "announcements.manage" %}JPG, PNG və ya WEBP · {{ mb }} MB-a qədər · ən yaxşı nisbət 16:9 (məs. 1600×900). Şəkil avtomatik kiçildilir, metadata silinir.{% endblocktrans %}</p>
+        </div>
+    </div>
+</section>

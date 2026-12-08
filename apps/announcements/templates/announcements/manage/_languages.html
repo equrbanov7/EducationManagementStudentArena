@@ -1,0 +1,34 @@
+{% load i18n announcements_tags %}
+{% comment %}Çoxdilli elan (sahib 2026-12-08). Az əsas mətndir (yuxarıdakı «Məzmun»); burada əlavə dillər seçilir və
+hər dilin mətni yazılır. İstifadəçi səhifəni həmin dildə açanda dolu tərcümə göstərilir, boş sahə az qalır.
+Seçilməmiş dilin paneli gizlidir (`manage.js`); JS-siz də işləyir — server yalnız seçilmiş dilləri saxlayır.{% endcomment %}
+<section class="annm-card" aria-labelledby="annm-langs-title" data-annm-langs>
+    <h2 class="annm-card__title" id="annm-langs-title">{% trans "Dillər" context "announcements.manage" %}</h2>
+    <p class="annm-card__hint">{% trans "Əsas mətn Azərbaycan dilindədir. Əlavə dil seçin və tərcüməni yazın — istifadəçi saytı həmin dildə açanda elan o dildə görünəcək." context "announcements.manage" %}</p>
+    <div class="annm-langs" role="group" aria-labelledby="annm-langs-title">
+        <span class="annm-lang annm-lang--base"><span class="annm-lang__code">AZ</span> Azərbaycan <i class="fas fa-lock" aria-hidden="true"></i></span>
+        {% for lang in language_choices %}
+        <label class="annm-lang"><input type="checkbox" name="languages" value="{{ lang.code }}"{% if lang.code in values.languages %} checked{% endif %} data-annm-lang-toggle> <span class="annm-lang__code">{{ lang.code|upper }}</span> {{ lang.name }}</label>
+        {% endfor %}
+    </div>
+    {% for lang in language_choices %}
+    {% ann_translation values lang.code as tr %}
+    <details class="annm-tr" data-annm-lang-panel="{{ lang.code }}" open{% if lang.code not in values.languages %} hidden{% endif %}>
+        <summary class="annm-tr__head"><span class="annm-lang__code">{{ lang.code|upper }}</span> {{ lang.name }}</summary>
+        <div class="annm-tr__body" lang="{{ lang.code }}">
+            <div class="ems-field">
+                <label class="ems-field__label" for="annm-tr-{{ lang.code }}-title">{% trans "Başlıq" context "announcements.manage" %} <span class="ems-field__req">*</span></label>
+                <input id="annm-tr-{{ lang.code }}-title" name="tr-{{ lang.code }}-title" class="ems-input" maxlength="200" value="{{ tr.title }}" data-annm-count="200">
+            </div>
+            <div class="ems-field">
+                <label class="ems-field__label" for="annm-tr-{{ lang.code }}-summary">{% trans "Qısa xülasə" context "announcements.manage" %}</label>
+                <input id="annm-tr-{{ lang.code }}-summary" name="tr-{{ lang.code }}-summary" class="ems-input" maxlength="300" value="{{ tr.summary }}" data-annm-count="300">
+            </div>
+            <div class="ems-field">
+                <label class="ems-field__label" for="annm-tr-{{ lang.code }}-body">{% trans "Mətn" context "announcements.manage" %}</label>
+                <textarea id="annm-tr-{{ lang.code }}-body" name="tr-{{ lang.code }}-body" class="ems-textarea annm-body" rows="7" maxlength="20000">{{ tr.body }}</textarea>
+            </div>
+        </div>
+    </details>
+    {% endfor %}
+</section>

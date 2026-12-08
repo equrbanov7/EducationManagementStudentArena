@@ -2,7 +2,7 @@
 {% comment %}Siyahı fraqmenti — həm panelin ilk render-i, həm `/elanlar/api/list/` cavabı bu şablondur.{% endcomment %}
 <p class="ann-count" data-ann-count>{% blocktrans trimmed count n=listing.total context "announcements.cabinet" %}{{ n }} elan{% plural %}{{ n }} elan{% endblocktrans %}</p>
 {% if listing.items %}
-<ul class="ann-list" role="list">
+<ul class="ann-list" role="list" data-ann-list>
     {% for item in listing.items %}
     <li>{% include "announcements/cabinet/_card.html" %}</li>
     {% endfor %}

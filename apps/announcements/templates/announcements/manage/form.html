@@ -10,6 +10,7 @@ Status əməlləri və sənəd silmə AYRI formalardır (iç-içə forma yoxdur)
     {% include "partials/ems_ui/_assets.html" %}
     <link rel="stylesheet" href="{% static 'announcements/css/announcements.css' %}?v=20261007-5">
     <link rel="stylesheet" href="{% static 'announcements/css/manage.css' %}?v=20261007-5">
+    <link rel="stylesheet" href="{% static 'announcements/css/manage_media.css' %}?v=20261208-1">
     {# 2026-10-08: vaxt sahələri «gg.aa.iiii ss:dd» (24 saat) + təqvim seçicisi — core/datetime_input.py #}
     <link rel="stylesheet" href="{% static 'css/ems_datetime.css' %}?v=20261008-1">
 {% endblock %}
@@ -122,6 +123,9 @@ Status əməlləri və sənəd silmə AYRI formalardır (iç-içə forma yoxdur)
             </div>
         </section>
 
+        {% include "announcements/manage/_image.html" %}
+        {% include "announcements/manage/_languages.html" %}
+
         {% include "announcements/manage/_audience.html" %}
         {% include "announcements/manage/_popup_mode.html" %}
         {% include "announcements/manage/_apply_config.html" %}
@@ -189,5 +193,5 @@ Status əməlləri və sənəd silmə AYRI formalardır (iç-içə forma yoxdur)
 {% block embed_extra_js %}
     <script src="{% static 'js/ems_datetime.js' %}?v=20261008-1"></script>
     <script src="{% static 'js/ems_datetime_picker.js' %}?v=20261008-1"></script>
-    <script src="{% static 'announcements/js/manage.js' %}?v=20261111-fold"></script>
+    <script src="{% static 'announcements/js/manage.js' %}?v=20261208-media"></script>
 {% endblock %}

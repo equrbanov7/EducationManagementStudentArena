@@ -129618,3 +129618,70 @@ msgstr "dərc edilmiş materialı yoxdur"
 msgctxt "subject_folder.ui"
 msgid "MÜƏLLİM"
 msgstr "MÜƏLLİM"
+
+msgctxt "announcements.cabinet"
+msgid "Görünüş"
+msgstr "Görünüş"
+
+msgctxt "announcements.cabinet"
+msgid "Kartlar"
+msgstr "Kartlar"
+
+msgctxt "announcements.cabinet"
+msgid "Siyahı"
+msgstr "Siyahı"
+
+msgctxt "announcements.manage"
+msgid "Dillər"
+msgstr "Dillər"
+
+msgctxt "announcements.manage"
+msgid "Şəkil"
+msgstr "Şəkil"
+
+msgctxt "announcements.manage"
+msgid "Şəkil seçilməyib"
+msgstr "Şəkil seçilməyib"
+
+msgctxt "announcements.manage"
+msgid "Şəkil yüklə"
+msgstr "Şəkil yüklə"
+
+msgctxt "announcements.manage"
+msgid "Şəkli dəyiş"
+msgstr "Şəkli dəyiş"
+
+msgctxt "announcements.manage"
+msgid "Şəkli sil"
+msgstr "Şəkli sil"
+
+msgctxt "announcements.manage"
+msgid "Fayl şəkil kimi oxunmadı."
+msgstr "Fayl şəkil kimi oxunmadı."
+
+msgctxt "announcements.manage"
+msgid "Şəkil JPG, PNG və ya WEBP formatında olmalıdır."
+msgstr "Şəkil JPG, PNG və ya WEBP formatında olmalıdır."
+
+#, python-format
+msgctxt "announcements.manage"
+msgid "Şəklin həcmi %(mb)s MB-dan çox olmamalıdır."
+msgstr "Şəklin həcmi %(mb)s MB-dan çox olmamalıdır."
+
+msgctxt "announcements.manage"
+msgid "Şəklin ölçüsü çox böyükdür."
+msgstr "Şəklin ölçüsü çox böyükdür."
+
+#, python-format
+msgctxt "announcements.manage"
+msgid "JPG, PNG və ya WEBP · %(mb)s MB-a qədər · ən yaxşı nisbət 16:9 (məs. 1600×900). Şəkil avtomatik kiçildilir, metadata silinir."
+msgstr "JPG, PNG və ya WEBP · %(mb)s MB-a qədər · ən yaxşı nisbət 16:9 (məs. 1600×900). Şəkil avtomatik kiçildilir, metadata silinir."
+
+#, python-format
+msgctxt "announcements.manage"
+msgid "«%(lang)s» dili seçilib — həmin dildə başlıq yazın (ən azı 3 simvol)."
+msgstr "«%(lang)s» dili seçilib — həmin dildə başlıq yazın (ən azı 3 simvol)."
+
+msgctxt "announcements.manage"
+msgid "Əsas mətn Azərbaycan dilindədir. Əlavə dil seçin və tərcüməni yazın — istifadəçi saytı həmin dildə açanda elan o dildə görünəcək."
+msgstr "Əsas mətn Azərbaycan dilindədir. Əlavə dil seçin və tərcüməni yazın — istifadəçi saytı həmin dildə açanda elan o dildə görünəcək."

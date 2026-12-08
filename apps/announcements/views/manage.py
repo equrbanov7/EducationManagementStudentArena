@@ -22,6 +22,8 @@ from apps.applications.models import ApplicationKind, ApplicationUnit
 
 from ..constants import (
     ATTACHMENT_ACCEPT,
+    IMAGE_ACCEPT,
+    IMAGE_MAX_MB,
     MANAGE_PAGE_SIZE,
     MANAGE_STATES,
     PROFILE_SECTION,
@@ -32,9 +34,9 @@ from ..constants import (
     PopupMode,
     Priority,
 )
-from ..forms import AnnouncementForm
+from ..forms import AnnouncementForm, language_choices
 from ..models import Announcement
-from ..services import access, manage, recipients, snapshot
+from ..services import access, images, manage, recipients, snapshot
 from ..services.queries import decorate
 from ._base import error, ok
 
@@ -140,6 +142,9 @@ def _form_options(organization, scope, announcement=None):
         "unit_choices": unit_choices,
         "is_org_wide": scope.is_org_wide,
         "attachment_accept": ATTACHMENT_ACCEPT,
+        "image_accept": IMAGE_ACCEPT,
+        "image_max_mb": IMAGE_MAX_MB,
+        "language_choices": language_choices(),
     }
 
 
@@ -188,6 +193,8 @@ def _initial(announcement):
         "apply_unit": str(announcement.apply_unit_id or ""),
         "apply_url": announcement.apply_url,
         "apply_label": announcement.apply_label,
+        "languages": list(announcement.languages or []),
+        "translations": dict(announcement.translations or {}),
     }
 
 
@@ -202,6 +209,10 @@ def _edit(request, organization, scope, announcement=None):
                         request, organization, scope, form.cleaned_data, announcement=announcement
                     )
                     manage.add_attachments(request, organization, saved, request.FILES.getlist("files"))
+                    if request.FILES.get("image"):
+                        images.replace(saved, request.FILES["image"])
+                    elif form.cleaned_data.get("remove_image"):
+                        images.remove(saved)
             except ValidationError as exc:
                 form_errors = exc.messages
             else:
@@ -214,7 +225,8 @@ def _edit(request, organization, scope, announcement=None):
                 else:
                     messages.success(request, pgettext(_CTX, "Elan yadda saxlanıldı."))
                 return redirect("announcements:manage_edit", announcement_id=saved.pk)
-        values = request.POST
+        values = request.POST.dict()
+        values["languages"] = request.POST.getlist("languages")
         families = request.POST.getlist("audience_families")
     else:
         form = AnnouncementForm(organization=organization)

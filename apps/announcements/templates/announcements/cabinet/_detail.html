@@ -20,8 +20,11 @@ Məcburi elan (`requires_ack`) təsdiqlənməyibsə mətndən sonra «Elanı oxu
     <article class="ann-detail ann-card--p{{ item.priority }}"
              {% if not preview and not ann.view_as %}data-ann-detail data-read-url="{{ ann.read_url }}"{% endif %}
              aria-labelledby="ann-detail-title">
+        {% if item.image %}
+        <figure class="ann-detail__hero"><img src="{% url 'announcements:image' item.pk %}?v={{ item.updated_at|date:'U' }}" alt="" decoding="async"></figure>
+        {% endif %}
         <div class="ann-detail__chips">{% include "announcements/cabinet/_chips.html" %}</div>
-        <h2 class="ann-detail__title" id="ann-detail-title">{{ item.title }}</h2>
+        <h2 class="ann-detail__title" id="ann-detail-title"{% if item.display_language != "az" %} lang="{{ item.display_language }}"{% endif %}>{{ item.title }}</h2>
         <p class="ann-detail__meta">
             <span><i class="far fa-calendar" aria-hidden="true"></i> {% blocktrans trimmed with day=item.publish_at|date:"d.m.Y H:i" context "announcements.cabinet" %}Dərc: {{ day }}{% endblocktrans %}</span>
             {% if item.expires_at %}<span>{% blocktrans trimmed with day=item.expires_at|date:"d.m.Y H:i" context "announcements.cabinet" %}Qüvvədədir: {{ day }} tarixinədək{% endblocktrans %}</span>{% endif %}

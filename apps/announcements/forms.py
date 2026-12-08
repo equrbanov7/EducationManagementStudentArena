@@ -25,10 +25,12 @@ from core.datetime_input import DayFirstDateTimeField
 from .constants import (
     APPLY_LABEL_MAX,
     BODY_MAX,
+    EXTRA_LANGUAGES,
     FAMILY_TO_SENDER,
     MAX_TARGET_UNITS,
     SUMMARY_MAX,
     TITLE_MAX,
+    TRANSLATED_FIELDS,
     URL_MAX,
     ApplyMode,
     Audience,
@@ -76,6 +78,9 @@ class AnnouncementForm(forms.Form):
     apply_unit = forms.UUIDField(required=False)
     apply_url = forms.CharField(max_length=URL_MAX, required=False)
     apply_label = forms.CharField(max_length=APPLY_LABEL_MAX, required=False)
+    #: Sahib 2026-12-08: əlavə dillər; mətnlər ``tr-<dil>-<sahə>`` adlı sahələrdən (``clean``-də yığılır).
+    languages = forms.MultipleChoiceField(choices=[(code, code) for code in EXTRA_LANGUAGES], required=False)
+    remove_image = forms.BooleanField(required=False)
 
     def __init__(self, *args, organization=None, **kwargs):
         self.organization = organization
@@ -111,9 +116,29 @@ class AnnouncementForm(forms.Form):
         data["requires_ack"] = mode == PopupMode.MANDATORY
         data["show_as_popup"] = mode in (PopupMode.ONCE, PopupMode.MANDATORY)
 
+    def _translations(self, data) -> None:
+        from .services import i18n
+
+        languages = i18n.clean_languages(data.get("languages"))
+        raw = {
+            code: {field: self.data.get(f"tr-{code}-{field}", "") for field in TRANSLATED_FIELDS} for code in languages
+        }
+        translations = i18n.clean_translations(languages, raw)
+        for code in languages:
+            title = (translations.get(code) or {}).get("title", "")
+            if len(title) < 3:
+                self.add_error(
+                    "languages",
+                    pgettext(_CTX, "«%(lang)s» dili seçilib — həmin dildə başlıq yazın (ən azı 3 simvol).")
+                    % {"lang": code.upper()},
+                )
+        data["languages"] = languages
+        data["translations"] = translations
+
     def clean(self):
         data = super().clean()
         self._popup_flags(data)
+        self._translations(data)
         publish_at, expires_at, deadline_at = data.get("publish_at"), data.get("expires_at"), data.get("deadline_at")
         if publish_at and expires_at and expires_at <= publish_at:
             self.add_error("expires_at", pgettext(_CTX, "Bitmə vaxtı dərc vaxtından sonra olmalıdır."))
@@ -153,4 +178,12 @@ class AnnouncementForm(forms.Form):
         return data
 
 
-__all__ = ["AnnouncementForm", "safe_apply_url"]
+#: Dil adları öz dilində (formada «English», «Русский» … — tərcümə olunmur, endonim qaydası).
+LANGUAGE_NAMES = {"en": "English", "ru": "Русский", "tr": "Türkçe", "de": "Deutsch"}
+
+
+def language_choices() -> list[dict]:
+    return [{"code": code, "name": LANGUAGE_NAMES.get(code, code.upper())} for code in EXTRA_LANGUAGES]
+
+
+__all__ = ["LANGUAGE_NAMES", "AnnouncementForm", "language_choices", "safe_apply_url"]

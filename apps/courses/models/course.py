@@ -197,6 +197,8 @@ class Course(models.Model):
         ("security", "Cyber Security"),
         ("uiux", "UI/UX Design"),
         ("qa", "QA / Software Testing"),
+        ("pm", "Project Management"),
+        ("python", "Python Developer"),
         ("other", "Digər"),
     )
     CERTIFICATE_PASS_MIN = 70

@@ -130434,3 +130434,70 @@ msgstr "no published materials"
 msgctxt "subject_folder.ui"
 msgid "MÜƏLLİM"
 msgstr "TEACHERS"
+
+msgctxt "announcements.cabinet"
+msgid "Görünüş"
+msgstr "View"
+
+msgctxt "announcements.cabinet"
+msgid "Kartlar"
+msgstr "Cards"
+
+msgctxt "announcements.cabinet"
+msgid "Siyahı"
+msgstr "List"
+
+msgctxt "announcements.manage"
+msgid "Dillər"
+msgstr "Languages"
+
+msgctxt "announcements.manage"
+msgid "Şəkil"
+msgstr "Image"
+
+msgctxt "announcements.manage"
+msgid "Şəkil seçilməyib"
+msgstr "No image selected"
+
+msgctxt "announcements.manage"
+msgid "Şəkil yüklə"
+msgstr "Upload image"
+
+msgctxt "announcements.manage"
+msgid "Şəkli dəyiş"
+msgstr "Change image"
+
+msgctxt "announcements.manage"
+msgid "Şəkli sil"
+msgstr "Remove image"
+
+msgctxt "announcements.manage"
+msgid "Fayl şəkil kimi oxunmadı."
+msgstr "The file could not be read as an image."
+
+msgctxt "announcements.manage"
+msgid "Şəkil JPG, PNG və ya WEBP formatında olmalıdır."
+msgstr "The image must be in JPG, PNG or WEBP format."
+
+#, python-format
+msgctxt "announcements.manage"
+msgid "Şəklin həcmi %(mb)s MB-dan çox olmamalıdır."
+msgstr "The image must not exceed %(mb)s MB."
+
+msgctxt "announcements.manage"
+msgid "Şəklin ölçüsü çox böyükdür."
+msgstr "The image dimensions are too large."
+
+#, python-format
+msgctxt "announcements.manage"
+msgid "JPG, PNG və ya WEBP · %(mb)s MB-a qədər · ən yaxşı nisbət 16:9 (məs. 1600×900). Şəkil avtomatik kiçildilir, metadata silinir."
+msgstr "JPG, PNG or WEBP · up to %(mb)s MB · best ratio 16:9 (e.g. 1600×900). The image is resized automatically and its metadata removed."
+
+#, python-format
+msgctxt "announcements.manage"
+msgid "«%(lang)s» dili seçilib — həmin dildə başlıq yazın (ən azı 3 simvol)."
+msgstr "«%(lang)s» is selected — enter a title in that language (at least 3 characters)."
+
+msgctxt "announcements.manage"
+msgid "Əsas mətn Azərbaycan dilindədir. Əlavə dil seçin və tərcüməni yazın — istifadəçi saytı həmin dildə açanda elan o dildə görünəcək."
+msgstr "The main text is in Azerbaijani. Choose an extra language and add the translation — users who open the site in that language will see the announcement in it."

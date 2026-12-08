@@ -102,6 +102,16 @@ def announcements_popup(context):
 
 
 @register.simple_tag
+def ann_translation(values, code):
+    """Formanın bir dil paneli üçün mətnlər: saxlanmış ``translations`` və ya (xəta ilə qayıdan) POST sahələri."""
+    stored = (values.get("translations") or {}).get(code) if hasattr(values, "get") else None
+    if isinstance(stored, dict):
+        return {field: stored.get(field, "") for field in ("title", "summary", "body")}
+    getter = values.get if hasattr(values, "get") else (lambda key, default="": default)
+    return {field: getter(f"tr-{code}-{field}", "") for field in ("title", "summary", "body")}
+
+
+@register.simple_tag
 def announcements_attachment_accept():
     return ATTACHMENT_ACCEPT
 

@@ -130636,3 +130636,70 @@ msgstr "нет опубликованных материалов"
 msgctxt "subject_folder.ui"
 msgid "MÜƏLLİM"
 msgstr "ПРЕПОДАВАТЕЛИ"
+
+msgctxt "announcements.cabinet"
+msgid "Görünüş"
+msgstr "Вид"
+
+msgctxt "announcements.cabinet"
+msgid "Kartlar"
+msgstr "Карточки"
+
+msgctxt "announcements.cabinet"
+msgid "Siyahı"
+msgstr "Список"
+
+msgctxt "announcements.manage"
+msgid "Dillər"
+msgstr "Языки"
+
+msgctxt "announcements.manage"
+msgid "Şəkil"
+msgstr "Изображение"
+
+msgctxt "announcements.manage"
+msgid "Şəkil seçilməyib"
+msgstr "Изображение не выбрано"
+
+msgctxt "announcements.manage"
+msgid "Şəkil yüklə"
+msgstr "Загрузить изображение"
+
+msgctxt "announcements.manage"
+msgid "Şəkli dəyiş"
+msgstr "Заменить изображение"
+
+msgctxt "announcements.manage"
+msgid "Şəkli sil"
+msgstr "Удалить изображение"
+
+msgctxt "announcements.manage"
+msgid "Fayl şəkil kimi oxunmadı."
+msgstr "Файл не удалось прочитать как изображение."
+
+msgctxt "announcements.manage"
+msgid "Şəkil JPG, PNG və ya WEBP formatında olmalıdır."
+msgstr "Изображение должно быть в формате JPG, PNG или WEBP."
+
+#, python-format
+msgctxt "announcements.manage"
+msgid "Şəklin həcmi %(mb)s MB-dan çox olmamalıdır."
+msgstr "Размер изображения не должен превышать %(mb)s МБ."
+
+msgctxt "announcements.manage"
+msgid "Şəklin ölçüsü çox böyükdür."
+msgstr "Размеры изображения слишком велики."
+
+#, python-format
+msgctxt "announcements.manage"
+msgid "JPG, PNG və ya WEBP · %(mb)s MB-a qədər · ən yaxşı nisbət 16:9 (məs. 1600×900). Şəkil avtomatik kiçildilir, metadata silinir."
+msgstr "JPG, PNG или WEBP · до %(mb)s МБ · лучшее соотношение 16:9 (напр. 1600×900). Изображение уменьшается автоматически, метаданные удаляются."
+
+#, python-format
+msgctxt "announcements.manage"
+msgid "«%(lang)s» dili seçilib — həmin dildə başlıq yazın (ən azı 3 simvol)."
+msgstr "Выбран язык «%(lang)s» — введите заголовок на этом языке (не менее 3 символов)."
+
+msgctxt "announcements.manage"
+msgid "Əsas mətn Azərbaycan dilindədir. Əlavə dil seçin və tərcüməni yazın — istifadəçi saytı həmin dildə açanda elan o dildə görünəcək."
+msgstr "Основной текст — на азербайджанском. Выберите дополнительный язык и добавьте перевод — пользователи, открывшие сайт на этом языке, увидят объявление на нём."

@@ -18,6 +18,7 @@ from core.search_text import tolerant_q
 
 from ..constants import PAGE_SIZE, SORTS, UNREAD_WINDOW_DAYS, USER_STATES, Category, Status
 from ..models import Announcement, AnnouncementReceipt
+from . import i18n
 from .audience import Viewer, visible_q
 
 
@@ -204,7 +205,11 @@ def deadline_info(deadline_at, now) -> dict | None:
 
 
 def decorate(row, now) -> None:
-    """Şablon üçün hesablanmış sahələr (DB-yə getmir)."""
+    """Şablon üçün hesablanmış sahələr (DB-yə getmir) + səhifə dilinə görə mətn (``i18n.localize``).
+
+    Diqqət: ``localize`` ``title``/``summary``/``body``-ni YADDAŞDA dəyişir — bəzənmiş obyekt yadda saxlanmamalıdır.
+    """
+    i18n.localize(row)
     row.state = row.effective_state(now)
     row.deadline = deadline_info(row.deadline_at, now)
     fresh = row.publish_at and row.publish_at >= now - datetime.timedelta(days=UNREAD_WINDOW_DAYS)

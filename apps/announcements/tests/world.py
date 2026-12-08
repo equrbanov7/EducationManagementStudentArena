@@ -132,7 +132,7 @@ def make_announcement(world, *, author=None, publish=True, **fields) -> Announce
         value = fields.pop(key, None)
         if value is not None:
             data[key] = timezone.localtime(value).strftime("%Y-%m-%dT%H:%M")
-    data.update({key: str(value) for key, value in fields.items()})
+    data.update({key: value if isinstance(value, list) else str(value) for key, value in fields.items()})
     with bypass_rls():
         form = AnnouncementForm(data, organization=org)
         assert form.is_valid(), form.errors

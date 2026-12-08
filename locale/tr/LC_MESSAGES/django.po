@@ -129529,3 +129529,70 @@ msgstr "yayınlanmış materyal yok"
 msgctxt "subject_folder.ui"
 msgid "MÜƏLLİM"
 msgstr "ÖĞRETİM ÜYESİ"
+
+msgctxt "announcements.cabinet"
+msgid "Görünüş"
+msgstr "Görünüm"
+
+msgctxt "announcements.cabinet"
+msgid "Kartlar"
+msgstr "Kart görünümü"
+
+msgctxt "announcements.cabinet"
+msgid "Siyahı"
+msgstr "Liste"
+
+msgctxt "announcements.manage"
+msgid "Dillər"
+msgstr "Diller"
+
+msgctxt "announcements.manage"
+msgid "Şəkil"
+msgstr "Görsel"
+
+msgctxt "announcements.manage"
+msgid "Şəkil seçilməyib"
+msgstr "Görsel seçilmedi"
+
+msgctxt "announcements.manage"
+msgid "Şəkil yüklə"
+msgstr "Görsel yükle"
+
+msgctxt "announcements.manage"
+msgid "Şəkli dəyiş"
+msgstr "Görseli değiştir"
+
+msgctxt "announcements.manage"
+msgid "Şəkli sil"
+msgstr "Görseli kaldır"
+
+msgctxt "announcements.manage"
+msgid "Fayl şəkil kimi oxunmadı."
+msgstr "Dosya görsel olarak okunamadı."
+
+msgctxt "announcements.manage"
+msgid "Şəkil JPG, PNG və ya WEBP formatında olmalıdır."
+msgstr "Görsel JPG, PNG veya WEBP biçiminde olmalıdır."
+
+#, python-format
+msgctxt "announcements.manage"
+msgid "Şəklin həcmi %(mb)s MB-dan çox olmamalıdır."
+msgstr "Görselin boyutu %(mb)s MB'ı geçmemelidir."
+
+msgctxt "announcements.manage"
+msgid "Şəklin ölçüsü çox böyükdür."
+msgstr "Görselin çözünürlüğü çok büyük."
+
+#, python-format
+msgctxt "announcements.manage"
+msgid "JPG, PNG və ya WEBP · %(mb)s MB-a qədər · ən yaxşı nisbət 16:9 (məs. 1600×900). Şəkil avtomatik kiçildilir, metadata silinir."
+msgstr "JPG, PNG veya WEBP · en fazla %(mb)s MB · en iyi oran 16:9 (örn. 1600×900). Görsel otomatik küçültülür, meta veriler silinir."
+
+#, python-format
+msgctxt "announcements.manage"
+msgid "«%(lang)s» dili seçilib — həmin dildə başlıq yazın (ən azı 3 simvol)."
+msgstr "«%(lang)s» dili seçildi — bu dilde bir başlık yazın (en az 3 karakter)."
+
+msgctxt "announcements.manage"
+msgid "Əsas mətn Azərbaycan dilindədir. Əlavə dil seçin və tərcüməni yazın — istifadəçi saytı həmin dildə açanda elan o dildə görünəcək."
+msgstr "Ana metin Azerbaycan Türkçesidir. Ek bir dil seçip çeviriyi yazın — siteyi o dilde açan kullanıcılar duyuruyu o dilde görür."
