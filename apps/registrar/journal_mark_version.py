@@ -14,6 +14,8 @@ from __future__ import annotations
 from decimal import Decimal, InvalidOperation
 
 FIELD_PREFIX = "orig__"
+SENT_PREFIX = "origsent__"  # bu vərəqin cavabı gəlməmiş göndərişi (matches_any)
+SENT_LIMIT = 5
 
 
 def field_name(lesson_id, enrollment_id) -> str:
@@ -48,4 +50,18 @@ def matches(mark, expected) -> bool:
     return Decimal(mark.score) == score
 
 
-__all__ = ["FIELD_PREFIX", "field_name", "matches"]
+def matches_any(mark, expected, sent=None) -> bool:
+    """:func:`matches` + vərəqin ÖZ təsdiqlənməmiş göndərişi (``origsent__``, sahib 2026-12-08).
+
+    İnternet kəsiləndə sorğu serverə çatıb yazıla, cavabı isə itə bilər. Klient o anda göndərdiyi dəyəri
+    ``origsent__<dərs>__<qeydiyyat>`` sahəsində saxlayır (bir neçə cavabsız göndəriş ``;`` ilə, ən çox 5); bazada
+    onlardan biri varsa bu, başqa vərəqin yox, bu vərəqin öz yazısıdır — sonrakı düzəliş toqquşma sayılmır. Boş
+    dəyər nəzərə alınmır (göndərilən xana heç vaxt boş deyil).
+    """
+    if matches(mark, expected):
+        return True
+    candidates = [part.strip() for part in str(sent or "").split(";")[:SENT_LIMIT]]
+    return any(part and matches(mark, part) for part in candidates)
+
+
+__all__ = ["FIELD_PREFIX", "SENT_PREFIX", "field_name", "matches", "matches_any"]

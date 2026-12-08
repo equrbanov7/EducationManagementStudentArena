@@ -42,7 +42,7 @@ function page({ draft, orig } = {}) {
         cell("L1", "E3", "", orig ? "" : undefined) +
         "</tr></tbody></table>" +
         '<div class="jd2-savebar"><span data-jd-autosave-status data-msg-saving="saving" data-msg-saved="saved" ' +
-        'data-msg-partial="partial {n}" data-msg-conflict="conflict {n}" data-msg-retrying="retrying" data-msg-failed="failed"></span>' +
+        'data-msg-partial="partial {n}" data-msg-conflict="conflict {n}" data-msg-retrying="retrying" data-msg-offline="offline" data-msg-failed="failed"></span>' +
         '<button type="button" data-jd-autosave-retry hidden>retry</button>' +
         '<button type="submit">save</button></div>' +
         '</form><button type="button" data-jd-bulk="present" data-lesson="L1">i/e</button><input id="outside"></div>';
@@ -78,6 +78,11 @@ function page({ draft, orig } = {}) {
         fetchJSON: (url, options) =>
             new Promise((resolve, reject) => {
                 calls.push({ url, body: options.body, resolve, reject });
+                if (options.signal) {
+                    options.signal.addEventListener("abort", () =>
+                        reject(Object.assign(new Error("The operation was aborted"), { name: "AbortError" }))
+                    );
+                }
             }),
     };
     const beacons = [];
@@ -109,7 +114,11 @@ function page({ draft, orig } = {}) {
     const fields = (call) => Object.fromEntries([...call.body.entries()]);
     const statusText = () => window.document.querySelector("[data-jd-autosave-status]").textContent;
     const settle = () => new Promise((resolve) => setImmediate(resolve));
-    return { window, tick, calls, beacons, selects, choose, fields, statusText, settle };
+    const setOnline = (on) => {
+        Object.defineProperty(window.navigator, "onLine", { value: on, configurable: true });
+        window.dispatchEvent(new window.Event(on ? "online" : "offline"));
+    };
+    return { window, tick, calls, beacons, selects, choose, fields, statusText, settle, setOnline };
 }
 
 test("changes are debounced into ONE request carrying only the changed cells + csrf/action/autosave", async () => {
@@ -322,4 +331,105 @@ test("a draft cell is NOT restored when the server value changed since the draft
     const sent = p.fields(p.calls[0]);
     assert.equal(sent.att__L1__E1, "present");
     assert.ok(!("att__L1__E2" in sent));
+});
+
+
+// ── Sahib 2026-12-08: «internet olmasa yazılsa nə olacaq» ─────────────────────────────────────────────────────────
+test("offline: the cell stays on screen and in the draft, the status says so, nothing is marked saved", async () => {
+    const p = page({ orig: true });
+    p.setOnline(false);
+    p.choose(0, "qb");
+    p.tick(900);
+    p.calls[0].reject(new TypeError("Failed to fetch"));
+    await p.settle();
+    assert.equal(p.statusText(), "offline");
+    assert.equal(p.selects[0].value, "qb", "the teacher's value is still on screen");
+    const draft = JSON.parse(p.window.localStorage.getItem("jdDraft:o1"));
+    assert.equal(draft.att__L1__E1, "absent", "kept in the browser draft");
+    assert.equal(p.window.EMSJournalAutosave.changed(p.window.document.querySelector("form"), p.window.EMSJournalAutosave.state(p.window.document.querySelector("form"))).length, 1);
+});
+
+test("the moment the connection is back the pending cells are sent (no 30 s wait)", async () => {
+    const p = page({ orig: true });
+    p.setOnline(false);
+    p.choose(0, "ie");
+    p.tick(900);
+    p.calls[0].reject(new TypeError("Failed to fetch"));
+    await p.settle();
+    p.tick(500);
+    assert.equal(p.calls.length, 1, "the backoff timer has not fired yet");
+    p.setOnline(true);
+    assert.equal(p.calls.length, 2, "sent immediately on «online»");
+    p.calls[1].resolve({ ok: true, sent: 1, written: 1, rejected: 0, skipped: 0, conflict: 0, conflict_cells: [] });
+    await p.settle();
+    assert.match(p.statusText(), /^saved/);
+    assert.equal(p.window.localStorage.getItem("jdDraft:o1"), null);
+});
+
+test("a send whose reply was lost travels as origsent; a later correction is not a conflict", async () => {
+    const p = page({ orig: true });
+    p.choose(0, "ie"); // boş → i/e
+    p.tick(900);
+    assert.equal(p.fields(p.calls[0]).orig__L1__E1, "");
+    p.calls[0].reject(new TypeError("Failed to fetch")); // sorğu çatmış ola bilər, cavab itdi
+    await p.settle();
+    p.choose(0, "qb"); // müəllim fikrini dəyişdi
+    p.window.document.querySelector("[data-jd-autosave-retry]").click();
+    const sent = p.fields(p.calls[1]);
+    assert.equal(sent.att__L1__E1, "absent");
+    assert.equal(sent.orig__L1__E1, "", "orig is still the last CONFIRMED value");
+    assert.equal(sent.origsent__L1__E1, "present|", "the unconfirmed send goes along");
+    p.calls[1].resolve({ ok: true, sent: 1, written: 1, rejected: 0, skipped: 0, conflict: 0, conflict_cells: [] });
+    await p.settle();
+    assert.equal(p.window.document.querySelector("[name=origsent__L1__E1]"), null, "cleared once the server answered");
+    assert.equal(p.window.document.querySelector("[name=orig__L1__E1]").value, "absent|");
+});
+
+test("a hanging request is aborted after 20 s and retried", async () => {
+    const p = page({ orig: true });
+    p.choose(0, "ie");
+    p.tick(900);
+    assert.equal(p.calls.length, 1);
+    p.tick(20000);
+    await p.settle();
+    assert.equal(p.statusText(), "retrying");
+    p.tick(2000);
+    assert.equal(p.calls.length, 2, "retried after the abort");
+    assert.equal(p.fields(p.calls[1]).origsent__L1__E1, "present|");
+});
+
+test("leaving the page offline with unsaved cells asks first and does not fake a beacon", async () => {
+    const p = page({ orig: true });
+    p.setOnline(false);
+    p.choose(0, "qb");
+    const ev = new p.window.Event("beforeunload", { cancelable: true });
+    p.window.dispatchEvent(ev);
+    assert.equal(ev.defaultPrevented, true, "the browser shows «Leave site?»");
+    p.window.dispatchEvent(new p.window.Event("pagehide"));
+    assert.equal(p.beacons.length, 0, "an offline beacon would go nowhere");
+    assert.notEqual(p.window.localStorage.getItem("jdDraft:o1"), null, "the draft survives for the next visit");
+});
+
+test("leaving the page online does not ask (the beacon carries the cells)", () => {
+    const p = page({ orig: true });
+    p.choose(0, "qb");
+    const ev = new p.window.Event("beforeunload", { cancelable: true });
+    p.window.dispatchEvent(ev);
+    assert.equal(ev.defaultPrevented, false);
+    assert.equal(p.beacons.length, 1);
+});
+
+test("after a reload, a draft cell whose lost send DID reach the server is restored and saved against the fresh value", () => {
+    // Server artıq «present|» saxlayır (cavabı itən göndəriş çatmışdı); qaralamada sonrakı düzəliş — q/b.
+    const p = page({
+        orig: true,
+        draft: { att__L1__E2: "present", orig__L1__E2: "", origsent__L1__E2: "absent|" },
+    });
+    // E2-nin təzə render olunmuş orig-i «absent|» — qaralamanın origsent-i ilə eynidir → köhnəlməyib.
+    assert.equal(p.window.document.querySelector("[name=att__L1__E2]").value, "present");
+    assert.equal(p.window.document.querySelector("[name=orig__L1__E2]").value, "absent|", "fresh orig is kept");
+    p.tick(900);
+    const sent = p.fields(p.calls[0]);
+    assert.equal(sent.att__L1__E2, "present");
+    assert.equal(sent.orig__L1__E2, "absent|");
 });
