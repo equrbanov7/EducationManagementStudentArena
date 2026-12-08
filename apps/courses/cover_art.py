@@ -33,7 +33,20 @@ PALETTES: dict[str, tuple[tuple[int, int, int], tuple[int, int, int], tuple[int,
     "slate": ((15, 23, 42), (51, 65, 85), (99, 102, 241)),
 }
 
-MOTIFS = ("code", "tree", "layers", "phone", "cloud", "chip", "terminal", "sparkles", "document")
+MOTIFS = (
+    "code",
+    "tree",
+    "layers",
+    "phone",
+    "cloud",
+    "chip",
+    "terminal",
+    "sparkles",
+    "document",
+    "kanban",
+    "wireframe",
+    "notebook",
+)
 
 
 def _gradient(start, end):
@@ -227,6 +240,61 @@ def _document(draw, box, sw):
     _sparkle(draw, x1 - w * 0.06, y1 - h * 0.12, w * 0.2)
 
 
+# 2026-12-08: peşəkar sertifikatlı kurslar (``apps.courses.pro_catalog``) — layihə idarəetməsi, UX, Python.
+
+
+def _kanban(draw, box, sw):
+    """Üç sütunlu lövhə: hər sütunda kartlar, soldan sağa azalır (iş axını)."""
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    col, gap = w * 0.29, w * 0.065
+    for index, cards in enumerate((3, 2, 1)):
+        cx0 = x0 + index * (col + gap)
+        draw.rounded_rectangle((cx0, y0, cx0 + col, y0 + h * 0.1), int(h * 0.05), fill=_WHITE)
+        for row in range(cards):
+            top = y0 + h * (0.22 + row * 0.27)
+            draw.rounded_rectangle(
+                (cx0, top, cx0 + col, top + h * 0.2), int(w * 0.04), outline=_WHITE, width=max(2, sw // 2)
+            )
+
+
+def _wireframe(draw, box, sw):
+    """Brauzer pəncərəsində maket: başlıq zolağı, şəkil bloku, mətn xətləri və kursor."""
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    thin = max(2, sw // 2)
+    draw.rounded_rectangle((x0, y0, x1, y1 - h * 0.12), int(w * 0.08), outline=_WHITE, width=sw)
+    draw.line([(x0 + sw / 2, y0 + h * 0.2), (x1 - sw / 2, y0 + h * 0.2)], fill=_WHITE, width=thin)
+    draw.rounded_rectangle((x0 + w * 0.12, y0 + h * 0.32, x0 + w * 0.46, y0 + h * 0.62), int(w * 0.03), fill=_WHITE)
+    for t, length in ((0.36, 0.3), (0.47, 0.3), (0.58, 0.18)):
+        _line(draw, [(x0 + w * 0.56, y0 + h * t), (x0 + w * (0.56 + length), y0 + h * t)], thin)
+    tx, ty = x0 + w * 0.74, y0 + h * 0.62
+    draw.polygon(
+        [(tx, ty), (tx, ty + h * 0.36), (tx + w * 0.09, ty + h * 0.27), (tx + w * 0.24, ty + h * 0.25)],
+        fill=_WHITE,
+        outline=None,
+    )
+
+
+def _notebook(draw, box, sw):
+    """Kod dəftəri: «işə sal» üçbucaqlı hüceyrə, kod xətləri və kiçik sütunlu qrafik."""
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    thin = max(2, sw // 2)
+    draw.rounded_rectangle((x0, y0, x1, y0 + h * 0.42), int(w * 0.08), outline=_WHITE, width=sw)
+    draw.polygon(
+        [(x0 + w * 0.14, y0 + h * 0.11), (x0 + w * 0.14, y0 + h * 0.31), (x0 + w * 0.27, y0 + h * 0.21)], fill=_WHITE
+    )
+    for t, length in ((0.15, 0.46), (0.27, 0.3)):
+        _line(draw, [(x0 + w * 0.38, y0 + h * t), (x0 + w * (0.38 + length), y0 + h * t)], thin)
+    draw.rounded_rectangle((x0, y0 + h * 0.54, x1, y1), int(w * 0.08), outline=_WHITE, width=sw)
+    for index, height in enumerate((0.12, 0.24, 0.17, 0.3)):
+        bx = x0 + w * (0.17 + index * 0.18)
+        draw.rounded_rectangle(
+            (bx, y1 - h * 0.08 - h * height, bx + w * 0.1, y1 - h * 0.08), int(w * 0.02), fill=_WHITE
+        )
+
+
 _DRAWERS = {
     "code": _code,
     "tree": _tree,
@@ -237,6 +305,9 @@ _DRAWERS = {
     "terminal": _terminal,
     "sparkles": _sparkles,
     "document": _document,
+    "kanban": _kanban,
+    "wireframe": _wireframe,
+    "notebook": _notebook,
 }
 
 

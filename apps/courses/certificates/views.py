@@ -77,6 +77,10 @@ def join_certified_course(request, course_id):
         course=course, user=request.user, defaults={"role": "student"}
     )
     if created:
+        # Sahib 2026-12-08: sertifikatlı kursun qiymətləndirilən tapşırıqları qoşulan tələbəyə də görünsün
+        # (tələbə yalnız ona təyin olunmuş tapşırığı görür).
+        for assignment in course.assignments.filter(status__in=("active", "published")):
+            assignment.assigned_students.add(request.user)
         messages.success(request, pgettext(_CTX, "Kursa qoşuldunuz. Uğurlar — sertifikat sizi gözləyir!"))
     return redirect(f"{dashboard}#sec-certificate")
 

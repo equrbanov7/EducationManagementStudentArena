@@ -452,6 +452,16 @@
 #       mətnsiz yeni örtük (apps/courses/cover_art.py) + qaralamada qalan kursu `publish_course` ilə dərc edir. Ad / sahib
 #       uyğun gəlməsə heç nə yazılmır. İdempotent. `batch` boş — yenilə; `batch=undo` — köhnə örtük + statusu qaytar
 #       (apply=true + confirm=APPLY). Loga YALNIZ saylar (`course_covers:`).
+#   seed_pro_certified_courses_20261208 — sahib 2026-12-08: 3 peşəkar sertifikatlı kurs (layihə idarəetməsi, UX dizayn,
+#       Python; kataloq apps/courses/pro_catalog) — mövzular, YouTube dərsləri, hər mövzuya 10 ballıq qiymətləndirilən
+#       tapşırıq (rubrika ilə), TEST sertifikat imtahanı (hər cəhddə 20 sual, 45 dəq, 3 cəhd), sahə + mətnsiz örtük.
+#       `teacher` — kursların sahibinin istifadəçi adı (təşkilatda aktiv üzv; boş = RİM rəhbəri). İdempotent.
+#       `batch` boş — yarat; `batch=undo` — istifadə olunmamış kursları sil (apply=true + confirm=APPLY).
+#       Loga YALNIZ saylar (`pro_courses:`).
+#   tidy_owner_courses_20261208 — sahib 2026-12-08: `teacher` (məcburi, istifadəçi adı) sahibinin SERTİFİKATSIZ kurslarına
+#       boş «sahə» açar sözlərlə (it / ai / skills, uyğun gəlməsə other) + dərc olunmuşlara «Bütün universitet»
+#       görünüşü; sertifikatlı və başqa sahiblərin kursları toxunulmur. `batch` boş — tətbiq et; `batch=undo` — əvvəlki
+#       dəyərləri qaytar (apply=true + confirm=APPLY). Loga YALNIZ saylar (`owner_courses:`).
 #   create_quiz_test_accounts_az_20261203 — sahib 2026-12-03: quiz üçün 20 MÜVƏQQƏTİ test tələbə hesabı, ikinci dəst
 #       (testuseraz1 … testuseraz20, parol koddadır — sahibin istəyi), kök «testqrupaz» qrupunda; ilk-giriş / OTP / profil
 #       tamamlama qapısı yoxdur. Məntiq create_quiz_test_accounts_20261120 ilə eynidir. `batch` boş — yarat; `batch=undo`
@@ -772,6 +782,8 @@ on:
           - seed_certified_it_courses_20261203
           - seed_infra_course_20261204
           - refresh_course_covers_20261205
+          - seed_pro_certified_courses_20261208
+          - tidy_owner_courses_20261208
           - publish_reviewed_syllabi_20261110
           - fix_azdili_journals_20261110
           - apply_lab_splits_20261108
@@ -933,7 +945,7 @@ on:
         type: boolean
         default: false
       teacher:
-        description: "backfill_teacher_lessons / infer_timetable_from_lessons (boş = hamı): müəllimin istifadəçi adı (ad.soyad) · purge_trial_exam / sync_midterm_scores: imtahanın slug-ı · fix_exam_journal_gaps: imtahanın id-si / slug-ı · purge_exam_attempt: tələbənin istifadəçi adı · share_legacy_syllabi: yalnız bu müəllim (boş = hamı) · move_groups_to_program_specialty: yalnız bu qrup (dəqiq ad, boş = hamısı) · fin_holder_lookup_20261201: hədəf istifadəçinin id-si (məs. 11598)"
+        description: "backfill_teacher_lessons / infer_timetable_from_lessons (boş = hamı): müəllimin istifadəçi adı (ad.soyad) · purge_trial_exam / sync_midterm_scores: imtahanın slug-ı · fix_exam_journal_gaps: imtahanın id-si / slug-ı · purge_exam_attempt: tələbənin istifadəçi adı · share_legacy_syllabi: yalnız bu müəllim (boş = hamı) · move_groups_to_program_specialty: yalnız bu qrup (dəqiq ad, boş = hamısı) · fin_holder_lookup_20261201: hədəf istifadəçinin id-si (məs. 11598) · seed_pro_certified_courses_20261208 (boş = RİM rəhbəri) / tidy_owner_courses_20261208 (məcburi): kursların sahibinin istifadəçi adı"
         required: false
         default: ""
       date_from:
@@ -2119,6 +2131,27 @@ jobs:
               actor="$(superadmin_actor)"; test -n "$actor" || { echo "aktiv superadmin tapılmadı" >&2; exit 1; }
               echo "::add-mask::$actor"
               args=(--org "$ORG" --actor "$actor")
+              if [ "$BATCH" = "undo" ]; then
+                test "$APPLY" = "true" || { echo "undo yazır — apply=true + confirm=APPLY verin" >&2; exit 2; }
+                args+=(--undo)
+              elif [ -n "$BATCH" ]; then
+                echo "batch: boş və ya 'undo' olmalıdır" >&2; exit 2
+              fi
+              ;;
+            seed_pro_certified_courses_20261208|tidy_owner_courses_20261208)
+              # Sahib 2026-12-08: 3 peşəkar sertifikatlı kurs / sahibin sertifikatsız kurslarına sahə + paylaşım.
+              # teacher = sahibin istifadəçi adı (tidy üçün məcburi); batch boş — yaz; batch=undo — geri.
+              actor="$(superadmin_actor)"; test -n "$actor" || { echo "aktiv superadmin tapılmadı" >&2; exit 1; }
+              echo "::add-mask::$actor"
+              args=(--org "$ORG" --actor "$actor")
+              if [ -n "$TEACHER" ]; then
+                { [ "${#TEACHER}" -le 150 ] && match "$TEACHER" '^[A-Za-z0-9._-]{1,150}$'; } \
+                  || { echo "teacher formatı: ^[A-Za-z0-9._-]+$" >&2; exit 2; }
+                echo "::add-mask::$TEACHER"
+                args+=("--owner=$TEACHER")
+              elif [ "$COMMAND" = "tidy_owner_courses_20261208" ]; then
+                echo "teacher (kursların sahibinin istifadəçi adı) məcburidir" >&2; exit 2
+              fi
               if [ "$BATCH" = "undo" ]; then
                 test "$APPLY" = "true" || { echo "undo yazır — apply=true + confirm=APPLY verin" >&2; exit 2; }
                 args+=(--undo)
@@ -3454,6 +3487,17 @@ jobs:
             # Loga YALNIZ «it_courses:» sətirləri (rejim + saylar — ad yoxdur) və rədd kodu.
             docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
             grep -E '^it_courses: [a-z_]+=[a-z0-9_]+( [a-z_]+=[a-z0-9_]+)*$' "$RUNNER_TEMP/out.log" | head -n 5 > "$RUNNER_TEMP/summary.log" || true
+            cat "$RUNNER_TEMP/summary.log"
+            if [ "${status:-0}" != 0 ]; then
+              grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
+              rm -f "$RUNNER_TEMP/out.log"
+              exit "$status"
+            fi
+            rm -f "$RUNNER_TEMP/out.log"
+          elif [ "$COMMAND" = "seed_pro_certified_courses_20261208" ] || [ "$COMMAND" = "tidy_owner_courses_20261208" ]; then
+            # Loga YALNIZ «pro_courses:» / «owner_courses:» sətirləri (rejim + saylar — ad yoxdur) və rədd kodu.
+            docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
+            grep -E '^(pro_courses|owner_courses): [a-z_]+=[a-z0-9_]+( [a-z_]+=[a-z0-9_]+)*$' "$RUNNER_TEMP/out.log" | head -n 5 > "$RUNNER_TEMP/summary.log" || true
             cat "$RUNNER_TEMP/summary.log"
             if [ "${status:-0}" != 0 ]; then
               grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
