@@ -6,6 +6,7 @@
 
 from django import template
 
+from apps.courses.certificates.switch import certificates_enabled, course_offers_certificate
 from apps.courses.resource_upload import UPLOAD_BODY_MAX_BYTES, policy_for_template
 
 register = template.Library()
@@ -60,4 +61,18 @@ def my_course_certificates(context, limit=12):
     user = getattr(request, "user", None)
     if not getattr(user, "is_authenticated", False) or getattr(request, "is_view_as", False):
         return []
+    if not certificates_enabled():  # 2026-12-09: ümumi açar sönülüdürsə «Sertifikatlarım» zolağı gizlənir
+        return []
     return list(CourseCertificate.objects.filter(user=user).order_by("-issued_at")[: int(limit)])
+
+
+@register.filter
+def offers_certificate(course) -> bool:
+    """``{% if course|offers_certificate %}`` — kursun öz bayrağı VƏ «Sistem tənzimləmələri» açarı (2026-12-09)."""
+    return course_offers_certificate(course)
+
+
+@register.simple_tag
+def course_certificates_on() -> bool:
+    """``{% course_certificates_on as cert_on %}`` — kurs sertifikatları ümumiyyətlə yanılıdırmı (2026-12-09)."""
+    return certificates_enabled()

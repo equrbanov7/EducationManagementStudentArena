@@ -54,6 +54,7 @@ GROUP_ICONS = {
     "syllabus": "file-check",
     "applications": "inbox",
     "at_risk": "bell",
+    "courses": "award",
 }
 DEFAULT_ICON = "sliders-horizontal"
 OVERVIEW_ICON = "layout-dashboard"

@@ -16,6 +16,7 @@ from apps.courses.models import CourseCertificate
 
 from . import eligibility
 from .issue import format_percent
+from .switch import course_offers_certificate
 
 _CTX = "courses.certificate"
 
@@ -36,7 +37,7 @@ def can_self_enroll(course, user, *, is_visitor: bool) -> bool:
     """Kənar TƏLƏBƏ «Bütün universitet» görünən yayımlanmış sertifikatlı kursa özü qoşula bilər (2026-12-03)."""
     return bool(
         is_visitor
-        and course.certificate_enabled
+        and course_offers_certificate(course)
         and course.status == "published"
         and course.is_university_wide
         and getattr(user, "is_student", False)
@@ -46,7 +47,7 @@ def can_self_enroll(course, user, *, is_visitor: bool) -> bool:
 def build_panel(
     *, course, user, is_student: bool, can_manage: bool, can_certify: bool, is_visitor: bool = False
 ) -> dict | None:
-    if not course.certificate_enabled:
+    if not course_offers_certificate(course):
         return None
     exam = course.certificate_exam if course.certificate_exam_id else None
     panel = {
