@@ -289,6 +289,8 @@
                 else if (data.conflict > 0) status(form, "partial", message(form, "conflict").replace("{n}", String(data.conflict)));
                 else if (lost > 0) status(form, "partial", message(form, "partial").replace("{n}", String(lost)));
                 else status(form, "saved");
+                // Eyni jurnalın digər vərəqləri təzə məlumatla yenilənsin (journal_tab_sync.js, sahib 2026-12-08).
+                form.dispatchEvent(new CustomEvent("jd:autosave-saved", { bubbles: true, detail: { written: data.written || 0 } }));
                 if (changed(form, st).length) schedule(form);
                 else settleClean(form, st);
             })
