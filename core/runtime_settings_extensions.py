@@ -33,6 +33,7 @@ _MODULES = (
     "core.runtime_settings_creative_work",  # «academic»: dizayn fənlərində fərdi yaradıcılıq işi 10 (2026-12-04)
     "core.runtime_settings_passive_autofill",  # «journal»: rəsmi saata qədər passiv dərslərin avto-doldurulması (2026-12-05)
     "core.runtime_settings_at_risk",  # «Risk altında olan tələbələr» — q/b / midterm xəbərdarlığı (2026-12-08)
+    "core.runtime_settings_courses",  # «Kurslar» — kurslarda sertifikat verilməsi açarı (2026-12-09)
 )
 
 

@@ -28,6 +28,7 @@ from .access import can_manage_certificates, can_view_certificate
 from .issue import CertificateNotAllowed, facts_for, format_percent, issue_certificate, render_pdf, texts_for
 from .panel import can_self_enroll
 from .qr_svg import qr_svg_path
+from .switch import certificates_enabled
 from .texts import fill_body
 from .texts import resolve as resolve_texts
 
@@ -87,7 +88,8 @@ def join_certified_course(request, course_id):
 
 def _certificate_or_404(request, certificate_id):
     organization = get_request_organization(request)
-    if organization is None:
+    # 2026-12-09: ümumi açar sönülüdürsə sertifikat səhifəsi / PDF heç kimə açılmır (publik /yoxla/ işləyir).
+    if organization is None or not certificates_enabled():
         raise Http404
     certificate = get_object_or_404(
         CourseCertificate.objects.select_related("organization", "course", "user"),
@@ -219,6 +221,8 @@ def sample_context(request) -> dict:
 @require_GET
 def certificate_sample(request):
     """Sertifikatın NÜMUNƏSİ (sahib 2026-12-05) — yalnız göstəriş; heç nə yazmır, möhür yaratmır."""
+    if not certificates_enabled():
+        raise Http404
     context = sample_context(request)
     context["back_url"] = (
         request.META.get("HTTP_REFERER", "") if _same_origin_referer(request) else reverse("courses:catalog")
@@ -236,6 +240,8 @@ def certificate_sample_pdf(request):
     from .issue import DOCUMENT_LANGUAGE
     from .pdf import CertificateFacts, render_certificate_pdf
 
+    if not certificates_enabled():
+        raise Http404
     context = sample_context(request)
     facts = context["facts"]
     with translation.override(DOCUMENT_LANGUAGE):

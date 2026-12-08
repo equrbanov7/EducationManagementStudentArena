@@ -27,12 +27,13 @@ from . import presentation
 from .areas import (
     AREA_KEYS,
     AREA_NONE,
-    CERT_KEYS,
     area_filter_options,
     area_q,
     certificate_filter_options,
+    certificate_keys,
     certificate_q,
 )
+from .certificates.switch import certificates_enabled
 from .course_list import _count_subquery
 from .engagement import like_count_expression, viewer_count_expression
 from .models import Course, CourseMembership, CourseResource, CourseTopic
@@ -112,19 +113,20 @@ def _filter_fields(state, *, has_scope, subject_options, unit_options, area_keys
         },
     ]
     # 2026-12-05 (sahib): «Sertifikatlı» və «Sahə» süzgəcləri («Kurslarım»dakı ilə eyni).
-    fields.append(
-        {
-            "name": PREFIX + "cert",
-            "label": pgettext(CTX, "Sertifikat"),
-            "kind": "select",
-            "value": state["cert"],
-            "options": certificate_filter_options(
-                all_label=pgettext(CTX, "Bütün kurslar"),
-                yes_label=pgettext(CTX, "Yalnız sertifikatlı"),
-                no_label=pgettext(CTX, "Sertifikatsız"),
-            ),
-        }
-    )
+    if certificates_enabled():  # 2026-12-09: ümumi açar sönülüdürsə süzgəc göstərilmir
+        fields.append(
+            {
+                "name": PREFIX + "cert",
+                "label": pgettext(CTX, "Sertifikat"),
+                "kind": "select",
+                "value": state["cert"],
+                "options": certificate_filter_options(
+                    all_label=pgettext(CTX, "Bütün kurslar"),
+                    yes_label=pgettext(CTX, "Yalnız sertifikatlı"),
+                    no_label=pgettext(CTX, "Sertifikatsız"),
+                ),
+            }
+        )
     fields.append(
         {
             "name": PREFIX + "area",
@@ -215,7 +217,7 @@ def build_course_catalog(*, request, organization, params) -> dict:
     state = {
         "q": _clean(params, "q")[:120],
         "show": _clean(params, "show", SHOW_KEYS),
-        "cert": _clean(params, "cert", CERT_KEYS),
+        "cert": _clean(params, "cert", certificate_keys()),
         "area": _clean(params, "area", (*AREA_KEYS, AREA_NONE)),
         "unit": _clean(params, "unit"),
         "subject": _clean(params, "subject"),
