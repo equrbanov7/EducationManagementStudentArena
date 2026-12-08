@@ -75,10 +75,11 @@ def _course(organization, offering_id, *, lock=False):
 
 
 def _actor_chairs(actor):
-    scope = actor.scope_for("workload.distribute")
-    if not actor.has("workload.distribute") or not scope.has_structure_access:
+    if not actor.has("workload.distribute"):
         return []
-    return list(manageable_chairs(actor).filter(scope.unit_subtree_q()))
+    # İki açarın da əhatəsi (tyutorun fakültə genişlənməsi daxil — ``scoping.WorkloadActor.faculty_q``).
+    distribute = manageable_chairs(actor, permission="workload.distribute").values("pk")
+    return list(manageable_chairs(actor).filter(pk__in=distribute))
 
 
 def _unknown_chair_allowed(actor):

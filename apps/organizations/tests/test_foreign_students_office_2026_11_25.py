@@ -89,7 +89,11 @@ class RoleTemplateTest(ForeignOfficeBase):
                 self.assertNotIn(key, permissions)
         coordinator = set(templates["program_coordinator"]["permissions"])
         missing = coordinator - set(FOREIGN_STUDENTS_PERMISSIONS) - {"application.create"}
-        self.assertEqual(missing, {"workload.view", "workload.review", "application.handle"})
+        # 2026-12-08: koordinator / tyutor fakültəsinin «Yük bölgüsü»nü də alır (``permissions_faculty_workload``).
+        self.assertEqual(
+            missing,
+            {"workload.view", "workload.review", "application.handle", "workload.manage", "workload.distribute"},
+        )
 
     def test_name_rules(self):
         self.assertTrue(is_foreign_group("04-əcnəbilər 2026"))

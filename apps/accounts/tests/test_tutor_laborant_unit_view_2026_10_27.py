@@ -223,9 +223,10 @@ def test_laborant_and_tutor_see_the_read_only_sections(world):
         assert {"lessons-log", "syllabus-list", UNIT_SECTION} <= sections, key
         # Qərar səthləri açılmır (laborantın müəllim bayrağı ilə gələn öz qovluq bölmələri əvvəlki kimidir).
         assert not {"syllabus-review", "question-chair-review"} & sections, key
-    # Sahib 2026-10-29: laborant öz kafedrasının «Yük bölgüsü»nü görür və redaktə edir; tyutor yox.
+    # Sahib 2026-10-29: laborant öz kafedrasının «Yük bölgüsü»nü görür və redaktə edir; 2026-12-08-dən tyutor da
+    # (öz fakültəsinin — ``permissions_faculty_workload``).
     assert "workload-distribution" in _sections(world, world["laborant"])
-    assert "workload-distribution" not in _sections(world, world["tutor"])
+    assert "workload-distribution" in _sections(world, world["tutor"])
 
 
 def test_teacher_and_student_menus_do_not_change(world):
