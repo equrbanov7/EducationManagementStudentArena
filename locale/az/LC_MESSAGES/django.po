@@ -129738,6 +129738,18 @@ msgctxt "surveys.inbox"
 msgid "davam edir — canlı nəticə"
 msgstr "davam edir — canlı nəticə"
 
+msgctxt "registrar.exam_score_entry"
+msgid "Bağlantı yoxdur — qaralama bu cihazda saxlanıldı"
+msgstr "Bağlantı yoxdur — qaralama bu cihazda saxlanıldı"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil etdikləriniz bu cihazda qaralama kimi saxlanılıb; bağlantı bərpa olunanda «Təsdiq et» düyməsini yenidən basın. Səhifəni bağlamayın."
+msgstr "İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil etdikləriniz bu cihazda qaralama kimi saxlanılıb; bağlantı bərpa olunanda «Təsdiq et» düyməsini yenidən basın. Səhifəni bağlamayın."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sessiya başa çatıb — ballar sistemə yazılmadı. Daxil etdikləriniz qaralama kimi saxlanılıb; yeni vərəqdə yenidən daxil olun, sonra bu səhifəni yeniləyib «Təsdiq et» düyməsini basın."
+msgstr "Sessiya başa çatıb — ballar sistemə yazılmadı. Daxil etdikləriniz qaralama kimi saxlanılıb; yeni vərəqdə yenidən daxil olun, sonra bu səhifəni yeniləyib «Təsdiq et» düyməsini basın."
+
 msgctxt "registrar.final_sheet"
 msgid "Tələbələrin biliyinin çoxballı sistemlə qiymətləndirilməsi cədvəli"
 msgstr "Tələbələrin biliyinin çoxballı sistemlə qiymətləndirilməsi cədvəli"
@@ -129898,6 +129910,14 @@ msgid "Güzəşt verilib — əvvəl güzəşti ləğv edin."
 msgstr "Güzəşt verilib — əvvəl güzəşti ləğv edin."
 
 msgctxt "registrar.exam_score_entry"
+msgid "Bal güzəştdən sonra başqa yolla dəyişdirilib — güzəşt avtomatik ləğv edilə bilməz."
+msgstr "Bal güzəştdən sonra başqa yolla dəyişdirilib — güzəşt avtomatik ləğv edilə bilməz."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yazıla bilmədi — bir az sonra yenidən cəhd edin."
+msgstr "Güzəşt yazıla bilmədi — bir az sonra yenidən cəhd edin."
+
+msgctxt "registrar.exam_score_entry"
 msgid "qərar"
 msgstr "qərar"
 
@@ -130056,11 +130076,3 @@ msgstr "Təkrar imtahanın apellyasiya balı yazıldı."
 msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
-
-msgctxt "registrar.exam_score_entry"
-msgid "Bal güzəştdən sonra başqa yolla dəyişdirilib — güzəşt avtomatik ləğv edilə bilməz."
-msgstr "Bal güzəştdən sonra başqa yolla dəyişdirilib — güzəşt avtomatik ləğv edilə bilməz."
-
-msgctxt "registrar.exam_score_entry"
-msgid "Güzəşt yazıla bilmədi — bir az sonra yenidən cəhd edin."
-msgstr "Güzəşt yazıla bilmədi — bir az sonra yenidən cəhd edin."

@@ -129649,6 +129649,18 @@ msgctxt "surveys.inbox"
 msgid "davam edir — canlı nəticə"
 msgstr "devam ediyor — canlı sonuç"
 
+msgctxt "registrar.exam_score_entry"
+msgid "Bağlantı yoxdur — qaralama bu cihazda saxlanıldı"
+msgstr "Bağlantı yok — taslak bu cihazda kaydedildi"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil etdikləriniz bu cihazda qaralama kimi saxlanılıb; bağlantı bərpa olunanda «Təsdiq et» düyməsini yenidən basın. Səhifəni bağlamayın."
+msgstr "İnternet bağlantısı yok — puanlar sisteme yazılmadı. Girdikleriniz bu cihazda taslak olarak saklandı; bağlantı geri geldiğinde «Onayla» düğmesine yeniden basın. Sayfayı kapatmayın."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sessiya başa çatıb — ballar sistemə yazılmadı. Daxil etdikləriniz qaralama kimi saxlanılıb; yeni vərəqdə yenidən daxil olun, sonra bu səhifəni yeniləyib «Təsdiq et» düyməsini basın."
+msgstr "Oturum sona erdi — puanlar sisteme yazılmadı. Girdikleriniz taslak olarak saklandı; yeni sekmede yeniden giriş yapın, sonra bu sayfayı yenileyip «Onayla» düğmesine basın."
+
 msgctxt "registrar.final_sheet"
 msgid "Tələbələrin biliyinin çoxballı sistemlə qiymətləndirilməsi cədvəli"
 msgstr "Öğrencilerin bilgisinin çok puanlı sistemle değerlendirme çizelgesi"
@@ -129809,6 +129821,14 @@ msgid "Güzəşt verilib — əvvəl güzəşti ləğv edin."
 msgstr "Tolerans puanı verildi — önce onu iptal edin."
 
 msgctxt "registrar.exam_score_entry"
+msgid "Bal güzəştdən sonra başqa yolla dəyişdirilib — güzəşt avtomatik ləğv edilə bilməz."
+msgstr "Puan, toleranstan sonra başka bir yolla değiştirildi — tolerans otomatik olarak iptal edilemez."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yazıla bilmədi — bir az sonra yenidən cəhd edin."
+msgstr "Tolerans puanı kaydedilemedi — biraz sonra tekrar deneyin."
+
+msgctxt "registrar.exam_score_entry"
 msgid "qərar"
 msgstr "karar"
 
@@ -129967,11 +129987,3 @@ msgstr "Bütünleme sınavının itiraz puanı kaydedildi."
 msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "İtiraz puanı yalnızca sonucu kaydedilmiş (tamamlanmış) %25 başvurusuna yazılır."
-
-msgctxt "registrar.exam_score_entry"
-msgid "Bal güzəştdən sonra başqa yolla dəyişdirilib — güzəşt avtomatik ləğv edilə bilməz."
-msgstr "Puan, toleranstan sonra başka bir yolla değiştirildi — tolerans otomatik olarak iptal edilemez."
-
-msgctxt "registrar.exam_score_entry"
-msgid "Güzəşt yazıla bilmədi — bir az sonra yenidən cəhd edin."
-msgstr "Tolerans puanı kaydedilemedi — biraz sonra tekrar deneyin."

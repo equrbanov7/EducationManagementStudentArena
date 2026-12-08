@@ -33,6 +33,8 @@
      (apps/registrar/journal_mark_version.matches_any). Qaralama da bu sahəni saxlayır (yenilənmədən sonra bərpa).
    * Yazılmamış xana varkən və internet yoxdursa səhifədən çıxmaq brauzerin «Səhifəni tərk edirsiniz?» sualını verir;
      oflayn `sendBeacon` göndərilmiş sayılmır (qaralama silinməsin).
+   * Çıxışda göndərilən beacon-un çatdığı bilinmir — qaralama səhifə bağlananda HEÇ VAXT silinmir (canlı test
+     2026-12-08: «yenilə»dən sonra 3 xana itmişdi). Şəbəkə xətası (kod 0) «Xəta» yox, «İnternet yoxdur …» göstərir.
 
    SERVER həlledicidir: ünvan və qaydalar «Yadda saxla» ilə EYNİDİR (apps/registrar/journal_autosave.py);
    cavab JSON-dur. Dublikat yoxdur — xana (dərs, qeydiyyat) üzrə unikaldır, təkrar göndəriş eyni dəyəri
@@ -58,7 +60,7 @@
     function state(form) {
         var st = states.get(form);
         if (!st) {
-            st = { saved: new WeakMap(), timer: 0, retryTimer: 0, inflight: false, attempts: 0, stopped: false };
+            st = { saved: new WeakMap(), timer: 0, retryTimer: 0, inflight: false, attempts: 0, stopped: false, leaving: false };
             states.set(form, st);
         }
         return st;
@@ -226,7 +228,11 @@
         return { keys: byKey, message: first };
     }
 
+    // Səhifədən çıxılarkən (beacon göndərilib) qaralama SİLİNMİR: beacon-un çatdığı bilinmir (2026-12-08 canlı test —
+    // «yenilə»dən sonra 3 xana itdi: beacon xanaları «göndərilmiş» saydı, `visibilitychange → flush` qaralamanı sildi).
+    // Növbəti açılışda qaralama bərpa olunur; çatmışsa xanalar bazadakı ilə eynidir və ya `orig__` ilə köhnəlmiş sayılır.
     function settleClean(form, st) {
+        if (st.leaving) return;
         if (!changed(form, st).length && typeof grid().clearDraft === "function") grid().clearDraft();
     }
 
@@ -283,6 +289,8 @@
                 else if (data.conflict > 0) status(form, "partial", message(form, "conflict").replace("{n}", String(data.conflict)));
                 else if (lost > 0) status(form, "partial", message(form, "partial").replace("{n}", String(lost)));
                 else status(form, "saved");
+                // Eyni jurnalın digər vərəqləri təzə məlumatla yenilənsin (journal_tab_sync.js, sahib 2026-12-08).
+                form.dispatchEvent(new CustomEvent("jd:autosave-saved", { bubbles: true, detail: { written: data.written || 0 } }));
                 if (changed(form, st).length) schedule(form);
                 else settleClean(form, st);
             })
@@ -331,7 +339,8 @@
                 st.retryTimer = window.setTimeout(function () {
                     flush(form);
                 }, delay);
-                status(form, offline() ? "offline" : "retrying");
+                // Şəbəkə xətası / ilişən sorğu (kod 0) — «Xəta» yox, «bağlantı yoxdur, cihazda saxlanılır» (2026-12-08).
+                status(form, offline() || !code ? "offline" : "retrying");
                 var retry = form.querySelector("[data-jd-autosave-retry]");
                 if (retry) retry.hidden = false;
             });
@@ -365,6 +374,7 @@
             }
         }
         if (sent) {
+            st.leaving = true;
             controls.forEach(function (select) {
                 st.saved.set(select, select.value);
             });
@@ -448,6 +458,9 @@
             });
             // «Geri» ilə bfcache-dən qayıdanda köhnə grid göstərilməsin (sahib 2026-12-07) — təzə səhifə.
             window.addEventListener("pageshow", function (event) {
+                eachForm(function (form) {
+                    state(form).leaving = false;
+                });
                 if (event.persisted && document.querySelector(FORM)) api.reload();
             });
             window.addEventListener("beforeunload", function (event) {

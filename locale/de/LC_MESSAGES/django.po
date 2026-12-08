@@ -132237,6 +132237,18 @@ msgctxt "surveys.inbox"
 msgid "davam edir — canlı nəticə"
 msgstr "läuft — Live-Ergebnis"
 
+msgctxt "registrar.exam_score_entry"
+msgid "Bağlantı yoxdur — qaralama bu cihazda saxlanıldı"
+msgstr "Keine Verbindung — Entwurf auf diesem Gerät gespeichert"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil etdikləriniz bu cihazda qaralama kimi saxlanılıb; bağlantı bərpa olunanda «Təsdiq et» düyməsini yenidən basın. Səhifəni bağlamayın."
+msgstr "Keine Internetverbindung — die Punkte wurden nicht gespeichert. Ihre Eingaben sind auf diesem Gerät als Entwurf gesichert; drücken Sie erneut «Bestätigen», sobald die Verbindung wieder besteht. Seite nicht schließen."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sessiya başa çatıb — ballar sistemə yazılmadı. Daxil etdikləriniz qaralama kimi saxlanılıb; yeni vərəqdə yenidən daxil olun, sonra bu səhifəni yeniləyib «Təsdiq et» düyməsini basın."
+msgstr "Die Sitzung ist abgelaufen — die Punkte wurden nicht gespeichert. Ihre Eingaben sind als Entwurf gesichert; melden Sie sich in einem neuen Tab erneut an, laden Sie dann diese Seite neu und drücken Sie «Bestätigen»."
+
 msgctxt "registrar.final_sheet"
 msgid "Tələbələrin biliyinin çoxballı sistemlə qiymətləndirilməsi cədvəli"
 msgstr "Bewertungsbogen der Studierenden (Mehrpunktesystem)"
@@ -132397,6 +132409,14 @@ msgid "Güzəşt verilib — əvvəl güzəşti ləğv edin."
 msgstr "Kulanzpunkte wurden vergeben — zuerst widerrufen."
 
 msgctxt "registrar.exam_score_entry"
+msgid "Bal güzəştdən sonra başqa yolla dəyişdirilib — güzəşt avtomatik ləğv edilə bilməz."
+msgstr "Die Punktzahl wurde nach der Kulanz auf anderem Weg geändert — die Kulanz kann nicht automatisch widerrufen werden."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yazıla bilmədi — bir az sonra yenidən cəhd edin."
+msgstr "Die Kulanzpunkte konnten nicht gespeichert werden — bitte gleich erneut versuchen."
+
+msgctxt "registrar.exam_score_entry"
 msgid "qərar"
 msgstr "Entscheidung"
 
@@ -132555,11 +132575,3 @@ msgstr "Die Einspruchspunkte der Wiederholungsprüfung wurden gespeichert."
 msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "Einspruchspunkte können nur für einen abgeschlossenen 25-%-Antrag mit Ergebnis erfasst werden."
-
-msgctxt "registrar.exam_score_entry"
-msgid "Bal güzəştdən sonra başqa yolla dəyişdirilib — güzəşt avtomatik ləğv edilə bilməz."
-msgstr "Die Punktzahl wurde nach der Kulanz auf anderem Weg geändert — die Kulanz kann nicht automatisch widerrufen werden."
-
-msgctxt "registrar.exam_score_entry"
-msgid "Güzəşt yazıla bilmədi — bir az sonra yenidən cəhd edin."
-msgstr "Die Kulanzpunkte konnten nicht gespeichert werden — bitte gleich erneut versuchen."

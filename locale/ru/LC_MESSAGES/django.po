@@ -130756,6 +130756,18 @@ msgctxt "surveys.inbox"
 msgid "davam edir — canlı nəticə"
 msgstr "идёт — текущие результаты"
 
+msgctxt "registrar.exam_score_entry"
+msgid "Bağlantı yoxdur — qaralama bu cihazda saxlanıldı"
+msgstr "Нет соединения — черновик сохранён на этом устройстве"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil etdikləriniz bu cihazda qaralama kimi saxlanılıb; bağlantı bərpa olunanda «Təsdiq et» düyməsini yenidən basın. Səhifəni bağlamayın."
+msgstr "Нет подключения к интернету — баллы не записаны. Введённое сохранено на этом устройстве как черновик; когда соединение восстановится, снова нажмите «Подтвердить». Не закрывайте страницу."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sessiya başa çatıb — ballar sistemə yazılmadı. Daxil etdikləriniz qaralama kimi saxlanılıb; yeni vərəqdə yenidən daxil olun, sonra bu səhifəni yeniləyib «Təsdiq et» düyməsini basın."
+msgstr "Сеанс завершён — баллы не записаны. Введённое сохранено как черновик; войдите снова в новой вкладке, затем обновите эту страницу и нажмите «Подтвердить»."
+
 msgctxt "registrar.final_sheet"
 msgid "Tələbələrin biliyinin çoxballı sistemlə qiymətləndirilməsi cədvəli"
 msgstr "Ведомость оценки знаний студентов по многобалльной системе"
@@ -130916,6 +130928,14 @@ msgid "Güzəşt verilib — əvvəl güzəşti ləğv edin."
 msgstr "Начислены льготные баллы — сначала отмените их."
 
 msgctxt "registrar.exam_score_entry"
+msgid "Bal güzəştdən sonra başqa yolla dəyişdirilib — güzəşt avtomatik ləğv edilə bilməz."
+msgstr "После начисления льготных баллов балл был изменён другим способом — автоматическая отмена невозможна."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yazıla bilmədi — bir az sonra yenidən cəhd edin."
+msgstr "Не удалось сохранить льготные баллы — попробуйте ещё раз чуть позже."
+
+msgctxt "registrar.exam_score_entry"
 msgid "qərar"
 msgstr "решение"
 
@@ -131074,11 +131094,3 @@ msgstr "Балл апелляции пересдачи записан."
 msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "Балл апелляции записывается только для завершённого заявления на 25% с записанным результатом."
-
-msgctxt "registrar.exam_score_entry"
-msgid "Bal güzəştdən sonra başqa yolla dəyişdirilib — güzəşt avtomatik ləğv edilə bilməz."
-msgstr "После начисления льготных баллов балл был изменён другим способом — автоматическая отмена невозможна."
-
-msgctxt "registrar.exam_score_entry"
-msgid "Güzəşt yazıla bilmədi — bir az sonra yenidən cəhd edin."
-msgstr "Не удалось сохранить льготные баллы — попробуйте ещё раз чуть позже."

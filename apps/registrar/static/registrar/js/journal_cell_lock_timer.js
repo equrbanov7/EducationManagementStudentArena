@@ -13,7 +13,9 @@
      (server — `journal_cell_locks.message_templates`), keçən vaxt göstəriləndə hesablanır; saat qurşağı
      `data-jd-tz`, server saatı ilə fərq `data-jd-now`-dan. Dərsin bitmə / açılış anı sütun başlığındadır
      (`th[data-jd-end]`, `th[data-jd-open]`);
-   * avtomatik yadda saxlamanın rədd etdiyi xananı geri qaytarır (`refuse`, journal_grid_autosave.js çağırır).
+   * avtomatik yadda saxlamanın rədd etdiyi xananı geri qaytarır (`refuse`, journal_grid_autosave.js çağırır);
+   * 2026-12-08: vaxtı çatan xana yerində kilidlənməzdən ƏVVƏL səhifə təzə məlumatla açılır (journal_tab_sync.js) —
+     başqa vərəqdə yazılmış dəyər köhnə dəyərin üstündə kilidlənmir; mümkün olmayanda (oflayn) yerində kilid.
 
    CSP/AJAX-safe: inline yoxdur; mətn `textContent`/`title` ilə; hadisələr `EMSDelegate.on`, taymer `EMSReady.once`
    ilə BİR dəfə qurulur, hər tikdə DOM yenidən oxunur (grid yerində yenilənsə də işləyir). */
@@ -183,14 +185,27 @@
         return !!(auto && typeof auto.busy === "function" && f && f.matches("[data-jd-autosave]") && auto.busy(f));
     }
 
+    function due(f) {
+        var now = serverNow(f);
+        return Array.prototype.filter.call(f.querySelectorAll("[data-jd-lock-at]"), function (wrapper) {
+            var at = Date.parse(wrapper.getAttribute("data-jd-lock-at"));
+            return at && at <= now;
+        });
+    }
+
+    // Sahib 2026-12-08: kilidə düşməzdən əvvəl bazadakı dəyəri yoxla — başqa vərəqdə / cihazda dəyişmiş ola bilər.
+    // Vaxtı çatan xana varsa səhifə təzə məlumatla açılır (journal_tab_sync.js `beforeLock`); mümkün deyilsə yerində.
     function tick() {
+        var pending = [];
         Array.prototype.forEach.call(document.querySelectorAll(FORM), function (f) {
             if (busy(f)) return; // uçuşdakı yazı öz cavabını alsın — növbəti tikdə
-            var now = serverNow(f);
-            f.querySelectorAll("[data-jd-lock-at]").forEach(function (wrapper) {
-                var at = Date.parse(wrapper.getAttribute("data-jd-lock-at"));
-                if (at && at <= now) lock(wrapper);
-            });
+            pending = pending.concat(due(f));
+        });
+        if (!pending.length) return;
+        var sync = window.EMSJournalTabSync;
+        if (sync && typeof sync.beforeLock === "function" && sync.beforeLock()) return;
+        pending.forEach(function (wrapper) {
+            lock(wrapper);
         });
     }
 

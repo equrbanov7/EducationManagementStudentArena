@@ -11,6 +11,12 @@
  *     düymələri) `EMSConfirm` ilə «Yadda saxlamamısınız»; filtr dəyişəndə qaralama dərhal yazılır.
  *   · Geri sayım: daxil edənin açıq pəncərəsi (`data-edit-until`) — «mm:ss qalıb»; bitəndə sətir «Yekun» olur.
  *
+ *   · İnternet kəsiləndə (sahib 2026-12-08 «internet gedə, save olmaya bilər — önünü al»): server qaralaması
+ *     yazılmırsa zolaqda «bu cihazda saxlanıldı» yazılır; bərpada server və brauzer qaralamasından YENİSİ seçilir
+ *     (oflayn yazılan brauzer qaralaması serverdəkindən təzədir). Hər sətir qaralamada `init` (o anda bazadakı
+ *     dəyərlər) daşıyır — sonradan bazada dəyişmiş sətir (uğurlu yazı, başqasının düzəlişi) bərpa OLUNMUR, heç nə
+ *     bərpa olunmadısa köhnə brauzer qaralaması silinir. `EMSExamScoreEntryDraft.persist` — təsdiq modulu üçün.
+ *
  * CSP: inline yoxdur; i18n `#eseI18n`. AJAX-safe: `EMSDelegate` (açarlar `change|[data-ese-form]`,
  * `input|[data-ese-form]`, `input|[data-ese-columns]`, `click|[data-ese-columns]`, `click|[data-ese-draft-discard]`
  * — yalnız burada), sənəd dinləyiciləri `EMSReady.once` ilə BİR dəfə.
@@ -64,6 +70,31 @@
         return null;
     }
 
+    /* Sətrin bazadakı (render olunmuş) dəyərləri — qaralamanın köhnəlib-köhnəlmədiyini yoxlamaq üçün. */
+    function initials(row) {
+        var score = api().scoreInput(row);
+        var appeal = row.querySelector("[data-ese-appeal]");
+        return {
+            q: Array.prototype.map.call(row.querySelectorAll("[data-ese-q]"), function (select) {
+                return select.getAttribute("data-initial") || "";
+            }),
+            score: score ? score.getAttribute("data-initial") || "" : "",
+            appeal: appeal ? appeal.getAttribute("data-initial") || "" : "",
+        };
+    }
+
+    function stale(row, item) {
+        if (!item.init) {
+            return false; // köhnə qaralama (init-siz) — əvvəlki kimi bərpa olunur
+        }
+        var now = initials(row);
+        return JSON.stringify(now) !== JSON.stringify({
+            q: item.init.q || [],
+            score: item.init.score || "",
+            appeal: item.init.appeal || "",
+        });
+    }
+
     /* Yalnız DƏYİŞMİŞ sətirlər (server dəyərindən fərqli). */
     function collect(host) {
         var values = {};
@@ -85,6 +116,7 @@
                     q: q,
                     score: score ? score.value || "" : "",
                     appeal: appeal ? appeal.value || "" : "",
+                    init: initials(row),
                 };
             }
         });
@@ -154,6 +186,9 @@
             setStatus(host, empty ? "" : t("draft-saved") + " · " + timeLabel(new Date()));
         }).catch(function () {
             state.lastSent = ""; // növbəti dəyişiklikdə yenidən cəhd
+            if (!empty) {
+                setStatus(host, (t("draft-local") || t("draft-saved")) + " · " + timeLabel(new Date()));
+            }
         });
     }
 
@@ -181,10 +216,24 @@
         }
     }
 
+    function differs(row, item) {
+        var score = api().scoreInput(row);
+        var appeal = row.querySelector("[data-ese-appeal]");
+        var q = Array.prototype.map.call(row.querySelectorAll("[data-ese-q]"), function (select) {
+            return select.value || "";
+        });
+        return (item.q || []).some(function (value, index) {
+            return index < q.length && String(value || "") !== q[index];
+        }) || (!!score && item.score !== undefined && String(item.score || "") !== (score.value || "")) ||
+            (!!appeal && item.appeal !== undefined && String(item.appeal || "") !== (appeal.value || ""));
+    }
+
+    /* Qaytarır: bərpa olunan sətir sayı (0 — heç nə; köhnəlmiş sətirlər sayılmır). */
     function restore(host, payload, savedAt) {
         if (!payload || !payload.values || !Object.keys(payload.values).length) {
-            return;
+            return 0;
         }
+        var applied = 0;
         // Variantlar (0..maks) qurulmamışsa seçim bərpa olunmurdu (S1 «—», yekun köhnə) — əvvəl şəbəkə.
         api().applyQuestionGrid(host);
         var cols = host.querySelector("[data-ese-question-maxes]");
@@ -196,8 +245,11 @@
         }
         api().rows(host).forEach(function (row) {
             var item = payload.values[row.getAttribute("data-enrollment")];
-            if (!item) {
+            if (!item || stale(row, item)) {
                 return;
+            }
+            if (differs(row, item)) {
+                applied += 1;
             }
             var appeal = row.querySelector("[data-ese-appeal]");
             if (appeal && !appeal.disabled && item.appeal !== undefined) {
@@ -218,7 +270,10 @@
         });
         api().syncAll(host);
         state.lastSent = JSON.stringify(collect(host));
-        showBanner(host, savedAt);
+        if (applied) {
+            showBanner(host, savedAt);
+        }
+        return applied;
     }
 
     function showBanner(host, savedAt) {
@@ -259,24 +314,38 @@
         persist(host);
     });
 
+    function stamp(value) {
+        var at = Date.parse(value || "");
+        return isNaN(at) ? 0 : at;
+    }
+
+    /* Brauzer qaralaması heç nə bərpa etmədisə (köhnəlib / artıq yazılıb) — silinir. */
+    function restoreLocal(host, local) {
+        var applied = restore(host, local && local.payload, local && local.saved_at);
+        if (local && !applied) {
+            storage("remove", storageKey(host));
+        }
+    }
+
     function load(host) {
         var local = storage("get", storageKey(host));
         var core = window.EMSCore;
         if (!core || typeof core.fetchJSON !== "function" || !draftUrl(host)) {
-            restore(host, local && local.payload, local && local.saved_at);
+            restoreLocal(host, local);
             return;
         }
         core.fetchJSON(draftUrl(host, true)).then(function (data) {
             if (root() !== host) {
                 return; // panel artıq dəyişib
             }
-            if (data && data.draft) {
+            // Oflayn yazılan brauzer qaralaması serverdəkindən təzə ola bilər — YENİSİ qalib gəlir.
+            if (data && data.draft && !(local && local.payload && stamp(local.saved_at) > stamp(data.saved_at))) {
                 restore(host, data.draft, data.saved_at);
             } else {
-                restore(host, local && local.payload, local && local.saved_at);
+                restoreLocal(host, local);
             }
         }).catch(function () {
-            restore(host, local && local.payload, local && local.saved_at);
+            restoreLocal(host, local);
         });
     }
 
@@ -382,6 +451,13 @@
             event.returnValue = "";
         });
     });
+
+    window.EMSExamScoreEntryDraft = {
+        persist: function () {
+            state.lastSent = ""; // məcburi yazı (təsdiq bağlantı yoxlamasından keçmədi)
+            persist(root());
+        },
+    };
 
     window.EMSReady(function () {
         var host = root();
