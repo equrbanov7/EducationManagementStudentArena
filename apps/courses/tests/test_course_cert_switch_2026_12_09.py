@@ -82,6 +82,7 @@ class _SwitchBase(_CertBase):
 
 class SwitchOffTest(_SwitchBase):
     def test_seeded_row_turns_feature_off(self):
+        self._set(False)  # miqrasiyanın yazdığı sətir (paylaşılan bazada flush onu silə bilər)
         self.assertFalse(certificates_enabled())
         self.assertFalse(course_offers_certificate(self.cert_course))
 
