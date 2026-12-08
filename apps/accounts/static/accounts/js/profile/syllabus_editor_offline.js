@@ -108,7 +108,7 @@
     }
 
     /* Server yazdı. Qaytarır: "again" | "reload" | "". */
-    function confirm(el, sectionId, sent, revision) {
+    function settle(el, sectionId, sent, revision) {
         var key = prefix(el) + sectionId;
         var entry = read(key);
         delete restored[sectionId];
@@ -184,7 +184,7 @@
         }
     }
 
-    window.EMSSyllabusDraft = { remember: remember, peek: peek, confirm: confirm };
+    window.EMSSyllabusDraft = { remember: remember, peek: peek, settle: settle };
 
     window.EMSReady.once("syl-draft-net", function () {
         window.addEventListener("online", function () {

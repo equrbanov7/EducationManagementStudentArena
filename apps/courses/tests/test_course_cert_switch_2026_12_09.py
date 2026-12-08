@@ -46,8 +46,19 @@ class SpecTest(_CertBase):
         self.assertFalse(certificates_enabled())
 
     def test_migration_seeds_false_row(self):
-        row = RuntimeSetting.objects.get(key=KEY)
-        self.assertIs(row.value, False)
+        # Paylaşılan test bazasında başqa testlər (TransactionTestCase flush) sətri silə bilər — miqrasiya
+        # funksiyası birbaşa yoxlanılır: sətir yoxdursa ``false`` yaradır, varsa toxunmur.
+        from importlib import import_module
+
+        from django.apps import apps as django_apps
+
+        mig = import_module("apps.accounts.migrations.0042_course_certificates_off_2026_12_09")
+        RuntimeSetting.objects.filter(key=KEY).delete()
+        mig.switch_off(django_apps, None)
+        self.assertIs(RuntimeSetting.objects.get(key=KEY).value, False)
+        RuntimeSetting.objects.filter(key=KEY).update(value=True)
+        mig.switch_off(django_apps, None)
+        self.assertIs(RuntimeSetting.objects.get(key=KEY).value, True)
 
 
 @override_settings(RUNTIME_SETTINGS_ENABLED=True, CACHES=LOCMEM)

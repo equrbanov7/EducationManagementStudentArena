@@ -148,7 +148,7 @@
                 if (box && response && typeof response.revision !== "undefined") {
                     box.setAttribute("data-revision", String(response.revision));
                 }
-                var next = store ? store.confirm(el, sectionId, data, revisionOf(el, sectionId)) : "";
+                var next = store ? store.settle(el, sectionId, data, revisionOf(el, sectionId)) : "";
                 if (next !== "again") {
                     delete dirty[sectionId];
                 }
