@@ -80,7 +80,7 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
 </div>
 {% endif %}
 
-<form method="post" class="svf-form" data-svy-form data-svr-form novalidate{% if preview %} data-svr-preview action="#"{% endif %}
+<form method="post" class="svf-form" data-svy-form data-svr-form data-ems-offline-own novalidate{% if preview %} data-svr-preview action="#"{% endif %}
       data-draft-url="{{ draft_url }}" data-storage-key="{{ storage_key }}"
       data-total="{{ total }}" data-label-progress="{% trans '__N__ / __T__ cavablanıb' context 'surveys.respond' %}"
       data-label-saved="{% trans 'Yadda saxlanıldı' context 'surveys.respond' %}" data-label-local="{% trans 'Bu cihazda saxlanıldı' context 'surveys.respond' %}"
