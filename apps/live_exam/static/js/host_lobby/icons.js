@@ -6,7 +6,7 @@
  * 2026-10-19: «Rəsmi» üslubda oyunbaz ikonlar (şimşək, alov, tac, kubok, ulduz, parıltı) sakit xətti
  * qarşılıqları ilə əvəzlənir (FORMAL_SWAP) — çağıranlar dəyişmir.
  */
-import { isFormal } from './style_mode.js?v=lx20261111f';
+import { isFormal } from './style_mode.js?v=lx20261208q';
 
 const STROKE = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 
@@ -41,6 +41,8 @@ const PATHS = {
     // 2026-11-10: güc rejimləri — 💣 bomba (fitilli) və ×2 (ikiqat xal) ikonları.
     bomb: `<circle cx="11" cy="14" r="7" fill="currentColor"/><path d="M14.5 7.5l2.2-2.2" ${STROKE}/><path d="M16.7 5.3c1.4-1.3 2.9-.9 3.6.4" ${STROKE}/><circle cx="21" cy="4.5" r="1.3" fill="currentColor"/><circle cx="8.6" cy="11.8" r="1.6" fill="#fff" opacity=".55"/>`,
     double: `<path d="M5.5 8.5c0-1.8 1.4-3 3.2-3s3.1 1.1 3.1 2.8c0 1.5-1 2.5-2.4 3.7L5.5 15.3h6.6" ${STROKE}/><path d="M14.5 9.5l5 5M19.5 9.5l-5 5" ${STROKE} stroke-width="2.6"/>`,
+    // 2026-12-08: «×4 və ya sıfır» — qum saatı (cavabsız qalan sıfırlanır).
+    quad: `<path d="M6.5 3h11M6.5 21h11" ${STROKE} stroke-width="2.4"/><path d="M7.5 3c0 4.6 4.5 6 4.5 9s-4.5 4.4-4.5 9M16.5 3c0 4.6-4.5 6-4.5 9s4.5 4.4 4.5 9" ${STROKE}/><path d="M9.2 6.5h5.6c-.6 1.9-1.8 3-2.8 3.7-1-.7-2.2-1.8-2.8-3.7zM9 19.5h6L12 16z" fill="currentColor"/>`,
     keyboard: `<rect x="2.5" y="6" width="19" height="12" rx="2.5" ${STROKE}/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M6.5 13.8h.01M17 13.8h.01M9.5 14h5" ${STROKE} stroke-width="2.4"/>`,
     chevronRight: `<path d="M9.5 5.5l6.5 6.5-6.5 6.5" ${STROKE} stroke-width="2.4"/>`,
     chevronDown: `<path d="M5.5 9.5l6.5 6.5 6.5-6.5" ${STROKE} stroke-width="2.4"/>`,

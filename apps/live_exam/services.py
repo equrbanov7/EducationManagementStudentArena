@@ -27,7 +27,7 @@ skip_question_intro       – intro-nu keçib cavab pəncərəsini dərhal açı
 toggle_session_lock       – toggle (or explicitly set) the session lock flag
 remove_player             – oyunçunu çıxarır: lobbidə silir, oyun gedərkən «çıxarıldı» (L6, 2026-10-08)
 update_host_settings      – ayarları yazır (typed/multi yoxlaması ilə) və yayımlayır
-update_host_settings_with_modifiers – eyni + bomba/×2 rejimini cavabsız cari suala tətbiq edir (2026-11-10)
+update_host_settings_with_modifiers – eyni + bomba/×2/×4 rejimini cavabsız cari suala tətbiq edir (2026-11-10)
 """
 
 from __future__ import annotations
@@ -62,6 +62,7 @@ from apps.live_exam.power_modes import (
     POWER_MODE_SETTING_KEYS,
     build_question_modifiers_payload,
     consume_power_modes,
+    reset_missed_players,
 )
 from apps.live_exam.reveal import build_final_bundle, build_reveal_bundle
 from apps.live_exam.roster import eligible_players
@@ -168,11 +169,15 @@ def publish_question(locked: LiveSession, exam_question, *, idx: int, total: int
 
 
 def _apply_reveal(locked: LiveSession, exam_question, *, revealed_at) -> None:
-    """(Kilid altında) QUESTION → REVEAL; cavabsız qalanların seriyası sıfırlanır."""
+    """(Kilid altında) QUESTION → REVEAL; cavabsız qalanların seriyası sıfırlanır.
+
+    2026-12-08: ×4 sualında cavabsız qalanların ÜMUMİ balı da 0-a enir (``power_modes.reset_missed_players``).
+    """
     config = resolve_question_config(locked, exam_question)
     locked.state = LiveSession.STATE_REVEAL
     locked.question_ends_at = revealed_at
     clear_question_phase_override(locked)
+    reset_missed_players(locked, exam_question, config)
     locked.save(update_fields=["state", "question_ends_at", "host_settings"])
     if not config.is_neutral:
         answered = LiveAnswer.objects.filter(session_id=locked.id, question_id=exam_question.id).values("player_id")
@@ -479,7 +484,7 @@ def _progress_payload(locked: LiveSession) -> dict[str, Any] | None:
 
 
 def _sync_question_modifiers(locked: LiveSession) -> dict[str, Any] | None:
-    """(Kilid altında) bomba / ×2 rejimi dəyişəndə cari sualın dondurulmuş qaydası (2026-11-10).
+    """(Kilid altında) bomba / ×2 / ×4 rejimi dəyişəndə cari sualın dondurulmuş qaydası (2026-11-10).
 
     * Sual yoxdur / qayda onsuz da eynidir → ``None`` (heç nə yayımlanmır).
     * Cari suala cavab YOXDUR → qayda yenidən dondurulur (vaxt saxlanır), ``applied=True``.
@@ -491,7 +496,7 @@ def _sync_question_modifiers(locked: LiveSession) -> dict[str, Any] | None:
     if exam_question is None:
         return None
     frozen = resolve_question_config(locked, exam_question)
-    if (frozen.is_bomb, frozen.is_double) == live_modifier_flags(locked, exam_question):
+    if (frozen.is_bomb, frozen.is_double, frozen.is_quad) == live_modifier_flags(locked, exam_question):
         return None
     answered = LiveAnswer.objects.filter(session_id=locked.id, question_id=exam_question.id).in_game().exists()
     if answered:

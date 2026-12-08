@@ -7,6 +7,21 @@
 * ``double_mode`` — eyni bir-sual qaydası: növbəti sualda qazanılan xal ``DOUBLE_MULTIPLIER`` dəfə artır
   (düzgün və qismən düzgün cavab; səhv cavab onsuz da 0 xaldır), nəşrdə istehlak olunur. Bomba ilə
   birlikdə işləyə bilər: düzgün → 2×, səhv → sıfırlanma.
+* ``quad_mode`` (sahib 2026-12-08: «kimsə cavab verməsə sıfırlanır nəticəsi, amma düz cavab verənin nəticəsi
+  eyni zamanda 4x kimi hesablansın») — eyni bir-sual qaydası. Bu sualda:
+
+  - qazanılan xal ``QUAD_MULTIPLIER`` (×4) dəfə artır (düzgün və qismən düzgün; səhv onsuz da 0);
+  - CAVABSIZ qalan oyunçunun bu oyundakı ÜMUMİ balı reveal anında 0-a enir (``reset_missed_players``).
+    «Cavabsız» = sual nəşr olunanda oyunda olan (``active_from_index`` ≤ sual indeksi), çıxarılmamış
+    (``removed_at`` boş) və bu suala qəbul olunmuş cavabı olmayan oyunçu — bağlantısı qopmuş da daxil
+    (qoşulu olub-olmaması etibarlı deyil, aparıcı onu oyunda görür). Gec qoşulan (növbəti sualdan oynayan)
+    və çıxarılan oyunçuya toxunulmur. Düzgün variantı olmayan (neytral) sualda sıfırlama YOXDUR;
+  - səhv cavab: adi qayda (0 xal), sıfırlama yoxdur (bomba sualı deyilsə).
+
+  Birləşmə: ×4 ×2-ni ƏVƏZ EDİR (×8 olmur; hər iki bayraq basılıbsa sual ×4-dür, ikisi də istehlak olunur);
+  bomba ilə birgə: düzgün → ×4, səhv / qismən → bomba sıfırlaması, cavabsız → ×4 sıfırlaması.
+  Sıfırlama dəftəri ``host_settings["_quad_resets"]``-də (cari sualın ``{oyunçu id: silinən bal}``) — reveal
+  paketi ``quad_reset_count`` / şəxsi ``quad_missed`` sahələrini ondan qurur. Miqrasiya yoxdur.
 * ``finale_dance`` — final səhnəsində avatarların rəqs şousu (yalnız təqdimat qatı, bal yoxdur).
 
 ƏDALƏT QAYDASI. Rejim bayraqları sual NƏŞR olunanda digər qaydalarla birgə ``_question_config``-da
@@ -26,33 +41,95 @@ from __future__ import annotations
 from typing import Any
 
 DOUBLE_MULTIPLIER = 2
+QUAD_MULTIPLIER = 4
 
 #: Ayarlar → dondurulan qayda açarları.
-POWER_MODE_SETTING_KEYS = ("bomb_mode", "double_mode")
+POWER_MODE_SETTING_KEYS = ("bomb_mode", "double_mode", "quad_mode")
+
+#: Cari ×4 sualının «cavabsız → sıfırlandı» dəftəri (``host_settings`` gizli açarı).
+QUAD_RESETS_KEY = "_quad_resets"
 
 
-def apply_double_points(config, score: dict[str, Any]) -> dict[str, Any]:
-    """``double_mode`` dondurulmuşsa qazanılan xalı ``DOUBLE_MULTIPLIER`` dəfə artırır (yerində).
+def points_multiplier(config) -> int:
+    """Dondurulmuş qaydanın xal çarpanı: ×4 (``is_quad``) ×2-ni əvəz edir — 4 | 2 | 1."""
+    if getattr(config, "is_quad", False):
+        return QUAD_MULTIPLIER
+    return DOUBLE_MULTIPLIER if getattr(config, "is_double", False) else 1
+
+
+def apply_power_points(config, score: dict[str, Any]) -> dict[str, Any]:
+    """×2 / ×4 dondurulmuşsa qazanılan xalı çarpır (yerində), ``points_multiplier`` yazır.
 
     Yalnız müsbət xal çarpılır — səhv cavab 0 qalır, bomba sıfırlanması sonra tətbiq olunur.
     """
-    if not getattr(config, "is_double", False):
-        score["points_multiplier"] = 1
-        return score
-    awarded = int(score.get("awarded_points") or 0)
-    score["awarded_points"] = awarded * DOUBLE_MULTIPLIER if awarded > 0 else 0
-    score["points_multiplier"] = DOUBLE_MULTIPLIER
+    multiplier = points_multiplier(config)
+    score["points_multiplier"] = multiplier
+    if multiplier > 1:
+        awarded = int(score.get("awarded_points") or 0)
+        score["awarded_points"] = awarded * multiplier if awarded > 0 else 0
     return score
+
+
+#: Köhnə ad (2026-11-10) — eyni funksiya.
+apply_double_points = apply_power_points
 
 
 def modifier_fields(config) -> dict[str, Any]:
     """Reveal / nəticə paketlərinə əlavə olunan rejim sahələri."""
-    is_double = bool(getattr(config, "is_double", False))
     return {
         "is_bomb": bool(getattr(config, "is_bomb", False)),
-        "is_double": is_double,
-        "points_multiplier": DOUBLE_MULTIPLIER if is_double else 1,
+        "is_double": bool(getattr(config, "is_double", False)),
+        "is_quad": bool(getattr(config, "is_quad", False)),
+        "points_multiplier": points_multiplier(config),
     }
+
+
+def reset_missed_players(locked, exam_question, config) -> dict[str, int]:
+    """(Kilid altında, reveal keçidində) ×4 sualında cavabsız qalanların ümumi balını 0-a endirir.
+
+    Sessiya sətri ``FOR UPDATE`` ilə kilidlidir — cavablar (``FOR SHARE``) bu anda yazıla bilməz, keçid
+    bir dəfə baş verir. Dəftəri ``host_settings``-ə yazır (``save``-i çağıran edir) və qaytarır:
+    ``{"<oyunçu id>": silinən bal}``. ×4 deyil / neytral sual → boş dəftər (köhnə dəftər silinir).
+    """
+    from apps.live_exam.models import LiveAnswer, LivePlayer
+
+    resets: dict[str, int] = {}
+    if getattr(config, "is_quad", False) and not config.is_neutral:
+        answered = LiveAnswer.objects.filter(session_id=locked.id, question_id=exam_question.id).values("player_id")
+        missed = (
+            LivePlayer.objects.select_for_update()
+            .filter(session_id=locked.id, active_from_index__lte=int(locked.current_index or 0))
+            .exclude(id__in=answered)
+            .order_by("id")
+        )
+        resets = {str(player_id): max(0, int(score or 0)) for player_id, score in missed.values_list("id", "score")}
+        if resets:
+            LivePlayer.objects.filter(id__in=[int(key) for key in resets]).update(score=0)
+    raw = dict(getattr(locked, "host_settings", None) or {})
+    if resets:
+        raw[QUAD_RESETS_KEY] = {"question_id": int(exam_question.id), "players": resets}
+    else:
+        raw.pop(QUAD_RESETS_KEY, None)
+    locked.host_settings = raw
+    return resets
+
+
+def quad_resets_for(session, question_id) -> dict[int, int]:
+    """Reveal paketi üçün: bu sualda «cavabsız → sıfırlandı» oyunçular ``{id: silinən bal}``."""
+    raw = getattr(session, "host_settings", None) or {}
+    ledger = raw.get(QUAD_RESETS_KEY) if isinstance(raw, dict) else None
+    if not isinstance(ledger, dict) or str(ledger.get("question_id")) != str(question_id):
+        return {}
+    players = ledger.get("players")
+    if not isinstance(players, dict):
+        return {}
+    result: dict[int, int] = {}
+    for key, value in players.items():
+        try:
+            result[int(key)] = max(0, int(value))
+        except (TypeError, ValueError):
+            continue
+    return result
 
 
 def build_question_modifiers_payload(question_id: int, config, *, applied: bool) -> dict[str, Any]:

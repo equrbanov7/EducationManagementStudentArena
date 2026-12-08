@@ -76,6 +76,14 @@ _REVEAL_OPTIONAL_KEYS = (
     # Sahib 2026-09-30: son sual — liderlik/sıra yoxdur, gərginlik fazası (reveal.py).
     "final_question",
     "final_suspense_ms",
+    # 2026-11-10 / 2026-12-08: güc rejimləri — HTTP snapshot-da da (WS paketi ilə eyni).
+    "is_bomb",
+    "is_double",
+    "is_quad",
+    "points_multiplier",
+    "bomb_count",
+    "quad_reset_count",
+    "quad_resets",
 )
 
 

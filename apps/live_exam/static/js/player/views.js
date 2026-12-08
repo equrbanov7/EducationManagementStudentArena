@@ -2,10 +2,10 @@
 // Eyni açar (faza + sual + reveal) təkrar gələndə DOM yenidən qurulmur → ikiqat animasiya/səs yoxdur.
 // Keçid: köhnə view «is-leaving» (220 ms) ilə çıxır, yenisi «is-entering» ilə girir (yalnız
 // transform/opacity). Azaldılmış hərəkət rejimində dəyişmə anidir.
-import { prefersReducedMotion } from './config.js?v=lx20261111f';
-import { UI } from './dom.js?v=lx20261111f';
-import { state } from './state.js?v=lx20261111f';
-import { hydrateCodeText } from '../host_lobby/code_text.js?v=lx20261111f';
+import { prefersReducedMotion } from './config.js?v=lx20261208q';
+import { UI } from './dom.js?v=lx20261208q';
+import { state } from './state.js?v=lx20261208q';
+import { hydrateCodeText } from '../host_lobby/code_text.js?v=lx20261208q';
 
 const LEAVE_MS = 240;
 let current = null;

@@ -1,14 +1,14 @@
 // LX-FE-PLAYER (2026-09-29): hadisələr — hamısı delegasiya ilə (EMSDelegate.on; view-lar
 // dəyişdikcə yeni düymələr avtomatik tutulur, dinləyici yığılmır).
-import { TEXT_ANSWER_MAX_LENGTH } from './config.js?v=lx20261111f';
-import { handleOptionTap, submitAnswer } from './answer.js?v=lx20261111f';
-import { fetchState } from './api.js?v=lx20261111f';
-import { isMuted, onAudioChange, playSound, setMuted, unlockAudio } from './audio.js?v=lx20261111f';
-import { markUserActivation } from './haptics.js?v=lx20261111f';
-import { isSocketOpen, reconnectNow } from './sockets.js?v=lx20261111f';
-import { state } from './state.js?v=lx20261111f';
-import { renderSoundToggle, setNetStatus } from './ui.js?v=lx20261111f';
-import { toInt, tr } from './utils.js?v=lx20261111f';
+import { TEXT_ANSWER_MAX_LENGTH } from './config.js?v=lx20261208q';
+import { handleOptionTap, submitAnswer } from './answer.js?v=lx20261208q';
+import { fetchState } from './api.js?v=lx20261208q';
+import { isMuted, onAudioChange, playSound, setMuted, unlockAudio } from './audio.js?v=lx20261208q';
+import { markUserActivation } from './haptics.js?v=lx20261208q';
+import { isSocketOpen, reconnectNow } from './sockets.js?v=lx20261208q';
+import { state } from './state.js?v=lx20261208q';
+import { renderSoundToggle, setNetStatus } from './ui.js?v=lx20261208q';
+import { toInt, tr } from './utils.js?v=lx20261208q';
 
 function delegate(type, selector, handler) {
     if (window.EMSDelegate && typeof window.EMSDelegate.on === "function") {

@@ -130501,3 +130501,47 @@ msgstr "«%(lang)s» is selected — enter a title in that language (at least 3 
 msgctxt "announcements.manage"
 msgid "Əsas mətn Azərbaycan dilindədir. Əlavə dil seçin və tərcüməni yazın — istifadəçi saytı həmin dildə açanda elan o dildə görünəcək."
 msgstr "The main text is in Azerbaijani. Choose an extra language and add the translation — users who open the site in that language will see the announcement in it."
+
+msgctxt "live_exam.power_modes"
+msgid "×4 və ya sıfır"
+msgstr "×4 or zero"
+
+msgctxt "live_exam.power_modes"
+msgid "Növbəti sualda düz cavab ×4 xal gətirir, cavab verməyənin bu oyundakı balı sıfırlanır. Hər sual üçün yenidən basılır."
+msgstr "On the next question a correct answer earns ×4 points, and anyone who does not answer loses their score in this game. Press again for each question."
+
+msgctxt "live_exam.power_modes"
+msgid "Bir sual üçün aktivləşir: düz cavab ×4 xal gətirir (qismən bal da ×4), səhv cavab adi qayda ilə 0 xaldır, vaxt bitənə qədər cavab verməyən oyunçunun bu oyundakı ümumi balı isə sıfırlanır (gec qoşulanlara toxunulmur). ×2 ilə birlikdə basılsa ×4 keçərlidir; bomba ilə birgə işləyir. Sual nəşr olunanda özü sönür."
+msgstr "Active for one question: a correct answer earns ×4 points (partial credit ×4 too), a wrong answer scores 0 as usual, and a player who does not answer before time runs out loses their whole score in this game (late joiners are not affected). If pressed together with ×2, ×4 applies; it works together with the bomb. It switches off by itself when the question is published."
+
+msgctxt "live_exam.power_modes"
+msgid "Bu sualda: düz cavab ×4, cavabsız qalan — bal sıfırlanır"
+msgstr "This question: correct answer ×4, no answer — score reset to zero"
+
+msgctxt "live_exam.power_modes"
+msgid "düz cavab ×4 xal"
+msgstr "correct answer ×4 points"
+
+msgctxt "live_exam.power_modes"
+msgid "1 oyunçu cavab vermədi — balı sıfırlandı"
+msgstr "1 player did not answer — score reset"
+
+msgctxt "live_exam.power_modes"
+msgid "{count} oyunçu cavab vermədi — balları sıfırlandı"
+msgstr "{count} players did not answer — scores reset"
+
+msgctxt "live_exam.power_modes"
+msgid "Hamı cavab verdi — heç kim sıfırlanmadı"
+msgstr "Everyone answered — nobody was reset"
+
+msgctxt "live_exam.power_modes"
+msgid "×4 xal!"
+msgstr "×4 points!"
+
+msgctxt "live_exam.power_modes"
+msgid "Cavab vermədiniz — balınız sıfırlandı"
+msgstr "You did not answer — your score was reset"
+
+msgctxt "live_exam.power_modes"
+msgid "−{points} xal"
+msgstr "−{points} points"

@@ -3,11 +3,11 @@
 //  * WS açıqdırsa — «gözətçi»: gözlənilən server mesajı gecikibsə (sual bitib, reveal gəlməyib; və ya
 //    növbəti sual vaxtı keçib) snapshot çəkir; gecikmə davam etdikcə interval 4 → 8 → 16 → 30 s artır
 //    (host əl rejimində gözləyəndə 90 telefon serveri döyəcləməsin).
-import { PHASES } from './config.js?v=lx20261111f';
-import { fetchState } from './api.js?v=lx20261111f';
-import { isSocketOpen } from './sockets.js?v=lx20261111f';
-import { state } from './state.js?v=lx20261111f';
-import { getRevealTimings, nowMs, ts } from './utils.js?v=lx20261111f';
+import { PHASES } from './config.js?v=lx20261208q';
+import { fetchState } from './api.js?v=lx20261208q';
+import { isSocketOpen } from './sockets.js?v=lx20261208q';
+import { state } from './state.js?v=lx20261208q';
+import { getRevealTimings, nowMs, ts } from './utils.js?v=lx20261208q';
 
 let tickCount = 0;
 let watchdogDelay = 0;

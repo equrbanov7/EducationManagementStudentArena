@@ -1,0 +1,124 @@
+/* ═══ Telefon — «×4 və ya sıfır» güc rejimi (sahib 2026-12-08) ═══
+ * Qum saatı nişanı + qayda sətri (Hazır ol / giriş / sual), küncdə qum saatı rəsmi, nəticədə «×4 xal!» çipi
+ * və ya «Cavab vermədiniz — balınız sıfırlandı» (server `quad_missed`). Rəng: elektrik firuzəyi + bənövşəyi
+ * (bomba qırmızısı və ×2 qızılından fərqlənsin). _powerups.css-dən SONRA yüklənir (player/assets.py). */
+
+:root {
+    --lxp-quad: #22d3ee;
+    --lxp-quad-2: #a78bfa;
+    --lxp-quad-ink: #04121f;
+}
+
+.lxp-badge--quad {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.75), rgba(167, 139, 250, 0.55));
+    border-color: rgba(34, 211, 238, 0.9);
+    color: #ecfeff;
+    box-shadow: 0 0 16px rgba(34, 211, 238, 0.4);
+}
+
+.lxp-badge--quad svg { width: 16px; height: 16px; }
+
+/* Qayda sətri — kicker-in altında, aydın oxunan zolaq */
+.lxp-quad-rule {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid rgba(34, 211, 238, 0.75);
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(8, 47, 73, 0.94), rgba(76, 29, 149, 0.82));
+    color: #ecfeff;
+    font-weight: 800;
+    line-height: 1.35;
+    text-align: left;
+    box-shadow: 0 10px 28px rgba(8, 47, 73, 0.45);
+    animation: lxpQuadIn 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+
+.lxp-quad-rule svg {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    color: #fde047;
+    animation: lxpQuadFlip 2.4s ease-in-out infinite;
+}
+
+.lxp-round.is-quad .lxp-quad-rule { margin-bottom: 8px; padding: 0.45rem 0.8rem; font-size: 0.92em; }
+
+/* Küncdə qum saatı — ×2 sikkəsinin yerində (solda; ×4 ×2-ni əvəz edir), bomba sağdadır */
+.lxp-round.is-quad, .lxp-intro.is-quad, .lxp-ready.is-quad { padding-top: 14px; }
+
+.lxp-quad {
+    position: absolute;
+    top: -6px;
+    left: 2px;
+    z-index: 3;
+    width: 48px;
+    height: 48px;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 18px rgba(34, 211, 238, 0.5));
+    animation: lxpQuadFloat 3s ease-in-out infinite;
+}
+
+.lxp-quad svg { width: 100%; height: 100%; }
+.lxp-quad .hx-quad__sand { transform-box: fill-box; transform-origin: 50% 100%; animation: lxpQuadSand 3s linear infinite; }
+
+.lxp-round.is-quad .lxp-tile { box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.35), 0 10px 26px rgba(76, 29, 149, 0.25); }
+
+/* Nəticə: ×4 çipi */
+.lxp-pill--quad {
+    background: linear-gradient(135deg, #0e7490, #a78bfa);
+    border-color: rgba(34, 211, 238, 0.95);
+    color: #fff;
+}
+
+.lxp-pill--quad svg { color: #fde047; }
+
+/* Cavabsız → sıfırlandı */
+.lxp-result.is-quad-reset .lxp-result__badge {
+    background: linear-gradient(135deg, #312e81, #0e7490);
+    color: #fde047;
+    animation: lxpQuadFlip 1.2s ease-in-out 1 both;
+}
+
+.lxp-result__points.is-quad-reset {
+    color: #fda4af;
+    font-weight: 900;
+    text-shadow: 0 0 16px rgba(244, 63, 94, 0.45);
+}
+
+@keyframes lxpQuadIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); }
+}
+
+@keyframes lxpQuadFlip {
+    0%, 70% { transform: rotate(0deg); }
+    85%, 100% { transform: rotate(180deg); }
+}
+
+@keyframes lxpQuadFloat {
+    0%, 100% { transform: translateY(0) rotate(-6deg); }
+    50% { transform: translateY(-4px) rotate(6deg); }
+}
+
+@keyframes lxpQuadSand {
+    from { transform: scaleY(1); }
+    to { transform: scaleY(0.15); }
+}
+
+/* «Rəsmi» üslub: rəsm yoxdur, qayda sətri və nişan qalır (qayda görünməlidir) */
+body[data-lx-style="formal"] .lxp-quad { display: none !important; }
+body[data-lx-style="formal"] .lxp-quad-rule,
+body[data-lx-style="formal"] .lxp-quad-rule svg { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .lxp-quad,
+    .lxp-quad .hx-quad__sand,
+    .lxp-quad-rule,
+    .lxp-quad-rule svg,
+    .lxp-result.is-quad-reset .lxp-result__badge { animation: none; }
+}

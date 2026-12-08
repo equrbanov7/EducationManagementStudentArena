@@ -1,0 +1,219 @@
+/* ═══ Aparıcı ekranı — «×4 və ya sıfır» güc rejimi (sahib 2026-12-08) ═══
+ * Dok-un 3-cü ikonu (qum saatı + «×4»), sol panel / çekməcə keçidi, sual səhnəsində qum saatı + qayda banneri,
+ * reveal-də «qum bitdi» effekti və statistika. Rəng: elektrik firuzəyi + bənövşəyi (bomba qırmızısı / ×2
+ * qızılından fərqli). _powerups.css + _powerups_fx.css-dən SONRA yüklənir. Yalnız transform/opacity
+ * animasiyaları; reduced-motion → statik; «Rəsmi» üslubda rəsm gizlənir, banner/nişan (qayda) qalır. */
+
+:root {
+    --hx-quad: #22d3ee;
+    --hx-quad-2: #a78bfa;
+    --hx-quad-ink: #04121f;
+}
+
+/* ── Dok ikonu ── */
+.hx-power--quad .hx-power__art { animation-delay: -1.2s; }
+
+.hx-power__glass {
+    display: grid;
+    place-items: center;
+    width: 86%;
+    height: 86%;
+    will-change: transform;
+}
+
+.hx-power__glass .hx-quad__art { width: 100%; height: 100%; overflow: visible; }
+
+.hx-power--quad.is-on .hx-power__art {
+    border-color: rgba(34, 211, 238, 0.95);
+    background: radial-gradient(circle at 50% 60%, rgba(34, 211, 238, 0.35), rgba(76, 29, 149, 0.6) 70%);
+    box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.4), 0 0 48px rgba(167, 139, 250, 0.55), 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+.hx-power--quad.is-on .hx-power__halo { background: radial-gradient(circle, rgba(34, 211, 238, 0.45), transparent 70%); transform: scale(1.5); }
+.hx-power--quad.is-on .hx-power__glass { animation: hxQuadFlip 2.6s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+.hx-power--quad.is-on .hx-quad__sand { animation: hxQuadSand 2.6s linear infinite; }
+.hx-power--quad.is-on .hx-power__state { background: linear-gradient(135deg, #0e7490, #a78bfa); color: #fff; }
+.hx-power--quad.is-kick .hx-power__glass { animation: hxQuadKick 0.8s cubic-bezier(0.3, 0.9, 0.3, 1) both, hxQuadFlip 2.6s cubic-bezier(0.6, 0, 0.3, 1) 0.8s infinite; }
+.hx-power--quad.is-kick-off .hx-power__art { animation: hxKickOff 0.5s ease-out both; }
+.hx-power--quad.is-kick .hx-power__ring { border-color: rgba(34, 211, 238, 0.95); }
+.hx-power--quad .hx-power__spark { background: #cffafe; box-shadow: 0 0 10px 3px rgba(34, 211, 238, 0.9); }
+
+.hx-quad__sand { transform-box: fill-box; transform-origin: 50% 100%; }
+.hx-quad__stream { opacity: 0.85; }
+
+/* ── Sol panel + çekməcə ── */
+.control-power__item--quad.is-on { border-color: rgba(34, 211, 238, 0.6); background: rgba(34, 211, 238, 0.12); }
+.control-power__item--quad.is-on .control-power__art { background: linear-gradient(135deg, #0e7490, #a78bfa); color: #fff; animation: hxQuadFlip 2.6s ease-in-out infinite; }
+.host-settings-item--quad .host-settings-item__icon { background: linear-gradient(135deg, #0e7490, #a78bfa); }
+
+/* ── Nişan (sual başlığı) ── */
+.hx-badge--quad {
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.7), rgba(167, 139, 250, 0.5));
+    border-color: rgba(34, 211, 238, 0.85);
+    color: #ecfeff;
+    box-shadow: 0 0 22px rgba(34, 211, 238, 0.35);
+}
+
+.hx-badge--quad .hx-icon { width: 22px; height: 22px; color: #fde047; }
+
+/* ── Səhnə: qum saatı — ×2 sikkəsinin yerində (solda); ×4 ×2-ni əvəz etdiyi üçün ikisi birlikdə olmur,
+ * bomba sağdadır ── */
+.hx-quad {
+    position: absolute;
+    top: clamp(96px, 10.5cqw, 190px);
+    left: clamp(24px, 4cqw, 80px);
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: clamp(84px, 8cqw, 150px);
+    height: clamp(84px, 8cqw, 150px);
+    pointer-events: none;
+    filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.55));
+}
+
+.hx-quad .hx-quad__art { width: 100%; height: 100%; animation: hxQuadFlip 3.2s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+.hx-quad .hx-quad__sand { animation: hxQuadSand 3.2s linear infinite; }
+
+.hx-quad__ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid rgba(34, 211, 238, 0.7);
+    animation: hxRingOut 2.2s ease-out infinite;
+}
+
+.presentation-stage.is-quad .hx-tile { box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.28), 0 18px 44px rgba(76, 29, 149, 0.22); }
+
+/* ── Qayda banneri (axında) ── */
+.hx-quad-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 1cqw, 18px);
+    margin: 0 auto;
+    padding: clamp(8px, 0.8cqw, 14px) clamp(16px, 1.8cqw, 32px);
+    border: 2px solid rgba(34, 211, 238, 0.85);
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(8, 47, 73, 0.92), rgba(76, 29, 149, 0.85));
+    box-shadow: 0 0 32px rgba(34, 211, 238, 0.35), 0 14px 34px rgba(0, 0, 0, 0.35);
+    color: #ecfeff;
+    font: 800 clamp(16px, 1.45cqw, 30px)/1.2 var(--hx-font);
+    text-align: center;
+    animation: hxQuadBannerIn 0.55s var(--hx-ease-back, ease) both;
+}
+
+.hx-quad-banner .hx-icon { flex: 0 0 auto; width: 1.3em; height: 1.3em; color: #fde047; }
+.hx-quad-banner strong { color: #fde047; font-size: 1.25em; letter-spacing: 0.02em; }
+
+/* Cavab fazası 3 sətirli grid-dir — banner üçün əlavə sətir (başlıq ilə sual sırası arasında) */
+.hx-question--answers.is-quad { grid-template-rows: auto auto minmax(0, var(--qrow-share)) minmax(0, var(--tiles-share)); }
+.hx-question--answers.is-quad.is-text { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.hx-question--answers .hx-quad-banner { font-size: clamp(14px, 1.15cqw, 24px); padding-block: clamp(6px, 0.6cqw, 10px); }
+
+/* ── Reveal statistikası ── */
+.hx-stat--quad { color: #cffafe; }
+.hx-stat--quad .hx-icon { color: var(--hx-quad); }
+.hx-stat--quad strong { color: #fde047; }
+.hx-stat--quad-reset { color: #fecdd3; }
+.hx-stat--quad-reset .hx-icon { color: #fb7185; }
+.hx-stat--quad-reset em { font-style: normal; font-weight: 800; color: #fff; opacity: 0.85; }
+.hx-stat--quad-ok .hx-icon { color: #34d399; }
+
+/* ── Reveal: «qum bitdi» effekti (cavabsız qalanlar sıfırlandı) ── */
+.hx-quad-burst {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 18px;
+    pointer-events: none;
+}
+
+.hx-quad-burst__flash {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.45), rgba(76, 29, 149, 0.25) 45%, transparent 75%);
+    animation: hxQuadFlash 1.6s ease-out both;
+}
+
+.hx-quad-burst__art {
+    position: relative;
+    width: clamp(140px, 16cqw, 260px);
+    height: clamp(140px, 16cqw, 260px);
+    animation: hxQuadDrop 1.8s cubic-bezier(0.3, 1.2, 0.4, 1) both;
+}
+
+.hx-quad-burst__art svg { width: 100%; height: 100%; }
+
+.hx-quad-burst__label {
+    position: relative;
+    padding: 10px 26px;
+    border-radius: 999px;
+    background: rgba(4, 18, 31, 0.88);
+    border: 2px solid rgba(251, 113, 133, 0.8);
+    color: #fff;
+    font: 900 clamp(20px, 2cqw, 40px)/1.2 var(--hx-font);
+    text-align: center;
+    animation: hxQuadBannerIn 0.5s ease-out 0.35s both, hxQuadFade 0.6s ease-in 2s forwards;
+}
+
+@keyframes hxQuadFlip {
+    0%, 72% { transform: rotate(0deg); }
+    88%, 100% { transform: rotate(180deg); }
+}
+
+@keyframes hxQuadSand {
+    from { transform: scaleY(1); }
+    to { transform: scaleY(0.12); }
+}
+
+@keyframes hxQuadKick {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(200deg) scale(1.28); }
+    100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes hxQuadBannerIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.94); }
+}
+
+@keyframes hxQuadFlash {
+    0% { opacity: 0; }
+    20% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes hxQuadDrop {
+    0% { opacity: 0; transform: translateY(-40px) rotate(0deg) scale(0.6); }
+    35% { opacity: 1; transform: translateY(0) rotate(180deg) scale(1.1); }
+    80% { opacity: 1; transform: rotate(180deg) scale(1); }
+    100% { opacity: 0; transform: rotate(180deg) scale(0.9); }
+}
+
+@keyframes hxQuadFade {
+    to { opacity: 0; transform: translateY(-10px); }
+}
+
+/* kiçik ekran (idarə konsolu önizləməsi) */
+@container hxstage (max-width: 700px) {
+    .hx-quad { display: none; }
+}
+
+/* «Rəsmi» üslub: səhnə rəsmləri yoxdur, banner və nişan qalır (qayda görünməlidir) */
+body[data-lx-style="formal"] .hx-quad,
+body[data-lx-style="formal"] .hx-quad-burst__flash,
+body[data-lx-style="formal"] .hx-quad-burst__art { display: none !important; }
+body[data-lx-style="formal"] .hx-power .hx-power__glass,
+body[data-lx-style="formal"] .hx-power .hx-quad__sand,
+body[data-lx-style="formal"] .control-power__item--quad.is-on .control-power__art { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .hx-power .hx-power__glass,
+    .hx-quad__sand,
+    .hx-quad .hx-quad__art,
+    .hx-quad__ring,
+    .hx-quad-banner,
+    .control-power__item--quad.is-on .control-power__art { animation: none; }
+}

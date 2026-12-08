@@ -9,11 +9,11 @@
  * Bir neçə yer (`[data-time-setting]`) eyni vəziyyəti göstərir; hadisələr document-də delegasiya
  * ilə bir dəfə bağlanır (səhnə yenidən çəkiləndə dinləyici yığılmır).
  */
-import { state } from './state.js?v=lx20261111f';
-import { postJson } from './api.js?v=lx20261111f';
-import { icon } from './icons.js?v=lx20261111f';
-import { showToast } from './toast.js?v=lx20261111f';
-import { controlsEnabled, esc, fmt, tr } from './utils.js?v=lx20261111f';
+import { state } from './state.js?v=lx20261208q';
+import { postJson } from './api.js?v=lx20261208q';
+import { icon } from './icons.js?v=lx20261208q';
+import { showToast } from './toast.js?v=lx20261208q';
+import { controlsEnabled, esc, fmt, tr } from './utils.js?v=lx20261208q';
 
 const DEFAULTS = { default: 30, presets: [10, 20, 30, 60, 90, 120], min: 5, max: 300 };
 let bound = false;

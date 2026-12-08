@@ -39,6 +39,8 @@ class QuestionConfig:
     is_bomb: bool = False
     # 2026-11-10: «×2 Xal» rejimi nəşrdə dondurulur (power_modes.py).
     is_double: bool = False
+    # 2026-12-08: «×4 və ya sıfır» — düzgün ×4, cavabsız → bal sıfırlanır (power_modes.py). ×2-ni əvəz edir.
+    is_quad: bool = False
 
     @property
     def is_text(self) -> bool:
@@ -54,6 +56,7 @@ class QuestionConfig:
             "answer_input": self.answer_input,
             "is_bomb": self.is_bomb,
             "is_double": self.is_double,
+            "is_quad": self.is_quad,
         }
         if self.is_text:
             fields["text_max_length"] = TEXT_MAX_LENGTH
@@ -93,7 +96,9 @@ def _live_rules(session, exam_question) -> dict[str, Any]:
         "typo_tolerance": bool(settings.get("typed_typo_tolerance", True)),
         "multi_scoring": settings.get("multi_scoring") or MULTI_SCORING_PARTIAL,
         "is_bomb": is_bomb,
-        "is_double": bool(settings.get("double_mode")),
+        # 2026-12-08: ×4 ×2-ni əvəz edir (×8 yoxdur) — hər ikisi basılıbsa sual yalnız ×4-dür.
+        "is_double": bool(settings.get("double_mode")) and not bool(settings.get("quad_mode")),
+        "is_quad": bool(settings.get("quad_mode")),
     }
 
 
@@ -126,7 +131,8 @@ def resolve_question_config(session, exam_question) -> QuestionConfig:
         typo_tolerance=bool(rules.get("typo_tolerance", True)),
         multi_scoring=multi_scoring,
         is_bomb=rules.get("is_bomb") is True,
-        is_double=rules.get("is_double") is True,
+        is_double=rules.get("is_double") is True and rules.get("is_quad") is not True,
+        is_quad=rules.get("is_quad") is True,
     )
 
 
@@ -141,16 +147,16 @@ def freeze_question_config(session, exam_question) -> None:
     session.host_settings = raw
 
 
-def live_modifier_flags(session, exam_question) -> tuple[bool, bool]:
-    """CANLI ayarlardan ``(is_bomb, is_double)`` — dondurulmuş snapshot nəzərə alınmır (2026-11-10)."""
+def live_modifier_flags(session, exam_question) -> tuple[bool, bool, bool]:
+    """CANLI ayarlardan ``(is_bomb, is_double, is_quad)`` — dondurulmuş snapshot nəzərə alınmır (2026-11-10)."""
     rules = _live_rules(session, exam_question)
-    return bool(rules.get("is_bomb")), bool(rules.get("is_double"))
+    return bool(rules.get("is_bomb")), bool(rules.get("is_double")), bool(rules.get("is_quad"))
 
 
 def refreeze_question_modifiers(session, exam_question) -> None:
     """Cari sualın dondurulmuş qaydasını CANLI ayarlarla yenidən qurur, VAXTI isə saxlayır.
 
-    2026-11-10 (güc rejimləri): aparıcı bomba / ×2 rejimini sual gedərkən dəyişəndə — hələ cavab
+    2026-11-10 (güc rejimləri): aparıcı bomba / ×2 / ×4 rejimini sual gedərkən dəyişəndə — hələ cavab
     yoxdursa — qayda yenilənir. Sualın dondurulmuş ``time_limit``-i dəyişmir (vaxt ayarı həmişə
     növbəti sualdan keçərlidir). Çağıran kilid altındadır və ``save`` edir.
     """

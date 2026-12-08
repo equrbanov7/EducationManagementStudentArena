@@ -25,6 +25,7 @@ from apps.live_exam.domain.session import (
     safe_int,
 )
 from apps.live_exam.models import LiveAnswer, LivePlayer, LiveSession
+from apps.live_exam.power_modes import points_multiplier
 from apps.live_exam.session_settings import get_session_settings
 
 #: Liderlik cədvəlinin YEGANƏ sıralama qaydası (bərabər balda qoşulma sırası):
@@ -205,8 +206,9 @@ def question_mode_fields(config, choice_ids: list[int] | None = None, text: str 
     """Cavab növünə görə əlavə şəxsi sahələr (yazılı: ``your_text``; multi: seçim sayları)."""
     if config is None:
         return {}
-    # 2026-11-10: «×2 Xal» rejimi — oyunçu nəticəsində çarpan (telefon «×2» nişanı göstərir).
-    fields: dict[str, Any] = {"points_multiplier": 2} if getattr(config, "is_double", False) else {}
+    # 2026-11-10 / 2026-12-08: ×2 / ×4 rejimi — oyunçu nəticəsində çarpan (telefon «×2» / «×4» çipi göstərir).
+    multiplier = points_multiplier(config)
+    fields: dict[str, Any] = {"points_multiplier": multiplier} if multiplier > 1 else {}
     if config.is_text:
         return {**fields, "your_text": text or ""}
     if config.is_multi:

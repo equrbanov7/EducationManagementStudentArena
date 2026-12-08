@@ -130703,3 +130703,47 @@ msgstr "Выбран язык «%(lang)s» — введите заголовок
 msgctxt "announcements.manage"
 msgid "Əsas mətn Azərbaycan dilindədir. Əlavə dil seçin və tərcüməni yazın — istifadəçi saytı həmin dildə açanda elan o dildə görünəcək."
 msgstr "Основной текст — на азербайджанском. Выберите дополнительный язык и добавьте перевод — пользователи, открывшие сайт на этом языке, увидят объявление на нём."
+
+msgctxt "live_exam.power_modes"
+msgid "×4 və ya sıfır"
+msgstr "×4 или ноль"
+
+msgctxt "live_exam.power_modes"
+msgid "Növbəti sualda düz cavab ×4 xal gətirir, cavab verməyənin bu oyundakı balı sıfırlanır. Hər sual üçün yenidən basılır."
+msgstr "В следующем вопросе верный ответ даёт ×4 очков, а у тех, кто не ответил, очки в этой игре обнуляются. Нажимайте заново для каждого вопроса."
+
+msgctxt "live_exam.power_modes"
+msgid "Bir sual üçün aktivləşir: düz cavab ×4 xal gətirir (qismən bal da ×4), səhv cavab adi qayda ilə 0 xaldır, vaxt bitənə qədər cavab verməyən oyunçunun bu oyundakı ümumi balı isə sıfırlanır (gec qoşulanlara toxunulmur). ×2 ilə birlikdə basılsa ×4 keçərlidir; bomba ilə birgə işləyir. Sual nəşr olunanda özü sönür."
+msgstr "Действует на один вопрос: верный ответ даёт ×4 очков (частичный балл тоже ×4), неверный ответ — 0 как обычно, а у игрока, не ответившего до конца времени, обнуляются все очки в этой игре (опоздавших это не касается). Если нажато вместе с ×2, действует ×4; работает вместе с бомбой. Отключается сам при публикации вопроса."
+
+msgctxt "live_exam.power_modes"
+msgid "Bu sualda: düz cavab ×4, cavabsız qalan — bal sıfırlanır"
+msgstr "В этом вопросе: верный ответ ×4, без ответа — очки обнуляются"
+
+msgctxt "live_exam.power_modes"
+msgid "düz cavab ×4 xal"
+msgstr "верный ответ ×4 очков"
+
+msgctxt "live_exam.power_modes"
+msgid "1 oyunçu cavab vermədi — balı sıfırlandı"
+msgstr "1 игрок не ответил — очки обнулены"
+
+msgctxt "live_exam.power_modes"
+msgid "{count} oyunçu cavab vermədi — balları sıfırlandı"
+msgstr "Игроков без ответа: {count} — очки обнулены"
+
+msgctxt "live_exam.power_modes"
+msgid "Hamı cavab verdi — heç kim sıfırlanmadı"
+msgstr "Ответили все — никто не обнулён"
+
+msgctxt "live_exam.power_modes"
+msgid "×4 xal!"
+msgstr "×4 очков!"
+
+msgctxt "live_exam.power_modes"
+msgid "Cavab vermədiniz — balınız sıfırlandı"
+msgstr "Вы не ответили — ваши очки обнулены"
+
+msgctxt "live_exam.power_modes"
+msgid "−{points} xal"
+msgstr "−{points} очков"
