@@ -31,7 +31,7 @@ Davranış (addım, autosave, dialoq): accounts/js/profile/syllabus_editor.js
        data-save-url="{{ se.urls.save }}"
        data-action-url="{{ se.urls.action }}"
        data-version="{{ se.version_id }}" data-status="{{ se.header.status_key }}"
-       data-syllabus="{{ se.syllabus_id }}"
+       data-syllabus="{{ se.syllabus_id }}" data-user="{{ request.user.pk }}"
        data-readonly="{% if se.readonly %}1{% else %}0{% endif %}"
        data-active="{{ se.active_id }}">
 

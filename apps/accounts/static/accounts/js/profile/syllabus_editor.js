@@ -1,15 +1,11 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Sillabus redaktoru — AUTOSAVE MÜHƏRRİKİ və naviqasiya (dizayn təhvili §3.2)
    ───────────────────────────────────────────────────────────────────────────
-   AJAX-safe naxış (docs/frontend/AJAX_SAFE_JS_PATTERN.md): kliklər/dəyişikliklər
-   `EMSDelegate` ilə `document`-ə deleqasiya olunur, per-swap init isə yalnız
-   null-safe və idempotent işlər görür. Bölmə panel içində swap olunduqda
-   listener-lər itmir.
+   AJAX-safe (docs/frontend/AJAX_SAFE_JS_PATTERN.md): `EMSDelegate` deleqasiyası + null-safe,
+   idempotent per-swap init. İnternet kəsiləndə: `syllabus_editor_offline.js` (cihazda nüsxə).
 
-   ⚠️ BİZNES QƏRARI BURADA VERİLMİR. Tamamlanma faizi, bölmə statusu və
-   «göndərilə bilər?» cavabı YALNIZ serverin autosave cavabından gəlir
-   (`apps.syllabus.completion`). Bu fayl heç vaxt öz qaydasını hesablamır —
-   əks halda iki həqiqət mənbəyi yaranardı və kilid qaydaları yan keçilə bilərdi.
+   ⚠️ BİZNES QƏRARI BURADA VERİLMİR: tamamlanma faizi, bölmə statusu və «göndərilə bilər?»
+   YALNIZ serverin autosave cavabından gəlir (`apps.syllabus.completion`) — iki həqiqət mənbəyi olmasın.
 
    saveState — dizayn §3.2-dəki ALTI vəziyyət:
      saving · saved · failed · offline · conflict · stale
@@ -133,7 +129,8 @@
             return;
         }
         var sectionId = pending[0];
-        var data = api.collect(el, sectionId);
+        var store = window.EMSSyllabusDraft; // bərpa olunan bölmə DOM-dan yox, cihazdakı nüsxədən gedir
+        var data = (store && store.peek(sectionId)) || api.collect(el, sectionId);
         if (!data) {
             delete dirty[sectionId];
             flush(el);
@@ -147,14 +144,17 @@
         window.EMSCore.fetchJSON(el.getAttribute("data-save-url"), { method: "POST", data: payload })
             .then(function (response) {
                 inFlight = false;
-                delete dirty[sectionId];
                 var box = el.querySelector("[data-syl-panel='" + sectionId + "']");
                 if (box && response && typeof response.revision !== "undefined") {
                     box.setAttribute("data-revision", String(response.revision));
                 }
+                var next = store ? store.confirm(el, sectionId, data, revisionOf(el, sectionId)) : "";
+                if (next !== "again") {
+                    delete dirty[sectionId];
+                }
                 applyCompletion(el, response && response.completion);
                 setSaveState(el, "saved", savedStamp());
-                if (STRUCTURAL[sectionId]) {
+                if (STRUCTURAL[sectionId] || (next === "reload" && !Object.keys(dirty).length)) {
                     reloadSection(el, activeStep(el));
                     return;
                 }
@@ -169,8 +169,8 @@
                     setSaveState(el, "conflict");
                 } else if (status === 403 || status === 404) {
                     setSaveState(el, "stale");
-                } else if (window.navigator && window.navigator.onLine === false) {
-                    setSaveState(el, "offline");
+                } else if (!status || status >= 502 || (window.navigator && window.navigator.onLine === false)) {
+                    setSaveState(el, "offline"); // şəbəkə xətası / şlüz — «uğursuz» yox (2026-12-09)
                 } else {
                     setSaveState(el, "failed");
                 }
@@ -187,6 +187,9 @@
             return;
         }
         dirty[sectionId] = true;
+        if (window.EMSSyllabusDraft) {
+            window.EMSSyllabusDraft.remember(el, sectionId, fields().collect(el, sectionId), revisionOf(el, sectionId));
+        }
         window.clearTimeout(saveTimer);
         if (immediate) {
             flush(el);
@@ -561,21 +564,19 @@
                 closeModal(el);
             }
         });
-
-        /* Bağlantı qayıdanda növbədə qalan bölmələr avtomatik göndərilir. */
-        window.addEventListener("online", function () {
-            var el = root();
-            if (el && Object.keys(dirty).length) {
-                flush(el);
-            }
-        });
-        window.addEventListener("offline", function () {
-            var el = root();
-            if (el) {
-                setSaveState(el, "offline");
-            }
-        });
     }
+
+    /* Oflayn modul (`syllabus_editor_offline.js`) üçün: online/offline, təkrar cəhd, bərpa, beforeunload. */
+    function markDirty(ids) {
+        ids.forEach(function (id) { dirty[id] = true; });
+        flush(root());
+    }
+    window.EMSSyllabusEditor = {
+        flush: function () { flush(root()); },
+        pending: function () { return inFlight || Object.keys(dirty).length > 0; },
+        restore: markDirty,
+        toast: function (message) { toast(root(), message); }
+    };
 
     /* ── Per-swap init (null-safe, idempotent) ────────────────────────── */
     window.EMSReady(function () {

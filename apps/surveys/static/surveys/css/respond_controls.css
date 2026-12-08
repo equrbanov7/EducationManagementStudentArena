@@ -389,3 +389,25 @@
         font-size: var(--ems-fs-md, 14px);
     }
 }
+
+/* ── İnternet yoxdur (sahib 2026-12-09) — göndəriş saxlanılıb, cavablar səhifədə qalır ── */
+.svf-submit__offline {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--ems-warning-500, #f59e0b);
+    border-radius: var(--ems-r-md, 8px);
+    background: var(--ems-warning-100, #fef3c7);
+    color: var(--ems-warning-800, #92400e);
+    font-size: var(--ems-fs-sm, 12px);
+}
+
+.svf-submit__offline[hidden] {
+    display: none;
+}
+
+.svf-progress__status.is-offline {
+    color: var(--ems-warning-700, #b45309);
+}
