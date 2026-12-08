@@ -26,7 +26,7 @@ from django.utils.translation import pgettext_lazy
 
 from core.search_text import tolerant_q
 
-from . import retake_access, retake_closure, retake_fees, retake_queries, retake_refund, retake_rules
+from . import retake_access, retake_closure, retake_fees, retake_queries, retake_refund, retake_results, retake_rules
 from .models import RetakeApplication, RetakeKind, RetakeRefundState, RetakeStatus
 from .retake_services import duplicate_receipt_map
 
@@ -201,6 +201,8 @@ def _rows(page, keys, *, payment_view=False) -> list:
             and application.kind == RetakeKind.RETAKE_25
             and application.status in retake_rules.RESULT_RECORDABLE
         )
+        # 2026-12-08 (sahib): tamamlanmış 25 %-in nəticə apellyasiyası — əsas apellyasiyanı yazan rollar.
+        row["can_appeal_result"] = keys.get("appeal", False) and retake_results.appeal_recordable(application)
         is_25 = application.kind == RetakeKind.RETAKE_25
         # 2026-10-19 (sahib): ödənişdən sonra bağlanış — yalnız qərarla (``retake_closure``).
         row["can_close"] = keys["manage"] and is_25 and application.status in retake_closure.AFTER_PAYMENT
@@ -217,6 +219,7 @@ def build(request, organization) -> dict:
     keys = retake_access.desk_keys(user, organization)
     keys["fees"] = retake_fees.can_manage(user, organization)
     keys["refund_decide"] = retake_refund.can_decide(user, organization)
+    keys["appeal"] = retake_results.can_appeal(user, organization)
     if not (keys["trail"] or keys["record"] or keys["verify"] or keys["fees"]):
         return {"has_access": False}
     params = _params(request)

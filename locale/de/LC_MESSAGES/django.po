@@ -132236,3 +132236,330 @@ msgstr "−{points} Punkte"
 msgctxt "surveys.inbox"
 msgid "davam edir — canlı nəticə"
 msgstr "läuft — Live-Ergebnis"
+
+msgctxt "registrar.final_sheet"
+msgid "Tələbələrin biliyinin çoxballı sistemlə qiymətləndirilməsi cədvəli"
+msgstr "Bewertungsbogen der Studierenden (Mehrpunktesystem)"
+
+msgctxt "registrar.final_sheet"
+msgid "Müəllim"
+msgstr "Lehrkraft"
+
+msgctxt "registrar.final_sheet"
+msgid "Fənn"
+msgstr "Fach"
+
+msgctxt "registrar.final_sheet"
+msgid "Qrup"
+msgstr "Gruppe"
+
+msgctxt "registrar.final_sheet"
+msgid "Semestr"
+msgstr "Semester"
+
+msgctxt "registrar.final_sheet"
+msgid "İmza"
+msgstr "Unterschrift"
+
+msgctxt "registrar.final_sheet"
+msgid "Tələbənin soyadı, adı, ata adı"
+msgstr "Nachname, Vorname, Vatersname"
+
+msgctxt "registrar.final_sheet"
+msgid "Davamiyyət"
+msgstr "Anwesenheit"
+
+msgctxt "registrar.final_sheet"
+msgid "Midterm"
+msgstr "Zwischenprüfung"
+
+msgctxt "registrar.final_sheet"
+msgid "Giriş balı"
+msgstr "Zulassungspunkte"
+
+msgctxt "registrar.final_sheet"
+msgid "İmtahan"
+msgstr "Prüfung"
+
+msgctxt "registrar.final_sheet"
+msgid "İmtahan apellyasiyası"
+msgstr "Prüfungseinspruch"
+
+msgctxt "registrar.final_sheet"
+msgid "Güzəşt"
+msgstr "Kulanz"
+
+msgctxt "registrar.final_sheet"
+msgid "giriş / imtahan"
+msgstr "Zulassung / Prüfung"
+
+msgctxt "registrar.final_sheet"
+msgid "Yekun bal"
+msgstr "Endpunktzahl"
+
+msgctxt "registrar.final_sheet"
+msgid "Təkrar imtahan (25%)"
+msgstr "Wiederholungsprüfung (25%)"
+
+msgctxt "registrar.final_sheet"
+msgid "Təkrar imtahan apellyasiyası"
+msgstr "Einspruch zur Wiederholungsprüfung"
+
+msgctxt "registrar.final_sheet"
+msgid "Təkrar imtahandan sonra yekun"
+msgstr "Endergebnis nach Wiederholung"
+
+msgctxt "registrar.final_sheet"
+msgid "Qiymət"
+msgstr "Note"
+
+msgctxt "registrar.final_sheet"
+msgid "Qeyd"
+msgstr "Anmerkung"
+
+msgctxt "registrar.final_sheet"
+msgid "Laboratoriya işi var"
+msgstr "Laborarbeit: ja"
+
+msgctxt "registrar.final_sheet"
+msgid "Laboratoriya işi yoxdur"
+msgstr "Laborarbeit: keine"
+
+#, python-format
+msgctxt "registrar.final_sheet"
+msgid "Seçilmiş dərs saatı: %(hours)s"
+msgstr "Gewählte Unterrichtsstunden: %(hours)s"
+
+#, python-format
+msgctxt "registrar.final_sheet"
+msgid "Bal vərəqinin kodu: %(code)s"
+msgstr "Code des Bewertungsbogens: %(code)s"
+
+#, python-format
+msgctxt "registrar.final_sheet"
+msgid "Çap edən şəxs: %(name)s"
+msgstr "Gedruckt von: %(name)s"
+
+msgctxt "registrar.exam_score_entry_kind"
+msgid "Concession"
+msgstr "Kulanzpunkte"
+
+msgctxt "registrar.exam_score_entry"
+msgid "RİM rəhbəri"
+msgstr "Leitung RIM"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İmtahan Mərkəzinin əməkdaşı"
+msgstr "Mitarbeiter des Prüfungszentrums"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İmtahan Mərkəzinin rəhbəri"
+msgstr "Leitung des Prüfungszentrums"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarı verən şəxs siyahıdan seçilməlidir."
+msgstr "Die entscheidende Person muss aus der Liste gewählt werden."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Ən çox %(n)s bal güzəşt verilə bilər."
+msgstr "Es können höchstens %(n)s Kulanzpunkte vergeben werden."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt 1 və ya daha böyük tam ədəd olmalıdır."
+msgstr "Die Kulanzpunkte müssen eine ganze Zahl ab 1 sein."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşti yalnız İmtahan Mərkəzinin rəhbəri / əməkdaşı və RİM rəhbəri verə bilər."
+msgstr "Kulanzpunkte dürfen nur Leitung / Mitarbeiter des Prüfungszentrums und die Leitung RIM vergeben."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt qərarının sənədi yüklənməlidir."
+msgstr "Das Dokument zur Kulanzentscheidung muss hochgeladen werden."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbəyə artıq güzəşt verilib — dəyişmək üçün əvvəl onu ləğv edin."
+msgstr "Dieser Student hat bereits Kulanzpunkte — zum Ändern zuerst widerrufen."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yalnız yazılmış bala verilir — əvvəlcə balı daxil edin."
+msgstr "Kulanzpunkte gibt es nur zu einer erfassten Punktzahl — zuerst die Punktzahl eintragen."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəştin ləğvi üçün qeyd (səbəb) yazılmalıdır."
+msgstr "Für den Widerruf der Kulanzpunkte ist eine Notiz (Grund) erforderlich."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbənin qüvvədə olan güzəşti yoxdur."
+msgstr "Dieser Student hat keine gültigen Kulanzpunkte."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt verilib — əvvəl güzəşti ləğv edin."
+msgstr "Kulanzpunkte wurden vergeben — zuerst widerrufen."
+
+msgctxt "registrar.exam_score_entry"
+msgid "qərar"
+msgstr "Entscheidung"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Tələbə bu açılışda tapılmadı."
+msgstr "Der Student wurde in diesem Kurs nicht gefunden."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt verildi"
+msgstr "Kulanzpunkte vergeben"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt ləğv edildi"
+msgstr "Kulanzpunkte widerrufen"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt"
+msgstr "Kulanzpunkte"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt ver"
+msgstr "Kulanzpunkte vergeben"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşti ləğv et"
+msgstr "Kulanzpunkte widerrufen"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt mövcud bala əlavə olunur; yekun bal 100-ü keçə bilməz. Qərarın sənədi məcburidir."
+msgstr "Die Kulanzpunkte werden zur vorhandenen Punktzahl addiert; das Endergebnis darf 100 nicht übersteigen. Das Entscheidungsdokument ist Pflicht."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşti təsdiq et"
+msgstr "Kulanzpunkte bestätigen"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt geri alınır — bal güzəştdən əvvəlki vəziyyətə qayıdır. Səbəbi qeyd edin."
+msgstr "Die Kulanzpunkte werden zurückgenommen — die Punktzahl kehrt auf den Stand davor zurück. Grund angeben."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Midterm"
+msgstr "Zwischenprüfung"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İmtahan"
+msgstr "Prüfung"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Ləğvin səbəbi (qeyd)"
+msgstr "Grund des Widerrufs (Notiz)"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt (bal)"
+msgstr "Kulanzpunkte (Anzahl)"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Kim daxil edib / kimin qərarı ilə"
+msgstr "Erfasst von / Entscheidung von"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarın sənədi (PDF / şəkil)"
+msgstr "Entscheidungsdokument (PDF / Bild)"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Ən çox %(mb)s MB."
+msgstr "Höchstens %(mb)s MB."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qeyd (istəyə bağlı)"
+msgstr "Notiz (optional)"
+
+msgctxt "registrar.retake"
+msgid "Apellyasiya sənədi"
+msgstr "Einspruchsdokument"
+
+msgctxt "registrar.retake"
+msgid "(yalnız «Apellyasiya balı» üçün)"
+msgstr "(nur für «Einspruchspunkte»)"
+
+msgctxt "exams.final_results"
+msgid "Güzəşt"
+msgstr "Kulanzpunkte"
+
+msgctxt "exams.final_results"
+msgid "giriş / imtahan"
+msgstr "Zulassung / Prüfung"
+
+msgctxt "exams.final_results"
+msgid "Təkrar imtahan"
+msgstr "Wiederholungsprüfung"
+
+msgctxt "exams.final_results"
+msgid "güzəşt"
+msgstr "Kulanzpunkte"
+
+msgctxt "exams.final_results"
+msgid "təkrar imtahan balı"
+msgstr "Wiederholungspunkte"
+
+msgctxt "exams.final_results"
+msgid "apellyasiya ilə"
+msgstr "mit Einspruch"
+
+msgctxt "exams.final_results"
+msgid "giriş"
+msgstr "Zulassung"
+
+msgctxt "exams.final_results"
+msgid "imtahan"
+msgstr "Prüfung"
+
+msgctxt "exams.final_results"
+msgid "Güzəştlə giriş balı"
+msgstr "Zulassungspunkte mit Kulanz"
+
+msgctxt "exams.final_results"
+msgid "Təkrar imtahanın apellyasiyası"
+msgstr "Einspruch zur Wiederholungsprüfung"
+
+msgctxt "exams.final_results"
+msgid "Təkrar imtahandan əvvəl yekun"
+msgstr "Gesamt vor der Wiederholung"
+
+msgctxt "exams.final_results"
+msgid "təkrar imtahandan sonra"
+msgstr "nach der Wiederholung"
+
+msgctxt "exams.final_results"
+msgid "Güzəşt verilənlər"
+msgstr "Mit Kulanzpunkten"
+
+msgctxt "exams.final_results"
+msgid "Təkrar imtahan apellyasiyası olanlar"
+msgstr "Mit Einspruch zur Wiederholung"
+
+msgctxt "exams.final_results"
+msgid "Güzəşt (giriş)"
+msgstr "Kulanz (Zulassung)"
+
+msgctxt "exams.final_results"
+msgid "Güzəşt (imtahan)"
+msgstr "Kulanz (Prüfung)"
+
+msgctxt "exams.final_results"
+msgid "Təkrar imtahan (25%)"
+msgstr "Wiederholungsprüfung (25 %)"
+
+msgctxt "registrar.retake"
+msgid "Apellyasiya balı"
+msgstr "Einspruchspunkte"
+
+msgctxt "registrar.retake"
+msgid "Təkrar imtahanın apellyasiya balı yazıldı."
+msgstr "Die Einspruchspunkte der Wiederholungsprüfung wurden gespeichert."
+
+msgctxt "registrar.retake"
+msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
+msgstr "Einspruchspunkte können nur für einen abgeschlossenen 25-%-Antrag mit Ergebnis erfasst werden."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bal güzəştdən sonra başqa yolla dəyişdirilib — güzəşt avtomatik ləğv edilə bilməz."
+msgstr "Die Punktzahl wurde nach der Kulanz auf anderem Weg geändert — die Kulanz kann nicht automatisch widerrufen werden."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yazıla bilmədi — bir az sonra yenidən cəhd edin."
+msgstr "Die Kulanzpunkte konnten nicht gespeichert werden — bitte gleich erneut versuchen."

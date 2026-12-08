@@ -1,0 +1,55 @@
+{% load i18n %}
+{% comment %}Güzəşt dialoqunun gövdəsi — `concession_mode` = "grant" (ver) | "revoke" (ləğv et). Sətrin dəyərləri
+(tələbə, cari bal, tavan, maksimum güzəşt, yekunun clamp-sız cəmi) JS ilə data-atributlardan gəlir; mətnlər
+`data-*` ilə (CSP: inline yoxdur). Server eyni qaydanı yenidən yoxlayır.{% endcomment %}
+<input type="hidden" name="next" value="{{ s.post_next_url }}">
+<input type="hidden" name="enrollment_id" value="" data-ese-con-enrollment>
+<div class="ese-concession" data-ese-concession-body="{{ concession_mode }}"
+     data-label-component="{% if s.is_midterm %}{% trans 'Midterm' context 'registrar.exam_score_entry' %}{% else %}{% trans 'İmtahan' context 'registrar.exam_score_entry' %}{% endif %}"
+     data-label-total="{% trans 'Yekun' context 'registrar.exam_score_entry' %}"
+     data-msg-cap="{% blocktrans with n='__N__' context 'registrar.exam_score_entry' %}Ən çox {{ n }} bal güzəşt verilə bilər.{% endblocktrans %}"
+     data-msg-amount="{% trans 'Güzəşt 1 və ya daha böyük tam ədəd olmalıdır.' context 'registrar.exam_score_entry' %}"
+     data-msg-document="{% trans 'Güzəşt qərarının sənədi yüklənməlidir.' context 'registrar.exam_score_entry' %}"
+     data-msg-decider="{% trans 'Qərarı verən şəxs siyahıdan seçilməlidir.' context 'registrar.exam_score_entry' %}"
+     data-msg-note="{% trans 'Güzəştin ləğvi üçün qeyd (səbəb) yazılmalıdır.' context 'registrar.exam_score_entry' %}">
+  <p class="ese-concession__student"><i class="fas fa-user-graduate" aria-hidden="true"></i> <b data-ese-con-student>—</b>
+    {% if concession_mode == "revoke" %}<span class="ems-badge ems-badge--success ese-concession-chip" data-ese-con-current>—</span>{% endif %}</p>
+
+  {% if concession_mode == "revoke" %}
+  <p class="ese-concession__hint" data-ese-con-decider-line hidden>{% trans "qərar" context "registrar.exam_score_entry" %}: <span data-ese-con-decider></span></p>
+  <label class="ems-field">
+    <span class="ems-field__label">{% trans "Ləğvin səbəbi (qeyd)" context "registrar.exam_score_entry" %} <span class="ese-concession__req" aria-hidden="true">*</span></span>
+    <textarea class="ems-input ese-concession__note" name="note" rows="3" required data-ese-con-note></textarea>
+  </label>
+  {% else %}
+  <div class="ese-concession__grid">
+    <label class="ems-field">
+      <span class="ems-field__label">{% trans "Güzəşt (bal)" context "registrar.exam_score_entry" %} <span class="ese-concession__req" aria-hidden="true">*</span></span>
+      <input type="number" class="ems-input ese-concession__amount" name="amount" min="1" step="1" inputmode="numeric" autocomplete="off" required data-ese-con-amount>
+      <span class="ese-concession__hint" data-ese-con-limit></span>
+    </label>
+    <label class="ems-field">
+      <span class="ems-field__label">{% trans "Kim daxil edib / kimin qərarı ilə" context "registrar.exam_score_entry" %} <span class="ese-concession__req" aria-hidden="true">*</span></span>
+      <div class="bootstrap-single-select bootstrap-single-select--ems">
+        <select class="ems-select bootstrap-single-select__native" name="decided_by" data-bootstrap-select data-ese-con-decider
+                data-live-search="true" data-live-search-placeholder="{% trans 'Axtar…' context 'ui.filters' %}"
+                data-live-search-empty="{% trans 'Uyğun nəticə yoxdur' context 'ui.filters' %}">
+          {% for person in s.concession_candidates %}
+          <option value="{{ person.id }}"{% if person.id == s.concession_default %} selected{% endif %}>{{ person.name }}{% if person.role %} — {{ person.role }}{% endif %}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </label>
+  </div>
+  <p class="ese-concession__preview" data-ese-con-preview aria-live="polite"></p>
+  <label class="ems-field">
+    <span class="ems-field__label">{% trans "Qərarın sənədi (PDF / şəkil)" context "registrar.exam_score_entry" %} <span class="ese-concession__req" aria-hidden="true">*</span></span>
+    <input type="file" class="ems-input ese-concession__file" name="evidence" accept="{{ s.evidence_accept }}" required data-ese-con-evidence>
+    <span class="ese-concession__hint">{% blocktrans with mb=s.evidence_max_mb context "registrar.exam_score_entry" %}Ən çox {{ mb }} MB.{% endblocktrans %}</span>
+  </label>
+  <label class="ems-field">
+    <span class="ems-field__label">{% trans "Qeyd (istəyə bağlı)" context "registrar.exam_score_entry" %}</span>
+    <textarea class="ems-input ese-concession__note" name="note" rows="2" data-ese-con-note></textarea>
+  </label>
+  {% endif %}
+</div>

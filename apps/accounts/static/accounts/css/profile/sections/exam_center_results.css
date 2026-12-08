@@ -348,11 +348,6 @@
     font-weight: 700;
 }
 
-.is-resit {
-    text-decoration: underline dotted;
-    text-underline-offset: 3px;
-}
-
 .efr-appeal b {
     font-weight: 700;
 }
@@ -368,6 +363,33 @@
 
 .efr-appeal.is-up .efr-delta { background: var(--ems-success-bg); color: var(--ems-success-700); }
 .efr-appeal.is-down .efr-delta { background: var(--ems-danger-bg); color: var(--ems-danger-700); }
+
+/* 2026-12-08 (sahib): güzəşt «giriş / imtahan» + cəmi, 25 % təkrar imtahan (+ apellyasiyası), təkrardan əvvəl → sonra. */
+.efr-concession,
+.efr-retake,
+.efr-total.has-before {
+    white-space: nowrap;
+}
+
+.efr-concession b,
+.efr-retake b {
+    font-weight: 700;
+}
+
+.efr-concession .efr-delta { background: var(--ems-primary-50); color: var(--ems-primary-700); }
+.efr-retake.is-up .efr-delta { background: var(--ems-success-bg); color: var(--ems-success-700); }
+.efr-retake.is-down .efr-delta { background: var(--ems-danger-bg); color: var(--ems-danger-700); }
+
+.efr-arrow {
+    margin: 0 4px;
+    color: var(--ems-text-muted);
+    font-weight: 400;
+}
+
+.efr-total__before {
+    color: var(--ems-text-muted);
+    font-weight: 400;
+}
 
 .efr-status {
     display: inline-block;

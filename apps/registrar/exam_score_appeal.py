@@ -29,11 +29,13 @@ from decimal import Decimal, InvalidOperation
 
 from django.utils.translation import pgettext
 
+from .exam_score_ledger import split_history
 from .models import Enrollment, ExamScoreEntry, ExamScoreEntryKind
 
 _CTX = "registrar.exam_score_entry"
 
 APPEAL = ExamScoreEntryKind.APPEAL
+CONCESSION = ExamScoreEntryKind.CONCESSION
 #: POST açarı: ``appeal__<enrollment_id>`` — imtahan balının ``score__<enrollment_id>`` qardaşı.
 FIELD_PREFIX = "appeal__"
 
@@ -44,15 +46,17 @@ FIELD_PREFIX = "appeal__"
 def split_entries(entries) -> tuple:
     """``(imtahan, apellyasiya)`` — ``entries`` ən yenidən köhnəyə (``entry_row`` lüğətləri: ``kind``/``old``/``new``).
 
-    Apellyasiya yoxdursa ``(None, None)`` — çağıran effektiv balı imtahan balı kimi göstərir.
+    Apellyasiya yoxdursa ``(None, None)`` — çağıran effektiv balı imtahan balı kimi göstərir. 2026-12-08: GÜZƏŞT
+    sətirləri (``kind=concession``) nə imtahan, nə apellyasiya sayılır — bölgü ``exam_score_ledger.split_history``-dən.
     """
-    if not entries or entries[0].get("kind") != APPEAL:
+    split = split_history(entries or [])
+    if split.appeal is None:
         return None, None
-    appeal = entries[0].get("new")
-    for entry in entries:
-        if entry.get("kind") != APPEAL:
-            return entry.get("new"), appeal
-    return entries[-1].get("old"), appeal
+    return _int_text(split.exam), _int_text(split.appeal)
+
+
+def _int_text(value):
+    return None if value is None else str(int(value))
 
 
 def _display(value) -> str:
@@ -60,20 +64,31 @@ def _display(value) -> str:
 
 
 def attach_row(row) -> None:
-    """Siyahı sətrinə ``appeal_display`` / ``appeal_set`` qoyur; apellyasiya varsa ``exam_display`` = imtahan balı.
+    """Siyahı sətrinə ``appeal_display`` / ``appeal_set`` və GÜZƏŞT açarlarını qoyur (2026-12-08).
 
-    Sual bölgüsü də imtahan sətrindən götürülür (apellyasiya sətrində sual balları yoxdur).
-    ``_attach_question_cells``-dən ƏVVƏL çağırılır.
+    Apellyasiya və ya güzəşt varsa ``exam_base_display`` = imtahan balı (ikisindən də əvvəlki); sual bölgüsü də
+    imtahan sətrindən götürülür (apellyasiya / güzəşt sətrində sual balları yoxdur). Güzəşt: ``concession_set``,
+    ``concession_value`` (tam ədəd), ``concession_display`` («+2»), ``concession_effective`` (güzəştli bal) və
+    ``concession_entry`` (qüvvədə olan güzəşt sətri — qərar verənin adı, sənəd). ``_attach_question_cells``-dən
+    ƏVVƏL çağırılır.
     """
     entries = row.get("entries") or []
-    exam, appeal = split_entries(entries)
-    row["appeal_set"] = appeal not in (None, "", "—")
-    row["appeal_display"] = _display(appeal) if row["appeal_set"] else ""
-    if not row["appeal_set"]:
+    split = split_history(entries)
+    row["appeal_set"] = split.appeal is not None
+    row["appeal_display"] = _display(_int_text(split.appeal)) if row["appeal_set"] else ""
+    concession = int(split.concession)
+    row["concession_set"] = bool(concession)
+    row["concession_value"] = concession
+    row["concession_display"] = f"{concession:+d}" if concession else ""
+    row["concession_effective"] = _int_text(split.base + split.concession) if concession and split.base is not None else ""
+    row["concession_entry"] = next(
+        (entry for entry in entries if concession and str(entry.get("id")) == split.concession_entry_id), None
+    )
+    if not (row["appeal_set"] or row["concession_set"]):
         return
-    row["exam_base_display"] = _display(exam)
+    row["exam_base_display"] = _display(_int_text(split.exam))
     for entry in entries:
-        if entry.get("kind") != APPEAL:
+        if entry.get("kind") not in (APPEAL, CONCESSION):
             row["question_scores"] = list(entry.get("question_scores") or [])
             break
     else:
@@ -91,12 +106,15 @@ def _uuid(value):
 
 
 def latest_appeals(enrollment_ids, assessment) -> dict:
-    """``{enrollment_id: new_score}`` — ən son yazısı apellyasiya olan sətirlər (BİR sorğu, Postgres DISTINCT ON)."""
+    """``{enrollment_id: new_score}`` — ən son yazısı apellyasiya olan sətirlər (BİR sorğu, Postgres DISTINCT ON).
+
+    2026-12-08: güzəşt sətirləri sayılmır — güzəştdən əvvəlki apellyasiya balı qüvvədədir (``exam_score_ledger``)."""
     ids = [value for value in (_uuid(raw) for raw in enrollment_ids) if value is not None]
     if not ids:
         return {}
     rows = (
         ExamScoreEntry.objects.filter(enrollment_id__in=ids, assessment=assessment)
+        .exclude(kind=CONCESSION)
         .order_by("enrollment_id", "-created_at")
         .distinct("enrollment_id")
         .values_list("enrollment_id", "kind", "new_score")
@@ -182,11 +200,15 @@ def save_rows(writer, *, offering, rows, by_user, request, sheet, policy, rules)
     ``writer`` — ``exam_score_bulk`` (final) və ya ``exam_score_midterm``. Apellyasiyası olan sətrin imtahan
     balı dəyişmir (:func:`guard_exam_rows`); cari apellyasiya balı ilə eyni xana yazılmır.
     """
+    from . import exam_score_concession  # güzəşt qüvvədədirsə xanalar dəyişmir (2026-12-08)
+
     assessment = getattr(sheet, "assessment", None) or "final"
+    rows, concession_rejected = exam_score_concession.guard_rows(rows, assessment)
     cells = [row for row in rows if row.get("appeal_cell")]
     exam = [row for row in rows if not row.get("appeal_cell")]
     appeals = latest_appeals([row.get("enrollment_id") for row in rows], assessment)
     exam, rejected = guard_exam_rows(exam, appeals)
+    rejected = {**rejected, **concession_rejected}
     cells = [
         row
         for row in cells
@@ -232,6 +254,7 @@ def _student_names(offering, rejected) -> dict:
 
 __all__ = [
     "APPEAL",
+    "CONCESSION",
     "FIELD_PREFIX",
     "appeal_locked_message",
     "appeal_rows",

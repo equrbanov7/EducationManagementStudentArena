@@ -84,6 +84,9 @@ def timeline(application) -> list:
             what = f"{what} · {refund_amount} AZN"
         score = (event.metadata or {}).get("score")
         if score and event.action == RetakeEventAction.RESULT_RECORDED:
+            meta = event.metadata or {}
+            if meta.get("appeal") is True or meta.get("appeal_id"):
+                what = pgettext(_CTX, "Apellyasiya balı")
             what = f"{what} · {pgettext(_CTX, 'Bal')}: {score}"
         rows.append(
             {

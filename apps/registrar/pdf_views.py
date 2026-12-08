@@ -149,10 +149,11 @@ def journal_xlsx(request, offering_id):
 
 
 def final_sheet_xlsx(request, offering_id):
-    """«Yekun bal vərəqi» (sahib 2026-12-07) — «Yekun qiymət» tabının yığcam xlsx-i; giriş jurnal səhifəsi ilə eyni
-    (müəllim, RİM, dekanlıq/tyutor/koordinator öz əhatəsində) + imtahan mərkəzi. Bölünmüş jurnalda yalnız öz sətirləri.
-    """
-    from apps.registrar import final_sheet, journal_access, journal_extras, journal_share_guard
+    """«Yekun bal vərəqi» (sahib 2026-12-07; rəsmi forma 2026-12-08) — giriş jurnal səhifəsi ilə eyni (müəllim, RİM,
+    dekanlıq/tyutor/koordinator öz əhatəsində) + imtahan mərkəzi. Bölünmüş jurnalda yalnız öz sətirləri. Vərəqin kodu
+    audit qeydinə yazılır (çap olunmuş vərəqi sistemdəki ixracla tutuşdurmaq üçün)."""
+    from apps.registrar import final_sheet, finals, journal_access, journal_extras, journal_share_guard
+    from core.person_names import person_label
 
     offering = journal_access.offering_or_404(request, offering_id)
     if not final_sheet.can_download(request, offering):
@@ -163,18 +164,29 @@ def final_sheet_xlsx(request, offering_id):
         from apps.registrar import exempt_final
 
         breakdown = {**breakdown, "exempt_rows": exempt_final.journal_rows(offering)}
-    payload = final_sheet.build_workbook(offering=offering, breakdown=breakdown)
+    results = journal_share_guard.restrict_export(finals.get_offering_results(offering=offering), scope)
+    printer = getattr(request, "real_user", None) or request.user
+    payload, code = final_sheet.build_sheet(
+        offering=offering, breakdown=breakdown, finals=results, printer=person_label(printer)
+    )
     response = HttpResponse(payload, content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     response["Content-Disposition"] = f'attachment; filename="yekun-bal-vereqi-{offering.subject.code}.xlsx"'
-    _audit_export(offering, request.user)
+    _audit_export(offering, request.user, sheet_code=code)
     return response
 
 
-def _audit_export(offering, by_user):
+def _audit_export(offering, by_user, *, sheet_code=""):
     """Best-effort audit entry for a journal export (never blocks the download).
 
-    Audit 2026-09-28 DB-01: SAVEPOINT-li yazı (audit_write)."""
+    Audit 2026-09-28 DB-01: SAVEPOINT-li yazı (audit_write). ``sheet_code`` — «Yekun bal vərəqi»nin kodu (YBV-…)."""
     from core.constants import AuditAction
+
+    if sheet_code:
+        repr_text = f"{offering.subject.code} — yekun bal vərəqi {sheet_code}"
+        reason = f"Yekun bal vərəqi xlsx olaraq ixrac edildi. Vərəqin kodu: {sheet_code}."
+    else:
+        repr_text = f"{offering.subject.code} jurnalı — xlsx ixracı"
+        reason = "Elektron jurnal xlsx olaraq ixrac edildi."
 
     create_audit_row(
         user=by_user if getattr(by_user, "pk", None) else None,
@@ -182,8 +194,8 @@ def _audit_export(offering, by_user):
         action=AuditAction.UPDATE,
         resource_type="registrar.journal_export",
         resource_id=str(offering.pk),
-        resource_repr=f"{offering.subject.code} jurnalı — xlsx ixracı",
-        reason="Elektron jurnal xlsx olaraq ixrac edildi.",
+        resource_repr=repr_text[:200],
+        reason=reason,
     )
 
 

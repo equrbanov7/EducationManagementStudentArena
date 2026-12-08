@@ -129648,3 +129648,330 @@ msgstr "−{points} puan"
 msgctxt "surveys.inbox"
 msgid "davam edir — canlı nəticə"
 msgstr "devam ediyor — canlı sonuç"
+
+msgctxt "registrar.final_sheet"
+msgid "Tələbələrin biliyinin çoxballı sistemlə qiymətləndirilməsi cədvəli"
+msgstr "Öğrencilerin bilgisinin çok puanlı sistemle değerlendirme çizelgesi"
+
+msgctxt "registrar.final_sheet"
+msgid "Müəllim"
+msgstr "Öğretim elemanı"
+
+msgctxt "registrar.final_sheet"
+msgid "Fənn"
+msgstr "Ders"
+
+msgctxt "registrar.final_sheet"
+msgid "Qrup"
+msgstr "Grup"
+
+msgctxt "registrar.final_sheet"
+msgid "Semestr"
+msgstr "Dönem"
+
+msgctxt "registrar.final_sheet"
+msgid "İmza"
+msgstr "İmza"
+
+msgctxt "registrar.final_sheet"
+msgid "Tələbənin soyadı, adı, ata adı"
+msgstr "Öğrencinin soyadı, adı, baba adı"
+
+msgctxt "registrar.final_sheet"
+msgid "Davamiyyət"
+msgstr "Devam"
+
+msgctxt "registrar.final_sheet"
+msgid "Midterm"
+msgstr "Ara sınav"
+
+msgctxt "registrar.final_sheet"
+msgid "Giriş balı"
+msgstr "Giriş puanı"
+
+msgctxt "registrar.final_sheet"
+msgid "İmtahan"
+msgstr "Sınav"
+
+msgctxt "registrar.final_sheet"
+msgid "İmtahan apellyasiyası"
+msgstr "Sınav itirazı"
+
+msgctxt "registrar.final_sheet"
+msgid "Güzəşt"
+msgstr "Tolerans"
+
+msgctxt "registrar.final_sheet"
+msgid "giriş / imtahan"
+msgstr "giriş / sınav"
+
+msgctxt "registrar.final_sheet"
+msgid "Yekun bal"
+msgstr "Final puanı"
+
+msgctxt "registrar.final_sheet"
+msgid "Təkrar imtahan (25%)"
+msgstr "Bütünleme sınavı (25%)"
+
+msgctxt "registrar.final_sheet"
+msgid "Təkrar imtahan apellyasiyası"
+msgstr "Bütünleme sınavı itirazı"
+
+msgctxt "registrar.final_sheet"
+msgid "Təkrar imtahandan sonra yekun"
+msgstr "Bütünleme sonrası final"
+
+msgctxt "registrar.final_sheet"
+msgid "Qiymət"
+msgstr "Not"
+
+msgctxt "registrar.final_sheet"
+msgid "Qeyd"
+msgstr "Not"
+
+msgctxt "registrar.final_sheet"
+msgid "Laboratoriya işi var"
+msgstr "Laboratuvar çalışması: var"
+
+msgctxt "registrar.final_sheet"
+msgid "Laboratoriya işi yoxdur"
+msgstr "Laboratuvar çalışması: yok"
+
+#, python-format
+msgctxt "registrar.final_sheet"
+msgid "Seçilmiş dərs saatı: %(hours)s"
+msgstr "Seçilen ders saati: %(hours)s"
+
+#, python-format
+msgctxt "registrar.final_sheet"
+msgid "Bal vərəqinin kodu: %(code)s"
+msgstr "Puan çizelgesi kodu: %(code)s"
+
+#, python-format
+msgctxt "registrar.final_sheet"
+msgid "Çap edən şəxs: %(name)s"
+msgstr "Yazdıran: %(name)s"
+
+msgctxt "registrar.exam_score_entry_kind"
+msgid "Concession"
+msgstr "Tolerans puanı"
+
+msgctxt "registrar.exam_score_entry"
+msgid "RİM rəhbəri"
+msgstr "RİM başkanı"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İmtahan Mərkəzinin əməkdaşı"
+msgstr "Sınav Merkezi personeli"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İmtahan Mərkəzinin rəhbəri"
+msgstr "Sınav Merkezi başkanı"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarı verən şəxs siyahıdan seçilməlidir."
+msgstr "Kararı veren kişi listeden seçilmelidir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Ən çox %(n)s bal güzəşt verilə bilər."
+msgstr "En fazla %(n)s tolerans puanı verilebilir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt 1 və ya daha böyük tam ədəd olmalıdır."
+msgstr "Tolerans puanı 1 veya daha büyük bir tam sayı olmalıdır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşti yalnız İmtahan Mərkəzinin rəhbəri / əməkdaşı və RİM rəhbəri verə bilər."
+msgstr "Tolerans puanını yalnızca Sınav Merkezi başkanı / personeli ve RİM başkanı verebilir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt qərarının sənədi yüklənməlidir."
+msgstr "Tolerans kararının belgesi yüklenmelidir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbəyə artıq güzəşt verilib — dəyişmək üçün əvvəl onu ləğv edin."
+msgstr "Bu öğrenciye zaten tolerans puanı verildi — değiştirmek için önce iptal edin."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yalnız yazılmış bala verilir — əvvəlcə balı daxil edin."
+msgstr "Tolerans puanı yalnızca girilmiş bir puana eklenir — önce puanı girin."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəştin ləğvi üçün qeyd (səbəb) yazılmalıdır."
+msgstr "Tolerans puanını iptal etmek için bir not (gerekçe) yazılmalıdır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbənin qüvvədə olan güzəşti yoxdur."
+msgstr "Bu öğrencinin geçerli bir tolerans puanı yok."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt verilib — əvvəl güzəşti ləğv edin."
+msgstr "Tolerans puanı verildi — önce onu iptal edin."
+
+msgctxt "registrar.exam_score_entry"
+msgid "qərar"
+msgstr "karar"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Tələbə bu açılışda tapılmadı."
+msgstr "Öğrenci bu derste bulunamadı."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt verildi"
+msgstr "Tolerans puanı verildi"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt ləğv edildi"
+msgstr "Tolerans puanı iptal edildi"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt"
+msgstr "Tolerans puanı"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt ver"
+msgstr "Tolerans puanı ver"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşti ləğv et"
+msgstr "Tolerans puanını iptal et"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt mövcud bala əlavə olunur; yekun bal 100-ü keçə bilməz. Qərarın sənədi məcburidir."
+msgstr "Tolerans puanı mevcut puana eklenir; nihai toplam 100'ü geçemez. Karar belgesi zorunludur."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşti təsdiq et"
+msgstr "Tolerans puanını onayla"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt geri alınır — bal güzəştdən əvvəlki vəziyyətə qayıdır. Səbəbi qeyd edin."
+msgstr "Tolerans puanı geri alınır — puan tolerans öncesi değerine döner. Gerekçeyi yazın."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Midterm"
+msgstr "Ara sınav"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İmtahan"
+msgstr "Sınav"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Ləğvin səbəbi (qeyd)"
+msgstr "İptal gerekçesi (not)"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt (bal)"
+msgstr "Tolerans puanı (puan)"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Kim daxil edib / kimin qərarı ilə"
+msgstr "Kim girdi / kimin kararıyla"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarın sənədi (PDF / şəkil)"
+msgstr "Karar belgesi (PDF / görsel)"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Ən çox %(mb)s MB."
+msgstr "En fazla %(mb)s MB."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qeyd (istəyə bağlı)"
+msgstr "Not (isteğe bağlı)"
+
+msgctxt "registrar.retake"
+msgid "Apellyasiya sənədi"
+msgstr "İtiraz belgesi"
+
+msgctxt "registrar.retake"
+msgid "(yalnız «Apellyasiya balı» üçün)"
+msgstr "(yalnızca «İtiraz puanı» için)"
+
+msgctxt "exams.final_results"
+msgid "Güzəşt"
+msgstr "Muafiyet puanı"
+
+msgctxt "exams.final_results"
+msgid "giriş / imtahan"
+msgstr "giriş / sınav"
+
+msgctxt "exams.final_results"
+msgid "Təkrar imtahan"
+msgstr "Bütünleme sınavı"
+
+msgctxt "exams.final_results"
+msgid "güzəşt"
+msgstr "muafiyet puanı"
+
+msgctxt "exams.final_results"
+msgid "təkrar imtahan balı"
+msgstr "bütünleme puanı"
+
+msgctxt "exams.final_results"
+msgid "apellyasiya ilə"
+msgstr "itiraz ile"
+
+msgctxt "exams.final_results"
+msgid "giriş"
+msgstr "giriş"
+
+msgctxt "exams.final_results"
+msgid "imtahan"
+msgstr "sınav"
+
+msgctxt "exams.final_results"
+msgid "Güzəştlə giriş balı"
+msgstr "Muafiyetle giriş puanı"
+
+msgctxt "exams.final_results"
+msgid "Təkrar imtahanın apellyasiyası"
+msgstr "Bütünleme sınavı itirazı"
+
+msgctxt "exams.final_results"
+msgid "Təkrar imtahandan əvvəl yekun"
+msgstr "Bütünlemeden önceki toplam"
+
+msgctxt "exams.final_results"
+msgid "təkrar imtahandan sonra"
+msgstr "bütünlemeden sonra"
+
+msgctxt "exams.final_results"
+msgid "Güzəşt verilənlər"
+msgstr "Muafiyet puanı verilenler"
+
+msgctxt "exams.final_results"
+msgid "Təkrar imtahan apellyasiyası olanlar"
+msgstr "Bütünleme itirazı olanlar"
+
+msgctxt "exams.final_results"
+msgid "Güzəşt (giriş)"
+msgstr "Muafiyet (giriş)"
+
+msgctxt "exams.final_results"
+msgid "Güzəşt (imtahan)"
+msgstr "Muafiyet (sınav)"
+
+msgctxt "exams.final_results"
+msgid "Təkrar imtahan (25%)"
+msgstr "Bütünleme sınavı (%25)"
+
+msgctxt "registrar.retake"
+msgid "Apellyasiya balı"
+msgstr "İtiraz puanı"
+
+msgctxt "registrar.retake"
+msgid "Təkrar imtahanın apellyasiya balı yazıldı."
+msgstr "Bütünleme sınavının itiraz puanı kaydedildi."
+
+msgctxt "registrar.retake"
+msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
+msgstr "İtiraz puanı yalnızca sonucu kaydedilmiş (tamamlanmış) %25 başvurusuna yazılır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bal güzəştdən sonra başqa yolla dəyişdirilib — güzəşt avtomatik ləğv edilə bilməz."
+msgstr "Puan, toleranstan sonra başka bir yolla değiştirildi — tolerans otomatik olarak iptal edilemez."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yazıla bilmədi — bir az sonra yenidən cəhd edin."
+msgstr "Tolerans puanı kaydedilemedi — biraz sonra tekrar deneyin."

@@ -11,6 +11,7 @@ from . import dashboard_data  # noqa: F401
 from . import entry_standard  # noqa: F401
 from . import exam_journal_scope  # noqa: F401 — əkiz fənn kartı + sahibin «eyni fənn» cütləri (2026-11-16)
 from . import exam_score_appeals  # noqa: F401 — kağız apellyasiyaları: «Apellyasiya statistikası» (2026-12-07)
+from . import exam_score_concession  # noqa: F401 — güzəşt: imtahan balının daxil edilməsi ekranı (2026-12-08)
 from . import exam_taker_placement_2026_11_11  # noqa: F401 — imtahan verib jurnalda olmayan tələbə (2026-11-11)
 from . import exempt_final  # noqa: F401 — fəndən azad tələbənin 100 üzərindən yekun balı: oxu (2026-12-08)
 from . import exempt_final_write  # noqa: F401 — eyni bal: İmtahan Mərkəzinin yazısı (2026-12-08)
@@ -178,6 +179,7 @@ __all__ = [
     "eligibility_rules",
     "entry_standard",
     "exam_score_appeals",
+    "exam_score_concession",
     "gradebook",
     "grading_scale",
     "handover",

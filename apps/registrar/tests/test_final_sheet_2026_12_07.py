@@ -1,6 +1,7 @@
 """«Yekun bal vərəqi» (sahib 2026-12-07): «Yekun qiymət» tabının yığcam xlsx-i.
 
-* sütunlar: № · ad · Buraxılan (q/b sayı / limit, «2/5») · Davamiyyət · … · İmtahana qədər bal · Qeyd — Auditoriya saatı YOX;
+* 2026-12-08 rəsmi forma: sütunlar № · ad · Davamiyyət · … · Giriş balı · … · Qiymət · Qeyd — Auditoriya saatı və
+  ayrıca «Buraxılan» sütunu YOX (q/b sayı / limit Qeyd-dədir, bax ``test_final_sheet_official_2026_12_08``);
 * limitə yaxın qeydi q/b sayı ilə (saat yox);
 * giriş jurnal səhifəsi ilə eyni (kənar istifadəçiyə 404).
 """
@@ -43,14 +44,13 @@ class FinalSheetTest(TestCase):
         head = next(row for row in rows if row and row[0] == "№")
         joined = " ".join(str(value) for value in head)
         self.assertNotIn("Auditoriya", joined)
-        self.assertIn("q/b sayı / limit", joined)
-        self.assertIn("İMTAHANA QƏDƏR BAL", joined)
-        self.assertEqual(head[-1], "QEYD")
-        body = rows[rows.index(head) + 1 :]
+        self.assertNotIn("Sərbəst", joined)
+        self.assertIn("Giriş balı", joined)
+        self.assertEqual(head[-1], "Qeyd")
+        body = rows[rows.index(head) + 1 : -1]  # sonuncu sətir altlıqdır
         self.assertEqual(len(body), 3)
-        qb_values = sorted(row[2] for row in body)
-        limit = qb_values[0].split("/")[1]
-        self.assertEqual(qb_values, [f"0/{limit}", f"0/{limit}", f"2/{limit}"])
+        self.assertEqual([row[0] for row in body], [1, 2, 3])
+        self.assertTrue(str(rows[-1][0]).startswith("Seçilmiş dərs saatı"))
 
     def test_stranger_gets_404(self):
         stranger = User.objects.create_user("fs_stranger", "fs_stranger@qku.edu.az", "pw")

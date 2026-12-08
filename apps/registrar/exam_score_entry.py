@@ -230,6 +230,7 @@ def _latest_question_scores(enrollment, assessment=ExamAssessment.FINAL):
     """Sonuncu daxiletmənin sual balları (yoxdursa / tək bal rejimidirsə ``None``)."""
     row = (
         ExamScoreEntry.objects.filter(enrollment=enrollment, assessment=assessment)
+        .exclude(kind=ExamScoreEntryKind.CONCESSION)  # 2026-12-08: güzəşt sətrində sual bölgüsü yoxdur
         .order_by("-created_at")
         .values_list("question_scores", flat=True)
         .first()

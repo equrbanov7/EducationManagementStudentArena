@@ -5,7 +5,7 @@
 
 from django.urls import path
 
-from . import retake_admin_views, retake_views
+from . import retake_admin_views, retake_appeal_views, retake_views
 
 app_name = "retake"
 
@@ -16,6 +16,8 @@ urlpatterns = [
     path("<uuid:application_id>/odenis/", retake_views.payment, name="payment"),
     path("<uuid:application_id>/qerar/", retake_views.decision, name="decision"),
     path("<uuid:application_id>/netice/", retake_views.result, name="result"),
+    # 2026-12-08 (sahib): təkrar imtahanın nəticə apellyasiyası — İmtahan Mərkəzi / RİM rəhbəri.
+    path("<uuid:application_id>/netice-apellyasiya/", retake_appeal_views.result_appeal, name="result_appeal"),
     # 2026-10-19 (sahib): ödənişin qaytarılması — qərar (Tədris şöbəsi / RİM) və icra qeydi (Mühasibatlıq).
     path("<uuid:application_id>/qaytarma/", retake_views.refund, name="refund"),
     path("iz/<int:student_id>/", retake_views.trail, name="trail"),

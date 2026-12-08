@@ -56,7 +56,7 @@ kim · sənəd / vərəq skanı · «tarixçə» çekmecəsi (sətrin `<template
               </td>
               <td><span class="ems-badge {% if row.is_practical %}ems-badge--primary{% else %}ems-badge--neutral{% endif %}">{{ row.exam_kind_label }}</span> <span class="ems-badge ems-badge--muted">{{ row.assessment_label }}</span></td>
               <td class="ems-table__num ese-td--num"><span class="ese-history__delta">{{ row.old }} → <b>{{ row.new }}</b></span>{% if row.question_scores %} <span class="ese-history__q">({{ row.question_scores|join:" + " }})</span>{% endif %}</td>
-              <td><span class="ems-badge {% if row.is_appeal %}ems-badge--info{% else %}ems-badge--warning{% endif %}">{{ row.kind_label }}</span></td>
+              <td><span class="ems-badge {% if row.is_appeal %}ems-badge--info{% elif row.is_concession %}ems-badge--success ese-concession-badge{% else %}ems-badge--warning{% endif %}">{{ row.kind_label }}{% if row.is_concession %} {{ row.concession_delta }}{% endif %}</span>{% if row.is_concession and row.decided_by %} <span class="ese-concession-decider">· {% trans "qərar" context "registrar.exam_score_entry" %}: {{ row.decided_by }}</span>{% endif %}</td>
               <td>{{ row.reason|default:"—" }}</td>
               <td>{{ row.by }}</td>
               <td>
@@ -85,7 +85,8 @@ kim · sənəd / vərəq skanı · «tarixçə» çekmecəsi (sətrin `<template
                       <li class="ese-history__item is-correction">
                         <span class="ese-history__date">{{ row.date }}</span>
                         <span class="ese-history__delta">{{ row.old }} → <b>{{ row.new }}</b>{% if row.question_scores %} <span class="ese-history__q">({{ row.question_scores|join:" + " }})</span>{% endif %}</span>
-                        <span class="ems-badge {% if row.is_appeal %}ems-badge--info{% else %}ems-badge--warning{% endif %}">{{ row.kind_label }}</span>
+                        <span class="ems-badge {% if row.is_appeal %}ems-badge--info{% elif row.is_concession %}ems-badge--success ese-concession-badge{% else %}ems-badge--warning{% endif %}">{{ row.kind_label }}{% if row.is_concession %} {{ row.concession_delta }}{% endif %}</span>
+                        {% if row.is_concession and row.decided_by %}<span class="ese-concession-decider">· {% trans "qərar" context "registrar.exam_score_entry" %}: {{ row.decided_by }}</span>{% endif %}
                         {% if row.reason %}<span class="ese-history__reason">{{ row.reason }}</span>{% endif %}
                         {% if row.note %}<span class="ese-history__note">{{ row.note }}</span>{% endif %}
                         {% if row.sheet_id %}

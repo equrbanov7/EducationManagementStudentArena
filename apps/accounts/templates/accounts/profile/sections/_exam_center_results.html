@@ -1,7 +1,8 @@
 {% load static i18n %}
 {% comment %}
 «Yekun imtahan nəticələri» (imtahan mərkəzi, sahib 2026-12-06) — semestr üzrə hər tələbənin hər fənn üzrə
-giriş balı, imtahan balı, apellyasiya dəyişikliyi, yekun və A–F qiyməti; kəsilənlər (q/b və təkrar imtahan),
+giriş balı, imtahan balı, apellyasiya dəyişikliyi, güzəşt «giriş / imtahan» və 25 % təkrar imtahan (+ onun
+apellyasiyası, təkrardan əvvəl / sonra yekun — 2026-12-08), yekun və A–F qiyməti; kəsilənlər (q/b və təkrar imtahan),
 ÜMG reytinqi, Excel ixracı və «Balda səhv var? — RİM-ə müraciət» modalı.
 
 Məlumat AJAX ilə gəlir (`accounts/js/profile/exam_center_results.js` → `exams:exam_center_results_data`):
@@ -15,7 +16,7 @@ Müraciət `applications:create` (`kind=texniki` → RİM) ilə göndərilir. CS
 <section class="profile-section-panel profile-section--exam-center-results {% if active_section == 'exam-center-results' %}is-active{% endif %}"
          data-profile-section-panel="exam-center-results"
          data-source-url="{{ profile_base_url }}?section=exam-center-results">
-<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/exam_center_results.css' %}?v=20261208-1">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/exam_center_results.css' %}?v=20261208-2">
 
 <div class="efr"
      data-efr
@@ -80,6 +81,8 @@ Müraciət `applications:create` (`kind=texniki` → RİM) ilə göndərilir. CS
             <th scope="col" class="ems-table__num" data-efr-sort="entry"><button type="button" class="ems-sort">{% trans "Giriş" context "exams.final_results" %} <span class="ems-sort__arrow" aria-hidden="true">↕</span></button></th>
             <th scope="col" class="ems-table__num" data-efr-sort="exam"><button type="button" class="ems-sort">{% trans "İmtahan" context "exams.final_results" %} <span class="ems-sort__arrow" aria-hidden="true">↕</span></button></th>
             <th scope="col" class="ems-table__num" data-efr-sort="appeal"><button type="button" class="ems-sort">{% trans "Apellyasiya" context "exams.final_results" %} <span class="ems-sort__arrow" aria-hidden="true">↕</span></button></th>
+            <th scope="col" class="ems-table__num">{% trans "Güzəşt" context "exams.final_results" %} <small class="efr-th-note">{% trans "giriş / imtahan" context "exams.final_results" %}</small></th>
+            <th scope="col" class="ems-table__num">{% trans "Təkrar imtahan" context "exams.final_results" %} <small class="efr-th-note">25%</small></th>
             <th scope="col" class="ems-table__num" data-efr-sort="total"><button type="button" class="ems-sort">{% trans "Yekun" context "exams.final_results" %} <span class="ems-sort__arrow" aria-hidden="true">↕</span></button></th>
             <th scope="col" data-efr-sort="letter"><button type="button" class="ems-sort">{% trans "Qiymət" context "exams.final_results" %} <span class="ems-sort__arrow" aria-hidden="true">↕</span></button></th>
             <th scope="col" data-efr-sort="status"><button type="button" class="ems-sort">{% trans "Nəticə" context "exams.final_results" %} <span class="ems-sort__arrow" aria-hidden="true">↕</span></button></th>
@@ -121,6 +124,16 @@ Müraciət `applications:create` (`kind=texniki` → RİM) ilə göndərilir. CS
   "kpi_exam25": "{% trans 'təkrar imtahan'|escapejs %}",
   "kpi_none": "{% trans 'Nəticə yoxdur'|escapejs %}",
   "kpi_appeal": "{% trans 'Apellyasiya'|escapejs %}",
+  "kpi_concession": "{% trans 'güzəşt' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "kpi_resit": "{% trans 'təkrar imtahan balı' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "kpi_resit_appeal": "{% trans 'apellyasiya ilə' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "concession_title": "{% trans 'Güzəşt' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "concession_entry": "{% trans 'giriş' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "concession_exam": "{% trans 'imtahan' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "entry_with_concession": "{% trans 'Güzəştlə giriş balı' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "resit_appeal": "{% trans 'Təkrar imtahanın apellyasiyası' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "total_before": "{% trans 'Təkrar imtahandan əvvəl yekun' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "total_after": "{% trans 'təkrar imtahandan sonra' context 'exams.final_results' as v %}{{ v|escapejs }}",
   "kpi_avg": "{% trans 'Orta yekun bal'|escapejs %}",
   "kpi_rate": "{% trans 'keçid faizi'|escapejs %}",
   "appeal_up": "{% trans 'Apellyasiyada artırılıb'|escapejs %}",
@@ -154,12 +167,14 @@ Müraciət `applications:create` (`kind=texniki` → RİM) ilə göndərilir. CS
   "st_none": "{% trans 'Nəticəsi yoxdur'|escapejs %}",
   "st_appeal": "{% trans 'Apellyasiya verənlər'|escapejs %}",
   "st_resit": "{% trans 'Təkrar imtahan balı ilə'|escapejs %}",
+  "st_concession": "{% trans 'Güzəşt verilənlər' context 'exams.final_results' as v %}{{ v|escapejs }}",
+  "st_resit_appeal": "{% trans 'Təkrar imtahan apellyasiyası olanlar' context 'exams.final_results' as v %}{{ v|escapejs }}",
   "form_full_time": "{% trans 'Əyani'|escapejs %}",
   "form_part_time": "{% trans 'Qiyabi'|escapejs %}",
   "form_distance": "{% trans 'Distant'|escapejs %}"
 }</script>
-<script defer src="{% static 'accounts/js/profile/exam_center_results_cells.js' %}?v=20261207-1"></script>
-<script defer src="{% static 'accounts/js/profile/exam_center_results.js' %}?v=20261207-1"></script>
+<script defer src="{% static 'accounts/js/profile/exam_center_results_cells.js' %}?v=20261208-1"></script>
+<script defer src="{% static 'accounts/js/profile/exam_center_results.js' %}?v=20261208-1"></script>
 <script defer src="{% static 'accounts/js/profile/exam_center_results_apply.js' %}?v=20261206-1"></script>
 </section>
 {% endif %}

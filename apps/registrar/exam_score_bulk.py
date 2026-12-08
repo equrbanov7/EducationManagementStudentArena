@@ -49,7 +49,15 @@ from . import exam_score_questions as questions
 from . import finals, finals_batch, grade_audit, gradebook
 from .audit_write import AuditWriteFailed, audit_failure_message, create_audit_rows
 from .corrections import correction_author_name
-from .models import Enrollment, ExamAssessment, ExamScoreEntry, FinalGrade, ResitRecord, ResitStatus
+from .models import (
+    Enrollment,
+    ExamAssessment,
+    ExamScoreEntry,
+    ExamScoreEntryKind,
+    FinalGrade,
+    ResitRecord,
+    ResitStatus,
+)
 
 #: ``full_clean``-də buraxılan sahələr: ``organization`` / ``enrollment`` bu sorğuda oxunmuş
 #: və kilidlənmiş sətirlərdir (FK mövcudluq sorğusu lazımsızdır), ``entered_by`` / ``sheet``
@@ -255,6 +263,7 @@ class _BulkSave:
         if wanted:
             rows = (
                 ExamScoreEntry.objects.filter(enrollment_id__in=wanted, assessment=ExamAssessment.FINAL)
+                .exclude(kind=ExamScoreEntryKind.CONCESSION)  # güzəşt sətrində sual bölgüsü yoxdur
                 .order_by("-created_at")
                 .values_list("enrollment_id", "question_scores")
             )

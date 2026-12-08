@@ -144,6 +144,7 @@ _REPOINT = (
     "registrar.Curriculum.approved_by",
     "registrar.Curriculum.submitted_by",
     "registrar.Enrollment.added_by",
+    "registrar.ExamScoreEntry.decided_by",
     "registrar.ExamScoreEntry.entered_by",
     "registrar.ExamScoreSheet.created_by",
     "registrar.ExamScoreSheet.examiner",

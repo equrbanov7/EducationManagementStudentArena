@@ -1,0 +1,107 @@
+/*
+ * «İmtahan balının daxil edilməsi» — «Güzəşt» xanası və dialoqu (sahib 2026-12-08: «güzəşt o balın üzərinə gəlir,
+ * yekunu keçməsin»). Davranış `exam_score_entry_concession.js`-dədir; server qaydası
+ * `apps/registrar/exam_score_concession.py`.
+ */
+.ese-td--concession {
+    white-space: nowrap;
+}
+
+.ese-concession-chip {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+button.ese-concession-chip {
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+button.ese-concession-chip:hover,
+button.ese-concession-chip:focus-visible {
+    border-color: var(--ems-success-bd, var(--ems-border));
+}
+
+.ese-concession-eff {
+    margin-left: 0.3rem;
+    color: var(--ems-text-muted, inherit);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.ese-concession-none {
+    color: var(--ems-text-muted, inherit);
+}
+
+.ese-concession-badge {
+    font-variant-numeric: tabular-nums;
+}
+
+.ese-concession-decider {
+    color: var(--ems-text-muted, inherit);
+    font-size: 0.85rem;
+}
+
+.ese-concession {
+    display: grid;
+    gap: 0.85rem;
+}
+
+.ese-concession__student {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.ese-concession__grid {
+    display: grid;
+    grid-template-columns: minmax(7rem, 10rem) 1fr;
+    gap: 0.85rem;
+}
+
+.ese-concession__amount {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.ese-concession__amount.is-invalid {
+    border-color: var(--ems-danger);
+    background: var(--ems-danger-bg);
+}
+
+.ese-concession__hint {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--ems-text-muted, inherit);
+    font-size: 0.8rem;
+}
+
+.ese-concession__hint[hidden] {
+    display: none;
+}
+
+.ese-concession__preview {
+    margin: 0;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--ems-success-bd, var(--ems-border));
+    border-radius: var(--ems-radius, 0.5rem);
+    background: var(--ems-success-bg, transparent);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.ese-concession__preview.is-invalid {
+    border-color: var(--ems-danger);
+    background: var(--ems-danger-bg);
+}
+
+.ese-concession__req {
+    color: var(--ems-danger);
+}
+
+@media (max-width: 576px) {
+    .ese-concession__grid {
+        grid-template-columns: 1fr;
+    }
+}

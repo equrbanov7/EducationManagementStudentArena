@@ -34,7 +34,10 @@ sahələr `disabled` (POST-a düşmür); düzəliş rejimində forma `correction
 2026-11-17 (sahib): «balın yanında appel xanası da olsun, yəni 2 xana; appelyasiya xanasından gələn bal əsas götürülür».
 «Apellyasiya balı» (`appeal__<enr>`, `exam_score_entry_appeal.js`) — apellyasiya icazəsi olana (`s.can_appeal`: RİM rəhbəri,
 İmtahan Mərkəzinin rəhbəri və işçisi — sahib 2026-11-18) hər açıq sətirdə, imtahan balı yazılmamış olsa da açıqdır; apellyasiya balı olan sətirdə (`row.appeal_set`) imtahan xanası kilidlidir və
-apellyasiyadan əvvəlki balı göstərir — yekun bal apellyasiya balıdır (`registrar/exam_score_appeal.py`).{% endcomment %}
+apellyasiyadan əvvəlki balı göstərir — yekun bal apellyasiya balıdır (`registrar/exam_score_appeal.py`).
+2026-12-08 (sahib): «Güzəşt» sütunu apellyasiyanın yanında (`data-ese-concession-cell`) — qüvvədə olan güzəşt «+2»,
+verə bilənə (İM rəhbəri / əməkdaşı, RİM rəhbəri) «+» düyməsi dialoq açır (`exam_score_entry_concession.js`); güzəşt
+olan sətirdə imtahan və apellyasiya xanaları kilidlidir (əvvəl güzəşt ləğv edilir).{% endcomment %}
 <section class="ems-card ese-card ese-roster">
   <div class="ems-card__head">
     <div>
@@ -82,6 +85,7 @@ apellyasiyadan əvvəlki balı göstərir — yekun bal apellyasiya balıdır (`
               <th scope="col" class="ese-th--num ese-th--q" data-ese-qcol="{{ forloop.counter }}"{% if forloop.counter > s.question_count %} hidden{% endif %}>{{ label }} <span class="ese-th__max">/ <span data-ese-qmax-label>{{ s.question_max }}</span></span></th>
               {% endfor %}
               <th scope="col" class="ese-th--num ese-th--appeal">{% trans "Apellyasiya balı" context "registrar.exam_score_entry" %} <span class="ese-th__max">/ {{ s.exam_score_max }}</span></th>
+              <th scope="col" class="ese-th--num ese-th--concession">{% trans "Güzəşt" context "registrar.exam_score_entry" %}</th>
               <th scope="col" class="ese-th--num">{% if s.is_midterm %}{% trans "Midterm balı" context "registrar.exam_score_entry" %}{% else %}{% trans "İmtahan balı" context "registrar.exam_score_entry" %}{% endif %} <span class="ese-th__max">/ {{ s.exam_score_max }}</span></th>
               {% if not s.is_midterm %}
               <th scope="col" class="ese-th--num">{% trans "Yekun" context "registrar.exam_score_entry" %}</th>
@@ -96,18 +100,21 @@ apellyasiyadan əvvəlki balı göstərir — yekun bal apellyasiya balıdır (`
             {% trans "Bal tarixçəsi" context "registrar.exam_score_entry" as ese_history_aria %}
             {% trans "Apellyasiya balı" context "registrar.exam_score_entry" as ese_appeal_aria %}
             {% trans "Apellyasiya balını yalnız RİM rəhbəri və İmtahan Mərkəzinin rəhbəri / işçisi yazır." context "registrar.exam_score_entry" as ese_appeal_hint %}
+            {% trans "Güzəşt verilib — əvvəl güzəşti ləğv edin." context "registrar.exam_score_entry" as ese_concession_lock %}
+            {% trans "Güzəşt ver" context "registrar.exam_score_entry" as ese_concession_grant %}
+            {% trans "Güzəşti ləğv et" context "registrar.exam_score_entry" as ese_concession_revoke %}
             {% for row in s.rows %}
             {% if row.is_subgroup %}{% ifchanged row.is_subgroup %}{% comment %}Sahib 2026-11-18: alt qrup tələbələri jurnaldakı kimi ən aşağıda,
                ayrıca başlıq altında; balı eyni xanalardan yazılır (sətir quruluşu dəyişmir).{% endcomment %}
             <tr class="ese-guest-divider" data-ese-guest-divider>
-              <th scope="rowgroup" class="ese-guest-divider__cell" colspan="{% if s.is_midterm %}{{ s.question_labels|length|add:5 }}{% else %}{{ s.question_labels|length|add:8 }}{% endif %}"><i class="fas fa-people-arrows" aria-hidden="true"></i> {% trans "Alt qrup" context "registrar.exam_score_entry" %}</th>
+              <th scope="rowgroup" class="ese-guest-divider__cell" colspan="{% if s.is_midterm %}{{ s.question_labels|length|add:6 }}{% else %}{{ s.question_labels|length|add:9 }}{% endif %}"><i class="fas fa-people-arrows" aria-hidden="true"></i> {% trans "Alt qrup" context "registrar.exam_score_entry" %}</th>
             </tr>
             {% endifchanged %}{% endif %}
-            <tr class="ese-row {% if row.has_score %}is-recorded{% endif %}{% if row.locked %} is-locked{% endif %}{% if row.final_locked %} is-final{% endif %}" data-ese-row data-locked="{% if row.locked or row.appeal_set %}1{% else %}0{% endif %}"{% if row.from_test %} data-q-locked="1"{% endif %} data-enrollment="{{ row.enrollment.id }}"
+            <tr class="ese-row {% if row.has_score %}is-recorded{% endif %}{% if row.locked %} is-locked{% endif %}{% if row.final_locked %} is-final{% endif %}" data-ese-row data-locked="{% if row.locked or row.appeal_set or row.concession_set %}1{% else %}0{% endif %}"{% if row.from_test %} data-q-locked="1"{% endif %} data-enrollment="{{ row.enrollment.id }}"
                 data-final="{% if row.final_locked %}1{% else %}0{% endif %}" data-edit-until="{{ row.edit_until }}"
                 data-student="{{ row.name }}"
                 data-has-score="{% if row.has_score %}1{% else %}0{% endif %}" data-is-changed="{% if row.is_changed %}1{% else %}0{% endif %}"
-                data-barred="{% if row.barred %}1{% else %}0{% endif %}" data-bonus="{{ row.bonus|floatformat:0 }}">
+                data-barred="{% if row.barred %}1{% else %}0{% endif %}" data-bonus="{{ row.bonus|floatformat:0 }}" data-concession="{{ row.concession_value|default:0 }}">
               <th scope="row">
                 <span class="ese-idx">{{ forloop.counter }}</span>
                 <span class="ese-student">{{ row.name }}</span>
@@ -124,20 +131,41 @@ apellyasiyadan əvvəlki balı göstərir — yekun bal apellyasiya balıdır (`
                 <div class="bootstrap-single-select bootstrap-single-select--ems bootstrap-single-select--compact ese-qsel ese-appeal-sel" data-ese-qwrap>
                   <select class="ems-select bootstrap-single-select__native is-enhanced ese-appeal{% if row.appeal_set %} is-set{% endif %}" data-bootstrap-select-lazy
                           name="appeal__{{ row.enrollment.id }}" aria-label="{{ ese_appeal_aria }} — {{ row.name }}"
-                          {% if not s.can_appeal or appeal_off %}disabled{% endif %}
+                          {% if not s.can_appeal or appeal_off or row.concession_set %}disabled{% endif %}
                           data-ese-appeal data-initial="{{ row.appeal_display }}" data-appeal-max="{{ row.exam_score_max }}" data-max=""
                           data-student="{{ row.name }}" tabindex="-1"><option value=""{% if not row.appeal_display %} selected{% endif %}>—</option>{% if row.appeal_display %}<option value="{{ row.appeal_display }}" selected>{{ row.appeal_display }}</option>{% endif %}</select>
                   <button type="button" class="btn btn-outline-secondary dropdown-toggle bootstrap-single-select__toggle{% if not row.appeal_display %} is-placeholder{% endif %}" data-ese-qtoggle
-                          {% if not s.can_appeal or appeal_off %}disabled title="{{ ese_appeal_hint }}"{% endif %}
+                          {% if not s.can_appeal or appeal_off %}disabled title="{{ ese_appeal_hint }}"{% elif row.concession_set %}disabled title="{{ ese_concession_lock }}"{% endif %}
                           aria-label="{{ ese_appeal_aria }} — {{ row.name }}" aria-haspopup="listbox"><span class="bootstrap-single-select__label-text">{{ row.appeal_display|default:"—" }}</span><span class="bootstrap-single-select__caret"><i class="fas fa-chevron-down" aria-hidden="true"></i></span></button>
                 </div>
               </td>
               {% endwith %}
+              <td class="ese-td--num ese-td--concession" data-ese-concession-cell>
+                {% if row.concession_set %}
+                {% if s.can_grant_concession and not row.locked %}
+                <button type="button" class="ems-badge ems-badge--success ese-concession-chip" tabindex="-1" data-ese-concession-open="revoke"
+                        data-enrollment="{{ row.enrollment.id }}" data-student="{{ row.name }}" data-concession="{{ row.concession_display }}"
+                        data-decider="{{ row.concession_entry.decided_by|default:'' }}"
+                        title="{% trans 'qərar' context 'registrar.exam_score_entry' %}: {{ row.concession_entry.decided_by|default:'—' }}"
+                        aria-label="{{ ese_concession_revoke }} — {{ row.name }}">{{ row.concession_display }}</button>
+                {% else %}
+                <span class="ems-badge ems-badge--success ese-concession-chip" title="{% trans 'qərar' context 'registrar.exam_score_entry' %}: {{ row.concession_entry.decided_by|default:'—' }}">{{ row.concession_display }}</span>
+                {% endif %}
+                {% if row.concession_effective %}<span class="ese-concession-eff">= {{ row.concession_effective }}</span>{% endif %}
+                {% elif s.can_grant_concession and row.has_score and not row.locked %}
+                <button type="button" class="ems-btn ems-btn--sm ems-btn--ghost ese-concession-add" tabindex="-1" data-ese-concession-open="grant"
+                        data-enrollment="{{ row.enrollment.id }}" data-student="{{ row.name }}" data-current="{{ row.concession_current }}"
+                        data-cap="{{ row.concession_cap }}" data-raw-total="{{ row.concession_raw_total }}" data-max="{{ row.concession_max }}"
+                        aria-label="{{ ese_concession_grant }} — {{ row.name }}" title="{{ ese_concession_grant }}"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                {% else %}
+                <span class="ese-concession-none">—</span>
+                {% endif %}
+              </td>
               <td class="ese-td--num ese-td--final{% if row.appeal_set %} has-appeal{% endif %}" data-ese-final-cell>
                 <input type="number" class="ems-input ese-score ese-total{% if s.question_count %} is-readonly{% endif %}" name="score__{{ row.enrollment.id }}"
                        aria-label="{{ ese_score_aria }} — {{ row.name }}"
                        min="0" max="{{ row.exam_score_max }}" step="1" inputmode="numeric" autocomplete="off"
-                       {% if s.question_count %}readonly tabindex="-1"{% endif %}{% if row.locked or row.final_locked or row.appeal_set %} disabled{% endif %}
+                       {% if s.question_count %}readonly tabindex="-1"{% endif %}{% if row.locked or row.final_locked or row.appeal_set or row.concession_set %} disabled{% endif %}
                        value="{{ row.exam_display }}"
                        data-ese-score data-initial="{{ row.exam_display }}">
                 <output class="ems-input ese-score ese-effective is-readonly" data-ese-effective aria-live="polite"
@@ -190,5 +218,7 @@ apellyasiyadan əvvəlki balı göstərir — yekun bal apellyasiya balıdır (`
     {% trans "Yekun təsdiq: yoxlayın, yoxlanma tarixini seçin və təsdiq edin — ballar sistemə (jurnala) yazılır." context "registrar.exam_score_entry" as ese_dialog_sub %}
     {% include "partials/ems_ui/_dialog.html" with dialog_id="eseSaveDialog" dialog_title=ese_dialog_title dialog_subtitle=ese_dialog_sub dialog_static=True dialog_wide=True dialog_body_include="accounts/partials/exam_score_entry/_save_dialog_body.html" dialog_foot_include="accounts/partials/exam_score_entry/_save_dialog_foot.html" %}
   </form>
+  {# 2026-12-08: güzəşt dialoqları siyahı formasından KƏNARDA — öz formaları var (iç-içə forma olmaz). #}
+  {% if s.can_grant_concession %}{% include "accounts/partials/exam_score_entry/_concession_dialog.html" %}{% endif %}
   {% endif %}
 </section>

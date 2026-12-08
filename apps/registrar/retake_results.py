@@ -16,20 +16,35 @@ balı qalır («əvvəlki nəticə»), qüvvədə olan nəticə ``compute_final_
 
 Bal sxemin tavanından (``exam_score_max``, adətən 50) böyükdürsə RƏDD edilir (səssiz kəsmə yoxdur — LOW-7).
 
+**Təkrar imtahanın APELLYASİYASI** (:func:`record_appeal`, sahib 2026-12-08) — tamamlanmış 25 % müraciətinin balını
+apellyasiya qərarı ilə dəyişir. Yazır: əsas imtahanın apellyasiyasını yazan rollar
+(``exam_score_period_lock.change_permissions(...)[1]`` — İmtahan Mərkəzinin rəhbəri / işçisi, RİM rəhbəri,
+superadmin). Sənəd yalnız «Apellyasiya qərarında sənəd məcburidir» tənzimləməsi yanılıdırsa məcburidir (əsas
+imtahanın apellyasiyası ilə EYNİ açar) və ``RetakeApplicationEvent.document``-də saxlanır. Hadisə
+``RESULT_RECORDED``-dir, ``metadata = {"appeal": True, "score", "previous_score", …}`` — bal vərəqi və nəticələr
+cədvəli onu ``exam_score_ledger.retake_for`` ilə «Təkrar imtahan apellyasiyası» kimi tanıyır.
+
+Hər yazıdan sonra «Yekun imtahan nəticələri» keşi atılır (``final_results.invalidate``).
+
 Audit fail-closed (rəy 2026-10-21, R08): ``ResitRecord`` balının audit sətri yazılmasa
 ``audit_write.AuditWriteFailed`` atılır və hər iki yolun tranzaksiyası geri qayıdır (müraciət də dəyişmir).
 """
 
 from __future__ import annotations
 
+import logging
 from decimal import Decimal, InvalidOperation
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import pgettext
 
-from . import finals, grade_audit, gradebook, retake_rules
+from core import superadmin_waiver
+from core.audit import log_action
+from core.constants import AuditAction
+
+from . import final_results, finals, grade_audit, gradebook, retake_files, retake_rules
 from .models import (
     Enrollment,
     ExamChanceGrant,
@@ -38,14 +53,17 @@ from .models import (
     ResitRecord,
     ResitStatus,
     RetakeActorRole,
+    RetakeApplicationEvent,
     RetakeEventAction,
     RetakeKind,
     RetakeResultSource,
     RetakeStatus,
 )
-from .retake_services import lock, record_event, transition
+from .retake_services import actor_label, clean_upload, lock, record_event, transition
 
 _CTX = "registrar.retake"
+
+logger = logging.getLogger(__name__)
 
 _RESULT_FIELDS = (
     "resit_record",
@@ -78,7 +96,7 @@ def clean_score(raw, *, cap) -> Decimal:
     return value
 
 
-def _write_resit(application, score, *, by_user, request=None):
+def _write_resit(application, score, *, by_user, request=None, appeal=False):
     enrollment = application.enrollment
     Enrollment.objects.select_for_update().filter(pk=enrollment.pk).exists()
     resit = ResitRecord.objects.filter(enrollment=enrollment).first()
@@ -102,7 +120,8 @@ def _write_resit(application, score, *, by_user, request=None):
             changes=[
                 {
                     "student": grade_audit.student_label(enrollment),
-                    "item": f"25% təkrar imtahan ({application.attempt_number}-ci cəhd)",
+                    "item": f"25% təkrar imtahan ({application.attempt_number}-ci cəhd)"
+                    + (" — apellyasiya" if appeal else ""),
                     "old": grade_audit.score_repr(old),
                     "new": grade_audit.score_repr(score),
                 }
@@ -113,9 +132,43 @@ def _write_resit(application, score, *, by_user, request=None):
     return resit
 
 
-def _apply(application, score, *, actor, role, source, note="", metadata=None, request=None):
+def _result_event(application, *, actor, role, note, metadata, document=None):
+    """``completed`` müraciətində yeni ``RESULT_RECORDED`` hadisəsi; sənəd varsa hadisənin özündə saxlanır.
+
+    Hadisə dəyişməz sübutdur (``ImmutableCorrectionEvidence``) — sənəd YARADILARKƏN yazılır, sonradan yox."""
+    if document is None:
+        return record_event(
+            application,
+            action=RetakeEventAction.RESULT_RECORDED,
+            actor=actor,
+            role=role,
+            from_status=application.status,
+            to_status=application.status,
+            note=note,
+            metadata=metadata,
+        )
+    event = RetakeApplicationEvent(
+        organization_id=application.organization_id,
+        application=application,
+        action=RetakeEventAction.RESULT_RECORDED,
+        from_status=application.status,
+        to_status=application.status,
+        actor=actor,
+        actor_name=actor_label(actor),
+        actor_role=role,
+        note=(note or "")[:4000],
+    )
+    event.document.save(getattr(document, "name", "") or "document", document, save=False)
+    retake_files.track(event.document)
+    event.metadata = {**(metadata or {}), "document": event.document.name}
+    event.save()
+    return event
+
+
+def _apply(application, score, *, actor, role, source, note="", metadata=None, request=None, document=None):
     """Nəticəni yaz: ``exam_granted`` / ``admitted`` → ``completed``; ``completed`` → yalnız yenilə + hadisə."""
-    resit = _write_resit(application, score, by_user=actor, request=request)
+    appeal = bool((metadata or {}).get("appeal"))
+    resit = _write_resit(application, score, by_user=actor, request=request, appeal=appeal)
     result = finals.compute_final_result(enrollment=application.enrollment)
     previous = application.result_score
     application.resit_record = resit
@@ -135,17 +188,16 @@ def _apply(application, score, *, actor, role, source, note="", metadata=None, r
         "source": source,
         **(metadata or {}),
     }
+    final_results.invalidate(application.organization_id, application.enrollment.offering.period_id)
     if application.status == RetakeStatus.COMPLETED:
         application.save(update_fields=["updated_at", *_RESULT_FIELDS])
-        record_event(
+        _result_event(
             application,
-            action=RetakeEventAction.RESULT_RECORDED,
             actor=actor,
             role=role,
-            from_status=application.status,
-            to_status=application.status,
             note=(note or "").strip()[:2000],
             metadata=payload,
+            document=document,
         )
         return application
     transition(
@@ -210,6 +262,20 @@ def application_for_attempt(*, student, subject_id, organization, attempt):
     return grant.application if grant is not None else None
 
 
+def has_later_manual_appeal(application, attempt) -> bool:
+    """Cəhd bitəndən SONRA əl ilə yazılmış təkrar imtahan apellyasiyası varmı (``metadata.appeal is True``).
+
+    ``exam_score_precedence.has_later_authoritative_entry``-nin 25 % güzgüsü (review 2026-12-08): İmtahan Mərkəzinin
+    apellyasiya qərarı onlayn cəhdin sonrakı avtomatik yenidən sinxronundan (açar düzəlişi, ``sync_final_scores``,
+    rəqəmsal apellyasiya — ``appeal_id``) ÜSTÜNDÜR — həmin yazı balı səssizcə əzməməlidir. ``finished_at`` yoxdursa
+    istənilən əl apellyasiyası üstündür."""
+    events = application.events.filter(action=RetakeEventAction.RESULT_RECORDED, metadata__appeal=True)
+    finished_at = getattr(attempt, "finished_at", None)
+    if finished_at is not None:
+        events = events.filter(created_at__gte=finished_at)
+    return events.exists()
+
+
 #: Bu statuslarda 25% cəhdinin balı müraciətə yazılır; qalanlarda (bağlanmış) heç nə yazılmır.
 RESULT_ACCEPTING = frozenset({RetakeStatus.EXAM_GRANTED, RetakeStatus.COMPLETED})
 
@@ -220,6 +286,13 @@ def record_attempt_result(*, application, score, attempt, by_user=None, appeal_i
     application = lock(application.pk, application.organization)
     if application.status not in RESULT_ACCEPTING:
         return application
+    if application.status == RetakeStatus.COMPLETED and has_later_manual_appeal(application, attempt):
+        logger.info(
+            "retake: attempt %s result skipped — manual retake appeal overrides it (application %s)",
+            getattr(attempt, "pk", None),
+            application.pk,
+        )
+        return application  # «overridden»: əl apellyasiyası qüvvədə qalır, heç nə dəyişmir
     value = clean_score(score, cap=score_cap(application))
     metadata = {"attempt_id": getattr(attempt, "pk", None), "exam_id": getattr(attempt, "exam_id", None)}
     if appeal_id:
@@ -235,10 +308,77 @@ def record_attempt_result(*, application, score, attempt, by_user=None, appeal_i
     return application
 
 
+# ── Təkrar imtahanın apellyasiyası (sahib 2026-12-08) ───────────────────────
+
+
+def can_appeal(user, organization) -> bool:
+    """Təkrar imtahanın apellyasiya balını kim yazır — əsas imtahanın apellyasiyası ilə EYNİ rollar."""
+    from .exam_score_period_lock import change_permissions
+
+    return bool(change_permissions(user, organization)[1])
+
+
+def appeal_recordable(application) -> bool:
+    return (
+        application.kind == RetakeKind.RETAKE_25
+        and application.status == RetakeStatus.COMPLETED
+        and application.result_score is not None
+    )
+
+
+@transaction.atomic
+def record_appeal(*, actor, organization, application_id, score, note="", document=None, request=None):
+    """Tamamlanmış 25 % müraciətinin apellyasiya balı → ``ResitRecord`` + ``RESULT_RECORDED`` (``appeal: True``)."""
+    from .exam_score_assessment import appeal_document_error, appeal_document_required, appeal_head_only_error
+
+    if not can_appeal(actor, organization):
+        raise PermissionDenied(appeal_head_only_error().messages[0])
+    with retake_files.discard_on_error():
+        application = lock(application_id, organization)
+        if not appeal_recordable(application):
+            raise ValidationError(
+                pgettext(_CTX, "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır.")
+            )
+        value = clean_score(score, cap=score_cap(application))
+        if document is not None:
+            clean_upload(document)
+        elif appeal_document_required() and not superadmin_waiver.waives(actor):
+            raise appeal_document_error()  # superadmin sənədsiz keçir (əsas apellyasiya ilə eyni qayda)
+        previous = application.result_score
+        _apply(
+            application,
+            value,
+            actor=actor,
+            role=RetakeActorRole.EXAM_CENTER,
+            source=application.result_source or RetakeResultSource.MANUAL,
+            note=note,
+            metadata={"appeal": True},
+            request=request,
+            document=document,
+        )
+        log_action(
+            AuditAction.UPDATE,
+            user=actor,
+            organization=application.organization,
+            obj=application,
+            reason="retake_result_appeal",
+            request=request,
+            resource_type="retake_application",
+            resource_id=str(application.pk),
+            old_values={"result_score": str(previous)},
+            new_values={"result_score": str(value), "appeal": True},
+        )
+    return application
+
+
 __all__ = [
     "RESULT_ACCEPTING",
+    "appeal_recordable",
     "application_for_attempt",
+    "can_appeal",
     "clean_score",
+    "has_later_manual_appeal",
+    "record_appeal",
     "record_attempt_result",
     "record_result",
     "score_cap",

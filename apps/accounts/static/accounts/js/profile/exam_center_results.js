@@ -139,7 +139,8 @@
                 { id: "written", text: T.kind_written },
                 { id: "practical", text: T.kind_practical }
             ]);
-            fill("status", ["passed", "failed", "qb", "exam25", "none", "appeal", "resit"].map(function (key) {
+            var statuses = ["passed", "failed", "qb", "exam25", "none", "appeal", "concession", "resit", "resit_appeal"];
+            fill("status", statuses.map(function (key) {
                 return { id: key, text: T["st_" + key] };
             }));
         }
@@ -182,7 +183,7 @@
             wrap.appendChild(kpi(T.kpi_passed, summary.passed, summary.pass_rate !== null ? summary.pass_rate + "% " + T.kpi_rate : "", "success"));
             wrap.appendChild(kpi(T.kpi_failed, summary.failed, summary.qb + " " + T.kpi_qb + " · " + summary.exam25 + " " + T.kpi_exam25, "danger"));
             wrap.appendChild(kpi(T.kpi_none, summary.none, "", "warning"));
-            wrap.appendChild(kpi(T.kpi_appeal, summary.appeal));
+            wrap.appendChild(kpi(T.kpi_appeal, summary.appeal, (summary.concession || 0) + " " + T.kpi_concession + " · " + (summary.resit || 0) + " " + T.kpi_resit + (summary.resit_appeal ? " (" + summary.resit_appeal + " " + T.kpi_resit_appeal + ")" : "")));
             wrap.appendChild(kpi(T.kpi_avg, fmt(summary.average), "", "primary"));
             var letters = root.querySelector("[data-efr-letters]");
             if (letters) {
@@ -222,23 +223,6 @@
             });
         }
 
-        function appealCell(row) {
-            var td = el("td", "ems-table__num efr-appeal");
-            if (row.appeal === null || row.appeal === undefined) {
-                td.textContent = "—";
-                return td;
-            }
-            var delta = row.appeal_delta;
-            var tone = delta > 0 ? "up" : (delta < 0 ? "down" : "same");
-            td.classList.add("is-" + tone);
-            td.title = tone === "up" ? T.appeal_up : (tone === "down" ? T.appeal_down : T.appeal_same);
-            td.appendChild(el("b", "", fmt(row.appeal)));
-            if (delta !== null && delta !== undefined && delta !== 0) {
-                td.appendChild(el("span", "efr-delta", (delta > 0 ? "+" : "") + fmt(delta)));
-            }
-            return td;
-        }
-
         function rowNode(row, index) {
             var tr = el("tr", row.status === "failed" ? "is-failed" : "");
             tr.appendChild(el("td", "efr-col-n", index));
@@ -258,15 +242,11 @@
                 subject.appendChild(el("span", "efr-kind efr-kind--" + row.kind, row.kind_label));
             }
             tr.appendChild(subject);
-            tr.appendChild(el("td", "ems-table__num", fmt(row.entry)));
-            var exam = el("td", "ems-table__num", fmt(row.exam));
-            if (row.resit) {
-                exam.title = T.resit;
-                exam.classList.add("is-resit");
-            }
-            tr.appendChild(exam);
-            tr.appendChild(appealCell(row));
-            tr.appendChild(el("td", "ems-table__num efr-total", fmt(row.total)));
+            // Xana qurucuları exam_center_results_cells.js-dədir (giriş / imtahan / apellyasiya / güzəşt / 25 % / yekun).
+            var cells = window.EMSFinalResultsCells;
+            ["entry", "exam", "appeal", "concession", "retake", "total"].forEach(function (name) {
+                tr.appendChild(cells[name](row, T));
+            });
             var letter = el("td", "efr-letter-cell");
             if (row.letter) {
                 letter.appendChild(el("span", "efr-grade efr-grade--" + row.letter.toLowerCase(), row.letter));
@@ -283,7 +263,7 @@
             chip.title = row.status_label;
             status.appendChild(chip);
             tr.appendChild(status);
-            tr.appendChild(window.EMSFinalResultsCells.actions(row, T, sheetUrl));
+            tr.appendChild(cells.actions(row, T, sheetUrl));
             return tr;
         }
 

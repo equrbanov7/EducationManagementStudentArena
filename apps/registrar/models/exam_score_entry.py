@@ -59,6 +59,12 @@ class ExamScoreEntryKind(models.TextChoices):
     # 2026-10-25 (sahib): təsdiqdən sonrakı 15 dəqiqə ərzində DAXİL EDƏNİN öz düzəlişi — sənədsiz,
     # amma tarixçədə ayrıca görünür (``exam_score_assessment.EditWindow``).
     WINDOW_EDIT = "window_edit", pgettext_lazy("registrar.exam_score_entry_kind", "Edit within 15 minutes")
+    # 2026-12-08 (sahib): GÜZƏŞT — İmtahan Mərkəzinin rəhbəri / əməkdaşı və ya RİM rəhbərinin sənədli qərarı ilə
+    # mövcud bala əlavə edilən bal. ``new_score − old_score`` = güzəştin məbləği; ləğv = mənfi deltalı YENİ güzəşt
+    # sətri (append-only). Bal ``FinalGrade.exam_score`` / Midterm ``ComponentScore``-a BİŞİRİLİR; tarixçəni oxuyan
+    # bütün yollar güzəşt sətrini «imtahan balı» saymamalıdır — bax ``apps.registrar.exam_score_ledger``.
+    # QƏSDƏN ``change_kinds()``-də deyil: dəyişiklik dialoqunda seçilmir, ayrıca güzəşt dialoqu var.
+    CONCESSION = "concession", pgettext_lazy("registrar.exam_score_entry_kind", "Concession")
 
     @classmethod
     def change_kinds(cls) -> tuple:
@@ -161,6 +167,21 @@ class ExamScoreEntry(ImmutableCorrectionEvidence):
         null=True,
         blank=True,
         help_text="Sual-sual ballar (siyahı) — tək yekun bal rejimində NULL.",
+    )
+    # 2026-12-08 (sahib, güzəşt): «kim daxil edib / kimin qərarı ilə» — qərarı verən şəxs (İmtahan Mərkəzinin
+    # rəhbəri / əməkdaşı və ya RİM rəhbəri); daxil edən ``entered_by``-dır. Ad snapshot-u — şəxs sonradan çıxsa da
+    # tarixçə qalır. Yalnız ``kind="concession"`` sətirlərində dolur; köhnə sətirlər üçün NULL / "".
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        db_index=False,
+        help_text="Güzəşt qərarını verən şəxs (yalnız güzəşt sətirlərində).",
+    )
+    decided_by_name = models.CharField(
+        max_length=200, blank=True, default="", help_text="Qərarı verən şəxsin adı (snapshot)."
     )
 
     objects = models.Manager()
