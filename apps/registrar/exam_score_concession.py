@@ -41,7 +41,7 @@ from core.roles import ProfileRole
 
 from . import exam_score_assessment as assessment_rules
 from . import exam_score_period_lock as period_lock
-from . import finals, gradebook, grade_audit
+from . import finals, grade_audit, gradebook
 from .audit_write import AuditWriteFailed, audit_failure_message
 from .corrections import correction_author_name
 from .exam_score_ledger import ledger_for, split_history
@@ -161,7 +161,9 @@ def max_amount(*, current, cap, raw_total) -> int:
 def raw_total(result) -> Decimal:
     """Clamp-sız «giriş + əsas imtahan + bonus» (25 %-dən əvvəl) — tavan və önbaxış buna əsaslanır."""
     return (
-        Decimal(result.get("entry_score") or 0) + Decimal(result.get("exam_score") or 0) + Decimal(result.get("bonus") or 0)
+        Decimal(result.get("entry_score") or 0)
+        + Decimal(result.get("exam_score") or 0)
+        + Decimal(result.get("bonus") or 0)
     )
 
 
@@ -256,7 +258,9 @@ class _Target:
         self.cell, self.component = None, component
         if assessment == ExamAssessment.MIDTERM:  # komponent ``_lock``-da qeydiyyatdan ƏVVƏL kilidlənib
             self.cell = (
-                ComponentScore.objects.select_for_update().filter(component=self.component, enrollment=enrollment).first()
+                ComponentScore.objects.select_for_update()
+                .filter(component=self.component, enrollment=enrollment)
+                .first()
             )
             self.current = self.cell.score if self.cell is not None else None
             self.cap = midterm_cap(offering, self.component)
@@ -267,7 +271,9 @@ class _Target:
 
     def write(self, new_score, *, by_user, request):
         if self.assessment != ExamAssessment.MIDTERM:
-            grade = finals.set_exam_score(enrollment=self.enrollment, score=new_score, by_user=by_user, source_note=SOURCE_NOTE)
+            grade = finals.set_exam_score(
+                enrollment=self.enrollment, score=new_score, by_user=by_user, source_note=SOURCE_NOTE
+            )
             if grade is None:
                 raise ValidationError(pgettext(_CTX, "Bu qeydiyyat aktiv deyil — bal yazılmadı."))
             return
@@ -462,7 +468,9 @@ def enrollment_for(offering, raw_id):
     if key is None:
         return None
     return (
-        Enrollment.objects.filter(offering=offering, pk=key).select_related("offering", "organization", "student").first()
+        Enrollment.objects.filter(offering=offering, pk=key)
+        .select_related("offering", "organization", "student")
+        .first()
     )
 
 
@@ -523,7 +531,11 @@ def _unchanged(row, split, questions) -> bool:
         return submitted == questions
     value = _num(row.get("score"))
     if row.get("appeal_cell"):
-        return value is None or value == split.appeal or (split.appeal is not None and value == split.base + split.concession)
+        return (
+            value is None
+            or value == split.appeal
+            or (split.appeal is not None and value == split.base + split.concession)
+        )
     current = split.base + split.concession if split.base is not None else None
     return value is None or value in (split.exam, split.base, current)
 

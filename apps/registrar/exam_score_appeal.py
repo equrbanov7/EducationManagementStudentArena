@@ -80,7 +80,9 @@ def attach_row(row) -> None:
     row["concession_set"] = bool(concession)
     row["concession_value"] = concession
     row["concession_display"] = f"{concession:+d}" if concession else ""
-    row["concession_effective"] = _int_text(split.base + split.concession) if concession and split.base is not None else ""
+    row["concession_effective"] = (
+        _int_text(split.base + split.concession) if concession and split.base is not None else ""
+    )
     row["concession_entry"] = next(
         (entry for entry in entries if concession and str(entry.get("id")) == split.concession_entry_id), None
     )

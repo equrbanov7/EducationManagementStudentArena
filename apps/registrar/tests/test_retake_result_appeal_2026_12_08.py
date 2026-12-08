@@ -19,14 +19,9 @@ from django.urls import reverse
 from apps.registrar import (
     exam_score_ledger,
     final_results,
-    finals,
-    retake_decisions,
-    retake_desk,
-    retake_media,
-    retake_results,
-    retake_services,
 )
 from apps.registrar import final_results_query as query
+from apps.registrar import finals, retake_decisions, retake_desk, retake_media, retake_results, retake_services
 from apps.registrar.models import ResitRecord, RetakeApplicationEvent, RetakeEventAction, RetakeStatus
 from core.rls import bypass_rls
 
@@ -240,9 +235,7 @@ class RetakeResultAppealTests(RetakeBase):
         self.assertFalse(bad.json()["ok"])
         with bypass_rls():
             self.assertEqual(ResitRecord.objects.get(enrollment=self.enrollment).resit_score, Decimal("17"))
-            self.assertEqual(
-                RetakeApplicationEvent.objects.filter(application=app, metadata__appeal=True).count(), 1
-            )
+            self.assertEqual(RetakeApplicationEvent.objects.filter(application=app, metadata__appeal=True).count(), 1)
 
     def test_desk_row_flag_for_appeal_roles_only(self):
         app = self._completed()

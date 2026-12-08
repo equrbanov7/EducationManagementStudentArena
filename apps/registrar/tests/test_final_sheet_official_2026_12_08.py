@@ -292,9 +292,7 @@ class OfficialSheetTest(TestCase):
         names = {ws.cell(row=row, column=2).value: row for row in range(10, 13)}
         for name, row in names.items():
             fills = {ws.cell(row=row, column=col).fill.fgColor.rgb[-6:] for col in range(1, 16)}
-            fonts = {
-                (getattr(ws.cell(row=row, column=col).font.color, "rgb", None) or "")[-6:] for col in range(1, 16)
-            }
+            fonts = {(getattr(ws.cell(row=row, column=col).font.color, "rgb", None) or "")[-6:] for col in range(1, 16)}
             if name == "Bayramov Kamran":
                 self.assertEqual(fills, {"FEE2E2"})
                 self.assertEqual(fonts, {"B91C1C"})

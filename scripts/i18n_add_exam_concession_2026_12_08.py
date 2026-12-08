@@ -167,8 +167,7 @@ STRINGS = {
         None,
         "The concession is added to the existing score; the final total cannot exceed 100. "
         "The decision document is required.",
-        "Льготные баллы добавляются к имеющемуся баллу; итог не может превышать 100. "
-        "Документ о решении обязателен.",
+        "Льготные баллы добавляются к имеющемуся баллу; итог не может превышать 100. " "Документ о решении обязателен.",
         "Tolerans puanı mevcut puana eklenir; nihai toplam 100'ü geçemez. Karar belgesi zorunludur.",
         "Die Kulanzpunkte werden zur vorhandenen Punktzahl addiert; das Endergebnis darf 100 nicht übersteigen. "
         "Das Entscheidungsdokument ist Pflicht.",
@@ -185,8 +184,7 @@ STRINGS = {
         "The concession is withdrawn — the score returns to its value before the concession. Note the reason.",
         "Льготные баллы отменяются — балл возвращается к значению до начисления. Укажите причину.",
         "Tolerans puanı geri alınır — puan tolerans öncesi değerine döner. Gerekçeyi yazın.",
-        "Die Kulanzpunkte werden zurückgenommen — die Punktzahl kehrt auf den Stand davor zurück. "
-        "Grund angeben.",
+        "Die Kulanzpunkte werden zurückgenommen — die Punktzahl kehrt auf den Stand davor zurück. " "Grund angeben.",
     ),
     ("django", _CTX, "Midterm"): (None, "Midterm", "Промежуточный экзамен", "Ara sınav", "Zwischenprüfung"),
     ("django", _CTX, "İmtahan"): (None, "Exam", "Экзамен", "Sınav", "Prüfung"),
@@ -218,7 +216,13 @@ STRINGS = {
         "Karar belgesi (PDF / görsel)",
         "Entscheidungsdokument (PDF / Bild)",
     ),
-    ("django", _CTX, "Ən çox %(mb)s MB."): (None, "At most %(mb)s MB.", "Не более %(mb)s МБ.", "En fazla %(mb)s MB.", "Höchstens %(mb)s MB."),
+    ("django", _CTX, "Ən çox %(mb)s MB."): (
+        None,
+        "At most %(mb)s MB.",
+        "Не более %(mb)s МБ.",
+        "En fazla %(mb)s MB.",
+        "Höchstens %(mb)s MB.",
+    ),
     ("django", _CTX, "Qeyd (istəyə bağlı)"): (
         None,
         "Note (optional)",

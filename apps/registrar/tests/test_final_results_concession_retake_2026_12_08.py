@@ -16,8 +16,9 @@ from unittest import mock
 from django.core.cache import cache
 from django.test import SimpleTestCase
 
-from apps.registrar import final_results, finals
+from apps.registrar import final_results
 from apps.registrar import final_results_query as query
+from apps.registrar import finals
 from apps.registrar.exam_score_entry import record_appeal_score_change
 from apps.registrar.models import ExamScoreEntry, ResitReason, ResitRecord, ResitStatus
 from apps.registrar.tests.test_analytics import _AnalyticsBase

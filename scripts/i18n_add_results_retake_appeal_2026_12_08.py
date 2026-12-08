@@ -18,7 +18,12 @@ _RT = "registrar.retake"
 
 #: (domen, kontekst, msgid) → (en, ru, tr, de)
 STRINGS = {
-    ("django", _RT, "Apellyasiya sənədi"): ("Appeal document", "Документ апелляции", "İtiraz belgesi", "Einspruchsdokument"),
+    ("django", _RT, "Apellyasiya sənədi"): (
+        "Appeal document",
+        "Документ апелляции",
+        "İtiraz belgesi",
+        "Einspruchsdokument",
+    ),
     ("django", _RT, "(yalnız «Apellyasiya balı» üçün)"): (
         "(only for «Appeal score»)",
         "(только для «Балл апелляции»)",

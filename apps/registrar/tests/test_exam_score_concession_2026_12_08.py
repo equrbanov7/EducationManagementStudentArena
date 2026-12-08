@@ -18,7 +18,8 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.registrar import analytics, exam_score_concession as concession
+from apps.registrar import analytics
+from apps.registrar import exam_score_concession as concession
 from apps.registrar import exam_score_entry as service
 from apps.registrar import exam_score_sheets as sheets
 from apps.registrar import finals, interim_components
@@ -117,7 +118,9 @@ class ExamConcessionServiceTest(_Helpers, MidtermPeriodFixture, TestCase):
                 self._grant(2, user=self.teacher)
             entry = self._grant(2, user=self.staff)
             self.assertEqual(self._final(), Decimal("32"))
-            self.assertEqual((entry.kind, entry.old_score, entry.new_score), ("concession", Decimal("30"), Decimal("32")))
+            self.assertEqual(
+                (entry.kind, entry.old_score, entry.new_score), ("concession", Decimal("30"), Decimal("32"))
+            )
             self.assertEqual(entry.decided_by_id, self.staff.pk)  # defolt — cari aktor
 
     def test_candidates_are_the_three_roles_and_current_user_first(self):
@@ -216,9 +219,11 @@ class ExamConcessionServiceTest(_Helpers, MidtermPeriodFixture, TestCase):
             self._save([self._exam(31)])
             self._set_total(70)
             self._grant(2)
-            enrollment = type(self.enrollments[0]).objects.select_related(
-                "offering", "offering__subject", "offering__group"
-            ).get(pk=self.enrollments[0].pk)
+            enrollment = (
+                type(self.enrollments[0])
+                .objects.select_related("offering", "offering__subject", "offering__group")
+                .get(pk=self.enrollments[0].pk)
+            )
             maps = analytics.build_evaluation_maps(self.org, [enrollment])
             result = analytics.evaluate_enrollment(enrollment, maps)
         self.assertEqual(Decimal(result["total"]), Decimal("72"))
@@ -290,9 +295,10 @@ class ExamConcessionServiceTest(_Helpers, MidtermPeriodFixture, TestCase):
             self.assertEqual((row["exam_base_display"], row["appeal_display"]), ("30", "36"))
             self.assertEqual((row["concession_display"], row["concession_effective"]), ("+2", "38"))
             self.assertEqual(row["question_scores"], [30])
-            self.assertEqual(service.exam_score_appeal.latest_appeals([self.enrollments[0].pk], FINAL), {
-                str(self.enrollments[0].pk): Decimal("36")
-            })
+            self.assertEqual(
+                service.exam_score_appeal.latest_appeals([self.enrollments[0].pk], FINAL),
+                {str(self.enrollments[0].pk): Decimal("36")},
+            )
 
     # ── ləğv ─────────────────────────────────────────────────────────────────
     def test_revoke_needs_note_and_restores_score(self):
@@ -355,7 +361,9 @@ class ExamConcessionServiceTest(_Helpers, MidtermPeriodFixture, TestCase):
                 self._component_correction(26)
             self.assertIn("əvvəl güzəşti ləğv edin", " ".join(ctx.exception.messages))
             self.assertEqual(self._midterm(), Decimal("23"))
-            concession.revoke_concession(enrollment=self.enrollments[0], assessment=MIDTERM, note="ləğv", by_user=self.rim)
+            concession.revoke_concession(
+                enrollment=self.enrollments[0], assessment=MIDTERM, note="ləğv", by_user=self.rim
+            )
             self.assertEqual(self._midterm(), Decimal("20"))
             self._component_correction(26)  # güzəşt ləğv olunub → adi sənədli düzəliş keçir
             self.assertEqual(self._midterm(), Decimal("26"))
