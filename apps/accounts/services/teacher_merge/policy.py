@@ -186,6 +186,7 @@ _REPOINT = (
     "subject_folder.TaskDeadline.set_by",
     # surveys — müəllim haqqında sorğu nəticələri, müəllimin öz iştirakı
     "surveys.Survey.created_by",
+    "surveys.SurveyActionItem.created_by",
     "surveys.SurveyCampaign.created_by",
     "surveys.SurveyDraft.user",
     "surveys.SurveyGateSkip.user",
@@ -245,6 +246,9 @@ _KEEP_PERSONAL = (
     "labs.ScienceRoomSave.user",
     "monitoring.SecurityEvent.user",
     "notifications.PushDevice.user",
+    # «Risk altında» bildiriş jurnalı (2026-12-08) — təkrar göndərməni bloklayan şəxsi iz; (təşkilat, alıcı, açar)
+    # unikal olduğu üçün hədəfdə toqquşardı — mənbə hesabda qalır.
+    "registrar.AtRiskNotice.recipient",
 )
 
 #: DB trigger-i UPDATE-i qadağan edən (append-only / dəyişməz) və ya tarixi «kim etdi» sübutu.
