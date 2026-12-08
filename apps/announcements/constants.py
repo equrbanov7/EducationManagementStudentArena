@@ -55,8 +55,24 @@ ATTACHMENT_MAX_MB = 10
 ATTACHMENTS_PER_ANNOUNCEMENT = 5
 ATTACHMENT_ACCEPT = ",".join(sorted(ATTACHMENT_EXTENSIONS))
 
-PAGE_SIZE = 10
+#: 2026-12-08: şəbəkə görünüşü (2/3/4 sütun) üçün 12 — hər sütun sayına bölünür.
+PAGE_SIZE = 12
 MANAGE_PAGE_SIZE = 20
+#: Elan şəkli (sahib 2026-12-08). Yüklənən şəkil Pillow ilə YENİDƏN kodlanır (EXIF/metadata və
+#: «poliqlot» fayllar atılır), uzun tərəfi ``IMAGE_MAX_SIDE``-a qədər kiçildilir, JPEG kimi saxlanılır.
+IMAGE_EXTENSIONS = frozenset({".jpg", ".jpeg", ".png", ".webp"})
+IMAGE_ACCEPT = ",".join(sorted(IMAGE_EXTENSIONS))
+IMAGE_MAX_MB = 8
+IMAGE_MAX_SIDE = 1600
+#: Pillow «decompression bomb» həddi — bundan böyük piksel sayı rədd olunur.
+IMAGE_MAX_PIXELS = 40_000_000
+
+#: Çoxdilli elan (sahib 2026-12-08): az əsas dildir; bunlar əlavə tərcümə dilləridir
+#: (sorğu qurucusundakı ``SURVEY_EXTRA_LANGUAGES`` qaydası ilə eyni).
+EXTRA_LANGUAGES = ("en", "ru", "tr", "de")
+#: Tərcümə olunan sahələr (``Announcement.translations[<dil>]``).
+TRANSLATED_FIELDS = ("title", "summary", "body")
+
 #: «Yeni» nişanı yalnız son N gündə dərc olunmuş oxunmamış elanlara (köhnə arxiv «yeni» deyil).
 UNREAD_WINDOW_DAYS = 60
 #: Unit seçimi: maksimum hədəf bölmə sayı.

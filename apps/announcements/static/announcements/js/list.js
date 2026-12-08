@@ -4,6 +4,9 @@
  * AJAX ilə yenidən yüklənəndə heç nə yenidən bağlanmır; skript təkrar icra olunsa da qoruyucu
  * bayraq ikinci qeydiyyatın qarşısını alır. Server cavabı hazır HTML fraqmentidir
  * (`/elanlar/api/list/` → `_list.html`) — klientdə mətn HTML kimi qurulmur.
+ *
+ * 2026-12-08: kateqoriya seqmenti (gizli `category` sahəsi) və görünüş açarı (şəbəkə / siyahı; defolt şəbəkə,
+ * seçim `localStorage`-da saxlanılır, kökdə `data-ann-view-mode`).
  */
 (function () {
     "use strict";
@@ -120,6 +123,53 @@
             if (search) { window.EMSSearchInput.sync(search); }
             load(root, 1);
         }
+    });
+
+    var VIEW_KEY = "ems.announcements.view";
+
+    function storedView() {
+        try {
+            var value = window.localStorage.getItem(VIEW_KEY);
+            return value === "list" ? "list" : "grid";
+        } catch (e) { return "grid"; }
+    }
+
+    function applyView(root, mode) {
+        root.setAttribute("data-ann-view-mode", mode);
+        root.querySelectorAll("[data-ann-view]").forEach(function (button) {
+            var on = button.getAttribute("data-ann-view") === mode;
+            button.classList.toggle("is-on", on);
+            button.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+    }
+
+    window.EMSDelegate.on("click", "[data-ann-root] [data-ann-view]", function (event, button) {
+        event.preventDefault();
+        var root = rootOf(button);
+        if (!root) { return; }
+        var mode = button.getAttribute("data-ann-view") === "list" ? "list" : "grid";
+        applyView(root, mode);
+        try { window.localStorage.setItem(VIEW_KEY, mode); } catch (e) { /* gizli rejim — vacib deyil */ }
+    });
+
+    window.EMSDelegate.on("click", "[data-ann-root] [data-ann-cat]", function (event, button) {
+        event.preventDefault();
+        var root = rootOf(button);
+        var field = root ? root.querySelector("[data-ann-category]") : null;
+        if (!field) { return; }
+        field.value = button.getAttribute("data-ann-cat") || "";
+        root.querySelectorAll("[data-ann-cat]").forEach(function (other) {
+            var on = other === button;
+            other.classList.toggle("is-on", on);
+            other.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        load(root, 1);
+    });
+
+    window.EMSReady(function () {
+        document.querySelectorAll("[data-ann-root][data-ann-cabinet]").forEach(function (root) {
+            applyView(root, storedView());
+        });
     });
 
     window.EMSDelegate.on("click", "[data-ann-root] [data-ann-page]", function (event, button) {

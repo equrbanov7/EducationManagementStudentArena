@@ -1,10 +1,12 @@
 {% load i18n %}
-<article class="ann-card ann-card--p{{ item.priority }}{% if item.pin_rank %} is-pinned{% endif %}{% if item.is_new %} is-new{% endif %}{% if item.state == 'expired' %} is-expired{% endif %}{% if item.requires_ack and not item.ack_at %} is-ack-pending{% endif %}">
+<article class="ann-card ann-card--p{{ item.priority }}{% if item.image %} has-image{% endif %}{% if item.pin_rank %} is-pinned{% endif %}{% if item.is_new %} is-new{% endif %}{% if item.state == 'expired' %} is-expired{% endif %}{% if item.requires_ack and not item.ack_at %} is-ack-pending{% endif %}">
     <a class="ann-card__link" href="{{ profile_base_url }}?section=announcements&amp;elan={{ item.pk }}" data-section="announcements">
+        {% include "announcements/cabinet/_media.html" %}
+        <span class="ann-card__content">
         <span class="ann-card__top">
             {% include "announcements/cabinet/_chips.html" %}
         </span>
-        <span class="ann-card__title">{{ item.title }}</span>
+        <span class="ann-card__title"{% if item.display_language != "az" %} lang="{{ item.display_language }}"{% endif %}>{{ item.title }}</span>
         {% if item.summary %}<span class="ann-card__summary">{{ item.summary }}</span>{% elif item.body %}<span class="ann-card__summary">{{ item.body|truncatechars:180 }}</span>{% endif %}
         <span class="ann-card__meta">
             <span><i class="far fa-calendar" aria-hidden="true"></i> {{ item.publish_at|date:"d.m.Y" }}</span>
@@ -12,6 +14,7 @@
             {% with n=item.attachments.all|length %}{% if n %}<span><i class="fas fa-paperclip" aria-hidden="true"></i> {{ n }}</span>{% endif %}{% endwith %}
             {% if item.requires_ack %}{% if item.ack_at %}<span class="ann-card__ack is-done"><i class="fas fa-circle-check" aria-hidden="true"></i> {% blocktrans trimmed with day=item.ack_at|date:"d.m.Y" context "announcements.cabinet" %}Təsdiq edildi {{ day }}{% endblocktrans %}</span>{% else %}<span class="ann-card__ack is-pending"><i class="fas fa-hourglass-half" aria-hidden="true"></i> {% trans "Təsdiq gözləyir" context "announcements.cabinet" %}</span>{% endif %}{% endif %}
             {% if item.is_applied %}<span class="ann-card__apply is-done"><i class="fas fa-check" aria-hidden="true"></i> {% trans "Müraciət edilib" context "announcements.cabinet" %}</span>{% elif item.has_apply %}<span class="ann-card__apply"><i class="fas fa-paper-plane" aria-hidden="true"></i> {% trans "Müraciət mümkündür" context "announcements.cabinet" %}</span>{% endif %}
+        </span>
         </span>
     </a>
 </article>

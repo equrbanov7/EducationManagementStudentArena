@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import uuid
 
-from django.http import Http404
+from django.http import FileResponse, Http404
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import dateformat, timezone
@@ -20,7 +20,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from core.download_types import attachment_file_response
 
-from ..models import AnnouncementAttachment
+from ..models import Announcement, AnnouncementAttachment
 from ..services import access
 from ..services import apply as apply_service
 from ..services import popup, queries
@@ -153,4 +153,31 @@ def attachment_download(request, announcement_id, attachment_id):
     return attachment_file_response(attachment.file, filename=attachment.original_name)
 
 
-__all__ = ["ack", "apply", "attachment_download", "list_fragment", "mark_read", "popup_seen"]
+@require_GET
+@member_endpoint
+def announcement_image(request, announcement_id):
+    """Elan şəkli — sənədlə eyni icazə qapısı (elanı görən və ya idarə edən); həmişə yenidən kodlanmış JPEG.
+
+    ``inline`` + ``nosniff``; URL-də ``?v=<updated_at>`` olduğu üçün brauzer keşi qısa müddət saxlaya bilər
+    (yalnız şəxsi keş — ``private``).
+    """
+    organization = request.organization
+    announcement = Announcement.objects.filter(organization=organization, pk=announcement_id).first()
+    if announcement is None or not announcement.image:
+        raise Http404
+    if queries.get_visible(organization, _viewer(request), announcement_id) is None:
+        scope = access.manage_scope(request.user, organization, request=request)
+        if not access.can_edit(scope, request.user, announcement, organization):
+            raise Http404
+    try:
+        handle = announcement.image.open("rb")
+    except (OSError, ValueError) as exc:  # pragma: no cover — itmiş fayl
+        raise Http404 from exc
+    response = FileResponse(handle, content_type="image/jpeg")
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Cache-Control"] = "private, max-age=3600"
+    response["Content-Disposition"] = "inline"
+    return response
+
+
+__all__ = ["ack", "announcement_image", "apply", "attachment_download", "list_fragment", "mark_read", "popup_seen"]

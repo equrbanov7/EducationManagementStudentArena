@@ -1,39 +1,49 @@
 {% load i18n %}
-{% comment %}Filtr zolağı — axtarış (300 ms debounce, serverdə dözümlü), kateqoriya, vəziyyət, sıralama,
-«Oxunmamış», «Son tarixli» və «Təsdiq gözləyənlər» (məcburi, hələ təsdiqlənməmiş) açarları. Native select YOXDUR — layihənin bootstrap select komponenti.{% endcomment %}
-<form class="ann-filters" data-ann-filters role="search" aria-label="{% trans 'Elan filtrləri' context 'announcements.cabinet' %}" novalidate>
-    <div class="ann-filters__search">
-        <i class="fas fa-magnifying-glass ann-filters__search-icon" aria-hidden="true"></i>
-        <input type="search" name="q" value="{{ params.q }}" class="ems-input ann-filters__input" maxlength="100"
-               placeholder="{% trans 'Başlıq və ya mətndə axtar…' context 'announcements.cabinet' %}"
-               aria-label="{% trans 'Elanlarda axtar' context 'announcements.cabinet' %}" autocomplete="off" data-ann-search>
+{% comment %}Filtr paneli (sahib 2026-12-08: «İmtahanlarım»dakı kimi səliqəli, şəbəkə görünüşü defolt).
+1-ci sətir: axtarış (vahid EMSSearchInput) · vəziyyət · sıralama · görünüş (şəbəkə / siyahı).
+2-ci sətir: kateqoriya seqmenti (gizli `category` sahəsini doldurur) · «Oxunmamış», «Son tarixli»,
+«Təsdiq gözləyənlər» çipləri. Native select YOXDUR — layihənin bootstrap select komponenti. JS-siz də forma işləyir.{% endcomment %}
+<form class="ann-toolbar" data-ann-filters role="search" aria-label="{% trans 'Elan filtrləri' context 'announcements.cabinet' %}" novalidate>
+    <div class="ann-toolbar__row">
+        <div class="ann-toolbar__search">
+            <i class="fas fa-magnifying-glass ann-toolbar__search-icon" aria-hidden="true"></i>
+            <input type="search" name="q" value="{{ params.q }}" class="ems-input ann-toolbar__input" maxlength="100"
+                   placeholder="{% trans 'Başlıq və ya mətndə axtar…' context 'announcements.cabinet' %}"
+                   aria-label="{% trans 'Elanlarda axtar' context 'announcements.cabinet' %}" autocomplete="off" data-ann-search>
+        </div>
+        <div class="bootstrap-single-select bootstrap-single-select--ems ann-toolbar__select">
+            <select name="state" class="ems-select bootstrap-single-select__native" data-bootstrap-select
+                    aria-label="{% trans 'Vəziyyət' context 'announcements.cabinet' %}">
+                <option value="active"{% if params.state == "active" %} selected{% endif %}>{% trans "Aktiv" context "announcements.cabinet" %}</option>
+                <option value="expired"{% if params.state == "expired" %} selected{% endif %}>{% trans "Müddəti bitmiş" context "announcements.cabinet" %}</option>
+                <option value="all"{% if params.state == "all" %} selected{% endif %}>{% trans "Hamısı" context "announcements.cabinet" %}</option>
+            </select>
+        </div>
+        <div class="bootstrap-single-select bootstrap-single-select--ems ann-toolbar__select">
+            <select name="sort" class="ems-select bootstrap-single-select__native" data-bootstrap-select
+                    aria-label="{% trans 'Sıralama' context 'announcements.cabinet' %}">
+                <option value="new"{% if params.sort == "new" %} selected{% endif %}>{% trans "Ən yeni" context "announcements.cabinet" %}</option>
+                <option value="deadline"{% if params.sort == "deadline" %} selected{% endif %}>{% trans "Son tarix yaxın olan" context "announcements.cabinet" %}</option>
+                <option value="priority"{% if params.sort == "priority" %} selected{% endif %}>{% trans "Prioritet" context "announcements.cabinet" %}</option>
+            </select>
+        </div>
+        <div class="ann-viewtoggle" role="group" aria-label="{% trans 'Görünüş' context 'announcements.cabinet' %}">
+            <button type="button" class="is-on" data-ann-view="grid" aria-pressed="true" title="{% trans 'Kartlar' context 'announcements.cabinet' %}" aria-label="{% trans 'Kartlar' context 'announcements.cabinet' %}"><i class="fas fa-table-cells-large" aria-hidden="true"></i></button>
+            <button type="button" data-ann-view="list" aria-pressed="false" title="{% trans 'Siyahı' context 'announcements.cabinet' %}" aria-label="{% trans 'Siyahı' context 'announcements.cabinet' %}"><i class="fas fa-list" aria-hidden="true"></i></button>
+        </div>
     </div>
-    <div class="bootstrap-single-select bootstrap-single-select--ems ann-filters__select">
-        <select name="category" class="ems-select bootstrap-single-select__native" data-bootstrap-select
-                aria-label="{% trans 'Kateqoriya' context 'announcements.cabinet' %}">
-            <option value="">{% trans "Bütün kateqoriyalar" context "announcements.cabinet" %}</option>
-            {% for value, label in categories %}<option value="{{ value }}"{% if params.category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
-        </select>
-    </div>
-    <div class="bootstrap-single-select bootstrap-single-select--ems ann-filters__select">
-        <select name="state" class="ems-select bootstrap-single-select__native" data-bootstrap-select
-                aria-label="{% trans 'Vəziyyət' context 'announcements.cabinet' %}">
-            <option value="active"{% if params.state == "active" %} selected{% endif %}>{% trans "Aktiv" context "announcements.cabinet" %}</option>
-            <option value="expired"{% if params.state == "expired" %} selected{% endif %}>{% trans "Müddəti bitmiş" context "announcements.cabinet" %}</option>
-            <option value="all"{% if params.state == "all" %} selected{% endif %}>{% trans "Hamısı" context "announcements.cabinet" %}</option>
-        </select>
-    </div>
-    <div class="bootstrap-single-select bootstrap-single-select--ems ann-filters__select">
-        <select name="sort" class="ems-select bootstrap-single-select__native" data-bootstrap-select
-                aria-label="{% trans 'Sıralama' context 'announcements.cabinet' %}">
-            <option value="new"{% if params.sort == "new" %} selected{% endif %}>{% trans "Ən yeni" context "announcements.cabinet" %}</option>
-            <option value="deadline"{% if params.sort == "deadline" %} selected{% endif %}>{% trans "Son tarix yaxın olan" context "announcements.cabinet" %}</option>
-            <option value="priority"{% if params.sort == "priority" %} selected{% endif %}>{% trans "Prioritet" context "announcements.cabinet" %}</option>
-        </select>
-    </div>
-    <div class="ann-filters__toggles">
-        <label class="ann-toggle"><input type="checkbox" name="unread" value="1"{% if params.unread %} checked{% endif %}> <span>{% trans "Oxunmamış" context "announcements.cabinet" %}</span></label>
-        <label class="ann-toggle"><input type="checkbox" name="deadline" value="1"{% if params.has_deadline %} checked{% endif %}> <span>{% trans "Son tarixli" context "announcements.cabinet" %}</span></label>
-        <label class="ann-toggle ann-toggle--ack"><input type="checkbox" name="pending" value="1"{% if params.pending %} checked{% endif %}> <span><i class="fas fa-shield-halved" aria-hidden="true"></i> {% trans "Təsdiq gözləyənlər" context "announcements.cabinet" %}</span></label>
+    <div class="ann-toolbar__row ann-toolbar__row--chips">
+        <input type="hidden" name="category" value="{{ params.category }}" data-ann-category>
+        <div class="ann-seg" role="group" aria-label="{% trans 'Kateqoriya' context 'announcements.cabinet' %}">
+            <button type="button" class="ann-seg__btn{% if not params.category %} is-on{% endif %}" data-ann-cat="" aria-pressed="{% if params.category %}false{% else %}true{% endif %}">{% trans "Hamısı" context "announcements.cabinet" %}</button>
+            {% for value, label in categories %}
+            <button type="button" class="ann-seg__btn{% if params.category == value %} is-on{% endif %}" data-ann-cat="{{ value }}" aria-pressed="{% if params.category == value %}true{% else %}false{% endif %}"><span class="ann-seg__dot ann-seg__dot--{{ value }}" aria-hidden="true"></span>{{ label }}</button>
+            {% endfor %}
+        </div>
+        <div class="ann-toolbar__toggles">
+            <label class="ann-pill"><input type="checkbox" name="unread" value="1"{% if params.unread %} checked{% endif %}> <span><i class="fas fa-circle ann-pill__dot" aria-hidden="true"></i> {% trans "Oxunmamış" context "announcements.cabinet" %}</span></label>
+            <label class="ann-pill"><input type="checkbox" name="deadline" value="1"{% if params.has_deadline %} checked{% endif %}> <span><i class="far fa-clock" aria-hidden="true"></i> {% trans "Son tarixli" context "announcements.cabinet" %}</span></label>
+            <label class="ann-pill ann-pill--ack"><input type="checkbox" name="pending" value="1"{% if params.pending %} checked{% endif %}> <span><i class="fas fa-shield-halved" aria-hidden="true"></i> {% trans "Təsdiq gözləyənlər" context "announcements.cabinet" %}</span></label>
+        </div>
     </div>
 </form>

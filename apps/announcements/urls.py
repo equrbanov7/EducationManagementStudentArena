@@ -17,6 +17,7 @@ urlpatterns = [
     path("api/<uuid:announcement_id>/read/", views.mark_read, name="read"),
     path("api/<uuid:announcement_id>/ack/", views.ack, name="ack"),
     path("api/<uuid:announcement_id>/apply/", views.apply, name="apply"),
+    path("api/<uuid:announcement_id>/image/", views.announcement_image, name="image"),
     path(
         "api/<uuid:announcement_id>/files/<uuid:attachment_id>/",
         views.attachment_download,

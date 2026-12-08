@@ -1,0 +1,60 @@
+/* Elan formu: şəkil + dillər (sahib 2026-12-08). Tokenlər — ems_ui (`--ems-*`); mətn rəngləri neutral-500+. */
+
+/* ── Şəkil ─────────────────────────────────────────────────────────────────── */
+.annm-image { display: grid; grid-template-columns: minmax(220px, 360px) 1fr; gap: var(--ems-sp-5); align-items: start; }
+.annm-image__preview {
+    position: relative; aspect-ratio: 16 / 9; border-radius: var(--ems-r-xl); overflow: hidden;
+    border: 1px solid var(--ems-border); background: var(--ems-bg-subtle);
+}
+.annm-image__preview img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .15s; }
+.annm-image__preview.is-removed img { opacity: .3; }
+.annm-image__preview.is-empty { border-style: dashed; display: grid; place-items: center; }
+.annm-image__placeholder { display: inline-flex; align-items: center; gap: 8px; color: var(--ems-neutral-500); font-weight: 600; }
+.annm-image__placeholder i { font-size: 1.25rem; }
+.annm-image__controls { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ems-sp-3); }
+.annm-image__pick { cursor: pointer; }
+.annm-image__input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.annm-image__pick:focus-within { box-shadow: var(--ems-sh-focus); }
+
+/* ── Kart izahı ─ */
+.annm-card__hint { margin: 4px 0 0; color: var(--ems-neutral-600); font-size: var(--ems-fs-sm, .875rem); }
+
+/* ── Dillər ────────────────────────────────────────────────────────────────── */
+.annm-langs { display: flex; flex-wrap: wrap; gap: var(--ems-sp-2); margin: var(--ems-sp-3) 0 var(--ems-sp-4); }
+.annm-lang {
+    display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px;
+    border: 1px solid var(--ems-border); border-radius: var(--ems-r-pill); background: var(--ems-bg);
+    font-weight: 600; color: var(--ems-neutral-700); cursor: pointer; transition: border-color .14s, background-color .14s;
+}
+.annm-lang:hover { border-color: var(--ems-primary-300); }
+.annm-lang input { accent-color: var(--ems-primary-600); }
+.annm-lang:has(input:checked) { border-color: var(--ems-primary-400); background: var(--ems-primary-50); color: var(--ems-primary-700); }
+.annm-lang:has(input:focus-visible) { box-shadow: var(--ems-sh-focus); }
+.annm-lang--base { cursor: default; background: var(--ems-bg-subtle); color: var(--ems-neutral-700); }
+.annm-lang--base i { font-size: .75rem; color: var(--ems-neutral-500); }
+.annm-lang__code {
+    display: inline-grid; place-items: center; min-width: 28px; height: 20px; padding: 0 5px; border-radius: 6px;
+    background: var(--ems-neutral-100); color: var(--ems-neutral-700); font-size: .72rem; font-weight: 800; letter-spacing: .04em;
+}
+.annm-tr { border: 1px solid var(--ems-border); border-radius: var(--ems-r-xl); margin-top: var(--ems-sp-3); background: var(--ems-bg); }
+.annm-tr[hidden] { display: none; }
+.annm-tr__head {
+    display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: pointer; font-weight: 700;
+    color: var(--ems-neutral-800); list-style: none;
+}
+.annm-tr__head::-webkit-details-marker { display: none; }
+.annm-tr__head::after {
+    content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--ems-neutral-500);
+    border-bottom: 2px solid var(--ems-neutral-500); transform: rotate(45deg); transition: transform .15s;
+}
+.annm-tr[open] > .annm-tr__head::after { transform: rotate(-135deg); }
+.annm-tr__body { padding: 4px 16px 16px; border-top: 1px solid var(--ems-neutral-100); }
+
+@media (max-width: 720px) {
+    .annm-image { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+    .annm-lang__chip, .annm-image__pick { min-height: 40px; }
+    .annm-tr__body { padding: 4px 12px 12px; }
+}

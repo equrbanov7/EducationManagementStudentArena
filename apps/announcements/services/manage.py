@@ -107,6 +107,8 @@ def save_announcement(request, organization, scope, data, *, announcement=None) 
     announcement.body = (announcement.body or "").strip()
     announcement.audience_families = families
     announcement.audience_units = units
+    announcement.languages = list(data.get("languages") or [])
+    announcement.translations = dict(data.get("translations") or {})
     mode = data.get("apply_mode") or ApplyMode.NONE
     announcement.apply_mode = mode
     announcement.apply_kind = data.get("apply_kind_obj") if mode == ApplyMode.INTERNAL else None
@@ -129,6 +131,7 @@ def save_announcement(request, organization, scope, data, *, announcement=None) 
                 "units": units,
                 "popup": announcement.show_as_popup,
                 "mandatory": announcement.requires_ack,
+                "languages": announcement.languages,
             },
         )
     snapshot.sync_snapshot(organization)

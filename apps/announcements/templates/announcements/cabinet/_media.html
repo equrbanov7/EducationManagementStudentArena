@@ -1,0 +1,5 @@
+{% comment %}Kartın üz şəkli: yüklənmiş şəkil (icazə qapılı uc) və ya kateqoriya rəngində ikonlu fon.{% endcomment %}
+<span class="ann-card__media{% if item.image %} has-image{% else %} ann-card__media--{{ item.category }}{% endif %}" aria-hidden="true">
+    {% if item.image %}<img src="{% url 'announcements:image' item.pk %}?v={{ item.updated_at|date:'U' }}" alt="" loading="lazy" decoding="async">
+    {% else %}<i class="fas {% if item.category == 'academic' %}fa-graduation-cap{% elif item.category == 'exam' %}fa-file-pen{% elif item.category == 'event' %}fa-calendar-days{% elif item.category == 'urgent' %}fa-triangle-exclamation{% else %}fa-bullhorn{% endif %}"></i>{% endif %}
+</span>

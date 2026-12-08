@@ -3,6 +3,7 @@
  *   * «Kim görəcək: … — təxminən N nəfər» canlı xülasəsi (debounce-lu GET, əhatə serverdə);
  *   * «Müraciət et» rejiminə görə sahələrin göstərilməsi;
  *   * başlıq/xülasə simvol sayğacı (`data-annm-count`);
+ *   * dil seçimi → həmin dilin tərcümə panelini göstər/gizlət; şəkil seçiləndə önizləmə (2026-12-08);
  *   * məcburi elanın alıcı siyahısı: vəziyyət tabları, axtarış (300 ms debounce), səhifələmə.
  * AJAX-safe: `EMSDelegate` + `EMSReady` (idempotent; qoruyucu bayraq təkrar qeydiyyatı kəsir).
  */
@@ -189,6 +190,48 @@
         updateCounter(input);
     });
 
+    // Dillər (2026-12-08): seçilmiş dilin paneli görünür, seçim götürüləndə gizlənir (mətn silinmir — server
+    // seçilməmiş dili saxlamır).
+    function syncLangPanels(root) {
+        root.querySelectorAll("[data-annm-lang-toggle]").forEach(function (box) {
+            var panel = root.querySelector('[data-annm-lang-panel="' + box.value + '"]');
+            if (panel) { panel.hidden = !box.checked; }
+        });
+    }
+
+    window.EMSDelegate.on("change", "[data-annm-langs] [data-annm-lang-toggle]", function (event, box) {
+        var root = box.closest("[data-annm-langs]");
+        if (!root) { return; }
+        syncLangPanels(root);
+        var panel = root.querySelector('[data-annm-lang-panel="' + box.value + '"]');
+        if (box.checked && panel) {
+            panel.open = true;
+            var title = panel.querySelector("input");
+            if (title) { title.focus(); }
+        }
+    });
+
+    // Şəkil önizləməsi: yalnız klientdə (yükləmə forma ilə gedir). Köhnə obyekt URL-i azad edilir.
+    window.EMSDelegate.on("change", "[data-annm-image] [data-annm-image-input]", function (event, input) {
+        var root = input.closest("[data-annm-image]");
+        var img = root ? root.querySelector("[data-annm-image-img]") : null;
+        var box = root ? root.querySelector("[data-annm-image-preview]") : null;
+        var file = input.files && input.files[0];
+        if (!img || !box || !file || !window.URL || typeof window.URL.createObjectURL !== "function") { return; }
+        if (img.__annmUrl) { window.URL.revokeObjectURL(img.__annmUrl); }
+        img.__annmUrl = window.URL.createObjectURL(file);
+        img.src = img.__annmUrl;
+        img.hidden = false;
+        box.classList.remove("is-empty", "is-removed");
+        var remove = root.querySelector("[data-annm-image-remove]");
+        if (remove) { remove.checked = false; }
+    });
+
+    window.EMSDelegate.on("change", "[data-annm-image] [data-annm-image-remove]", function (event, box) {
+        var preview = box.closest("[data-annm-image]").querySelector("[data-annm-image-preview]");
+        if (preview) { preview.classList.toggle("is-removed", box.checked); }
+    });
+
     window.EMSReady(function () {
         document.querySelectorAll("[data-annm-audience]").forEach(function (root) {
             updateCount(root);
@@ -199,5 +242,6 @@
         });
         document.querySelectorAll("[data-annm-apply]").forEach(updateApplyPanes);
         document.querySelectorAll("[data-annm-count]").forEach(updateCounter);
+        document.querySelectorAll("[data-annm-langs]").forEach(syncLangPanels);
     });
 })();

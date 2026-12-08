@@ -39,6 +39,11 @@ from .constants import (
 _CTX = "announcements.model"
 
 
+def announcement_image_path(instance, filename: str) -> str:
+    """``announcements/<org>/<announcement>/cover-<uuid>.jpg`` — orijinal ad diskə yazılmır."""
+    return f"announcements/{instance.organization_id}/{instance.pk}/cover-{uuid.uuid4().hex}.jpg"
+
+
 class Announcement(UUIDModel, TimeStampedModel):
     organization = models.ForeignKey(
         "organizations.Organization", on_delete=models.CASCADE, related_name="announcements"
@@ -89,6 +94,14 @@ class Announcement(UUIDModel, TimeStampedModel):
     deleted_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
+    #: Sahib 2026-12-08: elan şəkli — kartın üstündə və detalda. Yalnız icazə qapılı uçla verilir
+    #: (``views.user.announcement_image``); fayl serverdə yenidən kodlanmış JPEG-dir (``services/images``).
+    image = models.FileField(max_length=255, upload_to=announcement_image_path, blank=True, default="", db_default="")
+    #: Sahib 2026-12-08: çoxdilli elan. ``languages`` — əlavə dillər (``EXTRA_LANGUAGES``), az həmişə əsasdır;
+    #: ``translations`` = ``{"en": {"title": …, "summary": …, "body": …}}``. Səhifə dili bu dillərdən biridirsə
+    #: və tərcümə doludursa həmin mətn göstərilir, əks halda az (``services/i18n.localize``).
+    languages = models.JSONField(default=list, blank=True, db_default=[])
+    translations = models.JSONField(default=dict, blank=True, db_default={})
 
     class Meta:
         verbose_name = pgettext_lazy(_CTX, "elan")

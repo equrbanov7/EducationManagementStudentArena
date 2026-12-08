@@ -132117,3 +132117,70 @@ msgstr "keine veröffentlichten Materialien"
 msgctxt "subject_folder.ui"
 msgid "MÜƏLLİM"
 msgstr "LEHRKRÄFTE"
+
+msgctxt "announcements.cabinet"
+msgid "Görünüş"
+msgstr "Ansicht"
+
+msgctxt "announcements.cabinet"
+msgid "Kartlar"
+msgstr "Karten"
+
+msgctxt "announcements.cabinet"
+msgid "Siyahı"
+msgstr "Liste"
+
+msgctxt "announcements.manage"
+msgid "Dillər"
+msgstr "Sprachen"
+
+msgctxt "announcements.manage"
+msgid "Şəkil"
+msgstr "Bild"
+
+msgctxt "announcements.manage"
+msgid "Şəkil seçilməyib"
+msgstr "Kein Bild ausgewählt"
+
+msgctxt "announcements.manage"
+msgid "Şəkil yüklə"
+msgstr "Bild hochladen"
+
+msgctxt "announcements.manage"
+msgid "Şəkli dəyiş"
+msgstr "Bild ändern"
+
+msgctxt "announcements.manage"
+msgid "Şəkli sil"
+msgstr "Bild entfernen"
+
+msgctxt "announcements.manage"
+msgid "Fayl şəkil kimi oxunmadı."
+msgstr "Die Datei konnte nicht als Bild gelesen werden."
+
+msgctxt "announcements.manage"
+msgid "Şəkil JPG, PNG və ya WEBP formatında olmalıdır."
+msgstr "Das Bild muss im Format JPG, PNG oder WEBP vorliegen."
+
+#, python-format
+msgctxt "announcements.manage"
+msgid "Şəklin həcmi %(mb)s MB-dan çox olmamalıdır."
+msgstr "Das Bild darf höchstens %(mb)s MB groß sein."
+
+msgctxt "announcements.manage"
+msgid "Şəklin ölçüsü çox böyükdür."
+msgstr "Die Bildabmessungen sind zu groß."
+
+#, python-format
+msgctxt "announcements.manage"
+msgid "JPG, PNG və ya WEBP · %(mb)s MB-a qədər · ən yaxşı nisbət 16:9 (məs. 1600×900). Şəkil avtomatik kiçildilir, metadata silinir."
+msgstr "JPG, PNG oder WEBP · bis %(mb)s MB · ideales Format 16:9 (z. B. 1600×900). Das Bild wird automatisch verkleinert, Metadaten werden entfernt."
+
+#, python-format
+msgctxt "announcements.manage"
+msgid "«%(lang)s» dili seçilib — həmin dildə başlıq yazın (ən azı 3 simvol)."
+msgstr "«%(lang)s» ist ausgewählt — geben Sie einen Titel in dieser Sprache ein (mindestens 3 Zeichen)."
+
+msgctxt "announcements.manage"
+msgid "Əsas mətn Azərbaycan dilindədir. Əlavə dil seçin və tərcüməni yazın — istifadəçi saytı həmin dildə açanda elan o dildə görünəcək."
+msgstr "Der Haupttext ist auf Aserbaidschanisch. Wählen Sie eine weitere Sprache und ergänzen Sie die Übersetzung — wer die Seite in dieser Sprache öffnet, sieht die Ankündigung darin."
