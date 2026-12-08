@@ -130553,3 +130553,15 @@ msgstr "−{points} points"
 msgctxt "surveys.inbox"
 msgid "davam edir — canlı nəticə"
 msgstr "in progress — live results"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bağlantı yoxdur — qaralama bu cihazda saxlanıldı"
+msgstr "No connection — draft saved on this device"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil etdikləriniz bu cihazda qaralama kimi saxlanılıb; bağlantı bərpa olunanda «Təsdiq et» düyməsini yenidən basın. Səhifəni bağlamayın."
+msgstr "No internet connection — the scores were not saved. What you entered is kept on this device as a draft; press «Confirm» again once the connection is back. Do not close the page."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sessiya başa çatıb — ballar sistemə yazılmadı. Daxil etdikləriniz qaralama kimi saxlanılıb; yeni vərəqdə yenidən daxil olun, sonra bu səhifəni yeniləyib «Təsdiq et» düyməsini basın."
+msgstr "Your session has expired — the scores were not saved. What you entered is kept as a draft; sign in again in a new tab, then reload this page and press «Confirm»."

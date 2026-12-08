@@ -392,7 +392,7 @@ test("a hanging request is aborted after 20 s and retried", async () => {
     assert.equal(p.calls.length, 1);
     p.tick(20000);
     await p.settle();
-    assert.equal(p.statusText(), "retrying");
+    assert.equal(p.statusText(), "offline", "a hanging request reads as a lost connection, not a generic error");
     p.tick(2000);
     assert.equal(p.calls.length, 2, "retried after the abort");
     assert.equal(p.fields(p.calls[1]).origsent__L1__E1, "present|");
@@ -432,4 +432,38 @@ test("after a reload, a draft cell whose lost send DID reach the server is resto
     const sent = p.fields(p.calls[0]);
     assert.equal(sent.att__L1__E2, "present");
     assert.equal(sent.orig__L1__E2, "absent|");
+});
+
+test("a network failure while the browser claims to be online shows the reassuring offline text", async () => {
+    const p = page({ orig: true });
+    p.choose(0, "qb");
+    p.tick(900);
+    p.calls[0].reject(new TypeError("Failed to fetch"));
+    await p.settle();
+    assert.equal(p.statusText(), "offline");
+});
+
+test("reload with unsent cells: the beacon does NOT wipe the draft (live test 2026-12-08: 3 cells lost)", async () => {
+    const p = page({ orig: true });
+    p.choose(0, "qb");
+    p.tick(900);
+    p.calls[0].reject(new TypeError("Failed to fetch"));
+    await p.settle();
+    p.window.dispatchEvent(new p.window.Event("beforeunload", { cancelable: true }));
+    p.window.dispatchEvent(new p.window.Event("pagehide"));
+    Object.defineProperty(p.window.document, "visibilityState", { value: "hidden", configurable: true });
+    p.window.document.dispatchEvent(new p.window.Event("visibilitychange"));
+    await p.settle();
+    const draft = JSON.parse(p.window.localStorage.getItem("jdDraft:o1"));
+    assert.equal(draft.att__L1__E1, "absent", "the unsent cell survives for the next visit");
+});
+
+test("leaving online: the beacon goes out but the draft is kept until a confirmed save", () => {
+    const p = page({ orig: true });
+    p.choose(0, "qb");
+    p.window.dispatchEvent(new p.window.Event("pagehide"));
+    assert.equal(p.beacons.length, 1);
+    Object.defineProperty(p.window.document, "visibilityState", { value: "hidden", configurable: true });
+    p.window.document.dispatchEvent(new p.window.Event("visibilitychange"));
+    assert.notEqual(p.window.localStorage.getItem("jdDraft:o1"), null);
 });

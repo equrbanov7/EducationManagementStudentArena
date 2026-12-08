@@ -132236,3 +132236,15 @@ msgstr "−{points} Punkte"
 msgctxt "surveys.inbox"
 msgid "davam edir — canlı nəticə"
 msgstr "läuft — Live-Ergebnis"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bağlantı yoxdur — qaralama bu cihazda saxlanıldı"
+msgstr "Keine Verbindung — Entwurf auf diesem Gerät gespeichert"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil etdikləriniz bu cihazda qaralama kimi saxlanılıb; bağlantı bərpa olunanda «Təsdiq et» düyməsini yenidən basın. Səhifəni bağlamayın."
+msgstr "Keine Internetverbindung — die Punkte wurden nicht gespeichert. Ihre Eingaben sind auf diesem Gerät als Entwurf gesichert; drücken Sie erneut «Bestätigen», sobald die Verbindung wieder besteht. Seite nicht schließen."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sessiya başa çatıb — ballar sistemə yazılmadı. Daxil etdikləriniz qaralama kimi saxlanılıb; yeni vərəqdə yenidən daxil olun, sonra bu səhifəni yeniləyib «Təsdiq et» düyməsini basın."
+msgstr "Die Sitzung ist abgelaufen — die Punkte wurden nicht gespeichert. Ihre Eingaben sind als Entwurf gesichert; melden Sie sich in einem neuen Tab erneut an, laden Sie dann diese Seite neu und drücken Sie «Bestätigen»."

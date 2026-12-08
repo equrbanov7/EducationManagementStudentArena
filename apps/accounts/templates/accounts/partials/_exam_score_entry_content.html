@@ -196,6 +196,9 @@ tavan), «Yekun» sətirlər + apellyasiya / RİM rejimi (`_modebar.html`), qara
      data-need-checked-on="{% trans 'İmtahanın yoxlanma tarixini seçin (gələcək tarix olmaz).' context 'registrar.exam_score_entry' %}"
      data-draft-restored="{% trans 'Yadda saxlanmamış qaralama bərpa olundu' context 'registrar.exam_score_entry' %}"
      data-draft-saved="{% trans 'Qaralama saxlanıldı' context 'registrar.exam_score_entry' %}"
+     data-draft-local="{% trans 'Bağlantı yoxdur — qaralama bu cihazda saxlanıldı' context 'registrar.exam_score_entry' %}"
+     data-save-offline="{% trans 'İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil etdikləriniz bu cihazda qaralama kimi saxlanılıb; bağlantı bərpa olunanda «Təsdiq et» düyməsini yenidən basın. Səhifəni bağlamayın.' context 'registrar.exam_score_entry' %}"
+     data-save-session="{% trans 'Sessiya başa çatıb — ballar sistemə yazılmadı. Daxil etdikləriniz qaralama kimi saxlanılıb; yeni vərəqdə yenidən daxil olun, sonra bu səhifəni yeniləyib «Təsdiq et» düyməsini basın.' context 'registrar.exam_score_entry' %}"
      data-draft-discard="{% trans 'Qaralamanı sil' context 'registrar.exam_score_entry' %}"
      data-leave-title="{% trans 'Yadda saxlamamısınız' context 'registrar.exam_score_entry' %}"
      data-leave-body="{% trans 'Daxil etdiyiniz ballar hələ sistemə yazılmayıb (qaralama saxlanılıb). Səhifədən çıxmaq istəyirsiniz?' context 'registrar.exam_score_entry' %}"
@@ -205,7 +208,7 @@ tavan), «Yekun» sətirlər + apellyasiya / RİM rejimi (`_modebar.html`), qara
 <script defer src="{% static 'accounts/js/exam_score_entry_keys.js' %}?v=20261118-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_columns.js' %}?v=20261117-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_appeal.js' %}?v=20261118-1"></script>
-<script defer src="{% static 'accounts/js/exam_score_entry_confirm.js' %}?v=20261119-doc"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_confirm.js' %}?v=20261208-net"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_nav.js' %}?v=20261117-1"></script>
-<script defer src="{% static 'accounts/js/exam_score_entry_draft.js' %}?v=20261118-1"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_draft.js' %}?v=20261208-net"></script>
 <script defer src="{% static 'accounts/js/profile/exam_score_import.js' %}?v=20261117-1"></script>
