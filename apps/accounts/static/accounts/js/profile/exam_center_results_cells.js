@@ -5,8 +5,10 @@
    * «Güzəşt» (2026-12-08) — «giriş / imtahan» (məs. «0 / 3») + cəmi «+3»;
    * «Təkrar imtahan» (2026-12-08) — 25 % balı; apellyasiyası varsa «12 → 15 +3»;
    * «Yekun» — təkrar imtahan olubsa «təkrardan əvvəl → sonra» (məs. «48 → 62»);
-   * əməliyyat xanası: «Yekun bal vərəqi» linki (`registrar:final_sheet_xlsx`; URL şablonu kökün
-     `data-sheet-url`-undan, sıfır UUID sətrin `offering` id-si ilə əvəz olunur) və «Səhv var?» bayrağı
+   * əməliyyat xanası: «Tələbənin yekun bal vərəqi» linki (`registrar:final_sheet_xlsx`; URL şablonu kökün
+     `data-sheet-url`-undan, sıfır UUID sətrin `offering` id-si ilə əvəz olunur; 2026-12-09-dan sətrin linki
+     YALNIZ bu tələbənin vərəqidir — `?student=<User pk>`, sətrin `student_id`-si; qrupun bütöv vərəqi qrup
+     seçiləndə cədvəlin üstündədir — `sheetHref` əsas skriptdə də işlənir) və «Səhv var?» bayrağı
      (kliki exam_center_results.js tutur — `data-efr-report`, `_efrRow`).
    Əsas skriptdən ƏVVƏL yüklənir (`window.EMSFinalResultsCells`). Yalnız DOM qurur — hadisə bağlamır.
    ========================================================================= */
@@ -58,12 +60,22 @@
         return node;
     }
 
+    /* Vərəq linki: açılışın bütöv vərəqi; `studentId` verilibsə — yalnız o tələbənin vərəqi (`?student=`). */
+    function sheetHref(sheetUrl, offering, studentId) {
+        var url = sheetUrl.replace(ZERO_UUID, offering);
+        if (!empty(studentId)) {
+            url += (url.indexOf("?") === -1 ? "?" : "&") + "student=" + encodeURIComponent(studentId);
+        }
+        return url;
+    }
+
     function actions(row, T, sheetUrl) {
         var cell = document.createElement("td");
         cell.className = "efr-col-act";
-        if (sheetUrl && row.offering) {
-            var sheet = iconLink("a", "efr-sheet", "fas fa-file-lines", T.sheet + " — " + row.subject, T.sheet);
-            sheet.href = sheetUrl.replace(ZERO_UUID, row.offering);
+        if (sheetUrl && row.offering && !empty(row.student_id)) {
+            var title = (T.sheet_student || T.sheet) + " — " + row.subject;
+            var sheet = iconLink("a", "efr-sheet", "fas fa-file-lines", title, title);
+            sheet.href = sheetHref(sheetUrl, row.offering, row.student_id);
             cell.appendChild(sheet);
         }
         var btn = iconLink("button", "efr-report", "fas fa-flag", T.report_title, T.report);
@@ -169,6 +181,7 @@
         exam: exam,
         fmt: fmt,
         retake: retake,
+        sheetHref: sheetHref,
         total: total
     };
 })(window, document);

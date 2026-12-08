@@ -130020,3 +130020,31 @@ msgstr "yeterli"
 msgctxt "registrar.grade_word"
 msgid "qeyri-kafi"
 msgstr "yetersiz"
+
+msgctxt "exams.final_results"
+msgid "Böyük semestrdə ilk hesablama bir az çəkə bilər — səhifəni bağlamayın."
+msgstr "Büyük bir dönemin ilk hesaplaması biraz sürebilir — sayfayı kapatmayın."
+
+msgctxt "exams.final_results"
+msgid "Yenidən cəhd et"
+msgstr "Tekrar dene"
+
+msgctxt "exams.final_results"
+msgid "İnternet bağlantısı yoxdur. Bağlantı bərpa olunanda yenidən cəhd edin."
+msgstr "İnternet bağlantısı yok. Bağlantı geri geldiğinde tekrar deneyin."
+
+msgctxt "exams.final_results"
+msgid "Xülasə və ÜMG reytinqi yüklənmədi."
+msgstr "Özet ve not ortalaması sıralaması yüklenemedi."
+
+msgctxt "exams.final_results"
+msgid "arxa planda yenilənir"
+msgstr "arka planda güncelleniyor"
+
+msgctxt "exams.final_results"
+msgid "Tələbənin yekun bal vərəqi"
+msgstr "Öğrencinin final puan çizelgesi"
+
+msgctxt "exams.final_results"
+msgid "Qrupun yekun bal vərəqi"
+msgstr "Grubun final puan çizelgesi"

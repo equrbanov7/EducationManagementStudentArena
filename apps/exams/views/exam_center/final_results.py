@@ -21,7 +21,7 @@ from django.utils.translation import pgettext, pgettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
-from apps.exams.services.final_results_warm import online_kinds
+from apps.exams.services.final_results_warm import online_kinds, schedule_rebuild
 from apps.registrar.public import final_results, final_results_query
 from core.export_safety import sheet_cell
 
@@ -54,7 +54,7 @@ def _period_payload(selected, items) -> dict:
     }
 
 
-def _load(request, organization):
+def _load(request, organization, *, stale_ok=False):
     params = request.GET
     period, items = final_results.resolve_period(
         organization, year=str(params.get("year") or "")[:16], period_id=str(params.get("period") or "")[:40]
@@ -62,7 +62,11 @@ def _load(request, organization):
     if period is None:
         return None, None, items
     refresh = params.get("refresh") == "1"
-    data = final_results.dataset(organization, period, online_kinds=online_kinds(period), refresh=refresh)
+    data = final_results.dataset(
+        organization, period, online_kinds=online_kinds(period), refresh=refresh, stale_ok=stale_ok
+    )
+    if stale_ok and final_results.is_stale(data):
+        schedule_rebuild(organization, period)
     return period, data, items
 
 
@@ -73,7 +77,10 @@ def _uomg_datasets(request, organization, period, items, data):
     sets = [data]
     for other in items:
         if other.academic_year == period.academic_year and other.pk != period.pk:
-            sets.append(final_results.dataset(organization, other, online_kinds=online_kinds(other)))
+            extra = final_results.dataset(organization, other, online_kinds=online_kinds(other), stale_ok=True)
+            if final_results.is_stale(extra):
+                schedule_rebuild(organization, other)
+            sets.append(extra)
     return sets
 
 
@@ -85,48 +92,95 @@ def _int(raw, default=0, *, low=0, high=10**6):
     return max(low, min(high, value))
 
 
+def _parts(request) -> frozenset:
+    """``parts=table`` — cədvəl + seçimlər, ``parts=stats`` — xülasə + ÜMG (2026-12-09: brauzer ikisini PARALEL
+    istəyir, yavaş ÜMG cədvəli saxlamasın); yoxdursa — hamısı bir cavabda (köhnə forma)."""
+    raw = request.GET.get("parts")
+    return frozenset({raw}) if raw in ("table", "stats") else frozenset({"table", "stats"})
+
+
+def _filter_parts(flt) -> tuple:
+    return tuple(getattr(flt, key) for key in final_results_query.FILTER_KEYS) + (flt.q,)
+
+
+def _ordered_rows(data, flt) -> list:
+    """Süzülmüş + sıralanmış sətirlər — indekslər ``(dəstin möhürü, filtrlər, sıra)`` ilə qısa keşlənir."""
+    stamp = final_results.stamp_of(data)
+    order = final_results.remember(
+        "order",
+        (stamp,),
+        _filter_parts(flt) + (flt.sort, flt.desc),
+        lambda: final_results_query.ordered_indices(data, flt),
+    )
+    rows = data["rows"]
+    return [rows[index] for index in order]
+
+
+def _stats(request, organization, period, items, data, flt, rows=None) -> dict:
+    """Xülasə + ÜMG reytinqi — ``(dəstlərin möhürləri, filtrlər, əhatə)`` ilə qısa keşlənir."""
+    datasets = _uomg_datasets(request, organization, period, items, data)
+
+    def compute():
+        picked = rows if rows is not None else final_results_query.filter_rows(data, flt)
+        return {
+            "summary": final_results_query.summary(picked),
+            "top": final_results_query.top_uomg(datasets, flt),
+        }
+
+    stamps = tuple(final_results.stamp_of(item) for item in datasets)
+    return final_results.remember("stats", stamps, _filter_parts(flt) + (len(datasets),), compute)
+
+
+def _rows_payload(request, data, rows, flt) -> dict:
+    if request.GET.get("offset") is not None:
+        offset = _int(request.GET.get("offset"))
+        chunk = rows[offset : offset + LAZY_PAGE]
+        return {"rows": final_results_query.serialize(data, chunk), "has_more": offset + len(chunk) < len(rows)}
+    if flt.group:
+        return {"rows": final_results_query.serialize(data, rows[:LAZY_PAGE]), "has_more": len(rows) > LAZY_PAGE}
+    pages = max(1, -(-len(rows) // PAGE_SIZE))
+    page = _int(request.GET.get("page"), 1, low=1, high=pages)
+    start = (page - 1) * PAGE_SIZE
+    return {
+        "rows": final_results_query.serialize(data, rows[start : start + PAGE_SIZE]),
+        "page": page,
+        "pages": pages,
+        "first": start + 1 if rows else 0,
+        "last": min(start + PAGE_SIZE, len(rows)),
+    }
+
+
 @never_cache
 @login_required
 @require_GET
 def exam_center_results_data(request):
     organization = _stats_org(request)
-    period, data, items = _load(request, organization)
+    period, data, items = _load(request, organization, stale_ok=True)
     if period is None:
         return JsonResponse({"empty": True, "message": pgettext(_CTX, "Tədris dövrü tapılmadı.")})
     flt = final_results_query.Filters.from_params(request.GET)
-    rows = final_results_query.sort_rows(data, final_results_query.filter_rows(data, flt), flt)
+    parts = _parts(request)
+    rows_only = request.GET.get("rows_only") == "1"
     payload = {
         "period": _period_payload(period, items),
         "built_at": timezone.localtime(
             datetime.datetime.fromtimestamp(data["built_at"], tz=datetime.timezone.utc)
         ).strftime("%H:%M"),
-        "total": len(rows),
+        # Köhnəlmiş dəst göstərilir, arxa planda yenidən qurulur (``final_results.dataset(stale_ok=True)``).
+        "stale": final_results.is_stale(data),
         "lazy": bool(flt.group),
     }
-    if request.GET.get("offset") is not None:
-        offset = _int(request.GET.get("offset"))
-        chunk = rows[offset : offset + LAZY_PAGE]
-        payload.update(rows=final_results_query.serialize(data, chunk), has_more=offset + len(chunk) < len(rows))
-        return JsonResponse(payload)
-    if flt.group:
-        payload.update(rows=final_results_query.serialize(data, rows[:LAZY_PAGE]), has_more=len(rows) > LAZY_PAGE)
-    else:
-        pages = max(1, -(-len(rows) // PAGE_SIZE))
-        page = _int(request.GET.get("page"), 1, low=1, high=pages)
-        start = (page - 1) * PAGE_SIZE
-        payload.update(
-            rows=final_results_query.serialize(data, rows[start : start + PAGE_SIZE]),
-            page=page,
-            pages=pages,
-            first=start + 1 if rows else 0,
-            last=min(start + PAGE_SIZE, len(rows)),
-        )
-    if request.GET.get("rows_only") != "1":
-        payload.update(
-            options=final_results_query.options(data, flt),
-            summary=final_results_query.summary(rows),
-            top=final_results_query.top_uomg(_uomg_datasets(request, organization, period, items, data), flt),
-        )
+    rows = None
+    if "table" in parts or rows_only:
+        rows = _ordered_rows(data, flt)
+        payload["total"] = len(rows)
+        payload.update(_rows_payload(request, data, rows, flt))
+        if not rows_only:
+            payload["options"] = final_results_query.options(data, flt)
+            payload["group_sheets"] = final_results_query.group_sheets(data, flt)
+    if "stats" in parts and not rows_only:
+        payload.update(_stats(request, organization, period, items, data, flt, rows))
+        payload.setdefault("total", payload["summary"]["count"])
     return JsonResponse(payload)
 
 

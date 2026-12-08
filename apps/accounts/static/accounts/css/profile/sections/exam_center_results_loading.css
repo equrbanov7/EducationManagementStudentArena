@@ -1,0 +1,184 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   «Yekun imtahan nəticələri» — yüklənmə vəziyyətləri (sahib 2026-12-09: «boş ağ qutular, nə baş verdiyi
+   bilinmir»). Shimmer qlobal `skeleton.css`-dəndir (`.skeleton`, `.skeleton-line--*`); burada yalnız ölçülər,
+   nazik üst zolaq, yenilənərkən sönük köhnə məlumat, xəta / oflayn mətni və qrup vərəqi linkləri.
+   JS: accounts/js/profile/exam_center_results_loading.js.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Nazik üst zolaq (qeyri-müəyyən irəliləyiş) ──────────────────────────── */
+.efr {
+    position: relative;
+}
+
+.efr-progress {
+    position: absolute;
+    top: -8px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.efr-progress.is-active {
+    opacity: 1;
+}
+
+.efr-progress__bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -40%;
+    width: 40%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--ems-primary-600), var(--ems-success));
+    animation: efr-progress-slide 1.1s ease-in-out infinite;
+}
+
+@keyframes efr-progress-slide {
+    0% { left: -40%; }
+    100% { left: 100%; }
+}
+
+/* ── Skeletlər ──────────────────────────────────────────────────────────── */
+.efr .efr-skel-kpi {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+}
+
+.efr .efr-skel-kpi__value {
+    width: 45%;
+    height: 22px;
+}
+
+.efr-top__item.efr-skel-top {
+    align-items: center;
+}
+
+.efr-skel-top__rank {
+    grid-area: rank;
+    width: 26px;
+    height: 26px;
+}
+
+.efr-skel-top__score {
+    grid-area: score;
+    width: 42px;
+    height: 18px;
+}
+
+.efr-skel-row td {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.efr-skel-row td > .skeleton-line {
+    height: 12px;
+}
+
+/* ── Yenilənərkən: köhnə məlumat görünür, amma sönük (klik edilmir) ─────── */
+.efr-tablebox.is-refreshing .efr-scroll,
+.efr.is-stats-refreshing .efr-kpis,
+.efr.is-stats-refreshing .efr-letters,
+.efr.is-stats-refreshing .efr-top__list {
+    opacity: 0.5;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+
+/* ── Vəziyyət mətni: yüklənir / xəta / oflayn / boş ─────────────────────── */
+.efr-state.ems-state {
+    padding: 28px 20px;
+    gap: var(--ems-sp-3);
+}
+
+.efr-state[hidden] {
+    display: none;
+}
+
+.efr-state .ems-state__title {
+    font-size: var(--ems-fs-md);
+    font-weight: 700;
+}
+
+.efr-state[data-kind="loading"] .ems-state__title,
+.efr-state[data-kind="empty"] .ems-state__title {
+    color: var(--ems-text-muted);
+    font-weight: 600;
+}
+
+.efr-state .efr-spinner.ems-state__icon {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    border-width: 3px;
+}
+
+.efr-stats-state.ems-state {
+    margin-bottom: var(--ems-sp-4);
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-2xl);
+    background: var(--ems-bg);
+}
+
+.efr-retry {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ── Qrupun bütöv «Yekun bal vərəqi» linkləri (qrup seçiləndə) ──────────── */
+.efr-group-sheets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ems-sp-2);
+    margin-bottom: var(--ems-sp-3);
+    font-size: var(--ems-fs-sm);
+}
+
+.efr-group-sheets[hidden] {
+    display: none;
+}
+
+.efr-group-sheets__label {
+    color: var(--ems-text-muted);
+    font-weight: 600;
+}
+
+.efr-group-sheets__link {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border: 1px solid var(--ems-border);
+    border-radius: 999px;
+    background: var(--ems-bg);
+    color: var(--ems-primary-700);
+    text-decoration: none;
+}
+
+.efr-group-sheets__link:hover,
+.efr-group-sheets__link:focus-visible {
+    border-color: var(--ems-primary-600);
+    background: var(--ems-bg-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .efr-progress__bar {
+        left: 0;
+        width: 100%;
+        animation: none;
+        opacity: 0.6;
+    }
+
+    .efr-tablebox.is-refreshing .efr-scroll,
+    .efr.is-stats-refreshing .efr-kpis,
+    .efr.is-stats-refreshing .efr-top__list {
+        transition: none;
+    }
+}

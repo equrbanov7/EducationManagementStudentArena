@@ -132608,3 +132608,31 @@ msgstr "ausreichend"
 msgctxt "registrar.grade_word"
 msgid "qeyri-kafi"
 msgstr "nicht bestanden"
+
+msgctxt "exams.final_results"
+msgid "Böyük semestrdə ilk hesablama bir az çəkə bilər — səhifəni bağlamayın."
+msgstr "Die erste Berechnung eines großen Semesters kann etwas dauern — bitte die Seite geöffnet lassen."
+
+msgctxt "exams.final_results"
+msgid "Yenidən cəhd et"
+msgstr "Erneut versuchen"
+
+msgctxt "exams.final_results"
+msgid "İnternet bağlantısı yoxdur. Bağlantı bərpa olunanda yenidən cəhd edin."
+msgstr "Keine Internetverbindung. Versuchen Sie es erneut, sobald die Verbindung wieder besteht."
+
+msgctxt "exams.final_results"
+msgid "Xülasə və ÜMG reytinqi yüklənmədi."
+msgstr "Übersicht und Notendurchschnitt-Rangliste konnten nicht geladen werden."
+
+msgctxt "exams.final_results"
+msgid "arxa planda yenilənir"
+msgstr "wird im Hintergrund aktualisiert"
+
+msgctxt "exams.final_results"
+msgid "Tələbənin yekun bal vərəqi"
+msgstr "Abschlussnotenblatt des Studierenden"
+
+msgctxt "exams.final_results"
+msgid "Qrupun yekun bal vərəqi"
+msgstr "Abschlussnotenblatt der Gruppe"

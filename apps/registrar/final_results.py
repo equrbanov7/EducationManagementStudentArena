@@ -23,7 +23,9 @@ göstərilmir, əgər qeydiyyat dondurulubsa (``suspended``), jurnal ləğv olun
 azad edilibsə (əkiz jurnaldakı boş sətri). Azad tələbənin İmtahan Mərkəzinin yazdığı yekun balı (100 üzərindən,
 :mod:`exempt_final`) isə nəticədir — sətir giriş/imtahan balı olmadan, növ «Fəndən azad» ilə görünür.
 
-Dəst kompakt saxlanır (ardıcıllıq: :data:`ROW_FIELDS`) — keş ölçüsü kiçik, açılışı sürətli olsun.
+Dəst kompakt saxlanır (ardıcıllıq: :data:`ROW_FIELDS`) — keş ölçüsü kiçik, açılışı sürətli olsun. Keş qatı
+(2026-12-09, :mod:`final_results_cache`): data versiyası (bal yazısı köhnə dəsti rədd edir), proses yaddaşı, törəmə
+keşlər; ``CACHE_TTL``-i keçmiş dəst ``STALE_TTL`` ərzində ekranda dərhal göstərilir və arxa planda yenilənir.
 """
 
 from __future__ import annotations
@@ -36,11 +38,14 @@ from django.core.cache import cache
 from django.db.models import Q, TextField
 from django.db.models.functions import Cast
 
-from . import analytics, exam_eligibility, exam_score_ledger, exempt_final, finals
+from . import analytics, exam_eligibility, exam_score_ledger, exempt_final, final_results_cache, finals
+from .final_results_cache import remember, stamp_of  # noqa: F401 — exams fasaddan işlədir (törəmə keşlər)
 from .models import CourseOffering, Enrollment, ExamScoreEntry, ExamScoreEntryKind
 from .models.catalog_meta import EducationForm
 
 CACHE_TTL = 1800
+#: Köhnəlmiş (``CACHE_TTL``-i keçmiş) dəst bu qədər saxlanır — arxa planda yenilənərkən dərhal göstərilsin.
+STALE_TTL = 6 * 3600
 #: Eyni dəsti paralel iki sorğu qurmasın (dogpile): ikinci gələn birincinin nəticəsini gözləyir.
 BUILD_LOCK_TTL = 180
 BUILD_WAIT_SECONDS = 90
@@ -425,30 +430,48 @@ def _offering_kinds(meta, kinds, enrollments) -> dict:
     return result
 
 
-def _cached(key):
-    cached = cache.get(key)
-    if isinstance(cached, dict) and cached.get("version") == CACHE_VERSION:
-        return cached
-    return None
+def _cached(key, token, stamp, *, fresh_only):
+    """Versiyası uyğun dəst (əvvəl proses yaddaşı, sonra Redis); ``fresh_only`` — ``CACHE_TTL``-dən köhnəsi yox."""
+    data = final_results_cache.memo_get(key, token, stamp)
+    if data is None:
+        cached = cache.get(key)
+        if not isinstance(cached, dict) or cached.get("version") != CACHE_VERSION or cached.get("token") != token:
+            return None
+        data = cached
+        final_results_cache.memo_put(key, data)
+    if fresh_only and is_stale(data):
+        return None
+    return data
 
 
-def dataset(organization, period, *, online_kinds=None, refresh=False) -> dict:
+def is_stale(data) -> bool:
+    """Dəst ``CACHE_TTL``-dən köhnədir — göstərilə bilər, amma arxa planda yenidən qurulmalıdır."""
+    return time.time() - float(data.get("built_at") or 0) >= CACHE_TTL
+
+
+def dataset(organization, period, *, online_kinds=None, refresh=False, stale_ok=False) -> dict:
     """Keşli semestr dəsti — ``refresh`` keşi atıb yenidən hesablayır.
+
+    ``stale_ok`` (2026-12-09, «köhnəsini göstər, arxada yenilə»): ``CACHE_TTL``-dən köhnə, amma versiyası uyğun
+    (arada bal yazısı olmayan) dəst ``STALE_TTL`` ərzində dərhal qaytarılır — çağıran :func:`is_stale` ilə yoxlayıb
+    arxa planda yenidən qurdurur. Bal yazısından sonra (versiya dəyişib) köhnə dəst HEÇ VAXT qaytarılmır.
 
     Keş boşdursa və dəsti başqa proses artıq qurursa (kilid), onun nəticəsi ``BUILD_WAIT_SECONDS`` gözlənilir;
     vaxt bitsə və ya ``refresh`` istənsə — özü qurur.
     """
     key = cache_key(organization.pk, period.pk)
     lock_key = f"{key}:lock"
+    token, stamp = final_results_cache.versions(key)
     if not refresh:
-        cached = _cached(key)
+        cached = _cached(key, token, stamp, fresh_only=not stale_ok)
         if cached is not None:
             return cached
         if not cache.add(lock_key, 1, BUILD_LOCK_TTL):
             deadline = time.monotonic() + BUILD_WAIT_SECONDS
             while time.monotonic() < deadline:
                 time.sleep(0.5)
-                cached = _cached(key)
+                token, stamp = final_results_cache.versions(key)
+                cached = _cached(key, token, stamp, fresh_only=True)
                 if cached is not None:
                     return cached
     else:
@@ -456,7 +479,8 @@ def dataset(organization, period, *, online_kinds=None, refresh=False) -> dict:
     try:
         loaded = online_kinds() if callable(online_kinds) else online_kinds
         data = build_dataset(organization, period, online_kinds=loaded)
-        cache.set(key, data, CACHE_TTL)
+        data["token"] = token  # qurulmadan ƏVVƏLKİ versiya — arada yazı olubsa dəst qəbul olunmayacaq
+        final_results_cache.store(key, data, STALE_TTL)
     finally:
         cache.delete(lock_key)
     return data
@@ -465,13 +489,20 @@ def dataset(organization, period, *, online_kinds=None, refresh=False) -> dict:
 def invalidate(organization_id, period_id) -> None:
     """Bal yazısından sonra (güzəşt, 25 % nəticəsi / apellyasiyası) semestr dəstini at — növbəti açılış təzə qurur.
 
-    Tranzaksiyanın içindən çağırılırsa ``on_commit``-də işləyir (geri qayıdan yazı keşi boşuna atmasın)."""
+    Versiya da dəyişir (2026-12-09): yazı ilə yarışan qurulmanın nəticəsi və proses yaddaşındakı nüsxələr
+    qəbul olunmur. Tranzaksiyanın içindən çağırılırsa ``on_commit``-də işləyir (geri qayıdan yazı keşi boşuna
+    atmasın)."""
     from django.db import transaction
 
     if not organization_id or not period_id:
         return
     key = cache_key(organization_id, period_id)
-    transaction.on_commit(lambda: cache.delete(key))
+
+    def drop():
+        final_results_cache.bump(key)
+        cache.delete(key)
+
+    transaction.on_commit(drop)
 
 
 # ── Dövr seçimi ─────────────────────────────────────────────────────────────
@@ -511,6 +542,9 @@ __all__ = [
     "cache_key",
     "dataset",
     "invalidate",
+    "is_stale",
     "periods",
+    "remember",
     "resolve_period",
+    "stamp_of",
 ]

@@ -131127,3 +131127,31 @@ msgstr "достаточно"
 msgctxt "registrar.grade_word"
 msgid "qeyri-kafi"
 msgstr "неудовлетворительно"
+
+msgctxt "exams.final_results"
+msgid "Böyük semestrdə ilk hesablama bir az çəkə bilər — səhifəni bağlamayın."
+msgstr "Первый расчёт большого семестра может занять некоторое время — не закрывайте страницу."
+
+msgctxt "exams.final_results"
+msgid "Yenidən cəhd et"
+msgstr "Повторить"
+
+msgctxt "exams.final_results"
+msgid "İnternet bağlantısı yoxdur. Bağlantı bərpa olunanda yenidən cəhd edin."
+msgstr "Нет подключения к интернету. Повторите попытку, когда соединение восстановится."
+
+msgctxt "exams.final_results"
+msgid "Xülasə və ÜMG reytinqi yüklənmədi."
+msgstr "Не удалось загрузить сводку и рейтинг среднего балла."
+
+msgctxt "exams.final_results"
+msgid "arxa planda yenilənir"
+msgstr "обновляется в фоне"
+
+msgctxt "exams.final_results"
+msgid "Tələbənin yekun bal vərəqi"
+msgstr "Итоговая ведомость баллов студента"
+
+msgctxt "exams.final_results"
+msgid "Qrupun yekun bal vərəqi"
+msgstr "Итоговая ведомость баллов группы"

@@ -2,12 +2,17 @@
    «Yekun imtahan nəticələri» — imtahan mərkəzi bölməsi (sahib 2026-12-06).
 
    Şablon: accounts/profile/sections/_exam_center_results.html (`[data-efr]`).
-   * Bir JSON ucu (`data-data-url`): filtr seçimləri (kaskad), xülasə, ÜMG reytinqi, cədvəl sətirləri.
+   * Bir JSON ucu (`data-data-url`), İKİ paralel sorğu (2026-12-09): `parts=table` — cədvəl sətirləri + kaskad
+     filtr seçimləri, `parts=stats` — xülasə + ÜMG reytinqi; yavaş ÜMG (bütün tədris ili) cədvəli saxlamır.
+   * Yüklənmə (exam_center_results_loading.js): skelet kartlar / sətirlər, nazik üst zolaq, `aria-busy`;
+     filtr dəyişəndə əvvəlki məlumat sönük qalır, köhnə sorğu AbortController ilə dayanır, xətada
+     «Yenidən cəhd et», bağlantı yoxdursa oflayn mətni. Filtr dəyişikliyi debounce olunur.
    * Filtrlər layihənin Bootstrap seçicisidir — variantları burada doldurub `EMSBootstrapSelect.refresh` edirik.
    * Qrup seçilməyibsə səhifələmə (`EMSPager`); qrup seçiləndə cədvəl çərçivə daxilində, aşağı sürüşdükcə
      növbəti sətirlər gəlir (`offset` + `rows_only=1`).
    * «Səhv var?» → `efr:report` hadisəsi; modalı exam_center_results_apply.js açır (RİM-ə müraciət).
-   AJAX-SAFE: EMSReady (idempotent: kök `_efrBound`), hadisələr kökün öz elementlərinə bağlanır, null-safe.
+   AJAX-SAFE: EMSReady (idempotent: kök `_efrBound`), hadisələr kökün öz elementlərinə bağlanır, null-safe;
+   sorğular EMSCore.fetchJSON ilə.
    ========================================================================= */
 (function (window, document) {
     "use strict";
@@ -43,27 +48,25 @@
         return node;
     }
 
-    function fmt(value) {
-        if (value === null || value === undefined || value === "") {
-            return "—";
-        }
-        return String(value).replace(".", ",");
-    }
-
     function setup(root) {
         if (!root || root._efrBound) {
             return;
         }
         root._efrBound = true;
         var T = readI18n();
-        var state = { sort: "name", dir: "asc", page: 1, uomg: "semester", q: "", values: {}, refresh: false };
+        var L = window.EMSFinalResultsLoading;
+        var R = window.EMSFinalResultsRender;
+        var state = { sort: "name", dir: "asc", page: 1, uomg: "semester", q: "", values: {} };
         var loaded = 0;
         var total = 0;
         var hasMore = false;
         var lazy = false;
-        var busy = false;
-        var seq = 0;
         var lastPeriod = null;
+        var hasTable = false;
+        var hasStats = false;
+        var tableChan = L.channel();
+        var statsChan = L.channel();
+        var moreChan = L.channel();
 
         var sheetUrl = root.getAttribute("data-sheet-url") || "";
         var rowsBody = root.querySelector("[data-efr-rows]");
@@ -73,6 +76,13 @@
         var more = root.querySelector("[data-efr-more]");
         var stateBox = root.querySelector("[data-efr-state]");
         var meta = root.querySelector("[data-efr-meta]");
+        var kpiWrap = root.querySelector("[data-efr-kpis]");
+        var topList = root.querySelector("[data-efr-top]");
+        var topBody = root.querySelector("[data-efr-top-body]");
+        var statsState = root.querySelector("[data-efr-stats-state]");
+        var groupSheets = root.querySelector("[data-efr-group-sheets]");
+        var bar = L.progress(root.querySelector("[data-efr-progress]"));
+        var columns = root.querySelectorAll(".efr-table thead th").length || 13;
 
         function select(key) {
             return root.querySelector('[data-efr-filter="' + key + '"]');
@@ -163,108 +173,16 @@
         }
 
         // ── Göstərmə ───────────────────────────────────────────────────────
-        function kpi(label, value, note, tone) {
-            var card = el("div", "ems-kpi" + (tone ? " ems-kpi--accent-" + tone : ""));
-            card.appendChild(el("div", "ems-kpi__label", label));
-            card.appendChild(el("div", "ems-kpi__value", value));
-            if (note) {
-                card.appendChild(el("div", "ems-kpi__note", note));
-            }
-            return card;
-        }
-
         function renderSummary(summary) {
-            var wrap = root.querySelector("[data-efr-kpis]");
-            if (!wrap || !summary) {
-                return;
-            }
-            wrap.textContent = "";
-            wrap.appendChild(kpi(T.kpi_count, summary.count));
-            wrap.appendChild(kpi(T.kpi_passed, summary.passed, summary.pass_rate !== null ? summary.pass_rate + "% " + T.kpi_rate : "", "success"));
-            wrap.appendChild(kpi(T.kpi_failed, summary.failed, summary.qb + " " + T.kpi_qb + " · " + summary.exam25 + " " + T.kpi_exam25, "danger"));
-            wrap.appendChild(kpi(T.kpi_none, summary.none, "", "warning"));
-            wrap.appendChild(kpi(T.kpi_appeal, summary.appeal, (summary.concession || 0) + " " + T.kpi_concession + " · " + (summary.resit || 0) + " " + T.kpi_resit + (summary.resit_appeal ? " (" + summary.resit_appeal + " " + T.kpi_resit_appeal + ")" : "")));
-            wrap.appendChild(kpi(T.kpi_avg, fmt(summary.average), "", "primary"));
-            var letters = root.querySelector("[data-efr-letters]");
-            if (letters) {
-                letters.textContent = "";
-                letters.hidden = !summary.graded;
-                summary.letters.forEach(function (item) {
-                    var cell = el("div", "efr-letters__item efr-grade--" + item.letter.toLowerCase());
-                    cell.appendChild(el("b", "", item.letter));
-                    cell.appendChild(el("span", "", item.count));
-                    cell.appendChild(el("small", "", item.pct + "%"));
-                    cell.style.setProperty("--efr-pct", Math.max(item.pct, 2) + "%");
-                    letters.appendChild(cell);
-                });
-            }
+            R.summary(root, kpiWrap, summary, T);
         }
 
         function renderTop(top) {
-            var list = root.querySelector("[data-efr-top]");
-            if (!list) {
-                return;
-            }
-            list.textContent = "";
-            if (!top || !top.length) {
-                list.appendChild(el("li", "efr-top__empty", T.top_empty));
-                return;
-            }
-            top.forEach(function (item, index) {
-                var li = el("li", "efr-top__item" + (index < 3 ? " is-medal is-medal-" + (index + 1) : ""));
-                li.appendChild(el("span", "efr-top__rank", index + 1));
-                var who = el("span", "efr-top__who");
-                who.appendChild(el("b", "", item.name));
-                who.appendChild(el("small", "", item.username + (item.group ? " · " + item.group : "")));
-                li.appendChild(who);
-                li.appendChild(el("span", "efr-top__facts", item.credits + " " + T.credits + " · " + item.subjects + " " + T.subjects + (item.fails ? " · " + item.fails + " " + T.fails : "")));
-                li.appendChild(el("span", "efr-top__score", fmt(item.uomg)));
-                list.appendChild(li);
-            });
+            R.top(topList, top, T);
         }
 
         function rowNode(row, index) {
-            var tr = el("tr", row.status === "failed" ? "is-failed" : "");
-            tr.appendChild(el("td", "efr-col-n", index));
-            var who = el("td", "efr-who");
-            who.appendChild(el("span", "efr-who__name", row.name));
-            var sub = el("span", "efr-who__user", row.username);
-            if (row.fin) {
-                sub.appendChild(document.createTextNode(" · "));
-                sub.appendChild(el("span", "efr-fin", row.fin));
-            }
-            who.appendChild(sub);
-            tr.appendChild(who);
-            tr.appendChild(el("td", "efr-group", row.group || "—"));
-            var subject = el("td", "efr-subject");
-            subject.appendChild(el("span", "efr-subject__name", row.subject));
-            if (row.kind_label) {
-                subject.appendChild(el("span", "efr-kind efr-kind--" + row.kind, row.kind_label));
-            }
-            tr.appendChild(subject);
-            // Xana qurucuları exam_center_results_cells.js-dədir (giriş / imtahan / apellyasiya / güzəşt / 25 % / yekun).
-            var cells = window.EMSFinalResultsCells;
-            ["entry", "exam", "appeal", "concession", "retake", "total"].forEach(function (name) {
-                tr.appendChild(cells[name](row, T));
-            });
-            var letter = el("td", "efr-letter-cell");
-            if (row.letter) {
-                letter.appendChild(el("span", "efr-grade efr-grade--" + row.letter.toLowerCase(), row.letter));
-            } else {
-                letter.textContent = "—";
-            }
-            tr.appendChild(letter);
-            var status = el("td", "efr-status-cell");
-            var short = T["short_" + row.status] || row.status_label;
-            if (row.status === "failed" && T["short_" + row.reason]) {
-                short += " · " + T["short_" + row.reason];
-            }
-            var chip = el("span", "efr-status efr-status--" + row.status + (row.reason ? " efr-status--" + row.reason : ""), short);
-            chip.title = row.status_label;
-            status.appendChild(chip);
-            tr.appendChild(status);
-            tr.appendChild(cells.actions(row, T, sheetUrl));
-            return tr;
+            return R.row(row, index, T, sheetUrl);
         }
 
         function appendRows(rows, startIndex) {
@@ -275,13 +193,13 @@
             rowsBody.appendChild(frag);
         }
 
-        function showState(text, isError) {
-            if (!stateBox) {
-                return;
-            }
-            stateBox.hidden = !text;
-            stateBox.className = "efr-state ems-state" + (isError ? " ems-state--error" : "");
-            stateBox.textContent = text || "";
+        function showState(text, kind, onRetry) {
+            L.state(stateBox, text ? { kind: kind || "empty", text: text, retryLabel: T.retry, onRetry: onRetry } : null);
+        }
+
+        function failure(error) {
+            var offline = L.classify(error) === "offline";
+            return { kind: offline ? "offline" : "error", text: offline ? T.offline : T.error };
         }
 
         function renderSortHeads() {
@@ -314,7 +232,7 @@
             if (more) {
                 more.hidden = !hasMore;
             }
-            showState(total ? "" : T.none, false);
+            showState(total ? "" : T.none, "empty");
             if (pager && window.EMSPager) {
                 if (lazy) {
                     window.EMSPager.render(pager, { page: 1, pages: 1 });
@@ -327,7 +245,7 @@
                         last: data.last,
                         onPage: function (page) {
                             state.page = page;
-                            load({ rowsOnly: true });
+                            loadTable();
                         }
                     });
                 }
@@ -335,96 +253,199 @@
             renderSortHeads();
         }
 
+        // ── Yükləmə ────────────────────────────────────────────────────────
+        function url(extra) {
+            return root.getAttribute("data-data-url") + "?" + params(extra).toString();
+        }
+
+        function get(chan, extra) {
+            bar.start();
+            return chan
+                .run(function (signal) {
+                    return window.EMSCore.fetchJSON(url(extra), { signal: signal });
+                })
+                .then(
+                    function (data) {
+                        bar.done();
+                        return data;
+                    },
+                    function (error) {
+                        bar.done();
+                        throw error;
+                    }
+                );
+        }
+
+        function tableBusy(on) {
+            L.busy(box, on);
+            box.classList.toggle("is-refreshing", on && hasTable);
+        }
+
+        function renderGroupSheets(items) {
+            if (!groupSheets) {
+                return;
+            }
+            groupSheets.textContent = "";
+            groupSheets.hidden = !(items && items.length);
+            if (groupSheets.hidden || !sheetUrl) {
+                return;
+            }
+            groupSheets.appendChild(el("span", "efr-group-sheets__label", T.sheet_group));
+            items.forEach(function (item) {
+                var link = el("a", "efr-group-sheets__link", item.subject);
+                link.href = window.EMSFinalResultsCells.sheetHref(sheetUrl, item.offering);
+                link.title = T.sheet_group + " — " + item.subject;
+                groupSheets.appendChild(link);
+            });
+        }
+
+        /* Cədvəl: `full` — filtr / dövr dəyişib (seçimlər də gəlir), əks halda yalnız sətirlər (səhifə, sıra). */
+        function loadTable(opts) {
+            opts = opts || {};
+            moreChan.abort();
+            var extra = { page: String(state.page), parts: "table" };
+            if (!opts.full) {
+                extra.rows_only = "1";
+            }
+            if (opts.refresh) {
+                extra.refresh = "1";
+            }
+            if (!hasTable) {
+                L.skeletonRows(rowsBody, columns, 8);
+                L.state(stateBox, { kind: "loading", text: T.loading, hint: T.loading_hint });
+            }
+            tableBusy(true);
+            return get(tableChan, extra).then(
+                function (data) {
+                    tableBusy(false);
+                    if (data.empty) {
+                        rowsBody.textContent = "";
+                        showState(data.message || T.none, "empty");
+                        return;
+                    }
+                    if (opts.full) {
+                        fillPeriod(data.period);
+                        if (fillOptions(data.options)) {
+                            loadAll(); // görünməyən (atılmış) filtrlə süzülmüş cavabı göstərmə
+                            return;
+                        }
+                        renderGroupSheets(data.group_sheets);
+                    }
+                    hasTable = true;
+                    renderTable(data);
+                    renderMeta(data);
+                },
+                function (error) {
+                    if (L.classify(error) === "abort") {
+                        return;
+                    }
+                    tableBusy(false);
+                    if (!hasTable) {
+                        rowsBody.textContent = "";
+                    }
+                    var info = failure(error);
+                    showState(info.text, info.kind, function () {
+                        loadTable(opts);
+                    });
+                }
+            );
+        }
+
+        function statsBusy(on) {
+            L.busy(kpiWrap, on);
+            L.busy(topBody, on);
+            root.classList.toggle("is-stats-refreshing", on && hasStats);
+        }
+
+        function loadStats() {
+            if (!hasStats) {
+                L.skeletonKpis(kpiWrap, 6);
+                L.skeletonTop(topList, 5);
+            }
+            L.state(statsState, null);
+            statsBusy(true);
+            return get(statsChan, { parts: "stats" }).then(
+                function (data) {
+                    statsBusy(false);
+                    if (data.empty) {
+                        if (kpiWrap) {
+                            kpiWrap.textContent = "";
+                        }
+                        renderTop([]);
+                        return;
+                    }
+                    hasStats = true;
+                    renderSummary(data.summary);
+                    renderTop(data.top);
+                },
+                function (error) {
+                    if (L.classify(error) === "abort") {
+                        return;
+                    }
+                    statsBusy(false);
+                    if (!hasStats) {
+                        if (kpiWrap) {
+                            kpiWrap.textContent = "";
+                        }
+                        if (topList) {
+                            topList.textContent = "";
+                        }
+                    }
+                    var info = failure(error);
+                    L.state(statsState, {
+                        kind: info.kind,
+                        text: info.kind === "offline" ? T.offline : T.stats_error,
+                        retryLabel: T.retry,
+                        onRetry: loadStats
+                    });
+                }
+            );
+        }
+
+        /* Filtr / dövr / axtarış dəyişib: cədvəl və xülasə PARALEL. «Yenilə» — əvvəl cədvəl (dəsti yenidən qurur),
+           sonra xülasə (iki paralel yenidən qurulma olmasın). */
+        function loadAll(opts) {
+            opts = opts || {};
+            debouncedAll.cancel();
+            if (opts.refresh) {
+                statsChan.abort();
+                return loadTable({ full: true, refresh: true }).then(loadStats);
+            }
+            loadStats();
+            return loadTable({ full: true });
+        }
+
+        var debouncedAll = L.debounce(function () {
+            loadAll();
+        }, 250);
+
         function renderMeta(data) {
             if (!meta) {
                 return;
             }
             meta.textContent = data.period
-                ? data.period.label + " · " + data.total + " " + T.rows + " · " + T.updated + " " + data.built_at
+                ? data.period.label + " · " + data.total + " " + T.rows + " · " + T.updated + " " + data.built_at +
+                  (data.stale ? " · " + T.stale : "")
                 : "";
         }
 
-        // ── Yükləmə ────────────────────────────────────────────────────────
-        function load(opts) {
-            opts = opts || {};
-            var my = ++seq;
-            var extra = { page: String(state.page) };
-            if (opts.rowsOnly) {
-                extra.rows_only = "1";
-            }
-            if (state.refresh) {
-                extra.refresh = "1";
-                state.refresh = false;
-            }
-            root.classList.add("is-loading");
-            if (!opts.rowsOnly) {
-                showState(T.loading, false);
-            }
-            fetch(root.getAttribute("data-data-url") + "?" + params(extra).toString(), {
-                headers: { "X-Requested-With": "XMLHttpRequest" },
-                credentials: "same-origin"
-            })
-                .then(function (response) {
-                    if (!response.ok) {
-                        throw new Error(String(response.status));
-                    }
-                    return response.json();
-                })
-                .then(function (data) {
-                    if (my !== seq) {
-                        return;
-                    }
-                    root.classList.remove("is-loading");
-                    if (data.empty) {
-                        showState(data.message || T.none, false);
-                        return;
-                    }
-                    if (!opts.rowsOnly) {
-                        fillPeriod(data.period);
-                        if (fillOptions(data.options)) {
-                            load(); // görünməyən (atılmış) filtrlə süzülmüş cavabı göstərmə
-                            return;
-                        }
-                        renderSummary(data.summary);
-                        renderTop(data.top);
-                    }
-                    renderTable(data);
-                    renderMeta(data);
-                })
-                .catch(function () {
-                    if (my === seq) {
-                        root.classList.remove("is-loading");
-                        showState(T.error, true);
-                    }
-                });
-        }
-
         function loadMore() {
-            if (!lazy || !hasMore || busy) {
+            if (!lazy || !hasMore || moreChan.pending() || tableChan.pending()) {
                 return;
             }
-            busy = true;
-            var my = seq;
-            fetch(root.getAttribute("data-data-url") + "?" + params({ offset: String(loaded), rows_only: "1" }).toString(), {
-                headers: { "X-Requested-With": "XMLHttpRequest" },
-                credentials: "same-origin"
-            })
-                .then(function (response) { return response.json(); })
-                .then(function (data) {
-                    busy = false;
-                    if (my !== seq) {
-                        return;
-                    }
+            get(moreChan, { offset: String(loaded), rows_only: "1", parts: "table" }).then(
+                function (data) {
                     appendRows(data.rows || [], loaded + 1);
                     loaded += (data.rows || []).length;
                     hasMore = Boolean(data.has_more);
                     if (more) {
                         more.hidden = !hasMore;
                     }
-                })
-                .catch(function () {
-                    busy = false;
-                });
+                },
+                function () {
+                    // Səssiz: növbəti sürüşdürmə yenidən cəhd edir.
+                }
+            );
         }
 
         function changed(key) {
@@ -435,7 +456,7 @@
                 state.values.period = "";
             }
             state.page = 1;
-            load();
+            debouncedAll();
         }
 
         // ── Hadisələr ──────────────────────────────────────────────────────
@@ -457,7 +478,7 @@
             var onSearch = function (value) {
                 state.q = (value || "").trim();
                 state.page = 1;
-                load({ rowsOnly: false });
+                loadAll();
             };
             // base.html qlobal yükləyir: 1500 ms debounce, ≥2 simvol, Enter, təmizləmə.
             window.EMSSearchInput.bind(search, { onSearch: onSearch });
@@ -473,7 +494,7 @@
                     state.dir = ["entry", "exam", "appeal", "total"].indexOf(key) !== -1 ? "desc" : "asc";
                 }
                 state.page = 1;
-                load({ rowsOnly: true });
+                loadTable();
             });
         });
 
@@ -493,7 +514,7 @@
                     other.classList.toggle("is-active", on);
                     other.setAttribute("aria-pressed", on ? "true" : "false");
                 });
-                load();
+                loadStats(); // ÜMG əhatəsi yalnız reytinqi dəyişir
             });
         });
 
@@ -514,15 +535,14 @@
                         node.value = "";
                     }
                 });
-                load();
+                loadAll();
             });
         }
 
         var refresh = root.querySelector("[data-efr-refresh]");
         if (refresh) {
             refresh.addEventListener("click", function () {
-                state.refresh = true;
-                load();
+                loadAll({ refresh: true });
             });
         }
 
@@ -553,7 +573,7 @@
         }
 
         staticOptions();
-        load();
+        loadAll();
     }
 
     function init() {
