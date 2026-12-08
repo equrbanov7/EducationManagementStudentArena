@@ -5,10 +5,11 @@ Sahibin sözü: «Tyutorlara da yük bölgüsü icazə ver, dekanlıqda olsun bu
 
 * YENİ açar YOXDUR — kafedra müdirinin / laborantın mövcud ``workload.view`` + ``workload.manage`` (sətir redaktəsi)
   + ``workload.distribute`` (müəllimə bölgü) açarları verilir (``permissions_lab_workload`` naxışı).
-* Rollar: ``tutor`` + ``program_coordinator`` (paritet qrupu — eyni dəst) və dekanlıq işçiləri: ``vice_dean``,
-  ``dean_office_assistant``. DEKANIN ÖZÜ (``dean``) QƏSDƏN YOXDUR: o, yükü TƏSDİQLƏYİR (``workload.approve``) —
-  bölən təsdiqləməsin (səlahiyyət ayrılığı, ``workload/tests/test_permission_catalog``).
-* Əhatə: dekanlıq işçiləri fakültəyə bağlıdır (``scope_unit`` = fakültə → onun kafedraları). Tyutor / koordinator
+* Rollar: ``tutor`` + ``program_coordinator`` (paritet qrupu — eyni dəst) və dekanlıq: ``dean``, ``vice_dean``,
+  ``dean_office_assistant``. Dekan həm də TƏSDİQLƏYİR (``workload.approve``) — sahib 2026-12-08 açıq qərarı
+  («dekana da yük bölgüsü ver»); göndərmə (``workload.submit``) yenə Tədris şöbəsindədir, ona görə zənciri bir nəfər
+  təkbaşına keçirə bilmir.
+* Əhatə: dekanlıq rolları fakültəyə bağlıdır (``scope_unit`` = fakültə → onun kafedraları). Tyutor / koordinator
   ixtisasa / qrupa bağlıdır — dərs yükündə onların əhatəsi ƏN YAXIN FAKÜLTƏYƏ genişlənir
   (``apps.workload.services.scoping`` → ``organizations.scoping.faculty_watcher_paths``, jurnaldakı MR-000380
   qaydası). Hər yazı əməli kafedra üzrə fail-closed yenidən yoxlanılır.
@@ -23,7 +24,8 @@ FACULTY_WORKLOAD_KEYS: tuple[str, ...] = ("workload.view", "workload.manage", "w
 
 #: Rol adı → verilən açarlar (QƏSDƏN dondurulub; miqrasiya 0097 eyni dəsti işlədir).
 FACULTY_WORKLOAD_GRANTS: dict[str, tuple[str, ...]] = {
-    name: FACULTY_WORKLOAD_KEYS for name in ("tutor", "program_coordinator", "vice_dean", "dean_office_assistant")
+    name: FACULTY_WORKLOAD_KEYS
+    for name in ("tutor", "program_coordinator", "dean", "vice_dean", "dean_office_assistant")
 }
 
 

@@ -51,7 +51,8 @@ class WorkloadPermissionCatalogTest(TestCase):
         self.assertTrue(validate_permissions(["workload.*"]))
 
     def test_default_roles_carry_the_expected_split(self):
-        """Kafedra müdiri bölür, müəllim yalnız baxır+etiraz edir, dekan bölmür."""
+        """Kafedra müdiri bölür, müəllim yalnız baxır+etiraz edir; dekan 2026-12-08-dən fakültəsinin yükünü də bölür
+        (sahib: «dekana da yük bölgüsü ver» — ``permissions_faculty_workload``)."""
         from apps.organizations.default_roles_university import UNIVERSITY_ROLES
 
         roles = {role["name"]: set(role["permissions"]) for role in UNIVERSITY_ROLES}
@@ -61,7 +62,7 @@ class WorkloadPermissionCatalogTest(TestCase):
         self.assertNotIn(PERM_DISTRIBUTE, roles["teacher"])
         self.assertNotIn(PERM_MANAGE, roles["teacher"])
         self.assertIn(PERM_VIEW, roles["dean"])
-        self.assertNotIn(PERM_DISTRIBUTE, roles["dean"])
+        self.assertIn(PERM_DISTRIBUTE, roles["dean"])
 
     def test_stage4_chain_is_split_across_roles(self):
         """Zəncirin dörd halqası dörd AYRI rolda (səlahiyyət ayrılığı).

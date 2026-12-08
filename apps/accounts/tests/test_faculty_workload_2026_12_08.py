@@ -2,9 +2,9 @@
 
 Nəyi qoruyur (DEFOLT rol şablonu ilə — signal təşkilat yaradılanda əkir):
 
-1. Tyutor / proqram koordinatoru / dekan müavini / dekanlıq laborantında ``workload.view`` + ``workload.manage`` +
-   ``workload.distribute`` var (şablon + idempotent tətbiq + miqrasiya 0097); dekanın özündə bölgü YOXDUR (təsdiqləyir).
-2. Fakültəyə bağlı dekanlıq işçisi (müavin) öz fakültəsinin kafedralarını idarə edir, uzaq fakültəni yox.
+1. Tyutor / proqram koordinatoru / dekan / dekan müavini / dekanlıq laborantında ``workload.view`` + ``workload.manage``
+   + ``workload.distribute`` var (şablon + idempotent tətbiq + miqrasiya 0097; dekan — sahib «dekana da ver»).
+2. Fakültəyə bağlı dekanlıq rolu (dekan, müavin) öz fakültəsinin kafedralarını idarə edir, uzaq fakültəni yox.
 3. İXTİSASA bağlı tyutor (scope_unit = ixtisas) əhatəsi ən yaxın fakültəyə genişlənir: «Yük bölgüsü» siyahısında
    öz fakültəsinin kafedraları var, uzaq fakültənin kafedrası yazı qapısında rədd olunur.
 """
@@ -34,7 +34,7 @@ pytestmark = pytest.mark.django_db
 
 User = get_user_model()
 MIGRATION = importlib.import_module("apps.organizations.migrations.0097_faculty_workload_distribution")
-ROLE_NAMES = ("tutor", "program_coordinator", "vice_dean", "dean_office_assistant")
+ROLE_NAMES = ("tutor", "program_coordinator", "dean", "vice_dean", "dean_office_assistant")
 
 
 def test_template_grants_faculty_workload_keys():
@@ -45,8 +45,6 @@ def test_template_grants_faculty_workload_keys():
         role = next(role for role in UNIVERSITY_ROLES if role["name"] == name)
         for key in FACULTY_WORKLOAD_KEYS:
             assert key in role["permissions"], (name, key)
-    dean = next(role for role in UNIVERSITY_ROLES if role["name"] == "dean")
-    assert "workload.distribute" not in dean["permissions"] and "workload.manage" not in dean["permissions"]
     before = {role["name"]: list(role["permissions"]) for role in UNIVERSITY_ROLES}
     apply_faculty_workload_grants(UNIVERSITY_ROLES)
     assert {role["name"]: list(role["permissions"]) for role in UNIVERSITY_ROLES} == before  # idempotent
@@ -55,7 +53,10 @@ def test_template_grants_faculty_workload_keys():
 @pytest.fixture
 def world():
     owner = User.objects.create_user("fw_owner", "fw_owner@x.test", "pw")
-    users = {name: User.objects.create_user(f"fw_{name}", f"fw_{name}@x.test", "pw") for name in ("tutor", "vice_dean")}
+    users = {
+        name: User.objects.create_user(f"fw_{name}", f"fw_{name}@x.test", "pw")
+        for name in ("tutor", "vice_dean", "dean")
+    }
     with bypass_rls():
         org = Organization.objects.create(
             name="FW Univ", slug="fw-univ", org_type=OrganizationType.UNIVERSITY, owner=owner, status="active"
@@ -82,14 +83,15 @@ def world():
             is_primary=True,
             is_active=True,
         )
-        Membership.objects.create(
-            user=users["vice_dean"],
-            organization=org,
-            role=org.roles.get(name="vice_dean"),
-            scope_unit=faculty,
-            is_primary=True,
-            is_active=True,
-        )
+        for name in ("vice_dean", "dean"):
+            Membership.objects.create(
+                user=users[name],
+                organization=org,
+                role=org.roles.get(name=name),
+                scope_unit=faculty,
+                is_primary=True,
+                is_active=True,
+            )
     for name, user in users.items():
         profile = user.profile
         profile.role = name
@@ -97,7 +99,7 @@ def world():
     return {"org": org, "chairs": (chair, chair2), "far_chair": far_chair, **users}
 
 
-@pytest.mark.parametrize("who", ["tutor", "vice_dean"])
+@pytest.mark.parametrize("who", ["tutor", "vice_dean", "dean"])
 def test_faculty_roles_manage_own_faculty_chairs_only(world, who):
     actor = resolve_actor(world[who], world["org"])
     for chair in world["chairs"]:
@@ -108,7 +110,7 @@ def test_faculty_roles_manage_own_faculty_chairs_only(world, who):
     assert {unit.pk for unit in manageable_chairs(actor)} == {chair.pk for chair in world["chairs"]}
 
 
-@pytest.mark.parametrize("who", ["tutor", "vice_dean"])
+@pytest.mark.parametrize("who", ["tutor", "vice_dean", "dean"])
 def test_distribution_section_lists_faculty_chairs(world, who):
     client = Client()
     client.force_login(world[who])

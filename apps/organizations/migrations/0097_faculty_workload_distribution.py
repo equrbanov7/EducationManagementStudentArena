@@ -8,7 +8,7 @@
 from django.db import migrations
 
 KEYS = ["workload.view", "workload.manage", "workload.distribute"]
-ROLE_NAMES = ["tutor", "program_coordinator", "vice_dean", "dean_office_assistant"]
+ROLE_NAMES = ["tutor", "program_coordinator", "dean", "vice_dean", "dean_office_assistant"]
 MARK = "_migration_0097_faculty_workload"
 
 
