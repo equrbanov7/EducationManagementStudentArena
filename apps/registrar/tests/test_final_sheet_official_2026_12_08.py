@@ -103,7 +103,9 @@ class ColumnSetTest(SimpleTestCase):
         self.assertEqual(az_upper("Qərbi Kaspi Universiteti"), "QƏRBİ KASPİ UNİVERSİTETİ")
 
 
-class OfficialSheetTest(TestCase):
+class _SheetBase(TestCase):
+    """Ortaq fikstur + köməkçilər (test metodu yoxdur — iki dəfə işləmir)."""
+
     setUpTestData = classmethod(_fa.FinalBreakdownAuditColumnsTest.setUpTestData.__func__)
 
     def setUp(self):
@@ -142,7 +144,7 @@ class OfficialSheetTest(TestCase):
     def _body(self, ws):
         rows = self._rows(ws)
         head = rows[8]
-        body = {row[1]: dict(zip(head, row, strict=True)) for row in rows[9:-1]}
+        body = {row[1]: dict(zip(head, row, strict=True)) for row in rows[9:-2]}
         return head, body
 
     def _entry(self, enrollment, kind, old, new, assessment="final"):
@@ -177,6 +179,12 @@ class OfficialSheetTest(TestCase):
             },
         )
 
+    def _footer(self, rows):
+        """Altlıq sətri (sonuncu sətir qiymət şkalasıdır — sahib 2026-12-09)."""
+        return [value for value in rows[-2] if value]
+
+
+class OfficialSheetTest(_SheetBase):
     # ── başlıq / altlıq ────────────────────────────────────────────────────
     def test_header_rows_and_footer(self):
         ws = self._sheet()
@@ -186,7 +194,7 @@ class OfficialSheetTest(TestCase):
         self.assertEqual(rows[4][0].strip(), "Müəllim: Heydərov Vüsal")
         self.assertEqual(rows[5][0].strip(), "Fənn: Statistika")
         self.assertIn("Qrup: G1", rows[6][0])
-        self.assertIn("Semestr: Cari semestr", rows[6][0])
+        self.assertIn("Tədris ili: 2026/2027 · Semestr: Cari semestr", rows[6][0])
         self.assertTrue(rows[7][0].strip().startswith("İmza: ____"))
         merged = {str(rng) for rng in ws.merged_cells.ranges}
         self.assertTrue({"A1:O1", "A3:O3", "A5:O5", "A8:O8"} <= merged)
@@ -196,12 +204,12 @@ class OfficialSheetTest(TestCase):
         self.assertEqual(ws.cell(row=10, column=3).border.left.color.rgb[-6:], "000000")
         self.assertEqual(ws.page_setup.orientation, "landscape")
         self.assertTrue(ws.sheet_properties.pageSetUpPr.fitToPage)
-        footer = [value for value in rows[-1] if value]
+        footer = self._footer(rows)
         self.assertEqual(footer[0], "Seçilmiş dərs saatı: 20")
         self.assertEqual(footer[1], "Laboratoriya işi yoxdur")
         self.assertRegex(footer[2], r"^Bal vərəqinin kodu: YBV-[0-9A-F]{8}$")
         self.assertTrue(footer[3].startswith("Çap edən şəxs: Heydərov Vüsal · "))
-        self.assertEqual(len(rows), 9 + 3 + 1)
+        self.assertEqual(len(rows), 9 + 3 + 1 + 1)
 
     def test_lab_footer_and_code_stable(self):
         import datetime
@@ -211,18 +219,18 @@ class OfficialSheetTest(TestCase):
         from apps.registrar import gradebook
         from apps.registrar.models import LessonKind
 
-        first = self._rows(self._sheet())[-1]
-        self.assertEqual(self._rows(self._sheet())[-1][5], first[5])  # eyni data → eyni kod
+        first = self._rows(self._sheet())[-2]
+        self.assertEqual(self._rows(self._sheet())[-2][5], first[5])  # eyni data → eyni kod
         gradebook.create_lesson(
             allow_past=True,
             offering=self.offering,
             date=timezone.localdate() - datetime.timedelta(days=3),
             kind=LessonKind.LAB,
         )
-        footer = [value for value in self._rows(self._sheet())[-1] if value]
+        footer = self._footer(self._rows(self._sheet()))
         self.assertEqual(footer[1], "Laboratoriya işi var")
         self._exam(self.enrollments[1], 30)
-        changed = [value for value in self._rows(self._sheet())[-1] if value]
+        changed = self._footer(self._rows(self._sheet()))
         self.assertNotEqual(changed[2], first[5])  # bal dəyişdi → yeni kod
 
     # ── dəyərlər ───────────────────────────────────────────────────────────
@@ -324,7 +332,8 @@ class OfficialSheetTest(TestCase):
         rows = [[cell.value for cell in row] for row in load_workbook(BytesIO(payload)).active.iter_rows()]
         exempt = rows[9]
         self.assertEqual(exempt[:2], [1, "Abbasova Aydan"])
-        self.assertEqual(set(exempt[2:-1]), {"—"})
+        self.assertEqual(set(exempt[2:-2]), {"—"})
+        self.assertEqual(exempt[-2], "B")  # «Qiymət» — azad yekunun hərfi (sahib 2026-12-09)
         self.assertIn("85 (B)", exempt[-1])
         self.assertIn("Köçürmə", exempt[-1])
 
@@ -357,3 +366,158 @@ class OfficialSheetTest(TestCase):
     def test_stranger_gets_404(self):
         stranger = User.objects.create_user("fs_off_stranger", "fs_off_stranger@qku.edu.az", "pw")
         self.assertEqual(self._client(stranger).get(self._url()).status_code, 404)
+
+
+class YearGradeSingleStudentTest(_SheetBase):
+    """Sahib 2026-12-09: tədris ili başlıqda, «Qiymət»də A–F (apellyasiya / 25 % daxil), qiymət şkalası altlıqda,
+    ``?student=<User pk>`` — tək tələbəli vərəq (əhatə qorunur, naməlum → 404)."""
+
+    def _get(self, user=None, **params):
+        return self._client(user or self.teacher).get(self._url(), params)
+
+    def _load(self, resp):
+        from openpyxl import load_workbook
+
+        self.assertEqual(resp.status_code, 200)
+        return load_workbook(BytesIO(resp.content)).active
+
+    def _results(self):
+        with bypass_rls():
+            data = finals.get_offering_results(offering=self.offering)
+        return {item["enrollment"].pk: item["result"] for item in data["rows"]}
+
+    # ── tədris ili ─────────────────────────────────────────────────────────
+    def test_year_and_semester_in_one_place(self):
+        rows = self._rows(self._sheet())
+        self.assertEqual(rows[6][0].strip(), "Qrup: G1   ·   Tədris ili: 2026/2027 · Semestr: Cari semestr")
+
+    def test_year_always_shown_even_when_missing(self):
+        from apps.organizations.models import AcademicPeriod
+
+        AcademicPeriod.objects.filter(pk=self.period.pk).update(academic_year="")
+        rows = self._rows(self._sheet())
+        self.assertIn("Tədris ili: — · Semestr: Cari semestr", rows[6][0])
+
+    # ── qiymət şkalası ─────────────────────────────────────────────────────
+    def test_legend_row_from_grading_scale(self):
+        rows = self._rows(self._sheet())
+        self.assertEqual(
+            rows[-1][0],
+            "Qiymət şkalası: A (91–100) əla · B (81–90) çox yaxşı · C (71–80) yaxşı · D (61–70) kafi · "
+            "E (51–60) qənaətbəxş · F (0–50) qeyri-kafi",
+        )
+
+    def test_legend_follows_tenant_scale(self):
+        from apps.registrar import grading_scale
+
+        grading_scale.set_bands(self.org, [[90, "A", "4"], [50, "E", "2"], [0, "F", "0"]])
+        rows = self._rows(self._sheet())
+        self.assertEqual(rows[-1][0], "Qiymət şkalası: A (90–100) əla · E (50–89) qənaətbəxş · F (0–49) qeyri-kafi")
+
+    # ── «Qiymət» sütunu ────────────────────────────────────────────────────
+    def test_letter_after_graded_appeal_and_retake(self):
+        s0, s1, s2 = self.enrollments
+        for enrollment in (s0, s1, s2):
+            self._midterm(enrollment, 25)
+        _head, body = self._body(self._sheet())
+        self.assertEqual({row["Qiymət"] for row in body.values()}, {"—"})  # imtahandan əvvəl hərf yoxdur
+        self._exam(s0, 45)
+        self._exam(s1, 18)
+        self._entry(s1, "initial", None, 18)
+        self._exam(s1, 30)  # apellyasiya: 18 → 30
+        self._entry(s1, "appeal", 18, 30)
+        self._exam(s2, 5)  # kəsildi
+        results = self._results()
+        _head, body = self._body(self._sheet())
+        a, b, c = body["Abbasova Aydan"], body["Bayramov Kamran"], body["Cəfərova Leyla"]
+        self.assertTrue(results[s0.pk]["passed"] and results[s1.pk]["passed"])
+        self.assertIn(a["Qiymət"], "ABCDE")
+        self.assertEqual(a["Qiymət"], results[s0.pk]["letter"])
+        self.assertEqual(b["Qiymət"], results[s1.pk]["letter"])  # apellyasiyadan sonrakı yekunun hərfi
+        self.assertEqual(c["Qiymət"], "F")
+        self._resit(s2, 40)  # 25 % təkrar imtahan → yekun hərf təkrardan sonrakı baldan
+        result = self._results()[s2.pk]
+        self.assertTrue(result["passed"])
+        _head, body = self._body(self._sheet())
+        c = body["Cəfərova Leyla"]
+        self.assertEqual(c["Təkrar imtahandan sonra yekun"], int(result["total"]))
+        self.assertEqual(c["Qiymət"], result["letter"])
+        self.assertIn(c["Qiymət"], "ABCDE")
+
+    def test_barred_row_is_f(self):
+        row = final_sheet_rows._grade({"graded": False, "letter": "A"}, True)
+        self.assertEqual(row, "F")
+        self.assertEqual(final_sheet_rows._grade({"graded": True, "letter": "C"}, False), "C")
+        self.assertEqual(final_sheet_rows._grade({"graded": False, "letter": "F"}, False), "—")
+
+    # ── tək tələbə ─────────────────────────────────────────────────────────
+    def test_single_student_sheet(self):
+        from apps.audit.models import AuditLog
+
+        s1 = self.enrollments[1]
+        self._midterm(s1, 25)
+        self._exam(s1, 40)
+        resp = self._get(student=self.students[1].pk)
+        self.assertEqual(resp["Content-Disposition"], 'attachment; filename="yekun-bal-vereqi-FA101-2.xlsx"')
+        ws = self._load(resp)
+        rows = self._rows(ws)
+        self.assertEqual(ws.title, "Yekun bal vərəqi")
+        self.assertEqual(rows[0][0], "FA UNİV")
+        self.assertIn("Tədris ili: 2026/2027", rows[6][0])
+        self.assertEqual(len(rows), 9 + 1 + 1 + 1)  # başlıq + 1 sətir + altlıq + şkala
+        self.assertEqual(rows[9][:2], [1, "Bayramov Kamran"])
+        self.assertEqual(rows[9][13], self._results()[s1.pk]["letter"])
+        self.assertTrue(self._footer(rows)[0].startswith("Seçilmiş dərs saatı"))
+        self.assertTrue(rows[-1][0].startswith("Qiymət şkalası: A (91–100)"))
+        with bypass_rls():
+            audit = AuditLog.objects.filter(resource_type="registrar.journal_export").latest("created_at")
+        self.assertIn("tək tələbə", audit.resource_repr)
+        self.assertIn(f"istifadəçi id {self.students[1].pk}", audit.reason)
+
+    def test_full_sheet_filename_unchanged(self):
+        resp = self._get()
+        self.assertEqual(resp["Content-Disposition"], 'attachment; filename="yekun-bal-vereqi-FA101.xlsx"')
+
+    def test_unknown_or_bad_student_404(self):
+        outsider = User.objects.create_user("fs_single_out", "fs_single_out@qku.edu.az", "pw")
+        for value in (outsider.pk, 999999, "abc", "-1", "0", "1.5", ""):
+            self.assertEqual(self._get(student=value).status_code, 404, value)
+
+    def test_student_outside_share_scope_404(self):
+        from apps.registrar.models import JournalShare
+
+        colleague = User.objects.create_user("fs_single_share", "fs_single_share@qku.edu.az", "pw")
+        Membership.objects.create(
+            user=colleague,
+            organization=self.org,
+            role=self.org.roles.get(name="teacher"),
+            is_primary=False,
+            is_active=True,
+        )
+        share = JournalShare.objects.create(
+            organization=self.org, offering=self.offering, teacher=colleague, kinds=["seminar"]
+        )
+        share.enrollments.set([self.enrollments[0]])
+        self.assertEqual(self._get(colleague).status_code, 200)
+        self.assertEqual(self._get(colleague, student=self.students[1].pk).status_code, 404)
+        resp = self._get(colleague, student=self.students[0].pk)
+        self.assertEqual(resp["Content-Disposition"], 'attachment; filename="yekun-bal-vereqi-FA101-1.xlsx"')
+        self.assertEqual(self._rows(self._load(resp))[9][:2], [1, "Abbasova Aydan"])
+
+    def test_single_exempt_student(self):
+        from apps.registrar import exempt_final
+
+        exempt = User.objects.create_user("fs_single_ex", "fs_single_ex@qku.edu.az", "pw")
+        exempt.first_name, exempt.last_name = "Nigar", "Zeynalova"
+        exempt.save(update_fields=["first_name", "last_name"])
+        row = {"student": exempt, "score": D(85), "score_display": "85", "letter": "B", "reason": "Köçürmə"}
+        with mock.patch.object(exempt_final, "journal_rows", return_value=[row]):
+            full = self._rows(self._load(self._get()))
+            resp = self._get(student=exempt.pk)
+        self.assertEqual(full[12][:2], [4, "Zeynalova Nigar"])
+        self.assertEqual(resp["Content-Disposition"], 'attachment; filename="yekun-bal-vereqi-FA101-4.xlsx"')
+        rows = self._rows(self._load(resp))
+        self.assertEqual(len(rows), 9 + 1 + 1 + 1)
+        self.assertEqual(rows[9][:2], [1, "Zeynalova Nigar"])
+        self.assertEqual(rows[9][13], "B")
+        self.assertIn("85 (B)", rows[9][-1])

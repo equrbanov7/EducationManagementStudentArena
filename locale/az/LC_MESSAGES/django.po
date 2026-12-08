@@ -130076,3 +130076,36 @@ msgstr "Təkrar imtahanın apellyasiya balı yazıldı."
 msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
+
+msgctxt "registrar.final_sheet"
+msgid "Tədris ili"
+msgstr "Tədris ili"
+
+#, python-format
+msgctxt "registrar.final_sheet"
+msgid "Qiymət şkalası: %(scale)s"
+msgstr "Qiymət şkalası: %(scale)s"
+
+msgctxt "registrar.grade_word"
+msgid "əla"
+msgstr "əla"
+
+msgctxt "registrar.grade_word"
+msgid "çox yaxşı"
+msgstr "çox yaxşı"
+
+msgctxt "registrar.grade_word"
+msgid "yaxşı"
+msgstr "yaxşı"
+
+msgctxt "registrar.grade_word"
+msgid "kafi"
+msgstr "kafi"
+
+msgctxt "registrar.grade_word"
+msgid "qənaətbəxş"
+msgstr "qənaətbəxş"
+
+msgctxt "registrar.grade_word"
+msgid "qeyri-kafi"
+msgstr "qeyri-kafi"

@@ -130892,3 +130892,36 @@ msgstr "The retake exam appeal score has been recorded."
 msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "An appeal score can only be recorded for a completed 25% application that already has a result."
+
+msgctxt "registrar.final_sheet"
+msgid "Tədris ili"
+msgstr "Academic year"
+
+#, python-format
+msgctxt "registrar.final_sheet"
+msgid "Qiymət şkalası: %(scale)s"
+msgstr "Grading scale: %(scale)s"
+
+msgctxt "registrar.grade_word"
+msgid "əla"
+msgstr "excellent"
+
+msgctxt "registrar.grade_word"
+msgid "çox yaxşı"
+msgstr "very good"
+
+msgctxt "registrar.grade_word"
+msgid "yaxşı"
+msgstr "good"
+
+msgctxt "registrar.grade_word"
+msgid "kafi"
+msgstr "satisfactory"
+
+msgctxt "registrar.grade_word"
+msgid "qənaətbəxş"
+msgstr "sufficient"
+
+msgctxt "registrar.grade_word"
+msgid "qeyri-kafi"
+msgstr "fail"

@@ -151,12 +151,19 @@ def journal_xlsx(request, offering_id):
 def final_sheet_xlsx(request, offering_id):
     """«Yekun bal vərəqi» (sahib 2026-12-07; rəsmi forma 2026-12-08) — giriş jurnal səhifəsi ilə eyni (müəllim, RİM,
     dekanlıq/tyutor/koordinator öz əhatəsində) + imtahan mərkəzi. Bölünmüş jurnalda yalnız öz sətirləri. Vərəqin kodu
-    audit qeydinə yazılır (çap olunmuş vərəqi sistemdəki ixracla tutuşdurmaq üçün)."""
+    audit qeydinə yazılır (çap olunmuş vərəqi sistemdəki ixracla tutuşdurmaq üçün).
+
+    ``?student=<User pk>`` (sahib 2026-12-09; «Yekun nəticələr» səhifəsi bu müqaviləyə bağlanır) — yalnız həmin
+    tələbənin sətri; əhatədən kənar / jurnalda olmayan / pozuq dəyər → 404. Fayl adında ad yox, sıra № olur."""
     from apps.registrar import final_sheet, finals, journal_access, journal_extras, journal_share_guard
     from core.person_names import person_label
 
     offering = journal_access.offering_or_404(request, offering_id)
     if not final_sheet.can_download(request, offering):
+        raise Http404
+    try:
+        student_id = final_sheet.parse_student(request.GET.get("student"))
+    except ValueError:
         raise Http404
     scope = journal_share_guard.scope(request.user, offering)
     breakdown = journal_share_guard.restrict_export(journal_extras.get_final_breakdown(offering), scope)
@@ -165,23 +172,37 @@ def final_sheet_xlsx(request, offering_id):
 
         breakdown = {**breakdown, "exempt_rows": exempt_final.journal_rows(offering)}
     results = journal_share_guard.restrict_export(finals.get_offering_results(offering=offering), scope)
+    filename = f"yekun-bal-vereqi-{offering.subject.code}"
+    if student_id is not None:
+        single = final_sheet.only_student(breakdown, results, student_id)
+        if single is None:
+            raise Http404
+        breakdown, results, position = single
+        filename = f"{filename}-{position}"
     printer = getattr(request, "real_user", None) or request.user
     payload, code = final_sheet.build_sheet(
         offering=offering, breakdown=breakdown, finals=results, printer=person_label(printer)
     )
     response = HttpResponse(payload, content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    response["Content-Disposition"] = f'attachment; filename="yekun-bal-vereqi-{offering.subject.code}.xlsx"'
-    _audit_export(offering, request.user, sheet_code=code)
+    response["Content-Disposition"] = f'attachment; filename="{filename}.xlsx"'
+    _audit_export(offering, request.user, sheet_code=code, student_id=student_id)
     return response
 
 
-def _audit_export(offering, by_user, *, sheet_code=""):
+def _audit_export(offering, by_user, *, sheet_code="", student_id=None):
     """Best-effort audit entry for a journal export (never blocks the download).
 
-    Audit 2026-09-28 DB-01: SAVEPOINT-li yazı (audit_write). ``sheet_code`` — «Yekun bal vərəqi»nin kodu (YBV-…)."""
+    Audit 2026-09-28 DB-01: SAVEPOINT-li yazı (audit_write). ``sheet_code`` — «Yekun bal vərəqi»nin kodu (YBV-…);
+    ``student_id`` — tək tələbəli vərəq (``?student=``)."""
     from core.constants import AuditAction
 
-    if sheet_code:
+    if sheet_code and student_id is not None:
+        repr_text = f"{offering.subject.code} — yekun bal vərəqi (tək tələbə) {sheet_code}"
+        reason = (
+            f"Yekun bal vərəqi xlsx olaraq ixrac edildi — yalnız bir tələbə (istifadəçi id {student_id}). "
+            f"Vərəqin kodu: {sheet_code}."
+        )
+    elif sheet_code:
         repr_text = f"{offering.subject.code} — yekun bal vərəqi {sheet_code}"
         reason = f"Yekun bal vərəqi xlsx olaraq ixrac edildi. Vərəqin kodu: {sheet_code}."
     else:

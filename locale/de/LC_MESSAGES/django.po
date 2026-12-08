@@ -132575,3 +132575,36 @@ msgstr "Die Einspruchspunkte der Wiederholungsprüfung wurden gespeichert."
 msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "Einspruchspunkte können nur für einen abgeschlossenen 25-%-Antrag mit Ergebnis erfasst werden."
+
+msgctxt "registrar.final_sheet"
+msgid "Tədris ili"
+msgstr "Studienjahr"
+
+#, python-format
+msgctxt "registrar.final_sheet"
+msgid "Qiymət şkalası: %(scale)s"
+msgstr "Notenskala: %(scale)s"
+
+msgctxt "registrar.grade_word"
+msgid "əla"
+msgstr "ausgezeichnet"
+
+msgctxt "registrar.grade_word"
+msgid "çox yaxşı"
+msgstr "sehr gut"
+
+msgctxt "registrar.grade_word"
+msgid "yaxşı"
+msgstr "gut"
+
+msgctxt "registrar.grade_word"
+msgid "kafi"
+msgstr "befriedigend"
+
+msgctxt "registrar.grade_word"
+msgid "qənaətbəxş"
+msgstr "ausreichend"
+
+msgctxt "registrar.grade_word"
+msgid "qeyri-kafi"
+msgstr "nicht bestanden"
