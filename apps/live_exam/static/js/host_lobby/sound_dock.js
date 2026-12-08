@@ -1,6 +1,6 @@
-import { icon } from './icons.js?v=lx20261111f';
-import { tr } from './utils.js?v=lx20261111f';
-import { audioEnabled, audioStatus, onAudioStatus, setMuted, setMusicEnabled, setSfxVolume, soundPrefs, unlockAudio } from './audio.js?v=lx20261111f';
+import { icon } from './icons.js?v=lx20261208q';
+import { tr } from './utils.js?v=lx20261208q';
+import { audioEnabled, audioStatus, onAudioStatus, setMuted, setMusicEnabled, setSfxVolume, soundPrefs, unlockAudio } from './audio.js?v=lx20261208q';
 
 /* Proyektor ekranında görünən səs idarəsi (sol aşağı küncdə):
  *   düymə → susdur/aç; ox → panel (səs səviyyəsi, fon musiqisi).

@@ -41,7 +41,7 @@ from apps.live_exam.domain.session import (
     safe_int,
 )
 from apps.live_exam.models import LiveAnswer
-from apps.live_exam.power_modes import modifier_fields
+from apps.live_exam.power_modes import modifier_fields, quad_resets_for
 from apps.live_exam.serializers import answer_choice_ids, question_mode_fields, speed_order_key
 from apps.live_exam.typed_answers import build_typed_summary
 
@@ -200,6 +200,10 @@ def build_reveal_bundle(session, question_id: int, *, revealed_at=None, exam_que
         answer["player_id"]: safe_int(answer["awarded_points"], 0) - safe_int(answer["score_reset_amount"], 0)
         for answer in answers
     }
+    # 2026-12-08: ×4 sualında cavabsız qalıb balı sıfırlananlar (cavab sətri yoxdur — dəftər host_settings-də).
+    quad_resets = {pid: amount for pid, amount in quad_resets_for(session, question_id).items() if pid in by_id}
+    for pid, amount in quad_resets.items():
+        awarded_by_player[pid] = -amount
 
     ordered = sorted(players, key=leaderboard_key)
     before = sorted(
@@ -250,6 +254,7 @@ def build_reveal_bundle(session, question_id: int, *, revealed_at=None, exam_que
         # 2026-11-10: güc rejimləri (bomba / ×2) + bu raundda partlayan bomba sayı (ekran effekti üçün).
         **modifier_fields(config),
         "bomb_count": sum(1 for answer in answers if answer.get("bomb_triggered")),
+        "quad_reset_count": len(quad_resets),
         **_timing_fields(session, revealed_at, final=final),
     }
     if final:
@@ -272,6 +277,11 @@ def build_reveal_bundle(session, question_id: int, *, revealed_at=None, exam_que
     question_index = safe_int(session.current_index, 0)
     eligible = [player for player in players if safe_int(player.get("active_from_index"), 0) <= question_index]
     host = {**common, "results": results, "fastest_correct": fastest_correct, "total_players": len(eligible)}
+    if quad_resets:
+        host["quad_resets"] = [
+            {**_leader_row(by_id[pid]), "score_reset_amount": amount}
+            for pid, amount in sorted(quad_resets.items(), key=lambda item: (-item[1], item[0]))[:50]
+        ]
     if config.is_text:
         host["typed_summary"] = build_typed_summary(
             answers, accepted=config.accepted, typo_tolerance=config.typo_tolerance
@@ -305,6 +315,13 @@ def build_reveal_bundle(session, question_id: int, *, revealed_at=None, exam_que
                 **mode_fields,
             }
             entry.update(mode_fields)
+        elif player["id"] in quad_resets:
+            # Telefon: «Cavab vermədiniz — balınız sıfırlandı» (silinən bal + yeni ümumi bal = 0).
+            entry.update(
+                quad_missed=True,
+                quad_reset_amount=quad_resets[player["id"]],
+                total_score=safe_int(player["score"], 0),
+            )
         personal[str(player["id"])] = _dumps(entry)
 
     return Bundle(host=host, players=dict(common), personal=personal)

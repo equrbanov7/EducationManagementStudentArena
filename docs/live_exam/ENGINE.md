@@ -183,7 +183,7 @@ Sahib: «müəllimlər ciddi mühitdə ikonlar olaraq uşaq əyləncəli olanlar
   statistika və ilk 5. Kod nümunələrinin göstərilməsi (`code_text.js`, `live_code_text.css`) dəyişmir.
 * **«Qeyri-rəsmi»:** əvvəlki davranış dəyişməyib.
 
-## Güc rejimləri: 💣 Bomba, ×2 Xal, final rəqs şousu (2026-11-10)
+## Güc rejimləri: 💣 Bomba, ×2 Xal, ×4 və ya sıfır, final rəqs şousu (2026-11-10, 2026-12-08)
 
 Sahib: «oyun ekranında bombanı aktivləşdir deyə bir şey olsun, sual gedərkən dayandırmaq da olsun… ikiqat nəticə
 verən ikon olsun… settings-də yandırıb-söndürmək olsun… final səhnəsində ikonlar viral rəqslər etsin».
@@ -222,3 +222,40 @@ verən ikon olsun… settings-də yandırıb-söndürmək olsun… final səhnə
   frazada imza, tək frazada viral (yerlər fərqli), `audienceDance(index, phrase)`. CSS `live_avatar.css`
   `data-dance` qaydaları (34 ad; test: tests/js/live_stage.test.js). `finale_dance=false` → avatarlar `idle`, ritm yox.
 * **Testlər:** `apps/live_exam/tests/test_power_modes.py`, `tests/js/live_stage.test.js`, `tests/js/live_bomb.test.js`.
+
+### «×4 və ya sıfır» (2026-12-08)
+
+Sahib: «live examda kimsə cavab verməsə sıfırlanır nəticəsi, amma düz cavab verənin nəticəsi eyni zamanda 4x kimi
+hesablansın, bunu da göstər».
+
+* **Ayar** `quad_mode` (False, ictimai, `BOOLEAN_SETTING_KEYS`) — bomba / ×2 kimi BİR sual üçün silahlanma:
+  `POWER_MODE_SETTING_KEYS`-dədir, nəşrdə `consume_power_modes` ilə sönür; dondurulmuş qaydada `is_quad`
+  (`QuestionConfig.is_quad`, `to_payload_fields` → `question.is_quad`). Ədalət qapısı eynidir:
+  `_sync_question_modifiers` `(is_bomb, is_double, is_quad)` üçlüyünü müqayisə edir — cavabsız cari suala dərhal,
+  cavab varsa növbəti sualdan.
+* **Bal qaydası** (`power_modes.py`):
+  - düzgün / qismən düzgün → müsbət xal ×4 (`apply_power_points`, `QUAD_MULTIPLIER`; sürət əmsalı saxlanılır);
+  - səhv → adi qayda, 0 xal, sıfırlama YOXDUR (bomba sualı deyilsə);
+  - **cavabsız** → reveal keçidində (`services._apply_reveal` → `reset_missed_players`, sessiya `FOR UPDATE` kilidi
+    altında, bir dəfə) oyunçunun bu oyundakı ÜMUMİ balı 0 olur. «Cavabsız» = sual nəşr olunanda oyunda olan
+    (`active_from_index ≤ current_index`), çıxarılmamış (`removed_at IS NULL`) və bu suala `LiveAnswer`-i olmayan
+    oyunçu. **Bağlantısı qopmuş oyunçu da daxildir** (`is_connected` etibarlı siqnal deyil, aparıcı onu oyunda görür);
+    gec qoşulan (növbəti sualdan oynayan) və çıxarılan oyunçuya toxunulmur. Neytral sualda (düzgün variant yoxdur)
+    sıfırlama yoxdur. Hamı cavab verib avtomatik reveal olubsa heç kim sıfırlanmır.
+  - Cavab sətri olmadığı üçün dəftər `host_settings["_quad_resets"] = {question_id, players: {id: silinən bal}}`-dədir
+    (cari ×4 sualı üçün; ×4 olmayan reveal onu silir). `LiveAnswer` sxemi dəyişmir, miqrasiya yoxdur. Qeyd: müəllimin
+    nəticə səhifəsindəki `total_points` annotasiyası (istifadə olunmur) bu sıfırlamanı görmür — həqiqət `LivePlayer.score`.
+* **Birləşmələr:** ×4 ×2-ni ƏVƏZ EDİR (×8 yoxdur — hər ikisi basılıbsa `is_double=False`, `is_quad=True`, ikisi də
+  istehlak olunur). Bomba ilə: düzgün → ×4, səhv / qismən → bomba sıfırlaması, cavabsız → ×4 sıfırlaması.
+* **Protokol:** reveal paketində `is_quad`, `points_multiplier` (1|2|4), `quad_reset_count`; yalnız host paketində
+  `quad_resets` (`[{player_id, nickname, avatar_key, accessory_key, score, score_reset_amount}]`, ≤ 50); şəxsi
+  nəticədə `points_multiplier: 4` və ya (cavab verməyənə) `quad_missed: true`, `quad_reset_amount`, `total_score: 0`.
+  `previous_top` sıfırlananın əvvəlki balını göstərir. HTTP snapshot (`state/<pin>/`) da bu sahələri daşıyır.
+* **Təqdimat.** Səhnə dok-unun 3-cü ikonu (`.hx-power--quad`: qum saatı + «×4», `power_art.QUAD_SVG`), sol panel
+  (`controlQuadMode`) və çekməcə (`settingQuadMode`) keçidi; sual səhnəsində qum saatı + qayda banneri
+  («Bu sualda: düz cavab ×4, cavabsız qalan — bal sıfırlanır», `power_markup.quadBannerMarkup`) və başlıq nişanı;
+  reveal-də «×4» statistikası + «N oyunçu cavab vermədi — balları sıfırlandı» (ilk 3 ad) və sıfırlanan varsa «qum
+  bitdi» effekti. Telefon: nişan + qayda sətri, nəticədə «×4 xal!» çipi və ya «Cavab vermədiniz — balınız
+  sıfırlandı» (−N xal, bal 0-a enir). CSS: `host_lobby/_powerups_quad.css`, `player/_quad.css`. «Rəsmi» üslubda
+  rəsmlər gizlənir, nişan/banner (qayda) qalır.
+* **Testlər:** `apps/live_exam/tests/test_quad_mode.py`, `tests/js/live_quad_mode.test.js`.

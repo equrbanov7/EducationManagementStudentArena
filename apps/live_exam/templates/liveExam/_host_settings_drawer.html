@@ -201,6 +201,14 @@
                 <input id="settingDoubleMode" class="host-switch__input" type="checkbox">
                 <span class="host-switch" aria-hidden="true"><span></span></span>
             </label>
+            <label class="host-settings-item host-settings-item--power host-settings-item--quad">
+                <div class="host-settings-item__copy">
+                    <strong><span class="hx-i host-settings-item__icon" data-icon="quad"></span>{% trans "×4 və ya sıfır" context "live_exam.power_modes" %}</strong>
+                    <span>{% trans "Bir sual üçün aktivləşir: düz cavab ×4 xal gətirir (qismən bal da ×4), səhv cavab adi qayda ilə 0 xaldır, vaxt bitənə qədər cavab verməyən oyunçunun bu oyundakı ümumi balı isə sıfırlanır (gec qoşulanlara toxunulmur). ×2 ilə birlikdə basılsa ×4 keçərlidir; bomba ilə birgə işləyir. Sual nəşr olunanda özü sönür." context "live_exam.power_modes" %}</span>
+                </div>
+                <input id="settingQuadMode" class="host-switch__input" type="checkbox">
+                <span class="host-switch" aria-hidden="true"><span></span></span>
+            </label>
             <label class="host-settings-item host-settings-item--power host-settings-item--dance" data-playful-only>
                 <div class="host-settings-item__copy">
                     <strong><span class="hx-i host-settings-item__icon" data-icon="trophy"></span>{% trans "Final rəqs şousu" context "live_exam.power_modes" %}</strong>

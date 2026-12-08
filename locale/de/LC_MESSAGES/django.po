@@ -132188,3 +132188,47 @@ msgstr "Der Haupttext ist auf Aserbaidschanisch. Wählen Sie eine weitere Sprach
 msgctxt "registrar.journal_autosave"
 msgid "İnternet bağlantısı yoxdur — yazdıqlarınız bu cihazda saxlanılır və bağlantı bərpa olunan kimi avtomatik göndəriləcək. Səhifəni bağlamayın."
 msgstr "Keine Internetverbindung — Ihre Eingaben werden auf diesem Gerät gespeichert und automatisch gesendet, sobald die Verbindung wieder besteht. Schließen Sie die Seite nicht."
+
+msgctxt "live_exam.power_modes"
+msgid "×4 və ya sıfır"
+msgstr "×4 oder null"
+
+msgctxt "live_exam.power_modes"
+msgid "Növbəti sualda düz cavab ×4 xal gətirir, cavab verməyənin bu oyundakı balı sıfırlanır. Hər sual üçün yenidən basılır."
+msgstr "In der nächsten Frage bringt eine richtige Antwort ×4 Punkte, wer nicht antwortet, verliert seine Punkte in diesem Spiel. Für jede Frage erneut drücken."
+
+msgctxt "live_exam.power_modes"
+msgid "Bir sual üçün aktivləşir: düz cavab ×4 xal gətirir (qismən bal da ×4), səhv cavab adi qayda ilə 0 xaldır, vaxt bitənə qədər cavab verməyən oyunçunun bu oyundakı ümumi balı isə sıfırlanır (gec qoşulanlara toxunulmur). ×2 ilə birlikdə basılsa ×4 keçərlidir; bomba ilə birgə işləyir. Sual nəşr olunanda özü sönür."
+msgstr "Gilt für eine Frage: Eine richtige Antwort bringt ×4 Punkte (Teilpunkte ebenfalls ×4), eine falsche Antwort wie üblich 0 Punkte, und wer bis zum Ablauf der Zeit nicht antwortet, verliert alle Punkte in diesem Spiel (später Beigetretene sind nicht betroffen). Zusammen mit ×2 gilt ×4; funktioniert zusammen mit der Bombe. Schaltet sich bei Veröffentlichung der Frage selbst ab."
+
+msgctxt "live_exam.power_modes"
+msgid "Bu sualda: düz cavab ×4, cavabsız qalan — bal sıfırlanır"
+msgstr "Diese Frage: richtige Antwort ×4, keine Antwort — Punkte auf null"
+
+msgctxt "live_exam.power_modes"
+msgid "düz cavab ×4 xal"
+msgstr "richtige Antwort ×4 Punkte"
+
+msgctxt "live_exam.power_modes"
+msgid "1 oyunçu cavab vermədi — balı sıfırlandı"
+msgstr "1 Spieler hat nicht geantwortet — Punkte zurückgesetzt"
+
+msgctxt "live_exam.power_modes"
+msgid "{count} oyunçu cavab vermədi — balları sıfırlandı"
+msgstr "{count} Spieler haben nicht geantwortet — Punkte zurückgesetzt"
+
+msgctxt "live_exam.power_modes"
+msgid "Heç kimin balı sıfırlanmadı"
+msgstr "Niemandes Punkte wurden zurückgesetzt"
+
+msgctxt "live_exam.power_modes"
+msgid "×4 xal!"
+msgstr "×4 Punkte!"
+
+msgctxt "live_exam.power_modes"
+msgid "Cavab vermədiniz — balınız sıfırlandı"
+msgstr "Sie haben nicht geantwortet — Ihre Punkte wurden zurückgesetzt"
+
+msgctxt "live_exam.power_modes"
+msgid "−{points} xal"
+msgstr "−{points} Punkte"

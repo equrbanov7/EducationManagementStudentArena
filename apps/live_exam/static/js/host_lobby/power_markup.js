@@ -1,14 +1,18 @@
-/* power_markup.js — güc rejimlərinin (💣 bomba, ×2 xal) SAF markup köməkçiləri (2026-11-10).
+/* power_markup.js — güc rejimlərinin (💣 bomba, ×2 xal, ×4 / sıfır) SAF markup köməkçiləri (2026-11-10, 2026-12-08).
  * DOM-a toxunmur; question.js / reveal.js / powerups.js istifadə edir (dövri import yoxdur).
- * Qayda serverdədir: `question.is_bomb` / `question.is_double` nəşrdə dondurulmuş bayraqlardır. */
-import { icon } from './icons.js?v=lx20261111f';
-import { esc, tr } from './utils.js?v=lx20261111f';
-import { BOMB_SVG } from './power_art.js?v=lx20261111f';
+ * Qayda serverdədir: `question.is_bomb` / `is_double` / `is_quad` nəşrdə dondurulmuş bayraqlardır. */
+import { icon } from './icons.js?v=lx20261208q';
+import { esc, tr } from './utils.js?v=lx20261208q';
+import { BOMB_SVG, QUAD_SVG } from './power_art.js?v=lx20261208q';
 
 export const isBombQuestion = (question) => Boolean(question?.is_bomb);
 export const isDoubleQuestion = (question) => Boolean(question?.is_double);
+export const isQuadQuestion = (question) => Boolean(question?.is_quad);
 
-export { BOMB_SVG };
+export { BOMB_SVG, QUAD_SVG };
+
+/** ×4 qaydasının tam mətni (sahib 2026-12-08) — səhnə bannerində, nişanın title-ında, telefonda. */
+export const quadRuleText = () => tr("quadRule", "Bu sualda: düz cavab ×4, cavabsız qalan — bal sıfırlanır");
 
 /** Sual başlığındakı nişanlar (proyektor): 💣 Bomba sualı · ×2 Xal. */
 export function powerBadgesMarkup(question) {
@@ -23,7 +27,23 @@ export function powerBadgesMarkup(question) {
             `<span class="hx-badge hx-badge--double" title="${esc(tr("doubleBadgeHelp", "Düzgün cavab ikiqat xal gətirir"))}">${icon("double")}${esc(tr("doubleBadge", "×2 xal"))}</span>`
         );
     }
+    if (isQuadQuestion(question)) {
+        badges.push(
+            `<span class="hx-badge hx-badge--quad" title="${esc(quadRuleText())}">${icon("quad")}${esc(tr("quadBadge", "×4 və ya sıfır"))}</span>`
+        );
+    }
     return badges.join("");
+}
+
+/** ×4 sualı: səhnədə qum saatı + «×4» rəsmi və qayda banneri (axında — sual kartının altında). */
+export function quadSceneMarkup(question) {
+    if (!isQuadQuestion(question)) return "";
+    return `<div class="hx-quad" aria-hidden="true">${QUAD_SVG}<span class="hx-quad__ring"></span></div>`;
+}
+
+export function quadBannerMarkup(question) {
+    if (!isQuadQuestion(question)) return "";
+    return `<p class="hx-quad-banner" role="note">${icon("quad")}<strong>×4</strong><span>${esc(quadRuleText())}</span></p>`;
 }
 
 /** Səhnədə üzən bomba (fitil qığılcımı ilə) + qırmızı nəbz vinyeti. */
@@ -44,7 +64,7 @@ export function doubleSceneMarkup(question) {
 
 /** Sual səhnəsinin sinif əlavələri (`.hx-question`-a). */
 export function powerSceneClass(question) {
-    return `${isBombQuestion(question) ? " is-bomb" : ""}${isDoubleQuestion(question) ? " is-double" : ""}`;
+    return `${isBombQuestion(question) ? " is-bomb" : ""}${isDoubleQuestion(question) ? " is-double" : ""}${isQuadQuestion(question) ? " is-quad" : ""}`;
 }
 
 /** Partlayış qırıntıları (reveal-də bomba partlayanda). Bucaq/məsafə JS-də `style.setProperty`
@@ -68,4 +88,29 @@ export function shardVars(index, count = EXPLOSION_SHARDS) {
         "--s": String(0.6 + (index % 4) * 0.25),
         "--t": `${0.55 + (index % 3) * 0.12}s`,
     };
+}
+
+/** «N oyunçu cavab vermədi — bal(lar)ı sıfırlandı» (×4 reveal-i: səhnə effekti + statistika). */
+export function quadResetText(count) {
+    return count === 1
+        ? tr("quadResetOne", "1 oyunçu cavab vermədi — balı sıfırlandı")
+        : tr("quadResetMany", "{count} oyunçu cavab vermədi — balları sıfırlandı").replace("{count}", String(count));
+}
+
+/** Reveal statistikası (×4 sualı): «×4 xal» + neçə oyunçu cavabsız qalıb sıfırlandı (ilk 3 ad). */
+export function quadStatMarkup(payload) {
+    if (!payload?.is_quad) return "";
+    const count = Number(payload?.quad_reset_count || 0);
+    const parts = [`<span class="hx-stat hx-stat--quad">${icon("quad")}<strong>×4</strong><span>${esc(tr("quadStatCorrect", "düz cavab ×4 xal"))}</span></span>`];
+    if (count > 0) {
+        const names = (Array.isArray(payload?.quad_resets) ? payload.quad_resets : []).map((row) => String(row?.nickname || "")).filter(Boolean);
+        const shown = names.slice(0, 3).join(", ");
+        const more = count > 3 && shown ? ` +${count - 3}` : "";
+        parts.push(
+            `<span class="hx-stat hx-stat--quad-reset">${icon("quad")}<span>${esc(quadResetText(count))}</span>${shown ? `<em>${esc(shown + more)}</em>` : ""}</span>`
+        );
+    } else {
+        parts.push(`<span class="hx-stat hx-stat--quad-ok">${icon("check")}<span>${esc(tr("quadResetNone", "Heç kimin balı sıfırlanmadı"))}</span></span>`);
+    }
+    return parts.join("");
 }

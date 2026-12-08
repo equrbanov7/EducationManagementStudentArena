@@ -1,12 +1,12 @@
-import { UI } from './dom.js?v=lx20261111f';
-import { PHASES } from './constants.js?v=lx20261111f';
-import { state } from './state.js?v=lx20261111f';
-import { playRevealSound } from './audio.js?v=lx20261111f';
-import { icon } from './icons.js?v=lx20261111f';
-import { answerTileMarkup, distributionBarsMarkup, optionsLengthClass, tilesGridClass } from './options.js?v=lx20261111f';
-import { nextQuestion } from './api.js?v=lx20261111f';
-import { renderScoreboardStage } from './scoreboard.js?v=lx20261111f';
-import { isFinalReveal, renderFinalSuspenseStage } from './finale_suspense.js?v=lx20261111f';
+import { UI } from './dom.js?v=lx20261208q';
+import { PHASES } from './constants.js?v=lx20261208q';
+import { state } from './state.js?v=lx20261208q';
+import { playRevealSound } from './audio.js?v=lx20261208q';
+import { icon } from './icons.js?v=lx20261208q';
+import { answerTileMarkup, distributionBarsMarkup, optionsLengthClass, tilesGridClass } from './options.js?v=lx20261208q';
+import { nextQuestion } from './api.js?v=lx20261208q';
+import { renderScoreboardStage } from './scoreboard.js?v=lx20261208q';
+import { isFinalReveal, renderFinalSuspenseStage } from './finale_suspense.js?v=lx20261208q';
 import {
     avatarImageMarkup,
     controlsEnabled,
@@ -22,10 +22,10 @@ import {
     revealKey,
     toMs,
     tr,
-} from './utils.js?v=lx20261111f';
-import { clearPhaseLoop, isCurrentPhase, schedulePhaseLoop, setPresentationMarkup, setSessionState } from './presentation.js?v=lx20261111f';
-import { powerBadgesMarkup, powerSceneClass } from './power_markup.js?v=lx20261111f';
-import { bombCountStatMarkup, handleRevealPower } from './powerups.js?v=lx20261111f';
+} from './utils.js?v=lx20261208q';
+import { clearPhaseLoop, isCurrentPhase, schedulePhaseLoop, setPresentationMarkup, setSessionState } from './presentation.js?v=lx20261208q';
+import { powerBadgesMarkup, powerSceneClass, quadStatMarkup } from './power_markup.js?v=lx20261208q';
+import { bombCountStatMarkup, handleRevealPower } from './powerups.js?v=lx20261208q';
 
 export function destroyRevealChart() {
     /* Chart.js artıq işlədilmir (xüsusi CSS sütunları) — köhnə çağırışlar üçün no-op. */
@@ -86,6 +86,9 @@ function footMarkup(question, payload, distribution) {
     // 2026-11-10: bu raundda partlayan bomba sayı (server `bomb_count`).
     const bombStat = bombCountStatMarkup(payload);
     if (bombStat) parts.push(bombStat);
+    // 2026-12-08: ×4 sualı — «×4 xal» + cavabsız qalıb sıfırlananlar (server `quad_reset_count` / `quad_resets`).
+    const quadStat = quadStatMarkup(payload);
+    if (quadStat) parts.push(quadStat);
     const scoring = String(payload?.multi_scoring || "");
     if (question?.multi && (scoring === "partial" || scoring === "strict")) {
         const text = scoring === "partial"

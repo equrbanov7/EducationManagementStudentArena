@@ -39,6 +39,8 @@ class QuestionConfig:
     is_bomb: bool = False
     # 2026-11-10: «×2 Xal» rejimi nəşrdə dondurulur (power_modes.py).
     is_double: bool = False
+    # 2026-12-08: «×4 və ya sıfır» — düzgün ×4, cavabsız → bal sıfırlanır (power_modes.py). ×2-ni əvəz edir.
+    is_quad: bool = False
 
     @property
     def is_text(self) -> bool:
@@ -54,6 +56,7 @@ class QuestionConfig:
             "answer_input": self.answer_input,
             "is_bomb": self.is_bomb,
             "is_double": self.is_double,
+            "is_quad": self.is_quad,
         }
         if self.is_text:
             fields["text_max_length"] = TEXT_MAX_LENGTH
@@ -66,6 +69,12 @@ def _frozen_snapshot(session, question_id: int) -> dict[str, Any] | None:
     if not isinstance(snapshot, dict) or safe_int(snapshot.get("question_id"), 0) != int(question_id):
         return None
     return snapshot
+
+
+def _bomb_key(exam_question) -> dict[str, Any]:
+    correct_ids = [option.id for option in exam_question.options.all() if option.is_correct]
+    is_multi, max_select = selection_limits(exam_question, len(correct_ids))
+    return {"correct_ids": correct_ids, "is_multi": is_multi, "max_select": max_select}
 
 
 def _live_rules(session, exam_question) -> dict[str, Any]:
@@ -81,11 +90,7 @@ def _live_rules(session, exam_question) -> dict[str, Any]:
     # 2026-11-10: per-sual siyahı VƏ YA «Bomba rejimi» açarı (hər nəşr olunan sual bomba).
     is_bomb = int(exam_question.id) in settings.get("bomb_questions", []) or bool(settings.get("bomb_mode"))
     # Bomb penalties must retain the published answer key/selection limits.
-    bomb_key = None
-    if is_bomb:
-        correct_ids = [option.id for option in exam_question.options.all() if option.is_correct]
-        is_multi, max_select = selection_limits(exam_question, len(correct_ids))
-        bomb_key = {"correct_ids": correct_ids, "is_multi": is_multi, "max_select": max_select}
+    bomb_key = _bomb_key(exam_question) if is_bomb else None
     return {
         "bomb_key": bomb_key,
         "answer_input": answer_input,
@@ -93,7 +98,9 @@ def _live_rules(session, exam_question) -> dict[str, Any]:
         "typo_tolerance": bool(settings.get("typed_typo_tolerance", True)),
         "multi_scoring": settings.get("multi_scoring") or MULTI_SCORING_PARTIAL,
         "is_bomb": is_bomb,
-        "is_double": bool(settings.get("double_mode")),
+        # 2026-12-08: ×4 ×2-ni əvəz edir (×8 yoxdur) — hər ikisi basılıbsa sual yalnız ×4-dür.
+        "is_double": bool(settings.get("double_mode")) and not bool(settings.get("quad_mode")),
+        "is_quad": bool(settings.get("quad_mode")),
     }
 
 
@@ -126,7 +133,8 @@ def resolve_question_config(session, exam_question) -> QuestionConfig:
         typo_tolerance=bool(rules.get("typo_tolerance", True)),
         multi_scoring=multi_scoring,
         is_bomb=rules.get("is_bomb") is True,
-        is_double=rules.get("is_double") is True,
+        is_double=rules.get("is_double") is True and rules.get("is_quad") is not True,
+        is_quad=rules.get("is_quad") is True,
     )
 
 
@@ -141,22 +149,46 @@ def freeze_question_config(session, exam_question) -> None:
     session.host_settings = raw
 
 
-def live_modifier_flags(session, exam_question) -> tuple[bool, bool]:
-    """CANLI ayarlardan ``(is_bomb, is_double)`` — dondurulmuş snapshot nəzərə alınmır (2026-11-10)."""
+def live_modifier_flags(session, exam_question) -> tuple[bool, bool, bool]:
+    """CANLI ayarlardan ``(is_bomb, is_double, is_quad)`` — dondurulmuş snapshot nəzərə alınmır (2026-11-10)."""
     rules = _live_rules(session, exam_question)
-    return bool(rules.get("is_bomb")), bool(rules.get("is_double"))
+    return bool(rules.get("is_bomb")), bool(rules.get("is_double")), bool(rules.get("is_quad"))
 
 
-def refreeze_question_modifiers(session, exam_question) -> None:
+#: Ayar açarı → dondurulmuş qayda bayrağı.
+MODE_FLAG = {"bomb_mode": "is_bomb", "double_mode": "is_double", "quad_mode": "is_quad"}
+
+
+def requested_modifier_flags(frozen, requested: dict) -> tuple[bool, bool, bool]:
+    """Dondurulmuş qayda + YALNIZ sorğuda gələn rejim açarları → ``(is_bomb, is_double, is_quad)`` (2026-12-08).
+
+    Bir-sual rejimləri nəşrdə istehlak olunur (canlı ayarda artıq ``False``), ona görə sorğuda olmayan rejim
+    dondurulmuş qaydada OLDUĞU KİMİ qalır: ×4 sualında 💣 basmaq ×4-ü silmir (bomba + ×4 birgə). Sorğuda açıq
+    ``False`` gələn rejim (eyni ikona təkrar basmaq) cari sualdan götürülür. ×4 ×2-ni əvəz edir (×8 yoxdur).
+    """
+    flags = {flag: bool(getattr(frozen, flag, False)) for flag in MODE_FLAG.values()}
+    for key, flag in MODE_FLAG.items():
+        if key in requested:
+            flags[flag] = bool(requested[key])
+    if flags["is_quad"]:
+        flags["is_double"] = False
+    return flags["is_bomb"], flags["is_double"], flags["is_quad"]
+
+
+def refreeze_question_modifiers(session, exam_question, flags: tuple[bool, bool, bool] | None = None) -> None:
     """Cari sualın dondurulmuş qaydasını CANLI ayarlarla yenidən qurur, VAXTI isə saxlayır.
 
-    2026-11-10 (güc rejimləri): aparıcı bomba / ×2 rejimini sual gedərkən dəyişəndə — hələ cavab
+    2026-11-10 (güc rejimləri): aparıcı bomba / ×2 / ×4 rejimini sual gedərkən dəyişəndə — hələ cavab
     yoxdursa — qayda yenilənir. Sualın dondurulmuş ``time_limit``-i dəyişmir (vaxt ayarı həmişə
     növbəti sualdan keçərlidir). Çağıran kilid altındadır və ``save`` edir.
     """
     previous = _frozen_snapshot(session, exam_question.id) or {}
     rules = _live_rules(session, exam_question)
     rules["time_limit"] = previous.get("time_limit") or configured_time_limit(session, exam_question)
+    if flags is not None:
+        # 2026-12-08: yalnız basılan rejim dəyişir, dondurulmuş digərləri qalır (``requested_modifier_flags``).
+        rules["is_bomb"], rules["is_double"], rules["is_quad"] = flags
+        rules["bomb_key"] = (previous.get("bomb_key") or _bomb_key(exam_question)) if flags[0] else None
     raw = dict(getattr(session, "host_settings", None) or {})
     raw[QUESTION_CONFIG_KEY] = {"question_id": int(exam_question.id), **rules}
     session.host_settings = raw

@@ -1,12 +1,12 @@
 // LX-FE-PLAYER (2026-09-29): raund görünüşləri — «Hazır ol», giriş (sual oxunur), cavab plitələri
 // (tək/çox seçim, yazılı cavab), «cavab qəbul edildi» və «vaxt bitdi». Hər görünüş açarla qurulur
 // (views.js) — eyni açarla təkrar çağırış yalnız dinamik hissələri (saniyə, sayğac) yeniləyir.
-import { PHASES, TEXT_ANSWER_MAX_LENGTH } from './config.js?v=lx20261111f';
-import { playSound } from './audio.js?v=lx20261111f';
-import { state } from './state.js?v=lx20261111f';
-import { optionLabel, optionMark, toneIndex } from './shapes.js?v=lx20261111f';
-import { isFormal } from '../host_lobby/style_mode.js?v=lx20261111f';
-import { announce, setQuestionChip, setTimer, startTimeBar, stopTimeBar } from './ui.js?v=lx20261111f';
+import { PHASES, TEXT_ANSWER_MAX_LENGTH } from './config.js?v=lx20261208q';
+import { playSound } from './audio.js?v=lx20261208q';
+import { state } from './state.js?v=lx20261208q';
+import { optionLabel, optionMark, toneIndex } from './shapes.js?v=lx20261208q';
+import { isFormal } from '../host_lobby/style_mode.js?v=lx20261208q';
+import { announce, setQuestionChip, setTimer, startTimeBar, stopTimeBar } from './ui.js?v=lx20261208q';
 import {
     esc,
     fmt,
@@ -18,10 +18,10 @@ import {
     toInt,
     tr,
     ts,
-} from './utils.js?v=lx20261111f';
-import { currentViewEl, mountView } from './views.js?v=lx20261111f';
-import { hasCodeBlock } from '../host_lobby/code_text.js?v=lx20261111f';
-import { modsKey, powerArtMarkup, powerBadgesMarkup, powerClass, powerKickerMarkup } from './powerups.js?v=lx20261111f';
+} from './utils.js?v=lx20261208q';
+import { currentViewEl, mountView } from './views.js?v=lx20261208q';
+import { hasCodeBlock } from '../host_lobby/code_text.js?v=lx20261208q';
+import { modsKey, powerArtMarkup, powerBadgesMarkup, powerClass, powerKickerMarkup, quadRuleMarkup } from './powerups.js?v=lx20261208q';
 
 export const CHECK_SVG =
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -67,7 +67,8 @@ function roundKicker(question) {
     }
     // 2026-11-10: güc rejimləri — 💣 Bomba sualı · ×2 xal (serverin dondurulmuş bayraqları).
     parts.push(powerBadgesMarkup(question));
-    return `<p class="lxp-kicker">${parts.join("")}</p>`;
+    // 2026-12-08: ×4 sualı — qayda sətri kicker-in altında (bomba qaydası bombs.js ilə kicker-dən dərhal sonra gəlir).
+    return `<p class="lxp-kicker">${parts.join("")}</p>${quadRuleMarkup(question)}`;
 }
 
 export function questionCardMarkup(question, { compact = false } = {}) {

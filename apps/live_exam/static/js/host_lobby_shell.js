@@ -63,9 +63,11 @@ document.addEventListener("DOMContentLoaded", () => {
         // 2026-11-10: güc rejimləri — çekməcə + sol panel (eyni açar, iki keçid).
         ["settingBombMode", "bomb_mode"],
         ["settingDoubleMode", "double_mode"],
+        ["settingQuadMode", "quad_mode"],
         ["settingFinaleDance", "finale_dance"],
         ["controlBombMode", "bomb_mode"],
         ["controlDoubleMode", "double_mode"],
+        ["controlQuadMode", "quad_mode"],
         ["controlFinaleDance", "finale_dance"],
     ].map(([id, key]) => [document.getElementById(id), key]).filter(([element]) => Boolean(element));
 

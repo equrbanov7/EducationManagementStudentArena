@@ -1,14 +1,14 @@
-import { UI } from './dom.js?v=lx20261111f';
-import { state } from './state.js?v=lx20261111f';
-import { applySessionSettings } from './settings.js?v=lx20261111f';
-import { isFormal } from './style_mode.js?v=lx20261111f';
-import { renderLobbyPlayers } from './lobby.js?v=lx20261111f';
-import { applyQuestionState, updateAnsweredCounter, updateReceivedCounter } from './question.js?v=lx20261111f';
-import { applyRevealState } from './reveal.js?v=lx20261111f';
-import { renderPodium } from './podium.js?v=lx20261111f';
-import { clearAutoTimers, clearPhaseLoop, setSessionState } from './presentation.js?v=lx20261111f';
-import { clearPendingStateSync, setPlaySocket, stopStatePolling, syncState } from './api.js?v=lx20261111f';
-import { handleQuestionModifiers } from './powerups.js?v=lx20261111f';
+import { UI } from './dom.js?v=lx20261208q';
+import { state } from './state.js?v=lx20261208q';
+import { applySessionSettings } from './settings.js?v=lx20261208q';
+import { isFormal } from './style_mode.js?v=lx20261208q';
+import { renderLobbyPlayers } from './lobby.js?v=lx20261208q';
+import { applyQuestionState, updateAnsweredCounter, updateReceivedCounter } from './question.js?v=lx20261208q';
+import { applyRevealState } from './reveal.js?v=lx20261208q';
+import { renderPodium } from './podium.js?v=lx20261208q';
+import { clearAutoTimers, clearPhaseLoop, setSessionState } from './presentation.js?v=lx20261208q';
+import { clearPendingStateSync, setPlaySocket, stopStatePolling, syncState } from './api.js?v=lx20261208q';
+import { handleQuestionModifiers } from './powerups.js?v=lx20261208q';
 import {
     esc,
     fmt,
@@ -20,7 +20,7 @@ import {
     tr,
     updateServerTimeOffset,
     wsUrl,
-} from './utils.js?v=lx20261111f';
+} from './utils.js?v=lx20261208q';
 
 /* WS: lobbi + oyun kanalları. Bağlantı qopanda eksponensial gözləmə ilə yenidən
  * qoşulur (1 → 2 → 4 … ≤ 15 s + titrəmə); açılanda HTTP snapshot ilə vəziyyət

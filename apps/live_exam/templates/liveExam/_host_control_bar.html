@@ -73,6 +73,15 @@ host_lobby/icons.js onları xüsusi SVG ilə doldurur (Font Awesome yoxdur).{% e
                 <input id="controlDoubleMode" class="host-switch__input" type="checkbox" data-power-switch="double_mode">
                 <span class="host-switch" aria-hidden="true"><span></span></span>
             </label>
+            <label class="host-settings-item control-power__item control-power__item--quad">
+                <span class="control-power__art hx-i" data-icon="quad" aria-hidden="true"></span>
+                <span class="host-settings-item__copy">
+                    <strong>{% trans "×4 və ya sıfır" context "live_exam.power_modes" %}</strong>
+                    <span>{% trans "Növbəti sualda düz cavab ×4 xal gətirir, cavab verməyənin bu oyundakı balı sıfırlanır. Hər sual üçün yenidən basılır." context "live_exam.power_modes" %}</span>
+                </span>
+                <input id="controlQuadMode" class="host-switch__input" type="checkbox" data-power-switch="quad_mode">
+                <span class="host-switch" aria-hidden="true"><span></span></span>
+            </label>
             <label class="host-settings-item control-power__item control-power__item--dance" data-playful-only>
                 <span class="control-power__art hx-i" data-icon="trophy" aria-hidden="true"></span>
                 <span class="host-settings-item__copy">

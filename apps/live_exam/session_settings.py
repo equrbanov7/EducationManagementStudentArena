@@ -70,6 +70,8 @@ DEFAULT_SESSION_SETTINGS: dict[str, Any] = {
     # bomb_mode/double_mode oyun gedərkən də dəyişir (cavabsız cari suala dərhal, əks halda növbəti sualdan).
     "bomb_mode": False,
     "double_mode": False,
+    # 2026-12-08 (sahib): «×4 və ya sıfır» — düzgün cavab ×4, cavabsız qalan oyunçunun balı sıfırlanır (bir sual).
+    "quad_mode": False,
     "finale_dance": True,
     # 2026-10-08 (L2): «Hər sual üçün vaxt» — ``None`` = standart (sualın / imtahanın vaxtı,
     # boşdursa 30 s); rəqəm = HƏR sual bu qədər saniyə (5–300). Növbəti sualdan tətbiq olunur.
@@ -100,6 +102,7 @@ BOOLEAN_SETTING_KEYS = {
     "late_join_enabled",
     "bomb_mode",
     "double_mode",
+    "quad_mode",
     "finale_dance",
 }
 

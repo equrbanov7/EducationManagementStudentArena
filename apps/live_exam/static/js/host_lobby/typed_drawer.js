@@ -1,7 +1,7 @@
-import { state } from './state.js?v=lx20261111f';
-import { postJson } from './api.js?v=lx20261111f';
-import { icon } from './icons.js?v=lx20261111f';
-import { esc, tr } from './utils.js?v=lx20261111f';
+import { state } from './state.js?v=lx20261208q';
+import { postJson } from './api.js?v=lx20261208q';
+import { icon } from './icons.js?v=lx20261208q';
+import { esc, tr } from './utils.js?v=lx20261208q';
 
 /* Tənzimləmə çekməcəsi → «Cavab rejimi» bölməsi:
  *   • çox seçimli suallarda bal: "partial" (qismən) | "strict" (hamısı düzgün);

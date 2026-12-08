@@ -129600,3 +129600,47 @@ msgstr "Ana metin Azerbaycan Türkçesidir. Ek bir dil seçip çeviriyi yazın �
 msgctxt "registrar.journal_autosave"
 msgid "İnternet bağlantısı yoxdur — yazdıqlarınız bu cihazda saxlanılır və bağlantı bərpa olunan kimi avtomatik göndəriləcək. Səhifəni bağlamayın."
 msgstr "İnternet bağlantısı yok — girdikleriniz bu cihazda saklanıyor ve bağlantı geri gelir gelmez otomatik olarak gönderilecek. Sayfayı kapatmayın."
+
+msgctxt "live_exam.power_modes"
+msgid "×4 və ya sıfır"
+msgstr "×4 ya da sıfır"
+
+msgctxt "live_exam.power_modes"
+msgid "Növbəti sualda düz cavab ×4 xal gətirir, cavab verməyənin bu oyundakı balı sıfırlanır. Hər sual üçün yenidən basılır."
+msgstr "Sonraki soruda doğru yanıt ×4 puan kazandırır, yanıt vermeyenin bu oyundaki puanı sıfırlanır. Her soru için yeniden basılır."
+
+msgctxt "live_exam.power_modes"
+msgid "Bir sual üçün aktivləşir: düz cavab ×4 xal gətirir (qismən bal da ×4), səhv cavab adi qayda ilə 0 xaldır, vaxt bitənə qədər cavab verməyən oyunçunun bu oyundakı ümumi balı isə sıfırlanır (gec qoşulanlara toxunulmur). ×2 ilə birlikdə basılsa ×4 keçərlidir; bomba ilə birgə işləyir. Sual nəşr olunanda özü sönür."
+msgstr "Bir soru için etkinleşir: doğru yanıt ×4 puan kazandırır (kısmi puan da ×4), yanlış yanıt her zamanki gibi 0 puandır, süre bitene kadar yanıt vermeyen oyuncunun bu oyundaki toplam puanı ise sıfırlanır (geç katılanlar etkilenmez). ×2 ile birlikte basılırsa ×4 geçerlidir; bomba ile birlikte çalışır. Soru yayımlandığında kendiliğinden kapanır."
+
+msgctxt "live_exam.power_modes"
+msgid "Bu sualda: düz cavab ×4, cavabsız qalan — bal sıfırlanır"
+msgstr "Bu soruda: doğru yanıt ×4, yanıtsız kalanın puanı sıfırlanır"
+
+msgctxt "live_exam.power_modes"
+msgid "düz cavab ×4 xal"
+msgstr "doğru yanıt ×4 puan"
+
+msgctxt "live_exam.power_modes"
+msgid "1 oyunçu cavab vermədi — balı sıfırlandı"
+msgstr "1 oyuncu yanıt vermedi — puanı sıfırlandı"
+
+msgctxt "live_exam.power_modes"
+msgid "{count} oyunçu cavab vermədi — balları sıfırlandı"
+msgstr "{count} oyuncu yanıt vermedi — puanları sıfırlandı"
+
+msgctxt "live_exam.power_modes"
+msgid "Heç kimin balı sıfırlanmadı"
+msgstr "Kimsenin puanı sıfırlanmadı"
+
+msgctxt "live_exam.power_modes"
+msgid "×4 xal!"
+msgstr "×4 puan!"
+
+msgctxt "live_exam.power_modes"
+msgid "Cavab vermədiniz — balınız sıfırlandı"
+msgstr "Yanıt vermediniz — puanınız sıfırlandı"
+
+msgctxt "live_exam.power_modes"
+msgid "−{points} xal"
+msgstr "−{points} puan"

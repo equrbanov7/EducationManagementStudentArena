@@ -23,7 +23,7 @@ from django.templatetags.static import static
 
 PLAYER_JS_DIR = Path(__file__).resolve().parents[2] / "static" / "js" / "player"
 ENTRY_MODULE = "player.entry.js"
-ENTRY_VERSION = "lxp-power20261110"
+ENTRY_VERSION = "lxp-quad20261208"
 #: ``./x.js`` və ortaq SAF modullar ``../host_lobby/x.js`` (stage_logic.js, code_text.js — 2026-10-19).
 _IMPORT_RE = re.compile(
     r"""(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\./|\.\./host_lobby/)([\w.-]+\.js)(\?v=[\w.-]+)?\1"""
@@ -43,6 +43,8 @@ PLAYER_CSS = (
     ("css/player/_bomb.css", "lxpower-20261110"),
     # 2026-11-10: güc rejimləri — bomba vinyeti/partlayış, ×2 nişanı (bomb.css-dən sonra, üstələyir).
     ("css/player/_powerups.css", "lxpower-20261110"),
+    # 2026-12-08: «×4 və ya sıfır» — qum saatı nişanı, qayda sətri, ×4 çipi, «balınız sıfırlandı».
+    ("css/player/_quad.css", "lxquad-20261208"),
     ("css/player/_finale.css", "lxp-20260929"),
     ("css/live_code_text.css", "lx-20261019"),
     # 2026-10-19: «Rəsmi» təqdimat üslubu qatı (body[data-lx-style="formal"]) — SONDA, üstələyir.

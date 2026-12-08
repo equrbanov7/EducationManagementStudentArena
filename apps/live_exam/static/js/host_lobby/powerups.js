@@ -1,17 +1,19 @@
-/* powerups.js — güc rejimləri (sahib 2026-11-10): 💣 Bomba rejimi, ×2 Xal rejimi, final rəqs şousu.
+/* powerups.js — güc rejimləri (sahib 2026-11-10): 💣 Bomba rejimi, ×2 Xal rejimi, final rəqs şousu;
+ *  2026-12-08: «×4 və ya sıfır» (qum saatı) — düz cavab ×4, cavabsız qalanın balı reveal-də sıfırlanır.
  *
  *  • İdarə: sürətli düymələr (#hostQuickActions `[data-power-toggle]`) və sol paneldəki keçidlər
  *    (`[data-power-switch]`, host_lobby_shell.js eyni açarları çekməcə ilə sinxron saxlayır). Oyun
  *    gedərkən də dəyişir: server cavabsız cari suala dərhal tətbiq edir (`modifiers.applied`), cavab
  *    varsa növbəti sualdan — aparıcıya bildiriş (toast) və panel statusu ilə deyilir.
  *  • Səhnə: bomba sualında ürək döyüntüsü (vaxt azaldıqca sürətlənir), qırmızı nəbz vinyeti, üzən
- *    bomba; ×2-də qızıl aura. Reveal-də bomba partlayıbsa (`bomb_count > 0`) partlayış effekti + səs.
+ *    bomba; ×2-də qızıl aura; ×4-də qum saatı + qayda banneri. Reveal-də bomba partlayıbsa (`bomb_count > 0`)
+ *    partlayış effekti + səs; ×4-də cavabsız qalıb sıfırlananlar (`quad_reset_count`) — «qum bitdi» effekti.
  *  • `question_modifiers` WS hadisəsi: cari sualın bayraqları dəyişir → səhnə yenidən çəkilir.
  *  Qayda yalnız serverdədir — bu modul heç bir bal hesablamır. */
-import { UI } from './dom.js?v=lx20261111f';
-import { PHASES } from './constants.js?v=lx20261111f';
-import { state } from './state.js?v=lx20261111f';
-import { postJson } from './api.js?v=lx20261111f';
+import { UI } from './dom.js?v=lx20261208q';
+import { PHASES } from './constants.js?v=lx20261208q';
+import { state } from './state.js?v=lx20261208q';
+import { postJson } from './api.js?v=lx20261208q';
 import {
     playDoubleUp,
     playExplosion,
@@ -19,14 +21,23 @@ import {
     playPowerArm,
     startHeartbeat,
     stopHeartbeat,
-} from './audio.js?v=lx20261111f';
-import { icon } from './icons.js?v=lx20261111f';
-import { EXPLOSION_SHARDS, explosionMarkup, isBombQuestion, isDoubleQuestion, shardVars } from './power_markup.js?v=lx20261111f';
-import { BOMB_SVG } from './power_art.js?v=lx20261111f';
-import { showToast } from './toast.js?v=lx20261111f';
-import { controlsEnabled, esc, nowMs, reducedMotion, tr } from './utils.js?v=lx20261111f';
+} from './audio.js?v=lx20261208q';
+import { icon } from './icons.js?v=lx20261208q';
+import {
+    EXPLOSION_SHARDS,
+    explosionMarkup,
+    isBombQuestion,
+    isDoubleQuestion,
+    isQuadQuestion,
+    quadResetText,
+    shardVars,
+} from './power_markup.js?v=lx20261208q';
+import { BOMB_SVG, QUAD_SVG } from './power_art.js?v=lx20261208q';
+import { showToast } from './toast.js?v=lx20261208q';
+import { controlsEnabled, esc, nowMs, reducedMotion, tr } from './utils.js?v=lx20261208q';
 
-const KEYS = ["bomb_mode", "double_mode"];
+const KEYS = ["bomb_mode", "double_mode", "quad_mode"];
+const LIVE_FLAG = { bomb_mode: isBombQuestion, double_mode: isDoubleQuestion, quad_mode: isQuadQuestion };
 const pending = new Set();
 // question.js qeyd edir: cari sual səhnəsini (eyni faza) yenidən çəkən funksiya (dövri import olmasın).
 let rerenderQuestion = null;
@@ -34,11 +45,12 @@ export function setQuestionRerenderHook(fn) {
     rerenderQuestion = typeof fn === "function" ? fn : null;
 }
 let lastExplosionKey = "";
+let lastQuadKey = "";
 let lastFuseKey = "";
 
 const settingOn = (key) => Boolean(state.sessionSettings?.[key]);
 // Cari sualda qayda həqiqətən aktivdirmi (serverin dondurulmuş bayrağı).
-const liveOn = (key) => (key === "bomb_mode" ? isBombQuestion(state.currentQuestion) : isDoubleQuestion(state.currentQuestion));
+const liveOn = (key) => Boolean(LIVE_FLAG[key]?.(state.currentQuestion));
 // Düymənin göstərdiyi vəziyyət: sual gedərkən — cari sual; lobbi/reveal-də — növbəti sual üçün silahlanıb.
 // 2026-11-10 (sahib): rejim BİR sual üçündür — nəşrdə server bayrağı söndürür, hər sual yenidən basılır.
 const effectiveOn = (key) => (state.sessionState === "question" ? liveOn(key) : settingOn(key));
@@ -55,6 +67,7 @@ export function syncPowerAmbience() {
     const double = inQuestion && isDoubleQuestion(question);
     stage.classList.toggle("is-bomb", bomb);
     stage.classList.toggle("is-double", double);
+    stage.classList.toggle("is-quad", inQuestion && isQuadQuestion(question));
     document.body.classList.toggle("lx-bomb-armed", bomb);
     if (!bomb || state.phase !== PHASES.ANSWERS) {
         stopHeartbeat();
@@ -87,10 +100,35 @@ export function handleRevealPower(payload) {
         lastExplosionKey = key;
         explode(key, bombCount);
     }
-    if (payload?.is_double && Array.isArray(payload?.results) && payload.results.some((row) => row.awarded_points > 0)) {
+    if ((payload?.is_double || payload?.is_quad) && Array.isArray(payload?.results) && payload.results.some((row) => row.awarded_points > 0)) {
         playDoubleUp(`double:${key}`);
     }
+    const resetCount = Number(payload?.quad_reset_count || 0);
+    if (payload?.is_quad && resetCount > 0 && lastQuadKey !== key) {
+        lastQuadKey = key;
+        sandOut(key, resetCount);
+    }
 }
+
+/** ×4: cavabsız qalanların balı sıfırlandı — qum saatı çevrilir, «N oyunçu sıfırlandı» yazısı + səs. */
+function sandOut(key, count) {
+    window.setTimeout(() => playPowerArm(`quad-reset:${key}`, false), 380);
+    const stage = UI.presentationStage;
+    if (!stage || reducedMotion()) return;
+    stage.querySelector("[data-quad-burst]")?.remove();
+    const el = document.createElement("div");
+    el.className = "hx-quad-burst";
+    el.dataset.quadBurst = "";
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = `<span class="hx-quad-burst__flash"></span><span class="hx-quad-burst__art">${QUAD_SVG}</span>`;
+    const label = document.createElement("span");
+    label.className = "hx-quad-burst__label";
+    label.textContent = quadResetText(count);
+    el.appendChild(label);
+    stage.appendChild(el);
+    window.setTimeout(() => el.remove(), 2600);
+}
+
 
 function explode(key, count) {
     playExplosion(`boom:${key}`);
@@ -119,8 +157,8 @@ function explode(key, count) {
 export function handleQuestionModifiers(data) {
     const question = state.currentQuestion;
     if (!question || Number(data?.question_id || 0) !== Number(question.id || 0)) return false;
-    const next = { is_bomb: Boolean(data.is_bomb), is_double: Boolean(data.is_double) };
-    if (Boolean(question.is_bomb) === next.is_bomb && Boolean(question.is_double) === next.is_double) return false;
+    const next = { is_bomb: Boolean(data.is_bomb), is_double: Boolean(data.is_double), is_quad: Boolean(data.is_quad) };
+    if (Object.keys(next).every((flag) => Boolean(question[flag]) === next[flag])) return false;
     state.currentQuestion = Object.assign({}, question, next);
     state.phaseSignature = ""; // cari faza yenidən çəkilsin (nişanlar, bomba, aura)
     lastFuseKey = "";
@@ -142,9 +180,8 @@ function toastModifiers(modifiers, key, on) {
         return;
     }
     if (modifiers.applied) {
-        const label = key === "bomb_mode" ? tr("bombModeLabel", "Bomba rejimi") : tr("doubleModeLabel", "×2 Xal rejimi");
         showToast(
-            `${label}: ${on ? tr("powerOnNow", "cari suala tətbiq olundu") : tr("powerOffNow", "cari sualdan götürüldü")}`,
+            `${modeLabel(key)}: ${on ? tr("powerOnNow", "cari suala tətbiq olundu") : tr("powerOffNow", "cari sualdan götürüldü")}`,
             "ok",
             2600
         );
@@ -177,12 +214,16 @@ async function toggleSetting(key, button) {
     renderControls();
 }
 
-/** Klik hissi: bomba — fitil alışır, titrəyir, qığılcımlar; ×2 — sikkə çevrilir, qızıl parıltı. Səs də. */
+/** Klik hissi: bomba — fitil alışır, titrəyir, qığılcımlar; ×2 — sikkə çevrilir, qızıl parıltı;
+ *  ×4 — qum saatı fırlanır. Səs də. */
 function kick(button, key, on) {
     const stamp = Date.now();
     if (key === "bomb_mode") {
         playPowerArm(`arm:${key}:${stamp}`, on);
         if (on) playFuseHiss(`hiss:${stamp}`);
+    } else if (key === "quad_mode") {
+        playPowerArm(`arm:${key}:${stamp}`, on);
+        if (on) window.setTimeout(() => playDoubleUp(`arm4:${key}:${stamp}`), 260);
     } else if (on) {
         playDoubleUp(`arm:${key}:${stamp}`);
     } else {
@@ -210,7 +251,7 @@ function statusText() {
     const question = state.currentQuestion;
     const armed = KEYS.filter(settingOn);
     if (state.sessionState === "question" && question) {
-        const current = KEYS.filter(liveOn).map((key) => (key === "bomb_mode" ? tr("bombBadge", "Bomba sualı") : tr("doubleBadge", "×2 xal")));
+        const current = KEYS.filter(liveOn).map(badgeLabel);
         const now = current.length
             ? tr("powerStatusCurrent", "Cari sual: {modes}").replace("{modes}", current.join(" · "))
             : tr("powerStatusCurrentNone", "Cari sual: rejim yoxdur");
@@ -221,18 +262,28 @@ function statusText() {
 }
 
 function armedLabel(keys) {
-    return keys
-        .map((key) => (key === "bomb_mode" ? tr("bombModeLabel", "Bomba rejimi") : tr("doubleModeLabel", "×2 Xal rejimi")))
-        .join(" · ");
+    return keys.map(modeLabel).join(" · ");
 }
 
-const modeLabel = (key) => (key === "bomb_mode" ? tr("bombModeLabel", "Bomba rejimi") : tr("doubleModeLabel", "×2 Xal rejimi"));
+function modeLabel(key) {
+    if (key === "bomb_mode") return tr("bombModeLabel", "Bomba rejimi");
+    if (key === "quad_mode") return tr("quadModeLabel", "×4 və ya sıfır");
+    return tr("doubleModeLabel", "×2 Xal rejimi");
+}
 
-/** Səhnə dok-u: iki böyük ikon-düymə (bomba, ×2) — səhnənin özündə, idarə varsa kliklənir. */
+function badgeLabel(key) {
+    if (key === "bomb_mode") return tr("bombBadge", "Bomba sualı");
+    if (key === "quad_mode") return tr("quadBadge", "×4 və ya sıfır");
+    return tr("doubleBadge", "×2 xal");
+}
+
+const DOCK_KIND = { bomb_mode: "bomb", double_mode: "double", quad_mode: "quad" };
+
+/** Səhnə dok-u: üç böyük ikon-düymə (bomba, ×2, ×4 / sıfır) — səhnənin özündə, idarə varsa kliklənir. */
 function dockMarkup() {
     const interactive = controlsEnabled();
     const button = (key, art, extra) =>
-        `<button type="button" class="hx-power hx-power--${key === "bomb_mode" ? "bomb" : "double"}${interactive ? "" : " is-readonly"}" data-power-toggle="${key}" aria-pressed="false"${interactive ? "" : " disabled tabindex=\"-1\""}>` +
+        `<button type="button" class="hx-power hx-power--${DOCK_KIND[key]}${interactive ? "" : " is-readonly"}" data-power-toggle="${key}" aria-pressed="false"${interactive ? "" : " disabled tabindex=\"-1\""}>` +
         `<span class="hx-power__halo" aria-hidden="true"></span>` +
         `<span class="hx-power__ring" aria-hidden="true"></span>` +
         `<span class="hx-power__art" aria-hidden="true">${art}</span>` +
@@ -242,6 +293,7 @@ function dockMarkup() {
         `<div class="hx-power-dock" data-power-dock aria-label="${esc(tr("powerDockLabel", "Oyun effektləri"))}">` +
         button("bomb_mode", BOMB_SVG, `<span class="hx-power__fuse" aria-hidden="true"></span>`) +
         button("double_mode", `<span class="hx-power__coin">${icon("double")}</span>`) +
+        button("quad_mode", `<span class="hx-power__glass">${QUAD_SVG}</span>`) +
         `</div>`
     );
 }

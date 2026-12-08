@@ -2,14 +2,14 @@
 // Yalnız serverin göndərdiyi məlumat göstərilir: şəxsi nəticə (`player_answer`), `rank`,
 // `gap_to_next`, `next_nickname`, `streak`, multi üçün `correct_selected/total_correct`,
 // yazılı cavab üçün `your_text`/`accepted_answers`. Sahə yoxdursa — o hissə sadəcə göstərilmir.
-import { LEADERBOARD_LIMIT, PHASES, prefersReducedMotion } from './config.js?v=lx20261111f';
-import { playSound } from './audio.js?v=lx20261111f';
-import { buzz, HAPTIC } from './haptics.js?v=lx20261111f';
-import { optionLabel, optionMark, toneIndex } from './shapes.js?v=lx20261111f';
-import { isFormal } from '../host_lobby/style_mode.js?v=lx20261111f';
-import { state } from './state.js?v=lx20261111f';
-import { previousRank, rememberRank } from './stats.js?v=lx20261111f';
-import { announce, setQuestionChip, setRank, setScore, setTimer, stopTimeBar } from './ui.js?v=lx20261111f';
+import { LEADERBOARD_LIMIT, PHASES, prefersReducedMotion } from './config.js?v=lx20261208q';
+import { playSound } from './audio.js?v=lx20261208q';
+import { buzz, HAPTIC } from './haptics.js?v=lx20261208q';
+import { optionLabel, optionMark, toneIndex } from './shapes.js?v=lx20261208q';
+import { isFormal } from '../host_lobby/style_mode.js?v=lx20261208q';
+import { state } from './state.js?v=lx20261208q';
+import { previousRank, rememberRank } from './stats.js?v=lx20261208q';
+import { announce, setQuestionChip, setRank, setScore, setTimer, stopTimeBar } from './ui.js?v=lx20261208q';
 import {
     esc,
     fmt,
@@ -26,10 +26,10 @@ import {
     showQuestionsOnDevices,
     toInt,
     tr,
-} from './utils.js?v=lx20261111f';
-import { mountView } from './views.js?v=lx20261111f';
-import { CHECK_SVG } from './render_round.js?v=lx20261111f';
-import { doubleChipMarkup, resultIsDouble } from './powerups.js?v=lx20261111f';
+} from './utils.js?v=lx20261208q';
+import { mountView } from './views.js?v=lx20261208q';
+import { CHECK_SVG } from './render_round.js?v=lx20261208q';
+import { doubleChipMarkup, HOURGLASS_ICON, quadMissed, resultIsDouble } from './powerups.js?v=lx20261208q';
 
 const CROSS_SVG =
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
@@ -150,7 +150,9 @@ export function renderResult(payload) {
     const outcome = outcomeOf(result);
     const revealKey = getRevealKey(payload);
     const info = serverRankInfo(payload);
-    const signature = [outcome, result ? toInt(result.awarded_points, 0) : "-", info ? info.rank : "-"].join(":");
+    // 2026-12-08: ×4 sualında cavab verməyən — ümumi bal sıfırlandı (server şəxsi `quad_missed`).
+    const missedReset = outcome === "none" && quadMissed(payload);
+    const signature = [outcome, result ? toInt(result.awarded_points, 0) : "-", info ? info.rank : "-", missedReset ? "q0" : ""].join(":");
     const key = `result:${revealKey}:${signature}`;
     const points = result ? toInt(result.awarded_points, 0) : 0;
     const streak = result && result.is_correct ? toInt(result.streak, 0) : 0;
@@ -160,9 +162,9 @@ export function renderResult(payload) {
         correct: tr("resultCorrect", "Düzgün!"),
         partial: tr("resultPartial", "Qismən düzgün"),
         wrong: tr("resultWrong", "Səhv cavab"),
-        none: tr("resultNoAnswer", "Cavab verilmədi"),
+        none: missedReset ? tr("quadMissedTitle", "Cavab vermədiniz — balınız sıfırlandı") : tr("resultNoAnswer", "Cavab verilmədi"),
     };
-    const icons = { correct: CHECK_SVG, partial: HALF_SVG, wrong: CROSS_SVG, none: CLOCK_SVG };
+    const icons = { correct: CHECK_SVG, partial: HALF_SVG, wrong: CROSS_SVG, none: missedReset ? HOURGLASS_ICON : CLOCK_SVG };
     const chips = [];
     // 2026-11-10: «×2 Xal» rejimi — serverin `points_multiplier`-i (xal artıq ikiqatdır).
     const doubled = resultIsDouble(result, payload);
@@ -189,14 +191,16 @@ export function renderResult(payload) {
     }
     const typedAnswer = result && isTextQuestion(question) ? String(result.your_text || result.text || "") : "";
     const yourText = typedAnswer ? `<p class="lxp-typed-echo" data-lxp-echo></p>` : "";
-    const pointsMarkup =
-        points > 0
+    const lost = toInt(payload && payload.quad_reset_amount, 0);
+    const pointsMarkup = missedReset
+        ? `<p class="lxp-result__points is-zero is-quad-reset">${esc(lost > 0 ? fmt(tr("quadMissedLost", "−{points} xal"), { points: formatNumber(lost) }) : tr("resultMissed", "Bu sualı buraxdın"))}</p>`
+        : points > 0
             ? `<p class="lxp-result__points${doubled ? " is-double" : ""}" data-lxp-points>+${esc(formatNumber(points))} <small>${esc(tr("pointsShort", "xal"))}</small></p>`
             : `<p class="lxp-result__points is-zero">${esc(outcome === "none" ? tr("resultMissed", "Bu sualı buraxdın") : tr("resultNoPoints", "Bu dəfə xal yoxdur"))}</p>`;
 
     const { el, created } = mountView(
         key,
-        `<div class="lxp-result" data-outcome="${outcome}">` +
+        `<div class="lxp-result${missedReset ? " is-quad-reset" : ""}" data-outcome="${outcome}">` +
             `<div class="lxp-result__badge" aria-hidden="true">${icons[outcome]}</div>` +
             `<h1 class="lxp-result__title">${esc(titles[outcome])}</h1>` +
             pointsMarkup +
@@ -226,6 +230,8 @@ export function renderResult(payload) {
     stopTimeBar();
     if (result && hasNumber(result.total_score)) {
         setScore(toInt(result.total_score), { animate: !prefersReducedMotion() });
+    } else if (missedReset) {
+        setScore(toInt(payload.total_score, 0), { animate: !prefersReducedMotion() });
     }
     if (info) {
         setRank(info.rank);

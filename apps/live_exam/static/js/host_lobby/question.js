@@ -1,12 +1,12 @@
-import { $, UI } from './dom.js?v=lx20261111f';
-import { PHASES } from './constants.js?v=lx20261111f';
-import { state } from './state.js?v=lx20261111f';
-import { playAllAnswered, playCountdownSound, playIntroSound, playTick, playTimeUp, playWhoosh } from './audio.js?v=lx20261111f';
-import { icon } from './icons.js?v=lx20261111f';
-import { answerTileMarkup, optionsLengthClass, tilesGridClass } from './options.js?v=lx20261111f';
-import { revealQuestion } from './api.js?v=lx20261111f';
-import { playWipe } from './transitions.js?v=lx20261111f';
-import { secondsLabel } from './time_setting.js?v=lx20261111f';
+import { $, UI } from './dom.js?v=lx20261208q';
+import { PHASES } from './constants.js?v=lx20261208q';
+import { state } from './state.js?v=lx20261208q';
+import { playAllAnswered, playCountdownSound, playIntroSound, playTick, playTimeUp, playWhoosh } from './audio.js?v=lx20261208q';
+import { icon } from './icons.js?v=lx20261208q';
+import { answerTileMarkup, optionsLengthClass, tilesGridClass } from './options.js?v=lx20261208q';
+import { revealQuestion } from './api.js?v=lx20261208q';
+import { playWipe } from './transitions.js?v=lx20261208q';
+import { secondsLabel } from './time_setting.js?v=lx20261208q';
 import {
     controlsEnabled,
     esc,
@@ -19,10 +19,10 @@ import {
     questionKey,
     toMs,
     tr,
-} from './utils.js?v=lx20261111f';
-import { clearPhaseLoop, isCurrentPhase, schedulePhaseLoop, setPresentationMarkup, setSessionState } from './presentation.js?v=lx20261111f';
-import { bombSceneMarkup, doubleSceneMarkup, powerBadgesMarkup, powerSceneClass } from './power_markup.js?v=lx20261111f';
-import { setQuestionRerenderHook, syncPowerAmbience } from './powerups.js?v=lx20261111f';
+} from './utils.js?v=lx20261208q';
+import { clearPhaseLoop, isCurrentPhase, schedulePhaseLoop, setPresentationMarkup, setSessionState } from './presentation.js?v=lx20261208q';
+import { bombSceneMarkup, doubleSceneMarkup, powerBadgesMarkup, powerSceneClass, quadBannerMarkup, quadSceneMarkup } from './power_markup.js?v=lx20261208q';
+import { setQuestionRerenderHook, syncPowerAmbience } from './powerups.js?v=lx20261208q';
 
 const isTextQuestion = (question) => String(question?.answer_input || "choice") === "text";
 
@@ -140,9 +140,10 @@ function renderQuestionOnlyStage(question) {
         `${state.questionKey}:${PHASES.QUESTION}`,
         `
             <section class="hx-scene hx-question hx-question--reading${powerSceneClass(question)}" aria-live="polite">
-                ${bombSceneMarkup(question)}${doubleSceneMarkup(question)}
+                ${bombSceneMarkup(question)}${doubleSceneMarkup(question)}${quadSceneMarkup(question)}
                 ${headMarkup(question)}
                 ${cardMarkup(question, false)}
+                ${quadBannerMarkup(question)}
                 <div class="hx-readbar" aria-hidden="true">
                     <span class="hx-readbar__track"><span class="hx-readbar__fill" data-read-fill></span></span>
                     <span class="hx-readbar__label">${esc(tr("readTime", "Sualı oxuyun…"))}</span>
@@ -203,8 +204,9 @@ function renderAnswersStage(question) {
         `${state.questionKey}:${PHASES.ANSWERS}`,
         `
             <section class="hx-scene hx-question hx-question--answers ${text ? "is-text" : ""}${powerSceneClass(question)}" data-opt-len="${optionsLengthClass(options)}">
-                ${bombSceneMarkup(question)}${doubleSceneMarkup(question)}
+                ${bombSceneMarkup(question)}${doubleSceneMarkup(question)}${quadSceneMarkup(question)}
                 ${headMarkup(question)}
+                ${quadBannerMarkup(question)}
                 <div class="hx-qrow">
                     ${hudMarkup()}
                     ${cardMarkup(question, true)}
