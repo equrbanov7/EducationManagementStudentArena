@@ -25,7 +25,7 @@ from apps.surveys.services.survey_access import (
     clean_viewers,
     viewable_surveys,
 )
-from apps.surveys.services.survey_results import finished_general_surveys
+from apps.surveys.services.survey_results import finished_general_surveys, visible_results_state
 from core.rls import bypass_rls
 
 from .builder_world import make_survey, manager
@@ -276,11 +276,43 @@ class SurveyResultsViewersTest(TestCase):
         self.assertEqual(xlsx.status_code, 200)
         self.assertNotIn(self.w["students"][0].username, csv.content.decode("utf-8-sig"))
 
-    def test_granted_running_survey_stays_locked(self):
-        page = self._get(self.w["teacher_d"], INBOX + f"&sv_result={self.running.pk}")
-        self.assertContains(page, VIEW)
-        self.assertContains(page, "data-svb-results-locked")
-        self.assertNotContains(page, BARS)
+    def test_granted_running_survey_shows_live_results(self):
+        """Sahib 2026-12-08: «icazə verdim, amma aktiv olmadı» — davam edən sorğuda da icazəli şəxs / vahid
+        üzvü aqreqatı görür, «Sorğular»da keçid var; yaradan, başqa idarəçi və icazəsiz şəxs üçün qayda dəyişmir."""
+        for person in (self.w["teacher_d"], self.w["chair_head"]):
+            with self.subTest(person.username):
+                inbox = self._get(person, INBOX)
+                self.assertContains(inbox, "data-svi-result-live")
+                self.assertContains(inbox, f"sv_result={self.running.pk}")
+                page = self._get(person, INBOX + f"&sv_result={self.running.pk}")
+                self.assertContains(page, VIEW)
+                self.assertNotContains(page, "data-svb-results-locked")
+                self.assertContains(page, BARS)
+                self.assertNotContains(page, RESPONDENTS)
+                person._active_organization = self.w["org"]
+                with bypass_rls():
+                    # şəxsli sorğu: ``results_state`` = ``ready`` (anonim olsaydı ``live``) — kilid yoxdur.
+                    self.assertEqual(visible_results_state(self.running, person), "ready")
+        for user in (self.creator, self.other_manager, self.w["teacher_b"], self.w["rector"]):
+            user._active_organization = self.w["org"]
+            with self.subTest(user.username), bypass_rls():
+                self.assertEqual(visible_results_state(self.running, user), "locked")
+        self.assertNotContains(self._get(self.w["teacher_b"], INBOX), f"sv_result={self.running.pk}")
+        # RİM canlı nəticəni qurucuda görür — «Sorğular»da canlı keçid təkrarlanmır.
+        self.assertNotContains(self._get(self.rim, INBOX), "data-svi-result-live")
+
+    def test_excluded_unit_member_stays_locked(self):
+        with bypass_rls():
+            self.running.results_viewers = {
+                "units": [str(self.w["chair_a"].pk)],
+                "users": [],
+                "excluded": [self.w["teacher_a"].pk],
+            }
+            self.running.save(update_fields=["results_viewers"])
+        self.w["teacher_a"]._active_organization = self.w["org"]
+        with bypass_rls():
+            self.assertEqual(visible_results_state(self.running, self.w["teacher_a"]), "locked")
+        self.assertNotContains(self._get(self.w["teacher_a"], INBOX), "data-svi-result-live")
 
     def test_ungranted_teacher_and_student_inbox(self):
         for user in (self.w["teacher_b"], self.w["students"][0]):

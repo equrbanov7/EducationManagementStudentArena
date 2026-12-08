@@ -129733,3 +129733,7 @@ msgstr "Cavab vermədiniz — balınız sıfırlandı"
 msgctxt "live_exam.power_modes"
 msgid "−{points} xal"
 msgstr "−{points} xal"
+
+msgctxt "surveys.inbox"
+msgid "davam edir — canlı nəticə"
+msgstr "davam edir — canlı nəticə"

@@ -61,11 +61,13 @@ class FinishedSurveyResultsTest(TestCase):
         # Şəxsli sorğunun respondent siyahısı yalnız yaradan / RİM rəhbərinə.
         self.assertNotContains(result, "svb-resp-title")
 
-    def test_running_survey_stays_locked_for_non_rim(self):
+    def test_running_survey_open_for_granted_unit_member(self):
+        """Sahib 2026-12-08: ayarlarda icazə verilən vahidin üzvü davam edən sorğunun aqreqatını da görür (əvvəl
+        2026-12-02 qaydası ilə kilidli idi); icazəsiz idarəçi üçün kilid — ``test_survey_results_viewers``."""
         result = self._get(self.w["chair_head"], SECTION + f"&er_survey={self.running.pk}")
         self.assertContains(result, VIEW)
-        self.assertContains(result, LOCKED)
-        self.assertNotContains(result, "svb-bars__row")
+        self.assertNotContains(result, LOCKED)
+        self.assertContains(result, "svb-bars__row")
 
     def test_without_results_permission_nothing(self):
         result = self._get(self.w["teacher_a"], SECTION + f"&er_survey={self.done.pk}")

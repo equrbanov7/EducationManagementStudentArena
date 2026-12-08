@@ -485,11 +485,13 @@ def _inbox_results(context, request, organization) -> dict:
     «Sorğu nəticələri» açarı olmayan şəxs də nəticəni burada açır (``?sv_result=<id>``, eyni qaydalar)."""
     if getattr(request, "is_view_as", False) or not may_view_any(getattr(request, "user", None), request):
         return {"result_links": [], "result_view": None}
-    from ..views.results_surveys import finished_survey_links, survey_result_context
+    from ..views.results_surveys import finished_survey_links, granted_live_survey_links, survey_result_context
 
     base_url = context.get("profile_base_url") or reverse("accounts:profile")
     view = survey_result_context(request, organization, base_url, section="surveys-inbox", param=INBOX_RESULT_PARAM)
     if view is not None:
         return {"result_links": [], "result_view": view}
-    links = finished_survey_links(request, organization, base_url, section="surveys-inbox", param=INBOX_RESULT_PARAM)
+    links = granted_live_survey_links(
+        request, organization, base_url, section="surveys-inbox", param=INBOX_RESULT_PARAM
+    ) + finished_survey_links(request, organization, base_url, section="surveys-inbox", param=INBOX_RESULT_PARAM)
     return {"result_links": links, "result_view": None}

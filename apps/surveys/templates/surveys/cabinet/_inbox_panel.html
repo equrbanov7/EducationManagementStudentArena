@@ -134,7 +134,7 @@ yan menyu nişanı) `inbox.js` ilə səssiz yenilənir. Stil/skript xarici fayld
         <h2 id="svi-results-title" class="svi-group__title">{% trans "Nəticələrinə baxa bildiyiniz sorğular" context "surveys.inbox" %}</h2>
         <ul class="svi-list">
             {% for item in ip.result_links %}
-            <li class="svi-row"><i class="fas fa-square-poll-horizontal svi-row__icon" aria-hidden="true"></i> <a class="svi-row__title svi-row__link" href="{{ item.url }}">{{ item.title }}</a>{% if item.closes_on %} <span class="svi-row__meta">{% blocktrans trimmed with date=item.closes_on|date:"d.m.Y" context "surveys.inbox" %}bağlanıb: {{ date }}{% endblocktrans %}</span>{% endif %}</li>
+            <li class="svi-row"><i class="fas fa-square-poll-horizontal svi-row__icon" aria-hidden="true"></i> <a class="svi-row__title svi-row__link" href="{{ item.url }}">{{ item.title }}</a>{% if item.live %} <span class="svi-row__meta" data-svi-result-live>{% trans "davam edir — canlı nəticə" context "surveys.inbox" %}</span>{% elif item.closes_on %} <span class="svi-row__meta">{% blocktrans trimmed with date=item.closes_on|date:"d.m.Y" context "surveys.inbox" %}bağlanıb: {{ date }}{% endblocktrans %}</span>{% endif %}</li>
             {% endfor %}
         </ul>
     </section>

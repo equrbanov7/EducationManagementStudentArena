@@ -132232,3 +132232,7 @@ msgstr "Sie haben nicht geantwortet — Ihre Punkte wurden zurückgesetzt"
 msgctxt "live_exam.power_modes"
 msgid "−{points} xal"
 msgstr "−{points} Punkte"
+
+msgctxt "surveys.inbox"
+msgid "davam edir — canlı nəticə"
+msgstr "läuft — Live-Ergebnis"
