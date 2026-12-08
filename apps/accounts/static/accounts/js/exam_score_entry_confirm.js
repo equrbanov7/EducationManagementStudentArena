@@ -22,6 +22,11 @@
  *   · 2026-11-17 (sahib): «Apellyasiya balı» xanası (`exam_score_entry_appeal.js`) — dəyişən xana varsa yalnız
  *     onlar olsa belə dialoq açılır, xülasədə sayı + «köhnə → yeni», apellyasiya SƏNƏDİ tələb olunur.
  *
+ *   · 2026-12-08 (sahib: «internet gedə, save olmaya bilər — önünü al»): «Təsdiq et» tam səhifə POST-dur — bağlantı
+ *     yoxdursa brauzer xəta səhifəsi açılır, seçilmiş sənəd itir. Göndərişdən ƏVVƏL qaralama ünvanına qısa yoxlama
+ *     (≤ 8 san.): cavab yoxdursa göndəriş dayanır, dialoqda «bağlantı yoxdur — ballar bu cihazda saxlanılıb» yazılır;
+ *     sessiya bitibsə (girişə yönləndirmə) bunu deyir. «Geri» ilə (bfcache) qayıdanda təsdiq düyməsi yenidən açılır.
+ *
  * CSP: inline yoxdur; i18n `#eseI18n`. AJAX-safe: `EMSDelegate` (açarlar
  * `data-ese-save`, `data-ese-meta-file`, `form[data-ese-form]` — yalnız burada).
  */
@@ -39,6 +44,48 @@
 
     function root() {
         return document.querySelector("[data-ese-root]");
+    }
+
+    var PING_TIMEOUT_MS = 8000;
+    var reach = { ok: false, busy: false };
+
+    /* Bağlantı + sessiya yoxlaması: qaralama ünvanına GET (yan təsirsiz). Qaytarır: "" | "offline" | "session". */
+    function checkReach(host) {
+        if (window.navigator && window.navigator.onLine === false) {
+            return Promise.resolve("offline");
+        }
+        var url = host.getAttribute("data-draft-url") || "";
+        if (!url || typeof window.fetch !== "function") {
+            return Promise.resolve("");
+        }
+        url += "?offering=" + encodeURIComponent(host.getAttribute("data-offering") || "") +
+            "&assessment=" + encodeURIComponent(host.getAttribute("data-assessment") || "") +
+            "&org=" + encodeURIComponent(host.getAttribute("data-org") || "");
+        var options = { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } };
+        var timer = 0;
+        if (typeof window.AbortController === "function") {
+            var controller = new window.AbortController();
+            options.signal = controller.signal;
+            timer = window.setTimeout(function () {
+                controller.abort();
+            }, PING_TIMEOUT_MS);
+        }
+        return window.fetch(url, options).then(function (response) {
+            window.clearTimeout(timer);
+            if (response.redirected || response.status === 401) {
+                return "session";
+            }
+            return response.status >= 500 ? "offline" : "";
+        }, function () {
+            window.clearTimeout(timer);
+            return "offline";
+        });
+    }
+
+    function keepDraft() {
+        if (window.EMSExamScoreEntryDraft && typeof window.EMSExamScoreEntryDraft.persist === "function") {
+            window.EMSExamScoreEntryDraft.persist();
+        }
     }
 
     function t(key) {
@@ -444,12 +491,64 @@
             }
             return;
         }
+        var confirm = form.querySelector("[data-ese-confirm]");
+        // Bağlantı yoxlanılmayıbsa — əvvəl yoxla, sonra eyni düymə ilə yenidən göndər (2026-12-08).
+        if (!reach.ok) {
+            event.preventDefault();
+            if (reach.busy) {
+                return;
+            }
+            reach.busy = true;
+            if (confirm) {
+                confirm.disabled = true;
+            }
+            var submitter = event.submitter || confirm;
+            checkReach(host).then(function (problem) {
+                reach.busy = false;
+                if (confirm) {
+                    confirm.disabled = false;
+                }
+                if (problem) {
+                    keepDraft();
+                    showDialogError(host, t(problem === "session" ? "save-session" : "save-offline"));
+                    return;
+                }
+                showDialogError(host, "");
+                reach.ok = true;
+                if (typeof form.requestSubmit === "function") {
+                    form.requestSubmit(submitter && submitter.form === form ? submitter : undefined);
+                } else if (submitter) {
+                    submitter.click();
+                }
+            });
+            return;
+        }
+        reach.ok = false;
         // İkiqat göndərişin qarşısı: təsdiq düyməsi kilidlənir; «Yadda saxlamamısınız» xəbərdarlığı susur.
         host.setAttribute("data-submitting", "1");
-        var confirm = form.querySelector("[data-ese-confirm]");
         if (confirm) {
             confirm.disabled = true;
         }
+    });
+
+    // «Geri» ilə (bfcache) qayıdanda — göndəriş alınmayıb ola bilər: təsdiq düyməsi və xəbərdarlıq yenidən işləsin.
+    window.EMSReady.once("ese-confirm-pageshow", function () {
+        window.addEventListener("pageshow", function (event) {
+            if (!event.persisted) {
+                return;
+            }
+            var host = root();
+            if (!host) {
+                return;
+            }
+            host.removeAttribute("data-submitting");
+            reach.ok = false;
+            reach.busy = false;
+            var confirm = host.querySelector("[data-ese-confirm]");
+            if (confirm) {
+                confirm.disabled = false;
+            }
+        });
     });
 
 

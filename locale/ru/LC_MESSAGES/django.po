@@ -130755,3 +130755,15 @@ msgstr "−{points} очков"
 msgctxt "surveys.inbox"
 msgid "davam edir — canlı nəticə"
 msgstr "идёт — текущие результаты"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bağlantı yoxdur — qaralama bu cihazda saxlanıldı"
+msgstr "Нет соединения — черновик сохранён на этом устройстве"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil etdikləriniz bu cihazda qaralama kimi saxlanılıb; bağlantı bərpa olunanda «Təsdiq et» düyməsini yenidən basın. Səhifəni bağlamayın."
+msgstr "Нет подключения к интернету — баллы не записаны. Введённое сохранено на этом устройстве как черновик; когда соединение восстановится, снова нажмите «Подтвердить». Не закрывайте страницу."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sessiya başa çatıb — ballar sistemə yazılmadı. Daxil etdikləriniz qaralama kimi saxlanılıb; yeni vərəqdə yenidən daxil olun, sonra bu səhifəni yeniləyib «Təsdiq et» düyməsini basın."
+msgstr "Сеанс завершён — баллы не записаны. Введённое сохранено как черновик; войдите снова в новой вкладке, затем обновите эту страницу и нажмите «Подтвердить»."
