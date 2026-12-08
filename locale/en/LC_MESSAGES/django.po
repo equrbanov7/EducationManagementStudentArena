@@ -130892,3 +130892,19 @@ msgstr "The retake exam appeal score has been recorded."
 msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "An appeal score can only be recorded for a completed 25% application that already has a result."
+
+msgctxt "core.offline"
+msgid "Saxlanılmamış qaralama bərpa olundu"
+msgstr "An unsaved draft has been restored"
+
+msgctxt "core.offline"
+msgid "Ləğv et"
+msgstr "Discard"
+
+msgctxt "core.offline"
+msgid "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız səhifədə qalıb; bağlantı bərpa olunanda düyməni yenidən basın."
+msgstr "No internet connection — nothing was sent. What you entered is still on the page; press the button again once the connection is back."
+
+msgctxt "core.offline"
+msgid "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız bu cihazda saxlanılıb; bağlantı bərpa olunanda yenidən cəhd edin."
+msgstr "No internet connection — nothing was sent. What you entered is kept on this device; try again once the connection is back."

@@ -33,7 +33,9 @@ varsa o növ yalnız DEFOLTDUR (sahib 2026-11-15 — tip kilidi yoxdur).
             </div>
             <button type="button" class="jd-modal-close jd2-modal-close" data-jd-modal-close aria-label="{% trans 'Bağla' context 'registrar.journal' %}"><i class="fas fa-xmark" aria-hidden="true"></i></button>
         </div>
-        <form method="post" enctype="multipart/form-data" class="jd-modal-form" data-jd-lesson-form data-add-url="{% url 'registrar:journal_detail' offering.id %}">
+        <form method="post" enctype="multipart/form-data" class="jd-modal-form" data-jd-lesson-form data-add-url="{% url 'registrar:journal_detail' offering.id %}"
+              data-ems-draft="jd-lesson-{{ offering.id }}" data-ems-draft-manual
+              data-ems-draft-fields="lesson_topic lesson_topic_custom off_schedule_reason full_edit_reason correction_note">
             {% csrf_token %}
             <input type="hidden" name="action" value="add_lesson" data-jd-lesson-action>
             {# Cədvəl slotundan doldurulmuş YENİ dərs: tarix + saat + tip slotla eyni qaldıqca JS doldurur, dəyişən kimi boşaldır. #}

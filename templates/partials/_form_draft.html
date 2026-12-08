@@ -1,0 +1,12 @@
+{% load static i18n %}{% comment %}
+Ümumi forma qaralaması + oflayn mətnləri (sahib 2026-12-09: «internet gedəndə yazdığı itməsin»).
+`static/js/core/form_draft.js` `form[data-ems-draft]` / `[data-ems-draft]` konteynerlərini brauzerdə saxlayır və
+bərpa edir; `EMSCore.offlineMessage()` (core/http.js) AJAX göndərişi alınmayanda mətni buradan oxuyur.
+Yalnız daxil olmuş istifadəçiyə render olunur; `data-user` qaralama açarındadır (bir brauzerdə iki hesab qarışmasın).
+Mətnlər data-atributlardadır (xarici JS şablondan keçmir; CSP — inline yoxdur).
+{% endcomment %}<div hidden data-ems-draft-i18n
+     data-user="{{ request.user.pk }}"
+     data-msg-restored="{% trans 'Saxlanılmamış qaralama bərpa olundu' context 'core.offline' %}"
+     data-msg-discard="{% trans 'Ləğv et' context 'core.offline' %}"
+     data-msg-offline-request="{% trans 'İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız bu cihazda saxlanılıb; bağlantı bərpa olunanda yenidən cəhd edin.' context 'core.offline' %}"></div>
+<script src="{% static 'js/core/form_draft.js' %}?v=20261209-offline"></script>

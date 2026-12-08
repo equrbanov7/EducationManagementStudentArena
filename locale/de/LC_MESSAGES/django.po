@@ -132575,3 +132575,19 @@ msgstr "Die Einspruchspunkte der Wiederholungsprüfung wurden gespeichert."
 msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "Einspruchspunkte können nur für einen abgeschlossenen 25-%-Antrag mit Ergebnis erfasst werden."
+
+msgctxt "core.offline"
+msgid "Saxlanılmamış qaralama bərpa olundu"
+msgstr "Ein nicht gespeicherter Entwurf wurde wiederhergestellt"
+
+msgctxt "core.offline"
+msgid "Ləğv et"
+msgstr "Verwerfen"
+
+msgctxt "core.offline"
+msgid "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız səhifədə qalıb; bağlantı bərpa olunanda düyməni yenidən basın."
+msgstr "Keine Internetverbindung — es wurde nichts gesendet. Ihre Eingaben sind noch auf der Seite; drücken Sie die Schaltfläche erneut, sobald die Verbindung wieder besteht."
+
+msgctxt "core.offline"
+msgid "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız bu cihazda saxlanılıb; bağlantı bərpa olunanda yenidən cəhd edin."
+msgstr "Keine Internetverbindung — es wurde nichts gesendet. Ihre Eingaben sind auf diesem Gerät gesichert; versuchen Sie es erneut, sobald die Verbindung wieder besteht."

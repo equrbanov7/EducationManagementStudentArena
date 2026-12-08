@@ -1,0 +1,46 @@
+/* «Saxlanılmamış qaralama bərpa olundu» zolağı (static/js/core/form_draft.js, sahib 2026-12-09). */
+.ems-draft-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--ems-info-200, #bfdbfe);
+    border-radius: 10px;
+    background: var(--ems-info-bg, #eff6ff);
+    color: var(--ems-info-800, #1e3a8a);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.ems-draft-bar__icon {
+    flex: 0 0 auto;
+}
+
+.ems-draft-bar__text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ems-draft-bar__discard {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.ems-draft-bar__discard:hover,
+.ems-draft-bar__discard:focus-visible {
+    background: var(--ems-bg, #fff);
+}
+
+/* Zolağın yeri (`[data-ems-draft-banner]`) boş qalanda boşluq yaratmasın. */
+[data-ems-draft-banner]:empty {
+    display: none;
+}

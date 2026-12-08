@@ -63,7 +63,8 @@ Status əməlləri və sənəd silmə AYRI formalardır (iç-içə forma yoxdur)
     {% endif %}
 
     {% if not announcement.is_deleted %}
-    <form method="post" enctype="multipart/form-data" class="annm-form" id="annm-form" novalidate>
+    <form method="post" enctype="multipart/form-data" class="annm-form" id="annm-form" novalidate
+          data-ems-draft="announcement-{{ announcement.pk|default:'new' }}" data-ems-draft-fields="title summary body languages tr-*">
         {% csrf_token %}
         <section class="annm-card" aria-labelledby="annm-content-title">
             <h2 class="annm-card__title" id="annm-content-title">{% trans "Məzmun" context "announcements.manage" %}</h2>

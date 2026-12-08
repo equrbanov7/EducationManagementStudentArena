@@ -438,6 +438,7 @@
                     if (contentType.indexOf("application/json") !== -1) {
                         var payload = await response.json();
                         if (response.ok && payload.success) {
+                            form.dispatchEvent(new CustomEvent("ems:draft-clear", { bubbles: true }));
                             if (questionModal) {
                                 questionModal.hide();
                             }
@@ -455,6 +456,10 @@
                     questionModalBody.innerHTML = html || getErrorMarkup();
                     bindQuestionModalForm();
                 } catch (error) {
+                    // İnternet yoxdur: forma yerində qalır (yazılan itmir), düymə yenidən açılır.
+                    if (error && error.name === "TypeError" && window.EMSCore && window.EMSCore.notifyOffline && window.EMSCore.notifyOffline()) {
+                        return;
+                    }
                     questionModalBody.innerHTML = getErrorMarkup();
                 } finally {
                     submitInFlight = false;

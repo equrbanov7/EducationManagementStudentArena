@@ -8,13 +8,15 @@ Hamısı `role="dialog" aria-modal="true"`, Esc + overlay ilə bağlanır, açı
 panel fokuslanır (§7).{% endcomment %}
 
 {# ── §4.8 «Yeni müraciət» ─────────────────────────────────────────────────── #}
-<div class="apx-dlg" data-apx-files-scope data-apx-dialog="create" hidden>
+<div class="apx-dlg" data-apx-files-scope data-apx-dialog="create" hidden
+     data-ems-draft="application-create" data-ems-draft-manual data-ems-draft-fields="apx-subject apx-body">
   <div class="apx-dlg__panel" role="dialog" aria-modal="true" aria-labelledby="apx-create-title" tabindex="-1">
     <div class="apx-dlg__head">
       <h3 class="apx-dlg__title" id="apx-create-title">{% trans "Yeni müraciət" context "applications" %}</h3>
       <div class="apx-dlg__sub">{% trans "Növü seçin — sistem müraciəti avtomatik aidiyyəti şöbəyə göndərəcək." context "applications" %}</div>
     </div>
     <div class="apx-dlg__body">
+      <div data-ems-draft-banner></div>
       <ul class="apx-errors" data-apx-errors hidden></ul>
       <div>
         <span class="apx-field__label">{% trans "Müraciətin növü" context "applications" %} <span class="apx-req">*</span></span>

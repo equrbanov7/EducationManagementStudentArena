@@ -62,7 +62,7 @@ olan sətirdə imtahan və apellyasiya xanaları kilidlidir (əvvəl güzəşt l
     {% trans "Bu filtrə uyğun tələbə yoxdur." context "registrar.exam_score_entry" as ese_e8 %}
     {% include "partials/ems_ui/_empty.html" with state_icon="fa-filter-circle-xmark" state_title=ese_e8 state_body="" %}
   {% else %}
-  <form id="ese-roster-form" method="post" action="{% url 'accounts:exam_score_entry' %}" enctype="multipart/form-data" class="ese-form" data-ese-form novalidate>
+  <form id="ese-roster-form" method="post" action="{% url 'accounts:exam_score_entry' %}" enctype="multipart/form-data" class="ese-form" data-ese-form data-ems-offline-own novalidate>
     {% csrf_token %}
     <input type="hidden" name="action" value="save_scores">
     <input type="hidden" name="next" value="{{ s.post_next_url }}">

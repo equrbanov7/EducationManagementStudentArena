@@ -26,7 +26,8 @@ CSS: exams/css/question_form{,_media,_answers}.css (+ teacher_page_shell.css eti
     </p>
     {% endif %}
 
-    <form method="post" enctype="multipart/form-data" id="question-form" action="{{ request.get_full_path }}" class="qf-form">
+    <form method="post" enctype="multipart/form-data" id="question-form" action="{{ request.get_full_path }}" class="qf-form"
+          data-ems-draft="exam-question-{% if bank %}bank{{ bank.pk }}{% else %}exam{{ exam.pk }}{% endif %}-{{ form.instance.pk|default:'new' }}">
         {% csrf_token %}
         {% if is_modal %}<input type="hidden" name="modal" value="1">{% endif %}
 

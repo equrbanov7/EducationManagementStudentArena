@@ -130076,3 +130076,19 @@ msgstr "Təkrar imtahanın apellyasiya balı yazıldı."
 msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
+
+msgctxt "core.offline"
+msgid "Saxlanılmamış qaralama bərpa olundu"
+msgstr "Saxlanılmamış qaralama bərpa olundu"
+
+msgctxt "core.offline"
+msgid "Ləğv et"
+msgstr "Ləğv et"
+
+msgctxt "core.offline"
+msgid "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız səhifədə qalıb; bağlantı bərpa olunanda düyməni yenidən basın."
+msgstr "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız səhifədə qalıb; bağlantı bərpa olunanda düyməni yenidən basın."
+
+msgctxt "core.offline"
+msgid "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız bu cihazda saxlanılıb; bağlantı bərpa olunanda yenidən cəhd edin."
+msgstr "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız bu cihazda saxlanılıb; bağlantı bərpa olunanda yenidən cəhd edin."

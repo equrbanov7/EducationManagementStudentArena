@@ -129987,3 +129987,19 @@ msgstr "Bütünleme sınavının itiraz puanı kaydedildi."
 msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "İtiraz puanı yalnızca sonucu kaydedilmiş (tamamlanmış) %25 başvurusuna yazılır."
+
+msgctxt "core.offline"
+msgid "Saxlanılmamış qaralama bərpa olundu"
+msgstr "Kaydedilmemiş taslak geri yüklendi"
+
+msgctxt "core.offline"
+msgid "Ləğv et"
+msgstr "Vazgeç"
+
+msgctxt "core.offline"
+msgid "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız səhifədə qalıb; bağlantı bərpa olunanda düyməni yenidən basın."
+msgstr "İnternet bağlantısı yok — bilgiler gönderilmedi. Yazdıklarınız sayfada duruyor; bağlantı geri geldiğinde düğmeye yeniden basın."
+
+msgctxt "core.offline"
+msgid "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız bu cihazda saxlanılıb; bağlantı bərpa olunanda yenidən cəhd edin."
+msgstr "İnternet bağlantısı yok — bilgiler gönderilmedi. Yazdıklarınız bu cihazda saklandı; bağlantı geri geldiğinde yeniden deneyin."
