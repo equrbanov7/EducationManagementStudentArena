@@ -1,19 +1,15 @@
-"""Sertifikat imtahanlarının adı (sahib 2026-12-09: «mövcud olanlardan da götür»).
+"""Kurs sertifikat imtahanının GÖSTƏRİLƏN adı (sahib 2026-12-09: «mövcud olanlardan da götür»).
 
 Seed edilmiş sertifikat imtahanlarının adı «Frontend Developer — sertifikat imtahanı» kimidir. «Sistem tənzimləmələri»
 → «Kurslar» açarı sönülüdürsə ad «— sertifikat imtahanı» SONLUĞU olmadan göstərilir («Frontend Developer»).
 
-YEGANƏ köməkçi :func:`display_exam_title`. İmtahan adı 140+ şablonda / bildirişdə ``exam.title`` kimi oxunduğu üçün o,
-``Exam`` nümunəsinə yüklənmə anında tətbiq olunur (:func:`connect`):
+Yalnız GÖSTƏRİŞ: ``Exam.title`` nümunədə də, bazada da dəyişmir (heç bir yazı yolu qısa adı saxlaya bilməz).
+Əhatə — yalnız KURSUN SERTİFİKAT İMTAHANI (``exam.course.certificate_exam_id == exam.pk``); imtahan mərkəzinin
+eyni sonluqlu imtahanı (məs. «İngilis dili B2 — sertifikat imtahanı») toxunulmur.
 
-* ``post_init`` — açar sönülüdürsə və ad sonluqla bitirsə ``instance.title`` göstəriş adına dəyişir, bazadakı ad
-  ``instance._stored_certificate_title``-da saxlanır;
-* ``pre_save`` — ad toxunulmayıbsa (göstəriş adı ilə eynidirsə) saxlamadan əvvəl BAZADAKI ad geri qoyulur, yəni
-  forma / ``save()`` adı heç vaxt qısaltmır; istifadəçi adı özü dəyişibsə yeni adı yazılır;
-* ``post_save`` — eyni sorğuda yenidən göstəriş adı.
-
-Bazadakı ``Exam.title`` DƏYİŞMİR — açar yandırılanda tam ad qayıdır. ``values("exam__title")`` kimi lüğət
-sorğularında köməkçi əl ilə çağırılır.
+* şablonlarda: ``{% load course_resources %}`` + ``{{ exam|exam_title }}``;
+* Python-da: :func:`display_exam_title` (``apps.courses.public`` ilə ixrac olunur);
+* ``values()`` sətirlərində: :func:`display_title_text` (``certificate_exam_id`` sütunu ilə).
 """
 
 from __future__ import annotations
@@ -42,46 +38,38 @@ def has_certificate_suffix(title) -> bool:
     return bool(title) and _SUFFIX.search(str(title)) is not None
 
 
-def display_exam_title(title: str) -> str:
-    """Göstəriləcək imtahan adı: açar yanılıdırsa dəyişməz, sönülüdürsə sertifikat sonluğu çıxarılmış."""
-    if not has_certificate_suffix(title):
-        return title or ""
-    if certificates_enabled():
+def display_title_text(title, *, is_certificate_exam: bool) -> str:
+    """Xam ad + «kursun sertifikat imtahanıdırmı» → göstəriləcək ad (``values()`` sətirləri üçün)."""
+    title = title or ""
+    if not is_certificate_exam or not has_certificate_suffix(title) or certificates_enabled():
         return title
     return strip_certificate_suffix(title)
 
 
-def _on_post_init(sender, instance, **kwargs):
-    title = instance.__dict__.get("title")  # təxirə salınmış sahəyə toxunmuruq
-    if not has_certificate_suffix(title):
-        return
-    shown = display_exam_title(title)
-    if shown != title:
-        instance._stored_certificate_title = title
-        instance.title = shown
+def is_course_certificate_exam(exam) -> bool:
+    """İmtahan kursa bağlıdır və həmin kursun seçilmiş sertifikat imtahanıdır."""
+    if exam is None or not getattr(exam, "pk", None) or not getattr(exam, "course_id", None):
+        return False
+    course = exam.course
+    return course is not None and course.certificate_exam_id == exam.pk
 
 
-def _on_pre_save(sender, instance, **kwargs):
-    stored = getattr(instance, "_stored_certificate_title", None)
-    if stored and instance.title == strip_certificate_suffix(stored):
-        instance.title = stored
+def display_exam_title(exam) -> str:
+    """``Exam`` nümunəsinin göstəriləcək adı. Ucuz yoxlamalar əvvəl — kurs yalnız sonluqlu adda oxunur."""
+    if exam is None:
+        return ""
+    if isinstance(exam, dict):  # şablonda lüğət sətri gələrsə — adı olduğu kimi
+        return str(exam.get("title") or "")
+    title = getattr(exam, "title", "") or ""
+    if not has_certificate_suffix(title) or certificates_enabled():
+        return title
+    return display_title_text(title, is_certificate_exam=is_course_certificate_exam(exam))
 
 
-def _on_post_save(sender, instance, **kwargs):
-    stored = getattr(instance, "_stored_certificate_title", None)
-    if stored and instance.title == stored:
-        instance.title = strip_certificate_suffix(stored)
-
-
-def connect() -> None:
-    """``apps.courses.signals``-dan bir dəfə çağırılır (idempotent — ``dispatch_uid``)."""
-    from django.db.models.signals import post_init, post_save, pre_save
-
-    from apps.exams.models import Exam
-
-    post_init.connect(_on_post_init, sender=Exam, dispatch_uid="courses.certificate_exam_title.post_init")
-    pre_save.connect(_on_pre_save, sender=Exam, dispatch_uid="courses.certificate_exam_title.pre_save")
-    post_save.connect(_on_post_save, sender=Exam, dispatch_uid="courses.certificate_exam_title.post_save")
-
-
-__all__ = ["connect", "display_exam_title", "has_certificate_suffix", "strip_certificate_suffix"]
+__all__ = [
+    "display_exam_title",
+    "display_title_text",
+    "has_certificate_suffix",
+    "is_course_certificate_exam",
+    "strip_certificate_suffix",
+]

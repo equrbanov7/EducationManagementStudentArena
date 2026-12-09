@@ -1,4 +1,4 @@
-{% load exam_start i18n %}
+{% load exam_start i18n %}{% load course_resources %}
 {% comment %}
 Kurs panelinin «İmtahanlar» bölməsi. Paket E (2026-10-17): Bootstrap akkordeon/list-group/badge → kurs
 panelinin `cd-task` kartları + `ems-badge`/`ems-btn`. Panel başlığındakı əməllər (mövcudu əlaqələndir / yeni
@@ -14,7 +14,7 @@ imtahan) `course_dashboard.html`-dədir (əvvəl JS ilə bu bölmədən köçür
             <div class="cd-task__head">
                 <span class="cd-task__ic cd-task__ic--exam" aria-hidden="true">{% include "courses/partials/_cd_icon.html" with icon="doc" size=20 %}</span>
                 <div class="cd-task__titles">
-                    <h3 class="cd-task__title">{{ exam.title }}</h3>
+                    <h3 class="cd-task__title">{{ exam|exam_title }}</h3>
                     {% if exam.description %}<p class="cd-task__desc">{{ exam.description|truncatewords:15 }}</p>{% endif %}
                 </div>
                 <div class="cd-task__badges">
@@ -106,7 +106,7 @@ imtahan) `course_dashboard.html`-dədir (əvvəl JS ilə bu bölmədən köçür
             <div class="cd-task__head">
                 <span class="cd-task__ic cd-task__ic--exam" aria-hidden="true">{% include "courses/partials/_cd_icon.html" with icon="doc" size=20 %}</span>
                 <div class="cd-task__titles">
-                    <h3 class="cd-task__title">{{ exam.title }}</h3>
+                    <h3 class="cd-task__title">{{ exam|exam_title }}</h3>
                     {% if exam.description %}<p class="cd-task__desc">{{ exam.description|truncatewords:15 }}</p>{% endif %}
                 </div>
                 <div class="cd-task__badges">

@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from apps.assignments.models import Submission
 from apps.courses.models import Course
+from apps.courses.public import display_exam_title
 from apps.exams.models import Exam, ExamAttempt
 from apps.exams.public import resolve_exam_attempt_name_visibility, resolve_exam_attempt_review_window_seconds
 from apps.labs.models import LabSubmission
@@ -121,7 +122,7 @@ def _collect_pending_review_items(
                     "student": attempt.user,
                     "student_display": student_display,
                     "creator_display": _user_display_name(attempt.exam.author),
-                    "title": attempt.exam.title,
+                    "title": display_exam_title(attempt.exam),
                     "course_title": course.title if course else "-",
                     "group_name": student_group_map.get(attempt.user_id, ""),
                     "status": attempt.status,

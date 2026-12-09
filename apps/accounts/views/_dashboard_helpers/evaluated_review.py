@@ -11,6 +11,7 @@ from django.utils.translation import pgettext_lazy
 
 from apps.assignments.models import Submission
 from apps.courses.models import Course
+from apps.courses.public import display_exam_title
 from apps.exams.models import Exam, ExamAnswer, ExamAttempt
 from apps.labs.models import LabSubmission
 from apps.projects.models import ProjectSubmission
@@ -158,7 +159,7 @@ def _exam_item(attempt, teacher_id, profile_return_url, group_name):
         "attempt_id": attempt.id,
         "attempt": attempt,
         "student": attempt.user,
-        "title": attempt.exam.title,
+        "title": display_exam_title(attempt.exam),
         "course_title": course.title if course else "-",
         "subject_title": (attempt.exam.subject.name if attempt.exam.subject_id else (course.title if course else "")),
         "group_name": group_name,

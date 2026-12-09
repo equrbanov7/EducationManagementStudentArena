@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.assignments.models import Submission
+from apps.courses.public import display_exam_title
 from apps.exams.models import ExamAttempt
 from apps.labs.models import LabSubmission
 from apps.projects.models import ProjectSubmission
@@ -121,7 +122,7 @@ def _collect_pending_answer_items(request, search=None, filter_type=None):
         filter_alias = "practical_exams" if attempt.exam.exam_type == "coding" else "written_exams"
         add_item(
             category="exams",
-            title=attempt.exam.title,
+            title=display_exam_title(attempt.exam),
             kind=(attempt.exam.get_exam_type_display() or "Yazılı imtahan"),
             submitted_at=attempt.finished_at or attempt.started_at,
             status_label=status_label,

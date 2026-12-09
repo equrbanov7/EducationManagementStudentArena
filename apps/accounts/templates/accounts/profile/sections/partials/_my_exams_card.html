@@ -1,4 +1,4 @@
-{% load i18n exams_ui %}
+{% load i18n exams_ui %}{% load course_resources %}
 {% comment %}2026-09-12 (audit P2-9): növ/status rəngləri inline `style` ilə deyil,
 kartdakı `is-type-<key>` / `is-status-<key>` modifikatorları ilə (my_exams.css
 palitrası = EXAM_TYPE_META / EXAM_STATUS_META); `exam_type_meta` yalnız ikon üçün qalır.{% endcomment %}
@@ -20,7 +20,7 @@ palitrası = EXAM_TYPE_META / EXAM_STATUS_META); `exam_type_meta` yalnız ikon �
 
   <a class="tx-card-link"
      href="{% url 'exams:teacher_exam_detail' exam.slug %}?from_section=my-exams&return_to={{ request.get_full_path|urlencode }}">
-    <h3 class="tx-card-title">{{ exam.title }}</h3>
+    <h3 class="tx-card-title">{{ exam|exam_title }}</h3>
     {% if exam.description %}<p class="tx-card-desc">{{ exam.description }}</p>{% endif %}
   </a>
 
@@ -117,7 +117,7 @@ palitrası = EXAM_TYPE_META / EXAM_STATUS_META); `exam_type_meta` yalnız ikon �
           </button>
           <button type="button" class="tx-menu-item tx-menu-item--danger js-tx-delete" role="menuitem"
                   data-delete-url="{% url 'exams:delete_exam' exam.slug %}"
-                  data-exam-name="{{ exam.title }}">
+                  data-exam-name="{{ exam|exam_title }}">
             <i class="fas fa-trash" aria-hidden="true"></i> {% trans "action_delete" context "exams.dashboard" %}
           </button>
         </div>

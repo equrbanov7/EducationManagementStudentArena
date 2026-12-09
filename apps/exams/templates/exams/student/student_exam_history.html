@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static i18n ems_ui %}
+{% load static i18n ems_ui %}{% load course_resources %}
 {% comment %}
 «Mənim cavablarım» — tələbənin imtahan cəhdləri (Paket A redizaynı 2026-10-18, ems_ui qatı).
 Tək başlıq (`_content_header`: breadcrumb + bir «Geri» düyməsi), imtahan seçilibsə KPI sırası,
@@ -9,7 +9,7 @@ Bal xülasəsi view-dakı TOPLU `attach_test_result_summaries`-dən gəlir (səh
 {% endcomment %}
 
 {% block title %}
-{% if exam %}{{ exam.title }} - {% endif %}{% trans 'Mənim cavablarım' %}
+{% if exam %}{{ exam|exam_title }} - {% endif %}{% trans 'Mənim cavablarım' %}
 {% endblock %}
 
 {% block extraCss %}
@@ -112,7 +112,7 @@ Bal xülasəsi view-dakı TOPLU `attach_test_result_summaries`-dən gəlir (səh
                         <th scope="row" class="xh-num">{% blocktrans with number=attempt.attempt_number %}Cəhd #{{ number }}{% endblocktrans %}</th>
                         {% else %}
                         <th scope="row">
-                            <span class="xh-exam">{{ attempt.exam.title }}</span>
+                            <span class="xh-exam">{{ attempt.exam|exam_title }}</span>
                             <span class="xh-exam__meta">
                                 {% if attempt.exam.exam_type == 'test' %}
                                     {% trans "type_test" context "exams.template.student_exam_history" %}
