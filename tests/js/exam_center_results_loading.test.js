@@ -299,3 +299,35 @@ test("channel: an older answer that ignores abort still never wins over a newer 
     assert.deepEqual(errors, ["abort"]);
     assert.equal(chan.pending(), false);
 });
+
+test("semester not built yet (pending): skeletons stay, loading text shown, both parts asked again after a delay", async () => {
+    const { window, doc, calls } = makePage();
+    const timers = [];
+    window.setTimeout = (fn, ms) => {
+        timers.push({ fn, ms });
+        return timers.length;
+    };
+    byPart(calls, "table")[0].resolve({ pending: true, period: period() });
+    byPart(calls, "stats")[0].resolve({ pending: true, period: period() });
+    await tick();
+    assert.equal(doc.querySelectorAll("[data-efr-rows] tr.efr-skel-row").length, 8);
+    assert.equal(doc.querySelector("[data-efr-state]").hidden, false);
+    assert.equal(doc.querySelectorAll("[data-efr-kpis] .efr-skel-kpi").length, 6);
+    const polls = timers.filter((timer) => timer.ms === 2000);
+    assert.equal(polls.length, 1, "one retry scheduled");
+    polls[0].fn();
+    assert.equal(byPart(calls, "table").length, 2);
+    assert.equal(byPart(calls, "stats").length, 2);
+    byPart(calls, "table")[1].resolve(tablePayload([row(1)]));
+    await tick();
+    assert.equal(doc.querySelectorAll("[data-efr-rows] tr.efr-skel-row").length, 0);
+    assert.equal(timers.filter((timer) => timer.ms === 2000).length, 1, "no further retry once the data is there");
+});
+
+test("row that is not on the official sheet (suspended / completed) has no per-row sheet link", async () => {
+    const { doc, calls } = makePage();
+    byPart(calls, "table")[0].resolve(tablePayload([row(1), row(2, { student_id: "" })]));
+    await tick();
+    const links = [...doc.querySelectorAll("a.efr-sheet")];
+    assert.deepEqual(links.map((a) => a.getAttribute("href")), ["/sheet/off-1/xlsx/?student=101"]);
+});

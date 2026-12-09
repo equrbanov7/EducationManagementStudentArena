@@ -46,7 +46,7 @@ from core.audit import log_actions
 
 from . import exam_score_entry as entry_service
 from . import exam_score_questions as questions
-from . import finals, finals_batch, grade_audit, gradebook
+from . import final_results_store, finals, finals_batch, grade_audit, gradebook
 from .audit_write import AuditWriteFailed, audit_failure_message, create_audit_rows
 from .corrections import correction_author_name
 from .models import (
@@ -314,6 +314,7 @@ class _BulkSave:
         create_audit_rows(grade_rows, fail_closed=True)  # R08: rəsmi bal audit izi olmadan commit olunmur
         self._sync_resits(writes, batch)
         ExamScoreEntry.objects.bulk_create([slot["entry"] for slot in writes])
+        final_results_store.touch_enrollments({slot["entry"].enrollment_id for slot in writes})
         try:
             log_actions(
                 entry_service.entry_log(

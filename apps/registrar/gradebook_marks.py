@@ -48,7 +48,7 @@ from django.db import transaction
 from django.db.models import Q, Sum
 from django.utils import timezone
 
-from apps.registrar import grade_audit, journal_cell_locks, journal_edit_windows
+from apps.registrar import final_results_store, grade_audit, journal_cell_locks, journal_edit_windows
 from apps.registrar import journal_mark_version as mark_version
 from apps.registrar import lab_groups, semester_start
 from apps.registrar.models import AttendanceStatus, Enrollment, Lesson, LessonMark
@@ -395,6 +395,7 @@ def save_marks(
             LessonMark.objects.bulk_update(to_reopen, [*_MARK_UPDATE_FIELDS, "created_at"], batch_size=_BULK_BATCH)
     if to_clear:
         LessonMark.objects.filter(pk__in=[mark.pk for mark in to_clear]).delete()
+    final_results_store.touch_enrollments(touched)
 
     # Keep the denormalised Enrollment.absence_hours (used by the "Fənlərim"
     # exam-eligibility badge) in sync with the journal — the single source of truth.
@@ -564,6 +565,7 @@ def recompute_absence_hours_many(enrollments) -> dict:
             changed.append(enrollment)
     if changed:
         Enrollment.objects.bulk_update(changed, ["absence_hours"], batch_size=_BULK_BATCH)
+        final_results_store.touch_enrollments([enrollment.pk for enrollment in changed])
     return result
 
 

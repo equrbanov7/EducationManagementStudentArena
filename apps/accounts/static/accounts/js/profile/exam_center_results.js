@@ -64,6 +64,8 @@
         var lastPeriod = null;
         var hasTable = false;
         var hasStats = false;
+        /* Semestr hələ qurulmayıb (`pending`): server onu arxa planda qurur — 2 san sonra yenidən (≤ 3 dəq). */
+        var pendingPoll = L.poller(2000, 90);
         var tableChan = L.channel();
         var statsChan = L.channel();
         var moreChan = L.channel();
@@ -282,21 +284,7 @@
         }
 
         function renderGroupSheets(items) {
-            if (!groupSheets) {
-                return;
-            }
-            groupSheets.textContent = "";
-            groupSheets.hidden = !(items && items.length);
-            if (groupSheets.hidden || !sheetUrl) {
-                return;
-            }
-            groupSheets.appendChild(el("span", "efr-group-sheets__label", T.sheet_group));
-            items.forEach(function (item) {
-                var link = el("a", "efr-group-sheets__link", item.subject);
-                link.href = window.EMSFinalResultsCells.sheetHref(sheetUrl, item.offering);
-                link.title = T.sheet_group + " — " + item.subject;
-                groupSheets.appendChild(link);
-            });
+            R.groupSheets(groupSheets, items, sheetUrl, T.sheet_group);
         }
 
         /* Cədvəl: `full` — filtr / dövr dəyişib (seçimlər də gəlir), əks halda yalnız sətirlər (səhifə, sıra). */
@@ -318,6 +306,11 @@
             return get(tableChan, extra).then(
                 function (data) {
                     tableBusy(false);
+                    if (data.pending) {
+                        waitPending(data, opts);
+                        return;
+                    }
+                    pendingPoll.reset();
                     if (data.empty) {
                         rowsBody.textContent = "";
                         showState(data.message || T.none, "empty");
@@ -351,6 +344,17 @@
             );
         }
 
+        function waitPending(data, opts) {
+            if (opts.full && data.period) {
+                fillPeriod(data.period);
+            }
+            if (!hasTable) {
+                L.skeletonRows(rowsBody, columns, 8);
+                L.state(stateBox, { kind: "loading", text: T.loading, hint: T.loading_hint });
+            }
+            pendingPoll.wait(loadAll);
+        }
+
         function statsBusy(on) {
             L.busy(kpiWrap, on);
             L.busy(topBody, on);
@@ -367,6 +371,9 @@
             return get(statsChan, { parts: "stats" }).then(
                 function (data) {
                     statsBusy(false);
+                    if (data.pending) {
+                        return; // cədvəl tərəfi (waitPending) hər ikisini yenidən soruşacaq
+                    }
                     if (data.empty) {
                         if (kpiWrap) {
                             kpiWrap.textContent = "";
@@ -407,6 +414,7 @@
         function loadAll(opts) {
             opts = opts || {};
             debouncedAll.cancel();
+            pendingPoll.cancel();
             if (opts.refresh) {
                 statsChan.abort();
                 return loadTable({ full: true, refresh: true }).then(loadStats);

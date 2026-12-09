@@ -188,7 +188,11 @@ def _apply(application, score, *, actor, role, source, note="", metadata=None, r
         "source": source,
         **(metadata or {}),
     }
-    final_results.invalidate(application.organization_id, application.enrollment.offering.period_id)
+    final_results.invalidate(
+        application.organization_id,
+        application.enrollment.offering.period_id,
+        offering_ids=[application.enrollment.offering_id],
+    )
     if application.status == RetakeStatus.COMPLETED:
         application.save(update_fields=["updated_at", *_RESULT_FIELDS])
         _result_event(

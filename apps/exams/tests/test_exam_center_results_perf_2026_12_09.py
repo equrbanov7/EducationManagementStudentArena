@@ -23,7 +23,8 @@ from apps.accounts.models import ProfileRole
 from apps.exams.services import final_results_warm
 from apps.exams.tests._final_results_scale import build_scale
 from apps.exams.tests.test_exam_center_policy import _assign_user_to_org
-from apps.registrar import final_results, final_results_cache, final_results_query
+from apps.exams.views.exam_center import final_results as results_view
+from apps.registrar import final_results, final_results_cache, final_results_query, final_results_store
 from apps.registrar.tests.test_analytics import User, _AnalyticsBase
 from core.rls import bypass_rls
 
@@ -74,6 +75,25 @@ class QueryBudgetTests(TestCase):
                     queries, payload = _count(self.client, **params)
                     self.assertLessEqual(queries, WARM_BUDGET, params)
                 self.assertEqual(payload["total"], rows)
+
+    # Bal yazısından sonrakı sorğu yalnız toxunulan açılışı hesablayır — sorğu sayı semestrin ölçüsündən asılı deyil.
+    @override_settings(CACHES=_LOCMEM)
+    def test_request_after_a_score_write_patches_one_offering_with_constant_queries(self):
+        counts = []
+        for fixture in (self.small, self.large):
+            cache.clear()
+            final_results_cache.memo_clear()
+            self.client.force_login(fixture[2])
+            _queries, payload = _count(self.client)  # dəst qurulur
+            org, period = fixture[0], fixture[1]
+            offering = payload["rows"][0]["offering"]
+            final_results_store.mark(final_results.cache_key(org.pk, period.pk), [offering])
+            with mock.patch.object(final_results, "build_dataset", wraps=final_results.build_dataset) as build:
+                queries, payload = _count(self.client, parts="table")
+            self.assertEqual(build.call_args.kwargs["offering_ids"], [offering])
+            self.assertFalse(payload["stale"])
+            counts.append(queries)
+        self.assertEqual(counts[0], counts[1])
 
 
 class FinalResultsPartsTests(_AnalyticsBase):
@@ -212,11 +232,17 @@ class FinalResultsCacheTests(_AnalyticsBase):
         self._age_cached_dataset()
         with bypass_rls():
             result = final_results_warm.rebuild_period(str(self.org.pk), str(self.period.pk))
-        self.assertIn("3 sətir", result)
+        self.assertIn("built", result)
         self.assertFalse(self._get(parts="table").json()["stale"])
 
-    def test_excel_export_never_uses_a_stale_dataset(self):
+    def test_excel_export_never_waits_for_a_full_build(self):
+        # 2026-12-09: Excel ekranın dəstindən (yazılar calanmış) — köhnəlmiş dəst arxa planda yenilənir.
         self._age_cached_dataset()
-        with mock.patch.object(final_results, "build_dataset", wraps=final_results.build_dataset) as build:
-            self._get("exams:exam_center_results_export")
-        build.assert_called_once()
+        with (
+            mock.patch.object(final_results, "build_dataset", wraps=final_results.build_dataset) as build,
+            mock.patch.object(results_view, "schedule_rebuild") as schedule,
+        ):
+            response = self._get("exams:exam_center_results_export")
+        self.assertEqual(response.status_code, 200)
+        build.assert_not_called()
+        schedule.assert_called()

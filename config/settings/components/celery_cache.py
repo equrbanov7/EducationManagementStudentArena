@@ -165,6 +165,12 @@ CELERY_BEAT_SCHEDULE = {
         "task": "exams.warm_final_results",
         "schedule": crontab(minute="*/10", hour="7-21"),
     },
+    # 2026-12-09: gecə bütün semestrlər (heç açılmamış da) — ekran heç vaxt soyuq qurulmanı gözləməsin.
+    "exams-final-results-nightly": {
+        "task": "exams.warm_final_results",
+        "schedule": crontab(hour=3, minute=20),
+        "kwargs": {"scope": "all"},
+    },
     "exams-auto-close-daily-room-sessions": {
         "task": "exams.auto_close_daily_room_sessions",
         "schedule": crontab(hour=22, minute=0),
