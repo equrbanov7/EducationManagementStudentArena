@@ -131468,3 +131468,7 @@ msgstr "Correct entry: "
 msgctxt "registrar.journal_cell_application"
 msgid "Səbəb: "
 msgstr "Reason: "
+
+msgctxt "registrar.final_sheet"
+msgid "Təkrar imtahandan sonra qiymət"
+msgstr "Grade after retake"

@@ -133151,3 +133151,7 @@ msgstr "Richtiger Eintrag: "
 msgctxt "registrar.journal_cell_application"
 msgid "Səbəb: "
 msgstr "Grund: "
+
+msgctxt "registrar.final_sheet"
+msgid "Təkrar imtahandan sonra qiymət"
+msgstr "Note nach Wiederholungsprüfung"

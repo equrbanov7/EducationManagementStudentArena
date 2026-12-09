@@ -128,6 +128,16 @@ def result_letter(total, *, failed, organization=None) -> tuple[str, Decimal]:
     return score_to_letter(total, organization)
 
 
+def main_letter(main_total, main_exam, *, barred, scheme, organization=None) -> str:
+    """25 %-dən ƏVVƏLKİ (əsas imtahanla) nəticənin hərfi — «Yekun bal vərəqi»ndə «Yekun bal»-dan sonrakı «Qiymət»
+    (sahib 2026-12-09). Eyni TƏK qayda (``result_letter``): qadağa, imtahan minimumdan aşağı və ya yekun keçid
+    həddindən aşağı → kəsilmə bandı. Əsas imtahan yoxdursa ``""``."""
+    if main_total is None:
+        return ""
+    failed = barred or main_total < scheme.pass_threshold or main_exam < scheme.min_final_exam_score
+    return result_letter(main_total, failed=failed, organization=organization)[0]
+
+
 def legend(organization=None) -> list[tuple[str, int, int, str]]:
     """Şkalanın oxunaqlı cədvəli: ``[(hərf, min, max, söz)]`` — ``[("A", 91, 100, "əla"), …, ("F", 0, 50, …)]``.
 
