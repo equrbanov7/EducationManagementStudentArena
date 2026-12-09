@@ -193,7 +193,23 @@
         }
     }
 
-    function openCreate(mode, app, presetKind) {
+    /** Kilidli jurnal xanasının mövzu + mətni (`data-new-subject/body`, sahib 2026-12-09) — bir dəfə götürülür. */
+    function takePrefill(root) {
+        var prefill = { subject: root.dataset.newSubject || "", body: root.dataset.newBody || "" };
+        root.dataset.newSubject = "";
+        root.dataset.newBody = "";
+        return prefill.subject || prefill.body ? prefill : null;
+    }
+
+    function draftKey(text) {
+        var hash = 0;
+        for (var i = 0; i < text.length; i += 1) {
+            hash = (hash * 31 + text.charCodeAt(i)) | 0;
+        }
+        return "cell-" + (hash >>> 0).toString(36);
+    }
+
+    function openCreate(mode, app, presetKind, prefill) {
         var box = open("create");
         if (!box) {
             return;
@@ -202,14 +218,16 @@
         box.__mode = mode || "create";
         box.__kind = app && app.kind ? app.kind.code : (presetKind || "");
         box.__app = app || null;
-        box.querySelector("[data-apx-subject]").value = app ? app.subject : "";
-        box.querySelector("[data-apx-body]").value = app ? app.body : "";
+        box.querySelector("[data-apx-subject]").value = app ? app.subject : (prefill ? prefill.subject : "");
+        box.querySelector("[data-apx-body]").value = app ? app.body : (prefill ? prefill.body : "");
         box.querySelector("[data-apx-kind-list]").parentNode.hidden = box.__mode === "resubmit";
         box.querySelector("[data-apx-route]").hidden = box.__mode === "resubmit";
         renderKindChoices(box);
         renderPicked(box);
         // Göndərilməmiş mövzu/mətn (internet kəsilib, dialoq bağlanıb) — core/form_draft.js.
-        box.setAttribute("data-ems-draft-item", box.__mode === "resubmit" && app ? "resubmit-" + app.id : "new");
+        // Xana müraciəti öz qaralamasını saxlayır — köhnə «new» qaralaması doldurulmuş mətni silməsin.
+        var item = prefill && !app ? draftKey(prefill.subject + prefill.body) : "new";
+        box.setAttribute("data-ems-draft-item", box.__mode === "resubmit" && app ? "resubmit-" + app.id : item);
         if (window.EMSFormDraft) { window.EMSFormDraft.restore(box); }
         counter(box);
     }
@@ -465,6 +483,7 @@
         close: close,
         closeTop: closeTop,
         openCreate: openCreate,
+        takePrefill: takePrefill,
         openForward: openForward,
         openReason: openReason,
         openAssign: openAssign,
