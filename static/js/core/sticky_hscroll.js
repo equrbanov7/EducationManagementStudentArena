@@ -16,8 +16,15 @@
      yapışıbsa (sticky / fixed), zolaq onun ÜSTÜNDƏ durur.
    • Daşma yoxdursa, toxunma ekranında (`hover: none` / `pointer: coarse`) — heç nə
      göstərilmir, yerli sürüşmə qalır. Shift+təkər / trackpad qutunun özündə işləyir.
-   • ◀ / ▶ düymələri qutunu ~¾ en qədər sürüşdürür; kənarda `disabled` olur —
-     davamı olduğunu göstərir. `prefers-reduced-motion` → animasiyasız.
+   • ◀ / ▶ düymələri qutunu görünən sürüşən enin ~80 %-i qədər sürüşdürür; kənarda
+     `disabled` olur — davamı olduğunu göstərir. `prefers-reduced-motion` → animasiyasız.
+   • Kənar oxları (sahib 2026-12-09, ikinci hissə): qutunun SOL və SAĞ kənarında iki dəyirmi
+     `<button>` (‹ ›), qutunun ekranda görünən hissəsinin şaquli ortasında (`position: fixed`,
+     zolaq kimi `<body>`-nin sonunda — hündür cədvəldə səhifə ilə birgə «üzür»). Sol ox
+     yapışqan ad sütununun (`position: sticky; left`) SAĞINDA durur — adları örtmür; sağdakı
+     yapışqan sütun da (`right`) nəzərə alınır. Ox yalnız öz kiçik sahəsini tutur, altındakı
+     xanalara klik keçir. Başlanğıcda sol, sonda sağ ox, daşma yoxdursa hər ikisi gizlənir.
+     Toxunma ekranında da görünür (zolaqdan fərqli olaraq); çapda yox.
    • Ölçü: ResizeObserver (qutu + cədvəl — sütun əlavəsi), IntersectionObserver
      (qutu ekrandadırmı), səhifə scroll / resize — hamısı passiv, bir kadrda bir
      «əvvəl oxu, sonra yaz» dövrü (`requestAnimationFrame`); dəyər dəyişməyibsə yazılmır.
@@ -40,6 +47,11 @@
     var CTX = "core.sticky_hscroll";
     var BAR_H = 20; /* sticky_hscroll.css `.ems-hscroll` hündürlüyü */
     var MIN_VISIBLE = 48; /* zolaq üstündə ən azı bu qədər cədvəl görünməlidir */
+    var ARROW = 36; /* sticky_hscroll.css `.ems-hscroll-arrow` ölçüsü */
+    var ARROW_GAP = 8; /* ox ilə qutu kənarı / yapışqan sütun arasında */
+    var STEP_RATIO = 0.8;
+    var HEADER = ".blog-header"; /* yapışqan sayt başlığı — ox onun altında qalmasın */
+    var SVG_NS = "http://www.w3.org/2000/svg";
     var instances = [];
     var queued = false;
     var scanQueued = false;
@@ -80,6 +92,57 @@
         return btn;
     }
 
+    function chevron(dir) {
+        var svg = doc.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("width", "20");
+        svg.setAttribute("height", "20");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("focusable", "false");
+        var path = doc.createElementNS(SVG_NS, "path");
+        path.setAttribute("d", dir < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7");
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", "currentColor");
+        path.setAttribute("stroke-width", "2.5");
+        path.setAttribute("stroke-linecap", "round");
+        path.setAttribute("stroke-linejoin", "round");
+        svg.appendChild(path);
+        return svg;
+    }
+
+    /* Kənar oxu — klaviatura / ekran oxuyucu üçün əsl düymə (zolaqdan fərqli olaraq). */
+    function arrow(dir, container) {
+        var btn = doc.createElement("button");
+        var label = dir < 0 ? t("Sola sürüşdür") : t("Sağa sürüşdür");
+        btn.type = "button";
+        btn.hidden = true;
+        btn.className = "ems-hscroll-arrow ems-hscroll-arrow--" + (dir < 0 ? "prev" : "next");
+        btn.setAttribute("aria-label", label);
+        btn.title = label;
+        if (container.id) {
+            btn.setAttribute("aria-controls", container.id);
+        }
+        btn.appendChild(chevron(dir));
+        return btn;
+    }
+
+    function setHidden(el, value) {
+        if (el.hidden !== value) {
+            el.hidden = value;
+        }
+    }
+
+    function setDisabled(el, value) {
+        if (el.disabled !== value) {
+            el.disabled = value;
+        }
+    }
+
+    function isSticky(cs, side) {
+        var v = cs[side];
+        return cs.position === "sticky" && !!v && v !== "auto";
+    }
+
     /* ── Bir qutu üçün nüsxə ─────────────────────────────────────────────── */
     function Instance(container) {
         var self = this;
@@ -108,6 +171,14 @@
         this.bar = bar;
         doc.body.appendChild(bar);
 
+        this.arrowsOn = false;
+        this.arrowGeo = "";
+        this.insets = null; /* yapışqan sol/sağ sütunların eni — keşdə, ölçü dəyişəndə sıfırlanır */
+        this.prevArrow = arrow(-1, container);
+        this.nextArrow = arrow(1, container);
+        doc.body.appendChild(this.prevArrow);
+        doc.body.appendChild(this.nextArrow);
+
         this.onContainer = function () {
             self.syncTrack();
             self.updateEdges();
@@ -127,11 +198,16 @@
         };
         this.prev.addEventListener("click", function () { self.step(-1); });
         this.next.addEventListener("click", function () { self.step(1); });
+        this.prevArrow.addEventListener("click", function () { self.step(-1); });
+        this.nextArrow.addEventListener("click", function () { self.step(1); });
         container.addEventListener("scroll", this.onContainer, { passive: true });
         this.track.addEventListener("scroll", this.onTrack, { passive: true });
 
         if (typeof root.ResizeObserver === "function") {
-            this.ro = new root.ResizeObserver(schedule);
+            this.ro = new root.ResizeObserver(function () {
+                self.insets = null;
+                schedule();
+            });
             this.ro.observe(container);
             if (container.firstElementChild) {
                 this.ro.observe(container.firstElementChild);
@@ -158,24 +234,78 @@
     };
 
     Instance.prototype.updateEdges = function () {
-        if (!this.shown) {
+        if (!this.shown && !this.arrowsOn) {
             return;
         }
         var c = this.c;
         var max = c.scrollWidth - c.clientWidth;
         var atStart = c.scrollLeft <= 1;
         var atEnd = c.scrollLeft >= max - 1;
-        var key = (atStart ? "s" : "") + (atEnd ? "e" : "");
+        var key = (atStart ? "s" : "") + (atEnd ? "e" : "") + (this.shown ? "b" : "") + (this.arrowsOn ? "a" : "");
         if (key !== this.edge) {
             this.edge = key;
-            this.prev.disabled = atStart;
-            this.next.disabled = atEnd;
+            setDisabled(this.prev, atStart);
+            setDisabled(this.next, atEnd);
+            setHidden(this.prevArrow, !this.arrowsOn || atStart);
+            setHidden(this.nextArrow, !this.arrowsOn || atEnd);
         }
+    };
+
+    /* Yapışqan sütunların eni (px): ilk / son bir neçə xana `position: sticky` + `left` /
+       `right`-dırsa. Yalnız `thead`-in və `tbody`-nin ilk sətri yoxlanılır — ucuzdur və
+       keşlənir (ResizeObserver / resize / scan sıfırlayır). Oxu fazasında çağırılır. */
+    Instance.prototype.stickyInsets = function () {
+        if (this.insets) {
+            return this.insets;
+        }
+        var c = this.c;
+        var r = c.getBoundingClientRect();
+        var innerLeft = r.left + (c.clientLeft || 0);
+        var innerRight = innerLeft + c.clientWidth;
+        var out = { left: 0, right: 0 };
+        var rows = [c.querySelector("thead tr"), c.querySelector("tbody tr") || c.querySelector("tr")];
+        var getCS = root.getComputedStyle;
+        rows.forEach(function (row) {
+            var cells = row && row.cells;
+            if (!cells || !cells.length || typeof getCS !== "function") {
+                return;
+            }
+            var n = cells.length;
+            var i;
+            var cell;
+            var cr;
+            for (i = 0; i < Math.min(n, 4); i += 1) {
+                cell = cells[i];
+                if (isSticky(getCS(cell), "left")) {
+                    cr = cell.getBoundingClientRect();
+                    if (cr.width > 0) {
+                        out.left = Math.max(out.left, cr.right - innerLeft);
+                    }
+                }
+            }
+            for (i = n - 1; i >= Math.max(4, n - 3); i -= 1) {
+                cell = cells[i];
+                if (isSticky(getCS(cell), "right")) {
+                    cr = cell.getBoundingClientRect();
+                    if (cr.width > 0) {
+                        out.right = Math.max(out.right, innerRight - cr.left);
+                    }
+                }
+            }
+        });
+        /* Səhv ölçü (gizli cədvəl və s.) oxları qutudan kənara itələməsin. */
+        var cap = c.clientWidth * 0.6;
+        out.left = Math.round(Math.max(0, Math.min(out.left, cap)));
+        out.right = Math.round(Math.max(0, Math.min(out.right, cap)));
+        this.insets = out;
+        return out;
     };
 
     Instance.prototype.step = function (dir) {
         var c = this.c;
-        var delta = dir * Math.max(120, Math.round(c.clientWidth * 0.75));
+        var ins = this.stickyInsets();
+        var visible = c.clientWidth - ins.left - ins.right;
+        var delta = dir * Math.max(120, Math.round(visible * STEP_RATIO));
         if (typeof c.scrollBy === "function") {
             c.scrollBy({ left: delta, behavior: media("(prefers-reduced-motion: reduce)") ? "auto" : "smooth" });
         } else {
@@ -184,32 +314,85 @@
         this.onContainer();
     };
 
-    /* Oxu fazası — heç nə yazmır. */
+    /* Oxu fazası — heç nə yazmır. Nəticə: { bar, arrows } (hər biri null ola bilər). */
     Instance.prototype.measure = function (ctx) {
         var c = this.c;
         var overflow = c.scrollWidth - c.clientWidth;
-        if (!ctx.fine || !this.inView || overflow <= 1) {
+        if (!this.inView || overflow <= 1) {
             return null;
         }
         var r = c.getBoundingClientRect();
-        var limit = ctx.vh - ctx.offset(this);
-        if (r.width <= 0 || r.bottom <= limit + 2 || r.top > limit - BAR_H - MIN_VISIBLE) {
-            return null; /* öz zolağı görünür və ya cədvəl ekranda deyil */
+        if (r.width <= 0) {
+            return null;
         }
-        var left = Math.max(0, r.left + (c.clientLeft || 0));
-        var right = Math.min(ctx.vw, r.left + (c.clientLeft || 0) + c.clientWidth);
+        var innerLeft = r.left + (c.clientLeft || 0);
+        var left = Math.max(0, innerLeft);
+        var right = Math.min(ctx.vw, innerLeft + c.clientWidth);
         if (right - left < 80) {
             return null;
         }
-        return { left: Math.round(left), width: Math.round(right - left), bottom: Math.round(ctx.vh - limit), range: overflow };
+        var limit = ctx.vh - ctx.offset(this);
+        var bar = null;
+        /* Öz zolağı ekranın altındadırsa, cədvəl isə ekrandadırsa — alt zolaq. */
+        if (ctx.fine && r.bottom > limit + 2 && r.top <= limit - BAR_H - MIN_VISIBLE) {
+            bar = { left: Math.round(left), width: Math.round(right - left), bottom: Math.round(ctx.vh - limit), range: overflow };
+        }
+        return { bar: bar, arrows: this.measureArrows(ctx, r, innerLeft, left, right, limit - (bar ? BAR_H : 0)) };
+    };
+
+    /* Oxlar: qutunun ekranda görünən hissəsinin şaquli ortası; sol ox yapışqan sütunun sağında. */
+    Instance.prototype.measureArrows = function (ctx, r, innerLeft, left, right, bottomLimit) {
+        var c = this.c;
+        var innerTop = r.top + (c.clientTop || 0);
+        var top = Math.max(innerTop, ctx.top);
+        var bottom = Math.min(innerTop + (c.clientHeight || r.height), bottomLimit);
+        if (bottom - top < ARROW + 2 * ARROW_GAP) {
+            return null;
+        }
+        var ins = this.stickyInsets();
+        var x1 = Math.max(left + ARROW_GAP, innerLeft + ins.left + ARROW_GAP);
+        var x2 = Math.min(right - ARROW_GAP - ARROW, innerLeft + c.clientWidth - ins.right - ARROW_GAP - ARROW);
+        if (x2 - x1 < ARROW + ARROW_GAP) {
+            return null; /* sürüşən hissə oxlar üçün çox dardır */
+        }
+        return { prev: Math.round(x1), next: Math.round(x2), top: Math.round((top + bottom - ARROW) / 2) };
     };
 
     /* Yazı fazası. */
-    Instance.prototype.apply = function (m) {
+    Instance.prototype.apply = function (plan) {
+        this.applyArrows(plan && plan.arrows);
+        this.applyBar(plan && plan.bar);
+        this.updateEdges();
+    };
+
+    Instance.prototype.applyArrows = function (a) {
+        if (!a) {
+            if (this.arrowsOn) {
+                this.arrowsOn = false;
+                this.arrowGeo = "";
+                this.edge = ""; /* yenidən görünəndə kənar vəziyyəti mütləq yazılsın */
+                setHidden(this.prevArrow, true);
+                setHidden(this.nextArrow, true);
+            }
+            return;
+        }
+        this.arrowsOn = true;
+        var geo = a.prev + "|" + a.next + "|" + a.top;
+        if (geo !== this.arrowGeo) {
+            this.arrowGeo = geo;
+            this.prevArrow.style.left = a.prev + "px";
+            this.prevArrow.style.top = a.top + "px";
+            this.nextArrow.style.left = a.next + "px";
+            this.nextArrow.style.top = a.top + "px";
+        }
+    };
+
+    Instance.prototype.applyBar = function (m) {
         var bar = this.bar;
         if (!m) {
             if (this.shown) {
                 this.shown = false;
+                this.edge = "";
                 bar.hidden = true;
             }
             return;
@@ -218,7 +401,6 @@
         if (!this.shown) {
             this.shown = true;
             bar.hidden = false;
-            this.edge = "";
         }
         if (geo !== this.geo) {
             this.geo = geo;
@@ -229,7 +411,6 @@
             this.spacer.style.width = (this.track.clientWidth + m.range) + "px";
         }
         this.syncTrack();
-        this.updateEdges();
     };
 
     Instance.prototype.destroy = function () {
@@ -240,9 +421,11 @@
         if (this.io) {
             this.io.disconnect();
         }
-        if (this.bar.parentNode) {
-            this.bar.parentNode.removeChild(this.bar);
-        }
+        [this.bar, this.prevArrow, this.nextArrow].forEach(function (el) {
+            if (el.parentNode) {
+                el.parentNode.removeChild(el);
+            }
+        });
         if (this.c.__emsHscroll === this) {
             this.c.__emsHscroll = null;
         }
@@ -290,11 +473,14 @@
         }
         var html = doc.documentElement;
         var vh = root.innerHeight || html.clientHeight;
+        var header = doc.querySelector(HEADER);
         var ctx = {
             vh: vh,
             vw: html.clientWidth || root.innerWidth,
             fine: finePointer(),
             offset: makeOffset(vh),
+            /* Başlıq yapışqandırsa — onun altı; səhifə ilə sürüşübsə (≤ 0) — ekranın yuxarısı. */
+            top: header ? Math.max(0, header.getBoundingClientRect().bottom) : 0,
         };
         var plans = instances.map(function (inst) { return inst.measure(ctx); });
         instances.forEach(function (inst, i) { inst.apply(plans[i]); });
@@ -318,9 +504,16 @@
         });
     }
 
+    function invalidate() {
+        instances.forEach(function (inst) { inst.insets = null; });
+        schedule();
+    }
+
     function scan() {
         scanQueued = false;
         prune();
+        /* DOM dəyişib (AJAX) — yapışqan sütunların eni yenidən ölçülsün. */
+        instances.forEach(function (inst) { inst.insets = null; });
         Array.prototype.forEach.call(doc.querySelectorAll(SELECTOR), function (el) {
             if (!el.__emsHscroll) {
                 instances.push(new Instance(el));
@@ -362,7 +555,7 @@
         }
         bound = true;
         doc.addEventListener("scroll", onPageScroll, { passive: true, capture: true });
-        root.addEventListener("resize", schedule, { passive: true });
+        root.addEventListener("resize", invalidate, { passive: true });
         if (typeof root.MutationObserver === "function" && doc.body) {
             new root.MutationObserver(function (records) {
                 for (var i = 0; i < records.length; i += 1) {

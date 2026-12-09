@@ -5,6 +5,7 @@
  * Zolaq `<body>`-nin sonundadır (`position: fixed`); `left` / `width` / `bottom`-u JS
  * qutunun ölçüsündən yazır. Rənglər yalnız `--ems-*` tokenlərindəndir. Toxunma
  * ekranında və çapda heç vaxt görünmür — yerli sürüşmə qalır.
+ * Kənar oxları (`.ems-hscroll-arrow`) toxunma ekranında da görünür, çapda yox.
  */
 .ems-hscroll {
     position: fixed;
@@ -104,14 +105,79 @@
     cursor: default;
 }
 
+/*
+ * Kənar oxları (‹ ›) — qutunun sol (yapışqan ad sütununun sağı) və sağ kənarında, görünən
+ * hissənin şaquli ortasında. `left` / `top`-u JS yazır; yalnız düymənin öz dairəsi klik tutur.
+ */
+.ems-hscroll-arrow {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1030; /* zolaqla eyni: modal (1050) altında */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--ems-border, #e2e8f0);
+    border-radius: 50%;
+    background: var(--ems-bg, #fff);
+    color: var(--ems-primary-600, #2563eb);
+    box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.35);
+    opacity: 0.92;
+    cursor: pointer;
+    animation: ems-hscroll-in 0.12s ease-out;
+    transition: opacity 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.ems-hscroll-arrow[hidden] {
+    display: none;
+}
+
+.ems-hscroll-arrow:hover {
+    opacity: 1;
+    background: var(--ems-primary-600, #2563eb);
+    border-color: var(--ems-primary-600, #2563eb);
+    color: var(--ems-bg, #fff);
+}
+
+.ems-hscroll-arrow:focus {
+    outline: none;
+}
+
+.ems-hscroll-arrow:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--ems-primary-500, #3b82f6);
+    outline-offset: 2px;
+}
+
+.ems-hscroll-arrow:active {
+    transform: scale(0.94);
+}
+
+.ems-hscroll-arrow svg {
+    display: block;
+    pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .ems-hscroll {
+    .ems-hscroll,
+    .ems-hscroll-arrow {
         animation: none;
+        transition: none;
     }
 }
 
 @media (hover: none), (pointer: coarse), print {
     .ems-hscroll {
+        display: none !important;
+    }
+}
+
+@media print {
+    .ems-hscroll-arrow {
         display: none !important;
     }
 }
