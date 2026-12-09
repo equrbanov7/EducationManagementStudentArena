@@ -130578,3 +130578,76 @@ msgstr "Makros (VBA) olan ofis faylı qəbul edilmir — sənədi makrossuz (.do
 msgctxt "accounts.exam_score_chance"
 msgid "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."
 msgstr "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."
+
+msgctxt "registrar.journal_cell_application"
+msgid "boş (—)"
+msgstr "boş (—)"
+
+msgctxt "registrar.journal_cell_application"
+msgid "üq (üzrlü qayıb)"
+msgstr "üq (üzrlü qayıb)"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "i/e, %(score)s bal"
+msgstr "i/e, %(score)s bal"
+
+msgctxt "registrar.journal_cell_application"
+msgid "dərs xanası — davamiyyət və bal"
+msgstr "dərs xanası — davamiyyət və bal"
+
+msgctxt "registrar.journal_cell_application"
+msgid "dərs xanası — davamiyyət (q/b, i/e)"
+msgstr "dərs xanası — davamiyyət (q/b, i/e)"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Jurnal düzəlişi: %(student)s — %(subject)s, %(date)s"
+msgstr "Jurnal düzəlişi: %(student)s — %(subject)s, %(date)s"
+
+msgctxt "registrar.journal_cell_application"
+msgid "Jurnalda dəyişdirilə bilməyən xananın düzəldilməsini xahiş edirəm."
+msgstr "Jurnalda dəyişdirilə bilməyən xananın düzəldilməsini xahiş edirəm."
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Tələbə: %(student)s"
+msgstr "Tələbə: %(student)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Tələbə kodu: %(code)s"
+msgstr "Tələbə kodu: %(code)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Qrup: %(group)s"
+msgstr "Qrup: %(group)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Jurnal: %(subject)s — %(group)s"
+msgstr "Jurnal: %(subject)s — %(group)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Dərs: %(date)s, %(kind)s"
+msgstr "Dərs: %(date)s, %(kind)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Xana: %(cell)s"
+msgstr "Xana: %(cell)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Hazırkı qeyd: %(value)s"
+msgstr "Hazırkı qeyd: %(value)s"
+
+msgctxt "registrar.journal_cell_application"
+msgid "Düzgün qeyd: "
+msgstr "Düzgün qeyd: "
+
+msgctxt "registrar.journal_cell_application"
+msgid "Səbəb: "
+msgstr "Səbəb: "

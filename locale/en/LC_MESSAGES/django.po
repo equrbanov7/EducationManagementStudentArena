@@ -131395,3 +131395,76 @@ msgstr "Office files with macros (VBA) are not accepted — save the document wi
 msgctxt "accounts.exam_score_chance"
 msgid "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."
 msgstr "This chance was just granted — the repeated submission did not create a new attempt."
+
+msgctxt "registrar.journal_cell_application"
+msgid "boş (—)"
+msgstr "empty (—)"
+
+msgctxt "registrar.journal_cell_application"
+msgid "üq (üzrlü qayıb)"
+msgstr "ea (excused absence)"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "i/e, %(score)s bal"
+msgstr "present, %(score)s points"
+
+msgctxt "registrar.journal_cell_application"
+msgid "dərs xanası — davamiyyət və bal"
+msgstr "lesson cell — attendance and score"
+
+msgctxt "registrar.journal_cell_application"
+msgid "dərs xanası — davamiyyət (q/b, i/e)"
+msgstr "lesson cell — attendance (absent, present)"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Jurnal düzəlişi: %(student)s — %(subject)s, %(date)s"
+msgstr "Journal correction: %(student)s — %(subject)s, %(date)s"
+
+msgctxt "registrar.journal_cell_application"
+msgid "Jurnalda dəyişdirilə bilməyən xananın düzəldilməsini xahiş edirəm."
+msgstr "I ask you to correct a journal cell that I can no longer change."
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Tələbə: %(student)s"
+msgstr "Student: %(student)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Tələbə kodu: %(code)s"
+msgstr "Student code: %(code)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Qrup: %(group)s"
+msgstr "Group: %(group)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Jurnal: %(subject)s — %(group)s"
+msgstr "Journal: %(subject)s — %(group)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Dərs: %(date)s, %(kind)s"
+msgstr "Lesson: %(date)s, %(kind)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Xana: %(cell)s"
+msgstr "Cell: %(cell)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Hazırkı qeyd: %(value)s"
+msgstr "Current entry: %(value)s"
+
+msgctxt "registrar.journal_cell_application"
+msgid "Düzgün qeyd: "
+msgstr "Correct entry: "
+
+msgctxt "registrar.journal_cell_application"
+msgid "Səbəb: "
+msgstr "Reason: "

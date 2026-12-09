@@ -130489,3 +130489,76 @@ msgstr "Makro (VBA) içeren ofis dosyaları kabul edilmez — belgeyi makrosuz (
 msgctxt "accounts.exam_score_chance"
 msgid "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."
 msgstr "Bu hak az önce verildi — tekrar gönderim yeni bir deneme oluşturmadı."
+
+msgctxt "registrar.journal_cell_application"
+msgid "boş (—)"
+msgstr "kayıt yok (—)"
+
+msgctxt "registrar.journal_cell_application"
+msgid "üq (üzrlü qayıb)"
+msgstr "md (mazeretli devamsızlık)"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "i/e, %(score)s bal"
+msgstr "katıldı, %(score)s puan"
+
+msgctxt "registrar.journal_cell_application"
+msgid "dərs xanası — davamiyyət və bal"
+msgstr "ders hücresi — devam ve puan"
+
+msgctxt "registrar.journal_cell_application"
+msgid "dərs xanası — davamiyyət (q/b, i/e)"
+msgstr "ders hücresi — devam (yok, var)"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Jurnal düzəlişi: %(student)s — %(subject)s, %(date)s"
+msgstr "Yoklama defteri düzeltmesi: %(student)s — %(subject)s, %(date)s"
+
+msgctxt "registrar.journal_cell_application"
+msgid "Jurnalda dəyişdirilə bilməyən xananın düzəldilməsini xahiş edirəm."
+msgstr "Artık değiştiremediğim defter hücresinin düzeltilmesini rica ederim."
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Tələbə: %(student)s"
+msgstr "Öğrenci: %(student)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Tələbə kodu: %(code)s"
+msgstr "Öğrenci kodu: %(code)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Qrup: %(group)s"
+msgstr "Grup: %(group)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Jurnal: %(subject)s — %(group)s"
+msgstr "Defter: %(subject)s — %(group)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Dərs: %(date)s, %(kind)s"
+msgstr "Ders: %(date)s, %(kind)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Xana: %(cell)s"
+msgstr "Hücre: %(cell)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Hazırkı qeyd: %(value)s"
+msgstr "Mevcut kayıt: %(value)s"
+
+msgctxt "registrar.journal_cell_application"
+msgid "Düzgün qeyd: "
+msgstr "Doğru kayıt: "
+
+msgctxt "registrar.journal_cell_application"
+msgid "Səbəb: "
+msgstr "Sebep: "
