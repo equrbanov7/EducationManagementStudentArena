@@ -131686,3 +131686,11 @@ msgstr ""
 "имели в виду этот предмет? Если да, измените предмет экзамена — иначе "
 "результат не попадёт в журнал."
 
+
+msgctxt "registrar.journal_topics"
+msgid "Mövzu panelini gizlət"
+msgstr "Скрыть панель тем"
+
+msgctxt "registrar.journal_topics"
+msgid "Mövzu panelini göstər"
+msgstr "Показать панель тем"

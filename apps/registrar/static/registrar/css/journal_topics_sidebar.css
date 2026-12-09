@@ -1,0 +1,63 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Jurnal — «TƏQVİM PLANI — MÖVZULAR» paneli sidebar kimi (sahib 2026-12-10)
+   ───────────────────────────────────────────────────────────────────────────
+   «Jurnal dar olmasın deyə soldakı hissəni sidebar kimi açılıb-bağlanan et;
+   genişlənəndə indiki boyda olsun.» Açıq vəziyyət dəyişmir (jd2.css: 320px).
+   Bağlı vəziyyətdə panel nazik zolağa çevrilir, grid bütün eni tutur.
+   Sinif `.is-topics-collapsed` journal_topics_sidebar.js-dən gəlir.
+   Dar ekranda (≤1100px) panel onsuz da grid-in ALTINDADIR (journal_layout.css
+   §6) — orada düymə gizlənir və panel həmişə açıq göstərilir.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.jd2-topics-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.jd2-topics-head__text { min-width: 0; }
+
+.jd2-topics-toggle {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: -6px -8px -6px 0;
+    border: 1px solid var(--j-line, #dce6f7);
+    border-radius: 8px;
+    background: #fff;
+    color: #1d4ed8;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+.jd2-topics-toggle:hover { background: #eaf1fe; border-color: #b9cbe8; }
+.jd2-topics-toggle:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+@media (min-width: 1101px) {
+    .jd2-split.is-topics-collapsed { grid-template-columns: 40px minmax(0, 1fr); }
+    .jd2-split.is-topics-collapsed > .jd2-topics { min-width: 0; }
+    .jd2-split.is-topics-collapsed .jd2-topic-scroll { display: none; }
+    .jd2-split.is-topics-collapsed .jd2-topics-head {
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 0;
+        background: transparent;
+    }
+    .jd2-split.is-topics-collapsed .jd2-topics-toggle { margin: 0; }
+    .jd2-split.is-topics-collapsed .jd2-topics-toggle .fa-angles-left { transform: rotate(180deg); }
+    /* Zolaqda başlıq şaquli oxunur — panelin nə olduğu bağlı halda da bəllidir. */
+    .jd2-split.is-topics-collapsed .jd2-topics-head__text {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 1100px) {
+    .jd2-topics-toggle { display: none; }
+}

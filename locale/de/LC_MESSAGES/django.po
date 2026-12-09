@@ -133167,3 +133167,11 @@ msgstr ""
 "(%(code)s). Meinten Sie dieses Fach? Wenn ja, ändern Sie das Fach der Prüfung"
 " — sonst gelangt das Ergebnis nicht ins Journal."
 
+
+msgctxt "registrar.journal_topics"
+msgid "Mövzu panelini gizlət"
+msgstr "Themenleiste ausblenden"
+
+msgctxt "registrar.journal_topics"
+msgid "Mövzu panelini göstər"
+msgstr "Themenleiste einblenden"

@@ -130578,3 +130578,11 @@ msgstr ""
 "«%(name)s» (%(code)s). Bu dersi mi kastettiniz? Öyleyse sınavın dersini "
 "değiştirin — aksi halde sonuç deftere işlenmeyecek."
 
+
+msgctxt "registrar.journal_topics"
+msgid "Mövzu panelini gizlət"
+msgstr "Konu panelini gizle"
+
+msgctxt "registrar.journal_topics"
+msgid "Mövzu panelini göstər"
+msgstr "Konu panelini göster"

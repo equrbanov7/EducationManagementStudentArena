@@ -131484,3 +131484,11 @@ msgstr ""
 "(%(code)s). Did you mean this subject? If so, change the exam's subject — "
 "otherwise the result will not reach the journal."
 
+
+msgctxt "registrar.journal_topics"
+msgid "Mövzu panelini gizlət"
+msgstr "Hide topics panel"
+
+msgctxt "registrar.journal_topics"
+msgid "Mövzu panelini göstər"
+msgstr "Show topics panel"
