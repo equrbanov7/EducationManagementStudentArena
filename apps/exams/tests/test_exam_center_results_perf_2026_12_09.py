@@ -24,8 +24,10 @@ from apps.exams.services import final_results_warm
 from apps.exams.tests._final_results_scale import build_scale
 from apps.exams.tests.test_exam_center_policy import _assign_user_to_org
 from apps.exams.views.exam_center import final_results as results_view
+from apps.organizations.models import AcademicPeriod
 from apps.registrar import final_results, final_results_cache, final_results_query, final_results_store
 from apps.registrar.tests.test_analytics import User, _AnalyticsBase
+from core.constants import AcademicPeriodType
 from core.rls import bypass_rls
 
 _LOCMEM = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "finres-perf"}}
@@ -246,3 +248,64 @@ class FinalResultsCacheTests(_AnalyticsBase):
         self.assertEqual(response.status_code, 200)
         build.assert_not_called()
         schedule.assert_called()
+
+
+@override_settings(CACHES=_LOCMEM)
+class YearUomgPendingTests(_AnalyticsBase):
+    """Review 2026-12-09: illik ÜMG-də semestri hələ qurulmayıbsa reytinq bir semestrdən «illik» kimi göstərilmir —
+    ``top_pending``, qurulma növbəyə verilir, natamam nəticə keşə yazılmır; hər iki semestr hazır olanda tam reytinq."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        with bypass_rls():
+            cls.center = User.objects.create_user("efry_center", "efry_center@qku.edu.az", "pw")
+            _assign_user_to_org(cls.center, cls.org, ProfileRole.MEMBER, "exam_center_head")
+            cls.spring = AcademicPeriod.objects.create(
+                organization=cls.org,
+                name="2024/2025 Yaz",
+                period_type=AcademicPeriodType.SEMESTER,
+                academic_year=cls.period.academic_year,
+                start_date="2025-02-01",
+                end_date="2025-06-30",
+            )
+
+    def setUp(self):
+        cache.clear()
+        final_results_cache.memo_clear()
+        self.client.force_login(self.center)
+
+    def _stats(self, uomg="year"):
+        response = self.client.get(reverse(URL), {"parts": "stats", "uomg": uomg, "period": str(self.period.pk)})
+        self.assertEqual(response.status_code, 200)
+        return response.json()
+
+    def test_missing_semester_gives_pending_ranking_not_a_one_semester_annual_one(self):
+        self._stats(uomg="semester")  # seçilmiş semestr qurulur (kiçik — sorğuda)
+        with (
+            mock.patch.object(final_results_store, "_small", return_value=False),
+            mock.patch.object(results_view, "schedule_rebuild") as schedule,
+            mock.patch.object(final_results, "remember", wraps=final_results.remember) as remember,
+        ):
+            payload = self._stats()
+            semester = self._stats(uomg="semester")
+        self.assertTrue(payload["top_pending"])
+        self.assertEqual(payload["top"], [])
+        self.assertEqual(payload["summary"]["count"], 3)  # xülasə seçilmiş semestrdən — gözləmir
+        schedule.assert_any_call(self.org, self.spring)
+        stats_calls = [call for call in remember.call_args_list if call.args[0] == "stats"]
+        self.assertEqual(len(stats_calls), 1, "only the complete (semester) result is cached")
+        self.assertEqual(len(stats_calls[0].args[1]), 1)
+        self.assertNotIn("top_pending", semester)  # semestr əhatəsi təsirlənmir
+        self.assertTrue(semester["top"])
+
+    def test_full_ranking_once_every_semester_is_built(self):
+        with bypass_rls():
+            spring = final_results.dataset(self.org, self.spring)
+        payload = self._stats()
+        self.assertNotIn("top_pending", payload)
+        with bypass_rls():
+            fall = final_results.dataset(self.org, self.period)
+        expected = final_results_query.top_uomg([fall, spring], final_results_query.Filters())
+        self.assertEqual(payload["top"], expected)
+        self.assertTrue(payload["top"])

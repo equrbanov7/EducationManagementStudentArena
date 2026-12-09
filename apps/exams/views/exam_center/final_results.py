@@ -79,11 +79,12 @@ def _load(request, organization, *, missing="schedule"):
 
 
 def _uomg_datasets(request, organization, period, items, data):
-    """ÜMG əhatəsi: ``semester`` (defolt) və ya ``year`` — seçilmiş tədris ilinin bütün semestrləri (hələ qurulmamış
-    semestr arxa plana verilir və bu cavabda sayılmır — beat onları isti saxlayır)."""
+    """ÜMG əhatəsi: ``semester`` (defolt) və ya ``year`` — seçilmiş tədris ilinin bütün semestrləri. Qaytarır
+    ``(dəstlər, tam)``: hələ qurulmamış semestr arxa plana verilir və ``tam=False`` — illik reytinq bir semestrdən
+    hesablanıb «illik» kimi göstərilməsin (review 2026-12-09)."""
     if request.GET.get("uomg") != "year":
-        return [data]
-    sets = [data]
+        return [data], True
+    sets, complete = [data], True
     for other in items:
         if other.academic_year == period.academic_year and other.pk != period.pk:
             extra = final_results.dataset(
@@ -94,9 +95,11 @@ def _uomg_datasets(request, organization, period, items, data):
                 missing="schedule",
                 on_rebuild=schedule_rebuild,
             )
-            if extra is not None:
+            if extra is None:
+                complete = False
+            else:
                 sets.append(extra)
-    return sets
+    return sets, complete
 
 
 def _int(raw, default=0, *, low=0, high=10**6):
@@ -132,15 +135,20 @@ def _ordered_rows(data, flt) -> list:
 
 
 def _stats(request, organization, period, items, data, flt, rows=None) -> dict:
-    """Xülasə + ÜMG reytinqi — ``(dəstlərin möhürləri, filtrlər, əhatə)`` ilə qısa keşlənir."""
-    datasets = _uomg_datasets(request, organization, period, items, data)
+    """Xülasə + ÜMG reytinqi — ``(dəstlərin möhürləri, filtrlər, əhatə)`` ilə qısa keşlənir. İllik ÜMG-nin semestri
+    hələ qurulmayıbsa: xülasə gedir, reytinq YOX (``top_pending`` — brauzer «hazırlanır» göstərib yenidən soruşur);
+    natamam nəticə keşə yazılmır."""
+    datasets, complete = _uomg_datasets(request, organization, period, items, data)
+
+    def summary():
+        picked = rows if rows is not None else final_results_query.filter_rows(data, flt)
+        return final_results_query.summary(picked)
+
+    if not complete:
+        return {"summary": summary(), "top": [], "top_pending": True}
 
     def compute():
-        picked = rows if rows is not None else final_results_query.filter_rows(data, flt)
-        return {
-            "summary": final_results_query.summary(picked),
-            "top": final_results_query.top_uomg(datasets, flt),
-        }
+        return {"summary": summary(), "top": final_results_query.top_uomg(datasets, flt)}
 
     stamps = tuple(final_results.stamp_of(item) for item in datasets)
     return final_results.remember("stats", stamps, _filter_parts(flt) + (len(datasets),), compute)

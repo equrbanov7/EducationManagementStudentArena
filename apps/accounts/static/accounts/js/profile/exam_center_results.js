@@ -66,6 +66,7 @@
         var hasStats = false;
         /* Semestr hələ qurulmayıb (`pending`): server onu arxa planda qurur — 2 san sonra yenidən (≤ 3 dəq). */
         var pendingPoll = L.poller(2000, 90);
+        var statsPoll = L.poller(2000, 90); /* illik ÜMG: o biri semestr hələ qurulur (`top_pending`) */
         var tableChan = L.channel();
         var statsChan = L.channel();
         var moreChan = L.channel();
@@ -205,18 +206,7 @@
         }
 
         function renderSortHeads() {
-            root.querySelectorAll("th[data-efr-sort]").forEach(function (th) {
-                var active = th.getAttribute("data-efr-sort") === state.sort;
-                if (active) {
-                    th.setAttribute("aria-sort", state.dir === "desc" ? "descending" : "ascending");
-                } else {
-                    th.removeAttribute("aria-sort");
-                }
-                var arrow = th.querySelector(".ems-sort__arrow");
-                if (arrow) {
-                    arrow.textContent = active ? (state.dir === "desc" ? "↓" : "↑") : "↕";
-                }
-            });
+            R.sortHeads(root, state);
         }
 
         function renderTable(data) {
@@ -383,6 +373,13 @@
                     }
                     hasStats = true;
                     renderSummary(data.summary);
+                    if (data.top_pending) {
+                        L.skeletonTop(topList, 5);
+                        L.state(statsState, { kind: "loading", text: T.loading, hint: T.loading_hint });
+                        statsPoll.wait(loadStats);
+                        return;
+                    }
+                    statsPoll.reset();
                     renderTop(data.top);
                 },
                 function (error) {
@@ -415,6 +412,7 @@
             opts = opts || {};
             debouncedAll.cancel();
             pendingPoll.cancel();
+            statsPoll.cancel();
             if (opts.refresh) {
                 statsChan.abort();
                 return loadTable({ full: true, refresh: true }).then(loadStats);
