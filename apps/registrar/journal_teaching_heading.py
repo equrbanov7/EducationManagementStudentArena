@@ -97,7 +97,8 @@ def summarize(offering, *, personal_actor=None, scope=None, joint_plan=True):
         apply_joint_plan(offering, result, joint, visible)
     result["joint_teachers"] = strip_teachers(offering, joint)
     _split_parts(offering, result["kinds"], visible)
-    if personal_actor is None:
+    if personal_actor is None and joint_plan:
+        # Yalnız başlıq üçün — «+ Yeni dərs» həddi (``joint_plan=False``) növ planını oxumur, əlavə sorğu lazım deyil.
         _attach_official_plan(offering, result["kinds"])
     if personal_actor is not None:
         result["history"] = _summary(offering, permitted, total=None)
