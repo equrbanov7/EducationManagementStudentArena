@@ -107773,6 +107773,11 @@ msgstr "Studienform: %(form)s."
 
 #, python-format
 msgctxt "registrar.arayis"
+msgid "Təhsil dili: %(language)s."
+msgstr "Unterrichtssprache: %(language)s."
+
+#, python-format
+msgctxt "registrar.arayis"
 msgid "Qəbul ili: %(year)s."
 msgstr "Aufnahmejahr: %(year)s."
 
@@ -107847,6 +107852,10 @@ msgstr "Studienjahr"
 msgctxt "verification.fact"
 msgid "Təhsil forması"
 msgstr "Studienform"
+
+msgctxt "verification.fact"
+msgid "Təhsil dili"
+msgstr "Unterrichtssprache"
 
 msgctxt "verification.fact"
 msgid "Tələbənin statusu"
