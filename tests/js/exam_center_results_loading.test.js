@@ -324,6 +324,34 @@ test("semester not built yet (pending): skeletons stay, loading text shown, both
     assert.equal(timers.filter((timer) => timer.ms === 2000).length, 1, "no further retry once the data is there");
 });
 
+test("year ÜMG with a semester still building (top_pending): summary shown, ranking stays «hazırlanır», only stats re-asked", async () => {
+    const { window, doc, calls } = makePage();
+    const timers = [];
+    window.setTimeout = (fn, ms) => {
+        timers.push({ fn, ms });
+        return timers.length;
+    };
+    byPart(calls, "table")[0].resolve(tablePayload([row(1)]));
+    byPart(calls, "stats")[0].resolve({ ...statsPayload(), top: [], top_pending: true });
+    await tick();
+    assert.equal(doc.querySelectorAll("[data-efr-kpis] .efr-skel-kpi").length, 0, "summary rendered");
+    assert.equal(doc.querySelectorAll("[data-efr-top] .efr-skel-top").length, 5, "ranking keeps the skeleton");
+    assert.equal(doc.querySelector("[data-efr-top]").textContent.includes("ÜMG yoxdur"), false, "no misleading empty ranking");
+    const statsBox = doc.querySelector("[data-efr-stats-state]");
+    assert.equal(statsBox.hidden, false);
+    assert.equal(statsBox.getAttribute("data-kind"), "loading");
+    const polls = timers.filter((timer) => timer.ms === 2000);
+    assert.equal(polls.length, 1, "one stats retry scheduled");
+    polls[0].fn();
+    assert.equal(byPart(calls, "stats").length, 2, "stats asked again");
+    assert.equal(byPart(calls, "table").length, 1, "table is not reloaded");
+    byPart(calls, "stats")[1].resolve(statsPayload());
+    await tick();
+    assert.equal(doc.querySelectorAll("[data-efr-top] .efr-skel-top").length, 0);
+    assert.equal(statsBox.hidden, true);
+    assert.equal(timers.filter((timer) => timer.ms === 2000).length, 1, "no further retry once the full ranking is there");
+});
+
 test("row that is not on the official sheet (suspended / completed) has no per-row sheet link", async () => {
     const { doc, calls } = makePage();
     byPart(calls, "table")[0].resolve(tablePayload([row(1), row(2, { student_id: "" })]));

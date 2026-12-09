@@ -1,6 +1,6 @@
 /* =========================================================================
    «Yekun imtahan nəticələri» — göstərmə (2026-12-09-da exam_center_results.js-dən ayrılıb, modul ölçüsü):
-   KPI kartları + hərf bölgüsü, ÜMG reytinqi, cədvəl sətri, qrupun bal vərəqi linkləri (xanalar — exam_center_results_cells.js).
+   KPI kartları + hərf bölgüsü, ÜMG reytinqi, cədvəl sətri, sıralama başlıqları, qrupun bal vərəqi linkləri (xanalar — exam_center_results_cells.js).
    Əsas skriptdən ƏVVƏL yüklənir: `window.EMSFinalResultsRender`. Yalnız DOM qurur — hadisə bağlamır.
    ========================================================================= */
 (function (window, document) {
@@ -145,9 +145,26 @@
         });
     }
 
+    /* Sıralanan sütun başlıqları: `aria-sort` + ox (`state.sort` / `state.dir`). */
+    function sortHeads(root, state) {
+        root.querySelectorAll("th[data-efr-sort]").forEach(function (th) {
+            var active = th.getAttribute("data-efr-sort") === state.sort;
+            if (active) {
+                th.setAttribute("aria-sort", state.dir === "desc" ? "descending" : "ascending");
+            } else {
+                th.removeAttribute("aria-sort");
+            }
+            var arrow = th.querySelector(".ems-sort__arrow");
+            if (arrow) {
+                arrow.textContent = active ? (state.dir === "desc" ? "↓" : "↑") : "↕";
+            }
+        });
+    }
+
     window.EMSFinalResultsRender = {
         groupSheets: groupSheets,
         row: row,
+        sortHeads: sortHeads,
         summary: summary,
         top: top
     };
