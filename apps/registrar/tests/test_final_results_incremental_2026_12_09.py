@@ -14,6 +14,7 @@ import time
 from unittest import mock
 
 from django.core.cache import cache
+from django.db import connection
 from django.test import SimpleTestCase, TestCase, override_settings
 
 from apps.registrar import final_results, final_results_cache
@@ -36,6 +37,8 @@ class _PatchAsserts:
     def _warm(self):
         cache.clear()
         final_results_cache.memo_clear()
+        # setUpTestData yazıları (on_commit işləmədən geri qaytarılır) bağlantı buferində qalır — testlər arası sızmasın.
+        connection._finres_touch = None
         with bypass_rls():
             return final_results.dataset(self.org, self.period)
 
