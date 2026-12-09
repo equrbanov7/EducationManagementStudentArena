@@ -119,14 +119,23 @@
         return appeal ? appeal.changes(host) : [];
     }
 
+    /* «Təkrar imtahan (25%)» + apellyasiyası (2026-12-09, `exam_score_entry_retake.js`): [{name, old, value, appeal, label}]. */
+    function retakeChanges(host) {
+        var retake = window.EMSExamScoreEntryRetake;
+        return retake ? retake.changes(host) : [];
+    }
+
     /* Hansı təqdimat lazımdır: "period" (bitmiş dövr), "appeal", "correction" və ya "" (heç biri). */
     function justificationNeed(host, summary) {
-        var appeals = appealChanges(host).length;
-        if (submissionRequired(host) && (summary.writes || appeals)) {
+        var retakes = retakeChanges(host);
+        var retakeAppeals = retakes.filter(function (item) { return item.appeal; }).length;
+        var retakeChangesCount = retakes.filter(function (item) { return !item.appeal && item.old !== ""; }).length;
+        var appeals = appealChanges(host).length + retakeAppeals;
+        if (submissionRequired(host) && (summary.writes || appeals || retakes.length)) {
             return "period";
         }
         var mode = changeMode(host);
-        if (mode && summary.changes) {
+        if (mode && (summary.changes || retakeChangesCount)) {
             return mode;
         }
         return appeals ? "appeal" : "";
@@ -382,8 +391,16 @@
             badAppeal.focus();
             return;
         }
+        var retakeApi = window.EMSExamScoreEntryRetake;
+        var badRetake = retakeApi ? retakeApi.invalid(host) : null;
+        if (badRetake) {
+            saveLine(host, retakeApi.message("msg-invalid", host));
+            badRetake.focus();
+            return;
+        }
         var appeals = appealChanges(host);
-        if (!summary.writes && !appeals.length) {
+        var retakes = retakeChanges(host);
+        if (!summary.writes && !appeals.length && !retakes.length) {
             saveLine(host, t("nothing"));
             return;
         }
@@ -401,6 +418,15 @@
                     var li = document.createElement("li");
                     li.className = "ese-summary__appeal";
                     li.textContent = item.name + ": " + (item.old || "—") + " → " + item.value;
+                    list.appendChild(li);
+                });
+            }
+            if (retakes.length) {
+                summaryItem(list, retakes.length, retakeApi.message("msg-summary", host), true);
+                retakes.forEach(function (item) {
+                    var li = document.createElement("li");
+                    li.className = "ese-summary__appeal";
+                    li.textContent = item.label + " — " + item.name + ": " + (item.old || "—") + " → " + item.value;
                     list.appendChild(li);
                 });
             }

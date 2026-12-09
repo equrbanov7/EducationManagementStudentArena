@@ -57,4 +57,5 @@ Kontekst: `row` (siyahı sətri). 2026-12-08: güzəşt sətri «Güzəşt +2 ·
     {% endfor %}
   </ul>
   {% endif %}
+  {% if row.rt %}{% include "accounts/partials/exam_score_entry/_retake_history.html" %}{% endif %}
 </div>

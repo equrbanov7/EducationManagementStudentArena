@@ -1,0 +1,59 @@
+{% load i18n %}{% comment %}«Şans» dialoqunun gövdəsi — boş qəlib; `exam_score_entry_chance.js` JSON-dan doldurur.{% endcomment %}
+<div class="ese-chance" data-ese-chance-body data-url="{{ s.chance_url }}"
+     data-msg-load="{% trans 'Məlumat yüklənmədi — bağlantını yoxlayıb yenidən cəhd edin.' context 'registrar.exam_score_retake' %}"
+     data-msg-exam="{% trans 'İmtahanı seçin.' context 'registrar.exam_score_retake' %}"
+     data-msg-reason="{% trans 'Şansın səbəbini seçin.' context 'registrar.exam_score_retake' %}"
+     data-msg-document="{% trans 'Əsas sənədi (əmr / sərəncam / ərizə) yükləyin — sənədsiz şans verilmir.' context 'registrar.exam_score_retake' %}"
+     data-msg-note="{% trans 'Bu səbəb üçün qeyd məcburidir (ən azı __N__ simvol).' context 'registrar.exam_score_retake' %}"
+     data-msg-reference="{% trans 'Əmr / sərəncam nömrəsi və tarixi məcburidir.' context 'registrar.exam_score_retake' %}"
+     data-msg-no-exam="{% trans 'Bu fənn üzrə bu komponentin imtahanı tapılmadı — əvvəlcə İmtahan Mərkəzində imtahan yaradın.' context 'registrar.exam_score_retake' %}"
+     data-msg-free-text="{% trans '«Digər» seçildikdə səbəbi yazmaq məcburidir (ən azı __N__ simvol).' context 'registrar.exam_score_retake' %}"
+     data-label-note="{% trans 'Qeyd' context 'registrar.exam_score_retake' %}"
+     data-label-free-text="{% trans 'Səbəbi yazın' context 'registrar.exam_score_retake' %}"
+     data-msg-empty="{% trans 'Hələ şans verilməyib.' context 'registrar.exam_score_retake' %}"
+     data-label-by="{% trans 'verən' context 'registrar.exam_score_retake' %}"
+     data-label-document="{% trans 'sənəd' context 'registrar.exam_score_retake' %}"
+     data-label-retake-on="{% trans '«Təkrar imtahan (25%)» xanası açıqdır.' context 'registrar.exam_score_retake' %}">
+  <p class="ese-chance__student"><b data-ese-chance-student>—</b> <span class="ese-chance__username" data-ese-chance-username></span></p>
+  <p class="ese-chance__status" data-ese-chance-status></p>
+  <p class="ems-msg ems-msg--success ese-chance__msg" data-ese-chance-msg role="status" hidden></p>
+
+  <h3 class="ese-hist__title">{% trans "Verilmiş şanslar" context "registrar.exam_score_retake" %}</h3>
+  <ul class="ese-history__list ese-chance__grants" data-ese-chance-grants></ul>
+  <p class="ese-hist__empty" data-ese-chance-empty hidden></p>
+  <p class="ese-chance__hint">{% trans "Verilmiş şans rəsmi qeyddir və geri alınmır (25% müraciətinin cəhdi yalnız müraciətin rəsmi bağlanması ilə geri alınır). Şans heç bir balı silmir və dəyişmir." context "registrar.exam_score_retake" %}</p>
+
+  {% if s.can_grant_chance %}
+  <form class="ese-chance__form" data-ese-chance-form enctype="multipart/form-data" novalidate>
+    <label class="ems-field">
+      <span class="ems-field__label">{% trans "Səbəb" context "registrar.exam_score_retake" %} *</span>
+      <div class="bootstrap-single-select bootstrap-single-select--ems">
+        <select class="ems-select bootstrap-single-select__native" name="reason" data-bootstrap-select data-ese-chance-reason
+                aria-label="{% trans 'Səbəb' context 'registrar.exam_score_retake' %}"></select>
+      </div>
+    </label>
+    <p class="ems-msg ems-msg--warning ese-chance__why" data-ese-chance-why hidden></p>
+    <label class="ems-field">
+      <span class="ems-field__label">{% if s.is_midterm %}{% trans "Midterm imtahanı" context "registrar.exam_score_retake" %}{% else %}{% trans "Yekun (final) imtahan" context "registrar.exam_score_retake" %}{% endif %} *</span>
+      <div class="bootstrap-single-select bootstrap-single-select--ems">
+        <select class="ems-select bootstrap-single-select__native" name="exam_id" data-bootstrap-select data-ese-chance-exam
+                aria-label="{% trans 'İmtahan' context 'registrar.exam_score_retake' %}"></select>
+      </div>
+    </label>
+    <div class="ese-chance__ref" data-ese-chance-ref hidden>
+      <label class="ems-field"><span class="ems-field__label">{% trans "Əmr / sərəncam №" context "registrar.exam_score_retake" %} *</span>
+        <input type="text" class="ems-input" name="reference_number" maxlength="80" data-ese-chance-ref-number></label>
+      <label class="ems-field"><span class="ems-field__label">{% trans "Əmrin tarixi" context "registrar.exam_score_retake" %} *</span>
+        <input type="date" class="ems-input" name="reference_date" data-ese-chance-ref-date></label>
+    </div>
+    <label class="ems-field" data-ese-chance-note-wrap hidden><span class="ems-field__label"><span data-ese-chance-note-label>{% trans "Qeyd" context "registrar.exam_score_retake" %}</span> *</span>
+      <textarea class="ems-input" name="note" rows="2" maxlength="2000" data-ese-chance-note></textarea></label>
+    <label class="ems-field"><span class="ems-field__label">{% trans "Əsas sənəd (PDF / Word / şəkil, 10 MB)" context "registrar.exam_score_retake" %} *</span>
+      <input type="file" class="ems-input" name="document" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" data-ese-chance-document></label>
+    <p class="ems-msg ems-msg--danger" data-ese-chance-error role="alert" hidden></p>
+    <div class="ese-chance__actions">
+      <button type="submit" class="ems-btn ems-btn--primary" data-ese-chance-submit><i class="fas fa-check" aria-hidden="true"></i> {% trans "Şansı ver" context "registrar.exam_score_retake" %}</button>
+    </div>
+  </form>
+  {% endif %}
+</div>

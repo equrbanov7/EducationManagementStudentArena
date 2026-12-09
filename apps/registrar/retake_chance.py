@@ -25,10 +25,12 @@ from django.db import transaction
 from django.utils.translation import pgettext
 
 from core import superadmin_waiver
+from core.upload_security import validate_uploaded_file
 
 from . import retake_decisions, retake_files
 from .models import ExamChanceGrant, ExamChanceReason, Subject
-from .retake_services import actor_label, clean_upload
+from .models.retake import CHANCE_DOCUMENT_EXTENSIONS, RETAKE_FILE_MAX_MB
+from .retake_services import actor_label
 
 _CTX = "registrar.retake"
 
@@ -66,12 +68,12 @@ def _clean_date(raw):
 
 
 def _clean_document(document):
-    """Əsas sənəd məcburidir; uzantı / ölçü / imza-MIME yoxlaması 25% qəbzi ilə eynidir (``clean_upload``)."""
+    """Əsas sənəd məcburidir; PDF / Word / şəkil, 10 MB, imza-MIME yoxlaması (``core.upload_security``)."""
     if not document or not getattr(document, "name", ""):
         raise ValidationError(
             pgettext(_CTX, "Əsas sənədi (əmr / sərəncam / ərizə) yükləyin — sənədsiz cəhd hüququ verilmir.")
         )
-    clean_upload(document)
+    validate_uploaded_file(document, allowed_extensions=CHANCE_DOCUMENT_EXTENSIONS, max_size_mb=RETAKE_FILE_MAX_MB)
     if hasattr(document, "seek"):
         document.seek(0)
     return document

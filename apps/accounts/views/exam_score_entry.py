@@ -49,7 +49,7 @@ from apps.registrar.models import CourseOffering, ExamScoreSheetSource
 from apps.registrar.public import exam_score_concession
 from apps.registrar.public import exam_score_entry as service
 from apps.registrar.public import exam_score_sheets as sheets_service
-from apps.registrar.public import exempt_final_write
+from apps.registrar.public import exam_score_stale, exempt_final_write
 from core import superadmin_waiver
 
 from ._helpers import (
@@ -178,6 +178,7 @@ def _collect_rows(request):
                 "score": raw,
                 "question_scores": _question_fields(request, enrollment_id, question_count),
                 "kind": batch_kind,
+                "orig": exam_score_stale.orig_from_post(request.POST, key),  # köhnə səhifə qoruyucusu
                 "reason": (request.POST.get(f"reason__{enrollment_id}") or "").strip() or batch_reason,
                 "note": (request.POST.get(f"note__{enrollment_id}") or "").strip() or batch_note,
                 "evidence": request.FILES.get(f"evidence__{enrollment_id}"),
@@ -241,6 +242,11 @@ def _handle_save(request, organization, next_url):
             request=request,
             sheet=sheet,
             correction_mode=correction_mode,
+        )
+        from .exam_score_retake import save_retake_cells  # 2026-12-09: «Təkrar imtahan (25%)» + apellyasiyası
+
+        result = save_retake_cells(
+            request, offering, result, sheet=sheet, correction_mode=correction_mode, assessment=metadata["assessment"]
         )
         sheet = sheets_service.finalize_sheet(sheet, result, by_user=request.user, request=request)
 

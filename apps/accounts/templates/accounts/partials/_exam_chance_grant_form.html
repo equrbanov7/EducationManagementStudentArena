@@ -104,8 +104,8 @@ Server HƏR qaydanı yenidən yoxlayır (`registrar.retake_chance.validate`). Ko
       </div>
       <div class="ems-field">
         <label class="ems-field__label" for="exchDocument">{% trans "Sənəd" context "accounts.exam_chance" %}{% if not superadmin_doc_waiver %} <span class="ems-field__req">*</span>{% endif %}</label>
-        <input type="file" id="exchDocument" name="document" class="ems-input exch-file"{% if not superadmin_doc_waiver %} required{% endif %} accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-describedby="exchDocumentHint">
-        <span class="ems-field__hint" id="exchDocumentHint">{% trans "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, JPG və ya PNG, ən çox 10 MB. Sənədsiz cəhd hüququ verilmir." context "accounts.exam_chance" %}</span>
+        <input type="file" id="exchDocument" name="document" class="ems-input exch-file"{% if not superadmin_doc_waiver %} required{% endif %} accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,application/pdf,image/jpeg,image/png" aria-describedby="exchDocumentHint">
+        <span class="ems-field__hint" id="exchDocumentHint">{% trans "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB. Sənədsiz cəhd hüququ verilmir." context "accounts.exam_chance" %}</span>
         {% include "partials/ems_ui/_superadmin_waiver_hint.html" %}
       </div>
       <div class="ems-field">

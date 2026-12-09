@@ -1,0 +1,92 @@
+/*
+ * exam_score_entry_retake.css — «Təkrar imtahan (25%)» + «Təkrar imtahan apellyasiyası» sütunları və tələbə «İmtahan
+ * şansı» dialoqu (sahib 2026-12-09). Sticky ad sütunu / hover rəngi başqa faylındır — burada yalnız öz siniflər.
+ */
+.ese-th--retake {
+    white-space: normal;
+    min-width: 92px;
+    background: var(--ems-warning-bg);
+}
+
+.ese-td--retake {
+    min-width: 92px;
+}
+
+.ese-rt-sel .bootstrap-single-select__toggle:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    pointer-events: auto;
+}
+
+.ese-rt-sel .bootstrap-single-select__toggle.is-dirty {
+    border-color: var(--ems-warning-bd);
+    background: var(--ems-warning-bg);
+}
+
+.ese-rt-sel .bootstrap-single-select__toggle.is-invalid {
+    border-color: var(--ems-danger);
+    background: var(--ems-danger-bg);
+}
+
+.ese-row.has-retake-chance .ese-th--retake,
+.ese-row.has-retake-chance .ese-td--retake {
+    background: var(--ems-warning-bg);
+}
+
+[data-ese-chance-open] {
+    cursor: pointer;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+}
+
+[data-ese-chance-open]:hover,
+[data-ese-chance-open]:focus-visible {
+    color: var(--ems-primary);
+    outline: none;
+}
+
+.ese-chance__student {
+    margin: 0 0 4px;
+}
+
+.ese-chance__username,
+.ese-chance__status,
+.ese-chance__hint {
+    color: var(--ems-text-muted);
+    font-size: 0.85rem;
+}
+
+.ese-chance__grants {
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.ese-chance__form {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ems-border);
+}
+
+.ese-chance__kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ese-chance__ref {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.ese-chance__ref[hidden],
+.ese-chance__form [hidden] {
+    display: none;
+}
+
+.ese-chance__actions {
+    display: flex;
+    justify-content: flex-end;
+}

@@ -1,0 +1,18 @@
+{% load i18n %}{% comment %}Bal tarixçəsi çekmecəsində 25 % hissəsi (sahib 2026-12-09) — `row.rt.events` (müraciətin `RESULT_RECORDED`
+hadisələri: «Təkrar imtahan (25%)» / «Təkrar imtahan apellyasiyası», kim, nə vaxt, sənəd). Append-only — heç nə silinmir.{% endcomment %}
+{% if row.rt.events %}
+<h3 class="ese-hist__title">{% trans "Təkrar imtahan (25%)" context "registrar.exam_score_retake" %} ({{ row.rt.events|length }})</h3>
+<ul class="ese-history__list">
+  {% for event in row.rt.events %}
+  <li class="ese-history__item{% if event.appeal %} is-correction{% endif %}">
+    <span class="ese-history__date">{{ event.date }}</span>
+    <span class="ese-history__delta">{{ event.old }} → <b>{{ event.new }}</b></span>
+    <span class="ems-badge {% if event.appeal %}ems-badge--info{% else %}ems-badge--warning{% endif %}">{{ event.label }}</span>
+    {% if event.online %}<span class="ems-badge ems-badge--muted">{% trans "onlayn" context "registrar.exam_score_retake" %}</span>{% endif %}
+    {% if event.note %}<span class="ese-history__note">{{ event.note }}</span>{% endif %}
+    <span class="ese-history__by">{{ event.by }}</span>
+    {% if event.document_url %}<a class="ese-history__doc" href="{{ event.document_url }}" target="_blank" rel="noopener">{% trans "sənəd" context "registrar.exam_score_retake" %}</a>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
