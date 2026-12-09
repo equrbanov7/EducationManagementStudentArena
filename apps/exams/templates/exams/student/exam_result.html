@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static get_item i18n exam_filters ems_ui %}
+{% load static get_item i18n exam_filters ems_ui %}{% load course_resources %}
 {% comment %}
 Tələbənin imtahan nəticəsi — test / yazılı / praktiki (Paket A redizaynı 2026-10-18, ems_ui qatı).
 Mobil-öncəlikli: başlıq → bal halqası + status → KPI (düzgün/səhv/…) → jurnal bal bölgüsü
@@ -10,7 +10,7 @@ təhlili → digər cəhdlər (desktopda cədvəl, telefonda kart). Bütün aça
 `.result-back-btn`, apellyasiya panelinin sinfi (testlər oxuyur).
 {% endcomment %}
 
-{% block title %}{{ exam.title }} - {% trans "title_result" context "exams.template.student_exam_result" %}{% endblock %}
+{% block title %}{{ exam|exam_title }} - {% trans "title_result" context "exams.template.student_exam_result" %}{% endblock %}
 
 {% block route_progress %}{% if not is_final_exam_result %}{{ block.super }}{% endif %}{% endblock %}
 {# 2026-10-21: zal sessiyasında base.html başlıq yerinə minimal zal çərçivəsini verir (`hall_chrome`). #}
@@ -50,7 +50,7 @@ təhlili → digər cəhdlər (desktopda cədvəl, telefonda kart). Bütün aça
 
     <header class="xr-head">
         <p class="xr-head__eyebrow">{% trans "heading_your_result" context "exams.template.student_exam_result" %}</p>
-        <h1 class="xr-head__title">{{ exam.title }}</h1>
+        <h1 class="xr-head__title">{{ exam|exam_title }}</h1>
         <p class="xr-head__meta">
             <span class="xr-head__chip">
                 <i class="fas {% if exam.exam_type == 'test' %}fa-list-ul{% elif exam.exam_type == 'coding' %}fa-code{% else %}fa-pen-fancy{% endif %}" aria-hidden="true"></i>

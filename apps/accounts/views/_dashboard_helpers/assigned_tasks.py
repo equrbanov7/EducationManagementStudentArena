@@ -9,6 +9,7 @@ from django.utils.translation import pgettext
 
 from apps.assignments.models import Assignment
 from apps.courses.models import CourseMembership
+from apps.courses.public import display_exam_title
 from apps.exams.models import ExamAttempt, StudentExamAttemptGrant
 from apps.exams.public import (
     ATTEMPT_FINISHED_STATUSES,
@@ -256,7 +257,7 @@ def _collect_assigned_tasks(request, filter_type=None, search=None):
 
             append_item(
                 category="exams",
-                title=exam.title,
+                title=display_exam_title(exam),
                 kind=f"İmtahan - {exam.get_exam_type_display()}",
                 icon=_standard_item_type_meta("exams")[1],
                 detail_url=_append_query_params(

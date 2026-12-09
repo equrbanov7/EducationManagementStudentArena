@@ -19,7 +19,7 @@ from decimal import Decimal
 from django.db.models import Count, Exists, OuterRef, Q
 from django.utils import timezone
 
-from apps.courses.public import display_exam_title
+from apps.courses.public import display_title_text
 
 from ._shared import ROW_LIMIT, attempt_outcome, pct, score_pct_expression, student_visible_result_attempts
 
@@ -168,9 +168,16 @@ def student_metrics(user, *, organization) -> dict:
         attempts.filter(status__in=("submitted", "expired"), is_trial=False)
         .annotate(score_pct=score_pct_expression())
         .order_by("-finished_at", "-started_at")
-        .values("exam__title", "exam__exam_type", "finished_at", "started_at", "score_pct", "checked_by_teacher")[
-            :ROW_LIMIT
-        ]
+        .values(
+            "exam_id",
+            "exam__title",
+            "exam__course__certificate_exam_id",  # 2026-12-09: kurs sertifikat imtahanının göstəriş adı
+            "exam__exam_type",
+            "finished_at",
+            "started_at",
+            "score_pct",
+            "checked_by_teacher",
+        )[:ROW_LIMIT]
     )
 
     assignments = Assignment.objects.filter(
@@ -215,7 +222,10 @@ def student_metrics(user, *, organization) -> dict:
         "exams": exams,
         "recent_attempts": [
             {
-                "title": display_exam_title(row["exam__title"]) or "—",
+                "title": display_title_text(
+                    row["exam__title"], is_certificate_exam=row["exam__course__certificate_exam_id"] == row["exam_id"]
+                )
+                or "—",
                 "exam_type": row["exam__exam_type"],
                 "finished_at": (
                     (row["finished_at"] or row["started_at"]).isoformat()

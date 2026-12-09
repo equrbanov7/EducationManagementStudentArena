@@ -181,9 +181,3 @@ def sync_group_students_to_course_memberships(sender, instance: StudentGroup, ac
                 qs.update(group_name="")
 
     transaction.on_commit(do_sync)
-
-
-# 2026-12-09 (sahib): sertifikat sönülüdürsə «… — sertifikat imtahanı» adı sonluqsuz göstərilir (bazada dəyişmir).
-from apps.courses.certificates.exam_titles import connect as _connect_certificate_exam_titles  # noqa: E402
-
-_connect_certificate_exam_titles()

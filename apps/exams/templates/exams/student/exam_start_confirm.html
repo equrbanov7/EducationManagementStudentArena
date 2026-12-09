@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static %}{% load course_resources %}
 {% comment %}EXAMQA R1 (2026-10-01): tokensiz start linki (məs. kənardan göndərilmiş link) cəhdi
 DƏRHAL yaratmır — tələbə burada «İmtahana başla» ilə təsdiq edir (POST + CSRF). Forma eyni URL-ə
 (query: next / trial / language saxlanılır) göndərilir. Bax apps/exams/services/start_intent.py.
@@ -23,7 +23,7 @@ dil gəlməyibsə server də tələbəni bura qaytarır (kod/PIN yolu: `forward_
   <h1 id="exam-start-confirm-title" class="exam-start-confirm__title">
     {% trans "Start the exam?" context "exams.start_confirm" %}
   </h1>
-  <p class="exam-start-confirm__exam">{{ exam.title }}</p>
+  <p class="exam-start-confirm__exam">{{ exam|exam_title }}</p>
   {% if exam.total_duration_minutes %}
   <p class="exam-start-confirm__meta"><i class="far fa-clock" aria-hidden="true"></i> {% blocktrans with minutes=exam.total_duration_minutes context "exams.start_confirm" %}Duration: {{ minutes }} min{% endblocktrans %}</p>
   {% endif %}

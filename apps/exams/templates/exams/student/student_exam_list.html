@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load exam_start static i18n %}
+{% load exam_start static i18n %}{% load course_resources %}
 
 {% block title %}{% trans "page_title" context "exams.template.student_exam_list" %}{% endblock %}
 
@@ -168,7 +168,7 @@
                         {% endif %}
                     </div>
 
-                    <h3 class="ex-card-title">{{ exam.title }}</h3>
+                    <h3 class="ex-card-title">{{ exam|exam_title }}</h3>
                     {% if exam.course %}<div class="ex-card-course">{{ exam.course.title }}</div>{% endif %}
 
                     <div class="ex-meta">
@@ -224,7 +224,7 @@
                                         class="ex-btn join"
                                         data-open-live-pin-modal
                                         data-live-pin="{{ item.live.pin }}"
-                                        data-live-title="{{ exam.title }}"
+                                        data-live-title="{{ exam|exam_title }}"
                                         data-live-teacher="{{ exam.author.username }}"
                                         data-live-join-url="{% url 'liveExam:join_page' pin=item.live.pin %}">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12z"/></svg>
@@ -236,7 +236,7 @@
                                         data-open-exam-start-modal
                                         data-start-url="{% url 'exams:start_exam' exam.slug %}?next={{ request.get_full_path|urlencode }}&si={% exam_start_intent exam %}"
                                         data-exam-slug="{{ exam.slug }}"
-                                        data-exam-title="{{ exam.title }}"
+                                        data-exam-title="{{ exam|exam_title }}"
                                         data-exam-type="{{ exam.get_exam_type_display }}"
                                         data-exam-start="{% if exam.start_datetime %}{{ exam.start_datetime|date:'d.m.Y H:i' }}{% else %}{% trans 'modal_value_always_available' context 'exams.partial.exam_section' %}{% endif %}"
                                         data-exam-end="{% if exam.end_datetime %}{{ exam.end_datetime|date:'d.m.Y H:i' }}{% else %}{% trans 'modal_value_always_available' context 'exams.partial.exam_section' %}{% endif %}"
@@ -256,7 +256,7 @@
                                    data-open-exam-start-modal
                                    data-start-url="{% url 'exams:start_exam' exam.slug %}?next={{ request.get_full_path|urlencode }}&si={% exam_start_intent exam %}"
                                    data-exam-slug="{{ exam.slug }}"
-                                   data-exam-title="{{ exam.title }}"
+                                   data-exam-title="{{ exam|exam_title }}"
                                    data-exam-type="{{ exam.get_exam_type_display }}"
                                    data-exam-start="{% if exam.start_datetime %}{{ exam.start_datetime|date:'d.m.Y H:i' }}{% else %}{% trans 'modal_value_always_available' context 'exams.partial.exam_section' %}{% endif %}"
                                    data-exam-end="{% if exam.end_datetime %}{{ exam.end_datetime|date:'d.m.Y H:i' }}{% else %}{% trans 'modal_value_always_available' context 'exams.partial.exam_section' %}{% endif %}"

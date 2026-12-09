@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% load static i18n exam_filters proctoring %}
-{% block title %}{{ exam.title }} - {% trans "Practical Coding Exam" context "exams.template.coding_exam" %}{% endblock %}
+{% load static i18n exam_filters proctoring %}{% load course_resources %}
+{% block title %}{{ exam|exam_title }} - {% trans "Practical Coding Exam" context "exams.template.coding_exam" %}{% endblock %}
 
 {% block route_progress %}{% if not exam|center_exam %}{{ block.super }}{% endif %}{% endblock %}
 {% block navbar %}{% if not exam|center_exam %}{{ block.super }}{% endif %}{% endblock %}
@@ -40,7 +40,7 @@
     <header class="coding-exam-topbar">
         <div class="coding-exam-topbar__inner">
             <div class="coding-exam-identity">
-                <h1>{{ exam.title }}</h1>
+                <h1>{{ exam|exam_title }}</h1>
                 {% if exam.organization %}<p>{{ exam.organization.name }}</p>{% endif %}
                 {% include "exams/student/partials/_proctor_identity.html" %}
             </div>

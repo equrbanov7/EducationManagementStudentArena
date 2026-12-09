@@ -6,6 +6,7 @@
 
 from django import template
 
+from apps.courses.certificates.exam_titles import display_exam_title
 from apps.courses.certificates.switch import certificates_enabled, course_offers_certificate
 from apps.courses.resource_upload import UPLOAD_BODY_MAX_BYTES, policy_for_template
 
@@ -76,3 +77,9 @@ def offers_certificate(course) -> bool:
 def course_certificates_on() -> bool:
     """``{% course_certificates_on as cert_on %}`` — kurs sertifikatları ümumiyyətlə yanılıdırmı (2026-12-09)."""
     return certificates_enabled()
+
+
+@register.filter
+def exam_title(exam) -> str:
+    """``{{ exam|exam_title }}`` — kursun sertifikat imtahanının adı açar sönülüdürsə sonluqsuz (2026-12-09)."""
+    return display_exam_title(exam)
