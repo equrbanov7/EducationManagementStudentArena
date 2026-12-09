@@ -131674,3 +131674,27 @@ msgstr "Причина: "
 msgctxt "registrar.final_sheet"
 msgid "Təkrar imtahandan sonra qiymət"
 msgstr "Оценка после пересдачи"
+
+msgctxt "surveys.actions"
+msgid "Hələ tədbir yoxdur"
+msgstr "Мероприятий пока нет"
+
+msgctxt "surveys.actions"
+msgid "Aşağıdakı formada tələbələrin qaldırdığı məsələni və görülən işi yazın. Dərc etdiyiniz bəndləri auditoriya «Sorğular» bölməsində görəcək."
+msgstr "В форме ниже опишите вопрос, поднятый студентами, и проделанную работу. Опубликованные пункты аудитория увидит в разделе «Опросы»."
+
+msgctxt "surveys.actions"
+msgid "Məsul bölmə"
+msgstr "Ответственное подразделение"
+
+msgctxt "surveys.actions"
+msgid "istəyə görə"
+msgstr "необязательно"
+
+msgctxt "surveys.actions"
+msgid "məs. Tədris hissəsi"
+msgstr "напр. Учебная часть"
+
+msgctxt "surveys.actions"
+msgid "Tarix"
+msgstr "Дата"

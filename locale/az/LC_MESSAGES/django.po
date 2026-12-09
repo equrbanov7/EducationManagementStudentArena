@@ -130655,3 +130655,27 @@ msgstr "Səbəb: "
 msgctxt "registrar.final_sheet"
 msgid "Təkrar imtahandan sonra qiymət"
 msgstr "Təkrar imtahandan sonra qiymət"
+
+msgctxt "surveys.actions"
+msgid "Hələ tədbir yoxdur"
+msgstr "Hələ tədbir yoxdur"
+
+msgctxt "surveys.actions"
+msgid "Aşağıdakı formada tələbələrin qaldırdığı məsələni və görülən işi yazın. Dərc etdiyiniz bəndləri auditoriya «Sorğular» bölməsində görəcək."
+msgstr "Aşağıdakı formada tələbələrin qaldırdığı məsələni və görülən işi yazın. Dərc etdiyiniz bəndləri auditoriya «Sorğular» bölməsində görəcək."
+
+msgctxt "surveys.actions"
+msgid "Məsul bölmə"
+msgstr "Məsul bölmə"
+
+msgctxt "surveys.actions"
+msgid "istəyə görə"
+msgstr "istəyə görə"
+
+msgctxt "surveys.actions"
+msgid "məs. Tədris hissəsi"
+msgstr "məs. Tədris hissəsi"
+
+msgctxt "surveys.actions"
+msgid "Tarix"
+msgstr "Tarix"

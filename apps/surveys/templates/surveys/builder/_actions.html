@@ -1,28 +1,40 @@
-{% load i18n %}
+{% load i18n static %}
 {% comment %}Sahib 2026-12-08: «Görülən tədbirlər» tab-ı — «Siz dediniz — biz etdik». Yalnız yaradan / RİM / superadmin
 görür (builder_panels._editor_context). Hər bənd ayrıca formadır (JS-siz POST → yönləndirmə); vəziyyət layihənin
 select komponentidir. «Bildiriş göndər» yalnız dərc olunmuş, hələ bildirilməmiş bəndlər üçün BİR dəfə gedir.
 Stil: surveys/css/survey_actions.css (svba-*).{% endcomment %}
 {% with acts=bp.acts survey=bp.survey %}
+{% comment %}2026-12-10 (sahib: «dizaynı düzəlt»): başlıq kartı = başlıq + izah + alət zolağı (solda saylar, sağda
+«Tələbənin görəcəyi səhifə» + «Bildiriş göndər») + altda kiçik qeyd; boş vəziyyət ems-state kartıdır; tarix sahəsi
+layihənin «gg.aa.iiii» seçicisidir ({% ems_date_input %}, forma adı dəyişmir — gizli ISO sahəsi).{% endcomment %}
+<link rel="stylesheet" href="{% static 'css/ems_datetime.css' %}?v=20261114-date">
 <section class="svb-card svba-intro" aria-labelledby="svba-title">
-    <h3 id="svba-title" class="svb-card__title"><i class="fas fa-bullhorn" aria-hidden="true"></i> {% trans "Siz dediniz — biz etdik" context "surveys.actions" %}</h3>
-    <p class="svc-note">{% trans "Sorğuda deyilənlərə cavab olaraq görülən və planlaşdırılan işləri yazın. Dərc olunan bəndləri sorğunun auditoriyası «Sorğular» bölməsində görür. Nəticələr, saylar və adlar göstərilmir." context "surveys.actions" %}</p>
-    <div class="svba-intro__row">
-        <span class="svc-chip svc-chip--muted">{% blocktrans trimmed with n=acts.count context "surveys.actions" %}Tədbirlər: {{ n }}{% endblocktrans %}</span>
-        <span class="svc-chip svc-chip--open">{% blocktrans trimmed with n=acts.published context "surveys.actions" %}Dərc olunub: {{ n }}{% endblocktrans %}</span>
-        <a class="svb-link" href="{{ acts.page_url }}" target="_blank" rel="noopener"><i class="fas fa-eye" aria-hidden="true"></i> {% trans "Tələbənin görəcəyi səhifə" context "surveys.actions" %}</a>
+    <header class="svba-intro__head">
+        <h3 id="svba-title" class="svb-card__title"><i class="fas fa-bullhorn" aria-hidden="true"></i> {% trans "Siz dediniz — biz etdik" context "surveys.actions" %}</h3>
+        <p class="svc-note svba-intro__lead">{% trans "Sorğuda deyilənlərə cavab olaraq görülən və planlaşdırılan işləri yazın. Dərc olunan bəndləri sorğunun auditoriyası «Sorğular» bölməsində görür. Nəticələr, saylar və adlar göstərilmir." context "surveys.actions" %}</p>
+    </header>
+    <div class="svba-toolbar">
+        <div class="svba-toolbar__stats">
+            <span class="svc-chip svc-chip--muted"><i class="fas fa-list-check" aria-hidden="true"></i> {% blocktrans trimmed with n=acts.count context "surveys.actions" %}Tədbirlər: {{ n }}{% endblocktrans %}</span>
+            <span class="svc-chip svc-chip--open"><i class="fas fa-eye" aria-hidden="true"></i> {% blocktrans trimmed with n=acts.published context "surveys.actions" %}Dərc olunub: {{ n }}{% endblocktrans %}</span>
+        </div>
+        <div class="svba-toolbar__actions">
+            <a class="svc-btn svc-btn--ghost" href="{{ acts.page_url }}" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> {% trans "Tələbənin görəcəyi səhifə" context "surveys.actions" %}</a>
+            {% if acts.can_notify %}
+            <form method="post" action="{{ acts.post_url }}" class="svba-notify">
+                {% csrf_token %}<input type="hidden" name="op" value="notify"><input type="hidden" name="next" value="{{ acts.next_url }}">
+                <button type="submit" class="svc-btn svc-btn--primary"{% if not acts.pending_notice %} disabled{% endif %} aria-describedby="svba-notify-hint" data-ems-confirm="{% trans 'Sorğunun bütün auditoriyasına «tədbirlər dərc olundu» bildirişi göndərilsin? Bildiriş yalnız yeni dərc olunmuş tədbirlər üçün bir dəfə gedir.' context 'surveys.actions' %}" data-ems-confirm-danger="false">
+                    <i class="fas fa-bell" aria-hidden="true"></i> {% trans "Bildiriş göndər" context "surveys.actions" %}
+                </button>
+            </form>
+            {% endif %}
+        </div>
     </div>
-    {% if acts.can_notify %}
-    <form method="post" action="{{ acts.post_url }}" class="svba-notify">
-        {% csrf_token %}<input type="hidden" name="op" value="notify"><input type="hidden" name="next" value="{{ acts.next_url }}">
-        <button type="submit" class="svc-btn svc-btn--primary"{% if not acts.pending_notice %} disabled{% endif %} data-ems-confirm="{% trans 'Sorğunun bütün auditoriyasına «tədbirlər dərc olundu» bildirişi göndərilsin? Bildiriş yalnız yeni dərc olunmuş tədbirlər üçün bir dəfə gedir.' context 'surveys.actions' %}" data-ems-confirm-danger="false">
-            <i class="fas fa-bell" aria-hidden="true"></i> {% trans "Bildiriş göndər" context "surveys.actions" %}
-        </button>
-        <span class="svc-note">{% if acts.pending_notice %}{% blocktrans trimmed with n=acts.pending_notice context "surveys.actions" %}Bildirilməmiş dərc olunmuş tədbir: {{ n }}{% endblocktrans %}{% else %}{% trans "Bütün dərc olunmuş tədbirlər barədə bildiriş artıq göndərilib." context "surveys.actions" %}{% endif %}</span>
-    </form>
-    {% else %}
-    <p class="svc-note">{% trans "Bildiriş sorğu dərc olunandan sonra göndərilə bilər." context "surveys.actions" %}</p>
-    {% endif %}
+    <p id="svba-notify-hint" class="svba-intro__hint{% if acts.can_notify and acts.pending_notice %} svba-intro__hint--pending{% endif %}">
+        {% if not acts.can_notify %}<i class="fas fa-circle-info" aria-hidden="true"></i> {% trans "Bildiriş sorğu dərc olunandan sonra göndərilə bilər." context "surveys.actions" %}
+        {% elif acts.pending_notice %}<i class="fas fa-bell" aria-hidden="true"></i> {% blocktrans trimmed with n=acts.pending_notice context "surveys.actions" %}Bildirilməmiş dərc olunmuş tədbir: {{ n }}{% endblocktrans %}
+        {% else %}<i class="fas fa-circle-check" aria-hidden="true"></i> {% trans "Bütün dərc olunmuş tədbirlər barədə bildiriş artıq göndərilib." context "surveys.actions" %}{% endif %}
+    </p>
 </section>
 
 {% for item in acts.items %}
@@ -53,13 +65,19 @@ Stil: surveys/css/survey_actions.css (svba-*).{% endcomment %}
     {% include "surveys/builder/_action_fields.html" with op="update" prefix=item.pk %}
 </article>
 {% empty %}
-<p class="svc-note svba-empty">{% trans "Hələ tədbir yoxdur. Aşağıdakı forma ilə ilk tədbiri əlavə edin." context "surveys.actions" %}</p>
+<section class="svb-card svba-empty">
+    {% trans "Hələ tədbir yoxdur" context "surveys.actions" as svba_empty_title %}
+    {% trans "Aşağıdakı formada tələbələrin qaldırdığı məsələni və görülən işi yazın. Dərc etdiyiniz bəndləri auditoriya «Sorğular» bölməsində görəcək." context "surveys.actions" as svba_empty_body %}
+    {% include "partials/ems_ui/_empty.html" with state_title=svba_empty_title state_body=svba_empty_body state_icon="fa-clipboard-list" %}
+</section>
 {% endfor %}
 
 {% if acts.count < acts.max_items %}
-<article class="svb-card svba-item svba-item--new">
-    <h3 class="svb-card__title"><i class="fas fa-plus" aria-hidden="true"></i> {% trans "Yeni tədbir" context "surveys.actions" %}</h3>
+<article class="svb-card svba-item svba-item--new" aria-labelledby="svba-new-title">
+    <h3 id="svba-new-title" class="svb-card__title svba-new__title"><span class="svba-new__icon" aria-hidden="true"><i class="fas fa-plus"></i></span> {% trans "Yeni tədbir" context "surveys.actions" %}</h3>
     {% include "surveys/builder/_action_fields.html" with op="add" prefix="new" item=None %}
 </article>
 {% endif %}
 {% endwith %}
+<script src="{% static 'js/ems_datetime.js' %}?v=20261114-date" defer></script>
+<script src="{% static 'js/ems_datetime_picker.js' %}?v=20261114-date" defer></script>
