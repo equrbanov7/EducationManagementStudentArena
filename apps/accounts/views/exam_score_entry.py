@@ -49,7 +49,7 @@ from apps.registrar.models import CourseOffering, ExamScoreSheetSource
 from apps.registrar.public import exam_score_concession
 from apps.registrar.public import exam_score_entry as service
 from apps.registrar.public import exam_score_sheets as sheets_service
-from apps.registrar.public import exempt_final_write
+from apps.registrar.public import exam_score_stale, exempt_final_write
 from core import superadmin_waiver
 
 from ._helpers import (
@@ -178,6 +178,7 @@ def _collect_rows(request):
                 "score": raw,
                 "question_scores": _question_fields(request, enrollment_id, question_count),
                 "kind": batch_kind,
+                "orig": exam_score_stale.orig_from_post(request.POST, key),  # köhnə səhifə qoruyucusu
                 "reason": (request.POST.get(f"reason__{enrollment_id}") or "").strip() or batch_reason,
                 "note": (request.POST.get(f"note__{enrollment_id}") or "").strip() or batch_note,
                 "evidence": request.FILES.get(f"evidence__{enrollment_id}"),

@@ -130397,3 +130397,7 @@ msgstr "Şansı ver"
 msgctxt "accounts.exam_chance"
 msgid "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB. Sənədsiz cəhd hüququ verilmir."
 msgstr "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB. Sənədsiz cəhd hüququ verilmir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbənin balı səhifə açılandan sonra başqası tərəfindən dəyişdirilib — səhifəni yeniləyin."
+msgstr "Bu tələbənin balı səhifə açılandan sonra başqası tərəfindən dəyişdirilib — səhifəni yeniləyin."

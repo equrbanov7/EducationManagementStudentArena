@@ -19,6 +19,15 @@ _X = "accounts.exam_chance"
 
 #: (kontekst, msgid) → (en, ru, tr, de)
 STRINGS = {
+    (
+        "registrar.exam_score_entry",
+        "Bu tələbənin balı səhifə açılandan sonra başqası tərəfindən dəyişdirilib — səhifəni yeniləyin.",
+    ): (
+        "This student's score was changed by someone else after the page was opened — reload the page.",
+        "Балл этого студента изменён другим пользователем после открытия страницы — обновите страницу.",
+        "Bu öğrencinin puanı sayfa açıldıktan sonra başka biri tarafından değiştirildi — sayfayı yenileyin.",
+        "Die Punktzahl dieses Studierenden wurde nach dem Öffnen der Seite von jemand anderem geändert — Seite neu laden.",
+    ),
     (_R, "Əvvəlcə yekun imtahanın nəticəsi yazılmalıdır — sonra 25% təkrar imtahan xanası açılır."): (
         "The final exam result must be entered first — then the 25% retake cell opens.",
         "Сначала должен быть внесён результат итогового экзамена — затем откроется ячейка пересдачи 25%.",

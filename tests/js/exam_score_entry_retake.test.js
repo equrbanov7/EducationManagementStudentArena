@@ -259,3 +259,51 @@ test("a disabled 25% reason shows why and blocks submit", async () => {
     assert.equal($(window, "[data-ese-chance-submit]").disabled, true);
     window.close();
 });
+
+/* ── Köhnə səhifə qoruyucusu (server auditi 2026-12-09): toxunulmamış xanalar göndərilmir ─────────────── */
+const STALE = read("apps/accounts/static/accounts/js/exam_score_entry_stale.js");
+
+function staleWindow() {
+    const row = (id, score, appeal, rt) =>
+        `<tr data-ese-row data-enrollment="${id}"><td>` +
+        `<select name="q__${id}__1" data-ese-q data-initial="${score}"><option value="">—</option>` +
+        `<option value="${score}" selected>${score}</option><option value="9">9</option></select>` +
+        `<input name="score__${id}" data-ese-score data-initial="${score}" value="${score}">` +
+        `<input type="hidden" name="orig__score__${id}" value="${score}">` +
+        `<select name="appeal__${id}" data-ese-appeal data-initial="${appeal}"><option value="">—</option>` +
+        `<option value="7">7</option></select><input type="hidden" name="orig__appeal__${id}" value="${appeal}">` +
+        `<select name="retake__${id}" data-ese-rt="score" data-initial="${rt}"><option value="">—</option>` +
+        `<option value="40">40</option></select><input type="hidden" name="orig__retake__${id}" value="${rt}">` +
+        "</td></tr>";
+    const html =
+        '<!doctype html><html><body><form data-ese-form><input name="kind" value="correction"><table><tbody>' +
+        row("x", "5", "", "") +
+        row("y", "6", "", "") +
+        "</tbody></table></form></body></html>";
+    const dom = new JSDOM(html, { runScripts: "outside-only", url: "http://localhost/accounts/profile/" });
+    dom.window.eval(INIT);
+    dom.window.eval(STALE);
+    return dom.window;
+}
+
+test("stale guard: only the touched row and cells are submitted; orig__ fields stay", () => {
+    const window = staleWindow();
+    const form = window.document.querySelector("form");
+    const y = window.document.querySelector('[name="q__y__1"]');
+    y.value = "9";
+    window.document.querySelector('[name="score__y"]').value = "9";
+    window.document.querySelector('[name="retake__x"]').value = "40";
+    const data = new window.FormData(form);
+    window.EMSExamScoreEntryStale.prune(data, form);
+    const names = Array.from(data.keys());
+    assert.equal(names.includes("score__x"), false); // X toxunulmayıb — köhnə 5 geri yazılmır
+    assert.equal(names.includes("q__x__1"), false);
+    assert.equal(names.includes("appeal__x"), false);
+    assert.equal(names.includes("score__y"), true);
+    assert.equal(names.includes("q__y__1"), true);
+    assert.equal(names.includes("retake__x"), true);
+    assert.equal(names.includes("retake__y"), false);
+    assert.equal(names.includes("orig__score__x"), true);
+    assert.equal(data.get("kind"), "correction");
+    window.close();
+});

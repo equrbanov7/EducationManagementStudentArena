@@ -135,6 +135,7 @@ olan sətirdə imtahan və apellyasiya xanaları kilidlidir (əvvəl güzəşt l
                           {% if not s.can_appeal or appeal_off or row.concession_set %}disabled{% endif %}
                           data-ese-appeal data-initial="{{ row.appeal_display }}" data-appeal-max="{{ row.exam_score_max }}" data-max=""
                           data-student="{{ row.name }}" tabindex="-1"><option value=""{% if not row.appeal_display %} selected{% endif %}>—</option>{% if row.appeal_display %}<option value="{{ row.appeal_display }}" selected>{{ row.appeal_display }}</option>{% endif %}</select>
+                  <input type="hidden" name="orig__appeal__{{ row.enrollment.id }}" value="{{ row.appeal_display }}">
                   <button type="button" class="btn btn-outline-secondary dropdown-toggle bootstrap-single-select__toggle{% if not row.appeal_display %} is-placeholder{% endif %}" data-ese-qtoggle
                           {% if not s.can_appeal or appeal_off %}disabled title="{{ ese_appeal_hint }}"{% elif row.concession_set %}disabled title="{{ ese_concession_lock }}"{% endif %}
                           aria-label="{{ ese_appeal_aria }} — {{ row.name }}" aria-haspopup="listbox"><span class="bootstrap-single-select__label-text">{{ row.appeal_display|default:"—" }}</span><span class="bootstrap-single-select__caret"><i class="fas fa-chevron-down" aria-hidden="true"></i></span></button>
@@ -169,6 +170,7 @@ olan sətirdə imtahan və apellyasiya xanaları kilidlidir (əvvəl güzəşt l
                        {% if s.question_count %}readonly tabindex="-1"{% endif %}{% if row.locked or row.final_locked or row.appeal_set or row.concession_set %} disabled{% endif %}
                        value="{{ row.exam_display }}"
                        data-ese-score data-initial="{{ row.exam_display }}">
+                <input type="hidden" name="orig__score__{{ row.enrollment.id }}" value="{{ row.exam_display }}">
                 <output class="ems-input ese-score ese-effective is-readonly" data-ese-effective aria-live="polite"
                         title="{{ ese_appeal_aria }}">{{ row.appeal_display }}</output>
               </td>

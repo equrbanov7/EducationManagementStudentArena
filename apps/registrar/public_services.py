@@ -14,6 +14,7 @@ from . import exam_score_appeals  # noqa: F401 — kağız apellyasiyaları: «A
 from . import exam_score_concession  # noqa: F401 — güzəşt: imtahan balının daxil edilməsi ekranı (2026-12-08)
 from . import exam_score_retake  # noqa: F401 — 25% təkrar imtahan xanaları: oxu (2026-12-09)
 from . import exam_score_retake_write  # noqa: F401 — 25% təkrar imtahan xanaları: yazı (2026-12-09)
+from . import exam_score_stale  # noqa: F401 — köhnə səhifə qoruyucusu (`orig__…`, 2026-12-09)
 from . import exam_taker_placement_2026_11_11  # noqa: F401 — imtahan verib jurnalda olmayan tələbə (2026-11-11)
 from . import exempt_final  # noqa: F401 — fəndən azad tələbənin 100 üzərindən yekun balı: oxu (2026-12-08)
 from . import exempt_final_write  # noqa: F401 — eyni bal: İmtahan Mərkəzinin yazısı (2026-12-08)
@@ -184,6 +185,7 @@ __all__ = [
     "exam_score_concession",
     "exam_score_retake",
     "exam_score_retake_write",
+    "exam_score_stale",
     "gradebook",
     "grading_scale",
     "handover",

@@ -131416,3 +131416,7 @@ msgstr "Предоставить шанс"
 msgctxt "accounts.exam_chance"
 msgid "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB. Sənədsiz cəhd hüququ verilmir."
 msgstr "Копия приказа / распоряжения, заявления или решения — PDF, Word, JPG или PNG, до 10 МБ. Без документа попытка не предоставляется."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbənin balı səhifə açılandan sonra başqası tərəfindən dəyişdirilib — səhifəni yeniləyin."
+msgstr "Балл этого студента изменён другим пользователем после открытия страницы — обновите страницу."

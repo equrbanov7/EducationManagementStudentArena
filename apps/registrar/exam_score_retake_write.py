@@ -32,7 +32,7 @@ from django.db import transaction
 from django.utils.translation import pgettext
 
 from . import exam_score_retake as reads
-from . import retake_results
+from . import exam_score_stale, retake_results
 from .exam_score_assessment import ChangeRules, cap_for, decide_after_window
 from .exam_score_justification import require_justification
 from .exam_score_justification import waived as justification_waived
@@ -57,9 +57,11 @@ def cells_from_post(post) -> dict:
         if not text:
             continue
         if key.startswith(reads.APPEAL_PREFIX):
-            cells.setdefault(key[len(reads.APPEAL_PREFIX) :], {})["appeal"] = text
+            cell = cells.setdefault(key[len(reads.APPEAL_PREFIX) :], {})
+            cell["appeal"], cell["appeal_orig"] = text, exam_score_stale.orig_from_post(post, key)
         elif key.startswith(reads.SCORE_PREFIX):
-            cells.setdefault(key[len(reads.SCORE_PREFIX) :], {})["score"] = text
+            cell = cells.setdefault(key[len(reads.SCORE_PREFIX) :], {})
+            cell["score"], cell["score_orig"] = text, exam_score_stale.orig_from_post(post, key)
     return {key: value for key, value in cells.items() if _uuid(key) is not None}
 
 
@@ -200,10 +202,27 @@ def _gate(state, has_final) -> None:
         raise ValidationError(message)
 
 
+def _fresh(cell, state) -> tuple:
+    """Köhnə səhifə qoruyucusu (``exam_score_stale``): toxunulmamış / artıq yazılmış xana atılır, başqasının
+    dəyişdiyi xana rədd olunur. Nəticə — ``(bal, apellyasiya)`` xam dəyərləri (atılan ``None``)."""
+    score_raw, appeal_raw = cell.get("score"), cell.get("appeal")
+    current = {"score": state.score if state else None, "appeal": state.appeal if state else None}
+    for field in ("score", "appeal"):
+        raw = cell.get(field)
+        if raw is None:
+            continue
+        verdict = exam_score_stale.decide(orig=cell.get(f"{field}_orig"), submitted=raw, current=current[field])
+        if verdict == "skip":
+            score_raw, appeal_raw = (None, appeal_raw) if field == "score" else (score_raw, None)
+    return score_raw, appeal_raw
+
+
 def _save_one(enrollment, state, cell, *, has_final, **ctx) -> int:
+    score_raw, appeal_raw = _fresh(cell, state)
+    if score_raw is None and appeal_raw is None:
+        return 0
     _gate(state, has_final)
     written = 0
-    score_raw, appeal_raw = cell.get("score"), cell.get("appeal")
     if score_raw is not None and ctx["kind"] == ExamScoreEntryKind.APPEAL and appeal_raw is None:
         if not _same(_clean(score_raw, ctx["cap"]), state.score):
             appeal_raw = score_raw  # «Apellyasiya» rejimində bal xanası = təkrar imtahanın apellyasiyası

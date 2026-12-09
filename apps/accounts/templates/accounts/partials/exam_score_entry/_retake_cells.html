@@ -5,6 +5,7 @@ Normalda BAĞLIDIR (tooltip səbəbi deyir); açılır: əsas final balı yazıl
 — xana yalnız «RİM təqdimatı» rejimində açılır (test balı / pəncərə bitib). Server eyni qaydanı yenidən yoxlayır.{% endcomment %}
 {% with rt=row.rt %}
 <td class="ese-td--num ese-td--q ese-td--retake" data-ese-rt-cell="score">
+  <input type="hidden" name="orig__retake__{{ row.enrollment.id }}" value="{{ rt.score }}">
   <div class="bootstrap-single-select bootstrap-single-select--ems bootstrap-single-select--compact ese-qsel ese-rt-sel" data-ese-rt-wrap>
     <select class="ems-select bootstrap-single-select__native is-enhanced ese-rt{% if rt.score %} is-set{% endif %}" data-bootstrap-select-lazy
             name="retake__{{ row.enrollment.id }}" aria-label="{% trans 'Təkrar imtahan (25%)' context 'registrar.exam_score_retake' %} — {{ row.name }}"
@@ -18,6 +19,7 @@ Normalda BAĞLIDIR (tooltip səbəbi deyir); açılır: əsas final balı yazıl
   </div>
 </td>
 <td class="ese-td--num ese-td--q ese-td--retake" data-ese-rt-cell="appeal">
+  <input type="hidden" name="orig__retake_appeal__{{ row.enrollment.id }}" value="{{ rt.appeal }}">
   <div class="bootstrap-single-select bootstrap-single-select--ems bootstrap-single-select--compact ese-qsel ese-rt-sel" data-ese-rt-wrap>
     <select class="ems-select bootstrap-single-select__native is-enhanced ese-rt{% if rt.appeal %} is-set{% endif %}" data-bootstrap-select-lazy
             name="retake_appeal__{{ row.enrollment.id }}" aria-label="{% trans 'Təkrar imtahan apellyasiyası' context 'registrar.exam_score_retake' %} — {{ row.name }}"

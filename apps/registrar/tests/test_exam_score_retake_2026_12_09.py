@@ -253,3 +253,24 @@ class RetakeHistoryTests(RetakeColumnBase):
         events = self.row()["events"]
         self.assertEqual([e["new"] for e in events], ["40", "41"])
         self.assertTrue(all(e["manual"] for e in events))
+
+
+class RetakeStaleTabTests(RetakeColumnBase):
+    def test_stale_tab_cannot_revert_retake_and_retry_is_idempotent(self):
+        self.granted()
+        post = {f"retake__{self.enrollment.pk}": "40", f"orig__retake__{self.enrollment.pk}": ""}
+        with bypass_rls():
+            first = exam_score_retake_write.save_cells(offering=self.offering, post=post, by_user=self.teacher)
+            again = exam_score_retake_write.save_cells(offering=self.offering, post=post, by_user=self.teacher)
+        self.assertEqual(first["written"], 1)
+        self.assertEqual((again["written"], again["failed"]), (0, 0))  # cavabı itmiş göndərişin təkrarı
+        self.save(self.teacher, score=42)  # pəncərə içində (başqa tabdan)
+        stale = {f"retake__{self.enrollment.pk}": "41", f"orig__retake__{self.enrollment.pk}": "40"}
+        untouched = {f"retake__{self.enrollment.pk}": "40", f"orig__retake__{self.enrollment.pk}": "40"}
+        with bypass_rls():
+            refused = exam_score_retake_write.save_cells(offering=self.offering, post=stale, by_user=self.teacher)
+            skipped = exam_score_retake_write.save_cells(offering=self.offering, post=untouched, by_user=self.teacher)
+        self.assertEqual(refused["failed"], 1)
+        self.assertIn("səhifəni yeniləyin", refused["errors"][0][1])
+        self.assertEqual((skipped["written"], skipped["failed"]), (0, 0))
+        self.assertEqual(self.resit(), Decimal("42"))

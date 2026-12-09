@@ -132897,3 +132897,7 @@ msgstr "Chance gewähren"
 msgctxt "accounts.exam_chance"
 msgid "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB. Sənədsiz cəhd hüququ verilmir."
 msgstr "Kopie der Anordnung / Verfügung, des Antrags oder der Entscheidung — PDF, Word, JPG oder PNG, max. 10 MB. Ohne Dokument wird kein Versuch gewährt."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbənin balı səhifə açılandan sonra başqası tərəfindən dəyişdirilib — səhifəni yeniləyin."
+msgstr "Die Punktzahl dieses Studierenden wurde nach dem Öffnen der Seite von jemand anderem geändert — Seite neu laden."
