@@ -21,6 +21,7 @@ FACT_LABELS = {
     # «Təhsil aldığı yer haqqında arayış» (2026-10-19) — tələbənin cari vəziyyəti, PII YOX.
     "course": pgettext_lazy(_CTX, "Kurs"),
     "education_form": pgettext_lazy(_CTX, "Təhsil forması"),
+    "instruction_language": pgettext_lazy(_CTX, "Təhsil dili"),
     "student_status": pgettext_lazy(_CTX, "Tələbənin statusu"),
     # «Kurs sertifikatı» (2026-12-03) — kursun adı «course» açarındadır (yuxarıda).
     "certificate": pgettext_lazy(_CTX, "Sertifikat"),

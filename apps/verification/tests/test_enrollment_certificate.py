@@ -212,3 +212,45 @@ class CertificateTextHelpersTest(TestCase):
         self.assertEqual(clean("Bank\u202eı\u200b\x07 ASC-yə"), "Bankı ASC-yə")
         self.assertEqual(clean("\tSəbail\n rayon\r\n"), "Səbail rayon")
         self.assertEqual(len(clean("ə" * 500)), enrollment_certificate.MAX_PLACE_LENGTH)
+
+
+class CertificateInstructionLanguageTest(TestCase):
+    """MR-001321 (2026-12-09): arayış tədris dilini göstərir — xarici universitetə «ingilis dilində oxuyur»."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.w = build_documents_world("qkuil")
+
+    def setUp(self):
+        cache.clear()
+        _rate_limit_cache().clear()
+
+    def _record(self):
+        with bypass_rls():
+            return StudentAcademicRecord.objects.select_related("group", "program", "student").get(
+                pk=self.w["record"].pk
+            )
+
+    def test_record_language_is_printed_and_public(self):
+        with bypass_rls():
+            StudentAcademicRecord.objects.filter(pk=self.w["record"].pk).update(instruction_language="en")
+        facts = enrollment_certificate.build_facts(self._record())
+        self.assertEqual(facts.instruction_language, "İngilis dili")
+        body = enrollment_certificate.body_paragraphs(organization=self.w["org"], facts=facts, place="")
+        self.assertIn("Təhsil dili: ingilis dili.", body)
+        post_arayis(self.w, self.w["txm"])
+        seal = latest_seal(subject_user=self.w["student"], doc_type=DocType.ENROLLMENT_CERTIFICATE)
+        self.assertIn(["instruction_language", "İngilis dili"], seal.payload["facts"])
+
+    def test_group_sector_is_the_fallback(self):
+        group = self.w["record"].group
+        with bypass_rls():
+            group.settings = {**(group.settings or {}), "language_sector": "ing"}
+            group.save(update_fields=["settings"])
+        self.assertEqual(enrollment_certificate.build_facts(self._record()).instruction_language, "İngilis dili")
+
+    def test_unknown_language_prints_no_line(self):
+        facts = enrollment_certificate.build_facts(self._record())
+        self.assertEqual(facts.instruction_language, "")
+        body = enrollment_certificate.body_paragraphs(organization=self.w["org"], facts=facts, place="")
+        self.assertFalse(any(line.startswith("Təhsil dili") for line in body))
