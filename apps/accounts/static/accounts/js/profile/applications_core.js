@@ -91,8 +91,12 @@
                 });
             });
         }
-        if (!messages.length) {
-            messages.push(NS.t("error"));
+        // İnternet yoxdur (core/http.js `offline`) — sadə izah; yazılan dialoqda və qaralamada qalır.
+        if (!messages.length && error && error.offline && window.EMSCore && window.EMSCore.offlineMessage) {
+            messages.push(window.EMSCore.offlineMessage());
+        }
+        if (!messages.length || !messages[0]) {
+            messages = [NS.t("error")];
         }
         return messages;
     };

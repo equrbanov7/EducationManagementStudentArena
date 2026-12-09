@@ -131095,6 +131095,73 @@ msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "Балл апелляции записывается только для завершённого заявления на 25% с записанным результатом."
 
+msgctxt "core.offline"
+msgid "Saxlanılmamış qaralama bərpa olundu"
+msgstr "Восстановлен несохранённый черновик"
+
+msgctxt "core.offline"
+msgid "Ləğv et"
+msgstr "Отменить"
+
+msgctxt "core.offline"
+msgid "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız səhifədə qalıb; bağlantı bərpa olunanda düyməni yenidən basın."
+msgstr "Нет подключения к интернету — данные не отправлены. Введённое осталось на странице; когда соединение восстановится, нажмите кнопку ещё раз."
+
+msgctxt "core.offline"
+msgid "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız bu cihazda saxlanılıb; bağlantı bərpa olunanda yenidən cəhd edin."
+msgstr "Нет подключения к интернету — данные не отправлены. Введённое сохранено на этом устройстве; попробуйте снова, когда соединение восстановится."
+
+msgctxt "accounts.syllabus"
+msgid "Bu cihazda saxlanmış son dəyişiklikləriniz sistemə yazıldı."
+msgstr "Последние изменения, сохранённые на этом устройстве, записаны в систему."
+
+msgctxt "accounts.syllabus"
+msgid "Bu cihazda saxlanmış bəzi dəyişikliklər tətbiq olunmadı: həmin bölmə sonradan başqa yerdə dəyişdirilib. Ekrandakı məzmunu yoxlayın."
+msgstr "Некоторые изменения, сохранённые на этом устройстве, не применены: этот раздел позже был изменён в другом месте. Проверьте содержимое на экране."
+
+msgctxt "surveys.respond"
+msgid "Bu cihazda saxlanıldı"
+msgstr "Сохранено на этом устройстве"
+
+msgctxt "surveys.respond"
+msgid "İnternet bağlantısı yoxdur — yazdıqlarınız bu cihazda saxlanılır."
+msgstr "Нет подключения к интернету — написанное вами сохраняется на этом устройстве."
+
+msgctxt "surveys.respond"
+msgid "Bu cihazda saxlanmış cavablarınız bərpa olundu."
+msgstr "Ваши ответы, сохранённые на этом устройстве, восстановлены."
+
+msgctxt "surveys.respond"
+msgid "İnternet bağlantısı yoxdur — cavablar göndərilmədi. Yazdıqlarınız bu səhifədə və bu cihazda qalır; bağlantı bərpa olunanda yenidən göndərin."
+msgstr "Нет подключения к интернету — ответы не отправлены. Написанное остаётся на этой странице и на этом устройстве; отправьте снова, когда соединение восстановится."
+
+msgctxt "surveys.respond"
+msgid "Cavabınız adınızla saxlanılmır: yalnız «doldurdu» qeydi qalır, nəticələr ən azı k cavab yığılanda və sorğu bağlandıqdan sonra ümumiləşdirilmiş şəkildə görünür. Yarımçıq cavablar yalnız bu cihazda saxlanılır və göndərdikdən sonra silinir."
+msgstr "Ваш ответ не хранится с вашим именем: остаётся лишь отметка «заполнено», а результаты показываются обобщённо, когда собрано не менее k ответов и опрос закрыт. Незавершённые ответы хранятся только на этом устройстве и удаляются после отправки."
+
+msgctxt "core.runtime_settings"
+msgid "Kurslar"
+msgstr "Курсы"
+
+msgctxt "core.runtime_settings"
+msgid "Kurslarda sertifikat verilməsi"
+msgstr "Выдача сертификатов в курсах"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Söndürüləndə kurslarda yeni sertifikat verilmir, «Sertifikat proqramına "
+"qoşul» düyməsi, kurs kartlarındakı sertifikat nişanları, kursun «Sertifikat»"
+" tabı və «Sertifikatlarım» hamıdan gizlənir. Kursların sertifikat ayarları "
+"və verilmiş sertifikatlar silinmir — yandıranda geri qayıdır. Verilmiş "
+"sertifikatın QR yoxlama səhifəsi həmişə işləyir."
+msgstr ""
+"Если выключено, в курсах не выдаются новые сертификаты, а кнопка "
+"«Присоединиться к сертификационной программе», значки сертификата на "
+"карточках курсов, вкладка курса «Сертификат» и «Мои сертификаты» скрыты от "
+"всех. Настройки сертификатов курсов и выданные сертификаты не удаляются — "
+"при включении всё возвращается. Страница QR-проверки выданного сертификата "
+"работает всегда."
+
 msgctxt "registrar.final_sheet"
 msgid "Tədris ili"
 msgstr "Учебный год"

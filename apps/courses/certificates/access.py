@@ -19,11 +19,18 @@ def can_manage_certificates(request) -> bool:
     return request_has_permission(request, PERM_COURSE_CERTIFICATE)
 
 
+def can_manage_certificates_form(request) -> bool:
+    """Kurs formasında sertifikat sahələri: açar + ümumi açar yanılı (2026-12-09; sönülüdə dəyərlər toxunulmur)."""
+    from .switch import certificates_enabled
+
+    return can_manage_certificates(request) and certificates_enabled()
+
+
 def certificate_form_kwargs(request, course) -> dict:
     """``CourseForm`` redaktə kwargs-ı: icazə + kursun test imtahanları (sertifikat imtahanı seçimi)."""
     from .form_fields import certificate_exam_queryset
 
-    allow = can_manage_certificates(request)
+    allow = can_manage_certificates_form(request)
     return {
         "allow_certificate": allow,
         "certificate_exam_queryset": certificate_exam_queryset(course) if allow and course is not None else None,
@@ -42,4 +49,10 @@ def can_view_certificate(request, certificate) -> bool:
     return can_manage_certificates(request)
 
 
-__all__ = ["PERM_COURSE_CERTIFICATE", "can_manage_certificates", "can_view_certificate", "certificate_form_kwargs"]
+__all__ = [
+    "PERM_COURSE_CERTIFICATE",
+    "can_manage_certificates",
+    "can_manage_certificates_form",
+    "can_view_certificate",
+    "certificate_form_kwargs",
+]

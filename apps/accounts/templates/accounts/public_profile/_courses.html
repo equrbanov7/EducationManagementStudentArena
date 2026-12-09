@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n course_resources %}
 {% comment %}Açıq profil: «Kurslar» (2026-12-05, sahib) — müəllimin YAYIMLANMIŞ, «Bütün universitet» görünüşlü kursları
 (`showcase.courses`, apps/courses/profile_showcase.py). Kart kursun panelinə aparır (universitet kursu hər kəsə
 yalnız oxu açıqdır). Örtük yoxdursa — kursun vurğu rəngi + ikonu.{% endcomment %}
@@ -19,7 +19,7 @@ yalnız oxu açıqdır). Örtük yoxdursa — kursun vurğu rəngi + ikonu.{% en
             <span class="ppx-course__body">
                 <span class="ppx-course__title">{{ course.title }}</span>
                 <span class="ppx-course__meta">
-                    {% if course.certificate_enabled %}<span class="ppx-chip ppx-chip--gold"><i class="fas fa-award" aria-hidden="true"></i>{% trans 'Sertifikat' context 'courses.certificate' %}</span>{% endif %}
+                    {% if course|offers_certificate %}<span class="ppx-chip ppx-chip--gold"><i class="fas fa-award" aria-hidden="true"></i>{% trans 'Sertifikat' context 'courses.certificate' %}</span>{% endif %}
                     {% if course.card_topic_count %}<span><i class="fas fa-book-open" aria-hidden="true"></i>{{ course.card_topic_count }} {% trans 'mövzu' context 'accounts.public_profile' %}</span>{% endif %}
                     {% if course.subject %}<span class="ppx-course__subject">{{ course.subject.name }}</span>{% endif %}
                 </span>

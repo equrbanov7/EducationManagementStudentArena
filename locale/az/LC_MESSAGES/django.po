@@ -130077,6 +130077,72 @@ msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 
+msgctxt "core.offline"
+msgid "Saxlanılmamış qaralama bərpa olundu"
+msgstr "Saxlanılmamış qaralama bərpa olundu"
+
+msgctxt "core.offline"
+msgid "Ləğv et"
+msgstr "Ləğv et"
+
+msgctxt "core.offline"
+msgid "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız səhifədə qalıb; bağlantı bərpa olunanda düyməni yenidən basın."
+msgstr "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız səhifədə qalıb; bağlantı bərpa olunanda düyməni yenidən basın."
+
+msgctxt "core.offline"
+msgid "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız bu cihazda saxlanılıb; bağlantı bərpa olunanda yenidən cəhd edin."
+msgstr "İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız bu cihazda saxlanılıb; bağlantı bərpa olunanda yenidən cəhd edin."
+
+msgctxt "accounts.syllabus"
+msgid "Bu cihazda saxlanmış son dəyişiklikləriniz sistemə yazıldı."
+msgstr "Bu cihazda saxlanmış son dəyişiklikləriniz sistemə yazıldı."
+
+msgctxt "accounts.syllabus"
+msgid "Bu cihazda saxlanmış bəzi dəyişikliklər tətbiq olunmadı: həmin bölmə sonradan başqa yerdə dəyişdirilib. Ekrandakı məzmunu yoxlayın."
+msgstr "Bu cihazda saxlanmış bəzi dəyişikliklər tətbiq olunmadı: həmin bölmə sonradan başqa yerdə dəyişdirilib. Ekrandakı məzmunu yoxlayın."
+
+msgctxt "surveys.respond"
+msgid "Bu cihazda saxlanıldı"
+msgstr "Bu cihazda saxlanıldı"
+
+msgctxt "surveys.respond"
+msgid "İnternet bağlantısı yoxdur — yazdıqlarınız bu cihazda saxlanılır."
+msgstr "İnternet bağlantısı yoxdur — yazdıqlarınız bu cihazda saxlanılır."
+
+msgctxt "surveys.respond"
+msgid "Bu cihazda saxlanmış cavablarınız bərpa olundu."
+msgstr "Bu cihazda saxlanmış cavablarınız bərpa olundu."
+
+msgctxt "surveys.respond"
+msgid "İnternet bağlantısı yoxdur — cavablar göndərilmədi. Yazdıqlarınız bu səhifədə və bu cihazda qalır; bağlantı bərpa olunanda yenidən göndərin."
+msgstr "İnternet bağlantısı yoxdur — cavablar göndərilmədi. Yazdıqlarınız bu səhifədə və bu cihazda qalır; bağlantı bərpa olunanda yenidən göndərin."
+
+msgctxt "surveys.respond"
+msgid "Cavabınız adınızla saxlanılmır: yalnız «doldurdu» qeydi qalır, nəticələr ən azı k cavab yığılanda və sorğu bağlandıqdan sonra ümumiləşdirilmiş şəkildə görünür. Yarımçıq cavablar yalnız bu cihazda saxlanılır və göndərdikdən sonra silinir."
+msgstr "Cavabınız adınızla saxlanılmır: yalnız «doldurdu» qeydi qalır, nəticələr ən azı k cavab yığılanda və sorğu bağlandıqdan sonra ümumiləşdirilmiş şəkildə görünür. Yarımçıq cavablar yalnız bu cihazda saxlanılır və göndərdikdən sonra silinir."
+
+msgctxt "core.runtime_settings"
+msgid "Kurslar"
+msgstr "Kurslar"
+
+msgctxt "core.runtime_settings"
+msgid "Kurslarda sertifikat verilməsi"
+msgstr "Kurslarda sertifikat verilməsi"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Söndürüləndə kurslarda yeni sertifikat verilmir, «Sertifikat proqramına "
+"qoşul» düyməsi, kurs kartlarındakı sertifikat nişanları, kursun «Sertifikat»"
+" tabı və «Sertifikatlarım» hamıdan gizlənir. Kursların sertifikat ayarları "
+"və verilmiş sertifikatlar silinmir — yandıranda geri qayıdır. Verilmiş "
+"sertifikatın QR yoxlama səhifəsi həmişə işləyir."
+msgstr ""
+"Söndürüləndə kurslarda yeni sertifikat verilmir, «Sertifikat proqramına "
+"qoşul» düyməsi, kurs kartlarındakı sertifikat nişanları, kursun «Sertifikat»"
+" tabı və «Sertifikatlarım» hamıdan gizlənir. Kursların sertifikat ayarları "
+"və verilmiş sertifikatlar silinmir — yandıranda geri qayıdır. Verilmiş "
+"sertifikatın QR yoxlama səhifəsi həmişə işləyir."
+
 msgctxt "registrar.final_sheet"
 msgid "Tədris ili"
 msgstr "Tədris ili"

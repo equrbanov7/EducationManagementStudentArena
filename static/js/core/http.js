@@ -8,6 +8,8 @@
  * JSON body (options.data) + JSON parse, same-origin credentials,
  * normallaşdırılmış xəta (error.status / error.payload), AbortSignal və keepalive
  * (`options.keepalive: true` — səhifə tərk edilərkən də göndərilir) dəstəyi.
+ * İnternet yoxdursa (`navigator.onLine === false`) və ya şəbəkə xətası (`TypeError`) — xətada `offline = true`
+ * (sahib 2026-12-09); çağıran `EMSCore.offlineMessage()` ilə sadə mətn göstərə bilər. AbortError toxunulmur.
  *
  * İstifadə:
  *   EMSCore.fetchJSON(url)                              // GET
@@ -15,7 +17,7 @@
  *     .then(function (payload) { ... })
  *     .catch(function (err) { err.status; err.payload; });
  */
-(function (window) {
+(function (window, document) {
     "use strict";
 
     var EMSCore = (window.EMSCore = window.EMSCore || {});
@@ -53,8 +55,43 @@
         });
     }
 
+    function markOffline(error) {
+        if (error && error.name === "TypeError") {
+            try {
+                error.offline = true;
+            } catch (ignore) {
+                /* dondurulmuş obyekt — xəta olduğu kimi qalır */
+            }
+        }
+        return error;
+    }
+
+    EMSCore.isOffline = function isOffline(error) {
+        return !!(error && error.offline);
+    };
+
+    /* «İnternet bağlantısı yoxdur …» — templates/partials/_form_draft.html (yalnız daxil olmuşa render olunur). */
+    EMSCore.offlineMessage = function offlineMessage() {
+        var el = document.querySelector("[data-ems-draft-i18n]");
+        return el ? el.getAttribute("data-msg-offline-request") || "" : "";
+    };
+
+    /* Toast ilə göstərir; mətn və ya toast qatı yoxdursa `false` (çağıran öz yolu ilə davam edir). */
+    EMSCore.notifyOffline = function notifyOffline() {
+        var text = EMSCore.offlineMessage();
+        if (!text || !window.EMSToast || typeof window.EMSToast.show !== "function") return false;
+        window.EMSToast.show(text, "warning", 9000);
+        return true;
+    };
+
     EMSCore.fetchJSON = function fetchJSON(url, options) {
         options = options || {};
+        if (window.navigator && window.navigator.onLine === false) {
+            // Brauzer şəbəkənin olmadığını bilir — sorğu göndərilmir, çağıran dərhal «oflayn» xətası alır.
+            var offline = new TypeError("Failed to fetch");
+            offline.offline = true;
+            return Promise.reject(offline);
+        }
         var method = (options.method || "GET").toUpperCase();
         var headers = Object.assign(
             { "X-Requested-With": "XMLHttpRequest", Accept: "application/json" },
@@ -83,6 +120,9 @@
                 signal: options.signal,
                 // Səhifə tərk edilərkən də çatmalı sorğular (məs. elan popup-unda «keçid = təsdiq»).
                 keepalive: options.keepalive === true,
+            })
+            .then(null, function (networkError) {
+                throw markOffline(networkError); // şəbəkə qatı (cavab gəlməyib); HTTP xətaları aşağıda
             })
             .then(function (response) {
                 return response.text().then(function (text) {
@@ -123,4 +163,4 @@
                 });
             });
     };
-})(window);
+})(window, document);

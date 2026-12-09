@@ -324,6 +324,8 @@
             if (window.EMSAppealsReview && window.EMSAppealsReview.init) {
                 window.EMSAppealsReview.init();
             }
+            // Bu apellyasiya üçün yazılıb göndərilməmiş qərar/izah varsa bərpa olunur (core/form_draft.js).
+            if (window.EMSFormDraft) { window.EMSFormDraft.scan(modalBody); }
         });
     });
 
@@ -357,6 +359,7 @@
             .then(function (r) { return r.json(); })
             .then(function (d) {
                 if (d && d.ok) {
+                    form.dispatchEvent(new CustomEvent("ems:draft-clear", { bubbles: true }));
                     var modal = getModal(modalEl);
                     if (modal) { modal.hide(); }
                     reloadManageList(panel);
@@ -376,7 +379,11 @@
                     modalBody.scrollTop = 0;
                 }
             })
-            .catch(function () {
+            .catch(function (err) {
+                // İnternet yoxdur: forma açıq qalır (yazılan itmir), başqa səhifəyə keçilmir.
+                if (err && err.name === "TypeError" && window.EMSCore && window.EMSCore.notifyOffline && window.EMSCore.notifyOffline()) {
+                    return;
+                }
                 window.location.href = form.getAttribute("action") || window.location.href;
             });
     });

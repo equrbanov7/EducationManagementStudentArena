@@ -167,6 +167,12 @@ def _questions(survey):
     return list(survey.template.questions.select_related("page").order_by("page__order", "order", "code"))
 
 
+def _storage_key(request, survey) -> str:
+    """Cavabların cihazdakı nüsxəsinin açarı (localStorage, sahib 2026-12-09) — yalnız brauzerdə qalır,
+    serverə qayıtmır; anonim sorğuda da kimliyi açmır. «Təşəkkür» səhifəsi eyni açarla nüsxəni silir."""
+    return f"ems-survey-{survey.pk}-{request.user.pk}"
+
+
 def _form_context(request, survey, questions, values=None, errors=None):
     required = sum(1 for question in questions if question.required)
     return {
@@ -177,7 +183,7 @@ def _form_context(request, survey, questions, values=None, errors=None):
         "required_total": required,
         "privacy_hint": pgettext("surveys.question", TEXT_PRIVACY_HINT),
         "draft_url": reverse("surveys:draft", args=[survey.pk]) if not survey.anonymous else "",
-        "storage_key": f"ems-survey-{survey.pk}-{request.user.pk}",
+        "storage_key": _storage_key(request, survey),
         "inbox_url": reverse("accounts:profile") + "?section=surveys-inbox",
     }
 
@@ -323,5 +329,6 @@ def thanks(request, survey_id):
             "survey": survey,
             "inbox_url": reverse("accounts:profile") + "?section=surveys-inbox",
             "home_url": reverse("surveys:home"),
+            "storage_key": _storage_key(request, survey),
         },
     )

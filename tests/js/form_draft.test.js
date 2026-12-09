@@ -1,0 +1,269 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   core/form_draft.js — uzun formaların brauzer qaralaması (sahib 2026-12-09: «internet gedəndə yazdığı itməsin»).
+
+   * Yazdıqca qaralama `localStorage`-a düşür (istifadəçi + yol + açar); fayl/parol/gizli/CSRF düşmür.
+   * Açılışda serverin dəyərindən fərqli qaralama bərpa olunur + «bərpa olundu» zolağı; «Ləğv et» server dəyərini
+     qaytarır. Eyni / 7 gündən köhnə qaralama silinir.
+   * `ems:draft-clear` (AJAX uğuru) və tam səhifə POST-dan sonrakı açılış (forma yoxdur / uğur bildirişi) — silinir;
+     xəta bildirişi ilə qayıdanda qalır.
+   * Sonradan açılan modal (`scan`), bir formada çox obyekt (`data-ems-draft-item` + `restore`).
+   Fayllar OLDUĞU KİMİ icra olunur (ems_ajax_init + core/form_draft).
+   ═══════════════════════════════════════════════════════════════════════════ */
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+const { JSDOM, VirtualConsole } = require("jsdom");
+
+const ROOT = path.resolve(__dirname, "..", "..");
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
+const INIT = read("static/js/ems_ajax_init.js");
+const DRAFT = read("static/js/core/form_draft.js");
+
+const URL = "http://localhost/appeals/create/7/";
+const KEY = "ems-draft:u1:/appeals/create/7/:appeal-create-7";
+const I18N =
+    '<div hidden data-ems-draft-i18n data-user="u1" data-msg-restored="restored" data-msg-discard="discard"' +
+    ' data-msg-offline-request="offline"></div>';
+
+const FORM =
+    '<form method="post" action="/appeals/create/7/" data-ems-draft="appeal-create-7">' +
+    '<input type="hidden" name="csrfmiddlewaretoken" value="tok">' +
+    '<input type="hidden" name="secret" value="s">' +
+    '<input type="password" name="pw" value="">' +
+    '<input type="file" name="doc">' +
+    '<input type="text" name="title" value="server title">' +
+    '<textarea name="comment">server comment</textarea>' +
+    '<select name="kind"><option value="">—</option><option value="a">A</option><option value="b" selected>B</option></select>' +
+    '<input type="checkbox" name="agree" value="1">' +
+    '<button type="submit">send</button>' +
+    "</form>";
+
+function load({ body = FORM, url = URL, local = {}, session = {}, extra = "", performance } = {}) {
+    const virtualConsole = new VirtualConsole(); // jsdom «form submission not implemented» səsini susdur
+    const dom = new JSDOM("<!doctype html><html><body>" + I18N + extra + body + "</body></html>", {
+        runScripts: "outside-only",
+        url,
+        virtualConsole,
+    });
+    const { window } = dom;
+    Object.entries(local).forEach(([k, v]) => window.localStorage.setItem(k, JSON.stringify(v)));
+    Object.entries(session).forEach(([k, v]) => window.sessionStorage.setItem(k, JSON.stringify(v)));
+    if (performance) window.performance.getEntriesByType = () => [performance];
+    window.eval(INIT);
+    window.eval(DRAFT);
+    return window;
+}
+
+const settle = (ms = 10) => new Promise((resolve) => setTimeout(resolve, ms));
+const $ = (window, selector) => window.document.querySelector(selector);
+const stored = (window, key = KEY) => JSON.parse(window.localStorage.getItem(key) || "null");
+
+function type(window, selector, value) {
+    const field = $(window, selector);
+    field.value = value;
+    field.dispatchEvent(new window.Event("input", { bubbles: true }));
+}
+
+test("typing saves a debounced draft of the visible fields only (no csrf / hidden / password / file)", async () => {
+    const window = load();
+    await settle();
+    type(window, '[name="comment"]', "my long explanation");
+    assert.equal(stored(window), null, "debounced — nothing written yet");
+    await settle(700);
+    const draft = stored(window);
+    assert.ok(draft && draft.at, "draft written with a timestamp");
+    assert.equal(draft.values["comment#0"], "my long explanation");
+    assert.equal(draft.values["title#0"], "server title");
+    assert.equal(draft.values["kind#0"], "b");
+    assert.equal(draft.values["agree=1"], false);
+    const keys = Object.keys(draft.values).join(" ");
+    assert.ok(!/csrf|secret|pw|doc/.test(keys), "skipped fields: " + keys);
+    window.close();
+});
+
+test("going back to the server values removes the draft", async () => {
+    const window = load();
+    await settle();
+    type(window, '[name="title"]', "changed");
+    await settle(700);
+    assert.ok(stored(window));
+    type(window, '[name="title"]', "server title");
+    await settle(700);
+    assert.equal(stored(window), null);
+    window.close();
+});
+
+test("a different draft is restored on load with a banner; «discard» brings back the server values", async () => {
+    const window = load({
+        local: { [KEY]: { values: { "title#0": "server title", "comment#0": "typed offline", "kind#0": "a", "agree=1": true }, at: Date.now() } },
+    });
+    let changes = 0;
+    window.document.addEventListener("change", () => (changes += 1));
+    await settle();
+    assert.equal($(window, '[name="comment"]').value, "typed offline");
+    assert.equal($(window, '[name="kind"]').value, "a");
+    assert.equal($(window, '[name="agree"]').checked, true);
+    assert.ok(changes >= 3, "change events let page widgets follow the restored values");
+    const bar = $(window, "[data-ems-draft-bar]");
+    assert.ok(bar, "banner shown");
+    assert.match(bar.textContent, /restored/);
+    assert.equal(bar.parentNode, $(window, "form"), "banner sits at the top of the form");
+
+    $(window, "[data-ems-draft-discard]").click();
+    assert.equal($(window, '[name="comment"]').value, "server comment");
+    assert.equal($(window, '[name="kind"]').value, "b");
+    assert.equal($(window, '[name="agree"]').checked, false);
+    assert.equal($(window, "[data-ems-draft-bar]"), null);
+    assert.equal(stored(window), null);
+    window.close();
+});
+
+test("a draft equal to what the server shows, or older than 7 days, is dropped without a banner", async () => {
+    const same = load({ local: { [KEY]: { values: { "title#0": "server title", "comment#0": "server comment" }, at: Date.now() } } });
+    await settle();
+    assert.equal(stored(same), null);
+    assert.equal($(same, "[data-ems-draft-bar]"), null);
+    same.close();
+
+    const old = load({
+        local: { [KEY]: { values: { "comment#0": "ancient" }, at: Date.now() - 8 * 24 * 3600 * 1000 } },
+    });
+    await settle();
+    assert.equal($(old, '[name="comment"]').value, "server comment");
+    assert.equal(stored(old), null);
+    old.close();
+});
+
+test("drafts are per user: another account's draft on the same browser is not restored", async () => {
+    const other = "ems-draft:u2:/appeals/create/7/:appeal-create-7";
+    const window = load({ local: { [other]: { values: { "comment#0": "someone else" }, at: Date.now() } } });
+    await settle();
+    assert.equal($(window, '[name="comment"]').value, "server comment");
+    assert.ok(stored(window, other), "the other user's draft is left alone");
+    window.close();
+});
+
+test("`ems:draft-clear` (AJAX success) removes the draft", async () => {
+    const window = load();
+    await settle();
+    type(window, '[name="comment"]', "sent via fetch");
+    await settle(700);
+    assert.ok(stored(window));
+    $(window, "form").dispatchEvent(new window.CustomEvent("ems:draft-clear", { bubbles: true }));
+    assert.equal(stored(window), null);
+    await settle(700);
+    assert.equal(stored(window), null, "the cleared values are the new baseline");
+    window.close();
+});
+
+test("a real full-page submit is remembered; the next page without the form clears the draft", async () => {
+    const window = load();
+    await settle();
+    type(window, '[name="comment"]', "posted");
+    $(window, "form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+    assert.ok(stored(window), "draft flushed immediately before the POST leaves");
+    const pending = JSON.parse(window.sessionStorage.getItem("ems-draft:pending"));
+    assert.equal(pending.key, KEY);
+    const draft = stored(window);
+    window.close();
+
+    const next = load({ body: "<p>list page</p>", url: "http://localhost/appeals/", local: { [KEY]: draft }, session: { "ems-draft:pending": pending } });
+    await settle();
+    assert.equal(stored(next), null);
+    assert.equal(next.sessionStorage.getItem("ems-draft:pending"), null);
+    next.close();
+});
+
+test("a prevented submit (client validation / AJAX) is not treated as sent", async () => {
+    const window = load();
+    await settle();
+    $(window, "form").addEventListener("submit", (event) => event.preventDefault());
+    $(window, "form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+    assert.equal(window.sessionStorage.getItem("ems-draft:pending"), null);
+    window.close();
+});
+
+test("back on the same form after a POST: an error message keeps the draft, a success message clears it", async () => {
+    const draft = { values: { "comment#0": "posted text" }, at: Date.now() };
+    const pending = { key: KEY, base: KEY, at: Date.now() };
+    const errorToast = '<div class="toast-container"><div class="alert app-toast app-toast--error" data-toast-item>bad</div></div>';
+    const failed = load({ local: { [KEY]: draft }, session: { "ems-draft:pending": pending }, extra: errorToast, performance: { redirectCount: 1 } });
+    await settle();
+    assert.equal($(failed, '[name="comment"]').value, "posted text", "restored after a failed save");
+    assert.ok(stored(failed));
+    failed.close();
+
+    const okToast = '<div class="toast-container"><div class="alert app-toast app-toast--success" data-toast-item>ok</div></div>';
+    const saved = load({ local: { [KEY]: draft }, session: { "ems-draft:pending": pending }, extra: okToast });
+    await settle();
+    assert.equal($(saved, '[name="comment"]').value, "server comment");
+    assert.equal(stored(saved), null);
+    saved.close();
+
+    const redirected = load({ local: { [KEY]: draft }, session: { "ems-draft:pending": pending }, performance: { redirectCount: 1 } });
+    await settle();
+    assert.equal(stored(redirected), null, "redirect without an error message = saved");
+    redirected.close();
+});
+
+test("a form inserted later (AJAX modal) is restored by `EMSFormDraft.scan` and on first focus", async () => {
+    const key = "ems-draft:u1:/profile/:appeal-review-5";
+    const window = load({
+        body: '<div id="modal"></div>',
+        url: "http://localhost/profile/",
+        local: { [key]: { values: { "response_1#0": "half-written reply" }, at: Date.now() } },
+    });
+    await settle();
+    const host = $(window, "#modal");
+    host.innerHTML = '<form data-ems-draft="appeal-review-5"><textarea name="response_1"></textarea></form>';
+    window.EMSFormDraft.scan(host);
+    assert.equal($(window, '[name="response_1"]').value, "half-written reply");
+    assert.ok($(window, "[data-ems-draft-bar]"));
+
+    host.innerHTML = '<form data-ems-draft="appeal-review-5"><textarea name="response_1"></textarea></form>';
+    $(window, '[name="response_1"]').dispatchEvent(new window.FocusEvent("focusin", { bubbles: true }));
+    assert.equal($(window, '[name="response_1"]').value, "half-written reply", "restored on first focus too");
+    window.close();
+});
+
+test("one modal for many objects: `data-ems-draft-item` + `restore()` keep drafts apart; manual containers wait", async () => {
+    const base = "ems-draft:u1:/journal/9/:jd-lesson-9";
+    const window = load({
+        url: "http://localhost/journal/9/",
+        body:
+            '<div data-ems-draft="jd-lesson-9" data-ems-draft-manual data-ems-draft-fields="topic off_*">' +
+            '<div data-ems-draft-banner></div><input name="topic" value=""><textarea name="off_reason"></textarea>' +
+            '<input name="room" value=""></div>',
+        local: { [base + ":/lesson/2/"]: { values: { "topic#0": "Lesson two topic" }, at: Date.now() } },
+    });
+    await settle();
+    const box = $(window, "[data-ems-draft]");
+    assert.equal($(window, '[name="topic"]').value, "", "manual: nothing restored on page load");
+
+    box.setAttribute("data-ems-draft-item", "/lesson/1/");
+    window.EMSFormDraft.restore(box);
+    assert.equal($(window, '[name="topic"]').value, "");
+    type(window, '[name="topic"]', "Lesson one topic");
+    type(window, '[name="room"]', "A-101");
+    await settle(700);
+    assert.deepEqual(stored(window, base + ":/lesson/1/").values, { "topic#0": "Lesson one topic", "off_reason#0": "" });
+
+    $(window, '[name="topic"]').value = ""; // JS modal refills for another lesson
+    box.setAttribute("data-ems-draft-item", "/lesson/2/");
+    window.EMSFormDraft.restore(box);
+    assert.equal($(window, '[name="topic"]').value, "Lesson two topic");
+    assert.ok($(window, "[data-ems-draft-banner] [data-ems-draft-bar]"), "banner goes into the slot");
+    window.close();
+});
+
+test("`ems:offline-blocked` writes the draft immediately (no debounce wait)", async () => {
+    const window = load();
+    await settle();
+    $(window, '[name="comment"]').value = "typed just before the click";
+    $(window, "form").dispatchEvent(new window.CustomEvent("ems:offline-blocked", { bubbles: true }));
+    assert.equal(stored(window).values["comment#0"], "typed just before the click");
+    window.close();
+});

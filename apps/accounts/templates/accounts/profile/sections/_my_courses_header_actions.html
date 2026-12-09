@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n course_resources %}
 {% comment %}«Kurslarım» başlıq əməlləri — görünüş açarı (şəbəkə / siyahı, `my_courses_list.js`, seçim brauzerdə yadda
 qalır) + «Yeni kurs» (modal: `courses/js/create_course_modal.js` `.js-open-create-course` çəngəlini dinləyir — sinif
 adı SAXLANILIR). `partials/ems_ui/_content_header.html` bunu `header_actions_include` ilə gətirir.{% endcomment %}
@@ -21,9 +21,12 @@ adı SAXLANILIR). `partials/ems_ui/_content_header.html` bunu `header_actions_in
     <i class="fas fa-building-columns" aria-hidden="true"></i> {% trans "Kurs kataloqu" context "courses.catalog" %}
 </a>
 {# 2026-12-05 (sahib): sertifikatlı kursun verdiyi sertifikatın nümunəsi — «necə görünür?» #}
+{# 2026-12-09: «Sistem tənzimləmələri» → «Kurslar» açarı sönülüdürsə göstərilmir. #}
+{% course_certificates_on as cert_on %}{% if cert_on %}
 <a href="{% url 'courses:certificate_sample' %}" class="ems-btn ems-btn--ghost" data-mc-cert-sample-link>
     <i class="fas fa-award" aria-hidden="true"></i> {% trans "Sertifikat nümunəsi" context "courses.certificate" %}
 </a>
+{% endif %}
 {# 2026-12-02: bütün kurslarımın baxış / bəyənmə statistikası #}
 <a href="{% url 'courses:analytics' %}" class="ems-btn ems-btn--ghost" data-mc-stats-link
    target="_blank" rel="noopener">

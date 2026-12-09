@@ -365,6 +365,10 @@
             initDropzone(root, drop);
         });
         initOptions(root);
+        // Yazılıb saxlanmamış sual mətni/variantlar (internet kəsilib, modal bağlanıb) — core/form_draft.js.
+        if (window.EMSFormDraft) {
+            window.EMSFormDraft.scan(root);
+        }
         // Modalda: ilk xətalı sahəyə, yoxdursa sual mətninə fokus (klaviatura istifadəçisi üçün).
         if (root.classList.contains("qf--modal")) {
             var first = root.querySelector('[aria-invalid="true"]:not([type="file"])') || root.querySelector("textarea");

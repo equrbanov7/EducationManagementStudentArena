@@ -169,6 +169,9 @@
         setStep(3); // stepper: Yeni dərs addımı
         modal.hidden = false;
         lockPageScroll();
+        // Bu dərs üçün yazılıb göndərilməmiş mövzu/səbəb (internet kəsilib) — core/form_draft.js; açar dərsə görədir.
+        form.setAttribute("data-ems-draft-item", editing ? editData.actionUrl || "edit" : "new");
+        if (window.EMSFormDraft) window.EMSFormDraft.restore(form);
     }
 
     G.openModal = openModal;

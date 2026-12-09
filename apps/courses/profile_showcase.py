@@ -20,6 +20,7 @@ from django.urls import reverse
 from core.tenancy import get_request_organization
 
 from . import presentation
+from .certificates.switch import certificates_enabled
 from .course_list import _count_subquery
 from .models import Course, CourseCertificate, CourseTopic
 
@@ -92,12 +93,14 @@ def public_showcase_context(request, profile_user) -> dict:
         from urllib.parse import urlencode
 
         more_url = f"{reverse('courses:catalog')}?{urlencode({'show': 'open', 'q': full_name})}"
+    # 2026-12-09 (sahib): «Sistem tənzimləmələri»ndə kurs sertifikatları sönülüdürsə profildə də görünmür.
+    certificates_on = certificates_enabled()
     return {
         "courses": courses,
         "courses_total": total,
         "courses_more_url": more_url,
-        "certificates": _certificates(request, organization, profile_user),
-        "has_certified_course": any(course.certificate_enabled for course in courses),
+        "certificates": _certificates(request, organization, profile_user) if certificates_on else [],
+        "has_certified_course": certificates_on and any(course.certificate_enabled for course in courses),
     }
 
 

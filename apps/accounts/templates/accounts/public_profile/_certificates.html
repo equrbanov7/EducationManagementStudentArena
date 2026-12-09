@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n course_resources %}
 {% comment %}Açıq profil: «Sertifikatlar» (2026-12-05, sahib) — iki mənbə bir kartda:
 1) sistemdə QAZANILMIŞ kurs sertifikatları (`showcase.certificates`) — kənar baxan publik yoxlama səhifəsinə
    (`/yoxla/<kod>/`, maskalı ad), sahib öz daxili sertifikat səhifəsinə gedir;
@@ -7,7 +7,9 @@ Sahibin önizləməsində boşdursa — necə doldurmaq + nümunə sertifikat ke
 <section class="ppx-card" aria-labelledby="ppx-certs-title">
     <div class="ppx-card__bar">
         <h2 class="ppx-card__title" id="ppx-certs-title"><i class="fas fa-award" aria-hidden="true"></i>{% trans 'Sertifikatlar' context 'accounts.public_profile' %}</h2>
+        {% course_certificates_on as cert_on %}{% if cert_on %}
         <a class="ppx-more" href="{% url 'courses:certificate_sample' %}">{% trans 'Kurs sertifikatı nümunəsi' context 'accounts.public_profile' %} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        {% endif %}
     </div>
     {% if showcase.certificates %}
     <ul class="ppx-certs">
