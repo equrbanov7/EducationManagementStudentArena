@@ -106605,6 +106605,11 @@ msgstr "Mode of study: %(form)s."
 
 #, python-format
 msgctxt "registrar.arayis"
+msgid "Təhsil dili: %(language)s."
+msgstr "Language of instruction: %(language)s."
+
+#, python-format
+msgctxt "registrar.arayis"
 msgid "Qəbul ili: %(year)s."
 msgstr "Year of admission: %(year)s."
 
@@ -106678,6 +106683,10 @@ msgstr "Year of study"
 msgctxt "verification.fact"
 msgid "Təhsil forması"
 msgstr "Mode of study"
+
+msgctxt "verification.fact"
+msgid "Təhsil dili"
+msgstr "Language of instruction"
 
 msgctxt "verification.fact"
 msgid "Tələbənin statusu"

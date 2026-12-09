@@ -28,7 +28,7 @@ from django.utils import timezone, translation
 from django.utils.translation import pgettext
 
 from apps.registrar import enrollment_certificate_pdf, transcript_pdf
-from apps.registrar.models import AcademicStatus
+from apps.registrar.models import AcademicStatus, InstructionLanguage
 from apps.verification.public import DocType, issue_sealed_document, mask_holder_name
 
 _CTX = "registrar.arayis"
@@ -62,6 +62,8 @@ class CertificateFacts:
     group: str
     education_form: str
     admission_year: int
+    #: Tədris dili (2026-12-09, MR-001321: xarici universitetə «ingilis dilində oxuyuram» arayışı).
+    instruction_language: str = ""
 
 
 def _academic_year_start(today: dt.date) -> int:
@@ -154,6 +156,35 @@ def _full_name(student) -> str:
     return name or student.username
 
 
+#: Qrupun ``settings.language_sector`` / köhnə ``sector`` yazılışları → ``InstructionLanguage``.
+_SECTOR_LANGUAGE = {
+    "az": InstructionLanguage.AZ,
+    "aze": InstructionLanguage.AZ,
+    "en": InstructionLanguage.EN,
+    "ing": InstructionLanguage.EN,
+    "eng": InstructionLanguage.EN,
+    "ru": InstructionLanguage.RU,
+    "rus": InstructionLanguage.RU,
+    "de": InstructionLanguage.DE,
+    "alm": InstructionLanguage.DE,
+}
+
+
+def _az_lower(text: str) -> str:
+    """Azərbaycan kiçik hərfi: «İngilis» → «ingilis» (``str.lower`` «i̇» birləşən nöqtə qoyur)."""
+    return str(text or "").replace("İ", "i").replace("I", "ı").lower()
+
+
+def instruction_language_label(record) -> str:
+    """Tədris dili: qeydin ATİS sahəsi, yoxdursa qrupun dil bölməsi; heç biri yoxdursa boş (sətir çıxmır)."""
+    code = str(getattr(record, "instruction_language", "") or "")
+    if not code and record.group_id:
+        raw = record.group.settings if isinstance(record.group.settings, dict) else {}
+        sector = str(raw.get("language_sector") or raw.get("sector") or "").strip().casefold()
+        code = _SECTOR_LANGUAGE.get(sector, "")
+    return str(InstructionLanguage(code).label) if code in InstructionLanguage.values else ""
+
+
 def build_facts(record, *, today=None) -> CertificateFacts:
     program = record.program
     group = record.group if record.group_id else None
@@ -174,6 +205,7 @@ def build_facts(record, *, today=None) -> CertificateFacts:
         group=str(getattr(group, "name", "") or ""),
         education_form=str(education_form),
         admission_year=int(record.admission_year),
+        instruction_language=instruction_language_label(record),
     )
 
 
@@ -240,6 +272,10 @@ def body_paragraphs(*, organization, facts: CertificateFacts, place: str) -> lis
     paragraphs = [main]
     if facts.education_form:
         paragraphs.append(pgettext(_CTX, "Təhsil forması: %(form)s.") % {"form": facts.education_form.lower()})
+    if facts.instruction_language:
+        paragraphs.append(
+            pgettext(_CTX, "Təhsil dili: %(language)s.") % {"language": _az_lower(facts.instruction_language)}
+        )
     paragraphs.append(pgettext(_CTX, "Qəbul ili: %(year)s.") % {"year": facts.admission_year})
     if place:
         paragraphs.append(pgettext(_CTX, "Arayış %(place)s təqdim edilmək üçün verilir.") % {"place": place})
@@ -261,6 +297,8 @@ def public_payload(*, organization, record, facts: CertificateFacts, place: str 
     ]
     if facts.education_form:
         facts_list.append(["education_form", facts.education_form])
+    if facts.instruction_language:
+        facts_list.append(["instruction_language", facts.instruction_language])
     facts_list.append(["student_status", pgettext(_CTX, "Aktiv tələbə")])
     return {
         "org": organization.name,
