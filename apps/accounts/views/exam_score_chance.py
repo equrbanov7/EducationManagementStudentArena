@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
+from django.apps import apps as django_apps
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import JsonResponse
@@ -37,8 +38,7 @@ from apps.accounts.services import exam_chance_grant
 from apps.accounts.services.exam_center_decide import can_exam_center_decide
 from apps.exams.models import Exam
 from apps.exams.public import SecondChanceError
-from apps.registrar.models import Enrollment, ExamChanceGrant, ExamChanceReason, FinalGrade, RetakeStatus
-from apps.registrar.public import exam_score_retake, retake_chance
+from apps.registrar.public import ExamChanceReason, RetakeStatus, exam_score_retake, retake_chance
 from core.media_urls import protected_media_url
 
 from ._helpers import _get_active_organization
@@ -77,7 +77,8 @@ def _target(request, params):
     except (TypeError, ValueError):
         return _bad(pgettext(_CTX, "Tələbə tapılmadı."), status=404)
     enrollment = (
-        Enrollment.objects.filter(pk=enrollment_id, offering=offering, organization_id=offering.organization_id)
+        django_apps.get_model("registrar", "Enrollment")
+        .objects.filter(pk=enrollment_id, offering=offering, organization_id=offering.organization_id)
         .select_related("student", "offering", "offering__subject", "organization")
         .first()
     )
@@ -175,7 +176,9 @@ def _row_state(enrollment, request, assessment):
 
     row = {
         "enrollment": enrollment,
-        "has_score": FinalGrade.objects.filter(enrollment=enrollment, exam_score__isnull=False).exists(),
+        "has_score": django_apps.get_model("registrar", "FinalGrade")
+        .objects.filter(enrollment=enrollment, exam_score__isnull=False)
+        .exists(),
     }
     can_appeal = service.exam_score_period_lock.change_permissions(request.user, enrollment.organization)[1]
     exam_score_retake.attach_rows([row], user=request.user, can_appeal=can_appeal)
@@ -187,9 +190,11 @@ def _row_state(enrollment, request, assessment):
 
 def _payload(request, offering, assessment, enrollment) -> dict:
     student = enrollment.student
-    grants = ExamChanceGrant.objects.filter(
-        organization_id=offering.organization_id, student=student, subject_id=offering.subject_id
-    ).order_by("-created_at")
+    grants = (
+        django_apps.get_model("registrar", "ExamChanceGrant")
+        .objects.filter(organization_id=offering.organization_id, student=student, subject_id=offering.subject_id)
+        .order_by("-created_at")
+    )
     return {
         "ok": True,
         "assessment": assessment,

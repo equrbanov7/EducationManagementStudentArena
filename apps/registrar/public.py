@@ -29,7 +29,7 @@ from apps.registrar.gradebook_marks import recompute_absence_hours_many
 from apps.registrar.integrity import eligible_instructor_user_ids
 from apps.registrar.journal_access_diagnostics import journal_access_diagnostics
 from apps.registrar.midterm_bridge import record_midterm_result, student_interim_rows
-from apps.registrar.models import StudentAcademicRecord
+from apps.registrar.models import ExamChanceReason, RetakeStatus, StudentAcademicRecord
 from apps.registrar.services import enroll_student_in_subject
 from apps.registrar.signals import enrollments_activated, student_group_changed
 from apps.registrar.teaching_hours import recorded_teaching_hours
@@ -40,6 +40,8 @@ from .student_display_policy import absence_usage  # noqa: F401 — query-free d
 # İmtahan mərkəzi ↔ jurnal körpüsü — exams bu fasad üzərindən çağırır (exam_bridge.py).
 __all__ = [
     "recorded_teaching_hours",
+    "ExamChanceReason",
+    "RetakeStatus",
     "eligible_instructor_user_ids",
     "journal_access_diagnostics",
     "enroll_student_in_subject",
