@@ -38,7 +38,7 @@ from django.core.cache import cache
 from django.db.models import Q, TextField
 from django.db.models.functions import Cast
 
-from . import analytics, exam_eligibility, exam_score_ledger, exempt_final, final_results_cache, finals
+from . import analytics, exam_eligibility, exam_score_ledger, exempt_final, final_results_cache, finals, grading_scale
 from .final_results_cache import remember, stamp_of  # noqa: F401 — exams fasaddan işlədir (törəmə keşlər)
 from .models import CourseOffering, Enrollment, ExamScoreEntry, ExamScoreEntryKind
 from .models.catalog_meta import EducationForm
@@ -49,7 +49,8 @@ STALE_TTL = 6 * 3600
 #: Eyni dəsti paralel iki sorğu qurmasın (dogpile): ikinci gələn birincinin nəticəsini gözləyir.
 BUILD_LOCK_TTL = 180
 BUILD_WAIT_SECONDS = 90
-CACHE_VERSION = 4
+#: 5 (2026-12-09): kəsilmiş nəticənin hərfi F (imtahan < minimum) — köhnə dəstlər işlənmir.
+CACHE_VERSION = 5
 
 #: Kompakt sətir: yazılış üzrə bir tuple.
 ROW_FIELDS = (
@@ -281,12 +282,14 @@ def _row(enrollment, result, maps, kinds, ledger, offering_kind) -> tuple:
         status, reason = "none", ""
     # Köçürülmüş «yalnız giriş» kursu: yekun = giriş balı (imtahan yoxdur) — göstərilir.
     shown = graded or bool(result.get("legacy_entry_only"))
-    # ``evaluate_enrollment`` hərf qaytarmır (yalnız ``gpa``) — eyni yuvarlaqlaşdırılmış yekundan, finals güzgüsü.
-    # Buraxılmayan (q/b, bal yoxdur) da kəsilmişdir → F.
-    if shown:
-        letter = finals.score_to_letter(result.get("total"), maps.get("organization"))[0] or ""
-    else:
-        letter = "F" if status == "failed" else ""
+    # ``evaluate_enrollment`` hərf qaytarmır (yalnız ``gpa``) — eyni yuvarlaqlaşdırılmış yekundan, TƏK qayda
+    # (``grading_scale.result_letter``): kəsilmiş nəticə — q/b, imtahan < minimum (sahib 2026-12-09) — F.
+    failed = status == "failed"
+    letter = ""
+    if shown or failed:
+        letter, _gpa = grading_scale.result_letter(
+            result.get("total"), failed=failed, organization=maps.get("organization")
+        )
     entry = int(result.get("entry_score") or 0)
     return (
         key,

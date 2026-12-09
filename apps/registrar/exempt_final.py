@@ -119,8 +119,8 @@ def result_for(score, *, organization=None, pass_threshold=None) -> dict:
     """``finals.compute_final_result`` ilə EYNİ açarlar — giriş/çıxış YOXDUR (``None``), yekun = azad yekunu."""
     total = Decimal(int(score))
     threshold = int(pass_threshold if pass_threshold is not None else _DEFAULT_PASS)
-    letter, gpa = grading_scale.score_to_letter(total, organization)
     passed = total >= threshold
+    letter, gpa = grading_scale.result_letter(total, failed=not passed, organization=organization)
     return {
         "entry_score": None,
         "entry_parts": None,
@@ -186,7 +186,12 @@ def offering_rows(offering, *, include_recognition=True) -> list:
         is_recognized = item.reason_code == RECOGNITION_REASON_CODE
         entry = None if is_recognized else latest.get(item.enrollment_id)
         score = recognized.get(item.pk) if is_recognized else (entry.new_score if entry is not None else None)
-        letter = grading_scale.score_to_letter(score, offering.organization)[0] if score is not None else ""
+        passed = score is not None and score >= threshold
+        letter = (
+            grading_scale.result_letter(score, failed=not passed, organization=offering.organization)[0]
+            if score is not None
+            else ""
+        )
         rows.append(
             {
                 "enrollment": item.enrollment,
@@ -199,7 +204,7 @@ def offering_rows(offering, *, include_recognition=True) -> list:
                 "score": score,
                 "score_display": str(int(score)) if score is not None else "",
                 "letter": letter,
-                "passed": score is not None and score >= threshold,
+                "passed": passed,
                 "entered_by": entry.entered_by_name if entry is not None else "",
                 "entered_at": entry.created_at if entry is not None else None,
                 "evidence_url": _file_url(entry.evidence) if entry is not None else "",

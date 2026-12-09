@@ -110,6 +110,24 @@ def score_to_letter(total, organization=None) -> tuple[str, Decimal]:
     return bands[-1][1], bands[-1][2]
 
 
+def failing_letter(organization=None) -> tuple[str, Decimal]:
+    """Kəsilmə bandı (şkalanın sonuncusu, default «F», GPA 0) — ``(hərf, GPA nöqtəsi)``."""
+    bands = bands_for(organization)
+    return bands[-1][1], bands[-1][2]
+
+
+def result_letter(total, *, failed, organization=None) -> tuple[str, Decimal]:
+    """Yekun nəticənin hərfi + GPA nöqtəsi — TƏK qayda (bütün səthlər bunu çağırır).
+
+    Sahib 2026-12-09: «F qalmalıdı, 17 yığmıyıbsa imtahanda F-di bu» — kəsilmiş nəticə (q/b qadağası, imtahan balı
+    sxemin minimumundan aşağı, və ya yekun keçid həddindən aşağı) yekun balından asılı olmayaraq kəsilmə bandını
+    alır; yalnız keçən / hələ qərarsız nəticə yekun balının bandını alır. Bal DƏYİŞMİR — yalnız hərf.
+    """
+    if failed:
+        return failing_letter(organization)
+    return score_to_letter(total, organization)
+
+
 def legend(organization=None) -> list[tuple[str, int, int, str]]:
     """Şkalanın oxunaqlı cədvəli: ``[(hərf, min, max, söz)]`` — ``[("A", 91, 100, "əla"), …, ("F", 0, 50, …)]``.
 
