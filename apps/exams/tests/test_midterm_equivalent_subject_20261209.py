@@ -145,6 +145,45 @@ class EquivalentSubjectMidtermTests(_MidtermSetup):
         self._finish(*self._variant_exam(), correct=3)
         self.assertIsNone(self._score_row())
 
+    def _family_own_card_journal(self, instructor):
+        """Qrupun alt qrupunda (ailədə) imtahanın ÖZ kartının jurnalı — 233 K ing / 233 K az halının modeli."""
+        from apps.organizations.models import OrgUnit
+        from core.constants import OrgUnitType
+
+        with bypass_rls():
+            spec = OrgUnit.objects.create(
+                organization=self.org, name="EQ spec", slug="eq-spec", unit_type=OrgUnitType.SPECIALTY
+            )
+            OrgUnit.objects.filter(pk=self.group.pk).update(parent=spec)
+            sibling = OrgUnit.objects.create(
+                organization=self.org,
+                name="EQ sub",
+                slug="eq-sub",
+                unit_type=OrgUnitType.GROUP,
+                parent=spec,
+                settings={"parent_group": str(self.group.pk)},
+            )
+            CourseOffering.objects.create(
+                organization=self.org, subject=self.variant, group=sibling, period=self.period, instructor=instructor
+            )
+
+    def test_family_own_card_journal_of_another_teacher_does_not_block(self):
+        """Sahib 2026-12-10 (imtahan 145): ailədəki BAŞQA müəllimin öz-kart jurnalı ing tələbəsinin jurnalı deyil."""
+        self._family_own_card_journal(self.other_teacher)
+        exam, options = self._variant_exam()
+        self._finish(exam, options, correct=3)
+        self.assertEqual(self._score_row().score, Decimal("30"))
+        with bypass_rls():
+            why = exam_subject_equivalence.explain(
+                self.org, student_id=self.student.pk, subject_id=self.variant.pk, period=self.period, exam_id=exam.pk
+            )
+        self.assertEqual("linked=0 teacher=1 group=1 blocked=0", why)
+
+    def test_family_own_card_journal_of_the_exam_teacher_still_blocks(self):
+        self._family_own_card_journal(self.teacher)
+        self._finish(*self._variant_exam(), correct=3)
+        self.assertIsNone(self._score_row())
+
     def test_same_card_path_is_unchanged(self):
         with mock.patch.object(exam_subject_equivalence, "match_student") as spy:
             self._finish(*self._exam(), correct=2)
