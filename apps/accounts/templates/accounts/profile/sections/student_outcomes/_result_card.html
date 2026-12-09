@@ -11,6 +11,7 @@ test balı + `appeal` səhifə üçün `fill_my_results_scores`-dan). Mobil-önc
             <h3 class="mr-card__title">{{ item.title }}</h3>
             <p class="mr-card__meta">
                 <span class="mr-card__type">{{ item.type_label }}</span>
+                {% if item.stage %}<span class="mr-card__stage mr-card__stage--{{ item.stage_key }}">{{ item.stage }}</span>{% endif %}
                 {% if item.kind %}<span class="mr-card__kind">{{ item.kind }}</span>{% endif %}
                 {% if item.category == 'academic' %}
                     {% if item.academic.period_label %}<span class="mr-card__when"><i class="far fa-calendar-alt" aria-hidden="true"></i> {{ item.academic.period_label }}</span>{% endif %}

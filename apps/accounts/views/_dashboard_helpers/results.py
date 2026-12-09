@@ -181,6 +181,10 @@ def _collect_my_results(request, filter_type=None, search=None, year=None, seaso
                     "category": "exams",
                     "title": display_exam_title(attempt.exam),
                     "kind": attempt.exam.get_exam_type_display() or pgettext_lazy("accounts.my_results.kind", "exam"),
+                    # Sahib 2026-12-10: kartda imtahanın MƏRHƏLƏSİ (Sınaq / Midterm / Final) da görünsün — əvvəl yalnız
+                    # format («Test») yazılırdı. Mərhələ və format ayrıca çiplərdir (stage ≠ kind, sahib 2026-12-05).
+                    "stage": attempt.exam.get_exam_type_extended_display() if attempt.exam.exam_type_extended else "",
+                    "stage_key": attempt.exam.exam_type_extended or "",
                     "icon": _standard_item_type_meta("exams")[1],
                     "type_label": _standard_item_type_meta("exams")[0],
                     "submitted_at": attempt.finished_at or attempt.started_at,
