@@ -36,7 +36,7 @@
             <a href="{{ mc_dash_url }}?from_section=my-courses&amp;return_to={{ my_courses_section.return_to|urlencode }}"
                class="mcl-card__link" data-mc-card-link>{{ course.title }}</a>
         </h3>
-        {% if course.description %}<p class="mcl-card__desc">{{ course.description }}</p>{% endif %}
+        {% with course_desc=course.public_description %}{% if course_desc %}<p class="mcl-card__desc">{{ course_desc }}</p>{% endif %}{% endwith %}
 
         <ul class="mcl-stats" aria-label="{% trans 'Kursun göstəriciləri' context 'courses.list' %}">
             <li class="mcl-stat{% if not course.card_topic_count %} is-zero{% endif %}">

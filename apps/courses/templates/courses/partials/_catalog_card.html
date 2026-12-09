@@ -32,7 +32,7 @@
             <i class="fas fa-chalkboard-user" aria-hidden="true"></i>{{ course.owner.get_full_name|default:course.owner.username }}
             {% if course.unit %}<span class="cc-card__unit">· {{ course.unit.name }}</span>{% endif %}
         </p>
-        {% if course.description %}<p class="mcl-card__desc">{{ course.description }}</p>{% endif %}
+        {% with course_desc=course.public_description %}{% if course_desc %}<p class="mcl-card__desc">{{ course_desc }}</p>{% endif %}{% endwith %}
 
         <ul class="mcl-stats mcl-stats--3" aria-label="{% trans 'Kursun göstəriciləri' context 'courses.list' %}">
             <li class="mcl-stat{% if not course.card_topic_count %} is-zero{% endif %}">

@@ -19,6 +19,8 @@ from decimal import Decimal
 from django.db.models import Count, Exists, OuterRef, Q
 from django.utils import timezone
 
+from apps.courses.public import display_exam_title
+
 from ._shared import ROW_LIMIT, attempt_outcome, pct, score_pct_expression, student_visible_result_attempts
 
 _ZERO = Decimal("0")
@@ -213,7 +215,7 @@ def student_metrics(user, *, organization) -> dict:
         "exams": exams,
         "recent_attempts": [
             {
-                "title": row["exam__title"] or "—",
+                "title": display_exam_title(row["exam__title"]) or "—",
                 "exam_type": row["exam__exam_type"],
                 "finished_at": (
                     (row["finished_at"] or row["started_at"]).isoformat()
