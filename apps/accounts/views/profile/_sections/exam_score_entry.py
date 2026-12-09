@@ -353,6 +353,9 @@ def build_exam_score_entry_section(
         available=available,
         params=choice_params,
     )
+    from .exam_score_entry_retake import fill_retake  # 2026-12-09: «Təkrar imtahan (25%)» + şans dialoqu (final)
+
+    fill_retake(request, section, service=service)
     _apply_roster_filters(request, section, filter_fields, service, roster_params)
     section["sheet_kind_chips"] = _exam_kind_chips(
         service,

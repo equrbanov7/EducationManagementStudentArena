@@ -130142,3 +130142,258 @@ msgstr ""
 " tabı və «Sertifikatlarım» hamıdan gizlənir. Kursların sertifikat ayarları "
 "və verilmiş sertifikatlar silinmir — yandıranda geri qayıdır. Verilmiş "
 "sertifikatın QR yoxlama səhifəsi həmişə işləyir."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əvvəlcə yekun imtahanın nəticəsi yazılmalıdır — sonra 25% təkrar imtahan xanası açılır."
+msgstr "Əvvəlcə yekun imtahanın nəticəsi yazılmalıdır — sonra 25% təkrar imtahan xanası açılır."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tələbəyə 25% təkrar imtahan şansı verilməyib — xana şans verildikdən sonra açılır."
+msgstr "Tələbəyə 25% təkrar imtahan şansı verilməyib — xana şans verildikdən sonra açılır."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tələbənin yeni 25% müraciətinə hələ imtahan şansı verilməyib."
+msgstr "Tələbənin yeni 25% müraciətinə hələ imtahan şansı verilməyib."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Test imtahanı — təkrar imtahanın balı onlayn cəhddən avtomatik gəlir (düzəliş yalnız RİM təqdimatı ilə)."
+msgstr "Test imtahanı — təkrar imtahanın balı onlayn cəhddən avtomatik gəlir (düzəliş yalnız RİM təqdimatı ilə)."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahanın apellyasiya balı var — dəyişikliyi «Təkrar imtahan apellyasiyası» xanasında edin."
+msgstr "Təkrar imtahanın apellyasiya balı var — dəyişikliyi «Təkrar imtahan apellyasiyası» xanasında edin."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahanın balı təsdiqlənib — dəyişiklik yalnız apellyasiya və ya RİM təqdimatı ilə mümkündür."
+msgstr "Təkrar imtahanın balı təsdiqlənib — dəyişiklik yalnız apellyasiya və ya RİM təqdimatı ilə mümkündür."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əvvəlcə təkrar imtahanın balı yazılmalıdır — apellyasiya ondan sonra yazılır."
+msgstr "Əvvəlcə təkrar imtahanın balı yazılmalıdır — apellyasiya ondan sonra yazılır."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahanın apellyasiya balını yalnız RİM rəhbəri və İmtahan Mərkəzi yazır."
+msgstr "Təkrar imtahanın apellyasiya balını yalnız RİM rəhbəri və İmtahan Mərkəzi yazır."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahan apellyasiyası"
+msgstr "Təkrar imtahan apellyasiyası"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahan (25%)"
+msgstr "Təkrar imtahan (25%)"
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahan (25%%)"
+msgstr "Təkrar imtahan (25%%)"
+
+msgctxt "registrar.exam_score_retake"
+msgid "25% təkrar imtahan yalnız yekun (final) imtahana aiddir — midterm üçün yazılmır."
+msgstr "25% təkrar imtahan yalnız yekun (final) imtahana aiddir — midterm üçün yazılmır."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bal rəqəm olmalıdır."
+msgstr "Bal rəqəm olmalıdır."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bal tam ədəd olmalıdır."
+msgstr "Bal tam ədəd olmalıdır."
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "Bal 0 ilə %(max)s arasında olmalıdır."
+msgstr "Bal 0 ilə %(max)s arasında olmalıdır."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tələbə bu jurnalda tapılmadı."
+msgstr "Tələbə bu jurnalda tapılmadı."
+
+msgctxt "registrar.exam_score_retake"
+msgid "İmtahan balının daxil edilməsi — təkrar imtahan apellyasiyası"
+msgstr "İmtahan balının daxil edilməsi — təkrar imtahan apellyasiyası"
+
+msgctxt "registrar.retake"
+msgid "Nəticə yalnız imtahan şansı verilmiş 25% müraciətinə yazılır."
+msgstr "Nəticə yalnız imtahan şansı verilmiş 25% müraciətinə yazılır."
+
+msgctxt "registrar.retake"
+msgid "apellyasiya ilə"
+msgstr "apellyasiya ilə"
+
+msgctxt "registrar.retake"
+msgid "Yenidən imtahan şansı"
+msgstr "Yenidən imtahan şansı"
+
+msgctxt "accounts.exam_score_chance"
+msgid "25% təkrar imtahan yalnız yekun (final) imtahana aiddir — midterm üçün verilmir."
+msgstr "25% təkrar imtahan yalnız yekun (final) imtahana aiddir — midterm üçün verilmir."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu əməliyyat üçün icazəniz yoxdur."
+msgstr "Bu əməliyyat üçün icazəniz yoxdur."
+
+msgctxt "accounts.exam_score_chance"
+msgid "İmtahan komponenti düzgün deyil."
+msgstr "İmtahan komponenti düzgün deyil."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Fənn jurnalı tapılmadı."
+msgstr "Fənn jurnalı tapılmadı."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Tələbə tapılmadı."
+msgstr "Tələbə tapılmadı."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Tələbə bu jurnalda tapılmadı."
+msgstr "Tələbə bu jurnalda tapılmadı."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu fənn üzrə ödənişi təsdiqlənmiş və buraxılmış 25% müraciəti yoxdur — 25% şansı verilə bilməz."
+msgstr "Bu fənn üzrə ödənişi təsdiqlənmiş və buraxılmış 25% müraciəti yoxdur — 25% şansı verilə bilməz."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Şans vermək üçün qərar səlahiyyətiniz yoxdur."
+msgstr "Şans vermək üçün qərar səlahiyyətiniz yoxdur."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Şansın səbəbini seçin."
+msgstr "Şansın səbəbini seçin."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu fənnin həmin komponentə aid imtahanını seçin."
+msgstr "Bu fənnin həmin komponentə aid imtahanını seçin."
+
+msgctxt "accounts.exam_score_chance"
+msgid "25% təkrar imtahan şansı verildi — «Təkrar imtahan (25%)» xanası açıldı."
+msgstr "25% təkrar imtahan şansı verildi — «Təkrar imtahan (25%)» xanası açıldı."
+
+#, python-format
+msgctxt "accounts.exam_score_chance"
+msgid "Yenidən imtahan şansı verildi (+%(n)s cəhd)."
+msgstr "Yenidən imtahan şansı verildi (+%(n)s cəhd)."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahan xanasında bal 0 ilə maksimum arasında tam ədəd olmalıdır."
+msgstr "Təkrar imtahan xanasında bal 0 ilə maksimum arasında tam ədəd olmalıdır."
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "təkrar imtahan (25%%) dəyişikliyi"
+msgstr "təkrar imtahan (25%%) dəyişikliyi"
+
+msgctxt "registrar.exam_score_retake"
+msgid "onlayn"
+msgstr "onlayn"
+
+msgctxt "registrar.exam_score_retake"
+msgid "sənəd"
+msgstr "sənəd"
+
+msgctxt "registrar.exam_score_retake"
+msgid "İmtahan şansı"
+msgstr "İmtahan şansı"
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "Yenidən imtahan şansı (midterm və final) və ya 25%% təkrar imtahan (yalnız final). Əsas sənəd hər səbəbdə məcburidir."
+msgstr "Yenidən imtahan şansı (midterm və final) və ya 25%% təkrar imtahan (yalnız final). Əsas sənəd hər səbəbdə məcburidir."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Məlumat yüklənmədi — bağlantını yoxlayıb yenidən cəhd edin."
+msgstr "Məlumat yüklənmədi — bağlantını yoxlayıb yenidən cəhd edin."
+
+msgctxt "registrar.exam_score_retake"
+msgid "İmtahanı seçin."
+msgstr "İmtahanı seçin."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Şansın səbəbini seçin."
+msgstr "Şansın səbəbini seçin."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əsas sənədi (əmr / sərəncam / ərizə) yükləyin — sənədsiz şans verilmir."
+msgstr "Əsas sənədi (əmr / sərəncam / ərizə) yükləyin — sənədsiz şans verilmir."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bu səbəb üçün qeyd məcburidir (ən azı __N__ simvol)."
+msgstr "Bu səbəb üçün qeyd məcburidir (ən azı __N__ simvol)."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əmr / sərəncam nömrəsi və tarixi məcburidir."
+msgstr "Əmr / sərəncam nömrəsi və tarixi məcburidir."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bu fənn üzrə bu komponentin imtahanı tapılmadı — əvvəlcə İmtahan Mərkəzində imtahan yaradın."
+msgstr "Bu fənn üzrə bu komponentin imtahanı tapılmadı — əvvəlcə İmtahan Mərkəzində imtahan yaradın."
+
+msgctxt "registrar.exam_score_retake"
+msgid "«Digər» seçildikdə səbəbi yazmaq məcburidir (ən azı __N__ simvol)."
+msgstr "«Digər» seçildikdə səbəbi yazmaq məcburidir (ən azı __N__ simvol)."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Qeyd"
+msgstr "Qeyd"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Səbəbi yazın"
+msgstr "Səbəbi yazın"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Hələ şans verilməyib."
+msgstr "Hələ şans verilməyib."
+
+msgctxt "registrar.exam_score_retake"
+msgid "verən"
+msgstr "verən"
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "«Təkrar imtahan (25%%)» xanası açıqdır."
+msgstr "«Təkrar imtahan (25%%)» xanası açıqdır."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Verilmiş şanslar"
+msgstr "Verilmiş şanslar"
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "Verilmiş şans rəsmi qeyddir və geri alınmır (25%% müraciətinin cəhdi yalnız müraciətin rəsmi bağlanması ilə geri alınır). Şans heç bir balı silmir və dəyişmir."
+msgstr "Verilmiş şans rəsmi qeyddir və geri alınmır (25%% müraciətinin cəhdi yalnız müraciətin rəsmi bağlanması ilə geri alınır). Şans heç bir balı silmir və dəyişmir."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Səbəb"
+msgstr "Səbəb"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Midterm imtahanı"
+msgstr "Midterm imtahanı"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Yekun (final) imtahan"
+msgstr "Yekun (final) imtahan"
+
+msgctxt "registrar.exam_score_retake"
+msgid "İmtahan"
+msgstr "İmtahan"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əmr / sərəncam №"
+msgstr "Əmr / sərəncam №"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əmrin tarixi"
+msgstr "Əmrin tarixi"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əsas sənəd (PDF / Word / şəkil, 10 MB)"
+msgstr "Əsas sənəd (PDF / Word / şəkil, 10 MB)"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Şansı ver"
+msgstr "Şansı ver"
+
+msgctxt "accounts.exam_chance"
+msgid "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB. Sənədsiz cəhd hüququ verilmir."
+msgstr "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB. Sənədsiz cəhd hüququ verilmir."

@@ -49,6 +49,7 @@ _EVENT_TONES = {
 
 BASE_LABEL = pgettext_lazy(_CTX, "Əsas imtahan")
 RETAKE_LABEL = pgettext_lazy(_CTX, "25%")
+APPEAL_LABEL = pgettext_lazy(_CTX, "apellyasiya ilə")
 
 
 def fmt(value) -> str:
@@ -194,6 +195,7 @@ def attempt_history(applications, grants) -> list:
         rows.append(
             {
                 "subject": entry["subject"],
+                "chance_only": False,
                 "base": entry["base"],
                 "attempts": attempts,
                 "attempt_count": len(attempts),
@@ -207,13 +209,31 @@ def attempt_history(applications, grants) -> list:
                 ),
             }
         )
+    # 2026-12-09: 25 %-siz «yenidən imtahan şansı» (texniki səbəb, midterm də) da tələbənin tarixçəsində görünür.
+    for subject_id, subject_grants in grants_by_subject.items():
+        if subject_id in by_subject:
+            continue
+        rows.append(
+            {
+                "subject": subject_grants[0].subject,
+                "chance_only": True,
+                "base": None,
+                "attempts": [],
+                "attempt_count": 0,
+                "subgroup": [],
+                "grants": subject_grants,
+                "final_score": None,
+                "final_passed": None,
+                "chain": "",
+            }
+        )
     return rows
 
 
 def student_grants(*, student, organization) -> list:
     return list(
         ExamChanceGrant.objects.filter(organization=organization, student=student)
-        .select_related("application")
+        .select_related("application", "subject")
         .order_by("created_at")
     )
 
@@ -285,9 +305,25 @@ def result_lines(*, organization, enrollment_ids) -> dict:
             kind=RetakeKind.RETAKE_25,
             result_score__isnull=False,
         )
-        .only("enrollment_id", "base_exam_score", "result_score", "result_passed", "attempt_number", "created_at")
+        .only(
+            "id",
+            "enrollment_id",
+            "base_exam_score",
+            "result_score",
+            "result_passed",
+            "result_letter",
+            "attempt_number",
+            "created_at",
+        )
         .order_by("created_at")
     )
+    rows = list(rows)
+    # 2026-12-09: 25 % apellyasiyası (bal ekranının «Təkrar imtahan apellyasiyası» xanası / onlayn apellyasiya) izdə görünür.
+    appealed = set(
+        RetakeApplicationEvent.objects.filter(
+            application_id__in=[a.pk for a in rows], action=RetakeEventAction.RESULT_RECORDED, metadata__appeal=True
+        ).values_list("application_id", flat=True)
+    ) if rows else set()  # fmt: skip
     lines: dict = {}
     for application in rows:
         entry = lines.setdefault(
@@ -298,12 +334,17 @@ def result_lines(*, organization, enrollment_ids) -> dict:
                 "number": application.attempt_number,
                 "score": application.result_score,
                 "passed": application.result_passed,
+                "appeal": application.pk in appealed,
             }
         )
         entry["passed"] = application.result_passed
+        entry["letter"] = application.result_letter or ""
     for entry in lines.values():
         parts = [f"{BASE_LABEL}: {fmt(entry['base'])}"]
-        parts += [f"{RETAKE_LABEL}: {fmt(a['score'])}" for a in entry["attempts"]]
+        parts += [
+            f"{RETAKE_LABEL}: {fmt(a['score'])}" + (f" ({APPEAL_LABEL})" if a["appeal"] else "")
+            for a in entry["attempts"]
+        ]
         entry["text"] = " → ".join(parts)
     return lines
 

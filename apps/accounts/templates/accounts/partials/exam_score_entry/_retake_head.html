@@ -1,0 +1,8 @@
+{% load i18n %}{% comment %}«Təkrar imtahan (25%)» + «Təkrar imtahan apellyasiyası» sütun başlıqları (sahib 2026-12-09) — YALNIZ final
+(`s.retake_enabled`). JS-in mesajları birinci başlığın data-atributlarındadır (`exam_score_entry_retake.js`).{% endcomment %}
+<th scope="col" class="ese-th--num ese-th--retake" data-ese-rt-head
+    data-msg-invalid="{% trans 'Təkrar imtahan xanasında bal 0 ilə maksimum arasında tam ədəd olmalıdır.' context 'registrar.exam_score_retake' %}"
+    data-msg-summary="{% trans 'təkrar imtahan (25%) dəyişikliyi' context 'registrar.exam_score_retake' %}"
+    data-label-score="{% trans 'Təkrar imtahan (25%)' context 'registrar.exam_score_retake' %}"
+    data-label-appeal="{% trans 'Təkrar imtahan apellyasiyası' context 'registrar.exam_score_retake' %}">{% trans "Təkrar imtahan (25%)" context "registrar.exam_score_retake" %} <span class="ese-th__max">/ {{ s.exam_score_max }}</span></th>
+<th scope="col" class="ese-th--num ese-th--retake">{% trans "Təkrar imtahan apellyasiyası" context "registrar.exam_score_retake" %} <span class="ese-th__max">/ {{ s.exam_score_max }}</span></th>

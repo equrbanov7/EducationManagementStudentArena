@@ -1,0 +1,33 @@
+{% load i18n %}{% comment %}Bir sətrin 25 % xanaları (sahib 2026-12-09) — kontekst `row` (`row.rt` — `registrar/exam_score_retake.attach_rows`).
+
+Xanalar apellyasiya xanası kimi SEÇİMDİR (0..maks, layihənin select komponenti; tənbəl gücləndirmə — `exam_score_entry_retake.js`).
+Normalda BAĞLIDIR (tooltip səbəbi deyir); açılır: əsas final balı yazılıb + qüvvədə olan 25 % şansı verilib. `data-rt-mode`
+— xana yalnız «RİM təqdimatı» rejimində açılır (test balı / pəncərə bitib). Server eyni qaydanı yenidən yoxlayır.{% endcomment %}
+{% with rt=row.rt %}
+<td class="ese-td--num ese-td--q ese-td--retake" data-ese-rt-cell="score">
+  <div class="bootstrap-single-select bootstrap-single-select--ems bootstrap-single-select--compact ese-qsel ese-rt-sel" data-ese-rt-wrap>
+    <select class="ems-select bootstrap-single-select__native is-enhanced ese-rt{% if rt.score %} is-set{% endif %}" data-bootstrap-select-lazy
+            name="retake__{{ row.enrollment.id }}" aria-label="{% trans 'Təkrar imtahan (25%)' context 'registrar.exam_score_retake' %} — {{ row.name }}"
+            {% if not rt.score_on or rt.needs_mode %}disabled{% endif %}
+            data-ese-rt="score" data-on="{% if rt.score_on %}1{% else %}0{% endif %}" data-rt-mode="{{ rt.needs_mode }}" data-why="{{ rt.score_why }}"
+            data-initial="{{ rt.score }}" data-rt-max="{{ row.exam_score_max }}" data-max="" data-student="{{ row.name }}"
+            data-edit-until="{{ rt.edit_until }}" tabindex="-1"><option value=""{% if not rt.score %} selected{% endif %}>—</option>{% if rt.score %}<option value="{{ rt.score }}" selected>{{ rt.score }}</option>{% endif %}</select>
+    <button type="button" class="btn btn-outline-secondary dropdown-toggle bootstrap-single-select__toggle{% if not rt.score %} is-placeholder{% endif %}" data-ese-rt-toggle
+            {% if not rt.score_on or rt.needs_mode %}disabled{% endif %}{% if rt.score_why %} title="{{ rt.score_why }}"{% endif %}
+            aria-label="{% trans 'Təkrar imtahan (25%)' context 'registrar.exam_score_retake' %} — {{ row.name }}" aria-haspopup="listbox"><span class="bootstrap-single-select__label-text">{{ rt.score|default:"—" }}</span><span class="bootstrap-single-select__caret"><i class="fas fa-chevron-down" aria-hidden="true"></i></span></button>
+  </div>
+</td>
+<td class="ese-td--num ese-td--q ese-td--retake" data-ese-rt-cell="appeal">
+  <div class="bootstrap-single-select bootstrap-single-select--ems bootstrap-single-select--compact ese-qsel ese-rt-sel" data-ese-rt-wrap>
+    <select class="ems-select bootstrap-single-select__native is-enhanced ese-rt{% if rt.appeal %} is-set{% endif %}" data-bootstrap-select-lazy
+            name="retake_appeal__{{ row.enrollment.id }}" aria-label="{% trans 'Təkrar imtahan apellyasiyası' context 'registrar.exam_score_retake' %} — {{ row.name }}"
+            {% if not rt.appeal_on %}disabled{% endif %}
+            data-ese-rt="appeal" data-on="{% if rt.appeal_on %}1{% else %}0{% endif %}" data-rt-mode="" data-why="{{ rt.appeal_why }}"
+            data-initial="{{ rt.appeal }}" data-rt-max="{{ row.exam_score_max }}" data-max="" data-student="{{ row.name }}"
+            tabindex="-1"><option value=""{% if not rt.appeal %} selected{% endif %}>—</option>{% if rt.appeal %}<option value="{{ rt.appeal }}" selected>{{ rt.appeal }}</option>{% endif %}</select>
+    <button type="button" class="btn btn-outline-secondary dropdown-toggle bootstrap-single-select__toggle{% if not rt.appeal %} is-placeholder{% endif %}" data-ese-rt-toggle
+            {% if not rt.appeal_on %}disabled{% endif %}{% if rt.appeal_why %} title="{{ rt.appeal_why }}"{% endif %}
+            aria-label="{% trans 'Təkrar imtahan apellyasiyası' context 'registrar.exam_score_retake' %} — {{ row.name }}" aria-haspopup="listbox"><span class="bootstrap-single-select__label-text">{{ rt.appeal|default:"—" }}</span><span class="bootstrap-single-select__caret"><i class="fas fa-chevron-down" aria-hidden="true"></i></span></button>
+  </div>
+</td>
+{% endwith %}

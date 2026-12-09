@@ -1,0 +1,6 @@
+{% load i18n %}{% comment %}Tələbənin adına klik → «Şans» dialoqu (sahib 2026-12-09) — final və midterm siyahısında (25 % səbəbi yalnız final), siyahı formasından KƏNARDA.
+Məlumat və yazı JSON ucu ilədir (`accounts:exam_score_chance`, `exam_score_entry_chance.js`); yazı «İmtahan şansı ver»
+bölməsinin servisi ilə gedir (sənəd məcburi). Şanslar append-only qeyddir — geri alma mövcud servisdə yoxdur.{% endcomment %}
+{% trans "İmtahan şansı" context "registrar.exam_score_retake" as ese_chance_title %}
+{% trans "Yenidən imtahan şansı (midterm və final) və ya 25% təkrar imtahan (yalnız final). Əsas sənəd hər səbəbdə məcburidir." context "registrar.exam_score_retake" as ese_chance_sub %}
+{% include "partials/ems_ui/_dialog.html" with dialog_id="eseChanceDialog" dialog_title=ese_chance_title dialog_subtitle=ese_chance_sub dialog_body_include="accounts/partials/exam_score_entry/_chance_body.html" dialog_wide=True %}

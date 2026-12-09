@@ -40,6 +40,16 @@
         return window.EMSExamScoreEntryColumns || null;
     }
 
+    /* 2026-12-09: «Təkrar imtahan (25%)» + apellyasiyası da qaralamaya düşür (`exam_score_entry_retake.js`, `rt`). */
+    function retake() {
+        return window.EMSExamScoreEntryRetake || null;
+    }
+
+    /* Yalnız 25 % xanası olan sətirdə (final) — köhnə / midterm qaralamasının forması dəyişmir. */
+    function hasRetake(row) {
+        return !!retake() && !!row.querySelector("[data-ese-rt]");
+    }
+
     function root() {
         var host = document.querySelector("[data-ese-root]");
         return host && host.getAttribute("data-offering") && host.getAttribute("data-assessment") ? host : null;
@@ -74,13 +84,17 @@
     function initials(row) {
         var score = api().scoreInput(row);
         var appeal = row.querySelector("[data-ese-appeal]");
-        return {
+        var out = {
             q: Array.prototype.map.call(row.querySelectorAll("[data-ese-q]"), function (select) {
                 return select.getAttribute("data-initial") || "";
             }),
             score: score ? score.getAttribute("data-initial") || "" : "",
             appeal: appeal ? appeal.getAttribute("data-initial") || "" : "",
         };
+        if (hasRetake(row)) {
+            out.rt = retake().initials(row);
+        }
+        return out;
     }
 
     function stale(row, item) {
@@ -92,6 +106,7 @@
             q: item.init.q || [],
             score: item.init.score || "",
             appeal: item.init.appeal || "",
+            rt: item.init.rt !== undefined ? item.init.rt : now.rt, // köhnə (rt-siz) qaralama köhnəlmiş sayılmır
         });
     }
 
@@ -111,13 +126,18 @@
             // Sahib 2026-11-18: apellyasiya xanası da qaralamaya düşür (yenilənəndə itirdi).
             var appeal = row.querySelector("[data-ese-appeal]");
             var aDirty = !!appeal && !appeal.disabled && (appeal.value || "") !== (appeal.getAttribute("data-initial") || "");
-            if (qDirty || sDirty || aDirty) {
-                values[row.getAttribute("data-enrollment")] = {
+            var rDirty = hasRetake(row) && retake().dirty(row);
+            if (qDirty || sDirty || aDirty || rDirty) {
+                var item = {
                     q: q,
                     score: score ? score.value || "" : "",
                     appeal: appeal ? appeal.value || "" : "",
                     init: initials(row),
                 };
+                if (hasRetake(row)) {
+                    item.rt = retake().values(row);
+                }
+                values[row.getAttribute("data-enrollment")] = item;
             }
         });
         var cols = host.querySelector("[data-ese-question-maxes]");
@@ -225,7 +245,8 @@
         return (item.q || []).some(function (value, index) {
             return index < q.length && String(value || "") !== q[index];
         }) || (!!score && item.score !== undefined && String(item.score || "") !== (score.value || "")) ||
-            (!!appeal && item.appeal !== undefined && String(item.appeal || "") !== (appeal.value || ""));
+            (!!appeal && item.appeal !== undefined && String(item.appeal || "") !== (appeal.value || "")) ||
+            (hasRetake(row) && !!item.rt && retake().differs(row, item.rt));
     }
 
     /* Qaytarır: bərpa olunan sətir sayı (0 — heç nə; köhnəlmiş sətirlər sayılmır). */
@@ -254,6 +275,9 @@
             var appeal = row.querySelector("[data-ese-appeal]");
             if (appeal && !appeal.disabled && item.appeal !== undefined) {
                 applyValue(appeal, String(item.appeal || "")); // «Yekun» sətirdə də apellyasiya açıqdır
+            }
+            if (hasRetake(row) && item.rt) {
+                retake().restore(row, item.rt); // 25 % xanaları öz kilidinə tabedir (bağlı xana bərpa olunmur)
             }
             if (api().rowLocked(row, host)) {
                 return;

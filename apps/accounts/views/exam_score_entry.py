@@ -242,6 +242,11 @@ def _handle_save(request, organization, next_url):
             sheet=sheet,
             correction_mode=correction_mode,
         )
+        from .exam_score_retake import save_retake_cells  # 2026-12-09: «Təkrar imtahan (25%)» + apellyasiyası
+
+        result = save_retake_cells(
+            request, offering, result, sheet=sheet, correction_mode=correction_mode, assessment=metadata["assessment"]
+        )
         sheet = sheets_service.finalize_sheet(sheet, result, by_user=request.user, request=request)
 
     if not result["errors"]:  # 2026-10-25: hər şey yazıldı — qaralama artıq lazım deyil

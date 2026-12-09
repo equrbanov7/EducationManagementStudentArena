@@ -1,0 +1,314 @@
+"""«İmtahan balının daxil edilməsi» — 25 % TƏKRAR İMTAHAN xanalarının YAZISI (sahib 2026-12-09).
+
+Formanın ``retake__<enrollment_id>`` (təkrar imtahanın balı) və ``retake_appeal__<enrollment_id>`` (onun
+apellyasiyası) sahələri imtahan xanaları yazılandan SONRA, eyni tranzaksiyada (eyni köçürmə vərəqi) yazılır.
+Sətir-sətir savepoint: bir sətrin rəddi digərlərini dayandırmır; nəticə ``save_roster_scores``-un formasındadır və
+onunla birləşir (``exam_score_appeal.merge_results``).
+
+YAZI YOLU YENİ DEYİL: bal ``retake_results.record_entry_result`` (``ResitRecord`` + müraciətin ``result_*``
+sahələri — hərf / keçid ``compute_final_result``-dan), apellyasiya ``retake_results.record_appeal`` ilə gedir;
+audit, ``RESULT_RECORDED`` hadisəsi və «Yekun imtahan nəticələri» keşinin atılması onların içindədir.
+
+Server qapıları (klientə etibar yoxdur — ``exam_score_retake.attach_rows`` ilə EYNİ qayda):
+
+* yalnız FİNAL (midterm vərəqində 25 % yoxdur — sahib 2026-12-09);
+* əsas final balı yazılıb (``FinalGrade.exam_score``) VƏ qeydiyyatın qüvvədə olan 25 % müraciəti var
+  (``exam_granted`` / ``completed``), ondan sonra gözləyən müraciət yoxdur;
+* ilk yazı sərbəstdir (bitmiş dövrdə «çox köhnə» qaydası — təqdimat); test imtahanında bal onlayn gəlir — əl ilə
+  yalnız RİM təqdimatı ilə;
+* yazılmış balın dəyişdirilməsi əsas imtahanla EYNİ: daxil edənin pəncərəsi (``window_edit``), sonra RİM təqdimatı
+  (``correction`` — səbəb + qeyd + sənəd) və ya apellyasiya (``appeal`` rejimi → apellyasiya xanasına yönəlir);
+  bitmiş dövrdə yalnız RİM düzəliş rejimində; apellyasiya balı varsa bal xanası kilidlidir;
+* apellyasiya — apellyasiya yazan rollar (``retake_results.can_appeal``), yalnız nəticəsi yazılmış müraciətə.
+"""
+
+from __future__ import annotations
+
+import uuid
+from decimal import Decimal
+
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.utils.translation import pgettext
+
+from . import exam_score_retake as reads
+from . import retake_results
+from .exam_score_assessment import ChangeRules, cap_for, decide_after_window
+from .exam_score_justification import require_justification
+from .exam_score_justification import waived as justification_waived
+from .exam_score_period_lock import change_blocked_error, change_permissions, require_submission
+from .models import Enrollment, ExamAssessment, ExamScoreEntryKind, FinalGrade
+
+_CTX = "registrar.exam_score_retake"
+
+
+def _uuid(value):
+    try:
+        return uuid.UUID(str(value))
+    except (TypeError, ValueError, AttributeError):
+        return None
+
+
+def cells_from_post(post) -> dict:
+    """``{enrollment_id: {"score": raw | None, "appeal": raw | None}}`` — boş xana atılır (toxunma)."""
+    cells: dict = {}
+    for key, raw in (post or {}).items():
+        text = str(raw or "").strip()
+        if not text:
+            continue
+        if key.startswith(reads.APPEAL_PREFIX):
+            cells.setdefault(key[len(reads.APPEAL_PREFIX) :], {})["appeal"] = text
+        elif key.startswith(reads.SCORE_PREFIX):
+            cells.setdefault(key[len(reads.SCORE_PREFIX) :], {})["score"] = text
+    return {key: value for key, value in cells.items() if _uuid(key) is not None}
+
+
+def midterm_refused_message() -> str:
+    return pgettext(_CTX, "25% təkrar imtahan yalnız yekun (final) imtahana aiddir — midterm üçün yazılmır.")
+
+
+def _clean(raw, cap) -> Decimal:
+    text = str(raw).strip()
+    try:
+        value = Decimal(text)
+    except Exception:  # noqa: BLE001 — bütün parse xətaları eyni mesaja
+        raise ValidationError(pgettext(_CTX, "Bal rəqəm olmalıdır.")) from None
+    if not value.is_finite() or value != value.to_integral_value():
+        raise ValidationError(pgettext(_CTX, "Bal tam ədəd olmalıdır."))
+    if value < 0 or value > Decimal(int(cap)):
+        raise ValidationError(pgettext(_CTX, "Bal 0 ilə %(max)s arasında olmalıdır.") % {"max": int(cap)})
+    return value.to_integral_value()
+
+
+def _same(left, right) -> bool:
+    return left is not None and right is not None and Decimal(left) == Decimal(right)
+
+
+def _result() -> dict:
+    return {
+        "written": 0,
+        "skipped": 0,
+        "failed": 0,
+        "total": 0,
+        "errors": [],
+        "failed_by_enrollment": {},
+        "written_ids": [],
+    }
+
+
+def save_cells(
+    *,
+    offering,
+    post,
+    by_user,
+    request=None,
+    sheet=None,
+    policy=None,
+    assessment="final",
+    kind="",
+    reason="",
+    note="",
+    evidence=None,
+) -> dict | None:
+    """Formanın 25 % xanalarını yaz; xana yoxdursa ``None``. ``evidence`` — dialoqun / vərəqin yüklənmiş sənədi."""
+    from .exam_score_period_lock import CURRENT_PERIOD
+
+    cells = cells_from_post(post)
+    if not cells:
+        return None
+    result = _result()
+    if assessment != ExamAssessment.FINAL:
+        for key in cells:
+            _fail(result, key, midterm_refused_message())
+        return result
+    policy = policy or CURRENT_PERIOD
+    organization = offering.organization
+    enrollments = {
+        str(e.pk): e
+        for e in Enrollment.objects.filter(offering=offering, organization_id=offering.organization_id)
+        .filter(pk__in=[_uuid(key) for key in cells])
+        .select_related("student")
+    }
+    finals = set(
+        str(pk)
+        for pk in FinalGrade.objects.filter(enrollment_id__in=list(enrollments), exam_score__isnull=False).values_list(
+            "enrollment_id", flat=True
+        )
+    )
+    states = reads.states_for(list(enrollments))
+    can_rim, can_appeal = change_permissions(by_user, organization)
+    rules = ChangeRules(
+        user_id=getattr(by_user, "pk", None),
+        can_rim_correct=can_rim,
+        can_appeal=can_appeal,
+        initial={key: state.initial for key, state in states.items() if state.initial},
+    )
+    context = {
+        "by_user": by_user,
+        "organization": organization,
+        "request": request,
+        "sheet": sheet,
+        "policy": policy,
+        "rules": rules,
+        "kind": kind,
+        "reason": reason,
+        "note": note,
+        "evidence": evidence,
+        "cap": cap_for(offering, ExamAssessment.FINAL),
+    }
+    for key, cell in cells.items():
+        enrollment = enrollments.get(key)
+        result["total"] += 1
+        if enrollment is None:
+            _fail(result, key, pgettext(_CTX, "Tələbə bu jurnalda tapılmadı."))
+            continue
+        try:
+            with transaction.atomic():
+                written = _save_one(enrollment, states.get(key), cell, has_final=key in finals, **context)
+        except (ValidationError, PermissionDenied) as exc:
+            messages = getattr(exc, "messages", None) or [str(exc)]
+            _fail(result, key, " ".join(str(m) for m in messages), name=_name(enrollment), count=False)
+            continue
+        if written:
+            result["written"] += written
+            result["written_ids"].append(key)
+        else:
+            result["skipped"] += 1
+    return result
+
+
+def _fail(result, key, message, *, name=None, count=True) -> None:
+    result["errors"].append((name or key, message))
+    result["failed_by_enrollment"][key] = message
+    result["failed"] += 1
+    if count:
+        result["total"] += 1
+
+
+def _name(enrollment) -> str:
+    student = enrollment.student
+    return student.get_full_name() or student.username
+
+
+def _gate(state, has_final) -> None:
+    message = reads.no_final_message() if not has_final else ""
+    if not message and (state is None or state.application is None):
+        message = reads.no_chance_message()
+    if not message and state.pending:
+        message = reads.pending_message()
+    if message:
+        raise ValidationError(message)
+
+
+def _save_one(enrollment, state, cell, *, has_final, **ctx) -> int:
+    _gate(state, has_final)
+    written = 0
+    score_raw, appeal_raw = cell.get("score"), cell.get("appeal")
+    if score_raw is not None and ctx["kind"] == ExamScoreEntryKind.APPEAL and appeal_raw is None:
+        if not _same(_clean(score_raw, ctx["cap"]), state.score):
+            appeal_raw = score_raw  # «Apellyasiya» rejimində bal xanası = təkrar imtahanın apellyasiyası
+        score_raw = None
+    if score_raw is not None:
+        written += _write_score(enrollment, state, _clean(score_raw, ctx["cap"]), **ctx)
+        if written:
+            state = reads.states_for([enrollment.pk])[str(enrollment.pk)]
+    if appeal_raw is not None:
+        written += _write_appeal(state, _clean(appeal_raw, ctx["cap"]), **ctx)
+    return written
+
+
+def _write_score(
+    enrollment, state, value, *, by_user, request, sheet, policy, rules, kind, reason, note, evidence, **_
+):
+    if state.appeal is not None:
+        if _same(value, state.score):
+            return 0
+        raise ValidationError(reads.appeal_lock_message())
+    if _same(value, state.score):
+        return 0
+    correction = policy.correction_mode or kind == ExamScoreEntryKind.CORRECTION
+    metadata = {"sheet_id": str(sheet.pk) if sheet is not None else ""}
+    if state.score is None:  # ilk yazı (şans verilib, nəticə yoxdur)
+        if state.auto and not correction:
+            raise ValidationError(reads.auto_message())
+        if correction:
+            if not rules.can_rim_correct and not policy.correction_mode:
+                raise ValidationError(_rim_only())
+            require_justification(reason=reason, note=note, evidence=evidence, sheet=sheet, by_user=by_user)
+            entry = ExamScoreEntryKind.CORRECTION
+        else:
+            if policy.every_write_needs_submission and not justification_waived(
+                by_user, evidence=evidence, sheet=sheet
+            ):
+                require_submission(
+                    reason=reason, note=note, evidence=evidence or (sheet.evidence if sheet is not None else None)
+                )
+            entry = ExamScoreEntryKind.INITIAL
+    else:
+        if policy.changes_blocked:
+            raise change_blocked_error()
+        if state.auto and not correction:
+            raise ValidationError(reads.auto_message())
+        if policy.correction_mode:
+            require_justification(reason=reason, note=note, evidence=evidence, sheet=sheet, by_user=by_user)
+            entry = ExamScoreEntryKind.CORRECTION
+        else:
+            entry = decide_after_window(
+                rules=rules,
+                enrollment_id=str(enrollment.pk),
+                kind=kind if kind == ExamScoreEntryKind.CORRECTION else "",
+                reason=reason,
+                note=note,
+                evidence=evidence,
+                sheet=sheet,
+                require_justification=require_justification,
+                by_user=by_user,
+            )
+    retake_results.record_entry_result(
+        actor=by_user,
+        application=state.application,
+        score=value,
+        entry=entry,
+        note=_note(note, reason),
+        metadata=metadata,
+        request=request,
+    )
+    return 1
+
+
+def _rim_only() -> str:
+    from .exam_score_assessment import rim_only_error
+
+    return rim_only_error().messages[0]
+
+
+def _note(note, reason) -> str:
+    text = str(note or "").strip()
+    return f"{reason}: {text}".strip(": ") if reason and text else text or str(reason or "")
+
+
+def _write_appeal(state, value, *, by_user, organization, request, policy, rules, note, evidence, **_):
+    if not state.completed:
+        raise ValidationError(reads.no_result_message())
+    if _same(value, state.appeal):
+        return 0
+    if policy.changes_blocked:
+        raise change_blocked_error()
+    if not rules.can_appeal:
+        raise PermissionDenied(reads.appeal_role_message())
+    document = evidence
+    if document is not None and hasattr(document, "seek"):
+        document.seek(0)
+    retake_results.record_appeal(
+        actor=by_user,
+        organization=organization,
+        application_id=state.application.pk,
+        score=value,
+        note=_note(note, "") or pgettext(_CTX, "İmtahan balının daxil edilməsi — təkrar imtahan apellyasiyası"),
+        document=document,
+        request=request,
+    )
+    return 1
+
+
+__all__ = ["cells_from_post", "midterm_refused_message", "save_cells"]

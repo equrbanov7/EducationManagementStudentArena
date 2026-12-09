@@ -34,6 +34,9 @@ _CTX = "registrar.retake"
 #: Qəbz / qərar sənədi — PDF və ya şəkil (sahib: «çek yükləmək üçün yer»), 10 MB.
 RETAKE_FILE_EXTENSIONS = {".pdf", ".jpg", ".jpeg", ".png"}
 RETAKE_FILE_MAX_MB = 10
+#: «İmtahan şansı» əsas sənədi (əmr / sərəncam / ərizə) — sahib 2026-12-09: Word də qəbul olunur (imza yoxlaması
+#: ``core.upload_security``-dədir). Qəbz (ödəniş çeki) PDF / şəkil olaraq qalır.
+CHANCE_DOCUMENT_EXTENSIONS = RETAKE_FILE_EXTENSIONS | {".doc", ".docx"}
 
 #: Qorunan media prefiksləri (``apps.registrar.apps`` ``register_media_policy`` ilə qeyd edir).
 RETAKE_RECEIPT_PREFIX = "retake_receipts/"
@@ -45,7 +48,7 @@ def _random_name(filename: str) -> str:
     from uuid import uuid4
 
     extension = posixpath.splitext(str(filename or ""))[1].lower()
-    if extension not in RETAKE_FILE_EXTENSIONS:
+    if extension not in CHANCE_DOCUMENT_EXTENSIONS:  # qəbz yalnız PDF / şəkil keçir (validator) — Word şans sənədidir
         extension = ""
     return f"{uuid4().hex}{extension}"
 
@@ -62,6 +65,10 @@ def retake_document_path(instance, filename: str) -> str:
 
 def retake_file_validators():
     return [FileUploadValidator(allowed_extensions=RETAKE_FILE_EXTENSIONS, max_size_mb=RETAKE_FILE_MAX_MB)]
+
+
+def chance_document_validators():
+    return [FileUploadValidator(allowed_extensions=CHANCE_DOCUMENT_EXTENSIONS, max_size_mb=RETAKE_FILE_MAX_MB)]
 
 
 class RetakeKind(models.TextChoices):
