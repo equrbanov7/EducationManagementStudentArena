@@ -132636,3 +132636,94 @@ msgstr "Abschlussnotenblatt des Studierenden"
 msgctxt "exams.final_results"
 msgid "Qrupun yekun bal vərəqi"
 msgstr "Abschlussnotenblatt der Gruppe"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sənəd PDF, Word (.doc, .docx) və ya şəkil faylı olmalıdır."
+msgstr "Das Dokument muss eine PDF-, Word- (.doc, .docx) oder Bilddatei sein."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəştin səbəbi yazılmalıdır."
+msgstr "Bitte den Grund für die Kulanz angeben."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarı verən şəxsi siyahıdan seçin və ya adını və soyadını yazın."
+msgstr "Wählen Sie die entscheidende Person aus der Liste oder geben Sie Vor- und Nachnamen ein."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxsin adı və soyadı yazılmalıdır."
+msgstr "Vor- und Nachname der gewährenden Person sind anzugeben."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxsin adı çox uzundur."
+msgstr "Der Name der gewährenden Person ist zu lang."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yalnız yadda saxlanmış bala verilir — əvvəlcə imtahan balını yadda saxlayın, sonra güzəşt verin."
+msgstr "Kulanz gibt es nur auf eine gespeicherte Punktzahl — erst die Prüfungspunkte speichern, dann gewähren."
+
+msgctxt "registrar.exam_score_entry"
+msgid "səbəb"
+msgstr "Grund"
+
+msgctxt "registrar.exam_score_entry"
+msgid "yükləyən"
+msgstr "hochgeladen von"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Sənəd %(mb)s MB-dan böyük ola bilməz."
+msgstr "Das Dokument darf höchstens %(mb)s MB groß sein."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bitmiş dövrün balı kilidlidir — güzəşti yalnız RİM rəhbəri düzəliş rejimində verə / ləğv edə bilər."
+msgstr "Punkte eines abgeschlossenen Zeitraums sind gesperrt — nur die RİM-Leitung kann im Korrekturmodus Kulanz gewähren / zurücknehmen."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu sətirdə yadda saxlanmamış bal var — güzəşt yadda saxlanmış bala əlavə olunur."
+msgstr "Diese Zeile hat ungespeicherte Punkte — die Kulanz wird auf die gespeicherte Punktzahl angerechnet."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Siyahıda yoxdur — adı yanda yazın"
+msgstr "Nicht in der Liste — Namen daneben eingeben"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxs (ad, soyad)"
+msgstr "Gewährt von (Vorname, Nachname)"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Siyahıda yoxdursa: ad soyad"
+msgstr "Falls nicht in der Liste: Vor- und Nachname"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt səbəbi"
+msgstr "Grund der Kulanz"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarın sənədi (PDF / Word / şəkil)"
+msgstr "Entscheidungsdokument (PDF / Word / Bild)"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "PDF, Word (.doc, .docx) və ya şəkil, ən çox %(mb)s MB."
+msgstr "PDF, Word (.doc, .docx) oder Bild, höchstens %(mb)s MB."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Yükləyən: %(who)s — ad və vaxt avtomatik qeyd olunur."
+msgstr "Hochgeladen von: %(who)s — Name und Zeit werden automatisch erfasst."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt üçün əvvəlcə balı yadda saxlayın"
+msgstr "Für eine Kulanz zuerst die Punktzahl speichern"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Səbəb və qərarın sənədi məcburidir."
+msgstr "Die Kulanz wird auf die gespeicherte Punktzahl angerechnet; das Endergebnis darf 100 nicht überschreiten. Grund und Entscheidungsdokument sind Pflicht."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Yeni tabda tam ekranda aç"
+msgstr "In neuem Tab im Vollbild öffnen"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Menyunu göstər"
+msgstr "Menü anzeigen"

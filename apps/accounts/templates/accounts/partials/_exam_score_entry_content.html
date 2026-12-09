@@ -31,14 +31,17 @@ dəyərlər `data-*` atributları ilə ötürülür. Bölmə skriptləri panel �
 tavan), «Yekun» sətirlər + apellyasiya / RİM rejimi (`_modebar.html`), qaralama + «Yadda saxlamamısınız»
 (`exam_score_entry_draft.js`), yekun təsdiq dialoqu (yoxlanma tarixi). Ekran yalnız daxili şəbəkədə açılır.
 
-2026-12-08 (sahib): «Güzəşt» xanası + dialoqu (`exam_score_entry_concession.{css,js}`, `_concession_dialog.html`).{% endcomment %}
+2026-12-08 (sahib): «Güzəşt» xanası + dialoqu (`exam_score_entry_concession.{css,js}`, `_concession_dialog.html`).
+2026-12-09 (sahib): yeni tabda tam səhifə (`ese_full=1`, `exam_score_entry_fullpage.js` — `profile.html`-in başlığında),
+yapışan tələbə sütunu və zebradan fərqli hover (`exam_score_entry_table.css`).{% endcomment %}
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry.css' %}?v=20260914-3">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_w2.css' %}?v=20261119-doc">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_lock.css' %}?v=20260926-2">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_assessment.css' %}?v=20261025-1">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_appeal.css' %}?v=20261118-1">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_exempt.css' %}?v=20261208-1">
-<link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_concession.css' %}?v=20261208-1">
+<link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_concession.css' %}?v=20261209-1">
+<link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_table.css' %}?v=20261209-1">
 
 {% trans "Yazılı imtahan kağız üzərində keçir — nəticəni sistemə İmtahan Mərkəzi köçürür. Qrupu və fənni seçin, vərəq məlumatlarını (tarix, müəllim, protokol) yazın, sonra balları siyahıda daxil edin və ya XLSX/CSV faylından yükləyin." context "registrar.exam_score_entry" as ese_subtitle %}
 {% trans "Köçürmə addımları" context "registrar.exam_score_entry" as ese_steps_label %}
@@ -60,6 +63,15 @@ tavan), «Yekun» sətirlər + apellyasiya / RİM rejimi (`_modebar.html`), qara
      data-draft-url="{{ s.draft_url|default:'' }}"
      data-user="{{ request.user.pk }}">
   {% include "partials/ems_ui/_content_header.html" with header_subtitle=ese_subtitle %}
+  {# 2026-12-09 (sahib): tam səhifə — yeni tabda menyusuz (`ese_full=1`); tam rejimdə menyunu bu tabda qaytarmaq olar. #}
+  <div class="ese-fullpage">
+    <a class="ems-btn ems-btn--sm ems-btn--ghost ese-fullpage__open" href="{{ s.post_next_url }}&amp;ese_full=1" target="_blank" rel="noopener">
+      <i class="fas fa-up-right-from-square" aria-hidden="true"></i> {% trans "Yeni tabda tam ekranda aç" context "registrar.exam_score_entry" %}
+    </a>
+    <button type="button" class="ems-btn ems-btn--sm ems-btn--ghost ese-fullpage__exit" data-ese-fullpage="off">
+      <i class="fas fa-bars" aria-hidden="true"></i> {% trans "Menyunu göstər" context "registrar.exam_score_entry" %}
+    </button>
+  </div>
 
   {% if s.steps %}{% include "partials/ems_ui/_stepper.html" with steps=s.steps steps_label=ese_steps_label %}{% endif %}
 
@@ -211,7 +223,7 @@ tavan), «Yekun» sətirlər + apellyasiya / RİM rejimi (`_modebar.html`), qara
 <script defer src="{% static 'accounts/js/exam_score_entry_keys.js' %}?v=20261118-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_columns.js' %}?v=20261117-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_appeal.js' %}?v=20261118-1"></script>
-<script defer src="{% static 'accounts/js/exam_score_entry_concession.js' %}?v=20261208-1"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_concession.js' %}?v=20261209-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_confirm.js' %}?v=20261208-net"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_nav.js' %}?v=20261117-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_draft.js' %}?v=20261208-net"></script>

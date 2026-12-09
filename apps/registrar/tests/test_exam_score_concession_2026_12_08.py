@@ -72,6 +72,8 @@ class _Helpers:
 
     def _grant(self, amount, *, user=None, assessment=FINAL, enrollment=None, **extra):
         params = {"evidence": _pdf("qerar.pdf"), "note": "Rektorluğun qərarı"}
+        if "decided_by_id" not in extra:  # 2026-12-09: «Güzəşt edən şəxs» — ad + soyad məcburidir
+            params["granter_name"] = "Rəşad Əliyev"
         params.update(extra)
         return concession.record_concession(
             enrollment=enrollment or self.enrollments[0],
@@ -121,7 +123,9 @@ class ExamConcessionServiceTest(_Helpers, MidtermPeriodFixture, TestCase):
             self.assertEqual(
                 (entry.kind, entry.old_score, entry.new_score), ("concession", Decimal("30"), Decimal("32"))
             )
-            self.assertEqual(entry.decided_by_id, self.staff.pk)  # defolt — cari aktor
+            self.assertEqual(entry.decided_by_name, "Rəşad Əliyev")  # 2026-12-09: yazılan ad (siyahıda yoxdur → FK boş)
+            self.assertIsNone(entry.decided_by_id)
+            self.assertEqual(entry.entered_by_id, self.staff.pk)  # yükləyən — cari aktor
 
     def test_candidates_are_the_three_roles_and_current_user_first(self):
         with bypass_rls():
@@ -189,13 +193,15 @@ class ExamConcessionServiceTest(_Helpers, MidtermPeriodFixture, TestCase):
             self.assertFalse(ExamScoreEntry.objects.filter(kind="concession").exists())
 
     def test_forged_decided_by_is_rejected(self):
+        self.rim.first_name, self.rim.last_name = "Rim", "Rəhbəri"
+        self.rim.save(update_fields=["first_name", "last_name"])
         with bypass_rls():
             self._save([self._exam(30)])
             with self.assertRaises(ValidationError):
                 self._grant(2, decided_by_id=str(self.teacher.pk))
             entry = self._grant(2, decided_by_id=str(self.rim.pk))
         self.assertEqual(entry.decided_by_id, self.rim.pk)
-        self.assertEqual(entry.decided_by_name, self.rim.get_full_name() or self.rim.username)
+        self.assertEqual(entry.decided_by_name, "Rim Rəhbəri")
         self.assertEqual(entry.entered_by_id, self.center.pk)
 
     def test_past_period_needs_rim_correction_mode(self):
@@ -492,12 +498,14 @@ class ExamConcessionScreenTest(_Helpers, MidtermPeriodFixture, TestCase):
     def test_post_grant_then_chip_and_locked_cells(self):
         with bypass_rls():
             self._save([self._exam(30)])
-        response = self._post(self.center, amount="2", decided_by=str(self.staff.pk), evidence=_pdf("q.pdf"))
+        response = self._post(
+            self.center, amount="2", granter_name="Vüsalə Məmmədova", note="əmr", evidence=_pdf("q.pdf")
+        )
         self.assertEqual(response.status_code, 302)
         self.assertIn("ese_offering=", response["Location"])
         with bypass_rls():
             self.assertEqual(self._final(), Decimal("32"))
-            self.assertEqual(ExamScoreEntry.objects.get(kind="concession").decided_by_id, self.staff.pk)
+            self.assertEqual(ExamScoreEntry.objects.get(kind="concession").decided_by_name, "Vüsalə Məmmədova")
         html = self._page(self.center)
         self.assertIn('data-ese-concession-open="revoke"', html)
         self.assertIn('data-concession="2"', html)
@@ -511,7 +519,7 @@ class ExamConcessionScreenTest(_Helpers, MidtermPeriodFixture, TestCase):
             self._save([self._exam(30)])
         self._post(self.center, amount="2")
         self._post(self.center, amount="2", decided_by=str(self.teacher.pk), evidence=_pdf("q.pdf"))
-        self._post(self.center, amount="25", evidence=_pdf("q.pdf"))
+        self._post(self.center, amount="25", granter_name="Ali Veli", note="əmr", evidence=_pdf("q.pdf"))
         with bypass_rls():
             self.assertEqual(self._final(), Decimal("30"))
             self.assertFalse(ExamScoreEntry.objects.filter(kind="concession").exists())

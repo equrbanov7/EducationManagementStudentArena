@@ -2,7 +2,8 @@
 {% comment %}Bir tələbənin bal tarixçəsi — `<template>` içində server-render olunur,
 `exam_score_entry.js` klik anında çekmecəyə KLONLAYIR (əlavə sorğu yoxdur:
 `roster_for_offering` daxiletmələri və cəhdləri onsuz da toplu oxuyur).
-Kontekst: `row` (siyahı sətri). 2026-12-08: güzəşt sətri «Güzəşt +2 · qərar: <ad>» kimi.{% endcomment %}
+Kontekst: `row` (siyahı sətri). 2026-12-08: güzəşt sətri «Güzəşt +2 · qərar: <ad>» kimi;
+2026-12-09: + səbəb (qeyd), «yükləyən: <ad>» və sənəd keçidi.{% endcomment %}
 <div class="ese-hist">
   <div class="ese-hist__head">
     <div class="ese-hist__student">{{ row.name }}</div>
@@ -34,7 +35,7 @@ Kontekst: `row` (siyahı sətri). 2026-12-08: güzəşt sətri «Güzəşt +2 ·
         {% if entry.sheet_source == "import" %}· {% trans "fayldan" context "registrar.exam_score_entry" %}{% endif %}
       </span>
       {% endif %}
-      <span class="ese-history__by">{{ entry.by }}</span>
+      <span class="ese-history__by">{% if entry.is_concession %}{% trans "yükləyən" context "registrar.exam_score_entry" %}: {% endif %}{{ entry.by }}</span>
       {% if entry.evidence_url %}<a class="ese-history__doc" href="{{ entry.evidence_url }}" target="_blank" rel="noopener">{% trans "sənəd" context "registrar.exam_score_entry" %}</a>{% elif entry.sheet_evidence_url %}<a class="ese-history__doc" href="{{ entry.sheet_evidence_url }}" target="_blank" rel="noopener">{% trans "vərəq skanı" context "registrar.exam_score_entry" %}</a>{% endif %}
     </li>
     {% endfor %}

@@ -130048,3 +130048,94 @@ msgstr "Öğrencinin final puan çizelgesi"
 msgctxt "exams.final_results"
 msgid "Qrupun yekun bal vərəqi"
 msgstr "Grubun final puan çizelgesi"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sənəd PDF, Word (.doc, .docx) və ya şəkil faylı olmalıdır."
+msgstr "Belge PDF, Word (.doc, .docx) veya görsel dosyası olmalıdır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəştin səbəbi yazılmalıdır."
+msgstr "Muafiyet (ek puan) gerekçesi yazılmalıdır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarı verən şəxsi siyahıdan seçin və ya adını və soyadını yazın."
+msgstr "Kararı veren kişiyi listeden seçin veya adını ve soyadını yazın."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxsin adı və soyadı yazılmalıdır."
+msgstr "Ek puanı veren kişinin adı ve soyadı yazılmalıdır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxsin adı çox uzundur."
+msgstr "Ek puanı veren kişinin adı çok uzun."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yalnız yadda saxlanmış bala verilir — əvvəlcə imtahan balını yadda saxlayın, sonra güzəşt verin."
+msgstr "Ek puan yalnızca kaydedilmiş nota verilir — önce sınav notunu kaydedin, sonra ek puan verin."
+
+msgctxt "registrar.exam_score_entry"
+msgid "səbəb"
+msgstr "gerekçe"
+
+msgctxt "registrar.exam_score_entry"
+msgid "yükləyən"
+msgstr "yükleyen"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Sənəd %(mb)s MB-dan böyük ola bilməz."
+msgstr "Belge %(mb)s MB'tan büyük olamaz."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bitmiş dövrün balı kilidlidir — güzəşti yalnız RİM rəhbəri düzəliş rejimində verə / ləğv edə bilər."
+msgstr "Biten dönemin notları kilitlidir — ek puanı yalnızca RİM başkanı düzeltme modunda verebilir / iptal edebilir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu sətirdə yadda saxlanmamış bal var — güzəşt yadda saxlanmış bala əlavə olunur."
+msgstr "Bu satırda kaydedilmemiş not var — ek puan kaydedilmiş nota eklenir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Siyahıda yoxdur — adı yanda yazın"
+msgstr "Listede yok — adı yan tarafa yazın"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxs (ad, soyad)"
+msgstr "Ek puanı veren kişi (ad, soyad)"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Siyahıda yoxdursa: ad soyad"
+msgstr "Listede yoksa: ad soyad"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt səbəbi"
+msgstr "Ek puan gerekçesi"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarın sənədi (PDF / Word / şəkil)"
+msgstr "Karar belgesi (PDF / Word / görsel)"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "PDF, Word (.doc, .docx) və ya şəkil, ən çox %(mb)s MB."
+msgstr "PDF, Word (.doc, .docx) veya görsel, en fazla %(mb)s MB."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Yükləyən: %(who)s — ad və vaxt avtomatik qeyd olunur."
+msgstr "Yükleyen: %(who)s — ad ve zaman otomatik kaydedilir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt üçün əvvəlcə balı yadda saxlayın"
+msgstr "Ek puan için önce notu kaydedin"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Səbəb və qərarın sənədi məcburidir."
+msgstr "Ek puan kaydedilmiş nota eklenir; nihai not 100'ü geçemez. Gerekçe ve karar belgesi zorunludur."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Yeni tabda tam ekranda aç"
+msgstr "Yeni sekmede tam ekran aç"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Menyunu göstər"
+msgstr "Menüyü göster"

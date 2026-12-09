@@ -4,8 +4,9 @@ Qapı (``final_score.entry`` + struktur əhatəsi + aktiv açılış) ``exam_sco
 yalnız POST sahələri servisə ötürülür və nəticə mesaja çevrilir. Qaydalar (kim verir, tavan, sənəd, dövr kilidi):
 :mod:`apps.registrar.exam_score_concession`.
 
-POST sahələri: ``enrollment_id``, ``assessment`` (midterm / final), ``amount``, ``decided_by``, ``evidence`` (fayl,
-vermədə məcburi), ``note`` (ləğvdə məcburi), ``correction_mode`` (bitmiş dövrdə RİM rəhbəri).
+POST sahələri: ``enrollment_id``, ``assessment`` (midterm / final), ``amount``, ``granter_name`` («Güzəşt edən şəxs» —
+ad + soyad, məcburi), ``decided_by`` (təklif siyahısından seçilibsə, istəyə bağlı), ``evidence`` (PDF / Word, vermədə
+məcburi), ``note`` (səbəb — həm vermədə, həm ləğvdə məcburi), ``correction_mode`` (bitmiş dövrdə RİM rəhbəri).
 """
 
 import logging
@@ -61,6 +62,7 @@ def handle_concession(request, offering, next_url, *, action) -> str:
             entry = concession.record_concession(
                 amount=request.POST.get("amount"),
                 decided_by_id=request.POST.get("decided_by"),
+                granter_name=request.POST.get("granter_name") or "",
                 evidence=request.FILES.get("evidence"),
                 **common,
             )

@@ -9,10 +9,13 @@
     `profile/_section_scripts.html` + `{% profile_section_js %}`.{% endcomment %}
     {% profile_section_css %}
     {% include "partials/ems_ui/_assets.html" %}
+    {% if active_section == "exam-score-entry" %}{# 2026-12-09: tam səhifə rejimi — gövdədən ƏVVƏL, sinxron (menyu yanıb-sönməsin) #}
+    <script src="{% static 'accounts/js/exam_score_entry_fullpage.js' %}?v=20261209-1"></script>
+    {% endif %}
 {% endblock %}
 
 {% block content %}
-<div class="profile-page"
+<div class="profile-page{% if active_section == 'exam-score-entry' and request.GET.ese_full == '1' %} profile-page--full{% endif %}"
      data-profile-base-url="{{ profile_base_url }}"
      data-default-section="dashboard"
      data-default-section-title="{% trans 'Ana səhifə' context 'profile.sidebar' %}"

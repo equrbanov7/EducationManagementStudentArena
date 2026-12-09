@@ -2,13 +2,17 @@
  * exam_score_entry_concession.js — «İmtahan balının daxil edilməsi»: «Güzəşt» xanası və dialoqu (sahib 2026-12-08).
  *
  * Sahib: «Güzəşt o balın üzərinə gəlir, yekunu keçməsin — tələbə 70 yığıb, güzəşt 2 → 72».
- * Server qaydası `apps/registrar/exam_score_concession.py`-dadır; bu fayl yalnız UX-dir:
+ * Server qaydası `apps/registrar/exam_score_concession.py` (+ `_input.py`); bu fayl yalnız UX-dir:
  *   · sətrin «+» / «+2» düyməsi (`data-ese-concession-open="grant|revoke"`) dialoqu sətrin data-atributları ilə
- *     doldurub açır (`EMSOverlay`);
+ *     doldurub açır (`EMSOverlay`). 2026-12-09 (prod: xana «—», klik heç nə etmirdi): düymə HƏR sətirdədir;
+ *     `data-blocked="no_score|locked"` olduqda sahələr gizlənir, aydın mesaj görünür, «Təsdiq» söndürülür;
  *   · canlı önbaxış «İmtahan: 31 → 33 · Yekun: 70 → 72» və tavan: komponent + güzəşt ≤ maks, yekun ≤ 100 —
  *     aşanda «Ən çox N bal güzəşt verilə bilər» (server eyni mesajla rədd edir);
- *   · göndərmədən əvvəl yoxlama: məbləğ, qərar verən, SƏNƏD (məcburi); ləğvdə qeyd məcburi.
- *   · `window.EMSExamScoreEntryConcession` — saf hesab funksiyaları (jsdom testi).
+ *   · «Kim daxil edib / kimin qərarı ilə» siyahısı (layihənin select komponenti) + şəxs siyahıda yoxdursa sərbəst
+ *     «ad soyad» (`granter_name`, yazılıbsa seçimdən üstündür);
+ *   · göndərmədən əvvəl yoxlama: məbləğ, şəxs (seçim və ya ad + soyad), səbəb, SƏNƏD (PDF / Word / şəkil, ölçü);
+ *     ləğvdə qeyd məcburi.
+ *   · `window.EMSExamScoreEntryConcession` — saf funksiyalar (jsdom testi).
  *
  * CSP: inline yoxdur. AJAX-safe: yalnız `EMSDelegate` (sənəd səviyyəsində, təkrar qeydiyyat yığılmır).
  */
@@ -57,8 +61,40 @@
         return result;
     }
 
+    /* Ad + soyad: boşluqları sıxışdır, ən azı iki söz. */
+    function cleanName(raw) {
+        return String(raw == null ? "" : raw).split(/\s+/).filter(Boolean).join(" ");
+    }
+
+    function nameOk(raw) {
+        return cleanName(raw).split(" ").length >= 2;
+    }
+
+    /* Sənəd: "" (qaydasındadır) | "missing" | "type" | "size". `accept` — ".pdf,.doc,.docx". */
+    function documentError(file, accept, maxMb) {
+        if (!file) {
+            return "missing";
+        }
+        var name = String(file.name || "").toLowerCase();
+        var allowed = String(accept || "").split(",").filter(Boolean);
+        var okType = allowed.some(function (ext) {
+            return name.slice(-ext.length) === ext.trim().toLowerCase();
+        });
+        if (!okType) {
+            return "type";
+        }
+        if (Number(maxMb) > 0 && Number(file.size) > Number(maxMb) * 1024 * 1024) {
+            return "size";
+        }
+        return "";
+    }
+
+    function msg(body, key) {
+        return body.getAttribute("data-msg-" + key) || "";
+    }
+
     function capMessage(body, max) {
-        return (body.getAttribute("data-msg-cap") || "").replace("__N__", String(max));
+        return msg(body, "cap").replace("__N__", String(max));
     }
 
     function formOf(dialog) {
@@ -111,6 +147,30 @@
         return el;
     }
 
+    /* `data-blocked` → mesaj; sahələr gizlənir, «Təsdiq» söndürülür (klik heç vaxt «heç nə» etmir). */
+    function applyBlock(form, body, blocked) {
+        var message = blocked === "no_score" ? msg(body, "no-score") : blocked === "locked" ? msg(body, "locked") : "";
+        var box = body.querySelector("[data-ese-con-blocked]");
+        if (box) {
+            box.textContent = message;
+            box.hidden = !message;
+        }
+        var fields = body.querySelector("[data-ese-con-fields]");
+        if (fields) {
+            fields.hidden = Boolean(message);
+        }
+        var submit = form.querySelector('[type="submit"]');
+        if (submit) {
+            submit.disabled = Boolean(message);
+        }
+        body.setAttribute("data-blocked", message ? blocked : "");
+    }
+
+    function rowIsDirty(button) {
+        var row = button.closest ? button.closest("[data-ese-row]") : null;
+        return Boolean(row && row.classList.contains("is-dirty"));
+    }
+
     function fill(dialog, button, mode) {
         var form = formOf(dialog);
         var body = dialog.querySelector("[data-ese-concession-body]");
@@ -124,6 +184,7 @@
             enrollment.value = button.getAttribute("data-enrollment") || "";
         }
         setText(body, "[data-ese-con-student]", button.getAttribute("data-student") || "—");
+        applyBlock(form, body, button.getAttribute("data-blocked") || "");
         if (mode === "revoke") {
             setText(body, "[data-ese-con-current]", button.getAttribute("data-concession") || "");
             var decider = button.getAttribute("data-decider") || "";
@@ -141,6 +202,10 @@
         if (select && window.EMSBootstrapSelect && select.dataset.bootstrapSelectReady === "true") {
             window.EMSBootstrapSelect.sync(select);
         }
+        var dirty = body.querySelector("[data-ese-con-dirty]");
+        if (dirty) {
+            dirty.hidden = !rowIsDirty(button);
+        }
         paintPreview(body);
     }
 
@@ -149,22 +214,34 @@
         if (!body) {
             return "";
         }
+        var blocked = body.getAttribute("data-blocked") || "";
+        if (blocked) {
+            return blocked === "locked" ? msg(body, "locked") : msg(body, "no-score");
+        }
         if (body.getAttribute("data-ese-concession-body") === "revoke") {
-            var note = form.querySelector("[data-ese-con-note]");
-            return note && note.value.trim() ? "" : body.getAttribute("data-msg-note") || "";
+            var revokeNote = form.querySelector("[data-ese-con-note]");
+            return revokeNote && revokeNote.value.trim() ? "" : msg(body, "note");
         }
         var amount = form.querySelector("[data-ese-con-amount]");
         var result = preview(stateOf(body), amount ? amount.value : "");
         if (!result.ok) {
-            return result.error === "cap" ? capMessage(body, result.max) : body.getAttribute("data-msg-amount") || "";
+            return result.error === "cap" ? capMessage(body, result.max) : msg(body, "amount");
         }
+        var granter = form.querySelector("[data-ese-con-granter]");
+        var typed = granter ? cleanName(granter.value) : "";
         var decider = form.querySelector("[data-ese-con-decider]");
-        if (!decider || !decider.value) {
-            return body.getAttribute("data-msg-decider") || "";
+        if (typed ? !nameOk(typed) : !(decider && decider.value)) {
+            return msg(body, "name");
         }
-        var file = form.querySelector("[data-ese-con-evidence]");
-        if (!file || !file.files || !file.files.length) {
-            return body.getAttribute("data-msg-document") || "";
+        var note = form.querySelector("[data-ese-con-note]");
+        if (!note || !note.value.trim()) {
+            return msg(body, "reason");
+        }
+        var input = form.querySelector("[data-ese-con-evidence]");
+        var file = input && input.files && input.files.length ? input.files[0] : null;
+        var problem = documentError(file, body.getAttribute("data-accept"), body.getAttribute("data-max-mb"));
+        if (problem) {
+            return msg(body, problem === "missing" ? "document" : problem);
         }
         return "";
     }
@@ -199,5 +276,11 @@
         });
     }
 
-    window.EMSExamScoreEntryConcession = { maxAmount: maxAmount, preview: preview, validate: validate };
+    window.EMSExamScoreEntryConcession = {
+        maxAmount: maxAmount,
+        preview: preview,
+        validate: validate,
+        nameOk: nameOk,
+        documentError: documentError
+    };
 })(window, document);
