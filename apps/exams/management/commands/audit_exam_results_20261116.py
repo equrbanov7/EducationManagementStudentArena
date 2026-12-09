@@ -7,7 +7,9 @@ Hər RƏSMİ cəhd (bitmiş, sınaq olmayan, hər jurnal qeydiyyatı üzrə ən 
 yoldan keçirilir (``sync_midterm_scores`` / ``sync_final_scores``-in birləşmiş forması) və nəticə sayılır:
 
 * ``unchanged`` — bal jurnaldadır (tələbə görür); ``written`` — jurnalda YOX idi / fərqli idi → yazılır;
-* ``no_enrollment`` — tələbə fənnin heç bir jurnalında deyil → SƏBƏB sayılır (``registrar.exam_result_gaps``). Bu əmr
+* ``no_enrollment`` — tələbə fənnin heç bir jurnalında deyil → SƏBƏB sayılır (``registrar.exam_result_gaps``; 2026-12-09:
+  ekvivalent kart — ``equivalent_ambiguous`` / ``equivalent_unmatched`` ayrıca; ekvivalent kartın TƏK uyğun jurnalına
+  körpü özü yazır və bu, ``visibility <növ>_other_card`` kimi sayılır). Bu əmr
   tələbəni jurnala YAZMIR — yerləşdirmə mövcud rəsmi addımdır: ``merge_duplicate_subjects_20261111 --only takers``
   (sahib 2026-11-11, alt qrup tələbəsi kimi sənədsiz; paket + geri qaytarma), sonra bu əmr yenidən;
 * qalan statuslar (bağlı jurnal, sənədli düzəliş, gizli nəticə, yoxlanmamış, …) olduğu kimi sayılır.
@@ -151,12 +153,16 @@ class Command(BaseCommand):
         if status == NO_ENROLLMENT:
             pending.append((kind, attempt))
         elif status in _REWRITE and row is not None:
-            self._visible(kind, row)
+            self._visible(kind, row, attempt)
 
-    def _visible(self, kind, row) -> None:
+    def _visible(self, kind, row, attempt=None) -> None:
         enrollment = getattr(row, "enrollment", None)
         if enrollment is None:
             return
+        exam_subject = getattr(getattr(attempt, "exam", None), "subject_id", None)
+        if exam_subject is not None and enrollment.offering.subject_id != exam_subject:
+            # Bal imtahanın fənnindən FƏRQLİ kartın jurnalındadır (əkiz / sahibin cütü / ekvivalent kart, 2026-12-09).
+            self.visibility[f"{kind}_other_card"] += 1
         Enrollment = django_apps.get_model("registrar", "Enrollment")
         if enrollment.status == Enrollment.Status.DROPPED:
             self.visibility[f"{kind}_on_dropped"] += 1
@@ -186,13 +192,22 @@ class Command(BaseCommand):
             if exam.pk not in units:
                 units[exam.pk] = list(exam.allowed_units.values_list("pk", flat=True))
             gap = student_gaps.classify_student(
-                ctx, student_id=attempt.user_id, subject_id=exam.subject_id, exam_group_ids=units[exam.pk]
+                ctx,
+                student_id=attempt.user_id,
+                subject_id=exam.subject_id,
+                exam_group_ids=units[exam.pk],
+                exam_id=exam.pk,
             )
             self.gaps[kind][gap.reason] += 1
             self.gap_rows[(kind, exam.pk, gap.reason)] += 1
             if self.detail:
                 code, group, hint = student_gaps.describe(
-                    ctx, gap, student_id=attempt.user_id, subject_id=exam.subject_id, exam_group_ids=units[exam.pk]
+                    ctx,
+                    gap,
+                    student_id=attempt.user_id,
+                    subject_id=exam.subject_id,
+                    exam_group_ids=units[exam.pk],
+                    exam_id=exam.pk,
                 )
                 self.details[(exam.pk, gap.reason, code, group, hint)] += 1
 

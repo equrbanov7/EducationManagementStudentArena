@@ -18,6 +18,12 @@ verib, amma o fəndən jurnalı yoxdursa — yoxla, başqa qrupda tələbədirs�
                          jurnalı var — sahibin qaydası: «başqa qrupdadırsa o fəndə alt qrupdadır» → əlavə;
 ``other_group_ambiguous`` imtahan qruplarında bir neçə jurnal — yazılmır;
 ``variant_subject``      tələbə adı oxşar başqa fənn kartının jurnalındadır (``merge_subjects``);
+``equivalent_subject``   tələbə imtahan fənninin EKVİVALENT kartının («… (İxtisas üzrə)» ↔ «…») TƏK uyğun jurnalındadır
+                         (2026-12-09, ``exam_subject_equivalence``) — körpü oraya yazır; burada görünürsə imtahan
+                         id-si verilməyib / yazı başqa səbəbdən dayanıb;
+``equivalent_ambiguous`` ekvivalent kartda imtahanın qrupu + müəllimi ilə uyğun BİR NEÇƏ jurnal — yazılmır;
+``equivalent_unmatched`` ekvivalent kartın jurnalı var, amma müəllim / imtahan qrupu uyğun deyil (və ya ailədə imtahanın
+                         öz fənninin jurnalı var) — yazılmır, yerləşdirilmir (insan qərarı: ``--alias`` / birləşdirmə);
 ``no_journal``           heç bir iz yoxdur.
 
 Bu modul YAZMIR. Yerləşdirmə mövcud rəsmi yoldur — :mod:`apps.registrar.exam_taker_placement_2026_11_11`
@@ -30,7 +36,7 @@ from dataclasses import dataclass
 
 from django.contrib.auth import get_user_model
 
-from apps.registrar import exam_journal_scope
+from apps.registrar import exam_journal_scope, exam_subject_equivalence
 from apps.registrar.models import AcademicStatus, Enrollment, StudentAcademicRecord
 
 DROPPED = "dropped"
@@ -43,6 +49,9 @@ FAMILY_AMBIGUOUS = "family_ambiguous"
 OTHER_GROUP_JOURNAL = "other_group_journal"
 OTHER_GROUP_AMBIGUOUS = "other_group_ambiguous"
 VARIANT_SUBJECT = "variant_subject"
+EQUIVALENT_SUBJECT = "equivalent_subject"
+EQUIVALENT_AMBIGUOUS = "equivalent_ambiguous"
+EQUIVALENT_UNMATCHED = "equivalent_unmatched"
 NO_JOURNAL = "no_journal"
 STUDENT_REASONS = (
     DROPPED,
@@ -55,10 +64,19 @@ STUDENT_REASONS = (
     OTHER_GROUP_JOURNAL,
     OTHER_GROUP_AMBIGUOUS,
     VARIANT_SUBJECT,
+    EQUIVALENT_SUBJECT,
+    EQUIVALENT_AMBIGUOUS,
+    EQUIVALENT_UNMATCHED,
     NO_JOURNAL,
 )
 #: Tək hədəfli (yerləşdirmə ilə düzələn) səbəblər — yerləşdirmə ``exam_taker_placement_2026_11_11``-dədir.
 PLACEABLE = frozenset({ROSTER_GAP, FAMILY_JOURNAL, OTHER_GROUP_JOURNAL})
+#: ``exam_subject_equivalence`` nəticəsi → səbəb (tələbə ekvivalent kartın jurnalındadır — yerləşdirmə YOX).
+_EQUIVALENT = {
+    exam_subject_equivalence.UNIQUE: EQUIVALENT_SUBJECT,
+    exam_subject_equivalence.AMBIGUOUS: EQUIVALENT_AMBIGUOUS,
+    exam_subject_equivalence.UNMATCHED: EQUIVALENT_UNMATCHED,
+}
 
 
 @dataclass(frozen=True)
@@ -98,6 +116,11 @@ class _Context:
             found = exam_journal_scope.journal_offerings_by_unit(self.organization, self.period, subject_id, linked)
             self._journals[key] = {unit: row["exact"] or row["twin"] for unit, row in found.items()}
         return self._journals[key]
+
+    def equivalence(self, student_id, subject_id, exam_id):
+        return exam_subject_equivalence.match_student(
+            self.organization, student_id=student_id, subject_id=subject_id, period=self.period, exam_id=exam_id
+        )
 
 
 def context(organization, period) -> _Context:
@@ -140,8 +163,10 @@ def _single(rows) -> tuple:
     return (next(iter(ids)), 1) if len(ids) == 1 else (None, len(ids))
 
 
-def classify_student(ctx, *, student_id, subject_id, exam_group_ids=()) -> StudentGap:
-    """Körpünün ``no_enrollment`` cütü → :class:`StudentGap` (səbəb + yerləşdirmə hədəfi)."""
+def classify_student(ctx, *, student_id, subject_id, exam_group_ids=(), exam_id=None) -> StudentGap:
+    """Körpünün ``no_enrollment`` cütü → :class:`StudentGap` (səbəb + yerləşdirmə hədəfi).
+
+    ``exam_id`` (2026-12-09) — ekvivalent kart yoxlaması üçün (imtahanın qrupları + müəllimi)."""
     subject_ids = ctx.subject_ids(subject_id)
     rows = Enrollment.objects.filter(
         organization=ctx.organization,
@@ -151,6 +176,11 @@ def classify_student(ctx, *, student_id, subject_id, exam_group_ids=()) -> Stude
     )
     if rows.filter(status=Enrollment.Status.ENROLLED).exists():
         return StudentGap(NO_JOURNAL)  # körpü yenə də tapmadı (keçmiş dövr / əkiz qaydası) — insan baxışı
+    # Ekvivalent kartın jurnalı (sahib 2026-12-09) — başqa qrupun jurnalına yerləşdirmədən ƏVVƏL (034 ing halı).
+    equivalent = ctx.equivalence(student_id, subject_id, exam_id)
+    if equivalent.status in _EQUIVALENT:
+        target = equivalent.enrollment.offering_id if equivalent.enrollment is not None else None
+        return StudentGap(_EQUIVALENT[equivalent.status], target)
     record = _record(ctx.organization, student_id)
     group_id = str(record.group_id) if record is not None else None
     if group_id and group_id in ctx.kollec_groups():
@@ -190,7 +220,7 @@ def _unit_names(ids) -> list:
     return sorted(OrgUnit.objects.filter(pk__in=list(ids)).values_list("name", flat=True))
 
 
-def describe(ctx, gap: StudentGap, *, student_id, subject_id, exam_group_ids=()) -> tuple:
+def describe(ctx, gap: StudentGap, *, student_id, subject_id, exam_group_ids=(), exam_id=None) -> tuple:
     """Hesabat üçün ŞƏXSSİZ izah → ``(fənn kodu, tələbənin qrupu, ipucu)`` (qrup adı + kodlar, ad yoxdur)."""
     from apps.registrar.models import Subject
 
@@ -220,6 +250,12 @@ def describe(ctx, gap: StudentGap, *, student_id, subject_id, exam_group_ids=())
         journal_groups = {gid for rows in by_unit.values() for _pk, gid in rows}
         names = _unit_names(journal_groups)
         hint = f"own_group_in_exam={int(in_exam)} journals={len(journal_groups)} [{', '.join(names[:4])}]"
+    elif gap.reason in _EQUIVALENT.values():
+        from apps.registrar.models import CourseOffering
+
+        match = ctx.equivalence(student_id, subject_id, exam_id)
+        cards = CourseOffering.objects.filter(pk__in=list(match.offering_ids)).values_list("subject__code", flat=True)
+        hint = f"cards={','.join(sorted(set(cards))) or '-'} journals={len(match.offering_ids)}"
     elif gap.reason == VARIANT_SUBJECT:
         from apps.registrar.exam_journal_gaps import _variant_codes
 

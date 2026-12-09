@@ -166,7 +166,7 @@ def resolve_enrollment(*, student, subject_id, organization, offering_ids=(), ex
     if chosen is None and family:  # son ehtiyat (sahib 2026-11-11): dublikat fənn kartı — ``exam_journal_scope``
         from .exam_journal_scope import family_enrollment
 
-        chosen = family_enrollment(student, subject_id, organization, period)
+        chosen = family_enrollment(student, subject_id, organization, period, exam_id=exam_id)
     return chosen
 
 
