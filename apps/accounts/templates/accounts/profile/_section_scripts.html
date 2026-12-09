@@ -150,7 +150,9 @@ xülasə və çekmecə məntiqi qalır. Göndəriş ortaq `teaching_office.js`-d
 mühərrik `window.EMSSyllabusFields`-i init anında oxuyur.{% endcomment %}
 <script src="{% static 'accounts/js/profile/syllabus_editor_fields.js' %}?v=20261028-approved-edit"></script>
 <script src="{% static 'accounts/js/profile/syllabus_plan_hours.js' %}?v=20261025-ovr"></script>
-<script src="{% static 'accounts/js/profile/syllabus_editor.js' %}?v=20260831-carry"></script>
+<script src="{% static 'accounts/js/profile/syllabus_editor.js' %}?v=20261209-offline"></script>
+{# Sahib 2026-12-09: internet kəsiləndə yazılanlar cihazda saxlanılır və sonra göndərilir (mühərrikdən SONRA). #}
+<script src="{% static 'accounts/js/profile/syllabus_editor_offline.js' %}?v=20261209-offline"></script>
 <script src="{% static 'accounts/js/profile/syllabus_editor_weeks.js' %}?v=20261023-weekdel"></script>
 {% comment %}Telefon: addım menyusu + «3/9» sayğacı (mühərrikdən SONRA, ona toxunmur).{% endcomment %}
 <script src="{% static 'accounts/js/profile/syllabus_editor_phone.js' %}?v=20261019-1"></script>
@@ -271,7 +273,7 @@ yaratma/redaktə dialoqunu aça bilmirdi.{% endcomment %}
 {% endif %}
 {% if 'my-appeals' in asset_sections or 'appeal-stats' in asset_sections or 'manage-appeals' in asset_sections %}
 <script src="{% static 'appeals/js/appeals_review.js' %}?v=20260715-appeal-batch"></script>
-<script src="{% static 'appeals/js/appeals_sections.js' %}?v=20261117-page"></script>
+<script src="{% static 'appeals/js/appeals_sections.js' %}?v=20261209-offline"></script>
 <script src="{% static 'appeals/js/appeals_key_fix.js' %}?v=20261013-keyfix2"></script>
 {% endif %}
 {% if 'org-faculties' in asset_sections or 'org-kafedras' in asset_sections %}

@@ -21,6 +21,7 @@ from core.tenancy import get_request_organization
 
 from . import texts as cert_texts
 from .access import can_manage_certificates
+from .switch import certificates_enabled
 from .views import sample_context
 
 _CTX = "courses.certificate.texts"
@@ -105,7 +106,7 @@ def _audit(request, organization, overrides: dict, *, reset: bool) -> None:
 @require_http_methods(["GET", "POST"])
 def certificate_texts(request):
     organization = get_request_organization(request)
-    if organization is None or not can_manage_certificates(request):
+    if organization is None or not can_manage_certificates(request) or not certificates_enabled():
         raise Http404
     errors: dict = {}
     if request.method == "POST":

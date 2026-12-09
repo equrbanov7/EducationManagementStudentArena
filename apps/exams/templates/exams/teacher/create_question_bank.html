@@ -41,7 +41,8 @@
     </div>
     {% endif %}
 
-    <form method="post" action="{% url 'exams:process_question_bank' exam.slug %}" id="bankForm">
+    <form method="post" action="{% url 'exams:process_question_bank' exam.slug %}" id="bankForm"
+          data-ems-draft="question-bank-{{ exam.pk }}" data-ems-draft-fields="random_question_count language block_name_* block_time_* block_points_* block_enable_paint_* block_content_*">
         {% csrf_token %}
         {% if navigation_from_section %}
             <input type="hidden" name="from_section" value="{{ navigation_from_section }}">

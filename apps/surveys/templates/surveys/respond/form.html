@@ -1,7 +1,7 @@
 {% extends "surveys/base_survey.html" %}
 {% load i18n static %}
 {% comment %}Ümumi sorğunun mobil-birinci forması (sorğu qurucusu, 2026-09-30): bölmələr, yapışqan
-irəliləyiş zolağı, avtomatik saxlama (şəxsli — server qaralaması; anonim — yalnız sessionStorage),
+irəliləyiş zolağı, avtomatik saxlama (şəxsli — server qaralaması; hər ikisi — cihazdakı nüsxə, 2026-12-09),
 server yoxlaması. Bütün idarələr doğma radio/checkbox/textarea-dır (klaviatura + ekran oxuyucusu).
 2026-12-02 (sahib: «səliqəyə sal, rənglər qaydasına»): başlıq kartı + nişanlar, nazik yapışqan
 irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapışqan göndəriş paneli.
@@ -11,7 +11,7 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
 
 {% block extraCss %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'surveys/css/respond_form.css' %}?v=20261202-1">
-<link rel="stylesheet" href="{% static 'surveys/css/respond_controls.css' %}?v=20261202-1">
+<link rel="stylesheet" href="{% static 'surveys/css/respond_controls.css' %}?v=20261209-offline">
 <link rel="stylesheet" href="{% static 'surveys/css/respond_matrix.css' %}?v=20261204-1">
 {% endblock %}
 
@@ -59,7 +59,7 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
     {% if survey.anonymous and survey.confidential %}
     <p class="svf-note svf-note--anon"><i class="fas fa-shield-halved" aria-hidden="true"></i> <span>{% trans "Cavabınız anonim göstərilir: nəticələrə baxan əməkdaşlar adınızı görmür, nəticələr yalnız ümumiləşdirilmiş şəkildə təhlil olunur. Fakültə, ixtisas, kurs və qrup məlumatınız profilinizdən avtomatik götürülür. Təhlükəsizlik məqsədilə istisna hallarda cavabın sahibi müəyyən edilə bilər." context "surveys.respond" %}</span></p>
     {% elif survey.anonymous %}
-    <p class="svf-note svf-note--anon"><i class="fas fa-shield-halved" aria-hidden="true"></i> <span>{% trans "Cavabınız adınızla saxlanılmır: yalnız «doldurdu» qeydi qalır, nəticələr ən azı k cavab yığılanda və sorğu bağlandıqdan sonra ümumiləşdirilmiş şəkildə görünür. Yarımçıq cavablar yalnız bu brauzer tabında saxlanılır." context "surveys.respond" %}</span></p>
+    <p class="svf-note svf-note--anon"><i class="fas fa-shield-halved" aria-hidden="true"></i> <span>{% trans "Cavabınız adınızla saxlanılmır: yalnız «doldurdu» qeydi qalır, nəticələr ən azı k cavab yığılanda və sorğu bağlandıqdan sonra ümumiləşdirilmiş şəkildə görünür. Yarımçıq cavablar yalnız bu cihazda saxlanılır və göndərdikdən sonra silinir." context "surveys.respond" %}</span></p>
     {% else %}
     <p class="svf-note"><i class="fas fa-circle-info" aria-hidden="true"></i> <span>{% trans "Bu sorğu anonim deyil — cavablarınızı adınızla sorğunun idarəçiləri görür. Yarımçıq cavablar avtomatik saxlanılır." context "surveys.respond" %}</span></p>
     {% endif %}
@@ -80,10 +80,12 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
 </div>
 {% endif %}
 
-<form method="post" class="svf-form" data-svy-form data-svr-form novalidate{% if preview %} data-svr-preview action="#"{% endif %}
-      data-draft-url="{{ draft_url }}" data-storage-key="{% if survey.anonymous %}{{ storage_key }}{% endif %}"
+<form method="post" class="svf-form" data-svy-form data-svr-form data-ems-offline-own novalidate{% if preview %} data-svr-preview action="#"{% endif %}
+      data-draft-url="{{ draft_url }}" data-storage-key="{{ storage_key }}"
       data-total="{{ total }}" data-label-progress="{% trans '__N__ / __T__ cavablanıb' context 'surveys.respond' %}"
-      data-label-saved="{% trans 'Yadda saxlanıldı' context 'surveys.respond' %}" data-label-local="{% trans 'Bu tabda saxlanıldı' context 'surveys.respond' %}"
+      data-label-saved="{% trans 'Yadda saxlanıldı' context 'surveys.respond' %}" data-label-local="{% trans 'Bu cihazda saxlanıldı' context 'surveys.respond' %}"
+      data-label-offline="{% trans 'İnternet bağlantısı yoxdur — yazdıqlarınız bu cihazda saxlanılır.' context 'surveys.respond' %}"
+      data-label-restored="{% trans 'Bu cihazda saxlanmış cavablarınız bərpa olundu.' context 'surveys.respond' %}"
       data-label-required="{% trans 'Bu sual məcburidir.' context 'surveys.respond' %}" data-label-matrix="{% trans 'Hər meyar üzrə bir cavab seçin.' context 'surveys.respond' %}" data-label-min="{% trans 'Ən azı __N__ seçim edin.' context 'surveys.respond' %}" data-label-max="{% trans 'Ən çoxu __N__ seçim edə bilərsiniz.' context 'surveys.respond' %}">
     {% csrf_token %}
     {% if required_total %}<p class="svf-legend"><span class="svf-q__req" aria-hidden="true">*</span> {% trans "işarəli suallar məcburidir" context "surveys.respond" %}</p>{% endif %}
@@ -100,6 +102,7 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
     {% endfor %}
 
     <div class="svf-submit">
+        <p class="svf-submit__offline" data-svr-offline role="alert" hidden><i class="fas fa-wifi" aria-hidden="true"></i> <span>{% trans "İnternet bağlantısı yoxdur — cavablar göndərilmədi. Yazdıqlarınız bu səhifədə və bu cihazda qalır; bağlantı bərpa olunanda yenidən göndərin." context "surveys.respond" %}</span></p>
         <p class="svf-submit__note"><i class="fas fa-lock" aria-hidden="true"></i> {% trans "Göndərdikdən sonra cavabı dəyişmək mümkün deyil." context "surveys.respond" %}</p>
         <button type="submit" class="svf-submit__btn" data-svy-submit{% if preview %} disabled title="{% trans 'Önbaxışda cavab göndərilmir' context 'surveys.respond' %}"{% endif %}>
             <i class="fas fa-paper-plane" aria-hidden="true"></i> {% if survey.anonymous and not survey.confidential %}{% trans "Anonim göndər" context "surveys.respond" %}{% else %}{% trans "Göndər" context "surveys.respond" %}{% endif %}
@@ -110,5 +113,5 @@ irəliləyiş, nömrəli sual kartları, seqmentli Likert, yığcam NPS, yapış
 {% endblock %}
 
 {% block extraJs %}{{ block.super }}
-<script src="{% static 'surveys/js/respond.js' %}?v=20261204-1" defer></script>
+<script src="{% static 'surveys/js/respond.js' %}?v=20261209-offline" defer></script>
 {% endblock %}

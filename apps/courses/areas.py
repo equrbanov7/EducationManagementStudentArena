@@ -84,6 +84,13 @@ def area_q(value):
 CERT_KEYS = ("yes", "no")
 
 
+def certificate_keys() -> tuple:
+    """«Sertifikat» süzgəcinin qəbul olunan dəyərləri; ümumi açar sönülüdürsə heç biri (2026-12-09)."""
+    from apps.courses.certificates.switch import certificates_enabled
+
+    return CERT_KEYS if certificates_enabled() else ()
+
+
 def certificate_filter_options(*, all_label, yes_label, no_label):
     return [
         {"value": "", "label": all_label},
@@ -110,5 +117,6 @@ __all__ = [
     "area_label",
     "area_q",
     "certificate_filter_options",
+    "certificate_keys",
     "certificate_q",
 ]

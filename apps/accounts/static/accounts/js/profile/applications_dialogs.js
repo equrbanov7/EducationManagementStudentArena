@@ -208,7 +208,14 @@
         box.querySelector("[data-apx-route]").hidden = box.__mode === "resubmit";
         renderKindChoices(box);
         renderPicked(box);
+        // Göndərilməmiş mövzu/mətn (internet kəsilib, dialoq bağlanıb) — core/form_draft.js.
+        box.setAttribute("data-ems-draft-item", box.__mode === "resubmit" && app ? "resubmit-" + app.id : "new");
+        if (window.EMSFormDraft) { window.EMSFormDraft.restore(box); }
         counter(box);
+    }
+
+    function clearDraft(box) {
+        box.dispatchEvent(new CustomEvent("ems:draft-clear", { bubbles: true }));
     }
 
     function sendCreate() {
@@ -232,6 +239,7 @@
                 body: body.value.trim(),
             }, box.__files)
                 .then(function () {
+                    clearDraft(box);
                     close("create");
                 })
                 .catch(function (error) {
@@ -253,6 +261,7 @@
         NS.api
             .create(form)
             .then(function (payload) {
+                clearDraft(box);
                 close("create");
                 NS.state.tab = "mine";
                 NS.state.stat = "open";

@@ -26,10 +26,12 @@ from apps.courses.models import CourseCertificate, CourseMembership
 from apps.exams.models import ExamAttempt, ExamResultAnnulment
 from apps.exams.public import calculate_test_attempt_result
 
+from .switch import course_offers_certificate
+
 #: Sertifikat imtahanında bir cəhdə verilən minimum sual sayı.
 MIN_DELIVERED_QUESTIONS = 10
 
-STATE_DISABLED = "disabled"  # kurs sertifikatlı deyil
+STATE_DISABLED = "disabled"  # kurs sertifikatlı deyil və ya ümumi açar sönülüdür (2026-12-09)
 STATE_NOT_READY = "not_ready"  # imtahan seçilməyib / yararsızdır / kurs yayımlanmayıb
 STATE_NOT_STUDENT = "not_student"
 STATE_NO_ATTEMPT = "no_attempt"
@@ -91,7 +93,8 @@ def best_attempt(course, user):
 
 def certificate_status(course, user) -> CertificateStatus:
     """Tələbənin bu kurs üzrə sertifikat vəziyyəti (kurs paneli kartı və «Sertifikatı al» üçün)."""
-    if not course.certificate_enabled:
+    # 2026-12-09 (sahib): «Sistem tənzimləmələri» açarı sönülüdürsə mövcud sertifikat da «verilib» göstərilmir.
+    if not course_offers_certificate(course):
         return CertificateStatus(STATE_DISABLED)
     required = int(course.certificate_pass_percent or course.CERTIFICATE_PASS_DEFAULT)
     existing = CourseCertificate.objects.filter(course=course, user=user).first() if user.pk else None

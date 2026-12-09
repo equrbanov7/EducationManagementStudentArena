@@ -221,6 +221,7 @@ Sıra: komponentlər → apellyasiya düzümü (part1 → part2 → part3).{% en
     <form method="post" novalidate
           class="appeal-create-form"
           data-appeals-form
+          data-ems-draft="appeal-create-{{ attempt.id }}"
           data-min="{{ min_comment_length }}"
           data-i18n-need-one="{% trans 'Ən azı bir sual seçin.' context 'appeals.template' %}"
           data-i18n-choose-reason="{% trans 'Səbəb tipini seçin.' context 'appeals.template' %}"

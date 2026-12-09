@@ -5,8 +5,16 @@
    * İrəliləyiş: cavablanmış sual sayı / cəmi (yapışqan zolaq).
    * Avtomatik saxlama:
        - ŞƏXSLİ sorğu (`data-draft-url`): 1.2 s gecikmə ilə server qaralaması (EMSCore.fetchJSON);
-       - ANONİM sorğu (`data-storage-key`): YALNIZ bu tabın sessionStorage-ı — serverə heç nə
-         getmir, tab bağlananda silinir (paylaşılan kompüterdə növbəti istifadəçi görmür).
+       - HƏR İKİ növ (`data-storage-key`): cavabların bu cihazdakı nüsxəsi (localStorage) — sahib
+         2026-12-09 «internet gedəndə yazılan itməsin». ANONİM sorğuda serverə heç nə getmir: açar
+         server tərəfdə qurulur (sorğu + istifadəçi) və yalnız brauzerdə qalır. Nüsxə 14 gündən köhnə
+         olanda, uğurlu göndərişdən sonra isə «Təşəkkür» səhifəsində (`respond_done.js`) silinir.
+       - Server qaralaması yazılmırsa: status «İnternet yoxdur …», `online` hadisəsində və 20 san.-dən
+         bir təkrar cəhd.
+       - Bərpa: nüsxə `base` (o vaxt serverdə olan) dəyərləri daşıyır — yalnız serverdəki dəyəri hələ
+         `base`-ə bərabər olan sahələr bərpa olunur (başqa cihazda sonradan dəyişən sahə toxunulmaz).
+   * Göndəriş (tam səhifə POST): əvvəl bağlantı yoxlanılır (HEAD); internet yoxdursa göndəriş
+     dayanır, mətn çıxır, cavablar səhifədə qalır; bağlantı varsa eyni forma əsl göndərilir.
    * Yoxlama: məcburi sual və çox seçimin min/max həddi; server yenə də yoxlayır (bu yalnız UX).
      `survey_form.js` göndərişi kilidləyir — səhv olanda kilid burada açılır.
 
@@ -16,6 +24,10 @@
     "use strict";
 
     var timers = {};
+    var TTL_MS = 14 * 24 * 3600 * 1000;
+    var RETRY_MS = 20000;
+    var PING_TIMEOUT_MS = 8000;
+    var state = { base: null, pending: false, restoring: false, reach: false, busy: false };
 
     function fields(form) {
         return form.querySelectorAll("[name^='q_']");
@@ -99,96 +111,197 @@
         }
     }
 
-    function status(text) {
+    function status(text, offline) {
         var node = document.querySelector("[data-svr-status]");
         if (node) {
             node.textContent = text || "";
+            node.classList.toggle("is-offline", Boolean(offline));
         }
+    }
+
+    function isOffline() {
+        return Boolean(window.navigator) && window.navigator.onLine === false;
     }
 
     function storage() {
         try {
-            return window.sessionStorage;
+            return window.localStorage;
         } catch (error) {
             return null;
         }
     }
 
-    function saveLocal(form) {
-        var key = form.getAttribute("data-storage-key");
+    function readLocal(key) {
         var store = storage();
-        if (!key || !store) {
+        try {
+            return store ? JSON.parse(store.getItem(key) || "null") : null;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function writeLocal(key, value) {
+        var store = storage();
+        if (!store) {
             return;
         }
         try {
-            store.setItem(key, JSON.stringify(serialize(form)));
-            status(form.getAttribute("data-label-local"));
+            if (value === null) {
+                store.removeItem(key);
+            } else {
+                store.setItem(key, JSON.stringify(value));
+            }
         } catch (error) {
             /* kvota / məxfi rejim — sadəcə saxlanmır */
         }
     }
 
-    function restoreLocal(form) {
-        var key = form.getAttribute("data-storage-key");
-        var store = storage();
-        if (!key || !store) {
-            return;
-        }
-        var raw = null;
+    // Köhnə (2026-12-09-dan əvvəlki) anonim qaralama sessionStorage-da idi — bir dəfə götürülüb silinir.
+    function takeLegacy(key) {
         try {
-            raw = JSON.parse(store.getItem(key) || "null");
+            var raw = window.sessionStorage.getItem(key);
+            window.sessionStorage.removeItem(key);
+            return raw ? JSON.parse(raw) : null;
         } catch (error) {
-            raw = null;
+            return null;
         }
-        if (!raw || typeof raw !== "object") {
+    }
+
+    function norm(value) {
+        if (Array.isArray(value)) {
+            return value.slice().sort().join("\u0001");
+        }
+        return value === undefined || value === null ? "" : String(value);
+    }
+
+    function saveLocal(form) {
+        var key = form.getAttribute("data-storage-key");
+        if (!key) {
             return;
         }
+        var entry = readLocal(key) || {};
+        writeLocal(key, { data: serialize(form), base: entry.base || state.base || {}, at: Date.now() });
+        if (!form.getAttribute("data-draft-url")) {
+            status(isOffline() ? form.getAttribute("data-label-offline") : form.getAttribute("data-label-local"), isOffline());
+        }
+    }
+
+    function apply(form, name, value) {
         var items = fields(form);
         for (var i = 0; i < items.length; i += 1) {
             var el = items[i];
-            var value = raw[el.name];
-            if (value === undefined) {
+            if (el.name !== name) {
                 continue;
             }
             if (el.type === "checkbox") {
                 el.checked = Array.isArray(value) && value.indexOf(el.value) !== -1;
             } else if (el.type === "radio") {
                 el.checked = el.value === value;
-            } else if (!(el.value || "").trim()) {
-                el.value = String(value);
-                el.dispatchEvent(new Event("input", { bubbles: true }));
+            } else {
+                el.value = value === undefined || value === null ? "" : String(value);
+                el.dispatchEvent(new Event("input", { bubbles: true }));  // simvol sayğacı
             }
         }
     }
 
-    function saveServer(form) {
+    // Qaytarır: bərpa olunan sahə sayı.
+    function restoreLocal(form) {
+        var key = form.getAttribute("data-storage-key");
+        var server = serialize(form);
+        state.base = server;
+        if (!key) {
+            return 0;
+        }
+        var entry = readLocal(key);
+        var legacy = takeLegacy(key);
+        if (!entry && legacy && typeof legacy === "object") {
+            entry = { data: legacy, base: {}, at: Date.now() };
+        }
+        if (!entry || typeof entry !== "object" || !entry.data || Date.now() - (entry.at || 0) > TTL_MS) {
+            writeLocal(key, null);
+            return 0;
+        }
+        var base = entry.base || {};
+        var names = Object.keys(entry.data).concat(Object.keys(base));
+        var applied = 0;
+        state.restoring = true;
+        names.forEach(function (name, index) {
+            if (names.indexOf(name) !== index) {
+                return;
+            }
+            var now = norm(server[name]);
+            // Serverdəki dəyər nüsxənin başladığı dəyərdən fərqlidirsə — sonradan dəyişib, üstünə yazılmır.
+            if (now === norm(base[name]) && now !== norm(entry.data[name])) {
+                apply(form, name, entry.data[name]);
+                applied += 1;
+            }
+        });
+        state.restoring = false;
+        writeLocal(key, { data: serialize(form), base: server, at: entry.at || Date.now() });
+        return applied;
+    }
+
+    function sendDraft(form) {
         var url = form.getAttribute("data-draft-url");
         if (!url || !window.EMSCore || !window.EMSCore.fetchJSON) {
             return;
         }
+        if (isOffline()) {
+            state.pending = true;
+            status(form.getAttribute("data-label-offline"), true);
+            return;
+        }
+        var sent = serialize(form);
+        window.EMSCore.fetchJSON(url, { method: "POST", data: { data: sent } })
+            .then(function (payload) {
+                state.pending = false;
+                var key = form.getAttribute("data-storage-key");
+                var entry = key ? readLocal(key) : null;
+                if (entry) {
+                    entry.base = sent;  // serverdə artıq budur
+                    writeLocal(key, entry);
+                }
+                state.base = sent;
+                var label = form.getAttribute("data-label-saved") || "";
+                status(payload && payload.saved_at ? label + " · " + payload.saved_at : label);
+            })
+            .catch(function (error) {
+                var code = error && error.status;
+                // Şəbəkə / şlüz xətası — növbədə qalır və təkrar cəhd olunur; 4xx (sorğu bağlanıb və s.) — yox.
+                if (!code || code >= 500 || isOffline()) {
+                    state.pending = true;
+                    status(form.getAttribute("data-label-offline"), true);
+                } else {
+                    status("");
+                }
+            });
+    }
+
+    function saveServer(form) {
+        var url = form.getAttribute("data-draft-url");
+        if (!url) {
+            return;
+        }
         window.clearTimeout(timers[url]);
         timers[url] = window.setTimeout(function () {
-            window.EMSCore.fetchJSON(url, { method: "POST", data: { data: serialize(form) } })
-                .then(function (payload) {
-                    var label = form.getAttribute("data-label-saved") || "";
-                    status(payload && payload.saved_at ? label + " · " + payload.saved_at : label);
-                })
-                .catch(function () {
-                    status("");
-                });
+            sendDraft(form);
         }, 1200);
+    }
+
+    function retry() {
+        var form = document.querySelector("form[data-svr-form]");
+        if (form && state.pending && !isOffline()) {
+            sendDraft(form);
+        }
     }
 
     function onChange(form) {
         updateProgress(form);
-        if (form.hasAttribute("data-svr-preview")) {
-            return;  // önbaxış — nə server, nə sessionStorage qaralaması
+        if (form.hasAttribute("data-svr-preview") || state.restoring) {
+            return;  // önbaxış — nə server, nə cihaz qaralaması; bərpa zamanı — sonda bir dəfə yazılır
         }
-        if (form.getAttribute("data-draft-url")) {
-            saveServer(form);
-        } else {
-            saveLocal(form);
-        }
+        saveLocal(form);
+        saveServer(form);
     }
 
     function showError(fieldset, text) {
@@ -263,6 +376,63 @@
         }
     }
 
+    function showOffline(form, on) {
+        var node = form.querySelector("[data-svr-offline]");
+        if (node) {
+            node.hidden = !on;
+        }
+    }
+
+    // Bağlantı yoxlaması: formanın öz ünvanına HEAD (yan təsirsiz; 405 da «server əlçatandır» deməkdir).
+    function reachable(form) {
+        if (isOffline()) {
+            return Promise.resolve(false);
+        }
+        if (typeof window.fetch !== "function") {
+            return Promise.resolve(true);
+        }
+        var options = { method: "HEAD", credentials: "same-origin", cache: "no-store" };
+        var timer = 0;
+        if (typeof window.AbortController === "function") {
+            var controller = new window.AbortController();
+            options.signal = controller.signal;
+            timer = window.setTimeout(function () {
+                controller.abort();
+            }, PING_TIMEOUT_MS);
+        }
+        return window.fetch(form.getAttribute("action") || window.location.href, options).then(function (response) {
+            window.clearTimeout(timer);
+            return response.status < 500;
+        }, function () {
+            window.clearTimeout(timer);
+            return false;
+        });
+    }
+
+    function holdSubmit(event, form) {
+        event.preventDefault();
+        if (state.busy) {
+            return;
+        }
+        state.busy = true;
+        saveLocal(form);
+        reachable(form).then(function (ok) {
+            state.busy = false;
+            unlock(form);
+            showOffline(form, !ok);
+            if (!ok) {
+                status(form.getAttribute("data-label-offline"), true);
+                return;
+            }
+            state.reach = true;
+            if (typeof form.requestSubmit === "function") {
+                form.requestSubmit();
+            } else {
+                form.submit();
+            }
+        });
+    }
+
     function bindDelegates() {
         if (!window.EMSDelegate || window.__emsSurveyRespondBound) {
             return;
@@ -277,6 +447,9 @@
             recheck(field);
         });
         window.EMSDelegate.on("submit", "form[data-svr-form]", function (event, form) {
+            if (event.defaultPrevented) {
+                return;  // `survey_form.js` ikiqat göndərişi saxladı
+            }
             if (form.hasAttribute("data-svr-preview")) {
                 event.preventDefault();  // sahib 2026-12-04: önbaxışda heç nə göndərilmir
                 validate(form);
@@ -295,15 +468,11 @@
                 }
                 return;
             }
-            var key = form.getAttribute("data-storage-key");
-            var store = storage();
-            if (key && store) {
-                try {
-                    store.removeItem(key);
-                } catch (error) {
-                    /* yox */
-                }
+            if (state.reach) {
+                state.reach = false;  // bağlantı yoxlanılıb — əsl göndəriş (nüsxə «Təşəkkür» səhifəsində silinir)
+                return;
             }
+            holdSubmit(event, form);
         });
     }
 
@@ -313,8 +482,34 @@
         if (!form) {
             return;
         }
-        restoreLocal(form);
+        if (!form.hasAttribute("data-svr-preview")) {
+            state.pending = false;
+            if (restoreLocal(form)) {
+                status(form.getAttribute("data-label-restored"));
+                saveServer(form);
+            }
+        }
         updateProgress(form);
+    }
+
+    if (typeof window.EMSReady === "function" && typeof window.EMSReady.once === "function") {
+        window.EMSReady.once("svr-offline", function () {
+            window.addEventListener("online", function () {
+                var form = document.querySelector("form[data-svr-form]");
+                if (form) {
+                    showOffline(form, false);
+                    status("");
+                }
+                retry();
+            });
+            window.addEventListener("offline", function () {
+                var form = document.querySelector("form[data-svr-form]");
+                if (form && !form.hasAttribute("data-svr-preview")) {
+                    status(form.getAttribute("data-label-offline"), true);
+                }
+            });
+            window.setInterval(retry, RETRY_MS);
+        });
     }
 
     if (typeof window.EMSReady === "function") {

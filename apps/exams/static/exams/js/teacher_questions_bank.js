@@ -495,6 +495,7 @@
           if (contentType.indexOf("application/json") !== -1) {
             var payload = await response.json();
             if (response.ok && payload.success) {
+              form.dispatchEvent(new CustomEvent("ems:draft-clear", { bubbles: true }));
               modal.hide();
               // 2026-11-11: səhifə yenidən yüklənmir — yalnız siyahı yenilənir; «yeni versiya» qeydi toast.
               if (live) {
@@ -511,6 +512,8 @@
           body.innerHTML = html || errorMarkup();
           bindForm();
         } catch (error) {
+          var core = window.EMSCore; // internet yoxdur — forma yerində qalır, yazılan itmir
+          if (error && error.name === "TypeError" && core && core.notifyOffline && core.notifyOffline()) return;
           body.innerHTML = errorMarkup();
         } finally {
           inFlight = false;

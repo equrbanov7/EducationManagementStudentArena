@@ -2,6 +2,7 @@
 {% load static %}
 {% load i18n %}
 {% load ems_ui %}
+{% load course_resources %}
 
 {% comment %}
 Kurs paneli — 2026-09-28 redizayn.
@@ -129,7 +130,7 @@ CSP: inline stil/skript yoxdur; dinamik dəyərlər data-* atributlarındadır.
             {% include "courses/partials/_cd_icon.html" with icon="calendar" size=14 %}
             <span class="visually-hidden">{% trans "label_created" context "courses.dashboard" %}:</span> {{ course.created_at|date:"d.m.Y" }}
           </span>
-          {% if course.certificate_enabled %}
+          {% if course|offers_certificate %}
           <span class="crt-chip" title="{% trans 'Bu kurs QR möhürlü rəsmi sertifikat verir' context 'courses.certificate' %}">
             {% include "courses/partials/_cd_icon.html" with icon="award" size=14 %}
             {% trans "Sertifikatlı" context "courses.certificate" %} · {{ course.certificate_display_title }}

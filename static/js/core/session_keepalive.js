@@ -14,6 +14,10 @@
  *   formaları göndərilmir (məlumat itməsin), pəncərə yenidən açılır. Brauzer uzun yatıbsa POST-dan ƏVVƏL ping.
  * * `EMSCore.fetchJSON` (core/http.js) 403 `csrf_failed` alanda `EMSSession.refreshToken()` ilə BİR dəfə
  *   təkrar edir, 401 `session_expired` alanda `EMSSession.expired()` çağırır.
+ * * İnternet yoxdursa (sahib 2026-12-09) POST formaları GÖNDƏRİLMİR (brauzerin xəta səhifəsi açılmasın, yazılan
+ *   itməsin): `navigator.onLine === false` və ya uzun fasilədən sonrakı yoxlama pingi şəbəkə xətası verdisə — sessiya
+ *   «bitib» sayılmır, toast-da «İnternet bağlantısı yoxdur …» (`data-msg-offline`), formaya `ems:offline-blocked`
+ *   (core/form_draft.js qaralamanı dərhal yazır). Öz oflayn axını olan forma: `data-ems-offline-own`.
  * CSP: inline yoxdur; mətnlər data-atributlardadır. Bir dəfə yüklənir (base.html), AJAX swap-dan asılı deyil.
  */
 (function (window, document) {
@@ -30,7 +34,7 @@
     var TICK_MS = 30000;
     var MIN_PING_GAP_MS = 45000;
 
-    var state = { active: false, expired: false, lastOk: Date.now(), lastPing: 0, lastTick: Date.now(), inflight: null };
+    var state = { active: false, expired: false, offline: false, lastOk: Date.now(), lastPing: 0, lastTick: Date.now(), inflight: null };
 
     // ── Fəaliyyət ─────────────────────────────────────────────────────────────
     function markActive() {
@@ -117,6 +121,7 @@
                 headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
             })
             .then(function (response) {
+                state.offline = false; // server cavab verdi — bağlantı var
                 // Giriş qapıları (ilk giriş, profil tamamlama…) yönləndirir — sessiya var, sadəcə keç.
                 if (response.redirected) return null;
                 return response
@@ -136,6 +141,7 @@
                     });
             })
             .catch(function () {
+                state.offline = true; // şəbəkə xətası — sessiya bitməyib, sadəcə bağlantı yoxdur
                 if (wasActive) state.active = true; // şəbəkə yoxdur — fəaliyyət növbəti pingə qalsın
                 return null;
             })
@@ -169,8 +175,23 @@
         if (event.persisted) ping(true); // bfcache-dən qayıdış: köhnə token / bitmiş sessiya
     });
 
-    // ── POST formaları: bitmiş sessiyada məlumat itməsin ──────────────────────
+    // ── POST formaları: bitmiş sessiyada / internetsiz məlumat itməsin ────────
     var RESUBMIT = "emsSessionChecked";
+
+    function browserOffline() {
+        return !!(window.navigator && window.navigator.onLine === false);
+    }
+
+    function blockOffline(form) {
+        var message = root.getAttribute("data-msg-offline") || "";
+        try {
+            form.dispatchEvent(new CustomEvent("ems:offline-blocked", { bubbles: true }));
+        } catch (err) {
+            /* köhnə brauzer — qaralama növbəti yazıda saxlanılır */
+        }
+        if (window.EMSToast && typeof window.EMSToast.show === "function") window.EMSToast.show(message, "warning", 9000);
+        else if (message) window.alert(message);
+    }
     document.addEventListener(
         "submit",
         function (event) {
@@ -187,6 +208,13 @@
                 showDialog();
                 return;
             }
+            var own = form.hasAttribute("data-ems-offline-own");
+            if (browserOffline() && !own) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                blockOffline(form);
+                return;
+            }
             var stale = presenceMs && Date.now() - state.lastOk > presenceMs / 2;
             if (!stale) return;
             // Uzun fasilə (yuxu rejimi): əvvəl sessiyanı yoxla + tokeni yenilə, sonra eyni formanı göndər.
@@ -195,6 +223,10 @@
             var submitter = event.submitter || null;
             ping(true).then(function () {
                 if (state.expired) return; // pəncərə açıqdır; forma məlumatı səhifədə qalır
+                if (state.offline && !own) {
+                    blockOffline(form); // yoxlama pingi serverə çatmadı — göndərilsə xəta səhifəsi açılardı
+                    return;
+                }
                 form.dataset[RESUBMIT] = "1";
                 if (typeof form.requestSubmit === "function") form.requestSubmit(submitter || undefined);
                 else form.submit();
@@ -209,6 +241,9 @@
         expired: expired,
         isExpired: function () {
             return state.expired;
+        },
+        isOffline: function () {
+            return state.offline || browserOffline();
         },
     };
 })(window, document);
