@@ -72,7 +72,7 @@
     <link rel="stylesheet" href="{% static 'css/recognition_mark.css' %}?v=20261025-1">
     <link rel="stylesheet" href="{% static 'css/ems_components.css' %}?v=20260913-1">
     {# Enli cədvəllər: ekranın altında yapışqan üfüqi zolaq — `data-ems-hscroll` (static/js/core/sticky_hscroll.js) #}
-    <link rel="stylesheet" href="{% static 'css/sticky_hscroll.css' %}?v=20261209-1">
+    <link rel="stylesheet" href="{% static 'css/sticky_hscroll.css' %}?v=20261209-2">
     {# A11y (Codex §19, 2026-09-13): «Əsas məzmuna keç» keçidi — hər iki bazada eyni fayl #}
     <link rel="stylesheet" href="{% static 'css/skip_link.css' %}?v=20260913-1">
     {% if request.user.is_authenticated %}
@@ -220,7 +220,7 @@ JS Django şablonundan keçmir, ona görə data-atributla ötürülür).{% endco
     <script src="{% static 'js/debounced_search_forms.js' %}?v=20261014-searchux"></script>
     <script src="{% static 'js/search_controls.js' %}?v=20261014-searchux"></script>
     <script src="{% static 'js/ems_table.js' %}?v=20260926-search"></script>
-    <script src="{% static 'js/core/sticky_hscroll.js' %}?v=20261209-1"></script>
+    <script src="{% static 'js/core/sticky_hscroll.js' %}?v=20261209-2"></script>
     {% include "partials/_bootstrap_select_scripts.html" %}
     {# Telefon sahəsi (ölkə seçicisi + yerli nömrə) — phone_field şablon teqi; delegə hadisələri, init lazım deyil. #}
     <script src="{% static 'js/phone_field.js' %}?v=20261025-1"></script>
