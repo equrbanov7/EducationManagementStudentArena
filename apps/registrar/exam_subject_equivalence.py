@@ -125,23 +125,38 @@ def _taught_by(offerings, teachers) -> set:
     return found
 
 
-def _own_card_groups(organization, period, subject_id, group_ids) -> set:
-    """Ailəsində imtahanın ÖZ fənninin aktiv açılışı olan qruplar (orada ekvivalent kart qəbul edilmir)."""
+def _own_card_groups(organization, period, subject_id, group_ids, teachers=frozenset()) -> set:
+    """Imtahanın ÖZ fənninin aktiv açılışı ekvivalent kartı bloklayan qruplar.
+
+    * qrupun ÖZÜNDƏ öz kartın jurnalı varsa — həmişə (tələbə o jurnalda olmalı idi);
+    * qrup AİLƏSİNDƏ (ana / alt qrup) isə yalnız o jurnalı imtahanın ÖZ müəllimi aparırsa.
+
+    Sahib 2026-12-10 (233 K ing / 233 İT ing, imtahan 145): «233 K az» jurnalı QKU-845 kartındadır (Esmira Əhmədova),
+    ing qrupları isə QKU-1047 kartında Aida Heydərovada oxuyur — ailədəki başqa müəllimin az jurnalı ing tələbəsinin
+    jurnalı deyil, bloklamamalıdır (əvvəl 18 midterm nəticəsi jurnala düşmürdü). Müəllim bilinmirsə köhnə qayda."""
     from .exam_journal_scope import unit_families
 
     _units, _own, families = unit_families(organization, group_ids)
     if not families:
         return set()
-    exact = set(
+    rows = list(
         CourseOffering.objects.filter(
             organization=organization,
             period=period,
             is_active=True,
             subject_id=subject_id,
             group_id__in=set().union(*families.values()),
-        ).values_list("group_id", flat=True)
+        ).only("pk", "group_id", "instructor_id")
     )
-    return {unit for unit, family in families.items() if family & exact}
+    if not rows:
+        return set()
+    own_groups = {row.group_id for row in rows}
+    family_groups = {row.group_id for row in rows if row.pk in _taught_by(rows, teachers)} if teachers else own_groups
+    blocked = set()
+    for unit, family in families.items():
+        if unit in own_groups or family & family_groups:
+            blocked.add(unit)
+    return blocked
 
 
 def match_student(organization, *, student_id, subject_id, period, exam_id=None) -> EquivalenceMatch:
@@ -174,7 +189,9 @@ def match_student(organization, *, student_id, subject_id, period, exam_id=None)
         return EquivalenceMatch(UNMATCHED, offering_ids=every)
     linked, groups, teachers = scope
     taught = _taught_by(offerings.values(), teachers)
-    blocked = _own_card_groups(organization, period, subject_id, {row.group_id for row in offerings.values()})
+    blocked = _own_card_groups(
+        organization, period, subject_id, {row.group_id for row in offerings.values()}, teachers=teachers
+    )
     accepted = [
         row
         for row in rows
@@ -189,6 +206,42 @@ def match_student(organization, *, student_id, subject_id, period, exam_id=None)
     from .exam_bridge import pick_enrollment
 
     return EquivalenceMatch(UNIQUE, enrollment=pick_enrollment(accepted), offering_ids=ids)
+
+
+def explain(organization, *, student_id, subject_id, period, exam_id=None) -> str:
+    """Audit üçün ŞƏXSSİZ izah: ekvivalent kart namizəd jurnallarının hər şərti (YALNIZ OXU, 2026-12-10).
+
+    ``linked`` — imtahana açıq bağlıdır; ``teacher`` — müəllimi imtahanın müəllimidir; ``group`` — qrupu imtahanın
+    qrup ailəsindədir; ``blocked`` — qrupda / ailədə imtahanın öz kartının (müəllimin) jurnalı var."""
+    name = Subject.objects.filter(organization=organization, pk=subject_id).values_list("name", flat=True).first()
+    if not name or not student_id or period is None:
+        return "-"
+    offerings = {
+        row.offering_id: row.offering
+        for row in Enrollment.objects.filter(
+            organization=organization,
+            student_id=student_id,
+            offering__period=period,
+            offering__is_active=True,
+            status=Enrollment.Status.ENROLLED,
+        )
+        .exclude(offering__subject_id=subject_id)
+        .select_related("offering__subject")
+        if names_equivalent(name, row.offering.subject.name)
+    }
+    scope = _exam_scope(organization, subject_id, exam_id)
+    if scope is None or not offerings:
+        return f"scope={int(scope is not None)} candidates={len(offerings)}"
+    linked, groups, teachers = scope
+    taught = _taught_by(offerings.values(), teachers)
+    blocked = _own_card_groups(
+        organization, period, subject_id, {row.group_id for row in offerings.values()}, teachers=teachers
+    )
+    return " ".join(
+        f"linked={int(pk in linked)} teacher={int(pk in taught)} group={int(row.group_id in groups)} "
+        f"blocked={int(row.group_id in blocked)}"
+        for pk, row in sorted(offerings.items(), key=lambda item: str(item[0]))
+    )
 
 
 def equivalent_enrollment(student, subject_id, organization, period, *, exam_id=None):
@@ -249,6 +302,7 @@ __all__ = [
     "EquivalenceMatch",
     "equivalent_enrollment",
     "equivalent_exam_ids",
+    "explain",
     "match_student",
     "names_equivalent",
 ]

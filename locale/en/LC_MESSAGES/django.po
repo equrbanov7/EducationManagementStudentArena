@@ -131472,3 +131472,15 @@ msgstr "Reason: "
 msgctxt "registrar.final_sheet"
 msgid "Təkrar imtahandan sonra qiymət"
 msgstr "Grade after retake"
+
+#, python-format
+msgctxt "exams.journal_coverage"
+msgid ""
+"Onlardan %(count)s tələbənin jurnalında oxşar fənn var: «%(name)s» "
+"(%(code)s). Bu fənni nəzərdə tuturdunuz? Belədirsə, imtahanın fənnini dəyişin"
+" — əks halda nəticə jurnala düşməyəcək."
+msgstr ""
+"%(count)s of them have a similar subject in their journal: «%(name)s» "
+"(%(code)s). Did you mean this subject? If so, change the exam's subject — "
+"otherwise the result will not reach the journal."
+

@@ -130655,3 +130655,15 @@ msgstr "Səbəb: "
 msgctxt "registrar.final_sheet"
 msgid "Təkrar imtahandan sonra qiymət"
 msgstr "Təkrar imtahandan sonra qiymət"
+
+#, python-format
+msgctxt "exams.journal_coverage"
+msgid ""
+"Onlardan %(count)s tələbənin jurnalında oxşar fənn var: «%(name)s» "
+"(%(code)s). Bu fənni nəzərdə tuturdunuz? Belədirsə, imtahanın fənnini dəyişin"
+" — əks halda nəticə jurnala düşməyəcək."
+msgstr ""
+"Onlardan %(count)s tələbənin jurnalında oxşar fənn var: «%(name)s» "
+"(%(code)s). Bu fənni nəzərdə tuturdunuz? Belədirsə, imtahanın fənnini dəyişin"
+" — əks halda nəticə jurnala düşməyəcək."
+

@@ -258,6 +258,44 @@ def subject_journal_hints(organization, subject_ids, *, teacher=None, period=Non
     return hints
 
 
+def similar_subject_hints(organization, subject_id, student_ids, period=None, *, limit=2) -> list:
+    """Jurnalsız tələbələrin cari dövr jurnallarındakı OXŞAR adlı fənlər → ``[{"code", "name", "students"}]`` (≤ 2 sorğu).
+
+    Sahib 2026-12-10: imtahan «İxtisasyönümlü xarici dil-1» ilə yaradılıb, 334T1-in jurnalı isə «Xarici dil-1» idi —
+    nəticə jurnala düşmədi. Yaradılışda müəllimə «bunu nəzərdə tuturdunuz?» deyilsin. Yalnız ipucu, heç nə yazmır."""
+    from .subject_duplicates import similar_subject_names
+
+    student_ids = [value for value in student_ids or () if value is not None]
+    period = period or current_period(organization)
+    if organization is None or period is None or not subject_id or not student_ids:
+        return []
+    name = Subject.objects.filter(organization=organization, pk=subject_id).values_list("name", flat=True).first()
+    if not name:
+        return []
+    rows = (
+        Enrollment.objects.filter(
+            organization=organization,
+            student_id__in=student_ids,
+            offering__period=period,
+            offering__is_active=True,
+            status=Enrollment.Status.ENROLLED,
+        )
+        .exclude(offering__subject_id=subject_id)
+        .values_list("student_id", "offering__subject__code", "offering__subject__name")
+        .distinct()
+    )
+    verdict: dict = {}
+    students: dict = {}
+    for student_id, code, other in rows:
+        key = (code or "", other or "")
+        if key not in verdict:
+            verdict[key] = similar_subject_names(name, other)
+        if verdict[key]:
+            students.setdefault(key, set()).add(student_id)
+    ranked = sorted(students.items(), key=lambda item: (-len(item[1]), item[0]))
+    return [{"code": code, "name": other, "students": len(ids)} for (code, other), ids in ranked[:limit]]
+
+
 def _is_stale(row, *, subject_id, offering_ids) -> bool:
     offering = row.enrollment.offering
     if subject_id and offering.pk in offering_ids:
@@ -347,6 +385,7 @@ __all__ = [
     "group_subject_coverage",
     "link_offering_ids",
     "organization_subject",
+    "similar_subject_hints",
     "stale_midterm_rows",
     "subject_journal_hints",
     "teacher_offerings",

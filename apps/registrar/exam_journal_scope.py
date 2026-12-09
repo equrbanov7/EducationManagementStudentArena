@@ -65,6 +65,30 @@ def alias_pairs(organization) -> list:
     return pairs
 
 
+def add_alias_pairs(organization, pairs) -> tuple:
+    """Sahibin «eyni fənn» cütlərini ``Organization.settings``-ə əlavə et → ``(cəmi, yeni)`` (çağıranın tranzaksiyası).
+
+    Kod tapılmırsa ``LookupError`` — yanlış cüt səssizcə yazılmır."""
+    from apps.organizations.models import Organization
+
+    pairs = [(str(a).strip(), str(b).strip()) for a, b in pairs or () if str(a).strip() and str(b).strip() and a != b]
+    codes = {code for pair in pairs for code in pair}
+    known = set(Subject.objects.filter(organization=organization, code__in=codes).values_list("code", flat=True))
+    if codes - known:
+        raise LookupError("alias_subject_not_found")
+    fresh = Organization.objects.select_for_update().get(pk=organization.pk)
+    current = alias_pairs(fresh)
+    merged = list(current)
+    for pair in pairs:
+        if pair not in merged and pair[::-1] not in merged:
+            merged.append(pair)
+    settings = dict(fresh.settings or {})
+    settings[ALIAS_SETTING] = [list(pair) for pair in merged]
+    Organization.objects.filter(pk=fresh.pk).update(settings=settings)
+    organization.settings = settings
+    return len(merged), len(merged) - len(current)
+
+
 def alias_subject_ids(organization, subject_id) -> set:
     """Sahibin «eyni fənn» cütlərinə görə ``subject_id``-nin tərəf-müqabil kartları."""
     pairs = alias_pairs(organization)
@@ -234,6 +258,7 @@ def family_enrollment(student, subject_id, organization, period, *, exam_id=None
 
 __all__ = [
     "ALIAS_SETTING",
+    "add_alias_pairs",
     "equivalent_exam_ids",
     "names_equivalent",
     "alias_pairs",

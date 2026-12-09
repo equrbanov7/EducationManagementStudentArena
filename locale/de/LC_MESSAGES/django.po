@@ -133155,3 +133155,15 @@ msgstr "Grund: "
 msgctxt "registrar.final_sheet"
 msgid "Təkrar imtahandan sonra qiymət"
 msgstr "Note nach Wiederholungsprüfung"
+
+#, python-format
+msgctxt "exams.journal_coverage"
+msgid ""
+"Onlardan %(count)s tələbənin jurnalında oxşar fənn var: «%(name)s» "
+"(%(code)s). Bu fənni nəzərdə tuturdunuz? Belədirsə, imtahanın fənnini dəyişin"
+" — əks halda nəticə jurnala düşməyəcək."
+msgstr ""
+"%(count)s von ihnen haben ein ähnliches Fach im Journal: «%(name)s» "
+"(%(code)s). Meinten Sie dieses Fach? Wenn ja, ändern Sie das Fach der Prüfung"
+" — sonst gelangt das Ergebnis nicht ins Journal."
+
