@@ -21,8 +21,6 @@ from django.db.models import Count, Q
 from django.urls import reverse
 from django.utils.translation import pgettext
 
-from core.search_text import tolerant_q
-
 from . import presentation
 from .areas import (
     AREA_KEYS,
@@ -33,6 +31,7 @@ from .areas import (
     certificate_keys,
     certificate_q,
 )
+from .certificates.description_search import course_search_q
 from .certificates.switch import certificates_enabled
 from .course_list import _count_subquery
 from .engagement import like_count_expression, viewer_count_expression
@@ -200,9 +199,11 @@ def _apply(queryset, state, *, user_id, scope, organization):
     subject_id = _uuid_or_none(state["subject"])
     if subject_id:
         queryset = queryset.filter(subject_id=subject_id)
-    search = tolerant_q(
+    # 2026-12-09: sertifikat sönülüdürsə təsvirin gizlənən sertifikat cümlələri axtarışda sayılmır.
+    search = course_search_q(
         state["q"],
-        ("title", "description", "subject__name", "owner__first_name", "owner__last_name"),
+        queryset,
+        fields=("title", "description", "subject__name", "owner__first_name", "owner__last_name"),
         compact_fields=("subject__code",),
     )
     if search is not None:

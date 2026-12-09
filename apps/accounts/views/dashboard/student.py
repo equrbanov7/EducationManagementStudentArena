@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils.translation import pgettext_lazy
 
+from apps.courses.public import course_search_q
 from apps.exams.public import StudentExamListBatch
 from core.search_text import tolerant_q
 from core.tenancy import restore_request_organization_from_profile
@@ -83,7 +84,8 @@ def assigned_courses(request):
     courses = _assigned_courses_queryset(request, request.user).order_by("-created_at")
 
     search = request.GET.get("search", "")
-    search_q = tolerant_q(search, ("title", "description"))
+    # 2026-12-09: sertifikat sönülüdürsə təsvirin gizlənən sertifikat cümlələri axtarışda sayılmır.
+    search_q = course_search_q(search, courses, fields=("title", "description"))
     if search_q is not None:
         courses = courses.filter(search_q)
 

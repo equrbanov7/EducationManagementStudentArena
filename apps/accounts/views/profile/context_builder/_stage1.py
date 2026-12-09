@@ -6,11 +6,15 @@ from django.urls import reverse
 
 from apps.accounts import profile_hooks
 from apps.courses.models import Course
-from apps.courses.public import annotate_card_engagement, build_teacher_course_list, open_courses_for
+from apps.courses.public import (
+    annotate_card_engagement,
+    build_teacher_course_list,
+    course_search_q,
+    open_courses_for,
+)
 from apps.exams.models import Exam, StudentGroup
 from apps.notifications.public import build_profile_notification_state, get_unread_count
 from core.cache import get_or_set_cached_profile_badge_counts
-from core.search_text import tolerant_q
 
 from ....forms import CustomPasswordChangeForm, OTPPasswordResetConfirmForm
 from ....services.profile_actions import validate_profile_avatar_upload
@@ -356,7 +360,9 @@ class _Stage1Mixin:
             if self.active_section == "assigned-courses":
                 self.assigned_courses_search_query = (self.request.GET.get("assigned_course_search", "") or "").strip()
                 self.assigned_courses_qs = self.enrolled_courses_qs
-                courses_q = tolerant_q(self.assigned_courses_search_query, ("title", "description"))
+                courses_q = course_search_q(  # 2026-12-09: göstərilən (sertifikatsız) təsvirə görə
+                    self.assigned_courses_search_query, self.assigned_courses_qs, fields=("title", "description")
+                )
                 if courses_q is not None:
                     self.assigned_courses_qs = self.assigned_courses_qs.filter(courses_q)
                 # 2026-12-02: kartda unikal baxan + bəyənmə sayı (alt-sorğu, N+1 yoxdur).
