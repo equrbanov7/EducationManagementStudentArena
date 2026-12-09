@@ -103,7 +103,7 @@ def remember(kind: str, stamps, parts, compute):
     """Törəmə nəticə: ``(növ, möhürlər, filtr hissələri)`` açarı ilə ``DERIVED_TTL`` saniyə. Möhürsüz — hesabla."""
     if not stamps or not all(stamp.split(":", 1)[0] for stamp in stamps):
         return compute()
-    digest = hashlib.sha1(repr((tuple(stamps), parts)).encode("utf-8")).hexdigest()[:32]
+    digest = hashlib.sha1(repr((tuple(stamps), parts)).encode("utf-8"), usedforsecurity=False).hexdigest()[:32]
     key = f"finres:{kind}:{digest}"
     hit = cache.get(key)
     if hit is not None:

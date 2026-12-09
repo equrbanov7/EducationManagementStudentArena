@@ -106,7 +106,7 @@ class ExamTitleDisplayTest(_CertBase):
 
     @override_settings(COURSE_CERTIFICATES_ENABLED=False)
     def test_off_chance_grant_snapshot_keeps_full_title(self):
-        from apps.accounts.views.exam_chance import _exam_info
+        from apps.accounts.services.exam_chance_grant import exam_info as _exam_info
 
         self.assertEqual(_exam_info(Exam.objects.get(pk=self.exam.pk))["title"], FULL)
 
