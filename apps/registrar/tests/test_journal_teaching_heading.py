@@ -406,3 +406,57 @@ class WholeGroupLabBeforeSplitHeadingTests(TestCase):
         lab = summary["kinds"][0]
         self.assertEqual((60, 48, 48), (summary["total"], summary["held_total"], lab["held"]))
         self.assertEqual([48, 48], [part["held"] for part in lab["parts"]])
+
+
+class FullViewOfficialPlanTests(TestCase):
+    """MR-001342 (2026-12-09): tam görünüşdə növ çipi «keçirilib X / plan» göstərir — keçirilmiş saat yük kimi
+    oxunmasın (235 EKO: «Mühazirə · 34 saat», yük isə 45 + 30 idi)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.org = make_org("heading-official")
+        cls.stack = make_structure(cls.org, code="HOFF")
+        cls.teacher = get_user_model().objects.create_user("official-t", first_name="Leyla", last_name="C")
+        activate_member(cls.org, cls.teacher, "teacher", permissions=TEACHER_PERMS)
+        cls.course = CourseOffering.objects.create(
+            organization=cls.org,
+            subject=cls.stack["subject"],
+            group=cls.stack["group"],
+            period=cls.stack["period"],
+            instructor=cls.teacher,
+            lesson_hours=75,
+        )
+        today = timezone.localdate()
+        for kind, count in (("lecture", 17), ("seminar", 12)):
+            for _ in range(count):
+                Lesson.objects.create(
+                    organization=cls.org, offering=cls.course, kind=kind, instructor=cls.teacher, hours=2, date=today
+                )
+
+    def summary(self, plan):
+        with patch("apps.registrar.plan_hours.plan_hours_for_offering", return_value=plan):
+            return journal_teaching_summary(self.course)
+
+    def test_full_view_chip_carries_official_plan(self):
+        summary = self.summary({"lecture": 45, "seminar": 30})
+        rows = [(row["kind"], row["held"], row["planned"]) for row in summary["kinds"]]
+        self.assertEqual([("lecture", 34, 45), ("seminar", 24, 30)], rows)
+        self.assertEqual((75, 58), (summary["total"], summary["held_total"]))
+
+    def test_planned_kind_without_lessons_shows_zero_held(self):
+        summary = self.summary({"lecture": 45, "seminar": 30, "lab": 15})
+        lab = summary["kinds"][-1]
+        self.assertEqual(("lab", 0, 15), (lab["kind"], lab["held"], lab["planned"]))
+
+    def test_no_official_plan_keeps_held_only_chip(self):
+        summary = self.summary({})
+        self.assertTrue(all("planned" not in row for row in summary["kinds"]))
+
+    def test_heading_template_says_held_of_plan(self):
+        html = render_to_string(
+            "registrar/partials/_journal_teaching_heading.html",
+            {"teaching_summary": self.summary({"lecture": 45, "seminar": 30}), "offering": self.course},
+        )
+        text = " ".join(html.split())
+        self.assertIn("keçirilib 34 / 45", text)
+        self.assertIn("keçirilib 24 / 30", text)
