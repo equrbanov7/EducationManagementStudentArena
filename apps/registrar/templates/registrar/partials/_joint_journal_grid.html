@@ -11,7 +11,7 @@
             </div>{% empty %}<p class="joint-empty">Bu dərs növündə hələ dərs qeydi yoxdur.</p>{% endfor %}
         </aside>
         <div class="jd2-gridcol">
-            <div class="journal-grid-wrap jd2-grid-wrap joint-grid-scroll" tabindex="0" role="region" aria-label="{% trans 'Qiymətləndirmə' context 'registrar.journal' %}">
+            <div class="journal-grid-wrap jd2-grid-wrap joint-grid-scroll" data-ems-hscroll tabindex="0" role="region" aria-label="{% trans 'Qiymətləndirmə' context 'registrar.journal' %}">
                 <table class="jd2-table joint-grid">
                     <caption class="joint-sr">{{ joint.group_label }} — {{ kind_label }} · {{ rows|length }} {% trans "tələbə" context "registrar.journal" %}</caption>
                     <thead><tr>

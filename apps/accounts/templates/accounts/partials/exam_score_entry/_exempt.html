@@ -21,7 +21,7 @@ göstərilir. Yazı: apps/registrar/exempt_final_write.py.{% endcomment %}
     {% if s.is_superadmin %}<input type="hidden" name="organization_id" value="{{ s.selected_org.id }}">{% endif %}
     <input type="hidden" name="offering_id" value="{{ s.offering.id }}">
     <div class="ems-tablewrap ese-tablewrap">
-      <div class="ems-tablescroll ese-tablescroll">
+      <div class="ems-tablescroll ese-tablescroll" data-ems-hscroll=".ese-actions">
         <table class="ems-table ems-table--zebra ese-table ese-exempt__table">
           <thead>
             <tr>

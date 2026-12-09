@@ -14,7 +14,7 @@ ilə eyni rəqəm); aktivlik sütununun adı fənnə görədir (Seminar / Labora
 yaradıcılıq işi); sətrə klik «niyə bu bal?» dialoqunu açır (_jd_final_explain.html, journal_final_explain.js).{% endcomment %}
 {% with midterm=final_breakdown.interim.is_midterm %}
 {% if final_breakdown.creative %}{% trans "Fərdi yaradıcılıq işi" context "registrar.creative_work" as act_label %}{% elif final_breakdown.practical or final_breakdown.level %}{% trans "Praktiki məşğələ" context "registrar.activity_label" as act_label %}{% elif final_breakdown.activity_label == "both" %}{% trans "Seminar / Laboratoriya" context "registrar.activity_label" as act_label %}{% elif final_breakdown.activity_label == "lab" %}{% trans "Laboratoriya" context "registrar.activity_label" as act_label %}{% else %}{% trans "Seminar" context "registrar.activity_label" as act_label %}{% endif %}
-<div class="journal-grid-wrap jd2-grid-wrap" data-journal-grid>
+<div class="journal-grid-wrap jd2-grid-wrap" data-journal-grid data-ems-hscroll=".jd-save-bar">
     <table class="jd2-table jd2-fbtable">
         <thead>
             <tr>
