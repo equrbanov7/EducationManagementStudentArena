@@ -38,12 +38,16 @@ from apps.accounts.services import exam_chance_grant
 from apps.accounts.services.exam_center_decide import can_exam_center_decide
 from apps.exams.models import Exam
 from apps.exams.public import SecondChanceError
-from apps.registrar.public import ExamChanceReason, RetakeStatus, exam_score_retake, retake_chance
+from apps.registrar.public import exam_score_retake, retake_chance
+
 from core.media_urls import protected_media_url
 
 from ._helpers import _get_active_organization
 from .exam_score_draft import _resolve
 from .exam_score_entry import _can_manage
+
+ExamChanceReason = retake_chance.ExamChanceReason
+RetakeStatus = exam_score_retake.RetakeStatus
 
 _CTX = "accounts.exam_score_chance"
 FINAL = "final"
