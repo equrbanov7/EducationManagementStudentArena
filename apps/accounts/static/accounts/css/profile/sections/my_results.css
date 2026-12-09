@@ -256,6 +256,30 @@
     overflow-wrap: anywhere;
 }
 
+/* İmtahan mərhələsi (Sınaq / Midterm / Final) — formatdan («Test») ayrı çip, sahib 2026-12-10. */
+.mr-card__stage {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    color: var(--ems-primary-700, #1d4ed8);
+    background: var(--ems-primary-50, #eff6ff);
+    border: 1px solid var(--ems-primary-200, #bfdbfe);
+}
+
+.mr-card__stage--final {
+    color: var(--ems-danger-700, #b91c1c);
+    background: var(--ems-danger-100, #fee2e2);
+    border-color: var(--ems-danger-200, #fecaca);
+}
+
+.mr-card__stage--quiz {
+    color: var(--ems-neutral-700);
+    background: var(--ems-neutral-100, #f3f4f6);
+    border-color: var(--ems-neutral-200, #e5e7eb);
+}
+
 .mr-card__when {
     display: inline-flex;
     align-items: center;
