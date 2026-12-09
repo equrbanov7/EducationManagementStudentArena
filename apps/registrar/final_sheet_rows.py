@@ -5,7 +5,8 @@ Forma «Tələbələrin biliyinin çoxballı sistemlə qiymətləndirilməsi cə
     № · Tələbənin soyadı, adı, ata adı · Davamiyyət · [Midterm | Kollokvium] · fəaliyyət sütunu (fənnə görə:
     Seminar / Laboratoriya / Praktiki məşğələ / Seminar / Laboratoriya; yaradıcılıq fənnində onun yerinə
     «Fərdi yaradıcılıq işi») · Giriş balı · İmtahan · İmtahan apellyasiyası · Güzəşt (giriş / imtahan) · Yekun bal ·
-    Təkrar imtahan (25%) · Təkrar imtahan apellyasiyası · Təkrar imtahandan sonra yekun · Qiymət · Qeyd
+    Qiymət · Təkrar imtahan (25%) · Təkrar imtahan apellyasiyası · Təkrar imtahandan sonra yekun · Təkrar imtahandan
+    sonra qiymət · Qeyd (sahib 2026-12-09: «Qiymət» yekun baldan dərhal sonra)
 
 «Sərbəst iş» sütunu YOXDUR (sahib). Rəqəmlər yenidən HESABLANMIR — mənbələr:
 
@@ -98,12 +99,15 @@ def columns(breakdown: dict) -> list[Column]:
         Column("exam", pgettext(_CTX, "İmtahan"), 9),
         Column("exam_appeal", pgettext(_CTX, "İmtahan apellyasiyası"), 12),
         Column("concession", f"{pgettext(_CTX, 'Güzəşt')}\n{pgettext(_CTX, 'giriş / imtahan')}", 12),
-        Column("total", pgettext(_CTX, "Yekun bal"), 9),
-        Column("retake", pgettext(_CTX, "Təkrar imtahan (25%)"), 12),
+        # Sahib 2026-12-09: «Qiymət» «Yekun bal»-dan DƏRHAL sonra; 25 %-dən sonrakı yekunun da öz «Qiymət»-i var;
+        # bu dörd sütun bir az enli, «Qeyd» isə dar.
+        Column("total", pgettext(_CTX, "Yekun bal"), 11),
+        Column("grade", pgettext(_CTX, "Qiymət"), 10),
+        Column("retake", pgettext(_CTX, "Təkrar imtahan (25%)"), 13),
         Column("retake_appeal", pgettext(_CTX, "Təkrar imtahan apellyasiyası"), 13),
-        Column("after_retake", pgettext(_CTX, "Təkrar imtahandan sonra yekun"), 13),
-        Column("grade", pgettext(_CTX, "Qiymət"), 8),
-        Column("note", pgettext(_CTX, "Qeyd"), 34),
+        Column("after_retake", pgettext(_CTX, "Təkrar imtahandan sonra yekun"), 14),
+        Column("after_retake_grade", pgettext(_CTX, "Təkrar imtahandan sonra qiymət"), 14),
+        Column("note", pgettext(_CTX, "Qeyd"), 24),
     ]
     return cols
 
@@ -134,11 +138,25 @@ def _concession(split) -> Decimal:
 
 
 def _grade(result: dict, barred: bool) -> str:
-    if result.get("failed") or barred:
+    """Əsas (25 %-dən ƏVVƏLKİ) yekunun hərfi; 25 % verilməyibsa bu, yekun nəticənin hərfinin özüdür."""
+    if barred:
+        return "F"
+    if result.get("resit_done"):
+        return result.get("main_letter") or DASH
+    if result.get("failed"):
         return "F"
     if result.get("graded") and result.get("letter"):
         return result["letter"]
     return DASH
+
+
+def _after_retake_grade(result: dict, barred: bool) -> str:
+    """25 %-dən SONRAKI yekunun hərfi — yalnız təkrar imtahan baş tutubsa."""
+    if not result.get("resit_done"):
+        return DASH
+    if result.get("failed") or barred:
+        return "F"
+    return result.get("letter") or DASH
 
 
 def _note(row: dict) -> str:
@@ -183,6 +201,7 @@ def sheet_rows(*, breakdown: dict, finals: dict) -> list[dict]:
             "retake_appeal": number(retake.appeal if retake is not None and retake.taken else None),
             "after_retake": number(result.get("total") if result.get("resit_done") else None),
             "grade": _grade(result, barred),
+            "after_retake_grade": _after_retake_grade(result, barred),
             "note": _note(row),
         }
         if midterm:

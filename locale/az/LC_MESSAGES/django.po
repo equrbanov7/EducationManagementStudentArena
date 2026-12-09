@@ -130651,3 +130651,7 @@ msgstr "Düzgün qeyd: "
 msgctxt "registrar.journal_cell_application"
 msgid "Səbəb: "
 msgstr "Səbəb: "
+
+msgctxt "registrar.final_sheet"
+msgid "Təkrar imtahandan sonra qiymət"
+msgstr "Təkrar imtahandan sonra qiymət"

@@ -106,6 +106,7 @@ class ExamMinimumLetterSurfacesTests(_AnalyticsBase):
         expected = grading_scale.score_to_letter(result["total"])[0]
         self.assertNotEqual(expected, "F")
         self.assertEqual(result["letter"], expected)
+        self.assertEqual(result["main_letter"], expected)  # 25 % yoxdur — əsas hərf = yekun hərf
         self.assertEqual(self._transcript_row()["result"]["letter"], expected)
         self.assertEqual(self._results_page_row()["letter"], expected)
         yekun, sheet = self._yekun_and_sheet()
@@ -130,10 +131,13 @@ class ExamMinimumLetterSurfacesTests(_AnalyticsBase):
         self.assertGreaterEqual(int(result["total"]), 72)
         self.assertNotEqual(expected, "F")
         self.assertEqual(result["letter"], expected)
+        self.assertEqual(result["main_letter"], "F")  # əsas imtahan 16 < 17 — 25 %-dən əvvəlki nəticə kəsilib
         self.assertEqual(self._transcript_row()["result"]["letter"], expected)
         self.assertEqual(self._results_page_row()["letter"], expected)
         _yekun, sheet = self._yekun_and_sheet()
-        self.assertEqual(sheet["grade"], expected)
+        # Vərəq (sahib 2026-12-09): «Qiymət» — əsas (25 %-dən əvvəlki) nəticə; yeni hərf öz sütunundadır.
+        self.assertEqual(sheet["grade"], "F")
+        self.assertEqual(sheet["after_retake_grade"], expected)
 
     def test_retake_still_below_minimum_stays_f(self):
         self._exam(16)
