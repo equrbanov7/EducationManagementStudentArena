@@ -63,10 +63,11 @@ class ColumnSetTest(SimpleTestCase):
                 "İmtahan apellyasiyası",
                 "Güzəşt\ngiriş / imtahan",
                 "Yekun bal",
+                "Qiymət",
                 "Təkrar imtahan (25%)",
                 "Təkrar imtahan apellyasiyası",
                 "Təkrar imtahandan sonra yekun",
-                "Qiymət",
+                "Təkrar imtahandan sonra qiymət",
                 "Qeyd",
             ],
         )
@@ -197,11 +198,17 @@ class OfficialSheetTest(_SheetBase):
         self.assertIn("Tədris ili: 2026/2027 · Semestr: Cari semestr", rows[6][0])
         self.assertTrue(rows[7][0].strip().startswith("İmza: ____"))
         merged = {str(rng) for rng in ws.merged_cells.ranges}
-        self.assertTrue({"A1:O1", "A3:O3", "A5:O5", "A8:O8"} <= merged)
+        self.assertTrue({"A1:P1", "A3:P3", "A5:P5", "A8:P8"} <= merged)
         head = rows[8]
         self.assertEqual(head[:4], ["№", "Tələbənin soyadı, adı, ata adı", "Davamiyyət", "Midterm"])
         self.assertTrue(all(ws.cell(row=9, column=col).font.b for col in range(1, len(head) + 1)))
-        self.assertEqual(ws.cell(row=10, column=3).border.left.color.rgb[-6:], "000000")
+        # Xətlər yalnız cədvəldə (sahib 2026-12-09): içi nazik boz, çərçivə orta qara; dondurma və tor xətti yoxdur.
+        self.assertEqual(ws.cell(row=10, column=3).border.left.color.rgb[-6:], "A6A6A6")
+        self.assertEqual(ws.cell(row=10, column=1).border.left.style, "medium")
+        self.assertEqual(ws.cell(row=9, column=3).border.bottom.style, "medium")
+        self.assertIsNone(ws.cell(row=5, column=3).border.left.style)
+        self.assertIsNone(ws.freeze_panes)
+        self.assertFalse(ws.sheet_view.showGridLines)
         self.assertEqual(ws.page_setup.orientation, "landscape")
         self.assertTrue(ws.sheet_properties.pageSetUpPr.fitToPage)
         footer = self._footer(rows)
@@ -270,6 +277,7 @@ class OfficialSheetTest(_SheetBase):
         c = body["Cəfərova Leyla"]
         self.assertEqual(c["Qiymət"], "F")
         self.assertEqual(c["Təkrar imtahandan sonra yekun"], "—")
+        self.assertEqual(c["Təkrar imtahandan sonra qiymət"], "—")
 
         self._resit(s2, 20)
         entry_c = int(rows_by[s2.pk]["entry"])
@@ -284,6 +292,8 @@ class OfficialSheetTest(_SheetBase):
         self.assertEqual(c["Yekun bal"], entry_c + 5)  # 25 %-dən əvvəlki yekun
         self.assertEqual((c["Təkrar imtahan (25%)"], c["Təkrar imtahan apellyasiyası"]), (20, 23))
         self.assertEqual(c["Təkrar imtahandan sonra yekun"], entry_c + 20)  # ResitRecord-dakı bal
+        self.assertEqual(c["Qiymət"], "F")  # əsas (25 %-dən əvvəlki) nəticənin hərfi
+        self.assertNotEqual(c["Təkrar imtahandan sonra qiymət"], "—")
         _head, body = self._body(self._sheet())  # real retake_for: apellyasiyasız ResitRecord
         self.assertEqual(
             (body["Cəfərova Leyla"]["Təkrar imtahan (25%)"], body["Cəfərova Leyla"]["Təkrar imtahan apellyasiyası"]),
@@ -299,12 +309,12 @@ class OfficialSheetTest(_SheetBase):
         ws = self._sheet()
         names = {ws.cell(row=row, column=2).value: row for row in range(10, 13)}
         for name, row in names.items():
-            fills = {ws.cell(row=row, column=col).fill.fgColor.rgb[-6:] for col in range(1, 16)}
-            fonts = {(getattr(ws.cell(row=row, column=col).font.color, "rgb", None) or "")[-6:] for col in range(1, 16)}
+            fills = {ws.cell(row=row, column=col).fill.fgColor.rgb[-6:] for col in range(1, 17)}
+            fonts = {(getattr(ws.cell(row=row, column=col).font.color, "rgb", None) or "")[-6:] for col in range(1, 17)}
             if name == "Bayramov Kamran":
                 self.assertEqual(fills, {"FEE2E2"})
                 self.assertEqual(fonts, {"B91C1C"})
-                self.assertEqual(ws.cell(row=row, column=14).value, "F")
+                self.assertEqual(ws.cell(row=row, column=11).value, "F")
             else:
                 self.assertEqual(fills, {"000000"}, name)  # dolğu yoxdur
                 self.assertNotIn("B91C1C", fonts, name)
@@ -332,8 +342,8 @@ class OfficialSheetTest(_SheetBase):
         rows = [[cell.value for cell in row] for row in load_workbook(BytesIO(payload)).active.iter_rows()]
         exempt = rows[9]
         self.assertEqual(exempt[:2], [1, "Abbasova Aydan"])
-        self.assertEqual(set(exempt[2:-2]), {"—"})
-        self.assertEqual(exempt[-2], "B")  # «Qiymət» — azad yekunun hərfi (sahib 2026-12-09)
+        self.assertEqual(exempt[10], "B")  # «Qiymət» — azad yekunun hərfi (sahib 2026-12-09)
+        self.assertEqual(set(exempt[2:10] + exempt[11:-1]), {"—"})
         self.assertIn("85 (B)", exempt[-1])
         self.assertIn("Köçürmə", exempt[-1])
 
@@ -441,8 +451,9 @@ class YearGradeSingleStudentTest(_SheetBase):
         _head, body = self._body(self._sheet())
         c = body["Cəfərova Leyla"]
         self.assertEqual(c["Təkrar imtahandan sonra yekun"], int(result["total"]))
-        self.assertEqual(c["Qiymət"], result["letter"])
-        self.assertIn(c["Qiymət"], "ABCDE")
+        self.assertEqual(c["Qiymət"], "F")  # əsas nəticə kəsilib — hərf «Yekun bal»-ın yanında qalır
+        self.assertEqual(c["Təkrar imtahandan sonra qiymət"], result["letter"])
+        self.assertIn(c["Təkrar imtahandan sonra qiymət"], "ABCDE")
 
     def test_barred_row_is_f(self):
         row = final_sheet_rows._grade({"graded": False, "letter": "A"}, True)
@@ -466,7 +477,7 @@ class YearGradeSingleStudentTest(_SheetBase):
         self.assertIn("Tədris ili: 2026/2027", rows[6][0])
         self.assertEqual(len(rows), 9 + 1 + 1 + 1)  # başlıq + 1 sətir + altlıq + şkala
         self.assertEqual(rows[9][:2], [1, "Bayramov Kamran"])
-        self.assertEqual(rows[9][13], self._results()[s1.pk]["letter"])
+        self.assertEqual(rows[9][10], self._results()[s1.pk]["letter"])
         self.assertTrue(self._footer(rows)[0].startswith("Seçilmiş dərs saatı"))
         self.assertTrue(rows[-1][0].startswith("Qiymət şkalası: A (91–100)"))
         with bypass_rls():
@@ -519,5 +530,5 @@ class YearGradeSingleStudentTest(_SheetBase):
         rows = self._rows(self._load(resp))
         self.assertEqual(len(rows), 9 + 1 + 1 + 1)
         self.assertEqual(rows[9][:2], [1, "Zeynalova Nigar"])
-        self.assertEqual(rows[9][13], "B")
+        self.assertEqual(rows[9][10], "B")
         self.assertIn("85 (B)", rows[9][-1])

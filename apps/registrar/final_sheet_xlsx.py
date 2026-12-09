@@ -1,7 +1,11 @@
 """«Yekun bal vərəqi» — rəsmi formanın xlsx görünüşü (sahib 2026-12-08, nümunə ``jurnal.xlsx``).
 
 Sadə rəsmi görünüş: rəng YOXDUR — yalnız kəsilən (F / buraxılmayan) sətirlər açıq-qırmızı fonda tünd-qırmızı
-yazı ilə; bütün cədvəl nazik QARA haşiyəli; albom (landscape), eninə bir səhifəyə sığır.
+yazı ilə; albom (landscape), eninə bir səhifəyə sığır.
+
+Xətlər (sahib 2026-12-09 «xətlərdə narahatlıq var, yığışdır»): xətt YALNIZ cədvəlin içindədir — daxili xətlər nazik
+boz, cədvəlin çərçivəsi və başlıq sətrinin altı orta QARA; başlıq / altlıq sətirlərində xətt yoxdur, Excel tor xətləri
+gizlidir, «dondurulmuş» sütun / sətir YOXDUR (onun ayırıcı xətti başlıq sətirlərini kəsirdi).
 
     1  TƏŞKİLATIN ADI (böyük hərflə, az qaydası i → İ)
     3  Tələbələrin biliyinin çoxballı sistemlə qiymətləndirilməsi cədvəli
@@ -29,6 +33,7 @@ _CTX = "registrar.final_sheet"
 _FAILED_FILL = "FEE2E2"
 _FAILED_FONT = "B91C1C"
 _BLACK = "000000"
+_GRID = "A6A6A6"
 _HEAD_ROWS = 8
 DASH = "—"
 
@@ -106,8 +111,7 @@ def render(*, title: str, header: Header, columns: list, rows: list, exempt_rows
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
 
-    thin = Side(style="thin", color=_BLACK)
-    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+    inner, outer = Side(style="thin", color=_GRID), Side(style="medium", color=_BLACK)
     center = Alignment(horizontal="center", vertical="center", wrap_text=True)
     left = Alignment(horizontal="left", vertical="center", wrap_text=True)
     failed_fill = PatternFill("solid", fgColor=_FAILED_FILL)
@@ -129,7 +133,7 @@ def render(*, title: str, header: Header, columns: list, rows: list, exempt_rows
     head_row = _HEAD_ROWS + 1
     for col, column in enumerate(columns, start=1):
         cell = sheet_cell(ws, row=head_row, column=col, value=column.title)
-        cell.font, cell.alignment, cell.border = Font(name="Calibri", size=11, bold=True), center, border
+        cell.font, cell.alignment = Font(name="Calibri", size=11, bold=True), center
         ws.column_dimensions[get_column_letter(col)].width = column.width
     ws.row_dimensions[head_row].height = 44
 
@@ -138,7 +142,6 @@ def render(*, title: str, header: Header, columns: list, rows: list, exempt_rows
         excel_row += 1
         for col, column in enumerate(columns, start=1):
             cell = sheet_cell(ws, row=excel_row, column=col, value=row["values"].get(column.key))
-            cell.border = border
             cell.alignment = left if column.key in ("name", "note") else center
             cell.font = failed_font if row["failed"] else Font(name="Calibri", size=11)
             if row["failed"]:
@@ -149,9 +152,17 @@ def render(*, title: str, header: Header, columns: list, rows: list, exempt_rows
         values = {"no": excel_row - head_row, "name": name, "note": note, "grade": letter or DASH}
         for col, column in enumerate(columns, start=1):
             cell = sheet_cell(ws, row=excel_row, column=col, value=values.get(column.key, DASH))
-            cell.border = border
             cell.alignment = left if column.key in ("name", "note") else center
             cell.font = Font(name="Calibri", size=11, italic=True)
+
+    for row_no in range(head_row, excel_row + 1):
+        for col in range(1, count + 1):
+            ws.cell(row=row_no, column=col).border = Border(
+                left=outer if col == 1 else inner,
+                right=outer if col == count else inner,
+                top=outer if row_no == head_row else inner,
+                bottom=outer if row_no in (head_row, excel_row) else inner,
+            )
 
     foot_row = excel_row + 1
     for (start, end), text in zip(_footer_spans(count), _footer_parts(footer), strict=True):
@@ -170,7 +181,6 @@ def render(*, title: str, header: Header, columns: list, rows: list, exempt_rows
         cell.alignment = Alignment(vertical="center", wrap_text=True)
         ws.row_dimensions[legend_row].height = 20
 
-    ws.freeze_panes = ws.cell(row=head_row + 1, column=3)
     ws.print_title_rows = f"{head_row}:{head_row}"
     ws.page_setup.orientation = "landscape"
     ws.page_setup.paperSize = ws.PAPERSIZE_A4

@@ -284,6 +284,10 @@ def compute_final_result(*, enrollment, scheme=None, organization=None, exempt=N
     failed = barred or (graded and not passed)
     # Sahib 2026-12-09: kəsilmiş nəticə (imtahan < minimum da) yekundan asılı olmayaraq F — TƏK qayda.
     letter, gpa = grading_scale.result_letter(total, failed=failed, organization=organization)
+    main_total = total_for(entry_score, main_exam, bonus) if main_exam is not None else None
+    main_letter = grading_scale.main_letter(
+        main_total, main_exam, barred=barred, scheme=scheme, organization=organization
+    )
     entry_only = legacy_level_entry_only(enrollment, frozen=eligibility.get("frozen"), graded=graded, barred=barred)
     if entry_only:
         # Sahib 2026-11-09: köçürülmüş səviyyə kursu imtahansızdır — yekun = giriş balı, keçilmiş sayılır.
@@ -300,7 +304,8 @@ def compute_final_result(*, enrollment, scheme=None, organization=None, exempt=N
         "total": total,
         # 2026-12-08: 25 %-dən ƏVVƏLKİ yekun — əsas imtahan balı ilə (təkrar imtahan yoxdursa ``total``-a bərabər);
         # əsas imtahan balı yoxdursa ``None``. Bal vərəqinin «Yekun bal» sütunu.
-        "main_total": total_for(entry_score, main_exam, bonus) if main_exam is not None else None,
+        "main_total": main_total,
+        "main_letter": letter if entry_only else main_letter,
         "letter": letter,
         "gpa": gpa,
         "barred": barred,

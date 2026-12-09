@@ -257,7 +257,7 @@ class Command(BaseCommand):
             self.units[exam.pk] = list(exam.allowed_units.values_list("pk", flat=True))
         units = self.units[exam.pk]
         gap = student_gaps.classify_student(
-            self.ctx, student_id=attempt.user_id, subject_id=exam.subject_id, exam_group_ids=units
+            self.ctx, student_id=attempt.user_id, subject_id=exam.subject_id, exam_group_ids=units, exam_id=exam.pk
         )
         self.counts[f"reason_{gap.reason}"] += 1
         if gap.reason == student_gaps.DROPPED:

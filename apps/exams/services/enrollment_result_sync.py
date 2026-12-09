@@ -46,6 +46,13 @@ def _attempts(organization_id, student_id, offering_id, subject_id):
     match = Q(exam__journal_offerings__id=offering_id)
     if subject_id:
         match |= Q(exam__subject_id=subject_id)
+        # 2026-12-09: imtahan fənnin EKVİVALENT kartındadır («… (İxtisas üzrə)») — hədəfi yenə körpünün resolveri
+        # seçir (imtahan qrupu + müəllimi + təklik, ``registrar.exam_subject_equivalence``); bu yalnız namizəddir.
+        from apps.registrar.public import exam_journal_scope
+
+        equivalent = exam_journal_scope.equivalent_exam_ids(organization_id, student_id, subject_id)
+        if equivalent:
+            match |= Q(exam_id__in=equivalent)
     ids = (
         ExamAttempt.objects.filter(match, user_id=student_id, exam__organization_id=organization_id, is_trial=False)
         .values_list("pk", flat=True)

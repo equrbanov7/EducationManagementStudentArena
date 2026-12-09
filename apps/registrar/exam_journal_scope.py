@@ -19,6 +19,11 @@ from __future__ import annotations
 from django.apps import apps as django_apps
 
 from apps.registrar import subgroup_rollup
+from apps.registrar.exam_subject_equivalence import (  # 2026-12-09: ekvivalent kart
+    equivalent_enrollment,
+    equivalent_exam_ids,
+    names_equivalent,
+)
 from apps.registrar.models import CourseOffering, Subject
 from apps.registrar.subject_duplicates import normalized_subject_key
 
@@ -205,15 +210,18 @@ def family_enrollments(organization, subject_id, student_ids, period) -> dict:
     return {student: items for student, items in out.items() if len({item.offering.subject_id for item in items}) == 1}
 
 
-def family_enrollment(student, subject_id, organization, period):
-    """Körpünün son ehtiyatı: fənn üzrə qeydiyyat YOXDURSA tələbənin dublikat kartdakı jurnal qeydiyyatı (və ya ``None``)."""
+def family_enrollment(student, subject_id, organization, period, *, exam_id=None):
+    """Körpünün son ehtiyatı: fənn üzrə qeydiyyat YOXDURSA tələbənin dublikat kartdakı jurnal qeydiyyatı (və ya ``None``).
+
+    Əkiz / sahibin cütü yoxdursa (2026-12-09): imtahanın qrupu + müəllimi ilə sübut olunan EKVİVALENT kart
+    («… (İxtisas üzrə)» ↔ «…») — :mod:`apps.registrar.exam_subject_equivalence` (tək uyğunluq, fail-closed)."""
     import logging
 
     from .exam_bridge import pick_enrollment
 
     found = family_enrollments(organization, subject_id, [student.pk], period).get(student.pk)
     if not found:
-        return None
+        return equivalent_enrollment(student, subject_id, organization, period, exam_id=exam_id)
     chosen = pick_enrollment(found)
     logging.getLogger("apps.registrar.exam_bridge").warning(
         "exam_bridge: subject %s has no enrollment for student %s — duplicate subject card journal %s used",
@@ -226,6 +234,8 @@ def family_enrollment(student, subject_id, organization, period):
 
 __all__ = [
     "ALIAS_SETTING",
+    "equivalent_exam_ids",
+    "names_equivalent",
     "alias_pairs",
     "alias_subject_ids",
     "family_enrollment",
