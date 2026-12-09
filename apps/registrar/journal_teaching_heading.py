@@ -97,6 +97,8 @@ def summarize(offering, *, personal_actor=None, scope=None, joint_plan=True):
         apply_joint_plan(offering, result, joint, visible)
     result["joint_teachers"] = strip_teachers(offering, joint)
     _split_parts(offering, result["kinds"], visible)
+    if personal_actor is None:
+        _attach_official_plan(offering, result["kinds"])
     if personal_actor is not None:
         result["history"] = _summary(offering, permitted, total=None)
         result["others"] = _other_shares(offering, plan, lessons) if plan else []
@@ -250,6 +252,34 @@ def _split_parts(offering, kinds, lessons):
             {"label": label(number, offering), "held": shared + hours, "planned": share}
             for number, hours in sorted(held.items())
         ]
+
+
+def _attach_official_plan(offering, kinds):
+    """MR-001342 (2026-12-09, 235 EKO «Biosfer və onun mühafizəsi»): tam görünüşdə (RİM, rəhbərlik) növ çipi yalnız
+    keçirilmiş saatı göstərirdi — «Mühazirə · 34 saat / Seminar · 24 saat», yük isə 45 + 30 idi. Rəqəm yük kimi
+    oxunur və səhv nəticəyə gətirirdi. İndi planı olmayan çipə fənnin rəsmi (bir qrup) saatı yazılır:
+    «Mühazirə · keçirilib 34 / 45 saat». Ortaq jurnalın planı (:func:`apply_joint_plan`) toxunulmur. Bölünmüş
+    seminar / lab hissələri tələbə başına sayıldığı üçün hər hissənin planı növün tam (bir qrup) planıdır."""
+    from .plan_hours import plan_hours_for_offering
+
+    official = {kind: int(hours or 0) for kind, hours in (plan_hours_for_offering(offering) or {}).items()}
+    official = {kind: hours for kind, hours in official.items() if hours and kind in ("lecture", "seminar", "lab")}
+    if not official:
+        return
+    by_kind = {row["kind"]: row for row in kinds}
+    labels = dict(kind_choices(offering))
+    for kind, hours in official.items():
+        row = by_kind.get(kind)
+        if row is None:
+            row = {"kind": kind, "label": labels.get(kind, kind), "held": 0, "teachers": []}
+            kinds.append(row)
+        if row.get("planned"):
+            continue
+        row["planned"] = hours
+        for part in row.get("parts") or []:
+            if not part.get("planned"):
+                part["planned"] = hours
+    kinds.sort(key=lambda row: {"lecture": 0, "seminar": 1, "lab": 2}.get(row["kind"], 9))
 
 
 def _other_shares(offering, plan, lessons):
