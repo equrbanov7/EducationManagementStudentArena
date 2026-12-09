@@ -251,6 +251,8 @@ def _grant(request, offering, assessment, enrollment) -> str:
         document=request.FILES.get("document"),
         extra=1,
     )
+    if summary.get("duplicate"):
+        return pgettext(_CTX, "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı.")
     if reason == ExamChanceReason.RETAKE_25:
         return pgettext(_CTX, "25% təkrar imtahan şansı verildi — «Təkrar imtahan (25%)» xanası açıldı.")
     return pgettext(_CTX, "Yenidən imtahan şansı verildi (+%(n)s cəhd).") % {"n": summary["extra"]}

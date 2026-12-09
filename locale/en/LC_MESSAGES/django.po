@@ -131370,3 +131370,11 @@ msgstr "Grant the chance"
 msgctxt "accounts.exam_chance"
 msgid "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB. Sənədsiz cəhd hüququ verilmir."
 msgstr "Copy of the order / directive, application or decision — PDF, Word, JPG or PNG, up to 10 MB. No attempt is granted without a document."
+
+msgctxt "upload.security.error"
+msgid "Makros (VBA) olan ofis faylı qəbul edilmir — sənədi makrossuz (.docx və ya PDF) saxlayıb yükləyin."
+msgstr "Office files with macros (VBA) are not accepted — save the document without macros (.docx or PDF) and upload it."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."
+msgstr "This chance was just granted — the repeated submission did not create a new attempt."

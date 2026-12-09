@@ -207,6 +207,56 @@ def _record_one(*, organization, exam, student, subject_id, cleaned, extra, acto
     return grant
 
 
+#: Eyni şansın təkrarı (ikiqat klik / şəbəkə təkrarı / replay) bu pəncərədə yeni qeyd yaratmır (pentest 2026-12-09).
+REPLAY_WINDOW_SECONDS = 60
+
+
+def lock_applications(cleaned) -> None:
+    """25% müraciətlərini ``FOR UPDATE`` kilidlə və hələ də verilə bilən olduğunu TƏZƏ sətirdən yoxla.
+
+    Çağıran tranzaksiyanın içindədir (``exam_chance_grant.grant``)."""
+    from .models import RetakeApplication, RetakeKind, RetakeStatus
+
+    applications = list((cleaned.get("applications") or {}).values())
+    if not applications:
+        return
+    fresh = set(
+        RetakeApplication.objects.select_for_update()
+        .filter(
+            pk__in=[a.pk for a in applications],
+            kind=RetakeKind.RETAKE_25,
+            status__in=(RetakeStatus.ADMITTED, RetakeStatus.EXAM_GRANTED),
+            payment_verified_at__isnull=False,
+        )
+        .order_by("pk")
+        .values_list("pk", flat=True)
+    )
+    if len(fresh) != len({a.pk for a in applications}):
+        raise ValidationError(
+            pgettext(_CTX, "Bu fənn üzrə ödənişi təsdiqlənmiş və buraxılmış 25% müraciəti yoxdur: {names}.").format(
+                names="—"
+            )
+        )
+
+
+def recent_duplicates(*, organization, exam, students, reason) -> dict:
+    """``student_id`` → eyni imtahan + səbəb üzrə son ``REPLAY_WINDOW_SECONDS`` saniyədə verilmiş qeyd."""
+    from django.utils import timezone
+
+    since = timezone.now() - datetime.timedelta(seconds=REPLAY_WINDOW_SECONDS)
+    rows = ExamChanceGrant.objects.filter(
+        organization=organization,
+        student_id__in=[s.pk for s in students],
+        exam_id=int(exam["id"]),
+        reason=reason,
+        created_at__gte=since,
+    ).order_by("-created_at")
+    found: dict = {}
+    for row in rows:
+        found.setdefault(row.student_id, row)
+    return found
+
+
 def recent(*, organization, limit=15) -> list:
     return list(
         ExamChanceGrant.objects.filter(organization=organization)
@@ -227,9 +277,12 @@ def totals(*, organization) -> dict:
 __all__ = [
     "NOTE_MIN",
     "REQUIREMENTS",
+    "REPLAY_WINDOW_SECONDS",
     "grantable_applications",
+    "lock_applications",
     "reason_choices",
     "recent",
+    "recent_duplicates",
     "record",
     "totals",
     "validate",

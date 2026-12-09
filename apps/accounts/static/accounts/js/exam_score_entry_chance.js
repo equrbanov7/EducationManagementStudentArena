@@ -321,6 +321,10 @@
 
     DELEGATE.on("submit", "form[data-ese-chance-form]", function (event, form) {
         event.preventDefault();
+        // İkiqat klik / Enter təkrarı: cavab gələnə qədər ikinci göndəriş yoxdur (server də idempotentdir).
+        if (form.getAttribute("data-pending") === "1") {
+            return;
+        }
         var problem = validate(form);
         if (problem) {
             error(problem);
@@ -339,6 +343,7 @@
         if (submit) {
             submit.disabled = true;
         }
+        form.setAttribute("data-pending", "1");
         core.fetchJSON(attr("url"), { method: "POST", body: data }).then(function (result) {
             render(result || {});
             var box = setText("[data-ese-chance-msg]", (result && result.message) || "");
@@ -346,6 +351,7 @@
         }).catch(function (err) {
             error((err && err.payload && err.payload.error) || msg("load"));
         }).then(function () {
+            form.removeAttribute("data-pending");
             if (submit && current.data && current.data.can_grant) {
                 syncReason();
             }

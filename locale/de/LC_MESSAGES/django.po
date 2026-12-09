@@ -133053,3 +133053,11 @@ msgstr "Chance gewähren"
 msgctxt "accounts.exam_chance"
 msgid "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB. Sənədsiz cəhd hüququ verilmir."
 msgstr "Kopie der Anordnung / Verfügung, des Antrags oder der Entscheidung — PDF, Word, JPG oder PNG, max. 10 MB. Ohne Dokument wird kein Versuch gewährt."
+
+msgctxt "upload.security.error"
+msgid "Makros (VBA) olan ofis faylı qəbul edilmir — sənədi makrossuz (.docx və ya PDF) saxlayıb yükləyin."
+msgstr "Office-Dateien mit Makros (VBA) werden nicht angenommen — Dokument ohne Makros (.docx oder PDF) speichern und hochladen."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."
+msgstr "Diese Chance wurde soeben gewährt — die wiederholte Übermittlung hat keinen neuen Versuch erzeugt."

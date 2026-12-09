@@ -1,7 +1,4 @@
-"""
-Upload security helpers.
-
-Centralized validation for user-uploaded files:
+"""Upload security helpers. Centralized validation for user-uploaded files:
 - extension allow/deny checks
 - MIME type checks
 - file size limits
@@ -21,6 +18,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.utils.translation import pgettext
 
+from core.upload_content import validate_content  # HEIF imzası + ofis makrosları (pentest 2026-12-09)
 from core.upload_markup import MARKUP_EXTENSIONS, guessed_type_is_markup, server_side_mime_allowed
 
 DEFAULT_MAX_UPLOAD_SIZE_MB = 25
@@ -382,6 +380,7 @@ def validate_uploaded_file(
         raise ValidationError(
             pgettext("upload.security.error", "Fayl məzmunu bəyan edilən şəkil formatına uyğun deyil.")
         )
+    validate_content(uploaded_file, extension, head)
     if normalized_allowed_extensions:
         if not _document_signature_ok(extension, mime_type, head):
             raise ValidationError(
