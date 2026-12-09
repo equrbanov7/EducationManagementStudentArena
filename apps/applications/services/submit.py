@@ -152,6 +152,30 @@ def enforce_daily_limit(organization, user) -> None:
         )
 
 
+def reject_recent_duplicate(organization, user, kind, subject: str, body: str) -> None:
+    """QA 2026-09-05 (P3-18): ikiqat klik / şəbəkə təkrarı eyni mətnlə İKİ müraciət yaradırdı — qısa pəncərədə eyni
+    göndərən + növ + mövzu + mətn → rədd.
+
+    Audit 2026-12-09: yoxlama sayğac kilidindən (``next_number``) SONRA gedir — əvvəl kilidsiz idi və iki eyni anlı
+    klik hər ikisi «dublikat yoxdur» görüb iki müraciət yaradırdı. İndi ikinci sorğu kilidi gözləyir, birincinin
+    commit olunmuş müraciətini görür və rədd olunur (tranzaksiya geri qayıdır, nömrə sərf olunmur)."""
+    duplicate = Application.objects.filter(
+        organization=organization,
+        created_by=user,
+        kind=kind,
+        subject=subject.strip()[:255],
+        body=body.strip(),
+        created_at__gte=timezone.now() - DUPLICATE_WINDOW,
+        deleted_at__isnull=True,
+    ).first()
+    if duplicate is not None:
+        raise TransitionDenied(
+            "duplicate.recent",
+            pgettext(_CTX, "Eyni müraciət az əvvəl göndərilib — siyahıdan onun statusuna baxın."),
+            {"number": duplicate.number},
+        )
+
+
 @transaction.atomic
 def submit_application(
     *,
@@ -190,24 +214,6 @@ def submit_application(
     if errors:
         raise ValidationError(errors)
 
-    # QA 2026-09-05 (P3-18): ikiqat klik / şəbəkə təkrarı eyni mətnlə İKİ müraciət
-    # yaradırdı. Qısa pəncərədə eyni göndərən + növ + mövzu + mətn → rədd.
-    duplicate = Application.objects.filter(
-        organization=organization,
-        created_by=user,
-        kind=kind,
-        subject=subject.strip()[:255],
-        body=body.strip(),
-        created_at__gte=timezone.now() - DUPLICATE_WINDOW,
-        deleted_at__isnull=True,
-    ).first()
-    if duplicate is not None:
-        raise TransitionDenied(
-            "duplicate.recent",
-            pgettext(_CTX, "Eyni müraciət az əvvəl göndərilib — siyahıdan onun statusuna baxın."),
-            {"number": duplicate.number},
-        )
-
     unit, scope_unit, family, sender_unit = route_for(kind, user, organization=organization, family=family)
     if unit_override is not None:
         if unit_override.organization_id != organization.pk or not unit_override.is_active:
@@ -239,6 +245,7 @@ def submit_application(
     # Sayğac kilidi gündəlik limit yoxlamasından ƏVVƏL alınır (yarışa davamlı say); limit rədd edərsə
     # tranzaksiya geri qayıdır və nömrə də sərf olunmur.
     number = next_number(organization)
+    reject_recent_duplicate(organization, user, kind, subject, body)
     enforce_daily_limit(organization, user)
     now = timezone.now()
     application = Application.objects.create(
@@ -303,6 +310,7 @@ __all__ = [
     "attach_files",
     "enforce_daily_limit",
     "next_number",
+    "reject_recent_duplicate",
     "submit_application",
     "submitted_today",
     "validate_text",

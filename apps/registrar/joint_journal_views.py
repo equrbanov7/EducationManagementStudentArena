@@ -11,7 +11,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
-from . import gradebook, joint_journal, schedule
+from . import gradebook, joint_journal, journal_mark_version, schedule
 from .audit_write import AuditWriteFailed, audit_failure_message
 from .journal_shares import journal_scope
 from .models import Lesson, ScheduleSlot
@@ -101,14 +101,12 @@ def _entries(post):
             if not score.strip():
                 continue
             status = "present"
-        entries.append(
-            dict(
-                lesson_id=lesson_id,
-                enrollment_id=enrollment_id,
-                status=status,
-                score=score,
-            )
-        )
+        entry = dict(lesson_id=lesson_id, enrollment_id=enrollment_id, status=status, score=score)
+        # Audit 2026-12-09: «gördüyüm dəyər» — adi grid kimi (``journal_mark_version``); köhnə vərəq yeni dəyəri silmir.
+        expected = post.get(f"orig__{lesson_id}__{enrollment_id}")
+        if expected is not None:
+            entry.update(expected=expected, expected_sent=post.get(f"origsent__{lesson_id}__{enrollment_id}") or "")
+        entries.append(entry)
     return entries
 
 
@@ -160,6 +158,10 @@ def detail(request, source_row_id, kind):
             elif request.POST.get("action") == "save_marks":
                 report = joint_journal.save_marks(**args, entries=_entries(request.POST), request=request)
                 messages.success(request, f"Birgə jurnal yadda saxlanıldı ({report['written']} xana).")
+                for cell in report["locked_cells"][:1]:  # yazılmayan (kilidli) xana səssiz itmir — səbəb göstərilir
+                    messages.warning(request, cell.get("message") or "")
+                if report["conflict_cells"]:
+                    messages.warning(request, journal_mark_version.conflict_message(len(report["conflict_cells"])))
             else:
                 raise joint_journal.JointJournalError("Jurnal əməliyyatı düzgün deyil.")
         except gradebook.LessonRuleError as exc:

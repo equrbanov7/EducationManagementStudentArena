@@ -351,25 +351,26 @@
         var stale = {};
         // 2026-12-08: qaralamadakı `origsent__` (cavabı itən öz göndərişim) bazadakı dəyərlə eynidirsə xana köhnəlməyib —
         // server həmin yazını almışdı; bərpa olunur və təzə `orig__` ilə göndərilir.
-        draftForms().forEach(function (form) {
+        // Midterm xanası (2026-12-09): `korig__`/`korigsent__`; açar forma üzrədir (dərs və komponent id-si eyni ola bilər).
+        draftForms().forEach(function (form, index) {
             form.querySelectorAll("input[data-jd-orig]").forEach(function (field) {
                 if (!(field.name in data) || data[field.name] === field.value) return;
-                var key = field.name.slice("orig__".length);
-                var sent = String(data["origsent__" + key] || "").split(";");
-                if (!field.value || sent.indexOf(field.value) < 0) stale[key] = true;
+                var key = field.name.slice(field.name.indexOf("__") + 2);
+                var sent = String(data[field.name.replace("orig__", "origsent__")] || "").split(";");
+                if (!field.value || sent.indexOf(field.value) < 0) stale[index + ":" + key] = true;
             });
         });
         function cellOf(name) {
             var parts = name.split("__");
             return parts.length === 3 ? parts[1] + "__" + parts[2] : "";
         }
-        draftForms().forEach(function (form) {
+        draftForms().forEach(function (form, index) {
             form.querySelectorAll("input[name], select[name]").forEach(function (field) {
                 if (!(field.name in data)) return;
                 if (field.type === "hidden" && field.name === "csrfmiddlewaretoken") return;
                 if (field.name === "action") return;
-                if (field.name.indexOf("orig__") === 0) return; // «gördüyüm dəyər» həmişə təzə render olunandır
-                if (stale[cellOf(field.name)]) return;
+                if (field.hasAttribute("data-jd-orig")) return; // «gördüyüm dəyər» həmişə təzə render olunandır
+                if (stale[index + ":" + cellOf(field.name)]) return;
                 if (field.value !== data[field.name]) {
                     field.value = data[field.name];
                     changed = true;

@@ -184,9 +184,15 @@ def create_lessons(*, organization, user, source_row_id, kind, date, topic="", s
 def save_marks(*, organization, user, source_row_id, kind, entries, request=None):
     """Fan out real cell IDs atomically, preserving all canonical mark policies.
 
-    Unknown/cross-paired IDs and wrong kinds fail closed. Any refused changed
-    cell rolls back every member, including absence counters and audit rows.
-    Unchanged cells remain successful no-ops, as in the ordinary journal.
+    Unknown/cross-paired IDs and wrong kinds fail closed. An invalid value or a
+    missing full-edit reason rolls back every member, including absence counters
+    and audit rows. Unchanged cells remain successful no-ops, as in the ordinary journal.
+
+    Audit 2026-12-09: a cell refused by a time/lock rule (``locked``/``blocked``) no
+    longer rolls back the whole batch (the typed values of every other cell were
+    lost) — it is returned in ``locked_cells`` like the ordinary grid does. The
+    entries' ``expected``/``expected_sent`` (``orig__``/``origsent__``) travel to
+    ``gradebook.save_marks``; stale cells come back as ``conflict_cells``.
     """
     joint = _locked_joint(organization, user, source_row_id, kind)
     entries = list(entries)
@@ -229,14 +235,16 @@ def save_marks(*, organization, user, source_row_id, kind, entries, request=None
         for lesson_id, enrollment_id, status, score in protected
     ):
         raise JointJournalError("Üzrlü və digər qorunan davamiyyət qeydləri burada dəyişdirilə bilməz.")
-    written = 0
+    written, locked_cells, conflict_cells = 0, [], []
     for offering in joint.offerings:
         if not batches[offering.pk]:
             continue
         report = gradebook.save_marks(
             offering=offering, entries=batches[offering.pk], by_user=user, request=request, report=True
         )
-        if any(report.get(key) for key in ("rejected", "blocked", "locked", "reason_required")):
+        if any(report.get(key) for key in ("rejected", "reason_required")):
             raise JointJournalError("Birgə jurnalın xanası yazılmadı; bütün dəyişikliklər geri alındı.")
         written += report["written"]
-    return {"written": written, "rejected": 0}
+        locked_cells += report.get("locked_cells") or []
+        conflict_cells += report.get("conflict_cells") or []
+    return {"written": written, "rejected": 0, "locked_cells": locked_cells, "conflict_cells": conflict_cells}
