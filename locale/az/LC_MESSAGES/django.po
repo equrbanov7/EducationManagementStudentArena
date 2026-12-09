@@ -130667,3 +130667,11 @@ msgstr ""
 "(%(code)s). Bu fənni nəzərdə tuturdunuz? Belədirsə, imtahanın fənnini dəyişin"
 " — əks halda nəticə jurnala düşməyəcək."
 
+
+msgctxt "registrar.journal_topics"
+msgid "Mövzu panelini gizlət"
+msgstr "Mövzu panelini gizlət"
+
+msgctxt "registrar.journal_topics"
+msgid "Mövzu panelini göstər"
+msgstr "Mövzu panelini göstər"

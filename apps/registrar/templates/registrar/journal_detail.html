@@ -38,6 +38,7 @@
     {% comment %}Sakit düzüm qatı — HƏMİŞƏ SONUNCU yüklənir ki, yuxarıdakı
     fayllardakı düzüm fərqlərini üstələsin; rəng palitrasına toxunmur.{% endcomment %}
     <link rel="stylesheet" href="{% static 'registrar/css/journal_layout.css' %}?v=20261019-head">
+    <link rel="stylesheet" href="{% static 'registrar/css/journal_topics_sidebar.css' %}?v=20261210-side">{# mövzu paneli açılıb-bağlanır (sahib 2026-12-10) #}
     {# Dərs modalı: korpus/otaq cütünün sarınması + mövzu seçicisinin «keçirilib / növbəti» görünüşü (2026-10-25). #}
     <link rel="stylesheet" href="{% static 'registrar/css/journal_lesson_modal.css' %}?v=20261025-1">
     {% if journal_share_chip %}<link rel="stylesheet" href="{% static 'registrar/css/journal_share.css' %}?v=20261026-share">{% endif %}
@@ -407,6 +408,7 @@
     <script src="{% static 'registrar/js/journal_tab_sync.js' %}?v=20261208-sync2"></script>
     {# Yapışqan başlıq sətri — daxili şaquli scroll olmadan (journal_layout.css §8, 2026-10-19). #}
     <script src="{% static 'registrar/js/journal_sticky_head.js' %}?v=20261019-1"></script>
+    <script src="{% static 'registrar/js/journal_topics_sidebar.js' %}?v=20261210-side"></script>{# mövzu paneli sidebar (sahib 2026-12-10) #}
     {# Avtomatik yadda saxlama — journal_grid.js-dən SONRA (qaralama bərpası + `EMSJournalGrid.clearDraft`), sahib 2026-10-14. #}
     <script src="{% static 'registrar/js/journal_grid_autosave.js' %}?v=20261209-korig"></script>
     {% if full_edit_active %}<script src="{% static 'registrar/js/journal_full_edit.js' %}?v=20261027-fe"></script>{% endif %}

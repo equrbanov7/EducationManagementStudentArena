@@ -13,11 +13,24 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
     <input type="hidden" name="action" value="save_marks">
     {% if full_edit_active %}{# «Data bərpası»: səbəb dialoqundan (journal_full_edit.js) — hər avtomatik göndərişə qoşulur #}<input type="hidden" name="full_edit_reason" value="" data-jd-autosave-extra data-jd-fe-reason>{% endif %}
 
-    <div class="jd2-split">
+    {% comment %}Sahib 2026-12-10: «jurnal dar olmasın» — sol mövzu paneli sidebar kimi açılıb-bağlanır
+    (journal_topics_sidebar.js/.css). Bağlı: nazik zolaq, grid tam en; açıq: əvvəlki 320px.
+    Vəziyyət istifadəçiyə görə localStorage-da (data-jd-topics-store).{% endcomment %}
+    <div class="jd2-split" data-jd-topics-split data-jd-topics-store="ems.jd.topics.collapsed.{{ request.user.pk|default:'anon' }}">
         {# ── Sol: təqvim planı — mövzular + keçirilib/tarix ───────────────── #}
-        <div class="jd2-topics">
-            <div class="jd2-panel-label">{% trans "TƏQVİM PLANI — MÖVZULAR" context "registrar.journal" %}</div>
-            <div class="jd2-topic-scroll">
+        <div class="jd2-topics" id="jd-topics-panel">
+            <div class="jd2-panel-label jd2-topics-head">
+                <span class="jd2-topics-head__text">{% trans "TƏQVİM PLANI — MÖVZULAR" context "registrar.journal" %}</span>
+                <button type="button" class="jd2-topics-toggle" data-jd-topics-toggle
+                        aria-controls="jd-topics-list" aria-expanded="true"
+                        aria-label="{% trans 'Mövzu panelini gizlət' context 'registrar.journal_topics' %}"
+                        title="{% trans 'Mövzu panelini gizlət' context 'registrar.journal_topics' %}"
+                        data-label-collapse="{% trans 'Mövzu panelini gizlət' context 'registrar.journal_topics' %}"
+                        data-label-expand="{% trans 'Mövzu panelini göstər' context 'registrar.journal_topics' %}">
+                    <i class="fas fa-angles-left" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="jd2-topic-scroll" id="jd-topics-list">
                 {% for item in calendar_plan %}
                 <div class="jd2-topic-row {% if item.is_today %}is-today{% elif not item.covered %}is-pending{% endif %}">
                     {# Sahib 2026-11-18: sətrə sayılan HƏR dərsin tarixi (mühazirə, seminar, lab) — ilki yox, hamısı. #}
