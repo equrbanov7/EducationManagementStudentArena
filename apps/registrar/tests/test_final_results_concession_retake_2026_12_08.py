@@ -16,7 +16,7 @@ from unittest import mock
 from django.core.cache import cache
 from django.test import SimpleTestCase
 
-from apps.registrar import final_results
+from apps.registrar import final_results, final_results_cache
 from apps.registrar import final_results_query as query
 from apps.registrar import finals
 from apps.registrar.exam_score_entry import record_appeal_score_change
@@ -132,13 +132,14 @@ class FinalResultsConcessionRetakeTests(_AnalyticsBase):
         flt = query.Filters.from_params({"status": "appeal"})
         self.assertEqual(len(query.filter_rows(self.data, flt)), 1)
 
-    def test_invalidate_drops_cached_dataset_on_commit(self):
+    def test_invalidate_outdates_cached_dataset_on_commit(self):
+        # 2026-12-09: dəst atılmır (ekran onu göstərir, arxa planda yenidən qurulur) — versiya dəyişir.
         key = final_results.cache_key(self.org.pk, self.period.pk)
-        with mock.patch.object(final_results.cache, "delete") as delete:
+        with mock.patch.object(final_results_cache, "bump") as bump:
             with self.captureOnCommitCallbacks(execute=True):
                 final_results.invalidate(self.org.pk, self.period.pk)
-                delete.assert_not_called()  # tranzaksiya bitənə qədər keş qalır
-        delete.assert_called_once_with(key)
+                bump.assert_not_called()  # tranzaksiya bitənə qədər keş qalır
+        bump.assert_called_once_with(key)
 
 
 class SyntheticRetakeAppealTests(SimpleTestCase):

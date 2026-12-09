@@ -23,6 +23,14 @@ class RegistrarConfig(AppConfig):
         _register_syllabus_carry()
         _register_enrollment_events()
         _register_passive_autofill()
+        _register_final_results_touch()
+
+
+def _register_final_results_touch():
+    """2026-12-09: bal yazısı «Yekun imtahan nəticələri» dəstində yalnız öz açılışını yeniləsin (tam qurulma yox)."""
+    from .final_results_store import register_signals
+
+    register_signals()
 
 
 def _register_passive_autofill():

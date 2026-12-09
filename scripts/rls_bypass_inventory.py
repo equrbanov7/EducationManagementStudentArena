@@ -106,6 +106,11 @@ CATEGORY_RULES = (
     ("apps/surveys/tasks.py", "D", "Celery (rls_worker_atomic; sorğunun öz təşkilatı)"),
     ("apps/registrar/tasks.py", "D", "Celery (rls_worker_atomic; risk xəbərdarlığı, hər yazılışın öz təşkilatı)"),
     ("apps/surveys/services/pending.py", "D", "anonim cavab buferi köçürməsi (artıq icazəli kampaniya id-si)"),
+    (
+        "apps/registrar/final_results_store.py",
+        "D",
+        "commit-dən sonra yalnız id → (təşkilat, dövr, açılış) keş açarı xəritəsi; data qaytarılmır",
+    ),
     ("apps/surveys/services/survey_buffer.py", "D", "anonim cavab buferi köçürməsi (artıq icazəli sorğu id-si)"),
     ("apps/surveys/management/", "C", "idarə əmrləri"),
     ("apps/timetable/tasks.py", "D", "Celery (cədvəl generatoru, run sətrinin təşkilatı)"),

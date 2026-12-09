@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import datetime
 import io
+from copy import copy
 
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
@@ -23,7 +24,7 @@ from django.views.decorators.http import require_GET
 
 from apps.exams.services.final_results_warm import online_kinds, schedule_rebuild
 from apps.registrar.public import final_results, final_results_query
-from core.export_safety import sheet_cell
+from core.export_safety import neutralise_cell, sheet_append
 
 from .statistics import _stats_org
 
@@ -54,33 +55,47 @@ def _period_payload(selected, items) -> dict:
     }
 
 
-def _load(request, organization, *, stale_ok=False):
+def _load(request, organization, *, missing="schedule"):
+    """Seçilmiş dövr və onun dəsti — calanmamış bal yazıları yerində calanmış; tam qurulma HEÇ VAXT burada getmir
+    (köhnəlmiş / olmayan dəst arxa plana verilir, ``final_results_store``). ``missing="build"`` yalnız Excel üçündür
+    (dəst ümumiyyətlə yoxdursa). «Yenilə» (``refresh=1``) tam qurulmanı arxa plana verir."""
     params = request.GET
     period, items = final_results.resolve_period(
         organization, year=str(params.get("year") or "")[:16], period_id=str(params.get("period") or "")[:40]
     )
     if period is None:
         return None, None, items
-    refresh = params.get("refresh") == "1"
     data = final_results.dataset(
-        organization, period, online_kinds=online_kinds(period), refresh=refresh, stale_ok=stale_ok
+        organization,
+        period,
+        online_kinds=online_kinds(period),
+        stale_ok=True,
+        missing=missing,
+        on_rebuild=schedule_rebuild,
     )
-    if stale_ok and final_results.is_stale(data):
+    if data is not None and params.get("refresh") == "1":
         schedule_rebuild(organization, period)
     return period, data, items
 
 
 def _uomg_datasets(request, organization, period, items, data):
-    """ÜMG əhatəsi: ``semester`` (defolt) və ya ``year`` — seçilmiş tədris ilinin bütün semestrləri."""
+    """ÜMG əhatəsi: ``semester`` (defolt) və ya ``year`` — seçilmiş tədris ilinin bütün semestrləri (hələ qurulmamış
+    semestr arxa plana verilir və bu cavabda sayılmır — beat onları isti saxlayır)."""
     if request.GET.get("uomg") != "year":
         return [data]
     sets = [data]
     for other in items:
         if other.academic_year == period.academic_year and other.pk != period.pk:
-            extra = final_results.dataset(organization, other, online_kinds=online_kinds(other), stale_ok=True)
-            if final_results.is_stale(extra):
-                schedule_rebuild(organization, other)
-            sets.append(extra)
+            extra = final_results.dataset(
+                organization,
+                other,
+                online_kinds=online_kinds(other),
+                stale_ok=True,
+                missing="schedule",
+                on_rebuild=schedule_rebuild,
+            )
+            if extra is not None:
+                sets.append(extra)
     return sets
 
 
@@ -155,9 +170,11 @@ def _rows_payload(request, data, rows, flt) -> dict:
 @require_GET
 def exam_center_results_data(request):
     organization = _stats_org(request)
-    period, data, items = _load(request, organization, stale_ok=True)
+    period, data, items = _load(request, organization)
     if period is None:
         return JsonResponse({"empty": True, "message": pgettext(_CTX, "Tədris dövrü tapılmadı.")})
+    if data is None:  # semestr heç qurulmayıb — arxa planda qurulur, brauzer bir azdan yenidən soruşur
+        return JsonResponse({"pending": True, "period": _period_payload(period, items)})
     flt = final_results_query.Filters.from_params(request.GET)
     parts = _parts(request)
     rows_only = request.GET.get("rows_only") == "1"
@@ -166,8 +183,8 @@ def exam_center_results_data(request):
         "built_at": timezone.localtime(
             datetime.datetime.fromtimestamp(data["built_at"], tz=datetime.timezone.utc)
         ).strftime("%H:%M"),
-        # Köhnəlmiş dəst göstərilir, arxa planda yenidən qurulur (``final_results.dataset(stale_ok=True)``).
-        "stale": final_results.is_stale(data),
+        # Köhnəlmiş dəst göstərilir, arxa planda yenilənir (``final_results.dataset(stale_ok=True)``).
+        "stale": final_results.updating(organization, period, data),
         "lazy": bool(flt.group),
     }
     rows = None
@@ -210,31 +227,47 @@ _COLUMNS = (
 
 
 def build_results_xlsx(data, rows, *, title) -> bytes:
+    """Excel — ``write_only`` rejimində (2026-12-09: bütün semestr, 36 000 sətir, 5,2 san → ~2,9 san); xanalar və
+    görünüş əvvəlki kimi (başlıq, rəngli sütun başlıqları, kəsilənlər qırmızı fonda, dondurulmuş panel, süzgəc)."""
     from openpyxl import Workbook
+    from openpyxl.cell import WriteOnlyCell
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
 
-    workbook = Workbook()
-    sheet = workbook.active
-    sheet.title = pgettext(_CTX, "Yekun nəticələr")
-    sheet_cell(sheet, row=1, column=1, value=title).font = Font(bold=True, size=13)
-    header_fill = PatternFill("solid", fgColor="1E3A8A")
-    for col, (label, _key, width) in enumerate(_COLUMNS, start=1):
-        cell = sheet_cell(sheet, row=3, column=col, value=str(label))
-        cell.font = Font(bold=True, color="FFFFFF")
-        cell.fill = header_fill
-        cell.alignment = Alignment(vertical="center", wrap_text=True)
+    workbook = Workbook(write_only=True)
+    sheet = workbook.create_sheet(pgettext(_CTX, "Yekun nəticələr"))
+    for col, (_label, _key, width) in enumerate(_COLUMNS, start=1):
         sheet.column_dimensions[get_column_letter(col)].width = width
-    fail_fill = PatternFill("solid", fgColor="FEE2E2")
-    for index, item in enumerate(final_results_query.serialize(data, rows), start=4):
-        for col, (_label, key, _width) in enumerate(_COLUMNS, start=1):
-            value = item.get(key)
-            sheet_cell(sheet, row=index, column=col, value="" if value is None else value)
-        if item["status"] == "failed":
-            for col in range(1, len(_COLUMNS) + 1):
-                sheet.cell(row=index, column=col).fill = fail_fill
     sheet.freeze_panes = "B4"
     sheet.auto_filter.ref = f"A3:{get_column_letter(len(_COLUMNS))}{max(3, len(rows) + 3)}"
+
+    def cell(value, **style):
+        item = WriteOnlyCell(sheet, value=neutralise_cell(value))
+        for name, setting in style.items():
+            setattr(item, name, setting)
+        return item
+
+    sheet_append(sheet, [cell(title, font=Font(bold=True, size=13))])
+    sheet_append(sheet, [])
+    header_font, header_fill = Font(bold=True, color="FFFFFF"), PatternFill("solid", fgColor="1E3A8A")
+    header_align = Alignment(vertical="center", wrap_text=True)
+    sheet_append(
+        sheet, [cell(str(label), font=header_font, fill=header_fill, alignment=header_align) for label, *_ in _COLUMNS]
+    )
+    # Kəsilən sətrin stili BİR dəfə qurulur, xanalara surəti verilir (hər xanada stil cədvəlində axtarış ~2 san idi).
+    fail_style = cell("", fill=PatternFill("solid", fgColor="FEE2E2"))._style
+    keys = [key for _label, key, _width in _COLUMNS]
+    for item in final_results_query.serialize(data, rows):
+        values = ["" if item.get(key) is None else item.get(key) for key in keys]
+        if item["status"] == "failed":
+            styled = []
+            for value in values:
+                failed = WriteOnlyCell(sheet, value=neutralise_cell(value))
+                failed._style = copy(fail_style)
+                styled.append(failed)
+            sheet_append(sheet, styled)
+        else:  # boş xana yazılmır (oxuyanda yenə boşdur) — ~35 % az xana
+            sheet_append(sheet, [None if value == "" else value for value in values])
     buffer = io.BytesIO()
     workbook.save(buffer)
     return buffer.getvalue()
@@ -245,7 +278,7 @@ def build_results_xlsx(data, rows, *, title) -> bytes:
 @require_GET
 def exam_center_results_export(request):
     organization = _stats_org(request)
-    period, data, _items = _load(request, organization)
+    period, data, _items = _load(request, organization, missing="build")
     if period is None:
         return HttpResponse(pgettext(_CTX, "Tədris dövrü tapılmadı."), status=404, content_type="text/plain")
     flt = final_results_query.Filters.from_params(request.GET)

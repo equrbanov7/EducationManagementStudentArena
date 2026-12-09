@@ -272,12 +272,11 @@ def _log(entry, *, by_user, request, amount):
 
 
 def _invalidate(offering) -> None:
-    from django.core.cache import cache
-
+    """«Yekun nəticələr»: bu açılış commit-dən sonra çirkli — növbəti oxu (hər prosesdə) onu yerində yeniləyir.
+    (2026-12-09: əvvəl yalnız Redis açarı silinirdi — proses yaddaşındakı köhnə dəst göstərilməyə davam edirdi.)"""
     from . import final_results
 
-    key = final_results.cache_key(offering.organization_id, offering.period_id)
-    transaction.on_commit(lambda: cache.delete(key))
+    final_results.invalidate(offering.organization_id, offering.period_id, offering_ids=[offering.pk])
 
 
 def _entry(enrollment, assessment, *, old, new, note, evidence, by_user, request, decider):

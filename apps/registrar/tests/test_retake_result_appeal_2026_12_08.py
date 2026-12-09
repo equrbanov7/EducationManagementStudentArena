@@ -21,7 +21,15 @@ from apps.registrar import (
     final_results,
 )
 from apps.registrar import final_results_query as query
-from apps.registrar import finals, retake_decisions, retake_desk, retake_media, retake_results, retake_services
+from apps.registrar import (
+    final_results_store,
+    finals,
+    retake_decisions,
+    retake_desk,
+    retake_media,
+    retake_results,
+    retake_services,
+)
 from apps.registrar.models import ResitRecord, RetakeApplicationEvent, RetakeEventAction, RetakeStatus
 from core.rls import bypass_rls
 
@@ -154,13 +162,15 @@ class RetakeResultAppealTests(RetakeBase):
         self.assertEqual(result["effective_exam"], Decimal("18"))
         self.assertEqual(split, exam_score_ledger.RetakeSplit(True, Decimal("12"), Decimal("18"), str(app.pk)))
 
-    def test_final_results_row_shows_retake_appeal_and_cache_is_dropped(self):
+    def test_final_results_row_shows_retake_appeal_and_offering_is_marked(self):
         app = self._completed()
         key = final_results.cache_key(self.org.pk, self.past.pk)
-        with mock.patch.object(final_results.cache, "delete") as delete:
+        # 2026-12-09: dəst atılmır — yalnız bu açılış «çirkli» qeyd olunur, növbəti oxu onu yerində yeniləyir.
+        with mock.patch.object(final_results_store, "mark") as mark:
             with self.captureOnCommitCallbacks(execute=True):
                 self._appeal(app, score=18)
-        delete.assert_any_call(key)
+        marked = [offerings for (called_key, offerings), _kw in mark.call_args_list if called_key == key]
+        self.assertTrue(any(str(self.enrollment.offering_id) in offerings for offerings in marked), mark.call_args_list)
         with bypass_rls():
             data = final_results.build_dataset(self.org, self.past)
         rows = {item["id"]: item for item in query.serialize(data, data["rows"])}

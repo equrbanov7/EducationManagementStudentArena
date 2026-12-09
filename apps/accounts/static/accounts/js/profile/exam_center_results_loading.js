@@ -8,7 +8,7 @@
    * Skeletlər (shimmer — qlobal `skeleton.css`): KPI kartları, ÜMG siyahısı, cədvəl sətirləri.
    * `progress(node)` — nazik üst zolaq; açıq sorğu sayına görə görünür.
    * `state(box, opts)` — yüklənir / xəta / oflayn / boş mətni, xətada «Yenidən cəhd et» düyməsi.
-   * `busy(node, on)` — `aria-busy`; `debounce(fn, ms)`.
+   * `busy(node, on)` — `aria-busy`; `debounce(fn, ms)`; `poller(ms, limit)` — «hazırlanır» halında təkrar soruşma.
    Yalnız DOM qurur — sənəd səviyyəli hadisə bağlamır (AJAX-safe; idempotentlik əsas skriptdədir).
    ========================================================================= */
 (function (window, document) {
@@ -235,7 +235,36 @@
         return run;
     }
 
+    /* Gecikmə ilə təkrar soruşma (semestr arxa planda qurulur): `wait(fn)` — `limit` dəfəyə qədər, eyni anda bir. */
+    function poller(delay, limit) {
+        var timer = null;
+        var tries = 0;
+        return {
+            wait: function (fn) {
+                if (timer || tries >= limit) {
+                    return false;
+                }
+                tries += 1;
+                timer = window.setTimeout(function () {
+                    timer = null;
+                    fn();
+                }, delay);
+                return true;
+            },
+            reset: function () {
+                tries = 0;
+            },
+            cancel: function () {
+                if (timer) {
+                    window.clearTimeout(timer);
+                    timer = null;
+                }
+            }
+        };
+    }
+
     window.EMSFinalResultsLoading = {
+        poller: poller,
         busy: busy,
         channel: channel,
         classify: classify,

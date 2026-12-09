@@ -70,31 +70,30 @@ class DatasetLockTests(SimpleTestCase):
 
 
 class WarmCurrentPeriodsTests(SimpleTestCase):
-    def test_refreshes_each_active_org_and_survives_one_failure(self):
+    def test_ensures_each_active_org_and_survives_one_failure(self):
+        # 2026-12-09: beat hər dəfə yenidən qurmur — ``ensure`` köhnəlmiş / olmayan dəsti qurur, təzəni yalnız calayır.
         orgs = [SimpleNamespace(slug="a", pk=1), SimpleNamespace(slug="b", pk=2), SimpleNamespace(slug="c", pk=3)]
-        periods = {1: SimpleNamespace(pk="p1"), 2: None, 3: SimpleNamespace(pk="p3")}
+        periods = {1: [SimpleNamespace(pk="p1")], 2: [], 3: [SimpleNamespace(pk="p3"), SimpleNamespace(pk="p2")]}
         manager = mock.Mock()
         manager.filter.return_value.order_by.return_value = orgs
         model = SimpleNamespace(objects=manager)
 
-        def resolve(org):
-            return periods[org.pk], []
-
-        def build(org, period, *, online_kinds, refresh):
-            self.assertTrue(refresh)
+        def ensure(org, period, *, online_kinds, max_age, schedule):
             self.assertTrue(callable(online_kinds))
+            self.assertEqual(max_age, final_results_warm.RECENT_MAX_AGE)
+            self.assertIsNone(schedule)  # cari semestrlər yerində (heavy işçidə) qurulur
             if org.slug == "a":
                 raise RuntimeError("boom")
-            return {"rows": [1, 2], "seconds": 1.5}
+            return "built" if period.pk == "p3" else "fresh"
 
         with (
             mock.patch.object(final_results_warm.django_apps, "get_model", return_value=model),
-            mock.patch.object(final_results_warm.final_results, "resolve_period", side_effect=resolve),
-            mock.patch.object(final_results_warm.final_results, "dataset", side_effect=build) as dataset,
+            mock.patch.object(final_results_warm, "recent_periods", side_effect=lambda org: periods[org.pk]),
+            mock.patch.object(final_results_warm.final_results, "ensure", side_effect=ensure) as ensure_mock,
         ):
             done = final_results_warm.warm_current_periods()
-        self.assertEqual(dataset.call_count, 2)  # "b" — dövr yoxdur
-        self.assertEqual(done, ["c: 2 sətir, 1.5 san"])
+        self.assertEqual(ensure_mock.call_count, 3)  # "b" — dövr yoxdur
+        self.assertEqual(done, ["c p3: built", "c p2: fresh"])
 
 
 class WarmScheduleTests(SimpleTestCase):
@@ -103,7 +102,8 @@ class WarmScheduleTests(SimpleTestCase):
         from config.settings import base
 
         entries = [e for e in base.CELERY_BEAT_SCHEDULE.values() if e["task"] == "exams.warm_final_results"]
-        self.assertEqual(len(entries), 1)
+        # İş saatlarında cari semestrlər + gecə bütün semestrlər (2026-12-09).
+        self.assertEqual(sorted((e.get("kwargs") or {}).get("scope", "recent") for e in entries), ["all", "recent"])
         self.assertEqual(base.CELERY_TASK_ROUTES["exams.warm_final_results"], {"queue": "heavy"})
 
     def test_task_is_registered(self):

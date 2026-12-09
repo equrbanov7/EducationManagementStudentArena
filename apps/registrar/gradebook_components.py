@@ -15,7 +15,7 @@ from django.db import transaction
 from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 
-from apps.registrar import entry_standard, grade_audit, language_level_grading
+from apps.registrar import entry_standard, final_results_store, grade_audit, language_level_grading
 from apps.registrar import selfwork_points as selfwork_points_rules
 from apps.registrar.models import (
     AssessmentComponent,
@@ -540,6 +540,7 @@ def _flush_component_scores(*, to_delete, to_create, to_update, now):
         for score in to_update:
             score.updated_at = now
         ComponentScore.objects.bulk_update(to_update, ["score", "entered_by", "updated_at"])
+    final_results_store.touch_enrollments({score.enrollment_id for score in [*to_create, *to_update]})
 
 
 def _parse_finite(raw):

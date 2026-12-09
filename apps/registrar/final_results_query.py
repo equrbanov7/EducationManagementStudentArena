@@ -284,6 +284,7 @@ def _score_parts(row) -> dict:
 def serialize(data, rows) -> list:
     """JSON sətirləri (səhifə üçün)."""
     students, offerings, groups = data["students"], data["offerings"], data["groups"]
+    off_sheet = data.get("off_sheet") or ()
     kinds = _kind_labels()
     out = []
     for row in rows:
@@ -296,8 +297,9 @@ def serialize(data, rows) -> list:
             {
                 "id": row[IDX["id"]],
                 "offering": row[IDX["offering"]],  # «Yekun bal vərəqi» linki (sahib 2026-12-07)
-                # Sətrin vərəqi yalnız bu tələbənin (``?student=<User pk>``, 2026-12-09) — daxili heyət ekranı.
-                "student_id": row[IDX["student"]],
+                # Sətrin vərəqi yalnız bu tələbənin (``?student=<User pk>``, 2026-12-09) — daxili heyət ekranı. Vərəqdə
+                # olmayan sətir (dondurulmuş / tamamlanmış yazılış) üçün boşdur — link göstərilmir (404 olmasın).
+                "student_id": "" if row[IDX["id"]] in off_sheet else row[IDX["student"]],
                 "name": student[0],
                 "username": student[1],
                 "fin": student[2],

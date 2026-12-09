@@ -5,9 +5,9 @@
 semestr dəsti (~30 000 sətir, ~3 MB pickle) çəkilib açılır, sonra bütün sətirlər süzülür / sıralanır, xülasə və ÜMG
 yenidən hesablanırdı — səhifə vərəqləyəndə də. Bu modul o təkrarı aradan qaldırır:
 
-* **data versiyası** (``versions`` / ``bump``) — bal yazısı (``final_results.invalidate``) versiyanı dəyişir; köhnə
-  versiya ilə qurulmuş dəst (yazı qurulma ilə yarışsa belə) qəbul olunmur. Versiya açarı itsə yenisi yaranır —
-  köhnə token heç vaxt təkrarlanmır;
+* **data versiyası** (``versions`` / ``bump``) — tam etibarsızlaşdırma (``final_results.invalidate`` açılışsız)
+  versiyanı dəyişir; köhnə versiyalı dəst köhnəlmiş sayılır (göstərilir, arxa planda yenidən qurulur — bax
+  :mod:`final_results_store`). Versiya açarı itsə yenisi yaranır — köhnə token heç vaxt təkrarlanmır;
 * **proses yaddaşı** (``memo_get`` / ``memo_put``) — eyni proses dəsti Redis-dən yenidən çəkib açmır; yalnız kiçik
   «versiya + möhür» açarları oxunur (bir gediş-gəliş). Möhür (``stamp_of``) yenidən qurulmada dəyişir, ona görə başqa
   prosesin «Yenilə»si də dərhal görünür;
@@ -59,16 +59,17 @@ def bump(key: str) -> None:
 
 
 def stamp_of(data) -> str:
-    """Dəstin möhürü: versiya + qurulma anı (hər yenidən qurulmada dəyişir)."""
-    return f"{data.get('token') or ''}:{data.get('built_at')}"
+    """Dəstin möhürü: versiya + qurulma anı + yerində yeniləmə anı (hər qurulmada / yamaqda dəyişir)."""
+    return f"{data.get('token') or ''}:{data.get('built_at')}:{data.get('patched_at') or ''}"
 
 
-def memo_get(key: str, token: str, stamp: str):
-    if not token:
+def memo_get(key: str, stamp: str):
+    """Proses yaddaşındakı nüsxə — yalnız Redis-dəki son yazının möhürü ilə eynidirsə (başqa prosesin yazısı görünsün)."""
+    if not stamp:
         return None
     with _memo_lock:
         data = _memo.get(key)
-        if data is None or data.get("token") != token or stamp_of(data) != stamp:
+        if data is None or stamp_of(data) != stamp:
             return None
         _memo.move_to_end(key)
         return data
@@ -92,6 +93,9 @@ def memo_clear() -> None:
 def store(key: str, data, ttl: int) -> None:
     """Dəsti və möhürünü birlikdə yaz, proses yaddaşına da qoy."""
     cache.set_many({key: data, stamp_key(key): stamp_of(data)}, ttl)
+    cache.touch(
+        version_key(key), VERSION_TTL
+    )  # yaşayan dəstin versiyası vaxtından əvvəl itməsin (yeni token = köhnəlmə)
     memo_put(key, data)
 
 
