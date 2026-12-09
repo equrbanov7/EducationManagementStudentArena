@@ -431,6 +431,10 @@ def create_movement(
             order_date=movement.order_date,
             actor=actor.user,
         )
+        # Rol da qaytarılır: «Məzun / arxiv» → «Tələbə» (2026-12-09) — eyni tranzaksiyada, audit ilə; staff toxunulmur.
+        from apps.accounts.services.reinstate_role import restore_student_role
+
+        restore_student_role(user=record.student, organization=record.organization, actor=actor.user, request=request)
         _sync_group_journals(record, actor.user)
     return movement_row(movement)
 
