@@ -52,6 +52,24 @@ def same_subject_name(left, right) -> bool:
     return bool(key) and key == normalized_subject_key(right)
 
 
+def similar_subject_names(left, right) -> bool:
+    """«Bunu nəzərdə tuturdunuz?» ipucu üçün OXŞAR ad (sahib 2026-12-10, imtahan 68/98): biri o birinin içindədir
+    («Xarici dil-1» ⊂ «İxtisasyönümlü xarici dil-1») və ya mətn ≥ 75% üst-üstə düşür. Sondakı səviyyə rəqəmi
+    fərqlidirsə («… dil-1» ↔ «… dil-3») oxşar DEYİL. Yalnız ipucudur — körpü bunu heç vaxt istifadə etmir."""
+    import re
+    from difflib import SequenceMatcher
+
+    a, b = normalized_subject_key(left), normalized_subject_key(right)
+    if not a or not b or a == b or min(len(a), len(b)) < 5:
+        return a == b and bool(a)
+    level_a, level_b = re.search(r"\d+$", a), re.search(r"\d+$", b)
+    if level_a and level_b and level_a.group() != level_b.group():
+        return False
+    if a in b or b in a:
+        return True
+    return SequenceMatcher(None, a, b).ratio() >= 0.75
+
+
 @dataclass
 class DuplicateGroup:
     organization: object

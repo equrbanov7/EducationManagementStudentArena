@@ -33,6 +33,7 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
+from apps.exams.management.commands.place_midterm_takers_20261116 import _parse_aliases
 from apps.exams.models import Exam, ExamAttempt
 from apps.exams.services import exam_journal_link, journal_sync, midterm_journal_sync
 from apps.exams.services.access_policy import FINAL_EXAM_CATEGORY
@@ -40,6 +41,7 @@ from apps.exams.services.journal_sync import official_final_attempts
 from apps.organizations.models import Organization
 from apps.registrar.public import exam_journal_gaps
 from apps.registrar.public import exam_journal_link as registrar_link
+from apps.registrar.public import exam_journal_scope as registrar_scope
 from core.rls import bypass_rls
 from core.rls_pooling import rls_worker_atomic
 
@@ -65,6 +67,11 @@ class Command(BaseCommand):
         parser.add_argument("--actor", required=True, help="aktiv superadmin istifadəçi adı (audit müəllifi)")
         parser.add_argument("--apply", action="store_true", help="həqiqətən yaz (defolt: dry-run)")
         parser.add_argument("--detail", action="store_true", help="jurnalsız hallar: fənn kodu + qrup adı (şəxssiz)")
+        parser.add_argument(
+            "--alias",
+            default="",
+            help="sahibin «eyni fənn» cütləri QKU-A=QKU-B[,…] (2026-12-10): bal YALNIZ mövcud jurnal xanasına yazılır",
+        )
 
     def handle(self, *args, **options):
         apply = bool(options["apply"])
@@ -77,6 +84,7 @@ class Command(BaseCommand):
         self.details: Counter = Counter()
         self.detail = bool(options.get("detail"))
         self.relinked = 0
+        self.alias_counts = None
         try:
             with rls_worker_atomic(), bypass_rls():
                 organization = Organization.objects.filter(slug=str(options["org"]).strip()).first()
@@ -88,8 +96,14 @@ class Command(BaseCommand):
                 period = registrar_link.current_period(organization)
                 if period is None:
                     raise CommandError("current_period_missing")
+                aliases = _parse_aliases(options.get("alias") or "")
                 try:
                     with transaction.atomic():
+                        if aliases:
+                            try:
+                                self.alias_counts = registrar_scope.add_alias_pairs(organization, aliases)
+                            except LookupError as exc:
+                                raise CommandError(str(exc)) from exc
                         self._run(organization, period)
                         if not apply:
                             raise _DryRun
@@ -239,6 +253,8 @@ class Command(BaseCommand):
 
     def _report(self, apply) -> None:
         self.stdout.write(f"{PREFIX} mode {'apply' if apply else 'dry_run'}=1")
+        if self.alias_counts is not None:
+            self.stdout.write(f"{PREFIX} aliases pairs={self.alias_counts[0]} added={self.alias_counts[1]}")
         for kind in ("midterm", "final"):
             _line(self.stdout, f"{kind}_status", self.counts[kind])
             _line(self.stdout, f"{kind}_no_enrollment_reason", self.gaps[kind])
