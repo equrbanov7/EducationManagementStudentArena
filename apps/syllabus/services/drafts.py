@@ -446,9 +446,6 @@ def save_section(*, version, section_id: str, data: dict, actor, expected_revisi
         if option and option not in SELFWORK_OPTIONS:
             raise TransitionDenied("self.option_not_allowed", params={"option": option})
     row = SyllabusSection.objects.select_for_update().get(version=version, section_id=section_id)
-    if expected_revision is not None and int(expected_revision) != row.revision:
-        raise SectionConflict(row.revision)
-
     old_data = row.data
     # Merge, PUT deyil: göndərilməyən açar saxlanılır (bax docstring).
     merged = {**(old_data or {}), **(data or {})}
@@ -460,6 +457,13 @@ def save_section(*, version, section_id: str, data: dict, actor, expected_revisi
         split = default_assess_data(version.organization, selfwork=rule.selfwork)
         merged["midterm"] = split["midterm"]
         merged["project"] = split["project"]
+    if expected_revision is not None and int(expected_revision) != row.revision:
+        # Audit 2026-12-09: cavabı itən autosave-in təkrarı (revision +1, məzmun artıq eyni) — yalançı 409 deyil, uğur.
+        if int(expected_revision) != row.revision - 1 or merged != old_data:
+            raise SectionConflict(row.revision)
+        report = recompute_completion(version)
+        caller.completion_percent = version.completion_percent
+        return row, report
     row.data = merged
     row.revision += 1
     row.updated_by = actor.user

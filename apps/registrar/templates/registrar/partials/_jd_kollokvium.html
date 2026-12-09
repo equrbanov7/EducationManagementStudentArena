@@ -83,6 +83,9 @@ müəllimə açıqdır (0–10; yazılmış bal jurnal balının redaktə müdd�
                             {% if cell.score is not None %}{{ cell.score|floatformat:'-2' }}{% else %}—{% endif %}{% if cell.corrected %}<span class="corr-fixed-badge">✎</span>{% endif %}
                         </button>{% if cell.auto %}{% include "registrar/partials/_jd_midterm_auto_badge.html" with source=cell.auto %}{% endif %}
                         {% elif can_edit and cell.editable %}
+                        {# 2026-12-09: «gördüyüm dəyər» — köhnə vərəq daha yeni balı silmir (apps/registrar/kollokvium_version.py). #}
+                        <input type="hidden" name="korig__{{ cell.component.id }}__{{ row.enrollment.id }}"
+                               value="{% if cell.score is not None %}{{ cell.score|floatformat:'-2u' }}{% endif %}" data-jd-orig>
                         <div class="bootstrap-single-select jd2-semselect jd2-kselect">
                             <select class="bootstrap-single-select__native jd2-semnative" data-bootstrap-select data-live-search="false" data-jd-kscore
                                     name="kscore__{{ cell.component.id }}__{{ row.enrollment.id }}">

@@ -140,16 +140,18 @@
     // ── «Gördüyüm dəyər» (2026-12-02, apps/registrar/journal_mark_version.py) ─────────────────
     // Hər xananın gizli `orig__` sahəsi serverin son bildiyi dəyəri (`status|bal`) saxlayır; göndəriş onu aparır.
     // Yazı təsdiqlənəndə yenilənir — növbəti dəyişiklik təzə dəyərlə müqayisə olunsun.
+    // Midterm/kollokvium (2026-12-09): `korig__<komponent>__<qeydiyyat>` = bal (apps/registrar/kollokvium_version.py).
     function cellKey(select) {
         var cell = select.closest("td") || select.parentElement;
         var orig = cell && cell.querySelector("input[data-jd-orig]");
-        return orig ? orig.name.slice("orig__".length) : "";
+        return orig ? orig.name.slice(orig.name.indexOf("__") + 2) : "";
     }
 
-    // Xananın HAZIRKI dəyəri (`status|bal`) — göndəriş anında götürülür.
+    // Xananın HAZIRKI dəyəri (`status|bal`; Midterm xanasında sadəcə bal) — göndəriş anında götürülür.
     function cellValue(select) {
         var cell = select.closest("td") || select.parentElement;
         if (!cell) return "";
+        if (select.matches("select[data-jd-kscore]")) return select.value;
         var att = cell.querySelector("input[data-jd-sem-att]");
         var score = cell.querySelector("input[data-jd-sem-score]");
         var status = att ? att.value : "";
@@ -175,7 +177,7 @@
         if (!field && create) {
             field = document.createElement("input");
             field.type = "hidden";
-            field.name = "origsent__" + orig.name.slice("orig__".length);
+            field.name = orig.name.replace("orig__", "origsent__"); // orig__ → origsent__, korig__ → korigsent__
             field.setAttribute("data-jd-origsent", "");
             cell.appendChild(field);
         }

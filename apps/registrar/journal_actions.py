@@ -347,13 +347,12 @@ def lesson_action(request, offering_id, lesson_id):
 @login_required
 @require_POST
 def kollokvium_save(request, offering_id):
-    """Kollokvium / midterm balları — YALNIZ İmtahan Mərkəzi pəncərəsi AÇIQ olan sütunlar üçün.
+    """Kollokvium / midterm balları — YALNIZ İmtahan Mərkəzi pəncərəsi AÇIQ olan sütunlar üçün (aralığı Mərkəz qoyur).
 
-    Tarix xanaları yoxdur (aralığı İmtahan Mərkəzi təyin edir). Açıq pəncərədə
-    2 saat kilidi bypass olunur — müəllim aralıq boyu balı dəyişə bilər. Midterm
-    rejimində (2026/2027-dən) tək sütun var (0–20); tavanı komponentin ``max_score``-u qoruyur.
-    """
+    Açıq pəncərədə 2 saat kilidi bypass olunur; Midterm rejimində tək sütun (tavan — ``max_score``). 2026-12-09: köhnə
+    vərəq / qaralama daha yeni balı silmir və üzərinə yazmır — «gördüyüm dəyər» ``korig__`` (``kollokvium_version``)."""
     from apps.registrar import interim_assessment
+    from apps.registrar import kollokvium_version as kv
     from apps.registrar import kollokvium_windows as kw
     from apps.registrar import language_business_grading
 
@@ -385,11 +384,12 @@ def kollokvium_save(request, offering_id):
         parts = key.split("__", 2)
         if len(parts) != 3 or parts[1] not in idx_by_id:
             continue
+        entry = {"component_id": parts[1], "enrollment_id": parts[2], "score": raw, **kv.seen(request.POST, *parts[1:])}
         # Midterm dövründə yalnız əsas sütun (k_index=0) yazılır; balı olan köhnə qalıq oxu-rejimlidir.
         if idx_by_id[parts[1]] >= spec.count or not _window_open(idx_by_id[parts[1]]):
-            teacher.append({"component_id": parts[1], "enrollment_id": parts[2], "score": raw})
+            teacher.append(entry)
             continue  # pəncərə bağlı / aktiv deyil — yalnız işgüzar kommunikasiya profilində müəllim yazısı (aşağıda)
-        entries.append({"component_id": parts[1], "enrollment_id": parts[2], "score": raw})
+        entries.append(entry)
     entries, blocked = language_business_grading.merge_midterm_entries(offering, components, entries, teacher)
 
     from apps.registrar import journal_autosave  # sahib 2026-10-14: eyni yazı yolu, JSON cavab
@@ -404,15 +404,15 @@ def kollokvium_save(request, offering_id):
         messages.error(request, closed)
         return _back(offering, "kollokvium")
 
-    result = gradebook.save_component_scores(
-        offering=offering, entries=entries, by_user=request.user, bypass_edit_window=True, report=True
-    )
-    written = result["written"]
+    result = kv.save(offering, entries, by_user=request.user)  # «gördüyüm dəyər» yoxlaması + yazı, bir kilid altında
+    written, rejected, conflicts = result["written"], result["rejected"], result["conflict_cells"]
     if autosave:
-        return journal_autosave.saved(sent=len(entries), written=written, rejected=result["rejected"], blocked=blocked)
+        return journal_autosave.saved(blocked=blocked, **result)
+    if conflicts:
+        messages.warning(request, kv.conflict_message(len(conflicts)))
     from .journal_finals import warn_rejected_scores
 
-    warn_rejected_scores(request, result["rejected"])  # J-03: rəqəm olmayan xana 0-a çevrilmir
+    warn_rejected_scores(request, rejected)  # J-03: rəqəm olmayan xana 0-a çevrilmir
     if blocked:
         messages.warning(request, _("Pəncərəsi bağlı olan sütunların balı yazılmadı."))
     messages.success(request, _("%(title)s balları yadda saxlanıldı (%(n)s xana).") % {"title": title, "n": written})

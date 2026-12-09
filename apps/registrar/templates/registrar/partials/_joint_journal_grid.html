@@ -31,6 +31,8 @@
                         {% for cell in row.cells %}<td class="joint-cell{% if cell.mark.status == 'absent' %} is-absent{% endif %}"{% if not cell %} aria-label="Bu qrup üçün həmin tarixdə ayrıca dərs qeydi yoxdur"{% endif %}>
                             {% if cell %}{% if cell.writable %}
                             <div class="joint-cell-editor" data-joint-cell>
+                                {# Audit 2026-12-09: «gördüyüm dəyər» (apps/registrar/journal_mark_version.py) — köhnə vərəq yeni dəyəri silmir. #}
+                                <input type="hidden" name="orig__{{ cell.lesson.pk }}__{{ row.enrollment.pk }}" value="{% if cell.mark %}{{ cell.mark.status }}|{% if cell.mark.score is not None %}{{ cell.mark.score|floatformat:'-2u' }}{% endif %}{% endif %}">
                                 <div class="bootstrap-single-select bootstrap-single-select--ems">
                                     <select class="bootstrap-single-select__native" data-bootstrap-select data-joint-attendance name="att__{{ cell.lesson.pk }}__{{ row.enrollment.pk }}" aria-label="Davamiyyət: {{ row.student|journal_name }} — {{ cell.lesson.date|date:'d.m.Y' }}">
                                         <option value="" {% if not cell.mark %}selected{% endif %}>—</option>
