@@ -300,7 +300,7 @@
 
     // ── Qaralama (localStorage) + dirty izləmə ────────────────────────────
     // [data-jd-draft] formlarındakı hər dəyişiklik brauzerdə saxlanılır —
-    // səhifə yenilənsə də itmir; submit-də təmizlənir. Server qaydaları
+    // səhifə yenilənsə də itmir; yazılandan sonrakı açılışda (fərq qalmayanda) silinir. Server qaydaları
     // (2 saat pəncərəsi, bu-gün) bərpadan sonra da öz yerindədir.
     var page = document.querySelector(".jd-page");
     var draftKey = "jdDraft:" + (page ? page.getAttribute("data-offering-id") || "" : "");
@@ -379,6 +379,9 @@
         if (changed) {
             dirty = true;
             repaintFromState();
+        } else {
+            // Qaralamada ekrandakından fərqli heç nə yoxdur (yazılıb və ya serverdə daha yenisi var) — silinir.
+            clearDraft();
         }
     }
 
@@ -446,8 +449,14 @@
         }
     });
 
+    // «Yadda saxla» (tam POST): qaralama SİLİNMİR, son vəziyyətdə yazılır (QA 2026-12-09 — Wi-Fi var, internet yox:
+    // POST yolda qırılır, brauzer xəta səhifəsi açır, əvvəl silinən qaralama ilə yazılanlar itirdi). Uğurlu yazıdan sonra
+    // açılan səhifədə qaralama ekrandakı ilə eynidir / köhnəlib (`orig__`) — `restoreDraft` onu özü silir.
     document.addEventListener("submit", function (event) {
-        if (event.target.matches && event.target.matches("form[data-jd-draft]")) clearDraft();
+        if (event.target.matches && event.target.matches("form[data-jd-draft]")) {
+            saveDraft();
+            dirty = false; // göndərilir — «saxlanmamış dəyişiklik» xəbərdarlığı susur
+        }
     });
 
     restoreDraft();

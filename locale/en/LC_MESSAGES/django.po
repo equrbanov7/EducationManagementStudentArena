@@ -111186,6 +111186,14 @@ msgid "dəyişmək üçün qalıb"
 msgstr "left to edit"
 
 msgctxt "registrar.exam_score_entry"
+msgid "Dəyişmək pəncərəsi bağlandı — bu dəyişikliklər sistemə yazılmadı:"
+msgstr "The edit window has closed — these changes were not saved:"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bal indi yalnız «Apellyasiya» və ya RİM təqdimatı rejimində (sənədlə) dəyişdirilə bilər — rejimi seçib balı yenidən daxil edin."
+msgstr "The score can now be changed only in «Appeal» or RİM submission mode (with a document) — choose the mode and enter the score again."
+
+msgctxt "registrar.exam_score_entry"
 msgid "təqvimə görə"
 msgstr "per calendar"
 

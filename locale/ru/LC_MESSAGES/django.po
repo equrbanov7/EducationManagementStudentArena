@@ -111368,6 +111368,14 @@ msgid "dəyişmək üçün qalıb"
 msgstr "осталось для изменения"
 
 msgctxt "registrar.exam_score_entry"
+msgid "Dəyişmək pəncərəsi bağlandı — bu dəyişikliklər sistemə yazılmadı:"
+msgstr "Окно изменений закрылось — эти изменения не сохранены:"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bal indi yalnız «Apellyasiya» və ya RİM təqdimatı rejimində (sənədlə) dəyişdirilə bilər — rejimi seçib balı yenidən daxil edin."
+msgstr "Теперь балл можно изменить только в режиме «Апелляция» или «Представление РİМ» (с документом) — выберите режим и введите балл снова."
+
+msgctxt "registrar.exam_score_entry"
 msgid "təqvimə görə"
 msgstr "по календарю"
 

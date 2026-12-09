@@ -203,3 +203,65 @@ test("copies of another user or another version are left alone", async () => {
     assert.equal(calls.length, 0);
     assert.ok(window.localStorage.getItem(other));
 });
+
+/* QA 2026-12-09 (Playwright lie-fi): göndərişin cavabı itdi, amma server onu YAZDI (revizya +1). Növbəti göndəriş 409
+   alırdı → «toqquşma»; yenidən açılanda son düzəliş «köhnə revizya» sayılıb silinirdi. */
+test("lost answer, then the next save gets 409: it is recognised as our own write — no «conflict», the section reloads", async () => {
+    const { window, calls, reloads } = makeWindow();
+    await settle();
+    type(window, "Bir");
+    saveNow(window);
+    await settle();
+    calls[0].reject(new TypeError("Failed to fetch")); // server yazdı, cavab itdi
+    await settle();
+    assert.deepEqual(stored(window).sent, { data: { title: "Bir" }, revision: 3 });
+    type(window, "Bir iki");
+    window.dispatchEvent(new window.Event("online"));
+    await settle();
+    const last = calls[calls.length - 1];
+    const error = new Error("HTTP 409");
+    error.status = 409;
+    last.reject(error);
+    await settle();
+    assert.notEqual(state(window), "conflict");
+    assert.equal(reloads.length, 1, "the section is reloaded to compare with the server");
+    assert.deepEqual(stored(window).data, { title: "Bir iki" }, "the latest edit is still kept");
+});
+
+test("reopened after a lost answer: server = our lost write at revision+1 → the latest edit is sent on top of it", async () => {
+    const { window, calls } = makeWindow({
+        revision: 4,
+        title: "Bir",
+        local: {
+            [KEY_INFO]: {
+                data: { title: "Bir iki" },
+                revision: 3,
+                at: Date.now(),
+                sent: { data: { title: "Bir" }, revision: 3 },
+            },
+        },
+    });
+    await settle();
+    assert.equal(calls.length, 1, "not dropped as «older revision»");
+    assert.deepEqual(plain(calls[0].options.data), { section: "info", data: { title: "Bir iki" }, revision: 4 });
+    assert.equal($(window, "[data-syl-toast-text]").textContent, "");
+});
+
+test("someone else's change at revision+1 (not our lost write) is still protected", async () => {
+    const { window, calls } = makeWindow({
+        revision: 4,
+        title: "Başqa cihaz",
+        local: {
+            [KEY_INFO]: {
+                data: { title: "Bir iki" },
+                revision: 3,
+                at: Date.now(),
+                sent: { data: { title: "Bir" }, revision: 3 },
+            },
+        },
+    });
+    await settle();
+    assert.equal(calls.length, 0);
+    assert.equal($(window, "[data-field='title']").value, "Başqa cihaz");
+    assert.equal($(window, "[data-syl-toast-text]").textContent, "dropped");
+});
