@@ -10,6 +10,7 @@
  * (`options.keepalive: true` — səhifə tərk edilərkən də göndərilir) dəstəyi.
  * İnternet yoxdursa (`navigator.onLine === false`) və ya şəbəkə xətası (`TypeError`) — xətada `offline = true`
  * (sahib 2026-12-09); çağıran `EMSCore.offlineMessage()` ilə sadə mətn göstərə bilər. AbortError toxunulmur.
+ * Girişə yönləndirilən sorğu (sessiya bitib) — 401 `{session_expired: true}` xətası + sessiya pəncərəsi (QA 2026-12-09).
  *
  * İstifadə:
  *   EMSCore.fetchJSON(url)                              // GET
@@ -64,6 +65,21 @@
             }
         }
         return error;
+    }
+
+    /* Sorğu girişə yönləndirildi (sessiya bitib, view `login_required` ilə 302 verir; fetch onu izləyib giriş
+       səhifəsinin HTML-ini 200 ilə qaytarır). QA 2026-12-09: jurnal bunu «Yadda saxlanılmadı» kimi göstərirdi, sessiya
+       pəncərəsi açılmırdı — indi 401 `session_expired` kimi qaytarılır. */
+    function loginRedirect(response, payload) {
+        if (!response.redirected || !response.url || (payload && typeof payload === "object")) return false;
+        var root = document.querySelector("[data-ems-session]");
+        var login = (root && root.getAttribute("data-login-url")) || "/accounts/login/";
+        try {
+            var path = new window.URL(response.url, window.location.href).pathname;
+            return path.indexOf(new window.URL(login, window.location.href).pathname) === 0;
+        } catch (err) {
+            return false;
+        }
     }
 
     EMSCore.isOffline = function isOffline(error) {
@@ -133,6 +149,14 @@
                         } catch (parseError) {
                             payload = text;
                         }
+                    }
+                    if (loginRedirect(response, payload)) {
+                        var gone = new Error("HTTP 401 — " + url);
+                        gone.status = 401;
+                        gone.payload = { session_expired: true, code: "session_expired" };
+                        gone.response = response;
+                        if (window.EMSSession && typeof window.EMSSession.expired === "function") window.EMSSession.expired();
+                        throw gone;
                     }
                     if (!response.ok) {
                         var error = new Error("HTTP " + response.status + " — " + url);

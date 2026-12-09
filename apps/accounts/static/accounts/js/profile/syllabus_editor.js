@@ -162,17 +162,14 @@
             })
             .catch(function (error) {
                 inFlight = false;
-                var status = error && error.status;
-                if (status === 409) {
-                    /* Optimistik kilid pozuldu: dəyişiklik SAXLANILMADI, ona görə
-                       `dirty` təmizlənmir — istifadəçi serverdəkini yükləməlidir. */
-                    setSaveState(el, "conflict");
-                } else if (status === 403 || status === 404) {
-                    setSaveState(el, "stale");
-                } else if (!status || status >= 502 || (window.navigator && window.navigator.onLine === false)) {
-                    setSaveState(el, "offline"); // şəbəkə xətası / şlüz — «uğursuz» yox (2026-12-09)
+                /* Vəziyyət oflayn modulda təyin olunur (409 → «conflict», cavabı itən ÖZ yazımız → «reload», şəbəkə /
+                   şlüz → «offline», 403/404 → «stale»). `dirty` təmizlənmir — dəyişiklik saxlanılmayıb. */
+                var next = store ? store.failed(el, sectionId, data, payload.revision, error) : "failed";
+                if (next === "reload") {
+                    setSaveState(el, "saving");
+                    reloadSection(el, activeStep(el));
                 } else {
-                    setSaveState(el, "failed");
+                    setSaveState(el, next);
                 }
             });
     }

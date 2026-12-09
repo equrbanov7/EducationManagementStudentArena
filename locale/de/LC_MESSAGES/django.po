@@ -112460,6 +112460,14 @@ msgid "dəyişmək üçün qalıb"
 msgstr "verbleibend zum Ändern"
 
 msgctxt "registrar.exam_score_entry"
+msgid "Dəyişmək pəncərəsi bağlandı — bu dəyişikliklər sistemə yazılmadı:"
+msgstr "Das Änderungsfenster ist abgelaufen — diese Änderungen wurden nicht gespeichert:"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bal indi yalnız «Apellyasiya» və ya RİM təqdimatı rejimində (sənədlə) dəyişdirilə bilər — rejimi seçib balı yenidən daxil edin."
+msgstr "Die Punktzahl kann jetzt nur noch im Modus «Einspruch» oder per RİM-Antrag (mit Dokument) geändert werden — Modus wählen und Punktzahl erneut eingeben."
+
+msgctxt "registrar.exam_score_entry"
 msgid "təqvimə görə"
 msgstr "laut Kalender"
 

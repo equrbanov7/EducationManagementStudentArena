@@ -110500,6 +110500,14 @@ msgid "dəyişmək üçün qalıb"
 msgstr "değiştirmek için kalan"
 
 msgctxt "registrar.exam_score_entry"
+msgid "Dəyişmək pəncərəsi bağlandı — bu dəyişikliklər sistemə yazılmadı:"
+msgstr "Değişiklik süresi doldu — bu değişiklikler sisteme kaydedilmedi:"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bal indi yalnız «Apellyasiya» və ya RİM təqdimatı rejimində (sənədlə) dəyişdirilə bilər — rejimi seçib balı yenidən daxil edin."
+msgstr "Puan artık yalnızca «İtiraz» veya RİM talebi modunda (belgeyle) değiştirilebilir — modu seçip puanı yeniden girin."
+
+msgctxt "registrar.exam_score_entry"
 msgid "təqvimə görə"
 msgstr "takvime göre"
 

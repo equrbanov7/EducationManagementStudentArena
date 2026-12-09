@@ -12,7 +12,12 @@
      dəyişiklik yoxdur) nüsxə serverə göndərilir, sonra bölmə yenidən yüklənir ki, ekranda görünsün.
      Revizya fərqlidirsə — serverdəki DAHA YENİDİR, nüsxə üstünə yazılmır, silinir (istifadəçiyə
      bildiriş). Server cavabında eyni məzmun artıq varsa (cavab itmişdi) — səssiz silinir.
+   * Cavabı itən göndəriş (`sent`, QA 2026-12-09): server onu yazıb revizyanı artırıbsa, sonrakı göndəriş 409 alır —
+     «başqa sessiya» bizik. Bölmə yenidən yüklənir; serverdəki məzmun = itən göndəriş və revizya +1-dirsə nüsxə
+     təzə revizyaya köçürülür və son düzəliş yazılır (əvvəl «toqquşma» çıxırdı, yenilənəndə düzəliş silinirdi).
      Optimistik kilid serverdə də var (409) — bu yoxlama yalnız əvvəlcədən süzgəcdir.
+   * Uğursuz göndərişin vəziyyəti (`failed`): 409 → «conflict» / itən öz yazımız → «reload», 403/404 → «stale»,
+     şəbəkə / 502+ → «offline», qalanı «failed».
    * `online` → növbə dərhal göndərilir; oflayn vəziyyətdə hər 30 san.-dən bir təkrar cəhd.
    * Göndərilməmiş dəyişiklik varkən səhifə bağlananda brauzer xəbərdarlığı (`beforeunload`).
 
@@ -100,7 +105,53 @@
             return;
         }
         delete restored[sectionId]; // ekranda yeni düzəliş — o, bərpa olunandan təzədir
-        write(prefix(el) + sectionId, { data: data, revision: revision, at: Date.now() });
+        var key = prefix(el) + sectionId;
+        var prev = read(key);
+        var entry = { data: data, revision: revision, at: Date.now() };
+        if (prev && prev.sent) {
+            entry.sent = prev.sent; // cavabı itən göndəriş hələ həll olunmayıb
+        }
+        write(key, entry);
+    }
+
+    /* Cavabı gəlməyən göndəriş (QA 2026-12-09): server onu yazmış ola bilər. `{data, revision}` saxlanılır ki,
+       növbəti 409 və ya bərpa zamanı serverdəki «yeni» məzmunun ÖZ yazımız olduğu tanınsın. */
+    function lost(el, sectionId, data, revision) {
+        if (!el || !sectionId || !data) {
+            return;
+        }
+        var key = prefix(el) + sectionId;
+        var entry = read(key) || { data: data, revision: revision, at: Date.now() };
+        entry.sent = { data: data, revision: revision };
+        write(key, entry);
+    }
+
+    function ownLost(el, sectionId) {
+        var entry = el && sectionId ? read(prefix(el) + sectionId) : null;
+        return !!(entry && entry.sent);
+    }
+
+    /* Serverdəki məzmun = itən göndərişimiz və revizya düz bir addım irəlidədir → yazı bizimdir. */
+    function ownWrite(entry, current, revision) {
+        return !!(entry && entry.sent && revision === entry.sent.revision + 1 && same(current, entry.sent.data));
+    }
+
+    /* Göndəriş uğursuz oldu — redaktorun göstərəcəyi vəziyyət: "reload" | "conflict" | "stale" | "offline" | "failed". */
+    function failed(el, sectionId, data, revision, error) {
+        var status = error && error.status;
+        if (status === 409) {
+            return ownLost(el, sectionId) ? "reload" : "conflict"; // optimistik kilid: başqa sessiya, ya da itən öz yazımız
+        }
+        if (status === 403 || status === 404) {
+            return "stale";
+        }
+        if (!status || status >= 502 || offline()) {
+            if (!status) {
+                lost(el, sectionId, data, revision); // şəbəkə xətası — cavab yolda itmiş ola bilər
+            }
+            return "offline"; // «uğursuz» yox (2026-12-09)
+        }
+        return "failed";
     }
 
     function peek(sectionId) {
@@ -114,6 +165,7 @@
         delete restored[sectionId];
         if (entry && entry.data && !same(entry.data, sent)) {
             entry.revision = revision; // yeni düzəliş öz yazımızın üstündədir
+            delete entry.sent; // server cavab verdi — itən göndəriş yoxdur
             write(key, entry);
             return "again";
         }
@@ -159,9 +211,15 @@
                 write(key, null);
                 return;
             }
-            if (same(fields.collect(el, id), entry.data)) {
+            var current = fields.collect(el, id);
+            if (same(current, entry.data)) {
                 write(key, null); // artıq serverdədir (cavab yolda itmişdi)
                 return;
+            }
+            if (!readonly && ownWrite(entry, current, revisionOf(box))) {
+                entry.revision = revisionOf(box); // «yeni» revizya bizim itən yazımızdır — düzəliş onun üstünə
+                delete entry.sent;
+                write(key, entry);
             }
             if (readonly || revisionOf(box) !== entry.revision) {
                 write(key, null); // serverdəki daha yenidir / versiya kilidlənib — üstünə yazılmır
@@ -184,7 +242,7 @@
         }
     }
 
-    window.EMSSyllabusDraft = { remember: remember, peek: peek, settle: settle };
+    window.EMSSyllabusDraft = { remember: remember, peek: peek, settle: settle, failed: failed };
 
     window.EMSReady.once("syl-draft-net", function () {
         window.addEventListener("online", function () {
