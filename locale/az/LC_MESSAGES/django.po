@@ -130401,3 +130401,11 @@ msgstr "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG v
 msgctxt "registrar.exam_score_entry"
 msgid "Bu tələbənin balı səhifə açılandan sonra başqası tərəfindən dəyişdirilib — səhifəni yeniləyin."
 msgstr "Bu tələbənin balı səhifə açılandan sonra başqası tərəfindən dəyişdirilib — səhifəni yeniləyin."
+
+msgctxt "upload.security.error"
+msgid "Makros (VBA) olan ofis faylı qəbul edilmir — sənədi makrossuz (.docx və ya PDF) saxlayıb yükləyin."
+msgstr "Makros (VBA) olan ofis faylı qəbul edilmir — sənədi makrossuz (.docx və ya PDF) saxlayıb yükləyin."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."
+msgstr "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."

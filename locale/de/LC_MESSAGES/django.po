@@ -132901,3 +132901,11 @@ msgstr "Kopie der Anordnung / Verfügung, des Antrags oder der Entscheidung — 
 msgctxt "registrar.exam_score_entry"
 msgid "Bu tələbənin balı səhifə açılandan sonra başqası tərəfindən dəyişdirilib — səhifəni yeniləyin."
 msgstr "Die Punktzahl dieses Studierenden wurde nach dem Öffnen der Seite von jemand anderem geändert — Seite neu laden."
+
+msgctxt "upload.security.error"
+msgid "Makros (VBA) olan ofis faylı qəbul edilmir — sənədi makrossuz (.docx və ya PDF) saxlayıb yükləyin."
+msgstr "Office-Dateien mit Makros (VBA) werden nicht angenommen — Dokument ohne Makros (.docx oder PDF) speichern und hochladen."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."
+msgstr "Diese Chance wurde soeben gewährt — die wiederholte Übermittlung hat keinen neuen Versuch erzeugt."

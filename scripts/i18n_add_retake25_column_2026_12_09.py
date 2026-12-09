@@ -20,6 +20,24 @@ _X = "accounts.exam_chance"
 #: (kontekst, msgid) → (en, ru, tr, de)
 STRINGS = {
     (
+        "upload.security.error",
+        "Makros (VBA) olan ofis faylı qəbul edilmir — sənədi makrossuz (.docx və ya PDF) saxlayıb yükləyin.",
+    ): (
+        "Office files with macros (VBA) are not accepted — save the document without macros (.docx or PDF) and upload it.",
+        "Офисные файлы с макросами (VBA) не принимаются — сохраните документ без макросов (.docx или PDF) и загрузите.",
+        "Makro (VBA) içeren ofis dosyaları kabul edilmez — belgeyi makrosuz (.docx veya PDF) kaydedip yükleyin.",
+        "Office-Dateien mit Makros (VBA) werden nicht angenommen — Dokument ohne Makros (.docx oder PDF) speichern und hochladen.",
+    ),
+    (
+        "accounts.exam_score_chance",
+        "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı.",
+    ): (
+        "This chance was just granted — the repeated submission did not create a new attempt.",
+        "Этот шанс только что предоставлен — повторная отправка не создала новую попытку.",
+        "Bu hak az önce verildi — tekrar gönderim yeni bir deneme oluşturmadı.",
+        "Diese Chance wurde soeben gewährt — die wiederholte Übermittlung hat keinen neuen Versuch erzeugt.",
+    ),
+    (
         "registrar.exam_score_entry",
         "Bu tələbənin balı səhifə açılandan sonra başqası tərəfindən dəyişdirilib — səhifəni yeniləyin.",
     ): (

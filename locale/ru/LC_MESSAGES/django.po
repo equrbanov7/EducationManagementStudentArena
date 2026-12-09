@@ -131420,3 +131420,11 @@ msgstr "Копия приказа / распоряжения, заявления
 msgctxt "registrar.exam_score_entry"
 msgid "Bu tələbənin balı səhifə açılandan sonra başqası tərəfindən dəyişdirilib — səhifəni yeniləyin."
 msgstr "Балл этого студента изменён другим пользователем после открытия страницы — обновите страницу."
+
+msgctxt "upload.security.error"
+msgid "Makros (VBA) olan ofis faylı qəbul edilmir — sənədi makrossuz (.docx və ya PDF) saxlayıb yükləyin."
+msgstr "Офисные файлы с макросами (VBA) не принимаются — сохраните документ без макросов (.docx или PDF) и загрузите."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."
+msgstr "Этот шанс только что предоставлен — повторная отправка не создала новую попытку."

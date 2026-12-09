@@ -222,6 +222,21 @@ class RetakeScreenTests(MidtermPeriodFixture, TestCase):
         html = self.page(self.staff, "final")
         self.assertIn('data-initial="41"', html.split(f'name="retake__{self.enrollment.pk}"')[1][:600])
 
+    def test_replayed_grant_post_creates_one_grant_and_one_attempt(self):
+        """Pentest 2026-12-09: eyni POST üç dəfə (ikiqat klik / şəbəkə təkrarı / replay) → bir qeyd, +1 cəhd."""
+        for _ in range(3):
+            response, data = self.grant("midterm", "technical", note="Zalda elektrik kəsildi", document=pdf())
+            self.assertEqual(response.status_code, 200, data)
+        self.assertIn("az öncə", data["message"])
+        self.assertEqual(ExamChanceGrant.objects.filter(student=self.student).count(), 1)
+        self.assertEqual(
+            StudentExamAttemptGrant.objects.get(exam=self.midterm_exam, student=self.student).extra_attempts, 1
+        )
+        # Başqa səbəb — ayrıca qərardır, yazılır.
+        response, data = self.grant("midterm", "appeal", note="Apellyasiya komissiyasının qərarı", document=pdf())
+        self.assertEqual(response.status_code, 200, data)
+        self.assertEqual(ExamChanceGrant.objects.filter(student=self.student).count(), 2)
+
     def test_retake_25_refused_on_midterm(self):
         self.final_score(10)
         self.admitted_application()

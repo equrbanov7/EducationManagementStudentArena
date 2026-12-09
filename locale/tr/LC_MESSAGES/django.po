@@ -130312,3 +130312,11 @@ msgstr "Emir / yönerge, dilekçe veya karar kopyası — PDF, Word, JPG veya PN
 msgctxt "registrar.exam_score_entry"
 msgid "Bu tələbənin balı səhifə açılandan sonra başqası tərəfindən dəyişdirilib — səhifəni yeniləyin."
 msgstr "Bu öğrencinin puanı sayfa açıldıktan sonra başka biri tarafından değiştirildi — sayfayı yenileyin."
+
+msgctxt "upload.security.error"
+msgid "Makros (VBA) olan ofis faylı qəbul edilmir — sənədi makrossuz (.docx və ya PDF) saxlayıb yükləyin."
+msgstr "Makro (VBA) içeren ofis dosyaları kabul edilmez — belgeyi makrosuz (.docx veya PDF) kaydedip yükleyin."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."
+msgstr "Bu hak az önce verildi — tekrar gönderim yeni bir deneme oluşturmadı."
