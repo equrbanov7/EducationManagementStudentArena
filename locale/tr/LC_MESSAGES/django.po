@@ -130070,3 +130070,11 @@ msgstr "Ek puan için önce notu kaydedin"
 msgctxt "registrar.exam_score_entry"
 msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Səbəb və qərarın sənədi məcburidir."
 msgstr "Ek puan kaydedilmiş nota eklenir; nihai not 100'ü geçemez. Gerekçe ve karar belgesi zorunludur."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Yeni tabda tam ekranda aç"
+msgstr "Yeni sekmede tam ekran aç"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Menyunu göstər"
+msgstr "Menüyü göster"

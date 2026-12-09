@@ -2,7 +2,7 @@
 """EMSArena i18n — 2026-12-09: «Güzəşt» xanası və dialoqu (bal yadda saxlanmayıbsa mesaj, səbəb, ad soyad, Word).
 
 Sahib (prod): «Güzəşt xanası «—», klik heç nə etmir» + dialoqa «Güzəşt səbəbi», şəxsin adı / soyadı, Word sənədi,
-«kim yükləyib». ``django`` kataloquna (``registrar.exam_score_entry``) beş dildə əlavə edir; AZ msgstr = msgid.
+«kim yükləyib»; + tam səhifə düymələri. ``django`` kataloquna (``registrar.exam_score_entry``) beş dildə əlavə edir; AZ msgstr = msgid.
 İdempotent.
 İstifadə:  python scripts/i18n_add_concession_modal_2026_12_09.py
 """
@@ -145,6 +145,14 @@ STRINGS = {
         "Die Kulanz wird auf die gespeicherte Punktzahl angerechnet; das Endergebnis darf 100 nicht überschreiten. "
         "Grund und Entscheidungsdokument sind Pflicht.",
     ),
+    # Tam səhifə (yeni tabda, menyusuz) — eyni gün, eyni ekran.
+    ("django", _C, "Yeni tabda tam ekranda aç"): (
+        "Open full screen in a new tab",
+        "Открыть на весь экран в новой вкладке",
+        "Yeni sekmede tam ekran aç",
+        "In neuem Tab im Vollbild öffnen",
+    ),
+    ("django", _C, "Menyunu göstər"): ("Show menu", "Показать меню", "Menüyü göster", "Menü anzeigen"),
 }
 
 

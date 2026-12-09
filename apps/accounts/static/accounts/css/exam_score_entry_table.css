@@ -1,0 +1,108 @@
+/*
+ * «İmtahan balının daxil edilməsi» — cədvəl naviqasiyası və tam səhifə (sahib 2026-12-09).
+ *
+ * 1. Tam səhifə: səhifə yeni tabda `?ese_full=1` ilə açılır — sol menyu gizlənir, cədvəl bütün eni tutur.
+ *    Server `.profile-page--full` sinfini qoyur; eyni tabda sonrakı yükləmələrdə (yadda saxlamadan sonrakı
+ *    yönləndirmə və s.) `exam_score_entry_fullpage.js` `<html>`-ə `ese-full-page` əlavə edir (sessionStorage).
+ * 2. Tələbə sütunu (№ + ad + istifadəçi adı) üfüqi sürüşmədə solda yapışır — başlıq xanası da.
+ * 3. Sətir hover-i zebra zolaqlarının heç birinə bənzəmir: ayrıca rəng + sol aksent (yapışan xanada da).
+ */
+
+/* ── 1. Tam səhifə ─────────────────────────────────────────────────────────── */
+.profile-page--full .profile-sidebar,
+.profile-page--full .profile-sidebar-backdrop,
+.profile-page--full .profile-mobile-sidebar-trigger,
+html.ese-full-page .profile-page .profile-sidebar,
+html.ese-full-page .profile-page .profile-sidebar-backdrop,
+html.ese-full-page .profile-page .profile-mobile-sidebar-trigger {
+    display: none;
+}
+
+.profile-page--full .profile-main,
+html.ese-full-page .profile-page .profile-main {
+    padding: 1.25rem 1.5rem;
+}
+
+.profile-page--full .ese-tablescroll,
+html.ese-full-page .profile-page .ese-tablescroll {
+    max-height: calc(100vh - 200px);
+}
+
+.ese-fullpage {
+    display: flex;
+    justify-content: flex-end;
+    margin: -0.5rem 0 0.75rem;
+}
+
+.ese-fullpage__exit {
+    display: none;
+}
+
+.profile-page--full .ese-fullpage__open,
+html.ese-full-page .ese-fullpage__open {
+    display: none;
+}
+
+.profile-page--full .ese-fullpage__exit,
+html.ese-full-page .ese-fullpage__exit {
+    display: inline-flex;
+}
+
+/* ── 2. Yapışan tələbə sütunu ──────────────────────────────────────────────── */
+.ese-table {
+    --ese-sticky-bg: var(--ems-bg, #fff);
+    --ese-sticky-edge: 6px 0 8px -6px rgba(15, 23, 42, 0.18);
+    --ese-row-hover: var(--ems-primary-100, #dbeafe);
+    --ese-row-accent: var(--ems-primary-600, #2563eb);
+}
+
+.ese-table thead th:first-child,
+.ese-table tbody th[scope="row"] {
+    position: sticky;
+    left: 0;
+}
+
+.ese-table tbody th[scope="row"] {
+    z-index: 1;
+    background-color: var(--ese-sticky-bg);
+    box-shadow: inset -1px 0 0 var(--ems-border), var(--ese-sticky-edge);
+}
+
+.ese-table thead th:first-child {
+    z-index: 3;
+    box-shadow: inset 0 -1px 0 var(--ems-border), inset -1px 0 0 var(--ems-border), var(--ese-sticky-edge);
+}
+
+.ese-table.ems-table--zebra tbody tr:nth-child(odd) th[scope="row"] {
+    background-color: var(--ems-bg-subtle);
+}
+
+.ese-table tbody tr.ese-row.is-dirty th[scope="row"] {
+    background-color: var(--ems-warning-bg);
+}
+
+/* ── 3. Hover — zebra rənglərindən fərqli ──────────────────────────────────── */
+.ese-table.ems-table--zebra tbody tr.ese-row:hover,
+.ese-table.ems-table--zebra tbody tr.ese-row:focus-within {
+    background-color: var(--ese-row-hover);
+}
+
+.ese-table.ems-table--zebra tbody tr.ese-row:hover > td,
+.ese-table.ems-table--zebra tbody tr.ese-row:hover > th,
+.ese-table.ems-table--zebra tbody tr.ese-row:focus-within > td,
+.ese-table.ems-table--zebra tbody tr.ese-row:focus-within > th {
+    background-color: var(--ese-row-hover);
+    background-image: none;
+}
+
+.ese-table.ems-table--zebra tbody tr.ese-row:hover > th[scope="row"],
+.ese-table.ems-table--zebra tbody tr.ese-row:focus-within > th[scope="row"] {
+    box-shadow: inset 4px 0 0 var(--ese-row-accent), inset -1px 0 0 var(--ems-border), var(--ese-sticky-edge);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ese-table tbody tr.ese-row > td,
+    .ese-table tbody tr.ese-row > th {
+        transition: background-color 0.12s ease;
+    }
+}

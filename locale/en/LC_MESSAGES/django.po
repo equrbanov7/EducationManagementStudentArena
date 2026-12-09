@@ -130975,3 +130975,11 @@ msgstr "Save the score first to grant a concession"
 msgctxt "registrar.exam_score_entry"
 msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Səbəb və qərarın sənədi məcburidir."
 msgstr "The concession is added to the saved score; the final score cannot exceed 100. A reason and the decision document are required."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Yeni tabda tam ekranda aç"
+msgstr "Open full screen in a new tab"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Menyunu göstər"
+msgstr "Show menu"

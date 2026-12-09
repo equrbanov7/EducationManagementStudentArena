@@ -131177,3 +131177,11 @@ msgstr "Чтобы дать льготу, сначала сохраните ба
 msgctxt "registrar.exam_score_entry"
 msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Səbəb və qərarın sənədi məcburidir."
 msgstr "Льгота добавляется к сохранённому баллу; итог не может превышать 100. Причина и документ решения обязательны."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Yeni tabda tam ekranda aç"
+msgstr "Открыть на весь экран в новой вкладке"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Menyunu göstər"
+msgstr "Показать меню"

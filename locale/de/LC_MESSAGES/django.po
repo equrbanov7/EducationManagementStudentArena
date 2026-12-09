@@ -132658,3 +132658,11 @@ msgstr "Für eine Kulanz zuerst die Punktzahl speichern"
 msgctxt "registrar.exam_score_entry"
 msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Səbəb və qərarın sənədi məcburidir."
 msgstr "Die Kulanz wird auf die gespeicherte Punktzahl angerechnet; das Endergebnis darf 100 nicht überschreiten. Grund und Entscheidungsdokument sind Pflicht."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Yeni tabda tam ekranda aç"
+msgstr "In neuem Tab im Vollbild öffnen"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Menyunu göstər"
+msgstr "Menü anzeigen"
