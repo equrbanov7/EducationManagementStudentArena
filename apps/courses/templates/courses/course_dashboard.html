@@ -146,9 +146,10 @@ CSP: inline stil/skript yoxdur; dinamik dəyərlər data-* atributlarındadır.
         </div>
 
         <h1 class="cd-hero__title">{{ course.title }}</h1>
-        {% if course.description %}
-          <p class="cd-hero__desc">{{ course.description }}</p>
-        {% endif %}
+        {# 2026-12-09: sertifikatlar sönülüdürsə təsvirdəki sertifikat cümlələri göstərilmir (Course.public_description). #}
+        {% with course_desc=course.public_description %}{% if course_desc %}
+          <p class="cd-hero__desc">{{ course_desc }}</p>
+        {% endif %}{% endwith %}
 
         <ul class="cd-stats" aria-label="{% trans 'stats_label' context 'courses.dashboard' %}">
           <li class="cd-stat"><b data-count="topics">{{ tab_counts.topics }}</b><span>{% trans "stat_topics" context "courses.dashboard" %}</span></li>

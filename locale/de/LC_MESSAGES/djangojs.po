@@ -4292,3 +4292,11 @@ msgid "%(n)s gün"
 msgid_plural "%(n)s gün"
 msgstr[0] "%(n)s Tag"
 msgstr[1] "%(n)s Tage"
+
+msgctxt "core.sticky_hscroll"
+msgid "Sola sürüşdür"
+msgstr "Nach links scrollen"
+
+msgctxt "core.sticky_hscroll"
+msgid "Sağa sürüşdür"
+msgstr "Nach rechts scrollen"

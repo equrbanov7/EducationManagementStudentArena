@@ -10,6 +10,10 @@ Giriş jurnal səhifəsi ilə eynidir (``journal_access.can_open_journal``): mü
 dekanlıq laborantı, tyutor, proqram koordinatoru — ``journal.roster`` əhatəsində) və ``journal.view`` müşahidəçisi;
 üstəlik İMTAHAN MƏRKƏZİ (rəhbər/işçi, aktiv təşkilat = jurnalın təşkilatı) — jurnalı açmadan, «Yekun imtahan
 nəticələri» cədvəlindən yükləyir (sahib 2026-12-07, ``can_download``).
+
+Tək tələbəli vərəq (sahib 2026-12-09): eyni URL ``?student=<User pk>`` ilə — yalnız həmin tələbənin sətri (başlıq /
+altlıq eyni, nömrə 1); süzgəc ``journal_share_guard`` əhatəsindən SONRA (:func:`only_student`), əhatədən kənar və ya
+jurnalda olmayan tələbə → 404.
 """
 
 from __future__ import annotations
@@ -99,6 +103,45 @@ def exempt_note(row: dict) -> str:
     return " · ".join(part for part in (head, row.get("reason") or "") if part)
 
 
+def legend_text(organization) -> str:
+    """«Qiymət şkalası: A (91–100) əla · B (81–90) çox yaxşı · …» — TƏK mənbə ``grading_scale.legend``."""
+    from apps.registrar import grading_scale
+
+    parts = [
+        f"{letter} ({low}–{high}) {word}".strip() for letter, low, high, word in grading_scale.legend(organization)
+    ]
+    return pgettext("registrar.final_sheet", "Qiymət şkalası: %(scale)s") % {"scale": " · ".join(parts)}
+
+
+def parse_student(raw) -> int | None:
+    """``?student=`` dəyəri: yoxdursa ``None``; müsbət tam ədəd deyilsə ``ValueError`` (çağıran 404 verir)."""
+    if raw is None:
+        return None
+    text = str(raw).strip()
+    if not text.isascii() or not text.isdigit() or int(text) <= 0:
+        raise ValueError(text)
+    return int(text)
+
+
+def only_student(breakdown: dict, finals: dict, student_id: int) -> tuple[dict, dict, int] | None:
+    """Vərəqi bir tələbəyə daralt → ``(breakdown, finals, sıra №)``; tələbə vərəqdə yoxdursa ``None``.
+
+    Giriş artıq əhatəyə görə süzülmüş olmalıdır (``journal_share_guard.restrict_export``) — burada yalnız seçim.
+    Sıra № — tam vərəqdəki yeri (adi sətirlər, sonra fəndən azad tələbələr); fayl adında işlədilir (ad yox)."""
+    rows = list(breakdown.get("rows") or ())
+    exempt = list(breakdown.get("exempt_rows") or ())
+    position = next((i for i, row in enumerate(rows + exempt, start=1) if row["student"].pk == student_id), None)
+    if position is None:
+        return None
+    narrowed = {
+        **breakdown,
+        "rows": [row for row in rows if row["student"].pk == student_id],
+        "exempt_rows": [row for row in exempt if row["student"].pk == student_id],
+    }
+    kept = [item for item in (finals or {}).get("rows") or () if item["student"].pk == student_id]
+    return narrowed, {**(finals or {}), "rows": kept}, position
+
+
 def build_sheet(*, offering, breakdown: dict, finals: dict | None = None, printer: str = "") -> tuple[bytes, str]:
     """«Yekun bal vərəqi» → ``(xlsx bytes, vərəqin kodu)`` — rəsmi forma (sahib 2026-12-08).
 
@@ -121,6 +164,7 @@ def build_sheet(*, offering, breakdown: dict, finals: dict | None = None, printe
         subject=offering.subject.name,
         group=getattr(getattr(offering, "group", None), "name", "") or "",
         period=getattr(getattr(offering, "period", None), "name", "") or "",
+        year=getattr(getattr(offering, "period", None), "year_display", "") or "",
     )
     footer = sheet_xlsx.Footer(
         hours=breakdown.get("lesson_hours"),
@@ -128,8 +172,12 @@ def build_sheet(*, offering, breakdown: dict, finals: dict | None = None, printe
         code=code,
         printer=printer,
         date=timezone.localdate().strftime("%d.%m.%Y"),
+        legend=legend_text(offering.organization),
     )
-    exempt = [(journal_student_name(row["student"]), exempt_note(row)) for row in breakdown.get("exempt_rows") or ()]
+    exempt = [
+        (journal_student_name(row["student"]), exempt_note(row), row.get("letter") or "")
+        for row in breakdown.get("exempt_rows") or ()
+    ]
     payload = sheet_xlsx.render(
         title=pgettext("registrar.final_sheet", "Yekun bal vərəqi"),
         header=header,
@@ -153,6 +201,9 @@ __all__ = [
     "build_workbook",
     "can_download",
     "exempt_note",
+    "legend_text",
     "note_text",
+    "only_student",
+    "parse_student",
     "qb_text",
 ]

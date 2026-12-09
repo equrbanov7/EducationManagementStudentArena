@@ -77,11 +77,12 @@ akkordeon onları qonşu qrupa salırdı.{% endcomment %}
             {% endif %}
             {% if 'exam-score-entry' in allowed_sections %}
             <li class="sidebar-menu-item">
-                <a href="{{ profile_base_url }}?section=exam-score-entry"
-                   data-section="exam-score-entry"
+                {# 2026-12-09 (sahib): sol menyu yer tutur — bal daxiletmə YENİ TABDA, tam endə (`ese_full=1`, menyusuz). #}
+                {# QƏSDƏN `js-profile-section-link` deyil: AJAX bölmə keçidi keçidi tutmasın, brauzer yeni tab açsın. #}
+                <a href="{{ profile_base_url }}?section=exam-score-entry&amp;ese_full=1"
+                   target="_blank" rel="noopener"
                    data-title="{% trans 'İmtahan balının daxil edilməsi' context 'profile.section' %}"
-                   data-source-url="{{ profile_base_url }}"
-                   class="sidebar-menu-link js-profile-section-link {% if active_section == 'exam-score-entry' %}active{% endif %}">
+                   class="sidebar-menu-link {% if active_section == 'exam-score-entry' %}active{% endif %}">
                     {% nav_icon "pencil-line" "sidebar-menu-icon" %}
                     <span class="sidebar-menu-text">{% trans 'İmtahan balının daxil edilməsi' %}</span>
                 </a>

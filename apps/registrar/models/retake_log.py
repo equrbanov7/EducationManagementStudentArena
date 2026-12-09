@@ -21,6 +21,7 @@ from .corrections import ImmutableCorrectionEvidence
 from .retake import (
     RetakeStatus,
     _random_name,
+    chance_document_validators,
     retake_document_path,
     retake_file_validators,
     retake_receipt_path,
@@ -138,7 +139,7 @@ class ExamChanceGrant(ImmutableCorrectionEvidence):
     #: 2026-10-24 (sahib): əsas sənəd MƏCBURİDİR (``retake_chance.validate``); köhnə qeydlərdə boş qalır. Bir
     #: təqdimatda bir neçə tələbə seçiləndə fayl BİR dəfə yazılır, sətirlər eyni yolu paylaşır.
     document = models.FileField(
-        upload_to=exam_chance_document_path, blank=True, max_length=200, validators=retake_file_validators()
+        upload_to=exam_chance_document_path, blank=True, max_length=200, validators=chance_document_validators()
     )
     document_name = models.CharField(max_length=255, blank=True)
     application = models.ForeignKey(

@@ -71,6 +71,8 @@
     {# «Xarici nəticə tanınıb» nişanı — transkript, «Ümumi tədris məlumatı», «Fənlərim», jurnal (2026-10-25) #}
     <link rel="stylesheet" href="{% static 'css/recognition_mark.css' %}?v=20261025-1">
     <link rel="stylesheet" href="{% static 'css/ems_components.css' %}?v=20260913-1">
+    {# Enli cədvəllər: ekranın altında yapışqan üfüqi zolaq — `data-ems-hscroll` (static/js/core/sticky_hscroll.js) #}
+    <link rel="stylesheet" href="{% static 'css/sticky_hscroll.css' %}?v=20261209-1">
     {# A11y (Codex §19, 2026-09-13): «Əsas məzmuna keç» keçidi — hər iki bazada eyni fayl #}
     <link rel="stylesheet" href="{% static 'css/skip_link.css' %}?v=20260913-1">
     {% if request.user.is_authenticated %}
@@ -204,7 +206,7 @@ JS Django şablonundan keçmir, ona görə data-atributla ötürülür).{% endco
          Section script-lərindən ƏVVƏL yüklənməlidir ki, global mövcud olsun. -->
     {# Faza 6.3: EMSCore (getCookie/fetchJSON) — bütün custom JS-dən əvvəl. #}
     <script src="{% static 'js/core/csrf.js' %}?v=20260702-1"></script>
-    <script src="{% static 'js/core/http.js' %}?v=20261209-offline"></script>
+    <script src="{% static 'js/core/http.js' %}?v=20261209-off2"></script>
     {# Sessiya pingi + təzə CSRF tokeni + «sessiya başa çatdı» pəncərəsi (sahib 2026-10-27) — yalnız daxil olmuşa #}
     {% include "partials/_session_keepalive.html" %}
     {# Uzun formaların brauzer qaralaması + oflayn mətnləri (form_draft.js, sahib 2026-12-09) — yalnız daxil olmuşa #}
@@ -218,6 +220,7 @@ JS Django şablonundan keçmir, ona görə data-atributla ötürülür).{% endco
     <script src="{% static 'js/debounced_search_forms.js' %}?v=20261014-searchux"></script>
     <script src="{% static 'js/search_controls.js' %}?v=20261014-searchux"></script>
     <script src="{% static 'js/ems_table.js' %}?v=20260926-search"></script>
+    <script src="{% static 'js/core/sticky_hscroll.js' %}?v=20261209-1"></script>
     {% include "partials/_bootstrap_select_scripts.html" %}
     {# Telefon sahəsi (ölkə seçicisi + yerli nömrə) — phone_field şablon teqi; delegə hadisələri, init lazım deyil. #}
     <script src="{% static 'js/phone_field.js' %}?v=20261025-1"></script>

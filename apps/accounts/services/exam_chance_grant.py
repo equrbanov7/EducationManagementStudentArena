@@ -1,0 +1,93 @@
+"""«İmtahan şansı ver» — TƏK yazı yolu (İmtahan Mərkəzi bölməsi + bal ekranının tələbə dialoqu, 2026-12-09).
+
+Əvvəl bu ardıcıllıq yalnız ``views.exam_chance``-in içində idi; bal daxiletmə ekranının «tələbənin adı → şans»
+dialoqu (sahib 2026-12-09) EYNİ qaydanı işlətməlidir — məntiq çəngəllənmir, buraya çıxarılıb:
+
+1. ``retake_chance.validate`` — səbəb növü, əmr № / tarix, qeyd, əsas SƏNƏD (məcburi; superadmin istisnası),
+   «25% müraciəti» səbəbində ödənişi təsdiqlənmiş + buraxılmış müraciət;
+2. BİR tranzaksiyada ``grant_second_chance`` (cəhd + yeni PIN + final biletinin sıfırlanması + audit + tələbə
+   bildirişi) və ``retake_chance.record`` (append-only ``ExamChanceGrant``; 25 %-də müraciət ``exam_granted``).
+
+Qapı (``exam_center.decide``) çağıranındır — hər iki view onu yoxlayır. Bal YAZILMIR, silinmir: şans yalnız cəhd
+hüququ və rəsmi qeyddir.
+"""
+
+from __future__ import annotations
+
+from django.contrib.auth import get_user_model
+from django.db import transaction
+
+from apps.exams.public import grant_second_chance
+from apps.registrar.public import retake_chance
+
+
+def exam_info(exam) -> dict:
+    """Registrar qeydi üçün imtahan snapshot-u (registrar exams-ı import etmir)."""
+    return {
+        "id": exam.pk,
+        "title": exam.title,
+        "exam_type": exam.exam_type or "",
+        "category": exam.exam_type_extended or "",
+        "subject_id": exam.subject_id,
+    }
+
+
+def _lock_students(students) -> None:
+    """Eyni tələbəyə paralel şans sorğuları növbəyə düzülür (ikiqat klik iki işçidə; pentest 2026-12-09)."""
+    ids = sorted({s.pk for s in students})
+    list(get_user_model().objects.select_for_update().filter(pk__in=ids).order_by("pk").values_list("pk", flat=True))
+
+
+def grant(*, request, organization, exam, students, reason, reference_number="", reference_date=None, note="",
+          document=None, extra=1) -> dict:  # fmt: skip
+    """Şansı ver; xülasə ``grant_second_chance``-dəndir (+ ``"grants"`` — yazılmış qeydlər, ``"duplicate"``).
+
+    Hamısı BİR tranzaksiyada, tələbə sətirləri (və 25% müraciəti) ``FOR UPDATE`` kilidli: yoxlama kilidin
+    altında təzə oxunur. Eyni tələbə + imtahan + səbəb üzrə son 60 saniyədə verilmiş şans təkrar verilmir —
+    mövcud qeyd uğur kimi qaytarılır (cavabı itmiş göndərişin təkrarı, ikiqat klik, replay).
+
+    Xətalar: ``ValidationError`` (səbəb / sənəd / müraciət), ``SecondChanceError`` (cəhd)."""
+    info = exam_info(exam)
+    reason = (reason or "").strip()
+    with transaction.atomic():
+        _lock_students([s for s in students if getattr(s, "pk", None)])
+        cleaned = retake_chance.validate(
+            organization=organization,
+            exam=info,
+            students=students,
+            reason=reason,
+            reference_number=reference_number,
+            reference_date=reference_date,
+            note=note,
+            document=document,
+            actor=request.user,  # superadmin: sənəd istəyə bağlıdır (sahib 2026-10-27)
+        )
+        retake_chance.lock_applications(cleaned)
+        existing = retake_chance.recent_duplicates(
+            organization=organization, exam=info, students=students, reason=reason
+        )
+        fresh = [s for s in students if getattr(s, "pk", None) and s.pk not in existing]
+        if not fresh:
+            first = next(iter(existing.values()))
+            return {
+                "students": len(existing),
+                "extra": first.extra_attempts,
+                "pins_reissued": 0,
+                "tickets_reset": 0,
+                "grants": list(existing.values()),
+                "duplicate": True,
+            }
+        summary = grant_second_chance(exam=exam, students=fresh, extra=extra, granted_by=request.user, request=request)
+        rows = retake_chance.record(
+            organization=organization,
+            exam=info,
+            students=fresh,
+            cleaned=cleaned,
+            extra=summary["extra"],
+            actor=request.user,
+            request=request,
+        )
+    return {**summary, "grants": list(existing.values()) + rows, "duplicate": False}
+
+
+__all__ = ["exam_info", "grant"]

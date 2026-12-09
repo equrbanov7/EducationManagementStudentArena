@@ -111195,6 +111195,14 @@ msgid "dəyişmək üçün qalıb"
 msgstr "left to edit"
 
 msgctxt "registrar.exam_score_entry"
+msgid "Dəyişmək pəncərəsi bağlandı — bu dəyişikliklər sistemə yazılmadı:"
+msgstr "The edit window has closed — these changes were not saved:"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bal indi yalnız «Apellyasiya» və ya RİM təqdimatı rejimində (sənədlə) dəyişdirilə bilər — rejimi seçib balı yenidən daxil edin."
+msgstr "The score can now be changed only in «Appeal» or RİM submission mode (with a document) — choose the mode and enter the score again."
+
+msgctxt "registrar.exam_score_entry"
 msgid "təqvimə görə"
 msgstr "per calendar"
 
@@ -130968,3 +130976,422 @@ msgstr ""
 "certificate settings and issued certificates are not deleted — they come "
 "back when switched on. The QR verification page of an issued certificate "
 "always works."
+
+msgctxt "registrar.final_sheet"
+msgid "Tədris ili"
+msgstr "Academic year"
+
+#, python-format
+msgctxt "registrar.final_sheet"
+msgid "Qiymət şkalası: %(scale)s"
+msgstr "Grading scale: %(scale)s"
+
+msgctxt "registrar.grade_word"
+msgid "əla"
+msgstr "excellent"
+
+msgctxt "registrar.grade_word"
+msgid "çox yaxşı"
+msgstr "very good"
+
+msgctxt "registrar.grade_word"
+msgid "yaxşı"
+msgstr "good"
+
+msgctxt "registrar.grade_word"
+msgid "kafi"
+msgstr "satisfactory"
+
+msgctxt "registrar.grade_word"
+msgid "qənaətbəxş"
+msgstr "sufficient"
+
+msgctxt "registrar.grade_word"
+msgid "qeyri-kafi"
+msgstr "fail"
+
+msgctxt "exams.final_results"
+msgid "Böyük semestrdə ilk hesablama bir az çəkə bilər — səhifəni bağlamayın."
+msgstr "The first calculation of a large semester may take a moment — please keep the page open."
+
+msgctxt "exams.final_results"
+msgid "Yenidən cəhd et"
+msgstr "Try again"
+
+msgctxt "exams.final_results"
+msgid "İnternet bağlantısı yoxdur. Bağlantı bərpa olunanda yenidən cəhd edin."
+msgstr "No internet connection. Try again once the connection is back."
+
+msgctxt "exams.final_results"
+msgid "Xülasə və ÜMG reytinqi yüklənmədi."
+msgstr "The summary and the GPA ranking could not be loaded."
+
+msgctxt "exams.final_results"
+msgid "arxa planda yenilənir"
+msgstr "updating in the background"
+
+msgctxt "exams.final_results"
+msgid "Tələbənin yekun bal vərəqi"
+msgstr "Student's final score sheet"
+
+msgctxt "exams.final_results"
+msgid "Qrupun yekun bal vərəqi"
+msgstr "Group's final score sheet"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sənəd PDF, Word (.doc, .docx) və ya şəkil faylı olmalıdır."
+msgstr "The document must be a PDF, Word (.doc, .docx) or image file."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəştin səbəbi yazılmalıdır."
+msgstr "Enter the reason for the concession."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarı verən şəxsi siyahıdan seçin və ya adını və soyadını yazın."
+msgstr "Select the decision maker from the list or type their first and last name."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxsin adı və soyadı yazılmalıdır."
+msgstr "Enter the first and last name of the person granting the concession."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxsin adı çox uzundur."
+msgstr "The granting person's name is too long."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yalnız yadda saxlanmış bala verilir — əvvəlcə imtahan balını yadda saxlayın, sonra güzəşt verin."
+msgstr "A concession can only be added to a saved score — save the exam score first, then grant the concession."
+
+msgctxt "registrar.exam_score_entry"
+msgid "səbəb"
+msgstr "reason"
+
+msgctxt "registrar.exam_score_entry"
+msgid "yükləyən"
+msgstr "uploaded by"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Sənəd %(mb)s MB-dan böyük ola bilməz."
+msgstr "The document cannot be larger than %(mb)s MB."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bitmiş dövrün balı kilidlidir — güzəşti yalnız RİM rəhbəri düzəliş rejimində verə / ləğv edə bilər."
+msgstr "Scores of a finished period are locked — only the head of the registrar's office can grant / revoke a concession in correction mode."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu sətirdə yadda saxlanmamış bal var — güzəşt yadda saxlanmış bala əlavə olunur."
+msgstr "This row has an unsaved score — the concession is added to the saved score."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Siyahıda yoxdur — adı yanda yazın"
+msgstr "Not in the list — type the name alongside"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxs (ad, soyad)"
+msgstr "Granted by (first name, last name)"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Siyahıda yoxdursa: ad soyad"
+msgstr "If not in the list: first and last name"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt səbəbi"
+msgstr "Reason for the concession"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarın sənədi (PDF / Word / şəkil)"
+msgstr "Decision document (PDF / Word / image)"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "PDF, Word (.doc, .docx) və ya şəkil, ən çox %(mb)s MB."
+msgstr "PDF, Word (.doc, .docx) or image, up to %(mb)s MB."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Yükləyən: %(who)s — ad və vaxt avtomatik qeyd olunur."
+msgstr "Uploaded by: %(who)s — name and time are recorded automatically."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt üçün əvvəlcə balı yadda saxlayın"
+msgstr "Save the score first to grant a concession"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Səbəb və qərarın sənədi məcburidir."
+msgstr "The concession is added to the saved score; the final score cannot exceed 100. A reason and the decision document are required."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Yeni tabda tam ekranda aç"
+msgstr "Open full screen in a new tab"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Menyunu göstər"
+msgstr "Show menu"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbənin balı səhifə açılandan sonra başqası tərəfindən dəyişdirilib — səhifəni yeniləyin."
+msgstr "This student's score was changed by someone else after the page was opened — reload the page."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əvvəlcə yekun imtahanın nəticəsi yazılmalıdır — sonra 25% təkrar imtahan xanası açılır."
+msgstr "The final exam result must be entered first — then the 25% retake cell opens."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tələbəyə 25% təkrar imtahan şansı verilməyib — xana şans verildikdən sonra açılır."
+msgstr "The student has not been granted a 25% retake chance — the cell opens once it is granted."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tələbənin yeni 25% müraciətinə hələ imtahan şansı verilməyib."
+msgstr "The student's new 25% application has not been granted an exam chance yet."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Test imtahanı — təkrar imtahanın balı onlayn cəhddən avtomatik gəlir (düzəliş yalnız RİM təqdimatı ilə)."
+msgstr "Test exam — the retake score comes automatically from the online attempt (corrections only via a RİM submission)."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahanın apellyasiya balı var — dəyişikliyi «Təkrar imtahan apellyasiyası» xanasında edin."
+msgstr "The retake already has an appeal score — make the change in the «Retake appeal» cell."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahanın balı təsdiqlənib — dəyişiklik yalnız apellyasiya və ya RİM təqdimatı ilə mümkündür."
+msgstr "The retake score is confirmed — it can only be changed by an appeal or a RİM submission."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əvvəlcə təkrar imtahanın balı yazılmalıdır — apellyasiya ondan sonra yazılır."
+msgstr "The retake score must be entered first — the appeal comes after it."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahanın apellyasiya balını yalnız RİM rəhbəri və İmtahan Mərkəzi yazır."
+msgstr "Only the RİM head and the Exam Center enter the retake appeal score."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahan apellyasiyası"
+msgstr "Retake appeal"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahan (25%)"
+msgstr "Retake (25%)"
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahan (25%%)"
+msgstr "Retake (25%%)"
+
+msgctxt "registrar.exam_score_retake"
+msgid "25% təkrar imtahan yalnız yekun (final) imtahana aiddir — midterm üçün yazılmır."
+msgstr "The 25% retake applies only to the final exam — it is not entered for the midterm."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bal rəqəm olmalıdır."
+msgstr "The score must be a number."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bal tam ədəd olmalıdır."
+msgstr "The score must be a whole number."
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "Bal 0 ilə %(max)s arasında olmalıdır."
+msgstr "The score must be between 0 and %(max)s."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tələbə bu jurnalda tapılmadı."
+msgstr "The student was not found in this journal."
+
+msgctxt "registrar.exam_score_retake"
+msgid "İmtahan balının daxil edilməsi — təkrar imtahan apellyasiyası"
+msgstr "Exam score entry — retake appeal"
+
+msgctxt "registrar.retake"
+msgid "Nəticə yalnız imtahan şansı verilmiş 25% müraciətinə yazılır."
+msgstr "A result is recorded only for a 25% application that has been granted an exam chance."
+
+msgctxt "registrar.retake"
+msgid "apellyasiya ilə"
+msgstr "after appeal"
+
+msgctxt "registrar.retake"
+msgid "Yenidən imtahan şansı"
+msgstr "Re-exam chance"
+
+msgctxt "accounts.exam_score_chance"
+msgid "25% təkrar imtahan yalnız yekun (final) imtahana aiddir — midterm üçün verilmir."
+msgstr "The 25% retake applies only to the final exam — it is not granted for the midterm."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu əməliyyat üçün icazəniz yoxdur."
+msgstr "You do not have permission for this action."
+
+msgctxt "accounts.exam_score_chance"
+msgid "İmtahan komponenti düzgün deyil."
+msgstr "Invalid exam component."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Fənn jurnalı tapılmadı."
+msgstr "The course journal was not found."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Tələbə tapılmadı."
+msgstr "Student not found."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Tələbə bu jurnalda tapılmadı."
+msgstr "The student was not found in this journal."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu fənn üzrə ödənişi təsdiqlənmiş və buraxılmış 25% müraciəti yoxdur — 25% şansı verilə bilməz."
+msgstr "There is no paid-and-admitted 25% application for this subject — a 25% chance cannot be granted."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Şans vermək üçün qərar səlahiyyətiniz yoxdur."
+msgstr "You do not have the decision right to grant a chance."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Şansın səbəbini seçin."
+msgstr "Choose the reason for the chance."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu fənnin həmin komponentə aid imtahanını seçin."
+msgstr "Choose this subject's exam for that component."
+
+msgctxt "accounts.exam_score_chance"
+msgid "25% təkrar imtahan şansı verildi — «Təkrar imtahan (25%)» xanası açıldı."
+msgstr "25% retake chance granted — the «Retake (25%)» cell is now open."
+
+#, python-format
+msgctxt "accounts.exam_score_chance"
+msgid "Yenidən imtahan şansı verildi (+%(n)s cəhd)."
+msgstr "Re-exam chance granted (+%(n)s attempt)."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahan xanasında bal 0 ilə maksimum arasında tam ədəd olmalıdır."
+msgstr "The retake cell must hold a whole number between 0 and the maximum."
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "təkrar imtahan (25%%) dəyişikliyi"
+msgstr "retake (25%%) change"
+
+msgctxt "registrar.exam_score_retake"
+msgid "onlayn"
+msgstr "online"
+
+msgctxt "registrar.exam_score_retake"
+msgid "sənəd"
+msgstr "document"
+
+msgctxt "registrar.exam_score_retake"
+msgid "İmtahan şansı"
+msgstr "Exam chance"
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "Yenidən imtahan şansı (midterm və final) və ya 25%% təkrar imtahan (yalnız final). Əsas sənəd hər səbəbdə məcburidir."
+msgstr "Re-exam chance (midterm and final) or 25%% retake (final only). A supporting document is mandatory for every reason."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Məlumat yüklənmədi — bağlantını yoxlayıb yenidən cəhd edin."
+msgstr "Data did not load — check the connection and try again."
+
+msgctxt "registrar.exam_score_retake"
+msgid "İmtahanı seçin."
+msgstr "Choose the exam."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Şansın səbəbini seçin."
+msgstr "Choose the reason for the chance."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əsas sənədi (əmr / sərəncam / ərizə) yükləyin — sənədsiz şans verilmir."
+msgstr "Upload the supporting document (order / directive / application) — no chance is granted without it."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bu səbəb üçün qeyd məcburidir (ən azı __N__ simvol)."
+msgstr "A note is required for this reason (at least __N__ characters)."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əmr / sərəncam nömrəsi və tarixi məcburidir."
+msgstr "The order / directive number and date are required."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bu fənn üzrə bu komponentin imtahanı tapılmadı — əvvəlcə İmtahan Mərkəzində imtahan yaradın."
+msgstr "No exam for this component of the subject was found — create one in the Exam Center first."
+
+msgctxt "registrar.exam_score_retake"
+msgid "«Digər» seçildikdə səbəbi yazmaq məcburidir (ən azı __N__ simvol)."
+msgstr "When «Other» is chosen, the reason must be written (at least __N__ characters)."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Qeyd"
+msgstr "Note"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Səbəbi yazın"
+msgstr "Write the reason"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Hələ şans verilməyib."
+msgstr "No chance has been granted yet."
+
+msgctxt "registrar.exam_score_retake"
+msgid "verən"
+msgstr "granted by"
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "«Təkrar imtahan (25%%)» xanası açıqdır."
+msgstr "The «Retake (25%%)» cell is open."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Verilmiş şanslar"
+msgstr "Chances granted"
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "Verilmiş şans rəsmi qeyddir və geri alınmır (25%% müraciətinin cəhdi yalnız müraciətin rəsmi bağlanması ilə geri alınır). Şans heç bir balı silmir və dəyişmir."
+msgstr "A granted chance is an official record and is not revoked (a 25%% attempt is withdrawn only when the application is officially closed). A chance never deletes or changes any score."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Səbəb"
+msgstr "Reason"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Midterm imtahanı"
+msgstr "Midterm exam"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Yekun (final) imtahan"
+msgstr "Final exam"
+
+msgctxt "registrar.exam_score_retake"
+msgid "İmtahan"
+msgstr "Exam"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əmr / sərəncam №"
+msgstr "Order / directive no."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əmrin tarixi"
+msgstr "Order date"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əsas sənəd (PDF / Word / şəkil, 10 MB)"
+msgstr "Supporting document (PDF / Word / image, 10 MB)"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Şansı ver"
+msgstr "Grant the chance"
+
+msgctxt "accounts.exam_chance"
+msgid "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB. Sənədsiz cəhd hüququ verilmir."
+msgstr "Copy of the order / directive, application or decision — PDF, Word, JPG or PNG, up to 10 MB. No attempt is granted without a document."
+
+msgctxt "upload.security.error"
+msgid "Makros (VBA) olan ofis faylı qəbul edilmir — sənədi makrossuz (.docx və ya PDF) saxlayıb yükləyin."
+msgstr "Office files with macros (VBA) are not accepted — save the document without macros (.docx or PDF) and upload it."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."
+msgstr "This chance was just granted — the repeated submission did not create a new attempt."

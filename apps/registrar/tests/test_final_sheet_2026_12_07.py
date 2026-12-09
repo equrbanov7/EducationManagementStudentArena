@@ -47,10 +47,11 @@ class FinalSheetTest(TestCase):
         self.assertNotIn("Sərbəst", joined)
         self.assertIn("Giriş balı", joined)
         self.assertEqual(head[-1], "Qeyd")
-        body = rows[rows.index(head) + 1 : -1]  # sonuncu sətir altlıqdır
+        body = rows[rows.index(head) + 1 : -2]  # sondan ikinci sətir altlıq, sonuncu qiymət şkalası (2026-12-09)
         self.assertEqual(len(body), 3)
         self.assertEqual([row[0] for row in body], [1, 2, 3])
-        self.assertTrue(str(rows[-1][0]).startswith("Seçilmiş dərs saatı"))
+        self.assertTrue(str(rows[-2][0]).startswith("Seçilmiş dərs saatı"))
+        self.assertTrue(str(rows[-1][0]).startswith("Qiymət şkalası:"))
 
     def test_stranger_gets_404(self):
         stranger = User.objects.create_user("fs_stranger", "fs_stranger@qku.edu.az", "pw")

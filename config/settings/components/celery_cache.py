@@ -74,6 +74,7 @@ CELERY_TASK_ROUTES = {
     "exams.hash_pending_student_pins": {"queue": "heavy"},
     # «Yekun imtahan nəticələri» keş isitməsi (~30 s DB oxuması) — dəqiqəlik imtahan süpürgələrini saxlamasın.
     "exams.warm_final_results": {"queue": "heavy"},
+    "exams.rebuild_final_results": {"queue": "heavy"},
 }
 # A long OCR/AI job must not hold prefetched slots hostage; re-queue on crash.
 CELERY_WORKER_PREFETCH_MULTIPLIER = _env_int_setting("CELERY_PREFETCH_MULTIPLIER", 1, minimum=1)
@@ -163,6 +164,12 @@ CELERY_BEAT_SCHEDULE = {
     "exams-warm-final-results": {
         "task": "exams.warm_final_results",
         "schedule": crontab(minute="*/10", hour="7-21"),
+    },
+    # 2026-12-09: gecə bütün semestrlər (heç açılmamış da) — ekran heç vaxt soyuq qurulmanı gözləməsin.
+    "exams-final-results-nightly": {
+        "task": "exams.warm_final_results",
+        "schedule": crontab(hour=3, minute=20),
+        "kwargs": {"scope": "all"},
     },
     "exams-auto-close-daily-room-sessions": {
         "task": "exams.auto_close_daily_room_sessions",

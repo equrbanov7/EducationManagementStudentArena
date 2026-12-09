@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.translation import pgettext_lazy
 
 from apps.assignments.models import Submission
+from apps.courses.public import display_exam_title
 from apps.exams.models import ExamAnswer, ExamAttempt
 from apps.exams.public import attach_attempt_interventions, calculate_test_attempt_result, prefetch_score_answers
 from apps.labs.models import LabSubmission
@@ -178,7 +179,7 @@ def _collect_my_results(request, filter_type=None, search=None, year=None, seaso
             items.append(
                 {
                     "category": "exams",
-                    "title": attempt.exam.title,
+                    "title": display_exam_title(attempt.exam),
                     "kind": attempt.exam.get_exam_type_display() or pgettext_lazy("accounts.my_results.kind", "exam"),
                     "icon": _standard_item_type_meta("exams")[1],
                     "type_label": _standard_item_type_meta("exams")[0],

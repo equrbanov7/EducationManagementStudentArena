@@ -105,3 +105,24 @@ button.ese-concession-chip:focus-visible {
         grid-template-columns: 1fr;
     }
 }
+
+/* 2026-12-09: bal hələ yadda saxlanmayıb / sətir kilidlidir — düymə solğun, klik dialoqda səbəbi göstərir. */
+.ese-concession-add.is-blocked {
+    opacity: 0.55;
+}
+
+.ese-concession__blocked[hidden],
+.ese-concession__dirty[hidden],
+.ese-concession__fields[hidden] {
+    display: none;
+}
+
+.ese-concession__fields {
+    display: grid;
+    gap: 0.85rem;
+}
+
+.ese-concession__blocked,
+.ese-concession__dirty {
+    margin: 0;
+}

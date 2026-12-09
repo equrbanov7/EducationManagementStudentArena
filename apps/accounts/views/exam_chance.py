@@ -16,17 +16,16 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.db import transaction
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import pgettext
 
+from apps.accounts.services import exam_chance_grant
 from apps.accounts.services.exam_center_decide import can_exam_center_decide
 from apps.exams.models import Exam
-from apps.exams.public import SECURE_EXAM_CATEGORIES, SecondChanceError, grant_second_chance, is_exam_center_user
+from apps.exams.public import SECURE_EXAM_CATEGORIES, SecondChanceError, is_exam_center_user
 from apps.organizations.public import organization_user_queryset
-from apps.registrar.public import retake_chance
 
 from ._helpers import _append_query_params, _get_active_organization, _render_profile_section, _resolve_next_url
 
@@ -45,17 +44,6 @@ def _collect_students(organization, student_ids=()):
     if not ids:
         return []
     return list(organization_user_queryset(organization, queryset=User.objects.filter(pk__in=ids)).order_by("pk"))
-
-
-def _exam_info(exam) -> dict:
-    """Registrar qeydi üçün imtahan snapshot-u (registrar exams-ı import etmir)."""
-    return {
-        "id": exam.pk,
-        "title": exam.title,
-        "exam_type": exam.exam_type or "",
-        "category": exam.exam_type_extended or "",
-        "subject_id": exam.subject_id,
-    }
 
 
 def _keep_selection(next_url, exam, students):
@@ -104,36 +92,20 @@ def exam_chance(request):
 
         students = _collect_students(organization, request.POST.getlist("student_ids"))
         try:
-            cleaned = retake_chance.validate(
+            # 2026-12-09: TƏK yazı yolu (bal ekranının tələbə dialoqu da bunu çağırır) — validate + şans + rəsmi
+            # qeyd BİR tranzaksiyada; əsas sənəd məcburidir (server yoxlayır — UI `required` yalnız köməkçidir).
+            summary = exam_chance_grant.grant(
+                request=request,
                 organization=organization,
-                exam=_exam_info(exam),
+                exam=exam,
                 students=students,
-                reason=(request.POST.get("reason") or "").strip(),
+                reason=request.POST.get("reason"),
                 reference_number=request.POST.get("reference_number"),
                 reference_date=request.POST.get("reference_date"),
                 note=request.POST.get("note"),
-                # 2026-10-24 (sahib): əsas sənəd məcburidir (server yoxlayır — UI `required` yalnız köməkçidir).
                 document=request.FILES.get("document"),
-                actor=request.user,  # superadmin: sənəd istəyə bağlıdır (sahib 2026-10-27)
+                extra=request.POST.get("extra_attempts", 1),
             )
-            # Şans + rəsmi qeyd (səbəb, əsas, müraciət keçidi) BİR tranzaksiyada — biri alınmasa heç biri yazılmır.
-            with transaction.atomic():
-                summary = grant_second_chance(
-                    exam=exam,
-                    students=students,
-                    extra=request.POST.get("extra_attempts", 1),
-                    granted_by=request.user,
-                    request=request,
-                )
-                retake_chance.record(
-                    organization=organization,
-                    exam=_exam_info(exam),
-                    students=students,
-                    cleaned=cleaned,
-                    extra=summary["extra"],
-                    actor=request.user,
-                    request=request,
-                )
         except ValidationError as exc:
             messages.error(request, "; ".join(str(m) for m in exc.messages))
             return redirect(_keep_selection(next_url, exam, students))

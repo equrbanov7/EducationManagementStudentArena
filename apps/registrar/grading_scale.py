@@ -15,6 +15,8 @@ from __future__ import annotations
 
 from decimal import Decimal, InvalidOperation
 
+from django.utils.translation import pgettext_lazy
+
 from apps.organizations.public import set_settings_keys
 
 LETTER_BANDS_SETTINGS_KEY = "letter_bands"
@@ -30,6 +32,17 @@ DEFAULT_LETTER_BANDS: tuple[tuple[int, str, Decimal], ...] = (
 )
 
 _MAX_BANDS = 12
+
+#: Hərfin sözlə adı — rəsmi qiymətləndirmə meyarları (sillabuslardakı «51 baldan aşağı — qeyri-kafi — F …» ilə eyni).
+#: Tenant şkalasında bu hərflərdən fərqli hərf olsa söz yazılmır (yalnız hərf + bal aralığı).
+LETTER_WORDS = {
+    "A": pgettext_lazy("registrar.grade_word", "əla"),
+    "B": pgettext_lazy("registrar.grade_word", "çox yaxşı"),
+    "C": pgettext_lazy("registrar.grade_word", "yaxşı"),
+    "D": pgettext_lazy("registrar.grade_word", "kafi"),
+    "E": pgettext_lazy("registrar.grade_word", "qənaətbəxş"),
+    "F": pgettext_lazy("registrar.grade_word", "qeyri-kafi"),
+}
 
 
 def _validate(bands: list) -> tuple[tuple[int, str, Decimal], ...]:
@@ -95,6 +108,35 @@ def score_to_letter(total, organization=None) -> tuple[str, Decimal]:
         if value >= threshold:
             return letter, gpa
     return bands[-1][1], bands[-1][2]
+
+
+def failing_letter(organization=None) -> tuple[str, Decimal]:
+    """Kəsilmə bandı (şkalanın sonuncusu, default «F», GPA 0) — ``(hərf, GPA nöqtəsi)``."""
+    bands = bands_for(organization)
+    return bands[-1][1], bands[-1][2]
+
+
+def result_letter(total, *, failed, organization=None) -> tuple[str, Decimal]:
+    """Yekun nəticənin hərfi + GPA nöqtəsi — TƏK qayda (bütün səthlər bunu çağırır).
+
+    Sahib 2026-12-09: «F qalmalıdı, 17 yığmıyıbsa imtahanda F-di bu» — kəsilmiş nəticə (q/b qadağası, imtahan balı
+    sxemin minimumundan aşağı, və ya yekun keçid həddindən aşağı) yekun balından asılı olmayaraq kəsilmə bandını
+    alır; yalnız keçən / hələ qərarsız nəticə yekun balının bandını alır. Bal DƏYİŞMİR — yalnız hərf.
+    """
+    if failed:
+        return failing_letter(organization)
+    return score_to_letter(total, organization)
+
+
+def legend(organization=None) -> list[tuple[str, int, int, str]]:
+    """Şkalanın oxunaqlı cədvəli: ``[(hərf, min, max, söz)]`` — ``[("A", 91, 100, "əla"), …, ("F", 0, 50, …)]``.
+
+    TƏK mənbə :func:`bands_for` (tenant şkalası, yoxdursa default); yuxarı hədd = əvvəlki bantın həddi − 1."""
+    rows, upper = [], 100
+    for threshold, letter, _gpa in bands_for(organization):
+        rows.append((letter, threshold, upper, str(LETTER_WORDS.get(letter, ""))))
+        upper = threshold - 1
+    return rows
 
 
 def set_bands(organization, bands) -> None:

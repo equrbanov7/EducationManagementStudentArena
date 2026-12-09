@@ -10,6 +10,7 @@
  *   · Saxlamadan çıxış: brauzerin `beforeunload` xəbərdarlığı + səhifədaxili keçidlər (sidebar, bölmə, növ
  *     düymələri) `EMSConfirm` ilə «Yadda saxlamamısınız»; filtr dəyişəndə qaralama dərhal yazılır.
  *   · Geri sayım: daxil edənin açıq pəncərəsi (`data-edit-until`) — «mm:ss qalıb»; bitəndə sətir «Yekun» olur.
+ *     Saat serverinkidir (`data-server-now` fərqi) — kompüter saatı səhv olanda pəncərə yerində qalır (QA 2026-12-09).
  *
  *   · İnternet kəsiləndə (sahib 2026-12-08 «internet gedə, save olmaya bilər — önünü al»): server qaralaması
  *     yazılmırsa zolaqda «bu cihazda saxlanıldı» yazılır; bərpada server və brauzer qaralamasından YENİSİ seçilir
@@ -30,7 +31,7 @@
     }
 
     var SAVE_DELAY = 1200;
-    var state = { timer: null, lastSent: "", bypass: false };
+    var state = { timer: null, lastSent: "", bypass: false, lost: {} };
 
     function api() {
         return window.EMSExamScoreEntry || null;
@@ -38,6 +39,16 @@
 
     function columns() {
         return window.EMSExamScoreEntryColumns || null;
+    }
+
+    /* 2026-12-09: «Təkrar imtahan (25%)» + apellyasiyası da qaralamaya düşür (`exam_score_entry_retake.js`, `rt`). */
+    function retake() {
+        return window.EMSExamScoreEntryRetake || null;
+    }
+
+    /* Yalnız 25 % xanası olan sətirdə (final) — köhnə / midterm qaralamasının forması dəyişmir. */
+    function hasRetake(row) {
+        return !!retake() && !!row.querySelector("[data-ese-rt]");
     }
 
     function root() {
@@ -74,13 +85,17 @@
     function initials(row) {
         var score = api().scoreInput(row);
         var appeal = row.querySelector("[data-ese-appeal]");
-        return {
+        var out = {
             q: Array.prototype.map.call(row.querySelectorAll("[data-ese-q]"), function (select) {
                 return select.getAttribute("data-initial") || "";
             }),
             score: score ? score.getAttribute("data-initial") || "" : "",
             appeal: appeal ? appeal.getAttribute("data-initial") || "" : "",
         };
+        if (hasRetake(row)) {
+            out.rt = retake().initials(row);
+        }
+        return out;
     }
 
     function stale(row, item) {
@@ -92,6 +107,7 @@
             q: item.init.q || [],
             score: item.init.score || "",
             appeal: item.init.appeal || "",
+            rt: item.init.rt !== undefined ? item.init.rt : now.rt, // köhnə (rt-siz) qaralama köhnəlmiş sayılmır
         });
     }
 
@@ -111,21 +127,33 @@
             // Sahib 2026-11-18: apellyasiya xanası da qaralamaya düşür (yenilənəndə itirdi).
             var appeal = row.querySelector("[data-ese-appeal]");
             var aDirty = !!appeal && !appeal.disabled && (appeal.value || "") !== (appeal.getAttribute("data-initial") || "");
-            if (qDirty || sDirty || aDirty) {
-                values[row.getAttribute("data-enrollment")] = {
+            var rDirty = hasRetake(row) && retake().dirty(row);
+            if (qDirty || sDirty || aDirty || rDirty) {
+                var item = {
                     q: q,
                     score: score ? score.value || "" : "",
                     appeal: appeal ? appeal.value || "" : "",
                     init: initials(row),
                 };
+                if (hasRetake(row)) {
+                    item.rt = retake().values(row);
+                }
+                values[row.getAttribute("data-enrollment")] = item;
             }
         });
         var cols = host.querySelector("[data-ese-question-maxes]");
-        return {
+        var payload = {
             values: values,
             columns: cols ? cols.value : "",
             mode: columns() ? columns().mode(host) : "",
         };
+        var lost = Object.keys(state.lost).map(function (id) {
+            return state.lost[id];
+        });
+        if (lost.length) {
+            payload.lost = lost; // pəncərəsi bağlanmış, yazılmamış dəyişikliklər — xəbərdarlıq yenidən açılışda da qalsın
+        }
+        return payload;
     }
 
     function isDirty(host) {
@@ -159,14 +187,15 @@
             return;
         }
         var payload = collect(host);
-        var empty = !Object.keys(payload.values).length;
+        var empty = !Object.keys(payload.values).length && !payload.lost;
         var text = JSON.stringify(payload);
         if (text === state.lastSent) {
             return;
         }
         state.lastSent = text;
         var key = storageKey(host);
-        storage(empty ? "remove" : "set", key, { payload: payload, saved_at: new Date().toISOString() });
+        // `synced: false` — serverə hələ çatmayıb; bərpada saatdan asılı olmadan qalib gəlir (2026-12-09).
+        storage(empty ? "remove" : "set", key, { payload: payload, saved_at: new Date().toISOString(), synced: false });
         var core = window.EMSCore;
         if (!core || typeof core.fetchJSON !== "function" || !draftUrl(host)) {
             return;
@@ -183,6 +212,11 @@
                 },
             });
         request.then(function () {
+            var stored = storage("get", key);
+            if (!empty && stored && JSON.stringify(stored.payload) === text) {
+                stored.synced = true; // eyni məzmun serverdədir — artıq «yalnız bu cihazda» deyil
+                storage("set", key, stored);
+            }
             setStatus(host, empty ? "" : t("draft-saved") + " · " + timeLabel(new Date()));
         }).catch(function () {
             state.lastSent = ""; // növbəti dəyişiklikdə yenidən cəhd
@@ -225,15 +259,23 @@
         return (item.q || []).some(function (value, index) {
             return index < q.length && String(value || "") !== q[index];
         }) || (!!score && item.score !== undefined && String(item.score || "") !== (score.value || "")) ||
-            (!!appeal && item.appeal !== undefined && String(item.appeal || "") !== (appeal.value || ""));
+            (!!appeal && item.appeal !== undefined && String(item.appeal || "") !== (appeal.value || "")) ||
+            (hasRetake(row) && !!item.rt && retake().differs(row, item.rt));
     }
 
     /* Qaytarır: bərpa olunan sətir sayı (0 — heç nə; köhnəlmiş sətirlər sayılmır). */
     function restore(host, payload, savedAt) {
-        if (!payload || !payload.values || !Object.keys(payload.values).length) {
+        if (!payload || !payload.values || (!Object.keys(payload.values).length && !payload.lost)) {
             return 0;
         }
         var applied = 0;
+        var lost = [];
+        (payload.lost || []).forEach(function (item) {
+            var row = host.querySelector('[data-ese-row][data-enrollment="' + item.id + '"]');
+            if (row && win() && !stale(row, item)) {
+                lost.push(lostItem(row, item)); // bazada hələ köhnə dəyərdir — xəbərdarlıq qalır
+            }
+        });
         // Variantlar (0..maks) qurulmamışsa seçim bərpa olunmurdu (S1 «—», yekun köhnə) — əvvəl şəbəkə.
         api().applyQuestionGrid(host);
         var cols = host.querySelector("[data-ese-question-maxes]");
@@ -255,7 +297,15 @@
             if (appeal && !appeal.disabled && item.appeal !== undefined) {
                 applyValue(appeal, String(item.appeal || "")); // «Yekun» sətirdə də apellyasiya açıqdır
             }
+            if (hasRetake(row) && item.rt) {
+                retake().restore(row, item.rt); // 25 % xanaları öz kilidinə tabedir (bağlı xana bərpa olunmur)
+            }
             if (api().rowLocked(row, host)) {
+                // Qaralamadakı bal bu sətrin pəncərəsi bağlanandan sonra bərpa olunmur — səssiz itməsin (QA 2026-12-09).
+                var w = win();
+                if (w && row.getAttribute("data-final") === "1" && w.rowScore(row, true) !== w.rowScore(row, false, item)) {
+                    lost.push(lostItem(row, item));
+                }
                 return;
             }
             row.querySelectorAll("[data-ese-q]").forEach(function (select, index) {
@@ -273,7 +323,9 @@
         if (applied) {
             showBanner(host, savedAt);
         }
-        return applied;
+        warnWindowClosed(host, lost);
+        state.lastSent = JSON.stringify(collect(host));
+        return applied + lost.length;
     }
 
     function showBanner(host, savedAt) {
@@ -311,6 +363,11 @@
         if (bar) {
             bar.remove();
         }
+        state.lost = {};
+        var warning = host ? host.querySelector("[data-ese-window-lost]") : null;
+        if (warning) {
+            warning.remove();
+        }
         persist(host);
     });
 
@@ -338,8 +395,12 @@
             if (root() !== host) {
                 return; // panel artıq dəyişib
             }
-            // Oflayn yazılan brauzer qaralaması serverdəkindən təzə ola bilər — YENİSİ qalib gəlir.
-            if (data && data.draft && !(local && local.payload && stamp(local.saved_at) > stamp(data.saved_at))) {
+            // Oflayn yazılan brauzer qaralaması serverdəkindən təzə ola bilər. Serverə ÇATMAMIŞ (`synced: false`)
+            // brauzer qaralaması həmişə qalib gəlir — kompüter saatı geri olanda vaxt müqayisəsi onu atırdı (QA 2026-12-09);
+            // köhnə (bayraqsız) qaralamada əvvəlki kimi YENİSİ seçilir.
+            var unsynced = !!(local && local.payload && local.synced === false);
+            var localNewer = !!(local && local.payload && stamp(local.saved_at) > stamp(data && data.saved_at));
+            if (data && data.draft && !unsynced && !localNewer) {
                 restore(host, data.draft, data.saved_at);
             } else {
                 restoreLocal(host, local);
@@ -351,20 +412,61 @@
 
     /* ---- Geri sayım (daxil edənin 15 dəqiqəlik pəncərəsi) ---------------------- */
 
+    /* Serverin saatı ilə «indi» (2026-12-09 QA): kompüter saatı irəli / geri olanda pəncərə səhv bağlanmasın / açıq
+       görünməsin — `data-server-now` (render anı, epoch san.) ilə fərq bir dəfə ölçülür (journal_cell_lock_timer.js kimi). */
+    function serverNow(host) {
+        if (host._eseClockOffset === undefined) {
+            var base = parseInt(host.getAttribute("data-server-now") || "", 10);
+            host._eseClockOffset = isNaN(base) ? 0 : base * 1000 - Date.now();
+        }
+        return Date.now() + host._eseClockOffset;
+    }
+
+    /* QA 2026-12-09: pəncərə yazılmamış dəyişiklik varkən bağlandı — səssiz itmə əvəzinə qalıcı xəbərdarlıq
+       (göstərilməsi `exam_score_entry_window.js`-dədir; siyahı `state.lost`-da, qaralamaya da düşür). */
+    function win() {
+        return window.EMSExamScoreEntryWindow || null;
+    }
+
+    function warnWindowClosed(host, items) {
+        if (!items.length || !win()) {
+            return;
+        }
+        items.forEach(function (item) {
+            state.lost[item.id] = item;
+        });
+        win().warn(host, state.lost, t("window-closed"), t("window-closed-hint"));
+    }
+
+    function lostItem(row, item) {
+        return {
+            id: row.getAttribute("data-enrollment"),
+            name: row.getAttribute("data-student") || "",
+            old: win().rowScore(row, true),
+            value: item && item.value !== undefined ? item.value : win().rowScore(row, false, item),
+            init: item && item.init ? item.init : initials(row),
+        };
+    }
+
     function tick() {
         var host = root();
         if (!host || !api()) {
             return;
         }
+        var now = serverNow(host);
         var expired = false;
+        var lost = [];
         host.querySelectorAll("[data-ese-row][data-edit-until]").forEach(function (row) {
             var until = Date.parse(row.getAttribute("data-edit-until") || "");
             if (isNaN(until)) {
                 return;
             }
-            var left = Math.floor((until - Date.now()) / 1000);
+            var left = Math.floor((until - now) / 1000);
             var label = row.querySelector("[data-ese-window]");
             if (left <= 0) {
+                if (win() && win().rowDirty(row) && !host.getAttribute("data-change-mode")) {
+                    lost.push(lostItem(row));
+                }
                 row.setAttribute("data-edit-until", "");
                 row.setAttribute("data-final", "1");
                 row.classList.add("is-final");
@@ -381,6 +483,10 @@
         if (expired) {
             api().applyQuestionGrid(host);
             api().syncAll(host);
+            warnWindowClosed(host, lost);
+            if (lost.length) {
+                persist(host); // xəbərdarlıq siyahısı qaralamaya düşsün (tab bağlansa da qalsın)
+            }
         }
     }
 
@@ -457,6 +563,7 @@
             state.lastSent = ""; // məcburi yazı (təsdiq bağlantı yoxlamasından keçmədi)
             persist(root());
         },
+        tick: tick, // geri sayım addımı (testlər üçün; interval da bunu çağırır)
     };
 
     window.EMSReady(function () {
@@ -466,6 +573,7 @@
         }
         host.setAttribute("data-ese-draft-ready", "1");
         state.bypass = false;
+        state.lost = {};
         state.lastSent = JSON.stringify(collect(host));
         load(host);
         window.clearInterval(window.__eseCountdown);

@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from decimal import Decimal, InvalidOperation
 
+from django.utils.translation import gettext as _
+
 FIELD_PREFIX = "orig__"
 SENT_PREFIX = "origsent__"  # bu vərəqin cavabı gəlməmiş göndərişi (matches_any)
 SENT_LIMIT = 5
@@ -64,4 +66,12 @@ def matches_any(mark, expected, sent=None) -> bool:
     return any(part and matches(mark, part) for part in candidates)
 
 
-__all__ = ["FIELD_PREFIX", "SENT_PREFIX", "field_name", "matches", "matches_any"]
+def conflict_message(count) -> str:
+    """Köhnə vərəqin yazılmayan xanaları üçün mətn (grid, Midterm tabı, birgə jurnal — tərcümə ortaqdır)."""
+    return _(
+        "%(n)s xana başqa vərəqdə və ya cihazda artıq dəyişdirilib — köhnə dəyər üzərinə yazılmadı. "
+        "Jurnal yenidən açıldı, xanaları yoxlayın."
+    ) % {"n": count}
+
+
+__all__ = ["FIELD_PREFIX", "SENT_PREFIX", "conflict_message", "field_name", "matches", "matches_any"]

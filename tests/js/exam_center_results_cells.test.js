@@ -29,6 +29,7 @@ const T = {
     total_before: "Təkrar imtahandan əvvəl yekun",
     total_after: "təkrar imtahandan sonra",
     sheet: "Yekun bal vərəqi",
+    sheet_student: "Tələbənin yekun bal vərəqi",
     report: "Səhv var?",
     report_title: "RİM-ə yaz"
 };
@@ -56,6 +57,7 @@ const BASE = {
     total_before: null,
     total: 95,
     offering: "11111111-1111-1111-1111-111111111111",
+    student_id: "4242",
     subject: "Fənn"
 };
 
@@ -114,12 +116,30 @@ test("total cell: before → after only with a retake", () => {
     assert.equal(C.total({ total: null }, T).textContent, "—");
 });
 
-test("actions cell links the sheet and carries the row for the report button", () => {
+test("actions cell links THIS student's sheet (?student=<User pk>) and carries the row for the report button", () => {
     const C = cells();
     const td = C.actions(BASE, T, "/sheet/00000000-0000-0000-0000-000000000000/xlsx/");
-    assert.equal(td.querySelector("a.efr-sheet").getAttribute("href"), "/sheet/11111111-1111-1111-1111-111111111111/xlsx/");
+    const link = td.querySelector("a.efr-sheet");
+    assert.equal(link.getAttribute("href"), "/sheet/11111111-1111-1111-1111-111111111111/xlsx/?student=4242");
+    assert.equal(link.title, "Tələbənin yekun bal vərəqi — Fənn");
+    assert.equal(link.getAttribute("aria-label"), "Tələbənin yekun bal vərəqi — Fənn");
     const button = td.querySelector("[data-efr-report]");
     assert.equal(button._efrRow, BASE);
     assert.equal(C.fmt(2.5), "2,5");
     assert.equal(C.fmt(null), "—");
+});
+
+test("row without a student id gets no sheet link (never the whole group's sheet)", () => {
+    const C = cells();
+    const td = C.actions({ ...BASE, student_id: null }, T, "/sheet/00000000-0000-0000-0000-000000000000/xlsx/");
+    assert.equal(td.querySelector("a.efr-sheet"), null);
+    assert.ok(td.querySelector("[data-efr-report]"));
+});
+
+test("sheetHref: whole sheet without a student, query appended safely with one", () => {
+    const C = cells();
+    const zero = "00000000-0000-0000-0000-000000000000";
+    assert.equal(C.sheetHref(`/s/${zero}/`, "abc"), "/s/abc/");
+    assert.equal(C.sheetHref(`/s/${zero}/`, "abc", 7), "/s/abc/?student=7");
+    assert.equal(C.sheetHref(`/s/${zero}/?lang=az`, "abc", "7"), "/s/abc/?lang=az&student=7");
 });

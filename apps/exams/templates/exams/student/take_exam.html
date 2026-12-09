@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% load get_item i18n exam_filters %}
+{% load get_item i18n exam_filters %}{% load course_resources %}
 {% load static proctoring %}
 
-{% block title %}{{ exam.title }} - {% trans "title_exam" context "exams.template.take_exam" %}{% endblock %}
+{% block title %}{{ exam|exam_title }} - {% trans "title_exam" context "exams.template.take_exam" %}{% endblock %}
 
 {% block route_progress %}{% if not exam|center_exam %}{{ block.super }}{% endif %}{% endblock %}
 {% block navbar %}{% if not exam|center_exam %}{{ block.super }}{% endif %}{% endblock %}
@@ -69,7 +69,7 @@
     <header class="exam-topbar">
         <div class="exam-topbar__inner">
             <div class="exam-meta">
-                <h1 class="exam-title">{{ exam.title }}</h1>
+                <h1 class="exam-title">{{ exam|exam_title }}</h1>
                 {% include "exams/student/partials/_proctor_identity.html" %}
             </div>
 

@@ -27,6 +27,7 @@ from apps.registrar import (
     exam_eligibility,
     finals,
     gradebook,
+    grading_scale,
     language_level_analytics,
     part_time,
 )
@@ -288,10 +289,11 @@ def _evaluate(enrollment, maps):
     total = max(Decimal("0"), min(Decimal("100"), total))  # compute_final_result güzgüsü (U15)
     # Yekun tam ədəddir — hərf/keçid yuvarlaqlaşdırılmış total-dan (finals güzgüsü).
     total = gradebook.round_score(total)
-    letter, gpa = finals.score_to_letter(total, maps.get("organization"))
     exam_ok = graded and effective >= min_exam
     passed = graded and not barred and total >= pass_threshold and exam_ok
     failed = barred or (graded and not passed)
+    # Kəsilmiş nəticə → F (finals güzgüsü, ``grading_scale.result_letter``).
+    gpa = grading_scale.result_letter(total, failed=failed, organization=maps.get("organization"))[1]
     _status = exam_eligibility.status_code(eligibility, graded=graded)
 
     return {

@@ -23,6 +23,7 @@ const INIT = read("static/js/ems_ajax_init.js");
 const ENTRY = read("apps/accounts/static/accounts/js/exam_score_entry.js");
 const COLUMNS = read("apps/accounts/static/accounts/js/exam_score_entry_columns.js");
 const CONFIRM = read("apps/accounts/static/accounts/js/exam_score_entry_confirm.js");
+const WINDOW = read("apps/accounts/static/accounts/js/exam_score_entry_window.js");
 const DRAFT = read("apps/accounts/static/accounts/js/exam_score_entry_draft.js");
 
 const KEY = "ese-draft:u1:o1:midterm";
@@ -82,6 +83,7 @@ function makeWindow({ local, server, fetchImpl, online = true } = {}) {
     window.eval(ENTRY);
     window.eval(COLUMNS);
     window.eval(CONFIRM);
+    window.eval(WINDOW);
     window.eval(DRAFT);
     return { window, draftCalls, pings };
 }

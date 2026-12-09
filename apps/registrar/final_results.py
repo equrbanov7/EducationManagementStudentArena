@@ -1,10 +1,10 @@
 """«Yekun imtahan nəticələri» — bir semestrin bütün yazılışlarının yekun cədvəli (sahib 2026-12-06).
 
 İmtahan mərkəzi kabinetində (``exam-center-results``) filtr / sıralama / səhifələmə / Excel bu modulun
-qurduğu **semestr dəstindən** işləyir. Dəst bir dəfə hesablanır və 30 dəqiqə keşlənir (``Yenilə`` düyməsi
-keşi atır; cari semestri ``exams.warm_final_results`` iş saatlarında 10 dəqiqədən bir təzələyir — prod-da soyuq
-qurma ~30 san çəkir): semestrdə ~20 000 yazılış var və hər birinin giriş balı jurnaldan hesablanır, ona görə hər
-filtr dəyişikliyində yenidən hesablamaq olmaz (analitika paneli ilə eyni miqyas, bax ``analytics_fast``).
+qurduğu **semestr dəstindən** işləyir: semestrdə ~30 000 yazılış var və hər birinin giriş balı jurnaldan
+hesablanır, ona görə hər filtr dəyişikliyində yenidən hesablamaq olmaz (analitika paneli ilə eyni miqyas). Dəst
+arxa planda qurulur və bal yazısından sonra yalnız toxunulan açılışlar yerində yenilənir (:mod:`final_results_store`
+— 2026-12-09, «heç vaxt 2–3 saniyədən çox çəkməsin»).
 
 Riyaziyyat TƏK mənbədən — :func:`analytics.evaluate_enrollment` (``finals.compute_final_result`` güzgüsü):
 giriş balı, effektiv imtahan balı (təkrar imtahan daxil), yekun, hərf, keçdi / kəsildi, q/b. Burada heç bir
@@ -23,7 +23,8 @@ göstərilmir, əgər qeydiyyat dondurulubsa (``suspended``), jurnal ləğv olun
 azad edilibsə (əkiz jurnaldakı boş sətri). Azad tələbənin İmtahan Mərkəzinin yazdığı yekun balı (100 üzərindən,
 :mod:`exempt_final`) isə nəticədir — sətir giriş/imtahan balı olmadan, növ «Fəndən azad» ilə görünür.
 
-Dəst kompakt saxlanır (ardıcıllıq: :data:`ROW_FIELDS`) — keş ölçüsü kiçik, açılışı sürətli olsun.
+Dəst kompakt saxlanır (ardıcıllıq: :data:`ROW_FIELDS`) — keş ölçüsü kiçik, açılışı sürətli olsun. Keş qatı:
+:mod:`final_results_cache` (versiya, proses yaddaşı, törəmə keşlər) və :mod:`final_results_store` (yamaq, arxa plan).
 """
 
 from __future__ import annotations
@@ -32,19 +33,39 @@ import time
 from decimal import Decimal
 
 from django.apps import apps as django_apps
-from django.core.cache import cache
 from django.db.models import Q, TextField
 from django.db.models.functions import Cast
 
-from . import analytics, exam_eligibility, exam_score_ledger, exempt_final, finals
+from . import (
+    analytics,
+    exam_eligibility,
+    exam_score_ledger,
+    exempt_final,
+    final_results_store,
+    finals,
+    grading_scale,
+)
+from .final_results_cache import remember, stamp_of  # noqa: F401 — exams fasaddan işlədir (törəmə keşlər)
+from .final_results_store import (  # noqa: F401 — fasad: yazı qarmaqları + oxu yolu
+    ensure,
+    invalidate,
+    is_stale,
+    touch_enrollments,
+    touch_offerings,
+    updating,
+)
 from .models import CourseOffering, Enrollment, ExamScoreEntry, ExamScoreEntryKind
 from .models.catalog_meta import EducationForm
 
 CACHE_TTL = 1800
+#: Dəst Redis-də bu qədər saxlanır (``final_results_store.KEEP_TTL``) — köhnəlmiş də göstərilir, arxada yenilənir.
+STALE_TTL = final_results_store.KEEP_TTL
 #: Eyni dəsti paralel iki sorğu qurmasın (dogpile): ikinci gələn birincinin nəticəsini gözləyir.
 BUILD_LOCK_TTL = 180
 BUILD_WAIT_SECONDS = 90
-CACHE_VERSION = 4
+#: 5 (2026-12-09): kəsilmiş nəticənin hərfi F (imtahan < minimum) — köhnə dəstlər işlənmir.
+#: 6 (2026-12-09): + off_sheet, hədəfli yeniləmə (final_results_store).
+CACHE_VERSION = 6
 
 #: Kompakt sətir: yazılış üzrə bir tuple.
 ROW_FIELDS = (
@@ -101,11 +122,14 @@ def _num(value):
 # ── Semestr dəsti ───────────────────────────────────────────────────────────
 
 
-def _enrollments(organization, period, exempt_scores=()):
-    """Dəstin qeydiyyatları: ``dropped`` xaric — yalnız qüvvədə olan azad yekunu olanlar (``exempt_scores``) qalır."""
+def _enrollments(organization, period, exempt_scores=(), offering_ids=None):
+    """Dəstin qeydiyyatları: ``dropped`` xaric — yalnız qüvvədə olan azad yekunu olanlar (``exempt_scores``) qalır.
+    ``offering_ids`` — yalnız bu açılışlar (yerində yeniləmə, :mod:`final_results_store`)."""
     qs = Enrollment.objects.filter(organization=organization, offering__period=period).filter(
         ~Q(status=Enrollment.Status.DROPPED) | Q(pk__in=list(exempt_scores))
     )
+    if offering_ids is not None:
+        qs = qs.filter(offering_id__in=list(offering_ids))
     offerings = {
         offering.id: offering
         for offering in CourseOffering.objects.filter(id__in=qs.order_by().values("offering_id"))
@@ -125,7 +149,10 @@ def _enrollments(organization, period, exempt_scores=()):
         )
     }
     # ``legacy_qb_fail`` — donmuş açılışda ``finals.legacy_attendance_fail`` oxuyur (təxirə salınsa N+1).
-    enrollments = list(qs.only("id", "student_id", "offering_id", "absence_hours", "legacy_qb_fail", "status"))
+    # Yazılış id-si üzrə sıra: yamaqla calanmış dəst tam qurulma ilə eyni sırada qalsın (``final_results_store.merge``).
+    enrollments = list(
+        qs.order_by("id").only("id", "student_id", "offering_id", "absence_hours", "legacy_qb_fail", "status")
+    )
     for enrollment in enrollments:
         offering = offerings.get(enrollment.offering_id)
         if offering is not None:
@@ -134,6 +161,18 @@ def _enrollments(organization, period, exempt_scores=()):
 
 
 _SKIP_SHEET_KINDS = (ExamScoreEntryKind.APPEAL.value, ExamScoreEntryKind.CONCESSION.value)
+
+
+def _language_results(organization, qs, offerings) -> dict:
+    """Səviyyəli dil fənlərinin kanonik nəticəsi (``language_level_analytics.results_for``) — YALNIZ o açılışların
+    yazılışları üçün. ``evaluation_override`` özü bütün semestri (36 000 yazılış × 4 join) oxuyub Python-da süzürdü
+    (2026-12-09 profili: soyuq qurulmanın ~70 %-i); nəticə eynidir — süzgəc (``is_graded_name``) eyni addır."""
+    from . import language_level_analytics, language_level_grading
+
+    level_ids = [pk for pk, o in offerings.items() if language_level_grading.is_graded_name(o.subject.name)]
+    if not level_ids:
+        return {}
+    return language_level_analytics.results_for(qs.filter(offering_id__in=level_ids), organization=organization)
 
 
 def _sheet_kinds(enrollment_qs) -> dict:
@@ -276,12 +315,14 @@ def _row(enrollment, result, maps, kinds, ledger, offering_kind) -> tuple:
         status, reason = "none", ""
     # Köçürülmüş «yalnız giriş» kursu: yekun = giriş balı (imtahan yoxdur) — göstərilir.
     shown = graded or bool(result.get("legacy_entry_only"))
-    # ``evaluate_enrollment`` hərf qaytarmır (yalnız ``gpa``) — eyni yuvarlaqlaşdırılmış yekundan, finals güzgüsü.
-    # Buraxılmayan (q/b, bal yoxdur) da kəsilmişdir → F.
-    if shown:
-        letter = finals.score_to_letter(result.get("total"), maps.get("organization"))[0] or ""
-    else:
-        letter = "F" if status == "failed" else ""
+    # ``evaluate_enrollment`` hərf qaytarmır (yalnız ``gpa``) — eyni yuvarlaqlaşdırılmış yekundan, TƏK qayda
+    # (``grading_scale.result_letter``): kəsilmiş nəticə — q/b, imtahan < minimum (sahib 2026-12-09) — F.
+    failed = status == "failed"
+    letter = ""
+    if shown or failed:
+        letter, _gpa = grading_scale.result_letter(
+            result.get("total"), failed=failed, organization=maps.get("organization")
+        )
     entry = int(result.get("entry_score") or 0)
     return (
         key,
@@ -348,12 +389,14 @@ def _exempt_row(enrollment, score, evaluated, maps, pass_threshold) -> tuple:
     )
 
 
-def build_dataset(organization, period, *, online_kinds=None) -> dict:
-    """Semestrin bütün yazılışlarının yekun dəsti (keşsiz). Sorğu sayı sabitdir (~20)."""
+def build_dataset(organization, period, *, online_kinds=None, offering_ids=None) -> dict:
+    """Semestrin bütün yazılışlarının yekun dəsti (keşsiz). Sorğu sayı sabitdir (~40). ``offering_ids`` — yalnız bu
+    açılışların sətirləri (eyni hesab; yerində yeniləmə üçün, :func:`final_results_store.merge` calayır)."""
     started = time.monotonic()
     exempt_scores = exempt_final.period_scores(organization, period)
-    qs, enrollments, offerings = _enrollments(organization, period, exempt_scores)
+    qs, enrollments, offerings = _enrollments(organization, period, exempt_scores, offering_ids)
     rows: list = []
+    off_sheet: set = set()  # yazılış id-ləri — «Yekun bal vərəqi»ndə olmayan (dondurulmuş / tamamlanmış) sətirlər
     students: dict = {}
     groups: dict = {}
     unit_names: dict = {}
@@ -366,6 +409,7 @@ def build_dataset(organization, period, *, online_kinds=None) -> dict:
             offering_ids=flat.values("offering_id"),
             student_ids=flat.values("student_id"),
         )
+        maps["language_results"] = _language_results(organization, qs, offerings)
         # 1 qiymətli qiyabi qaydası (``part_time``) tənbəl toplu oxuyur — bütün tələbələr üçün bir dəfə.
         kinds = _sheet_kinds(qs)
         ledger = _ledger_info(enrollments, maps)
@@ -383,6 +427,8 @@ def build_dataset(organization, period, *, online_kinds=None) -> dict:
             row = _row(e, result, maps, kinds, ledger, offering_kinds.get(str(e.offering_id)))
             if row[IDX["status"]] == "none" and _out_of_journal(e, exempt_pairs):
                 continue
+            if e.status != Enrollment.Status.ENROLLED:  # «Yekun bal vərəqi»ndə yoxdur — sətirdə vərəq linki olmasın
+                off_sheet.add(row[0])
             rows.append(row)
             kept.append(e)
         enrollments = kept
@@ -400,6 +446,7 @@ def build_dataset(organization, period, *, online_kinds=None) -> dict:
         "built_at": time.time(),
         "seconds": round(time.monotonic() - started, 2),
         "rows": rows,
+        "off_sheet": off_sheet,
         "students": students,
         "groups": groups,
         "offerings": meta,
@@ -425,53 +472,24 @@ def _offering_kinds(meta, kinds, enrollments) -> dict:
     return result
 
 
-def _cached(key):
-    cached = cache.get(key)
-    if isinstance(cached, dict) and cached.get("version") == CACHE_VERSION:
-        return cached
-    return None
+def dataset(
+    organization, period, *, online_kinds=None, refresh=False, stale_ok=False, missing="build", on_rebuild=None
+):
+    """Semestr dəsti (Redis + proses yaddaşı) — calanmamış bal yazıları YERİNDƏ calanmış (:mod:`final_results_store`).
 
-
-def dataset(organization, period, *, online_kinds=None, refresh=False) -> dict:
-    """Keşli semestr dəsti — ``refresh`` keşi atıb yenidən hesablayır.
-
-    Keş boşdursa və dəsti başqa proses artıq qurursa (kilid), onun nəticəsi ``BUILD_WAIT_SECONDS`` gözlənilir;
-    vaxt bitsə və ya ``refresh`` istənsə — özü qurur.
-    """
-    key = cache_key(organization.pk, period.pk)
-    lock_key = f"{key}:lock"
-    if not refresh:
-        cached = _cached(key)
-        if cached is not None:
-            return cached
-        if not cache.add(lock_key, 1, BUILD_LOCK_TTL):
-            deadline = time.monotonic() + BUILD_WAIT_SECONDS
-            while time.monotonic() < deadline:
-                time.sleep(0.5)
-                cached = _cached(key)
-                if cached is not None:
-                    return cached
-    else:
-        cache.add(lock_key, 1, BUILD_LOCK_TTL)
-    try:
-        loaded = online_kinds() if callable(online_kinds) else online_kinds
-        data = build_dataset(organization, period, online_kinds=loaded)
-        cache.set(key, data, CACHE_TTL)
-    finally:
-        cache.delete(lock_key)
-    return data
-
-
-def invalidate(organization_id, period_id) -> None:
-    """Bal yazısından sonra (güzəşt, 25 % nəticəsi / apellyasiyası) semestr dəstini at — növbəti açılış təzə qurur.
-
-    Tranzaksiyanın içindən çağırılırsa ``on_commit``-də işləyir (geri qayıdan yazı keşi boşuna atmasın)."""
-    from django.db import transaction
-
-    if not organization_id or not period_id:
-        return
-    key = cache_key(organization_id, period_id)
-    transaction.on_commit(lambda: cache.delete(key))
+    ``stale_ok`` — köhnəlmiş (``CACHE_TTL``) və ya versiyası dəyişmiş dəst dərhal qaytarılır, tam qurulma
+    ``on_rebuild(organization, period)`` ilə arxa plana verilir (ekran heç vaxt tam qurulmanı gözləmir). ``missing``:
+    dəst ümumiyyətlə yoxdursa ``"build"`` — qur (kilidli, Excel / arxa plan), ``"schedule"`` — ``None`` qaytar və
+    qurulmanı arxa plana ver. ``refresh`` — tam qurulma (arxa plan işi; kilid başqasındadırsa keşdəkini qaytarır)."""
+    return final_results_store.dataset(
+        organization,
+        period,
+        online_kinds=online_kinds,
+        refresh=refresh,
+        stale_ok=stale_ok,
+        missing=missing,
+        on_rebuild=on_rebuild,
+    )
 
 
 # ── Dövr seçimi ─────────────────────────────────────────────────────────────
@@ -510,7 +528,14 @@ __all__ = [
     "build_dataset",
     "cache_key",
     "dataset",
+    "ensure",
     "invalidate",
+    "is_stale",
     "periods",
+    "remember",
     "resolve_period",
+    "stamp_of",
+    "touch_enrollments",
+    "touch_offerings",
+    "updating",
 ]

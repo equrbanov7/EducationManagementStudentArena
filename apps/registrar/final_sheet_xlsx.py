@@ -5,10 +5,13 @@ yazı ilə; bütün cədvəl nazik QARA haşiyəli; albom (landscape), eninə bi
 
     1  TƏŞKİLATIN ADI (böyük hərflə, az qaydası i → İ)
     3  Tələbələrin biliyinin çoxballı sistemlə qiymətləndirilməsi cədvəli
-    5  Müəllim: …   6  Fənn: …   7  Qrup: … · Semestr: …   8  İmza: ______
+    5  Müəllim: …   6  Fənn: …   7  Qrup: … · Tədris ili: 2026/2027 · Semestr: …   8  İmza: ______
     9  sütun başlıqları (qalın)
-       tələbə sətirləri · fəndən azad tələbələr (sonda)
+       tələbə sətirləri · fəndən azad tələbələr (sonda; «Qiymət» xanasında yekunun hərfi)
        altlıq: Seçilmiş dərs saatı · Laboratoriya işi var/yoxdur · Bal vərəqinin kodu · Çap edən şəxs + tarix
+       qiymət şkalası: A (91–100) əla · … · F (0–50) qeyri-kafi (sahib 2026-12-09)
+
+Tədris ili və semestr HƏMİŞƏ yazılır (sahib 2026-12-09: çap olunmuş vərəqdə il yox idi); dəyər yoxdursa «—».
 
 Bütün xana yazıları ``core.export_safety`` ilə (formula-bənzər ad neytrallaşdırılır).
 """
@@ -27,6 +30,7 @@ _FAILED_FILL = "FEE2E2"
 _FAILED_FONT = "B91C1C"
 _BLACK = "000000"
 _HEAD_ROWS = 8
+DASH = "—"
 
 #: Azərbaycan hərflərinin BÖYÜK yazılışı — ``str.upper()`` «i»-ni nöqtəsiz «I» edir («UNIVERSITETI»).
 _AZ_UPPER = str.maketrans({"i": "İ", "ı": "I"})
@@ -43,6 +47,7 @@ class Header:
     subject: str
     group: str
     period: str
+    year: str = ""
 
 
 @dataclass(frozen=True)
@@ -52,16 +57,19 @@ class Footer:
     code: str
     printer: str
     date: str
+    legend: str = ""
 
 
 def _texts(header: Header) -> list:
     def line(label, value):
         return f"  {label}: {value}"
 
+    term = "{year} · {period}".format(
+        year=line(pgettext(_CTX, "Tədris ili"), header.year or DASH).strip(),
+        period=line(pgettext(_CTX, "Semestr"), header.period or DASH).strip(),
+    )
     group = line(pgettext(_CTX, "Qrup"), header.group) if header.group else ""
-    if header.period:
-        period = line(pgettext(_CTX, "Semestr"), header.period).strip()
-        group = f"{group}   ·   {period}" if group else f"  {period}"
+    group = f"{group}   ·   {term}" if group else f"  {term}"
     return [
         (1, az_upper(header.organization), True),
         (3, pgettext(_CTX, "Tələbələrin biliyinin çoxballı sistemlə qiymətləndirilməsi cədvəli"), True),
@@ -93,7 +101,7 @@ def _footer_spans(count: int) -> list:
 
 def render(*, title: str, header: Header, columns: list, rows: list, exempt_rows: list, footer: Footer) -> bytes:
     """``columns`` — ``final_sheet_rows.Column``; ``rows`` — ``final_sheet_rows.sheet_rows``; ``exempt_rows`` —
-    ``[(ad, qeyd)]`` (bal sütunları «—»). Nəticə: xlsx bytes."""
+    ``[(ad, qeyd, hərf)]`` (bal sütunları «—», «Qiymət» — azad yekunun hərfi). Nəticə: xlsx bytes."""
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
@@ -136,13 +144,13 @@ def render(*, title: str, header: Header, columns: list, rows: list, exempt_rows
             if row["failed"]:
                 cell.fill = failed_fill
 
-    for name, note in exempt_rows:
+    for name, note, letter in exempt_rows:
         excel_row += 1
-        values = [excel_row - head_row, name] + ["—"] * (count - 3) + [note]
-        for col, value in enumerate(values, start=1):
-            cell = sheet_cell(ws, row=excel_row, column=col, value=value)
+        values = {"no": excel_row - head_row, "name": name, "note": note, "grade": letter or DASH}
+        for col, column in enumerate(columns, start=1):
+            cell = sheet_cell(ws, row=excel_row, column=col, value=values.get(column.key, DASH))
             cell.border = border
-            cell.alignment = left if col in (2, count) else center
+            cell.alignment = left if column.key in ("name", "note") else center
             cell.font = Font(name="Calibri", size=11, italic=True)
 
     foot_row = excel_row + 1
@@ -153,6 +161,14 @@ def render(*, title: str, header: Header, columns: list, rows: list, exempt_rows
         cell.font = Font(name="Calibri", size=11)
         cell.alignment = Alignment(vertical="center", wrap_text=True)
     ws.row_dimensions[foot_row].height = 30
+    if footer.legend:
+        legend_row = foot_row + 1
+        if count > 1:
+            ws.merge_cells(start_row=legend_row, start_column=1, end_row=legend_row, end_column=count)
+        cell = sheet_cell(ws, row=legend_row, column=1, value=footer.legend)
+        cell.font = Font(name="Calibri", size=10)
+        cell.alignment = Alignment(vertical="center", wrap_text=True)
+        ws.row_dimensions[legend_row].height = 20
 
     ws.freeze_panes = ws.cell(row=head_row + 1, column=3)
     ws.print_title_rows = f"{head_row}:{head_row}"

@@ -29,6 +29,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.utils.translation import pgettext
 
+from . import exam_score_stale
 from .exam_score_ledger import split_history
 from .models import Enrollment, ExamScoreEntry, ExamScoreEntryKind
 
@@ -184,6 +185,7 @@ def appeal_rows(post, *, reason="", note="") -> list:
                 "question_scores": None,
                 "kind": APPEAL,
                 "appeal_cell": True,
+                "orig": exam_score_stale.orig_from_post(post, key),
                 "reason": reason,
                 "note": note,
                 "evidence": None,
@@ -205,12 +207,16 @@ def save_rows(writer, *, offering, rows, by_user, request, sheet, policy, rules)
     from . import exam_score_concession  # güzəşt qüvvədədirsə xanalar dəyişmir (2026-12-08)
 
     assessment = getattr(sheet, "assessment", None) or "final"
-    rows, concession_rejected = exam_score_concession.guard_rows(rows, assessment)
     cells = [row for row in rows if row.get("appeal_cell")]
     exam = [row for row in rows if not row.get("appeal_cell")]
     appeals = latest_appeals([row.get("enrollment_id") for row in rows], assessment)
-    exam, rejected = guard_exam_rows(exam, appeals)
-    rejected = {**rejected, **concession_rejected}
+    # 2026-12-09 (server auditi): köhnə səhifə toxunulmamış / başqasının dəyişdiyi balı geri yazmasın.
+    exam, stale_exam = _stale_filter(exam, offering=offering, assessment=assessment, sheet=sheet)
+    cells, stale_cells = exam_score_stale.filter_rows(cells, current=appeals)
+    rows, concession_rejected = exam_score_concession.guard_rows(exam + cells, assessment)
+    cells = [row for row in rows if row.get("appeal_cell")]
+    exam, rejected = guard_exam_rows([row for row in rows if not row.get("appeal_cell")], appeals)
+    rejected = {**rejected, **concession_rejected, **stale_cells, **stale_exam}
     cells = [
         row
         for row in cells
@@ -220,6 +226,16 @@ def save_rows(writer, *, offering, rows, by_user, request, sheet, policy, rules)
     first = writer.save_rows(rows=exam, rules=rules, **common) if exam else _empty_result()
     second = writer.save_rows(rows=cells, rules=rules, **common) if cells else None
     return merge_results(first, second, rejected=rejected, offering=offering)
+
+
+def _stale_filter(rows, *, offering, assessment, sheet) -> tuple:
+    from .exam_score_assessment import cap_for
+
+    guarded = [row for row in rows if row.get("orig") is not None]
+    if not guarded:
+        return rows, {}
+    current = exam_score_stale.current_exam_scores(offering, assessment, [row.get("enrollment_id") for row in guarded])
+    return exam_score_stale.filter_rows(rows, current=current, sheet=sheet, cap=cap_for(offering, assessment))
 
 
 def merge_results(first, second, *, rejected=None, offering=None) -> dict:

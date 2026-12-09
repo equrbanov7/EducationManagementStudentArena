@@ -34,7 +34,7 @@ from django.utils.translation import pgettext
 from core.audit import log_actions
 
 from . import exam_score_entry as entry_service
-from . import grade_audit, interim_components
+from . import final_results_store, grade_audit, interim_components
 from .audit_write import AuditWriteFailed, audit_failure_message
 from .corrections import correction_author_name
 from .gradebook import journal_is_locked
@@ -267,6 +267,7 @@ class _MidtermSave:
             request=self.request,
         )
         ExamScoreEntry.objects.bulk_create([slot["entry"] for slot in writes])
+        final_results_store.touch_enrollments({slot["entry"].enrollment_id for slot in writes})
         try:
             log_actions(
                 entry_service.entry_log(

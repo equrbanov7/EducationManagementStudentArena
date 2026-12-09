@@ -191,6 +191,7 @@ Yazı, hadisə və bildiriş eyni müraciətin tenantına bağlı qalır.
 | `apps/registrar/management/commands/seed_western_caspian.py` | 1 | C — idarə əmrləri |
 | `apps/registrar/management/commands/undo_subject_merge.py` | 1 | C — idarə əmrləri |
 | `apps/registrar/page_contexts.py` | 1 | D — tenant konteksti itmiş səhifə fallback-i (şərhli) |
+| `apps/registrar/final_results_store.py` | 1 | D — commit-dən sonra yalnız id → (təşkilat, dövr, açılış) keş açarı xəritəsi; data qaytarılmır |
 | `apps/subject_folder/management/commands/subject_folder_digest.py` | 1 | C — idarə əmrləri |
 | `apps/subject_folder/management/commands/subject_folder_similarity.py` | 1 | C — idarə əmrləri |
 | `apps/subject_folder/management/commands/subject_folder_sync_journal.py` | 1 | C — idarə əmrləri |

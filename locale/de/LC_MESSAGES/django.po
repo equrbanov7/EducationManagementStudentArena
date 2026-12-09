@@ -112469,6 +112469,14 @@ msgid "dəyişmək üçün qalıb"
 msgstr "verbleibend zum Ändern"
 
 msgctxt "registrar.exam_score_entry"
+msgid "Dəyişmək pəncərəsi bağlandı — bu dəyişikliklər sistemə yazılmadı:"
+msgstr "Das Änderungsfenster ist abgelaufen — diese Änderungen wurden nicht gespeichert:"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bal indi yalnız «Apellyasiya» və ya RİM təqdimatı rejimində (sənədlə) dəyişdirilə bilər — rejimi seçib balı yenidən daxil edin."
+msgstr "Die Punktzahl kann jetzt nur noch im Modus «Einspruch» oder per RİM-Antrag (mit Dokument) geändert werden — Modus wählen und Punktzahl erneut eingeben."
+
+msgctxt "registrar.exam_score_entry"
 msgid "təqvimə görə"
 msgstr "laut Kalender"
 
@@ -132651,3 +132659,422 @@ msgstr ""
 "ausgeblendet. Zertifikatseinstellungen der Kurse und ausgestellte "
 "Zertifikate werden nicht gelöscht — beim Einschalten ist alles wieder da. "
 "Die QR-Prüfseite eines ausgestellten Zertifikats funktioniert immer."
+
+msgctxt "registrar.final_sheet"
+msgid "Tədris ili"
+msgstr "Studienjahr"
+
+#, python-format
+msgctxt "registrar.final_sheet"
+msgid "Qiymət şkalası: %(scale)s"
+msgstr "Notenskala: %(scale)s"
+
+msgctxt "registrar.grade_word"
+msgid "əla"
+msgstr "ausgezeichnet"
+
+msgctxt "registrar.grade_word"
+msgid "çox yaxşı"
+msgstr "sehr gut"
+
+msgctxt "registrar.grade_word"
+msgid "yaxşı"
+msgstr "gut"
+
+msgctxt "registrar.grade_word"
+msgid "kafi"
+msgstr "befriedigend"
+
+msgctxt "registrar.grade_word"
+msgid "qənaətbəxş"
+msgstr "ausreichend"
+
+msgctxt "registrar.grade_word"
+msgid "qeyri-kafi"
+msgstr "nicht bestanden"
+
+msgctxt "exams.final_results"
+msgid "Böyük semestrdə ilk hesablama bir az çəkə bilər — səhifəni bağlamayın."
+msgstr "Die erste Berechnung eines großen Semesters kann etwas dauern — bitte die Seite geöffnet lassen."
+
+msgctxt "exams.final_results"
+msgid "Yenidən cəhd et"
+msgstr "Erneut versuchen"
+
+msgctxt "exams.final_results"
+msgid "İnternet bağlantısı yoxdur. Bağlantı bərpa olunanda yenidən cəhd edin."
+msgstr "Keine Internetverbindung. Versuchen Sie es erneut, sobald die Verbindung wieder besteht."
+
+msgctxt "exams.final_results"
+msgid "Xülasə və ÜMG reytinqi yüklənmədi."
+msgstr "Übersicht und Notendurchschnitt-Rangliste konnten nicht geladen werden."
+
+msgctxt "exams.final_results"
+msgid "arxa planda yenilənir"
+msgstr "wird im Hintergrund aktualisiert"
+
+msgctxt "exams.final_results"
+msgid "Tələbənin yekun bal vərəqi"
+msgstr "Abschlussnotenblatt des Studierenden"
+
+msgctxt "exams.final_results"
+msgid "Qrupun yekun bal vərəqi"
+msgstr "Abschlussnotenblatt der Gruppe"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sənəd PDF, Word (.doc, .docx) və ya şəkil faylı olmalıdır."
+msgstr "Das Dokument muss eine PDF-, Word- (.doc, .docx) oder Bilddatei sein."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəştin səbəbi yazılmalıdır."
+msgstr "Bitte den Grund für die Kulanz angeben."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarı verən şəxsi siyahıdan seçin və ya adını və soyadını yazın."
+msgstr "Wählen Sie die entscheidende Person aus der Liste oder geben Sie Vor- und Nachnamen ein."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxsin adı və soyadı yazılmalıdır."
+msgstr "Vor- und Nachname der gewährenden Person sind anzugeben."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxsin adı çox uzundur."
+msgstr "Der Name der gewährenden Person ist zu lang."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yalnız yadda saxlanmış bala verilir — əvvəlcə imtahan balını yadda saxlayın, sonra güzəşt verin."
+msgstr "Kulanz gibt es nur auf eine gespeicherte Punktzahl — erst die Prüfungspunkte speichern, dann gewähren."
+
+msgctxt "registrar.exam_score_entry"
+msgid "səbəb"
+msgstr "Grund"
+
+msgctxt "registrar.exam_score_entry"
+msgid "yükləyən"
+msgstr "hochgeladen von"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Sənəd %(mb)s MB-dan böyük ola bilməz."
+msgstr "Das Dokument darf höchstens %(mb)s MB groß sein."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bitmiş dövrün balı kilidlidir — güzəşti yalnız RİM rəhbəri düzəliş rejimində verə / ləğv edə bilər."
+msgstr "Punkte eines abgeschlossenen Zeitraums sind gesperrt — nur die RİM-Leitung kann im Korrekturmodus Kulanz gewähren / zurücknehmen."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu sətirdə yadda saxlanmamış bal var — güzəşt yadda saxlanmış bala əlavə olunur."
+msgstr "Diese Zeile hat ungespeicherte Punkte — die Kulanz wird auf die gespeicherte Punktzahl angerechnet."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Siyahıda yoxdur — adı yanda yazın"
+msgstr "Nicht in der Liste — Namen daneben eingeben"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxs (ad, soyad)"
+msgstr "Gewährt von (Vorname, Nachname)"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Siyahıda yoxdursa: ad soyad"
+msgstr "Falls nicht in der Liste: Vor- und Nachname"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt səbəbi"
+msgstr "Grund der Kulanz"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarın sənədi (PDF / Word / şəkil)"
+msgstr "Entscheidungsdokument (PDF / Word / Bild)"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "PDF, Word (.doc, .docx) və ya şəkil, ən çox %(mb)s MB."
+msgstr "PDF, Word (.doc, .docx) oder Bild, höchstens %(mb)s MB."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Yükləyən: %(who)s — ad və vaxt avtomatik qeyd olunur."
+msgstr "Hochgeladen von: %(who)s — Name und Zeit werden automatisch erfasst."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt üçün əvvəlcə balı yadda saxlayın"
+msgstr "Für eine Kulanz zuerst die Punktzahl speichern"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Səbəb və qərarın sənədi məcburidir."
+msgstr "Die Kulanz wird auf die gespeicherte Punktzahl angerechnet; das Endergebnis darf 100 nicht überschreiten. Grund und Entscheidungsdokument sind Pflicht."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Yeni tabda tam ekranda aç"
+msgstr "In neuem Tab im Vollbild öffnen"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Menyunu göstər"
+msgstr "Menü anzeigen"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbənin balı səhifə açılandan sonra başqası tərəfindən dəyişdirilib — səhifəni yeniləyin."
+msgstr "Die Punktzahl dieses Studierenden wurde nach dem Öffnen der Seite von jemand anderem geändert — Seite neu laden."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əvvəlcə yekun imtahanın nəticəsi yazılmalıdır — sonra 25% təkrar imtahan xanası açılır."
+msgstr "Zuerst muss das Ergebnis der Abschlussprüfung eingetragen werden — dann öffnet sich die 25%-Wiederholungszelle."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tələbəyə 25% təkrar imtahan şansı verilməyib — xana şans verildikdən sonra açılır."
+msgstr "Dem Studierenden wurde keine 25%-Wiederholungschance gewährt — die Zelle öffnet sich danach."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tələbənin yeni 25% müraciətinə hələ imtahan şansı verilməyib."
+msgstr "Für den neuen 25%-Antrag wurde noch keine Prüfungschance gewährt."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Test imtahanı — təkrar imtahanın balı onlayn cəhddən avtomatik gəlir (düzəliş yalnız RİM təqdimatı ilə)."
+msgstr "Testprüfung — die Wiederholungspunktzahl kommt automatisch aus dem Online-Versuch (Korrektur nur per RİM-Antrag)."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahanın apellyasiya balı var — dəyişikliyi «Təkrar imtahan apellyasiyası» xanasında edin."
+msgstr "Die Wiederholung hat bereits eine Einspruchspunktzahl — ändern Sie sie in der Zelle «Einspruch Wiederholung»."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahanın balı təsdiqlənib — dəyişiklik yalnız apellyasiya və ya RİM təqdimatı ilə mümkündür."
+msgstr "Die Wiederholungspunktzahl ist bestätigt — Änderung nur per Einspruch oder RİM-Antrag."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əvvəlcə təkrar imtahanın balı yazılmalıdır — apellyasiya ondan sonra yazılır."
+msgstr "Zuerst muss die Wiederholungspunktzahl eingetragen werden — der Einspruch folgt danach."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahanın apellyasiya balını yalnız RİM rəhbəri və İmtahan Mərkəzi yazır."
+msgstr "Die Einspruchspunktzahl der Wiederholung tragen nur die RİM-Leitung und das Prüfungszentrum ein."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahan apellyasiyası"
+msgstr "Einspruch Wiederholung"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahan (25%)"
+msgstr "Wiederholung (25%)"
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahan (25%%)"
+msgstr "Wiederholung (25%%)"
+
+msgctxt "registrar.exam_score_retake"
+msgid "25% təkrar imtahan yalnız yekun (final) imtahana aiddir — midterm üçün yazılmır."
+msgstr "Die 25%-Wiederholung gilt nur für die Abschlussprüfung — für den Midterm wird sie nicht eingetragen."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bal rəqəm olmalıdır."
+msgstr "Die Punktzahl muss eine Zahl sein."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bal tam ədəd olmalıdır."
+msgstr "Die Punktzahl muss eine ganze Zahl sein."
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "Bal 0 ilə %(max)s arasında olmalıdır."
+msgstr "Die Punktzahl muss zwischen 0 und %(max)s liegen."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tələbə bu jurnalda tapılmadı."
+msgstr "Der Studierende wurde in diesem Journal nicht gefunden."
+
+msgctxt "registrar.exam_score_retake"
+msgid "İmtahan balının daxil edilməsi — təkrar imtahan apellyasiyası"
+msgstr "Prüfungsnoteneingabe — Einspruch Wiederholung"
+
+msgctxt "registrar.retake"
+msgid "Nəticə yalnız imtahan şansı verilmiş 25% müraciətinə yazılır."
+msgstr "Ein Ergebnis wird nur für einen 25%-Antrag mit gewährter Prüfungschance eingetragen."
+
+msgctxt "registrar.retake"
+msgid "apellyasiya ilə"
+msgstr "nach Einspruch"
+
+msgctxt "registrar.retake"
+msgid "Yenidən imtahan şansı"
+msgstr "Wiederholungschance"
+
+msgctxt "accounts.exam_score_chance"
+msgid "25% təkrar imtahan yalnız yekun (final) imtahana aiddir — midterm üçün verilmir."
+msgstr "Die 25%-Wiederholung gilt nur für die Abschlussprüfung — für den Midterm wird sie nicht gewährt."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu əməliyyat üçün icazəniz yoxdur."
+msgstr "Sie haben keine Berechtigung für diese Aktion."
+
+msgctxt "accounts.exam_score_chance"
+msgid "İmtahan komponenti düzgün deyil."
+msgstr "Ungültige Prüfungskomponente."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Fənn jurnalı tapılmadı."
+msgstr "Das Fachjournal wurde nicht gefunden."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Tələbə tapılmadı."
+msgstr "Studierender nicht gefunden."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Tələbə bu jurnalda tapılmadı."
+msgstr "Der Studierende wurde in diesem Journal nicht gefunden."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu fənn üzrə ödənişi təsdiqlənmiş və buraxılmış 25% müraciəti yoxdur — 25% şansı verilə bilməz."
+msgstr "Für dieses Fach gibt es keinen bezahlten und zugelassenen 25%-Antrag — keine 25%-Chance möglich."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Şans vermək üçün qərar səlahiyyətiniz yoxdur."
+msgstr "Sie haben keine Entscheidungsbefugnis, eine Chance zu gewähren."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Şansın səbəbini seçin."
+msgstr "Wählen Sie den Grund für die Chance."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu fənnin həmin komponentə aid imtahanını seçin."
+msgstr "Wählen Sie die Prüfung dieses Fachs für diese Komponente."
+
+msgctxt "accounts.exam_score_chance"
+msgid "25% təkrar imtahan şansı verildi — «Təkrar imtahan (25%)» xanası açıldı."
+msgstr "25%-Wiederholungschance gewährt — die Zelle «Wiederholung (25%)» ist geöffnet."
+
+#, python-format
+msgctxt "accounts.exam_score_chance"
+msgid "Yenidən imtahan şansı verildi (+%(n)s cəhd)."
+msgstr "Wiederholungschance gewährt (+%(n)s Versuch)."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahan xanasında bal 0 ilə maksimum arasında tam ədəd olmalıdır."
+msgstr "Die Wiederholungszelle muss eine ganze Zahl zwischen 0 und dem Maximum enthalten."
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "təkrar imtahan (25%%) dəyişikliyi"
+msgstr "Änderung Wiederholung (25%%)"
+
+msgctxt "registrar.exam_score_retake"
+msgid "onlayn"
+msgstr "online"
+
+msgctxt "registrar.exam_score_retake"
+msgid "sənəd"
+msgstr "Dokument"
+
+msgctxt "registrar.exam_score_retake"
+msgid "İmtahan şansı"
+msgstr "Prüfungschance"
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "Yenidən imtahan şansı (midterm və final) və ya 25%% təkrar imtahan (yalnız final). Əsas sənəd hər səbəbdə məcburidir."
+msgstr "Wiederholungschance (Midterm und Abschluss) oder 25%%-Wiederholung (nur Abschluss). Ein Nachweis ist bei jedem Grund Pflicht."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Məlumat yüklənmədi — bağlantını yoxlayıb yenidən cəhd edin."
+msgstr "Daten wurden nicht geladen — Verbindung prüfen und erneut versuchen."
+
+msgctxt "registrar.exam_score_retake"
+msgid "İmtahanı seçin."
+msgstr "Wählen Sie die Prüfung."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Şansın səbəbini seçin."
+msgstr "Wählen Sie den Grund für die Chance."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əsas sənədi (əmr / sərəncam / ərizə) yükləyin — sənədsiz şans verilmir."
+msgstr "Laden Sie den Nachweis (Anordnung / Verfügung / Antrag) hoch — ohne ihn keine Chance."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bu səbəb üçün qeyd məcburidir (ən azı __N__ simvol)."
+msgstr "Für diesen Grund ist eine Notiz Pflicht (mindestens __N__ Zeichen)."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əmr / sərəncam nömrəsi və tarixi məcburidir."
+msgstr "Nummer und Datum der Anordnung / Verfügung sind Pflicht."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bu fənn üzrə bu komponentin imtahanı tapılmadı — əvvəlcə İmtahan Mərkəzində imtahan yaradın."
+msgstr "Für diese Komponente des Fachs wurde keine Prüfung gefunden — zuerst im Prüfungszentrum anlegen."
+
+msgctxt "registrar.exam_score_retake"
+msgid "«Digər» seçildikdə səbəbi yazmaq məcburidir (ən azı __N__ simvol)."
+msgstr "Bei «Sonstiges» muss der Grund angegeben werden (mindestens __N__ Zeichen)."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Qeyd"
+msgstr "Notiz"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Səbəbi yazın"
+msgstr "Grund angeben"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Hələ şans verilməyib."
+msgstr "Noch keine Chance gewährt."
+
+msgctxt "registrar.exam_score_retake"
+msgid "verən"
+msgstr "gewährt von"
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "«Təkrar imtahan (25%%)» xanası açıqdır."
+msgstr "Die Zelle «Wiederholung (25%%)» ist geöffnet."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Verilmiş şanslar"
+msgstr "Gewährte Chancen"
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "Verilmiş şans rəsmi qeyddir və geri alınmır (25%% müraciətinin cəhdi yalnız müraciətin rəsmi bağlanması ilə geri alınır). Şans heç bir balı silmir və dəyişmir."
+msgstr "Eine gewährte Chance ist ein offizieller Eintrag und wird nicht widerrufen (ein 25%%-Versuch nur bei offiziellem Abschluss des Antrags). Eine Chance löscht oder ändert keine Punktzahl."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Səbəb"
+msgstr "Grund"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Midterm imtahanı"
+msgstr "Midterm-Prüfung"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Yekun (final) imtahan"
+msgstr "Abschlussprüfung"
+
+msgctxt "registrar.exam_score_retake"
+msgid "İmtahan"
+msgstr "Prüfung"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əmr / sərəncam №"
+msgstr "Anordnung / Verfügung Nr."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əmrin tarixi"
+msgstr "Datum der Anordnung"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Əsas sənəd (PDF / Word / şəkil, 10 MB)"
+msgstr "Nachweis (PDF / Word / Bild, 10 MB)"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Şansı ver"
+msgstr "Chance gewähren"
+
+msgctxt "accounts.exam_chance"
+msgid "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB. Sənədsiz cəhd hüququ verilmir."
+msgstr "Kopie der Anordnung / Verfügung, des Antrags oder der Entscheidung — PDF, Word, JPG oder PNG, max. 10 MB. Ohne Dokument wird kein Versuch gewährt."
+
+msgctxt "upload.security.error"
+msgid "Makros (VBA) olan ofis faylı qəbul edilmir — sənədi makrossuz (.docx və ya PDF) saxlayıb yükləyin."
+msgstr "Office-Dateien mit Makros (VBA) werden nicht angenommen — Dokument ohne Makros (.docx oder PDF) speichern und hochladen."
+
+msgctxt "accounts.exam_score_chance"
+msgid "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."
+msgstr "Diese Chance wurde soeben gewährt — die wiederholte Übermittlung hat keinen neuen Versuch erzeugt."

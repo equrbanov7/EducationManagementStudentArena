@@ -15,7 +15,7 @@ from django.core.management.base import CommandError
 from apps.exams.services import exam_journal_link
 from apps.exams.tests.test_exam_journal_gaps_2026_10_27 import _GapSetup
 from apps.organizations.models import OrgUnit
-from apps.registrar import exam_result_gaps
+from apps.registrar import exam_result_gaps, final_results_store
 from apps.registrar.models import ComponentScore, CourseOffering, Enrollment
 from core.constants import OrgUnitType
 from core.rls import bypass_rls
@@ -171,7 +171,8 @@ class EnrollmentHookTests(_AuditSetup):
             row = Enrollment.objects.get(pk=self.enrollment.pk)
             row.absence_hours = 2
             row.save(update_fields=["absence_hours"])
-        self.assertEqual(len(callbacks), 0)
+        # «Yekun nəticələr» qarmağı (2026-12-09) bu sahəni izləyir — burada yalnız bu modulun öz qarmağı yoxlanır.
+        self.assertEqual([cb for cb in callbacks if cb is not final_results_store._flush], [])
         with bypass_rls(), self.captureOnCommitCallbacks(execute=True):
             row.status = "enrolled"
             row.save(update_fields=["status", "updated_at"])

@@ -22,7 +22,7 @@ from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 
-from apps.registrar import grade_audit
+from apps.registrar import final_results_store, grade_audit
 from apps.registrar import selfwork_points as rules
 from apps.registrar import selfwork_structure as structure
 from apps.registrar.gradebook import journal_is_locked, mark_edit_window
@@ -324,6 +324,7 @@ def set_selfwork_marks(*, offering, cells, by_user=None, allow_locked=False) -> 
         SelfWorkMark.objects.bulk_update(
             list(updated.values()), ["done", "points", "graded_at", "entered_by", "updated_at"]
         )
+    final_results_store.touch_enrollments({mark.enrollment_id for mark in [*created.values(), *updated.values()]})
     grade_audit.log_grade_changes(offering=offering, by_user=by_user, kind="component", changes=changes)
     return accepted, rejected
 

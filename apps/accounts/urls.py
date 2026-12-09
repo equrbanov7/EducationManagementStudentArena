@@ -13,6 +13,7 @@ from .views import account_username_change as username_change_views
 from .views import accounting as accounting_views
 from .views import accounting_rates as accounting_rates_views
 from .views import creative_work_subjects as creative_work_subjects_views
+from .views import exam_score_chance as exam_score_chance_views
 from .views import exam_score_draft as exam_score_draft_views
 from .views import exam_score_entry_changes as exam_score_changes_views
 from .views import exam_score_import as exam_score_import_views
@@ -257,6 +258,8 @@ urlpatterns = [
     path("imtahan-bali/", views.exam_score_entry, name="exam_score_entry"),
     # 2026-10-25 — qaralama (avtomatik saxlanma): səhifə yenilənsə də daxil edilən ballar itməsin.
     path("imtahan-bali/qaralama/", exam_score_draft_views.exam_score_draft, name="exam_score_draft"),
+    # 2026-12-09 — tələbənin adına klik: 25% / yeni imtahan şansı dialoqu (yalnız final).
+    path("imtahan-bali/sans/", exam_score_chance_views.exam_score_chance, name="exam_score_chance"),
     # 2026-09-12 — balların FAYLDAN (XLSX/CSV) köçürülməsi: doldurulmuş şablon,
     # quru icra (heç nə yazmır) və tətbiq (yazı yalnız registrar servisindən).
     path(

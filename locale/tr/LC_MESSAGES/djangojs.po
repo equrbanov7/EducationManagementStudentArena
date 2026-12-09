@@ -4202,3 +4202,11 @@ msgid "%(n)s gün"
 msgid_plural "%(n)s gün"
 msgstr[0] "%(n)s gün"
 msgstr[1] "%(n)s gün"
+
+msgctxt "core.sticky_hscroll"
+msgid "Sola sürüşdür"
+msgstr "Sola kaydır"
+
+msgctxt "core.sticky_hscroll"
+msgid "Sağa sürüşdür"
+msgstr "Sağa kaydır"

@@ -37,6 +37,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import pgettext
 
@@ -62,6 +63,9 @@ from .models import (
 from .retake_services import actor_label, clean_upload, lock, record_event, transition
 
 _CTX = "registrar.retake"
+
+#: Əl yazısının növü (``initial`` / ``window_edit`` / ``correction``) hadisənin ``metadata``-sında — bal ekranı.
+MANUAL_ENTRY_KEY = "entry"
 
 logger = logging.getLogger(__name__)
 
@@ -188,7 +192,11 @@ def _apply(application, score, *, actor, role, source, note="", metadata=None, r
         "source": source,
         **(metadata or {}),
     }
-    final_results.invalidate(application.organization_id, application.enrollment.offering.period_id)
+    final_results.invalidate(
+        application.organization_id,
+        application.enrollment.offering.period_id,
+        offering_ids=[application.enrollment.offering_id],
+    )
     if application.status == RetakeStatus.COMPLETED:
         application.save(update_fields=["updated_at", *_RESULT_FIELDS])
         _result_event(
@@ -268,8 +276,14 @@ def has_later_manual_appeal(application, attempt) -> bool:
     ``exam_score_precedence.has_later_authoritative_entry``-nin 25 % güzgüsü (review 2026-12-08): İmtahan Mərkəzinin
     apellyasiya qərarı onlayn cəhdin sonrakı avtomatik yenidən sinxronundan (açar düzəlişi, ``sync_final_scores``,
     rəqəmsal apellyasiya — ``appeal_id``) ÜSTÜNDÜR — həmin yazı balı səssizcə əzməməlidir. ``finished_at`` yoxdursa
-    istənilən əl apellyasiyası üstündür."""
-    events = application.events.filter(action=RetakeEventAction.RESULT_RECORDED, metadata__appeal=True)
+    istənilən əl apellyasiyası üstündür.
+
+    2026-12-09: «İmtahan balının daxil edilməsi» ekranının «Təkrar imtahan (25%)» xanasından ƏL İLƏ yazılmış bal
+    (pəncərə düzəlişi / RİM təqdimatı — ``metadata.entry``, :func:`record_entry_result`) da eyni qaydaya tabedir:
+    əsas imtahanın ``has_later_authoritative_entry`` güzgüsü."""
+    events = application.events.filter(action=RetakeEventAction.RESULT_RECORDED).filter(
+        Q(metadata__appeal=True) | Q(metadata__has_key=MANUAL_ENTRY_KEY)
+    )
     finished_at = getattr(attempt, "finished_at", None)
     if finished_at is not None:
         events = events.filter(created_at__gte=finished_at)
@@ -305,6 +319,48 @@ def record_attempt_result(*, application, score, attempt, by_user=None, appeal_i
         source=RetakeResultSource.EXAM_ENTRY,
         metadata=metadata,
     )
+    return application
+
+
+# ── «İmtahan balının daxil edilməsi» ekranının 25 % xanası (sahib 2026-12-09) ─
+
+
+@transaction.atomic
+def record_entry_result(*, actor, application, score, entry, note="", metadata=None, request=None):
+    """Bal ekranının «Təkrar imtahan (25%)» xanası: ilk yazı (``exam_granted`` → ``completed``) və ya düzəliş.
+
+    Qapılar (yekun nəticə, verilmiş şans, pəncərə / RİM təqdimatı) çağıranda — ``exam_score_retake_write``-dadır;
+    burada yalnız status + tavan yoxlanır və MÖVCUD yazı yolu (:func:`_apply`) işləyir: ``ResitRecord`` + müraciətin
+    ``result_*`` sahələri ``compute_final_result``-dan, ``RESULT_RECORDED`` hadisəsi ``metadata.entry`` ilə."""
+    application = lock(application.pk, application.organization)
+    if application.kind != RetakeKind.RETAKE_25 or application.status not in RESULT_ACCEPTING:
+        raise ValidationError(pgettext(_CTX, "Nəticə yalnız imtahan şansı verilmiş 25% müraciətinə yazılır."))
+    value = clean_score(score, cap=score_cap(application))
+    previous = application.result_score
+    was_completed = application.status == RetakeStatus.COMPLETED
+    _apply(
+        application,
+        value,
+        actor=actor,
+        role=RetakeActorRole.EXAM_CENTER,
+        source=RetakeResultSource.MANUAL,
+        note=note,
+        metadata={**(metadata or {}), MANUAL_ENTRY_KEY: str(entry)},
+        request=request,
+    )
+    if was_completed:  # ilk yazının auditi ``transition``-dadır; düzəlişinki burada
+        log_action(
+            AuditAction.UPDATE,
+            user=actor,
+            organization=application.organization,
+            obj=application,
+            reason=f"retake_result_entry: {entry}",
+            request=request,
+            resource_type="retake_application",
+            resource_id=str(application.pk),
+            old_values={"result_score": str(previous)},
+            new_values={"result_score": str(value), MANUAL_ENTRY_KEY: str(entry)},
+        )
     return application
 
 
@@ -372,6 +428,7 @@ def record_appeal(*, actor, organization, application_id, score, note="", docume
 
 
 __all__ = [
+    "MANUAL_ENTRY_KEY",
     "RESULT_ACCEPTING",
     "appeal_recordable",
     "application_for_attempt",
@@ -380,6 +437,7 @@ __all__ = [
     "has_later_manual_appeal",
     "record_appeal",
     "record_attempt_result",
+    "record_entry_result",
     "record_result",
     "score_cap",
 ]

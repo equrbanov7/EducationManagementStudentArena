@@ -580,9 +580,18 @@ def run_export_job(job_id):
 
 
 @shared_task(name="exams.warm_final_results", ignore_result=True, soft_time_limit=600, time_limit=660)
-def warm_final_results() -> str:
-    """«Yekun imtahan nəticələri»: aktiv təşkilatların cari semestr dəstini keşə əvvəlcədən qurur (2026-12-06)."""
-    from apps.exams.services.final_results_warm import warm_current_periods
+def warm_final_results(scope: str = "recent") -> str:
+    """«Yekun nəticələr» dəstləri: ``recent`` — cari / əvvəlki / illik ÜMG semestrləri, ``all`` — gecə hamısı."""
+    from apps.exams.services.final_results_warm import warm_periods
 
     with _worker_bypass_scope():
-        return "; ".join(warm_current_periods())
+        return "; ".join(warm_periods(scope))
+
+
+@shared_task(name="exams.rebuild_final_results", ignore_result=True, soft_time_limit=600, time_limit=660)
+def rebuild_final_results(organization_id: str, period_id: str) -> str:
+    """Köhnəlmiş «Yekun nəticələr» dəstini arxa planda yenidən qurur (2026-12-09, ``schedule_rebuild``)."""
+    from apps.exams.services.final_results_warm import rebuild_period
+
+    with _worker_bypass_scope():
+        return rebuild_period(organization_id, period_id)

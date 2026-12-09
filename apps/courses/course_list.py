@@ -25,7 +25,6 @@ from django.utils.translation import pgettext
 
 from apps.exams.models import Exam
 from apps.exams.public import without_disabled_practical_exams
-from core.search_text import tolerant_q
 from core.ui import status_catalog
 
 from . import dashboard_sources, presentation
@@ -38,6 +37,7 @@ from .areas import (
     certificate_keys,
     certificate_q,
 )
+from .certificates.description_search import course_search_q
 from .certificates.switch import certificates_enabled
 from .engagement import like_count_expression, viewer_count_expression
 from .models import Course, CourseMembership, CourseTopic
@@ -269,9 +269,11 @@ def _apply_filters(queryset, state):
     period_id = _uuid_or_none(state["period"])
     if period_id:
         queryset = queryset.filter(period_id=period_id)
-    search_q = tolerant_q(
+    # 2026-12-09: sertifikat sönülüdürsə təsvirin gizlənən sertifikat cümlələri axtarışda sayılmır.
+    search_q = course_search_q(
         state["q"],
-        ("title", "description", "syllabus__subject__name", "subject__name"),
+        queryset,
+        fields=("title", "description", "syllabus__subject__name", "subject__name"),
         compact_fields=("syllabus__subject__code", "subject__code"),
     )
     if search_q is not None:

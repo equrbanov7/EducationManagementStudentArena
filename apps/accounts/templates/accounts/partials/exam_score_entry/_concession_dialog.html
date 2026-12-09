@@ -8,7 +8,7 @@
 Sətir düyməsi (`data-ese-concession-open`) dialoqu açır; sətrin dəyərləri data-atributlardan
 `exam_score_entry_concession.js` ilə doldurulur. Server qaydası: `apps/registrar/exam_score_concession.py`.{% endcomment %}
 {% trans "Güzəşt ver" context "registrar.exam_score_entry" as ese_con_title %}
-{% trans "Güzəşt mövcud bala əlavə olunur; yekun bal 100-ü keçə bilməz. Qərarın sənədi məcburidir." context "registrar.exam_score_entry" as ese_con_sub %}
+{% trans "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Səbəb və qərarın sənədi məcburidir." context "registrar.exam_score_entry" as ese_con_sub %}
 {% trans "Güzəşti təsdiq et" context "registrar.exam_score_entry" as ese_con_submit %}
 {% include "partials/ems_ui/_form_dialog.html" with form_dialog_id="eseConcessionDialog" form_dialog_title=ese_con_title form_dialog_subtitle=ese_con_sub form_dialog_body_include="accounts/partials/exam_score_entry/_concession_body.html" form_dialog_action=s.concession_post_url form_dialog_hidden=s.concession_grant_hidden form_dialog_data=s.concession_grant_attrs form_dialog_submit_label=ese_con_submit concession_mode="grant" %}
 {% trans "Güzəşti ləğv et" context "registrar.exam_score_entry" as ese_rev_title %}

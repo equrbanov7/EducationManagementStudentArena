@@ -20,7 +20,7 @@ from django.utils import timezone
 from apps.exams.models import Exam, ExamStudentPin
 from apps.exams.services.unit_pin_sync import sync_student_pins_for_unit
 from apps.organizations.models import AcademicPeriod, Membership, Organization, OrgUnit
-from apps.registrar import movements, transfer
+from apps.registrar import final_results_store, movements, transfer
 from apps.registrar.models import Curriculum, Program, StudentAcademicRecord
 from core.constants import AcademicPeriodType, OrganizationType, OrgUnitType
 from core.rls import bypass_rls
@@ -173,7 +173,8 @@ class GroupTransferPinSyncTests(TestCase):
         with self.captureOnCommitCallbacks(execute=True) as callbacks, bypass_rls():
             self.record.education_form = self.record.education_form
             self.record.save(update_fields=["education_form", "updated_at"])
-        self.assertEqual(len(callbacks), 0)
+        # «Yekun nəticələr» qarmağı (2026-12-09) bu sahəni izləyir — burada yalnız bu modulun öz qarmağı yoxlanır.
+        self.assertEqual([cb for cb in callbacks if cb is not final_results_store._flush], [])
 
         with self.captureOnCommitCallbacks(execute=True), bypass_rls():
             self.record.status = "expelled"

@@ -7,11 +7,12 @@ heyətin iz görünüşündə EYNİ partial (sahibin 2026-09-07 memo-su: koordin
     <li class="rt-history__item">
         <div class="rt-history__head">
             <strong class="rt-history__subject">{{ h.subject.name }}</strong>
-            <span class="ems-badge ems-badge--info">{% blocktrans with n=h.attempt_count context "registrar.retake" %}25% cəhd sayı: {{ n }}{% endblocktrans %}</span>
+            {% if h.chance_only %}<span class="ems-badge ems-badge--info">{% trans "Yenidən imtahan şansı" context "registrar.retake" %}</span>
+            {% else %}<span class="ems-badge ems-badge--info">{% blocktrans with n=h.attempt_count context "registrar.retake" %}25% cəhd sayı: {{ n }}{% endblocktrans %}</span>{% endif %}
             {% if h.final_passed is True %}<span class="ems-badge ems-badge--success">{% trans "Son nəticə: keçdi" context "registrar.retake" %}</span>
             {% elif h.final_passed is False %}<span class="ems-badge ems-badge--danger">{% trans "Son nəticə: keçmədi" context "registrar.retake" %}</span>{% endif %}
         </div>
-        <p class="rt-history__chain">{{ h.chain }}</p>
+        {% if h.chain %}<p class="rt-history__chain">{{ h.chain }}</p>{% endif %}
         {% if h.attempts %}
         <div class="ems-tablewrap rt-history__table">
             <table class="ems-table ems-table--stack">

@@ -316,7 +316,8 @@ class JointJournalTests(TestCase):
         self.assertRedirects(response, url)
         self.assertEqual(Lesson.objects.count(), 2)
 
-    def test_locked_second_member_cell_rolls_back_new_first_member_mark(self):
+    def test_locked_second_member_cell_is_returned_and_first_member_mark_is_kept(self):
+        # Audit 2026-12-09: one locked cell no longer rolls back (and loses) every typed value of the batch.
         lessons = self.lessons()
         last = joint_journal.resolve(**self.args()).offerings[-1]
         index = next(i for i, enrollment in enumerate(self.enrollments) if enrollment.offering_id == last.pk)
@@ -327,11 +328,42 @@ class JointJournalTests(TestCase):
             status="absent",
             entered_by=None,
         )
-        with self.assertRaises(joint_journal.JointJournalError):
-            joint_journal.save_marks(**self.args(), entries=self.entries(lessons))
-        self.assertEqual(list(LessonMark.objects.values_list("pk", flat=True)), [locked.pk])
+        report = joint_journal.save_marks(**self.args(), entries=self.entries(lessons))
+        self.assertEqual(report["written"], 1)
+        self.assertEqual(
+            [cell["key"] for cell in report["locked_cells"]], [f"{lessons[index].pk}__{locked.enrollment_id}"]
+        )
+        self.assertTrue(report["locked_cells"][0]["message"])
+        self.assertEqual(LessonMark.objects.count(), 2)
         locked.refresh_from_db()
         self.assertEqual(locked.status, "absent")
+
+    def test_stale_joint_sheet_does_not_overwrite_newer_mark(self):
+        # Audit 2026-12-09: orig__/origsent__ reach the canonical save path (journal_mark_version).
+        lessons = self.lessons()
+        newer = LessonMark.objects.create(
+            organization=self.org,
+            lesson=lessons[0],
+            enrollment=self.enrollments[0],
+            status="absent",
+            entered_by=self.teacher,
+        )
+        url = reverse("registrar:joint_journal", args=[self.row.pk, "lecture"])
+        page = self._client().get(url)
+        self.assertContains(page, f'name="orig__{lessons[0].pk}__{self.enrollments[0].pk}" value="absent|"')
+        data = {"action": "save_marks"}
+        for lesson, enrollment in zip(lessons, self.enrollments):
+            data[f"att__{lesson.pk}__{enrollment.pk}"] = "present"
+            data[f"orig__{lesson.pk}__{enrollment.pk}"] = ""  # the sheet was opened before «q/b» was saved
+        response = self._client().post(url, data)
+        self.assertRedirects(response, url)
+        newer.refresh_from_db()
+        self.assertEqual(newer.status, "absent")
+        self.assertEqual(LessonMark.objects.get(enrollment=self.enrollments[1]).status, "present")
+        data[f"origsent__{lessons[0].pk}__{self.enrollments[0].pk}"] = "absent|"  # own lost send → not a conflict
+        self._client().post(url, data)
+        newer.refresh_from_db()
+        self.assertEqual(newer.status, "present")
 
     def test_journal_lock_refuses_entire_joint_write_and_disables_http_grid(self):
         lessons = self.lessons()

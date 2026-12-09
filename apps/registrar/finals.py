@@ -278,11 +278,12 @@ def compute_final_result(*, enrollment, scheme=None, organization=None, exempt=N
     bonus = final_grade.bonus if final_grade is not None else Decimal("0")
     graded = effective_exam is not None
     total = total_for(entry_score, effective_exam, bonus)  # tam ədəd — hərf və keçid bundan hesablanır
-    letter, gpa = score_to_letter(total, organization)
     exam_ok = graded and effective_exam >= scheme.min_final_exam_score
     passed = graded and not barred and total >= scheme.pass_threshold and exam_ok
     # Failed once we can judge it: barred (no exam needed) or graded-but-not-passed.
     failed = barred or (graded and not passed)
+    # Sahib 2026-12-09: kəsilmiş nəticə (imtahan < minimum da) yekundan asılı olmayaraq F — TƏK qayda.
+    letter, gpa = grading_scale.result_letter(total, failed=failed, organization=organization)
     entry_only = legacy_level_entry_only(enrollment, frozen=eligibility.get("frozen"), graded=graded, barred=barred)
     if entry_only:
         # Sahib 2026-11-09: köçürülmüş səviyyə kursu imtahansızdır — yekun = giriş balı, keçilmiş sayılır.

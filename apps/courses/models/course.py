@@ -287,6 +287,16 @@ class Course(models.Model):
         return self.title
 
     @property
+    def public_description(self):
+        """Göstəriləcək təsvir — kurs sertifikatları sönülüdürsə sertifikat cümlələri çıxarılır (2026-12-09).
+
+        Bazadakı ``description`` dəyişmir; redaktə forması xam mətni göstərir.
+        """
+        from apps.courses.certificates.description import public_description
+
+        return public_description(self.description)
+
+    @property
     def area_display(self):
         return area_label(self.area)
 
