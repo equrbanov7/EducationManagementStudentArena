@@ -130076,3 +130076,86 @@ msgstr "Təkrar imtahanın apellyasiya balı yazıldı."
 msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sənəd PDF, Word (.doc, .docx) və ya şəkil faylı olmalıdır."
+msgstr "Sənəd PDF, Word (.doc, .docx) və ya şəkil faylı olmalıdır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəştin səbəbi yazılmalıdır."
+msgstr "Güzəştin səbəbi yazılmalıdır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarı verən şəxsi siyahıdan seçin və ya adını və soyadını yazın."
+msgstr "Qərarı verən şəxsi siyahıdan seçin və ya adını və soyadını yazın."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxsin adı və soyadı yazılmalıdır."
+msgstr "Güzəşt edən şəxsin adı və soyadı yazılmalıdır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxsin adı çox uzundur."
+msgstr "Güzəşt edən şəxsin adı çox uzundur."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yalnız yadda saxlanmış bala verilir — əvvəlcə imtahan balını yadda saxlayın, sonra güzəşt verin."
+msgstr "Güzəşt yalnız yadda saxlanmış bala verilir — əvvəlcə imtahan balını yadda saxlayın, sonra güzəşt verin."
+
+msgctxt "registrar.exam_score_entry"
+msgid "səbəb"
+msgstr "səbəb"
+
+msgctxt "registrar.exam_score_entry"
+msgid "yükləyən"
+msgstr "yükləyən"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Sənəd %(mb)s MB-dan böyük ola bilməz."
+msgstr "Sənəd %(mb)s MB-dan böyük ola bilməz."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bitmiş dövrün balı kilidlidir — güzəşti yalnız RİM rəhbəri düzəliş rejimində verə / ləğv edə bilər."
+msgstr "Bitmiş dövrün balı kilidlidir — güzəşti yalnız RİM rəhbəri düzəliş rejimində verə / ləğv edə bilər."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu sətirdə yadda saxlanmamış bal var — güzəşt yadda saxlanmış bala əlavə olunur."
+msgstr "Bu sətirdə yadda saxlanmamış bal var — güzəşt yadda saxlanmış bala əlavə olunur."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Siyahıda yoxdur — adı yanda yazın"
+msgstr "Siyahıda yoxdur — adı yanda yazın"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxs (ad, soyad)"
+msgstr "Güzəşt edən şəxs (ad, soyad)"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Siyahıda yoxdursa: ad soyad"
+msgstr "Siyahıda yoxdursa: ad soyad"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt səbəbi"
+msgstr "Güzəşt səbəbi"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarın sənədi (PDF / Word / şəkil)"
+msgstr "Qərarın sənədi (PDF / Word / şəkil)"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "PDF, Word (.doc, .docx) və ya şəkil, ən çox %(mb)s MB."
+msgstr "PDF, Word (.doc, .docx) və ya şəkil, ən çox %(mb)s MB."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Yükləyən: %(who)s — ad və vaxt avtomatik qeyd olunur."
+msgstr "Yükləyən: %(who)s — ad və vaxt avtomatik qeyd olunur."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt üçün əvvəlcə balı yadda saxlayın"
+msgstr "Güzəşt üçün əvvəlcə balı yadda saxlayın"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Səbəb və qərarın sənədi məcburidir."
+msgstr "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Səbəb və qərarın sənədi məcburidir."

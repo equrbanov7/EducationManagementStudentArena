@@ -131094,3 +131094,86 @@ msgstr "Балл апелляции пересдачи записан."
 msgctxt "registrar.retake"
 msgid "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır."
 msgstr "Балл апелляции записывается только для завершённого заявления на 25% с записанным результатом."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sənəd PDF, Word (.doc, .docx) və ya şəkil faylı olmalıdır."
+msgstr "Документ должен быть файлом PDF, Word (.doc, .docx) или изображением."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəştin səbəbi yazılmalıdır."
+msgstr "Укажите причину льготы."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarı verən şəxsi siyahıdan seçin və ya adını və soyadını yazın."
+msgstr "Выберите лицо, принявшее решение, из списка или введите его имя и фамилию."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxsin adı və soyadı yazılmalıdır."
+msgstr "Введите имя и фамилию лица, предоставившего льготу."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxsin adı çox uzundur."
+msgstr "Имя лица, предоставившего льготу, слишком длинное."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yalnız yadda saxlanmış bala verilir — əvvəlcə imtahan balını yadda saxlayın, sonra güzəşt verin."
+msgstr "Льгота добавляется только к сохранённому баллу — сначала сохраните балл за экзамен, затем дайте льготу."
+
+msgctxt "registrar.exam_score_entry"
+msgid "səbəb"
+msgstr "причина"
+
+msgctxt "registrar.exam_score_entry"
+msgid "yükləyən"
+msgstr "загрузил"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Sənəd %(mb)s MB-dan böyük ola bilməz."
+msgstr "Документ не может быть больше %(mb)s МБ."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bitmiş dövrün balı kilidlidir — güzəşti yalnız RİM rəhbəri düzəliş rejimində verə / ləğv edə bilər."
+msgstr "Баллы завершённого периода заблокированы — дать / отменить льготу может только руководитель РИМ в режиме исправления."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu sətirdə yadda saxlanmamış bal var — güzəşt yadda saxlanmış bala əlavə olunur."
+msgstr "В этой строке есть несохранённый балл — льгота добавляется к сохранённому баллу."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Siyahıda yoxdur — adı yanda yazın"
+msgstr "Нет в списке — впишите имя рядом"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt edən şəxs (ad, soyad)"
+msgstr "Кто предоставил (имя, фамилия)"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Siyahıda yoxdursa: ad soyad"
+msgstr "Если нет в списке: имя фамилия"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt səbəbi"
+msgstr "Причина льготы"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qərarın sənədi (PDF / Word / şəkil)"
+msgstr "Документ решения (PDF / Word / изображение)"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "PDF, Word (.doc, .docx) və ya şəkil, ən çox %(mb)s MB."
+msgstr "PDF, Word (.doc, .docx) или изображение, не более %(mb)s МБ."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Yükləyən: %(who)s — ad və vaxt avtomatik qeyd olunur."
+msgstr "Загружает: %(who)s — имя и время записываются автоматически."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt üçün əvvəlcə balı yadda saxlayın"
+msgstr "Чтобы дать льготу, сначала сохраните балл"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Səbəb və qərarın sənədi məcburidir."
+msgstr "Льгота добавляется к сохранённому баллу; итог не может превышать 100. Причина и документ решения обязательны."

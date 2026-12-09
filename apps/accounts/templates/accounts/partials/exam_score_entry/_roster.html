@@ -37,7 +37,8 @@ sahələr `disabled` (POST-a düşmür); düzəliş rejimində forma `correction
 apellyasiyadan əvvəlki balı göstərir — yekun bal apellyasiya balıdır (`registrar/exam_score_appeal.py`).
 2026-12-08 (sahib): «Güzəşt» sütunu apellyasiyanın yanında (`data-ese-concession-cell`) — qüvvədə olan güzəşt «+2»,
 verə bilənə (İM rəhbəri / əməkdaşı, RİM rəhbəri) «+» düyməsi dialoq açır (`exam_score_entry_concession.js`); güzəşt
-olan sətirdə imtahan və apellyasiya xanaları kilidlidir (əvvəl güzəşt ləğv edilir).{% endcomment %}
+olan sətirdə imtahan və apellyasiya xanaları kilidlidir (əvvəl güzəşt ləğv edilir). 2026-12-09: düymə bal yazılmamış
+sətirdə də var — dialoq «əvvəlcə balı yadda saxlayın» deyir.{% endcomment %}
 <section class="ems-card ese-card ese-roster">
   <div class="ems-card__head">
     <div>
@@ -103,6 +104,7 @@ olan sətirdə imtahan və apellyasiya xanaları kilidlidir (əvvəl güzəşt l
             {% trans "Güzəşt verilib — əvvəl güzəşti ləğv edin." context "registrar.exam_score_entry" as ese_concession_lock %}
             {% trans "Güzəşt ver" context "registrar.exam_score_entry" as ese_concession_grant %}
             {% trans "Güzəşti ləğv et" context "registrar.exam_score_entry" as ese_concession_revoke %}
+            {% trans "Güzəşt üçün əvvəlcə balı yadda saxlayın" context "registrar.exam_score_entry" as ese_concession_save_first %}
             {% for row in s.rows %}
             {% if row.is_subgroup %}{% ifchanged row.is_subgroup %}{% comment %}Sahib 2026-11-18: alt qrup tələbələri jurnaldakı kimi ən aşağıda,
                ayrıca başlıq altında; balı eyni xanalardan yazılır (sətir quruluşu dəyişmir).{% endcomment %}
@@ -140,26 +142,27 @@ olan sətirdə imtahan və apellyasiya xanaları kilidlidir (əvvəl güzəşt l
                 </div>
               </td>
               {% endwith %}
+              {% comment %}2026-12-09 (prod: xana «—», klik heç nə etmirdi): verə bilənə xana HƏR sətirdə düymədir —
+                 bal hələ yadda saxlanmayıbsa / sətir kilidlidirsə dialoq sahələr yerinə aydın mesaj göstərir
+                 (`data-blocked`, `row.concession_block`). Başqalarına yalnız oxunan çip / «—».{% endcomment %}
               <td class="ese-td--num ese-td--concession" data-ese-concession-cell>
-                {% if row.concession_set %}
-                {% if s.can_grant_concession and not row.locked %}
+                {% if s.can_grant_concession and row.concession_set %}
                 <button type="button" class="ems-badge ems-badge--success ese-concession-chip" tabindex="-1" data-ese-concession-open="revoke"
-                        data-enrollment="{{ row.enrollment.id }}" data-student="{{ row.name }}" data-concession="{{ row.concession_display }}"
-                        data-decider="{{ row.concession_entry.decided_by|default:'' }}"
-                        title="{% trans 'qərar' context 'registrar.exam_score_entry' %}: {{ row.concession_entry.decided_by|default:'—' }}"
-                        aria-label="{{ ese_concession_revoke }} — {{ row.name }}">{{ row.concession_display }}</button>
-                {% else %}
-                <span class="ems-badge ems-badge--success ese-concession-chip" title="{% trans 'qərar' context 'registrar.exam_score_entry' %}: {{ row.concession_entry.decided_by|default:'—' }}">{{ row.concession_display }}</span>
-                {% endif %}
-                {% if row.concession_effective %}<span class="ese-concession-eff">= {{ row.concession_effective }}</span>{% endif %}
-                {% elif s.can_grant_concession and row.has_score and not row.locked %}
-                <button type="button" class="ems-btn ems-btn--sm ems-btn--ghost ese-concession-add" tabindex="-1" data-ese-concession-open="grant"
-                        data-enrollment="{{ row.enrollment.id }}" data-student="{{ row.name }}" data-current="{{ row.concession_current }}"
-                        data-cap="{{ row.concession_cap }}" data-raw-total="{{ row.concession_raw_total }}" data-max="{{ row.concession_max }}"
-                        aria-label="{{ ese_concession_grant }} — {{ row.name }}" title="{{ ese_concession_grant }}"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                        data-blocked="{{ row.concession_block }}" data-enrollment="{{ row.enrollment.id }}" data-student="{{ row.name }}"
+                        data-concession="{{ row.concession_display }}" data-decider="{{ row.concession_entry.decided_by|default:'' }}"
+                        title="{{ row.concession_tooltip }}" aria-label="{{ ese_concession_revoke }} — {{ row.name }}">{{ row.concession_display }}</button>
+                {% elif s.can_grant_concession %}
+                <button type="button" class="ems-btn ems-btn--sm ems-btn--ghost ese-concession-add{% if row.concession_block %} is-blocked{% endif %}" tabindex="-1" data-ese-concession-open="grant"
+                        data-blocked="{{ row.concession_block }}" data-enrollment="{{ row.enrollment.id }}" data-student="{{ row.name }}"
+                        data-current="{{ row.concession_current }}" data-cap="{{ row.concession_cap }}" data-raw-total="{{ row.concession_raw_total }}"
+                        data-max="{{ row.concession_max }}" aria-label="{{ ese_concession_grant }} — {{ row.name }}"
+                        title="{% if row.concession_block == 'no_score' %}{{ ese_concession_save_first }}{% else %}{{ ese_concession_grant }}{% endif %}"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                {% elif row.concession_set %}
+                <span class="ems-badge ems-badge--success ese-concession-chip" title="{{ row.concession_tooltip }}">{{ row.concession_display }}</span>
                 {% else %}
                 <span class="ese-concession-none">—</span>
                 {% endif %}
+                {% if row.concession_set and row.concession_effective %}<span class="ese-concession-eff">= {{ row.concession_effective }}</span>{% endif %}
               </td>
               <td class="ese-td--num ese-td--final{% if row.appeal_set %} has-appeal{% endif %}" data-ese-final-cell>
                 <input type="number" class="ems-input ese-score ese-total{% if s.question_count %} is-readonly{% endif %}" name="score__{{ row.enrollment.id }}"

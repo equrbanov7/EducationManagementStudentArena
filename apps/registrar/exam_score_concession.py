@@ -4,14 +4,14 @@ Sahib: «Güzəşt o balın üzərinə gəlir, yekunu keçməsin — tələbə 7
 
 * **Kim verir** — İmtahan Mərkəzinin rəhbəri / əməkdaşı və RİM rəhbəri (superadmin də): apellyasiya icazəsi ilə
   EYNİ açar (:func:`can_grant` = ``exam_score_period_lock.change_permissions(...)[1]``). Qalanlar yalnız görür.
-* **«Kimin qərarı ilə»** — :func:`candidates`: təşkilatın həmin üç rolda AKTİV üzvləri (BİR sorğu) + cari aktor
-  (defolt seçili). Server siyahıdan kənar ``decided_by``-ı rədd edir (saxta POST).
+* **«Güzəşt edən şəxs»** (2026-12-09) — ad + soyad sərbəst mətndir; :func:`candidates` (həmin üç rolun AKTİV üzvləri
+  + cari aktor, BİR sorğu) yalnız təklifdir — sahələr və yoxlama ``exam_score_concession_input``-dadır.
 * **Harada** — midterm (jurnalın «Midterm» ``ComponentScore``-u) və final (``FinalGrade.exam_score``). Bal YALNIZ
   mövcud bala verilir; güzəşt effektiv bala BİŞİRİLİR — yekun bal, jurnal, transkript, analitika heç nəyi ayrıca
   hesablamır. Bölgü (imtahan / apellyasiya / güzəşt) append-only jurnaldan oxunur — ``exam_score_ledger``.
 * **Tavan** — komponent + güzəşt ≤ komponentin maksimumu (midterm 30 / final 50) VƏ yekun (giriş + imtahan +
   bonus + güzəşt) ≤ 100; aşan məbləğ «Ən çox N bal güzəşt verilə bilər» ilə rədd olunur (UI eyni qaydanı göstərir).
-* **Sənəd MƏCBURİDİR**, qeyd istəyə bağlı; ləğv (:func:`revoke_concession`) — mənfi deltalı YENİ güzəşt sətri,
+* **Sənəd (PDF / Word) və səbəb MƏCBURİDİR** (2026-12-09); ləğv (:func:`revoke_concession`) — mənfi deltalı YENİ güzəşt sətri,
   qeyd məcburi. Eyni anda bir güzəşt: dəyişmək üçün əvvəl ləğv edilir.
 * **Dövr kilidi** — apellyasiya ilə eyni: bitmiş dövrdə yalnız RİM rəhbərinin düzəliş rejimində.
 * **Midterm** jurnal bağlansa da yazılır (rəsmi sənədli qərar) — ``journal_unlock`` ilə, qiymət izi fail-closed.
@@ -37,13 +37,13 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import DatabaseError, transaction
 from django.utils.translation import pgettext
 
-from core.roles import ProfileRole
-
 from . import exam_score_assessment as assessment_rules
+from . import exam_score_concession_input as fields
 from . import exam_score_period_lock as period_lock
 from . import finals, grade_audit, gradebook
 from .audit_write import AuditWriteFailed, audit_failure_message
 from .corrections import correction_author_name
+from .exam_score_concession_input import DECIDER_ROLES, DOCUMENT_ACCEPT, candidates, document_max_mb
 from .exam_score_ledger import ledger_for, split_history
 from .models import (
     ComponentScore,
@@ -62,13 +62,6 @@ SOURCE_NOTE = "imtahan mərkəzi · güzəşt"
 #: Formanın əməl açarları (``accounts`` görünüşü ``exam_score_entry`` POST-unda paylayır).
 GRANT_ACTION = "grant_concession"
 REVOKE_ACTION = "revoke_concession"
-#: «Kimin qərarı ilə» — bu rolların aktiv üzvləri (``exam_center`` köhnə ad = rəhbər).
-DECIDER_ROLES = (
-    ProfileRole.EXAM_CENTER_HEAD,
-    ProfileRole.EXAM_CENTER_STAFF,
-    ProfileRole.EXAM_CENTER,
-    ProfileRole.IKT_REHBER,
-)
 _HUNDRED = Decimal(100)
 _ZERO = Decimal(0)
 
@@ -79,58 +72,6 @@ _ZERO = Decimal(0)
 def can_grant(user, organization) -> bool:
     """Güzəşti verə / ləğv edə bilərmi — apellyasiya açarı ilə eyni (RİM rəhbəri, İM rəhbəri / əməkdaşı)."""
     return bool(period_lock.change_permissions(user, organization)[1])
-
-
-def _role_label(role_name) -> str:
-    role = ProfileRole.normalize_membership_role_name(role_name)
-    if role == ProfileRole.IKT_REHBER:
-        return pgettext(_CTX, "RİM rəhbəri")
-    if role == ProfileRole.EXAM_CENTER_STAFF:
-        return pgettext(_CTX, "İmtahan Mərkəzinin əməkdaşı")
-    return pgettext(_CTX, "İmtahan Mərkəzinin rəhbəri")
-
-
-def _person(first, last, username) -> str:
-    return f"{first or ''} {last or ''}".strip() or (username or "")
-
-
-def candidates(organization, *, current_user=None) -> list:
-    """``[{id, pk, name, role}]`` — qərar verə bilənlər (BİR sorğu); cari aktor siyahıda yoxdursa başa əlavə olunur."""
-    result, seen = [], set()
-    if organization is not None:
-        from django.apps import apps as django_apps
-
-        membership = django_apps.get_model("organizations", "Membership")
-        rows = (
-            membership.objects.filter(
-                organization=organization,
-                is_active=True,
-                role__is_active=True,
-                role__name__in=DECIDER_ROLES,
-                user__is_active=True,
-            )
-            .order_by("user__last_name", "user__first_name", "user__username")
-            .values_list("user_id", "user__first_name", "user__last_name", "user__username", "role__name")
-        )
-        for user_id, first, last, username, role in rows:
-            key = str(user_id)
-            if key in seen:
-                continue
-            seen.add(key)
-            result.append({"id": key, "pk": user_id, "name": _person(first, last, username), "role": _role_label(role)})
-    if current_user is not None and getattr(current_user, "pk", None) and str(current_user.pk) not in seen:
-        name = current_user.get_full_name() or current_user.username
-        result.insert(0, {"id": str(current_user.pk), "pk": current_user.pk, "name": name, "role": ""})
-    return result
-
-
-def _decider(organization, by_user, raw_id) -> dict:
-    options = candidates(organization, current_user=by_user)
-    wanted = str(raw_id or "").strip() or str(getattr(by_user, "pk", "") or "")
-    for option in options:
-        if option["id"] == wanted:
-            return option
-    raise ValidationError(pgettext(_CTX, "Qərarı verən şəxs siyahıdan seçilməlidir."))
 
 
 # ── Məbləğ və tavan ─────────────────────────────────────────────────────────
@@ -349,32 +290,45 @@ def _entry(enrollment, assessment, *, old, new, note, evidence, by_user, request
         new_score=new,
         note=(note or "").strip(),
         evidence=evidence or "",
-        entered_by=by_user,
+        entered_by=fields.uploader(by_user, request),
         entered_by_name=correction_author_name(by_user, request),
         decided_by_id=decider["pk"],
         decided_by_name=decider["name"],
     )
-    entry.full_clean(exclude=["entered_by", "sheet", "decided_by"], validate_unique=False, validate_constraints=False)
+    # Sənəd ``fields.clean_document`` ilə (PDF / Word) yoxlanıb — modelin ümumi sübut siyahısı (PDF / şəkil) deyil.
+    exclude = ["entered_by", "sheet", "decided_by", "evidence"]
+    entry.full_clean(exclude=exclude, validate_unique=False, validate_constraints=False)
     return entry
 
 
 @transaction.atomic
 def record_concession(
-    *, enrollment, assessment, amount, evidence, by_user, decided_by_id="", note="", request=None, correction_mode=False
+    *,
+    enrollment,
+    assessment,
+    amount,
+    evidence,
+    by_user,
+    decided_by_id="",
+    granter_name="",
+    note="",
+    request=None,
+    correction_mode=False,
 ):
     """Güzəşti yaz → yaradılan ``ExamScoreEntry(kind=concession)``; qayda pozulursa ``ValidationError``."""
     assessment = assessment_rules.clean_assessment(assessment)
     enrollment, offering, component = _lock(enrollment, assessment)
     _guard_actor(by_user, offering, correction_mode)
     amount = clean_amount(amount)
-    decider = _decider(offering.organization, by_user, decided_by_id)
-    if not evidence:
-        raise ValidationError(pgettext(_CTX, "Güzəşt qərarının sənədi yüklənməlidir."))
+    options = candidates(offering.organization, current_user=by_user)
+    decider = fields.clean_granter(granter_name, decided_by_id, options)
+    note = fields.clean_reason(note)
+    fields.clean_document(evidence)
     if split_history(_history(enrollment, assessment)).concession:
         raise ValidationError(pgettext(_CTX, "Bu tələbəyə artıq güzəşt verilib — dəyişmək üçün əvvəl onu ləğv edin."))
     target = _Target(enrollment, offering, assessment, component)
     if target.current is None:
-        raise ValidationError(pgettext(_CTX, "Güzəşt yalnız yazılmış bala verilir — əvvəlcə balı daxil edin."))
+        raise ValidationError(no_score_message())
     result = finals.compute_final_result(enrollment=enrollment)
     limit = max_amount(current=target.current, cap=target.cap, raw_total=raw_total(result))
     if amount > limit:
@@ -439,6 +393,12 @@ def revoke_concession(*, enrollment, assessment, note, by_user, request=None, ev
 
 
 # ── Toplu yazının qoruyucusu (imtahan / apellyasiya xanası, fayl idxalı) ──────
+
+
+def no_score_message() -> str:
+    return pgettext(
+        _CTX, "Güzəşt yalnız yadda saxlanmış bala verilir — əvvəlcə imtahan balını yadda saxlayın, sonra güzəşt verin."
+    )
 
 
 def locked_message() -> str:
@@ -570,6 +530,7 @@ __all__ = [
     "AuditWriteFailed",
     "CONCESSION",
     "DECIDER_ROLES",
+    "DOCUMENT_ACCEPT",
     "GRANT_ACTION",
     "REVOKE_ACTION",
     "SOURCE_NOTE",
@@ -581,11 +542,13 @@ __all__ = [
     "cap_message",
     "clean_amount",
     "concession_tails",
+    "document_max_mb",
     "enrollment_for",
     "guard_rows",
     "locked_message",
     "max_amount",
     "midterm_cap",
+    "no_score_message",
     "preview_rows",
     "raw_total",
     "record_concession",
