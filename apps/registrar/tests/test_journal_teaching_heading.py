@@ -417,6 +417,7 @@ class FullViewOfficialPlanTests(TestCase):
         cls.org = make_org("heading-official")
         cls.stack = make_structure(cls.org, code="HOFF")
         cls.teacher = get_user_model().objects.create_user("official-t", first_name="Leyla", last_name="C")
+        activate_member(cls.org, cls.teacher, "teacher", permissions=TEACHER_PERMS)
         cls.course = CourseOffering.objects.create(
             organization=cls.org,
             subject=cls.stack["subject"],
