@@ -1,0 +1,117 @@
+/*
+ * Yapışqan üfüqi zolaq — `data-ems-hscroll` qutuları üçün (static/js/core/sticky_hscroll.js).
+ * Sahib 2026-12-09: enli cədvəldə sağa keçmək üçün aşağıya enmək lazım olmasın.
+ *
+ * Zolaq `<body>`-nin sonundadır (`position: fixed`); `left` / `width` / `bottom`-u JS
+ * qutunun ölçüsündən yazır. Rənglər yalnız `--ems-*` tokenlərindəndir. Toxunma
+ * ekranında və çapda heç vaxt görünmür — yerli sürüşmə qalır.
+ */
+.ems-hscroll {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    z-index: 1030; /* Bootstrap modal (1050) və AI FAB (1040) altında */
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    box-sizing: border-box;
+    height: 20px;
+    padding: 0 2px;
+    background: var(--ems-bg, #fff);
+    border: 1px solid var(--ems-border, #e2e8f0);
+    border-bottom: 0;
+    border-radius: var(--ems-r-sm, 6px) var(--ems-r-sm, 6px) 0 0;
+    box-shadow: 0 -6px 14px -8px rgba(15, 23, 42, 0.28);
+    animation: ems-hscroll-in 0.12s ease-out;
+}
+
+.ems-hscroll[hidden] {
+    display: none;
+}
+
+@keyframes ems-hscroll-in {
+    from {
+        opacity: 0;
+    }
+}
+
+.ems-hscroll__track {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* macOS «overlay» zolağı yalnız sürüşəndə görünür — burada həmişə görünsün.
+   Chromium/Safari: `::-webkit-scrollbar` klassik zolaq verir. Standart `scrollbar-color`
+   / `scrollbar-width` YALNIZ Firefox üçündür — Chromium 121+ onları görəndə
+   `::-webkit-scrollbar`-ı yox sayır və zolaq yenə «overlay» olur. */
+@supports not selector(::-webkit-scrollbar) {
+    .ems-hscroll__track {
+        scrollbar-width: auto;
+        scrollbar-color: var(--ems-neutral-400, #94a3b8) var(--ems-bg-subtle, #f8fafc);
+    }
+}
+
+.ems-hscroll__track::-webkit-scrollbar {
+    height: 12px;
+}
+
+.ems-hscroll__track::-webkit-scrollbar-track {
+    background: var(--ems-bg-subtle, #f8fafc);
+    border-radius: 999px;
+}
+
+.ems-hscroll__track::-webkit-scrollbar-thumb {
+    background: var(--ems-neutral-300, #cbd5e1);
+    border: 2px solid var(--ems-bg-subtle, #f8fafc);
+    border-radius: 999px;
+}
+
+.ems-hscroll__track::-webkit-scrollbar-thumb:hover {
+    background: var(--ems-neutral-400, #94a3b8);
+}
+
+.ems-hscroll__spacer {
+    height: 1px;
+}
+
+.ems-hscroll__btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ems-r-xs, 4px);
+    background: transparent;
+    color: var(--ems-text-muted, #64748b);
+    font-size: 10px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.ems-hscroll__btn:hover:not(:disabled) {
+    background: var(--ems-bg-subtle, #f8fafc);
+    color: var(--ems-primary-700, #1d4ed8);
+}
+
+.ems-hscroll__btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ems-hscroll {
+        animation: none;
+    }
+}
+
+@media (hover: none), (pointer: coarse), print {
+    .ems-hscroll {
+        display: none !important;
+    }
+}

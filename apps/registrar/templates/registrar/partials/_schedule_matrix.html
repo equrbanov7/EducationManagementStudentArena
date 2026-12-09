@@ -20,7 +20,7 @@ KONTEKST MÜQAVİLƏSİ
 CSP: inline CSS/JS yoxdur; davranış `accounts/js/schedule_editor.js` və
 `registrar/js/schedule_grid.js` xarici fayllarındadır.{% endcomment %}
 <div class="smtx{% if matrix_editable %} smtx--editable{% else %} smtx--has-days{% endif %}" data-schedule-matrix>
-    <div class="smtx__scroll" tabindex="0" role="region"
+    <div class="smtx__scroll" data-ems-hscroll tabindex="0" role="region"
          aria-label="{% trans 'Həftəlik dərs cədvəli' context 'registrar.schedule_grid' %}">
         <table class="smtx__table">
             <caption class="smtx__caption">

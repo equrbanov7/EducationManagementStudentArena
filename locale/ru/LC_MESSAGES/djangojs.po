@@ -4233,3 +4233,11 @@ msgstr[0] "%(n)s день"
 msgstr[1] "%(n)s дня"
 msgstr[2] "%(n)s дней"
 msgstr[3] "%(n)s дня"
+
+msgctxt "core.sticky_hscroll"
+msgid "Sola sürüşdür"
+msgstr "Прокрутить влево"
+
+msgctxt "core.sticky_hscroll"
+msgid "Sağa sürüşdür"
+msgstr "Прокрутить вправо"
