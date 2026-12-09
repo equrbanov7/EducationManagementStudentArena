@@ -245,7 +245,9 @@ DEFAULT_UNIT_SEED = (
     },
     {
         "code": "tedris",
-        "accepts_students": False,
+        # 2026-12-09 (sahib): tələbə də prorektora müraciət edir — 2026-10-28-də (0008) bağlanmışdı,
+        # yenidən açıldı (mövcud: applications 0019). Ünvan yenə konkret seçilmiş prorektordur.
+        "accepts_students": True,
         "requires_recipient": True,
         "name": "Tədris Şöbəsi",
         "note": "plan, cədvəl, fənn, semestr açılışı",
@@ -356,7 +358,8 @@ DEFAULT_KIND_SEED = (
         "code": "prorektor",
         "label": "Prorektora müraciət",
         "note": "Konkret prorektoru seçərək müraciət göndərin",
-        "allowed_sender_families": ["teacher"],
+        # 2026-12-09 (sahib): tələbə kabinetində də açıqdır (applications 0019).
+        "allowed_sender_families": ["student", "teacher"],
         "unit_code": "tedris",
         "sla_days": 5,
         "badge_palette": "primary",

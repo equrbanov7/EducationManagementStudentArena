@@ -33,19 +33,15 @@ def create(world, user="teacher", **kwargs):
     )
 
 
-def test_student_cannot_forge_prorector_submission(world):
-    with pytest.raises(TransitionDenied):
-        create(world, "student", recipient_id=world["vice_a"].pk)
-    with pytest.raises(TransitionDenied):
-        submit.submit_application(
-            organization=world["organization"],
-            user=world["student"],
-            kind=world["kinds"]["transkript"],
-            subject="Saxta şöbə seçimi",
-            body="Bu sorğu başqa şöbəyə yönləndirilməməlidir.",
-            unit_override=world["units"]["tedris"],
-            recipient_id=world["vice_a"].pk,
-        )
+def test_student_prorector_submission_still_needs_a_real_vice_rector(world):
+    # 2026-12-09 (sahib): tələbə də prorektora müraciət edir (0019) — amma ünvan yenə yalnız
+    # konkret, bu təşkilatın prorektorudur; boş / saxta / başqa rolun adamı rədd olunur.
+    other = make_world("recipient-student-other")
+    for recipient in (None, "garbage", world["teacher"].pk, world["rim"].pk, other["rim"].pk):
+        with pytest.raises(TransitionDenied):
+            create(world, "student", recipient_id=recipient)
+    application = create(world, "student", recipient_id=world["vice_a"].pk)
+    assert application.assigned_to_id == world["vice_a"].pk
 
 
 def test_only_selected_recipient_gets_inbox_badge_notification_and_action(world):
