@@ -454,7 +454,7 @@
             return;
         }
         root.dataset.newKind = "";
-        NS.dialogs.openCreate("create", null, code);
+        NS.dialogs.openCreate("create", null, code, NS.dialogs.takePrefill(root));
     }
 
     NS.boot = boot;

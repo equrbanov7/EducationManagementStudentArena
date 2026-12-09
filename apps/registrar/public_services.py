@@ -322,3 +322,8 @@ from .passive_autofill import register_passive_targets  # noqa: E402,F401
 from .passive_autofill import schedule as schedule_passive_autofill  # noqa: E402,F401
 
 __all__ += ["register_passive_targets", "schedule_passive_autofill"]
+
+# Sahib 2026-12-09: kilidli jurnal xanasından «RİM-ə müraciət yaz» — müraciət formasının mövzu + mətni (id-lərdən).
+from .journal_cell_application import cell_application_prefill as journal_cell_application_prefill  # noqa: E402,F401
+
+__all__.append("journal_cell_application_prefill")

@@ -27,6 +27,7 @@ CONTEXT MÜQAVİLƏSİ (şablon buna söykənir — açar adları dəyişməz)
     scope        str   — kontekst zolağının izahı
     role_label   str   — sağdakı rol pill-i (AZ-a çevrilmiş Role.display_name)
     i18n         dict  — JS mətn kataloqu (`json_script` ilə DOM-a düşür)
+    prefill      dict  — kilidli jurnal xanasından gələn yeni müraciətin mövzu + mətni (``{}`` — yoxdur)
 """
 
 from django.utils.translation import pgettext
@@ -50,6 +51,18 @@ def _role_label(user, organization) -> str:
     from .position_label import primary_position_label
 
     return primary_position_label(user, organization)
+
+
+def _journal_cell_prefill(request, organization, can_create: bool) -> dict:
+    """«RİM-ə müraciət yaz» (kilidli jurnal xanası, sahib 2026-12-09) — URL-də yalnız id-lər; mətni registrar qurur.
+
+    Jurnal bu istifadəçinin deyilsə və ya id-lər yanlışdırsa ``{}`` — forma adi kimi boş açılır.
+    """
+    if not can_create or not request.GET.get("jo"):
+        return {}
+    from apps.registrar.public import journal_cell_application_prefill
+
+    return journal_cell_application_prefill(request.user, organization, request.GET) or {}
 
 
 def build_applications_section(
@@ -84,6 +97,7 @@ def build_applications_section(
             "rules": payload.get("rules") or {},
             "role_label": _role_label(request.user, active_organization),
             "i18n": build_applications_i18n(),
+            "prefill": _journal_cell_prefill(request, active_organization, bool(payload.get("can_create"))),
         }
     )
 

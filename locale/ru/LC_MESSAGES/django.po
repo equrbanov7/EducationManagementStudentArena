@@ -131597,3 +131597,76 @@ msgstr "Офисные файлы с макросами (VBA) не приним�
 msgctxt "accounts.exam_score_chance"
 msgid "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."
 msgstr "Этот шанс только что предоставлен — повторная отправка не создала новую попытку."
+
+msgctxt "registrar.journal_cell_application"
+msgid "boş (—)"
+msgstr "пусто (—)"
+
+msgctxt "registrar.journal_cell_application"
+msgid "üq (üzrlü qayıb)"
+msgstr "уп (уважительный пропуск)"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "i/e, %(score)s bal"
+msgstr "присутствовал, %(score)s балла"
+
+msgctxt "registrar.journal_cell_application"
+msgid "dərs xanası — davamiyyət və bal"
+msgstr "ячейка занятия — посещаемость и балл"
+
+msgctxt "registrar.journal_cell_application"
+msgid "dərs xanası — davamiyyət (q/b, i/e)"
+msgstr "ячейка занятия — посещаемость (отсутствовал, присутствовал)"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Jurnal düzəlişi: %(student)s — %(subject)s, %(date)s"
+msgstr "Исправление журнала: %(student)s — %(subject)s, %(date)s"
+
+msgctxt "registrar.journal_cell_application"
+msgid "Jurnalda dəyişdirilə bilməyən xananın düzəldilməsini xahiş edirəm."
+msgstr "Прошу исправить ячейку журнала, которую я уже не могу изменить."
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Tələbə: %(student)s"
+msgstr "Студент: %(student)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Tələbə kodu: %(code)s"
+msgstr "Код студента: %(code)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Qrup: %(group)s"
+msgstr "Группа: %(group)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Jurnal: %(subject)s — %(group)s"
+msgstr "Журнал: %(subject)s — %(group)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Dərs: %(date)s, %(kind)s"
+msgstr "Занятие: %(date)s, %(kind)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Xana: %(cell)s"
+msgstr "Ячейка: %(cell)s"
+
+#, python-format
+msgctxt "registrar.journal_cell_application"
+msgid "Hazırkı qeyd: %(value)s"
+msgstr "Текущая запись: %(value)s"
+
+msgctxt "registrar.journal_cell_application"
+msgid "Düzgün qeyd: "
+msgstr "Правильная запись: "
+
+msgctxt "registrar.journal_cell_application"
+msgid "Səbəb: "
+msgstr "Причина: "

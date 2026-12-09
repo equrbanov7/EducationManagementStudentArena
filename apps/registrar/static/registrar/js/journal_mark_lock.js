@@ -10,6 +10,11 @@
    `data-jd-lock-msg-<səbəb>` atributundan (xanaya mətn yazılmır: 555 × 20 xanada HTML böyüməsin), təsdiq
    düyməsi «RİM-ə müraciət yaz» → `data-jd-lock-url` (Müraciətlər, növ öncədən seçilmiş).
 
+   Sahib 2026-12-09: müraciət boş gəlməsin — keçidə YALNIZ id-lər qoşulur: `jo` (jurnal, formanın
+   `data-jd-lock-offering`), `jl` (dərs — sütun başlığının `id="jd-lesson-<id>"`), `je` (sətrin
+   `data-jd-enrollment`). Tələbənin adı/kodu URL-ə düşmür; mövzu + mətni server id-lərdən qurur
+   (apps/registrar/journal_cell_application.py) və yalnız jurnal müəllimin özününküdürsə.
+
    CSP/AJAX-safe: inline yoxdur; mətn yalnız `textContent` ilə (EMSConfirm); hadisə `EMSDelegate.on` ilə
    sənəd səviyyəsində BİR dəfə qoşulur — cədvəl yerində yenilənsə də işləyir. */
 (function () {
@@ -24,7 +29,7 @@
         // 2026-12-07: canlı mətn — «… yazmısınız, N dəqiqə keçib» (journal_cell_lock_timer.js); yoxsa sabit mətn.
         var live = window.EMSJournalCellLock && window.EMSJournalCellLock.text(cell);
         var body = live || form.getAttribute("data-jd-lock-msg-" + reason) || form.getAttribute("data-jd-lock-msg-time") || "";
-        var url = form.getAttribute("data-jd-lock-url") || "";
+        var url = cellUrl(form, cell);
         if (!window.EMSConfirm || typeof window.EMSConfirm.open !== "function") {
             if (window.EMSToast && typeof window.EMSToast.show === "function") window.EMSToast.show(body, "warning", 8000);
             return;
@@ -39,6 +44,24 @@
         });
     }
 
+    /** Kilidli xananın id-ləri: sütun başlığından dərs, sətirdən tələbə; tapılmasa adi keçid. */
+    function cellUrl(form, cell) {
+        var url = form.getAttribute("data-jd-lock-url") || "";
+        var offering = form.getAttribute("data-jd-lock-offering") || "";
+        var td = cell.closest("td");
+        var row = cell.closest("tr[data-jd-enrollment]");
+        var table = cell.closest("table");
+        var head = table && table.tHead && table.tHead.rows[0];
+        var th = td && head ? head.cells[td.cellIndex] : null;
+        var lesson = th && th.id && th.id.indexOf("jd-lesson-") === 0 ? th.id.slice("jd-lesson-".length) : "";
+        var enrollment = row ? row.getAttribute("data-jd-enrollment") || "" : "";
+        if (!url || !offering || !lesson || !enrollment) return url;
+        return url + (url.indexOf("?") >= 0 ? "&" : "?") +
+            "jo=" + encodeURIComponent(offering) +
+            "&jl=" + encodeURIComponent(lesson) +
+            "&je=" + encodeURIComponent(enrollment);
+    }
+
     function wire() {
         window.EMSDelegate.on("click", CELL, function (event, cell) {
             event.preventDefault();
@@ -48,6 +71,7 @@
 
     var api = {
         explain: explain,
+        cellUrl: cellUrl,
         go: function (url) {
             window.location.assign(url);
         },
