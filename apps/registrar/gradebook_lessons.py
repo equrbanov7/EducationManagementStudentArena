@@ -16,7 +16,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import pgettext
 
-from apps.registrar import grade_audit, journal_edit_windows, passive_autofill
+from apps.registrar import grade_audit, journal_edit_windows, lesson_hours_cap, passive_autofill
 from apps.registrar.models import CourseOffering, Lesson, LessonKind, LessonMark
 from core import academic_rules
 
@@ -280,6 +280,16 @@ def create_lesson(
     validate_lesson(offering=offering, kind=kind, hours=new_hours)
     _validate_lab_group(offering, kind=kind, lab_group=lab_group)
     _validate_seminar_group(offering, kind=kind, seminar_group=seminar_group)
+    own = created_by if not (allow_past or full_edit) and getattr(created_by, "pk", None) == instructor_id else None
+    lesson_hours_cap.ensure_create(  # sahib 2026-12-11: növ üzrə fənnin saatı dolubsa yeni dərs yoxdur
+        offering,
+        kind=kind,
+        hours=new_hours,
+        lab_group=lab_group,
+        seminar_group=seminar_group,
+        teacher=own,
+        passive=passive,
+    )
     ensure_assessment_scheme(offering=offering)
     topic = clean_topic(topic)
     lesson = Lesson.objects.create(
@@ -359,6 +369,7 @@ def update_lesson(
     # «yoxla → yaz» yarışı: create_lesson ilə eyni kilid (açılış sətri) — dublikat yoxlaması seriyalaşır.
     CourseOffering.objects.select_for_update().filter(pk=offering.pk).values_list("pk", flat=True).first()
     before = {"date": lesson.date, "hours": lesson.hours, "kind": lesson.kind, "is_passive": lesson.is_passive}
+    before.update(lab_group=lesson.lab_group, seminar_group=lesson.seminar_group)
     fields = []
     if passive is not UNSET and bool(passive) != lesson.is_passive:
         from .passive_lessons import ensure_can_switch
@@ -400,7 +411,9 @@ def update_lesson(
         lesson.topic = new_topic
         fields.append("topic")
     if hours is not None or (passive is not UNSET and "is_passive" in fields and not lesson.is_passive):
-        lesson.hours = _validated_hours(offering, lesson, lesson.hours if hours is None else hours, before=before)
+        lesson.hours = lesson_hours_cap.validated_hours(
+            offering, lesson, lesson.hours if hours is None else hours, before=before
+        )
         fields.append("hours")
     if start_time is not None:
         lesson.start_time = start_time or None
@@ -452,6 +465,8 @@ def update_lesson(
         from .language_cohort_journal import validate_lesson
 
         validate_lesson(offering=offering, kind=lesson.kind, hours=lesson.hours, exclude_id=lesson.pk)
+        own = by_user if not allow_past and getattr(by_user, "pk", None) == lesson.instructor_id else None
+        lesson_hours_cap.ensure_update(lesson, before, fields, teacher=own)  # növ üzrə hədd + balı olan → mühazirə
         if "lab_group" in fields:
             _validate_lab_group(offering, kind=lesson.kind, lab_group=lesson.lab_group, lesson=lesson)
         if "seminar_group" in fields:
@@ -525,31 +540,6 @@ def _validate_seminar_group(offering, *, kind, seminar_group, lesson=None) -> No
                     "Bu dərsdə başqa alt qrupun tələbələrinə qeyd yazılıb — alt qrupu dəyişmək olmaz.",
                 )
             )
-
-
-def _validated_hours(offering, lesson, hours, *, before=None) -> int:
-    """J-02: dərs saatı 1..``MAX_LESSON_HOURS`` (2 — sahib 2026-11-15) tam ədəddir və fənnin saat həddini keçmir.
-
-    Saatı DƏYİŞMƏYƏN redaktə yoxlanmır — köhnə 3–4 saatlıq dərsin mövzusu / tipi düzəldiləndə xəta olmur.
-    Passiv dərs həddə düşmür (yoxlanmır); passivdən adi dərsə qayıdanda bütün saatı həddə əlavə olunur."""
-    from apps.registrar.journal_activation import MAX_LESSON_HOURS, hours_cap_error
-    from apps.registrar.journal_lesson_prefill import hours_range_message
-
-    try:
-        value = int(hours)
-    except (TypeError, ValueError):
-        raise LessonRuleError(pgettext(_CTX, "Dərs saatı müsbət tam ədəd olmalıdır."))
-    was_passive = bool((before or {}).get("is_passive", lesson.is_passive))
-    if value == lesson.hours and (lesson.is_passive or not was_passive):
-        return value  # dəyişməyib (köhnə dərsin saatı tavandan böyük olsa belə toxunulmur)
-    if value < 1 or value > MAX_LESSON_HOURS:
-        raise LessonRuleError(hours_range_message())
-    extra = value - (0 if was_passive else int((before or {}).get("hours", lesson.hours) or 0))
-    if extra > 0 and not lesson.is_passive:
-        error = hours_cap_error(offering, extra, lab_group=lesson.lab_group, seminar_group=lesson.seminar_group)
-        if error:
-            raise LessonRuleError(error)
-    return value
 
 
 def _audit_lesson_update(offering, lesson, before, by_user):

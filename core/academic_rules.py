@@ -108,6 +108,11 @@ def passive_autofill_enabled() -> bool:
     return runtime_settings.get_bool("journal.passive_autofill")
 
 
+def kind_hours_cap_enabled() -> bool:
+    """Sahib 2026-12-11: növ üzrə (mühazirə / seminar / lab) fənnin saatı dolubsa yeni dərs əlavə olunmur."""
+    return runtime_settings.get_bool("journal.kind_hours_cap")
+
+
 def ai_assistant_button_enabled() -> bool:
     """Küncdəki AI köməkçi düyməsi ümumiyyətlə göstərilirmi (istifadəçi öz ekranında ayrıca gizlədə bilər)."""
     return runtime_settings.get_bool("ai.assistant_button")
@@ -240,6 +245,7 @@ __all__ = [
     "creative_work_subjects",
     "available_exams_page_enabled",
     "contact_page_enabled",
+    "kind_hours_cap_enabled",
     "lesson_activation_enabled",
     "midterm_from_year",
     "off_schedule_flag_enabled",

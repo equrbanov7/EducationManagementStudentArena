@@ -28,6 +28,7 @@ from . import (
     journal_edit_windows,
     lab_groups,
     legacy_excuse,
+    lesson_hours_cap,
     lesson_rooms,
     practical_label,
 )
@@ -320,6 +321,12 @@ def journal_detail(request, offering_id):
         "seminar_group_choices": seminar_groups.choices(offering),  # 234 K1 / 234 K2 (sahib 2026-11-07)
         "practical_toggle": _practical_toggle.context(request.user, offering),
         "default_lesson_kind": journal_extras.default_lesson_kind(offering),  # defolt, kilid deyil (2026-11-15)
+        # Sahib 2026-12-11: modalda növ üzrə «Seminar: 28 / 30 saat keçilib — qalan 2 saat (1 dərs)».
+        "lesson_kind_budgets": (
+            lesson_hours_cap.modal_budgets(offering, lesson_hours_cap.KINDS, teacher=request.user)
+            if is_direct_editor
+            else []
+        ),
         "topic_choices": journal_extras.lesson_topic_choices(offering),
         "topic_choices_meta": journal_extras.lesson_topic_meta(offering, journal["lessons"]),
         "calendar_plan": journal_extras.calendar_plan(offering, journal["lessons"], today),

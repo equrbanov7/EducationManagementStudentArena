@@ -521,7 +521,7 @@ def activate_slot(request, offering_id, slot_id):
         raise Http404
     back = reverse("registrar:journal_detail", args=[offering.pk])
 
-    from . import gradebook, journal_policy, journal_topics
+    from . import gradebook, journal_policy, journal_topics, lesson_hours_cap
 
     gate = journal_policy.syllabus_gate(offering)
     if gate["locked"]:
@@ -540,7 +540,7 @@ def activate_slot(request, offering_id, slot_id):
         messages.info(request, pgettext(_CTX, "Bu cədvəl dərsi bu gün artıq aktivləşdirilib."))
         return redirect(f"{back}#jd-lesson-{existing.pk}")
     teacher = share_teacher or slot_teacher(offering, slot, last_instructor)
-    error = hours_cap_error(offering, lesson_hours_for_slot(slot), teacher=self_teacher(teacher, request.user))
+    error = lesson_hours_cap.slot_error(offering, slot, self_teacher(teacher, request.user))
     if error:
         messages.error(request, error)
         return redirect(back)
