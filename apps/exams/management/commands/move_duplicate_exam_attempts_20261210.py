@@ -18,13 +18,13 @@ from __future__ import annotations
 
 from collections import Counter
 
+from django.apps import apps as django_apps
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from apps.exams.models import Exam, ExamAttempt
 from apps.organizations.models import Membership, Organization
-from apps.registrar.models import AcademicStatus, Enrollment, StudentAcademicRecord
 from core import audit as audit_service
 from core.constants import AuditAction
 from core.rls import bypass_rls
@@ -128,6 +128,9 @@ class Command(BaseCommand):
     def _diagnose(self, org_slug, exam_ids) -> None:
         """Yalnız oxuyur: imtahanın cəhdi olan, «Oxuyur» qeydi OLMAYAN hesablar + eyni adlı aktiv hesablar (id-lər)."""
         User = get_user_model()
+        Enrollment = django_apps.get_model("registrar", "Enrollment")
+        StudentAcademicRecord = django_apps.get_model("registrar", "StudentAcademicRecord")
+        enrolled = "enrolled"  # AcademicStatus.ENROLLED (kontekst qapısı: registrar.models birbaşa import olunmur)
         lines = []
         with rls_worker_atomic(), bypass_rls():
             organization = Organization.objects.filter(slug=str(org_slug).strip()).first()
@@ -140,7 +143,7 @@ class Command(BaseCommand):
             for attempt in attempts.values("pk", "exam_id", "user_id"):
                 user_id = attempt["user_id"]
                 records = StudentAcademicRecord.objects.filter(organization=organization, student_id=user_id)
-                if records.filter(is_active=True, status=AcademicStatus.ENROLLED).exists():
+                if records.filter(is_active=True, status=enrolled).exists():
                     continue
                 user = User.objects.filter(pk=user_id).only("first_name", "last_name", "is_active").first()
                 statuses = ",".join(sorted({str(s) for s in records.values_list("status", flat=True)})) or "none"
