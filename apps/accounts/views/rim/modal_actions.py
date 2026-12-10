@@ -13,7 +13,7 @@ from apps.accounts.services.rim import graduation, placement, staff_archive
 
 _CTX = "accounts.rim.modal"
 
-MODAL_ACTIONS = frozenset({"place_unit", "graduate", "archive_staff", "unarchive_staff", "move_fin"})
+MODAL_ACTIONS = frozenset({"place_unit", "remove_unit", "graduate", "archive_staff", "unarchive_staff", "move_fin"})
 
 
 def run_modal_action(action, actor, target, payload, *, request=None, reason=""):
@@ -32,6 +32,20 @@ def run_modal_action(action, actor, target, payload, *, request=None, reason="")
             message = pgettext(_CTX, "Bölmə təyin edildi: %(unit)s.") % {"unit": result["unit_name"]}
         else:
             message = pgettext(_CTX, "Dəyişiklik yoxdur — bu bölmə artıq təyin olunub.")
+        return message, {"placement_result": result}
+
+    if action == "remove_unit":
+        result = placement.remove(
+            actor,
+            target,
+            membership_id=payload.get("membership_id"),
+            expected_unit_id=str(payload.get("expected_unit_id") or "").strip(),
+            reason=reason,
+            request=request,
+        )
+        message = pgettext(_CTX, "Bölmədən çıxarıldı: %(unit)s. Tarixçə saxlanıldı.") % {
+            "unit": result["unit_name"] or "—"
+        }
         return message, {"placement_result": result}
 
     if action == "graduate":
