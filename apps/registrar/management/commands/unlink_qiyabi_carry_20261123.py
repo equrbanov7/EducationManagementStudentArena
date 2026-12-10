@@ -34,6 +34,10 @@ class Command(BaseCommand):
         parser.add_argument("--batch", default="", help="Qaçış id-si (cunlink-…); --undo üçün məcburi")
         parser.add_argument("--undo", action="store_true", help="--batch qaçışını geri qaytar")
 
+    def plan(self):
+        """Ayırma planı; ``None`` → MR-000675 (alt əmrlər öz planını qaytarır)."""
+        return None
+
     def handle(self, *args, **options):
         batch = str(options["batch"] or "").strip()
         if batch and not _BATCH.match(batch):
@@ -44,9 +48,11 @@ class Command(BaseCommand):
 
         def runner(organization, actor, counts):
             if options["undo"]:
-                fixer.undo(organization=organization, actor=actor, counts=counts, batch=batch)
+                fixer.undo(organization=organization, actor=actor, counts=counts, batch=batch, plan=self.plan())
             else:
-                used["batch"] = fixer.run(organization=organization, actor=actor, counts=counts, batch=batch)
+                used["batch"] = fixer.run(
+                    organization=organization, actor=actor, counts=counts, batch=batch, plan=self.plan()
+                )
 
         try:
             run_plan(self, options=options, prefix=PREFIX, runner=runner)
