@@ -353,6 +353,7 @@ def update_lesson(
     seminar_group=UNSET,
     passive=UNSET,
     syllabus_week=None,
+    hours_cap=True,
 ) -> bool:
     """Səhv açılmış dərsi düzəlt (``lesson_edit_window`` içində, defolt 120 dəqiqə). ``allow_locked``/``allow_past``
     pəncərəni + keçmiş-tarixi keçir (İKT/superuser); yayımlanmış jurnal yenə kilidli.
@@ -466,7 +467,7 @@ def update_lesson(
 
         validate_lesson(offering=offering, kind=lesson.kind, hours=lesson.hours, exclude_id=lesson.pk)
         own = by_user if not allow_past and getattr(by_user, "pk", None) == lesson.instructor_id else None
-        lesson_hours_cap.ensure_update(lesson, before, fields, teacher=own)  # növ üzrə hədd + balı olan → mühazirə
+        lesson_hours_cap.ensure_update(lesson, before, fields, teacher=own, cap=hours_cap)  # + balı → mühazirə
         if "lab_group" in fields:
             _validate_lab_group(offering, kind=lesson.kind, lab_group=lesson.lab_group, lesson=lesson)
         if "seminar_group" in fields:

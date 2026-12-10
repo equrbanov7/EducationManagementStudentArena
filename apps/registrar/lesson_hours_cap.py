@@ -41,12 +41,21 @@ def _rule_error(message):
     return LessonRuleError(message)
 
 
+_MEMO = "_ems_kind_plan_hours"
+
+
 def planned_kind_hours(offering) -> dict:
-    """Növ üzrə fənnin bir qrup üçün saatı ``{növ: saat}`` (yalnız > 0)."""
+    """Növ üzrə fənnin bir qrup üçün saatı ``{növ: saat}`` (yalnız > 0). Açılış obyektində keşlənir (bir sorğu
+    dövrü — jurnal başlığının çipləri, modal göstəricisi və hədd eyni hesabı paylaşır)."""
+    memo = getattr(offering, _MEMO, None)
+    if memo is not None:
+        return dict(memo)
     from .plan_hours import plan_hours_for_offering
 
     plan = plan_hours_for_offering(offering) or {}
-    return {kind: int(plan.get(kind) or 0) for kind in KINDS if int(plan.get(kind) or 0) > 0}
+    memo = {kind: int(plan.get(kind) or 0) for kind in KINDS if int(plan.get(kind) or 0) > 0}
+    setattr(offering, _MEMO, memo)
+    return dict(memo)
 
 
 def _lessons(offering, *, exclude=None):
@@ -58,7 +67,11 @@ def _lessons(offering, *, exclude=None):
 
 def _scope(offering, kind, teacher, lessons):
     """``(plan, növün sayılan dərsləri)`` — həmkarlı jurnalda müəllimin öz payı, əks halda fənnin planı."""
-    if getattr(teacher, "pk", None) is not None:
+    teacher_id = getattr(teacher, "pk", None)
+    # Həmkar yalnız jurnalda BAŞQA müəllimin bu növdə dərsi varsa ola bilər — əks halda plan sorğusu lazım deyil.
+    if teacher_id is not None and any(
+        lesson.kind == kind and lesson.instructor_id not in (None, teacher_id) for lesson in lessons
+    ):
         from .journal_teaching_heading import _co_teacher_kinds, _without_co_teachers, current_plan
 
         own = current_plan(offering, teacher)
@@ -170,13 +183,22 @@ def ensure_create(offering, *, kind, hours, lab_group=None, seminar_group=None, 
         raise _rule_error(error)
 
 
-def ensure_update(lesson, before, fields, *, teacher=None):
-    """``update_lesson`` qapısı (dəyişən sahələr ``fields`` yazılmazdan ƏVVƏL)."""
+def ensure_update(lesson, before, fields, *, teacher=None, cap=True):
+    """``update_lesson`` qapısı (dəyişən sahələr ``fields`` yazılmazdan ƏVVƏL). Hədd yalnız növün saatı ARTA
+    bilən dəyişiklikdə yoxlanır (növ, saat artımı, passivdən qayıdış, alt qrup); ``cap=False`` — düzəlişin geri
+    alınması (əvvəlki vəziyyətin bərpası): yalnız «balı olan → mühazirə» qadağası qalır."""
     if "kind" in fields and before.get("kind") != lesson.kind:
         error = scored_kind_change_error(lesson, before.get("kind"), lesson.kind)
         if error:
             raise _rule_error(error)
-    if lesson.is_passive or not ({"kind", "hours", "is_passive", "lab_group", "seminar_group"} & set(fields)):
+    grew = (
+        before.get("kind") != lesson.kind
+        or int(lesson.hours or 0) > int(before.get("hours") or 0)
+        or (before.get("is_passive") and not lesson.is_passive)
+        or before.get("lab_group") != lesson.lab_group
+        or before.get("seminar_group") != lesson.seminar_group
+    )
+    if not cap or lesson.is_passive or not grew:
         return
     error = cap_error(
         lesson.offering,

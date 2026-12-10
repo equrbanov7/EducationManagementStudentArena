@@ -139,6 +139,9 @@ class KindCapTests(TestCase):
         self.assertFalse(Lesson.objects.filter(offering=self.course, date=timezone.localdate()).exists())
         texts = [str(m) for m in response.context["messages"]] if response.context else []
         self.assertTrue(any("30 saat nəzərdə tutulub" in text for text in texts), texts)
+        # Modalda növ göstəricisi (seminar doludur — xəbərdarlıq üslubu) və onu idarə edən xarici skript.
+        self.assertContains(response, 'data-jd-kind-budget="seminar"')
+        self.assertContains(response, "journal_lesson_kind_budget.js")
 
 
 class PartialAndOverTests(TestCase):

@@ -324,7 +324,7 @@ def journal_detail(request, offering_id):
         # Sahib 2026-12-11: modalda növ üzrə «Seminar: 28 / 30 saat keçilib — qalan 2 saat (1 dərs)».
         "lesson_kind_budgets": (
             lesson_hours_cap.modal_budgets(offering, lesson_hours_cap.KINDS, teacher=request.user)
-            if is_direct_editor
+            if is_direct_editor and active_tab == "grid"  # «+ Yeni dərs» jurnal cədvəlindədir
             else []
         ),
         "topic_choices": journal_extras.lesson_topic_choices(offering),
