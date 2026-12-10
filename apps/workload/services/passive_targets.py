@@ -10,9 +10,11 @@ Sahib 2026-12-05. Açılışın (fənn + semestr + qrup) plan sətirlərindən n
 Qrup reyestr ləqəbi ilə bağlanıbsa (``core.group_identity``) kanonik qrupun sətirləri də sayılır.
 
 İNTENSİV KURS (sahib 2026-12-06): qrupsuz açılışın hədəfi YALNIZ öz sətrindəndir (``intensive_offering``):
-``plan`` = intensivin saatı (``lecture_total`` / ``seminar_total``), ``official`` = fənnin adi saatı
-(``official_lecture_hours`` / ``official_seminar_hours``; laboratoriya seminara daxildir — intensiv sətirdə lab sütunu
-yoxdur). Məs. rəsmi 45 + 30, intensiv 15 + 10 → müəllim 25 saatı yazandan sonra 30 + 20 passiv.
+``plan`` = intensivin saatı (``lecture_total`` / ``seminar_total`` / ``lab_total``), ``official`` = fənnin adi saatı
+(``official_*_hours``). Məs. rəsmi 45 + 30, intensiv 15 + 10 → müəllim 25 saatı yazandan sonra 30 + 20 passiv.
+Laboratoriya (2026-12-10) adi sətir kimi öz növüdür: rəsmi lab saatı yazılıbsa ``lab`` hədəfi qayıdır və jurnalın lab
+dərsləri ayrıca sayılır; köhnə sətirdə (rəsmi lab yoxdur) lab dərsi seminar hədəfinə sayılır
+(``registrar.passive_autofill``).
 """
 
 from __future__ import annotations
@@ -45,7 +47,15 @@ def _teacher(assignments, group_ids):
 def _intensive_targets(offering) -> dict:
     row = (
         TeachingTaskRow.objects.filter(intensive_offering_id=offering.pk, row_kind=RowKind.INTENSIVE)
-        .only("id", "lecture_total", "seminar_total", "official_lecture_hours", "official_seminar_hours")
+        .only(
+            "id",
+            "lecture_total",
+            "seminar_total",
+            "lab_total",
+            "official_lecture_hours",
+            "official_seminar_hours",
+            "official_lab_hours",
+        )
         .first()
     )
     if row is None:
@@ -57,6 +67,7 @@ def _intensive_targets(offering) -> dict:
     for kind, official, plan in (
         ("lecture", row.official_lecture_hours, row.lecture_total),
         ("seminar", row.official_seminar_hours, row.seminar_total),
+        ("lab", row.official_lab_hours, row.lab_total),
     ):
         if int(official or 0) <= 0:
             continue

@@ -7,8 +7,9 @@
   2026-11-25, ``services.intensive_hours``); istəyə bağlı ``credits`` (1–60, 2026-12-02) — kursun krediti;
 * ``intensive_norm`` — fənnin adi (rəsmi) saatının təklifi (``subject``; 2026-12-06, ``services.intensive_norm``).
 
-Fənnin rəsmi saatı (``official_lecture_hours`` / ``official_seminar_hours``) gövdədə varsa ötürülür, yoxdursa ``None``
-(köhnə çağırış — dəyişmir).
+Fənnin rəsmi saatı (``official_lecture_hours`` / ``official_seminar_hours`` / ``official_lab_hours``), laboratoriya saatı
+(``lab_hours``, 2026-12-10) və «Praktiki məşğələ» seçimi (``seminar_is_practical``) gövdədə varsa ötürülür, yoxdursa
+``None`` (köhnə çağırış — dəyişmir: lab = 0 / mövcud dəyər, «Seminar»).
 
 Qapılar servisdədir (fail-closed); burada yalnız sorğu → arqument çevrilməsi.
 """
@@ -32,6 +33,9 @@ def _official_kwargs(request) -> dict:
     return {
         "official_lecture_hours": _optional(request, "official_lecture_hours"),
         "official_seminar_hours": _optional(request, "official_seminar_hours"),
+        "official_lab_hours": _optional(request, "official_lab_hours"),
+        "lab_hours": _optional(request, "lab_hours"),
+        "seminar_is_practical": _optional(request, "seminar_is_practical"),
     }
 
 

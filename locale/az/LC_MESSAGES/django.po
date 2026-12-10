@@ -130727,3 +130727,16 @@ msgstr "Tələbənin bu fənn üzrə aktiv alt qrup müraciəti var — 25% şan
 msgctxt "registrar.exam_score_retake"
 msgid "sənəd əsasında, ödənişsiz"
 msgstr "sənəd əsasında, ödənişsiz"
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "· %%(lab)s laboratoriya"
+msgstr "· %%(lab)s laboratoriya"
+
+msgctxt "accounts.workload_intensive"
+msgid "Laboratoriya — fənnin adi saatı"
+msgstr "Laboratoriya — fənnin adi saatı"
+
+msgctxt "accounts.workload_intensive"
+msgid "Laboratoriya — intensivdə"
+msgstr "Laboratoriya — intensivdə"

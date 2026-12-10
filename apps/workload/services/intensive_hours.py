@@ -4,9 +4,11 @@ Ləğv yalnız dərssiz kursda olur; real hal: 3 dərs keçilmiş intensiv müha
 olmalı idi. :func:`change_intensive_hours` BİR tranzaksiyada:
 
 1. icazə — ləğvlə eyni (``intensive.can_create``: kafedranın bölgü açarı və ya ``workload.load_import``);
-2. hədd — ``0 < mühazirə + seminar ≤ MAX_HOURS``; hər növ jurnalda KEÇİLMİŞ saatdan az ola bilməz (passiv dərs
-   sayılmır; laboratoriya dərsi seminar saatına sayılır — intensiv sətirdə ayrıca laboratoriya sütunu yoxdur);
-3. sətir (``lecture_plan/total``, ``seminar_plan/total``, ``total_hours``) + müəllim bölgüsü (0 → silinir, 0-dan
+2. hədd — ``0 < mühazirə + seminar + laboratoriya ≤ MAX_HOURS``; hər növ jurnalda KEÇİLMİŞ saatdan az ola bilməz
+   (passiv dərs sayılmır). Laboratoriya (2026-12-10) sətrin lab saatı / rəsmi lab saatı varsa AYRICA yoxlanır; köhnə
+   sətirdə (lab yoxdur) lab dərsi əvvəlki kimi seminar saatına sayılır;
+3. sətir (``lecture_plan/total``, ``seminar_plan/total``, ``lab_plan/total``, ``total_hours``) + müəllim bölgüsü
+   (0 → silinir, 0-dan
    artırsa intensivin müəllimi ilə yaranır) + açılışın ``lesson_hours``-u (registrar ictimai səthi ilə);
 4. audit ``workload.intensive_hours_changed`` (köhnə/yeni dəyər + səbəb mətni);
 5. istəyə bağlı ``credits`` (sahib 2026-12-02, MR-001071): sətrin ``credits``/``credits_value``-u və açılışın
@@ -15,6 +17,9 @@ olmalı idi. :func:`change_intensive_hours` BİR tranzaksiyada:
 6. istəyə bağlı fənnin RƏSMİ saatı (sahib 2026-12-06, ``official_lecture_hours`` / ``official_seminar_hours``):
    intensivin saatından az ola bilməz; verilməyibsə dəyişmir. Saxlanandan sonra (commit) jurnalın «Passiv»
    avto-doldurması yenidən hesablanır (``registrar.passive_autofill``).
+
+7. istəyə bağlı ``lab_hours`` / ``official_lab_hours`` / ``seminar_is_practical`` (2026-12-10) — verilməyibsə sətrin
+   mövcud dəyəri qalır (köhnə çağırış dəyişmir); «Praktiki məşğələ» adı jurnala :mod:`.practical_sync` ilə ötürülür.
 
 Qeydiyyatlara və müəllimin dərslərinə toxunulmur.
 """
@@ -29,7 +34,7 @@ from core.http_ids import parse_uuid
 
 from ..constants import Activity, RowKind
 from ..models import TeacherAssignment, TeachingTaskRow
-from .intensive import MAX_HOURS, _int, _official, _registrar, can_create
+from .intensive import MAX_HOURS, _flag, _int, _official, _registrar, can_create
 from .scoping import WorkloadDenied
 
 MIN_REASON_LENGTH = 10
@@ -48,10 +53,16 @@ def _locked_row(organization, row_id):
     return row
 
 
-def _check_held(offering, lecture: int, seminar: int) -> dict:
+def _check_held(offering, lecture: int, seminar: int, lab: int = 0, *, separate_lab: bool = False) -> dict:
     raw = _registrar().intensive_held_hours(offering)
-    held = {"lecture": raw.get("lecture", 0), "seminar": raw.get("seminar", 0) + raw.get("lab", 0)}
-    for kind, new, label in (("lecture", lecture, "Mühazirə"), ("seminar", seminar, "Seminar")):
+    if separate_lab:
+        held = {"lecture": raw.get("lecture", 0), "seminar": raw.get("seminar", 0), "lab": raw.get("lab", 0)}
+    else:  # köhnə sətir: lab dərsi seminar saatına sayılır
+        held = {"lecture": raw.get("lecture", 0), "seminar": raw.get("seminar", 0) + raw.get("lab", 0)}
+    new_hours = {"lecture": lecture, "seminar": seminar, "lab": lab}
+    labels = {"lecture": "Mühazirə", "seminar": "Seminar", "lab": "Laboratoriya"}
+    for kind in held:
+        new, label = new_hours[kind], labels[kind]
         if new < held[kind]:
             raise WorkloadDenied(
                 "workload.intensive_hours_below_held",
@@ -108,6 +119,9 @@ def change_intensive_hours(
     credits=None,
     official_lecture_hours=None,
     official_seminar_hours=None,
+    lab_hours=None,
+    official_lab_hours=None,
+    seminar_is_practical=None,
 ) -> dict:
     row = _locked_row(organization, row_id)
     if not can_create(actor, row.task.chair_id):
@@ -123,54 +137,77 @@ def change_intensive_hours(
             "workload.intensive_reason", f"Dəyişikliyin səbəbini yazın (ən azı {MIN_REASON_LENGTH} simvol)."
         )
     lecture, seminar = _int(lecture_hours), _int(seminar_hours)
-    if not 0 < lecture + seminar <= MAX_HOURS:
-        raise WorkloadDenied("workload.intensive_hours", f"Mühazirə + seminar saatı 1–{MAX_HOURS} arasında olmalıdır.")
-    held = _check_held(offering, lecture, seminar)
+    lab = int(row.lab_total or 0) if lab_hours is None else _int(lab_hours)  # verilməyib — dəyişmir
+    hours_sum = lecture + seminar + lab
+    if not 0 < hours_sum <= MAX_HOURS:
+        raise WorkloadDenied(
+            "workload.intensive_hours", f"Mühazirə + seminar + laboratoriya saatı 1–{MAX_HOURS} arasında olmalıdır."
+        )
     new_credits = _credits(credits)
-    given = official_lecture_hours is not None or official_seminar_hours is not None
+    given = official_lecture_hours is not None or official_seminar_hours is not None or official_lab_hours is not None
     if given:
-        official = _official(lecture, seminar, official_lecture_hours, official_seminar_hours)
+        official = _official(
+            lecture,
+            seminar,
+            official_lecture_hours,
+            official_seminar_hours,
+            lab,
+            row.official_lab_hours if official_lab_hours is None else official_lab_hours,
+        )
     else:
-        official = (row.official_lecture_hours, row.official_seminar_hours)
+        official = (row.official_lecture_hours, row.official_seminar_hours, row.official_lab_hours)
         if any(official):  # rəsmi saat əvvəl yazılıb — yeni intensiv saatı ondan çox ola bilməz
-            official = _official(lecture, seminar, *official)
+            official = _official(lecture, seminar, official[0], official[1], lab, official[2])
+    held = _check_held(offering, lecture, seminar, lab, separate_lab=bool(lab or official[2]))
+    previous_practical = bool(row.seminar_is_practical)
+    practical = previous_practical if seminar_is_practical is None else _flag(seminar_is_practical)
     old = {
         "official_lecture": row.official_lecture_hours,
         "official_seminar": row.official_seminar_hours,
+        "official_lab": row.official_lab_hours,
         "lecture": row.lecture_total,
         "seminar": row.seminar_total,
+        "lab": row.lab_total,
+        "seminar_is_practical": previous_practical,
         "lesson_hours": offering.lesson_hours,
         "credits": row.credits_value,
     }
     existing = TeacherAssignment.objects.filter(row=row, teacher__isnull=False).select_related("teacher").first()
     teacher = existing.teacher if existing else offering.instructor
-    if teacher is None and (lecture or seminar):
+    if teacher is None and hours_sum:
         raise WorkloadDenied("workload.intensive_teacher", "İntensiv kursun müəllimi tapılmadı.")
     row.lecture_plan = row.lecture_total = lecture
     row.seminar_plan = row.seminar_total = seminar
-    row.total_hours = lecture + seminar
-    row.official_lecture_hours, row.official_seminar_hours = official
+    row.lab_plan = row.lab_total = lab
+    row.total_hours = hours_sum
+    row.official_lecture_hours, row.official_seminar_hours, row.official_lab_hours = official
+    row.seminar_is_practical = practical
     row.save(
         update_fields=[
             "lecture_plan",
             "lecture_total",
             "seminar_plan",
             "seminar_total",
+            "lab_plan",
+            "lab_total",
             "total_hours",
             "official_lecture_hours",
             "official_seminar_hours",
+            "official_lab_hours",
+            "seminar_is_practical",
             "updated_at",
         ]
     )
     _sync_assignments(
         row,
         teacher=teacher,
-        hours_by_activity={Activity.LECTURE: lecture, Activity.SEMINAR: seminar},
+        hours_by_activity={Activity.LECTURE: lecture, Activity.SEMINAR: seminar, Activity.LAB: lab},
         actor_user=actor.user,
     )
-    _registrar().set_intensive_course_hours(
-        offering=offering, hours=lecture + seminar, by_user=actor.user, reason=reason
-    )
+    _registrar().set_intensive_course_hours(offering=offering, hours=hours_sum, by_user=actor.user, reason=reason)
+    from .practical_sync import apply_row_practical
+
+    apply_row_practical(row, previous=previous_practical, user=actor.user, request=request)
     if new_credits is not None:
         row.credits = str(new_credits)
         row.credits_value = new_credits
@@ -187,11 +224,14 @@ def change_intensive_hours(
         new_values={
             "lecture": lecture,
             "seminar": seminar,
-            "lesson_hours": lecture + seminar,
+            "lab": lab,
+            "seminar_is_practical": practical,
+            "lesson_hours": hours_sum,
             "held": held,
             "credits": row.credits_value,
             "official_lecture": official[0],
             "official_seminar": official[1],
+            "official_lab": official[2],
             "reason_text": reason,
         },
         reason="workload.intensive_hours_changed",
@@ -205,11 +245,14 @@ def change_intensive_hours(
         "row_id": str(row.pk),
         "lecture": lecture,
         "seminar": seminar,
-        "total": lecture + seminar,
+        "lab": lab,
+        "total": hours_sum,
         "held": held,
         "credits": row.credits_value,
         "official_lecture": official[0],
         "official_seminar": official[1],
+        "official_lab": official[2],
+        "seminar_is_practical": practical,
     }
 
 

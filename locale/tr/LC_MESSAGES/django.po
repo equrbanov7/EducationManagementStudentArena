@@ -130638,3 +130638,16 @@ msgstr "Öğrencinin bu derste aktif alt grup başvurusu var — %25 hakkı veri
 msgctxt "registrar.exam_score_retake"
 msgid "sənəd əsasında, ödənişsiz"
 msgstr "belgeye dayalı, ücretsiz"
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "· %%(lab)s laboratoriya"
+msgstr "· %%(lab)s laboratuvar"
+
+msgctxt "accounts.workload_intensive"
+msgid "Laboratoriya — fənnin adi saatı"
+msgstr "Laboratuvar — dersin normal saati"
+
+msgctxt "accounts.workload_intensive"
+msgid "Laboratoriya — intensivdə"
+msgstr "Laboratuvar — yoğun kursta"

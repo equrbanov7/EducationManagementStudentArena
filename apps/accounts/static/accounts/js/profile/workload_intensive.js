@@ -10,6 +10,11 @@
  * (`intensive_norm`); saat cədvəli canlı hesablanır: passiv = adi − intensivdə (mühazirə/seminar ayrıca). Müəllim
  * intensivi jurnalda bitirəndə qalan saat «Passiv» kimi avtomatik dolur (server: `registrar.passive_autofill`).
  *
+ * Sahib 2026-12-10: ayrıca «Laboratoriya» sətri (`lab_hours` / `official_lab_hours`; cəmlər üç sətrin cəmidir) və
+ * «Seminarın növü» (Seminar / Praktiki məşğələ, radio `seminar_is_practical`) — seçim YALNIZ adı dəyişir: cədvəlin
+ * «Seminar» sətri «Praktiki məşğələ» oxunur; fənnin cari sətri/jurnalı artıq praktikidirsə `intensive_norm` onu
+ * əvvəlcədən seçir (`hours.practical`).
+ *
  * AJAX-safe: `EMSDelegate.on` (bir dəfə) + DOM hər çağırışda yenidən axtarılır; əsas modul
  * (`window.EMSWorkloadDist`) null-safe oxunur.
  */
@@ -48,10 +53,31 @@
         return isNaN(value) || value < 0 ? 0 : value;
     }
 
+    function isPractical(el) {
+        var choice = el && el.querySelector("[data-wli-practical]:checked");
+        return !!choice && choice.value === "1";
+    }
+
+    /** «Seminar» ↔ «Praktiki məşğələ» — yalnız cədvəldəki ad (sahə adı `seminar_hours` dəyişmir). */
+    function seminarLabel(el, data) {
+        var label = isPractical(el) ? data.practical : data.seminar;
+        el.querySelectorAll("[data-wli-seminar-label]").forEach(function (node) {
+            if (label) node.textContent = label;
+        });
+        return label;
+    }
+
+    function setPractical(el, on) {
+        var choice = el && el.querySelector('[data-wli-practical][value="' + (on ? "1" : "0") + '"]');
+        if (choice) choice.checked = true;
+    }
+
     /* ── Saat cədvəli: adi − intensivdə = passiv (növ üzrə) ─────────────────── */
     function recalc() {
         var el = modalEl();
         if (!el) return;
+        var summary = el.querySelector("[data-wli-summary]");
+        var seminarName = seminarLabel(el, summary ? summary.dataset : {});
         var sums = { official: 0, plan: 0, passive: 0 };
         var over = [];
         el.querySelectorAll("[data-wli-kind]").forEach(function (row) {
@@ -71,12 +97,13 @@
             var node = el.querySelector('[data-wli-sum="' + key + '"]');
             if (node) node.textContent = String(sums[key]);
         });
-        var summary = el.querySelector("[data-wli-summary]");
         if (!summary) return;
         var data = summary.dataset;
         var text;
         if (over.length) {
-            text = over.map(function (kind) { return fmt(data.over, { kind: data[kind] || kind }); }).join(" ");
+            text = over.map(function (kind) {
+                return fmt(data.over, { kind: (kind === "seminar" ? seminarName : data[kind]) || kind });
+            }).join(" ");
         } else if (!sums.official) {
             text = data.empty;
         } else if (!sums.passive) {
@@ -110,7 +137,7 @@
     function fillOfficial(hours) {
         var el = modalEl();
         if (!el) return;
-        ["lecture", "seminar"].forEach(function (kind) {
+        ["lecture", "seminar", "lab"].forEach(function (kind) {
             var input = el.querySelector('[data-wli-kind="' + kind + '"] [data-wli-official]');
             if (input) input.value = String(hours[kind] || 0);
         });
@@ -129,6 +156,8 @@
             .then(function (payload) {
                 if (seq !== normSeq) return;
                 var hours = (payload && payload.hours) || {};
+                setPractical(modalEl(), !!hours.practical);
+                recalc();
                 if (hours.total) {
                     setNorm("found", hours);
                     fillOfficial(hours);
@@ -300,6 +329,7 @@
         EMSDelegate.on("click", "[data-wli-submit]", function (event, button) { submit(button); });
         EMSDelegate.on("click", "[data-wl-intensive-cancel]", function (event, button) { cancel(button); });
         EMSDelegate.on("input", "[data-wli-official], [data-wli-plan]", function () { recalc(); });
+        EMSDelegate.on("change", "[data-wli-practical]", function () { recalc(); });
     }
 
     if (typeof window.EMSReady === "function") {
