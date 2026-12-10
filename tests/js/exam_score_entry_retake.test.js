@@ -45,7 +45,7 @@ const CHANCE_BODY =
     ' data-msg-load="yüklənmədi" data-msg-exam="imtahan" data-msg-reason="səbəb" data-msg-document="sənəd lazımdır"' +
     ' data-msg-note="qeyd __N__" data-msg-free-text="Digər mətn __N__" data-msg-reference="əmr" data-msg-no-exam="yoxdur"' +
     ' data-msg-empty="boş" data-label-by="verən" data-label-document="sənəd" data-label-retake-on="açıqdır"' +
-    ' data-label-note="Qeyd" data-label-free-text="Səbəbi yazın">' +
+    ' data-label-note="Qeyd" data-label-free-text="Səbəbi yazın" data-label-by-document="sənədlə">' +
     "<b data-ese-chance-student></b><span data-ese-chance-username></span><p data-ese-chance-status></p>" +
     "<p data-ese-chance-msg hidden></p><ul data-ese-chance-grants></ul><p data-ese-chance-empty hidden></p>" +
     '<form data-ese-chance-form><select name="reason" data-ese-chance-reason></select><p data-ese-chance-why hidden></p>' +
@@ -257,6 +257,27 @@ test("a disabled 25% reason shows why and blocks submit", async () => {
     assert.equal($(window, "[data-ese-chance-why]").hidden, false);
     assert.equal($(window, "[data-ese-chance-why]").textContent, "müraciət yoxdur");
     assert.equal($(window, "[data-ese-chance-submit]").disabled, true);
+    window.close();
+});
+
+test("25% without a paid application is selectable: the document hint shows, the document stays mandatory", () => {
+    const window = makeWindow();
+    const reasons = payload().reasons;
+    reasons[0] = { ...reasons[0], disabled: false, why: "", hint: "sənəd məcburidir" };
+    const grants = [
+        { date: "10.12.2026 10:00", reason: "25% müraciəti", is_retake: true, exam: "CS201 yekun", by: "Mərkəz", note: "", reference: "", document_url: "/m/x.pdf", by_document: true },
+    ];
+    window.EMSExamScoreEntryChance.render(payload({ reasons, grants }));
+    const reason = $(window, "[data-ese-chance-reason]");
+    const option = Array.from(reason.options).find((o) => o.value === "retake_25");
+    assert.equal(option.disabled, false);
+    reason.value = "retake_25";
+    reason.dispatchEvent(new window.Event("change", { bubbles: true }));
+    assert.equal($(window, "[data-ese-chance-why]").hidden, false);
+    assert.equal($(window, "[data-ese-chance-why]").textContent, "sənəd məcburidir");
+    assert.equal($(window, "[data-ese-chance-submit]").disabled, false);
+    assert.equal(window.EMSExamScoreEntryChance.validate($(window, "form[data-ese-chance-form]")), "sənəd lazımdır");
+    assert.match($(window, "[data-ese-chance-grants]").textContent, /sənədlə/);
     window.close();
 });
 

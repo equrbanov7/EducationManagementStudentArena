@@ -130699,3 +130699,31 @@ msgstr "Mövzu panelini gizlət"
 msgctxt "registrar.journal_topics"
 msgid "Mövzu panelini göstər"
 msgstr "Mövzu panelini göstər"
+
+msgctxt "registrar.retake"
+msgid "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — şans əsas sənədlə verilir: sənəd məcburidir, tələbə üçün ödənişsiz 25% müraciəti açılır."
+msgstr "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — şans əsas sənədlə verilir: sənəd məcburidir, tələbə üçün ödənişsiz 25% müraciəti açılır."
+
+msgctxt "registrar.retake"
+msgid "Ödənişli 25% müraciəti olmadan 25% şansı yalnız əsas sənədlə verilir — sənədi yükləyin."
+msgstr "Ödənişli 25% müraciəti olmadan 25% şansı yalnız əsas sənədlə verilir — sənədi yükləyin."
+
+msgctxt "registrar.retake"
+msgid "Bu fənn tələbənin kəsr siyahısında deyil — 25% şansı yalnız kəsr fənnə verilir."
+msgstr "Bu fənn tələbənin kəsr siyahısında deyil — 25% şansı yalnız kəsr fənnə verilir."
+
+msgctxt "registrar.retake"
+msgid "Tələbə qayıb həddini keçib — 25% təkrar imtahan şansı verilmir (yalnız alt qrup)."
+msgstr "Tələbə qayıb həddini keçib — 25% təkrar imtahan şansı verilmir (yalnız alt qrup)."
+
+msgctxt "registrar.retake"
+msgid "Tələbənin bu fənn üzrə qəbzi yoxlanılan və ya rədd edilmiş 25% müraciəti var — əvvəlcə «25% müraciətləri» bölməsində onu həll edin."
+msgstr "Tələbənin bu fənn üzrə qəbzi yoxlanılan və ya rədd edilmiş 25% müraciəti var — əvvəlcə «25% müraciətləri» bölməsində onu həll edin."
+
+msgctxt "registrar.retake"
+msgid "Tələbənin bu fənn üzrə aktiv alt qrup müraciəti var — 25% şansı verilmir."
+msgstr "Tələbənin bu fənn üzrə aktiv alt qrup müraciəti var — 25% şansı verilmir."
+
+msgctxt "registrar.exam_score_retake"
+msgid "sənəd əsasında, ödənişsiz"
+msgstr "sənəd əsasında, ödənişsiz"

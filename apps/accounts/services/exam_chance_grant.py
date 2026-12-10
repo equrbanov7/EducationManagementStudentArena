@@ -39,12 +39,15 @@ def _lock_students(students) -> None:
 
 
 def grant(*, request, organization, exam, students, reason, reference_number="", reference_date=None, note="",
-          document=None, extra=1) -> dict:  # fmt: skip
+          document=None, extra=1, enrollments=None) -> dict:  # fmt: skip
     """Şansı ver; xülasə ``grant_second_chance``-dəndir (+ ``"grants"`` — yazılmış qeydlər, ``"duplicate"``).
 
     Hamısı BİR tranzaksiyada, tələbə sətirləri (və 25% müraciəti) ``FOR UPDATE`` kilidli: yoxlama kilidin
     altında təzə oxunur. Eyni tələbə + imtahan + səbəb üzrə son 60 saniyədə verilmiş şans təkrar verilmir —
     mövcud qeyd uğur kimi qaytarılır (cavabı itmiş göndərişin təkrarı, ikiqat klik, replay).
+
+    ``enrollments`` (``student_id`` → qeydiyyat; yalnız bal ekranının dialoqu): ödənişli müraciəti olmayan
+    tələbəyə 25 % şansı əsas sənədlə verilir (``retake_chance.validate``, sahib 2026-12-10).
 
     Xətalar: ``ValidationError`` (səbəb / sənəd / müraciət), ``SecondChanceError`` (cəhd)."""
     info = exam_info(exam)
@@ -61,6 +64,7 @@ def grant(*, request, organization, exam, students, reason, reference_number="",
             note=note,
             document=document,
             actor=request.user,  # superadmin: sənəd istəyə bağlıdır (sahib 2026-10-27)
+            enrollments=enrollments,
         )
         retake_chance.lock_applications(cleaned)
         existing = retake_chance.recent_duplicates(

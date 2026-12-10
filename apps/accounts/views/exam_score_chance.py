@@ -4,6 +4,8 @@ Sahib: səhifədən çıxmadan tələbəyə imtahan şansı vermək — SƏBƏB 
 mövcud səbəb kataloqu (``ExamChanceReason``: universitet güzəşti, texniki problem, apellyasiya qərarı) və sonda
 «Digər» (sərbəst mətn məcburi). Əsas sənəd HƏR səbəbdə məcburidir (PDF / Word / şəkil, 10 MB, imza yoxlaması).
 Yenidən imtahan şansı həm midterm, həm final üçündür; 25 % yalnız final (sahib 2026-12-09 düzəlişi).
+2026-12-10 (sahib): «25% müraciəti» ödənişi təsdiqlənmiş müraciət olmadan da seçilir — onda sənəd superadmin
+üçün də məcburidir və tələbəyə ödənişsiz 25 % müraciəti açılır (``registrar.retake_document_chance``).
 
 ``GET  /accounts/imtahan-bali/sans/?offering=&enrollment=&assessment=final|midterm[&org=]`` — dialoqun JSON-u;
 ``POST`` eyni ünvan (multipart): ``exam_id``, ``reason``, ``reference_number`` / ``reference_date``, ``note``,
@@ -135,19 +137,24 @@ def _grant_row(grant) -> dict:
         "reference": _reference(grant),
         "document_url": protected_media_url(grant.document) if grant.document else "",
         "extra": grant.extra_attempts,
+        "by_document": grant.reason == ExamChanceReason.RETAKE_25
+        and retake_chance.is_document_based(grant.application),
     }
 
 
-def _retake_why(enrollment) -> str:
-    """25 % şansı verilə bilərmi (ödənişi təsdiqlənmiş + buraxılmış müraciət) — deyilsə səbəb, verilə bilərsə ""."""
+def _retake_option(enrollment) -> tuple:
+    """``(why, hint)`` — 25 % şansı verilə bilməzsə ``why``; ödənişli müraciət yoxdursa sənəd yolunun ``hint``-i.
+
+    Sahib 2026-12-10: ödənişi təsdiqlənmiş + buraxılmış müraciət olmadan da seçilir — onda sənəd məcburidir
+    (``retake_chance.validate`` + ``retake_document_chance``); bağlı qalır yalnız qayda pozulanda (kəsr deyil,
+    qayıb, cəhd limiti, qəbzi yoxlanılan müraciət)."""
     grantable = retake_chance.grantable_applications(
         organization=enrollment.organization, student_ids=[enrollment.student_id]
     ).get(enrollment.student_id, [])
     if any(application.subject_id == enrollment.offering.subject_id for application in grantable):
-        return ""
-    return pgettext(
-        _CTX, "Bu fənn üzrə ödənişi təsdiqlənmiş və buraxılmış 25% müraciəti yoxdur — 25% şansı verilə bilməz."
-    )
+        return "", ""
+    block = retake_chance.document_block(enrollment)
+    return (block, "") if block else ("", retake_chance.document_hint())
 
 
 def _reasons(enrollment, assessment) -> list:
@@ -157,7 +164,7 @@ def _reasons(enrollment, assessment) -> list:
         if value == ExamChanceReason.RETAKE_25 and assessment != FINAL:
             continue
         needs_reference, needs_note = retake_chance.REQUIREMENTS[value]
-        why = _retake_why(enrollment) if value == ExamChanceReason.RETAKE_25 else ""
+        why, hint = _retake_option(enrollment) if value == ExamChanceReason.RETAKE_25 else ("", "")
         items.append(
             {
                 "value": value,
@@ -167,6 +174,7 @@ def _reasons(enrollment, assessment) -> list:
                 "free_text": value == ExamChanceReason.OTHER,
                 "disabled": bool(why),
                 "why": why,
+                "hint": hint,
             }
         )
     return sorted(items, key=lambda item: item["value"] == ExamChanceReason.OTHER)
@@ -196,6 +204,7 @@ def _payload(request, offering, assessment, enrollment) -> dict:
     grants = (
         django_apps.get_model("registrar", "ExamChanceGrant")
         .objects.filter(organization_id=offering.organization_id, student=student, subject_id=offering.subject_id)
+        .select_related("application")
         .order_by("-created_at")
     )
     return {
@@ -258,6 +267,8 @@ def _grant(request, offering, assessment, enrollment) -> str:
         note=request.POST.get("note"),
         document=request.FILES.get("document"),
         extra=1,
+        # Sahib 2026-12-10: ödənişli müraciət yoxdursa 25 % sənədlə (sənəd məcburi) — qeydiyyat bu dialoqdandır.
+        enrollments={enrollment.student_id: enrollment} if reason == ExamChanceReason.RETAKE_25 else None,
     )
     if summary.get("duplicate"):
         return pgettext(_CTX, "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı.")

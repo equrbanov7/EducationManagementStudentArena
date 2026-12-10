@@ -131718,3 +131718,31 @@ msgstr "Скрыть панель тем"
 msgctxt "registrar.journal_topics"
 msgid "Mövzu panelini göstər"
 msgstr "Показать панель тем"
+
+msgctxt "registrar.retake"
+msgid "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — şans əsas sənədlə verilir: sənəd məcburidir, tələbə üçün ödənişsiz 25% müraciəti açılır."
+msgstr "Нет оплаченной и допущенной заявки на 25% — шанс предоставляется на основании документа: документ обязателен, для студента открывается бесплатная заявка на 25%."
+
+msgctxt "registrar.retake"
+msgid "Ödənişli 25% müraciəti olmadan 25% şansı yalnız əsas sənədlə verilir — sənədi yükləyin."
+msgstr "Без оплаченной заявки на 25% шанс 25% предоставляется только с основным документом — загрузите документ."
+
+msgctxt "registrar.retake"
+msgid "Bu fənn tələbənin kəsr siyahısında deyil — 25% şansı yalnız kəsr fənnə verilir."
+msgstr "Этот предмет не входит в список задолженностей студента — шанс 25% предоставляется только по задолженности."
+
+msgctxt "registrar.retake"
+msgid "Tələbə qayıb həddini keçib — 25% təkrar imtahan şansı verilmir (yalnız alt qrup)."
+msgstr "Студент превысил лимит пропусков — шанс пересдачи 25% не предоставляется (только подгруппа)."
+
+msgctxt "registrar.retake"
+msgid "Tələbənin bu fənn üzrə qəbzi yoxlanılan və ya rədd edilmiş 25% müraciəti var — əvvəlcə «25% müraciətləri» bölməsində onu həll edin."
+msgstr "У студента есть заявка на 25% по этому предмету, квитанция которой проверяется или отклонена, — сначала решите её в разделе «Заявки на 25%»."
+
+msgctxt "registrar.retake"
+msgid "Tələbənin bu fənn üzrə aktiv alt qrup müraciəti var — 25% şansı verilmir."
+msgstr "У студента есть активная заявка в подгруппу по этому предмету — шанс 25% не предоставляется."
+
+msgctxt "registrar.exam_score_retake"
+msgid "sənəd əsasında, ödənişsiz"
+msgstr "на основании документа, бесплатно"

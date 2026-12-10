@@ -4,7 +4,9 @@ Sahib: «Granting a re-attempt must target concrete student(s) and require a rea
 sabitdir (``ExamChanceReason``):
 
 * **25% müraciəti** — yalnız həmin fənn üzrə ödənişi TƏSDİQLƏNMİŞ və BURAXILMIŞ 25% müraciəti olan tələbəyə;
-  müraciət qeydə bağlanır və ``admitted`` → ``exam_granted`` olur;
+  müraciət qeydə bağlanır və ``admitted`` → ``exam_granted`` olur. 2026-12-10 (sahib): bal ekranının dialoqu
+  qeydiyyatı (``enrollments``) ötürəndə belə müraciət olmadan da verilir — əsas SƏNƏD məcburidir (superadmin
+  istisnası yoxdur), ödənişsiz müraciət açılır (``retake_document_chance``);
 * **Universitet güzəşti** — əmr / sərəncam № + tarix + qeyd məcburidir;
 * **Texniki problem**, **Apellyasiya qərarı**, **Digər** — qeyd məcburidir.
 
@@ -27,7 +29,7 @@ from django.utils.translation import pgettext
 from core import superadmin_waiver
 from core.upload_security import validate_uploaded_file
 
-from . import retake_decisions, retake_files
+from . import retake_decisions, retake_document_chance, retake_files
 from .models import ExamChanceGrant, ExamChanceReason, Subject
 from .models.retake import CHANCE_DOCUMENT_EXTENSIONS, RETAKE_FILE_MAX_MB
 from .retake_services import actor_label
@@ -49,6 +51,19 @@ REQUIREMENTS = {
 def grantable_applications(*, organization, student_ids) -> dict:
     """``student_id`` → «25% müraciəti» səbəbi ilə şans verilə bilən müraciətlər (tək sorğu)."""
     return retake_decisions.grantable_applications(organization=organization, student_ids=student_ids)
+
+
+def document_block(enrollment) -> str:
+    """Sənədlə 25 % şansı bu qeydiyyata verilə bilməzsə səbəb (bal ekranının dialoqu üçün)."""
+    return retake_document_chance.block_reason(enrollment)
+
+
+def document_hint() -> str:
+    return retake_document_chance.hint_message()
+
+
+def is_document_based(application) -> bool:
+    return retake_document_chance.is_document_based(application)
 
 
 def reason_choices() -> list:
@@ -90,12 +105,16 @@ def validate(
     note="",
     document=None,
     actor=None,
+    enrollments=None,
 ) -> dict:
     """Səbəbin tələblərini yoxla; ``{"reason", "reference_number", "reference_date", "note", "document",
     "applications"}``.
 
     ``actor`` superadmindirsə (sahib 2026-10-27) sənəd / əmr / qeyd İSTƏYƏ BAĞLIDIR: boş qeyd avtomatik
     «Superadmin düzəlişi — sənədsiz» mətni, boş əmr — «SA-…» nömrəsi + bu gün ilə dolur (25% müraciəti qaydası qalır).
+
+    ``enrollments`` (``student_id`` → ``Enrollment``, bal ekranı) verilibsə ödənişli müraciəti olmayan tələbəyə
+    25 % şansı SƏNƏDLƏ verilir (``cleaned["documented"]``) — sənəd hər kəs üçün məcburidir.
     """
     if reason not in ExamChanceReason.values:
         raise ValidationError(pgettext(_CTX, "Cəhdin əsasını seçin."))
@@ -117,6 +136,7 @@ def validate(
         raise ValidationError(pgettext(_CTX, "Bu səbəb üçün qeyd məcburidir (ən azı {n} simvol).").format(n=NOTE_MIN))
     document = None if waived else _clean_document(document)
     applications: dict = {}
+    documented: dict = {}
     if reason == ExamChanceReason.RETAKE_25:
         if exam.get("category") != "final":
             raise ValidationError(pgettext(_CTX, "25% müraciəti yalnız yekun (final) imtahan üçün cəhd hüququ verir."))
@@ -129,10 +149,12 @@ def validate(
                 (a for a in grantable.get(student.pk, []) if a.subject_id == exam.get("subject_id")),
                 None,
             )
-            if match is None:
-                missing.append((student.get_full_name() or "").strip() or student.username)
-            else:
+            if match is not None:
                 applications[student.pk] = match
+            elif student.pk in (enrollments or {}):
+                documented[student.pk] = enrollments[student.pk]
+            else:
+                missing.append((student.get_full_name() or "").strip() or student.username)
         if missing:
             raise ValidationError(
                 pgettext(
@@ -140,6 +162,10 @@ def validate(
                     "Bu fənn üzrə ödənişi təsdiqlənmiş və buraxılmış 25% müraciəti yoxdur: {names}.",
                 ).format(names=", ".join(missing[:5]))
             )
+        if documented and document is None:
+            raise ValidationError(retake_document_chance.document_required_message())
+        for enrollment in documented.values():
+            retake_document_chance.check(enrollment)
     return {
         "reason": reason,
         "reference_number": number,
@@ -147,6 +173,7 @@ def validate(
         "note": text,
         "document": document,
         "applications": applications,
+        "documented": documented,
     }
 
 
@@ -181,6 +208,11 @@ def record(*, organization, exam, students, cleaned, extra, actor, request=None)
 
 def _record_one(*, organization, exam, student, subject_id, cleaned, extra, actor, request, document, document_name):
     application = cleaned["applications"].get(student.pk)
+    enrollment = (cleaned.get("documented") or {}).get(student.pk)
+    if application is None and enrollment is not None:
+        application = retake_document_chance.open_application(
+            enrollment=enrollment, actor=actor, note=cleaned["note"], request=request
+        )
     grant = ExamChanceGrant.objects.create(
         organization=organization,
         student=student,
@@ -278,6 +310,9 @@ __all__ = [
     "NOTE_MIN",
     "REQUIREMENTS",
     "REPLAY_WINDOW_SECONDS",
+    "document_block",
+    "document_hint",
+    "is_document_based",
     "grantable_applications",
     "lock_applications",
     "reason_choices",
