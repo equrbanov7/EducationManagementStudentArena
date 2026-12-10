@@ -114,10 +114,21 @@ class EquivalentSubjectMidtermTests(_MidtermSetup):
         self.assertTrue(any("ambiguous" in line for line in logs.output))
         self.assertEqual(self._classify(exam).reason, exam_result_gaps.EQUIVALENT_AMBIGUOUS)
 
-    def test_different_teacher_is_not_a_match(self):
+    def test_different_teacher_on_the_directly_assigned_group_matches(self):
+        """Sahib 2026-12-10 (imtahan 145): imtahan tələbənin ÖZ qrupuna təyin olunub — müəllim fərqli olsa da sübutdur."""
         with bypass_rls():
             CourseOffering.objects.filter(pk=self.offering.pk).update(instructor=self.other_teacher)
         exam, options = self._variant_exam()
+        self._finish(exam, options, correct=3)
+        self.assertEqual(self._score_row().score, Decimal("30"))
+
+    def test_different_teacher_via_the_group_family_only_is_not_a_match(self):
+        with bypass_rls():
+            CourseOffering.objects.filter(pk=self.offering.pk).update(instructor=self.other_teacher)
+        sibling = self._family_unit()
+        exam, options = self._variant_exam(groups=False)
+        with bypass_rls():
+            exam.allowed_units.add(sibling)
         self._finish(exam, options, correct=3)
         self.assertIsNone(self._score_row())
         gap = self._classify(exam)
@@ -147,6 +158,14 @@ class EquivalentSubjectMidtermTests(_MidtermSetup):
 
     def _family_own_card_journal(self, instructor):
         """Qrupun alt qrupunda (ailədə) imtahanın ÖZ kartının jurnalı — 233 K ing / 233 K az halının modeli."""
+        sibling = self._family_unit()
+        with bypass_rls():
+            CourseOffering.objects.create(
+                organization=self.org, subject=self.variant, group=sibling, period=self.period, instructor=instructor
+            )
+
+    def _family_unit(self):
+        """Qrupun alt qrupu (eyni ixtisas altında, ``parent_group`` izi ilə) — qrup AİLƏSİ."""
         from apps.organizations.models import OrgUnit
         from core.constants import OrgUnitType
 
@@ -163,9 +182,7 @@ class EquivalentSubjectMidtermTests(_MidtermSetup):
                 parent=spec,
                 settings={"parent_group": str(self.group.pk)},
             )
-            CourseOffering.objects.create(
-                organization=self.org, subject=self.variant, group=sibling, period=self.period, instructor=instructor
-            )
+        return sibling
 
     def test_family_own_card_journal_of_another_teacher_does_not_block(self):
         """Sahib 2026-12-10 (imtahan 145): ailədəki BAŞQA müəllimin öz-kart jurnalı ing tələbəsinin jurnalı deyil."""
@@ -177,7 +194,7 @@ class EquivalentSubjectMidtermTests(_MidtermSetup):
             why = exam_subject_equivalence.explain(
                 self.org, student_id=self.student.pk, subject_id=self.variant.pk, period=self.period, exam_id=exam.pk
             )
-        self.assertEqual("linked=0 teacher=1 group=1 blocked=0", why)
+        self.assertEqual("linked=0 teacher=1 group=1 direct=1 blocked=0", why)
 
     def test_family_own_card_journal_of_the_exam_teacher_still_blocks(self):
         self._family_own_card_journal(self.teacher)
