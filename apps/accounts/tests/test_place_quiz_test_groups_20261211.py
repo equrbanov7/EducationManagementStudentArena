@@ -32,6 +32,20 @@ class PlaceQuizTestGroupsTests(TestCase):
             cls.digital = OrgUnit.objects.create(
                 organization=cls.org, name="Rəqəmsal texnologiyalar məktəbi", slug="rt", unit_type=OrgUnitType.FACULTY
             )
+            cls.philology_spec = OrgUnit.objects.create(
+                organization=cls.org,
+                name="Filologiya (ingilis)",
+                slug="fil-s",
+                unit_type=OrgUnitType.SPECIALTY,
+                parent=cls.philology,
+            )
+            cls.digital_spec = OrgUnit.objects.create(
+                organization=cls.org,
+                name="İnformasiya texnologiyaları",
+                slug="rt-s",
+                unit_type=OrgUnitType.SPECIALTY,
+                parent=cls.digital,
+            )
             cls.groups = {}
             for spec in (spec_az, spec_en):
                 cls.groups[spec.GROUP_NAME] = OrgUnit.objects.create(
@@ -61,7 +75,8 @@ class PlaceQuizTestGroupsTests(TestCase):
 
     def test_apply_places_groups_under_faculties_and_undo_restores(self):
         out = self.run_cmd("--apply")
-        self.assertIn("specialty_created=2", out)
+        self.assertIn("group_moved=2", out)
+        self.assertNotIn("specialty_created", out)
         with bypass_rls():
             az = OrgUnit.objects.get(pk=self.groups[spec_az.GROUP_NAME].pk)
             en = OrgUnit.objects.get(pk=self.groups[spec_en.GROUP_NAME].pk)
@@ -70,14 +85,16 @@ class PlaceQuizTestGroupsTests(TestCase):
             self.assertTrue(az.path.startswith(str(self.philology.pk)))
             program = Program.objects.get(organization=self.org, code=spec_az.PROGRAM_CODE)
             self.assertEqual(program.specialty_unit_id, az.parent_id)
-            self.assertIn("Filologiya", program.name)
+            self.assertEqual(az.parent_id, self.philology_spec.pk)
+            self.assertEqual(program.name, "Filologiya (ingilis)")
         again = self.run_cmd("--apply")
         self.assertNotIn("group_moved", again)
         undo = self.run_cmd("--apply", "--undo")
-        self.assertIn("specialty_deleted=2", undo)
+        self.assertIn("group_restored=2", undo)
         with bypass_rls():
             self.assertIsNone(OrgUnit.objects.get(pk=self.groups[spec_az.GROUP_NAME].pk).parent_id)
             self.assertEqual(
                 Program.objects.get(organization=self.org, code=spec_en.PROGRAM_CODE).name, spec_en.PROGRAM_NAME
             )
             self.assertIsNone(OrgUnit.objects.get(pk=self.real.pk).parent_id)
+            self.assertEqual(OrgUnit.objects.filter(organization=self.org, unit_type=OrgUnitType.SPECIALTY).count(), 2)

@@ -470,8 +470,8 @@
 #       boş «sahə» açar sözlərlə (it / ai / skills, uyğun gəlməsə other) + dərc olunmuşlara «Bütün universitet»
 #       görünüşü; sertifikatlı və başqa sahiblərin kursları toxunulmur. `batch` boş — tətbiq et; `batch=undo` — əvvəlki
 #       dəyərləri qaytar (apply=true + confirm=APPLY). Loga YALNIZ saylar (`owner_courses:`).
-#   place_quiz_test_groups_20261211 — sahib 2026-12-11: test qrupları fakültə + test ixtisasına bağlanır (testqrupaz →
-#       Filologiya, TestQrup → Rəqəmsal texnologiyalar). `batch` boş — bağla; `batch=undo` — geri qaytar. Loga saylar.
+#   place_quiz_test_groups_20261211 — sahib 2026-12-11: test qrupları fakültənin MÖVCUD ixtisaslarından birinə (random)
+#       bağlanır (testqrupaz → Filologiya, TestQrup → Rəqəmsal texnologiyalar). `batch` boş — bağla; `batch=undo` — geri qaytar. Loga saylar.
 #   create_quiz_test_accounts_az_20261203 — sahib 2026-12-03: quiz üçün 20 MÜVƏQQƏTİ test tələbə hesabı, ikinci dəst
 #       (testuseraz1 … testuseraz20, parol koddadır — sahibin istəyi), kök «testqrupaz» qrupunda; ilk-giriş / OTP / profil
 #       tamamlama qapısı yoxdur. Məntiq create_quiz_test_accounts_20261120 ilə eynidir. `batch` boş — yarat; `batch=undo`
@@ -2240,7 +2240,7 @@ jobs:
               fi
               ;;
             place_quiz_test_groups_20261211)
-              # Sahib 2026-12-11: test qruplarını fakültə + test ixtisasına bağla; batch=undo — geri qaytar.
+              # Sahib 2026-12-11: test qruplarını fakültənin real ixtisasına (random) bağla; batch=undo — geri qaytar.
               args=(--org "$ORG")
               if [ "$BATCH" = "undo" ]; then
                 args+=(--undo)
