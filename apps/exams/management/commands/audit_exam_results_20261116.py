@@ -322,7 +322,13 @@ class Command(BaseCommand):
         Removal = django_apps.get_model("registrar", "JournalRemoval")
         row = (
             Enrollment.objects.filter(pk=enrollment_id)
-            .values("offering__subject__code", "offering__group__name", "offering__group_id", "superseded_by_id")
+            .values(
+                "offering__subject__code",
+                "offering__subject__name",
+                "offering__group__name",
+                "offering__group_id",
+                "superseded_by_id",
+            )
             .first()
         )
         if row is None:
@@ -336,15 +342,27 @@ class Command(BaseCommand):
         removal = (
             Removal.objects.filter(enrollment_id=enrollment_id)
             .order_by("-created_at")
-            .values("action", "reason")
+            .values("action", "reason", "created_at")
             .first()
         )
+        entered = (
+            django_apps.get_model("registrar", "ExamScoreEntry")
+            .objects.filter(enrollment_id=enrollment_id, assessment=assessment)
+            .order_by("-created_at")
+            .values_list("created_at", flat=True)
+            .first()
+        )
+        # Çıxarılma bal yazılandan SONRA olubsa — «səhvən əlavə» qərarı nəticəni görmədən verilib.
+        order = "-"
+        if removal and entered:
+            order = "removed_after_score" if removal["created_at"] > entered else "removed_before_score"
         hint = (
             f"record={(record or {}).get('status') or 'none'} "
             f"own_group={int(bool(record) and record['group_id'] == row['offering__group_id'])} "
             f"superseded={int(bool(row['superseded_by_id']))} "
-            f"removal={(removal or {}).get('action') or '-'}:{(removal or {}).get('reason') or '-'}"
+            f"removal={(removal or {}).get('action') or '-'}:{(removal or {}).get('reason') or '-'} {order}"
         )
+        hint = f"«{(row['offering__subject__name'] or '')[:70]}» {hint}"
         key = (
             0,
             f"paper_{assessment}_on_dropped",
