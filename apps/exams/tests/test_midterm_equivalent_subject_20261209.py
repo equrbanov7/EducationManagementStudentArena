@@ -89,6 +89,19 @@ class EquivalentSubjectMidtermTests(_MidtermSetup):
         self.assertEqual(match.status, exam_subject_equivalence.UNIQUE)
         self.assertEqual(match.enrollment.pk, self.enrollment.pk)
 
+    def test_stale_cleanup_keeps_the_equivalent_journal_score(self):
+        """Sahib 2026-12-10: audit / resync ekvivalent jurnala yazılmış balı «köhnə xana» kimi silməsin."""
+        from apps.exams.services import exam_journal_link as exam_link
+
+        exam, options = self._variant_exam()
+        self._finish(exam, options, correct=3)
+        self.assertEqual(self._score_row().score, Decimal("30"))
+        with bypass_rls():
+            exam.refresh_from_db()
+            cleared = exam_link.clear_stale(exam)
+        self.assertEqual(sum(cleared.values()), 0, cleared)
+        self.assertEqual(self._score_row().score, Decimal("30"))
+
     def test_equivalent_path_keeps_manual_teacher_score(self):
         with bypass_rls(), journal_unlock():
             ComponentScore.objects.create(
