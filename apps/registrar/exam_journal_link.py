@@ -322,7 +322,9 @@ def _is_stale(row, *, subject_id, offering_ids, exam_id=None) -> bool:
             period=period,
             exam_id=exam_id,
         )
-        return not (match.status == UNIQUE and match.enrollment is not None and match.enrollment.pk == row.enrollment_id)
+        return not (
+            match.status == UNIQUE and match.enrollment is not None and match.enrollment.pk == row.enrollment_id
+        )
     if not offering_ids:
         return False
     # Eyni fənnin BAŞQA jurnalı: tələbə bağlı jurnalda qeydiyyatdadırsa bal oraya köçür.
