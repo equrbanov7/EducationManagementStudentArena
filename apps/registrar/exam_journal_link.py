@@ -296,7 +296,7 @@ def similar_subject_hints(organization, subject_id, student_ids, period=None, *,
     return [{"code": code, "name": other, "students": len(ids)} for (code, other), ids in ranked[:limit]]
 
 
-def _is_stale(row, *, subject_id, offering_ids) -> bool:
+def _is_stale(row, *, subject_id, offering_ids, exam_id=None) -> bool:
     offering = row.enrollment.offering
     if subject_id and offering.pk in offering_ids:
         return False  # bağlı jurnal (əkiz fənn kartı da — ``exam_journal_scope``)
@@ -305,10 +305,26 @@ def _is_stale(row, *, subject_id, offering_ids) -> bool:
     if offering.subject_id != subject_id:
         # İmtahanın fənni dəyişib — bal köhnə fənnin jurnalındadır. İSTİSNA (sahib 2026-11-11): körpünün son ehtiyatı ilə
         # yazılmış dublikat fənn kartının jurnalı (``exam_journal_scope.family_enrollments``) köhnəlmiş deyil.
+        period = current_period(offering.organization)
         family = exam_journal_scope.family_enrollments(
-            offering.organization, subject_id, [row.enrollment.student_id], current_period(offering.organization)
+            offering.organization, subject_id, [row.enrollment.student_id], period
         )
-        return row.enrollment_id not in {item.pk for item in family.get(row.enrollment.student_id, ())}
+        if row.enrollment_id in {item.pk for item in family.get(row.enrollment.student_id, ())}:
+            return False
+        # Sahib 2026-12-10: körpünün EKVİVALENT kart yolu ilə yazdığı bal da köhnəlmiş deyil — əks halda audit / resync
+        # onu yazıb dərhal silirdi (hər qaçışda «written=18 · cleared=18»).
+        from .exam_subject_equivalence import UNIQUE, match_student
+
+        match = match_student(
+            offering.organization,
+            student_id=row.enrollment.student_id,
+            subject_id=subject_id,
+            period=period,
+            exam_id=exam_id,
+        )
+        return not (
+            match.status == UNIQUE and match.enrollment is not None and match.enrollment.pk == row.enrollment_id
+        )
     if not offering_ids:
         return False
     # Eyni fənnin BAŞQA jurnalı: tələbə bağlı jurnalda qeydiyyatdadırsa bal oraya köçür.
@@ -325,7 +341,7 @@ def stale_midterm_rows(*, organization, exam_id, subject_id, offering_ids=()) ->
     rows = ComponentScore.objects.filter(organization=organization, exam_source__exam_id=int(exam_id)).select_related(
         "component", "enrollment", "enrollment__offering", "enrollment__student"
     )
-    return [row for row in rows if _is_stale(row, subject_id=subject_id, offering_ids=offering_ids)]
+    return [row for row in rows if _is_stale(row, subject_id=subject_id, offering_ids=offering_ids, exam_id=exam_id)]
 
 
 def _clear_one(row, *, exam_id, by_user) -> str:
