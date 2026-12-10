@@ -61,5 +61,5 @@ class SecondCardDetailTests(_AuditSetup):
         out = self._run("--detail")
         self.assertIn("midterm_second_card=1", out)
         self.assertIn("reason=midterm_second_card", out)
-        self.assertIn("999 SC:enrolled:0", out)
+        self.assertIn("999 SC:enrolled:ie0/qb0/bal0/k0", out)
         self.assertNotIn(self.student.last_name or "\x00", out)
