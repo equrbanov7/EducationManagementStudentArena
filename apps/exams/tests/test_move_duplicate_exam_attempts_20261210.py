@@ -60,3 +60,16 @@ class MoveDuplicateExamAttemptsTest(_FlowBase):
     def test_bad_pairs_are_refused(self):
         with self.assertRaises(CommandError):
             self._run(pairs="1-2")
+
+    def test_diagnose_without_pairs_lists_ids_and_writes_nothing(self):
+        out = StringIO()
+        call_command(COMMAND, "--org", self.org.slug, "--exam", str(self.exam.pk), stdout=out)
+        text = out.getvalue()
+        self.assertIn("dup_attempts: mode diagnose=1", text)
+        self.assertIn(f"attempt={self.attempt.pk} user={self.student2.pk}", text)
+        self.assertNotIn(self.student2.last_name or "\x00", text)
+        self.assertEqual(self._owner(), self.student2.pk)
+
+    def test_apply_without_pairs_is_refused(self):
+        with self.assertRaises(CommandError):
+            call_command(COMMAND, "--org", self.org.slug, "--exam", str(self.exam.pk), "--apply", stdout=StringIO())
