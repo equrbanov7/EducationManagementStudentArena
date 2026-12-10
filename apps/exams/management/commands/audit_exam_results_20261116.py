@@ -177,6 +177,8 @@ class Command(BaseCommand):
         if exam_subject is not None and enrollment.offering.subject_id != exam_subject:
             # Bal imtahanın fənnindən FƏRQLİ kartın jurnalındadır (əkiz / sahibin cütü / ekvivalent kart, 2026-12-09).
             self.visibility[f"{kind}_other_card"] += 1
+            if self.detail:
+                self._card_detail(kind, attempt, enrollment)
         Enrollment = django_apps.get_model("registrar", "Enrollment")
         if enrollment.status == Enrollment.Status.DROPPED:
             self.visibility[f"{kind}_on_dropped"] += 1
@@ -194,6 +196,44 @@ class Command(BaseCommand):
         )
         if twin_cards.exists():
             self.visibility[f"{kind}_second_card"] += 1
+            if self.detail:
+                self._second_card_detail(kind, attempt, enrollment, twin_cards)
+
+    def _card_detail(self, kind, attempt, enrollment) -> None:
+        """Bal imtahanın fənnindən fərqli kartdadır — imtahan + iki fənn kodu + qrup (şəxssiz, 2026-12-11)."""
+        exam = attempt.exam
+        exam_code = getattr(exam.subject, "code", "") or "-"
+        offering = enrollment.offering
+        key = (
+            exam.pk,
+            f"{kind}_other_card",
+            getattr(offering.subject, "code", "") or "-",
+            getattr(offering.group, "name", "") or "-",
+            f"exam_subject={exam_code}",
+        )
+        self.details[key] += 1
+
+    def _second_card_detail(self, kind, attempt, enrollment, twin_cards) -> None:
+        """Tələbə eyni fəndən 2 aktiv jurnaldadır — hər birində neçə qeyd var (şəxssiz, 2026-12-11)."""
+
+        def marks(row_id) -> int:
+            return sum(
+                django_apps.get_model("registrar", model).objects.filter(enrollment_id=row_id).count()
+                for model in ("LessonMark", "ComponentScore")
+            )
+
+        others = [
+            f"{getattr(row.offering.group, 'name', '-')}:{row.status}:{marks(row.pk)}"
+            for row in twin_cards.select_related("offering__group")[:3]
+        ]
+        key = (
+            attempt.exam_id,
+            f"{kind}_second_card",
+            getattr(enrollment.offering.subject, "code", "") or "-",
+            getattr(enrollment.offering.group, "name", "") or "-",
+            f"this_marks={marks(enrollment.pk)} others={','.join(others)}",
+        )
+        self.details[key] += 1
 
     def _gaps(self, organization, period, pending) -> None:
         if not pending:
@@ -250,6 +290,47 @@ class Command(BaseCommand):
             ).exclude(status=Enrollment.Status.DROPPED)
             if moved.exists():
                 self.paper[f"{assessment}_on_dropped_other_card"] += 1
+            elif self.detail:
+                self._paper_detail(organization, enrollment_id, assessment, student_id)
+
+    def _paper_detail(self, organization, enrollment_id, assessment, student_id) -> None:
+        """Kağız nəticə görünməyən (``dropped``, başqa kart yox) sətrin ŞƏXSSİZ izahı (2026-12-11)."""
+        Enrollment = django_apps.get_model("registrar", "Enrollment")
+        Record = django_apps.get_model("registrar", "StudentAcademicRecord")
+        Removal = django_apps.get_model("registrar", "JournalRemoval")
+        row = (
+            Enrollment.objects.filter(pk=enrollment_id)
+            .values("offering__subject__code", "offering__group__name", "offering__group_id", "superseded_by_id")
+            .first()
+        )
+        if row is None:
+            return
+        record = (
+            Record.objects.filter(organization=organization, student_id=student_id, is_active=True)
+            .order_by("-created_at")
+            .values("status", "group_id")
+            .first()
+        )
+        removal = (
+            Removal.objects.filter(enrollment_id=enrollment_id)
+            .order_by("-created_at")
+            .values("action", "reason")
+            .first()
+        )
+        hint = (
+            f"record={(record or {}).get('status') or 'none'} "
+            f"own_group={int(bool(record) and record['group_id'] == row['offering__group_id'])} "
+            f"superseded={int(bool(row['superseded_by_id']))} "
+            f"removal={(removal or {}).get('action') or '-'}:{(removal or {}).get('reason') or '-'}"
+        )
+        key = (
+            0,
+            f"paper_{assessment}_on_dropped",
+            row["offering__subject__code"] or "-",
+            row["offering__group__name"] or "-",
+            hint,
+        )
+        self.details[key] += 1
 
     def _report(self, apply) -> None:
         self.stdout.write(f"{PREFIX} mode {'apply' if apply else 'dry_run'}=1")
