@@ -133270,8 +133270,8 @@ msgstr "Daher kann der Typ oder die Stundenzahl der Stunde so nicht geändert we
 
 #, python-format
 msgctxt "registrar.lesson_hours_cap"
-msgid "Bu «%(kind)s» dərsində %(n)s tələbənin balı yazılıb. Mühazirə dərsində bal olmur — növü mühazirəyə dəyişsəniz, bu ballar jurnalda itər. Əvvəlcə balları düzgün «%(kind)s» dərsinə köçürün (səhv yazılıbsa silin), sonra dərsin növünü dəyişin."
-msgstr "In dieser Stunde «%(kind)s» sind bereits Punkte für %(n)s Studierende eingetragen. Vorlesungen haben keine Punkte — wenn Sie den Typ auf Vorlesung ändern, gehen diese Punkte im Journal verloren. Übertragen Sie die Punkte zuerst in die richtige Stunde «%(kind)s» (oder löschen Sie sie, falls falsch), dann ändern Sie den Typ."
+msgid "Bu dərsə artıq bal yazılıb (%(n)s tələbə) — onu mühazirəyə çevirmək olmaz (mühazirədə bal yekuna düşmür). Dərsin növü səhvdirsə, əvvəl balları düzgün «%(kind)s» dərsinə yazın və bu dərsdəki balları silin, sonra növü dəyişin."
+msgstr "Für diese Stunde sind bereits Punkte eingetragen (%(n)s Studierende) — sie kann nicht in eine Vorlesung umgewandelt werden (Vorlesungspunkte zählen nicht zur Endnote). Ist der Typ falsch, tragen Sie die Punkte zuerst in der richtigen Stunde «%(kind)s» ein und löschen Sie die Punkte dieser Stunde, dann ändern Sie den Typ."
 
 #, python-format
 msgctxt "registrar.lesson_hours_cap"

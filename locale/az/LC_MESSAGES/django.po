@@ -130770,8 +130770,8 @@ msgstr "Ona görə dərsin növünü və ya saatını belə dəyişmək olmaz."
 
 #, python-format
 msgctxt "registrar.lesson_hours_cap"
-msgid "Bu «%(kind)s» dərsində %(n)s tələbənin balı yazılıb. Mühazirə dərsində bal olmur — növü mühazirəyə dəyişsəniz, bu ballar jurnalda itər. Əvvəlcə balları düzgün «%(kind)s» dərsinə köçürün (səhv yazılıbsa silin), sonra dərsin növünü dəyişin."
-msgstr "Bu «%(kind)s» dərsində %(n)s tələbənin balı yazılıb. Mühazirə dərsində bal olmur — növü mühazirəyə dəyişsəniz, bu ballar jurnalda itər. Əvvəlcə balları düzgün «%(kind)s» dərsinə köçürün (səhv yazılıbsa silin), sonra dərsin növünü dəyişin."
+msgid "Bu dərsə artıq bal yazılıb (%(n)s tələbə) — onu mühazirəyə çevirmək olmaz (mühazirədə bal yekuna düşmür). Dərsin növü səhvdirsə, əvvəl balları düzgün «%(kind)s» dərsinə yazın və bu dərsdəki balları silin, sonra növü dəyişin."
+msgstr "Bu dərsə artıq bal yazılıb (%(n)s tələbə) — onu mühazirəyə çevirmək olmaz (mühazirədə bal yekuna düşmür). Dərsin növü səhvdirsə, əvvəl balları düzgün «%(kind)s» dərsinə yazın və bu dərsdəki balları silin, sonra növü dəyişin."
 
 #, python-format
 msgctxt "registrar.lesson_hours_cap"

@@ -194,8 +194,8 @@ class ScoredKindChangeTests(TestCase):
             gradebook.update_lesson(
                 lesson=self.scored, kind="lecture", allow_past=True, allow_locked=True, full_edit=True
             )
-        self.assertIn("1 tələbənin balı yazılıb", str(ctx.exception))
-        self.assertIn("köçürün", str(ctx.exception))
+        self.assertIn("Bu dərsə artıq bal yazılıb (1 tələbə)", str(ctx.exception))
+        self.assertIn("mühazirəyə çevirmək olmaz", str(ctx.exception))
         self.scored.refresh_from_db()
         self.assertEqual("seminar", self.scored.kind)
 

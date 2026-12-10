@@ -213,9 +213,9 @@ def scored_kind_change_error(lesson, old_kind, new_kind) -> str:
     return (
         pgettext(
             _CTX,
-            "Bu «%(kind)s» dərsində %(n)s tələbənin balı yazılıb. Mühazirə dərsində bal olmur — növü mühazirəyə "
-            "dəyişsəniz, bu ballar jurnalda itər. Əvvəlcə balları düzgün «%(kind)s» dərsinə köçürün (səhv yazılıbsa "
-            "silin), sonra dərsin növünü dəyişin.",
+            "Bu dərsə artıq bal yazılıb (%(n)s tələbə) — onu mühazirəyə çevirmək olmaz (mühazirədə bal yekuna "
+            "düşmür). Dərsin növü səhvdirsə, əvvəl balları düzgün «%(kind)s» dərsinə yazın və bu dərsdəki balları "
+            "silin, sonra növü dəyişin.",
         )
         % data
     )

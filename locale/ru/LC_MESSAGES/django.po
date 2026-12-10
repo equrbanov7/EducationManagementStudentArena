@@ -131789,8 +131789,8 @@ msgstr "Поэтому так изменить тип или часы занят
 
 #, python-format
 msgctxt "registrar.lesson_hours_cap"
-msgid "Bu «%(kind)s» dərsində %(n)s tələbənin balı yazılıb. Mühazirə dərsində bal olmur — növü mühazirəyə dəyişsəniz, bu ballar jurnalda itər. Əvvəlcə balları düzgün «%(kind)s» dərsinə köçürün (səhv yazılıbsa silin), sonra dərsin növünü dəyişin."
-msgstr "В этом занятии «%(kind)s» уже выставлены баллы %(n)s студентам. На лекции баллов нет — если сменить тип на лекцию, эти баллы пропадут из журнала. Сначала перенесите баллы на правильное занятие «%(kind)s» (или удалите, если они ошибочны), затем меняйте тип занятия."
+msgid "Bu dərsə artıq bal yazılıb (%(n)s tələbə) — onu mühazirəyə çevirmək olmaz (mühazirədə bal yekuna düşmür). Dərsin növü səhvdirsə, əvvəl balları düzgün «%(kind)s» dərsinə yazın və bu dərsdəki balları silin, sonra növü dəyişin."
+msgstr "В этом занятии уже выставлены баллы (%(n)s студентов) — его нельзя сделать лекцией (баллы лекции не идут в итог). Если тип занятия неверный, сначала внесите баллы в правильное занятие «%(kind)s» и удалите баллы в этом занятии, затем смените тип."
 
 #, python-format
 msgctxt "registrar.lesson_hours_cap"

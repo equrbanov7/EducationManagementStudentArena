@@ -131587,8 +131587,8 @@ msgstr "So the lesson's type or hours cannot be changed this way."
 
 #, python-format
 msgctxt "registrar.lesson_hours_cap"
-msgid "Bu «%(kind)s» dərsində %(n)s tələbənin balı yazılıb. Mühazirə dərsində bal olmur — növü mühazirəyə dəyişsəniz, bu ballar jurnalda itər. Əvvəlcə balları düzgün «%(kind)s» dərsinə köçürün (səhv yazılıbsa silin), sonra dərsin növünü dəyişin."
-msgstr "This «%(kind)s» lesson already has scores for %(n)s students. Lectures carry no scores — if you change the type to lecture, these scores will be lost from the journal. First move the scores to the correct «%(kind)s» lesson (or delete them if entered by mistake), then change the lesson type."
+msgid "Bu dərsə artıq bal yazılıb (%(n)s tələbə) — onu mühazirəyə çevirmək olmaz (mühazirədə bal yekuna düşmür). Dərsin növü səhvdirsə, əvvəl balları düzgün «%(kind)s» dərsinə yazın və bu dərsdəki balları silin, sonra növü dəyişin."
+msgstr "This lesson already has scores (%(n)s students) — it cannot be turned into a lecture (lecture scores do not count toward the final). If the lesson type is wrong, first enter the scores in the correct «%(kind)s» lesson and delete the scores in this lesson, then change the type."
 
 #, python-format
 msgctxt "registrar.lesson_hours_cap"
