@@ -557,6 +557,8 @@
 #   grant_temporary_superuser — sahibin öz hesabına MÜVƏQQƏTİ tam superadmin girişi (sahib 2026-10-27: «sonra geri
 #       alarıq»): `teacher` = istifadəçi adı, `batch` = gün sayı (1–14) və ya `revoke` (yalnız bu əmrin verdiyini geri
 #       alır). Audit sətri yazılır; loga YALNIZ vəziyyət sətri.
+#   surveys_test_account_probe — YALNIZ OXU (sahib 2026-12-10): test hesablarından neçəsi bu gün açıq sorğunu inbox-da
+#       görür və neçəsi sorğu hədəfinə düşür (0 olmalıdır). Loga YALNIZ «survey_test_probe: açar=say …» sətri.
 #   diagnose_journal_access — YALNIZ OXU (sahib 2026-10-26: «müəllimdə yeni dərs yeri görünmür»): `batch` = jurnalın
 #       (açılışın) UUID-i, `teacher` = yoxlanan istifadəçi adı (boş — jurnalın sahibi). «Yeni dərs»in hər şərti ayrıca
 #       (açılış aktiv, sahib/aktiv/grade.input, jurnal bağlı, sillabus qapısı, bölgü əhatəsi). Loga YALNIZ bəli/xeyr.
@@ -636,6 +638,7 @@ on:
           - seed_staff_roster
           - surveys_shuffle_responses
           - surveys_seed_satisfaction
+          - surveys_test_account_probe
           - seed_creative_work_subjects
           - send_group_course_check_20261205
           - superadmin_role_count
@@ -1346,6 +1349,11 @@ jobs:
             surveys_seed_satisfaction)
               # Sahib 2026-12-03: «Tələbə məmnuniyyəti sorğusu» QARALAMA kimi (idempotent, mövcuddursa toxunmur).
               args=(--org "$ORG")
+              ;;
+            surveys_test_account_probe)
+              # Sahib 2026-12-10: test hesabları açıq sorğunu görürmü — YALNIZ OXU, loga yalnız saylar.
+              args=(--org "$ORG")
+              test "$APPLY" != "true" || { echo "surveys_test_account_probe yalnız oxuyur — apply verməyin" >&2; exit 2; }
               ;;
             send_group_course_check_20261205)
               # Sahib 2026-12-05: dekanlıqlara kurs dəqiqləşdirmə müraciəti (Müraciətlər → Dekanlıq, məktəb əhatəsi).

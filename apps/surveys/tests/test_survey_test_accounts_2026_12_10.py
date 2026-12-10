@@ -11,6 +11,9 @@ qapı / inbox yoxlamasından çıxarmışdı — test hesabı sorğunu heç gör
 
 from __future__ import annotations
 
+import io
+
+from django.core.management import call_command
 from django.urls import reverse
 
 from apps.surveys.models import SurveyParticipation, SurveyPendingSubmission, SurveySubmission
@@ -79,3 +82,16 @@ class TestAccountTakesSurveyTest(InterimWorld):
         for user in (self.old_student, self.w["students"][5]):
             inbox = client_for(self.w["org"], user).get(PROFILE + "?section=surveys-inbox")
             self.assertNotContains(inbox, reverse("surveys:take", args=[survey.pk]))
+
+
+class ProbeCommandTest(InterimWorld):
+    def test_probe_reports_counts_only(self):
+        make_survey(self.w, kinds=KINDS)
+        out = io.StringIO()
+        call_command("surveys_test_account_probe", "--org", self.w["org"].slug, stdout=out)
+        line = out.getvalue().strip()
+        self.assertEqual(
+            line,
+            "survey_test_probe: accounts=1 accounts_seeing_open=1 open_surveys_seen=1 visible_total=1 in_targets=0",
+        )
+        self.assertNotIn(self.quiz.username, line)
