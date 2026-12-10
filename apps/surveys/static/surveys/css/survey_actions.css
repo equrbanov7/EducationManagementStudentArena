@@ -5,34 +5,149 @@
    survey_cabinet.css-in (.svc-*) üzərinə; rənglər --ems-* tokenlərindən.
    ========================================================================= */
 
-/* ── Qurucu tab-ı ─────────────────────────────────────────────────────── */
-.svba-intro__row,
-.svba-notify,
-.svba-form__row,
-.svba-form__foot,
-.svba-item__head {
+/* ── Qurucu tab-ı (2026-12-10 yenidən dizayn) ──────────────────────────── */
+.svba-intro,
+.svba-item,
+.svba-empty {
+    flex-direction: column;
+    flex-wrap: nowrap;
+}
+
+.svba-intro {
+    gap: var(--ems-sp-5, 12px);
+}
+
+.svba-intro__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-2, 6px);
+}
+
+.svba-intro__head .svb-card__title,
+.svba-new__title {
+    display: flex;
+    align-items: center;
+    gap: var(--ems-sp-3, 8px);
+    float: none;
+    margin: 0;
+}
+
+.svba-intro__head .svb-card__title > i {
+    color: var(--ems-primary-600);
+}
+
+.svba-intro__lead {
+    max-width: 92ch;
+}
+
+/* Alət zolağı: solda saylar, sağda əməllər — bir sətir, darda alt-alta. */
+.svba-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--ems-sp-3, 8px);
+    justify-content: space-between;
+    gap: var(--ems-sp-3, 8px) var(--ems-sp-5, 12px);
+    padding: var(--ems-sp-3, 8px) var(--ems-sp-3, 8px) var(--ems-sp-3, 8px) var(--ems-sp-4, 10px);
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-xl, 12px);
+    background: var(--ems-bg-subtle);
+}
+
+.svba-toolbar__stats,
+.svba-toolbar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ems-sp-2, 6px);
+}
+
+.svba-toolbar .svc-chip {
+    gap: var(--ems-sp-2, 6px);
+    min-height: 28px;
+}
+
+.svba-toolbar .svc-chip--muted {
+    background: var(--ems-bg);
+    border: 1px solid var(--ems-border);
+    color: var(--ems-neutral-700);
+}
+
+.svba-toolbar__actions .svc-btn {
+    min-height: 36px;
 }
 
 .svba-notify {
-    margin-top: var(--ems-sp-3, 8px);
+    display: contents;
+    margin: 0;
 }
 
-.svba-item {
+.svba-intro .svc-btn:disabled,
+.svba-intro .svc-btn[disabled] {
+    background: var(--ems-neutral-100);
+    border-color: var(--ems-neutral-200);
+    color: var(--ems-neutral-400);
+    cursor: not-allowed;
+}
+
+.svba-intro__hint {
     display: flex;
-    flex-direction: column;
-    gap: var(--ems-sp-3, 8px);
+    align-items: flex-start;
+    gap: var(--ems-sp-2, 6px);
+    margin: 0;
+    font-size: var(--ems-fs-sm, 12px);
+    line-height: 1.5;
+    color: var(--ems-neutral-500);
+}
+
+.svba-intro__hint > i {
+    margin-top: 2px;
+    color: var(--ems-success-600);
+}
+
+.svba-intro__hint--pending,
+.svba-intro__hint--pending > i {
+    color: var(--ems-warning-700, #b45309);
+}
+
+/* Boş vəziyyət — kart içində ems-state. */
+.svba-empty {
+    padding: 0;
+}
+
+/* Kabinetin ümumi ems-state-i qırıq-xətt çərçivəlidir — kart içində ikinci çərçivə olmasın. */
+.svba-empty .ems-state {
+    padding: 32px 24px;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+}
+
+.svba-empty .ems-state__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--ems-primary-50);
+    color: var(--ems-primary-600);
+    font-size: 20px;
+}
+
+/* Bəndlər */
+.svba-item {
+    gap: var(--ems-sp-4, 10px);
 }
 
 .svba-item.is-published {
     border-left: 3px solid var(--ems-success-600);
 }
 
-.svba-item--new {
-    border-style: dashed;
+.svba-item__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ems-sp-2, 6px);
 }
 
 .svba-item__num {
@@ -48,10 +163,18 @@
     font-size: var(--ems-fs-sm, 12px);
 }
 
+.svba-item__head .svc-chip {
+    gap: var(--ems-sp-1, 4px);
+}
+
 .svba-item__tools {
     display: flex;
     gap: var(--ems-sp-2, 6px);
     margin-left: auto;
+}
+
+.svba-item__tools form {
+    margin: 0;
 }
 
 .svba-icon {
@@ -60,18 +183,110 @@
     padding: 0 10px;
 }
 
+.svba-new__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--ems-r-lg, 9px);
+    background: var(--ems-primary-50);
+    color: var(--ems-primary-700);
+    font-size: var(--ems-fs-sm, 12px);
+}
+
+/* Forma: tam enli mətn sahələri + uyğunlaşan şəbəkə + alt zolaq. */
 .svba-form {
     display: flex;
     flex-direction: column;
-    gap: var(--ems-sp-3, 8px);
+    gap: var(--ems-sp-4, 10px);
+    margin: 0;
+}
+
+.svba-form .svc-field {
+    min-width: 0;
+}
+
+.svba-form .svc-field label {
+    font-size: var(--ems-fs-sm, 12px);
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--ems-neutral-700);
+}
+
+.svba-opt {
+    margin-left: 2px;
+    font-weight: 400;
+    color: var(--ems-neutral-500);
+}
+
+.svba-form .svb-textarea {
+    padding: 9px 10px;
+    line-height: 1.5;
+}
+
+.svba-form__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--ems-sp-4, 10px);
+}
+
+.svba-form .ems-dt {
+    width: 100%;
+}
+
+.svba-form .ems-dt__input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    padding-right: 44px;
+    font-variant-numeric: tabular-nums;
+}
+
+.svba-form .svc-input:focus,
+.svba-form .ems-dt__input:focus {
+    border-color: var(--ems-primary-500);
+    outline: none;
+    box-shadow: var(--ems-sh-focus);
 }
 
 .svba-form__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
+    gap: var(--ems-sp-3, 8px);
+    margin-top: var(--ems-sp-1, 4px);
+    padding-top: var(--ems-sp-4, 10px);
+    border-top: 1px solid var(--ems-border);
 }
 
-.svba-empty {
+.svba-publish {
+    min-height: 36px;
+    cursor: pointer;
+}
+
+.svba-publish input {
+    width: 16px;
+    height: 16px;
     margin: 0;
+    accent-color: var(--ems-primary-600);
+}
+
+.svba-form__submit {
+    min-width: 140px;
+}
+
+@media (max-width: 640px) {
+    .svba-toolbar__actions,
+    .svba-toolbar__actions .svc-btn {
+        flex: 1 1 100%;
+    }
+
+    .svba-form__submit {
+        flex: 1 1 100%;
+    }
 }
 
 /* ── «Sorğular» bölməsindəki blok ─────────────────────────────────────── */
@@ -126,38 +341,140 @@
     color: var(--ems-primary-700);
 }
 
-/* ── Tələbə səhifəsi ──────────────────────────────────────────────────── */
-.svba-back a {
-    color: var(--ems-primary-700);
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.svba-back a:hover {
-    text-decoration: underline;
-}
-
-.svba-page__title,
-.svba-survey__title {
+/* ── Tələbə səhifəsi (2026-12-10 yenidən dizayn) ───────────────────────── */
+.svba-page {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: var(--ems-sp-5, 12px);
+}
+
+.svba-back {
+    display: flex;
+}
+
+.svba-back__link {
+    min-height: 34px;
+    padding: 0 12px;
+    color: var(--ems-neutral-700);
+}
+
+.svba-back__link:hover {
+    color: var(--ems-primary-700);
+}
+
+.svba-hero,
+.svba-survey,
+.svba-page__empty {
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-2xl, 16px);
+    background: var(--ems-bg);
+    box-shadow: var(--ems-sh-card);
+}
+
+.svba-hero {
+    display: flex;
     align-items: center;
-    gap: var(--ems-sp-2, 6px);
+    gap: var(--ems-sp-5, 12px);
+    padding: var(--ems-sp-6, 16px);
+}
+
+.svba-hero__icon {
+    display: inline-flex;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--ems-r-xl, 12px);
+    background: var(--ems-primary-50);
+    color: var(--ems-primary-600);
+    font-size: 18px;
+}
+
+.svba-hero__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.svba-hero__title {
     margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ems-text);
 }
 
-.svba-page__title {
-    font-size: var(--ems-fs-lg, 18px);
+.svba-hero__lead {
+    margin: 0;
+    font-size: var(--ems-fs-base, 13px);
+    line-height: 1.5;
+    color: var(--ems-neutral-500);
 }
 
+.svba-page__empty .ems-state {
+    gap: var(--ems-sp-2, 6px);
+    padding: 28px 20px;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+}
+
+.svba-page__empty .ems-state__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: var(--ems-sp-1, 4px);
+    border-radius: 50%;
+    background: var(--ems-neutral-100);
+    color: var(--ems-neutral-500);
+    font-size: 18px;
+}
+
+.svba-page__empty .ems-state__title {
+    font-size: var(--ems-fs-md, 14px);
+    font-weight: 700;
+}
+
+.svba-page__empty .ems-state__body {
+    font-size: var(--ems-fs-base, 13px);
+    color: var(--ems-neutral-500);
+}
+
+/* Sorğu kartı + bəndlər */
 .svba-survey {
     display: flex;
     flex-direction: column;
-    gap: var(--ems-sp-3, 8px);
+    gap: var(--ems-sp-4, 10px);
+    padding: var(--ems-sp-5, 12px) var(--ems-sp-6, 16px) var(--ems-sp-6, 16px);
+}
+
+.svba-survey__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ems-sp-2, 6px) var(--ems-sp-4, 10px);
+    padding-bottom: var(--ems-sp-3, 8px);
+    border-bottom: 1px solid var(--ems-border);
 }
 
 .svba-survey__title {
+    display: flex;
+    align-items: center;
+    gap: var(--ems-sp-2, 6px);
+    margin: 0;
     font-size: var(--ems-fs-md, 15px);
+    font-weight: 700;
+    color: var(--ems-text);
+    overflow-wrap: anywhere;
+}
+
+.svba-survey__title > i {
+    color: var(--ems-neutral-400);
 }
 
 .svba-list {
@@ -170,9 +487,12 @@
 }
 
 .svba-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-3, 8px);
     padding: var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
     border: 1px solid var(--ems-border);
-    border-left: 4px solid var(--ems-neutral-300);
+    border-left: 4px solid var(--ems-primary-300, var(--ems-neutral-300));
     border-radius: var(--ems-r-lg, 9px);
     background: var(--ems-bg);
 }
@@ -185,47 +505,75 @@
     border-left-color: var(--ems-success-600);
 }
 
-.svba-card p {
-    margin: 0 0 var(--ems-sp-2, 6px);
+.svba-card__said,
+.svba-card__did {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-1, 4px);
 }
 
-.svba-card__tag {
-    display: inline-block;
-    margin-right: var(--ems-sp-1, 4px);
-    padding: 1px 8px;
-    border-radius: var(--ems-r-pill, 999px);
-    background: var(--ems-neutral-100);
+.svba-card__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ems-sp-1, 4px);
+    font-size: var(--ems-fs-sm, 12px);
+    font-weight: 600;
+    color: var(--ems-neutral-500);
+}
+
+.svba-card__label--did {
+    color: var(--ems-success-700, var(--ems-success-strong));
+}
+
+.svba-card__quote {
+    margin: 0;
+    padding: var(--ems-sp-2, 6px) var(--ems-sp-4, 10px);
+    border-left: 3px solid var(--ems-neutral-200);
+    border-radius: 0 var(--ems-r-md, 6px) var(--ems-r-md, 6px) 0;
+    background: var(--ems-bg-subtle);
+    font-size: var(--ems-fs-md, 14px);
+    font-style: italic;
+    line-height: 1.5;
     color: var(--ems-neutral-700);
-    font-size: var(--ems-fs-xs, 11px);
-    font-weight: 700;
-    text-transform: uppercase;
+    overflow-wrap: anywhere;
 }
 
-.svba-card__tag--did {
-    background: var(--ems-success-100);
-    color: var(--ems-success-strong);
+.svba-card__text {
+    margin: 0;
+    font-size: var(--ems-fs-md, 14px);
+    line-height: 1.55;
+    color: var(--ems-text);
+    overflow-wrap: anywhere;
 }
 
 .svba-card__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ems-sp-4, 10px);
+    align-items: center;
+    gap: var(--ems-sp-2, 6px) var(--ems-sp-4, 10px);
+    padding-top: var(--ems-sp-2, 6px);
+    border-top: 1px solid var(--ems-border);
     font-size: var(--ems-fs-sm, 12px);
     color: var(--ems-neutral-600);
 }
 
-.svba-card__meta.svba-card__meta {
-    margin: 0;
+.svba-card__fact {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ems-sp-1, 4px);
 }
 
-.svba-status {
-    font-weight: 700;
+.svba-card__fact > i {
+    color: var(--ems-neutral-400);
 }
 
-.svba-status--done {
-    color: var(--ems-success-strong);
-}
+@media (max-width: 640px) {
+    .svba-hero {
+        align-items: flex-start;
+        padding: var(--ems-sp-5, 12px);
+    }
 
-.svba-status--in_progress {
-    color: var(--ems-warning-700, #b45309);
+    .svba-survey {
+        padding: var(--ems-sp-4, 10px) var(--ems-sp-4, 10px) var(--ems-sp-5, 12px);
+    }
 }

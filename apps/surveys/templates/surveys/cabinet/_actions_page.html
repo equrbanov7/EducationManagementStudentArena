@@ -1,34 +1,51 @@
 {% load i18n %}
 {% comment %}Sahib 2026-12-08: «Siz dediniz — biz etdik» — sorğuların əsasında görülən tədbirlər (``?section=surveys-inbox&sv_actions=1``).
-Yalnız dərc olunmuş bəndlər; nəticə, say, kimlik YOXDUR (services/survey_actions.visible_action_surveys). Bağlı sorğu da qalır.{% endcomment %}
-<nav class="svba-back"><a href="{{ av.back_url }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {% trans "Sorğulara qayıt" context "surveys.actions" %}</a></nav>
-<header class="svba-page__head">
-    <h2 class="svba-page__title"><i class="fas fa-bullhorn" aria-hidden="true"></i> {% trans "Siz dediniz — biz etdik" context "surveys.actions" %}</h2>
-    <p class="svc-intro">{% trans "Sorğularda dediklərinizə əsasən universitetin gördüyü və planlaşdırdığı işlər." context "surveys.actions" %}</p>
-</header>
-{% for row in av.rows %}
-<section class="svba-survey" aria-labelledby="svba-s-{{ forloop.counter }}">
-    <h3 id="svba-s-{{ forloop.counter }}" class="svba-survey__title">{{ row.title }}{% if row.closed %} <span class="svc-chip svc-chip--muted">{% trans "Sorğu bağlanıb" context "surveys.actions" %}</span>{% endif %}</h3>
-    <ol class="svba-list">
-        {% for item in row.items %}
-        <li class="svba-card svba-card--{{ item.status }}">
-            <p class="svba-card__said"><span class="svba-card__tag">{% trans "Siz dediniz" context "surveys.actions" %}</span> {{ item.said }}</p>
-            <p class="svba-card__did"><span class="svba-card__tag svba-card__tag--did">{% trans "Biz etdik" context "surveys.actions" %}</span> {{ item.did|linebreaksbr }}</p>
-            <p class="svba-card__meta">
-                <span class="svba-status svba-status--{{ item.status }}">{{ item.get_status_display }}</span>
-                {% if item.responsible %}<span><i class="fas fa-building" aria-hidden="true"></i> {{ item.responsible }}</span>{% endif %}
-                {% if item.due_on %}<span><i class="fas fa-calendar-day" aria-hidden="true"></i> {{ item.due_on|date:"d.m.Y" }}</span>{% endif %}
-            </p>
-        </li>
-        {% endfor %}
-    </ol>
-</section>
-{% empty %}
-<div class="ems-card svi-state-card">
-    <div class="ems-state" role="status">
-        <span class="svi-state__badge" aria-hidden="true"><i class="fas fa-bullhorn"></i></span>
-        <p class="ems-state__title">{% trans "Hələ dərc olunmuş tədbir yoxdur" context "surveys.actions" %}</p>
-        <p class="ems-state__body">{% trans "Sorğuların əsasında görülən işlər dərc olunanda burada görünəcək." context "surveys.actions" %}</p>
-    </div>
+Yalnız dərc olunmuş bəndlər; nəticə, say, kimlik YOXDUR (services/survey_actions.visible_action_surveys). Bağlı sorğu da qalır.
+2026-12-10 (sahib: «dizayn olaraq pis görünür»): geri keçid kiçik düymə; başlıq kartı (ikon çipi + başlıq + izah);
+hər sorğu ayrıca kartdır, bəndlər «Siz dediniz» sitatı → «Biz etdik» + vəziyyət çipi / məsul / tarix; boş vəziyyət yığcam.
+Stil: surveys/css/survey_actions.css (svba-page / svba-survey / svba-card).{% endcomment %}
+<div class="svba-page">
+    <nav class="svba-back">
+        <a class="svc-btn svc-btn--ghost svba-back__link" href="{{ av.back_url }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {% trans "Sorğulara qayıt" context "surveys.actions" %}</a>
+    </nav>
+    <header class="svba-hero">
+        <span class="svba-hero__icon" aria-hidden="true"><i class="fas fa-bullhorn"></i></span>
+        <div class="svba-hero__text">
+            <h2 class="svba-hero__title">{% trans "Siz dediniz — biz etdik" context "surveys.actions" %}</h2>
+            <p class="svba-hero__lead">{% trans "Sorğularda dediklərinizə əsasən universitetin gördüyü və planlaşdırdığı işlər." context "surveys.actions" %}</p>
+        </div>
+    </header>
+    {% for row in av.rows %}
+    <section class="svba-survey" aria-labelledby="svba-s-{{ forloop.counter }}">
+        <header class="svba-survey__head">
+            <h3 id="svba-s-{{ forloop.counter }}" class="svba-survey__title"><i class="fas fa-clipboard-list" aria-hidden="true"></i> {{ row.title }}</h3>
+            {% if row.closed %}<span class="svc-chip svc-chip--muted">{% trans "Sorğu bağlanıb" context "surveys.actions" %}</span>{% endif %}
+        </header>
+        <ol class="svba-list">
+            {% for item in row.items %}
+            <li class="svba-card svba-card--{{ item.status }}">
+                <div class="svba-card__said">
+                    <span class="svba-card__label"><i class="fas fa-comment" aria-hidden="true"></i> {% trans "Siz dediniz" context "surveys.actions" %}</span>
+                    <blockquote class="svba-card__quote">{{ item.said }}</blockquote>
+                </div>
+                <div class="svba-card__did">
+                    <span class="svba-card__label svba-card__label--did"><i class="fas fa-circle-check" aria-hidden="true"></i> {% trans "Biz etdik" context "surveys.actions" %}</span>
+                    <p class="svba-card__text">{{ item.did|linebreaksbr }}</p>
+                </div>
+                <footer class="svba-card__meta">
+                    <span class="svc-chip {% if item.status == 'done' %}svc-chip--open{% elif item.status == 'in_progress' %}svc-chip--warn{% else %}svc-chip--draft{% endif %}">{{ item.get_status_display }}</span>
+                    {% if item.responsible %}<span class="svba-card__fact"><i class="fas fa-building" aria-hidden="true"></i> {{ item.responsible }}</span>{% endif %}
+                    {% if item.due_on %}<span class="svba-card__fact"><i class="fas fa-calendar-day" aria-hidden="true"></i> {{ item.due_on|date:"d.m.Y" }}</span>{% endif %}
+                </footer>
+            </li>
+            {% endfor %}
+        </ol>
+    </section>
+    {% empty %}
+    <section class="svba-page__empty">
+        {% trans "Hələ dərc olunmuş tədbir yoxdur" context "surveys.actions" as svba_none_title %}
+        {% trans "Sorğuların əsasında görülən işlər dərc olunanda burada görünəcək." context "surveys.actions" as svba_none_body %}
+        {% include "partials/ems_ui/_empty.html" with state_title=svba_none_title state_body=svba_none_body state_icon="fa-bullhorn" %}
+    </section>
+    {% endfor %}
 </div>
-{% endfor %}

@@ -184,7 +184,10 @@ def user_in_audience(survey, user, memberships, *, student_rows=None, unit_paths
         return False
 
     def _rows():
-        return student_rows if student_rows is not None else eligible_student_rows(survey.organization_id, [user.pk])
+        if student_rows is not None:
+            return student_rows
+        # Test hesabı da sorğunu görür / doldurur (sahib 2026-12-10); hədəf sayında isə yoxdur.
+        return eligible_student_rows(survey.organization_id, [user.pk], include_test=True)
 
     flt = normalize_filter(survey.audience_filter)
     if not (flt["units"] or flt["programs"] or flt["course_years"]):
