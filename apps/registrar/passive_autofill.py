@@ -17,8 +17,9 @@ HESAB (növ üzrə, bir tələbə üçün — lab / seminar alt qrupları ``lab_
 * ``plan = 0`` olan növ (müəllimin o növdə yükü yoxdur — patok tərəfdaşı və s.) TOXUNULMUR.
 
 İNTENSİV KURS (sahib 2026-12-06): qrupsuz intensiv jurnal da doldurulur — hədəf intensiv sətrindəndir (``plan`` =
-intensivin saatı, ``official`` = fənnin adi saatı). Fərqlər: laboratoriya dərsi seminar saatına sayılır (intensiv sətir
-qaydası); intensivdə saatı 0 olan növ də (məs. yalnız seminar keçilib) fənnin adi saatına qədər passiv dolur; tarixlər semestrin əvvəlindən intensivin SON (sayılan) DƏRS GÜNÜNƏ qədərdir; məşğulluq qrupun yox, kursun
+intensivin saatı, ``official`` = fənnin adi saatı). Fərqlər: hədəfdə ``lab`` YOXDURSA (köhnə intensiv sətir — rəsmi lab
+saatı yazılmayıb) laboratoriya dərsi seminar saatına sayılır; ``lab`` hədəfi varsa (2026-12-10, dialoqun «Laboratoriya»
+sətri) adi jurnal kimi ayrıca sayılır; intensivdə saatı 0 olan növ də (məs. yalnız seminar keçilib) fənnin adi saatına qədər passiv dolur; tarixlər semestrin əvvəlindən intensivin SON (sayılan) DƏRS GÜNÜNƏ qədərdir; məşğulluq qrupun yox, kursun
 TƏLƏBƏLƏRİNİN (qeydiyyatları + öz qrupları) və müəllimin cədvəlindən oxunur (:class:`.passive_autofill_calendar.BusyMap`).
 
 TƏHLÜKƏSİZLİK
@@ -141,10 +142,11 @@ def plan_offering(offering, *, today=None) -> dict:
     manual = _student_hours([lesson for lesson in lessons if lesson.is_passive and not lesson.auto_passive])
     until = None
     if offering.is_intensive:
-        counted["seminar"] += counted.pop("lab")  # intensiv sətirdə lab sütunu yoxdur — seminar saatına sayılır
-        counted["lab"] = 0
-        manual["seminar"] += manual.pop("lab")  # əllə açılmış passiv lab da seminar hədəfindən çıxılır
-        manual["lab"] = 0
+        if "lab" not in targets:  # köhnə intensiv sətir (rəsmi lab yoxdur) — lab dərsi seminar saatına sayılır
+            counted["seminar"] += counted.pop("lab")
+            counted["lab"] = 0
+            manual["seminar"] += manual.pop("lab")  # əllə açılmış passiv lab da seminar hədəfindən çıxılır
+            manual["lab"] = 0
         until = max((lesson.date for lesson in held), default=None)  # semestrin əvvəlindən son dərs gününə qədər
     autos = [lesson for lesson in lessons if lesson.auto_passive]
     auto = _passive_hours(autos)

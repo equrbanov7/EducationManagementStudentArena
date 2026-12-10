@@ -133227,3 +133227,16 @@ msgstr "Die/der Studierende hat für dieses Fach einen aktiven Untergruppen-Antr
 msgctxt "registrar.exam_score_retake"
 msgid "sənəd əsasında, ödənişsiz"
 msgstr "auf Dokumentbasis, unbezahlt"
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "· %%(lab)s laboratoriya"
+msgstr "· %%(lab)s Labor"
+
+msgctxt "accounts.workload_intensive"
+msgid "Laboratoriya — fənnin adi saatı"
+msgstr "Labor — reguläre Stunden"
+
+msgctxt "accounts.workload_intensive"
+msgid "Laboratoriya — intensivdə"
+msgstr "Labor — im Intensivkurs"

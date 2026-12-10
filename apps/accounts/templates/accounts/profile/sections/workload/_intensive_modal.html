@@ -7,6 +7,10 @@ və yığcam saat cədvəli: 1 Fənn (fənnin ADİ saatı görünür) · 2 Müə
 intensivdə × passiv) · 4 Tarix və səbəb. Müəllim intensivin öz saatını jurnalda yazıb bitirəndə qalan saat «Passiv»
 kimi avtomatik dolur (`workload.services.passive_targets` → `registrar.passive_autofill`).
 
+Sahib 2026-12-10: saat cədvəlində ayrıca «Laboratoriya» sətri (`lab_hours` / `official_lab_hours`) və «Seminarın növü»
+seçimi (`seminar_is_practical`, «Plan sətri» modalının 5-ci bölməsindəki seçicinin eyni üslubu və mətnləri — YALNIZ ad:
+saxlanan növ seminar qalır, «Praktiki məşğələ» adı intensivin jurnalına `workload.services.practical_sync` ilə keçir).
+
 Bir addımda: tapşırıq sətri (row_kind=intensive) + müəllim bölgüsü + qrupsuz jurnal (tarix aralığı, saat) +
 seçilmiş tələbələrin qeydiyyatı. Seçicilər server-backed `EMSSearchableSelect`-dir (native select yox);
 məntiq `workload_intensive.js`-dədir, URL-lər və mətnlər data-atributlardadır (xarici JS template engine-dən keçmir).
@@ -38,7 +42,7 @@ Sahə adları (API müqaviləsi: `lecture_hours`, `seminar_hours`, `official_*_h
             </div>
             <p class="wli__norm" data-wli-norm aria-live="polite"
                data-template="{% trans 'Fənnin adi saatı: %(total)s saat · %(lecture)s mühazirə · %(seminar)s seminar' context 'accounts.workload_intensive' %}"
-               data-lab="{% trans '(%(lab)s saat laboratoriya seminara daxildir)' context 'accounts.workload_intensive' %}"
+               data-lab="{% trans '· %(lab)s laboratoriya' context 'accounts.workload_intensive' %}"
                data-missing="{% trans 'Bu fənnin adi saatı sistemdə tapılmadı — 3-cü bölmədə əl ilə yazın.' context 'accounts.workload_intensive' %}"
                data-loading="{% trans 'Fənnin saatı yüklənir…' context 'accounts.workload_intensive' %}"
                data-empty="{% trans 'Fənn seçiləndə onun adi (rəsmi) saatı burada görünəcək.' context 'accounts.workload_intensive' %}">{% trans "Fənn seçiləndə onun adi (rəsmi) saatı burada görünəcək." context "accounts.workload_intensive" %}</p>
@@ -68,6 +72,16 @@ Sahə adları (API müqaviləsi: `lecture_hours`, `seminar_hours`, `official_*_h
           <section class="wl-rowform__section" aria-labelledby="wli-s3">
             <h6 class="wl-rowform__title" id="wli-s3"><span class="wl-rowform__num" aria-hidden="true">3</span>{% trans "Saatlar" context "accounts.workload_intensive" %}</h6>
             <p class="wl-rowform__hint" id="wli-hours-hint">{% trans "Fənnin adi saatı — bir qrup üçün tədris planındakı saat (fənn seçiləndə dolur, lazım olsa dəyişin). İntensivdə — müəllimin bu kursda keçəcəyi və yükünə düşən saat." context "accounts.workload_intensive" %}</p>
+            <fieldset class="wl-official__kind">
+              <legend class="wl-official__kind-legend">{% trans "Seminarın növü" context "accounts.workload" %}</legend>
+              <div class="wl-official__seg" role="radiogroup">
+                <label class="wl-official__seg-btn"><input type="radio" name="seminar_is_practical" value="0" checked data-wli-practical>
+                  <span>{% trans "Seminar" context "accounts.workload" %}</span></label>
+                <label class="wl-official__seg-btn"><input type="radio" name="seminar_is_practical" value="1" data-wli-practical>
+                  <span>{% trans "Praktiki məşğələ" context "accounts.workload" %}</span></label>
+              </div>
+              <p class="wl-official__kind-hint">{% trans "Yalnız ad dəyişir: jurnalda, cədvəldə və sillabusda «Seminar» əvəzinə «Praktiki məşğələ» yazılır. Saat, bal və bölgü eynidir." context "accounts.workload" %}</p>
+            </fieldset>
             <table class="wl-hours wli-hours" aria-describedby="wli-hours-hint">
               <thead>
                 <tr>
@@ -85,9 +99,15 @@ Sahə adları (API müqaviləsi: `lecture_hours`, `seminar_hours`, `official_*_h
                   <td><output class="wli-hours__passive" data-wli-passive>0</output></td>
                 </tr>
                 <tr data-wli-kind="seminar">
-                  <th scope="row">{% trans "Seminar" context "accounts.workload_intensive" %}</th>
+                  <th scope="row" data-wli-seminar-label>{% trans "Seminar" context "accounts.workload_intensive" %}</th>
                   <td><input type="number" name="official_seminar_hours" min="0" max="999" step="1" value="0" inputmode="numeric" data-wli-official aria-label="{% trans 'Seminar — fənnin adi saatı' context 'accounts.workload_intensive' %}"></td>
                   <td><input type="number" name="seminar_hours" min="0" max="120" step="1" value="10" inputmode="numeric" data-wli-plan aria-label="{% trans 'Seminar — intensivdə' context 'accounts.workload_intensive' %}"></td>
+                  <td><output class="wli-hours__passive" data-wli-passive>0</output></td>
+                </tr>
+                <tr data-wli-kind="lab">
+                  <th scope="row">{% trans "Laboratoriya" context "accounts.workload" %}</th>
+                  <td><input type="number" name="official_lab_hours" min="0" max="999" step="1" value="0" inputmode="numeric" data-wli-official aria-label="{% trans 'Laboratoriya — fənnin adi saatı' context 'accounts.workload_intensive' %}"></td>
+                  <td><input type="number" name="lab_hours" min="0" max="120" step="1" value="0" inputmode="numeric" data-wli-plan aria-label="{% trans 'Laboratoriya — intensivdə' context 'accounts.workload_intensive' %}"></td>
                   <td><output class="wli-hours__passive" data-wli-passive>0</output></td>
                 </tr>
               </tbody>
@@ -106,7 +126,9 @@ Sahə adları (API müqaviləsi: `lecture_hours`, `seminar_hours`, `official_*_h
                data-empty="{% trans 'Fənnin adi saatını yazın — qalan (passiv) saat bununla hesablanır.' context 'accounts.workload_intensive' %}"
                data-over="{% trans '%(kind)s: intensivin saatı fənnin adi saatından çoxdur.' context 'accounts.workload_intensive' %}"
                data-lecture="{% trans 'Mühazirə' context 'accounts.workload_intensive' %}"
-               data-seminar="{% trans 'Seminar' context 'accounts.workload_intensive' %}"></p>
+               data-seminar="{% trans 'Seminar' context 'accounts.workload_intensive' %}"
+               data-practical="{% trans 'Praktiki məşğələ' context 'accounts.workload' %}"
+               data-lab="{% trans 'Laboratoriya' context 'accounts.workload' %}"></p>
           </section>
 
           <section class="wl-rowform__section" aria-labelledby="wli-s4">

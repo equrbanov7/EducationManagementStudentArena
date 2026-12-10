@@ -11,8 +11,11 @@ MƏNBƏ SIRASI (bir qrup üçün, növ üzrə):
 2. tədris planı (``CurriculumSubject``): aktiv planlarda fənnin mühazirə / seminar / laboratoriya saatı — ən çox
    təkrarlanan dəst.
 
-İntensiv sətirdə ayrıca laboratoriya sütunu yoxdur (``intensive_hours``: lab dərsi seminar saatına sayılır) — ona görə
-``seminar`` = seminar + laboratoriya; ``lab`` yalnız göstəriş üçün qaytarılır.
+Laboratoriya (sahib 2026-12-10: «burda laboratoriya yoxdu»): dialoqda ayrıca «Laboratoriya» sətri var — ``seminar``
+yalnız seminardır, ``lab`` öz sütununa yazılır (əvvəl seminara qatılırdı).
+
+«PRAKTİKİ MƏŞĞƏLƏ» təklifi (``practical``): fənnin cari semestrdəki adi sətirlərindən biri və ya aktiv jurnalı artıq
+«Praktiki məşğələ»dirsə — dialoqda seçim əvvəlcədən qoyulur (kafedra dəyişə bilər).
 """
 
 from __future__ import annotations
@@ -57,25 +60,42 @@ def _from_curriculum(organization, subject_id) -> tuple | None:
     return _most_common((int(a or 0), int(b or 0), int(c or 0)) for a, b, c in rows)
 
 
+def subject_is_practical(organization, subject_id, period=None) -> bool:
+    """Fənnin seminarı cari semestrdə «Praktiki məşğələ» kimi keçirilirmi — adi sətri və ya aktiv jurnalı üzrə."""
+    rows = TeachingTaskRow.objects.filter(
+        organization=organization, subject_id=subject_id, row_kind=RowKind.TEACHING, seminar_is_practical=True
+    ).exclude(task__status="cancelled")
+    if period is None:
+        return rows.exists()
+    if rows.filter(period=period).exists():
+        return True
+    CourseOffering = django_apps.get_model("registrar", "CourseOffering")
+    return CourseOffering.objects.filter(
+        organization=organization, subject_id=subject_id, period=period, is_active=True, seminar_is_practical=True
+    ).exists()
+
+
 def subject_norm_hours(*, organization, subject_id, period=None) -> dict:
-    """``{"lecture", "seminar" (lab daxil), "lab", "total", "source"}`` — tapılmasa sıfırlar və ``source=""``."""
-    empty = {"lecture": 0, "seminar": 0, "lab": 0, "total": 0, "source": ""}
+    """``{"lecture", "seminar", "lab", "total", "source", "practical"}`` — tapılmasa sıfırlar və ``source=""``."""
+    empty = {"lecture": 0, "seminar": 0, "lab": 0, "total": 0, "source": "", "practical": False}
     pk = parse_uuid(subject_id)
     if pk is None:
         return empty
+    practical = subject_is_practical(organization, pk, period)
     found, source = _from_workload(organization, pk, period), "workload"
     if not found:
         found, source = _from_curriculum(organization, pk), "curriculum"
     if not found:
-        return empty
+        return {**empty, "practical": practical}
     lecture, seminar, lab = (int(value or 0) for value in found)
     return {
         "lecture": lecture,
-        "seminar": seminar + lab,
+        "seminar": seminar,
         "lab": lab,
         "total": lecture + seminar + lab,
         "source": source,
+        "practical": practical,
     }
 
 
-__all__ = ["subject_norm_hours"]
+__all__ = ["subject_is_practical", "subject_norm_hours"]

@@ -131544,3 +131544,16 @@ msgstr "The student has an active subgroup application for this subject — the 
 msgctxt "registrar.exam_score_retake"
 msgid "sənəd əsasında, ödənişsiz"
 msgstr "document-based, unpaid"
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "· %%(lab)s laboratoriya"
+msgstr "· %%(lab)s laboratory"
+
+msgctxt "accounts.workload_intensive"
+msgid "Laboratoriya — fənnin adi saatı"
+msgstr "Laboratory — subject's regular hours"
+
+msgctxt "accounts.workload_intensive"
+msgid "Laboratoriya — intensivdə"
+msgstr "Laboratory — in the intensive course"

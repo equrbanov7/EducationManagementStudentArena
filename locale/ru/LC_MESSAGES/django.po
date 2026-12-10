@@ -131746,3 +131746,16 @@ msgstr "У студента есть активная заявка в подгр
 msgctxt "registrar.exam_score_retake"
 msgid "sənəd əsasında, ödənişsiz"
 msgstr "на основании документа, бесплатно"
+
+#, python-format
+msgctxt "accounts.workload_intensive"
+msgid "· %%(lab)s laboratoriya"
+msgstr "· %%(lab)s лабораторных"
+
+msgctxt "accounts.workload_intensive"
+msgid "Laboratoriya — fənnin adi saatı"
+msgstr "Лабораторные — обычные часы предмета"
+
+msgctxt "accounts.workload_intensive"
+msgid "Laboratoriya — intensivdə"
+msgstr "Лабораторные — в интенсиве"

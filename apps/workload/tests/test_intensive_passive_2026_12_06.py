@@ -129,7 +129,11 @@ class SubjectNormTest(_Base):
         hours = subject_norm_hours(
             organization=self.org, subject_id=str(self.stack["subject"].pk), period=self.stack["period"]
         )
-        self.assertEqual(hours, {"lecture": 45, "seminar": 30, "lab": 10, "total": 75, "source": "workload"})
+        # 2026-12-10: laboratoriya öz sətrindədir — seminara qatılmır.
+        self.assertEqual(
+            hours,
+            {"lecture": 45, "seminar": 20, "lab": 10, "total": 75, "source": "workload", "practical": False},
+        )
 
     def test_norm_falls_back_to_curriculum_and_empty(self):
         CurriculumSubject.objects.create(

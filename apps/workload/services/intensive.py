@@ -12,6 +12,14 @@ AXIN (:func:`create_intensive`, hamısı BİR tranzaksiyada — bir addım alın
 3. tapşırıq sətri ``row_kind="intensive"`` (qrupsuz — qrup açılışı sinxronu ona TOXUNMUR; jurnalı
    ``intensive_offering``) + mühazirə/seminar bölgüsü müəllimə → müəllimin yükünə «İntensiv» kimi düşür.
 
+LABORATORİYA + «PRAKTİKİ MƏŞĞƏLƏ» (sahib 2026-12-10: «burda laboratoriya yoxdu …, bəzi fənlərdə praktiki məşğələ
+olur seminar yerinə»): dialoqun saat cədvəlində ayrıca «Laboratoriya» sətri var — ``lab_hours`` / ``official_lab_hours``
+sətrin ``lab_plan`` / ``lab_total`` / ``official_lab_hours``-una, bölgü ``Activity.LAB``-a yazılır, açılışın
+``lesson_hours``-u adi sətir kimi üç növün cəmidir. ``seminar_is_practical`` — YALNIZ ad (adi sətir kimi,
+:mod:`.practical_sync`): sətirdə saxlanılır və intensivin jurnalına ötürülür. Sahələr gövdədə YOXDURSA (köhnə çağırış)
+— lab = 0, «Seminar» qalır; belə sətirdə (lab saatı da, rəsmi lab saatı da yoxdur) jurnalın lab dərsi əvvəlki kimi
+seminar saatına sayılır (:mod:`.intensive_hours`, ``registrar.passive_autofill``).
+
 Sənəd statusu DƏYİŞMİR və dekanlıq zəncirindən keçmir: intensiv kurs il ərzində ad hoc açılır, bölünmüş
 (``distributed``) sənədə də əlavə olunur — audit izi ``workload.intensive_created`` sətridir. Ümumi sətir /
 bölgü redaktoru intensiv sətrə yazmır (``ensure_not_intensive``); dəyişiklik = «Ləğv et» (dərs yoxdursa) +
@@ -89,23 +97,33 @@ def _int(value) -> int:
         raise WorkloadDenied("workload.invalid_number", "Saat rəqəm olmalıdır.")
 
 
-def _official(lecture: int, seminar: int, official_lecture, official_seminar) -> tuple[int, int]:
-    """Fənnin rəsmi saatı (bir qrup üçün). Verilməyibsə ``(0, 0)``; verilibsə məcburi və intensivdən az olmamalıdır."""
-    if official_lecture is None and official_seminar is None:
-        return 0, 0
-    official = {"lecture": _int(official_lecture), "seminar": _int(official_seminar)}
+def _flag(value) -> bool:
+    return str(value or "").strip().lower() in ("1", "on", "true", "yes")
+
+
+def _official(
+    lecture: int, seminar: int, official_lecture, official_seminar, lab: int = 0, official_lab=None
+) -> tuple[int, int, int]:
+    """Fənnin rəsmi saatı (bir qrup üçün). Verilməyibsə ``(0, 0, 0)``; verilibsə məcburi və intensivdən az olmamalıdır."""
+    if official_lecture is None and official_seminar is None and official_lab is None:
+        return 0, 0, 0
+    official = {"lecture": _int(official_lecture), "seminar": _int(official_seminar), "lab": _int(official_lab)}
     if not any(official.values()):
         raise WorkloadDenied(
             "workload.official_hours_required",
             "Fənnin adi (rəsmi) saatını yazın — intensivdən qalan saat «Passiv» kimi bununla doldurulur.",
         )
-    for kind, plan, label in (("lecture", lecture, "Mühazirə"), ("seminar", seminar, "Seminar")):
+    for kind, plan, label in (
+        ("lecture", lecture, "Mühazirə"),
+        ("seminar", seminar, "Seminar"),
+        ("lab", lab, "Laboratoriya"),
+    ):
         if plan > official[kind]:
             raise WorkloadDenied(
                 "workload.official_below_plan",
                 f"{label}: intensivin saatı ({plan}) fənnin rəsmi saatından ({official[kind]}) çox ola bilməz.",
             )
-    return official["lecture"], official["seminar"]
+    return official["lecture"], official["seminar"], official["lab"]
 
 
 def _resolve(organization, *, subject_id, teacher_id, student_ids):
@@ -171,14 +189,23 @@ def create_intensive(
     request=None,
     official_lecture_hours=None,
     official_seminar_hours=None,
+    lab_hours=None,
+    official_lab_hours=None,
+    seminar_is_practical=False,
 ) -> dict:
     chair = resolve_chair(organization, chair_id)
     if not can_create(actor, chair.pk):
         raise WorkloadDenied("workload.forbidden", "Bu kafedra üçün intensiv kurs açmaq səlahiyyətiniz yoxdur.")
-    lecture, seminar = _int(lecture_hours), _int(seminar_hours)
-    if not 0 < lecture + seminar <= MAX_HOURS:
-        raise WorkloadDenied("workload.intensive_hours", f"Mühazirə + seminar saatı 1–{MAX_HOURS} arasında olmalıdır.")
-    official_lecture, official_seminar = _official(lecture, seminar, official_lecture_hours, official_seminar_hours)
+    lecture, seminar, lab = _int(lecture_hours), _int(seminar_hours), _int(lab_hours)
+    hours_sum = lecture + seminar + lab
+    if not 0 < hours_sum <= MAX_HOURS:
+        raise WorkloadDenied(
+            "workload.intensive_hours", f"Mühazirə + seminar + laboratoriya saatı 1–{MAX_HOURS} arasında olmalıdır."
+        )
+    official_lecture, official_seminar, official_lab = _official(
+        lecture, seminar, official_lecture_hours, official_seminar_hours, lab, official_lab_hours
+    )
+    practical = _flag(seminar_is_practical)
     period = current_period(organization)
     if period is None:
         raise WorkloadDenied("workload.intensive_period_closed", "Cari aktiv semestr yoxdur.")
@@ -203,7 +230,7 @@ def create_intensive(
             subject=subject,
             period=period,
             instructor=teacher,
-            hours=lecture + seminar,
+            hours=hours_sum,
             starts_on=starts_on,
             ends_on=ends_on,
             note=note,
@@ -229,15 +256,19 @@ def create_intensive(
         lecture_total=lecture,
         seminar_plan=seminar,
         seminar_total=seminar,
-        total_hours=lecture + seminar,
+        lab_plan=lab,
+        lab_total=lab,
+        total_hours=hours_sum,
         official_lecture_hours=official_lecture,
         official_seminar_hours=official_seminar,
+        official_lab_hours=official_lab,
+        seminar_is_practical=practical,
         credits_value=min(int(getattr(subject, "ects", 0) or 0), 60),
         review_status=RowReviewStatus.REVIEWED,
         note=f"İntensiv kurs ({offering.starts_on:%d.%m.%Y}–{offering.ends_on:%d.%m.%Y}): {offering.format_note}",
         intensive_offering=offering,
     )
-    for activity, hours in ((Activity.LECTURE, lecture), (Activity.SEMINAR, seminar)):
+    for activity, hours in ((Activity.LECTURE, lecture), (Activity.SEMINAR, seminar), (Activity.LAB, lab)):
         if hours:
             TeacherAssignment.objects.create(
                 organization=organization,
@@ -249,6 +280,10 @@ def create_intensive(
                 assigned_by=actor.user,
                 note="İntensiv kurs",
             )
+    if practical:  # «Praktiki məşğələ» — yalnız ad, intensivin jurnalına (adi sətir qaydası)
+        from .practical_sync import apply_row_practical
+
+        apply_row_practical(row, previous=False, user=actor.user, request=request)
     log_action(
         AuditAction.CREATE,
         user=actor.user,
@@ -259,8 +294,11 @@ def create_intensive(
             "teacher": str(teacher.pk),
             "lecture": lecture,
             "seminar": seminar,
+            "lab": lab,
             "official_lecture": official_lecture,
             "official_seminar": official_seminar,
+            "official_lab": official_lab,
+            "seminar_is_practical": practical,
             "students": len(students),
             "released": opened["released"],
             "carried_lessons": opened.get("carried_lessons", 0),
