@@ -133179,3 +133179,23 @@ msgstr "z. B. Studienbüro"
 msgctxt "surveys.actions"
 msgid "Tarix"
 msgstr "Datum"
+
+#, python-format
+msgctxt "exams.journal_coverage"
+msgid ""
+"Onlardan %(count)s tələbənin jurnalında oxşar fənn var: «%(name)s» "
+"(%(code)s). Bu fənni nəzərdə tuturdunuz? Belədirsə, imtahanın fənnini dəyişin"
+" — əks halda nəticə jurnala düşməyəcək."
+msgstr ""
+"%(count)s von ihnen haben ein ähnliches Fach im Journal: «%(name)s» "
+"(%(code)s). Meinten Sie dieses Fach? Wenn ja, ändern Sie das Fach der Prüfung"
+" — sonst gelangt das Ergebnis nicht ins Journal."
+
+
+msgctxt "registrar.journal_topics"
+msgid "Mövzu panelini gizlət"
+msgstr "Themenleiste ausblenden"
+
+msgctxt "registrar.journal_topics"
+msgid "Mövzu panelini göstər"
+msgstr "Themenleiste einblenden"

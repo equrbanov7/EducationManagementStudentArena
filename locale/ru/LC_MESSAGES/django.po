@@ -131698,3 +131698,23 @@ msgstr "напр. Учебная часть"
 msgctxt "surveys.actions"
 msgid "Tarix"
 msgstr "Дата"
+
+#, python-format
+msgctxt "exams.journal_coverage"
+msgid ""
+"Onlardan %(count)s tələbənin jurnalında oxşar fənn var: «%(name)s» "
+"(%(code)s). Bu fənni nəzərdə tuturdunuz? Belədirsə, imtahanın fənnini dəyişin"
+" — əks halda nəticə jurnala düşməyəcək."
+msgstr ""
+"У %(count)s из них в журнале есть похожий предмет: «%(name)s» (%(code)s). Вы "
+"имели в виду этот предмет? Если да, измените предмет экзамена — иначе "
+"результат не попадёт в журнал."
+
+
+msgctxt "registrar.journal_topics"
+msgid "Mövzu panelini gizlət"
+msgstr "Скрыть панель тем"
+
+msgctxt "registrar.journal_topics"
+msgid "Mövzu panelini göstər"
+msgstr "Показать панель тем"

@@ -130590,3 +130590,23 @@ msgstr "örn. Eğitim birimi"
 msgctxt "surveys.actions"
 msgid "Tarix"
 msgstr "Tarih"
+
+#, python-format
+msgctxt "exams.journal_coverage"
+msgid ""
+"Onlardan %(count)s tələbənin jurnalında oxşar fənn var: «%(name)s» "
+"(%(code)s). Bu fənni nəzərdə tuturdunuz? Belədirsə, imtahanın fənnini dəyişin"
+" — əks halda nəticə jurnala düşməyəcək."
+msgstr ""
+"Bunlardan %(count)s öğrencinin yoklama defterinde benzer bir ders var: "
+"«%(name)s» (%(code)s). Bu dersi mi kastettiniz? Öyleyse sınavın dersini "
+"değiştirin — aksi halde sonuç deftere işlenmeyecek."
+
+
+msgctxt "registrar.journal_topics"
+msgid "Mövzu panelini gizlət"
+msgstr "Konu panelini gizle"
+
+msgctxt "registrar.journal_topics"
+msgid "Mövzu panelini göstər"
+msgstr "Konu panelini göster"

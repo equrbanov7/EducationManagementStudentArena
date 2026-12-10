@@ -255,7 +255,10 @@ def describe(ctx, gap: StudentGap, *, student_id, subject_id, exam_group_ids=(),
 
         match = ctx.equivalence(student_id, subject_id, exam_id)
         cards = CourseOffering.objects.filter(pk__in=list(match.offering_ids)).values_list("subject__code", flat=True)
-        hint = f"cards={','.join(sorted(set(cards))) or '-'} journals={len(match.offering_ids)}"
+        why = exam_subject_equivalence.explain(
+            ctx.organization, student_id=student_id, subject_id=subject_id, period=ctx.period, exam_id=exam_id
+        )
+        hint = f"cards={','.join(sorted(set(cards))) or '-'} journals={len(match.offering_ids)} {why}"
     elif gap.reason == VARIANT_SUBJECT:
         from apps.registrar.exam_journal_gaps import _variant_codes
 

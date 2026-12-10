@@ -2048,6 +2048,12 @@ jobs:
               args=(--org "$ORG" --actor "$actor")
               # create_missing=true → jurnalsız halların şəxssiz izahı (fənn kodu + qrup adı, --detail).
               test "$CREATE_MISSING" != "true" || args+=(--detail)
+              # Sahib 2026-12-10: choices = «eyni fənn» cütləri QKU-A=QKU-B[,…] — bal YALNIZ mövcud jurnal xanasına.
+              if [ -n "${CHOICES:-}" ]; then
+                match "$CHOICES" '^[A-Za-z0-9-]{1,32}=[A-Za-z0-9-]{1,32}(,[A-Za-z0-9-]{1,32}=[A-Za-z0-9-]{1,32}){0,9}$' \
+                  || { echo "choices formatı: QKU-A=QKU-B[,…]" >&2; exit 2; }
+                args+=(--alias "$CHOICES")
+              fi
               ;;
             audit_language_business_grading_20261122)
               # Sahib 2026-11-22: işgüzar kommunikasiya profili — açılışlar və yeni tavandan böyük balların sayı (yalnız oxu).

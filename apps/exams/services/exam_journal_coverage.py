@@ -30,16 +30,34 @@ def coverage_counts(organization, subject_id, student_ids, *, offering_ids=()) -
     """→ ``{"no_journal": n, "multiple_journals": m}`` (registrar ``enrollment_coverage``, cari dövr).
 
     ``offering_ids`` — imtahanın bağlı jurnalları (dublikat fənn kartının açılışı da, sahib 2026-10-27)."""
+    return _counts(_coverage(organization, subject_id, student_ids, offering_ids=offering_ids))
+
+
+def _coverage(organization, subject_id, student_ids, *, offering_ids=()) -> dict:
     from apps.registrar.public import exam_journal_link
 
-    coverage = exam_journal_link.enrollment_coverage(
+    return exam_journal_link.enrollment_coverage(
         organization, subject_id, student_ids, offering_ids=list(offering_ids or ())
     )
+
+
+def _counts(coverage) -> dict:
     return {"no_journal": len(coverage["none"]), "multiple_journals": len(coverage["multiple"])}
 
 
-def coverage_warnings(counts, *, links_missing=False) -> list:
-    """Sayları müəllimə göstəriləcək (tərcümə olunmuş) xəbərdarlıq mətnlərinə çevir."""
+def similar_subjects(organization, subject_id, missing_ids) -> list:
+    """Jurnalsız tələbələrin jurnalındakı OXŞAR adlı fənlər (sahib 2026-12-10: «bunu nəzərdə tuturdunuz?»)."""
+    if not missing_ids:
+        return []
+    from apps.registrar.public import exam_journal_link
+
+    return exam_journal_link.similar_subject_hints(organization, subject_id, list(missing_ids))
+
+
+def coverage_warnings(counts, *, links_missing=False, similar=()) -> list:
+    """Sayları müəllimə göstəriləcək (tərcümə olunmuş) xəbərdarlıq mətnlərinə çevir.
+
+    ``similar`` — jurnalsız tələbələrin jurnalındakı oxşar adlı fənlər (``similar_subjects``)."""
     warnings = []
     if links_missing:
         warnings.append(
@@ -58,6 +76,15 @@ def coverage_warnings(counts, *, links_missing=False) -> list:
             )
             % {"count": none}
         )
+        for hint in similar or ():
+            warnings.append(
+                pgettext(
+                    "exams.journal_coverage",
+                    "Onlardan %(count)s tələbənin jurnalında oxşar fənn var: «%(name)s» (%(code)s). Bu fənni nəzərdə "
+                    "tuturdunuz? Belədirsə, imtahanın fənnini dəyişin — əks halda nəticə jurnala düşməyəcək.",
+                )
+                % {"count": hint["students"], "name": hint["name"], "code": hint["code"]}
+            )
     multiple = int(counts.get("multiple_journals") or 0)
     if multiple:
         warnings.append(
@@ -85,12 +112,14 @@ def confirm_payload(organization, subject_id, student_ids, *, category, unit_ids
                 organization, subject_id=subject_id, group_ids=list(unit_ids)
             )
             links_missing = not link_ids
-        counts = coverage_counts(organization, subject_id, student_ids, offering_ids=link_ids)
+        coverage = _coverage(organization, subject_id, student_ids, offering_ids=link_ids)
+        counts = _counts(coverage)
+        similar = similar_subjects(organization, subject_id, coverage["none"])
     except Exception:  # noqa: BLE001 — xəbərdarlıq köməkçidir, təsdiqi sındırmır
         logger.exception("exam_journal_coverage: confirm coverage failed")
         return payload
     payload.update(counts)
-    payload["warnings"] = coverage_warnings(counts, links_missing=links_missing)
+    payload["warnings"] = coverage_warnings(counts, links_missing=links_missing, similar=similar)
     return payload
 
 
@@ -124,15 +153,15 @@ def exam_coverage_warnings(exam) -> list:
         link_ids = linked_offering_ids(exam)
         links_missing = bool(exam_group_ids(exam)) and not link_ids
         student_ids = exam_student_ids(exam)
-        counts = (
-            coverage_counts(exam.organization, exam.subject_id, student_ids, offering_ids=link_ids)
-            if student_ids
-            else {}
-        )
+        counts, similar = {}, []
+        if student_ids:
+            coverage = _coverage(exam.organization, exam.subject_id, student_ids, offering_ids=link_ids)
+            counts = _counts(coverage)
+            similar = similar_subjects(exam.organization, exam.subject_id, coverage["none"])
     except Exception:  # noqa: BLE001 — saxlamanı / aktivləşdirməni sındırmır
         logger.exception("exam_journal_coverage: coverage failed for exam %s", getattr(exam, "pk", "?"))
         return []
-    return coverage_warnings(counts, links_missing=links_missing)
+    return coverage_warnings(counts, links_missing=links_missing, similar=similar)
 
 
 __all__ = [
@@ -142,5 +171,6 @@ __all__ = [
     "coverage_warnings",
     "exam_coverage_warnings",
     "exam_student_ids",
+    "similar_subjects",
     "writes_to_journal",
 ]

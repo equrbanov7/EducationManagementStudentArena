@@ -256,6 +256,19 @@ class CoverageTests(_FinalSetup):
         self.assertEqual(data["no_journal"], 1)
         self.assertEqual(len(data["warnings"]), 2)
 
+    def test_confirm_count_suggests_a_similar_subject_from_the_students_journal(self):
+        """Sahib 2026-12-10 (imtahan 68/98): jurnalsız tələbənin jurnalında OXŞAR adlı fənn → «bunu nəzərdə tuturdunuz?»."""
+        lonely = self._student("cv_similar", group=self.other_group)
+        with bypass_rls():
+            other = Subject.objects.create(organization=self.org, code="CS101X", name="Tətbiqi proqramlaşdırma")
+            offering = CourseOffering.objects.create(
+                organization=self.org, subject=other, period=self.period, group=self.other_group
+            )
+            Enrollment.objects.create(organization=self.org, student=lonely, offering=offering)
+        data = self._count(units=str(self.other_group.pk), subject=str(self.subject.pk), category="final")
+        self.assertEqual(data["no_journal"], 1)
+        self.assertTrue(any("CS101X" in text for text in data["warnings"]), data["warnings"])
+
     def _create(self, **extra):
         client = _login(self.center, self.org)
         with self.captureOnCommitCallbacks(execute=True):
