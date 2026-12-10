@@ -133240,3 +133240,20 @@ msgstr "Labor — reguläre Stunden"
 msgctxt "accounts.workload_intensive"
 msgid "Laboratoriya — intensivdə"
 msgstr "Labor — im Intensivkurs"
+
+#, python-format
+msgctxt "accounts.rim.modal"
+msgid "Bölmədən çıxarıldı: %(unit)s. Tarixçə saxlanıldı."
+msgstr "Aus der Einheit entfernt: %(unit)s. Verlauf bleibt erhalten."
+
+msgctxt "accounts.rim.placement"
+msgid "Bu, şəxsin yeganə vəzifəsidir — çıxarmaq olmaz. Başqa bölməyə təyin edin və ya arxivə göndərin."
+msgstr "Dies ist die einzige Funktion der Person — sie kann nicht entfernt werden. Weisen Sie eine andere Einheit zu oder archivieren Sie das Konto."
+
+msgctxt "accounts.rim.modal"
+msgid "Bu bölmədən çıxar"
+msgstr "Aus dieser Einheit entfernen"
+
+msgctxt "accounts.rim.modal"
+msgid "Şəxs «{unit}» bölməsindən çıxarılsın? Bu vəzifə deaktiv olur, digər bölmələr və tarixçə qalır."
+msgstr "Person aus «{unit}» entfernen? Diese Funktion wird deaktiviert; andere Einheiten und der Verlauf bleiben."

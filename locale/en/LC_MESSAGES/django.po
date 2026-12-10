@@ -131557,3 +131557,20 @@ msgstr "Laboratory — subject's regular hours"
 msgctxt "accounts.workload_intensive"
 msgid "Laboratoriya — intensivdə"
 msgstr "Laboratory — in the intensive course"
+
+#, python-format
+msgctxt "accounts.rim.modal"
+msgid "Bölmədən çıxarıldı: %(unit)s. Tarixçə saxlanıldı."
+msgstr "Removed from unit: %(unit)s. History is kept."
+
+msgctxt "accounts.rim.placement"
+msgid "Bu, şəxsin yeganə vəzifəsidir — çıxarmaq olmaz. Başqa bölməyə təyin edin və ya arxivə göndərin."
+msgstr "This is the person's only position — it cannot be removed. Assign another unit or archive the account."
+
+msgctxt "accounts.rim.modal"
+msgid "Bu bölmədən çıxar"
+msgstr "Remove from this unit"
+
+msgctxt "accounts.rim.modal"
+msgid "Şəxs «{unit}» bölməsindən çıxarılsın? Bu vəzifə deaktiv olur, digər bölmələr və tarixçə qalır."
+msgstr "Remove the person from «{unit}»? This position is deactivated; other units and the history stay."
