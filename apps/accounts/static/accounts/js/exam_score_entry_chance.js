@@ -115,6 +115,12 @@
         badge.className = "ems-badge " + (grant.is_retake ? "ems-badge--warning" : "ems-badge--info");
         badge.textContent = grant.reason;
         li.appendChild(badge);
+        if (grant.by_document) {
+            var basis = document.createElement("span");
+            basis.className = "ems-badge ems-badge--neutral";
+            basis.textContent = attr("label-by-document");
+            li.appendChild(basis);
+        }
         [grant.exam, grant.reference, grant.note].forEach(function (text) {
             if (text) {
                 var span = document.createElement("span");
@@ -157,8 +163,10 @@
         var data = current.data || {};
         var why = form.querySelector("[data-ese-chance-why]");
         if (why) {
-            why.textContent = info && info.disabled ? info.why : "";
-            show(why, !!(info && info.disabled));
+            // Bağlıdırsa səbəbi; 25 % ödənişli müraciətsizdirsə sənəd yolunun izahı (sənəd məcburidir).
+            var text = info ? (info.disabled ? info.why : info.hint || "") : "";
+            why.textContent = text;
+            show(why, !!text);
         }
         show(form.querySelector("[data-ese-chance-ref]"), !!(info && info.needs_reference));
         show(form.querySelector("[data-ese-chance-note-wrap]"), !!(info && info.needs_note));

@@ -133175,3 +133175,31 @@ msgstr "Themenleiste ausblenden"
 msgctxt "registrar.journal_topics"
 msgid "Mövzu panelini göstər"
 msgstr "Themenleiste einblenden"
+
+msgctxt "registrar.retake"
+msgid "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — şans əsas sənədlə verilir: sənəd məcburidir, tələbə üçün ödənişsiz 25% müraciəti açılır."
+msgstr "Es gibt keinen bezahlten und zugelassenen 25%-Antrag — die Chance wird auf Grundlage eines Dokuments gewährt: Das Dokument ist Pflicht, für die/den Studierende(n) wird ein kostenloser 25%-Antrag eröffnet."
+
+msgctxt "registrar.retake"
+msgid "Ödənişli 25% müraciəti olmadan 25% şansı yalnız əsas sənədlə verilir — sənədi yükləyin."
+msgstr "Ohne bezahlten 25%-Antrag wird die 25%-Chance nur mit einem Belegdokument gewährt — laden Sie das Dokument hoch."
+
+msgctxt "registrar.retake"
+msgid "Bu fənn tələbənin kəsr siyahısında deyil — 25% şansı yalnız kəsr fənnə verilir."
+msgstr "Dieses Fach steht nicht auf der Liste der nicht bestandenen Fächer — die 25%-Chance gibt es nur für ein nicht bestandenes Fach."
+
+msgctxt "registrar.retake"
+msgid "Tələbə qayıb həddini keçib — 25% təkrar imtahan şansı verilmir (yalnız alt qrup)."
+msgstr "Die/der Studierende hat die Fehlzeitengrenze überschritten — keine 25%-Wiederholungschance (nur Untergruppe)."
+
+msgctxt "registrar.retake"
+msgid "Tələbənin bu fənn üzrə qəbzi yoxlanılan və ya rədd edilmiş 25% müraciəti var — əvvəlcə «25% müraciətləri» bölməsində onu həll edin."
+msgstr "Die/der Studierende hat für dieses Fach einen 25%-Antrag, dessen Beleg geprüft wird oder abgelehnt wurde — klären Sie ihn zuerst im Bereich «25%-Anträge»."
+
+msgctxt "registrar.retake"
+msgid "Tələbənin bu fənn üzrə aktiv alt qrup müraciəti var — 25% şansı verilmir."
+msgstr "Die/der Studierende hat für dieses Fach einen aktiven Untergruppen-Antrag — die 25%-Chance wird nicht gewährt."
+
+msgctxt "registrar.exam_score_retake"
+msgid "sənəd əsasında, ödənişsiz"
+msgstr "auf Dokumentbasis, unbezahlt"

@@ -130586,3 +130586,31 @@ msgstr "Konu panelini gizle"
 msgctxt "registrar.journal_topics"
 msgid "Mövzu panelini göstər"
 msgstr "Konu panelini göster"
+
+msgctxt "registrar.retake"
+msgid "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — şans əsas sənədlə verilir: sənəd məcburidir, tələbə üçün ödənişsiz 25% müraciəti açılır."
+msgstr "Ödemesi onaylanmış ve kabul edilmiş %25 başvurusu yok — hak belgeye dayanarak verilir: belge zorunludur, öğrenci için ücretsiz %25 başvurusu açılır."
+
+msgctxt "registrar.retake"
+msgid "Ödənişli 25% müraciəti olmadan 25% şansı yalnız əsas sənədlə verilir — sənədi yükləyin."
+msgstr "Ücretli %25 başvurusu olmadan %25 hakkı yalnızca dayanak belgeyle verilir — belgeyi yükleyin."
+
+msgctxt "registrar.retake"
+msgid "Bu fənn tələbənin kəsr siyahısında deyil — 25% şansı yalnız kəsr fənnə verilir."
+msgstr "Bu ders öğrencinin başarısız dersler listesinde değil — %25 hakkı yalnızca başarısız derse verilir."
+
+msgctxt "registrar.retake"
+msgid "Tələbə qayıb həddini keçib — 25% təkrar imtahan şansı verilmir (yalnız alt qrup)."
+msgstr "Öğrenci devamsızlık sınırını aştı — %25 tekrar sınav hakkı verilmez (yalnızca alt grup)."
+
+msgctxt "registrar.retake"
+msgid "Tələbənin bu fənn üzrə qəbzi yoxlanılan və ya rədd edilmiş 25% müraciəti var — əvvəlcə «25% müraciətləri» bölməsində onu həll edin."
+msgstr "Öğrencinin bu derste makbuzu incelenen veya reddedilen bir %25 başvurusu var — önce «%25 başvuruları» bölümünde çözün."
+
+msgctxt "registrar.retake"
+msgid "Tələbənin bu fənn üzrə aktiv alt qrup müraciəti var — 25% şansı verilmir."
+msgstr "Öğrencinin bu derste aktif alt grup başvurusu var — %25 hakkı verilmez."
+
+msgctxt "registrar.exam_score_retake"
+msgid "sənəd əsasında, ödənişsiz"
+msgstr "belgeye dayalı, ücretsiz"

@@ -131492,3 +131492,31 @@ msgstr "Hide topics panel"
 msgctxt "registrar.journal_topics"
 msgid "Mövzu panelini göstər"
 msgstr "Show topics panel"
+
+msgctxt "registrar.retake"
+msgid "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — şans əsas sənədlə verilir: sənəd məcburidir, tələbə üçün ödənişsiz 25% müraciəti açılır."
+msgstr "There is no paid and admitted 25% application — the chance is granted on the basis of a document: the document is mandatory, and an unpaid 25% application is opened for the student."
+
+msgctxt "registrar.retake"
+msgid "Ödənişli 25% müraciəti olmadan 25% şansı yalnız əsas sənədlə verilir — sənədi yükləyin."
+msgstr "Without a paid 25% application, the 25% chance is granted only with a supporting document — upload the document."
+
+msgctxt "registrar.retake"
+msgid "Bu fənn tələbənin kəsr siyahısında deyil — 25% şansı yalnız kəsr fənnə verilir."
+msgstr "This subject is not on the student's failed-subjects list — the 25% chance is granted only for a failed subject."
+
+msgctxt "registrar.retake"
+msgid "Tələbə qayıb həddini keçib — 25% təkrar imtahan şansı verilmir (yalnız alt qrup)."
+msgstr "The student exceeded the absence limit — no 25% retake chance is granted (subgroup only)."
+
+msgctxt "registrar.retake"
+msgid "Tələbənin bu fənn üzrə qəbzi yoxlanılan və ya rədd edilmiş 25% müraciəti var — əvvəlcə «25% müraciətləri» bölməsində onu həll edin."
+msgstr "The student has a 25% application for this subject whose receipt is under review or was rejected — resolve it first in the «25% applications» section."
+
+msgctxt "registrar.retake"
+msgid "Tələbənin bu fənn üzrə aktiv alt qrup müraciəti var — 25% şansı verilmir."
+msgstr "The student has an active subgroup application for this subject — the 25% chance is not granted."
+
+msgctxt "registrar.exam_score_retake"
+msgid "sənəd əsasında, ödənişsiz"
+msgstr "document-based, unpaid"
