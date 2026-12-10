@@ -171,6 +171,8 @@ def card(actor, target) -> dict | None:
                     faculty.name if faculty is not None and unit is not None and faculty.pk != unit.pk else ""
                 ),
                 "editable": not locked,
+                # Sahib 2026-12-11: ikinci (artıq) bölmədən çıxarmaq — yeganə vəzifə çıxarılmır.
+                "removable": not locked and len(memberships) > 1,
                 "locked_reason": locked,
             }
         )
@@ -285,6 +287,95 @@ def place(actor, target, *, membership_id, unit_id, expected_unit_id="", reason=
     return {"membership_id": str(result.pk), "changed": changed, "unit_name": unit.name}
 
 
+@transaction.atomic
+def remove(actor, target, *, membership_id, expected_unit_id="", reason="", request=None) -> dict:
+    """Müəllimi / əməkdaşı SEÇİLMİŞ bölmədən çıxarır — üzvlük deaktiv olur, tarixçə qalır (sahib 2026-12-11).
+
+    Sahib: «müəllim 2 kafedranın müəllimi kimi görünür, burda yer yoxdu ki müəllimi kafedradan çıxar». Qapılar
+    ``place`` ilə eynidir; YEGANƏ aktiv vəzifə çıxarılmır (hesab rolsuz qalmasın — bunun üçün «Arxiv» var).
+    """
+    from apps.organizations.models import Membership
+    from apps.organizations.public import invalidate_permission_scope_cache
+
+    require_permission(actor, PERM_EDIT)
+    if not can_place(actor):
+        raise RimAccessError(
+            "permission_denied",
+            pgettext(_CTX, "Bölmə təyini üçün «Rol təyinatı» səlahiyyəti (role.assign) lazımdır."),
+        )
+    assert_can_manage(actor, target)
+    reason = normalize_reason(reason, required=False)
+    not_found = RimAccessError(
+        "placement_not_found", pgettext(_CTX, "Təyinat və ya bölmə idarə sahənizdə deyil."), status=404
+    )
+    source = _source_membership(actor, target, membership_id)
+    if source is None:
+        raise not_found
+    if not _kind_of(source, {role.pk for role in staff_roles(actor)}):
+        raise RimAccessError(
+            "placement_role_locked",
+            pgettext(_CTX, "Bu vəzifənin bölməsi «Rol təyinatı» bölməsində dəyişdirilir."),
+            status=409,
+        )
+    if source.scope_unit_id and not staff_units(actor).filter(pk=source.scope_unit_id).exists():
+        raise not_found
+    type(target).objects.select_for_update().get(pk=target.pk)
+    source = Membership.objects.select_for_update(of=("self",)).select_related("role", "scope_unit").get(pk=source.pk)
+    if not source.is_active or str(source.scope_unit_id or "") != str(expected_unit_id or ""):
+        raise RimAccessError(
+            "placement_stale", pgettext(_CTX, "Təyinat bu arada dəyişib. Kartı yenidən açın."), status=409
+        )
+    others = list(
+        Membership.objects.filter(organization=actor.organization, user=target, is_active=True, role__is_active=True)
+        .exclude(role__name__in=STUDENT_ROLE_NAMES)
+        .exclude(pk=source.pk)
+        .select_related("scope_unit")
+        .order_by("-is_primary", "-role__level", "created_at")
+    )
+    if not others:
+        raise RimAccessError(
+            "placement_last_membership",
+            pgettext(
+                _CTX, "Bu, şəxsin yeganə vəzifəsidir — çıxarmaq olmaz. Başqa bölməyə təyin edin və ya arxivə göndərin."
+            ),
+            status=409,
+        )
+    was_primary = source.is_primary
+    source.is_active = False
+    source.is_primary = False
+    source.save(update_fields=["is_active", "is_primary", "updated_at"])
+    heir = others[0]
+    if was_primary and not heir.is_primary:
+        heir.is_primary = True
+        heir.save(update_fields=["is_primary", "updated_at"])
+    invalidate_permission_scope_cache(target)
+    department_synced = False
+    if heir.scope_unit_id:
+        department_synced = _sync_department(target, heir, heir.scope_unit, source_pk=source.pk)
+    unit_name = source.scope_unit.name if source.scope_unit_id else ""
+    log_action(
+        AuditAction.UPDATE,
+        user=actor.user,
+        organization=actor.organization,
+        obj=source,
+        request=request,
+        reason=f"RİM: bölmədən çıxarıldı. Səbəb: {reason or '-'}",
+        old_values={"membership_id": str(source.pk), "is_active": True, "scope_unit": unit_name},
+        new_values={"membership_id": str(source.pk), "is_active": False},
+        changes={
+            "action": "rim.membership_unit_removed",
+            "target_user_id": str(target.pk),
+            "target_username": target.username,
+            "role": source.role.name,
+            "scope_unit_id": str(source.scope_unit_id or ""),
+            "primary_moved_to": str(heir.pk) if was_primary else None,
+            "profile_department_synced": department_synced,
+            "reason_text": reason,
+        },
+    )
+    return {"membership_id": str(source.pk), "unit_name": unit_name}
+
+
 def _sync_department(target, membership, unit, *, source_pk) -> bool:
     """Profilin göstəriş mətni «Departament / Kafedra» — əsas və ya YEGANƏ iş yeri dəyişəndə yenilənir."""
     from apps.organizations.models import Membership
@@ -305,4 +396,4 @@ def _sync_department(target, membership, unit, *, source_pk) -> bool:
     return True
 
 
-__all__ = ["KIND_STAFF", "KIND_TEACHER", "can_place", "card", "place"]
+__all__ = ["KIND_STAFF", "KIND_TEACHER", "can_place", "card", "place", "remove"]

@@ -130651,3 +130651,20 @@ msgstr "Laboratuvar — dersin normal saati"
 msgctxt "accounts.workload_intensive"
 msgid "Laboratoriya — intensivdə"
 msgstr "Laboratuvar — yoğun kursta"
+
+#, python-format
+msgctxt "accounts.rim.modal"
+msgid "Bölmədən çıxarıldı: %(unit)s. Tarixçə saxlanıldı."
+msgstr "Birimden çıkarıldı: %(unit)s. Geçmiş korundu."
+
+msgctxt "accounts.rim.placement"
+msgid "Bu, şəxsin yeganə vəzifəsidir — çıxarmaq olmaz. Başqa bölməyə təyin edin və ya arxivə göndərin."
+msgstr "Bu, kişinin tek görevidir — kaldırılamaz. Başka bir birime atayın veya arşive gönderin."
+
+msgctxt "accounts.rim.modal"
+msgid "Bu bölmədən çıxar"
+msgstr "Bu birimden çıkar"
+
+msgctxt "accounts.rim.modal"
+msgid "Şəxs «{unit}» bölməsindən çıxarılsın? Bu vəzifə deaktiv olur, digər bölmələr və tarixçə qalır."
+msgstr "Kişi «{unit}» biriminden çıkarılsın mı? Bu görev pasifleşir, diğer birimler ve geçmiş korunur."

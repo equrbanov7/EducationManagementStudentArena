@@ -57,6 +57,8 @@ ALLOWED_ACTIONS = frozenset(
         "move_staff_scope",
         # Sahib 2026-11-04 — detal kartının yeni əməlləri (``modal_actions.py``).
         "place_unit",
+        # Sahib 2026-12-11: «kafedradan çıxar» — ikinci (artıq) üzvlüyü deaktiv edir.
+        "remove_unit",
         "graduate",
         "archive_staff",
         "unarchive_staff",
