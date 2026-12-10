@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n ems_ui %}
 {% comment %}Bir tədbirin forması (``op`` = add / update; ``item`` — mövcud bənd və ya None, ``prefix`` — id-lər üçün).{% endcomment %}
 <form method="post" action="{{ acts.post_url }}" class="svba-form">
     {% csrf_token %}
@@ -12,7 +12,7 @@
         <label for="svba-did-{{ prefix }}">{% trans "Biz etdik" context "surveys.actions" %}</label>
         <textarea id="svba-did-{{ prefix }}" class="svc-input svb-textarea" name="did" rows="3" maxlength="{{ acts.did_max }}" required placeholder="{% trans 'Görülən və ya planlaşdırılan iş' context 'surveys.actions' %}">{{ item.did|default:'' }}</textarea>
     </div>
-    <div class="svba-form__row">
+    <div class="svba-form__grid">
         <div class="svc-field">
             <label for="svba-status-{{ prefix }}">{% trans "Vəziyyət" context "surveys.actions" %}</label>
             <div class="bootstrap-single-select bootstrap-single-select--ems">
@@ -22,19 +22,19 @@
             </div>
         </div>
         <div class="svc-field">
-            <label for="svba-resp-{{ prefix }}">{% trans "Məsul bölmə (istəyə görə)" context "surveys.actions" %}</label>
-            <input id="svba-resp-{{ prefix }}" class="svc-input" type="text" name="responsible" maxlength="{{ acts.responsible_max }}" value="{{ item.responsible|default:'' }}">
+            <label for="svba-resp-{{ prefix }}">{% trans "Məsul bölmə" context "surveys.actions" %} <span class="svba-opt">{% trans "istəyə görə" context "surveys.actions" %}</span></label>
+            <input id="svba-resp-{{ prefix }}" class="svc-input" type="text" name="responsible" maxlength="{{ acts.responsible_max }}" value="{{ item.responsible|default:'' }}" placeholder="{% trans 'məs. Tədris hissəsi' context 'surveys.actions' %}">
         </div>
-        <div class="svc-field svc-field--narrow">
-            <label for="svba-date-{{ prefix }}">{% trans "Tarix (istəyə görə)" context "surveys.actions" %}</label>
-            <input id="svba-date-{{ prefix }}" class="svc-input" type="date" name="due_on" value="{% if item.due_on %}{{ item.due_on|date:'Y-m-d' }}{% endif %}">
+        <div class="svc-field">
+            <label for="svba-date-{{ prefix }}">{% trans "Tarix" context "surveys.actions" %} <span class="svba-opt">{% trans "istəyə görə" context "surveys.actions" %}</span></label>
+            {% with prefix_text=prefix|stringformat:"s" %}{% ems_date_input "due_on" item.due_on input_id="svba-date-"|add:prefix_text css_class="svc-input" %}{% endwith %}
         </div>
     </div>
     <div class="svba-form__foot">
-        <label class="svc-check">
+        <label class="svc-check svba-publish">
             <input type="checkbox" name="is_published" value="1"{% if item.is_published %} checked{% endif %}>
             <span>{% trans "Dərc et — auditoriya görsün" context "surveys.actions" %}</span>
         </label>
-        <button type="submit" class="svc-btn svc-btn--primary">{% if item %}<i class="fas fa-floppy-disk" aria-hidden="true"></i> {% trans "Yadda saxla" context "surveys.actions" %}{% else %}<i class="fas fa-plus" aria-hidden="true"></i> {% trans "Əlavə et" context "surveys.actions" %}{% endif %}</button>
+        <button type="submit" class="svc-btn svc-btn--primary svba-form__submit">{% if item %}<i class="fas fa-floppy-disk" aria-hidden="true"></i> {% trans "Yadda saxla" context "surveys.actions" %}{% else %}<i class="fas fa-plus" aria-hidden="true"></i> {% trans "Əlavə et" context "surveys.actions" %}{% endif %}</button>
     </div>
 </form>

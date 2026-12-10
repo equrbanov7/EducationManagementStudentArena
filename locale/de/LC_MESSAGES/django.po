@@ -133156,6 +133156,30 @@ msgctxt "registrar.final_sheet"
 msgid "Təkrar imtahandan sonra qiymət"
 msgstr "Note nach Wiederholungsprüfung"
 
+msgctxt "surveys.actions"
+msgid "Hələ tədbir yoxdur"
+msgstr "Noch keine Maßnahmen"
+
+msgctxt "surveys.actions"
+msgid "Aşağıdakı formada tələbələrin qaldırdığı məsələni və görülən işi yazın. Dərc etdiyiniz bəndləri auditoriya «Sorğular» bölməsində görəcək."
+msgstr "Tragen Sie im Formular unten das von den Studierenden angesprochene Thema und die erledigte Arbeit ein. Veröffentlichte Punkte sieht die Zielgruppe im Bereich «Umfragen»."
+
+msgctxt "surveys.actions"
+msgid "Məsul bölmə"
+msgstr "Verantwortliche Einheit"
+
+msgctxt "surveys.actions"
+msgid "istəyə görə"
+msgstr "optional"
+
+msgctxt "surveys.actions"
+msgid "məs. Tədris hissəsi"
+msgstr "z. B. Studienbüro"
+
+msgctxt "surveys.actions"
+msgid "Tarix"
+msgstr "Datum"
+
 #, python-format
 msgctxt "exams.journal_coverage"
 msgid ""
