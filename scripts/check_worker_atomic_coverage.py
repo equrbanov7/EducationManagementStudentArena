@@ -183,6 +183,8 @@ INTENTIONAL_EXEMPTIONS = {
     # 2026-11-19 boş həftəlik planlı sillabuslar (bütün formalar): eyni `relocate_twin_enrollment.run_plan` gövdəsi.
     "apps/registrar/management/commands/fill_empty_syllabus_weeks_20261119.py",
     "apps/registrar/management/commands/fix_seminar_week_rows_20261124.py",
+    # 2026-12-10 MR-001401 «Müəssisənin iqtisadiyyatı» sillabus saatı: eyni `relocate_twin_enrollment.run_plan` gövdəsi.
+    "apps/registrar/management/commands/fix_syllabus_hours_mr1401_20261210.py",
     # 2026-11-19 dublikat tələbənin jurnaldakı ikinci sətri: eyni `relocate_twin_enrollment.run_plan` gövdəsi.
     "apps/registrar/management/commands/resolve_duplicate_rows_20261119.py",
     # 2026-11-12 MR-000188 434 R payı ayrıca alt qrup jurnalına: eyni `relocate_twin_enrollment.run_plan` gövdəsi.
