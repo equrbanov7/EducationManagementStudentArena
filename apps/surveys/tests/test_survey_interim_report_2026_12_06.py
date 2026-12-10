@@ -1,7 +1,8 @@
 """Sahib 2026-12-06 — auditoriya təmizliyi, tədris bölməsi / ixtisas × kurs bölgüsü, RİM-in aralıq hesabatı.
 
-* Tələbə auditoriyası: yalnız aktiv akademik qeydi QRUPLA olan; köhnə sistem bölməsinin qrupları və quiz test
-  hesabları düşür (həm iştirak hədəfində, həm qapı / inbox yoxlamasında). Müəllim / heyət dəyişmir.
+* Tələbə auditoriyası: yalnız aktiv akademik qeydi QRUPLA olan; köhnə sistem bölməsinin qrupları düşür (həm
+  iştirak hədəfində, həm qapı / inbox yoxlamasında), quiz test hesabları yalnız hədəfdən düşür (sahib 2026-12-10 —
+  sorğunu doldura bilirlər). Müəllim / heyət dəyişmir.
 * Bölgü: ``language`` (qrupun tədris bölməsi) və ``program_course`` ölçüləri — iştirakda və nəticədə.
 * Davam edən anonim sorğunun aralıq Excel hesabatı: RİM rəhbəri yükləyir (fakültə / ixtisas / kurs / bölmə /
   ixtisas × kurs vərəqləri, «<k» qoruması), yaradan və başqaları — 409.
@@ -108,11 +109,13 @@ class AudienceCleanupTest(InterimWorld):
             ids = audience_user_ids(survey)
         students = self.w["students"]
         self.assertEqual(ids, {student.pk for student in students[:4]})
-        for user in (students[4], students[5], self.old_student, self.quiz):
+        for user in (students[4], students[5], self.old_student):
             with bypass_rls():
                 self.assertFalse(user_in_audience(survey, user, self.memberships(user)), user.username)
         with bypass_rls():
             self.assertTrue(user_in_audience(survey, students[0], self.memberships(students[0])))
+            # Sahib 2026-12-10: test hesabı hədəfdə sayılmır, amma sorğunu görür / doldurur.
+            self.assertTrue(user_in_audience(survey, self.quiz, self.memberships(self.quiz)))
 
     def test_narrowed_filter_uses_same_rule(self):
         survey = make_survey(self.w, kinds=KINDS, audience_filter={"programs": [str(self.p1.pk)]})
