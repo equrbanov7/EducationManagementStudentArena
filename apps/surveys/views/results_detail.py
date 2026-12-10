@@ -30,6 +30,7 @@ from django.views.decorators.http import require_GET
 from .. import public
 from ..services import analytics_guard as guard
 from ..services.analytics_extra import buckets_for
+from ..services.anonymity import groups_hidden
 from ..services.filters import report_metadata
 from .results_filters import query_string, resolve
 from .results_labels import likert_labels, short_label
@@ -62,11 +63,12 @@ def _comments(items):
 
 
 def _offerings(detail, nested_hidden):
+    hide_groups = groups_hidden()  # sahib 2026-12-11: anonimlik — fənn × qrup sətrində qrup adı yox
     rows = [
         {
             "key": (row["subject_id"], row["group_id"]),
             "subject": row["subject_name"] or "—",
-            "group": row["group_name"] or "—",
+            "group": "—" if hide_groups else (row["group_name"] or "—"),
             "n": row["n"],
             "suppressed": row["suppressed"] or detail["suppressed"],
             "secondary": bool(row.get("secondary")) or bool(detail.get("secondary")),

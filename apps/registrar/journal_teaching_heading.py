@@ -261,10 +261,10 @@ def _attach_official_plan(offering, kinds):
     oxunur və səhv nəticəyə gətirirdi. İndi planı olmayan çipə fənnin rəsmi (bir qrup) saatı yazılır:
     «Mühazirə · keçirilib 34 / 45 saat». Ortaq jurnalın planı (:func:`apply_joint_plan`) toxunulmur. Bölünmüş
     seminar / lab hissələri tələbə başına sayıldığı üçün hər hissənin planı növün tam (bir qrup) planıdır."""
-    from .plan_hours import plan_hours_for_offering
+    from .lesson_hours_cap import planned_kind_hours
 
-    official = {kind: int(hours or 0) for kind, hours in (plan_hours_for_offering(offering) or {}).items()}
-    official = {kind: hours for kind, hours in official.items() if hours and kind in ("lecture", "seminar", "lab")}
+    # plan_hours_for_offering-in >0 növləri; açılışda keşlənir (dərs modalı da eyni hesabı oxuyur).
+    official = planned_kind_hours(offering)
     if not official:
         return
     by_kind = {row["kind"]: row for row in kinds}

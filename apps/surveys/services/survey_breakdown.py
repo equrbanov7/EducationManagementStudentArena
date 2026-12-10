@@ -33,6 +33,7 @@ from .. import registrar_bridge as bridge
 from ..constants import CHOICE_KINDS, TEXT_KINDS, RespondentKind
 from ..models import SurveySubmission, SurveySubmissionAnswer
 from .analytics_guard import count_bucket, finalize
+from .anonymity import groups_hidden
 from .audience import unit_labels
 from .audience_scope import LANGUAGES, group_language, language_label
 from .survey_results import choice_card, number_card
@@ -53,6 +54,13 @@ NONE_KEY = "none"
 DIMENSIONS = ("program", "course_year")
 #: Sahib 2026-12-06: «hansı ixtisasın kursu … az / eng olaraq da» — tədris bölməsi (qrupun dili) və ixtisas × kurs.
 ALL_DIMENSIONS = ("faculty", "program", "course_year", "language", "program_course", "group")
+
+
+def visible_dimensions(hide_groups: bool) -> tuple:
+    """«Sistem tənzimləmələri» qrupları gizlədirsə «group» bölgüsü seçilə bilməz (sahib 2026-12-11)."""
+    return tuple(dim for dim in ALL_DIMENSIONS if not (hide_groups and dim == "group"))
+
+
 #: Hesabatın (XLSX) bölgü vərəqləri.
 REPORT_DIMENSIONS = ("faculty", "program", "course_year", "language", "program_course")
 _DIM_FIELD = {"faculty": "faculty_id", "program": "program_id", "course_year": "course_year", "group": "group_id"}
@@ -107,6 +115,7 @@ def _uuid(raw):
 
 def parse_filters(params) -> SurveyFilters:
     """``?sv_faculty&sv_program&sv_year&sv_group&sv_lang&sv_kind&sv_by`` — yanlış dəyər səssizcə atılır."""
+    hide_groups = groups_hidden()
     params = params or {}
     try:
         year = int(params.get(PARAMS["course_year"]) or 0)
@@ -119,10 +128,10 @@ def parse_filters(params) -> SurveyFilters:
         faculty_id=_uuid(params.get(PARAMS["faculty_id"])),
         program_id=_uuid(params.get(PARAMS["program_id"])),
         course_year=year if 1 <= year <= 10 else None,
-        group_id=_uuid(params.get(PARAMS["group_id"])),
+        group_id=None if hide_groups else _uuid(params.get(PARAMS["group_id"])),
         language=language if language in LANGUAGES else "",
         kind=kind if kind in RespondentKind.values else "",
-        by=(by,) if by in ALL_DIMENSIONS else DIMENSIONS,
+        by=(by,) if by in visible_dimensions(hide_groups) else DIMENSIONS,
     )
 
 
@@ -203,7 +212,8 @@ def filter_fields(survey, filters) -> list:
     org = survey.organization_id
     faculties = unit_labels(org, [str(pk) for pk in _present(survey, "faculty_id")])
     programs = program_labels(org, _present(survey, "program_id"))
-    groups = unit_labels(org, [str(pk) for pk in _present(survey, "group_id")])
+    hide_groups = groups_hidden()  # sahib 2026-12-11: anonimlik — qrup filtri / bölgüsü yox
+    groups = {} if hide_groups else unit_labels(org, [str(pk) for pk in _present(survey, "group_id")])
     languages = set(_group_languages(survey, ("language",)).values())
     years = sorted(_present(survey, "course_year"))
     kinds = set(_present(survey, "respondent_kind")) - {""}
@@ -240,12 +250,18 @@ def filter_fields(survey, filters) -> list:
                 if code in languages or code == filters.language
             ],
         ),
-        _select(
-            PARAMS["group_id"],
-            pgettext(CTX, "Qrup"),
-            value.get(PARAMS["group_id"], ""),
-            by_name(groups),
-            searchable=len(groups) > 8,
+        *(
+            []
+            if hide_groups
+            else [
+                _select(
+                    PARAMS["group_id"],
+                    pgettext(CTX, "Qrup"),
+                    value.get(PARAMS["group_id"], ""),
+                    by_name(groups),
+                    searchable=len(groups) > 8,
+                )
+            ]
         ),
         _select(
             PARAMS["kind"],
@@ -258,7 +274,7 @@ def filter_fields(survey, filters) -> list:
             "role": "by",
             "options": [
                 {"value": "", "label": pgettext(CTX, "İxtisas + kurs")},
-                *[{"value": dim, "label": dimension_head(dim)} for dim in ALL_DIMENSIONS],
+                *[{"value": dim, "label": dimension_head(dim)} for dim in visible_dimensions(groups_hidden())],
             ],
         },
     ]

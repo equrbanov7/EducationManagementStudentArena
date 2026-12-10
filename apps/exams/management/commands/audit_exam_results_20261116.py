@@ -83,6 +83,7 @@ class Command(BaseCommand):
         self.gap_rows: Counter = Counter()
         self.details: Counter = Counter()
         self.detail = bool(options.get("detail"))
+        self._card_hints: dict = {}
         self.relinked = 0
         self.alias_counts = None
         try:
@@ -209,18 +210,39 @@ class Command(BaseCommand):
             f"{kind}_other_card",
             getattr(offering.subject, "code", "") or "-",
             getattr(offering.group, "name", "") or "-",
-            f"exam_subject={exam_code}",
+            self._card_hint(exam, offering, exam_code),
         )
         self.details[key] += 1
+
+    def _card_hint(self, exam, offering, exam_code) -> str:
+        """Fənn ADLARI (şəxs yox) + qrupda imtahan fənninin öz jurnalı varmı (2026-12-11, «dəqiq fənn»)."""
+        hint = self._card_hints.get((exam.pk, offering.pk))
+        if hint is None:
+            Offering = django_apps.get_model("registrar", "CourseOffering")
+            own = Offering.objects.filter(
+                period_id=offering.period_id, group_id=offering.group_id, subject_id=exam.subject_id
+            ).exists()
+            hint = (
+                f"exam_subject={exam_code} «{getattr(exam.subject, 'name', '')[:70]}» "
+                f"journal «{getattr(offering.subject, 'name', '')[:70]}» "
+                f"exam_subject_journal_in_group={int(own)}"
+            )
+            self._card_hints[(exam.pk, offering.pk)] = hint
+        return hint
 
     def _second_card_detail(self, kind, attempt, enrollment, twin_cards) -> None:
         """Tələbə eyni fəndən 2 aktiv jurnaldadır — hər birində neçə qeyd var (şəxssiz, 2026-12-11)."""
 
-        def marks(row_id) -> int:
-            return sum(
-                django_apps.get_model("registrar", model).objects.filter(enrollment_id=row_id).count()
-                for model in ("LessonMark", "ComponentScore")
+        def marks(row_id) -> str:
+            """``i/e sayı + q/b sayı + ballı xana + komponent`` — hansı jurnalın «əsl» olduğunu görmək üçün."""
+            lesson_marks = django_apps.get_model("registrar", "LessonMark").objects.filter(enrollment_id=row_id)
+            present = lesson_marks.filter(status="present").count()
+            absent = lesson_marks.filter(status="absent").count()
+            scored = lesson_marks.filter(score__isnull=False).count()
+            components = (
+                django_apps.get_model("registrar", "ComponentScore").objects.filter(enrollment_id=row_id).count()
             )
+            return f"ie{present}/qb{absent}/bal{scored}/k{components}"
 
         others = [
             f"{getattr(row.offering.group, 'name', '-')}:{row.status}:{marks(row.pk)}"
@@ -300,7 +322,13 @@ class Command(BaseCommand):
         Removal = django_apps.get_model("registrar", "JournalRemoval")
         row = (
             Enrollment.objects.filter(pk=enrollment_id)
-            .values("offering__subject__code", "offering__group__name", "offering__group_id", "superseded_by_id")
+            .values(
+                "offering__subject__code",
+                "offering__subject__name",
+                "offering__group__name",
+                "offering__group_id",
+                "superseded_by_id",
+            )
             .first()
         )
         if row is None:
@@ -314,15 +342,27 @@ class Command(BaseCommand):
         removal = (
             Removal.objects.filter(enrollment_id=enrollment_id)
             .order_by("-created_at")
-            .values("action", "reason")
+            .values("action", "reason", "created_at")
             .first()
         )
+        entered = (
+            django_apps.get_model("registrar", "ExamScoreEntry")
+            .objects.filter(enrollment_id=enrollment_id, assessment=assessment)
+            .order_by("-created_at")
+            .values_list("created_at", flat=True)
+            .first()
+        )
+        # Çıxarılma bal yazılandan SONRA olubsa — «səhvən əlavə» qərarı nəticəni görmədən verilib.
+        order = "-"
+        if removal and entered:
+            order = "removed_after_score" if removal["created_at"] > entered else "removed_before_score"
         hint = (
             f"record={(record or {}).get('status') or 'none'} "
             f"own_group={int(bool(record) and record['group_id'] == row['offering__group_id'])} "
             f"superseded={int(bool(row['superseded_by_id']))} "
-            f"removal={(removal or {}).get('action') or '-'}:{(removal or {}).get('reason') or '-'}"
+            f"removal={(removal or {}).get('action') or '-'}:{(removal or {}).get('reason') or '-'} {order}"
         )
+        hint = f"«{(row['offering__subject__name'] or '')[:70]}» {hint}"
         key = (
             0,
             f"paper_{assessment}_on_dropped",

@@ -470,6 +470,8 @@
 #       boş «sahə» açar sözlərlə (it / ai / skills, uyğun gəlməsə other) + dərc olunmuşlara «Bütün universitet»
 #       görünüşü; sertifikatlı və başqa sahiblərin kursları toxunulmur. `batch` boş — tətbiq et; `batch=undo` — əvvəlki
 #       dəyərləri qaytar (apply=true + confirm=APPLY). Loga YALNIZ saylar (`owner_courses:`).
+#   place_quiz_test_groups_20261211 — sahib 2026-12-11: test qrupları fakültənin MÖVCUD ixtisaslarından birinə (random)
+#       bağlanır (testqrupaz → Filologiya, TestQrup → Rəqəmsal texnologiyalar). `batch` boş — bağla; `batch=undo` — geri qaytar. Loga saylar.
 #   create_quiz_test_accounts_az_20261203 — sahib 2026-12-03: quiz üçün 20 MÜVƏQQƏTİ test tələbə hesabı, ikinci dəst
 #       (testuseraz1 … testuseraz20, parol koddadır — sahibin istəyi), kök «testqrupaz» qrupunda; ilk-giriş / OTP / profil
 #       tamamlama qapısı yoxdur. Məntiq create_quiz_test_accounts_20261120 ilə eynidir. `batch` boş — yarat; `batch=undo`
@@ -799,6 +801,7 @@ on:
           - move_ekologiya_rows_20261117
           - create_quiz_test_accounts_20261120
           - create_quiz_test_accounts_az_20261203
+          - place_quiz_test_groups_20261211
           - attach_course_groups_20261201
           - seed_certified_it_courses_20261203
           - seed_infra_course_20261204
@@ -2236,6 +2239,15 @@ jobs:
                 echo "batch: boş və ya 'undo' olmalıdır" >&2; exit 2
               fi
               ;;
+            place_quiz_test_groups_20261211)
+              # Sahib 2026-12-11: test qruplarını fakültənin real ixtisasına (random) bağla; batch=undo — geri qaytar.
+              args=(--org "$ORG")
+              if [ "$BATCH" = "undo" ]; then
+                args+=(--undo)
+              elif [ -n "$BATCH" ]; then
+                echo "batch yalnız 'undo' ola bilər" >&2; exit 2
+              fi
+              ;;
             create_quiz_test_accounts_az_20261203)
               # Sahib 2026-12-03: 20 müvəqqəti test hesabı (testuseraz1..20, testqrupaz; sabitlər koddadır).
               # batch boş — yarat / yenilə; batch=undo — bu əmrin yaratdıqlarını sil (apply=true + confirm=APPLY).
@@ -3592,6 +3604,17 @@ jobs:
             cat "$RUNNER_TEMP/summary.log"
             if [ "${status:-0}" != 0 ]; then
               grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
+              rm -f "$RUNNER_TEMP/out.log"
+              exit "$status"
+            fi
+            rm -f "$RUNNER_TEMP/out.log"
+          elif [ "$COMMAND" = "place_quiz_test_groups_20261211" ]; then
+            # Loga YALNIZ «quiz_place:» say sətri.
+            docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
+            grep -E '^quiz_place: (apply|dry_run)( undo)?( [a-z_0-9]+=[0-9]+)*$' "$RUNNER_TEMP/out.log" | head -n 5 > "$RUNNER_TEMP/summary.log" || true
+            cat "$RUNNER_TEMP/summary.log"
+            if [ "${status:-0}" -ne 0 ]; then
+              grep -oE 'CommandError: [a-z_]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
               rm -f "$RUNNER_TEMP/out.log"
               exit "$status"
             fi
