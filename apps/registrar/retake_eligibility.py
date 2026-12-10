@@ -45,10 +45,12 @@ WHY_ACTIVE = pgettext_lazy(_CTX, "Bu fənn üzrə aktiv müraciətiniz var.")
 WHY_IN_PROGRESS = pgettext_lazy(_CTX, "Bu fənn hazırda yenidən keçilir.")
 
 
-def _student_enrollments(student, organization):
+def _student_enrollments(student, organization, subject_id=None):
+    queryset = Enrollment.objects.filter(organization=organization, student=student)
+    if subject_id:
+        queryset = queryset.filter(offering__subject_id=subject_id)
     return list(
-        Enrollment.objects.filter(organization=organization, student=student)
-        .exclude(status=Enrollment.Status.DROPPED)
+        queryset.exclude(status=Enrollment.Status.DROPPED)
         .select_related(
             "offering",
             "offering__subject",
@@ -77,9 +79,12 @@ def _results(enrollments, organization) -> dict:
     }
 
 
-def _applications_by_subject(student, organization) -> dict:
+def _applications_by_subject(student, organization, subject_id=None) -> dict:
     grouped = defaultdict(list)
-    for app in RetakeApplication.objects.filter(organization=organization, student=student).order_by("created_at"):
+    queryset = RetakeApplication.objects.filter(organization=organization, student=student)
+    if subject_id:
+        queryset = queryset.filter(subject_id=subject_id)
+    for app in queryset.order_by("created_at"):
         grouped[app.subject_id].append(app)
     return grouped
 
@@ -122,11 +127,16 @@ def _row(enrollment, result, *, apps, limit, window_open, in_progress) -> dict:
     }
 
 
-def failed_subjects(*, student, organization) -> list:
-    """Tələbənin hələ keçilməmiş kəsr fənləri — fənn başına ƏN SON kəsr qeydiyyat bir sətir."""
+def failed_subjects(*, student, organization, subject_id=None) -> list:
+    """Tələbənin hələ keçilməmiş kəsr fənləri — fənn başına ƏN SON kəsr qeydiyyat bir sətir.
+
+    ``subject_id`` — yalnız həmin fənnin qeydiyyatları (heyətin tək-qeydiyyat yoxlaması, 2026-12-10: bütün tarixçənin
+    hesablanması uzun tarixçəli tələbədə bal ekranının dialoqunu vaxt limitinə salırdı). Qayda fənn daxilindədir —
+    nəticə eynidir."""
     if student is None or organization is None:
         return []
-    enrollments = _student_enrollments(student, organization)
+    only_subject = subject_id
+    enrollments = _student_enrollments(student, organization, only_subject)
     results = _results(enrollments, organization)
     passed_subjects = {e.offering.subject_id for e in enrollments if results[e.id]["passed"]}
     latest_failed: dict = {}
@@ -138,7 +148,7 @@ def failed_subjects(*, student, organization) -> list:
             latest_failed[subject_id] = enrollment
         elif not result["passed"]:
             open_after[subject_id].append(enrollment)
-    apps_by_subject = _applications_by_subject(student, organization)
+    apps_by_subject = _applications_by_subject(student, organization, only_subject)
     limit = retake_rules.max_attempts()
     window_open = retake_rules.applications_open(organization)
     rows = []
@@ -163,9 +173,11 @@ def failed_subjects(*, student, organization) -> list:
     return rows
 
 
-def row_for_enrollment(*, student, organization, enrollment_id):
-    """Bir qeydiyyatın uyğunluq sətri (müraciət anında YENİDƏN hesablanır) və ya ``None``."""
-    for row in failed_subjects(student=student, organization=organization):
+def row_for_enrollment(*, student, organization, enrollment_id, subject_id=None):
+    """Bir qeydiyyatın uyğunluq sətri (müraciət anında YENİDƏN hesablanır) və ya ``None``.
+
+    ``subject_id`` verilsə yalnız həmin fənn hesablanır (sətrin özü dəyişmir — bütün qayda fənn daxilindədir)."""
+    for row in failed_subjects(student=student, organization=organization, subject_id=subject_id):
         if str(row["enrollment"].id) == str(enrollment_id):
             return row
     return None

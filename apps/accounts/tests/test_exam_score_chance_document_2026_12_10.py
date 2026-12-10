@@ -92,6 +92,16 @@ class DocumentRetakeChanceTests(MidtermPeriodFixture, TestCase):
                 student=self.student, organization=self.org, enrollment_id=self.enrollment.pk
             )
         self.assertIsNotNone(row, "ilkin şərt: fənn tələbənin kəsr siyahısındadır")
+        with bypass_rls():
+            scoped = retake_eligibility.row_for_enrollment(
+                student=self.student,
+                organization=self.org,
+                enrollment_id=self.enrollment.pk,
+                subject_id=self.offering.subject_id,
+            )
+        # Fənnə daraldılmış hesab (uzun tarixçədə vaxt limiti, 2026-12-10) eyni sətri verir.
+        self.assertEqual(scoped["enrollment"].pk, row["enrollment"].pk)
+        self.assertEqual(scoped["attempts_used"], row["attempts_used"])
 
     def chance(self, method="get", **data):
         params = {"offering": str(self.offering.pk), "enrollment": str(self.enrollment.pk), "assessment": "final"}
@@ -135,10 +145,10 @@ class DocumentRetakeChanceTests(MidtermPeriodFixture, TestCase):
         self.assertEqual(option["hint"], retake_document_chance.hint_message())
 
     def test_not_failed_subject_stays_disabled_and_is_refused(self):
-        _, data = self.chance()  # yekun nəticə yoxdur → kəsr deyil
+        _, data = self.chance()  # yekun nəticə yoxdur → əvvəlcə yekun yazılmalıdır
         option = self.retake_option(data)
         self.assertTrue(option["disabled"])
-        self.assertEqual(option["why"], retake_document_chance.not_failed_message())
+        self.assertEqual(option["why"], retake_document_chance.no_final_message())
         response, data = self.grant(document=pdf("emr.pdf"))
         self.assertEqual(response.status_code, 400, data)
         self.assert_nothing_written()
