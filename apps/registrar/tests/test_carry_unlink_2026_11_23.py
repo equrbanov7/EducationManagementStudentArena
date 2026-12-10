@@ -44,7 +44,7 @@ class SpecTest(SimpleTestCase):
     def test_workflow_runs_the_command_and_keeps_its_summary(self):
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("          - unlink_qiyabi_carry_20261123\n", text)
-        self.assertIn("            unlink_qiyabi_carry_20261123|unlink_transfer_carry_20261210)\n", text)
+        self.assertIn("            unlink_qiyabi_carry_20261123|unlink_transfer_carry_20261210|", text)
         self.assertIn('[ "$COMMAND" = "unlink_qiyabi_carry_20261123" ]', text)
         self.assertIn("|carry_unlink|", text)
         self.assertIn("^cunlink-[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$", text)

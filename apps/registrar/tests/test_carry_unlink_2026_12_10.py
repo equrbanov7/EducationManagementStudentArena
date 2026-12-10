@@ -33,7 +33,7 @@ class SpecTest(SimpleTestCase):
     def test_workflow_runs_the_command(self):
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("          - unlink_transfer_carry_20261210\n", text)
-        self.assertIn("            unlink_qiyabi_carry_20261123|unlink_transfer_carry_20261210)\n", text)
+        self.assertIn("            unlink_qiyabi_carry_20261123|unlink_transfer_carry_20261210|", text)
         self.assertIn('[ "$COMMAND" = "unlink_transfer_carry_20261210" ]', text)
 
 
@@ -104,3 +104,24 @@ class TransferCarryUnlinkTest(_GuestRosterBase):
             counts, _ = self.call("--apply")
         self.assertNotIn("carry_unlinked", counts)
         self.assertEqual(self.state()[:2], (self.target.pk, 4))
+
+
+class Mr926SpecTest(SimpleTestCase):
+    def test_fixed_ids_and_workflow(self):
+        from apps.registrar import carry_unlink_2026_12_10_mr926 as mr926
+
+        plan = mr926.plan()
+        self.assertEqual(plan.student_id, 9142)
+        self.assertTrue(plan.target_group.startswith("ad456b2c-"))
+        self.assertTrue(plan.source_group.startswith("8a5ce079-"))
+        self.assertEqual((plan.target_name, plan.source_name), ("136 Si-2", "136 Sİ ing"))
+        self.assertNotEqual(plan.resource, spec.plan().resource)
+        text = WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("          - unlink_transfer_carry_mr926_20261210\n", text)
+        self.assertIn("|unlink_transfer_carry_mr926_20261210)\n", text)
+        self.assertIn('[ "$COMMAND" = "unlink_transfer_carry_mr926_20261210" ]', text)
+
+    def test_command_uses_the_mr926_plan(self):
+        from apps.registrar.management.commands.unlink_transfer_carry_mr926_20261210 import Command
+
+        self.assertEqual(Command().plan().resource, "registrar.carry_unlink_20261210_mr926")
