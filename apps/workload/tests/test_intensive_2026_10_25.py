@@ -161,7 +161,7 @@ class IntensiveWorkloadTests(_IntensiveBase):
         gradebook.create_lesson(
             offering=offering,
             date=self.today - datetime.timedelta(days=3),
-            kind=LessonKind.SEMINAR,
+            kind=LessonKind.LECTURE,  # seminar 6 / 6 doludur (növ üzrə hədd, sahib 2026-12-11)
             hours=2,
             start_time=datetime.time(9, 0),
             end_time=datetime.time(10, 20),

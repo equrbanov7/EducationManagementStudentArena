@@ -130741,6 +130741,81 @@ msgctxt "accounts.workload_intensive"
 msgid "Laboratoriya — intensivdə"
 msgstr "Laboratoriya — intensivdə"
 
+msgctxt "registrar.lesson_hours_cap"
+msgid "Səhv yazılmış dərs varsa (məsələn, növü səhv seçilib və ya dərs iki dəfə yazılıb), onu düzəldin və ya silin."
+msgstr "Səhv yazılmış dərs varsa (məsələn, növü səhv seçilib və ya dərs iki dəfə yazılıb), onu düzəldin və ya silin."
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "1 dərs × 1 saat"
+msgstr "1 dərs × 1 saat"
+
+#, python-format
+msgctxt "registrar.lesson_hours_cap"
+msgid "%(n)s dərs × 2 saat"
+msgstr "%(n)s dərs × 2 saat"
+
+#, python-format
+msgctxt "registrar.lesson_hours_cap"
+msgid "%(n)s dərs × 2 saat + 1 saat"
+msgstr "%(n)s dərs × 2 saat + 1 saat"
+
+#, python-format
+msgctxt "registrar.lesson_hours_cap"
+msgid "Bu fənn üzrə «%(label)s» dərsləri üçün %(planned)s saat nəzərdə tutulub (%(lessons)s)."
+msgstr "Bu fənn üzrə «%(label)s» dərsləri üçün %(planned)s saat nəzərdə tutulub (%(lessons)s)."
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "Ona görə dərsin növünü və ya saatını belə dəyişmək olmaz."
+msgstr "Ona görə dərsin növünü və ya saatını belə dəyişmək olmaz."
+
+#, python-format
+msgctxt "registrar.lesson_hours_cap"
+msgid "Bu dərsə artıq bal yazılıb (%(n)s tələbə) — onu mühazirəyə çevirmək olmaz (mühazirədə bal yekuna düşmür). Dərsin növü səhvdirsə, əvvəl balları düzgün «%(kind)s» dərsinə yazın və bu dərsdəki balları silin, sonra növü dəyişin."
+msgstr "Bu dərsə artıq bal yazılıb (%(n)s tələbə) — onu mühazirəyə çevirmək olmaz (mühazirədə bal yekuna düşmür). Dərsin növü səhvdirsə, əvvəl balları düzgün «%(kind)s» dərsinə yazın və bu dərsdəki balları silin, sonra növü dəyişin."
+
+#, python-format
+msgctxt "registrar.lesson_hours_cap"
+msgid "Jurnalda bu növ üzrə artıq %(used)s saat yazılıb — plandan %(over)s saat çox."
+msgstr "Jurnalda bu növ üzrə artıq %(used)s saat yazılıb — plandan %(over)s saat çox."
+
+#, python-format
+msgctxt "registrar.lesson_hours_cap"
+msgid "Ona görə yeni «%(label)s» dərsi əlavə etmək olmaz."
+msgstr "Ona görə yeni «%(label)s» dərsi əlavə etmək olmaz."
+
+#, python-format
+msgctxt "registrar.lesson_hours_cap"
+msgid "Bu saatların hamısı artıq jurnala yazılıb (%(used)s / %(planned)s)."
+msgstr "Bu saatların hamısı artıq jurnala yazılıb (%(used)s / %(planned)s)."
+
+#, python-format
+msgctxt "registrar.lesson_hours_cap"
+msgid "Jurnala %(used)s saat yazılıb, yalnız %(left)s saat qalıb — %(hours)s saatlıq dərs bu həddi keçir. %(left)s saatlıq dərs seçin."
+msgstr "Jurnala %(used)s saat yazılıb, yalnız %(left)s saat qalıb — %(hours)s saatlıq dərs bu həddi keçir. %(left)s saatlıq dərs seçin."
+
+#, python-format
+msgctxt "registrar.lesson_hours_cap"
+msgid "%(label)s: %(used)s / %(planned)s saat keçilib — plandan %(over)s saat çox, yeni dərs əlavə olunmur."
+msgstr "%(label)s: %(used)s / %(planned)s saat keçilib — plandan %(over)s saat çox, yeni dərs əlavə olunmur."
+
+#, python-format
+msgctxt "registrar.lesson_hours_cap"
+msgid "%(label)s: %(used)s / %(planned)s saat keçilib — hamısı doldurulub, yeni dərs əlavə olunmur."
+msgstr "%(label)s: %(used)s / %(planned)s saat keçilib — hamısı doldurulub, yeni dərs əlavə olunmur."
+
+#, python-format
+msgctxt "registrar.lesson_hours_cap"
+msgid "%(label)s: %(used)s / %(planned)s saat keçilib — qalan %(left)s saat (%(lessons)s dərs)."
+msgstr "%(label)s: %(used)s / %(planned)s saat keçilib — qalan %(left)s saat (%(lessons)s dərs)."
+
+msgctxt "core.runtime_settings"
+msgid "Dərs növü üzrə saat həddi"
+msgstr "Dərs növü üzrə saat həddi"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılıbsa jurnala yeni mühazirə / seminar / laboratoriya dərsi əlavə ediləndə (və ya dərsin növü, saatı dəyişdiriləndə) həmin növ üzrə fənnin nəzərdə tutulan saatı aşılırsa əməl dayandırılır və müəllimə izah göstərilir. Artıq yazılmış dərslərə toxunulmur; «Passiv» dərslər həddə düşmür."
+msgstr "Yandırılıbsa jurnala yeni mühazirə / seminar / laboratoriya dərsi əlavə ediləndə (və ya dərsin növü, saatı dəyişdiriləndə) həmin növ üzrə fənnin nəzərdə tutulan saatı aşılırsa əməl dayandırılır və müəllimə izah göstərilir. Artıq yazılmış dərslərə toxunulmur; «Passiv» dərslər həddə düşmür."
+
 #, python-format
 msgctxt "accounts.rim.modal"
 msgid "Bölmədən çıxarıldı: %(unit)s. Tarixçə saxlanıldı."

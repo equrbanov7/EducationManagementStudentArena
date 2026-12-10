@@ -291,6 +291,7 @@ def revert_last_lesson_correction(*, lesson, by_user, request=None, correction_i
             allow_past=True,
             allow_locked=True,
             audit=False,  # geri alma öz audit izini yazır (_write_audit)
+            hours_cap=False,  # əvvəlki vəziyyətin bərpası — növ üzrə saat həddi yoxlanmır (sahib 2026-12-11)
         )
     except LessonRuleError as exc:  # J-02: bərpa olunan slot artıq tutulubsa — oxunaqlı xəta
         raise ValidationError(str(exc)) from exc

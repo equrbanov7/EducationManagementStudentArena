@@ -16,7 +16,7 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
-from . import grade_audit, gradebook, schedule
+from . import grade_audit, gradebook, lesson_hours_cap, schedule
 from .audit_write import AuditWriteFailed, audit_failure_message
 from .journal_teaching_heading import self_teacher
 from .models import AttendanceStatus, LessonKind
@@ -117,6 +117,7 @@ def handle_add_lesson(request, offering):
     allow_past = bool(getattr(request.user, "is_superuser", False) or getattr(request.user, "is_ikt_rehber", False))
     # #6 saat həddi + cədvəldən kənar dərsin SƏBƏBİ (UNEC P1-1) — «Aktivləşdir» yolu ilə ORTAQ qayda.
     # Data bərpasında cədvəldən kənar keçmiş dərsin səbəbi ayrıca yazılmayıbsa bərpa səbəbi götürülür.
+    teacher = None if allow_past else self_teacher(instructor or offering.instructor, request.user)
     raw_off_reason = request.POST.get("off_schedule_reason") or (
         journal_full_edit.posted_reason(request) if full_edit else ""
     )
@@ -131,10 +132,16 @@ def handle_add_lesson(request, offering):
         passive=passive,
         # MR-000981: müəllim dərsi ÖZ adına açırsa (dərsin müəllimi = aktor; boş sahə — jurnal sahibi) həmkarlı
         # jurnalda hədd onun öz payıdır; RİM / İKT (keçmiş tarix override-ı) — jurnalın ümumi həddi.
-        teacher=None if allow_past else self_teacher(instructor or offering.instructor, request.user),
+        teacher=teacher,
     )
     if rule_error:
-        messages.error(request, rule_error)
+        # Sahib 2026-12-11: ümumi hədd də keçilirsə növ üzrə izahlı mesaj üstündür (yalnız növ həddi keçilirsə onu
+        # ``create_lesson`` verir — «bu saatda dərs artıq var» yönləndirməsindən SONRA).
+        kind_error = "" if passive else lesson_hours_cap.cap_error(
+            offering, kind, hours or gradebook.DEFAULT_LESSON_HOURS, lab_group=lab_group, seminar_group=seminar_group,
+            teacher=instructor or offering.instructor,
+        )  # fmt: skip
+        messages.error(request, kind_error or rule_error)
         return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
 
     # Dərsin otağı (opsional; korpus yalnız UI süzgəcidir) — təşkilat daxilində həll olunur, boşdursa
