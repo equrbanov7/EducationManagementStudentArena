@@ -24,6 +24,7 @@ from apps.accounts import quiz_test_accounts as spec_en
 from apps.accounts import quiz_test_accounts_az as spec_az
 from core.constants import OrgUnitType
 from core.rls import bypass_rls
+from core.rls_pooling import rls_worker_atomic
 
 PREFIX = "quiz_place:"
 #: (spec, fakültə adında axtarılan söz) — qrup həmin fakültənin REAL ixtisaslarından birinə (random) düşür.
@@ -48,7 +49,7 @@ class Command(BaseCommand):
             if organization is None:
                 raise CommandError("org_not_found")
             counts = Counter()
-            with transaction.atomic():
+            with transaction.atomic(), rls_worker_atomic():
                 if options["undo"]:
                     self._undo(organization, counts)
                 else:
