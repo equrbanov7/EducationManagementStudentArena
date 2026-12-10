@@ -133332,3 +133332,15 @@ msgstr "Aus dieser Einheit entfernen"
 msgctxt "accounts.rim.modal"
 msgid "Şəxs «{unit}» bölməsindən çıxarılsın? Bu vəzifə deaktiv olur, digər bölmələr və tarixçə qalır."
 msgstr "Person aus «{unit}» entfernen? Diese Funktion wird deaktiviert; andere Einheiten und der Verlauf bleiben."
+
+msgctxt "core.runtime_settings"
+msgid "Sorğular"
+msgstr "Umfragen"
+
+msgctxt "core.runtime_settings"
+msgid "Sorğu nəticələrində qrupları gizlət"
+msgstr "Gruppen in Umfrageergebnissen ausblenden"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda sorğu nəticələrində və yüklənən hesabatlarda qrup üzrə bölgü, «Qrup» filtri və qrup adları görünmür — kiçik qrupda cavab verənin kim olduğu bilinməsin. Fakültə, ixtisas, kurs və dil bölgüləri qalır. Söndürüləndə qrup bölgüsü yenidən görünür."
+msgstr "Wenn aktiv, zeigen Umfrageergebnisse und heruntergeladene Berichte keine Aufschlüsselung nach Gruppen, keinen «Gruppe»-Filter und keine Gruppennamen, damit Befragte in kleinen Gruppen nicht erkennbar sind. Aufschlüsselungen nach Fakultät, Studiengang, Studienjahr und Sprache bleiben. Wenn inaktiv, wird die Gruppenaufschlüsselung wieder angezeigt."

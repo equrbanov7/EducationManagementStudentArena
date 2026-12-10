@@ -16,6 +16,7 @@ from django.db.models import Max
 from ..constants import DEFAULT_MIN_GROUP_SIZE, Section
 from ..models import SurveyCampaign, SurveyResponse
 from .access import response_scope_q
+from .anonymity import groups_hidden
 
 
 def _uuid_or_none(raw):
@@ -63,7 +64,8 @@ class ResultFilters:
             department_id=_uuid_or_none(params.get("department")),
             teacher_id=_int_or_none(params.get("teacher")),
             subject_id=_uuid_or_none(params.get("subject")),
-            group_id=_uuid_or_none(params.get("group")),
+            # Sahib 2026-12-11: «Sistem tənzimləmələri» qrupları gizlədirsə qrup filtri qəbul edilmir (anonimlik).
+            group_id=None if groups_hidden() else _uuid_or_none(params.get("group")),
             program_id=_uuid_or_none(params.get("program")),
             course_year=_int_or_none(params.get("course_year")),
             question_code=str(params.get("question") or "")[:64],

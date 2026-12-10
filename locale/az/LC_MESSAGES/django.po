@@ -130832,3 +130832,15 @@ msgstr "Bu bölmədən çıxar"
 msgctxt "accounts.rim.modal"
 msgid "Şəxs «{unit}» bölməsindən çıxarılsın? Bu vəzifə deaktiv olur, digər bölmələr və tarixçə qalır."
 msgstr "Şəxs «{unit}» bölməsindən çıxarılsın? Bu vəzifə deaktiv olur, digər bölmələr və tarixçə qalır."
+
+msgctxt "core.runtime_settings"
+msgid "Sorğular"
+msgstr "Sorğular"
+
+msgctxt "core.runtime_settings"
+msgid "Sorğu nəticələrində qrupları gizlət"
+msgstr "Sorğu nəticələrində qrupları gizlət"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda sorğu nəticələrində və yüklənən hesabatlarda qrup üzrə bölgü, «Qrup» filtri və qrup adları görünmür — kiçik qrupda cavab verənin kim olduğu bilinməsin. Fakültə, ixtisas, kurs və dil bölgüləri qalır. Söndürüləndə qrup bölgüsü yenidən görünür."
+msgstr "Yandırılanda sorğu nəticələrində və yüklənən hesabatlarda qrup üzrə bölgü, «Qrup» filtri və qrup adları görünmür — kiçik qrupda cavab verənin kim olduğu bilinməsin. Fakültə, ixtisas, kurs və dil bölgüləri qalır. Söndürüləndə qrup bölgüsü yenidən görünür."

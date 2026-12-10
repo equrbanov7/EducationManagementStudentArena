@@ -22,6 +22,7 @@ from django.utils.translation import pgettext
 
 from .. import public
 from ..services import analytics_guard as guard
+from ..services.anonymity import groups_hidden
 from ..services.filters import report_metadata
 from .results_filters import effective_params, period_options, query_string, resolve
 from .results_labels import TAB_GENERAL, TAB_LABELS, TAB_OVERVIEW, TAB_TEACHERS, TABS, short_label
@@ -130,7 +131,15 @@ def _filter_fields(resolved, filters, question_options, urls) -> list:
         _select(
             "subject", pgettext(CTX, "Fənn"), _options(choices["subjects"], all_label=all_label), filters.subject_id
         ),
-        _select("group", pgettext(CTX, "Qrup"), _options(choices["groups"], all_label=all_label), filters.group_id),
+        *(
+            []
+            if groups_hidden()  # sahib 2026-12-11: anonimlik — qrup filtri gizli
+            else [
+                _select(
+                    "group", pgettext(CTX, "Qrup"), _options(choices["groups"], all_label=all_label), filters.group_id
+                )
+            ]
+        ),
     ]
     if choices["programs"]:
         options = _options(choices["programs"], all_label=all_label)

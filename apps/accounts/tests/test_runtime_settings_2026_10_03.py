@@ -172,6 +172,7 @@ class RuntimeSettingsTest(TestCase):
                 "applications",  # «Müraciətlər» — gündəlik müraciət limiti (2026-11-04)
                 "at_risk",  # «Risk altında olan tələbələr» — erkən xəbərdarlıq (2026-12-08)
                 "courses",  # «Kurslar» — kurslarda sertifikat verilməsi (2026-12-09)
+                "surveys",  # «Sorğular» — nəticələrdə qrupları gizlət, anonimlik (2026-12-11)
             },
         )
 
