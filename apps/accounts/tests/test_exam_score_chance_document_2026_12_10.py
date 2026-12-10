@@ -135,10 +135,10 @@ class DocumentRetakeChanceTests(MidtermPeriodFixture, TestCase):
         self.assertEqual(option["hint"], retake_document_chance.hint_message())
 
     def test_not_failed_subject_stays_disabled_and_is_refused(self):
-        _, data = self.chance()  # yekun nəticə yoxdur → kəsr deyil
+        _, data = self.chance()  # yekun nəticə yoxdur → əvvəlcə yekun yazılmalıdır
         option = self.retake_option(data)
         self.assertTrue(option["disabled"])
-        self.assertEqual(option["why"], retake_document_chance.not_failed_message())
+        self.assertEqual(option["why"], retake_document_chance.no_final_message())
         response, data = self.grant(document=pdf("emr.pdf"))
         self.assertEqual(response.status_code, 400, data)
         self.assert_nothing_written()

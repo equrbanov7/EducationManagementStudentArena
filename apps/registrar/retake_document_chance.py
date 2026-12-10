@@ -32,7 +32,7 @@ from core.constants import AuditAction
 
 from . import retake_eligibility
 from .exam_eligibility import FAIL_REASON_BARRED
-from .models import RetakeActorRole, RetakeApplication, RetakeEventAction, RetakeKind, RetakeStatus
+from .models import FinalGrade, RetakeActorRole, RetakeApplication, RetakeEventAction, RetakeKind, RetakeStatus
 from .models.retake import CONSUMED_STATUSES
 from .retake_services import _student_group_id, lock, record_event, transition
 
@@ -83,13 +83,24 @@ def limit_message(used, limit) -> str:
     return pgettext(_CTX, "Bu fənn üzrə 25% cəhd limiti dolub ({used}/{limit}).").format(used=used, limit=limit)
 
 
+def _has_final(enrollment) -> bool:
+    return FinalGrade.objects.filter(enrollment=enrollment, exam_score__isnull=False).exists()
+
+
+def no_final_message() -> str:
+    from .exam_score_retake import no_final_message as message
+
+    return message()
+
+
 def _assess(enrollment) -> tuple:
     """``(row, active, block)`` — ``block`` boşdursa sənədlə şans verilə bilər."""
     row = retake_eligibility.row_for_enrollment(
         student=enrollment.student, organization=enrollment.organization, enrollment_id=enrollment.pk
     )
     if row is None:
-        return None, None, not_failed_message()
+        # Yekun nəticə hələ yazılmayıbsa — xananın öz izahı (bal ekranında eyni mətn), «kəsr deyil» yox.
+        return None, None, no_final_message() if not _has_final(enrollment) else not_failed_message()
     if row["fail_reason"] == FAIL_REASON_BARRED:
         return row, None, barred_message()
     active = row["active"]
