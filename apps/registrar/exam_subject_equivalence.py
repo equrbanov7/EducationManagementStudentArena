@@ -92,7 +92,9 @@ class EquivalenceMatch:
 
 
 def _exam_scope(organization, subject_id, exam_id):
-    """→ ``(bağlı jurnallar, qrup ailəsi, müəllimlər)`` və ya ``None`` (imtahan bu fənnə / təşkilata aid deyil)."""
+    """→ ``(bağlı jurnallar, qrup ailəsi, müəllimlər, birbaşa qruplar)`` və ya ``None`` (imtahan bu fənnə aid deyil).
+
+    ``birbaşa qruplar`` — imtahanın TƏYİN olunduğu qruplar + onların alt qrupları (ana qrup yox)."""
     if not exam_id:
         return None
     Exam = django_apps.get_model("exams", "Exam")
@@ -106,10 +108,11 @@ def _exam_scope(organization, subject_id, exam_id):
     from .exam_journal_scope import unit_families
 
     linked = set(exam.journal_offerings.values_list("pk", flat=True))
-    _units, _own, families = unit_families(organization, exam.allowed_units.values_list("pk", flat=True))
+    _units, own, families = unit_families(organization, exam.allowed_units.values_list("pk", flat=True))
     groups = set().union(*families.values()) if families else set()
+    direct = set().union(*own.values()) if own else set()
     teachers = {pk for pk in (exam.journal_teacher_id, exam.author_id) if pk}
-    return linked, groups, teachers
+    return linked, groups, teachers, direct
 
 
 def _taught_by(offerings, teachers) -> set:
@@ -187,15 +190,21 @@ def match_student(organization, *, student_id, subject_id, period, exam_id=None)
     scope = _exam_scope(organization, subject_id, exam_id)
     if scope is None:
         return EquivalenceMatch(UNMATCHED, offering_ids=every)
-    linked, groups, teachers = scope
+    linked, groups, teachers, direct = scope
     taught = _taught_by(offerings.values(), teachers)
     blocked = _own_card_groups(
         organization, period, subject_id, {row.group_id for row in offerings.values()}, teachers=teachers
     )
+    # Sübut: açıq bağlantı; və ya qrup ailəsi + imtahanın müəllimi; və ya (sahib 2026-12-10, imtahan 145 — fənn
+    # səhv seçilib, imtahanı başqa əməkdaş yaradıb) imtahan BİRBAŞA tələbənin qrupuna təyin olunub.
     accepted = [
         row
         for row in rows
-        if (row.offering_id in linked or (row.offering.group_id in groups and row.offering_id in taught))
+        if (
+            row.offering_id in linked
+            or (row.offering.group_id in groups and row.offering_id in taught)
+            or row.offering.group_id in direct
+        )
         and row.offering.group_id not in blocked
     ]
     ids = tuple(sorted({str(row.offering_id) for row in accepted}))
@@ -232,14 +241,14 @@ def explain(organization, *, student_id, subject_id, period, exam_id=None) -> st
     scope = _exam_scope(organization, subject_id, exam_id)
     if scope is None or not offerings:
         return f"scope={int(scope is not None)} candidates={len(offerings)}"
-    linked, groups, teachers = scope
+    linked, groups, teachers, direct = scope
     taught = _taught_by(offerings.values(), teachers)
     blocked = _own_card_groups(
         organization, period, subject_id, {row.group_id for row in offerings.values()}, teachers=teachers
     )
     return " ".join(
         f"linked={int(pk in linked)} teacher={int(pk in taught)} group={int(row.group_id in groups)} "
-        f"blocked={int(row.group_id in blocked)}"
+        f"direct={int(row.group_id in direct)} blocked={int(row.group_id in blocked)}"
         for pk, row in sorted(offerings.items(), key=lambda item: str(item[0]))
     )
 
