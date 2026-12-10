@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import secrets
 from collections import Counter
+from dataclasses import dataclass
 
 from django.apps import apps as django_apps
 from django.utils import timezone
@@ -37,6 +38,25 @@ SOURCE_GROUP = "c7757f1c-b4b7-4423-8ec5-485f435ec4a5"  # 536 MRK (əyani)
 SOURCE_NAME = "536 MRK"
 
 
+@dataclass(frozen=True)
+class Plan:
+    """Bir ayırma planı: hədəf/mənbə qrupları (adla yoxlanılır), audit açarı və istəyə görə TƏK tələbə."""
+
+    target_group: str
+    target_name: str
+    source_group: str
+    source_name: str
+    resource: str
+    reason: str
+    undo_reason: str
+    student_id: int | None = None
+
+
+def default_plan() -> Plan:
+    """MR-000675 planı — modul sabitləri çağırış anında oxunur (testlər onları patch edir)."""
+    return Plan(TARGET_GROUP, TARGET_NAME, SOURCE_GROUP, SOURCE_NAME, RESOURCE, REASON, UNDO_REASON)
+
+
 def _model(name: str, app: str = "registrar"):
     return django_apps.get_model(app, name)
 
@@ -45,32 +65,36 @@ def new_batch() -> str:
     return f"cunlink-{timezone.localtime():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"
 
 
-def _groups_ok(organization, counts: Counter) -> bool:
+def _groups_ok(organization, counts: Counter, plan: Plan) -> bool:
     OrgUnit = _model("OrgUnit", "organizations")
     names = dict(
-        OrgUnit.objects.filter(organization=organization, pk__in=[TARGET_GROUP, SOURCE_GROUP]).values_list("pk", "name")
+        OrgUnit.objects.filter(organization=organization, pk__in=[plan.target_group, plan.source_group]).values_list(
+            "pk", "name"
+        )
     )
     names = {str(pk): " ".join(str(name).split()) for pk, name in names.items()}
-    if names.get(TARGET_GROUP) != TARGET_NAME or names.get(SOURCE_GROUP) != SOURCE_NAME:
+    if names.get(plan.target_group) != plan.target_name or names.get(plan.source_group) != plan.source_name:
         counts["groups_mismatch"] += 1
         return False
     return True
 
 
-def run(*, organization, actor, counts: Counter, batch: str) -> str:
+def run(*, organization, actor, counts: Counter, batch: str, plan: Plan | None = None) -> str:
     from .enrollment_history import predecessors
     from .gradebook_marks import recompute_absence_hours_many
 
+    plan = plan or default_plan()
     batch = batch or new_batch()
-    if not _groups_ok(organization, counts):
+    if not _groups_ok(organization, counts, plan):
         return batch
     Enrollment = _model("Enrollment")
+    scope = {"student_id": plan.student_id} if plan.student_id else {"offering__group_id": plan.target_group}
     targets = list(
         Enrollment.objects.select_for_update(of=("self",)).filter(
             organization=organization,
             status=Enrollment.Status.ENROLLED,
-            offering__group_id=TARGET_GROUP,
             offering__period__is_current=True,
+            **scope,
         )
     )
     counts["target_enrollments"] = len(targets)
@@ -79,7 +103,7 @@ def run(*, organization, actor, counts: Counter, batch: str) -> str:
     sources = list(
         predecessors()
         .select_for_update(of=("self",))
-        .filter(superseded_by_id__in=[row.pk for row in targets], offering__group_id=SOURCE_GROUP)
+        .filter(superseded_by_id__in=[row.pk for row in targets], offering__group_id=plan.source_group)
         .order_by("pk")
     )
     if not sources:
@@ -95,22 +119,25 @@ def run(*, organization, actor, counts: Counter, batch: str) -> str:
         AuditAction.UPDATE,
         user=actor,
         organization=organization,
-        reason=REASON,
-        resource_type=RESOURCE,
-        resource_id=TARGET_GROUP,
-        resource_repr="Qiyabi qrupun «əvvəlki jurnal» köçürməsi ayrıldı",
+        reason=plan.reason,
+        resource_type=plan.resource,
+        resource_id=plan.target_group,
+        resource_repr="«Əvvəlki jurnal» köçürməsi ayrıldı",
         old_values={"pairs": pairs},
         new_values={"batch": batch, "unlinked": len(pairs)},
     )
     return batch
 
 
-def undo(*, organization, actor, counts: Counter, batch: str) -> None:
+def undo(*, organization, actor, counts: Counter, batch: str, plan: Plan | None = None) -> None:
     from .gradebook_marks import recompute_absence_hours_many
 
+    plan = plan or default_plan()
     AuditLog = _model("AuditLog", "audit")
     Enrollment = _model("Enrollment")
-    rows = list(AuditLog.objects.filter(organization=organization, resource_type=RESOURCE, new_values__batch=batch))
+    rows = list(
+        AuditLog.objects.filter(organization=organization, resource_type=plan.resource, new_values__batch=batch)
+    )
     if not rows:
         counts["undo_batch_unknown"] += 1
         return
@@ -130,12 +157,12 @@ def undo(*, organization, actor, counts: Counter, batch: str) -> None:
             AuditAction.UPDATE,
             user=actor,
             organization=organization,
-            reason=UNDO_REASON,
-            resource_type=f"{RESOURCE}.undo",
-            resource_id=TARGET_GROUP,
+            reason=plan.undo_reason,
+            resource_type=f"{plan.resource}.undo",
+            resource_id=plan.target_group,
             resource_repr="«Əvvəlki jurnal» köçürməsi geri bağlandı",
             old_values={"batch": batch, "relinked": len(relinked)},
         )
 
 
-__all__ = ["SOURCE_GROUP", "TARGET_GROUP", "new_batch", "run", "undo"]
+__all__ = ["SOURCE_GROUP", "TARGET_GROUP", "Plan", "default_plan", "new_batch", "run", "undo"]
