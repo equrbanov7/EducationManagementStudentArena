@@ -240,6 +240,43 @@
             });
         });
 
+        D.on("click", "[data-rim-place-remove]", function (event, button) {
+            event.preventDefault();
+            var host = button.closest("[data-rim-place]");
+            if (!host) {
+                return;
+            }
+            var errorEl = host.querySelector("[data-rim-place-error]");
+            if (!window.EMSConfirm || typeof window.EMSConfirm.open !== "function") {
+                showError(errorEl, ns.t("error"));
+                return;
+            }
+            showError(errorEl, "");
+            // RİM modalı Bootstrap dialoqunun üstündədir — təsdiq onun ÜSTÜNDƏ açılsın (_part5_fin.css).
+            document.body.classList.add("rim-fin-confirming");
+            window.EMSConfirm.open({
+                title: ns.t("remove_unit"),
+                body: ns.t("remove_unit_confirm").replace("{unit}", host.getAttribute("data-current-unit-name") || ""),
+                confirmLabel: ns.t("remove_unit"),
+                danger: true
+            }).then(function (ok) {
+                document.body.classList.remove("rim-fin-confirming");
+                if (!ok) {
+                    return;
+                }
+                button.disabled = true;
+                ns.actions.post({
+                    action: "remove_unit",
+                    membership_id: host.getAttribute("data-rim-place"),
+                    expected_unit_id: host.getAttribute("data-current-unit") || "",
+                    reason: ""
+                }).catch(function (err) {
+                    showError(errorEl, ns.errorMessage(err));
+                    button.disabled = false;
+                });
+            });
+        });
+
         D.on("click", "[data-rim-graduate-open]", function (event) {
             event.preventDefault();
             openGraduate();

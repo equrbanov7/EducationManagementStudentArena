@@ -131834,3 +131834,20 @@ msgstr "Лимит часов по типу занятия"
 msgctxt "core.runtime_settings"
 msgid "Yandırılıbsa jurnala yeni mühazirə / seminar / laboratoriya dərsi əlavə ediləndə (və ya dərsin növü, saatı dəyişdiriləndə) həmin növ üzrə fənnin nəzərdə tutulan saatı aşılırsa əməl dayandırılır və müəllimə izah göstərilir. Artıq yazılmış dərslərə toxunulmur; «Passiv» dərslər həddə düşmür."
 msgstr "Если включено, добавление в журнал нового занятия (лекция / семинар / лабораторная) или смена типа/часов занятия останавливается, если превышаются предусмотренные часы предмета по этому типу, и преподаватель видит пояснение. Уже внесённые занятия не затрагиваются; «Пассивные» занятия не учитываются."
+
+#, python-format
+msgctxt "accounts.rim.modal"
+msgid "Bölmədən çıxarıldı: %(unit)s. Tarixçə saxlanıldı."
+msgstr "Снят(а) с подразделения: %(unit)s. История сохранена."
+
+msgctxt "accounts.rim.placement"
+msgid "Bu, şəxsin yeganə vəzifəsidir — çıxarmaq olmaz. Başqa bölməyə təyin edin və ya arxivə göndərin."
+msgstr "Это единственная должность человека — её нельзя снять. Назначьте другое подразделение или отправьте в архив."
+
+msgctxt "accounts.rim.modal"
+msgid "Bu bölmədən çıxar"
+msgstr "Снять с этого подразделения"
+
+msgctxt "accounts.rim.modal"
+msgid "Şəxs «{unit}» bölməsindən çıxarılsın? Bu vəzifə deaktiv olur, digər bölmələr və tarixçə qalır."
+msgstr "Снять человека с подразделения «{unit}»? Эта должность станет неактивной, другие подразделения и история сохранятся."

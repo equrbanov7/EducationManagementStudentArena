@@ -175,7 +175,7 @@
         }).join("");
         var hint = row.kind === "teacher" ? '<p class="rim-sec__hint">' + esc(t("placement_hint_teacher")) + "</p>" : "";
         return (
-            '<div class="rim-place" data-rim-place="' + esc(row.id) + '" data-current-unit="' + esc(row.unit_id) + '">' + head +
+            '<div class="rim-place" data-rim-place="' + esc(row.id) + '" data-current-unit="' + esc(row.unit_id) + '" data-current-unit-name="' + esc(row.unit_name) + '">' + head +
             '<div class="rim-place__grid">' +
             '<div><label class="rim-field-label">' + esc(t("faculty")) + "</label>" +
             selectShell(facultyOptions, ' data-rim-place-faculty aria-label="' + esc(t("faculty")) + '"') + "</div>" +
@@ -183,7 +183,10 @@
             selectShell(unitOptions, ' data-rim-place-unit aria-label="' + esc(t("unit")) + '"') + "</div>" +
             "</div>" + hint +
             '<p class="rim-field-error" data-rim-place-error role="alert" hidden></p>' +
-            '<div class="rim-sec__foot"><button type="button" class="rim-btn rim-btn--primary" data-rim-place-save disabled>' +
+            '<div class="rim-sec__foot">' +
+            (row.removable ? '<button type="button" class="rim-btn rim-btn--danger" data-rim-place-remove>' +
+                '<i class="fas fa-user-minus" aria-hidden="true"></i> ' + esc(t("remove_unit")) + "</button> " : "") +
+            '<button type="button" class="rim-btn rim-btn--primary" data-rim-place-save disabled>' +
             '<i class="fas fa-sitemap" aria-hidden="true"></i> ' + esc(t("save_unit")) + "</button></div></div>"
         );
     }

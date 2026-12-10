@@ -131632,3 +131632,20 @@ msgstr "Hour limit per lesson type"
 msgctxt "core.runtime_settings"
 msgid "Yandırılıbsa jurnala yeni mühazirə / seminar / laboratoriya dərsi əlavə ediləndə (və ya dərsin növü, saatı dəyişdiriləndə) həmin növ üzrə fənnin nəzərdə tutulan saatı aşılırsa əməl dayandırılır və müəllimə izah göstərilir. Artıq yazılmış dərslərə toxunulmur; «Passiv» dərslər həddə düşmür."
 msgstr "When on, adding a new lecture / seminar / lab lesson to a journal (or changing a lesson's type or hours) is stopped if it exceeds the subject's planned hours for that type, and the teacher sees an explanation. Lessons already entered are not touched; «Passive» lessons do not count."
+
+#, python-format
+msgctxt "accounts.rim.modal"
+msgid "Bölmədən çıxarıldı: %(unit)s. Tarixçə saxlanıldı."
+msgstr "Removed from unit: %(unit)s. History is kept."
+
+msgctxt "accounts.rim.placement"
+msgid "Bu, şəxsin yeganə vəzifəsidir — çıxarmaq olmaz. Başqa bölməyə təyin edin və ya arxivə göndərin."
+msgstr "This is the person's only position — it cannot be removed. Assign another unit or archive the account."
+
+msgctxt "accounts.rim.modal"
+msgid "Bu bölmədən çıxar"
+msgstr "Remove from this unit"
+
+msgctxt "accounts.rim.modal"
+msgid "Şəxs «{unit}» bölməsindən çıxarılsın? Bu vəzifə deaktiv olur, digər bölmələr və tarixçə qalır."
+msgstr "Remove the person from «{unit}»? This position is deactivated; other units and the history stay."

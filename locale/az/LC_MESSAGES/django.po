@@ -130815,3 +130815,20 @@ msgstr "Dərs növü üzrə saat həddi"
 msgctxt "core.runtime_settings"
 msgid "Yandırılıbsa jurnala yeni mühazirə / seminar / laboratoriya dərsi əlavə ediləndə (və ya dərsin növü, saatı dəyişdiriləndə) həmin növ üzrə fənnin nəzərdə tutulan saatı aşılırsa əməl dayandırılır və müəllimə izah göstərilir. Artıq yazılmış dərslərə toxunulmur; «Passiv» dərslər həddə düşmür."
 msgstr "Yandırılıbsa jurnala yeni mühazirə / seminar / laboratoriya dərsi əlavə ediləndə (və ya dərsin növü, saatı dəyişdiriləndə) həmin növ üzrə fənnin nəzərdə tutulan saatı aşılırsa əməl dayandırılır və müəllimə izah göstərilir. Artıq yazılmış dərslərə toxunulmur; «Passiv» dərslər həddə düşmür."
+
+#, python-format
+msgctxt "accounts.rim.modal"
+msgid "Bölmədən çıxarıldı: %(unit)s. Tarixçə saxlanıldı."
+msgstr "Bölmədən çıxarıldı: %(unit)s. Tarixçə saxlanıldı."
+
+msgctxt "accounts.rim.placement"
+msgid "Bu, şəxsin yeganə vəzifəsidir — çıxarmaq olmaz. Başqa bölməyə təyin edin və ya arxivə göndərin."
+msgstr "Bu, şəxsin yeganə vəzifəsidir — çıxarmaq olmaz. Başqa bölməyə təyin edin və ya arxivə göndərin."
+
+msgctxt "accounts.rim.modal"
+msgid "Bu bölmədən çıxar"
+msgstr "Bu bölmədən çıxar"
+
+msgctxt "accounts.rim.modal"
+msgid "Şəxs «{unit}» bölməsindən çıxarılsın? Bu vəzifə deaktiv olur, digər bölmələr və tarixçə qalır."
+msgstr "Şəxs «{unit}» bölməsindən çıxarılsın? Bu vəzifə deaktiv olur, digər bölmələr və tarixçə qalır."

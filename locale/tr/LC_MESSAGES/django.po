@@ -130726,3 +130726,20 @@ msgstr "Ders türüne göre saat sınırı"
 msgctxt "core.runtime_settings"
 msgid "Yandırılıbsa jurnala yeni mühazirə / seminar / laboratoriya dərsi əlavə ediləndə (və ya dərsin növü, saatı dəyişdiriləndə) həmin növ üzrə fənnin nəzərdə tutulan saatı aşılırsa əməl dayandırılır və müəllimə izah göstərilir. Artıq yazılmış dərslərə toxunulmur; «Passiv» dərslər həddə düşmür."
 msgstr "Açıksa yoklama defterine yeni teorik / uygulama / laboratuvar dersi eklenirken (veya dersin türü, saati değiştirilirken) dersin o tür için öngörülen saati aşılırsa işlem durdurulur ve öğretmene açıklama gösterilir. Önceden girilmiş derslere dokunulmaz; «Pasif» dersler sayılmaz."
+
+#, python-format
+msgctxt "accounts.rim.modal"
+msgid "Bölmədən çıxarıldı: %(unit)s. Tarixçə saxlanıldı."
+msgstr "Birimden çıkarıldı: %(unit)s. Geçmiş korundu."
+
+msgctxt "accounts.rim.placement"
+msgid "Bu, şəxsin yeganə vəzifəsidir — çıxarmaq olmaz. Başqa bölməyə təyin edin və ya arxivə göndərin."
+msgstr "Bu, kişinin tek görevidir — kaldırılamaz. Başka bir birime atayın veya arşive gönderin."
+
+msgctxt "accounts.rim.modal"
+msgid "Bu bölmədən çıxar"
+msgstr "Bu birimden çıkar"
+
+msgctxt "accounts.rim.modal"
+msgid "Şəxs «{unit}» bölməsindən çıxarılsın? Bu vəzifə deaktiv olur, digər bölmələr və tarixçə qalır."
+msgstr "Kişi «{unit}» biriminden çıkarılsın mı? Bu görev pasifleşir, diğer birimler ve geçmiş korunur."
