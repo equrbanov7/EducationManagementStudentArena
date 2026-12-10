@@ -7,11 +7,17 @@ köhnə sistemdə işləyən bölmənin qrupları (217) və müvəqqəti quiz te
 * tələbə ailəsindən yalnız **aktiv akademik qeydi QRUPLA** olan hesab auditoriyadadır;
 * qrupu köhnə sistemdə işləyən bölmənin alt-ağacındadırsa (əcdad bölmə adında marker və ya legacy
   ``kollec_or_uni`` işarəsi — ``registrar.journal_group_reach.college_groups`` ilə eyni qayda) — düşür;
-* müvəqqəti quiz test hesabları (işarə e-poçt domeni, ``core.quiz_account_domains``) — düşür.
+* müvəqqəti quiz test hesabları (işarə e-poçt domeni, ``core.quiz_account_domains``) — HƏDƏFDƏN (iştirak
+  faizinin məxrəci, bildiriş) düşür.
 
-Müəllim / heyət ailəsinə toxunulmur. Eyni qayda həm iştirak faizində (:func:`audience.audience_user_ids`),
-həm qapı / inbox yoxlamasında (:func:`audience.user_in_audience`) işləyir — hədəfdən çıxan tələbəyə sorğu da
-göstərilmir.
+Müəllim / heyət ailəsinə toxunulmur. Qrup / köhnə sistem qaydası həm iştirak faizində
+(:func:`audience.audience_user_ids`), həm qapı / inbox yoxlamasında (:func:`audience.user_in_audience`) işləyir —
+hədəfdən çıxan tələbəyə sorğu da göstərilmir.
+
+Test hesabları istisnadır (sahib 2026-12-10: «testuserlərin sorğu yazmasını aktivləşdir»): tək istifadəçi
+yoxlamasında (``include_test=True``) onlar sorğunu görür və doldurur, amma statistikaya düşmür — hədəfdə
+sayılmır, qəbzləri gündəlik iştirakda / iştirakçı siyahısında görünmür, cavabın məzmunu isə ümumiyyətlə yazılmır
+(``survey_respond.submit``).
 
 Tədris dili (bölmə) — qrupun ``language_sector`` / ``sector`` ayarı, yoxdursa adındakı açıq dil işarəsi
 (``233KEing``, ``… rus``), heç biri yoxdursa ``az`` (universitetdə işarəsiz qrup Azərbaycan bölməsidir).
@@ -72,14 +78,19 @@ def college_group_ids(organization, group_ids=None) -> set:
     return set(groups.filter(_college_query(organization)).values_list("pk", flat=True))
 
 
-def test_account_ids(user_ids=None) -> set:
-    """Müvəqqəti quiz test hesabları (1 sorğu)."""
+def test_account_q(prefix="") -> Q:
+    """``User`` (və ya ``prefix="user__"`` ilə ona bağlı sətir) üçün «test hesabıdır» şərti."""
     query = Q(pk__in=[])
     for domain in QUIZ_TEST_EMAIL_DOMAINS:
-        query |= Q(email__iendswith=f"@{domain}")
+        query |= Q(**{f"{prefix}email__iendswith": f"@{domain}"})
+    return query
+
+
+def test_account_ids(user_ids=None) -> set:
+    """Müvəqqəti quiz test hesabları (1 sorğu)."""
     from django.contrib.auth import get_user_model
 
-    users = get_user_model().objects.filter(query)
+    users = get_user_model().objects.filter(test_account_q())
     if user_ids is not None:
         users = users.filter(pk__in=list(user_ids))
     return set(users.values_list("pk", flat=True))
@@ -91,14 +102,19 @@ def is_test_account(user) -> bool:
     return any(email.endswith(f"@{domain}") for domain in QUIZ_TEST_EMAIL_DOMAINS)
 
 
-def eligible_student_rows(organization, student_ids=None) -> list:
+def eligible_student_rows(organization, student_ids=None, *, include_test=False) -> list:
     """``registrar_bridge.active_student_rows`` — yalnız qrupu olan, köhnə sistem bölməsinə aid olmayan,
-    test hesabı olmayan qeydlər (təşkilat üzrə 3–4 sorğu, tək istifadəçi üçün 2–4)."""
+    test hesabı olmayan qeydlər (təşkilat üzrə 3–4 sorğu, tək istifadəçi üçün 2–4).
+
+    ``include_test=True`` — test hesabları da qalır (qapı / inbox: test hesabı sorğunu doldura bilsin)."""
     from .. import registrar_bridge as bridge
 
     rows = [row for row in bridge.active_student_rows(organization, student_ids) if row["group_id"]]
     if not rows:
         return []
     college = college_group_ids(organization, {row["group_id"] for row in rows} if student_ids is not None else None)
-    tests = test_account_ids({row["student_id"] for row in rows} if student_ids is not None else None)
+    if include_test:
+        tests = set()
+    else:
+        tests = test_account_ids({row["student_id"] for row in rows} if student_ids is not None else None)
     return [row for row in rows if row["group_id"] not in college and row["student_id"] not in tests]

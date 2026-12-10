@@ -23,6 +23,7 @@ from .. import registrar_bridge as bridge
 from ..models import SurveyParticipation, SurveyPendingSubmission, SurveySubmission, SurveySubmissionAnswer
 from .analytics_guard import count_bucket, round5
 from .audience import audience_user_ids, unit_labels
+from .audience_scope import test_account_q
 from .survey_breakdown import program_labels, year_label
 from .survey_seal import is_identity_owner, unseal
 from .survey_snapshot import from_payload
@@ -35,7 +36,10 @@ def daily_participation(survey, *, exact=False, expected=None, today=None) -> di
     """``{"rows": [{"day", "count", "total", "rate", "pct_of_max"}], "peak", "expected", "days"}``."""
     today = today or timezone.localdate()
     counts = Counter(
-        SurveyParticipation.objects.filter(survey=survey).values_list("completed_on", flat=True).iterator()
+        SurveyParticipation.objects.filter(survey=survey)
+        .exclude(test_account_q("user__"))
+        .values_list("completed_on", flat=True)
+        .iterator()
     )
     if expected is None:
         expected = len(audience_user_ids(survey))
@@ -115,6 +119,7 @@ def participants(survey) -> list:
     """Sorğunu dolduranlar (ad, istifadəçi adı, fakültə / ixtisas / kurs / qrup, tarix) — ən yeni yuxarıda."""
     rows = list(
         SurveyParticipation.objects.filter(survey=survey)
+        .exclude(test_account_q("user__"))
         .order_by("-completed_on", "user_id")
         .values_list("user_id", "completed_on")[:MAX_PEOPLE]
     )

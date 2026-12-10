@@ -5,6 +5,9 @@ Göndəriş: iştirak qəbzi ayrıca savepoint-də (``surveys_participation_once
 (``survey_buffer.enqueue``), ŞƏXSLİ sorğuda birbaşa ``respondent`` + ``submitted_at`` ilə.
 Anonim sorğuda heç bir audit/log yazılmır (qəbz kifayətdir). Qaralama göndərişdə silinir.
 Hər iki yolda cavab struktur snapshot-u (növ, ixtisas, kurs, fakültə — ``survey_snapshot``) daşıyır.
+
+Test hesabı (sahib 2026-12-10, ``audience_scope.is_test_account``): qəbz yazılır (sorğu «dolduruldu» görünür,
+qapı bir daha bağlamır), cavabın MƏZMUNU isə heç yerə yazılmır — real tələbə nəticəsi / hesabatı dəyişmir.
 """
 
 from __future__ import annotations
@@ -34,6 +37,7 @@ from ..models import (
 )
 from .answers import draft_values
 from .audience import user_in_audience
+from .audience_scope import is_test_account
 from .survey_buffer import enqueue
 from .survey_seal import seal_for
 from .survey_snapshot import respondent_profile
@@ -77,6 +81,10 @@ def submit(survey, user, cleaned) -> None:
                 )
         except IntegrityError as exc:
             raise AlreadyAnswered(pgettext(_CTX, "Bu sorğunu artıq doldurmusunuz.")) from exc
+        if is_test_account(user):
+            # Test hesabı (sahib 2026-12-10): yalnız qəbz — cavab statistikaya düşmür.
+            SurveyDraft.objects.filter(survey=survey, user=user).delete()
+            return
         if survey.anonymous:
             enqueue(survey, cleaned, profile=profile)
         else:
