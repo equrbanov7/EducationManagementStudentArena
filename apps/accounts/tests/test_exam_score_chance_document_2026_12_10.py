@@ -92,6 +92,16 @@ class DocumentRetakeChanceTests(MidtermPeriodFixture, TestCase):
                 student=self.student, organization=self.org, enrollment_id=self.enrollment.pk
             )
         self.assertIsNotNone(row, "ilkin şərt: fənn tələbənin kəsr siyahısındadır")
+        with bypass_rls():
+            scoped = retake_eligibility.row_for_enrollment(
+                student=self.student,
+                organization=self.org,
+                enrollment_id=self.enrollment.pk,
+                subject_id=self.offering.subject_id,
+            )
+        # Fənnə daraldılmış hesab (uzun tarixçədə vaxt limiti, 2026-12-10) eyni sətri verir.
+        self.assertEqual(scoped["enrollment"].pk, row["enrollment"].pk)
+        self.assertEqual(scoped["attempts_used"], row["attempts_used"])
 
     def chance(self, method="get", **data):
         params = {"offering": str(self.offering.pk), "enrollment": str(self.enrollment.pk), "assessment": "final"}

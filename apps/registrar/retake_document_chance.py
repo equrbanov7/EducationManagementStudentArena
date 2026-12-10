@@ -96,7 +96,10 @@ def no_final_message() -> str:
 def _assess(enrollment) -> tuple:
     """``(row, active, block)`` — ``block`` boşdursa sənədlə şans verilə bilər."""
     row = retake_eligibility.row_for_enrollment(
-        student=enrollment.student, organization=enrollment.organization, enrollment_id=enrollment.pk
+        student=enrollment.student,
+        organization=enrollment.organization,
+        enrollment_id=enrollment.pk,
+        subject_id=enrollment.offering.subject_id,  # yalnız bu fənn — uzun tarixçədə vaxt limiti (2026-12-10)
     )
     if row is None:
         # Yekun nəticə hələ yazılmayıbsa — xananın öz izahı (bal ekranında eyni mətn), «kəsr deyil» yox.
