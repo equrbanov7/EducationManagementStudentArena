@@ -540,7 +540,7 @@ def activate_slot(request, offering_id, slot_id):
         messages.info(request, pgettext(_CTX, "Bu cədvəl dərsi bu gün artıq aktivləşdirilib."))
         return redirect(f"{back}#jd-lesson-{existing.pk}")
     teacher = share_teacher or slot_teacher(offering, slot, last_instructor)
-    error = lesson_hours_cap.slot_error(offering, slot, self_teacher(teacher, request.user))
+    error = lesson_hours_cap.slot_error(offering, slot, teacher, self_teacher(teacher, request.user))
     if error:
         messages.error(request, error)
         return redirect(back)

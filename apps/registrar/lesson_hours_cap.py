@@ -12,8 +12,9 @@ QAYDA (bir qapı — :func:`apps.registrar.gradebook_lessons.create_lesson` / ``
 * SAYILAN — həmin növün passiv OLMAYAN dərslərinin TƏLƏBƏ BAŞINA saatı (alt qruplar paralel —
   :func:`.lab_groups.per_student_hours`; jurnalın ümumi həddi ilə eyni sayma). «Passiv» dərs (əl ilə və gecəki avto-
   doldurma) həddə düşmür və yoxlanmır — avto-doldurma rəsmi saata qədər yalnız passiv dərs yaradır.
-* Həmkarlı jurnal (MR-000981: iki müəllim bir jurnalda hər biri öz payını keçir) — dərsi öz adına açan müəllim üçün
-  öz planı və öz dərsləri (``journal_teaching_heading.own_share_cap`` ilə eyni tərif).
+* Həmkarlı jurnal (MR-000981 / MR-000879: iki müəllim bir jurnalda hər biri öz payını keçir) — DƏRSİN müəlliminin
+  öz planı və öz dərsləri (``journal_teaching_heading`` ilə eyni tərif); əməli kimin etdiyindən (müəllim, RİM
+  düzəlişi, İKT) asılı deyil.
 * YALNIZ YENİ ARTIM bloklanır: yeni dərs, növü dəyişən dərs, saatı artan dərs, passivdən adi dərsə qayıdış. Artıq
   plandan çox yazılmış köhnə dərslərə toxunulmur — mövzu / tarix / otaq düzəlişi xətasız keçir.
 * Açar: ``journal.kind_hours_cap`` (:func:`core.academic_rules.kind_hours_cap_enabled`, defolt yanılı).
@@ -183,7 +184,7 @@ def ensure_create(offering, *, kind, hours, lab_group=None, seminar_group=None, 
         raise _rule_error(error)
 
 
-def ensure_update(lesson, before, fields, *, teacher=None, cap=True):
+def ensure_update(lesson, before, fields, *, cap=True):
     """``update_lesson`` qapısı (dəyişən sahələr ``fields`` yazılmazdan ƏVVƏL). Hədd yalnız növün saatı ARTA
     bilən dəyişiklikdə yoxlanır (növ, saat artımı, passivdən qayıdış, alt qrup); ``cap=False`` — düzəlişin geri
     alınması (əvvəlki vəziyyətin bərpası): yalnız «balı olan → mühazirə» qadağası qalır."""
@@ -200,6 +201,10 @@ def ensure_update(lesson, before, fields, *, teacher=None, cap=True):
     )
     if not cap or lesson.is_passive or not grew:
         return
+    from types import SimpleNamespace
+
+    # Pay DƏRSİN müəllimi üzrədir (yalnız ``pk`` lazımdır — istifadəçi sətri yüklənmir).
+    teacher = SimpleNamespace(pk=lesson.instructor_id) if lesson.instructor_id else None
     error = cap_error(
         lesson.offering,
         lesson.kind,
@@ -214,14 +219,14 @@ def ensure_update(lesson, before, fields, *, teacher=None, cap=True):
         raise _rule_error(error)
 
 
-def slot_error(offering, slot, teacher=None) -> str:
-    """«Aktivləşdir» (cədvəl slotundan bu günün dərsi): əvvəl növ üzrə izahlı hədd, sonra jurnalın ümumi həddi."""
+def slot_error(offering, slot, lesson_teacher=None, cap_teacher=None) -> str:
+    """«Aktivləşdir» (cədvəl slotundan bu günün dərsi): əvvəl növ üzrə izahlı hədd (dərsin müəlliminin payı), sonra
+    jurnalın ümumi həddi (``cap_teacher`` — köhnə qayda: dərs aktorun öz adınadırsa aktor)."""
     from .journal_activation import hours_cap_error, lesson_hours_for_slot, slot_kind
 
     hours = lesson_hours_for_slot(slot)
-    return cap_error(offering, slot_kind(slot), hours, teacher=teacher) or hours_cap_error(
-        offering, hours, teacher=teacher
-    )
+    kind_error = cap_error(offering, slot_kind(slot), hours, teacher=lesson_teacher or offering.instructor)
+    return kind_error or hours_cap_error(offering, hours, teacher=cap_teacher)
 
 
 def scored_kind_change_error(lesson, old_kind, new_kind) -> str:

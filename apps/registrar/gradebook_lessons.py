@@ -280,7 +280,7 @@ def create_lesson(
     validate_lesson(offering=offering, kind=kind, hours=new_hours)
     _validate_lab_group(offering, kind=kind, lab_group=lab_group)
     _validate_seminar_group(offering, kind=kind, seminar_group=seminar_group)
-    own = created_by if not (allow_past or full_edit) and getattr(created_by, "pk", None) == instructor_id else None
+    own = instructor or offering.instructor  # pay DƏRSİN müəllimi üzrədir (həmkarlı jurnal; aktor RİM ola bilər)
     lesson_hours_cap.ensure_create(  # sahib 2026-12-11: növ üzrə fənnin saatı dolubsa yeni dərs yoxdur
         offering,
         kind=kind,
@@ -466,8 +466,8 @@ def update_lesson(
         from .language_cohort_journal import validate_lesson
 
         validate_lesson(offering=offering, kind=lesson.kind, hours=lesson.hours, exclude_id=lesson.pk)
-        own = by_user if not allow_past and getattr(by_user, "pk", None) == lesson.instructor_id else None
-        lesson_hours_cap.ensure_update(lesson, before, fields, teacher=own, cap=hours_cap)  # + balı → mühazirə
+        # Növ həddi DƏRSİN müəlliminin payı üzrə (həmkarlı jurnal) + «balı olan → mühazirə» qadağası.
+        lesson_hours_cap.ensure_update(lesson, before, fields, cap=hours_cap)
         if "lab_group" in fields:
             _validate_lab_group(offering, kind=lesson.kind, lab_group=lesson.lab_group, lesson=lesson)
         if "seminar_group" in fields:

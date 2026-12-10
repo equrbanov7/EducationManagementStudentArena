@@ -103,6 +103,13 @@ class KindCapTests(TestCase):
         seminar = Lesson.objects.filter(offering=self.course, kind="seminar").first()
         self.assertTrue(gradebook.update_lesson(lesson=seminar, topic="Düzəliş", allow_past=True, allow_locked=True))
 
+    def test_correction_reversal_restores_kind_without_cap(self):
+        # Düzəlişin geri alınması (``hours_cap=False``) əvvəlki vəziyyəti bərpa edir — seminar 30 / 30 olsa da.
+        lecture = Lesson.objects.filter(offering=self.course, kind="lecture").first()
+        self.assertTrue(
+            gradebook.update_lesson(lesson=lecture, kind="seminar", allow_past=True, allow_locked=True, hours_cap=False)
+        )
+
     def test_passive_back_to_regular_is_capped(self):
         _lessons(self, "seminar", 1, passive=True)
         passive = Lesson.objects.get(offering=self.course, is_passive=True)
@@ -204,3 +211,81 @@ class ScoredKindChangeTests(TestCase):
 
     def test_seminar_without_scores_can_become_lecture(self):
         self.assertTrue(gradebook.update_lesson(lesson=self.plain, kind="lecture", allow_past=True, allow_locked=True))
+
+
+class CoTeacherJournalTests(TestCase):
+    """MR-000981 tipli jurnal: fənnin seminarı 45 saat (bir qrup), iki müəllim hər biri öz 45 saatlıq payını alt
+    qrupsuz keçir — jurnalda cəmi 70 saat. Hədd DƏRSİN müəlliminin payı üzrədir, əməli kimin etdiyindən asılı deyil."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.org = make_org("kcap1211e")
+        cls.stack = make_structure(cls.org, code="KCAP1211E")
+        task = make_task(cls.org, cls.stack["chair"], status="amended")
+        row = make_row(task, cls.stack, lecture_total=0, seminar_total=90)
+        row.official_seminar_hours = 45
+        row.save(update_fields=["official_seminar_hours"])
+        user = get_user_model().objects.create_user
+        cls.first = user("kcap1211e-a", first_name="Birinci", last_name="Müəllim")
+        cls.second = user("kcap1211e-b", first_name="İkinci", last_name="Müəllim")
+        for teacher in (cls.first, cls.second):
+            activate_member(cls.org, teacher, "teacher", permissions=TEACHER_PERMS)
+            TeacherAssignment.objects.create(
+                organization=cls.org, row=row, teacher=teacher, activity="seminar", hours=45
+            )
+        cls.course = CourseOffering.objects.create(
+            organization=cls.org,
+            subject=cls.stack["subject"],
+            group=cls.stack["group"],
+            period=cls.stack["period"],
+            instructor=cls.first,
+            lesson_hours=45,
+        )
+        for teacher, count in ((cls.first, 22), (cls.second, 13)):  # 44 + 26 = 70 saat
+            Lesson.objects.bulk_create(
+                [
+                    Lesson(
+                        organization=cls.org,
+                        offering=cls.course,
+                        kind="seminar",
+                        instructor=teacher,
+                        hours=2,
+                        date=YESTERDAY - datetime.timedelta(days=i),
+                    )
+                    for i in range(count)
+                ]
+            )
+        Lesson.objects.create(
+            organization=cls.org, offering=cls.course, kind="lecture", instructor=cls.second, hours=2, date=YESTERDAY
+        )
+
+    def test_rim_correction_of_second_teachers_lesson_uses_their_share(self):
+        lecture = Lesson.objects.get(offering=self.course, kind="lecture")
+        # RİM düzəlişi (allow_past, aktor yoxdur): İkinci müəllimin payı 26 + 2 = 28 / 45 — keçir.
+        self.assertTrue(gradebook.update_lesson(lesson=lecture, kind="seminar", allow_past=True, allow_locked=True))
+
+    def test_first_teacher_new_lesson_capped_by_own_share(self):
+        with self.assertRaises(LessonRuleError):  # 44 + 2 = 46 / 45
+            gradebook.create_lesson(
+                offering=self.course, date=YESTERDAY, kind="seminar", hours=2, instructor=self.first, allow_past=True
+            )
+        lesson = gradebook.create_lesson(
+            offering=self.course, date=YESTERDAY, kind="seminar", hours=1, instructor=self.first, allow_past=True
+        )
+        self.assertEqual(1, lesson.hours)
+
+
+class ActivationSlotTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        _world(cls, "kcap1211f")
+        _lessons(cls, "seminar", 15)
+
+    def test_slot_error_explains_kind_cap_first(self):
+        slot = mock.Mock(kind="seminar")
+        with (
+            mock.patch("apps.registrar.journal_activation.lesson_hours_for_slot", return_value=2),
+            mock.patch("apps.registrar.journal_activation.slot_kind", return_value="seminar"),
+        ):
+            error = lesson_hours_cap.slot_error(self.course, slot, self.teacher)
+        self.assertIn("30 saat nəzərdə tutulub", error)
