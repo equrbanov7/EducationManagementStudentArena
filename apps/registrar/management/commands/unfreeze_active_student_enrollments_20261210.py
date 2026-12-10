@@ -7,7 +7,7 @@ qaytarmır («qrup reyestrində Bərpa et»), reyestrdə isə qeyd onsuz da «Ox
 
 Sahib: «o 3 tələbəni də yaz, statusu bərpa et», «birləşdir hesabları, nəticə əsas hesaba düşsün».
 
-Qapılar (hamısı): YALNIZ ``--students`` siyahısındakı hesablar; sətir ``suspended``; açılışın dövrü açıqdır və aktivdir;
+Qapılar (hamısı): YALNIZ ``--students`` siyahısındakı hesablar; sətir ``suspended``; açılış aktivdir və dövrü imtahan körpüsünün cari dövrüdür;
 tələbənin aktiv ``enrolled`` akademik qeydi var; həmin fənn + dövr üzrə başqa ``enrolled`` sətri yoxdur. Qaytarılan
 sətir üçün jurnal tarixçəsinə «bərpa» yazılır. DEFOLT DRY-RUN (bir tranzaksiyada qaçıb geri alınır); stdout-a YALNIZ
 saylar (ad / FİN yoxdur). Balı yazmaq ayrıca addımdır — ``audit_exam_results_20261116`` (mövcud xana).
@@ -24,7 +24,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from apps.organizations.models import Organization
-from apps.registrar import journal_removal
+from apps.registrar import exam_journal_link, journal_removal
 from apps.registrar.models import AcademicStatus, Enrollment, StudentAcademicRecord
 from core.rls import bypass_rls
 from core.rls_pooling import rls_worker_atomic
@@ -75,10 +75,13 @@ class Command(BaseCommand):
                 actor = get_user_model().objects.filter(username=options["actor"], is_active=True).first()
                 if actor is None or not actor.is_superuser:
                     raise CommandError("actor_must_be_active_superuser")
+                period = exam_journal_link.current_period(organization)  # imtahan körpüsü ilə EYNİ dövr
+                if period is None:
+                    raise CommandError("current_period_missing")
                 try:
                     with transaction.atomic():
                         for student_id in students:
-                            self._student(organization, student_id, actor)
+                            self._student(organization, period, student_id, actor)
                         if not apply:
                             raise _DryRun
                 except _DryRun:
@@ -93,7 +96,7 @@ class Command(BaseCommand):
             f"{PREFIX} totals " + " ".join(f"{key}={value}" for key, value in sorted(self.counts.items()))
         )
 
-    def _student(self, organization, student_id, actor) -> None:
+    def _student(self, organization, period, student_id, actor) -> None:
         active = StudentAcademicRecord.objects.filter(
             organization=organization, student_id=student_id, is_active=True, status=AcademicStatus.ENROLLED
         ).exists()
@@ -106,8 +109,7 @@ class Command(BaseCommand):
                 student_id=student_id,
                 status=Enrollment.Status.SUSPENDED,
                 offering__is_active=True,
-                offering__period__is_active=True,
-                offering__period__is_current=True,
+                offering__period=period,
             )
             .select_related("offering")
             .select_for_update(of=("self",))
