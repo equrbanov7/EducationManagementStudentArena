@@ -274,6 +274,9 @@
 #   annul_removed_exam_results_20261116 — sahib 2026-11-16: imtahandan UZAQLAŞDIRILMIŞ tələbənin rəsmi nəticəsi
 #       jurnalda 0 olsun (texniki dayandırma yox); canlı körpü ilə eyni yol, bildiriş yoxdur. Defolt dry-run;
 #       loga YALNIZ «annul_removed:» sətirləri (saylar).
+#   unfreeze_active_student_enrollments_20261210 — sahib 2026-12-10: akademik qeydi «Oxuyur» olan tələbənin səhvən
+#       dondurulmuş (suspended) cari dövr jurnal sətri qaytarılır (dublikat birləşməsindən qalan). row_group = hesab
+#       id-ləri (məcburi, ən çox 20). Defolt dry-run; loga YALNIZ «unfreeze:» sətirləri (saylar).
 #   place_midterm_takers_20261116 — sahib 2026-11-16: midterm nəticəsi olan, jurnalı olmayan tələbə jurnala (çıxarılıbsa
 #       «Bərpa et», başqa qrupdursa alt qrup tələbəsi; bir neçə jurnal → eyni oturumda imtahan verənlərin jurnalı) və
 #       balı yazılır; 2 nəticədə yüksəyi. Uzaqlaşdırılanlar toxunulmur. Defolt dry-run; paket `dupsubj-…` —
@@ -739,6 +742,7 @@ on:
           - audit_exam_results_20261116
           - audit_language_business_grading_20261122
           - place_midterm_takers_20261116
+          - unfreeze_active_student_enrollments_20261210
           - annul_removed_exam_results_20261116
           - merge_psychology_duplicates_20261105
           - merge_psychology_duplicates_20261106
@@ -2071,6 +2075,13 @@ jobs:
             annul_removed_exam_results_20261116)
               # Sahib 2026-11-16: uzaqlaşdırılmış tələbənin nəticəsi jurnalda 0 (saylar; apply=true + confirm=APPLY yazır).
               args=(--org "$ORG")
+              ;;
+            unfreeze_active_student_enrollments_20261210)
+              # Sahib 2026-12-10: «Oxuyur» tələbənin səhvən dondurulmuş jurnal sətri. row_group = hesab id-ləri (məcburi).
+              actor="$(superadmin_actor)"; test -n "$actor" || { echo "aktiv superadmin tapılmadı" >&2; exit 1; }
+              echo "::add-mask::$actor"
+              match "${ROW_GROUP:-}" '^[0-9]{1,9}(,[0-9]{1,9}){0,19}$' || { echo "row_group formatı: 9323,9352" >&2; exit 2; }
+              args=(--org "$ORG" --actor "$actor" --students "$ROW_GROUP")
               ;;
             place_midterm_takers_20261116)
               # Sahib 2026-11-16: midterm nəticəsi olan, jurnalı olmayan tələbə → jurnal + bal. Geri: merge_duplicate_subjects_20261111.
@@ -3600,6 +3611,17 @@ jobs:
             # Loga YALNIZ «exam_results:» sətirləri (saylar, imtahan id-si — ad yoxdur) və rədd kodu.
             docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
             grep -E '^exam_results: ([a-z_]+( [a-z0-9_]+=[0-9a-z_]+)*|detail exam=[0-9]+ reason=[a-z_]+ [^[:cntrl:]]{0,360})$' "$RUNNER_TEMP/out.log" | head -n 400 > "$RUNNER_TEMP/summary.log" || true
+            cat "$RUNNER_TEMP/summary.log"
+            if [ "${status:-0}" != 0 ]; then
+              grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
+              rm -f "$RUNNER_TEMP/out.log"
+              exit "$status"
+            fi
+            rm -f "$RUNNER_TEMP/out.log"
+          elif [ "$COMMAND" = "unfreeze_active_student_enrollments_20261210" ]; then
+            # Loga YALNIZ «unfreeze:» sətirləri (saylar — ad / FİN yoxdur) və rədd kodu.
+            docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
+            grep -E '^unfreeze: [a-z_]+( [a-z0-9_]+=[0-9a-z_-]+)*$' "$RUNNER_TEMP/out.log" | head -n 20 > "$RUNNER_TEMP/summary.log" || true
             cat "$RUNNER_TEMP/summary.log"
             if [ "${status:-0}" != 0 ]; then
               grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
