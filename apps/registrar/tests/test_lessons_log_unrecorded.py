@@ -122,6 +122,38 @@ class UnrecordedSlotsTest(TestCase):
         ignored = self._count(self.teacher, supervisor=False, filters={"teacher": str(self.other.pk)})
         self.assertEqual(ignored["count"], 1)
 
+    def test_slot_teacher_owns_a_shared_journal_slot(self):
+        """MR-1397: ortaq jurnalın seminar slotunu başqa müəllim aparır — slot onun siyahısındadır, sahibinin yox."""
+        with bypass_rls():
+            subject = Subject.objects.create(organization=self.org, code="LLU404", name="Ortaq fənn")
+            shared = CourseOffering.objects.create(
+                organization=self.org,
+                subject=subject,
+                period=self.stack["period"],
+                group=self.stack["group"],
+                instructor=self.teacher,
+                lesson_hours=60,
+            )
+            slot = ScheduleSlot.all_objects.create(
+                organization=self.org,
+                offering=shared,
+                weekday=2,
+                start_time=dt.time(15, 15),
+                end_time=dt.time(16, 35),
+                kind=SlotKind.SEMINAR,
+                instructor=self.other,
+            )
+            ScheduleSlot.all_objects.filter(pk=slot.pk).update(created_at=AUGUST)
+        owner = self._count(self.teacher, supervisor=False, filters={"offering": str(shared.pk)})
+        self.assertEqual(owner["count"], 0)
+        seminar_teacher = self._count(self.other, supervisor=False, filters={"offering": str(shared.pk)})
+        self.assertEqual(seminar_teacher["count"], 2)  # 07.10 və 14.10 (B.ç.)
+        self.assertEqual({item["teacher"] for item in seminar_teacher["items"]}, {"llu_other"})
+        by_teacher = self._count(
+            self.chair, supervisor=True, filters={"offering": str(shared.pk), "teacher": str(self.teacher.pk)}
+        )
+        self.assertEqual(by_teacher["count"], 0)
+
     def test_today_and_future_are_not_counted(self):
         # Pəncərə sonu bu gündən sonradırsa belə son gün DÜNƏNDİR; 20.10 (B.e.) hələ açıla bilər.
         wide = {"start": WINDOW["start"], "end": dt.date(2025, 10, 31)}

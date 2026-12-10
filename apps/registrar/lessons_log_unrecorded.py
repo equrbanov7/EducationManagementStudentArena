@@ -48,10 +48,17 @@ ITEM_LIMIT = 30
 CACHE_TTL = 300
 
 
+def _teacher_q(teacher):
+    """Slotu kim aparır: slotun «Dərsi aparan müəllim»i, boşdursa jurnal sahibi (MR-1397, 2026-12-10).
+
+    Ortaq jurnalda (mühazirə A, seminar B) seminar slotuna B yazılıbsa o slot A-nın siyahısına düşməməlidir."""
+    return Q(instructor=teacher) | Q(instructor__isnull=True, offering__instructor=teacher)
+
+
 def _scope_q(user, organization, *, supervisor):
     """Slot sorğusunun əhatə şərti; ``None`` → əhatə yoxdur (boş nəticə)."""
     if not supervisor:
-        return Q(offering__instructor=user)
+        return _teacher_q(user)
     from apps.registrar.lessons_log import supervision_q
 
     # Dərs siyahısı ilə EYNİ əhatə (kafedra kökü → kafedraya aid açılışlar; sahib 2026-10-27).
@@ -78,7 +85,7 @@ def apply_slot_filters(slots, filters, *, supervisor):
     if form and form in {value for value, _label in EducationForm.choices}:
         slots = slots.filter(offering__group__settings__education_form=form)
     if filters.get("teacher") and supervisor:
-        slots = slots.filter(offering__instructor_id=filters["teacher"])
+        slots = slots.filter(_teacher_q(filters["teacher"]))
     from apps.registrar import lessons_log_units
 
     if filters.get("faculty_unit") is not None:
@@ -195,6 +202,7 @@ def unrecorded_slots(
             "offering__subject__chair_unit",
             "offering__group",
             "offering__instructor",
+            "instructor",
         ).order_by("weekday", "start_time")
     )
     if not slots:
@@ -243,7 +251,7 @@ def unrecorded_slots(
                 "kind_label": str(slot.get_kind_display()),
                 "subject": getattr(offering.subject, "name", "") or "",
                 "group": getattr(offering.group, "name", "") or "",
-                "teacher": _teacher_label(offering.instructor),
+                "teacher": _teacher_label(slot.instructor or offering.instructor),
                 "room": slot.room,
                 "journal_url": reverse("registrar:journal_detail", args=[offering.pk]),
             }
