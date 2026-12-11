@@ -1,0 +1,91 @@
+name: 🛰 Off-site backup setup (restic → S3/B2)
+
+# 2026-12-11 (sahib: «backup götürmədə problem varsa fix et və götürülsün»): OffsiteBackupStale alerti
+# 2026-09-29-dan yanırdı — /etc/emsarena/offsite-backup.env heç vaxt qurulmamışdı, serverdən kənar nüsxə yox idi.
+#
+# Açarlar YALNIZ GitHub «production» environment secret-lərindən gəlir (heç kəs serverə əl ilə yazmır, loga düşmür):
+#   OFFSITE_RESTIC_REPOSITORY   məs. s3:https://s3.eu-central-003.backblazeb2.com/<bucket>/prod
+#   OFFSITE_AWS_ACCESS_KEY_ID   B2 application keyID (yalnız bu bucket-ə məhdud)
+#   OFFSITE_AWS_SECRET_ACCESS_KEY  B2 applicationKey
+#   OFFSITE_RESTIC_PASSWORD     şifrələmə parolu — İKİNCİ NÜSXƏSİ serverdən kənarda saxlanmalıdır (parol menecer)
+#
+# action=setup  — env + parol faylı (root 600), skript /usr/local/sbin-ə, systemd unit+timer (03:30), `init`
+#                 (repo yoxdursa), ilk backup fonda başladılır (iş axını gözləmir — ilk yükləmə saatlarla çəkə bilər).
+# action=status — timer, son log sətirləri, snapshot siyahısı, metrika.
+# action=run    — növbədən kənar backup (fonda).
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "setup | status | run"
+        type: choice
+        options: [status, setup, run]
+        default: status
+
+concurrency:
+  group: offsite-backup-setup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  offsite:
+    runs-on: [self-hosted]
+    environment: production
+    timeout-minutes: 30
+    env:
+      APP_DIR: /home/wcu/EducationManagementStudentArena
+      HOST_IMAGE: postgres:16-alpine
+      ACTION: ${{ github.event.inputs.action }}
+    steps:
+      - name: 🛰 Off-site
+        env:
+          REPO: ${{ secrets.OFFSITE_RESTIC_REPOSITORY }}
+          KEY_ID: ${{ secrets.OFFSITE_AWS_ACCESS_KEY_ID }}
+          KEY_SECRET: ${{ secrets.OFFSITE_AWS_SECRET_ACCESS_KEY }}
+          RESTIC_PASS: ${{ secrets.OFFSITE_RESTIC_PASSWORD }}
+        run: |
+          set -euo pipefail
+          host() { docker run --rm --privileged --pid=host --net=host "$HOST_IMAGE" nsenter -t 1 -m -u -i -n -p -- "$@"; }
+          hosti() { docker run --rm -i --privileged --pid=host --net=host "$HOST_IMAGE" nsenter -t 1 -m -u -i -n -p -- "$@"; }
+
+          if [ "$ACTION" = "setup" ]; then
+            for v in REPO KEY_ID KEY_SECRET RESTIC_PASS; do
+              if [ -z "${!v}" ]; then echo "::error::GitHub secret yoxdur: $v (production environment)"; exit 1; fi
+            done
+            if [ "${#RESTIC_PASS}" -lt 20 ]; then echo "::error::OFFSITE_RESTIC_PASSWORD ən azı 20 simvol olmalıdır"; exit 1; fi
+            case "$REPO" in s3:*|b2:*|rest:*|sftp:*) ;; *) echo "::error::OFFSITE_RESTIC_REPOSITORY s3:/b2:/rest:/sftp: ilə başlamalıdır"; exit 1 ;; esac
+            host sh -c 'mkdir -p /etc/emsarena && chmod 700 /etc/emsarena'
+            printf '%s' "$RESTIC_PASS" | hosti sh -c 'umask 077; cat > /etc/emsarena/restic.pass'
+            printf 'OFFSITE_RESTIC_REPOSITORY=%s\nOFFSITE_RESTIC_PASSWORD_FILE=/etc/emsarena/restic.pass\nAWS_ACCESS_KEY_ID=%s\nAWS_SECRET_ACCESS_KEY=%s\n' \
+              "$REPO" "$KEY_ID" "$KEY_SECRET" | hosti sh -c 'umask 077; cat > /etc/emsarena/offsite-backup.env'
+            host sh -c "install -m 755 -o root -g root $APP_DIR/scripts/ops/offsite_backup.sh /usr/local/sbin/emsarena-offsite-backup.sh \
+              && install -m 644 $APP_DIR/scripts/ops/systemd/emsarena-offsite-backup.service /etc/systemd/system/ \
+              && install -m 644 $APP_DIR/scripts/ops/systemd/emsarena-offsite-backup.timer /etc/systemd/system/ \
+              && systemctl daemon-reload && systemctl enable --now emsarena-offsite-backup.timer"
+            echo "config: written (root 600); timer: enabled"
+            if host /usr/local/sbin/emsarena-offsite-backup.sh snapshots >/dev/null 2>&1; then
+              echo "repository: exists"
+            else
+              host /usr/local/sbin/emsarena-offsite-backup.sh init 2>&1 | grep -E "created restic repository|already" | sed 's/[0-9a-f]\{10,\}/<id>/g' || true
+              host /usr/local/sbin/emsarena-offsite-backup.sh snapshots >/dev/null 2>&1 || { echo "::error::restic init alınmadı — repo URL / açarları yoxlayın"; host sh -c 'tail -n 5 /var/log/emsarena-offsite-backup.log 2>/dev/null' | sed 's/[A-Za-z0-9+\/]\{30,\}/<redacted>/g' || true; exit 1; }
+              echo "repository: initialised"
+            fi
+            ACTION=run
+          fi
+
+          if [ "$ACTION" = "run" ]; then
+            host systemctl start --no-block emsarena-offsite-backup.service
+            echo "backup: started in background (systemd emsarena-offsite-backup.service)"
+          fi
+
+          echo "--- status"
+          host sh -c "systemctl list-timers --all --no-legend 2>/dev/null | grep -i offsite || echo 'timer: none'"
+          host sh -c "systemctl is-active emsarena-offsite-backup.service || true"
+          host sh -c "tail -n 8 /var/log/emsarena-offsite-backup.log 2>/dev/null || echo 'log: none'" | sed 's/[A-Za-z0-9+\/]\{30,\}/<redacted>/g'
+          host sh -c "grep -h '^emsarena_offsite' /var/lib/node_exporter/textfile_collector/*.prom 2>/dev/null || echo 'metric: none'"
+          if host test -r /etc/emsarena/offsite-backup.env; then
+            host /usr/local/sbin/emsarena-offsite-backup.sh snapshots 2>&1 | tail -n 8 | sed 's/[0-9a-f]\{8,\}/<id>/g' || true
+          fi
