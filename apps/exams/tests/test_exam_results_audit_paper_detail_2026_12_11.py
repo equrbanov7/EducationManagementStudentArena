@@ -28,6 +28,27 @@ class PaperOnDroppedDetailTests(_AuditSetup):
         self.assertIn("reason=paper_midterm_on_dropped", out)
         self.assertIn(f"subject={self.subject.code}", out)
         self.assertIn("removal=-:-", out)
+        self.assertIn("by=- at=-", out)
+        for name in (self.student.first_name, self.student.last_name, self.student.username):
+            if name:
+                self.assertNotIn(name, out)
+
+    def test_detail_shows_who_removed_and_when_by_id_only(self):
+        from apps.registrar.models import JournalRemoval
+
+        with bypass_rls():
+            JournalRemoval.objects.create(
+                organization=self.org,
+                enrollment=self.enrollment,
+                action="subject_exempt",
+                reason="added_by_mistake",
+                actor=self.student,
+                actor_name=self.student.get_full_name() or self.student.username,
+            )
+        out = self._run("--detail")
+        self.assertIn("removal=subject_exempt:added_by_mistake removed_after_score", out)
+        self.assertIn(f"by=uid:{self.student.pk} ", out)
+        self.assertRegex(out, r"at=\d{4}-\d{2}-\d{2} score_at=\d{4}-\d{2}-\d{2}")
         for name in (self.student.first_name, self.student.last_name, self.student.username):
             if name:
                 self.assertNotIn(name, out)
