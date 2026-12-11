@@ -342,7 +342,7 @@ class Command(BaseCommand):
         removal = (
             Removal.objects.filter(enrollment_id=enrollment_id)
             .order_by("-created_at")
-            .values("action", "reason", "created_at")
+            .values("action", "reason", "created_at", "actor_id")
             .first()
         )
         entered = (
@@ -363,6 +363,7 @@ class Command(BaseCommand):
             f"removal={(removal or {}).get('action') or '-'}:{(removal or {}).get('reason') or '-'} {order}"
         )
         hint = f"«{(row['offering__subject__name'] or '')[:70]}» {hint}"
+        hint = f"{hint} {self._removal_who(organization, removal, entered)}"
         key = (
             0,
             f"paper_{assessment}_on_dropped",
@@ -371,6 +372,26 @@ class Command(BaseCommand):
             hint,
         )
         self.details[key] += 1
+
+    def _removal_who(self, organization, removal, entered) -> str:
+        """Sahib 2026-12-11: «kim etdiyini görə bilək» — çıxaranın id-si, rolu/bölməsi, tarixlər (AD YOX)."""
+        if not removal:
+            return "by=- at=-"
+        actor_id = removal.get("actor_id")
+        where = "-"
+        if actor_id:
+            membership = (
+                django_apps.get_model("organizations", "Membership")
+                .objects.filter(organization=organization, user_id=actor_id, is_active=True)
+                .order_by("-is_primary", "-created_at")
+                .values("role__name", "scope_unit__name")
+                .first()
+            )
+            if membership:
+                where = f"{membership['role__name'] or '-'}@{(membership['scope_unit__name'] or '-')[:50]}"
+        at = removal["created_at"].date().isoformat()
+        score_at = entered.date().isoformat() if entered else "-"
+        return f"by=uid:{actor_id or '-'} role=«{where}» at={at} score_at={score_at}"
 
     def _report(self, apply) -> None:
         self.stdout.write(f"{PREFIX} mode {'apply' if apply else 'dry_run'}=1")

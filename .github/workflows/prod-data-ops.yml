@@ -3666,7 +3666,7 @@ jobs:
           elif [ "$COMMAND" = "audit_exam_results_20261116" ]; then
             # Loga YALNIZ «exam_results:» sətirləri (saylar, imtahan id-si — ad yoxdur) və rədd kodu.
             docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
-            grep -E '^exam_results: ([a-z_]+( [a-z0-9_]+=[0-9a-z_]+)*|detail exam=[0-9]+ reason=[a-z_]+ [^[:cntrl:]]{0,360})$' "$RUNNER_TEMP/out.log" | head -n 400 > "$RUNNER_TEMP/summary.log" || true
+            grep -E '^exam_results: ([a-z_]+( [a-z0-9_]+=[0-9a-z_]+)*|detail exam=[0-9]+ reason=[a-z_]+ [^[:cntrl:]]{0,560})$' "$RUNNER_TEMP/out.log" | head -n 400 > "$RUNNER_TEMP/summary.log" || true
             cat "$RUNNER_TEMP/summary.log"
             if [ "${status:-0}" != 0 ]; then
               grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
