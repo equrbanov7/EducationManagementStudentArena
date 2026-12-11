@@ -27,6 +27,7 @@ qeydiyyat yaradılmır / silinmir; idempotent; bildiriş GETMİR; stdout-a YALNI
 from __future__ import annotations
 
 from collections import Counter
+from datetime import timedelta
 
 from django.apps import apps as django_apps
 from django.contrib.auth import get_user_model
@@ -48,6 +49,8 @@ from core.rls_pooling import rls_worker_atomic
 PREFIX = "exam_results:"
 NO_ENROLLMENT = "no_enrollment"
 _REWRITE = frozenset({"written", "unchanged"})
+# RİM-in təkrar jurnal paketləri (``registrar.dup_journal_midterms_2026…``) — çıxarılmanı paketə bağlamaq üçün.
+_BATCH_RESOURCE_PREFIX = "registrar.dup_journal_midterms_"
 
 
 class _DryRun(Exception):
@@ -373,10 +376,40 @@ class Command(BaseCommand):
         )
         self.details[key] += 1
 
+    def _removal_batch(self, organization, removal) -> str:
+        """Çıxarılma RİM paketi ilə (``dupmid-…``) edilibsə — paketin id-si, yoxsa boş sətir.
+
+        Sahib 2026-12-11: «rektor çıxarıbsa bunu çıxart, öz əməlində qalsın» — paket işini şəxsə/rola
+        yox, əməliyyatın özünə bağla. Paket eyni tranzaksiyada ``batch``-lı audit sətri yazır.
+        """
+        window = timedelta(minutes=10)
+        created = removal["created_at"]
+        row = (
+            django_apps.get_model("audit", "AuditLog")
+            .objects.filter(
+                organization=organization,
+                resource_type__startswith=_BATCH_RESOURCE_PREFIX,
+                new_values__has_key="batch",
+                created_at__gte=created - window,
+                created_at__lte=created + window,
+            )
+            .filter(**({"user_id": removal["actor_id"]} if removal.get("actor_id") else {"user__isnull": True}))
+            .exclude(resource_type__endswith=".undo")
+            .order_by("created_at")
+            .values_list("new_values", flat=True)
+            .first()
+        )
+        return str((row or {}).get("batch") or "")[:40]
+
     def _removal_who(self, organization, removal, entered) -> str:
         """Sahib 2026-12-11: «kim etdiyini görə bilək» — çıxaranın id-si, rolu/bölməsi, tarixlər (AD YOX)."""
         if not removal:
             return "by=- at=-"
+        at = removal["created_at"].date().isoformat()
+        score_at = entered.date().isoformat() if entered else "-"
+        batch = self._removal_batch(organization, removal)
+        if batch:
+            return f"by=batch:{batch} at={at} score_at={score_at}"
         actor_id = removal.get("actor_id")
         where = "-"
         if actor_id:
@@ -389,8 +422,6 @@ class Command(BaseCommand):
             )
             if membership:
                 where = f"{membership['role__name'] or '-'}@{(membership['scope_unit__name'] or '-')[:50]}"
-        at = removal["created_at"].date().isoformat()
-        score_at = entered.date().isoformat() if entered else "-"
         return f"by=uid:{actor_id or '-'} role=«{where}» at={at} score_at={score_at}"
 
     def _report(self, apply) -> None:
