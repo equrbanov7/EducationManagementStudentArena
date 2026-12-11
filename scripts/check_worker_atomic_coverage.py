@@ -172,6 +172,8 @@ INTENTIONAL_EXEMPTIONS = {
     "apps/registrar/management/commands/split_shared_lessons_20261126.py",
     "apps/registrar/management/commands/merge_334f_journals_20261126.py",
     "apps/registrar/management/commands/unlink_qiyabi_carry_20261123.py",
+    # 2026-12-11 RİM MR-001471 (tələbə öz jurnalına qaytarılır): eyni `relocate_twin_enrollment.run_plan` gövdəsi.
+    "apps/registrar/management/commands/return_own_journal_mr1471_20261211.py",
     "apps/registrar/management/commands/convert_intensive_to_group_20261123.py",
     "apps/registrar/management/commands/copy_moved_student_marks_20261123.py",
     # 2026-12-02 köhnə vərəqlə silinmiş balların bərpası: eyni `relocate_twin_enrollment.run_plan` gövdəsi.
