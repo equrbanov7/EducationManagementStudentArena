@@ -53,6 +53,33 @@ class PaperOnDroppedDetailTests(_AuditSetup):
             if name:
                 self.assertNotIn(name, out)
 
+    def test_batch_removal_shows_batch_not_person_or_role(self):
+        """Sahib 2026-12-11: «rektor çıxarıbsa bunu çıxart, öz əməlində qalsın» — paket işi paketə bağlanır."""
+        from apps.audit.models import AuditLog
+        from apps.registrar.models import JournalRemoval
+
+        with bypass_rls():
+            JournalRemoval.objects.create(
+                organization=self.org,
+                enrollment=self.enrollment,
+                action="subject_exempt",
+                reason="added_by_mistake",
+                actor=self.student,
+                actor_name="x",
+            )
+            AuditLog.objects.create(
+                organization=self.org,
+                user=self.student,
+                action="update",
+                resource_type="registrar.dup_journal_midterms_20261202",
+                resource_id="dupmid-20261202-120000-abcd:1",
+                new_values={"batch": "dupmid-20261202-120000-abcd"},
+            )
+        out = self._run("--detail")
+        self.assertIn("by=batch:dupmid-20261202-120000-abcd at=", out)
+        self.assertNotIn("by=uid:", out)
+        self.assertNotIn("role=", out)
+
     def test_without_detail_flag_only_counts(self):
         out = self._run()
         self.assertIn("midterm_on_dropped=1", out)
