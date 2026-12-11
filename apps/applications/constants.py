@@ -43,6 +43,9 @@ RESPONDER_UNIT_CODE = "rim"
 #: proyektor, Wi-Fi/internet, printer, turniket/kart oxuyucu, lift, işıq) «İnformasiya Texnologiyaları
 #: mərkəzi»nə yönləndirilir. RİM (``rim``) proqram/sistem tərəfidir, avadanlığa baxmır.
 IT_CENTER_UNIT_CODE = "it_merkezi"
+#: 2026-12-12 (sahib): «Tədris və imtahan prosesinin monitorinqi sektoru» — müraciət ünvanı.
+MONITORING_UNIT_CODE = "monitorinq"
+MONITORING_KIND_CODE = "monitorinq"
 
 #: Şöbə kodu → struktur vahidinin SABİT açarı (``OrgUnit.settings["structure_key"]``-in son hissəsi —
 #: ``apply_org_structure`` planı onu ``"<mənbə>:<açar>"`` kimi yazır, bax ``organizations.structure_plan``).
@@ -331,6 +334,17 @@ DEFAULT_UNIT_SEED = (
         "resolve_by": ResolveBy.ORGANIZATION.value,
         "default_sla_days": 2,
     },
+    {
+        # 2026-12-12 (sahib): monitorinq sektoruna rəsmi müraciət (dərsin keçirilməsi, davamiyyət, jurnal
+        # yoxlaması). Emalçı — sektorun öz rolları (mövcud: applications 0021).
+        "code": MONITORING_UNIT_CODE,
+        "name": "Tədris və imtahan prosesinin monitorinqi sektoru",
+        "note": "dərsin keçirilməsi, davamiyyət və jurnalın aparılmasının yoxlanması",
+        "handler_role_names": ["monitoring_head", "monitoring_staff"],
+        "resolve_by": ResolveBy.ORGANIZATION.value,
+        "default_sla_days": 3,
+        "accepts_students": False,
+    },
 )
 
 #: Rəsmi apellyasiya AYRI moduldadır (``apps.appeals``) — «Qiymətə etiraz»
@@ -511,6 +525,16 @@ DEFAULT_KIND_SEED = (
         "badge_palette": "warning",
     },
     {
+        # 2026-12-12 (sahib): müəllim/əməkdaş monitorinq sektoruna sənədli müraciət (mövcud: applications 0021).
+        "code": MONITORING_KIND_CODE,
+        "label": "Monitorinq sektoruna müraciət",
+        "note": "Dərsin keçirilməsi, davamiyyət və jurnal qeydləri ilə bağlı yoxlama, siyahı və ya arayış sorğusu",
+        "allowed_sender_families": ["teacher", "staff"],
+        "unit_code": MONITORING_UNIT_CODE,
+        "sla_days": 3,
+        "badge_palette": "primary",
+    },
+    {
         # «Digər» hər ailə üçün AYRI ünvana gedir — ona görə route_overrides.
         "code": "diger",
         "label": "Digər",
@@ -540,6 +564,8 @@ __all__ = [
     "GRADE_APPEAL_KIND_CODE",
     "HANDLER_ACTION_SOURCES",
     "IT_CENTER_UNIT_CODE",
+    "MONITORING_KIND_CODE",
+    "MONITORING_UNIT_CODE",
     "MEMBER_HANDLED_UNITS",
     "MAX_ATTACHMENTS_PER_ACTION",
     "MAX_ATTACHMENT_MB",
