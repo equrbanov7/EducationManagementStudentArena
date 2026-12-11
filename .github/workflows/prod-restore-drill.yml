@@ -48,7 +48,10 @@ jobs:
           from apps.exams.models import ExamAttempt
           from apps.live_exam.models import LiveSession
           with bypass_rls():
-              a = ExamAttempt.objects.filter(status__in=['in_progress', 'draft']).count()
+              # 2026-12-11: köhnə, heç vaxt bağlanmamış cəhdlər (7 ədəd, aylarla) drill-i hər ay bloklayırdı
+              # (sonuncu uğurlu drill 2026-10-02). Yalnız son 6 saatda başlanan açıq cəhd «aktiv imtahan» sayılır.
+              a = ExamAttempt.objects.filter(
+                  status__in=['in_progress', 'draft'], started_at__gte=timezone.now() - timedelta(hours=6)).count()
               s = LiveSession.objects.exclude(state=LiveSession.STATE_FINISHED).filter(
                   created_at__gte=timezone.now() - timedelta(hours=6)).count()
           print(a, s)
