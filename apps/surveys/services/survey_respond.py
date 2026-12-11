@@ -8,6 +8,7 @@ Hər iki yolda cavab struktur snapshot-u (növ, ixtisas, kurs, fakültə — ``s
 
 Test hesabı (sahib 2026-12-10, ``audience_scope.is_test_account``): qəbz yazılır (sorğu «dolduruldu» görünür,
 qapı bir daha bağlamır), cavabın MƏZMUNU isə heç yerə yazılmır — real tələbə nəticəsi / hesabatı dəyişmir.
+2026-12-11: «Sorğular» → «Test hesablarının cavabları hesabata düşsün» yanılı olanda test cavabı adi cavab kimi yazılır.
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ from ..models import (
     SurveySubmission,
     SurveySubmissionAnswer,
 )
+from .anonymity import test_answers_counted
 from .answers import draft_values
 from .audience import user_in_audience
 from .audience_scope import is_test_account
@@ -81,8 +83,8 @@ def submit(survey, user, cleaned) -> None:
                 )
         except IntegrityError as exc:
             raise AlreadyAnswered(pgettext(_CTX, "Bu sorğunu artıq doldurmusunuz.")) from exc
-        if is_test_account(user):
-            # Test hesabı (sahib 2026-12-10): yalnız qəbz — cavab statistikaya düşmür.
+        if is_test_account(user) and not test_answers_counted():
+            # Test hesabı (sahib 2026-12-10): yalnız qəbz — cavab statistikaya düşmür (tənzimləmə sönülü olanda).
             SurveyDraft.objects.filter(survey=survey, user=user).delete()
             return
         if survey.anonymous:

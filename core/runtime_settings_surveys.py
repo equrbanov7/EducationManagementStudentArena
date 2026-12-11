@@ -21,10 +21,16 @@ _CTX = "core.runtime_settings"
 GROUP = ("surveys", pgettext_lazy(_CTX, "Sorğular"))
 
 KEY_HIDE_GROUPS = "surveys.hide_groups"
+#: Sahib 2026-12-11: «testuserlər … onların nəticəsi hesabata düşməlidir … sistemi check etmək üçün lazımdı».
+KEY_COUNT_TEST_ACCOUNTS = "surveys.count_test_accounts"
 
 
 def default_hide_groups() -> bool:
     return bool(getattr(settings, "SURVEY_RESULTS_HIDE_GROUPS", False))
+
+
+def default_count_test_accounts() -> bool:
+    return bool(getattr(settings, "SURVEY_COUNT_TEST_ACCOUNTS", False))
 
 
 def build_specs(spec_cls) -> tuple:
@@ -39,6 +45,16 @@ def build_specs(spec_cls) -> tuple:
                 "və dil bölgüləri qalır. Söndürüləndə qrup bölgüsü yenidən görünür.",
             ),
         ),
+        spec_cls(
+            KEY_COUNT_TEST_ACCOUNTS, GROUP[0], "bool", default_count_test_accounts,
+            pgettext_lazy(_CTX, "Test hesablarının cavabları hesabata düşsün"),
+            pgettext_lazy(
+                _CTX,
+                "Yandırılanda test hesablarının sorğu cavabları nəticələrə, hesabatlara və iştirak saylarına "
+                "düşür — sistemi yoxlamaq üçün. Söndürüləndə test hesabı sorğunu yenə doldurur, amma cavabı "
+                "yazılmır və heç bir saya düşmür.",
+            ),
+        ),
     )  # fmt: skip
 
 
@@ -50,4 +66,12 @@ def register(groups: tuple, specs: dict, spec_cls) -> tuple:
     return groups + (GROUP,)
 
 
-__all__ = ["GROUP", "KEY_HIDE_GROUPS", "build_specs", "default_hide_groups", "register"]
+__all__ = [
+    "GROUP",
+    "KEY_COUNT_TEST_ACCOUNTS",
+    "KEY_HIDE_GROUPS",
+    "build_specs",
+    "default_count_test_accounts",
+    "default_hide_groups",
+    "register",
+]

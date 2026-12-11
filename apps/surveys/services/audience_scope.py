@@ -33,6 +33,8 @@ from core.constants import OrgUnitType
 from core.group_language_identity import evidence
 from core.quiz_account_domains import QUIZ_TEST_EMAIL_DOMAINS
 
+from .anonymity import test_answers_counted
+
 CTX = "surveys.breakdown"
 _COLLEGE_RE = r"(kollec|kolec|college)"
 LANGUAGES = ("az", "en", "ru")
@@ -113,7 +115,7 @@ def eligible_student_rows(organization, student_ids=None, *, include_test=False)
     if not rows:
         return []
     college = college_group_ids(organization, {row["group_id"] for row in rows} if student_ids is not None else None)
-    if include_test:
+    if include_test or test_answers_counted():
         tests = set()
     else:
         tests = test_account_ids({row["student_id"] for row in rows} if student_ids is not None else None)

@@ -15,6 +15,7 @@ import datetime
 from collections import Counter
 
 from django.contrib.auth import get_user_model
+from django.db.models import Q
 from django.utils import timezone
 
 from core.person_names import person_label_from_parts
@@ -22,6 +23,7 @@ from core.person_names import person_label_from_parts
 from .. import registrar_bridge as bridge
 from ..models import SurveyParticipation, SurveyPendingSubmission, SurveySubmission, SurveySubmissionAnswer
 from .analytics_guard import count_bucket, round5
+from .anonymity import test_answers_counted
 from .audience import audience_user_ids, unit_labels
 from .audience_scope import test_account_q
 from .survey_breakdown import program_labels, year_label
@@ -32,12 +34,17 @@ MAX_DAYS = 180
 MAX_PEOPLE = 5000
 
 
+def _test_filter():
+    """Test hesablarını çıxaran şərt; «test cavabları hesabata düşsün» yanılıdırsa heç kəsi çıxarmır."""
+    return Q(pk__in=[]) if test_answers_counted() else test_account_q("user__")
+
+
 def daily_participation(survey, *, exact=False, expected=None, today=None) -> dict:
     """``{"rows": [{"day", "count", "total", "rate", "pct_of_max"}], "peak", "expected", "days"}``."""
     today = today or timezone.localdate()
     counts = Counter(
         SurveyParticipation.objects.filter(survey=survey)
-        .exclude(test_account_q("user__"))
+        .exclude(_test_filter())
         .values_list("completed_on", flat=True)
         .iterator()
     )
@@ -119,7 +126,7 @@ def participants(survey) -> list:
     """Sorğunu dolduranlar (ad, istifadəçi adı, fakültə / ixtisas / kurs / qrup, tarix) — ən yeni yuxarıda."""
     rows = list(
         SurveyParticipation.objects.filter(survey=survey)
-        .exclude(test_account_q("user__"))
+        .exclude(_test_filter())
         .order_by("-completed_on", "user_id")
         .values_list("user_id", "completed_on")[:MAX_PEOPLE]
     )
