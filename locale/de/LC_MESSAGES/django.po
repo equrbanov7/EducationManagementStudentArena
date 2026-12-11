@@ -133344,3 +133344,11 @@ msgstr "Gruppen in Umfrageergebnissen ausblenden"
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda sorğu nəticələrində və yüklənən hesabatlarda qrup üzrə bölgü, «Qrup» filtri və qrup adları görünmür — kiçik qrupda cavab verənin kim olduğu bilinməsin. Fakültə, ixtisas, kurs və dil bölgüləri qalır. Söndürüləndə qrup bölgüsü yenidən görünür."
 msgstr "Wenn aktiv, zeigen Umfrageergebnisse und heruntergeladene Berichte keine Aufschlüsselung nach Gruppen, keinen «Gruppe»-Filter und keine Gruppennamen, damit Befragte in kleinen Gruppen nicht erkennbar sind. Aufschlüsselungen nach Fakultät, Studiengang, Studienjahr und Sprache bleiben. Wenn inaktiv, wird die Gruppenaufschlüsselung wieder angezeigt."
+
+msgctxt "core.runtime_settings"
+msgid "Test hesablarının cavabları hesabata düşsün"
+msgstr "Antworten von Testkonten in Berichten zählen"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda test hesablarının sorğu cavabları nəticələrə, hesabatlara və iştirak saylarına düşür — sistemi yoxlamaq üçün. Söndürüləndə test hesabı sorğunu yenə doldurur, amma cavabı yazılmır və heç bir saya düşmür."
+msgstr "Wenn aktiviert, fließen die Umfrageantworten von Testkonten in Ergebnisse, Berichte und Teilnahmezahlen ein – zur Systemprüfung. Wenn deaktiviert, kann ein Testkonto die Umfrage weiterhin ausfüllen, seine Antwort wird aber nicht gespeichert und nicht gezählt."

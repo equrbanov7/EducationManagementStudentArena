@@ -131863,3 +131863,11 @@ msgstr "Скрывать группы в результатах опросов"
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda sorğu nəticələrində və yüklənən hesabatlarda qrup üzrə bölgü, «Qrup» filtri və qrup adları görünmür — kiçik qrupda cavab verənin kim olduğu bilinməsin. Fakültə, ixtisas, kurs və dil bölgüləri qalır. Söndürüləndə qrup bölgüsü yenidən görünür."
 msgstr "Если включено, в результатах опросов и выгружаемых отчётах нет разбивки по группам, фильтра «Группа» и названий групп — чтобы в маленькой группе нельзя было узнать респондента. Разбивки по факультету, специальности, курсу и языку остаются. Если выключено, разбивка по группам снова видна."
+
+msgctxt "core.runtime_settings"
+msgid "Test hesablarının cavabları hesabata düşsün"
+msgstr "Учитывать ответы тестовых аккаунтов в отчётах"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda test hesablarının sorğu cavabları nəticələrə, hesabatlara və iştirak saylarına düşür — sistemi yoxlamaq üçün. Söndürüləndə test hesabı sorğunu yenə doldurur, amma cavabı yazılmır və heç bir saya düşmür."
+msgstr "Если включено, ответы тестовых аккаунтов попадают в результаты, отчёты и счётчики участия — для проверки системы. Если выключено, тестовый аккаунт может заполнить опрос, но его ответ не сохраняется и не учитывается."

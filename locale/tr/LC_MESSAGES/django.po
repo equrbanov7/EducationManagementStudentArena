@@ -130755,3 +130755,11 @@ msgstr "Anket sonuçlarında grupları gizle"
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda sorğu nəticələrində və yüklənən hesabatlarda qrup üzrə bölgü, «Qrup» filtri və qrup adları görünmür — kiçik qrupda cavab verənin kim olduğu bilinməsin. Fakültə, ixtisas, kurs və dil bölgüləri qalır. Söndürüləndə qrup bölgüsü yenidən görünür."
 msgstr "Açıkken anket sonuçlarında ve indirilen raporlarda grup kırılımı, «Grup» filtresi ve grup adları görünmez — küçük grupta yanıt verenin kim olduğu anlaşılmasın. Fakülte, bölüm, sınıf ve dil kırılımları kalır. Kapalıyken grup kırılımı yeniden görünür."
+
+msgctxt "core.runtime_settings"
+msgid "Test hesablarının cavabları hesabata düşsün"
+msgstr "Test hesaplarının yanıtları raporlara dahil edilsin"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda test hesablarının sorğu cavabları nəticələrə, hesabatlara və iştirak saylarına düşür — sistemi yoxlamaq üçün. Söndürüləndə test hesabı sorğunu yenə doldurur, amma cavabı yazılmır və heç bir saya düşmür."
+msgstr "Açıkken test hesaplarının anket yanıtları sonuçlara, raporlara ve katılım sayılarına dahil edilir — sistemi kontrol etmek için. Kapalıyken test hesabı anketi yine doldurabilir, ancak yanıtı kaydedilmez ve sayılmaz."

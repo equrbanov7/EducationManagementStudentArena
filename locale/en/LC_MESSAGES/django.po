@@ -131661,3 +131661,11 @@ msgstr "Hide groups in survey results"
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda sorğu nəticələrində və yüklənən hesabatlarda qrup üzrə bölgü, «Qrup» filtri və qrup adları görünmür — kiçik qrupda cavab verənin kim olduğu bilinməsin. Fakültə, ixtisas, kurs və dil bölgüləri qalır. Söndürüləndə qrup bölgüsü yenidən görünür."
 msgstr "When on, survey results and downloaded reports show no breakdown by group, no «Group» filter and no group names, so respondents in small groups cannot be identified. Faculty, specialty, year and language breakdowns remain. When off, the group breakdown is shown again."
+
+msgctxt "core.runtime_settings"
+msgid "Test hesablarının cavabları hesabata düşsün"
+msgstr "Count test accounts' answers in reports"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda test hesablarının sorğu cavabları nəticələrə, hesabatlara və iştirak saylarına düşür — sistemi yoxlamaq üçün. Söndürüləndə test hesabı sorğunu yenə doldurur, amma cavabı yazılmır və heç bir saya düşmür."
+msgstr "When on, test accounts' survey answers go into results, reports and participation counts — for checking the system. When off, a test account can still fill in the survey, but its answer is not stored and is not counted."
