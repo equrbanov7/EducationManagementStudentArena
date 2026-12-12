@@ -93,6 +93,8 @@ MIDDLEWARE = [
     "apps.accounts.middleware.SuspendedOrganizationMiddleware",
     # Şəbəkə zonası (publik domen): jurnal + inzibati hesablar yalnız daxili şəbəkədən.
     "apps.accounts.network_zone.NetworkZoneMiddleware",
+    # 2026-12-12 (PLAT-05): kənardan girən ``*`` rollu hesab e-poçt kodunu təsdiqləyənə qədər «Giriş təsdiqi».
+    "apps.accounts.middleware_privileged_otp.PrivilegedOTPGateMiddleware",
     # First-login lock: provisioned users must set their own password + verify
     # email before using the system. Runs last (after auth/org/suspend checks) so
     # request.user and tenant context are resolved and a suspended org still logs

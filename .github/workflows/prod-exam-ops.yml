@@ -190,7 +190,11 @@ jobs:
           fi
 
           cd "$APP_DIR"
-          docker compose -f docker-compose.prod.yml exec -T \
+          # 2026-12-12: fasiləsiz deploy (#710) replikaları yeni nömrələrlə qaldırır — «app #1» qalmaya bilər.
+          # İşləyən istənilən app replikası götürülür.
+          APP_CID="$(docker compose -f docker-compose.prod.yml ps -q --status running app | head -n1)"
+          test -n "$APP_CID" || { echo "İşləyən app konteyneri tapılmadı." >&2; exit 1; }
+          docker exec -i \
             -e PROBE_ORG="$ORG" \
             -e PROBE_STUDENTS="$STUDENTS" \
             -e PROBE_GROUPS="$GROUPS_INPUT" \
@@ -211,4 +215,4 @@ jobs:
             -e HALLS_ROOMS="$HALL_ROOMS" \
             -e HALLS_APPLY="$APPLY_FLAG" \
             -e HALLS_UNMARK="$HALL_UNMARK" \
-            --index 1 app python manage.py shell < "$payload"
+            "$APP_CID" python manage.py shell < "$payload"

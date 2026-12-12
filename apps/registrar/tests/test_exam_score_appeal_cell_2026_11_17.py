@@ -65,13 +65,15 @@ class ExamAppealCellTest(MidtermPeriodFixture, TestCase):
     def _exam(self, score, enrollment=None):
         return {"enrollment_id": str((enrollment or self.enrollments[0]).pk), "question_scores": [score]}
 
-    def _appeal(self, score, enrollment=None):
+    def _appeal(self, score, enrollment=None, *, note="Apellyasiya ərizəsi №1"):
+        # 2026-12-12 (EXAMSCORE-02): apellyasiya balında yazılı səbəb məcburidir.
         return {
             "enrollment_id": str((enrollment or self.enrollments[0]).pk),
             "score": score,
             "question_scores": None,
             "kind": ExamScoreEntryKind.APPEAL,
             "appeal_cell": True,
+            "note": note,
         }
 
     def _final_score(self, enrollment=None):
@@ -214,6 +216,19 @@ class ExamAppealCellTest(MidtermPeriodFixture, TestCase):
             self.assertEqual(self._final_score(), Decimal("38"))
             self.assertTrue(ExamScoreEntry.objects.filter(kind=ExamScoreEntryKind.APPEAL).exists())
 
+    def test_appeal_cell_without_reason_is_refused(self):
+        """Təhlükəsizlik auditi 2026-12-12 (EXAMSCORE-02, sahib təsdiqi): sənəd istəyə bağlıdır, səbəb yox."""
+        with bypass_rls():
+            self._save(self.center, [self._exam("30")])
+            result = self._save(self.staff, [self._appeal("48", note="  ")])
+            self.assertEqual(result["written"], 0, result)
+            self.assertIn("səbəbi yazın", result["errors"][0][1])
+            self.assertEqual(self._final_score(), Decimal("30"))
+            self.assertFalse(ExamScoreEntry.objects.filter(kind=ExamScoreEntryKind.APPEAL).exists())
+            entry = self._save(self.staff, [self._appeal("38")])
+            self.assertEqual(entry["written"], 1, entry)
+            self.assertEqual(ExamScoreEntry.objects.get(kind=ExamScoreEntryKind.APPEAL).note, "Apellyasiya ərizəsi №1")
+
     @mock.patch("apps.registrar.exam_score_assessment.appeal_document_required", new=lambda: True)
     def test_appeal_cell_on_student_without_exam_score(self):
         """Sahib 2026-11-18: imtahan balı yazılmamış tələbəyə də apellyasiya balı yazılır (sənəd yenə məcburi)."""
@@ -314,7 +329,7 @@ class ExamAppealCellTest(MidtermPeriodFixture, TestCase):
         self.assertEqual(client.post(reverse("accounts:exam_score_entry"), base).status_code, 302)
         response = client.post(
             reverse("accounts:exam_score_entry"),
-            {**base, f"appeal__{enrollment.pk}": "41", "justification_evidence": _pdf()},
+            {**base, f"appeal__{enrollment.pk}": "41", "justification_evidence": _pdf(), "note": "Ərizə №7"},
         )
         self.assertEqual(response.status_code, 302)
         with bypass_rls():

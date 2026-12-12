@@ -53,6 +53,7 @@ def change_rows(organization, start, end, *, limit, default_pass) -> tuple[list[
             "subject": f"{offering.subject.code} — {offering.subject.name}",
             "offering_id": offering.pk,
             "has_evidence": bool(entry.evidence),
+            "note": (entry.note or "")[:300],
         }
         if len(changes) < limit:
             changes.append(row)

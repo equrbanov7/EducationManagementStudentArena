@@ -30,6 +30,7 @@ from .views import science_room_saves as science_room_views
 from .views import session_ping as session_ping_views
 from .views import subgroup_students as subgroup_students_views
 from .views import subgroup_students_export as subgroup_students_export_views
+from .views.auth import privileged_otp as privileged_otp_views
 from .views.profile import statistics_export_metrics as statistics_export_metrics_views
 from .views.profile.faq import login_help
 from .views.profile.faq_editor import edit_guide, editor, upload_guide
@@ -60,6 +61,8 @@ urlpatterns = [
     path("faq/section/<slug:section>/", section_help, name="faq_section_help"),
     path("faq/media/<slug:key>/<str:extension>/", faq_media, name="faq_media"),
     path("set-password/", views.set_initial_password_view, name="set_initial_password"),
+    # 2026-12-12 (PLAT-05): kənardan girən ``*`` rollu hesab — e-poçt kodu ilə «Giriş təsdiqi».
+    path("giris-tesdiqi/", privileged_otp_views.privileged_otp_view, name="privileged_otp"),
     # 2026-10-17: girişdən sonra boş FİN / telefon / e-poçtun məcburi tamamlanması (apps/accounts/profile_completion.py).
     path("complete-profile/", views.complete_profile_view, name="complete_profile"),
     # Login: generic /login/ artıq PORTAL SEÇİMİ (tələbə vs müəllim/əməkdaş);

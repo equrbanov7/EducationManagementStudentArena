@@ -132065,3 +132065,147 @@ msgstr "Контроль изменений"
 msgctxt "registrar.journal_full_edit"
 msgid "Bu dərsdə artıq dəyişdirilə bilməyən q/b, i/e və ya bal var — dərsi silmək, tarixini, növünü və ya saatını dəyişmək olmaz. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın."
 msgstr "В этом занятии уже есть пропуски, посещения или оценки, которые больше нельзя изменить, — занятие нельзя удалить, а его дату, вид или часы — изменить. Для изменения обратитесь в Центр цифрового развития с письменным представлением."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "%(seconds)s san."
+msgstr "%(seconds)s с"
+
+msgctxt "accounts.change_oversight"
+msgid "25% təkrar imtahanın apellyasiya balı"
+msgstr "Апелляционный балл пересдачи 25%"
+
+msgctxt "accounts.change_oversight"
+msgid "Açıq cəhd vaxtdan sonra bağlandı"
+msgstr "Открытая попытка закрыта после истечения времени"
+
+msgctxt "accounts.change_oversight"
+msgid "Bağlanmış cəhdə tətbiq olundu"
+msgstr "Применено к закрытой попытке"
+
+msgctxt "accounts.change_oversight"
+msgid "Gecikmə"
+msgstr "Задержка"
+
+msgctxt "accounts.change_oversight"
+msgid "Müraciət"
+msgstr "Заявление"
+
+msgctxt "accounts.change_oversight"
+msgid "Səbəb"
+msgstr "Причина"
+
+msgctxt "accounts.change_oversight"
+msgid "Təkrar imtahan nəticəsinin apellyasiya ilə dəyişməsi — səbəb və sənəd göstərilir."
+msgstr "Изменение результата пересдачи по апелляции — указаны причина и документ."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Tələbənin brauzeri «oflayn idim» bildirib və cavablar imtahan vaxtı bitəndən sonra %(minutes)s dəqiqə ərzində qəbul olunub. Bayraq brauzerdən gəlir — nəzarətçi ilə yoxlayın."
+msgstr "Браузер студента сообщил, что был офлайн, и ответы приняты в течение %(minutes)s минут после окончания времени экзамена. Признак приходит из браузера — проверьте у наблюдателя."
+
+msgctxt "accounts.change_oversight"
+msgid "Vaxt bitəndən sonra qəbul olunan cavablar"
+msgstr "Ответы, принятые после окончания времени"
+
+msgctxt "accounts.change_oversight"
+msgid "İmtahan"
+msgstr "Экзамен"
+
+msgctxt "accounts.privileged_otp"
+msgid "1–2 dəqiqə gözləyin və «Spam» qovluğuna baxın."
+msgstr "Подождите 1–2 минуты и проверьте папку «Спам»."
+
+msgctxt "accounts.privileged_otp"
+msgid "Giriş təsdiqi"
+msgstr "Подтверждение входа"
+
+msgctxt "accounts.privileged_otp"
+msgid "Göndərilir…"
+msgstr "Отправка…"
+
+#, python-format
+msgctxt "accounts.privileged_otp"
+msgid "Kod %(minutes)s dəqiqə etibarlıdır — %(time)s-ə qədər."
+msgstr "Код действителен %(minutes)s минут — до %(time)s."
+
+msgctxt "accounts.privileged_otp"
+msgid "Kod göndərilə bilmədi. Bir az sonra yenidən cəhd edin."
+msgstr "Не удалось отправить код. Повторите попытку чуть позже."
+
+msgctxt "accounts.privileged_otp"
+msgid "Kod gəlmir?"
+msgstr "Код не приходит?"
+
+msgctxt "accounts.privileged_otp"
+msgid "Kodu yenidən göndər"
+msgstr "Отправить код повторно"
+
+msgctxt "accounts.privileged_otp"
+msgid "Kodu yenidən göndər ({s} san.)"
+msgstr "Отправить код повторно ({s} с)"
+
+msgctxt "accounts.privileged_otp"
+msgid "Kodun vaxtı keçib"
+msgstr "Срок действия кода истёк"
+
+msgctxt "accounts.privileged_otp"
+msgid "Qalan vaxt:"
+msgstr "Осталось:"
+
+msgctxt "accounts.privileged_otp"
+msgid "Təsdiq kodu (6 rəqəm)"
+msgstr "Код подтверждения (6 цифр)"
+
+msgctxt "accounts.privileged_otp"
+msgid "Təsdiq kodu e-poçt ünvanınıza göndərildi."
+msgstr "Код подтверждения отправлен на ваш адрес электронной почты."
+
+msgctxt "accounts.privileged_otp"
+msgid "Təsdiqlə və davam et"
+msgstr "Подтвердить и продолжить"
+
+msgctxt "accounts.privileged_otp"
+msgid "Universitet daxilindən girişdə kod soruşulmur."
+msgstr "При входе изнутри университета код не запрашивается."
+
+msgctxt "accounts.privileged_otp"
+msgid "Universitet şəbəkəsindən kənardan daxil olursunuz, amma hesabınızda e-poçt ünvanı yoxdur. Universitet daxilindən daxil olun və ya RİM mərkəzinə müraciət edin."
+msgstr "Вы входите извне сети университета, но в вашей учётной записи нет адреса электронной почты. Войдите изнутри университета или обратитесь в Центр цифрового развития."
+
+#, python-format
+msgctxt "accounts.privileged_otp"
+msgid "Universitet şəbəkəsindən kənardan daxil olursunuz. Hesabınızın qorunması üçün %(email)s ünvanına göndərilən 6 rəqəmli kodu daxil edin."
+msgstr "Вы входите извне сети университета. Для защиты учётной записи введите 6-значный код, отправленный на %(email)s."
+
+msgctxt "accounts.privileged_otp"
+msgid "Yoxlanılır…"
+msgstr "Проверка…"
+
+msgctxt "accounts.privileged_otp"
+msgid "Çıxış"
+msgstr "Выход"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya ilə dəyişiklik üçün «Qeyd»də səbəbi yazın."
+msgstr "Для изменения по апелляции укажите причину в поле «Примечание»."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya ilə dəyişiklik — «Qeyd»də səbəb və apellyasiya sənədi (qərar / ərizə) MƏCBURİDİR. Dəyişiklik «apellyasiya» kimi işarələnir: kim, köhnə → yeni bal, nə vaxt, səbəb — tarixçədə və «Dəyişikliklərə nəzarət»də görünür."
+msgstr "Изменение по апелляции — причина в поле «Примечание» и документ апелляции (решение / заявление) ОБЯЗАТЕЛЬНЫ. Изменение помечается как апелляция: кто, старый → новый балл, когда, причина — видно в истории и в «Контроле изменений»."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya ilə dəyişiklik — «Qeyd»də səbəbi yazın (məcburi), sənəd (qərar / ərizə) istəyə bağlıdır. Dəyişiklik «apellyasiya» kimi işarələnir: kim, köhnə → yeni bal, nə vaxt, səbəb — tarixçədə və «Dəyişikliklərə nəzarət»də görünür."
+msgstr "Изменение по апелляции — укажите причину в поле «Примечание» (обязательно), документ (решение / заявление) — по желанию. Изменение помечается как апелляция: кто, старый → новый балл, когда, причина — видно в истории и в «Контроле изменений»."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya rejimi: «Yekun» ballar açıldı. Yadda saxlayanda «Qeyd»də səbəb və apellyasiya sənədi məcburidir."
+msgstr "Режим апелляции: итоговые баллы открыты. При сохранении причина в поле «Примечание» и документ апелляции обязательны."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya rejimi: «Yekun» ballar açıldı. Yadda saxlayanda «Qeyd»də səbəbi yazın; sənəd istəyə bağlıdır."
+msgstr "Режим апелляции: итоговые баллы открыты. При сохранении укажите причину в поле «Примечание»; документ — по желанию."
+
+msgctxt "registrar.retake"
+msgid "(«Apellyasiya balı» üçün məcburi — səbəbi yazın)"
+msgstr "(обязательно для апелляционного балла — укажите причину)"

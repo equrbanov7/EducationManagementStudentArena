@@ -131863,3 +131863,147 @@ msgstr "Change oversight"
 msgctxt "registrar.journal_full_edit"
 msgid "Bu dərsdə artıq dəyişdirilə bilməyən q/b, i/e və ya bal var — dərsi silmək, tarixini, növünü və ya saatını dəyişmək olmaz. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın."
 msgstr "This lesson already has absences, attendance or marks that can no longer be changed — the lesson cannot be deleted, and its date, type or hours cannot be changed. To make a change, apply to the Digital Development Centre with a written request."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "%(seconds)s san."
+msgstr "%(seconds)s s"
+
+msgctxt "accounts.change_oversight"
+msgid "25% təkrar imtahanın apellyasiya balı"
+msgstr "Appeal score of the 25% retake exam"
+
+msgctxt "accounts.change_oversight"
+msgid "Açıq cəhd vaxtdan sonra bağlandı"
+msgstr "Open attempt closed after the time limit"
+
+msgctxt "accounts.change_oversight"
+msgid "Bağlanmış cəhdə tətbiq olundu"
+msgstr "Applied to a closed attempt"
+
+msgctxt "accounts.change_oversight"
+msgid "Gecikmə"
+msgstr "Delay"
+
+msgctxt "accounts.change_oversight"
+msgid "Müraciət"
+msgstr "Application"
+
+msgctxt "accounts.change_oversight"
+msgid "Səbəb"
+msgstr "Reason"
+
+msgctxt "accounts.change_oversight"
+msgid "Təkrar imtahan nəticəsinin apellyasiya ilə dəyişməsi — səbəb və sənəd göstərilir."
+msgstr "A retake result changed through an appeal — the reason and document are shown."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Tələbənin brauzeri «oflayn idim» bildirib və cavablar imtahan vaxtı bitəndən sonra %(minutes)s dəqiqə ərzində qəbul olunub. Bayraq brauzerdən gəlir — nəzarətçi ilə yoxlayın."
+msgstr "The student's browser reported being offline and the answers were accepted within %(minutes)s minutes after the exam time ended. The flag comes from the browser — check with the proctor."
+
+msgctxt "accounts.change_oversight"
+msgid "Vaxt bitəndən sonra qəbul olunan cavablar"
+msgstr "Answers accepted after the time ended"
+
+msgctxt "accounts.change_oversight"
+msgid "İmtahan"
+msgstr "Exam"
+
+msgctxt "accounts.privileged_otp"
+msgid "1–2 dəqiqə gözləyin və «Spam» qovluğuna baxın."
+msgstr "Wait 1–2 minutes and check the Spam folder."
+
+msgctxt "accounts.privileged_otp"
+msgid "Giriş təsdiqi"
+msgstr "Sign-in confirmation"
+
+msgctxt "accounts.privileged_otp"
+msgid "Göndərilir…"
+msgstr "Sending…"
+
+#, python-format
+msgctxt "accounts.privileged_otp"
+msgid "Kod %(minutes)s dəqiqə etibarlıdır — %(time)s-ə qədər."
+msgstr "The code is valid for %(minutes)s minutes — until %(time)s."
+
+msgctxt "accounts.privileged_otp"
+msgid "Kod göndərilə bilmədi. Bir az sonra yenidən cəhd edin."
+msgstr "The code could not be sent. Try again a little later."
+
+msgctxt "accounts.privileged_otp"
+msgid "Kod gəlmir?"
+msgstr "No code?"
+
+msgctxt "accounts.privileged_otp"
+msgid "Kodu yenidən göndər"
+msgstr "Resend code"
+
+msgctxt "accounts.privileged_otp"
+msgid "Kodu yenidən göndər ({s} san.)"
+msgstr "Resend code ({s} s)"
+
+msgctxt "accounts.privileged_otp"
+msgid "Kodun vaxtı keçib"
+msgstr "The code has expired"
+
+msgctxt "accounts.privileged_otp"
+msgid "Qalan vaxt:"
+msgstr "Time left:"
+
+msgctxt "accounts.privileged_otp"
+msgid "Təsdiq kodu (6 rəqəm)"
+msgstr "Confirmation code (6 digits)"
+
+msgctxt "accounts.privileged_otp"
+msgid "Təsdiq kodu e-poçt ünvanınıza göndərildi."
+msgstr "A confirmation code was sent to your e-mail address."
+
+msgctxt "accounts.privileged_otp"
+msgid "Təsdiqlə və davam et"
+msgstr "Confirm and continue"
+
+msgctxt "accounts.privileged_otp"
+msgid "Universitet daxilindən girişdə kod soruşulmur."
+msgstr "No code is asked when you sign in from inside the university."
+
+msgctxt "accounts.privileged_otp"
+msgid "Universitet şəbəkəsindən kənardan daxil olursunuz, amma hesabınızda e-poçt ünvanı yoxdur. Universitet daxilindən daxil olun və ya RİM mərkəzinə müraciət edin."
+msgstr "You are signing in from outside the university network, but your account has no e-mail address. Sign in from inside the university or contact the Digital Development Centre."
+
+#, python-format
+msgctxt "accounts.privileged_otp"
+msgid "Universitet şəbəkəsindən kənardan daxil olursunuz. Hesabınızın qorunması üçün %(email)s ünvanına göndərilən 6 rəqəmli kodu daxil edin."
+msgstr "You are signing in from outside the university network. To protect your account, enter the 6-digit code sent to %(email)s."
+
+msgctxt "accounts.privileged_otp"
+msgid "Yoxlanılır…"
+msgstr "Checking…"
+
+msgctxt "accounts.privileged_otp"
+msgid "Çıxış"
+msgstr "Sign out"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya ilə dəyişiklik üçün «Qeyd»də səbəbi yazın."
+msgstr "For a change by appeal, write the reason in the Note field."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya ilə dəyişiklik — «Qeyd»də səbəb və apellyasiya sənədi (qərar / ərizə) MƏCBURİDİR. Dəyişiklik «apellyasiya» kimi işarələnir: kim, köhnə → yeni bal, nə vaxt, səbəb — tarixçədə və «Dəyişikliklərə nəzarət»də görünür."
+msgstr "Change by appeal — the reason in the Note field and the appeal document (decision / application) are MANDATORY. The change is marked as an appeal: who, old → new score, when, reason — shown in the history and in Change oversight."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya ilə dəyişiklik — «Qeyd»də səbəbi yazın (məcburi), sənəd (qərar / ərizə) istəyə bağlıdır. Dəyişiklik «apellyasiya» kimi işarələnir: kim, köhnə → yeni bal, nə vaxt, səbəb — tarixçədə və «Dəyişikliklərə nəzarət»də görünür."
+msgstr "Change by appeal — write the reason in the Note field (mandatory); the document (decision / application) is optional. The change is marked as an appeal: who, old → new score, when, reason — shown in the history and in Change oversight."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya rejimi: «Yekun» ballar açıldı. Yadda saxlayanda «Qeyd»də səbəb və apellyasiya sənədi məcburidir."
+msgstr "Appeal mode: final scores are unlocked. When saving, the reason in the Note field and the appeal document are mandatory."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya rejimi: «Yekun» ballar açıldı. Yadda saxlayanda «Qeyd»də səbəbi yazın; sənəd istəyə bağlıdır."
+msgstr "Appeal mode: final scores are unlocked. When saving, write the reason in the Note field; the document is optional."
+
+msgctxt "registrar.retake"
+msgid "(«Apellyasiya balı» üçün məcburi — səbəbi yazın)"
+msgstr "(mandatory for an appeal score — write the reason)"

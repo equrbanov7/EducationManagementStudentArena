@@ -115,6 +115,22 @@ class RetakeResultAppealTests(RetakeBase):
         with bypass_rls():
             self.assertEqual(ResitRecord.objects.get(enrollment=self.enrollment).resit_score, Decimal("12"))
 
+    def test_reason_is_mandatory_and_reaches_the_audit_row(self):
+        """Təhlükəsizlik auditi 2026-12-12 (EXAMSCORE-02): yazılı səbəb məcburidir, «Nəzarət» onu göstərir."""
+        app = self._completed()
+        for empty in ("", "   "):
+            with self.subTest(note=empty), self.assertRaises(ValidationError):
+                self._appeal(app, note=empty)
+        with bypass_rls():
+            self.assertEqual(ResitRecord.objects.get(enrollment=self.enrollment).resit_score, Decimal("12"))
+        self._appeal(app, score=19, note="Komissiya protokolu №2")
+        from apps.audit.models import AuditLog
+
+        with bypass_rls():
+            row = AuditLog.objects.filter(reason="retake_result_appeal").latest("created_at")
+        self.assertEqual(row.new_values["note"], "Komissiya protokolu №2")
+        self.assertFalse(row.new_values["has_document"])
+
     # ── sənəd qaydası ───────────────────────────────────────────────────────
     def test_document_optional_by_default(self):
         app = self._completed()

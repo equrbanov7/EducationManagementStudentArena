@@ -8,8 +8,8 @@ göndərilməmiş cavab saxlayanda ADİ finish formasını ``offline_flush=1`` i
 ``offline_reason`` — yalnız audit üçün) cavab gələnə qədər təkrar göndərir. Server (kilid altında):
 
 * cəhd hələ açıqdırsa — adi yol, ``deadline + EXAM_SUBMIT_GRACE_SECONDS`` keçsə də, oflayn pəncərə
-  (``deadline + EXAM_OFFLINE_SYNC_WINDOW_SECONDS``, defolt 15 dəq) daxilindədirsə yazılar saxlanır və
-  cəhd «expired» bağlanır;
+  (``deadline + EXAM_OFFLINE_SYNC_WINDOW_SECONDS``, defolt 5 dəq) daxilindədirsə yazılar saxlanır və
+  cəhd «expired» bağlanır (grace-dən sonrakı qəbul ``AUDIT_LATE_OPEN`` audit sətri yazır);
 * cəhd VAXTA GÖRƏ («expired») artıq bağlanıbsa (sweep / lazy bağlanma) və pəncərə daxilindədirsə, heç bir
   cavab hələ yoxlanmayıbsa, nəzarətçi dayandırmayıb/ləğv etməyibsə və yazan tab cəhdin son yazanıdırsa —
   cavablar tətbiq olunur, bal yenidən hesablanır, cavabdan asılı bitmə əlavələri (açar düzəlişləri,
@@ -32,7 +32,13 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import pgettext
 
-from apps.exams.domain.attempt_deadline import offline_sync_open, offline_sync_window, write_window_end
+from apps.exams.domain.attempt_deadline import (
+    lazy_expiry_cutoff,
+    offline_sync_open,
+    offline_sync_window,
+    write_window_closed,
+    write_window_end,
+)
 from core.audit import log_action
 from core.constants import AuditAction
 
@@ -57,6 +63,8 @@ REFUSAL_CODES = (
 #: Audit izi (``AuditLog.reason`` prefiksi) — heyət axtarışı üçün sabit adlar.
 AUDIT_SYNCED = "exam_attempt_offline_late_sync"
 AUDIT_REFUSED = "exam_attempt_offline_late_refused"
+#: Hələ açıq cəhdə deadline + grace-dən SONRA qəbul olunan oflayn təhvil (təhlükəsizlik auditi 2026-12-12, EXAMS-02).
+AUDIT_LATE_OPEN = "exam_attempt_offline_late_open"
 
 #: Sübut ölçüsü: bir cavab mətni və bütün JSON üçün tavan (AuditLog sətri şişməsin).
 EVIDENCE_TEXT_MAX = 20_000
@@ -308,6 +316,31 @@ def record_refusal(request, attempt, code) -> None:
     logger.warning("offline_late_flush: refused attempt=%s code=%s", attempt.pk, code)
 
 
+def record_late_open_flush(request, attempt) -> None:
+    """Açıq cəhd oflayn bayrağı ilə grace-dən sonra yazı qəbul edir — iz qalsın (EXAMS-02, 2026-12-12).
+
+    Grace daxilindəki adi təhvil sayılmır (orada bayraq olmadan da yazı keçərdi)."""
+    now = timezone.now()
+    if not write_window_closed(attempt, at_time=lazy_expiry_cutoff(now)):
+        return
+    _safe_audit(
+        action=AuditAction.UPDATE,
+        user=getattr(request, "user", None) if getattr(request.user, "is_authenticated", False) else None,
+        organization=getattr(attempt.exam, "organization", None),
+        obj=attempt,
+        new_values={
+            **_window_context(attempt, now),
+            "meta": {field: (request.POST.get(field) or "")[:64] for field in _META_FIELDS},
+        },
+        reason=AUDIT_LATE_OPEN,
+        request=request,
+        resource_type="exams.ExamAttempt",
+        resource_id=str(attempt.pk),
+        resource_repr=str(getattr(attempt.exam, "title", ""))[:200],
+    )
+    logger.info("offline_late_flush: late open flush attempt=%s", attempt.pk)
+
+
 def refinalize_after_late_sync(request, attempt, *, before: dict) -> None:
     """Vaxta görə bağlanmış cəhdə oflayn cavablar yazılandan sonra cavabdan asılı bitmə əlavələri.
 
@@ -349,6 +382,7 @@ def refinalize_after_late_sync(request, attempt, *, before: dict) -> None:
 
 
 __all__ = [
+    "AUDIT_LATE_OPEN",
     "AUDIT_REFUSED",
     "AUDIT_SYNCED",
     "REFUSAL_CODES",
@@ -362,6 +396,7 @@ __all__ = [
     "mark_result_seen",
     "posted_answers_evidence",
     "record_refusal",
+    "record_late_open_flush",
     "refinalize_after_late_sync",
     "refusal_code",
     "refusal_message",

@@ -174,17 +174,23 @@
         return host.getAttribute("data-appeal-doc-required") === "1";
     }
 
+    function appealNoteFilled(host) {
+        var note = host.querySelector("[data-ese-note]");
+        return !!(note && (note.value || "").trim());
+    }
+
     function justificationComplete(host, need) {
         // Superadmin (sahib 2026-10-27): səbəb / qeyd / skan istəyə bağlıdır — server avtomatik qeyd yazır.
         if (host.getAttribute("data-doc-optional") === "1") {
             return true;
         }
+        var note = host.querySelector("[data-ese-note]");
         if (need === "appeal") {
             // Sahib 2026-11-19: apellyasiya sənədi defolt opsionaldır (server açarı: `data-appeal-doc-required`).
-            return !appealDocRequired(host) || scanSelected(host);
+            // 2026-12-12 (təhlükəsizlik auditi, EXAMSCORE-02): «Qeyd»də yazılı səbəb məcburidir.
+            return appealNoteFilled(host) && (!appealDocRequired(host) || scanSelected(host));
         }
         var reason = host.querySelector("[data-ese-reason]");
-        var note = host.querySelector("[data-ese-note]");
         return !!(reason && reason.value && note && (note.value || "").trim() && scanSelected(host));
     }
 
@@ -201,10 +207,7 @@
         if (reasonWrap) {
             reasonWrap.hidden = need === "appeal";
         }
-        var noteReq = host.querySelector("[data-ese-note-req]");
-        if (noteReq) {
-            noteReq.hidden = need === "appeal";
-        }
+        // 2026-12-12: apellyasiyada da «Qeyd» məcburidir — ulduz görünür.
         var optionalDoc = need === "appeal" && !appealDocRequired(host);
         var fileReq = host.querySelector("[data-ese-file-req]");
         if (fileReq) {
@@ -502,7 +505,15 @@
         var need = justificationNeed(host, summary);
         if (need && !justificationComplete(host, need)) {
             event.preventDefault();
-            showDialogError(host, t(need === "period" ? "need-submission" : need === "appeal" ? "need-appeal" : "need-justification"));
+            var appealKey = appealNoteFilled(host) ? "need-appeal" : "need-appeal-note";
+            showDialogError(host, t(need === "period" ? "need-submission" : need === "appeal" ? appealKey : "need-justification"));
+            if (need === "appeal" && !appealNoteFilled(host)) {
+                var noteField = host.querySelector("[data-ese-note]");
+                if (noteField) {
+                    noteField.focus();
+                }
+                return;
+            }
             syncScanStatus(host);
             // 2026-11-19: sənəd seçilməyibsə fayl sahəsi görünən yerə gətirilir (əvvəl dialoqun altında itirdi).
             var drop = host.querySelector("[data-ese-just-drop]");
