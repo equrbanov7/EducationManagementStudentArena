@@ -86,3 +86,67 @@ def validate_destination(unit, user, organization, family, recipient_id):
     if recipient is None:
         raise TransitionDenied("recipient.required", "Müraciətin ünvanlandığı prorektoru seçin.")
     return recipient
+
+
+def personal_candidates(unit, organization, scope_unit):
+    """«Konkret şəxsə göndər» seçicisi (sahib 2026-12-12): şöbəni həmin bölmədə əhatə edən AKTİV emalçılar.
+
+    Prorektor şöbəsinin öz (məcburi) seçicisi var — burada boşdur.
+    """
+    if unit.requires_recipient:
+        return []
+    from .notify import unit_handler_users
+
+    users = [user for user in unit_handler_users(organization, unit, scope_unit) if user.is_active]
+    return sorted(users, key=lambda user: (user.last_name.casefold(), user.first_name.casefold(), user.pk))
+
+
+def personal_payload(unit, organization, scope_unit):
+    from django.contrib.auth import get_user_model
+
+    from core.person_names import PATRONYMIC_LOOKUP
+
+    users = personal_candidates(unit, organization, scope_unit)
+    titles = _recipient_titles(unit, [user.pk for user in users])
+    patronymics = dict(
+        get_user_model().objects.filter(pk__in=[user.pk for user in users]).values_list("pk", PATRONYMIC_LOOKUP)
+    )
+    return [
+        {
+            "id": str(user.pk),
+            "name": person_label(user, patronymic=patronymics.get(user.pk) or ""),
+            "title": titles.get(user.pk, ""),
+        }
+        for user in users
+    ]
+
+
+def validate_personal(unit, organization, scope_unit, recipient_id):
+    """Seçilmiş şəxs hədəf şöbəni HƏMİN bölmədə emal edən aktiv əməkdaş olmalıdır (fail-closed)."""
+    from django.contrib.auth import get_user_model
+
+    from .access import handles_unit
+
+    try:
+        person = get_user_model().objects.filter(pk=int(recipient_id), is_active=True).first()
+    except (TypeError, ValueError):
+        person = None
+    if person is None or unit.requires_recipient or not handles_unit(person, organization, unit, scope_unit):
+        raise TransitionDenied("recipient.not_handler", "Seçilən şəxs bu şöbənin əməkdaşı deyil.")
+    return person
+
+
+def apply_forward_destination(application, target_unit, user, recipient_id, *, source_addressed):
+    """Yönləndirmənin ünvanı: ``assigned_to`` + ``personal`` + ``recipient_restricted`` (saxlamır).
+
+    ``current_scope_unit`` artıq hədəfə görə qurulub. Sahib 2026-12-12: istənilən şöbədə «konkret şəxsə» —
+    o şöbədə müraciəti YALNIZ həmin şəxs görür. Prorektor şöbəsində şəxs onsuz da məcburidir.
+    """
+    organization = application.organization
+    application.personal = bool(recipient_id) and not target_unit.requires_recipient
+    if application.personal:
+        person = validate_personal(target_unit, organization, application.current_scope_unit, recipient_id)
+    else:
+        person = validate_destination(target_unit, user, organization, "staff", recipient_id)
+    application.assigned_to = person
+    application.recipient_restricted = application.recipient_restricted or source_addressed or application.addressed

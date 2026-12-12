@@ -8,12 +8,14 @@ from .endpoints import (
     application_kpis,
     application_list,
 )
+from .people import application_forward_people
 
 __all__ = [
     "application_action",
     "application_catalog",
     "application_create",
     "application_detail",
+    "application_forward_people",
     "application_issue_arayis",
     "application_issue_transcript",
     "application_kpis",

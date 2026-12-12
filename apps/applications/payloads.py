@@ -264,6 +264,8 @@ def detail_payload(application, *, user) -> dict:
             "can_restore": access.can_manage_application(user, application) and bool(application.deleted_at),
         },
         "assigned_to": person(application.assigned_to) if application.assigned_to_id else None,
+        # Sahib 2026-12-12: «konkret şəxsə» göndərilib — cari şöbədə yalnız ``assigned_to`` görür.
+        "personal": bool(application.personal),
         "current_scope_unit": (application.current_scope_unit.name if application.current_scope_unit_id else ""),
         "forward_scopes": forward_scope_options(application, user) if is_handler else [],
         "forward_schools": forward_school_options(application, user) if is_handler else [],

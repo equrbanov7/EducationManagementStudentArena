@@ -214,13 +214,18 @@ def is_universal_responder(user, organization) -> bool:
     return result
 
 
+def addressed_only(application) -> bool:
+    """Cari şöbədə müraciəti YALNIZ ``assigned_to`` görür (``Application.addressed``)."""
+    return application.addressed
+
+
 def is_current_handler(user, application) -> bool:
     """CARİ şöbənin öz emalçısı (RİM-in ümumi cavab hüququ DAXİL DEYİL).
 
     «Yeni → Baxılır» avtomatik keçidi və şöbəyə «RİM cavab verdi» bildirişi bu fərqə söykənir:
     RİM başqa şöbənin müraciətini sadəcə AÇANDA şöbənin «Yeni» nişanı itməməlidir.
     """
-    return (not application.current_unit.requires_recipient or application.assigned_to_id == user.pk) and handles_unit(
+    return (not addressed_only(application) or application.assigned_to_id == user.pk) and handles_unit(
         user, application.organization, application.current_unit, application.current_scope_unit
     )
 
@@ -230,7 +235,7 @@ def is_handler_anywhere(user, organization) -> bool:
 
 
 def recipient_restricted(application) -> bool:
-    return application.recipient_restricted or application.current_unit.requires_recipient
+    return application.recipient_restricted or application.personal or application.current_unit.requires_recipient
 
 
 def watch_is_visible(user, application, watch) -> bool:
@@ -382,7 +387,7 @@ def inbox_q(user, organization) -> Q:
     """«Mənə gələnlər» — eyni şöbənin roluna aid əhatə + konkret ünvan."""
     if not handled_unit_ids(user, organization):
         return Q(pk__in=[])
-    recipient_q = Q(current_unit__requires_recipient=False) | Q(assigned_to=user)
+    recipient_q = Q(current_unit__requires_recipient=False, personal=False) | Q(assigned_to=user)
     return _unit_scope_q(user, organization, unit_field="current_unit", scope_field="current_scope_unit") & recipient_q
 
 
@@ -404,13 +409,14 @@ def visible_q(user, organization) -> Q:
     if _is_privileged(user, organization) or is_universal_responder(user, organization):
         return Q()
     if can_oversee(user, organization):
-        public = Q(recipient_restricted=False, current_unit__requires_recipient=False)
+        public = Q(recipient_restricted=False, personal=False, current_unit__requires_recipient=False)
         return public | own_access
     return own_access
 
 
 __all__ = [
     "active_memberships",
+    "addressed_only",
     "active_units",
     "can_act",
     "can_manage_application",

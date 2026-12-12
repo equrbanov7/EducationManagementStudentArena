@@ -131871,3 +131871,19 @@ msgstr "Учитывать ответы тестовых аккаунтов в �
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda test hesablarının sorğu cavabları nəticələrə, hesabatlara və iştirak saylarına düşür — sistemi yoxlamaq üçün. Söndürüləndə test hesabı sorğunu yenə doldurur, amma cavabı yazılmır və heç bir saya düşmür."
 msgstr "Если включено, ответы тестовых аккаунтов попадают в результаты, отчёты и счётчики участия — для проверки системы. Если выключено, тестовый аккаунт может заполнить опрос, но его ответ не сохраняется и не учитывается."
+
+msgctxt "applications.content"
+msgid "Konkret şəxsə göndər (istəyə bağlı)"
+msgstr "Отправить конкретному лицу (необязательно)"
+
+msgctxt "applications.content"
+msgid "Şöbənin bütün əməkdaşları"
+msgstr "Все сотрудники отдела"
+
+msgctxt "applications.content"
+msgid "Şəxs seçsəniz, bu şöbədə müraciəti yalnız həmin şəxs görəcək və cavablandıracaq."
+msgstr "Если выбрать сотрудника, в этом отделе обращение увидит и ответит на него только он."
+
+msgctxt "applications.content"
+msgid "Yalnız ünvanlanan şəxs görür"
+msgstr "Видит только адресат"

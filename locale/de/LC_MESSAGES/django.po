@@ -133352,3 +133352,19 @@ msgstr "Antworten von Testkonten in Berichten zählen"
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda test hesablarının sorğu cavabları nəticələrə, hesabatlara və iştirak saylarına düşür — sistemi yoxlamaq üçün. Söndürüləndə test hesabı sorğunu yenə doldurur, amma cavabı yazılmır və heç bir saya düşmür."
 msgstr "Wenn aktiviert, fließen die Umfrageantworten von Testkonten in Ergebnisse, Berichte und Teilnahmezahlen ein – zur Systemprüfung. Wenn deaktiviert, kann ein Testkonto die Umfrage weiterhin ausfüllen, seine Antwort wird aber nicht gespeichert und nicht gezählt."
+
+msgctxt "applications.content"
+msgid "Konkret şəxsə göndər (istəyə bağlı)"
+msgstr "An eine bestimmte Person senden (optional)"
+
+msgctxt "applications.content"
+msgid "Şöbənin bütün əməkdaşları"
+msgstr "Alle Mitarbeitenden der Abteilung"
+
+msgctxt "applications.content"
+msgid "Şəxs seçsəniz, bu şöbədə müraciəti yalnız həmin şəxs görəcək və cavablandıracaq."
+msgstr "Wenn Sie eine Person auswählen, sieht und beantwortet in dieser Abteilung nur diese Person den Antrag."
+
+msgctxt "applications.content"
+msgid "Yalnız ünvanlanan şəxs görür"
+msgstr "Nur für die adressierte Person sichtbar"
