@@ -32,10 +32,16 @@ ENTRIES = {
                 "Die Note wurde im Modus „Als anderer Benutzer ansehen“ eingetragen.",
             ),
             "Bir gündə çoxlu jurnal": t(
-                "Many journals in one day", "Много журналов за день", "Bir günde çok sayıda defter", "Viele Journale an einem Tag"
+                "Many journals in one day",
+                "Много журналов за день",
+                "Bir günde çok sayıda defter",
+                "Viele Journale an einem Tag",
             ),
             "Bir saatda çoxlu düzəliş": t(
-                "Many corrections in one hour", "Много исправлений за час", "Bir saatte çok sayıda düzeltme", "Viele Korrekturen in einer Stunde"
+                "Many corrections in one hour",
+                "Много исправлений за час",
+                "Bir saatte çok sayıda düzeltme",
+                "Viele Korrekturen in einer Stunde",
             ),
             "Bir şəxs bir gündə %(n)s və ya daha çox jurnalda yazılmış xananı dəyişib.": t(
                 "One person changed recorded cells in %(n)s or more journals in one day.",
@@ -50,7 +56,10 @@ ENTRIES = {
                 "Eine Person hat innerhalb einer Stunde %(n)s oder mehr eingetragene Zellen geändert.",
             ),
             "Bu aralıqda tapıntı yoxdur.": t(
-                "No findings in this period.", "За этот период ничего не найдено.", "Bu aralıkta bulgu yok.", "Keine Befunde in diesem Zeitraum."
+                "No findings in this period.",
+                "За этот период ничего не найдено.",
+                "Bu aralıkta bulgu yok.",
+                "Keine Befunde in diesem Zeitraum.",
             ),
             "Bu bölməyə baxmaq üçün «Dəyişikliklərə nəzarət» icazəsi lazımdır.": t(
                 "Viewing this section requires the “Change oversight” permission.",
@@ -59,7 +68,9 @@ ENTRIES = {
                 "Für diesen Bereich ist die Berechtigung „Änderungsaufsicht“ erforderlich.",
             ),
             "Fənn": t("Subject", "Предмет", "Ders", "Fach"),
-            "Gecə və ya bazar günü": t("At night or on Sunday", "Ночью или в воскресенье", "Gece veya pazar günü", "Nachts oder am Sonntag"),
+            "Gecə və ya bazar günü": t(
+                "At night or on Sunday", "Ночью или в воскресенье", "Gece veya pazar günü", "Nachts oder am Sonntag"
+            ),
             "Hamısı": t("All", "Все", "Tümü", "Alle"),
             "Jurnalda yazılmış qiymət, davamiyyət və imtahan balı dəyişikliklərində diqqət tələb edən hallar. Siyahı yalnız məlumat üçündür: hər tapıntı pozuntu demək deyil — jurnala keçib səbəbinə baxın. Ən çox %(days)s günlük aralıq.": t(
                 "Cases that need attention among changes to recorded marks, attendance and exam scores. The list is for information only: a finding is not necessarily a violation — open the journal and check the reason. Up to %(days)s days at a time.",
@@ -69,10 +80,16 @@ ENTRIES = {
             ),
             "Jurnallar": t("Journals", "Журналы", "Defterler", "Journale"),
             "Keçid həddini aşan dəyişiklik": t(
-                "Change across the pass mark", "Изменение через проходной порог", "Geçme sınırını aşan değişiklik", "Änderung über die Bestehensgrenze"
+                "Change across the pass mark",
+                "Изменение через проходной порог",
+                "Geçme sınırını aşan değişiklik",
+                "Änderung über die Bestehensgrenze",
             ),
             "Kilidli xananı dəyişmə cəhdləri": t(
-                "Attempts to change locked cells", "Попытки изменить закрытые ячейки", "Kilitli hücreyi değiştirme denemeleri", "Versuche, gesperrte Zellen zu ändern"
+                "Attempts to change locked cells",
+                "Попытки изменить закрытые ячейки",
+                "Kilitli hücreyi değiştirme denemeleri",
+                "Versuche, gesperrte Zellen zu ändern",
             ),
             "Kim": t("Who", "Кто", "Yapan", "Wer"),
             "Növ": t("Type", "Вид", "Tür", "Art"),
@@ -129,14 +146,20 @@ ENTRIES = {
                 "Jede Änderung nach der Ersteingabe: Korrektur, Widerspruch, 15 Minuten, Vergünstigung.",
             ),
             "İmtahan balında dəyişiklik": t(
-                "Exam score change", "Изменение экзаменационного балла", "Sınav puanında değişiklik", "Änderung der Prüfungspunkte"
+                "Exam score change",
+                "Изменение экзаменационного балла",
+                "Sınav puanında değişiklik",
+                "Änderung der Prüfungspunkte",
             ),
             "Əslində:": t("Actually:", "На самом деле:", "Aslında:", "Tatsächlich:"),
             "Əvvəl → sonra": t("Before → after", "До → после", "Önce → sonra", "Vorher → nachher"),
         },
         "accounts.student_registry": {
             "Tələbə reyestrinin ixracı": t(
-                "Student registry export", "Экспорт реестра студентов", "Öğrenci sicilinin dışa aktarımı", "Export des Studierendenregisters"
+                "Student registry export",
+                "Экспорт реестра студентов",
+                "Öğrenci sicilinin dışa aktarımı",
+                "Export des Studierendenregisters",
             ),
         },
         "organizations.permission.label": {
@@ -148,7 +171,9 @@ ENTRIES = {
             ),
         },
         "profile.section": {
-            "Dəyişikliklərə nəzarət": t("Change oversight", "Контроль изменений", "Değişiklik denetimi", "Änderungsaufsicht"),
+            "Dəyişikliklərə nəzarət": t(
+                "Change oversight", "Контроль изменений", "Değişiklik denetimi", "Änderungsaufsicht"
+            ),
         },
         "registrar.journal_full_edit": {
             "Bu dərsdə artıq dəyişdirilə bilməyən q/b, i/e və ya bal var — dərsi silmək, tarixini, növünü və ya saatını dəyişmək olmaz. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın.": t(
