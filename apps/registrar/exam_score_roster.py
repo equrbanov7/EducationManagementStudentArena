@@ -242,6 +242,7 @@ def roster_for_offering(*, offering):
         history = entries_by_enrollment.get(str(enrollment.id), [])
         # 2026-12-08: sual bölgüsü İMTAHAN sətrindəndir — apellyasiya / güzəşt sətrində bölgü yoxdur.
         latest = next((entry for entry in history if entry.kind not in _NOT_EXAM_KINDS), None)
+        question_scores = list(latest.question_scores) if latest is not None and latest.question_scores else []
         student = enrollment.student
         rows.append(
             {
@@ -252,9 +253,12 @@ def roster_for_offering(*, offering):
                 "exam_score": result["exam_score"],
                 "has_score": result["exam_score"] is not None,
                 "is_changed": any(entry.kind != ExamScoreEntryKind.INITIAL for entry in history),
-                "question_scores": (
-                    list(latest.question_scores) if latest is not None and latest.question_scores else []
-                ),
+                "question_scores": question_scores,
+                # Köhnə (köçürülmüş) sətir — balı var, amma sual (S1–Sn) bölgüsü yoxdur. «RİM təqdimatı» rejimində
+                # yekun/imtahan balı birbaşa (komponentsiz) redaktə oluna bilər (sahib 2026-12-13); server onsuz da
+                # sualsız düz balı qəbul edir (``clean_row_score`` → ``cleaned_questions=None``). Append-only + məcburi
+                # səbəb korreksiya rejimindən gəlir (#711/#712).
+                "direct_total": result["exam_score"] is not None and not question_scores,
                 "exam_score_max": result["exam_score_max"],
                 "entry_score": result["entry_score"],
                 "total": result["total"],
@@ -344,6 +348,54 @@ def other_group_names(rows, *, offering) -> dict:
         if name and not (own and (is_subgroup_of(own, name) or is_subgroup_of(name, own))):
             result[student_id] = name
     return result
+
+
+def subgroup_result_links(rows, *, offering) -> dict:
+    """``{student_id: {"score", "offering_id", "group_id", "period_id", "academic_year", "group_name"}}`` — sətirdəki
+    tələbənin BAŞQA açılışda (eyni fənn) SƏNƏDLİ alt qrup yerləşdirməsi (host jurnal) varsa, oranın YEKUN balı +
+    keçid hədəfi (sahib 2026-12-13, 7-ci tələb).
+
+    Sahib: köhnə qrupun ekranında qiymət TOXUNULMUR; yalnız ayrıca «Alt qrup balı» sütununda alt qrupdan gələn
+    yekun bal rəqəm kimi görünür, üzərinə kliklə balın yazıldığı (host) ekrana keçid olur. Bu ekrandan REDAKTƏ
+    OLUNMUR. Yalnız bu açılışdan (A) fərqli, nəticəsi hesablanmış, sənədli placement götürülür (tələbənin öz home
+    sətri sənədsizdir — ``subgroup_evidence``). Sorğu: alt qrup tələbəsi yoxdursa ≤ 2; varsa + host sayı qədər
+    ``compute_final_result`` (adətən 0–bir neçə).
+    """
+    from . import finals
+    from .subgroup_evidence import documented_subgroup_ids
+
+    if offering.subject_id is None or not rows:
+        return {}
+    student_ids = [row["enrollment"].student_id for row in rows]
+    others = list(
+        Enrollment.objects.filter(
+            organization_id=offering.organization_id,
+            student_id__in=student_ids,
+            offering__subject_id=offering.subject_id,
+            status=Enrollment.Status.ENROLLED,
+        )
+        .exclude(offering_id=offering.pk)
+        .select_related("offering", "offering__group", "offering__period")
+    )
+    documented = documented_subgroup_ids([enrollment.pk for enrollment in others])
+    links: dict = {}
+    for enrollment in others:
+        if enrollment.pk not in documented:
+            continue
+        outcome = finals.compute_final_result(enrollment=enrollment)
+        if not outcome["graded"] or outcome["total"] is None:
+            continue
+        group = enrollment.offering.group
+        period = enrollment.offering.period
+        links[enrollment.student_id] = {
+            "score": int(outcome["total"]),
+            "offering_id": str(enrollment.offering_id),
+            "group_id": str(group.id) if group else "",
+            "group_name": getattr(group, "name", "") or "",
+            "period_id": str(period.id) if period else "",
+            "academic_year": getattr(period, "academic_year", "") or "",
+        }
+    return links
 
 
 def _row_matches_search(row, needle: str) -> bool:

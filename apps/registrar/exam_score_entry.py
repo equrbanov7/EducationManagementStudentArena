@@ -73,6 +73,7 @@ from .exam_score_roster import (  # noqa: F401 — re-eksport (public fasad `exa
     offerings_for_subject,
     roster_for_offering,
     status_counts,
+    subgroup_result_links,
     subjects_for_period,
     teachers_for_organization,
 )

@@ -31,7 +31,7 @@ from core.upload_security import validate_uploaded_file
 
 from . import retake_decisions, retake_document_chance, retake_files
 from .models import ExamChanceGrant, ExamChanceReason, Subject
-from .models.retake import CHANCE_DOCUMENT_EXTENSIONS, RETAKE_FILE_MAX_MB
+from .models.retake import CHANCE_DOCUMENT_EXTENSIONS, RETAKE_FILE_EXTENSIONS, RETAKE_FILE_MAX_MB
 from .retake_services import actor_label
 
 _CTX = "registrar.retake"
@@ -94,6 +94,16 @@ def _clean_document(document):
     return document
 
 
+def _clean_receipt(receipt):
+    """Ödəniş çeki İSTƏYƏ BAĞLIDIR (sahib 2026-12-13); verilibsə PDF / şəkil, 10 MB, imza-MIME yoxlaması."""
+    if not receipt or not getattr(receipt, "name", ""):
+        return None
+    validate_uploaded_file(receipt, allowed_extensions=RETAKE_FILE_EXTENSIONS, max_size_mb=RETAKE_FILE_MAX_MB)
+    if hasattr(receipt, "seek"):
+        receipt.seek(0)
+    return receipt
+
+
 def validate(
     *,
     organization,
@@ -104,6 +114,7 @@ def validate(
     reference_date=None,
     note="",
     document=None,
+    payment_receipt=None,
     actor=None,
     enrollments=None,
 ) -> dict:
@@ -172,6 +183,7 @@ def validate(
         "reference_date": date,
         "note": text,
         "document": document,
+        "payment_receipt": _clean_receipt(payment_receipt),
         "applications": applications,
         "documented": documented,
     }
@@ -185,6 +197,8 @@ def record(*, organization, exam, students, cleaned, extra, actor, request=None)
         subject_id = None
     document = cleaned.get("document")
     document_name = str(getattr(document, "name", "") or "")[:255]
+    receipt = cleaned.get("payment_receipt")
+    receipt_name = str(getattr(receipt, "name", "") or "")[:255]
     rows = []
     with retake_files.discard_on_error():
         for student in students:
@@ -201,12 +215,18 @@ def record(*, organization, exam, students, cleaned, extra, actor, request=None)
                     # Fayl ilk sətirdə storage-ə yazılır; qalanları eyni yolu paylaşır (təkrar nüsxə yox).
                     document=rows[0].document.name if rows else document,
                     document_name=document_name,
+                    # Ödəniş çeki istəyə bağlıdır — yoxdursa boş qalır; varsa da eyni yolu paylaşır.
+                    payment_receipt=(rows[0].payment_receipt.name or None) if rows else receipt,
+                    payment_receipt_name=receipt_name,
                 )
             )
     return rows
 
 
-def _record_one(*, organization, exam, student, subject_id, cleaned, extra, actor, request, document, document_name):
+def _record_one(
+    *, organization, exam, student, subject_id, cleaned, extra, actor, request, document, document_name,
+    payment_receipt=None, payment_receipt_name="",
+):  # fmt: skip
     application = cleaned["applications"].get(student.pk)
     enrollment = (cleaned.get("documented") or {}).get(student.pk)
     if application is None and enrollment is not None:
@@ -227,6 +247,8 @@ def _record_one(*, organization, exam, student, subject_id, cleaned, extra, acto
         note=cleaned["note"],
         document=document or "",
         document_name=document_name,
+        payment_receipt=payment_receipt or "",
+        payment_receipt_name=payment_receipt_name,
         application=application,
         extra_attempts=max(1, int(extra or 1)),
         granted_by=actor,
@@ -234,6 +256,8 @@ def _record_one(*, organization, exam, student, subject_id, cleaned, extra, acto
     )
     if not isinstance(document, str):
         retake_files.track(grant.document)
+    if payment_receipt is not None and not isinstance(payment_receipt, str):
+        retake_files.track(grant.payment_receipt)
     if application is not None:
         retake_decisions.mark_exam_granted(application=application, actor=actor, grant=grant, request=request)
     return grant

@@ -128,7 +128,8 @@
     /* Hansı təqdimat lazımdır: "period" (bitmiş dövr), "appeal", "correction" və ya "" (heç biri). */
     function justificationNeed(host, summary) {
         var retakes = retakeChanges(host);
-        var retakeAppeals = retakes.filter(function (item) { return item.appeal; }).length;
+        // 2026-12-13: apellyasiya modalı müəllim + səbəbi sətir-sətir daşıyır (`selfDoc`) → ortaq «Qeyd» tələb etmir.
+        var retakeAppeals = retakes.filter(function (item) { return item.appeal && !item.selfDoc; }).length;
         var retakeChangesCount = retakes.filter(function (item) { return !item.appeal && item.old !== ""; }).length;
         var appeals = appealChanges(host).length + retakeAppeals;
         if (submissionRequired(host) && (summary.writes || appeals || retakes.length)) {

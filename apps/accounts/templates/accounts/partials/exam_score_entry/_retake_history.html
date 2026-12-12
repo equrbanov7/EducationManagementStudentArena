@@ -1,5 +1,15 @@
 {% load i18n %}{% comment %}Bal tarixçəsi çekmecəsində 25 % hissəsi (sahib 2026-12-09) — `row.rt.events` (müraciətin `RESULT_RECORDED`
-hadisələri: «Təkrar imtahan (25%)» / «Təkrar imtahan apellyasiyası», kim, nə vaxt, sənəd). Append-only — heç nə silinmir.{% endcomment %}
+hadisələri: «Təkrar imtahan (25%)» / «Təkrar imtahan apellyasiyası», kim, nə vaxt, sənəd). Append-only — heç nə silinmir.
+2026-12-13: verilmiş şansın icazə sənədi + (varsa) ödəniş çeki də burada açılır.{% endcomment %}
+{% if row.rt.grant_document_url or row.rt.receipt_url %}
+<h3 class="ese-hist__title">{% trans "Verilmiş 25% şansı" context "registrar.exam_score_retake" %}</h3>
+<ul class="ese-history__list">
+  <li class="ese-history__item">
+    {% if row.rt.grant_document_url %}<a class="ese-history__doc" href="{{ row.rt.grant_document_url }}" target="_blank" rel="noopener"><i class="fas fa-file-lines" aria-hidden="true"></i> {% trans "icazə sənədi" context "registrar.exam_score_retake" %}</a>{% endif %}
+    {% if row.rt.receipt_url %}<a class="ese-history__doc" href="{{ row.rt.receipt_url }}" target="_blank" rel="noopener"><i class="fas fa-receipt" aria-hidden="true"></i> {% trans "ödəniş çeki" context "registrar.exam_score_retake" %}</a>{% endif %}
+  </li>
+</ul>
+{% endif %}
 {% if row.rt.events %}
 <h3 class="ese-hist__title">{% trans "Təkrar imtahan (25%)" context "registrar.exam_score_retake" %} ({{ row.rt.events|length }})</h3>
 <ul class="ese-history__list">
@@ -10,6 +20,7 @@ hadisələri: «Təkrar imtahan (25%)» / «Təkrar imtahan apellyasiyası», ki
     <span class="ems-badge {% if event.appeal %}ems-badge--info{% else %}ems-badge--warning{% endif %}">{{ event.label }}</span>
     {% if event.online %}<span class="ems-badge ems-badge--muted">{% trans "onlayn" context "registrar.exam_score_retake" %}</span>{% endif %}
     {% if event.note %}<span class="ese-history__note">{{ event.note }}</span>{% endif %}
+    {% if event.appeal_teacher %}<span class="ese-history__reason">{% trans "düzəliş:" context "registrar.exam_score_retake" %} {{ event.appeal_teacher }}</span>{% endif %}
     <span class="ese-history__by">{{ event.by }}</span>
     {% if event.document_url %}<a class="ese-history__doc" href="{{ event.document_url }}" target="_blank" rel="noopener">{% trans "sənəd" context "registrar.exam_score_retake" %}</a>{% endif %}
   </li>

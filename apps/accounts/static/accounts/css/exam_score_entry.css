@@ -10,8 +10,16 @@
    düzəlişlər — hamısı `--ems-*` tokenləri ilə; inline stil yoxdur (CSP).
    ═══════════════════════════════════════════════════════════════════════════ */
 .ese {
-    max-width: 1240px;
+    /* 2026-12-13 (sahib): cədvəl dar qalırdı, sağda böyük boş yer vardı — 25 % + apellyasiya sütunları ilə
+       siyahı genişdir; konteyner enini artırdıq ki, `.profile-main`-in (max-width yoxdur) bütün enini tutsun. */
+    max-width: 1600px;
     color: var(--ems-text);
+}
+
+/* Tam səhifə rejimi (menyusuz, `?ese_full=1`) — ekranın bütün enindən istifadə. */
+.profile-page--full .ese,
+html.ese-full-page .profile-page .ese {
+    max-width: none;
 }
 
 .ese .ems-steps {
@@ -194,6 +202,29 @@
 
 .ese-guest-divider__cell .fas {
     margin-right: 6px;
+}
+
+/* Sahib 2026-12-13 (7-ci tələb): «Alt qrup balı» sütunu — yalnız oxu + host ekrana keçid. */
+.ese-td--subgroup,
+.ese-th--subgroup {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.ese-subgroup-link {
+    font-weight: 700;
+    color: var(--ems-primary-600, #2563eb);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.ese-subgroup-link:hover,
+.ese-subgroup-link:focus-visible {
+    color: var(--ems-primary-700, #1e40af);
+}
+
+.ese-subgroup-none {
+    color: var(--ems-muted-500, #94a3b8);
 }
 
 .ese-letter {

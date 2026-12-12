@@ -33,6 +33,9 @@ def fill_retake(request, section, *, service) -> None:
         correction_mode=bool(section.get("correction_mode")),
         window=service.exam_score_assessment.edit_window(),
     )
+    # Apellyasiya modalı (sahib 2026-12-13): düzəlişi edən müəllim siyahısı — yalnız apellyasiya yaza bilənə lazımdır.
+    if section.get("can_appeal"):
+        section["appeal_teachers"] = exam_score_retake.appeal_teacher_choices(section["offering"])
 
 
 __all__ = ["fill_retake"]

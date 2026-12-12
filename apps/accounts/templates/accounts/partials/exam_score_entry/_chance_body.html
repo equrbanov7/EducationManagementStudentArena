@@ -13,6 +13,7 @@
      data-msg-empty="{% trans 'Hələ şans verilməyib.' context 'registrar.exam_score_retake' %}"
      data-label-by="{% trans 'verən' context 'registrar.exam_score_retake' %}"
      data-label-document="{% trans 'sənəd' context 'registrar.exam_score_retake' %}"
+     data-label-receipt="{% trans 'ödəniş çeki' context 'registrar.exam_score_retake' %}"
      data-label-by-document="{% trans 'sənəd əsasında, ödənişsiz' context 'registrar.exam_score_retake' %}"
      data-label-retake-on="{% trans '«Təkrar imtahan (25%)» xanası açıqdır.' context 'registrar.exam_score_retake' %}">
   <p class="ese-chance__student"><b data-ese-chance-student>—</b> <span class="ese-chance__username" data-ese-chance-username></span></p>
@@ -51,6 +52,9 @@
       <textarea class="ems-input" name="note" rows="2" maxlength="2000" data-ese-chance-note></textarea></label>
     <label class="ems-field"><span class="ems-field__label">{% trans "Əsas sənəd (PDF / Word / şəkil, 10 MB)" context "registrar.exam_score_retake" %} *</span>
       <input type="file" class="ems-input" name="document" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" data-ese-chance-document></label>
+    {% comment %}Sahib 2026-12-13: «25% müraciəti» şansında ödəniş çeki — İSTƏYƏ BAĞLI (icazə sənədindən ayrı).{% endcomment %}
+    <label class="ems-field"><span class="ems-field__label">{% trans "Ödəniş çeki (PDF / şəkil, 10 MB)" context "registrar.exam_score_retake" %} <span class="ese-chance__optional">— {% trans "istəyə bağlı" context "registrar.exam_score_retake" %}</span></span>
+      <input type="file" class="ems-input" name="payment_receipt" accept=".pdf,.jpg,.jpeg,.png" data-ese-chance-receipt></label>
     <p class="ems-msg ems-msg--danger" data-ese-chance-error role="alert" hidden></p>
     <div class="ese-chance__actions">
       <button type="submit" class="ems-btn ems-btn--primary" data-ese-chance-submit><i class="fas fa-check" aria-hidden="true"></i> {% trans "Şansı ver" context "registrar.exam_score_retake" %}</button>

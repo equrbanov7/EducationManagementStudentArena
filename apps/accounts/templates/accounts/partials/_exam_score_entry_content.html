@@ -36,15 +36,15 @@ tavan), «Yekun» sətirlər + apellyasiya / RİM rejimi (`_modebar.html`), qara
 yapışan tələbə sütunu və zebradan fərqli hover (`exam_score_entry_table.css`).
 2026-12-12 (sahib): yadda saxlamadan sonra yoxlama — «bu tələbələrin balı yadda saxlanmadı» zolağı
 (`exam_score_entry/_verify_banner.html`, `exam_score_entry_verify.{css,js}`).{% endcomment %}
-<link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry.css' %}?v=20260914-3">
+<link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry.css' %}?v=20261213-sg">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_w2.css' %}?v=20261119-doc">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_lock.css' %}?v=20260926-2">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_assessment.css' %}?v=20261025-1">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_appeal.css' %}?v=20261118-1">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_exempt.css' %}?v=20261208-1">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_concession.css' %}?v=20261209-b2">
-<link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_table.css' %}?v=20261209-1">
-<link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_retake.css' %}?v=20261209-1">
+<link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_table.css' %}?v=20261213-hover">
+<link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_retake.css' %}?v=20261213-r4">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_verify.css' %}?v=20261212-1">
 
 {% trans "Yazılı imtahan kağız üzərində keçir — nəticəni sistemə İmtahan Mərkəzi köçürür. Qrupu və fənni seçin, vərəq məlumatlarını (tarix, müəllim, protokol) yazın, sonra balları siyahıda daxil edin və ya XLSX/CSV faylından yükləyin." context "registrar.exam_score_entry" as ese_subtitle %}
@@ -228,17 +228,19 @@ yapışan tələbə sütunu və zebradan fərqli hover (`exam_score_entry_table.
      data-leave-body="{% trans 'Daxil etdiyiniz ballar hələ sistemə yazılmayıb (qaralama saxlanılıb). Səhifədən çıxmaq istəyirsiniz?' context 'registrar.exam_score_entry' %}"
      data-leave-confirm="{% trans 'Çıx' context 'registrar.exam_score_entry' %}"
      data-leave-cancel="{% trans 'Qal' context 'registrar.exam_score_entry' %}"></div>
-<script defer src="{% static 'accounts/js/exam_score_entry.js' %}?v=20261208-1"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry.js' %}?v=20261213-direct"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_keys.js' %}?v=20261118-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_columns.js' %}?v=20261117-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_appeal.js' %}?v=20261118-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_concession.js' %}?v=20261209-b2"></script>
-<script defer src="{% static 'accounts/js/exam_score_entry_retake.js' %}?v=20261209-1"></script>
-<script defer src="{% static 'accounts/js/exam_score_entry_chance.js' %}?v=20261209-2"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_retake.js' %}?v=20261213-appeal"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_retake_appeal.js' %}?v=20261213-1"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_chance.js' %}?v=20261213-receipt"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_stale.js' %}?v=20261209-1"></script>
-<script defer src="{% static 'accounts/js/exam_score_entry_confirm.js' %}?v=20261212-r1"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_confirm.js' %}?v=20261213-rt-appeal"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_nav.js' %}?v=20261117-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_window.js' %}?v=20261209-off"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_draft.js' %}?v=20261209-b3"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_verify.js' %}?v=20261212-1"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_hover.js' %}?v=20261213-1"></script>
 <script defer src="{% static 'accounts/js/profile/exam_score_import.js' %}?v=20261117-1"></script>

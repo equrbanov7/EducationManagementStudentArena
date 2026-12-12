@@ -41,6 +41,10 @@ from .models import Enrollment, ExamAssessment, ExamScoreEntryKind, FinalGrade
 
 _CTX = "registrar.exam_score_retake"
 
+#: 2026-12-13 (sahib): apellyasiya modalının sətir-sətir sahələri — düzəlişi edən müəllim + səbəb (yazılı, EXAMSCORE-02).
+APPEAL_TEACHER_PREFIX = "retake_appeal_teacher__"
+APPEAL_NOTE_PREFIX = "retake_appeal_note__"
+
 
 def _uuid(value):
     try:
@@ -50,19 +54,30 @@ def _uuid(value):
 
 
 def cells_from_post(post) -> dict:
-    """``{enrollment_id: {"score": raw | None, "appeal": raw | None}}`` — boş xana atılır (toxunma)."""
+    """``{enrollment_id: {"score"|"appeal": raw, "appeal_teacher", "appeal_note"}}`` — boş bal xanası atılır.
+
+    Apellyasiya modalının müəllim / səbəb sahələri yalnız apellyasiya BALI olan sətirdə mənalıdır: bal yoxdursa
+    (sırf teacher/note qalan) sətir atılır (son süzgəc)."""
     cells: dict = {}
     for key, raw in (post or {}).items():
         text = str(raw or "").strip()
-        if not text:
+        if key.startswith(APPEAL_TEACHER_PREFIX):
+            cells.setdefault(key[len(APPEAL_TEACHER_PREFIX) :], {})["appeal_teacher"] = text
+        elif key.startswith(APPEAL_NOTE_PREFIX):
+            cells.setdefault(key[len(APPEAL_NOTE_PREFIX) :], {})["appeal_note"] = text
+        elif not text:
             continue
-        if key.startswith(reads.APPEAL_PREFIX):
+        elif key.startswith(reads.APPEAL_PREFIX):
             cell = cells.setdefault(key[len(reads.APPEAL_PREFIX) :], {})
             cell["appeal"], cell["appeal_orig"] = text, exam_score_stale.orig_from_post(post, key)
         elif key.startswith(reads.SCORE_PREFIX):
             cell = cells.setdefault(key[len(reads.SCORE_PREFIX) :], {})
             cell["score"], cell["score_orig"] = text, exam_score_stale.orig_from_post(post, key)
-    return {key: value for key, value in cells.items() if _uuid(key) is not None}
+    return {
+        key: value
+        for key, value in cells.items()
+        if _uuid(key) is not None and (value.get("score") is not None or value.get("appeal") is not None)
+    }
 
 
 def midterm_refused_message() -> str:
@@ -157,6 +172,8 @@ def save_cells(
         "note": note,
         "evidence": evidence,
         "cap": cap_for(offering, ExamAssessment.FINAL),
+        # Apellyasiya düzəlişini edən müəllim (modal) — serverdə ad həlli + icazəli çoxluq yoxlaması (sahib 2026-12-13).
+        "appeal_teachers": reads.appeal_teacher_names(offering),
     }
     for key, cell in cells.items():
         enrollment = enrollments.get(key)
@@ -232,7 +249,13 @@ def _save_one(enrollment, state, cell, *, has_final, **ctx) -> int:
         if written:
             state = reads.states_for([enrollment.pk])[str(enrollment.pk)]
     if appeal_raw is not None:
-        written += _write_appeal(state, _clean(appeal_raw, ctx["cap"]), **ctx)
+        written += _write_appeal(
+            state,
+            _clean(appeal_raw, ctx["cap"]),
+            appeal_teacher=cell.get("appeal_teacher"),
+            appeal_note=cell.get("appeal_note"),
+            **ctx,
+        )
     return written
 
 
@@ -306,7 +329,10 @@ def _note(note, reason) -> str:
     return f"{reason}: {text}".strip(": ") if reason and text else text or str(reason or "")
 
 
-def _write_appeal(state, value, *, by_user, organization, request, policy, rules, note, evidence, **_):
+def _write_appeal(
+    state, value, *, by_user, organization, request, policy, rules, note, evidence,
+    appeal_teachers=None, appeal_teacher=None, appeal_note=None, **_,
+):  # fmt: skip
     if not state.completed:
         raise ValidationError(reads.no_result_message())
     if _same(value, state.appeal):
@@ -315,6 +341,16 @@ def _write_appeal(state, value, *, by_user, organization, request, policy, rules
         raise change_blocked_error()
     if not rules.can_appeal:
         raise PermissionDenied(reads.appeal_role_message())
+    # 2026-12-13: apellyasiya modalı sətir-sətir səbəb (yazılı) + düzəlişi edən müəllim verir; yoxdursa ortaq
+    # dialoq qeydindən istifadə olunur. Müəllim icazəli çoxluğa (açılış müəllimi + paylaşımlar) görə yoxlanılır.
+    reason_note = str(appeal_note or "").strip() or note
+    teacher_id, teacher_name = "", ""
+    tid = str(appeal_teacher or "").strip()
+    if tid:
+        names = appeal_teachers or {}
+        if tid not in names:
+            raise ValidationError(reads.appeal_teacher_message())
+        teacher_id, teacher_name = tid, names[tid]
     document = evidence
     if document is not None and hasattr(document, "seek"):
         document.seek(0)
@@ -323,9 +359,11 @@ def _write_appeal(state, value, *, by_user, organization, request, policy, rules
         organization=organization,
         application_id=state.application.pk,
         score=value,
-        note=_note(note, ""),  # 2026-12-12 (EXAMSCORE-02): boş səbəb rədd olunur (record_appeal), defolt mətn yoxdur
+        note=_note(reason_note, ""),  # 2026-12-12 (EXAMSCORE-02): boş səbəb rədd olunur (record_appeal)
         document=document,
         request=request,
+        appeal_teacher_id=teacher_id,
+        appeal_teacher_name=teacher_name,
     )
     return 1
 

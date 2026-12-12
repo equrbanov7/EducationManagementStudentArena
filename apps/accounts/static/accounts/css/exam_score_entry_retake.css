@@ -90,3 +90,9 @@
     display: flex;
     justify-content: flex-end;
 }
+
+.ese-chance__optional {
+    color: var(--ems-text-muted);
+    font-weight: 400;
+    font-size: 0.85em;
+}

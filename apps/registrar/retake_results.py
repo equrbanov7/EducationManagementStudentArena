@@ -383,8 +383,15 @@ def appeal_recordable(application) -> bool:
 
 
 @transaction.atomic
-def record_appeal(*, actor, organization, application_id, score, note="", document=None, request=None):
-    """Tamamlanmış 25 % müraciətinin apellyasiya balı → ``ResitRecord`` + ``RESULT_RECORDED`` (``appeal: True``)."""
+def record_appeal(
+    *, actor, organization, application_id, score, note="", document=None, request=None,
+    appeal_teacher_id=None, appeal_teacher_name="",
+):  # fmt: skip
+    """Tamamlanmış 25 % müraciətinin apellyasiya balı → ``ResitRecord`` + ``RESULT_RECORDED`` (``appeal: True``).
+
+    ``appeal_teacher_id`` / ``appeal_teacher_name`` (sahib 2026-12-13): apellyasiya düzəlişini EDƏN müəllim —
+    attribusiya hadisənin ``metadata``-sında saxlanır (``actor`` yazanı — İmtahan Mərkəzi işçisi — olaraq qalır).
+    Kağız apellyasiyasında attribusiya ``offering.instructor``-dır; 25 %-də müəllim modaldan seçilir."""
     from .exam_score_assessment import (
         appeal_document_error,
         appeal_document_required,
@@ -408,6 +415,10 @@ def record_appeal(*, actor, organization, application_id, score, note="", docume
         elif appeal_document_required() and not superadmin_waiver.waives(actor):
             raise appeal_document_error()  # superadmin sənədsiz keçir (əsas apellyasiya ilə eyni qayda)
         previous = application.result_score
+        appeal_metadata = {"appeal": True}
+        if appeal_teacher_id:
+            appeal_metadata["appeal_teacher_id"] = str(appeal_teacher_id)
+            appeal_metadata["appeal_teacher_name"] = str(appeal_teacher_name or "")[:200]
         _apply(
             application,
             value,
@@ -415,7 +426,7 @@ def record_appeal(*, actor, organization, application_id, score, note="", docume
             role=RetakeActorRole.EXAM_CENTER,
             source=application.result_source or RetakeResultSource.MANUAL,
             note=note,
-            metadata={"appeal": True},
+            metadata=appeal_metadata,
             request=request,
             document=document,
         )
@@ -434,7 +445,16 @@ def record_appeal(*, actor, organization, application_id, score, note="", docume
                 "appeal": True,
                 "note": note[:500],
                 "has_document": document is not None,
+                "appeal_teacher_id": str(appeal_teacher_id) if appeal_teacher_id else "",
             },
+        )
+    # 8-ci tələb (sahib 2026-12-13): düzəlişi edən müəllim seçildikdə kafedra müdiri + laborantına in-app bildiriş
+    # (commit-dən sonra; xətası yazını pozmur). Yalnız modaldan müəllim gələndə.
+    if appeal_teacher_id:
+        from . import exam_appeal_notify
+
+        exam_appeal_notify.notify_chair_of_appeal(
+            application=application, teacher_name=appeal_teacher_name, old_score=previous, new_score=value
         )
     return application
 
