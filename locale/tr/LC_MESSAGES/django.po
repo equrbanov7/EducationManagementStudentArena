@@ -130763,3 +130763,15 @@ msgstr "Test hesaplarının yanıtları raporlara dahil edilsin"
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda test hesablarının sorğu cavabları nəticələrə, hesabatlara və iştirak saylarına düşür — sistemi yoxlamaq üçün. Söndürüləndə test hesabı sorğunu yenə doldurur, amma cavabı yazılmır və heç bir saya düşmür."
 msgstr "Açıkken test hesaplarının anket yanıtları sonuçlara, raporlara ve katılım sayılarına dahil edilir — sistemi kontrol etmek için. Kapalıyken test hesabı anketi yine doldurabilir, ancak yanıtı kaydedilmez ve sayılmaz."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbələrin balı yadda saxlanmadı (internet və ya başqa səbəbdən). Zəhmət olmasa yenidən daxil edin:"
+msgstr "Bu öğrencilerin puanı kaydedilmedi (internet veya başka bir nedenle). Lütfen yeniden girin:"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Daxil etdiyiniz ballar xanalara qaytarılıb, sətirlər qırmızı ilə seçilib — yoxlayın və «Balları yadda saxla» düyməsini yenidən basın."
+msgstr "Girdiğiniz puanlar hücrelere geri konuldu, satırlar kırmızıyla işaretlendi — kontrol edin ve «Puanları kaydet» düğmesine yeniden basın."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Xəbərdarlığı bağla"
+msgstr "Uyarıyı kapat"

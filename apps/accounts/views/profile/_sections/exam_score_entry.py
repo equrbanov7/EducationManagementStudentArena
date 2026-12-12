@@ -356,6 +356,9 @@ def build_exam_score_entry_section(
     from .exam_score_entry_retake import fill_retake  # 2026-12-09: «Təkrar imtahan (25%)» + şans dialoqu (final)
 
     fill_retake(request, section, service=service)
+    from apps.accounts.views.exam_score_verify import pop as pop_save_verify  # 2026-12-12: yazıdan sonrakı yoxlama
+
+    section["save_verify"] = pop_save_verify(request, offering_id=offering.pk, assessment=assessment)
     _apply_roster_filters(request, section, filter_fields, service, roster_params)
     section["sheet_kind_chips"] = _exam_kind_chips(
         service,
