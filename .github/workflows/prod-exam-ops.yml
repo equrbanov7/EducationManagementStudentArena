@@ -211,4 +211,4 @@ jobs:
             -e HALLS_ROOMS="$HALL_ROOMS" \
             -e HALLS_APPLY="$APPLY_FLAG" \
             -e HALLS_UNMARK="$HALL_UNMARK" \
-            --index 1 app python manage.py shell < "$payload"
+            --index "$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sed -E 's/.*-([0-9]+)$/\1/' | sort -n | head -n1)" app python manage.py shell < "$payload"

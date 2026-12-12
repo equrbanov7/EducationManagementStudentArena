@@ -77,7 +77,7 @@ if [ -z "$APPC" ]; then
 else
   echo "### 13.1 Django (app konteyneri) gözü ilə: Loki, promtail, Prometheus"
   echo '```'
-  $COMPOSE exec -T --index 1 app python manage.py shell < "$LOGS_DIAG_DIR/prod_logs_probe.py" 2>&1 \
+  $COMPOSE exec -T --index "$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sed -E 's/.*-([0-9]+)$/\1/' | sort -n | head -n1)" app python manage.py shell < "$LOGS_DIAG_DIR/prod_logs_probe.py" 2>&1 \
     | grep -v "objects imported" | tail -80
   echo '```'
 fi

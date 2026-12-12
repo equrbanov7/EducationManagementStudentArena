@@ -89,7 +89,7 @@ jobs:
           echo "── containers ──"
           docker compose -f docker-compose.prod.yml ps --format '{{.Name}}\t{{.Status}}' || true
           echo "── app: RLS_TRANSACTION_SCOPED (effective in container) ──"
-          docker compose -f docker-compose.prod.yml exec -T --index 1 app sh -c 'echo "RLS_TRANSACTION_SCOPED=${RLS_TRANSACTION_SCOPED:-<unset>}"' || true
+          docker compose -f docker-compose.prod.yml exec -T --index "$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sed -E 's/.*-([0-9]+)$/\1/' | sort -n | head -n1)" app sh -c 'echo "RLS_TRANSACTION_SCOPED=${RLS_TRANSACTION_SCOPED:-<unset>}"' || true
           echo "── pgbouncer: pool_mode ──"
           docker compose -f docker-compose.prod.yml exec -T pgbouncer sh -c 'grep -iE "pool_mode" /etc/pgbouncer/pgbouncer.ini || true' || true
           echo "── recent app errors (last 100 lines, ERROR only) ──"

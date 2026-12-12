@@ -36,5 +36,5 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          docker exec educationmanagementstudentarena-app-1 rm -rf -- "/tmp/wcu-four-cell-history-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" || true
+          docker exec "$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sort | head -n1)" rm -rf -- "/tmp/wcu-four-cell-history-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" || true
           rm -rf -- "$RUNNER_TEMP/four-cell-history-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"

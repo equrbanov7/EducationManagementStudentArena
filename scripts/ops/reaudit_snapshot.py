@@ -10,7 +10,36 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CONTAINER = "educationmanagementstudentarena-app-1"
+
+
+def _app_container() -> str:
+    """İşləyən `app` replikasını tap (#710 rolling deploy replikaları yenidən nömrələyir)."""
+    env = os.environ.get("APP_CONTAINER")
+    if env:
+        return env
+    try:
+        out = subprocess.run(
+            [
+                "docker",
+                "ps",
+                "--filter",
+                "label=com.docker.compose.service=app",
+                "--filter",
+                "status=running",
+                "--format",
+                "{{.Names}}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+    except Exception:  # noqa: BLE001
+        return "educationmanagementstudentarena-app-1"
+    names = sorted(n for n in out.split() if n.strip())
+    return names[0] if names else "educationmanagementstudentarena-app-1"
+
+
+CONTAINER = _app_container()
 PUBLIC_SHA = "e20fe8121835f907deec3e05ea1a449758fdc6ef22a3920513516efb70bec224"
 SHA = r"[a-f0-9]{40}"
 ERROR_PREFIX = "reaudit_snapshot_error: "

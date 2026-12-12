@@ -40,7 +40,7 @@ jobs:
       - name: 🛡 İmtahan fəallığı yoxlaması
         run: |
           set -euo pipefail
-          app=$(docker ps --filter name=educationmanagementstudentarena-app-1 --format '{{.Names}}' | head -n1)
+          app=$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sort | head -n1)
           counts=$(docker exec -i "$app" python manage.py shell -c "
           from datetime import timedelta
           from django.utils import timezone

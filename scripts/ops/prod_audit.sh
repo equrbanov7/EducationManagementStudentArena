@@ -177,12 +177,12 @@ done
 
 section "7. Django: check --deploy"
 echo '```'
-$COMPOSE exec -T --index 1 app python manage.py check --deploy 2>&1 | tail -25
+$COMPOSE exec -T --index "$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sed -E 's/.*-([0-9]+)$/\1/' | sort -n | head -n1)" app python manage.py check --deploy 2>&1 | tail -25
 echo '```'
 
 section "8. Verilənlər bazası + tətbiq daxili performans zondu"
 echo '```'
-$COMPOSE exec -T --index 1 -e PROBE_HOST="$HOST" app python manage.py shell < scripts/ops/prod_perf_probe.py 2>&1 | grep -v "objects imported" | tail -120
+$COMPOSE exec -T --index "$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sed -E 's/.*-([0-9]+)$/\1/' | sort -n | head -n1)" -e PROBE_HOST="$HOST" app python manage.py shell < scripts/ops/prod_perf_probe.py 2>&1 | grep -v "objects imported" | tail -120
 echo '```'
 
 section "9. nginx access log — son 20000 sətirdə ən yavaş/ən çox 5xx"

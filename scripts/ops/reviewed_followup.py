@@ -11,7 +11,35 @@ from pathlib import Path
 from journal_export_pack import ROOT, envelope_digest, sha
 from syllabus_content_scope import REGISTRY_SHA
 
-CONTAINER = "educationmanagementstudentarena-app-1"
+
+def _app_container() -> str:
+    """İşləyən `app` replikasını tap (#710 rolling deploy replikaları yenidən nömrələyir)."""
+    env = os.environ.get("APP_CONTAINER")
+    if env:
+        return env
+    try:
+        out = subprocess.run(
+            [
+                "docker",
+                "ps",
+                "--filter",
+                "label=com.docker.compose.service=app",
+                "--filter",
+                "status=running",
+                "--format",
+                "{{.Names}}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+    except Exception:  # noqa: BLE001
+        return "educationmanagementstudentarena-app-1"
+    names = sorted(n for n in out.split() if n.strip())
+    return names[0] if names else "educationmanagementstudentarena-app-1"
+
+
+CONTAINER = _app_container()
 HEX = r"[a-f0-9]{64}"
 UUID = r"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"
 PUBLIC_PEM_SHA = "e20fe8121835f907deec3e05ea1a449758fdc6ef22a3920513516efb70bec224"

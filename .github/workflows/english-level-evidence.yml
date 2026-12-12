@@ -39,6 +39,6 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          docker exec educationmanagementstudentarena-app-1 rm -rf -- "/tmp/wcu-english-level-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" || true
+          docker exec "$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sort | head -n1)" rm -rf -- "/tmp/wcu-english-level-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" || true
           rm -rf -- "$RUNNER_TEMP/english-level-artifact-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           rm -rf -- "$RUNNER_TEMP/english-level-private-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"

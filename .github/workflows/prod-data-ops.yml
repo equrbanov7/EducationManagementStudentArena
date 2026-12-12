@@ -1037,6 +1037,12 @@ jobs:
       DATE_TO: ${{ github.event.inputs.date_to }}
       REPLACE_TEACHER_SLOTS: ${{ github.event.inputs.replace_teacher_slots }}
     steps:
+      - name: "🧭 İşləyən app konteyneri (#710)"
+        run: |
+          set -euo pipefail
+          c="$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sort | head -n1 || true)"
+          [ -n "$c" ] || c="educationmanagementstudentarena-app-1"
+          echo "APP_CONTAINER=$c" >> "$GITHUB_ENV"
       - name: 📥 Checkout (struktur planı)
         if: (((github.event.inputs.command == 'repair_si135_legacy_roster' || github.event.inputs.command == 'repair_bi_mu536_legacy_roster') || github.event.inputs.command == 'repair_tspx_legacy_roster' || github.event.inputs.command == 'repair_reviewed_workload_batch' || (github.event.inputs.command == 'repair_reviewed_journal_content' || github.event.inputs.command == 'undo_reviewed_four_cells') || github.event.inputs.command == 'recover_mr46_syllabus' || github.event.inputs.command == 'recover_mr27_journal' || github.event.inputs.command == 'recover_six_workload_syllabi' || github.event.inputs.command == 'repair_qosqar_modelling' || (github.event.inputs.command == 'recover_empty_workload_syllabi' || (github.event.inputs.command == 'recover_genetics_workload_syllabus' || github.event.inputs.command == 'recover_named_workload_syllabi')) || github.event.inputs.command == 'recover_workload_syllabi' || github.event.inputs.command == 'apply_org_structure' || github.event.inputs.command == 'repair_233ke_group_alias' || github.event.inputs.command == 'repair_sbio235_workload' || github.event.inputs.command == 'repair_cavid_source_batch') || (github.event.inputs.command == 'repair_applied_math_journal')) || (github.event.inputs.command == 'repair_qosqar_journals') || github.event.inputs.command == 'repair_master_degree_metadata' || (github.event.inputs.command == 'repair_it8179_load') || github.event.inputs.command == 'repair_reviewed_chair_contacts' || github.event.inputs.command == 'repair_biostat_seminar_share' || github.event.inputs.command == 'repair_mr34_teacher_load' || github.event.inputs.command == 'recover_govher_syllabi'
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
