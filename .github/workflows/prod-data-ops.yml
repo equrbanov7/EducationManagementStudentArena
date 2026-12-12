@@ -475,7 +475,10 @@
 #   create_quiz_test_accounts_w_20261212 — sahib 2026-12-12: 25 MÜVƏQQƏTİ test tələbə hesabı, üçüncü dəst (testuserw1 …
 #       testuserw25, parol koddadır — sahibin istəyi), «testqrupw» qrupunda; məntiq create_quiz_test_accounts_20261120 ilə
 #       eynidir. `batch` boş — yarat; `batch=undo` — sil (apply=true + confirm=APPLY). Loga YALNIZ saylar (`quiz_test_w:`).
-#   setup_quiz_test_groups_20261212 — sahib 2026-12-12: TestQrup 3-cü, testqrupaz 4-cü, testqrupw 2-ci kurs (qrup kursu +
+#   create_quiz_test_accounts_u_20261212 — sahib 2026-12-12: 30 MÜVƏQQƏTİ test tələbə hesabı, dördüncü dəst (testuseru1 …
+#       testuseru30, parol koddadır — sahibin istəyi), «testqrupu» qrupunda; 4-cü kurs Filologiya. Məntiq
+#       create_quiz_test_accounts_20261120 ilə eynidir. `batch` boş — yarat; `batch=undo` — sil. Loga `quiz_test_u:`.
+#   setup_quiz_test_groups_20261212 — sahib 2026-12-12: TestQrup 3-cü, testqrupaz 4-cü, testqrupw 2-ci kurs (+ testqrupu 4-cü) (qrup kursu +
 #       kohort + qeydlərin qəbul ili); testqrupw Filologiyanın real ixtisasına (random). `batch=undo` — geri qaytar.
 #   create_quiz_test_accounts_az_20261203 — sahib 2026-12-03: quiz üçün 20 MÜVƏQQƏTİ test tələbə hesabı, ikinci dəst
 #       (testuseraz1 … testuseraz20, parol koddadır — sahibin istəyi), kök «testqrupaz» qrupunda; ilk-giriş / OTP / profil
@@ -573,9 +576,9 @@
 #   restore_archived_students — səhvən «məzun» (arxiv) sayılmış CARİ tələbənin girişi (sahib 2026-10-27, 131 T): `teacher`
 #       = istifadəçi adları (vergüllə), `batch` = boş və ya yer-tutucu 1950 qəbul ilinin düzəlişi. Yalnız aktiv `enrolled`
 #       qeydi olan, «Xaric …» qrupunda olmayan arxiv hesab; auditli `restore_archived_account`. Loga YALNIZ saylar.
-#   grant_temporary_superuser — sahibin öz hesabına MÜVƏQQƏTİ tam superadmin girişi (sahib 2026-10-27: «sonra geri
-#       alarıq»): `teacher` = istifadəçi adı, `batch` = gün sayı (1–14) və ya `revoke` (yalnız bu əmrin verdiyini geri
-#       alır). Audit sətri yazılır; loga YALNIZ vəziyyət sətri.
+#   grant_temporary_superuser — YALNIZ GERİ ALMA (təhlükəsizlik auditi 2026-12-12; sahib 2026-10-27 müvəqqəti superadmini
+#       ləğv etdi): `teacher` = istifadəçi adı, `batch` = `revoke` (yalnız bu əmrin vaxtilə verdiyini geri alır). Vermək
+#       bağlıdır. Audit sətri yazılır; loga YALNIZ vəziyyət sətri.
 #   surveys_test_account_probe — YALNIZ OXU (sahib 2026-12-10): test hesablarından neçəsi bu gün açıq sorğunu inbox-da
 #       görür və neçəsi sorğu hədəfinə düşür (0 olmalıdır). Loga YALNIZ «survey_test_probe: açar=say …» sətri.
 #   diagnose_journal_access — YALNIZ OXU (sahib 2026-10-26: «müəllimdə yeni dərs yeri görünmür»): `batch` = jurnalın
@@ -807,6 +810,7 @@ on:
           - create_quiz_test_accounts_20261120
           - create_quiz_test_accounts_az_20261203
           - create_quiz_test_accounts_w_20261212
+          - create_quiz_test_accounts_u_20261212
           - setup_quiz_test_groups_20261212
           - place_quiz_test_groups_20261211
           - attach_course_groups_20261201
@@ -1037,6 +1041,12 @@ jobs:
       DATE_TO: ${{ github.event.inputs.date_to }}
       REPLACE_TEACHER_SLOTS: ${{ github.event.inputs.replace_teacher_slots }}
     steps:
+      - name: "🧭 İşləyən app konteyneri (#710)"
+        run: |
+          set -euo pipefail
+          c="$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sort | head -n1 || true)"
+          [ -n "$c" ] || c="educationmanagementstudentarena-app-1"
+          echo "APP_CONTAINER=$c" >> "$GITHUB_ENV"
       - name: 📥 Checkout (struktur planı)
         if: (((github.event.inputs.command == 'repair_si135_legacy_roster' || github.event.inputs.command == 'repair_bi_mu536_legacy_roster') || github.event.inputs.command == 'repair_tspx_legacy_roster' || github.event.inputs.command == 'repair_reviewed_workload_batch' || (github.event.inputs.command == 'repair_reviewed_journal_content' || github.event.inputs.command == 'undo_reviewed_four_cells') || github.event.inputs.command == 'recover_mr46_syllabus' || github.event.inputs.command == 'recover_mr27_journal' || github.event.inputs.command == 'recover_six_workload_syllabi' || github.event.inputs.command == 'repair_qosqar_modelling' || (github.event.inputs.command == 'recover_empty_workload_syllabi' || (github.event.inputs.command == 'recover_genetics_workload_syllabus' || github.event.inputs.command == 'recover_named_workload_syllabi')) || github.event.inputs.command == 'recover_workload_syllabi' || github.event.inputs.command == 'apply_org_structure' || github.event.inputs.command == 'repair_233ke_group_alias' || github.event.inputs.command == 'repair_sbio235_workload' || github.event.inputs.command == 'repair_cavid_source_batch') || (github.event.inputs.command == 'repair_applied_math_journal')) || (github.event.inputs.command == 'repair_qosqar_journals') || github.event.inputs.command == 'repair_master_degree_metadata' || (github.event.inputs.command == 'repair_it8179_load') || github.event.inputs.command == 'repair_reviewed_chair_contacts' || github.event.inputs.command == 'repair_biostat_seminar_share' || github.event.inputs.command == 'repair_mr34_teacher_load' || github.event.inputs.command == 'recover_govher_syllabi'
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -2279,6 +2289,18 @@ jobs:
                 echo "batch yalnız 'undo' ola bilər" >&2; exit 2
               fi
               ;;
+            create_quiz_test_accounts_u_20261212)
+              # Sahib 2026-12-12: 30 müvəqqəti test hesabı (testuseru1..30, testqrupu; sabitlər koddadır).
+              # batch boş — yarat / yenilə; batch=undo — bu əmrin yaratdıqlarını sil (apply=true + confirm=APPLY).
+              actor="$(superadmin_actor)"; test -n "$actor" || { echo "aktiv superadmin tapılmadı" >&2; exit 1; }
+              echo "::add-mask::$actor"
+              args=(--org "$ORG" --actor "$actor")
+              if [ "$BATCH" = "undo" ]; then
+                args+=(--undo)
+              elif [ -n "$BATCH" ]; then
+                echo "batch yalnız 'undo' ola bilər" >&2; exit 2
+              fi
+              ;;
             setup_quiz_test_groups_20261212)
               # Sahib 2026-12-12: test qruplarının kursu (3/4/2) + testqrupw Filologiyaya; batch=undo — geri qaytar.
               args=(--org "$ORG")
@@ -3077,13 +3099,10 @@ jobs:
             grant_temporary_superuser)
               { [ "${#TEACHER}" -le 150 ] && match "$TEACHER" '^[A-Za-z0-9._-]{1,150}$'; } \
                 || { echo "teacher (istifadəçi adı) formatı: ad.soyad" >&2; exit 2; }
-              args=("--username=$TEACHER")
-              if [ "$BATCH" = "revoke" ]; then
-                args+=(--revoke)
-              elif [ -n "$BATCH" ]; then
-                match "$BATCH" '^[0-9]{1,2}$' || { echo "batch = gün sayı (1–14) və ya revoke" >&2; exit 2; }
-                args+=("--days=$BATCH")
-              fi
+              # Təhlükəsizlik auditi 2026-12-12 (BACKEND-01): sahib 2026-10-27 müvəqqəti superadmini ləğv etdi
+              # («yığışdır») — workflow yalnız GERİ ALIR; yeni superadmin vermək buradan mümkün deyil.
+              [ "$BATCH" = "revoke" ] || { echo "yalnız batch=revoke (superadmin vermək bağlıdır)" >&2; exit 2; }
+              args=("--username=$TEACHER" --revoke)
               ;;
             diagnose_journal_access)
               # Sahib 2026-10-26: «Yeni dərs» niyə görünmür — yalnız oxu; `batch` = açılışın UUID-i, `teacher` = istifadəçi.
@@ -3662,6 +3681,17 @@ jobs:
             # Loga YALNIZ «quiz_test_w:» sətirləri (saylar, rejim, paket id — parol / ad yoxdur) və rədd kodu.
             docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
             grep -E '^quiz_test_w: [a-z_]+=[a-z0-9_-]+( [a-z_]+=[a-z0-9_-]+)*$' "$RUNNER_TEMP/out.log" | head -n 20 > "$RUNNER_TEMP/summary.log" || true
+            cat "$RUNNER_TEMP/summary.log"
+            if [ "${status:-0}" != 0 ]; then
+              grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
+              rm -f "$RUNNER_TEMP/out.log"
+              exit "$status"
+            fi
+            rm -f "$RUNNER_TEMP/out.log"
+          elif [ "$COMMAND" = "create_quiz_test_accounts_u_20261212" ]; then
+            # Loga YALNIZ «quiz_test_u:» sətirləri (saylar, rejim, paket id — parol / ad yoxdur) və rədd kodu.
+            docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
+            grep -E '^quiz_test_u: [a-z_]+=[a-z0-9_-]+( [a-z_]+=[a-z0-9_-]+)*$' "$RUNNER_TEMP/out.log" | head -n 20 > "$RUNNER_TEMP/summary.log" || true
             cat "$RUNNER_TEMP/summary.log"
             if [ "${status:-0}" != 0 ]; then
               grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true

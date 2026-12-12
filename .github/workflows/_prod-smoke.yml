@@ -273,7 +273,7 @@ jobs:
             echo "::error::❌ promtail still mounts docker.sock"; exit 1
           fi
           for _ in $(seq 1 36); do
-            if $COMPOSE exec -T --index 1 app python -c "import json, urllib.request; v = json.load(urllib.request.urlopen('http://loki:3100/loki/api/v1/label/container/values', timeout=5)).get('data') or []; raise SystemExit(0 if v else 1)"; then
+            if $COMPOSE exec -T --index "$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sed -E 's/.*-([0-9]+)$/\1/' | sort -n | head -n1)" app python -c "import json, urllib.request; v = json.load(urllib.request.urlopen('http://loki:3100/loki/api/v1/label/container/values', timeout=5)).get('data') or []; raise SystemExit(0 if v else 1)"; then
               echo "✅ docker-socket-proxy: GET only (POST/INFO denied); promtail → proxy → Loki works."
               exit 0
             fi

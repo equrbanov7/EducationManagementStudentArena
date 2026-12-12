@@ -47,6 +47,18 @@ görünüş stabillik … titlelər 2 dəfə təkrarlanmasın»):
             </h2>
 
             <div class="info-grid profile-form-grid">
+                {% comment %}Təhlükəsizlik auditi 2026-12-12 (CAB-C01): qurum tələbəsinin adı/soyadı rəsmi sənədlərə (transkript,
+                arayış, sertifikat) düşür — özü dəyişə bilmir; düzəlişi RİM edir. Server də POST-dakı adı nəzərə almır.{% endcomment %}
+                {% if profile.is_academics_locked and role_capabilities.is_student %}
+                <div class="info-item">
+                    <span class="info-label">{% trans "first_name" context "profile.edit" %}</span>
+                    <div class="info-value info-value--readonly">{{ user.first_name }}</div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">{% trans "last_name" context "profile.edit" %}</span>
+                    <div class="info-value info-value--readonly">{{ user.last_name }}</div>
+                </div>
+                {% else %}
                 <div class="info-item">
                     <label class="info-label" for="first_name">{% trans "first_name" context "profile.edit" %} *</label>
                     <input type="text" class="form-control" id="first_name" name="first_name"
@@ -57,6 +69,7 @@ görünüş stabillik … titlelər 2 dəfə təkrarlanmasın»):
                     <input type="text" class="form-control" id="last_name" name="last_name"
                            value="{{ user.last_name }}" maxlength="150" required>
                 </div>
+                {% endif %}
                 <div class="info-item">
                     <label class="info-label" for="email">{% trans "email" context "profile.edit" %} *</label>
                     <input type="email" class="form-control" id="email" name="email"

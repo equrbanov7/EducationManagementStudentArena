@@ -119,4 +119,4 @@ jobs:
         if: always()
         run: |
           rm -rf "$RUNNER_TEMP/restore"
-          docker exec educationmanagementstudentarena-app-1 sh -c 'rm -f /tmp/plan.jsonl.gz' || true
+          docker exec "$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sort | head -n1)" sh -c 'rm -f /tmp/plan.jsonl.gz' || true

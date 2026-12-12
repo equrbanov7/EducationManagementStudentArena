@@ -133380,3 +133380,313 @@ msgstr "Wenn Sie eine Person auswählen, sieht und beantwortet in dieser Abteilu
 msgctxt "applications.content"
 msgid "Yalnız ünvanlanan şəxs görür"
 msgstr "Nur für die adressierte Person sichtbar"
+
+msgctxt "accounts.change_oversight"
+msgid "Bal başqa istifadəçinin adından baxış rejimində yazılıb."
+msgstr "Die Note wurde im Modus „Als anderer Benutzer ansehen“ eingetragen."
+
+msgctxt "accounts.change_oversight"
+msgid "Bir gündə çoxlu jurnal"
+msgstr "Viele Journale an einem Tag"
+
+msgctxt "accounts.change_oversight"
+msgid "Bir saatda çoxlu düzəliş"
+msgstr "Viele Korrekturen in einer Stunde"
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Bir şəxs bir gündə %(n)s və ya daha çox jurnalda yazılmış xananı dəyişib."
+msgstr "Eine Person hat an einem Tag eingetragene Zellen in %(n)s oder mehr Journalen geändert."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Bir şəxs bir saat ərzində %(n)s və ya daha çox yazılmış xananı dəyişib."
+msgstr "Eine Person hat innerhalb einer Stunde %(n)s oder mehr eingetragene Zellen geändert."
+
+msgctxt "accounts.change_oversight"
+msgid "Bu aralıqda tapıntı yoxdur."
+msgstr "Keine Befunde in diesem Zeitraum."
+
+msgctxt "accounts.change_oversight"
+msgid "Bu bölməyə baxmaq üçün «Dəyişikliklərə nəzarət» icazəsi lazımdır."
+msgstr "Für diesen Bereich ist die Berechtigung „Änderungsaufsicht“ erforderlich."
+
+msgctxt "accounts.change_oversight"
+msgid "Fənn"
+msgstr "Fach"
+
+msgctxt "accounts.change_oversight"
+msgid "Gecə və ya bazar günü"
+msgstr "Nachts oder am Sonntag"
+
+msgctxt "accounts.change_oversight"
+msgid "Hamısı"
+msgstr "Alle"
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Jurnalda yazılmış qiymət, davamiyyət və imtahan balı dəyişikliklərində diqqət tələb edən hallar. Siyahı yalnız məlumat üçündür: hər tapıntı pozuntu demək deyil — jurnala keçib səbəbinə baxın. Ən çox %(days)s günlük aralıq."
+msgstr "Auffällige Fälle bei Änderungen eingetragener Noten, Anwesenheiten und Prüfungspunkte. Die Liste dient nur der Information: Ein Befund ist nicht unbedingt ein Verstoß — öffnen Sie das Journal und prüfen Sie den Grund. Höchstens %(days)s Tage auf einmal."
+
+msgctxt "accounts.change_oversight"
+msgid "Jurnallar"
+msgstr "Journale"
+
+msgctxt "accounts.change_oversight"
+msgid "Keçid həddini aşan dəyişiklik"
+msgstr "Änderung über die Bestehensgrenze"
+
+msgctxt "accounts.change_oversight"
+msgid "Kilidli xananı dəyişmə cəhdləri"
+msgstr "Versuche, gesperrte Zellen zu ändern"
+
+msgctxt "accounts.change_oversight"
+msgid "Kim"
+msgstr "Wer"
+
+msgctxt "accounts.change_oversight"
+msgid "Növ"
+msgstr "Art"
+
+msgctxt "accounts.change_oversight"
+msgid "Qayda"
+msgstr "Regel"
+
+msgctxt "accounts.change_oversight"
+msgid "Qeyd"
+msgstr "Hinweis"
+
+msgctxt "accounts.change_oversight"
+msgid "RİM-in kilidli xanaları səbəb göstərərək dəyişməsi — hamısı göstərilir."
+msgstr "Vom Zentrum für digitale Entwicklung mit Begründung geänderte gesperrte Zellen — alle werden angezeigt."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Sistem bir gündə %(n)s və ya daha çox kilidli xana dəyişikliyini rədd edib."
+msgstr "Das System hat an einem Tag %(n)s oder mehr Änderungen an gesperrten Zellen abgelehnt."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Tapıntı: %(n)s"
+msgstr "Befunde: %(n)s"
+
+msgctxt "accounts.change_oversight"
+msgid "Tarixdən"
+msgstr "Von"
+
+msgctxt "accounts.change_oversight"
+msgid "Tarixədək"
+msgstr "Bis"
+
+msgctxt "accounts.change_oversight"
+msgid "Tələbə"
+msgstr "Studierende"
+
+msgctxt "accounts.change_oversight"
+msgid "Vaxt"
+msgstr "Zeit"
+
+msgctxt "accounts.change_oversight"
+msgid "Xana"
+msgstr "Zellen"
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Yazılmış xana %(late)s:00–%(early)s:00 arası və ya bazar günü dəyişdirilib."
+msgstr "Eine eingetragene Zelle wurde zwischen %(late)s:00 und %(early)s:00 oder an einem Sonntag geändert."
+
+msgctxt "accounts.change_oversight"
+msgid "Yekun imtahan balı keçid həddindən aşağıdan yuxarıya qaldırılıb."
+msgstr "Die Abschlussprüfungspunkte wurden von unter auf über die Bestehensgrenze angehoben."
+
+msgctxt "accounts.change_oversight"
+msgid "hədd"
+msgstr "Grenze"
+
+msgctxt "accounts.change_oversight"
+msgid "sənədsiz"
+msgstr "ohne Nachweis"
+
+msgctxt "accounts.change_oversight"
+msgid "«Başqasının adından» yazılmış bal"
+msgstr "Als anderer Benutzer eingetragene Note"
+
+msgctxt "accounts.change_oversight"
+msgid "«Data bərpası» ilə kilidli xana"
+msgstr "Über „Datenwiederherstellung“ geänderte gesperrte Zelle"
+
+msgctxt "accounts.change_oversight"
+msgid "İlk daxiletmədən sonrakı hər dəyişiklik: düzəliş, apellyasiya, 15 dəqiqə, güzəşt."
+msgstr "Jede Änderung nach der Ersteingabe: Korrektur, Widerspruch, 15 Minuten, Vergünstigung."
+
+msgctxt "accounts.change_oversight"
+msgid "İmtahan balında dəyişiklik"
+msgstr "Änderung der Prüfungspunkte"
+
+msgctxt "accounts.change_oversight"
+msgid "Əslində:"
+msgstr "Tatsächlich:"
+
+msgctxt "accounts.change_oversight"
+msgid "Əvvəl → sonra"
+msgstr "Vorher → nachher"
+
+msgctxt "accounts.student_registry"
+msgid "Tələbə reyestrinin ixracı"
+msgstr "Export des Studierendenregisters"
+
+msgctxt "organizations.permission.label"
+msgid "Dəyişikliklərə nəzarət: bal, davamiyyət və imtahan balı dəyişikliklərində qeyri-adi hallar (yalnız baxış)"
+msgstr "Änderungsaufsicht: ungewöhnliche Änderungen an Noten, Anwesenheit und Prüfungspunkten (nur ansehen)"
+
+msgctxt "profile.section"
+msgid "Dəyişikliklərə nəzarət"
+msgstr "Änderungsaufsicht"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Bu dərsdə artıq dəyişdirilə bilməyən q/b, i/e və ya bal var — dərsi silmək, tarixini, növünü və ya saatını dəyişmək olmaz. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın."
+msgstr "Diese Stunde enthält bereits Fehlzeiten, Anwesenheiten oder Noten, die nicht mehr geändert werden können — die Stunde kann nicht gelöscht und Datum, Art oder Stundenzahl können nicht geändert werden. Wenden Sie sich für eine Änderung mit einem schriftlichen Antrag an das Zentrum für digitale Entwicklung."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "%(seconds)s san."
+msgstr "%(seconds)s s"
+
+msgctxt "accounts.change_oversight"
+msgid "25% təkrar imtahanın apellyasiya balı"
+msgstr "Einspruchspunktzahl der 25%-Wiederholungsprüfung"
+
+msgctxt "accounts.change_oversight"
+msgid "Açıq cəhd vaxtdan sonra bağlandı"
+msgstr "Offener Versuch nach Ablauf der Zeit geschlossen"
+
+msgctxt "accounts.change_oversight"
+msgid "Bağlanmış cəhdə tətbiq olundu"
+msgstr "Auf einen geschlossenen Versuch angewendet"
+
+msgctxt "accounts.change_oversight"
+msgid "Gecikmə"
+msgstr "Verspätung"
+
+msgctxt "accounts.change_oversight"
+msgid "Müraciət"
+msgstr "Antrag"
+
+msgctxt "accounts.change_oversight"
+msgid "Səbəb"
+msgstr "Grund"
+
+msgctxt "accounts.change_oversight"
+msgid "Təkrar imtahan nəticəsinin apellyasiya ilə dəyişməsi — səbəb və sənəd göstərilir."
+msgstr "Änderung eines Wiederholungsergebnisses durch Einspruch — Grund und Dokument werden angezeigt."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Tələbənin brauzeri «oflayn idim» bildirib və cavablar imtahan vaxtı bitəndən sonra %(minutes)s dəqiqə ərzində qəbul olunub. Bayraq brauzerdən gəlir — nəzarətçi ilə yoxlayın."
+msgstr "Der Browser des Studierenden meldete, offline gewesen zu sein, und die Antworten wurden innerhalb von %(minutes)s Minuten nach Ende der Prüfungszeit angenommen. Das Kennzeichen kommt vom Browser — prüfen Sie es mit der Aufsicht."
+
+msgctxt "accounts.change_oversight"
+msgid "Vaxt bitəndən sonra qəbul olunan cavablar"
+msgstr "Nach Zeitablauf angenommene Antworten"
+
+msgctxt "accounts.change_oversight"
+msgid "İmtahan"
+msgstr "Prüfung"
+
+msgctxt "accounts.privileged_otp"
+msgid "1–2 dəqiqə gözləyin və «Spam» qovluğuna baxın."
+msgstr "Warten Sie 1–2 Minuten und prüfen Sie den Spam-Ordner."
+
+msgctxt "accounts.privileged_otp"
+msgid "Giriş təsdiqi"
+msgstr "Anmeldebestätigung"
+
+msgctxt "accounts.privileged_otp"
+msgid "Göndərilir…"
+msgstr "Wird gesendet…"
+
+#, python-format
+msgctxt "accounts.privileged_otp"
+msgid "Kod %(minutes)s dəqiqə etibarlıdır — %(time)s-ə qədər."
+msgstr "Der Code ist %(minutes)s Minuten gültig — bis %(time)s."
+
+msgctxt "accounts.privileged_otp"
+msgid "Kod göndərilə bilmədi. Bir az sonra yenidən cəhd edin."
+msgstr "Der Code konnte nicht gesendet werden. Versuchen Sie es etwas später erneut."
+
+msgctxt "accounts.privileged_otp"
+msgid "Kod gəlmir?"
+msgstr "Kein Code erhalten?"
+
+msgctxt "accounts.privileged_otp"
+msgid "Kodu yenidən göndər"
+msgstr "Code erneut senden"
+
+msgctxt "accounts.privileged_otp"
+msgid "Kodu yenidən göndər ({s} san.)"
+msgstr "Code erneut senden ({s} s)"
+
+msgctxt "accounts.privileged_otp"
+msgid "Kodun vaxtı keçib"
+msgstr "Der Code ist abgelaufen"
+
+msgctxt "accounts.privileged_otp"
+msgid "Qalan vaxt:"
+msgstr "Verbleibende Zeit:"
+
+msgctxt "accounts.privileged_otp"
+msgid "Təsdiq kodu (6 rəqəm)"
+msgstr "Bestätigungscode (6 Ziffern)"
+
+msgctxt "accounts.privileged_otp"
+msgid "Təsdiq kodu e-poçt ünvanınıza göndərildi."
+msgstr "Ein Bestätigungscode wurde an Ihre E-Mail-Adresse gesendet."
+
+msgctxt "accounts.privileged_otp"
+msgid "Təsdiqlə və davam et"
+msgstr "Bestätigen und fortfahren"
+
+msgctxt "accounts.privileged_otp"
+msgid "Universitet daxilindən girişdə kod soruşulmur."
+msgstr "Bei der Anmeldung innerhalb der Universität wird kein Code verlangt."
+
+msgctxt "accounts.privileged_otp"
+msgid "Universitet şəbəkəsindən kənardan daxil olursunuz, amma hesabınızda e-poçt ünvanı yoxdur. Universitet daxilindən daxil olun və ya RİM mərkəzinə müraciət edin."
+msgstr "Sie melden sich von außerhalb des Universitätsnetzes an, aber Ihr Konto hat keine E-Mail-Adresse. Melden Sie sich innerhalb der Universität an oder wenden Sie sich an das Zentrum für digitale Entwicklung."
+
+#, python-format
+msgctxt "accounts.privileged_otp"
+msgid "Universitet şəbəkəsindən kənardan daxil olursunuz. Hesabınızın qorunması üçün %(email)s ünvanına göndərilən 6 rəqəmli kodu daxil edin."
+msgstr "Sie melden sich von außerhalb des Universitätsnetzes an. Geben Sie zum Schutz Ihres Kontos den 6-stelligen Code ein, der an %(email)s gesendet wurde."
+
+msgctxt "accounts.privileged_otp"
+msgid "Yoxlanılır…"
+msgstr "Wird geprüft…"
+
+msgctxt "accounts.privileged_otp"
+msgid "Çıxış"
+msgstr "Abmelden"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya ilə dəyişiklik üçün «Qeyd»də səbəbi yazın."
+msgstr "Für eine Änderung durch Einspruch geben Sie den Grund im Feld „Notiz“ an."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya ilə dəyişiklik — «Qeyd»də səbəb və apellyasiya sənədi (qərar / ərizə) MƏCBURİDİR. Dəyişiklik «apellyasiya» kimi işarələnir: kim, köhnə → yeni bal, nə vaxt, səbəb — tarixçədə və «Dəyişikliklərə nəzarət»də görünür."
+msgstr "Änderung durch Einspruch — Grund im Feld „Notiz“ und Einspruchsdokument (Beschluss / Antrag) sind PFLICHT. Die Änderung wird als Einspruch markiert: wer, alte → neue Punktzahl, wann, Grund — sichtbar im Verlauf und in der Änderungsaufsicht."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya ilə dəyişiklik — «Qeyd»də səbəbi yazın (məcburi), sənəd (qərar / ərizə) istəyə bağlıdır. Dəyişiklik «apellyasiya» kimi işarələnir: kim, köhnə → yeni bal, nə vaxt, səbəb — tarixçədə və «Dəyişikliklərə nəzarət»də görünür."
+msgstr "Änderung durch Einspruch — Grund im Feld „Notiz“ angeben (Pflicht); das Dokument (Beschluss / Antrag) ist optional. Die Änderung wird als Einspruch markiert: wer, alte → neue Punktzahl, wann, Grund — sichtbar im Verlauf und in der Änderungsaufsicht."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya rejimi: «Yekun» ballar açıldı. Yadda saxlayanda «Qeyd»də səbəb və apellyasiya sənədi məcburidir."
+msgstr "Einspruchsmodus: Endpunktzahlen sind freigegeben. Beim Speichern sind der Grund im Feld „Notiz“ und das Einspruchsdokument Pflicht."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya rejimi: «Yekun» ballar açıldı. Yadda saxlayanda «Qeyd»də səbəbi yazın; sənəd istəyə bağlıdır."
+msgstr "Einspruchsmodus: Endpunktzahlen sind freigegeben. Geben Sie beim Speichern den Grund im Feld „Notiz“ an; das Dokument ist optional."
+
+msgctxt "registrar.retake"
+msgid "(«Apellyasiya balı» üçün məcburi — səbəbi yazın)"
+msgstr "(Pflicht für eine Einspruchspunktzahl — Grund angeben)"

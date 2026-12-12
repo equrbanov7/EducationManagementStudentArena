@@ -469,6 +469,7 @@ _REUSE = {
     "exam-center-results": "section-exam-center-stats",  # 2026-12-06: imtahan mərkəzi qrupu, ayrıca video yoxdur
     "at-risk-students": "section-people-students",  # 2026-12-08: «Tələbə və heyət» qrupu, ayrıca video yoxdur
     "journal-watch": "journal-watch",
+    "change-oversight": "journal-watch",  # 2026-12-12: jurnal izləmə videosu, ayrıca video yoxdur
     "my-journal": "grades",
     "my-results": "grades",
     "schedule-manage": "schedule-manage",

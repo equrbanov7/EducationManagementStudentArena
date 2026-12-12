@@ -30,7 +30,9 @@ EXAM_SUBMIT_GRACE_SECONDS = _env_int_setting("EXAM_SUBMIT_GRACE_SECONDS", 15, mi
 # xətası verəndə cavabları ``offline_flush=1`` ilə təkrar göndərir. Deadline-dan sonra bu qədər saniyə
 # ərzində gələn belə təhvil kilid altında qəbul olunur — vaxta görə («expired») bağlanmış cəhdə də tətbiq
 # edilir (bax apps/exams/services/offline_late_flush.py). 0 → söndürülür (cavablar yalnız sübut kimi saxlanır).
-EXAM_OFFLINE_SYNC_WINDOW_SECONDS = _env_int_setting("EXAM_OFFLINE_SYNC_WINDOW_SECONDS", 900, minimum=0)
+# Təhlükəsizlik auditi 2026-12-12 (EXAMS-02, sahib təsdiqi): 900 → 300 s — bayraq brauzerdən gəlir (sübut deyil),
+# pəncərə qısaldı; hər gecikmiş qəbul audit sətri yazır və «Dəyişikliklərə nəzarət»də görünür.
+EXAM_OFFLINE_SYNC_WINDOW_SECONDS = _env_int_setting("EXAM_OFFLINE_SYNC_WINDOW_SECONDS", 300, minimum=0)
 
 # Written-answer uploads are accepted on explicit save/submit, but kept tight
 # so a single student cannot push large multipart or canvas payloads repeatedly.

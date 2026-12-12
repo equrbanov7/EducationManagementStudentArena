@@ -90,4 +90,4 @@ jobs:
           set -euo pipefail
           cd "$APP_DIR"
           grep -E '^ADMIN_ALLOWED_IPS=' .env || echo "ADMIN_ALLOWED_IPS sətri yoxdur"
-          docker compose -f docker-compose.prod.yml exec -T --index 1 app python manage.py shell -c "from django.conf import settings; print('settings.ADMIN_ALLOWED_IPS =', settings.ADMIN_ALLOWED_IPS)"
+          docker compose -f docker-compose.prod.yml exec -T --index "$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sed -E 's/.*-([0-9]+)$/\1/' | sort -n | head -n1)" app python manage.py shell -c "from django.conf import settings; print('settings.ADMIN_ALLOWED_IPS =', settings.ADMIN_ALLOWED_IPS)"

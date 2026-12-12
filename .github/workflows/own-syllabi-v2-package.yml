@@ -49,7 +49,7 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          docker exec educationmanagementstudentarena-app-1 rm -rf -- "/tmp/wcu-blank-draft-syllabus-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" || true
+          docker exec "$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sort | head -n1)" rm -rf -- "/tmp/wcu-blank-draft-syllabus-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" || true
           rm -rf -- "$RUNNER_TEMP/own-syllabi-package-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             "$RUNNER_TEMP/own-syllabi-package-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-private" \
             "$RUNNER_TEMP/own-syllabi-package-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-quarantine"

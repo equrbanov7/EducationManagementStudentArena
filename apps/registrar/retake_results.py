@@ -385,10 +385,17 @@ def appeal_recordable(application) -> bool:
 @transaction.atomic
 def record_appeal(*, actor, organization, application_id, score, note="", document=None, request=None):
     """Tamamlanmış 25 % müraciətinin apellyasiya balı → ``ResitRecord`` + ``RESULT_RECORDED`` (``appeal: True``)."""
-    from .exam_score_assessment import appeal_document_error, appeal_document_required, appeal_head_only_error
+    from .exam_score_assessment import (
+        appeal_document_error,
+        appeal_document_required,
+        appeal_head_only_error,
+        require_appeal_reason,
+    )
 
     if not can_appeal(actor, organization):
         raise PermissionDenied(appeal_head_only_error().messages[0])
+    require_appeal_reason(note, actor)  # 2026-12-12 (EXAMSCORE-02): yazılı səbəb məcburidir, sənəd istəyə bağlı
+    note = str(note or "").strip() or superadmin_waiver.stamp("", actor)
     with retake_files.discard_on_error():
         application = lock(application_id, organization)
         if not appeal_recordable(application):
@@ -422,7 +429,12 @@ def record_appeal(*, actor, organization, application_id, score, note="", docume
             resource_type="retake_application",
             resource_id=str(application.pk),
             old_values={"result_score": str(previous)},
-            new_values={"result_score": str(value), "appeal": True},
+            new_values={
+                "result_score": str(value),
+                "appeal": True,
+                "note": note[:500],
+                "has_document": document is not None,
+            },
         )
     return application
 

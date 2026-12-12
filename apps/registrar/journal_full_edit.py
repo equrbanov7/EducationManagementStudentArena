@@ -101,7 +101,9 @@ def locked_marks_count(lesson, *, now=None) -> int:
 def locked_lesson_refusal(user, offering, lesson, action, data) -> str:
     """Müəllim kilidli xanası olan dərsi silə, tarixini / növünü dəyişə bilməz (sahib 2026-11-27) — mesaj, yoxsa «».
 
-    Tarix/növ yalnız POST-da FƏRQLİ dəyər gələndə sayılır; mövzu, saat, otaq, müəllim dəyişikliyi sərbəstdir."""
+    Tarix/növ/saat yalnız POST-da FƏRQLİ dəyər gələndə sayılır; mövzu, otaq, müəllim dəyişikliyi sərbəstdir.
+    Təhlükəsizlik auditi 2026-12-12 (JOURNAL-03): saat dəyişikliyi kilidli q/b-nin qayıb saatını (25% həddini)
+    yenidən hesablayırdı — kilidli xanası olan dərsin saatı da yalnız RİM-dədir."""
     if rim_override(user, offering):
         return ""
     if action == "delete_lesson":
@@ -109,8 +111,10 @@ def locked_lesson_refusal(user, offering, lesson, action, data) -> str:
     elif action == "update_lesson":
         posted_date = _as_date(data.get("lesson_date")) if data.get("lesson_date") else None
         posted_kind = data.get("lesson_kind") or None
-        changing = (posted_date is not None and posted_date != lesson.date) or (
-            posted_kind is not None and posted_kind != lesson.kind
+        changing = (
+            (posted_date is not None and posted_date != lesson.date)
+            or (posted_kind is not None and posted_kind != lesson.kind)
+            or _hours_changing(data.get("lesson_hours"), lesson)
         )
     else:
         changing = False
@@ -118,9 +122,18 @@ def locked_lesson_refusal(user, offering, lesson, action, data) -> str:
         return ""
     return pgettext(
         _CTX,
-        "Bu dərsdə artıq dəyişdirilə bilməyən q/b, i/e və ya bal var — dərsi silmək, tarixini və ya növünü dəyişmək "
-        "olmaz. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın.",
+        "Bu dərsdə artıq dəyişdirilə bilməyən q/b, i/e və ya bal var — dərsi silmək, tarixini, növünü və ya saatını "
+        "dəyişmək olmaz. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın.",
     )
+
+
+def _hours_changing(raw, lesson) -> bool:
+    if raw in (None, ""):
+        return False
+    try:
+        return int(str(raw).strip()) != int(lesson.hours or 0)
+    except (TypeError, ValueError):
+        return False
 
 
 def clean_reason(raw) -> str:

@@ -219,7 +219,9 @@ class RetakeColumnChangeTests(RetakeColumnBase):
         self.assertFalse(self.row(self.teacher, can_appeal=False)["appeal_on"])
         self.assertEqual(self.save(self.teacher, appeal=50)["failed"], 1)  # müəllim apellyasiya yazmır
         with mock.patch("apps.registrar.exam_score_assessment.appeal_document_required", return_value=False):
-            result = self.save(self.center, appeal=50)
+            # 2026-12-12 (EXAMSCORE-02): sənəd istəyə bağlıdır, yazılı səbəb isə məcburidir.
+            self.assertEqual(self.save(self.center, appeal=50)["failed"], 1)
+            result = self.save(self.center, appeal=50, note="Apellyasiya ərizəsi №4")
         self.assertEqual(result["written"], 1, result)
         with bypass_rls():
             app.refresh_from_db()

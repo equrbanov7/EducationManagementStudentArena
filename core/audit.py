@@ -13,6 +13,23 @@ from django.contrib.contenttypes.models import ContentType
 from core.utils import get_client_ip
 
 
+def audit_request_id(request):
+    """``AuditLog.request_id`` üçün etibarlı UUID və ya ``None``.
+
+    Təhlükəsizlik auditi 2026-12-12: sorğu id-si müştəri başlığından (``X-Request-ID``) gələ bilər;
+    UUID olmayan dəyər audit sətrinin INSERT-ini yıxırdı. Audit yazısı heç vaxt bu səbəbdən düşməməlidir.
+    """
+    import uuid
+
+    raw = getattr(request, "request_id", None)
+    if not raw:
+        return None
+    try:
+        return uuid.UUID(str(raw))
+    except (TypeError, ValueError, AttributeError):
+        return None
+
+
 def action_log_data(
     action,
     user=None,
@@ -54,7 +71,7 @@ def action_log_data(
     if request:
         log_data["ip_address"] = get_client_ip(request)
         log_data["user_agent"] = request.META.get("HTTP_USER_AGENT", "")[:500]
-        request_id = getattr(request, "request_id", None)
+        request_id = audit_request_id(request)
         if request_id:
             log_data["request_id"] = request_id
         _stamp_impersonation(log_data, request)

@@ -185,6 +185,24 @@ def student_registry_action(request):
     return JsonResponse({"ok": True, "movement": row})
 
 
+def _audit_export(request, actor, rows: int) -> None:
+    """Hər reyestr ixracı audit jurnalına (CAB-C02; HR analitikası / mühasibat ixracı ilə eyni naxış)."""
+    from core.audit import log_action
+    from core.constants import AuditAction
+
+    filters = {key: value for key, value in request.GET.items() if key.startswith("sr_") or key in ("q", "status")}
+    log_action(
+        AuditAction.EXPORT,
+        user=request.user,
+        organization=getattr(actor, "organization", None),
+        request=request,
+        resource_type="accounts.student_registry",
+        resource_repr="CSV",
+        reason=pgettext(_CTX, "Tələbə reyestrinin ixracı"),
+        new_values={"format": "csv", "filters": filters, "rows": rows},
+    )
+
+
 @never_cache
 @login_required
 @require_GET
@@ -196,7 +214,14 @@ def student_registry_export(request):
             {"ok": False, "error": "permission_denied", "message": pgettext(_CTX, "İxrac üçün icazəniz yoxdur.")},
             status=403,
         )
-    rows = registry_service.export_rows(actor=actor, request=request, limit=EXPORT_LIMIT)
+    if getattr(request, "is_view_as", False):
+        # Təhlükəsizlik auditi 2026-12-12 (CAB-C02): qardaş ixraclar kimi «başqasının adından» rejimində bağlıdır.
+        return JsonResponse(
+            {"ok": False, "error": "view_as_read_only", "message": pgettext(_CTX, "İxrac üçün icazəniz yoxdur.")},
+            status=403,
+        )
+    rows = list(registry_service.export_rows(actor=actor, request=request, limit=EXPORT_LIMIT))
+    _audit_export(request, actor, len(rows))
 
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = 'attachment; filename="telebe_reyestri.csv"'

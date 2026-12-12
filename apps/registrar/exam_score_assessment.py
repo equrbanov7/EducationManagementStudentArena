@@ -355,13 +355,25 @@ def appeal_document_error() -> ValidationError:
     return ValidationError(pgettext(_CTX, "Apellyasiya ilə dəyişiklik üçün apellyasiya sənədi yüklənməlidir."))
 
 
+def appeal_reason_error() -> ValidationError:
+    return ValidationError(pgettext(_CTX, "Apellyasiya ilə dəyişiklik üçün «Qeyd»də səbəbi yazın."))
+
+
+def require_appeal_reason(note, by_user) -> None:
+    """Apellyasiya balında yazılı səbəb məcburidir (təhlükəsizlik auditi 2026-12-12, EXAMSCORE-02, sahib təsdiqi).
+
+    Sənəd istəyə bağlı qalır (sahib 2026-11-19); superadmin sənədsiz keçir və qeydi avtomatik dolur (2026-10-27)."""
+    if not str(note or "").strip() and not superadmin_waiver.waives(by_user):
+        raise appeal_reason_error()
+
+
 def decide_after_window(
     *, rules, enrollment_id, kind, reason, note, evidence, sheet, require_justification, by_user=None
 ):
     """Yazılmış balın dəyişdirilməsi (cari dövr) → yazılacaq sətrin növü; qadağandırsa ``ValidationError``.
 
     * ``kind=appeal`` — APELLYASİYA: İmtahan Mərkəzinin rəhbəri və işçisi (sahib 2026-11-18) / RİM rəhbəri /
-      superadmin; sənəd (sətrin
+      superadmin; yazılı səbəb («Qeyd») məcburidir (2026-12-12); sənəd (sətrin
       və ya vərəqin faylı) yalnız ``exam.appeal_document_required`` yandırılıbsa məcburidir (2026-11-19);
     * ``kind=correction`` — yalnız RİM rəhbəri / superadmin, tam təqdimatla (səbəb + qeyd + sənəd);
     * növ yoxdursa — daxil edənin öz pəncərəsi açıqdırsa ``window_edit`` (sənədsiz), yoxsa rədd.
@@ -369,6 +381,7 @@ def decide_after_window(
     if kind == ExamScoreEntryKind.APPEAL:
         if not rules.can_appeal:
             raise appeal_head_only_error()
+        require_appeal_reason(note, by_user)
         # Sahib 2026-11-19 («sənəd yükləməyə ehtiyac olmasın, indilik opsional olsun»): sənəd yalnız «Sistem
         # tənzimləmələri» → «Apellyasiya qərarında sənəd məcburidir» YANDIRILIBSA tələb olunur (defolt: söndürülü).
         if (
@@ -397,6 +410,7 @@ __all__ = [
     "appeal_document_error",
     "appeal_document_required",
     "appeal_head_only_error",
+    "appeal_reason_error",
     "assert_assessment_allowed",
     "assert_midterm_single_column",
     "assert_offering_active",
@@ -416,6 +430,7 @@ __all__ = [
     "midterm_available",
     "midterm_cap",
     "parse_column_maxes",
+    "require_appeal_reason",
     "rim_only_error",
     "window_closed_error",
 ]

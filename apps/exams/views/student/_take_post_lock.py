@@ -42,7 +42,7 @@ from apps.exams.features import exam_supervision_enabled
 from apps.exams.models import ExamAttempt
 from apps.exams.services.exam_network import enforce_attempt_network
 from apps.exams.services.final_center.device_binding import enforce_final_device
-from apps.exams.services.offline_late_flush import is_offline_flush
+from apps.exams.services.offline_late_flush import is_offline_flush, record_late_open_flush
 from apps.exams.views.shared.tenant import tenant_scoped_exams
 
 from ._helpers import append_return_to, autosave_occ_conflict_response, build_exam_result_url, current_return_to
@@ -168,6 +168,8 @@ def _run_locked(request, *, slug, attempt_id, write_answers):
         )
         if not is_manual_supervision_lock and not keep_open_for_offline_flush:
             attempt.expire_if_write_window_closed()
+        elif keep_open_for_offline_flush:
+            record_late_open_flush(request, attempt)  # EXAMS-02 (2026-12-12): grace-dən sonrakı qəbul izi
         # (3) Resume pəncərəsi tələbə qayıtmadan bitibsə — indi bitir.
         if supervision_enabled:
             attempt.expire_if_resume_window_expired()

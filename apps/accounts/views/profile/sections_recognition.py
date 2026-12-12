@@ -32,6 +32,8 @@ UNIT_MATERIALS_SECTION_PARTIALS: dict[str, str] = {
 #: Excel ixracı ayrıca GET-dir.
 JOURNAL_REMOVALS_SECTION_PARTIALS: dict[str, str] = {
     "journal-removals": "accounts/profile/sections/_journal_removals.html",
+    # «Dəyişikliklərə nəzarət» (təhlükəsizlik auditi 2026-12-12) — yalnız oxu, qapı tag-da.
+    "change-oversight": "accounts/profile/sections/_change_oversight.html",
 }
 
 #: «Alt qrup tələbələri» (sahib 2026-11-05) — alt qrupdan əlavə olunmuş tələbələrin reyestri + statistikası (data

@@ -323,7 +323,7 @@ def _write_appeal(state, value, *, by_user, organization, request, policy, rules
         organization=organization,
         application_id=state.application.pk,
         score=value,
-        note=_note(note, "") or pgettext(_CTX, "İmtahan balının daxil edilməsi — təkrar imtahan apellyasiyası"),
+        note=_note(note, ""),  # 2026-12-12 (EXAMSCORE-02): boş səbəb rədd olunur (record_appeal), defolt mətn yoxdur
         document=document,
         request=request,
     )

@@ -24,6 +24,12 @@ jobs:
       APP_CONTAINER: educationmanagementstudentarena-app-1
       EXPORT_DIR: /tmp/wcu-journal-parts-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
+      - name: "🧭 İşləyən app konteyneri (#710)"
+        run: |
+          set -euo pipefail
+          c="$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sort | head -n1 || true)"
+          [ -n "$c" ] || c="educationmanagementstudentarena-app-1"
+          echo "APP_CONTAINER=$c" >> "$GITHUB_ENV"
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false

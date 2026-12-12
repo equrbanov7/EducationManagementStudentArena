@@ -44,6 +44,9 @@ from .quiz_test_accounts import is_quiz_test_account
 from .quiz_test_accounts_az import EMAIL_DOMAIN as QUIZ_TEST_AZ_EMAIL_DOMAIN
 from .quiz_test_accounts_az import USERNAMES as QUIZ_TEST_AZ_USERNAMES
 from .quiz_test_accounts_az import is_quiz_test_account as is_quiz_test_az_account
+from .quiz_test_accounts_u import EMAIL_DOMAIN as QUIZ_TEST_U_EMAIL_DOMAIN
+from .quiz_test_accounts_u import USERNAMES as QUIZ_TEST_U_USERNAMES
+from .quiz_test_accounts_u import is_quiz_test_account as is_quiz_test_u_account
 from .quiz_test_accounts_w import EMAIL_DOMAIN as QUIZ_TEST_W_EMAIL_DOMAIN
 from .quiz_test_accounts_w import USERNAMES as QUIZ_TEST_W_USERNAMES
 from .quiz_test_accounts_w import is_quiz_test_account as is_quiz_test_w_account
@@ -190,8 +193,13 @@ def is_exempt_user(user) -> bool:
     if str(getattr(user, "username", "") or "").lower().startswith(QA_USERNAME_PREFIX):
         return True
     # Sahib 2026-11-20: müvəqqəti quiz test hesabları (``testuserN``, FİN-siz) dərhal quiz yazmalıdır.
-    # + AZ dəsti (sahib 2026-12-03), W dəsti (sahib 2026-12-12)
-    if is_quiz_test_account(user) or is_quiz_test_az_account(user) or is_quiz_test_w_account(user):
+    # + AZ dəsti (sahib 2026-12-03), W + U dəsti (sahib 2026-12-12)
+    if (
+        is_quiz_test_account(user)
+        or is_quiz_test_az_account(user)
+        or is_quiz_test_w_account(user)
+        or is_quiz_test_u_account(user)
+    ):
         return True
     profile = getattr(user, "profile", None)
     if profile is None:
@@ -278,6 +286,12 @@ def missing_users_q(prefix: str = "") -> Q:
             **{
                 f"{prefix}username__in": QUIZ_TEST_W_USERNAMES,
                 f"{prefix}email__iendswith": "@" + QUIZ_TEST_W_EMAIL_DOMAIN,
+            }
+        )
+        | Q(
+            **{
+                f"{prefix}username__in": QUIZ_TEST_U_USERNAMES,
+                f"{prefix}email__iendswith": "@" + QUIZ_TEST_U_EMAIL_DOMAIN,
             }
         )
         | Q(**{f"{prefix}is_active": False})
