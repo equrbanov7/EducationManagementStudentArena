@@ -286,9 +286,13 @@ def _verify_saved(request, offering, assessment, rows, refused, sheet, result) -
 
     from . import exam_score_verify as verify_store
 
-    unsaved = exam_score_verify.unsaved_rows(
-        offering=offering, assessment=assessment, rows=rows, refused=refused, sheet=sheet
-    )
+    try:
+        unsaved = exam_score_verify.unsaved_rows(
+            offering=offering, assessment=assessment, rows=rows, refused=refused, sheet=sheet
+        )
+    except Exception:  # noqa: BLE001 — yoxlamanın öz xətası yazılmış balı 500 ilə «itmiş» göstərməməlidir
+        logger.exception("exam_score_entry: save verification failed (offering=%s)", offering.pk)
+        unsaved = []
     if unsaved:
         logger.warning(
             "exam_score_entry: %d row(s) not in the database after save (offering=%s, assessment=%s)",
