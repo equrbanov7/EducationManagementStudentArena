@@ -227,6 +227,7 @@ def _handle_save(request, organization, next_url):
     # yoxlanır; servis (`save_roster_scores`) eyni qapını yenidən tətbiq edir.
     correction_mode = _past_period_precheck(request, organization, offering)
     metadata = sheets_service.sheet_metadata_from_post(request.POST, request.FILES, offering=offering)
+    rows = _collect_rows(request)
     with transaction.atomic():
         sheet = sheets_service.create_sheet(
             offering=offering,
@@ -237,20 +238,23 @@ def _handle_save(request, organization, next_url):
         )
         result = service.save_roster_scores(
             offering=offering,
-            rows=_collect_rows(request),
+            rows=rows,
             by_user=request.user,
             request=request,
             sheet=sheet,
             correction_mode=correction_mode,
         )
+        refused = dict(result["failed_by_enrollment"])  # imtahan / apellyasiya xanalarının öz mesajlı rəddi
         from .exam_score_retake import save_retake_cells  # 2026-12-09: «Təkrar imtahan (25%)» + apellyasiyası
 
         result = save_retake_cells(
             request, offering, result, sheet=sheet, correction_mode=correction_mode, assessment=metadata["assessment"]
         )
         sheet = sheets_service.finalize_sheet(sheet, result, by_user=request.user, request=request)
+    # 2026-12-12 (sahib: «100 % əmin olaq ki, bal bazaya yazılıb»): göndərilən = bazadakı? Yoxdursa — zolaq.
+    unsaved = _verify_saved(request, offering, metadata["assessment"], rows, refused, sheet, result)
 
-    if not result["errors"]:  # 2026-10-25: hər şey yazıldı — qaralama artıq lazım deyil
+    if not result["errors"] and not unsaved:  # 2026-10-25: hər şey yazıldı — qaralama artıq lazım deyil
         from .exam_score_draft import clear_draft
 
         clear_draft(
@@ -274,6 +278,36 @@ def _handle_save(request, organization, next_url):
         ese_assessment="" if "ese_assessment=" in next_url else metadata["assessment"],
         ese_saved="1" if result["written"] else "",
     )
+
+
+def _verify_saved(request, offering, assessment, rows, refused, sheet, result) -> list:
+    """Yazıdan sonra bazadan yoxlama (``registrar.exam_score_verify``) — nəticə növbəti render üçün sessiyada."""
+    from apps.registrar.public import exam_score_verify
+
+    from . import exam_score_verify as verify_store
+
+    try:
+        unsaved = exam_score_verify.unsaved_rows(
+            offering=offering, assessment=assessment, rows=rows, refused=refused, sheet=sheet
+        )
+    except Exception:  # noqa: BLE001 — yoxlamanın öz xətası yazılmış balı 500 ilə «itmiş» göstərməməlidir
+        logger.exception("exam_score_entry: save verification failed (offering=%s)", offering.pk)
+        unsaved = []
+    if unsaved:
+        logger.warning(
+            "exam_score_entry: %d row(s) not in the database after save (offering=%s, assessment=%s)",
+            len(unsaved),
+            offering.pk,
+            assessment,
+        )
+    verify_store.remember(
+        request,
+        offering_id=offering.pk,
+        assessment=assessment,
+        unsaved=unsaved,
+        refused=result["failed_by_enrollment"],
+    )
+    return unsaved
 
 
 def _past_period_precheck(request, organization, offering) -> bool:
