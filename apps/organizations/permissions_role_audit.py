@@ -15,10 +15,13 @@ PERM_STUDENT_RECORDS_VIEW = "student.records_view"
 PERM_USER_IMPORT_STAFF = "user.import_staff"
 #: B14 — «Bildiriş göndər» (əvvəl rol bayraqları ilə açılırdı, redaktordan idarə olunmurdu).
 PERM_NOTIFICATION_PUBLISH = "notification.publish"
+#: Təhlükəsizlik auditi 2026-12-12 — «Dəyişikliklərə nəzarət»: bal / davamiyyət / imtahan balı dəyişikliklərində
+#: qeyri-adi hallar (yalnız oxu; ``apps/monitoring/oversight_rules.py``). RİM (``*``), qəyyum, monitorinq şöbəsi (org 0098).
+PERM_OVERSIGHT_VIEW = "oversight.view"
 
 ROLE_AUDIT_PERMISSION_CATEGORIES = {
     "exams": [PERM_EXAM_CENTER_DECIDE],
-    "grading": [PERM_STUDENT_RECORDS_VIEW],
+    "grading": [PERM_STUDENT_RECORDS_VIEW, PERM_OVERSIGHT_VIEW],
     "users": [PERM_USER_IMPORT_STAFF],
     # «Elanlar» kateqoriyası (`permissions_announcements.py`) — kütləvi bildiriş də auditoriyaya müraciətdir.
     "announcement": [PERM_NOTIFICATION_PUBLISH],
@@ -31,6 +34,10 @@ ROLE_AUDIT_PERMISSION_LABELS = {
     PERM_STUDENT_RECORDS_VIEW: pgettext_lazy(_PERM_CTX, "Akademik qeydlərə baxış (ÜOMG, transkript)"),
     PERM_USER_IMPORT_STAFF: pgettext_lazy(_PERM_CTX, "Müəllim/heyət hesablarının toplu idxalı"),
     PERM_NOTIFICATION_PUBLISH: pgettext_lazy(_PERM_CTX, "Bildiriş göndərmək (alıcılar öz əhatəsində)"),
+    PERM_OVERSIGHT_VIEW: pgettext_lazy(
+        _PERM_CTX,
+        "Dəyişikliklərə nəzarət: bal, davamiyyət və imtahan balı dəyişikliklərində qeyri-adi hallar (yalnız baxış)",
+    ),
 }
 
 
@@ -49,6 +56,7 @@ def merge_role_audit_permissions(categories: dict, category_labels: dict, permis
 __all__ = [
     "PERM_EXAM_CENTER_DECIDE",
     "PERM_NOTIFICATION_PUBLISH",
+    "PERM_OVERSIGHT_VIEW",
     "PERM_STUDENT_RECORDS_VIEW",
     "PERM_USER_IMPORT_STAFF",
     "ROLE_AUDIT_PERMISSION_CATEGORIES",

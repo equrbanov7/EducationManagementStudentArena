@@ -112,6 +112,7 @@ def save(offering, entries, *, by_user) -> dict:
 
     with transaction.atomic():
         kept, conflicts, unchanged = screen(offering, entries)
+        kept, conflicts = _drop_center_decided(kept, conflicts)
         result = gradebook.save_component_scores(
             offering=offering, entries=kept, by_user=by_user, bypass_edit_window=True, report=True
         )
@@ -122,6 +123,44 @@ def save(offering, entries, *, by_user) -> dict:
         "conflict_cells": conflicts,
         "unchanged": unchanged,
     }
+
+
+def _uuid_key(value) -> str:
+    import uuid
+
+    try:
+        return str(uuid.UUID(str(value)))
+    except (TypeError, ValueError, AttributeError):
+        return ""
+
+
+def _drop_center_decided(kept, conflicts):
+    """Təhlükəsizlik auditi 2026-12-12 (EXAMSCORE-03): İmtahan Mərkəzinin sənədli qərarı (düzəliş, apellyasiya,
+    güzəşt) olan Midterm xanasını müəllim pəncərəsi üstündən yazmır — əks halda güzəşt səssizcə əvəzlənir,
+    tarixçə ilə əsl bal ayrılır. Belə xana «toqquşma» kimi qaytarılır (səhifə yenilənəndə mərkəzin balı görünür).
+    """
+    from .models.exam_score_entry import ExamAssessment, ExamScoreEntry, ExamScoreEntryKind
+
+    ids = {key for key in (_uuid_key(entry["enrollment_id"]) for entry in kept) if key}
+    if not ids:
+        return kept, conflicts
+    decided = {
+        str(value)
+        for value in ExamScoreEntry.objects.filter(
+            enrollment_id__in=ids,
+            assessment=ExamAssessment.MIDTERM,
+            kind__in=(ExamScoreEntryKind.CORRECTION, ExamScoreEntryKind.APPEAL, ExamScoreEntryKind.CONCESSION),
+        ).values_list("enrollment_id", flat=True)
+    }
+    if not decided:
+        return kept, conflicts
+    kept_out = []
+    for entry in kept:
+        if _uuid_key(entry["enrollment_id"]) in decided:
+            conflicts.append(f"{entry['component_id']}__{entry['enrollment_id']}")
+        else:
+            kept_out.append(entry)
+    return kept_out, conflicts
 
 
 __all__ = ["FIELD_PREFIX", "SENT_PREFIX", "conflict_message", "matches_any", "save", "screen", "seen", "verdict"]

@@ -15,6 +15,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 from django.apps import apps as django_apps
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
@@ -71,6 +72,10 @@ class Command(BaseCommand):
                     state = "revoked"
                 elif user.is_superuser:
                     state = "permanent_superuser_untouched"
+            elif not user.is_superuser and not getattr(settings, "TEMPORARY_SUPERUSER_GRANT_ENABLED", False):
+                # Təhlükəsizlik auditi 2026-12-12 (BACKEND-01): sahib 2026-10-27 bu imkanı ləğv etdi; workflow-dan
+                # istənilən hesaba müddətsiz superadmin verilə bilirdi. Yalnız geri alma (--revoke) qalır.
+                raise CommandError("temporary_superuser_grant_disabled")
             elif not user.is_superuser:
                 expires_at = timezone.now() + timedelta(days=options["days"])
                 user.is_superuser = True

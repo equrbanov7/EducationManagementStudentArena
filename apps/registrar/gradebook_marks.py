@@ -358,7 +358,13 @@ def save_marks(
             # eyni dəyəri «sahib» dəyişmək üçün də yazılmır (köçürülmüş i/e toxunulmadan köçürülmüş qalır).
             # Sahib 2026-12-07: müəllimin YENİ dəyəri öz saatını alır (10:14-də yazılan q/b 10:29-dək) — RİM / data
             # bərpası yazısı saatı sıfırlamır (müəllimə pəncərə açılmasın).
-            reopened = reopened or (not bypass and (mark.status != status or mark.score != score))
+            value_reopen = not reopened and not bypass and (mark.status != status or mark.score != score)
+            if value_reopen and entry_rule is not None and not entry_rule.allows(lesson):
+                # Təhlükəsizlik auditi 2026-12-12 (JOURNAL-04): dərsin yazı müddəti (dərs günü + gecikmə günləri)
+                # bitəndən sonra dəyişən dəyər saatı YENİDƏN başlatmır — əks halda q/b → i/e → q/b … zənciri köhnə
+                # xananı RİM-siz sonsuz açıq saxlayırdı. Dəyişiklik qəbul olunur, kilid köhnə saatla gəlir.
+                value_reopen = False
+            reopened = reopened or value_reopen
             mark.status = status
             mark.score = score
             mark.entered_by = by_user

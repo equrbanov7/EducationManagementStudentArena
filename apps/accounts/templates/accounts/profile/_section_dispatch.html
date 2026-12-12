@@ -232,6 +232,8 @@ uyğunsuzluğu tutur.
                 {% include "accounts/profile/sections/_journal_hygiene.html" %}
             {% elif active_section == "journal-removals" and 'journal-removals' in allowed_sections %}
                 {% include "accounts/profile/sections/_journal_removals.html" %}
+            {% elif active_section == "change-oversight" and 'change-oversight' in allowed_sections %}
+                {% include "accounts/profile/sections/_change_oversight.html" %}
             {% elif active_section == "subgroup-students" and 'subgroup-students' in allowed_sections %}
                 {% include "accounts/profile/sections/_subgroup_students.html" %}
             {% elif active_section == "at-risk-students" and 'at-risk-students' in allowed_sections %}

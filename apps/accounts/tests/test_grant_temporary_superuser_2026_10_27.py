@@ -7,7 +7,7 @@ from io import StringIO
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from apps.audit.models import AuditLog
 
@@ -20,6 +20,8 @@ def _run(*args):
     return out.getvalue()
 
 
+# Təhlükəsizlik auditi 2026-12-12: vermək defolt bağlıdır (BACKEND-01); mexanika (dry-run / geri alma) burada yoxlanır.
+@override_settings(TEMPORARY_SUPERUSER_GRANT_ENABLED=True)
 class TemporarySuperuserTest(TestCase):
     def setUp(self):
         self.user = User.objects.create_user("tsu.owner", "tsu.owner@x.test", "pw")

@@ -117,6 +117,7 @@ def _user_has_org_membership(user, organization, *, min_level: int = 0) -> bool:
     return user.memberships.filter(
         organization=organization,
         is_active=True,
+        role__is_active=True,  # Təhlükəsizlik auditi 2026-12-12 (PLAT-03): deaktiv rol sənəd açmır
         role__level__gte=min_level,
     ).exists()
 

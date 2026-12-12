@@ -131887,3 +131887,169 @@ msgstr "Если выбрать сотрудника, в этом отделе �
 msgctxt "applications.content"
 msgid "Yalnız ünvanlanan şəxs görür"
 msgstr "Видит только адресат"
+
+msgctxt "accounts.change_oversight"
+msgid "Bal başqa istifadəçinin adından baxış rejimində yazılıb."
+msgstr "Оценка записана в режиме просмотра от имени другого пользователя."
+
+msgctxt "accounts.change_oversight"
+msgid "Bir gündə çoxlu jurnal"
+msgstr "Много журналов за день"
+
+msgctxt "accounts.change_oversight"
+msgid "Bir saatda çoxlu düzəliş"
+msgstr "Много исправлений за час"
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Bir şəxs bir gündə %(n)s və ya daha çox jurnalda yazılmış xananı dəyişib."
+msgstr "Один человек за день изменил записанные ячейки в %(n)s или более журналах."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Bir şəxs bir saat ərzində %(n)s və ya daha çox yazılmış xananı dəyişib."
+msgstr "Один человек в течение часа изменил %(n)s или более записанных ячеек."
+
+msgctxt "accounts.change_oversight"
+msgid "Bu aralıqda tapıntı yoxdur."
+msgstr "За этот период ничего не найдено."
+
+msgctxt "accounts.change_oversight"
+msgid "Bu bölməyə baxmaq üçün «Dəyişikliklərə nəzarət» icazəsi lazımdır."
+msgstr "Для просмотра этого раздела нужно разрешение «Контроль изменений»."
+
+msgctxt "accounts.change_oversight"
+msgid "Fənn"
+msgstr "Предмет"
+
+msgctxt "accounts.change_oversight"
+msgid "Gecə və ya bazar günü"
+msgstr "Ночью или в воскресенье"
+
+msgctxt "accounts.change_oversight"
+msgid "Hamısı"
+msgstr "Все"
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Jurnalda yazılmış qiymət, davamiyyət və imtahan balı dəyişikliklərində diqqət tələb edən hallar. Siyahı yalnız məlumat üçündür: hər tapıntı pozuntu demək deyil — jurnala keçib səbəbinə baxın. Ən çox %(days)s günlük aralıq."
+msgstr "Случаи, требующие внимания, среди изменений записанных оценок, посещаемости и экзаменационных баллов. Список носит информационный характер: находка не обязательно нарушение — откройте журнал и проверьте причину. Не более %(days)s дней за раз."
+
+msgctxt "accounts.change_oversight"
+msgid "Jurnallar"
+msgstr "Журналы"
+
+msgctxt "accounts.change_oversight"
+msgid "Keçid həddini aşan dəyişiklik"
+msgstr "Изменение через проходной порог"
+
+msgctxt "accounts.change_oversight"
+msgid "Kilidli xananı dəyişmə cəhdləri"
+msgstr "Попытки изменить закрытые ячейки"
+
+msgctxt "accounts.change_oversight"
+msgid "Kim"
+msgstr "Кто"
+
+msgctxt "accounts.change_oversight"
+msgid "Növ"
+msgstr "Вид"
+
+msgctxt "accounts.change_oversight"
+msgid "Qayda"
+msgstr "Правило"
+
+msgctxt "accounts.change_oversight"
+msgid "Qeyd"
+msgstr "Примечание"
+
+msgctxt "accounts.change_oversight"
+msgid "RİM-in kilidli xanaları səbəb göstərərək dəyişməsi — hamısı göstərilir."
+msgstr "Изменения закрытых ячеек Центром цифрового развития с указанием причины — показываются все."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Sistem bir gündə %(n)s və ya daha çox kilidli xana dəyişikliyini rədd edib."
+msgstr "Система за день отклонила %(n)s или более изменений закрытых ячеек."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Tapıntı: %(n)s"
+msgstr "Найдено: %(n)s"
+
+msgctxt "accounts.change_oversight"
+msgid "Tarixdən"
+msgstr "С"
+
+msgctxt "accounts.change_oversight"
+msgid "Tarixədək"
+msgstr "По"
+
+msgctxt "accounts.change_oversight"
+msgid "Tələbə"
+msgstr "Студент"
+
+msgctxt "accounts.change_oversight"
+msgid "Vaxt"
+msgstr "Время"
+
+msgctxt "accounts.change_oversight"
+msgid "Xana"
+msgstr "Ячейки"
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Yazılmış xana %(late)s:00–%(early)s:00 arası və ya bazar günü dəyişdirilib."
+msgstr "Записанная ячейка изменена между %(late)s:00 и %(early)s:00 или в воскресенье."
+
+msgctxt "accounts.change_oversight"
+msgid "Yekun imtahan balı keçid həddindən aşağıdan yuxarıya qaldırılıb."
+msgstr "Балл итогового экзамена поднят с уровня ниже проходного порога до уровня выше него."
+
+msgctxt "accounts.change_oversight"
+msgid "hədd"
+msgstr "порог"
+
+msgctxt "accounts.change_oversight"
+msgid "sənədsiz"
+msgstr "без документа"
+
+msgctxt "accounts.change_oversight"
+msgid "«Başqasının adından» yazılmış bal"
+msgstr "Оценка, записанная от имени другого"
+
+msgctxt "accounts.change_oversight"
+msgid "«Data bərpası» ilə kilidli xana"
+msgstr "Закрытая ячейка, изменённая через «Восстановление данных»"
+
+msgctxt "accounts.change_oversight"
+msgid "İlk daxiletmədən sonrakı hər dəyişiklik: düzəliş, apellyasiya, 15 dəqiqə, güzəşt."
+msgstr "Каждое изменение после первого ввода: исправление, апелляция, 15 минут, льгота."
+
+msgctxt "accounts.change_oversight"
+msgid "İmtahan balında dəyişiklik"
+msgstr "Изменение экзаменационного балла"
+
+msgctxt "accounts.change_oversight"
+msgid "Əslində:"
+msgstr "На самом деле:"
+
+msgctxt "accounts.change_oversight"
+msgid "Əvvəl → sonra"
+msgstr "До → после"
+
+msgctxt "accounts.student_registry"
+msgid "Tələbə reyestrinin ixracı"
+msgstr "Экспорт реестра студентов"
+
+msgctxt "organizations.permission.label"
+msgid "Dəyişikliklərə nəzarət: bal, davamiyyət və imtahan balı dəyişikliklərində qeyri-adi hallar (yalnız baxış)"
+msgstr "Контроль изменений: необычные изменения оценок, посещаемости и экзаменационных баллов (только просмотр)"
+
+msgctxt "profile.section"
+msgid "Dəyişikliklərə nəzarət"
+msgstr "Контроль изменений"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Bu dərsdə artıq dəyişdirilə bilməyən q/b, i/e və ya bal var — dərsi silmək, tarixini, növünü və ya saatını dəyişmək olmaz. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın."
+msgstr "В этом занятии уже есть пропуски, посещения или оценки, которые больше нельзя изменить, — занятие нельзя удалить, а его дату, вид или часы — изменить. Для изменения обратитесь в Центр цифрового развития с письменным представлением."

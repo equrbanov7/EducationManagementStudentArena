@@ -74,6 +74,8 @@ MONITORING_READ_PERMISSIONS = (
     "analytics.view_unit",
     "student.records_view",
     "student.registry_view",
+    # Təhlükəsizlik auditi 2026-12-12 (sahib: «nəzarətçilər … baxa bilək»): «Dəyişikliklərə nəzarət» — yalnız oxu (org 0098).
+    "oversight.view",
 )
 
 MONITORING_ROLES = [

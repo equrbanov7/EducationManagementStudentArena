@@ -102,17 +102,61 @@ def grade_change_row(*, offering, by_user, kind, changes, request=None, reason="
     changes = _stamp_impersonation(changes, request)
     from core.constants import AuditAction
 
+    count = len(changes)
+    new_values = {"count": count, **({"reason": reason} if reason else {})}
+    actor_name = _actor_name(by_user)
+    if actor_name:
+        # Təhlükəsizlik auditi 2026-12-12 (OVERSIGHT-09): hesab sonra silinsə də (user → NULL)
+        # dəyişikliyi kimin etdiyi sətirdə qalır.
+        new_values["actor"] = actor_name
     return {
         "user": by_user if getattr(by_user, "pk", None) else None,
         "organization": offering.organization,
         "action": AuditAction.UPDATE,
         "resource_type": f"{_RESOURCE_PREFIX}.{kind}",
         "resource_id": str(offering.pk),
-        "resource_repr": f"{offering.subject.code} — qiymət dəyişikliyi ({len(changes)})",
+        "resource_repr": f"{offering.subject.code} — qiymət dəyişikliyi ({count})",
         "changes": changes,
-        "new_values": {"count": len(changes), **({"reason": reason} if reason else {})},
-        "reason": f"{len(changes)} qiymət dəyişikliyi ({kind}).",
+        "new_values": new_values,
+        "reason": f"{count} qiymət dəyişikliyi ({kind}).",
+        **_request_fields(request),
     }
+
+
+def _actor_name(user) -> str:
+    if not getattr(user, "pk", None):
+        return ""
+    return ((user.get_full_name() or "").strip() or str(user.get_username() or ""))[:150]
+
+
+def _valid_ip(value):
+    import ipaddress
+
+    try:
+        return str(ipaddress.ip_address(str(value).strip())) if value else None
+    except ValueError:
+        return None
+
+
+def _request_fields(request) -> dict:
+    """Təhlükəsizlik auditi 2026-12-12 (OVERSIGHT-02): bal sətrinə IP / brauzer / sorğu id-si.
+
+    ``core.audit.action_log_data`` ilə EYNİ mənbələr (etibarlı proxy IP qaydası) — kənar IP-dən
+    və ya kampus xaricindən edilən dəyişikliklər sonradan nəzarət ekranında görünə bilsin.
+    """
+    if request is None or not hasattr(request, "META"):
+        return {}
+    from core.audit import audit_request_id
+    from core.utils import get_client_ip
+
+    fields = {"user_agent": (request.META.get("HTTP_USER_AGENT") or "")[:500]}
+    ip = _valid_ip(get_client_ip(request))
+    if ip:
+        fields["ip_address"] = ip
+    request_id = audit_request_id(request)
+    if request_id:
+        fields["request_id"] = request_id
+    return fields
 
 
 def log_backdated_lesson(*, offering, lesson, by_user):

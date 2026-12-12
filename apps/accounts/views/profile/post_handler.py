@@ -182,11 +182,22 @@ def handle_profile_post(
 
     if submitted_form == "edit-profile":
         allowed_user_fields = ["first_name", "last_name", "email"]
+        # Təhlükəsizlik auditi 2026-12-12 (CAB-C01): qurum tələbəsinin adı rəsmi sənədlərə düşür — özü dəyişə bilməz.
+        names_locked = bool(profile.is_academics_locked and capabilities.get("is_student"))
+        old_names = {"first_name": request.user.first_name, "last_name": request.user.last_name}
         user_update_payload = {
-            "first_name": (request.POST.get("first_name", request.user.first_name) or "").strip(),
-            "last_name": (request.POST.get("last_name", request.user.last_name) or "").strip(),
+            "first_name": (
+                request.user.first_name if names_locked else request.POST.get("first_name", request.user.first_name)
+            )
+            or "",
+            "last_name": (
+                request.user.last_name if names_locked else request.POST.get("last_name", request.user.last_name)
+            )
+            or "",
             "email": (request.POST.get("email", request.user.email) or "").strip().lower(),
         }
+        user_update_payload["first_name"] = user_update_payload["first_name"].strip()
+        user_update_payload["last_name"] = user_update_payload["last_name"].strip()
         first_name = user_update_payload["first_name"]
         last_name = user_update_payload["last_name"]
         new_email = user_update_payload["email"]
@@ -226,11 +237,6 @@ def handle_profile_post(
         # məcburi parol dəyişməsində (operator sıfırlaması) yeni ünvan OTP ilə təsdiqlənəcək.
         if (request.user.email or "").strip().lower() != new_email:
             profile.email_verified = False
-
-        # Update user info
-        for field_name, field_value in user_update_payload.items():
-            setattr(request.user, field_name, field_value)
-        request.user.save(update_fields=allowed_user_fields)
 
         # Update profile. Uzunluqlar model max_length-ə server tərəfdə kəsilir —
         # maxlength yalnız client atributudur, birbaşa POST DataError verərdi.
@@ -305,6 +311,10 @@ def handle_profile_post(
             )
             return _result(redirect(f"{reverse('accounts:profile')}?section=edit-profile"))
 
+        # Hesab sahələri BÜTÜN yoxlamalardan sonra yazılır (CAB-C01: əvvəl xəta yolunda ad auditsiz saxlanırdı).
+        for field_name, field_value in user_update_payload.items():
+            setattr(request.user, field_name, field_value)
+        request.user.save(update_fields=allowed_user_fields)
         profile.save()
         if replaced_avatar is not None:
             # 2026-10-01: dəyişdirilən köhnə şəkil faylı commit-dən sonra silinir.
@@ -321,6 +331,11 @@ def handle_profile_post(
             obj=profile,
             reason="Profile updated by user",
             request=request,
+            old_values={key: value for key, value in old_names.items() if value != user_update_payload[key]} or None,
+            new_values={
+                key: user_update_payload[key] for key in old_names if old_names[key] != user_update_payload[key]
+            }
+            or None,
             resource_type="UserProfile",
             resource_id=str(profile.pk),
             resource_repr=f"{request.user.username}",

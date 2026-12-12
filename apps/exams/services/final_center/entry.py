@@ -71,7 +71,10 @@ def _rate_limited(request, username: str) -> bool:
     limit = int(getattr(settings, "FINAL_EXAM_ENTRY_RATE_PER_MINUTE", 10))
     keys = [_rate_key("ip", get_client_ip(request) or "unknown")]
     if username:
-        keys.append(_rate_key("user", username.strip().lower()[:150]))
+        from apps.exams.services.login_identity import rate_identity
+
+        # Hesab üzrə (BACKEND-02): tam enli variant və ya e-poçt təzə sayğac almır.
+        keys.append(_rate_key("user", rate_identity(username)))
     for key in keys:
         added = cache.add(key, 0, 60)
         try:
