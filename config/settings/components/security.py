@@ -190,6 +190,9 @@ NETWORK_ZONE_STAFF_INTERNAL_ONLY = os.getenv("NETWORK_ZONE_STAFF_INTERNAL_ONLY",
     "true",
     "yes",
 )
+# Təhlükəsizlik auditi 2026-12-12 (PLAT-05, sahib təsdiqi): ``*`` rollu hesab (RİM rəhbəri, rektor, QŞ sədri) kənar
+# zonadan parol + e-poçt kodu ilə girir (apps/accounts/privileged_login_otp.py). Yalnız NETWORK_ZONE_ENFORCED açıq olanda.
+PRIVILEGED_OUTSIDE_OTP_REQUIRED = _env_bool_setting("PRIVILEGED_OUTSIDE_OTP_REQUIRED", True)
 # Sahib 2026-10-05: superadmin hesabı YALNIZ universitet şəbəkəsindən (NETWORK_ZONE_ENFORCED açıq olanda).
 NETWORK_ZONE_SUPERADMIN_INTERNAL_ONLY = os.getenv("NETWORK_ZONE_SUPERADMIN_INTERNAL_ONLY", "True").strip().lower() in (
     "1",

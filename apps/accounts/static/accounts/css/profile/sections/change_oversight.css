@@ -32,6 +32,7 @@ td .cov-muted { display: inline; }
 }
 .cov-chip:hover { text-decoration: underline; }
 .cov-note { max-width: 280px; font-size: 12.5px; overflow-wrap: anywhere; }
+.cov-note--block { display: block; margin-top: 4px; color: var(--ems-neutral-600); }
 .cov-flag {
     display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
     background: var(--ems-danger-bg); color: var(--ems-danger-700);

@@ -9,7 +9,7 @@ Süzgəc `_filter_bar` (avto rejim) bölməni yerində yeniləyir (AJAX-safe, JS
 <section class="profile-section-panel profile-section--change-oversight {% if active_section == 'change-oversight' %}is-active{% endif %}"
          data-profile-section-panel="change-oversight"
          data-source-url="{{ profile_base_url }}?section=change-oversight">
-<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/change_oversight.css' %}?v=20261212-1">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/change_oversight.css' %}?v=20261212-2">
 {% change_oversight_panel as ov %}
 {% if not ov.has_access %}
     {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-lock" state_title=ov.access_denied_message %}
@@ -33,7 +33,49 @@ Süzgəc `_filter_bar` (avto rejim) bölməni yerində yeniləyir (AJAX-safe, JS
             <p class="cov-rule__hint">{{ rule.hint }}</p>
             {% if rule.rows %}
             <div class="ems-tablewrap"><div class="ems-tablescroll">
-            {% if rule.is_exam %}
+            {% if rule.kind == "late_flush" %}
+                <table class="ems-table ems-table--zebra cov-table">
+                    <thead><tr>
+                        <th scope="col">{% trans "Vaxt" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "Tələbə" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "İmtahan" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "Gecikmə" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "Qeyd" context "accounts.change_oversight" %}</th>
+                    </tr></thead>
+                    <tbody>
+                    {% for row in rule.rows %}
+                        <tr>
+                            <th scope="row" class="ems-table__nowrap">{{ row.created_at|date:"d.m.Y H:i" }}</th>
+                            <td><span class="cov-strong">{{ row.actor }}</span> <span class="cov-muted">{{ row.actor_username }}</span></td>
+                            <td>{{ row.resource_repr|default:"—" }}</td>
+                            <td class="ems-table__nowrap">{% if row.late_seconds is not None %}{% blocktrans trimmed context "accounts.change_oversight" with seconds=row.late_seconds %}{{ seconds }} san.{% endblocktrans %}{% else %}—{% endif %}</td>
+                            <td class="cov-note">{% if row.attempt_closed %}{% trans "Bağlanmış cəhdə tətbiq olundu" context "accounts.change_oversight" %}{% else %}{% trans "Açıq cəhd vaxtdan sonra bağlandı" context "accounts.change_oversight" %}{% endif %}{% if row.offline_reason %} <span class="cov-muted">· {{ row.offline_reason }}</span>{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% elif rule.kind == "retake_appeal" %}
+                <table class="ems-table ems-table--zebra cov-table">
+                    <thead><tr>
+                        <th scope="col">{% trans "Vaxt" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "Müraciət" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "Əvvəl → sonra" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "Səbəb" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "Kim" context "accounts.change_oversight" %}</th>
+                    </tr></thead>
+                    <tbody>
+                    {% for row in rule.rows %}
+                        <tr>
+                            <th scope="row" class="ems-table__nowrap">{{ row.created_at|date:"d.m.Y H:i" }}</th>
+                            <td>{{ row.resource_repr|default:"—" }}</td>
+                            <td class="ems-table__nowrap">{{ row.old|default_if_none:"—" }} → <strong>{{ row.new|default_if_none:"—" }}</strong></td>
+                            <td class="cov-note">{{ row.note|default:"—" }}{% if not row.has_document %} <span class="cov-flag">{% trans "sənədsiz" context "accounts.change_oversight" %}</span>{% endif %}</td>
+                            <td>{{ row.actor|default:"—" }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% elif rule.is_exam %}
                 <table class="ems-table ems-table--zebra cov-table">
                     <thead><tr>
                         <th scope="col">{% trans "Vaxt" context "accounts.change_oversight" %}</th>
@@ -49,7 +91,7 @@ Süzgəc `_filter_bar` (avto rejim) bölməni yerində yeniləyir (AJAX-safe, JS
                             <th scope="row" class="ems-table__nowrap">{{ row.created_at|date:"d.m.Y H:i" }}</th>
                             <td>{{ row.student|default:"—" }}</td>
                             <td><a class="cov-link" href="{% url 'registrar:journal_detail' row.offering_id %}">{{ row.subject }}</a></td>
-                            <td>{{ row.assessment_label }} · {{ row.kind_label }}{% if not row.has_evidence %} <span class="cov-flag">{% trans "sənədsiz" context "accounts.change_oversight" %}</span>{% endif %}</td>
+                            <td>{{ row.assessment_label }} · {{ row.kind_label }}{% if not row.has_evidence %} <span class="cov-flag">{% trans "sənədsiz" context "accounts.change_oversight" %}</span>{% endif %}{% if row.note %}<span class="cov-note cov-note--block">{{ row.note }}</span>{% endif %}</td>
                             <td class="ems-table__nowrap">{{ row.old|default_if_none:"—" }} → <strong>{{ row.new|default_if_none:"—" }}</strong>{% if row.threshold %} <span class="cov-muted">({% trans "hədd" context "accounts.change_oversight" %} {{ row.threshold }})</span>{% endif %}</td>
                             <td>{{ row.actor|default:"—" }}</td>
                         </tr>

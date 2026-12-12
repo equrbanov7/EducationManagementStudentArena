@@ -288,10 +288,14 @@ class AssessmentRulesTest(MidtermPeriodFixture, TestCase):
                 teacher = self._final("45", self.teacher, kind="appeal", sheet_evidence=_pdf())
                 self.assertEqual(teacher["written"], 0)
                 self.assertIn("işçisi yazır", teacher["errors"][0][1])
-                no_doc = self._final("45", self.center, kind="appeal")
+                # 2026-12-12 (EXAMSCORE-02): yazılı səbəb («Qeyd») məcburidir — sənəd olsa da.
+                no_note = self._final("45", self.center, kind="appeal", sheet_evidence=_pdf())
+                self.assertEqual(no_note["written"], 0)
+                self.assertIn("səbəbi yazın", no_note["errors"][0][1])
+                no_doc = self._final("45", self.center, kind="appeal", note="Apellyasiya №3")
                 self.assertEqual(no_doc["written"], 0)
                 self.assertIn("apellyasiya sənədi", no_doc["errors"][0][1])
-                ok = self._final("45", self.center, kind="appeal", sheet_evidence=_pdf())
+                ok = self._final("45", self.center, kind="appeal", sheet_evidence=_pdf(), note="Apellyasiya №3")
             self.assertEqual(ok["written"], 1, ok)
             self.assertEqual(self._score(), Decimal("45"))
             appeal = ExamScoreEntry.objects.get(kind=ExamScoreEntryKind.APPEAL)
@@ -299,6 +303,7 @@ class AssessmentRulesTest(MidtermPeriodFixture, TestCase):
             self.assertEqual(appeal.reason, CorrectionReason.APPEAL)
             self.assertEqual(appeal.entered_by, self.center)
             self.assertTrue(appeal.sheet.evidence)
+            self.assertEqual(appeal.note, "Apellyasiya №3")
 
     def test_rim_correction_only_for_rim_head_with_full_submission(self):
         with bypass_rls():

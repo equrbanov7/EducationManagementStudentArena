@@ -179,6 +179,7 @@ class FirstLoginPasswordMiddleware:
             exempt_paths = {
                 reverse("accounts:set_initial_password"),
                 reverse("accounts:logout"),
+                reverse("accounts:privileged_otp"),  # 2026-12-12 (PLAT-05): kod qapısı ilk-girişdən əvvəldir
             }
         except Exception:  # noqa: BLE001 — URLconf not ready (e.g. during startup)
             return True

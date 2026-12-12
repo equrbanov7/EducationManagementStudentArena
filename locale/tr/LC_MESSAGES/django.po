@@ -130957,3 +130957,147 @@ msgstr "Değişiklik denetimi"
 msgctxt "registrar.journal_full_edit"
 msgid "Bu dərsdə artıq dəyişdirilə bilməyən q/b, i/e və ya bal var — dərsi silmək, tarixini, növünü və ya saatını dəyişmək olmaz. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın."
 msgstr "Bu derste artık değiştirilemeyen devamsızlık, devam veya not var — ders silinemez; tarihi, türü veya saati değiştirilemez. Değişiklik için yazılı talep ile Dijital Gelişim Merkezi'ne başvurun."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "%(seconds)s san."
+msgstr "%(seconds)s sn"
+
+msgctxt "accounts.change_oversight"
+msgid "25% təkrar imtahanın apellyasiya balı"
+msgstr "%25 tekrar sınavının itiraz puanı"
+
+msgctxt "accounts.change_oversight"
+msgid "Açıq cəhd vaxtdan sonra bağlandı"
+msgstr "Açık deneme süre bittikten sonra kapatıldı"
+
+msgctxt "accounts.change_oversight"
+msgid "Bağlanmış cəhdə tətbiq olundu"
+msgstr "Kapatılmış denemeye uygulandı"
+
+msgctxt "accounts.change_oversight"
+msgid "Gecikmə"
+msgstr "Gecikme"
+
+msgctxt "accounts.change_oversight"
+msgid "Müraciət"
+msgstr "Başvuru"
+
+msgctxt "accounts.change_oversight"
+msgid "Səbəb"
+msgstr "Neden"
+
+msgctxt "accounts.change_oversight"
+msgid "Təkrar imtahan nəticəsinin apellyasiya ilə dəyişməsi — səbəb və sənəd göstərilir."
+msgstr "Tekrar sınav sonucunun itirazla değişmesi — neden ve belge gösterilir."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Tələbənin brauzeri «oflayn idim» bildirib və cavablar imtahan vaxtı bitəndən sonra %(minutes)s dəqiqə ərzində qəbul olunub. Bayraq brauzerdən gəlir — nəzarətçi ilə yoxlayın."
+msgstr "Öğrencinin tarayıcısı çevrimdışı olduğunu bildirdi ve cevaplar sınav süresi bittikten sonra %(minutes)s dakika içinde kabul edildi. İşaret tarayıcıdan gelir — gözetmenle kontrol edin."
+
+msgctxt "accounts.change_oversight"
+msgid "Vaxt bitəndən sonra qəbul olunan cavablar"
+msgstr "Süre bittikten sonra kabul edilen cevaplar"
+
+msgctxt "accounts.change_oversight"
+msgid "İmtahan"
+msgstr "Sınav"
+
+msgctxt "accounts.privileged_otp"
+msgid "1–2 dəqiqə gözləyin və «Spam» qovluğuna baxın."
+msgstr "1–2 dakika bekleyin ve «Spam» klasörüne bakın."
+
+msgctxt "accounts.privileged_otp"
+msgid "Giriş təsdiqi"
+msgstr "Giriş onayı"
+
+msgctxt "accounts.privileged_otp"
+msgid "Göndərilir…"
+msgstr "Gönderiliyor…"
+
+#, python-format
+msgctxt "accounts.privileged_otp"
+msgid "Kod %(minutes)s dəqiqə etibarlıdır — %(time)s-ə qədər."
+msgstr "Kod %(minutes)s dakika geçerlidir — %(time)s'e kadar."
+
+msgctxt "accounts.privileged_otp"
+msgid "Kod göndərilə bilmədi. Bir az sonra yenidən cəhd edin."
+msgstr "Kod gönderilemedi. Biraz sonra tekrar deneyin."
+
+msgctxt "accounts.privileged_otp"
+msgid "Kod gəlmir?"
+msgstr "Kod gelmiyor mu?"
+
+msgctxt "accounts.privileged_otp"
+msgid "Kodu yenidən göndər"
+msgstr "Kodu tekrar gönder"
+
+msgctxt "accounts.privileged_otp"
+msgid "Kodu yenidən göndər ({s} san.)"
+msgstr "Kodu tekrar gönder ({s} sn)"
+
+msgctxt "accounts.privileged_otp"
+msgid "Kodun vaxtı keçib"
+msgstr "Kodun süresi doldu"
+
+msgctxt "accounts.privileged_otp"
+msgid "Qalan vaxt:"
+msgstr "Kalan süre:"
+
+msgctxt "accounts.privileged_otp"
+msgid "Təsdiq kodu (6 rəqəm)"
+msgstr "Onay kodu (6 hane)"
+
+msgctxt "accounts.privileged_otp"
+msgid "Təsdiq kodu e-poçt ünvanınıza göndərildi."
+msgstr "Onay kodu e-posta adresinize gönderildi."
+
+msgctxt "accounts.privileged_otp"
+msgid "Təsdiqlə və davam et"
+msgstr "Onayla ve devam et"
+
+msgctxt "accounts.privileged_otp"
+msgid "Universitet daxilindən girişdə kod soruşulmur."
+msgstr "Üniversite içinden girişte kod istenmez."
+
+msgctxt "accounts.privileged_otp"
+msgid "Universitet şəbəkəsindən kənardan daxil olursunuz, amma hesabınızda e-poçt ünvanı yoxdur. Universitet daxilindən daxil olun və ya RİM mərkəzinə müraciət edin."
+msgstr "Üniversite ağının dışından giriş yapıyorsunuz, ancak hesabınızda e-posta adresi yok. Üniversite içinden giriş yapın veya Dijital Gelişim Merkezi'ne başvurun."
+
+#, python-format
+msgctxt "accounts.privileged_otp"
+msgid "Universitet şəbəkəsindən kənardan daxil olursunuz. Hesabınızın qorunması üçün %(email)s ünvanına göndərilən 6 rəqəmli kodu daxil edin."
+msgstr "Üniversite ağının dışından giriş yapıyorsunuz. Hesabınızın korunması için %(email)s adresine gönderilen 6 haneli kodu girin."
+
+msgctxt "accounts.privileged_otp"
+msgid "Yoxlanılır…"
+msgstr "Kontrol ediliyor…"
+
+msgctxt "accounts.privileged_otp"
+msgid "Çıxış"
+msgstr "Çıkış"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya ilə dəyişiklik üçün «Qeyd»də səbəbi yazın."
+msgstr "İtirazla değişiklik için «Not» alanına nedeni yazın."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya ilə dəyişiklik — «Qeyd»də səbəb və apellyasiya sənədi (qərar / ərizə) MƏCBURİDİR. Dəyişiklik «apellyasiya» kimi işarələnir: kim, köhnə → yeni bal, nə vaxt, səbəb — tarixçədə və «Dəyişikliklərə nəzarət»də görünür."
+msgstr "İtirazla değişiklik — «Not» alanında neden ve itiraz belgesi (karar / dilekçe) ZORUNLUDUR. Değişiklik «itiraz» olarak işaretlenir: kim, eski → yeni puan, ne zaman, neden — geçmişte ve «Değişiklik denetimi»nde görünür."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya ilə dəyişiklik — «Qeyd»də səbəbi yazın (məcburi), sənəd (qərar / ərizə) istəyə bağlıdır. Dəyişiklik «apellyasiya» kimi işarələnir: kim, köhnə → yeni bal, nə vaxt, səbəb — tarixçədə və «Dəyişikliklərə nəzarət»də görünür."
+msgstr "İtirazla değişiklik — «Not» alanına nedeni yazın (zorunlu); belge (karar / dilekçe) isteğe bağlıdır. Değişiklik «itiraz» olarak işaretlenir: kim, eski → yeni puan, ne zaman, neden — geçmişte ve «Değişiklik denetimi»nde görünür."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya rejimi: «Yekun» ballar açıldı. Yadda saxlayanda «Qeyd»də səbəb və apellyasiya sənədi məcburidir."
+msgstr "İtiraz modu: «Final» puanları açıldı. Kaydederken «Not» alanında neden ve itiraz belgesi zorunludur."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya rejimi: «Yekun» ballar açıldı. Yadda saxlayanda «Qeyd»də səbəbi yazın; sənəd istəyə bağlıdır."
+msgstr "İtiraz modu: «Final» puanları açıldı. Kaydederken «Not» alanına nedeni yazın; belge isteğe bağlıdır."
+
+msgctxt "registrar.retake"
+msgid "(«Apellyasiya balı» üçün məcburi — səbəbi yazın)"
+msgstr "(itiraz puanı için zorunlu — nedeni yazın)"

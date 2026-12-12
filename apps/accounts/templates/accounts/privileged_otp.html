@@ -1,0 +1,99 @@
+{% extends "base_auth.html" %}
+{% load static i18n %}
+{% comment %}
+«Giriş təsdiqi» (təhlükəsizlik auditi 2026-12-12, PLAT-05): kənardan girən RİM rəhbəri / rektor / QŞ sədri parolla
+yanaşı e-poçt kodunu daxil edir. Stil və JS ilk giriş səhifəsi ilə eynidir (login.css, login_first_login.css,
+otp_send_guard.js — taymer + ikiqat göndərişin qarşısı). View: apps/accounts/views/auth/privileged_otp.py.
+{% endcomment %}
+
+{% block title %}{% trans "Giriş təsdiqi" context "accounts.privileged_otp" %} | {{ site_brand_name }}{% endblock %}
+
+{% block extraCss %}
+    <link rel="stylesheet" href="{% static 'accounts/css/login.css' %}?v=20261019-mob">
+    <link rel="stylesheet" href="{% static 'accounts/css/login_first_login.css' %}?v=20261023-spam">
+{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrapper">
+    <div class="auth-card">
+        <span class="auth-brand" aria-label="{{ site_brand_name }}">
+            <img src="{% static 'brand/wcu-official-lockup.svg' %}?v=20261001" alt="{{ site_brand_name }}"
+                 class="auth-brand-logo auth-brand-logo--official" width="303" height="66" loading="eager" decoding="async">
+        </span>
+        <h1 class="auth-heading">{% trans "Giriş təsdiqi" context "accounts.privileged_otp" %}</h1>
+        <p class="auth-subheading">
+            {% if has_email %}
+            {% blocktrans trimmed context "accounts.privileged_otp" with email=masked_email %}
+                Universitet şəbəkəsindən kənardan daxil olursunuz. Hesabınızın qorunması üçün {{ email }} ünvanına
+                göndərilən 6 rəqəmli kodu daxil edin.
+            {% endblocktrans %}
+            {% else %}
+            {% trans "Universitet şəbəkəsindən kənardan daxil olursunuz, amma hesabınızda e-poçt ünvanı yoxdur. Universitet daxilindən daxil olun və ya RİM mərkəzinə müraciət edin." context "accounts.privileged_otp" %}
+            {% endif %}
+        </p>
+
+        {% if messages %}
+        <div class="auth-messages">
+            {% for message in messages %}
+            <div class="auth-message auth-message--{{ message.tags }}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if has_email %}
+        {% if otp_expires_at %}
+        {% trans "Kodun vaxtı keçib" context "accounts.privileged_otp" as otp_expired_label %}
+        <div class="auth-otp-validity" data-otp-timer data-otp-remaining-seconds="{{ otp_remaining_seconds }}"
+             data-expired-label="{{ otp_expired_label }}" role="status">
+            <span>
+                {% blocktrans trimmed with minutes=otp_expiry_minutes time=otp_expires_at|date:"H:i" context "accounts.privileged_otp" %}
+                Kod {{ minutes }} dəqiqə etibarlıdır — {{ time }}-ə qədər.
+                {% endblocktrans %}
+            </span>
+            <span class="auth-otp-validity__left">
+                {% trans "Qalan vaxt:" context "accounts.privileged_otp" %}
+                <strong data-otp-countdown>--:--</strong>
+            </span>
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'accounts:privileged_otp' %}" class="auth-form" novalidate data-clarity-mask="True"
+              data-otp-submit-once data-busy-label="{% trans 'Yoxlanılır…' context 'accounts.privileged_otp' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="verify">
+            <div class="auth-form-field">
+                <label for="code">{% trans "Təsdiq kodu (6 rəqəm)" context "accounts.privileged_otp" %}</label>
+                <input type="text" id="code" name="code" class="auth-otp-input" inputmode="numeric"
+                       pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" required placeholder="••••••" autofocus>
+            </div>
+            <button type="submit" class="auth-submit-btn">{% trans "Təsdiqlə və davam et" context "accounts.privileged_otp" %}</button>
+        </form>
+
+        <form method="post" action="{% url 'accounts:privileged_otp' %}" class="auth-form auth-form--secondary" data-clarity-mask="True"
+              data-otp-submit-once data-busy-label="{% trans 'Göndərilir…' context 'accounts.privileged_otp' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="send">
+            <button type="submit" class="auth-link-btn" data-otp-resend-wait="{{ otp_resend_available_in|default:0 }}"
+                    data-label-wait="{% trans 'Kodu yenidən göndər ({s} san.)' context 'accounts.privileged_otp' %}">{% trans "Kodu yenidən göndər" context "accounts.privileged_otp" %}</button>
+        </form>
+
+        <details class="auth-help">
+            <summary>{% trans "Kod gəlmir?" context "accounts.privileged_otp" %}</summary>
+            <ul>
+                <li>{% trans "1–2 dəqiqə gözləyin və «Spam» qovluğuna baxın." context "accounts.privileged_otp" %}</li>
+                <li>{% trans "Universitet daxilindən girişdə kod soruşulmur." context "accounts.privileged_otp" %}</li>
+            </ul>
+        </details>
+        {% endif %}
+
+        <form method="post" action="{% url 'accounts:logout' %}" class="auth-footer-text auth-logout-form">
+            {% csrf_token %}
+            <button type="submit" class="auth-link-btn">{% trans "Çıxış" context "accounts.privileged_otp" %}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extraJs %}
+<script src="{% static 'accounts/js/otp_send_guard.js' %}?v=20261021-otp"></script>
+{% endblock %}

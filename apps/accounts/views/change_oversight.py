@@ -23,6 +23,7 @@ PERMISSION = "oversight.view"
 
 JOURNAL_RULES = ("bulk", "many_journals", "after_hours", "override", "refused", "view_as")
 EXAM_RULES = ("exam_change", "exam_pass")
+EVENT_RULES = ("late_flush", "retake_appeal")
 
 
 def _rule_texts() -> dict:
@@ -64,7 +65,27 @@ def _rule_texts() -> dict:
             pgettext(CTX, "Keçid həddini aşan dəyişiklik"),
             pgettext(CTX, "Yekun imtahan balı keçid həddindən aşağıdan yuxarıya qaldırılıb."),
         ),
+        "late_flush": (
+            pgettext(CTX, "Vaxt bitəndən sonra qəbul olunan cavablar"),
+            pgettext(
+                CTX,
+                "Tələbənin brauzeri «oflayn idim» bildirib və cavablar imtahan vaxtı bitəndən sonra "
+                "%(minutes)s dəqiqə ərzində qəbul olunub. Bayraq brauzerdən gəlir — nəzarətçi ilə yoxlayın.",
+            )
+            % {"minutes": offline_window_minutes()},
+        ),
+        "retake_appeal": (
+            pgettext(CTX, "25% təkrar imtahanın apellyasiya balı"),
+            pgettext(CTX, "Təkrar imtahan nəticəsinin apellyasiya ilə dəyişməsi — səbəb və sənəd göstərilir."),
+        ),
     }
+
+
+def offline_window_minutes() -> int:
+    from django.conf import settings
+
+    seconds = int(getattr(settings, "EXAM_OFFLINE_SYNC_WINDOW_SECONDS", 0) or 0)
+    return max(1, round(seconds / 60))
 
 
 def _parse_date(value) -> date | None:
@@ -138,6 +159,7 @@ def build_panel_context(request) -> dict:
                 "rows": report.get(name, []),
                 "count": report["counts"].get(name, 0),
                 "is_exam": name in EXAM_RULES,
+                "kind": name if name in EVENT_RULES else ("exam" if name in EXAM_RULES else "journal"),
             }
         )
     rule_options = [{"value": name, "label": title} for name, (title, _hint) in texts.items()]
@@ -152,4 +174,4 @@ def build_panel_context(request) -> dict:
     return panel
 
 
-__all__ = ["EXAM_RULES", "JOURNAL_RULES", "PERMISSION", "SECTION", "build_panel_context"]
+__all__ = ["EVENT_RULES", "EXAM_RULES", "JOURNAL_RULES", "PERMISSION", "SECTION", "build_panel_context"]

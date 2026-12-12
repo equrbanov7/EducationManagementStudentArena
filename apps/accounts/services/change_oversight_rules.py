@@ -13,7 +13,9 @@ Qaydalar (hədlər :data:`THRESHOLDS`):
 * ``refused`` — müəllimin kilidli xananı dəyişmək cəhdləri (sistem rədd edib);
 * ``view_as`` — «başqasının adından» rejimində yazılmış bal sətri;
 * ``exam_change`` — imtahan / Midterm balında ilk daxiletmədən sonrakı dəyişiklik (düzəliş, apellyasiya, 15 dəq., güzəşt);
-* ``exam_pass`` — dəyişiklik balı keçid həddindən (``min_final_exam_score``) aşağıdan yuxarıya qaldırıb.
+* ``exam_pass`` — dəyişiklik balı keçid həddindən (``min_final_exam_score``) aşağıdan yuxarıya qaldırıb;
+* ``late_flush`` — imtahan vaxtı bitəndən sonra «oflayn idim» bayrağı ilə qəbul olunan cavablar (EXAMS-02);
+* ``retake_appeal`` — 25 % təkrar imtahan nəticəsinin apellyasiya ilə dəyişməsi (səbəb + sənəd var/yox).
 
 Sorğular ``AuditLog(organization, -created_at)`` və ``ExamScoreEntry(organization, -created_at)`` indekslərindən gedir;
 pəncərə ən çox :data:`MAX_WINDOW_DAYS` gündür. ``LessonMark.updated_at`` skan edilmir (indeksi yoxdur, cədvəl böyükdür).
@@ -21,6 +23,7 @@ pəncərə ən çox :data:`MAX_WINDOW_DAYS` gündür. ``LessonMark.updated_at`` 
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
@@ -31,6 +34,9 @@ GRADE_PREFIX = "registrar.grade."
 OVERRIDE_TYPE = "registrar.grade.full-edit"
 REFUSED_TYPE = "registrar.grade.mark_refused"
 IMPERSONATION_KEY = "impersonated_by"
+#: ``AuditLog.reason`` dəyərləri (``apps.exams.services.offline_late_flush`` / ``apps.registrar.retake_results``).
+LATE_FLUSH_REASONS = ("exam_attempt_offline_late_sync", "exam_attempt_offline_late_open")
+RETAKE_APPEAL_REASON = "retake_result_appeal"
 
 #: Hədlər — konservativ başlanğıc; yalan siqnal çox olarsa artırılır.
 THRESHOLDS = {
@@ -218,6 +224,50 @@ def _view_as(organization, window) -> list[dict]:
     return _fetch(sql, {**_base_params(organization, window), "key": IMPERSONATION_KEY})
 
 
+def _audit_events(organization, window, reasons) -> list[dict]:
+    """Ayrı-ayrı audit hadisələri (qruplaşdırılmır) — ``reason`` dəqiq uyğunluğu, yeni → köhnə."""
+    sql = f"""
+    SELECT a.user_id, a.created_at, a.reason, a.resource_repr, a.old_values, a.new_values
+      FROM audit_auditlog a
+     WHERE a.organization_id = %(org)s
+       AND a.created_at >= %(start)s AND a.created_at < %(end)s
+       AND a.reason = ANY(%(reasons)s)
+  ORDER BY a.created_at DESC
+     LIMIT {ROW_LIMIT}
+    """
+    return _fetch(sql, {**_base_params(organization, window), "reasons": list(reasons)})
+
+
+def _json(value) -> dict:
+    """Xam SQL ``jsonb`` sütunu mətn kimi qaytara bilər — dict-ə çevrilir (səhv / boş → ``{}``)."""
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except ValueError:
+            return {}
+    return value if isinstance(value, dict) else {}
+
+
+def _late_flush_detail(row) -> dict:
+    values = _json(row.get("new_values"))
+    late = values.get("late_seconds")
+    return {
+        "late_seconds": late if isinstance(late, int) else None,
+        "attempt_closed": row.get("reason") == LATE_FLUSH_REASONS[0],
+        "offline_reason": str(_json(values.get("meta")).get("offline_reason") or "")[:64],
+    }
+
+
+def _retake_detail(row) -> dict:
+    old, new = _json(row.get("old_values")), _json(row.get("new_values"))
+    return {
+        "old": old.get("result_score"),
+        "new": new.get("result_score"),
+        "note": str(new.get("note") or "")[:500],
+        "has_document": bool(new.get("has_document")),
+    }
+
+
 def _exam_rows(organization, window) -> tuple[list[dict], list[dict]]:
     from apps.registrar.public import exam_score_oversight
 
@@ -260,9 +310,15 @@ def build_report(organization, window: Window) -> dict:
         "override": _typed_rows(organization, window, OVERRIDE_TYPE),
         "refused": _typed_rows(organization, window, REFUSED_TYPE, min_cells=THRESHOLDS["refused_cells_per_day"]),
         "view_as": _view_as(organization, window),
+        "late_flush": _audit_events(organization, window, LATE_FLUSH_REASONS),
+        "retake_appeal": _audit_events(organization, window, (RETAKE_APPEAL_REASON,)),
     }
     users, offerings = _lookups(groups.values())
     report = {name: _decorate(rows, users, offerings) for name, rows in groups.items()}
+    for row in report["late_flush"]:
+        row.update(_late_flush_detail(row))
+    for row in report["retake_appeal"]:
+        row.update(_retake_detail(row))
     report["exam_change"], report["exam_pass"] = _exam_rows(organization, window)
     report["counts"] = {name: len(rows) for name, rows in report.items() if isinstance(rows, list)}
     return report

@@ -48,6 +48,7 @@ _EXEMPT_URL_NAMES = (
     "accounts:complete_profile",
     "accounts:logout",
     "accounts:set_initial_password",
+    "accounts:privileged_otp",
     "accounts:login",
     "accounts:staff_login",
     "accounts:student_login",

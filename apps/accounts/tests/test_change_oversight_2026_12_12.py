@@ -111,3 +111,45 @@ class ChangeOversightRulesTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'data-profile-section-panel="change-oversight"')
         self.assertContains(response, self.teacher.username)
+
+    def _event(self, reason, *, user=None, old_values=None, new_values=None, resource_repr=""):
+        with bypass_rls():
+            return AuditLog.objects.create(
+                user=user or self.student,
+                organization=self.org,
+                action=AuditAction.UPDATE,
+                resource_type="exams.ExamAttempt",
+                resource_id=str(uuid.uuid4()),
+                resource_repr=resource_repr,
+                reason=reason,
+                old_values=old_values,
+                new_values=new_values,
+            )
+
+    def test_late_flush_and_retake_appeal_rules(self):
+        """EXAMS-02 + EXAMSCORE-02 (2026-12-12): gecikmiş oflayn qəbul və 25 % apellyasiyası siyahıda görünür."""
+        self._event(
+            "exam_attempt_offline_late_open",
+            new_values={"late_seconds": 190, "meta": {"offline_reason": "time_up"}},
+            resource_repr="Final — Riyaziyyat",
+        )
+        self._event("exam_attempt_offline_late_refused", new_values={"code": "window_passed"})  # rədd: sayılmır
+        self._event(
+            "retake_result_appeal",
+            user=self.teacher,
+            old_values={"result_score": "12"},
+            new_values={"result_score": "19", "note": "Komissiya №2", "has_document": False},
+        )
+        report = self._report()
+        self.assertEqual(len(report["late_flush"]), 1)
+        late = report["late_flush"][0]
+        self.assertEqual(
+            (late["late_seconds"], late["attempt_closed"], late["offline_reason"]), (190, False, "time_up")
+        )
+        self.assertEqual(late["actor_username"], self.student.username)
+        appeal = report["retake_appeal"][0]
+        self.assertEqual((appeal["old"], appeal["new"], appeal["note"]), ("12", "19", "Komissiya №2"))
+        self.assertFalse(appeal["has_document"])
+        response = self._client(self.watcher).get(reverse("accounts:profile") + "?section=change-oversight")
+        self.assertContains(response, "Final — Riyaziyyat")
+        self.assertContains(response, "Komissiya №2")

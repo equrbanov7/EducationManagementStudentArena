@@ -213,9 +213,10 @@ yapışan tələbə sütunu və zebradan fərqli hover (`exam_score_entry_table.
      data-cols-blocked="{% trans 'Sütunların cəmi tavana bərabər deyil — əvvəlcə sütunları düzəldin.' context 'registrar.exam_score_entry' %}"
      data-col-remove="{% trans 'Sütunu sil' context 'registrar.exam_score_entry' %}"
      data-col-max="{% trans 'Sütunun maksimum balı' context 'registrar.exam_score_entry' %}"
-     data-mode-appeal="{% if s.appeal_document_required %}{% trans 'Apellyasiya rejimi: «Yekun» ballar açıldı. Yadda saxlayanda apellyasiya sənədi məcburidir.' context 'registrar.exam_score_entry' %}{% else %}{% trans 'Apellyasiya rejimi: «Yekun» ballar açıldı. Sənəd və qeyd istəyə bağlıdır.' context 'registrar.exam_score_entry' %}{% endif %}"
+     data-mode-appeal="{% if s.appeal_document_required %}{% trans 'Apellyasiya rejimi: «Yekun» ballar açıldı. Yadda saxlayanda «Qeyd»də səbəb və apellyasiya sənədi məcburidir.' context 'registrar.exam_score_entry' %}{% else %}{% trans 'Apellyasiya rejimi: «Yekun» ballar açıldı. Yadda saxlayanda «Qeyd»də səbəbi yazın; sənəd istəyə bağlıdır.' context 'registrar.exam_score_entry' %}{% endif %}"
      data-mode-correction="{% trans 'RİM təqdimatı rejimi: «Yekun» ballar açıldı. Yadda saxlayanda səbəb, qeyd və sənəd məcburidir.' context 'registrar.exam_score_entry' %}"
      data-need-appeal="{% trans 'Apellyasiya ilə dəyişiklik üçün apellyasiya sənədini seçin.' context 'registrar.exam_score_entry' %}"
+     data-need-appeal-note="{% trans 'Apellyasiya ilə dəyişiklik üçün «Qeyd»də səbəbi yazın.' context 'registrar.exam_score_entry' %}"
      data-need-checked-on="{% trans 'İmtahanın yoxlanma tarixini seçin (gələcək tarix olmaz).' context 'registrar.exam_score_entry' %}"
      data-draft-restored="{% trans 'Yadda saxlanmamış qaralama bərpa olundu' context 'registrar.exam_score_entry' %}"
      data-draft-saved="{% trans 'Qaralama saxlanıldı' context 'registrar.exam_score_entry' %}"
@@ -235,7 +236,7 @@ yapışan tələbə sütunu və zebradan fərqli hover (`exam_score_entry_table.
 <script defer src="{% static 'accounts/js/exam_score_entry_retake.js' %}?v=20261209-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_chance.js' %}?v=20261209-2"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_stale.js' %}?v=20261209-1"></script>
-<script defer src="{% static 'accounts/js/exam_score_entry_confirm.js' %}?v=20261209-b2"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_confirm.js' %}?v=20261212-r1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_nav.js' %}?v=20261117-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_window.js' %}?v=20261209-off"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_draft.js' %}?v=20261209-b3"></script>
