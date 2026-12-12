@@ -24,7 +24,7 @@ from django.db import transaction
 from apps.accounts import quiz_test_accounts as spec_en
 from apps.accounts import quiz_test_accounts_az as spec_az
 from apps.accounts import quiz_test_accounts_w as spec_w
-from apps.organizations.holidays import current_academic_year_start
+from apps.organizations.public import holiday_current_academic_year as current_academic_year_start
 from core.constants import OrgUnitType
 from core.rls import bypass_rls
 from core.rls_pooling import rls_worker_atomic
@@ -106,8 +106,8 @@ class Command(BaseCommand):
             settings["course_year"] = course
             settings["admission_year"] = cohort
             OrgUnit.objects.filter(pk=group.pk).update(settings=settings)
-            counts["records_updated"] += self._records(organization, group).exclude(admission_year=cohort).update(
-                admission_year=cohort
+            counts["records_updated"] += (
+                self._records(organization, group).exclude(admission_year=cohort).update(admission_year=cohort)
             )
 
     def _undo_courses(self, organization, counts):
