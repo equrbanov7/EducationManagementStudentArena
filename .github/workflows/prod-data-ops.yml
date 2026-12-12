@@ -472,6 +472,11 @@
 #       dəyərləri qaytar (apply=true + confirm=APPLY). Loga YALNIZ saylar (`owner_courses:`).
 #   place_quiz_test_groups_20261211 — sahib 2026-12-11: test qrupları fakültənin MÖVCUD ixtisaslarından birinə (random)
 #       bağlanır (testqrupaz → Filologiya, TestQrup → Rəqəmsal texnologiyalar). `batch` boş — bağla; `batch=undo` — geri qaytar. Loga saylar.
+#   create_quiz_test_accounts_w_20261212 — sahib 2026-12-12: 25 MÜVƏQQƏTİ test tələbə hesabı, üçüncü dəst (testuserw1 …
+#       testuserw25, parol koddadır — sahibin istəyi), «testqrupw» qrupunda; məntiq create_quiz_test_accounts_20261120 ilə
+#       eynidir. `batch` boş — yarat; `batch=undo` — sil (apply=true + confirm=APPLY). Loga YALNIZ saylar (`quiz_test_w:`).
+#   setup_quiz_test_groups_20261212 — sahib 2026-12-12: TestQrup 3-cü, testqrupaz 4-cü, testqrupw 2-ci kurs (qrup kursu +
+#       kohort + qeydlərin qəbul ili); testqrupw Filologiyanın real ixtisasına (random). `batch=undo` — geri qaytar.
 #   create_quiz_test_accounts_az_20261203 — sahib 2026-12-03: quiz üçün 20 MÜVƏQQƏTİ test tələbə hesabı, ikinci dəst
 #       (testuseraz1 … testuseraz20, parol koddadır — sahibin istəyi), kök «testqrupaz» qrupunda; ilk-giriş / OTP / profil
 #       tamamlama qapısı yoxdur. Məntiq create_quiz_test_accounts_20261120 ilə eynidir. `batch` boş — yarat; `batch=undo`
@@ -801,6 +806,8 @@ on:
           - move_ekologiya_rows_20261117
           - create_quiz_test_accounts_20261120
           - create_quiz_test_accounts_az_20261203
+          - create_quiz_test_accounts_w_20261212
+          - setup_quiz_test_groups_20261212
           - place_quiz_test_groups_20261211
           - attach_course_groups_20261201
           - seed_certified_it_courses_20261203
@@ -2260,6 +2267,27 @@ jobs:
                 echo "batch yalnız 'undo' ola bilər" >&2; exit 2
               fi
               ;;
+            create_quiz_test_accounts_w_20261212)
+              # Sahib 2026-12-12: 25 müvəqqəti test hesabı (testuserw1..25, testqrupw; sabitlər koddadır).
+              # batch boş — yarat / yenilə; batch=undo — bu əmrin yaratdıqlarını sil (apply=true + confirm=APPLY).
+              actor="$(superadmin_actor)"; test -n "$actor" || { echo "aktiv superadmin tapılmadı" >&2; exit 1; }
+              echo "::add-mask::$actor"
+              args=(--org "$ORG" --actor "$actor")
+              if [ "$BATCH" = "undo" ]; then
+                args+=(--undo)
+              elif [ -n "$BATCH" ]; then
+                echo "batch yalnız 'undo' ola bilər" >&2; exit 2
+              fi
+              ;;
+            setup_quiz_test_groups_20261212)
+              # Sahib 2026-12-12: test qruplarının kursu (3/4/2) + testqrupw Filologiyaya; batch=undo — geri qaytar.
+              args=(--org "$ORG")
+              if [ "$BATCH" = "undo" ]; then
+                args+=(--undo)
+              elif [ -n "$BATCH" ]; then
+                echo "batch yalnız 'undo' ola bilər" >&2; exit 2
+              fi
+              ;;
             create_quiz_test_accounts_20261120)
               # Sahib 2026-11-20: quiz üçün 30 müvəqqəti test hesabı (testuser1..30, TestQrup; sabitlər koddadır).
               # batch boş — yarat / yenilə; batch=undo — bu əmrin yaratdıqlarını sil (apply=true + confirm=APPLY).
@@ -3626,6 +3654,28 @@ jobs:
             cat "$RUNNER_TEMP/summary.log"
             if [ "${status:-0}" != 0 ]; then
               grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
+              rm -f "$RUNNER_TEMP/out.log"
+              exit "$status"
+            fi
+            rm -f "$RUNNER_TEMP/out.log"
+          elif [ "$COMMAND" = "create_quiz_test_accounts_w_20261212" ]; then
+            # Loga YALNIZ «quiz_test_w:» sətirləri (saylar, rejim, paket id — parol / ad yoxdur) və rədd kodu.
+            docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
+            grep -E '^quiz_test_w: [a-z_]+=[a-z0-9_-]+( [a-z_]+=[a-z0-9_-]+)*$' "$RUNNER_TEMP/out.log" | head -n 20 > "$RUNNER_TEMP/summary.log" || true
+            cat "$RUNNER_TEMP/summary.log"
+            if [ "${status:-0}" != 0 ]; then
+              grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
+              rm -f "$RUNNER_TEMP/out.log"
+              exit "$status"
+            fi
+            rm -f "$RUNNER_TEMP/out.log"
+          elif [ "$COMMAND" = "setup_quiz_test_groups_20261212" ]; then
+            # Loga YALNIZ «quiz_setup:» say sətri.
+            docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
+            grep -E '^quiz_setup: (apply|dry_run)( undo)?( [a-z_0-9]+=[0-9]+)*$' "$RUNNER_TEMP/out.log" | head -n 5 > "$RUNNER_TEMP/summary.log" || true
+            cat "$RUNNER_TEMP/summary.log"
+            if [ "${status:-0}" -ne 0 ]; then
+              grep -oE 'CommandError: [a-z_]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
               rm -f "$RUNNER_TEMP/out.log"
               exit "$status"
             fi
