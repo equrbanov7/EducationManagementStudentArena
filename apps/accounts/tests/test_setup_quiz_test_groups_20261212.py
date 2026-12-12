@@ -12,8 +12,8 @@ from django.test import TestCase
 from apps.accounts import quiz_test_accounts as spec_en
 from apps.accounts import quiz_test_accounts_az as spec_az
 from apps.accounts import quiz_test_accounts_w as spec_w
-from apps.organizations.holidays import current_academic_year_start
 from apps.organizations.models import Organization, OrgUnit
+from apps.organizations.public import holiday_current_academic_year as current_academic_year_start
 from apps.registrar.models import StudentAcademicRecord
 from apps.registrar.services import group_course_year
 from apps.surveys.services.audience_scope import is_test_account
