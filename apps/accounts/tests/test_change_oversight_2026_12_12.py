@@ -10,8 +10,8 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.accounts.services import change_oversight_rules as oversight_rules
 from apps.audit.models import AuditLog
-from apps.monitoring import oversight_rules
 from apps.organizations.models import Membership, Role
 from apps.registrar.tests.test_journal_rules import _setup_offering
 from core.constants import AuditAction, RoleScopeType

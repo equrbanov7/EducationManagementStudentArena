@@ -1,7 +1,7 @@
 """«Dəyişikliklərə nəzarət» kabinet bölməsi — panel konteksti (təhlükəsizlik auditi 2026-12-12).
 
 Sahib: «nəzarətçilər və s. nələrsə olsun baxa bilək» — jurnalda i/e, q/b, bal və imtahan balı dəyişikliklərinin
-qeyri-adi halları. Qaydalar və sorğular :mod:`apps.monitoring.oversight_rules`-dadır; burada yalnız qapı, süzgəc və
+qeyri-adi halları. Qaydalar və sorğular :mod:`apps.accounts.services.change_oversight_rules`-dadır; burada yalnız qapı, süzgəc və
 ekran üçün sıralama. Panel YALNIZ OXUDUR (heç bir düymə xana dəyişmir) — «başqasının adından» rejimində də baxılır.
 
 Qapı: superadmin, RİM rəhbəri və ya üzvlükdə ``oversight.view`` (qəyyum, monitorinq şöbəsi; org 0098). Menyu qapısı
@@ -14,7 +14,7 @@ from datetime import date
 
 from django.utils.translation import pgettext
 
-from apps.monitoring.oversight_rules import MAX_WINDOW_DAYS, THRESHOLDS, build_report, window_for
+from apps.accounts.services.change_oversight_rules import MAX_WINDOW_DAYS, THRESHOLDS, build_report, window_for
 
 SECTION = "change-oversight"
 CTX = "accounts.change_oversight"

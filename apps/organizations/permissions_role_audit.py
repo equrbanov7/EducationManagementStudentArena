@@ -16,7 +16,7 @@ PERM_USER_IMPORT_STAFF = "user.import_staff"
 #: B14 — «Bildiriş göndər» (əvvəl rol bayraqları ilə açılırdı, redaktordan idarə olunmurdu).
 PERM_NOTIFICATION_PUBLISH = "notification.publish"
 #: Təhlükəsizlik auditi 2026-12-12 — «Dəyişikliklərə nəzarət»: bal / davamiyyət / imtahan balı dəyişikliklərində
-#: qeyri-adi hallar (yalnız oxu; ``apps/monitoring/oversight_rules.py``). RİM (``*``), qəyyum, monitorinq şöbəsi (org 0098).
+#: qeyri-adi hallar (yalnız oxu; ``apps/accounts/services/change_oversight_rules.py``). RİM (``*``), qəyyum, monitorinq şöbəsi (org 0098).
 PERM_OVERSIGHT_VIEW = "oversight.view"
 
 ROLE_AUDIT_PERMISSION_CATEGORIES = {

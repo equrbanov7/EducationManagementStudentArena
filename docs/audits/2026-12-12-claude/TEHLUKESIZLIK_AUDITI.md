@@ -35,7 +35,7 @@ Kabinetdə, «İdarəetmə» qrupunda, yalnız oxu üçündür. Bu bölmə heç 
 
 Rol redaktorundan götürülə bilər.
 
-Qaydalar (hədlər `apps/monitoring/oversight_rules.py → THRESHOLDS`). Yalnız əvvəlcədən yazılmış xananın dəyişməsi sayılır, ilk daxiletmə sayılmır.
+Qaydalar (hədlər `apps/accounts/services/change_oversight_rules.py → THRESHOLDS`). Yalnız əvvəlcədən yazılmış xananın dəyişməsi sayılır, ilk daxiletmə sayılmır.
 
 | Qayda | Nə vaxt düşür |
 |---|---|

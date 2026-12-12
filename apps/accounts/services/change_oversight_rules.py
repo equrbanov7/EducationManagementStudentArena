@@ -23,7 +23,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
-from decimal import Decimal
 
 from django.db import connection
 from django.utils import timezone
@@ -219,62 +218,12 @@ def _view_as(organization, window) -> list[dict]:
     return _fetch(sql, {**_base_params(organization, window), "key": IMPERSONATION_KEY})
 
 
-def _exam_entries(organization, window):
-    from apps.registrar.models import ExamScoreEntry
-    from apps.registrar.models.exam_score_entry import ExamScoreEntryKind
-
-    return (
-        ExamScoreEntry.objects.filter(
-            organization=organization, created_at__gte=window.start, created_at__lt=window.end
-        )
-        .exclude(kind=ExamScoreEntryKind.INITIAL)
-        .select_related(
-            "enrollment__student",
-            "enrollment__offering__subject",
-            "enrollment__offering__assessment_scheme",
-            "entered_by",
-        )
-        .order_by("-created_at")
-    )
-
-
-def _pass_threshold(entry) -> Decimal | None:
-    scheme = getattr(entry.enrollment.offering, "assessment_scheme", None)
-    value = getattr(scheme, "min_final_exam_score", None)
-    return Decimal(str(DEFAULT_MIN_FINAL_EXAM_SCORE if value is None else value))
-
-
 def _exam_rows(organization, window) -> tuple[list[dict], list[dict]]:
-    from apps.registrar.models.exam_score_entry import ExamAssessment
+    from apps.registrar.public import exam_score_oversight
 
-    changes, crossings = [], []
-    for entry in _exam_entries(organization, window)[: ROW_LIMIT * 2]:
-        offering = entry.enrollment.offering
-        student = entry.enrollment.student
-        row = {
-            "created_at": entry.created_at,
-            "kind": entry.kind,
-            "kind_label": entry.get_kind_display(),
-            "assessment_label": entry.get_assessment_display(),
-            "old": entry.old_score,
-            "new": entry.new_score,
-            "actor": entry.entered_by_name or (entry.entered_by.get_full_name() if entry.entered_by else ""),
-            "student": (student.get_full_name() or student.username) if student else "",
-            "subject": f"{offering.subject.code} — {offering.subject.name}",
-            "offering_id": offering.pk,
-            "has_evidence": bool(entry.evidence),
-        }
-        if len(changes) < ROW_LIMIT:
-            changes.append(row)
-        threshold = _pass_threshold(entry) if entry.assessment == ExamAssessment.FINAL else None
-        if (
-            threshold is not None
-            and entry.old_score is not None
-            and entry.new_score is not None
-            and entry.old_score < threshold <= entry.new_score
-        ):
-            crossings.append({**row, "threshold": threshold})
-    return changes, crossings
+    return exam_score_oversight.change_rows(
+        organization, window.start, window.end, limit=ROW_LIMIT, default_pass=DEFAULT_MIN_FINAL_EXAM_SCORE
+    )
 
 
 def _decorate(rows, users, offerings) -> list[dict]:
@@ -289,7 +238,7 @@ def _decorate(rows, users, offerings) -> list[dict]:
 def _lookups(groups):
     from django.contrib.auth import get_user_model
 
-    from apps.registrar.models import CourseOffering
+    from apps.registrar.public import exam_score_oversight
 
     user_ids, journal_ids = set(), set()
     for rows in groups:
@@ -298,20 +247,7 @@ def _lookups(groups):
                 user_ids.add(row["user_id"])
             journal_ids.update(row.get("journal_ids") or [])
     users = {user.pk: user for user in get_user_model().objects.filter(pk__in=user_ids)}
-    valid = []
-    for value in journal_ids:
-        try:
-            from uuid import UUID
-
-            valid.append(str(UUID(str(value))))
-        except ValueError:
-            continue
-    offerings = {}
-    for offering in CourseOffering.objects.filter(pk__in=valid).select_related("subject", "group"):
-        offerings[str(offering.pk)] = {
-            "id": offering.pk,
-            "label": f"{offering.subject.code} — {getattr(offering.group, 'name', '') or offering.subject.name}",
-        }
+    offerings = exam_score_oversight.offering_labels(journal_ids)
     return users, offerings
 
 
