@@ -105,7 +105,7 @@ class RequestIdMiddleware:
                     try:
                         return uuid.UUID(sanitized).hex
                     except ValueError:
-                        break
+                        continue
         return uuid.uuid4().hex
 
 

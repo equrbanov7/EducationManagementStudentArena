@@ -74,9 +74,11 @@ MONITORING_READ_PERMISSIONS = (
     "analytics.view_unit",
     "student.records_view",
     "student.registry_view",
-    # Təhlükəsizlik auditi 2026-12-12 (sahib: «nəzarətçilər … baxa bilək»): «Dəyişikliklərə nəzarət» — yalnız oxu (org 0098).
-    "oversight.view",
 )
+
+#: Sonradan verilən OXU açarı (öz miqrasiyası ilə, 0085-in dondurulmuş dəstinə toxunmadan): təhlükəsizlik auditi
+#: 2026-12-12 (sahib: «nəzarətçilər … baxa bilək») — «Dəyişikliklərə nəzarət», yalnız oxu (org 0098).
+MONITORING_LATER_READ_GRANTS = ("oversight.view",)
 
 MONITORING_ROLES = [
     {
@@ -84,7 +86,7 @@ MONITORING_ROLES = [
         "display_name": "Monitorinq şöbəsinin müdiri",
         "level": 70,
         "scope_type": RoleScopeType.ORGANIZATION,
-        "permissions": list(MONITORING_READ_PERMISSIONS),
+        "permissions": [*MONITORING_READ_PERMISSIONS, *MONITORING_LATER_READ_GRANTS],
         "description": "Monitoring department head — organization-wide read-only view of the teaching process",
     },
     {
@@ -92,13 +94,14 @@ MONITORING_ROLES = [
         "display_name": "Monitorinq şöbəsinin əməkdaşı",
         "level": 60,
         "scope_type": RoleScopeType.ORGANIZATION,
-        "permissions": list(MONITORING_READ_PERMISSIONS),
+        "permissions": [*MONITORING_READ_PERMISSIONS, *MONITORING_LATER_READ_GRANTS],
         "description": "Monitoring department staff — organization-wide read-only view of the teaching process",
     },
 ]
 
 __all__ = [
     "MONITORING_HEAD_ROLE",
+    "MONITORING_LATER_READ_GRANTS",
     "MONITORING_READ_PERMISSIONS",
     "MONITORING_ROLES",
     "MONITORING_STAFF_ROLE",
