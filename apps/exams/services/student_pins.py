@@ -42,7 +42,10 @@ SECURE_PIN_CATEGORIES = {"final", "midterm"}
 
 
 def _student_pin_rate_key(username: str) -> str:
-    return f"finpin:rl:{(username or '').strip().lower()[:150]}"
+    from .login_identity import rate_identity
+
+    # Hesab üzrə (təhlükəsizlik auditi 2026-12-12, BACKEND-02): variant ad / e-poçt eyni sayğacı işlədir.
+    return f"finpin:rl:{rate_identity(username)}"
 
 
 def student_pin_login_rate_limited(username: str) -> bool:

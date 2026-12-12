@@ -1,0 +1,15 @@
+{% load i18n nav_icons %}
+{% comment %}2026-12-12 (təhlükəsizlik auditi): «Dəyişikliklərə nəzarət» — bal / davamiyyət / imtahan balı dəyişikliklərinin
+qeyri-adi halları; `oversight.view` (RİM, qəyyum, monitorinq şöbəsi; qapı: rbac_sections.py). Yalnız oxu.{% endcomment %}
+{% if 'change-oversight' in allowed_sections %}
+<li class="sidebar-menu-item">
+    <a href="{{ profile_base_url }}?section=change-oversight"
+       data-section="change-oversight"
+       data-title="{% trans 'Dəyişikliklərə nəzarət' context 'profile.section' %}"
+       data-source-url="{{ profile_base_url }}?section=change-oversight"
+       class="sidebar-menu-link js-profile-section-link {% if active_section == 'change-oversight' %}active{% endif %}">
+        {% nav_icon "history" "sidebar-menu-icon" %}
+        <span class="sidebar-menu-text">{% trans "Dəyişikliklərə nəzarət" context "profile.section" %}</span>
+    </a>
+</li>
+{% endif %}

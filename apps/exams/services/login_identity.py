@@ -29,4 +29,16 @@ def find_login_user(identifier):
     return candidates[0] if len(candidates) == 1 else None
 
 
-__all__ = ["canonical_login", "find_login_user"]
+def rate_identity(identifier) -> str:
+    """PIN giriş limitinin hesab açarı (təhlükəsizlik auditi 2026-12-12, BACKEND-02).
+
+    Limit istifadəçi adının mətninə yox, HESABA bağlanır: tam enli hərflər və ya e-poçt eyni hesaba gedir, ona görə
+    eyni sayğacı işlədir. Hesab tapılmayan dəyər üçün kanonik forma (NFKC + kiçik hərf).
+    """
+    user = find_login_user(identifier)
+    if user is not None:
+        return f"uid:{user.pk}"
+    return canonical_login(identifier)[:150]
+
+
+__all__ = ["canonical_login", "find_login_user", "rate_identity"]

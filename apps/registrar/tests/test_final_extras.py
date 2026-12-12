@@ -161,7 +161,7 @@ class FinalExtrasTest(TestCase):
         self.assertEqual(log.changes[0]["item"], "Bonus/cərimə")
         self.assertEqual(log.changes[0]["new"], "3")
 
-    def test_view_saves_bonus_and_comment(self):
+    def test_view_saves_comment_but_not_teacher_bonus(self):
         client = Client()
         client.force_login(self.teacher)
         session = client.session
@@ -179,5 +179,6 @@ class FinalExtrasTest(TestCase):
         self.assertEqual(resp.status_code, 302)
         with bypass_rls():
             result = finals.compute_final_result(enrollment=self.enrollment)
-        self.assertEqual(result["bonus"], Decimal("4"))
+        # Təhlükəsizlik auditi 2026-12-12: müəllimin gizli ``bonus__``-u qəbul olunmur (yalnız RİM); rəy saxlanır.
+        self.assertIn(result["bonus"], (None, Decimal("0")))
         self.assertEqual(result["comment"], "Yaxşı irəliləyiş")

@@ -573,9 +573,9 @@
 #   restore_archived_students — səhvən «məzun» (arxiv) sayılmış CARİ tələbənin girişi (sahib 2026-10-27, 131 T): `teacher`
 #       = istifadəçi adları (vergüllə), `batch` = boş və ya yer-tutucu 1950 qəbul ilinin düzəlişi. Yalnız aktiv `enrolled`
 #       qeydi olan, «Xaric …» qrupunda olmayan arxiv hesab; auditli `restore_archived_account`. Loga YALNIZ saylar.
-#   grant_temporary_superuser — sahibin öz hesabına MÜVƏQQƏTİ tam superadmin girişi (sahib 2026-10-27: «sonra geri
-#       alarıq»): `teacher` = istifadəçi adı, `batch` = gün sayı (1–14) və ya `revoke` (yalnız bu əmrin verdiyini geri
-#       alır). Audit sətri yazılır; loga YALNIZ vəziyyət sətri.
+#   grant_temporary_superuser — YALNIZ GERİ ALMA (təhlükəsizlik auditi 2026-12-12; sahib 2026-10-27 müvəqqəti superadmini
+#       ləğv etdi): `teacher` = istifadəçi adı, `batch` = `revoke` (yalnız bu əmrin vaxtilə verdiyini geri alır). Vermək
+#       bağlıdır. Audit sətri yazılır; loga YALNIZ vəziyyət sətri.
 #   surveys_test_account_probe — YALNIZ OXU (sahib 2026-12-10): test hesablarından neçəsi bu gün açıq sorğunu inbox-da
 #       görür və neçəsi sorğu hədəfinə düşür (0 olmalıdır). Loga YALNIZ «survey_test_probe: açar=say …» sətri.
 #   diagnose_journal_access — YALNIZ OXU (sahib 2026-10-26: «müəllimdə yeni dərs yeri görünmür»): `batch` = jurnalın
@@ -3077,13 +3077,10 @@ jobs:
             grant_temporary_superuser)
               { [ "${#TEACHER}" -le 150 ] && match "$TEACHER" '^[A-Za-z0-9._-]{1,150}$'; } \
                 || { echo "teacher (istifadəçi adı) formatı: ad.soyad" >&2; exit 2; }
-              args=("--username=$TEACHER")
-              if [ "$BATCH" = "revoke" ]; then
-                args+=(--revoke)
-              elif [ -n "$BATCH" ]; then
-                match "$BATCH" '^[0-9]{1,2}$' || { echo "batch = gün sayı (1–14) və ya revoke" >&2; exit 2; }
-                args+=("--days=$BATCH")
-              fi
+              # Təhlükəsizlik auditi 2026-12-12 (BACKEND-01): sahib 2026-10-27 müvəqqəti superadmini ləğv etdi
+              # («yığışdır») — workflow yalnız GERİ ALIR; yeni superadmin vermək buradan mümkün deyil.
+              [ "$BATCH" = "revoke" ] || { echo "yalnız batch=revoke (superadmin vermək bağlıdır)" >&2; exit 2; }
+              args=("--username=$TEACHER" --revoke)
               ;;
             diagnose_journal_access)
               # Sahib 2026-10-26: «Yeni dərs» niyə görünmür — yalnız oxu; `batch` = açılışın UUID-i, `teacher` = istifadəçi.

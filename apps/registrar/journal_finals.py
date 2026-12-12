@@ -47,8 +47,14 @@ def _student_label(enrollment) -> str:
     return student.get_full_name() or student.username
 
 
-def _collect(post, enrollments, can_write_scores):
-    """POST açarlarını növlərə ayır: imtahan sətirləri, təkrar balları, bonus/rəy."""
+def _collect(post, enrollments, can_write_scores, can_write_bonus=False):
+    """POST açarlarını növlərə ayır: imtahan sətirləri, təkrar balları, bonus/rəy.
+
+    Təhlükəsizlik auditi 2026-12-12 (JOURNAL-01 / EXAMSCORE-01): ``bonus__`` (±20 yekun bala) heç bir
+    səhifədə sahə kimi yoxdur — əl ilə qurulmuş POST-la müəllim yekun balı pəncərəsiz, sənədsiz,
+    İmtahan Mərkəzindən xəbərsiz dəyişə bilirdi. İndi yalnız RİM düzəliş hüququ (``rim_override``)
+    olan aktor yazır; qalanlarda açar nəzərə alınmır (bal açarları kimi «rədd edildi» mesajı).
+    """
     exam_rows, resit_rows, extras = [], [], {}
     refused_scores = False
     for key, raw in post.items():
@@ -65,6 +71,9 @@ def _collect(post, enrollments, can_write_scores):
             elif raw.strip() != "":
                 resit_rows.append((enrollment, raw))
         elif key.startswith("bonus__"):
+            if not can_write_bonus:
+                refused_scores = True
+                continue
             enrollment = enrollments.get(key[len("bonus__") :])
             if enrollment is not None:
                 extras.setdefault(enrollment.id, {"enrollment": enrollment})["bonus"] = raw or "0"
@@ -89,7 +98,11 @@ def handle_save_finals(request, offering):
         return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
 
     enrollments = {str(e.id): e for e in offering.enrollments.select_related("student")}
-    exam_rows, resit_rows, extras, refused_scores = _collect(request.POST, enrollments, can_write_scores)
+    from .journal_full_edit import rim_override
+
+    exam_rows, resit_rows, extras, refused_scores = _collect(
+        request.POST, enrollments, can_write_scores, can_write_bonus=rim_override(request.user, offering)
+    )
     errors: list[tuple[str, str]] = []
     if exam_rows:
         # J-01: tək yazı yolu — ExamScoreEntry sübutu + bitmiş dövr qaydası + sənəd tələbi.

@@ -181,10 +181,13 @@ JOURNAL_EXTERNAL_OPEN_RE = re.compile(r"^/jurnal/[0-9a-f-]{36}/sillabus\.(pdf|js
 #: Kabinetin tam səhifəsi (``/accounts/profile/?section=exam-score-entry``) sorğu parametri ilə tanınır.
 EXAM_SCORE_PREFIXES = ("/accounts/imtahan-bali/", "/accounts/profile/api/sections/exam-score-entry/")
 EXAM_SCORE_SECTION = "exam-score-entry"
+#: Təhlükəsizlik auditi 2026-12-12 (EXAMSCORE-04): 25% təkrar imtahanın NƏTİCƏ və nəticə apellyasiyası yazısı
+#: eyni bal məlumatıdır — bal ekranı kimi yalnız universitet şəbəkəsində (müraciət / qəbz tələbə üçün açıq qalır).
+RETAKE_SCORE_RE = re.compile(r"^/tekrar-imtahan/[0-9a-f-]{36}/netice(-apellyasiya)?/$")
 
 
 def _journal_path(path: str, section: str = "") -> bool:
-    if path.startswith(EXAM_SCORE_PREFIXES):
+    if path.startswith(EXAM_SCORE_PREFIXES) or RETAKE_SCORE_RE.match(path):
         return True
     if section == EXAM_SCORE_SECTION and path.startswith("/accounts/profile"):
         return True
