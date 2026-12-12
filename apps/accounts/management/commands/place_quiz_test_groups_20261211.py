@@ -36,6 +36,8 @@ PLAN = (
 
 class Command(BaseCommand):
     help = "Quiz test qruplarını fakültə + ixtisasa bağlayır (--undo geri qaytarır). Default dry-run."
+    #: Başqa əmr (``setup_quiz_test_groups_20261212``) öz dəstini bu məntiqlə bağlaya bilsin deyə.
+    plan = PLAN
 
     def add_arguments(self, parser):
         parser.add_argument("--org", default="qku")
@@ -75,7 +77,7 @@ class Command(BaseCommand):
     def _place(self, organization, counts):
         """Sahib: «test ixtisası yaratma — hansısa (real) ixtisasa təyin et, random, QA kimi»."""
         OrgUnit, Program = self._models()
-        for spec, faculty_word in PLAN:
+        for spec, faculty_word in self.plan:
             group = self._group(organization, spec)
             if group is None:
                 counts["group_missing"] += 1
@@ -128,7 +130,7 @@ class Command(BaseCommand):
 
     def _undo(self, organization, counts):
         _OrgUnit, Program = self._models()
-        for spec, _word in PLAN:
+        for spec, _word in self.plan:
             group = self._group(organization, spec)
             if group is not None and group.parent_id is not None:
                 group.parent = None
