@@ -130852,3 +130852,19 @@ msgstr "Test hesablarının cavabları hesabata düşsün"
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda test hesablarının sorğu cavabları nəticələrə, hesabatlara və iştirak saylarına düşür — sistemi yoxlamaq üçün. Söndürüləndə test hesabı sorğunu yenə doldurur, amma cavabı yazılmır və heç bir saya düşmür."
 msgstr "Yandırılanda test hesablarının sorğu cavabları nəticələrə, hesabatlara və iştirak saylarına düşür — sistemi yoxlamaq üçün. Söndürüləndə test hesabı sorğunu yenə doldurur, amma cavabı yazılmır və heç bir saya düşmür."
+
+msgctxt "applications.content"
+msgid "Konkret şəxsə göndər (istəyə bağlı)"
+msgstr "Konkret şəxsə göndər (istəyə bağlı)"
+
+msgctxt "applications.content"
+msgid "Şöbənin bütün əməkdaşları"
+msgstr "Şöbənin bütün əməkdaşları"
+
+msgctxt "applications.content"
+msgid "Şəxs seçsəniz, bu şöbədə müraciəti yalnız həmin şəxs görəcək və cavablandıracaq."
+msgstr "Şəxs seçsəniz, bu şöbədə müraciəti yalnız həmin şəxs görəcək və cavablandıracaq."
+
+msgctxt "applications.content"
+msgid "Yalnız ünvanlanan şəxs görür"
+msgstr "Yalnız ünvanlanan şəxs görür"

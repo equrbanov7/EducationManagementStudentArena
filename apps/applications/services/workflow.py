@@ -17,6 +17,7 @@ from ..state_machine import ACTOR_HANDLER, Action, TransitionDenied, ensure_allo
 from . import access, notify
 from .action_lock import refresh_for_action
 from .close_reason import close_with_reason
+from .recipients import apply_forward_destination
 from .submit import attach_files
 from .waiting_info import close, close_waiting, resume_sender_comment, resume_sla
 
@@ -269,17 +270,15 @@ def forward(
     source_unit = application.current_unit
     source_scope = application.current_scope_unit
     source_recipient = application.assigned_to_id
+    source_addressed = application.addressed
     old = application.status
     application.status = rule.target
     application.current_unit = target_unit
     application.current_scope_unit = forward_scope(application, target_unit, scope_id, user=user)
-    from .recipients import validate_destination
-
-    application.assigned_to = validate_destination(target_unit, user, application.organization, "staff", recipient_id)
-    application.recipient_restricted = (
-        application.recipient_restricted or source_unit.requires_recipient or target_unit.requires_recipient
+    apply_forward_destination(application, target_unit, user, recipient_id, source_addressed=source_addressed)
+    _touch(
+        application, ["status", "current_unit", "current_scope_unit", "assigned_to", "personal", "recipient_restricted"]
     )
-    _touch(application, ["status", "current_unit", "current_scope_unit", "assigned_to", "recipient_restricted"])
 
     if keep_watching:
         watch, _created = ApplicationWatch.objects.select_for_update().get_or_create(
@@ -287,7 +286,7 @@ def forward(
             unit=source_unit,
             defaults={"organization": application.organization, "scope_unit": source_scope},
         )
-        if source_unit.requires_recipient and source_recipient is not None:
+        if source_addressed and source_recipient is not None:
             audience = set(watch.recipient_ids or [])
             audience.add(source_recipient)
             watch.recipient_ids = sorted(audience)
@@ -311,6 +310,7 @@ def forward(
         changes={
             "from_unit": source_unit.code,
             "to_unit": target_unit.code,
+            **({"personal_to": str(application.assigned_to_id)} if application.personal else {}),
             **responder.audit_changes(),
         },
         request=request,

@@ -33,6 +33,7 @@ sonra da işləsin (docs/frontend/AJAX_SAFE_JS_PATTERN.md). Dinamik dəyərlər
      data-url-detail="{{ applications_section.endpoints.detail }}"
      data-url-action="{{ applications_section.endpoints.action }}"
      data-url-assignees="{% url 'accounts:applications_assignees' %}"
+     data-url-people="{{ applications_section.endpoints.people }}"
      data-family="{{ applications_section.family }}"
      data-can-create="{% if applications_section.can_create %}1{% else %}0{% endif %}"
      data-is-handler="{% if applications_section.is_handler %}1{% else %}0{% endif %}"
@@ -254,22 +255,23 @@ onları swap-dan sonra yenidən icra edir (init idempotentdir).{% endcomment %}
 <link rel="stylesheet" href="{% static 'accounts/css/profile/applications_requester.css' %}?v=20261101-reading">
 
 <script defer src="{% static 'accounts/js/profile/applications_recipients.js' %}?v=20261110-prorector"></script>
+<script defer src="{% static 'accounts/js/profile/applications_personal.js' %}?v=20261212-personal"></script>
 <link rel="stylesheet" href="{% static 'accounts/css/profile/applications_mobile.css' %}?v=20261110-prorector">
 <link rel="stylesheet" href="{% static 'accounts/css/profile/applications_reading.css' %}?v=20261101-reading">
-<script defer src="{% static 'accounts/js/profile/applications_dialogs.js' %}?v=20261209-offline"></script>
+<script defer src="{% static 'accounts/js/profile/applications_dialogs.js' %}?v=20261212-personal"></script>
 <script defer src="{% static 'accounts/js/profile/applications_filters.js' %}?v=20261024-oversight"></script>
 {% if applications_section.can_oversee %}
 <link rel="stylesheet" href="{% static 'accounts/css/profile/applications_oversight.css' %}?v=20261024-oversight">
 <script defer src="{% static 'accounts/js/profile/applications_oversight.js' %}?v=20261024-oversight"></script>
 {% endif %}
 <script defer src="{% static 'accounts/js/profile/applications_content.js' %}?v=20261101-reading"></script>
-<script defer src="{% static 'accounts/js/profile/applications_thread.js' %}?v=20261101-reading"></script>
+<script defer src="{% static 'accounts/js/profile/applications_thread.js' %}?v=20261212-personal"></script>
 <script defer src="{% static 'accounts/js/profile/applications_detail.js' %}?v=20261028-content"></script>
 {# 2026-10-19 / 2026-10-26: «Arayış sorğusu» + «Transkript sorğusu» → «… hazırla və əlavə et» (emalçı + `transcript.issue`). #}
 <link rel="stylesheet" href="{% static 'accounts/css/profile/applications_arayis.css' %}?v=20261019-arayis3">
 <script defer src="{% static 'accounts/js/profile/applications_arayis.js' %}?v=20261026-transcript1"></script>
 <script defer src="{% static 'accounts/js/profile/applications_search.js' %}?v=20261128-elsewhere"></script>
-<script defer src="{% static 'accounts/js/profile/applications.js' %}?v=20261128-rim"></script>
+<script defer src="{% static 'accounts/js/profile/applications.js' %}?v=20261212-personal"></script>
 {% endif %}
 </section>
 {% endif %}

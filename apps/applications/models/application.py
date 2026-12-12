@@ -71,6 +71,10 @@ class Application(UUIDModel, TimeStampedModel):
         help_text="Cari şöbənin aidiyyət bölməsi; mərkəzi şöbədə NULL.",
     )
     recipient_restricted = models.BooleanField(default=False, editable=False)
+    # Sahib 2026-12-12: «konkret kiməsə göndərmək mümkün olsun, ancaq həmin şəxs görsün». True olanda
+    # CARİ şöbədə müraciəti yalnız ``assigned_to`` görür və emal edir (prorektor qaydası kimi, istənilən şöbədə).
+    # Hər yönləndirmədə yenidən hesablanır: şəxs seçilməyibsə şöbənin hamısı görür.
+    personal = models.BooleanField(default=False, editable=False)
     assigned_to = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -115,6 +119,11 @@ class Application(UUIDModel, TimeStampedModel):
         return f"{self.number} · {self.subject[:40]}"
 
     # ── Törəmə xassələr ────────────────────────────────────────────────────
+    @property
+    def addressed(self) -> bool:
+        """Cari şöbədə müraciəti YALNIZ ``assigned_to`` görür: prorektor şöbəsi və ya «konkret şəxsə» göndəriş."""
+        return bool(self.current_unit.requires_recipient or self.personal)
+
     @property
     def is_open(self) -> bool:
         return self.status not in CLOSED_STATUSES

@@ -30,6 +30,12 @@ def content_i18n():
             "applications.content", "Əməliyyatı təsdiqləyin. Cavab audit tarixçəsində saxlanılır."
         ),
         "selectRecipient": pgettext("applications.content", "Prorektoru seçin"),
+        "personalLabel": pgettext("applications.content", "Konkret şəxsə göndər (istəyə bağlı)"),
+        "personalAll": pgettext("applications.content", "Şöbənin bütün əməkdaşları"),
+        "personalHint": pgettext(
+            "applications.content", "Şəxs seçsəniz, bu şöbədə müraciəti yalnız həmin şəxs görəcək və cavablandıracaq."
+        ),
+        "personalBadge": pgettext("applications.content", "Yalnız ünvanlanan şəxs görür"),
         "trash": pgettext("applications.content", "Silinənlər"),
         "edit": pgettext("applications.content", "Redaktə et"),
         "subject": pgettext("applications.content", "Mövzu"),

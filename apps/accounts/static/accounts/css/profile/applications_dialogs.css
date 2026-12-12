@@ -301,3 +301,16 @@
     background: var(--ems-neutral-0);
 }
 
+
+/* «Konkret şəxsə göndər» (sahib 2026-12-12) — seçicinin altındakı izah və detaldakı nişan. */
+.apx-field__hint {
+    margin: 6px 0 0;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--ems-neutral-600);
+}
+
+.apx-modal__personal {
+    color: var(--ems-primary-700);
+    font-weight: 600;
+}

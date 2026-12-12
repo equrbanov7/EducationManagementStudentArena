@@ -391,6 +391,7 @@
             detail: root.dataset.urlDetail,
             action: root.dataset.urlAction,
             assignees: root.dataset.urlAssignees,
+            people: root.dataset.urlPeople,
         };
         NS.rules = {
             subject: Number(root.dataset.minSubject) || 5,

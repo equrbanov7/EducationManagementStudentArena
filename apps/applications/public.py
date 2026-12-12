@@ -67,6 +67,9 @@ def endpoints() -> dict:
         #: ``{id}`` yer tutucusu — JS onu müraciətin id-si ilə əvəz edir.
         "detail": reverse("applications:detail", kwargs={"application_id": "00000000-0000-0000-0000-000000000000"}),
         "action": reverse("applications:action", kwargs={"application_id": "00000000-0000-0000-0000-000000000000"}),
+        "people": reverse(
+            "applications:forward_people", kwargs={"application_id": "00000000-0000-0000-0000-000000000000"}
+        ),
     }
 
 
@@ -170,7 +173,7 @@ def assignable_handlers(user, organization, application_id) -> list:
     )
     if application is None or not access.can_act(user, application):
         return []
-    candidates = handler_recipients(application)
+    candidates = handler_recipients(application, addressed=False)
     if not candidates:
         return []
     # Seçici: «Soyad Ad Ata adı», soyad sırası (sahib 2026-11-15) — ata adları BİR sorğu ilə.
