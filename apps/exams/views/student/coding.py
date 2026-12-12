@@ -372,7 +372,13 @@ def _build_submission_items(request, attempt):
 
     if not items:
         return None, _json_error(pgettext("exams.view.coding.error", "coding_question_not_found"), status=404)
-    return items, None
+    # Təhlükəsizlik auditi 2026-12-12 (EXAMS-01): eyni sual siyahıda təkrarlananda hər nüsxənin balı
+    # cəmə düşürdü (1 sualı 2 dəfə göndərən 50 → 100 alırdı). Hər sual BİR dəfə — sonuncu nüsxə qalır.
+    unique = {}
+    for item in items:
+        unique.pop(item["coding_question"].pk, None)
+        unique[item["coding_question"].pk] = item
+    return list(unique.values()), None
 
 
 @login_required

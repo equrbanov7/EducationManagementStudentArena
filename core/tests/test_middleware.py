@@ -57,31 +57,44 @@ class RequestIdMiddlewareTest(TestCase):
 
     def test_uses_x_request_id_header(self):
         factory = RequestFactory()
-        request = factory.get("/", HTTP_X_REQUEST_ID="abc-123")
+        request = factory.get("/", HTTP_X_REQUEST_ID="6f1c2c3e-1111-4222-8333-444455556666")
         middleware = self._make_middleware()
         middleware(request)
-        self.assertEqual(request.request_id, "abc-123")
+        # 2026-12-12: yalnız UUID qəbul olunur (AuditLog.request_id UUID sahəsidir), hex formasında.
+        self.assertEqual(request.request_id, "6f1c2c3e111142228333444455556666")
 
     def test_uses_x_correlation_id_header_as_fallback(self):
         factory = RequestFactory()
-        request = factory.get("/", HTTP_X_CORRELATION_ID="corr-456")
+        request = factory.get("/", HTTP_X_CORRELATION_ID="0b6d9c1a-2222-4333-8444-555566667777")
         middleware = self._make_middleware()
         middleware(request)
-        self.assertEqual(request.request_id, "corr-456")
+        self.assertEqual(request.request_id, "0b6d9c1a222243338444555566667777")
 
     def test_x_request_id_takes_precedence_over_x_correlation_id(self):
         factory = RequestFactory()
-        request = factory.get("/", HTTP_X_REQUEST_ID="req-111", HTTP_X_CORRELATION_ID="corr-222")
+        request = factory.get(
+            "/",
+            HTTP_X_REQUEST_ID="6f1c2c3e-1111-4222-8333-444455556666",
+            HTTP_X_CORRELATION_ID="0b6d9c1a-2222-4333-8444-555566667777",
+        )
         middleware = self._make_middleware()
         middleware(request)
-        self.assertEqual(request.request_id, "req-111")
+        self.assertEqual(request.request_id, "6f1c2c3e111142228333444455556666")
+
+    def test_non_uuid_header_is_replaced_by_generated_id(self):
+        factory = RequestFactory()
+        request = factory.get("/", HTTP_X_REQUEST_ID="abc-123")
+        middleware = self._make_middleware()
+        middleware(request)
+        self.assertNotEqual(request.request_id, "abc-123")
+        self.assertEqual(len(request.request_id), 32)
 
     def test_echoes_request_id_in_response_header(self):
         factory = RequestFactory()
-        request = factory.get("/", HTTP_X_REQUEST_ID="echo-me")
+        request = factory.get("/", HTTP_X_REQUEST_ID="6f1c2c3e-1111-4222-8333-444455556666")
         middleware = self._make_middleware()
         response = middleware(request)
-        self.assertEqual(response["X-Request-ID"], "echo-me")
+        self.assertEqual(response["X-Request-ID"], "6f1c2c3e111142228333444455556666")
 
     # ── header sanitization ───────────────────────────────────────────────
 

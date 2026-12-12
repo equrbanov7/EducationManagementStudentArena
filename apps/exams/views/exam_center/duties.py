@@ -19,7 +19,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.utils.translation import pgettext
 from django.views.decorators.http import require_POST
 
-from apps.exams.models import ExamAttempt, ExamRoom, InvigilatorDuty
+from apps.exams.models import ExamRoom, InvigilatorDuty
 from apps.exams.services.access_policy import can_assign_invigilators
 from apps.exams.services.final_center.duty_admin import (
     DutyError,
@@ -91,10 +91,10 @@ def exam_center_room_duty_revoke(request, room_id, duty_id):
 @require_POST
 def exam_center_attempt_note(request, room_id, attempt_id):
     """Nəzarətçi qeydi — yalnız bu zalın cəhdi, yalnız aktiv növbə/mərkəz."""
-    from .room_monitor import _get_room_and_sessions
+    from .room_monitor import _get_room_and_sessions, proctor_attempts
 
     _organization, room, _sessions = _get_room_and_sessions(request, room_id)
-    attempt = get_object_or_404(ExamAttempt.objects.select_related("exam"), pk=attempt_id, room_id=room.pk)
+    attempt = get_object_or_404(proctor_attempts(request, room).select_related("exam"), pk=attempt_id)
     text = (request.POST.get("text") or "").strip()
     if not text:
         return JsonResponse({"success": False, "error": pgettext(_CTX, "Qeyd boşdur.")}, status=400)

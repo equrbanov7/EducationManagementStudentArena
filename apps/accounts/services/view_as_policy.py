@@ -110,8 +110,56 @@ JOURNAL_MARK_WRITE_URL_NAMES = frozenset(
         "registrar:journal_coursework_save",
         "registrar:journal_activate_slot",
         "registrar:journal_practical_toggle",
+        # Təhlükəsizlik auditi 2026-12-12 (JOURNAL-02): bal / i-e / üzrlü / siyahı yazan qalan marşrutlar.
+        # FULL rejimdə (rektor, təşkilat sahibi …) bunlar hədəfin adı ilə yazılırdı. Yeni jurnal yazma
+        # marşrutu əlavə olunanda bura da salın — `test_secaudit_20261212_view_as_journal_routes` yıxılır.
+        "registrar:journal_creative_work_save",
+        "registrar:correction_apply",
+        "registrar:correction_delete",
+        "registrar:excused_management",
+        "registrar:absence_credit_apply",
+        "registrar:journal_subject_exempt",
+        "registrar:journal_subject_exempt_restore",
+        "registrar:journal_roster_restore_apply",
+        "registrar:journal_lab_groups_action",
+        "registrar:rubric_grade",
+        "accounts:journal_close",
     }
 )
+
+#: Təhlükəsizlik auditi 2026-12-12 (PLAT-02): imtahan / Midterm / apellyasiya / güzəşt / 25% nəticə balı
+#: view-as altında HEÇ BİR rejimdə yazılmır. Əvvəl FULL rejimli prorektor İmtahan Mərkəzi rəhbərinin
+#: adından ``final_score.entry`` yazırdı (öz rolunda bu açar yoxdur). Bal yalnız öz hesabla dəyişir.
+EXAM_SCORE_WRITE_URL_NAMES = frozenset(
+    {
+        "accounts:exam_score_entry",
+        "accounts:exam_score_draft",
+        "accounts:exam_score_chance",
+        "accounts:exam_score_import_preview",
+        "accounts:exam_score_import_apply",
+        "accounts:kollokvium_windows",
+        "appeals:review_appeal",
+        "retake:result",
+        "retake:result_appeal",
+        "retake:decision",
+        # İmtahan cavabının yoxlanması / ləğv / bərpa / açar düzəlişi — cəhd balını dəyişir, jurnala körpü ilə düşür.
+        "exams:teacher_check_attempt",
+        "exams:ai_grade_answer",
+        "exams:exam_center_attempt_annul",
+        "exams:exam_center_ticket_annul",
+        "exams:exam_center_attempt_restore",
+        "appeals:key_correction_apply",
+        "appeals:key_correction_revoke",
+    }
+)
+
+#: Eyni qayda yol prefiksi ilə — ``/accounts/imtahan-bali/`` altındakı hər yeni POST marşrutu da tutulsun.
+EXAM_SCORE_WRITE_PATH_PREFIXES = ("/accounts/imtahan-bali/",)
+
+
+def is_exam_score_write(url_name, path) -> bool:
+    return url_name in EXAM_SCORE_WRITE_URL_NAMES or str(path or "").startswith(EXAM_SCORE_WRITE_PATH_PREFIXES)
+
 
 #: LIMITED rejimdə rol → icazəli yazma marşrutları.
 LIMITED_WRITE_ALLOWLIST = {

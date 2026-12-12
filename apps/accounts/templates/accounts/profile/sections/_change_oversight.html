@@ -1,0 +1,97 @@
+{% load i18n static change_oversight_tags %}
+{% comment %}
+«Dəyişikliklərə nəzarət» (təhlükəsizlik auditi 2026-12-12; sahib: «nəzarətçilər … baxa bilək»). Jurnalda yazılmış
+xanaların dəyişdirilməsi və imtahan balı dəyişikliklərində qeyri-adi halları qaydalar üzrə göstərir. YALNIZ OXU —
+heç bir əməl düyməsi yoxdur; qərarı insan verir. Menyu qapısı rbac_sections.py, data qapısı tag-da yenidən yoxlanır.
+Süzgəc `_filter_bar` (avto rejim) bölməni yerində yeniləyir (AJAX-safe, JS lazım deyil). CSS xarici fayldadır.
+{% endcomment %}
+{% if 'change-oversight' in allowed_sections %}
+<section class="profile-section-panel profile-section--change-oversight {% if active_section == 'change-oversight' %}is-active{% endif %}"
+         data-profile-section-panel="change-oversight"
+         data-source-url="{{ profile_base_url }}?section=change-oversight">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/change_oversight.css' %}?v=20261212-1">
+{% change_oversight_panel as ov %}
+{% if not ov.has_access %}
+    {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-lock" state_title=ov.access_denied_message %}
+{% else %}
+<div class="cov">
+    {% blocktrans trimmed context "accounts.change_oversight" with days=ov.max_days asvar cov_sub %}
+        Jurnalda yazılmış qiymət, davamiyyət və imtahan balı dəyişikliklərində diqqət tələb edən hallar. Siyahı yalnız
+        məlumat üçündür: hər tapıntı pozuntu demək deyil — jurnala keçib səbəbinə baxın. Ən çox {{ days }} günlük aralıq.
+    {% endblocktrans %}
+    {% include "partials/ems_ui/_content_header.html" with header_subtitle=cov_sub %}
+
+    {% include "partials/ems_ui/_filter_bar.html" with filter_section="change-oversight" filter_prefix="ov_" filter_fields=ov.filter_fields filter_count_label=ov.filter_count_label filter_auto=True filter_bootstrap=True %}
+
+    <div class="cov-rules" data-ems-filter-target>
+    {% for rule in ov.rules %}
+        <article class="cov-rule{% if rule.count %} has-findings{% endif %}">
+            <header class="cov-rule__head">
+                <h3 class="cov-rule__title">{{ rule.title }}</h3>
+                <span class="cov-rule__count">{{ rule.count }}</span>
+            </header>
+            <p class="cov-rule__hint">{{ rule.hint }}</p>
+            {% if rule.rows %}
+            <div class="ems-tablewrap"><div class="ems-tablescroll">
+            {% if rule.is_exam %}
+                <table class="ems-table ems-table--zebra cov-table">
+                    <thead><tr>
+                        <th scope="col">{% trans "Vaxt" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "Tələbə" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "Fənn" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "Növ" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "Əvvəl → sonra" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "Kim" context "accounts.change_oversight" %}</th>
+                    </tr></thead>
+                    <tbody>
+                    {% for row in rule.rows %}
+                        <tr>
+                            <th scope="row" class="ems-table__nowrap">{{ row.created_at|date:"d.m.Y H:i" }}</th>
+                            <td>{{ row.student|default:"—" }}</td>
+                            <td><a class="cov-link" href="{% url 'registrar:journal_detail' row.offering_id %}">{{ row.subject }}</a></td>
+                            <td>{{ row.assessment_label }} · {{ row.kind_label }}{% if not row.has_evidence %} <span class="cov-flag">{% trans "sənədsiz" context "accounts.change_oversight" %}</span>{% endif %}</td>
+                            <td class="ems-table__nowrap">{{ row.old|default_if_none:"—" }} → <strong>{{ row.new|default_if_none:"—" }}</strong>{% if row.threshold %} <span class="cov-muted">({% trans "hədd" context "accounts.change_oversight" %} {{ row.threshold }})</span>{% endif %}</td>
+                            <td>{{ row.actor|default:"—" }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <table class="ems-table ems-table--zebra cov-table">
+                    <thead><tr>
+                        <th scope="col">{% trans "Kim" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "Vaxt" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "Xana" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "Jurnallar" context "accounts.change_oversight" %}</th>
+                        <th scope="col">{% trans "Qeyd" context "accounts.change_oversight" %}</th>
+                    </tr></thead>
+                    <tbody>
+                    {% for row in rule.rows %}
+                        <tr>
+                            <th scope="row">
+                                <span class="cov-strong">{{ row.actor }}</span>
+                                <span class="cov-muted">{{ row.actor_username }}</span>
+                            </th>
+                            <td class="ems-table__nowrap">{{ row.first_at|date:"d.m.Y H:i" }}{% if row.last_at != row.first_at %} – {{ row.last_at|date:"H:i" }}{% endif %}</td>
+                            <td>{{ row.cells }}</td>
+                            <td>
+                                <span class="cov-muted">{{ row.journals }}</span>
+                                {% for journal in row.journals_list %}<a class="cov-chip" href="{% url 'registrar:journal_detail' journal.id %}">{{ journal.label }}</a>{% endfor %}
+                            </td>
+                            <td class="cov-note">{% if row.real_actor %}{% trans "Əslində:" context "accounts.change_oversight" %} {{ row.real_actor }}{% else %}{{ row.sample_reason|default:"—" }}{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+            </div></div>
+            {% else %}
+                <p class="cov-empty">{% trans "Bu aralıqda tapıntı yoxdur." context "accounts.change_oversight" %}</p>
+            {% endif %}
+        </article>
+    {% endfor %}
+    </div>
+</div>
+{% endif %}
+</section>
+{% endif %}

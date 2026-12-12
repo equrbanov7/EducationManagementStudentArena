@@ -131697,3 +131697,169 @@ msgstr "If you choose a person, only that person in this department will see and
 msgctxt "applications.content"
 msgid "Yalnız ünvanlanan şəxs görür"
 msgstr "Visible only to the addressee"
+
+msgctxt "accounts.change_oversight"
+msgid "Bal başqa istifadəçinin adından baxış rejimində yazılıb."
+msgstr "The mark was written while viewing as another user."
+
+msgctxt "accounts.change_oversight"
+msgid "Bir gündə çoxlu jurnal"
+msgstr "Many journals in one day"
+
+msgctxt "accounts.change_oversight"
+msgid "Bir saatda çoxlu düzəliş"
+msgstr "Many corrections in one hour"
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Bir şəxs bir gündə %(n)s və ya daha çox jurnalda yazılmış xananı dəyişib."
+msgstr "One person changed recorded cells in %(n)s or more journals in one day."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Bir şəxs bir saat ərzində %(n)s və ya daha çox yazılmış xananı dəyişib."
+msgstr "One person changed %(n)s or more recorded cells within one hour."
+
+msgctxt "accounts.change_oversight"
+msgid "Bu aralıqda tapıntı yoxdur."
+msgstr "No findings in this period."
+
+msgctxt "accounts.change_oversight"
+msgid "Bu bölməyə baxmaq üçün «Dəyişikliklərə nəzarət» icazəsi lazımdır."
+msgstr "Viewing this section requires the “Change oversight” permission."
+
+msgctxt "accounts.change_oversight"
+msgid "Fənn"
+msgstr "Subject"
+
+msgctxt "accounts.change_oversight"
+msgid "Gecə və ya bazar günü"
+msgstr "At night or on Sunday"
+
+msgctxt "accounts.change_oversight"
+msgid "Hamısı"
+msgstr "All"
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Jurnalda yazılmış qiymət, davamiyyət və imtahan balı dəyişikliklərində diqqət tələb edən hallar. Siyahı yalnız məlumat üçündür: hər tapıntı pozuntu demək deyil — jurnala keçib səbəbinə baxın. Ən çox %(days)s günlük aralıq."
+msgstr "Cases that need attention among changes to recorded marks, attendance and exam scores. The list is for information only: a finding is not necessarily a violation — open the journal and check the reason. Up to %(days)s days at a time."
+
+msgctxt "accounts.change_oversight"
+msgid "Jurnallar"
+msgstr "Journals"
+
+msgctxt "accounts.change_oversight"
+msgid "Keçid həddini aşan dəyişiklik"
+msgstr "Change across the pass mark"
+
+msgctxt "accounts.change_oversight"
+msgid "Kilidli xananı dəyişmə cəhdləri"
+msgstr "Attempts to change locked cells"
+
+msgctxt "accounts.change_oversight"
+msgid "Kim"
+msgstr "Who"
+
+msgctxt "accounts.change_oversight"
+msgid "Növ"
+msgstr "Type"
+
+msgctxt "accounts.change_oversight"
+msgid "Qayda"
+msgstr "Rule"
+
+msgctxt "accounts.change_oversight"
+msgid "Qeyd"
+msgstr "Note"
+
+msgctxt "accounts.change_oversight"
+msgid "RİM-in kilidli xanaları səbəb göstərərək dəyişməsi — hamısı göstərilir."
+msgstr "Locked cells changed by the Digital Development Centre with a stated reason — all are shown."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Sistem bir gündə %(n)s və ya daha çox kilidli xana dəyişikliyini rədd edib."
+msgstr "The system refused %(n)s or more changes to locked cells in one day."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Tapıntı: %(n)s"
+msgstr "Findings: %(n)s"
+
+msgctxt "accounts.change_oversight"
+msgid "Tarixdən"
+msgstr "From"
+
+msgctxt "accounts.change_oversight"
+msgid "Tarixədək"
+msgstr "To"
+
+msgctxt "accounts.change_oversight"
+msgid "Tələbə"
+msgstr "Student"
+
+msgctxt "accounts.change_oversight"
+msgid "Vaxt"
+msgstr "Time"
+
+msgctxt "accounts.change_oversight"
+msgid "Xana"
+msgstr "Cells"
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Yazılmış xana %(late)s:00–%(early)s:00 arası və ya bazar günü dəyişdirilib."
+msgstr "A recorded cell was changed between %(late)s:00 and %(early)s:00 or on a Sunday."
+
+msgctxt "accounts.change_oversight"
+msgid "Yekun imtahan balı keçid həddindən aşağıdan yuxarıya qaldırılıb."
+msgstr "The final exam score was raised from below the pass mark to above it."
+
+msgctxt "accounts.change_oversight"
+msgid "hədd"
+msgstr "threshold"
+
+msgctxt "accounts.change_oversight"
+msgid "sənədsiz"
+msgstr "no document"
+
+msgctxt "accounts.change_oversight"
+msgid "«Başqasının adından» yazılmış bal"
+msgstr "Mark written while viewing as someone else"
+
+msgctxt "accounts.change_oversight"
+msgid "«Data bərpası» ilə kilidli xana"
+msgstr "Locked cell changed via “Data restore”"
+
+msgctxt "accounts.change_oversight"
+msgid "İlk daxiletmədən sonrakı hər dəyişiklik: düzəliş, apellyasiya, 15 dəqiqə, güzəşt."
+msgstr "Every change after the first entry: correction, appeal, 15 minutes, concession."
+
+msgctxt "accounts.change_oversight"
+msgid "İmtahan balında dəyişiklik"
+msgstr "Exam score change"
+
+msgctxt "accounts.change_oversight"
+msgid "Əslində:"
+msgstr "Actually:"
+
+msgctxt "accounts.change_oversight"
+msgid "Əvvəl → sonra"
+msgstr "Before → after"
+
+msgctxt "accounts.student_registry"
+msgid "Tələbə reyestrinin ixracı"
+msgstr "Student registry export"
+
+msgctxt "organizations.permission.label"
+msgid "Dəyişikliklərə nəzarət: bal, davamiyyət və imtahan balı dəyişikliklərində qeyri-adi hallar (yalnız baxış)"
+msgstr "Change oversight: unusual changes to marks, attendance and exam scores (view only)"
+
+msgctxt "profile.section"
+msgid "Dəyişikliklərə nəzarət"
+msgstr "Change oversight"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Bu dərsdə artıq dəyişdirilə bilməyən q/b, i/e və ya bal var — dərsi silmək, tarixini, növünü və ya saatını dəyişmək olmaz. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın."
+msgstr "This lesson already has absences, attendance or marks that can no longer be changed — the lesson cannot be deleted, and its date, type or hours cannot be changed. To make a change, apply to the Digital Development Centre with a written request."

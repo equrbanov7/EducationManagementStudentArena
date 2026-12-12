@@ -1,0 +1,38 @@
+/* «Dəyişikliklərə nəzarət» — kabinet bölməsi (təhlükəsizlik auditi 2026-12-12).
+ * Şablon: accounts/profile/sections/_change_oversight.html */
+
+.cov { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cov-rules { display: flex; flex-direction: column; gap: 12px; }
+.cov-rule {
+    border: 1px solid var(--ems-border); border-radius: 12px; background: var(--ems-neutral-0);
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+}
+.cov-rule.has-findings { border-color: var(--ems-warning-bd); }
+.cov-rule__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cov-rule__title { margin: 0; font-size: 14px; font-weight: 700; color: var(--ems-neutral-800); }
+.cov-rule__count {
+    min-width: 26px; height: 22px; padding: 0 8px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--ems-neutral-100); color: var(--ems-neutral-700); font-size: 12px; font-weight: 800;
+}
+.cov-rule.has-findings .cov-rule__count { background: var(--ems-warning-bg); color: var(--ems-warning-800); }
+.cov-rule__hint { margin: 0; font-size: 12.5px; color: var(--ems-neutral-500); }
+.cov-empty { margin: 0; font-size: 12.5px; color: var(--ems-neutral-500); }
+
+.cov-table td, .cov-table th { vertical-align: top; }
+.cov-strong { display: block; font-weight: 700; color: var(--ems-neutral-800); overflow-wrap: anywhere; }
+.cov-muted { display: block; font-size: 12px; color: var(--ems-neutral-500); }
+td .cov-muted { display: inline; }
+.cov-link { color: var(--ems-primary-700); text-decoration: none; font-weight: 600; }
+.cov-link:hover { text-decoration: underline; }
+.cov-chip {
+    display: inline-block; margin: 2px 4px 2px 0; padding: 1px 8px; border-radius: 999px;
+    border: 1px solid var(--ems-primary-200); background: var(--ems-primary-50); color: var(--ems-primary-700);
+    font-size: 11.5px; font-weight: 600; text-decoration: none;
+}
+.cov-chip:hover { text-decoration: underline; }
+.cov-note { max-width: 280px; font-size: 12.5px; overflow-wrap: anywhere; }
+.cov-flag {
+    display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: var(--ems-danger-bg); color: var(--ems-danger-700);
+}

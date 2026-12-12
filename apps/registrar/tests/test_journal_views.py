@@ -396,8 +396,9 @@ class JournalFinalsViewTest(JournalViewTest):
         with bypass_rls():
             self.assertFalse(FinalGrade.objects.filter(enrollment=self.enrollment, exam_score=42).exists())
 
-    def test_teacher_can_still_save_bonus_and_comment(self):
-        """Bal qapısı bonus/rəyi bağlamamalıdır (U15 müəllim səthidir)."""
+    def test_teacher_saves_comment_but_not_hidden_bonus(self):
+        """Rəy müəllim səthidir (U15); ±20 bonus sahəsi 2026-07-13-dən ekranda yoxdur — təhlükəsizlik auditi
+        2026-12-12: əl ilə POST olunan ``bonus__`` yalnız RİM «Data bərpası» ilə yazılır."""
         from apps.registrar.models import FinalGrade
 
         client = self._client(self.teacher)
@@ -408,7 +409,7 @@ class JournalFinalsViewTest(JournalViewTest):
         self.assertEqual(resp.status_code, 302)
         with bypass_rls():
             fg = FinalGrade.objects.get(enrollment=self.enrollment)
-            self.assertEqual(str(fg.bonus), "5.00")
+            self.assertIn(fg.bonus, (None, 0))
             self.assertEqual(fg.comment, "Əla")
 
     def test_superuser_instructor_can_still_record_exam_score(self):

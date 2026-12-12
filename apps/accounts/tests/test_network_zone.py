@@ -182,6 +182,7 @@ class SuperadminInternalOnlyTest(ViewAsTestBase):
         self.assertEqual(self.client.session.get("_auth_user_id"), str(self.superadmin.pk))
 
 
+@override_settings(TEMPORARY_SUPERUSER_GRANT_ENABLED=True)  # vermək defolt bağlıdır (təhlükəsizlik auditi 2026-12-12)
 class TemporarySuperuserAnywhereTest(ViewAsTestBase):
     """Sahib 2026-10-27: müvəqqəti superadmin girişi (``grant_temporary_superuser``) hər yerdən işləyir; geri alınanda
     (və ya müddəti bitəndə) daimi superadmin qaydası — yalnız daxili şəbəkə — geri qayıdır."""

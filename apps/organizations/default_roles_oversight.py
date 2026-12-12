@@ -88,6 +88,8 @@ _TRUSTEE_PERMISSIONS = [
     "application.view_all",
     # 2026-10-27: «Kafedra materialları» — fənn qovluqlarının dərc edilmiş materialları (YALNIZ OXU; miqrasiya 0074).
     "subject_folder.view_unit",
+    # Təhlükəsizlik auditi 2026-12-12: «Dəyişikliklərə nəzarət» — bal/imtahan balı dəyişikliklərinin anomaliyaları (org 0098).
+    "oversight.view",
 ]
 
 #: İnzibati şöbə müdiri: öz vahidi + kataloq oxusu.

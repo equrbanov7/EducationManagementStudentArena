@@ -383,6 +383,8 @@ def apply_permission_section_gates(
         (bool(is_superadmin or is_rim_head), "journal-hygiene"),
         # «Jurnaldan çıxarılmalar» — sahib 2026-11-04: səbəbli çıxarılma qeydləri; eyni qapı (yalnız oxu + ixrac).
         (bool(is_superadmin or is_rim_head), "journal-removals"),
+        # «Dəyişikliklərə nəzarət» — təhlükəsizlik auditi 2026-12-12: `oversight.view` (RİM, qəyyum, monitorinq; yalnız oxu).
+        (privileged or has_permission(permissions, "oversight.view"), "change-oversight"),
         (can_manage_workload, "workload-distribution"),
         (show_my_workload, "my-workload"),  # B16: `workload.object` və ya faktiki bölgü sətri
         (can_manage_workload, "workload-center"),

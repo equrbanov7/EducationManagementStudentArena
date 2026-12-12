@@ -150,16 +150,16 @@ def _active_memberships(user, organization):
     səhifəmə atır»). Bu funksiya ``ViewAsMiddleware``-dən — yəni
     ``OrganizationMiddleware``-dən ƏVVƏL, tenant konteksti hələ boş ikən —
     çağırılır (60 saniyəlik yenidən yoxlama və LIMITED yazma siyahısı).
-    ``organizations_membership`` RLS ilə qorunur: kontekst boşdursa sorğu
-    SIFIR sətir qaytarırdı → aktor «icazəsiz» sayılıb view-as sessiyası
-    ``view_as_permission_revoked`` ilə bitirilirdi. Sorğu ``user`` + ``organization``
-    ilə açıq süzülür, ona görə bypass kirayəçi sızması yaratmır.
+    RLS konteksti boşdursa sorğu SIFIR sətir qaytarır, sessiya ``view_as_permission_revoked``
+    ilə bitirdi. Sorğu ``user`` + ``organization`` ilə süzülür — bypass sızma yaratmır.
     """
     from apps.organizations.models import Membership
 
     with bypass_rls():
+        # Təhlükəsizlik auditi 2026-12-12 (PLAT-03): deaktiv rol view-as hüququ VERMİR.
+        active = {"is_active": True, "role__is_active": True, "role__organization": organization}
         return list(
-            Membership.objects.filter(user=user, organization=organization, is_active=True).select_related(
+            Membership.objects.filter(user=user, organization=organization, **active).select_related(
                 "role", "scope_unit"
             )
         )

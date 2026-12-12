@@ -99,7 +99,13 @@ class RequestIdMiddleware:
             if raw:
                 sanitized = _sanitize_header_value(raw)
                 if sanitized:
-                    return sanitized
+                    # Təhlükəsizlik auditi 2026-12-12: ``AuditLog.request_id`` UUID sahəsidir — UUID olmayan
+                    # müştəri dəyəri audit INSERT-ini yıxırdı (best-effort bal izi səssizcə düşürdü).
+                    # Yalnız düzgün UUID qəbul olunur, qalanı üçün yenisi yaradılır.
+                    try:
+                        return uuid.UUID(sanitized).hex
+                    except ValueError:
+                        continue
         return uuid.uuid4().hex
 
 

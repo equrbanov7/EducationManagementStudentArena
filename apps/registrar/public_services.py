@@ -12,6 +12,7 @@ from . import entry_standard  # noqa: F401
 from . import exam_journal_scope  # noqa: F401 — əkiz fənn kartı + sahibin «eyni fənn» cütləri (2026-11-16)
 from . import exam_score_appeals  # noqa: F401 — kağız apellyasiyaları: «Apellyasiya statistikası» (2026-12-07)
 from . import exam_score_concession  # noqa: F401 — güzəşt: imtahan balının daxil edilməsi ekranı (2026-12-08)
+from . import exam_score_oversight  # noqa: F401 — «Dəyişikliklərə nəzarət»: imtahan balı dəyişiklikləri (2026-12-12)
 from . import exam_score_retake  # noqa: F401 — 25% təkrar imtahan xanaları: oxu (2026-12-09)
 from . import exam_score_retake_write  # noqa: F401 — 25% təkrar imtahan xanaları: yazı (2026-12-09)
 from . import exam_score_stale  # noqa: F401 — köhnə səhifə qoruyucusu (`orig__…`, 2026-12-09)
@@ -186,6 +187,7 @@ __all__ = [
     "exam_score_concession",
     "exam_score_retake",
     "exam_score_retake_write",
+    "exam_score_oversight",
     "exam_score_stale",
     "exam_score_verify",
     "gradebook",

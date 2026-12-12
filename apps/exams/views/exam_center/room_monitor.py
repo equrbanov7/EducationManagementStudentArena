@@ -68,6 +68,28 @@ def _get_room_and_sessions(request, room_id):
     return organization, room, sessions
 
 
+#: Təhlükəsizlik auditi 2026-12-12 (EXAMS-03): növbəli nəzarətçi zalın BÜTÜN keçmiş cəhdlərini (başqa
+#: imtahanların tələbə adı, proktorinq sübutu, çıxarılma səbəbi) açırdı. İndi yalnız davam edən və son
+#: saatlarda bitmiş cəhdlər; İmtahan Mərkəzi əvvəlki kimi hamısını görür.
+PROCTOR_ATTEMPT_LOOKBACK_HOURS = 12
+
+
+def proctor_attempts(request, room):
+    """Bu zalda istifadəçinin açıb qeyd yaza bildiyi cəhdlər (sorğu dəsti)."""
+    from datetime import timedelta
+
+    from django.db.models import Q
+    from django.utils import timezone
+
+    from apps.exams.models import ExamAttempt
+
+    attempts = ExamAttempt.objects.filter(room_id=room.pk)
+    if can_manage_final_center(request.user):
+        return attempts
+    since = timezone.now() - timedelta(hours=PROCTOR_ATTEMPT_LOOKBACK_HOURS)
+    return attempts.filter(Q(status="in_progress") | Q(finished_at__gte=since))
+
+
 def _monitor_labels():
     """JS-də render olunan etiketlərin TƏRCÜMƏLƏRİ (server-side gettext).
 
@@ -304,15 +326,10 @@ def exam_center_attempt_violations(request, room_id, attempt_id):
     pozulub + varsa imtahandan uzaqlaşdırma səbəbi. Zal nəzarətçisi tələbə
     xanasına və ya "qayda pozanlar" siyahısındakı "Bax"a klik edəndə açılan
     kiçik modal üçün. Yalnız bu zala aid cəhdlər (tenant + zal skopu)."""
-    from apps.exams.models import ExamAttempt
     from apps.exams.services.supervision import get_attempt_intervention
 
     _organization, room, _sessions = _get_room_and_sessions(request, room_id)
-    attempt = get_object_or_404(
-        ExamAttempt.objects.select_related("user", "exam"),
-        pk=attempt_id,
-        room_id=room.id,
-    )
+    attempt = get_object_or_404(proctor_attempts(request, room).select_related("user", "exam"), pk=attempt_id)
     from apps.exams.services.supervision.monitor_enrich import attempt_proctor_detail
 
     incidents = attempt.supervision_incidents.order_by("-timestamp")[:200]

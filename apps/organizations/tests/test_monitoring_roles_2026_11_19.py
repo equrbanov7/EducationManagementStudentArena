@@ -31,7 +31,7 @@ _ROLES = ("monitoring_head", "monitoring_staff")
 #: Yeganə icazəli «yazma» açarı — hər heyət roluna avtomatik verilən öz ərizəsini göndərmək («Müraciətlərim»).
 _SELF_SERVICE = {"application.create"}
 #: Sonradan verilən OXU açarları (öz miqrasiyaları ilə): 2026-12-01 kurslara nəzarət baxışı — organizations 0094.
-_LATER_READ_GRANTS = {"course.oversee"}
+_LATER_READ_GRANTS = {"course.oversee", "oversight.view"}  # + 2026-12-12 «Dəyişikliklərə nəzarət» (org 0098)
 #: Oxu açarının son hissəsi — bunlardan başqa heç nə dəstdə ola bilməz.
 _READ_ACTIONS = {
     "view",

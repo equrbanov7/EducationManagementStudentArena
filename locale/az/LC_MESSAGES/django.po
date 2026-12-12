@@ -130880,3 +130880,169 @@ msgstr "Şəxs seçsəniz, bu şöbədə müraciəti yalnız həmin şəxs gör�
 msgctxt "applications.content"
 msgid "Yalnız ünvanlanan şəxs görür"
 msgstr "Yalnız ünvanlanan şəxs görür"
+
+msgctxt "accounts.change_oversight"
+msgid "Bal başqa istifadəçinin adından baxış rejimində yazılıb."
+msgstr "Bal başqa istifadəçinin adından baxış rejimində yazılıb."
+
+msgctxt "accounts.change_oversight"
+msgid "Bir gündə çoxlu jurnal"
+msgstr "Bir gündə çoxlu jurnal"
+
+msgctxt "accounts.change_oversight"
+msgid "Bir saatda çoxlu düzəliş"
+msgstr "Bir saatda çoxlu düzəliş"
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Bir şəxs bir gündə %(n)s və ya daha çox jurnalda yazılmış xananı dəyişib."
+msgstr "Bir şəxs bir gündə %(n)s və ya daha çox jurnalda yazılmış xananı dəyişib."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Bir şəxs bir saat ərzində %(n)s və ya daha çox yazılmış xananı dəyişib."
+msgstr "Bir şəxs bir saat ərzində %(n)s və ya daha çox yazılmış xananı dəyişib."
+
+msgctxt "accounts.change_oversight"
+msgid "Bu aralıqda tapıntı yoxdur."
+msgstr "Bu aralıqda tapıntı yoxdur."
+
+msgctxt "accounts.change_oversight"
+msgid "Bu bölməyə baxmaq üçün «Dəyişikliklərə nəzarət» icazəsi lazımdır."
+msgstr "Bu bölməyə baxmaq üçün «Dəyişikliklərə nəzarət» icazəsi lazımdır."
+
+msgctxt "accounts.change_oversight"
+msgid "Fənn"
+msgstr "Fənn"
+
+msgctxt "accounts.change_oversight"
+msgid "Gecə və ya bazar günü"
+msgstr "Gecə və ya bazar günü"
+
+msgctxt "accounts.change_oversight"
+msgid "Hamısı"
+msgstr "Hamısı"
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Jurnalda yazılmış qiymət, davamiyyət və imtahan balı dəyişikliklərində diqqət tələb edən hallar. Siyahı yalnız məlumat üçündür: hər tapıntı pozuntu demək deyil — jurnala keçib səbəbinə baxın. Ən çox %(days)s günlük aralıq."
+msgstr "Jurnalda yazılmış qiymət, davamiyyət və imtahan balı dəyişikliklərində diqqət tələb edən hallar. Siyahı yalnız məlumat üçündür: hər tapıntı pozuntu demək deyil — jurnala keçib səbəbinə baxın. Ən çox %(days)s günlük aralıq."
+
+msgctxt "accounts.change_oversight"
+msgid "Jurnallar"
+msgstr "Jurnallar"
+
+msgctxt "accounts.change_oversight"
+msgid "Keçid həddini aşan dəyişiklik"
+msgstr "Keçid həddini aşan dəyişiklik"
+
+msgctxt "accounts.change_oversight"
+msgid "Kilidli xananı dəyişmə cəhdləri"
+msgstr "Kilidli xananı dəyişmə cəhdləri"
+
+msgctxt "accounts.change_oversight"
+msgid "Kim"
+msgstr "Kim"
+
+msgctxt "accounts.change_oversight"
+msgid "Növ"
+msgstr "Növ"
+
+msgctxt "accounts.change_oversight"
+msgid "Qayda"
+msgstr "Qayda"
+
+msgctxt "accounts.change_oversight"
+msgid "Qeyd"
+msgstr "Qeyd"
+
+msgctxt "accounts.change_oversight"
+msgid "RİM-in kilidli xanaları səbəb göstərərək dəyişməsi — hamısı göstərilir."
+msgstr "RİM-in kilidli xanaları səbəb göstərərək dəyişməsi — hamısı göstərilir."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Sistem bir gündə %(n)s və ya daha çox kilidli xana dəyişikliyini rədd edib."
+msgstr "Sistem bir gündə %(n)s və ya daha çox kilidli xana dəyişikliyini rədd edib."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Tapıntı: %(n)s"
+msgstr "Tapıntı: %(n)s"
+
+msgctxt "accounts.change_oversight"
+msgid "Tarixdən"
+msgstr "Tarixdən"
+
+msgctxt "accounts.change_oversight"
+msgid "Tarixədək"
+msgstr "Tarixədək"
+
+msgctxt "accounts.change_oversight"
+msgid "Tələbə"
+msgstr "Tələbə"
+
+msgctxt "accounts.change_oversight"
+msgid "Vaxt"
+msgstr "Vaxt"
+
+msgctxt "accounts.change_oversight"
+msgid "Xana"
+msgstr "Xana"
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Yazılmış xana %(late)s:00–%(early)s:00 arası və ya bazar günü dəyişdirilib."
+msgstr "Yazılmış xana %(late)s:00–%(early)s:00 arası və ya bazar günü dəyişdirilib."
+
+msgctxt "accounts.change_oversight"
+msgid "Yekun imtahan balı keçid həddindən aşağıdan yuxarıya qaldırılıb."
+msgstr "Yekun imtahan balı keçid həddindən aşağıdan yuxarıya qaldırılıb."
+
+msgctxt "accounts.change_oversight"
+msgid "hədd"
+msgstr "hədd"
+
+msgctxt "accounts.change_oversight"
+msgid "sənədsiz"
+msgstr "sənədsiz"
+
+msgctxt "accounts.change_oversight"
+msgid "«Başqasının adından» yazılmış bal"
+msgstr "«Başqasının adından» yazılmış bal"
+
+msgctxt "accounts.change_oversight"
+msgid "«Data bərpası» ilə kilidli xana"
+msgstr "«Data bərpası» ilə kilidli xana"
+
+msgctxt "accounts.change_oversight"
+msgid "İlk daxiletmədən sonrakı hər dəyişiklik: düzəliş, apellyasiya, 15 dəqiqə, güzəşt."
+msgstr "İlk daxiletmədən sonrakı hər dəyişiklik: düzəliş, apellyasiya, 15 dəqiqə, güzəşt."
+
+msgctxt "accounts.change_oversight"
+msgid "İmtahan balında dəyişiklik"
+msgstr "İmtahan balında dəyişiklik"
+
+msgctxt "accounts.change_oversight"
+msgid "Əslində:"
+msgstr "Əslində:"
+
+msgctxt "accounts.change_oversight"
+msgid "Əvvəl → sonra"
+msgstr "Əvvəl → sonra"
+
+msgctxt "accounts.student_registry"
+msgid "Tələbə reyestrinin ixracı"
+msgstr "Tələbə reyestrinin ixracı"
+
+msgctxt "organizations.permission.label"
+msgid "Dəyişikliklərə nəzarət: bal, davamiyyət və imtahan balı dəyişikliklərində qeyri-adi hallar (yalnız baxış)"
+msgstr "Dəyişikliklərə nəzarət: bal, davamiyyət və imtahan balı dəyişikliklərində qeyri-adi hallar (yalnız baxış)"
+
+msgctxt "profile.section"
+msgid "Dəyişikliklərə nəzarət"
+msgstr "Dəyişikliklərə nəzarət"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Bu dərsdə artıq dəyişdirilə bilməyən q/b, i/e və ya bal var — dərsi silmək, tarixini, növünü və ya saatını dəyişmək olmaz. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın."
+msgstr "Bu dərsdə artıq dəyişdirilə bilməyən q/b, i/e və ya bal var — dərsi silmək, tarixini, növünü və ya saatını dəyişmək olmaz. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın."

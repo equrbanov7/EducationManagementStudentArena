@@ -133380,3 +133380,169 @@ msgstr "Wenn Sie eine Person auswählen, sieht und beantwortet in dieser Abteilu
 msgctxt "applications.content"
 msgid "Yalnız ünvanlanan şəxs görür"
 msgstr "Nur für die adressierte Person sichtbar"
+
+msgctxt "accounts.change_oversight"
+msgid "Bal başqa istifadəçinin adından baxış rejimində yazılıb."
+msgstr "Die Note wurde im Modus „Als anderer Benutzer ansehen“ eingetragen."
+
+msgctxt "accounts.change_oversight"
+msgid "Bir gündə çoxlu jurnal"
+msgstr "Viele Journale an einem Tag"
+
+msgctxt "accounts.change_oversight"
+msgid "Bir saatda çoxlu düzəliş"
+msgstr "Viele Korrekturen in einer Stunde"
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Bir şəxs bir gündə %(n)s və ya daha çox jurnalda yazılmış xananı dəyişib."
+msgstr "Eine Person hat an einem Tag eingetragene Zellen in %(n)s oder mehr Journalen geändert."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Bir şəxs bir saat ərzində %(n)s və ya daha çox yazılmış xananı dəyişib."
+msgstr "Eine Person hat innerhalb einer Stunde %(n)s oder mehr eingetragene Zellen geändert."
+
+msgctxt "accounts.change_oversight"
+msgid "Bu aralıqda tapıntı yoxdur."
+msgstr "Keine Befunde in diesem Zeitraum."
+
+msgctxt "accounts.change_oversight"
+msgid "Bu bölməyə baxmaq üçün «Dəyişikliklərə nəzarət» icazəsi lazımdır."
+msgstr "Für diesen Bereich ist die Berechtigung „Änderungsaufsicht“ erforderlich."
+
+msgctxt "accounts.change_oversight"
+msgid "Fənn"
+msgstr "Fach"
+
+msgctxt "accounts.change_oversight"
+msgid "Gecə və ya bazar günü"
+msgstr "Nachts oder am Sonntag"
+
+msgctxt "accounts.change_oversight"
+msgid "Hamısı"
+msgstr "Alle"
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Jurnalda yazılmış qiymət, davamiyyət və imtahan balı dəyişikliklərində diqqət tələb edən hallar. Siyahı yalnız məlumat üçündür: hər tapıntı pozuntu demək deyil — jurnala keçib səbəbinə baxın. Ən çox %(days)s günlük aralıq."
+msgstr "Auffällige Fälle bei Änderungen eingetragener Noten, Anwesenheiten und Prüfungspunkte. Die Liste dient nur der Information: Ein Befund ist nicht unbedingt ein Verstoß — öffnen Sie das Journal und prüfen Sie den Grund. Höchstens %(days)s Tage auf einmal."
+
+msgctxt "accounts.change_oversight"
+msgid "Jurnallar"
+msgstr "Journale"
+
+msgctxt "accounts.change_oversight"
+msgid "Keçid həddini aşan dəyişiklik"
+msgstr "Änderung über die Bestehensgrenze"
+
+msgctxt "accounts.change_oversight"
+msgid "Kilidli xananı dəyişmə cəhdləri"
+msgstr "Versuche, gesperrte Zellen zu ändern"
+
+msgctxt "accounts.change_oversight"
+msgid "Kim"
+msgstr "Wer"
+
+msgctxt "accounts.change_oversight"
+msgid "Növ"
+msgstr "Art"
+
+msgctxt "accounts.change_oversight"
+msgid "Qayda"
+msgstr "Regel"
+
+msgctxt "accounts.change_oversight"
+msgid "Qeyd"
+msgstr "Hinweis"
+
+msgctxt "accounts.change_oversight"
+msgid "RİM-in kilidli xanaları səbəb göstərərək dəyişməsi — hamısı göstərilir."
+msgstr "Vom Zentrum für digitale Entwicklung mit Begründung geänderte gesperrte Zellen — alle werden angezeigt."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Sistem bir gündə %(n)s və ya daha çox kilidli xana dəyişikliyini rədd edib."
+msgstr "Das System hat an einem Tag %(n)s oder mehr Änderungen an gesperrten Zellen abgelehnt."
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Tapıntı: %(n)s"
+msgstr "Befunde: %(n)s"
+
+msgctxt "accounts.change_oversight"
+msgid "Tarixdən"
+msgstr "Von"
+
+msgctxt "accounts.change_oversight"
+msgid "Tarixədək"
+msgstr "Bis"
+
+msgctxt "accounts.change_oversight"
+msgid "Tələbə"
+msgstr "Studierende"
+
+msgctxt "accounts.change_oversight"
+msgid "Vaxt"
+msgstr "Zeit"
+
+msgctxt "accounts.change_oversight"
+msgid "Xana"
+msgstr "Zellen"
+
+#, python-format
+msgctxt "accounts.change_oversight"
+msgid "Yazılmış xana %(late)s:00–%(early)s:00 arası və ya bazar günü dəyişdirilib."
+msgstr "Eine eingetragene Zelle wurde zwischen %(late)s:00 und %(early)s:00 oder an einem Sonntag geändert."
+
+msgctxt "accounts.change_oversight"
+msgid "Yekun imtahan balı keçid həddindən aşağıdan yuxarıya qaldırılıb."
+msgstr "Die Abschlussprüfungspunkte wurden von unter auf über die Bestehensgrenze angehoben."
+
+msgctxt "accounts.change_oversight"
+msgid "hədd"
+msgstr "Grenze"
+
+msgctxt "accounts.change_oversight"
+msgid "sənədsiz"
+msgstr "ohne Nachweis"
+
+msgctxt "accounts.change_oversight"
+msgid "«Başqasının adından» yazılmış bal"
+msgstr "Als anderer Benutzer eingetragene Note"
+
+msgctxt "accounts.change_oversight"
+msgid "«Data bərpası» ilə kilidli xana"
+msgstr "Über „Datenwiederherstellung“ geänderte gesperrte Zelle"
+
+msgctxt "accounts.change_oversight"
+msgid "İlk daxiletmədən sonrakı hər dəyişiklik: düzəliş, apellyasiya, 15 dəqiqə, güzəşt."
+msgstr "Jede Änderung nach der Ersteingabe: Korrektur, Widerspruch, 15 Minuten, Vergünstigung."
+
+msgctxt "accounts.change_oversight"
+msgid "İmtahan balında dəyişiklik"
+msgstr "Änderung der Prüfungspunkte"
+
+msgctxt "accounts.change_oversight"
+msgid "Əslində:"
+msgstr "Tatsächlich:"
+
+msgctxt "accounts.change_oversight"
+msgid "Əvvəl → sonra"
+msgstr "Vorher → nachher"
+
+msgctxt "accounts.student_registry"
+msgid "Tələbə reyestrinin ixracı"
+msgstr "Export des Studierendenregisters"
+
+msgctxt "organizations.permission.label"
+msgid "Dəyişikliklərə nəzarət: bal, davamiyyət və imtahan balı dəyişikliklərində qeyri-adi hallar (yalnız baxış)"
+msgstr "Änderungsaufsicht: ungewöhnliche Änderungen an Noten, Anwesenheit und Prüfungspunkten (nur ansehen)"
+
+msgctxt "profile.section"
+msgid "Dəyişikliklərə nəzarət"
+msgstr "Änderungsaufsicht"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Bu dərsdə artıq dəyişdirilə bilməyən q/b, i/e və ya bal var — dərsi silmək, tarixini, növünü və ya saatını dəyişmək olmaz. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın."
+msgstr "Diese Stunde enthält bereits Fehlzeiten, Anwesenheiten oder Noten, die nicht mehr geändert werden können — die Stunde kann nicht gelöscht und Datum, Art oder Stundenzahl können nicht geändert werden. Wenden Sie sich für eine Änderung mit einem schriftlichen Antrag an das Zentrum für digitale Entwicklung."

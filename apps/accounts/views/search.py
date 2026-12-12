@@ -88,6 +88,7 @@ _NAV_ICONS = {
     "subgroup-placement": "fa-user-plus",
     "credit-recognition": "fa-earth-europe",
     "journal-removals": "fa-user-minus",
+    "change-oversight": "fa-clock-rotate-left",
     "remote-journal-access": "fa-globe",
     "creative-work-subjects": "fa-palette",
     "subgroup-students": "fa-users-viewfinder",
