@@ -84,12 +84,6 @@ jobs:
       APP_CONTAINER: educationmanagementstudentarena-app-1
       HOST_IMAGE: postgres:16-alpine
     steps:
-      - name: "🧭 İşləyən app konteyneri (#710)"
-        run: |
-          set -euo pipefail
-          c="$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sort | head -n1 || true)"
-          [ -n "$c" ] || c="educationmanagementstudentarena-app-1"
-          echo "APP_CONTAINER=$c" >> "$GITHUB_ENV"
       - name: 🔎 Host vəziyyəti
         run: |
           set -euo pipefail
@@ -353,6 +347,9 @@ jobs:
           for u in $runners; do
             test "$(host systemctl is-enabled "$u")" = "enabled" || { echo "$u autostart deyil — reboot ləğv" >&2; exit 1; }
           done
+          # İşləyən app konteynerini tap (#710 rolling deploy app replikalarını yenidən nömrələyir).
+          c="$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sort | head -n1 || true)"
+          [ -n "$c" ] && APP_CONTAINER="$c"
           # 2) Gedən imtahan cəhdi varsa reboot etmə (force ilə keçilir).
           active="$(docker exec -i "$APP_CONTAINER" python manage.py shell -c \
             "from core.rls import bypass_rls; from apps.exams.models import ExamAttempt; ctx = bypass_rls(); ctx.__enter__(); print(ExamAttempt.objects.filter(status='in_progress').count())" | tail -n1)"
