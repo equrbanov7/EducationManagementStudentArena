@@ -130775,3 +130775,19 @@ msgstr "Girdiğiniz puanlar hücrelere geri konuldu, satırlar kırmızıyla iş
 msgctxt "registrar.exam_score_entry"
 msgid "Xəbərdarlığı bağla"
 msgstr "Uyarıyı kapat"
+
+msgctxt "applications.content"
+msgid "Konkret şəxsə göndər (istəyə bağlı)"
+msgstr "Belirli bir kişiye gönder (isteğe bağlı)"
+
+msgctxt "applications.content"
+msgid "Şöbənin bütün əməkdaşları"
+msgstr "Birimin tüm çalışanları"
+
+msgctxt "applications.content"
+msgid "Şəxs seçsəniz, bu şöbədə müraciəti yalnız həmin şəxs görəcək və cavablandıracaq."
+msgstr "Bir kişi seçerseniz, bu birimde başvuruyu yalnızca o kişi görecek ve yanıtlayacak."
+
+msgctxt "applications.content"
+msgid "Yalnız ünvanlanan şəxs görür"
+msgstr "Yalnızca alıcı görür"

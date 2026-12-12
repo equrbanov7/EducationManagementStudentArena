@@ -131883,3 +131883,19 @@ msgstr "Введённые вами баллы возвращены в ячей�
 msgctxt "registrar.exam_score_entry"
 msgid "Xəbərdarlığı bağla"
 msgstr "Закрыть предупреждение"
+
+msgctxt "applications.content"
+msgid "Konkret şəxsə göndər (istəyə bağlı)"
+msgstr "Отправить конкретному лицу (необязательно)"
+
+msgctxt "applications.content"
+msgid "Şöbənin bütün əməkdaşları"
+msgstr "Все сотрудники отдела"
+
+msgctxt "applications.content"
+msgid "Şəxs seçsəniz, bu şöbədə müraciəti yalnız həmin şəxs görəcək və cavablandıracaq."
+msgstr "Если выбрать сотрудника, в этом отделе обращение увидит и ответит на него только он."
+
+msgctxt "applications.content"
+msgid "Yalnız ünvanlanan şəxs görür"
+msgstr "Видит только адресат"

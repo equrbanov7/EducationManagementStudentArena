@@ -334,7 +334,10 @@
         var keep = box.querySelector("[data-apx-keep]").checked;
         NS.submitAction(box.__app.id, "forward", {
             target_unit: box.__unit,
-            recipient: (box.querySelector("[data-apx-recipient]") || {}).value || "",
+            recipient:
+                (box.querySelector("[data-apx-recipient]") || {}).value ||
+                (box.querySelector("[data-apx-personal]") || {}).value ||
+                "",
             scope: (box.querySelector("[data-apx-scope]") || {}).value || "",
             text: note,
             keep_watching: keep ? "true" : "false",

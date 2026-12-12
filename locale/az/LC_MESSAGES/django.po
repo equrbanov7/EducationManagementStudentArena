@@ -130864,3 +130864,19 @@ msgstr "Daxil etdiyiniz ballar xanalara qaytarılıb, sətirlər qırmızı ilə
 msgctxt "registrar.exam_score_entry"
 msgid "Xəbərdarlığı bağla"
 msgstr "Xəbərdarlığı bağla"
+
+msgctxt "applications.content"
+msgid "Konkret şəxsə göndər (istəyə bağlı)"
+msgstr "Konkret şəxsə göndər (istəyə bağlı)"
+
+msgctxt "applications.content"
+msgid "Şöbənin bütün əməkdaşları"
+msgstr "Şöbənin bütün əməkdaşları"
+
+msgctxt "applications.content"
+msgid "Şəxs seçsəniz, bu şöbədə müraciəti yalnız həmin şəxs görəcək və cavablandıracaq."
+msgstr "Şəxs seçsəniz, bu şöbədə müraciəti yalnız həmin şəxs görəcək və cavablandıracaq."
+
+msgctxt "applications.content"
+msgid "Yalnız ünvanlanan şəxs görür"
+msgstr "Yalnız ünvanlanan şəxs görür"

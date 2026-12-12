@@ -131681,3 +131681,19 @@ msgstr "The scores you entered have been put back into the cells and the rows ar
 msgctxt "registrar.exam_score_entry"
 msgid "Xəbərdarlığı bağla"
 msgstr "Close the warning"
+
+msgctxt "applications.content"
+msgid "Konkret şəxsə göndər (istəyə bağlı)"
+msgstr "Send to a specific person (optional)"
+
+msgctxt "applications.content"
+msgid "Şöbənin bütün əməkdaşları"
+msgstr "All staff of the department"
+
+msgctxt "applications.content"
+msgid "Şəxs seçsəniz, bu şöbədə müraciəti yalnız həmin şəxs görəcək və cavablandıracaq."
+msgstr "If you choose a person, only that person in this department will see and answer the application."
+
+msgctxt "applications.content"
+msgid "Yalnız ünvanlanan şəxs görür"
+msgstr "Visible only to the addressee"

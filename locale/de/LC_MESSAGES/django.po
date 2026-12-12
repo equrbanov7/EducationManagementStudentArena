@@ -133364,3 +133364,19 @@ msgstr "Die eingegebenen Punkte wurden wieder in die Felder eingetragen und die 
 msgctxt "registrar.exam_score_entry"
 msgid "Xəbərdarlığı bağla"
 msgstr "Warnung schließen"
+
+msgctxt "applications.content"
+msgid "Konkret şəxsə göndər (istəyə bağlı)"
+msgstr "An eine bestimmte Person senden (optional)"
+
+msgctxt "applications.content"
+msgid "Şöbənin bütün əməkdaşları"
+msgstr "Alle Mitarbeitenden der Abteilung"
+
+msgctxt "applications.content"
+msgid "Şəxs seçsəniz, bu şöbədə müraciəti yalnız həmin şəxs görəcək və cavablandıracaq."
+msgstr "Wenn Sie eine Person auswählen, sieht und beantwortet in dieser Abteilung nur diese Person den Antrag."
+
+msgctxt "applications.content"
+msgid "Yalnız ünvanlanan şəxs görür"
+msgstr "Nur für die adressierte Person sichtbar"

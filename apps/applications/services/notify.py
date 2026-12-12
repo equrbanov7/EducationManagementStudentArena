@@ -45,23 +45,20 @@ def _safe(callable_, *args, **kwargs):
         logger.warning("applications: notification delivery failed", exc_info=True)
 
 
-def handler_recipients(application):
-    """Cari şöbəni əhatə edən emalçı istifadəçilər (təkrarsız).
+def unit_handler_users(organization, unit, scope_unit):
+    """Şöbəni (``unit``) verilmiş aidiyyət bölməsində (``scope_unit``) əhatə edən emalçılar (təkrarsız).
 
-    Aidiyyət bölməsi YOXDURSA (mərkəzi şöbə və ya əhatə açılıb — QA 2026-09-05
-    APPLICATIONS-01) oxu tərəfindəki qayda ilə eyni: rol adı kifayətdir, vahid-əhatəli
-    daşıyıcılar da (koordinator/dekan) bildiriş alır — əvvəl yalnız org-səviyyəli
-    rollar seçilirdi və heç kim xəbər tutmurdu.
+    ``handler_recipients`` və «konkret şəxsə yönləndir» seçicisi (sahib 2026-12-12) EYNİ mənbəni işlədir.
     """
-    if application.current_unit.requires_scope and application.current_scope_unit_id is None:
+    if unit.requires_scope and scope_unit is None:
         return []
-    role_names = [name for name in (application.current_unit.role_names or []) if name]
-    if application.current_scope_unit_id is None:
+    role_names = [name for name in (unit.role_names or []) if name]
+    if scope_unit is None:
         from apps.organizations.models import Membership
 
         memberships = (
             Membership.objects.filter(
-                organization=application.organization,
+                organization=organization,
                 is_active=True,
                 role__is_active=True,
                 role__name__in=role_names,
@@ -70,20 +67,29 @@ def handler_recipients(application):
             else Membership.objects.none()
         )
     else:
-        memberships = members_covering_unit(
-            application.organization,
-            application.current_scope_unit,
-            role_names=role_names,
-        )
+        memberships = members_covering_unit(organization, scope_unit, role_names=role_names)
     # İT mərkəzi (sahib 2026-12-08): vahidin üzvləri rol adından asılı olmayaraq emalçıdır.
-    bound = bound_memberships(application.organization, application.current_unit)
-    if application.current_unit.requires_recipient:
-        memberships = memberships.filter(user_id=application.assigned_to_id)
-        bound = bound.filter(user_id=application.assigned_to_id)
+    bound = bound_memberships(organization, unit)
     seen = {}
     for membership in [*memberships, *bound]:
         seen.setdefault(membership.user_id, membership.user)
     return list(seen.values())
+
+
+def handler_recipients(application, *, addressed=True):
+    """Cari şöbəni əhatə edən emalçı istifadəçilər (təkrarsız).
+
+    Aidiyyət bölməsi YOXDURSA (mərkəzi şöbə və ya əhatə açılıb — QA 2026-09-05
+    APPLICATIONS-01) oxu tərəfindəki qayda ilə eyni: rol adı kifayətdir, vahid-əhatəli
+    daşıyıcılar da (koordinator/dekan) bildiriş alır — əvvəl yalnız org-səviyyəli
+    rollar seçilirdi və heç kim xəbər tutmurdu.
+    """
+    users = unit_handler_users(application.organization, application.current_unit, application.current_scope_unit)
+    # Prorektor şöbəsi və «konkret şəxsə» göndərilmiş müraciət (``personal``) — yalnız ünvanlanan şəxs.
+    # ``addressed=False``: «Təyin et» seçicisi «konkret şəxsə» göndərişdə də şöbənin bütün emalçılarını göstərsin.
+    if application.current_unit.requires_recipient or (addressed and application.personal):
+        users = [user for user in users if user.pk == application.assigned_to_id]
+    return users
 
 
 def watcher_recipients(application):
@@ -172,6 +178,7 @@ __all__ = [
     "application_link",
     "audit",
     "handler_recipients",
+    "unit_handler_users",
     "notify_current_unit",
     "notify_sender",
     "notify_users",
