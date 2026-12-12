@@ -473,4 +473,16 @@ ADMINISTRATION = {
         "HR00-00-hr-icmal",
         12,
     ),
+    "change-oversight": (
+        "«Dəyişikliklərə nəzarət»də qeyri-adi bal və imtahan balı dəyişiklikləri necə yoxlanılır?",
+        (
+            "«Dəyişikliklərə nəzarət»i açın, süzgəcdə tarix aralığını (ən çox 31 gün) və lazım olsa qaydanı "
+            "seçin, siyahı özü yenilənir. Hər qayda öz cədvəlində kimin, nə vaxt, neçə xananı dəyişdiyini göstərir.",
+            "Sətirdəki jurnal adını açıb dəyişikliyi yerində yoxlayın. Bölmə yalnız baxış üçündür: heç nəyi "
+            "dəyişmir, şübhəli hal üçün müəllimə və ya İmtahan Mərkəzinə yazın.",
+        ),
+        "nəzarət dəyişiklik bal imtahan balı keçid həddi gecə toplu başqasının adından audit qəyyum monitorinq",
+        "",
+        0,
+    ),
 }
