@@ -130853,6 +130853,18 @@ msgctxt "core.runtime_settings"
 msgid "Yandırılanda test hesablarının sorğu cavabları nəticələrə, hesabatlara və iştirak saylarına düşür — sistemi yoxlamaq üçün. Söndürüləndə test hesabı sorğunu yenə doldurur, amma cavabı yazılmır və heç bir saya düşmür."
 msgstr "Yandırılanda test hesablarının sorğu cavabları nəticələrə, hesabatlara və iştirak saylarına düşür — sistemi yoxlamaq üçün. Söndürüləndə test hesabı sorğunu yenə doldurur, amma cavabı yazılmır və heç bir saya düşmür."
 
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbələrin balı yadda saxlanmadı (internet və ya başqa səbəbdən). Zəhmət olmasa yenidən daxil edin:"
+msgstr "Bu tələbələrin balı yadda saxlanmadı (internet və ya başqa səbəbdən). Zəhmət olmasa yenidən daxil edin:"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Daxil etdiyiniz ballar xanalara qaytarılıb, sətirlər qırmızı ilə seçilib — yoxlayın və «Balları yadda saxla» düyməsini yenidən basın."
+msgstr "Daxil etdiyiniz ballar xanalara qaytarılıb, sətirlər qırmızı ilə seçilib — yoxlayın və «Balları yadda saxla» düyməsini yenidən basın."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Xəbərdarlığı bağla"
+msgstr "Xəbərdarlığı bağla"
+
 msgctxt "applications.content"
 msgid "Konkret şəxsə göndər (istəyə bağlı)"
 msgstr "Konkret şəxsə göndər (istəyə bağlı)"

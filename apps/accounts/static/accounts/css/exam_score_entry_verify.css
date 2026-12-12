@@ -1,0 +1,59 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   exam_score_entry_verify.css — «İmtahan balının daxil edilməsi»: yadda saxlamadan sonrakı yoxlama (sahib 2026-12-12).
+   Siyahının üstündəki «bu tələbələrin balı yadda saxlanmadı» zolağı (`_verify_banner.html`,
+   `exam_score_entry_verify.js`) və yazılmamış sətirlərin işarəsi (`.ese-row.is-unsaved`).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ese-verify {
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ems-sp-2);
+    margin: var(--ems-sp-3) 0;
+    padding: var(--ems-sp-3);
+    border: 1px solid var(--ems-danger-bd);
+    border-left: 4px solid var(--ems-danger);
+    border-radius: 8px;
+    background: var(--ems-danger-bg);
+}
+
+.ese-verify[hidden] {
+    display: none;
+}
+
+.ese-verify__body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ese-verify__title {
+    margin: 0;
+    font-weight: 700;
+}
+
+.ese-verify__list {
+    margin: var(--ems-sp-2) 0 0;
+    padding-left: 1.2em;
+}
+
+.ese-verify__value {
+    margin-left: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.ese-verify__hint {
+    margin: var(--ems-sp-2) 0 0;
+    color: var(--ems-text-muted);
+}
+
+.ese-verify__close {
+    flex: none;
+}
+
+.ese-table tbody tr.ese-row.is-unsaved,
+.ese-table tbody tr.ese-row.is-unsaved th[scope="row"] {
+    background-color: var(--ems-danger-bg);
+}
+
+.ese-table tbody tr.ese-row.is-unsaved th[scope="row"] {
+    border-left: 3px solid var(--ems-danger);
+}

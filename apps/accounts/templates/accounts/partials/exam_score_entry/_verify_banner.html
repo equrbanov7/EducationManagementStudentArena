@@ -1,0 +1,22 @@
+{% load i18n %}{% comment %}Sahib 2026-12-12: «balların bazaya yazıldığına 100 % əmin olaq — yazılmayan varsa, xəbərdarlıq çıxsın».
+
+Zolaq siyahının ÜSTÜNDƏDİR. Server yoxlaması (`registrar/exam_score_verify.py`, nəticə sessiyadan bir dəfə —
+`s.save_verify`) yazıdan sonra bazada olmayan göndərişləri burada ad-ad verir; brauzer yoxlaması
+(`exam_score_entry_verify.js` — itmiş sorğu / cavab, sessiyanın bitməsi) öz tapdıqlarını eyni siyahıya əlavə edir.
+`data-refused` — serverin öz mesajı ilə rədd etdiyi sətirlər (ikinci dəfə sayılmır). Mətn yalnız burada (CSP: JS xarici).{% endcomment %}
+{% with v=s.save_verify %}
+<div class="ems-msg ems-msg--error ese-verify" role="alert" data-ese-verify
+     data-refused="{{ v.refused|default:'' }}" data-checked="{% if v.checked %}1{% else %}0{% endif %}"{% if not v.unsaved %} hidden{% endif %}>
+  <i class="fas fa-triangle-exclamation ems-msg__icon" aria-hidden="true"></i>
+  <div class="ese-verify__body">
+    <p class="ese-verify__title">{% trans "Bu tələbələrin balı yadda saxlanmadı (internet və ya başqa səbəbdən). Zəhmət olmasa yenidən daxil edin:" context "registrar.exam_score_entry" %}</p>
+    <ul class="ese-verify__list" data-ese-verify-list>
+      {% for item in v.unsaved %}<li data-enrollment="{{ item.id }}"><b>{{ item.name }}</b><span class="ese-verify__value">{{ item.value }}</span></li>{% endfor %}
+    </ul>
+    <p class="ese-verify__hint">{% trans "Daxil etdiyiniz ballar xanalara qaytarılıb, sətirlər qırmızı ilə seçilib — yoxlayın və «Balları yadda saxla» düyməsini yenidən basın." context "registrar.exam_score_entry" %}</p>
+  </div>
+  <button type="button" class="ems-btn ems-btn--sm ems-btn--ghost ese-verify__close" data-ese-verify-close>
+    <i class="fas fa-xmark" aria-hidden="true"></i> {% trans "Xəbərdarlığı bağla" context "registrar.exam_score_entry" %}
+  </button>
+</div>
+{% endwith %}

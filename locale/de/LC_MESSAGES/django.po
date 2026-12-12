@@ -133353,6 +133353,18 @@ msgctxt "core.runtime_settings"
 msgid "Yandırılanda test hesablarının sorğu cavabları nəticələrə, hesabatlara və iştirak saylarına düşür — sistemi yoxlamaq üçün. Söndürüləndə test hesabı sorğunu yenə doldurur, amma cavabı yazılmır və heç bir saya düşmür."
 msgstr "Wenn aktiviert, fließen die Umfrageantworten von Testkonten in Ergebnisse, Berichte und Teilnahmezahlen ein – zur Systemprüfung. Wenn deaktiviert, kann ein Testkonto die Umfrage weiterhin ausfüllen, seine Antwort wird aber nicht gespeichert und nicht gezählt."
 
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbələrin balı yadda saxlanmadı (internet və ya başqa səbəbdən). Zəhmət olmasa yenidən daxil edin:"
+msgstr "Die Punkte dieser Studierenden wurden nicht gespeichert (wegen der Internetverbindung oder aus einem anderen Grund). Bitte geben Sie sie erneut ein:"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Daxil etdiyiniz ballar xanalara qaytarılıb, sətirlər qırmızı ilə seçilib — yoxlayın və «Balları yadda saxla» düyməsini yenidən basın."
+msgstr "Die eingegebenen Punkte wurden wieder in die Felder eingetragen und die Zeilen rot markiert — prüfen Sie sie und klicken Sie erneut auf «Punkte speichern»."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Xəbərdarlığı bağla"
+msgstr "Warnung schließen"
+
 msgctxt "applications.content"
 msgid "Konkret şəxsə göndər (istəyə bağlı)"
 msgstr "An eine bestimmte Person senden (optional)"
