@@ -897,6 +897,110 @@ ensure_textfile_collector_dir() {
   fi
 }
 
+rolling_app_update() {
+  # 2026-12-12 (sahib: «deploy zamanı 500/502 heç vaxt olmasın»): köhnə yol — `up -d --scale app=N`
+  # yeni image ilə BÜTÜN replikaları eyni anda yenidən yaradırdı. Yenilər /ping/ verənə qədər nginx-in
+  # arxasında heç kim olmurdu → 11:09 və 11:55 UTC deploy-larında 500/502 + «texniki xidmət» səhifəsi.
+  # Yeni yol (blue/green, eyni servis daxilində):
+  #   1) köhnə N replika işləyir; yanına yeni image ilə N replika (`--no-recreate --scale app=2N`);
+  #   2) yenilər healthy olana qədər gözlənilir (olmasa — yenilər silinir, köhnələr toxunulmaz qalır);
+  #   3) nginx resolver keşi (valid=10s) yeni IP-ləri öyrənsin deyə qısa fasilə;
+  #   4) köhnələr `docker stop` (compose stop_grace_period — açıq sorğu/WS bitsin) + `docker rm`
+  #      (dayanmış konteynerlər və onların json logları diskdə yığılmasın).
+  # nginx `proxy_next_upstream error timeout` (defolt) dayanan replikaya düşən sorğunu canlıya ötürür.
+  # Qaytarır: 0 = uğurlu, 1 = tətbiq olunmur (işləyən app yoxdur / söndürülüb) → köhnə yol,
+  # 2 = yeni release sağlam deyil (köhnə replikalar xidmətdə qalır, deploy uğursuz).
+  local -a old_ids=() new_ids=()
+  local id old target max_attempts attempt ready status summary
+  if [ "${DEPLOY_ROLLING_APP:-true}" != "true" ]; then
+    echo "DEPLOY_ROLLING_APP=${DEPLOY_ROLLING_APP}: rolling app update disabled."
+    return 1
+  fi
+  while IFS= read -r id; do
+    [ -n "$id" ] && old_ids+=("$id")
+  done < <(docker compose -f "$COMPOSE_FILE" ps -q app 2>/dev/null || true)
+  if [ "${#old_ids[@]}" -eq 0 ]; then
+    echo "No running app replica: first start uses the plain 'up -d'."
+    return 1
+  fi
+
+  target=$((${#old_ids[@]} + APP_REPLICAS))
+  echo "Rolling app update: starting ${APP_REPLICAS} new replica(s) next to ${#old_ids[@]} running one(s)..."
+  if ! RUN_RELEASE_ON_START=false docker compose -f "$COMPOSE_FILE" up -d --no-deps --no-recreate --no-build \
+      --scale app="$target" app; then
+    echo "Could not start the new app replicas; the running release keeps serving." >&2
+    return 2
+  fi
+
+  while IFS= read -r id; do
+    [ -n "$id" ] || continue
+    for old in "${old_ids[@]}"; do
+      [ "$id" = "$old" ] && continue 2
+    done
+    new_ids+=("$id")
+  done < <(docker compose -f "$COMPOSE_FILE" ps -q app 2>/dev/null || true)
+  if [ "${#new_ids[@]}" -lt "$APP_REPLICAS" ]; then
+    echo "Only ${#new_ids[@]}/${APP_REPLICAS} new app replica(s) were created; removing them, the running release keeps serving." >&2
+    if [ "${#new_ids[@]}" -gt 0 ]; then
+      docker rm -f "${new_ids[@]}" >/dev/null 2>&1 || true
+    fi
+    return 2
+  fi
+
+  max_attempts=$((DEPLOY_TIMEOUT_SECONDS / 5))
+  [ "$max_attempts" -ge 1 ] || max_attempts=1
+  attempt=1
+  while true; do
+    ready=0
+    summary=""
+    for id in "${new_ids[@]}"; do
+      status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$id" 2>/dev/null || true)"
+      summary="${summary}${id:0:12}:${status:-unknown} "
+      if [ "$status" = "healthy" ]; then
+        ready=$((ready + 1))
+      elif [ "$status" = "unhealthy" ] || [ "$status" = "exited" ] || [ "$status" = "dead" ]; then
+        attempt="$max_attempts"
+      fi
+    done
+    [ "$ready" -eq "${#new_ids[@]}" ] && break
+    if [ "$attempt" -ge "$max_attempts" ]; then
+      echo "New app replicas did not become healthy (${ready}/${#new_ids[@]}: ${summary}); removing them, the running release keeps serving." >&2
+      docker logs --tail=120 "${new_ids[0]}" >&2 2>&1 || true
+      docker rm -f "${new_ids[@]}" >/dev/null 2>&1 || true
+      return 2
+    fi
+    echo "Waiting for new app replicas (${attempt}/${max_attempts})... ${ready}/${#new_ids[@]} healthy"
+    sleep 5
+    attempt=$((attempt + 1))
+  done
+
+  echo "New app replicas healthy (${#new_ids[@]}); letting nginx DNS cache pick them up..."
+  sleep "${DEPLOY_ROLLING_DNS_SETTLE_SECONDS:-15}"
+  echo "Draining ${#old_ids[@]} old app replica(s) (graceful stop, then remove)..."
+  # Dayanan replikanın IP-si nginx resolver keşində (valid=5s) qala bilər — sorğu ölü IP-yə düşüb
+  # proxy_connect_timeout gözləyir. Hər çıxışdan dərhal sonra `nginx -s reload`: yeni worker-lər
+  # DNS-i təzədən soruşur, köhnə worker-lər yalnız açıq sorğularını bitirir.
+  docker stop "${old_ids[@]}" >/dev/null 2>&1 &
+  local stop_pid=$! running exited_before=0 exited_now
+  while kill -0 "$stop_pid" 2>/dev/null; do
+    exited_now=0
+    for id in "${old_ids[@]}"; do
+      running="$(docker inspect --format '{{.State.Running}}' "$id" 2>/dev/null || echo false)"
+      [ "$running" = "true" ] || exited_now=$((exited_now + 1))
+    done
+    if [ "$exited_now" -gt "$exited_before" ]; then
+      docker compose -f "$COMPOSE_FILE" exec -T nginx nginx -s reload >/dev/null 2>&1 || true
+      exited_before="$exited_now"
+    fi
+    sleep 1
+  done
+  wait "$stop_pid" 2>/dev/null || true
+  docker compose -f "$COMPOSE_FILE" exec -T nginx nginx -s reload >/dev/null 2>&1 || true
+  docker rm -f "${old_ids[@]}" >/dev/null 2>&1 || true
+  echo "Rolling app update done: ${#new_ids[@]} new replica(s) serving."
+  return 0
+}
+
 wait_for_app_and_worker_health() {
   local max_attempts=$((DEPLOY_TIMEOUT_SECONDS / 5))
   local attempt=1
@@ -1061,6 +1165,13 @@ docker_deploy() {
   # P2-5: miqrasiyadan ƏVVƏL dump — rollback yalnız kodu geri alır.
   predeploy_database_backup
   docker compose -f "$COMPOSE_FILE" run --rm -e RUN_RELEASE_ON_START=false app /app/docker/release.sh
+  # 2026-12-12: app replikaları növbə ilə (köhnələr yenilər sağlam olana qədər xidmət edir) — fasiləsiz deploy.
+  local rolling_rc=0
+  rolling_app_update || rolling_rc=$?
+  if [ "$rolling_rc" -eq 2 ]; then
+    echo "Deploy aborted: the new release never became healthy; the previous app replicas are still serving." >&2
+    exit 1
+  fi
   RUN_RELEASE_ON_START=false docker compose -f "$COMPOSE_FILE" up -d --remove-orphans \
     --scale app="$APP_REPLICAS" \
     --scale celery_worker="$CELERY_REPLICAS"
