@@ -23,6 +23,7 @@ from django.db import transaction
 
 from apps.accounts import quiz_test_accounts as spec_en
 from apps.accounts import quiz_test_accounts_az as spec_az
+from apps.accounts import quiz_test_accounts_u as spec_u
 from apps.accounts import quiz_test_accounts_w as spec_w
 from apps.organizations.public import holiday_current_academic_year as current_academic_year_start
 from core.constants import OrgUnitType
@@ -34,9 +35,9 @@ from .place_quiz_test_groups_20261211 import Command as PlaceCommand
 PREFIX = "quiz_setup:"
 PREV_KEY = "quiz_course_prev_20261212"
 #: (dəst, kurs) — sahibin sözü ilə.
-COURSES = ((spec_en, 3), (spec_az, 4), (spec_w, 2))
+COURSES = ((spec_en, 3), (spec_az, 4), (spec_w, 2), (spec_u, 4))
 #: Yalnız yeni dəst bağlanır; digər ikisi 2026-12-11-də bağlanıb.
-PLACE_PLAN = ((spec_w, "filologiya"),)
+PLACE_PLAN = ((spec_w, "filologiya"), (spec_u, "filologiya"))
 
 
 class _Place(PlaceCommand):
