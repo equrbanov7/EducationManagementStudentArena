@@ -8,7 +8,7 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # CORE DJANGO
 # ═══════════════════════════════════════════════════════════════════════════
-Django==5.2.17  # security: PYSEC-2026-3717 (+ əvvəlki 2090/2091/2092)
+Django==5.2.20  # security: 2026-12-12 CVE-2026-132092/115868/125673 (+6) — əvvəl PYSEC-2026-3717
 # P2-10 (Codex audit, 2026-09-13): setuptools yalnız build-time deyil, image-də
 # runtime paketi kimi də qalır (pkg_resources istifadə edən asılılıqlar) —
 # CVE-2025-47273 (<78.1.1) və CVE-2024-6345 (<70.0) üçün alt hədd. Dəqiq pin
