@@ -209,6 +209,32 @@ class LiveAggregateResultsTest(TestCase):
         self.assertNotEqual(shown, sorted(shown, reverse=True))
         self.assertEqual(set(shown), {f"cavab-{index:03d}" for index in range(40)})
 
+    def test_default_view_text_order_differs_between_questions(self):
+        """Sahib 2026-12-13: bir nəfərin iki açıq cavabı iki sualda eyni yerdə düşməsin. Anonim adi baxış onsuz da hər
+        yükləmədə qarışdırılır; ŞƏXSLİ sorğunun adsız baxışı yazılma sırası ilə idi — indi gizli açarlı sabit sıra."""
+        survey = make_survey(
+            self.w, k=3, anonymous=False, kinds=((QuestionKind.TEXT, "Birinci"), (QuestionKind.TEXT, "İkinci"))
+        )
+        seed(survey, 12)
+        with bypass_rls():
+            cards = question_results(survey)["questions"]
+            for card in cards:
+                expected = [
+                    text
+                    for _key, text in sorted(
+                        (_stable_order_key(survey, answer_id), text)
+                        for answer_id, text in SurveySubmissionAnswer.objects.filter(
+                            question=card["question"]
+                        ).values_list("pk", "text")
+                    )
+                ]
+                self.assertEqual([item["text"] for item in card["texts"]], expected)  # zəmanətli qarışıq sıra
+        first, second = ([item["text"] for item in card["texts"]] for card in cards)
+        self.assertEqual(set(first), set(second))
+        self.assertNotEqual(first, second)  # eyni nəfərin cavabları eyni sırada deyil
+        self.assertNotEqual(first, sorted(first))  # yazılma sırası deyil
+        self.assertNotEqual(second, sorted(second))
+
     def test_new_answers_do_not_reorder_existing_ones(self):
         survey = make_survey(self.w, k=3, kinds=((QuestionKind.TEXT, "Təklifiniz"),))
         seed(survey, 30)
