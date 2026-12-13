@@ -136,6 +136,7 @@ def _grant_row(grant) -> dict:
         "note": grant.note,
         "reference": _reference(grant),
         "document_url": protected_media_url(grant.document) if grant.document else "",
+        "receipt_url": protected_media_url(grant.payment_receipt) if grant.payment_receipt else "",
         "extra": grant.extra_attempts,
         "by_document": grant.reason == ExamChanceReason.RETAKE_25
         and retake_chance.is_document_based(grant.application),
@@ -266,6 +267,7 @@ def _grant(request, offering, assessment, enrollment) -> str:
         reference_date=request.POST.get("reference_date"),
         note=request.POST.get("note"),
         document=request.FILES.get("document"),
+        payment_receipt=request.FILES.get("payment_receipt"),  # istəyə bağlı (sahib 2026-12-13)
         extra=1,
         # Sahib 2026-12-10: ödənişli müraciət yoxdursa 25 % sənədlə (sənəd məcburi) — qeydiyyat bu dialoqdandır.
         enrollments={enrollment.student_id: enrollment} if reason == ExamChanceReason.RETAKE_25 else None,

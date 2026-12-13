@@ -1,0 +1,6 @@
+{% load i18n %}{% comment %}Təkrar imtahanın apellyasiya modalı (sahib 2026-12-13) — siyahı formasından KƏNARDA (iç-içə forma olmaz).
+Apellyasiya xanasına klik dialoqu açır (`exam_score_entry_retake.js` → `exam_score_entry_retake_appeal.js`); «Təsdiq et»
+sətrin gizli sahələrini (müəllim + səbəb) və apellyasiya seçimini doldurur, yadda saxlama normal axındadır.{% endcomment %}
+{% trans "Təkrar imtahanın apellyasiyası" context "registrar.exam_score_retake" as ese_rta_title %}
+{% trans "Apellyasiya düzəlişini edən müəllimi və balı seçin, səbəbi yazın. Yadda saxlayanda apellyasiya balı əsas götürülür." context "registrar.exam_score_retake" as ese_rta_sub %}
+{% include "partials/ems_ui/_dialog.html" with dialog_id="eseRetakeAppealDialog" dialog_title=ese_rta_title dialog_subtitle=ese_rta_sub dialog_body_include="accounts/partials/exam_score_entry/_retake_appeal_body.html" dialog_foot_include="accounts/partials/exam_score_entry/_retake_appeal_foot.html" dialog_static=True %}

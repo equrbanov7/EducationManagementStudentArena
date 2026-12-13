@@ -116,6 +116,19 @@
         });
     }
 
+    /* Köhnə (köçürülmüş) sətir — balı var, sual (S1–Sn) bölgüsü yoxdur (`data-ese-direct`). YALNIZ «RİM təqdimatı»
+       rejimində yekun/imtahan balı birbaşa yazılır: S-xanaları bağlanır, cəm hesablanmır, sahə oxunur-yazılan olur
+       (sahib 2026-12-13). Rejim xaricində adi qayda (sual şəbəkəsi) işləyir.
+       İki düzəliş rejimi var: cari dövrdə «Yekun» sətir üçün JS rejimi (`data-change-mode="correction"`) və BİTMİŞ
+       dövrdə serverin açdığı rejim (`?ese_correct=1` → kök `data-correction-mode="1"`). Köhnə köçürülmüş nəticələr
+       adətən bitmiş dövrdədir, ona görə hər ikisi sayılır (lokal ssenari yoxlaması 2026-12-13). */
+    function isDirectTotal(row, host) {
+        if (row.getAttribute("data-ese-direct") !== "1" || !host) {
+            return false;
+        }
+        return host.getAttribute("data-change-mode") === "correction" || host.getAttribute("data-correction-mode") === "1";
+    }
+
     function isInt(value) {
         var num = Number(value);
         return value !== "" && !isNaN(num) && Math.floor(num) === num;
@@ -230,7 +243,8 @@
             if (select) {
                 // Bitmiş dövr (2026-09-26, `data-locked`) və «Yekun» sətir (2026-10-25, `data-final`).
                 // 2026-11-18: testdən gələn bal (`data-q-locked`) — apellyasiya ilə; 2026-11-19: RİM rejimində də açılır.
-                var locked = questionsLocked(td.parentNode, host);
+                // 2026-12-13: komponentsiz köhnə sətir — S-xanaları bağlı qalır (birbaşa yekun bal yazılır).
+                var locked = questionsLocked(td.parentNode, host) || isDirectTotal(td.parentNode, host);
                 select.disabled = off || locked;
                 var toggle = td.querySelector("[data-ese-qtoggle], .bootstrap-single-select__toggle");
                 if (toggle) {
@@ -250,10 +264,12 @@
         rows(host).forEach(function (row) {
             var total = scoreInput(row);
             if (total) {
+                // Komponentsiz köhnə sətir RİM rejimində birbaşa yazılır — sual şəbəkəsi olsa da oxunur-yazılan.
+                var readonly = count > 0 && !isDirectTotal(row, host);
                 total.disabled = rowLocked(row, host);
-                total.readOnly = count > 0;
-                total.tabIndex = count > 0 ? -1 : 0;
-                total.classList.toggle("is-readonly", count > 0);
+                total.readOnly = readonly;
+                total.tabIndex = readonly ? -1 : 0;
+                total.classList.toggle("is-readonly", readonly);
             }
         });
     }
@@ -314,7 +330,8 @@
        qalır — server «toxunma» kimi oxuyur). */
     function syncQuestionTotal(row, host) {
         var total = scoreInput(row);
-        if (!total || questionCount(host) === 0) {
+        // Komponentsiz köhnə sətir (RİM rejimi): cəm hesablanmır — yazılan yekun bala toxunulmur (sahib 2026-12-13).
+        if (!total || questionCount(host) === 0 || isDirectTotal(row, host)) {
             return null;
         }
         var state = questionState(row, host);

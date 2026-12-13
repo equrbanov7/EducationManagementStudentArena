@@ -39,7 +39,7 @@ def _lock_students(students) -> None:
 
 
 def grant(*, request, organization, exam, students, reason, reference_number="", reference_date=None, note="",
-          document=None, extra=1, enrollments=None) -> dict:  # fmt: skip
+          document=None, payment_receipt=None, extra=1, enrollments=None) -> dict:  # fmt: skip
     """Şansı ver; xülasə ``grant_second_chance``-dəndir (+ ``"grants"`` — yazılmış qeydlər, ``"duplicate"``).
 
     Hamısı BİR tranzaksiyada, tələbə sətirləri (və 25% müraciəti) ``FOR UPDATE`` kilidli: yoxlama kilidin
@@ -63,6 +63,7 @@ def grant(*, request, organization, exam, students, reason, reference_number="",
             reference_date=reference_date,
             note=note,
             document=document,
+            payment_receipt=payment_receipt,  # istəyə bağlı (sahib 2026-12-13)
             actor=request.user,  # superadmin: sənəd istəyə bağlıdır (sahib 2026-10-27)
             enrollments=enrollments,
         )

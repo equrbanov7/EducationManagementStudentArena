@@ -34,6 +34,7 @@ from .exam_score_entry_assessment import QUERY as ASSESSMENT_QUERY
 from .exam_score_entry_assessment import fill_assessment, resolve_assessment
 from .exam_score_entry_lock import fill_period_lock
 from .exam_score_entry_offering import _fill_offering, _steps
+from .exam_score_entry_subgroup import attach_subgroup_links
 from .kollokvium_windows import _current_semester, _season_label
 
 SECTION = "exam-score-entry"
@@ -360,6 +361,9 @@ def build_exam_score_entry_section(
 
     section["save_verify"] = pop_save_verify(request, offering_id=offering.pk, assessment=assessment)
     _apply_roster_filters(request, section, filter_fields, service, roster_params)
+    attach_subgroup_links(
+        section, service, offering, is_superadmin=is_superadmin, section_key=SECTION, mode_group=MODE_GROUP
+    )
     section["sheet_kind_chips"] = _exam_kind_chips(
         service,
         sheet_kind,

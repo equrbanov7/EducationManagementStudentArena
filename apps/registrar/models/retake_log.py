@@ -142,6 +142,13 @@ class ExamChanceGrant(ImmutableCorrectionEvidence):
         upload_to=exam_chance_document_path, blank=True, max_length=200, validators=chance_document_validators()
     )
     document_name = models.CharField(max_length=255, blank=True)
+    #: 2026-12-13 (sahib): «25% müraciəti» şansının ödəniş çeki — İSTƏYƏ BAĞLI, əsas (icazə) sənədindən ayrı. PDF /
+    #: şəkil, 10 MB; köhnə qeydlərdə boş qalır. Bir təqdimatda bir neçə tələbə seçiləndə fayl BİR dəfə yazılır.
+    #: Qorunan media (``retake_receipts/`` prefiksi — ``retake_media``).
+    payment_receipt = models.FileField(
+        upload_to=retake_receipt_path, blank=True, max_length=200, validators=retake_file_validators()
+    )
+    payment_receipt_name = models.CharField(max_length=255, blank=True)
     application = models.ForeignKey(
         "registrar.RetakeApplication", null=True, blank=True, on_delete=models.PROTECT, related_name="chance_grants"
     )

@@ -53,6 +53,17 @@
         return Number(select.getAttribute("data-rt-max") || "0");
     }
 
+    /* Apellyasiya xanası modaldan həm müəllim, həm səbəb daşıyırmı (gizli sahələr xananın `td`-sindədir). */
+    function appealDocumented(select) {
+        var cell = select.closest('[data-ese-rt-cell="appeal"]');
+        if (!cell) {
+            return false;
+        }
+        var teacher = cell.querySelector("[data-ese-rt-appeal-teacher]");
+        var note = cell.querySelector("[data-ese-rt-appeal-note]");
+        return !!(teacher && (teacher.value || "").trim() && note && (note.value || "").trim());
+    }
+
     function expired(select) {
         var until = Date.parse(select.getAttribute("data-edit-until") || "");
         return !isNaN(until) && until <= Date.now();
@@ -245,16 +256,46 @@
         }
     }
 
+    /* Apellyasiya xanasının seçimi (açıqdırsa) — modal bu xananı idarə edir (sahib 2026-12-13: müəllim + bal + səbəb). */
+    function appealSelectOf(toggle) {
+        var wrap = toggle.closest("[data-ese-rt-wrap]");
+        var select = wrap ? wrap.querySelector('[data-ese-rt="appeal"]') : null;
+        return select && !select.disabled ? select : null;
+    }
+
+    function openAppealModal(toggle) {
+        var select = appealSelectOf(toggle);
+        var api = window.EMSExamScoreEntryRetakeAppeal;
+        if (select && api) {
+            api.open(select);
+            return true;
+        }
+        return false;
+    }
+
     DELEGATE.on("mousedown", "[data-ese-rt-toggle]", function (event, toggle) {
         if (event.button !== 0 || toggle.disabled) {
             return;
         }
         event.preventDefault();
+        if (openAppealModal(toggle)) {
+            return; // apellyasiya xanası dropdown yerinə modal açır
+        }
         enhance(toggle, true);
     });
 
     DELEGATE.on("focusin", "[data-ese-rt-toggle]", function (event, toggle) {
+        if (appealSelectOf(toggle)) {
+            return; // apellyasiya modalı yalnız klik / Enter ilə açılır, fokusda yox
+        }
         enhance(toggle, false);
+    });
+
+    DELEGATE.on("keydown", "[data-ese-rt-toggle]", function (event, toggle) {
+        if ((event.key === "Enter" || event.key === " ") && !toggle.disabled && appealSelectOf(toggle)) {
+            event.preventDefault();
+            openAppealModal(toggle);
+        }
     });
 
     DELEGATE.on("change", "[data-ese-rt]", function (event, select) {
@@ -292,22 +333,40 @@
         apply: apply,
         preview: preview,
         message: message,
-        /* Yazılacaq xanalar: [{name, old, value, appeal, label}] — etibarsız xana daxil deyil. */
+        /* Yazılacaq xanalar: [{name, old, value, appeal, selfDoc, label}] — etibarsız xana daxil deyil.
+           `selfDoc`: apellyasiya xanası modaldan həm müəllim, həm səbəb daşıyır → ortaq «Qeyd» tələb etmir. */
         changes: function (host) {
             var list = [];
             selects(host).forEach(function (select) {
                 var s = paint(select);
                 if (s.dirty && !s.invalid) {
+                    var isAppeal = select.getAttribute("data-ese-rt") === "appeal";
                     list.push({
                         name: select.getAttribute("data-student") || "",
                         old: select.getAttribute("data-initial") || "",
                         value: s.value,
-                        appeal: select.getAttribute("data-ese-rt") === "appeal",
+                        appeal: isAppeal,
+                        selfDoc: isAppeal && appealDocumented(select),
                         label: label(select, host),
                     });
                 }
             });
             return list;
+        },
+        /* Modal apellyasiya xanasını yazır: variantı təmin et, dəyəri qoy, `change` yay (önbaxış + xülasə yenilənir). */
+        setAppeal: function (select, value) {
+            if (!select) {
+                return;
+            }
+            var text = value === null || value === undefined ? "" : String(value);
+            if (text !== "" && !select.querySelector('option[value="' + text + '"]')) {
+                var option = document.createElement("option");
+                option.value = text;
+                option.textContent = text;
+                select.appendChild(option);
+            }
+            select.value = text;
+            select.dispatchEvent(new Event("change", { bubbles: true }));
         },
         invalid: function (host) {
             var bad = null;

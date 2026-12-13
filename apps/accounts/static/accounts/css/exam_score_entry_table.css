@@ -82,20 +82,25 @@ html.ese-full-page .ese-fullpage__exit {
 }
 
 /* ── 3. Hover — zebra rənglərindən fərqli ──────────────────────────────────── */
-.ese-table.ems-table--zebra tbody tr.ese-row:hover,
+/* Sahib 2026-12-13 (9-cu tələb): hover saf CSS `:hover` ilə idi, amma Chromium-da sticky ad sütunu + keçid
+   (transition) ilə `:hover` boyanması sürətli hərəkətdə/scroll-da ilişib qalırdı (sol sticky th təzələnir, sağ
+   sürüşən td-lər köhnə boyama ilə qalır — eyni anda bir neçə sətir mavi). İndi hover TƏK delegated JS sinfi ilə
+   (`is-row-hover`, `exam_score_entry_hover.js`): eyni anda MAKSİMUM 1 sətir, yeni sətrə keçəndə / cədvəldən çıxanda
+   / scroll / blur-da təmizlənir. Fokus (`:focus-within`) AYRICA saxlanır ki, hover ilə qarışmasın. */
+.ese-table.ems-table--zebra tbody tr.ese-row.is-row-hover,
 .ese-table.ems-table--zebra tbody tr.ese-row:focus-within {
     background-color: var(--ese-row-hover);
 }
 
-.ese-table.ems-table--zebra tbody tr.ese-row:hover > td,
-.ese-table.ems-table--zebra tbody tr.ese-row:hover > th,
+.ese-table.ems-table--zebra tbody tr.ese-row.is-row-hover > td,
+.ese-table.ems-table--zebra tbody tr.ese-row.is-row-hover > th,
 .ese-table.ems-table--zebra tbody tr.ese-row:focus-within > td,
 .ese-table.ems-table--zebra tbody tr.ese-row:focus-within > th {
     background-color: var(--ese-row-hover);
     background-image: none;
 }
 
-.ese-table.ems-table--zebra tbody tr.ese-row:hover > th[scope="row"],
+.ese-table.ems-table--zebra tbody tr.ese-row.is-row-hover > th[scope="row"],
 .ese-table.ems-table--zebra tbody tr.ese-row:focus-within > th[scope="row"] {
     box-shadow: inset 4px 0 0 var(--ese-row-accent), inset -1px 0 0 var(--ems-border), var(--ese-sticky-edge);
 }

@@ -43,7 +43,12 @@ def _allowed(user, application, keys) -> bool:
 
 def check_receipt_access(user, path: str) -> bool:
     receipt = _single(RetakeReceipt.objects.select_related("application__organization"), file=path)
-    return receipt is not None and _allowed(user, receipt.application, retake_access.RECEIPT_KEYS)
+    if receipt is not None:
+        return _allowed(user, receipt.application, retake_access.RECEIPT_KEYS)
+    # «İmtahan şansı»nın İSTƏYƏ BAĞLI ödəniş çeki (2026-12-13, ``ExamChanceGrant.payment_receipt``) eyni
+    # ``retake_receipts/`` prefiksinə yazılır — müraciət qəbzi deyil, ona görə şansın əsas sənədi ilə EYNİ qayda.
+    # Əvvəl burada tapılmırdı → default DENY → çek heç kimə açılmırdı (lokal ssenari yoxlaması 2026-12-13).
+    return _chance_grant_access(user, path, field="payment_receipt")
 
 
 def _document_keys(application, path: str) -> tuple:
@@ -93,10 +98,15 @@ def _exam_center_member(user, organization) -> bool:
 
 
 def check_chance_document_access(user, path: str) -> bool:
+    return _chance_grant_access(user, path, field="document")
+
+
+def _chance_grant_access(user, path: str, *, field: str) -> bool:
+    """``ExamChanceGrant.<field>`` faylı (əsas sənəd və ya ödəniş çeki) — eyni görmə qaydası."""
     if not path or not getattr(user, "is_authenticated", False):
         return False
     grants = list(
-        ExamChanceGrant.objects.filter(document=path).select_related("organization", "application__organization")[:50]
+        ExamChanceGrant.objects.filter(**{field: path}).select_related("organization", "application__organization")[:50]
     )
     if not grants:
         return False

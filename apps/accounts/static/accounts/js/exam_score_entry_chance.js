@@ -133,15 +133,18 @@
         by.className = "ese-history__by";
         by.textContent = attr("label-by") + ": " + (grant.by || "—");
         li.appendChild(by);
-        if (grant.document_url) {
+        [["document_url", "label-document"], ["receipt_url", "label-receipt"]].forEach(function (pair) {
+            if (!grant[pair[0]]) {
+                return;
+            }
             var link = document.createElement("a");
             link.className = "ese-history__doc";
-            link.href = grant.document_url;
+            link.href = grant[pair[0]];
             link.target = "_blank";
             link.rel = "noopener";
-            link.textContent = attr("label-document");
+            link.textContent = attr(pair[1]);
             li.appendChild(link);
-        }
+        });
         return li;
     }
 

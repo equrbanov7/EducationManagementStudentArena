@@ -97,6 +97,50 @@ def appeal_role_message() -> str:
     return pgettext(_CTX, "Təkrar imtahanın apellyasiya balını yalnız RİM rəhbəri və İmtahan Mərkəzi yazır.")
 
 
+def appeal_note_message() -> str:
+    return pgettext(_CTX, "Apellyasiya düzəlişi üçün səbəbi yazın.")
+
+
+def appeal_teacher_message() -> str:
+    return pgettext(_CTX, "Apellyasiya düzəlişini edən müəllimi seçin.")
+
+
+# ── Apellyasiya düzəlişini edən müəllim (sahib 2026-12-13) ───────────────────
+
+
+def appeal_teacher_choices(offering) -> list:
+    """``[{"id", "name"}]`` — təkrar imtahanın apellyasiya düzəlişini edə bilən müəllimlər: açılışın müəllimi +
+    aktiv jurnal paylaşımlarının müəllimləri (kağız apellyasiyasında da attribusiya ``offering.instructor``-adır —
+    ``exam_score_appeals``). Modal bu siyahını göstərir; server yazıda eyni çoxluğa görə yoxlayır."""
+    from .models import JournalShare
+
+    seen: dict = {}
+
+    def _add(user) -> None:
+        if user is not None and getattr(user, "pk", None) and user.pk not in seen:
+            seen[user.pk] = {"id": str(user.pk), "name": user.get_full_name() or user.username}
+
+    _add(getattr(offering, "instructor", None))
+    for share in JournalShare.objects.filter(offering=offering, is_active=True).select_related("teacher"):
+        _add(share.teacher)
+    # Sahib 2026-12-13 (ardı): modalda axtarış var — fənnin müəllimləri yuxarıda qalır, sonra təşkilatın digər
+    # müəllimləri (yoxlayan seçicisi ilə eyni çoxluq, 2 sorğu). Siyahıda yoxdursa ad modalda əl ilə yazılır.
+    from .exam_score_roster import teachers_for_organization
+
+    choices = list(seen.values())
+    known = {choice["id"] for choice in choices}
+    for row in teachers_for_organization(organization=getattr(offering, "organization", None)):
+        if row["id"] not in known:
+            known.add(row["id"])
+            choices.append(row)
+    return choices
+
+
+def appeal_teacher_names(offering) -> dict:
+    """``{str(id): ad}`` — serverin yazıda ad həlli üçün (klientə etibar yoxdur)."""
+    return {choice["id"]: choice["name"] for choice in appeal_teacher_choices(offering)}
+
+
 # ── Vəziyyət ─────────────────────────────────────────────────────────────────
 
 
@@ -111,6 +155,9 @@ class RetakeState:
     appeal: object = None  # təkrar imtahanın apellyasiya balı (Decimal | None)
     initial: tuple | None = None  # (actor_id, created_at) — ilk ƏL yazısı (pəncərə üçün)
     events: list = field(default_factory=list)
+    grant_document_url: str = ""  # verilmiş şansın icazə sənədi (bal ekranında açılır — sahib 2026-12-13)
+    grant_document_name: str = ""
+    receipt_url: str = ""  # verilmiş şansın ödəniş çeki (varsa; istəyə bağlı)
 
     @property
     def granted(self) -> bool:
@@ -153,13 +200,18 @@ def states_for(enrollment_ids) -> dict:
         by_enrollment.setdefault(_key(application.enrollment_id), []).append(application)
     app_ids = [a.pk for apps in by_enrollment.values() for a in apps]
     exam_types: dict = {}
+    grant_docs: dict = {}
     if app_ids:
-        for application_id, exam_type in (
-            ExamChanceGrant.objects.filter(application_id__in=app_ids, reason=ExamChanceReason.RETAKE_25)
-            .order_by("created_at")
-            .values_list("application_id", "exam_type")
-        ):
-            exam_types[application_id] = exam_type or ""
+        # Köhnədən yeniyə — hər müraciət üçün SON şans qeydi qalır (növ + sənəd / çek keçidləri bal ekranında).
+        for grant in ExamChanceGrant.objects.filter(
+            application_id__in=app_ids, reason=ExamChanceReason.RETAKE_25
+        ).order_by("created_at"):
+            exam_types[grant.application_id] = grant.exam_type or ""
+            grant_docs[grant.application_id] = {
+                "document_url": protected_media_url(grant.document) if grant.document else "",
+                "document_name": grant.document_name or "",
+                "receipt_url": protected_media_url(grant.payment_receipt) if grant.payment_receipt else "",
+            }
     events = _events(app_ids)
     splits = retake_for(ids)
     for key, applications in by_enrollment.items():
@@ -170,6 +222,10 @@ def states_for(enrollment_ids) -> dict:
         if current is None:
             continue
         state.exam_type = exam_types.get(current.pk, "")
+        docs = grant_docs.get(current.pk) or {}
+        state.grant_document_url = docs.get("document_url", "")
+        state.grant_document_name = docs.get("document_name", "")
+        state.receipt_url = docs.get("receipt_url", "")
         split = splits.get(key)
         if split is not None and split.taken and split.application_id in ("", str(current.pk)):
             state.score, state.appeal = split.score, split.appeal
@@ -206,6 +262,7 @@ def _events(app_ids) -> dict:
                 "online": bool(metadata.get("attempt_id")),
                 "label": history_label(appeal),
                 "by": event.actor_name or "—",
+                "appeal_teacher": str(metadata.get("appeal_teacher_name") or ""),
                 "note": event.note,
                 "document_url": protected_media_url(event.document) if event.document else "",
             }
@@ -289,6 +346,9 @@ def attach_rows(rows, *, user, can_appeal, correction_mode=False, window=None, n
             "appeal_why": appeal_why,
             "granted": state.granted,
             "status": state.application.status if state.application is not None else "",
+            "grant_document_url": state.grant_document_url,
+            "grant_document_name": state.grant_document_name,
+            "receipt_url": state.receipt_url,
             "events": state.events,
         }
 
@@ -300,7 +360,11 @@ __all__ = [
     "RetakeState",
     "SCORE_PREFIX",
     "appeal_lock_message",
+    "appeal_note_message",
     "appeal_role_message",
+    "appeal_teacher_choices",
+    "appeal_teacher_message",
+    "appeal_teacher_names",
     "attach_rows",
     "auto_message",
     "final_lock_message",

@@ -10,8 +10,16 @@
    düzəlişlər — hamısı `--ems-*` tokenləri ilə; inline stil yoxdur (CSP).
    ═══════════════════════════════════════════════════════════════════════════ */
 .ese {
-    max-width: 1240px;
+    /* 2026-12-13 (sahib): cədvəl dar qalırdı, sağda böyük boş yer vardı — 25 % + apellyasiya sütunları ilə
+       siyahı genişdir; konteyner enini artırdıq ki, `.profile-main`-in (max-width yoxdur) bütün enini tutsun. */
+    max-width: 1600px;
     color: var(--ems-text);
+}
+
+/* Tam səhifə rejimi (menyusuz, `?ese_full=1`) — ekranın bütün enindən istifadə. */
+.profile-page--full .ese,
+html.ese-full-page .profile-page .ese {
+    max-width: none;
 }
 
 .ese .ems-steps {

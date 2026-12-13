@@ -73,17 +73,11 @@ from .exam_score_roster import (  # noqa: F401 — re-eksport (public fasad `exa
     offerings_for_subject,
     roster_for_offering,
     status_counts,
+    subgroup_result_links,
     subjects_for_period,
     teachers_for_organization,
 )
-from .models import (
-    CorrectionReason,
-    Enrollment,
-    ExamAssessment,
-    ExamScoreEntry,
-    ExamScoreEntryKind,
-    FinalGrade,
-)
+from .models import CorrectionReason, Enrollment, ExamAssessment, ExamScoreEntry, ExamScoreEntryKind, FinalGrade
 
 #: Bu səthi açan icazə açarı (kataloq: ``organizations.permissions``).
 ENTRY_PERMISSION = "final_score.entry"
