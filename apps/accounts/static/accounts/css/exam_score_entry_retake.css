@@ -96,3 +96,13 @@
     font-weight: 400;
     font-size: 0.85em;
 }
+
+/* Apellyasiya modalı: «Siyahıda yoxdur — adını, soyadını yazın» (sahib 2026-12-13, ardı). */
+.ese-rt-appeal__manual-toggle {
+  align-self: flex-start;
+  margin: -4px 0 8px;
+}
+
+.ese-rt-appeal__manual-toggle[aria-expanded="true"] {
+  font-weight: 600;
+}

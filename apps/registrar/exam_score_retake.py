@@ -123,7 +123,17 @@ def appeal_teacher_choices(offering) -> list:
     _add(getattr(offering, "instructor", None))
     for share in JournalShare.objects.filter(offering=offering, is_active=True).select_related("teacher"):
         _add(share.teacher)
-    return list(seen.values())
+    # Sahib 2026-12-13 (ardı): modalda axtarış var — fənnin müəllimləri yuxarıda qalır, sonra təşkilatın digər
+    # müəllimləri (yoxlayan seçicisi ilə eyni çoxluq, 2 sorğu). Siyahıda yoxdursa ad modalda əl ilə yazılır.
+    from .exam_score_roster import teachers_for_organization
+
+    choices = list(seen.values())
+    known = {choice["id"] for choice in choices}
+    for row in teachers_for_organization(organization=getattr(offering, "organization", None)):
+        if row["id"] not in known:
+            known.add(row["id"])
+            choices.append(row)
+    return choices
 
 
 def appeal_teacher_names(offering) -> dict:

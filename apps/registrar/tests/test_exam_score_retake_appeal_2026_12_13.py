@@ -104,6 +104,51 @@ class RetakeAppealTeacherTests(RetakeColumnBase):
         self.assertIn(self.teacher.get_full_name() or self.teacher.username, head_note.message)
         self.assertIn("48", head_note.message)
 
+    def test_manual_teacher_name_is_recorded_and_notified(self):
+        """Ardı (sahib 2026-12-13): müəllim siyahıda yoxdursa ad, soyad modalda əl ilə yazılır — id-siz saxlanır."""
+        from apps.notifications.models import InAppNotification
+
+        with bypass_rls():
+            head = User.objects.create_user("rc_chairhead2", "rc_chairhead2@qku.edu.az", "pw")
+            self._member(head, self.org.roles.get(name="chair_head"), self.chair)
+        app = self.granted()
+        self.save(self.teacher, score=30)
+        post = {
+            f"retake_appeal__{self.enrollment.pk}": "44",
+            f"retake_appeal_note__{self.enrollment.pk}": "Komissiya qərarı №3",
+            f"retake_appeal_teacher__{self.enrollment.pk}": "",
+            f"retake_appeal_teacher_name__{self.enrollment.pk}": "  Səbinə   Əliyeva ",
+        }
+        with self.captureOnCommitCallbacks(execute=True), bypass_rls(), mock.patch(
+            "apps.registrar.exam_score_assessment.appeal_document_required", return_value=False
+        ):
+            result = exam_score_retake_write.save_cells(
+                offering=self.offering, post=post, by_user=self.center, assessment="final"
+            )
+        self.assertEqual(result["written"], 1, result)
+        with bypass_rls():
+            event = app.events.filter(action=RetakeEventAction.RESULT_RECORDED, metadata__appeal=True).latest(
+                "created_at"
+            )
+            note = InAppNotification.objects.filter(recipient=head).order_by("-created_at").first()
+        self.assertEqual(event.metadata.get("appeal_teacher_name"), "Səbinə Əliyeva")
+        self.assertNotIn("appeal_teacher_id", event.metadata)
+        self.assertIsNotNone(note)
+        self.assertIn("Səbinə Əliyeva", note.message)
+
+    def test_teacher_name_prefix_does_not_shadow_teacher_id(self):
+        # «retake_appeal_teacher_name__» «retake_appeal_teacher__» ilə başlayır — ayrıca oxunmalıdır.
+        cells = exam_score_retake_write.cells_from_post(
+            {
+                f"retake_appeal__{self.enrollment.pk}": "40",
+                f"retake_appeal_teacher__{self.enrollment.pk}": str(self.teacher.pk),
+                f"retake_appeal_teacher_name__{self.enrollment.pk}": "",
+            }
+        )
+        cell = cells[str(self.enrollment.pk)]
+        self.assertEqual(cell["appeal_teacher"], str(self.teacher.pk))
+        self.assertEqual(cell["appeal_teacher_name"], "")
+
 
 class RetakeChanceReceiptTests(RetakeColumnBase):
     def test_grant_stores_optional_payment_receipt_and_screen_shows_it(self):
@@ -135,6 +180,15 @@ class RetakeChanceReceiptTests(RetakeColumnBase):
             state = exam_score_retake.states_for([self.enrollment.pk])[str(self.enrollment.pk)]
         self.assertTrue(state.grant_document_url)
         self.assertTrue(state.receipt_url)
+        # Çek qorunan mediadır (``retake_receipts/``): əvvəl müraciət qəbzi kimi axtarılırdı → heç kimə açılmırdı.
+        from apps.registrar.retake_media import check_receipt_access
+
+        path = grant.payment_receipt.name
+        with bypass_rls():
+            self.assertTrue(check_receipt_access(self.center, path))
+            self.assertTrue(check_receipt_access(self.student, path))
+            self.assertFalse(check_receipt_access(self.far, path))
+            self.assertFalse(check_receipt_access(self.teacher, path))
 
     def test_payment_receipt_is_optional(self):
         self.admit()

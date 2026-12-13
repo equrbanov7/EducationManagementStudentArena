@@ -118,9 +118,15 @@
 
     /* Köhnə (köçürülmüş) sətir — balı var, sual (S1–Sn) bölgüsü yoxdur (`data-ese-direct`). YALNIZ «RİM təqdimatı»
        rejimində yekun/imtahan balı birbaşa yazılır: S-xanaları bağlanır, cəm hesablanmır, sahə oxunur-yazılan olur
-       (sahib 2026-12-13). Rejim xaricində adi qayda (sual şəbəkəsi) işləyir. */
+       (sahib 2026-12-13). Rejim xaricində adi qayda (sual şəbəkəsi) işləyir.
+       İki düzəliş rejimi var: cari dövrdə «Yekun» sətir üçün JS rejimi (`data-change-mode="correction"`) və BİTMİŞ
+       dövrdə serverin açdığı rejim (`?ese_correct=1` → kök `data-correction-mode="1"`). Köhnə köçürülmüş nəticələr
+       adətən bitmiş dövrdədir, ona görə hər ikisi sayılır (lokal ssenari yoxlaması 2026-12-13). */
     function isDirectTotal(row, host) {
-        return row.getAttribute("data-ese-direct") === "1" && !!host && host.getAttribute("data-change-mode") === "correction";
+        if (row.getAttribute("data-ese-direct") !== "1" || !host) {
+            return false;
+        }
+        return host.getAttribute("data-change-mode") === "correction" || host.getAttribute("data-correction-mode") === "1";
     }
 
     function isInt(value) {

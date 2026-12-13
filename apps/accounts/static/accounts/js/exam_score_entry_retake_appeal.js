@@ -2,7 +2,9 @@
  * exam_score_entry_retake_appeal.js — «İmtahan balının daxil edilməsi»: TƏKRAR İMTAHAN APELLYASİYASI xanasının modalı
  * (sahib 2026-12-13). Apellyasiya xanasına klik (`exam_score_entry_retake.js` yönləndirir) bu modalı açır:
  *
- *   · (a) apellyasiya düzəlişini EDƏN müəllim seçilir (siyahı `s.appeal_teachers` — açılış müəllimi + paylaşımlar),
+ *   · (a) apellyasiya düzəlişini EDƏN müəllim seçilir (siyahı `s.appeal_teachers` — açılış müəllimi + paylaşımlar,
+ *     sonra təşkilatın müəllimləri; az/eng-tolerant axtarış `data-live-search` → `EMSSearch`). Tapılmasa
+ *     «Siyahıda yoxdur» düyməsi ad, soyad sahəsini açır (gizli `retake_appeal_teacher_name__`, id-siz),
  *     (b) bal seçilir, + səbəb (yazılı, EXAMSCORE-02) yazılır;
  *   · «Təsdiq et» AYRI POST ETMİR — sətrin gizli sahələrini (`retake_appeal_teacher__`, `retake_appeal_note__`) və
  *     apellyasiya seçimini (`EMSExamScoreEntryRetake.setAppeal`) doldurur; yadda saxlama normal «Balları yadda saxla»
@@ -70,6 +72,38 @@
         }
     }
 
+    function manualInput() {
+        return q("[data-ese-rt-appeal-manual]");
+    }
+
+    /* «Siyahıda yoxdur» rejimi: ad sahəsi açılır, siyahı seçimi təmizlənir (ikisi birlikdə göndərilmir). */
+    function setManual(on, name) {
+        var wrap = q("[data-ese-rt-appeal-manual-wrap]");
+        var toggle = q("[data-ese-rt-appeal-manual-toggle]");
+        var input = manualInput();
+        if (wrap) {
+            wrap.hidden = !on;
+        }
+        if (toggle) {
+            toggle.setAttribute("aria-expanded", on ? "true" : "false");
+        }
+        if (input) {
+            input.value = on ? name || input.value || "" : "";
+        }
+        if (on) {
+            setTeacher("");
+        }
+    }
+
+    function manualOn() {
+        var wrap = q("[data-ese-rt-appeal-manual-wrap]");
+        return !!wrap && !wrap.hidden;
+    }
+
+    function cleanName(text) {
+        return String(text || "").replace(/\s+/g, " ").trim().slice(0, 200);
+    }
+
     function hidden(name) {
         return current.cell ? current.cell.querySelector(name) : null;
     }
@@ -95,11 +129,18 @@
             score.value = currentValue;
         }
         var teacherHidden = hidden("[data-ese-rt-appeal-teacher]");
+        var nameHidden = hidden("[data-ese-rt-appeal-teacher-name]");
         var noteHidden = hidden("[data-ese-rt-appeal-note]");
         // Əvvəlki seçim (bu sessiyada doldurulmuşsa) bərpa olunur; yoxdursa tək müəllim avtomatik seçilir.
         var select0 = teacherSelect();
         var only = select0 && select0.options.length === 2 ? select0.options[1].value : "";
-        setTeacher((teacherHidden && teacherHidden.value) || only || "");
+        var manualName = nameHidden && !(teacherHidden && teacherHidden.value) ? nameHidden.value : "";
+        if (manualName) {
+            setManual(true, manualName);
+        } else {
+            setManual(false);
+            setTeacher((teacherHidden && teacherHidden.value) || only || "");
+        }
         var reason = q("[data-ese-rt-appeal-reason]");
         if (reason) {
             reason.value = (noteHidden && noteHidden.value) || "";
@@ -114,10 +155,9 @@
         }
     }
 
-    function validate(teacher, scoreText, reason) {
-        var select0 = teacherSelect();
-        var hasTeachers = select0 && select0.options.length > 1; // «—» + müəllimlər
-        if (hasTeachers && !teacher) {
+    function validate(teacher, name, scoreText, reason) {
+        // Müəllim MƏCBURİDİR: ya siyahıdan seçilir, ya «Siyahıda yoxdur» ilə ad, soyad yazılır (≥ 3 simvol).
+        if (!teacher && name.length < 3) {
             return msg("teacher");
         }
         if (!/^\d+$/.test(scoreText) || Number(scoreText) < 0 || Number(scoreText) > current.max) {
@@ -133,18 +173,24 @@
         if (!current.select || !current.cell) {
             return;
         }
-        var teacher = (teacherSelect() || {}).value || "";
+        var manual = manualOn();
+        var teacher = manual ? "" : (teacherSelect() || {}).value || "";
+        var name = manual ? cleanName((manualInput() || {}).value) : "";
         var scoreText = (((q("[data-ese-rt-appeal-score]") || {}).value) || "").trim();
         var reason = (((q("[data-ese-rt-appeal-reason]") || {}).value) || "").trim();
-        var problem = validate(teacher, scoreText, reason);
+        var problem = validate(teacher, name, scoreText, reason);
         if (problem) {
             setError(problem);
             return;
         }
         var teacherHidden = hidden("[data-ese-rt-appeal-teacher]");
         var noteHidden = hidden("[data-ese-rt-appeal-note]");
+        var nameHidden = hidden("[data-ese-rt-appeal-teacher-name]");
         if (teacherHidden) {
             teacherHidden.value = teacher;
+        }
+        if (nameHidden) {
+            nameHidden.value = name;
         }
         if (noteHidden) {
             noteHidden.value = reason;
@@ -157,6 +203,22 @@
             window.EMSOverlay.close(dlg);
         } else if (dlg) {
             dlg.hidden = true;
+        }
+    });
+
+    DELEGATE.on("click", "[data-ese-rt-appeal-manual-toggle]", function () {
+        setManual(!manualOn());
+        setError("");
+        var input = manualInput();
+        if (manualOn() && input) {
+            input.focus();
+        }
+    });
+
+    // Siyahıdan müəllim seçilsə əl ilə ad rejimi bağlanır (ikisi birlikdə olmur).
+    DELEGATE.on("change", "[data-ese-rt-appeal-body] [data-ese-rt-appeal-teacher]", function (event) {
+        if (event.target && event.target.value && manualOn()) {
+            setManual(false);
         }
     });
 

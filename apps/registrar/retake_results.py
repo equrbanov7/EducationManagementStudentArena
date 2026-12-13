@@ -416,9 +416,12 @@ def record_appeal(
             raise appeal_document_error()  # superadmin sənədsiz keçir (əsas apellyasiya ilə eyni qayda)
         previous = application.result_score
         appeal_metadata = {"appeal": True}
+        teacher_name = str(appeal_teacher_name or "").strip()[:200]
         if appeal_teacher_id:
             appeal_metadata["appeal_teacher_id"] = str(appeal_teacher_id)
-            appeal_metadata["appeal_teacher_name"] = str(appeal_teacher_name or "")[:200]
+        if appeal_teacher_id or teacher_name:
+            # 2026-12-13: siyahıda olmayan müəllim əl ilə yazılanda yalnız ad saxlanır (id yoxdur).
+            appeal_metadata["appeal_teacher_name"] = teacher_name
         _apply(
             application,
             value,
@@ -446,15 +449,16 @@ def record_appeal(
                 "note": note[:500],
                 "has_document": document is not None,
                 "appeal_teacher_id": str(appeal_teacher_id) if appeal_teacher_id else "",
+                "appeal_teacher_name": teacher_name,
             },
         )
     # 8-ci tələb (sahib 2026-12-13): düzəlişi edən müəllim seçildikdə kafedra müdiri + laborantına in-app bildiriş
-    # (commit-dən sonra; xətası yazını pozmur). Yalnız modaldan müəllim gələndə.
-    if appeal_teacher_id:
+    # (commit-dən sonra; xətası yazını pozmur). Yalnız modaldan müəllim gələndə (seçilmiş və ya əl ilə yazılmış ad).
+    if appeal_teacher_id or teacher_name:
         from . import exam_appeal_notify
 
         exam_appeal_notify.notify_chair_of_appeal(
-            application=application, teacher_name=appeal_teacher_name, old_score=previous, new_score=value
+            application=application, teacher_name=teacher_name, old_score=previous, new_score=value
         )
     return application
 

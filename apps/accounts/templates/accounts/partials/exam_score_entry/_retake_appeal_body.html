@@ -3,7 +3,7 @@
 `retake_appeal_note__`) və apellyasiya seçimini doldurur; yadda saxlama normal «Balları yadda saxla» axını ilə gedir
 (append-only, audit). Müəllim siyahısı `s.appeal_teachers` (açılış müəllimi + aktiv jurnal paylaşımları).{% endcomment %}
 <div class="ese-rt-appeal" data-ese-rt-appeal-body
-     data-msg-teacher="{% trans 'Apellyasiya düzəlişini edən müəllimi seçin.' context 'registrar.exam_score_retake' %}"
+     data-msg-teacher="{% trans 'Apellyasiya düzəlişini edən müəllimi seçin və ya siyahıda yoxdursa adını, soyadını yazın.' context 'registrar.exam_score_retake' %}"
      data-msg-score="{% trans 'Apellyasiya balı 0 ilə maksimum arasında tam ədəd olmalıdır.' context 'registrar.exam_score_retake' %}"
      data-msg-reason="{% trans 'Apellyasiya düzəlişi üçün səbəbi yazın.' context 'registrar.exam_score_retake' %}">
   <p class="ese-chance__student"><b data-ese-rt-appeal-student>—</b> <span class="ese-chance__username" data-ese-rt-appeal-current></span></p>
@@ -11,11 +11,26 @@
     <span class="ems-field__label">{% trans "Apellyasiya düzəlişini edən müəllim" context "registrar.exam_score_retake" %} *</span>
     <div class="bootstrap-single-select bootstrap-single-select--ems">
       <select class="ems-select bootstrap-single-select__native" data-bootstrap-select data-ese-rt-appeal-teacher
+              data-live-search="true"
+              data-live-search-placeholder="{% trans 'Müəllimin adı və ya soyadı…' context 'registrar.exam_score_retake' %}"
+              data-live-search-empty="{% trans 'Tapılmadı — aşağıdakı «Siyahıda yoxdur» ilə adı yazın' context 'registrar.exam_score_retake' %}"
               aria-label="{% trans 'Apellyasiya düzəlişini edən müəllim' context 'registrar.exam_score_retake' %}">
         <option value="">—</option>
         {% for teacher in s.appeal_teachers %}<option value="{{ teacher.id }}">{{ teacher.name }}</option>{% endfor %}
       </select>
     </div>
+  </label>
+  {# Sahib 2026-12-13 (ardı): müəllim siyahıda tapılmasa ad, soyad əl ilə yazılır (id-siz attribusiya). #}
+  <button type="button" class="ems-btn ems-btn--ghost ems-btn--sm ese-rt-appeal__manual-toggle" data-ese-rt-appeal-manual-toggle
+          aria-expanded="false">
+    <i class="fas fa-user-pen" aria-hidden="true"></i>
+    {% trans "Siyahıda yoxdur — adını, soyadını yazın" context "registrar.exam_score_retake" %}
+  </button>
+  <label class="ems-field" data-ese-rt-appeal-manual-wrap hidden>
+    <span class="ems-field__label">{% trans "Müəllimin adı, soyadı" context "registrar.exam_score_retake" %} *</span>
+    <input type="text" class="ems-input" maxlength="200" autocomplete="off" data-ese-rt-appeal-manual
+           placeholder="{% trans 'Məs.: Aygün Məmmədova' context 'registrar.exam_score_retake' %}"
+           aria-label="{% trans 'Müəllimin adı, soyadı' context 'registrar.exam_score_retake' %}">
   </label>
   <label class="ems-field">
     <span class="ems-field__label">{% trans "Apellyasiya balı" context "registrar.exam_score_retake" %} * <span class="ese-chance__optional">/ <span data-ese-rt-appeal-max>{{ s.exam_score_max }}</span></span></span>

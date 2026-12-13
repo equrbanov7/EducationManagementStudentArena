@@ -22,6 +22,7 @@ Normalda BAĞLIDIR (tooltip səbəbi deyir); açılır: əsas final balı yazıl
   <input type="hidden" name="orig__retake_appeal__{{ row.enrollment.id }}" value="{{ rt.appeal }}">
   {% comment %}Sahib 2026-12-13: apellyasiya modalı — düzəlişi edən müəllim + səbəb sətir-sətir (gizli; modal doldurur).{% endcomment %}
   <input type="hidden" name="retake_appeal_teacher__{{ row.enrollment.id }}" value="" data-ese-rt-appeal-teacher>
+  <input type="hidden" name="retake_appeal_teacher_name__{{ row.enrollment.id }}" value="" data-ese-rt-appeal-teacher-name>
   <input type="hidden" name="retake_appeal_note__{{ row.enrollment.id }}" value="" data-ese-rt-appeal-note>
   <div class="bootstrap-single-select bootstrap-single-select--ems bootstrap-single-select--compact ese-qsel ese-rt-sel" data-ese-rt-wrap>
     <select class="ems-select bootstrap-single-select__native is-enhanced ese-rt{% if rt.appeal %} is-set{% endif %}" data-bootstrap-select-lazy

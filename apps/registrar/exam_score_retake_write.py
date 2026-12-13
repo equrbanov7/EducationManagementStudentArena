@@ -44,6 +44,9 @@ _CTX = "registrar.exam_score_retake"
 #: 2026-12-13 (sahib): apellyasiya modalının sətir-sətir sahələri — düzəlişi edən müəllim + səbəb (yazılı, EXAMSCORE-02).
 APPEAL_TEACHER_PREFIX = "retake_appeal_teacher__"
 APPEAL_NOTE_PREFIX = "retake_appeal_note__"
+#: Sahib 2026-12-13 (ardı): müəllim siyahıda tapılmasa modalda ad, soyad əl ilə yazılır (``id`` yoxdur).
+APPEAL_TEACHER_NAME_PREFIX = "retake_appeal_teacher_name__"
+APPEAL_TEACHER_NAME_MAX = 200
 
 
 def _uuid(value):
@@ -61,7 +64,11 @@ def cells_from_post(post) -> dict:
     cells: dict = {}
     for key, raw in (post or {}).items():
         text = str(raw or "").strip()
-        if key.startswith(APPEAL_TEACHER_PREFIX):
+        # Ad prefiksi müəllim prefiksi ilə başlayır («retake_appeal_teacher_name__» ⊃ «retake_appeal_teacher_») —
+        # ona görə ƏVVƏL yoxlanır.
+        if key.startswith(APPEAL_TEACHER_NAME_PREFIX):
+            cells.setdefault(key[len(APPEAL_TEACHER_NAME_PREFIX) :], {})["appeal_teacher_name"] = text
+        elif key.startswith(APPEAL_TEACHER_PREFIX):
             cells.setdefault(key[len(APPEAL_TEACHER_PREFIX) :], {})["appeal_teacher"] = text
         elif key.startswith(APPEAL_NOTE_PREFIX):
             cells.setdefault(key[len(APPEAL_NOTE_PREFIX) :], {})["appeal_note"] = text
@@ -253,6 +260,7 @@ def _save_one(enrollment, state, cell, *, has_final, **ctx) -> int:
             state,
             _clean(appeal_raw, ctx["cap"]),
             appeal_teacher=cell.get("appeal_teacher"),
+            appeal_teacher_name=cell.get("appeal_teacher_name"),
             appeal_note=cell.get("appeal_note"),
             **ctx,
         )
@@ -331,7 +339,7 @@ def _note(note, reason) -> str:
 
 def _write_appeal(
     state, value, *, by_user, organization, request, policy, rules, note, evidence,
-    appeal_teachers=None, appeal_teacher=None, appeal_note=None, **_,
+    appeal_teachers=None, appeal_teacher=None, appeal_teacher_name=None, appeal_note=None, **_,
 ):  # fmt: skip
     if not state.completed:
         raise ValidationError(reads.no_result_message())
@@ -351,6 +359,9 @@ def _write_appeal(
         if tid not in names:
             raise ValidationError(reads.appeal_teacher_message())
         teacher_id, teacher_name = tid, names[tid]
+    else:
+        # Siyahıda olmayan müəllim — ad əl ilə yazılıb (id yoxdur; attribusiya yalnız ad ilə, audit-də görünür).
+        teacher_name = " ".join(str(appeal_teacher_name or "").split())[:APPEAL_TEACHER_NAME_MAX]
     document = evidence
     if document is not None and hasattr(document, "seek"):
         document.seek(0)
