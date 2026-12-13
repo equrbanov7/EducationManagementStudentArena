@@ -106,3 +106,26 @@
 .ese-rt-appeal__manual-toggle[aria-expanded="true"] {
   font-weight: 600;
 }
+
+/* Sahib 2026-12-13 (7-ci tələb): «Alt qrup balı» sütunu — yalnız oxu + host ekrana keçid. */
+.ese-td--subgroup,
+.ese-th--subgroup {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.ese-subgroup-link {
+    font-weight: 700;
+    color: var(--ems-primary-600, #2563eb);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.ese-subgroup-link:hover,
+.ese-subgroup-link:focus-visible {
+    color: var(--ems-primary-700, #1e40af);
+}
+
+.ese-subgroup-none {
+    color: var(--ems-muted-500, #94a3b8);
+}

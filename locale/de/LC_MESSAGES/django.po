@@ -133690,3 +133690,119 @@ msgstr "Einspruchsmodus: Endpunktzahlen sind freigegeben. Geben Sie beim Speiche
 msgctxt "registrar.retake"
 msgid "(«Apellyasiya balı» üçün məcburi — səbəbi yazın)"
 msgstr "(Pflicht für eine Einspruchspunktzahl — Grund angeben)"
+
+msgctxt "registrar.exam_appeal_notify"
+msgid "Müəllim"
+msgstr "Lehrkraft"
+
+#, python-format
+msgctxt "registrar.exam_appeal_notify"
+msgid "Müəllim %(teacher)s, «%(subject)s» imtahanında tələbə %(student)s-nin apellyasiyasında balı %(old)s → %(new)s %(direction)s."
+msgstr "Lehrkraft %(teacher)s hat im Einspruch von %(student)s zur Prüfung «%(subject)s» die Punktzahl %(direction)s: %(old)s → %(new)s."
+
+#, python-format
+msgctxt "registrar.exam_appeal_notify"
+msgid "Təkrar imtahan apellyasiyası — %(subject)s"
+msgstr "Einspruch zur Wiederholungsprüfung — %(subject)s"
+
+msgctxt "registrar.exam_appeal_notify"
+msgid "artırıb"
+msgstr "erhöht"
+
+msgctxt "registrar.exam_appeal_notify"
+msgid "azaldıb"
+msgstr "gesenkt"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Alt qrup balı"
+msgstr "Untergruppen-Punktzahl"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Alt qrup «%(g)s» — balın yazıldığı ekrana keçid"
+msgstr "Untergruppe «%(g)s» — zur Seite, auf der die Punktzahl eingetragen wurde"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya balı"
+msgstr "Einspruchspunktzahl"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya balı 0 ilə maksimum arasında tam ədəd olmalıdır."
+msgstr "Die Einspruchspunktzahl muss eine ganze Zahl zwischen 0 und dem Höchstwert sein."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişi üçün səbəbi yazın."
+msgstr "Geben Sie den Grund für die Einspruchskorrektur an."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllim"
+msgstr "Lehrkraft, die die Einspruchskorrektur vornimmt"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi seçin və ya siyahıda yoxdursa adını, soyadını yazın."
+msgstr "Wählen Sie die Lehrkraft, die die Einspruchskorrektur vornimmt, oder geben Sie Vor- und Nachnamen ein, falls sie nicht in der Liste steht."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi seçin."
+msgstr "Wählen Sie die Lehrkraft, die die Einspruchskorrektur vornimmt."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi və balı seçin, səbəbi yazın. Yadda saxlayanda apellyasiya balı əsas götürülür."
+msgstr "Wählen Sie die Lehrkraft und die Punktzahl und geben Sie den Grund an. Beim Speichern gilt die Einspruchspunktzahl."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Müəllimin adı və ya soyadı…"
+msgstr "Vor- oder Nachname der Lehrkraft…"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Müəllimin adı, soyadı"
+msgstr "Vor- und Nachname der Lehrkraft"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Məs.: Aygün Məmmədova"
+msgstr "Z. B.: Aygün Məmmədova"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Siyahıda yoxdur — adını, soyadını yazın"
+msgstr "Nicht in der Liste — Vor- und Nachnamen eingeben"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Səbəb (apellyasiya qərarı)"
+msgstr "Grund (Einspruchsentscheidung)"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tapılmadı — aşağıdakı «Siyahıda yoxdur» ilə adı yazın"
+msgstr "Nicht gefunden — Namen unten über «Nicht in der Liste» eingeben"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahanın apellyasiyası"
+msgstr "Einspruch zur Wiederholungsprüfung"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təsdiq et"
+msgstr "Bestätigen"
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "Verilmiş 25%% şansı"
+msgstr "Gewährte 25%%-Chance"
+
+msgctxt "registrar.exam_score_retake"
+msgid "düzəliş:"
+msgstr "Korrektur:"
+
+msgctxt "registrar.exam_score_retake"
+msgid "icazə sənədi"
+msgstr "Genehmigungsdokument"
+
+msgctxt "registrar.exam_score_retake"
+msgid "istəyə bağlı"
+msgstr "optional"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Ödəniş çeki (PDF / şəkil, 10 MB)"
+msgstr "Zahlungsbeleg (PDF / Bild, 10 MB)"
+
+msgctxt "registrar.exam_score_retake"
+msgid "ödəniş çeki"
+msgstr "Zahlungsbeleg"

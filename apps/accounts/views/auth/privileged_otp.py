@@ -14,6 +14,7 @@ from django.utils.translation import pgettext
 from django.views.decorators.cache import never_cache
 
 from apps.accounts import privileged_login_otp as policy
+from apps.accounts.middleware_privileged_otp import is_page_navigation
 from apps.accounts.models import EmailOTP
 from core.admin_auth import is_local_redirect_path
 from core.audit import log_action
@@ -44,6 +45,9 @@ def _audit(request, user, *, action, reason):
 
 
 def _remember_next(request):
+    # Arxa plan yükləməsi (yönləndirilmiş manifest/şəkil sorğusu) əsl ``next``-in üstünə yazmasın (2026-12-13).
+    if request.method == "GET" and not is_page_navigation(request):
+        return
     candidate = (request.GET.get("next") or request.POST.get("next") or "").strip()
     if candidate and is_local_redirect_path(candidate):
         request.session[_NEXT_KEY] = candidate

@@ -132007,3 +132007,119 @@ msgstr "Appeal mode: final scores are unlocked. When saving, write the reason in
 msgctxt "registrar.retake"
 msgid "(«Apellyasiya balı» üçün məcburi — səbəbi yazın)"
 msgstr "(mandatory for an appeal score — write the reason)"
+
+msgctxt "registrar.exam_appeal_notify"
+msgid "Müəllim"
+msgstr "Teacher"
+
+#, python-format
+msgctxt "registrar.exam_appeal_notify"
+msgid "Müəllim %(teacher)s, «%(subject)s» imtahanında tələbə %(student)s-nin apellyasiyasında balı %(old)s → %(new)s %(direction)s."
+msgstr "Teacher %(teacher)s %(direction)s the score in the appeal of student %(student)s in the «%(subject)s» exam: %(old)s → %(new)s."
+
+#, python-format
+msgctxt "registrar.exam_appeal_notify"
+msgid "Təkrar imtahan apellyasiyası — %(subject)s"
+msgstr "Retake exam appeal — %(subject)s"
+
+msgctxt "registrar.exam_appeal_notify"
+msgid "artırıb"
+msgstr "raised"
+
+msgctxt "registrar.exam_appeal_notify"
+msgid "azaldıb"
+msgstr "lowered"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Alt qrup balı"
+msgstr "Subgroup score"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Alt qrup «%(g)s» — balın yazıldığı ekrana keçid"
+msgstr "Subgroup «%(g)s» — go to the screen where the score was entered"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya balı"
+msgstr "Appeal score"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya balı 0 ilə maksimum arasında tam ədəd olmalıdır."
+msgstr "The appeal score must be a whole number between 0 and the maximum."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişi üçün səbəbi yazın."
+msgstr "Write the reason for the appeal correction."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllim"
+msgstr "Teacher making the appeal correction"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi seçin və ya siyahıda yoxdursa adını, soyadını yazın."
+msgstr "Select the teacher making the appeal correction, or type their full name if they are not on the list."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi seçin."
+msgstr "Select the teacher making the appeal correction."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi və balı seçin, səbəbi yazın. Yadda saxlayanda apellyasiya balı əsas götürülür."
+msgstr "Select the teacher making the appeal correction and the score, and write the reason. On save, the appeal score is used."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Müəllimin adı və ya soyadı…"
+msgstr "Teacher's first or last name…"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Müəllimin adı, soyadı"
+msgstr "Teacher's full name"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Məs.: Aygün Məmmədova"
+msgstr "E.g.: Aygün Məmmədova"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Siyahıda yoxdur — adını, soyadını yazın"
+msgstr "Not on the list — type the full name"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Səbəb (apellyasiya qərarı)"
+msgstr "Reason (appeal decision)"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tapılmadı — aşağıdakı «Siyahıda yoxdur» ilə adı yazın"
+msgstr "Not found — use «Not on the list» below to type the name"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahanın apellyasiyası"
+msgstr "Retake exam appeal"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təsdiq et"
+msgstr "Confirm"
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "Verilmiş 25%% şansı"
+msgstr "Granted 25%% chance"
+
+msgctxt "registrar.exam_score_retake"
+msgid "düzəliş:"
+msgstr "correction:"
+
+msgctxt "registrar.exam_score_retake"
+msgid "icazə sənədi"
+msgstr "permission document"
+
+msgctxt "registrar.exam_score_retake"
+msgid "istəyə bağlı"
+msgstr "optional"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Ödəniş çeki (PDF / şəkil, 10 MB)"
+msgstr "Payment receipt (PDF / image, 10 MB)"
+
+msgctxt "registrar.exam_score_retake"
+msgid "ödəniş çeki"
+msgstr "payment receipt"

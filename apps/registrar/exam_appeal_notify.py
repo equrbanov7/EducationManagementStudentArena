@@ -12,7 +12,6 @@ xətası apellyasiya yazısını (append-only sətir) POZMUR — bildiriş ikinc
 from __future__ import annotations
 
 import logging
-
 from decimal import Decimal
 
 from django.db import transaction
@@ -60,9 +59,7 @@ def _deliver(*, application, teacher_name, old_score, new_score):
     student = application.student
     student_name = (student.get_full_name() or "").strip() or student.username
     teacher = (teacher_name or "").strip() or pgettext(_CTX, "Müəllim")
-    direction = (
-        pgettext(_CTX, "artırıb") if (new_score or 0) >= (old_score or 0) else pgettext(_CTX, "azaldıb")
-    )
+    direction = pgettext(_CTX, "artırıb") if (new_score or 0) >= (old_score or 0) else pgettext(_CTX, "azaldıb")
     title = pgettext(_CTX, "Təkrar imtahan apellyasiyası — %(subject)s") % {"subject": subject_name}
     message = pgettext(
         _CTX,

@@ -106,9 +106,7 @@ def _chance_grant_access(user, path: str, *, field: str) -> bool:
     if not path or not getattr(user, "is_authenticated", False):
         return False
     grants = list(
-        ExamChanceGrant.objects.filter(**{field: path}).select_related("organization", "application__organization")[
-            :50
-        ]
+        ExamChanceGrant.objects.filter(**{field: path}).select_related("organization", "application__organization")[:50]
     )
     if not grants:
         return False

@@ -131101,3 +131101,119 @@ msgstr "İtiraz modu: «Final» puanları açıldı. Kaydederken «Not» alanın
 msgctxt "registrar.retake"
 msgid "(«Apellyasiya balı» üçün məcburi — səbəbi yazın)"
 msgstr "(itiraz puanı için zorunlu — nedeni yazın)"
+
+msgctxt "registrar.exam_appeal_notify"
+msgid "Müəllim"
+msgstr "Öğretmen"
+
+#, python-format
+msgctxt "registrar.exam_appeal_notify"
+msgid "Müəllim %(teacher)s, «%(subject)s» imtahanında tələbə %(student)s-nin apellyasiyasında balı %(old)s → %(new)s %(direction)s."
+msgstr "Öğretmen %(teacher)s, «%(subject)s» sınavında öğrenci %(student)s'in itirazında puanı %(old)s → %(new)s %(direction)s."
+
+#, python-format
+msgctxt "registrar.exam_appeal_notify"
+msgid "Təkrar imtahan apellyasiyası — %(subject)s"
+msgstr "Tekrar sınav itirazı — %(subject)s"
+
+msgctxt "registrar.exam_appeal_notify"
+msgid "artırıb"
+msgstr "artırdı"
+
+msgctxt "registrar.exam_appeal_notify"
+msgid "azaldıb"
+msgstr "düşürdü"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Alt qrup balı"
+msgstr "Alt grup puanı"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Alt qrup «%(g)s» — balın yazıldığı ekrana keçid"
+msgstr "Alt grup «%(g)s» — puanın girildiği ekrana git"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya balı"
+msgstr "İtiraz puanı"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya balı 0 ilə maksimum arasında tam ədəd olmalıdır."
+msgstr "İtiraz puanı 0 ile azami değer arasında tam sayı olmalıdır."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişi üçün səbəbi yazın."
+msgstr "İtiraz düzeltmesinin nedenini yazın."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllim"
+msgstr "İtiraz düzeltmesini yapan öğretmen"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi seçin və ya siyahıda yoxdursa adını, soyadını yazın."
+msgstr "İtiraz düzeltmesini yapan öğretmeni seçin veya listede yoksa adını ve soyadını yazın."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi seçin."
+msgstr "İtiraz düzeltmesini yapan öğretmeni seçin."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi və balı seçin, səbəbi yazın. Yadda saxlayanda apellyasiya balı əsas götürülür."
+msgstr "İtiraz düzeltmesini yapan öğretmeni ve puanı seçin, nedeni yazın. Kaydedildiğinde itiraz puanı esas alınır."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Müəllimin adı və ya soyadı…"
+msgstr "Öğretmenin adı veya soyadı…"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Müəllimin adı, soyadı"
+msgstr "Öğretmenin adı, soyadı"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Məs.: Aygün Məmmədova"
+msgstr "Örn.: Aygün Məmmədova"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Siyahıda yoxdur — adını, soyadını yazın"
+msgstr "Listede yok — adını ve soyadını yazın"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Səbəb (apellyasiya qərarı)"
+msgstr "Neden (itiraz kararı)"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tapılmadı — aşağıdakı «Siyahıda yoxdur» ilə adı yazın"
+msgstr "Bulunamadı — aşağıdaki «Listede yok» ile adı yazın"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahanın apellyasiyası"
+msgstr "Tekrar sınavın itirazı"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təsdiq et"
+msgstr "Onayla"
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "Verilmiş 25%% şansı"
+msgstr "Verilen %%25 hakkı"
+
+msgctxt "registrar.exam_score_retake"
+msgid "düzəliş:"
+msgstr "düzeltme:"
+
+msgctxt "registrar.exam_score_retake"
+msgid "icazə sənədi"
+msgstr "izin belgesi"
+
+msgctxt "registrar.exam_score_retake"
+msgid "istəyə bağlı"
+msgstr "isteğe bağlı"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Ödəniş çeki (PDF / şəkil, 10 MB)"
+msgstr "Ödeme makbuzu (PDF / görsel, 10 MB)"
+
+msgctxt "registrar.exam_score_retake"
+msgid "ödəniş çeki"
+msgstr "ödeme makbuzu"

@@ -38,8 +38,9 @@ class RetakeAppealTeacherTests(RetakeColumnBase):
         }
         if teacher is not None:
             post[f"retake_appeal_teacher__{self.enrollment.pk}"] = str(teacher)
-        with bypass_rls(), mock.patch(
-            "apps.registrar.exam_score_assessment.appeal_document_required", return_value=False
+        with (
+            bypass_rls(),
+            mock.patch("apps.registrar.exam_score_assessment.appeal_document_required", return_value=False),
         ):
             return exam_score_retake_write.save_cells(
                 offering=self.offering, post=post, by_user=user, assessment="final"
@@ -52,9 +53,9 @@ class RetakeAppealTeacherTests(RetakeColumnBase):
         self.assertEqual(result["written"], 1, result)
         with bypass_rls():
             app.refresh_from_db()
-            event = app.events.filter(
-                action=RetakeEventAction.RESULT_RECORDED, metadata__appeal=True
-            ).latest("created_at")
+            event = app.events.filter(action=RetakeEventAction.RESULT_RECORDED, metadata__appeal=True).latest(
+                "created_at"
+            )
         self.assertEqual(app.result_score, Decimal("48"))
         self.assertEqual(event.metadata.get("appeal_teacher_id"), str(self.teacher.pk))
         self.assertEqual(
@@ -119,8 +120,10 @@ class RetakeAppealTeacherTests(RetakeColumnBase):
             f"retake_appeal_teacher__{self.enrollment.pk}": "",
             f"retake_appeal_teacher_name__{self.enrollment.pk}": "  Səbinə   Əliyeva ",
         }
-        with self.captureOnCommitCallbacks(execute=True), bypass_rls(), mock.patch(
-            "apps.registrar.exam_score_assessment.appeal_document_required", return_value=False
+        with (
+            self.captureOnCommitCallbacks(execute=True),
+            bypass_rls(),
+            mock.patch("apps.registrar.exam_score_assessment.appeal_document_required", return_value=False),
         ):
             result = exam_score_retake_write.save_cells(
                 offering=self.offering, post=post, by_user=self.center, assessment="final"

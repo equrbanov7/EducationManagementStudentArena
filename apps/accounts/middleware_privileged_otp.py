@@ -17,8 +17,30 @@ from django.urls import NoReverseMatch, reverse
 
 from . import privileged_login_otp as policy
 
-_STATIC_EXEMPT_PREFIXES = ("/static/", "/i18n/", "/jsi18n/", "/health", "/ping/", "/favicon", "/robots.txt")
+#: 2026-12-13: brauzerin özü çəkdiyi kök fayllar (``<link rel="manifest">`` və s.) da açıqdır — əks halda OTP səhifəsi
+#: açılanda manifest sorğusu ``?next=/site.webmanifest`` ilə yönləndirilir və təsdiqdən sonra istifadəçi JSON faylına
+#: düşürdü (sahibin telefonunda, ilk girişdə).
+_STATIC_EXEMPT_PREFIXES = (
+    "/static/",
+    "/i18n/",
+    "/jsi18n/",
+    "/health",
+    "/ping/",
+    "/favicon",
+    "/robots.txt",
+    "/site.webmanifest",
+    "/logo.png",
+    "/og-image.jpg",
+    "/sitemap.xml",
+)
 _EXEMPT_URL_NAMES = ("accounts:privileged_otp", "accounts:logout")
+
+
+def is_page_navigation(request) -> bool:
+    """Sorğu səhifə keçididir (sənəd), arxa plan yükləməsi (manifest, şəkil, skript) deyil. Köhnə brauzer
+    ``Sec-Fetch-Dest`` göndərmir — onda keçid sayılır (əvvəlki davranış)."""
+    dest = (request.headers.get("Sec-Fetch-Dest") or "").lower()
+    return dest in ("", "document")
 
 
 class PrivilegedOTPGateMiddleware:
@@ -54,7 +76,7 @@ class PrivilegedOTPGateMiddleware:
                 {"ok": False, "detail": "privileged_otp_required", "privileged_otp_required": True, "redirect": target},
                 status=403,
             )
-        if request.method == "GET":
+        if request.method == "GET" and is_page_navigation(request):
             next_path = request.get_full_path()
             if next_path and next_path != "/":
                 return redirect(f"{target}?{urlencode({'next': next_path})}")

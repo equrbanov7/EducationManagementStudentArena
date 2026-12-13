@@ -131190,3 +131190,119 @@ msgstr "Apellyasiya rejimi: «Yekun» ballar açıldı. Yadda saxlayanda «Qeyd�
 msgctxt "registrar.retake"
 msgid "(«Apellyasiya balı» üçün məcburi — səbəbi yazın)"
 msgstr "(«Apellyasiya balı» üçün məcburi — səbəbi yazın)"
+
+msgctxt "registrar.exam_appeal_notify"
+msgid "Müəllim"
+msgstr "Müəllim"
+
+#, python-format
+msgctxt "registrar.exam_appeal_notify"
+msgid "Müəllim %(teacher)s, «%(subject)s» imtahanında tələbə %(student)s-nin apellyasiyasında balı %(old)s → %(new)s %(direction)s."
+msgstr "Müəllim %(teacher)s, «%(subject)s» imtahanında tələbə %(student)s-nin apellyasiyasında balı %(old)s → %(new)s %(direction)s."
+
+#, python-format
+msgctxt "registrar.exam_appeal_notify"
+msgid "Təkrar imtahan apellyasiyası — %(subject)s"
+msgstr "Təkrar imtahan apellyasiyası — %(subject)s"
+
+msgctxt "registrar.exam_appeal_notify"
+msgid "artırıb"
+msgstr "artırıb"
+
+msgctxt "registrar.exam_appeal_notify"
+msgid "azaldıb"
+msgstr "azaldıb"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Alt qrup balı"
+msgstr "Alt qrup balı"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Alt qrup «%(g)s» — balın yazıldığı ekrana keçid"
+msgstr "Alt qrup «%(g)s» — balın yazıldığı ekrana keçid"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya balı"
+msgstr "Apellyasiya balı"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya balı 0 ilə maksimum arasında tam ədəd olmalıdır."
+msgstr "Apellyasiya balı 0 ilə maksimum arasında tam ədəd olmalıdır."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişi üçün səbəbi yazın."
+msgstr "Apellyasiya düzəlişi üçün səbəbi yazın."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllim"
+msgstr "Apellyasiya düzəlişini edən müəllim"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi seçin və ya siyahıda yoxdursa adını, soyadını yazın."
+msgstr "Apellyasiya düzəlişini edən müəllimi seçin və ya siyahıda yoxdursa adını, soyadını yazın."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi seçin."
+msgstr "Apellyasiya düzəlişini edən müəllimi seçin."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi və balı seçin, səbəbi yazın. Yadda saxlayanda apellyasiya balı əsas götürülür."
+msgstr "Apellyasiya düzəlişini edən müəllimi və balı seçin, səbəbi yazın. Yadda saxlayanda apellyasiya balı əsas götürülür."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Müəllimin adı və ya soyadı…"
+msgstr "Müəllimin adı və ya soyadı…"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Müəllimin adı, soyadı"
+msgstr "Müəllimin adı, soyadı"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Məs.: Aygün Məmmədova"
+msgstr "Məs.: Aygün Məmmədova"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Siyahıda yoxdur — adını, soyadını yazın"
+msgstr "Siyahıda yoxdur — adını, soyadını yazın"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Səbəb (apellyasiya qərarı)"
+msgstr "Səbəb (apellyasiya qərarı)"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tapılmadı — aşağıdakı «Siyahıda yoxdur» ilə adı yazın"
+msgstr "Tapılmadı — aşağıdakı «Siyahıda yoxdur» ilə adı yazın"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təkrar imtahanın apellyasiyası"
+msgstr "Təkrar imtahanın apellyasiyası"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Təsdiq et"
+msgstr "Təsdiq et"
+
+#, python-format
+msgctxt "registrar.exam_score_retake"
+msgid "Verilmiş 25%% şansı"
+msgstr "Verilmiş 25%% şansı"
+
+msgctxt "registrar.exam_score_retake"
+msgid "düzəliş:"
+msgstr "düzəliş:"
+
+msgctxt "registrar.exam_score_retake"
+msgid "icazə sənədi"
+msgstr "icazə sənədi"
+
+msgctxt "registrar.exam_score_retake"
+msgid "istəyə bağlı"
+msgstr "istəyə bağlı"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Ödəniş çeki (PDF / şəkil, 10 MB)"
+msgstr "Ödəniş çeki (PDF / şəkil, 10 MB)"
+
+msgctxt "registrar.exam_score_retake"
+msgid "ödəniş çeki"
+msgstr "ödəniş çeki"

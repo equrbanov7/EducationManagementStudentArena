@@ -71,6 +71,20 @@ class PrivilegedOutsideOTPTest(ViewAsTestBase):
         reasons = set(AuditLog.objects.filter(resource_type="accounts.privileged_otp").values_list("reason", flat=True))
         self.assertTrue({"privileged_otp_sent", "privileged_otp_failed", "privileged_otp_verified"} <= reasons)
 
+    def test_background_manifest_fetch_does_not_hijack_next(self):
+        """2026-12-13 (sahibin telefonu): OTP səhifəsinin ``<link rel="manifest">`` sorğusu ``next``-i əvəz edirdi →
+        təsdiqdən sonra istifadəçi ``/site.webmanifest`` JSON-una düşürdü."""
+        wanted = self.profile_url + "?tab=1"
+        first = self._get(self.rim, wanted, HTTP_SEC_FETCH_DEST="document")
+        self.client.get(first["Location"], REMOTE_ADDR=EXT, HTTP_SEC_FETCH_DEST="document")
+        manifest = self.client.get("/site.webmanifest", REMOTE_ADDR=EXT, HTTP_SEC_FETCH_DEST="manifest")
+        self.assertEqual(manifest.status_code, 200)
+        image = self.client.get(self.otp_url + "?next=/media/x.png", REMOTE_ADDR=EXT, HTTP_SEC_FETCH_DEST="image")
+        self.assertEqual(image.status_code, 200)
+        ok = self.client.post(self.otp_url, {"action": "verify", "code": self._code()}, REMOTE_ADDR=EXT)
+        self.assertEqual(ok.status_code, 302)
+        self.assertEqual(ok["Location"], wanted)
+
     def test_reopening_the_page_does_not_send_a_second_mail(self):
         self._get(self.rim, self.otp_url)
         self.client.get(self.otp_url, REMOTE_ADDR=EXT)
