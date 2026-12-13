@@ -348,15 +348,14 @@ def question_results(survey, *, with_identity=False, live=False, filters=None, e
             "submission__respondent__" + user_model.USERNAME_FIELD,
         ):
             texts[question_id].append({"text": text, "who": f"{first or ''} {last or ''}".strip() or username or ""})
-    elif live or exact:
+    else:
+        # Sahib 2026-12-13: HƏR rejimdə qarışıq sıra — əvvəl adi baxış yazılma sırası ilə idi (bir nəfərin cavabları
+        # hər sualda eyni yerdə düşürdü → anonimlik). Açar hər cavab üçün ayrıdır, suallar arası sıra əlaqəsizdir.
         keyed: dict = defaultdict(list)
         for question_id, text, answer_id in text_rows.values_list("question_id", "text", "pk"):
             keyed[question_id].append((_stable_order_key(survey, answer_id), text))
         for question_id, items in keyed.items():
             texts[question_id] = [{"text": text, "who": ""} for _key, text in sorted(items)]
-    else:
-        for question_id, text in text_rows.values_list("question_id", "text"):
-            texts[question_id].append({"text": text, "who": ""})
     # Sahib 2026-12-05: açıq cavabların avtomatik təhlili (``survey_text_insights``). Anonim sorğuda
     # süzgəc aktivdirsə, mövzu / ton xanaları süzülməmiş saydan tamamlayıcı fərqlə yoxlanır.
     baseline: dict = defaultdict(list)

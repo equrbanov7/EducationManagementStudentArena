@@ -319,9 +319,9 @@ class BreakdownResultsTest(BreakdownWorld):
                 )
             data = participation_breakdown(survey)
         programs = {row["label"]: row for row in data["program"]}
-        self.assertEqual(programs[f"{self.p1.code} · {self.p1.name}"]["expected"], "<5")
-        self.assertEqual(programs[f"{self.p1.code} · {self.p1.name}"]["rate"], 100)
-        self.assertEqual(programs[f"{self.p2.code} · {self.p2.name}"]["rate"], 0)
+        self.assertEqual(programs[self.p1.name]["expected"], "<5")
+        self.assertEqual(programs[self.p1.name]["rate"], 100)
+        self.assertEqual(programs[self.p2.name]["rate"], 0)
         # 2026-12-06: qeydsiz tələbə auditoriyada deyil — «Bölgüsüz» sətri yaranmır.
         self.assertNotIn("Bölgüsüz", programs)
         self.assertEqual([row["label"] for row in data["course_year"]][:2], ["II kurs", "III kurs"])
@@ -405,7 +405,7 @@ class LiveAndExportTest(BreakdownWorld):
         sheet = book["Paylanma — İxtisas"]
         header = [cell.value for cell in sheet[1]]
         self.assertEqual(header[:3], ["Sual", "Variant", "Ümumi"])
-        self.assertIn(f"{self.p2.code} · {self.p2.name}", header)
+        self.assertIn(self.p2.name, header)  # daxili kod göstərilmir (2026-12-13)
         values = {cell.value for row in sheet.iter_rows() for cell in row}
         self.assertIn("<3", values)
         info = {row[0].value: row[1].value for row in book["Məlumat"].iter_rows(min_row=2)}

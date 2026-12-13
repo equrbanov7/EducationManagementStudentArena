@@ -24,6 +24,7 @@ from django.db.models import Count, Q
 from django.db.models.functions import Coalesce
 
 from core.constants import OrgUnitType
+from core.program_codes import program_display_code
 
 #: Kafedra rolunu daşıyan bölmə tipləri (``syllabus.services.units`` ilə eyni).
 CHAIR_UNIT_TYPES = (OrgUnitType.CHAIR, OrgUnitType.DEPARTMENT)
@@ -320,14 +321,21 @@ def active_student_rows(organization, student_ids=None) -> list:
 
 
 def program_choices(organization) -> list:
-    """Qurucu üçün ixtisas (proqram) seçimləri: ``[{"id", "label"}]`` (kod + ad)."""
+    """Qurucu üçün ixtisas (proqram) seçimləri: ``[{"id", "label"}]`` (rəsmi şifr + ad)."""
     rows = (
         _model("registrar", "Program")
         .objects.filter(organization=organization)
-        .order_by("code", "name")
-        .values_list("pk", "code", "name")
+        .order_by("official_code", "legacy_official_code", "name")
+        .values_list("pk", "official_code", "legacy_official_code", "name")
     )
-    return [{"id": str(pk), "label": f"{code} · {name}" if code else name} for pk, code, name in rows]
+    return [{"id": str(pk), "label": _code_name(official, legacy, name)} for pk, official, legacy, name in rows]
+
+
+def _code_name(official_code, legacy_official_code, name) -> str:
+    """``şifr · ad`` — YALNIZ rəsmi şifr (cari, yoxsa köhnə); daxili ``Program.code`` (``MYEDU-*``, test
+    proqramının ``QUIZ-TEST-*`` açarı) heç vaxt göstərilmir (sahib 2026-12-13: sorğu nəticəsində görünürdü)."""
+    code = program_display_code(official_code, legacy_official_code)
+    return f"{code} · {name}" if code else name
 
 
 def program_labels(organization, program_ids) -> dict:
@@ -339,9 +347,10 @@ def program_labels(organization, program_ids) -> dict:
 
 
 def program_display_labels(organization, program_ids) -> dict:
-    """``{str(program_id): "kod · ad"}`` — nəticə bölgüsü və filtr üçün (tək sorğu)."""
+    """``{str(program_id): "şifr · ad"}`` — nəticə bölgüsü və filtr üçün (tək sorğu)."""
     ids = [pk for pk in program_ids if pk]
     if not ids:
         return {}
     rows = _model("registrar", "Program").objects.filter(organization=organization, pk__in=ids)
-    return {str(pk): f"{code} · {name}" if code else name for pk, code, name in rows.values_list("pk", "code", "name")}
+    fields = ("pk", "official_code", "legacy_official_code", "name")
+    return {str(pk): _code_name(official, legacy, name) for pk, official, legacy, name in rows.values_list(*fields)}
