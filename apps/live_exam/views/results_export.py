@@ -7,6 +7,11 @@ düzlük, bal, cavab müddəti. Ləqəb və yazılı cavab oyunçu girişidir:
 * ``= + - @`` və ``\\t \\r \\n`` ilə başlayan xanalar ``core.export_safety``
   yazıcısı ilə ``'`` prefiksi alır (CSV/formula injection — OWASP);
 * giriş hüququ HTML nəticə səhifəsi ilə EYNİDİR (``_ensure_teacher_access``, LXS-01).
+
+2026-12-14 (sahib: «CSV-də format səhvliyi»): fayl vergüllə ayrılırdı — az/ru
+regional ayarlı Excel ``;`` gözləyir və bütün sətri A sütununa yığırdı; çoxsətirli
+sual mətni (SQL kodu) xananı da parçalayırdı. İndi ``excel_csv_writer`` (BOM +
+``;``) işlənir, mətn xanaları ``single_line`` ilə bir sətrə endirilir.
 """
 
 from __future__ import annotations
@@ -20,7 +25,7 @@ from django.views.decorators.http import require_GET
 from apps.exams.models import Exam
 from apps.live_exam.auth import clean_typed_answer
 from apps.live_exam.models import LiveAnswer, LiveSession
-from core.export_safety import safe_csv_writer
+from core.export_safety import excel_csv_writer, single_line
 
 from .results import _ensure_teacher_access, _session_questions
 
@@ -42,7 +47,7 @@ def _header() -> list[str]:
 
 
 def _answer_text(answer, option_texts: dict[int, str]) -> str:
-    typed = clean_typed_answer(getattr(answer, "text_answer", ""))
+    typed = single_line(clean_typed_answer(getattr(answer, "text_answer", "")))
     if typed:
         return typed
     chosen = list(answer.choice_ids or []) or ([answer.choice_id] if answer.choice_id is not None else [])
@@ -52,7 +57,7 @@ def _answer_text(answer, option_texts: dict[int, str]) -> str:
             labels.append(option_texts.get(int(raw_id), ""))
         except (TypeError, ValueError):
             continue
-    return " | ".join(label for label in labels if label)
+    return single_line(" | ".join(label for label in labels if label))
 
 
 @login_required
@@ -64,7 +69,7 @@ def teacher_live_session_export(request, slug, pin):
 
     questions = _session_questions(exam, session)
     positions = {question.id: index + 1 for index, question in enumerate(questions)}
-    texts = {question.id: (question.text or "").strip() for question in questions}
+    texts = {question.id: single_line(question.text or "") for question in questions}
     option_texts = {
         option.id: (option.text or "").strip() for question in questions for option in question.options.all()
     }
@@ -77,13 +82,14 @@ def teacher_live_session_export(request, slug, pin):
 
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="live-{session.pin}.csv"'
-    response.write("﻿")  # Excel UTF-8 BOM
-    writer = safe_csv_writer(response)
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Cache-Control"] = "private, no-store"  # oyunçu adları / cavablar
+    writer = excel_csv_writer(response)
     writer.writerow(_header())
     yes, no = pgettext(_CTX, "export_yes"), pgettext(_CTX, "export_no")
     removed = pgettext("liveExam.template.session_detail", "Çıxarıldı")
     for answer in answers:
-        nickname = answer.player.nickname
+        nickname = single_line(answer.player.nickname or "")
         if answer.player.removed_at is not None:  # 2026-10-08 (L6): oyun gedərkən çıxarılıb
             nickname = f"{nickname} ({removed})"
         writer.writerow(
