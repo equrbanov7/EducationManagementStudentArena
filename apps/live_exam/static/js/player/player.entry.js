@@ -1,19 +1,19 @@
-import { bombText } from '../host_lobby/bomb_text.js?v=lx20261214c';
-import { installBombUI } from './bombs.js?v=lx20261214c';
-import { state } from './state.js?v=lx20261214c';
+import { bombText } from '../host_lobby/bomb_text.js?v=lx20261215a';
+import { installBombUI } from './bombs.js?v=lx20261215a';
+import { state } from './state.js?v=lx20261215a';
 // LX-FE-PLAYER (2026-09-29): iştirakçı ekranının giriş nöqtəsi.
-import { BOOTSTRAP, SESSION_SETTINGS, prefersReducedMotion } from './config.js?v=lx20261214c';
-import { fetchState, setSnapshotHandlers } from './api.js?v=lx20261214c';
-import { bindPlayerEvents } from './events.js?v=lx20261214c';
-import { bindCopyGuard } from './guard.js?v=lx20261214c';
-import { handleAuthLost, handleSnapshot, handleSocketMessage } from './flow.js?v=lx20261214c';
-import { resetWatchdog, startStatePolling } from './polling.js?v=lx20261214c';
-import { renderBoot } from './render_status.js?v=lx20261214c';
-import { applySessionSettings } from './settings.js?v=lx20261214c';
-import { openPlayerSocket } from './sockets.js?v=lx20261214c';
-import { renderPlayerIdentity, renderSoundToggle, setNetSignal, setNetStatus } from './ui.js?v=lx20261214c';
-import { playSound } from './audio.js?v=lx20261214c';
-import { buzz, HAPTIC } from './haptics.js?v=lx20261214c';
+import { BOOTSTRAP, SESSION_SETTINGS, prefersReducedMotion } from './config.js?v=lx20261215a';
+import { fetchState, setSnapshotHandlers } from './api.js?v=lx20261215a';
+import { bindPlayerEvents } from './events.js?v=lx20261215a';
+import { bindCopyGuard } from './guard.js?v=lx20261215a';
+import { handleAuthLost, handleSnapshot, handleSocketMessage } from './flow.js?v=lx20261215a';
+import { resetWatchdog, startStatePolling } from './polling.js?v=lx20261215a';
+import { renderBoot } from './render_status.js?v=lx20261215a';
+import { applySessionSettings } from './settings.js?v=lx20261215a';
+import { openPlayerSocket } from './sockets.js?v=lx20261215a';
+import { renderPlayerIdentity, renderSoundToggle, setNetSignal, setNetStatus } from './ui.js?v=lx20261215a';
+import { playSound } from './audio.js?v=lx20261215a';
+import { buzz, HAPTIC } from './haptics.js?v=lx20261215a';
 
 applySessionSettings(SESSION_SETTINGS);
 renderPlayerIdentity();

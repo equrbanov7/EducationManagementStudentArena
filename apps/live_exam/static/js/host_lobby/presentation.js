@@ -1,13 +1,13 @@
-import { UI } from './dom.js?v=lx20261214c';
-import { state } from './state.js?v=lx20261214c';
-import { stopAllLoops, stopDanceBeat, stopLobbyMusic, syncLobbyMusic } from './audio.js?v=lx20261214c';
-import { stopStatePolling } from './api.js?v=lx20261214c';
-import { renderIdleStage, resetLobbyStage } from './lobby.js?v=lx20261214c';
-import { teardownStage } from './stage.js?v=lx20261214c';
-import { cancelWipe } from './transitions.js?v=lx20261214c';
-import { fmt, log, markStateMutation, notifyHostShell, safeDisplay, tr } from './utils.js?v=lx20261214c';
-import { hydrateCodeText } from './code_text.js?v=lx20261214c';
-import { syncCreatures } from './creatures.js?v=lx20261214c';
+import { UI } from './dom.js?v=lx20261215a';
+import { state } from './state.js?v=lx20261215a';
+import { stopAllLoops, stopDanceBeat, stopLobbyMusic, syncLobbyMusic } from './audio.js?v=lx20261215a';
+import { stopStatePolling } from './api.js?v=lx20261215a';
+import { renderIdleStage, resetLobbyStage } from './lobby.js?v=lx20261215a';
+import { teardownStage } from './stage.js?v=lx20261215a';
+import { cancelWipe } from './transitions.js?v=lx20261215a';
+import { fmt, log, markStateMutation, notifyHostShell, safeDisplay, tr } from './utils.js?v=lx20261215a';
+import { hydrateCodeText } from './code_text.js?v=lx20261215a';
+import { syncCreatures } from './creatures.js?v=lx20261215a';
 
 let presenterWindowRef = null;
 

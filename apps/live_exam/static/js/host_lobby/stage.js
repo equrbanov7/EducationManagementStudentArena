@@ -1,10 +1,10 @@
-import { UI } from './dom.js?v=lx20261214c';
-import { icon } from './icons.js?v=lx20261214c';
-import { createFx } from './fx.js?v=lx20261214c';
-import { formalStageMarkup } from './formal_stage.js?v=lx20261214c';
-import { isFormal } from './style_mode.js?v=lx20261214c';
-import { audienceDance, audienceDelay, buildStageModel, danceFor, stageTimeline } from './stage_logic.js?v=lx20261214c';
-import { state } from './state.js?v=lx20261214c';
+import { UI } from './dom.js?v=lx20261215a';
+import { icon } from './icons.js?v=lx20261215a';
+import { createFx } from './fx.js?v=lx20261215a';
+import { formalStageMarkup } from './formal_stage.js?v=lx20261215a';
+import { isFormal } from './style_mode.js?v=lx20261215a';
+import { audienceDance, audienceDelay, buildStageModel, danceFor, stageTimeline } from './stage_logic.js?v=lx20261215a';
+import { state } from './state.js?v=lx20261215a';
 import {
     playCheer,
     playFanfare,
@@ -13,9 +13,9 @@ import {
     startDanceBeat,
     startDrumroll,
     stopDanceBeat,
-} from './audio.js?v=lx20261214c';
-import { avatarMarkup, countUp, esc, fmt, formatNumber, formatSeconds, reducedMotion, tr } from './utils.js?v=lx20261214c';
-import { startFinaleCreatures, stopFinaleCreatures } from './creatures.js?v=lx20261214c';
+} from './audio.js?v=lx20261215a';
+import { avatarMarkup, countUp, esc, fmt, formatNumber, formatSeconds, reducedMotion, tr } from './utils.js?v=lx20261215a';
+import { startFinaleCreatures, stopFinaleCreatures } from './creatures.js?v=lx20261215a';
 
 /* FİNAL SƏHNƏSİ — qaranlıq zal, açılan pərdələr, süpürən projektorlar, qalxan
  * 3 pilləli podium; 3-cü → 2-ci → barabam → 1-ci (tac, fanfar, sol+sağ konfetti

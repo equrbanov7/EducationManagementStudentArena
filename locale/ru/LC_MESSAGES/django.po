@@ -132376,3 +132376,27 @@ msgstr "Когда показан правильный ответ, дракон 
 msgctxt "live_exam.power_modes"
 msgid "Səhnədə iki cizgi personajı: lobbidə dinozavr gəzir, əjdaha uçur; düz cavab göstəriləndə əjdaha alov püskürür və ya dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir. Cavab verilərkən plitələrin üstünə çıxmırlar."
 msgstr "Два мультяшных персонажа на сцене: в лобби динозавр гуляет, а дракон летает; когда показан правильный ответ, дракон извергает пламя или динозавр топает и рычит; в финале оба танцуют. Во время ответов они не закрывают плитки с вариантами."
+
+msgctxt "live_exam.wait_room.js"
+msgid "Dinozavr"
+msgstr "Динозавр"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Əjdaha"
+msgstr "Дракон"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Tısbağa"
+msgstr "Черепаха"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Bayquş"
+msgstr "Сова"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Pinqvin"
+msgstr "Пингвин"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Köpək balığı"
+msgstr "Акула"

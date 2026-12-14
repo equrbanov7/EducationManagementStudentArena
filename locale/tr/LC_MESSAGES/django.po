@@ -131266,3 +131266,27 @@ msgstr "Doğru cevap gösterildiğinde ejderha ateş püskürür, dinozor ayak y
 msgctxt "live_exam.power_modes"
 msgid "Səhnədə iki cizgi personajı: lobbidə dinozavr gəzir, əjdaha uçur; düz cavab göstəriləndə əjdaha alov püskürür və ya dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir. Cavab verilərkən plitələrin üstünə çıxmırlar."
 msgstr "Sahnede iki çizgi karakter: lobide dinozor yürür, ejderha uçar; doğru cevap gösterildiğinde ejderha ateş püskürür ya da dinozor ayak yere vurup kükrer; finalde ikisi de dans eder. Cevap verilirken seçenek kutucuklarının üstüne çıkmazlar."
+
+msgctxt "live_exam.wait_room.js"
+msgid "Dinozavr"
+msgstr "Dinozor"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Əjdaha"
+msgstr "Ejderha"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Tısbağa"
+msgstr "Kaplumbağa"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Bayquş"
+msgstr "Baykuş"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Pinqvin"
+msgstr "Penguen"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Köpək balığı"
+msgstr "Köpekbalığı"

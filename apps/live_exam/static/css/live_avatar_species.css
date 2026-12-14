@@ -1,0 +1,188 @@
+/* live_avatar_species.css — YENİ avatar növlərinin hərəkətləri (sahib 2026-12-15: «dinozavr, tısbağa, əjdaha…»).
+ * live_avatar.css + live_avatar_dances.css-dən SONRA yüklənir; rəsm live_avatar_species.js-dədir.
+ *
+ *   Boş dayanma (interaktiv avatar, rəqs yoxdur): dinozavr quyruq yelləyir, əjdaha qanad çalır, tısbağa başını
+ *   qabığa çəkib çıxarır, bayquş kəkilini oynadır, pinqvin üzgəcləri ilə «əl edir», köpək balığı üzgəcini oynadır.
+ *   İmza rəqsləri (stage_logic.js SIGNATURE_DANCES; podium / final / liderlər lövhəsinin 1-ci yeri / lobbiyə giriş):
+ *     stomp (dinozavr: ayaq döyür + nərə) | firebreath (əjdaha: alov püskürür) | shellpop (tısbağa: qabıqdan çıxır)
+ *     | hoot (bayquş: başını fırladır) | waddle (pinqvin: yırğalanaraq yeriyir) | chomp (köpək balığı: dişləyir)
+ * Yalnız transform/opacity; prefers-reduced-motion → statik. */
+
+.live-avatar .lva-roar,
+.live-avatar .lva-flame,
+.live-avatar .lva-wing,
+.live-avatar .lva-spikes,
+.live-avatar .lva-fin,
+.live-avatar .lva-tuft,
+.live-avatar .lva-shell,
+.live-avatar .lva-mouth {
+    transform-box: fill-box;
+}
+
+/* gizli effekt qatları — yalnız imza rəqsində görünür */
+.live-avatar .lva-roar,
+.live-avatar .lva-flame { opacity: 0; }
+.live-avatar .lva-flame { transform-origin: 0% 50%; }
+.live-avatar .lva-roar { transform-origin: 0% 50%; }
+.live-avatar .lva-wing--l { transform-origin: 100% 80%; }
+.live-avatar .lva-wing--r { transform-origin: 0% 80%; }
+.live-avatar .lva-spikes,
+.live-avatar .lva-fin,
+.live-avatar .lva-tuft { transform-origin: 50% 100%; }
+.live-avatar .lva-mouth { transform-origin: 50% 0%; }
+
+/* ── Boş dayanma (növə xas) ─────────────────────────────────────────── */
+.live-avatar:not(.is-static):not([data-dance]) .lva[data-species="dinosaur"] .lva-tail { animation: lvaSpeciesWag 1.8s ease-in-out infinite; }
+.live-avatar:not(.is-static):not([data-dance]) .lva[data-species="dragon"] .lva-tail { animation: lvaSpeciesWag 2.2s ease-in-out infinite; }
+.live-avatar:not(.is-static):not([data-dance]) .lva[data-species="turtle"] .lva-head { animation: lvaTurtlePeek 6s ease-in-out infinite; }
+.live-avatar:not(.is-static):not([data-dance]) .lva[data-species="owl"] .lva-head { animation: lvaOwlTilt 5s ease-in-out infinite; }
+.live-avatar:not(.is-static):not([data-dance]) .lva[data-species="penguin"] .lva-arm--l { animation: lvaFlipperL 1.4s ease-in-out infinite; }
+.live-avatar:not(.is-static):not([data-dance]) .lva[data-species="penguin"] .lva-arm--r { animation: lvaFlipperR 1.4s ease-in-out infinite; }
+.live-avatar:not(.is-static):not([data-dance]) .lva[data-species="shark"] .lva-tail { animation: lvaSpeciesWag 1.2s ease-in-out infinite; }
+
+/* qanad / tikan / üzgəc / kəkil — rəqs zamanı da yaşayır (başqa rəqslər bu hissələrə toxunmur) */
+.live-avatar:not(.is-static) .lva-wing,
+.live-avatar[data-dance] .lva-wing { animation: lvaWingFlap 0.9s ease-in-out infinite; }
+.live-avatar:not(.is-static) .lva-spikes,
+.live-avatar[data-dance] .lva-spikes { animation: lvaSpikeWiggle 2.4s ease-in-out infinite; }
+.live-avatar:not(.is-static) .lva-fin,
+.live-avatar[data-dance] .lva-fin { animation: lvaSpikeWiggle 1.6s ease-in-out infinite; }
+.live-avatar:not(.is-static) .lva-tuft,
+.live-avatar[data-dance] .lva-tuft { animation: lvaSpikeWiggle 3.2s ease-in-out infinite; }
+
+/* ══ İMZA RƏQSLƏRİ ═══════════════════════════════════════════════════════ */
+
+/* stomp (dinozavr) — sıçrayıb yerə «dəyir», başını qaldırıb nərə çəkir, pəncələr havada (2 vuruş) */
+.live-avatar[data-dance="stomp"] { animation-name: lvaStomp; animation-duration: calc(var(--lva-beat) * 2); }
+.live-avatar[data-dance="stomp"] .lva-head { animation-name: lvaStompHead; animation-duration: calc(var(--lva-beat) * 2); }
+.live-avatar[data-dance="stomp"] .lva-arm--l { animation-name: lvaRoarArmL; animation-duration: calc(var(--lva-beat) * 2); }
+.live-avatar[data-dance="stomp"] .lva-arm--r { animation-name: lvaRoarArmR; animation-duration: calc(var(--lva-beat) * 2); }
+.live-avatar[data-dance="stomp"] .lva-tail { animation-name: lvaTailWhip; animation-duration: var(--lva-beat); }
+.live-avatar[data-dance="stomp"] .lva-mouth { animation: lvaJawOpen calc(var(--lva-beat) * 2) ease-in-out var(--lva-delay) infinite; }
+.live-avatar[data-dance="stomp"] .lva-roar { animation: lvaRoarLines calc(var(--lva-beat) * 2) ease-out var(--lva-delay) infinite; }
+
+/* firebreath (əjdaha) — geri əyilib nəfəs alır, irəli atılıb ağzından alov püskürür, qanadlar sürətli (4 vuruş) */
+.live-avatar[data-dance="firebreath"] { animation-name: lvaFireLean; animation-duration: calc(var(--lva-beat) * 4); }
+.live-avatar[data-dance="firebreath"] .lva-head { animation-name: lvaFireHead; animation-duration: calc(var(--lva-beat) * 4); }
+.live-avatar[data-dance="firebreath"] .lva-arm--l { animation-name: lvaArmOutL; animation-duration: calc(var(--lva-beat) * 4); }
+.live-avatar[data-dance="firebreath"] .lva-arm--r { animation-name: lvaArmOutR; animation-duration: calc(var(--lva-beat) * 4); }
+.live-avatar[data-dance="firebreath"] .lva-wing { animation-duration: 0.36s; }
+.live-avatar[data-dance="firebreath"] .lva-flame { animation: lvaFlameBurst calc(var(--lva-beat) * 4) ease-out var(--lva-delay) infinite; }
+
+/* shellpop (tısbağa) — başı və əlləri qabığa girir, sonra «pop!» ilə çıxır, sevincdən tullanır (4 vuruş) */
+.live-avatar[data-dance="shellpop"] { animation-name: lvaShellBounce; animation-duration: calc(var(--lva-beat) * 4); }
+.live-avatar[data-dance="shellpop"] .lva-head { animation-name: lvaShellPop; animation-duration: calc(var(--lva-beat) * 4); }
+.live-avatar[data-dance="shellpop"] .lva-arm--l { animation-name: lvaShellArmL; animation-duration: calc(var(--lva-beat) * 4); }
+.live-avatar[data-dance="shellpop"] .lva-arm--r { animation-name: lvaShellArmR; animation-duration: calc(var(--lva-beat) * 4); }
+.live-avatar[data-dance="shellpop"] .lva-feet { animation-name: lvaFeetTuck; animation-duration: calc(var(--lva-beat) * 2); }
+
+/* hoot (bayquş) — başını o yan-bu yana fırladır, qanadlarını çırpır (4 vuruş) */
+.live-avatar[data-dance="hoot"] { animation-name: lvaBob; animation-duration: var(--lva-beat); }
+.live-avatar[data-dance="hoot"] .lva-head { animation-name: lvaOwlTurn; animation-duration: calc(var(--lva-beat) * 4); }
+.live-avatar[data-dance="hoot"] .lva-arm--l { animation-name: lvaFlipperL; animation-duration: calc(var(--lva-beat) / 2); }
+.live-avatar[data-dance="hoot"] .lva-arm--r { animation-name: lvaFlipperR; animation-duration: calc(var(--lva-beat) / 2); }
+
+/* waddle (pinqvin) — yan-yana yırğalanaraq yeriyir, üzgəclər açıq (2 vuruş) */
+.live-avatar[data-dance="waddle"] { animation-name: lvaWaddle; animation-duration: calc(var(--lva-beat) * 2); }
+.live-avatar[data-dance="waddle"] .lva-feet { animation-name: lvaFeetStep; animation-duration: var(--lva-beat); }
+.live-avatar[data-dance="waddle"] .lva-arm--l { animation-name: lvaArmOutL; animation-duration: var(--lva-beat); }
+.live-avatar[data-dance="waddle"] .lva-arm--r { animation-name: lvaArmOutR; animation-duration: var(--lva-beat); }
+.live-avatar[data-dance="waddle"] .lva-head { animation-name: lvaHeadTilt; animation-duration: calc(var(--lva-beat) * 2); }
+
+/* chomp (köpək balığı) — irəli atılıb ağzını açıb-yumur, quyruq şallaq kimi (2 vuruş) */
+.live-avatar[data-dance="chomp"] { animation-name: lvaChompLunge; animation-duration: calc(var(--lva-beat) * 2); }
+.live-avatar[data-dance="chomp"] .lva-mouth { animation: lvaJawOpen var(--lva-beat) ease-in-out var(--lva-delay) infinite; }
+.live-avatar[data-dance="chomp"] .lva-tail { animation-name: lvaTailWhip; animation-duration: calc(var(--lva-beat) / 2); }
+.live-avatar[data-dance="chomp"] .lva-head { animation-name: lvaBobHead; animation-duration: var(--lva-beat); }
+
+/* ── Kadrlar ─────────────────────────────────────────────────────────── */
+@keyframes lvaSpeciesWag { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
+@keyframes lvaWingFlap { 0%, 100% { transform: rotate(0deg) scaleY(1); } 50% { transform: rotate(-14deg) scaleY(0.82); } }
+@keyframes lvaSpikeWiggle { 0%, 100% { transform: scaleY(1) rotate(0deg); } 50% { transform: scaleY(1.08) rotate(-3deg); } }
+@keyframes lvaTurtlePeek { 0%, 70%, 100% { transform: translate3d(0, 0, 0) scale(1); } 78%, 84% { transform: translate3d(0, 14%, 0) scale(0.9); } 92% { transform: translate3d(0, -4%, 0) scale(1.04); } }
+@keyframes lvaOwlTilt { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-12deg); } 60% { transform: rotate(10deg); } }
+@keyframes lvaFlipperL { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(38deg); } }
+@keyframes lvaFlipperR { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-38deg); } }
+
+@keyframes lvaStomp {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+    25% { transform: translate3d(0, -9%, 0) scale(0.96, 1.05); }
+    45% { transform: translate3d(0, 0, 0) scale(1.1, 0.88); }
+    60% { transform: translate3d(0, 0, 0) scale(0.98, 1.03) rotate(-2deg); }
+    80% { transform: translate3d(0, 0, 0) rotate(2deg); }
+}
+
+@keyframes lvaStompHead { 0%, 40%, 100% { transform: rotate(0deg); } 55%, 85% { transform: rotate(-10deg) scale(1.05); } }
+@keyframes lvaJawOpen { 0%, 40%, 100% { transform: scaleY(1); } 55%, 85% { transform: scaleY(1.9); } }
+@keyframes lvaRoarLines {
+    0%, 48% { opacity: 0; transform: scale(0.5); }
+    56% { opacity: 1; transform: scale(0.8); }
+    72% { opacity: 0.2; transform: scale(1.3); }
+    76% { opacity: 1; transform: scale(0.8); }
+    92%, 100% { opacity: 0; transform: scale(1.3); }
+}
+
+@keyframes lvaFireLean {
+    0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+    25% { transform: rotate(-6deg) translate3d(-3%, 0, 0) scale(1.02, 0.98); }
+    45%, 75% { transform: rotate(5deg) translate3d(3%, -2%, 0); }
+}
+
+@keyframes lvaFireHead { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-12deg); } 45%, 75% { transform: rotate(8deg); } }
+@keyframes lvaFlameBurst {
+    0%, 40% { opacity: 0; transform: scale(0.2, 0.4); }
+    48% { opacity: 1; transform: scale(1.05, 1.1); }
+    58% { transform: scale(0.9, 0.95); }
+    68% { opacity: 1; transform: scale(1.1, 1.15); }
+    80%, 100% { opacity: 0; transform: scale(1.25, 0.8); }
+}
+
+@keyframes lvaShellBounce { 0%, 40%, 100% { transform: translate3d(0, 0, 0); } 55% { transform: translate3d(0, -10%, 0) scale(1.04, 0.97); } 68% { transform: translate3d(0, 0, 0) scale(1.06, 0.94); } }
+@keyframes lvaShellPop {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    18%, 38% { transform: translate3d(0, 38%, 0) scale(0.62); }
+    50% { transform: translate3d(0, -12%, 0) scale(1.14); }
+    62% { transform: translate3d(0, 2%, 0) scale(0.97); }
+    74% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes lvaShellArmL { 0%, 100% { transform: rotate(0deg) scale(1); } 18%, 38% { transform: rotate(-30deg) scale(0.4); } 52%, 70% { transform: rotate(118deg) scale(1); } }
+@keyframes lvaShellArmR { 0%, 100% { transform: rotate(0deg) scale(1); } 18%, 38% { transform: rotate(30deg) scale(0.4); } 52%, 70% { transform: rotate(-118deg) scale(1); } }
+@keyframes lvaOwlTurn {
+    0%, 100% { transform: rotate(0deg); }
+    20%, 35% { transform: rotate(-28deg); }
+    55%, 70% { transform: rotate(28deg); }
+    85% { transform: rotate(-6deg); }
+}
+
+@keyframes lvaWaddle {
+    0%, 100% { transform: rotate(-9deg) translate3d(-3%, 0, 0); }
+    25% { transform: rotate(0deg) translate3d(0, -4%, 0); }
+    50% { transform: rotate(9deg) translate3d(3%, 0, 0); }
+    75% { transform: rotate(0deg) translate3d(0, -4%, 0); }
+}
+
+@keyframes lvaChompLunge {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    30% { transform: translate3d(0, -3%, 0) scale(0.97, 1.03); }
+    50% { transform: translate3d(0, 2%, 0) scale(1.08, 0.94); }
+    70% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .live-avatar .lva-wing,
+    .live-avatar .lva-spikes,
+    .live-avatar .lva-fin,
+    .live-avatar .lva-tuft,
+    .live-avatar .lva-mouth,
+    .live-avatar .lva-flame,
+    .live-avatar .lva-roar,
+    .live-avatar .lva[data-species] .lva-head,
+    .live-avatar .lva[data-species] .lva-tail,
+    .live-avatar .lva[data-species] .lva-arm {
+        animation: none !important;
+    }
+
+    .live-avatar .lva-flame,
+    .live-avatar .lva-roar { opacity: 0 !important; }
+}

@@ -1,6 +1,6 @@
-import { finishGame, nextQuestion, post, postJson, revealQuestion, skipQuestionIntro, startGame, syncState } from './api.js?v=lx20261214c';
-import { replayStage } from './stage.js?v=lx20261214c';
-import { hostShellSubscribers, publicHostState } from './utils.js?v=lx20261214c';
+import { finishGame, nextQuestion, post, postJson, revealQuestion, skipQuestionIntro, startGame, syncState } from './api.js?v=lx20261215a';
+import { replayStage } from './stage.js?v=lx20261215a';
+import { hostShellSubscribers, publicHostState } from './utils.js?v=lx20261215a';
 
 export function installHostController() {
     window.LiveHostLobbyController = {

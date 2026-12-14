@@ -62,6 +62,13 @@ AVATARS = [
     ("avatar_14", "polar_bear"),
     ("avatar_15", "red_panda"),
     ("avatar_16", "mint_rabbit"),
+    # 2026-12-15 (sahib): «yeni ikonlar əlavə et — dinozavr, tısbağa, əjdaha…» (rəsm: live_avatar_species.js).
+    ("avatar_17", "dinosaur"),
+    ("avatar_18", "dragon"),
+    ("avatar_19", "turtle"),
+    ("avatar_20", "owl"),
+    ("avatar_21", "penguin"),
+    ("avatar_22", "shark"),
 ]
 
 ACCESSORIES = [

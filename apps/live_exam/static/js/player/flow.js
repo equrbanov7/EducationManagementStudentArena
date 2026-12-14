@@ -4,13 +4,13 @@
 //  * köhnə mesaj yenisini geri qaytarmır (zaman xətti müqayisəsi, utils.js);
 //  * hər faza açarla render olunur → təkrar mesaj ikiqat animasiya/səs vermir;
 //  * faza dəyişəndə bütün taymerlər təmizlənir.
-import { BOOTSTRAP, PHASES } from './config.js?v=lx20261214c';
-import { handleAnswerError, handleAnswerSaved, setAnswerHooks } from './answer.js?v=lx20261214c';
-import { fetchState } from './api.js?v=lx20261214c';
-import { renderFinal } from './finale.js?v=lx20261214c';
-import { isFinalReveal, renderFinalSuspense, stageRevealOffsetMs } from './final_gate.js?v=lx20261214c';
-import { stopStatePolling } from './polling.js?v=lx20261214c';
-import { renderPlayerIdentity, setRank } from './ui.js?v=lx20261214c';
+import { BOOTSTRAP, PHASES } from './config.js?v=lx20261215a';
+import { handleAnswerError, handleAnswerSaved, setAnswerHooks } from './answer.js?v=lx20261215a';
+import { fetchState } from './api.js?v=lx20261215a';
+import { renderFinal } from './finale.js?v=lx20261215a';
+import { isFinalReveal, renderFinalSuspense, stageRevealOffsetMs } from './final_gate.js?v=lx20261215a';
+import { stopStatePolling } from './polling.js?v=lx20261215a';
+import { renderPlayerIdentity, setRank } from './ui.js?v=lx20261215a';
 import {
     questionKeyOf,
     renderGetReady,
@@ -19,13 +19,13 @@ import {
     renderQuestion,
     renderTimeUp,
     updateSelectionUI,
-} from './render_round.js?v=lx20261214c';
-import { answeredButUnknown, renderLeaderboard, renderResult } from './render_reveal.js?v=lx20261214c';
-import { renderIdle, renderLateJoin, renderRemoved } from './render_status.js?v=lx20261214c';
-import { applySessionSettings } from './settings.js?v=lx20261214c';
-import { applyQuestionModifiers, syncBombAmbience } from './powerups.js?v=lx20261214c';
-import { closePlayerSocket, sendJson } from './sockets.js?v=lx20261214c';
-import { state } from './state.js?v=lx20261214c';
+} from './render_round.js?v=lx20261215a';
+import { answeredButUnknown, renderLeaderboard, renderResult } from './render_reveal.js?v=lx20261215a';
+import { renderIdle, renderLateJoin, renderRemoved } from './render_status.js?v=lx20261215a';
+import { applySessionSettings } from './settings.js?v=lx20261215a';
+import { applyQuestionModifiers, syncBombAmbience } from './powerups.js?v=lx20261215a';
+import { closePlayerSocket, sendJson } from './sockets.js?v=lx20261215a';
+import { state } from './state.js?v=lx20261215a';
 import {
     clearAckTimer,
     clearAllTimers,
@@ -34,7 +34,7 @@ import {
     queuePhaseTransition,
     scheduleBoundary,
     startTicker,
-} from './timers.js?v=lx20261214c';
+} from './timers.js?v=lx20261215a';
 import {
     getRevealKey,
     getRevealTimings,
@@ -43,8 +43,8 @@ import {
     shouldApplyTimelinePayload,
     ts,
     updateServerTimeOffset,
-} from './utils.js?v=lx20261214c';
-import { currentViewEl } from './views.js?v=lx20261214c';
+} from './utils.js?v=lx20261215a';
+import { currentViewEl } from './views.js?v=lx20261215a';
 
 let revealRefetchKey = "";
 let finalRefetchDone = false;

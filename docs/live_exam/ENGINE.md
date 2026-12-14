@@ -248,6 +248,27 @@ menyu iç-içə girib»; «dinozavr, əjdaha əlavə et, animasiya ver, alov fal
   Bal / protokol dəyişmir. Əl ilə nümayiş: `EMSLiveCreatures.play("dragon"|"dino", "flyby"|"peek"|"walk")`.
 * **Testlər:** `tests/js/live_creatures.test.js`.
 
+### Yeni avatarlar + iki kəsişmə düzəlişi (2026-12-15)
+
+Sahib: «Yeni ikonlar əlavə et live exam-ə. Dinozavr olsun, tısbağa və s., bu əjdaha və s. — userlərin seçdiyi ikon
+üçün»; «Yes, fix them» (bomba sayğacı örtür, finalda panel düyməsi podiumun altında).
+
+* **Avatarlar** `avatar_17…avatar_22` = dinozavr, əjdaha, tısbağa, bayquş, pinqvin, köpək balığı (`constants.AVATARS`,
+  `live_avatar_catalog.js` eyni sıra; `LivePlayer.avatar_key` CharField — miqrasiya yoxdur). Rəsm
+  `live_avatar_species.js` (`window.LiveAvatarSpeciesMore`, renderer köməkçiləri ötürür); hərəkət
+  `live_avatar_species.css` (hər səhifədə renderer-dən sonra: host, oyunçu `views/player/assets.py`, join, wait_room).
+  Növə xas hissələr: `.lva-roar` / `.lva-spikes` (dinozavr), `.lva-wing` / `.lva-flame` (əjdaha), `.lva-shell`
+  (tısbağa), `.lva-tuft` (bayquş), `.lva-fin` (köpək balığı). İmza rəqsləri (`SIGNATURE_DANCES`): stomp, firebreath,
+  shellpop, hoot, waddle, chomp — podium / final (host + telefon), liderlər lövhəsinin 1-ci yeri (canlı avatar), lobbiyə
+  yeni giriş (pop zamanı ~3.6 s, eyni anda ≤ 6). Adlar `wait_room.html` i18n-də (az msgid, 5 dil).
+* **Bomba / ×2 / ×4 rəsmləri** artıq səhnədə üzmür: cavab vaxtı `.hx-qrow`-un yan sütununda halqanın / sayğacın
+  üstündə (ölçü sətirdəki boş yerə görə; ≤ 680 px hündürlükdə gizli — qayda nişanda və dok-da görünür), oxuma vaxtı
+  oxuma zolağının uclarında (`_powerups_fx.css`).
+* **Finalda idarə**: `.host-container` finalda z 56 (podium 50, personajlar 52), `pointer-events: none`; panel düyməsi,
+  sol panel, fon və sürətli düymələr klik qəbul edir (`_hud_top.css`).
+* **Testlər:** `apps/live_exam/tests/test_new_avatars_2026_12_15.py`, `tests/js/live_new_avatars.test.js`,
+  `tests/js/live_host_overlaps.test.js`, `tests/js/live_stage.test.js` (22 avatar).
+
 ### «×4 və ya sıfır» (2026-12-08)
 
 Sahib: «live examda kimsə cavab verməsə sıfırlanır nəticəsi, amma düz cavab verənin nəticəsi eyni zamanda 4x kimi

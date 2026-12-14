@@ -32,6 +32,8 @@
         "floss", "griddy", "dab", "moonwalk", "robot", "shuffle", "woah", "hype", "macarena", "gangnam", "orange", "worm",
         // imza (növə görə)
         "tailspin", "roll", "roar", "pounce", "snooze", "wiggle", "leap", "tentacle", "swing", "prance", "hophop", "wheel", "howl", "slide", "handstand",
+        // imza (2026-12-15: yeni növlər — live_avatar_species.js / live_avatar_species.css)
+        "stomp", "firebreath", "shellpop", "hoot", "waddle", "chomp",
     ];
 
     function esc(value) {
@@ -333,10 +335,14 @@
 
     const VIEWBOX = { full: "0 0 140 140", portrait: "21 1 98 98" };
 
+    // 2026-12-15: əlavə növlər (dinozavr, əjdaha, tısbağa, …) ayrı faylda — live_avatar_species.js
+    // `window.LiveAvatarSpeciesMore`-a `(palette, helpers) => art` qeyd edir; köməkçilər buradan ötürülür.
+    const HELPERS = Object.freeze({ sw, mirror, pair, limb, eyes, eyeMarkup, cheeks, nose, mouthW, headEllipse, bodyParts: (p, o) => bodyParts(p, o || {}) });
+
     function characterMarkup(normalized, crop) {
         const cfg = catalog.avatars?.[normalized.avatarKey] || catalog.avatars?.avatar_1 || {};
-        const draw = SPECIES[cfg.species] || SPECIES.fox;
-        const art = draw(cfg);
+        const draw = SPECIES[cfg.species] || window.LiveAvatarSpeciesMore?.[cfg.species] || SPECIES.fox;
+        const art = draw(cfg, HELPERS);
         const anchor = Object.assign({}, DEFAULT_ANCHOR, art.anchor || {});
         const body = bodyParts(cfg, art.body || {});
         const torso = art.torso || `${body.feet}${body.torso}`;

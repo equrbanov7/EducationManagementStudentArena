@@ -132174,3 +132174,27 @@ msgstr "When the correct answer is shown, the dragon breathes fire and the dinos
 msgctxt "live_exam.power_modes"
 msgid "Səhnədə iki cizgi personajı: lobbidə dinozavr gəzir, əjdaha uçur; düz cavab göstəriləndə əjdaha alov püskürür və ya dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir. Cavab verilərkən plitələrin üstünə çıxmırlar."
 msgstr "Two cartoon characters on stage: in the lobby the dinosaur walks and the dragon flies; when the correct answer is shown the dragon breathes fire or the dinosaur stomps and roars; both dance in the finale. They never cover the answer tiles while players are answering."
+
+msgctxt "live_exam.wait_room.js"
+msgid "Dinozavr"
+msgstr "Dinosaur"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Əjdaha"
+msgstr "Dragon"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Tısbağa"
+msgstr "Turtle"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Bayquş"
+msgstr "Owl"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Pinqvin"
+msgstr "Penguin"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Köpək balığı"
+msgstr "Shark"
