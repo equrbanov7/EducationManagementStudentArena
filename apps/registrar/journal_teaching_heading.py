@@ -135,9 +135,23 @@ def own_share_cap(offering, teacher):
     co_kinds = _co_teacher_kinds(offering, lessons, plan, teacher)
     if not co_kinds:
         return None
-    result = _summary(offering, _without_co_teachers(lessons, co_kinds), total=sum(plan.values()))
+    mine = _without_co_teachers(lessons, co_kinds, share_rows(offering, teacher))
+    result = _summary(offering, mine, total=sum(plan.values()))
     result["personal"] = True
     return result
+
+
+def share_rows(offering, teacher):
+    """Müəllimin bölünmüş jurnaldakı payının sətir id-ləri (``frozenset`` mətn) və ya ``None``.
+
+    MR-001698 (2026-12-14, 935 BM): «+ Yeni dərs» göstəricisi / həddi həmkarın ORTAQ dərslərini (pay əhatəsindən
+    əvvəl bütün qrupa keçilən, müəllimin öz tələbələrinə qeyd yazılan) saymırdı — başlıqda «Aytac 67 / 75», modalda
+    «37 / 75». Başlıqla (:func:`own_lessons`) eyni sayım üçün payın sətirləri ötürülür. ``teacher`` yalnız ``pk``."""
+    from .journal_shares import active_shares
+
+    teacher_id = getattr(teacher, "pk", None)
+    share = next((share for share in active_shares(offering) if share.teacher_id == teacher_id), None)
+    return (share.enrollment_id_set or None) if share is not None else None
 
 
 def own_lessons(offering, lessons, actor, plan, scope):
