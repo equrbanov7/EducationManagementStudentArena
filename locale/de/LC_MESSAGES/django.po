@@ -133820,3 +133820,28 @@ msgstr ""
 "«geschützt» — die Gruppe hat genug Antworten, ist aber verborgen, damit die "
 "Zahl einer kleinen Nachbargruppe (z. B. «Mitarbeiter») nicht durch Abzug von "
 "der Gesamtsumme ermittelt werden kann."
+
+#, python-format
+msgctxt "surveys.results"
+msgid "%(label)s — cavab yoxdur"
+msgstr "%(label)s — keine Antworten"
+
+msgctxt "surveys.results"
+msgid "Müəllim qiymətləndirmə kampaniyalarında cavab yoxdur"
+msgstr "Keine Antworten in den Lehrevaluations-Kampagnen"
+
+msgctxt "surveys.results"
+msgid "Bağlanmış kampaniyalarda iştirakçı olmayıb. Keçirilmiş sorğuların nəticələri yuxarıdadır — «Nəticəyə bax» ilə açın."
+msgstr "Die abgeschlossenen Kampagnen hatten keine Teilnehmenden. Die Ergebnisse der durchgeführten Umfragen stehen oben — öffnen Sie sie mit «Ergebnisse ansehen»."
+
+msgctxt "surveys.results"
+msgid "Bağlanmış kampaniyalarda iştirakçı olmayıb; yeni kampaniyada cavablar toplandıqca nəticələr burada görünəcək."
+msgstr "Die abgeschlossenen Kampagnen hatten keine Teilnehmenden; die Ergebnisse erscheinen hier, sobald in einer neuen Kampagne Antworten eingehen."
+
+msgctxt "surveys.results"
+msgid "Bu kampaniyada cavab toplanmayıb"
+msgstr "In dieser Kampagne wurden keine Antworten gesammelt"
+
+msgctxt "surveys.results"
+msgid "Kampaniya bağlanıb, lakin iştirakçı olmayıb — göstəriləcək nəticə yoxdur. Başqa dövr seçin."
+msgstr "Die Kampagne ist abgeschlossen, hatte aber keine Teilnehmenden — es gibt keine Ergebnisse. Wählen Sie einen anderen Zeitraum."

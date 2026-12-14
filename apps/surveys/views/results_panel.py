@@ -370,6 +370,8 @@ def panel_context(context) -> dict:
         can_manage = public.can_manage_campaigns(request.user, organization, request=request)
         return {
             "state": "no_campaign",
+            # Sahib 2026-12-14: kampaniya keçirilib, amma heç birində cavab yoxdur (səhvən açılmış, 0 hədəf).
+            "no_responses": bool(resolved.campaigns) and resolved.query.period.empty,
             "can_manage": can_manage,
             "campaigns_url": f"{base_url}?section=evaluation-campaigns",
             "builder_url": builder_results_url(request, organization, base_url, can_manage),

@@ -4,7 +4,12 @@
 <div class="ems-state svr-state" role="status">
     <i class="fas fa-user-shield ems-state__icon" aria-hidden="true"></i>
     {% if not sup_n %}
+        {% if rp.period.empty %}
+        <p class="ems-state__title">{% trans "Bu kampaniyada cavab toplanmayıb" context "surveys.results" %}</p>
+        <p class="ems-state__body">{% trans "Kampaniya bağlanıb, lakin iştirakçı olmayıb — göstəriləcək nəticə yoxdur. Başqa dövr seçin." context "surveys.results" %}</p>
+        {% else %}
         <p class="ems-state__title">{% if rp.is_filtered %}{% trans "Seçilmiş filtrlərə uyğun cavab yoxdur" context "surveys.results" %}{% else %}{% trans "Bu dövr üçün hələ cavab yoxdur" context "surveys.results" %}{% endif %}</p>
+        {% endif %}
     {% elif sup_secondary %}
         <p class="ems-state__title">{% trans "Nəticə tamamlayıcı qayda ilə gizlədilib" context "surveys.results" %}</p>
         <p class="ems-state__body">{% trans "Bu nəticə göstərilsəydi, kafedra və ya universitet ortasından çıxma yolu ilə anonimlik həddindən az cavablı müəllimin nəticəsi hesablana bilərdi." context "surveys.results" %}</p>

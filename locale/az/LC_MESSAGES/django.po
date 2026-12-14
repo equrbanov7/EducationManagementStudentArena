@@ -131318,3 +131318,28 @@ msgid ""
 msgstr ""
 "«qorunur» — qrupda cavab çoxdur, amma kiçik qonşu qrupun (məs. «Əməkdaş») "
 "rəqəmi ümumi cəmdən çıxılıb tapılmasın deyə gizlədilib."
+
+#, python-format
+msgctxt "surveys.results"
+msgid "%(label)s — cavab yoxdur"
+msgstr "%(label)s — cavab yoxdur"
+
+msgctxt "surveys.results"
+msgid "Müəllim qiymətləndirmə kampaniyalarında cavab yoxdur"
+msgstr "Müəllim qiymətləndirmə kampaniyalarında cavab yoxdur"
+
+msgctxt "surveys.results"
+msgid "Bağlanmış kampaniyalarda iştirakçı olmayıb. Keçirilmiş sorğuların nəticələri yuxarıdadır — «Nəticəyə bax» ilə açın."
+msgstr "Bağlanmış kampaniyalarda iştirakçı olmayıb. Keçirilmiş sorğuların nəticələri yuxarıdadır — «Nəticəyə bax» ilə açın."
+
+msgctxt "surveys.results"
+msgid "Bağlanmış kampaniyalarda iştirakçı olmayıb; yeni kampaniyada cavablar toplandıqca nəticələr burada görünəcək."
+msgstr "Bağlanmış kampaniyalarda iştirakçı olmayıb; yeni kampaniyada cavablar toplandıqca nəticələr burada görünəcək."
+
+msgctxt "surveys.results"
+msgid "Bu kampaniyada cavab toplanmayıb"
+msgstr "Bu kampaniyada cavab toplanmayıb"
+
+msgctxt "surveys.results"
+msgid "Kampaniya bağlanıb, lakin iştirakçı olmayıb — göstəriləcək nəticə yoxdur. Başqa dövr seçin."
+msgstr "Kampaniya bağlanıb, lakin iştirakçı olmayıb — göstəriləcək nəticə yoxdur. Başqa dövr seçin."
