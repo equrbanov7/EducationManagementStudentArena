@@ -60,7 +60,13 @@ def other_period_subject_rows(organization, record, period, semester_number, exi
     çağıran tərəf onları elə eyni siyahıya əlavə etsin — aşağıdakı toplu
     syllabus/journal zənginləşdirməsi onları da əhatə edir. Tam period
     seçicisi (SYLLABUS-07-in özü) ayrıca (bahalı) qərardır.
+
+    MR-001725 (2026-12-15): hələ BAŞLAMAMIŞ dövrün (məs. növbəti Yaz semestrinin əvvəlcədən açılmış
+    jurnalları) və LƏĞV olunmuş açılışın qeydiyyatları buraya düşmür — tələbə «bu semestr» siyahısında
+    gələn semestrin fənlərini (və KPI-da onların kreditini) görürdü. Paralel sessiya (başlamış Yay) qalır.
     """
+    from django.utils import timezone
+
     from apps.registrar import exam_eligibility, services
     from apps.registrar.models import Enrollment
 
@@ -70,8 +76,9 @@ def other_period_subject_rows(organization, record, period, semester_number, exi
     # yenidən) — 7 dövrlü tələbədə səhifə 171 sorğuya çıxırdı (QA 2026-09-06
     # ölçüsü). Burada YALNIZ fənn sətri lazımdır.
     extra = list(
-        Enrollment.objects.filter(organization=organization, student=record.student)
+        Enrollment.objects.filter(organization=organization, student=record.student, offering__is_active=True)
         .exclude(offering__period_id=period.id)
+        .exclude(offering__period__start_date__gt=timezone.localdate())
         .exclude(status=Enrollment.Status.DROPPED)
         .exclude(id__in=seen)
         .select_related("offering__subject", "offering__course", "offering__instructor", "offering__period")

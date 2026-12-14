@@ -81,6 +81,25 @@
         avatar_16: avatar("Mint Rabbit", "lop_rabbit",
             { main: "#9fe8cb", light: "#e8fbf3", dark: "#5cc9a2", line: "#1f6e57", inner: "#ffd1de", nose: "#ff8fb0", extra: "#7fd9b6" },
             ["#fde68a", "#f59e0b"]),
+        // 2026-12-15 (sahib): «yeni ikonlar — dinozavr, tısbağa, əjdaha…». Rəsm: live_avatar_species.js.
+        avatar_17: avatar("Dinosaur", "dinosaur",
+            { main: "#4ccf73", light: "#d4f8de", dark: "#279a52", line: "#14532d", inner: "#ff9f43", nose: "#14532d", extra: "#ff9f43" },
+            ["#fef3c7", "#16a34a"]),
+        avatar_18: avatar("Dragon", "dragon",
+            { main: "#a78bfa", light: "#fde68a", dark: "#7c3aed", line: "#2e1065", inner: "#fef3c7", nose: "#2e1065", extra: "#f472b6" },
+            ["#fbcfe8", "#7c3aed"]),
+        avatar_19: avatar("Turtle", "turtle",
+            { main: "#8bd17c", light: "#e8f9e1", dark: "#3f8f5b", line: "#1f4d2f", inner: "#f6d47a", nose: "#1f4d2f", extra: "#c2873d" },
+            ["#a5f3fc", "#0e7490"]),
+        avatar_20: avatar("Owl", "owl",
+            { main: "#a47148", light: "#f7e3c6", dark: "#6f4a2a", line: "#3b2412", inner: "#fff7e6", nose: "#f59e0b", extra: "#d99a5b" },
+            ["#ddd6fe", "#4338ca"]),
+        avatar_21: avatar("Penguin", "penguin",
+            { main: "#25324d", light: "#ffffff", dark: "#111a2e", line: "#0b1222", inner: "#ffb347", nose: "#ff9a1f", extra: "#ff9a1f" },
+            ["#bae6fd", "#0284c7"]),
+        avatar_22: avatar("Shark", "shark",
+            { main: "#7aa7c7", light: "#eef6fb", dark: "#4f7d9e", line: "#1d3a52", inner: "#ffffff", nose: "#1d3a52", extra: "#ff8fab" },
+            ["#99f6e4", "#0f766e"]),
     };
 
     // `icon` — köhnə mətn simvolu (seçici çipləri üçün geri uyğunluq). Yeni seçicilər

@@ -1,7 +1,7 @@
-import { UI } from './dom.js?v=lx20261214c';
-import { state } from './state.js?v=lx20261214c';
-import { renderStage } from './stage.js?v=lx20261214c';
-import { safeDisplay, topSignature } from './utils.js?v=lx20261214c';
+import { UI } from './dom.js?v=lx20261215a';
+import { state } from './state.js?v=lx20261215a';
+import { renderStage } from './stage.js?v=lx20261215a';
+import { safeDisplay, topSignature } from './utils.js?v=lx20261215a';
 
 /* Köhnə «podium» API-si səhnəyə (stage.js) ötürülür. Sıra — serverin `top` sırası. */
 export function renderPodium(top, payload = {}) {

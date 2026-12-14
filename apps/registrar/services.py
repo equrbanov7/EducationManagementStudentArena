@@ -266,10 +266,17 @@ def get_student_semester_plan(*, record, period, semester_number):
 
 
 def get_student_semester_enrollments(*, record, period):
-    """Semestr planının YALNIZ yazılışları (seçmə blokları/qərarları olmadan) — jurnal xülasəsi üçün."""
+    """Semestr planının YALNIZ yazılışları (seçmə blokları/qərarları olmadan) — jurnal xülasəsi üçün.
+
+    LƏĞV olunmuş (``is_active=False``) açılışın qeydiyyatı «Fənlərim»/tələbə jurnalında fənn sayılmır
+    (MR-001725, 2026-12-15): ləğv edilmiş jurnalın boş qalmış sətri tələbəyə «keçmədiyimiz fənn» kimi
+    görünürdü. İdarə paneli (``dashboard_data``) və kredit yükü (``credit_load``) bunu artıq süzürdü."""
     return list(
         Enrollment.objects.filter(
-            organization_id=record.organization_id, student_id=record.student_id, offering__period=period
+            organization_id=record.organization_id,
+            student_id=record.student_id,
+            offering__period=period,
+            offering__is_active=True,
         )
         .exclude(status=Enrollment.Status.DROPPED)
         .select_related(

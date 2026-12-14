@@ -303,3 +303,74 @@ body[data-lx-style="formal"] .control-power__item--bomb.is-on .control-power__ar
     .hx-explosion__wave,
     .hx-explosion__core { animation-duration: 0.01s; }
 }
+
+/* ── 2026-12-14 (sahib «düzəlt»): bomba / ×2 sikkə / ×4 qum saatı öz YUVASINDA ────────────────
+ * Əvvəl səhnədə mütləq mövqedə «üzürdülər» (bomba 12cqw sola sürüşürdü) → sağdakı «0 / N cavab»
+ * sayğacını, sual kartını, soldakı geri sayım halqasını örtürdülər. İndi:
+ *   • cavab vaxtı — `.hx-qrow`-un yan sütununda, halqanın / sayğacın ÜSTÜNDƏKİ boş yerdə (eyni grid
+ *     xanası, `align-self: start`); ölçü = min(ideal, (sətir hündürlüyü − halqa) / 2 − boşluq) — kiçik
+ *     ekranda kiçilir, heç vaxt halqaya / sayğaca / karta çatmır;
+ *   • oxuma vaxtı — oxuma zolağının iki ucunda (kartın altında).
+ * Hərəkət yalnız yerində yellənmədir (yuva içində). */
+.hx-qrow > .hx-timer { grid-column: 1; grid-row: 1; }
+.hx-qrow > .hx-qcard { grid-column: 2; grid-row: 1; }
+.hx-qrow > .hx-answered { grid-column: 3; grid-row: 1; }
+
+.hx-qrow > .hx-bomb,
+.hx-qrow > .hx-double,
+.hx-qrow > .hx-quad {
+    --hx-side-ring: min(clamp(96px, 9.5cqw, 190px), 100%);
+    position: relative;
+    inset: auto;
+    grid-row: 1;
+    align-self: start;
+    justify-self: center;
+    width: auto;
+    height: max(0px, min(clamp(44px, 5.4cqw, 104px), calc((100% - var(--hx-side-ring)) / 2 - 10px)));
+    aspect-ratio: 1;
+    margin-top: 2px;
+}
+
+.hx-qrow > .hx-bomb { grid-column: 3; animation: hxPowerSway 2.4s ease-in-out infinite; }
+/* fitil qığılcımları rəsmlə birlikdə kiçilsin (sabit 7 px nöqtə kiçik yuvada sayğacın üstünə düşməsin) */
+.hx-qrow > .hx-bomb .hx-bomb__trail { width: 6%; height: 6%; box-shadow: 0 0 8px 2px rgba(255, 183, 3, 0.7); }
+.hx-qrow > .hx-bomb .hx-bomb__trail--2 { width: 4.5%; height: 4.5%; }
+
+/* Alçaq ekran (≤ 680 px): halqanın üstündə yer qalmır — rəsm gizlənir; qayda başlıqdakı nişanda
+ * («Bomba sualı», «×4 və ya sıfır») və üst sıradakı dok ikonunda («BU SUALDA») görünür. */
+@media (max-height: 680px) {
+    .hx-qrow > .hx-bomb,
+    .hx-qrow > .hx-double,
+    .hx-qrow > .hx-quad { display: none; }
+}
+.hx-qrow > .hx-double,
+.hx-qrow > .hx-quad { grid-column: 1; }
+
+/* dar səhnə qaydası (_part3.css `@container hxstage (max-width: 900px)`: halqa 96 px) ilə eyni hesab */
+@container hxstage (max-width: 900px) {
+    .hx-qrow > .hx-bomb,
+    .hx-qrow > .hx-double,
+    .hx-qrow > .hx-quad { --hx-side-ring: min(96px, 100%); }
+}
+
+.hx-readbar > .hx-bomb,
+.hx-readbar > .hx-double,
+.hx-readbar > .hx-quad {
+    position: relative;
+    inset: auto;
+    flex: 0 0 auto;
+    width: clamp(40px, 3.4cqw, 64px);
+    height: clamp(40px, 3.4cqw, 64px);
+}
+
+.hx-readbar > .hx-bomb { animation: hxPowerSway 2.4s ease-in-out infinite; }
+
+@keyframes hxPowerSway {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(-7deg); }
+    50% { transform: translate3d(0, -4%, 0) rotate(7deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hx-qrow > .hx-bomb,
+    .hx-readbar > .hx-bomb { animation: none; }
+}

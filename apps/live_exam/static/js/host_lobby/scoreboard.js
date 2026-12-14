@@ -1,10 +1,11 @@
-import { PHASES, SCOREBOARD_ROWS } from './constants.js?v=lx20261214c';
-import { state } from './state.js?v=lx20261214c';
-import { playScoreboardSound } from './audio.js?v=lx20261214c';
-import { icon } from './icons.js?v=lx20261214c';
-import { setPresentationMarkup } from './presentation.js?v=lx20261214c';
-import { isFormal } from './style_mode.js?v=lx20261214c';
-import { avatarImageMarkup, countUp, esc, fmt, formatNumber, progressLabel, reducedMotion, tr } from './utils.js?v=lx20261214c';
+import { PHASES, SCOREBOARD_ROWS } from './constants.js?v=lx20261215a';
+import { state } from './state.js?v=lx20261215a';
+import { playScoreboardSound } from './audio.js?v=lx20261215a';
+import { icon } from './icons.js?v=lx20261215a';
+import { setPresentationMarkup } from './presentation.js?v=lx20261215a';
+import { isFormal } from './style_mode.js?v=lx20261215a';
+import { avatarImageMarkup, avatarMarkup, countUp, esc, fmt, formatNumber, progressLabel, reducedMotion, tr } from './utils.js?v=lx20261215a';
+import { signatureDance } from './stage_logic.js?v=lx20261215a';
 
 /* Liderlər lövhəsi: sətirlər YENİ sırada render olunur, sonra hər biri köhnə
  * yerindən (previous_top) yeni yerinə «FLIP» ilə sürüşür; xal əvvəlki xaldan
@@ -27,7 +28,7 @@ function rowMarkup(row, index, previousIndex, awarded, previousScore) {
     return `
         <li class="hx-lb__row ${index === 0 ? "is-first" : ""}" data-player-id="${id}" data-from="${previousIndex}" data-score="${Number(row?.score || 0)}" data-prev-score="${previousScore}">
             <span class="hx-lb__rank" aria-label="${index + 1}">${index + 1}</span>
-            <span class="hx-lb__avatar">${avatarImageMarkup(row, 64, "hx-lb__img")}</span>
+            <span class="hx-lb__avatar">${leaderAvatar(row, index)}</span>
             <span class="hx-lb__name">${esc(row?.nickname || "")}</span>
             <span class="hx-lb__extras">
                 ${streak >= 2 ? `<span class="hx-lb__streak" title="${esc(fmt(tr("streak", "{count} ardıcıl düzgün"), { count: streak }))}">${icon("flame")}${streak}</span>` : ""}
@@ -37,6 +38,13 @@ function rowMarkup(row, index, previousIndex, awarded, previousScore) {
             <strong class="hx-lb__score" data-lb-score>${formatNumber(previousScore)}</strong>
         </li>
     `;
+}
+
+/** 2026-12-15: lövhənin 1-ci yeri canlı avatardır və öz imza hərəkətini edir (dinozavr nərə, əjdaha alov…);
+ *  qalanları yüngül <img>. «Rəsmi» üslubda renderer baş hərfləri qaytarır. */
+function leaderAvatar(row, index) {
+    if (index !== 0) return avatarImageMarkup(row, 64, "hx-lb__img");
+    return avatarMarkup(row, 64, "hx-lb__img hx-lb__live", { crop: "portrait", dance: signatureDance(row?.avatar_key) });
 }
 
 function animateRows(root) {

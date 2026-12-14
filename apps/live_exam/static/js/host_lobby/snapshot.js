@@ -1,11 +1,11 @@
-import { state } from './state.js?v=lx20261214c';
-import { applySessionSettings } from './settings.js?v=lx20261214c';
-import { renderLobbyPlayers } from './lobby.js?v=lx20261214c';
-import { applyQuestionState, updateAnsweredCounter, updateReceivedCounter } from './question.js?v=lx20261214c';
-import { applyRevealState } from './reveal.js?v=lx20261214c';
-import { renderPodium } from './podium.js?v=lx20261214c';
-import { clearAutoTimers, clearPhaseLoop, setSessionState } from './presentation.js?v=lx20261214c';
-import { clearPendingStateSync, stopStatePolling } from './api.js?v=lx20261214c';
+import { state } from './state.js?v=lx20261215a';
+import { applySessionSettings } from './settings.js?v=lx20261215a';
+import { renderLobbyPlayers } from './lobby.js?v=lx20261215a';
+import { applyQuestionState, updateAnsweredCounter, updateReceivedCounter } from './question.js?v=lx20261215a';
+import { applyRevealState } from './reveal.js?v=lx20261215a';
+import { renderPodium } from './podium.js?v=lx20261215a';
+import { clearAutoTimers, clearPhaseLoop, setSessionState } from './presentation.js?v=lx20261215a';
+import { clearPendingStateSync, stopStatePolling } from './api.js?v=lx20261215a';
 import {
     markStateMutation,
     notifyHostShell,
@@ -13,7 +13,7 @@ import {
     shouldApplyTimelinePayload,
     toMs,
     updateServerTimeOffset,
-} from './utils.js?v=lx20261214c';
+} from './utils.js?v=lx20261215a';
 
 export function applyStateSnapshot(snapshot) {
     if (!snapshot || !snapshot.ok) return;

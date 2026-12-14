@@ -105,11 +105,30 @@
         return !!(body.__files && body.__files.length);
     }
 
+    /* Sahib 2026-12-15: bağlanan müraciət səhifə yenilənəndə yenidən açılmasın — dərin keçid
+     * (`?application=<id>`) ünvandan və bölmə kökünün `data-open-application`-ından silinir. */
+    function dropDeepLink() {
+        try {
+            var url = new URL(window.location.href);
+            if (url.searchParams.has("application")) {
+                url.searchParams.delete("application");
+                window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+            }
+        } catch (err) {
+            /* fail-soft: köhnə brauzer — ünvan dəyişmir */
+        }
+        var root = document.querySelector("[data-open-application]");
+        if (root) {
+            root.removeAttribute("data-open-application");
+        }
+    }
+
     function close() {
         var box = host();
         if (!box) {
             return;
         }
+        dropDeepLink();
         NS.current = null;
         box.hidden = true;
         var body = panel();

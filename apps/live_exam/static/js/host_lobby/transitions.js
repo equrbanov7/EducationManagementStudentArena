@@ -1,5 +1,5 @@
-import { reducedMotion } from './utils.js?v=lx20261214c';
-import { isFormal } from './style_mode.js?v=lx20261214c';
+import { reducedMotion } from './utils.js?v=lx20261215a';
+import { isFormal } from './style_mode.js?v=lx20261215a';
 
 /* Suallar arası «pərdə» keçidi — TƏK süpürmə (sahib 2026-09-30, «animasiya iki dəfə oynayır»).
  *

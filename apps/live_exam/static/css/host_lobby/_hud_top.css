@@ -183,3 +183,17 @@ body.host-presentation-page[data-session-state="reveal"] .hx-power-dock {
  * host_lobby_shell/_part1.css (`.host-settings-item`, eyni spesifiklik, SONRA yüklənir) sütunları
  * `minmax(0,1fr) auto`-ya qaytarırdı → ikon 0 px sütunda mətnin üstünə düşür, keçid ayrıca sətrə sürüşürdü. */
 .control-power .control-power__item { grid-template-columns: 34px minmax(0, 1fr) auto; }
+
+/* ── Finalda idarə podiumun (z 50) və personajların (z 52) ÜSTÜNDƏ (sahib 2026-12-14 «düzəlt») ──
+ * Panel düyməsi və sol panel `.host-container`-in (position: relative; z-index: 1) içindədir — onların öz
+ * z-index-i bu kontekstdən çıxmır, ona görə finalda podium pərdəsinin altında qalırdılar. Finalda konteynerin
+ * özü qaldırılır; tam ekran olduğu üçün o, kliklərə «şəffaf» edilir (podiumun «Təkrar» / «Nəticələr»
+ * düymələri işləsin), yalnız idarə elementləri klik qəbul edir. Düymələr üst küncdədir — qalibləri örtmür. */
+body.host-presentation-page[data-session-state="finished"] .host-container {
+    z-index: 56;
+    pointer-events: none;
+}
+
+body.host-presentation-page[data-session-state="finished"] :is(.host-sidebar-edge-toggle, .host-quick-actions, .host-sidebar-backdrop, .control-bar) {
+    pointer-events: auto;
+}

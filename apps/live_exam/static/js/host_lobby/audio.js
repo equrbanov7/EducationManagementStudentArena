@@ -1,5 +1,5 @@
-import { state } from './state.js?v=lx20261214c';
-import { isFormal } from './style_mode.js?v=lx20261214c';
+import { state } from './state.js?v=lx20261215a';
+import { isFormal } from './style_mode.js?v=lx20261215a';
 
 /* ═══════════════════════════════════════════════════════════════════
  *  SƏS MÜHƏRRİKİ (2026-09-29 LX-FE-STAGE) — yalnız WebAudio sintezi, fayl yoxdur.

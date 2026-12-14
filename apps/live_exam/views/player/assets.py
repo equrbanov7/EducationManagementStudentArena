@@ -23,7 +23,7 @@ from django.templatetags.static import static
 
 PLAYER_JS_DIR = Path(__file__).resolve().parents[2] / "static" / "js" / "player"
 ENTRY_MODULE = "player.entry.js"
-ENTRY_VERSION = "lxp-creature20261214"
+ENTRY_VERSION = "lxp-overlap20261215"
 #: ``./x.js`` və ortaq SAF modullar ``../host_lobby/x.js`` (stage_logic.js, code_text.js — 2026-10-19).
 _IMPORT_RE = re.compile(
     r"""(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\./|\.\./host_lobby/)([\w.-]+\.js)(\?v=[\w.-]+)?\1"""
@@ -34,6 +34,8 @@ PLAYER_CSS = (
     ("css/design-tokens.css", "20260701-1"),
     ("css/live_avatar.css", "lxdance-20261110"),
     ("css/live_avatar_dances.css", "lxdance-20261110"),
+    # 2026-12-15: yeni avatar növləri — hərəkət + imza rəqsləri
+    ("css/live_avatar_species.css", "lxava-20261215"),
     ("css/live_theme.css", "lx-20260929"),
     ("css/player/_base.css", "lxp-20260930"),
     ("css/player/_ui.css", "lxp-20261002"),
@@ -55,8 +57,9 @@ PLAYER_CSS = (
 PLAYER_CLASSIC_JS = (
     ("js/ems_ajax_init.js", ""),
     ("js/player_screen_config.js", "lxp-20260929"),
-    ("js/live_avatar_catalog.js", "lx-20260929"),
-    ("js/live_avatar_renderer.js", "lx-20261019s"),
+    ("js/live_avatar_catalog.js", "lxava-20261215"),
+    ("js/live_avatar_renderer.js", "lxava-20261215"),
+    ("js/live_avatar_species.js", "lxava-20261215"),
 )
 
 

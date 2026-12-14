@@ -132376,3 +132376,48 @@ msgstr "Когда показан правильный ответ, дракон 
 msgctxt "live_exam.power_modes"
 msgid "Səhnədə iki cizgi personajı: lobbidə dinozavr gəzir, əjdaha uçur; düz cavab göstəriləndə əjdaha alov püskürür və ya dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir. Cavab verilərkən plitələrin üstünə çıxmırlar."
 msgstr "Два мультяшных персонажа на сцене: в лобби динозавр гуляет, а дракон летает; когда показан правильный ответ, дракон извергает пламя или динозавр топает и рычит; в финале оба танцуют. Во время ответов они не закрывают плитки с вариантами."
+
+msgctxt "live_exam.wait_room.js"
+msgid "Dinozavr"
+msgstr "Динозавр"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Əjdaha"
+msgstr "Дракон"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Tısbağa"
+msgstr "Черепаха"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Bayquş"
+msgstr "Сова"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Pinqvin"
+msgstr "Пингвин"
+
+msgctxt "live_exam.wait_room.js"
+msgid "Köpək balığı"
+msgstr "Акула"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"İmtahan balının daxil edilməsində apellyasiya balı üçün sənəd məcburidir "
+"(midterm və final)"
+msgstr ""
+"Документ обязателен для апелляционного балла при вводе баллов экзамена "
+"(мидтерм и финал)"
+
+msgctxt "core.runtime_settings"
+msgid ""
+"Yandırılıbsa İmtahan Mərkəzi və RİM «Apellyasiya balı»nı (midterm, final və "
+"25% təkrar imtahan) apellyasiya sənədi (qərar / ərizə) yüklənmədən yadda "
+"saxlaya bilmir. Söndürüləndə təsdiq pəncərəsində sənəd sahəsi qalır, amma "
+"istəyə bağlıdır. «Qeyd»də səbəb hər iki halda məcburidir."
+msgstr ""
+"Если включено, Экзаменационный центр и RİM не могут сохранить «Апелляционный "
+"балл» (мидтерм, финал и пересдача 25%) без загрузки апелляционного документа "
+"(решение / заявление). Если выключено, поле документа остаётся в окне "
+"подтверждения, но необязательно. Письменная причина в «Примечании» "
+"обязательна в обоих случаях."

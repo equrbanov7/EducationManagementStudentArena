@@ -1,8 +1,8 @@
-import { UI } from './dom.js?v=lx20261214c';
-import { state } from './state.js?v=lx20261214c';
-import { applyServerVolume, stopAllLoops, syncLobbyMusic } from './audio.js?v=lx20261214c';
-import { applyStyleToDocument, isFormal, setPresentationStyle } from './style_mode.js?v=lx20261214c';
-import { syncCreatures } from './creatures.js?v=lx20261214c';
+import { UI } from './dom.js?v=lx20261215a';
+import { state } from './state.js?v=lx20261215a';
+import { applyServerVolume, stopAllLoops, syncLobbyMusic } from './audio.js?v=lx20261215a';
+import { applyStyleToDocument, isFormal, setPresentationStyle } from './style_mode.js?v=lx20261215a';
+import { syncCreatures } from './creatures.js?v=lx20261215a';
 
 export function applySessionSettings(nextSettings) {
     const previousLobbyMusic = state.sessionSettings.lobby_music;
