@@ -343,7 +343,7 @@ def _offering_info(offering_ids, *, midterm=False, with_bits=False) -> tuple[dic
             key in with_selfwork,
             int(activity_bits or 0),
             subject_id,
-            course_format == part_time.INTENSIVE,
+            part_time.graded_as_intensive(course_format, offering_id),
         )
     return info, lesson_source_ids
 

@@ -67,8 +67,17 @@ def student_is_part_time(enrollment) -> bool:
 
 
 def is_intensive(offering) -> bool:
-    """Açılış intensiv kursdur (sahib 2026-12-07: fəallıqda 1 qiymət kifayətdir) — yüklənmiş obyektdən, sorğusuz."""
-    return getattr(offering, "course_format", None) == INTENSIVE
+    """Açılış intensiv kursdur (sahib 2026-12-07: fəallıqda 1 qiymət kifayətdir) — yüklənmiş obyektdən, sorğusuz.
+
+    Sahibin təsdiqlədiyi «intensiv tədris olunan» adi jurnallar da (:mod:`.intensive_grading`, MR-001690)."""
+    return graded_as_intensive(getattr(offering, "course_format", None), getattr(offering, "pk", None))
+
+
+def graded_as_intensive(course_format, offering_id) -> bool:
+    """Toplu SQL güzgüləri üçün: açılışın formatı + id-si → fəallıqda 1 qiymət qaydası."""
+    from .intensive_grading import is_listed
+
+    return course_format == INTENSIVE or is_listed(offering_id)
 
 
 def intensive_or(enrollment, part_time):
@@ -137,6 +146,7 @@ class PendingPartTime:
 
 __all__ = [
     "INTENSIVE",
+    "graded_as_intensive",
     "PART_TIME",
     "PendingPartTime",
     "intensive_or",
