@@ -545,12 +545,8 @@ def distribution_sheet(results, dimension) -> dict:
             line = [text, pgettext(CTX, "Verilən bal sayı"), scores, ""]
             for group in order:
                 row = by_key.get(group)
-                if row is None:
-                    line += ["", ""]
-                elif row["suppressed"]:
-                    line += [hidden(row), ""]
-                else:
-                    line += [sum(cell["count"] or 0 for cell in row["cells"]), ""]
+                given = "" if row is None or row["suppressed"] else sum(cell["count"] or 0 for cell in row["cells"])
+                line += [hidden(row) if row and row["suppressed"] else given, ""]
             rows.append(line)
         line = [text, pgettext(CTX, "Cavab verən (nəfər)"), answered, ""]
         for group in order:
