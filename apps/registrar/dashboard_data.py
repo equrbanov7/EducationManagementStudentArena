@@ -39,7 +39,7 @@ import datetime
 from decimal import Decimal
 
 from django.apps import apps as django_apps
-from django.db.models import Count, IntegerField, OuterRef, Q, Subquery, Sum
+from django.db.models import Count, Exists, IntegerField, OuterRef, Q, Subquery, Sum
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
@@ -50,6 +50,7 @@ from apps.registrar.models import (
     Enrollment,
     JournalCloseNotice,
     JournalCorrection,
+    JournalShare,
     KollokviumWindow,
     Lesson,
     StudentAcademicRecord,
@@ -355,23 +356,30 @@ def teacher_offerings(*, organization, teacher, period, today=None) -> dict:
     if organization is None or teacher is None or period is None:
         return result
     today = today or timezone.localdate()
-    from .journal_shares import scoped_student_counts
+    from .journal_shares import scoped_held_hours, scoped_student_counts
     from .teacher_journal_list import own_visible_queryset
 
     visible = own_visible_queryset(
         CourseOffering.objects.filter(organization=organization, period=period, is_active=True), teacher, organization
     )
     offerings = list(
-        visible.select_related("subject", "group")
+        visible.select_related("subject", "group", "organization")
         .annotate(
             dash_students=_per_offering(Enrollment.objects.filter(status=Enrollment.Status.ENROLLED), Count("id")),
             # «Passiv» dərs (sahib 2026-11-14) keçirilmiş saat / dərs sayına düşmür.
             dash_held_hours=_per_offering(Lesson.objects.filter(date__lte=today, is_passive=False), Sum("hours")),
             dash_lessons=_per_offering(Lesson.objects.filter(date__lte=today, is_passive=False), Count("id")),
+            dash_shared=Exists(JournalShare.objects.filter(offering=OuterRef("pk"), is_active=True)),
         )
         .order_by("subject__name", "group__name", "pk")
     )
     students = scoped_student_counts(teacher, offerings, {o.pk: int(o.dash_students or 0) for o in offerings})
+    # Bölünmüş jurnal: müəllimin öz payının saatı (jurnal içində gördüyü sütunlar), bütün jurnalın deyil.
+    for offering_id, (hours, count) in scoped_held_hours(
+        teacher, [o for o in offerings if o.dash_shared], today=today
+    ).items():
+        offering = next(o for o in offerings if o.pk == offering_id)
+        offering.dash_held_hours, offering.dash_lessons = hours, count
     rows = [
         {
             "offering_id": offering.id,
