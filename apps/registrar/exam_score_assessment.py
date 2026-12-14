@@ -345,8 +345,11 @@ def appeal_head_only_error() -> ValidationError:
 
 
 def appeal_document_required() -> bool:
-    """Apellyasiya balı yazılanda sənəd məcburidirmi — apellyasiya qərarı ilə EYNİ açar (defolt ``False``)."""
-    from core.runtime_settings_appeals import appeal_document_required as required
+    """Apellyasiya balı yazılanda (midterm + final + 25 %) sənəd məcburidirmi (defolt ``False``).
+
+    Sahib 2026-12-15: AYRI açar ``exam.appeal_score_document_required`` — əvvəl Apellyasiyalar bölməsinin qərar
+    açarı (``exam.appeal_document_required``) ilə ortaq idi; indi ekranın öz tənzimləməsi var."""
+    from core.runtime_settings_appeals import appeal_score_document_required as required
 
     return required()
 
@@ -374,7 +377,7 @@ def decide_after_window(
 
     * ``kind=appeal`` — APELLYASİYA: İmtahan Mərkəzinin rəhbəri və işçisi (sahib 2026-11-18) / RİM rəhbəri /
       superadmin; yazılı səbəb («Qeyd») məcburidir (2026-12-12); sənəd (sətrin
-      və ya vərəqin faylı) yalnız ``exam.appeal_document_required`` yandırılıbsa məcburidir (2026-11-19);
+      və ya vərəqin faylı) yalnız ``exam.appeal_score_document_required`` yandırılıbsa məcburidir (2026-12-15);
     * ``kind=correction`` — yalnız RİM rəhbəri / superadmin, tam təqdimatla (səbəb + qeyd + sənəd);
     * növ yoxdursa — daxil edənin öz pəncərəsi açıqdırsa ``window_edit`` (sənədsiz), yoxsa rədd.
     """
@@ -383,7 +386,7 @@ def decide_after_window(
             raise appeal_head_only_error()
         require_appeal_reason(note, by_user)
         # Sahib 2026-11-19 («sənəd yükləməyə ehtiyac olmasın, indilik opsional olsun»): sənəd yalnız «Sistem
-        # tənzimləmələri» → «Apellyasiya qərarında sənəd məcburidir» YANDIRILIBSA tələb olunur (defolt: söndürülü).
+        # tənzimləmələri» → «…apellyasiya balı üçün sənəd məcburidir (midterm və final)» YANDIRILIBSA (defolt: söndürülü).
         if (
             appeal_document_required()
             and not evidence

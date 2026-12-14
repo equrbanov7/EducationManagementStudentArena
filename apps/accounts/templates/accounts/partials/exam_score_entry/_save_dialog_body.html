@@ -103,12 +103,14 @@ Skan DİALOQUN öz fayl sahəsində (`justification_evidence`) və ya vərəq ka
       </div>
     </div>
   </div>
+  {# 2026-12-15 (sahib): apellyasiyada sənəd «Sistem tənzimləmələri» → `exam.appeal_score_document_required` söndürülübsə #}
+  {# istəyə bağlıdır — ulduz gizlənir, «(istəyə bağlı)» görünür (`exam_score_entry_confirm.js` showJustification). #}
   {# 2026-11-19 (sahib: «sənəd yükləməyə yer də yoxdur»): fayl sahəsi QEYDDƏN ƏVVƏL — əvvəl o, qeydin altında, #}
   {# dialoqun görünən hissəsindən kənarda qalırdı və məcburi sənədin harada seçildiyi bilinmirdi. #}
   {# 2026-09-26 (sahib: «file yükləmə yeri də olsun, məcburi»): skan DİALOQUN İÇİNDƏ seçilir; #}
   {# vərəq kartında seçilmiş fayl da qəbul olunur (server: dialoq faylı üstündür). #}
   <div class="ems-field">
-    <span class="ems-field__label" id="ese-just-file-label">{% trans "Skan edilmiş sənəd (təqdimat / apellyasiya)" context "registrar.exam_score_entry" %}{% if not superadmin_doc_waiver %} <span class="ems-field__req" aria-hidden="true" data-ese-file-req>*</span>{% endif %}</span>
+    <span class="ems-field__label" id="ese-just-file-label">{% trans "Skan edilmiş sənəd (təqdimat / apellyasiya)" context "registrar.exam_score_entry" %}{% if not superadmin_doc_waiver %} <span class="ems-field__req" aria-hidden="true" data-ese-file-req>*</span>{% endif %} <span class="ems-field__opt" data-ese-file-opt hidden>{% trans "(istəyə bağlı)" context "ui.dialog" %}</span></span>
     <label class="ese-drop ese-drop--compact" data-ese-just-drop>
       <input type="file" class="ese-drop__input" name="{{ s.justification_file_field }}"
              accept="{{ s.evidence_accept }}" aria-labelledby="ese-just-file-label" data-ese-just-file>
