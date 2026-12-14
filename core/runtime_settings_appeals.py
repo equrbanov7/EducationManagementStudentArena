@@ -23,6 +23,10 @@ ONSITE_MINUTES_MIN = 0
 ONSITE_MINUTES_MAX = 120
 #: 2026-10-21 (sahib): «Hələlik məcburi olmasa da sənəd yükləmə yeri olsun, sonra məcburi edəcəyik».
 KEY_DOCUMENT_REQUIRED = "exam.appeal_document_required"
+#: 2026-12-15 (sahib): «İmtahan balının daxil edilməsi» ekranında (midterm + final, 25 % apellyasiyası da) İmtahan
+#: Mərkəzi / RİM apellyasiya balını yazanda sənəd — AYRI açar (Apellyasiyalar bölməsinin qərarından asılı deyil).
+#: «Hələlik söndür, sonra məcburi edəcəyik» → defolt söndürülü.
+KEY_SCORE_DOCUMENT_REQUIRED = "exam.appeal_score_document_required"
 
 
 def _default_onsite_minutes() -> int:
@@ -31,6 +35,10 @@ def _default_onsite_minutes() -> int:
 
 def _default_document_required() -> bool:
     return bool(getattr(settings, "APPEAL_DOCUMENT_REQUIRED", False))
+
+
+def _default_score_document_required() -> bool:
+    return bool(getattr(settings, "APPEAL_SCORE_DOCUMENT_REQUIRED", False))
 
 
 def build_specs(spec_cls) -> tuple:
@@ -55,6 +63,18 @@ def build_specs(spec_cls) -> tuple:
                 "Yandırılıbsa apellyasiya qərarı (qəbul/rədd) əsaslandırıcı sənəd (PDF, JPG və ya PNG, 10 MB-dək) "
                 "yüklənmədən yadda saxlanılmır. Söndürüləndə sənəd yükləmək opsionaldır. Qərarı verən müəllimin "
                 "seçilməsi hər iki halda məcburidir.",
+            ),
+        ),
+        spec_cls(
+            KEY_SCORE_DOCUMENT_REQUIRED, GROUP_CODE, "bool", _default_score_document_required,
+            pgettext_lazy(
+                _CTX, "İmtahan balının daxil edilməsində apellyasiya balı üçün sənəd məcburidir (midterm və final)"
+            ),
+            pgettext_lazy(
+                _CTX,
+                "Yandırılıbsa İmtahan Mərkəzi və RİM «Apellyasiya balı»nı (midterm, final və 25% təkrar imtahan) "
+                "apellyasiya sənədi (qərar / ərizə) yüklənmədən yadda saxlaya bilmir. Söndürüləndə təsdiq "
+                "pəncərəsində sənəd sahəsi qalır, amma istəyə bağlıdır. «Qeyd»də səbəb hər iki halda məcburidir.",
             ),
         ),
     )  # fmt: skip
@@ -90,10 +110,22 @@ def appeal_document_required() -> bool:
         return _default_document_required()
 
 
+def appeal_score_document_required() -> bool:
+    """İmtahan balının daxil edilməsində apellyasiya balı üçün sənəd məcburidirmi (midterm + final; defolt ``False``)."""
+    try:
+        from core import runtime_settings
+
+        return bool(runtime_settings.get_bool(KEY_SCORE_DOCUMENT_REQUIRED))
+    except Exception:  # noqa: BLE001 — oxunmasa defolt (söndürülü)
+        return _default_score_document_required()
+
+
 __all__ = [
     "GROUP_CODE",
     "KEY_DOCUMENT_REQUIRED",
+    "KEY_SCORE_DOCUMENT_REQUIRED",
     "appeal_document_required",
+    "appeal_score_document_required",
     "KEY_ONSITE_MINUTES",
     "ONSITE_MINUTES_DEFAULT",
     "appeal_onsite_minutes",

@@ -187,7 +187,7 @@
         }
         var note = host.querySelector("[data-ese-note]");
         if (need === "appeal") {
-            // Sahib 2026-11-19: apellyasiya sənədi defolt opsionaldır (server açarı: `data-appeal-doc-required`).
+            // Sahib 2026-11-19/12-15: sənəd defolt opsional (`data-appeal-doc-required` ← exam.appeal_score_document_required).
             // 2026-12-12 (təhlükəsizlik auditi, EXAMSCORE-02): «Qeyd»də yazılı səbəb məcburidir.
             return appealNoteFilled(host) && (!appealDocRequired(host) || scanSelected(host));
         }
@@ -210,10 +210,10 @@
         }
         // 2026-12-12: apellyasiyada da «Qeyd» məcburidir — ulduz görünür.
         var optionalDoc = need === "appeal" && !appealDocRequired(host);
-        var fileReq = host.querySelector("[data-ese-file-req]");
-        if (fileReq) {
-            fileReq.hidden = optionalDoc;
-        }
+        // 2026-12-15 (sahib): söndürülü açarda sənəd sahəsi qalır — ulduz əvəzinə «(istəyə bağlı)».
+        host.querySelectorAll("[data-ese-file-req], [data-ese-file-opt]").forEach(function (mark) {
+            mark.hidden = mark.hasAttribute("data-ese-file-opt") ? !optionalDoc : optionalDoc;
+        });
         var scanStatus = host.querySelector("[data-ese-scan-status]");
         if (scanStatus) {
             scanStatus.hidden = optionalDoc; // «✗ sənəd seçilməyib» opsional halda göstərilmir
