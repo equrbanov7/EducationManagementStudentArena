@@ -368,6 +368,33 @@ class CoTeacherSameKindHeadingTests(TestCase):
         summary = journal_teaching_summary(self.course, personal_actor=self.aytac, scope=scope)
         self.assertEqual((105, 8), (summary["total"], summary["held_total"]))
 
+    def test_new_lesson_budget_counts_shared_lesson_with_own_students_marks(self):
+        """MR-001698 (2026-12-14, 935 BM): başlıq «Aytac 67 / 75» deyirdi, «+ Yeni dərs» modalı və həddi isə yalnız
+        Aytacın öz dərslərini sayırdı («37 / 75»). Paydakı tələbələrinin qeydi olan həmkar dərsi həddə də düşür."""
+        from apps.registrar import lesson_hours_cap
+        from apps.registrar.journal_teaching_heading import own_share_cap
+        from apps.registrar.models import Enrollment, LessonMark
+
+        student = get_user_model().objects.create_user("coteach-s2", first_name="Tələbə", last_name="S")
+        activate_member(self.org, student, "student")
+        enrollment = Enrollment.objects.create(organization=self.org, student=student, offering=self.course)
+        share = JournalShare.objects.create(organization=self.org, offering=self.course, teacher=self.aytac)
+        share.enrollments.add(enrollment)
+        whole_group = Lesson.objects.create(
+            organization=self.org,
+            offering=self.course,
+            kind="seminar",
+            instructor=self.gunay,
+            hours=2,
+            date=timezone.localdate(),
+        )
+        LessonMark.objects.create(organization=self.org, lesson=whole_group, enrollment=enrollment, status="present")
+        course = CourseOffering.objects.get(pk=self.course.pk)  # memo-suz
+        self.assertEqual(8, own_share_cap(course, self.aytac)["held_total"])
+        with patch("core.academic_rules.kind_hours_cap_enabled", return_value=True):
+            budgets = lesson_hours_cap.modal_budgets(course, ["seminar"], teacher=self.aytac)
+        self.assertIn("8 / 105", budgets[0]["text"])
+
 
 class WholeGroupLabBeforeSplitHeadingTests(TestCase):
     """MR-001015 (2026-12-01): bölgüdən əvvəl bütün qrupla keçirilmiş lab dərsləri hər «Lab-N» sətrinə sayılır;

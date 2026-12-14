@@ -73,14 +73,14 @@ def _scope(offering, kind, teacher, lessons):
     if teacher_id is not None and any(
         lesson.kind == kind and lesson.instructor_id not in (None, teacher_id) for lesson in lessons
     ):
-        from .journal_teaching_heading import _co_teacher_kinds, _without_co_teachers, current_plan
+        from .journal_teaching_heading import _co_teacher_kinds, _without_co_teachers, current_plan, share_rows
 
         own = current_plan(offering, teacher)
         if int(own.get(kind) or 0) > 0:
             mine = [lesson for lesson in lessons if lesson.kind in own]
             co_kinds = _co_teacher_kinds(offering, mine, own, teacher)
             if co_kinds:
-                kept = _without_co_teachers(mine, co_kinds)
+                kept = _without_co_teachers(mine, co_kinds, share_rows(offering, teacher))
                 return int(own[kind]), [lesson for lesson in kept if lesson.kind == kind]
     return planned_kind_hours(offering).get(kind, 0), [lesson for lesson in lessons if lesson.kind == kind]
 
