@@ -17,6 +17,19 @@ yalnız öz məlumatını hesablayır) və müəllim kartı çekməcəsi. Skript
     {% include "surveys/results/_builder_link.html" %}
     {% include "surveys/results/_live_surveys.html" %}
     {% include "surveys/results/_finished_surveys.html" %}
+{% elif rp.state == "no_campaign" and rp.no_responses %}
+    {% comment %}Sahib 2026-12-14: kampaniya var, heç birində cavab yoxdur — bitmiş sorğular ÖNDƏ, boş kampaniya
+    «yox» kimi yox, «iştirakçı olmayıb» kimi izah olunur.{% endcomment %}
+    {% include "surveys/results/_finished_surveys.html" %}
+    {% include "surveys/results/_live_surveys.html" %}
+    {% include "surveys/results/_builder_link.html" %}
+    {% trans "Müəllim qiymətləndirmə kampaniyalarında cavab yoxdur" context "surveys.results" as st_title %}
+    {% if rp.finished_surveys %}
+        {% trans "Bağlanmış kampaniyalarda iştirakçı olmayıb. Keçirilmiş sorğuların nəticələri yuxarıdadır — «Nəticəyə bax» ilə açın." context "surveys.results" as st_body %}
+    {% else %}
+        {% trans "Bağlanmış kampaniyalarda iştirakçı olmayıb; yeni kampaniyada cavablar toplandıqca nəticələr burada görünəcək." context "surveys.results" as st_body %}
+    {% endif %}
+    {% include "partials/ems_ui/_empty.html" with state_title=st_title state_body=st_body state_icon="fa-clipboard-list" %}
 {% elif rp.state == "no_campaign" %}
     {% trans "Hələ heç bir sorğu kampaniyası keçirilməyib" context "surveys.results" as st_title %}
     {% trans "Kampaniya RİM semestr jurnallarını bağlayanda özü açılır; cavablar toplandıqca nəticələr burada görünəcək." context "surveys.results" as st_body %}

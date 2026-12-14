@@ -1,12 +1,12 @@
-import { UI } from './dom.js?v=lx20261208q';
-import { PHASES } from './constants.js?v=lx20261208q';
-import { state } from './state.js?v=lx20261208q';
-import { playRevealSound } from './audio.js?v=lx20261208q';
-import { icon } from './icons.js?v=lx20261208q';
-import { answerTileMarkup, distributionBarsMarkup, optionsLengthClass, tilesGridClass } from './options.js?v=lx20261208q';
-import { nextQuestion } from './api.js?v=lx20261208q';
-import { renderScoreboardStage } from './scoreboard.js?v=lx20261208q';
-import { isFinalReveal, renderFinalSuspenseStage } from './finale_suspense.js?v=lx20261208q';
+import { UI } from './dom.js?v=lx20261214c';
+import { PHASES } from './constants.js?v=lx20261214c';
+import { state } from './state.js?v=lx20261214c';
+import { playRevealSound } from './audio.js?v=lx20261214c';
+import { icon } from './icons.js?v=lx20261214c';
+import { answerTileMarkup, distributionBarsMarkup, optionsLengthClass, tilesGridClass } from './options.js?v=lx20261214c';
+import { nextQuestion } from './api.js?v=lx20261214c';
+import { renderScoreboardStage } from './scoreboard.js?v=lx20261214c';
+import { isFinalReveal, renderFinalSuspenseStage } from './finale_suspense.js?v=lx20261214c';
 import {
     avatarImageMarkup,
     controlsEnabled,
@@ -22,10 +22,11 @@ import {
     revealKey,
     toMs,
     tr,
-} from './utils.js?v=lx20261208q';
-import { clearPhaseLoop, isCurrentPhase, schedulePhaseLoop, setPresentationMarkup, setSessionState } from './presentation.js?v=lx20261208q';
-import { powerBadgesMarkup, powerSceneClass, quadStatMarkup } from './power_markup.js?v=lx20261208q';
-import { bombCountStatMarkup, handleRevealPower } from './powerups.js?v=lx20261208q';
+} from './utils.js?v=lx20261214c';
+import { clearPhaseLoop, isCurrentPhase, schedulePhaseLoop, setPresentationMarkup, setSessionState } from './presentation.js?v=lx20261214c';
+import { powerBadgesMarkup, powerSceneClass, quadStatMarkup } from './power_markup.js?v=lx20261214c';
+import { bombCountStatMarkup, handleRevealPower } from './powerups.js?v=lx20261214c';
+import { creaturesOnReveal } from './creatures.js?v=lx20261214c';
 
 export function destroyRevealChart() {
     /* Chart.js artıq işlədilmir (xüsusi CSS sütunları) — köhnə çağırışlar üçün no-op. */
@@ -267,6 +268,8 @@ export function applyRevealState(payload, question) {
     updateStreaks(state.currentReveal);
     // 2026-11-10: bomba partlayışı / ×2 parıltısı (idempotent — açarla).
     handleRevealPower(state.currentReveal);
+    // 2026-12-14: düz cavab göstərilir — əjdaha alovu (tək sual) / dinozavr nərəsi (cüt sual).
+    creaturesOnReveal(state.currentReveal, state.currentQuestion);
 
     clearTimeout(state.autoRevealTimeout);
     clearTimeout(state.allAnsweredTimeout);

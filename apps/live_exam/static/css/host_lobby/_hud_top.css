@@ -1,0 +1,185 @@
+/* ═══ Aparıcı ekranı — ÜST SIRA səliqəsi (sahib 2026-12-14) ═══
+ * «Bomba, 2x, 4x — yuxarıda, sualın üstündə, səhnənin ortasında olsun»; «PİN az yer tutsun»;
+ * «soldakı səs / tənzimləmə düymələri iç-içə girib».
+ *
+ * Üst sıra (y = 16…64 px, hər ekranda eyni hündürlük):
+ *   sol   — panel düyməsi (48×48) + səs düymələri (aralarında 8 px, üst-üstə düşmür);
+ *   orta  — güc rejimləri dok-u (sual / reveal vaxtı kompakt «həb» düymələr);
+ *   sağ   — «Cavabı göstər» / «Növbəti» (#hostQuickActions).
+ * Sual başlığı (`.hx-qhead`: «Sual N / M», vaxt, nişanlar, kiçik PIN çipi) üst sıranın ALTINDAN başlayır
+ * (`--hx-top`), sual kartı və cavab plitələri dok-la kəsişmir. Lobbidə dok əvvəlki kimi aşağı sağdadır
+ * (yuxarıda qoşulma kartları var). _powerups*.css-dən SONRA yüklənir. */
+
+/* ── Üst sıranın hündürlüyü: başlıq 16 + 48 + 8 px boşluqdan aşağı ── */
+body.host-presentation-page {
+    --hx-top: clamp(72px, 7.6vh, 92px);
+    --hx-topbar-y: 16px;
+    --hx-topbar-h: 48px;
+}
+
+/* ── Sol: panel düyməsi ikon ölçüsündə (əvvəl 66 px idi → səs düyməsinin altına girirdi) ── */
+body.host-presentation-page .host-sidebar-edge-toggle {
+    top: var(--hx-topbar-y);
+    width: var(--hx-topbar-h);
+    min-width: var(--hx-topbar-h);
+    height: var(--hx-topbar-h);
+    min-height: var(--hx-topbar-h);
+    padding: 0;
+    border-radius: 50%;
+}
+
+body.host-presentation-page .host-sidebar-edge-toggle .hx-icon { width: 22px; height: 22px; }
+
+/* səs: panel düyməsinin sağında, 8 px aralı; düymələr üst sıranın ortasına düzlənir */
+body.host-presentation-page .hx-sound {
+    top: var(--hx-topbar-y);
+    left: 16px;
+    align-items: center;
+    min-height: var(--hx-topbar-h);
+}
+
+body.host-presentation-page.has-controls .hx-sound { left: calc(16px + var(--hx-topbar-h) + 8px); }
+body.host-presentation-page .hx-sound__more { margin-top: 0; }
+body.host-presentation-page .hx-sound__panel { top: calc(var(--hx-topbar-h) + 8px); }
+/* «səsi aktivləşdir» ipucu səs düymələrinin altında — üst sıranı itələmir */
+body.host-presentation-page .hx-sound__hint { position: absolute; top: calc(var(--hx-topbar-h) + 8px); left: 0; white-space: nowrap; }
+body.host-presentation-page .hx-sound.is-open .hx-sound__hint { display: none; }
+
+/* sağ: «Cavabı göstər» eyni sırada, eyni hündürlükdə */
+body.host-presentation-page .host-quick-actions { top: var(--hx-topbar-y); min-height: var(--hx-topbar-h); }
+body.host-presentation-page .host-quick-action { min-height: var(--hx-topbar-h); }
+
+/* ── Sual başlığı: PIN kiçik çip (gec qoşulma açıqdırsa), sağa sıxılır ── */
+.hx-qhead .hx-pin-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-left: auto;
+    padding: 4px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(8, 11, 36, 0.35);
+    font: 700 clamp(11px, 0.8cqw, 14px)/1.2 var(--hx-font);
+    color: var(--hx-muted);
+    opacity: 0.85;
+}
+
+.hx-pin-chip__label { font-size: 0.82em; letter-spacing: 0.14em; text-transform: uppercase; }
+.hx-pin-chip strong { font: 800 1.05em/1 var(--hx-display); letter-spacing: 0.06em; color: #fff; }
+
+/* ── Güc dok-u: sual / reveal vaxtı ÜST ORTADA, kompakt ──────────────── */
+body.host-presentation-page[data-session-state="question"] .hx-power-dock,
+body.host-presentation-page[data-session-state="reveal"] .hx-power-dock {
+    top: var(--hx-topbar-y);
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    align-items: center;
+    gap: 6px;
+    height: var(--hx-topbar-h);
+    padding: 4px;
+    border: 1px solid var(--hx-line);
+    border-radius: 999px;
+    background: rgba(8, 11, 36, 0.62);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transform: translateX(-50%);
+}
+
+:is(body[data-session-state="question"], body[data-session-state="reveal"]).host-presentation-page .hx-power {
+    --pw: 38px;
+    grid-template-columns: var(--pw) auto;
+    grid-template-rows: var(--pw);
+    align-items: center;
+    justify-items: start;
+    gap: 8px;
+    width: auto;
+    height: var(--pw);
+    padding: 0 12px 0 0;
+    border-radius: 999px;
+    transition: background-color 0.2s ease;
+}
+
+:is(body[data-session-state="question"], body[data-session-state="reveal"]).host-presentation-page .hx-power:not(:disabled):hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+:is(body[data-session-state="question"], body[data-session-state="reveal"]).host-presentation-page .hx-power__halo,
+:is(body[data-session-state="question"], body[data-session-state="reveal"]).host-presentation-page .hx-power__ring {
+    left: 0;
+    margin-left: 0;
+}
+
+:is(body[data-session-state="question"], body[data-session-state="reveal"]).host-presentation-page .hx-power__art {
+    border-width: 1px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    animation: none;
+}
+
+:is(body[data-session-state="question"], body[data-session-state="reveal"]).host-presentation-page .hx-power:not(:disabled):hover .hx-power__art {
+    transform: scale(1.06);
+}
+
+:is(body[data-session-state="question"], body[data-session-state="reveal"]).host-presentation-page .hx-power__text {
+    justify-items: start;
+    gap: 2px;
+    font-size: 12px;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    text-shadow: none;
+}
+
+:is(body[data-session-state="question"], body[data-session-state="reveal"]).host-presentation-page .hx-power__state {
+    padding: 1px 6px;
+    font-size: 9px;
+}
+
+/* yanan fitil — kompakt ikonun sağ üst küncündə */
+:is(body[data-session-state="question"], body[data-session-state="reveal"]).host-presentation-page .hx-power__fuse {
+    top: 0;
+    right: auto;
+    left: calc(var(--pw) * 0.74);
+    width: 7px;
+    height: 7px;
+}
+
+/* «canlı» nöqtə — ikonun sol üst küncü (mətnin üstünə düşməsin) */
+:is(body[data-session-state="question"], body[data-session-state="reveal"]).host-presentation-page .hx-power.is-live::before {
+    top: -2px;
+    right: auto;
+    left: -2px;
+    width: 9px;
+    height: 9px;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28);
+}
+
+:is(body[data-session-state="question"], body[data-session-state="reveal"]).host-presentation-page .hx-power__spark {
+    left: calc(var(--pw) / 2);
+}
+
+/* Açıq rejimdə «həb» özü də rəngə boyanır — uzaqdan oxunsun */
+:is(body[data-session-state="question"], body[data-session-state="reveal"]).host-presentation-page .hx-power--bomb.is-on { background: rgba(255, 77, 109, 0.18); }
+:is(body[data-session-state="question"], body[data-session-state="reveal"]).host-presentation-page .hx-power--double.is-on { background: rgba(255, 209, 102, 0.16); }
+:is(body[data-session-state="question"], body[data-session-state="reveal"]).host-presentation-page .hx-power--quad.is-on { background: rgba(34, 211, 238, 0.16); }
+
+/* Dar səhnə (proyektor 1024 və ya panel açıq): yalnız ikon + vəziyyət nöqtəsi, mətn gizli (aria-label qalır) */
+@container hxstage (max-width: 1100px) {
+    .hx-power-dock .hx-power__label { display: none; }
+}
+
+@container hxstage (max-width: 760px) {
+    .hx-power-dock .hx-power__text { display: none; }
+    .hx-power-dock .hx-power { padding-right: 0; }
+}
+
+/* Çox alçaq ekran (≤ 620 px): üst sıra sıxılır */
+@media (max-height: 620px) {
+    body.host-presentation-page { --hx-top: 66px; --hx-topbar-y: 10px; --hx-topbar-h: 44px; }
+}
+
+/* ── Sol panel «Oyun effektləri»: ikon + mətn + keçid bir sırada ──
+ * host_lobby_shell/_part1.css (`.host-settings-item`, eyni spesifiklik, SONRA yüklənir) sütunları
+ * `minmax(0,1fr) auto`-ya qaytarırdı → ikon 0 px sütunda mətnin üstünə düşür, keçid ayrıca sətrə sürüşürdü. */
+.control-power .control-power__item { grid-template-columns: 34px minmax(0, 1fr) auto; }

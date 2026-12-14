@@ -26,11 +26,15 @@ from . import filters as flt
 def campaign_choices(organization) -> list:
     """Dövr seçicisi üçün YÜNGÜL kampaniya siyahısı (1 sorğu, yeni dövr birinci):
     ``[{"id", "period_id", "period_name", "academic_year", "start_date",
-    "effective_status", "min_group_size", "results_published"}]`` — ``campaigns_for``-dan fərqli olaraq
-    cavab/qəbz saylarını hesablamır."""
+    "effective_status", "min_group_size", "results_published", "has_responses"}]`` — ``campaigns_for``-dan
+    fərqli olaraq cavab/qəbz saylarını hesablamır; ``has_responses`` yalnız «ən azı bir qəbz və ya cavab var» (EXISTS).
+
+    Sahib 2026-12-14: defolt dövr cavabsız kampaniyaya (səhvən açılıb bağlanmış, 0 hədəf) düşüb bölməni
+    «boş» göstərirdi — ``results_filters`` defoltu ``has_responses`` olan ən yeni kampaniyaya qoyur."""
+    from django.db.models import Exists, OuterRef
     from django.utils import timezone
 
-    from ..models import SurveyCampaign
+    from ..models import SurveyCampaign, SurveyReceipt, SurveyResponse
 
     if organization is None:
         return []
@@ -45,9 +49,14 @@ def campaign_choices(organization) -> list:
             "effective_status": campaign.effective_status(today),
             "min_group_size": campaign.min_group_size,
             "results_published": campaign.results_published_at is not None,
+            "has_responses": campaign.has_receipts or campaign.has_answers,
         }
         for campaign in SurveyCampaign.objects.filter(organization=organization)
         .select_related("period")
+        .annotate(
+            has_receipts=Exists(SurveyReceipt.objects.filter(campaign_id=OuterRef("pk"))),
+            has_answers=Exists(SurveyResponse.objects.filter(campaign_id=OuterRef("pk"))),
+        )
         .order_by("-period__start_date", "-created_at")
     ]
 

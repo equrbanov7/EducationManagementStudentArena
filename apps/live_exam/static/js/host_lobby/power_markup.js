@@ -1,9 +1,9 @@
 /* power_markup.js — güc rejimlərinin (💣 bomba, ×2 xal, ×4 / sıfır) SAF markup köməkçiləri (2026-11-10, 2026-12-08).
  * DOM-a toxunmur; question.js / reveal.js / powerups.js istifadə edir (dövri import yoxdur).
  * Qayda serverdədir: `question.is_bomb` / `is_double` / `is_quad` nəşrdə dondurulmuş bayraqlardır. */
-import { icon } from './icons.js?v=lx20261208q';
-import { esc, tr } from './utils.js?v=lx20261208q';
-import { BOMB_SVG, QUAD_SVG } from './power_art.js?v=lx20261208q';
+import { icon } from './icons.js?v=lx20261214c';
+import { esc, tr } from './utils.js?v=lx20261214c';
+import { BOMB_SVG, QUAD_SVG } from './power_art.js?v=lx20261214c';
 
 export const isBombQuestion = (question) => Boolean(question?.is_bomb);
 export const isDoubleQuestion = (question) => Boolean(question?.is_double);

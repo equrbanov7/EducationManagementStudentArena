@@ -1,12 +1,13 @@
-import { UI } from './dom.js?v=lx20261208q';
-import { state } from './state.js?v=lx20261208q';
-import { stopAllLoops, stopDanceBeat, stopLobbyMusic, syncLobbyMusic } from './audio.js?v=lx20261208q';
-import { stopStatePolling } from './api.js?v=lx20261208q';
-import { renderIdleStage, resetLobbyStage } from './lobby.js?v=lx20261208q';
-import { teardownStage } from './stage.js?v=lx20261208q';
-import { cancelWipe } from './transitions.js?v=lx20261208q';
-import { fmt, log, markStateMutation, notifyHostShell, safeDisplay, tr } from './utils.js?v=lx20261208q';
-import { hydrateCodeText } from './code_text.js?v=lx20261208q';
+import { UI } from './dom.js?v=lx20261214c';
+import { state } from './state.js?v=lx20261214c';
+import { stopAllLoops, stopDanceBeat, stopLobbyMusic, syncLobbyMusic } from './audio.js?v=lx20261214c';
+import { stopStatePolling } from './api.js?v=lx20261214c';
+import { renderIdleStage, resetLobbyStage } from './lobby.js?v=lx20261214c';
+import { teardownStage } from './stage.js?v=lx20261214c';
+import { cancelWipe } from './transitions.js?v=lx20261214c';
+import { fmt, log, markStateMutation, notifyHostShell, safeDisplay, tr } from './utils.js?v=lx20261214c';
+import { hydrateCodeText } from './code_text.js?v=lx20261214c';
+import { syncCreatures } from './creatures.js?v=lx20261214c';
 
 let presenterWindowRef = null;
 
@@ -167,6 +168,7 @@ export function setSessionState(nextState) {
     }
 
     syncLobbyMusic();
+    syncCreatures(); // 2026-12-14: dinozavr / əjdaha — lobbi ambiyansı, cavab pəncərəsində çəkilir
     if (previous !== nextState) {
         log(fmt(tr("stateLog", "State: {state}"), { state: stateLabel(nextState) }));
     }

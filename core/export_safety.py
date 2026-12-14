@@ -33,6 +33,15 @@ CONTROL_TRIGGERS: tuple[str, ...] = ("\t", "\r", "\n")
 #: hərfi mətn kimi göstərir.
 NEUTRAL_PREFIX = "'"
 
+#: UTF-8 BOM — Excel onsuz faylı ANSI (cp1254/cp1251) kimi oxuyur, «ə» → «É™».
+UTF8_BOM = "\ufeff"
+
+#: Excel CSV ayırıcısı. 2026-12-14: az_AZ / en_AZ / ru_RU / tr_TR regional
+#: ayarlarında onluq ayırıcı «,» olduğundan Excel siyahı ayırıcısı kimi «;»
+#: gözləyir — vergüllü CSV açılanda bütün sətir A sütununa düşür. ``sep=;``
+#: ilk sətri İSTİFADƏ OLUNMUR: onunla Excel BOM-u nəzərə almır (mojibake).
+EXCEL_CSV_DELIMITER = ";"
+
 
 def is_formula_like(value: Any) -> bool:
     """*value* cədvəl proqramında formula kimi şərh oluna bilərmi (yalnız ``str``)."""
@@ -84,6 +93,23 @@ def safe_csv_writer(fileobj, *args, **kwargs) -> SafeCsvWriter:
     return SafeCsvWriter(csv.writer(fileobj, *args, **kwargs))
 
 
+def excel_csv_writer(fileobj, **kwargs) -> SafeCsvWriter:
+    """Excel-də birbaşa açılan CSV: əvvəlcə UTF-8 BOM, sonra ``;`` ayırıcılı neytrallaşdıran yazıcı.
+
+    *fileobj* ``write(str)`` dəstəkləməlidir (``HttpResponse``, ``io.StringIO``).
+    """
+    fileobj.write(UTF8_BOM)
+    kwargs.setdefault("delimiter", EXCEL_CSV_DELIMITER)
+    return safe_csv_writer(fileobj, **kwargs)
+
+
+def single_line(value: Any) -> Any:
+    """``str`` dəyərdə sətir sonu / tab / təkrar boşluqları tək boşluğa endir (CSV xanası bir sətir olsun)."""
+    if not isinstance(value, str):
+        return value
+    return " ".join(value.split())
+
+
 def sheet_append(sheet, row: Iterable[Any]) -> None:
     """``openpyxl`` ``Worksheet.append`` — xanalar neytrallaşdırılaraq."""
     sheet.append(neutralise_row(row))
@@ -102,13 +128,17 @@ def sheet_cell(sheet, *, row: int, column: int, value: Any = None):
 
 __all__ = [
     "CONTROL_TRIGGERS",
+    "EXCEL_CSV_DELIMITER",
     "FORMULA_TRIGGERS",
     "NEUTRAL_PREFIX",
+    "UTF8_BOM",
     "SafeCsvWriter",
+    "excel_csv_writer",
     "is_formula_like",
     "neutralise_cell",
     "neutralise_row",
     "safe_csv_writer",
     "sheet_append",
     "sheet_cell",
+    "single_line",
 ]

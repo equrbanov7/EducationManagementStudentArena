@@ -132137,3 +132137,40 @@ msgstr ""
 "«protected» — the group has enough answers, but it is hidden so that the "
 "figure of a small neighbouring group (e.g. «Staff member») cannot be worked "
 "out by subtracting from the total."
+
+#, python-format
+msgctxt "surveys.results"
+msgid "%(label)s — cavab yoxdur"
+msgstr "%(label)s — no responses"
+
+msgctxt "surveys.results"
+msgid "Müəllim qiymətləndirmə kampaniyalarında cavab yoxdur"
+msgstr "No responses in teacher evaluation campaigns"
+
+msgctxt "surveys.results"
+msgid "Bağlanmış kampaniyalarda iştirakçı olmayıb. Keçirilmiş sorğuların nəticələri yuxarıdadır — «Nəticəyə bax» ilə açın."
+msgstr "The closed campaigns had no participants. Results of the surveys held are above — open them with «View results»."
+
+msgctxt "surveys.results"
+msgid "Bağlanmış kampaniyalarda iştirakçı olmayıb; yeni kampaniyada cavablar toplandıqca nəticələr burada görünəcək."
+msgstr "The closed campaigns had no participants; results will appear here as responses are collected in a new campaign."
+
+msgctxt "surveys.results"
+msgid "Bu kampaniyada cavab toplanmayıb"
+msgstr "No responses were collected in this campaign"
+
+msgctxt "surveys.results"
+msgid "Kampaniya bağlanıb, lakin iştirakçı olmayıb — göstəriləcək nəticə yoxdur. Başqa dövr seçin."
+msgstr "The campaign is closed but had no participants — there are no results to show. Choose another period."
+
+msgctxt "live_exam.power_modes"
+msgid "Dinozavr və əjdaha"
+msgstr "Dinosaur and dragon"
+
+msgctxt "live_exam.power_modes"
+msgid "Düz cavab göstəriləndə əjdaha alov püskürür, dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir."
+msgstr "When the correct answer is shown, the dragon breathes fire and the dinosaur stomps and roars; both dance in the finale."
+
+msgctxt "live_exam.power_modes"
+msgid "Səhnədə iki cizgi personajı: lobbidə dinozavr gəzir, əjdaha uçur; düz cavab göstəriləndə əjdaha alov püskürür və ya dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir. Cavab verilərkən plitələrin üstünə çıxmırlar."
+msgstr "Two cartoon characters on stage: in the lobby the dinosaur walks and the dragon flies; when the correct answer is shown the dragon breathes fire or the dinosaur stomps and roars; both dance in the finale. They never cover the answer tiles while players are answering."

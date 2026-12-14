@@ -1,10 +1,10 @@
-import { PHASES, SCOREBOARD_ROWS } from './constants.js?v=lx20261208q';
-import { state } from './state.js?v=lx20261208q';
-import { playScoreboardSound } from './audio.js?v=lx20261208q';
-import { icon } from './icons.js?v=lx20261208q';
-import { setPresentationMarkup } from './presentation.js?v=lx20261208q';
-import { isFormal } from './style_mode.js?v=lx20261208q';
-import { avatarImageMarkup, countUp, esc, fmt, formatNumber, progressLabel, reducedMotion, tr } from './utils.js?v=lx20261208q';
+import { PHASES, SCOREBOARD_ROWS } from './constants.js?v=lx20261214c';
+import { state } from './state.js?v=lx20261214c';
+import { playScoreboardSound } from './audio.js?v=lx20261214c';
+import { icon } from './icons.js?v=lx20261214c';
+import { setPresentationMarkup } from './presentation.js?v=lx20261214c';
+import { isFormal } from './style_mode.js?v=lx20261214c';
+import { avatarImageMarkup, countUp, esc, fmt, formatNumber, progressLabel, reducedMotion, tr } from './utils.js?v=lx20261214c';
 
 /* Liderlər lövhəsi: sətirlər YENİ sırada render olunur, sonra hər biri köhnə
  * yerindən (previous_top) yeni yerinə «FLIP» ilə sürüşür; xal əvvəlki xaldan

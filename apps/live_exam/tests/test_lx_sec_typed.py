@@ -87,7 +87,7 @@ class ResultsExportTest(_TypedBase):
         response = login_client(self.author, self.org).get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response["Content-Type"].startswith("text/csv"))
-        rows = list(csv.reader(io.StringIO(response.content.decode("utf-8-sig"))))
+        rows = list(csv.reader(io.StringIO(response.content.decode("utf-8-sig")), delimiter=";"))
         body = rows[1:]
         self.assertEqual(len(body), 3)
         cells = [cell for row in body for cell in row]

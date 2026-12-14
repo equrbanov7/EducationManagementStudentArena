@@ -1,12 +1,12 @@
-import { $, UI } from './dom.js?v=lx20261208q';
-import { PHASES } from './constants.js?v=lx20261208q';
-import { state } from './state.js?v=lx20261208q';
-import { playAllAnswered, playCountdownSound, playIntroSound, playTick, playTimeUp, playWhoosh } from './audio.js?v=lx20261208q';
-import { icon } from './icons.js?v=lx20261208q';
-import { answerTileMarkup, optionsLengthClass, tilesGridClass } from './options.js?v=lx20261208q';
-import { revealQuestion } from './api.js?v=lx20261208q';
-import { playWipe } from './transitions.js?v=lx20261208q';
-import { secondsLabel } from './time_setting.js?v=lx20261208q';
+import { $, UI } from './dom.js?v=lx20261214c';
+import { PHASES } from './constants.js?v=lx20261214c';
+import { state } from './state.js?v=lx20261214c';
+import { playAllAnswered, playCountdownSound, playIntroSound, playTick, playTimeUp, playWhoosh } from './audio.js?v=lx20261214c';
+import { icon } from './icons.js?v=lx20261214c';
+import { answerTileMarkup, optionsLengthClass, tilesGridClass } from './options.js?v=lx20261214c';
+import { revealQuestion } from './api.js?v=lx20261214c';
+import { playWipe } from './transitions.js?v=lx20261214c';
+import { secondsLabel } from './time_setting.js?v=lx20261214c';
 import {
     controlsEnabled,
     esc,
@@ -19,10 +19,10 @@ import {
     questionKey,
     toMs,
     tr,
-} from './utils.js?v=lx20261208q';
-import { clearPhaseLoop, isCurrentPhase, schedulePhaseLoop, setPresentationMarkup, setSessionState } from './presentation.js?v=lx20261208q';
-import { bombSceneMarkup, doubleSceneMarkup, powerBadgesMarkup, powerSceneClass, quadBannerMarkup, quadSceneMarkup } from './power_markup.js?v=lx20261208q';
-import { setQuestionRerenderHook, syncPowerAmbience } from './powerups.js?v=lx20261208q';
+} from './utils.js?v=lx20261214c';
+import { clearPhaseLoop, isCurrentPhase, schedulePhaseLoop, setPresentationMarkup, setSessionState } from './presentation.js?v=lx20261214c';
+import { bombSceneMarkup, doubleSceneMarkup, powerBadgesMarkup, powerSceneClass, quadBannerMarkup, quadSceneMarkup } from './power_markup.js?v=lx20261214c';
+import { setQuestionRerenderHook, syncPowerAmbience } from './powerups.js?v=lx20261214c';
 
 const isTextQuestion = (question) => String(question?.answer_input || "choice") === "text";
 
@@ -74,7 +74,8 @@ function timePillMarkup(question) {
 function lateJoinPinMarkup() {
     if (state.sessionSettings?.late_join_enabled === false || state.isLocked) return "";
     const hint = tr("lateJoinPinHint", "Gecikənlər bu PIN ilə qoşula bilər");
-    return `<span class="hx-pill hx-pill--pin" title="${esc(hint)}" aria-label="${esc(hint)}: ${esc(CONFIG.pin)}">${icon("users")}<span>PIN</span><strong>${esc(CONFIG.pin)}</strong></span>`;
+    // 2026-12-14 (sahib): «PİN az yer tutsun» — böyük həb yox, başlığın sağında kiçik çip.
+    return `<span class="hx-pin-chip" title="${esc(hint)}" aria-label="${esc(hint)}: ${esc(CONFIG.pin)}"><span class="hx-pin-chip__label">PIN</span><strong>${esc(CONFIG.pin)}</strong></span>`;
 }
 
 function headMarkup(question) {

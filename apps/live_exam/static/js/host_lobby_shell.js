@@ -65,10 +65,12 @@ document.addEventListener("DOMContentLoaded", () => {
         ["settingDoubleMode", "double_mode"],
         ["settingQuadMode", "quad_mode"],
         ["settingFinaleDance", "finale_dance"],
+        ["settingCreatureShow", "creature_show"],
         ["controlBombMode", "bomb_mode"],
         ["controlDoubleMode", "double_mode"],
         ["controlQuadMode", "quad_mode"],
         ["controlFinaleDance", "finale_dance"],
+        ["controlCreatureShow", "creature_show"],
     ].map(([id, key]) => [document.getElementById(id), key]).filter(([element]) => Boolean(element));
 
     const copy = {

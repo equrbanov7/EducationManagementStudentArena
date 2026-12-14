@@ -1,10 +1,10 @@
 // LX-FE-PLAYER (2026-09-29): köməkçi görünüşlər — ilk yüklənmə, «müəllimi gözləyirik»,
 // «oyunçu sessiyada yoxdur» (403: silinib / token etibarsız).
-import { BOOTSTRAP, PHASES } from './config.js?v=lx20261208q';
-import { state } from './state.js?v=lx20261208q';
-import { announce, setQuestionChip, setTimer, stopTimeBar } from './ui.js?v=lx20261208q';
-import { esc, tr } from './utils.js?v=lx20261208q';
-import { mountView } from './views.js?v=lx20261208q';
+import { BOOTSTRAP, PHASES } from './config.js?v=lx20261214c';
+import { state } from './state.js?v=lx20261214c';
+import { announce, setQuestionChip, setTimer, stopTimeBar } from './ui.js?v=lx20261214c';
+import { esc, tr } from './utils.js?v=lx20261214c';
+import { mountView } from './views.js?v=lx20261214c';
 
 export function renderBoot() {
     mountView(

@@ -1,11 +1,11 @@
-import { UI } from './dom.js?v=lx20261208q';
-import { LOBBY_RESYNC_INTERVAL_MS, STATE_POLL_INTERVAL_MS } from './constants.js?v=lx20261208q';
-import { state } from './state.js?v=lx20261208q';
-import { applySessionSettings } from './settings.js?v=lx20261208q';
-import { rebuildLobbyCloud, renderIdleStage } from './lobby.js?v=lx20261208q';
-import { applyStateSnapshot } from './snapshot.js?v=lx20261208q';
-import { openPresenterWindow } from './presentation.js?v=lx20261208q';
-import { fmt, log, notifyHostShell, tr, updateServerTimeOffset } from './utils.js?v=lx20261208q';
+import { UI } from './dom.js?v=lx20261214c';
+import { LOBBY_RESYNC_INTERVAL_MS, STATE_POLL_INTERVAL_MS } from './constants.js?v=lx20261214c';
+import { state } from './state.js?v=lx20261214c';
+import { applySessionSettings } from './settings.js?v=lx20261214c';
+import { rebuildLobbyCloud, renderIdleStage } from './lobby.js?v=lx20261214c';
+import { applyStateSnapshot } from './snapshot.js?v=lx20261214c';
+import { openPresenterWindow } from './presentation.js?v=lx20261214c';
+import { fmt, log, notifyHostShell, tr, updateServerTimeOffset } from './utils.js?v=lx20261214c';
 
 let playWS = null;
 // Eyni URL-ə eyni anda ikinci POST göndərilmir (sürətli təkrar kliklər → 409 yox).

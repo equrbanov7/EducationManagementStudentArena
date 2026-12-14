@@ -1,5 +1,5 @@
-import { state } from './state.js?v=lx20261208q';
-import { isFormal } from './style_mode.js?v=lx20261208q';
+import { state } from './state.js?v=lx20261214c';
+import { isFormal } from './style_mode.js?v=lx20261214c';
 
 /* ═══════════════════════════════════════════════════════════════════
  *  SƏS MÜHƏRRİKİ (2026-09-29 LX-FE-STAGE) — yalnız WebAudio sintezi, fayl yoxdur.
@@ -519,4 +519,27 @@ export function playPowerArm(key, on) {
     const t = c.currentTime + 0.01;
     tone({ f: on ? 220 : 520, f2: on ? 620 : 180, glide: 0.18, t, type: "triangle", g: 0.07, a: 0.01, r: 0.22, lp: 2400 });
     noise({ ft: "bandpass", f: on ? 1800 : 900, q: 4, t: t + 0.12, g: 0.09, a: 0.001, r: 0.05 });
+}
+
+/** 2026-12-14: dinozavr nərəsi — aşağı «hırıltı» (sawtooth, lowpass) + boğaz küyü, sonda yüngül düşüş. */
+export function playRoar(key) {
+    const c = live();
+    if (!c || !once(key)) return;
+    const t = c.currentTime + 0.01;
+    tone({ f: 92, f2: 64, glide: 0.9, t, type: "sawtooth", g: 0.11, a: 0.06, hold: 0.35, r: 0.5, lp: 700, q: 4 });
+    tone({ f: 138, f2: 90, glide: 0.8, t: t + 0.02, type: "square", g: 0.035, a: 0.08, hold: 0.3, r: 0.4, lp: 900 });
+    noise({ ft: "bandpass", f: 520, f2: 260, glide: 0.8, q: 2.5, t, g: 0.12, a: 0.05, hold: 0.35, r: 0.45 });
+}
+
+/** 2026-12-14: əjdaha alovu — gurultulu «fşşş» (küy süzgəci yuxarıdan aşağı sürüşür) + çatırtılar. */
+export function playFireBreath(key) {
+    const c = live();
+    if (!c || !once(key)) return;
+    const t = c.currentTime + 0.01;
+    noise({ ft: "lowpass", f: 3200, f2: 600, glide: 1.1, t, g: 0.2, a: 0.08, hold: 0.5, r: 0.6 });
+    noise({ ft: "bandpass", f: 1400, q: 0.8, t: t + 0.04, g: 0.08, a: 0.1, hold: 0.4, r: 0.5 });
+    tone({ f: 70, f2: 50, glide: 0.9, t, type: "sine", g: 0.08, a: 0.1, hold: 0.4, r: 0.5 });
+    for (let i = 0; i < 6; i += 1) {
+        noise({ ft: "highpass", f: 3000 + Math.random() * 3000, t: t + 0.15 + Math.random() * 0.9, g: 0.04, a: 0.002, r: 0.05 });
+    }
 }

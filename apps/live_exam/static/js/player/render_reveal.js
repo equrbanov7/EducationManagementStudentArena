@@ -2,14 +2,14 @@
 // Yalnız serverin göndərdiyi məlumat göstərilir: şəxsi nəticə (`player_answer`), `rank`,
 // `gap_to_next`, `next_nickname`, `streak`, multi üçün `correct_selected/total_correct`,
 // yazılı cavab üçün `your_text`/`accepted_answers`. Sahə yoxdursa — o hissə sadəcə göstərilmir.
-import { LEADERBOARD_LIMIT, PHASES, prefersReducedMotion } from './config.js?v=lx20261208q';
-import { playSound } from './audio.js?v=lx20261208q';
-import { buzz, HAPTIC } from './haptics.js?v=lx20261208q';
-import { optionLabel, optionMark, toneIndex } from './shapes.js?v=lx20261208q';
-import { isFormal } from '../host_lobby/style_mode.js?v=lx20261208q';
-import { state } from './state.js?v=lx20261208q';
-import { previousRank, rememberRank } from './stats.js?v=lx20261208q';
-import { announce, setQuestionChip, setRank, setScore, setTimer, stopTimeBar } from './ui.js?v=lx20261208q';
+import { LEADERBOARD_LIMIT, PHASES, prefersReducedMotion } from './config.js?v=lx20261214c';
+import { playSound } from './audio.js?v=lx20261214c';
+import { buzz, HAPTIC } from './haptics.js?v=lx20261214c';
+import { optionLabel, optionMark, toneIndex } from './shapes.js?v=lx20261214c';
+import { isFormal } from '../host_lobby/style_mode.js?v=lx20261214c';
+import { state } from './state.js?v=lx20261214c';
+import { previousRank, rememberRank } from './stats.js?v=lx20261214c';
+import { announce, setQuestionChip, setRank, setScore, setTimer, stopTimeBar } from './ui.js?v=lx20261214c';
 import {
     esc,
     fmt,
@@ -26,10 +26,10 @@ import {
     showQuestionsOnDevices,
     toInt,
     tr,
-} from './utils.js?v=lx20261208q';
-import { mountView } from './views.js?v=lx20261208q';
-import { CHECK_SVG } from './render_round.js?v=lx20261208q';
-import { doubleChipMarkup, HOURGLASS_ICON, quadMissed, resultIsDouble } from './powerups.js?v=lx20261208q';
+} from './utils.js?v=lx20261214c';
+import { mountView } from './views.js?v=lx20261214c';
+import { CHECK_SVG } from './render_round.js?v=lx20261214c';
+import { doubleChipMarkup, HOURGLASS_ICON, quadMissed, resultIsDouble } from './powerups.js?v=lx20261214c';
 
 const CROSS_SVG =
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
