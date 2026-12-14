@@ -16,7 +16,7 @@
 }
 
 /* ── Səhnə dok-u: 💣 və ×2 ikon-düymələri (powerups.js #presentationStage içinə qurur) ────────
- * Səhnənin aşağı sağ küncündə, həmişə görünür (lobbi / sual / reveal; final səhnəsində gizli).
+ * Lobbidə səhnənin aşağı sağ küncündə; sual / reveal vaxtı üst sırada ortada (_hud_top.css); finalda gizli.
  * Söndürülmüş: tutqun, yüngül üzmə. Açıq: bomba — fitil yanır, qığılcım, ürək döyüntüsü ilə nəbz;
  * ×2 — fırlanan qızıl sikkə, parıltı. Klik («is-kick»): titrəyiş + halqa + qığılcım partlaması. */
 .hx-power-dock {

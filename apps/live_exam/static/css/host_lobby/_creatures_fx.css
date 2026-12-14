@@ -1,0 +1,199 @@
+/* ═══ Səhnə personajları — EFFEKTLƏR (sahib 2026-12-14): əjdaha alovu, dinozavr nərəsi / tozu, final şousu ═══
+ * _creatures.css-dən SONRA yüklənir. Alov = 9 «puf» (radial qradiyent dairələr) ağızdan şırnaq kimi uçur;
+ * hamısı transform/opacity, element sayı sabitdir (proyektor noutbukunda yüngül). */
+
+/* ── Alov şırnağı (əjdahanın ağzı ≈ şəklin 92 % / 44 % nöqtəsi) ── */
+.cr-flame {
+    position: absolute;
+    top: 9%; /* mərkəz = 44 % (ağız), hündürlük 70 % */
+    left: 90%;
+    width: 125%;
+    height: 70%;
+    opacity: 0;
+    transform-origin: 0 50%;
+    transition: opacity 0.12s ease;
+}
+
+.cr-actor.is-firing .cr-flame { opacity: 1; }
+
+.cr-flame__glow {
+    position: absolute;
+    top: 10%;
+    left: 0;
+    width: 100%;
+    height: 80%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 30% 50%, rgba(255, 186, 73, 0.55), rgba(255, 99, 72, 0.2) 50%, transparent 72%);
+}
+
+.cr-flame__puff {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 24%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fffbe6 0 16%, #ffe066 30%, #ff9f1c 52%, rgba(239, 68, 68, 0.75) 66%, rgba(239, 68, 68, 0) 72%);
+    opacity: 0;
+    transform: translate(-20%, -50%) scale(0.25);
+    animation: crPuff 0.56s linear infinite;
+}
+
+/* yayılma: hər puf bir az yuxarı/aşağı, ardıcıl gecikmə ilə */
+.cr-flame__puff:nth-child(2) { --fy: 0%; animation-delay: 0s; }
+.cr-flame__puff:nth-child(3) { --fy: -45%; animation-delay: -0.06s; }
+.cr-flame__puff:nth-child(4) { --fy: 40%; animation-delay: -0.12s; }
+.cr-flame__puff:nth-child(5) { --fy: -20%; animation-delay: -0.18s; }
+.cr-flame__puff:nth-child(6) { --fy: 55%; animation-delay: -0.24s; }
+.cr-flame__puff:nth-child(7) { --fy: -60%; animation-delay: -0.3s; }
+.cr-flame__puff:nth-child(8) { --fy: 15%; animation-delay: -0.36s; }
+.cr-flame__puff:nth-child(9) { --fy: -30%; animation-delay: -0.42s; }
+.cr-flame__puff:nth-child(10) { --fy: 35%; animation-delay: -0.48s; }
+
+/* ── Nərə qövsləri ── */
+.cr-roar {
+    position: absolute;
+    top: 24%;
+    left: 95%;
+    width: 30%;
+    aspect-ratio: 1;
+    opacity: 0;
+}
+
+.cr-roar svg { width: 100%; height: 100%; overflow: visible; }
+.cr-roar path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; }
+.cr-actor.is-roaring .cr-roar { animation: crRoarWave 0.36s ease-out infinite; }
+
+/* ── Toz (ayaq döyəndə) ── */
+.cr-dust {
+    position: absolute;
+    bottom: 2%;
+    left: 30%;
+    width: 50%;
+    height: 20%;
+}
+
+.cr-dust i {
+    position: absolute;
+    bottom: 0;
+    left: 40%;
+    width: 30%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(226, 232, 240, 0.85), rgba(148, 163, 184, 0.35) 55%, transparent 70%);
+    opacity: 0;
+}
+
+.cr-dust i:nth-child(1) { --dx: -120%; }
+.cr-dust i:nth-child(2) { --dx: -60%; }
+.cr-dust i:nth-child(3) { --dx: 60%; }
+.cr-dust i:nth-child(4) { --dx: 120%; }
+.cr-actor.is-stomp .cr-dust i { animation: crDust 0.7s ease-out 0.2s; }
+
+/* ── FINAL ŞOUSU: dinozavr sol aşağıda rəqs edir (6 s-dən bir nərə), əjdaha sağda süzür (5 s-dən bir alov) ── */
+.cr-finale { top: auto; }
+
+.cr-finale--dino {
+    left: 2.5vw;
+    bottom: 3vh;
+}
+
+.cr-finale--dino .cr-actor__body { animation: crDance 0.92s ease-in-out infinite; }
+.cr-finale--dino .cr-dino__leg--back { animation: crStep 0.46s ease-in-out infinite alternate; }
+.cr-finale--dino .cr-dino__leg--front { animation: crStep 0.46s ease-in-out -0.46s infinite alternate-reverse; }
+.cr-finale--dino .cr-dino__arm { animation: crArmShake 0.46s ease-in-out infinite alternate; }
+.cr-finale--dino .cr-dino__head { animation: crFinaleHead 6s ease-in-out infinite; }
+.cr-finale--dino .cr-dino__jaw { animation: crFinaleJaw 6s ease-in-out infinite; }
+.cr-finale--dino .cr-roar { animation: crFinaleRoar 6s linear infinite; }
+
+.cr-finale--dragon {
+    top: 20vh;
+    right: 3vw;
+    left: auto;
+}
+
+.cr-finale--dragon .cr-actor__body { animation: crHover 2.4s ease-in-out infinite alternate; }
+.cr-finale--dragon .cr-shadow { opacity: 0; }
+.cr-finale--dragon .cr-dragon__leg--back { transform: rotate(24deg); }
+.cr-finale--dragon .cr-dragon__leg--front { transform: rotate(18deg); }
+.cr-finale--dragon .cr-dragon__jaw { animation: crFinaleFireJaw 5s ease-in-out infinite; }
+/* güzgülənmiş əjdaha (sola baxır) alovu göyə — sol yuxarıya püskürür */
+.cr-finale--dragon .cr-flame { transform: rotate(-34deg); animation: crFinaleFire 5s linear infinite; }
+
+@keyframes crPuff {
+    0% { opacity: 0.9; transform: translate(-30%, -50%) scale(0.32); }
+    18% { opacity: 1; }
+    100% { opacity: 0; transform: translate(300%, calc(-50% + var(--fy, 0%))) scale(1.5); }
+}
+
+@keyframes crRoarWave {
+    0% { opacity: 0.95; transform: scale(0.55); }
+    100% { opacity: 0; transform: translateX(18%) scale(1.25); }
+}
+
+@keyframes crDust {
+    0% { opacity: 0; transform: translateX(0) scale(0.4); }
+    25% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--dx, 0), -70%) scale(1.5); }
+}
+
+@keyframes crDance {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    25% { transform: translateY(-9%) rotate(0deg) scale(1.02, 0.98); }
+    50% { transform: translateY(0) rotate(5deg); }
+    75% { transform: translateY(-9%) rotate(0deg) scale(1.02, 0.98); }
+}
+
+@keyframes crHover {
+    from { transform: translateY(-6%) rotate(-2deg); }
+    to { transform: translateY(6%) rotate(2deg); }
+}
+
+@keyframes crFinaleHead {
+    0%, 70%, 92%, 100% { transform: rotate(0deg); }
+    75%, 88% { transform: rotate(-10deg); }
+}
+
+@keyframes crFinaleJaw {
+    0%, 70%, 92%, 100% { transform: rotate(0deg); }
+    75%, 88% { transform: rotate(24deg); }
+}
+
+@keyframes crFinaleRoar {
+    0%, 72% { opacity: 0; transform: scale(0.55); }
+    74% { opacity: 1; transform: scale(0.6); }
+    80% { opacity: 0; transform: translateX(18%) scale(1.25); }
+    81% { opacity: 1; transform: scale(0.6); }
+    88% { opacity: 0; transform: translateX(18%) scale(1.25); }
+    100% { opacity: 0; }
+}
+
+@keyframes crFinaleFireJaw {
+    0%, 54%, 84%, 100% { transform: rotate(0deg); }
+    58%, 80% { transform: rotate(20deg); }
+}
+
+@keyframes crFinaleFire {
+    0%, 56% { opacity: 0; }
+    60%, 80% { opacity: 1; }
+    86%, 100% { opacity: 0; }
+}
+
+/* ── Azaldılmış hərəkət: keçici səhnələr JS-də başlamır; finalda personajlar statik dayanır ── */
+@media (prefers-reduced-motion: reduce) {
+    .hx-creatures *,
+    .hx-creatures *::before,
+    .hx-creatures *::after { animation: none !important; transition: none !important; }
+
+    .cr-flame,
+    .cr-roar,
+    .cr-dust { display: none; }
+
+    body.lx-stomp #gameArea,
+    body.lx-stomp #finalPodium { animation: none; }
+}
+
+/* ── İdarə keçidi «Dinozavr və əjdaha» (sol panel + çekməcə) ── */
+.control-power__item--creature.is-on { border-color: rgba(74, 222, 128, 0.6); background: rgba(74, 222, 128, 0.12); }
+.control-power__item--creature.is-on .control-power__art { background: linear-gradient(135deg, #15803d, #f97316); color: #fff; }
+.host-settings-item--creature .host-settings-item__icon { background: linear-gradient(135deg, #15803d, #f97316); }

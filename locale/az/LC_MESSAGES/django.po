@@ -131318,3 +131318,15 @@ msgid ""
 msgstr ""
 "«qorunur» — qrupda cavab çoxdur, amma kiçik qonşu qrupun (məs. «Əməkdaş») "
 "rəqəmi ümumi cəmdən çıxılıb tapılmasın deyə gizlədilib."
+
+msgctxt "live_exam.power_modes"
+msgid "Dinozavr və əjdaha"
+msgstr "Dinozavr və əjdaha"
+
+msgctxt "live_exam.power_modes"
+msgid "Düz cavab göstəriləndə əjdaha alov püskürür, dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir."
+msgstr "Düz cavab göstəriləndə əjdaha alov püskürür, dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir."
+
+msgctxt "live_exam.power_modes"
+msgid "Səhnədə iki cizgi personajı: lobbidə dinozavr gəzir, əjdaha uçur; düz cavab göstəriləndə əjdaha alov püskürür və ya dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir. Cavab verilərkən plitələrin üstünə çıxmırlar."
+msgstr "Səhnədə iki cizgi personajı: lobbidə dinozavr gəzir, əjdaha uçur; düz cavab göstəriləndə əjdaha alov püskürür və ya dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir. Cavab verilərkən plitələrin üstünə çıxmırlar."

@@ -1,7 +1,8 @@
-import { UI } from './dom.js?v=lx20261208q';
-import { state } from './state.js?v=lx20261208q';
-import { applyServerVolume, stopAllLoops, syncLobbyMusic } from './audio.js?v=lx20261208q';
-import { applyStyleToDocument, isFormal, setPresentationStyle } from './style_mode.js?v=lx20261208q';
+import { UI } from './dom.js?v=lx20261214c';
+import { state } from './state.js?v=lx20261214c';
+import { applyServerVolume, stopAllLoops, syncLobbyMusic } from './audio.js?v=lx20261214c';
+import { applyStyleToDocument, isFormal, setPresentationStyle } from './style_mode.js?v=lx20261214c';
+import { syncCreatures } from './creatures.js?v=lx20261214c';
 
 export function applySessionSettings(nextSettings) {
     const previousLobbyMusic = state.sessionSettings.lobby_music;
@@ -20,4 +21,6 @@ export function applySessionSettings(nextSettings) {
     }
     // Server səs səviyyəsi yalnız bu cihazda şəxsi seçim yoxdursa tətbiq olunur.
     applyServerVolume(state.sessionSettings.sfx_volume);
+    // 2026-12-14: «Dinozavr və əjdaha» keçidi / üslub dəyişdi — personajlar dərhal yığışdırılır və ya qayıdır.
+    syncCreatures();
 }

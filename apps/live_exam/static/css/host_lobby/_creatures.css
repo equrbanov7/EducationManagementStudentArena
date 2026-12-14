@@ -1,0 +1,211 @@
+/* ═══ Aparıcı ekranı — SƏHNƏ PERSONAJLARI: dinozavr + əjdaha (sahib 2026-12-14) ═══
+ * Qat: `.hx-creatures` (host_lobby/creatures.js body-yə qurur) — pointer-events YOX, heç bir düyməni bağlamır.
+ * Bu fayl: qat, personaj qabığı, hissələrin dönmə nöqtələri, boş dayanma hərəkəti (göz qırpma, quyruq,
+ * qanad) və keçici səhnələrin yolları (lobbi yerişi / uçuş, reveal boylanması).
+ * Alov, nərə, toz, final şousu, reduced-motion — _creatures_fx.css. Yalnız transform/opacity. */
+
+.hx-creatures {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    overflow: hidden;
+    pointer-events: none;
+    contain: layout style;
+}
+
+/* Final podiumu (z 50) üstündə; panel açıqdırsa onun altında qalsın */
+.hx-creatures.is-finale { z-index: 52; }
+body.presentation-sidebar-open .hx-creatures { z-index: 30; }
+body[data-lx-style="formal"] .hx-creatures { display: none; }
+
+.hx-creatures *,
+.hx-creatures *::before,
+.hx-creatures *::after { pointer-events: none; }
+
+/* ── Personaj qabığı ── */
+.cr-actor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: clamp(130px, 12.5vw, 250px);
+    will-change: transform;
+}
+
+.cr-actor--dragon { width: clamp(150px, 14vw, 280px); }
+.cr-actor__flip.is-flipped { transform: scaleX(-1); }
+.cr-actor__body { position: relative; transform-origin: 50% 100%; }
+
+.cr-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+}
+
+.cr-art g { transform-box: fill-box; }
+
+/* dönmə nöqtələri (fill-box faizləri: hissənin öz çərçivəsinə görə) */
+.cr-dino__tail { transform-origin: 100% 45%; animation: crTailWag 1.6s ease-in-out infinite alternate; }
+.cr-dino__leg { transform-origin: 50% 4%; }
+.cr-dino__arm { transform-origin: 0% 30%; animation: crArmWave 2.2s ease-in-out infinite alternate; }
+.cr-dino__head { transform-origin: 12% 92%; transition: transform 0.18s ease; }
+.cr-dino__jaw { transform-origin: 2% 20%; transition: transform 0.14s ease; }
+.cr-dino__eye,
+.cr-dragon__eye { transform-origin: 50% 50%; animation: crBlink 4.6s ease-in-out infinite; }
+.cr-dragon__eye { animation-delay: -2.1s; }
+
+.cr-dragon__wing--back { transform-origin: 100% 96%; animation: crFlapBack 0.52s ease-in-out infinite alternate; }
+.cr-dragon__wing--front { transform-origin: 100% 92%; animation: crFlapFront 0.52s ease-in-out infinite alternate; }
+.cr-dragon__tail { transform-origin: 100% 30%; animation: crTailWag 1.9s ease-in-out infinite alternate; }
+.cr-dragon__leg { transform-origin: 50% 4%; }
+.cr-dragon__head { transform-origin: 8% 95%; transition: transform 0.18s ease; }
+.cr-dragon__jaw { transform-origin: 2% 30%; transition: transform 0.14s ease; }
+
+/* ── Keçici səhnə 1: YERİŞ (lobbi, dinozavr döşəmə boyu; ortada dayanıb ayaq döyür + nərə) ── */
+.cr-scene--walk {
+    top: auto;
+    bottom: 2vh;
+    animation: crWalkPath 11s linear forwards;
+}
+
+.cr-scene--walk.is-reverse { animation-name: crWalkPathBack; }
+.cr-scene--walk .cr-actor__body { animation: crBob 0.28s ease-in-out infinite alternate; }
+.cr-scene--walk .cr-dino__leg--back { animation: crStep 0.56s ease-in-out infinite alternate; }
+.cr-scene--walk .cr-dino__leg--front { animation: crStep 0.56s ease-in-out -0.56s infinite alternate-reverse; }
+
+/* ── Keçici səhnə 2: UÇUŞ (əjdaha səhnənin üstündən keçir, ortada yavaşıyıb alov püskürür) ── */
+.cr-scene--flyby {
+    top: 24vh; /* reveal: sual kartının altından, sütunların üstündəki boş zolaqdan */
+    animation: crFlyPath 4.6s cubic-bezier(0.3, 0.1, 0.7, 0.9) forwards;
+}
+
+/* lobbidə qoşulma kartlarının (PIN, QR) üstündən yox, boş orta zolaqdan uçur */
+body[data-session-state="lobby"] .cr-scene--flyby { top: 50vh; }
+
+.cr-scene--flyby .cr-dragon__wing--back,
+.cr-scene--flyby .cr-dragon__wing--front { animation-duration: 0.3s; }
+.cr-scene--flyby .cr-dragon__leg--back { transform: rotate(28deg); }
+.cr-scene--flyby .cr-dragon__leg--front { transform: rotate(22deg); }
+.cr-scene--flyby .cr-shadow { opacity: 0; }
+
+/* ── Keçici səhnə 3: BOYLANMA (reveal, dinozavr aşağı sol küncdən qalxır, ayaq döyür, nərə çəkir) ── */
+.cr-scene--peek {
+    top: auto;
+    bottom: 0;
+    left: 2vw;
+    animation: crPeekPath 3.8s cubic-bezier(0.34, 1.3, 0.5, 1) forwards;
+}
+
+.cr-scene--peek .cr-shadow { opacity: 0; }
+
+/* ── Ayaq döymə (JS `.is-stomp`) ── */
+.cr-actor.is-stomp .cr-actor__body { animation: crStompHop 0.46s cubic-bezier(0.3, 0.7, 0.4, 1); }
+.cr-actor.is-stomp .cr-dino__leg--front { animation: crStompLeg 0.46s ease-out; }
+
+body.lx-stomp #gameArea,
+body.lx-stomp #finalPodium { animation: crQuake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+
+/* ── Nərə (JS `.is-roaring`) ── */
+.cr-actor.is-roaring .cr-dino__head { transform: rotate(-9deg); }
+.cr-actor.is-roaring .cr-dino__jaw { transform: rotate(24deg); }
+.cr-actor.is-roaring .cr-dino__arm { animation: crArmShake 0.12s linear infinite alternate; }
+.cr-actor.is-roaring .cr-art { animation: crTremble 0.09s linear infinite alternate; }
+
+/* ── Alov (JS `.is-firing`): ağız açılır, baş geri dartılır ── */
+.cr-actor.is-firing .cr-dragon__jaw { transform: rotate(20deg); }
+.cr-actor.is-firing .cr-dragon__head { transform: rotate(-5deg); }
+
+@keyframes crTailWag {
+    from { transform: rotate(-7deg); }
+    to { transform: rotate(7deg); }
+}
+
+@keyframes crArmWave {
+    from { transform: rotate(-8deg); }
+    to { transform: rotate(14deg); }
+}
+
+@keyframes crBlink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+}
+
+@keyframes crFlapBack {
+    from { transform: rotate(10deg) scaleY(1); }
+    to { transform: rotate(-16deg) scaleY(0.62); }
+}
+
+@keyframes crFlapFront {
+    from { transform: rotate(-6deg) scaleY(1); }
+    to { transform: rotate(18deg) scaleY(0.55); }
+}
+
+@keyframes crBob {
+    from { transform: translateY(0) rotate(-1.5deg); }
+    to { transform: translateY(-5%) rotate(1.5deg); }
+}
+
+@keyframes crStep {
+    from { transform: rotate(-18deg); }
+    to { transform: rotate(18deg); }
+}
+
+@keyframes crWalkPath {
+    0% { transform: translateX(-30vw); }
+    42% { transform: translateX(42vw); }
+    53% { transform: translateX(42vw); }
+    100% { transform: translateX(112vw); }
+}
+
+@keyframes crWalkPathBack {
+    0% { transform: translateX(112vw); }
+    42% { transform: translateX(42vw); }
+    53% { transform: translateX(42vw); }
+    100% { transform: translateX(-30vw); }
+}
+
+@keyframes crFlyPath {
+    0% { transform: translate(-32vw, 8vh) rotate(-8deg); }
+    36% { transform: translate(30vw, 0) rotate(-2deg); }
+    64% { transform: translate(44vw, -1vh) rotate(0deg); }
+    100% { transform: translate(118vw, -10vh) rotate(-10deg); }
+}
+
+@keyframes crPeekPath {
+    0% { transform: translateY(110%); }
+    16% { transform: translateY(16%); }
+    80% { transform: translateY(16%); }
+    100% { transform: translateY(112%); }
+}
+
+@keyframes crStompHop {
+    0% { transform: translateY(0) scale(1, 1); }
+    35% { transform: translateY(-14%) scale(0.96, 1.05); }
+    70% { transform: translateY(0) scale(1.08, 0.9); }
+    100% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes crStompLeg {
+    0% { transform: rotate(0deg); }
+    35% { transform: rotate(-26deg); }
+    70%, 100% { transform: rotate(0deg); }
+}
+
+@keyframes crQuake {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    20% { transform: translate3d(-4px, 3px, 0); }
+    40% { transform: translate3d(4px, -2px, 0); }
+    60% { transform: translate3d(-3px, 2px, 0); }
+    80% { transform: translate3d(2px, -1px, 0); }
+}
+
+@keyframes crTremble {
+    from { transform: translateX(-1.5px); }
+    to { transform: translateX(1.5px); }
+}
+
+@keyframes crArmShake {
+    from { transform: rotate(-12deg); }
+    to { transform: rotate(16deg); }
+}

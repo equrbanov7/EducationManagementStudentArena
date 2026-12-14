@@ -131229,3 +131229,15 @@ msgid ""
 msgstr ""
 "«korunuyor» — grupta yeterli yanıt var, ancak küçük komşu grubun (ör. "
 "«Personel») rakamı toplamdan çıkarılarak bulunamasın diye gizlendi."
+
+msgctxt "live_exam.power_modes"
+msgid "Dinozavr və əjdaha"
+msgstr "Dinozor ve ejderha"
+
+msgctxt "live_exam.power_modes"
+msgid "Düz cavab göstəriləndə əjdaha alov püskürür, dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir."
+msgstr "Doğru cevap gösterildiğinde ejderha ateş püskürür, dinozor ayak yere vurup kükrer; finalde ikisi de dans eder."
+
+msgctxt "live_exam.power_modes"
+msgid "Səhnədə iki cizgi personajı: lobbidə dinozavr gəzir, əjdaha uçur; düz cavab göstəriləndə əjdaha alov püskürür və ya dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir. Cavab verilərkən plitələrin üstünə çıxmırlar."
+msgstr "Sahnede iki çizgi karakter: lobide dinozor yürür, ejderha uçar; doğru cevap gösterildiğinde ejderha ateş püskürür ya da dinozor ayak yere vurup kükrer; finalde ikisi de dans eder. Cevap verilirken seçenek kutucuklarının üstüne çıkmazlar."
