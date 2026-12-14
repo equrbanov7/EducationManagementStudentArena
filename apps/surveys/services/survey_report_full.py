@@ -21,7 +21,7 @@ from ..constants import CHOICE_KINDS, MATRIX_NA, TEXT_KINDS, QuestionKind
 from .answers import matrix_rows
 from .survey_breakdown import REPORT_DIMENSIONS, SurveyFilters, attach_breakdowns, dimension_head, order_keys
 from .survey_participation import PARTICIPATION_DIMENSIONS, participation_breakdown
-from .survey_report import average_pivots
+from .survey_report import average_pivots, protected_label, protected_note
 from .survey_results import participation, question_results
 
 CTX = "surveys.export"
@@ -464,7 +464,12 @@ def _pivot_sheets(survey, results, filters) -> list:
             {
                 "title": table["title"],
                 "heading": table["title"],
-                "note": pgettext(CTX, "Sətir = qrup, sütun = sual / meyar, xana = orta bal; «<k» — az cavab."),
+                "note": " ".join(
+                    (
+                        pgettext(CTX, "Sətir = qrup, sütun = sual / meyar, xana = orta bal; «<k» — az cavab."),
+                        protected_note(),
+                    )
+                ),
                 "widths": [48, 10] + [14] * (width - 2),
                 "freeze": "C5",
                 "header_height": 120,
@@ -490,6 +495,7 @@ def distribution_sheet(results, dimension) -> dict:
             groups.setdefault(row["key"], row["label"])
     order = order_keys(dimension, list(groups), groups)
     say, pct = pgettext(CTX, "say"), "%"
+    protected = protected_label()
     header = [
         pgettext(CTX, "Sual"),
         pgettext(CTX, "Variant"),
@@ -503,36 +509,53 @@ def distribution_sheet(results, dimension) -> dict:
         table = card.get(key)
         if not table:
             continue
-        text, by_key, hidden = (
-            card["question"].display_text,
-            {row["key"]: row for row in table["rows"]},
-            table["k_label"],
-        )
+        text, by_key = card["question"].display_text, {row["key"]: row for row in table["rows"]}
+
+        def hidden(row, k_label=table["k_label"]):
+            return protected if row.get("secondary") else k_label
+
         answered = card["answered"] or 0
+        # Cədvəl sualında bir nəfər hər meyara bal verir: faizin məxrəci verilən balların sayıdır, adam sayı yox
+        # (əks halda «3 bal — 136%» çıxırdı; «Bölmələr» vərəqi ilə eyni məxrəc).
+        matrix = card["kind"] == QuestionKind.MATRIX
+        scores = sum(bucket["count"] or 0 for bucket in card["buckets"])
+        base = scores if matrix else answered
         for index, bucket in enumerate(card["buckets"]):
             count = bucket["count"] or 0
-            line = [text, bucket["label"], count, _share(count, answered)]
+            line = [text, bucket["label"], count, _share(count, base)]
             for group in order:
                 row = by_key.get(group)
                 if row is None:
                     line += ["", ""]
                 elif row["suppressed"]:
-                    line += [hidden, hidden]
+                    line += [hidden(row), hidden(row)]
                 else:
                     value = row["cells"][index]["count"] or 0
-                    line += [value, _share(value, row["n"])]
+                    group_base = sum(cell["count"] or 0 for cell in row["cells"]) if matrix else row["n"]
+                    line += [value, _share(value, group_base)]
             rows.append(line)
         if table["has_avg"]:
             line = [text, pgettext(CTX, "Orta"), {"v": card["avg"], "fmt": AVG}, ""]
             for group in order:
                 row = by_key.get(group)
-                avg = "" if row is None else (hidden if row["suppressed"] else row["avg"])
+                avg = "" if row is None else (hidden(row) if row["suppressed"] else row["avg"])
                 line += [{"v": avg, "fmt": AVG}, ""]
+            rows.append(line)
+        if matrix:
+            line = [text, pgettext(CTX, "Verilən bal sayı"), scores, ""]
+            for group in order:
+                row = by_key.get(group)
+                if row is None:
+                    line += ["", ""]
+                elif row["suppressed"]:
+                    line += [hidden(row), ""]
+                else:
+                    line += [sum(cell["count"] or 0 for cell in row["cells"]), ""]
             rows.append(line)
         line = [text, pgettext(CTX, "Cavab verən (nəfər)"), answered, ""]
         for group in order:
             row = by_key.get(group)
-            line += ["" if row is None else (hidden if row["suppressed"] else row["n"]), ""]
+            line += ["" if row is None else (hidden(row) if row["suppressed"] else row["n"]), ""]
         rows.append(line)
     formats = {2: "#,##0", 3: PCT}
     for column in range(4, len(header)):
@@ -541,8 +564,15 @@ def distribution_sheet(results, dimension) -> dict:
         "title": pgettext(CTX, "Paylanma — %(dim)s") % {"dim": dimension_head(dimension)},
         "heading": pgettext(CTX, "Paylanma — %(dim)s: hər variantı neçə nəfər seçib (say və faiz)")
         % {"dim": dimension_head(dimension)},
-        "note": pgettext(
-            CTX, "Faiz = qrupda variantı seçən / qrupda suala cavab verən; «<k» — qrupda az cavab (gizli)."
+        "note": " ".join(
+            (
+                pgettext(
+                    CTX,
+                    "Faiz = qrupda variantı seçən / qrupda suala cavab verən; cədvəl sualında — həmin bal / "
+                    "qrupda verilən bütün ballar. «<k» — qrupda az cavab (gizli).",
+                ),
+                protected_note(),
+            )
         ),
         "widths": [48, 26, 10, 10] + [11] * (len(header) - 4),
         "freeze": "E5",
