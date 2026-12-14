@@ -1,6 +1,6 @@
-import { icon, shapeKey, shapeSvg, toneIndex } from './icons.js?v=lx20261214c';
-import { isFormal, optionLetter } from './style_mode.js?v=lx20261214c';
-import { esc, fmt, formatNumber, lengthClass, tr } from './utils.js?v=lx20261214c';
+import { icon, shapeKey, shapeSvg, toneIndex } from './icons.js?v=lx20261215a';
+import { isFormal, optionLetter } from './style_mode.js?v=lx20261215a';
+import { esc, fmt, formatNumber, lengthClass, tr } from './utils.js?v=lx20261215a';
 
 /* Cavab plitələri — rəng (t1..t6) + FİQUR (rəng korları üçün), host və telefonda eyni:
  * 1 üçbucaq (qırmızı), 2 romb (göy), 3 dairə (kəhrəba), 4 kvadrat (yaşıl),

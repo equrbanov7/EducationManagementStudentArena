@@ -5,12 +5,12 @@
 // animasiyamız (.lxp-dance-fallback) işləyir. Yer/xal/statistika yalnız serverdən gəlir.
 // 2026-10-19: «Rəsmi» üslubda (renderFormalFinal) — yer, xal, statistika və sakit sıralama siyahısı;
 // tac, medal, rəqs, konfetti, fanfar və vibrasiya YOXDUR.
-import { PODIUM_SIZE, PHASES, prefersReducedMotion } from './config.js?v=lx20261214c';
-import { playSound } from './audio.js?v=lx20261214c';
-import { UI } from './dom.js?v=lx20261214c';
-import { buzz, HAPTIC } from './haptics.js?v=lx20261214c';
-import { state } from './state.js?v=lx20261214c';
-import { announce, setQuestionChip, setRank, setScore, setTimer, stopTimeBar } from './ui.js?v=lx20261214c';
+import { PODIUM_SIZE, PHASES, prefersReducedMotion } from './config.js?v=lx20261215a';
+import { playSound } from './audio.js?v=lx20261215a';
+import { UI } from './dom.js?v=lx20261215a';
+import { buzz, HAPTIC } from './haptics.js?v=lx20261215a';
+import { state } from './state.js?v=lx20261215a';
+import { announce, setQuestionChip, setRank, setScore, setTimer, stopTimeBar } from './ui.js?v=lx20261215a';
 import {
     esc,
     fmt,
@@ -24,11 +24,11 @@ import {
     pickFirst,
     toInt,
     tr,
-} from './utils.js?v=lx20261214c';
-import { mountView } from './views.js?v=lx20261214c';
-import { isFormal } from '../host_lobby/style_mode.js?v=lx20261214c';
-import { danceFor } from '../host_lobby/stage_logic.js?v=lx20261214c';
-import { SESSION_SETTINGS } from './config.js?v=lx20261214c';
+} from './utils.js?v=lx20261215a';
+import { mountView } from './views.js?v=lx20261215a';
+import { isFormal } from '../host_lobby/style_mode.js?v=lx20261215a';
+import { danceFor } from '../host_lobby/stage_logic.js?v=lx20261215a';
+import { SESSION_SETTINGS } from './config.js?v=lx20261215a';
 
 const CROWN_SVG =
     '<svg viewBox="0 0 64 44" aria-hidden="true" focusable="false"><path d="M6 14l13 11L32 5l13 20 13-11-5 26H11z" fill="#fcd34d" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="5" r="4" fill="#fb7185"/><circle cx="6" cy="14" r="3.5" fill="#38bdf8"/><circle cx="58" cy="14" r="3.5" fill="#34d399"/><rect x="11" y="34" width="42" height="6" rx="2" fill="#f59e0b"/></svg>';

@@ -1,13 +1,15 @@
-import { UI } from './dom.js?v=lx20261214c';
-import { LOBBY_MAX_BUBBLES, PHASES } from './constants.js?v=lx20261214c';
-import { state } from './state.js?v=lx20261214c';
-import { playJoin } from './audio.js?v=lx20261214c';
-import { icon } from './icons.js?v=lx20261214c';
-import { setPresentationMarkup } from './presentation.js?v=lx20261214c';
-import { renderTimeSettings } from './time_setting.js?v=lx20261214c';
-import { presentationStyle } from './style_mode.js?v=lx20261214c';
+import { UI } from './dom.js?v=lx20261215a';
+import { LOBBY_MAX_BUBBLES, PHASES } from './constants.js?v=lx20261215a';
+import { state } from './state.js?v=lx20261215a';
+import { playJoin } from './audio.js?v=lx20261215a';
+import { icon } from './icons.js?v=lx20261215a';
+import { setPresentationMarkup } from './presentation.js?v=lx20261215a';
+import { renderTimeSettings } from './time_setting.js?v=lx20261215a';
+import { presentationStyle } from './style_mode.js?v=lx20261215a';
+import { signatureDance } from './stage_logic.js?v=lx20261215a';
 import {
     avatarImageMarkup,
+    avatarMarkup,
     buildJoinUrl,
     controlsEnabled,
     currentQrUrl,
@@ -17,8 +19,9 @@ import {
     joinUrlLabel,
     notifyHostShell,
     pinMarkup,
+    reducedMotion,
     tr,
-} from './utils.js?v=lx20261214c';
+} from './utils.js?v=lx20261215a';
 
 /* Lobbi: «qabıq» (qoşulma kartı, PIN, QR, başlıq) yalnız öz imzası dəyişəndə
  * yenidən çəkilir; oyunçu buludu isə id ilə fərq (diff) edilir — yeni gələn
@@ -105,6 +108,25 @@ function shellMarkup() {
     `;
 }
 
+/* 2026-12-15 (sahib: yeni avatarlar «özləri seçərsə göstər»): yeni gələn oyunçunun avatarı pop zamanı
+ * ~3.5 s öz İMZA hərəkətini edir (dinozavr ayaq döyür, əjdaha alov püskürür, tısbağa qabıqdan çıxır…),
+ * sonra yüngül <img>-ə qayıdır. Eyni anda ən çox 6 canlı avatar (sinif dolu qoşulanda proyektor yorulmasın). */
+const CELEBRATE_MS = 3600;
+const CELEBRATE_MAX = 6;
+let celebrating = 0;
+
+function celebrateJoin(el, player) {
+    if (celebrating >= CELEBRATE_MAX || reducedMotion() || presentationStyle() === "formal") return;
+    const slot = el.querySelector(".hx-bubble__avatar");
+    if (!slot) return;
+    celebrating += 1;
+    slot.innerHTML = avatarMarkup(player, 64, "hx-bubble__img hx-bubble__live", { crop: "portrait", dance: signatureDance(player?.avatar_key) });
+    window.setTimeout(() => {
+        celebrating = Math.max(0, celebrating - 1);
+        if (slot.isConnected && slot.querySelector(".hx-bubble__live")) slot.innerHTML = avatarImageMarkup(player, 64, "hx-bubble__img");
+    }, CELEBRATE_MS);
+}
+
 function bubbleMarkup(player, removable) {
     const id = Number(player?.id || 0);
     const name = esc(player?.nickname || "");
@@ -186,6 +208,7 @@ function renderCloud(root, fromData) {
             if (cloud.initialized && !cloud.known.has(id)) {
                 el.classList.add("is-new");
                 playJoin(`join:${CONFIG.pin}:${id}`);
+                celebrateJoin(el, player);
             }
             entry = { el, key };
             cloud.rendered.set(id, entry);

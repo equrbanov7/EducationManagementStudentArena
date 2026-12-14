@@ -197,3 +197,14 @@
 .control-power__item--creature.is-on { border-color: rgba(74, 222, 128, 0.6); background: rgba(74, 222, 128, 0.12); }
 .control-power__item--creature.is-on .control-power__art { background: linear-gradient(135deg, #15803d, #f97316); color: #fff; }
 .host-settings-item--creature .host-settings-item__icon { background: linear-gradient(135deg, #15803d, #f97316); }
+
+/* ── 2026-12-15: lobbiyə giriş və liderlər lövhəsinin 1-ci yerində CANLI avatar (imza hərəkəti) ──
+ * `.live-avatar` öz min-ölçüsünü (64 px) daşıyır — çip / sətir ölçüsünə tabe olsun; hərəkət dairədən çıxa bilər. */
+.hx-bubble__live.live-avatar,
+.hx-lb__live.live-avatar {
+    min-width: 0;
+    min-height: 0;
+    overflow: visible;
+}
+.hx-bubble__live .live-avatar__backdrop,
+.hx-lb__live .live-avatar__backdrop { border-radius: 50%; }

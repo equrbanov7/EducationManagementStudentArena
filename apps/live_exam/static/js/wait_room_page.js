@@ -45,7 +45,8 @@
             avatar_1: "Tülkü", avatar_2: "Panda", avatar_3: "Şir", avatar_4: "Pələng", avatar_5: "Koala",
             avatar_6: "Donuz balası", avatar_7: "Qurbağa", avatar_8: "Səkkizayaq", avatar_9: "Meymun",
             avatar_10: "Təkbuynuz", avatar_11: "Dovşan", avatar_12: "Hamster", avatar_13: "Canavar",
-            avatar_14: "Ağ ayı", avatar_15: "Qırmızı panda", avatar_16: "Nanə dovşanı",
+            avatar_14: "Ağ ayı", avatar_15: "Qırmızı panda", avatar_16: "Nanə dovşanı", avatar_17: "Dinozavr",
+            avatar_18: "Əjdaha", avatar_19: "Tısbağa", avatar_20: "Bayquş", avatar_21: "Pinqvin", avatar_22: "Köpək balığı",
         };
         const accessoryLabels = {};
         (catalog.accessoryKeys || []).forEach((key) => {

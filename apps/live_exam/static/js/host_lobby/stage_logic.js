@@ -103,7 +103,7 @@ export const VIRAL_DANCES = Object.freeze([
     "woah", "hype", "macarena", "gangnam", "orange", "worm",
 ]);
 
-/** avatar_1…avatar_16 → növün imza hərəkəti (live_avatar_catalog.js sırası). */
+/** avatar_1…avatar_22 → növün imza hərəkəti (live_avatar_catalog.js sırası). */
 export const SIGNATURE_DANCES = Object.freeze({
     avatar_1: "tailspin", // tülkü
     avatar_2: "roll", // panda
@@ -121,6 +121,13 @@ export const SIGNATURE_DANCES = Object.freeze({
     avatar_14: "slide", // ağ ayı
     avatar_15: "handstand", // qırmızı panda
     avatar_16: "hophop", // nanə/lop dovşan
+    // 2026-12-15: yeni növlər (live_avatar_species.css)
+    avatar_17: "stomp", // dinozavr — ayaq döyür, nərə
+    avatar_18: "firebreath", // əjdaha — alov püskürür
+    avatar_19: "shellpop", // tısbağa — qabıqdan çıxır
+    avatar_20: "hoot", // bayquş — başını fırladır
+    avatar_21: "waddle", // pinqvin — yırğalanır
+    avatar_22: "chomp", // köpək balığı — dişləyir
 });
 
 export function signatureDance(avatarKey) {

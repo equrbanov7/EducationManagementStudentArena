@@ -1,10 +1,10 @@
-import { mountBombDrawer } from './bomb_drawer.js?v=lx20261214c';
-import { bindDebugToggle, log, tr } from './utils.js?v=lx20261214c';
-import { state } from './state.js?v=lx20261214c';
-import { setSfxVolume, stopAllLoops } from './audio.js?v=lx20261214c';
-import { hydrateIcons } from './icons.js?v=lx20261214c';
-import { setSessionState } from './presentation.js?v=lx20261214c';
-import { applySessionSettings } from './settings.js?v=lx20261214c';
+import { mountBombDrawer } from './bomb_drawer.js?v=lx20261215a';
+import { bindDebugToggle, log, tr } from './utils.js?v=lx20261215a';
+import { state } from './state.js?v=lx20261215a';
+import { setSfxVolume, stopAllLoops } from './audio.js?v=lx20261215a';
+import { hydrateIcons } from './icons.js?v=lx20261215a';
+import { setSessionState } from './presentation.js?v=lx20261215a';
+import { applySessionSettings } from './settings.js?v=lx20261215a';
 import {
     clearPendingStateSync,
     startLobbyResync,
@@ -12,18 +12,18 @@ import {
     stopLobbyResync,
     stopStatePolling,
     syncState,
-} from './api.js?v=lx20261214c';
-import { closeHostSockets, connectHostSockets, ensureInitialStateSync } from './sockets.js?v=lx20261214c';
-import { bindAudioUnlockEvents, bindHostEvents } from './events.js?v=lx20261214c';
-import { installHostController } from './controller.js?v=lx20261214c';
-import { mountSoundDock } from './sound_dock.js?v=lx20261214c';
-import { mountTypedDrawer } from './typed_drawer.js?v=lx20261214c';
-import { bindCopyGuard } from './copy_guard.js?v=lx20261214c';
-import { bindTimeSettingEvents, renderTimeSettings } from './time_setting.js?v=lx20261214c';
-import { bindPlayersDrawer } from './players_drawer.js?v=lx20261214c';
-import { applyStyleToDocument, setPresentationStyle } from './style_mode.js?v=lx20261214c';
-import { mountPowerControls } from './powerups.js?v=lx20261214c';
-import { mountCreatures } from './creatures.js?v=lx20261214c';
+} from './api.js?v=lx20261215a';
+import { closeHostSockets, connectHostSockets, ensureInitialStateSync } from './sockets.js?v=lx20261215a';
+import { bindAudioUnlockEvents, bindHostEvents } from './events.js?v=lx20261215a';
+import { installHostController } from './controller.js?v=lx20261215a';
+import { mountSoundDock } from './sound_dock.js?v=lx20261215a';
+import { mountTypedDrawer } from './typed_drawer.js?v=lx20261215a';
+import { bindCopyGuard } from './copy_guard.js?v=lx20261215a';
+import { bindTimeSettingEvents, renderTimeSettings } from './time_setting.js?v=lx20261215a';
+import { bindPlayersDrawer } from './players_drawer.js?v=lx20261215a';
+import { applyStyleToDocument, setPresentationStyle } from './style_mode.js?v=lx20261215a';
+import { mountPowerControls } from './powerups.js?v=lx20261215a';
+import { mountCreatures } from './creatures.js?v=lx20261215a';
 
 // 2026-10-19: təqdimat üslubu İLK render-dən əvvəl (lobbi səhnəsi baş hərflərlə çəkilsin).
 setPresentationStyle(state.sessionSettings);

@@ -1,10 +1,10 @@
 // LX-FE-PLAYER (2026-09-29): başlıq (sual sayğacı, taymer, səs), alt panel (avatar, xal, yer),
 // bağlantı zolağı, toast və ekran oxuyucusu üçün aria-live elanları.
-import { BOOTSTRAP, prefersReducedMotion } from './config.js?v=lx20261214c';
-import { UI } from './dom.js?v=lx20261214c';
-import { audioState, isMuted } from './audio.js?v=lx20261214c';
-import { state } from './state.js?v=lx20261214c';
-import { fmt, formatNumber, miniAvatar, tr } from './utils.js?v=lx20261214c';
+import { BOOTSTRAP, prefersReducedMotion } from './config.js?v=lx20261215a';
+import { UI } from './dom.js?v=lx20261215a';
+import { audioState, isMuted } from './audio.js?v=lx20261215a';
+import { state } from './state.js?v=lx20261215a';
+import { fmt, formatNumber, miniAvatar, tr } from './utils.js?v=lx20261215a';
 
 let toastTimer = null;
 let netTimer = null;

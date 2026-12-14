@@ -4,15 +4,15 @@
 //  * Yazılı cavab: `text` sahəsi (serverin eyni «answer» mesajı).
 //  * WS ilə göndərilib ACK_TIMEOUT_MS ərzində `answer_saved` gəlməsə — HTTP ehtiyat yolu
 //    (server təkrar cavabı «artıq cavab verilib» kimi qəbul edir → idempotent).
-import { ACK_TIMEOUT_MS, BOOTSTRAP, PHASES, TEXT_ANSWER_MAX_LENGTH } from './config.js?v=lx20261214c';
-import { playSound, unlockAudio } from './audio.js?v=lx20261214c';
-import { fetchWithTimeout } from './api.js?v=lx20261214c';
-import { buzz, HAPTIC } from './haptics.js?v=lx20261214c';
-import { isSocketSuspect, sendJson, smoothedRttMs } from './sockets.js?v=lx20261214c';
-import { state } from './state.js?v=lx20261214c';
-import { clearAckTimer } from './timers.js?v=lx20261214c';
-import { showToast } from './ui.js?v=lx20261214c';
-import { fmt, isMulti, isTextQuestion, maxSelect, nowMs, toInt, tr, ts } from './utils.js?v=lx20261214c';
+import { ACK_TIMEOUT_MS, BOOTSTRAP, PHASES, TEXT_ANSWER_MAX_LENGTH } from './config.js?v=lx20261215a';
+import { playSound, unlockAudio } from './audio.js?v=lx20261215a';
+import { fetchWithTimeout } from './api.js?v=lx20261215a';
+import { buzz, HAPTIC } from './haptics.js?v=lx20261215a';
+import { isSocketSuspect, sendJson, smoothedRttMs } from './sockets.js?v=lx20261215a';
+import { state } from './state.js?v=lx20261215a';
+import { clearAckTimer } from './timers.js?v=lx20261215a';
+import { showToast } from './ui.js?v=lx20261215a';
+import { fmt, isMulti, isTextQuestion, maxSelect, nowMs, toInt, tr, ts } from './utils.js?v=lx20261215a';
 
 const noop = () => {};
 // Server mesajı tərcümə olunmayıbsa (msgid açarı) oyunçuya xam açar göstərilmir.

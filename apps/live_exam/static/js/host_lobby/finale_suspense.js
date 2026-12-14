@@ -1,11 +1,11 @@
-import { UI } from './dom.js?v=lx20261214c';
-import { FINAL_SUSPENSE_MS, PHASES } from './constants.js?v=lx20261214c';
-import { state } from './state.js?v=lx20261214c';
-import { playRiser } from './audio.js?v=lx20261214c';
-import { icon } from './icons.js?v=lx20261214c';
-import { setPresentationMarkup } from './presentation.js?v=lx20261214c';
-import { isFormal } from './style_mode.js?v=lx20261214c';
-import { controlsEnabled, esc, tr } from './utils.js?v=lx20261214c';
+import { UI } from './dom.js?v=lx20261215a';
+import { FINAL_SUSPENSE_MS, PHASES } from './constants.js?v=lx20261215a';
+import { state } from './state.js?v=lx20261215a';
+import { playRiser } from './audio.js?v=lx20261215a';
+import { icon } from './icons.js?v=lx20261215a';
+import { setPresentationMarkup } from './presentation.js?v=lx20261215a';
+import { isFormal } from './style_mode.js?v=lx20261215a';
+import { controlsEnabled, esc, tr } from './utils.js?v=lx20261215a';
 
 /* Sahib 2026-09-30: SON sualdan sonra liderlər lövhəsi göstərilmir — yerlər final səhnəsində
  * sürpriz kimi açılır. Son sualın nəticə fazasından sonra bu qısa «Nəticələr…» səhnəsi gəlir

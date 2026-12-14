@@ -1,6 +1,6 @@
-import { UI } from './dom.js?v=lx20261214c';
-import { state } from './state.js?v=lx20261214c';
-import { plainText } from './style_mode.js?v=lx20261214c';
+import { UI } from './dom.js?v=lx20261215a';
+import { state } from './state.js?v=lx20261215a';
+import { plainText } from './style_mode.js?v=lx20261215a';
 
 export const I18N = window.LIVE_EXAM_HOST_I18N || {};
 export const hostShellSubscribers = new Set();

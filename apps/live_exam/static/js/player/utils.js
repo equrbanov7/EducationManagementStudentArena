@@ -5,10 +5,10 @@ import {
     I18N,
     LANG,
     SESSION_SETTINGS,
-} from './config.js?v=lx20261214c';
-import { clockOffsetMs, recordPush, recordRoundTrip } from './clock.js?v=lx20261214c';
-import { state } from './state.js?v=lx20261214c';
-import { plainText } from '../host_lobby/style_mode.js?v=lx20261214c';
+} from './config.js?v=lx20261215a';
+import { clockOffsetMs, recordPush, recordRoundTrip } from './clock.js?v=lx20261215a';
+import { state } from './state.js?v=lx20261215a';
+import { plainText } from '../host_lobby/style_mode.js?v=lx20261215a';
 
 // Tərcümə hələ kompilyasiya olunmayıbsa {% trans %} msgid-i («answer_locked») qaytarır —
 // belə açarı xam göstərmirik, JS-dəki (az) ehtiyat mətni işlədirik.

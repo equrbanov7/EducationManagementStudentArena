@@ -12,11 +12,11 @@
  *    «Rəsmi» üslubda, `prefers-reduced-motion`-da keçici səhnələr yoxdur (finalda personajlar statik dayanır).
  *  Yalnız təqdimat qatı: bal / protokol dəyişmir. Hərəkət CSS transform/opacity-dir (proyektor noutbukları üçün
  *  yüngül), elementlər səhnə bitəndə silinir. */
-import { state } from './state.js?v=lx20261214c';
-import { playFireBreath, playRoar, playWhoosh } from './audio.js?v=lx20261214c';
-import { isFormal } from './style_mode.js?v=lx20261214c';
-import { reducedMotion } from './utils.js?v=lx20261214c';
-import { DINO_SVG, DRAGON_SVG, dustMarkup, flameMarkup, roarMarkup } from './creature_art.js?v=lx20261214c';
+import { state } from './state.js?v=lx20261215a';
+import { playFireBreath, playRoar, playWhoosh } from './audio.js?v=lx20261215a';
+import { isFormal } from './style_mode.js?v=lx20261215a';
+import { reducedMotion } from './utils.js?v=lx20261215a';
+import { DINO_SVG, DRAGON_SVG, dustMarkup, flameMarkup, roarMarkup } from './creature_art.js?v=lx20261215a';
 
 const LOBBY_FIRST_MS = 7000;
 const LOBBY_EVERY_MS = 24000;

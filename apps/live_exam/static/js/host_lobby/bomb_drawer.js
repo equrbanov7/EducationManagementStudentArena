@@ -1,7 +1,7 @@
-import { bombText } from './bomb_text.js?v=lx20261214c';
-import { state } from './state.js?v=lx20261214c';
-import { postJson } from './api.js?v=lx20261214c';
-import { esc } from './utils.js?v=lx20261214c';
+import { bombText } from './bomb_text.js?v=lx20261215a';
+import { state } from './state.js?v=lx20261215a';
+import { postJson } from './api.js?v=lx20261215a';
+import { esc } from './utils.js?v=lx20261215a';
 
 export function mountBombDrawer() {
     const root = document.getElementById("hostBombSection");

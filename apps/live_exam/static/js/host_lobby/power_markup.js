@@ -1,9 +1,9 @@
 /* power_markup.js — güc rejimlərinin (💣 bomba, ×2 xal, ×4 / sıfır) SAF markup köməkçiləri (2026-11-10, 2026-12-08).
  * DOM-a toxunmur; question.js / reveal.js / powerups.js istifadə edir (dövri import yoxdur).
  * Qayda serverdədir: `question.is_bomb` / `is_double` / `is_quad` nəşrdə dondurulmuş bayraqlardır. */
-import { icon } from './icons.js?v=lx20261214c';
-import { esc, tr } from './utils.js?v=lx20261214c';
-import { BOMB_SVG, QUAD_SVG } from './power_art.js?v=lx20261214c';
+import { icon } from './icons.js?v=lx20261215a';
+import { esc, tr } from './utils.js?v=lx20261215a';
+import { BOMB_SVG, QUAD_SVG } from './power_art.js?v=lx20261215a';
 
 export const isBombQuestion = (question) => Boolean(question?.is_bomb);
 export const isDoubleQuestion = (question) => Boolean(question?.is_double);
@@ -46,14 +46,24 @@ export function quadBannerMarkup(question) {
     return `<p class="hx-quad-banner" role="note">${icon("quad")}<strong>×4</strong><span>${esc(quadRuleText())}</span></p>`;
 }
 
-/** Səhnədə üzən bomba (fitil qığılcımı ilə) + qırmızı nəbz vinyeti. */
-export function bombSceneMarkup(question) {
+/** Bomba rəsmi (fitil qığılcımı ilə). 2026-12-14: artıq səhnədə «üzmür» — sual səhnəsində öz yuvasındadır
+ *  (cavab vaxtı sağ sütunda sayğacın ÜSTÜNDƏ, oxuma vaxtı oxuma zolağında) — kart / halqa / sayğacla kəsişmir. */
+export function bombArtMarkup(question) {
     if (!isBombQuestion(question)) return "";
     return (
         `<div class="hx-bomb" data-bomb aria-hidden="true">${BOMB_SVG}` +
-        `<span class="hx-bomb__trail"></span><span class="hx-bomb__trail hx-bomb__trail--2"></span></div>` +
-        `<div class="hx-bomb-vignette" aria-hidden="true"></div>`
+        `<span class="hx-bomb__trail"></span><span class="hx-bomb__trail hx-bomb__trail--2"></span></div>`
     );
+}
+
+/** Bomba sualında səhnənin qırmızı nəbz vinyeti (tam ekran, kliklənmir). */
+export function bombVignetteMarkup(question) {
+    return isBombQuestion(question) ? `<div class="hx-bomb-vignette" aria-hidden="true"></div>` : "";
+}
+
+/** Geri uyğunluq: rəsm + vinyet birlikdə. */
+export function bombSceneMarkup(question) {
+    return `${bombArtMarkup(question)}${bombVignetteMarkup(question)}`;
 }
 
 /** Səhnədə ×2 «qızıl sikkə» aurası. */

@@ -80,6 +80,8 @@ function avatarWindow() {
     const dom = new JSDOM("<!doctype html><html><body></body></html>", { runScripts: "outside-only", url: "http://localhost/live/" });
     dom.window.eval(fs.readFileSync(path.join(STATIC, "live_avatar_catalog.js"), "utf8"));
     dom.window.eval(fs.readFileSync(path.join(STATIC, "live_avatar_renderer.js"), "utf8"));
+    // 2026-12-15: əlavə növlər (dinozavr, əjdaha, tısbağa, bayquş, pinqvin, köpək balığı)
+    dom.window.eval(fs.readFileSync(path.join(STATIC, "live_avatar_species.js"), "utf8"));
     return dom.window;
 }
 
@@ -90,8 +92,8 @@ test("avatar renderer keeps its public API and renders every avatar × accessory
     for (const name of ["getProfile", "renderAvatarMarkup", "renderAvatarDataUrl", "mountAvatar", "renderAvatarSvg", "renderAccessoryIcon", "setDance"]) {
         assert.equal(typeof R[name], "function", name);
     }
-    assert.equal(C.avatarKeys.length, 16);
-    assert.deepEqual(JSON.parse(JSON.stringify(C.avatarKeys)), Array.from({ length: 16 }, (_, i) => `avatar_${i + 1}`));
+    assert.equal(C.avatarKeys.length, 22); // 2026-12-15: +6 yeni növ
+    assert.deepEqual(JSON.parse(JSON.stringify(C.avatarKeys)), Array.from({ length: 22 }, (_, i) => `avatar_${i + 1}`));
     assert.ok(C.accessoryKeys.includes("accessory_none") && C.accessoryKeys.includes("halo"));
     for (const avatar of C.avatarKeys) {
         for (const accessory of C.accessoryKeys) {
@@ -131,7 +133,7 @@ test("avatar renderer: fallback keys, dance attribute, escaped label, setDance",
 /* ═══ 2026-11-10: viral + imza rəqsləri (stage_logic ↔ renderer DANCES ↔ live_avatar.css) ═══ */
 
 // 2026-11-10: baza + rəqslər iki fayldadır (modul ölçü büdcəsi) — birlikdə oxunur.
-const CSS_PATHS = ["live_avatar.css", "live_avatar_dances.css"].map((name) => path.join(ROOT, "apps/live_exam/static/css", name));
+const CSS_PATHS = ["live_avatar.css", "live_avatar_dances.css", "live_avatar_species.css"].map((name) => path.join(ROOT, "apps/live_exam/static/css", name));
 const readCss = () => CSS_PATHS.map((file) => fs.readFileSync(file, "utf8")).join("\n");
 
 function rendererDances() {
@@ -154,7 +156,7 @@ test("viral/signature names exist in the renderer DANCES array AND have a CSS da
     for (let place = 1; place <= 4; place += 1) {
         for (let phrase = 0; phrase < 24; phrase += 1) {
             produced.add(danceFor(place, phrase));
-            for (let a = 1; a <= 16; a += 1) produced.add(danceFor(place, phrase, `avatar_${a}`));
+            for (let a = 1; a <= 22; a += 1) produced.add(danceFor(place, phrase, `avatar_${a}`));
         }
     }
     for (let i = 0; i < 14; i += 1) for (let phrase = 0; phrase < 8; phrase += 1) produced.add(audienceDance(i, phrase));
@@ -168,9 +170,9 @@ test("viral/signature names exist in the renderer DANCES array AND have a CSS da
     assert.equal(new Set(VIRAL_DANCES).size, 12);
 });
 
-test("signature mapping: 16 avatars, species-specific, unknown → bounce", async () => {
+test("signature mapping: 22 avatars, species-specific, unknown → bounce", async () => {
     const { SIGNATURE_DANCES, signatureDance } = await loadStageLogic();
-    assert.deepEqual(Object.keys(SIGNATURE_DANCES), Array.from({ length: 16 }, (_, i) => `avatar_${i + 1}`));
+    assert.deepEqual(Object.keys(SIGNATURE_DANCES), Array.from({ length: 22 }, (_, i) => `avatar_${i + 1}`));
     assert.equal(signatureDance("avatar_1"), "tailspin"); // tülkü
     assert.equal(signatureDance("avatar_2"), "roll"); // panda
     assert.equal(signatureDance("avatar_3"), "roar"); // şir
@@ -182,9 +184,14 @@ test("signature mapping: 16 avatars, species-specific, unknown → bounce", asyn
     assert.equal(signatureDance("nope"), "bounce");
     assert.equal(signatureDance(undefined), "bounce");
     assert.equal(signatureDance(null), "bounce");
+    // 2026-12-15: yeni növlərin imzaları
+    assert.equal(signatureDance("avatar_17"), "stomp"); // dinozavr
+    assert.equal(signatureDance("avatar_18"), "firebreath"); // əjdaha
+    assert.equal(signatureDance("avatar_19"), "shellpop"); // tısbağa
+    assert.equal(signatureDance("avatar_22"), "chomp"); // köpək balığı
     // dovşanlardan başqa hamısı fərqli
     const values = Object.values(SIGNATURE_DANCES);
-    assert.equal(new Set(values).size, 15);
+    assert.equal(new Set(values).size, 21);
 });
 
 test("danceFor with avatarKey alternates signature (even) / viral (odd); podium never shares a viral move", async () => {
@@ -274,7 +281,8 @@ test("live_avatar.css: every animation-name has keyframes, parts are neutralised
     for (const [name, body] of keyframeBodies) {
         const props = new Set(Array.from(body.matchAll(/([a-z-]+)\s*:/g), (m) => m[1]));
         props.delete("transform");
-        if (name === "lvaTwinkle") props.delete("opacity");
+        // opacity yalnız «effekt» qatlarında: parıltı, nərə xətləri, əjdaha alovu (2026-12-15)
+        if (["lvaTwinkle", "lvaRoarLines", "lvaFlameBurst"].includes(name)) props.delete("opacity");
         assert.equal(props.size, 0, `${name}: yalnız transform (${[...props].join(",")})`);
     }
 });
