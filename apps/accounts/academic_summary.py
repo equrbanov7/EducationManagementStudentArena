@@ -316,7 +316,7 @@ def _offering_info(offering_ids, *, with_bits=False) -> tuple[dict, list, dict]:
             periods.setdefault(period_id, _PeriodFields(academic_year, start_date)),
             # Köçürülmüş imtahansız səviyyə kursu: yekun = giriş, keçilmiş, ÜOMG-dən xaric (finals güzgüsü, 2026-11-09).
             language_level_rule.is_level_name(subject_name or ""),
-            course_format == part_time.INTENSIVE,  # fəallıqda 1 qiymət (sahib 2026-12-07)
+            part_time.graded_as_intensive(course_format, offering_id),  # fəallıqda 1 qiymət (sahib 2026-12-07)
         )
     bits = entry_standard.activity_bits_map(midterm_keys) if with_bits and midterm_keys else {}
     return info, lesson_source_ids, {midterm_keys[oid]: value for oid, value in bits.items()}
