@@ -40,6 +40,19 @@ PIVOT_WIDTH = 16
 PIVOT_HEADER_HEIGHT = 120
 
 
+def protected_label() -> str:
+    """Qardaş qaydası ilə gizlənən (özü ``≥ k`` olan) qrupun xanası — «<k» deyil, çünki cavab az deyil."""
+    return pgettext(CTX, "qorunur")
+
+
+def protected_note() -> str:
+    return pgettext(
+        CTX,
+        "«qorunur» — qrupda cavab çoxdur, amma kiçik qonşu qrupun (məs. «Əməkdaş») rəqəmi ümumi cəmdən "
+        "çıxılıb tapılmasın deyə gizlədilib.",
+    )
+
+
 def _title(prefix, dimension) -> str:
     return f"{prefix} — {dimension_head(dimension)}"
 
@@ -93,7 +106,7 @@ def _pivot(survey, dimension, cards, data, labels, k, exact=False) -> dict:
             if cell is None:
                 row.append("")
             elif cell["suppressed"]:
-                row.append(hidden)
+                row.append(protected_label() if cell.get("secondary") else hidden)
             elif metric == "nps":
                 row.append(cell["nps"] if cell["nps"] is not None else "")
             elif row_key is None:
