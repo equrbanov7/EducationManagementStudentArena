@@ -75,3 +75,28 @@ class IntensiveSyllabusHoursTests(TestCase):
         TeachingTaskRow.objects.filter(row_kind=RowKind.INTENSIVE).update(lecture_plan=40, lecture_total=40)
         self.assertEqual({"lecture": 30, "seminar": 30}, workload_hours_for_offering(groupless))
         self.assertEqual({"lecture": 30, "seminar": 30}, workload_hours_by_offering([groupless])[groupless.pk])
+
+    def test_intensive_official_norm_hours_do_not_replace_own_hours_mr1685(self):
+        """MR-001685 (2026-12-14): intensiv sətirdə fənnin rəsmi (norma) saatı 30 + 10 + 5 yazılsa da sillabus və növ
+        həddi kursun ÖZ saatı ilədir (10 + 3 + 2 = 15) — rəsmi saat yalnız «Passiv» avto-doldurması üçündür."""
+        from apps.registrar.lesson_hours_cap import planned_kind_hours
+
+        TeachingTaskRow.objects.filter(row_kind=RowKind.INTENSIVE).update(
+            lecture_plan=10,
+            lecture_total=10,
+            seminar_plan=3,
+            seminar_total=3,
+            lab_plan=2,
+            lab_total=2,
+            total_hours=15,
+            official_lecture_hours=30,
+            official_seminar_hours=10,
+            official_lab_hours=5,
+        )
+        own = {"lecture": 10, "seminar": 3, "lab": 2}
+        intensive = CourseOffering.objects.get(pk=self.intensive.pk)
+        self.assertEqual(own, plan_hours_for_offering(intensive))
+        self.assertEqual(own, workload_hours_for_offering(intensive))
+        self.assertEqual(own, workload_hours_by_offering([intensive])[intensive.pk])
+        self.assertEqual(own, planned_kind_hours(intensive))
+        self.assertEqual({"lecture": 30, "seminar": 30}, plan_hours_for_offering(self.regular))

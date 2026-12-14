@@ -101,6 +101,8 @@ def official_pending(syllabus, version) -> str:
         return ""
     from apps.registrar.public import official_hours_for_offering
 
+    if getattr(syllabus.offering, "course_format", "") == "intensive":
+        return ""  # MR-001685: intensivin rəsmi saatı norma saatıdır — sillabus kursun öz saatı ilədir
     official = services.clean_override_hours(official_hours_for_offering(syllabus.offering))
     if not official or official == services.clean_override_hours(version.plan_hours):
         return ""

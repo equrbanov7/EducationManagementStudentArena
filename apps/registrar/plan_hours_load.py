@@ -89,7 +89,9 @@ def row_group_hours(row, *, group_count: int | None = None) -> dict:
 
     Sahib 2026-12-05: sətirdə fənnin RƏSMİ saatı yazılıbsa (bir qrup üçün) — o götürülür; müəllimin jurnal saatı
     (``*_plan``) ondan az ola bilər (fərq «Passiv»dir), fənnin saatı isə rəsmidir."""
-    official = row_official_hours(row)
+    # Sahib 2026-12-14 (MR-001685): intensiv sətirdə rəsmi saat fənnin norma saatıdır (yalnız «Passiv» üçün) —
+    # kursun öz saatı ``*_plan`` / ``*_total``-dır.
+    official = {} if getattr(row, "row_kind", "") == INTENSIVE_ROW_KIND else row_official_hours(row)
     if official:
         return official
     lecture = _int(row.lecture_plan) or _int(row.lecture_total)
