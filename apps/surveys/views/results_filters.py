@@ -4,7 +4,7 @@ Bütün filtrlər query string-dədir (paylaşıla bilən URL) və SERVERDƏ tə
 Ad fəzası ``er_`` — kabinetin başqa parametrləri (``section``, ``q``, ``page``) ilə
 toqquşmasın deyə.
 
-* ``er_period`` — boş: son kampaniya; ``all``: bütün kampaniyalar; ``y:<il>``: tədris
+* ``er_period`` — boş: cavabı olan son kampaniya (sahib 2026-12-14); ``all``: bütün kampaniyalar; ``y:<il>``: tədris
   ilinin bütün kampaniyaları; ``<uuid>``: bir kampaniya.
 * ``er_faculty`` · ``er_department`` · ``er_teacher`` · ``er_subject`` · ``er_group`` ·
   ``er_program`` · ``er_course_year`` · ``er_question`` · ``er_q`` (şərh mətnində axtarış).
@@ -46,6 +46,8 @@ class PeriodChoice:
     previous_label: str = ""
     #: Davam edən kampaniya — nəticə YOX, yalnız iştirak (M-1).
     live: bool = False
+    #: Seçilmiş dəstdə heç bir qəbz yoxdur (cavabsız kampaniya) — boş vəziyyət mətni fərqlidir.
+    empty: bool = False
 
 
 @dataclass(frozen=True)
@@ -71,11 +73,28 @@ def _is_open(row) -> bool:
     return row.get("effective_status") == "open"
 
 
+def _has_data(row) -> bool:
+    """Kampaniyada ən azı bir qəbz var (``campaign_choices``); açar yoxdursa — var sayılır."""
+    return row.get("has_responses", True) is not False
+
+
+def _default_index(published):
+    """Defolt dövr: cavabı olan ən yeni kampaniya (sahib 2026-12-14 — cavabsız kampaniya defolt olub
+    bölməni «boş» göstərməsin); heç birində cavab yoxdursa ``None``."""
+    return next((index for index, row in enumerate(published) if _has_data(row)), None)
+
+
 def _option_label(row) -> str:
     label = campaign_label(row)
     if _is_open(row):
         return pgettext(CTX, "%(label)s — davam edir (canlı nəticə)") % {"label": label}
+    if not _has_data(row):
+        return pgettext(CTX, "%(label)s — cavab yoxdur") % {"label": label}
     return label
+
+
+def _live_option_label(row) -> str:
+    return pgettext(CTX, "%(label)s — davam edir (yalnız iştirak)") % {"label": campaign_label(row)}
 
 
 def _sets(campaigns, live_access):
@@ -101,13 +120,21 @@ def period_options(campaigns, *, live_access=False) -> list:
     """
     published, live = _sets(campaigns, live_access)
     options = []
+    index = _default_index(published)
+    if published and index is None and live:
+        # Bağlı kampaniyaların heç birində cavab yoxdur — defolt davam edən kampaniyanın iştirakıdır.
+        options.append({"value": "", "label": _live_option_label(live[0])})
+        live = live[1:]
     if published:
-        latest = published[0]
-        if _is_open(latest):
-            first = pgettext(CTX, "Davam edən kampaniya — %(label)s (canlı nəticə)") % {"label": campaign_label(latest)}
-        else:
-            first = pgettext(CTX, "Son bağlı kampaniya — %(label)s") % {"label": campaign_label(latest)}
-        options.append({"value": "", "label": first})
+        if index is not None:
+            latest = published[index]
+            if _is_open(latest):
+                first = pgettext(CTX, "Davam edən kampaniya — %(label)s (canlı nəticə)") % {
+                    "label": campaign_label(latest)
+                }
+            else:
+                first = pgettext(CTX, "Son bağlı kampaniya — %(label)s") % {"label": campaign_label(latest)}
+            options.append({"value": "", "label": first})
         if len(published) > 1:
             options.append({"value": "all", "label": _all_label(published)})
         years: dict = {}
@@ -118,12 +145,7 @@ def period_options(campaigns, *, live_access=False) -> list:
                 options.append({"value": f"y:{year}", "label": pgettext(CTX, "%(year)s — bütün il") % {"year": year}})
         options.extend({"value": str(row["id"]), "label": _option_label(row)} for row in published)
     for row in live:
-        options.append(
-            {
-                "value": str(row["id"]) if published else "",
-                "label": pgettext(CTX, "%(label)s — davam edir (yalnız iştirak)") % {"label": campaign_label(row)},
-            }
-        )
+        options.append({"value": str(row["id"]) if published else "", "label": _live_option_label(row)})
     return options
 
 
@@ -135,7 +157,9 @@ def _live_choice(row, value) -> PeriodChoice:
 
 def _single(published, index, mode) -> PeriodChoice:
     row = published[index]
-    previous = published[index + 1] if index + 1 < len(published) else None
+    later = published[index + 1 :]
+    # Müqayisə üçün əvvəlki dövr — cavabı olan ən yaxın kampaniya (cavabsız dövrlə müqayisə mənasızdır).
+    previous = next((item for item in later if _has_data(item)), later[0] if later else None)
     return PeriodChoice(
         mode=mode,
         value=str(row["id"]) if mode == "campaign" else "",
@@ -144,6 +168,7 @@ def _single(published, index, mode) -> PeriodChoice:
         is_open=_is_open(row),
         previous_ids=(previous["id"],) if previous else (),
         previous_label=campaign_label(previous) if previous else "",
+        empty=not _has_data(row),
     )
 
 
@@ -153,6 +178,10 @@ def resolve_period(raw, campaigns, *, live_access=False) -> PeriodChoice:
     M-1: nəticə dəstinə YALNIZ bağlı kampaniyalar düşür; davam edən kampaniya seçiləndə
     (və ya hələ bağlı kampaniya yoxdursa) ``live=True`` — yalnız iştirak göstərilir.
     ``live_access`` (RİM rəhbəri): açıq kampaniya da nəticə dəstinə düşür (``is_open=True``).
+
+    Sahib 2026-12-14: boş ``er_period`` cavabı olan ən yeni kampaniyanı seçir; heç birində cavab yoxdursa
+    davam edən kampaniyanın iştirakı, o da yoxdursa boş dəst (``no_campaign`` — bitmiş sorğulara yönəldir).
+    Cavabsız kampaniya yalnız açıq seçiləndə göstərilir (``empty=True``).
     """
     raw = str(raw or "").strip()
     published, live = _sets(campaigns, live_access)
@@ -167,6 +196,7 @@ def resolve_period(raw, campaigns, *, live_access=False) -> PeriodChoice:
             campaign_ids=tuple(row["id"] for row in published),
             label=_all_label(published),
             is_open=any(_is_open(row) for row in published),
+            empty=not any(_has_data(row) for row in published),
         )
     if raw.startswith("y:"):
         year = raw[2:]
@@ -183,6 +213,7 @@ def resolve_period(raw, campaigns, *, live_access=False) -> PeriodChoice:
                 is_open=any(_is_open(row) for row in rows),
                 previous_ids=tuple(row["id"] for row in previous),
                 previous_label=previous_year or "",
+                empty=not any(_has_data(row) for row in rows),
             )
     try:
         wanted = uuid.UUID(raw) if raw and not raw.startswith("y:") else None
@@ -195,7 +226,12 @@ def resolve_period(raw, campaigns, *, live_access=False) -> PeriodChoice:
         running = next((row for row in live if row["id"] == wanted), None)
         if running is not None:
             return _live_choice(running, str(running["id"]))
-    return _single(published, 0, "latest")
+    index = _default_index(published)
+    if index is not None:
+        return _single(published, index, "latest")
+    if live:
+        return _live_choice(live[0], "")
+    return PeriodChoice(mode="latest", value="", campaign_ids=(), label="", empty=True)
 
 
 def raw_params(params) -> dict:
