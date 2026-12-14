@@ -240,6 +240,31 @@ def scoped_student_counts(user, offerings, counts: dict) -> dict:
     return {**counts, **{row["offering_id"]: row["n"] for row in rows}}
 
 
+def scoped_held_hours(user, offerings, *, today) -> dict:
+    """Ana səhifə «Jurnallarım»: bölünmüş jurnalda müəllimin ÖZ keçirilmiş saatı / dərs sayı (MR-001675).
+
+    Jurnal içində pay sahibi yalnız :func:`visible_lessons` sütunlarını görür; ana səhifə isə açılışın BÜTÜN
+    dərslərini toplayırdı (iki müəllim yarı-yarı bölünmüş 45+45 saatlıq jurnalda «keçirilib 54 / 45»). Qaytarır
+    ``{offering_id: (saat, dərs sayı)}`` — yalnız məhdud əhatəli açılışlar üçün. Çağıran yalnız aktiv payı OLAN
+    açılışları verir (ana səhifədə ``Exists`` annotasiyası) — paysız açılışlara əlavə sorğu getmir."""
+    from .models import Lesson, LessonMark
+
+    if not getattr(user, "is_authenticated", False):
+        return {}
+    result = {}
+    for offering in offerings:
+        scope = journal_scope(user, offering)
+        if scope.full:
+            continue
+        lessons = list(Lesson.objects.filter(offering_id=offering.pk, date__lte=today, is_passive=False))
+        mark_map = dict.fromkeys(
+            LessonMark.objects.filter(lesson__offering_id=offering.pk).values_list("enrollment_id", "lesson_id")
+        )
+        shown = visible_lessons(scope, lessons, mark_map)
+        result[offering.pk] = (sum(int(lesson.hours or 0) for lesson in shown), len(shown))
+    return result
+
+
 def chip(scope: Scope, offering=None) -> dict | None:
     """Jurnal başlığındakı «Bölünmüş jurnal» çipi (məhdud əhatədə); tam əhatədə None."""
     if scope.full:
@@ -268,6 +293,7 @@ __all__ = [
     "has_writable_share",
     "journal_scope",
     "own_or_shared_q",
+    "scoped_held_hours",
     "scoped_student_counts",
     "share_for",
     "shared_offering_ids",

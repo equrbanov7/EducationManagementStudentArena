@@ -382,6 +382,21 @@ class ListsTest(_ShareBase):
         self.assertEqual([(row["offering_id"], row["students"]) for row in data["rows"]], [(self.offering.pk, 1)])
         self.assertEqual(wizard, {self.offering})
 
+    def test_dashboard_held_hours_count_only_own_share_lessons(self):
+        """MR-001675: yarı-yarı bölünmüş jurnalda ana səhifə müəllimin öz saatını göstərir, bütün jurnalınkını yox."""
+        self._share(self.teacher, kinds=[], enrollments=[self.e1])
+        self._share(self.seminarist, kinds=[], enrollments=[self.e2])
+        with bypass_rls():
+            Lesson.objects.filter(pk=self.lecture.pk).update(instructor=None)
+            Lesson.objects.filter(pk=self.seminar.pk).update(instructor=self.seminarist)
+            LessonMark.objects.create(organization=self.org, lesson=self.lecture, enrollment=self.e1, status="present")
+            LessonMark.objects.create(organization=self.org, lesson=self.seminar, enrollment=self.e2, status="present")
+            seed_current_journal_load(self.offering, teacher=self.seminarist)
+            own = dashboard_data.teacher_offerings(organization=self.org, teacher=self.seminarist, period=self.period)
+            seminar_hours = int(Lesson.objects.get(pk=self.seminar.pk).hours)
+        ((row),) = own["rows"]
+        self.assertEqual((row["held_hours"], row["lessons_held"]), (seminar_hours, 1))
+
 
 class ApplyJournalSharesCommandTest(_ShareBase):
     @classmethod
