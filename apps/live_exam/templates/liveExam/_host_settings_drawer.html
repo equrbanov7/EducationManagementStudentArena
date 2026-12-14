@@ -217,6 +217,15 @@
                 <input id="settingFinaleDance" class="host-switch__input" type="checkbox">
                 <span class="host-switch" aria-hidden="true"><span></span></span>
             </label>
+            {% comment %}2026-12-14 (sahib): «dinozavr, əjdaha əlavə et» — host_lobby/creatures.js.{% endcomment %}
+            <label class="host-settings-item host-settings-item--power host-settings-item--creature" data-playful-only>
+                <div class="host-settings-item__copy">
+                    <strong><span class="hx-i host-settings-item__icon" data-icon="flame"></span>{% trans "Dinozavr və əjdaha" context "live_exam.power_modes" %}</strong>
+                    <span>{% trans "Səhnədə iki cizgi personajı: lobbidə dinozavr gəzir, əjdaha uçur; düz cavab göstəriləndə əjdaha alov püskürür və ya dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir. Cavab verilərkən plitələrin üstünə çıxmırlar." context "live_exam.power_modes" %}</span>
+                </div>
+                <input id="settingCreatureShow" class="host-switch__input" type="checkbox">
+                <span class="host-switch" aria-hidden="true"><span></span></span>
+            </label>
         </section>
 
         <section class="host-settings-group">

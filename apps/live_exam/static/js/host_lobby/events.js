@@ -1,9 +1,9 @@
-import { UI } from './dom.js?v=lx20261208q';
-import { finishGame, nextQuestion, postJson, refreshHostState, revealQuestion, startGame } from './api.js?v=lx20261208q';
-import { unlockAudio } from './audio.js?v=lx20261208q';
-import { openPresenterWindow, tryEnterFullscreen } from './presentation.js?v=lx20261208q';
-import { refitLobbyCloud } from './lobby.js?v=lx20261208q';
-import { controlsEnabled, fitAll } from './utils.js?v=lx20261208q';
+import { UI } from './dom.js?v=lx20261214c';
+import { finishGame, nextQuestion, postJson, refreshHostState, revealQuestion, startGame } from './api.js?v=lx20261214c';
+import { unlockAudio } from './audio.js?v=lx20261214c';
+import { openPresenterWindow, tryEnterFullscreen } from './presentation.js?v=lx20261214c';
+import { refitLobbyCloud } from './lobby.js?v=lx20261214c';
+import { controlsEnabled, fitAll } from './utils.js?v=lx20261214c';
 
 export function bindHostEvents() {
     if (UI.startBtn) UI.startBtn.onclick = startGame;

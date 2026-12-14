@@ -1,11 +1,11 @@
-import { UI } from './dom.js?v=lx20261208q';
-import { LOBBY_MAX_BUBBLES, PHASES } from './constants.js?v=lx20261208q';
-import { state } from './state.js?v=lx20261208q';
-import { playJoin } from './audio.js?v=lx20261208q';
-import { icon } from './icons.js?v=lx20261208q';
-import { setPresentationMarkup } from './presentation.js?v=lx20261208q';
-import { renderTimeSettings } from './time_setting.js?v=lx20261208q';
-import { presentationStyle } from './style_mode.js?v=lx20261208q';
+import { UI } from './dom.js?v=lx20261214c';
+import { LOBBY_MAX_BUBBLES, PHASES } from './constants.js?v=lx20261214c';
+import { state } from './state.js?v=lx20261214c';
+import { playJoin } from './audio.js?v=lx20261214c';
+import { icon } from './icons.js?v=lx20261214c';
+import { setPresentationMarkup } from './presentation.js?v=lx20261214c';
+import { renderTimeSettings } from './time_setting.js?v=lx20261214c';
+import { presentationStyle } from './style_mode.js?v=lx20261214c';
 import {
     avatarImageMarkup,
     buildJoinUrl,
@@ -18,7 +18,7 @@ import {
     notifyHostShell,
     pinMarkup,
     tr,
-} from './utils.js?v=lx20261208q';
+} from './utils.js?v=lx20261214c';
 
 /* Lobbi: «qabıq» (qoşulma kartı, PIN, QR, başlıq) yalnız öz imzası dəyişəndə
  * yenidən çəkilir; oyunçu buludu isə id ilə fərq (diff) edilir — yeni gələn

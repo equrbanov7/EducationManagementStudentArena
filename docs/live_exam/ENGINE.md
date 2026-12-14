@@ -190,7 +190,8 @@ verən ikon olsun… settings-də yandırıb-söndürmək olsun… final səhnə
 
 * **Ayarlar** (`session_settings.DEFAULT_SESSION_SETTINGS`, ictimai): `bomb_mode` (False), `double_mode` (False),
   `finale_dance` (True). Üçü də aparıcının sol panelindəki «Oyun effektləri» blokunda və «Tənzimləmələr» çekməcəsində
-  keçiddir; bomba və ×2 həm də **səhnənin öz ikonlarıdır** (`.hx-power-dock`, aşağı sağ künc, `host_lobby/powerups.js`):
+  keçiddir; bomba və ×2 həm də **səhnənin öz ikonlarıdır** (`.hx-power-dock`, `host_lobby/powerups.js`; lobbidə aşağı sağ
+  künc, sual / reveal vaxtı — 2026-12-14 — üst sırada ortada kompakt «həb»lər, `host_lobby/_hud_top.css`):
   klik → yandır/söndür (fitil alışması / sikkə çevrilməsi + səs). Per-sual `bomb_questions` siyahısı qalır və
   `bomb_mode` ilə «və ya» birləşir.
 * **Bir sual üçün** (sahib 2026-11-10 axşam: «hər sualda tək-tək aktivləşməlidir»): `bomb_mode` / `double_mode`
@@ -222,6 +223,30 @@ verən ikon olsun… settings-də yandırıb-söndürmək olsun… final səhnə
   frazada imza, tək frazada viral (yerlər fərqli), `audienceDance(index, phrase)`. CSS `live_avatar.css`
   `data-dance` qaydaları (34 ad; test: tests/js/live_stage.test.js). `finale_dance=false` → avatarlar `idle`, ritm yox.
 * **Testlər:** `apps/live_exam/tests/test_power_modes.py`, `tests/js/live_stage.test.js`, `tests/js/live_bomb.test.js`.
+
+### Üst sıra + dinozavr / əjdaha (2026-12-14)
+
+Sahib: «Bomba, 2x, 4x — yuxarıda, sualın üstündə, ortada olsun»; «PİN-i yığışdır, ya az yer tutsun»; «soldakı səs,
+menyu iç-içə girib»; «dinozavr, əjdaha əlavə et, animasiya ver, alov falan».
+
+* **Üst sıra** (`host_lobby/_hud_top.css`): y = 16…64 px — solda panel düyməsi (48×48, əvvəl 66 px idi → səs
+  düymələrinin altına girirdi) + səs, ortada güc dok-u (yalnız `body[data-session-state=question|reveal]`), sağda
+  «Cavabı göstər / Növbəti». Sual başlığı `--hx-top`-dan (≥ 72 px) başlayır. Dar səhnədə (≤ 1100 px, panel açıq)
+  dok-da yalnız ikon + vəziyyət, ≤ 760 px — yalnız ikon. Gec qoşulma PIN-i başlığın sağında kiçik çipdir
+  (`.hx-pin-chip`). Sol paneldə «Oyun effektləri» sətirləri: `host_lobby_shell` sütun qaydası ikonu mətnin üstünə
+  salırdı — `.control-power .control-power__item` ilə düzəldi.
+* **Personajlar** (`host_lobby/creatures.js`, rəsm `creature_art.js` — orijinal inline SVG; CSS
+  `_creatures.css` + `_creatures_fx.css`): body-də `.hx-creatures` qatı (pointer-events yoxdur).
+  Lobbi: ~24 s-dən bir növbə ilə dinozavr döşəmə boyu yeriyir (ortada ayaq döyür + nərə, yüngül titrəyiş, toz),
+  əjdaha orta zolaqdan uçur və alov püskürür. Reveal: tək nömrəli sualda əjdaha uçub alov şırnağı buraxır, cüt
+  nömrəlidə dinozavr aşağı sol küncdən boylanıb nərə çəkir; bomba partlayıbsa çıxmır; açar `question_id:revealed_at`
+  (idempotent). Cavab pəncərəsində (`question`) keçici personaj dərhal yığışdırılır. Final: podium rəqsi
+  (`stage.js startParty/applyStatic`) başlayanda dinozavr sol aşağıda rəqs edir (6 s-dən bir nərə), əjdaha sağda
+  süzür (5 s-dən bir göyə alov). Səs: `audio.js playRoar / playFireBreath`.
+* **Ayar** `creature_show` (True, ictimai, `BOOLEAN_SETTING_KEYS`) — sol panel `controlCreatureShow` və çekməcə
+  `settingCreatureShow`. «Rəsmi» üslubda və `prefers-reduced-motion`-da keçici səhnə yoxdur (finalda statik).
+  Bal / protokol dəyişmir. Əl ilə nümayiş: `EMSLiveCreatures.play("dragon"|"dino", "flyby"|"peek"|"walk")`.
+* **Testlər:** `tests/js/live_creatures.test.js`.
 
 ### «×4 və ya sıfır» (2026-12-08)
 

@@ -73,6 +73,9 @@ DEFAULT_SESSION_SETTINGS: dict[str, Any] = {
     # 2026-12-08 (sahib): «×4 və ya sıfır» — düzgün cavab ×4, cavabsız qalan oyunçunun balı sıfırlanır (bir sual).
     "quad_mode": False,
     "finale_dance": True,
+    # 2026-12-14 (sahib): «dinozavr, əjdaha əlavə et» — səhnədə cizgi personajları (yalnız təqdimat qatı,
+    # bal yoxdur): reveal-də əjdaha alov püskürür / dinozavr ayaq döyüb nərə çəkir, finalda ikisi də rəqs edir.
+    "creature_show": True,
     # 2026-10-08 (L2): «Hər sual üçün vaxt» — ``None`` = standart (sualın / imtahanın vaxtı,
     # boşdursa 30 s); rəqəm = HƏR sual bu qədər saniyə (5–300). Növbəti sualdan tətbiq olunur.
     "question_time_seconds": None,
@@ -104,6 +107,7 @@ BOOLEAN_SETTING_KEYS = {
     "double_mode",
     "quad_mode",
     "finale_dance",
+    "creature_show",
 }
 
 NICKNAME_ADJECTIVES = (

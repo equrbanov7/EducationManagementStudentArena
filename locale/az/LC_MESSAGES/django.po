@@ -131343,3 +131343,15 @@ msgstr "Bu kampaniyada cavab toplanmayıb"
 msgctxt "surveys.results"
 msgid "Kampaniya bağlanıb, lakin iştirakçı olmayıb — göstəriləcək nəticə yoxdur. Başqa dövr seçin."
 msgstr "Kampaniya bağlanıb, lakin iştirakçı olmayıb — göstəriləcək nəticə yoxdur. Başqa dövr seçin."
+
+msgctxt "live_exam.power_modes"
+msgid "Dinozavr və əjdaha"
+msgstr "Dinozavr və əjdaha"
+
+msgctxt "live_exam.power_modes"
+msgid "Düz cavab göstəriləndə əjdaha alov püskürür, dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir."
+msgstr "Düz cavab göstəriləndə əjdaha alov püskürür, dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir."
+
+msgctxt "live_exam.power_modes"
+msgid "Səhnədə iki cizgi personajı: lobbidə dinozavr gəzir, əjdaha uçur; düz cavab göstəriləndə əjdaha alov püskürür və ya dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir. Cavab verilərkən plitələrin üstünə çıxmırlar."
+msgstr "Səhnədə iki cizgi personajı: lobbidə dinozavr gəzir, əjdaha uçur; düz cavab göstəriləndə əjdaha alov püskürür və ya dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir. Cavab verilərkən plitələrin üstünə çıxmırlar."

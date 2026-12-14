@@ -5,12 +5,12 @@
  * qayıtmır, balı liderlər lövhəsində görünmür). Lobbi baloncuqlarındakı «×» də eyni dialoqdan keçir.
  * Siyahı: lobbi roster-i (WS `lobby_state`) + açılışda HTTP snapshot. Hadisələr document-də delegasiya.
  */
-import { state } from './state.js?v=lx20261208q';
-import { post, syncState } from './api.js?v=lx20261208q';
-import { showToast } from './toast.js?v=lx20261208q';
-import { presentationStyle } from './style_mode.js?v=lx20261208q';
-import { avatarImageMarkup, controlsEnabled, esc, fmt, formatNumber, tr } from './utils.js?v=lx20261208q';
-import { icon } from './icons.js?v=lx20261208q';
+import { state } from './state.js?v=lx20261214c';
+import { post, syncState } from './api.js?v=lx20261214c';
+import { showToast } from './toast.js?v=lx20261214c';
+import { presentationStyle } from './style_mode.js?v=lx20261214c';
+import { avatarImageMarkup, controlsEnabled, esc, fmt, formatNumber, tr } from './utils.js?v=lx20261214c';
+import { icon } from './icons.js?v=lx20261214c';
 
 const $ = (id) => document.getElementById(id);
 let bound = false;

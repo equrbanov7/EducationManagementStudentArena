@@ -133845,3 +133845,15 @@ msgstr "In dieser Kampagne wurden keine Antworten gesammelt"
 msgctxt "surveys.results"
 msgid "Kampaniya bağlanıb, lakin iştirakçı olmayıb — göstəriləcək nəticə yoxdur. Başqa dövr seçin."
 msgstr "Die Kampagne ist abgeschlossen, hatte aber keine Teilnehmenden — es gibt keine Ergebnisse. Wählen Sie einen anderen Zeitraum."
+
+msgctxt "live_exam.power_modes"
+msgid "Dinozavr və əjdaha"
+msgstr "Dinosaurier und Drache"
+
+msgctxt "live_exam.power_modes"
+msgid "Düz cavab göstəriləndə əjdaha alov püskürür, dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir."
+msgstr "Wenn die richtige Antwort gezeigt wird, speit der Drache Feuer und der Dinosaurier stampft und brüllt; im Finale tanzen beide."
+
+msgctxt "live_exam.power_modes"
+msgid "Səhnədə iki cizgi personajı: lobbidə dinozavr gəzir, əjdaha uçur; düz cavab göstəriləndə əjdaha alov püskürür və ya dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir. Cavab verilərkən plitələrin üstünə çıxmırlar."
+msgstr "Zwei Cartoon-Figuren auf der Bühne: In der Lobby läuft der Dinosaurier und der Drache fliegt; wird die richtige Antwort gezeigt, speit der Drache Feuer oder der Dinosaurier stampft und brüllt; im Finale tanzen beide. Während geantwortet wird, verdecken sie die Antwortkacheln nie."

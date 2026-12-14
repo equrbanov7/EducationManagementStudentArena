@@ -1,10 +1,10 @@
-import { UI } from './dom.js?v=lx20261208q';
-import { icon } from './icons.js?v=lx20261208q';
-import { createFx } from './fx.js?v=lx20261208q';
-import { formalStageMarkup } from './formal_stage.js?v=lx20261208q';
-import { isFormal } from './style_mode.js?v=lx20261208q';
-import { audienceDance, audienceDelay, buildStageModel, danceFor, stageTimeline } from './stage_logic.js?v=lx20261208q';
-import { state } from './state.js?v=lx20261208q';
+import { UI } from './dom.js?v=lx20261214c';
+import { icon } from './icons.js?v=lx20261214c';
+import { createFx } from './fx.js?v=lx20261214c';
+import { formalStageMarkup } from './formal_stage.js?v=lx20261214c';
+import { isFormal } from './style_mode.js?v=lx20261214c';
+import { audienceDance, audienceDelay, buildStageModel, danceFor, stageTimeline } from './stage_logic.js?v=lx20261214c';
+import { state } from './state.js?v=lx20261214c';
 import {
     playCheer,
     playFanfare,
@@ -13,8 +13,9 @@ import {
     startDanceBeat,
     startDrumroll,
     stopDanceBeat,
-} from './audio.js?v=lx20261208q';
-import { avatarMarkup, countUp, esc, fmt, formatNumber, formatSeconds, reducedMotion, tr } from './utils.js?v=lx20261208q';
+} from './audio.js?v=lx20261214c';
+import { avatarMarkup, countUp, esc, fmt, formatNumber, formatSeconds, reducedMotion, tr } from './utils.js?v=lx20261214c';
+import { startFinaleCreatures, stopFinaleCreatures } from './creatures.js?v=lx20261214c';
 
 /* FİNAL SƏHNƏSİ — qaranlıq zal, açılan pərdələr, süpürən projektorlar, qalxan
  * 3 pilləli podium; 3-cü → 2-ci → barabam → 1-ci (tac, fanfar, sol+sağ konfetti
@@ -230,6 +231,7 @@ function startParty(run) {
     if (!S.root) return;
     S.root.dataset.phase = "party";
     delete S.root.dataset.focus;
+    startFinaleCreatures(); // 2026-12-14: dinozavr rəqs edir, əjdaha göyə alov püskürür
     if (!danceShowEnabled()) {
         // Rəqs şousu söndürülüb — podium açıq qalır, avatarlar nəfəs alır, ritm çalınmır.
         setIdle();
@@ -259,6 +261,7 @@ function applyStatic(run) {
     S.root.querySelector(".hx-crown")?.classList.add("is-dropped");
     S.root.dataset.phase = "static";
     S.fx?.staticFrame();
+    startFinaleCreatures();
     playFanfare(`stage:${run}:fanfare`);
     S.done = true;
 }
@@ -320,6 +323,7 @@ function start() {
     S.run += 1;
     const run = S.run;
     S.done = false;
+    stopFinaleCreatures(); // təkrar oynatma: personajlar podium rəqsi ilə yenidən çıxır
     const container = UI.finalPodium;
     if (isFormal()) {
         S.fx?.destroy();
@@ -426,6 +430,7 @@ export function replayStage(broadcast) {
 
 export function teardownStage() {
     clearTimers();
+    stopFinaleCreatures();
     stopDanceBeat();
     window.clearTimeout(S.idleTimer);
     S.fx?.destroy();

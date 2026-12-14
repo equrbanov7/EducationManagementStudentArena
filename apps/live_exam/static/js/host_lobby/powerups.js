@@ -10,10 +10,10 @@
  *    partlayış effekti + səs; ×4-də cavabsız qalıb sıfırlananlar (`quad_reset_count`) — «qum bitdi» effekti.
  *  • `question_modifiers` WS hadisəsi: cari sualın bayraqları dəyişir → səhnə yenidən çəkilir.
  *  Qayda yalnız serverdədir — bu modul heç bir bal hesablamır. */
-import { UI } from './dom.js?v=lx20261208q';
-import { PHASES } from './constants.js?v=lx20261208q';
-import { state } from './state.js?v=lx20261208q';
-import { postJson } from './api.js?v=lx20261208q';
+import { UI } from './dom.js?v=lx20261214c';
+import { PHASES } from './constants.js?v=lx20261214c';
+import { state } from './state.js?v=lx20261214c';
+import { postJson } from './api.js?v=lx20261214c';
 import {
     playDoubleUp,
     playExplosion,
@@ -21,8 +21,8 @@ import {
     playPowerArm,
     startHeartbeat,
     stopHeartbeat,
-} from './audio.js?v=lx20261208q';
-import { icon } from './icons.js?v=lx20261208q';
+} from './audio.js?v=lx20261214c';
+import { icon } from './icons.js?v=lx20261214c';
 import {
     EXPLOSION_SHARDS,
     explosionMarkup,
@@ -31,10 +31,10 @@ import {
     isQuadQuestion,
     quadResetText,
     shardVars,
-} from './power_markup.js?v=lx20261208q';
-import { BOMB_SVG, QUAD_SVG } from './power_art.js?v=lx20261208q';
-import { showToast } from './toast.js?v=lx20261208q';
-import { controlsEnabled, esc, nowMs, reducedMotion, tr } from './utils.js?v=lx20261208q';
+} from './power_markup.js?v=lx20261214c';
+import { BOMB_SVG, QUAD_SVG } from './power_art.js?v=lx20261214c';
+import { showToast } from './toast.js?v=lx20261214c';
+import { controlsEnabled, esc, nowMs, reducedMotion, tr } from './utils.js?v=lx20261214c';
 
 const KEYS = ["bomb_mode", "double_mode", "quad_mode"];
 const LIVE_FLAG = { bomb_mode: isBombQuestion, double_mode: isDoubleQuestion, quad_mode: isQuadQuestion };

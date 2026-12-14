@@ -91,6 +91,16 @@ host_lobby/icons.js onları xüsusi SVG ilə doldurur (Font Awesome yoxdur).{% e
                 <input id="controlFinaleDance" class="host-switch__input" type="checkbox" data-power-switch="finale_dance">
                 <span class="host-switch" aria-hidden="true"><span></span></span>
             </label>
+            {% comment %}2026-12-14 (sahib): «dinozavr, əjdaha əlavə et» — host_lobby/creatures.js.{% endcomment %}
+            <label class="host-settings-item control-power__item control-power__item--creature" data-playful-only>
+                <span class="control-power__art hx-i" data-icon="flame" aria-hidden="true"></span>
+                <span class="host-settings-item__copy">
+                    <strong>{% trans "Dinozavr və əjdaha" context "live_exam.power_modes" %}</strong>
+                    <span>{% trans "Düz cavab göstəriləndə əjdaha alov püskürür, dinozavr ayaq döyüb nərə çəkir; finalda ikisi də rəqs edir." context "live_exam.power_modes" %}</span>
+                </span>
+                <input id="controlCreatureShow" class="host-switch__input" type="checkbox" data-power-switch="creature_show">
+                <span class="host-switch" aria-hidden="true"><span></span></span>
+            </label>
             <p class="control-power__status" data-power-status role="status"></p>
         </section>
 
