@@ -26,7 +26,7 @@ const BODY_ATTRS =
     ' data-msg-amount="tam ədəd" data-msg-document="sənəd" data-msg-decider="qərar" data-msg-note="qeyd"' +
     ' data-msg-name="ad soyad" data-msg-reason="səbəb" data-msg-type="tip" data-msg-size="ölçü"' +
     ' data-msg-no-score="əvvəlcə balı yadda saxlayın" data-msg-locked="kilidli"' +
-    ' data-accept=".pdf,.doc,.docx,.jpg" data-max-mb="25"';
+    ' data-doc-required="1" data-accept=".pdf,.doc,.docx,.jpg" data-max-mb="25"';
 
 function dialogs() {
     return (
@@ -157,6 +157,23 @@ test("submit is blocked over the cap, without name / reason / document, and for 
     result = submit(window, "eseConcessionDialog");
     assert.equal(result.prevented, false);
     assert.equal(result.error.hidden, true);
+    window.close();
+});
+
+test("2026-12-15: setting OFF — no document is needed, name and reason still are, a chosen file is still checked", async () => {
+    const window = await makeWindow();
+    $(window, "#eseConcessionDialog [data-ese-concession-body]").setAttribute("data-doc-required", "0");
+    click(window, $(window, '[data-ese-concession-open="grant"][data-enrollment="e2"]'));
+    typeAmount(window, "2");
+    $(window, "#eseConcessionDialog [data-ese-con-decider]").value = "";
+    assert.equal(submit(window, "eseConcessionDialog").error.textContent, "ad soyad");
+    $(window, "#eseConcessionDialog [data-ese-con-granter]").value = "Vüsalə Məmmədova";
+    assert.equal(submit(window, "eseConcessionDialog").error.textContent, "səbəb");
+    $(window, "#eseConcessionDialog [data-ese-con-note]").value = "əmr";
+    setFile(window, { name: "qerar.xlsx", size: 100 });
+    assert.equal(submit(window, "eseConcessionDialog").error.textContent, "tip");
+    setFile(window, null);
+    assert.equal(submit(window, "eseConcessionDialog").prevented, false);
     window.close();
 });
 

@@ -93,6 +93,7 @@ class RimCorrectionOfTestScoreTest(MidtermPeriodFixture, TestCase):
             self.assertEqual((entry.old_score, entry.new_score), (Decimal("19"), Decimal("25")))
             self.assertEqual(entry.enrollment, self.enrollments[0])
 
+    @override_settings(EXAM_SCORE_CHANGE_DOCUMENT_REQUIRED=True)  # 2026-12-15: sənəd defolt könüllüdür
     def test_correction_of_test_score_still_needs_rim_and_full_submission(self):
         with bypass_rls():
             denied = self._save(self.center, ["25", "19"], reason=CorrectionReason.TECHNICAL, note="x", evidence=_pdf())

@@ -322,14 +322,17 @@ class ChangeRules:
 def window_closed_error(window=None) -> ValidationError:
     from .journal_edit_windows import duration_text
 
-    return ValidationError(
-        pgettext(
+    if appeal_document_required():
+        text = pgettext(
             _CTX,
             "Təsdiqdən %(w)s keçib — bal yalnız apellyasiya (sənəd məcburi) və ya RİM rəhbərinin təqdimat "
             "əsasında düzəlişi ilə dəyişdirilə bilər.",
         )
-        % {"w": duration_text(window or edit_window())}
-    )
+    else:
+        text = pgettext(
+            _CTX, "Təsdiqdən %(w)s keçib — bal yalnız apellyasiya və ya RİM rəhbərinin düzəlişi ilə dəyişdirilə bilər."
+        )
+    return ValidationError(text % {"w": duration_text(window or edit_window())})
 
 
 def rim_only_error() -> ValidationError:
@@ -378,7 +381,7 @@ def decide_after_window(
     * ``kind=appeal`` — APELLYASİYA: İmtahan Mərkəzinin rəhbəri və işçisi (sahib 2026-11-18) / RİM rəhbəri /
       superadmin; yazılı səbəb («Qeyd») məcburidir (2026-12-12); sənəd (sətrin
       və ya vərəqin faylı) yalnız ``exam.appeal_score_document_required`` yandırılıbsa məcburidir (2026-12-15);
-    * ``kind=correction`` — yalnız RİM rəhbəri / superadmin, tam təqdimatla (səbəb + qeyd + sənəd);
+    * ``kind=correction`` — yalnız RİM rəhbəri / superadmin, təqdimatla (səbəb + qeyd; sənəd — açar yandırılıbsa);
     * növ yoxdursa — daxil edənin öz pəncərəsi açıqdırsa ``window_edit`` (sənədsiz), yoxsa rədd.
     """
     if kind == ExamScoreEntryKind.APPEAL:

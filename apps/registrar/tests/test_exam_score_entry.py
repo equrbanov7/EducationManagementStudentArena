@@ -248,6 +248,7 @@ class ExamScoreEntryServiceTest(TestCase):
             self.assertEqual(FinalGrade.objects.get(enrollment=self.enrollment_a1).exam_score, Decimal("45"))
 
     # ── sonrakı dəyişiklik = təqdimatlı (E7) ─────────────────────────────────
+    @override_settings(EXAM_SCORE_CHANGE_DOCUMENT_REQUIRED=True)  # 2026-12-15: sənəd defolt könüllüdür
     def test_change_without_document_is_rejected(self):
         with bypass_rls():
             service.record_exam_score(enrollment=self.enrollment_a1, score="45", by_user=self.center)

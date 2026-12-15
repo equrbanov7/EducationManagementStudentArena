@@ -208,6 +208,7 @@ class ExamScoreChangeWaiverTest(TestCase):
         self.assertTrue(entry.note.startswith(superadmin_waiver.NOTE_PREFIX))
         self.assertFalse(entry.evidence)
 
+    @override_settings(EXAM_SCORE_CHANGE_DOCUMENT_REQUIRED=True)  # 2026-12-15: sənəd defolt könüllüdür
     def test_regular_actor_still_needs_a_document(self):
         with bypass_rls():
             exam_service.record_exam_score(enrollment=self.enrollment_a1, score="45", by_user=self.center)

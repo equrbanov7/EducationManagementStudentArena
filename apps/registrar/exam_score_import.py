@@ -41,6 +41,8 @@ from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.utils.translation import pgettext
 
+from core.runtime_settings_appeals import score_change_document_required
+
 from . import exam_score_entry as service
 from . import exam_score_import_reader as reader
 from . import exam_score_questions as questions
@@ -412,7 +414,11 @@ def build_plan(*, roster, rows, question_count=None, question_max=None, exam_kin
             item["message"] = pgettext(_CTX, "Eyni bal artıq yazılıb.")
         else:
             item["status"] = STATUS_CHANGE
-            item["message"] = pgettext(_CTX, "Yazılmış bal dəyişir — səbəb, qeyd və sənəd tələb olunur.")
+            item["message"] = (
+                pgettext(_CTX, "Yazılmış bal dəyişir — səbəb, qeyd və sənəd tələb olunur.")
+                if score_change_document_required()
+                else pgettext(_CTX, "Yazılmış bal dəyişir — səbəb və qeyd tələb olunur.")
+            )
     return plan
 
 

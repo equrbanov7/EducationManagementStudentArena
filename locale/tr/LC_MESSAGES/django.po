@@ -131549,3 +131549,80 @@ msgstr "Reddedilen deneme (hücre kilitli)"
 msgctxt "accounts.change_oversight"
 msgid "Akademik qeyd"
 msgstr "Akademik kayıt"
+
+msgctxt "core.runtime_settings"
+msgid "İmtahan balının daxil edilməsində güzəşt və düzəliş üçün sənəd məcburidir"
+msgstr "Sınav puanı girişinde ayrıcalık ve düzeltme için belge zorunludur"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılıbsa güzəşt, RİM təqdimatı ilə düzəliş və bitmiş dövrün balları sənəd yüklənmədən yadda saxlanılmır. Söndürüləndə sənəd sahəsi qalır, amma istəyə bağlıdır. Güzəşt edən şəxsin adı, səbəb və qeyd hər iki halda məcburidir."
+msgstr "Açıksa ayrıcalık, RİM düzeltmesi ve bitmiş dönem puanları belge yüklenmeden kaydedilmez. Kapalıysa belge alanı kalır, ancak isteğe bağlıdır. Ayrıcalığı verenin adı, neden ve not her iki durumda da zorunludur."
+
+msgctxt "registrar.exam_score_import"
+msgid "Yazılmış bal dəyişir — səbəb və qeyd tələb olunur."
+msgstr "Kaydedilmiş puan değişiyor — neden ve not gerekir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bitmiş dövrdə hər yazı üçün səbəb və qeyd məcburidir."
+msgstr "Bitmiş dönemde her kayıt için neden ve not zorunludur."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Təsdiqdən %(w)s keçib — bal yalnız apellyasiya və ya RİM rəhbərinin düzəlişi ilə dəyişdirilə bilər."
+msgstr "Onaydan sonra %(w)s geçti — puan yalnızca itirazla veya RİM başkanının düzeltmesiyle değiştirilebilir."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Bu dövr %(days)s gündən çox əvvəl bağlanıb — köhnə nəticəni köçürmək üçün səbəb və qeyd məcburidir, sənəd istəyə bağlıdır."
+msgstr "Bu dönem %(days)s günden daha önce kapandı — eski sonucu aktarmak için neden ve not zorunlu, belge isteğe bağlıdır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bitmiş dövrün düzəliş rejimi — hər yazı (ilk daxiletmə də) üçün səbəb və qeyd məcburidir, sənəd istəyə bağlıdır; hamısı audit olunur."
+msgstr "Bitmiş dönem düzeltme modu — her kayıt (ilk giriş dahil) için neden ve not zorunlu, belge isteğe bağlıdır; tümü denetlenir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "RİM təqdimatı ilə düzəliş — səbəb və qeyd məcburidir, sənəd istəyə bağlıdır; hamısı audit olunur."
+msgstr "RİM düzeltmesi — neden ve not zorunlu, belge isteğe bağlıdır; tümü denetlenir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Faylda artıq yazılmış balı dəyişən sətirlər var — səbəb və qeyd tələb olunur, sənəd istəyə bağlıdır."
+msgstr "Dosyada kaydedilmiş puanı değiştiren satırlar var — neden ve not gerekir, belge isteğe bağlıdır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bitmiş dövrün balları — hər yazı üçün səbəb və qeyd məcburidir, sənəd istəyə bağlıdır; hamısı audit olunur."
+msgstr "Bitmiş dönem puanları — her kayıt için neden ve not zorunlu, belge isteğe bağlıdır; tümü denetlenir."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Bu dövr %(days)s gündən çox əvvəl bağlanıb: boş balı səbəb və qeydlə yazmaq olar, sənəd istəyə bağlıdır. Yazılmış balı dəyişmək yalnız RİM rəhbəri tərəfindən düzəliş rejimində mümkündür."
+msgstr "Bu dönem %(days)s günden daha önce kapandı: boş puan neden ve notla girilebilir, belge isteğe bağlıdır. Kaydedilmiş puanı yalnızca RİM başkanı düzeltme modunda değiştirebilir."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Boş balı yazmaq olar (%(days)s gündən köhnə dövrdə səbəb və qeyd məcburidir); yazılmış balı dəyişmək yalnız RİM rəhbəri tərəfindən düzəliş rejimində mümkündür."
+msgstr "Boş puan girilebilir (%(days)s günden eski dönemde neden ve not zorunludur); kaydedilmiş puanı yalnızca RİM başkanı düzeltme modunda değiştirebilir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Dəyişdirilən bal üçün səbəb və qeyd tələb olunur."
+msgstr "Değiştirilen puan için neden ve not gerekir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "RİM təqdimatı rejimi: «Yekun» ballar açıldı. Yadda saxlayanda səbəb və qeyd məcburidir, sənəd istəyə bağlıdır."
+msgstr "RİM düzeltme modu: «Nihai» puanlar açıldı. Kaydederken neden ve not zorunlu, belge isteğe bağlıdır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Ballar sistemə yazılsın? Yeni ballar sərbəst yazılır; dəyişdirilən ballar səbəb və qeyd ilə audit olunur."
+msgstr "Puanlar sisteme yazılsın mı? Yeni puanlar serbestçe girilir; değiştirilen puanlar neden ve notla denetlenir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bal indi yalnız «Apellyasiya» və ya RİM təqdimatı rejimində dəyişdirilə bilər — rejimi seçib balı yenidən daxil edin."
+msgstr "Puan artık yalnızca «İtiraz» veya RİM düzeltme modunda değiştirilebilir — modu seçip puanı yeniden girin."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Təsdiqdən sonra %(w)s ərzində balı dəyişə bilərsiniz; sonra yalnız apellyasiya və ya RİM rəhbərinin təqdimatı ilə."
+msgstr "Onaydan sonra %(w)s içinde puanı değiştirebilirsiniz; sonrasında yalnızca itirazla veya RİM başkanının sunumuyla."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Ad, soyad və səbəb məcburidir, sənəd istəyə bağlıdır."
+msgstr "Ayrıcalık kaydedilmiş puana eklenir; nihai puan 100'ü geçemez. Ad, soyad ve neden zorunlu, belge isteğe bağlıdır."

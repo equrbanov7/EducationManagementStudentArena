@@ -27,6 +27,9 @@ KEY_DOCUMENT_REQUIRED = "exam.appeal_document_required"
 #: Mərkəzi / RİM apellyasiya balını yazanda sənəd — AYRI açar (Apellyasiyalar bölməsinin qərarından asılı deyil).
 #: «Hələlik söndür, sonra məcburi edəcəyik» → defolt söndürülü.
 KEY_SCORE_DOCUMENT_REQUIRED = "exam.appeal_score_document_required"
+#: 2026-12-15 (sahib): «müəllim adı yazmaq qalsın, amma sənəd yükləmək məcburi olmasın, onu könüllü saxla» — eyni ekranda
+#: GÜZƏŞT, RİM təqdimatı ilə düzəliş və bitmiş dövrün yazıları. Ad, səbəb və qeyd məcburi qalır. Defolt söndürülü.
+KEY_CHANGE_DOCUMENT_REQUIRED = "exam.score_change_document_required"
 
 
 def _default_onsite_minutes() -> int:
@@ -39,6 +42,10 @@ def _default_document_required() -> bool:
 
 def _default_score_document_required() -> bool:
     return bool(getattr(settings, "APPEAL_SCORE_DOCUMENT_REQUIRED", False))
+
+
+def _default_change_document_required() -> bool:
+    return bool(getattr(settings, "EXAM_SCORE_CHANGE_DOCUMENT_REQUIRED", False))
 
 
 def build_specs(spec_cls) -> tuple:
@@ -75,6 +82,16 @@ def build_specs(spec_cls) -> tuple:
                 "Yandırılıbsa İmtahan Mərkəzi və RİM «Apellyasiya balı»nı (midterm, final və 25% təkrar imtahan) "
                 "apellyasiya sənədi (qərar / ərizə) yüklənmədən yadda saxlaya bilmir. Söndürüləndə təsdiq "
                 "pəncərəsində sənəd sahəsi qalır, amma istəyə bağlıdır. «Qeyd»də səbəb hər iki halda məcburidir.",
+            ),
+        ),
+        spec_cls(
+            KEY_CHANGE_DOCUMENT_REQUIRED, GROUP_CODE, "bool", _default_change_document_required,
+            pgettext_lazy(_CTX, "İmtahan balının daxil edilməsində güzəşt və düzəliş üçün sənəd məcburidir"),
+            pgettext_lazy(
+                _CTX,
+                "Yandırılıbsa güzəşt, RİM təqdimatı ilə düzəliş və bitmiş dövrün balları sənəd yüklənmədən yadda "
+                "saxlanılmır. Söndürüləndə sənəd sahəsi qalır, amma istəyə bağlıdır. Güzəşt edən şəxsin adı, səbəb "
+                "və qeyd hər iki halda məcburidir.",
             ),
         ),
     )  # fmt: skip
@@ -120,8 +137,19 @@ def appeal_score_document_required() -> bool:
         return _default_score_document_required()
 
 
+def score_change_document_required() -> bool:
+    """Güzəşt / RİM düzəlişi / bitmiş dövr yazısı üçün sənəd məcburidirmi (defolt ``False``)."""
+    try:
+        from core import runtime_settings
+
+        return bool(runtime_settings.get_bool(KEY_CHANGE_DOCUMENT_REQUIRED))
+    except Exception:  # noqa: BLE001 — oxunmasa defolt (söndürülü)
+        return _default_change_document_required()
+
+
 __all__ = [
     "GROUP_CODE",
+    "KEY_CHANGE_DOCUMENT_REQUIRED",
     "KEY_DOCUMENT_REQUIRED",
     "KEY_SCORE_DOCUMENT_REQUIRED",
     "appeal_document_required",
@@ -131,4 +159,5 @@ __all__ = [
     "appeal_onsite_minutes",
     "build_specs",
     "register",
+    "score_change_document_required",
 ]

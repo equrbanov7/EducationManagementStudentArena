@@ -225,13 +225,21 @@ def change_blocked_error() -> ValidationError:
 
 
 def require_submission(*, reason, note, evidence) -> None:
-    """Təqdimat: səbəb + qeyd + yüklənmiş skan — üçü də məcburi."""
+    """Təqdimat: səbəb + qeyd; skan yalnız ``exam.score_change_document_required`` açıqdırsa (sahib 2026-12-15)."""
+    from core.runtime_settings_appeals import score_change_document_required
+
     from .models import CorrectionReason
 
-    if reason not in CorrectionReason.values or not (note or "").strip() or not evidence:
-        raise ValidationError(
-            pgettext(_CTX, "Bitmiş dövrdə hər yazı təqdimat tələb edir — səbəb, qeyd və skan edilmiş sənəd məcburidir.")
-        )
+    complete = reason in CorrectionReason.values and bool((note or "").strip())
+    if score_change_document_required():
+        if not complete or not evidence:
+            raise ValidationError(
+                pgettext(
+                    _CTX, "Bitmiş dövrdə hər yazı təqdimat tələb edir — səbəb, qeyd və skan edilmiş sənəd məcburidir."
+                )
+            )
+    elif not complete:
+        raise ValidationError(pgettext(_CTX, "Bitmiş dövrdə hər yazı üçün səbəb və qeyd məcburidir."))
 
 
 def submission_evidence(files):

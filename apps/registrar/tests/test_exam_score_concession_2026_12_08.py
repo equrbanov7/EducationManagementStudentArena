@@ -179,6 +179,7 @@ class ExamConcessionServiceTest(_Helpers, MidtermPeriodFixture, TestCase):
             self.assertEqual(self._result()["entry_score"], entry_before + 1)
             self.assertEqual(ExamScoreEntry.objects.get(kind="concession").assessment, MIDTERM)
 
+    @override_settings(EXAM_SCORE_CHANGE_DOCUMENT_REQUIRED=True)  # 2026-12-15: sənəd defolt könüllüdür
     def test_concession_needs_existing_score_document_and_positive_integer(self):
         with bypass_rls():
             with self.assertRaises(ValidationError):

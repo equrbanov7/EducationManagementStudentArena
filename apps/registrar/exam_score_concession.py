@@ -11,7 +11,7 @@ Sahib: «Güzəşt o balın üzərinə gəlir, yekunu keçməsin — tələbə 7
   hesablamır. Bölgü (imtahan / apellyasiya / güzəşt) append-only jurnaldan oxunur — ``exam_score_ledger``.
 * **Tavan** — komponent + güzəşt ≤ komponentin maksimumu (midterm 30 / final 50) VƏ yekun (giriş + imtahan +
   bonus + güzəşt) ≤ 100; aşan məbləğ «Ən çox N bal güzəşt verilə bilər» ilə rədd olunur (UI eyni qaydanı göstərir).
-* **Sənəd (PDF / Word) və səbəb MƏCBURİDİR** (2026-12-09); ləğv (:func:`revoke_concession`) — mənfi deltalı YENİ güzəşt sətri,
+* **Səbəb MƏCBURİDİR** (2026-12-09), sənəd istəyə bağlıdır (2026-12-15, tənzimləmə açarı); ləğv (:func:`revoke_concession`) — mənfi deltalı YENİ güzəşt sətri,
   qeyd məcburi. Eyni anda bir güzəşt: dəyişmək üçün əvvəl ləğv edilir.
 * **Dövr kilidi** — apellyasiya ilə eyni: bitmiş dövrdə yalnız RİM rəhbərinin düzəliş rejimində.
 * **Midterm** jurnal bağlansa da yazılır (rəsmi sənədli qərar) — ``journal_unlock`` ilə, qiymət izi fail-closed.

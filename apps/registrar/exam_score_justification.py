@@ -9,7 +9,8 @@ vərəqin skanı) yoxdursa və aktor superadmindirsə:
 * yazılan sətrə (``ExamScoreEntry``) səbəb «Digər» (apellyasiyada «Apellyasiya») və qeyd
   «Superadmin düzəlişi — sənədsiz (ad, tarix)» düşür — tarixçədə görünür (:func:`fill`).
 
-Qeyri-superadmin üçün qayda dəyişmir.
+Qeyri-superadmin: səbəb + qeyd məcburidir; sənəd yalnız ``exam.score_change_document_required`` yandırılıbsa
+məcburidir (sahib 2026-12-15: «sənəd yükləmək məcburi olmasın, könüllü saxla» — defolt söndürülü).
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import pgettext
 
 from core import superadmin_waiver
+from core.runtime_settings_appeals import score_change_document_required
 
 from .models import CorrectionReason, ExamScoreEntryKind
 
@@ -34,7 +36,7 @@ def waived(by_user, *, evidence=None, sheet=None) -> bool:
 
 
 def require_justification(*, reason, note, evidence, sheet=None, by_user=None):
-    """Sonrakı dəyişiklik = TƏQDİMAT: səbəb + qeyd + sənəd (üçü də məcburi; superadmin sənədsiz keçir).
+    """Sonrakı dəyişiklik = TƏQDİMAT: səbəb + qeyd; sənəd — açar yandırılıbsa (superadmin hər halda keçir).
 
     2026-09-12: sənəd sətrin öz faylı VƏ YA partiyanın (vərəqin) skanı ola
     bilər — toplu köçürmədə bir protokol bütün dəyişiklikləri əsaslandırır,
@@ -46,7 +48,8 @@ def require_justification(*, reason, note, evidence, sheet=None, by_user=None):
         raise ValidationError(pgettext(_CTX, "Balı dəyişmək üçün səbəb seçilməlidir."))
     if not (note or "").strip():
         raise ValidationError(pgettext(_CTX, "Balı dəyişmək üçün izahat qeydi məcburidir."))
-    if not evidence and not (sheet is not None and sheet.evidence):
+    has_document = bool(evidence) or bool(sheet is not None and sheet.evidence)
+    if not has_document and score_change_document_required():
         raise ValidationError(pgettext(_CTX, "Balı dəyişmək üçün təsdiqedici sənəd əlavə olunmalıdır."))
 
 

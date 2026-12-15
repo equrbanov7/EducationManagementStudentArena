@@ -171,8 +171,8 @@
         status.classList.toggle("is-missing", !ok);
     }
 
-    function appealDocRequired(host) {
-        return host.getAttribute("data-appeal-doc-required") === "1";
+    function docRequired(host, need) {
+        return host.getAttribute(need === "appeal" ? "data-appeal-doc-required" : "data-change-doc-required") === "1";
     }
 
     function appealNoteFilled(host) {
@@ -189,10 +189,10 @@
         if (need === "appeal") {
             // Sahib 2026-11-19/12-15: sənəd defolt opsional (`data-appeal-doc-required` ← exam.appeal_score_document_required).
             // 2026-12-12 (təhlükəsizlik auditi, EXAMSCORE-02): «Qeyd»də yazılı səbəb məcburidir.
-            return appealNoteFilled(host) && (!appealDocRequired(host) || scanSelected(host));
+            return appealNoteFilled(host) && (!docRequired(host, need) || scanSelected(host));
         }
         var reason = host.querySelector("[data-ese-reason]");
-        return !!(reason && reason.value && note && (note.value || "").trim() && scanSelected(host));
+        return !!(reason && reason.value && note && (note.value || "").trim() && (!docRequired(host, need) || scanSelected(host)));
     }
 
     /* Təqdimat blokunun görünüşü: apellyasiyada səbəb gizli, qeyd opsional; mətn rejimə görə. */
@@ -209,7 +209,7 @@
             reasonWrap.hidden = need === "appeal";
         }
         // 2026-12-12: apellyasiyada da «Qeyd» məcburidir — ulduz görünür.
-        var optionalDoc = need === "appeal" && !appealDocRequired(host);
+        var optionalDoc = !!need && !docRequired(host, need);
         // 2026-12-15 (sahib): söndürülü açarda sənəd sahəsi qalır — ulduz əvəzinə «(istəyə bağlı)».
         host.querySelectorAll("[data-ese-file-req], [data-ese-file-opt]").forEach(function (mark) {
             mark.hidden = mark.hasAttribute("data-ese-file-opt") ? !optionalDoc : optionalDoc;
@@ -518,7 +518,7 @@
             syncScanStatus(host);
             // 2026-11-19: sənəd seçilməyibsə fayl sahəsi görünən yerə gətirilir (əvvəl dialoqun altında itirdi).
             var drop = host.querySelector("[data-ese-just-drop]");
-            if (drop && !scanSelected(host) && drop.scrollIntoView) {
+            if (drop && docRequired(host, need) && !scanSelected(host) && drop.scrollIntoView) {
                 drop.scrollIntoView({ block: "center" });
                 drop.classList.add("is-required");
             }
