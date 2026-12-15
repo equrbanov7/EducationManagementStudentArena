@@ -123,6 +123,7 @@ class ConcessionCellAlwaysOpensTest(_Helpers, MidtermPeriodFixture, TestCase):
         self.assertIn("Rektorun 12.12 tarixli əmri", history)
         self.assertIn("ese-history__doc", history)
 
+    @override_settings(EXAM_SCORE_CHANGE_DOCUMENT_REQUIRED=True)  # 2026-12-15: sənəd defolt könüllüdür
     def test_post_rejections_write_nothing(self):
         with bypass_rls():
             self._save([self._exam(30)])
@@ -146,6 +147,7 @@ class ConcessionInputServiceTest(_Helpers, MidtermPeriodFixture, TestCase):
         with bypass_rls():
             cls.build_fixture("eci")
 
+    @override_settings(EXAM_SCORE_CHANGE_DOCUMENT_REQUIRED=True)  # 2026-12-15: sənəd defolt könüllüdür
     def test_document_types(self):
         for upload in (_pdf("a.pdf"), _docx(), _doc()):
             con_input.clean_document(upload)

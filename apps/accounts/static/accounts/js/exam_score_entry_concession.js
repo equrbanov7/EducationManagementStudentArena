@@ -239,6 +239,9 @@
         }
         var input = form.querySelector("[data-ese-con-evidence]");
         var file = input && input.files && input.files.length ? input.files[0] : null;
+        if (!file && body.getAttribute("data-doc-required") !== "1") {
+            return ""; // 2026-12-15 (sahib): sənəd könüllüdür — server eyni açarı yoxlayır
+        }
         var problem = documentError(file, body.getAttribute("data-accept"), body.getAttribute("data-max-mb"));
         if (problem) {
             return msg(body, problem === "missing" ? "document" : problem);

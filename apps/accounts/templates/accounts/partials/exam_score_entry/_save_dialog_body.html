@@ -5,8 +5,8 @@ balı daxil edən (avtomatik), imtahan növü (midterm/final + yazılı/praktiki
 cədvəli (final üçün giriş / yekun / hərf də — təşkilatın şkalası `ese-confirm-config`-dən, F qırmızı).
 
 Təqdimat bloku (`data-ese-just`) yalnız lazım olanda açılır (`exam_score_entry_confirm.js`):
-· «Apellyasiya» rejimi — apellyasiya SƏNƏDİ məcburi (qeyd opsional);
-· «RİM təqdimatı» rejimi və bitmiş dövr qaydası — səbəb + qeyd + sənəd üçü də məcburi.
+· «Apellyasiya» rejimi — səbəb («Qeyd») məcburi, sənəd açara görə;
+· «RİM təqdimatı» rejimi və bitmiş dövr qaydası — səbəb + qeyd məcburi, sənəd `s.change_document_required` yandırılıbsa.
 Skan DİALOQUN öz fayl sahəsində (`justification_evidence`) və ya vərəq kartında seçilir. Dialoq formanın
 İÇİNDƏDİR — yalnız «Təsdiq et» POST edir.{% endcomment %}
 <p class="ems-msg ems-msg--error" data-ese-dialog-error role="alert" hidden></p>
@@ -87,8 +87,8 @@ Skan DİALOQUN öz fayl sahəsində (`justification_evidence`) və ya vərəq ka
   <p class="ems-msg ems-msg--warning ese-just__note">
     <i class="fas fa-triangle-exclamation ems-msg__icon" aria-hidden="true"></i>
     <span data-ese-just-text="appeal" hidden>{% if s.appeal_document_required %}{% trans "Apellyasiya ilə dəyişiklik — «Qeyd»də səbəb və apellyasiya sənədi (qərar / ərizə) MƏCBURİDİR. Dəyişiklik «apellyasiya» kimi işarələnir: kim, köhnə → yeni bal, nə vaxt, səbəb — tarixçədə və «Dəyişikliklərə nəzarət»də görünür." context "registrar.exam_score_entry" %}{% else %}{% trans "Apellyasiya ilə dəyişiklik — «Qeyd»də səbəbi yazın (məcburi), sənəd (qərar / ərizə) istəyə bağlıdır. Dəyişiklik «apellyasiya» kimi işarələnir: kim, köhnə → yeni bal, nə vaxt, səbəb — tarixçədə və «Dəyişikliklərə nəzarət»də görünür." context "registrar.exam_score_entry" %}{% endif %}</span>
-    <span data-ese-just-text="correction" hidden>{% trans "RİM təqdimatı ilə düzəliş — səbəb, qeyd və skan edilmiş sənəd üçü də məcburidir və audit olunur." context "registrar.exam_score_entry" %}</span>
-    <span data-ese-just-text="period" hidden>{% if s.first_entry_needs_document and not s.correction_mode %}{% blocktrans context "registrar.exam_score_entry" with days=s.document_after_days %}Bu dövr {{ days }} gündən çox əvvəl bağlanıb — köhnə nəticənin köçürülməsi təqdimat əsasındadır: səbəb, qeyd və skan edilmiş sənəd üçü də məcburidir.{% endblocktrans %}{% else %}{% trans "Bitmiş dövrün düzəliş rejimi — hər yazı (ilk daxiletmə də) təqdimat əsasındadır: səbəb, qeyd və skan edilmiş sənəd üçü də məcburidir və audit olunur." context "registrar.exam_score_entry" %}{% endif %}</span>
+    <span data-ese-just-text="correction" hidden>{% if s.change_document_required %}{% trans "RİM təqdimatı ilə düzəliş — səbəb, qeyd və skan edilmiş sənəd üçü də məcburidir və audit olunur." context "registrar.exam_score_entry" %}{% else %}{% trans "RİM təqdimatı ilə düzəliş — səbəb və qeyd məcburidir, sənəd istəyə bağlıdır; hamısı audit olunur." context "registrar.exam_score_entry" %}{% endif %}</span>
+    <span data-ese-just-text="period" hidden>{% if s.first_entry_needs_document and not s.correction_mode %}{% if s.change_document_required %}{% blocktrans context "registrar.exam_score_entry" with days=s.document_after_days %}Bu dövr {{ days }} gündən çox əvvəl bağlanıb — köhnə nəticənin köçürülməsi təqdimat əsasındadır: səbəb, qeyd və skan edilmiş sənəd üçü də məcburidir.{% endblocktrans %}{% else %}{% blocktrans context "registrar.exam_score_entry" with days=s.document_after_days %}Bu dövr {{ days }} gündən çox əvvəl bağlanıb — köhnə nəticəni köçürmək üçün səbəb və qeyd məcburidir, sənəd istəyə bağlıdır.{% endblocktrans %}{% endif %}{% else %}{% if s.change_document_required %}{% trans "Bitmiş dövrün düzəliş rejimi — hər yazı (ilk daxiletmə də) təqdimat əsasındadır: səbəb, qeyd və skan edilmiş sənəd üçü də məcburidir və audit olunur." context "registrar.exam_score_entry" %}{% else %}{% trans "Bitmiş dövrün düzəliş rejimi — hər yazı (ilk daxiletmə də) üçün səbəb və qeyd məcburidir, sənəd istəyə bağlıdır; hamısı audit olunur." context "registrar.exam_score_entry" %}{% endif %}{% endif %}</span>
   </p>
   <div class="ese-just__grid" data-ese-just-reason-wrap>
     <div class="ems-field">

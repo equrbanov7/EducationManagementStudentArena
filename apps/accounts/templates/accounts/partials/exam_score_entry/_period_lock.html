@@ -14,13 +14,13 @@ Server qapısı `apps/registrar/exam_score_period_lock.py`-dadır — bu yalnız
   <div class="ese-lock__text">
     {% if s.correction_mode %}
       <b>{% trans "Düzəliş rejimi aktivdir" context "registrar.exam_score_entry" %}</b>
-      <span>{% trans "Bitmiş dövrün balları yalnız təqdimat əsasında yazılır — hər yazı üçün səbəb, qeyd və skan edilmiş sənəd məcburidir və audit olunur." context "registrar.exam_score_entry" %}</span>
+      <span>{% if s.change_document_required %}{% trans "Bitmiş dövrün balları yalnız təqdimat əsasında yazılır — hər yazı üçün səbəb, qeyd və skan edilmiş sənəd məcburidir və audit olunur." context "registrar.exam_score_entry" %}{% else %}{% trans "Bitmiş dövrün balları — hər yazı üçün səbəb və qeyd məcburidir, sənəd istəyə bağlıdır; hamısı audit olunur." context "registrar.exam_score_entry" %}{% endif %}</span>
     {% else %}
       <b>{% trans "Bitmiş dövr — yazılmış ballar kilidlidir" context "registrar.exam_score_entry" %}</b>
       {% if s.first_entry_needs_document %}
-      <span>{% blocktrans context "registrar.exam_score_entry" with days=s.document_after_days %}Bu dövr {{ days }} gündən çox əvvəl bağlanıb: boş balı yalnız təqdimat əsasında (səbəb, qeyd, skan) yazmaq olar. Yazılmış balı dəyişmək yalnız RİM rəhbəri tərəfindən düzəliş rejimində mümkündür.{% endblocktrans %}</span>
+      <span>{% if s.change_document_required %}{% blocktrans context "registrar.exam_score_entry" with days=s.document_after_days %}Bu dövr {{ days }} gündən çox əvvəl bağlanıb: boş balı yalnız təqdimat əsasında (səbəb, qeyd, skan) yazmaq olar. Yazılmış balı dəyişmək yalnız RİM rəhbəri tərəfindən düzəliş rejimində mümkündür.{% endblocktrans %}{% else %}{% blocktrans context "registrar.exam_score_entry" with days=s.document_after_days %}Bu dövr {{ days }} gündən çox əvvəl bağlanıb: boş balı səbəb və qeydlə yazmaq olar, sənəd istəyə bağlıdır. Yazılmış balı dəyişmək yalnız RİM rəhbəri tərəfindən düzəliş rejimində mümkündür.{% endblocktrans %}{% endif %}</span>
       {% else %}
-      <span>{% blocktrans context "registrar.exam_score_entry" with days=s.document_after_days %}Boş balı yazmaq olar ({{ days }} gündən köhnə dövrdə sənəd məcburidir); yazılmış balı dəyişmək yalnız RİM rəhbəri tərəfindən düzəliş rejimində mümkündür.{% endblocktrans %}</span>
+      <span>{% if s.change_document_required %}{% blocktrans context "registrar.exam_score_entry" with days=s.document_after_days %}Boş balı yazmaq olar ({{ days }} gündən köhnə dövrdə sənəd məcburidir); yazılmış balı dəyişmək yalnız RİM rəhbəri tərəfindən düzəliş rejimində mümkündür.{% endblocktrans %}{% else %}{% blocktrans context "registrar.exam_score_entry" with days=s.document_after_days %}Boş balı yazmaq olar ({{ days }} gündən köhnə dövrdə səbəb və qeyd məcburidir); yazılmış balı dəyişmək yalnız RİM rəhbəri tərəfindən düzəliş rejimində mümkündür.{% endblocktrans %}{% endif %}</span>
       {% endif %}
     {% endif %}
   </div>

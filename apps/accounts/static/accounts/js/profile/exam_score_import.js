@@ -99,7 +99,7 @@
         var form = payload(root, file);
         // Superadmin (`data-doc-optional`, sahib 2026-10-27) — təqdimat istəyə bağlıdır.
         if (apply && !root.querySelector("[data-esi-just]").hidden && root.dataset.docOptional !== "1" &&
-                (!form.get("reason") || !form.get("note").trim() || !hasScan(form))) {
+                (!form.get("reason") || !form.get("note").trim() || (root.dataset.docRequired === "1" && !hasScan(form)))) {
             return error(root, t(root.dataset.submissionRequired === "1" ? "need-submission" : "need-justification"));
         }
         var csrf = window.EMSCore && window.EMSCore.getCookie("csrftoken");

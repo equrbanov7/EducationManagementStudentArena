@@ -19,6 +19,7 @@ sorğu parametri kimi daşıyır — endirilən fayl kartdakı şəbəkə ilə g
          data-org-id="{% if s.is_superadmin and s.selected_org %}{{ s.selected_org.id }}{% endif %}"
          data-correction-mode="{% if s.correction_mode %}1{% endif %}"
          data-submission-required="{% if s.submission_required %}1{% endif %}"
+         data-doc-required="{% if s.change_document_required %}1{% endif %}"
          data-doc-optional="{% if superadmin_doc_waiver %}1{% endif %}"
          data-correction-field="{{ s.correction_mode_field }}">
   <div class="ems-card__head">
@@ -86,11 +87,11 @@ sorğu parametri kimi daşıyır — endirilən fayl kartdakı şəbəkə ilə g
           <p class="ems-msg ems-msg--warning ese-just__note">
             <i class="fas fa-triangle-exclamation ems-msg__icon" aria-hidden="true"></i>
             {% if s.first_entry_needs_document and not s.correction_mode %}
-            <span>{% blocktrans context "registrar.exam_score_entry" with days=s.document_after_days %}Bu dövr {{ days }} gündən çox əvvəl bağlanıb — köhnə nəticənin köçürülməsi təqdimat əsasındadır: səbəb, qeyd və skan edilmiş sənəd üçü də məcburidir.{% endblocktrans %}</span>
+            <span>{% if s.change_document_required %}{% blocktrans context "registrar.exam_score_entry" with days=s.document_after_days %}Bu dövr {{ days }} gündən çox əvvəl bağlanıb — köhnə nəticənin köçürülməsi təqdimat əsasındadır: səbəb, qeyd və skan edilmiş sənəd üçü də məcburidir.{% endblocktrans %}{% else %}{% blocktrans context "registrar.exam_score_entry" with days=s.document_after_days %}Bu dövr {{ days }} gündən çox əvvəl bağlanıb — köhnə nəticəni köçürmək üçün səbəb və qeyd məcburidir, sənəd istəyə bağlıdır.{% endblocktrans %}{% endif %}</span>
             {% elif s.correction_mode %}
-            <span>{% trans "Bitmiş dövrün düzəliş rejimi — hər yazı (ilk daxiletmə də) təqdimat əsasındadır: səbəb, qeyd və skan edilmiş sənəd üçü də məcburidir və audit olunur." context "registrar.exam_score_entry" %}</span>
+            <span>{% if s.change_document_required %}{% trans "Bitmiş dövrün düzəliş rejimi — hər yazı (ilk daxiletmə də) təqdimat əsasındadır: səbəb, qeyd və skan edilmiş sənəd üçü də məcburidir və audit olunur." context "registrar.exam_score_entry" %}{% else %}{% trans "Bitmiş dövrün düzəliş rejimi — hər yazı (ilk daxiletmə də) üçün səbəb və qeyd məcburidir, sənəd istəyə bağlıdır; hamısı audit olunur." context "registrar.exam_score_entry" %}{% endif %}</span>
             {% else %}
-            <span>{% trans "Faylda artıq yazılmış balı dəyişən sətirlər var — səbəb, qeyd və skan (vərəq məlumatlarında) tələb olunur." context "registrar.exam_score_entry" %}</span>
+            <span>{% if s.change_document_required %}{% trans "Faylda artıq yazılmış balı dəyişən sətirlər var — səbəb, qeyd və skan (vərəq məlumatlarında) tələb olunur." context "registrar.exam_score_entry" %}{% else %}{% trans "Faylda artıq yazılmış balı dəyişən sətirlər var — səbəb və qeyd tələb olunur, sənəd istəyə bağlıdır." context "registrar.exam_score_entry" %}{% endif %}</span>
             {% endif %}
           </p>
           <div class="ese-import__justgrid">
@@ -110,7 +111,7 @@ sorğu parametri kimi daşıyır — endirilən fayl kartdakı şəbəkə ilə g
               <input type="text" id="esi-note" class="ems-input" maxlength="500" data-esi-note>
             </div>
             <div class="ems-field ems-field--wide">
-              <label class="ems-field__label" for="esi-evidence">{% trans "Skan edilmiş sənəd (təqdimat)" context "registrar.exam_score_entry" %}{% if not superadmin_doc_waiver %} <span class="ems-field__req" aria-hidden="true">*</span>{% endif %}</label>
+              <label class="ems-field__label" for="esi-evidence">{% trans "Skan edilmiş sənəd (təqdimat)" context "registrar.exam_score_entry" %}{% if not s.change_document_required %} <span class="ems-field__opt">{% trans "(istəyə bağlı)" context "ui.dialog" %}</span>{% elif not superadmin_doc_waiver %} <span class="ems-field__req" aria-hidden="true">*</span>{% endif %}</label>
               <input type="file" id="esi-evidence" class="ese-file" name="{{ s.justification_file_field }}" accept="{{ s.evidence_accept }}" data-esi-evidence>
               <span class="ems-field__hint">{% trans "Vərəq kartında skan seçilibsə, bu sahə boş qala bilər." context "registrar.exam_score_entry" %}</span>
               {% include "partials/ems_ui/_superadmin_waiver_hint.html" %}

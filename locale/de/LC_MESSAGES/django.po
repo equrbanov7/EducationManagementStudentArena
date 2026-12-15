@@ -134143,3 +134143,80 @@ msgstr "Abgelehnter Versuch (Feld gesperrt)"
 msgctxt "accounts.change_oversight"
 msgid "Akademik qeyd"
 msgstr "Akademischer Datensatz"
+
+msgctxt "core.runtime_settings"
+msgid "İmtahan balının daxil edilməsində güzəşt və düzəliş üçün sənəd məcburidir"
+msgstr "Bei der Eingabe von Prüfungspunkten ist für Nachlass und Korrektur ein Dokument Pflicht"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılıbsa güzəşt, RİM təqdimatı ilə düzəliş və bitmiş dövrün balları sənəd yüklənmədən yadda saxlanılmır. Söndürüləndə sənəd sahəsi qalır, amma istəyə bağlıdır. Güzəşt edən şəxsin adı, səbəb və qeyd hər iki halda məcburidir."
+msgstr "Wenn aktiviert, können Nachlässe, RİM-Korrekturen und Punkte eines abgeschlossenen Zeitraums nicht ohne hochgeladenes Dokument gespeichert werden. Wenn deaktiviert, bleibt das Dokumentfeld, ist aber optional. Name der gewährenden Person, Grund und Notiz sind in beiden Fällen Pflicht."
+
+msgctxt "registrar.exam_score_import"
+msgid "Yazılmış bal dəyişir — səbəb və qeyd tələb olunur."
+msgstr "Eine gespeicherte Punktzahl ändert sich — Grund und Notiz sind erforderlich."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bitmiş dövrdə hər yazı üçün səbəb və qeyd məcburidir."
+msgstr "In einem abgeschlossenen Zeitraum sind für jeden Eintrag Grund und Notiz Pflicht."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Təsdiqdən %(w)s keçib — bal yalnız apellyasiya və ya RİM rəhbərinin düzəlişi ilə dəyişdirilə bilər."
+msgstr "Seit der Bestätigung sind %(w)s vergangen — die Punktzahl kann nur per Einspruch oder durch eine Korrektur der RİM-Leitung geändert werden."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Bu dövr %(days)s gündən çox əvvəl bağlanıb — köhnə nəticəni köçürmək üçün səbəb və qeyd məcburidir, sənəd istəyə bağlıdır."
+msgstr "Dieser Zeitraum wurde vor mehr als %(days)s Tagen geschlossen — zum Übertragen eines alten Ergebnisses sind Grund und Notiz Pflicht, ein Dokument ist optional."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bitmiş dövrün düzəliş rejimi — hər yazı (ilk daxiletmə də) üçün səbəb və qeyd məcburidir, sənəd istəyə bağlıdır; hamısı audit olunur."
+msgstr "Korrekturmodus für einen abgeschlossenen Zeitraum — für jeden Eintrag (auch den ersten) sind Grund und Notiz Pflicht, ein Dokument ist optional; alles wird protokolliert."
+
+msgctxt "registrar.exam_score_entry"
+msgid "RİM təqdimatı ilə düzəliş — səbəb və qeyd məcburidir, sənəd istəyə bağlıdır; hamısı audit olunur."
+msgstr "RİM-Korrektur — Grund und Notiz sind Pflicht, ein Dokument ist optional; alles wird protokolliert."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Faylda artıq yazılmış balı dəyişən sətirlər var — səbəb və qeyd tələb olunur, sənəd istəyə bağlıdır."
+msgstr "Die Datei enthält Zeilen, die gespeicherte Punkte ändern — Grund und Notiz sind erforderlich, ein Dokument ist optional."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bitmiş dövrün balları — hər yazı üçün səbəb və qeyd məcburidir, sənəd istəyə bağlıdır; hamısı audit olunur."
+msgstr "Punkte eines abgeschlossenen Zeitraums — für jeden Eintrag sind Grund und Notiz Pflicht, ein Dokument ist optional; alles wird protokolliert."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Bu dövr %(days)s gündən çox əvvəl bağlanıb: boş balı səbəb və qeydlə yazmaq olar, sənəd istəyə bağlıdır. Yazılmış balı dəyişmək yalnız RİM rəhbəri tərəfindən düzəliş rejimində mümkündür."
+msgstr "Dieser Zeitraum wurde vor mehr als %(days)s Tagen geschlossen: Eine leere Punktzahl kann mit Grund und Notiz eingetragen werden, ein Dokument ist optional. Eine gespeicherte Punktzahl kann nur die RİM-Leitung im Korrekturmodus ändern."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Boş balı yazmaq olar (%(days)s gündən köhnə dövrdə səbəb və qeyd məcburidir); yazılmış balı dəyişmək yalnız RİM rəhbəri tərəfindən düzəliş rejimində mümkündür."
+msgstr "Eine leere Punktzahl kann eingetragen werden (bei Zeiträumen älter als %(days)s Tage sind Grund und Notiz Pflicht); eine gespeicherte Punktzahl kann nur die RİM-Leitung im Korrekturmodus ändern."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Dəyişdirilən bal üçün səbəb və qeyd tələb olunur."
+msgstr "Für eine geänderte Punktzahl sind Grund und Notiz erforderlich."
+
+msgctxt "registrar.exam_score_entry"
+msgid "RİM təqdimatı rejimi: «Yekun» ballar açıldı. Yadda saxlayanda səbəb və qeyd məcburidir, sənəd istəyə bağlıdır."
+msgstr "RİM-Korrekturmodus: „Endgültige“ Punkte sind entsperrt. Beim Speichern sind Grund und Notiz Pflicht, ein Dokument ist optional."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Ballar sistemə yazılsın? Yeni ballar sərbəst yazılır; dəyişdirilən ballar səbəb və qeyd ilə audit olunur."
+msgstr "Punkte ins System schreiben? Neue Punkte werden frei eingetragen; geänderte werden mit Grund und Notiz protokolliert."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bal indi yalnız «Apellyasiya» və ya RİM təqdimatı rejimində dəyişdirilə bilər — rejimi seçib balı yenidən daxil edin."
+msgstr "Die Punktzahl kann jetzt nur im Modus „Einspruch“ oder RİM-Korrektur geändert werden — wählen Sie den Modus und geben Sie die Punktzahl erneut ein."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Təsdiqdən sonra %(w)s ərzində balı dəyişə bilərsiniz; sonra yalnız apellyasiya və ya RİM rəhbərinin təqdimatı ilə."
+msgstr "Sie können die Punktzahl innerhalb von %(w)s nach der Bestätigung ändern; danach nur per Einspruch oder auf Vorlage der RİM-Leitung."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Ad, soyad və səbəb məcburidir, sənəd istəyə bağlıdır."
+msgstr "Der Nachlass wird zur gespeicherten Punktzahl addiert; die Endpunktzahl darf 100 nicht überschreiten. Vorname, Nachname und Grund sind Pflicht, ein Dokument ist optional."

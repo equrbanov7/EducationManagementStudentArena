@@ -40,9 +40,11 @@ def fill_period_lock(request, section, *, period, organization, service, is_supe
     section["justification_file_field"] = lock.JUSTIFICATION_FILE_FIELD
     # Sahib 2026-11-19: apellyasiya sənədi defolt OPSİONAL — «Sistem tənzimləmələri» açarı yandırılanda məcburi.
     # 2026-12-15: ekranın öz açarı ``exam.appeal_score_document_required`` (midterm + final), server ilə eyni.
-    from core.runtime_settings_appeals import appeal_score_document_required
+    from core.runtime_settings_appeals import appeal_score_document_required, score_change_document_required
 
     section["appeal_document_required"] = appeal_score_document_required()
+    # 2026-12-15: güzəşt / RİM düzəlişi / bitmiş dövr — sənəd könüllü (açar ``exam.score_change_document_required``).
+    section["change_document_required"] = score_change_document_required()
     section["evidence_accept"] = lock.EVIDENCE_ACCEPT
     section["evidence_max_mb"] = lock.EVIDENCE_MAX_MB
     section["correction_on_url"] = _append_query_params(base_url, **{lock.CORRECTION_MODE_QUERY: "1"})

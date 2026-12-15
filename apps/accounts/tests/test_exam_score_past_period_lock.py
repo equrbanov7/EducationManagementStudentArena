@@ -186,6 +186,7 @@ class PastPeriodLockTest(TestCase):
         (entry,) = self._entries()
         self.assertEqual(entry.kind, ExamScoreEntryKind.INITIAL)
 
+    @override_settings(EXAM_SCORE_CHANGE_DOCUMENT_REQUIRED=True)  # 2026-12-15: sənəd defolt könüllüdür
     def test_center_first_entry_in_old_period_requires_document(self):
         self._post(self.center)
         self.assertIsNone(self._score())
@@ -196,6 +197,16 @@ class PastPeriodLockTest(TestCase):
                 submission.pop(missing)
                 self._post(self.center, **submission)
                 self.assertIsNone(self._score())
+
+    def test_center_first_entry_in_old_period_document_is_optional(self):
+        """2026-12-15 (sahib): sənəd könüllüdür, səbəb və qeyd məcburi qalır."""
+        submission = self._first_entry_submission()
+        submission.pop("justification_evidence")
+        for missing in ("reason", "note"):
+            self._post(self.center, **{k: v for k, v in submission.items() if k != missing})
+            self.assertIsNone(self._score(), missing)
+        self._post(self.center, **submission)
+        self.assertEqual(self._score(), Decimal("45"))
 
     def test_center_first_entry_in_old_period_with_document_is_written(self):
         from apps.audit.models import AuditLog
@@ -307,6 +318,7 @@ class PastPeriodLockTest(TestCase):
         self.assertEqual(resp.json()["result"]["written"], 0)
         self.assertEqual(self._score(), Decimal("45"))
 
+    @override_settings(EXAM_SCORE_CHANGE_DOCUMENT_REQUIRED=True)  # 2026-12-15: sənəd defolt könüllüdür
     def test_rim_head_correction_mode_requires_each_part_of_submission(self):
         for missing in ("reason", "note", "justification_evidence"):
             with self.subTest(missing=missing):

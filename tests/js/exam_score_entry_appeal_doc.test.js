@@ -44,12 +44,13 @@ function row(enrollment, value, max) {
     );
 }
 
-function makeWindow({ assessment, required }) {
+function makeWindow({ assessment, required, submission = false, changeRequired = false }) {
     const max = assessment === "midterm" ? "30" : "50";
     const html =
         '<!doctype html><html><body><section data-profile-section-panel="exam-score-entry">' +
         `<div class="ese" data-ese-root data-user="u1" data-offering="o1" data-assessment="${assessment}" data-org="g1"` +
-        ` data-submission-required="0" data-doc-optional="0" data-appeal-doc-required="${required ? 1 : 0}"` +
+        ` data-submission-required="${submission ? 1 : 0}" data-doc-optional="0"` +
+        ` data-appeal-doc-required="${required ? 1 : 0}" data-change-doc-required="${changeRequired ? 1 : 0}"` +
         ' data-draft-url="/accounts/imtahan-bali/qaralama/">' +
         '<form data-ese-form method="post" action="/accounts/imtahan-bali/">' +
         `<input type="hidden" data-ese-question-maxes value="${max}">` +
@@ -58,14 +59,14 @@ function makeWindow({ assessment, required }) {
         '<div id="eseSaveDialog" hidden><ul data-ese-dialog-summary></ul><p data-ese-dialog-error hidden></p>' +
         `<table><tbody data-ese-confirm-rows data-midterm="${assessment === "midterm" ? 1 : 0}"></tbody></table>` +
         '<div data-ese-just hidden><span data-ese-just-text="appeal" hidden></span>' +
-        '<div data-ese-just-reason-wrap><select data-ese-reason><option value="">—</option></select></div>' +
+        '<div data-ese-just-reason-wrap><select data-ese-reason><option value="">—</option><option value="technical">t</option></select></div>' +
         '<span>Sənəd <span data-ese-file-req>*</span> <span data-ese-file-opt hidden>(istəyə bağlı)</span></span>' +
         '<label data-ese-just-drop><input type="file" name="justification_file" data-ese-just-file>' +
         '<span data-ese-just-file-name data-empty="—"></span></label>' +
         '<textarea data-ese-note></textarea><p data-ese-scan-status></p></div>' +
         '<button type="submit" data-ese-confirm>ok</button></div>' +
         "</form></div>" +
-        '<div id="eseI18n" data-need-appeal="need-appeal" data-need-appeal-note="need-appeal-note"' +
+        '<div id="eseI18n" data-need-appeal="need-appeal" data-need-appeal-note="need-appeal-note" data-need-submission="need-submission"' +
         ' data-save-offline="offline" data-save-session="session" data-scan-ok="ok" data-scan-missing="missing"></div>' +
         "</section></body></html>";
     const virtualConsole = new VirtualConsole(); // jsdom «form submission not implemented» səsini susdur
@@ -149,5 +150,25 @@ for (const assessment of ["midterm", "final"]) {
             assert.equal($(window, "[data-ese-dialog-error]").textContent, "need-appeal-note");
             window.close();
         }
+    });
+}
+
+/* 2026-12-15 (sahib): RİM düzəlişi / bitmiş dövr — `data-change-doc-required`; səbəb və qeyd məcburi qalır. */
+for (const changeRequired of [false, true]) {
+    test(`finished period: change document ${changeRequired ? "required" : "optional"}`, async () => {
+        const { window, pings } = makeWindow({ assessment: "final", required: false, submission: true, changeRequired });
+        await settle();
+        openAppealDialog(window, { note: "" });
+        assert.equal($(window, "[data-ese-file-req]").hidden, !changeRequired);
+        assert.equal($(window, "[data-ese-file-opt]").hidden, changeRequired);
+        submit(window);
+        await settle();
+        assert.equal(pings.length, 0, "reason and note are still required");
+        $(window, "[data-ese-reason]").value = "technical";
+        $(window, "[data-ese-note]").value = "Təqdimat №5";
+        submit(window);
+        await settle();
+        assert.equal(pings.length, changeRequired ? 0 : 1);
+        window.close();
     });
 }

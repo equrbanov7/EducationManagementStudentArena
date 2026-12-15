@@ -132458,3 +132458,80 @@ msgstr "Rejected attempt (cell locked)"
 msgctxt "accounts.change_oversight"
 msgid "Akademik qeyd"
 msgstr "Academic record"
+
+msgctxt "core.runtime_settings"
+msgid "İmtahan balının daxil edilməsində güzəşt və düzəliş üçün sənəd məcburidir"
+msgstr "A document is mandatory for concessions and corrections in exam score entry"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılıbsa güzəşt, RİM təqdimatı ilə düzəliş və bitmiş dövrün balları sənəd yüklənmədən yadda saxlanılmır. Söndürüləndə sənəd sahəsi qalır, amma istəyə bağlıdır. Güzəşt edən şəxsin adı, səbəb və qeyd hər iki halda məcburidir."
+msgstr "When on, concessions, RİM corrections and scores of a finished period cannot be saved without an uploaded document. When off, the document field stays but is optional. The name of the person granting the concession, the reason and the note are mandatory in both cases."
+
+msgctxt "registrar.exam_score_import"
+msgid "Yazılmış bal dəyişir — səbəb və qeyd tələb olunur."
+msgstr "A saved score changes — a reason and a note are required."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bitmiş dövrdə hər yazı üçün səbəb və qeyd məcburidir."
+msgstr "In a finished period every entry needs a reason and a note."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Təsdiqdən %(w)s keçib — bal yalnız apellyasiya və ya RİM rəhbərinin düzəlişi ilə dəyişdirilə bilər."
+msgstr "%(w)s have passed since confirmation — the score can only be changed through an appeal or a correction by the head of RİM."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Bu dövr %(days)s gündən çox əvvəl bağlanıb — köhnə nəticəni köçürmək üçün səbəb və qeyd məcburidir, sənəd istəyə bağlıdır."
+msgstr "This period closed more than %(days)s days ago — a reason and a note are mandatory to transfer an old result, a document is optional."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bitmiş dövrün düzəliş rejimi — hər yazı (ilk daxiletmə də) üçün səbəb və qeyd məcburidir, sənəd istəyə bağlıdır; hamısı audit olunur."
+msgstr "Correction mode for a finished period — every entry (including the first) needs a reason and a note, a document is optional; everything is audited."
+
+msgctxt "registrar.exam_score_entry"
+msgid "RİM təqdimatı ilə düzəliş — səbəb və qeyd məcburidir, sənəd istəyə bağlıdır; hamısı audit olunur."
+msgstr "RİM correction — a reason and a note are mandatory, a document is optional; everything is audited."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Faylda artıq yazılmış balı dəyişən sətirlər var — səbəb və qeyd tələb olunur, sənəd istəyə bağlıdır."
+msgstr "The file has rows that change saved scores — a reason and a note are required, a document is optional."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bitmiş dövrün balları — hər yazı üçün səbəb və qeyd məcburidir, sənəd istəyə bağlıdır; hamısı audit olunur."
+msgstr "Scores of a finished period — every entry needs a reason and a note, a document is optional; everything is audited."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Bu dövr %(days)s gündən çox əvvəl bağlanıb: boş balı səbəb və qeydlə yazmaq olar, sənəd istəyə bağlıdır. Yazılmış balı dəyişmək yalnız RİM rəhbəri tərəfindən düzəliş rejimində mümkündür."
+msgstr "This period closed more than %(days)s days ago: an empty score can be entered with a reason and a note, a document is optional. Only the head of RİM can change a saved score, in correction mode."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Boş balı yazmaq olar (%(days)s gündən köhnə dövrdə səbəb və qeyd məcburidir); yazılmış balı dəyişmək yalnız RİM rəhbəri tərəfindən düzəliş rejimində mümkündür."
+msgstr "An empty score can be entered (a reason and a note are mandatory for periods older than %(days)s days); only the head of RİM can change a saved score, in correction mode."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Dəyişdirilən bal üçün səbəb və qeyd tələb olunur."
+msgstr "A changed score needs a reason and a note."
+
+msgctxt "registrar.exam_score_entry"
+msgid "RİM təqdimatı rejimi: «Yekun» ballar açıldı. Yadda saxlayanda səbəb və qeyd məcburidir, sənəd istəyə bağlıdır."
+msgstr "RİM correction mode: “Final” scores are unlocked. A reason and a note are mandatory when saving, a document is optional."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Ballar sistemə yazılsın? Yeni ballar sərbəst yazılır; dəyişdirilən ballar səbəb və qeyd ilə audit olunur."
+msgstr "Write the scores to the system? New scores are entered freely; changed scores are audited with a reason and a note."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bal indi yalnız «Apellyasiya» və ya RİM təqdimatı rejimində dəyişdirilə bilər — rejimi seçib balı yenidən daxil edin."
+msgstr "The score can now be changed only in “Appeal” or RİM correction mode — choose the mode and enter the score again."
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Təsdiqdən sonra %(w)s ərzində balı dəyişə bilərsiniz; sonra yalnız apellyasiya və ya RİM rəhbərinin təqdimatı ilə."
+msgstr "You can change the score within %(w)s after confirmation; after that only through an appeal or a submission by the head of RİM."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Ad, soyad və səbəb məcburidir, sənəd istəyə bağlıdır."
+msgstr "The concession is added to the saved score; the final score cannot exceed 100. First name, last name and reason are mandatory, a document is optional."

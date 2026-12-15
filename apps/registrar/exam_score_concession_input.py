@@ -8,7 +8,7 @@ adı və soyadı, güzəşt səbəbi, sənəd (PDF və ya Word); kim yükləyib 
   üstündür. Yazılan ad siyahıdakı adla üst-üstə düşürsə ``decided_by`` FK bağlanır, əks halda yalnız ad saxlanılır.
   Siyahıda olmayan ``decided_by`` id-si saxta POST sayılır (#668 qaydası).
 * **Güzəşt səbəbi** — məcburi (``ExamScoreEntry.note``).
-* **Sənəd** — məcburi; PDF, Word (``.doc`` / ``.docx``) və ya şəkil, layihənin ümumi yükləmə limiti
+* **Sənəd** — istəyə bağlı (2026-12-15, açar ``exam.score_change_document_required``); seçilibsə PDF, Word (``.doc`` / ``.docx``) və ya şəkil, layihənin ümumi yükləmə limiti
   (``FILE_UPLOAD_SECURITY_MAX_SIZE_MB``, defolt 25 MB); uzantı + MIME + məzmun imzası
   ``core.upload_security.validate_uploaded_file``-dədir (``.docx`` adlı PDF rədd olunur). Saxlama — mövcud
   ``exam_score_entries/<org>/`` qorunan media yolu (``core.media_policies.check_exam_score_evidence_access``).
@@ -23,6 +23,7 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import pgettext
 
 from core.roles import ProfileRole
+from core.runtime_settings_appeals import score_change_document_required
 from core.upload_security import DEFAULT_MAX_UPLOAD_SIZE_MB, validate_uploaded_file
 
 _CTX = "registrar.exam_score_entry"
@@ -96,8 +97,12 @@ def _type_message() -> str:
 
 
 def clean_document(upload):
-    """Məcburi qərar sənədi — PDF / Word, ölçü və məzmun imzası yoxlanır; ``ValidationError``."""
+    """Qərar sənədi — PDF / Word / şəkil, ölçü və məzmun imzası yoxlanır; ``ValidationError``.
+
+    Boşdursa ``None`` — yalnız ``exam.score_change_document_required`` yandırılıbsa rədd (sahib 2026-12-15)."""
     if not upload:
+        if not score_change_document_required():
+            return None
         raise ValidationError(pgettext(_CTX, "Güzəşt qərarının sənədi yüklənməlidir."))
     name = str(getattr(upload, "name", "") or "").lower()
     if not name.endswith(DOCUMENT_EXTENSIONS):

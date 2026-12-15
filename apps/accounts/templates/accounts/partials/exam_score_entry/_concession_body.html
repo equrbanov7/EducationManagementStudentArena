@@ -5,7 +5,7 @@ gəlir; mətnlər `data-*` ilə (CSP: inline yoxdur). Server eyni qaydanı yenid
 
 2026-12-09 (sahib): «Kim daxil edib / kimin qərarı ilə» siyahısı (layihənin select komponenti) qalır; şəxs siyahıda
 yoxdursa «Güzəşt edən şəxs» — ad + soyad sərbəst mətn (yazılıbsa siyahı seçimindən üstündür); «Güzəşt səbəbi» məcburi;
-sənəd məcburi — PDF, Word və ya şəkil. Bal yadda saxlanmayıbsa / sətir kilidlidirsə sahələr gizlənir, `data-ese-con-blocked` mesajı görünür, «Təsdiq»
+sənəd könüllü (2026-12-15, `s.change_document_required`) — PDF, Word və ya şəkil. Bal yadda saxlanmayıbsa / sətir kilidlidirsə sahələr gizlənir, `data-ese-con-blocked` mesajı görünür, «Təsdiq»
 söndürülür. Yükləyən və vaxt avtomatik yazılır (tarixçədə «yükləyən»).{% endcomment %}
 <input type="hidden" name="next" value="{{ s.post_next_url }}">
 <input type="hidden" name="enrollment_id" value="" data-ese-con-enrollment>
@@ -22,6 +22,7 @@ söndürülür. Yükləyən və vaxt avtomatik yazılır (tarixçədə «yüklə
      data-msg-note="{% trans 'Güzəştin ləğvi üçün qeyd (səbəb) yazılmalıdır.' context 'registrar.exam_score_entry' %}"
      data-msg-no-score="{{ s.concession_no_score_message }}"
      data-msg-locked="{% trans 'Bitmiş dövrün balı kilidlidir — güzəşti yalnız RİM rəhbəri düzəliş rejimində verə / ləğv edə bilər.' context 'registrar.exam_score_entry' %}"
+     data-doc-required="{% if s.change_document_required %}1{% else %}0{% endif %}"
      data-accept="{{ s.concession_accept }}" data-max-mb="{{ s.concession_max_mb }}">
   <p class="ese-concession__student"><i class="fas fa-user-graduate" aria-hidden="true"></i> <b data-ese-con-student>—</b>
     {% if concession_mode == "revoke" %}<span class="ems-badge ems-badge--success ese-concession-chip" data-ese-con-current>—</span>{% endif %}</p>
@@ -69,8 +70,8 @@ söndürülür. Yükləyən və vaxt avtomatik yazılır (tarixçədə «yüklə
       <textarea class="ems-input ese-concession__note" name="note" rows="2" required data-ese-con-note></textarea>
     </label>
     <label class="ems-field">
-      <span class="ems-field__label">{% trans "Qərarın sənədi (PDF / Word / şəkil)" context "registrar.exam_score_entry" %} <span class="ese-concession__req" aria-hidden="true">*</span></span>
-      <input type="file" class="ems-input ese-concession__file" name="evidence" accept="{{ s.concession_accept }}" required data-ese-con-evidence>
+      <span class="ems-field__label">{% trans "Qərarın sənədi (PDF / Word / şəkil)" context "registrar.exam_score_entry" %} {% if s.change_document_required %}<span class="ese-concession__req" aria-hidden="true">*</span>{% else %}<span class="ems-field__opt">{% trans "(istəyə bağlı)" context "ui.dialog" %}</span>{% endif %}</span>
+      <input type="file" class="ems-input ese-concession__file" name="evidence" accept="{{ s.concession_accept }}"{% if s.change_document_required %} required{% endif %} data-ese-con-evidence>
       <span class="ese-concession__hint">{% blocktrans with mb=s.concession_max_mb context "registrar.exam_score_entry" %}PDF, Word (.doc, .docx) və ya şəkil, ən çox {{ mb }} MB.{% endblocktrans %}</span>
     </label>
     <p class="ese-concession__hint">{% blocktrans with who=s.entered_by_name context "registrar.exam_score_entry" %}Yükləyən: {{ who }} — ad və vaxt avtomatik qeyd olunur.{% endblocktrans %}</p>
