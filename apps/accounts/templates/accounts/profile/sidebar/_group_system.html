@@ -104,8 +104,8 @@ superadmin olmayan RİM rəhbəri də qrupu və bəndi görür.{% endcomment %}
             </li>
             {% endif %}
             {% comment %}2026-12-15 (sahib, SOC): «IP blokları» — seçilmiş IP/şəbəkəni saat / gün / daimi bloklamaq,
-            avtomatik qalxanın blokları; yalnız superadmin (rbac.py + API qapısı).{% endcomment %}
-            {% if 'ip-blocks' in allowed_sections %}
+            avtomatik qalxanın blokları; superadmin və RİM rəhbəri (rbac_sections.py + API qapısı).{% endcomment %}
+            {% if 'ip-blocks' in allowed_sections and not request.is_view_as %}
             <li class="sidebar-menu-item">
                 <a href="{{ profile_base_url }}?section=ip-blocks"
                    data-section="ip-blocks"

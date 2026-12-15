@@ -27,7 +27,7 @@ bağlamamaq üçün belədir.
 
 ## 2. Əl ilə blok — «Sistem idarəetməsi → IP blokları»
 
-Yalnız superadmin görür. Bölmədə:
+RİM rəhbəri və superadmin görür («başqasının adından» rejimində bağlıdır). Bölmədə:
 
 - **Yeni blok:** IP (`185.100.1.10`) və ya şəbəkə (`185.100.1.0/24`), səbəb, müddət
   (1 saat / 6 saat / 1 gün / 7 gün / 30 gün / daimi).
@@ -57,7 +57,7 @@ python manage.py security_shield revoke-sessions <istifadəçi_adı>
 
 ## 4. Təcili söndürmə (kill switch)
 
-`.env` (env-update workflow) ilə:
+`.env` (env-update workflow, redeploy ilə) — açarlar `docker-compose.prod.yml`-dəki `x-app-env`-dən konteynerə keçir:
 
 | Dəyişən | Təsir |
 |---|---|

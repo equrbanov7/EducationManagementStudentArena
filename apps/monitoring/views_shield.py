@@ -1,4 +1,4 @@
-"""«Sistem idarəetməsi → IP blokları» API-ları (sahib 2026-12-15) — YALNIZ platforma superadmini.
+"""«Sistem idarəetməsi → IP blokları» API-ları (sahib 2026-12-15) — RİM rəhbəri və platforma superadmini.
 
 * ``GET  ip-blocks/``                 — əl ilə qaydalar (aktiv + son tarixçə), avtomatik bloklar, son 24 saatın
   hücum mənbələri (``SecurityEvent``), son 15 dəqiqənin ən aktiv IP-ləri (nginx logu, Loki; ``?traffic=1``).
@@ -24,7 +24,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .ip_block_models import IpBlockRule
 from .models import SecurityEvent, SecurityEventType
-from .permissions import superadmin_monitoring_required
+from .permissions import ip_block_manager_required
 from .shield import blocklist, manual
 
 logger = logging.getLogger(__name__)
@@ -135,7 +135,7 @@ def _traffic() -> dict:
 
 
 @require_GET
-@superadmin_monitoring_required
+@ip_block_manager_required
 def ip_blocks_api(request):
     now = timezone.now()
     rules = list(IpBlockRule.objects.select_related("created_by", "revoked_by").order_by("-created_at")[:200])
@@ -190,7 +190,7 @@ def _audit(request, *, action: str, rule: IpBlockRule | None, target: str, reaso
 
 
 @require_POST
-@superadmin_monitoring_required
+@ip_block_manager_required
 def ip_block_create_api(request):
     reason = (request.POST.get("reason") or "").strip()
     try:
@@ -217,7 +217,7 @@ def ip_block_create_api(request):
 
 
 @require_POST
-@superadmin_monitoring_required
+@ip_block_manager_required
 def ip_block_revoke_api(request, rule_id: int):
     rule = IpBlockRule.objects.filter(pk=rule_id, revoked_at__isnull=True).first()
     if rule is None:
@@ -231,7 +231,7 @@ def ip_block_revoke_api(request, rule_id: int):
 
 
 @require_POST
-@superadmin_monitoring_required
+@ip_block_manager_required
 def ip_block_auto_unblock_api(request):
     ip = blocklist.normalize_ip(request.POST.get("ip"))
     if ip is None:

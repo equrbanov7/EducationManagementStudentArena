@@ -8,6 +8,9 @@
   rəhbərinə — ``ikt_rehber`` — verilir). ``is_staff``-a etibar edilmir.
 * ``superadmin_monitoring_required`` — İDARƏ əməlləri (insidenti qəbul et /
   həll et / susdur). YALNIZ superadmin; RİM rəhbəri oxu-only görür.
+* ``ip_block_manager_required`` — «IP blokları» (oxu + yazı). Superadmin VƏ YA
+  aktiv təşkilatda RİM rəhbəri (``ikt_rehber``; sahib 2026-12-15).
+  «Başqasının adından» rejimində bağlıdır.
 
 Əhatə (``MonitoringScope``): superadmin PLATFORMA görünüşünü alır (bütün
 tenantlar, ``bypass_rls()``); icazəli üzv isə yalnız ÖZ təşkilatının və
@@ -25,7 +28,7 @@ from dataclasses import dataclass
 from django.http import HttpResponseForbidden, JsonResponse
 
 from core.rate_limit import record_rate_limit_hit
-from core.roles import is_superadmin_user
+from core.roles import ProfileRole, is_superadmin_user
 
 logger = logging.getLogger(__name__)
 
@@ -109,6 +112,27 @@ def can_view_monitoring(request) -> bool:
     return bool(_request_organization_id(request)) and request_has_permission(request, MONITORING_VIEW_PERMISSION)
 
 
+def can_manage_ip_blocks(request) -> bool:
+    """Superadmin VƏ YA aktiv təşkilatın RİM rəhbəri; view-as sessiyası heç vaxt (sahib 2026-12-15)."""
+    user = getattr(request, "user", None)
+    if user is None or not user.is_authenticated or getattr(request, "is_view_as", False):
+        return False
+    if is_superadmin_user(user):
+        return True
+    organization_id = _request_organization_id(request)
+    if not organization_id:
+        return False
+    from apps.organizations.models import Membership
+
+    return Membership.objects.filter(
+        user=user,
+        organization_id=organization_id,
+        is_active=True,
+        role__is_active=True,
+        role__name=ProfileRole.IKT_REHBER,
+    ).exists()
+
+
 def monitoring_scope(request) -> MonitoringScope:
     """Yalnız ``can_view_monitoring`` keçəndən SONRA çağırılır."""
     if is_superadmin_user(request.user):
@@ -177,6 +201,26 @@ def superadmin_monitoring_required(view_func):
         if not is_superadmin_user(request.user):
             _record_unauthorized(request)
             return HttpResponseForbidden("Bu əməliyyat yalnız platforma superadmininə açıqdır.")
+
+        limited = _rate_limited_response(request)
+        if limited is not None:
+            return limited
+        return _run_scoped(request, view_func, args, kwargs)
+
+    return wrapper
+
+
+def ip_block_manager_required(view_func):
+    """«IP blokları» dekoratoru: superadmin / RİM rəhbəri + rate limit + audit-on-deny."""
+
+    @functools.wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return JsonResponse({"detail": "Autentifikasiya tələb olunur."}, status=401)
+
+        if not can_manage_ip_blocks(request):
+            _record_unauthorized(request)
+            return HttpResponseForbidden("IP bloklarını yalnız RİM rəhbəri və superadmin idarə edir.")
 
         limited = _rate_limited_response(request)
         if limited is not None:
