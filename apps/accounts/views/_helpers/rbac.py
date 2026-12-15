@@ -295,6 +295,7 @@ def _role_capabilities(user, profile):
             "journal-close",  # semestr sonu toplu jurnal bağlaması (RİM)
             "exam-chance",  # imtahan şansı ver (ikinci şans — imtahan mərkəzi)
             "superadmin-contact-messages",  # public contact form inbox
+            "ip-blocks",  # «IP blokları» — əl ilə / avtomatik IP bloku (SOC 2026-12-15; API superadmin-only)
             "system-monitoring",  # Sistem Monitorinqi (superadmin + `system.monitoring.view`, 2026-10-01; server-side qorunur)
             "pending-post-approvals",
             "blog",

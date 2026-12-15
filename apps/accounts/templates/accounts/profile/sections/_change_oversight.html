@@ -9,12 +9,12 @@ Süzgəc `_filter_bar` (avto rejim) bölməni yerində yeniləyir (AJAX-safe, JS
 <section class="profile-section-panel profile-section--change-oversight {% if active_section == 'change-oversight' %}is-active{% endif %}"
          data-profile-section-panel="change-oversight"
          data-source-url="{{ profile_base_url }}?section=change-oversight">
-<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/change_oversight.css' %}?v=20261212-2">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/change_oversight.css' %}?v=20261215-detail">
 {% change_oversight_panel as ov %}
 {% if not ov.has_access %}
     {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-lock" state_title=ov.access_denied_message %}
 {% else %}
-<div class="cov">
+<div class="cov" data-cov-detail-url="{% url 'accounts:change_oversight_detail' %}">
     {% blocktrans trimmed context "accounts.change_oversight" with days=ov.max_days asvar cov_sub %}
         Jurnalda yazılmış qiymət, davamiyyət və imtahan balı dəyişikliklərində diqqət tələb edən hallar. Siyahı yalnız
         məlumat üçündür: hər tapıntı pozuntu demək deyil — jurnala keçib səbəbinə baxın. Ən çox {{ days }} günlük aralıq.
@@ -109,13 +109,13 @@ Süzgəc `_filter_bar` (avto rejim) bölməni yerində yeniləyir (AJAX-safe, JS
                     </tr></thead>
                     <tbody>
                     {% for row in rule.rows %}
-                        <tr>
+                        <tr{% if row.detail_query %} class="cov-row--detail" data-cov-detail="{{ row.detail_query }}" data-cov-rule-title="{{ rule.title }}"{% endif %}>
                             <th scope="row">
                                 <span class="cov-strong">{{ row.actor }}</span>
                                 <span class="cov-muted">{{ row.actor_username }}</span>
                             </th>
                             <td class="ems-table__nowrap">{{ row.first_at|date:"d.m.Y H:i" }}{% if row.last_at != row.first_at %} – {{ row.last_at|date:"H:i" }}{% endif %}</td>
-                            <td>{{ row.cells }}</td>
+                            <td>{% if row.detail_query %}<button type="button" class="cov-more" aria-haspopup="dialog">{{ row.cells }} <span class="cov-more__label">{% trans "Ətraflı bax" context "accounts.change_oversight" %}</span></button>{% else %}{{ row.cells }}{% endif %}</td>
                             <td>
                                 <span class="cov-muted">{{ row.journals }}</span>
                                 {% for journal in row.journals_list %}<a class="cov-chip" href="{% url 'registrar:journal_detail' journal.id %}">{{ journal.label }}</a>{% endfor %}
@@ -133,6 +133,10 @@ Süzgəc `_filter_bar` (avto rejim) bölməni yerində yeniləyir (AJAX-safe, JS
         </article>
     {% endfor %}
     </div>
+    {% trans "Dəyişikliklərin izahı" context "accounts.change_oversight" as cov_detail_title %}
+    {% include "partials/ems_ui/_dialog.html" with dialog_id="cov-detail" dialog_title=cov_detail_title dialog_wide=True dialog_body_include="accounts/profile/sections/_change_oversight_detail_body.html" dialog_foot_include="accounts/profile/sections/_change_oversight_detail_foot.html" %}
+    {{ ov.detail_i18n|json_script:"cov-detail-i18n" }}
+    <script src="{% static 'accounts/js/profile/sections/change_oversight.js' %}?v=20261215-detail" defer></script>
 </div>
 {% endif %}
 </section>

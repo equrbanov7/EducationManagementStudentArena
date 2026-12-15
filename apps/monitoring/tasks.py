@@ -52,6 +52,17 @@ def collect_backup_age_task():
         collect_backup_age()
 
 
+@shared_task(name="monitoring.notify_security_event", ignore_result=True)
+def notify_security_event_task(event_id: int):
+    """Yüksək önəmli təhlükəsizlik hadisəsi → superadmin bildirişi (SOC 2026-12-15, shield/notify.py)."""
+    from core.rls_pooling import rls_worker_atomic
+
+    from .shield.notify import deliver
+
+    with rls_worker_atomic():
+        return deliver(event_id)
+
+
 # Make journal outbox tasks discoverable without instantiating their model workflow at import time.
 from .journal_watch_mail import (  # noqa: E402,F401
     deliver_confirmation,

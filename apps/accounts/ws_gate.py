@@ -51,6 +51,8 @@ logger = logging.getLogger("accounts.ws_gate")
 
 #: Şəbəkə zonası qaydası qoşulmanı rədd etdi (HTTP-də 403 ``errors/network_zone.html``).
 WS_CLOSE_NETWORK_ZONE = 4430
+#: IP «IP blokları»nda (əl ilə və ya avtomatik) bloklanıb — HTTP-də 403 (SOC 2026-12-15).
+WS_CLOSE_IP_BLOCKED = 4432
 #: Admin 2FA (OTP) bu sessiyada təsdiqlənməyib (HTTP-də ``admin:verify-otp`` yönləndirməsi).
 WS_CLOSE_ADMIN_2FA = 4431
 
@@ -220,6 +222,16 @@ def _record_denial(request: ScopeRequest, code: int, reason: str, kind: str) -> 
 _record_denial_in_pool = database_sync_to_async(_record_denial, thread_sensitive=False)
 
 
+def _ip_blocked(scope) -> bool:
+    """«IP blokları» (monitoring qalxanı ``core.ip_block_gate``-ə qeydiyyatdan keçirir); xəta → açıq."""
+    from core.ip_block_gate import is_blocked
+
+    return is_blocked(scope_client_ip(scope))
+
+
+_ip_blocked_in_pool = database_sync_to_async(_ip_blocked, thread_sensitive=False)
+
+
 class WebSocketAccessGate:
     """``AuthMiddlewareStack(WebSocketAccessGate(URLRouter(...)))`` — bax modul docstring-i."""
 
@@ -229,6 +241,11 @@ class WebSocketAccessGate:
     async def __call__(self, scope, receive, send):
         if scope.get("type") != "websocket":
             return await self.inner(scope, receive, send)
+        if await _ip_blocked_in_pool(scope):
+            message = await receive()
+            if message.get("type") == "websocket.connect":
+                await send({"type": "websocket.close", "code": WS_CLOSE_IP_BLOCKED})
+            return None
         request = ScopeRequest(scope)
         try:
             denial = evaluate_ws_access(request, allow_db=False)
@@ -251,6 +268,7 @@ __all__ = [
     "REASON_ADMIN_2FA",
     "ScopeRequest",
     "WS_CLOSE_ADMIN_2FA",
+    "WS_CLOSE_IP_BLOCKED",
     "WS_CLOSE_NETWORK_ZONE",
     "WebSocketAccessGate",
     "evaluate_ws_access",

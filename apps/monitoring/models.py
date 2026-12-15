@@ -117,6 +117,17 @@ class SecurityEventType(models.TextChoices):
     RATE_LIMIT = "rate_limit", "Rate-limit hadisəsi"
     EXAM_PIN_ABUSE = "exam_pin_abuse", "İmtahan PIN sui-istifadəsi"
     CONFIG_CHANGE = "config_change", "Kritik konfiqurasiya dəyişikliyi"
+    # SOC 2026-12-15 — hücum qalxanı (apps/monitoring/shield/).
+    ATTACK_PROBE = "attack_probe", "Kəşfiyyat skanı (zəiflik axtarışı)"
+    ATTACK_PAYLOAD = "attack_payload", "Zərərli sorğu (SQLi/XSS/traversal)"
+    SCAN_404_FLOOD = "scan_404_flood", "404 seli (yol təxmini)"
+    IP_BLOCKED = "ip_blocked", "IP avtomatik bloklandı"
+    IP_BLOCK_MANUAL = "ip_block_manual", "IP əl ilə bloklandı / açıldı"
+    BLOCKED_IP_HIT = "blocked_ip_hit", "Bloklanmış IP-dən sorğu"
+    CREDENTIAL_SPRAY = "credential_spray", "Parol çiləmə (çox hesab, bir IP)"
+    ACCOUNT_TARGETED = "account_targeted", "Hesaba paylanmış hücum (çox IP)"
+    LOGIN_AFTER_FAILURES = "login_after_failures", "Çox uğursuz cəhddən sonra uğurlu giriş"
+    DECOY_LOGIN = "decoy_login", "Mövcud olmayan «admin» hesabına giriş"
     OTHER = "other", "Digər"
 
 
@@ -167,6 +178,9 @@ class SecurityEvent(models.Model):
     def __str__(self):
         return f"[{self.get_severity_display()}] {self.get_event_type_display()} ×{self.count}"
 
+
+# SOC 2026-12-15: əl ilə IP / şəbəkə blokları (platforma cədvəli).
+from .ip_block_models import IpBlockRule  # noqa: E402,F401
 
 # Register the tenant-owned journal watch tables alongside platform monitoring models.
 from .journal_watch_models import (  # noqa: E402,F401

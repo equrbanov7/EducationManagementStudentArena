@@ -6,6 +6,7 @@ from django.contrib import admin
 from django.shortcuts import redirect
 from django.urls import include, path, re_path, reverse_lazy
 
+from apps.monitoring.views_security_txt import security_txt
 from core.jsi18n import javascript_catalog
 from core.media_views import protected_media
 from core.seo_views import (
@@ -54,6 +55,8 @@ _admin_prefix = getattr(settings, "ADMIN_URL_PREFIX", "admin/").lstrip("/")
 _seo_urlpatterns = [
     path(GOOGLE_SITE_VERIFICATION_FILENAME, google_site_verification, name="google_site_verification"),
     path("robots.txt", robots_txt, name="robots_txt"),
+    # SOC 2026-12-15: RFC 9116 (SECURITY_TXT_CONTACT boşdursa 404).
+    path(".well-known/security.txt", security_txt, name="security_txt"),
     path("sitemap.xml", sitemap_xml, name="sitemap_xml"),
     path("site.webmanifest", site_webmanifest, name="site_webmanifest"),
 ] + [

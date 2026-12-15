@@ -199,3 +199,20 @@ NETWORK_ZONE_SUPERADMIN_INTERNAL_ONLY = os.getenv("NETWORK_ZONE_SUPERADMIN_INTER
     "true",
     "yes",
 )
+
+# ── Hücum qalxanı (SOC 2026-12-15) — bax apps/monitoring/shield/ və docs/security/SOC_RUNBOOK.md
+# Kəşfiyyat skanı / zərərli sorğu / parol çiləmə aşkarlanır, hadisə + bildiriş yaranır; xal həddi keçən KƏNAR IP
+# müvəqqəti bloklanır (universitet şəbəkəsi və özəl ünvanlar heç vaxt avtomatik bloklanmır). Əl ilə bloklar
+# «Sistem idarəetməsi → IP blokları»ndadır. Təcili söndürmə: ATTACK_SHIELD_ENABLED=False (hamısı) və ya
+# ATTACK_SHIELD_BLOCK_ENABLED=False (yalnız avtomatik blok; aşkarlama qalır).
+ATTACK_SHIELD_ENABLED = _env_bool_setting("ATTACK_SHIELD_ENABLED", True)
+ATTACK_SHIELD_BLOCK_ENABLED = _env_bool_setting("ATTACK_SHIELD_BLOCK_ENABLED", True)
+ATTACK_SHIELD_STRIKE_WINDOW = int(os.getenv("ATTACK_SHIELD_STRIKE_WINDOW", "600"))
+ATTACK_SHIELD_BLOCK_THRESHOLD = int(os.getenv("ATTACK_SHIELD_BLOCK_THRESHOLD", "6"))
+ATTACK_SHIELD_BLOCK_DURATIONS = tuple(
+    int(item) for item in os.getenv("ATTACK_SHIELD_BLOCK_DURATIONS", "900,3600,86400").split(",") if item.strip()
+)
+ATTACK_SHIELD_404_THRESHOLD = int(os.getenv("ATTACK_SHIELD_404_THRESHOLD", "60"))
+ATTACK_SHIELD_ALLOWLIST = [item.strip() for item in os.getenv("ATTACK_SHIELD_ALLOWLIST", "").split(",") if item.strip()]
+# RFC 9116 /.well-known/security.txt — boşdursa 404 (əlaqə ünvanını sahib verməlidir, məs. mailto:it@wcu.edu.az).
+SECURITY_TXT_CONTACT = os.getenv("SECURITY_TXT_CONTACT", "").strip()

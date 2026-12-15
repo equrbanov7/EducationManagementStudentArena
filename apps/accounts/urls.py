@@ -12,6 +12,7 @@ from .views import account_password_reset as password_reset_views
 from .views import account_username_change as username_change_views
 from .views import accounting as accounting_views
 from .views import accounting_rates as accounting_rates_views
+from .views import change_oversight_detail as change_oversight_detail_views
 from .views import creative_work_subjects as creative_work_subjects_views
 from .views import exam_score_chance as exam_score_chance_views
 from .views import exam_score_draft as exam_score_draft_views
@@ -437,6 +438,12 @@ urlpatterns = [
         "journal-removals/export/",
         journal_removals_views.journal_removals_export,
         name="journal_removals_export",
+    ),
+    # 2026-12-15: «Dəyişikliklərə nəzarət» — sətrin ətraflı izahı (əvvəl → sonra; JSON, yalnız oxu).
+    path(
+        "change-oversight/detail/",
+        change_oversight_detail_views.change_oversight_detail,
+        name="change_oversight_detail",
     ),
     # 2026-11-05: «Alt qrup tələbələri» — Excel ixracı (audit olunur) + əlavə modalının hədəf jurnal axtarışı (GET).
     path(

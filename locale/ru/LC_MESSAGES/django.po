@@ -132421,3 +132421,243 @@ msgstr ""
 "(решение / заявление). Если выключено, поле документа остаётся в окне "
 "подтверждения, но необязательно. Письменная причина в «Примечании» "
 "обязательна в обоих случаях."
+
+msgctxt "profile.sidebar"
+msgid "IP blokları"
+msgstr "Блокировки IP"
+
+msgctxt "monitoring.ipblocks"
+msgid "1 gün"
+msgstr "1 день"
+
+msgctxt "monitoring.ipblocks"
+msgid "1 saat"
+msgstr "1 час"
+
+msgctxt "monitoring.ipblocks"
+msgid "30 gün"
+msgstr "30 дней"
+
+msgctxt "monitoring.ipblocks"
+msgid "6 saat"
+msgstr "6 часов"
+
+msgctxt "monitoring.ipblocks"
+msgid "7 gün"
+msgstr "7 дней"
+
+msgctxt "monitoring.ipblocks"
+msgid "Avtomatik bloklama söndürülüb — yalnız aşkarlama işləyir."
+msgstr "Автоматическая блокировка отключена — работает только обнаружение."
+
+msgctxt "monitoring.ipblocks"
+msgid "Avtomatik bloklar (hücum qalxanı)"
+msgstr "Автоматические блокировки (защита от атак)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Açılıb"
+msgstr "Разблокировано"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bitir"
+msgstr "Заканчивается"
+
+msgctxt "monitoring.ipblocks"
+msgid "Blok açılsın?"
+msgstr "Снять блокировку?"
+
+msgctxt "monitoring.ipblocks"
+msgid "Blokla"
+msgstr "Заблокировать"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bloklanıb"
+msgstr "Заблокирован"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bloku aç"
+msgstr "Разблокировать"
+
+msgctxt "monitoring.ipblocks"
+msgid "Daimi"
+msgstr "Бессрочно"
+
+msgctxt "monitoring.ipblocks"
+msgid "Dəfə"
+msgstr "Раз"
+
+msgctxt "monitoring.ipblocks"
+msgid "Hadisə"
+msgstr "События"
+
+msgctxt "monitoring.ipblocks"
+msgid "Hücum qalxanı: {threshold} xal {minutes} dəqiqədə → avtomatik blok. Universitet şəbəkəsi avtomatik bloklanmır."
+msgstr "Защита от атак: {threshold} баллов за {minutes} минут → автоматическая блокировка. Сеть университета автоматически не блокируется."
+
+msgctxt "monitoring.ipblocks"
+msgid "IP / şəbəkə"
+msgstr "IP / сеть"
+
+msgctxt "monitoring.ipblocks"
+msgid "IP bloklansın?"
+msgstr "Заблокировать IP?"
+
+msgctxt "monitoring.ipblocks"
+msgid "IP ünvanı və ya şəbəkə"
+msgstr "IP-адрес или сеть"
+
+msgctxt "monitoring.ipblocks"
+msgid "Kim"
+msgstr "Кто"
+
+msgctxt "monitoring.ipblocks"
+msgid "Log xidməti hazırda əlçatan deyil."
+msgstr "Служба журналов сейчас недоступна."
+
+msgctxt "monitoring.ipblocks"
+msgid "Müddət"
+msgstr "Срок"
+
+msgctxt "monitoring.ipblocks"
+msgid "Müddəti bitib"
+msgstr "Срок истёк"
+
+msgctxt "monitoring.ipblocks"
+msgid "Müəyyən IP ünvanından və ya şəbəkədən gələn bütün sorğuları saatlıq, günlük və ya daimi bağlayın. Sistem hücum skanlarını özü də müvəqqəti bloklayır."
+msgstr "Заблокируйте все запросы с определённого IP-адреса или сети на часы, дни или навсегда. Система также сама временно блокирует сканирование атак."
+
+msgctxt "monitoring.ipblocks"
+msgid "Məlumat alınmadı. Yenidən cəhd edin."
+msgstr "Не удалось получить данные. Повторите попытку."
+
+msgctxt "monitoring.ipblocks"
+msgid "Məs.: parol təxmini, skan, şübhəli trafik"
+msgstr "Напр.: подбор пароля, сканирование, подозрительный трафик"
+
+msgctxt "monitoring.ipblocks"
+msgid "Növ"
+msgstr "Тип"
+
+msgctxt "monitoring.ipblocks"
+msgid "Siyahı boşdur."
+msgstr "Список пуст."
+
+msgctxt "monitoring.ipblocks"
+msgid "Sizin IP ünvanınız: {ip} — onu bloklamaq olmaz."
+msgstr "Ваш IP-адрес: {ip} — его нельзя заблокировать."
+
+msgctxt "monitoring.ipblocks"
+msgid "Son 24 saatın hücum mənbələri"
+msgstr "Источники атак за последние 24 часа"
+
+msgctxt "monitoring.ipblocks"
+msgid "Sorğu"
+msgstr "Запросы"
+
+msgctxt "monitoring.ipblocks"
+msgid "Səbəb"
+msgstr "Причина"
+
+msgctxt "monitoring.ipblocks"
+msgid "Tarixçə (açılmış və bitmiş bloklar)"
+msgstr "История (снятые и истёкшие блокировки)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Trafiki yüklə"
+msgstr "Загрузить трафик"
+
+msgctxt "monitoring.ipblocks"
+msgid "Universitet şəbəkəsi"
+msgstr "Сеть университета"
+
+msgctxt "monitoring.ipblocks"
+msgid "Vaxt"
+msgstr "Время"
+
+msgctxt "monitoring.ipblocks"
+msgid "Vəziyyət"
+msgstr "Статус"
+
+msgctxt "monitoring.ipblocks"
+msgid "Xəta (4xx/5xx)"
+msgstr "Ошибки (4xx/5xx)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Yadda saxlanıldı."
+msgstr "Сохранено."
+
+msgctxt "monitoring.ipblocks"
+msgid "Yeni blok"
+msgstr "Новая блокировка"
+
+msgctxt "monitoring.ipblocks"
+msgid "Yüklənir…"
+msgstr "Загрузка…"
+
+msgctxt "monitoring.ipblocks"
+msgid "dəq-də"
+msgstr "в мин"
+
+msgctxt "monitoring.ipblocks"
+msgid "{minutes} dəq qalıb"
+msgstr "осталось {minutes} мин"
+
+msgctxt "monitoring.ipblocks"
+msgid "{target} ünvanından gələn BÜTÜN sorğular bağlanacaq ({duration}). Bu ünvandan istifadə edən tələbə və əməkdaşlar da sistemə girə bilməyəcək."
+msgstr "ВСЕ запросы с {target} будут заблокированы ({duration}). Студенты и сотрудники, использующие этот адрес, тоже не смогут войти в систему."
+
+msgctxt "monitoring.ipblocks"
+msgid "{target} ünvanından sorğular yenidən qəbul ediləcək."
+msgstr "Запросы с {target} снова будут приниматься."
+
+msgctxt "monitoring.ipblocks"
+msgid "Əl ilə bloklar (aktiv)"
+msgstr "Ручные блокировки (активные)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Ən çox sorğu göndərən IP-lər (son {minutes} dəq)"
+msgstr "IP с наибольшим числом запросов (последние {minutes} мин)"
+
+msgctxt "accounts.change_oversight"
+msgid "Ətraflı bax"
+msgstr "Подробнее"
+
+msgctxt "accounts.change_oversight"
+msgid "Dəyişikliklərin izahı"
+msgstr "Подробности изменений"
+
+msgctxt "accounts.change_oversight"
+msgid "Dəyişikliklər yüklənir…"
+msgstr "Загрузка изменений…"
+
+msgctxt "accounts.change_oversight"
+msgid "Məlumat yüklənmədi. Yenidən cəhd edin."
+msgstr "Не удалось загрузить данные. Попробуйте ещё раз."
+
+msgctxt "accounts.change_oversight"
+msgid "Bu sətrə uyğun xana tapılmadı."
+msgstr "Для этой строки ячейки не найдены."
+
+msgctxt "accounts.change_oversight"
+msgid "Cəmi {total} xana · {journals} jurnal"
+msgstr "Всего ячеек: {total} · журналов: {journals}"
+
+msgctxt "accounts.change_oversight"
+msgid "Hər jurnaldan ilk xanalar göstərilir: {shown} / {total}. Qalanına jurnalın «Dəyişiklik tarixçəsi»ndə baxın."
+msgstr "Показаны первые ячейки каждого журнала: {shown} / {total}. Остальные — в «Истории изменений» журнала."
+
+msgctxt "accounts.change_oversight"
+msgid "{shown} / {total} xana"
+msgstr "{shown} / {total} ячеек"
+
+msgctxt "accounts.change_oversight"
+msgid "Dərs / sütun"
+msgstr "Занятие / столбец"
+
+msgctxt "accounts.change_oversight"
+msgid "Rədd edilən cəhd (xana kilidli)"
+msgstr "Отклонённая попытка (ячейка заблокирована)"
+
+msgctxt "accounts.change_oversight"
+msgid "Akademik qeyd"
+msgstr "Академическая запись"

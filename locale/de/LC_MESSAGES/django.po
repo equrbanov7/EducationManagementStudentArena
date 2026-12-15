@@ -133903,3 +133903,243 @@ msgstr ""
 "deaktiviert, bleibt das Dokumentfeld im Bestätigungsfenster, ist aber "
 "optional. Eine schriftliche Begründung in «Notiz» ist in beiden Fällen "
 "erforderlich."
+
+msgctxt "profile.sidebar"
+msgid "IP blokları"
+msgstr "IP-Sperren"
+
+msgctxt "monitoring.ipblocks"
+msgid "1 gün"
+msgstr "1 Tag"
+
+msgctxt "monitoring.ipblocks"
+msgid "1 saat"
+msgstr "1 Stunde"
+
+msgctxt "monitoring.ipblocks"
+msgid "30 gün"
+msgstr "30 Tage"
+
+msgctxt "monitoring.ipblocks"
+msgid "6 saat"
+msgstr "6 Stunden"
+
+msgctxt "monitoring.ipblocks"
+msgid "7 gün"
+msgstr "7 Tage"
+
+msgctxt "monitoring.ipblocks"
+msgid "Avtomatik bloklama söndürülüb — yalnız aşkarlama işləyir."
+msgstr "Die automatische Sperre ist ausgeschaltet — nur die Erkennung läuft."
+
+msgctxt "monitoring.ipblocks"
+msgid "Avtomatik bloklar (hücum qalxanı)"
+msgstr "Automatische Sperren (Angriffsschutz)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Açılıb"
+msgstr "Entsperrt"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bitir"
+msgstr "Endet"
+
+msgctxt "monitoring.ipblocks"
+msgid "Blok açılsın?"
+msgstr "Sperre aufheben?"
+
+msgctxt "monitoring.ipblocks"
+msgid "Blokla"
+msgstr "Sperren"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bloklanıb"
+msgstr "Gesperrt"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bloku aç"
+msgstr "Entsperren"
+
+msgctxt "monitoring.ipblocks"
+msgid "Daimi"
+msgstr "Dauerhaft"
+
+msgctxt "monitoring.ipblocks"
+msgid "Dəfə"
+msgstr "Mal"
+
+msgctxt "monitoring.ipblocks"
+msgid "Hadisə"
+msgstr "Ereignisse"
+
+msgctxt "monitoring.ipblocks"
+msgid "Hücum qalxanı: {threshold} xal {minutes} dəqiqədə → avtomatik blok. Universitet şəbəkəsi avtomatik bloklanmır."
+msgstr "Angriffsschutz: {threshold} Punkte in {minutes} Minuten → automatische Sperre. Das Universitätsnetz wird nie automatisch gesperrt."
+
+msgctxt "monitoring.ipblocks"
+msgid "IP / şəbəkə"
+msgstr "IP / Netz"
+
+msgctxt "monitoring.ipblocks"
+msgid "IP bloklansın?"
+msgstr "Diese IP sperren?"
+
+msgctxt "monitoring.ipblocks"
+msgid "IP ünvanı və ya şəbəkə"
+msgstr "IP-Adresse oder Netz"
+
+msgctxt "monitoring.ipblocks"
+msgid "Kim"
+msgstr "Wer"
+
+msgctxt "monitoring.ipblocks"
+msgid "Log xidməti hazırda əlçatan deyil."
+msgstr "Der Protokolldienst ist derzeit nicht erreichbar."
+
+msgctxt "monitoring.ipblocks"
+msgid "Müddət"
+msgstr "Dauer"
+
+msgctxt "monitoring.ipblocks"
+msgid "Müddəti bitib"
+msgstr "Abgelaufen"
+
+msgctxt "monitoring.ipblocks"
+msgid "Müəyyən IP ünvanından və ya şəbəkədən gələn bütün sorğuları saatlıq, günlük və ya daimi bağlayın. Sistem hücum skanlarını özü də müvəqqəti bloklayır."
+msgstr "Sperren Sie alle Anfragen einer bestimmten IP-Adresse oder eines Netzes für Stunden, Tage oder dauerhaft. Das System sperrt Angriffsscans auch selbst vorübergehend."
+
+msgctxt "monitoring.ipblocks"
+msgid "Məlumat alınmadı. Yenidən cəhd edin."
+msgstr "Die Daten konnten nicht geladen werden. Versuchen Sie es erneut."
+
+msgctxt "monitoring.ipblocks"
+msgid "Məs.: parol təxmini, skan, şübhəli trafik"
+msgstr "Z. B.: Passwortraten, Scan, verdächtiger Datenverkehr"
+
+msgctxt "monitoring.ipblocks"
+msgid "Növ"
+msgstr "Art"
+
+msgctxt "monitoring.ipblocks"
+msgid "Siyahı boşdur."
+msgstr "Die Liste ist leer."
+
+msgctxt "monitoring.ipblocks"
+msgid "Sizin IP ünvanınız: {ip} — onu bloklamaq olmaz."
+msgstr "Ihre IP-Adresse: {ip} — sie kann nicht gesperrt werden."
+
+msgctxt "monitoring.ipblocks"
+msgid "Son 24 saatın hücum mənbələri"
+msgstr "Angriffsquellen der letzten 24 Stunden"
+
+msgctxt "monitoring.ipblocks"
+msgid "Sorğu"
+msgstr "Anfragen"
+
+msgctxt "monitoring.ipblocks"
+msgid "Səbəb"
+msgstr "Grund"
+
+msgctxt "monitoring.ipblocks"
+msgid "Tarixçə (açılmış və bitmiş bloklar)"
+msgstr "Verlauf (aufgehobene und abgelaufene Sperren)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Trafiki yüklə"
+msgstr "Datenverkehr laden"
+
+msgctxt "monitoring.ipblocks"
+msgid "Universitet şəbəkəsi"
+msgstr "Universitätsnetz"
+
+msgctxt "monitoring.ipblocks"
+msgid "Vaxt"
+msgstr "Zeit"
+
+msgctxt "monitoring.ipblocks"
+msgid "Vəziyyət"
+msgstr "Status"
+
+msgctxt "monitoring.ipblocks"
+msgid "Xəta (4xx/5xx)"
+msgstr "Fehler (4xx/5xx)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Yadda saxlanıldı."
+msgstr "Gespeichert."
+
+msgctxt "monitoring.ipblocks"
+msgid "Yeni blok"
+msgstr "Neue Sperre"
+
+msgctxt "monitoring.ipblocks"
+msgid "Yüklənir…"
+msgstr "Wird geladen…"
+
+msgctxt "monitoring.ipblocks"
+msgid "dəq-də"
+msgstr "pro Min."
+
+msgctxt "monitoring.ipblocks"
+msgid "{minutes} dəq qalıb"
+msgstr "noch {minutes} Min."
+
+msgctxt "monitoring.ipblocks"
+msgid "{target} ünvanından gələn BÜTÜN sorğular bağlanacaq ({duration}). Bu ünvandan istifadə edən tələbə və əməkdaşlar da sistemə girə bilməyəcək."
+msgstr "ALLE Anfragen von {target} werden gesperrt ({duration}). Studierende und Mitarbeitende, die diese Adresse nutzen, können das System ebenfalls nicht erreichen."
+
+msgctxt "monitoring.ipblocks"
+msgid "{target} ünvanından sorğular yenidən qəbul ediləcək."
+msgstr "Anfragen von {target} werden wieder angenommen."
+
+msgctxt "monitoring.ipblocks"
+msgid "Əl ilə bloklar (aktiv)"
+msgstr "Manuelle Sperren (aktiv)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Ən çox sorğu göndərən IP-lər (son {minutes} dəq)"
+msgstr "IPs mit den meisten Anfragen (letzte {minutes} Min.)"
+
+msgctxt "accounts.change_oversight"
+msgid "Ətraflı bax"
+msgstr "Details anzeigen"
+
+msgctxt "accounts.change_oversight"
+msgid "Dəyişikliklərin izahı"
+msgstr "Details der Änderungen"
+
+msgctxt "accounts.change_oversight"
+msgid "Dəyişikliklər yüklənir…"
+msgstr "Änderungen werden geladen…"
+
+msgctxt "accounts.change_oversight"
+msgid "Məlumat yüklənmədi. Yenidən cəhd edin."
+msgstr "Die Daten konnten nicht geladen werden. Bitte versuchen Sie es erneut."
+
+msgctxt "accounts.change_oversight"
+msgid "Bu sətrə uyğun xana tapılmadı."
+msgstr "Für diese Zeile wurden keine Felder gefunden."
+
+msgctxt "accounts.change_oversight"
+msgid "Cəmi {total} xana · {journals} jurnal"
+msgstr "Insgesamt {total} Felder · {journals} Journale"
+
+msgctxt "accounts.change_oversight"
+msgid "Hər jurnaldan ilk xanalar göstərilir: {shown} / {total}. Qalanına jurnalın «Dəyişiklik tarixçəsi»ndə baxın."
+msgstr "Angezeigt werden die ersten Felder jedes Journals: {shown} / {total}. Den Rest finden Sie im „Änderungsverlauf“ des Journals."
+
+msgctxt "accounts.change_oversight"
+msgid "{shown} / {total} xana"
+msgstr "{shown} / {total} Felder"
+
+msgctxt "accounts.change_oversight"
+msgid "Dərs / sütun"
+msgstr "Lehrveranstaltung / Spalte"
+
+msgctxt "accounts.change_oversight"
+msgid "Rədd edilən cəhd (xana kilidli)"
+msgstr "Abgelehnter Versuch (Feld gesperrt)"
+
+msgctxt "accounts.change_oversight"
+msgid "Akademik qeyd"
+msgstr "Akademischer Datensatz"

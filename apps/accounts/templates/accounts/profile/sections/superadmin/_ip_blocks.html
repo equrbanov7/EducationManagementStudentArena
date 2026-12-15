@@ -1,0 +1,85 @@
+{% load static i18n %}{% comment %}«IP blokları» (sahib 2026-12-15, SOC): superadmin müəyyən IP / şəbəkədən gələn sorğuları saat / gün / daimi
+bloklayır; avtomatik qalxanın blokları, son 24 saatın hücum mənbələri və ən aktiv IP-lər (nginx logu) burada görünür.
+Qapı: rbac.py superadmin dəsti + hər API-da `superadmin_monitoring_required` (apps/monitoring/views_shield.py).
+JS: accounts/js/monitoring/ip_blocks.js (AJAX-safe, EMSReady + delegasiya); mətnlər `#ipb-i18n` JSON blokunda.{% endcomment %}
+<section class="profile-section-panel profile-section--ip-blocks {% if active_section == 'ip-blocks' %}is-active{% endif %}"
+         data-profile-section-panel="ip-blocks"
+         data-source-url="{{ profile_base_url }}?section=ip-blocks">
+  <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/ip_blocks.css' %}?v=20261215-1">
+  <div class="ipb" id="ipb-root" data-api-base="/api/superadmin/monitoring/ip-blocks/" data-csrf="{{ csrf_token }}">
+    {% trans "Müəyyən IP ünvanından və ya şəbəkədən gələn bütün sorğuları saatlıq, günlük və ya daimi bağlayın. Sistem hücum skanlarını özü də müvəqqəti bloklayır." context "monitoring.ipblocks" as ipb_subtitle %}
+    {% include "partials/ems_ui/_content_header.html" with header_subtitle=ipb_subtitle %}
+
+    <form class="ipb-card ipb-form" id="ipb-form" autocomplete="off" novalidate>
+      <h3 class="ipb-card__title"><i class="fas fa-ban" aria-hidden="true"></i> {% trans "Yeni blok" context "monitoring.ipblocks" %}</h3>
+      <div class="ipb-form__row">
+        <label class="ipb-field">
+          <span class="ipb-field__label">{% trans "IP ünvanı və ya şəbəkə" context "monitoring.ipblocks" %}</span>
+          <input type="text" class="ems-input" name="target" id="ipb-target" maxlength="64" spellcheck="false"
+                 autocapitalize="off" placeholder="203.0.113.7 / 203.0.113.0/24" required>
+        </label>
+        <label class="ipb-field ipb-field--grow">
+          <span class="ipb-field__label">{% trans "Səbəb" context "monitoring.ipblocks" %}</span>
+          <input type="text" class="ems-input" name="reason" id="ipb-reason" maxlength="300" required
+                 placeholder="{% trans 'Məs.: parol təxmini, skan, şübhəli trafik' context 'monitoring.ipblocks' %}">
+        </label>
+      </div>
+      <fieldset class="ipb-durations">
+        <legend class="ipb-field__label">{% trans "Müddət" context "monitoring.ipblocks" %}</legend>
+        <label class="ipb-chip"><input type="radio" name="duration" value="1h"> {% trans "1 saat" context "monitoring.ipblocks" %}</label>
+        <label class="ipb-chip"><input type="radio" name="duration" value="6h"> {% trans "6 saat" context "monitoring.ipblocks" %}</label>
+        <label class="ipb-chip"><input type="radio" name="duration" value="24h" checked> {% trans "1 gün" context "monitoring.ipblocks" %}</label>
+        <label class="ipb-chip"><input type="radio" name="duration" value="7d"> {% trans "7 gün" context "monitoring.ipblocks" %}</label>
+        <label class="ipb-chip"><input type="radio" name="duration" value="30d"> {% trans "30 gün" context "monitoring.ipblocks" %}</label>
+        <label class="ipb-chip ipb-chip--danger"><input type="radio" name="duration" value="permanent"> {% trans "Daimi" context "monitoring.ipblocks" %}</label>
+      </fieldset>
+      <div class="ipb-form__foot">
+        <p class="ipb-hint" id="ipb-myip"></p>
+        <button type="submit" class="ems-btn ems-btn--danger" id="ipb-submit"><i class="fas fa-ban" aria-hidden="true"></i> {% trans "Blokla" context "monitoring.ipblocks" %}</button>
+      </div>
+      <p class="ipb-error" id="ipb-error" role="alert" hidden></p>
+    </form>
+
+    <div id="ipb-body" aria-live="polite"><div class="ipb-empty">{% trans "Yüklənir…" context "monitoring.ipblocks" %}</div></div>
+  </div>
+  <script id="ipb-i18n" type="application/json">{
+    "manualTitle": "{% filter escapejs %}{% trans 'Əl ilə bloklar (aktiv)' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "autoTitle": "{% filter escapejs %}{% trans 'Avtomatik bloklar (hücum qalxanı)' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "attackersTitle": "{% filter escapejs %}{% trans 'Son 24 saatın hücum mənbələri' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "trafficTitle": "{% filter escapejs %}{% trans 'Ən çox sorğu göndərən IP-lər (son {minutes} dəq)' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "trafficLoad": "{% filter escapejs %}{% trans 'Trafiki yüklə' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "trafficUnavailable": "{% filter escapejs %}{% trans 'Log xidməti hazırda əlçatan deyil.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "historyTitle": "{% filter escapejs %}{% trans 'Tarixçə (açılmış və bitmiş bloklar)' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colIp": "{% filter escapejs %}{% trans 'IP / şəbəkə' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colReason": "{% filter escapejs %}{% trans 'Səbəb' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colUntil": "{% filter escapejs %}{% trans 'Bitir' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colWho": "{% filter escapejs %}{% trans 'Kim' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colWhen": "{% filter escapejs %}{% trans 'Vaxt' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colLevel": "{% filter escapejs %}{% trans 'Dəfə' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colHits": "{% filter escapejs %}{% trans 'Hadisə' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colTypes": "{% filter escapejs %}{% trans 'Növ' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colRequests": "{% filter escapejs %}{% trans 'Sorğu' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colPerMinute": "{% filter escapejs %}{% trans 'dəq-də' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colErrors": "{% filter escapejs %}{% trans 'Xəta (4xx/5xx)' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colStatus": "{% filter escapejs %}{% trans 'Vəziyyət' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "permanent": "{% filter escapejs %}{% trans 'Daimi' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "unblock": "{% filter escapejs %}{% trans 'Bloku aç' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "block": "{% filter escapejs %}{% trans 'Blokla' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "blocked": "{% filter escapejs %}{% trans 'Bloklanıb' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "internal": "{% filter escapejs %}{% trans 'Universitet şəbəkəsi' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "revoked": "{% filter escapejs %}{% trans 'Açılıb' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "expired": "{% filter escapejs %}{% trans 'Müddəti bitib' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "minutesLeft": "{% filter escapejs %}{% trans '{minutes} dəq qalıb' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "empty": "{% filter escapejs %}{% trans 'Siyahı boşdur.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "myIp": "{% filter escapejs %}{% trans 'Sizin IP ünvanınız: {ip} — onu bloklamaq olmaz.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "shieldState": "{% filter escapejs %}{% trans 'Hücum qalxanı: {threshold} xal {minutes} dəqiqədə → avtomatik blok. Universitet şəbəkəsi avtomatik bloklanmır.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "shieldOff": "{% filter escapejs %}{% trans 'Avtomatik bloklama söndürülüb — yalnız aşkarlama işləyir.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "confirmBlockTitle": "{% filter escapejs %}{% trans 'IP bloklansın?' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "confirmBlockBody": "{% filter escapejs %}{% trans '{target} ünvanından gələn BÜTÜN sorğular bağlanacaq ({duration}). Bu ünvandan istifadə edən tələbə və əməkdaşlar da sistemə girə bilməyəcək.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "confirmUnblockTitle": "{% filter escapejs %}{% trans 'Blok açılsın?' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "confirmUnblockBody": "{% filter escapejs %}{% trans '{target} ünvanından sorğular yenidən qəbul ediləcək.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "loadError": "{% filter escapejs %}{% trans 'Məlumat alınmadı. Yenidən cəhd edin.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "saved": "{% filter escapejs %}{% trans 'Yadda saxlanıldı.' context 'monitoring.ipblocks' %}{% endfilter %}"
+  }</script>
+  <script defer src="{% static 'accounts/js/monitoring/ip_blocks.js' %}?v=20261215-1"></script>
+</section>

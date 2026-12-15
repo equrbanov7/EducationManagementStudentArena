@@ -619,3 +619,48 @@ groups:
         annotations:
           summary: "Monitorinq pauza markeri qalıb, konteynerlər isə işləyir"
           description: "monitoring_pause.prom markeri silinməyib (cadvisor/loki artıq işləyir) — həmin hədəflərin TargetDown alerti susdurulub. prod-host-maint.yml action=monitoring-resume markeri silir."
+
+  # ═════════════════════════════════════════════════════════════════════════
+  # SOC 2026-12-15 — hücum qalxanı (apps/monitoring/shield/, apps/monitoring/metrics.py).
+  # Etiketlərdə IP/hesab yoxdur; təfsilat «Sistem Monitorinqi → Təhlükəsizlik» və «IP blokları»ndadır.
+  # Runbook: docs/security/SOC_RUNBOOK.md
+  # ═════════════════════════════════════════════════════════════════════════
+  - name: emsarena-security
+    rules:
+      - alert: SecurityIpAutoBlocked
+        expr: sum(increase(ems_shield_blocks_total{job="emsarena-app"}[10m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Hücum qalxanı IP blokladı"
+          description: "Son 10 dəqiqədə {{ $value | humanize }} IP kəşfiyyat skanı / zərərli sorğu / bot girişi üçün avtomatik bloklandı. Sistem idarəetməsi → IP blokları."
+
+      - alert: SecurityAttackBurst
+        expr: >
+          sum(increase(ems_security_events_total{job="emsarena-app",
+            event_type=~"attack_probe|attack_payload|scan_404_flood|blocked_ip_hit"}[5m])) > 200
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Sistemə kütləvi hücum sorğuları gəlir"
+          description: "5 dəqiqədə {{ $value | humanize }} hücum imzalı sorğu (skan, zərərli yük, bloklanmış IP). Mənbə IP-ləri «IP blokları → Son 24 saatın hücum mənbələri»ndə; lazım olsa şəbəkəni bloklayın."
+
+      - alert: SecurityCredentialAttack
+        expr: >
+          sum by (event_type) (increase(ems_security_events_total{job="emsarena-app",
+            event_type=~"credential_spray|account_targeted"}[15m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Parol hücumu aşkarlandı ({{ $labels.event_type }})"
+          description: "Bir IP-dən çox hesaba (çiləmə) və ya bir hesaba çox IP-dən uğursuz girişlər. Təhlükəsizlik tabında IP/hesabı yoxlayın; mənbəni bloklayın."
+
+      - alert: SecurityPossibleAccountTakeover
+        expr: >
+          sum(increase(ems_security_events_total{job="emsarena-app",event_type="login_after_failures"}[15m])) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "Çox uğursuz cəhddən sonra uğurlu giriş — hesab ələ keçirilmiş ola bilər"
+          description: "Hesab sahibi ilə əlaqə saxlayın; şübhə varsa: manage.py security_shield revoke-sessions <ad>, parolu sıfırlayın, IP-ni bloklayın."
