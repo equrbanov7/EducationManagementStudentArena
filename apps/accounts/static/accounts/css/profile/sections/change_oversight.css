@@ -37,3 +37,34 @@ td .cov-muted { display: inline; }
     display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
     background: var(--ems-danger-bg); color: var(--ems-danger-700);
 }
+
+/* Ətraflı izah (sahib 2026-12-15: «klik edəndə modal — əvvəl belə idi, sonra belə oldu»). */
+.cov-row--detail { cursor: pointer; }
+.cov-row--detail:hover > td, .cov-row--detail:hover > th { background: var(--ems-primary-50); }
+.cov-more {
+    display: inline-flex; align-items: baseline; gap: 6px; padding: 2px 8px; border-radius: 8px;
+    border: 1px solid var(--ems-primary-200); background: var(--ems-neutral-0); color: var(--ems-neutral-800);
+    font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.cov-more:hover, .cov-more:focus-visible { background: var(--ems-primary-50); border-color: var(--ems-primary-700); }
+.cov-more__label { font-size: 11.5px; font-weight: 600; color: var(--ems-primary-700); }
+
+#cov-detail .ems-dialog--wide { max-width: 1040px; }
+.cov-detail { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cov-detail__head { display: flex; flex-direction: column; gap: 4px; }
+.cov-detail__who { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.cov-detail__who .cov-strong, .cov-detail__who .cov-muted { display: inline; }
+.cov-detail__meta { margin: 0; font-size: 12.5px; color: var(--ems-neutral-600); }
+.cov-detail__note {
+    margin: 4px 0 0; padding: 6px 10px; border-radius: 8px; font-size: 12.5px;
+    background: var(--ems-warning-bg); color: var(--ems-warning-800);
+}
+.cov-detail__msg { margin: 0; font-size: 13px; color: var(--ems-neutral-600); }
+.cov-detail__msg--danger { color: var(--ems-danger-700); }
+.cov-detail__journal { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cov-detail__jhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cov-detail__jtitle { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ems-neutral-800); }
+.cov-detail__change { font-variant-numeric: tabular-nums; }
+.cov-detail__old { color: var(--ems-neutral-500); text-decoration: line-through; }
+.cov-detail__arrow { color: var(--ems-neutral-500); }
+.cov-detail__new { color: var(--ems-neutral-900); }

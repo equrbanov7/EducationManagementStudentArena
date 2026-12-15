@@ -14,7 +14,9 @@ from datetime import date
 
 from django.utils.translation import pgettext
 
+from apps.accounts.services.change_oversight_detail import query_string as detail_query_string
 from apps.accounts.services.change_oversight_rules import MAX_WINDOW_DAYS, THRESHOLDS, build_report, window_for
+from apps.accounts.views.change_oversight_i18n import detail_i18n
 
 SECTION = "change-oversight"
 CTX = "accounts.change_oversight"
@@ -151,6 +153,8 @@ def build_panel_context(request) -> dict:
     for name, (title, hint) in texts.items():
         if rule and name != rule:
             continue
+        for row in report.get(name, []) if name in JOURNAL_RULES else ():
+            row["detail_query"] = detail_query_string(name, row)
         rules.append(
             {
                 "name": name,
@@ -170,6 +174,7 @@ def build_panel_context(request) -> dict:
         max_days=MAX_WINDOW_DAYS,
         filter_fields=_filter_fields(window, rule, rule_options),
         filter_count_label=pgettext(CTX, "Tapıntı: %(n)s") % {"n": sum(item["count"] for item in rules)},
+        detail_i18n=detail_i18n(),
     )
     return panel
 

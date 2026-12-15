@@ -46,6 +46,7 @@ from . import lesson_author_freeze  # noqa: F401 — tarixi reviewed_* bərpalar
 from . import lessons_log  # noqa: F401
 from . import movements  # noqa: F401
 from . import offering_chairs  # noqa: F401 — açılışın kafedrası (kafedra jurnal sağlamlığı hesabatı, 2026-10-27)
+from . import oversight_cells  # noqa: F401 — «Dəyişikliklərə nəzarət»: sətrin xanaları, əvvəl → sonra (2026-12-15)
 from . import part_time  # noqa: F401 — qiyabi əlaməti (fəallıqda 1 qiymət, sahib 2026-12-03)
 from . import retake_access  # noqa: F401 — 25% / alt qrup müraciəti: açar + əhatə (2026-10-18)
 from . import retake_chance  # noqa: F401 — «İmtahan şansı ver» rəsmi qeydi (2026-10-18)
@@ -235,6 +236,7 @@ __all__ = [
     "movements",
     "student_group_journals",
     "offering_chairs",
+    "oversight_cells",
     "offering_counts_by_chair",
     "part_time",
     "plan_hours_by_offering",
