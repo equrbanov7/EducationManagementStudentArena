@@ -33,7 +33,7 @@ CHANNEL_LAYERS = {
 # thread forever, which would take the whole app down under exam-day peak.
 CACHES = {
     "default": {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "BACKEND": "core.redis_cache.RedisCache",
         "LOCATION": REDIS_CACHE_URL,
         "OPTIONS": {
             # django.core.cache RedisCache passes OPTIONS straight to redis-py's

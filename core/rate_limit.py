@@ -105,6 +105,19 @@ def _retry_after(cache, expires_key: str, fallback_window: int) -> int:
     return max(1, int(expires_at - time.time()))
 
 
+def _restart_lost_window(cache, count_key: str, expires_key: str, window_seconds: int) -> None:
+    """Sayğac həddədir, pəncərənin sonu isə məlum deyil → sayğaca müddət qaytar.
+
+    ``is_rate_limited`` yalnız oxuyur: müddətsiz qalmış sayğacı (bax ``core/redis_cache.py``) heç nə artırmır, deməli
+    heç nə də düzəltmir və giriş həmişəlik bağlı qalır. Sayğac SİLİNMİR — limit bir pəncərə də qüvvədədir, sonra
+    özü bitir.
+    """
+    if cache.get(expires_key) is not None:
+        return
+    cache.touch(count_key, window_seconds)
+    cache.set(expires_key, time.time() + window_seconds, timeout=window_seconds)
+
+
 def _parse_or_fail_closed(scope: str, rate: str | None):
     """Parse edilə bilməyən limit SÜKUTLA söndürmür — LOG + FAIL-CLOSED.
 
@@ -138,6 +151,8 @@ def is_rate_limited(scope: str, rate: str | None, *key_parts: object) -> tuple[b
     cache = _rate_limit_cache()
     count_key, expires_key = _cache_keys(scope, key_parts)
     current_count = int(cache.get(count_key) or 0)
+    if current_count >= parsed.limit:
+        _restart_lost_window(cache, count_key, expires_key, parsed.window_seconds)
     retry_after = _retry_after(cache, expires_key, parsed.window_seconds)
     return current_count >= parsed.limit, retry_after
 
