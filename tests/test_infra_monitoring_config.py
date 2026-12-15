@@ -204,23 +204,32 @@ def test_celery_queue_rules_match_collector_metric_labels():
     assert heavy_down["labels"]["severity"] == "critical"
 
 
-# ── P3-7 — .trivyignore baxış tarixi keçməməlidir ─────────────────────────
+# ── P3-7 — Trivy istisnası yalnız əsaslandırılmış və baxış tarixi ilə ola bilər ──
 
 
-def test_trivyignore_review_date_is_in_the_future_and_entries_are_justified():
-    text = (ROOT / ".trivyignore").read_text(encoding="utf-8")
+def test_trivyignore_is_absent_or_dated_and_wired():
+    """2026-12-16: bütün istisnalar həll olunub (runtime pip-siz, Twisted 26.10.0) və fayl silinib.
+
+    Fayl qayıtsa: gələcək «Yenidən baxış: YYYY-MM-DD» tarixi və düzgün ID-lər tələb olunur. Fayl ilə workflow
+    sətri birlikdə olmalıdır — olmayan fayla istinad trivy-action-u yıxır, istinadsız fayl isə işləmir.
+    """
+    path = ROOT / ".trivyignore"
+    workflow = (ROOT / ".github/workflows/_container-scan.yml").read_text(encoding="utf-8")
+    assert workflow.count("trivyignores: .trivyignore") == (2 if path.exists() else 0)
+    if not path.exists():
+        return
+    text = path.read_text(encoding="utf-8")
     dates = re.findall(r"Yenidən baxış: (\d{4}-\d{2}-\d{2})", text)
     assert dates, ".trivyignore-da «Yenidən baxış: YYYY-MM-DD» sətri yoxdur"
     latest = max(datetime.date.fromisoformat(value) for value in dates)
-    assert (
-        latest >= datetime.date.today()
-    ), f"P3-7: .trivyignore baxış tarixi keçib ({latest}) — girişləri yenidən əsaslandırın"
-    entries = [line.strip() for line in text.splitlines() if line.strip() and not line.startswith("#")]
-    assert entries, ".trivyignore boşdursa faylı silin"
-    for entry in entries:
+    assert latest >= datetime.date.today(), f"P3-7: baxış tarixi keçib ({latest}) — girişləri yenidən əsaslandırın"
+    for entry in (line.strip() for line in text.splitlines() if line.strip() and not line.startswith("#")):
         assert re.fullmatch(r"(CVE-\d{4}-\d+|GHSA-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4})", entry), entry
-    # Hər giriş şərhdə əsaslandırılmalıdır (fayl başlığı: «hər sətir ƏSASLANDIRILMALIDIR»).
-    assert "vendor.txt" in text and "setuptools==70.3.0" in text
+
+
+def test_runtime_image_removes_pip():
+    """İstisnaların silinməsinin şərti: pip (və vendor manifesti) son image-də qalmır."""
+    assert "python -m pip uninstall --yes pip" in (ROOT / "docker/Dockerfile.prod").read_text(encoding="utf-8")
 
 
 # ── P3-15 — advisory `safety` addımı silinib, pip-audit bloklayır ─────────

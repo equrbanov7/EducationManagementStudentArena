@@ -47,6 +47,9 @@ jobs:
 
       # Trivy — scan the local image for OS and library CVEs.
       # ignore-unfixed: true — only CVEs that HAVE a fix are considered.
+      # No .trivyignore (removed 2026-12-16): pip is gone from the runtime image and Twisted
+      # 26.10.0 is stable, so every former exception is resolved. A new exception needs a dated
+      # review line — see tests/test_infra_monitoring_config.py (P3-7).
       #
       # FAZA 5: this first pass produces the SARIF report and intentionally
       # keeps exit-code "0" so the SARIF upload step below always runs, even
@@ -61,7 +64,6 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: "0"
           ignore-unfixed: true
-          trivyignores: .trivyignore
 
       - name: 📤 Upload Trivy SARIF to Security tab
         uses: github/codeql-action/upload-sarif@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4
@@ -82,5 +84,4 @@ jobs:
           format: table
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-          trivyignores: .trivyignore
           exit-code: "1"
