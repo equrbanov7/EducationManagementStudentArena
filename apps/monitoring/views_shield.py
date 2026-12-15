@@ -80,6 +80,7 @@ def _attackers(since) -> list[dict]:
         ip = row["ip_address"]
         types = list(
             SecurityEvent.objects.filter(ip_address=ip, last_seen_at__gte=since, event_type__in=_ATTACK_TYPES)
+            .order_by("event_type")  # Meta.ordering (last_seen_at) DISTINCT-ə qatılıb növü təkrarlayırdı
             .values_list("event_type", flat=True)
             .distinct()[:6]
         )

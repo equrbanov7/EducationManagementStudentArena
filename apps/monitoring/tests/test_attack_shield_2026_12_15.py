@@ -276,6 +276,14 @@ class ApiTests(TestCase):
         self.assertNotEqual(Client().get("/accounts/login/", REMOTE_ADDR=EXTERNAL).status_code, 403)
         self.assertEqual(SecurityEvent.objects.filter(event_type="ip_block_manual").count(), 1)  # dedup: 2 → count
 
+    def test_attacker_types_are_not_repeated(self):
+        for username in ("a", "b", "c"):
+            SecurityEvent.objects.create(
+                event_type="login_failed", severity="low", ip_address=EXTERNAL, username_hint=username, message=username
+            )
+        row = self.client.get(reverse("monitoring:ip_blocks")).json()["data"]["attackers"][0]
+        self.assertEqual((row["ip"], len(row["types"])), (EXTERNAL, 1))
+
     def test_self_lockout_refused(self):
         response = self.client.post(
             reverse("monitoring:ip_block_create"), {"target": "185.1.1.0/24", "duration": "1h", "reason": "özüm"}
