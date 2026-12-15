@@ -2859,8 +2859,11 @@ jobs:
               actor="$(superadmin_actor)"; test -n "$actor" || { echo "aktiv superadmin tapılmadı" >&2; exit 1; }
               echo "::add-mask::$actor"
               args=(--org "$ORG" --actor "$actor")
-              if [ -n "$BATCH" ]; then
-                match "$BATCH" '^lsplit-[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$' || { echo "batch = boş və ya lsplit-…" >&2; exit 2; }
+              if [ "$BATCH" = "plan:bm" ] || [ "$BATCH" = "plan:bming" ]; then
+                # MR-001698: 935 BM / 935 BM ing «İxtisasyönümlü xarici dil-2» (təsdiqlənmiş siyahı).
+                args+=("--plan=${BATCH#plan:}")
+              elif [ -n "$BATCH" ]; then
+                match "$BATCH" '^lsplit-[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$' || { echo "batch = boş, plan:bm, plan:bming və ya lsplit-…" >&2; exit 2; }
                 args+=(--undo "--batch=$BATCH")
               fi
               ;;

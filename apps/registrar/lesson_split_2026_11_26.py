@@ -50,6 +50,8 @@ SECTIONS = (
     (8361, 1, 14),  # Aytac Salmanlı
     (8373, 2, 13),  # Günay Əmirova
 )
+#: 26.11-in ilk planı (435 R ing); digər jurnallar — :mod:`apps.registrar.lesson_split_plans_2026_12_15`.
+DEFAULT_PLAN = "r"
 SEMINAR = "seminar"
 #: Say açarlarında rəqəm olmur (prod-data-ops xülasə / rədd kodu süzgəci ``[a-z_]+``).
 _WORD = {1: "one", 2: "two"}
@@ -85,11 +87,22 @@ def new_batch() -> str:
     return f"lsplit-{timezone.localtime():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"
 
 
+def plan_spec(plan: str) -> dict:
+    """Plan adı → jurnal, bölmələr, təsdiqlənmiş siyahı (``r`` — 26.11-in sabitləri; qalanları ``lesson_split_plans``)."""
+    if plan == DEFAULT_PLAN:
+        return {"offering": OFFERING_ID, "sections": SECTIONS, "confirmed": None, "reason": REASON}
+    from .lesson_split_plans_2026_12_15 import PLANS
+
+    if plan not in PLANS:
+        raise SplitRefused("plan_unknown")
+    return PLANS[plan]
+
+
 def _offering(organization, offering_id):
     offering = (
         _model("CourseOffering")
         .objects.select_for_update(of=("self",))
-        .filter(organization=organization, pk=offering_id or OFFERING_ID)
+        .filter(organization=organization, pk=offering_id)
         .select_related("subject", "group")
         .first()
     )
@@ -115,8 +128,26 @@ def _majority(tally: Counter) -> int:
     return ranked[0][0]
 
 
-def _halves(organization, offering, roster_ids: set, teachers: tuple, counts: Counter) -> dict:
-    """``{qeydiyyat_id: müəllim_id}`` — paylardan (hər ikisi sətir-məhdud) və ya xana müəllifindən."""
+def _confirmed_halves(confirmed: dict, roster_ids: set, limited: dict, counts: Counter) -> dict:
+    """Müəllimin təsdiqlədiyi siyahı: jurnalın siyahısını TAM və təkrarsız örtməli, sətir-məhdud paya zidd olmamalıdır."""
+    halves = {}
+    for teacher_id, rows in confirmed.items():
+        for enrollment_id in rows:
+            if enrollment_id in halves:
+                raise SplitRefused("student_in_both_lists")
+            halves[enrollment_id] = teacher_id
+    if set(halves) != roster_ids:
+        raise SplitRefused("confirmed_list_disagrees_with_roster")
+    for teacher_id, rows in limited.items():
+        if rows != {pk for pk, owner in halves.items() if owner == teacher_id}:
+            raise SplitRefused("share_disagrees_with_confirmed_list")
+    counts["halves_source_confirmed"] += 1
+    counts["shares_cross_checked"] += len(limited)
+    return halves
+
+
+def _halves(organization, offering, roster_ids: set, teachers: tuple, counts: Counter, confirmed=None) -> dict:
+    """``{qeydiyyat_id: müəllim_id}`` — təsdiqlənmiş siyahıdan, paylardan (hər ikisi sətir-məhdud) və ya xana müəllifindən."""
     shares = _model("JournalShare").objects.filter(
         organization=organization, offering=offering, is_active=True, teacher_id__in=teachers
     )
@@ -125,6 +156,8 @@ def _halves(organization, offering, roster_ids: set, teachers: tuple, counts: Co
         rows = set(share.enrollments.values_list("pk", flat=True)) & roster_ids
         if rows:
             limited[share.teacher_id] = rows
+    if confirmed is not None:
+        return _confirmed_halves(confirmed, roster_ids, limited, counts)
     if len(limited) == len(teachers):
         counts["halves_source_shares"] += 1
         halves = {}
@@ -231,12 +264,12 @@ def move_mark(mark, *, lesson):
     return created
 
 
-def _audit(actor, organization, resource_id, repr_, new_values) -> None:
+def _audit(ctx, resource_id, repr_, new_values) -> None:
     log_action(
         AuditAction.UPDATE,
-        user=actor,
-        organization=organization,
-        reason=REASON,
+        user=ctx["actor"],
+        organization=ctx["organization"],
+        reason=ctx["reason"],
         resource_type=RESOURCE,
         resource_id=str(resource_id),
         resource_repr=repr_,
@@ -284,8 +317,7 @@ def _apply_sections(ctx, existing, roster, halves) -> None:
         for row in changed:
             placed[str(row.seminar_group)].append(str(row.pk))
         _audit(
-            ctx["actor"],
-            ctx["organization"],
+            ctx,
             offering.pk,
             "Jurnalda iki seminar alt qrupu yaradıldı, tələbələr yerləşdirildi",
             {
@@ -308,7 +340,7 @@ def _apply_lessons(ctx, plan) -> set:
         values = {"batch": ctx["batch"], "op": op, "lesson": str(lesson.pk), "number": number, "old_number": None}
         if op == "tag":
             counts["lessons_tagged"] += 1
-            _audit(ctx["actor"], ctx["organization"], lesson.pk, "Dərsə seminar alt qrupu qoyuldu", values)
+            _audit(ctx, lesson.pk, "Dərsə seminar alt qrupu qoyuldu", values)
             continue
         other_number = next(n for n in teacher_by_number if n != number)
         clone = Lesson.objects.create(
@@ -327,14 +359,16 @@ def _apply_lessons(ctx, plan) -> set:
         counts["lessons_cloned"] += 1
         counts["marks_moved"] += len(pairs)
         values.update(clone=str(clone.pk), clone_number=other_number, marks=pairs)
-        _audit(ctx["actor"], ctx["organization"], lesson.pk, "Ortaq dərs iki alt qrupa bölündü", values)
+        _audit(ctx, lesson.pk, "Ortaq dərs iki alt qrupa bölündü", values)
     return touched
 
 
-def run(*, organization, actor, counts: Counter, batch: str, offering_id=None, ignore_counts=False) -> str:
+def run(*, organization, actor, counts: Counter, batch: str, plan=DEFAULT_PLAN, ignore_counts=False) -> str:
     batch = batch or new_batch()
-    offering = _offering(organization, offering_id)
-    numbers = {teacher_id: number for teacher_id, number, _expected in SECTIONS}
+    spec = plan_spec(plan)
+    sections = spec["sections"]
+    offering = _offering(organization, spec["offering"])
+    numbers = {teacher_id: number for teacher_id, number, _expected in sections}
     teachers = tuple(numbers)
     if offering.instructor_id not in teachers:
         raise SplitRefused("owner_not_one_of_teachers")
@@ -342,9 +376,9 @@ def run(*, organization, actor, counts: Counter, batch: str, offering_id=None, i
     roster = list(Enrollment.objects.select_for_update().filter(offering=offering, status=Enrollment.Status.ENROLLED))
     roster_ids = {row.pk for row in roster}
     counts["students_enrolled"] += len(roster)
-    halves = _halves(organization, offering, roster_ids, teachers, counts)
+    halves = _halves(organization, offering, roster_ids, teachers, counts, confirmed=spec["confirmed"])
     sizes = Counter(halves.values())
-    for teacher_id, number, expected in SECTIONS:
+    for teacher_id, number, expected in sections:
         counts[f"students_section_{_WORD[number]}"] += sizes[teacher_id]
         if sizes[teacher_id] != expected and not ignore_counts:
             raise SplitRefused(f"section_{_WORD[number]}_count_mismatch")
@@ -359,25 +393,26 @@ def run(*, organization, actor, counts: Counter, batch: str, offering_id=None, i
     marks_by_lesson = defaultdict(list)
     for mark in _model("LessonMark").objects.select_for_update(of=("self",)).filter(lesson__offering=offering):
         marks_by_lesson[mark.lesson_id].append(mark)
-    plan = _lesson_plan(offering, lessons, marks_by_lesson, halves, numbers, teachers, counts)
+    steps = _lesson_plan(offering, lessons, marks_by_lesson, halves, numbers, teachers, counts)
     ctx = {
         "organization": organization,
         "actor": actor,
         "counts": counts,
         "batch": batch,
+        "reason": spec["reason"],
         "offering": offering,
         "numbers": numbers,
     }
     _apply_sections(ctx, existing, roster, halves)
-    touched = _apply_lessons(ctx, plan)
+    touched = _apply_lessons(ctx, steps)
     if touched:
         from .gradebook import recompute_absence_hours_many
 
         recompute_absence_hours_many([row for row in roster if row.pk in touched])
         counts["absences_recomputed"] += len(touched)
-    if not plan and not counts["sections_created"] and not counts["students_placed"]:
+    if not steps and not counts["sections_created"] and not counts["students_placed"]:
         counts["nothing_to_split"] += 1
     return batch
 
 
-__all__ = ["OFFERING_ID", "RESOURCE", "SECTIONS", "SplitRefused", "move_mark", "new_batch", "run"]
+__all__ = ["OFFERING_ID", "RESOURCE", "SECTIONS", "SplitRefused", "move_mark", "new_batch", "plan_spec", "run"]

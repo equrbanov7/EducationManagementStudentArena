@@ -27,7 +27,7 @@ def failure_code(exc: Exception) -> str:
 
 
 class Command(BaseCommand):
-    help = "MR-000807/802: 435 R ing jurnalında ortaq dərslər iki seminar alt qrupuna bölünür; defolt dry-run."
+    help = "MR-000807/802: paralel keçilən ortaq dərslər iki seminar alt qrupuna bölünür; defolt dry-run."
 
     def add_arguments(self, parser):
         parser.add_argument("--org", required=True, help="Təşkilatın slug-ı (məs. qku)")
@@ -35,6 +35,7 @@ class Command(BaseCommand):
         parser.add_argument("--apply", action="store_true", help="Faktiki yaz (defolt: dry-run)")
         parser.add_argument("--batch", default="", help="Qaçış id-si (lsplit-…); --undo üçün məcburi")
         parser.add_argument("--undo", action="store_true", help="--batch qaçışını geri qaytar")
+        parser.add_argument("--plan", default=fixer.DEFAULT_PLAN, help="r (435 R ing), bm (935 BM), bming (935 BM ing)")
         parser.add_argument("--ignore-counts", action="store_true", help="Gözlənilən 14/13 tələbə sayı yoxlamasını keç")
 
     def handle(self, *args, **options):
@@ -54,6 +55,7 @@ class Command(BaseCommand):
                     actor=actor,
                     counts=counts,
                     batch=batch,
+                    plan=options["plan"],
                     ignore_counts=options["ignore_counts"],
                 )
 

@@ -15,6 +15,7 @@ from django.test import SimpleTestCase
 from apps.organizations.models import Membership
 from apps.registrar import lab_groups
 from apps.registrar import lesson_split_2026_11_26 as fixer
+from apps.registrar.lesson_split_plans_2026_12_15 import PLANS
 from apps.registrar.models import AttendanceStatus, Enrollment, Lesson, LessonKind, LessonMark, SeminarGroup
 from apps.registrar.tests.test_guest_roster import _GuestRosterBase
 from core.rls import bypass_rls
@@ -46,6 +47,15 @@ class SpecTest(SimpleTestCase):
         self.assertIn('[ "$COMMAND" = "split_shared_lessons_20261126" ]', text)
         self.assertIn("|lesson_split|", text)
         self.assertIn("^lsplit-[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$", text)
+
+    def test_confirmed_plans_are_disjoint_and_match_section_sizes(self):
+        self.assertEqual(set(PLANS), {"bm", "bming"})
+        text = WORKFLOW.read_text(encoding="utf-8")
+        for key, spec in PLANS.items():
+            self.assertIn(f'"plan:{key}"', text)
+            first, second = (spec["confirmed"][teacher_id] for teacher_id, _number, _size in spec["sections"])
+            self.assertEqual((len(first), len(second)), tuple(size for _t, _n, size in spec["sections"]))
+            self.assertFalse(first & second)
 
 
 class LessonSplitTest(_GuestRosterBase):
@@ -218,6 +228,45 @@ class LessonSplitTest(_GuestRosterBase):
             self.assertEqual(self.snapshot(), before)
             counts, _ = self.call("--ignore-counts")
         self.assertEqual(counts["lessons_cloned"], "2")
+
+    def _confirmed_plan(self, half_a, half_b):
+        return {
+            "x": {
+                "offering": str(self.offering.pk),
+                "sections": ((self.teacher.pk, 1, len(half_a)), (self.second.pk, 2, len(half_b))),
+                "confirmed": {
+                    self.teacher.pk: frozenset(row.pk for row in half_a),
+                    self.second.pk: frozenset(row.pk for row in half_b),
+                },
+                "reason": "MR-001698 sınaq",
+            }
+        }
+
+    def test_confirmed_list_wins_over_mark_author(self):
+        """935 BM ing: bütün köhnə xanaları bir müəllim yazıb — yarı təsdiqlənmiş siyahıdan götürülür."""
+        with bypass_rls():
+            LessonMark.objects.filter(lesson__offering=self.offering).update(entered_by=self.teacher)
+        before = self.snapshot()
+        with mock.patch.dict(PLANS, self._confirmed_plan(self.half_a, self.half_b)):
+            counts, batch = self.call("--apply", "--plan=x")
+        self.assertEqual((counts["halves_source_confirmed"], counts["lessons_cloned"]), ("1", "2"))
+        self.assertEqual(counts["marks_moved"], "5")
+        with bypass_rls():
+            clone = Lesson.objects.get(offering=self.offering, date=self.shared_a.date, seminar_group=2)
+            self.assertEqual(clone.instructor_id, self.second.pk)
+            self.assertEqual(set(clone.marks.values_list("enrollment_id", flat=True)), {r.pk for r in self.half_b})
+        self.assertEqual(self.snapshot()[0], before[0])
+        self.call("--apply", "--undo", f"--batch={batch}")
+        self.assertEqual(self.snapshot(), before)
+
+    def test_confirmed_list_must_cover_roster(self):
+        before = self.snapshot()
+        with mock.patch.dict(PLANS, self._confirmed_plan(self.half_a, self.half_b[:1])):
+            with self.assertRaisesMessage(CommandError, "lesson_split_refused_confirmed_list_disagrees_with_roster"):
+                self.call("--apply", "--plan=x")
+        with self.assertRaisesMessage(CommandError, "lesson_split_refused_plan_unknown"):
+            self.call("--plan=yox")
+        self.assertEqual(self.snapshot(), before)
 
     def test_refuses_tied_student(self):
         with bypass_rls():
