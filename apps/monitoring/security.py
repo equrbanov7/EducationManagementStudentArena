@@ -60,11 +60,17 @@ def record_security_event(
     message: str = "",
     organization=None,
 ):
-    """Hadisəni yaz (dedup pəncərəsi ilə); heç vaxt exception atmır."""
+    """Hadisəni yaz (dedup pəncərəsi ilə); heç vaxt exception atmır.
+
+    SOC 2026-12-15: hər çağırış Prometheus sayğacını artırır (``ems_security_events_total``); YENİ yaranan
+    ``high``/``critical`` hadisə superadminlərə dərhal bildiriş növbəsinə düşür (``shield/notify.py``, throttled).
+    """
     from core.rls_pooling import rls_worker_atomic
 
+    from .metrics import record_shield_event
     from .models import SecurityEvent
 
+    record_shield_event(event_type, severity)
     try:
         dedup_key = f"monitoring:sec:{event_type}:{ip_address or '-'}:{username_hint or getattr(user, 'pk', '-')}"
         existing_id = cache.get(dedup_key)
@@ -87,6 +93,10 @@ def record_security_event(
                 organization=organization,
             )
         cache.set(dedup_key, event.pk, DEDUP_WINDOW)
+        if severity in ("high", "critical"):
+            from .shield.notify import queue_notification
+
+            queue_notification(event.pk)
         return event
     except Exception:  # pragma: no cover - monitorinq əsas axını yıxmamalıdır
         logger.exception("SecurityEvent yazıla bilmədi")

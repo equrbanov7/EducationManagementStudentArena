@@ -128,6 +128,7 @@ MODEL_TABLES = {
     "live_exam.LivePlayer": "live_exam_liveplayer",
     "live_exam.LiveSession": "live_exam_livesession",
     "monitoring.Incident": "monitoring_incident",
+    "monitoring.IpBlockRule": "monitoring_ipblockrule",
     "monitoring.SecurityEvent": "monitoring_securityevent",
     "notifications.InAppNotification": "notifications_inappnotification",
     "notifications.PushDevice": "notifications_pushdevice",

@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import journal_watch_views, views, views_summary
+from . import journal_watch_views, views, views_shield, views_summary
 
 app_name = "monitoring"
 
@@ -25,4 +25,9 @@ urlpatterns = [
     path("incidents/<int:incident_id>/action/", views.incident_action_api, name="incident_action"),
     path("security-events/", views.security_events_api, name="security_events"),
     path("alertmanager-webhook/", views.alertmanager_webhook, name="alertmanager_webhook"),
+    # SOC 2026-12-15: «Sistem idarəetməsi → IP blokları» (yalnız superadmin).
+    path("ip-blocks/", views_shield.ip_blocks_api, name="ip_blocks"),
+    path("ip-blocks/create/", views_shield.ip_block_create_api, name="ip_block_create"),
+    path("ip-blocks/<int:rule_id>/revoke/", views_shield.ip_block_revoke_api, name="ip_block_revoke"),
+    path("ip-blocks/auto/unblock/", views_shield.ip_block_auto_unblock_api, name="ip_block_auto_unblock"),
 ]

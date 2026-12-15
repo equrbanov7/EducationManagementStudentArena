@@ -1,0 +1,54 @@
+rule_files:
+  - ../../docker/prometheus/alerts.yml
+evaluation_interval: 30s
+
+tests:
+  - name: Auto block fires once a block counter moves
+    interval: 30s
+    input_series:
+      - series: 'ems_shield_blocks_total{job="emsarena-app",instance="app-1",signal="probe"}'
+        values: '0+0x10 1+0x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: SecurityIpAutoBlocked
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: SecurityIpAutoBlocked
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: "Hücum qalxanı IP blokladı"
+              description: "Son 10 dəqiqədə 1 IP kəşfiyyat skanı / zərərli sorğu / bot girişi üçün avtomatik bloklandı. Sistem idarəetməsi → IP blokları."
+
+  - name: Account takeover is critical, spraying is a warning
+    interval: 30s
+    input_series:
+      - series: 'ems_security_events_total{job="emsarena-app",event_type="login_after_failures",severity="high"}'
+        values: '0+0x4 1+0x20'
+      - series: 'ems_security_events_total{job="emsarena-app",event_type="credential_spray",severity="high"}'
+        values: '0+0x4 1+0x20'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: SecurityPossibleAccountTakeover
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: "Çox uğursuz cəhddən sonra uğurlu giriş — hesab ələ keçirilmiş ola bilər"
+              description: "Hesab sahibi ilə əlaqə saxlayın; şübhə varsa: manage.py security_shield revoke-sessions <ad>, parolu sıfırlayın, IP-ni bloklayın."
+      - eval_time: 5m
+        alertname: SecurityCredentialAttack
+        exp_alerts:
+          - exp_labels: {severity: warning, event_type: credential_spray}
+            exp_annotations:
+              summary: "Parol hücumu aşkarlandı (credential_spray)"
+              description: "Bir IP-dən çox hesaba (çiləmə) və ya bir hesaba çox IP-dən uğursuz girişlər. Təhlükəsizlik tabında IP/hesabı yoxlayın; mənbəni bloklayın."
+
+  - name: A few probes stay below the burst alert
+    interval: 30s
+    input_series:
+      - series: 'ems_security_events_total{job="emsarena-app",event_type="attack_probe",severity="medium"}'
+        values: '0+5x30'
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: SecurityAttackBurst
+        exp_alerts: []

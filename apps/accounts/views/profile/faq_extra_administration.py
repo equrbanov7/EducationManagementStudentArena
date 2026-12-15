@@ -295,6 +295,19 @@ ADMINISTRATION = {
         "",
         0,
     ),
+    "ip-blocks": (
+        "Şübhəli IP ünvanını necə bloklayım və bloku necə açım?",
+        (
+            "«IP blokları»nda IP ünvanını və ya şəbəkəni yazın, müddəti (1 saat, 1 gün, 7 gün, daimi) seçin, səbəbi "
+            "qeyd edib «Blokla» düyməsini basın. «Son 24 saatın hücum mənbələri» və «Ən çox sorğu göndərən IP-lər» "
+            "cədvəllərindəki «Blokla» düyməsi ünvanı formaya köçürür.",
+            "Bloku açmaq üçün sətirdəki «Bloku aç» düyməsini basın. Sistem hücum skanlarını özü də müvəqqəti bloklayır; "
+            "universitet şəbəkəsi avtomatik bloklanmır və öz IP ünvanınızı bloklamaq mümkün deyil.",
+        ),
+        "ip blok bloklama hücum skan təhlükəsizlik şəbəkə daimi müvəqqəti",
+        "",
+        0,
+    ),
     "statistics": (
         "Roluma aid statistikanın hansı dövrü və təşkilatı əhatə etdiyini necə bilim?",
         (

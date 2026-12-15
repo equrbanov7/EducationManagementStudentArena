@@ -23,6 +23,7 @@ DIRECT_PROFILE_SECTION_TEMPLATES = {
     "permission-editor": "accounts/profile/sections/_permission_editor.html",
     "superadmin-organizations": "accounts/profile/sections/superadmin/_superadmin_organizations.html",
     "superadmin-ai": "accounts/profile/sections/superadmin/_superadmin_ai_settings.html",
+    "ip-blocks": "accounts/profile/sections/superadmin/_ip_blocks.html",
     "superadmin-exam-rooms": "accounts/profile/sections/superadmin/_superadmin_exam_rooms.html",
     "exam-center-pins": "accounts/profile/sections/_exam_center_pins.html",
     "exam-center-stats": "accounts/profile/sections/_exam_center_stats.html",
@@ -176,6 +177,7 @@ def build_section_titles() -> dict:
         # 2026-09-12: bölmənin öz in-panel <h2>-si silindi (P2-1) — birbaşa
         # `?section=system-monitoring` açılışında qabıq h1-i «Profil»-ə düşməsin.
         "system-monitoring": pgettext_lazy("profile.sidebar", "Sistem Monitorinqi"),
+        "ip-blocks": pgettext_lazy("profile.sidebar", "IP blokları"),
         "people-teachers": pgettext_lazy("profile.sidebar", "Müəllimlər"),
         "people-students": pgettext_lazy("profile.sidebar", "Tələbələr"),
         "hr-analytics": pgettext_lazy("profile.sidebar", "Kadr analitikası"),

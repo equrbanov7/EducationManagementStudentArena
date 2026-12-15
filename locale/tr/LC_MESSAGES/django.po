@@ -131309,3 +131309,199 @@ msgstr ""
 "sınavı) itiraz belgesi (karar / dilekçe) yüklenmeden kaydedemez. Kapalıyken "
 "belge alanı onay penceresinde kalır ama isteğe bağlıdır. «Not» alanında "
 "yazılı gerekçe her iki durumda da zorunludur."
+
+msgctxt "profile.sidebar"
+msgid "IP blokları"
+msgstr "IP engelleri"
+
+msgctxt "monitoring.ipblocks"
+msgid "1 gün"
+msgstr "1 gün"
+
+msgctxt "monitoring.ipblocks"
+msgid "1 saat"
+msgstr "1 saat"
+
+msgctxt "monitoring.ipblocks"
+msgid "30 gün"
+msgstr "30 gün"
+
+msgctxt "monitoring.ipblocks"
+msgid "6 saat"
+msgstr "6 saat"
+
+msgctxt "monitoring.ipblocks"
+msgid "7 gün"
+msgstr "7 gün"
+
+msgctxt "monitoring.ipblocks"
+msgid "Avtomatik bloklama söndürülüb — yalnız aşkarlama işləyir."
+msgstr "Otomatik engelleme kapalı — yalnızca tespit çalışıyor."
+
+msgctxt "monitoring.ipblocks"
+msgid "Avtomatik bloklar (hücum qalxanı)"
+msgstr "Otomatik engeller (saldırı kalkanı)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Açılıb"
+msgstr "Engel kaldırıldı"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bitir"
+msgstr "Bitiş"
+
+msgctxt "monitoring.ipblocks"
+msgid "Blok açılsın?"
+msgstr "Engel kaldırılsın mı?"
+
+msgctxt "monitoring.ipblocks"
+msgid "Blokla"
+msgstr "Engelle"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bloklanıb"
+msgstr "Engellendi"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bloku aç"
+msgstr "Engeli kaldır"
+
+msgctxt "monitoring.ipblocks"
+msgid "Daimi"
+msgstr "Kalıcı"
+
+msgctxt "monitoring.ipblocks"
+msgid "Dəfə"
+msgstr "Kez"
+
+msgctxt "monitoring.ipblocks"
+msgid "Hadisə"
+msgstr "Olay"
+
+msgctxt "monitoring.ipblocks"
+msgid "Hücum qalxanı: {threshold} xal {minutes} dəqiqədə → avtomatik blok. Universitet şəbəkəsi avtomatik bloklanmır."
+msgstr "Saldırı kalkanı: {minutes} dakikada {threshold} puan → otomatik engel. Üniversite ağı otomatik olarak engellenmez."
+
+msgctxt "monitoring.ipblocks"
+msgid "IP / şəbəkə"
+msgstr "IP / ağ"
+
+msgctxt "monitoring.ipblocks"
+msgid "IP bloklansın?"
+msgstr "IP engellensin mi?"
+
+msgctxt "monitoring.ipblocks"
+msgid "IP ünvanı və ya şəbəkə"
+msgstr "IP adresi veya ağ"
+
+msgctxt "monitoring.ipblocks"
+msgid "Kim"
+msgstr "Kim"
+
+msgctxt "monitoring.ipblocks"
+msgid "Log xidməti hazırda əlçatan deyil."
+msgstr "Günlük hizmeti şu anda kullanılamıyor."
+
+msgctxt "monitoring.ipblocks"
+msgid "Müddət"
+msgstr "Süre"
+
+msgctxt "monitoring.ipblocks"
+msgid "Müddəti bitib"
+msgstr "Süresi doldu"
+
+msgctxt "monitoring.ipblocks"
+msgid "Müəyyən IP ünvanından və ya şəbəkədən gələn bütün sorğuları saatlıq, günlük və ya daimi bağlayın. Sistem hücum skanlarını özü də müvəqqəti bloklayır."
+msgstr "Belirli bir IP adresinden veya ağdan gelen tüm istekleri saatlik, günlük veya kalıcı olarak engelleyin. Sistem saldırı taramalarını da kendiliğinden geçici olarak engeller."
+
+msgctxt "monitoring.ipblocks"
+msgid "Məlumat alınmadı. Yenidən cəhd edin."
+msgstr "Veriler alınamadı. Tekrar deneyin."
+
+msgctxt "monitoring.ipblocks"
+msgid "Məs.: parol təxmini, skan, şübhəli trafik"
+msgstr "Örn.: parola tahmini, tarama, şüpheli trafik"
+
+msgctxt "monitoring.ipblocks"
+msgid "Növ"
+msgstr "Tür"
+
+msgctxt "monitoring.ipblocks"
+msgid "Siyahı boşdur."
+msgstr "Liste boş."
+
+msgctxt "monitoring.ipblocks"
+msgid "Sizin IP ünvanınız: {ip} — onu bloklamaq olmaz."
+msgstr "IP adresiniz: {ip} — engellenemez."
+
+msgctxt "monitoring.ipblocks"
+msgid "Son 24 saatın hücum mənbələri"
+msgstr "Son 24 saatin saldırı kaynakları"
+
+msgctxt "monitoring.ipblocks"
+msgid "Sorğu"
+msgstr "İstek"
+
+msgctxt "monitoring.ipblocks"
+msgid "Səbəb"
+msgstr "Gerekçe"
+
+msgctxt "monitoring.ipblocks"
+msgid "Tarixçə (açılmış və bitmiş bloklar)"
+msgstr "Geçmiş (kaldırılan ve süresi dolan engeller)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Trafiki yüklə"
+msgstr "Trafiği yükle"
+
+msgctxt "monitoring.ipblocks"
+msgid "Universitet şəbəkəsi"
+msgstr "Üniversite ağı"
+
+msgctxt "monitoring.ipblocks"
+msgid "Vaxt"
+msgstr "Zaman"
+
+msgctxt "monitoring.ipblocks"
+msgid "Vəziyyət"
+msgstr "Durum"
+
+msgctxt "monitoring.ipblocks"
+msgid "Xəta (4xx/5xx)"
+msgstr "Hata (4xx/5xx)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Yadda saxlanıldı."
+msgstr "Kaydedildi."
+
+msgctxt "monitoring.ipblocks"
+msgid "Yeni blok"
+msgstr "Yeni engel"
+
+msgctxt "monitoring.ipblocks"
+msgid "Yüklənir…"
+msgstr "Yükleniyor…"
+
+msgctxt "monitoring.ipblocks"
+msgid "dəq-də"
+msgstr "dk başına"
+
+msgctxt "monitoring.ipblocks"
+msgid "{minutes} dəq qalıb"
+msgstr "{minutes} dk kaldı"
+
+msgctxt "monitoring.ipblocks"
+msgid "{target} ünvanından gələn BÜTÜN sorğular bağlanacaq ({duration}). Bu ünvandan istifadə edən tələbə və əməkdaşlar da sistemə girə bilməyəcək."
+msgstr "{target} adresinden gelen TÜM istekler engellenecek ({duration}). Bu adresi kullanan öğrenciler ve çalışanlar da sisteme giremeyecek."
+
+msgctxt "monitoring.ipblocks"
+msgid "{target} ünvanından sorğular yenidən qəbul ediləcək."
+msgstr "{target} adresinden gelen istekler yeniden kabul edilecek."
+
+msgctxt "monitoring.ipblocks"
+msgid "Əl ilə bloklar (aktiv)"
+msgstr "Elle eklenen engeller (etkin)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Ən çox sorğu göndərən IP-lər (son {minutes} dəq)"
+msgstr "En çok istek gönderen IP'ler (son {minutes} dk)"

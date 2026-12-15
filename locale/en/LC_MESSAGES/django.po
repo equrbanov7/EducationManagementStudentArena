@@ -132218,3 +132218,199 @@ msgstr ""
 "final and 25% retake) without uploading the appeal document (decision / "
 "application). When off, the document field stays in the confirmation window "
 "but is optional. A written reason in «Note» is required in both cases."
+
+msgctxt "profile.sidebar"
+msgid "IP blokları"
+msgstr "IP blocks"
+
+msgctxt "monitoring.ipblocks"
+msgid "1 gün"
+msgstr "1 day"
+
+msgctxt "monitoring.ipblocks"
+msgid "1 saat"
+msgstr "1 hour"
+
+msgctxt "monitoring.ipblocks"
+msgid "30 gün"
+msgstr "30 days"
+
+msgctxt "monitoring.ipblocks"
+msgid "6 saat"
+msgstr "6 hours"
+
+msgctxt "monitoring.ipblocks"
+msgid "7 gün"
+msgstr "7 days"
+
+msgctxt "monitoring.ipblocks"
+msgid "Avtomatik bloklama söndürülüb — yalnız aşkarlama işləyir."
+msgstr "Automatic blocking is turned off — only detection is running."
+
+msgctxt "monitoring.ipblocks"
+msgid "Avtomatik bloklar (hücum qalxanı)"
+msgstr "Automatic blocks (attack shield)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Açılıb"
+msgstr "Unblocked"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bitir"
+msgstr "Ends"
+
+msgctxt "monitoring.ipblocks"
+msgid "Blok açılsın?"
+msgstr "Remove the block?"
+
+msgctxt "monitoring.ipblocks"
+msgid "Blokla"
+msgstr "Block"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bloklanıb"
+msgstr "Blocked"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bloku aç"
+msgstr "Unblock"
+
+msgctxt "monitoring.ipblocks"
+msgid "Daimi"
+msgstr "Permanent"
+
+msgctxt "monitoring.ipblocks"
+msgid "Dəfə"
+msgstr "Times"
+
+msgctxt "monitoring.ipblocks"
+msgid "Hadisə"
+msgstr "Events"
+
+msgctxt "monitoring.ipblocks"
+msgid "Hücum qalxanı: {threshold} xal {minutes} dəqiqədə → avtomatik blok. Universitet şəbəkəsi avtomatik bloklanmır."
+msgstr "Attack shield: {threshold} points within {minutes} minutes → automatic block. The university network is never blocked automatically."
+
+msgctxt "monitoring.ipblocks"
+msgid "IP / şəbəkə"
+msgstr "IP / network"
+
+msgctxt "monitoring.ipblocks"
+msgid "IP bloklansın?"
+msgstr "Block this IP?"
+
+msgctxt "monitoring.ipblocks"
+msgid "IP ünvanı və ya şəbəkə"
+msgstr "IP address or network"
+
+msgctxt "monitoring.ipblocks"
+msgid "Kim"
+msgstr "Who"
+
+msgctxt "monitoring.ipblocks"
+msgid "Log xidməti hazırda əlçatan deyil."
+msgstr "The log service is not available right now."
+
+msgctxt "monitoring.ipblocks"
+msgid "Müddət"
+msgstr "Duration"
+
+msgctxt "monitoring.ipblocks"
+msgid "Müddəti bitib"
+msgstr "Expired"
+
+msgctxt "monitoring.ipblocks"
+msgid "Müəyyən IP ünvanından və ya şəbəkədən gələn bütün sorğuları saatlıq, günlük və ya daimi bağlayın. Sistem hücum skanlarını özü də müvəqqəti bloklayır."
+msgstr "Block all requests from a specific IP address or network for hours, days or permanently. The system also blocks attack scans temporarily on its own."
+
+msgctxt "monitoring.ipblocks"
+msgid "Məlumat alınmadı. Yenidən cəhd edin."
+msgstr "Could not load the data. Try again."
+
+msgctxt "monitoring.ipblocks"
+msgid "Məs.: parol təxmini, skan, şübhəli trafik"
+msgstr "E.g.: password guessing, scanning, suspicious traffic"
+
+msgctxt "monitoring.ipblocks"
+msgid "Növ"
+msgstr "Type"
+
+msgctxt "monitoring.ipblocks"
+msgid "Siyahı boşdur."
+msgstr "The list is empty."
+
+msgctxt "monitoring.ipblocks"
+msgid "Sizin IP ünvanınız: {ip} — onu bloklamaq olmaz."
+msgstr "Your IP address: {ip} — it cannot be blocked."
+
+msgctxt "monitoring.ipblocks"
+msgid "Son 24 saatın hücum mənbələri"
+msgstr "Attack sources in the last 24 hours"
+
+msgctxt "monitoring.ipblocks"
+msgid "Sorğu"
+msgstr "Requests"
+
+msgctxt "monitoring.ipblocks"
+msgid "Səbəb"
+msgstr "Reason"
+
+msgctxt "monitoring.ipblocks"
+msgid "Tarixçə (açılmış və bitmiş bloklar)"
+msgstr "History (removed and expired blocks)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Trafiki yüklə"
+msgstr "Load traffic"
+
+msgctxt "monitoring.ipblocks"
+msgid "Universitet şəbəkəsi"
+msgstr "University network"
+
+msgctxt "monitoring.ipblocks"
+msgid "Vaxt"
+msgstr "Time"
+
+msgctxt "monitoring.ipblocks"
+msgid "Vəziyyət"
+msgstr "Status"
+
+msgctxt "monitoring.ipblocks"
+msgid "Xəta (4xx/5xx)"
+msgstr "Errors (4xx/5xx)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Yadda saxlanıldı."
+msgstr "Saved."
+
+msgctxt "monitoring.ipblocks"
+msgid "Yeni blok"
+msgstr "New block"
+
+msgctxt "monitoring.ipblocks"
+msgid "Yüklənir…"
+msgstr "Loading…"
+
+msgctxt "monitoring.ipblocks"
+msgid "dəq-də"
+msgstr "per min"
+
+msgctxt "monitoring.ipblocks"
+msgid "{minutes} dəq qalıb"
+msgstr "{minutes} min left"
+
+msgctxt "monitoring.ipblocks"
+msgid "{target} ünvanından gələn BÜTÜN sorğular bağlanacaq ({duration}). Bu ünvandan istifadə edən tələbə və əməkdaşlar da sistemə girə bilməyəcək."
+msgstr "ALL requests from {target} will be blocked ({duration}). Students and staff using this address will not be able to access the system either."
+
+msgctxt "monitoring.ipblocks"
+msgid "{target} ünvanından sorğular yenidən qəbul ediləcək."
+msgstr "Requests from {target} will be accepted again."
+
+msgctxt "monitoring.ipblocks"
+msgid "Əl ilə bloklar (aktiv)"
+msgstr "Manual blocks (active)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Ən çox sorğu göndərən IP-lər (son {minutes} dəq)"
+msgstr "IPs sending the most requests (last {minutes} min)"

@@ -197,6 +197,13 @@ class LokiClient:
             return None
         return (payload.get("data") or {}).get("result", [])
 
+    def instant(self, logql: str, *, time_ns: int) -> list[dict] | None:
+        """LogQL metrik sorğusu (``/loki/api/v1/query``) — vektor nəticə (SOC 2026-12-15: ən aktiv IP-lər)."""
+        payload = self._fetch("/loki/api/v1/query", {"query": logql, "time": time_ns, "limit": 50})
+        if payload is None:
+            return None
+        return (payload.get("data") or {}).get("result", [])
+
     def labels_values(self, label: str) -> list[str] | None:
         payload = self._fetch(f"/loki/api/v1/label/{label}/values")
         if payload is None:

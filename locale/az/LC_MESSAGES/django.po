@@ -131399,3 +131399,199 @@ msgstr ""
 "25% təkrar imtahan) apellyasiya sənədi (qərar / ərizə) yüklənmədən yadda "
 "saxlaya bilmir. Söndürüləndə təsdiq pəncərəsində sənəd sahəsi qalır, amma "
 "istəyə bağlıdır. «Qeyd»də səbəb hər iki halda məcburidir."
+
+msgctxt "profile.sidebar"
+msgid "IP blokları"
+msgstr "IP blokları"
+
+msgctxt "monitoring.ipblocks"
+msgid "1 gün"
+msgstr "1 gün"
+
+msgctxt "monitoring.ipblocks"
+msgid "1 saat"
+msgstr "1 saat"
+
+msgctxt "monitoring.ipblocks"
+msgid "30 gün"
+msgstr "30 gün"
+
+msgctxt "monitoring.ipblocks"
+msgid "6 saat"
+msgstr "6 saat"
+
+msgctxt "monitoring.ipblocks"
+msgid "7 gün"
+msgstr "7 gün"
+
+msgctxt "monitoring.ipblocks"
+msgid "Avtomatik bloklama söndürülüb — yalnız aşkarlama işləyir."
+msgstr "Avtomatik bloklama söndürülüb — yalnız aşkarlama işləyir."
+
+msgctxt "monitoring.ipblocks"
+msgid "Avtomatik bloklar (hücum qalxanı)"
+msgstr "Avtomatik bloklar (hücum qalxanı)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Açılıb"
+msgstr "Açılıb"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bitir"
+msgstr "Bitir"
+
+msgctxt "monitoring.ipblocks"
+msgid "Blok açılsın?"
+msgstr "Blok açılsın?"
+
+msgctxt "monitoring.ipblocks"
+msgid "Blokla"
+msgstr "Blokla"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bloklanıb"
+msgstr "Bloklanıb"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bloku aç"
+msgstr "Bloku aç"
+
+msgctxt "monitoring.ipblocks"
+msgid "Daimi"
+msgstr "Daimi"
+
+msgctxt "monitoring.ipblocks"
+msgid "Dəfə"
+msgstr "Dəfə"
+
+msgctxt "monitoring.ipblocks"
+msgid "Hadisə"
+msgstr "Hadisə"
+
+msgctxt "monitoring.ipblocks"
+msgid "Hücum qalxanı: {threshold} xal {minutes} dəqiqədə → avtomatik blok. Universitet şəbəkəsi avtomatik bloklanmır."
+msgstr "Hücum qalxanı: {threshold} xal {minutes} dəqiqədə → avtomatik blok. Universitet şəbəkəsi avtomatik bloklanmır."
+
+msgctxt "monitoring.ipblocks"
+msgid "IP / şəbəkə"
+msgstr "IP / şəbəkə"
+
+msgctxt "monitoring.ipblocks"
+msgid "IP bloklansın?"
+msgstr "IP bloklansın?"
+
+msgctxt "monitoring.ipblocks"
+msgid "IP ünvanı və ya şəbəkə"
+msgstr "IP ünvanı və ya şəbəkə"
+
+msgctxt "monitoring.ipblocks"
+msgid "Kim"
+msgstr "Kim"
+
+msgctxt "monitoring.ipblocks"
+msgid "Log xidməti hazırda əlçatan deyil."
+msgstr "Log xidməti hazırda əlçatan deyil."
+
+msgctxt "monitoring.ipblocks"
+msgid "Müddət"
+msgstr "Müddət"
+
+msgctxt "monitoring.ipblocks"
+msgid "Müddəti bitib"
+msgstr "Müddəti bitib"
+
+msgctxt "monitoring.ipblocks"
+msgid "Müəyyən IP ünvanından və ya şəbəkədən gələn bütün sorğuları saatlıq, günlük və ya daimi bağlayın. Sistem hücum skanlarını özü də müvəqqəti bloklayır."
+msgstr "Müəyyən IP ünvanından və ya şəbəkədən gələn bütün sorğuları saatlıq, günlük və ya daimi bağlayın. Sistem hücum skanlarını özü də müvəqqəti bloklayır."
+
+msgctxt "monitoring.ipblocks"
+msgid "Məlumat alınmadı. Yenidən cəhd edin."
+msgstr "Məlumat alınmadı. Yenidən cəhd edin."
+
+msgctxt "monitoring.ipblocks"
+msgid "Məs.: parol təxmini, skan, şübhəli trafik"
+msgstr "Məs.: parol təxmini, skan, şübhəli trafik"
+
+msgctxt "monitoring.ipblocks"
+msgid "Növ"
+msgstr "Növ"
+
+msgctxt "monitoring.ipblocks"
+msgid "Siyahı boşdur."
+msgstr "Siyahı boşdur."
+
+msgctxt "monitoring.ipblocks"
+msgid "Sizin IP ünvanınız: {ip} — onu bloklamaq olmaz."
+msgstr "Sizin IP ünvanınız: {ip} — onu bloklamaq olmaz."
+
+msgctxt "monitoring.ipblocks"
+msgid "Son 24 saatın hücum mənbələri"
+msgstr "Son 24 saatın hücum mənbələri"
+
+msgctxt "monitoring.ipblocks"
+msgid "Sorğu"
+msgstr "Sorğu"
+
+msgctxt "monitoring.ipblocks"
+msgid "Səbəb"
+msgstr "Səbəb"
+
+msgctxt "monitoring.ipblocks"
+msgid "Tarixçə (açılmış və bitmiş bloklar)"
+msgstr "Tarixçə (açılmış və bitmiş bloklar)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Trafiki yüklə"
+msgstr "Trafiki yüklə"
+
+msgctxt "monitoring.ipblocks"
+msgid "Universitet şəbəkəsi"
+msgstr "Universitet şəbəkəsi"
+
+msgctxt "monitoring.ipblocks"
+msgid "Vaxt"
+msgstr "Vaxt"
+
+msgctxt "monitoring.ipblocks"
+msgid "Vəziyyət"
+msgstr "Vəziyyət"
+
+msgctxt "monitoring.ipblocks"
+msgid "Xəta (4xx/5xx)"
+msgstr "Xəta (4xx/5xx)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Yadda saxlanıldı."
+msgstr "Yadda saxlanıldı."
+
+msgctxt "monitoring.ipblocks"
+msgid "Yeni blok"
+msgstr "Yeni blok"
+
+msgctxt "monitoring.ipblocks"
+msgid "Yüklənir…"
+msgstr "Yüklənir…"
+
+msgctxt "monitoring.ipblocks"
+msgid "dəq-də"
+msgstr "dəq-də"
+
+msgctxt "monitoring.ipblocks"
+msgid "{minutes} dəq qalıb"
+msgstr "{minutes} dəq qalıb"
+
+msgctxt "monitoring.ipblocks"
+msgid "{target} ünvanından gələn BÜTÜN sorğular bağlanacaq ({duration}). Bu ünvandan istifadə edən tələbə və əməkdaşlar da sistemə girə bilməyəcək."
+msgstr "{target} ünvanından gələn BÜTÜN sorğular bağlanacaq ({duration}). Bu ünvandan istifadə edən tələbə və əməkdaşlar da sistemə girə bilməyəcək."
+
+msgctxt "monitoring.ipblocks"
+msgid "{target} ünvanından sorğular yenidən qəbul ediləcək."
+msgstr "{target} ünvanından sorğular yenidən qəbul ediləcək."
+
+msgctxt "monitoring.ipblocks"
+msgid "Əl ilə bloklar (aktiv)"
+msgstr "Əl ilə bloklar (aktiv)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Ən çox sorğu göndərən IP-lər (son {minutes} dəq)"
+msgstr "Ən çox sorğu göndərən IP-lər (son {minutes} dəq)"

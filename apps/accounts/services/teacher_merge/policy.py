@@ -123,6 +123,8 @@ _REPOINT = (
     "monitoring.Incident.acknowledged_by",
     "monitoring.Incident.assigned_to",
     "monitoring.Incident.resolved_by",
+    "monitoring.IpBlockRule.created_by",
+    "monitoring.IpBlockRule.revoked_by",
     "monitoring.SecurityEvent.resolved_by",
     # notifications
     "notifications.InAppNotification.recipient",

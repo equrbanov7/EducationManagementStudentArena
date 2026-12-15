@@ -99,6 +99,7 @@ SECTION_PARTIALS: dict[str, str] = EXTRA_SECTION_PARTIALS | {
     "journal-hygiene": "accounts/profile/sections/_journal_hygiene.html",  # sahib 2026-10-10, RİM
     "superadmin-contact-messages": "accounts/profile/sections/superadmin/_superadmin_contact_messages.html",
     "system-monitoring": "accounts/profile/sections/superadmin/_system_monitoring.html",
+    "ip-blocks": "accounts/profile/sections/superadmin/_ip_blocks.html",
     "statistics": "accounts/profile/sections/_statistics.html",
     "edit-profile": "accounts/profile/sections/_edit_profile.html",
     "change-password": "accounts/profile/sections/_change_password.html",
@@ -113,12 +114,9 @@ SECTION_PARTIALS: dict[str, str] = EXTRA_SECTION_PARTIALS | {
     "org-members": "accounts/profile/sections/_org_members.html",
     "org-roles": "accounts/profile/sections/_org_roles.html",
     "audit-log": "accounts/profile/sections/_audit_log.html",
-    # 2026-08-27: bu ikisi `profile.html`-in `data-ajax-sections` siyahısında
-    # VAR idi, amma burada YOX idi — yəni ön tərəf fraqment istəyirdi, backend
-    # isə `_ensure_section_allowed`-da 403 qaytarırdı.  Dekan/kafedra müdiri
-    # menyuda «Bölmə imtahanları»nı görür, klikləyəndə isə xəta alırdı.
-    # (Tam səhifə yolu `?section=` işləyirdi — ona görə problem yalnız QA
-    # süpürgəsində üzə çıxdı.)
+    # 2026-08-27: bu ikisi `profile.html`-in `data-ajax-sections` siyahısında VAR idi, burada YOX — ön tərəf fraqment
+    # istəyirdi, backend `_ensure_section_allowed`-da 403 qaytarırdı (dekan/kafedra «Bölmə imtahanları»nda xəta alırdı;
+    # tam səhifə `?section=` işlədiyi üçün yalnız QA süpürgəsində üzə çıxdı).
     "unit-exams": "accounts/profile/sections/_unit_exams.html",
     "superadmin-org-inspector": "accounts/profile/sections/superadmin/_superadmin_org_inspector.html",
     # U12 — registrar kabinet bölmələri (profil shell-inin içində)
@@ -228,6 +226,7 @@ AJAX_SAFE_SECTIONS: frozenset[str] = EXTRA_AJAX_SECTIONS | frozenset(
         "review-results",
         "statistics",
         "system-monitoring",
+        "ip-blocks",
         "pending-post-approvals",
         "question-bank",
         "question-submissions",

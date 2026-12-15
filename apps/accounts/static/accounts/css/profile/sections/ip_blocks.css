@@ -1,0 +1,43 @@
+/* «IP blokları» (sahib 2026-12-15) — layihə tokenləri; inline style yoxdur. */
+.ipb { display: flex; flex-direction: column; gap: 1rem; }
+.ipb-card {
+    background: var(--ems-surface, #fff);
+    border: 1px solid var(--ems-border, #e5e7eb);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+}
+.ipb-card__head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .6rem; }
+.ipb-card__title { font-size: 1rem; font-weight: 700; margin: 0 0 .6rem; display: flex; align-items: center; gap: .45rem; }
+.ipb-card__head .ipb-card__title { margin: 0; }
+.ipb-form__row { display: flex; flex-wrap: wrap; gap: .75rem; }
+.ipb-field { display: flex; flex-direction: column; gap: .3rem; min-width: 240px; }
+.ipb-field--grow { flex: 1 1 320px; }
+.ipb-field__label { font-size: .82rem; font-weight: 600; color: var(--ems-text-muted, #4b5563); }
+.ipb-durations { border: 0; padding: 0; margin: .8rem 0 0; display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+.ipb-durations legend { margin-bottom: .35rem; width: 100%; }
+.ipb-chip {
+    display: inline-flex; align-items: center; gap: .35rem; cursor: pointer;
+    border: 1px solid var(--ems-border, #d1d5db); border-radius: 999px; padding: .3rem .75rem; font-size: .88rem;
+}
+.ipb-chip:has(input:checked) { border-color: var(--ems-primary, #2563eb); background: var(--ems-primary-soft, #eff6ff); font-weight: 600; }
+.ipb-chip--danger:has(input:checked) { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+.ipb-form__foot { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .9rem; flex-wrap: wrap; }
+.ipb-hint { margin: 0; font-size: .85rem; color: var(--ems-text-muted, #4b5563); }
+.ipb-error { margin: .6rem 0 0; color: #b91c1c; font-weight: 600; }
+.ipb-note { margin: 0; font-size: .88rem; color: var(--ems-text-muted, #4b5563); display: flex; gap: .45rem; align-items: center; }
+.ipb-table-wrap { overflow-x: auto; }
+.ipb-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.ipb-table th {
+    text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .03em;
+    color: var(--ems-text-muted, #4b5563); padding: .5rem .6rem; border-bottom: 1px solid var(--ems-border, #e5e7eb);
+}
+.ipb-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--ems-border-soft, #f1f5f9); vertical-align: top; }
+.ipb-table code { font-size: .88rem; }
+.ipb-num { text-align: right; font-variant-numeric: tabular-nums; }
+.ipb-wrap { max-width: 420px; overflow-wrap: anywhere; }
+.ipb-empty { color: var(--ems-text-muted, #4b5563); font-size: .9rem; padding: .4rem 0; }
+.ipb-tag {
+    display: inline-block; font-size: .75rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px;
+    background: var(--ems-surface-muted, #f1f5f9); color: var(--ems-text, #1f2937);
+}
+.ipb-tag--blocked { background: #fee2e2; color: #991b1b; }
