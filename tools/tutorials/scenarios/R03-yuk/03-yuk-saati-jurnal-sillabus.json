@@ -123,7 +123,7 @@
     },
     {
       "id": "syllabus",
-      "say": "Sillabus da saatı yükdən götürür. «Sillabus yarat» basın və «Həftəlik mövzular» bölməsinə keçin. Yuxarıda mühazirə on beş bölü on beş, seminar otuz bölü otuz yazılıb. Bir sətir bir dərs, yəni iki saatdır. Otuz saat seminar üçün on beş sətir var.",
+      "say": "Sillabus saatı yükdəki «Fənnin rəsmi saatı»ndan götürür. «Sillabus yarat» basın və «Həftəlik mövzular» bölməsinə keçin. Yuxarıda mühazirə on beş bölü on beş, seminar otuz bölü otuz yazılıb. Bir sətir bir dərs, yəni iki saatdır. Otuz saat seminar üçün on beş sətir var.",
       "actions": [
         {
           "chapter": "3 · Sillabus"
@@ -217,7 +217,7 @@
     },
     {
       "id": "prompt",
-      "say": "«Sillabus yarat» basanda sistem əyani qrup üçün yazdığınız sillabusu dəyişmədən tətbiq etməyi təklif edə bilər. Saatlar fərqlidirsə, bunu etməyin. Əks halda qiyabi jurnal qırx beş saatlıq planı götürər, birində etdiyiniz dəyişiklik o birinə də düşər. «Xeyr, yeni sillabus yarat» seçin.",
+      "say": "İndi qiyabi jurnalda «Sillabus yarat» basın. Redaktorun yuxarısındakı qeyd deyir ki, bu fənnin bu semestr üçün artıq sillabusu var. Saatlar eynidirsə, mövcud sillabusa bağlamaq olar. Burada saatlar fərqlidir, ona görə bağlamayın: əks halda qiyabi jurnal qırx beş saatlıq planı götürər, birində etdiyiniz dəyişiklik o birinə də düşər.",
       "actions": [
         {
           "click": {
@@ -227,16 +227,6 @@
         },
         {
           "wait": 1500
-        },
-        {
-          "highlight": {
-            "sel": "[data-jd-syl-reuse] .jd2-sylreuse__sources",
-            "ms": 4000
-          },
-          "optional": true
-        },
-        {
-          "wait": 2500
         },
         {
           "click": {
@@ -250,6 +240,15 @@
         },
         {
           "wait": 1000
+        },
+        {
+          "highlight": {
+            "sel": ".syl-reuse-banner >> nth=0",
+            "ms": 6000
+          }
+        },
+        {
+          "wait": 3000
         }
       ]
     },
@@ -319,9 +318,9 @@
             "bullets": [
               "«Dərs yüküm» — bölgüdə sizə verilən saat",
               "Jurnal başlığı: keçirilmiş / plan saat və qalan saat",
-              "Sillabus: 1 sətir = 1 dərs = 2 saat",
+              "Sillabus: saat — fənnin rəsmi saatı; 1 sətir = 1 dərs = 2 saat",
               "Əyani və qiyabi — ayrı jurnal, ayrı sillabus",
-              "Saat fərqlidirsə: «Xeyr, yeni sillabus yarat»"
+              "Saat fərqlidirsə — bağlamayın: ayrıca yazın və ya kopyalayıb uyğunlaşdırın"
             ]
           }
         },

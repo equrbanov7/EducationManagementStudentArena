@@ -226,7 +226,7 @@
         },
         {
           "type": {
-            "sel": ".ems-overlay textarea:visible, dialog[open] textarea, [role=dialog] textarea >> nth=-1",
+            "sel": ".wl-modal.show textarea >> nth=-1",
             "text": "Fənnin mühazirəçisi kafedra iclasında təyin olundu",
             "delay": 22
           }
