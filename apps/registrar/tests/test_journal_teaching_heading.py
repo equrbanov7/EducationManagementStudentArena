@@ -258,6 +258,16 @@ class SubgroupPlanHoursTests(TestCase):
         self.assertEqual([14, 12], [part["held"] for part in kinds[0]["parts"]])
         self.assertEqual([30, 30], [part["planned"] for part in kinds[0]["parts"]])
 
+    def test_split_journal_shows_the_total_across_groups(self):
+        """Sahib 2026-12-15 (234 BİO az): 30 + 30 + 30 = 90 — tələbənin 60 saatı ilə yanaşı ayrıca göstərilir."""
+        from apps.registrar.journal_teaching_heading import _groups_total
+
+        lab = {"held": 26, "planned": 30}
+        kinds = [{"kind": "lecture", "held": 24, "planned": 30}, {"kind": "lab", "held": 26, "parts": [lab, dict(lab)]}]
+        self.assertEqual({"held": 76, "total": 90, "remaining": 14}, _groups_total(kinds))
+        self.assertIsNone(_groups_total(kinds[:1]))  # bölünməyib — bir hesab kifayətdir
+        self.assertIsNone(_groups_total([{"kind": "lecture", "held": 24}, kinds[1]]))  # plan natamamdır
+
     def test_whole_group_seminar_counts_toward_every_seminar_part(self):
         from apps.registrar.journal_teaching_heading import _split_parts
 

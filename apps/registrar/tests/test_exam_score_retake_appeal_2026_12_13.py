@@ -84,8 +84,8 @@ class RetakeAppealTeacherTests(RetakeColumnBase):
             choices = exam_score_retake.appeal_teacher_choices(self.offering)
         self.assertIn(str(self.teacher.pk), {c["id"] for c in choices})
 
-    def test_appeal_notifies_chair_head_and_lab_assistant(self):
-        """8-ci tələb: düzəlişi edən müəllim seçiləndə kafedranın müdirinə + laborantına in-app bildiriş."""
+    def test_appeal_notifies_nobody(self):
+        """Sahib 2026-12-15: müəllim adı yalnız qeyddir — kafedra müdiri, laborant və müəllim daxil heç kimə bildiriş yoxdur."""
         from apps.notifications.models import InAppNotification
 
         with bypass_rls():
@@ -99,13 +99,9 @@ class RetakeAppealTeacherTests(RetakeColumnBase):
             result = self._appeal(self.center, score=48, teacher=self.teacher.pk)
         self.assertEqual(result["written"], 1, result)
         with bypass_rls():
-            head_note = InAppNotification.objects.filter(recipient=head).order_by("-created_at").first()
-            self.assertIsNotNone(head_note)
-            self.assertTrue(InAppNotification.objects.filter(recipient=lab).exists())
-        self.assertIn(self.teacher.get_full_name() or self.teacher.username, head_note.message)
-        self.assertIn("48", head_note.message)
+            self.assertFalse(InAppNotification.objects.filter(recipient__in=[head, lab, self.teacher]).exists())
 
-    def test_manual_teacher_name_is_recorded_and_notified(self):
+    def test_manual_teacher_name_is_recorded_without_notification(self):
         """Ardı (sahib 2026-12-13): müəllim siyahıda yoxdursa ad, soyad modalda əl ilə yazılır — id-siz saxlanır."""
         from apps.notifications.models import InAppNotification
 
@@ -133,11 +129,9 @@ class RetakeAppealTeacherTests(RetakeColumnBase):
             event = app.events.filter(action=RetakeEventAction.RESULT_RECORDED, metadata__appeal=True).latest(
                 "created_at"
             )
-            note = InAppNotification.objects.filter(recipient=head).order_by("-created_at").first()
+            self.assertFalse(InAppNotification.objects.filter(recipient=head).exists())
         self.assertEqual(event.metadata.get("appeal_teacher_name"), "Səbinə Əliyeva")
         self.assertNotIn("appeal_teacher_id", event.metadata)
-        self.assertIsNotNone(note)
-        self.assertIn("Səbinə Əliyeva", note.message)
 
     def test_teacher_name_prefix_does_not_shadow_teacher_id(self):
         # «retake_appeal_teacher_name__» «retake_appeal_teacher__» ilə başlayır — ayrıca oxunmalıdır.

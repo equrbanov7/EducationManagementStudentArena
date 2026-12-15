@@ -55,13 +55,8 @@
 
     /* Apellyasiya xanası modaldan həm müəllim, həm səbəb daşıyırmı (gizli sahələr xananın `td`-sindədir). */
     function appealDocumented(select) {
-        var cell = select.closest('[data-ese-rt-cell="appeal"]');
-        if (!cell) {
-            return false;
-        }
-        var teacher = cell.querySelector("[data-ese-rt-appeal-teacher]");
-        var note = cell.querySelector("[data-ese-rt-appeal-note]");
-        return !!(teacher && (teacher.value || "").trim() && note && (note.value || "").trim());
+        var appeal = window.EMSExamScoreEntryAppeal;
+        return !!appeal && appeal.documented(select.closest('[data-ese-rt-cell="appeal"]'));
     }
 
     function expired(select) {

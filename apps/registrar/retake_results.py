@@ -452,14 +452,7 @@ def record_appeal(
                 "appeal_teacher_name": teacher_name,
             },
         )
-    # 8-ci tələb (sahib 2026-12-13): düzəlişi edən müəllim seçildikdə kafedra müdiri + laborantına in-app bildiriş
-    # (commit-dən sonra; xətası yazını pozmur). Yalnız modaldan müəllim gələndə (seçilmiş və ya əl ilə yazılmış ad).
-    if appeal_teacher_id or teacher_name:
-        from . import exam_appeal_notify
-
-        exam_appeal_notify.notify_chair_of_appeal(
-            application=application, teacher_name=teacher_name, old_score=previous, new_score=value
-        )
+    # 2026-12-15 (sahib): müəllimin adı yalnız qeyddir — heç kimə bildiriş getmir (13.12 kafedra bildirişi ləğv olundu).
     return application
 
 

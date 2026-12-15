@@ -132000,28 +132000,6 @@ msgctxt "registrar.retake"
 msgid "(«Apellyasiya balı» üçün məcburi — səbəbi yazın)"
 msgstr "(mandatory for an appeal score — write the reason)"
 
-msgctxt "registrar.exam_appeal_notify"
-msgid "Müəllim"
-msgstr "Teacher"
-
-#, python-format
-msgctxt "registrar.exam_appeal_notify"
-msgid "Müəllim %(teacher)s, «%(subject)s» imtahanında tələbə %(student)s-nin apellyasiyasında balı %(old)s → %(new)s %(direction)s."
-msgstr "Teacher %(teacher)s %(direction)s the score in the appeal of student %(student)s in the «%(subject)s» exam: %(old)s → %(new)s."
-
-#, python-format
-msgctxt "registrar.exam_appeal_notify"
-msgid "Təkrar imtahan apellyasiyası — %(subject)s"
-msgstr "Retake exam appeal — %(subject)s"
-
-msgctxt "registrar.exam_appeal_notify"
-msgid "artırıb"
-msgstr "raised"
-
-msgctxt "registrar.exam_appeal_notify"
-msgid "azaldıb"
-msgstr "lowered"
-
 msgctxt "registrar.exam_score_entry"
 msgid "Alt qrup balı"
 msgstr "Subgroup score"
@@ -132535,3 +132513,19 @@ msgstr "You can change the score within %(w)s after confirmation; after that onl
 msgctxt "registrar.exam_score_entry"
 msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Ad, soyad və səbəb məcburidir, sənəd istəyə bağlıdır."
 msgstr "The concession is added to the saved score; the final score cannot exceed 100. First name, last name and reason are mandatory, a document is optional."
+
+msgctxt "registrar.exam_score_entry"
+msgid "müəllim"
+msgstr "teacher"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya sənədi (qərar / ərizə) məcburidir. Dəyişiklik tarixçədə görünür: kim, köhnə → yeni bal, nə vaxt."
+msgstr "An appeal document (decision / request) is required. The change is shown in the history: who, old → new score, when."
+
+msgctxt "registrar.journal"
+msgid "Bir tələbə üçün"
+msgstr "Per student"
+
+msgctxt "registrar.journal"
+msgid "Bütün qruplar üzrə"
+msgstr "Across all groups"

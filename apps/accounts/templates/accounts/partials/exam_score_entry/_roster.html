@@ -132,7 +132,14 @@ sətirdə də var — dialoq «əvvəlcə balı yadda saxlayın» deyir.{% endco
               {% comment %}Sahib 2026-11-18: «Apellyasiya balı» sütunu S-xanalarından sonra, yekun (midterm / imtahan balı) ən sonda;
                  apellyasiya xanası S-xanaları kimi seçimdir (0..maks, JS qurur), yekun xana apellyasiya balını canlı göstərir.{% endcomment %}
               {% with appeal_off=row.locked|default:False %}
-              <td class="ese-td--num ese-td--q ese-td--appeal">
+              {% comment %}2026-12-15 (sahib): FİNALDA xana modal açır (müəllim + bal + səbəb — gizli sahələrə yazılır, müəllim yalnız
+                 qeyddir); MİDTERMDƏ modal yoxdur — sadə seçim, «Yadda saxla» birbaşa yazır.{% endcomment %}
+              <td class="ese-td--num ese-td--q ese-td--appeal"{% if s.appeal_modal %} data-ese-appeal-cell{% endif %}>
+                {% if s.appeal_modal %}
+                <input type="hidden" name="appeal_teacher__{{ row.enrollment.id }}" value="" data-ese-rt-appeal-teacher>
+                <input type="hidden" name="appeal_teacher_name__{{ row.enrollment.id }}" value="" data-ese-rt-appeal-teacher-name>
+                <input type="hidden" name="appeal_note__{{ row.enrollment.id }}" value="" data-ese-rt-appeal-note>
+                {% endif %}
                 <div class="bootstrap-single-select bootstrap-single-select--ems bootstrap-single-select--compact ese-qsel ese-appeal-sel" data-ese-qwrap>
                   <select class="ems-select bootstrap-single-select__native is-enhanced ese-appeal{% if row.appeal_set %} is-set{% endif %}" data-bootstrap-select-lazy
                           name="appeal__{{ row.enrollment.id }}" aria-label="{{ ese_appeal_aria }} — {{ row.name }}"
@@ -236,7 +243,7 @@ sətirdə də var — dialoq «əvvəlcə balı yadda saxlayın» deyir.{% endco
   {# 2026-12-08: güzəşt dialoqları siyahı formasından KƏNARDA — öz formaları var (iç-içə forma olmaz). #}
   {% if s.can_grant_concession %}{% include "accounts/partials/exam_score_entry/_concession_dialog.html" %}{% endif %}
   {% if s.chance_enabled %}{% include "accounts/partials/exam_score_entry/_chance_dialog.html" %}{% endif %}
-  {# 2026-12-13: təkrar imtahanın apellyasiya modalı — yalnız final + apellyasiya yaza bilənə (müəllim siyahısı hazırdır). #}
-  {% if s.retake_enabled and s.can_appeal %}{% include "accounts/partials/exam_score_entry/_retake_appeal_dialog.html" %}{% endif %}
+  {# 2026-12-13 / 12-15: apellyasiya modalı (əsas xana + təkrar imtahan) — yalnız final + apellyasiya yaza bilənə (müəllim siyahısı hazırdır). #}
+  {% if s.appeal_modal %}{% include "accounts/partials/exam_score_entry/_retake_appeal_dialog.html" %}{% endif %}
   {% endif %}
 </section>

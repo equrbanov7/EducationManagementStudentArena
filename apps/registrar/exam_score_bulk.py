@@ -62,7 +62,7 @@ from .models import (
 #: ``full_clean``-də buraxılan sahələr: ``organization`` / ``enrollment`` bu sorğuda oxunmuş
 #: və kilidlənmiş sətirlərdir (FK mövcudluq sorğusu lazımsızdır), ``entered_by`` / ``sheet``
 #: tək yolda da buraxılır. Fayl validatorları, seçimlər və ``clean()`` İŞLƏYİR.
-_CLEAN_EXCLUDE = ["entered_by", "sheet", "organization", "enrollment"]
+_CLEAN_EXCLUDE = ["entered_by", "sheet", "organization", "enrollment", "decided_by"]
 
 logger = logging.getLogger(__name__)
 
@@ -237,6 +237,9 @@ class _BulkSave:
                     author_name=author,
                     sheet=self.sheet,
                 )
+                if row.get("decided_by_name"):  # final apellyasiyasını edən müəllim — yalnız qeyd (2026-12-15)
+                    entry.decided_by_id = row.get("decided_by_id")
+                    entry.decided_by_name = row["decided_by_name"]
                 # Fayl (şəkil/PDF) ölçü + tip validatorları BAL YAZILMAMIŞDAN ƏVVƏL işləsin.
                 # CHECK-lər (0104) DB-dədir — ``validate_constraints`` sətir başına sorğu edərdi (tutum büdcəsi).
                 entry.full_clean(exclude=_CLEAN_EXCLUDE, validate_unique=False, validate_constraints=False)

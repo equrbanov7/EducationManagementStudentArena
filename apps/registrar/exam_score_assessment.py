@@ -294,6 +294,8 @@ class ChangeRules:
     window: timedelta = field(default_factory=lambda: edit_window())
     initial: dict = field(default_factory=dict)
     now: datetime.datetime = field(default_factory=lambda: timezone.now())
+    # 2026-12-15 (sahib): midtermdə apellyasiya balı sadə xanadır — modal və yazılı səbəb yalnız finaldadır.
+    appeal_reason_required: bool = True
 
     @classmethod
     def build(cls, *, user, organization, enrollment_ids, assessment) -> "ChangeRules":
@@ -305,6 +307,7 @@ class ChangeRules:
             can_rim_correct=can_rim_correct,
             can_appeal=can_appeal,
             initial=initial_entries(enrollment_ids, assessment),
+            appeal_reason_required=assessment != ExamAssessment.MIDTERM,
         )
 
     def deadline(self, enrollment_id):
@@ -379,7 +382,7 @@ def decide_after_window(
     """Yazılmış balın dəyişdirilməsi (cari dövr) → yazılacaq sətrin növü; qadağandırsa ``ValidationError``.
 
     * ``kind=appeal`` — APELLYASİYA: İmtahan Mərkəzinin rəhbəri və işçisi (sahib 2026-11-18) / RİM rəhbəri /
-      superadmin; yazılı səbəb («Qeyd») məcburidir (2026-12-12); sənəd (sətrin
+      superadmin; yazılı səbəb («Qeyd») finalda məcburidir (2026-12-12; midtermdə yox — 2026-12-15); sənəd (sətrin
       və ya vərəqin faylı) yalnız ``exam.appeal_score_document_required`` yandırılıbsa məcburidir (2026-12-15);
     * ``kind=correction`` — yalnız RİM rəhbəri / superadmin, təqdimatla (səbəb + qeyd; sənəd — açar yandırılıbsa);
     * növ yoxdursa — daxil edənin öz pəncərəsi açıqdırsa ``window_edit`` (sənədsiz), yoxsa rədd.
@@ -387,7 +390,8 @@ def decide_after_window(
     if kind == ExamScoreEntryKind.APPEAL:
         if not rules.can_appeal:
             raise appeal_head_only_error()
-        require_appeal_reason(note, by_user)
+        if rules.appeal_reason_required:
+            require_appeal_reason(note, by_user)
         # Sahib 2026-11-19 («sənəd yükləməyə ehtiyac olmasın, indilik opsional olsun»): sənəd yalnız «Sistem
         # tənzimləmələri» → «…apellyasiya balı üçün sənəd məcburidir (midterm və final)» YANDIRILIBSA (defolt: söndürülü).
         if (

@@ -132202,28 +132202,6 @@ msgctxt "registrar.retake"
 msgid "(«Apellyasiya balı» üçün məcburi — səbəbi yazın)"
 msgstr "(обязательно для апелляционного балла — укажите причину)"
 
-msgctxt "registrar.exam_appeal_notify"
-msgid "Müəllim"
-msgstr "Преподаватель"
-
-#, python-format
-msgctxt "registrar.exam_appeal_notify"
-msgid "Müəllim %(teacher)s, «%(subject)s» imtahanında tələbə %(student)s-nin apellyasiyasında balı %(old)s → %(new)s %(direction)s."
-msgstr "Преподаватель %(teacher)s в апелляции студента %(student)s по экзамену «%(subject)s» %(direction)s балл: %(old)s → %(new)s."
-
-#, python-format
-msgctxt "registrar.exam_appeal_notify"
-msgid "Təkrar imtahan apellyasiyası — %(subject)s"
-msgstr "Апелляция по пересдаче — %(subject)s"
-
-msgctxt "registrar.exam_appeal_notify"
-msgid "artırıb"
-msgstr "повысил(а)"
-
-msgctxt "registrar.exam_appeal_notify"
-msgid "azaldıb"
-msgstr "понизил(а)"
-
 msgctxt "registrar.exam_score_entry"
 msgid "Alt qrup balı"
 msgstr "Балл подгруппы"
@@ -132738,3 +132716,19 @@ msgstr "Балл можно изменить в течение %(w)s после 
 msgctxt "registrar.exam_score_entry"
 msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Ad, soyad və səbəb məcburidir, sənəd istəyə bağlıdır."
 msgstr "Льгота добавляется к сохранённому баллу; итоговый балл не может превышать 100. Имя, фамилия и причина обязательны, документ необязателен."
+
+msgctxt "registrar.exam_score_entry"
+msgid "müəllim"
+msgstr "преподаватель"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya sənədi (qərar / ərizə) məcburidir. Dəyişiklik tarixçədə görünür: kim, köhnə → yeni bal, nə vaxt."
+msgstr "Документ апелляции (решение / заявление) обязателен. Изменение видно в истории: кто, старый → новый балл, когда."
+
+msgctxt "registrar.journal"
+msgid "Bir tələbə üçün"
+msgstr "На одного студента"
+
+msgctxt "registrar.journal"
+msgid "Bütün qruplar üzrə"
+msgstr "По всем группам"

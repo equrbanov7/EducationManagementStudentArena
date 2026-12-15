@@ -6,21 +6,17 @@
  *
  * Nə edir:
  *   · «Balları yadda saxla» → dialoq: növ + tarix + yoxlayan başlıqda, yazılacaq
- *     hər tələbə (ad, giriş, imtahan, yekun, hərf — server şkalası; F qırmızı,
- *     kəsilən sayı başlıqda); xətalı sətir varsa dialoq açılmır;
+ *     hər tələbə (server şkalası ilə); xətalı sətir varsa dialoq açılmır;
  *   · K>0 dəyişiklik → növ + səbəb + qeyd + skan tələb olunur; skan DİALOQUN
  *     öz fayl sahəsində (`data-ese-just-file`, 2026-09-26) və ya vərəq kartında
  *     seçilir — server eyni qaydanı yenidən tətbiq edir, bu yalnız erkən UX;
  *   · `data-submission-required="1"` (RİM düzəliş rejimi və ya 60 gündən köhnə
  *     bitmiş dövr) — HƏR yazı (ilk daxiletmə də) eyni təqdimatı tələb edir;
- *   · YALNIZ dialoqun «Təsdiq et» düyməsi POST edir (Enter / kənar submit bloklanır).
- *   · 2026-10-25 (sahib): YEKUN TƏSDİQ — fənn/semestr/qrup/yoxlayan/YOXLANMA TARİXİ (məcburi, gələcək olmaz)/
- *     daxil edən; cədvəl tələbə × sual balları × cəm. Təqdimat tələbi rejimdən: «Apellyasiya» — yalnız SƏNƏD,
- *     «RİM təqdimatı» və bitmiş dövr — səbəb + qeyd + sənəd; 15 dəq pəncərəsində heç biri. Sütunların cəmi
- *     tavana bərabər deyilsə dialoq açılmır (`EMSExamScoreEntryColumns.invalid`).
- *
- *   · 2026-11-17 (sahib): «Apellyasiya balı» xanası (`exam_score_entry_appeal.js`) — dəyişən xana varsa yalnız
- *     onlar olsa belə dialoq açılır, xülasədə sayı + «köhnə → yeni», apellyasiya SƏNƏDİ tələb olunur.
+ *   · 2026-10-25 (sahib): YEKUN TƏSDİQ — fənn/semestr/qrup/yoxlayan/yoxlanma tarixi/daxil edən; cədvəl tələbə ×
+ *     sual balları × cəm. «RİM təqdimatı» və bitmiş dövr — səbəb + qeyd + sənəd; 15 dəq pəncərəsində heç biri.
+ *     Sütunların cəmi tavana bərabər deyilsə dialoq açılmır (`EMSExamScoreEntryColumns.invalid`).
+ *   · «Apellyasiya balı» xanası (`exam_score_entry_appeal.js`): xülasədə sayı + «köhnə → yeni». 2026-12-15 (sahib):
+ *     midtermdə yalnız apellyasiya dəyişibsə dialoq AÇILMIR, birbaşa yazılır; finalda səbəb xananın modalındadır.
  *
  *   · 2026-12-08 (sahib: «internet gedə, save olmaya bilər — önünü al»): «Təsdiq et» tam səhifə POST-dur — bağlantı
  *     yoxdursa brauzer xəta səhifəsi açılır, seçilmiş sənəd itir. Göndərişdən ƏVVƏL qaralama ünvanına qısa yoxlama
@@ -47,7 +43,7 @@
     }
 
     var PING_TIMEOUT_MS = 8000;
-    var reach = { ok: false, busy: false };
+    var reach = { ok: false, busy: false, direct: false }; // direct — dialoqsuz göndəriş (midterm apellyasiyası)
 
     /* Bağlantı + sessiya yoxlaması: qaralama ünvanına GET (yan təsirsiz). Qaytarır: "" | "offline" | "session". */
     function checkReach(host) {
@@ -125,21 +121,14 @@
         return retake ? retake.changes(host) : [];
     }
 
-    /* Hansı təqdimat lazımdır: "period" (bitmiş dövr), "appeal", "correction" və ya "" (heç biri). */
-    function justificationNeed(host, summary) {
-        var retakes = retakeChanges(host);
-        // 2026-12-13: apellyasiya modalı müəllim + səbəbi sətir-sətir daşıyır (`selfDoc`) → ortaq «Qeyd» tələb etmir.
-        var retakeAppeals = retakes.filter(function (item) { return item.appeal && !item.selfDoc; }).length;
-        var retakeChangesCount = retakes.filter(function (item) { return !item.appeal && item.old !== ""; }).length;
-        var appeals = appealChanges(host).length + retakeAppeals;
-        if (submissionRequired(host) && (summary.writes || appeals || retakes.length)) {
-            return "period";
-        }
-        var mode = changeMode(host);
-        if (mode && (summary.changes || retakeChangesCount)) {
-            return mode;
-        }
-        return appeals ? "appeal" : "";
+    /* Hansı təqdimat lazımdır — {kind: "period" | "appeal" | "correction" | "", note}; qayda `_appeal.js` `need`-dədir. */
+    function justification(host, summary) {
+        return window.EMSExamScoreEntryAppeal.need(host, summary, {
+            retakes: retakeChanges(host),
+            mode: changeMode(host),
+            period: submissionRequired(host),
+            file: docRequired(host, "appeal"),
+        });
     }
 
     function syncScanStatus(host) {
@@ -177,7 +166,8 @@
 
     function appealNoteFilled(host) {
         var note = host.querySelector("[data-ese-note]");
-        return !!(note && (note.value || "").trim());
+        // Midterm (sadə xana) və ya hər sətrin səbəbi modaldadırsa ortaq «Qeyd» tələb olunmur (2026-12-15).
+        return !justification(host, api().summarize(host)).note || !!(note && (note.value || "").trim());
     }
 
     function justificationComplete(host, need) {
@@ -187,8 +177,7 @@
         }
         var note = host.querySelector("[data-ese-note]");
         if (need === "appeal") {
-            // Sahib 2026-11-19/12-15: sənəd defolt opsional (`data-appeal-doc-required` ← exam.appeal_score_document_required).
-            // 2026-12-12 (təhlükəsizlik auditi, EXAMSCORE-02): «Qeyd»də yazılı səbəb məcburidir.
+            // Sənəd açara görədir (`data-appeal-doc-required`); yazılı səbəb finalda məcburidir (EXAMSCORE-02).
             return appealNoteFilled(host) && (!docRequired(host, need) || scanSelected(host));
         }
         var reason = host.querySelector("[data-ese-reason]");
@@ -208,9 +197,11 @@
         if (reasonWrap) {
             reasonWrap.hidden = need === "appeal";
         }
-        // 2026-12-12: apellyasiyada da «Qeyd» məcburidir — ulduz görünür.
+        var noteMark = host.querySelector("[data-ese-note-req]");
+        if (noteMark) {
+            noteMark.hidden = !justification(host, api().summarize(host)).note;
+        }
         var optionalDoc = !!need && !docRequired(host, need);
-        // 2026-12-15 (sahib): söndürülü açarda sənəd sahəsi qalır — ulduz əvəzinə «(istəyə bağlı)».
         host.querySelectorAll("[data-ese-file-req], [data-ese-file-opt]").forEach(function (mark) {
             mark.hidden = mark.hasAttribute("data-ese-file-opt") ? !optionalDoc : optionalDoc;
         });
@@ -251,6 +242,9 @@
             box.textContent = message || "";
             box.hidden = !message;
         }
+        if (message && reach.direct) {
+            saveLine(host, message); // dialoqsuz göndəriş — xəta siyahının altındakı sətirdə
+        }
     }
 
     function cell(text, numeric) {
@@ -272,7 +266,6 @@
         return m ? m[3] + "." + m[2] + "." + m[1] : "—";
     }
 
-    /* Dialoqun başlığı + cədvəli: yazılacaq hər tələbə, hərf, kəsilən sayı. */
     /* Sətrin sual balları mətni — «6 + 5 + 7» (sual rejimi deyilsə «—»). */
     function questionsText(row) {
         var parts = [];
@@ -408,6 +401,15 @@
             saveLine(host, t("nothing"));
             return;
         }
+        var confirm = host.querySelector("[data-ese-confirm]");
+        reach.direct = !summary.writes && !retakes.length && appealApi.simple(host) && !justification(host, summary).kind;
+        if (reach.direct) {
+            if (!reach.busy && confirm) {
+                confirm.disabled = false;
+                confirm.form.requestSubmit(confirm);
+            }
+            return;
+        }
         var list = host.querySelector("[data-ese-dialog-summary]");
         if (list) {
             list.textContent = "";
@@ -437,10 +439,9 @@
             summaryItem(list, summary.untouched, t("summary-untouched"));
         }
         fillConfirm(host, summary);
-        showJustification(host, justificationNeed(host, summary));
+        showJustification(host, justification(host, summary).kind);
         showDialogError(host, "");
         syncScanStatus(host);
-        var confirm = host.querySelector("[data-ese-confirm]");
         if (confirm) {
             confirm.disabled = false;
         }
@@ -484,7 +485,7 @@
             return;
         }
         var dialog = document.getElementById("eseSaveDialog");
-        if (dialog && dialog.hidden) {
+        if (dialog && dialog.hidden && !reach.direct) {
             event.preventDefault(); // yalnız təsdiq dialoqunun düyməsi göndərir
             return;
         }
@@ -503,7 +504,7 @@
             }
             return;
         }
-        var need = justificationNeed(host, summary);
+        var need = justification(host, summary).kind;
         if (need && !justificationComplete(host, need)) {
             event.preventDefault();
             var appealKey = appealNoteFilled(host) ? "need-appeal" : "need-appeal-note";
@@ -580,15 +581,13 @@
                 return;
             }
             host.removeAttribute("data-submitting");
-            reach.ok = false;
-            reach.busy = false;
+            reach = { ok: false, busy: false, direct: false };
             var confirm = host.querySelector("[data-ese-confirm]");
             if (confirm) {
                 confirm.disabled = false;
             }
         });
     });
-
 
     window.EMSReady(function () {
         var host = root();

@@ -100,6 +100,7 @@ def summarize(offering, *, personal_actor=None, scope=None, joint_plan=True):
     if personal_actor is None and joint_plan:
         # Yalnız başlıq üçün — «+ Yeni dərs» həddi (``joint_plan=False``) növ planını oxumur, əlavə sorğu lazım deyil.
         _attach_official_plan(offering, result["kinds"])
+        result["groups"] = _groups_total(result["kinds"])
     if personal_actor is not None:
         result["history"] = _summary(offering, permitted, total=None)
         result["others"] = _other_shares(offering, plan, lessons) if plan else []
@@ -295,6 +296,19 @@ def _attach_official_plan(offering, kinds):
             if not part.get("planned"):
                 part["planned"] = hours
     kinds.sort(key=lambda row: {"lecture": 0, "seminar": 1, "lab": 2}.get(row["kind"], 9))
+
+
+def _groups_total(kinds):
+    """Sahib 2026-12-15 (234 BİO az): çiplər 30 + 30 + 30 = 90 idi, sətir isə «50 / 60 · qalan 10» — 60 BİR TƏLƏBƏNİN
+    saatıdır (Lab-1 və Lab-2 paraleldir). Bölünmüş jurnalda çiplərin cəmi də ayrıca göstərilir; hissə və ya növ
+    plansızdırsa ``None`` (yarımçıq cəm yazılmır)."""
+    if not any(row.get("parts") for row in kinds):
+        return None
+    cells = [cell for row in kinds for cell in (row.get("parts") or [row])]
+    if not all(cell.get("planned") for cell in cells):
+        return None
+    held, total = (sum(int(cell[key] or 0) for cell in cells) for key in ("held", "planned"))
+    return {"held": held, "total": total, "remaining": max(0, total - held)}
 
 
 def _other_shares(offering, plan, lessons):

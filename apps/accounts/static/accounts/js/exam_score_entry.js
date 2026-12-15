@@ -462,23 +462,29 @@
 
     function syncSummary(host) {
         var summary = summarize(host);
+        // 2026-12-15: ekrandakı say yalnız apellyasiya balı dəyişən sətri də göstərir; qaytarılan `summary` dəyişmir.
+        var appeals = rows(host).filter(function (row) {
+            var state = rowState(row);
+            return !state.dirty && !state.invalid && syncAppeal(row).dirty;
+        }).length;
+        var writes = summary.writes + appeals;
         var line = host.querySelector("[data-ese-summary]");
         if (line) {
-            var parts = [summary.students + " " + t("summary-students"), summary.writes + " " + t("summary-writes")];
+            var parts = [summary.students + " " + t("summary-students"), writes + " " + t("summary-writes")];
             if (summary.changes) {
                 parts.push(summary.changes + " " + t("summary-changes"));
             }
-            parts.push(summary.untouched + " " + t("summary-untouched"));
+            parts.push((summary.untouched - appeals) + " " + t("summary-untouched"));
             line.textContent = parts.join(" · ");
-            line.classList.toggle("is-dirty", summary.writes > 0 || summary.invalid > 0);
+            line.classList.toggle("is-dirty", writes > 0 || summary.invalid > 0);
         }
         var tile = host.querySelector('[data-ems-kpi-key="dirty"] .ems-kpi__value');
         if (tile) {
-            tile.textContent = String(summary.writes);
+            tile.textContent = String(writes);
         }
         var card = host.querySelector('[data-ems-kpi-key="dirty"]');
         if (card) {
-            card.classList.toggle("ems-kpi--accent-warning", summary.writes > 0);
+            card.classList.toggle("ems-kpi--accent-warning", writes > 0);
         }
         return summary;
     }
@@ -515,14 +521,15 @@
         }
         event.preventDefault();
         var select = wrapSelect(toggle);
-        if (select) {
+        var appeal = window.EMSExamScoreEntryAppeal;
+        if (select && !(appeal && appeal.opensModal(select))) { // finalın apellyasiya xanası modal açır (2026-12-15)
             enhanceQuestionSelect(select, true);
         }
     });
 
     DELEGATE.on("focusin", "[data-ese-qtoggle]", function (event, toggle) {
         var select = wrapSelect(toggle);
-        if (select) {
+        if (select && !select.closest("[data-ese-appeal-cell]")) { // modal xanası fokusda gücləndirilmir
             enhanceQuestionSelect(select, false);
         }
     });

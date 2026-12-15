@@ -24,23 +24,6 @@ def quote(text):
 
 ENTRIES = {
     "django": {
-        "registrar.exam_appeal_notify": {
-            "Müəllim": t("Teacher", "Преподаватель", "Öğretmen", "Lehrkraft"),
-            "Müəllim %(teacher)s, «%(subject)s» imtahanında tələbə %(student)s-nin apellyasiyasında balı %(old)s → %(new)s %(direction)s.": t(
-                "Teacher %(teacher)s %(direction)s the score in the appeal of student %(student)s in the «%(subject)s» exam: %(old)s → %(new)s.",
-                "Преподаватель %(teacher)s в апелляции студента %(student)s по экзамену «%(subject)s» %(direction)s балл: %(old)s → %(new)s.",
-                "Öğretmen %(teacher)s, «%(subject)s» sınavında öğrenci %(student)s'in itirazında puanı %(old)s → %(new)s %(direction)s.",
-                "Lehrkraft %(teacher)s hat im Einspruch von %(student)s zur Prüfung «%(subject)s» die Punktzahl %(direction)s: %(old)s → %(new)s.",
-            ),
-            "Təkrar imtahan apellyasiyası — %(subject)s": t(
-                "Retake exam appeal — %(subject)s",
-                "Апелляция по пересдаче — %(subject)s",
-                "Tekrar sınav itirazı — %(subject)s",
-                "Einspruch zur Wiederholungsprüfung — %(subject)s",
-            ),
-            "artırıb": t("raised", "повысил(а)", "artırdı", "erhöht"),
-            "azaldıb": t("lowered", "понизил(а)", "düşürdü", "gesenkt"),
-        },
         "registrar.exam_score_entry": {
             "Alt qrup balı": t("Subgroup score", "Балл подгруппы", "Alt grup puanı", "Untergruppen-Punktzahl"),
             "Alt qrup «%(g)s» — balın yazıldığı ekrana keçid": t(

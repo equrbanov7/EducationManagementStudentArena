@@ -23,6 +23,7 @@ Kontekst: `row` (siyahı sətri). 2026-12-08: güzəşt sətri «Güzəşt +2 ·
       <span class="ese-history__delta">{{ entry.old }} → <b>{{ entry.new }}</b>{% if entry.question_scores %} <span class="ese-history__q">({{ entry.question_scores|join:" + " }})</span>{% endif %}</span>
       <span class="ems-badge {% if entry.is_appeal %}ems-badge--info{% elif entry.is_concession %}ems-badge--success ese-concession-badge{% elif entry.is_correction %}ems-badge--warning{% else %}ems-badge--success{% endif %}">{{ entry.kind_label }}{% if entry.is_concession %} {{ entry.concession_delta }}{% endif %}</span>
       {% if entry.is_concession and entry.decided_by %}<span class="ese-concession-decider">· {% trans "qərar" context "registrar.exam_score_entry" %}: {{ entry.decided_by }}</span>{% endif %}
+      {% if entry.is_appeal and entry.decided_by %}<span class="ese-concession-decider">· {% trans "müəllim" context "registrar.exam_score_entry" %}: {{ entry.decided_by }}</span>{% endif %}
       {% if entry.reason %}<span class="ese-history__reason">{{ entry.reason }}</span>{% endif %}
       {% if entry.note %}<span class="ese-history__note">{{ entry.note }}</span>{% endif %}
       {% if entry.sheet_id %}

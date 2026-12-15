@@ -22,6 +22,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 const INIT = read("static/js/ems_ajax_init.js");
 const ENTRY = read("apps/accounts/static/accounts/js/exam_score_entry.js");
 const COLUMNS = read("apps/accounts/static/accounts/js/exam_score_entry_columns.js");
+const APPEAL = read("apps/accounts/static/accounts/js/exam_score_entry_appeal.js");
 const CONFIRM = read("apps/accounts/static/accounts/js/exam_score_entry_confirm.js");
 const WINDOW = read("apps/accounts/static/accounts/js/exam_score_entry_window.js");
 const DRAFT = read("apps/accounts/static/accounts/js/exam_score_entry_draft.js");
@@ -82,6 +83,7 @@ function makeWindow({ local, server, fetchImpl, online = true } = {}) {
     window.eval(INIT);
     window.eval(ENTRY);
     window.eval(COLUMNS);
+    window.eval(APPEAL);
     window.eval(CONFIRM);
     window.eval(WINDOW);
     window.eval(DRAFT);

@@ -131094,28 +131094,6 @@ msgctxt "registrar.retake"
 msgid "(«Apellyasiya balı» üçün məcburi — səbəbi yazın)"
 msgstr "(itiraz puanı için zorunlu — nedeni yazın)"
 
-msgctxt "registrar.exam_appeal_notify"
-msgid "Müəllim"
-msgstr "Öğretmen"
-
-#, python-format
-msgctxt "registrar.exam_appeal_notify"
-msgid "Müəllim %(teacher)s, «%(subject)s» imtahanında tələbə %(student)s-nin apellyasiyasında balı %(old)s → %(new)s %(direction)s."
-msgstr "Öğretmen %(teacher)s, «%(subject)s» sınavında öğrenci %(student)s'in itirazında puanı %(old)s → %(new)s %(direction)s."
-
-#, python-format
-msgctxt "registrar.exam_appeal_notify"
-msgid "Təkrar imtahan apellyasiyası — %(subject)s"
-msgstr "Tekrar sınav itirazı — %(subject)s"
-
-msgctxt "registrar.exam_appeal_notify"
-msgid "artırıb"
-msgstr "artırdı"
-
-msgctxt "registrar.exam_appeal_notify"
-msgid "azaldıb"
-msgstr "düşürdü"
-
 msgctxt "registrar.exam_score_entry"
 msgid "Alt qrup balı"
 msgstr "Alt grup puanı"
@@ -131626,3 +131604,19 @@ msgstr "Onaydan sonra %(w)s içinde puanı değiştirebilirsiniz; sonrasında ya
 msgctxt "registrar.exam_score_entry"
 msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Ad, soyad və səbəb məcburidir, sənəd istəyə bağlıdır."
 msgstr "Ayrıcalık kaydedilmiş puana eklenir; nihai puan 100'ü geçemez. Ad, soyad ve neden zorunlu, belge isteğe bağlıdır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "müəllim"
+msgstr "öğretmen"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya sənədi (qərar / ərizə) məcburidir. Dəyişiklik tarixçədə görünür: kim, köhnə → yeni bal, nə vaxt."
+msgstr "İtiraz belgesi (karar / dilekçe) zorunludur. Değişiklik geçmişte görünür: kim, eski → yeni puan, ne zaman."
+
+msgctxt "registrar.journal"
+msgid "Bir tələbə üçün"
+msgstr "Bir öğrenci için"
+
+msgctxt "registrar.journal"
+msgid "Bütün qruplar üzrə"
+msgstr "Tüm gruplar için"

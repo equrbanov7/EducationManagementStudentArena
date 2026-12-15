@@ -34,7 +34,9 @@ def fill_retake(request, section, *, service) -> None:
         window=service.exam_score_assessment.edit_window(),
     )
     # Apellyasiya modalı (sahib 2026-12-13): düzəlişi edən müəllim siyahısı — yalnız apellyasiya yaza bilənə lazımdır.
-    if section.get("can_appeal"):
+    # 2026-12-15: eyni modal əsas «Apellyasiya balı» xanasınadır; midtermdə modal yoxdur (sadə xana).
+    section["appeal_modal"] = bool(section.get("can_appeal"))
+    if section["appeal_modal"]:
         section["appeal_teachers"] = exam_score_retake.appeal_teacher_choices(section["offering"])
 
 

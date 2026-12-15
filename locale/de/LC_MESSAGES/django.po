@@ -133683,28 +133683,6 @@ msgctxt "registrar.retake"
 msgid "(«Apellyasiya balı» üçün məcburi — səbəbi yazın)"
 msgstr "(Pflicht für eine Einspruchspunktzahl — Grund angeben)"
 
-msgctxt "registrar.exam_appeal_notify"
-msgid "Müəllim"
-msgstr "Lehrkraft"
-
-#, python-format
-msgctxt "registrar.exam_appeal_notify"
-msgid "Müəllim %(teacher)s, «%(subject)s» imtahanında tələbə %(student)s-nin apellyasiyasında balı %(old)s → %(new)s %(direction)s."
-msgstr "Lehrkraft %(teacher)s hat im Einspruch von %(student)s zur Prüfung «%(subject)s» die Punktzahl %(direction)s: %(old)s → %(new)s."
-
-#, python-format
-msgctxt "registrar.exam_appeal_notify"
-msgid "Təkrar imtahan apellyasiyası — %(subject)s"
-msgstr "Einspruch zur Wiederholungsprüfung — %(subject)s"
-
-msgctxt "registrar.exam_appeal_notify"
-msgid "artırıb"
-msgstr "erhöht"
-
-msgctxt "registrar.exam_appeal_notify"
-msgid "azaldıb"
-msgstr "gesenkt"
-
 msgctxt "registrar.exam_score_entry"
 msgid "Alt qrup balı"
 msgstr "Untergruppen-Punktzahl"
@@ -134220,3 +134198,19 @@ msgstr "Sie können die Punktzahl innerhalb von %(w)s nach der Bestätigung änd
 msgctxt "registrar.exam_score_entry"
 msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Ad, soyad və səbəb məcburidir, sənəd istəyə bağlıdır."
 msgstr "Der Nachlass wird zur gespeicherten Punktzahl addiert; die Endpunktzahl darf 100 nicht überschreiten. Vorname, Nachname und Grund sind Pflicht, ein Dokument ist optional."
+
+msgctxt "registrar.exam_score_entry"
+msgid "müəllim"
+msgstr "Lehrkraft"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya sənədi (qərar / ərizə) məcburidir. Dəyişiklik tarixçədə görünür: kim, köhnə → yeni bal, nə vaxt."
+msgstr "Ein Einspruchsdokument (Entscheidung / Antrag) ist erforderlich. Die Änderung erscheint im Verlauf: wer, alte → neue Punktzahl, wann."
+
+msgctxt "registrar.journal"
+msgid "Bir tələbə üçün"
+msgstr "Pro Studierende/n"
+
+msgctxt "registrar.journal"
+msgid "Bütün qruplar üzrə"
+msgstr "Über alle Gruppen"

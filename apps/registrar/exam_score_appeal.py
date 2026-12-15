@@ -31,7 +31,7 @@ from django.utils.translation import pgettext
 
 from . import exam_score_stale
 from .exam_score_ledger import split_history
-from .models import Enrollment, ExamScoreEntry, ExamScoreEntryKind
+from .models import Enrollment, ExamAssessment, ExamScoreEntry, ExamScoreEntryKind
 
 _CTX = "registrar.exam_score_entry"
 
@@ -39,6 +39,11 @@ APPEAL = ExamScoreEntryKind.APPEAL
 CONCESSION = ExamScoreEntryKind.CONCESSION
 #: POST açarı: ``appeal__<enrollment_id>`` — imtahan balının ``score__<enrollment_id>`` qardaşı.
 FIELD_PREFIX = "appeal__"
+#: Finalın apellyasiya modalı (sahib 2026-12-15) — düzəlişi edən müəllim (siyahıdan id və ya əl ilə ad) + səbəb, sətir-sətir.
+TEACHER_PREFIX = "appeal_teacher__"
+TEACHER_NAME_PREFIX = "appeal_teacher_name__"
+NOTE_PREFIX = "appeal_note__"
+TEACHER_NAME_MAX = 200
 
 
 # ── Göstəriş: iki xananın dəyərləri ─────────────────────────────────────────
@@ -178,20 +183,46 @@ def appeal_rows(post, *, reason="", note="") -> list:
     for key, raw in post.items():
         if not key.startswith(FIELD_PREFIX) or str(raw or "").strip() == "":
             continue
+        enrollment_id = key[len(FIELD_PREFIX) :]
         rows.append(
             {
-                "enrollment_id": key[len(FIELD_PREFIX) :],
+                "enrollment_id": enrollment_id,
                 "score": raw,
                 "question_scores": None,
                 "kind": APPEAL,
                 "appeal_cell": True,
                 "orig": exam_score_stale.orig_from_post(post, key),
                 "reason": reason,
-                "note": note,
+                "note": str(post.get(f"{NOTE_PREFIX}{enrollment_id}") or "").strip() or note,
                 "evidence": None,
+                "teacher_id": str(post.get(f"{TEACHER_PREFIX}{enrollment_id}") or "").strip(),
+                "teacher_name": str(post.get(f"{TEACHER_NAME_PREFIX}{enrollment_id}") or ""),
             }
         )
     return rows
+
+
+def resolve_teachers(cells, *, offering, assessment) -> tuple:
+    """Apellyasiyanı edən müəllim → ``decided_by_id`` / ``decided_by_name``; ``(yazılacaq, rədd olunan)``.
+
+    Sahib 2026-12-15: ad YALNIZ MƏLUMAT xarakterlidir — tarixçədə qalır, müəllim daxil heç kimə bildiriş getmir.
+    Siyahıdakı id serverdə açılışın müəllim çoxluğuna görə həll olunur (klientə etibar yoxdur); siyahıda olmayan
+    müəllimin adı əl ilə yazılır (id yoxdur). Midtermdə modal yoxdur — göndərilsə də nəzərə alınmır.
+    """
+    if assessment != ExamAssessment.FINAL or not any(row.get("teacher_id") or row.get("teacher_name") for row in cells):
+        return cells, {}
+    from .exam_score_retake import appeal_teacher_message, appeal_teacher_names
+
+    names = appeal_teacher_names(offering) if any(row.get("teacher_id") for row in cells) else {}
+    kept, rejected = [], {}
+    for row in cells:
+        teacher_id = row.get("teacher_id") or ""
+        if teacher_id and teacher_id not in names:
+            rejected[str(row["enrollment_id"])] = appeal_teacher_message()
+            continue
+        name = names.get(teacher_id) or " ".join(str(row.get("teacher_name") or "").split())
+        kept.append({**row, "decided_by_id": teacher_id or None, "decided_by_name": name[:TEACHER_NAME_MAX]})
+    return kept, rejected
 
 
 def _empty_result() -> dict:
@@ -222,6 +253,8 @@ def save_rows(writer, *, offering, rows, by_user, request, sheet, policy, rules)
         for row in cells
         if not (str(row["enrollment_id"]) in appeals and _decimal(row["score"]) == appeals[str(row["enrollment_id"])])
     ]
+    cells, unknown_teacher = resolve_teachers(cells, offering=offering, assessment=assessment)
+    rejected.update(unknown_teacher)
     common = {"offering": offering, "by_user": by_user, "request": request, "sheet": sheet, "policy": policy}
     first = writer.save_rows(rows=exam, rules=rules, **common) if exam else _empty_result()
     second = writer.save_rows(rows=cells, rules=rules, **common) if cells else None
@@ -280,6 +313,7 @@ __all__ = [
     "guard_exam_rows",
     "latest_appeals",
     "merge_results",
+    "resolve_teachers",
     "save_rows",
     "split_entries",
 ]

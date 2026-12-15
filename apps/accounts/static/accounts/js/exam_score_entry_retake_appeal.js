@@ -10,6 +10,10 @@
  *     apellyasiya seçimini (`EMSExamScoreEntryRetake.setAppeal`) doldurur; yadda saxlama normal «Balları yadda saxla»
  *     axını ilə (append-only, audit). Server eyni qaydanı (rol, tamamlanmış nəticə, müəllim çoxluğu, səbəb) yoxlayır.
  *
+ * 2026-12-15 (sahib): eyni modal FİNALIN əsas «Apellyasiya balı» xanasınadır (`[data-ese-appeal-cell]`, gizli sahələr
+ * `appeal_teacher__` / `appeal_teacher_name__` / `appeal_note__`; `exam_score_entry_appeal.js` açır). Midtermdə modal
+ * yoxdur. Müəllimin adı yalnız qeyddir — heç kimə bildiriş getmir.
+ *
  * CSP: inline yoxdur; mesajlar `[data-ese-rt-appeal-body]` data-atributlarından. AJAX-safe: `EMSDelegate` (açar
  * `click|[data-ese-rt-appeal-confirm]` — yalnız burada), modul API `open(select)` retake faylından çağırılır.
  */
@@ -104,29 +108,45 @@
         return String(text || "").replace(/\s+/g, " ").trim().slice(0, 200);
     }
 
+    function isMain(select) {
+        return select.hasAttribute("data-ese-appeal");
+    }
+
+    /* Superadmində səbəb istəyə bağlıdır — server qeydi özü yazır (`data-doc-optional`, təsdiq dialoqu ilə eyni). */
+    function reasonOptional() {
+        var host = document.querySelector("[data-ese-root]");
+        return !!host && host.getAttribute("data-doc-optional") === "1";
+    }
+
     function hidden(name) {
         return current.cell ? current.cell.querySelector(name) : null;
     }
 
-    function open(select) {
+    /* `typed` — xanada basılan rəqəm (klaviatura ilə açılış): bal sahəsinə köçür, yazı davam edir. */
+    function open(select, typed) {
         if (!select || select.disabled) {
             return; // apellyasiya xanası bağlıdır (server: əvvəlcə 25% nəticəsi) — modal açılmır
         }
         current.select = select;
-        current.cell = select.closest('[data-ese-rt-cell="appeal"]');
-        current.max = Number(select.getAttribute("data-rt-max") || "0") || 0;
+        current.cell = select.closest('[data-ese-rt-cell="appeal"], [data-ese-appeal-cell]');
+        current.max = Number(select.getAttribute(isMain(select) ? "data-appeal-max" : "data-rt-max") || "0") || 0;
         var dlg = dialog();
         if (!dlg || !body()) {
             return;
         }
         setError("");
+        var title = document.getElementById("eseRetakeAppealDialog-title");
+        var titleText = body().getAttribute(isMain(select) ? "data-title-main" : "data-title-retake");
+        if (title && titleText) {
+            title.textContent = titleText;
+        }
         setText("[data-ese-rt-appeal-student]", select.getAttribute("data-student") || "—");
         setText("[data-ese-rt-appeal-max]", String(current.max));
         var currentValue = (select.value || select.getAttribute("data-initial") || "").trim();
         var score = q("[data-ese-rt-appeal-score]");
         if (score) {
             score.max = String(current.max);
-            score.value = currentValue;
+            score.value = typed || currentValue;
         }
         var teacherHidden = hidden("[data-ese-rt-appeal-teacher]");
         var nameHidden = hidden("[data-ese-rt-appeal-teacher-name]");
@@ -163,7 +183,7 @@
         if (!/^\d+$/.test(scoreText) || Number(scoreText) < 0 || Number(scoreText) > current.max) {
             return msg("score");
         }
-        if (!reason) {
+        if (!reason && !reasonOptional()) {
             return msg("reason");
         }
         return "";
@@ -195,7 +215,11 @@
         if (noteHidden) {
             noteHidden.value = reason;
         }
-        if (window.EMSExamScoreEntryRetake) {
+        if (isMain(current.select)) {
+            if (window.EMSExamScoreEntryAppeal) {
+                window.EMSExamScoreEntryAppeal.set(current.select, scoreText);
+            }
+        } else if (window.EMSExamScoreEntryRetake) {
             window.EMSExamScoreEntryRetake.setAppeal(current.select, scoreText);
         }
         var dlg = dialog();

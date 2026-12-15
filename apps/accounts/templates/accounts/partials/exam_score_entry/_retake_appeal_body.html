@@ -1,8 +1,10 @@
-{% load i18n %}{% comment %}Təkrar imtahanın apellyasiya balı — modal (sahib 2026-12-13): (a) düzəlişi EDƏN müəllim, (b) bal, + səbəb
+{% load i18n %}{% comment %}Apellyasiya balı — modal (təkrar imtahan: sahib 2026-12-13; finalın əsas xanası: 2026-12-15): (a) düzəlişi EDƏN müəllim, (b) bal, + səbəb
 (yazılı, EXAMSCORE-02). Ayrı POST YOXDUR — modal siyahı formasının gizli sahələrini (`retake_appeal_teacher__`,
 `retake_appeal_note__`) və apellyasiya seçimini doldurur; yadda saxlama normal «Balları yadda saxla» axını ilə gedir
 (append-only, audit). Müəllim siyahısı `s.appeal_teachers` (açılış müəllimi + aktiv jurnal paylaşımları).{% endcomment %}
 <div class="ese-rt-appeal" data-ese-rt-appeal-body
+     data-title-main="{% trans 'Apellyasiya balı' context 'registrar.exam_score_retake' %}"
+     data-title-retake="{% trans 'Təkrar imtahanın apellyasiyası' context 'registrar.exam_score_retake' %}"
      data-msg-teacher="{% trans 'Apellyasiya düzəlişini edən müəllimi seçin və ya siyahıda yoxdursa adını, soyadını yazın.' context 'registrar.exam_score_retake' %}"
      data-msg-score="{% trans 'Apellyasiya balı 0 ilə maksimum arasında tam ədəd olmalıdır.' context 'registrar.exam_score_retake' %}"
      data-msg-reason="{% trans 'Apellyasiya düzəlişi üçün səbəbi yazın.' context 'registrar.exam_score_retake' %}">
