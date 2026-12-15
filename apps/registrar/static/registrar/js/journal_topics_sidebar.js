@@ -6,6 +6,8 @@
    `data-jd-topics-store`). Defolt: açıq. Görünüş journal_topics_sidebar.css-dədir.
    En dəyişəndən sonra `resize` hadisəsi göndərilir — üfüqi scroll oxları
    (sticky_hscroll.js) və yapışqan başlıq (journal_sticky_head.js) yenidən ölçür.
+   Klikdə keçid yumşaqdır (sahib 2026-12-15): hərəkət vaxtı `.is-topics-moving` qoyulur, bitəndə
+   götürülür. Səhifə açılışında, dar ekranda və «hərəkəti azalt» seçimində keçid yoxdur.
    AJAX-safe: EMSReady (idempotent) + EMSDelegate. CSP: inline kod yoxdur.
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -14,6 +16,8 @@
     var SPLIT = "[data-jd-topics-split]";
     var TOGGLE = "[data-jd-topics-toggle]";
     var COLLAPSED = "is-topics-collapsed";
+    var MOVING = "is-topics-moving";
+    var MOVE_MS = 300; // CSS keçidi .28s + ehtiyat
 
     function readState(key) {
         try {
@@ -49,6 +53,26 @@
         }
     }
 
+    function matches(query) {
+        return typeof window.matchMedia === "function" && window.matchMedia(query).matches;
+    }
+
+    function slide(split, collapsed) {
+        if (!matches("(min-width: 1101px)") || matches("(prefers-reduced-motion: reduce)")) {
+            apply(split, collapsed);
+            notifyResize();
+            return;
+        }
+        window.clearTimeout(split.jdTopicsTimer);
+        split.classList.add(MOVING);
+        void split.offsetWidth; // başlanğıc vəziyyət çəkilsin — gizli siyahıdan keçid buradan başlayır
+        apply(split, collapsed);
+        split.jdTopicsTimer = window.setTimeout(function () {
+            split.classList.remove(MOVING);
+            notifyResize();
+        }, MOVE_MS);
+    }
+
     function notifyResize() {
         window.requestAnimationFrame(function () {
             window.dispatchEvent(new Event("resize"));
@@ -76,8 +100,7 @@
         }
         event.preventDefault();
         var collapsed = !split.classList.contains(COLLAPSED);
-        apply(split, collapsed);
+        slide(split, collapsed);
         writeState(split.dataset.jdTopicsStore, collapsed);
-        notifyResize();
     });
 })();

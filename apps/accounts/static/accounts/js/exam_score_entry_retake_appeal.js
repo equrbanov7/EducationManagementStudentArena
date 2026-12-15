@@ -4,11 +4,11 @@
  *
  *   · (a) apellyasiya düzəlişini EDƏN müəllim seçilir (siyahı `s.appeal_teachers` — açılış müəllimi + paylaşımlar,
  *     sonra təşkilatın müəllimləri; az/eng-tolerant axtarış `data-live-search` → `EMSSearch`). Tapılmasa
- *     «Siyahıda yoxdur» düyməsi ad, soyad sahəsini açır (gizli `retake_appeal_teacher_name__`, id-siz),
- *     (b) bal seçilir, + səbəb (yazılı, EXAMSCORE-02) yazılır;
+ *     «Digər» düyməsi ad, soyad sahəsini açır (gizli `retake_appeal_teacher_name__`, id-siz),
+ *     (b) bal yazılır; müəllim MƏCBURİDİR, səbəb istəyə bağlıdır (sahib 2026-12-15);
  *   · «Təsdiq et» AYRI POST ETMİR — sətrin gizli sahələrini (`retake_appeal_teacher__`, `retake_appeal_note__`) və
  *     apellyasiya seçimini (`EMSExamScoreEntryRetake.setAppeal`) doldurur; yadda saxlama normal «Balları yadda saxla»
- *     axını ilə (append-only, audit). Server eyni qaydanı (rol, tamamlanmış nəticə, müəllim çoxluğu, səbəb) yoxlayır.
+ *     axını ilə (append-only, audit). Server eyni qaydanı (rol, tamamlanmış nəticə, müəllim adı və çoxluğu) yoxlayır.
  *
  * 2026-12-15 (sahib): eyni modal FİNALIN əsas «Apellyasiya balı» xanasınadır (`[data-ese-appeal-cell]`, gizli sahələr
  * `appeal_teacher__` / `appeal_teacher_name__` / `appeal_note__`; `exam_score_entry_appeal.js` açır). Midtermdə modal
@@ -80,7 +80,7 @@
         return q("[data-ese-rt-appeal-manual]");
     }
 
-    /* «Siyahıda yoxdur» rejimi: ad sahəsi açılır, siyahı seçimi təmizlənir (ikisi birlikdə göndərilmir). */
+    /* «Digər» rejimi: ad sahəsi açılır, siyahı seçimi təmizlənir (ikisi birlikdə göndərilmir). */
     function setManual(on, name) {
         var wrap = q("[data-ese-rt-appeal-manual-wrap]");
         var toggle = q("[data-ese-rt-appeal-manual-toggle]");
@@ -110,12 +110,6 @@
 
     function isMain(select) {
         return select.hasAttribute("data-ese-appeal");
-    }
-
-    /* Superadmində səbəb istəyə bağlıdır — server qeydi özü yazır (`data-doc-optional`, təsdiq dialoqu ilə eyni). */
-    function reasonOptional() {
-        var host = document.querySelector("[data-ese-root]");
-        return !!host && host.getAttribute("data-doc-optional") === "1";
     }
 
     function hidden(name) {
@@ -165,6 +159,9 @@
         if (reason) {
             reason.value = (noteHidden && noteHidden.value) || "";
         }
+        if ((select.value || "") !== (select.getAttribute("data-initial") || "") && !manualName && !(teacherHidden && teacherHidden.value)) {
+            setError(msg("teacher")); // bal yazılıb, müəllim yoxdur (köhnə qaralama) — «Yadda saxla» modala qaytarır
+        }
         if (window.EMSOverlay) {
             window.EMSOverlay.open(dlg);
         } else {
@@ -175,16 +172,13 @@
         }
     }
 
-    function validate(teacher, name, scoreText, reason) {
-        // Müəllim MƏCBURİDİR: ya siyahıdan seçilir, ya «Siyahıda yoxdur» ilə ad, soyad yazılır (≥ 3 simvol).
+    function validate(teacher, name, scoreText) {
+        // Müəllim MƏCBURİDİR: ya siyahıdan seçilir, ya «Digər» ilə ad, soyad yazılır (≥ 3 simvol).
         if (!teacher && name.length < 3) {
             return msg("teacher");
         }
         if (!/^\d+$/.test(scoreText) || Number(scoreText) < 0 || Number(scoreText) > current.max) {
             return msg("score");
-        }
-        if (!reason && !reasonOptional()) {
-            return msg("reason");
         }
         return "";
     }
@@ -198,7 +192,11 @@
         var name = manual ? cleanName((manualInput() || {}).value) : "";
         var scoreText = (((q("[data-ese-rt-appeal-score]") || {}).value) || "").trim();
         var reason = (((q("[data-ese-rt-appeal-reason]") || {}).value) || "").trim();
-        var problem = validate(teacher, name, scoreText, reason);
+        var problem = validate(teacher, name, scoreText);
+        var saved = current.select.getAttribute("data-initial") || "";
+        if (!problem && saved && scoreText === saved && (current.select.value || "") === saved) {
+            problem = msg("same"); // eyni bal heç nə yazmır — müəllim düzəlişi səssiz itməsin
+        }
         if (problem) {
             setError(problem);
             return;

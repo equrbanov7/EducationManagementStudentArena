@@ -377,12 +377,23 @@ def require_appeal_reason(note, by_user) -> None:
 
 
 def decide_after_window(
-    *, rules, enrollment_id, kind, reason, note, evidence, sheet, require_justification, by_user=None
+    *,
+    rules,
+    enrollment_id,
+    kind,
+    reason,
+    note,
+    evidence,
+    sheet,
+    require_justification,
+    by_user=None,
+    appeal_cell=False,
 ):
     """Yazılmış balın dəyişdirilməsi (cari dövr) → yazılacaq sətrin növü; qadağandırsa ``ValidationError``.
 
     * ``kind=appeal`` — APELLYASİYA: İmtahan Mərkəzinin rəhbəri və işçisi (sahib 2026-11-18) / RİM rəhbəri /
-      superadmin; yazılı səbəb («Qeyd») finalda məcburidir (2026-12-12; midtermdə yox — 2026-12-15); sənəd (sətrin
+      superadmin; «Apellyasiya balı» xanasında (``appeal_cell``) səbəb istəyə bağlıdır, finalda əvəzinə müəllim
+      adı məcburidir (``exam_score_appeal.resolve_teachers``, 2026-12-15); xanadan kənar yolda səbəb qalır; sənəd (sətrin
       və ya vərəqin faylı) yalnız ``exam.appeal_score_document_required`` yandırılıbsa məcburidir (2026-12-15);
     * ``kind=correction`` — yalnız RİM rəhbəri / superadmin, təqdimatla (səbəb + qeyd; sənəd — açar yandırılıbsa);
     * növ yoxdursa — daxil edənin öz pəncərəsi açıqdırsa ``window_edit`` (sənədsiz), yoxsa rədd.
@@ -390,7 +401,7 @@ def decide_after_window(
     if kind == ExamScoreEntryKind.APPEAL:
         if not rules.can_appeal:
             raise appeal_head_only_error()
-        if rules.appeal_reason_required:
+        if rules.appeal_reason_required and not appeal_cell:
             require_appeal_reason(note, by_user)
         # Sahib 2026-11-19 («sənəd yükləməyə ehtiyac olmasın, indilik opsional olsun»): sənəd yalnız «Sistem
         # tənzimləmələri» → «…apellyasiya balı üçün sənəd məcburidir (midterm və final)» YANDIRILIBSA (defolt: söndürülü).

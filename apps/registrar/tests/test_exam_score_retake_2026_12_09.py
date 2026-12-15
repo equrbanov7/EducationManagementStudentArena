@@ -103,12 +103,13 @@ class RetakeColumnBase(RetakeBase):
             )
         return row["rt"]
 
-    def save(self, user, *, score=None, appeal=None, assessment="final", **extra):
+    def save(self, user, *, score=None, appeal=None, teacher_name="", assessment="final", **extra):
         post = {}
         if score is not None:
             post[f"retake__{self.enrollment.pk}"] = str(score)
         if appeal is not None:
             post[f"retake_appeal__{self.enrollment.pk}"] = str(appeal)
+            post[f"retake_appeal_teacher_name__{self.enrollment.pk}"] = teacher_name
         with bypass_rls():
             return exam_score_retake_write.save_cells(
                 offering=self.offering, post=post, by_user=user, assessment=assessment, **extra
@@ -219,9 +220,10 @@ class RetakeColumnChangeTests(RetakeColumnBase):
         self.assertFalse(self.row(self.teacher, can_appeal=False)["appeal_on"])
         self.assertEqual(self.save(self.teacher, appeal=50)["failed"], 1)  # müəllim apellyasiya yazmır
         with mock.patch("apps.registrar.exam_score_assessment.appeal_document_required", return_value=False):
-            # 2026-12-12 (EXAMSCORE-02): sənəd istəyə bağlıdır, yazılı səbəb isə məcburidir.
-            self.assertEqual(self.save(self.center, appeal=50)["failed"], 1)
-            result = self.save(self.center, appeal=50, note="Apellyasiya ərizəsi №4")
+            # Sahib 2026-12-15: müəllimin adı məcburidir, sənəd və səbəb istəyə bağlıdır.
+            refused = self.save(self.center, appeal=50, note="Apellyasiya ərizəsi №4")
+            self.assertIn("adını, soyadını yazın", refused["errors"][0][1])
+            result = self.save(self.center, appeal=50, teacher_name="Səbinə Əliyeva")
         self.assertEqual(result["written"], 1, result)
         with bypass_rls():
             app.refresh_from_db()

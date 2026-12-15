@@ -12,7 +12,7 @@
  *
  * Sahib 2026-12-15: MİDTERMDƏ modal yoxdur — xana sadə seçimdir, yalnız apellyasiya xanaları dəyişibsə «Yadda saxla»
  * birbaşa yazır (`simple` / `justify`); FİNALDA xanaya klik modal açır (`opensModal` → `_retake_appeal.js`: müəllim +
- * bal + səbəb gizli sahələrə düşür, sətir `selfDoc` olur — ortaq «Qeyd» tələb etmir).
+ * bal, istəyə bağlı səbəb gizli sahələrə düşür). Finalda müəllim adı MƏCBURİDİR, səbəb yox (sahib 2026-12-15, ardı).
  *
  * CSP: inline yoxdur. AJAX-safe: `EMSDelegate` (açar `change|[data-ese-appeal]` — yalnız burada).
  */
@@ -71,10 +71,9 @@
         return el ? (el.value || "").trim() : "";
     }
 
-    /* Modal həm müəllimi (siyahıdan və ya əl ilə yazılmış ad), həm səbəbi bu xanaya yazıbmı. */
+    /* Modal müəllimi (siyahıdan və ya «Digər» ilə yazılmış ad) bu xanaya yazıbmı. */
     function documented(cell) {
-        return !!((valueOf(cell, "[data-ese-rt-appeal-teacher]") || valueOf(cell, "[data-ese-rt-appeal-teacher-name]")) &&
-            valueOf(cell, "[data-ese-rt-appeal-note]"));
+        return !!(valueOf(cell, "[data-ese-rt-appeal-teacher]") || valueOf(cell, "[data-ese-rt-appeal-teacher-name]"));
     }
 
     function clearModal(cell) {
@@ -86,7 +85,7 @@
     }
 
     function cellOf(input) {
-        return input.closest("[data-ese-appeal-cell]"); // yalnız finalda (server `s.appeal_modal`)
+        return input.closest('[data-ese-appeal-cell], [data-ese-rt-cell="appeal"]'); // yalnız finalda (server `s.appeal_modal`)
     }
 
     function setValue(input, value) {
@@ -120,7 +119,7 @@
         /* Xana finaldadırsa dropdown yerinə modal açılır; açıldısa `true`. */
         opensModal: function (input, typed) {
             var modal = window.EMSExamScoreEntryRetakeAppeal;
-            if (!input || input.disabled || !input.hasAttribute("data-ese-appeal") || !cellOf(input) || !modal) {
+            if (!input || input.disabled || !cellOf(input) || !modal) {
                 return false;
             }
             modal.open(input, typed);
@@ -157,7 +156,7 @@
                 return { kind: ctx.mode, note: true };
             }
             var byMode = ctx.mode === "appeal" && edited;
-            var note = !simple(host) && (byMode || items.some(function (item) { return !item.selfDoc; }));
+            var note = !simple(host) && byMode; // xanada səbəb istəyə bağlıdır, müəllim adını modal tələb edir
             var file = ctx.file && (byMode || items.length > 0);
             return { kind: note || file ? "appeal" : "", note: note };
         },
@@ -170,18 +169,18 @@
                     list.push({
                         name: input.getAttribute("data-student") || "",
                         old: input.getAttribute("data-initial") || "",
-                        value: (input.value || "").trim(),
-                        selfDoc: documented(cellOf(input))
+                        value: (input.value || "").trim()
                     });
                 }
             });
             return list;
         },
-        /* İlk etibarsız xana (yoxdursa null). */
+        /* İlk etibarsız və ya (finalda) müəllimi yazılmamış xana (yoxdursa null). */
         invalid: function (host) {
             var bad = null;
             inputs(host).forEach(function (input) {
-                if (!bad && paint(input).invalid) {
+                var s = paint(input);
+                if (!bad && (s.invalid || (s.dirty && cellOf(input) && !documented(cellOf(input))))) {
                     bad = input;
                 }
             });

@@ -47,6 +47,8 @@ _CTX = "registrar.exam_score_retake"
 #: POST açarları — imtahan xanasının ``score__<enr>`` / ``appeal__<enr>`` qardaşları.
 SCORE_PREFIX = "retake__"
 APPEAL_PREFIX = "retake_appeal__"
+#: «Digər» — əl ilə yazılan müəllim adının uzunluq hədləri.
+APPEAL_TEACHER_NAME_MIN, APPEAL_TEACHER_NAME_MAX = 3, 200
 
 #: Xananın açıla biləcəyi statuslar: şans verilib (ilk yazı) və ya nəticə yazılıb (düzəliş / apellyasiya).
 OPEN_STATUSES = frozenset({RetakeStatus.EXAM_GRANTED, RetakeStatus.COMPLETED})
@@ -103,6 +105,17 @@ def appeal_note_message() -> str:
 
 def appeal_teacher_message() -> str:
     return pgettext(_CTX, "Apellyasiya düzəlişini edən müəllimi seçin.")
+
+
+def appeal_teacher_required_message() -> str:
+    """Sahib 2026-12-15: finalda və 25 %-də müəllimin adı MƏCBURİDİR (siyahıdan və ya «Digər» ilə), səbəb yox."""
+    return pgettext(_CTX, "Apellyasiya düzəlişini edən müəllimi seçin və ya siyahıda yoxdursa adını, soyadını yazın.")
+
+
+def clean_teacher_name(raw) -> str:
+    """Əl ilə yazılmış ad, soyad: boşluqlar yığılır; 3 simvoldan qısadırsa ad sayılmır."""
+    name = " ".join(str(raw or "").split())[:APPEAL_TEACHER_NAME_MAX]
+    return name if len(name) >= APPEAL_TEACHER_NAME_MIN else ""
 
 
 # ── Apellyasiya düzəlişini edən müəllim (sahib 2026-12-13) ───────────────────

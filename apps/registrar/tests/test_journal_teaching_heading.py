@@ -260,13 +260,25 @@ class SubgroupPlanHoursTests(TestCase):
 
     def test_split_journal_shows_the_total_across_groups(self):
         """Sahib 2026-12-15 (234 BİO az): 30 + 30 + 30 = 90 — tələbənin 60 saatı ilə yanaşı ayrıca göstərilir."""
-        from apps.registrar.journal_teaching_heading import _groups_total
+        from apps.registrar import journal_teaching_heading as heading
+
+        def _groups_total(kinds, groups=(1, 2)):
+            with (
+                patch("apps.registrar.lab_groups.offering_groups", return_value=list(groups)),
+                patch("apps.registrar.seminar_groups.offering_groups", return_value=[]),
+            ):
+                return heading._groups_total(None, kinds)
 
         lab = {"held": 26, "planned": 30}
         kinds = [{"kind": "lecture", "held": 24, "planned": 30}, {"kind": "lab", "held": 26, "parts": [lab, dict(lab)]}]
         self.assertEqual({"held": 76, "total": 90, "remaining": 14}, _groups_total(kinds))
         self.assertIsNone(_groups_total(kinds[:1]))  # bölünməyib — bir hesab kifayətdir
         self.assertIsNone(_groups_total([{"kind": "lecture", "held": 24}, kinds[1]]))  # plan natamamdır
+        self.assertIsNone(_groups_total(kinds, groups=(1, 2, 3)))  # Lab-3-ün hələ dərsi yoxdur — yarımçıq cəm yazılmır
+        over = [{"kind": "lab", "held": 30, "parts": [{"held": 40, "planned": 30}, {"held": 20, "planned": 30}]}]
+        self.assertEqual(10, _groups_total(over)["remaining"])  # bir qrupun artığı başqasının qalanını örtmür
+        ahead = [{"kind": "lab", "held": 20, "parts": [{"held": 20, "planned": 30, "ahead": 10}, dict(lab)]}]
+        self.assertEqual(4, _groups_total(ahead)["remaining"])  # jurnala yazılmış gələcək dərs «qalan»dan çıxılır
 
     def test_whole_group_seminar_counts_toward_every_seminar_part(self):
         from apps.registrar.journal_teaching_heading import _split_parts

@@ -133717,10 +133717,6 @@ msgid "Apellyasiya düzəlişini edən müəllimi seçin."
 msgstr "Wählen Sie die Lehrkraft, die die Einspruchskorrektur vornimmt."
 
 msgctxt "registrar.exam_score_retake"
-msgid "Apellyasiya düzəlişini edən müəllimi və balı seçin, səbəbi yazın. Yadda saxlayanda apellyasiya balı əsas götürülür."
-msgstr "Wählen Sie die Lehrkraft und die Punktzahl und geben Sie den Grund an. Beim Speichern gilt die Einspruchspunktzahl."
-
-msgctxt "registrar.exam_score_retake"
 msgid "Müəllimin adı və ya soyadı…"
 msgstr "Vor- oder Nachname der Lehrkraft…"
 
@@ -133733,16 +133729,8 @@ msgid "Məs.: Aygün Məmmədova"
 msgstr "Z. B.: Aygün Məmmədova"
 
 msgctxt "registrar.exam_score_retake"
-msgid "Siyahıda yoxdur — adını, soyadını yazın"
-msgstr "Nicht in der Liste — Vor- und Nachnamen eingeben"
-
-msgctxt "registrar.exam_score_retake"
 msgid "Səbəb (apellyasiya qərarı)"
 msgstr "Grund (Einspruchsentscheidung)"
-
-msgctxt "registrar.exam_score_retake"
-msgid "Tapılmadı — aşağıdakı «Siyahıda yoxdur» ilə adı yazın"
-msgstr "Nicht gefunden — Namen unten über «Nicht in der Liste» eingeben"
 
 msgctxt "registrar.exam_score_retake"
 msgid "Təkrar imtahanın apellyasiyası"
@@ -134214,3 +134202,19 @@ msgstr "Pro Studierende/n"
 msgctxt "registrar.journal"
 msgid "Bütün qruplar üzrə"
 msgstr "Über alle Gruppen"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Digər — müəllim siyahıda yoxdur, adını, soyadını yazın"
+msgstr "Andere — Lehrkraft nicht in der Liste, Vor- und Nachnamen eingeben"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tapılmadı — aşağıdakı «Digər» ilə adını, soyadını yazın"
+msgstr "Nicht gefunden — Namen unten über „Andere“ eingeben"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bal dəyişməyib — yazılmış baldan fərqli bal daxil edin."
+msgstr "Die Punktzahl ist unverändert — geben Sie eine andere als die gespeicherte ein."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi və balı yazın, səbəb istəyə bağlıdır. Yadda saxlayanda apellyasiya balı əsas götürülür."
+msgstr "Geben Sie die Lehrkraft der Einspruchskorrektur und die Punktzahl ein; der Grund ist optional. Nach dem Speichern gilt die Einspruchspunktzahl."

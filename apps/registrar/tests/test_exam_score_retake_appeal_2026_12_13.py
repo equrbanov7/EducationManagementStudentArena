@@ -72,11 +72,13 @@ class RetakeAppealTeacherTests(RetakeColumnBase):
         self.assertEqual(result["failed"], 1)
         self.assertIn(exam_score_retake.appeal_teacher_message(), result["errors"][0][1])
 
-    def test_appeal_note_from_modal_satisfies_reason(self):
-        # Ortaq «Qeyd» yoxdur — modalın sətir qeydi EXAMSCORE-02 tələbini ödəyir.
+    def test_teacher_is_required_and_the_reason_is_optional(self):
+        """Sahib 2026-12-15: «səbəb yazmaq məcburi deyil, müəllim adı yazmaq sadəcə məcburi olsun»."""
         self.granted()
         self.save(self.teacher, score=30)
-        result = self._appeal(self.center, score=50, teacher=self.teacher.pk, note="Komissiya qərarı ilə düzəldildi")
+        refused = self._appeal(self.center, score=50, note="Komissiya qərarı ilə düzəldildi")
+        self.assertEqual((refused["written"], refused["failed"]), (0, 1), refused)
+        result = self._appeal(self.center, score=50, teacher=self.teacher.pk, note="")
         self.assertEqual(result["written"], 1, result)
 
     def test_appeal_teacher_choices_lists_offering_instructor(self):

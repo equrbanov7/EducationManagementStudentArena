@@ -132034,10 +132034,6 @@ msgid "Apellyasiya düzəlişini edən müəllimi seçin."
 msgstr "Select the teacher making the appeal correction."
 
 msgctxt "registrar.exam_score_retake"
-msgid "Apellyasiya düzəlişini edən müəllimi və balı seçin, səbəbi yazın. Yadda saxlayanda apellyasiya balı əsas götürülür."
-msgstr "Select the teacher making the appeal correction and the score, and write the reason. On save, the appeal score is used."
-
-msgctxt "registrar.exam_score_retake"
 msgid "Müəllimin adı və ya soyadı…"
 msgstr "Teacher's first or last name…"
 
@@ -132050,16 +132046,8 @@ msgid "Məs.: Aygün Məmmədova"
 msgstr "E.g.: Aygün Məmmədova"
 
 msgctxt "registrar.exam_score_retake"
-msgid "Siyahıda yoxdur — adını, soyadını yazın"
-msgstr "Not on the list — type the full name"
-
-msgctxt "registrar.exam_score_retake"
 msgid "Səbəb (apellyasiya qərarı)"
 msgstr "Reason (appeal decision)"
-
-msgctxt "registrar.exam_score_retake"
-msgid "Tapılmadı — aşağıdakı «Siyahıda yoxdur» ilə adı yazın"
-msgstr "Not found — use «Not on the list» below to type the name"
 
 msgctxt "registrar.exam_score_retake"
 msgid "Təkrar imtahanın apellyasiyası"
@@ -132529,3 +132517,19 @@ msgstr "Per student"
 msgctxt "registrar.journal"
 msgid "Bütün qruplar üzrə"
 msgstr "Across all groups"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Digər — müəllim siyahıda yoxdur, adını, soyadını yazın"
+msgstr "Other — the teacher is not in the list, type their full name"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tapılmadı — aşağıdakı «Digər» ilə adını, soyadını yazın"
+msgstr "Not found — type the full name using “Other” below"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bal dəyişməyib — yazılmış baldan fərqli bal daxil edin."
+msgstr "The score has not changed — enter a score different from the saved one."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi və balı yazın, səbəb istəyə bağlıdır. Yadda saxlayanda apellyasiya balı əsas götürülür."
+msgstr "Enter the teacher who made the appeal correction and the score; the reason is optional. Once saved, the appeal score is used."

@@ -132236,10 +132236,6 @@ msgid "Apellyasiya düzəlişini edən müəllimi seçin."
 msgstr "Выберите преподавателя, вносящего исправление по апелляции."
 
 msgctxt "registrar.exam_score_retake"
-msgid "Apellyasiya düzəlişini edən müəllimi və balı seçin, səbəbi yazın. Yadda saxlayanda apellyasiya balı əsas götürülür."
-msgstr "Выберите преподавателя, вносящего исправление по апелляции, и балл, укажите причину. При сохранении учитывается балл апелляции."
-
-msgctxt "registrar.exam_score_retake"
 msgid "Müəllimin adı və ya soyadı…"
 msgstr "Имя или фамилия преподавателя…"
 
@@ -132252,16 +132248,8 @@ msgid "Məs.: Aygün Məmmədova"
 msgstr "Напр.: Aygün Məmmədova"
 
 msgctxt "registrar.exam_score_retake"
-msgid "Siyahıda yoxdur — adını, soyadını yazın"
-msgstr "Нет в списке — впишите имя и фамилию"
-
-msgctxt "registrar.exam_score_retake"
 msgid "Səbəb (apellyasiya qərarı)"
 msgstr "Причина (решение по апелляции)"
-
-msgctxt "registrar.exam_score_retake"
-msgid "Tapılmadı — aşağıdakı «Siyahıda yoxdur» ilə adı yazın"
-msgstr "Не найдено — впишите имя через «Нет в списке» ниже"
 
 msgctxt "registrar.exam_score_retake"
 msgid "Təkrar imtahanın apellyasiyası"
@@ -132732,3 +132720,19 @@ msgstr "На одного студента"
 msgctxt "registrar.journal"
 msgid "Bütün qruplar üzrə"
 msgstr "По всем группам"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Digər — müəllim siyahıda yoxdur, adını, soyadını yazın"
+msgstr "Другое — преподавателя нет в списке, введите имя и фамилию"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tapılmadı — aşağıdakı «Digər» ilə adını, soyadını yazın"
+msgstr "Не найдено — введите имя и фамилию через «Другое» ниже"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bal dəyişməyib — yazılmış baldan fərqli bal daxil edin."
+msgstr "Балл не изменился — введите балл, отличный от сохранённого."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi və balı yazın, səbəb istəyə bağlıdır. Yadda saxlayanda apellyasiya balı əsas götürülür."
+msgstr "Укажите преподавателя, внёсшего исправление по апелляции, и балл; причина необязательна. После сохранения используется балл апелляции."

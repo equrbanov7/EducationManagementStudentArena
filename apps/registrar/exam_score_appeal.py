@@ -39,7 +39,7 @@ APPEAL = ExamScoreEntryKind.APPEAL
 CONCESSION = ExamScoreEntryKind.CONCESSION
 #: POST açarı: ``appeal__<enrollment_id>`` — imtahan balının ``score__<enrollment_id>`` qardaşı.
 FIELD_PREFIX = "appeal__"
-#: Finalın apellyasiya modalı (sahib 2026-12-15) — düzəlişi edən müəllim (siyahıdan id və ya əl ilə ad) + səbəb, sətir-sətir.
+#: Finalın apellyasiya modalı (sahib 2026-12-15) — düzəlişi edən müəllim (məcburi: siyahıdan id və ya əl ilə ad) + səbəb (istəyə bağlı).
 TEACHER_PREFIX = "appeal_teacher__"
 TEACHER_NAME_PREFIX = "appeal_teacher_name__"
 NOTE_PREFIX = "appeal_note__"
@@ -207,11 +207,17 @@ def resolve_teachers(cells, *, offering, assessment) -> tuple:
 
     Sahib 2026-12-15: ad YALNIZ MƏLUMAT xarakterlidir — tarixçədə qalır, müəllim daxil heç kimə bildiriş getmir.
     Siyahıdakı id serverdə açılışın müəllim çoxluğuna görə həll olunur (klientə etibar yoxdur); siyahıda olmayan
-    müəllimin adı əl ilə yazılır (id yoxdur). Midtermdə modal yoxdur — göndərilsə də nəzərə alınmır.
+    müəllimin adı əl ilə yazılır (id yoxdur). Finalda ad MƏCBURİDİR, səbəb istəyə bağlıdır; midtermdə modal yoxdur —
+    göndərilsə də nəzərə alınmır.
     """
-    if assessment != ExamAssessment.FINAL or not any(row.get("teacher_id") or row.get("teacher_name") for row in cells):
+    if assessment != ExamAssessment.FINAL or not cells:
         return cells, {}
-    from .exam_score_retake import appeal_teacher_message, appeal_teacher_names
+    from .exam_score_retake import (
+        appeal_teacher_message,
+        appeal_teacher_names,
+        appeal_teacher_required_message,
+        clean_teacher_name,
+    )
 
     names = appeal_teacher_names(offering) if any(row.get("teacher_id") for row in cells) else {}
     kept, rejected = [], {}
@@ -220,7 +226,10 @@ def resolve_teachers(cells, *, offering, assessment) -> tuple:
         if teacher_id and teacher_id not in names:
             rejected[str(row["enrollment_id"])] = appeal_teacher_message()
             continue
-        name = names.get(teacher_id) or " ".join(str(row.get("teacher_name") or "").split())
+        name = names.get(teacher_id) or clean_teacher_name(row.get("teacher_name"))
+        if not name:
+            rejected[str(row["enrollment_id"])] = appeal_teacher_required_message()
+            continue
         kept.append({**row, "decided_by_id": teacher_id or None, "decided_by_name": name[:TEACHER_NAME_MAX]})
     return kept, rejected
 

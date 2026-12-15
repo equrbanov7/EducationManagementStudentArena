@@ -100,7 +100,7 @@ def summarize(offering, *, personal_actor=None, scope=None, joint_plan=True):
     if personal_actor is None and joint_plan:
         # Yalnız başlıq üçün — «+ Yeni dərs» həddi (``joint_plan=False``) növ planını oxumur, əlavə sorğu lazım deyil.
         _attach_official_plan(offering, result["kinds"])
-        result["groups"] = _groups_total(result["kinds"])
+        result["groups"] = _groups_total(offering, result["kinds"])
     if personal_actor is not None:
         result["history"] = _summary(offering, permitted, total=None)
         result["others"] = _other_shares(offering, plan, lessons) if plan else []
@@ -251,11 +251,15 @@ def _split_parts(offering, kinds, lessons):
         field, label = spec
         held: dict = {}
         shared = 0
+        ahead: dict = {}  # gələcək tarixli dərslər: «keçirilib»ə düşmür, «qalan»dan çıxılır
         for lesson in lessons:
             if lesson.kind != row["kind"]:
                 continue
-            hours = int(lesson.hours or 0) if lesson.date is None or lesson.date <= today else 0
+            future = lesson.date is not None and lesson.date > today
+            hours = 0 if future else int(lesson.hours or 0)
             number = getattr(lesson, field, None)
+            if future:
+                ahead[number] = ahead.get(number, 0) + int(lesson.hours or 0)
             if number:
                 held[number] = held.get(number, 0) + hours
             elif not getattr(lesson, "lab_group", None) and not getattr(lesson, "seminar_group", None):
@@ -265,7 +269,12 @@ def _split_parts(offering, kinds, lessons):
         planned = row.get("planned")
         share = int(planned) // len(held) if planned else None
         row["parts"] = [
-            {"label": label(number, offering), "held": shared + hours, "planned": share}
+            {
+                "label": label(number, offering),
+                "held": shared + hours,
+                "planned": share,
+                "ahead": ahead.get(None, 0) + ahead.get(number, 0),
+            }
             for number, hours in sorted(held.items())
         ]
 
@@ -298,17 +307,28 @@ def _attach_official_plan(offering, kinds):
     kinds.sort(key=lambda row: {"lecture": 0, "seminar": 1, "lab": 2}.get(row["kind"], 9))
 
 
-def _groups_total(kinds):
+def _groups_total(offering, kinds):
     """Sahib 2026-12-15 (234 BİO az): çiplər 30 + 30 + 30 = 90 idi, sətir isə «50 / 60 · qalan 10» — 60 BİR TƏLƏBƏNİN
-    saatıdır (Lab-1 və Lab-2 paraleldir). Bölünmüş jurnalda çiplərin cəmi də ayrıca göstərilir; hissə və ya növ
-    plansızdırsa ``None`` (yarımçıq cəm yazılmır)."""
+    saatıdır (Lab-1 və Lab-2 paraleldir). Bölünmüş jurnalda çiplərin cəmi də ayrıca göstərilir. Hissə və ya növ
+    plansızdırsa, yaxud hansısa alt qrupun hələ dərsi (çipi) yoxdursa ``None`` — yarımçıq cəm yazılmır. «Qalan» hər
+    qrup üçün ayrıca hesablanır: bir qrupun artıq saatı başqasının qalan saatını örtmür."""
+    from . import lab_groups, seminar_groups
+
     if not any(row.get("parts") for row in kinds):
         return None
+    for row in kinds:
+        source = {"seminar": seminar_groups, "lab": lab_groups}.get(row["kind"])
+        groups = source.offering_groups(offering) if source is not None else []
+        if len(groups) > 1 and len(row.get("parts") or []) < len(groups):
+            return None
     cells = [cell for row in kinds for cell in (row.get("parts") or [row])]
     if not all(cell.get("planned") for cell in cells):
         return None
     held, total = (sum(int(cell[key] or 0) for cell in cells) for key in ("held", "planned"))
-    return {"held": held, "total": total, "remaining": max(0, total - held)}
+    remaining = sum(
+        max(0, int(cell["planned"]) - int(cell["held"] or 0) - int(cell.get("ahead") or 0)) for cell in cells
+    )
+    return {"held": held, "total": total, "remaining": remaining}
 
 
 def _other_shares(offering, plan, lessons):
@@ -360,11 +380,13 @@ def _summary(offering, lessons, *, total, per_student=False):
     labels = dict(kind_choices(offering))
     by_kind, scheduled_total = {}, 0
     for lesson in lessons:
-        row = by_kind.setdefault(lesson.kind, {"held": 0, "teachers": {}})
+        row = by_kind.setdefault(lesson.kind, {"held": 0, "ahead": 0, "teachers": {}})
         hours = int(lesson.hours or 0)
         scheduled_total += hours
         if lesson.date is None or lesson.date <= today:
             row["held"] += hours
+        else:
+            row["ahead"] += hours
         # Ownership and data-entry authorship never prove who actually taught an anonymous lesson.
         teacher = lesson.instructor
         name = (
@@ -378,6 +400,7 @@ def _summary(offering, lessons, *, total, per_student=False):
             "kind": kind,
             "label": labels.get(kind, kind),
             "held": data["held"],
+            "ahead": data["ahead"],
             "teachers": list(data["teachers"].values()),
         }
         for kind, data in by_kind.items()

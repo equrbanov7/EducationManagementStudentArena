@@ -7,7 +7,7 @@
      * "0" — dialoqda sənəd sahəsi qalır, ulduz gizli, «(istəyə bağlı)» görünür; sənədsiz göndəriş KEÇİR;
      * "1" — ulduz görünür; sənədsiz göndəriş dayanır, «sənədi seçin» deyilir.
    Sahib 2026-12-15 (ardı): MİDTERMDƏ modal və səbəb yoxdur — yalnız apellyasiya xanası dəyişibsə «Yadda saxla» birbaşa
-   yazır; FİNALDA xana modal açır (müəllim + bal + səbəb), modalsız apellyasiyada «Qeyd» məcburidir (EXAMSCORE-02).
+   yazır; FİNALDA xana modal açır: müəllimin adı (siyahıdan və ya «Digər» ilə) MƏCBURİ, səbəb istəyə bağlıdır.
    Fayllar OLDUĞU KİMİ icra olunur (ems_ajax_init + exam_score_entry + _columns + _keys + _appeal + _retake_appeal + _confirm).
    ═══════════════════════════════════════════════════════════════════════════ */
 "use strict";
@@ -58,7 +58,7 @@ function row(enrollment, value, max, modal) {
 const MODAL_HTML =
     '<div id="eseRetakeAppealDialog" hidden><h2 id="eseRetakeAppealDialog-title">Təkrar</h2>' +
     '<div data-ese-rt-appeal-body data-title-main="Apellyasiya balı" data-title-retake="Təkrar" data-msg-teacher="teacher"' +
-    ' data-msg-score="score" data-msg-reason="reason"><b data-ese-rt-appeal-student></b>' +
+    ' data-msg-score="score" data-msg-same="same"><b data-ese-rt-appeal-student></b>' +
     '<select data-ese-rt-appeal-teacher><option value="">—</option><option value="t1">Müəllim 1</option><option value="t2">Müəllim 2</option></select>' +
     '<button type="button" data-ese-rt-appeal-manual-toggle></button>' +
     '<label data-ese-rt-appeal-manual-wrap hidden><input data-ese-rt-appeal-manual></label>' +
@@ -120,6 +120,10 @@ const $ = (window, selector) => window.document.querySelector(selector);
 /* İM işçisi apellyasiya balını seçir, «Balları yadda saxla» → təsdiq dialoqu, «Qeyd» doldurulur. */
 function openAppealDialog(window, { note = "Apellyasiya ərizəsi №7" } = {}) {
     const appeal = $(window, '[name="appeal__e1"]');
+    const teacher = $(window, '[name="appeal_teacher__e1"]');
+    if (teacher) {
+        teacher.value = "t1"; // final: modal müəllimi yazıb
+    }
     appeal.value = "25";
     appeal.dispatchEvent(new window.Event("change", { bubbles: true }));
     $(window, "[data-ese-save]").dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
@@ -234,6 +238,9 @@ test("final: the cell opens the modal; teacher + reason travel in the row, no sh
     assert.equal($(window, "#eseRetakeAppealDialog-title").textContent, "Apellyasiya balı");
     fillModal(window, { teacher: "" });
     assert.equal($(window, "[data-ese-rt-appeal-error]").textContent, "teacher");
+    fillModal(window, { manual: "Ay" }); // «Digər»: ad 3 simvoldan qısadır
+    assert.equal($(window, "[data-ese-rt-appeal-error]").textContent, "teacher");
+    click(window, "[data-ese-rt-appeal-manual-toggle]");
     fillModal(window);
     assert.equal($(window, "#eseRetakeAppealDialog").hidden, true);
     assert.equal($(window, '[name="appeal__e1"]').value, "33");
@@ -267,53 +274,83 @@ test("final: a typed teacher name counts; digits open the modal; Backspace clear
     window.close();
 });
 
-for (const assessment of ["final"]) {
-    test(`${assessment}: setting OFF — the document field stays but is optional; no-file save goes through`, async () => {
-        const { window, pings } = makeWindow({ assessment, required: false });
-        await settle();
-        openAppealDialog(window);
-        assert.equal($(window, "#eseSaveDialog").hidden, false, "the confirm dialog opens");
-        assert.equal($(window, "[data-ese-just]").hidden, false, "the appeal block is shown");
-        assert.ok($(window, "[data-ese-just-file]"), "the file field is still there");
-        assert.equal($(window, "[data-ese-file-req]").hidden, true, "no required star");
-        assert.equal($(window, "[data-ese-file-opt]").hidden, false, "«(istəyə bağlı)» is shown");
-        assert.equal($(window, "[data-ese-scan-status]").hidden, true, "no «file missing» status");
-        const ev = submit(window);
-        await settle();
-        assert.equal($(window, "[data-ese-dialog-error]").hidden, true, "no «choose the document» error");
-        assert.equal(pings.length, 1, "the submit proceeds to the pre-POST reachability check");
-        assert.equal(ev.defaultPrevented, true); // ping first, then the same form is re-submitted
-        window.close();
-    });
+test("final: the reason is optional — only the teacher and the score go through, no second question", async () => {
+    const { window, pings, sent } = makeWindow({ assessment: "final", required: false });
+    await settle();
+    openCell(window);
+    fillModal(window, { manual: "Aygün Məmmədova", reason: "" });
+    assert.equal($(window, "#eseRetakeAppealDialog").hidden, true);
+    assert.equal($(window, '[name="appeal_note__e1"]').value, "");
+    click(window, "[data-ese-save]");
+    assert.equal($(window, "#eseSaveDialog").hidden, false, "the confirm dialog opens");
+    assert.equal($(window, "[data-ese-just]").hidden, true, "neither note nor document is asked");
+    submit(window);
+    await settle();
+    await settle();
+    assert.deepEqual([pings.length, sent.length], [1, 1]);
+    window.close();
+});
 
-    test(`${assessment}: setting ON — the document is required; no-file save is held`, async () => {
-        const { window, pings } = makeWindow({ assessment, required: true });
-        await settle();
-        openAppealDialog(window);
-        assert.equal($(window, "[data-ese-file-req]").hidden, false, "required star shown");
-        assert.equal($(window, "[data-ese-file-opt]").hidden, true, "«(istəyə bağlı)» hidden");
-        const ev = submit(window);
-        await settle();
-        assert.equal(ev.defaultPrevented, true);
-        assert.equal(pings.length, 0, "nothing is sent");
-        assert.equal($(window, "[data-ese-dialog-error]").textContent, "need-appeal");
-        window.close();
-    });
+test("final: a score without a teacher (old draft) reopens the modal instead of the confirm dialog", async () => {
+    const { window, sent } = makeWindow({ assessment: "final", required: false });
+    await settle();
+    pick(window, "25");
+    click(window, "[data-ese-save]");
+    assert.equal($(window, "#eseSaveDialog").hidden, true);
+    assert.equal($(window, "#eseRetakeAppealDialog").hidden, false);
+    assert.equal($(window, "[data-ese-rt-appeal-error]").textContent, "teacher");
+    assert.equal(sent.length, 0);
+    window.close();
+});
 
-    test(`${assessment}: the written reason is required in both states`, async () => {
-        for (const required of [false, true]) {
-            const { window, pings } = makeWindow({ assessment, required });
-            await settle();
-            openAppealDialog(window, { note: "  " });
-            const ev = submit(window);
-            await settle();
-            assert.equal(ev.defaultPrevented, true);
-            assert.equal(pings.length, 0);
-            assert.equal($(window, "[data-ese-dialog-error]").textContent, "need-appeal-note");
-            window.close();
-        }
-    });
-}
+test("final: confirming the already saved score says nothing will be written", async () => {
+    const { window } = makeWindow({ assessment: "final", required: false });
+    await settle();
+    const appeal = $(window, '[name="appeal__e1"]');
+    appeal.value = "25";
+    appeal.setAttribute("data-initial", "25");
+    openCell(window);
+    fillModal(window, { score: "25" });
+    assert.equal($(window, "[data-ese-rt-appeal-error]").textContent, "same");
+    assert.equal($(window, "#eseRetakeAppealDialog").hidden, false);
+    window.close();
+});
+
+test("final: setting ON — the document is required; no-file save is held", async () => {
+    const { window, pings } = makeWindow({ assessment: "final", required: true });
+    await settle();
+    openAppealDialog(window, { note: "" });
+    assert.equal($(window, "[data-ese-file-req]").hidden, false, "required star shown");
+    assert.equal($(window, "[data-ese-file-opt]").hidden, true, "«(istəyə bağlı)» hidden");
+    const ev = submit(window);
+    await settle();
+    assert.equal(ev.defaultPrevented, true);
+    assert.equal(pings.length, 0, "nothing is sent");
+    assert.equal($(window, "[data-ese-dialog-error]").textContent, "need-appeal");
+    window.close();
+});
+
+test("midterm: a score typed while the direct save is being checked still asks for confirmation", async () => {
+    const { window, sent } = makeWindow({ assessment: "midterm", required: false });
+    await settle();
+    let answer;
+    window.fetch = () => new Promise((resolve) => { answer = resolve; });
+    pick(window, "25");
+    click(window, "[data-ese-save]");
+    const score = $(window, '[name="q__e2__1"]');
+    score.disabled = false;
+    score.innerHTML += '<option value="15">15</option>';
+    score.value = "15";
+    score.dispatchEvent(new window.Event("change", { bubbles: true }));
+    click(window, "[data-ese-save]"); // yoxlama gedir — klik gözləyir
+    assert.equal($(window, "#eseSaveDialog").hidden, true);
+    answer({ status: 200, redirected: false });
+    await settle();
+    await settle();
+    assert.equal(sent.length, 0, "nothing is sent without a confirmation");
+    assert.equal($(window, "#eseSaveDialog").hidden, false);
+    window.close();
+});
 
 /* 2026-12-15 (sahib): RİM düzəlişi / bitmiş dövr — `data-change-doc-required`; səbəb və qeyd məcburi qalır. */
 for (const changeRequired of [false, true]) {

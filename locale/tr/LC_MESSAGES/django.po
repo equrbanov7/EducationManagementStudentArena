@@ -131128,10 +131128,6 @@ msgid "Apellyasiya düzəlişini edən müəllimi seçin."
 msgstr "İtiraz düzeltmesini yapan öğretmeni seçin."
 
 msgctxt "registrar.exam_score_retake"
-msgid "Apellyasiya düzəlişini edən müəllimi və balı seçin, səbəbi yazın. Yadda saxlayanda apellyasiya balı əsas götürülür."
-msgstr "İtiraz düzeltmesini yapan öğretmeni ve puanı seçin, nedeni yazın. Kaydedildiğinde itiraz puanı esas alınır."
-
-msgctxt "registrar.exam_score_retake"
 msgid "Müəllimin adı və ya soyadı…"
 msgstr "Öğretmenin adı veya soyadı…"
 
@@ -131144,16 +131140,8 @@ msgid "Məs.: Aygün Məmmədova"
 msgstr "Örn.: Aygün Məmmədova"
 
 msgctxt "registrar.exam_score_retake"
-msgid "Siyahıda yoxdur — adını, soyadını yazın"
-msgstr "Listede yok — adını ve soyadını yazın"
-
-msgctxt "registrar.exam_score_retake"
 msgid "Səbəb (apellyasiya qərarı)"
 msgstr "Neden (itiraz kararı)"
-
-msgctxt "registrar.exam_score_retake"
-msgid "Tapılmadı — aşağıdakı «Siyahıda yoxdur» ilə adı yazın"
-msgstr "Bulunamadı — aşağıdaki «Listede yok» ile adı yazın"
 
 msgctxt "registrar.exam_score_retake"
 msgid "Təkrar imtahanın apellyasiyası"
@@ -131620,3 +131608,19 @@ msgstr "Bir öğrenci için"
 msgctxt "registrar.journal"
 msgid "Bütün qruplar üzrə"
 msgstr "Tüm gruplar için"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Digər — müəllim siyahıda yoxdur, adını, soyadını yazın"
+msgstr "Diğer — öğretmen listede yok, adını ve soyadını yazın"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tapılmadı — aşağıdakı «Digər» ilə adını, soyadını yazın"
+msgstr "Bulunamadı — aşağıdaki «Diğer» ile adını ve soyadını yazın"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bal dəyişməyib — yazılmış baldan fərqli bal daxil edin."
+msgstr "Puan değişmedi — kayıtlı puandan farklı bir puan girin."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi və balı yazın, səbəb istəyə bağlıdır. Yadda saxlayanda apellyasiya balı əsas götürülür."
+msgstr "İtiraz düzeltmesini yapan öğretmeni ve puanı yazın, neden isteğe bağlıdır. Kaydedildiğinde itiraz puanı esas alınır."
