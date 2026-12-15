@@ -433,7 +433,15 @@ def test_daphne_parses_proxy_headers_and_nginx_overwrites_them():
 @pytest.mark.parametrize("service", ["app", "celery_worker", "celery_worker_heavy", "celery_beat"])
 def test_network_zone_settings_reach_app_containers(service):
     env = _compose()["services"][service]["environment"]
-    for key in ("INTERNAL_NETWORKS", "NETWORK_ZONE_ENFORCED", "NETWORK_ZONE_TRUST_HEADER"):
+    for key in (
+        "INTERNAL_NETWORKS",
+        "NETWORK_ZONE_ENFORCED",
+        "NETWORK_ZONE_TRUST_HEADER",
+        "ATTACK_SHIELD_ENABLED",
+        "ATTACK_SHIELD_BLOCK_ENABLED",
+        "ATTACK_SHIELD_ALLOWLIST",
+        "SECURITY_TXT_CONTACT",
+    ):
         assert key in env, f"{service}: {key} ötürülmür — .env dəyəri tətbiqə çatmır"
     assert _interpolation_default(env["NETWORK_ZONE_ENFORCED"]) == "False"
     assert _interpolation_default(env["NETWORK_ZONE_TRUST_HEADER"]) == "False"

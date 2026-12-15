@@ -20,7 +20,8 @@ def security_txt(request):
     if not contact:
         raise Http404
     expires = (timezone.now() + timedelta(days=180)).replace(microsecond=0)
-    site = (getattr(settings, "SITE_URL", "") or "").rstrip("/")
+    # Publik domen üstündür: SITE_URL LAN ünvanı ola bilər, daxili IP açıq fayla düşməsin.
+    site = (getattr(settings, "DOCUMENT_VERIFY_BASE_URL", "") or getattr(settings, "SITE_URL", "") or "").rstrip("/")
     lines = [f"Contact: {contact}", f"Expires: {expires.strftime('%Y-%m-%dT%H:%M:%SZ')}"]
     lines.append("Preferred-Languages: az, en, ru")
     if site.startswith("https://"):

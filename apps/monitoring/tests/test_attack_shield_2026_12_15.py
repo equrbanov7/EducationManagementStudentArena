@@ -201,6 +201,59 @@ class ApiTests(TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertFalse(IpBlockRule.objects.exists())
 
+    def _member(self, username, role_name):
+        from django.utils.crypto import get_random_string
+
+        from apps.organizations.models import Membership, Organization, Role
+
+        user = User.objects.create_user(username, f"{username}@test.az", "Pass123!x")
+        organization = Organization.objects.create(
+            name=f"IPB {username}", slug=f"ipb-{get_random_string(8).lower()}", org_type="university", owner=self.admin
+        )
+        role, _ = Role.objects.get_or_create(
+            organization=organization, name=role_name, defaults={"display_name": role_name, "level": 50}
+        )
+        Membership.objects.create(user=user, organization=organization, role=role, is_active=True, is_primary=True)
+        client = Client(REMOTE_ADDR="185.1.1.1")
+        client.force_login(user)
+        session = client.session
+        session["active_organization"] = organization.slug
+        session.save()
+        return user, client
+
+    def test_rim_head_manages_and_sees_sidebar_link(self):
+        """Sahib 2026-12-15: bölmə «Sistem idarəetməsi»ndə RİM rəhbərinə də açıqdır."""
+        user, client = self._member("ipb_rim", "ikt_rehber")
+        html = client.get(reverse("accounts:profile") + "?section=ip-blocks").content.decode()
+        self.assertIn('id="ipb-root"', html)
+        self.assertIn('data-section="ip-blocks"', html)
+        self.assertEqual(client.get(reverse("monitoring:ip_blocks")).status_code, 200)
+        created = client.post(
+            reverse("monitoring:ip_block_create"), {"target": EXTERNAL, "duration": "1h", "reason": "skan"}
+        )
+        self.assertEqual(created.status_code, 200, created.content)
+        rule = IpBlockRule.objects.get()
+        self.assertEqual(rule.created_by, user)
+        self.assertEqual(client.post(reverse("monitoring:ip_block_revoke", args=[rule.pk])).status_code, 200)
+
+    def test_other_roles_do_not_see_or_manage(self):
+        for role in ("teacher", "rim_support"):
+            _user, client = self._member(f"ipb_{role}", role)
+            html = client.get(reverse("accounts:profile")).content.decode()
+            self.assertNotIn('data-section="ip-blocks"', html)
+            self.assertEqual(client.get(reverse("monitoring:ip_blocks")).status_code, 403)
+        self.assertFalse(IpBlockRule.objects.exists())
+
+    def test_view_as_session_is_refused(self):
+        from types import SimpleNamespace
+
+        from apps.monitoring.permissions import can_manage_ip_blocks
+
+        request = SimpleNamespace(user=self.admin, organization=None, is_view_as=True)
+        self.assertFalse(can_manage_ip_blocks(request))
+        request.is_view_as = False
+        self.assertTrue(can_manage_ip_blocks(request))
+
     def test_create_list_revoke_and_audit(self):
         url = reverse("monitoring:ip_block_create")
         response = self.client.post(url, {"target": EXTERNAL, "duration": "permanent", "reason": "parol təxmini"})

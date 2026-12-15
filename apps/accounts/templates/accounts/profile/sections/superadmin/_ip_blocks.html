@@ -1,6 +1,6 @@
-{% load static i18n %}{% comment %}«IP blokları» (sahib 2026-12-15, SOC): superadmin müəyyən IP / şəbəkədən gələn sorğuları saat / gün / daimi
+{% load static i18n %}{% comment %}«IP blokları» (sahib 2026-12-15, SOC): superadmin / RİM rəhbəri müəyyən IP / şəbəkədən gələn sorğuları saat / gün / daimi
 bloklayır; avtomatik qalxanın blokları, son 24 saatın hücum mənbələri və ən aktiv IP-lər (nginx logu) burada görünür.
-Qapı: rbac.py superadmin dəsti + hər API-da `superadmin_monitoring_required` (apps/monitoring/views_shield.py).
+Qapı: rbac.py superadmin dəsti, rbac_sections.py RİM rəhbəri + hər API-da `ip_block_manager_required` (apps/monitoring/views_shield.py).
 JS: accounts/js/monitoring/ip_blocks.js (AJAX-safe, EMSReady + delegasiya); mətnlər `#ipb-i18n` JSON blokunda.{% endcomment %}
 <section class="profile-section-panel profile-section--ip-blocks {% if active_section == 'ip-blocks' %}is-active{% endif %}"
          data-profile-section-panel="ip-blocks"

@@ -374,6 +374,8 @@ def apply_permission_section_gates(
         (can_watch_legacy_grades, "legacy-grade-review"),
         # «Sistem tənzimləmələri» — sahib 2026-10-03: YALNIZ RİM rəhbəri və superadmin (açar qapısı yox).
         (bool(is_superadmin or is_rim_head), "system-settings"),
+        # «IP blokları» — sahib 2026-12-15: eyni qapı; API-nin öz qapısı `monitoring.permissions.can_manage_ip_blocks`.
+        (bool(is_superadmin or is_rim_head), "ip-blocks"),
         (is_rim_head and has_journal_watch_access(user, organization), "journal-watch"),
         # «Kənardan jurnal girişi» — sahib 2026-11-20: «Sistem tənzimləmələri» ilə EYNİ qapı (RİM rəhbəri / superadmin).
         (bool(is_superadmin or is_rim_head), "remote-journal-access"),
