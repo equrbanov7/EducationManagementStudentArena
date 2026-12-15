@@ -31,7 +31,8 @@
         if (window.EMSConfirm && typeof window.EMSConfirm.open === "function") {
             return window.EMSConfirm.open({ title: title, body: body, danger: Boolean(danger) });
         }
-        return Promise.resolve(window.confirm(title + "\n\n" + body));
+        // EMSConfirm base.html-də həmişə var; yoxdursa təsdiqsiz heç nə etmirik.
+        return Promise.resolve(false);
     }
 
     function init(root) {
