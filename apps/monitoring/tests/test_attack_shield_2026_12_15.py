@@ -88,7 +88,7 @@ class RuleTests(TestCase):
                 self.assertIsNone(classify("/search/", query))
 
 
-@override_settings(CACHES=LOCMEM_CACHE, ATTACK_SHIELD_BLOCK_THRESHOLD=6)
+@override_settings(CACHES=LOCMEM_CACHE, ATTACK_SHIELD_ENABLED=True, ATTACK_SHIELD_BLOCK_THRESHOLD=6)
 class MiddlewareTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -181,7 +181,7 @@ class ValidateTargetTests(TestCase):
                 self._check(raw)
 
 
-@override_settings(CACHES=LOCMEM_CACHE)
+@override_settings(CACHES=LOCMEM_CACHE, ATTACK_SHIELD_ENABLED=True)
 class ApiTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -247,7 +247,7 @@ class ApiTests(TestCase):
         self.assertIn("accounts/js/monitoring/ip_blocks.js", html)
 
 
-@override_settings(CACHES=LOCMEM_CACHE)
+@override_settings(CACHES=LOCMEM_CACHE, ATTACK_SHIELD_ENABLED=True)
 class LoginWatchTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -290,7 +290,7 @@ class LoginWatchTests(TestCase):
         self.assertEqual(InAppNotification.objects.filter(recipient=admin).count(), 1)  # throttled
 
 
-@override_settings(CACHES=LOCMEM_CACHE)
+@override_settings(CACHES=LOCMEM_CACHE, ATTACK_SHIELD_ENABLED=True)
 class OpsTests(TestCase):
     def setUp(self):
         cache.clear()

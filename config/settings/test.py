@@ -223,6 +223,9 @@ CACHES = {
 # «Sistem tənzimləmələri» (core.runtime_settings): testlərdə bazaya baxılmır — defoltlar işləyir, sorğu büdcəsi
 # testləri pozulmur. Xüsusiyyətin öz testləri `override_settings(RUNTIME_SETTINGS_ENABLED=True)` ilə açır.
 RUNTIME_SETTINGS_ENABLED = False
+# Hücum qalxanı (SOC 2026-12-15): DummyCache ilə əl qaydaları hər sorğuda DB-dən oxunardı (+1 sorğu) —
+# sorğu büdcəsi testləri pozulmasın deyə testlərdə SÖNÜLÜ; öz testləri `override_settings(ATTACK_SHIELD_ENABLED=True)`.
+ATTACK_SHIELD_ENABLED = False
 # «Brauzer açıq deyil» limiti (sahib 2026-10-27, prod defoltu 30 dəq.): saatı irəli çəkən köhnə testlərdə heyət
 # sessiyası gözlənilmədən bitməsin — testlərdə SÖNÜLÜ; öz testləri (`*_2026_10_27.py`) `override_settings` ilə açır.
 SESSION_PRESENCE_MINUTES = 0
