@@ -10,6 +10,10 @@
  * Sahib 2026-11-18: xana S-xanaları kimi SEÇİMDİR (0..maks — `exam_score_entry.js` `applyQuestionGrid` qurur);
  * seçim dəyişəndə sətir sinxronlaşır — yekun xana apellyasiya balını göstərir, hərf/cəm ondan hesablanır.
  *
+ * Sahib 2026-12-15: MİDTERMDƏ modal yoxdur — xana sadə seçimdir, yalnız apellyasiya xanaları dəyişibsə «Yadda saxla»
+ * birbaşa yazır (`simple` / `justify`); FİNALDA xanaya klik modal açır (`opensModal` → `_retake_appeal.js`: müəllim +
+ * bal, istəyə bağlı səbəb gizli sahələrə düşür). Finalda müəllim adı MƏCBURİDİR, səbəb yox (sahib 2026-12-15, ardı).
+ *
  * CSP: inline yoxdur. AJAX-safe: `EMSDelegate` (açar `change|[data-ese-appeal]` — yalnız burada).
  */
 (function (window, document) {
@@ -62,6 +66,44 @@
         return window.EMSExamScoreEntry || null;
     }
 
+    function valueOf(cell, selector) {
+        var el = cell ? cell.querySelector(selector) : null;
+        return el ? (el.value || "").trim() : "";
+    }
+
+    /* Modal müəllimi (siyahıdan və ya «Digər» ilə yazılmış ad) bu xanaya yazıbmı. */
+    function documented(cell) {
+        return !!(valueOf(cell, "[data-ese-rt-appeal-teacher]") || valueOf(cell, "[data-ese-rt-appeal-teacher-name]"));
+    }
+
+    function clearModal(cell) {
+        if (cell) {
+            cell.querySelectorAll("[data-ese-rt-appeal-teacher], [data-ese-rt-appeal-teacher-name], [data-ese-rt-appeal-note]").forEach(function (el) {
+                el.value = "";
+            });
+        }
+    }
+
+    function cellOf(input) {
+        return input.closest('[data-ese-appeal-cell], [data-ese-rt-cell="appeal"]'); // yalnız finalda (server `s.appeal_modal`)
+    }
+
+    function setValue(input, value) {
+        var text = String(value === null || value === undefined ? "" : value);
+        if (text !== "" && !input.querySelector('option[value="' + text + '"]')) {
+            var option = document.createElement("option");
+            option.value = text;
+            option.textContent = text;
+            input.appendChild(option);
+        }
+        input.value = text;
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    function simple(host) {
+        return host.getAttribute("data-assessment") === "midterm";
+    }
+
     DELEGATE.on("change", "[data-ese-appeal]", function (event, input) {
         paint(input);
         if (entry()) {
@@ -71,6 +113,53 @@
     });
 
     window.EMSExamScoreEntryAppeal = {
+        documented: documented,
+        simple: simple,
+        set: setValue,
+        /* Xana finaldadırsa dropdown yerinə modal açılır; açıldısa `true`. */
+        opensModal: function (input, typed) {
+            var modal = window.EMSExamScoreEntryRetakeAppeal;
+            if (!input || input.disabled || !cellOf(input) || !modal) {
+                return false;
+            }
+            modal.open(input, typed);
+            return true;
+        },
+        /* Seçimdən imtina (Backspace): bazadakı bala qayıdır, modalın yazdığı müəllim + səbəb silinir. */
+        undo: function (input) {
+            clearModal(cellOf(input));
+            setValue(input, input.getAttribute("data-initial") || "");
+        },
+        /* Qaralama (`_draft.js`): modalın gizli sahələri — [müəllim id, ad, səbəb]; midtermdə `undefined`. */
+        meta: function (input, values) {
+            var cell = input ? cellOf(input) : null;
+            if (!cell) {
+                return undefined;
+            }
+            return ["teacher", "teacher-name", "note"].map(function (key, index) {
+                var el = cell.querySelector("[data-ese-rt-appeal-" + key + "]");
+                if (el && values) {
+                    el.value = String(values[index] || "");
+                }
+                return el ? el.value || "" : "";
+            });
+        },
+        /* Təsdiq dialoqunda hansı təqdimat bloku açılır və «Qeyd» məcburidirmi: {kind, note}.
+           `ctx`: 25% xanaları (`retakes`), dəyişiklik rejimi (`mode`), bitmiş dövr (`period`), sənəd açarı (`file`). */
+        need: function (host, summary, ctx) {
+            var items = this.changes(host).concat(ctx.retakes.filter(function (item) { return item.appeal; }));
+            var edited = !!summary.changes || ctx.retakes.some(function (item) { return !item.appeal && item.old !== ""; });
+            if (ctx.period && (summary.writes || items.length || ctx.retakes.length)) {
+                return { kind: "period", note: true };
+            }
+            if (ctx.mode && ctx.mode !== "appeal" && edited) {
+                return { kind: ctx.mode, note: true };
+            }
+            var byMode = ctx.mode === "appeal" && edited;
+            var note = !simple(host) && byMode; // xanada səbəb istəyə bağlıdır, müəllim adını modal tələb edir
+            var file = ctx.file && (byMode || items.length > 0);
+            return { kind: note || file ? "appeal" : "", note: note };
+        },
         /* Dəyişən (yazılacaq) xanalar: [{name, old, value}] — etibarsız xana daxil deyil. */
         changes: function (host) {
             var list = [];
@@ -86,11 +175,12 @@
             });
             return list;
         },
-        /* İlk etibarsız xana (yoxdursa null). */
+        /* İlk etibarsız və ya (finalda) müəllimi yazılmamış xana (yoxdursa null). */
         invalid: function (host) {
             var bad = null;
             inputs(host).forEach(function (input) {
-                if (!bad && paint(input).invalid) {
+                var s = paint(input);
+                if (!bad && (s.invalid || (s.dirty && cellOf(input) && !documented(cellOf(input))))) {
                     bad = input;
                 }
             });
@@ -99,6 +189,7 @@
         reset: function (host) {
             inputs(host).forEach(function (input) {
                 input.value = input.getAttribute("data-initial") || "";
+                clearModal(cellOf(input));
                 if (entry()) {
                     entry().syncPlaceholderToggle(input);
                 }

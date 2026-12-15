@@ -65,6 +65,8 @@ class StaleTabTests(MidtermPeriodFixture, TestCase):
             payload[f"{field}__{enrollment.pk}"] = value
             if orig is not None:
                 payload[f"orig__{field}__{enrollment.pk}"] = orig
+            if field == "appeal" and value != orig:  # modal yalnız dəyişən xanada müəllimi yazır (2026-12-15)
+                payload[f"appeal_teacher_name__{enrollment.pk}"] = "Aygün Məmmədova"
         return self.client_for(user).post(reverse("accounts:exam_score_entry"), payload, follow=True)
 
     def exam(self, enrollment):

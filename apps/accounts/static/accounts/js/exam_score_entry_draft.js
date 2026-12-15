@@ -111,6 +111,11 @@
         });
     }
 
+    function appealMeta(select, values) {
+        var appeal = window.EMSExamScoreEntryAppeal;
+        return appeal && select ? appeal.meta(select, values) : undefined;
+    }
+
     /* Yalnız DƏYİŞMİŞ sətirlər (server dəyərindən fərqli). */
     function collect(host) {
         var values = {};
@@ -133,6 +138,7 @@
                     q: q,
                     score: score ? score.value || "" : "",
                     appeal: appeal ? appeal.value || "" : "",
+                    am: appealMeta(appeal), // finalın modalı: müəllim + səbəb (2026-12-15)
                     init: initials(row),
                 };
                 if (hasRetake(row)) {
@@ -295,6 +301,7 @@
             }
             var appeal = row.querySelector("[data-ese-appeal]");
             if (appeal && !appeal.disabled && item.appeal !== undefined) {
+                appealMeta(appeal, item.am);
                 applyValue(appeal, String(item.appeal || "")); // «Yekun» sətirdə də apellyasiya açıqdır
             }
             if (hasRetake(row) && item.rt) {

@@ -185,6 +185,8 @@ def _delta(entry) -> str:
 
 def _kind_text(row) -> str:
     """CSV «Növ» — güzəştdə delta və qərar verən də: «Güzəşt +2 · qərar: Ad Soyad»."""
+    if row["is_appeal"] and row["decided_by"]:
+        return f"{row['kind_label']} · {pgettext(_CTX, 'müəllim')}: {row['decided_by']}"
     if not row["is_concession"]:
         return row["kind_label"]
     text = f"{row['kind_label']} {row['concession_delta']}".strip()

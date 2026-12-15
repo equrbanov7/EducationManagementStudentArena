@@ -133683,28 +133683,6 @@ msgctxt "registrar.retake"
 msgid "(«Apellyasiya balı» üçün məcburi — səbəbi yazın)"
 msgstr "(Pflicht für eine Einspruchspunktzahl — Grund angeben)"
 
-msgctxt "registrar.exam_appeal_notify"
-msgid "Müəllim"
-msgstr "Lehrkraft"
-
-#, python-format
-msgctxt "registrar.exam_appeal_notify"
-msgid "Müəllim %(teacher)s, «%(subject)s» imtahanında tələbə %(student)s-nin apellyasiyasında balı %(old)s → %(new)s %(direction)s."
-msgstr "Lehrkraft %(teacher)s hat im Einspruch von %(student)s zur Prüfung «%(subject)s» die Punktzahl %(direction)s: %(old)s → %(new)s."
-
-#, python-format
-msgctxt "registrar.exam_appeal_notify"
-msgid "Təkrar imtahan apellyasiyası — %(subject)s"
-msgstr "Einspruch zur Wiederholungsprüfung — %(subject)s"
-
-msgctxt "registrar.exam_appeal_notify"
-msgid "artırıb"
-msgstr "erhöht"
-
-msgctxt "registrar.exam_appeal_notify"
-msgid "azaldıb"
-msgstr "gesenkt"
-
 msgctxt "registrar.exam_score_entry"
 msgid "Alt qrup balı"
 msgstr "Untergruppen-Punktzahl"
@@ -133739,10 +133717,6 @@ msgid "Apellyasiya düzəlişini edən müəllimi seçin."
 msgstr "Wählen Sie die Lehrkraft, die die Einspruchskorrektur vornimmt."
 
 msgctxt "registrar.exam_score_retake"
-msgid "Apellyasiya düzəlişini edən müəllimi və balı seçin, səbəbi yazın. Yadda saxlayanda apellyasiya balı əsas götürülür."
-msgstr "Wählen Sie die Lehrkraft und die Punktzahl und geben Sie den Grund an. Beim Speichern gilt die Einspruchspunktzahl."
-
-msgctxt "registrar.exam_score_retake"
 msgid "Müəllimin adı və ya soyadı…"
 msgstr "Vor- oder Nachname der Lehrkraft…"
 
@@ -133755,16 +133729,8 @@ msgid "Məs.: Aygün Məmmədova"
 msgstr "Z. B.: Aygün Məmmədova"
 
 msgctxt "registrar.exam_score_retake"
-msgid "Siyahıda yoxdur — adını, soyadını yazın"
-msgstr "Nicht in der Liste — Vor- und Nachnamen eingeben"
-
-msgctxt "registrar.exam_score_retake"
 msgid "Səbəb (apellyasiya qərarı)"
 msgstr "Grund (Einspruchsentscheidung)"
-
-msgctxt "registrar.exam_score_retake"
-msgid "Tapılmadı — aşağıdakı «Siyahıda yoxdur» ilə adı yazın"
-msgstr "Nicht gefunden — Namen unten über «Nicht in der Liste» eingeben"
 
 msgctxt "registrar.exam_score_retake"
 msgid "Təkrar imtahanın apellyasiyası"
@@ -134220,3 +134186,35 @@ msgstr "Sie können die Punktzahl innerhalb von %(w)s nach der Bestätigung änd
 msgctxt "registrar.exam_score_entry"
 msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Ad, soyad və səbəb məcburidir, sənəd istəyə bağlıdır."
 msgstr "Der Nachlass wird zur gespeicherten Punktzahl addiert; die Endpunktzahl darf 100 nicht überschreiten. Vorname, Nachname und Grund sind Pflicht, ein Dokument ist optional."
+
+msgctxt "registrar.exam_score_entry"
+msgid "müəllim"
+msgstr "Lehrkraft"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya sənədi (qərar / ərizə) məcburidir. Dəyişiklik tarixçədə görünür: kim, köhnə → yeni bal, nə vaxt."
+msgstr "Ein Einspruchsdokument (Entscheidung / Antrag) ist erforderlich. Die Änderung erscheint im Verlauf: wer, alte → neue Punktzahl, wann."
+
+msgctxt "registrar.journal"
+msgid "Bir tələbə üçün"
+msgstr "Pro Studierende/n"
+
+msgctxt "registrar.journal"
+msgid "Bütün qruplar üzrə"
+msgstr "Über alle Gruppen"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Digər — müəllim siyahıda yoxdur, adını, soyadını yazın"
+msgstr "Andere — Lehrkraft nicht in der Liste, Vor- und Nachnamen eingeben"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tapılmadı — aşağıdakı «Digər» ilə adını, soyadını yazın"
+msgstr "Nicht gefunden — Namen unten über „Andere“ eingeben"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bal dəyişməyib — yazılmış baldan fərqli bal daxil edin."
+msgstr "Die Punktzahl ist unverändert — geben Sie eine andere als die gespeicherte ein."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi və balı yazın, səbəb istəyə bağlıdır. Yadda saxlayanda apellyasiya balı əsas götürülür."
+msgstr "Geben Sie die Lehrkraft der Einspruchskorrektur und die Punktzahl ein; der Grund ist optional. Nach dem Speichern gilt die Einspruchspunktzahl."

@@ -36,26 +36,64 @@
 .jd2-topics-toggle:hover { background: #eaf1fe; border-color: #b9cbe8; }
 .jd2-topics-toggle:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 
+/* Yumşaq keçid (sahib 2026-12-15): `.is-topics-moving` yalnız hərəkət vaxtı qoyulur (JS). Panel daralır/genişlənir,
+   siyahı sabit enində qalıb solur (mətn hər kadrda yenidən sətirlənmir), ox çevrilir; şaquli başlıq sonda görünür.
+   Hər iki vəziyyətin sütunları eyni formada (`px minmax(0, 1fr)`) yazılır — əks halda brauzer keçid etmir. */
 @media (min-width: 1101px) {
+    .jd2-split[data-jd-topics-split] { grid-template-columns: 320px minmax(0, 1fr); }
     .jd2-split.is-topics-collapsed { grid-template-columns: 40px minmax(0, 1fr); }
-    .jd2-split.is-topics-collapsed > .jd2-topics { min-width: 0; }
-    .jd2-split.is-topics-collapsed .jd2-topic-scroll { display: none; }
-    .jd2-split.is-topics-collapsed .jd2-topics-head {
+    .jd2-split[data-jd-topics-split] > .jd2-topics { min-width: 0; }
+    .jd2-topics-toggle .fa-angles-left { transition: transform .28s cubic-bezier(.4, 0, .2, 1); }
+    .jd2-split.is-topics-collapsed .jd2-topics-toggle .fa-angles-left { transform: rotate(180deg); }
+
+    /* Bağlı, hərəkətsiz */
+    .jd2-split.is-topics-collapsed:not(.is-topics-moving) .jd2-topic-scroll { display: none; }
+    .jd2-split.is-topics-collapsed:not(.is-topics-moving) .jd2-topics-head {
         flex-direction: column;
+        align-items: flex-end;
         justify-content: flex-start;
-        gap: 12px;
-        padding: 10px 0;
+        gap: 18px;
+        padding-top: 13px;
         border-bottom: 0;
         background: transparent;
     }
-    .jd2-split.is-topics-collapsed .jd2-topics-toggle { margin: 0; }
-    .jd2-split.is-topics-collapsed .jd2-topics-toggle .fa-angles-left { transform: rotate(180deg); }
+    /* Düymə hər iki vəziyyətdə yuxarıdadır — hərəkət bitəndə yerindən tərpənmir. */
+    .jd2-split.is-topics-collapsed .jd2-topics-toggle { order: -1; margin-right: -10px; }
+    .jd2-split.is-topics-collapsed.is-topics-moving .jd2-topics-toggle { order: 0; }
     /* Zolaqda başlıq şaquli oxunur — panelin nə olduğu bağlı halda da bəllidir. */
-    .jd2-split.is-topics-collapsed .jd2-topics-head__text {
+    .jd2-split.is-topics-collapsed:not(.is-topics-moving) .jd2-topics-head__text {
+        align-self: center;
         writing-mode: vertical-rl;
         transform: rotate(180deg);
         white-space: nowrap;
+        animation: jd2-topics-label-in .2s ease-out;
     }
+
+    /* Hərəkət */
+    .jd2-split.is-topics-moving { transition: grid-template-columns .28s cubic-bezier(.4, 0, .2, 1); }
+    .jd2-split.is-topics-moving > .jd2-topics { overflow: hidden; }
+    .jd2-split.is-topics-moving .jd2-topics-head { justify-content: flex-end; }
+    .jd2-split.is-topics-moving .jd2-topics-head__text {
+        flex: 1 1 0;
+        overflow: hidden;
+        white-space: nowrap;
+        transition: opacity .18s ease;
+    }
+    .jd2-split.is-topics-moving .jd2-topics-toggle {
+        transition: margin .28s cubic-bezier(.4, 0, .2, 1), background-color .15s ease, border-color .15s ease;
+    }
+    .jd2-split.is-topics-moving .jd2-topic-scroll { width: 319px; transition: opacity .2s ease; }
+    .jd2-split.is-topics-collapsed.is-topics-moving .jd2-topics-head__text,
+    .jd2-split.is-topics-collapsed.is-topics-moving .jd2-topic-scroll { opacity: 0; }
+}
+
+@keyframes jd2-topics-label-in {
+    from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jd2-split .jd2-topics-head__text,
+    .jd2-split .jd2-topics-toggle .fa-angles-left { animation: none !important; transition: none; }
 }
 
 @media (max-width: 1100px) {

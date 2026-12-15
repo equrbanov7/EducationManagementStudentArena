@@ -46,7 +46,6 @@ APPEAL_TEACHER_PREFIX = "retake_appeal_teacher__"
 APPEAL_NOTE_PREFIX = "retake_appeal_note__"
 #: Sahib 2026-12-13 (ardı): müəllim siyahıda tapılmasa modalda ad, soyad əl ilə yazılır (``id`` yoxdur).
 APPEAL_TEACHER_NAME_PREFIX = "retake_appeal_teacher_name__"
-APPEAL_TEACHER_NAME_MAX = 200
 
 
 def _uuid(value):
@@ -361,7 +360,9 @@ def _write_appeal(
         teacher_id, teacher_name = tid, names[tid]
     else:
         # Siyahıda olmayan müəllim — ad əl ilə yazılıb (id yoxdur; attribusiya yalnız ad ilə, audit-də görünür).
-        teacher_name = " ".join(str(appeal_teacher_name or "").split())[:APPEAL_TEACHER_NAME_MAX]
+        teacher_name = reads.clean_teacher_name(appeal_teacher_name)
+        if not teacher_name:
+            raise ValidationError(reads.appeal_teacher_required_message())
     document = evidence
     if document is not None and hasattr(document, "seek"):
         document.seek(0)
@@ -370,7 +371,7 @@ def _write_appeal(
         organization=organization,
         application_id=state.application.pk,
         score=value,
-        note=_note(reason_note, ""),  # 2026-12-12 (EXAMSCORE-02): boş səbəb rədd olunur (record_appeal)
+        note=_note(reason_note, ""),  # 2026-12-15 (sahib): müəllim adı məcburidir, səbəb istəyə bağlı
         document=document,
         request=request,
         appeal_teacher_id=teacher_id,

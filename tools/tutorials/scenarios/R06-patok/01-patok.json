@@ -38,7 +38,7 @@
           "card": {
             "kicker": "RİM üçün · Patok",
             "title": "Qrupları bir mühazirə axınına salmaq",
-            "sub": "«Yük bölgüsü» → fənn kartı → «Axınları dəyiş»"
+            "sub": "«Yük bölgüsü» → fənn kartı → «Patok qur» / «Axınları dəyiş»"
           }
         },
         {
@@ -106,7 +106,7 @@
     },
     {
       "id": "streams",
-      "say": "«Axınları dəyiş» basın. Hər qrup bir axına salınır. Qruplar mühazirəni birlikdə dinləyirsə, «Hamısı bir axında» basın.",
+      "say": "«Patok qur» basın. Patok artıq qurulubsa, bu düymə «Axınları dəyiş» adlanır. Hər qrup bir axına salınır. Qruplar mühazirəni birlikdə dinləyirsə, «Hamısı bir axında» basın.",
       "actions": [
         {
           "chapter": "1 · Patok qurmaq"
@@ -337,7 +337,7 @@
             "kicker": "Xülasə",
             "title": "Patok",
             "bullets": [
-              "Fənn kartı → «Axınları dəyiş»",
+              "Fənn kartı → «Patok qur» / «Axınları dəyiş»",
               "Birlikdə — «Hamısı bir axında»; ayrı — «Hər qrup ayrıca»",
               "Mühazirəçi: saat yükə BİR dəfə yazılır",
               "Seminar — hər qrupda ayrıca «Bölüşdür»",

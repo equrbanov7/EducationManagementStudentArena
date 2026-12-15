@@ -55,13 +55,8 @@
 
     /* Apellyasiya xanası modaldan həm müəllim, həm səbəb daşıyırmı (gizli sahələr xananın `td`-sindədir). */
     function appealDocumented(select) {
-        var cell = select.closest('[data-ese-rt-cell="appeal"]');
-        if (!cell) {
-            return false;
-        }
-        var teacher = cell.querySelector("[data-ese-rt-appeal-teacher]");
-        var note = cell.querySelector("[data-ese-rt-appeal-note]");
-        return !!(teacher && (teacher.value || "").trim() && note && (note.value || "").trim());
+        var appeal = window.EMSExamScoreEntryAppeal;
+        return !!appeal && appeal.documented(select.closest('[data-ese-rt-cell="appeal"]'));
     }
 
     function expired(select) {
@@ -333,8 +328,7 @@
         apply: apply,
         preview: preview,
         message: message,
-        /* Yazılacaq xanalar: [{name, old, value, appeal, selfDoc, label}] — etibarsız xana daxil deyil.
-           `selfDoc`: apellyasiya xanası modaldan həm müəllim, həm səbəb daşıyır → ortaq «Qeyd» tələb etmir. */
+        /* Yazılacaq xanalar: [{name, old, value, appeal, label}] — etibarsız xana daxil deyil. */
         changes: function (host) {
             var list = [];
             selects(host).forEach(function (select) {
@@ -346,7 +340,6 @@
                         old: select.getAttribute("data-initial") || "",
                         value: s.value,
                         appeal: isAppeal,
-                        selfDoc: isAppeal && appealDocumented(select),
                         label: label(select, host),
                     });
                 }
@@ -371,7 +364,9 @@
         invalid: function (host) {
             var bad = null;
             selects(host).forEach(function (select) {
-                if (!bad && paint(select).invalid) {
+                var s = paint(select);
+                var unnamed = s.dirty && select.getAttribute("data-ese-rt") === "appeal" && !appealDocumented(select);
+                if (!bad && (s.invalid || unnamed)) { // apellyasiyada müəllim adı məcburidir (2026-12-15)
                     bad = select;
                 }
             });
@@ -390,7 +385,12 @@
         values: function (row) {
             var score = row.querySelector('[data-ese-rt="score"]');
             var appeal = row.querySelector('[data-ese-rt="appeal"]');
-            return { s: score ? score.value || "" : "", a: appeal ? appeal.value || "" : "" };
+            var api = window.EMSExamScoreEntryAppeal;
+            return {
+                s: score ? score.value || "" : "",
+                a: appeal ? appeal.value || "" : "",
+                m: api && appeal ? api.meta(appeal) : undefined, // modalın müəllimi + səbəbi qaralamada qalır
+            };
         },
         dirty: function (row) {
             return Array.prototype.some.call(row.querySelectorAll("[data-ese-rt]"), function (select) {
@@ -416,6 +416,9 @@
                     return;
                 }
                 buildOptions(select);
+                if (pair[0] === "appeal" && item.m && window.EMSExamScoreEntryAppeal) {
+                    window.EMSExamScoreEntryAppeal.meta(select, item.m);
+                }
                 if (value === "" || select.querySelector('option[value="' + value + '"]')) {
                     select.value = value;
                     syncLabel(select);

@@ -401,7 +401,8 @@ def record_appeal(
 
     if not can_appeal(actor, organization):
         raise PermissionDenied(appeal_head_only_error().messages[0])
-    require_appeal_reason(note, actor)  # 2026-12-12 (EXAMSCORE-02): yazılı səbəb məcburidir, sənəd istəyə bağlı
+    if not str(appeal_teacher_name or "").strip():  # 2026-12-15 (sahib): ad varsa səbəb istəyə bağlıdır
+        require_appeal_reason(note, actor)  # adsız yol (nəticələr bölməsi) — yazılı səbəb məcburi qalır
     note = str(note or "").strip() or superadmin_waiver.stamp("", actor)
     with retake_files.discard_on_error():
         application = lock(application_id, organization)
@@ -452,14 +453,7 @@ def record_appeal(
                 "appeal_teacher_name": teacher_name,
             },
         )
-    # 8-ci tələb (sahib 2026-12-13): düzəlişi edən müəllim seçildikdə kafedra müdiri + laborantına in-app bildiriş
-    # (commit-dən sonra; xətası yazını pozmur). Yalnız modaldan müəllim gələndə (seçilmiş və ya əl ilə yazılmış ad).
-    if appeal_teacher_id or teacher_name:
-        from . import exam_appeal_notify
-
-        exam_appeal_notify.notify_chair_of_appeal(
-            application=application, teacher_name=teacher_name, old_score=previous, new_score=value
-        )
+    # 2026-12-15 (sahib): müəllimin adı yalnız qeyddir — heç kimə bildiriş getmir (13.12 kafedra bildirişi ləğv olundu).
     return application
 
 

@@ -267,7 +267,7 @@ class Actor {
     await this.page.mouse.down();
     await this.page.mouse.up();
     // Klik anında düzülüş dəyişibsə (autosave, sayğac) fokus başqa yerə düşməsin.
-    await this.locate(spec.sel).focus();
+    await this.locate(spec.sel).focus({ timeout }).catch(() => {}); // gizli uyğunluqda sonsuz gözləməsin
     await this.page.keyboard.press("ControlOrMeta+A");
     if (!spec.text) { await this.page.keyboard.press("Backspace"); return; }
     await this.page.keyboard.type(fill(spec.text, this), { delay: spec.delay == null ? 28 : spec.delay });

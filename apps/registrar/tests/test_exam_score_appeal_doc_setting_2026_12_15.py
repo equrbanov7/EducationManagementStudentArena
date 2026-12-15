@@ -7,7 +7,8 @@ final nəticələrində. Sistem tənzimləmələrindən idarə etmək olsun; hə
   Apellyasiyalar bölməsinin qərar açarı (``exam.appeal_document_required``) ona təsir etmir və əksinə;
 * söndürülü: midterm və final apellyasiya balı sənədsiz yazılır; səhifə ``data-appeal-doc-required="0"``;
 * yandırılı: hər ikisində sənədsiz rədd, sənədlə yazılır; səhifə ``data-appeal-doc-required="1"``;
-* «Qeyd»də səbəb hər iki halda məcburidir (EXAMSCORE-02 dəyişmir).
+* yazılı səbəb heç birində məcburi deyil; finalda apellyasiyanı edən müəllimin adı MƏCBURİDİR (siyahıdan və ya «Digər»
+  ilə əl yazısı) və yalnız qeyd olunur; midtermdə modal yoxdur — ad da istənmir (sahib 2026-12-15).
 
 Testlər ``RUNTIME_SETTINGS_ENABLED=True`` + LocMem keşi ilə əsl açarı (``RuntimeSetting`` sətri) oxuyur.
 """
@@ -82,6 +83,7 @@ class AppealScoreDocumentSettingTest(MidtermPeriodFixture, TestCase):
             "question_scores": None,
             "kind": ExamScoreEntryKind.APPEAL,
             "appeal_cell": True,
+            "teacher_name": "Aygün Məmmədova",  # midtermdə nəzərə alınmır
             "note": note,
         }
 
@@ -121,13 +123,72 @@ class AppealScoreDocumentSettingTest(MidtermPeriodFixture, TestCase):
                 self.assertEqual((entry.assessment, entry.new_score), (assessment, Decimal("20")))
                 self.assertFalse(entry.evidence)
 
-    def test_off_reason_is_still_required(self):
+    def test_reason_is_optional_on_both(self):
         for assessment in ASSESSMENTS:
             with self.subTest(assessment=assessment), bypass_rls():
+                ExamScoreEntry.objects.all().delete()
                 result = self._save(self.staff, [self._appeal("20", note=" ")], assessment=assessment)
-                self.assertEqual(result["written"], 0, result)
-                self.assertIn("səbəbi yazın", result["errors"][0][1])
-        self.assertFalse(self._appeal_entries().exists())
+                self.assertEqual((result["written"], result["failed"]), (1, 0), result)
+                entry = self._appeal_entries().get()
+                # Kim, nə vaxt, köhnə → yeni yenə yazılır; yalnız mətn tələb olunmur.
+                self.assertEqual((entry.entered_by_id, entry.new_score, entry.note), (self.staff.pk, Decimal("20"), ""))
+                final = assessment == ExamAssessment.FINAL
+                self.assertEqual(entry.decided_by_name, "Aygün Məmmədova" if final else "")
+
+    def test_teacher_name_is_required_on_final_only(self):
+        with bypass_rls():
+            for name in ("", "  ", "Ay"):
+                refused = self._post_appeal(ExamAssessment.FINAL, appeal_teacher_name=name, appeal_note="Qərar")
+                self.assertEqual((refused["written"], refused["failed"]), (0, 1), refused)
+                self.assertIn("adını, soyadını yazın", refused["errors"][0][1])
+            self.assertFalse(self._appeal_entries().exists())
+            self.assertEqual(self._post_appeal(ExamAssessment.MIDTERM)["written"], 1)
+
+    # ── finalın modalı: müəllim adı yalnız qeyd ──────────────────────────────
+    def _post_appeal(self, assessment, **fields):
+        pk = str(self.enrollments[0].pk)
+        post = {f"appeal__{pk}": "20", **{f"{name}__{pk}": value for name, value in fields.items()}}
+        return self._save(self.staff, service.exam_score_appeal.appeal_rows(post), assessment=assessment)
+
+    def test_final_records_the_teacher_and_notifies_nobody(self):
+        from apps.notifications.models import InAppNotification
+
+        with bypass_rls(), self.captureOnCommitCallbacks(execute=True):
+            result = self._post_appeal(
+                ExamAssessment.FINAL, appeal_teacher=str(self.teacher.pk), appeal_note="Komissiya qərarı"
+            )
+            self.assertEqual((result["written"], result["failed"]), (1, 0), result)
+            entry = self._appeal_entries().get()
+        name = self.teacher.get_full_name() or self.teacher.username
+        self.assertEqual((entry.decided_by_id, entry.decided_by_name), (self.teacher.pk, name))
+        self.assertEqual(entry.note, "Komissiya qərarı")
+        with bypass_rls():
+            self.assertFalse(InAppNotification.objects.exists())
+        self.assertContains(self._page(ExamAssessment.FINAL), f"müəllim: {name}")
+
+    def test_final_accepts_a_typed_name_and_rejects_an_unknown_id(self):
+        with bypass_rls():
+            refused = self._post_appeal(
+                ExamAssessment.FINAL, appeal_teacher="999999999", appeal_note="Komissiya qərarı"
+            )
+            self.assertEqual((refused["written"], refused["failed"]), (0, 1), refused)
+            self.assertFalse(self._appeal_entries().exists())
+            result = self._post_appeal(
+                ExamAssessment.FINAL, appeal_teacher_name="  Aygün   Məmmədova ", appeal_note="Komissiya qərarı"
+            )
+            self.assertEqual(result["written"], 1, result)
+            entry = self._appeal_entries().get()
+        self.assertEqual((entry.decided_by_id, entry.decided_by_name), (None, "Aygün Məmmədova"))
+
+    def test_modal_is_rendered_on_final_only(self):
+        for assessment in ASSESSMENTS:
+            with self.subTest(assessment=assessment):
+                html = self._page(assessment).content.decode()
+                final = assessment == ExamAssessment.FINAL
+                self.assertEqual("data-ese-appeal-cell" in html, final)
+                self.assertEqual("eseRetakeAppealDialog" in html, final)
+                self.assertEqual('name="appeal_teacher__' in html, final)
+                self.assertIn('name="appeal__', html)
 
     # ── yandırılı: midterm + final sənəd məcburi ─────────────────────────────
     def test_on_appeal_score_needs_document_on_midterm_and_final(self):

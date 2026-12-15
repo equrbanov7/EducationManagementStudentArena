@@ -68,7 +68,8 @@ class _Helpers:
             "question_scores": None,
             "kind": ExamScoreEntryKind.APPEAL,
             "appeal_cell": True,
-            "note": "Apellyasiya ərizəsi",  # 2026-12-12 (EXAMSCORE-02): səbəb məcburidir
+            "note": "Apellyasiya ərizəsi",
+            "teacher_name": "Aygün Məmmədova",  # 2026-12-15: finalda müəllim adı məcburidir
         }
 
     def _grant(self, amount, *, user=None, assessment=FINAL, enrollment=None, **extra):

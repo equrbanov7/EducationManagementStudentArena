@@ -438,6 +438,7 @@ def change_decision(
         evidence=evidence,
         sheet=sheet,
         require_justification=_require_justification,
+        appeal_cell=appeal_cell,
         by_user=by_user,
     )
 

@@ -218,6 +218,11 @@ if "yuk" in modes:
         subgroup_count=1,
         student_count=10,
         total_hours=30,
+        # 2026-12-05 (PR #613): fənnin rəsmi saatı — 03.02 videosu onu boşdan yazır.
+        official_lecture_hours=0,
+        official_seminar_hours=0,
+        official_lab_hours=0,
+        seminar_is_practical=False,  # PR #625: «Seminarın növü»
     )
     TeachingTaskRow.objects.filter(pk=base.pk).update(task=task, **PLAN)
 
@@ -712,6 +717,9 @@ if "saat" in modes:
         lecture_total=15,
         seminar_plan=30,
         seminar_total=30,
+        official_lecture_hours=15,  # PR #613/#625: sillabus rəsmi saatdan
+        official_seminar_hours=30,
+        official_lab_hours=0,
         union_count=1,
         subgroup_count=1,
         total_hours=45,
@@ -724,6 +732,9 @@ if "saat" in modes:
         lecture_total=10,
         seminar_plan=15,
         seminar_total=15,
+        official_lecture_hours=10,
+        official_seminar_hours=15,
+        official_lab_hours=0,
         union_count=1,
         subgroup_count=1,
         total_hours=25,

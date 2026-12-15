@@ -178,6 +178,28 @@ test("draft hooks: values, dirty and restore", () => {
     window.close();
 });
 
+test("draft keeps the appeal teacher and reason of the retake cell", () => {
+    const window = makeWindow({ score: { on: "1", why: "" }, appeal: { on: "1", why: "", initial: "" } });
+    const row = $(window, "[data-ese-row]");
+    let meta = ["", "Aygün Məmmədova", ""];
+    window.EMSExamScoreEntryAppeal = {
+        documented: () => !!(meta[0] || meta[1]),
+        meta: (select, values) => (meta = values || meta),
+    };
+    const api = window.EMSExamScoreEntryRetake;
+    const item = { ...api.values(row) };
+    assert.deepEqual(item.m, ["", "Aygün Məmmədova", ""]);
+    meta = ["", "", ""];
+    const host = $(window, "[data-ese-root]");
+    api.apply(host);
+    api.restore(row, { s: "", a: "44" });
+    assert.equal(api.invalid(host), $(window, '[data-ese-rt="appeal"]'), "a score without a teacher is held");
+    api.restore(row, { ...item, a: "44" });
+    assert.equal(meta[1], "Aygün Məmmədova");
+    assert.equal(api.invalid(host), null);
+    window.close();
+});
+
 test("name click opens the dialog; «Digər» needs text; document is mandatory; success opens the row cell", async () => {
     const window = makeWindow();
     const calls = [];

@@ -101,6 +101,17 @@
         if (!host || !select) {
             return;
         }
+        var modalCell = !!select.closest("[data-ese-appeal-cell]") && window.EMSExamScoreEntryAppeal;
+        if (modalCell && !toggle.disabled && (/^[0-9]$/.test(event.key) || event.key === "Enter" || event.key === " ")) {
+            event.preventDefault(); // finalın apellyasiya xanası: bal yalnız modalda yazılır (2026-12-15)
+            modalCell.opensModal(select, /^[0-9]$/.test(event.key) ? event.key : "");
+            return;
+        }
+        if (modalCell && (event.key === "Backspace" || event.key === "Delete")) {
+            event.preventDefault();
+            modalCell.undo(select);
+            return;
+        }
         if (/^[0-9]$/.test(event.key)) {
             event.preventDefault();
             typeDigit(select, event.key, host);

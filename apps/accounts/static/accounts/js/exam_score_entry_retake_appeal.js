@@ -4,11 +4,15 @@
  *
  *   · (a) apellyasiya düzəlişini EDƏN müəllim seçilir (siyahı `s.appeal_teachers` — açılış müəllimi + paylaşımlar,
  *     sonra təşkilatın müəllimləri; az/eng-tolerant axtarış `data-live-search` → `EMSSearch`). Tapılmasa
- *     «Siyahıda yoxdur» düyməsi ad, soyad sahəsini açır (gizli `retake_appeal_teacher_name__`, id-siz),
- *     (b) bal seçilir, + səbəb (yazılı, EXAMSCORE-02) yazılır;
+ *     «Digər» düyməsi ad, soyad sahəsini açır (gizli `retake_appeal_teacher_name__`, id-siz),
+ *     (b) bal yazılır; müəllim MƏCBURİDİR, səbəb istəyə bağlıdır (sahib 2026-12-15);
  *   · «Təsdiq et» AYRI POST ETMİR — sətrin gizli sahələrini (`retake_appeal_teacher__`, `retake_appeal_note__`) və
  *     apellyasiya seçimini (`EMSExamScoreEntryRetake.setAppeal`) doldurur; yadda saxlama normal «Balları yadda saxla»
- *     axını ilə (append-only, audit). Server eyni qaydanı (rol, tamamlanmış nəticə, müəllim çoxluğu, səbəb) yoxlayır.
+ *     axını ilə (append-only, audit). Server eyni qaydanı (rol, tamamlanmış nəticə, müəllim adı və çoxluğu) yoxlayır.
+ *
+ * 2026-12-15 (sahib): eyni modal FİNALIN əsas «Apellyasiya balı» xanasınadır (`[data-ese-appeal-cell]`, gizli sahələr
+ * `appeal_teacher__` / `appeal_teacher_name__` / `appeal_note__`; `exam_score_entry_appeal.js` açır). Midtermdə modal
+ * yoxdur. Müəllimin adı yalnız qeyddir — heç kimə bildiriş getmir.
  *
  * CSP: inline yoxdur; mesajlar `[data-ese-rt-appeal-body]` data-atributlarından. AJAX-safe: `EMSDelegate` (açar
  * `click|[data-ese-rt-appeal-confirm]` — yalnız burada), modul API `open(select)` retake faylından çağırılır.
@@ -76,7 +80,7 @@
         return q("[data-ese-rt-appeal-manual]");
     }
 
-    /* «Siyahıda yoxdur» rejimi: ad sahəsi açılır, siyahı seçimi təmizlənir (ikisi birlikdə göndərilmir). */
+    /* «Digər» rejimi: ad sahəsi açılır, siyahı seçimi təmizlənir (ikisi birlikdə göndərilmir). */
     function setManual(on, name) {
         var wrap = q("[data-ese-rt-appeal-manual-wrap]");
         var toggle = q("[data-ese-rt-appeal-manual-toggle]");
@@ -104,29 +108,39 @@
         return String(text || "").replace(/\s+/g, " ").trim().slice(0, 200);
     }
 
+    function isMain(select) {
+        return select.hasAttribute("data-ese-appeal");
+    }
+
     function hidden(name) {
         return current.cell ? current.cell.querySelector(name) : null;
     }
 
-    function open(select) {
+    /* `typed` — xanada basılan rəqəm (klaviatura ilə açılış): bal sahəsinə köçür, yazı davam edir. */
+    function open(select, typed) {
         if (!select || select.disabled) {
             return; // apellyasiya xanası bağlıdır (server: əvvəlcə 25% nəticəsi) — modal açılmır
         }
         current.select = select;
-        current.cell = select.closest('[data-ese-rt-cell="appeal"]');
-        current.max = Number(select.getAttribute("data-rt-max") || "0") || 0;
+        current.cell = select.closest('[data-ese-rt-cell="appeal"], [data-ese-appeal-cell]');
+        current.max = Number(select.getAttribute(isMain(select) ? "data-appeal-max" : "data-rt-max") || "0") || 0;
         var dlg = dialog();
         if (!dlg || !body()) {
             return;
         }
         setError("");
+        var title = document.getElementById("eseRetakeAppealDialog-title");
+        var titleText = body().getAttribute(isMain(select) ? "data-title-main" : "data-title-retake");
+        if (title && titleText) {
+            title.textContent = titleText;
+        }
         setText("[data-ese-rt-appeal-student]", select.getAttribute("data-student") || "—");
         setText("[data-ese-rt-appeal-max]", String(current.max));
         var currentValue = (select.value || select.getAttribute("data-initial") || "").trim();
         var score = q("[data-ese-rt-appeal-score]");
         if (score) {
             score.max = String(current.max);
-            score.value = currentValue;
+            score.value = typed || currentValue;
         }
         var teacherHidden = hidden("[data-ese-rt-appeal-teacher]");
         var nameHidden = hidden("[data-ese-rt-appeal-teacher-name]");
@@ -145,6 +159,9 @@
         if (reason) {
             reason.value = (noteHidden && noteHidden.value) || "";
         }
+        if ((select.value || "") !== (select.getAttribute("data-initial") || "") && !manualName && !(teacherHidden && teacherHidden.value)) {
+            setError(msg("teacher")); // bal yazılıb, müəllim yoxdur (köhnə qaralama) — «Yadda saxla» modala qaytarır
+        }
         if (window.EMSOverlay) {
             window.EMSOverlay.open(dlg);
         } else {
@@ -155,16 +172,13 @@
         }
     }
 
-    function validate(teacher, name, scoreText, reason) {
-        // Müəllim MƏCBURİDİR: ya siyahıdan seçilir, ya «Siyahıda yoxdur» ilə ad, soyad yazılır (≥ 3 simvol).
+    function validate(teacher, name, scoreText) {
+        // Müəllim MƏCBURİDİR: ya siyahıdan seçilir, ya «Digər» ilə ad, soyad yazılır (≥ 3 simvol).
         if (!teacher && name.length < 3) {
             return msg("teacher");
         }
         if (!/^\d+$/.test(scoreText) || Number(scoreText) < 0 || Number(scoreText) > current.max) {
             return msg("score");
-        }
-        if (!reason) {
-            return msg("reason");
         }
         return "";
     }
@@ -178,7 +192,11 @@
         var name = manual ? cleanName((manualInput() || {}).value) : "";
         var scoreText = (((q("[data-ese-rt-appeal-score]") || {}).value) || "").trim();
         var reason = (((q("[data-ese-rt-appeal-reason]") || {}).value) || "").trim();
-        var problem = validate(teacher, name, scoreText, reason);
+        var problem = validate(teacher, name, scoreText);
+        var saved = current.select.getAttribute("data-initial") || "";
+        if (!problem && saved && scoreText === saved && (current.select.value || "") === saved) {
+            problem = msg("same"); // eyni bal heç nə yazmır — müəllim düzəlişi səssiz itməsin
+        }
         if (problem) {
             setError(problem);
             return;
@@ -195,7 +213,11 @@
         if (noteHidden) {
             noteHidden.value = reason;
         }
-        if (window.EMSExamScoreEntryRetake) {
+        if (isMain(current.select)) {
+            if (window.EMSExamScoreEntryAppeal) {
+                window.EMSExamScoreEntryAppeal.set(current.select, scoreText);
+            }
+        } else if (window.EMSExamScoreEntryRetake) {
             window.EMSExamScoreEntryRetake.setAppeal(current.select, scoreText);
         }
         var dlg = dialog();

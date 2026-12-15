@@ -65,7 +65,7 @@ class ExamAppealCellTest(MidtermPeriodFixture, TestCase):
     def _exam(self, score, enrollment=None):
         return {"enrollment_id": str((enrollment or self.enrollments[0]).pk), "question_scores": [score]}
 
-    def _appeal(self, score, enrollment=None, *, note="Apellyasiya ərizəsi №1"):
+    def _appeal(self, score, enrollment=None, *, note="Apellyasiya ərizəsi №1", teacher="Aygün Məmmədova"):
         # 2026-12-12 (EXAMSCORE-02): apellyasiya balında yazılı səbəb məcburidir.
         return {
             "enrollment_id": str((enrollment or self.enrollments[0]).pk),
@@ -73,6 +73,7 @@ class ExamAppealCellTest(MidtermPeriodFixture, TestCase):
             "question_scores": None,
             "kind": ExamScoreEntryKind.APPEAL,
             "appeal_cell": True,
+            "teacher_name": teacher,
             "note": note,
         }
 
@@ -216,18 +217,19 @@ class ExamAppealCellTest(MidtermPeriodFixture, TestCase):
             self.assertEqual(self._final_score(), Decimal("38"))
             self.assertTrue(ExamScoreEntry.objects.filter(kind=ExamScoreEntryKind.APPEAL).exists())
 
-    def test_appeal_cell_without_reason_is_refused(self):
-        """Təhlükəsizlik auditi 2026-12-12 (EXAMSCORE-02, sahib təsdiqi): sənəd istəyə bağlıdır, səbəb yox."""
+    def test_final_appeal_cell_needs_the_teacher_not_the_reason(self):
+        """Sahib 2026-12-15: «səbəb yazmaq məcburi deyil, müəllim adı yazmaq sadəcə məcburi olsun»."""
         with bypass_rls():
             self._save(self.center, [self._exam("30")])
-            result = self._save(self.staff, [self._appeal("48", note="  ")])
+            result = self._save(self.staff, [self._appeal("48", teacher=" ")])
             self.assertEqual(result["written"], 0, result)
-            self.assertIn("səbəbi yazın", result["errors"][0][1])
+            self.assertIn("adını, soyadını yazın", result["errors"][0][1])
             self.assertEqual(self._final_score(), Decimal("30"))
             self.assertFalse(ExamScoreEntry.objects.filter(kind=ExamScoreEntryKind.APPEAL).exists())
-            entry = self._save(self.staff, [self._appeal("38")])
-            self.assertEqual(entry["written"], 1, entry)
-            self.assertEqual(ExamScoreEntry.objects.get(kind=ExamScoreEntryKind.APPEAL).note, "Apellyasiya ərizəsi №1")
+            saved = self._save(self.staff, [self._appeal("38", note="")])
+            self.assertEqual(saved["written"], 1, saved)
+            entry = ExamScoreEntry.objects.get(kind=ExamScoreEntryKind.APPEAL)
+            self.assertEqual((entry.note, entry.decided_by_name), ("", "Aygün Məmmədova"))
 
     @mock.patch("apps.registrar.exam_score_assessment.appeal_document_required", new=lambda: True)
     def test_appeal_cell_on_student_without_exam_score(self):
@@ -329,7 +331,13 @@ class ExamAppealCellTest(MidtermPeriodFixture, TestCase):
         self.assertEqual(client.post(reverse("accounts:exam_score_entry"), base).status_code, 302)
         response = client.post(
             reverse("accounts:exam_score_entry"),
-            {**base, f"appeal__{enrollment.pk}": "41", "justification_evidence": _pdf(), "note": "Ərizə №7"},
+            {
+                **base,
+                f"appeal__{enrollment.pk}": "41",
+                f"appeal_teacher_name__{enrollment.pk}": "Aygün Məmmədova",
+                "justification_evidence": _pdf(),
+                "note": "Ərizə №7",
+            },
         )
         self.assertEqual(response.status_code, 302)
         with bypass_rls():

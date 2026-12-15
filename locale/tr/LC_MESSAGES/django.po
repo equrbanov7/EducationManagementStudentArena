@@ -131094,28 +131094,6 @@ msgctxt "registrar.retake"
 msgid "(«Apellyasiya balı» üçün məcburi — səbəbi yazın)"
 msgstr "(itiraz puanı için zorunlu — nedeni yazın)"
 
-msgctxt "registrar.exam_appeal_notify"
-msgid "Müəllim"
-msgstr "Öğretmen"
-
-#, python-format
-msgctxt "registrar.exam_appeal_notify"
-msgid "Müəllim %(teacher)s, «%(subject)s» imtahanında tələbə %(student)s-nin apellyasiyasında balı %(old)s → %(new)s %(direction)s."
-msgstr "Öğretmen %(teacher)s, «%(subject)s» sınavında öğrenci %(student)s'in itirazında puanı %(old)s → %(new)s %(direction)s."
-
-#, python-format
-msgctxt "registrar.exam_appeal_notify"
-msgid "Təkrar imtahan apellyasiyası — %(subject)s"
-msgstr "Tekrar sınav itirazı — %(subject)s"
-
-msgctxt "registrar.exam_appeal_notify"
-msgid "artırıb"
-msgstr "artırdı"
-
-msgctxt "registrar.exam_appeal_notify"
-msgid "azaldıb"
-msgstr "düşürdü"
-
 msgctxt "registrar.exam_score_entry"
 msgid "Alt qrup balı"
 msgstr "Alt grup puanı"
@@ -131150,10 +131128,6 @@ msgid "Apellyasiya düzəlişini edən müəllimi seçin."
 msgstr "İtiraz düzeltmesini yapan öğretmeni seçin."
 
 msgctxt "registrar.exam_score_retake"
-msgid "Apellyasiya düzəlişini edən müəllimi və balı seçin, səbəbi yazın. Yadda saxlayanda apellyasiya balı əsas götürülür."
-msgstr "İtiraz düzeltmesini yapan öğretmeni ve puanı seçin, nedeni yazın. Kaydedildiğinde itiraz puanı esas alınır."
-
-msgctxt "registrar.exam_score_retake"
 msgid "Müəllimin adı və ya soyadı…"
 msgstr "Öğretmenin adı veya soyadı…"
 
@@ -131166,16 +131140,8 @@ msgid "Məs.: Aygün Məmmədova"
 msgstr "Örn.: Aygün Məmmədova"
 
 msgctxt "registrar.exam_score_retake"
-msgid "Siyahıda yoxdur — adını, soyadını yazın"
-msgstr "Listede yok — adını ve soyadını yazın"
-
-msgctxt "registrar.exam_score_retake"
 msgid "Səbəb (apellyasiya qərarı)"
 msgstr "Neden (itiraz kararı)"
-
-msgctxt "registrar.exam_score_retake"
-msgid "Tapılmadı — aşağıdakı «Siyahıda yoxdur» ilə adı yazın"
-msgstr "Bulunamadı — aşağıdaki «Listede yok» ile adı yazın"
 
 msgctxt "registrar.exam_score_retake"
 msgid "Təkrar imtahanın apellyasiyası"
@@ -131626,3 +131592,35 @@ msgstr "Onaydan sonra %(w)s içinde puanı değiştirebilirsiniz; sonrasında ya
 msgctxt "registrar.exam_score_entry"
 msgid "Güzəşt yadda saxlanmış bala əlavə olunur; yekun bal 100-ü keçə bilməz. Ad, soyad və səbəb məcburidir, sənəd istəyə bağlıdır."
 msgstr "Ayrıcalık kaydedilmiş puana eklenir; nihai puan 100'ü geçemez. Ad, soyad ve neden zorunlu, belge isteğe bağlıdır."
+
+msgctxt "registrar.exam_score_entry"
+msgid "müəllim"
+msgstr "öğretmen"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Apellyasiya sənədi (qərar / ərizə) məcburidir. Dəyişiklik tarixçədə görünür: kim, köhnə → yeni bal, nə vaxt."
+msgstr "İtiraz belgesi (karar / dilekçe) zorunludur. Değişiklik geçmişte görünür: kim, eski → yeni puan, ne zaman."
+
+msgctxt "registrar.journal"
+msgid "Bir tələbə üçün"
+msgstr "Bir öğrenci için"
+
+msgctxt "registrar.journal"
+msgid "Bütün qruplar üzrə"
+msgstr "Tüm gruplar için"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Digər — müəllim siyahıda yoxdur, adını, soyadını yazın"
+msgstr "Diğer — öğretmen listede yok, adını ve soyadını yazın"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Tapılmadı — aşağıdakı «Digər» ilə adını, soyadını yazın"
+msgstr "Bulunamadı — aşağıdaki «Diğer» ile adını ve soyadını yazın"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Bal dəyişməyib — yazılmış baldan fərqli bal daxil edin."
+msgstr "Puan değişmedi — kayıtlı puandan farklı bir puan girin."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Apellyasiya düzəlişini edən müəllimi və balı yazın, səbəb istəyə bağlıdır. Yadda saxlayanda apellyasiya balı əsas götürülür."
+msgstr "İtiraz düzeltmesini yapan öğretmeni ve puanı yazın, neden isteğe bağlıdır. Kaydedildiğinde itiraz puanı esas alınır."
