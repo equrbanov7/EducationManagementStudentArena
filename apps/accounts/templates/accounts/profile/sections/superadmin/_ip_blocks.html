@@ -5,7 +5,7 @@ JS: accounts/js/monitoring/ip_blocks.js (AJAX-safe, EMSReady + delegasiya); mət
 <section class="profile-section-panel profile-section--ip-blocks {% if active_section == 'ip-blocks' %}is-active{% endif %}"
          data-profile-section-panel="ip-blocks"
          data-source-url="{{ profile_base_url }}?section=ip-blocks">
-  <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/ip_blocks.css' %}?v=20261215-1">
+  <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/ip_blocks.css' %}?v=20261215-3">
   <div class="ipb" id="ipb-root" data-api-base="/api/superadmin/monitoring/ip-blocks/" data-csrf="{{ csrf_token }}">
     {% trans "Müəyyən IP ünvanından və ya şəbəkədən gələn bütün sorğuları saatlıq, günlük və ya daimi bağlayın. Sistem hücum skanlarını özü də müvəqqəti bloklayır." context "monitoring.ipblocks" as ipb_subtitle %}
     {% include "partials/ems_ui/_content_header.html" with header_subtitle=ipb_subtitle %}
@@ -81,5 +81,5 @@ JS: accounts/js/monitoring/ip_blocks.js (AJAX-safe, EMSReady + delegasiya); mət
     "loadError": "{% filter escapejs %}{% trans 'Məlumat alınmadı. Yenidən cəhd edin.' context 'monitoring.ipblocks' %}{% endfilter %}",
     "saved": "{% filter escapejs %}{% trans 'Yadda saxlanıldı.' context 'monitoring.ipblocks' %}{% endfilter %}"
   }</script>
-  <script defer src="{% static 'accounts/js/monitoring/ip_blocks.js' %}?v=20261215-2"></script>
+  <script defer src="{% static 'accounts/js/monitoring/ip_blocks.js' %}?v=20261215-3"></script>
 </section>

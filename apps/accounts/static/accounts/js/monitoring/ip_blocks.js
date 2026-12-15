@@ -1,10 +1,10 @@
 /* ip_blocks.js — «Sistem idarəetməsi → IP blokları» (sahib 2026-12-15, SOC).
  *
  * API: /api/superadmin/monitoring/ip-blocks/ (GET siyahı; ?traffic=1 — Loki-dən ən aktiv IP-lər),
- * create/ (POST target, duration, reason), <id>/revoke/, auto/unblock/ (POST ip). Yalnız superadmin.
+ * create/ (POST target, duration, reason), <id>/revoke/, auto/unblock/ (POST ip). Superadmin və RİM rəhbəri.
  * AJAX-safe: EMSReady hər bölmə dəyişməsində işləyir; hadisələr kök element üzərində BİR dəfə bağlanır
  * (WeakSet). Bütün mətn (IP, səbəb, istifadəçi adı) escape olunur — IP/səbəbi hücumçu da idarə edə bilər.
- * Inline style yoxdur. Təsdiq: EMSConfirm (yoxdursa window.confirm).
+ * Inline style yoxdur. Təsdiq: EMSConfirm (yoxdursa əməl edilmir).
  */
 (function () {
     "use strict";
@@ -54,8 +54,11 @@
         var traffic = null;
 
         function post(url, fields) {
-            var data = new FormData();
-            Object.keys(fields).forEach(function (key) { data.append(key, fields[key]); });
+            // Sahə yoxdursa gövdəsiz POST: boş FormData-nı prod-un Daphne qatı 400 ilə rədd edir (bax core/http.js) —
+            // «Bloku aç» buna görə işləmirdi.
+            var keys = Object.keys(fields);
+            var data = keys.length ? new FormData() : undefined;
+            keys.forEach(function (key) { data.append(key, fields[key]); });
             return fetch(url, {
                 method: "POST",
                 credentials: "same-origin",

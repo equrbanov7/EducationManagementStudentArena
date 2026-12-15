@@ -1,5 +1,5 @@
 /* «IP blokları» (sahib 2026-12-15) — layihə tokenləri; inline style yoxdur. */
-.ipb { display: flex; flex-direction: column; gap: 1rem; }
+.ipb, #ipb-body { display: flex; flex-direction: column; gap: 1rem; }
 .ipb-card {
     background: var(--ems-surface, #fff);
     border: 1px solid var(--ems-border, #e5e7eb);
