@@ -38,6 +38,7 @@ from core.constants import AuditAction
 
 from . import exam_score_entry
 from .audit_write import AuditWriteFailed, audit_failure_message
+from .exam_score_justification import document_missing_error
 from .legacy_grade_review import encode_category_codes, matched_category_codes
 from .models import LegacyGradeFact, LegacyGradeReview, LegacyGradeReviewDecision
 
@@ -181,6 +182,9 @@ def apply_correction(*, organization, fact_id, score, reason, note, evidence, ac
     # Açılış əhatəsi: `exam.*` daşıyan unit-scoped aktor yalnız öz alt-ağacına
     # yaza bilər. Servis qatının öz fail-closed yoxlaması.
     exam_score_entry.assert_offering_in_actor_scope(actor, organization, enrollment.offering)
+    # 2026-12-15: sənəd yalnız «İmtahan balının daxil edilməsi» ekranında könüllüdür — bu növbədə məcburi qalır.
+    if not evidence and not superadmin_waiver.waives(actor):
+        raise document_missing_error()
     try:
         entry = exam_score_entry.record_exam_score(
             enrollment=enrollment,

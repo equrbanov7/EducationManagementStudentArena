@@ -35,6 +35,10 @@ def waived(by_user, *, evidence=None, sheet=None) -> bool:
     return not has_document and superadmin_waiver.waives(by_user)
 
 
+def document_missing_error() -> ValidationError:
+    return ValidationError(pgettext(_CTX, "Balı dəyişmək üçün təsdiqedici sənəd əlavə olunmalıdır."))
+
+
 def require_justification(*, reason, note, evidence, sheet=None, by_user=None):
     """Sonrakı dəyişiklik = TƏQDİMAT: səbəb + qeyd; sənəd — açar yandırılıbsa (superadmin hər halda keçir).
 
@@ -50,7 +54,7 @@ def require_justification(*, reason, note, evidence, sheet=None, by_user=None):
         raise ValidationError(pgettext(_CTX, "Balı dəyişmək üçün izahat qeydi məcburidir."))
     has_document = bool(evidence) or bool(sheet is not None and sheet.evidence)
     if not has_document and score_change_document_required():
-        raise ValidationError(pgettext(_CTX, "Balı dəyişmək üçün təsdiqedici sənəd əlavə olunmalıdır."))
+        raise document_missing_error()
 
 
 def fill(by_user, *, entry_kind, reason, note, evidence, sheet):
@@ -62,4 +66,4 @@ def fill(by_user, *, entry_kind, reason, note, evidence, sheet):
     return reason, superadmin_waiver.stamp(note, by_user)
 
 
-__all__ = ["fill", "require_justification", "waived"]
+__all__ = ["document_missing_error", "fill", "require_justification", "waived"]
