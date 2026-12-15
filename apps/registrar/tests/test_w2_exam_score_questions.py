@@ -467,6 +467,21 @@ class QuestionScoreServiceTest(fixtures.ExamScoreEntryServiceTest):
         self.assertEqual(sum(row["entries"] for row in none), 0)
 
     # ── Sahibin rəyi (2026-09-14, 2-ci dövrə): yoxlayan / nəzarətçi seçimi ─────
+    def test_teacher_list_hides_nameless_superuser_only(self):
+        """Sahib 2026-12-16: «superadmin» texniki hesabı müəllim siyahısında görünmür; adlı superuser qalır."""
+        with bypass_rls():
+            role = Membership.objects.filter(organization=self.org, user=self.teacher).first().role
+            service_account = fixtures.User.objects.create_superuser("w2_root", "w2_root@qku.edu.az", "pw")
+            named = fixtures.User.objects.create_superuser(
+                "w2_named", "w2_named@qku.edu.az", "pw", first_name="Aygün", last_name="Məmmədova"
+            )
+            for user in (service_account, named):
+                Membership.objects.create(organization=self.org, user=user, role=role, is_active=True)
+        ids = {row["id"] for row in service.teachers_for_organization(organization=self.org)}
+        self.assertNotIn(str(service_account.id), ids)
+        self.assertIn(str(named.id), ids)
+        self.assertIn(str(self.teacher.id), ids)
+
     def test_staff_selects_resolve_users_and_snapshot_names(self):
         teachers = service.teachers_for_organization(organization=self.org)
         self.assertIn(str(self.teacher.id), {row["id"] for row in teachers})

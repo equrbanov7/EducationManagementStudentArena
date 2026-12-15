@@ -93,6 +93,9 @@ def teachers_for_organization(*, organization) -> list:
 
     Mənbə ``integrity.eligible_instructor_user_ids`` (açılış müəllimi ilə eyni
     meyar); ad sırası ilə, ``{id, name}``. İki sorğu, siyahı ölçüsündən asılı deyil.
+
+    Soyadı olmayan superuser texniki hesabdır («superadmin»), müəllim seçicisində göstərilmir (sahib 2026-12-16);
+    adı, soyadı yazılmış superuser real müəllim ola bilər və siyahıda qalır.
     """
     if organization is None:
         return []
@@ -106,6 +109,7 @@ def teachers_for_organization(*, organization) -> list:
     rows = (
         get_user_model()
         .objects.filter(pk__in=ids)
+        .exclude(is_superuser=True, last_name="")
         .order_by("last_name", "first_name", "username")
         .values("id", "first_name", "last_name", "username")
     )
