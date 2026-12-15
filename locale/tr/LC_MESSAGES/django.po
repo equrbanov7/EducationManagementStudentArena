@@ -131505,3 +131505,47 @@ msgstr "Elle eklenen engeller (etkin)"
 msgctxt "monitoring.ipblocks"
 msgid "Ən çox sorğu göndərən IP-lər (son {minutes} dəq)"
 msgstr "En çok istek gönderen IP'ler (son {minutes} dk)"
+
+msgctxt "accounts.change_oversight"
+msgid "Ətraflı bax"
+msgstr "Ayrıntılar"
+
+msgctxt "accounts.change_oversight"
+msgid "Dəyişikliklərin izahı"
+msgstr "Değişikliklerin ayrıntıları"
+
+msgctxt "accounts.change_oversight"
+msgid "Dəyişikliklər yüklənir…"
+msgstr "Değişiklikler yükleniyor…"
+
+msgctxt "accounts.change_oversight"
+msgid "Məlumat yüklənmədi. Yenidən cəhd edin."
+msgstr "Veriler yüklenemedi. Lütfen tekrar deneyin."
+
+msgctxt "accounts.change_oversight"
+msgid "Bu sətrə uyğun xana tapılmadı."
+msgstr "Bu satır için hücre bulunamadı."
+
+msgctxt "accounts.change_oversight"
+msgid "Cəmi {total} xana · {journals} jurnal"
+msgstr "Toplam {total} hücre · {journals} defter"
+
+msgctxt "accounts.change_oversight"
+msgid "Hər jurnaldan ilk xanalar göstərilir: {shown} / {total}. Qalanına jurnalın «Dəyişiklik tarixçəsi»ndə baxın."
+msgstr "Her defterin ilk hücreleri gösteriliyor: {shown} / {total}. Kalanlar için defterin «Değişiklik geçmişi»ne bakın."
+
+msgctxt "accounts.change_oversight"
+msgid "{shown} / {total} xana"
+msgstr "{shown} / {total} hücre"
+
+msgctxt "accounts.change_oversight"
+msgid "Dərs / sütun"
+msgstr "Ders / sütun"
+
+msgctxt "accounts.change_oversight"
+msgid "Rədd edilən cəhd (xana kilidli)"
+msgstr "Reddedilen deneme (hücre kilitli)"
+
+msgctxt "accounts.change_oversight"
+msgid "Akademik qeyd"
+msgstr "Akademik kayıt"

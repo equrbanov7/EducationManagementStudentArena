@@ -134099,3 +134099,47 @@ msgstr "Manuelle Sperren (aktiv)"
 msgctxt "monitoring.ipblocks"
 msgid "Ən çox sorğu göndərən IP-lər (son {minutes} dəq)"
 msgstr "IPs mit den meisten Anfragen (letzte {minutes} Min.)"
+
+msgctxt "accounts.change_oversight"
+msgid "Ətraflı bax"
+msgstr "Details anzeigen"
+
+msgctxt "accounts.change_oversight"
+msgid "Dəyişikliklərin izahı"
+msgstr "Details der Änderungen"
+
+msgctxt "accounts.change_oversight"
+msgid "Dəyişikliklər yüklənir…"
+msgstr "Änderungen werden geladen…"
+
+msgctxt "accounts.change_oversight"
+msgid "Məlumat yüklənmədi. Yenidən cəhd edin."
+msgstr "Die Daten konnten nicht geladen werden. Bitte versuchen Sie es erneut."
+
+msgctxt "accounts.change_oversight"
+msgid "Bu sətrə uyğun xana tapılmadı."
+msgstr "Für diese Zeile wurden keine Felder gefunden."
+
+msgctxt "accounts.change_oversight"
+msgid "Cəmi {total} xana · {journals} jurnal"
+msgstr "Insgesamt {total} Felder · {journals} Journale"
+
+msgctxt "accounts.change_oversight"
+msgid "Hər jurnaldan ilk xanalar göstərilir: {shown} / {total}. Qalanına jurnalın «Dəyişiklik tarixçəsi»ndə baxın."
+msgstr "Angezeigt werden die ersten Felder jedes Journals: {shown} / {total}. Den Rest finden Sie im „Änderungsverlauf“ des Journals."
+
+msgctxt "accounts.change_oversight"
+msgid "{shown} / {total} xana"
+msgstr "{shown} / {total} Felder"
+
+msgctxt "accounts.change_oversight"
+msgid "Dərs / sütun"
+msgstr "Lehrveranstaltung / Spalte"
+
+msgctxt "accounts.change_oversight"
+msgid "Rədd edilən cəhd (xana kilidli)"
+msgstr "Abgelehnter Versuch (Feld gesperrt)"
+
+msgctxt "accounts.change_oversight"
+msgid "Akademik qeyd"
+msgstr "Akademischer Datensatz"

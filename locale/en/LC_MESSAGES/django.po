@@ -132414,3 +132414,47 @@ msgstr "Manual blocks (active)"
 msgctxt "monitoring.ipblocks"
 msgid "Ən çox sorğu göndərən IP-lər (son {minutes} dəq)"
 msgstr "IPs sending the most requests (last {minutes} min)"
+
+msgctxt "accounts.change_oversight"
+msgid "Ətraflı bax"
+msgstr "View details"
+
+msgctxt "accounts.change_oversight"
+msgid "Dəyişikliklərin izahı"
+msgstr "Change details"
+
+msgctxt "accounts.change_oversight"
+msgid "Dəyişikliklər yüklənir…"
+msgstr "Loading changes…"
+
+msgctxt "accounts.change_oversight"
+msgid "Məlumat yüklənmədi. Yenidən cəhd edin."
+msgstr "The data could not be loaded. Please try again."
+
+msgctxt "accounts.change_oversight"
+msgid "Bu sətrə uyğun xana tapılmadı."
+msgstr "No cells were found for this row."
+
+msgctxt "accounts.change_oversight"
+msgid "Cəmi {total} xana · {journals} jurnal"
+msgstr "{total} cells in total · {journals} journals"
+
+msgctxt "accounts.change_oversight"
+msgid "Hər jurnaldan ilk xanalar göstərilir: {shown} / {total}. Qalanına jurnalın «Dəyişiklik tarixçəsi»ndə baxın."
+msgstr "The first cells of each journal are shown: {shown} / {total}. See the rest in the journal's “Change history”."
+
+msgctxt "accounts.change_oversight"
+msgid "{shown} / {total} xana"
+msgstr "{shown} / {total} cells"
+
+msgctxt "accounts.change_oversight"
+msgid "Dərs / sütun"
+msgstr "Lesson / column"
+
+msgctxt "accounts.change_oversight"
+msgid "Rədd edilən cəhd (xana kilidli)"
+msgstr "Rejected attempt (cell locked)"
+
+msgctxt "accounts.change_oversight"
+msgid "Akademik qeyd"
+msgstr "Academic record"

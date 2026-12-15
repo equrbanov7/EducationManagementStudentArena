@@ -132617,3 +132617,47 @@ msgstr "Ручные блокировки (активные)"
 msgctxt "monitoring.ipblocks"
 msgid "Ən çox sorğu göndərən IP-lər (son {minutes} dəq)"
 msgstr "IP с наибольшим числом запросов (последние {minutes} мин)"
+
+msgctxt "accounts.change_oversight"
+msgid "Ətraflı bax"
+msgstr "Подробнее"
+
+msgctxt "accounts.change_oversight"
+msgid "Dəyişikliklərin izahı"
+msgstr "Подробности изменений"
+
+msgctxt "accounts.change_oversight"
+msgid "Dəyişikliklər yüklənir…"
+msgstr "Загрузка изменений…"
+
+msgctxt "accounts.change_oversight"
+msgid "Məlumat yüklənmədi. Yenidən cəhd edin."
+msgstr "Не удалось загрузить данные. Попробуйте ещё раз."
+
+msgctxt "accounts.change_oversight"
+msgid "Bu sətrə uyğun xana tapılmadı."
+msgstr "Для этой строки ячейки не найдены."
+
+msgctxt "accounts.change_oversight"
+msgid "Cəmi {total} xana · {journals} jurnal"
+msgstr "Всего ячеек: {total} · журналов: {journals}"
+
+msgctxt "accounts.change_oversight"
+msgid "Hər jurnaldan ilk xanalar göstərilir: {shown} / {total}. Qalanına jurnalın «Dəyişiklik tarixçəsi»ndə baxın."
+msgstr "Показаны первые ячейки каждого журнала: {shown} / {total}. Остальные — в «Истории изменений» журнала."
+
+msgctxt "accounts.change_oversight"
+msgid "{shown} / {total} xana"
+msgstr "{shown} / {total} ячеек"
+
+msgctxt "accounts.change_oversight"
+msgid "Dərs / sütun"
+msgstr "Занятие / столбец"
+
+msgctxt "accounts.change_oversight"
+msgid "Rədd edilən cəhd (xana kilidli)"
+msgstr "Отклонённая попытка (ячейка заблокирована)"
+
+msgctxt "accounts.change_oversight"
+msgid "Akademik qeyd"
+msgstr "Академическая запись"
