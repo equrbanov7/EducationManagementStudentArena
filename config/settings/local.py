@@ -168,7 +168,7 @@ if USE_REDIS:
         },
     }
     CACHES["default"] = {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "BACKEND": "core.redis_cache.RedisCache",
         "LOCATION": REDIS_CACHE_URL,
     }
     # DEV-ONLY broker DB: docker-compose.prod.yml redis-i host 127.0.0.1:6379-a
