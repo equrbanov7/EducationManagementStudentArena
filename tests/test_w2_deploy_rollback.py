@@ -204,7 +204,7 @@ def test_happy_path_builds_sha_tag_dumps_before_release_and_promotes_latest(tmp_
     assert "Rollback target captured: emsarena-prod:old1111" in result.stdout
 
     backup = next(i for i, line in enumerate(lines) if line.endswith("exec -T postgres-backup /backup.sh"))
-    release = next(i for i, line in enumerate(lines) if line.endswith("app /app/docker/release.sh"))
+    release = next(i for i, line in enumerate(lines) if line.endswith("release /app/docker/release.sh"))
     assert backup < release, "dump miqrasiyadan ƏVVƏL alınmalıdır"
     assert any(line.endswith("up -d postgres redis pgbouncer postgres-backup") for line in lines)
 
@@ -278,7 +278,7 @@ def test_predeploy_backup_skip_flag_and_fail_closed_on_dump_error(tmp_path):
     assert result.returncode == 1
     assert "Pre-deploy database dump FAILED" in result.stderr
     lines = _call_lines(calls)
-    assert not any(line.endswith("app /app/docker/release.sh") for line in lines), "dump-sız miqrasiya olmamalıdır"
+    assert not any(line.endswith("release /app/docker/release.sh") for line in lines), "dump-sız miqrasiya olmamalıdır"
     assert not any("--remove-orphans" in line for line in lines)
 
 

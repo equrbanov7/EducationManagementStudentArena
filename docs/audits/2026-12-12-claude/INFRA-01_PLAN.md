@@ -1,5 +1,7 @@
 # INFRA-01 — owner (superuser) DB URL-ni app/celery konteynerlərindən çıxarmaq: plan
 
+> **İcra: 2026-12-16 (kod; serverdə yoxlama deploy-dan sonra)** (sahibin tapşırığı). Aşağıdakı plan tarixçə üçün saxlanılır.
+
 Təhlükəsizlik auditi 2026-12-12. Sahib təsdiq edib, amma bu dəyişiklik prod `.env` / deploy yoluna toxunduğu
 üçün ayrıca PR kimi gedir: bu gün 1, 2 və 4 (EXAMS-02, EXAMSCORE-02, PLAT-05) göndərildi.
 

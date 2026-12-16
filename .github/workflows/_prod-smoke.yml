@@ -88,7 +88,9 @@ jobs:
           ATTEMPTS=3
           for i in $(seq 1 $ATTEMPTS); do
             echo "▶ Start production stack — cəhd $i/$ATTEMPTS"
-            if docker compose -f docker-compose.prod.yml -f docker-compose.ci.yml up -d --no-build; then
+            # INFRA-01: miqrasiya prod deploy-dakı kimi birdəfəlik `release` servisində (owner URL-i yalnız orada).
+            if docker compose -f docker-compose.prod.yml -f docker-compose.ci.yml run --rm -T release &&
+              docker compose -f docker-compose.prod.yml -f docker-compose.ci.yml up -d --no-build; then
               echo "✅ Stack qalxdı (cəhd $i)."
               exit 0
             fi

@@ -65,6 +65,7 @@ EXPECTED = {
     "nginx": (2048, -500),
     "arp-agent": (1024, -500),
     "app": (1024, 0),
+    "release": (1024, 0),
     "celery_worker": (768, 100),
     "celery_worker_heavy": (256, 300),
     "celery_beat": (512, 0),
@@ -182,7 +183,7 @@ def test_docker_compose_accepts_the_priority_keys_and_env_overrides(tmp_path):
         "POSTGRES_USER": "u",
         "POSTGRES_PASSWORD": "p",
         "POSTGRES_DB": "d",
-        "COMPOSE_PROFILES": "coding",
+        "COMPOSE_PROFILES": "coding,release",
         "POSTGRES_OOM_SCORE_ADJ": "-950",
     }
     result = subprocess.run(

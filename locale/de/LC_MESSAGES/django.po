@@ -134218,3 +134218,107 @@ msgstr "Die Punktzahl ist unverändert — geben Sie eine andere als die gespeic
 msgctxt "registrar.exam_score_retake"
 msgid "Apellyasiya düzəlişini edən müəllimi və balı yazın, səbəb istəyə bağlıdır. Yadda saxlayanda apellyasiya balı əsas götürülür."
 msgstr "Geben Sie die Lehrkraft der Einspruchskorrektur und die Punktzahl ein; der Grund ist optional. Nach dem Speichern gilt die Einspruchspunktzahl."
+
+msgctxt "monitoring.ipblocks"
+msgid "IP ünvanının izahı"
+msgstr "Details zur IP-Adresse"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bu ünvandan kim daxil olub?"
+msgstr "Wer hat sich von dieser Adresse angemeldet?"
+
+msgctxt "monitoring.ipblocks"
+msgid "{ip} ünvanından girişlər"
+msgstr "Anmeldungen von {ip}"
+
+msgctxt "monitoring.ipblocks"
+msgid "Son {days} gündə bu ünvandan {accounts} hesab {logins} dəfə daxil olub."
+msgstr "In den letzten {days} Tagen von dieser Adresse angemeldete Konten: {accounts}; Anmeldungen: {logins}."
+
+msgctxt "monitoring.ipblocks"
+msgid "Sizin ünvanınız"
+msgstr "Ihre Adresse"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bir ünvandan çox adam çıxa bilər (universitet şəbəkəsi, mobil operator, ümumi Wi-Fi). Bloklamazdan əvvəl siyahıya baxın."
+msgstr "Eine Adresse kann von vielen genutzt werden (Universitätsnetz, Mobilfunkanbieter, öffentliches WLAN). Prüfen Sie vor dem Sperren die Liste."
+
+msgctxt "monitoring.ipblocks"
+msgid "Daxil olan hesablar"
+msgstr "Angemeldete Konten"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bu ünvandan heç bir hesab daxil olmayıb."
+msgstr "Von dieser Adresse hat sich kein Konto angemeldet."
+
+msgctxt "monitoring.ipblocks"
+msgid "Ən son daxil olan {shown} hesab göstərilir (cəmi {total})."
+msgstr "Es werden die {shown} zuletzt angemeldeten Konten angezeigt (insgesamt {total})."
+
+msgctxt "monitoring.ipblocks"
+msgid "Əlavə {count} hesab sizin təşkilatın aktiv üzvü deyil — adları göstərilmir."
+msgstr "Weitere Konten, die keine aktiven Mitglieder Ihrer Organisation sind (Namen ausgeblendet): {count}."
+
+msgctxt "monitoring.ipblocks"
+msgid "hesab deaktivdir"
+msgstr "Konto ist deaktiviert"
+
+msgctxt "monitoring.ipblocks"
+msgid "Uğursuz cəhdlər"
+msgstr "Fehlgeschlagene Versuche"
+
+msgctxt "monitoring.ipblocks"
+msgid "Uğursuz giriş cəhdi qeydə alınmayıb."
+msgstr "Keine fehlgeschlagenen Anmeldeversuche erfasst."
+
+msgctxt "monitoring.ipblocks"
+msgid "Ən çox sınanan {shown} ad göstərilir."
+msgstr "Es werden die {shown} am häufigsten versuchten Namen angezeigt."
+
+msgctxt "monitoring.ipblocks"
+msgid "Belə hesab tapılmadı"
+msgstr "Kein solches Konto gefunden"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bu ünvandan daxil də olub"
+msgstr "Hat sich auch von hier angemeldet"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bu ünvandan heç vaxt girməyib"
+msgstr "Hat sich nie von hier angemeldet"
+
+msgctxt "monitoring.ipblocks"
+msgid "Təhlükəsizlik hadisələri"
+msgstr "Sicherheitsereignisse"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bu ünvandan hadisə yoxdur."
+msgstr "Keine Ereignisse von dieser Adresse."
+
+msgctxt "monitoring.ipblocks"
+msgid "Hesab"
+msgstr "Konto"
+
+msgctxt "monitoring.ipblocks"
+msgid "Rol"
+msgstr "Rolle"
+
+msgctxt "monitoring.ipblocks"
+msgid "Giriş sayı"
+msgstr "Anmeldungen"
+
+msgctxt "monitoring.ipblocks"
+msgid "İlk"
+msgstr "Erste"
+
+msgctxt "monitoring.ipblocks"
+msgid "Son"
+msgstr "Letzte"
+
+msgctxt "monitoring.ipblocks"
+msgid "Yazılan ad"
+msgstr "Eingegebener Name"
+
+msgctxt "monitoring.ipblocks"
+msgid "Cəhd"
+msgstr "Versuche"
