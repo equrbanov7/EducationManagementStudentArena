@@ -135,6 +135,17 @@
     /** İntensiv kurs sətri (2026-10-25): jurnal + «Redaktə et» (saat/kredit, 2026-12-16) + «Ləğv et». */
     function intensiveRow(row) {
         var info = row.intensive || {};
+        var set = row.hours || {};
+        // Adi kartdakı kimi: «20 saat · 10 mühazirə · 10 seminar», sonra kredit (sahib 2026-12-16).
+        var split = [
+            [set.lecture_total, gettext("%(hours)s mühazirə")],
+            [set.seminar_total, gettext("%(hours)s seminar")],
+            [set.lab_total, gettext("%(hours)s laboratoriya")],
+        ].filter(function (part) { return Number(part[0]) > 0; })
+            .map(function (part) { return part[1].replace("%(hours)s", part[0]); });
+        var total = [row.total_hours + " " + gettext("saat")].concat(split).join(" · ");
+        var credits = Number(set.credits_value) || 0;
+        var note = String(info.note || "").replace(/\s*\(MR-\d+\)/g, ""); // daxili müraciət nömrəsi ekranda göstərilmir
         var chips = (row.assignments || [])
             .map(function (item) {
                 return '<li class="wl-assign-chip">' + esc(item.teacher_name) + " · " + esc(item.activity_label) +
@@ -156,10 +167,11 @@
             esc(row.id) + '">' + esc(gettext("Ləğv et")) + "</button>" +
             "</div></div>" +
             '<div class="wl-row__meta"><span>' + esc(info.starts_on) + " – " + esc(info.ends_on) + "</span>" +
-            "<span>" + row.total_hours + " " + esc(gettext("saat")) + "</span>" +
+            '<span class="wl-row__hours">' + esc(total) + "</span>" +
+            (credits ? "<span>" + esc(gettext("%(credits)s kredit").replace("%(credits)s", credits)) + "</span>" : "") +
             "<span>" + esc(info.students) + " " + esc(gettext("tələbə")) + "</span>" +
             (row.groups_text ? "<span>" + esc(row.groups_text) + "</span>" : "") +
-            (info.note ? "<span>" + esc(info.note) + "</span>" : "") +
+            (note ? "<span>" + esc(note) + "</span>" : "") +
             "</div>" +
             (chips ? '<ul class="wl-assign-list">' + chips + "</ul>" : "") +
             "</article>"

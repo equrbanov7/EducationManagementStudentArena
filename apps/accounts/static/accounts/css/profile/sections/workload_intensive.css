@@ -20,6 +20,17 @@
   border-left: 3px solid var(--ems-warning-400, #f59e0b);
 }
 
+/* Sahib 2026-12-16: düymələr bir-birinə yapışırdı; saat bölgüsü adi kartın «Fənn: …» nişanı kimi seçilir. */
+.wl-row--intensive .wl-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wl-row--intensive .wl-row__hours {
+  font-weight: 700;
+}
+
 /* ── Dialoq (sahib 2026-12-06): «Plan sətri əlavə et» üslubu — bölmələr `workload_row_modal.css`-in `wl-rowform__*`
    siniflərindəndir; burada yalnız intensivə məxsus hissələr (fənnin adi saatı, saat cədvəlinin passiv sütunu). ── */
 .wli__intro {
