@@ -132637,3 +132637,31 @@ msgstr "Name entered"
 msgctxt "monitoring.ipblocks"
 msgid "Cəhd"
 msgstr "Attempts"
+
+msgctxt "accounts.workload_intensive"
+msgid "İntensiv kursun saatını dəyiş"
+msgstr "Change intensive course hours"
+
+msgctxt "accounts.workload_intensive"
+msgid "Saat jurnalda artıq keçilmiş saatdan az ola bilməz. Müəllim, tələbələr və yazılmış dərslər dəyişmir."
+msgstr "The hours cannot be lower than those already held in the journal. The teacher, students and recorded lessons do not change."
+
+msgctxt "accounts.workload_intensive"
+msgid "Kredit"
+msgstr "Credits"
+
+msgctxt "accounts.workload_intensive"
+msgid "Dəyişikliyin səbəbi (ən azı 10 simvol)"
+msgstr "Reason for the change (at least 10 characters)"
+
+msgctxt "accounts.workload_intensive"
+msgid "Dəyişikliyin səbəbini yazın (ən azı 10 simvol)."
+msgstr "Enter the reason for the change (at least 10 characters)."
+
+msgctxt "accounts.workload_intensive"
+msgid "İntensiv kursun saatı yeniləndi."
+msgstr "Intensive course hours updated."
+
+msgctxt "accounts.workload_intensive"
+msgid "Yadda saxla"
+msgstr "Save"

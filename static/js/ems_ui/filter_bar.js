@@ -275,6 +275,31 @@
         }
     }
 
+    /* Sahib 2026-12-16 («Fənn təhvili»: müəllim adını yazarkən səhifə yenilənir): axtarış gecikmə ilə işləyir,
+       istifadəçi bu vaxt dialoqu və ya axtarışlı siyahını açıb orada yazırdı — panel əvəzlənir, pəncərə bağlanır,
+       yazılan itirdi. Cavab yalnız açıq örtük/siyahı bağlanandan sonra yerləşdirilir. */
+    var BUSY_SELECTOR = ".ems-overlay:not([hidden]), .modal.show, .bootstrap-single-select__menu.show";
+    var IDLE_POLL_MS = 150;
+
+    /** Süzgəcin ÖZÜ açıq pəncərənin içindədirsə, o pəncərə sayılmır (yoxsa nəticə heç gəlməzdi). */
+    function isBusy(form) {
+        return Array.prototype.some.call(document.querySelectorAll(BUSY_SELECTOR), function (node) {
+            return !(form && node.contains(form));
+        });
+    }
+
+    function whenIdle(form) {
+        return new Promise(function (resolve) {
+            (function check() {
+                if (isBusy(form)) {
+                    window.setTimeout(check, IDLE_POLL_MS);
+                } else {
+                    resolve();
+                }
+            })();
+        });
+    }
+
     function apply(form, opts) {
         var quiet = !!(opts && opts.quiet);
         if (isAuto(form)) {
@@ -291,7 +316,10 @@
             // İMZA: (section, sourceUrl, options) — ikinci arqument SƏTİRDİR.
             // Obyekt ötürülsəydi loader onu `options.sourceUrl` kimi saxlayır və
             // URL «[object Object]» olurdu (Mərhələ 1-də tapılıb düzəldilib).
-            window.EMSProfileLoadSection(form.dataset.section, url, quiet ? { quiet: true } : undefined);
+            window.EMSProfileLoadSection(form.dataset.section, url, {
+                quiet: quiet,
+                ready: function () { return whenIdle(form); },
+            });
         } else {
             window.location.assign(url);
         }
@@ -482,6 +510,7 @@
         draftValues: draftValues,
         appliedValues: appliedValues,
         buildUrl: buildUrl,
+        whenIdle: whenIdle,
         SEARCH_DEBOUNCE_MS: SEARCH_DEBOUNCE_MS,
         AUTO_SEARCH_DEBOUNCE_MS: AUTO_SEARCH_DEBOUNCE_MS,
     };

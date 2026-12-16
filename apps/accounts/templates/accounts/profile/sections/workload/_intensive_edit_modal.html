@@ -1,0 +1,76 @@
+{% load i18n %}
+{% comment %}
+«İntensiv kurs»un saatını ləğv etmədən dəyişmək (sahib 2026-12-16: «intensivi redaktə etmək istəyirəm, o da yoxdur»).
+Server əməli 2026-11-25-dən var (`intensive_hours`, `apps/workload/services/intensive_hours.py`), ekranda düyməsi yox idi.
+Dəyərləri `workload_intensive_edit.js` sətrin düyməsindən doldurur; hədlər (keçilmiş saat, səbəb) serverdə də yoxlanır.
+{% endcomment %}
+<div class="modal fade wl-modal wli" id="wlIntensiveEditModal" tabindex="-1" aria-hidden="true" aria-labelledby="wlIntensiveEditTitle"
+     data-wlie-modal
+     data-action-url="{{ workload_distribution_section.action_url }}"
+     data-text-error="{% trans 'Əməl alınmadı — yenidən cəhd edin.' context 'accounts.workload_intensive' %}"
+     data-text-reason="{% trans 'Dəyişikliyin səbəbini yazın (ən azı 10 simvol).' context 'accounts.workload_intensive' %}"
+     data-text-done="{% trans 'İntensiv kursun saatı yeniləndi.' context 'accounts.workload_intensive' %}">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="wlIntensiveEditTitle">{% trans "İntensiv kursun saatını dəyiş" context "accounts.workload_intensive" %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Bağla' context 'accounts.workload' %}"></button>
+      </div>
+      <div class="modal-body">
+        <form class="wl-form wl-rowform" data-wlie-form novalidate>
+          <input type="hidden" name="row">
+          <p class="wli__norm is-found" data-wlie-subject></p>
+          <p class="wl-rowform__hint" id="wlie-hint">{% trans "Saat jurnalda artıq keçilmiş saatdan az ola bilməz. Müəllim, tələbələr və yazılmış dərslər dəyişmir." context "accounts.workload_intensive" %}</p>
+          <table class="wl-hours wli-hours" aria-describedby="wlie-hint">
+            <thead>
+              <tr>
+                <th scope="col">{% trans "Növ" context "accounts.workload_intensive" %}</th>
+                <th scope="col">{% trans "Fənnin adi saatı" context "accounts.workload_intensive" %}</th>
+                <th scope="col">{% trans "İntensivdə" context "accounts.workload_intensive" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">{% trans "Mühazirə" context "accounts.workload_intensive" %}</th>
+                <td><input type="number" name="official_lecture_hours" min="0" max="999" step="1" inputmode="numeric" data-wlie-official aria-label="{% trans 'Mühazirə — fənnin adi saatı' context 'accounts.workload_intensive' %}"></td>
+                <td><input type="number" name="lecture_hours" min="0" max="120" step="1" inputmode="numeric" data-wlie-plan aria-label="{% trans 'Mühazirə — intensivdə' context 'accounts.workload_intensive' %}"></td>
+              </tr>
+              <tr>
+                <th scope="row">{% trans "Seminar" context "accounts.workload_intensive" %}</th>
+                <td><input type="number" name="official_seminar_hours" min="0" max="999" step="1" inputmode="numeric" data-wlie-official aria-label="{% trans 'Seminar — fənnin adi saatı' context 'accounts.workload_intensive' %}"></td>
+                <td><input type="number" name="seminar_hours" min="0" max="120" step="1" inputmode="numeric" data-wlie-plan aria-label="{% trans 'Seminar — intensivdə' context 'accounts.workload_intensive' %}"></td>
+              </tr>
+              <tr>
+                <th scope="row">{% trans "Laboratoriya" context "accounts.workload" %}</th>
+                <td><input type="number" name="official_lab_hours" min="0" max="999" step="1" inputmode="numeric" data-wlie-official aria-label="{% trans 'Laboratoriya — fənnin adi saatı' context 'accounts.workload_intensive' %}"></td>
+                <td><input type="number" name="lab_hours" min="0" max="120" step="1" inputmode="numeric" data-wlie-plan aria-label="{% trans 'Laboratoriya — intensivdə' context 'accounts.workload_intensive' %}"></td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="wli-hours__total">
+                <th scope="row">{% trans "Cəmi" context "accounts.workload_intensive" %}</th>
+                <td><output data-wlie-sum="official">0</output></td>
+                <td><output data-wlie-sum="plan">0</output></td>
+              </tr>
+            </tfoot>
+          </table>
+          <div class="wl-rowform__grid">
+            <label class="wl-form__field">
+              <span>{% trans "Kredit" context "accounts.workload_intensive" %}</span>
+              <input type="number" name="credits" min="1" max="60" step="1" inputmode="numeric">
+            </label>
+            <label class="wl-form__field wl-rowform__full">
+              <span>{% trans "Dəyişikliyin səbəbi (ən azı 10 simvol)" context "accounts.workload_intensive" %}</span>
+              <input type="text" name="reason" maxlength="255" required>
+            </label>
+          </div>
+          <p class="wli__error" role="alert" data-wlie-error hidden></p>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="wl-btn wl-btn--ghost" data-bs-dismiss="modal">{% trans "İmtina" context "accounts.workload_intensive" %}</button>
+        <button type="button" class="wl-btn wl-btn--primary" data-wlie-submit>{% trans "Yadda saxla" context "accounts.workload_intensive" %}</button>
+      </div>
+    </div>
+  </div>
+</div>

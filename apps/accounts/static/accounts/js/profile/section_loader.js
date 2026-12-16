@@ -445,7 +445,8 @@
                     var assetsReady = (window.EMSSectionAssets && payload.assets)
                         ? window.EMSSectionAssets.ensure(payload.assets)
                         : Promise.resolve();
-                    return assetsReady.then(function () {
+                    // `ready` (2026-12-16): süzgəc yükləməsi açıq pəncərəni / siyahını silmir — bağlanana qədər gözləyir.
+                    return assetsReady.then(options.ready || null).then(function () {
                         if (controller && controller.signal && controller.signal.aborted) {
                             return true; // yeni keçid başlayıb — bu cavab atılır
                         }

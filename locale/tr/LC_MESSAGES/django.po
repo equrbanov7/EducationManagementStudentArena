@@ -131728,3 +131728,31 @@ msgstr "Girilen ad"
 msgctxt "monitoring.ipblocks"
 msgid "Cəhd"
 msgstr "Deneme"
+
+msgctxt "accounts.workload_intensive"
+msgid "İntensiv kursun saatını dəyiş"
+msgstr "Yoğun kurs saatini değiştir"
+
+msgctxt "accounts.workload_intensive"
+msgid "Saat jurnalda artıq keçilmiş saatdan az ola bilməz. Müəllim, tələbələr və yazılmış dərslər dəyişmir."
+msgstr "Saat, yoklama defterinde işlenmiş saatten az olamaz. Öğretmen, öğrenciler ve kayıtlı dersler değişmez."
+
+msgctxt "accounts.workload_intensive"
+msgid "Kredit"
+msgstr "Kredi"
+
+msgctxt "accounts.workload_intensive"
+msgid "Dəyişikliyin səbəbi (ən azı 10 simvol)"
+msgstr "Değişikliğin nedeni (en az 10 karakter)"
+
+msgctxt "accounts.workload_intensive"
+msgid "Dəyişikliyin səbəbini yazın (ən azı 10 simvol)."
+msgstr "Değişikliğin nedenini yazın (en az 10 karakter)."
+
+msgctxt "accounts.workload_intensive"
+msgid "İntensiv kursun saatı yeniləndi."
+msgstr "Yoğun kurs saati güncellendi."
+
+msgctxt "accounts.workload_intensive"
+msgid "Yadda saxla"
+msgstr "Kaydet"

@@ -317,7 +317,7 @@ və `profile.html`-dən yüklənir; dinamik dəyərlər `data-*` atributları il
     </aside>
   </div>
 
-  {% if workload_distribution_section.can_intensive %}{% include "accounts/profile/sections/workload/_intensive_modal.html" %}{% endif %}
+  {% if workload_distribution_section.can_intensive %}{% include "accounts/profile/sections/workload/_intensive_modal.html" %}{% include "accounts/profile/sections/workload/_intensive_edit_modal.html" %}{% endif %}
   {# Sahib 2026-11-09: «bir fənn = bir kart» — axın (patok) və qrup bölgüsü modalları. #}
   {% include "accounts/profile/sections/workload/_card_pickers.html" %}
   {# 2026-11-26: «Bölgü sehrbazı» — seminar / lab bölgüsü addım-addım (kartın «Bölüşdür» düyməsi açır). #}

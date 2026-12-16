@@ -389,7 +389,7 @@ test("filter_bar auto mode: debounced quiet load, Enter immediate, blur does not
     select.value = "t";
     select.dispatchEvent(new window.Event("change", { bubbles: true }));
     assert.equal(loads.length, 3, "select dəyişən kimi tətbiq olunur");
-    assert.equal(loads[2].opts, undefined, "select dəyişikliyi adi (skeletli) yükləmədir");
+    assert.equal(loads[2].opts.quiet, false, "select dəyişikliyi adi (skeletli) yükləmədir");
 });
 
 test("a specific registration beats the generic fallback rule, whatever the script order", () => {

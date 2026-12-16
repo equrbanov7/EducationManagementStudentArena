@@ -132,7 +132,7 @@
         );
     }
 
-    /** İntensiv kurs sətri (2026-10-25): redaktə/bölgü düymələri YOX — jurnal keçidi + «Ləğv et». */
+    /** İntensiv kurs sətri (2026-10-25): jurnal + «Redaktə et» (saat/kredit, 2026-12-16) + «Ləğv et». */
     function intensiveRow(row) {
         var info = row.intensive || {};
         var chips = (row.assignments || [])
@@ -149,6 +149,9 @@
             '<div class="wl-row__actions">' +
             (info.journal_url ? '<a class="wl-btn wl-btn--ghost" href="' + esc(info.journal_url) + '">' +
                 esc(gettext("Jurnal")) + "</a>" : "") +
+            '<button type="button" class="wl-btn" data-wl-intensive-edit data-row-id="' + esc(row.id) +
+            '" data-title="' + esc(row.subject + (row.groups_text ? " · " + row.groups_text : "")) +
+            '" data-hours="' + esc(JSON.stringify(row.hours || {})) + '">' + esc(gettext("Redaktə et")) + "</button>" +
             '<button type="button" class="wl-btn wl-btn--danger" data-wl-intensive-cancel data-row-id="' +
             esc(row.id) + '">' + esc(gettext("Ləğv et")) + "</button>" +
             "</div></div>" +
