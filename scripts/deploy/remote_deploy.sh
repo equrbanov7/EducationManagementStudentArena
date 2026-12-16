@@ -1164,7 +1164,8 @@ docker_deploy() {
   preflight_django_deploy_check
   # P2-5: miqrasiyadan ƏVVƏL dump — rollback yalnız kodu geri alır.
   predeploy_database_backup
-  docker compose -f "$COMPOSE_FILE" run --rm -e RUN_RELEASE_ON_START=false app /app/docker/release.sh
+  # INFRA-01: owner DB URL-i yalnız birdəfəlik `release` servisindədir (app/celery-də yoxdur).
+  docker compose -f "$COMPOSE_FILE" run --rm -T release /app/docker/release.sh
   # 2026-12-12: app replikaları növbə ilə (köhnələr yenilər sağlam olana qədər xidmət edir) — fasiləsiz deploy.
   local rolling_rc=0
   rolling_app_update || rolling_rc=$?

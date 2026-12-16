@@ -514,7 +514,7 @@ docker exec emsarena-postgres pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" -
 docker exec emsarena-postgres rm /tmp/seed.dump
 # 2. tətbiq rolunu yenidən provision et (yeni bazada GRANT-lar yoxdur) və başa miqrasiya et
 APP_DATABASE_USER=… APP_DATABASE_PASSWORD='…' ./scripts/provision-app-db-role.sh
-docker compose -f docker-compose.prod.yml run --rm -e RUN_RELEASE_ON_START=false app /app/docker/release.sh
+docker compose -f docker-compose.prod.yml run --rm -T release
 # 3. tətbiqi qaldır və yoxla
 docker compose -f docker-compose.prod.yml up -d app celery_worker celery_worker_heavy celery_beat
 curl -k https://127.0.0.1/health/ ; docker exec emsarena-postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select count(*) from auth_user;"   # 8443 gözlənilir

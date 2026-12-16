@@ -2,6 +2,7 @@
 
 * ``GET  ip-blocks/``                 — əl ilə qaydalar (aktiv + son tarixçə), avtomatik bloklar, son 24 saatın
   hücum mənbələri (``SecurityEvent``), son 15 dəqiqənin ən aktiv IP-ləri (nginx logu, Loki; ``?traffic=1``).
+* ``GET  ip-blocks/detail/?ip=``      — bir IP / şəbəkədən daxil olan hesablar, uğursuz cəhdlər, hadisələr (ip_detail.py).
 * ``POST ip-blocks/create/``          — ``target`` (IP/CIDR), ``duration`` (1h|6h|24h|7d|30d|permanent), ``reason``.
 * ``POST ip-blocks/<id>/revoke/``     — əl ilə bloku aç.
 * ``POST ip-blocks/auto/unblock/``    — avtomatik bloku aç (``ip``).
@@ -23,8 +24,10 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from .ip_block_models import IpBlockRule
+from .ip_detail import ip_detail
 from .models import SecurityEvent, SecurityEventType
 from .permissions import ip_block_manager_required
+from .security_ip import InvalidIpFilter, parse_ip_filter
 from .shield import blocklist, manual
 
 logger = logging.getLogger(__name__)
@@ -159,6 +162,27 @@ def ip_blocks_api(request):
     }
     if request.GET.get("traffic") == "1":
         data["traffic"] = _traffic()
+    return JsonResponse({"status": "ok", "data": data})
+
+
+@require_GET
+@ip_block_manager_required
+def ip_block_detail_api(request):
+    """IP-yə klik → həmin ünvandan kim daxil olub (sahib 2026-12-16)."""
+    try:
+        ip_filter = parse_ip_filter(request.GET.get("ip"))
+    except InvalidIpFilter as error:
+        return JsonResponse({"status": "error", "detail": str(error)}, status=400)
+    if ip_filter is None:
+        return JsonResponse({"status": "error", "detail": "IP ünvanı göstərilməyib."}, status=400)
+    data = ip_detail(request.monitoring_scope, ip_filter)
+    address = str(ip_filter.network.network_address)
+    data.update(
+        ip=ip_filter.normalized,
+        internal=blocklist.is_exempt(address),
+        blocked=manual.match(address) is not None or blocklist.get_block(address) is not None,
+        own=address == _actor_ip(request),
+    )
     return JsonResponse({"status": "ok", "data": data})
 
 

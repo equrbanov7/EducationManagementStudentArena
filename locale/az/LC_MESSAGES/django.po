@@ -131714,3 +131714,107 @@ msgstr "Bal dəyişməyib — yazılmış baldan fərqli bal daxil edin."
 msgctxt "registrar.exam_score_retake"
 msgid "Apellyasiya düzəlişini edən müəllimi və balı yazın, səbəb istəyə bağlıdır. Yadda saxlayanda apellyasiya balı əsas götürülür."
 msgstr "Apellyasiya düzəlişini edən müəllimi və balı yazın, səbəb istəyə bağlıdır. Yadda saxlayanda apellyasiya balı əsas götürülür."
+
+msgctxt "monitoring.ipblocks"
+msgid "IP ünvanının izahı"
+msgstr "IP ünvanının izahı"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bu ünvandan kim daxil olub?"
+msgstr "Bu ünvandan kim daxil olub?"
+
+msgctxt "monitoring.ipblocks"
+msgid "{ip} ünvanından girişlər"
+msgstr "{ip} ünvanından girişlər"
+
+msgctxt "monitoring.ipblocks"
+msgid "Son {days} gündə bu ünvandan {accounts} hesab {logins} dəfə daxil olub."
+msgstr "Son {days} gündə bu ünvandan {accounts} hesab {logins} dəfə daxil olub."
+
+msgctxt "monitoring.ipblocks"
+msgid "Sizin ünvanınız"
+msgstr "Sizin ünvanınız"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bir ünvandan çox adam çıxa bilər (universitet şəbəkəsi, mobil operator, ümumi Wi-Fi). Bloklamazdan əvvəl siyahıya baxın."
+msgstr "Bir ünvandan çox adam çıxa bilər (universitet şəbəkəsi, mobil operator, ümumi Wi-Fi). Bloklamazdan əvvəl siyahıya baxın."
+
+msgctxt "monitoring.ipblocks"
+msgid "Daxil olan hesablar"
+msgstr "Daxil olan hesablar"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bu ünvandan heç bir hesab daxil olmayıb."
+msgstr "Bu ünvandan heç bir hesab daxil olmayıb."
+
+msgctxt "monitoring.ipblocks"
+msgid "Ən son daxil olan {shown} hesab göstərilir (cəmi {total})."
+msgstr "Ən son daxil olan {shown} hesab göstərilir (cəmi {total})."
+
+msgctxt "monitoring.ipblocks"
+msgid "Əlavə {count} hesab sizin təşkilatın aktiv üzvü deyil — adları göstərilmir."
+msgstr "Əlavə {count} hesab sizin təşkilatın aktiv üzvü deyil — adları göstərilmir."
+
+msgctxt "monitoring.ipblocks"
+msgid "hesab deaktivdir"
+msgstr "hesab deaktivdir"
+
+msgctxt "monitoring.ipblocks"
+msgid "Uğursuz cəhdlər"
+msgstr "Uğursuz cəhdlər"
+
+msgctxt "monitoring.ipblocks"
+msgid "Uğursuz giriş cəhdi qeydə alınmayıb."
+msgstr "Uğursuz giriş cəhdi qeydə alınmayıb."
+
+msgctxt "monitoring.ipblocks"
+msgid "Ən çox sınanan {shown} ad göstərilir."
+msgstr "Ən çox sınanan {shown} ad göstərilir."
+
+msgctxt "monitoring.ipblocks"
+msgid "Belə hesab tapılmadı"
+msgstr "Belə hesab tapılmadı"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bu ünvandan daxil də olub"
+msgstr "Bu ünvandan daxil də olub"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bu ünvandan heç vaxt girməyib"
+msgstr "Bu ünvandan heç vaxt girməyib"
+
+msgctxt "monitoring.ipblocks"
+msgid "Təhlükəsizlik hadisələri"
+msgstr "Təhlükəsizlik hadisələri"
+
+msgctxt "monitoring.ipblocks"
+msgid "Bu ünvandan hadisə yoxdur."
+msgstr "Bu ünvandan hadisə yoxdur."
+
+msgctxt "monitoring.ipblocks"
+msgid "Hesab"
+msgstr "Hesab"
+
+msgctxt "monitoring.ipblocks"
+msgid "Rol"
+msgstr "Rol"
+
+msgctxt "monitoring.ipblocks"
+msgid "Giriş sayı"
+msgstr "Giriş sayı"
+
+msgctxt "monitoring.ipblocks"
+msgid "İlk"
+msgstr "İlk"
+
+msgctxt "monitoring.ipblocks"
+msgid "Son"
+msgstr "Son"
+
+msgctxt "monitoring.ipblocks"
+msgid "Yazılan ad"
+msgstr "Yazılan ad"
+
+msgctxt "monitoring.ipblocks"
+msgid "Cəhd"
+msgstr "Cəhd"

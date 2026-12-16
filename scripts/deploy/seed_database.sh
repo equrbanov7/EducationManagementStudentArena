@@ -104,7 +104,7 @@ fi
 
 echo "→ 6/7 pgbouncer qaldırılır, release.sh (migrate + collectstatic)…"
 docker compose -f "$COMPOSE_FILE" up -d pgbouncer
-docker compose -f "$COMPOSE_FILE" run --rm -T -e RUN_RELEASE_ON_START=false app /app/docker/release.sh
+docker compose -f "$COMPOSE_FILE" run --rm -T release /app/docker/release.sh
 
 echo "→ 7/7 Tətbiq qaldırılır və yoxlanılır…"
 # Replika sayı deploy ilə eynidir (`up -d app` --scale-siz 1-ə endirirdi — 2026-09-15 düzəlişi).

@@ -5,7 +5,7 @@ JS: accounts/js/monitoring/ip_blocks.js (AJAX-safe, EMSReady + delegasiya); mət
 <section class="profile-section-panel profile-section--ip-blocks {% if active_section == 'ip-blocks' %}is-active{% endif %}"
          data-profile-section-panel="ip-blocks"
          data-source-url="{{ profile_base_url }}?section=ip-blocks">
-  <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/ip_blocks.css' %}?v=20261215-3">
+  <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/ip_blocks.css' %}?v=20261216-1">
   <div class="ipb" id="ipb-root" data-api-base="/api/superadmin/monitoring/ip-blocks/" data-csrf="{{ csrf_token }}">
     {% trans "Müəyyən IP ünvanından və ya şəbəkədən gələn bütün sorğuları saatlıq, günlük və ya daimi bağlayın. Sistem hücum skanlarını özü də müvəqqəti bloklayır." context "monitoring.ipblocks" as ipb_subtitle %}
     {% include "partials/ems_ui/_content_header.html" with header_subtitle=ipb_subtitle %}
@@ -41,6 +41,8 @@ JS: accounts/js/monitoring/ip_blocks.js (AJAX-safe, EMSReady + delegasiya); mət
     </form>
 
     <div id="ipb-body" aria-live="polite"><div class="ipb-empty">{% trans "Yüklənir…" context "monitoring.ipblocks" %}</div></div>
+    {% trans "IP ünvanının izahı" context "monitoring.ipblocks" as ipb_detail_title %}
+    {% include "partials/ems_ui/_dialog.html" with dialog_id="ipb-detail" dialog_title=ipb_detail_title dialog_wide=True dialog_body_include="accounts/profile/sections/superadmin/_ip_blocks_detail_body.html" dialog_foot_include="accounts/profile/sections/superadmin/_ip_blocks_detail_foot.html" %}
   </div>
   <script id="ipb-i18n" type="application/json">{
     "manualTitle": "{% filter escapejs %}{% trans 'Əl ilə bloklar (aktiv)' context 'monitoring.ipblocks' %}{% endfilter %}",
@@ -79,7 +81,34 @@ JS: accounts/js/monitoring/ip_blocks.js (AJAX-safe, EMSReady + delegasiya); mət
     "confirmUnblockTitle": "{% filter escapejs %}{% trans 'Blok açılsın?' context 'monitoring.ipblocks' %}{% endfilter %}",
     "confirmUnblockBody": "{% filter escapejs %}{% trans '{target} ünvanından sorğular yenidən qəbul ediləcək.' context 'monitoring.ipblocks' %}{% endfilter %}",
     "loadError": "{% filter escapejs %}{% trans 'Məlumat alınmadı. Yenidən cəhd edin.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "detailOpen": "{% filter escapejs %}{% trans 'Bu ünvandan kim daxil olub?' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "detailTitle": "{% filter escapejs %}{% trans '{ip} ünvanından girişlər' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "detailLoading": "{% filter escapejs %}{% trans 'Yüklənir…' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "detailSummary": "{% filter escapejs %}{% trans 'Son {days} gündə bu ünvandan {accounts} hesab {logins} dəfə daxil olub.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "detailOwn": "{% filter escapejs %}{% trans 'Sizin ünvanınız' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "detailSharedNote": "{% filter escapejs %}{% trans 'Bir ünvandan çox adam çıxa bilər (universitet şəbəkəsi, mobil operator, ümumi Wi-Fi). Bloklamazdan əvvəl siyahıya baxın.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "accountsTitle": "{% filter escapejs %}{% trans 'Daxil olan hesablar' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "accountsEmpty": "{% filter escapejs %}{% trans 'Bu ünvandan heç bir hesab daxil olmayıb.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "accountsMore": "{% filter escapejs %}{% trans 'Ən son daxil olan {shown} hesab göstərilir (cəmi {total}).' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "accountsHidden": "{% filter escapejs %}{% trans 'Əlavə {count} hesab sizin təşkilatın aktiv üzvü deyil — adları göstərilmir.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "accountInactive": "{% filter escapejs %}{% trans 'hesab deaktivdir' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "attemptsTitle": "{% filter escapejs %}{% trans 'Uğursuz cəhdlər' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "attemptsEmpty": "{% filter escapejs %}{% trans 'Uğursuz giriş cəhdi qeydə alınmayıb.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "attemptsMore": "{% filter escapejs %}{% trans 'Ən çox sınanan {shown} ad göstərilir.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "attemptUnknown": "{% filter escapejs %}{% trans 'Belə hesab tapılmadı' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "attemptSignedIn": "{% filter escapejs %}{% trans 'Bu ünvandan daxil də olub' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "attemptNever": "{% filter escapejs %}{% trans 'Bu ünvandan heç vaxt girməyib' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "eventsTitle": "{% filter escapejs %}{% trans 'Təhlükəsizlik hadisələri' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "eventsEmpty": "{% filter escapejs %}{% trans 'Bu ünvandan hadisə yoxdur.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colAccount": "{% filter escapejs %}{% trans 'Hesab' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colRole": "{% filter escapejs %}{% trans 'Rol' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colLogins": "{% filter escapejs %}{% trans 'Giriş sayı' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colFirst": "{% filter escapejs %}{% trans 'İlk' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colLast": "{% filter escapejs %}{% trans 'Son' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colTyped": "{% filter escapejs %}{% trans 'Yazılan ad' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colTries": "{% filter escapejs %}{% trans 'Cəhd' context 'monitoring.ipblocks' %}{% endfilter %}",
     "saved": "{% filter escapejs %}{% trans 'Yadda saxlanıldı.' context 'monitoring.ipblocks' %}{% endfilter %}"
   }</script>
-  <script defer src="{% static 'accounts/js/monitoring/ip_blocks.js' %}?v=20261215-3"></script>
+  <script defer src="{% static 'accounts/js/monitoring/ip_blocks_detail.js' %}?v=20261216-1"></script>
+  <script defer src="{% static 'accounts/js/monitoring/ip_blocks.js' %}?v=20261216-1"></script>
 </section>

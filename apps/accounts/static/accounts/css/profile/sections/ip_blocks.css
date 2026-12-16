@@ -41,3 +41,17 @@
     background: var(--ems-surface-muted, #f1f5f9); color: var(--ems-text, #1f2937);
 }
 .ipb-tag--blocked { background: #fee2e2; color: #991b1b; }
+.ipb-tag--ok { background: #dcfce7; color: #166534; }
+/* IP-yə klik → izah modalı (sahib 2026-12-16) */
+.ipb-row { cursor: pointer; }
+.ipb-row:hover { background: var(--ems-surface-muted, #f8fafc); }
+.ipb-ip { border: 0; padding: 0; background: none; cursor: pointer; color: var(--ems-primary, #2563eb); text-align: left; }
+.ipb-ip code { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.ipb-ip:focus-visible { outline: 2px solid var(--ems-primary, #2563eb); outline-offset: 2px; border-radius: 4px; }
+.ipb-detail { display: flex; flex-direction: column; gap: .9rem; }
+.ipb-detail__tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; }
+.ipb-person { display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.ipb-sub { font-size: .8rem; color: var(--ems-text-muted, #4b5563); }
+.ipb-table th.ipb-num { text-align: right; }
+.ipb-detail .ipb-tag { white-space: nowrap; }
+@media (max-width: 640px) { .ipb-detail .ipb-table { min-width: 34rem; } }

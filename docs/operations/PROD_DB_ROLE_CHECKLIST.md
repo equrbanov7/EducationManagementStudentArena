@@ -66,13 +66,14 @@ bypass olunur.
 ## 3. Stack-i yenidən qaldır
 
 ```sh
+docker compose -f docker-compose.prod.yml run --rm -T release   # miqrasiya + collectstatic
 docker compose -f docker-compose.prod.yml up -d app celery_worker celery_beat
 ```
 
-Miqrasiyalar avtomatik olaraq **owner** rolu ilə gedir
-(`MIGRATION_DATABASE_URL`, `docker/release.sh` içində
-`EMS_DB_ROLE_ENFORCE=off`) — DDL üçün superuser burada qanunidir. Runtime isə
-`emsarena_app` rolu ilə qoşulur.
+Miqrasiyalar **owner** rolu ilə yalnız birdəfəlik `release` servisində gedir
+(`MIGRATION_DATABASE_URL`; `docker/release.sh` orada `EMS_DB_ROLE_ENFORCE=off` qoyur) —
+DDL üçün superuser burada qanunidir. `app` / `celery_*` konteynerlərində owner URL-i
+yoxdur (INFRA-01, 2026-12-16): runtime `emsarena_app` rolu ilə qoşulur.
 
 ## 4. Yoxla və sərtləşdir
 

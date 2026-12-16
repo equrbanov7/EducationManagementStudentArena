@@ -2,9 +2,9 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # EMS Arena — Production container entrypoint
 # ═══════════════════════════════════════════════════════════════════════════
-# 1. Optionally run database migrations and collect static files. The deploy
-#    script runs this once before scaling app replicas; direct compose users
-#    keep the old safe default by leaving RUN_RELEASE_ON_START=true.
+# 1. Migrations/collectstatic run in the one-off `release` compose service
+#    (INFRA-01): app containers do not hold the owner DB URL. The old in-place
+#    behaviour is opt-in with RUN_RELEASE_ON_START=true.
 # 2. Exec the ASGI server as PID 1 so Docker signals (SIGTERM/SIGINT) are
 #    forwarded directly to it for graceful shutdown.
 #
@@ -37,7 +37,7 @@ fi
 # config/asgi.py ASGI_THREADS-i uvicorn altında da tətbiq etmək üçün oxuyur.
 export ASGI_SERVER ASGI_WORKERS
 
-if [ "${RUN_RELEASE_ON_START:-true}" = "true" ]; then
+if [ "${RUN_RELEASE_ON_START:-false}" = "true" ]; then
   echo "Running database migrations and collectstatic…"
   /app/docker/release.sh
 else

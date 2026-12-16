@@ -110,10 +110,11 @@ x-app-env: &app-env
   # EXAM-P0-01: runtime ayrıca NOSUPERUSER NOBYPASSRLS rolu ilə qoşulur —
   # superuser FORCE RLS-i belə yan keçir. APP_DATABASE_USER verilməyibsə
   # köhnə davranışa (bootstrap user) düşür ki, mövcud deploy qırılmasın;
-  # rolu scripts/provision-app-db-role.sh ilə yaradın. Miqrasiyalar üçün
-  # owner kanalı aşağıdakı MIGRATION_DATABASE_URL-dir (release.sh istifadə edir).
+  # rolu scripts/provision-app-db-role.sh ilə yaradın.
+  # INFRA-01 (2026-12-16): owner (superuser) URL-i — MIGRATION_DATABASE_URL — QƏSDƏN burada
+  # DEYİL. O yalnız birdəfəlik `release` servisindədir; app/celery konteyneri ələ keçərsə
+  # owner parolu `env`-dən oxunub RLS yan keçilə bilməsin.
   DATABASE_URL: postgres://${APP_DATABASE_USER:-${POSTGRES_USER}}:${APP_DATABASE_PASSWORD:-${POSTGRES_PASSWORD}}@pgbouncer:5432/${POSTGRES_DB}
-  MIGRATION_DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pgbouncer:5432/${POSTGRES_DB}
   # DB rol yoxlamasının sərtliyi: warn (default) | error | off.
   EMS_DB_ROLE_ENFORCE: ${EMS_DB_ROLE_ENFORCE:-warn}
   DATABASE_CONN_MAX_AGE: ${DATABASE_CONN_MAX_AGE:-0}
@@ -606,6 +607,43 @@ services:
       start_period: 15s
 
   # ─────────────────────────────────────────────────────────────────────────
+  # Release — birdəfəlik miqrasiya + collectstatic (INFRA-01, 2026-12-16).
+  # Owner (superuser) DB URL-ini alan YEGANƏ tətbiq konteyneri budur; iş bitən kimi silinir.
+  # `profiles` sayəsində adi `docker compose up` onu qaldırmır. İşlətmək:
+  #   docker compose -f docker-compose.prod.yml run --rm -T release
+  # `build` yoxdur: image app servisi ilə eynidir və deploy-da ondan əvvəl qurulur.
+  # ─────────────────────────────────────────────────────────────────────────
+  release:
+    image: ${APP_IMAGE:-emsarena-prod:latest}
+    profiles: ["release"]
+    environment:
+      <<: *app-env
+      MIGRATION_DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pgbouncer:5432/${POSTGRES_DB}
+    volumes:
+      - media_data:/app/media
+      - static_data:/app/staticfiles
+    command: ["/app/docker/release.sh"]
+    depends_on:
+      pgbouncer:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: "no"
+    logging: *default-logging
+    security_opt: *no-new-privileges
+    cpu_shares: ${APP_CPU_SHARES:-1024}
+    oom_score_adj: ${APP_OOM_SCORE_ADJ:-0}
+    deploy:
+      resources:
+        limits:
+          memory: ${APP_MEM_LIMIT:-2048M}
+    # Server prosesi deyil — image-dən miras HTTP yoxlaması mənasızdır.
+    healthcheck:
+      disable: true
+    networks:
+      - emsarena-network
+
+  # ─────────────────────────────────────────────────────────────────────────
   # App — Daphne ASGI server (HTTP + WebSocket)
   # Not exposed externally; nginx proxies all traffic to it. The service is
   # scale-ready: run release tasks once, then set APP_REPLICAS=2/3/4 in deploy.
@@ -615,7 +653,8 @@ services:
     build: *app-build
     environment:
       <<: *app-env
-      RUN_RELEASE_ON_START: ${RUN_RELEASE_ON_START:-true}
+      # Miqrasiya app konteynerində işləmir (owner URL-i orada yoxdur) — bax `release` servisi.
+      RUN_RELEASE_ON_START: ${RUN_RELEASE_ON_START:-false}
       # ASGI server: daphne (defolt, tək proses) | uvicorn (opt-in, ASGI_WORKERS
       # proses). uvicorn-da MAX_INFLIGHT_* və Redis/DB pool-ları PROSES başınadır —
       # ASGI_WORKERS artırılanda MAX_INFLIGHT_REQUESTS-i bölün və APP_MEM_LIMIT-i

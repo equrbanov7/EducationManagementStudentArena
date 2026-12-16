@@ -2,6 +2,7 @@
  *
  * API: /api/superadmin/monitoring/ip-blocks/ (GET siyahı; ?traffic=1 — Loki-dən ən aktiv IP-lər),
  * create/ (POST target, duration, reason), <id>/revoke/, auto/unblock/ (POST ip). Superadmin və RİM rəhbəri.
+ * IP-yə (və ya sətrə) klik → həmin ünvandan daxil olan hesablar modalı: ip_blocks_detail.js (sahib 2026-12-16).
  * AJAX-safe: EMSReady hər bölmə dəyişməsində işləyir; hadisələr kök element üzərində BİR dəfə bağlanır
  * (WeakSet). Bütün mətn (IP, səbəb, istifadəçi adı) escape olunur — IP/səbəbi hücumçu da idarə edə bilər.
  * Inline style yoxdur. Təsdiq: EMSConfirm (yoxdursa əməl edilmir).
@@ -24,7 +25,12 @@
     }
 
     function when(iso) {
-        return iso ? new Date(iso).toLocaleString("az") : "—";
+        var d = iso ? new Date(iso) : null;
+        if (!d || isNaN(d)) return "—";
+        // Chrome-da «az» lokalı yoxdur (ISO-ya düşür) — gg.aa.iiii əl ilə yığılır.
+        var two = function (n) { return String(n).padStart(2, "0"); };
+        return [two(d.getDate()), two(d.getMonth() + 1), d.getFullYear()].join(".") + " " +
+            two(d.getHours()) + ":" + two(d.getMinutes());
     }
 
     function confirmDialog(title, body, danger) {
@@ -83,6 +89,15 @@
                 '<i class="fas fa-ban" aria-hidden="true"></i> ' + esc(t("block")) + "</button>";
         }
 
+        function ipLink(ip) {
+            return '<button type="button" class="ipb-ip" data-ipb-detail="' + esc(ip) + '" aria-haspopup="dialog" title="' +
+                esc(t("detailOpen")) + '"><code>' + esc(ip) + "</code></button>";
+        }
+
+        function rowStart(ip) {
+            return '<tr class="ipb-row" data-ipb-detail="' + esc(ip) + '"><td>' + ipLink(ip) + "</td>";
+        }
+
         function status(row) {
             if (row.blocked) return '<span class="ipb-tag ipb-tag--blocked">' + esc(t("blocked")) + "</span>";
             if (row.internal) return '<span class="ipb-tag">' + esc(t("internal")) + "</span>";
@@ -100,7 +115,7 @@
 
         function manualRows(items) {
             return items.map(function (row) {
-                return "<tr><td><code>" + esc(row.network) + '</code></td><td class="ipb-wrap">' + esc(row.reason) +
+                return rowStart(row.network) + '<td class="ipb-wrap">' + esc(row.reason) +
                     "</td><td>" + (row.permanent ? '<span class="ipb-tag ipb-tag--blocked">' + esc(t("permanent")) +
                     "</span>" : esc(when(row.expires_at))) + "</td><td>" + esc(row.created_by || "—") + "</td><td>" +
                     esc(when(row.created_at)) + '</td><td><button type="button" class="ems-btn ems-btn--sm" ' +
@@ -111,7 +126,7 @@
 
         function autoRows(items) {
             return items.map(function (row) {
-                return "<tr><td><code>" + esc(row.ip) + '</code></td><td class="ipb-wrap">' + esc(row.reason) +
+                return rowStart(row.ip) + '<td class="ipb-wrap">' + esc(row.reason) +
                     '</td><td class="ipb-num">' + esc(row.level) + "</td><td>" +
                     esc(fmt(t("minutesLeft"), { minutes: Math.max(1, Math.round(row.seconds_left / 60)) })) +
                     '</td><td><button type="button" class="ems-btn ems-btn--sm" data-ipb-unblock="' + esc(row.ip) +
@@ -121,7 +136,7 @@
 
         function attackerRows(items) {
             return items.map(function (row) {
-                return "<tr><td><code>" + esc(row.ip) + '</code></td><td class="ipb-num">' + esc(row.hits) +
+                return rowStart(row.ip) + '<td class="ipb-num">' + esc(row.hits) +
                     '</td><td class="ipb-wrap">' + esc((row.types || []).join(", ")) + "</td><td>" +
                     esc(when(row.last_seen)) + "</td><td>" + status(row) + "</td><td>" +
                     ipButton(row.ip, row.blocked) + "</td></tr>";
@@ -135,7 +150,7 @@
             if (!traffic) return table(title, [], [], " ", button);
             if (traffic.status !== "ok") return table(title, [], [], t("trafficUnavailable"), button);
             var rows = traffic.items.map(function (row) {
-                return "<tr><td><code>" + esc(row.ip) + '</code></td><td class="ipb-num">' + esc(row.requests) +
+                return rowStart(row.ip) + '<td class="ipb-num">' + esc(row.requests) +
                     '</td><td class="ipb-num">' + esc(row.per_minute) + '</td><td class="ipb-num">' + esc(row.errors) +
                     "</td><td>" + status(row) + "</td><td>" + ipButton(row.ip, row.blocked) + "</td></tr>";
             });
@@ -147,7 +162,7 @@
             return items.map(function (row) {
                 var state = row.revoked_at ? t("revoked") + " · " + (row.revoked_by || "—") + " · " +
                     when(row.revoked_at) : t("expired");
-                return "<tr><td><code>" + esc(row.network) + '</code></td><td class="ipb-wrap">' + esc(row.reason) +
+                return rowStart(row.network) + '<td class="ipb-wrap">' + esc(row.reason) +
                     "</td><td>" + esc(row.created_by || "—") + " · " + esc(when(row.created_at)) + "</td><td>" +
                     esc(state) + "</td></tr>";
             });
@@ -214,12 +229,22 @@
         });
 
         root.addEventListener("click", function (event) {
-            var target = event.target.closest && event.target.closest("[data-ipb-revoke],[data-ipb-unblock],[data-ipb-fill],[data-ipb-traffic]");
+            var target = event.target.closest && event.target.closest("[data-ipb-revoke],[data-ipb-unblock],[data-ipb-fill],[data-ipb-traffic],[data-ipb-detail]");
             if (!target || !root.contains(target)) return;
             if (target.hasAttribute("data-ipb-fill")) {
+                // Modalın «Blokla» düyməsi də bura düşür: əvvəl modal bağlanır, sonra forma dolur.
+                if (window.EMSOverlay && target.closest(".ems-overlay")) window.EMSOverlay.close(target);
                 form.elements.target.value = target.getAttribute("data-ipb-fill");
                 form.scrollIntoView({ behavior: "smooth", block: "start" });
                 form.elements.reason.focus();
+                return;
+            }
+            if (target.hasAttribute("data-ipb-detail")) {
+                // Sətirdən mətn seçilirsə (kopyalama) modal açılmasın.
+                if (target.tagName === "TR" && String(window.getSelection ? window.getSelection() : "")) return;
+                if (window.EMSIpBlockDetail) {
+                    window.EMSIpBlockDetail.open({ root: root, ip: target.getAttribute("data-ipb-detail"), t: t });
+                }
                 return;
             }
             if (target.hasAttribute("data-ipb-traffic")) {
