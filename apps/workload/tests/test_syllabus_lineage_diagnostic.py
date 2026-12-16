@@ -58,8 +58,8 @@ class LineageDiagnosticTests(TransactionTestCase):
     def test_exact_cycle_edges_no_sections_or_pii_and_no_pointer_or_mark_mutation(self):
         self.cycle()
         before = (
-            list(Syllabus.objects.values()),
-            list(SyllabusVersion.objects.values()),
+            list(Syllabus.objects.order_by("pk").values()),
+            list(SyllabusVersion.objects.order_by("pk").values()),
             self.mark.__class__.objects.get(pk=self.mark.pk).score,
         )
         queries = []
@@ -91,8 +91,8 @@ class LineageDiagnosticTests(TransactionTestCase):
         self.assertEqual(
             before,
             (
-                list(Syllabus.objects.values()),
-                list(SyllabusVersion.objects.values()),
+                list(Syllabus.objects.order_by("pk").values()),
+                list(SyllabusVersion.objects.order_by("pk").values()),
                 self.mark.__class__.objects.get(pk=self.mark.pk).score,
             ),
         )
