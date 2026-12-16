@@ -102,3 +102,21 @@ test("intensivin saatı sətirdən dolur və səbəblə göndərilir", async () 
         NAMES.forEach((name) => assert.equal(body.has(name), false, "yazılmamış adi saat göndərilmir"));
     } finally { window.close(); }
 });
+
+test("intensiv kart: saat bölgüsü, kredit və «Redaktə et» görünür, müraciət nömrəsi yox", async () => {
+    const window = await boot("<div></div>");
+    try {
+        window.eval(read("apps/accounts/static/accounts/js/profile/workload_distribution_render.js"));
+        window.document.body.innerHTML = window.EMSWorkloadRender.rowHtml({
+            id: "r1", subject: "Marketinq", total_hours: 20, groups_text: "2529 T", assignments: [],
+            hours: { lecture_total: 10, seminar_total: 10, lab_total: 0, credits_value: 5 },
+            intensive: { students: 1, note: "İntensiv, 2529 T (MR-000495)", starts_on: "18.11.2026", ends_on: "31.01.2027" },
+        }, {}, "");
+        const meta = window.document.querySelector(".wl-row__meta").textContent;
+        assert.match(meta, /20 saat · 10 mühazirə · 10 seminar/);
+        assert.match(meta, /5 kredit/);
+        assert.doesNotMatch(meta, /MR-/);
+        const edit = window.document.querySelector("[data-wl-intensive-edit]");
+        assert.equal(JSON.parse(edit.dataset.hours).lecture_total, 10);
+    } finally { window.close(); }
+});
