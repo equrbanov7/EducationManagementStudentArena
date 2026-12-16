@@ -1,8 +1,10 @@
 """A recorded canonical handover can expose its populated current legacy journal.
 
-This only covers journals with no official workload row. An owner or manual share
-alone is not a current assignment. Existing draft/cancelled/zero/other-teacher
-workload is never overridden, and historical lesson authors/hours stay unchanged.
+This covers journals with no official workload row and (owner 2026-12-16) journals
+whose live workload still names ANOTHER teacher: «Fənn təhvili» moved the journal, the
+load row was not edited, so the new owner could write it but never saw it in the list.
+An owner or manual share alone is not a current assignment. Existing draft/cancelled/
+zero workload is never overridden, and historical lesson authors/hours stay unchanged.
 """
 
 from django.apps import apps as django_apps
@@ -12,6 +14,9 @@ from django.db.models.functions import Cast
 from django.utils import timezone
 
 from .models import CourseOffering, Lesson, TeachingHandover
+
+#: Workload statuses whose assignments are in force (same set as ``workload`` journal assignments).
+LIVE_TASK_STATUSES = ("approved", "distributed", "amended")
 
 
 def kind_filters(user, organization):
@@ -25,6 +30,9 @@ def kind_filters(user, organization):
         period_id=OuterRef("period_id"),
     ).annotate(_group_text=Cast("groups__pk", output_field=CharField()))
     rows = rows.filter(Q(groups=OuterRef("group_id")) | Q(_group_text=OuterRef("_handover_parent_group")))
+    others = rows.filter(
+        task__status__in=LIVE_TASK_STATUSES, assignments__teacher__isnull=False, assignments__hours__gt=0
+    ).exclude(assignments__teacher=user)
     handovers = TeachingHandover.objects.filter(
         organization_id=OuterRef("organization_id"),
         offering_id=OuterRef("pk"),
@@ -47,8 +55,8 @@ def kind_filters(user, organization):
             period__end_date__gte=timezone.localdate(),
         )
         .annotate(_handover_parent_group=KeyTextTransform("parent_group", "group__settings"))
-        .annotate(_current_handover=Exists(handovers), _has_official_row=Exists(rows))
-        .filter(_current_handover=True, _has_official_row=False)
+        .annotate(_current_handover=Exists(handovers), _has_official_row=Exists(rows), _held_by_other=Exists(others))
+        .filter(Q(_has_official_row=False) | Q(_held_by_other=True), _current_handover=True)
     )
     lessons = Lesson.objects.filter(
         organization_id=OuterRef("organization_id"),

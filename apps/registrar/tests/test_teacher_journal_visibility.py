@@ -461,6 +461,24 @@ class TeacherJournalVisibilityTests(TestCase):
             task.save(update_fields=["status"])
             self.assertEqual(self.context()["offerings"], [])
 
+    def test_handover_is_visible_while_the_live_load_still_names_the_previous_teacher(self):
+        """Sahib 2026-12-16 (533İ «Marketinq»): təhvil verildi, yük köhnə müəllimdə qaldı — jurnal yeni sahibdə görünür."""
+        offering, _event, _lesson, stack = self.handed_legacy()
+        task = make_task(self.org, stack["chair"], status=TaskStatus.AMENDED)
+        row = make_row(task, stack, lecture_total=0, seminar_total=30, lab_total=0)
+        assignment = TeacherAssignment.objects.create(
+            organization=self.org, row=row, teacher=self.other, activity="seminar", hours=30
+        )
+        self.assertEqual([item.pk for item in self.context()["offerings"]], [offering.pk])
+        task.status = TaskStatus.DRAFT
+        task.save(update_fields=["status"])
+        self.assertEqual(self.context()["offerings"], [])
+        task.status = TaskStatus.AMENDED
+        task.save(update_fields=["status"])
+        assignment.teacher = None
+        assignment.save(update_fields=["teacher"])
+        self.assertEqual(self.context()["offerings"], [])
+
     def test_handover_child_cannot_bypass_its_registered_parent_draft_row(self):
         child = self.child("handover")
         self.handed_legacy(stack={**self.stack, "group": child})

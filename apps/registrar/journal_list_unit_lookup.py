@@ -2,6 +2,7 @@
 
 from django.apps import apps as django_apps
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
@@ -9,6 +10,7 @@ from django.views.decorators.http import require_GET
 from core.search_text import tolerant_q
 
 from . import offering_chairs
+from .journal_group_identity import group_ids_q
 from .journal_list_lookup import _bounds
 from .journal_list_query import apply_unit_filters, faculty_department_choices_for
 from .journal_list_scope import journal_list_base
@@ -25,12 +27,12 @@ def _search(request, kind):
         base, _, _ = apply_unit_filters(base, org, request.GET.get("faculty", ""), "")
     if kind == "faculty":
         faculties, _ = faculty_department_choices_for(base)
-        ids = [row["value"] for row in faculties]
+        wanted = Q(pk__in=[row["value"] for row in faculties])
     elif kind == "department":
-        ids = offering_chairs.chair_candidates(base, org.pk)
+        wanted = Q(pk__in=offering_chairs.chair_candidates(base, org.pk))
     else:
-        ids = base.order_by().values("group_id")
-    units = django_apps.get_model("organizations", "OrgUnit").objects.filter(organization=org, pk__in=ids)
+        wanted = group_ids_q(base)
+    units = django_apps.get_model("organizations", "OrgUnit").objects.filter(wanted, organization=org)
     query = tolerant_q(request.GET.get("q", ""), ("name",), compact_fields=("name",))
     if query is not None:
         units = units.filter(query)

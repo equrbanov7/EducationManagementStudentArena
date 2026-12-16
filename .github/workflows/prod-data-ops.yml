@@ -415,7 +415,7 @@
 #       (4cca130d) müəllifi köhnə sistemdən qalıb → jurnalın müəllimi. Sabit id, gözlənilən vəziyyət yoxlanır. `batch` boş —
 #       düzəliş (apply `batch=syauth-…` çap edir); `batch` = syauth-… — geri. Loga YALNIZ saylar.
 #   fix_level_cohort_hours_20261201 — MR-001010: Mətanət Məmmədovanın P-11 · pre-intermediate səviyyə jurnalı
-#       (fdaea564) və onun səviyyə qrupu (6d65ba9b) planı 210 → 105 saat. Sabit id-lər; dəyərlər DƏQİQ 210 deyilsə və ya
+#       (fdaea564) və onun səviyyə qrupu (6d65ba9b), MR-001809: P-6 (0401fcaf / 11207190) planı 210 → 105 saat. Sabit id-lər; dəyərlər DƏQİQ 210 deyilsə və ya
 #       qrup bu jurnalın səviyyə qrupu deyilsə yazmır. `batch` boş — düzəliş (apply `batch=lvlhrs-…` çap edir);
 #       `batch` = lvlhrs-… — geri. Loga YALNIZ saylar (`level_hours:`).
 #   fix_syllabus_subject_20261201 — MR-000987: Gültəkin Mursalıyevanın 209/5 HP «Məhkəmə psixoloqları üçün hüquqi

@@ -45,6 +45,48 @@ def test_pinned_ids_are_full_uuids():
         assert (old, new) == (210, 105)
 
 
+def test_fixed_journal_does_not_block_the_next_pair(monkeypatch):
+    """MR-001809: siyahıda artıq 105 olan jurnal (P-11) ``already`` sayılır, yeni cüt (P-6) düzəlir."""
+    done = _world("lvlhrs10", hours=105)
+    with bypass_rls():
+        group = OrgUnit.objects.create(
+            organization=done["org"],
+            name="P-6 · pre-intermediate",
+            slug="lvlhrs10-level-2",
+            unit_type=OrgUnitType.GROUP,
+            parent=done["cohort"].department,
+            settings={"language_level_cohort": True},
+        )
+        offering = CourseOffering.objects.create(
+            organization=done["org"],
+            subject=done["offering"].subject,
+            group=group,
+            period=done["offering"].period,
+            lesson_hours=210,
+        )
+        cohort = LanguageLevelCohort.objects.create(
+            organization=done["org"],
+            department=done["cohort"].department,
+            group=group,
+            offering=offering,
+            period=done["offering"].period,
+            name="P-6",
+            family=done["cohort"].family,
+            level="pre-intermediate",
+            created_by=done["admin"],
+            seminar_hours=210,
+        )
+    fixes = (
+        (str(done["offering"].pk), str(done["cohort"].pk), 210, 105),
+        (str(offering.pk), str(cohort.pk), 210, 105),
+    )
+    monkeypatch.setattr(fixer, "FIXES", fixes)
+    counts, _ = _call(done, "--apply")
+    assert counts == {"already": "1", "cohort_fixed": "1", "offering_fixed": "1"}
+    assert _hours(done) == (105, 105)
+    assert _hours({"offering": offering, "cohort": cohort}) == (105, 105)
+
+
 def _parse(text):
     counts, batch = {}, ""
     for line in text.splitlines():
