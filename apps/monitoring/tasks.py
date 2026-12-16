@@ -54,7 +54,7 @@ def collect_backup_age_task():
 
 @shared_task(name="monitoring.notify_security_event", ignore_result=True)
 def notify_security_event_task(event_id: int):
-    """Yüksək önəmli təhlükəsizlik hadisəsi → superadmin bildirişi (SOC 2026-12-15, shield/notify.py)."""
+    """Yüksək önəmli təhlükəsizlik hadisəsi → superadmin + RİM rəhbəri bildirişi (SOC 2026-12-15, shield/notify.py)."""
     from core.rls_pooling import rls_worker_atomic
 
     from .shield.notify import deliver
