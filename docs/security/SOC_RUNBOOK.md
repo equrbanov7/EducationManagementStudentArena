@@ -15,7 +15,7 @@ Bu sənəd sistemə kənardan gələn hücumları necə **görmək**, **dayandı
 | Tələ adı | mövcud olmayan `admin`/`root`/`test`… ilə giriş → `decoy_login` + 2 xal | eyni |
 | Uğursuzluqdan sonra uğur | ≥ 5 səhvdən sonra uğurlu giriş → `login_after_failures` (yüksək) | eyni |
 | Avtomatik blok | 10 dəq-də ≥ 6 xal → IP bloklanır: 15 dəq → 1 saat → 24 saat (təkrarda artır, 7 gün yadda qalır) | `shield/blocklist.py` |
-| Bildiriş | hər YENİ yüksək/kritik hadisə → superadminlərə «TƏHLÜKƏSİZLİK: …» (eyni növ+mənbə 30 dəq-də 1 dəfə, saatda ≤ 20) | `shield/notify.py` |
+| Bildiriş | hər YENİ yüksək/kritik hadisə → superadminlərə və RİM rəhbərinə «TƏHLÜKƏSİZLİK: …» (eyni növ+mənbə 30 dəq-də 1 dəfə, saatda ≤ 20) | `shield/notify.py` |
 | Metrika / alert | `ems_security_events_total`, `ems_shield_blocks_total`, `ems_shield_blocked_requests_total`; alertlər `emsarena-security` qrupunda | `docker/prometheus/alerts.yml` |
 | WebSocket | bloklanmış IP-nin WS bağlantısı 4432 kodu ilə bağlanır | `apps/accounts/ws_gate.py` |
 | nginx | icazəsiz HTTP metodu → 405; asılı bağlantılar dərhal sıfırlanır | `docker/nginx/nginx.conf` |

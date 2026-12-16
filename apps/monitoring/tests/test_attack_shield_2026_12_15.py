@@ -350,6 +350,50 @@ class LoginWatchTests(TestCase):
             record_security_event(event_type="credential_spray", severity="high", ip_address=EXTERNAL)
         self.assertEqual(InAppNotification.objects.filter(recipient=admin).count(), 1)  # throttled
 
+    def test_rim_head_gets_platform_and_own_org_alerts(self):
+        """Sahib 2026-12-16: təhlükəsizlik xəbərdarlıqları RİM rəhbərinə də gəlsin."""
+        from apps.monitoring.shield.notify import deliver
+        from apps.notifications.models import InAppNotification
+        from apps.organizations.models import Membership, Organization, Role
+
+        owner = User.objects.create_superuser("alert_admin", "alert_admin@test.az", "Pass123!x")
+
+        def org(slug):
+            return Organization.objects.create(name=slug, slug=slug, org_type="university", owner=owner)
+
+        def member(user, organization, role_name, active=True):
+            role, _ = Role.objects.get_or_create(
+                organization=organization, name=role_name, defaults={"display_name": role_name, "level": 50}
+            )
+            Membership.objects.create(user=user, organization=organization, role=role, is_active=active)
+
+        def person(name):
+            return User.objects.create_user(name, f"{name}@test.az", "Pass123!x")
+
+        first, second = org("alert-a"), org("alert-b")
+        head, other_head, support, former = (person(f"alert_{n}") for n in ("head", "other", "support", "former"))
+        member(head, first, "ikt_rehber")
+        member(owner, first, "ikt_rehber")  # həm superadmin, həm RİM rəhbəri — tək bildiriş
+        member(other_head, second, "ikt_rehber")
+        member(support, first, "rim_support")
+        member(former, first, "ikt_rehber", active=False)
+
+        def recipients(organization, ip):
+            event = SecurityEvent.objects.create(
+                event_type="ip_blocked", severity="high", ip_address=ip, organization=organization
+            )
+            delivered = deliver(event.pk)
+            names = list(
+                InAppNotification.objects.filter(metadata__security_event_id=event.pk)
+                .order_by("recipient__username")
+                .values_list("recipient__username", flat=True)
+            )
+            self.assertEqual(delivered, len(names))
+            return names
+
+        self.assertEqual(recipients(None, EXTERNAL), ["alert_admin", "alert_head", "alert_other"])
+        self.assertEqual(recipients(first, EXTERNAL_2), ["alert_admin", "alert_head"])
+
 
 @override_settings(CACHES=LOCMEM_CACHE, ATTACK_SHIELD_ENABLED=True)
 class OpsTests(TestCase):

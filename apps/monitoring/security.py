@@ -63,7 +63,7 @@ def record_security_event(
     """Hadisəni yaz (dedup pəncərəsi ilə); heç vaxt exception atmır.
 
     SOC 2026-12-15: hər çağırış Prometheus sayğacını artırır (``ems_security_events_total``); YENİ yaranan
-    ``high``/``critical`` hadisə superadminlərə dərhal bildiriş növbəsinə düşür (``shield/notify.py``, throttled).
+    ``high``/``critical`` hadisə superadminlərə və RİM rəhbərinə bildiriş növbəsinə düşür (``shield/notify.py``, throttled).
     """
     from core.rls_pooling import rls_worker_atomic
 
