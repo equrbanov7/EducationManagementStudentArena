@@ -131756,3 +131756,15 @@ msgstr "Yoğun kurs saati güncellendi."
 msgctxt "accounts.workload_intensive"
 msgid "Yadda saxla"
 msgstr "Kaydet"
+
+msgctxt "monitoring.ipblocks"
+msgid "Hazırda aktiv avtomatik blok yoxdur — bitmiş bloklar aşağıdakı tarixçədədir."
+msgstr "Şu anda aktif otomatik engel yok — süresi dolanlar aşağıdaki geçmiştedir."
+
+msgctxt "monitoring.ipblocks"
+msgid "Avtomatik blokların tarixçəsi (son 30 gün)"
+msgstr "Otomatik engel geçmişi (son 30 gün)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Artıq aktiv deyil"
+msgstr "Artık aktif değil"

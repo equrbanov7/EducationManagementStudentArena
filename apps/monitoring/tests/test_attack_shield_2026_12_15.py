@@ -299,6 +299,18 @@ class ApiTests(TestCase):
         self.assertTrue(response.json()["data"]["was_blocked"])
         self.assertIsNone(blocklist.get_block(EXTERNAL))
 
+    def test_expired_auto_block_stays_in_history(self):
+        """Sahib 2026-12-17: bildirişdə bloklanan IP görünür, 15 dəq sonra səhifədə yox idi."""
+        blocklist.block_ip(EXTERNAL, reason="skan")
+        SecurityEvent.objects.create(event_type="ip_blocked", severity="high", ip_address=EXTERNAL, message="skan")
+        url = reverse("monitoring:ip_blocks")
+        data = self.client.get(url).json()["data"]
+        self.assertEqual([(row["ip"], row["blocked"]) for row in data["auto_history"]], [(EXTERNAL, True)])
+        cache.clear()  # müddət bitdi — blok yalnız keşdə idi
+        data = self.client.get(url).json()["data"]
+        self.assertEqual(data["auto"], [])
+        self.assertEqual([(row["ip"], row["blocked"]) for row in data["auto_history"]], [(EXTERNAL, False)])
+
     def test_section_renders_for_superadmin_with_sidebar_link(self):
         response = self.client.get(reverse("accounts:profile") + "?section=ip-blocks")
         self.assertEqual(response.status_code, 200)

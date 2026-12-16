@@ -132665,3 +132665,15 @@ msgstr "Intensive course hours updated."
 msgctxt "accounts.workload_intensive"
 msgid "Yadda saxla"
 msgstr "Save"
+
+msgctxt "monitoring.ipblocks"
+msgid "Hazırda aktiv avtomatik blok yoxdur — bitmiş bloklar aşağıdakı tarixçədədir."
+msgstr "No automatic block is active right now — expired blocks are in the history below."
+
+msgctxt "monitoring.ipblocks"
+msgid "Avtomatik blokların tarixçəsi (son 30 gün)"
+msgstr "Automatic block history (last 30 days)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Artıq aktiv deyil"
+msgstr "No longer active"

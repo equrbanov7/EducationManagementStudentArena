@@ -134350,3 +134350,15 @@ msgstr "Die Stunden des Intensivkurses wurden aktualisiert."
 msgctxt "accounts.workload_intensive"
 msgid "Yadda saxla"
 msgstr "Speichern"
+
+msgctxt "monitoring.ipblocks"
+msgid "Hazırda aktiv avtomatik blok yoxdur — bitmiş bloklar aşağıdakı tarixçədədir."
+msgstr "Derzeit ist keine automatische Sperre aktiv — abgelaufene Sperren stehen im Verlauf unten."
+
+msgctxt "monitoring.ipblocks"
+msgid "Avtomatik blokların tarixçəsi (son 30 gün)"
+msgstr "Verlauf der automatischen Sperren (letzte 30 Tage)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Artıq aktiv deyil"
+msgstr "Nicht mehr aktiv"
