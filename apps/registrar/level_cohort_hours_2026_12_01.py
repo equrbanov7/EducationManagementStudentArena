@@ -1,11 +1,15 @@
 """MR-001010 (2026-12-01): Mətanət Məmmədovanın P-11 · pre-intermediate səviyyə jurnalının planı 210 → 105 saat.
 
+MR-001809 (2026-12-16): eyni yük sətrinin (236 KE + 236 KE ing, iki müəllim × 105) o biri yarısı — Nicat Səlimovun
+P-6 · pre-intermediate jurnalı — da 210 göstərirdi; eyni qaydalarla siyahıya əlavə olundu (P-11 artıq 105-dir və
+``already`` sayılır).
+
 Müəllimin digər səviyyə jurnalları (İ-5, E-38) 105 saat göstərir, P-11 isə 210. Səhv saat səviyyə qrupunun
 (``LanguageLevelCohort``) seminar saatında və jurnalın (``CourseOffering.lesson_hours``) ümumi saatındadır; onu
 dəyişən interfeys yoxdur. Sillabus / başlıq planı (``plan_hours_for_offering``) səviyyə qrupunun saatından oxunur —
 ayrıca yazılmır.
 
-Yalnız bir sabit jurnal + onun sabit səviyyə qrupu: hər ikisi tapılmalı, qrup MƏHZ bu jurnalın səviyyə qrupu
+Yalnız sabit jurnal + onun sabit səviyyə qrupu cütləri: hər ikisi tapılmalı, qrup MƏHZ bu jurnalın səviyyə qrupu
 olmalı (eyni qrup/semestr, ``language_level_cohort`` işarəli qrup), mühazirə/lab saatı 0, seminar və jurnal saatı
 DƏQİQ 210 olmalıdır, jurnalın seminar dərslərinin cəmi isə yeni saatı (105) keçməməlidir — əks halda heç nə
 yazılmır. Köhnə dəyərlər auditdə saxlanılır; ``undo`` onları qaytarır (yalnız dəyərlər hələ də 105-dirsə).
@@ -30,11 +34,14 @@ from core.constants import AuditAction
 
 RESOURCE = "registrar.level_cohort_hours_20261201"
 UNDO_RESOURCE = f"{RESOURCE}.undo"
-REASON = "MR-001010: P-11 pre-intermediate səviyyə jurnalının planı 210 → 105 saat (digər səviyyə jurnalları kimi)"
+REASON = "MR-001010 / MR-001809: səviyyə jurnalının planı 210 → 105 saat (digər səviyyə jurnalları kimi)"
 UNDO_REASON = "MR-001010: səviyyə jurnalı saatının geri qaytarılması"
 
-#: (jurnal, səviyyə qrupu, gözlənilən köhnə saat, yeni saat) — prod-dan oxunub (2026-12-01, yalnız oxu).
-FIXES = (("fdaea564-6aed-41ff-acef-d959d97aebc8", "6d65ba9b-052d-4fec-8135-92035232b6ba", 210, 105),)
+#: (jurnal, səviyyə qrupu, gözlənilən köhnə saat, yeni saat) — prod-dan oxunub (yalnız oxu).
+FIXES = (
+    ("fdaea564-6aed-41ff-acef-d959d97aebc8", "6d65ba9b-052d-4fec-8135-92035232b6ba", 210, 105),  # P-11, MR-001010
+    ("0401fcaf-0a16-42ef-b0e4-fbf01e31d614", "11207190-81cf-4a40-a476-95560e91adc9", 210, 105),  # P-6, MR-001809
+)
 
 
 def _model(app: str, name: str):
