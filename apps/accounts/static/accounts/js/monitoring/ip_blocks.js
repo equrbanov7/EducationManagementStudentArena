@@ -134,6 +134,16 @@
             });
         }
 
+        /* Avtomatik blok 15 dəq–24 saatlıqdır: bitəndə yuxarıdakı siyahıdan itir, izi burada qalır (sahib 2026-12-17). */
+        function autoHistoryRows(items) {
+            return items.map(function (row) {
+                return rowStart(row.ip) + '<td class="ipb-wrap">' + esc(row.reason) + '</td><td class="ipb-num">' +
+                    esc(row.count) + "</td><td>" + esc(when(row.last_seen)) + "</td><td>" +
+                    (row.blocked ? status(row) : '<span class="ipb-tag">' + esc(t("notActive")) + "</span>") +
+                    "</td><td>" + ipButton(row.ip, row.blocked) + "</td></tr>";
+            });
+        }
+
         function attackerRows(items) {
             return items.map(function (row) {
                 return rowStart(row.ip) + '<td class="ipb-num">' + esc(row.hits) +
@@ -180,7 +190,9 @@
                 table(t("manualTitle"), [t("colIp"), t("colReason"), t("colUntil"), t("colWho"), t("colWhen"), ""],
                     manualRows(data.manual || [])) +
                 table(t("autoTitle"), [t("colIp"), t("colReason"), t("colLevel"), t("colUntil"), ""],
-                    autoRows(data.auto || [])) +
+                    autoRows(data.auto || []), t("autoEmpty")) +
+                table(t("autoHistoryTitle"), [t("colIp"), t("colReason"), t("colHits"), t("colWhen"), t("colStatus"), ""],
+                    autoHistoryRows(data.auto_history || [])) +
                 table(t("attackersTitle"), [t("colIp"), t("colHits"), t("colTypes"), t("colWhen"), t("colStatus"), ""],
                     attackerRows(data.attackers || [])) +
                 trafficBlock() +

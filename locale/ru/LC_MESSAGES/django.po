@@ -132868,3 +132868,15 @@ msgstr "Часы интенсива обновлены."
 msgctxt "accounts.workload_intensive"
 msgid "Yadda saxla"
 msgstr "Сохранить"
+
+msgctxt "monitoring.ipblocks"
+msgid "Hazırda aktiv avtomatik blok yoxdur — bitmiş bloklar aşağıdakı tarixçədədir."
+msgstr "Сейчас нет активных автоматических блокировок — завершённые показаны в истории ниже."
+
+msgctxt "monitoring.ipblocks"
+msgid "Avtomatik blokların tarixçəsi (son 30 gün)"
+msgstr "История автоматических блокировок (последние 30 дней)"
+
+msgctxt "monitoring.ipblocks"
+msgid "Artıq aktiv deyil"
+msgstr "Больше не активна"

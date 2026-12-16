@@ -34,6 +34,7 @@ logger = logging.getLogger(__name__)
 
 HISTORY_LIMIT = 50
 ATTACKERS_LIMIT = 20
+AUTO_HISTORY_DAYS = 30
 TRAFFIC_MINUTES = 15
 _ATTACK_TYPES = (
     "attack_probe",
@@ -101,6 +102,26 @@ def _attackers(since) -> list[dict]:
     return items
 
 
+def _auto_history(since) -> list[dict]:
+    """Avtomatik blokların tarixçəsi (sahib 2026-12-17: «bildirişdə bloklanan IP görünür, burada yoxdur»).
+
+    Aktiv blok yalnız keşdədir və müddəti (defolt 15 dəq) bitəndə siyahıdan itir; hər blok həm də ``ip_blocked``
+    hadisəsi kimi bazada qalır — bildirişin mənbəyi də odur."""
+    events = SecurityEvent.objects.filter(
+        event_type="ip_blocked", ip_address__isnull=False, last_seen_at__gte=since
+    ).order_by("-last_seen_at")[:HISTORY_LIMIT]
+    return [
+        {
+            "ip": event.ip_address,
+            "reason": event.message,
+            "count": event.count,
+            "last_seen": event.last_seen_at.isoformat(),
+            "blocked": manual.match(event.ip_address) is not None or blocklist.get_block(event.ip_address) is not None,
+        }
+        for event in events
+    ]
+
+
 def _traffic() -> dict:
     """Son 15 dəqiqədə ən çox sorğu göndərən IP-lər (nginx access log → Loki). Monitorinq söndürülübsə boş."""
     from .clients import LokiClient
@@ -149,6 +170,7 @@ def ip_blocks_api(request):
         "manual": active,
         "history": history,
         "auto": [block.as_dict() for block in blocklist.active_blocks()],
+        "auto_history": _auto_history(now - timedelta(days=AUTO_HISTORY_DAYS)),
         "attackers": _attackers(now - timedelta(hours=24)),
         "durations": list(manual.DURATION_CHOICES),
         "my_ip": _actor_ip(request),

@@ -15,6 +15,7 @@ const API = "/api/superadmin/monitoring/ip-blocks/";
 const DATA = {
     manual: [{ id: 7, network: "203.0.113.7", reason: "skan", created_at: "2026-12-15T10:00:00Z", active: true }],
     auto: [{ ip: "203.0.113.9", reason: "skan", level: 1, seconds_left: 600 }],
+    auto_history: [{ ip: "182.10.97.57", reason: "IP 15 dəqiqəlik avtomatik bloklandı", count: 1, last_seen: "2026-12-16T18:19:00Z", blocked: false }],
     attackers: [], history: [], shield: {},
 };
 
@@ -75,4 +76,14 @@ test("təsdiq verilməsə heç nə göndərilmir", async () => {
     page.click("[data-ipb-revoke]");
     await settle();
     assert.equal(page.posts.length, 0);
+});
+
+test("bitmiş avtomatik blok tarixçədə görünür və yenidən bloklamaq üçün formaya düşür", async () => {
+    const page = await load(true);
+    const row = page.w.document.querySelector('tr[data-ipb-detail="182.10.97.57"]');
+    assert.match(row.textContent, /15 dəqiqəlik avtomatik bloklandı/);
+    assert.match(row.textContent, /notActive/);
+    page.w.HTMLElement.prototype.scrollIntoView = function () {};
+    row.querySelector("[data-ipb-fill]").click();
+    assert.equal(page.w.document.querySelector('[name="target"]').value, "182.10.97.57");
 });
