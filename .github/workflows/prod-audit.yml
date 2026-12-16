@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       scope:
-        description: "full = bütün audit · logs = yalnız «Loglar» zənciri (promtail → Loki ← Django, ~40 s)"
+        description: "full = bütün audit · logs = yalnız «Loglar» zənciri (promtail → Loki ← Django, ~40 s) · dbrole = sahib baza parolu app/celery-də yoxdur (~30 s)"
         type: choice
-        options: [full, logs, reaudit]
+        options: [full, logs, dbrole, reaudit]
         default: full
       actor:
         description: "Yalnız reaudit: aktiv qku superadmini"
@@ -57,6 +57,12 @@ jobs:
           if [ "$AUDIT_SCOPE" = "logs" ]; then
             # 2026-10-17: «Sistem monitorinqi → Loglar» boşdur — yalnız log zənciri (oxu-yalnız, məzmunsuz).
             bash "$GITHUB_WORKSPACE/scripts/ops/prod_logs_diag.sh" | tee "$RUNNER_TEMP/prod-audit.md"
+          elif [ "$AUDIT_SCOPE" = "dbrole" ]; then
+            # INFRA-01 (2026-12-16): yalnız «var / yox», sirr çap olunmur; tapıntı varsa job qırmızıdır.
+            RC=0
+            bash "$GITHUB_WORKSPACE/scripts/ops/prod_db_role_diag.sh" | tee "$RUNNER_TEMP/prod-audit.md" || RC=$?
+            cat "$RUNNER_TEMP/prod-audit.md" >> "$GITHUB_STEP_SUMMARY"
+            exit "$RC"
           else
             bash "$GITHUB_WORKSPACE/scripts/ops/prod_audit.sh" | tee "$RUNNER_TEMP/prod-audit.md"
           fi

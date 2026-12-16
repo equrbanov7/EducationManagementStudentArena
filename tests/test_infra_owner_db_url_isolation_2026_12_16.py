@@ -92,3 +92,13 @@ def test_release_script_stops_before_migrating_with_the_restricted_role(tmp_path
     assert result.returncode == 78
     assert result.stdout == ""
     assert "run --rm -T release" in result.stderr
+
+
+def test_prod_diag_reports_leaks_without_printing_secrets():
+    script = _read("scripts/ops/prod_db_role_diag.sh")
+    printed = "\n".join(line for line in script.splitlines() if re.search(r"\b(echo|ok|bad) ", line))
+    assert "$OWNER_PW" not in re.sub(r'\[ -n "\$OWNER_PW" \]|\[\[ .*? \]\]', "", printed)
+    assert "$vars" not in re.sub(r"\[\[ .*? \]\]", "", printed)
+    assert '[ "$FAIL" -eq 0 ]' in script
+    workflow = yaml.safe_load(_read(".github/workflows/prod-audit.yml"))
+    assert "dbrole" in workflow[True]["workflow_dispatch"]["inputs"]["scope"]["options"]
