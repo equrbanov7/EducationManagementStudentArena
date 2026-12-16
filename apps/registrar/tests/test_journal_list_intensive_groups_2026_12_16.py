@@ -12,11 +12,11 @@ from django.urls import reverse
 
 from apps.organizations.models import OrgUnit
 from apps.registrar.journal_group_identity import filter_group
-from apps.registrar.models import CourseOffering
+from apps.registrar.models import CourseOffering, Curriculum, Enrollment, StudentAcademicRecord
 from apps.registrar.models.offering_format import CourseFormat
 from apps.workload.constants import RowKind, TaskStatus
 from apps.workload.models import TeachingTaskRow
-from apps.workload.tests.factories import make_org, make_structure, make_task
+from apps.workload.tests.factories import activate_member, make_org, make_structure, make_task
 from core.constants import OrgUnitType
 
 
@@ -94,3 +94,28 @@ class JournalListIntensiveGroupsTests(TestCase):
     def test_group_search_offers_the_groups_of_intensive_journals(self):
         self.assertEqual(self._search("2529T"), ["2529 T"])
         self.assertEqual(self._search("2529"), ["2529 M", "2529 T"])
+
+    def test_row_without_group_links_is_found_by_the_students_home_group(self):
+        """Prod: intensiv sətrin ``groups`` bağı boşdur («2529 T» yalnız mətndir) — tələbənin öz qrupu ilə tapılır."""
+        TeachingTaskRow.objects.get(intensive_offering=self.intensive).groups.clear()
+        self.assertEqual(self._found(self.part_time), [])
+        student = get_user_model().objects.create_user("jig-student")
+        activate_member(self.org, student, "student", permissions=[])
+        curriculum, _created = Curriculum.objects.get_or_create(
+            organization=self.org, program=self.stack["program"], defaults={"admission_year": 2025}
+        )
+        StudentAcademicRecord.objects.create(
+            organization=self.org,
+            student=student,
+            program=self.stack["program"],
+            curriculum=curriculum,
+            group=self.part_time,
+            admission_year=2025,
+        )
+        enrollment = Enrollment.objects.create(organization=self.org, offering=self.intensive, student=student)
+        self.assertEqual(self._found(self.part_time), [self.intensive.pk])
+        self.assertEqual(self._found(self.unused), [])
+        self.assertEqual(self._search("2529T"), ["2529 T"])
+        enrollment.status = Enrollment.Status.DROPPED
+        enrollment.save(update_fields=["status"])
+        self.assertEqual(self._found(self.part_time), [])
