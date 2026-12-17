@@ -46,6 +46,7 @@ IT_CENTER_UNIT_CODE = "it_merkezi"
 #: 2026-12-12 (sahib): «Tədris və imtahan prosesinin monitorinqi sektoru» — müraciət ünvanı.
 MONITORING_UNIT_CODE = "monitorinq"
 MONITORING_KIND_CODE = "monitorinq"
+STUDENT_SUPPORT_UNIT_CODE = "destek"  # 2026-12-18 sahib: «Tələbə dəstək mərkəzi» (klub, idman) — transkript YOX
 
 #: Şöbə kodu → struktur vahidinin SABİT açarı (``OrgUnit.settings["structure_key"]``-in son hissəsi —
 #: ``apply_org_structure`` planı onu ``"<mənbə>:<açar>"`` kimi yazır, bax ``organizations.structure_plan``).
@@ -235,14 +236,18 @@ DEFAULT_UNIT_SEED = (
     {
         "code": "telebe",
         "name": "Tələbə Xidmətləri Mərkəzi",
-        # 2026-12-05 (sahib): mərkəz (Tələbə dəstək mərkəzi) tələbə klubları və tələbə həyatı
-        # problemlərinə baxır, lazım olsa başqa şöbəyə yönləndirir. Transkript, arayış, akademik və
-        # bal məsələləri BURA GƏLMİR — rəsmi sənəd sorğuları RİM-ə gedir (aşağıdakı növlər).
-        "note": "tələbə klubları, tələbə həyatı, sosial məsələlər",
-        # `student_services` — şöbənin ÖZ rolu (bax `organizations/default_roles_student_services.py`).
-        # 2026-12-05: `hr` fallback-ı çıxarıldı — mərkəzin rəhbəri var, kadr şöbəsinə tələbə
-        # problemləri getməməlidir (mövcud: applications 0016).
+        # 2026-12-18 (sahib): transkript, arayış, rəsmi sənəd BURA; klub / idman — ``destek`` (mövcud: applications 0023).
+        "note": "transkript, arayış, rəsmi tələbə sənədləri",
+        # `student_services` — şöbənin ÖZ rolu; 2026-12-05: `hr` fallback-ı çıxarıldı (applications 0016).
         "handler_role_names": ["student_services"],
+        "resolve_by": ResolveBy.ORGANIZATION.value,
+        "default_sla_days": 5,
+    },
+    {
+        "code": STUDENT_SUPPORT_UNIT_CODE,  # 2026-12-18 sahib; rollar: organizations/default_roles_student_support
+        "name": "Tələbə dəstək mərkəzi",
+        "note": "tələbə klubları, idman, tələbə həyatı, sosial məsələlər",
+        "handler_role_names": ["student_support_head", "student_support_staff"],
         "resolve_by": ResolveBy.ORGANIZATION.value,
         "default_sla_days": 5,
     },
@@ -354,12 +359,12 @@ GRADE_APPEAL_HINT = (
     "Rəsmi apellyasiya «Apellyasiyalarım» bölməsindən verilir — bu müraciət " "yalnız dekanlığa izah/sual kanalıdır."
 )
 
-#: Rəsmi sənəd sorğuları (transkript, arayış, məlumat düzəlişi, diplom/sənəd) — 2026-12-05-dən RİM-ə gedir
-#: (sahib: «transkript, arayış, akademik işlər Tələbə Xidmətləri Mərkəzinə gəlməsin»). Faktiki icraçı
-#: onsuz da RİM idi; mövcud tenantlar + köhnə müraciətlər — applications 0016.
+#: Rəsmi sənəd sorğuları — 2026-12-05-də RİM-ə köçmüşdü (0016). 2026-12-18 (sahib): transkript, arayış, sənəd
+#: «Tələbə Xidmətləri Mərkəzi»nə (``telebe``, applications 0023); məlumat düzəlişi RİM-də qalır.
 DOCUMENT_KIND_CODES = ("transkript", "arayis", "melumat", "senedler")
+STUDENT_SERVICES_KIND_CODES = ("transkript", "arayis", "senedler")
 
-#: Tələbə Xidmətləri Mərkəzinin (``telebe``) YEGANƏ növü — tələbə klubları və tələbə həyatı.
+#: «Tələbə dəstək mərkəzi»nin (``destek``) növü — klublar, idman, tələbə həyatı (sahib 2026-12-18).
 STUDENT_LIFE_KIND_CODE = "telebe_heyati"
 
 #: Sahib 2026-12-08: «Avadanlıq nasazlığı» — göndərilən kimi BİRBAŞA İT mərkəzinə (RİM addımı yoxdur).
@@ -383,7 +388,7 @@ DEFAULT_KIND_SEED = (
         "label": "Transkript sorğusu",
         "note": "Rəsmi transkriptin verilməsi",
         "allowed_sender_families": ["student"],
-        "unit_code": "rim",
+        "unit_code": "telebe",
         "sla_days": 3,
         "badge_palette": "primary",
     },
@@ -392,7 +397,7 @@ DEFAULT_KIND_SEED = (
         "label": "Arayış sorğusu",
         "note": "Təhsil, hərbi və ya bank arayışı",
         "allowed_sender_families": ["student"],
-        "unit_code": "rim",
+        "unit_code": "telebe",
         "sla_days": 2,
         "badge_palette": "primary",
     },
@@ -482,7 +487,7 @@ DEFAULT_KIND_SEED = (
         "label": "Sənəd sorğusu",
         "note": "Diplom, diploma əlavə və digər rəsmi sənəd",
         "allowed_sender_families": ["student"],
-        "unit_code": "rim",
+        "unit_code": "telebe",
         "sla_days": 3,
         "badge_palette": "primary",
     },
@@ -506,10 +511,10 @@ DEFAULT_KIND_SEED = (
     },
     {
         "code": STUDENT_LIFE_KIND_CODE,
-        "label": "Tələbə həyatı və klublar",
-        "note": "Tələbə klubları, tədbirlər, tələbə həyatı və sosial problemlər — Tələbə Xidmətləri Mərkəzinə",
+        "label": "Klublar, idman və tələbə həyatı",
+        "note": "Tələbə klubları, idman, tədbirlər, tələbə həyatı və sosial məsələlər — Tələbə dəstək mərkəzinə",
         "allowed_sender_families": ["student"],
-        "unit_code": "telebe",
+        "unit_code": STUDENT_SUPPORT_UNIT_CODE,
         "sla_days": 5,
         "badge_palette": "primary",
     },
@@ -587,6 +592,8 @@ __all__ = [
     "ResolveBy",
     "STATUS_PALETTE",
     "STUDENT_LIFE_KIND_CODE",
+    "STUDENT_SERVICES_KIND_CODES",
+    "STUDENT_SUPPORT_UNIT_CODE",
     "SENDER_FAMILIES",
     "SenderFamily",
     "ApplicationStatus",

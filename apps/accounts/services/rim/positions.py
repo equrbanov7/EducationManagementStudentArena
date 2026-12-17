@@ -49,9 +49,33 @@ POSITIONS = (
 )
 
 
+#: Seçicinin canlı axtarışı (``bootstrap_select.js``) sadə alt-sətir uyğunluğudur — «mute» «Mütəxəssis»i tapsın
+#: deyə variantın ``data-search``-ünə diakritiksiz forma yazılır (sahib 2026-12-18: «mute» → «Nəticə tapılmadı»).
+_FOLD = str.maketrans("əƏüÜöÖğĞıIİşŞçÇ", "eEuUoOgGiIIsScC")
+
+
+def search_fold(text) -> str:
+    """Azərbaycan hərflərini latın əsasına endirir (kiçik hərflə) — seçicinin ``data-search`` mətni."""
+    return str(text or "").translate(_FOLD).lower()
+
+
 def position_options() -> list:
-    """Seçicinin variantları ``[{"value", "label"}]`` (etiket cari dildə)."""
-    return [{"value": value, "label": str(label)} for value, label in POSITIONS]
+    """Seçicinin variantları ``[{"value", "label", "search"}]`` (etiket cari dildə)."""
+    return [
+        {"value": value, "label": str(label), "search": f"{search_fold(label)} {search_fold(value)}"}
+        for value, label in POSITIONS
+    ]
 
 
-__all__ = ["POSITIONS", "position_options"]
+def canonical_position(text) -> str | None:
+    """Formdan gələn vəzifə → kanonik ad; boş → ``""``; siyahıda olmayan → ``None`` (RİM «Yeni hesab» forması)."""
+    value = " ".join(str(text or "").split())
+    if not value:
+        return ""
+    wanted = search_fold(value)
+    return next(
+        (canonical for canonical, label in POSITIONS if wanted in (search_fold(canonical), search_fold(label))), None
+    )
+
+
+__all__ = ["POSITIONS", "canonical_position", "position_options", "search_fold"]

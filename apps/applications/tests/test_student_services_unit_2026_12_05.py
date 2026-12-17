@@ -9,6 +9,10 @@ akademik, transkript, arayış, bal məsələləri bura gəlməsin».
 * qiymət, davamiyyət, tələbə hərəkəti, şikayət əvvəlki kimi dekanlığa gedir;
 * kadr (``hr``) rolu daha ``telebe`` emalçısı deyil;
 * 0016 miqrasiyası mövcud tenantın kataloqunu və köhnə müraciətləri eyni vəziyyətə gətirir.
+
+2026-12-18 (sahib): marşrut yenidən dəyişdi — klub / idman «Tələbə dəstək mərkəzi»nə (``destek``), transkript / arayış /
+sənəd «Tələbə Xidmətləri Mərkəzi»nə (``telebe``). Cari marşrutun testləri ``test_student_support_unit_2026_12_18``-dədir;
+bu faylda yalnız 0016 miqrasiyasının öz davranışı (tarixi addım) qalır.
 """
 
 from __future__ import annotations
@@ -19,9 +23,9 @@ from django.apps import apps as django_apps
 
 import pytest
 
-from apps.applications.constants import DOCUMENT_KIND_CODES, STUDENT_LIFE_KIND_CODE, ApplicationStatus
+from apps.applications.constants import DOCUMENT_KIND_CODES, STUDENT_LIFE_KIND_CODE
 from apps.applications.models import Application, ApplicationKind, ApplicationUnit
-from apps.applications.services import access, submit, workflow
+from apps.applications.services import submit
 from apps.applications.tests.factories import HANDLE, add_member, kind_of, make_user, make_world, unit_of
 
 pytestmark = pytest.mark.django_db
@@ -46,55 +50,6 @@ def _submit(world, code, subject="Tələbə klubu məsələsi"):
         subject=subject,
         body=_BODY,
     )
-
-
-def test_catalog_routes_documents_to_rim_and_student_life_to_the_centre(world):
-    telebe = unit_of(world, "telebe")
-    assert telebe.handler_role_names == ["student_services"]
-    for code in DOCUMENT_KIND_CODES:
-        assert kind_of(world, code).target_unit.code == "rim", code
-    life = kind_of(world, STUDENT_LIFE_KIND_CODE)
-    assert life.target_unit_id == telebe.pk
-    assert life.allowed_sender_families == ["student"]
-    # Akademik / bal məsələləri dəyişmir — dekanlıq.
-    for code in ("qiymet", "davamiyyet", "hereket", "sikayet"):
-        assert kind_of(world, code).target_unit.code == "dekan", code
-    assert ApplicationKind.objects.filter(organization=world["organization"], target_unit=telebe).count() == 1
-
-
-def test_student_life_application_reaches_the_centre_which_can_forward_it(world):
-    application = _submit(world, STUDENT_LIFE_KIND_CODE)
-    assert application.current_unit.code == "telebe"
-    assert access.handles_unit(world["ssc"], world["organization"], application.current_unit, None)
-    assert not access.handles_unit(world["staff"], world["organization"], application.current_unit, None)  # hr
-
-    workflow.mark_seen(application=application, user=world["ssc"])
-    workflow.forward(
-        application=application,
-        user=world["ssc"],
-        target_unit=unit_of(world, "dekan"),
-        note="Bu məsələ dekanlığın səlahiyyətindədir, ora yönləndirildi.",
-    )
-    application.refresh_from_db()
-    assert application.current_unit.code == "dekan"
-    assert application.status == ApplicationStatus.FORWARDED.value
-
-
-def test_centre_can_resolve_its_own_application(world):
-    application = _submit(world, STUDENT_LIFE_KIND_CODE)
-    workflow.mark_seen(application=application, user=world["ssc"])
-    workflow.resolve(application=application, user=world["ssc"], text="Klub otağı məsələsi həll olundu, təşəkkürlər.")
-    application.refresh_from_db()
-    assert application.status == ApplicationStatus.RESOLVED.value
-
-
-@pytest.mark.parametrize("code", DOCUMENT_KIND_CODES)
-def test_document_requests_go_to_rim_not_to_the_centre(world, code):
-    application = _submit(world, code, subject="Rəsmi sənəd sorğusu")
-    assert application.current_unit.code == "rim"
-    assert not access.handles_unit(world["ssc"], world["organization"], application.current_unit, None)
-    assert access.handles_unit(world["rim"], world["organization"], application.current_unit, None)
-    assert application.current_unit_id not in access.handled_unit_ids(world["ssc"], world["organization"])
 
 
 def _migration():

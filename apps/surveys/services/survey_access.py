@@ -30,7 +30,7 @@ from __future__ import annotations
 
 from django.apps import apps as django_apps
 
-from ..constants import MAX_FILTER_ITEMS
+from ..constants import MAX_FILTER_ITEMS, PERM_REPORT_FULL
 from .access import can_view_live_results
 from .audience import FAMILY_STUDENTS, _uuid_list, family_of
 from .survey_seal import is_identity_owner
@@ -169,6 +169,23 @@ def can_view_survey_results(survey, user, request=None) -> bool:
     if survey is None or survey.is_teacher_evaluation:
         return False
     return is_full_viewer(survey, user, request=request) or is_granted_viewer(survey, user, request=request)
+
+
+def can_download_full_report(survey, user, request=None) -> bool:
+    """«Tam hesabat» / «Yekun ətraflı hesabat» XLSX-i (``mode=full``) — sahib 2026-12-18.
+
+    RİM / superadmin (``can_view_live_results``) həmişə; əlavə olaraq ``survey.report_full`` açarı verilən şəxs —
+    YALNIZ nəticəsini onsuz da gördüyü sorğuda (açar yeni sorğu açmır, yalnız Excel-in tam variantını verir).
+    """
+    from apps.organizations.public import has_active_membership_permission
+
+    if survey is None or not _authenticated(user):
+        return False
+    if can_view_live_results(user, survey.organization, request=request):
+        return True
+    return has_active_membership_permission(user, survey.organization, PERM_REPORT_FULL) and can_view_survey_results(
+        survey, user, request=request
+    )
 
 
 def can_see_in_builder(survey, user, request=None) -> bool:

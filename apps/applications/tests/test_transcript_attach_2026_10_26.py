@@ -144,9 +144,8 @@ class TranscriptApplicationAttachTest(TestCase):
         self.assertEqual(self._detail(self.w["dean"]).status_code, 404)
         self.assertEqual(self._issue(self.w["dean"]).status_code, 404)
         self.assertEqual(self._issue(self.w["student"]).status_code, 404)
-        # 2026-12-05: Tələbə Xidmətləri Mərkəzinə transkript sorğusu GƏLMİR (sahib).
-        self.assertEqual(self._detail(self.w["txm"]).status_code, 404)
-        self.assertEqual(self._issue(self.w["txm"]).status_code, 404)
+        # 2026-12-18 (sahib): transkript / arayış yenə «Tələbə Xidmətləri Mərkəzi»nin növbəsindədir — mərkəz görür.
+        self.assertEqual(self._detail(self.w["txm"]).status_code, 200)
         self.assertEqual(_seals(self.w), [])
 
     def test_handler_without_transcript_issue_gets_no_tool_and_404(self):

@@ -1,6 +1,6 @@
 """«Arayış sorğusu» → «Arayışı hazırla və əlavə et» (sahib 2026-10-19).
 
-Emalçı (2026-12-05-dən RİM — «rim» şöbəsi; əvvəl Tələbə xidmətləri idi) + ``transcript.issue`` əhatəsi olan aktor müraciətə möhürlü
+Emalçı (2026-12-18-dən «Tələbə Xidmətləri Mərkəzi» — «telebe»; RİM hər müraciəti cavablandırır) + ``transcript.issue`` əhatəsi olan aktor müraciətə möhürlü
 arayış PDF-ini açıq qeyd kimi əlavə edir; sahib onu görür. Emalçı olmayan (dekan) blok görmür, aktiv olmayan
 tələbə üçün blok imtina mətni göstərir və POST 409 qaytarır. View-as rejimində 403.
 """
@@ -65,8 +65,9 @@ class ArayisApplicationTest(TestCase):
             attachment = ApplicationAttachment.objects.get(application=self.application)
             self.assertFalse(attachment.event.is_internal)
             self.assertIn(seal.code, attachment.event.text)
-            # Status DƏYİŞMİR — açılış «Baxılır» etdi, arayış qeydi həll ETMİR (emalçı sonra «Həll et» edir).
-            self.assertEqual(Application.objects.get(pk=self.application.pk).status, "in_review")
+            # Status DƏYİŞMİR — arayış qeydi həll ETMİR. 2026-12-18-dən arayış «Tələbə Xidmətləri Mərkəzi»nin
+            # növbəsindədir: RİM ümumi cavablandırıcıdır, şöbənin öz emalçısı deyil — açılış «Yeni»ni dəyişmir.
+            self.assertEqual(Application.objects.get(pk=self.application.pk).status, "submitted")
 
         sender_view = _body(self._detail(self.w["student"]))["application"]
         self.assertEqual(len(sender_view["attachments"]), 1)
@@ -75,9 +76,8 @@ class ArayisApplicationTest(TestCase):
     def test_non_handler_gets_no_tool_and_404(self):
         self.assertEqual(self._detail(self.w["dean"]).status_code, 404)
         self.assertEqual(self._issue(self.w["dean"]).status_code, 404)
-        # 2026-12-05: Tələbə Xidmətləri Mərkəzinə arayış sorğusu GƏLMİR (sahib).
-        self.assertEqual(self._detail(self.w["txm"]).status_code, 404)
-        self.assertEqual(self._issue(self.w["txm"]).status_code, 404)
+        # 2026-12-18 (sahib): transkript / arayış yenə «Tələbə Xidmətləri Mərkəzi»nin növbəsindədir — mərkəz görür.
+        self.assertEqual(self._detail(self.w["txm"]).status_code, 200)
         self.assertEqual(self._issue(self.w["student"]).status_code, 404)
         with bypass_rls():
             self.assertFalse(DocumentSeal.objects.filter(subject_user=self.w["student"]).exists())

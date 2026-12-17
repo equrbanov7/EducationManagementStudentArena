@@ -75,8 +75,8 @@ def world():
     world["apps"] = {
         # tələbə (a ağacı) → koordinator (ixtisas a)
         "koordinator": _submit(world, world["student"], "diger", "Seçmə fənn bloku"),
-        # tələbə (a ağacı) → Tələbə Xidmətləri Mərkəzi (mərkəzi şöbə; 2026-12-05-dən klub/tələbə həyatı)
-        "telebe": _submit(world, world["student"], "telebe_heyati", "Tələbə klubu məsələsi"),
+        # tələbə (a ağacı) → Tələbə dəstək mərkəzi (mərkəzi şöbə; 2026-12-18-dən klub / idman / tələbə həyatı)
+        "destek": _submit(world, world["student"], "telebe_heyati", "Tələbə klubu məsələsi"),
         # müəllim (kafedra a) → kafedra müdirliyi
         "kafedra": _submit(world, world["teacher"], "teqdimat", "Kafedraya təqdimat"),
         # tələbə (b ağacı) → dekanlıq (fakültə b)
@@ -125,7 +125,7 @@ def test_sender_unit_filter_covers_the_whole_subtree(world):
     faculty_a = world["tree"]["faculty"]
     payload = body(_list(world, "rim_staff", sender_unit=str(faculty_a.pk)))
     # Fakültə a: tələbənin qrupu və müəllimin kafedrası onun alt-ağacındadır; b ağacı düşmür.
-    assert _ids(payload) == {str(world["apps"][code].pk) for code in ("koordinator", "telebe", "kafedra")}
+    assert _ids(payload) == {str(world["apps"][code].pk) for code in ("koordinator", "destek", "kafedra")}
 
     chair_b = world["other_tree"]["chair"]
     assert _ids(body(_list(world, "rim_staff", sender_unit=str(chair_b.pk)))) == {str(world["apps"]["dekan"].pk)}

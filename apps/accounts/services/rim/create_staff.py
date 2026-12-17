@@ -84,7 +84,8 @@ def validate_staff_assignment(actor, data, draft):
     if role.scope_type == RoleScopeType.ORGANIZATION and raw_unit:
         draft.errors["unit"] = pgettext(_CTX, "Bu rol təşkilatı bütövlükdə əhatə edir; bölmə sahəsini boş saxlayın.")
     draft.scope_unit = unit
-    draft.values["title"] = str(role_label(role))
+    # Sahib 2026-12-18: «Vəzifə» ayrıca seçicidir (``positions``); seçilməyibsə vəzifə rolun adıdır (köhnə davranış).
+    draft.values["title"] = draft.values.get("title") or str(role_label(role))
     draft.values["department"] = unit.name if unit else ""
     return role
 

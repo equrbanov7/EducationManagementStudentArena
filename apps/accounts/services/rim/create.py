@@ -48,6 +48,7 @@ from .create_form import build_draft
 from .create_staff import can_assign_staff, validate_staff_assignment
 from .create_units import teacher_unit_allowed
 from .policy import RimAccessError, RimActor
+from .positions import canonical_position
 
 logger = logging.getLogger(__name__)
 
@@ -203,6 +204,7 @@ def create_account(actor: RimActor, *, kind: str, data: dict, request=None, note
     organization = actor.organization
 
     draft = build_draft(organization, kind, data)
+    _apply_position(draft, kind, data)
     staff_role = validate_staff_assignment(actor, data, draft) if kind == intake_create.KIND_STAFF else None
     # 2026-11-04: müəllim kafedrası da yaradıcının `user.import_staff` əhatəsində olmalıdır (əməkdaşla eyni qayda).
     if kind == intake_create.KIND_TEACHER and draft.scope_unit is not None:
@@ -251,6 +253,17 @@ def create_account(actor: RimActor, *, kind: str, data: dict, request=None, note
         "group": draft.group_name,
         "warnings": list(draft.warnings),
     }
+
+
+def _apply_position(draft, kind, data) -> None:
+    """Sahib 2026-12-18: «Vəzifə» axtarışlı SİYAHIDIR (``positions.POSITIONS``) — sərbəst mətn qəbul olunmur."""
+    if kind not in (intake_create.KIND_TEACHER, intake_create.KIND_STAFF):
+        return
+    position = canonical_position(data.get("title"))
+    if position is None:
+        draft.errors["title"] = pgettext(_CTX, "Vəzifəni siyahıdan seçin.")
+        return
+    draft.values["title"] = position
 
 
 def _create(organization, kind, draft, role, actor, request, note):

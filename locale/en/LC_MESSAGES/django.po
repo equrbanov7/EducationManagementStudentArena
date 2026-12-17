@@ -132731,3 +132731,39 @@ msgstr "All criteria — %(label)s"
 msgctxt "surveys.export"
 msgid "Bütün meyarlar üzrə cəmi qiymət (%(n)s meyar)"
 msgstr "Total ratings across all criteria (%(n)s criteria)"
+
+msgctxt "organizations.permission.label"
+msgid "Sorğunun yekun ətraflı hesabatını (Excel) yükləmək"
+msgstr "Download the final detailed survey report (Excel)"
+
+msgctxt "profile.rim"
+msgid "Rol (səlahiyyət)"
+msgstr "Role (permissions)"
+
+msgctxt "profile.rim"
+msgid "Rol adı ilə axtar…"
+msgstr "Search by role name…"
+
+msgctxt "profile.rim"
+msgid "Rol hesabın səlahiyyətlərini müəyyən edir. Kafedra vəzifələrində bölmə də seçilməlidir."
+msgstr "The role defines the account's permissions. For department positions, a unit must also be selected."
+
+msgctxt "profile.rim"
+msgid "Seçin"
+msgstr "Select"
+
+msgctxt "profile.rim"
+msgid "Uyğun rol tapılmadı"
+msgstr "No matching role found"
+
+msgctxt "profile.rim"
+msgid "Uyğun vəzifə tapılmadı"
+msgstr "No matching position found"
+
+msgctxt "profile.rim"
+msgid "Vəzifə adı ilə axtar…"
+msgstr "Search by position…"
+
+msgctxt "profile.rim"
+msgid "Vəzifəni siyahıdan seçin."
+msgstr "Select the position from the list."

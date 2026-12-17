@@ -1,15 +1,24 @@
 {% load i18n %}
+{% comment %}Sahib 2026-12-18: «Vəzifə / rol» sərbəst axtarış sahəsi deyil — layihənin axtarışlı seçicisi (bütün təyin
+edilə bilən rollar siyahıda, yazdıqca süzülür). Siyahı serverdə `create_staff.staff_roles` ilə qurulur, göndərişdə
+eyni siyahı yenidən yoxlanır. `data-search` — diakritiksiz forma («mute» → «Mütəxəssis» kimi axtarışlar üçün).
+Profildə görünən vəzifə adı ayrıca «Vəzifə» seçicisindədir (`_rim_create.html`).{% endcomment %}
 {% if rim_center_section.can_create_staff %}
-<div class="ems-field rimc-combo" data-rimc-only="staff" data-rimc-combo="role" data-rimc-catalog="staff_role" hidden>
-  <label class="ems-field__label" for="rimc-role">{% trans "Vəzifə / rol" context "profile.rim" %} <span class="ems-field__req" aria-hidden="true">*</span></label>
-  <input class="ems-input" id="rimc-role" type="text" role="combobox" autocomplete="off"
-         aria-expanded="false" aria-autocomplete="list" aria-controls="rimc-role-list"
-         placeholder="{% trans 'Məs.: Laborant, Kafedra müdiri' context 'profile.rim' %}"
-         data-rimc-combo-input aria-describedby="rimc-role-hint">
-  <input type="hidden" name="role" data-rimc-field="role" data-rimc-combo-value>
-  <ul class="rimc-combo__list" id="rimc-role-list" role="listbox"
-      aria-label="{% trans 'Vəzifə nəticələri' context 'profile.rim' %}" hidden data-rimc-combo-list></ul>
-  <p class="ems-field__hint" id="rimc-role-hint" data-rimc-combo-hint>{% trans "Vəzifəni axtarıb siyahıdan seçin. Kafedra vəzifələrində bölmə də seçilməlidir." context "profile.rim" %}</p>
+<div class="ems-field" data-rimc-only="staff" hidden>
+  <label class="ems-field__label" for="rimc-role">{% trans "Rol (səlahiyyət)" context "profile.rim" %} <span class="ems-field__req" aria-hidden="true">*</span></label>
+  <div class="bootstrap-single-select bootstrap-single-select--ems">
+    <select class="ems-select bootstrap-single-select__native" data-bootstrap-select id="rimc-role" name="role"
+            data-rimc-field="role" aria-describedby="rimc-role-hint"
+            data-live-search="true"
+            data-live-search-placeholder="{% trans 'Rol adı ilə axtar…' context 'profile.rim' %}"
+            data-live-search-empty="{% trans 'Uyğun rol tapılmadı' context 'profile.rim' %}">
+      <option value="">{% trans "Seçin" context "profile.rim" %}</option>
+      {% for role in rim_center_section.staff_role_options %}
+      <option value="{{ role.id }}" data-search="{{ role.search }}">{{ role.label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <p class="ems-field__hint" id="rimc-role-hint">{% trans "Rol hesabın səlahiyyətlərini müəyyən edir. Kafedra vəzifələrində bölmə də seçilməlidir." context "profile.rim" %}</p>
   <p class="ems-msg ems-msg--error" data-rimc-error="role" role="alert" hidden></p>
 </div>
 {% endif %}
