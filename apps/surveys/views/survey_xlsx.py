@@ -32,9 +32,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from ..constants import TEXT_KINDS
-from ..services.access import can_view_live_results
 from ..services.analytics_guard import count_bucket
-from ..services.survey_access import can_view_survey_results
+from ..services.survey_access import can_download_full_report, can_view_survey_results
 from ..services.survey_breakdown import (
     DIMENSIONS,
     REPORT_DIMENSIONS,
@@ -292,7 +291,8 @@ def export_xlsx(request, survey_id):
     # (yuxarıda ``can_view_survey_results`` yoxlanıb). «Tam hesabat» (bütün açıq cavablar) yalnız RİM / superadmin.
     exact = True
     if mode == "full":
-        if not can_view_live_results(request.user, survey.organization, request=request):
+        # Sahib 2026-12-18: RİM / superadmin + ``survey.report_full`` açarı verilən (nəticəni görən) şəxs.
+        if not can_download_full_report(survey, request.user, request=request):
             return JsonResponse({"ok": False, "error": "forbidden"}, status=403)
         sheets = full_report(survey, filters, interim=interim)
         rows = sum(len(block["rows"]) for sheet in sheets for block in sheet["blocks"])

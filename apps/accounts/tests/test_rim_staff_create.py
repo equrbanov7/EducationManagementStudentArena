@@ -139,7 +139,12 @@ class RimStaffCreateTests(RimCreateBase):
     def test_staff_chooser_and_role_scope_form_are_rendered(self):
         response = self.client_for(self.rim).get(reverse("accounts:profile"), {"section": "rim-center"})
         self.assertContains(response, 'data-rimc-open="staff"')
-        self.assertContains(response, 'data-rimc-catalog="staff_role"')
+        # 2026-12-18: rol və vəzifə — layihənin axtarışlı seçicisi (bütün variantlar siyahıda, sərbəst mətn yox).
+        self.assertContains(response, 'id="rimc-role" name="role"')
+        lab = self.org.roles.get(name="lab_assistant")
+        self.assertContains(response, f'<option value="{lab.pk}"')
+        self.assertContains(response, 'id="rimc-title" name="title"')
+        self.assertContains(response, 'data-search="mutexessis mutexessis">Mütəxəssis</option>')
         # 2026-11-04: «Kafedra / bölmə» axtarışlı seçicidir; əməkdaş variantları `data-rimc-unit-for`-da.
         self.assertContains(response, "data-rimc-unit-select")
         self.assertContains(response, 'data-rimc-unit-for="teacher staff"')
@@ -165,3 +170,42 @@ class RimStaffCreateTests(RimCreateBase):
         self.assertEqual(actor.level, 70)
         result = service.create_account(actor, kind="staff", data=self.payload(role=str(target.pk)))
         self.assertEqual(Membership.objects.get(user_id=result["user_id"]).role_id, target.pk)
+
+
+class RimCreatePositionTests(RimCreateBase):
+    """Sahib 2026-12-18: «Vəzifə» — standart siyahı; əməkdaşda seçilməsə rolun adı."""
+
+    def staff_payload(self, **values):
+        return base_payload(
+            **{
+                "fin": "",
+                "birth_date": "",
+                "phone": "",
+                "unit": str(self.chair.pk),
+                "role": str(self.org.roles.get(name="lab_assistant").pk),
+                **values,
+            }
+        )
+
+    def test_staff_position_is_saved_from_the_list(self):
+        result = service.create_account(
+            self.actor_for(self.rim), kind="staff", data=self.staff_payload(title="mütəxəssis")
+        )
+        profile = UserProfile.objects.get(user_id=result["user_id"])
+        self.assertEqual(profile.staff_position, "Mütəxəssis")
+        membership = Membership.objects.get(user_id=result["user_id"], organization=self.org)
+        self.assertEqual(membership.title, "Mütəxəssis")
+
+    def test_staff_without_position_keeps_the_role_label(self):
+        result = service.create_account(self.actor_for(self.rim), kind="staff", data=self.staff_payload(title=""))
+        from apps.accounts.services.role_catalog import role_label
+
+        profile = UserProfile.objects.get(user_id=result["user_id"])
+        self.assertEqual(profile.staff_position, str(role_label(self.org.roles.get(name="lab_assistant"))))
+
+    def test_free_text_position_is_rejected(self):
+        with self.assertRaises(service.RimCreateError) as caught:
+            service.create_account(
+                self.actor_for(self.rim), kind="staff", data=self.staff_payload(title="Baş direktor")
+            )
+        self.assertIn("title", caught.exception.fields)

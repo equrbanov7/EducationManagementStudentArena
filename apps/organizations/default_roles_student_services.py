@@ -25,6 +25,8 @@ Səlahiyyət ayrılığı (əsasnamə 5.5) burada da saxlanılır:
 
 from core.constants import RoleScopeType
 
+from .default_roles_student_support import STUDENT_SUPPORT_ROLES
+
 #: Tələbə Xidmətləri Mərkəzinin səthi — qəbul (08), reyestr (09), tələbə
 #: kataloqu (people-students) və müraciətlərin «telebe» şöbəsi (11).
 _STUDENT_SERVICES_PERMISSIONS = [
@@ -54,6 +56,8 @@ STUDENT_SERVICES_ROLES = [
         "permissions": list(_STUDENT_SERVICES_PERMISSIONS),
         "description": "Student services centre — admission intake, student registry and movement orders",
     },
+    # 2026-12-18 (sahib): «Tələbə dəstək mərkəzi» AYRI bölmədir — öz iki rolu (izah öz modulunda).
+    *STUDENT_SUPPORT_ROLES,
 ]
 
 #: Mövcud rollara verilən YENİ `student.*` açarları (rol yaradılmır).

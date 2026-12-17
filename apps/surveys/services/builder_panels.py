@@ -37,6 +37,7 @@ from .analytics_guard import count_bucket
 from .audience import normalize_filter, unit_choices
 from .questions import allowed_kinds, is_locked
 from .survey_access import (
+    can_download_full_report,
     can_edit_viewers,
     can_manage_survey,
     can_see_in_builder,
@@ -368,8 +369,9 @@ def _results_context(request, survey, manage, section="surveys-builder") -> dict
         extra = f"&{filters.querystring()}" if filters.active else ""
         data["xlsx_summary_url"] = f"{xlsx}?mode=summary{extra}"
         data["xlsx_detail_url"] = f"{xlsx}?mode=detail{extra}"
-        # Sahib 2026-12-07: «Tam hesabat» (dəqiq saylar, bütün açıq cavablar, rəngli) — RİM rəhbəri / superadmin.
-        if rim:
+        # Sahib 2026-12-07: «Tam hesabat» (dəqiq saylar, bütün açıq cavablar, rəngli) — RİM rəhbəri / superadmin;
+        # 2026-12-18: + ``survey.report_full`` açarı verilən baxıcı (``survey_access.can_download_full_report``).
+        if rim or can_download_full_report(survey, user, request=request):
             data["xlsx_full_url"] = f"{xlsx}?mode=full{extra}"
     elif state == "live":
         # Sahib 2026-12-02: davam edən anonim sorğu — ≥ live_min cavabda YALNIZ ümumi aqreqat

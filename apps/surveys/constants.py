@@ -16,6 +16,9 @@ _CTX = "surveys.choice"
 PERM_RESULTS_VIEW = "survey.results.view"
 #: Kampaniyaların idarəsi (açmaq/bağlamaq/uzatmaq/k-həddi) — yalnız org-wide əhatə ilə.
 PERM_MANAGE = "survey.manage"
+#: Sahib 2026-12-18: «Yekun ətraflı hesabat» (``mode=full`` XLSX) — RİM-dən başqa açar verilənə də
+#: (``survey_access.can_download_full_report``; kataloq: ``organizations.default_roles_quality``).
+PERM_REPORT_FULL = "survey.report_full"
 
 
 class Section(models.TextChoices):

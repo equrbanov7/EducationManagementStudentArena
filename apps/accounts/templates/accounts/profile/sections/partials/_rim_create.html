@@ -367,11 +367,23 @@ Django şablon mühərrikindən keçmir).
                 <p class="ems-field__hint" id="rimc-unit-hint">{% trans "Boş qala bilər — kafedra sonradan da təyin edilə bilər." context "profile.rim" %}</p>
                 <p class="ems-msg ems-msg--error" data-rimc-error="unit" role="alert" hidden></p>
               </div>
-              <div class="ems-field" data-rimc-only="teacher">
+              {% comment %}Sahib 2026-12-18: «Vəzifə» sərbəst mətn deyil — standart vəzifələrin axtarışlı siyahısı
+              (`services/rim/positions.py`; server `create._apply_position` siyahıdan kənar dəyəri rədd edir). Əməkdaşda
+              seçilməsə profildə rolun adı yazılır.{% endcomment %}
+              <div class="ems-field" data-rimc-only="teacher staff">
                 <label class="ems-field__label" for="rimc-title">{% trans "Vəzifə" context "profile.rim" %}</label>
-                <input class="ems-input" id="rimc-title" type="text" name="title" maxlength="100"
-                       autocomplete="off" data-rimc-field="title"
-                       placeholder="{% trans 'Məs.: baş müəllim, dosent' context 'profile.rim' %}">
+                <div class="bootstrap-single-select bootstrap-single-select--ems">
+                  <select class="ems-select bootstrap-single-select__native" data-bootstrap-select id="rimc-title" name="title"
+                          data-rimc-field="title"
+                          data-live-search="true"
+                          data-live-search-placeholder="{% trans 'Vəzifə adı ilə axtar…' context 'profile.rim' %}"
+                          data-live-search-empty="{% trans 'Uyğun vəzifə tapılmadı' context 'profile.rim' %}">
+                    <option value="">{% trans "Seçilməyib" context "profile.rim" %}</option>
+                    {% for option in rim_center_section.position_options %}
+                    <option value="{{ option.value }}" data-search="{{ option.search }}">{{ option.label }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
                 <p class="ems-msg ems-msg--error" data-rimc-error="title" role="alert" hidden></p>
               </div>
               <div class="ems-field" data-rimc-only="teacher">

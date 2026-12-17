@@ -45,15 +45,20 @@ _PERM_CTX = "organizations.permission.label"
 
 PERM_SURVEY_RESULTS = "survey.results.view"
 PERM_SURVEY_MANAGE = "survey.manage"
+#: Sahib 2026-12-18: «Yekun ətraflı hesabat» (sorğunun «Tam hesabat» XLSX-i, ``surveys.views.survey_xlsx`` ``mode=full``)
+#: əvvəl yalnız RİM / superadmində idi. Bu açar verilən (icazə redaktorundan) və sorğunun nəticəsini görən hər kəs də
+#: yükləyir. Heç bir şablon rola default verilmir — kimə veriləcəyini sahib seçir.
+PERM_SURVEY_REPORT_FULL = "survey.report_full"
 
 #: ``PERMISSION_CATEGORIES``-ə əlavə olunan kateqoriya.
 SURVEY_PERMISSION_CATEGORIES = {
-    "survey": [PERM_SURVEY_RESULTS, PERM_SURVEY_MANAGE],
+    "survey": [PERM_SURVEY_RESULTS, PERM_SURVEY_MANAGE, PERM_SURVEY_REPORT_FULL],
 }
 SURVEY_CATEGORY_LABELS = {"survey": "Anonim sorğu (müəllim qiymətləndirməsi)"}
 SURVEY_PERMISSION_LABELS = {
     PERM_SURVEY_RESULTS: pgettext_lazy(_PERM_CTX, "Anonim sorğu nəticələrinə baxış"),
     PERM_SURVEY_MANAGE: pgettext_lazy(_PERM_CTX, "Sorğu kampaniyalarını idarə etmək"),
+    PERM_SURVEY_REPORT_FULL: pgettext_lazy(_PERM_CTX, "Sorğunun yekun ətraflı hesabatını (Excel) yükləmək"),
 }
 
 #: Keyfiyyət şöbəsinin ORTAQ oxu səthi (struktur/kataloq adları filtrlərdə lazımdır).
@@ -134,6 +139,7 @@ _register_catalog()
 
 __all__ = [
     "PERM_SURVEY_MANAGE",
+    "PERM_SURVEY_REPORT_FULL",
     "PERM_SURVEY_RESULTS",
     "QUALITY_CONTROL_ROLES",
     "SURVEY_GRANTS",

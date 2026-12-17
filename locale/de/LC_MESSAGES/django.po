@@ -134416,3 +134416,39 @@ msgstr "Alle Kriterien — %(label)s"
 msgctxt "surveys.export"
 msgid "Bütün meyarlar üzrə cəmi qiymət (%(n)s meyar)"
 msgstr "Bewertungen insgesamt über alle Kriterien (%(n)s Kriterien)"
+
+msgctxt "organizations.permission.label"
+msgid "Sorğunun yekun ətraflı hesabatını (Excel) yükləmək"
+msgstr "Ausführlichen Abschlussbericht der Umfrage (Excel) herunterladen"
+
+msgctxt "profile.rim"
+msgid "Rol (səlahiyyət)"
+msgstr "Rolle (Berechtigungen)"
+
+msgctxt "profile.rim"
+msgid "Rol adı ilə axtar…"
+msgstr "Nach Rollenname suchen…"
+
+msgctxt "profile.rim"
+msgid "Rol hesabın səlahiyyətlərini müəyyən edir. Kafedra vəzifələrində bölmə də seçilməlidir."
+msgstr "Die Rolle legt die Berechtigungen des Kontos fest. Bei Lehrstuhlpositionen muss auch eine Einheit gewählt werden."
+
+msgctxt "profile.rim"
+msgid "Seçin"
+msgstr "Auswählen"
+
+msgctxt "profile.rim"
+msgid "Uyğun rol tapılmadı"
+msgstr "Keine passende Rolle gefunden"
+
+msgctxt "profile.rim"
+msgid "Uyğun vəzifə tapılmadı"
+msgstr "Keine passende Position gefunden"
+
+msgctxt "profile.rim"
+msgid "Vəzifə adı ilə axtar…"
+msgstr "Nach Position suchen…"
+
+msgctxt "profile.rim"
+msgid "Vəzifəni siyahıdan seçin."
+msgstr "Wählen Sie die Position aus der Liste."

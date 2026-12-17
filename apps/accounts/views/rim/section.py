@@ -29,6 +29,7 @@ from apps.accounts.services.rim.create import MAX_NOTE_LENGTH, creatable_kinds
 from apps.accounts.services.rim.create_unit import admin_unit_type_choices, can_create_unit
 from apps.accounts.services.rim.create_units import unit_picker_options
 from apps.accounts.services.rim.lifecycle import MAX_REASON_LENGTH, MIN_REASON_LENGTH
+from apps.accounts.services.rim.positions import position_options, search_fold
 from apps.accounts.services.rim.profile_edit import FIELD_LABELS
 from apps.accounts.services.rim.search import normalize_query
 from apps.organizations.public import get_permission_label as permission_label
@@ -64,6 +65,9 @@ def _create_context(actor) -> dict:
         "can_create_staff": "staff" in kinds,
         # Sahib 2026-11-04: «Kafedra / bölmə» — axtarışlı seçici (variant hansı növdə görünür: `kinds`).
         "unit_options": unit_picker_options(actor, kinds),
+        # Sahib 2026-12-18: «Vəzifə / rol» və «Vəzifə» — layihənin axtarışlı seçicisi (sərbəst mətn deyil).
+        "staff_role_options": _staff_role_options(actor) if "staff" in kinds else [],
+        "position_options": position_options(),
         "create_url": reverse("accounts:rim_create_account"),
         "create_catalog_url": reverse("accounts:rim_create_catalog"),
         "intake_template_url": reverse("accounts:student_intake_template"),
@@ -85,6 +89,18 @@ def _create_context(actor) -> dict:
         "admission_tours": _choices("admission_meta", "AdmissionTour"),
         "instruction_languages": _choices("admission_meta", "InstructionLanguage"),
     }
+
+
+def _staff_role_options(actor) -> list:
+    """Əməkdaş formunun rol siyahısı — server ``validate_staff_assignment``-də eyni siyahını yoxlayır."""
+    from apps.accounts.services.rim.create_staff import staff_roles
+    from apps.accounts.services.role_catalog import role_label
+
+    rows = []
+    for role in staff_roles(actor):
+        label = str(role_label(role))
+        rows.append({"id": str(role.pk), "label": label, "search": search_fold(label)})
+    return sorted(rows, key=lambda row: row["label"])
 
 
 def _choices(module: str, name: str) -> list:

@@ -131912,3 +131912,39 @@ msgstr "Bütün meyarlar — %(label)s"
 msgctxt "surveys.export"
 msgid "Bütün meyarlar üzrə cəmi qiymət (%(n)s meyar)"
 msgstr "Bütün meyarlar üzrə cəmi qiymət (%(n)s meyar)"
+
+msgctxt "organizations.permission.label"
+msgid "Sorğunun yekun ətraflı hesabatını (Excel) yükləmək"
+msgstr "Sorğunun yekun ətraflı hesabatını (Excel) yükləmək"
+
+msgctxt "profile.rim"
+msgid "Rol (səlahiyyət)"
+msgstr "Rol (səlahiyyət)"
+
+msgctxt "profile.rim"
+msgid "Rol adı ilə axtar…"
+msgstr "Rol adı ilə axtar…"
+
+msgctxt "profile.rim"
+msgid "Rol hesabın səlahiyyətlərini müəyyən edir. Kafedra vəzifələrində bölmə də seçilməlidir."
+msgstr "Rol hesabın səlahiyyətlərini müəyyən edir. Kafedra vəzifələrində bölmə də seçilməlidir."
+
+msgctxt "profile.rim"
+msgid "Seçin"
+msgstr "Seçin"
+
+msgctxt "profile.rim"
+msgid "Uyğun rol tapılmadı"
+msgstr "Uyğun rol tapılmadı"
+
+msgctxt "profile.rim"
+msgid "Uyğun vəzifə tapılmadı"
+msgstr "Uyğun vəzifə tapılmadı"
+
+msgctxt "profile.rim"
+msgid "Vəzifə adı ilə axtar…"
+msgstr "Vəzifə adı ilə axtar…"
+
+msgctxt "profile.rim"
+msgid "Vəzifəni siyahıdan seçin."
+msgstr "Vəzifəni siyahıdan seçin."
