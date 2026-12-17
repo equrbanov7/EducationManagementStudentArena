@@ -132677,3 +132677,7 @@ msgstr "Automatic block history (last 30 days)"
 msgctxt "monitoring.ipblocks"
 msgid "Artıq aktiv deyil"
 msgstr "No longer active"
+
+msgctxt "surveys.export"
+msgid "Dəqiq saylar və faizlər; k-dan az cavablı xana «<k» kimi gizlidir."
+msgstr "Exact counts and percentages; cells with fewer than k answers are hidden as «<k»."

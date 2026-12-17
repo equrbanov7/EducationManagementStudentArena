@@ -132880,3 +132880,7 @@ msgstr "История автоматических блокировок (пос
 msgctxt "monitoring.ipblocks"
 msgid "Artıq aktiv deyil"
 msgstr "Больше не активна"
+
+msgctxt "surveys.export"
+msgid "Dəqiq saylar və faizlər; k-dan az cavablı xana «<k» kimi gizlidir."
+msgstr "Точные количества и проценты; ячейки, где ответов меньше k, скрыты как «<k»."

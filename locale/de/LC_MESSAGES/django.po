@@ -134362,3 +134362,7 @@ msgstr "Verlauf der automatischen Sperren (letzte 30 Tage)"
 msgctxt "monitoring.ipblocks"
 msgid "Artıq aktiv deyil"
 msgstr "Nicht mehr aktiv"
+
+msgctxt "surveys.export"
+msgid "Dəqiq saylar və faizlər; k-dan az cavablı xana «<k» kimi gizlidir."
+msgstr "Genaue Anzahlen und Prozentwerte; Zellen mit weniger als k Antworten sind als «<k» verborgen."

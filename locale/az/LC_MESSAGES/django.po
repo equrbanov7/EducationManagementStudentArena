@@ -131858,3 +131858,7 @@ msgstr "Avtomatik blokların tarixçəsi (son 30 gün)"
 msgctxt "monitoring.ipblocks"
 msgid "Artıq aktiv deyil"
 msgstr "Artıq aktiv deyil"
+
+msgctxt "surveys.export"
+msgid "Dəqiq saylar və faizlər; k-dan az cavablı xana «<k» kimi gizlidir."
+msgstr "Dəqiq saylar və faizlər; k-dan az cavablı xana «<k» kimi gizlidir."
