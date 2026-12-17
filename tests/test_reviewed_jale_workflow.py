@@ -128,5 +128,5 @@ def test_workflow_uses_production_lock_environment_and_pinned_checkout():
     assert workflow["concurrency"] == {"group": "production-deploy", "cancel-in-progress": False}
     job = workflow["jobs"]["reviewed"]
     assert job["environment"] == "production"
-    assert job["steps"][0]["uses"] == "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
+    assert job["steps"][0]["uses"] == "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
     assert job["steps"][1]["run"] == "python3 scripts/ops/reviewed_jale_subject.py"
