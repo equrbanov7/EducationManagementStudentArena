@@ -132880,3 +132880,19 @@ msgstr "История автоматических блокировок (пос
 msgctxt "monitoring.ipblocks"
 msgid "Artıq aktiv deyil"
 msgstr "Больше не активна"
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "Bu fənn üzrə «%(label)s» dərsi nəzərdə tutulmayıb — fənnin dərs yükündə yalnız %(kinds)s dərsləri var."
+msgstr "Занятия «%(label)s» по этому предмету не предусмотрены — в учебной нагрузке есть только занятия %(kinds)s."
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "Ona görə dərsin növünü «%(label)s» etmək olmaz."
+msgstr "Поэтому нельзя изменить тип занятия на «%(label)s»."
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "Dərsin növünü düzgün seçin."
+msgstr "Выберите правильный тип занятия."
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "%(label)s: bu fənn üzrə nəzərdə tutulmayıb — bu növdə yeni dərs əlavə olunmur."
+msgstr "%(label)s: не предусмотрено по этому предмету — новые занятия этого типа не добавляются."

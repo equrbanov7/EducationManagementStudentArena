@@ -132677,3 +132677,19 @@ msgstr "Automatic block history (last 30 days)"
 msgctxt "monitoring.ipblocks"
 msgid "Artıq aktiv deyil"
 msgstr "No longer active"
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "Bu fənn üzrə «%(label)s» dərsi nəzərdə tutulmayıb — fənnin dərs yükündə yalnız %(kinds)s dərsləri var."
+msgstr "No “%(label)s” classes are planned for this subject — its teaching load has only %(kinds)s classes."
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "Ona görə dərsin növünü «%(label)s» etmək olmaz."
+msgstr "So the class type cannot be changed to “%(label)s”."
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "Dərsin növünü düzgün seçin."
+msgstr "Please choose the correct class type."
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "%(label)s: bu fənn üzrə nəzərdə tutulmayıb — bu növdə yeni dərs əlavə olunmur."
+msgstr "%(label)s: not planned for this subject — no new classes of this type can be added."
