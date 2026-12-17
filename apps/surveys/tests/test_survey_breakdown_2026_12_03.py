@@ -287,7 +287,9 @@ class BreakdownResultsTest(BreakdownWorld):
         self.assertContains(page, 'data-svb-breakdown-table="program"')
         self.assertContains(page, 'data-svb-breakdown-table="course_year"')
         self.assertContains(page, "data-svb-unassigned")
-        self.assertContains(page, "5+ cavab bölgüsüz (köhnə cavablar)")
+        # Sahib 2026-12-17: yaradan da dəqiq say görür (səbət «5+» yox).
+        self.assertRegex(page.content.decode(), r"\b\d+ cavab bölgüsüz \(köhnə cavablar\)")
+        self.assertNotContains(page, "5+ cavab bölgüsüz")
         self.assertContains(page, 'data-svb-xlsx="summary"')
         self.assertContains(page, 'data-svb-participation-by="program"')
         self.assertNotContains(page, 'style="')
@@ -389,7 +391,7 @@ class LiveAndExportTest(BreakdownWorld):
         )
         results = [[cell.value for cell in row] for row in book["Nəticələr"].iter_rows(values_only=False)]
         self.assertEqual(results[0][:3], ["Sual", "Variant", "Faiz (%)"])
-        self.assertNotIn("Say", results[0])  # anonim — yalnız faiz
+        self.assertIn("Say", results[0])  # sahib 2026-12-17: icazəli baxıcıya da dəqiq say (RİM-dəki kimi)
         log = AuditLog.objects.filter(action=AuditAction.EXPORT, resource_type="surveys.survey_results").latest(
             "created_at"
         )
@@ -404,8 +406,8 @@ class LiveAndExportTest(BreakdownWorld):
         self.assertEqual(book.sheetnames[:3], ["Məlumat", "Paylanma — Fakültə", "Paylanma — İxtisas"])
         sheet = book["Paylanma — İxtisas"]
         header = [cell.value for cell in sheet[1]]
-        self.assertEqual(header[:3], ["Sual", "Variant", "Ümumi"])
-        self.assertIn(self.p2.name, header)  # daxili kod göstərilmir (2026-12-13)
+        self.assertEqual(header[:3], ["Sual", "Variant", "Ümumi — say"])  # 2026-12-17: dəqiq say + faiz
+        self.assertIn(f"{self.p2.name} — say", header)  # daxili kod göstərilmir (2026-12-13)
         values = {cell.value for row in sheet.iter_rows() for cell in row}
         self.assertIn("<3", values)
         info = {row[0].value: row[1].value for row in book["Məlumat"].iter_rows(min_row=2)}

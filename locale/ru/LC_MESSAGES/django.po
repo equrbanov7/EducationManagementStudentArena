@@ -132896,3 +132896,7 @@ msgstr "Выберите правильный тип занятия."
 msgctxt "registrar.lesson_hours_cap"
 msgid "%(label)s: bu fənn üzrə nəzərdə tutulmayıb — bu növdə yeni dərs əlavə olunmur."
 msgstr "%(label)s: не предусмотрено по этому предмету — новые занятия этого типа не добавляются."
+
+msgctxt "surveys.export"
+msgid "Dəqiq saylar və faizlər; k-dan az cavablı xana «<k» kimi gizlidir."
+msgstr "Точные количества и проценты; ячейки, где ответов меньше k, скрыты как «<k»."

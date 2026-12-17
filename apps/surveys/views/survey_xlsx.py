@@ -99,7 +99,7 @@ def _info_table(survey, results, filters, mode, interim=False, exact=False) -> d
         rows.append(
             [
                 pgettext(CTX, "Qeyd"),
-                pgettext(CTX, "Dəqiq saylar və faizlər (RİM hesabatı); k-dan az cavablı xana «<k» kimi gizlidir."),
+                pgettext(CTX, "Dəqiq saylar və faizlər; k-dan az cavablı xana «<k» kimi gizlidir."),
             ]
         )
     elif survey.anonymous:
@@ -278,10 +278,11 @@ def export_xlsx(request, survey_id):
     interim = not is_finished(survey)
     mode = request.GET.get("mode") if request.GET.get("mode") in MODES else "summary"
     filters = parse_filters(request.GET)
-    # Sahib 2026-12-07: RİM rəhbəri (və superadmin) dəqiq rəqəmlər alır; «Tam hesabat» yalnız onlara.
-    exact = can_view_live_results(request.user, survey.organization, request=request)
+    # Sahib 2026-12-07: dəqiq rəqəmlər; 2026-12-17 «3800+ deyil konkret» — ekranla eyni, icazəli HƏR baxıcıya
+    # (yuxarıda ``can_view_survey_results`` yoxlanıb). «Tam hesabat» (bütün açıq cavablar) yalnız RİM / superadmin.
+    exact = True
     if mode == "full":
-        if not exact:
+        if not can_view_live_results(request.user, survey.organization, request=request):
             return JsonResponse({"ok": False, "error": "forbidden"}, status=403)
         sheets = full_report(survey, filters, interim=interim)
         rows = sum(len(block["rows"]) for sheet in sheets for block in sheet["blocks"])

@@ -132693,3 +132693,7 @@ msgstr "Please choose the correct class type."
 msgctxt "registrar.lesson_hours_cap"
 msgid "%(label)s: bu fənn üzrə nəzərdə tutulmayıb — bu növdə yeni dərs əlavə olunmur."
 msgstr "%(label)s: not planned for this subject — no new classes of this type can be added."
+
+msgctxt "surveys.export"
+msgid "Dəqiq saylar və faizlər; k-dan az cavablı xana «<k» kimi gizlidir."
+msgstr "Exact counts and percentages; cells with fewer than k answers are hidden as «<k»."

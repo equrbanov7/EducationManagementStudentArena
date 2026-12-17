@@ -321,44 +321,48 @@ def _results_context(request, survey, manage, section="surveys-builder") -> dict
     # Sahib 2026-12-05: nəticəni yalnız yaradan, RİM rəhbəri və ayarlarda icazə verilənlər görür; digər
     # idarəçiyə yalnız iştirak (``denied``). Respondent adları (şəxsli sorğu) yalnız tam baxıcıya.
     full = is_full_viewer(survey, user, request=request)
-    if state in ("ready", "live") and not (full or is_granted_viewer(survey, user, request=request)):
+    allowed = full or is_granted_viewer(survey, user, request=request)
+    if state in ("ready", "live") and not allowed:
         state = "denied"
     if state == "denied":
         # Sahib 2026-12-05: seçilməyən heç nə görmür — iştirak, gündəlik say, adlar da yox.
         return {"teacher": False, "state": state, "participation": None}
-    # Sahib 2026-12-07: «təqribi yox, tam konkret» — RİM rəhbəri / superadmin ekranda da dəqiq say və 0,1-lik faiz
-    # görür (iştirak, bitmiş sorğunun nəticəsi və bölgüsü); k-gizlətmə və qardaş qaydası qalır.
+    # Sahib 2026-12-07: «təqribi yox, tam konkret» — ekranda dəqiq say və 0,1-lik faiz (iştirak, nəticə, bölgü).
+    # Sahib 2026-12-17: «məndə necə olursa onlarda da olsun, 3800+ deyil konkret» — nəticəni görməyə icazəsi olan
+    # HƏR KƏS (yaradan, ayarlarda seçilən şəxs / vahid) RİM rəhbəri ilə eyni dəqiq rəqəmləri görür. Kimin
+    # gördüyü dəyişmir; k-gizlətmə və qardaş qaydası qalır. «Tam hesabat» (bütün açıq cavablar) RİM-dədir.
     rim = state != "draft" and can_view_live_results(user, survey.organization, request=request)
+    exact = state != "draft" and (allowed or rim)
     data = {
         "teacher": False,
         "state": state,
-        "exact": rim,
-        "participation": participation(survey, exact=rim) if state != "draft" else None,
+        "exact": exact,
+        "participation": participation(survey, exact=exact) if state != "draft" else None,
     }
     if state != "draft":
         # Sahib 2026-12-03: iştirak ixtisas / kurs üzrə — qəbzdən, bütün respondentlər üçün.
-        # Sahib 2026-12-07: RİM rəhbəri — tədris bölməsi və ixtisas × kurs üzrə iştirak da.
-        dims = ("program", "course_year", "language", "program_course") if rim else ("program", "course_year")
+        # Sahib 2026-12-07: tədris bölməsi və ixtisas × kurs üzrə iştirak da (2026-12-17: hər icazəli baxıcıya).
+        dims = ("program", "course_year", "language", "program_course") if exact else ("program", "course_year")
         data["participation_by"] = [
             {"dimension": dim, "head": dimension_head(dim), "rows": rows}
-            for dim, rows in participation_breakdown(survey, dims, exact=rim).items()
+            for dim, rows in participation_breakdown(survey, dims, exact=exact).items()
             if rows
         ]
         # Sahib 2026-12-03: gündəlik iştirak (hamıya; anonim sorğuda sahibdən başqasına səbətlə) və
         # YALNIZ sahib hesabına: iştirakçı adları + «gizlilik keçidi» (başqalarında bu açar heç yaranmır).
         owner = is_identity_owner(getattr(request, "user", None), request)
-        data["daily"] = daily_participation(survey, exact=owner or rim)
+        data["daily"] = daily_participation(survey, exact=owner or exact)
         if owner:
             data["owner"] = owner_panel(survey, request, reveal=request.GET.get("sv_reveal") == "1")
     if state == "ready":
         # Sahib 2026-12-03: struktur filtrləri + ixtisas / kurs bölgüsü (k-həddi ilə) + XLSX ixracı.
         filters = parse_filters(getattr(request, "GET", {}))
         identity = full and not survey.anonymous
-        data["results"] = question_results(survey, with_identity=identity, filters=filters, exact=rim)
+        data["results"] = question_results(survey, with_identity=identity, filters=filters, exact=exact)
         data["respondents"] = respondents(survey) if identity else []
         data["export_url"] = reverse("surveys:builder_export", args=[survey.pk])
         data["breakdown"] = breakdown_context(
-            survey, data["results"], filters, section=section, base_url=reverse("accounts:profile"), exact=rim
+            survey, data["results"], filters, section=section, base_url=reverse("accounts:profile"), exact=exact
         )
         xlsx = reverse("surveys:builder_export_xlsx", args=[survey.pk])
         extra = f"&{filters.querystring()}" if filters.active else ""
@@ -376,7 +380,8 @@ def _results_context(request, survey, manage, section="surveys-builder") -> dict
         xlsx = reverse("surveys:builder_export_xlsx", args=[survey.pk])
         data["xlsx_interim_url"] = f"{xlsx}?mode=summary"
         data["xlsx_interim_detail_url"] = f"{xlsx}?mode=detail"
-        data["xlsx_full_url"] = f"{xlsx}?mode=full"
+        if rim:  # «Tam hesabat» yalnız RİM / superadmin (``survey_xlsx``); icazəli baxıcıda 403 verməsin.
+            data["xlsx_full_url"] = f"{xlsx}?mode=full"
     return data
 
 
