@@ -152,9 +152,19 @@ def _result_table(results, anonymous) -> dict:
             continue
         if card["kind"] in TEXT_KINDS:
             continue
+        matrix = "matrix" in card
         for bucket in card["buckets"]:
-            row = [text, bucket["label"], bucket["pct"]] + ([] if anonymous else [bucket["count"]])
+            # Sahib 2026-12-17: cədvəl sualının ümumi sətirləri bütün meyarların QİYMƏTLƏRİDİR (say ≠ «Cavab sayı»).
+            label = (
+                pgettext(CTX, "Bütün meyarlar — %(label)s") % {"label": bucket["label"]} if matrix else bucket["label"]
+            )
+            row = [text, label, bucket["pct"]] + ([] if anonymous else [bucket["count"]])
             rows.append(row + [card.get("avg") if card.get("avg") is not None else "", answered])
+        if matrix and card.get("matrix_total") is not None and not anonymous:
+            total_label = pgettext(CTX, "Bütün meyarlar üzrə cəmi qiymət (%(n)s meyar)") % {
+                "n": card["matrix_criteria"]
+            }
+            rows.append([text, total_label, "", card["matrix_total"], "", answered])
         if card.get("nps"):
             rows.append([text, "NPS", card["nps"]["score"]] + ([] if anonymous else [""]) + ["", answered])
         rows.extend(_matrix_rows(card, text, anonymous, answered))

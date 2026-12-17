@@ -134382,3 +134382,37 @@ msgstr "%(label)s: für dieses Fach nicht vorgesehen — keine neuen Stunden die
 msgctxt "surveys.export"
 msgid "Dəqiq saylar və faizlər; k-dan az cavablı xana «<k» kimi gizlidir."
 msgstr "Genaue Anzahlen und Prozentwerte; Zellen mit weniger als k Antworten sind als «<k» verborgen."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "%(n)s qiymət"
+msgstr "%(n)s Bewertungen"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Bütün meyarlar üzrə cəmi %(total)s qiymət · %(criteria)s meyar"
+msgstr "Insgesamt %(total)s Bewertungen über alle Kriterien · %(criteria)s Kriterien"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Faiz bütün meyarlar üzrə verilən qiymətlərdən hesablanır · %(criteria)s meyar"
+msgstr "Prozente werden aus den Bewertungen über alle Kriterien berechnet · %(criteria)s Kriterien"
+
+msgctxt "surveys.builder"
+msgid "«İstifadə etmirəm» faizə daxil deyil."
+msgstr "„Nutze ich nicht“ ist in den Prozenten nicht enthalten."
+
+#, python-format
+msgctxt "surveys.breakdown"
+msgid "Hər sualın altında «%(by)s» üzrə cədvəl açılır: faiz və dəqiq say. Anonimlik həddindən az cavablı xana gizlədilir."
+msgstr "Unter jeder Frage öffnet sich eine Tabelle nach „%(by)s“: Prozente und genaue Anzahlen. Zellen mit weniger Antworten als die Anonymitätsschwelle sind verborgen."
+
+#, python-format
+msgctxt "surveys.export"
+msgid "Bütün meyarlar — %(label)s"
+msgstr "Alle Kriterien — %(label)s"
+
+#, python-format
+msgctxt "surveys.export"
+msgid "Bütün meyarlar üzrə cəmi qiymət (%(n)s meyar)"
+msgstr "Bewertungen insgesamt über alle Kriterien (%(n)s Kriterien)"

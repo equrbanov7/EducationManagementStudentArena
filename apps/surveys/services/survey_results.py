@@ -233,12 +233,14 @@ def matrix_card(question, per_row, n, anonymous, k, *, hide=None):
 
     combined: Counter = Counter()
     rows = []
+    criteria = 0
     for item in matrix_rows(question):
         counts = per_row.get(item["key"], Counter())
         na = counts.get(MATRIX_NA, 0)
         scores = Counter({score: c for score, c in counts.items() if score != MATRIX_NA})
         scored = sum(scores.values())
         combined.update(scores)
+        criteria += 1 if scored else 0
         hidden = (anonymous if hide is None else hide) and scored < k
         rows.append(
             {
@@ -270,6 +272,10 @@ def matrix_card(question, per_row, n, anonymous, k, *, hide=None):
     card["matrix"] = rows
     card["matrix_na"] = matrix_allows_na(question)
     card["matrix_scale"] = list(range(MATRIX_SCALE[0], MATRIX_SCALE[1] + 1))
+    # Sahib 2026-12-17: ümumi zolaq bütün meyarların QİYMƏTLƏRİNİ birləşdirir (bir nəfər hər meyara bal verir),
+    # ona görə zolaqdakı say «N cavab»la (nəfər) qarışmasın — cəmi qiymət və meyar sayı açıq yazılır.
+    card["matrix_total"] = None if anonymous else sum(combined.values())
+    card["matrix_criteria"] = criteria
     return card
 
 
