@@ -131948,3 +131948,11 @@ msgstr "Vəzifə adı ilə axtar…"
 msgctxt "profile.rim"
 msgid "Vəzifəni siyahıdan seçin."
 msgstr "Vəzifəni siyahıdan seçin."
+
+msgctxt "profile.publish_notification"
+msgid "Auditoriya"
+msgstr "Auditoriya"
+
+msgctxt "profile.publish_notification"
+msgid "Bütün əməkdaşlar"
+msgstr "Bütün əməkdaşlar"

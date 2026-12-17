@@ -134452,3 +134452,11 @@ msgstr "Nach Position suchen…"
 msgctxt "profile.rim"
 msgid "Vəzifəni siyahıdan seçin."
 msgstr "Wählen Sie die Position aus der Liste."
+
+msgctxt "profile.publish_notification"
+msgid "Auditoriya"
+msgstr "Zielgruppe"
+
+msgctxt "profile.publish_notification"
+msgid "Bütün əməkdaşlar"
+msgstr "Alle Mitarbeitenden"

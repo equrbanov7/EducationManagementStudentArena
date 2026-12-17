@@ -131858,3 +131858,11 @@ msgstr "Görev adına göre ara…"
 msgctxt "profile.rim"
 msgid "Vəzifəni siyahıdan seçin."
 msgstr "Görevi listeden seçin."
+
+msgctxt "profile.publish_notification"
+msgid "Auditoriya"
+msgstr "Hedef kitle"
+
+msgctxt "profile.publish_notification"
+msgid "Bütün əməkdaşlar"
+msgstr "Tüm personel"

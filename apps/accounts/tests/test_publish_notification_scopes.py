@@ -88,7 +88,8 @@ class TargetListTest(_ScopesBase):
         self.assertIn(f"role_teaching_office_{self.org.id}", values)
         categories = [t["category"] for t in targets]
         self.assertEqual(
-            categories, sorted(categories, key=["org", "roles", "faculty", "chair", "group", "exam_group"].index)
+            categories,
+            sorted(categories, key=["audience", "org", "roles", "faculty", "chair", "group", "exam_group"].index),
         )
         self.assertTrue(all(t.get("category_label") for t in targets))
 

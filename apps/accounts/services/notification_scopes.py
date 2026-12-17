@@ -15,7 +15,7 @@ QAPILAR (fail-closed): superadmin hər şeyi görür; təşkilat üzvü olmayan 
 org admin və ya ``unit.view`` üzrə ORG-WIDE əhatəsi olan (RİM, tədris şöbəsi,
 prorektor…) bütün bölmə və şöbə hədəflərini; UNIT əhatəli (dekan / kafedra
 müdiri) yalnız öz alt-ağacındakı bölmələri; kurator yalnız rəhbəri olduğu
-bölməni. Şöbə hədəfləri (``role_``) yalnız org-wide aktora açıqdır.
+bölməni. Şöbə və auditoriya hədəfləri (``role_``) yalnız org-wide aktora açıqdır.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from collections import OrderedDict
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db.models import Q
-from django.utils.translation import pgettext
+from django.utils.translation import pgettext_lazy as pgettext
 
 from apps.organizations.models import Membership, Organization, OrgUnit
 from apps.organizations.public import KAFEDRA_UNIT_TYPES, TEACHER_ROLE_NAMES, get_permission_scope
@@ -50,16 +50,45 @@ ROLE_TARGETS = OrderedDict(
         ("hr", (pgettext(_CTX, "HR / kadrlar"), ("hr",), "fa-id-badge")),
         ("deans", (pgettext(_CTX, "Dekanlar və müavinlər"), ("dean", "vice_dean"), "fa-user-tie")),
         ("chair_heads", (pgettext(_CTX, "Kafedra müdirləri"), ("chair_head",), "fa-user-graduate")),
-        ("teachers", (pgettext(_CTX, "Bütün müəllimlər"), tuple(TEACHER_ROLE_NAMES), "fa-chalkboard-user")),
-        ("students", (pgettext(_CTX, "Bütün tələbələr"), ("student", "lead_student"), "fa-graduation-cap")),
     ]
 )
+
+#: «Auditoriya» hədəfləri: açar → (etiket, ikon). Rol adları təşkilatın AKTİV
+#: üzvlüklərindən ``audience_of`` ilə seçilir (sabit siyahı deyil — yeni rol
+#: əlavə olunanda əməkdaş ailəsinə özü düşür).
+AUDIENCE_TARGETS = OrderedDict(
+    [
+        ("students", (pgettext(_CTX, "Bütün tələbələr"), "fa-graduation-cap")),
+        ("teachers", (pgettext(_CTX, "Bütün müəllimlər"), "fa-chalkboard-user")),
+        ("staff", (pgettext(_CTX, "Bütün əməkdaşlar"), "fa-briefcase")),
+    ]
+)
+
+#: Ailə qaydası — ``apps/announcements/services/audience.py`` və
+#: ``apps/surveys/services/audience.py`` ilə eyni (+ struktur reyestrinin müəllim
+#: rolları, əvvəlki «Bütün müəllimlər» hədəfi kimi — heç kim itirilmir).
+_STUDENT_ROLE_NAMES = frozenset({"student", "lead_student"})
+_TEACHER_ROLE_NAMES = frozenset(
+    {
+        "teacher",
+        "assistant_teacher",
+        "instructor",
+        "professor",
+        "associate_professor",
+        "senior_instructor",
+        "assistant",
+        "lab_assistant",
+        *TEACHER_ROLE_NAMES,
+    }
+)
+_NEUTRAL_ROLE_NAMES = frozenset({"alumni", "parent", "trustee", "collaborator", "owner", ""})
 
 #: Hədəf kimi seçilə bilən bölmə tipləri — kataloq sırası ilə.
 UNIT_TARGET_TYPES = (OrgUnitType.FACULTY, *KAFEDRA_UNIT_TYPES, OrgUnitType.GROUP)
 
 CATEGORY_LABELS = OrderedDict(
     [
+        ("audience", pgettext(_CTX, "Auditoriya")),
         ("org", pgettext(_CTX, "Təşkilat")),
         ("roles", pgettext(_CTX, "Şöbələr və heyət")),
         ("faculty", pgettext(_CTX, "Fakültələr")),
@@ -133,6 +162,29 @@ def can_target_whole_organization(user, capabilities, organization) -> bool:
     return _access(user, capabilities, organization).org_wide
 
 
+def audience_of(role_name) -> str | None:
+    """Rol adı → ``students`` / ``teachers`` / ``staff`` və ya ``None`` (neytral)."""
+    name = ProfileRole.normalize_membership_role_name(role_name or "")
+    if name in _STUDENT_ROLE_NAMES:
+        return "students"
+    if name in _TEACHER_ROLE_NAMES:
+        return "teachers"
+    if name in _NEUTRAL_ROLE_NAMES:
+        return None
+    return "staff"
+
+
+def _audience_role_names(organization, audience) -> list:
+    """Təşkilatda aktiv üzvlüyü olan rol adlarından ``audience`` ailəsinə düşənlər."""
+    names = (
+        Membership.objects.filter(organization=organization, is_active=True, role__is_active=True)
+        .order_by()
+        .values_list("role__name", flat=True)
+        .distinct()
+    )
+    return [name for name in names if audience_of(name) == audience]
+
+
 def _in_scope(unit, scope) -> bool:
     if scope is None or not scope.is_unit_scoped:
         return False
@@ -161,6 +213,17 @@ def organization_targets(user, capabilities, organization) -> list:
 
     targets = []
     if access.org_wide:
+        for key, (label, icon) in AUDIENCE_TARGETS.items():
+            targets.append(
+                {
+                    "value": f"role_{key}_{organization.pk}",
+                    "label": label,
+                    "category": "audience",
+                    "category_label": CATEGORY_LABELS["audience"],
+                    "icon": icon,
+                    "is_exclusive": False,
+                }
+            )
         for key, (label, _roles, icon) in ROLE_TARGETS.items():
             targets.append(
                 {
@@ -267,11 +330,11 @@ def resolve_unit_target(user, capabilities, target: str, *, active_organization=
 
 
 def resolve_role_target(user, capabilities, target: str, *, active_organization=None):
-    """``role_<key>_<orgid>`` → alıcı istifadəçilər və ya ``None``."""
+    """``role_<key>_<orgid>`` (şöbə və ya auditoriya) → alıcı istifadəçilər və ya ``None``."""
     from apps.registrar.models import StudentAcademicRecord
 
     key, _sep, org_id = target[5:].rpartition("_")
-    if key not in ROLE_TARGETS or not org_id:
+    if (key not in ROLE_TARGETS and key not in AUDIENCE_TARGETS) or not org_id:
         return None
     organization = _active_org(org_id)
     if organization is None:
@@ -281,7 +344,10 @@ def resolve_role_target(user, capabilities, target: str, *, active_organization=
     access = _access(user, capabilities, organization)
     if not access.is_member or not access.org_wide:
         return None
-    _label, role_names, _icon = ROLE_TARGETS[key]
+    if key in AUDIENCE_TARGETS:
+        role_names = _audience_role_names(organization, key)
+    else:
+        _label, role_names, _icon = ROLE_TARGETS[key]
     user_filter = Q(
         pk__in=Membership.objects.filter(
             organization=organization, is_active=True, role__is_active=True, role__name__in=role_names
@@ -296,9 +362,11 @@ def resolve_role_target(user, capabilities, target: str, *, active_organization=
 
 
 __all__ = [
+    "AUDIENCE_TARGETS",
     "ROLE_TARGETS",
     "CATEGORY_LABELS",
     "UNIT_TARGET_TYPES",
+    "audience_of",
     "organization_targets",
     "resolve_unit_target",
     "resolve_role_target",

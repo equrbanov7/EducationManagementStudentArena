@@ -80,7 +80,8 @@ Test müqaviləsi: `#pnTargetSearch` və `.pn-target-scroll` saxlanılır.{% end
                         </div>
 
                         <div class="pn-target-scroll" id="pnTargetOptions">
-                            {% comment %}Hədəflər KATEQORİYA ilə qruplaşdırılır (təşkilat · şöbələr
+                            {% comment %}Hədəflər KATEQORİYA ilə qruplaşdırılır (auditoriya: tələbələr /
+                            müəllimlər / əməkdaşlar · təşkilat · şöbələr
                             və heyət · fakültələr · kafedralar · qruplar · imtahan qrupları) —
                             başlıq sətri seçilmir, axtarışda boş qalan kateqoriya gizlənir (JS).{% endcomment %}
                             {% for target in publish_notification_targets %}
@@ -99,7 +100,7 @@ Test müqaviləsi: `#pnTargetSearch` və `.pn-target-scroll` saxlanılır.{% end
                                        id="pnTarget{{ forloop.counter }}"
                                        class="pn-target-cb {% if target.is_exclusive %}pn-target-cb--exclusive{% endif %}"
                                        data-target-label="{{ target.label }}"
-                                       {% if forloop.first %}checked{% endif %}>
+                                       {% if target.is_default %}checked{% endif %}>
                                 <span class="pn-target-icon" aria-hidden="true">
                                     <i class="fas {{ target.icon|default:'fa-building' }}"></i>
                                 </span>

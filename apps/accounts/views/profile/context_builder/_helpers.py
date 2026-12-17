@@ -142,7 +142,7 @@ def _get_publish_notification_targets(user, capabilities, organization=None):
                 }
             )
         targets.extend(organization_targets(user, capabilities, organization))
-        return targets
+        return _order_publish_targets(targets)
 
     # Non-superadmin targets are cumulative: a user can be both an organization
     # admin (e.g. an owner) and a teacher, in which case they should be able to
@@ -179,6 +179,31 @@ def _get_publish_notification_targets(user, capabilities, organization=None):
                 }
             )
     targets.extend(organization_targets(user, capabilities, organization))
+    return _order_publish_targets(targets, exclusive_org=True)
+
+
+def _order_publish_targets(targets, *, exclusive_org=False):
+    """Kateqoriya sırası (Auditoriya yuxarıda) + ilkin seçim (sahib, 2026-12-18).
+
+    * Siyahı ``CATEGORY_LABELS`` sırası ilə düzülür (sabit sort — kateqoriya daxili
+      sıra qalır); şablon başlıqları ``ifchanged`` ilə qoyur.
+    * İlkin seçim əvvəl «siyahının birincisi» idi; Auditoriya yuxarı çıxdığı üçün indi
+      Auditoriya OLMAYAN ilk hədəfdir (adətən «Təşkilat … (bütün üzvlər)»).
+    * ``exclusive_org`` — qeyri-superadmin üçün «bütün üzvlər» digər hədəflərin hamısını
+      əhatə edir: onu seçmək başqalarını, başqasını seçmək onu təmizləyir (JS
+      ``pn-target-cb--exclusive``). Əks halda «Bütün tələbələr» seçən istifadəçi ilkin
+      seçili qalan «bütün üzvlər» ucbatından bildirişi hamıya göndərərdi.
+    """
+    from apps.accounts.services.notification_scopes import CATEGORY_LABELS
+
+    order = {key: index for index, key in enumerate(CATEGORY_LABELS)}
+    targets = sorted(targets, key=lambda t: order.get(t.get("category"), len(order)))
+    for target in targets:
+        if exclusive_org and target.get("category") == "org":
+            target["is_exclusive"] = True
+    default = next((t for t in targets if t.get("category") != "audience"), None)
+    if default is not None:
+        default["is_default"] = True
     return targets
 
 
