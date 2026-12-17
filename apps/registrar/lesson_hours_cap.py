@@ -8,7 +8,9 @@ QAYDA (bir qapı — :func:`apps.registrar.gradebook_lessons.create_lesson` / ``
 «Aktivləşdir», cədvəldən toplu yaradılma, ortaq jurnal — hamısı oradan keçir):
 
 * PLAN — növ üzrə fənnin BİR QRUP üçün saatı (:func:`.plan_hours.plan_hours_for_offering`: «Dərs yükü» sətrinin rəsmi
-  saatı ``official_*`` üstündür, sonra dil kohortu, ixtisasın planı, yük payı). Növün planı 0 / yoxdursa — hədd yoxdur.
+  saatı ``official_*`` üstündür, sonra dil kohortu, ixtisasın planı, yük payı). Fənnin heç bir növ planı yoxdursa —
+  hədd yoxdur. MR-001747 (2026-12-17): yükü «mühazirə + laboratoriya» olan (seminarı olmayan) fənndə «Seminar»
+  dərsi yaradılmır və növ ona dəyişdirilmir — səhv növ jurnalda boş seminar bölməsi açıb balı ikiyə bölürdü.
 * SAYILAN — həmin növün passiv OLMAYAN dərslərinin TƏLƏBƏ BAŞINA saatı (alt qruplar paralel —
   :func:`.lab_groups.per_student_hours`; jurnalın ümumi həddi ilə eyni sayma). «Passiv» dərs (əl ilə və gecəki avto-
   doldurma) həddə düşmür və yoxlanmır — avto-doldurma rəsmi saata qədər yalnız passiv dərs yaradır.
@@ -149,6 +151,39 @@ def cap_message(offering, kind, *, planned, used, hours, changing=False) -> str:
     return " ".join((head, state, action, tail))
 
 
+def _kind_list(offering, kinds) -> str:
+    return ", ".join(f"«{_label(offering, kind)}»" for kind in KINDS if kind in kinds)
+
+
+def unplanned_message(offering, kind, *, changing=False) -> str:
+    """MR-001747: fənnin planında bu növ yoxdur (digər növlər var) — müəllimə aydın izah."""
+    data = {"label": _label(offering, kind), "kinds": _kind_list(offering, planned_kind_hours(offering))}
+    head = (
+        pgettext(
+            _CTX,
+            "Bu fənn üzrə «%(label)s» dərsi nəzərdə tutulmayıb — fənnin dərs yükündə yalnız %(kinds)s dərsləri var.",
+        )
+        % data
+    )
+    if changing:
+        action = pgettext(_CTX, "Ona görə dərsin növünü «%(label)s» etmək olmaz.") % data
+    else:
+        action = pgettext(_CTX, "Ona görə yeni «%(label)s» dərsi əlavə etmək olmaz.") % data
+    tail = pgettext(_CTX, "Dərsin növünü düzgün seçin.")
+    return " ".join((head, action, tail))
+
+
+def _unplanned(offering, kind) -> bool:
+    """«Seminar» planda yoxdur, amma fənn laboratoriya ilə keçirilir (plan: laboratoriya var, seminar yox).
+
+    Dar qayda: laboratoriya seminar saatına sayıla bilər (intensiv, praktiki) və mühazirə bal daşımır — ona görə
+    yalnız balı ikiyə bölən hal (lab fənnində səhv «Seminar») bloklanır; planı olmayan jurnalda hədd yoxdur."""
+    if kind != LessonKind.SEMINAR:
+        return False
+    plan = planned_kind_hours(offering)
+    return LessonKind.LAB in plan and LessonKind.SEMINAR not in plan
+
+
 def cap_error(offering, kind, hours, *, lab_group=None, seminar_group=None, teacher=None, lesson=None, before=None):
     """Xəta mətni və ya «». ``lesson`` + ``before`` — redaktə (dərsin özü çıxılır; dəyişiklik növün saatını
     ARTIRMIRSA — köhnə artıq saat olsa belə — xəta yoxdur)."""
@@ -157,6 +192,8 @@ def cap_error(offering, kind, hours, *, lab_group=None, seminar_group=None, teac
     others = _lessons(offering, exclude=getattr(lesson, "pk", None))
     planned, kind_lessons = _scope(offering, kind, teacher, others)
     if planned <= 0:
+        if _unplanned(offering, kind) and not (before is not None and before.get("kind") == kind):
+            return unplanned_message(offering, kind, changing=lesson is not None)
         return ""
     new_hours = int(hours or 0)
     after = _per_student(kind_lessons, extra_hours=new_hours, extra_group=lab_group, extra_seminar_group=seminar_group)
@@ -259,6 +296,11 @@ def modal_budgets(offering, kinds, *, teacher=None) -> list:
             continue
         planned, kind_lessons = _scope(offering, kind, teacher, lessons)
         if planned <= 0:
+            if _unplanned(offering, kind):
+                text = pgettext(
+                    _CTX, "%(label)s: bu fənn üzrə nəzərdə tutulmayıb — bu növdə yeni dərs əlavə olunmur."
+                ) % {"label": _label(offering, kind)}
+                rows.append({"kind": kind, "text": text, "full": True})
             continue
         used = _per_student(kind_lessons)
         left = max(0, planned - used)
@@ -325,5 +367,6 @@ __all__ = [
     "planned_kind_hours",
     "scored_kind_change_error",
     "slot_error",
+    "unplanned_message",
     "validated_hours",
 ]
