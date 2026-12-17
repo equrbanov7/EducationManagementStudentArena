@@ -46,6 +46,7 @@ from ._helpers import (
     resolve_exam_failure_redirect,
 )
 from ._take_post_lock import finished_attempt_response, run_locked_take_exam_post
+from ._timer_write_guard import exam_remaining_payload, timer_skipped_payload
 from .access_guard import USER_EXCLUDED_ANNOTATION, ensure_active_attempt_access, user_exclusion_annotation
 from .script_data import take_exam_script_data
 
@@ -274,6 +275,7 @@ def _handle_take_exam_post(request, *, attempt, action, is_ajax, return_to):
     offline_flush = is_offline_flush(request, action)
     # Sahib 2026-12-05: döngü `_answer_write_loop.py`-dadır (oflayn təhvil eyni yazı yolunu işlədir);
     # `offline_flush` təhvilində strict taymer / fayl xətası bütün təhvili dayandırmır (`lenient`).
+    timer_skipped = []  # sahib 2026-12-18: sual taymeri bitdiyi üçün atılan (fərqli) yazılar
     early_response, created_missing = write_posted_answers(
         request,
         attempt,
@@ -284,6 +286,7 @@ def _handle_take_exam_post(request, *, attempt, action, is_ajax, return_to):
         return_to=return_to,
         changed_question_ids=autosave_question_ids_for_fetch,
         lenient=offline_flush,
+        skipped=timer_skipped,
     )
     if early_response is not None:
         return early_response
@@ -328,6 +331,8 @@ def _handle_take_exam_post(request, *, attempt, action, is_ajax, return_to):
                 "finished": False,
                 "server_revision": attempt.autosave_revision,
                 "extra_time_seconds": attempt.extra_time_seconds,
+                **exam_remaining_payload(attempt),
+                **timer_skipped_payload(timer_skipped),
             }
         )
 

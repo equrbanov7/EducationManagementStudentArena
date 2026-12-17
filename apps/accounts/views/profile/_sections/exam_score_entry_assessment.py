@@ -69,6 +69,8 @@ def fill_assessment(request, section, *, offering, organization, service, select
 
     section["release_hours"] = release_hours()
     section["draft_url"] = reverse("accounts:exam_score_draft")
+    # QA 2026-12-18: pəncərənin geri sayımı server saatı ilə (ms) — `exam_score_entry_clock.js`.
+    section["server_now_ms"] = int(timezone.now().timestamp() * 1000)
     section["today_iso"] = timezone.localdate().isoformat()
     section["today_label"] = timezone.localdate().strftime("%d.%m.%Y")
     section["entered_by_name"] = request.user.get_full_name() or request.user.username

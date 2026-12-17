@@ -7,8 +7,19 @@
     //: Şəbəkə xətasından sonra autosave-in yenidən cəhd fasiləsi (ms).
     var OFFLINE_RETRY_MS = 5000;
 
-    function appendFieldToFormData(formData, field) {
-        if (!field || !field.name || field.disabled) {
+    // Sahib 2026-12-18: sual taymeri bitəndə slide-ın sahələri `disabled` olur. Son saniyədə seçilmiş (hələ
+    // göndərilməmiş) cavabın autosave-i o zaman dəyərsiz gedirdi və server (grace daxilində) cavabı SİLİRDİ.
+    // Vaxtı bitmiş slide-ın `q_*` dəyəri autosave-ə yenə daxil edilir; grace keçibsə server onu atır və
+    // `skipped_questions` ilə bildirir (bax applySkipped).
+    function expiredSlideField(field) {
+        return Boolean(field.closest && field.closest('.question-slide[data-time-expired="true"]'));
+    }
+
+    function appendFieldToFormData(formData, field, includeExpired) {
+        if (!field || !field.name) {
+            return;
+        }
+        if (field.disabled && !(includeExpired && expiredSlideField(field))) {
             return;
         }
 
@@ -26,10 +37,10 @@
         formData.append(field.name, field.value);
     }
 
-    function appendFieldsByName(ctx, formData, fieldName) {
+    function appendFieldsByName(ctx, formData, fieldName, includeExpired) {
         Array.from(ctx.examForm.elements).forEach(function (field) {
             if (field.name === fieldName) {
-                appendFieldToFormData(formData, field);
+                appendFieldToFormData(formData, field, includeExpired);
             }
         });
     }
@@ -66,7 +77,7 @@
 
         ctx.dirtyQuestionIds.forEach(function (questionId) {
             formData.append("changed_questions[]", questionId);
-            appendFieldsByName(ctx, formData, "q_" + questionId);
+            appendFieldsByName(ctx, formData, "q_" + questionId, true);
             if (ctx.autoSaveBinaryUploadsEnabled) {
                 // Sahib 2026-12-05 (kompüter dəyişəndə fayl/rəsm itməsin): fayllar YALNIZ seçimi dəyişən suala
                 // göndərilir — server göndərilməyən faylı silmir, hər mətn autosave-i onları təkrar yükləmir.
@@ -188,6 +199,38 @@
             return ns.draft.sendDraft(ctx, action, options);
         },
 
+        // Sahib 2026-12-18: server sual taymeri bitdiyi üçün yazını ATIBSA (`skipped_questions`) — həmin sual
+        // serverdə SAXLANMIŞ dəyərə qaytarılır və tələbəyə görünən mesaj çıxır (əvvəl: səssiz «saxlanıldı»).
+        applySkipped: function (ctx, data) {
+            var skipped = data && Array.isArray(data.skipped_questions) ? data.skipped_questions : [];
+            if (!skipped.length) {
+                return [];
+            }
+            var ids = [];
+            skipped.forEach(function (item) {
+                if (!item || item.id === undefined || item.id === null) return;
+                var key = String(item.id);
+                var saved = item.saved === undefined || item.saved === null ? "" : String(item.saved);
+                ids.push(key);
+                if (ns.resync && ns.resync.applyValue) {
+                    ns.resync.applyValue(key, saved);
+                    ctx.syncedValues = ctx.syncedValues || {};
+                    ctx.syncedValues[key] = saved;
+                    if (ctx.maybeAppliedValues) delete ctx.maybeAppliedValues[key];
+                }
+                ctx.dirtyQuestionIds.delete(key);
+                var slide = document.querySelector('.question-slide[data-question-id="' + key + '"]');
+                if (slide) slide.setAttribute("data-answer-reverted", "1");
+            });
+            // Lokal qaralama da saxlanmış dəyərə qayıtsın — yenidən yükləmə atılmış seçimi geri gətirməsin.
+            if (ns.draft.persistLocalDraft) ns.draft.persistLocalDraft(ctx);
+            if (ns.progress && ns.progress.updateProgress) ns.progress.updateProgress(ctx);
+            if (ns.notifications && data.skipped_message) {
+                ns.notifications.show(data.skipped_message, "error", 10000);
+            }
+            return ids;
+        },
+
         performSend: function (ctx, effectiveAction, effectiveOptions) {
             var sentRevision = ctx.answerRevision;
             var hadUnsynced = Boolean(ctx.hasUnsavedChanges);
@@ -277,6 +320,11 @@
                         ns.timers.applyExtraTime(ctx, data.extra_time_seconds);
                     }
                     if (ns.resync) ns.resync.confirm(ctx, sentValues);
+                    ns.draft.applySkipped(ctx, data);
+                    // QA #22: serverin qalan vaxtı ilə imtahan taymerini düzəlt (müddət dəyişib / saat sürüşüb).
+                    if (data.remaining_seconds !== undefined && ns.timers && ns.timers.syncExamDeadline) {
+                        ns.timers.syncExamDeadline(ctx, data.remaining_seconds);
+                    }
                     if (sentRevision === ctx.answerRevision) {
                         if (effectiveAction === "autosave" && !ctx.autoSaveBinaryUploadsEnabled) {
                             sentDirtyQuestionIds.forEach(function (questionId) {

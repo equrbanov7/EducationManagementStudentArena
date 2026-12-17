@@ -318,6 +318,7 @@ def handle_save_marks(request, offering):
             full_edit=full_edit,
             full_reason=journal_full_edit.posted_reason(request) if full_edit else "",
             override_locks=full_edit and journal_full_edit.rim_override(request.user, offering),
+            lock_info=autosave,  # sahib 2026-12-18: yazılmış xananın yeni kilid anı → grid onu vaxtında bağlayır
         )
     except InternalError:
         # Sahib 2026-12-07: DB trigger-i (xana kilidi) servisdən sərt çıxsa 500 + sonsuz təkrar yox — kilid cavabı.

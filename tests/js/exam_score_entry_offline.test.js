@@ -23,6 +23,7 @@ const INIT = read("static/js/ems_ajax_init.js");
 const ENTRY = read("apps/accounts/static/accounts/js/exam_score_entry.js");
 const COLUMNS = read("apps/accounts/static/accounts/js/exam_score_entry_columns.js");
 const APPEAL = read("apps/accounts/static/accounts/js/exam_score_entry_appeal.js");
+const CLOCK = read("apps/accounts/static/accounts/js/exam_score_entry_clock.js"); // bağlantı yoxlaması + server saatı
 const CONFIRM = read("apps/accounts/static/accounts/js/exam_score_entry_confirm.js");
 const WINDOW = read("apps/accounts/static/accounts/js/exam_score_entry_window.js");
 const DRAFT = read("apps/accounts/static/accounts/js/exam_score_entry_draft.js");
@@ -84,6 +85,7 @@ function makeWindow({ local, server, fetchImpl, online = true } = {}) {
     window.eval(ENTRY);
     window.eval(COLUMNS);
     window.eval(APPEAL);
+    window.eval(CLOCK);
     window.eval(CONFIRM);
     window.eval(WINDOW);
     window.eval(DRAFT);

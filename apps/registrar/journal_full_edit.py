@@ -345,6 +345,10 @@ def _unlock_grid(journal, *, journal_locked, override=False) -> None:
             if not override and mark is not None and cell.get("lock_reason"):
                 continue  # əvvəl yazılmış, donmuş xana — yalnız RİM dəyişir
             cell.update(locked=False, lock_reason="", writable=True)
+            if (
+                override or mark is None
+            ):  # QA 2026-12-18: bərpa rejimində açılan xananın köhnə son anı ekranı bağlamasın
+                cell.update(lock_at="", lock_next="")
 
 
 def page_context(request, offering, context) -> dict:

@@ -16,6 +16,8 @@ yazılar açılış sətrinin ``FOR UPDATE`` kilidi ilə ardıcıllaşır (bax `
 
 from __future__ import annotations
 
+import time
+
 from django.http import JsonResponse
 
 FIELD = "autosave"
@@ -35,6 +37,7 @@ def saved(
     conflict_cells=(),
     locked_cells=(),
     unchanged: int = 0,
+    cell_locks=None,
 ) -> JsonResponse:
     """Yazı getdi. ``skipped`` — server qaydası ilə ötürülən xanalar (kilid / dərs günü / pəncərə).
 
@@ -44,6 +47,9 @@ def saved(
     ``locked_cells`` (sahib 2026-12-07) — server qaydası ilə YAZILMAYAN xanalar (kilid, «—» müddəti, dərs günü…):
     ``{"key", "code", "value", "written_at", "lock_at", "message"}``; klient xananı bazadakı ``value``-ya qaytarır,
     «gördüyüm dəyər»i yeniləmir və mesajı göstərir (əvvəl ekranda müəllimin dəyəri qalırdı, yenilənəndə köhnəsi çıxırdı).
+
+    ``cell_locks`` (sahib 2026-12-18) — YAZILMIŞ xananın serverdəki yeni kilid anı (``journal_cell_locks.saved_cells``):
+    klient xananı həmin anda bağlayır (q/b 15 dəq. sonra ekranda da kilidli olsun, server rəddinə qədər açıq qalmasın).
     """
     conflict_cells = list(conflict_cells or [])
     locked_cells = list(locked_cells or [])
@@ -62,6 +68,9 @@ def saved(
             "conflict_cells": conflict_cells,
             "locked": len(locked_cells),
             "locked_cells": locked_cells,
+            "cell_locks": dict(cell_locks or {}),
+            # Sahib 2026-12-18: grid öz «server saatı»nı hər cavabla dəqiqləşdirir (kilid vaxtında, nə tez, nə gec).
+            "server_now_ms": int(time.time() * 1000),
         }
     )
 
@@ -73,7 +82,9 @@ def marks_response(result: dict, *, sent: int) -> JsonResponse:
     conflict_cells = result.get("conflict_cells") or []
     locked_cells = result.get("locked_cells") or []
     if result.get("locked") and not written and not conflict_cells:
-        return refused(result["locked_reason"], code="mark_locked", locked_cells=locked_cells)
+        return refused(
+            result["locked_reason"], code="mark_locked", locked_cells=locked_cells, cell_locks=result.get("cell_locks")
+        )
     return saved(
         sent=sent,
         written=written,
@@ -81,12 +92,16 @@ def marks_response(result: dict, *, sent: int) -> JsonResponse:
         conflict_cells=conflict_cells,
         locked_cells=locked_cells,
         unchanged=result.get("unchanged", 0),
+        cell_locks=result.get("cell_locks"),
     )
 
 
-def refused(message, *, code: str = "refused", status: int = 409, locked_cells=()) -> JsonResponse:
-    """Heç nə yazılmadı və təkrar cəhd kömək etməz (jurnal bağlı, pəncərə bağlı…). ``locked_cells`` — :func:`saved`."""
-    payload = {"ok": False, "code": code, "message": str(message)}
+def refused(message, *, code: str = "refused", status: int = 409, locked_cells=(), cell_locks=None) -> JsonResponse:
+    """Heç nə yazılmadı və təkrar cəhd kömək etməz (jurnal bağlı, pəncərə bağlı…). ``locked_cells``, ``cell_locks``
+    (dəyişməz təkrar xananın son anı, QA 2026-12-18) — :func:`saved`."""
+    payload = {"ok": False, "code": code, "message": str(message), "server_now_ms": int(time.time() * 1000)}
     if locked_cells:
         payload["locked_cells"] = list(locked_cells)
+    if cell_locks:
+        payload["cell_locks"] = dict(cell_locks)
     return JsonResponse(payload, status=status)

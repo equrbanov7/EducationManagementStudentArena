@@ -17,6 +17,8 @@
  *     yoxdursa brauzer xəta səhifəsi açılır, seçilmiş sənəd itir. Göndərişdən ƏVVƏL qaralama ünvanına qısa yoxlama
  *     (≤ 8 san.): cavab yoxdursa göndəriş dayanır, dialoqda «bağlantı yoxdur — ballar bu cihazda saxlanılıb» yazılır;
  *     sessiya bitibsə (girişə yönləndirmə) bunu deyir. «Geri» ilə (bfcache) qayıdanda təsdiq düyməsi yenidən açılır.
+ *   · QA 2026-12-18: yoxlama gedərkən dialoqun sadaladığı sətrin 15 dəq pəncərəsi bağlanıbsa (və ya göndəriş serverə
+ *     çatana qədər bağlanacaqsa) göndəriş DAYANIR — sətir adı ilə dialoqun xətasında; əvvəl səssiz düşürdü.
  *
  * CSP: inline yoxdur; i18n `#eseI18n`. AJAX-safe: `EMSDelegate` (açarlar yalnız burada).
  */
@@ -36,40 +38,16 @@
         return document.querySelector("[data-ese-root]");
     }
 
-    var PING_TIMEOUT_MS = 8000;
     var reach = { ok: false, busy: false, direct: false }; // direct — dialoqsuz göndəriş (midterm apellyasiyası)
 
-    /* Bağlantı + sessiya yoxlaması: qaralama ünvanına GET (yan təsirsiz). Qaytarır: "" | "offline" | "session". */
+    function clock() {
+        return window.EMSExamScoreEntryClock || null;
+    }
+
+    /* Bağlantı + sessiya yoxlaması (qaralama ünvanına GET) + server saatı — `exam_score_entry_clock.js` `ping`.
+       Qaytarır: "" | "offline" | "session". */
     function checkReach(host) {
-        if (window.navigator && window.navigator.onLine === false) {
-            return Promise.resolve("offline");
-        }
-        var url = host.getAttribute("data-draft-url") || "";
-        if (!url || typeof window.fetch !== "function") {
-            return Promise.resolve("");
-        }
-        url += "?offering=" + encodeURIComponent(host.getAttribute("data-offering") || "") +
-            "&assessment=" + encodeURIComponent(host.getAttribute("data-assessment") || "") +
-            "&org=" + encodeURIComponent(host.getAttribute("data-org") || "");
-        var options = { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } };
-        var timer = 0;
-        if (typeof window.AbortController === "function") {
-            var controller = new window.AbortController();
-            options.signal = controller.signal;
-            timer = window.setTimeout(function () {
-                controller.abort();
-            }, PING_TIMEOUT_MS);
-        }
-        return window.fetch(url, options).then(function (response) {
-            window.clearTimeout(timer);
-            if (response.redirected || response.status === 401) {
-                return "session";
-            }
-            return response.status >= 500 ? "offline" : "";
-        }, function () {
-            window.clearTimeout(timer);
-            return "offline";
-        });
+        return clock() ? clock().ping(host) : Promise.resolve("");
     }
 
     function keepDraft() {
@@ -544,6 +522,7 @@
                 confirm.disabled = true;
             }
             var submitter = event.submitter || confirm;
+            var listed = clock() ? clock().listed(host) : []; // dialoqun yazacağı pəncərəli sətirlər / 25 % xanaları
             checkReach(host).then(function (problem) {
                 reach.busy = false;
                 if (confirm) {
@@ -556,6 +535,11 @@
                 }
                 if (reach.direct && !directSave(host, api().summarize(host))) {
                     host.querySelector("[data-ese-save]").click(); // gözləyərkən bal yazılıb — dialoq təsdiq istəyir
+                    return;
+                }
+                var closed = clock() ? clock().closing(host, listed) : [];
+                if (closed.length) { // sətir geri qaytarılıb və «yazılmadı» zolağındadır — göndəriş dayanır
+                    showDialogError(host, t("window-closed") + " " + closed.join("; ") + ". " + t("window-closed-hint"));
                     return;
                 }
                 showDialogError(host, "");

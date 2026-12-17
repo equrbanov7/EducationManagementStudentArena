@@ -317,6 +317,9 @@ class CodingSubmitAfterDeadlineTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json().get("finished"))
+        # 2026-12-18 (QA #23): brauzer «uğurla təhvil verildi» göstərməsin — rədd açıq bildirilir.
+        self.assertTrue(response.json().get("late_refused"))
+        self.assertTrue(response.json().get("message"))
         self.assertFalse(CodingSubmission.objects.filter(attempt=self.attempt, is_final=True).exists())
         self.attempt.refresh_from_db()
         self.assertEqual(self.attempt.status, "expired")
@@ -325,6 +328,7 @@ class CodingSubmitAfterDeadlineTests(TestCase):
         response = self._submit(overdue_seconds=2)
 
         self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json().get("late_refused"))
         self.assertTrue(CodingSubmission.objects.filter(attempt=self.attempt, is_final=True).exists())
         self.attempt.refresh_from_db()
         self.assertEqual(self.attempt.status, "expired")

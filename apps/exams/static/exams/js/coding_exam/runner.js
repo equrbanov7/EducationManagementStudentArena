@@ -1,5 +1,8 @@
 import { detectStdinPrompts, extensionLanguage, navigateAway } from './utils.js';
 
+// Gec çatan təhvilin rədd mesajı nəticə səhifəsinə keçməzdən əvvəl bu qədər görünür.
+const LATE_REFUSED_NOTICE_MS = 4000;
+
 export function installRunner(ctx) {
     ctx.normalizeConsoleText = function normalizeConsoleText(value) {
         return String(value || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
@@ -379,6 +382,15 @@ export function installRunner(ctx) {
         ctx.requestJson(ctx.config.submitUrl, ctx.collectSubmitPayload())
             .then(function (body) {
                 ctx.hasUnsavedChanges = false;
+                // 2026-12-18 (QA #23): yazı pəncərəsi bağlanandan sonra çatan təhvil SAXLANMIR — server
+                // `late_refused` + mesaj qaytarır; «uğurla təhvil verildi» göstərilmir.
+                if (body.late_refused) {
+                    ctx.setStatus(body.message || ctx.i18n.timeOver || "Time is over");
+                    if (body.redirect_url) {
+                        window.setTimeout(function () { navigateAway(body.redirect_url); }, LATE_REFUSED_NOTICE_MS);
+                    }
+                    return;
+                }
                 ctx.setStatus(ctx.i18n.submitSuccess || "Submission successful");
                 if (body.redirect_url) {
                     navigateAway(body.redirect_url);

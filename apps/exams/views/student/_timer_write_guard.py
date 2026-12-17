@@ -47,4 +47,28 @@ def reject_unstarted_timed_write(request, attempt, question, *, exam_type, actio
     return redirect(request.get_full_path())
 
 
-__all__ = ["reject_unstarted_timed_write"]
+def timer_skipped_payload(skipped) -> dict:
+    """Autosave/qaralama cavabına: taymeri bitdiyi üçün atılan yazılar (boşdursa heç nə əlavə olunmur)."""
+    if not skipped:
+        return {}
+    from apps.exams.services.timer_dropped_writes import dropped_write_message
+
+    return {"skipped_questions": skipped, "skipped_message": dropped_write_message()}
+
+
+def exam_remaining_payload(attempt) -> dict:
+    """Autosave / təxirə salınmış təhvil cavabına serverdəki QALAN vaxt (2026-12-18, QA #22).
+
+    Brauzer taymeri səhifə açılanda bir dəfə qurulurdu; müəllim imtahan müddətini/bitmə vaxtını dəyişəndə və ya
+    kompüterin saatı sürüşəndə brauzer 00:00-a serverdən əvvəl (və ya sonra) çatırdı. İndi hər cavab serverin
+    qalığını daşıyır və brauzer öz deadline-ını onunla düzəldir (``take_exam/timers.js::syncExamDeadline``).
+    """
+    deadline = attempt.deadline_at
+    if deadline is None:
+        return {}
+    from django.utils import timezone
+
+    return {"remaining_seconds": max(0, int((deadline - timezone.now()).total_seconds()))}
+
+
+__all__ = ["exam_remaining_payload", "reject_unstarted_timed_write", "timer_skipped_payload"]

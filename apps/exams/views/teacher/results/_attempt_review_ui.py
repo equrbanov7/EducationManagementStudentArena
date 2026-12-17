@@ -19,6 +19,7 @@ from urllib.parse import urlencode
 
 from django.utils.translation import pgettext
 
+from apps.exams.services.question_snapshot import exam_letter, exam_order_options
 from apps.exams.services.result_calculation import answer_scoring_keys
 
 CTX = "exams.attempt_review"
@@ -75,6 +76,15 @@ def _question_state(item, *, is_test):
     return "correct" if score >= item["max_points"] else "partial"
 
 
+def _exam_ordered_options(item):
+    """Variantlar tələbənin imtahanda gördüyü sıra və hərflə (2026-12-18) — sorğusuz (prefetch keşi)."""
+    answer = item["answer"]
+    ordered = exam_order_options(answer.attempt_id, answer.question_id, item["question"].options.all())
+    for index, option in enumerate(ordered):
+        option.exam_label = exam_letter(index)
+    return ordered
+
+
 def annotate_questions(qa_list, *, is_test, page_size):
     """Hər sual elementinə nömrə, vəziyyət, ton, etiket və səhifə əlavə edir (yerində)."""
     labels = _state_labels()
@@ -94,6 +104,7 @@ def annotate_questions(qa_list, *, is_test, page_size):
             # Açar ``_test_keys``-dən (prefetch keşi / snapshot) — sorğu yoxdur.
             item["earned"] = _fmt_points(item["points_value"]) if state == "correct" else 0
             item["max_points"] = _fmt_points(item["points_value"])
+            item["exam_options"] = _exam_ordered_options(item)
         else:
             item["earned"] = item["answer"].teacher_score
     return qa_list

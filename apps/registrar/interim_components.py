@@ -271,6 +271,10 @@ def get_kollokvium_grid(offering):
                     and not (level_policy and (score_map.get((e.id, c.id)) or 0) > MIDTERM_MAX),
                     "level_raw_over_cap": level_policy and (score_map.get((e.id, c.id)) or 0) > MIDTERM_MAX,
                     "auto": auto_map.get((e.id, c.id)),
+                    # QA 2026-12-18: müəllim xanasının son anı — ekran onu vaxtında bağlayır (journal_cell_lock_timer.js)
+                    "lock_at": (
+                        business.teacher_lock_at(rows_map.get((e.id, c.id))) if open_by_comp[c.id] is None else ""
+                    ),
                 }
                 for c in components
             ],

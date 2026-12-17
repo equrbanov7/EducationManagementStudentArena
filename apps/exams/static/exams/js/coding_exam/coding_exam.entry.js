@@ -1,4 +1,5 @@
 import { createCodingExamContext } from './context.js';
+import { createCountdown } from './countdown.js';
 import { bindCodingExamEvents } from './events.js';
 import { installApi } from './api.js';
 import { installPreview } from './preview.js';
@@ -21,10 +22,25 @@ document.addEventListener("DOMContentLoaded", function () {
     bindCodingExamEvents(ctx);
 
     if (ctx.timerValue && ctx.config.remainingSeconds !== null && ctx.config.remainingSeconds !== undefined) {
-        var remaining = parseInt(ctx.config.remainingSeconds, 10) || 0;
         // Sahib 2026-11-17: nəzarətçinin əlavə vaxtı — serverdəki CƏM gəlir, yalnız artım əlavə olunur.
         var knownExtra = parseInt(ctx.config.extraTimeSeconds, 10) || 0;
-        var timeUp = false;
+        // 2026-12-18 (QA #23): qalan vaxt deadline-dan hesablanır (bax countdown.js) — tik sayılmır.
+        var countdown = createCountdown({
+            seconds: ctx.config.remainingSeconds,
+            onTick: function (remaining) {
+                ctx.timerValue.textContent = formatTime(remaining);
+                if (ctx.timerNode) {
+                    ctx.timerNode.classList.toggle("is-danger", remaining > 0 && remaining <= 60);
+                }
+                if (ctx.timeWarning) {
+                    ctx.timeWarning.maybeShow(remaining);
+                }
+            },
+            onTimeUp: function () {
+                ctx.setStatus(ctx.i18n.timeOver || "Time is over");
+                ctx.submitCode();
+            }
+        });
         document.addEventListener("ems:exam-time-extended", function (event) {
             var total = parseInt(event && event.detail ? event.detail.extraTimeSeconds : "", 10);
             if (isNaN(total) || total <= knownExtra) {
@@ -32,27 +48,15 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             var added = total - knownExtra;
             knownExtra = total;
-            if (!timeUp) {
-                remaining += added;
+            countdown.extend(added);
+        });
+        document.addEventListener("visibilitychange", function () {
+            if (!document.hidden) {
+                countdown.tick();
             }
         });
-        var timerId = window.setInterval(function () {
-            ctx.timerValue.textContent = formatTime(remaining);
-            if (ctx.timerNode) {
-                ctx.timerNode.classList.toggle("is-danger", remaining > 0 && remaining <= 60);
-            }
-            if (ctx.timeWarning) {
-                ctx.timeWarning.maybeShow(remaining);
-            }
-            if (remaining <= 0) {
-                timeUp = true;
-                window.clearInterval(timerId);
-                ctx.setStatus(ctx.i18n.timeOver || "Time is over");
-                ctx.submitCode();
-                return;
-            }
-            remaining -= 1;
-        }, 1000);
+        window.addEventListener("focus", countdown.tick);
+        countdown.start();
     }
 
     if (ctx.languageSelect) {

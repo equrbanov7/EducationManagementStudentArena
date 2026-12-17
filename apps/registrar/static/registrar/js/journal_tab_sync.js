@@ -74,7 +74,14 @@
             return !el.closest("[hidden]");
         });
         if (open) return true;
-        if (document.querySelector(".jd-page [aria-expanded='true']")) return true; // açıq siyahı
+        // Açıq siyahı — yalnız görünən açılan menyu (QA 2026-12-18: «Mövzular» panelinin düyməsi də aria-expanded="true"
+        // daşıyır və defolt açıqdır — bu yoxlama hər zaman «istifadəçi işləyir» deyirdi, kilid / reload heç gəlmirdi).
+        var lists = document.querySelectorAll(
+            ".jd-page .dropdown-toggle[aria-expanded='true'], .jd-page [data-bs-toggle='dropdown'][aria-expanded='true']"
+        );
+        if (Array.prototype.some.call(lists, function (toggle) {
+            return !toggle.closest("[hidden]") && !toggle.disabled;
+        })) return true;
         var el = document.activeElement;
         if (!el || el === document.body) return false;
         if (el.isContentEditable || el.tagName === "TEXTAREA") return true;

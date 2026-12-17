@@ -494,10 +494,14 @@ def coding_submit(request, slug, attempt_id):
         locked_attempt = ExamAttempt.objects.select_for_update().get(pk=attempt.pk)
         ensure_active_attempt_access(locked_attempt, request.user, request=request)
         if locked_attempt.is_finished or locked_attempt.expire_if_write_window_closed():
+            # 2026-12-18 (QA #23): bu sorğudakı kod SAXLANMIR (yalnız son avtomatik qaralama qalır) — brauzer
+            # «uğurla təhvil verildi» yox, bu mesajı göstərir (`late_refused`).
             return JsonResponse(
                 {
                     "success": True,
                     "finished": True,
+                    "late_refused": True,
+                    "message": pgettext("exams.view.coding.error", "attempt_already_finished"),
                     "redirect_url": build_exam_result_url(attempt, return_to=current_return_to(request)),
                 }
             )

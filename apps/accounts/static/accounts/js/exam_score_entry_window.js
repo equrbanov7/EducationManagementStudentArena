@@ -5,7 +5,9 @@
    SƏSSİZ itirdi («Dəyişdirilmiş bal yoxdur»). İndi formanın üstündə qalıcı xəbərdarlıq çıxır — kim, köhnə → yeni
    bal və yol (apellyasiya / RİM təqdimatı rejimi, sənədlə). Siyahını `exam_score_entry_draft.js` saxlayır
    (qaralamaya da yazılır — tab bağlanıb açılanda da görünür); bu modul yalnız hesablayır və göstərir.
-   API: `window.EMSExamScoreEntryWindow = { rowScore, rowDirty, warn }`. CSP: inline yoxdur.
+   QA 2026-12-18: bağlanan sətrin S-xanaları / balı bazadakı dəyərə qaytarılır (`revert`) — əvvəl «Yekun» sətirdə
+   S1=25 qalırdı, cəm isə köhnə 10 idi (bazada olmayan dəyər bağlı xanada «yazılmış» kimi görünürdü).
+   API: `window.EMSExamScoreEntryWindow = { rowScore, rowDirty, revert, warn }`. CSP: inline yoxdur.
    ═══════════════════════════════════════════════════════════════════════════ */
 (function (window, document) {
     "use strict";
@@ -43,6 +45,27 @@
         return changed || (!!score && !score.disabled && !score.readOnly && (score.value || "") !== (score.getAttribute("data-initial") || ""));
     }
 
+    /* Sətrin S-xanaları + bal sahəsi bazadakı (render olunmuş) dəyərə; toggle etiketi də (komponent varsa sync). */
+    function revert(row) {
+        row.querySelectorAll("[data-ese-q]").forEach(function (select) {
+            var initial = select.getAttribute("data-initial") || "";
+            if ((select.value || "") === initial) {
+                return;
+            }
+            select.value = initial;
+            if (api()) {
+                api().syncPlaceholderToggle(select);
+            }
+            if (window.EMSBootstrapSelect && select.dataset.bootstrapSelectReady === "true") {
+                window.EMSBootstrapSelect.sync(select);
+            }
+        });
+        var score = api() ? api().scoreInput(row) : null;
+        if (score) {
+            score.value = score.getAttribute("data-initial") || "";
+        }
+    }
+
     /* `known` — {enrollment: {name, old, value}}; mətnlər `#eseI18n`-dən (çağıran verir). */
     function warn(host, known, title, hint) {
         var form = host.querySelector("[data-ese-form]");
@@ -65,5 +88,5 @@
         bar.textContent = title + " " + list.join("; ") + ". " + hint;
     }
 
-    window.EMSExamScoreEntryWindow = { rowScore: rowScore, rowDirty: rowDirty, warn: warn };
+    window.EMSExamScoreEntryWindow = { rowScore: rowScore, rowDirty: rowDirty, revert: revert, warn: warn };
 })(window, document);

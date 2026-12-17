@@ -1,5 +1,5 @@
-{% load i18n journal_names %}
-{% if not joint_read_only and not joint_locked %}<form method="post" class="journal-form" id="joint-marks-form" data-joint-marks-form>
+{% load i18n journal_names journal_lock_tags %}
+{% if not joint_read_only and not joint_locked %}<form method="post" class="journal-form" id="joint-marks-form" data-joint-marks-form data-joint-now="{% jd_now_ts %}" data-joint-lock-title="{% trans 'Xana kilidlidir' context 'registrar.journal_timing' %}">
     {% csrf_token %}<input type="hidden" name="action" value="save_marks">
 {% endif %}
     <div class="joint-grid-layout">
@@ -30,7 +30,7 @@
                         </th>
                         {% for cell in row.cells %}<td class="joint-cell{% if cell.mark.status == 'absent' %} is-absent{% endif %}"{% if not cell %} aria-label="Bu qrup üçün həmin tarixdə ayrıca dərs qeydi yoxdur"{% endif %}>
                             {% if cell %}{% if cell.writable %}
-                            <div class="joint-cell-editor" data-joint-cell>
+                            <div class="joint-cell-editor" data-joint-cell{% if cell.lock_at %} data-joint-lock-at="{{ cell.lock_at }}"{% endif %}>
                                 {# Audit 2026-12-09: «gördüyüm dəyər» (apps/registrar/journal_mark_version.py) — köhnə vərəq yeni dəyəri silmir. #}
                                 <input type="hidden" name="orig__{{ cell.lesson.pk }}__{{ row.enrollment.pk }}" value="{% if cell.mark %}{{ cell.mark.status }}|{% if cell.mark.score is not None %}{{ cell.mark.score|floatformat:'-2u' }}{% endif %}{% endif %}">
                                 <div class="bootstrap-single-select bootstrap-single-select--ems">

@@ -319,11 +319,60 @@
             });
         },
 
+        // Sahib 2026-12-18 (apellyasiya «seçmədiyim variant seçilib»): variantın radio-su görünməzdir, amma
+        // klikdən sonra fokusdadır — brauzerdə ox düymələri radio qrupunda seçimi QONŞU varianta keçirir
+        // (səhifəni sürüşdürmək / növbəti suala keçmək istəyən tələbə cavabını bilmədən dəyişirdi). İndi oxlar
+        // yalnız FOKUSU köçürür (seçim dəyişmir); Space (brauzerin öz davranışı) və Enter fokusdakı variantı seçir.
+        bindOptionKeys: function () {
+            var root = document.documentElement;
+            if (root.getAttribute("data-exam-option-keys") === "1") {
+                return;
+            }
+            root.setAttribute("data-exam-option-keys", "1");
+            var STEPS = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+            document.addEventListener("keydown", function (event) {
+                var input = event.target;
+                if (!input || input.tagName !== "INPUT" || !/^q_\d+$/.test(input.name || "")) {
+                    return;
+                }
+                if ((input.type !== "radio" && input.type !== "checkbox") || event.ctrlKey || event.metaKey || event.altKey) {
+                    return;
+                }
+                if (event.key === "Enter") {
+                    // Enter formanı gizli təhvil verməsin; fokusdakı variantı seçsin.
+                    event.preventDefault();
+                    if (input.disabled) return;
+                    if (input.type === "radio") {
+                        if (input.checked) return;
+                        input.checked = true;
+                    } else {
+                        input.checked = !input.checked;
+                    }
+                    input.dispatchEvent(new window.Event("change", { bubbles: true }));
+                    return;
+                }
+                var step = STEPS[event.key];
+                if (!step || input.type !== "radio") {
+                    return;
+                }
+                event.preventDefault();
+                var scope = input.form || document;
+                var group = Array.prototype.filter.call(
+                    scope.querySelectorAll('input[type="radio"][name="' + input.name + '"]'),
+                    function (radio) { return !radio.disabled; }
+                );
+                var index = group.indexOf(input);
+                if (index === -1 || group.length < 2) return;
+                group[(index + step + group.length) % group.length].focus();
+            });
+        },
+
         init: function (ctx) {
             window.markExamAnswerChanged = function (delayMs, questionId, options) {
                 ns.draft.markAnswerChanged(ctx, delayMs, questionId, options);
             };
 
+            ns.draft.bindOptionKeys();
             ns.draft.bindAnswerInputs(ctx, document);
 
             if (ctx.saveDraftBtn) {

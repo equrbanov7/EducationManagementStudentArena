@@ -1,13 +1,43 @@
 (function (ns, window, document) {
     "use strict";
 
+    // 2026-12-18 (QA #20): vaxtı bitmiş slide `disabled` ilə YOX, `inert` + readOnly ilə kilidlənir
+    // (offline_finish.lockInputs kimi). `disabled` sahə FormData-ya düşmür — son saniyədə seçilmiş, hələ
+    // göndərilməmiş cavab autosave/«bitir» sorğusuna dəyərsiz gedir və server (grace daxilində) saxlanmış
+    // cavabı / rəsmi SİLİRDİ; son sualda isə avtomatik təhvil cavabı ümumiyyətlə daşımırdı.
     function disableSlideInputs(slideElement) {
-        var inputs = slideElement.querySelectorAll("input, textarea");
-        inputs.forEach(function (input) {
-            input.disabled = true;
+        slideElement.setAttribute("inert", "");
+        slideElement.classList.add("question-slide--time-expired");
+        slideElement.querySelectorAll("textarea").forEach(function (field) {
+            field.readOnly = true;
         });
-        slideElement.style.opacity = "0.7";
-        slideElement.style.pointerEvents = "none";
+        var active = document.activeElement;
+        if (active && slideElement.contains(active) && typeof active.blur === "function") {
+            active.blur();
+        }
+    }
+
+    // Server çatdırması gözlənən (hələ gövdəsi gəlməmiş) vaxtlı sual: geri sayım YALNIZ server
+    // «sual göstərildi»ni təsdiqləyəndən sonra başlayır (QA #21).
+    function awaitsServerDelivery(slideElement) {
+        return slideElement.getAttribute("data-server-delivery") === "1";
+    }
+
+    function runQuestionCountdown(ctx, slideElement) {
+        ctx.questionTimerTick = function () {
+            var secondsLeft = syncQuestionTimerState(ctx);
+            ctx.qTimerValue.textContent = ns.config.formatTime(secondsLeft);
+            ctx.qTimerContainer.classList.toggle("danger", secondsLeft > 0 && secondsLeft <= 10);
+
+            if (secondsLeft <= 0) {
+                handleQuestionTimerExpiry(ctx, slideElement);
+            }
+        };
+
+        ctx.questionTimerTick();
+        if (ctx.questionTimerSlide) {
+            ctx.questionTimerInterval = setInterval(ctx.questionTimerTick, 1000);
+        }
     }
 
     function syncQuestionTimerState(ctx) {
@@ -24,6 +54,9 @@
     // İndi cavab sahələri dərhal kilidlənir, qaralama yazılır və TAM «bitir» `offline_flush=1` ilə tab açıq
     // qaldıqca yenidən göndərilir (offline_finish.js). Modul yoxdursa (köhnə keş) — bir dəfəlik adi təhvil.
     var TIME_UP_SEND_DELAY_MS = 1500;
+    // Şəbəkə gecikməsi / yuvarlaqlaşdırma taymeri «titrətməsin»: yalnız bundan böyük fərq düzəldilir.
+    var EXAM_DRIFT_TOLERANCE_MS = 5000;
+    var EXAM_RESYNC_MIN_SECONDS = 5;
 
     // reason: "time_up" — imtahanın ÜMUMİ taymeri 00:00 (server deadline-ı hələ gəlməyibsə cəhdi bağlamır, əlavə vaxt
     // bildirir); "question_time_up" — son sualın öz taymeri bitdi, imtahan adi qaydada bağlanır (rəy 2026-12-05).
@@ -134,6 +167,9 @@
             if (window.EMSPaintAnswer && typeof window.EMSPaintAnswer.initWithin === "function") {
                 window.EMSPaintAnswer.initWithin(slideElement);
             }
+            if (ns.mediaGuard && slideElement.classList.contains("active")) {
+                ns.mediaGuard.guard(slideElement);
+            }
 
             var markButton = slideElement.querySelector("[data-mark-question]");
             if (markButton) {
@@ -181,6 +217,11 @@
                 })
                 .then(function (data) {
                     if (!data || !data.success) {
+                        // 423 (nəzarətçi pauzası) / 409 / 4xx: server sualı BAŞLATMAYIB və gövdəni verməyib —
+                        // lokal sayım da başlamır; slide açıq qaldıqca yenidən soruşulur (QA #21).
+                        if (awaitsServerDelivery(slideElement)) {
+                            scheduleDeliveryRetry(ctx, slideElement);
+                        }
                         return data;
                     }
                     slideElement.removeAttribute("data-delivery-retry");
@@ -189,15 +230,29 @@
                     if (data.html) {
                         ns.timers.injectServerDeliveredBody(ctx, slideElement, data.html);
                     }
-                    if (data.remaining_seconds === null || data.remaining_seconds === undefined) {
-                        return data;
-                    }
                     // Slide bu arada dəyişibsə köhnə countdown-u tətbiq etmə.
                     if (ctx.questionTimerSlide !== slideElement) {
                         return data;
                     }
+                    var hasRemaining = data.remaining_seconds !== null && data.remaining_seconds !== undefined;
+                    if (!hasRemaining) {
+                        if (!ctx.questionTimerDeadlineMs) {
+                            // Gözləyən sual üçün server qalıq vermədi — səhifədəki limitlə başla.
+                            var fallback = parseInt(slideElement.getAttribute("data-time-limit"), 10) || 0;
+                            if (fallback > 0) {
+                                ctx.questionTimerDeadlineMs = Date.now() + (fallback * 1000);
+                                runQuestionCountdown(ctx, slideElement);
+                            } else {
+                                ctx.qTimerContainer.style.display = "none";
+                            }
+                        }
+                        return data;
+                    }
+                    var wasPending = !ctx.questionTimerDeadlineMs;
                     ctx.questionTimerDeadlineMs = Date.now() + (data.remaining_seconds * 1000);
-                    if (typeof ctx.questionTimerTick === "function") {
+                    if (wasPending) {
+                        runQuestionCountdown(ctx, slideElement);
+                    } else if (typeof ctx.questionTimerTick === "function") {
                         ctx.questionTimerTick();
                     }
                     return data;
@@ -225,23 +280,19 @@
             if (timeLimit > 0) {
                 ctx.qTimerContainer.style.display = "flex";
                 ctx.questionTimerSlide = slideElement;
+                if (awaitsServerDelivery(slideElement) && ctx.questionSeenUrl && window.fetch && !ctx.secondTabBlocked) {
+                    // 2026-12-18 (QA #21): gövdəsi hələ serverdən gəlməmiş sualın vaxtı brauzerdə «yanmır».
+                    // Əvvəl pauza (423) / bağlantı kəsilməsi zamanı görünməmiş suallar bir-bir 00:00 olur,
+                    // son sualda isə imtahan avtomatik təhvil verilirdi. Sayım server təsdiqindən sonra başlayır.
+                    ctx.questionTimerDeadlineMs = null;
+                    ctx.qTimerValue.textContent = ns.config.formatTime(timeLimit);
+                    ctx.qTimerContainer.classList.remove("danger");
+                    ns.timers.syncQuestionTimerWithServer(ctx, slideElement);
+                    return;
+                }
                 ctx.questionTimerDeadlineMs = Date.now() + (timeLimit * 1000);
                 ns.timers.syncQuestionTimerWithServer(ctx, slideElement);
-
-                ctx.questionTimerTick = function () {
-                    var secondsLeft = syncQuestionTimerState(ctx);
-                    ctx.qTimerValue.textContent = ns.config.formatTime(secondsLeft);
-                    ctx.qTimerContainer.classList.toggle("danger", secondsLeft > 0 && secondsLeft <= 10);
-
-                    if (secondsLeft <= 0) {
-                        handleQuestionTimerExpiry(ctx, slideElement);
-                    }
-                };
-
-                ctx.questionTimerTick();
-                if (ctx.questionTimerSlide) {
-                    ctx.questionTimerInterval = setInterval(ctx.questionTimerTick, 1000);
-                }
+                runQuestionCountdown(ctx, slideElement);
             } else {
                 ctx.qTimerContainer.style.display = "none";
             }
@@ -282,6 +333,43 @@
                 ns.notifications.show(template.replace("%(minutes)s", String(Math.round(added / 60))), "success", 8000);
             }
             return true;
+        },
+
+        // 2026-12-18 (QA #22): server hər autosave / təxirə salınmış təhvil cavabında QALAN vaxtı qaytarır.
+        // Müəllim imtahan müddətini/bitmə vaxtını dəyişibsə və ya kompüterin saatı sürüşübsə brauzer taymeri
+        // serverlə uyğunlaşdırılır (hər iki istiqamətdə). Brauzer artıq 00:00-dadırsa, server isə vaxtın
+        // qaldığını deyirsə — səhifə yenilənir (cavablar lokal qaralamadan bərpa olunur), sonsuz təkrar yoxdur.
+        syncExamDeadline: function (ctx, remainingSeconds) {
+            var remaining = parseInt(remainingSeconds, 10);
+            if (isNaN(remaining) || !ctx.examTimerDeadlineMs || ctx.isFinishingExam) {
+                return false;
+            }
+            if (ctx.examTimeUp) {
+                if (remaining <= EXAM_RESYNC_MIN_SECONDS) {
+                    return false;
+                }
+                ns.draft.persistLocalDraft(ctx);
+                ctx.isFinishingExam = true;
+                if (ns.offlineFinish && ns.offlineFinish.stop) {
+                    ns.offlineFinish.stop(ctx);
+                }
+                window.location.reload();
+                return true;
+            }
+            var serverDeadlineMs = Date.now() + (remaining * 1000);
+            if (Math.abs(serverDeadlineMs - ctx.examTimerDeadlineMs) < EXAM_DRIFT_TOLERANCE_MS) {
+                return false;
+            }
+            ctx.examTimerDeadlineMs = serverDeadlineMs;
+            if (typeof ctx.examTimerTick === "function") {
+                ctx.examTimerTick();
+            }
+            return true;
+        },
+
+        // offline_finish.unlockInputs bütün `inert`-ləri götürür — vaxtı bitmiş suallar kilidli qalmalıdır.
+        relockExpiredSlides: function () {
+            document.querySelectorAll('.question-slide[data-time-expired="true"]').forEach(disableSlideInputs);
         },
 
         bindTimeExtension: function (ctx) {

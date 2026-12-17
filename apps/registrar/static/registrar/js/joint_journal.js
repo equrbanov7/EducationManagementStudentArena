@@ -26,4 +26,67 @@
         });
         sync();
     });
+
+    /* Sahib 2026-12-18: «15 dəq. olar-olmaz bloklansın — UI-da da dəyişə bilməsin». Xananın son anı (server —
+       journal_cell_locks.grid_cell `lock_at`) çatanda (3 san. erkən) xana bazadakı dəyərə qayıdır və bağlanır;
+       bağlı sahə formada göndərilmir — server rəddi və «dəyişmişəm» təəssüratı olmur. Saat serverdəndir. */
+    const form = root.querySelector('[data-joint-marks-form]');
+    if (!form) return;
+    const EARLY_MS = 3000;
+    const base = Number(form.getAttribute('data-joint-now')) * 1000;
+    // Saat cavabın gəldiyi ana bağlanır (ağır səhifədə skript gec icra olunsa da gecikmir) — journal_cell_lock_timer.js kimi.
+    let anchor = Date.now();
+    try {
+        const nav = window.performance && window.performance.getEntriesByType
+            ? window.performance.getEntriesByType('navigation')[0] : null;
+        if (nav && nav.responseStart > 0 && window.performance.timeOrigin) {
+            anchor = Math.min(anchor, window.performance.timeOrigin + nav.responseStart);
+        }
+    } catch (err) { /* köhnə brauzer */ }
+    const offset = base ? base + 999 - anchor : 0;
+    const now = () => Date.now() + offset;
+    const due = (editor) => {
+        const at = Date.parse(editor.getAttribute('data-joint-lock-at') || '');
+        return !!at && at - EARLY_MS <= now();
+    };
+    const lockEditor = (editor) => {
+        const td = editor.closest('td');
+        const orig = td && td.querySelector('input[name^="orig__"]');
+        const bits = (orig ? orig.value : '').split('|');
+        const attendance = editor.querySelector('[data-joint-attendance]');
+        const score = editor.querySelector('[data-joint-score]');
+        const label = bits[0] === 'absent' ? 'q/b' : bits[0] === 'present' ? (bits[1] ? 'i/e · ' + bits[1] : 'i/e') : '—';
+        [attendance, score].forEach(field => { if (field) field.disabled = true; });
+        editor.removeAttribute('data-joint-lock-at');
+        editor.hidden = true;
+        const span = document.createElement('span');
+        span.className = 'joint-locked-mark';
+        span.title = form.getAttribute('data-joint-lock-title') || '';
+        span.textContent = label;
+        const icon = document.createElement('i');
+        icon.className = 'fas fa-lock';
+        icon.setAttribute('aria-hidden', 'true');
+        span.appendChild(icon);
+        editor.parentNode.insertBefore(span, editor.nextSibling);
+    };
+    let timer = 0;
+    const tick = () => {
+        window.clearTimeout(timer);
+        let next = Infinity;
+        form.querySelectorAll('[data-joint-lock-at]').forEach(editor => {
+            if (due(editor)) lockEditor(editor);
+            else next = Math.min(next, Date.parse(editor.getAttribute('data-joint-lock-at')) - EARLY_MS - now());
+        });
+        if (next !== Infinity) timer = window.setTimeout(tick, Math.max(250, Math.min(next + 50, 5000)));
+    };
+    ['mousedown', 'touchstart', 'focusin'].forEach(type => {
+        form.addEventListener(type, event => {
+            const editor = event.target.closest && event.target.closest('[data-joint-lock-at]');
+            if (!editor || !due(editor)) return;
+            lockEditor(editor);
+            if (type !== 'focusin') event.preventDefault();
+        }, true);
+    });
+    form.addEventListener('submit', tick, true); // göndərişdən dərhal əvvəl vaxtı çatanlar bağlanır (göndərilmir)
+    tick();
 })();

@@ -385,6 +385,53 @@ class BusinessProfileTests(TestCase):
             grid = interim_components.get_kollokvium_grid(self.offering_fresh())
         self.assertFalse(grid["rows"][0]["cells"][0]["editable"])
 
+    def test_teacher_cell_lock_at_render_and_autosave_reply(self):
+        """QA 2026-12-18: yazılmış müəllim xanası ekranda son anı ilə gəlir, avtomatik yazı cavabı onu yeniləyir."""
+        from apps.registrar import interim_components
+
+        self.prepare(midterm=None)
+        key = f"kscore__{self.midterm.pk}__{self.enrollment.pk}"
+        resp = self._client(self.teacher).post(self.save_url(), {key: "6", "autosave": "1"})
+        self.assertEqual(resp.status_code, 200)
+        info = resp.json()["cell_locks"][f"{self.midterm.pk}__{self.enrollment.pk}"]
+        self.assertEqual(info["lock_next"], "time")
+        with bypass_rls():
+            grid = interim_components.get_kollokvium_grid(self.offering_fresh())
+        self.assertEqual(grid["rows"][0]["cells"][0]["lock_at"], info["lock_at"])
+
+    def test_open_window_rows_get_no_teacher_deadline(self):
+        """QA 2026-12-18: İmtahan Mərkəzi pəncərəsi açıq sütunun sətri 15 dəq. son anı almır (server orada qəbul edir)."""
+        from apps.registrar import language_business_grading as business
+
+        self.prepare(midterm=6)
+        entry = {"component_id": str(self.midterm.pk), "enrollment_id": str(self.enrollment.pk), "score": "7"}
+        with bypass_rls():
+            offering = self.offering_fresh()
+            open_extra = business.autosave_extra(offering, [self.midterm], [], [entry])
+            teacher_extra = business.autosave_extra(offering, [self.midterm], [entry], [entry])
+        self.assertEqual(open_extra["cell_locks"], {})
+        self.assertIn(f"{self.midterm.pk}__{self.enrollment.pk}", teacher_extra["cell_locks"])
+
+    def test_locked_teacher_cell_autosave_is_per_cell_refusal(self):
+        """QA 2026-12-18: vaxtı keçən xana səssiz «yadda saxlanıldı» və ya formanı donduran «pəncərə bağlıdır» almır —
+        409 ``mark_locked`` + ``locked_cells`` (bazadakı bal), qarışıq göndərişdə 200 + ``locked_cells``."""
+        self.prepare(midterm=None)
+        self.post_midterm(6)
+        with bypass_rls(), journal_unlock():
+            ComponentScore.objects.filter(component=self.midterm).update(
+                created_at=timezone.now() - datetime.timedelta(days=2)
+            )
+        key = f"kscore__{self.midterm.pk}__{self.enrollment.pk}"
+        resp = self._client(self.teacher).post(self.save_url(), {key: "9", "autosave": "1"})
+        self.assertEqual(resp.status_code, 409)
+        body = resp.json()
+        self.assertEqual(body["code"], "mark_locked")
+        self.assertEqual(
+            [(c["key"], c["code"], c["value"]) for c in body["locked_cells"]],
+            [(f"{self.midterm.pk}__{self.enrollment.pk}", "time", "6")],
+        )
+        self.assertEqual(self.cell(), Decimal(6))
+
     def test_regular_offering_midterm_needs_window(self):
         from apps.registrar import interim_components
 

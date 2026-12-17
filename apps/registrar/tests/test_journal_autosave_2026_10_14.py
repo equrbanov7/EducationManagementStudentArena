@@ -75,8 +75,13 @@ class JournalAutosaveTest(TestCase):
         resp = self._autosave(client, **{key: "absent", f"score__{self.lesson.id}__{self.enrollment.id}": ""})
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp["Content-Type"], "application/json")
+        body = resp.json()
+        # 2026-12-18: yazılmış xananın yeni kilid anı (grid onu vaxtında bağlayır) — q/b: yazılışdan 15 dəq.
+        cell_locks = body.pop("cell_locks")
+        self.assertIsInstance(body.pop("server_now_ms"), int)  # 2026-12-18: klient saatı hər cavabla dəqiqləşir
+        self.assertEqual(cell_locks[f"{self.lesson.id}__{self.enrollment.id}"]["lock_next"], "time")
         self.assertEqual(
-            resp.json(),
+            body,
             {
                 "ok": True,
                 "sent": 1,
@@ -114,6 +119,10 @@ class JournalAutosaveTest(TestCase):
         )
         body = resp.json()
         self.assertEqual((body["sent"], body["written"], body["rejected"], body["skipped"]), (2, 0, 1, 1))
+        # QA 2026-12-18: rədd olunan (kilidsiz) xana da adı ilə qayıdır — grid onu bazadakı dəyərə qaytarır.
+        rejected = [c for c in body["locked_cells"] if c["code"] == "rejected"]
+        self.assertEqual([c["key"] for c in rejected], [f"{self.lesson.id}__{self.enrollment.id}"])
+        self.assertEqual(rejected[0]["value"], "")
         self.assertEqual(self._marks(self.old_lesson), [])
         self.assertEqual(self._marks(), [])
 

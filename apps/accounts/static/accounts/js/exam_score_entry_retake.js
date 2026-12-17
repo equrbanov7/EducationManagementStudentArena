@@ -4,7 +4,9 @@
  *
  *   · xana normalda BAĞLIDIR (`data-on="0"`, tooltip = `data-why`); `data-rt-mode="correction"` olan xana yalnız
  *     «RİM təqdimatı» rejimində açılır (test balı / pəncərə bitib) — rejim kökün `data-change-mode`-undan
- *     (MutationObserver ilə izlənir, `exam_score_entry_columns.js`-ə toxunulmur); `data-edit-until` keçəndə xana bağlanır;
+ *     (MutationObserver ilə izlənir, `exam_score_entry_columns.js`-ə toxunulmur); `data-edit-until` keçəndə xana bağlanır —
+ *     SERVER saatı ilə, 3 s əvvəl, dəqiq taymer + klik/fokus yoxlaması (`exam_score_entry_clock.js`, QA 2026-12-18; əvvəl
+ *     cihaz saatı və 15 s-lik yoxlama idi); yazılmamış dəyişiklik geri qaytarılır və «yazılmadı» zolağına düşür;
  *   · tənbəl seçim (0..maks) — apellyasiya xanası ilə eyni komponent (`EMSBootstrapSelect.enhance`);
  *   · dəyişən xana sətrin «Yekun» / «Hərf» önbaxışını 25 % balından hesablayır (tamamlanmış 25 % əsas imtahan balını
  *     ƏVƏZ edir — `finals.effective_exam_score`; server hamısını yenidən hesablayır);
@@ -61,17 +63,21 @@
 
     function expired(select) {
         var until = Date.parse(select.getAttribute("data-edit-until") || "");
-        return !isNaN(until) && until <= Date.now();
+        var clock = window.EMSExamScoreEntryClock;
+        if (isNaN(until)) {
+            return false;
+        }
+        return clock ? clock.due(root(), until) : until <= Date.now();
     }
 
     /* Xana bağlıdırmı (server bayrağı + rejim + pəncərə). */
     function locked(select, host) {
-        if (select.getAttribute("data-on") !== "1") {
-            return true;
-        }
         if (expired(select)) {
             select.setAttribute("data-edit-until", "");
             select.setAttribute("data-rt-mode", "correction");
+        }
+        if (select.getAttribute("data-on") !== "1") {
+            return true;
         }
         var mode = select.getAttribute("data-rt-mode") || "";
         return !!mode && (host ? host.getAttribute("data-change-mode") || "" : "") !== mode;
@@ -98,12 +104,33 @@
         }
     }
 
+    /* Pəncərə bitdi, xananın yazılmamış dəyişikliyi var — səssiz itmə yox: «yazılmadı» zolağı (`_draft.js` `lose`). */
+    function reportLost(select, host, value) {
+        var row = select.closest("[data-ese-row]");
+        var draft = window.EMSExamScoreEntryDraft;
+        if (!row || !draft || typeof draft.lose !== "function") {
+            return;
+        }
+        draft.lose(row, {
+            id: row.getAttribute("data-enrollment") + ":rt:" + select.getAttribute("data-ese-rt"),
+            row: row.getAttribute("data-enrollment"),
+            name: label(select, host) + " — " + (select.getAttribute("data-student") || ""),
+            old: select.getAttribute("data-initial") || "",
+            value: value,
+        });
+    }
+
     /* Bütün xanaların açıq/bağlı vəziyyəti + tooltip. Bağlanan xananın dəyişikliyi geri qaytarılır. */
     function apply(host) {
         selects(host).forEach(function (select) {
+            var closing = !select.disabled && expired(select); // indi bağlanır (`locked` son anı silir)
             var off = locked(select, host);
+            var lost = off && closing && (select.value || "") !== (select.getAttribute("data-initial") || "") ? select.value : null;
             if (off) {
                 restoreInitial(select);
+            }
+            if (lost !== null) {
+                reportLost(select, host, lost);
             }
             select.disabled = off;
             var toggle = toggleOf(select);
@@ -434,14 +461,7 @@
         if (!host || !head(host)) {
             return;
         }
-        apply(host);
-        window.clearInterval(window.__eseRtTick); // daxil edənin pəncərəsi bitəndə xana bağlansın
-        window.__eseRtTick = window.setInterval(function () {
-            var current = root();
-            if (current && current.querySelector('[data-ese-rt][data-edit-until]:not([data-edit-until=""])')) {
-                apply(current);
-            }
-        }, 15000);
+        apply(host); // pəncərənin bitməsi: `exam_score_entry_clock.js` dəqiq taymeri `apply`-ı çağırır
         if (host.__eseRtObserver || typeof window.MutationObserver !== "function") {
             return;
         }

@@ -44,6 +44,7 @@ from .services.question_chair_review import chair_queue_queryset  # noqa: F401
 from .services.question_chair_review import pending_chair_review_count  # noqa: F401
 from .services.question_chair_units import chair_queue_filter  # noqa: F401
 from .services.question_snapshot import delivered_question_render  # noqa: F401
+from .services.question_snapshot import exam_letter, exam_order_options  # noqa: F401
 from .services.results_export import build_results_xlsx  # noqa: F401
 from .services.results_export import exam_attempt_rows as results_export_attempt_rows  # noqa: F401
 from .services.results_export import patronymic_map as results_export_patronymic_map  # noqa: F401
@@ -91,6 +92,8 @@ __all__ = [
     "clear_entry_session",
     "current_return_to",
     "delivered_question_render",
+    "exam_letter",
+    "exam_order_options",
     "ensure_student_exam_tenant_context",
     "exam_network_allowed",
     "exam_network_denied_message",

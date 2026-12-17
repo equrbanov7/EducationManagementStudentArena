@@ -230,6 +230,23 @@
         return { keys: byKey, message: first };
     }
 
+    // Sahib 2026-12-18: yazılmış xananın serverdəki YENİ kilid anı (`cell_locks`) xanaya yazılır — «—»-dən q/b edilən
+    // xana 15 dəq. sonra ekranda da bağlansın (əvvəl səhifənin köhnə «—» müddəti qalırdı). Yalnız kilidi keçən RİM-in
+    // «Data bərpası» rejimində yox (müəllimin data bərpasında da q/b 15 dəq. sonra donur — QA 2026-12-18).
+    function applyLocks(form, sentValues, refusedKeys, conflicts, locks, serverNowMs) {
+        var api = window.EMSJournalCellLock;
+        if (!api) return;
+        if (serverNowMs && typeof api.syncClock === "function") api.syncClock(form, serverNowMs);
+        if (!locks || typeof locks !== "object" || typeof api.update !== "function") return;
+        if (form.hasAttribute("data-jd-full-edit-override")) return;
+        sentValues.forEach(function (pair) {
+            var key = cellKey(pair[0]);
+            if (refusedKeys[key] || conflicts[key] || !Object.prototype.hasOwnProperty.call(locks, key)) return;
+            api.update(pair[0], locks[key]);
+        });
+        if (typeof api.arm === "function") api.arm();
+    }
+
     // Səhifədən çıxılarkən (beacon göndərilib) qaralama SİLİNMİR: beacon-un çatdığı bilinmir (2026-12-08 canlı test —
     // «yenilə»dən sonra 3 xana itdi: beacon xanaları «göndərilmiş» saydı, `visibilitychange → flush` qaralamanı sildi).
     // Növbəti açılışda qaralama bərpa olunur; çatmışsa xanalar bazadakı ilə eynidir və ya `orig__` ilə köhnəlmiş sayılır.
@@ -286,6 +303,7 @@
                     if (conflicts[cellKey(pair[0])]) markConflict(pair[0]);
                     else refreshOrig(pair[0], pair[2]);
                 });
+                applyLocks(form, sentValues, refused.keys, conflicts, data.cell_locks, data.server_now_ms);
                 var lost = (data.skipped || 0) + (data.rejected || 0);
                 if (refused.message) status(form, "partial", refused.message);
                 else if (data.conflict > 0) status(form, "partial", message(form, "conflict").replace("{n}", String(data.conflict)));
@@ -312,6 +330,8 @@
                             st.saved.set(pair[0], pair[1]);
                             markConflict(pair[0]);
                         });
+                        // QA 2026-12-18: dəyişməz təkrar xananın yeni son anı 409-da da gəlir.
+                        applyLocks(form, sentValues, back.keys, {}, err.payload.cell_locks, err.payload.server_now_ms);
                         if (!back.message && window.EMSJournalCellLock) window.EMSJournalCellLock.toast(text);
                         status(form, "error", back.message || text || message(form, "failed"));
                         if (changed(form, st).length) schedule(form);
@@ -414,7 +434,16 @@
     window.EMSDelegate.on("change", FORM + " select", function (event, select) {
         if (!select.matches(CONTROL)) return;
         var form = select.closest(FORM);
-        if (form) schedule(form);
+        if (!form) return;
+        // Sahib 2026-12-18: son anı yaxın olan xana gözləmədən göndərilir — debounce onu son andan sonraya keçirməsin.
+        var locks = window.EMSJournalCellLock;
+        if (locks && typeof locks.soon === "function" && locks.soon(select) && !state(form).stopped) {
+            window.clearTimeout(state(form).timer);
+            state(form).timer = 0;
+            flush(form);
+            if (state(form).inflight) return;
+        }
+        schedule(form);
     });
 
     window.EMSDelegate.on("focusout", FORM, function (event, form) {

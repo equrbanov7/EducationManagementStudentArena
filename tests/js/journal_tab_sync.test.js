@@ -130,12 +130,12 @@ function page({ broadcast = true, offering = "o1" } = {}) {
     return { window, doc, advance, posts, channels, calls, reloads, expire, locked, choose, setOnline, settle, lockTick };
 }
 
-test("a cell reaching its lock time reloads the page with fresh data instead of locking the stale value", () => {
+test("a cell reaching its lock time is locked at once AND the page reloads with fresh data (sahib 2026-12-18)", () => {
     const p = page();
     p.expire(0);
     p.lockTick();
     assert.equal(p.reloads.length, 1);
-    assert.equal(p.locked(0), false, "not locked in place on the (possibly stale) q/b");
+    assert.equal(p.locked(0), true, "locked in place right away — the screen never shows a changeable cell");
     assert.ok(p.window.sessionStorage.getItem("jdLockReload:o1"), "loop guard recorded");
 });
 
@@ -169,7 +169,7 @@ test("an unsaved cell is sent first; the reload waits for the confirmed save", a
     p.expire(0);
     p.lockTick();
     assert.equal(p.reloads.length, 0, "never reload over an unsent cell");
-    assert.equal(p.locked(0), false);
+    assert.equal(p.locked(0), true, "sahib 2026-12-18: the due (untouched) cell locks at once");
     p.advance(900); // autosave debounce sends the cell
     assert.equal(p.calls.length, 1);
     p.lockTick();
@@ -180,13 +180,13 @@ test("an unsaved cell is sent first; the reload waits for the confirmed save", a
     assert.equal(p.reloads.length, 1);
 });
 
-test("an open modal or typing in a text field postpones the reload (cell is not locked in place either)", () => {
+test("an open modal or typing in a text field postpones the reload — the cell is already locked in place", () => {
     const p = page();
     p.expire(0);
     p.doc.documentElement.classList.add("ems-modal-open");
     p.lockTick();
     assert.equal(p.reloads.length, 0);
-    assert.equal(p.locked(0), false);
+    assert.equal(p.locked(0), true, "sahib 2026-12-18: lock does not wait for the reload");
     p.doc.documentElement.classList.remove("ems-modal-open");
     p.doc.getElementById("topic").focus();
     p.lockTick();
@@ -281,4 +281,28 @@ test("closed modals (cards inside a hidden .jd-modal) do not block; an open one 
     p.doc.getElementById("m1").hidden = true;
     p.lockTick();
     assert.equal(p.reloads.length, 1, "hidden modal cards are ignored");
+});
+
+test("the open «Mövzular» sidebar toggle (aria-expanded=true) is not an open list — lock-time reload still happens", () => {
+    const p = page();
+    p.doc.querySelector(".jd-page").insertAdjacentHTML(
+        "afterbegin",
+        '<button type="button" data-jd-topics-toggle aria-expanded="true">Mövzular</button>'
+    );
+    p.expire(0);
+    p.lockTick();
+    assert.equal(p.locked(0), true);
+    assert.equal(p.reloads.length, 1, "QA 2026-12-18: this toggle used to block every lock/reload since 12-10");
+});
+
+test("a real open dropdown still postpones the reload", () => {
+    const p = page();
+    p.doc.querySelector(".jd-page").insertAdjacentHTML(
+        "afterbegin",
+        '<button type="button" class="dropdown-toggle" aria-expanded="true">x</button>'
+    );
+    p.expire(0);
+    p.lockTick();
+    assert.equal(p.locked(0), true, "cell locked anyway");
+    assert.equal(p.reloads.length, 0);
 });

@@ -26,6 +26,7 @@ const COLUMNS = read("apps/accounts/static/accounts/js/exam_score_entry_columns.
 const APPEAL = read("apps/accounts/static/accounts/js/exam_score_entry_appeal.js");
 const KEYS = read("apps/accounts/static/accounts/js/exam_score_entry_keys.js");
 const MODAL = read("apps/accounts/static/accounts/js/exam_score_entry_retake_appeal.js");
+const CLOCK = read("apps/accounts/static/accounts/js/exam_score_entry_clock.js"); // bağlantı yoxlaması + server saatı
 const CONFIRM = read("apps/accounts/static/accounts/js/exam_score_entry_confirm.js");
 
 /* Yekun (kilidli) sətir + «Apellyasiya balı» xanası — `_roster.html` atributları. */
@@ -110,6 +111,7 @@ function makeWindow({ assessment, required, submission = false, changeRequired =
     window.eval(APPEAL);
     window.eval(KEYS);
     window.eval(MODAL);
+    window.eval(CLOCK);
     window.eval(CONFIRM);
     return { window, pings, sent };
 }

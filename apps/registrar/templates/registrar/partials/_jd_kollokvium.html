@@ -1,4 +1,4 @@
-{% load journal_names i18n %}
+{% load journal_names journal_lock_tags i18n %}
 {% comment %}Aralıq qiymətləndirmə tabı — İmtahan Mərkəzi PƏNCƏRƏSİ ilə idarə olunur.
 Rejim açılışın dövründən gəlir (apps/registrar/interim_assessment.py): 2026/2027-dən TƏK
 «Midterm» sütunu (0–30 bal; sərbəst iş açıqdırsa 0–20 — şkala komponentin tavanından), keçmiş dövrlərdə K1–K3 (hər biri 0–10). Tarixi/aralığı
@@ -9,7 +9,7 @@ qalığı (nəzəri hal) oxu-rejimli əlavə sütun kimi görünür.
 «Xarici dildə işgüzar kommunikasiya» (sahib 2026-11-22, teacher_write): pəncərə açıq olmasa da əsas Midterm xanası
 müəllimə açıqdır (0–10; yazılmış bal jurnal balının redaktə müddəti ərzində) — any_writable saxlama panelini açır.
 {% endcomment %}
-<form method="post" action="{% url 'registrar:journal_kollokvium_save' offering.id %}" class="jd-kollokvium-form" data-jd-draft="kollokvium"{% if can_edit and kollokvium_grid.any_writable and not correction_mode %} data-jd-autosave data-jd-autosave-url="{% url 'registrar:journal_kollokvium_save' offering.id %}"{% endif %}>
+<form method="post" action="{% url 'registrar:journal_kollokvium_save' offering.id %}" class="jd-kollokvium-form" data-jd-draft="kollokvium"{% if can_edit and kollokvium_grid.any_writable and not correction_mode %} data-jd-autosave data-jd-autosave-url="{% url 'registrar:journal_kollokvium_save' offering.id %}"{% if kollokvium_grid.teacher_write %} data-jd-lock-timer data-jd-now="{% jd_now_ts %}"{% endif %}{% endif %}>
     {% csrf_token %}
     <p class="jd2-panel-hint">
         {% if kollokvium_grid.spec.is_midterm %}
@@ -86,7 +86,7 @@ müəllimə açıqdır (0–10; yazılmış bal jurnal balının redaktə müdd�
                         {# 2026-12-09: «gördüyüm dəyər» — köhnə vərəq daha yeni balı silmir (apps/registrar/kollokvium_version.py). #}
                         <input type="hidden" name="korig__{{ cell.component.id }}__{{ row.enrollment.id }}"
                                value="{% if cell.score is not None %}{{ cell.score|floatformat:'-2u' }}{% endif %}" data-jd-orig>
-                        <div class="bootstrap-single-select jd2-semselect jd2-kselect">
+                        <div class="bootstrap-single-select jd2-semselect jd2-kselect"{% if cell.lock_at %} data-jd-lock-at="{{ cell.lock_at }}" data-jd-lock-next="time"{% endif %}>
                             <select class="bootstrap-single-select__native jd2-semnative" data-bootstrap-select data-live-search="false" data-jd-kscore
                                     name="kscore__{{ cell.component.id }}__{{ row.enrollment.id }}">
                                 <option value="" {% if cell.score is None %}selected{% endif %}>—</option>

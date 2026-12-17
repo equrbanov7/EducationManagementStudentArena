@@ -14,16 +14,26 @@
      `data-jd-tz`, server saatı ilə fərq `data-jd-now`-dan. Dərsin bitmə / açılış anı sütun başlığındadır
      (`th[data-jd-end]`, `th[data-jd-open]`);
    * avtomatik yadda saxlamanın rədd etdiyi xananı geri qaytarır (`refuse`, journal_grid_autosave.js çağırır);
-   * 2026-12-08: vaxtı çatan xana yerində kilidlənməzdən ƏVVƏL səhifə təzə məlumatla açılır (journal_tab_sync.js) —
-     başqa vərəqdə yazılmış dəyər köhnə dəyərin üstündə kilidlənmir; mümkün olmayanda (oflayn) yerində kilid.
+   * 2026-12-08: vaxtı çatan xana kilidləndikdən sonra səhifə təzə məlumatla açılır (journal_tab_sync.js) —
+     başqa vərəqdə yazılmış dəyər görünsün;
+   * sahib 2026-12-18 («15 dəq. olar-olmaz bloklansın … server rədd edir, amma müəllim deyir dəyişmişik»):
+     - avtomatik yadda saxlamadan sonra xananın son anı serverin cavabından YENİLƏNİR (`update`, `cell_locks`) —
+       əvvəl «—»-dən q/b edilən xana səhifənin köhnə «—» müddətini (24 saat) saxlayır, 15 dəq. sonra açıq qalırdı;
+     - xana son andan `EARLY_MS` əvvəl, dəqiq taymerlə (`arm`) bağlanır; siyahı açıq olsa da, reload gözlənmir —
+       yalnız göndərilməmiş dəyəri olan xana əvvəl göndərilir (sonra serverin cavabı ilə kilid);
+     - vaxtı çatmış xanaya toxunanda (mousedown / touchstart / focus) siyahı açılmazdan əvvəl kilidlənir.
 
    CSP/AJAX-safe: inline yoxdur; mətn `textContent`/`title` ilə; hadisələr `EMSDelegate.on`, taymer `EMSReady.once`
    ilə BİR dəfə qurulur, hər tikdə DOM yenidən oxunur (grid yerində yenilənsə də işləyir). */
 (function () {
     "use strict";
 
-    var TICK_MS = 20000;
-    var FORM = "form[data-jd-lock-url]";
+    var TICK_MS = 5000;
+    var EARLY_MS = 3000; // göndəriş yolda ikən son an keçməsin — xana serverdən bir az əvvəl bağlanır
+    var armTimer = 0;
+    var refreshWanted = false; // xana yerində kilidlənib, təzə məlumatla reload hələ gözləyir
+    // Midterm/kollokvium forması (`data-jd-lock-timer`, QA 2026-12-18) da: müəllim xanası yazılandan 15 dəq. sonra donur.
+    var FORM = "form[data-jd-lock-url], form[data-jd-lock-timer]";
     var BACK = "aıou";
     var WORDS = { 0: "sıfır", 1: "bir", 2: "iki", 3: "üç", 4: "dörd", 5: "beş", 6: "altı", 7: "yeddi", 8: "səkkiz",
         9: "doqquz", 10: "on", 20: "iyirmi", 30: "otuz", 40: "qırx", 50: "əlli" };
@@ -32,11 +42,31 @@
         return (el && el.closest && el.closest(FORM)) || document.querySelector(FORM);
     }
 
+    // Server saatı. `data-jd-now` (saniyə) forma render olunanda yazılır; anı ilk JS çağırışına yox, cavabın gəldiyi ana
+    // bağlanır (navigation timing) və saniyə kəsri yuxarı yuvarlaqlanır — təxmin gec yox, bir az ERKƏN tərəfdə qalır.
+    // Hər avtomatik yazı cavabı (`server_now_ms`) saatı dəqiqləşdirir (`syncClock`, QA 2026-12-18).
     function serverNow(f) {
         var base = f ? Number(f.getAttribute("data-jd-now")) : 0;
         if (!f || !base) return Date.now();
-        if (f._jdClockOffset === undefined) f._jdClockOffset = base * 1000 - Date.now();
+        if (f._jdClockOffset === undefined) {
+            var anchor = Date.now();
+            try {
+                var nav = window.performance && window.performance.getEntriesByType
+                    ? window.performance.getEntriesByType("navigation")[0] : null;
+                if (nav && nav.responseStart > 0 && window.performance.timeOrigin) {
+                    anchor = Math.min(anchor, window.performance.timeOrigin + nav.responseStart);
+                }
+            } catch (err) { /* köhnə brauzer — ilk çağırış anı */ }
+            f._jdClockOffset = base * 1000 + 999 - anchor;
+        }
         return Date.now() + f._jdClockOffset;
+    }
+
+    function syncClock(f, serverMs) {
+        if (!f || !serverMs) return;
+        var offset = Number(serverMs) - Date.now();
+        if (f._jdClockOffset === undefined || offset > f._jdClockOffset) f._jdClockOffset = offset;
+        arm();
     }
 
     function parts(ms, tz) {
@@ -156,16 +186,31 @@
         var td = select.closest("td");
         var orig = td && td.querySelector("input[data-jd-orig]");
         if (orig && value !== undefined) orig.value = value;
-        var target = selectValue(value === undefined ? (orig ? orig.value : "") : value);
+        var raw = value === undefined ? (orig ? orig.value : "") : value;
+        var target = select.matches("[data-jd-kscore]") ? String(raw || "") : selectValue(raw); // Midterm: sadəcə bal
         if (select.value !== target) setSelect(select, target);
         return target;
     }
 
     // Yazıla bilən xananı kilidli görünüşə keçirir (select gizlənir, yerində kilid nişanı).
+    // Açıq siyahını bağla (kilidlənən xananın menyusu ekranda qalmasın; Bootstrap disabled düyməni özü bağlamır).
+    function closeMenu(wrapper) {
+        Array.prototype.forEach.call(wrapper.querySelectorAll("[aria-expanded='true']"), function (toggle) {
+            var dd = window.bootstrap && window.bootstrap.Dropdown;
+            var inst = dd && typeof dd.getInstance === "function" ? dd.getInstance(toggle) : null;
+            if (inst && typeof inst.hide === "function") inst.hide();
+            toggle.setAttribute("aria-expanded", "false");
+        });
+        Array.prototype.forEach.call(wrapper.querySelectorAll(".dropdown-menu.show"), function (menu) {
+            menu.classList.remove("show");
+        });
+    }
+
     function lock(wrapper, code, writtenTs) {
         if (!wrapper || wrapper.hidden) return;
         var select = wrapper.querySelector("select");
         if (!select) return;
+        closeMenu(wrapper);
         var value = revert(select);
         var label = value === "" ? "—" : value === "qb" ? "q/b" : value === "ie" ? "i/e" : value;
         var span = document.createElement("span");
@@ -180,33 +225,116 @@
         wrapper.parentNode.insertBefore(span, wrapper.nextSibling);
     }
 
-    function busy(f) {
+    function isDue(wrapper, now) {
+        var at = Date.parse(wrapper.getAttribute("data-jd-lock-at") || "");
+        return !!at && at - EARLY_MS <= now;
+    }
+
+    // RİM «Data bərpası» (kilidi keçir): taymer bu formaya toxunmur (QA 2026-12-18).
+    function override(f) {
+        return !!(f && f.hasAttribute("data-jd-full-edit-override"));
+    }
+
+    // Yazısı yolda olan forma — cavab gəlsin (`update` / `locked_cells`), xana zorla bağlanmasın (QA 2026-12-18).
+    function inflight(wrapper) {
         var auto = window.EMSJournalAutosave;
-        return !!(auto && typeof auto.busy === "function" && f && f.matches("[data-jd-autosave]") && auto.busy(f));
+        var f = wrapper.closest("form[data-jd-autosave]");
+        if (!auto || !f || typeof auto.state !== "function") return false;
+        return !!auto.state(f).inflight;
     }
 
     function due(f) {
+        if (override(f)) return [];
         var now = serverNow(f);
         return Array.prototype.filter.call(f.querySelectorAll("[data-jd-lock-at]"), function (wrapper) {
-            var at = Date.parse(wrapper.getAttribute("data-jd-lock-at"));
-            return at && at <= now;
+            return isDue(wrapper, now);
         });
     }
 
-    // Sahib 2026-12-08: kilidə düşməzdən əvvəl bazadakı dəyəri yoxla — başqa vərəqdə / cihazda dəyişmiş ola bilər.
-    // Vaxtı çatan xana varsa səhifə təzə məlumatla açılır (journal_tab_sync.js `beforeLock`); mümkün deyilsə yerində.
+    // Xanada hələ göndərilməmiş dəyər var (avtomatik yazı işləyir) — əvvəl getsin, kilidi serverin cavabı verir.
+    function dirty(wrapper) {
+        var auto = window.EMSJournalAutosave;
+        var f = wrapper.closest("form[data-jd-autosave]");
+        var select = wrapper.querySelector("select");
+        if (!auto || !f || !select || typeof auto.changed !== "function" || typeof auto.state !== "function") return false;
+        var st = auto.state(f);
+        return !st.stopped && auto.changed(f, st).indexOf(select) >= 0;
+    }
+
+    // Növbəti son ana dəqiq taymer (5 san.-lik tik yalnız ehtiyatdır).
+    function arm() {
+        window.clearTimeout(armTimer);
+        var next = Infinity;
+        Array.prototype.forEach.call(document.querySelectorAll(FORM), function (f) {
+            if (override(f)) return;
+            var now = serverNow(f);
+            Array.prototype.forEach.call(f.querySelectorAll("[data-jd-lock-at]"), function (wrapper) {
+                var at = Date.parse(wrapper.getAttribute("data-jd-lock-at") || "");
+                if (at) next = Math.min(next, at - EARLY_MS - now);
+            });
+        });
+        if (next < TICK_MS) armTimer = window.setTimeout(tick, Math.max(250, next + 50));
+    }
+
+    // Sahib 2026-12-18: vaxtı çatan xana DƏRHAL yerində kilidlənir (siyahı açıq olsa da); sonra səhifə təzə məlumatla
+    // açılır (journal_tab_sync.js `beforeLock` — başqa vərəqin dəyəri görünsün). Göndərilməmiş dəyəri olan xana
+    // əvvəl göndərilir (`beforeLock` → flush); reload / göndəriş mümkün deyilsə (oflayn) o da yerində kilidlənir.
     function tick() {
         var pending = [];
         Array.prototype.forEach.call(document.querySelectorAll(FORM), function (f) {
-            if (busy(f)) return; // uçuşdakı yazı öz cavabını alsın — növbəti tikdə
+            // Yazı yolda olsa da vaxtı çatan TOXUNULMAMIŞ xana bağlanır; göndərilən / göndərilməmiş xana (`dirty`) öz
+            // cavabını gözləyir — cavab `update` ilə yeni son anı və ya `locked_cells` ilə kilidi gətirir.
             pending = pending.concat(due(f));
         });
-        if (!pending.length) return;
         var sync = window.EMSJournalTabSync;
-        if (sync && typeof sync.beforeLock === "function" && sync.beforeLock()) return;
-        pending.forEach(function (wrapper) {
-            lock(wrapper);
-        });
+        var canSync = !!(sync && typeof sync.beforeLock === "function");
+        if (pending.length) {
+            var waiting = pending.filter(dirty);
+            pending.forEach(function (wrapper) {
+                if (waiting.indexOf(wrapper) < 0) lock(wrapper);
+            });
+            var deferred = canSync && sync.beforeLock();
+            if (!deferred) waiting.forEach(function (wrapper) {
+                if (!inflight(wrapper)) lock(wrapper);
+            });
+            refreshWanted = deferred; // reload gözləyir (pəncərə açıq, yazı gedir) — növbəti tiklərdə yenə cəhd
+        } else if (refreshWanted && canSync) {
+            refreshWanted = sync.beforeLock();
+        }
+        arm();
+    }
+
+    // Avtomatik yadda saxlamanın cavabı (`cell_locks`): yazılmış xananın serverdəki YENİ son anı.
+    function update(select, info) {
+        var wrapper = select && (select.closest(".jd2-semselect") || select.parentElement);
+        if (!wrapper || wrapper.hidden || !info) return;
+        if (info.lock_at) {
+            wrapper.setAttribute("data-jd-lock-at", info.lock_at);
+            wrapper.setAttribute("data-jd-lock-next", info.lock_next || "time");
+        } else {
+            wrapper.removeAttribute("data-jd-lock-at");
+            wrapper.removeAttribute("data-jd-lock-next");
+        }
+        if (info.written_ts) wrapper.setAttribute("data-jd-w", String(info.written_ts));
+    }
+
+    var SOON_MS = 60000;
+
+    // Xananın son anına 1 dəqiqədən az qalıb (avtomatik yazı onu debounce-suz göndərir).
+    function soon(select) {
+        var wrapper = select && select.closest(".jd2-semselect[data-jd-lock-at]");
+        if (!wrapper) return false;
+        var at = Date.parse(wrapper.getAttribute("data-jd-lock-at") || "");
+        return !!at && at - serverNow(form(wrapper)) < SOON_MS;
+    }
+
+    // Vaxtı çatmış xanaya toxunuş — siyahı açılmazdan əvvəl kilid.
+    function guard(event, wrapper) {
+        if (!wrapper || wrapper.hidden || override(form(wrapper)) || !isDue(wrapper, serverNow(form(wrapper)))) return;
+        if (dirty(wrapper)) return;
+        lock(wrapper);
+        if (event && typeof event.preventDefault === "function" && event.type !== "focusin") event.preventDefault();
+        if (event && typeof event.stopPropagation === "function") event.stopPropagation();
     }
 
     function toast(message) {
@@ -230,7 +358,7 @@
     }
 
     var api = { text: text, tick: tick, lock: lock, revert: revert, refuse: refuse, selectValue: selectValue,
-        toast: toast, suffix: suffix, elapsed: elapsed, stamp: stamp };
+        toast: toast, suffix: suffix, elapsed: elapsed, stamp: stamp, update: update, arm: arm, guard: guard, soon: soon, syncClock: syncClock };
     window.EMSJournalCellLock = api;
 
     if (window.EMSReady && window.EMSDelegate) {
@@ -240,6 +368,9 @@
                 window.EMSDelegate.on("mouseover", "[data-jd-lock]", function (event, cell) {
                     var live = text(cell);
                     if (live) cell.title = live;
+                });
+                ["mousedown", "touchstart", "focusin"].forEach(function (type) {
+                    window.EMSDelegate.on(type, ".jd2-semselect[data-jd-lock-at]", guard);
                 });
                 window.setInterval(tick, TICK_MS);
             };

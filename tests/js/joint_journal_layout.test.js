@@ -40,3 +40,32 @@ test('entering numeric zero records presence; blank cells are not invented', () 
     const empty = new JSDOM('<main></main>', {runScripts:'outside-only'});
     assert.doesNotThrow(() => empty.window.eval(script));
 });
+
+// Sahib 2026-12-18: birgə jurnalda da xana son anında (server saatı ilə) bağlanır və göndərilmir.
+function lockFixture({nowSec, lockAtSec}) {
+    const dom = new JSDOM(`<main data-joint-journal><form data-joint-marks-form data-joint-now="${nowSec}" data-joint-lock-title="Xana kilidlidir"><table><tr><td><input type="hidden" name="orig__L__E" value="absent|"><div data-joint-cell data-joint-lock-at="${new Date(lockAtSec * 1000).toISOString()}"><select data-joint-attendance name="att__L__E"><option value=""></option><option value="present">i/e</option><option value="absent" selected>q/b</option></select><input data-joint-score type="number" name="score__L__E" value=""></div></td></tr></table></form></main>`, {runScripts: 'outside-only'});
+    const {window} = dom;
+    window.setTimeout = () => 0;
+    window.clearTimeout = () => {};
+    window.eval(script);
+    return window;
+}
+test('joint cell past its server deadline is locked on load and not posted', () => {
+    const w = lockFixture({nowSec: 1797540200, lockAtSec: 1797540200 - 60});
+    const d = w.document;
+    assert.equal(d.querySelector('[data-joint-cell]').hidden, true);
+    assert.equal(d.querySelector('.joint-locked-mark').textContent, 'q/b');
+    const data = new w.FormData(d.querySelector('form'));
+    assert.equal(data.has('att__L__E'), false, 'disabled select is not submitted');
+});
+test('joint cell still in time stays editable; a touch after the deadline locks it', () => {
+    const w = lockFixture({nowSec: 1797540200, lockAtSec: 1797540200 + 600});
+    const d = w.document;
+    const editor = d.querySelector('[data-joint-cell]');
+    assert.equal(editor.hidden, false);
+    editor.setAttribute('data-joint-lock-at', new Date((1797540200 - 1) * 1000).toISOString());
+    const event = new w.MouseEvent('mousedown', {bubbles: true, cancelable: true});
+    d.querySelector('select').dispatchEvent(event);
+    assert.equal(editor.hidden, true);
+    assert.equal(event.defaultPrevented, true);
+});

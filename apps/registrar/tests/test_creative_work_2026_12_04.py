@@ -101,7 +101,7 @@ class ScoreGridPickerMarkupTests(SimpleTestCase):
         found = 0
         for path in root.rglob("*.html"):
             text = path.read_text(encoding="utf-8")
-            for match in re.finditer(r'<div class="[^"]*\bjd2-kselect\b[^"]*">\s*(<select\b[^>]*>)', text):
+            for match in re.finditer(r'<div class="[^"]*\bjd2-kselect\b[^"]*"[^>]*>\s*(<select\b[^>]*>)', text):
                 found += 1
                 with self.subTest(template=path.name):
                     self.assertIn('data-live-search="false"', match.group(1))

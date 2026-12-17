@@ -487,6 +487,52 @@ class RefusedCellsHttpTest(_HttpBase):
         self.assertEqual(resp.json()["code"], "mark_locked")
 
 
+class SavedCellLocksHttpTest(_HttpBase):
+    """Sahib 2026-12-18: «15 dəq. olar-olmaz bloklansın» — avtomatik yazının cavabı yazılmış xananın YENİ son anını
+    verir (əvvəl grid «—» xananın 24 saatlıq müddətini saxlayırdı, q/b ekranda açıq qalır, server rədd edirdi)."""
+
+    prefix = "jcls"
+
+    def test_empty_to_absent_returns_fifteen_minute_deadline(self):
+        resp = self._post([(self.lesson, "absent", "")], autosave="1")
+        self.assertEqual(resp.status_code, 200)
+        info = resp.json()["cell_locks"][f"{self.lesson.id}__{self.enrollment.id}"]
+        self.assertEqual(info["lock_next"], "time")
+        with bypass_rls():
+            mark = self._mark()
+        self.assertEqual(info["written_ts"], int(mark.created_at.timestamp()))
+        lock_at = dt.datetime.fromisoformat(info["lock_at"])
+        self.assertEqual(lock_at, (mark.created_at + timedelta(minutes=15)).replace(microsecond=0))
+
+    def test_absent_to_present_moves_deadline_to_presence_rule(self):
+        with bypass_rls():
+            self._save("absent")
+        resp = self._post([(self.lesson, "present", "absent|")], autosave="1")
+        info = resp.json()["cell_locks"][f"{self.lesson.id}__{self.enrollment.id}"]
+        self.assertIn(info["lock_next"], ("presence", "backdated"))
+        with bypass_rls():
+            mark = self._mark()
+        self.assertGreater(dt.datetime.fromisoformat(info["lock_at"]), mark.created_at + timedelta(minutes=15))
+
+    def test_resend_of_same_value_still_returns_deadline_and_server_time(self):
+        """QA 2026-12-18: cavabı itən sorğunun təkrarı «dəyişməz»dir — kilid anı yenə qayıtmalıdır."""
+        self._post([(self.lesson, "absent", "")], autosave="1")
+        resp = self._post([(self.lesson, "absent", "")], autosave="1")
+        body = resp.json()
+        self.assertEqual(resp.status_code, 200)
+        info = body["cell_locks"][f"{self.lesson.id}__{self.enrollment.id}"]
+        self.assertEqual(info["lock_next"], "time")
+        self.assertIsInstance(body["server_now_ms"], int)
+
+    def test_refused_cell_has_no_new_deadline(self):
+        with bypass_rls():
+            self._save("absent")
+            _age(self._mark(), 16)
+        resp = self._post([(self.lesson, "present", "absent|")], autosave="1")
+        self.assertEqual(resp.status_code, 409)
+        self.assertNotIn("cell_locks", resp.json())
+
+
 class JournalPageHttpTest(_HttpBase):
     prefix = "jclp"
 

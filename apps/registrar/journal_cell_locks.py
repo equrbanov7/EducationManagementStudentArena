@@ -44,6 +44,9 @@ _PLURAL_CTX = "registrar.journal_lock"  # keçən vaxt (cəm formaları; JS kata
 
 LOCK_SCORE = "score"  # bal — dərs bitib (sahib 2026-12-07)
 LOCK_EMPTY = "empty"  # «—» boş xana — dərsdən sonra 24 saat keçib (sahib 2026-12-07)
+#: Server qaydası ilə yazılmayan, kilid olmayan xana (başqa lab qrupu, səhv / dəstəklənməyən bal) — sahib 2026-12-18:
+#: ekranda müəllimin dəyəri qalmasın, klient bazadakı dəyərə qaytarsın (mətn yox — ümumi «N xana yazılmadı»).
+LOCK_REJECTED = "rejected"
 LOCK_BACKDATED = (
     "backdated"  # keçmiş tarixə əlavə olunmuş dərsdə i/e və «—» — açılışdan sonrakı müddət bitib (2026-12-08)
 )
@@ -338,6 +341,57 @@ def grid_cell(mark, lesson, rule, *, markable, corrected, allows_score, window, 
     return cell
 
 
+def sent_marks(cells, existing, *, created, cleared, refused_cells, conflict_cells) -> list:
+    """Göndərilən və serverdə QALAN xanaların işarələri (yazılmış, dəyişməz təkrar, rədd olunmamış) — :func:`saved_cells`.
+
+    Cavabı itən sorğunun təkrarı (eyni dəyər) «dəyişməz» sayılır; onun da kilid anı qayıtmalıdır, yoxsa vərəq köhnə
+    «—» müddətini saxlayır (QA 2026-12-18)."""
+    skip = {info["key"] for info in refused_cells} | set(conflict_cells)
+    gone = {mark.pk for mark in cleared}
+    made = {(mark.lesson_id, mark.enrollment_id): mark for mark in created}
+    out = []
+    for key in cells:
+        mark = made.get(key) or existing.get(key)
+        if mark is not None and mark.pk not in gone and f"{key[0]}__{key[1]}" not in skip:
+            out.append(mark)
+    return out
+
+
+def reply(cells, existing, lessons, created, cleared, refusals, conflict_cells) -> dict:
+    """``save_marks(lock_info=True)`` cavabının ``cell_locks``-u: :func:`sent_marks` → :func:`saved_cells`."""
+    windows = _windows()
+    kept = sent_marks(
+        cells, existing, created=created, cleared=cleared, refused_cells=refusals.cells, conflict_cells=conflict_cells
+    )
+    return saved_cells(
+        kept,
+        lessons,
+        window=windows.mark_edit_window(),
+        presence_window=windows.presence_edit_window(),
+        backdated_window=windows.backdated_edit_window(),
+    )
+
+
+def saved_cells(marks, lessons, *, window, presence_window, backdated_window) -> dict:
+    """Yazılmış xanaların YENİ kilid anı (sahib 2026-12-18): ``{"<dərs>__<qeydiyyat>": {lock_at, lock_next, written_ts}}``.
+
+    Grid kilid anını səhifə açılanda alır (:func:`grid_cell`). Müəllim həmin səhifədə «—»-ni q/b edəndə vərəq köhnə
+    «—» müddətini (24 saat) saxlayırdı — 15 dəq. sonra xana ekranda açıq qalır, server isə rədd edirdi («dəyişmişik,
+    düşmədi»). Avtomatik yadda saxlamanın cavabı hər yazılmış xananın serverdəki son anını qaytarır; klient
+    (journal_grid_autosave.js) onu xananın ``data-jd-lock-at``-ına yazır və taymer xananı vaxtında bağlayır."""
+    out = {}
+    for mark in marks:
+        lesson = lessons.get(mark.lesson_id) or mark.lesson
+        deadline, code = _windows().lock_deadline(
+            mark, lesson, window=window, presence_window=presence_window, backdated_window=backdated_window
+        )
+        info = {"lock_at": _iso(deadline) if deadline is not None else "", "lock_next": code if deadline else ""}
+        if getattr(mark, "entered_by_id", None) is not None and mark.created_at is not None:
+            info["written_ts"] = int(mark.created_at.timestamp())
+        out[f"{mark.lesson_id}__{mark.enrollment_id}"] = info
+    return out
+
+
 def refused_cell(lesson, enrollment, mark, code, *, now, message="") -> dict:
     """Server yazmadığı xana (``save_marks`` ``locked_cells``): klient onu bazadakı dəyərə qaytarır."""
     deadline = None
@@ -349,7 +403,9 @@ def refused_cell(lesson, enrollment, mark, code, *, now, message="") -> dict:
         "value": mark_value(mark),
         "written_at": _iso(mark.created_at) if mark is not None and mark.created_at is not None else "",
         "lock_at": _iso(deadline) if deadline is not None else "",
-        "message": message or cell_message(code, mark=mark, lesson=lesson, now=now),
+        "message": (
+            message if code == LOCK_REJECTED else (message or cell_message(code, mark=mark, lesson=lesson, now=now))
+        ),
     }
 
 
@@ -387,6 +443,11 @@ class Refusals:
         )
         return info["message"]
 
+    def reject(self, lesson, enrollment, mark, entry) -> int:
+        """Kilidsiz rədd (``LOCK_REJECTED``): klient xananı bazadakı dəyərə qaytarır. ``rejected`` sayğacına 1 qaytarır."""
+        self.add(lesson, enrollment, mark, entry, LOCK_REJECTED)
+        return 1
+
     def log(self, *, offering, by_user, request=None) -> None:
         if not self.changes:
             return
@@ -400,6 +461,7 @@ class Refusals:
 __all__ = [
     "LOCK_BACKDATED",
     "LOCK_EMPTY",
+    "LOCK_REJECTED",
     "LOCK_SCORE",
     "Refusals",
     "TIMED_CODES",
@@ -416,7 +478,10 @@ __all__ = [
     "lesson_end",
     "mark_value",
     "message_templates",
+    "saved_cells",
+    "sent_marks",
     "refused_cell",
+    "reply",
     "score_deadline",
     "score_message",
     "stamp",

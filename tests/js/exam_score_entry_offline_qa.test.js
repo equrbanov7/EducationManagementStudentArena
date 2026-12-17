@@ -7,7 +7,7 @@
       İndi `data-server-now` (server vaxtı) əsasdır.
    3. Pəncərə yazılmamış dəyişiklik varkən bağlananda dəyişiklik SƏSSİZ itirdi. İndi qalıcı xəbərdarlıq
       (ad, köhnə → yeni, yol) çıxır və tab yenidən açılanda da qalır.
-   Fayllar OLDUĞU KİMİ icra olunur (ems_ajax_init + exam_score_entry + _columns + _confirm + _window + _draft).
+   Fayllar OLDUĞU KİMİ icra olunur (ems_ajax_init + exam_score_entry + _columns + _clock + _confirm + _window + _draft).
    ═══════════════════════════════════════════════════════════════════════════ */
 "use strict";
 
@@ -23,6 +23,7 @@ const SCRIPTS = [
     "static/js/ems_ajax_init.js",
     "apps/accounts/static/accounts/js/exam_score_entry.js",
     "apps/accounts/static/accounts/js/exam_score_entry_columns.js",
+    "apps/accounts/static/accounts/js/exam_score_entry_clock.js",
     "apps/accounts/static/accounts/js/exam_score_entry_confirm.js",
     "apps/accounts/static/accounts/js/exam_score_entry_window.js",
     "apps/accounts/static/accounts/js/exam_score_entry_draft.js",

@@ -38,7 +38,12 @@ from django.utils.translation import pgettext
 
 from apps.appeals.constants import APPEAL_MAX_COMMENT_LENGTH
 from apps.appeals.models import AnswerKeyCorrection, AppealItem, KeyCorrectionCredit
-from apps.exams.public import ATTEMPT_FINISHED_STATUSES, calculate_test_attempt_result
+from apps.exams.public import (
+    ATTEMPT_FINISHED_STATUSES,
+    calculate_test_attempt_result,
+    exam_letter,
+    exam_order_options,
+)
 
 from .scoring import appeal_bonus_map, delivered_question_points
 
@@ -74,10 +79,14 @@ def _delivered_correct_ids(answer):
 
 
 def key_option_choices(answer, question):
-    """Açar düzəlişi formu üçün variantlar — çatdırılan snapshot-dan (yoxdursa canlı sual)."""
+    """Açar düzəlişi formu üçün variantlar — çatdırılan snapshot-dan (yoxdursa canlı sual).
+
+    2026-12-18: cavab məlumdursa sıra və hərflər tələbənin imtahanda gördüyü kimidir (yuxarıdakı müqayisə
+    siyahısı ilə eyni — ``exam_order_options``); forma yenə variant id-lərini göndərir.
+    """
     options = _snapshot_options(answer) if answer is not None else []
     if options:
-        return [
+        choices = [
             {
                 "id": int(option["id"]),
                 "label": option.get("label", ""),
@@ -86,10 +95,17 @@ def key_option_choices(answer, question):
             }
             for option in options
         ]
-    return [
-        {"id": option.id, "label": option.label, "text": option.text, "is_correct": bool(option.is_correct)}
-        for option in question.options.all()
-    ]
+    else:
+        choices = [
+            {"id": option.id, "label": option.label, "text": option.text, "is_correct": bool(option.is_correct)}
+            for option in question.options.all()
+        ]
+    if answer is None or getattr(answer, "attempt_id", None) is None:
+        return choices
+    ordered = exam_order_options(answer.attempt_id, answer.question_id, choices, option_id=lambda choice: choice["id"])
+    for index, choice in enumerate(ordered):
+        choice["label"] = exam_letter(index)
+    return ordered
 
 
 def active_correction_for(question_id):

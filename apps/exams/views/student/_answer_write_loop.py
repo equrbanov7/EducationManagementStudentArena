@@ -19,7 +19,9 @@ from django.shortcuts import redirect
 from django.urls import reverse
 
 from apps.exams.models import ExamAnswer, ExamQuestionOption
+from apps.exams.services.option_tokens import option_token
 from apps.exams.services.question_timer import question_timer_expired
+from apps.exams.services.timer_dropped_writes import record_dropped_write
 
 from ._answer_writes import TestAnswerWriteBatch, _save_test_answer_if_changed, _save_written_answer_if_changed
 from ._helpers import append_return_to, finish_skips_absent_question, selected_option_ids_from_request
@@ -89,14 +91,50 @@ def _written_error_response(request, attempt, exc, *, is_ajax, return_to):
     )
 
 
+def _note_timer_dropped_write(request, attempt, question, answer_data, exam, skipped):
+    """Taymeri bitmiş suala gələn yazı serverdəkindən fərqlidirsə — audit + ``skipped`` (yerində əlavə)."""
+    answer = answer_data.get("answer")
+    if answer is None:
+        return
+    is_choice = exam.exam_type == "test" and question.answer_mode in ("single", "multiple")
+    if is_choice:
+        posted_ids = selected_option_ids_from_request(request, question)
+        kept_ids = set(answer_data.get("selected_option_ids", set()))
+        if posted_ids is None or posted_ids == kept_ids:
+            return  # tanınmayan token və ya eyni dəyərin təkrarı — atılmış dəyişiklik deyil
+        posted, kept = sorted(posted_ids), sorted(kept_ids)
+        saved = ",".join(sorted(option_token(attempt.id, option_id) for option_id in kept_ids))
+    else:
+        posted = (request.POST.get(f"q_{question.id}") or "").strip()
+        kept = saved = (answer.text_answer or "").strip()
+        if posted == kept:
+            return
+    record_dropped_write(request, attempt, question, posted=posted, kept=kept)
+    if skipped is not None:
+        skipped.append({"id": question.id, "saved": saved})
+
+
 def write_posted_answers(
-    request, attempt, questions, answers_by_qid, *, action, is_ajax, return_to, changed_question_ids, lenient=False
+    request,
+    attempt,
+    questions,
+    answers_by_qid,
+    *,
+    action,
+    is_ajax,
+    return_to,
+    changed_question_ids,
+    lenient=False,
+    skipped=None,
 ):
     """POST-dakı cavabları kilid altında yaz → ``(early_response, created_missing_answer)``.
 
     ``early_response`` — adi yolda döngünü dayandıran cavab (strict taymer 409, fayl validasiyası 400);
     ``None`` → bütün yazılar ``flush`` edilib. ``created_missing_answer`` — müdafiə qolunda yeni cavab
     yarandı (çağıran bal hesabında yüklənmiş dəsti yox, DB-ni oxumalıdır).
+
+    ``skipped`` (siyahı, ixtiyari) — sual taymeri bitdiyi üçün ATILAN, serverdəkindən fərqli yazılar buraya
+    ``{"id": sual_id, "saved": serverdəki dəyər}`` kimi əlavə olunur (bax ``services/timer_dropped_writes``).
     """
     exam = attempt.exam
     created_missing = False
@@ -123,8 +161,10 @@ def write_posted_answers(
                 continue  # oflayn təhvil: sinxron olmayan strict sual ötürülür, qalanlar yazılır
             write_batch.flush()
             return timer_guard, created_missing
-        # Server deadline keçmiş sualın yazısı saxlanmır.
+        # Server deadline keçmiş sualın yazısı saxlanmır — amma səssiz də atılmır (sahib 2026-12-18):
+        # fərqli dəyər audit olunur və ``skipped``-ə düşür (brauzer sualı saxlanmış dəyərə qaytarır).
         if question_timer_expired(attempt, q):
+            _note_timer_dropped_write(request, attempt, q, answers_by_qid.get(q.id) or {}, exam, skipped)
             continue
 
         answer_data = answers_by_qid.get(q.id) or {}

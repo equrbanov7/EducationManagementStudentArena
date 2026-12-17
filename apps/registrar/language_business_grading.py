@@ -109,6 +109,91 @@ def merge_midterm_entries(offering, components, entries, closed):
     return [*entries, *kept], dropped or len(own) != len(closed)
 
 
+def _score_text(score) -> str:
+    """``korig__`` forması (``floatformat:'-2u'``): 6 → «6», 6.5 → «6.50»."""
+    if score is None:
+        return ""
+    q = score.quantize(type(score)("0.01"))
+    return str(int(q)) if q == q.to_integral_value() else f"{q:.2f}"
+
+
+def _rows(component_ids, enrollment_ids):
+    from .models import ComponentScore
+
+    return {
+        (str(cs.component_id), str(cs.enrollment_id)): cs
+        for cs in ComponentScore.objects.filter(component_id__in=component_ids, enrollment_id__in=enrollment_ids).only(
+            "component_id", "enrollment_id", "created_at", "exam_source", "score"
+        )
+    }
+
+
+def refused_cells(offering, closed, kept, *, closed_message) -> list:
+    """QA 2026-12-18: yazılmayan Midterm xanaları səssiz itmir — ``locked_cells`` (klient bazadakı bala qaytarır və
+    xananı bağlayır; əvvəl 200 «yadda saxlanıldı» və ya formanı donduran «pəncərə bağlıdır» gedirdi).
+    ``closed`` — pəncərəsi bağlı sütunların sətirləri, ``kept`` — onlardan yazılacaqlar."""
+    from .journal_edit_windows import LOCK_TIME, lock_message
+
+    if not closed or not is_business(offering):
+        return []  # adi fənn: bütün sütunun pəncərəsi bağlıdır — formanın ümumi cavabı (``window_closed``) qalır
+    taken = {id(entry) for entry in kept}
+    dropped = [entry for entry in closed if id(entry) not in taken]
+    if not dropped:
+        return []
+    rows = _rows({str(e["component_id"]) for e in dropped}, {str(e["enrollment_id"]) for e in dropped})
+    out = []
+    for entry in dropped:
+        row = rows.get((str(entry["component_id"]), str(entry["enrollment_id"])))
+        written = row is not None and row.created_at is not None and not row.exam_source
+        out.append(
+            {
+                "key": f"{entry['component_id']}__{entry['enrollment_id']}",
+                "code": LOCK_TIME if written else "entry",
+                "value": _score_text(row.score) if row is not None else "",
+                "written_at": timezone.localtime(row.created_at).isoformat() if written else "",
+                "lock_at": "",
+                "message": lock_message(LOCK_TIME) if written else str(closed_message),
+            }
+        )
+    return out
+
+
+def cell_locks(offering, components, entries) -> dict:
+    """Pəncərəsiz müəllim yazısında (bu profil) yazılmış əsas Midterm xanasının son anı — grid onu vaxtında bağlayır."""
+    if not components or not entries or not is_business(offering):
+        return {}
+    from .journal_edit_windows import mark_edit_window
+
+    primary = str(components[0].id)
+    own = [entry for entry in entries if str(entry["component_id"]) == primary]
+    rows = _rows({primary}, {str(e["enrollment_id"]) for e in own})
+    out = {}
+    for entry in own:
+        row = rows.get((primary, str(entry["enrollment_id"])))
+        if row is not None and row.created_at is not None and not row.exam_source:
+            at = timezone.localtime(row.created_at + mark_edit_window()).replace(microsecond=0).isoformat()
+            out[f"{primary}__{entry['enrollment_id']}"] = {"lock_at": at, "lock_next": "time"}
+    return out
+
+
+def autosave_extra(offering, components, closed, kept) -> dict:
+    """``kollokvium_save`` avtomatik yazı cavabına: yazılmayan xanalar + yazılmış xanaların son anı (QA 2026-12-18)."""
+    return {
+        "locked_cells": refused_cells(offering, closed, kept, closed_message=""),
+        # Yalnız pəncərəsiz müəllim yolu ilə yazılan sətirlər: açıq pəncərədə server 15 dəq. qaydasını tətbiq etmir.
+        "cell_locks": cell_locks(offering, components, [e for e in kept if id(e) in {id(c) for c in closed}]),
+    }
+
+
+def teacher_lock_at(score_row):
+    """Render: yazılmış müəllim xanasının son anı (ISO) və ya ``""``."""
+    if score_row is None or getattr(score_row, "exam_source", None) or getattr(score_row, "created_at", None) is None:
+        return ""
+    from .journal_edit_windows import mark_edit_window
+
+    return timezone.localtime(score_row.created_at + mark_edit_window()).replace(microsecond=0).isoformat()
+
+
 __all__ = [
     "entry_parts",
     "merge_midterm_entries",
@@ -116,4 +201,8 @@ __all__ = [
     "selfwork_points_for",
     "teacher_cell_open",
     "teacher_entries",
+    "refused_cells",
+    "cell_locks",
+    "teacher_lock_at",
+    "autosave_extra",
 ]

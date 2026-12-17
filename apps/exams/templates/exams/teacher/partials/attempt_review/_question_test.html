@@ -1,15 +1,16 @@
 {% load i18n exam_filters %}
-{% comment %}Test sualı: tələbənin seçimi ↔ düzgün variant. Vəziyyət rəng + mətn etiketi ilə (a11y).{% endcomment %}
+{% comment %}Test sualı: tələbənin seçimi ↔ düzgün variant. Vəziyyət rəng + mətn etiketi ilə (a11y).
+2026-12-18: variantlar tələbənin imtahanda gördüyü SIRA və HƏRFLƏ (item.exam_options — bax _attempt_review_ui.py).{% endcomment %}
 <article class="rv-q rv-q--{{ item.state_tone }}" id="{{ item.anchor }}" aria-labelledby="{{ item.anchor }}-title">
     {% include "exams/teacher/partials/attempt_review/_question_head.html" %}
 
     <div class="rv-q__body">
         {% include "exams/teacher/partials/attempt_review/_question_media.html" %}
 
-        <ul class="rv-opts" aria-label="{% trans 'Variantlar' context 'exams.attempt_review' %}">
-            {% for opt in item.question.options.all %}
+        <ul class="rv-opts" aria-label="{% trans 'Variantlar — tələbənin gördüyü kimi' context 'appeals.template' %}" title="{% trans 'Variantlar — tələbənin gördüyü kimi' context 'appeals.template' %}">
+            {% for opt in item.exam_options %}
             <li class="rv-opt{% if opt.id in item.selected_ids %} is-selected{% endif %}{% if opt.id in item.correct_ids %} is-correct{% endif %}{% if opt.id in item.selected_ids and opt.id not in item.correct_ids %} is-wrong{% endif %}">
-                <span class="rv-opt__label" aria-hidden="true">{{ opt.label|default:"•" }}</span>
+                <span class="rv-opt__label" aria-hidden="true">{{ opt.exam_label|default:"•" }}</span>
                 <span class="rv-opt__text">
                     {% if not opt.image_replaces_text or not opt.image %}{{ opt.text }}{% endif %}
                     {% if opt.image %}<img src="{{ opt.image|protected_media_url }}" alt="{% if opt.image_replaces_text %}{{ opt.text }}{% endif %}" class="rv-opt__image" loading="lazy">{% endif %}

@@ -247,3 +247,22 @@
         gap: 10px 12px;
     }
 }
+
+/* 2026-12-18: sual şəkli yüklənənə qədər variantlar kliklənmir — şəkil gələndə variantlar sürüşüb klikin
+   altından qaçmasın (take_exam/media_guard.js). Ən çox 4 s. */
+.question-slide.is-media-loading .options-group {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+/* 2026-12-18: klaviatura ilə (ox düymələri) fokuslanan variant aydın görünsün — ox artıq seçimi dəyişmir. */
+.option-card:has(input:focus-visible) {
+    outline: 3px solid rgba(37, 99, 235, 0.45);
+    outline-offset: 2px;
+}
+
+/* 2026-12-18: sual taymeri bitmiş slide — `inert` + bu sinif (əvvəl JS inline opacity/pointer-events + disabled). */
+.question-slide--time-expired {
+    opacity: 0.7;
+    pointer-events: none;
+}

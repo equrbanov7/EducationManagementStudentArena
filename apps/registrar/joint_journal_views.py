@@ -10,6 +10,7 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from . import gradebook, joint_journal, journal_mark_version, schedule
 from .audit_write import AuditWriteFailed, audit_failure_message
@@ -157,9 +158,17 @@ def detail(request, source_row_id, kind):
                 messages.success(request, "Birgə dərs bütün qrupların jurnalına əlavə edildi.")
             elif request.POST.get("action") == "save_marks":
                 report = joint_journal.save_marks(**args, entries=_entries(request.POST), request=request)
-                messages.success(request, f"Birgə jurnal yadda saxlanıldı ({report['written']} xana).")
-                for cell in report["locked_cells"][:1]:  # yazılmayan (kilidli) xana səssiz itmir — səbəb göstərilir
-                    messages.warning(request, cell.get("message") or "")
+                refused = report["locked_cells"]
+                # QA 2026-12-18: heç nə yazılmayıbsa yaşıl «yadda saxlanıldı» yox — xəbərdarlıq + ilk xananın səbəbi.
+                if report["written"] or not refused:
+                    messages.success(request, f"Birgə jurnal yadda saxlanıldı ({report['written']} xana).")
+                elif refused:
+                    messages.warning(
+                        request, _("Heç bir xana yazılmadı — dərs günü qaydası və ya xana kilidi buna imkan vermədi.")
+                    )
+                for cell in refused[:1]:  # yazılmayan (kilidli) xana səssiz itmir — səbəb göstərilir
+                    if cell.get("message"):
+                        messages.warning(request, cell["message"])
                 if report["conflict_cells"]:
                     messages.warning(request, journal_mark_version.conflict_message(len(report["conflict_cells"])))
             else:

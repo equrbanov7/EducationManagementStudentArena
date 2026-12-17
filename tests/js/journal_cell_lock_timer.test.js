@@ -228,3 +228,222 @@ test("backdated lesson: live text uses the time the lesson was added (sahib 2026
             "07.12.2026 10:14-də əlavə etmisiniz, 2 saat keçib. Düzəliş üçün RİM-ə müraciət edin."
     );
 });
+
+/* ── Sahib 2026-12-18: «15 dəq. olar-olmaz bloklansın — UI-da da dəyişə bilməsin» ─────────────────────────────── */
+
+const ISO = (epochSec) => new Date(epochSec * 1000).toISOString();
+
+test("autosave reply carries the NEW lock time: an empty cell turned q/b locks 15 min later, not after the old 24 h", async () => {
+    const now = WRITTEN;
+    const p = page({ cells: [cell("E1", "", { lockAt: ISO(now + 24 * 3600) })], now });
+    p.window.document.querySelector(".jd2-semselect").setAttribute("data-jd-lock-next", "empty");
+    p.choose(0, "qb");
+    p.tick(900);
+    assert.equal(p.calls.length, 1);
+    p.calls[0].resolve({
+        ok: true, sent: 1, written: 1, rejected: 0, skipped: 0, conflict: 0, locked: 0, locked_cells: [],
+        cell_locks: { L1__E1: { lock_at: ISO(now + 15 * 60), lock_next: "time", written_ts: now } },
+    });
+    await p.settle();
+    const wrapper = p.window.document.querySelector(".jd2-semselect");
+    assert.equal(wrapper.getAttribute("data-jd-lock-at"), ISO(now + 15 * 60));
+    assert.equal(wrapper.getAttribute("data-jd-lock-next"), "time");
+    assert.equal(wrapper.getAttribute("data-jd-w"), String(now));
+    // Server saatı 15 dəq. irəli: xana bağlanır.
+    p.window.document.querySelector("form").setAttribute("data-jd-now", String(now + 15 * 60));
+    p.window.document.querySelector("form")._jdClockOffset = undefined;
+    p.window.EMSJournalCellLock.tick();
+    assert.equal(wrapper.hidden, true, "locked on time");
+    const lock = p.window.document.querySelector('[data-jd-lock="time"]');
+    assert.equal(lock.textContent, "q/b");
+});
+
+test("a reply without a deadline for the cell (rule off) removes the stale one", async () => {
+    const p = page({ cells: [cell("E1", "", { lockAt: ISO(WRITTEN + 60) })], now: WRITTEN });
+    p.choose(0, "ie");
+    p.tick(900);
+    p.calls[0].resolve({ ok: true, sent: 1, written: 1, rejected: 0, skipped: 0, conflict: 0, locked_cells: [],
+        cell_locks: { L1__E1: { lock_at: "", lock_next: "" } } });
+    await p.settle();
+    assert.equal(p.window.document.querySelector(".jd2-semselect").hasAttribute("data-jd-lock-at"), false);
+});
+
+test("RİM data recovery (lock override) ignores cell_locks — RİM keeps editing", async () => {
+    const p = page({ cells: [cell("E1", "absent")], now: WRITTEN });
+    p.window.document.querySelector("form").setAttribute("data-jd-full-edit", "");
+    p.window.document.querySelector("form").setAttribute("data-jd-full-edit-override", "");
+    p.choose(0, "ie");
+    p.tick(900);
+    p.calls[0].resolve({ ok: true, sent: 1, written: 1, rejected: 0, skipped: 0, conflict: 0, locked_cells: [],
+        cell_locks: { L1__E1: { lock_at: ISO(WRITTEN - 60), lock_next: "time" } } });
+    await p.settle();
+    assert.equal(p.window.document.querySelector(".jd2-semselect").hasAttribute("data-jd-lock-at"), false);
+});
+
+test("the cell closes a few seconds BEFORE the server deadline (no request can land after it)", () => {
+    const p = page({ cells: [cell("E1", "absent", { lockAt: ISO(WRITTEN + 15 * 60), written: WRITTEN })],
+        now: WRITTEN + 15 * 60 - 2 });
+    p.window.EMSJournalCellLock.tick();
+    assert.equal(p.window.document.querySelector(".jd2-semselect").hidden, true);
+});
+
+test("touching a cell whose time is up locks it before the list opens", () => {
+    const p = page({ cells: [cell("E1", "absent", { lockAt: ISO(WRITTEN + 3600), written: WRITTEN })],
+        now: WRITTEN + 16 * 60 });
+    const wrapper = p.window.document.querySelector(".jd2-semselect");
+    assert.equal(wrapper.hidden, false);
+    wrapper.setAttribute("data-jd-lock-at", ISO(WRITTEN + 15 * 60)); // son an indicə keçib, taymer hələ işləməyib
+    const event = new p.window.MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    p.selects[0].dispatchEvent(event);
+    assert.equal(wrapper.hidden, true);
+    assert.equal(event.defaultPrevented, true);
+    assert.equal(p.selects[0].disabled, true);
+});
+
+test("touching a cell still in time does nothing", () => {
+    const p = page({ cells: [cell("E1", "absent", { lockAt: ISO(WRITTEN + 15 * 60), written: WRITTEN })],
+        now: WRITTEN + 60 });
+    const event = new p.window.MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    p.selects[0].dispatchEvent(event);
+    assert.equal(p.window.document.querySelector(".jd2-semselect").hidden, false);
+    assert.equal(event.defaultPrevented, false);
+});
+
+test("a change less than a minute before the deadline is sent at once (no 800 ms debounce)", () => {
+    const p = page({ cells: [cell("E1", "absent", { lockAt: ISO(WRITTEN + 15 * 60), written: WRITTEN })],
+        now: WRITTEN + 15 * 60 - 30 });
+    p.choose(0, "ie");
+    assert.equal(p.calls.length, 1, "sent synchronously");
+});
+
+test("a change far from the deadline keeps the normal debounce", () => {
+    const p = page({ cells: [cell("E1", "absent", { lockAt: ISO(WRITTEN + 15 * 60), written: WRITTEN })],
+        now: WRITTEN + 60 });
+    p.choose(0, "ie");
+    assert.equal(p.calls.length, 0);
+    p.tick(900);
+    assert.equal(p.calls.length, 1);
+});
+
+test("teacher data recovery (no override) still applies cell_locks — q/b freezes after 15 min there too", async () => {
+    const p = page({ cells: [cell("E1", "")], now: WRITTEN });
+    p.window.document.querySelector("form").setAttribute("data-jd-full-edit", "");
+    p.choose(0, "qb");
+    p.tick(900);
+    p.calls[0].resolve({ ok: true, sent: 1, written: 1, rejected: 0, skipped: 0, conflict: 0, locked_cells: [],
+        cell_locks: { L1__E1: { lock_at: ISO(WRITTEN + 15 * 60), lock_next: "time", written_ts: WRITTEN } } });
+    await p.settle();
+    assert.equal(p.window.document.querySelector(".jd2-semselect").getAttribute("data-jd-lock-at"), ISO(WRITTEN + 15 * 60));
+});
+
+test("a retried save (same value, reply lost) still updates the deadline", async () => {
+    const p = page({ cells: [cell("E1", "", { lockAt: ISO(WRITTEN + 24 * 3600) })], now: WRITTEN });
+    p.choose(0, "qb");
+    p.tick(900);
+    const err = new Error("net");
+    err.status = 0;
+    p.calls[0].reject(err);
+    await p.settle();
+    p.tick(2500);
+    assert.equal(p.calls.length, 2, "retried");
+    p.calls[1].resolve({ ok: true, sent: 1, written: 0, rejected: 0, skipped: 0, conflict: 0, unchanged: 1, locked_cells: [],
+        cell_locks: { L1__E1: { lock_at: ISO(WRITTEN + 15 * 60), lock_next: "time", written_ts: WRITTEN } } });
+    await p.settle();
+    assert.equal(p.window.document.querySelector(".jd2-semselect").getAttribute("data-jd-lock-at"), ISO(WRITTEN + 15 * 60));
+});
+
+test("a server-rejected cell (no lock, e.g. invalid value) goes back to the stored value", async () => {
+    const p = page({ cells: [cell("E1", "absent")], now: WRITTEN });
+    p.choose(0, "ie");
+    p.tick(900);
+    p.calls[0].resolve({ ok: true, sent: 1, written: 0, rejected: 1, skipped: 0, conflict: 0, locked: 0,
+        locked_cells: [{ key: "L1__E1", code: "rejected", value: "absent|", message: "" }] });
+    await p.settle();
+    assert.equal(p.selects[0].value, "qb");
+    assert.equal(p.orig(0), "absent|");
+    assert.equal(p.window.document.querySelector("[data-jd-lock]"), null, "not a lock — only reverted");
+});
+
+test("a due cell locks even while another cell's save is in flight", async () => {
+    const p = page({ cells: [cell("E1", "absent", { lockAt: ISO(WRITTEN + 3600), written: WRITTEN }), cell("E2", "")], now: WRITTEN + 16 * 60 });
+    p.choose(1, "qb");
+    p.tick(900);
+    assert.equal(p.calls.length, 1, "E2 in flight");
+    const first = p.window.document.querySelectorAll(".jd2-semselect")[0];
+    first.setAttribute("data-jd-lock-at", ISO(WRITTEN + 15 * 60));
+    p.window.EMSJournalCellLock.tick();
+    assert.equal(first.hidden, true, "untouched due cell locked without waiting for the reply");
+    assert.equal(p.window.document.querySelectorAll(".jd2-semselect")[1].hidden, false, "in-flight cell waits");
+});
+
+test("server_now_ms in a reply moves the clock forward (never backward)", async () => {
+    const p = page({ cells: [cell("E1", "absent", { lockAt: ISO(WRITTEN + 15 * 60), written: WRITTEN }), cell("E2", "")], now: WRITTEN + 60 });
+    p.choose(1, "qb");
+    p.tick(900);
+    p.calls[0].resolve({ ok: true, sent: 1, written: 1, rejected: 0, skipped: 0, conflict: 0, locked_cells: [],
+        server_now_ms: (WRITTEN + 15 * 60) * 1000 });
+    await p.settle();
+    p.window.EMSJournalCellLock.tick();
+    assert.equal(p.window.document.querySelectorAll(".jd2-semselect")[0].hidden, true, "server says the time is up");
+});
+
+test("Midterm cell (select[data-jd-kscore]) refused by time goes back to its stored SCORE and locks", () => {
+    const p = page({ cells: [cell("E1", "absent")], now: WRITTEN });
+    const tbody = p.window.document.querySelector("tbody");
+    tbody.insertAdjacentHTML(
+        "beforeend",
+        '<tr><td>s</td><td><input type="hidden" name="korig__C1__E2" value="6" data-jd-orig>' +
+            '<div class="jd2-semselect jd2-kselect"><select data-jd-kscore name="kscore__C1__E2">' +
+            '<option value="">—</option><option value="6">6</option><option value="9">9</option></select></div></td></tr>'
+    );
+    const select = p.window.document.querySelector("select[data-jd-kscore]");
+    select.value = "9";
+    p.window.EMSJournalCellLock.refuse(select, { key: "C1__E2", code: "time", value: "6", written_at: "" });
+    assert.equal(select.value, "6", "not '' — a Midterm value is a plain score");
+    const span = select.closest("td").querySelector("[data-jd-lock]");
+    assert.ok(span);
+    assert.equal(span.textContent, "6");
+});
+
+test("RİM lock-override data recovery: due cells are never locked by the timer or a click", () => {
+    const p = page({ cells: [cell("E1", "absent", { lockAt: ISO(WRITTEN + 3 * 3600), written: WRITTEN })], now: WRITTEN + 2 * 3600 });
+    const form = p.window.document.querySelector("form");
+    form.setAttribute("data-jd-full-edit", "");
+    form.setAttribute("data-jd-full-edit-override", "");
+    const wrapper = p.window.document.querySelector(".jd2-semselect");
+    wrapper.setAttribute("data-jd-lock-at", ISO(WRITTEN + 3600)); // vaxtı keçib
+    p.window.EMSJournalCellLock.tick();
+    assert.equal(wrapper.hidden, false);
+    p.selects[0].dispatchEvent(new p.window.MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+    assert.equal(wrapper.hidden, false);
+});
+
+test("a due cell whose save is in flight is not force-locked to the old value — the reply decides", async () => {
+    const p = page({ cells: [cell("E1", "absent", { lockAt: ISO(WRITTEN + 3600), written: WRITTEN })], now: WRITTEN + 3600 - 30 });
+    p.choose(0, "ie"); // < 60 s left → sent at once
+    assert.equal(p.calls.length, 1);
+    p.window.document.querySelector(".jd2-semselect").setAttribute("data-jd-lock-at", ISO(WRITTEN));
+    p.window.EMSJournalCellLock.tick();
+    assert.equal(p.window.document.querySelector(".jd2-semselect").hidden, false, "waits for the reply");
+    assert.equal(p.selects[0].value, "ie");
+    p.calls[0].resolve({ ok: true, sent: 1, written: 1, rejected: 0, skipped: 0, conflict: 0, locked_cells: [],
+        cell_locks: { L1__E1: { lock_at: ISO(WRITTEN + 3600 + 86400), lock_next: "presence", written_ts: WRITTEN + 3600 } } });
+    await p.settle();
+    p.window.EMSJournalCellLock.tick();
+    assert.equal(p.window.document.querySelector(".jd2-semselect").hidden, false, "server kept i/e with a new 24 h deadline");
+});
+
+test("409 mark_locked reply still carries the resent cell's new deadline", async () => {
+    const p = page({ cells: [cell("E1", "", { lockAt: ISO(WRITTEN + 24 * 3600) }), cell("E2", "absent")], now: WRITTEN });
+    p.choose(0, "qb");
+    p.choose(1, "ie");
+    p.tick(900);
+    const err = new Error("409");
+    err.status = 409;
+    err.payload = { ok: false, code: "mark_locked", message: "kilid",
+        locked_cells: [{ key: "L1__E2", code: "time", value: "absent|", written_at: "", message: "kilid" }],
+        cell_locks: { L1__E1: { lock_at: ISO(WRITTEN + 15 * 60), lock_next: "time", written_ts: WRITTEN } } };
+    p.calls[0].reject(err);
+    await p.settle();
+    assert.equal(p.window.document.querySelector(".jd2-semselect").getAttribute("data-jd-lock-at"), ISO(WRITTEN + 15 * 60));
+});

@@ -67,7 +67,7 @@ yapışan tələbə sütunu və zebradan fərqli hover (`exam_score_entry_table.
      data-offering="{% if s.offering %}{{ s.offering.id }}{% endif %}"
      data-draft-url="{{ s.draft_url|default:'' }}"
      data-user="{{ request.user.pk }}"
-     data-server-now="{% now 'U' %}">
+     data-server-now="{% now 'U' %}" data-server-now-ms="{{ s.server_now_ms|default:'' }}">
   {% include "partials/ems_ui/_content_header.html" with header_subtitle=ese_subtitle %}
   {# 2026-12-09 (sahib): tam səhifə — yeni tabda menyusuz (`ese_full=1`); tam rejimdə menyunu bu tabda qaytarmaq olar. #}
   <div class="ese-fullpage">
@@ -234,14 +234,15 @@ yapışan tələbə sütunu və zebradan fərqli hover (`exam_score_entry_table.
 <script defer src="{% static 'accounts/js/exam_score_entry_columns.js' %}?v=20261117-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_appeal.js' %}?v=20261215-an"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_concession.js' %}?v=20261209-b2"></script>
-<script defer src="{% static 'accounts/js/exam_score_entry_retake.js' %}?v=20261215-an"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_clock.js' %}?v=20261218-clk"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_retake.js' %}?v=20261218-clk"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_retake_appeal.js' %}?v=20261215-an"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_chance.js' %}?v=20261213-receipt"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_stale.js' %}?v=20261209-1"></script>
-<script defer src="{% static 'accounts/js/exam_score_entry_confirm.js' %}?v=20261215-an"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_confirm.js' %}?v=20261218-clk"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_nav.js' %}?v=20261117-1"></script>
-<script defer src="{% static 'accounts/js/exam_score_entry_window.js' %}?v=20261209-off"></script>
-<script defer src="{% static 'accounts/js/exam_score_entry_draft.js' %}?v=20261215-an"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_window.js' %}?v=20261218-clk"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_draft.js' %}?v=20261218-clk"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_verify.js' %}?v=20261212-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_hover.js' %}?v=20261213-1"></script>
 <script defer src="{% static 'accounts/js/profile/exam_score_import.js' %}?v=20261117-1"></script>

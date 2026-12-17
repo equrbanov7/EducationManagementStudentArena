@@ -73,6 +73,7 @@
 
     ns.resync = {
         questionValue: questionValue,
+        applyValue: applyValue,
 
         // Səhifə yüklənəndə / gövdə inject olunanda DOM = server vəziyyəti → base.
         captureBase: function (ctx, questionIds) {

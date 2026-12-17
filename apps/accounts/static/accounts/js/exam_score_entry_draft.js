@@ -9,9 +9,8 @@
  *     sistemə yalnız təsdiq dialoqu yazır; uğurlu yazıdan sonra server onu silir.
  *   · Saxlamadan çıxış: brauzerin `beforeunload` xəbərdarlığı + səhifədaxili keçidlər (sidebar, bölmə, növ
  *     düymələri) `EMSConfirm` ilə «Yadda saxlamamısınız»; filtr dəyişəndə qaralama dərhal yazılır.
- *   · Geri sayım: daxil edənin açıq pəncərəsi (`data-edit-until`) — «mm:ss qalıb»; bitəndə sətir «Yekun» olur.
- *     Saat serverinkidir (`data-server-now` fərqi) — kompüter saatı səhv olanda pəncərə yerində qalır (QA 2026-12-09).
- *
+ *   · Geri sayım: daxil edənin pəncərəsi (`data-edit-until`) «mm:ss qalıb»; bitəndə (server saatı, 3 s ƏVVƏL —
+ *     `_clock.js`, QA 2026-12-18) sətir «Yekun» olur, yazılmamış S-xanaları bazadakı dəyərə qayıdır, zolaq çıxır.
  *   · İnternet kəsiləndə (sahib 2026-12-08 «internet gedə, save olmaya bilər — önünü al»): server qaralaması
  *     yazılmırsa zolaqda «bu cihazda saxlanıldı» yazılır; bərpada server və brauzer qaralamasından YENİSİ seçilir
  *     (oflayn yazılan brauzer qaralaması serverdəkindən təzədir). Hər sətir qaralamada `init` (o anda bazadakı
@@ -206,6 +205,7 @@
         if (!core || typeof core.fetchJSON !== "function" || !draftUrl(host)) {
             return;
         }
+        var sent = Date.now();
         var request = empty
             ? core.fetchJSON(draftUrl(host, true), { method: "DELETE" })
             : core.fetchJSON(draftUrl(host), {
@@ -217,7 +217,8 @@
                     payload: payload,
                 },
             });
-        request.then(function () {
+        request.then(function (data) {
+            syncClock(host, data, sent);
             var stored = storage("get", key);
             if (!empty && stored && JSON.stringify(stored.payload) === text) {
                 stored.synced = true; // eyni məzmun serverdədir — artıq «yalnız bu cihazda» deyil
@@ -277,7 +278,7 @@
         var applied = 0;
         var lost = [];
         (payload.lost || []).forEach(function (item) {
-            var row = host.querySelector('[data-ese-row][data-enrollment="' + item.id + '"]');
+            var row = host.querySelector('[data-ese-row][data-enrollment="' + (item.row || item.id) + '"]');
             if (row && win() && !stale(row, item)) {
                 lost.push(lostItem(row, item)); // bazada hələ köhnə dəyərdir — xəbərdarlıq qalır
             }
@@ -326,7 +327,6 @@
             }
         });
         api().syncAll(host);
-        state.lastSent = JSON.stringify(collect(host));
         if (applied) {
             showBanner(host, savedAt);
         }
@@ -398,7 +398,9 @@
             restoreLocal(host, local);
             return;
         }
+        var sent = Date.now();
         core.fetchJSON(draftUrl(host, true)).then(function (data) {
+            syncClock(host, data, sent);
             if (root() !== host) {
                 return; // panel artıq dəyişib
             }
@@ -419,14 +421,12 @@
 
     /* ---- Geri sayım (daxil edənin 15 dəqiqəlik pəncərəsi) ---------------------- */
 
-    /* Serverin saatı ilə «indi» (2026-12-09 QA): kompüter saatı irəli / geri olanda pəncərə səhv bağlanmasın / açıq
-       görünməsin — `data-server-now` (render anı, epoch san.) ilə fərq bir dəfə ölçülür (journal_cell_lock_timer.js kimi). */
-    function serverNow(host) {
-        if (host._eseClockOffset === undefined) {
-            var base = parseInt(host.getAttribute("data-server-now") || "", 10);
-            host._eseClockOffset = isNaN(base) ? 0 : base * 1000 - Date.now();
-        }
-        return Date.now() + host._eseClockOffset;
+    function clock() { // server saatı + erkən kilid (QA 2026-12-09 / 2026-12-18) — `exam_score_entry_clock.js`
+        return window.EMSExamScoreEntryClock || null;
+    }
+
+    function syncClock(host, data, sent) { // `server_now_ms` cavabda — saat dəqiqləşir
+        return clock() ? clock().sync(host, data, sent) : undefined;
     }
 
     /* QA 2026-12-09: pəncərə yazılmamış dəyişiklik varkən bağlandı — səssiz itmə əvəzinə qalıcı xəbərdarlıq
@@ -447,9 +447,10 @@
 
     function lostItem(row, item) {
         return {
-            id: row.getAttribute("data-enrollment"),
-            name: row.getAttribute("data-student") || "",
-            old: win().rowScore(row, true),
+            id: (item && item.id) || row.getAttribute("data-enrollment"),
+            row: item && item.row ? item.row : undefined, // 25 % xanası: id «e1:rt:score», sətir «e1»
+            name: (item && item.name) || row.getAttribute("data-student") || "",
+            old: item && item.old !== undefined ? item.old : win().rowScore(row, true),
             value: item && item.value !== undefined ? item.value : win().rowScore(row, false, item),
             init: item && item.init ? item.init : initials(row),
         };
@@ -457,10 +458,10 @@
 
     function tick() {
         var host = root();
-        if (!host || !api()) {
+        var c = clock();
+        if (!host || !api() || !c) {
             return;
         }
-        var now = serverNow(host);
         var expired = false;
         var lost = [];
         host.querySelectorAll("[data-ese-row][data-edit-until]").forEach(function (row) {
@@ -468,11 +469,12 @@
             if (isNaN(until)) {
                 return;
             }
-            var left = Math.floor((until - now) / 1000);
+            var left = c.left(host, until);
             var label = row.querySelector("[data-ese-window]");
-            if (left <= 0) {
+            if (c.due(host, until)) {
                 if (win() && win().rowDirty(row) && !host.getAttribute("data-change-mode")) {
                     lost.push(lostItem(row));
+                    win().revert(row); // S-xanaları / bal bazadakı dəyərə — cəm və «Yekun» nişanı ilə uyğun (QA 2026-12-18)
                 }
                 row.setAttribute("data-edit-until", "");
                 row.setAttribute("data-final", "1");
@@ -570,7 +572,14 @@
             state.lastSent = ""; // məcburi yazı (təsdiq bağlantı yoxlamasından keçmədi)
             persist(root());
         },
-        tick: tick, // geri sayım addımı (testlər üçün; interval da bunu çağırır)
+        tick: tick, // geri sayım addımı (interval, dəqiq taymer və klik qoruyucusu bunu çağırır)
+        lose: function (row, item) { // 25 % xanası yazılmamış dəyişikliklə bağlandı — zolaq + qaralama (QA 2026-12-18)
+            var host = root();
+            if (host && row && win()) {
+                warnWindowClosed(host, [lostItem(row, item)]);
+                persist(host);
+            }
+        },
     };
 
     window.EMSReady(function () {

@@ -8,7 +8,42 @@ render-i mümkün olduqda bu snapshot-dan oxumalıdır.
 Format v2 (geriyə-uyğun — v1 ``points/answer_mode/options[id,is_correct]``
 oxuyan kod işləməyə davam edir; v2 həmin açarları saxlayır və üstünə əlavə
 edir).
+
+2026-12-18 (sahib, apellyasiya «seçmədiyim variant seçilib»): imtahanda variantlar hər cəhd üçün
+qarışdırılır və hərf MÖVQEYƏ görə verilir (``randomizer.build_shuffled_options``), nəticə / apellyasiya /
+müəllim baxışı isə variantları yaradılma sırası və bazadakı hərflə göstərirdi — tələbə «A»-nı basıb
+nəticədə öz cavabını «C» sətrində görürdü. İndi bütün sonrakı ekranlar ``exam_order_options`` ilə
+TƏLƏBƏNİN İMTAHANDA GÖRDÜYÜ sıranı və hərfləri göstərir (eyni toxum: ``"{attempt_id}:{question_id}"``).
 """
+
+import random
+
+from apps.exams.constants import LABELS
+
+
+def exam_letter(index) -> str:
+    """İmtahan ekranındakı mövqe hərfi (A..E; 5-dən sonra boş — ``build_shuffled_options`` kimi)."""
+    return LABELS[index] if index < len(LABELS) else ""
+
+
+def _exam_sort_key(option_id):
+    try:
+        return (0, int(option_id))
+    except (TypeError, ValueError):
+        return (1, 0)
+
+
+def exam_order_options(attempt_id, question_id, options, *, option_id=lambda option: option.id):
+    """Variantları tələbənin imtahanda gördüyü sıra ilə qaytar.
+
+    ``build_shuffled_options`` / ``safe_delivered_question`` ilə EYNİ alqoritm: id-yə görə sıralanmış siyahı
+    ``"{attempt_id}:{question_id}"`` toxumu ilə qarışdırılır. Cəhd/sual bilinmirsə sıra dəyişmir.
+    """
+    ordered = sorted(options, key=lambda option: _exam_sort_key(option_id(option)))
+    if attempt_id is None or question_id is None:
+        return ordered
+    random.Random(f"{attempt_id}:{question_id}").shuffle(ordered)  # nosec B311 — imtahan ekranı ilə eyni toxum
+    return ordered
 
 
 def _option_snapshot(opt):
@@ -111,21 +146,31 @@ def delivered_question_render(answer, selected_ids):
     canlı ``q.text``/``opt in ans.selected_options.all`` əvəzinə çatdırılma
     anındakı görünüşü render etsin. ``selected_ids`` — dondurulmuş (yoxdursa
     canlı) seçilmiş variant id-ləri.
+
+    Variantlar tələbənin imtahanda gördüyü SIRA və HƏRFLƏ qayıdır (``exam_order_options``);
+    bazadakı (müəllif) hərf ``source_label``-də qalır.
     """
     from types import SimpleNamespace
 
     view = delivered_question_view(answer)
+    ordered = exam_order_options(
+        getattr(answer, "attempt_id", None),
+        getattr(answer, "question_id", None),
+        view["options"],
+        option_id=lambda opt: opt["id"],
+    )
     options = [
         SimpleNamespace(
             id=opt["id"],
             text=opt.get("text", ""),
-            label=opt.get("label", ""),
+            label=exam_letter(index),
+            source_label=opt.get("label", ""),
             image_url=_media_url(opt.get("image", "")),
             image_replaces_text=bool(opt.get("image_replaces_text", False)),
             is_correct=bool(opt.get("is_correct")),
             is_selected=opt["id"] in selected_ids,
         )
-        for opt in view["options"]
+        for index, opt in enumerate(ordered)
     ]
     return SimpleNamespace(
         text=view["text"],
@@ -144,4 +189,6 @@ __all__ = [
     "build_question_snapshot",
     "delivered_question_view",
     "delivered_question_render",
+    "exam_letter",
+    "exam_order_options",
 ]

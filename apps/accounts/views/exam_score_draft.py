@@ -47,7 +47,13 @@ def clear_draft(*, organization_id, user_id, offering_id, assessment) -> None:
 
 
 def _bad(message, status=400):
-    return JsonResponse({"ok": False, "detail": message}, status=status)
+    return _json({"ok": False, "detail": message}, status=status)
+
+
+def _json(data, status=200):
+    """Hər cavabda ``server_now_ms`` — ekranın 15 dəq pəncərə saatı bununla dəqiqləşir (QA 2026-12-18)."""
+    data["server_now_ms"] = int(timezone.now().timestamp() * 1000)
+    return JsonResponse(data, status=status)
 
 
 def _resolve(request, organization, params):
@@ -113,18 +119,18 @@ def exam_score_draft(request):
     )
     if request.method == "DELETE":
         cache.delete(key)
-        return JsonResponse({"ok": True})
+        return _json({"ok": True})
     if request.method == "POST":
         payload = body.get("payload")
         if not isinstance(payload, dict):
             return _bad("invalid_payload")
         saved_at = timezone.now().isoformat()
         cache.set(key, {"payload": payload, "saved_at": saved_at}, TTL_SECONDS)
-        return JsonResponse({"ok": True, "saved_at": saved_at})
+        return _json({"ok": True, "saved_at": saved_at})
     stored = cache.get(key)
     if not isinstance(stored, dict):
-        return JsonResponse({"ok": True, "draft": None})
-    return JsonResponse({"ok": True, "draft": stored.get("payload"), "saved_at": stored.get("saved_at", "")})
+        return _json({"ok": True, "draft": None})
+    return _json({"ok": True, "draft": stored.get("payload"), "saved_at": stored.get("saved_at", "")})
 
 
 __all__ = ["cache_key", "clear_draft", "exam_score_draft"]

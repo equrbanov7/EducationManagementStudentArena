@@ -23,6 +23,11 @@
             localStorage.setItem(ctx.storageKey, index);
             ns.timers.startQuestionTimer(ctx, currentSlide);
             ns.progress.updateProgress(ctx);
+            if (ns.mediaGuard) {
+                // 2026-12-18: şəkil yüklənənə qədər variantlar sürüşüb klikin altından qaçmasın (media_guard.js).
+                ns.mediaGuard.guard(currentSlide);
+                ns.mediaGuard.prime(ctx.slides[index + 1]);
+            }
         },
 
         navigateToSlide: function (ctx, index) {

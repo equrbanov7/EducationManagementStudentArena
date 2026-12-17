@@ -139,6 +139,7 @@ def save_marks(
     full_edit=False,
     full_reason="",
     override_locks=False,
+    lock_info=False,
 ):
     """Persist attendance/score cells for an offering (bulk, from the grid).
 
@@ -250,7 +251,7 @@ def save_marks(
             refused.add(lesson, enrollment, mark, entry, "semester", message=blocked_reason)
             continue
         if not clearing and not lab_groups.applies(lesson, enrollment):
-            rejected += 1  # başqa laboratoriya qrupunun dərsi — bu tələbəyə xana yazılmır (sahib 2026-11-06)
+            rejected += refused.reject(lesson, enrollment, mark, entry)  # başqa lab qrupunun dərsi (sahib 2026-11-06)
             continue
         if (
             mark is not None
@@ -260,7 +261,9 @@ def save_marks(
             and entry.get("score") not in (None, "")
             and parse_lesson_score(entry.get("score")) != mark.score
         ):
-            rejected += 1  # An unsupported replacement is not an instruction to erase the old number.
+            rejected += refused.reject(
+                lesson, enrollment, mark, entry
+            )  # unsupported replacement ≠ erase the old number
             continue
         lock = ""
         reopened = False  # pəncərədən kənar balsız i/e — dəyişikliyi YENİ qeyd kimi yazılır (sahib 2026-10-26)
@@ -330,7 +333,7 @@ def save_marks(
             score = parse_lesson_score(entry.get("score"))
             if score is None:
                 # Səhv dəyər SƏSSİZ 0-a çevrilmir — xana toxunulmadan qalır (P3-10).
-                rejected += 1
+                rejected += refused.reject(lesson, enrollment, mark, entry)
                 continue
         elif status != AttendanceStatus.ABSENT and "score" not in entry and mark is not None:
             # Bal sahəsi ümumiyyətlə GÖNDƏRİLMƏYİB (``score`` açarı yoxdur — məs. mühazirə kimi açılmış köhnə
@@ -460,6 +463,10 @@ def save_marks(
         result.update(locked=locked, locked_reason=locked_reason)
     if refused.cells:
         result["locked_cells"] = refused.cells
+    if lock_info:  # sahib 2026-12-18: yazılmış / dəyişməz təkrar xananın yeni kilid anı (grid vaxtında bağlasın)
+        result["cell_locks"] = journal_cell_locks.reply(
+            cells, existing, lessons, to_create, to_clear, refused, conflict_cells
+        )
     if reason_required:
         result["reason_required"] = reason_required
     if conflict_cells:

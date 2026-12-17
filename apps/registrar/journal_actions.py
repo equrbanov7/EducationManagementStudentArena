@@ -399,15 +399,18 @@ def kollokvium_save(request, offering_id):
         closed = _("%(title)s bal-yazma pəncərəsi açıq deyil — İmtahan Mərkəzi aralığı aktivləşdirməlidir.") % {
             "title": title
         }
-        if autosave:
-            return journal_autosave.refused(closed, code="window_closed")
+        if autosave:  # QA 2026-12-18: kilidli Midterm xanası — forma dayanmır, xana bazadakı bala qayıdır
+            cells = language_business_grading.refused_cells(offering, teacher, entries, closed_message=closed)
+            code, text = ("mark_locked", cells[0]["message"]) if cells else ("window_closed", closed)
+            return journal_autosave.refused(text, code=code, locked_cells=cells)
         messages.error(request, closed)
         return _back(offering, "kollokvium")
 
     result = kv.save(offering, entries, by_user=request.user)  # «gördüyüm dəyər» yoxlaması + yazı, bir kilid altında
     written, rejected, conflicts = result["written"], result["rejected"], result["conflict_cells"]
     if autosave:
-        return journal_autosave.saved(blocked=blocked, **result)
+        extra = language_business_grading.autosave_extra(offering, components, teacher, entries)
+        return journal_autosave.saved(blocked=blocked, **extra, **result)
     if conflicts:
         messages.warning(request, kv.conflict_message(len(conflicts)))
     from .journal_finals import warn_rejected_scores

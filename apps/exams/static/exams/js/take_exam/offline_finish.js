@@ -137,6 +137,8 @@
         });
         var confirmButton = document.getElementById("confirmFinishBtn");
         if (confirmButton) confirmButton.disabled = false;
+        // 2026-12-18: sual taymeri bitmiş slide-lar da `inert` ilə kilidlidir — onlar açılmır.
+        if (ns.timers && ns.timers.relockExpiredSlides) ns.timers.relockExpiredSlides();
     }
 
     function render(ctx, mode) {
