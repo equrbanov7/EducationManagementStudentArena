@@ -132900,3 +132900,37 @@ msgstr "%(label)s: не предусмотрено по этому предме�
 msgctxt "surveys.export"
 msgid "Dəqiq saylar və faizlər; k-dan az cavablı xana «<k» kimi gizlidir."
 msgstr "Точные количества и проценты; ячейки, где ответов меньше k, скрыты как «<k»."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "%(n)s qiymət"
+msgstr "оценок: %(n)s"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Bütün meyarlar üzrə cəmi %(total)s qiymət · %(criteria)s meyar"
+msgstr "Всего оценок по всем критериям: %(total)s · критериев: %(criteria)s"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Faiz bütün meyarlar üzrə verilən qiymətlərdən hesablanır · %(criteria)s meyar"
+msgstr "Проценты рассчитаны по оценкам по всем критериям · критериев: %(criteria)s"
+
+msgctxt "surveys.builder"
+msgid "«İstifadə etmirəm» faizə daxil deyil."
+msgstr "«Не пользуюсь» в проценты не входит."
+
+#, python-format
+msgctxt "surveys.breakdown"
+msgid "Hər sualın altında «%(by)s» üzrə cədvəl açılır: faiz və dəqiq say. Anonimlik həddindən az cavablı xana gizlədilir."
+msgstr "Под каждым вопросом открывается таблица по «%(by)s»: проценты и точные числа. Ячейки с ответами меньше порога анонимности скрыты."
+
+#, python-format
+msgctxt "surveys.export"
+msgid "Bütün meyarlar — %(label)s"
+msgstr "Все критерии — %(label)s"
+
+#, python-format
+msgctxt "surveys.export"
+msgid "Bütün meyarlar üzrə cəmi qiymət (%(n)s meyar)"
+msgstr "Всего оценок по всем критериям (критериев: %(n)s)"

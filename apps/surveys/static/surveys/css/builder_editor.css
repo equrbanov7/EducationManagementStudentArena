@@ -267,6 +267,15 @@
     font-size: var(--ems-fs-base, 13px);
 }
 
+/* Sahib 2026-12-17: cədvəl sualının ümumi zolağında say «N qiymət» — sütun enli. */
+.svb-bars--matrix .svb-bars__row {
+    grid-template-columns: minmax(90px, 220px) 1fr minmax(70px, max-content);
+}
+
+.svb-result__kpi-note {
+    margin: 0;
+}
+
 .svb-bars__label {
     overflow-wrap: anywhere;
     color: var(--ems-neutral-700);

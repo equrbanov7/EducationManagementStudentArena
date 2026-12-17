@@ -24,12 +24,16 @@ Sahib 2026-12-05: açıq sualda əvvəl bütün cavablar (öz içində sürüş�
     {% else %}<p class="svc-note">{% trans "Açıq cavab yoxdur." context "surveys.builder" %}</p>{% endif %}
     {% else %}
     {% if card.avg is not None %}<p class="svb-result__kpi">{% if card.matrix %}{% trans "Ümumi orta (bütün meyarlar)" context "surveys.builder" %}{% else %}{% trans "Orta" context "surveys.builder" %}{% endif %}: <strong>{{ card.avg }}</strong>{% if card.nps %} · NPS: <strong>{{ card.nps.score }}</strong> <span class="svc-note">({% trans "tərəfdar" context "surveys.builder" %} {{ card.nps.promoters }}%, {% trans "neytral" context "surveys.builder" %} {{ card.nps.passives }}%, {% trans "tənqidçi" context "surveys.builder" %} {{ card.nps.detractors }}%)</span>{% endif %}</p>{% endif %}
-    <ul class="svb-bars">
+    {% if card.matrix %}
+    {% comment %}Sahib 2026-12-17: ümumi zolaq bütün meyarların qiymətlərini birləşdirir — say «qiymət»dir, nəfər yox.{% endcomment %}
+    <p class="svc-note svb-result__kpi-note" data-svb-matrix-total>{% if card.matrix_total is not None %}{% blocktrans trimmed with total=card.matrix_total criteria=card.matrix_criteria context "surveys.builder" %}Bütün meyarlar üzrə cəmi {{ total }} qiymət · {{ criteria }} meyar{% endblocktrans %}{% else %}{% blocktrans trimmed with criteria=card.matrix_criteria context "surveys.builder" %}Faiz bütün meyarlar üzrə verilən qiymətlərdən hesablanır · {{ criteria }} meyar{% endblocktrans %}{% endif %}{% if card.matrix_na %}. {% trans "«İstifadə etmirəm» faizə daxil deyil." context "surveys.builder" %}{% endif %}</p>
+    {% endif %}
+    <ul class="svb-bars{% if card.matrix %} svb-bars--matrix{% endif %}">
         {% for bucket in card.buckets %}
         <li class="svb-bars__row">
             <span class="svb-bars__label">{{ bucket.label }}</span>
             <progress class="svb-bars__bar" value="{{ bucket.pct }}" max="100">{{ bucket.pct }}%</progress>
-            <span class="svb-bars__pct">{{ bucket.pct }}%{% if bucket.count is not None %} <span class="svc-note">({{ bucket.count }})</span>{% endif %}</span>
+            <span class="svb-bars__pct">{{ bucket.pct }}%{% if bucket.count is not None %} <span class="svc-note">({% if card.matrix %}{% blocktrans trimmed with n=bucket.count context "surveys.builder" %}{{ n }} qiymət{% endblocktrans %}{% else %}{{ bucket.count }}{% endif %})</span>{% endif %}</span>
         </li>
         {% endfor %}
     </ul>

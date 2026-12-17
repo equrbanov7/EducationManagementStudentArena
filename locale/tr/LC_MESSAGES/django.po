@@ -131788,3 +131788,37 @@ msgstr "%(label)s: bu ders için planlanmamış — bu türde yeni ders eklenmez
 msgctxt "surveys.export"
 msgid "Dəqiq saylar və faizlər; k-dan az cavablı xana «<k» kimi gizlidir."
 msgstr "Kesin sayılar ve yüzdeler; k'dan az yanıtlı hücreler «<k» olarak gizlenir."
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "%(n)s qiymət"
+msgstr "%(n)s puan"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Bütün meyarlar üzrə cəmi %(total)s qiymət · %(criteria)s meyar"
+msgstr "Tüm ölçütlerde toplam %(total)s puan · %(criteria)s ölçüt"
+
+#, python-format
+msgctxt "surveys.builder"
+msgid "Faiz bütün meyarlar üzrə verilən qiymətlərdən hesablanır · %(criteria)s meyar"
+msgstr "Yüzdeler tüm ölçütlerde verilen puanlardan hesaplanır · %(criteria)s ölçüt"
+
+msgctxt "surveys.builder"
+msgid "«İstifadə etmirəm» faizə daxil deyil."
+msgstr "«Kullanmıyorum» yüzdelere dahil değildir."
+
+#, python-format
+msgctxt "surveys.breakdown"
+msgid "Hər sualın altında «%(by)s» üzrə cədvəl açılır: faiz və dəqiq say. Anonimlik həddindən az cavablı xana gizlədilir."
+msgstr "Her sorunun altında «%(by)s» göre tablo açılır: yüzdeler ve kesin sayılar. Anonimlik eşiğinden az cevaplı hücre gizlenir."
+
+#, python-format
+msgctxt "surveys.export"
+msgid "Bütün meyarlar — %(label)s"
+msgstr "Tüm ölçütler — %(label)s"
+
+#, python-format
+msgctxt "surveys.export"
+msgid "Bütün meyarlar üzrə cəmi qiymət (%(n)s meyar)"
+msgstr "Tüm ölçütlerde toplam puan (%(n)s ölçüt)"
