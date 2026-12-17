@@ -14,7 +14,7 @@ sabit ~11 sorğu, yazılış sayından asılı deyil (transkript qurucusu fənn 
 from __future__ import annotations
 
 from collections import OrderedDict
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.db.models import Count, Exists, OuterRef, Q
 from django.utils import timezone
@@ -24,6 +24,17 @@ from apps.courses.public import display_title_text
 from ._shared import ROW_LIMIT, attempt_outcome, pct, score_pct_expression, student_visible_result_attempts
 
 _ZERO = Decimal("0")
+
+
+def _period_avg(bucket):
+    """Semestrin orta yekun balı (100 bal, kreditə görə) — transkriptdəki ÜOMG düsturu
+    (``registrar.exam_eligibility.uomg_from``): Σ(yekun × kredit) / Σ(kredit), 0,01-ə yuvarlanır."""
+    if not bucket["weighted_credits"]:
+        return None
+    value = (bucket["weighted_sum"] / Decimal(bucket["weighted_credits"])).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+    return round(float(value), 1)
 
 
 def _academic_snapshot(user, organization) -> dict:
@@ -92,7 +103,8 @@ def _academic_snapshot(user, organization) -> dict:
                 "passed": 0,
                 "failed": 0,
                 "credits": 0,
-                "total_sum": _ZERO,
+                "weighted_sum": _ZERO,
+                "weighted_credits": 0,
             },
         )
         bucket["enrollments"] += 1
@@ -110,7 +122,11 @@ def _academic_snapshot(user, organization) -> dict:
         if result["graded"]:
             snapshot["graded"] += 1
             bucket["graded"] += 1
-            bucket["total_sum"] += Decimal(result["total"] or 0)
+            # Sahib 2026-12-17: semestrin «orta yekun balı» transkriptdəki ÜOMG kimi KREDİTƏ görə —
+            # Σ(yekun × kredit) / Σ(kredit); ÜOMG-dən çıxarılan səviyyə kursu (``uomg_excluded``) burada da sayılmır.
+            if (result["passed"] or result["failed"]) and not result.get("uomg_excluded", False):
+                bucket["weighted_sum"] += Decimal(result["total"] or 0) * credit
+                bucket["weighted_credits"] += credit
             quality_points += Decimal(result["gpa"] or 0) * credit
             gpa_credits += credit
         if result["failed"]:
@@ -141,7 +157,7 @@ def _academic_snapshot(user, organization) -> dict:
             "passed": b["passed"],
             "failed": b["failed"],
             "credits": b["credits"],
-            "avg_total": round(float(b["total_sum"] / b["graded"]), 1) if b["graded"] else None,
+            "avg_total": _period_avg(b),
         }
         for b in ordered[:6]
     ]
