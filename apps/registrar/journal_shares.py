@@ -213,19 +213,77 @@ def own_or_shared_q(user, *, prefix: str = "") -> Q:
     return Q(**{f"{prefix}instructor_id": user_id}) | Q(**{f"{prefix}pk__in": shared_offering_ids(user_id)})
 
 
-def scoped_student_counts(user, offerings, counts: dict) -> dict:
-    """Siyahının tələbə sayı: pay sahibinin (sahib deyil) sətrində yalnız ÖZ tələbələri.
+def _owner_share_counts(user_id, owned_ids) -> dict:
+    """Sahibin öz açılışlarında tələbə sayı — :func:`journal_scope` ilə EYNİ qayda (MR-001910).
 
-    Sahibin öz açılışları üçün sorğu yoxdur; başqasının açılışı səhifədə varsa — bir toplu sorğu. Boş pay
-    (bütün tələbələr) ara cədvəldə sətir daşımır, sayı ümumi say olaraq qalır."""
+    Sahibin sətir-məhdud payı varsa jurnal içində o, öz payının tələbələrini + heç bir başqa payın örtmədiyi
+    tələbələri görür (başqa pay bütün sətirlidirsə — yalnız öz payını). Paysız və ya sətirsiz paylı sahib —
+    ümumi say (nəticədə yoxdur). Bir toplu sorğu; sahibin sətirli payı olan açılış varsa daha üç."""
+    through = JournalShare.enrollments.through.objects
+    candidates = set(
+        through.filter(
+            journalshare__offering_id__in=owned_ids,
+            journalshare__teacher_id=user_id,
+            journalshare__is_active=True,
+        )
+        .values_list("journalshare__offering_id", flat=True)
+        .distinct()
+    )
+    if not candidates:
+        return {}
+    shares = list(
+        JournalShare.objects.filter(offering_id__in=candidates, is_active=True)
+        .order_by("created_at")
+        .values_list("pk", "offering_id", "teacher_id")
+    )
+    share_rows = defaultdict(set)
+    for share_id, enrollment_id in through.filter(journalshare_id__in=[pk for pk, _, _ in shares]).values_list(
+        "journalshare_id", "enrollment_id"
+    ):
+        share_rows[share_id].add(enrollment_id)
+    enrolled = defaultdict(set)
+    for offering_id, enrollment_id in Enrollment.objects.filter(
+        offering_id__in=candidates, status=Enrollment.Status.ENROLLED
+    ).values_list("offering_id", "pk"):
+        enrolled[offering_id].add(enrollment_id)
+    result = {}
+    for offering_id in candidates:
+        mine = [
+            pk for pk, share_offering, teacher_id in shares if share_offering == offering_id and teacher_id == user_id
+        ]
+        if not mine or not share_rows[mine[0]]:
+            continue  # ilk (əsas) payı sətirsizdir — jurnal içində bütün tələbələr görünür
+        others = [share_rows[pk] for pk, share_offering, _ in shares if share_offering == offering_id and pk != mine[0]]
+        rows = set(share_rows[mine[0]])
+        if all(others):
+            rows |= enrolled[offering_id] - set().union(*others)
+        result[offering_id] = len(rows & enrolled[offering_id])
+    return result
+
+
+def scoped_student_counts(user, offerings, counts: dict, *, shared_ids=None) -> dict:
+    """Siyahının tələbə sayı — jurnal içində görünən tələbələr (:func:`journal_scope`).
+
+    Pay sahibi (sahib deyil): yalnız ÖZ tələbələri — başqasının açılışı səhifədə varsa bir toplu sorğu. Boş pay
+    (bütün tələbələr) ara cədvəldə sətir daşımır, sayı ümumi say olaraq qalır. Açılışın sahibi sətir-məhdud
+    payla: öz payı + heç bir payın örtmədiyi tələbələr (MR-001910: «37» əvəzinə «19»). ``shared_ids`` — çağıran
+    aktiv paylı açılışları artıq bilirsə (ana səhifə ``Exists`` annotasiyası), paysız sahib üçün sorğu getmir."""
     from django.db.models import Count, F
 
     user_id = getattr(user, "pk", None)
     if getattr(user, "is_superuser", False) or getattr(user, "is_ikt_rehber", False):
         return counts  # tam əhatəli aktor — pay sayı ona aid deyil (sorğu da yoxdur)
-    foreign = [offering.pk for offering in offerings if offering.instructor_id != user_id]
-    if user_id is None or not foreign:
+    if user_id is None or not offerings:
         return counts
+    owned = [
+        offering.pk
+        for offering in offerings
+        if offering.instructor_id == user_id and (shared_ids is None or offering.pk in shared_ids)
+    ]
+    foreign = [offering.pk for offering in offerings if offering.instructor_id != user_id]
+    result = {**counts, **(_owner_share_counts(user_id, owned) if owned else {})}
+    if not foreign:
+        return result
     rows = (
         Enrollment.objects.filter(
             offering_id__in=foreign,
@@ -237,7 +295,7 @@ def scoped_student_counts(user, offerings, counts: dict) -> dict:
         .values("offering_id")
         .annotate(n=Count("id", distinct=True))
     )
-    return {**counts, **{row["offering_id"]: row["n"] for row in rows}}
+    return {**result, **{row["offering_id"]: row["n"] for row in rows}}
 
 
 def scoped_held_hours(user, offerings, *, today) -> dict:

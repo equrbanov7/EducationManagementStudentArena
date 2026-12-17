@@ -373,7 +373,12 @@ def teacher_offerings(*, organization, teacher, period, today=None) -> dict:
         )
         .order_by("subject__name", "group__name", "pk")
     )
-    students = scoped_student_counts(teacher, offerings, {o.pk: int(o.dash_students or 0) for o in offerings})
+    students = scoped_student_counts(
+        teacher,
+        offerings,
+        {o.pk: int(o.dash_students or 0) for o in offerings},
+        shared_ids={o.pk for o in offerings if o.dash_shared},
+    )
     # Bölünmüş jurnal: müəllimin öz payının saatı (jurnal içində gördüyü sütunlar), bütün jurnalın deyil.
     for offering_id, (hours, count) in scoped_held_hours(
         teacher, [o for o in offerings if o.dash_shared], today=today
