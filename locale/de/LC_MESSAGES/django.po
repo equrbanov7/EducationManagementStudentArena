@@ -134362,3 +134362,19 @@ msgstr "Verlauf der automatischen Sperren (letzte 30 Tage)"
 msgctxt "monitoring.ipblocks"
 msgid "Artıq aktiv deyil"
 msgstr "Nicht mehr aktiv"
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "Bu fənn üzrə «%(label)s» dərsi nəzərdə tutulmayıb — fənnin dərs yükündə yalnız %(kinds)s dərsləri var."
+msgstr "Für dieses Fach sind keine „%(label)s“-Stunden vorgesehen — die Lehrbelastung enthält nur %(kinds)s."
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "Ona görə dərsin növünü «%(label)s» etmək olmaz."
+msgstr "Daher kann der Stundentyp nicht auf „%(label)s“ geändert werden."
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "Dərsin növünü düzgün seçin."
+msgstr "Bitte wählen Sie den richtigen Stundentyp."
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "%(label)s: bu fənn üzrə nəzərdə tutulmayıb — bu növdə yeni dərs əlavə olunmur."
+msgstr "%(label)s: für dieses Fach nicht vorgesehen — keine neuen Stunden dieses Typs."
