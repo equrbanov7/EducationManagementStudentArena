@@ -470,6 +470,7 @@ _REUSE = {
     "at-risk-students": "section-people-students",  # 2026-12-08: «Tələbə və heyət» qrupu, ayrıca video yoxdur
     "journal-watch": "journal-watch",
     "ip-blocks": "section-system-monitoring",  # 2026-12-15: monitorinq videosu, ayrıca video yoxdur
+    "login-stats": "section-system-monitoring",  # 2026-12-19: monitorinq videosu, ayrıca video yoxdur
     "change-oversight": "journal-watch",  # 2026-12-12: jurnal izləmə videosu, ayrıca video yoxdur
     "my-journal": "grades",
     "my-results": "grades",

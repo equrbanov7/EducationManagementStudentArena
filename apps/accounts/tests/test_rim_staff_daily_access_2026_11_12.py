@@ -41,7 +41,14 @@ DAILY_SECTIONS = (
 )
 
 #: RİM RƏHBƏRİNƏ (və superadmin) məxsus qalan səthlər.
-HEAD_ONLY_SECTIONS = ("system-settings", "journal-hygiene", "journal-removals", "org-roles", "permission-editor")
+HEAD_ONLY_SECTIONS = (
+    "system-settings",
+    "journal-hygiene",
+    "journal-removals",
+    "login-stats",
+    "org-roles",
+    "permission-editor",
+)
 
 
 class TemplateTest(SimpleTestCase):

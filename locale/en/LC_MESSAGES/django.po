@@ -133310,3 +133310,187 @@ msgstr "This application has already been closed — someone else has answered i
 msgctxt "appeals.template"
 msgid "İmtahanı yükləyən"
 msgstr "Exam uploaded by"
+
+msgctxt "profile.section"
+msgid "Giriş statistikası"
+msgstr "Sign-in statistics"
+
+msgctxt "accounts.login_stats"
+msgid "Ad, soyad və ya istifadəçi adı"
+msgstr "First name, last name or username"
+
+msgctxt "accounts.login_stats"
+msgid "Brauzer"
+msgstr "Browser"
+
+msgctxt "accounts.login_stats"
+msgid "Brauzerin tam sətri (User-Agent)"
+msgstr "Full browser string (User-Agent)"
+
+msgctxt "accounts.login_stats"
+msgid "Bu bölmə yalnız RİM rəhbəri və superadmin üçündür."
+msgstr "This section is only for the RİM head and superadmin."
+
+msgctxt "accounts.login_stats"
+msgid "Cihaz"
+msgstr "Device"
+
+msgctxt "accounts.login_stats"
+msgid "Digər"
+msgstr "Other"
+
+msgctxt "accounts.login_stats"
+msgid "Excel-ə ixrac"
+msgstr "Export to Excel"
+
+msgctxt "accounts.login_stats"
+msgid "Fayl ilk %(n)s sətirlə məhdudlaşdırılıb — süzgəcləri daraldıb yenidən yükləyin."
+msgstr "The file is limited to the first %(n)s rows — narrow the filters and download again."
+
+msgctxt "accounts.login_stats"
+msgid "Fərqli IP"
+msgstr "Distinct IPs"
+
+msgctxt "accounts.login_stats"
+msgid "Giriş"
+msgstr "Sign-in"
+
+msgctxt "accounts.login_stats"
+msgid "Giriş sayı"
+msgstr "Sign-ins"
+
+msgctxt "accounts.login_stats"
+msgid "Giriş statistikasının ixracı"
+msgstr "Sign-in statistics export"
+
+msgctxt "accounts.login_stats"
+msgid "Hadisə"
+msgstr "Event"
+
+msgctxt "accounts.login_stats"
+msgid "Hamısı"
+msgstr "All"
+
+msgctxt "accounts.login_stats"
+msgid "IP ünvanı"
+msgstr "IP address"
+
+msgctxt "accounts.login_stats"
+msgid "Kompüter"
+msgstr "Computer"
+
+msgctxt "accounts.login_stats"
+msgid "Kənar (internet)"
+msgstr "Outside (internet)"
+
+msgctxt "accounts.login_stats"
+msgid "Mobil (telefon / planşet)"
+msgstr "Mobile (phone / tablet)"
+
+msgctxt "accounts.login_stats"
+msgid "Mobil cihaz"
+msgstr "Mobile device"
+
+msgctxt "accounts.login_stats"
+msgid "Müəllim"
+msgstr "Teacher"
+
+msgctxt "accounts.login_stats"
+msgid "Naməlum"
+msgstr "Unknown"
+
+msgctxt "accounts.login_stats"
+msgid "Növ / rol"
+msgstr "Type / role"
+
+msgctxt "accounts.login_stats"
+msgid "Nəticə: %(n)s qeyd"
+msgstr "Result: %(n)s records"
+
+msgctxt "accounts.login_stats"
+msgid "Rol"
+msgstr "Role"
+
+msgctxt "accounts.login_stats"
+msgid "Sistem / cihaz"
+msgstr "System / device"
+
+msgctxt "accounts.login_stats"
+msgid "Sistemə hər giriş və çıxış vaxt, istifadəçi, IP ünvanı, şəbəkə (universitet daxili / kənar), brauzer, əməliyyat sistemi və cihazla burada görünür. İstifadəçinin adına və ya IP-yə basın — siyahı onun izinə süzülür."
+msgstr "Every sign-in and sign-out appears here with time, user, IP address, network (on campus / outside), browser, operating system and device. Click a user's name or an IP to filter the list to that trail."
+
+msgctxt "accounts.login_stats"
+msgid "Süzgəcə uyğun giriş qeydi yoxdur"
+msgstr "No sign-in records match the filters"
+
+msgctxt "accounts.login_stats"
+msgid "Tarix aralığını genişləndirin və ya «Sıfırla» basın."
+msgstr "Widen the date range or press “Reset”."
+
+msgctxt "accounts.login_stats"
+msgid "Tarixdən"
+msgstr "From"
+
+msgctxt "accounts.login_stats"
+msgid "Tarixədək"
+msgstr "To"
+
+msgctxt "accounts.login_stats"
+msgid "Tələbə"
+msgstr "Student"
+
+msgctxt "accounts.login_stats"
+msgid "Universitet daxili"
+msgstr "On campus"
+
+msgctxt "accounts.login_stats"
+msgid "Vaxt"
+msgstr "Time"
+
+msgctxt "accounts.login_stats"
+msgid "Yer (şəbəkə)"
+msgstr "Location (network)"
+
+msgctxt "accounts.login_stats"
+msgid "hesab"
+msgstr "accounts"
+
+msgctxt "accounts.login_stats"
+msgid "məs. 10.1.2 və ya tam IP"
+msgstr "e.g. 10.1.2 or a full IP"
+
+msgctxt "accounts.login_stats"
+msgid "Çıxış"
+msgstr "Sign-out"
+
+msgctxt "accounts.login_stats"
+msgid "Çıxış sayı"
+msgstr "Sign-outs"
+
+msgctxt "accounts.login_stats"
+msgid "İnzibati əməkdaş"
+msgstr "Administrative staff"
+
+msgctxt "accounts.login_stats"
+msgid "İstifadəçi"
+msgstr "User"
+
+msgctxt "accounts.login_stats"
+msgid "İstifadəçi adı"
+msgstr "Username"
+
+msgctxt "accounts.login_stats"
+msgid "İstifadəçi növü"
+msgstr "User type"
+
+msgctxt "accounts.login_stats"
+msgid "Əməliyyat sistemi"
+msgstr "Operating system"
+
+msgctxt "accounts.login_stats"
+msgid "Ən çox daxil olan istifadəçilər"
+msgstr "Most frequent users"
+
+msgctxt "accounts.login_stats"
+msgid "Ən çox giriş olan IP-lər"
+msgstr "IPs with the most sign-ins"

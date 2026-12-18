@@ -1,0 +1,61 @@
+/* «Giriş statistikası» — RİM kabinet bölməsi (sahib 2026-12-19).
+ * Şablon: accounts/profile/sections/_login_stats.html (+ _login_stats_breakdown.html) */
+
+.lgs { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.lgs-breakdowns { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.lgs-tops { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+
+.lgs-card {
+    border: 1px solid var(--ems-border); border-radius: 12px; background: var(--ems-neutral-0);
+    padding: 12px 14px; min-width: 0;
+}
+.lgs-card__title {
+    margin: 0 0 10px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--ems-neutral-600);
+}
+
+.lgs-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.lgs-bar { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; font-size: 12.5px; }
+.lgs-bar__label { color: var(--ems-neutral-800); font-weight: 600; overflow-wrap: anywhere; }
+.lgs-bar__value { color: var(--ems-neutral-500); font-variant-numeric: tabular-nums; }
+.lgs-bar__meter {
+    grid-column: 1 / -1; width: 100%; height: 6px; border: 0; border-radius: 999px; overflow: hidden;
+    appearance: none; -webkit-appearance: none; background: var(--ems-neutral-100);
+}
+.lgs-bar__meter::-webkit-progress-bar { background: var(--ems-neutral-100); border-radius: 999px; }
+.lgs-bar__meter::-webkit-progress-value { background: var(--ems-primary-500); border-radius: 999px; }
+.lgs-bar__meter::-moz-progress-bar { background: var(--ems-primary-500); border-radius: 999px; }
+
+.lgs-top { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; counter-reset: lgs; }
+.lgs-top__item {
+    display: grid; grid-template-columns: 1fr auto; gap: 0 10px; align-items: center;
+    padding: 6px 8px; border-radius: 8px; background: var(--ems-neutral-50);
+}
+.lgs-top__item .lgs-muted { grid-column: 1; }
+.lgs-top__count {
+    grid-column: 2; grid-row: 1 / span 2; min-width: 32px; padding: 2px 8px; border-radius: 999px; text-align: center;
+    background: var(--ems-primary-50); color: var(--ems-primary-700); font-size: 12px; font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.lgs-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.lgs-toolbar__range { font-size: 12.5px; color: var(--ems-neutral-500); font-weight: 600; }
+
+.lgs-table td, .lgs-table th { vertical-align: top; }
+.lgs-strong { display: block; font-weight: 700; color: var(--ems-neutral-800); overflow-wrap: anywhere; }
+.lgs-muted { display: block; font-size: 12px; color: var(--ems-neutral-500); overflow-wrap: anywhere; }
+.lgs-mono { font-family: var(--ems-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 12.5px; }
+.lgs-link { color: var(--ems-primary-700); text-decoration: none; }
+.lgs-link:hover { text-decoration: underline; }
+.lgs-link:focus-visible { outline: none; box-shadow: var(--ems-sh-focus); border-radius: 4px; }
+
+.lgs-kind, .lgs-zone {
+    display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; border: 1px solid var(--ems-neutral-200);
+    background: var(--ems-neutral-100); color: var(--ems-neutral-700);
+}
+.lgs-kind--student { background: var(--ems-primary-50); border-color: var(--ems-primary-200); color: var(--ems-primary-700); }
+.lgs-kind--teacher { background: var(--ems-success-bg, #ecfdf5); border-color: var(--ems-success-200, #a7f3d0); color: var(--ems-success-700, #047857); }
+.lgs-kind--staff { background: var(--ems-warning-bg); border-color: var(--ems-warning-bd); color: var(--ems-warning-800); }
+.lgs-zone--internal { background: var(--ems-success-bg, #ecfdf5); border-color: var(--ems-success-200, #a7f3d0); color: var(--ems-success-700, #047857); }

@@ -23,6 +23,7 @@ from .views import hr_analytics as hr_analytics_views
 from .views import journal_hygiene as journal_hygiene_views
 from .views import journal_removals as journal_removals_views
 from .views import lessons_log_lazy as lessons_log_lazy_views
+from .views import login_stats as login_stats_views
 from .views import network_zone_page
 from .views import remote_journal_access as remote_journal_access_views
 from .views import schedule_download
@@ -440,6 +441,12 @@ urlpatterns = [
         "journal-removals/export/",
         journal_removals_views.journal_removals_export,
         name="journal_removals_export",
+    ),
+    # 2026-12-19 (sahib): «Giriş statistikası» — Excel ixracı (RİM rəhbəri / superadmin, audit olunur).
+    path(
+        "login-stats/export/",
+        login_stats_views.login_stats_export,
+        name="login_stats_export",
     ),
     # 2026-12-15: «Dəyişikliklərə nəzarət» — sətrin ətraflı izahı (əvvəl → sonra; JSON, yalnız oxu).
     path(

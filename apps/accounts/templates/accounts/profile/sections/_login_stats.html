@@ -1,0 +1,132 @@
+{% load i18n static login_stats_tags %}
+{% comment %}
+«Giriş statistikası» (sahib 2026-12-19) — YALNIZ RİM rəhbəri / superadmin (menyu qapısı: rbac_sections.py,
+data qapısı `{% login_stats_panel %}` tag-ında render vaxtı yenidən yoxlanır).
+
+Sahib: «sayta daxil olanların statistikasını RİM tərəfindən ancaq görünəcək bir hissəyə yerləşdir … müəllim, tələbə
+və s. növlər, IP-lər, daxil olduğu yer, brauzer — hansı məlumatı yığırıqsa hamısı; izləmək mümkün olsun».
+Mənbə: audit jurnalının giriş/çıxış sətirləri (`apps/accounts/services/login_stats.py`). Panel OXU-ONLY server-render
+olunur: süzgəclər `_filter_bar` (avto rejim), istifadəçi / IP linkləri bölməni həmin istifadəçi / IP üzrə süzür
+(«izlə»), səhifə linkləri yerində (AJAX-safe, JS lazım deyil). Excel ixracı ayrıca GET-dir (`accounts:login_stats_export`).
+Paylar `<progress>` elementi ilə göstərilir (inline style yoxdur). CSS xarici fayldadır və panelin İÇİNDƏDİR.
+{% endcomment %}
+{% if 'login-stats' in allowed_sections %}
+<section class="profile-section-panel profile-section--login-stats {% if active_section == 'login-stats' %}is-active{% endif %}"
+         data-profile-section-panel="login-stats"
+         data-source-url="{{ profile_base_url }}?section=login-stats">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/login_stats.css' %}?v=20261219-1">
+{% login_stats_panel as ls %}
+{% if not ls.has_access %}
+    {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-lock" state_title=ls.access_denied_message %}
+{% else %}
+<div class="lgs" data-lgs-root>
+    {% trans "Sistemə hər giriş və çıxış vaxt, istifadəçi, IP ünvanı, şəbəkə (universitet daxili / kənar), brauzer, əməliyyat sistemi və cihazla burada görünür. İstifadəçinin adına və ya IP-yə basın — siyahı onun izinə süzülür." context "accounts.login_stats" as ls_sub %}
+    {% include "partials/ems_ui/_content_header.html" with header_subtitle=ls_sub %}
+
+    {% include "partials/ems_ui/_filter_bar.html" with filter_section="login-stats" filter_prefix="ls_" filter_fields=ls.filter_fields filter_count_label=ls.filter_count_label filter_auto=True filter_bootstrap=True filter_more=True filter_more_open=ls.filter_more_count filter_more_count=ls.filter_more_count %}
+
+    <div data-ems-filter-target>
+    {% if ls.total %}
+        {% include "partials/ems_ui/_kpi_row.html" with kpi_tiles=ls.kpi_tiles kpi_variant=5 %}
+
+        <div class="lgs-breakdowns">
+            {% trans "İstifadəçi növü" context "accounts.login_stats" as b_title %}
+            {% include "accounts/profile/sections/_login_stats_breakdown.html" with b_items=ls.summary.by_kind %}
+            {% trans "Yer (şəbəkə)" context "accounts.login_stats" as b_title %}
+            {% include "accounts/profile/sections/_login_stats_breakdown.html" with b_items=ls.summary.by_zone %}
+            {% trans "Brauzer" context "accounts.login_stats" as b_title %}
+            {% include "accounts/profile/sections/_login_stats_breakdown.html" with b_items=ls.summary.by_browser %}
+            {% trans "Əməliyyat sistemi" context "accounts.login_stats" as b_title %}
+            {% include "accounts/profile/sections/_login_stats_breakdown.html" with b_items=ls.summary.by_system %}
+            {% trans "Cihaz" context "accounts.login_stats" as b_title %}
+            {% include "accounts/profile/sections/_login_stats_breakdown.html" with b_items=ls.summary.by_device %}
+        </div>
+
+        <div class="lgs-tops">
+            <div class="lgs-card">
+                <h3 class="lgs-card__title">{% trans "Ən çox giriş olan IP-lər" context "accounts.login_stats" %}</h3>
+                <ol class="lgs-top">
+                    {% for item in ls.summary.top_ips %}
+                    <li class="lgs-top__item">
+                        <a class="lgs-link" href="{{ item.url }}" data-section="login-stats">{{ item.key }}</a>
+                        <span class="lgs-muted">{{ item.zone_label }} · {{ item.users }} {% trans "hesab" context "accounts.login_stats" %}</span>
+                        <span class="lgs-top__count">{{ item.count }}</span>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </div>
+            <div class="lgs-card">
+                <h3 class="lgs-card__title">{% trans "Ən çox daxil olan istifadəçilər" context "accounts.login_stats" %}</h3>
+                <ol class="lgs-top">
+                    {% for item in ls.summary.top_users %}
+                    <li class="lgs-top__item">
+                        <a class="lgs-link" href="{{ item.url }}" data-section="login-stats">{{ item.label }}</a>
+                        <span class="lgs-muted">{{ item.username }} · {{ item.kind_label }}</span>
+                        <span class="lgs-top__count">{{ item.count }}</span>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </div>
+        </div>
+
+        <div class="lgs-toolbar">
+            <span class="lgs-toolbar__range">{{ ls.first_index }}–{{ ls.last_index }} / {{ ls.total }}</span>
+            {% if ls.export_url %}
+            <a class="ems-btn ems-btn--sm" href="{{ ls.export_url }}" download>
+                <i class="fas fa-file-excel" aria-hidden="true"></i> {% trans "Excel-ə ixrac" context "accounts.login_stats" %}
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="ems-tablewrap">
+            <div class="ems-tablescroll">
+                <table class="ems-table ems-table--zebra lgs-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{% trans "Vaxt" context "accounts.login_stats" %}</th>
+                            <th scope="col">{% trans "İstifadəçi" context "accounts.login_stats" %}</th>
+                            <th scope="col">{% trans "Növ / rol" context "accounts.login_stats" %}</th>
+                            <th scope="col">{% trans "IP ünvanı" context "accounts.login_stats" %}</th>
+                            <th scope="col">{% trans "Yer (şəbəkə)" context "accounts.login_stats" %}</th>
+                            <th scope="col">{% trans "Brauzer" context "accounts.login_stats" %}</th>
+                            <th scope="col">{% trans "Sistem / cihaz" context "accounts.login_stats" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in ls.rows %}
+                        <tr>
+                            <th scope="row" class="ems-table__nowrap">{{ row.created_at|date:"d.m.Y H:i:s" }}</th>
+                            <td>
+                                {% if row.user_url %}<a class="lgs-link lgs-strong" href="{{ row.user_url }}" data-section="login-stats">{{ row.user|default:row.username }}</a>{% else %}<span class="lgs-strong">—</span>{% endif %}
+                                <span class="lgs-muted">{{ row.username }}</span>
+                            </td>
+                            <td>
+                                <span class="lgs-kind lgs-kind--{{ row.kind }}">{{ row.kind_label }}</span>
+                                {% if row.roles %}<span class="lgs-muted">{{ row.roles }}</span>{% endif %}
+                            </td>
+                            <td class="ems-table__nowrap">
+                                {% if row.ip_url %}<a class="lgs-link lgs-mono" href="{{ row.ip_url }}" data-section="login-stats">{{ row.ip }}</a>{% else %}—{% endif %}
+                            </td>
+                            <td><span class="lgs-zone lgs-zone--{{ row.zone }}">{{ row.zone_label }}</span></td>
+                            <td title="{{ row.user_agent }}">{{ row.browser }}</td>
+                            <td>
+                                <span class="lgs-strong">{{ row.system }}</span>
+                                <span class="lgs-muted">{{ row.device }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% include "partials/_pagination.html" with page_obj=ls.page_obj page_param=ls.page_param base_url=ls.pager_base_url extra_query=ls.pagination_query %}
+    {% else %}
+        {% trans "Süzgəcə uyğun giriş qeydi yoxdur" context "accounts.login_stats" as st_title %}
+        {% trans "Tarix aralığını genişləndirin və ya «Sıfırla» basın." context "accounts.login_stats" as st_body %}
+        {% include "partials/ems_ui/_empty.html" with state_title=st_title state_body=st_body state_icon="fa-magnifying-glass" %}
+    {% endif %}
+    </div>
+</div>
+{% endif %}
+</section>
+{% endif %}

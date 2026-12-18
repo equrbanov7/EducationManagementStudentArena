@@ -498,4 +498,16 @@ ADMINISTRATION = {
         "",
         0,
     ),
+    "login-stats": (
+        "Sayta kim, nə vaxt, hansı IP və brauzerdən daxil olub — necə izləyim?",
+        (
+            "«Giriş statistikası»nı açın, tarix aralığını, istifadəçi növünü (tələbə, müəllim, inzibati) və lazım "
+            "olsa yeri, brauzeri, sistemi və ya cihazı seçin. Yuxarıdakı kartlar və bölgülər süzgəcə uyğun yenilənir.",
+            "İstifadəçinin adına basın — yalnız onun girişləri qalır; IP-yə basın — həmin ünvandan daxil olan bütün "
+            "hesablar görünür. Süzülmüş siyahının surəti lazımdırsa «Excel-ə ixrac» əməlini seçin.",
+        ),
+        "giriş çıxış statistika ip brauzer cihaz telefon kompüter universitet daxili kənar izləmə audit sessiya",
+        "",
+        0,
+    ),
 }

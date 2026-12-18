@@ -1,0 +1,14 @@
+{% load i18n %}
+{% comment %}«Giriş statistikası» — bir bölgü kartı (b_title, b_items: [{label, count, share}]); pay `<progress>` ilə.{% endcomment %}
+<div class="lgs-card">
+    <h3 class="lgs-card__title">{{ b_title }}</h3>
+    <ul class="lgs-bars">
+        {% for item in b_items %}
+        <li class="lgs-bar">
+            <span class="lgs-bar__label">{{ item.label }}</span>
+            <span class="lgs-bar__value">{{ item.count }} · {{ item.share }}%</span>
+            <progress class="lgs-bar__meter" max="100" value="{{ item.share }}">{{ item.share }}%</progress>
+        </li>
+        {% endfor %}
+    </ul>
+</div>

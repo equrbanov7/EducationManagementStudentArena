@@ -132491,3 +132491,187 @@ msgstr "Bu müraciət artıq bağlanıb — başqası cavab verib. Səhifəni ye
 msgctxt "appeals.template"
 msgid "İmtahanı yükləyən"
 msgstr "İmtahanı yükləyən"
+
+msgctxt "profile.section"
+msgid "Giriş statistikası"
+msgstr "Giriş statistikası"
+
+msgctxt "accounts.login_stats"
+msgid "Ad, soyad və ya istifadəçi adı"
+msgstr "Ad, soyad və ya istifadəçi adı"
+
+msgctxt "accounts.login_stats"
+msgid "Brauzer"
+msgstr "Brauzer"
+
+msgctxt "accounts.login_stats"
+msgid "Brauzerin tam sətri (User-Agent)"
+msgstr "Brauzerin tam sətri (User-Agent)"
+
+msgctxt "accounts.login_stats"
+msgid "Bu bölmə yalnız RİM rəhbəri və superadmin üçündür."
+msgstr "Bu bölmə yalnız RİM rəhbəri və superadmin üçündür."
+
+msgctxt "accounts.login_stats"
+msgid "Cihaz"
+msgstr "Cihaz"
+
+msgctxt "accounts.login_stats"
+msgid "Digər"
+msgstr "Digər"
+
+msgctxt "accounts.login_stats"
+msgid "Excel-ə ixrac"
+msgstr "Excel-ə ixrac"
+
+msgctxt "accounts.login_stats"
+msgid "Fayl ilk %(n)s sətirlə məhdudlaşdırılıb — süzgəcləri daraldıb yenidən yükləyin."
+msgstr "Fayl ilk %(n)s sətirlə məhdudlaşdırılıb — süzgəcləri daraldıb yenidən yükləyin."
+
+msgctxt "accounts.login_stats"
+msgid "Fərqli IP"
+msgstr "Fərqli IP"
+
+msgctxt "accounts.login_stats"
+msgid "Giriş"
+msgstr "Giriş"
+
+msgctxt "accounts.login_stats"
+msgid "Giriş sayı"
+msgstr "Giriş sayı"
+
+msgctxt "accounts.login_stats"
+msgid "Giriş statistikasının ixracı"
+msgstr "Giriş statistikasının ixracı"
+
+msgctxt "accounts.login_stats"
+msgid "Hadisə"
+msgstr "Hadisə"
+
+msgctxt "accounts.login_stats"
+msgid "Hamısı"
+msgstr "Hamısı"
+
+msgctxt "accounts.login_stats"
+msgid "IP ünvanı"
+msgstr "IP ünvanı"
+
+msgctxt "accounts.login_stats"
+msgid "Kompüter"
+msgstr "Kompüter"
+
+msgctxt "accounts.login_stats"
+msgid "Kənar (internet)"
+msgstr "Kənar (internet)"
+
+msgctxt "accounts.login_stats"
+msgid "Mobil (telefon / planşet)"
+msgstr "Mobil (telefon / planşet)"
+
+msgctxt "accounts.login_stats"
+msgid "Mobil cihaz"
+msgstr "Mobil cihaz"
+
+msgctxt "accounts.login_stats"
+msgid "Müəllim"
+msgstr "Müəllim"
+
+msgctxt "accounts.login_stats"
+msgid "Naməlum"
+msgstr "Naməlum"
+
+msgctxt "accounts.login_stats"
+msgid "Növ / rol"
+msgstr "Növ / rol"
+
+msgctxt "accounts.login_stats"
+msgid "Nəticə: %(n)s qeyd"
+msgstr "Nəticə: %(n)s qeyd"
+
+msgctxt "accounts.login_stats"
+msgid "Rol"
+msgstr "Rol"
+
+msgctxt "accounts.login_stats"
+msgid "Sistem / cihaz"
+msgstr "Sistem / cihaz"
+
+msgctxt "accounts.login_stats"
+msgid "Sistemə hər giriş və çıxış vaxt, istifadəçi, IP ünvanı, şəbəkə (universitet daxili / kənar), brauzer, əməliyyat sistemi və cihazla burada görünür. İstifadəçinin adına və ya IP-yə basın — siyahı onun izinə süzülür."
+msgstr "Sistemə hər giriş və çıxış vaxt, istifadəçi, IP ünvanı, şəbəkə (universitet daxili / kənar), brauzer, əməliyyat sistemi və cihazla burada görünür. İstifadəçinin adına və ya IP-yə basın — siyahı onun izinə süzülür."
+
+msgctxt "accounts.login_stats"
+msgid "Süzgəcə uyğun giriş qeydi yoxdur"
+msgstr "Süzgəcə uyğun giriş qeydi yoxdur"
+
+msgctxt "accounts.login_stats"
+msgid "Tarix aralığını genişləndirin və ya «Sıfırla» basın."
+msgstr "Tarix aralığını genişləndirin və ya «Sıfırla» basın."
+
+msgctxt "accounts.login_stats"
+msgid "Tarixdən"
+msgstr "Tarixdən"
+
+msgctxt "accounts.login_stats"
+msgid "Tarixədək"
+msgstr "Tarixədək"
+
+msgctxt "accounts.login_stats"
+msgid "Tələbə"
+msgstr "Tələbə"
+
+msgctxt "accounts.login_stats"
+msgid "Universitet daxili"
+msgstr "Universitet daxili"
+
+msgctxt "accounts.login_stats"
+msgid "Vaxt"
+msgstr "Vaxt"
+
+msgctxt "accounts.login_stats"
+msgid "Yer (şəbəkə)"
+msgstr "Yer (şəbəkə)"
+
+msgctxt "accounts.login_stats"
+msgid "hesab"
+msgstr "hesab"
+
+msgctxt "accounts.login_stats"
+msgid "məs. 10.1.2 və ya tam IP"
+msgstr "məs. 10.1.2 və ya tam IP"
+
+msgctxt "accounts.login_stats"
+msgid "Çıxış"
+msgstr "Çıxış"
+
+msgctxt "accounts.login_stats"
+msgid "Çıxış sayı"
+msgstr "Çıxış sayı"
+
+msgctxt "accounts.login_stats"
+msgid "İnzibati əməkdaş"
+msgstr "İnzibati əməkdaş"
+
+msgctxt "accounts.login_stats"
+msgid "İstifadəçi"
+msgstr "İstifadəçi"
+
+msgctxt "accounts.login_stats"
+msgid "İstifadəçi adı"
+msgstr "İstifadəçi adı"
+
+msgctxt "accounts.login_stats"
+msgid "İstifadəçi növü"
+msgstr "İstifadəçi növü"
+
+msgctxt "accounts.login_stats"
+msgid "Əməliyyat sistemi"
+msgstr "Əməliyyat sistemi"
+
+msgctxt "accounts.login_stats"
+msgid "Ən çox daxil olan istifadəçilər"
+msgstr "Ən çox daxil olan istifadəçilər"
+
+msgctxt "accounts.login_stats"
+msgid "Ən çox giriş olan IP-lər"
+msgstr "Ən çox giriş olan IP-lər"

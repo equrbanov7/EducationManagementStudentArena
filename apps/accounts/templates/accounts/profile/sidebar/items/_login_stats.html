@@ -1,0 +1,15 @@
+{% load i18n nav_icons %}
+{% comment %}2026-12-19 (sahib): «Giriş statistikası» — sayta daxil olanların izi (IP, yer, brauzer, istifadəçi növü);
+yalnız RİM rəhbəri / superadmin (qapı: rbac_sections.py).{% endcomment %}
+{% if 'login-stats' in allowed_sections %}
+<li class="sidebar-menu-item">
+    <a href="{{ profile_base_url }}?section=login-stats"
+       data-section="login-stats"
+       data-title="{% trans 'Giriş statistikası' context 'profile.section' %}"
+       data-source-url="{{ profile_base_url }}?section=login-stats"
+       class="sidebar-menu-link js-profile-section-link {% if active_section == 'login-stats' %}active{% endif %}">
+        {% nav_icon "user-search" "sidebar-menu-icon" %}
+        <span class="sidebar-menu-text">{% trans "Giriş statistikası" context "profile.section" %}</span>
+    </a>
+</li>
+{% endif %}
