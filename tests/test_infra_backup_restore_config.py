@@ -200,7 +200,6 @@ def test_offsite_backup_unconfigured_writes_zero_metric_and_fails(tmp_path):
     assert "emsarena_offsite_backup_configured 0\n" in metrics
 
 
-
 # ── 2026-12-19: off-site hələ qurulmayıb → kritik deyil, həftəlik xatırlatma ──
 REMOTE_DEPLOY = ROOT / "scripts/deploy/remote_deploy.sh"
 OFFSITE_SETUP_WORKFLOW = ROOT / ".github/workflows/offsite-backup-setup.yml"
@@ -250,6 +249,7 @@ def test_offsite_alerts_respect_the_setup_pending_marker():
     # həftəlik marşrut ümumi OffsiteBackup.* (24h) və critical (1h) marşrutlarından ƏVVƏL olmalıdır
     assert weekly < names.index('alertname =~ "OffsiteBackup.*|RestoreDrillOverdue"')
     assert weekly < names.index('severity = "critical"')
+
 
 def test_restore_drill_rejects_unsafe_scratch_db_name_before_connecting(tmp_path):
     dump = tmp_path / "toy.sql.gz"
