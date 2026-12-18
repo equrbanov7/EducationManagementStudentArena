@@ -67,6 +67,7 @@ def build_handover_section(request, section, *, active_organization, allowed_sec
     section["options_url"] = reverse("accounts:handover_options")
     section["history_url"] = reverse("accounts:handover_history")
     section["action_url"] = reverse("accounts:handover_action")
+    section["preview_url"] = reverse("accounts:handover_preview")  # 2026-12-18: saat + yük bloku
     section["default_page_size"] = DEFAULT_PAGE_SIZE
     section["min_reason_length"] = handover_read.MIN_REASON_LENGTH
     section["max_reason_length"] = handover_read.MAX_REASON_LENGTH

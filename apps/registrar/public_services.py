@@ -117,6 +117,7 @@ from .journal_assignment_sources import register_teacher_journal_plan_hours  # n
 from .journal_workload_shares import sync_workload_journal_shares  # noqa: F401
 from .movements import RULES  # noqa: F401
 from .page_contexts import _season_label as season_label  # noqa: F401
+from .plan_hours import curriculum_hours_for_offering  # noqa: F401
 from .plan_hours import plan_hours_for_offering  # noqa: F401
 from .plan_hours import program_for_offering  # noqa: F401
 from .plan_hours import workload_hours_for_offering  # noqa: F401
@@ -242,6 +243,7 @@ __all__ = [
     "plan_hours_by_offering",
     "refresh_offering_syllabus_plan_hours",
     "plan_hours_for_offering",
+    "curriculum_hours_for_offering",
     "inspect_reaudit_exam_target",
     "effective_exam_score",
     "choose_syllabus_carry_source",

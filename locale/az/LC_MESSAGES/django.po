@@ -132328,3 +132328,133 @@ msgstr "Auditoriya:"
 msgctxt "announcements.cabinet"
 msgid "bütün təşkilat"
 msgstr "bütün təşkilat"
+
+msgctxt "accounts.handover"
+msgid "Praktiki məşğələ"
+msgstr "Praktiki məşğələ"
+
+msgctxt "accounts.handover"
+msgid "Fənnin saatı (bir qrup)"
+msgstr "Fənnin saatı (bir qrup)"
+
+msgctxt "accounts.handover"
+msgid "Bu jurnalın yükü (bölünmə ilə)"
+msgstr "Bu jurnalın yükü (bölünmə ilə)"
+
+msgctxt "accounts.handover"
+msgid "saat"
+msgstr "saat"
+
+msgctxt "accounts.handover"
+msgid "Cəmi"
+msgstr "Cəmi"
+
+msgctxt "accounts.handover"
+msgid "Yükdə kim aparır"
+msgstr "Yükdə kim aparır"
+
+msgctxt "accounts.handover"
+msgid "Vakant"
+msgstr "Vakant"
+
+msgctxt "accounts.handover"
+msgid "bölünməyib"
+msgstr "bölünməyib"
+
+msgctxt "accounts.handover"
+msgid "patok"
+msgstr "patok"
+
+msgctxt "accounts.handover"
+msgid "Yeni müəllim bu jurnalda"
+msgstr "Yeni müəllim bu jurnalda"
+
+msgctxt "accounts.handover"
+msgid "Yeni müəllimin illik yükü"
+msgstr "Yeni müəllimin illik yükü"
+
+msgctxt "accounts.handover"
+msgid "Köhnə müəllimin illik yükü"
+msgstr "Köhnə müəllimin illik yükü"
+
+msgctxt "accounts.handover"
+msgid "Vakant saatdan çıxır"
+msgstr "Vakant saatdan çıxır"
+
+msgctxt "accounts.handover"
+msgid "norma"
+msgstr "norma"
+
+msgctxt "accounts.handover"
+msgid "normadan artıq"
+msgstr "normadan artıq"
+
+msgctxt "accounts.handover"
+msgid "Yükün necə dəyişəcəyini görmək üçün yeni müəllimi seçin."
+msgstr "Yükün necə dəyişəcəyini görmək üçün yeni müəllimi seçin."
+
+msgctxt "accounts.handover"
+msgid "Yük bölgüsündə aç"
+msgstr "Yük bölgüsündə aç"
+
+msgctxt "accounts.handover"
+msgid "Yük sətri (redaktə icazəniz yoxdur)"
+msgstr "Yük sətri (redaktə icazəniz yoxdur)"
+
+msgctxt "accounts.handover"
+msgid "Təhvil yalnız jurnalı köçürür; «sonra» rəqəmi bu pay yükdə də yeni müəllimə keçəndə olacaq cəmdir. Yükü «Yük bölgüsü»ndə dəyişin."
+msgstr "Təhvil yalnız jurnalı köçürür; «sonra» rəqəmi bu pay yükdə də yeni müəllimə keçəndə olacaq cəmdir. Yükü «Yük bölgüsü»ndə dəyişin."
+
+msgctxt "accounts.handover"
+msgid "Yükdə sətir yoxdur"
+msgstr "Yükdə sətir yoxdur"
+
+msgctxt "accounts.handover"
+msgid "Saatlar hesablanır…"
+msgstr "Saatlar hesablanır…"
+
+msgctxt "accounts.handover"
+msgid "Saatları yükləmək alınmadı."
+msgstr "Saatları yükləmək alınmadı."
+
+msgctxt "accounts.handover"
+msgid "Bu fənn üçün «Yük bölgüsü»ndə sətir tapılmadı — saat və yük proqnozu yoxdur. Kafedra yükü daxil etməlidir."
+msgstr "Bu fənn üçün «Yük bölgüsü»ndə sətir tapılmadı — saat və yük proqnozu yoxdur. Kafedra yükü daxil etməlidir."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "Tədris planında: %(plan)s; yükdə: %(load)s. Yükdə səhv varsa «Yük bölgüsü»ndə düzəldin."
+msgstr "Tədris planında: %(plan)s; yükdə: %(load)s. Yükdə səhv varsa «Yük bölgüsü»ndə düzəldin."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "Rəsmi saat: %(official)s; jurnalda keçiləcək plan: %(plan)s (fərqi «Passiv» dərslər doldurur)."
+msgstr "Rəsmi saat: %(official)s; jurnalda keçiləcək plan: %(plan)s (fərqi «Passiv» dərslər doldurur)."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "%(kind)s: yükdə bu qrup üçün plandan çox saat bölünüb — təkrar sətir və ya səhv bölgü ola bilər."
+msgstr "%(kind)s: yükdə bu qrup üçün plandan çox saat bölünüb — təkrar sətir və ya səhv bölgü ola bilər."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "Patok: mühazirə %(groups)s ilə ortaqdır — yükdə bir dəfə sayılır."
+msgstr "Patok: mühazirə %(groups)s ilə ortaqdır — yükdə bir dəfə sayılır."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "%(kind)s: %(hours)d saatlıq bölgünün hansı qrupa aid olduğu yükdə aydın yazılmayıb."
+msgstr "%(kind)s: %(hours)d saatlıq bölgünün hansı qrupa aid olduğu yükdə aydın yazılmayıb."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "%(kind)s: jurnalda %(journal)s aparır, yükdə isə %(load)s."
+msgstr "%(kind)s: jurnalda %(journal)s aparır, yükdə isə %(load)s."
+
+msgctxt "accounts.handover"
+msgid "vakant"
+msgstr "vakant"
+
+msgctxt "accounts.handover"
+msgid "Saat və dərs yükü"
+msgstr "Saat və dərs yükü"

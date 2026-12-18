@@ -133147,3 +133147,133 @@ msgstr "Audience:"
 msgctxt "announcements.cabinet"
 msgid "bütün təşkilat"
 msgstr "the whole organization"
+
+msgctxt "accounts.handover"
+msgid "Praktiki məşğələ"
+msgstr "Practical session"
+
+msgctxt "accounts.handover"
+msgid "Fənnin saatı (bir qrup)"
+msgstr "Subject hours (one group)"
+
+msgctxt "accounts.handover"
+msgid "Bu jurnalın yükü (bölünmə ilə)"
+msgstr "This journal's load (with splits)"
+
+msgctxt "accounts.handover"
+msgid "saat"
+msgstr "h"
+
+msgctxt "accounts.handover"
+msgid "Cəmi"
+msgstr "Total"
+
+msgctxt "accounts.handover"
+msgid "Yükdə kim aparır"
+msgstr "Who teaches it in the load"
+
+msgctxt "accounts.handover"
+msgid "Vakant"
+msgstr "Vacant"
+
+msgctxt "accounts.handover"
+msgid "bölünməyib"
+msgstr "not assigned"
+
+msgctxt "accounts.handover"
+msgid "patok"
+msgstr "joint lecture"
+
+msgctxt "accounts.handover"
+msgid "Yeni müəllim bu jurnalda"
+msgstr "New teacher in this journal"
+
+msgctxt "accounts.handover"
+msgid "Yeni müəllimin illik yükü"
+msgstr "New teacher's annual load"
+
+msgctxt "accounts.handover"
+msgid "Köhnə müəllimin illik yükü"
+msgstr "Previous teacher's annual load"
+
+msgctxt "accounts.handover"
+msgid "Vakant saatdan çıxır"
+msgstr "Taken from vacant hours"
+
+msgctxt "accounts.handover"
+msgid "norma"
+msgstr "norm"
+
+msgctxt "accounts.handover"
+msgid "normadan artıq"
+msgstr "over the norm"
+
+msgctxt "accounts.handover"
+msgid "Yükün necə dəyişəcəyini görmək üçün yeni müəllimi seçin."
+msgstr "Pick the new teacher to see how the load changes."
+
+msgctxt "accounts.handover"
+msgid "Yük bölgüsündə aç"
+msgstr "Open in load distribution"
+
+msgctxt "accounts.handover"
+msgid "Yük sətri (redaktə icazəniz yoxdur)"
+msgstr "Load row (you cannot edit it)"
+
+msgctxt "accounts.handover"
+msgid "Təhvil yalnız jurnalı köçürür; «sonra» rəqəmi bu pay yükdə də yeni müəllimə keçəndə olacaq cəmdir. Yükü «Yük bölgüsü»ndə dəyişin."
+msgstr "The handover moves only the journal; the “after” figure is the total once this share also moves to the new teacher in the load. Change the load in “Load distribution”."
+
+msgctxt "accounts.handover"
+msgid "Yükdə sətir yoxdur"
+msgstr "No load row"
+
+msgctxt "accounts.handover"
+msgid "Saatlar hesablanır…"
+msgstr "Calculating hours…"
+
+msgctxt "accounts.handover"
+msgid "Saatları yükləmək alınmadı."
+msgstr "Could not load the hours."
+
+msgctxt "accounts.handover"
+msgid "Bu fənn üçün «Yük bölgüsü»ndə sətir tapılmadı — saat və yük proqnozu yoxdur. Kafedra yükü daxil etməlidir."
+msgstr "No row for this subject in “Load distribution” — no hours or load forecast. The chair must enter the load."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "Tədris planında: %(plan)s; yükdə: %(load)s. Yükdə səhv varsa «Yük bölgüsü»ndə düzəldin."
+msgstr "Curriculum: %(plan)s; load: %(load)s. If the load is wrong, fix it in “Load distribution”."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "Rəsmi saat: %(official)s; jurnalda keçiləcək plan: %(plan)s (fərqi «Passiv» dərslər doldurur)."
+msgstr "Official hours: %(official)s; journal plan: %(plan)s (the gap is filled by “Passive” lessons)."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "%(kind)s: yükdə bu qrup üçün plandan çox saat bölünüb — təkrar sətir və ya səhv bölgü ola bilər."
+msgstr "%(kind)s: more hours are assigned for this group than planned — possibly a duplicate row or a wrong split."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "Patok: mühazirə %(groups)s ilə ortaqdır — yükdə bir dəfə sayılır."
+msgstr "Joint lecture with %(groups)s — counted once in the load."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "%(kind)s: %(hours)d saatlıq bölgünün hansı qrupa aid olduğu yükdə aydın yazılmayıb."
+msgstr "%(kind)s: the load does not say which group %(hours)d assigned hours belong to."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "%(kind)s: jurnalda %(journal)s aparır, yükdə isə %(load)s."
+msgstr "%(kind)s: the journal is held by %(journal)s, the load says %(load)s."
+
+msgctxt "accounts.handover"
+msgid "vakant"
+msgstr "vacant"
+
+msgctxt "accounts.handover"
+msgid "Saat və dərs yükü"
+msgstr "Hours and teaching load"
