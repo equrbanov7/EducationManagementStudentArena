@@ -133480,3 +133480,28 @@ msgstr "вакансия"
 msgctxt "accounts.handover"
 msgid "Saat və dərs yükü"
 msgstr "Часы и учебная нагрузка"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "imtahan balı hələ yazılmayıb"
+msgstr "балл за экзамен ещё не внесён"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "İmtahana buraxılmayıb"
+msgstr "Не допущены к экзамену"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "q/b-dən kəsilib · A–F-ə daxil deyil"
+msgstr "отчислены по пропускам · не входят в A–F"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "Ən çox q/b-dən kəsilən — fənlər"
+msgstr "Больше всего не допущено по пропускам — предметы"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "Ən çox q/b-dən kəsilən — müəllimlər"
+msgstr "Больше всего не допущено по пропускам — преподаватели"

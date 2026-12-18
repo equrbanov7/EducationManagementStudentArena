@@ -24,7 +24,7 @@ C2 = "00000000-0000-0000-0000-0000000000d2"
 INSTRUCTORS = {"o1": ("7", "Əli Məmmədov"), "o2": ("8", "Leyla Həsənova")}  # o3 — müəllimsiz
 
 
-def _row(index, student, offering, total, letter, *, status="passed", kind="written", entry=40, exam=None):
+def _row(index, student, offering, total, letter, *, status="passed", kind="written", entry=40, exam=None, reason=""):
     values = dict.fromkeys(final_results.ROW_FIELDS)
     values.update(
         id=f"e{index}",
@@ -36,6 +36,7 @@ def _row(index, student, offering, total, letter, *, status="passed", kind="writ
         letter=letter,
         status=status,
         kind=kind,
+        reason=reason,
     )
     return tuple(values[name] for name in final_results.ROW_FIELDS)
 
@@ -99,6 +100,44 @@ class LettersAndSummaryTests(SimpleTestCase):
         # Reytinqlər hərf filtrindən asılı deyil (pay — fənnin bütün nəticələrinə görə).
         self.assertEqual(payload["rankings"], _analyze()["rankings"])
         self.assertNotIn("practical", [item["form"] for item in payload["forms"]])
+
+
+class NotAdmittedTests(SimpleTestCase):
+    """Sahib 2026-12-18: q/b-dən kəsilən (imtahana buraxılmayıb) A–F / F reytinqinə düşmür, ayrıca sayılır."""
+
+    def _rows(self):
+        return _base_rows() + [
+            _row(20, "q1", "o2", 30, "F", status="failed", reason="qb"),
+            _row(21, "q2", "o2", 25, "F", status="failed", reason="qb"),
+            _row(22, "q3", "o3", 20, "F", status="failed", reason="qb"),
+            _row(23, "q1", "o1", 18, "F", status="failed", reason="qb"),
+        ]
+
+    def test_barred_rows_are_counted_apart_from_letters_and_pass_rate(self):
+        base, payload = _analyze(), _analyze(self._rows())
+        self.assertEqual(payload["letters"]["counts"], base["letters"]["counts"])
+        self.assertEqual(payload["summary"]["count"], base["summary"]["count"])
+        self.assertEqual(payload["summary"]["pass_pct"], base["summary"]["pass_pct"])
+        self.assertEqual(payload["summary"]["fail"], 2)
+        self.assertEqual(payload["forms"], base["forms"])
+        self.assertEqual(payload["pagination"]["count"], base["pagination"]["count"])
+        self.assertEqual(payload["rankings"]["subjects_most_f"], base["rankings"]["subjects_most_f"])
+        summary = payload["summary"]
+        self.assertEqual((summary["not_admitted"], summary["not_admitted_students"]), (4, 3))
+        self.assertEqual(summary["not_admitted_pct"], round(4 * 100 / 11, 1))
+        self.assertEqual(summary["no_result"], 1)
+
+    def test_qb_rankings_share_over_all_final_rows(self):
+        rankings = _analyze(self._rows())["rankings"]
+        subjects = [(item["name"], item["count"], item["total"]) for item in rankings["subjects_most_qb"]]
+        self.assertEqual(subjects, [("Kimya", 2, 5), ("Fizika", 2, 6)])
+        teachers = [(item["id"], item["count"], item["share"]) for item in rankings["teachers_most_qb"]]
+        self.assertEqual(teachers, [("8", 2, 40.0), ("7", 1, 25.0)])
+
+    def test_exam_fail_stays_f_and_no_barred_means_zero(self):
+        payload = _analyze()
+        self.assertEqual((payload["summary"]["not_admitted"], payload["summary"]["not_admitted_pct"]), (0, 0.0))
+        self.assertEqual(payload["rankings"]["subjects_most_qb"], [])
 
 
 class FormsTests(SimpleTestCase):

@@ -132368,3 +132368,28 @@ msgstr "boş kadro"
 msgctxt "accounts.handover"
 msgid "Saat və dərs yükü"
 msgstr "Saatler ve ders yükü"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "imtahan balı hələ yazılmayıb"
+msgstr "sınav puanı henüz girilmedi"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "İmtahana buraxılmayıb"
+msgstr "Sınava alınmadı"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "q/b-dən kəsilib · A–F-ə daxil deyil"
+msgstr "devamsızlıktan kaldı · A–F'ye dahil değil"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "Ən çox q/b-dən kəsilən — fənlər"
+msgstr "Devamsızlıktan en çok kalan — dersler"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "Ən çox q/b-dən kəsilən — müəllimlər"
+msgstr "Devamsızlıktan en çok kalan — öğretmenler"

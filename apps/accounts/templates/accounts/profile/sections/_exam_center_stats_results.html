@@ -39,7 +39,10 @@ Mətnlər `.js-ecsr-i18n` JSON blokundadır (CSP: inline skript/üslub YOXDUR).
     "pass": "{% trans 'Keçib'|escapejs context 'exams.center.stats.results' %}",
     "pass_lc": "{% trans 'keçib'|escapejs context 'exams.center.stats.results' %}",
     "fail_lc": "{% trans 'kəsilib'|escapejs context 'exams.center.stats.results' %}",
-    "no_result": "{% trans 'Nəticəsiz'|escapejs context 'exams.center.stats.results' %}"
+    "no_result": "{% trans 'Nəticəsiz'|escapejs context 'exams.center.stats.results' %}",
+    "no_result_note": "{% trans 'imtahan balı hələ yazılmayıb'|escapejs context 'exams.center.stats.results' %}",
+    "not_admitted": "{% trans 'İmtahana buraxılmayıb'|escapejs context 'exams.center.stats.results' %}",
+    "not_admitted_note": "{% trans 'q/b-dən kəsilib · A–F-ə daxil deyil'|escapejs context 'exams.center.stats.results' %}"
   }</script>
 
   <div class="ecsr__head">
@@ -161,6 +164,8 @@ Mətnlər `.js-ecsr-i18n` JSON blokundadır (CSP: inline skript/üslub YOXDUR).
       <div class="ecsr-rank"><h5>{% trans "Ən yüksək orta yekun — fənlər" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="subjects_best_avg"></ol></div>
       <div class="ecsr-rank"><h5>{% trans "Ən aşağı orta yekun — fənlər" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="subjects_worst_avg"></ol></div>
       <div class="ecsr-rank"><h5>{% trans "Formalar orta yekuna görə" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="forms_by_avg"></ol></div>
+      <div class="ecsr-rank"><h5>{% trans "Ən çox q/b-dən kəsilən — fənlər" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="subjects_most_qb"></ol></div>
+      <div class="ecsr-rank"><h5>{% trans "Ən çox q/b-dən kəsilən — müəllimlər" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="teachers_most_qb"></ol></div>
     </div>
 
     <h4 class="ecsr__subhead">{% trans "Tələbələr" context "exams.center.stats.results" %}</h4>

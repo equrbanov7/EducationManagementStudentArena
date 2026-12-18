@@ -32,6 +32,8 @@
         subjects_most_f: "share",
         teachers_most_a: "share",
         teachers_most_f: "share",
+        subjects_most_qb: "share",
+        teachers_most_qb: "share",
         subjects_best_avg: "avg_total",
         subjects_worst_avg: "avg_total",
         forms_by_avg: "avg_total"
@@ -382,7 +384,15 @@
                 note: nf(s.pass) + " " + (T.pass_lc || "") + " · " + nf(s.fail) + " " + (T.fail_lc || ""),
                 tone: "accent-success"
             }));
-            kpis.appendChild(kpi(T.no_result, nf(s.no_result), { tone: Number(s.no_result) > 0 ? "accent-warning" : "" }));
+            /* Sahib 2026-12-18: q/b-dən kəsilən = imtahana buraxılmayıb — F deyil, ayrıca kart. */
+            kpis.appendChild(kpi(T.not_admitted, nf(s.not_admitted), {
+                note: (s.not_admitted_pct != null ? pct(s.not_admitted_pct) + " · " : "") + (T.not_admitted_note || ""),
+                tone: Number(s.not_admitted) > 0 ? "accent-danger" : ""
+            }));
+            kpis.appendChild(kpi(T.no_result, nf(s.no_result), {
+                note: T.no_result_note || "",
+                tone: Number(s.no_result) > 0 ? "accent-warning" : ""
+            }));
 
             var formsBody = view.querySelector("[data-ecsr-forms-rows]");
             formsBody.textContent = "";

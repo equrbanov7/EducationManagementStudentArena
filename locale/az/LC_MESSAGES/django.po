@@ -132458,3 +132458,28 @@ msgstr "vakant"
 msgctxt "accounts.handover"
 msgid "Saat və dərs yükü"
 msgstr "Saat və dərs yükü"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "imtahan balı hələ yazılmayıb"
+msgstr "imtahan balı hələ yazılmayıb"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "İmtahana buraxılmayıb"
+msgstr "İmtahana buraxılmayıb"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "q/b-dən kəsilib · A–F-ə daxil deyil"
+msgstr "q/b-dən kəsilib · A–F-ə daxil deyil"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "Ən çox q/b-dən kəsilən — fənlər"
+msgstr "Ən çox q/b-dən kəsilən — fənlər"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "Ən çox q/b-dən kəsilən — müəllimlər"
+msgstr "Ən çox q/b-dən kəsilən — müəllimlər"

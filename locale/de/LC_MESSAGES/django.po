@@ -134962,3 +134962,28 @@ msgstr "unbesetzt"
 msgctxt "accounts.handover"
 msgid "Saat və dərs yükü"
 msgstr "Stunden und Lehrlast"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "imtahan balı hələ yazılmayıb"
+msgstr "Prüfungsnote noch nicht eingetragen"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "İmtahana buraxılmayıb"
+msgstr "Nicht zur Prüfung zugelassen"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "q/b-dən kəsilib · A–F-ə daxil deyil"
+msgstr "wegen Fehlzeiten durchgefallen · nicht in A–F gezählt"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "Ən çox q/b-dən kəsilən — fənlər"
+msgstr "Meiste Ausfälle wegen Fehlzeiten — Fächer"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "Ən çox q/b-dən kəsilən — müəllimlər"
+msgstr "Meiste Ausfälle wegen Fehlzeiten — Lehrkräfte"

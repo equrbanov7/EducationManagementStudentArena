@@ -19,7 +19,12 @@ Dövr: ``year`` + ``semester`` → ``result_analytics_common.periods_for``; ``se
 Saf hissə — :func:`analyze` ``(datasets, params, instructors)`` — sorğusuzdur (dəst lüğətləri + açılış → müəllim
 xəritəsi), test üçün ayrıca çağırılır. Qaydalar:
 
-* ``status == "none"`` olan sətir (nəticə yoxdur) yalnız ``summary.no_result``-da sayılır;
+* ``status == "none"`` olan sətir (nəticə yoxdur — imtahan balı hələ yazılmayıb) yalnız ``summary.no_result``-da
+  sayılır;
+* q/b-dən kəsilən sətir (``reason == "qb"`` — imtahana buraxılmayıb) A–F-ə, keçid faizinə, formalara, hərf
+  sıralamalarına və tələbə siyahısına DÜŞMÜR (sahib 2026-12-18: «ayrıca göstər») — yalnız
+  ``summary.not_admitted`` və ``rankings.subjects_most_qb`` / ``teachers_most_qb``-də sayılır (pay — fənnin /
+  müəllimin bütün yekun sətirlərinə, buraxılmayanlar daxil, görə);
 * ``letters.counts`` hərf filtrindən ƏVVƏL hesablanır (qrafik həmişə bütün hərfləri göstərir); ``summary`` də
   hərf filtrindən əvvəldir. ``forms``, ``rankings`` və ``rows`` isə seçilmiş hərflərin sətirləri üzrədir;
 * sıralamalarda ``total`` — həmin fənnin / müəllimin (hərf filtrindən sonrakı) nəticə sayı, ``share`` —
@@ -61,6 +66,9 @@ _I_TOTAL = _IDX["total"]
 _I_LETTER = _IDX["letter"]
 _I_STATUS = _IDX["status"]
 _I_KIND = _IDX["kind"]
+_I_REASON = _IDX["reason"]
+#: ``final_results`` səbəb kodu: davamiyyətdən (q/b) kəsilib — imtahana buraxılmayıb.
+REASON_NOT_ADMITTED = "qb"
 
 
 # ── Parametrlər ─────────────────────────────────────────────────────────────
@@ -151,6 +159,23 @@ class _Agg:
         return _avg(self.total_sum, self.total_n)
 
 
+class _QbAgg:
+    """Buraxılmayanlar sayğacı: ``qb`` — q/b-dən kəsilən, ``total`` — bütün yekun sətirləri (buraxılmayanlar daxil)."""
+
+    __slots__ = ("name", "qb", "total")
+
+    def __init__(self, name=""):
+        self.name = name
+        self.qb = self.total = 0
+
+
+def _qb_add(items, key, name, barred):
+    agg = items.get(key) or items.setdefault(key, _QbAgg(name))
+    agg.total += 1
+    if barred:
+        agg.qb += 1
+
+
 def _avg(total, count):
     return round(total / count, 1) if count else None
 
@@ -231,6 +256,10 @@ def analyze(datasets, params, instructors) -> dict:
     summary = _Agg()
     students: set = set()
     no_result = failed = 0
+    not_admitted: set = set()
+    not_admitted_count = 0
+    qb_subjects: dict = {}
+    qb_teachers: dict = {}
     forms: dict = {FORM_ALL: _Agg()}
     all_forms: dict = {}
     subjects: dict = {}
@@ -240,6 +269,15 @@ def analyze(datasets, params, instructors) -> dict:
         status = row[_I_STATUS]
         if status == "none":
             no_result += 1
+            continue
+        barred = status == "failed" and row[_I_REASON] == REASON_NOT_ADMITTED
+        _qb_add(qb_subjects, meta[0], meta[1], barred)
+        if instructor is not None:
+            _qb_add(qb_teachers, instructor[0], instructor[1], barred)
+        if barred:
+            # İmtahana buraxılmayıb — imtahan nəticəsi deyil: A–F / keçid faizi / reytinqlərə düşmür.
+            not_admitted_count += 1
+            not_admitted.add(row[_I_STUDENT])
             continue
         summary.add(row)
         students.add(row[_I_STUDENT])
@@ -268,6 +306,9 @@ def analyze(datasets, params, instructors) -> dict:
             "fail": failed,
             "pass_pct": _pct(summary.passed, summary.count),
             "no_result": no_result,
+            "not_admitted": not_admitted_count,
+            "not_admitted_students": len(not_admitted),
+            "not_admitted_pct": _pct(not_admitted_count, summary.count + not_admitted_count),
         },
         "letters": {
             "labels": list(LETTERS),
@@ -283,6 +324,8 @@ def analyze(datasets, params, instructors) -> dict:
             "subjects_best_avg": _avg_rank(subjects, best=True),
             "subjects_worst_avg": _avg_rank(subjects, best=False),
             "forms_by_avg": _forms_by_avg(all_forms),
+            "subjects_most_qb": _qb_rank(qb_subjects),
+            "teachers_most_qb": _qb_rank(qb_teachers),
         },
         "rows": rows,
         "pagination": pagination,
@@ -323,6 +366,17 @@ def _count_rank(items, letter) -> list:
         }
         for key, agg in items.items()
         if agg.letters[letter]
+    ]
+    entries.sort(key=lambda item: (-item["count"], -(item["share"] or 0), item["name"].casefold()))
+    return entries[:RANK_LIMIT]
+
+
+def _qb_rank(items) -> list:
+    """Ən çox q/b-dən kəsilən (azalan) — sayı 0 olanlar düşmür; pay — bütün yekun sətirlərinə görə."""
+    entries = [
+        {"id": key, "name": agg.name, "count": agg.qb, "total": agg.total, "share": _pct(agg.qb, agg.total)}
+        for key, agg in items.items()
+        if agg.qb
     ]
     entries.sort(key=lambda item: (-item["count"], -(item["share"] or 0), item["name"].casefold()))
     return entries[:RANK_LIMIT]

@@ -133277,3 +133277,28 @@ msgstr "vacant"
 msgctxt "accounts.handover"
 msgid "Saat və dərs yükü"
 msgstr "Hours and teaching load"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "imtahan balı hələ yazılmayıb"
+msgstr "exam score not entered yet"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "İmtahana buraxılmayıb"
+msgstr "Not admitted to exam"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "q/b-dən kəsilib · A–F-ə daxil deyil"
+msgstr "failed for absences · not counted in A–F"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "Ən çox q/b-dən kəsilən — fənlər"
+msgstr "Most failed for absences — subjects"
+
+#: apps/accounts/templates/accounts/profile/sections/_exam_center_stats_results.html
+msgctxt "exams.center.stats.results"
+msgid "Ən çox q/b-dən kəsilən — müəllimlər"
+msgstr "Most failed for absences — teachers"
