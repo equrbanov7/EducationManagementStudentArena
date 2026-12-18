@@ -756,6 +756,10 @@ class MutatingGetRouteScanTests(TestCase):
         # DİQQƏT: `require_GET` qəsdən `guard` regex-inə SALINMIR — GET-only marşrut
         # mutasiya edirsə, təhlükə məhz odur (bax `live_create_session_by_slug`).
         "workload:my_export",
+        # 2026-12-19 «Bildiriş N nəfərə gedəcək»: yalnız say oxuyur; skanı yandıran
+        # `UserProfile.get_or_create` — profil sətri istənilən kabinet açılışında da yaranır
+        # (statistics_export_csv ilə eyni nümunə). Bildiriş göndərmir, heç nə dəyişmir.
+        "accounts:publish_notification_recipient_count",
     }
 
     def test_no_unreviewed_mutating_get_route_exists(self):
