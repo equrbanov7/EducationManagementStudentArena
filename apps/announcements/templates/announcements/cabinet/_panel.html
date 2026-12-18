@@ -2,8 +2,8 @@
 {% comment %}«Elanlar» kabinet paneli. `?elan=<id>` → detal, əks halda siyahı (1-ci səhifə server
 tərəfdə render olunur; filtr/axtarış/səhifələmə `list.js` ilə `/elanlar/api/list/`-dən gəlir).
 Stil və skriptlər xarici fayldadır və panelin İÇİNDƏDİR (AJAX swap-dan sonra da işləsin).{% endcomment %}
-<link rel="stylesheet" href="{% static 'announcements/css/announcements.css' %}?v=20261208-grid">
-<link rel="stylesheet" href="{% static 'announcements/css/announcements_grid.css' %}?v=20261208-1">
+<link rel="stylesheet" href="{% static 'announcements/css/announcements.css' %}?v=20261218-scope">
+<link rel="stylesheet" href="{% static 'announcements/css/announcements_grid.css' %}?v=20261218-scope">
 {% announcements_panel as ann %}
 {% if not ann.available %}
 <p class="ann-note" role="status">{% trans "Elanlar üçün aktiv təşkilat konteksti tapılmadı." context "announcements.cabinet" %}</p>
@@ -24,12 +24,12 @@ Stil və skriptlər xarici fayldadır və panelin İÇİNDƏDİR (AJAX swap-dan 
         </div>
         {% endif %}
     </header>
-    {% include "announcements/cabinet/_filters.html" with params=ann.params categories=ann.categories %}
+    {% include "announcements/cabinet/_filters.html" with params=ann.params categories=ann.categories can_browse_all=ann.can_browse_all %}
     <div class="ann-results" data-ann-results aria-live="polite" aria-busy="false">
         {% include "announcements/cabinet/_list.html" with listing=ann.listing profile_base_url=ann.profile_base_url %}
     </div>
     <template data-ann-skeleton>{% include "announcements/cabinet/_skeleton.html" %}</template>
     <p class="ann-sr-only" data-ann-error-text hidden>{% trans "Elanları yükləmək alınmadı. Bir az sonra yenidən cəhd edin." context "announcements.cabinet" %}</p>
 </div>
-<script src="{% static 'announcements/js/list.js' %}?v=20261208-grid"></script>
+<script src="{% static 'announcements/js/list.js' %}?v=20261218-scope"></script>
 {% endif %}

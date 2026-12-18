@@ -155,6 +155,9 @@ STATE_DELETED = "deleted"
 
 #: Kabinet siyahısının filtr/sıralama dəyərləri (klientdən gələn hər şey bu dəstlərlə süzülür).
 USER_STATES = ("active", "expired", "all")
+#: Kabinet siyahısının əhatəsi (sahib 2026-12-18): «mine» — mənə ünvanlananlar (hamı üçün defolt);
+#: «all» — təşkilatdakı bütün dərc olunmuş elanlar (yalnız ``announcement.manage`` sahiblərinə, əhatəsi ilə).
+LIST_SCOPES = ("mine", "all")
 SORTS = ("new", "deadline", "priority")
 MANAGE_STATES = ("all", "draft", "scheduled", "active", "expired", "archived", "deleted")
 

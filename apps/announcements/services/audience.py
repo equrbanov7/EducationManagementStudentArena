@@ -162,6 +162,17 @@ def matches(families, units, viewer: Viewer) -> bool:
     return not units or bool(units & viewer.ancestors)
 
 
+def audience_summary(organization, announcement) -> dict:
+    """Detalda «Kimə ünvanlanıb» sətri: ailə adları + hədəf bölmə adları (boş bölmə = bütün təşkilat)."""
+    from .access import unit_rows
+
+    labels = dict(Audience.choices)
+    families = [str(labels[value]) for value in normalize_families(announcement.audience_families) if value in labels]
+    units = [str(unit) for unit in announcement.audience_units or []]
+    rows = unit_rows(organization, units)
+    return {"families": families, "units": sorted(rows[pk][0] for pk in rows), "whole_org": not units}
+
+
 def normalize_families(raw) -> list:
     values = raw if isinstance(raw, (list, tuple, set, frozenset)) else []
     return sorted({str(value) for value in values if str(value) in ALL_FAMILIES})
@@ -169,6 +180,7 @@ def normalize_families(raw) -> list:
 
 __all__ = [
     "EMPTY_VIEWER",
+    "audience_summary",
     "Viewer",
     "families_only",
     "family_of",

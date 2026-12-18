@@ -132979,6 +132979,38 @@ msgctxt "profile.publish_notification"
 msgid "Bütün əməkdaşlar"
 msgstr "Все сотрудники"
 
+msgctxt "announcements.cabinet"
+msgid "Hansı elanlar"
+msgstr "Какие объявления"
+
+msgctxt "announcements.cabinet"
+msgid "Mənə ünvanlananlar"
+msgstr "Адресованные мне"
+
+msgctxt "announcements.cabinet"
+msgid "«Bütün elanlar» — auditoriyasından asılı olmayaraq idarə etdiyiniz bütün dərc olunmuş elanlar."
+msgstr "«Все объявления» — все опубликованные объявления, которыми вы управляете, независимо от аудитории."
+
+msgctxt "announcements.cabinet"
+msgid "Hazırda aktiv elan yoxdur"
+msgstr "Сейчас нет активных объявлений"
+
+msgctxt "announcements.cabinet"
+msgid "Sizə ünvanlanmayıb"
+msgstr "Не адресовано вам"
+
+msgctxt "announcements.cabinet"
+msgid "Bu elan sizə ünvanlanmayıb — elanları idarə etdiyiniz üçün yalnız baxış rejimində görürsünüz."
+msgstr "Это объявление адресовано не вам — вы видите его только для просмотра, так как управляете объявлениями."
+
+msgctxt "announcements.cabinet"
+msgid "Auditoriya:"
+msgstr "Аудитория:"
+
+msgctxt "announcements.cabinet"
+msgid "bütün təşkilat"
+msgstr "вся организация"
+
 msgctxt "accounts.handover"
 msgid "Praktiki məşğələ"
 msgstr "Практическое занятие"

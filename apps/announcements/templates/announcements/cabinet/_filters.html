@@ -2,8 +2,20 @@
 {% comment %}Filtr paneli (sahib 2026-12-08: «İmtahanlarım»dakı kimi səliqəli, şəbəkə görünüşü defolt).
 1-ci sətir: axtarış (vahid EMSSearchInput) · vəziyyət · sıralama · görünüş (şəbəkə / siyahı).
 2-ci sətir: kateqoriya seqmenti (gizli `category` sahəsini doldurur) · «Oxunmamış», «Son tarixli»,
-«Təsdiq gözləyənlər» çipləri. Native select YOXDUR — layihənin bootstrap select komponenti. JS-siz də forma işləyir.{% endcomment %}
+«Təsdiq gözləyənlər» çipləri. Native select YOXDUR — layihənin bootstrap select komponenti. JS-siz də forma işləyir.
+Sahib 2026-12-18: elan idarə edənlərə (`can_browse_all`) ən üstdə «Mənə ünvanlananlar» ↔ «Bütün elanlar» açarı
+(gizli `scope` sahəsi); icazə serverdə yoxlanır, başqalarına açar render olunmur.{% endcomment %}
 <form class="ann-toolbar" data-ann-filters role="search" aria-label="{% trans 'Elan filtrləri' context 'announcements.cabinet' %}" novalidate>
+    {% if can_browse_all %}
+    <div class="ann-toolbar__row ann-toolbar__row--scope">
+        <input type="hidden" name="scope" value="{% if params.is_all %}all{% endif %}" data-ann-scope-field>
+        <div class="ann-seg ann-seg--scope" role="group" aria-label="{% trans 'Hansı elanlar' context 'announcements.cabinet' %}">
+            <button type="button" class="ann-seg__btn{% if not params.is_all %} is-on{% endif %}" data-ann-scope="" aria-pressed="{% if params.is_all %}false{% else %}true{% endif %}"><i class="fas fa-user-check" aria-hidden="true"></i> {% trans "Mənə ünvanlananlar" context "announcements.cabinet" %}</button>
+            <button type="button" class="ann-seg__btn{% if params.is_all %} is-on{% endif %}" data-ann-scope="all" aria-pressed="{% if params.is_all %}true{% else %}false{% endif %}"><i class="fas fa-layer-group" aria-hidden="true"></i> {% trans "Bütün elanlar" context "announcements.cabinet" %}</button>
+        </div>
+        <p class="ann-toolbar__scope-hint">{% trans "«Bütün elanlar» — auditoriyasından asılı olmayaraq idarə etdiyiniz bütün dərc olunmuş elanlar." context "announcements.cabinet" %}</p>
+    </div>
+    {% endif %}
     <div class="ann-toolbar__row">
         <div class="ann-toolbar__search">
             <i class="fas fa-magnifying-glass ann-toolbar__search-icon" aria-hidden="true"></i>
