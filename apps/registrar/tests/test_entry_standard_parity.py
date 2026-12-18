@@ -114,6 +114,8 @@ class _ParityChecks:
 
 class EntryStandardParityTest(_ParityChecks, EntryStandardFixture, TestCase):
     expected = EXPECTED_NEW
+    #: 5 + 5 fəndə yalnız bir növdə balı olan tələbə — qiyabi olub-olmadığı oxunur (sahib 2026-12-18, MR-001986).
+    part_time_lookup = True
     new_avg_total = "55.00"  # (65 + 50 + 50) / 3
 
 
