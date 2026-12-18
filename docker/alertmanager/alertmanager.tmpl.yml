@@ -40,6 +40,14 @@ route:
       group_wait: 10s
       group_interval: 1m
       repeat_interval: __WATCHDOG_REPEAT__
+    # 2026-12-18: off-site backup hələ qurulmayıb (B2 hesabı sahibdə gözləyir) —
+    # OffsiteBackup* «critical» olduğu üçün SAATDA bir məktub gəlirdi (gündə ~24).
+    # Vəziyyət saat-saat dəyişmir: gündə bir xatırlatma kifayətdir. Bu marşrut
+    # ümumi «critical» marşrutundan ƏVVƏL olmalıdır (ilk uyğunluq qalib gəlir).
+    - receiver: ops-all
+      matchers:
+        - alertname =~ "OffsiteBackup.*|RestoreDrillOverdue"
+      repeat_interval: 24h
     # Kritik alertlər daha tez-tez təkrarlanır.
     - receiver: ops-all
       matchers:

@@ -268,16 +268,44 @@ class MetricsMiddlewareTest(TestCase):
             self.assertEqual(response.status_code, 200)
 
     def test_regular_request_increments_counter(self):
-        """A normal request increments the http_requests_total counter."""
+        """A normal request increments the counter under its URL *route pattern*."""
         from core.metrics import http_requests_total
 
-        before = http_requests_total.labels(method="GET", path="/test-path/", status_code="200")._value.get()
-        factory = RequestFactory()
-        request = factory.get("/test-path/")
-        mw = self._make_middleware(200)
-        mw(request)
-        after = http_requests_total.labels(method="GET", path="/test-path/", status_code="200")._value.get()
-        self.assertGreater(after, before)
+        labels = {"method": "GET", "path": "/test-path/<uuid:pk>/", "status_code": "200"}
+        before = http_requests_total.labels(**labels)._value.get()
+        request = RequestFactory().get("/test-path/0d9c1f1e-5d6b-4f7a-9a51-2b7c3d4e5f60/")
+        request.resolver_match = SimpleNamespace(route="test-path/<uuid:pk>/", view_name="t")
+        self._make_middleware(200)(request)
+        self.assertGreater(http_requests_total.labels(**labels)._value.get(), before)
+
+    def test_unmatched_paths_share_one_label(self):
+        """2026-12-18: scanner/unknown paths must not create a label set each (Prometheus OOM)."""
+        from core.metrics import UNMATCHED_ROUTE, http_requests_total
+
+        labels = {"method": "GET", "path": UNMATCHED_ROUTE, "status_code": "404"}
+        before = http_requests_total.labels(**labels)._value.get()
+        mw = self._make_middleware(404)
+        for path in ("/.env", "/wp-admin/setup-config.php", "/qwe-123-unknown/"):
+            mw(RequestFactory().get(path))
+        self.assertEqual(http_requests_total.labels(**labels)._value.get(), before + 3)
+        exposed = {s.labels.get("path") for m in http_requests_total.collect() for s in m.samples}
+        self.assertNotIn("/.env", exposed)
+        self.assertNotIn("/wp-admin/setup-config.php", exposed)
+
+    def test_unknown_http_method_is_bucketed(self):
+        from core.metrics import UNMATCHED_ROUTE, http_requests_total
+
+        labels = {"method": "OTHER", "path": UNMATCHED_ROUTE, "status_code": "200"}
+        before = http_requests_total.labels(**labels)._value.get()
+        self._make_middleware(200)(RequestFactory().generic("PROPFIND", "/x-unknown/"))
+        self.assertEqual(http_requests_total.labels(**labels)._value.get(), before + 1)
+
+    def test_route_label_resolves_when_view_did_not_run(self):
+        """Requests shed before URL resolution still get their pattern, not the raw path."""
+        from core.metrics import UNMATCHED_ROUTE, route_label
+
+        self.assertEqual(route_label(RequestFactory().get("/health/")), "/health/")
+        self.assertEqual(route_label(RequestFactory().get("/admin-not-a-real-path-xyz/")), UNMATCHED_ROUTE)
 
 
 @override_settings(
