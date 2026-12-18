@@ -135179,3 +135179,121 @@ msgstr "Häufigste Benutzer"
 msgctxt "accounts.login_stats"
 msgid "Ən çox giriş olan IP-lər"
 msgstr "IPs mit den meisten Anmeldungen"
+
+msgctxt "accounts.rim.graduation"
+msgid "Tələbə artıq məzun olub. Səhvdirsə, «Bərpa et» ilə geri qaytarılır."
+msgstr "Der Studierende hat bereits abgeschlossen. Falls falsch, mit «Wiederaufnehmen» zurückholen."
+
+msgctxt "accounts.rim.modal"
+msgid "Akademik qeyd yeniləndi. Dəyişiklik tarixçəyə yazıldı."
+msgstr "Studienakte aktualisiert. Die Änderung wurde protokolliert."
+
+#, python-format
+msgctxt "accounts.rim.modal"
+msgid "Tələbə bərpa olundu — «Oxuyur», qrup: %(group)s; giriş açıldı."
+msgstr "Studierende wiederaufgenommen — «Studiert», Gruppe: %(group)s; Anmeldung geöffnet."
+
+msgctxt "accounts.rim.student_record"
+msgid "Akademik qeyd"
+msgstr "Studienakte"
+
+msgctxt "accounts.rim.student_record"
+msgid "Akademik qeyd tapılmadı."
+msgstr "Studienakte nicht gefunden."
+
+msgctxt "accounts.rim.student_record"
+msgid "Akademik qeyd «Oxuyur» statusuna qayıdır, tələbə seçilən qrupa yerləşir, girişi açılır və rolu «Tələbə» olur. Əvvəlki qiymət və jurnal tarixçəsi qalır."
+msgstr "Die Studienakte kehrt zu «Studiert» zurück, der Studierende kommt in die gewählte Gruppe, die Anmeldung wird geöffnet und die Rolle wird «Studierende». Frühere Noten und Journalverlauf bleiben erhalten."
+
+msgctxt "accounts.rim.student_record"
+msgid "Akademik qeydi dəyişmək üçün icazəniz yoxdur."
+msgstr "Sie dürfen die Studienakte nicht ändern."
+
+msgctxt "accounts.rim.student_record"
+msgid "Bilinmir"
+msgstr "Unbekannt"
+
+msgctxt "accounts.rim.student_record"
+msgid "Bərpa et"
+msgstr "Wiederaufnehmen"
+
+msgctxt "accounts.rim.student_record"
+msgid "Bərpa olunacağı qrup"
+msgstr "Gruppe für die Wiederaufnahme"
+
+msgctxt "accounts.rim.student_record"
+msgid "Bərpa olunacağı qrupu seçin."
+msgstr "Wählen Sie die Gruppe für die Wiederaufnahme."
+
+msgctxt "accounts.rim.student_record"
+msgid "Dəyişikliyin səbəbini yazın."
+msgstr "Geben Sie den Grund der Änderung an."
+
+msgctxt "accounts.rim.student_record"
+msgid "Məzun, xaric və ya dondurulmuş tələbəni seçilən qrupa «Oxuyur» kimi qaytarır, girişi açır."
+msgstr "Holt einen abgeschlossenen, exmatrikulierten oder beurlaubten Studierenden als «Studiert» in die gewählte Gruppe zurück und öffnet die Anmeldung."
+
+msgctxt "accounts.rim.student_record"
+msgid "Niyə dəyişir? Məs.: köçürmədə səhv düşüb, əmr № …"
+msgstr "Warum ändert es sich? Z. B. falsch übernommen, Beschluss Nr. …"
+
+msgctxt "accounts.rim.student_record"
+msgid "Qrup seçin"
+msgstr "Gruppe wählen"
+
+msgctxt "accounts.rim.student_record"
+msgid "Qəbul ili"
+msgstr "Aufnahmejahr"
+
+msgctxt "accounts.rim.student_record"
+msgid "Qəbul ili 2000–2100 aralığında olmalıdır."
+msgstr "Das Aufnahmejahr muss zwischen 2000 und 2100 liegen."
+
+msgctxt "accounts.rim.student_record"
+msgid "Qəbul kanalı"
+msgstr "Zulassungsweg"
+
+msgctxt "accounts.rim.student_record"
+msgid "Qəbul statusu"
+msgstr "Zulassungsstatus"
+
+msgctxt "accounts.rim.student_record"
+msgid "Qəbul turu"
+msgstr "Zulassungsrunde"
+
+msgctxt "accounts.rim.student_record"
+msgid "Redaktə et"
+msgstr "Bearbeiten"
+
+msgctxt "accounts.rim.student_record"
+msgid "Səbəb (məcburi)"
+msgstr "Grund (Pflicht)"
+
+msgctxt "accounts.rim.student_record"
+msgid "Tədris dili"
+msgstr "Unterrichtssprache"
+
+msgctxt "accounts.rim.student_record"
+msgid "Təhsil forması"
+msgstr "Studienform"
+
+msgctxt "accounts.rim.student_record"
+msgid "Təhsil haqqı"
+msgstr "Studiengebühr"
+
+msgctxt "accounts.rim.student_record"
+msgid "Tələbənin bərpa olunacaq (məzun, xaric və ya dondurulmuş) akademik qeydi yoxdur."
+msgstr "Der Studierende hat keine abgeschlossene, exmatrikulierte oder beurlaubte Akte zur Wiederaufnahme."
+
+#, python-format
+msgctxt "accounts.rim.student_record"
+msgid "«%(field)s» üçün yanlış dəyər."
+msgstr "Ungültiger Wert für «%(field)s»."
+
+msgctxt "accounts.rim.student_record"
+msgid "Əmr nömrəsi"
+msgstr "Beschlussnummer"
+
+msgctxt "accounts.rim.student_record"
+msgid "Əmrin tarixi"
+msgstr "Beschlussdatum"

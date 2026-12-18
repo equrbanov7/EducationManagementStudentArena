@@ -9,11 +9,22 @@ from __future__ import annotations
 
 from django.utils.translation import pgettext
 
-from apps.accounts.services.rim import graduation, placement, staff_archive
+from apps.accounts.services.rim import graduation, placement, staff_archive, student_record
 
 _CTX = "accounts.rim.modal"
 
-MODAL_ACTIONS = frozenset({"place_unit", "remove_unit", "graduate", "archive_staff", "unarchive_staff", "move_fin"})
+MODAL_ACTIONS = frozenset(
+    {
+        "place_unit",
+        "remove_unit",
+        "graduate",
+        "reinstate",
+        "edit_record",
+        "archive_staff",
+        "unarchive_staff",
+        "move_fin",
+    }
+)
 
 
 def run_modal_action(action, actor, target, payload, *, request=None, reason=""):
@@ -60,6 +71,33 @@ def run_modal_action(action, actor, target, payload, *, request=None, reason="")
         )
         message = pgettext(_CTX, "Tələbə məzun edildi — hesab arxivə keçdi, tarixçə saxlanıldı.")
         return message, {"movement": row}
+
+    if action == "reinstate":
+        row = student_record.reinstate(
+            actor,
+            target,
+            record_id=payload.get("record_id") or "",
+            target_group_id=payload.get("target_group") or "",
+            order_number=payload.get("order_number") or "",
+            order_date=payload.get("order_date") or "",
+            reason=reason,
+            request=request,
+        )
+        message = pgettext(_CTX, "Tələbə bərpa olundu — «Oxuyur», qrup: %(group)s; giriş açıldı.") % {
+            "group": row.get("to_label") or row.get("to") or "—"
+        }
+        return message, {"movement": row}
+
+    if action == "edit_record":
+        data = {name: payload[name] for name in student_record.EDITABLE_FIELDS if name in payload}
+        result = student_record.update_record(
+            actor, target, record_id=payload.get("record_id") or "", data=data, reason=reason, request=request
+        )
+        if result["changed"]:
+            message = pgettext(_CTX, "Akademik qeyd yeniləndi. Dəyişiklik tarixçəyə yazıldı.")
+        else:
+            message = pgettext(_CTX, "Dəyişiklik yoxdur.")
+        return message, {"record_result": result}
 
     if action == "move_fin":
         from apps.accounts.services.rim import fin_move

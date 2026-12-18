@@ -45,6 +45,50 @@ Panel İÇİNDƏDİR (AJAX swap). Davranış: `rim_center/detail_view.js` + `det
   </div>
 </div>
 
+{% comment %}2026-12-19 (sahib: «məzun olub, geri qaytarmaq istəyirəm … RİM mərkəzi yerində etmək olsun»): «Bərpa et» —
+reyestrin bərpa əmri ilə eyni (status «Oxuyur», seçilən qrup, giriş açılır). Davranış: `rim_center/student_record.js`.{% endcomment %}
+<div class="rim-modal" data-rim-reinstate-modal hidden>
+  <div class="rim-modal__backdrop" data-rim-reinstate-close></div>
+  <div class="rim-modal__box rim-modal__box--sm" role="dialog" aria-modal="true" aria-labelledby="rim-reinstate-title">
+    <div class="rim-modal__head">
+      <h3 id="rim-reinstate-title">{% trans "Bərpa et" context "accounts.rim.student_record" %}: <span data-rim-reinstate-name></span></h3>
+      <button type="button" class="rim-modal__x" data-rim-reinstate-close aria-label="{% trans 'Bağla' context 'profile.rim' %}">&times;</button>
+    </div>
+    <div class="rim-modal__body">
+      <p class="rim-warning">
+        <i class="fas fa-rotate-left" aria-hidden="true"></i>
+        {% trans "Akademik qeyd «Oxuyur» statusuna qayıdır, tələbə seçilən qrupa yerləşir, girişi açılır və rolu «Tələbə» olur. Əvvəlki qiymət və jurnal tarixçəsi qalır." context "accounts.rim.student_record" %}
+      </p>
+      <fieldset class="rim-fieldset">
+        <legend class="rim-field-label">{% trans "Akademik qeyd" context "accounts.rim.student_record" %}</legend>
+        <div class="rim-choices" data-rim-reinstate-records></div>
+      </fieldset>
+      <label class="rim-field-label rim-field-label--spaced" for="rim-reinstate-group">{% trans "Bərpa olunacağı qrup" context "accounts.rim.student_record" %}</label>
+      <div data-rim-reinstate-group-slot></div>
+      <div class="rim-form-grid">
+        <div>
+          <label class="rim-field-label" for="rim-reinstate-number">{% trans "Əmr nömrəsi" context "accounts.rim.student_record" %}</label>
+          <input type="text" class="rim-input" id="rim-reinstate-number" maxlength="64" autocomplete="off" data-rim-reinstate-number>
+        </div>
+        <div>
+          <label class="rim-field-label" for="rim-reinstate-date">{% trans "Əmrin tarixi" context "accounts.rim.student_record" %}</label>
+          <input type="date" class="rim-input" id="rim-reinstate-date" data-rim-reinstate-date>
+        </div>
+      </div>
+      <p class="rim-note" data-rim-reinstate-waiver hidden>{% trans "Superadmin: əmr nömrəsi boş qalsa avtomatik «SA-…» əmri yazılır." context "accounts.rim.graduation" %}</p>
+      <label class="rim-field-label rim-field-label--spaced" for="rim-reinstate-reason">{% trans "Səbəb (istəyə bağlı)" context "accounts.rim.graduation" %}</label>
+      <textarea id="rim-reinstate-reason" class="rim-textarea" rows="2" maxlength="2000" data-rim-reinstate-reason></textarea>
+      <p class="rim-error" data-rim-reinstate-error role="alert" hidden></p>
+    </div>
+    <div class="rim-modal__foot">
+      <button type="button" class="rim-btn rim-btn--ghost" data-rim-reinstate-close>{% trans "İmtina" context "profile.rim" %}</button>
+      <button type="button" class="rim-btn rim-btn--primary" data-rim-reinstate-submit>
+        <i class="fas fa-rotate-left" aria-hidden="true"></i> {% trans "Bərpa et" context "accounts.rim.student_record" %}
+      </button>
+    </div>
+  </div>
+</div>
+
 <script type="application/json" data-rim-i18n>{
   "sec_basics": "{% trans 'Əsas məlumatlar'|escapejs context 'accounts.rim.modal' %}",
   "sec_position": "{% trans 'Vəzifə və bölmə'|escapejs context 'accounts.rim.modal' %}",
@@ -95,5 +139,16 @@ Panel İÇİNDƏDİR (AJAX swap). Davranış: `rim_center/detail_view.js` + `det
   "err_username": "{% trans 'İstifadəçi adı ən azı 3 simvol olmalı və boşluq olmamalıdır.'|escapejs context 'accounts.rim.modal' %}",
   "err_email": "{% trans 'Email ünvanı düzgün deyil.'|escapejs context 'accounts.rim.modal' %}",
   "err_fin": "{% trans 'FİN 7 simvol olmalıdır (yalnız hərf və rəqəm).'|escapejs context 'accounts.rim.modal' %}",
-  "err_order_required": "{% trans 'Əmr nömrəsi və tarixi məcburidir.'|escapejs context 'accounts.rim.modal' %}"
+  "err_order_required": "{% trans 'Əmr nömrəsi və tarixi məcburidir.'|escapejs context 'accounts.rim.modal' %}",
+  "reinstate": "{% trans 'Bərpa et'|escapejs context 'accounts.rim.student_record' %}",
+  "tile_reinstate_desc": "{% trans 'Məzun, xaric və ya dondurulmuş tələbəni seçilən qrupa «Oxuyur» kimi qaytarır, girişi açır.'|escapejs context 'accounts.rim.student_record' %}",
+  "target_group": "{% trans 'Bərpa olunacağı qrup'|escapejs context 'accounts.rim.student_record' %}",
+  "pick_group": "{% trans 'Qrup seçin'|escapejs context 'accounts.rim.student_record' %}",
+  "err_group_required": "{% trans 'Bərpa olunacağı qrupu seçin.'|escapejs context 'accounts.rim.student_record' %}",
+  "rec_edit": "{% trans 'Redaktə et'|escapejs context 'accounts.rim.student_record' %}",
+  "rec_cancel": "{% trans 'İmtina'|escapejs context 'profile.rim' %}",
+  "year_unknown": "{% trans 'Bilinmir'|escapejs context 'accounts.rim.student_record' %}",
+  "reason_required": "{% trans 'Səbəb (məcburi)'|escapejs context 'accounts.rim.student_record' %}",
+  "record_reason_placeholder": "{% trans 'Niyə dəyişir? Məs.: köçürmədə səhv düşüb, əmr № …'|escapejs context 'accounts.rim.student_record' %}",
+  "err_reason_required": "{% trans 'Dəyişikliyin səbəbini yazın.'|escapejs context 'accounts.rim.student_record' %}"
 }</script>

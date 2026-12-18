@@ -31,6 +31,8 @@ def attach_cards(row: dict, user, actor, *, manageable: bool) -> None:
     graduation_card = row["graduation"] or {}
     archive_card = row["staff_archive"] or {}
     actions["graduate"] = bool(graduation_card.get("can_graduate"))
+    actions["reinstate"] = bool(graduation_card.get("can_reinstate"))
+    actions["edit_record"] = bool(graduation_card.get("can_edit_records"))
     actions["archive_staff"] = bool(archive_card.get("can_archive"))
     actions["unarchive_staff"] = bool(archive_card.get("can_unarchive"))
 

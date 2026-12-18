@@ -126,6 +126,7 @@ def serialize_row(user, actor: RimActor):
         "patronymic": getattr(profile, "patronymic", "") or "",
         "email": user.email or "",
         "fin": getattr(profile, "fin", "") or "",
+        "birth_date": (profile.birth_date.isoformat() if getattr(profile, "birth_date", None) else ""),
         # Sahib 2026-11-09: eyni FİN-li bağlı hesab (tələbə ↔ işçi) — operator görsün.
         "fin_shared_with": _linked_username(user, profile),
         "phone": getattr(profile, "phone", "") or "",

@@ -57,8 +57,11 @@ def _status_label(value: str) -> str:
 
 
 def _record_row(record) -> dict:
+    from .student_record import record_values
+
     program = getattr(record, "program", None)
     return {
+        **record_values(record),
         "id": str(record.pk),
         "group": getattr(getattr(record, "group", None), "name", "") or "",
         "program": str(getattr(program, "display_label", "") or getattr(program, "name", "") or ""),
@@ -90,15 +93,26 @@ def card(actor: RimActor, user, *, manageable: bool) -> dict | None:
     elif not records:
         note = pgettext(_CTX, "Tələbənin sizin əhatənizdə akademik qeydi yoxdur.")
     elif not enrolled and any(record.status == _GRADUATED for record in records):
-        note = pgettext(
-            _CTX, "Tələbə artıq məzun olub. Səhvdirsə, «Tələbə reyestri»ndə bərpa əmri ilə geri qaytarılır."
-        )
+        note = pgettext(_CTX, "Tələbə artıq məzun olub. Səhvdirsə, «Bərpa et» ilə geri qaytarılır.")
     elif not enrolled:
         note = pgettext(_CTX, "Yalnız «Oxuyur» statuslu tələbə məzun edilə bilər.")
     else:
         note = ""
+    from . import student_record
+
+    reinstatable = [record for record in records if record.status in student_record.REINSTATABLE]
+    can_reinstate = bool(allowed and reinstatable)
+    can_edit_records = bool(manageable and pa.can_manage_academic and records)
     return {
         "records": [_record_row(record) for record in records],
+        # Sahib 2026-12-19: «Bərpa et» (məzun / xaric / dondurulmuş → «Oxuyur», seçilən qrupa) və qeyd sahələrinin
+        # səbəbli düzəlişi («Redaktə et») — ``student_record.py``.
+        "reinstatable": [_record_row(record) for record in reinstatable],
+        "can_reinstate": can_reinstate,
+        "group_options": student_record.group_options(actor) if can_reinstate else [],
+        "can_edit_records": can_edit_records,
+        "field_options": student_record.field_options() if can_edit_records else {},
+        "field_labels": student_record.field_labels(),
         "enrolled": [_record_row(record) for record in enrolled],
         "can_graduate": bool(allowed and enrolled),
         "disabled_reason": note,

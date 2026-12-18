@@ -47,7 +47,8 @@ USER_FIELDS = ("username", "first_name", "last_name", "email")
 #: UserProfile-dakı sahələr.
 #: Sahib 2026-10-11: «Vəzifə» (profil kartındakı sərbəst mətn — heyət siyahısı idxalından gəlirdi, ekranda
 #: dəyişmək mümkün deyildi). Rol/üzvlük DEYİL — yalnız görünən vəzifə adıdır.
-PROFILE_FIELDS = ("patronymic", "phone", "fin", "staff_position")
+#: Sahib 2026-12-19: «profildəki bu tip məlumatları redaktə etmək, doğum tarixi redaktə etmək də orda olsun».
+PROFILE_FIELDS = ("patronymic", "phone", "fin", "staff_position", "birth_date")
 EDITABLE_FIELDS = USER_FIELDS + PROFILE_FIELDS
 
 FIELD_LABELS = {
@@ -59,6 +60,7 @@ FIELD_LABELS = {
     "phone": "Telefon",
     "fin": "FİN",
     "staff_position": "Vəzifə",
+    "birth_date": "Doğum tarixi",
 }
 
 _MAX_LENGTHS = {
@@ -131,6 +133,23 @@ def _validate_username(raw_value, target_user) -> str:
     ):
         raise RimAccessError("username_taken", "Bu istifadəçi adı artıq istifadə olunur.", status=409)
     return value
+
+
+def _validate_birth_date(raw) -> str:
+    """Doğum tarixi ``YYYY-MM-DD`` (boş = sil); 1900-dən gələcəyə qədər deyil, 14 yaşdan kiçik olmaz."""
+    import datetime
+
+    text = str(raw or "").strip()
+    if not text:
+        return ""
+    try:
+        value = datetime.date.fromisoformat(text)
+    except ValueError:
+        raise RimAccessError("birth_date_invalid", "Doğum tarixi düzgün deyil (gg.aa.iiii).", status=400) from None
+    today = datetime.date.today()
+    if value.year < 1900 or value > today.replace(year=today.year - 14):
+        raise RimAccessError("birth_date_invalid", "Doğum tarixi real aralıqda deyil.", status=400)
+    return value.isoformat()
 
 
 def _resolve_phone(data, profile) -> str:
@@ -234,6 +253,8 @@ def update_user_fields(actor: RimActor, target_user, *, data, request=None, reas
             new_value = _resolve_phone(data, profile)
         elif field_name == "username":
             new_value = _validate_username(data[field_name], target_user)
+        elif field_name == "birth_date":
+            new_value = _validate_birth_date(data[field_name])
         else:
             new_value = _validate(field_name, _clean_value(field_name, data[field_name]))
         owner = target_user if field_name in USER_FIELDS else profile
@@ -249,7 +270,7 @@ def update_user_fields(actor: RimActor, target_user, *, data, request=None, reas
             _assert_fin_available(new_value, profile, actor)
         # FİN NULL-unique-dir: boş dəyər `""` yox, `None` yazılmalıdır, əks
         # halda ikinci boş FİN unikallıq pozuntusu verir (core/validators).
-        setattr(owner, field_name, (new_value or None) if field_name == "fin" else new_value)
+        setattr(owner, field_name, (new_value or None) if field_name in ("fin", "birth_date") else new_value)
         changes[field_name] = {"old": old_value, "new": new_value}
 
     if not changes:

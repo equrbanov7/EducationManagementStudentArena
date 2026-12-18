@@ -63,7 +63,8 @@
 
     /* ── Əsas məlumatlar ─────────────────────────────────────────────────── */
 
-    var BASIC_FIELDS = ["username", "first_name", "last_name", "patronymic", "email", "phone", "fin"];
+    // 2026-12-19: + doğum tarixi (sahib: «doğum tarixi redaktə etmək də orda olsun»).
+    var BASIC_FIELDS = ["username", "first_name", "last_name", "patronymic", "email", "phone", "fin", "birth_date"];
 
     function basics(user) {
         if (!(user.actions && user.actions.edit)) {
@@ -71,6 +72,7 @@
                 '<div class="rim-detail-grid">' +
                 readItem("username", user.username) + readItem("full_name", user.full_name) +
                 readItem("email", user.email) + readItem("fin", user.fin) + readItem("phone", user.phone) +
+                readItem("birth_date", user.birth_date) +
                 "</div>");
         }
         var fields = BASIC_FIELDS.map(function (name) {
@@ -79,7 +81,8 @@
                     esc(t(name)) + '</label><div data-rim-phone-slot></div>' +
                     '<p class="rim-field-error" data-rim-field-error="phone" hidden></p></div>';
             }
-            var attrs = name === "email" ? ' type="email" autocomplete="off"' : ' type="text" autocomplete="off"';
+            var attrs = name === "email" ? ' type="email" autocomplete="off"'
+                : (name === "birth_date" ? ' type="date"' : ' type="text" autocomplete="off"');
             if (name === "fin") {
                 attrs += ' maxlength="7" class="rim-input rim-input--mono"';
             } else {
@@ -202,6 +205,10 @@
     }
 
     function academicBlock(card) {
+        // 2026-12-19: qeyd sahələri + «Redaktə et» ayrıca modulda (`student_record.js`).
+        if (ns.studentRecord) {
+            return ns.studentRecord.block(card) + registryLink(card);
+        }
         var records = card.records || [];
         if (!records.length) {
             return '<p class="rim-note">' + esc(card.disabled_reason || t("no_academic_record")) + "</p>" + registryLink(card);
@@ -275,6 +282,11 @@
                 a.graduate ? '<button type="button" class="rim-btn rim-btn--primary rim-btn--sm" data-rim-graduate-open>' +
                     esc(t("graduate")) + "</button>" : "",
                 a.graduate ? "" : grad.disabled_reason));
+        }
+        if (grad && a.reinstate) {
+            tiles.push(tile("fa-rotate-left", "primary", "reinstate", "tile_reinstate_desc",
+                '<button type="button" class="rim-btn rim-btn--primary rim-btn--sm" data-rim-reinstate-open>' +
+                    esc(t("reinstate")) + "</button>"));
         }
         var arch = user.staff_archive;
         if (arch && !arch.archived) {
@@ -353,4 +365,5 @@
     };
 
     view.OTHER = OTHER;
+    view.selectShell = selectShell;
 })(window, document);

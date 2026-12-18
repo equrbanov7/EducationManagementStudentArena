@@ -1,0 +1,34 @@
+/* RİM detal kartı — tələbənin akademik qeydi: sahələr + «Redaktə et» forması (2026-12-19, `student_record.js`). */
+.rim-rec {
+    padding: 12px 0;
+    border-top: 1px solid var(--ems-border, #e5e7eb);
+}
+
+.rim-rec:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.rim-rec__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.rim-rec__head [data-rim-rec-edit] {
+    margin-left: auto;
+}
+
+.rim-rec-form {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--ems-border, #e5e7eb);
+    border-radius: 10px;
+    background: var(--ems-surface-muted, #f8fafc);
+}
+
+.rim-rec-form .rim-sec__foot {
+    gap: 8px;
+}

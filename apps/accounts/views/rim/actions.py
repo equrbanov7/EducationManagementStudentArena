@@ -60,6 +60,9 @@ ALLOWED_ACTIONS = frozenset(
         # Sahib 2026-12-11: «kafedradan çıxar» — ikinci (artıq) üzvlüyü deaktiv edir.
         "remove_unit",
         "graduate",
+        # Sahib 2026-12-19: «Bərpa et» + akademik qeydin səbəbli düzəlişi (``services/rim/student_record.py``).
+        "reinstate",
+        "edit_record",
         "archive_staff",
         "unarchive_staff",
         # Sahib 2026-12-02: «FİN başqa hesabdadır» → FİN-i bu hesaba köçür (``services/rim/fin_move.py``).
