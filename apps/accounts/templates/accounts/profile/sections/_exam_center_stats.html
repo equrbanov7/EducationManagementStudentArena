@@ -13,6 +13,11 @@ bağlanıb).
 gəlir), filtr `ems-filters` (yalnız üslub — `data-ems-filters` qəsdən YOXDUR,
 dəyişiklikləri boot skripti özü tutur), KPI `ems-kpis`, cədvəl `ems-table`.
 CSP: inline yoxdur.
+
+2026-12-18: filtrdən sonra «Nəticə analitikası» (`_exam_center_stats_results.html`,
+reyestr məlumatı — midterm / final, bütün formalar); tədris ili + semestr defoltu
+cari dövrdür (boot skripti `filters.current`-i seçib yalnız sonra yükləyir); onlayn
+cəhd bölməsi ayrıca başlıqla işarələnib.
 {% endcomment %}
 {% if 'exam-center-stats' in allowed_sections %}
 {% trans "Bütün imtahan nəticələri — fənn, qrup, kafedra, müəllim, tip və tədris ili üzrə süzün; sütun başlığı sıralayır. «Bax» tələbənin tam nəticəsini (apellyasiya düzəlişləri daxil) açır." as ecs_subtitle %}
@@ -21,6 +26,7 @@ CSP: inline yoxdur.
          data-source-url="{{ profile_base_url }}?section=exam-center-stats">
 <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/exam_center_stats.css' %}?v=20260910-1">
 <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/exam_center_stats_paper.css' %}?v=20260914-1">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/exam_center_stats_results.css' %}?v=20261218-1">
 
 <div class="ecs"
      data-data-url="{% url 'exams:exam_center_stats_data' %}"
@@ -31,6 +37,7 @@ CSP: inline yoxdur.
      data-faculty-url="{% url 'exams:stats_faculty_search' %}"
      data-department-url="{% url 'exams:stats_department_search' %}"
      data-teacher-url="{% url 'exams:stats_teacher_search' %}"
+     data-results-url="{% url 'exams:exam_center_stats_results' %}"
      data-view-url-template="{% url 'exams:teacher_view_attempt' slug='__SLUG__' attempt_id=0 %}">
   {% include "partials/ems_ui/_content_header.html" with header_subtitle=ecs_subtitle header_actions_include="accounts/profile/sections/_exam_center_stats_actions.html" %}
 
@@ -95,9 +102,33 @@ CSP: inline yoxdur.
         <select id="ecs-year" class="ems-select bootstrap-single-select__native js-bootstrap-single-select js-ecs-year" data-bootstrap-select><option value="">{% trans "Hamısı" %}</option></select>
       </div>
     </div>
+    {% comment %}2026-12-18: «Nəticə analitikası» filtrləri. Bal aralığı + şkala yalnız
+    «Midterm», hərflər yalnız «Final» tipində görünür (`is-hidden` sinfini boot skripti
+    idarə edir; şkala çiplərini nəticə skripti `midterm.scales`-dən qurur — >1 şkala
+    olduqda görünür). Native select YOX — çiplər `aria-pressed` düymələrdir.{% endcomment %}
+    <div class="ems-field ecs-range is-hidden js-ecs-range-field" role="group" aria-labelledby="ecs-range-label">
+      <span class="ems-field__label" id="ecs-range-label">{% trans "Bal aralığı" context "exams.center.stats.results" %}</span>
+      <div class="ecs-range__inputs">
+        <input type="number" class="ems-input js-ecs-range-min" step="0.5" min="0" inputmode="decimal"
+               placeholder="{% trans 'min' context 'exams.center.stats.results' %}"
+               aria-label="{% trans 'Minimum bal' context 'exams.center.stats.results' %}">
+        <span class="ecs-range__sep" aria-hidden="true">–</span>
+        <input type="number" class="ems-input js-ecs-range-max" step="0.5" min="0" inputmode="decimal"
+               placeholder="{% trans 'maks' context 'exams.center.stats.results' %}"
+               aria-label="{% trans 'Maksimum bal' context 'exams.center.stats.results' %}">
+      </div>
+    </div>
+    <div class="ems-field ecs-scale is-hidden js-ecs-scale-field" role="group" aria-labelledby="ecs-scale-label">
+      <span class="ems-field__label" id="ecs-scale-label">{% trans "Şkala" context "exams.center.stats.results" %}</span>
+      <div class="ecs-chipset js-ecs-scale" data-value=""></div>
+    </div>
+    <div class="ems-field ecs-letters is-hidden js-ecs-letters-field" role="group" aria-labelledby="ecs-letters-label">
+      <span class="ems-field__label" id="ecs-letters-label">{% trans "Hərf (A–F)" context "exams.center.stats.results" %}</span>
+      <div class="ecs-chipset js-ecs-letters">{% for letter in "ABCDEF" %}<button type="button" class="ems-chip ecs-letter" data-ecs-letter="{{ letter }}" aria-pressed="false">{{ letter }}</button>{% endfor %}</div>
+    </div>
   </div>
 
-  <div class="ems-kpis ecs-cards js-ecs-cards"></div>
+  {% include "accounts/profile/sections/_exam_center_stats_results.html" %}
 
   {% comment %}2026-09-14 (W2 `w2paper`, addendum): KAĞIZ (yazılı / praktiki) imtahan
   KPI-ları — İmtahan Mərkəzinin köçürdüyü ballar (vərəq / daxiletmə / dəyişiklik
@@ -118,6 +149,14 @@ CSP: inline yoxdur.
     </div>
     <div class="ems-kpis ecs-cards" data-ecs-paper-cards></div>
   </section>
+
+  {% comment %}2026-12-18: aşağıdakı KPI + cədvəl + qrafiklər YALNIZ onlayn cəhdlərdir
+  (`ExamAttempt`); yazılı / praktiki nəticələr yuxarıdakı «Nəticə analitikası»-ndadır.{% endcomment %}
+  <div class="ecs-online__head">
+    <h3><i class="fas fa-laptop-code" aria-hidden="true"></i> {% trans "Onlayn imtahan cəhdləri" context "exams.center.stats.results" %}</h3>
+  </div>
+  <div class="ems-kpis ecs-cards js-ecs-cards"></div>
+
 
   <div class="ems-tablewrap ecs-tablewrap">
     <div class="ems-tablescroll">
@@ -209,10 +248,13 @@ CSP: inline yoxdur.
   "page": "{% trans 'Səhifə'|escapejs %}",
   "of": "{% trans '/'|escapejs %}",
   "view": "{% trans 'Bax'|escapejs %}",
-  "removed": "{% trans 'İmtahandan uzaqlaşdırılıb'|escapejs %}"
+  "removed": "{% trans 'İmtahandan uzaqlaşdırılıb'|escapejs %}",
+  "online_empty_paper": "{% trans 'Bu forma üzrə onlayn cəhd yoxdur — yazılı və praktiki nəticələr yuxarıdakı «Nəticə analitikası» bölməsindədir.'|escapejs context 'exams.center.stats.results' %}"
 }</script>
-<script defer src="{% static 'accounts/js/profile/exam_center_stats_boot.js' %}?v=20261014-searchux"></script>
-<script defer src="{% static 'exams/js/exam_center_stats_charts.js' %}?v=20260710-1"></script>
-<script defer src="{% static 'accounts/js/profile/exam_center_stats_paper.js' %}?v=20260914-1"></script>
+<script defer src="{% static 'accounts/js/profile/exam_center_stats_boot.js' %}?v=20261218-1"></script>
+<script defer src="{% static 'exams/js/exam_center_stats_charts.js' %}?v=20261218-1"></script>
+<script defer src="{% static 'accounts/js/profile/exam_center_stats_paper.js' %}?v=20261218-1"></script>
+<script defer src="{% static 'accounts/js/profile/exam_center_stats_results_charts.js' %}?v=20261218-1"></script>
+<script defer src="{% static 'accounts/js/profile/exam_center_stats_results.js' %}?v=20261218-1"></script>
 </section>
 {% endif %}

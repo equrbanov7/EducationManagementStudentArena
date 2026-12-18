@@ -466,6 +466,17 @@ class QuestionScoreServiceTest(fixtures.ExamScoreEntryServiceTest):
             none = changes.paper_kind_stats(organization=self.org, year_start=1999)
         self.assertEqual(sum(row["entries"] for row in none), 0)
 
+    def test_paper_kind_stats_filter_by_assessment(self):
+        """2026-12-18: statistikada «İmtahan tipi» seçiləndə kağız zolağı yalnız o tipin sətirlərini sayır."""
+        self._make_changes()  # yekun imtahan sətirləri
+        with bypass_rls():
+            final = changes.paper_kind_stats(organization=self.org, assessment="final")
+            midterm = changes.paper_kind_stats(organization=self.org, assessment="midterm")
+            everything = changes.paper_kind_stats(organization=self.org)
+        self.assertEqual(sum(row["entries"] for row in final), sum(row["entries"] for row in everything))
+        self.assertEqual(sum(row["entries"] for row in midterm), 0)
+        self.assertEqual({row["avg"] for row in midterm}, {None})
+
     # ── Sahibin rəyi (2026-09-14, 2-ci dövrə): yoxlayan / nəzarətçi seçimi ─────
     def test_teacher_list_hides_nameless_superuser_only(self):
         """Sahib 2026-12-16: «superadmin» texniki hesabı müəllim siyahısında görünmür; adlı superuser qalır."""

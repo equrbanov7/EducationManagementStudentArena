@@ -61,6 +61,7 @@ REVIEWED_NOT_MARK_WRITES = frozenset(
         "exams:exam_center_final_device_change",
         "exams:exam_center_results_data",
         "exams:exam_center_results_export",
+        "exams:exam_center_stats_results",  # GET-only analitika (2026-12-18)
         "exams:exam_code_check",
         "exams:exam_result",
         "exams:export_exam_results_xlsx",

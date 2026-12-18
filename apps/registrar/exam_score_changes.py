@@ -299,7 +299,7 @@ def csv_rows(queryset, *, limit=EXPORT_LIMIT):
         ]
 
 
-def paper_kind_stats(*, organization, year_start=None, months=None, exam_kind="") -> list:
+def paper_kind_stats(*, organization, year_start=None, months=None, exam_kind="", assessment="") -> list:
     """İmtahan mərkəzi statistikası üçün KAĞIZ imtahan KPI-ları — növ üzrə (addendum 2026-09-14).
 
     Hər növ üçün: vərəq sayı, daxiletmə sayı, dəyişiklik sayı (``kind != initial``),
@@ -325,8 +325,14 @@ def paper_kind_stats(*, organization, year_start=None, months=None, exam_kind=""
     if exam_kind:
         entries = entries.filter(exam_kind_q(exam_kind))
         sheets = sheets.filter(exam_kind_q(exam_kind, prefix=""))
+    if assessment in ("midterm", "final"):  # 2026-12-18: statistikanın «İmtahan tipi» (Midterm / Final)
+        entries = entries.filter(assessment=assessment)
+        sheets = sheets.filter(assessment=assessment)
+    # Sonuncu daxiletmə EYNİ imtahan üzrə (Midterm sətri yekun sətrinin arxasında «köhnə» sayılmasın).
     later = ExamScoreEntry.objects.filter(
-        enrollment_id=OuterRef("enrollment_id"), created_at__gt=OuterRef("created_at")
+        enrollment_id=OuterRef("enrollment_id"),
+        assessment=OuterRef("assessment"),
+        created_at__gt=OuterRef("created_at"),
     )
     entry_rows = {
         row["sheet__exam_kind"] or ExamScoreSheetKind.WRITTEN: row

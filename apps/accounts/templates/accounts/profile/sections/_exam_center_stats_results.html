@@ -1,0 +1,187 @@
+{% load i18n %}
+{% comment %}
+«Nəticə analitikası» (2026-12-18, sahib sorğusu) — Midterm / Final nəticələrinin
+REYESTR məlumatından (kağız yazılı / praktiki + onlayn test) ümumi statistikası.
+`_exam_center_stats.html` bunu filtr zolağından DƏRHAL SONRA (onlayn cəhd KPI-larından
+əvvəl) daxil edir — `.ecs` kökünün içindədir, URL `.ecs[data-results-url]`-dən gəlir.
+
+JS: `accounts/js/profile/exam_center_stats_results.js` (+ `_results_charts.js`):
+boot skriptinin `ecs:filters` hadisəsini dinləyir, `?<query>&page=N` ilə endpoint-ə
+gedir, iki görünüşdən birini (`[data-ecsr-view="midterm|final"]`) doldurur.
+Mətnlər `.js-ecsr-i18n` JSON blokundadır (CSP: inline skript/üslub YOXDUR).
+Çəngəllər: `data-ecsr-*` atributları (JS onları adla tapır — dəyişməyin).
+{% endcomment %}
+<section class="ecsr js-ecsr" data-ecsr aria-labelledby="ecsr-title">
+  <script type="application/json" class="js-ecsr-i18n">{
+    "building": "{% trans 'Yekun nəticələr hazırlanır…'|escapejs context 'exams.center.stats.results' %}",
+    "building_partial": "{% trans 'Bəzi dövrlərin yekun nəticələri hələ hazırlanır — rəqəmlər natamam ola bilər.'|escapejs context 'exams.center.stats.results' %}",
+    "idle": "{% trans 'Midterm və ya Final tipini seçin — yazılı, praktiki və test nəticələrinin ümumi statistikası burada görünəcək'|escapejs context 'exams.center.stats.results' %}",
+    "error": "{% trans 'Nəticə analitikasını yükləmək alınmadı. Bir az sonra yenidən cəhd edin.'|escapejs context 'exams.center.stats.results' %}",
+    "empty": "{% trans 'Məlumat yoxdur'|escapejs context 'exams.center.stats.results' %}",
+    "no_rows": "{% trans 'Seçilmiş filtrlərə uyğun nəticə tapılmadı.'|escapejs context 'exams.center.stats.results' %}",
+    "periods": "{% trans 'Dövrlər'|escapejs context 'exams.center.stats.results' %}",
+    "results": "{% trans 'Nəticə'|escapejs context 'exams.center.stats.results' %}",
+    "students": "{% trans 'Tələbə'|escapejs context 'exams.center.stats.results' %}",
+    "results_lc": "{% trans 'nəticə'|escapejs context 'exams.center.stats.results' %}",
+    "students_lc": "{% trans 'tələbə'|escapejs context 'exams.center.stats.results' %}",
+    "subjects_lc": "{% trans 'fənn'|escapejs context 'exams.center.stats.results' %}",
+    "groups_lc": "{% trans 'qrup'|escapejs context 'exams.center.stats.results' %}",
+    "avg": "{% trans 'Orta bal'|escapejs context 'exams.center.stats.results' %}",
+    "median": "{% trans 'Median'|escapejs context 'exams.center.stats.results' %}",
+    "half": "{% trans '≥ yarı'|escapejs context 'exams.center.stats.results' %}",
+    "zero": "{% trans '0 bal'|escapejs context 'exams.center.stats.results' %}",
+    "full": "{% trans 'Tam bal'|escapejs context 'exams.center.stats.results' %}",
+    "in_range": "{% trans 'aralığında'|escapejs context 'exams.center.stats.results' %}",
+    "count": "{% trans 'Say'|escapejs context 'exams.center.stats.results' %}",
+    "avg_pct": "{% trans 'Orta nəticə'|escapejs context 'exams.center.stats.results' %} (%)",
+    "avg_exam": "{% trans 'Orta imtahan balı'|escapejs context 'exams.center.stats.results' %}",
+    "avg_total": "{% trans 'Orta yekun bal'|escapejs context 'exams.center.stats.results' %}",
+    "pass": "{% trans 'Keçib'|escapejs context 'exams.center.stats.results' %}",
+    "pass_lc": "{% trans 'keçib'|escapejs context 'exams.center.stats.results' %}",
+    "fail_lc": "{% trans 'kəsilib'|escapejs context 'exams.center.stats.results' %}",
+    "no_result": "{% trans 'Nəticəsiz'|escapejs context 'exams.center.stats.results' %}"
+  }</script>
+
+  <div class="ecsr__head">
+    <h3 id="ecsr-title"><i class="fas fa-chart-column" aria-hidden="true"></i> {% trans "Nəticə analitikası" context "exams.center.stats.results" %}</h3>
+    <p class="ecsr__sub">{% trans "Midterm və final nəticələri reyestrdən hesablanır — yazılı, praktiki (köçürülmüş kağız ballar) və onlayn test birlikdə." context "exams.center.stats.results" %}</p>
+    <p class="ecsr__periods is-hidden" data-ecsr-periods></p>
+  </div>
+
+  <div class="ecsr__state" data-ecsr-state aria-live="polite"></div>
+
+  {# ── MIDTERM görünüşü ───────────────────────────────────────────────── #}
+  <div class="ecsr__view is-hidden" data-ecsr-view="midterm">
+    <div class="ems-kpis ecsr-kpis" data-ecsr-kpis></div>
+
+    <div class="ecsr-grid">
+      <div class="ecs-chartbox ecsr-box--wide">
+        <div class="ecs-chartbox__title"><i class="fas fa-chart-bar" aria-hidden="true"></i> {% trans "Bal paylanması" context "exams.center.stats.results" %} <span>{% trans "bal aralıqları üzrə nəticə sayı, forma üzrə" context "exams.center.stats.results" %}</span></div>
+        <div class="ecs-chartbox__wrap"><canvas data-ecsr-chart="m-dist"></canvas></div>
+      </div>
+      <div class="ecs-chartbox">
+        <div class="ecs-chartbox__title"><i class="fas fa-scale-balanced" aria-hidden="true"></i> {% trans "Formalar üzrə müqayisə" context "exams.center.stats.results" %} <span>{% trans "orta nəticə" context "exams.center.stats.results" %}, %</span></div>
+        <div class="ecs-chartbox__wrap"><canvas data-ecsr-chart="m-forms"></canvas></div>
+      </div>
+      <div class="ecs-chartbox is-hidden" data-ecsr-components>
+        <div class="ecs-chartbox__title"><i class="fas fa-layer-group" aria-hidden="true"></i> {% trans "Komponentlər üzrə" context "exams.center.stats.results" %} <span>{% trans "orta nəticə" context "exams.center.stats.results" %}, %</span></div>
+        <div class="ecs-chartbox__wrap"><canvas data-ecsr-chart="m-components"></canvas></div>
+      </div>
+    </div>
+
+    <h4 class="ecsr__subhead">{% trans "Formalar" context "exams.center.stats.results" %}</h4>
+    <div class="ems-tablewrap ecsr-tablewrap">
+      <div class="ems-tablescroll">
+        <table class="ems-table ems-table--zebra ecsr-table">
+          <thead><tr>
+            <th scope="col">{% trans "Forma" context "exams.center.stats.results" %}</th>
+            <th scope="col" class="is-num">{% trans "Nəticə" context "exams.center.stats.results" %}</th>
+            <th scope="col" class="is-num">{% trans "Tələbə" context "exams.center.stats.results" %}</th>
+            <th scope="col" class="is-num">{% trans "Orta bal" context "exams.center.stats.results" %}</th>
+            <th scope="col" class="is-num">{% trans "Median" context "exams.center.stats.results" %}</th>
+            <th scope="col" class="is-num">{% trans "≥ yarı" context "exams.center.stats.results" %}, %</th>
+            <th scope="col" class="is-num">{% trans "Aralıqda" context "exams.center.stats.results" %}</th>
+          </tr></thead>
+          <tbody data-ecsr-forms-rows></tbody>
+        </table>
+      </div>
+    </div>
+
+    <h4 class="ecsr__subhead">{% trans "Reytinqlər" context "exams.center.stats.results" %}</h4>
+    <div class="ecsr-ranks">
+      <div class="ecsr-rank"><h5>{% trans "Ən yüksək orta bal — fənlər" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="subjects_best"></ol></div>
+      <div class="ecsr-rank"><h5>{% trans "Ən aşağı orta bal — fənlər" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="subjects_worst"></ol></div>
+      <div class="ecsr-rank"><h5>{% trans "Ən yüksək orta bal — müəllimlər" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="teachers_best"></ol></div>
+      <div class="ecsr-rank"><h5>{% trans "Ən aşağı orta bal — müəllimlər" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="teachers_worst"></ol></div>
+      <div class="ecsr-rank"><h5>{% trans "Ən yüksək orta bal — qruplar" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="groups_best"></ol></div>
+      <div class="ecsr-rank"><h5>{% trans "Ən aşağı orta bal — qruplar" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="groups_worst"></ol></div>
+      <div class="ecsr-rank ecsr-rank--range is-hidden" data-ecsr-range-only><h5>{% trans "Aralığa ən çox düşən — fənlər" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="subjects_in_range"></ol></div>
+      <div class="ecsr-rank ecsr-rank--range is-hidden" data-ecsr-range-only><h5>{% trans "Aralığa ən çox düşən — müəllimlər" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="teachers_in_range"></ol></div>
+    </div>
+
+    <h4 class="ecsr__subhead">{% trans "Tələbələr" context "exams.center.stats.results" %}</h4>
+    <div class="ems-tablewrap ecsr-tablewrap">
+      <div class="ems-tablescroll">
+        <table class="ems-table ems-table--zebra ecsr-table ecsr-table--rows">
+          <thead><tr>
+            <th scope="col">{% trans "Tələbə" context "exams.center.stats.results" %}</th>
+            <th scope="col">{% trans "Qrup" context "exams.center.stats.results" %}</th>
+            <th scope="col">{% trans "Fənn" context "exams.center.stats.results" %}</th>
+            <th scope="col">{% trans "Müəllim" context "exams.center.stats.results" %}</th>
+            <th scope="col">{% trans "Forma" context "exams.center.stats.results" %}</th>
+            <th scope="col">{% trans "Komponent" context "exams.center.stats.results" %}</th>
+            <th scope="col" class="is-num">{% trans "Bal" context "exams.center.stats.results" %}</th>
+          </tr></thead>
+          <tbody data-ecsr-rows></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ecsr-pager" data-ecsr-pager></div>
+  </div>
+
+  {# ── FINAL görünüşü ─────────────────────────────────────────────────── #}
+  <div class="ecsr__view is-hidden" data-ecsr-view="final">
+    <div class="ems-kpis ecsr-kpis" data-ecsr-kpis></div>
+
+    <div class="ecsr-grid">
+      <div class="ecs-chartbox">
+        <div class="ecs-chartbox__title"><i class="fas fa-font" aria-hidden="true"></i> {% trans "Hərf paylanması (A–F)" context "exams.center.stats.results" %} <span>{% trans "hərfə klik — filtr" context "exams.center.stats.results" %}</span></div>
+        <div class="ecs-chartbox__wrap"><canvas data-ecsr-chart="f-letters"></canvas></div>
+      </div>
+      <div class="ecs-chartbox">
+        <div class="ecs-chartbox__title"><i class="fas fa-scale-balanced" aria-hidden="true"></i> {% trans "Formalar üzrə hərflər" context "exams.center.stats.results" %} <span>{% trans "hər formada hərflərin payı" context "exams.center.stats.results" %}, %</span></div>
+        <div class="ecs-chartbox__wrap"><canvas data-ecsr-chart="f-forms"></canvas></div>
+      </div>
+    </div>
+
+    <h4 class="ecsr__subhead">{% trans "Formalar" context "exams.center.stats.results" %}</h4>
+    <div class="ems-tablewrap ecsr-tablewrap">
+      <div class="ems-tablescroll">
+        <table class="ems-table ems-table--zebra ecsr-table">
+          <thead><tr>
+            <th scope="col">{% trans "Forma" context "exams.center.stats.results" %}</th>
+            <th scope="col" class="is-num">{% trans "Say" context "exams.center.stats.results" %}</th>
+            <th scope="col" class="is-num">{% trans "Orta imtahan" context "exams.center.stats.results" %}</th>
+            <th scope="col" class="is-num">{% trans "Orta yekun" context "exams.center.stats.results" %}</th>
+            <th scope="col" class="is-num">{% trans "Keçib" context "exams.center.stats.results" %}, %</th>
+            <th scope="col" class="is-num">A, %</th>
+            <th scope="col" class="is-num">F, %</th>
+          </tr></thead>
+          <tbody data-ecsr-forms-rows></tbody>
+        </table>
+      </div>
+    </div>
+
+    <h4 class="ecsr__subhead">{% trans "Reytinqlər" context "exams.center.stats.results" %}</h4>
+    <div class="ecsr-ranks">
+      <div class="ecsr-rank"><h5>{% trans "Ən çox A — fənlər" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="subjects_most_a"></ol></div>
+      <div class="ecsr-rank"><h5>{% trans "Ən çox F — fənlər" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="subjects_most_f"></ol></div>
+      <div class="ecsr-rank"><h5>{% trans "Ən çox A — müəllimlər" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="teachers_most_a"></ol></div>
+      <div class="ecsr-rank"><h5>{% trans "Ən çox F — müəllimlər" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="teachers_most_f"></ol></div>
+      <div class="ecsr-rank"><h5>{% trans "Ən yüksək orta yekun — fənlər" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="subjects_best_avg"></ol></div>
+      <div class="ecsr-rank"><h5>{% trans "Ən aşağı orta yekun — fənlər" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="subjects_worst_avg"></ol></div>
+      <div class="ecsr-rank"><h5>{% trans "Formalar orta yekuna görə" context "exams.center.stats.results" %}</h5><ol data-ecsr-rank="forms_by_avg"></ol></div>
+    </div>
+
+    <h4 class="ecsr__subhead">{% trans "Tələbələr" context "exams.center.stats.results" %}</h4>
+    <div class="ems-tablewrap ecsr-tablewrap">
+      <div class="ems-tablescroll">
+        <table class="ems-table ems-table--zebra ecsr-table ecsr-table--rows">
+          <thead><tr>
+            <th scope="col">{% trans "Tələbə" context "exams.center.stats.results" %}</th>
+            <th scope="col">{% trans "Qrup" context "exams.center.stats.results" %}</th>
+            <th scope="col">{% trans "Fənn" context "exams.center.stats.results" %}</th>
+            <th scope="col">{% trans "Müəllim" context "exams.center.stats.results" %}</th>
+            <th scope="col">{% trans "Forma" context "exams.center.stats.results" %}</th>
+            <th scope="col" class="is-num">{% trans "Giriş" context "exams.center.stats.results" %}</th>
+            <th scope="col" class="is-num">{% trans "İmtahan" context "exams.center.stats.results" %}</th>
+            <th scope="col" class="is-num">{% trans "Yekun" context "exams.center.stats.results" %}</th>
+            <th scope="col">{% trans "Hərf" context "exams.center.stats.results" %}</th>
+          </tr></thead>
+          <tbody data-ecsr-rows></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ecsr-pager" data-ecsr-pager></div>
+  </div>
+</section>

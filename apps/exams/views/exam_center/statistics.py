@@ -30,6 +30,7 @@ from apps.exams.models import ExamAttempt
 from apps.exams.services.access_policy import is_exam_center_user
 from apps.exams.services.result_calculation import attach_test_result_summaries
 from apps.exams.services.supervision import attach_attempt_interventions
+from apps.registrar.public import result_analytics_common
 from core.search_text import tolerant_q
 
 from ._shared import supervisor_org_or_403
@@ -71,6 +72,14 @@ _ATTEMPT_STATUS_LABELS = {
     "expired": pgettext_lazy("exams.center.stats.status", "Vaxtı bitib"),
 }
 _ATTEMPT_STATUS_VALUES = set(_ATTEMPT_STATUS_LABELS)
+
+# İmtahan forması (sahib 2026-12-18): test / yazılı / praktiki — kağız nəticələr də bu üç formadadır.
+_FORMAT_LABELS = {
+    "test": pgettext_lazy("exams.center.stats.results", "Test (onlayn)"),
+    "written": pgettext_lazy("exams.center.stats.results", "Yazılı"),
+    "practical": pgettext_lazy("exams.center.stats.results", "Praktiki"),
+}
+_ONLINE_FORMAT = {"test": "test", "written": "written", "practical": "coding", "coding": "coding"}
 
 
 # Sütun → DB order ifadəsi (klik-sıralama üçün). "score" xam düzgün cavab sayı
@@ -203,7 +212,8 @@ def filtered_attempts(params, organization):
 
     # İMTAHAN FORMASI (test/yazılı/praktik) — apellyasiya statistikasındakı
     # `format` filtri ilə eyni parametr adı və eyni sahə.
-    exam_format = (params.get("format") or "").strip()
+    # 2026-12-18: «Praktiki» seçimi onlayn tərəfdə ``coding`` tipidir (kağız praktiki — nəticə analitikasında).
+    exam_format = _ONLINE_FORMAT.get((params.get("format") or "").strip(), "")
     if exam_format:
         qs = qs.filter(exam__exam_type=exam_format)
 
@@ -307,11 +317,14 @@ def _paper_kind_stats(request, organization):
     year = (request.GET.get("year") or "").strip()
     semester = (request.GET.get("semester") or "").strip()
     kind = (request.GET.get("paper_kind") or "").strip()
+    exam_type = (request.GET.get("type") or "").strip()
     return paper_service.exam_score_changes.paper_kind_stats(
         organization=organization,
         year_start=int(year) if year.isdigit() else None,
         months=_SEMESTERS.get(semester),
         exam_kind=kind if kind in ("written", "practical") else "",
+        # 2026-12-18: Midterm (0–30) və yekun ballarının ortası qarışmasın — tip seçilibsə yalnız o.
+        assessment=exam_type if exam_type in ("midterm", "final") else "",
     )
 
 
@@ -502,16 +515,15 @@ def exam_center_stats_filters(request):
 
     exam_type_choices = Exam.EXAM_TYPE_EXTENDED_CHOICES
 
-    # Tədris illəri (2025/2026 formatı) — cəhd tarixlərindən sentyabr sərhədi ilə.
-    year_starts = sorted(
-        {
-            _academic_year_start(d)
-            for d in ExamAttempt.objects.filter(
-                exam__organization=organization, is_trial=False, status__in=_FINISHED
-            ).values_list("started_at", flat=True)
-        },
-        reverse=True,
-    )
+    # Tədris illəri (2025/2026 formatı) — cəhd tarixlərindən sentyabr sərhədi ilə + (2026-12-18) təşkilatın
+    # tədris dövrləri: kağız / jurnal nəticələri (Midterm, köhnə K1–K3, yekun) onlayn cəhdi olmayan illərdədir.
+    attempt_years = {
+        _academic_year_start(d)
+        for d in ExamAttempt.objects.filter(
+            exam__organization=organization, is_trial=False, status__in=_FINISHED
+        ).values_list("started_at", flat=True)
+    }
+    year_starts = sorted(attempt_years | set(result_analytics_common.period_year_starts(organization)), reverse=True)
     academic_years = [{"value": str(s), "label": f"{s}/{s + 1}"} for s in year_starts]
     units = list(
         OrgUnit.objects.filter(organization=organization, is_active=True)
@@ -550,7 +562,9 @@ def exam_center_stats_filters(request):
             "teachers": teachers,
             "types": [{"value": v, "label": str(lbl)} for v, lbl in exam_type_choices],
             # Apellyasiya statistikası ilə paritet: forma/status/semestr.
-            "formats": [{"value": v, "label": str(lbl)} for v, lbl in Exam.EXAM_TYPE_CHOICES],
+            "formats": [{"value": v, "label": str(lbl)} for v, lbl in _FORMAT_LABELS.items()],
+            # 2026-12-18: tədris ili + semestr defoltu — bu günə düşən dövr.
+            "current": result_analytics_common.current_selection(organization),
             "statuses": [{"value": v, "label": str(lbl)} for v, lbl in _ATTEMPT_STATUS_LABELS.items()],
             "semesters": [{"value": k, "label": str(_SEMESTER_LABELS[k])} for k in ("fall", "spring", "summer")],
         }

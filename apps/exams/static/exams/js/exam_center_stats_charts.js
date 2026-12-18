@@ -295,7 +295,10 @@
             refresh(e && e.detail ? e.detail.query : "");
         };
         document.addEventListener("ecs:filters", onFilters);
-        refresh("");
+        /* 2026-12-18: ilk yükləmə filtrsiz deyil — boot skripti defolt dövrü (cari il + semestr) qoyub hadisə göndərir;
+           hadisə bu skriptdən əvvəl gəlibsə son sorğu `.ecs[data-ecs-query]`-dədir. */
+        var ecs = root.closest(".ecs") || document.querySelector(".ecs");
+        if (ecs && ecs.dataset.ecsQuery !== undefined) { refresh(ecs.dataset.ecsQuery); }
     }
 
     function boot() {
