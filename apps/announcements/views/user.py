@@ -46,7 +46,9 @@ def _visible_or_404(request, announcement_id):
 @member_endpoint
 def list_fragment(request):
     params = queries.ListParams.from_query(request.GET)
-    result = queries.user_list(request.organization, request.user, _viewer(request), params)
+    # «Bütün elanlar» (sahib 2026-12-18): icazə SERVERDƏ yenidən yoxlanır — icazəsiz ``scope=all`` → «mine».
+    all_q = access.browse_all_q(request.user, request.organization, request=request) if params.is_all else None
+    result = queries.user_list(request.organization, request.user, _viewer(request), params, all_q=all_q)
     html = render_to_string(
         "announcements/cabinet/_list.html",
         {"listing": result, "profile_base_url": reverse("accounts:profile")},

@@ -57,6 +57,10 @@
 .ann-seg__dot--event, .ann-card__media--event { --ann-cat: #0891b2; --ann-cat-soft: #ecfeff; }
 .ann-seg__dot--urgent, .ann-card__media--urgent { --ann-cat: var(--ems-danger-600, #dc2626); --ann-cat-soft: var(--ems-danger-50, #fef2f2); }
 
+/* 2026-12-18: «Mənə ünvanlananlar» ↔ «Bütün elanlar» (yalnız elan idarə edənlərə) */
+.ann-seg--scope .ann-seg__btn { gap: 8px; }
+.ann-toolbar__scope-hint { margin: 0; font-size: var(--ems-fs-sm, 13px); color: var(--ems-neutral-500); }
+
 .ann-toolbar__toggles { display: inline-flex; flex-wrap: wrap; gap: var(--ems-sp-2, 8px); margin-left: auto; }
 .ann-pill { position: relative; display: inline-flex; cursor: pointer; }
 .ann-pill input { position: absolute; opacity: 0; width: 1px; height: 1px; }

@@ -15,7 +15,7 @@ from django.utils import timezone
 from ..constants import ATTACHMENT_ACCEPT, PROFILE_SECTION, Category
 from ..services import access, popup, queries
 from ..services.apply import apply_closed_reason
-from ..services.audience import viewer_for
+from ..services.audience import audience_summary, viewer_for
 
 logger = logging.getLogger(__name__)
 register = template.Library()
@@ -38,20 +38,26 @@ def announcements_panel(context):
         return {"available": False}
     viewer = viewer_for(user, organization, getattr(request, "org_memberships", None))
     profile_url = reverse("accounts:profile")
+    scope = access.manage_scope(user, organization, request=request)
+    # «Bütün elanlar» açarı (sahib 2026-12-18) — yalnız elan idarə edənlərə; əhatə ``manageable_q``.
+    all_q = access.browse_all_q(user, organization, request=request, scope=scope)
+    browse_all = all_q is not None and request.GET.get("scope") == "all"
+    back_url = f"{profile_url}?section={PROFILE_SECTION}"
     panel = {
         "available": True,
         "view_as": bool(getattr(request, "is_view_as", False)),
-        "can_manage": access.can_manage(user, organization, request=request),
+        "can_manage": scope.has_structure_access,
+        "can_browse_all": all_q is not None,
         "manage_url": reverse("announcements:manage_list"),
         "stats_url": reverse("announcements:stats"),
         "list_url": reverse("announcements:list"),
-        "back_url": f"{profile_url}?section={PROFILE_SECTION}",
+        "back_url": f"{back_url}&scope=all" if browse_all else back_url,
         "profile_base_url": profile_url,
         "categories": Category.choices,
     }
     elan = request.GET.get("elan")
     if elan:
-        item = queries.get_visible(organization, viewer, elan)
+        item = queries.get_visible(organization, viewer, elan, all_q=all_q)
         panel["mode"] = "detail"
         panel["item"] = item
         if item is not None:
@@ -62,11 +68,13 @@ def announcements_panel(context):
             panel["apply_url"] = reverse("announcements:apply", kwargs={"announcement_id": item.pk})
             panel["ack_url"] = reverse("announcements:ack", kwargs={"announcement_id": item.pk})
             panel["ack_pending"] = bool(item.requires_ack and not getattr(receipt, "acknowledged_at", None))
+            if not item.addressed:
+                panel["audience"] = audience_summary(organization, item)
         return panel
     params = queries.ListParams.from_query(request.GET)
     panel["mode"] = "list"
-    panel["listing"] = queries.user_list(organization, user, viewer, params)
-    panel["params"] = params
+    panel["listing"] = queries.user_list(organization, user, viewer, params, all_q=all_q)
+    panel["params"] = panel["listing"]["params"]
     return panel
 
 

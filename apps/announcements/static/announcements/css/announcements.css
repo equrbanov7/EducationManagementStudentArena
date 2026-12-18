@@ -30,6 +30,23 @@
 }
 
 /* 2026-11-18: «Elan statistikası» + «Elanları idarə et» yan-yana. */
+/* 2026-12-18: ünvanlanmamış elanın detalı («Bütün elanlar» görünüşü) */
+.ann-detail__audience {
+    display: flex;
+    gap: var(--ems-sp-2, 8px);
+    align-items: flex-start;
+    margin: 0;
+    padding: var(--ems-sp-3, 10px) var(--ems-sp-4, 12px);
+    border-radius: var(--ems-r-lg, 10px);
+    background: var(--ems-bg-subtle);
+    border: 1px dashed var(--ems-border);
+    font-size: var(--ems-fs-sm, 13px);
+    color: var(--ems-neutral-600);
+    line-height: 1.5;
+}
+
+.ann-detail__audience .fa-eye { margin-top: 3px; }
+
 .ann-head__actions {
     display: flex;
     flex-wrap: wrap;
