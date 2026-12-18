@@ -138,7 +138,10 @@ class ServiceRuleTest(_Base):
             for status, score in (("present", ""), ("present", "7"), ("absent", None)):
                 result = self._save(status, score)
                 self.assertEqual((result["written"], result["locked"]), (0, 1))
-                self.assertIn("bal dərs bitdikdən sonra dəyişdirilmir", result["locked_reason"])
+                self.assertIn(
+                    "bal dərs bitəndə, dərsdən sonra yazılıbsa yazıldıqdan 15 dəqiqə sonra kilidlənir",
+                    result["locked_reason"],
+                )
             mark = self._mark()
             self.assertEqual((mark.status, mark.score), (AttendanceStatus.PRESENT, Decimal("6")))
 

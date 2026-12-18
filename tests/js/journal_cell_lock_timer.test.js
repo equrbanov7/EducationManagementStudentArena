@@ -87,12 +87,22 @@ function page({ cells, now = WRITTEN + 17 * 60 } = {}) {
     };
     const toasts = [];
     window.EMSToast = { show: (msg) => toasts.push(msg) };
+    // static/js/ems_ajax_init.js kimi: eyni hadisə+seçici üçün yalnız SON işləyici qalır.
+    const delegated = {};
     window.EMSDelegate = {
-        on: (type, selector, fn) =>
+        on: (type, selector, fn) => {
+            const key = type + "|" + selector;
+            if (delegated[key]) {
+                delegated[key].fn = fn;
+                return;
+            }
+            const rec = { fn };
+            delegated[key] = rec;
             window.document.addEventListener(type, (event) => {
                 const match = event.target && event.target.closest && event.target.closest(selector);
-                if (match) fn(event, match);
-            }),
+                if (match) rec.fn(event, match);
+            });
+        },
     };
     window.EMSReady = (fn) => fn();
     window.EMSReady.once = (key, fn) => fn();
@@ -502,4 +512,46 @@ test("Midterm form (no application link): a click on a locked cell explains with
     window.eval(JS("journal_mark_lock.js"));
     window.document.querySelector("[data-jd-lock]").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
     assert.deepEqual(toasts, ["Midterm balı yazıldıqdan 15 dəqiqə sonra dəyişdirilmir."]);
+});
+
+test("timer lock followed by a reload: the reason is kept and the dialog opens on the reloaded page", () => {
+    const cellHtml = cell("E1", "absent", { lockAt: ISO(WRITTEN + 3600), written: WRITTEN });
+    const p = page({ cells: [cellHtml], now: WRITTEN + 16 * 60 });
+    const doc = p.window.document;
+    doc.querySelector("tbody tr").setAttribute("data-jd-enrollment", "E1");
+    doc.querySelectorAll("th")[1].id = "jd-lesson-L1";
+    p.window.EMSJournalTabSync = { beforeLock: () => true }; // reload gəlir
+    const wrapper = doc.querySelector(".jd2-semselect");
+    p.selects[0].dispatchEvent(new p.window.Event("focusin", { bubbles: true }));
+    wrapper.setAttribute("data-jd-lock-at", ISO(WRITTEN + 15 * 60));
+    p.window.EMSJournalCellLock.tick();
+    const saved = JSON.parse(p.window.sessionStorage.getItem("jdLockNotice"));
+    assert.equal(saved.enr, "E1");
+    assert.equal(saved.lesson, "jd-lesson-L1");
+    assert.match(saved.msg, /keçib/);
+    // «yenidən açılmış» səhifə: xana artıq kilidlidir; replay izah dialoqunu açır və qeydi silir
+    const shown = [];
+    p.window.EMSJournalMarkLock = { explain: (span) => shown.push(span.getAttribute("data-jd-lock")) };
+    p.window.EMSJournalCellLock.replay();
+    assert.deepEqual(shown, ["time"]);
+    assert.equal(p.window.sessionStorage.getItem("jdLockNotice"), null);
+});
+
+test("no reload (offline): the reason is shown at once and nothing is kept for later", () => {
+    const p = page({ cells: [cell("E1", "absent", { lockAt: ISO(WRITTEN + 3600), written: WRITTEN })], now: WRITTEN + 16 * 60 });
+    p.window.EMSJournalTabSync = { beforeLock: () => false };
+    const wrapper = p.window.document.querySelector(".jd2-semselect");
+    p.selects[0].dispatchEvent(new p.window.Event("focusin", { bubbles: true }));
+    wrapper.setAttribute("data-jd-lock-at", ISO(WRITTEN + 15 * 60));
+    p.window.EMSJournalCellLock.tick();
+    assert.equal(p.toasts.length, 1);
+    assert.equal(p.window.sessionStorage.getItem("jdLockNotice"), null);
+});
+
+test("a cell closed a few seconds early still says «15 dəqiqə keçib», an i/e «24 saat keçib»", () => {
+    const p = page({ cells: [cell("E1", "absent")], now: WRITTEN });
+    const api = p.window.EMSJournalCellLock;
+    assert.equal(api.elapsed(15 * 60000 - 3000), "15 dəqiqə");
+    assert.equal(api.elapsed(24 * 3600000 - 3000), "24 saat");
+    assert.equal(api.elapsed(16 * 60000 + 10000), "16 dəqiqə");
 });

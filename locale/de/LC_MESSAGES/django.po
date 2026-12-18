@@ -131239,9 +131239,10 @@ msgctxt "registrar.journal"
 msgid "bal dərs bitənədək dəyişdirilə bilər; boş xanaya dərsdən sonra %(e)s ərzində yazılır."
 msgstr "eine Punktzahl kann bis zum Ende der Lehrveranstaltung geändert werden; eine leere Zelle kann innerhalb von %(e)s nach der Lehrveranstaltung ausgefüllt werden."
 
+#, python-format
 msgctxt "registrar.journal_timing"
-msgid "bal dərs bitdikdən sonra dəyişdirilmir"
-msgstr "eine Punktzahl kann nach dem Ende der Lehrveranstaltung nicht geändert werden"
+msgid "bal dərs bitəndə, dərsdən sonra yazılıbsa yazıldıqdan %(w)s sonra kilidlənir"
+msgstr "eine Punktzahl wird mit dem Ende der Lehrveranstaltung gesperrt, bei späterer Eingabe %(w)s nach der Eingabe"
 
 #, python-format
 msgctxt "registrar.journal_timing"
@@ -131265,8 +131266,8 @@ msgstr "Diese Zelle ist gesperrt: %(reason)s. Sie haben dies am %(when)s eingetr
 
 #, python-format
 msgctxt "registrar.journal_timing"
-msgid "Bu xana kilidlənib: %(reason)s. Dərs %(end)s bitib, balı %(when)s yazmısınız. Düzəliş üçün RİM-ə müraciət edin."
-msgstr "Diese Zelle ist gesperrt: %(reason)s. Die Lehrveranstaltung endete am %(end)s; Sie haben die Punktzahl am %(when)s eingetragen. Für eine Korrektur wenden Sie sich an das RİM."
+msgid "Bu xana kilidlənib: %(reason)s. Dərs %(end)s bitib, balı %(when)s yazmısınız, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Diese Zelle ist gesperrt: %(reason)s. Die Lehrveranstaltung endete am %(end)s; Sie haben die Punktzahl am %(when)s eingetragen, vor %(elapsed)s. Für eine Korrektur wenden Sie sich an das RİM."
 
 #, python-format
 msgctxt "registrar.journal_timing"

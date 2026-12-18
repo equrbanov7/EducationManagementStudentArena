@@ -165,7 +165,10 @@ def _reason(code: str, window_text: str) -> str:
             "w": window_text
         }
     if code == LOCK_SCORE:
-        return pgettext(_CTX, "bal dərs bitdikdən sonra dəyişdirilmir")
+        # QA 2026-12-18: bal dərsdən SONRA yazılıbsa 15 dəqiqə açıq qalır — mətn bunu da desin (müəllim çaşmasın).
+        return pgettext(_CTX, "bal dərs bitəndə, dərsdən sonra yazılıbsa yazıldıqdan %(w)s sonra kilidlənir") % {
+            "w": window_text
+        }
     if code == LOCK_EMPTY:
         return pgettext(_CTX, "boş xanaya dərsdən %(w)s sonra yazılmır") % {"w": window_text}
     if code == "presence":
@@ -188,8 +191,8 @@ def _sentence(code: str, *, reason: str, when: str, elapsed: str = "", end: str 
         return (
             pgettext(
                 _CTX,
-                "Bu xana kilidlənib: %(reason)s. Dərs %(end)s bitib, balı %(when)s yazmısınız. Düzəliş üçün RİM-ə "
-                "müraciət edin.",
+                "Bu xana kilidlənib: %(reason)s. Dərs %(end)s bitib, balı %(when)s yazmısınız, %(elapsed)s keçib. "
+                "Düzəliş üçün RİM-ə müraciət edin.",
             )
             % values
         )
@@ -231,7 +234,7 @@ def _windows():
 
 def _window_text(code: str) -> str:
     windows = _windows()
-    if code == "time":
+    if code in ("time", LOCK_SCORE):
         return windows.duration_text(windows.mark_edit_window())
     if code == "presence":
         return windows.duration_text(windows.presence_edit_window() or windows.empty_edit_window())
@@ -267,7 +270,13 @@ def cell_message(code: str, *, mark=None, lesson=None, now=None) -> str:
         return windows.lock_message(code)
     reason = _reason(code, _window_text(code))
     if code == LOCK_SCORE:
-        return _sentence(code, reason=reason, when=stamp(mark.created_at), end=stamp(lesson_end(lesson or mark.lesson)))
+        return _sentence(
+            code,
+            reason=reason,
+            when=stamp(mark.created_at),
+            end=stamp(lesson_end(lesson or mark.lesson)),
+            elapsed=elapsed_text(now - mark.created_at),
+        )
     return _sentence(code, reason=reason, when=stamp(mark.created_at), elapsed=elapsed_text(now - mark.created_at))
 
 
