@@ -7,6 +7,8 @@
  *
  * 2026-12-08: kateqoriya seqmenti (gizli `category` sahəsi) və görünüş açarı (şəbəkə / siyahı; defolt şəbəkə,
  * seçim `localStorage`-da saxlanılır, kökdə `data-ann-view-mode`).
+ * 2026-12-18: «Mənə ünvanlananlar» ↔ «Bütün elanlar» açarı (gizli `scope` sahəsi; yalnız elan idarə
+ * edənlərə render olunur, icazə serverdə yenidən yoxlanır).
  */
 (function () {
     "use strict";
@@ -16,7 +18,7 @@
     }
     window.__emsAnnouncementsList = true;
 
-    var FIELDS = ["q", "category", "state", "sort", "unread", "deadline", "pending"];
+    var FIELDS = ["q", "category", "state", "sort", "unread", "deadline", "pending", "scope"];
 
     function rootOf(node) {
         return node && node.closest ? node.closest("[data-ann-root]") : null;
@@ -159,6 +161,20 @@
         if (!field) { return; }
         field.value = button.getAttribute("data-ann-cat") || "";
         root.querySelectorAll("[data-ann-cat]").forEach(function (other) {
+            var on = other === button;
+            other.classList.toggle("is-on", on);
+            other.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        load(root, 1);
+    });
+
+    window.EMSDelegate.on("click", "[data-ann-root] [data-ann-scope]", function (event, button) {
+        event.preventDefault();
+        var root = rootOf(button);
+        var field = root ? root.querySelector("[data-ann-scope-field]") : null;
+        if (!field) { return; }
+        field.value = button.getAttribute("data-ann-scope") || "";
+        root.querySelectorAll("[data-ann-scope]").forEach(function (other) {
             var on = other === button;
             other.classList.toggle("is-on", on);
             other.setAttribute("aria-pressed", on ? "true" : "false");

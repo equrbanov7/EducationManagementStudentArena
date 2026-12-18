@@ -134800,3 +134800,34 @@ msgstr "Gesamt"
 msgctxt "exams.center.stats.results"
 msgid "Hərf"
 msgstr "Buchstabe"
+msgctxt "announcements.cabinet"
+msgid "Hansı elanlar"
+msgstr "Welche Ankündigungen"
+
+msgctxt "announcements.cabinet"
+msgid "Mənə ünvanlananlar"
+msgstr "An mich gerichtet"
+
+msgctxt "announcements.cabinet"
+msgid "«Bütün elanlar» — auditoriyasından asılı olmayaraq idarə etdiyiniz bütün dərc olunmuş elanlar."
+msgstr "„Alle Ankündigungen“ – alle veröffentlichten Ankündigungen, die Sie verwalten, unabhängig von der Zielgruppe."
+
+msgctxt "announcements.cabinet"
+msgid "Hazırda aktiv elan yoxdur"
+msgstr "Derzeit gibt es keine aktiven Ankündigungen"
+
+msgctxt "announcements.cabinet"
+msgid "Sizə ünvanlanmayıb"
+msgstr "Nicht an Sie gerichtet"
+
+msgctxt "announcements.cabinet"
+msgid "Bu elan sizə ünvanlanmayıb — elanları idarə etdiyiniz üçün yalnız baxış rejimində görürsünüz."
+msgstr "Diese Ankündigung ist nicht an Sie gerichtet – Sie sehen sie nur lesend, weil Sie Ankündigungen verwalten."
+
+msgctxt "announcements.cabinet"
+msgid "Auditoriya:"
+msgstr "Zielgruppe:"
+
+msgctxt "announcements.cabinet"
+msgid "bütün təşkilat"
+msgstr "gesamte Organisation"

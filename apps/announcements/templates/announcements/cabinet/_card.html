@@ -1,10 +1,11 @@
 {% load i18n %}
 <article class="ann-card ann-card--p{{ item.priority }}{% if item.image %} has-image{% endif %}{% if item.pin_rank %} is-pinned{% endif %}{% if item.is_new %} is-new{% endif %}{% if item.state == 'expired' %} is-expired{% endif %}{% if item.requires_ack and not item.ack_at %} is-ack-pending{% endif %}">
-    <a class="ann-card__link" href="{{ profile_base_url }}?section=announcements&amp;elan={{ item.pk }}" data-section="announcements">
+    <a class="ann-card__link" href="{{ profile_base_url }}?section=announcements&amp;elan={{ item.pk }}{% if listing.params.is_all %}&amp;scope=all{% endif %}" data-section="announcements">
         {% include "announcements/cabinet/_media.html" %}
         <span class="ann-card__content">
         <span class="ann-card__top">
             {% include "announcements/cabinet/_chips.html" %}
+            {% if not item.addressed %}<span class="ann-chip ann-chip--muted"><i class="far fa-eye" aria-hidden="true"></i> {% trans "Sizə ünvanlanmayıb" context "announcements.cabinet" %}</span>{% endif %}
         </span>
         <span class="ann-card__title"{% if item.display_language != "az" %} lang="{{ item.display_language }}"{% endif %}>{{ item.title }}</span>
         {% if item.summary %}<span class="ann-card__summary">{{ item.summary }}</span>{% elif item.body %}<span class="ann-card__summary">{{ item.body|truncatechars:180 }}</span>{% endif %}
