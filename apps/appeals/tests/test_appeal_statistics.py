@@ -171,8 +171,8 @@ class AppealStatisticsTests(TestCase):
         # Kafedra filtri → eyni.
         data = client.get(self.data_url, {"departments": str(kafedra.id)}).json()
         self.assertEqual(data["summary"]["total"], 2)
-        # Müəllim filtri: owner hər iki imtahanın müəllifidir → 3; uyğunsuz id → 0.
-        self.assertEqual(client.get(self.data_url, {"teachers": str(self.owner.id)}).json()["summary"]["total"], 3)
+        # Müəllim filtri (2026-12-19): fənni tədris edən — imtahan müəllifi (owner) uyğun gəlmir; uyğunsuz id → 0.
+        self.assertEqual(client.get(self.data_url, {"teachers": str(self.owner.id)}).json()["summary"]["total"], 0)
         self.assertEqual(client.get(self.data_url, {"teachers": "99999"}).json()["summary"]["total"], 0)
 
     @override_settings(GEMINI_API_KEY="")

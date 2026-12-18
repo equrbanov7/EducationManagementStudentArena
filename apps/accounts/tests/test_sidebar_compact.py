@@ -29,6 +29,7 @@ from django.utils import translation
 
 from apps.accounts.templatetags.profile_shell import (
     COMPACT_SIDEBAR_FLAG_ITEMS,
+    COMPACT_SIDEBAR_HIDDEN,
     COMPACT_SIDEBAR_TREES,
     SIDEBAR_LAYOUT_NEUTRAL_SECTIONS,
     resolve_sidebar_layout,
@@ -55,7 +56,6 @@ STUDENT_ORDER = [
     "my-results",
     "my-transcript",
     "overall-academic",
-    "academic-calendar",
     "science-room",
     "my-subject-folders",
     "assigned-exams",
@@ -69,7 +69,6 @@ STUDENT_ORDER = [
     "notifications",
     "applications",
     "profile-info",
-    "statistics",
     "edit-profile",
     "change-password",
     "account-password-reset",
@@ -81,7 +80,6 @@ TEACHER_ORDER = [
     "lessons-log",
     "subject-folders",
     "my-workload",
-    "academic-calendar",
     "science-room",
     "syllabus-list",
     "question-bank",
@@ -98,7 +96,6 @@ TEACHER_ORDER = [
     "surveys-inbox",
     "announcements",
     "profile-info",
-    "statistics",
     "edit-profile",
     "change-password",
     "account-password-reset",
@@ -212,7 +209,8 @@ class CompactTreeTemplateContractTest(SimpleTestCase):
                 keys = set()
                 for item in self._tree_items(layout):
                     keys.update(DATA_SECTION_RE.findall(_source(item)))
-                self.assertEqual(keys, set(expected))
+                # «Akademik təqvim» / «Statistika» hələlik gizlidir (sahib 2026-12-19) — ağacda var, şablonda yox.
+                self.assertEqual(keys, set(expected) - COMPACT_SIDEBAR_HIDDEN)
 
     def test_flag_items_are_declared_for_exactly_the_trees_that_render_them(self):
         rendered_by = {
@@ -317,7 +315,12 @@ class SidebarLayoutRenderTest(TestCase):
 
     def _assert_nothing_lost(self, response, aside):
         """Menyuda görünə bilən HƏR icazəli bölmənin bəndi sidebar-dadır."""
-        allowed = set(response.context["allowed_sections"]) - SIDEBAR_LAYOUT_NEUTRAL_SECTIONS - {"courses"}
+        allowed = (
+            set(response.context["allowed_sections"])
+            - SIDEBAR_LAYOUT_NEUTRAL_SECTIONS
+            - {"courses"}
+            - COMPACT_SIDEBAR_HIDDEN
+        )
         rendered = set(DATA_SECTION_RE.findall(aside))
         if 'href="/jurnal/" target="_blank"' in aside:
             rendered.add("my-journal")

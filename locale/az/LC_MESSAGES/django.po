@@ -132487,3 +132487,7 @@ msgstr "Ən çox q/b-dən kəsilən — müəllimlər"
 msgctxt "applications.transition"
 msgid "Bu müraciət artıq bağlanıb — başqası cavab verib. Səhifəni yeniləyin."
 msgstr "Bu müraciət artıq bağlanıb — başqası cavab verib. Səhifəni yeniləyin."
+
+msgctxt "appeals.template"
+msgid "İmtahanı yükləyən"
+msgstr "İmtahanı yükləyən"

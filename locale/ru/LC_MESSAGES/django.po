@@ -133509,3 +133509,7 @@ msgstr "Больше всего не допущено по пропускам �
 msgctxt "applications.transition"
 msgid "Bu müraciət artıq bağlanıb — başqası cavab verib. Səhifəni yeniləyin."
 msgstr "Это обращение уже закрыто — на него ответил другой сотрудник. Обновите страницу."
+
+msgctxt "appeals.template"
+msgid "İmtahanı yükləyən"
+msgstr "Загрузил экзамен"

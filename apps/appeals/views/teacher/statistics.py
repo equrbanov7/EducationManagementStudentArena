@@ -35,6 +35,7 @@ from core.search_text import tolerant_q
 
 from ...constants import APPEAL_STATUS_CHOICES, APPEAL_STATUS_VALUES
 from ...models import Appeal
+from ...services.teachers import person_name, subject_teacher_map
 from . import statistics_paper as paper_stats
 
 _PAGE_SIZE = 15
@@ -70,6 +71,14 @@ _SEMESTER_LABELS = {
     "spring": pgettext("appeals.stats.semester", "Yaz semestri"),
     "summer": pgettext("appeals.stats.semester", "Yay semestri"),
 }
+
+
+def _current_period(now=None):
+    """Bu günün tədris ili (başlanğıc il, str) və semestr açarı — filtrlərin defoltu (sahib 2026-12-19)."""
+    local = timezone.localtime(now or timezone.now())
+    year = local.year if local.month >= _ACADEMIC_YEAR_START_MONTH else local.year - 1
+    semester = next(key for key, months in _SEMESTERS.items() if local.month in months)
+    return str(year), semester
 
 
 def _stats_org(request):
@@ -159,9 +168,11 @@ def _filtered_appeals(request, organization):
             | allowed_units_under_q(organization, department_ids)
         )
 
+    # 2026-12-19 (sahib): «Müəllim» = tələbəyə həmin fənni tədris edən (jurnal sahibi / slot müəllimi),
+    # imtahanı yükləyən (``exam.author``) deyil — filtr də sütunla eyni qaydadan.
     teacher_ids = _csv_ints(request.GET.get("teachers"))
     if teacher_ids:
-        qs = qs.filter(exam__author_id__in=teacher_ids)
+        qs = _taught_by(qs, organization, teacher_ids)
 
     exam_type = (request.GET.get("type") or "").strip()
     if exam_type:
@@ -192,6 +203,33 @@ def _filtered_appeals(request, organization):
     return qs.distinct()
 
 
+def _taught_by(qs, organization, teacher_ids):
+    """Seçilmiş müəllimin tədris etdiyi tələbələrin həmin fənn üzrə apellyasiyaları (sütunla eyni qayda)."""
+    from django.apps import apps as django_apps
+    from django.db.models import Exists, OuterRef
+
+    Enrollment = django_apps.get_model("registrar", "Enrollment")  # noqa: N806 — modul sərhədi (public deyil)
+    ScheduleSlot = django_apps.get_model("registrar", "ScheduleSlot")  # noqa: N806
+    slots = ScheduleSlot.objects.filter(instructor_id__in=teacher_ids, deleted_at__isnull=True).values("offering_id")
+    candidates = (
+        Enrollment.objects.filter(
+            student_id=OuterRef("student_id"),
+            offering__subject_id=OuterRef("exam__subject_id"),
+            offering__organization_id=organization.pk,
+        )
+        .exclude(status="dropped")
+        .filter(Q(offering__instructor_id__in=teacher_ids) | Q(offering_id__in=slots))
+    )
+    narrowed = qs.filter(Exists(candidates))
+    wanted = set(teacher_ids)
+    matched = [
+        appeal_id
+        for appeal_id, users in subject_teacher_map(narrowed).items()
+        if any(user.pk in wanted for user in users)
+    ]
+    return qs.filter(id__in=matched)
+
+
 def _sorted(qs, request):
     raw = (request.GET.get("sort") or "").strip()
     key = raw[1:] if raw.startswith("-") else raw
@@ -212,7 +250,7 @@ def _dedup(names):
     return out
 
 
-def _row(appeal):
+def _row(appeal, subject_teachers=()):
     exam = appeal.exam
     subject = getattr(exam, "subject", None)
     groups = list(exam.allowed_groups.all())
@@ -220,15 +258,17 @@ def _row(appeal):
     group_names = _dedup([g.name for g in groups] + unit_row_labels(exam.allowed_units.all())["groups"])
     # F-06: səhifələnən sorğuda annotasiya var; başqa çağıran üçün geri-düşmə.
     item_count = getattr(appeal, "item_count", None)
-    teacher = ""
+    uploader = ""
     if exam.author_id:
-        teacher = exam.author.get_full_name() or exam.author.username
+        uploader = exam.author.get_full_name() or exam.author.username
     return {
         "appeal_id": appeal.id,
         "student": appeal.student.get_full_name() or appeal.student.username,
         "username": appeal.student.username,
         "group": ", ".join(group_names),
-        "teacher": teacher,
+        # 2026-12-19 (sahib): «Müəllim» = tələbəyə bu fənni dərs deyən; imtahanı yükləyən ayrıca sütundur.
+        "teacher": ", ".join(person_name(user) for user in subject_teachers),
+        "uploader": uploader,
         "exam": exam.title,
         "subject": (f"{subject.code} — {subject.name}" if subject else ""),
         "type": exam.get_exam_type_extended_display() if exam.exam_type_extended else "",
@@ -284,10 +324,16 @@ def appeal_stats_data(request):
         # Birləşmiş sıralama: açarlar yüngül sorğu ilə, tam sətirlər yalnız səhifədəki onlayn id-lər üçün.
         page_obj, entries = paper_stats.merged_page(request, appeals, paper, _PAGE_SIZE)
         online = {a.id: a for a in listed.filter(id__in=[ref for src, ref in entries if src == "online"])}
-        results = [_row(online[ref]) if src == "online" else paper_stats.paper_row(ref) for src, ref in entries]
+        teachers = subject_teacher_map(Appeal.objects.filter(id__in=list(online)))
+        results = [
+            _row(online[ref], teachers.get(ref, ())) if src == "online" else paper_stats.paper_row(ref)
+            for src, ref in entries
+        ]
     else:
         page_obj = Paginator(listed, _PAGE_SIZE).get_page(request.GET.get("page"))
-        results = [_row(a) for a in page_obj.object_list]
+        appeals_on_page = list(page_obj.object_list)
+        teachers = subject_teacher_map(Appeal.objects.filter(id__in=[a.id for a in appeals_on_page]))
+        results = [_row(a, teachers.get(a.id, ())) for a in appeals_on_page]
     return JsonResponse(
         {
             "results": results,
@@ -331,17 +377,15 @@ def _by_subject(qs, limit=10):
 
 
 def _by_teacher(qs, limit=10):
-    rows = (
-        qs.exclude(exam__author__isnull=True)
-        .values("exam__author__first_name", "exam__author__last_name", "exam__author__username")
-        .annotate(n=Count("id", distinct=True))
-        .order_by("-n")[:limit]
-    )
-    labels = []
-    for r in rows:
-        name = f"{r['exam__author__first_name']} {r['exam__author__last_name']}".strip()
-        labels.append(name or r["exam__author__username"])
-    return {"labels": labels, "counts": [r["n"] for r in rows]}
+    """Fənni tədris edən müəllim üzrə (2026-12-19; əvvəl imtahanı yükləyən idi). Bir apellyasiya hər müəllimə sayılır."""
+    counts, names = {}, {}
+    for users in subject_teacher_map(qs).values():
+        for user in users:
+            counts[user.pk] = counts.get(user.pk, 0) + 1
+            names[user.pk] = person_name(user)
+    ranked = sorted(counts, key=lambda pk: (-counts[pk], names[pk]))
+    ranked = ranked[:limit] if limit else ranked
+    return {"labels": [names[pk] for pk in ranked], "counts": [counts[pk] for pk in ranked]}
 
 
 def _monthly(qs, limit=24):
@@ -400,12 +444,14 @@ def appeal_stats_filters(request):
 
     # Tədris illəri (2025/2026 formatı) — apellyasiya tarixlərindən sentyabr sərhədi ilə (kağız daxil).
     paper_years, paper_teachers = paper_stats.paper_years_and_teachers(organization)
+    default_year, default_semester = _current_period()
     year_starts = sorted(
         {
             _academic_year_start(d)
             for d in Appeal.objects.filter(organization=organization).values_list("created_at", flat=True)
         }
-        | paper_years,
+        | paper_years
+        | {int(default_year)},
         reverse=True,
     )
     academic_years = [{"value": str(s), "label": f"{s}/{s + 1}"} for s in year_starts]
@@ -448,6 +494,9 @@ def appeal_stats_filters(request):
             "formats": [{"value": v, "label": str(lbl)} for v, lbl in Exam.EXAM_TYPE_CHOICES],
             "statuses": [{"value": v, "label": str(lbl)} for v, lbl in APPEAL_STATUS_CHOICES],
             "semesters": [{"value": k, "label": str(_SEMESTER_LABELS[k])} for k in ("fall", "spring", "summer")],
+            # Səhifə açılanda cari tədris ili + semestr seçili gəlir (sahib 2026-12-19).
+            "default_year": default_year,
+            "default_semester": default_semester,
         }
     )
 

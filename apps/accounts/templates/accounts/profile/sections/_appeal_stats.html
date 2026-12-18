@@ -108,6 +108,7 @@ qəsdən YOXDUR, dəyişiklikləri appeal_stats.js özü tutur), KPI kartları v
           <th scope="col" class="is-sortable" data-sort="student">{% trans "Tələbə" %}<i class="fas fa-sort aps-arrow" aria-hidden="true"></i></th>
           <th scope="col">{% trans "Qrup" %}</th>
           <th scope="col">{% trans "Müəllim" %}</th>
+          <th scope="col">{% trans "İmtahanı yükləyən" context "appeals.template" %}</th>
           <th scope="col" class="is-sortable" data-sort="exam">{% trans "İmtahan" %}<i class="fas fa-sort aps-arrow" aria-hidden="true"></i></th>
           <th scope="col" class="is-sortable" data-sort="subject">{% trans "Fənn" %}<i class="fas fa-sort aps-arrow" aria-hidden="true"></i></th>
           <th scope="col" class="is-sortable" data-sort="type">{% trans "Tip" %}<i class="fas fa-sort aps-arrow" aria-hidden="true"></i></th>
@@ -166,7 +167,7 @@ qəsdən YOXDUR, dəyişiklikləri appeal_stats.js özü tutur), KPI kartları v
   </div>
 </div>
 
-<script defer src="{% static 'accounts/js/profile/appeal_stats.js' %}?v=20261021-teacher"></script>
+<script defer src="{% static 'accounts/js/profile/appeal_stats.js' %}?v=20261219-subject-teacher"></script>
 
 {# Reviewer qərar modalı — statistika səhifəsindən naviqasiyasız açılır (manage-appeals ilə eyni maşınalıq). #}
 <div class="modal fade appeal-modal appeal-modal--review"

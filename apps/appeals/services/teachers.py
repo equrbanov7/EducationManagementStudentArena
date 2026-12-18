@@ -66,7 +66,11 @@ def _subject_offering_ids(appeal) -> list:
     )
     if not rows:
         return []
-    moment = _appeal_moment(appeal)
+    return _pick_offerings(rows, _appeal_moment(appeal))
+
+
+def _pick_offerings(rows, moment) -> list:
+    """``(offering_id, start, end)`` sətirlərindən imtahan anını əhatə edən dövr; yoxdursa ən son dövr."""
     covering = [pk for pk, start, end in rows if moment and start and end and start <= moment <= end]
     if covering:
         return covering
@@ -127,6 +131,94 @@ def attach_subject_teachers(appeals) -> list:
     for appeal in appeals:
         appeal.subject_teacher_names = subject_teacher_names(appeal)
     return appeals
+
+
+def subject_teacher_map(appeals_qs) -> dict:
+    """Toplu: ``{appeal_id: [User, ...]}`` — «fənni tədris edən» AKTİV müəllimlər (sahib 2026-12-19).
+
+    :func:`subject_teachers` ilə eyni qayda (qeydiyyat → imtahan anının dövrü → jurnal sahibi + slot müəllimi),
+    amma imtahan müəllifinə geri-DÜŞMƏ YOXDUR: statistikada müəllif ayrıca «İmtahanı yükləyən» sütunudur.
+    Sətir sayından asılı olmayaraq sabit sayda sorğu (apellyasiya, qeydiyyat, açılış, slot, istifadəçi).
+    """
+    enrollment_model = _enrollment_model()
+    if enrollment_model is None:
+        return {}
+    rows = list(
+        appeals_qs.order_by().values(
+            "id", "student_id", "exam__subject_id", "exam__organization_id", "attempt__finished_at", "created_at"
+        )
+    )
+    rows = [row for row in rows if row["exam__subject_id"]]
+    if not rows:
+        return {}
+    pairs = {}
+    for student_id, subject_id, org_id, offering_id, start, end in (
+        enrollment_model.objects.filter(
+            student_id__in={row["student_id"] for row in rows},
+            offering__subject_id__in={row["exam__subject_id"] for row in rows},
+            offering__organization_id__in={row["exam__organization_id"] for row in rows},
+        )
+        .exclude(status=_DROPPED)
+        .values_list(
+            "student_id",
+            "offering__subject_id",
+            "offering__organization_id",
+            "offering_id",
+            "offering__period__start_date",
+            "offering__period__end_date",
+        )
+    ):
+        pairs.setdefault((student_id, subject_id, org_id), []).append((offering_id, start, end))
+    picked = {}
+    for row in rows:
+        options = pairs.get((row["student_id"], row["exam__subject_id"], row["exam__organization_id"]))
+        if options:
+            moment = row["attempt__finished_at"] or row["created_at"]
+            picked[row["id"]] = _pick_offerings(options, moment.date() if moment else None)
+    offering_teachers = _teacher_ids_by_offering({pk for ids in picked.values() for pk in ids})
+    users = {
+        user.pk: user
+        for user in get_user_model().objects.filter(
+            pk__in={pk for ids in offering_teachers.values() for pk in ids}, is_active=True
+        )
+    }
+    student_of = {row["id"]: row["student_id"] for row in rows}
+    result = {}
+    for appeal_id, offering_ids in picked.items():
+        ordered = []
+        for offering_id in offering_ids:
+            for teacher_id in offering_teachers.get(offering_id, ()):
+                if teacher_id in users and teacher_id != student_of[appeal_id] and teacher_id not in ordered:
+                    ordered.append(teacher_id)
+        result[appeal_id] = [users[pk] for pk in ordered]
+    return result
+
+
+def _teacher_ids_by_offering(offering_ids) -> dict:
+    """``{offering_id: [jurnal sahibi, slot müəllimləri…]}`` — iki sorğu."""
+    if not offering_ids:
+        return {}
+    offering_model = django_apps.get_model("registrar", "CourseOffering")
+    out = {
+        pk: ([instructor_id] if instructor_id else [])
+        for pk, instructor_id in offering_model.objects.filter(pk__in=offering_ids).values_list("pk", "instructor_id")
+    }
+    try:
+        slot_model = django_apps.get_model("registrar", "ScheduleSlot")
+    except LookupError:
+        return out
+    slot_rows = slot_model.objects.filter(offering_id__in=offering_ids, instructor_id__isnull=False)
+    if hasattr(slot_model, "deleted_at"):
+        slot_rows = slot_rows.filter(deleted_at__isnull=True)
+    for offering_id, instructor_id in slot_rows.values_list("offering_id", "instructor_id").distinct():
+        ids = out.setdefault(offering_id, [])
+        if instructor_id not in ids:
+            ids.append(instructor_id)
+    return out
+
+
+def person_name(user) -> str:
+    return _person(user)
 
 
 def organization_teacher_ids(organization) -> set:
@@ -208,6 +300,8 @@ __all__ = [
     "decision_teacher_options",
     "organization_teacher_ids",
     "resolve_decision_teacher",
+    "person_name",
+    "subject_teacher_map",
     "subject_teacher_names",
     "subject_teachers",
     "taught_offering_ids",

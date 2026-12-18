@@ -111,6 +111,10 @@ COMPACT_SIDEBAR_TREES = {
     ),
 }
 
+#: Düz ağacda SAYILAN (düzüm seçimi dəyişmir), amma menyuda hələlik GÖSTƏRİLMƏYƏN bölmələr — sahib 2026-12-19:
+#: «Akademik təqvim» və «Statistika» tələbə/müəllim kabinetinin menyusundan yığışdırılıb (bölmə URL-i işləyir).
+COMPACT_SIDEBAR_HIDDEN = frozenset({"academic-calendar", "statistics"})
+
 #: Bölmə açarı OLMAYAN, bayraqla görünən bəndlər → onları göstərən düz ağaclar.
 #: «İmtahan Nəzarət Sistemi» (`items/_final_center.html`) nəzarətçi müəllimdə var.
 COMPACT_SIDEBAR_FLAG_ITEMS = {

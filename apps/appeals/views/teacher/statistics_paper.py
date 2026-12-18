@@ -136,6 +136,7 @@ def paper_row(item) -> dict:
         "username": item["student_username"],
         "group": item["group"],
         "teacher": item["teacher_name"],
+        "uploader": "",  # kağız imtahanı sistemə yüklənmir
         "exam": _exam_title(item),
         "subject": subject,
         "type": str(_type_labels().get(item["assessment"], item["assessment_label"])),
@@ -294,17 +295,26 @@ def paper_years_and_teachers(organization):
 @login_required
 @require_GET
 def appeal_stats_teacher_search(request):
-    """Müəllim axtarışı — onlayn imtahan müəllifləri + kağız apellyasiyası olan açılışların müəllimləri."""
-    from django.contrib.auth import get_user_model
+    """Müəllim axtarışı — fənni tədris edənlər (açılışın jurnal sahibi / cədvəl slotunun müəllimi, 2026-12-19).
 
-    from apps.exams.models import Exam
+    «Müəllim» sütunu və filtri imtahanı yükləyəni (``exam.author``) yox, tələbəyə dərs deyəni göstərir.
+    """
+    from django.apps import apps as django_apps
+    from django.contrib.auth import get_user_model
 
     from .statistics import _stats_org
 
     organization = _stats_org(request)
-    authors = Exam.objects.filter(organization=organization, author__isnull=False).values("author_id")
+    offerings = django_apps.get_model("registrar", "CourseOffering").objects.filter(
+        organization=organization, instructor__isnull=False
+    )
+    slots = django_apps.get_model("registrar", "ScheduleSlot").objects.filter(
+        offering__organization=organization, instructor__isnull=False
+    )
     users = get_user_model().objects.filter(
-        Q(pk__in=authors) | Q(pk__in=exam_score_appeals.appeal_instructor_ids(organization))
+        Q(pk__in=offerings.values("instructor_id"))
+        | Q(pk__in=slots.values("instructor_id"))
+        | Q(pk__in=exam_score_appeals.appeal_instructor_ids(organization))
     )
     name_q = tolerant_q((request.GET.get("q") or "").strip(), ("first_name", "last_name", "username"))
     if name_q is not None:

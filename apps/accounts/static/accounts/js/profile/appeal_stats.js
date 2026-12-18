@@ -38,6 +38,12 @@
   var cards = root.querySelector(".js-aps-cards"), rows = root.querySelector(".js-aps-rows"),
       pager = root.querySelector(".js-aps-pager"), thead = root.querySelector(".js-aps-thead");
   var page = 1, sort = "-date", charts = {};
+  // Defolt: cari tədris ili + semestr (sahib 2026-12-19) — filtr metadatasından gəlir; «Sıfırla» da bura qaytarır.
+  var defaults = { year:"", semester:"" };
+  function applyDefaults(){
+    sel.year.value = defaults.year; sel.semester.value = defaults.semester;
+    ["year","semester"].forEach(function(k){ if(typeof sel[k]._refreshBootstrapSelect==="function") sel[k]._refreshBootstrapSelect(); });
+  }
   function esc(s){ var d=document.createElement("div"); d.textContent=(s==null?"":s); return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function detailUrl(id){ return U.detail ? U.detail.replace(/\/0\/?$/, "/"+id+"/") : "#"; }
   function reviewUrl(id){ return U.review ? U.review.replace(/\/0\/?$/, "/"+id+"/") : "#"; }
@@ -82,17 +88,17 @@
     });
   }
   function skeletonRows(){
-    var tr=""; for(var i=0;i<8;i++){ tr+='<tr>'; for(var c=0;c<11;c++){ tr+='<td><div class="aps-skel"></div></td>'; } tr+='</tr>'; }
+    var tr=""; for(var i=0;i<8;i++){ tr+='<tr>'; for(var c=0;c<12;c++){ tr+='<td><div class="aps-skel"></div></td>'; } tr+='</tr>'; }
     rows.innerHTML=tr;
   }
   function renderRows(data){
     var list=data.results||[];
-    if(!list.length){ rows.innerHTML='<tr><td colspan="11"><div class="aps-state"><i class="fas fa-folder-open"></i>'+T.none+'</div></td></tr>'; pager.innerHTML=""; return; }
+    if(!list.length){ rows.innerHTML='<tr><td colspan="12"><div class="aps-state"><i class="fas fa-folder-open"></i>'+T.none+'</div></td></tr>'; pager.innerHTML=""; return; }
     function clip(v){ v=v||"—"; return '<td class="aps-clip" title="'+esc(v)+'">'+esc(v)+'</td>'; }
     rows.innerHTML=list.map(function(r){
       var badge='<span class="aps-badge aps-badge--'+esc(r.status_code)+'">'+esc(r.status)+'</span>';
       return '<tr><td><b>'+esc(r.student)+'</b><br><span class="aps-uname">@'+esc(r.username)+'</span></td>'+
-        clip(r.group)+clip(r.teacher)+clip(r.exam)+clip(r.subject)+
+        clip(r.group)+clip(r.teacher)+clip(r.uploader)+clip(r.exam)+clip(r.subject)+
         '<td>'+esc(r.type||"—")+'</td><td>'+esc(r.items)+'</td><td>'+badge+'</td>'+clip(r.decided_by_teacher)+'<td>'+esc(r.date)+'</td>'+
         '<td>'+viewLink(r)+'</td></tr>';
     }).join("");
@@ -156,7 +162,7 @@
     q.value=""; window.EMSSearchInput.sync(q, ""); subjectMS.clear(); groupMS.clear();
     facultyPick.reset(); deptPick.reset(); teacherPick.reset();
     Object.keys(sel).forEach(function(k){ sel[k].value=""; if(typeof sel[k]._refreshBootstrapSelect==="function") sel[k]._refreshBootstrapSelect(); });
-    sort="-date"; reload();
+    applyDefaults(); sort="-date"; reload();
   });
 
   // AI xülasə
@@ -184,7 +190,7 @@
 
   fetch(U.filters, {headers:{"X-Requested-With":"XMLHttpRequest"}})
     .then(function(r){ return r.ok?r.json():null; })
-    .then(function(d){ if(!d) return;
+    .then(function(d){ if(!d){ load(); return; }
       function fill(s, arr, valKey, labKey){ (arr||[]).forEach(function(x){ var o=document.createElement("option"); o.value=x[valKey]; o.textContent=x[labKey]; s.appendChild(o); }); }
       (d.academic_years||[]).forEach(function(y){ var o=document.createElement("option"); o.value=y.value; o.textContent=y.label; sel.year.appendChild(o); });
       // Fakültə/kafedra/müəllim artıq lazy axtarışlı seçicilərdir → burada doldurulmur.
@@ -192,7 +198,10 @@
       fill(sel.format, d.formats, "value", "label");
       fill(sel.status, d.statuses, "value", "label");
       fill(sel.semester, d.semesters, "value", "label");
+      defaults.year = d.default_year || ""; defaults.semester = d.default_semester || "";
       Object.keys(sel).forEach(function(k){ if(typeof sel[k]._refreshBootstrapSelect==="function") sel[k]._refreshBootstrapSelect(); });
-    });
-  load();
+      applyDefaults();
+      load();
+    })
+    .catch(function(){ load(); });
 })();
