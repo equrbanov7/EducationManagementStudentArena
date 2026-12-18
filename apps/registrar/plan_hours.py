@@ -156,6 +156,32 @@ def pick_program(programs, group):
     return next((program for program in programs if form and program.education_form == form), programs[0])
 
 
+def curriculum_hours_for_offering(offering) -> dict:
+    """Qrupun ÖZ ixtisasının (təhsil forması + kohort) təsdiqlənmiş planındakı saat — yük sətrini yoxlamaq üçün.
+
+    Sahib 2026-12-18 («fənn 45 olmalıdır, 60 yazılıb»): «Fənn təhvili» pəncərəsi yükdəki qrup saatını bununla
+    tutuşdurur. İntensiv kurs və ixtisası tapılmayan qrup üçün ``{}`` (müqayisə yoxdur, saat uydurulmur).
+    """
+    if offering is None or not getattr(offering, "group_id", None) or not getattr(offering, "subject_id", None):
+        return {}
+    from .plan_hours_load import is_intensive
+
+    if is_intensive(offering):
+        return {}
+    program = program_for_offering(offering)
+    if program is None:
+        return {}
+    from .cohort_plans import group_cohort_year
+
+    return plan_hours_for_subject(
+        organization=offering.organization,
+        subject=offering.subject,
+        program=program,
+        admission_year=group_cohort_year(offering.group),
+        program_only=True,
+    )
+
+
 def curriculum_is_approved(*, organization, program) -> bool:
     """İxtisasın təsdiqlənmiş planı varmı (semestr açılışı qapısı ilə eyni qayda)."""
     if program is None:
@@ -165,6 +191,7 @@ def curriculum_is_approved(*, organization, program) -> bool:
 
 __all__ = [
     "HOUR_FIELDS",
+    "curriculum_hours_for_offering",
     "curriculum_is_approved",
     "plan_hours_for_offering",
     "plan_hours_for_subject",

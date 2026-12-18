@@ -29,6 +29,13 @@ tez-tez verilən sualıdır.{% endcomment %}
     </div>
 </dl>
 
+{% comment %}2026-12-18: fənnin saatı, jurnalın yükü və «Yük bölgüsü» sətrinə keçid (`teaching_handover_load.js`).{% endcomment %}
+<h3 class="thx-h3">{% trans "Saat və dərs yükü" context "accounts.handover" %}</h3>
+<div class="thx-load__body" data-thx-d-load
+     data-preview-url="{{ handover_section.preview_url }}"
+     data-loading="{% trans 'Saatlar hesablanır…' context 'accounts.handover' %}"
+     data-failed="{% trans 'Saatları yükləmək alınmadı.' context 'accounts.handover' %}"></div>
+
 <h3 class="thx-h3">{% trans "Təhvildə nə köçür" context "accounts.handover" %}</h3>
 <ul class="thx-list thx-list--move">
     <li>{% trans "Elektron jurnalın sahibliyi — bal yazma hüququ yeni müəllimə keçir." context "accounts.handover" %}</li>

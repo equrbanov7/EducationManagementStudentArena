@@ -361,6 +361,8 @@ urlpatterns = [
     path("handover/teachers/", views.handover_teachers, name="handover_teachers"),
     path("handover/offerings/", views.handover_offerings, name="handover_offerings"),
     path("handover/options/", views.handover_options, name="handover_options"),
+    # Sahib 2026-12-18: təsdiq pəncərəsinin saat + yük bloku (fənnin saatı, bölünmə, yeni müəllimin yükü).
+    path("handover/preview/", views.handover_preview, name="handover_preview"),
     path("handover/history/", views.handover_history, name="handover_history"),
     path("handover/action/", views.handover_action, name="handover_action"),
     # «Cədvəl idarəetməsi» (`schedule.manage`) — proqram koordinatoru / RİM /

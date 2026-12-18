@@ -1,0 +1,152 @@
+/* =========================================================================
+   «Fənn təhvili» — SAAT + YÜK bloku (təsdiq pəncərəsi və «Ətraflı» çekmecəsi, sahib 2026-12-18).
+   Markup-u `teaching_handover_load.js` yaradır. XAM HEX YOXDUR — rənglər `--ems-*` tokenlərindəndir.
+   ========================================================================= */
+
+.thx-load {
+    margin-top: var(--ems-sp-4);
+}
+
+.thx-load__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-3);
+}
+
+.thx-load__card {
+    padding: var(--ems-sp-3);
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-lg);
+    background: var(--ems-bg-subtle);
+}
+
+.thx-load__title {
+    margin-bottom: var(--ems-sp-2);
+    font-size: var(--ems-fs-sm);
+}
+
+.thx-load__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--ems-fs-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.thx-load__table th,
+.thx-load__table td {
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--ems-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.thx-load__table thead th {
+    color: var(--ems-text-muted);
+    font-size: var(--ems-fs-xs);
+    font-weight: 600;
+}
+
+.thx-load__table tfoot th,
+.thx-load__table tfoot td {
+    border-bottom: 0;
+    font-weight: 700;
+}
+
+.thx-load__kind {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.thx-load__num {
+    white-space: nowrap;
+}
+
+.thx-load__num.is-up {
+    color: var(--ems-success-strong);
+    font-weight: 700;
+}
+
+.thx-load__who {
+    color: var(--ems-text-muted);
+}
+
+.thx-load__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ems-sp-2);
+    margin-top: var(--ems-sp-2);
+}
+
+.thx-load__link {
+    text-decoration: none;
+}
+
+.thx-load__muted {
+    margin: 0;
+    color: var(--ems-text-muted);
+    font-size: var(--ems-fs-xs);
+}
+
+.thx-load__muted--error {
+    color: var(--ems-danger-strong);
+}
+
+.thx-load__notes {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: var(--ems-sp-2) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.thx-load__notes:empty {
+    display: none;
+}
+
+.thx-load__note {
+    padding: 4px var(--ems-sp-2);
+    border-left: 3px solid var(--ems-border);
+    font-size: var(--ems-fs-xs);
+    line-height: 1.4;
+}
+
+.thx-load__note--warning {
+    border-left-color: var(--ems-warning);
+    background: var(--ems-warning-bg);
+}
+
+.thx-load__note--info {
+    background: var(--ems-bg);
+}
+
+.thx-load__summary {
+    padding: var(--ems-sp-3);
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-lg);
+}
+
+.thx-load__sum {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-2);
+    margin: 0 0 var(--ems-sp-2);
+    padding: 0;
+    list-style: none;
+}
+
+.thx-load__sum-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--ems-sp-2);
+    font-size: var(--ems-fs-sm);
+}
+
+.thx-load__sum-value {
+    font-variant-numeric: tabular-nums;
+}
+
+.thx-load__sum-row.is-over .thx-load__sum-value {
+    color: var(--ems-danger-strong);
+}

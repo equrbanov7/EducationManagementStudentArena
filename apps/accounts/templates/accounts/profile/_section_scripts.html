@@ -100,6 +100,8 @@ null-safe oxuyur, ona görə sıra pozulsa da səhifə çökmür.{% endcomment %
 ona görə köhnə `…_render.js` alt modulu ləğv edildi: burada yalnız seçim,
 xülasə və çekmecə məntiqi qalır. Göndəriş ortaq `teaching_office.js`-dədir.{% endcomment %}
 <script src="{% static 'accounts/js/profile/teaching_handover.js' %}?v=20261111-kinds"></script>
+{# 2026-12-18: saat + yük bloku (təsdiq pəncərəsi və «Ətraflı» çekmecəsi). #}
+<script src="{% static 'accounts/js/profile/teaching_handover_load.js' %}?v=20261218-hours"></script>
 {% endif %}
 {% if 'workload-distribution' in asset_sections %}
 {% comment %}Saf render alt modulu əsas moduldan ƏVVƏL yüklənir; əsas modul onu

@@ -134493,3 +134493,133 @@ msgstr "Zielgruppe:"
 msgctxt "announcements.cabinet"
 msgid "bütün təşkilat"
 msgstr "gesamte Organisation"
+
+msgctxt "accounts.handover"
+msgid "Praktiki məşğələ"
+msgstr "Praktische Übung"
+
+msgctxt "accounts.handover"
+msgid "Fənnin saatı (bir qrup)"
+msgstr "Fachstunden (eine Gruppe)"
+
+msgctxt "accounts.handover"
+msgid "Bu jurnalın yükü (bölünmə ilə)"
+msgstr "Last dieses Journals (mit Teilung)"
+
+msgctxt "accounts.handover"
+msgid "saat"
+msgstr "Std."
+
+msgctxt "accounts.handover"
+msgid "Cəmi"
+msgstr "Gesamt"
+
+msgctxt "accounts.handover"
+msgid "Yükdə kim aparır"
+msgstr "Wer es laut Last lehrt"
+
+msgctxt "accounts.handover"
+msgid "Vakant"
+msgstr "Unbesetzt"
+
+msgctxt "accounts.handover"
+msgid "bölünməyib"
+msgstr "nicht verteilt"
+
+msgctxt "accounts.handover"
+msgid "patok"
+msgstr "Sammelvorlesung"
+
+msgctxt "accounts.handover"
+msgid "Yeni müəllim bu jurnalda"
+msgstr "Neue Lehrkraft in diesem Journal"
+
+msgctxt "accounts.handover"
+msgid "Yeni müəllimin illik yükü"
+msgstr "Jahreslast der neuen Lehrkraft"
+
+msgctxt "accounts.handover"
+msgid "Köhnə müəllimin illik yükü"
+msgstr "Jahreslast der bisherigen Lehrkraft"
+
+msgctxt "accounts.handover"
+msgid "Vakant saatdan çıxır"
+msgstr "Aus vakanten Stunden"
+
+msgctxt "accounts.handover"
+msgid "norma"
+msgstr "Norm"
+
+msgctxt "accounts.handover"
+msgid "normadan artıq"
+msgstr "über der Norm"
+
+msgctxt "accounts.handover"
+msgid "Yükün necə dəyişəcəyini görmək üçün yeni müəllimi seçin."
+msgstr "Wählen Sie die neue Lehrkraft, um die Laständerung zu sehen."
+
+msgctxt "accounts.handover"
+msgid "Yük bölgüsündə aç"
+msgstr "In der Lastverteilung öffnen"
+
+msgctxt "accounts.handover"
+msgid "Yük sətri (redaktə icazəniz yoxdur)"
+msgstr "Lastzeile (keine Bearbeitungsrechte)"
+
+msgctxt "accounts.handover"
+msgid "Təhvil yalnız jurnalı köçürür; «sonra» rəqəmi bu pay yükdə də yeni müəllimə keçəndə olacaq cəmdir. Yükü «Yük bölgüsü»ndə dəyişin."
+msgstr "Die Übergabe verschiebt nur das Journal; „danach“ ist die Summe, wenn dieser Anteil auch in der Last zur neuen Lehrkraft wechselt. Ändern Sie die Last in der „Lastverteilung“."
+
+msgctxt "accounts.handover"
+msgid "Yükdə sətir yoxdur"
+msgstr "Keine Lastzeile"
+
+msgctxt "accounts.handover"
+msgid "Saatlar hesablanır…"
+msgstr "Stunden werden berechnet…"
+
+msgctxt "accounts.handover"
+msgid "Saatları yükləmək alınmadı."
+msgstr "Stunden konnten nicht geladen werden."
+
+msgctxt "accounts.handover"
+msgid "Bu fənn üçün «Yük bölgüsü»ndə sətir tapılmadı — saat və yük proqnozu yoxdur. Kafedra yükü daxil etməlidir."
+msgstr "Für dieses Fach gibt es keine Zeile in der „Lastverteilung“ — keine Stunden und keine Prognose. Der Lehrstuhl muss die Last eintragen."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "Tədris planında: %(plan)s; yükdə: %(load)s. Yükdə səhv varsa «Yük bölgüsü»ndə düzəldin."
+msgstr "Lehrplan: %(plan)s; Last: %(load)s. Ist die Last falsch, korrigieren Sie sie in der „Lastverteilung“."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "Rəsmi saat: %(official)s; jurnalda keçiləcək plan: %(plan)s (fərqi «Passiv» dərslər doldurur)."
+msgstr "Offizielle Stunden: %(official)s; Journalplan: %(plan)s (die Differenz füllen „passive“ Stunden)."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "%(kind)s: yükdə bu qrup üçün plandan çox saat bölünüb — təkrar sətir və ya səhv bölgü ola bilər."
+msgstr "%(kind)s: für diese Gruppe sind mehr Stunden verteilt als geplant — evtl. doppelte Zeile oder falsche Teilung."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "Patok: mühazirə %(groups)s ilə ortaqdır — yükdə bir dəfə sayılır."
+msgstr "Sammelvorlesung mit %(groups)s — in der Last einmal gezählt."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "%(kind)s: %(hours)d saatlıq bölgünün hansı qrupa aid olduğu yükdə aydın yazılmayıb."
+msgstr "%(kind)s: In der Last ist nicht angegeben, zu welcher Gruppe %(hours)d verteilte Stunden gehören."
+
+#, python-format
+msgctxt "accounts.handover"
+msgid "%(kind)s: jurnalda %(journal)s aparır, yükdə isə %(load)s."
+msgstr "%(kind)s: im Journal führt %(journal)s, laut Last %(load)s."
+
+msgctxt "accounts.handover"
+msgid "vakant"
+msgstr "unbesetzt"
+
+msgctxt "accounts.handover"
+msgid "Saat və dərs yükü"
+msgstr "Stunden und Lehrlast"

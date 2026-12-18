@@ -44,6 +44,17 @@ boşaldılsa tam təhvilə səssizcə çevrilmir (400).{% endcomment %}
     <p class="ems-field__hint" data-thx-kinds-hint>{% trans "Hamısı seçilibsə jurnal tam köçür. Yalnız «Seminar» seçsəniz mühazirəçi və jurnalın sahibi yerində qalır — seminarı aparan müəllimin payı yeni müəllimə keçir." context "accounts.handover" %}</p>
 </fieldset>
 
+{% comment %}2026-12-18 (sahib: «fənnin neçə saat olduğu, bölünəndə neçə saat, müəllimin yükü nə qədər artacaq,
+yükdə səhv varsa yük bölgüsünə keçid»): SAAT + YÜK bloku. Rəqəmlər serverdədir (`accounts:handover_preview`,
+yükün öz qaydaları) — `teaching_handover_load.js` pəncərə açılanda, hədəf / növ dəyişəndə sorğu göndərib yazır.{% endcomment %}
+<section class="thx-load" data-thx-load
+         data-preview-url="{{ handover_section.preview_url }}"
+         data-loading="{% trans 'Saatlar hesablanır…' context 'accounts.handover' %}"
+         data-failed="{% trans 'Saatları yükləmək alınmadı.' context 'accounts.handover' %}">
+    <h3 class="thx-h3">{% trans "Saat və dərs yükü" context "accounts.handover" %}</h3>
+    <div class="thx-load__body" data-thx-load-body role="status" aria-live="polite"></div>
+</section>
+
 <div class="thx-summary" data-thx-summary>
     <h3 class="thx-h3">{% trans "Nə köçür — indiki → yeni" context "accounts.handover" %}</h3>
     <ul class="thx-list thx-list--move thx-preview" data-thx-summary-list></ul>
