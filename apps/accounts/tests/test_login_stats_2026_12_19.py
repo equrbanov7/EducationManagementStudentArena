@@ -149,6 +149,15 @@ class LoginStatsFilterTests(_LoginStatsBase):
         self.assertEqual(self._total(ls_device="mobile"), 2)
         self.assertEqual(self._total(ls_device="desktop"), 2)
 
+    def test_row_without_ip_is_unknown_not_external(self):
+        with bypass_rls():
+            self._login(self.student2, None, CHROME_WIN)
+        self.assertEqual(self._total(ls_zone="unknown"), 1)
+        self.assertEqual(self._total(ls_zone="external"), 2)
+        self.assertEqual(stats.zone_key(None), "unknown")
+        zones = {item["key"]: item["count"] for item in stats.summary(self.org, stats.parse_filters({}))["by_zone"]}
+        self.assertEqual(zones, {"internal": 2, "external": 2, "unknown": 1})
+
     def test_date_filter(self):
         tomorrow = (timezone.localdate() + datetime.timedelta(days=1)).isoformat()
         self.assertEqual(self._total(ls_from=tomorrow), 0)

@@ -27,6 +27,7 @@ KINDS = (KIND_STUDENT, KIND_TEACHER, KIND_STAFF, KIND_OTHER)
 
 ZONE_INTERNAL = "internal"
 ZONE_EXTERNAL = "external"
+ZONE_UNKNOWN = "unknown"  # IP yazılmayıb (proxy/köhnə sətir)
 
 # ── User-Agent təsnifatı — Python funksiyası və DB süzgəci EYNİ sıradadır ──────
 
@@ -124,6 +125,7 @@ def zone_labels() -> dict:
     return {
         ZONE_INTERNAL: pgettext(CTX, "Universitet daxili"),
         ZONE_EXTERNAL: pgettext(CTX, "Kənar (internet)"),
+        ZONE_UNKNOWN: pgettext(CTX, "Naməlum"),
     }
 
 
@@ -167,7 +169,7 @@ def zone_key(ip_text) -> str:
     from core.network_zone import zone_for_ip
 
     if not ip_text:
-        return ZONE_EXTERNAL
+        return ZONE_UNKNOWN
     return ZONE_INTERNAL if zone_for_ip(ip_text) == CORE_INTERNAL else ZONE_EXTERNAL
 
 
@@ -176,12 +178,13 @@ def _internal_expr(cidrs):
 
 
 def _zone_q(zone, queryset):
+    if zone == ZONE_UNKNOWN:
+        return queryset.filter(ip_address__isnull=True)
     cidrs = _internal_cidrs()
     if zone == ZONE_INTERNAL:
         return queryset.filter(_internal_expr(cidrs)) if cidrs else queryset.none()
-    if not cidrs:
-        return queryset
-    return queryset.filter(Q(ip_address__isnull=True) | ~Q(_internal_expr(cidrs)))
+    known = queryset.filter(ip_address__isnull=False)
+    return known.filter(~Q(_internal_expr(cidrs))) if cidrs else known
 
 
 # ── İstifadəçi növü (təşkilatdakı rollara görə) ───────────────────────────────

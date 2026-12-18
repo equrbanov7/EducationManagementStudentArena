@@ -43,6 +43,7 @@ from .login_stats_traits import (  # noqa: F401 — əlamət API-si bu moduldan 
     KINDS,
     ZONE_EXTERNAL,
     ZONE_INTERNAL,
+    ZONE_UNKNOWN,
     _device_q,
     _kind_q,
     _memberships,
@@ -149,7 +150,7 @@ def parse_filters(get) -> Filters:
         role=(get.get(f"{PREFIX}role") or "").strip()[:100],
         q=(get.get(f"{PREFIX}q") or "").strip()[:120],
         ip=ip,
-        zone=pick("zone", (ZONE_INTERNAL, ZONE_EXTERNAL)),
+        zone=pick("zone", (ZONE_INTERNAL, ZONE_EXTERNAL, ZONE_UNKNOWN)),
         browser=pick("browser", {key for key, _l, _t in _BROWSERS} | {KIND_OTHER}),
         system=pick("os", {key for key, _l, _t in _SYSTEMS} | {KIND_OTHER}),
         device=pick("device", ("mobile", "desktop")),
@@ -345,7 +346,9 @@ def summary(organization, filters) -> dict:
     zones = Counter()
     for ip_text, count in by_ip.items():
         zones[zone_key(ip_text)] += count
-    zones[ZONE_EXTERNAL] += total - sum(by_ip.values())  # IP-siz sətir (nadir) kənar sayılır
+    missing = total - sum(by_ip.values())  # IP-siz sətir (nadir) — «Naməlum»
+    if missing:
+        zones[ZONE_UNKNOWN] += missing
     top_ips = _ranked(by_ip, total=total)
     for item in top_ips:
         item["users"] = ip_users.get(item["key"], 0)
