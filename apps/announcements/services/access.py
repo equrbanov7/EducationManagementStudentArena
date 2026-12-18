@@ -109,6 +109,20 @@ def manageable_q(scope, user, organization) -> Q:
     return q
 
 
+def browse_all_q(user, organization, request=None, scope=None):
+    """«Bütün elanlar» görünüşünün əlavə filtri; icazə yoxdursa ``None`` (FAIL-CLOSED).
+
+    Sahib 2026-12-18: elanları idarə edən istifadəçi kabinetdə özünə ünvanlanmayan elanları da görə
+    bilsin. Əhatə idarə siyahısı ilə EYNİDİR (``manageable_q``): org-wide menecer (RİM rəhbəri, rektor,
+    superadmin) — təşkilatın hamısı; dekan/kafedra müdiri — yalnız öz əhatəsindəki elanlar. Baxış
+    rejimində (view-as) ``manage_scope`` boşdur → ``None``.
+    """
+    scope = scope if scope is not None else manage_scope(user, organization, request=request)
+    if not scope.has_structure_access:
+        return None
+    return manageable_q(scope, user, organization)
+
+
 def can_edit(scope, user, announcement, organization) -> bool:
     """Bu elanı redaktə/dərc edə bilərmi — bütün hədəf bölmələri əhatədə olmalıdır."""
     if announcement.organization_id != getattr(organization, "pk", None):
@@ -157,6 +171,7 @@ def scope_unit_choices(scope, organization) -> list:
 
 
 __all__ = [
+    "browse_all_q",
     "can_edit",
     "can_manage",
     "manage_scope",

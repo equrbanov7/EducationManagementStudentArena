@@ -22,6 +22,8 @@
     <p class="ems-empty-hint">{% trans "Axtarış sözünü dəyişin və ya filtrləri sıfırlayın." context "announcements.cabinet" %}</p>
     {% elif listing.params.state == "expired" %}
     <p class="ems-empty-title">{% trans "Müddəti bitmiş elan yoxdur" context "announcements.cabinet" %}</p>
+    {% elif listing.params.is_all %}
+    <p class="ems-empty-title">{% trans "Hazırda aktiv elan yoxdur" context "announcements.cabinet" %}</p>
     {% else %}
     <p class="ems-empty-title">{% trans "Hazırda sizə aid aktiv elan yoxdur" context "announcements.cabinet" %}</p>
     <p class="ems-empty-hint">{% trans "Yeni elan dərc olunanda burada görünəcək." context "announcements.cabinet" %}</p>
