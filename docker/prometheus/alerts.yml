@@ -92,10 +92,13 @@ groups:
       # İmtahan autosave/submit yolunda server xətaları — imtahan bütövlüyü
       # üçün kritik siqnal. path etiketi MetricsMiddleware tərəfindən
       # normalizə olunur: /exams/<slug>/attempt/<id>/
+      # 2026-12-19: PR #760-dan sonra `path` = URL marşrut şablonu
+      # (/exams/<slug:slug>/attempt/<int:attempt_id>/save/) — köhnə `<id>` forması
+      # artıq yazılmır, regex hər iki formanı tutur (əks halda alert heç vaxt yanmırdı).
       - alert: ExamAttemptServerErrors
         expr: |
           sum(rate(http_requests_total{method="POST",
-            path=~".*/attempt/<id>/.*", status_code=~"5.."}[10m])) > 0
+            path=~".*/attempt/<[^/]+>/.*", status_code=~"5.."}[10m])) > 0
         for: 10m
         labels:
           severity: critical
@@ -296,8 +299,12 @@ groups:
           summary: "Redis açar eviction-u baş verdi"
           description: "Eviction Celery broker mesajlarını silə bilər — dərhal yaddaş araşdırılmalıdır."
 
+      # 2026-12-19: köhnə hədd (> 10) 4–8 replika dövründən qalmışdı. Bloklanmış klient normal işdir:
+      # websocket istehlakçısı olan hər app prosesi channels_redis-də 1 BZPOPMIN, hər Celery worker-i
+      # broker-də 1 BRPOP saxlayır — 14 replika + 3 worker = gün ərzində ~17 «bloklanmış» klient adi haldır
+      # (12-17 və 12-18 iş saatlarında yanlış məktub). Hədd replika sayı + 15 ehtiyatdır.
       - alert: RedisBlockedClients
-        expr: redis_blocked_clients > 10
+        expr: redis_blocked_clients > scalar(count(up{job="emsarena-app"})) + 15
         for: 5m
         labels:
           severity: warning
@@ -434,14 +441,31 @@ groups:
           summary: "Off-site backup 26 saatdan köhnədir (və ya heç vaxt alınmayıb)"
           description: "Host xaricindəki şifrəli nüsxə (DB dump + media) yenilənmir — host itkisi = məlumat itkisi. `journalctl -u emsarena-offsite-backup`, /var/log/emsarena-offsite-backup.log və /etc/emsarena/offsite-backup.env-i yoxlayın (deployment.md §12)."
 
+      # 2026-12-19: off-site HƏLƏ QURULMAYIB (B2 hesabı + 4 sirr sahibdə gözləyir). Deploy timer-in
+      # olmadığını görəndə textfile markeri `emsarena_offsite_backup_setup_pending 1` yazır
+      # (scripts/deploy/remote_deploy.sh → mark_offsite_backup_setup_pending); o müddətdə «metrika yoxdur»
+      # kritik alerti susur, əvəzinə OffsiteBackupNotSetUp həftədə bir xatırladır. Timer quruldu →
+      # offsite_backup.sh markeri silir və adi alertlər (Stale/MetricMissing/LastRunFailed) işə düşür.
+      # Əvvəllər `absent()` + `for: 2h` hər Prometheus restartında sıfırlanıb FIRING/RESOLVED məktubları yığırdı.
       - alert: OffsiteBackupMetricMissing
-        expr: absent(emsarena_offsite_backup_last_success_timestamp_seconds)
+        expr: |
+          absent(emsarena_offsite_backup_last_success_timestamp_seconds)
+          unless on() (max(emsarena_offsite_backup_setup_pending) == 1)
         for: 2h
         labels:
           severity: critical
         annotations:
           summary: "Off-site backup metrikası yoxdur (timer qurulmayıb?)"
           description: "emsarena-offsite-backup.timer serverdə aktiv deyil və ya node_exporter textfile qovluğu (/var/lib/node_exporter/textfile_collector) oxunmur. Quraşdırma: deployment.md §12 «Off-site copy»."
+
+      - alert: OffsiteBackupNotSetUp
+        expr: max(emsarena_offsite_backup_setup_pending) == 1
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Off-site backup hələ qurulmayıb (həftəlik xatırlatma)"
+          description: "Serverdən kənar şifrəli nüsxə yoxdur — host diski itsə bütün backup-lar itir. Lazım olan: Backblaze B2 hesabı + bucket/açar, 4 GitHub sirri (OFFSITE_*), sonra `gh workflow run offsite-backup-setup.yml -f action=setup` (deployment.md §12)."
 
       - alert: OffsiteBackupLastRunFailed
         expr: emsarena_offsite_backup_last_run_success == 0 and emsarena_offsite_backup_configured == 1
@@ -546,6 +570,18 @@ groups:
   # ═════════════════════════════════════════════════════════════════════════
   - name: emsarena-meta
     rules:
+      # 2026-12-19: 12-17/18 `path` etiketindəki xam yollar 1.5 M seriya yaratdı → Prometheus OOM → saatlarla
+      # yalançı TargetDown/ContainerMemoryNearLimit/HostSwapHigh məktubları. Normal həcm ~15 k seriyadır;
+      # 150 k (10×) OOM-dan xeyli əvvəl tək, aydın xəbərdarlıq verir (kardinallıq sızması harada başlayıb).
+      - alert: PrometheusSeriesHigh
+        expr: max(prometheus_tsdb_head_series) > 150000
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prometheus seriya sayı normadan 10 dəfə çoxdur"
+          description: "{{ $value | printf \"%.0f\" }} aktiv seriya (normal ~15 k). Yeni metrik etiketində sərhədsiz dəyər (istifadəçi adı, xam yol, id) var — `topk(10, count by (__name__)({__name__=~\".+\"}))` ilə tapın. Düzəlməsə Prometheus yaddaşı dolub OOM olacaq və yalançı TargetDown məktubları başlayacaq."
+
       - alert: Watchdog
         expr: vector(1)
         labels:

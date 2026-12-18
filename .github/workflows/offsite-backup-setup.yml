@@ -65,6 +65,8 @@ jobs:
               && install -m 644 $APP_DIR/scripts/ops/systemd/emsarena-offsite-backup.service /etc/systemd/system/ \
               && install -m 644 $APP_DIR/scripts/ops/systemd/emsarena-offsite-backup.timer /etc/systemd/system/ \
               && systemctl daemon-reload && systemctl enable --now emsarena-offsite-backup.timer"
+            # 2026-12-19: deploy-un yazdığı «quraşdırma gözlənilir» markeri (həftəlik xatırlatma) artıq lazım deyil.
+            host rm -f /var/lib/node_exporter/textfile_collector/offsite_backup_setup_pending.prom
             echo "config: written (root 600); timer: enabled"
             if host /usr/local/sbin/emsarena-offsite-backup.sh snapshots >/dev/null 2>&1; then
               echo "repository: exists"

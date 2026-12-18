@@ -200,6 +200,57 @@ def test_offsite_backup_unconfigured_writes_zero_metric_and_fails(tmp_path):
     assert "emsarena_offsite_backup_configured 0\n" in metrics
 
 
+
+# ── 2026-12-19: off-site hələ qurulmayıb → kritik deyil, həftəlik xatırlatma ──
+REMOTE_DEPLOY = ROOT / "scripts/deploy/remote_deploy.sh"
+OFFSITE_SETUP_WORKFLOW = ROOT / ".github/workflows/offsite-backup-setup.yml"
+PENDING_MARKER = "offsite_backup_setup_pending.prom"
+
+
+def test_deploy_marks_offsite_setup_pending_until_the_timer_exists():
+    script = REMOTE_DEPLOY.read_text(encoding="utf-8")
+    body = script.split("mark_offsite_backup_setup_pending() {", 1)[1].split("\n}\n", 1)[0]
+    assert "/etc/systemd/system/emsarena-offsite-backup.timer" in body
+    assert "emsarena_offsite_backup_setup_pending 1" in body
+    # atomik yazı: node_exporter yalnız *.prom oxuyur, müvəqqəti fayl .tmp ilə bitir
+    assert "/tf/.offsite_backup_setup_pending.prom.tmp" in body and "mv -f" in body
+    deploy_flow = script.split("ensure_textfile_collector_dir\n  mark_offsite_backup_setup_pending", 1)
+    assert len(deploy_flow) == 2, "marker textfile qovluğu yarandıqdan dərhal sonra yazılmalıdır"
+
+
+def test_offsite_marker_is_removed_by_setup_and_by_every_backup_run(tmp_path):
+    assert f"rm -f /var/lib/node_exporter/textfile_collector/{PENDING_MARKER}" in OFFSITE_SETUP_WORKFLOW.read_text(
+        encoding="utf-8"
+    )
+    textfile = tmp_path / "textfile"
+    textfile.mkdir()
+    (textfile / PENDING_MARKER).write_text("emsarena_offsite_backup_setup_pending 1\n")
+    env = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "OFFSITE_ENV_FILE": str(tmp_path / "absent.env"),
+        "OFFSITE_TEXTFILE_DIR": str(textfile),
+        "OFFSITE_LOG": str(tmp_path / "offsite.log"),
+    }
+    subprocess.run(["bash", str(OFFSITE_BACKUP)], env=env, capture_output=True, text=True)
+    assert not (textfile / PENDING_MARKER).exists()
+
+
+def test_offsite_alerts_respect_the_setup_pending_marker():
+    rules = _alerts()
+    missing = " ".join(rules["OffsiteBackupMetricMissing"]["expr"].split())
+    assert "unless on() (max(emsarena_offsite_backup_setup_pending) == 1)" in missing
+    assert rules["OffsiteBackupMetricMissing"]["labels"]["severity"] == "critical"
+    reminder = rules["OffsiteBackupNotSetUp"]
+    assert reminder["labels"]["severity"] == "warning"
+    am = (ROOT / "docker/alertmanager/alertmanager.tmpl.yml").read_text(encoding="utf-8")
+    routes = yaml.safe_load(am)["route"]["routes"]
+    names = [r["matchers"][0] for r in routes]
+    weekly = names.index('alertname = "OffsiteBackupNotSetUp"')
+    assert routes[weekly]["repeat_interval"] == "168h"
+    # həftəlik marşrut ümumi OffsiteBackup.* (24h) və critical (1h) marşrutlarından ƏVVƏL olmalıdır
+    assert weekly < names.index('alertname =~ "OffsiteBackup.*|RestoreDrillOverdue"')
+    assert weekly < names.index('severity = "critical"')
+
 def test_restore_drill_rejects_unsafe_scratch_db_name_before_connecting(tmp_path):
     dump = tmp_path / "toy.sql.gz"
     with gzip.open(dump, "wt") as fh:

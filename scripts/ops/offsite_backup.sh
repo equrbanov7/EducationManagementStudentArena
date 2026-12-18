@@ -121,6 +121,9 @@ emsarena_offsite_backup_duration_seconds $3
 EOF
   chmod 0644 "$tmp"
   mv -f "$tmp" "$METRICS_FILE"
+  # 2026-12-19: deploy timer olmayanda «quraşdırma gözlənilir» markeri yazır (remote_deploy.sh
+  # mark_offsite_backup_setup_pending) — skript işləyirsə timer artıq var, marker köhnədir.
+  rm -f "${TEXTFILE_DIR}/offsite_backup_setup_pending.prom" 2>/dev/null || true
 }
 
 # ── restic invocation (docker image or host binary) ─────────────────────────

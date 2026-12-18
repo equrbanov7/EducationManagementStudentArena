@@ -897,6 +897,35 @@ ensure_textfile_collector_dir() {
   fi
 }
 
+mark_offsite_backup_setup_pending() {
+  # 2026-12-19: off-site backup hələ QURULMAYIB (B2 hesabı + 4 OFFSITE_* sirri sahibdə gözləyir). Timer yoxdursa
+  # textfile markeri `emsarena_offsite_backup_setup_pending 1` yazılır — alerts.yml o müddətdə kritik
+  # OffsiteBackupMetricMissing-i susdurur və həftəlik OffsiteBackupNotSetUp xatırlatması göndərir (əvvəl saatda/gündə
+  # bir kritik məktub + hər Prometheus restartında FIRING/RESOLVED). offsite-backup-setup.yml timer-i quranda və
+  # offsite_backup.sh hər işləyəndə marker silinir; bu funksiya da timer görəndə silir. Uğursuzluq deploy-u dayandırmır.
+  local dir=/var/lib/node_exporter/textfile_collector
+  local marker="${dir}/offsite_backup_setup_pending.prom"
+  [ -d "$dir" ] || return 0
+  if [ -e /etc/systemd/system/emsarena-offsite-backup.timer ]; then
+    [ -e "$marker" ] || return 0
+    echo "Off-site backup timer is installed; removing the setup-pending marker."
+    docker run --rm --user 0 --network none --entrypoint sh -v "${dir}:/tf" postgres:16-alpine \
+        -c 'rm -f /tf/offsite_backup_setup_pending.prom /tf/.offsite_backup_setup_pending.prom.tmp' \
+      || echo "WARNING: could not remove ${marker}." >&2
+    return 0
+  fi
+  [ -e "$marker" ] && return 0
+  echo "Off-site backup is not set up yet; writing the setup-pending marker (weekly reminder instead of critical alerts)."
+  docker run --rm --user 0 --network none --entrypoint sh -v "${dir}:/tf" postgres:16-alpine -c '
+    printf "%s\n" \
+      "# HELP emsarena_offsite_backup_setup_pending 1 while the off-site backup timer is not installed yet." \
+      "# TYPE emsarena_offsite_backup_setup_pending gauge" \
+      "emsarena_offsite_backup_setup_pending 1" > /tf/.offsite_backup_setup_pending.prom.tmp \
+    && chmod 0644 /tf/.offsite_backup_setup_pending.prom.tmp \
+    && mv -f /tf/.offsite_backup_setup_pending.prom.tmp /tf/offsite_backup_setup_pending.prom' \
+    || echo "WARNING: could not write ${marker}; OffsiteBackupMetricMissing stays critical." >&2
+}
+
 rolling_app_update() {
   # 2026-12-12 (sahib: «deploy zamanı 500/502 heç vaxt olmasın»): köhnə yol — `up -d --scale app=N`
   # yeni image ilə BÜTÜN replikaları eyni anda yenidən yaradırdı. Yenilər /ping/ verənə qədər nginx-in
@@ -1160,6 +1189,7 @@ docker_deploy() {
   activate_monitor_credentials
   apply_app_role_timeouts
   ensure_textfile_collector_dir
+  mark_offsite_backup_setup_pending
   # P1-08: konfiqurasiya xətası miqrasiyadan və restart-dan ƏVVƏL tutulur.
   preflight_django_deploy_check
   # P2-5: miqrasiyadan ƏVVƏL dump — rollback yalnız kodu geri alır.

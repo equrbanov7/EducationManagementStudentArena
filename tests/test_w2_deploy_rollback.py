@@ -38,6 +38,7 @@ REAL_FUNCTIONS = (
     "activate_monitor_credentials",
     "apply_app_role_timeouts",
     "ensure_textfile_collector_dir",
+    "mark_offsite_backup_setup_pending",
     "wait_for_app_and_worker_health",
     "rollback_to_previous_image",
     "promote_release_image",
