@@ -62,6 +62,7 @@ from .handover import (
     handover_history,
     handover_offerings,
     handover_options,
+    handover_preview,
     handover_teachers,
 )
 
@@ -253,6 +254,7 @@ __all__ = [
     "handover_teachers",
     "handover_offerings",
     "handover_options",
+    "handover_preview",
     "handover_history",
     "handover_action",
     "applications_assignees",
