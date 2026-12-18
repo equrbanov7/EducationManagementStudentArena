@@ -23,6 +23,7 @@ from decimal import Decimal
 
 from django.utils.translation import pgettext_lazy
 
+from apps.registrar.credit_source import counts_in_average
 from apps.registrar.student_display_policy import absence_usage
 from apps.registrar.student_subjects_context import NEAR_LIMIT_RATIO, eligibility_status, fmt_score
 
@@ -52,7 +53,8 @@ def warnings_for(subject_rows) -> list:
 
 
 def _kpis(subject_rows) -> dict:
-    entries = [row["journal"] for row in subject_rows if row.get("journal")]
+    # 0 kreditli kurs (KURS-ALMAN) orta bala düşmür — MR-001977
+    entries = [row["journal"] for row in subject_rows if row.get("journal") and counts_in_average(row.get("ects"))]
     entry_avg = None
     entry_cap = None
     if entries:

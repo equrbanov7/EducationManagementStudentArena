@@ -52,6 +52,7 @@ from apps.registrar.cabinet_policy import (
     level_assessment_weights_view,
     other_period_subject_rows,
 )
+from apps.registrar.credit_source import counts_in_average
 from apps.registrar.models import AssessmentScheme, ComponentKind
 from apps.registrar.student_display_policy import absence_usage
 
@@ -235,7 +236,8 @@ def kpi_summary(rows) -> dict:
     semestr krediti, buraxılmayan fənn, yekunlaşan fənn."""
     subject_count = len(rows)
     ects_total = sum(int(row.get("ects") or 0) for row in rows)
-    entries = [row["journal"] for row in rows if row.get("journal")]
+    # 0 kreditli kurs (KURS-ALMAN) orta bala düşmür — MR-001977
+    entries = [row["journal"] for row in rows if row.get("journal") and counts_in_average(row.get("ects"))]
     entry_avg = None
     entry_cap = None
     if entries:

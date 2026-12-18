@@ -120,6 +120,11 @@ def _catalogue(offering) -> int:
     return offering_override(offering) or int(getattr(offering.subject, "ects", 0) or 0)
 
 
+def catalogue_credit(offering) -> int:
+    """Açılışın/kataloqun krediti — sorğusuz (``subject`` select_related ilə); kabinet ortalaması üçün."""
+    return _catalogue(offering)
+
+
 class CreditResolver:
     """Toplu həlledici: ``credit(student, subject, period=…, catalogue=…)`` — sorğusuz (dövr keşi istisna)."""
 
@@ -407,3 +412,16 @@ __all__ = [
     "resolver_for_students",
     "resolver_from_records",
 ]
+
+
+def counts_in_average(credit) -> bool:
+    """Fənn tələbənin orta (giriş) balına düşürmü — 0 kreditli kurs DÜŞMÜR (sahib 2026-12-18, MR-001977).
+
+    Proqramdan kənar kurs (məs. «Alman dili kursu (beginner)», KURS-ALMAN, 0 ECTS) jurnalda və fənn siyahısında
+    görünür, amma əlavə fənndir — tələbənin ortalamasını aşağı salmamalıdır. Kredit bilinmirsə (``None``) sayılır."""
+    if credit is None:
+        return True
+    try:
+        return credit > 0
+    except TypeError:
+        return True
