@@ -157,6 +157,20 @@ def resolve_notification_recipients(user, capabilities, target: str, *, organiza
     return None
 
 
+def count_notification_recipients(request, capabilities, targets) -> int:
+    """Seçilən hədəflərin birləşməsində NEÇƏ unikal istifadəçi var (sahib 2026-12-19: «neçə nəfərə bildiriş
+    gedəcəyini göstər»). Göndərişlə EYNİ həll yolu (`resolve_notification_recipients`) — icazəsiz hədəf 0 sayılır."""
+    from core.tenancy import get_request_organization
+
+    organization = get_request_organization(request)
+    user_ids: set = set()
+    for target in targets[:50]:
+        recipients = resolve_notification_recipients(request.user, capabilities, target, organization=organization)
+        if recipients is not None:
+            user_ids.update(recipients.values_list("pk", flat=True))
+    return len(user_ids)
+
+
 # Result message keys returned by publish_system_notification. The view maps
 # these to translated, user-facing strings via gettext.
 PUBLISH_NOTIFICATION_TITLE_REQUIRED = "notif_title_required"

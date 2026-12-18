@@ -135297,3 +135297,23 @@ msgstr "Beschlussnummer"
 msgctxt "accounts.rim.student_record"
 msgid "Əmrin tarixi"
 msgstr "Beschlussdatum"
+
+msgctxt "profile.publish_notification"
+msgid "Bildiriş %%d nəfərə gedəcək"
+msgstr "Die Benachrichtigung erreicht %%d Personen"
+
+msgctxt "profile.publish_notification"
+msgid "Alıcılar sayılır…"
+msgstr "Empfänger werden gezählt…"
+
+msgctxt "accounts.move_path"
+msgid "Əvvəlki qrup"
+msgstr "Bisherige Gruppe"
+
+msgctxt "accounts.move_path"
+msgid "Yeni qrup"
+msgstr "Neue Gruppe"
+
+msgctxt "accounts.move_path"
+msgid "Seçilməyib"
+msgstr "Nicht gewählt"

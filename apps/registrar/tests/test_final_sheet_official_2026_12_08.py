@@ -267,11 +267,11 @@ class OfficialSheetTest(_SheetBase):
         self.assertEqual(a["Midterm"], 20)  # güzəştdən ƏVVƏL
         self.assertEqual(a["Giriş balı"], int(rows_by[s0.pk]["entry"]) - 2)
         self.assertEqual(a["İmtahan"], 30)
-        self.assertEqual(a["İmtahan apellyasiyası"], "—")
+        self.assertIsNone(a["İmtahan apellyasiyası"])  # keçən sətirdə boş (2026-12-19)
         self.assertEqual(a["Güzəşt\ngiriş / imtahan"], "2 / 3")
         self.assertEqual(a["Yekun bal"], int(rows_by[s0.pk]["entry"]) + 33)
         self.assertEqual(a["Giriş balı"] + a["İmtahan"] + 2 + 3, a["Yekun bal"])  # sütunlar toplanır
-        self.assertEqual(a["Təkrar imtahan (25%)"], "—")
+        self.assertIsNone(a["Təkrar imtahan (25%)"])
         b = body["Bayramov Kamran"]
         self.assertEqual((b["İmtahan"], b["İmtahan apellyasiyası"], b["Güzəşt\ngiriş / imtahan"]), (18, 24, "0 / 0"))
         c = body["Cəfərova Leyla"]
@@ -297,8 +297,17 @@ class OfficialSheetTest(_SheetBase):
         _head, body = self._body(self._sheet())  # real retake_for: apellyasiyasız ResitRecord
         self.assertEqual(
             (body["Cəfərova Leyla"]["Təkrar imtahan (25%)"], body["Cəfərova Leyla"]["Təkrar imtahan apellyasiyası"]),
-            (20, "—"),
+            (20, None),  # 25 %-dən keçdi → sətir qırmızı deyil, apellyasiya xanası boş
         )
+
+    def test_print_time_has_hours_minutes(self):
+        """Sahib 2026-12-19: «çap etmə saatı, dəqiqəsi də düşsün» — altlıqda «gg.aa.iiii ss:dd»."""
+        import re
+
+        values = [str(cell.value) for row in self._sheet().iter_rows() for cell in row if cell.value]
+        printed = [value for value in values if value.startswith("Çap edən şəxs")]
+        self.assertEqual(len(printed), 1)
+        self.assertRegex(printed[0], re.compile(r"\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}$"))
 
     def test_red_fill_only_on_failed_rows(self):
         s0, s1, s2 = self.enrollments
@@ -343,7 +352,7 @@ class OfficialSheetTest(_SheetBase):
         exempt = rows[9]
         self.assertEqual(exempt[:2], [1, "Abbasova Aydan"])
         self.assertEqual(exempt[10], "B")  # «Qiymət» — azad yekunun hərfi (sahib 2026-12-09)
-        self.assertEqual(set(exempt[2:10] + exempt[11:-1]), {"—"})
+        self.assertEqual(set(exempt[2:10] + exempt[11:-1]), {None})  # sahib 2026-12-19: boş xana, «—» yox
         self.assertIn("85 (B)", exempt[-1])
         self.assertIn("Köçürmə", exempt[-1])
 
@@ -430,7 +439,7 @@ class YearGradeSingleStudentTest(_SheetBase):
         for enrollment in (s0, s1, s2):
             self._midterm(enrollment, 25)
         _head, body = self._body(self._sheet())
-        self.assertEqual({row["Qiymət"] for row in body.values()}, {"—"})  # imtahandan əvvəl hərf yoxdur
+        self.assertEqual({row["Qiymət"] for row in body.values()}, {None})  # imtahandan əvvəl hərf yoxdur — boş
         self._exam(s0, 45)
         self._exam(s1, 18)
         self._entry(s1, "initial", None, 18)

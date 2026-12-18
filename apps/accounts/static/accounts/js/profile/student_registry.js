@@ -262,6 +262,10 @@
         if (reinstate) {
             applyDefaultGroup(form);
         }
+        // 2026-12-19: «Əvvəlki qrup → Yeni qrup» zolağı (`move_path.js`).
+        if (window.EMSMovePath) {
+            window.EMSMovePath.set(form, form.getAttribute("data-sr-default-group-name") || "");
+        }
         // Dondurma səbəbi (sahib 2026-11-04): yalnız görünəndə məcburidir — gizli sahə təsdiqi bloklamasın.
         var leaveSelect = form.querySelector("[data-leave-reason-select]");
         if (leaveSelect) {

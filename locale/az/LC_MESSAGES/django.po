@@ -132793,3 +132793,23 @@ msgstr "Əmr nömrəsi"
 msgctxt "accounts.rim.student_record"
 msgid "Əmrin tarixi"
 msgstr "Əmrin tarixi"
+
+msgctxt "profile.publish_notification"
+msgid "Bildiriş %%d nəfərə gedəcək"
+msgstr "Bildiriş %%d nəfərə gedəcək"
+
+msgctxt "profile.publish_notification"
+msgid "Alıcılar sayılır…"
+msgstr "Alıcılar sayılır…"
+
+msgctxt "accounts.move_path"
+msgid "Əvvəlki qrup"
+msgstr "Əvvəlki qrup"
+
+msgctxt "accounts.move_path"
+msgid "Yeni qrup"
+msgstr "Yeni qrup"
+
+msgctxt "accounts.move_path"
+msgid "Seçilməyib"
+msgstr "Seçilməyib"

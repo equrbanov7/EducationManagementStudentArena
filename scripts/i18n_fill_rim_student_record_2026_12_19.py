@@ -128,6 +128,22 @@ ENTRIES = {
             "Əmr nömrəsi": t("Order number", "Номер приказа", "Karar numarası", "Beschlussnummer"),
             "Əmrin tarixi": t("Order date", "Дата приказа", "Karar tarihi", "Beschlussdatum"),
         },
+        "profile.publish_notification": {
+            "Bildiriş %%d nəfərə gedəcək": t(
+                "The notification will reach %%d people",
+                "Уведомление получат %%d чел.",
+                "Bildirim %%d kişiye gidecek",
+                "Die Benachrichtigung erreicht %%d Personen",
+            ),
+            "Alıcılar sayılır…": t(
+                "Counting recipients…", "Считаем получателей…", "Alıcılar sayılıyor…", "Empfänger werden gezählt…"
+            ),
+        },
+        "accounts.move_path": {
+            "Əvvəlki qrup": t("Previous group", "Прежняя группа", "Önceki grup", "Bisherige Gruppe"),
+            "Yeni qrup": t("New group", "Новая группа", "Yeni grup", "Neue Gruppe"),
+            "Seçilməyib": t("Not chosen", "Не выбрано", "Seçilmedi", "Nicht gewählt"),
+        },
     },
 }
 

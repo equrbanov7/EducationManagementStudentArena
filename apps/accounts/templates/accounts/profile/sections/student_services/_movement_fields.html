@@ -46,9 +46,10 @@ məcburiyyət serverdə (`registrar.movements.validate`) yoxlanılır.
 {% include "partials/ems_ui/_superadmin_waiver_hint.html" %}
 
 <div class="ems-field" data-sr-need="group" hidden>
+    {% include "accounts/profile/partials/_move_path.html" %}
     <label class="ems-field__label" for="srTargetGroup">{% trans "Yeni qrup" context "accounts.student_registry" %}</label>
     <div class="bootstrap-single-select bootstrap-single-select--ems">
-        <select class="ems-select bootstrap-single-select__native" id="srTargetGroup" name="target_group" data-sr-group-select
+        <select class="ems-select bootstrap-single-select__native" id="srTargetGroup" name="target_group" data-sr-group-select data-move-path-target
                 data-bootstrap-select data-live-search="true"
                 data-live-search-placeholder="{% trans 'Qrup adı ilə axtar…' context 'accounts.student_registry' %}"
                 data-live-search-empty="{% trans 'Uyğun qrup tapılmadı' context 'accounts.student_registry' %}">

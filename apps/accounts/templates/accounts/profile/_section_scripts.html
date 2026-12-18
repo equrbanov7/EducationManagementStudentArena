@@ -92,7 +92,7 @@ null-safe oxuyur, ona görə sıra pozulsa da səhifə çökmür.{% endcomment %
 {% comment %}Tələbə reyestri — cədvəl server-render-lidir; JS yalnız çekmecəni
 (kart + hərəkət tarixçəsi) doldurur və hərəkət əmrini multipart göndərir
 (EMSDelegate, `[data-sr-root]` yoxdursa heç nə etmir).{% endcomment %}
-<script src="{% static 'accounts/js/profile/student_registry.js' %}?v=20261127-deanmove"></script>
+<script src="{% static 'accounts/js/profile/student_registry.js' %}?v=20261219-movepath"></script>
 <script src="{% static 'accounts/js/profile/student_registry_account.js' %}?v=20261011-wp13roster"></script>
 {% endif %}
 {% if 'teaching-handover' in asset_sections %}
@@ -230,7 +230,7 @@ istifadəçidə forma JS-siz qalırdı (asset auditi 2026-10-21).{% endcomment %
 <script src="{% static 'accounts/js/rim_center/detail_view.js' %}?v=20261219-record"></script>
 <script src="{% static 'accounts/js/rim_center/actions.js' %}?v=20261202-finmove"></script>
 <script src="{% static 'accounts/js/rim_center/detail_events.js' %}?v=20261104-modal"></script>
-<script src="{% static 'accounts/js/rim_center/student_record.js' %}?v=20261219-record2"></script>
+<script src="{% static 'accounts/js/rim_center/student_record.js' %}?v=20261219-record4"></script>
 <script src="{% static 'accounts/js/rim_center/fin_move.js' %}?v=20261202-finmove"></script>
 <script src="{% static 'accounts/js/rim_center/entry.js' %}?v=20261027-arx"></script>
     {# «Yeni hesab» axini — combo seciciden SONRA form, sonra toplu idxal #}
@@ -320,7 +320,7 @@ gizli sahələrə yazılması; dialoq/POST ORTAQ `teaching_office.js`-dədir.{% 
 <script src="{% static 'accounts/js/profile/teaching_office_bulk.js' %}?v=20260903-2"></script>
 {% comment %}Ekran 06 — qrupun tələbə çekmecəsi (siyahı JSON-dan, hərəkət dialoqları
 `data-tof-open` ilə). Göndəriş yenə `teaching_office.js`-dədir.{% endcomment %}
-<script src="{% static 'accounts/js/profile/teaching_office_groups.js' %}?v=20261127-deanmove"></script>
+<script src="{% static 'accounts/js/profile/teaching_office_groups.js' %}?v=20261219-movepath"></script>
 <script src="{% static 'accounts/js/profile/teaching_office_group_history.js' %}?v=20261125-hist"></script>
 <script src="{% static 'accounts/js/profile/teaching_office_group_split.js' %}?v=20260920-split"></script>
 {% endif %}

@@ -33,6 +33,7 @@ from .views import session_ping as session_ping_views
 from .views import subgroup_students as subgroup_students_views
 from .views import subgroup_students_export as subgroup_students_export_views
 from .views.auth import privileged_otp as privileged_otp_views
+from .views.profile import publish_notification_count as publish_notification_count_views
 from .views.profile import statistics_export_metrics as statistics_export_metrics_views
 from .views.profile.faq import login_help
 from .views.profile.faq_editor import edit_guide, editor, upload_guide
@@ -121,6 +122,12 @@ urlpatterns = [
     # Profile
     path("profile/", views.user_profile, name="profile"),
     path("profile/statistics/export-csv/", views.statistics_export_csv, name="statistics_export_csv"),
+    # Sahib 2026-12-19: «Bildiriş göndər»də seçilən qruplarda neçə nəfər var.
+    path(
+        "profile/publish-notification/count/",
+        publish_notification_count_views.publish_notification_recipient_count,
+        name="publish_notification_recipient_count",
+    ),
     # Codex audit §7 (2026-09-13): ekranda görünən rol-aware göstəricilərin CSV-si
     # (köhnə «Göndərişlər (CSV)» köhnə selector xülasəsini verir — ikisi də qalır).
     path(

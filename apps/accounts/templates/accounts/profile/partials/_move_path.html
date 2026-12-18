@@ -1,0 +1,18 @@
+{% load i18n static %}
+{% comment %}«Əvvəlki qrup → Yeni qrup» zolağı (sahib 2026-12-19: «bərpa edərkən modal əvvəlki qrupu və yeni keçəcəyi
+qrupu göstərsin — RİM-də də, tələbə reyestrində də, tələbələr yerində də»). Dialoqun daxilinə qoyulur; JS
+(`move_path.js`) «əvvəlki»ni açan düymədən (`data-move-path-from-label`) və ya `EMSMovePath.set(...)` ilə, «yeni»ni
+`select[data-move-path-target]`-in seçilmiş variantından yazır. Qapı serverdədir — bu yalnız göstərişdir.{% endcomment %}
+<link rel="stylesheet" href="{% static 'accounts/css/profile/move_path.css' %}?v=20261219">
+<div class="ems-move-path" data-move-path aria-live="polite">
+    <span class="ems-move-path__item">
+        <span class="ems-move-path__label">{% trans "Əvvəlki qrup" context "accounts.move_path" %}</span>
+        <strong class="ems-move-path__value" data-move-path-from>—</strong>
+    </span>
+    <i class="fas fa-arrow-right ems-move-path__arrow" aria-hidden="true"></i>
+    <span class="ems-move-path__item ems-move-path__item--to">
+        <span class="ems-move-path__label">{% trans "Yeni qrup" context "accounts.move_path" %}</span>
+        <strong class="ems-move-path__value" data-move-path-to data-empty="{% trans 'Seçilməyib' context 'accounts.move_path' %}">{% trans "Seçilməyib" context "accounts.move_path" %}</strong>
+    </span>
+</div>
+<script src="{% static 'accounts/js/profile/move_path.js' %}?v=20261219"></script>

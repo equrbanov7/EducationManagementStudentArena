@@ -416,6 +416,23 @@
     color: var(--ems-neutral-500);
 }
 
+/* Sahib 2026-12-19: «neçə nəfərə gedəcək» — `publish_notification_people.js`. */
+.pn-count--people {
+    margin-right: auto;
+    color: var(--ems-primary-600, #2563eb);
+}
+
+.pn-count--people.is-loading {
+    font-weight: 600;
+    color: var(--ems-neutral-500);
+}
+
+.pn-preview__people {
+    margin-top: 2px;
+    font-weight: 700;
+    color: var(--ems-primary-600, #2563eb);
+}
+
 /* ── Şəkil seçimi ────────────────────────────────────────────────────────── */
 .pn-file {
     position: relative;

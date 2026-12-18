@@ -103,7 +103,7 @@
         // «Bərpa et»: hədəf qrup dialoqda SEÇİLİR (sahib 2026-11-27) — defolt bu qrup (aktivdirsə); arxiv qrupun
         // tələbəsi üçün seçici boş açılır. Server hədəfi hərəkət əhatəsində yenidən yoxlayır.
         if (state.canMove && (row.status === "academic_leave" || row.status === "expelled" || row.status === "graduated")) {
-            out.push('<button type="button" class="ems-btn ems-btn--sm ems-btn--primary" data-tof-open="' + REINSTATE_DIALOG_ID + '" data-tof-reinstate data-tof-student-name="' + esc(row.name) + '" data-tof-prefill=\'' + esc(prefill({ record_id: row.id, kind: "reinstatement", target_group: state.groupActive ? (state.groupId || "") : "" })) + '\'><i class="fas fa-rotate-left" aria-hidden="true"></i> ' + esc(t("reinstate")) + "</button>");
+            out.push('<button type="button" class="ems-btn ems-btn--sm ems-btn--primary" data-tof-open="' + REINSTATE_DIALOG_ID + '" data-tof-reinstate data-move-path-from-label="' + esc(state.name || "") + '" data-tof-student-name="' + esc(row.name) + '" data-tof-prefill=\'' + esc(prefill({ record_id: row.id, kind: "reinstatement", target_group: state.groupActive ? (state.groupId || "") : "" })) + '\'><i class="fas fa-rotate-left" aria-hidden="true"></i> ' + esc(t("reinstate")) + "</button>");
             if (row.status === "academic_leave") { out.push(expelButton(row)); }
         }
         return out.join("");

@@ -133612,3 +133612,23 @@ msgstr "Order number"
 msgctxt "accounts.rim.student_record"
 msgid "Əmrin tarixi"
 msgstr "Order date"
+
+msgctxt "profile.publish_notification"
+msgid "Bildiriş %%d nəfərə gedəcək"
+msgstr "The notification will reach %%d people"
+
+msgctxt "profile.publish_notification"
+msgid "Alıcılar sayılır…"
+msgstr "Counting recipients…"
+
+msgctxt "accounts.move_path"
+msgid "Əvvəlki qrup"
+msgstr "Previous group"
+
+msgctxt "accounts.move_path"
+msgid "Yeni qrup"
+msgstr "New group"
+
+msgctxt "accounts.move_path"
+msgid "Seçilməyib"
+msgstr "Not chosen"

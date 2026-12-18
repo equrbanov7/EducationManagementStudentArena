@@ -159,7 +159,8 @@ class RegistrarProfileSectionsTest(TestCase):
     def test_sidebar_links_per_role(self):
         student_page = self._sidebar(self.student)
         self.assertIn('data-section="my-schedule"', student_page)
-        self.assertIn('data-section="academic-calendar"', student_page)
+        # Sahib 2026-12-19: «Akademik təqvim» tələbə / müəllim menyusundan yığışdırıldı (bölmə URL ilə açılır).
+        self.assertNotIn('data-section="academic-calendar"', student_page)
         self.assertNotIn('data-section="analytics"', student_page)
         # Tələbə: jurnal SPA bölmə kimi açılır (öz xülasəsi).
         self.assertIn('data-section="my-journal"', student_page)

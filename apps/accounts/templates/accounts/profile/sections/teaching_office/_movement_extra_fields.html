@@ -43,10 +43,11 @@ audit + `StudentMovement` sətrində qalır (silinmir).{% endcomment %}
 Defolt (JS prefill `target_group`) — çekmecədə açıq qrup AKTİVDİRSƏ o; arxiv qrupun tələbəsi üçün boş qalır və
 seçilməlidir. Tələbə seçilən qrupa rəsmi köçürmə xidməti ilə düşür, cari semestr jurnallarına avtomatik qoşulur.{% endcomment %}
 <div class="ems-field" data-tof-reinstate-target>
+    {% include "accounts/profile/partials/_move_path.html" %}
     <label class="ems-field__label" for="{{ reason_id }}-target">{% trans "Bərpa olunacağı qrup" context "accounts.groups" %} <span class="ems-field__req" aria-hidden="true">*</span></label>
     <div class="bootstrap-single-select bootstrap-single-select--ems">
         <select class="ems-select bootstrap-single-select__native" id="{{ reason_id }}-target" name="target_group" data-live-search="true"
-                data-bootstrap-select data-ems-required data-tof-reinstate-group
+                data-bootstrap-select data-ems-required data-tof-reinstate-group data-move-path-target
                 data-live-search-placeholder="{% trans 'Qrup adı ilə axtar…' context 'accounts.groups' %}"
                 data-live-search-empty="{% trans 'Uyğun qrup tapılmadı' context 'accounts.groups' %}">
             <option value="">{% trans "Seçin" context "accounts.groups" %}</option>

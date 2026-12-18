@@ -63,6 +63,7 @@ reyestrin bərpa əmri ilə eyni (status «Oxuyur», seçilən qrup, giriş aç�
         <legend class="rim-field-label">{% trans "Akademik qeyd" context "accounts.rim.student_record" %}</legend>
         <div class="rim-choices" data-rim-reinstate-records></div>
       </fieldset>
+      {% include "accounts/profile/partials/_move_path.html" %}
       <label class="rim-field-label rim-field-label--spaced" for="rim-reinstate-group">{% trans "Bərpa olunacağı qrup" context "accounts.rim.student_record" %}</label>
       <div data-rim-reinstate-group-slot></div>
       <div class="rim-form-grid">

@@ -1,0 +1,39 @@
+/* «Əvvəlki qrup → Yeni qrup» zolağı — bərpa / köçürmə dialoqları (2026-12-19, `partials/_move_path.html`). */
+.ems-move-path {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--ems-border, #e5e7eb);
+    border-radius: 10px;
+    background: var(--ems-surface-muted, #f8fafc);
+}
+
+.ems-move-path__item {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ems-move-path__label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ems-text-muted, #64748b);
+}
+
+.ems-move-path__value {
+    overflow-wrap: anywhere;
+}
+
+.ems-move-path__item--to .ems-move-path__value {
+    color: var(--ems-primary, #2563eb);
+}
+
+.ems-move-path__arrow {
+    flex: 0 0 auto;
+    color: var(--ems-text-muted, #64748b);
+}

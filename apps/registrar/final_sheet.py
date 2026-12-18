@@ -171,7 +171,8 @@ def build_sheet(*, offering, breakdown: dict, finals: dict | None = None, printe
         has_lab=bool(breakdown.get("has_lab")),
         code=code,
         printer=printer,
-        date=timezone.localdate().strftime("%d.%m.%Y"),
+        # Sahib 2026-12-19: «çap etmə saatı, dəqiqəsi də düşsün».
+        date=timezone.localtime().strftime("%d.%m.%Y %H:%M"),
         legend=legend_text(offering.organization),
     )
     exempt = [

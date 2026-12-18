@@ -162,13 +162,15 @@
                     (index === 0 ? " checked" : "") + "> <span>" + esc(label || record.id) + "</span></label>";
             }).join("");
         }
+        // 2026-12-19: «Əvvəlki qrup → Yeni qrup»; köhnə qrup aktivdirsə defolt odur (reyestrlə eyni qayda).
+        var fromGroup = card.reinstatable[0].group || "";
         var groupSlot = box.querySelector("[data-rim-reinstate-group-slot]");
         if (groupSlot) {
             var options = '<option value="">' + esc(t("pick_group")) + "</option>" + (card.group_options || []).map(function (group) {
-                return '<option value="' + esc(group.id) + '">' + esc(group.name) + "</option>";
+                return '<option value="' + esc(group.id) + '"' + (group.name === fromGroup ? " selected" : "") + ">" + esc(group.name) + "</option>";
             }).join("");
             groupSlot.innerHTML = ns.detailView.selectShell(options,
-                ' id="rim-reinstate-group" data-rim-reinstate-group aria-label="' + esc(t("target_group")) + '"');
+                ' id="rim-reinstate-group" data-rim-reinstate-group data-move-path-target aria-label="' + esc(t("target_group")) + '"');
             if (window.EMSBootstrapSelect) {
                 window.EMSBootstrapSelect.init(groupSlot);
             }
@@ -188,6 +190,9 @@
         var waiver = box.querySelector("[data-rim-reinstate-waiver]");
         if (waiver) {
             waiver.hidden = !card.order_optional;
+        }
+        if (window.EMSMovePath) {
+            window.EMSMovePath.set(box, fromGroup);
         }
         showError(box.querySelector("[data-rim-reinstate-error]"), "");
         ns.modals.close("[data-rim-detail-modal]");
@@ -267,6 +272,14 @@
         D.on("click", "[data-rim-rec-save]", function (event, button) {
             event.preventDefault();
             saveRecord(button);
+        });
+        // Bir neçə qeyd varsa, seçilən qeydin qrupu «əvvəlki» olur.
+        D.on("change", 'input[name="rim-reinstate-record"]', function (event, input) {
+            var card = (ns.state.selectedUser || {}).graduation || {};
+            var record = (card.reinstatable || []).filter(function (row) { return row.id === input.value; })[0];
+            if (record && window.EMSMovePath) {
+                window.EMSMovePath.set(modal(), record.group || "");
+            }
         });
         D.on("click", "[data-rim-reinstate-open]", function (event) {
             event.preventDefault();

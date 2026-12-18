@@ -15,6 +15,10 @@ gizlidir, «dondurulmuş» sütun / sətir YOXDUR (onun ayırıcı xətti başl�
        altlıq: Seçilmiş dərs saatı · Laboratoriya işi var/yoxdur · Bal vərəqinin kodu · Çap edən şəxs + tarix
        qiymət şkalası: A (91–100) əla · … · F (0–50) qeyri-kafi (sahib 2026-12-09)
 
+Boş xana (sahib 2026-12-19 «bizdəki xətləri sil», nümunə 10.12 çapı): hələ dəyəri olmayan xana BOŞ qalır — «—»
+yalnız kəsilən (qırmızı) sətirdə yazılır ki, «buraxılmır / bal yoxdur» görünsün. Vərəq kodu dəyişmir (kod
+``final_sheet_rows`` dəyərlərindən hesablanır). Çap tarixi saat:dəqiqə ilə yazılır.
+
 Tədris ili və semestr HƏMİŞƏ yazılır (sahib 2026-12-09: çap olunmuş vərəqdə il yox idi); dəyər yoxdursa «—».
 
 Bütün xana yazıları ``core.export_safety`` ilə (formula-bənzər ad neytrallaşdırılır).
@@ -104,9 +108,14 @@ def _footer_spans(count: int) -> list:
     return [(bounds[i], max(bounds[i], bounds[i + 1] - 1)) for i in range(4)]
 
 
+def _shown(value, keep_dash: bool):
+    """«—» yer-tutucusu: kəsilən sətirdə qalır, qalan sətirlərdə xana boşdur."""
+    return None if value == DASH and not keep_dash else value
+
+
 def render(*, title: str, header: Header, columns: list, rows: list, exempt_rows: list, footer: Footer) -> bytes:
     """``columns`` — ``final_sheet_rows.Column``; ``rows`` — ``final_sheet_rows.sheet_rows``; ``exempt_rows`` —
-    ``[(ad, qeyd, hərf)]`` (bal sütunları «—», «Qiymət» — azad yekunun hərfi). Nəticə: xlsx bytes."""
+    ``[(ad, qeyd, hərf)]`` (bal sütunları boş, «Qiymət» — azad yekunun hərfi). Nəticə: xlsx bytes."""
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
@@ -141,7 +150,8 @@ def render(*, title: str, header: Header, columns: list, rows: list, exempt_rows
     for row in rows:
         excel_row += 1
         for col, column in enumerate(columns, start=1):
-            cell = sheet_cell(ws, row=excel_row, column=col, value=row["values"].get(column.key))
+            value = _shown(row["values"].get(column.key), row["failed"])
+            cell = sheet_cell(ws, row=excel_row, column=col, value=value)
             cell.alignment = left if column.key in ("name", "note") else center
             cell.font = failed_font if row["failed"] else Font(name="Calibri", size=11)
             if row["failed"]:
@@ -149,9 +159,9 @@ def render(*, title: str, header: Header, columns: list, rows: list, exempt_rows
 
     for name, note, letter in exempt_rows:
         excel_row += 1
-        values = {"no": excel_row - head_row, "name": name, "note": note, "grade": letter or DASH}
+        values = {"no": excel_row - head_row, "name": name, "note": note, "grade": letter or None}
         for col, column in enumerate(columns, start=1):
-            cell = sheet_cell(ws, row=excel_row, column=col, value=values.get(column.key, DASH))
+            cell = sheet_cell(ws, row=excel_row, column=col, value=values.get(column.key))
             cell.alignment = left if column.key in ("name", "note") else center
             cell.font = Font(name="Calibri", size=11, italic=True)
 

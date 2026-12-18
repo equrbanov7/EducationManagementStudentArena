@@ -133815,3 +133815,23 @@ msgstr "Номер приказа"
 msgctxt "accounts.rim.student_record"
 msgid "Əmrin tarixi"
 msgstr "Дата приказа"
+
+msgctxt "profile.publish_notification"
+msgid "Bildiriş %%d nəfərə gedəcək"
+msgstr "Уведомление получат %%d чел."
+
+msgctxt "profile.publish_notification"
+msgid "Alıcılar sayılır…"
+msgstr "Считаем получателей…"
+
+msgctxt "accounts.move_path"
+msgid "Əvvəlki qrup"
+msgstr "Прежняя группа"
+
+msgctxt "accounts.move_path"
+msgid "Yeni qrup"
+msgstr "Новая группа"
+
+msgctxt "accounts.move_path"
+msgid "Seçilməyib"
+msgstr "Не выбрано"

@@ -41,7 +41,10 @@ Test müqaviləsi: `#pnTargetSearch` və `.pn-target-scroll` saxlanılır.{% end
          data-i18n-files-invalid="{% trans 'Bu fayl tipi dəstəklənmir: %s' context 'profile.publish_notification' %}"
          data-i18n-files-too-many="{% trans 'Ən çox 5 fayl əlavə etmək olar' context 'profile.publish_notification' %}"
          data-i18n-files-count="{% trans '%d fayl seçilib' context 'profile.publish_notification' %}"
-         data-i18n-ready="{% trans 'Göndərməyə hazırdır' context 'profile.publish_notification' %}">
+         data-i18n-ready="{% trans 'Göndərməyə hazırdır' context 'profile.publish_notification' %}"
+         data-people-url="{% url 'accounts:publish_notification_recipient_count' %}"
+         data-i18n-people="{% trans 'Bildiriş %d nəfərə gedəcək' context 'profile.publish_notification' %}"
+         data-i18n-people-loading="{% trans 'Alıcılar sayılır…' context 'profile.publish_notification' %}">
 
         <form method="post" action="{{ profile_base_url }}"
               class="publish-notif-form pn-form ems-card"
@@ -116,6 +119,7 @@ Test müqaviləsi: `#pnTargetSearch` və `.pn-target-scroll` saxlanılır.{% end
 
                     <div class="pn-target-meta">
                         <span class="pn-count" id="pnTargetCount" role="status" aria-live="polite"></span>
+                        <span class="pn-count pn-count--people" id="pnPeopleCount" data-pn-people aria-live="polite" hidden></span>
                         <button type="button" class="pn-linkbtn" id="pnClearTargets" data-pn-clear-targets hidden>
                             {% trans "Seçimi təmizlə" context "profile.publish_notification" %}
                         </button>
@@ -279,6 +283,7 @@ Test müqaviləsi: `#pnTargetSearch` və `.pn-target-scroll` saxlanılır.{% end
                     <div class="pn-preview__kv">
                         <dt>{% trans "Alıcılar" context "profile.publish_notification" %}</dt>
                         <dd id="pnPreviewRecipients" aria-live="polite"></dd>
+                        <dd class="pn-preview__people" data-pn-people hidden></dd>
                     </div>
                 </dl>
             </div>
@@ -292,5 +297,6 @@ Test müqaviləsi: `#pnTargetSearch` və `.pn-target-scroll` saxlanılır.{% end
     {% endif %}
 
     <script defer src="{% static 'accounts/js/profile/publish_notification.js' %}?v=20260926-search"></script>
+    <script defer src="{% static 'accounts/js/profile/publish_notification_people.js' %}?v=20261219b"></script>
 </section>
 {% endif %}
