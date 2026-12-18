@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n l10n %}
 {% comment %}Matris xanasındakı BİR dərs kartı (`item.slot`).
 
 İKİ İSTEHLAKÇI, BİR MARKUP:
@@ -63,7 +63,7 @@ müəllimə «Jurnalı aç» keçidi verilmir (jurnal sahibinindir; modal keçid
         data-abs="{{ item.stats.eligibility.absence_count|floatformat:'-1' }}"
         data-abs-unit="{% trans 'Q/b' context 'registrar.records' %}"
         data-abs-label="{% trans 'Q/b' context 'registrar.records' %}"
-        data-abs-limit="{{ item.stats.eligibility.limit_count|default_if_none:'' }}"
+        data-abs-limit="{% if item.stats.eligibility.limit_count is not None %}{{ item.stats.eligibility.limit_count|unlocalize }}{% endif %}"
         data-entry="{{ item.stats.entry_score|floatformat:'-2' }}"
         data-entry-max="{{ item.stats.entry_score_max }}"
         data-barred="{{ item.stats.barred|yesno:'1,0' }}"

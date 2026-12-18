@@ -58,7 +58,7 @@ imtahana buraxılıram? (status badge — rəng + MƏTN, handoff §7) → sillab
             </span>
         </div>
         {% if j.eligibility.limit_count %}
-        <progress class="msx-bar msx-bar--absence is-{{ row.ui.status }}" value="{{ j.eligibility.absence_count|unlocalize }}" max="{{ j.eligibility.limit_count }}"
+        <progress class="msx-bar msx-bar--absence is-{{ row.ui.status }}" value="{{ j.eligibility.absence_count|unlocalize }}" max="{{ j.eligibility.limit_count|unlocalize }}"
                   aria-label="{% trans 'Q/b' context 'registrar.records' %}"></progress>
         {% endif %}
         <p class="msx-metric__foot">{% trans "Keçirilən dərs" context "profile.subjects" %}: <strong>{{ j.lessons_held }}</strong></p>
@@ -139,7 +139,7 @@ imtahana buraxılıram? (status badge — rəng + MƏTN, handoff §7) → sillab
             </span>
         </div>
         {% if row.eligibility.limit_count %}
-        <progress class="msx-bar msx-bar--absence is-{{ row.ui.status }}" value="{{ row.eligibility.absence_count|unlocalize }}" max="{{ row.eligibility.limit_count }}"
+        <progress class="msx-bar msx-bar--absence is-{{ row.ui.status }}" value="{{ row.eligibility.absence_count|unlocalize }}" max="{{ row.eligibility.limit_count|unlocalize }}"
                   aria-label="{% trans 'Q/b' context 'registrar.records' %}"></progress>
         {% endif %}
     </div>

@@ -122,6 +122,15 @@ def student_today(*, organization, record, period, allowed_sections, today, now)
 # --------------------------------------------------------------------------- #
 
 
+def _qb_number(value) -> str:
+    from django.utils import formats
+
+    value = Decimal(value).normalize()
+    if value == value.to_integral_value():
+        return formats.number_format(int(value))
+    return formats.number_format(value)
+
+
 def _attendance_row(row, period) -> dict:
     status = row["status"]
     label, tone = STATUS_CHIPS.get(status, STATUS_CHIPS["unknown"])
@@ -132,7 +141,8 @@ def _attendance_row(row, period) -> dict:
     limit = eligibility.get("limit_count")
     if limit is not None and eligibility.get("hours_known", True):
         allowed = Decimal(limit)
-        value = f"{pgettext('registrar.records', 'Q/b')} {fmt_number(absent)} / {fmt_number(allowed)}"
+        # q/b dəqiq (3,75 — «3,8» yox; sahib 2026-12-18): yuvarlaqlaşdırma limiti yanlış göstərir.
+        value = f"{pgettext('registrar.records', 'Q/b')} {_qb_number(absent)} / {_qb_number(allowed)}"
         bar = {"value": plain_number(min(absent, allowed)), "max": plain_number(allowed)} if allowed > 0 else None
     else:
         value = pgettext(_CTX, "qayıb %(absent)s saat · fənnin dərs saatı təyin olunmayıb") % {

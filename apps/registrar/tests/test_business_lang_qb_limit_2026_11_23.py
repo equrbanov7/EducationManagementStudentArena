@@ -6,6 +6,7 @@ fənlərinin 11-ci q/b qaydası). Qiymətləndirmə profili (10 + 10 + 10 / 70) 
 """
 
 import datetime
+from decimal import Decimal
 
 from django.test import TestCase
 
@@ -58,7 +59,7 @@ class BusinessQbLimitTests(TestCase):
         self.assertFalse(eligibility["barred"])
         with bypass_rls():
             journal = gradebook.get_offering_journal(offering=enrollment.offering)
-        self.assertEqual(journal["limit_qb"], 7)
+        self.assertEqual(journal["limit_qb"], Decimal("7.5"))  # 15 saat ÷ 2, dəqiq (2026-12-18)
 
     def test_nolevel_business_bars_past_fifteen_hours(self):
         self.prepare(NOLEVEL_NAME, absences=8)

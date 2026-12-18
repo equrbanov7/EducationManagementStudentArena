@@ -69,7 +69,7 @@ class AtRiskRow:
     group_name: str
     group_path: str
     qb_count: Decimal
-    limit_qb: int
+    limit_qb: Decimal
     qb_level: str = ""
     midterm_score: Decimal | None = None
     midterm_max: int | None = None
@@ -84,7 +84,7 @@ class AtRiskRow:
         return left if left > 0 else Decimal(0)
 
     def qb_text(self) -> str:
-        return f"{_num(self.qb_count)}/{self.limit_qb}"
+        return f"{_num(self.qb_count)}/{_num(self.limit_qb)}"
 
     def midterm_text(self) -> str:
         if self.midterm_score is None:

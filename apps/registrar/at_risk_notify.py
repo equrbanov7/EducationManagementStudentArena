@@ -63,7 +63,7 @@ def digest_key(today) -> str:
 def _student_texts(row, reason: str):
     from apps.notifications.public import LText
 
-    params = {"subject": row.subject_name, "count": at_risk._num(row.qb_count), "limit": row.limit_qb}
+    params = {"subject": row.subject_name, "count": at_risk._num(row.qb_count), "limit": at_risk._num(row.limit_qb)}
     if reason == at_risk.REASON_MIDTERM:
         title = LText("Midterm balınız aşağıdır", _CTX)
         message = LText(

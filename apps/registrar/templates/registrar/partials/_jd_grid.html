@@ -1,4 +1,4 @@
-{% load journal_names journal_lock_tags i18n %}
+{% load journal_names journal_lock_tags i18n l10n %}
 {% comment %}Qiymətləndirmə tabı (mockup): solda TƏQVİM PLANI (kurs mövzuları +
 keçirilmə tarixi), sağda davamiyyət/bal grid-i. Başlıqlar sadədir (yalnız tarix
 + BU GÜN). Lecture xanası: i/e·q/b çipi. Seminar/lab xanası: bal (0-10) + q/b —
@@ -259,7 +259,7 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                                        value="{% if cell.mark and cell.mark.score is not None %}{{ cell.mark.score|floatformat:'-2' }}{% endif %}" data-jd-sem-score>
                                 <div class="bootstrap-single-select jd2-semselect"{% if cell.lock_at %} data-jd-lock-at="{{ cell.lock_at }}" data-jd-lock-next="{{ cell.lock_next }}"{% endif %}{% if cell.written_ts %} data-jd-w="{{ cell.written_ts }}"{% endif %}>
                                     <select class="bootstrap-single-select__native jd2-semnative" data-bootstrap-select data-jd-semselect
-                                            data-lesson="{{ cell.lesson.id }}">
+                                            data-lesson="{{ cell.lesson.id }}" data-hours="{{ cell.lesson.hours|unlocalize }}">
                                         {% if not cell.mark or full_edit_active %}<option value="" {% if not cell.mark %}selected{% endif %}>—</option>{% endif %}
                                         <option value="qb" {% if cell.mark and cell.mark.status == 'absent' %}selected{% endif %}>q/b</option>
                                         <option value="ie" {% if cell.mark and cell.mark.status != 'absent' and cell.mark.score is None %}selected{% endif %}>i/e</option>
@@ -278,7 +278,7 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                                        value="{% if cell.mark %}{{ cell.mark.status }}{% endif %}" data-jd-att data-jd-sem-att>
                                 <div class="bootstrap-single-select jd2-semselect"{% if cell.lock_at %} data-jd-lock-at="{{ cell.lock_at }}" data-jd-lock-next="{{ cell.lock_next }}"{% endif %}{% if cell.written_ts %} data-jd-w="{{ cell.written_ts }}"{% endif %}>
                                     <select class="bootstrap-single-select__native jd2-semnative" data-bootstrap-select data-jd-semselect
-                                            data-lesson="{{ cell.lesson.id }}">
+                                            data-lesson="{{ cell.lesson.id }}" data-hours="{{ cell.lesson.hours|unlocalize }}">
                                         {% if not cell.mark or full_edit_active %}<option value="" {% if not cell.mark %}selected{% endif %}>—</option>{% endif %}
                                         <option value="qb" {% if cell.mark and cell.mark.status == 'absent' %}selected{% endif %}>q/b</option>
                                         <option value="ie" {% if cell.mark and cell.mark.status != 'absent' %}selected{% endif %}>i/e</option>
@@ -311,7 +311,7 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                             {% endfor %}
                             {# 2026-11-18: q/b = qayıb SAATI ÷ 2 (limit də belədir) — 1 saatlıq dərsdə sətir sayı yox; səviyyə jurnalı say. #}
                             <td class="jd2-td-qayib">
-                                <span class="jd2-qchip {% if row.barred %}is-barred{% elif row.warning %}is-warning{% endif %}"
+                                <span class="jd2-qchip {% if row.barred %}is-barred{% elif row.warning %}is-warning{% endif %}" data-qb-mode="{% if journal.level_policy %}count{% else %}hours{% endif %}"
                                       title="{{ row.absence_hours }} {% trans 'saat' context 'registrar.journal' %}">{{ row.eligibility.absence_count|default_if_none:row.absence_count|floatformat:"-1" }} q/b</span>{% if row.absence_credit_hours %}<small>{% blocktrans with hours=row.absence_credit_hours context "registrar.absence_credit" %}Ümumi üzrlü: {{ hours }} saat{% endblocktrans %}</small>{% endif %}
                             </td>
                         </tr>

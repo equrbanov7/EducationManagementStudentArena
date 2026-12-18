@@ -14,7 +14,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.organizations.models import AcademicPeriod, Membership, Organization, OrgUnit
-from apps.registrar import gradebook, journal_extras, services
+from apps.registrar import at_risk, gradebook, journal_extras, services
 from apps.registrar.models import Enrollment, LessonKind, Subject
 from core.constants import AcademicPeriodType, OrganizationType, OrgUnitType
 from core.rls import bypass_rls
@@ -160,7 +160,8 @@ class FinalBreakdownAuditColumnsTest(TestCase):
         for gone in ("AUDİTORİYA SAATI", "keçirilib / plan", "QAYIB %", "jd2-fb-pct", "buraxılan ÷ plan"):
             self.assertNotContains(resp, gone)
         breakdown = resp.context["final_breakdown"]
-        self.assertContains(resp, f"limit {breakdown['limit_qb']} q/b")
+        limit_text = at_risk._num(breakdown["limit_qb"])  # dəqiq, vergüllə: «2,5» (2026-12-18)
+        self.assertContains(resp, f"limit {limit_text} q/b")
         absent = self._row(breakdown, self.enrollments[0])
-        self.assertContains(resp, f">2/{absent['limit_qb']}</td>")
+        self.assertContains(resp, f">2/{at_risk._num(absent['limit_qb'])}</td>")
         self.assertContains(resp, reverse("registrar:final_sheet_xlsx", args=[self.offering.id]))

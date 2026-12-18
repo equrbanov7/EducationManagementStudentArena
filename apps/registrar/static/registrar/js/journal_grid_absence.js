@@ -19,13 +19,30 @@
         return !!(opt && opt.defaultSelected);
     }
 
-    function rowDelta(row) {
+    // Bir q/b xanasının çəkisi: səviyyə jurnalında SAY (1), qalanlarında dərs saatı ÷ 2 (1 saatlıq dərs = 0,5 q/b) —
+    // server sayğacı ilə eyni vahid (sahib 2026-12-18, MR-001941).
+    function cellWeight(select, mode) {
+        if (mode === "count") return 1;
+        var hours = parseFloat(String(select.dataset.hours || "").replace(",", "."));
+        return isNaN(hours) || hours <= 0 ? 1 : hours / 2;
+    }
+
+    function rowDelta(row, mode) {
         var delta = 0;
         row.querySelectorAll("select[data-jd-semselect]").forEach(function (select) {
-            if (select.value === "qb") delta += 1;
-            if (renderedAbsent(select)) delta -= 1;
+            var weight = cellWeight(select, mode);
+            if (select.value === "qb") delta += weight;
+            if (renderedAbsent(select)) delta -= weight;
         });
         return delta;
+    }
+
+    function parseCount(text) {
+        return parseFloat(String(text || "").replace(",", "."));
+    }
+
+    function formatCount(value) {
+        return String(Math.round(value * 100) / 100).replace(".", ",");
     }
 
     function recount(root) {
@@ -33,14 +50,15 @@
             var chip = row.querySelector(".jd2-qchip");
             if (!chip) return;
             if (chip.dataset.qbBase === undefined) {
-                var base = parseInt(chip.textContent, 10);
+                var base = parseCount(chip.textContent);
                 if (isNaN(base)) return;
                 chip.dataset.qbBase = String(base);
             }
-            var total = Math.max(0, parseInt(chip.dataset.qbBase, 10) + rowDelta(row));
-            var text = total + " q/b";
+            var baseValue = parseFloat(chip.dataset.qbBase);
+            var total = Math.max(0, baseValue + rowDelta(row, chip.dataset.qbMode));
+            var text = formatCount(total) + " q/b";
             if (chip.textContent !== text) chip.textContent = text;
-            chip.classList.toggle("is-live", total !== parseInt(chip.dataset.qbBase, 10));
+            chip.classList.toggle("is-live", Math.abs(total - baseValue) > 1e-9);
         });
     }
 
