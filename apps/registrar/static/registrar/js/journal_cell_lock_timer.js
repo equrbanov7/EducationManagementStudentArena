@@ -22,6 +22,9 @@
      - xana son andan `EARLY_MS` əvvəl, dəqiq taymerlə (`arm`) bağlanır; siyahı açıq olsa da, reload gözlənmir —
        yalnız göndərilməmiş dəyəri olan xana əvvəl göndərilir (sonra serverin cavabı ilə kilid);
      - vaxtı çatmış xanaya toxunanda (mousedown / touchstart / focus) siyahı açılmazdan əvvəl kilidlənir.
+   * sahib 2026-12-18 («müəllim səbəbini görsün … kiçik modal açılsın, 15 dəq. keçib»): toxunuşla kilidlənən xana
+     dərhal izah dialoqunu açır (journal_mark_lock.js `explain`, «… yazmısınız, N dəqiqə keçib»); müəllimin son
+     2 dəqiqədə toxunduğu xana taymerlə kilidlənəndə isə səbəb toast kimi görünür (`notify`).
 
    CSP/AJAX-safe: inline yoxdur; mətn `textContent`/`title` ilə; hadisələr `EMSDelegate.on`, taymer `EMSReady.once`
    ilə BİR dəfə qurulur, hər tikdə DOM yenidən oxunur (grid yerində yenilənsə də işləyir). */
@@ -32,6 +35,8 @@
     var EARLY_MS = 3000; // göndəriş yolda ikən son an keçməsin — xana serverdən bir az əvvəl bağlanır
     var armTimer = 0;
     var refreshWanted = false; // xana yerində kilidlənib, təzə məlumatla reload hələ gözləyir
+    var TOUCH_MS = 120000; // müəllimin son toxunuşu bu qədər təzədirsə, taymer kilidi səbəbi toast ilə deyir
+    var lastTouch = { el: null, at: 0 };
     // Midterm/kollokvium forması (`data-jd-lock-timer`, QA 2026-12-18) da: müəllim xanası yazılandan 15 dəq. sonra donur.
     var FORM = "form[data-jd-lock-url], form[data-jd-lock-timer]";
     var BACK = "aıou";
@@ -100,7 +105,8 @@
 
     // Keçən vaxt: < 60 dəq. — dəqiqə, < 48 saat — saat (aşağı yuvarlaq), sonra gün (JS kataloqu — djangojs).
     function elapsed(ms) {
-        var minutes = Math.max(0, Math.floor(ms / 60000));
+        // Xana serverdən EARLY_MS tez bağlanır: 14:57-də «14 dəqiqə», 23:59:57-də «23 saat» yazmasın (QA 2026-12-18).
+        var minutes = Math.max(0, Math.floor((ms + EARLY_MS + 2000) / 60000));
         var hours = Math.floor(minutes / 60);
         var days = Math.floor(hours / 24);
         var n = minutes < 60 ? minutes : hours < 48 ? hours : days;
@@ -223,6 +229,81 @@
         wrapper.hidden = true;
         wrapper.removeAttribute("data-jd-lock-at");
         wrapper.parentNode.insertBefore(span, wrapper.nextSibling);
+        return span;
+    }
+
+    // Kilidlənən xananın SƏBƏBİ müəllimə (sahib 2026-12-18): `modal` — izah dialoqu (RİM-ə müraciət düyməsi ilə),
+    // yoxsa toast. Midterm forması (müraciət keçidi yoxdur) həmişə toast.
+    function notify(span, modal) {
+        if (!span) return;
+        var mark = window.EMSJournalMarkLock;
+        if (modal && mark && typeof mark.explain === "function" && span.closest("form[data-jd-lock-url]")) {
+            mark.explain(span);
+            return;
+        }
+        toast(message(span));
+    }
+
+    // Taymer kilidindən sonra səhifə adətən təzə məlumatla yenidən açılır (journal_tab_sync.js) — toast itir. Ona görə
+    // səbəb sessionStorage-də saxlanır və yenidən açılan səhifədə həmin xananın izah dialoqu açılır (QA 2026-12-18).
+    var NOTICE_KEY = "jdLockNotice";
+    var NOTICE_MS = 300000;
+
+    function cellKey(span) {
+        var td = span.closest("td");
+        var row = span.closest("tr[data-jd-enrollment]");
+        var table = span.closest("table");
+        var head = table && table.tHead && table.tHead.rows[0];
+        var th = td && head ? head.cells[td.cellIndex] : null;
+        var page = document.querySelector(".jd-page");
+        return {
+            off: page ? page.getAttribute("data-offering-id") || "" : "",
+            lesson: th && th.id ? th.id : "",
+            enr: row ? row.getAttribute("data-jd-enrollment") || "" : "",
+        };
+    }
+
+    function keep(span, message) {
+        try {
+            var key = cellKey(span);
+            key.msg = message;
+            key.at = Date.now();
+            window.sessionStorage.setItem(NOTICE_KEY, JSON.stringify(key));
+        } catch (err) { /* storage yoxdursa toast kifayətdir */ }
+    }
+
+    function replay() {
+        var saved = null;
+        try {
+            saved = JSON.parse(window.sessionStorage.getItem(NOTICE_KEY) || "null");
+            window.sessionStorage.removeItem(NOTICE_KEY);
+        } catch (err) { return; }
+        var page = document.querySelector(".jd-page");
+        if (!saved || !page || saved.off !== page.getAttribute("data-offering-id") || !(Date.now() - saved.at < NOTICE_MS)) return;
+        var th = saved.lesson ? document.getElementById(saved.lesson) : null;
+        var row = null;
+        Array.prototype.forEach.call(document.querySelectorAll("tr[data-jd-enrollment]"), function (tr) {
+            if (!row && tr.getAttribute("data-jd-enrollment") === saved.enr) row = tr;
+        });
+        var td = th && row ? row.cells[th.cellIndex] : null;
+        var span = td ? td.querySelector("[data-jd-lock]") : null;
+        var mark = window.EMSJournalMarkLock;
+        if (span && mark && typeof mark.explain === "function" && span.closest("form[data-jd-lock-url]")) mark.explain(span);
+        else if (saved.msg) toast(saved.msg);
+    }
+
+    function message(span) {
+        var f = form(span);
+        var code = span.getAttribute("data-jd-lock") || "time";
+        return text(span) || (f && (f.getAttribute("data-jd-lock-msg-" + code) || f.getAttribute("data-jd-lock-msg-time"))) || "";
+    }
+
+    function touched(wrapper) {
+        return lastTouch.el === wrapper && Date.now() - lastTouch.at < TOUCH_MS;
+    }
+
+    function remember(event, wrapper) {
+        lastTouch = { el: wrapper, at: Date.now() };
     }
 
     function isDue(wrapper, now) {
@@ -290,12 +371,22 @@
         var canSync = !!(sync && typeof sync.beforeLock === "function");
         if (pending.length) {
             var waiting = pending.filter(dirty);
+            var told = null;
+            var close = function (wrapper) {
+                var recent = touched(wrapper);
+                var span = lock(wrapper);
+                if (recent && !told && span) {
+                    told = span;
+                    notify(span, false);
+                }
+            };
             pending.forEach(function (wrapper) {
-                if (waiting.indexOf(wrapper) < 0) lock(wrapper);
+                if (waiting.indexOf(wrapper) < 0) close(wrapper);
             });
             var deferred = canSync && sync.beforeLock();
+            if (deferred && told) keep(told, message(told)); // reload gəlir — izah yeni səhifədə
             if (!deferred) waiting.forEach(function (wrapper) {
-                if (!inflight(wrapper)) lock(wrapper);
+                if (!inflight(wrapper)) close(wrapper);
             });
             refreshWanted = deferred; // reload gözləyir (pəncərə açıq, yazı gedir) — növbəti tiklərdə yenə cəhd
         } else if (refreshWanted && canSync) {
@@ -330,11 +421,14 @@
 
     // Vaxtı çatmış xanaya toxunuş — siyahı açılmazdan əvvəl kilid.
     function guard(event, wrapper) {
+        // EMSDelegate eyni hadisə+seçici üçün yalnız BİR işləyici saxlayır — toxunuş burada yadda saxlanır.
+        if (wrapper) remember(event, wrapper);
         if (!wrapper || wrapper.hidden || override(form(wrapper)) || !isDue(wrapper, serverNow(form(wrapper)))) return;
         if (dirty(wrapper)) return;
-        lock(wrapper);
+        var span = lock(wrapper);
         if (event && typeof event.preventDefault === "function" && event.type !== "focusin") event.preventDefault();
         if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+        notify(span, event && event.type !== "focusin");
     }
 
     function toast(message) {
@@ -358,7 +452,7 @@
     }
 
     var api = { text: text, tick: tick, lock: lock, revert: revert, refuse: refuse, selectValue: selectValue,
-        toast: toast, suffix: suffix, elapsed: elapsed, stamp: stamp, update: update, arm: arm, guard: guard, soon: soon, syncClock: syncClock };
+        toast: toast, notify: notify, remember: remember, replay: replay, suffix: suffix, elapsed: elapsed, stamp: stamp, update: update, arm: arm, guard: guard, soon: soon, syncClock: syncClock };
     window.EMSJournalCellLock = api;
 
     if (window.EMSReady && window.EMSDelegate) {
@@ -373,6 +467,7 @@
                     window.EMSDelegate.on(type, ".jd2-semselect[data-jd-lock-at]", guard);
                 });
                 window.setInterval(tick, TICK_MS);
+                window.setTimeout(replay, 400); // kilidə görə yenidən açılıbsa səbəbi göstər
             };
             if (window.EMSReady.once) window.EMSReady.once("journal-cell-lock-timer", wire);
             else wire();

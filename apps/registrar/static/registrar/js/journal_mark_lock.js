@@ -23,14 +23,15 @@
     var CELL = "[data-jd-lock]";
 
     function explain(cell) {
-        var form = cell.closest("form[data-jd-lock-url]");
+        // Midterm forması (`data-jd-lock-timer`, sahib 2026-12-18): müraciət keçidi yoxdur — səbəb toast ilə.
+        var form = cell.closest("form[data-jd-lock-url], form[data-jd-lock-timer]");
         if (!form) return;
         var reason = cell.getAttribute("data-jd-lock") || "time";
         // 2026-12-07: canlı mətn — «… yazmısınız, N dəqiqə keçib» (journal_cell_lock_timer.js); yoxsa sabit mətn.
         var live = window.EMSJournalCellLock && window.EMSJournalCellLock.text(cell);
         var body = live || form.getAttribute("data-jd-lock-msg-" + reason) || form.getAttribute("data-jd-lock-msg-time") || "";
-        var url = cellUrl(form, cell);
-        if (!window.EMSConfirm || typeof window.EMSConfirm.open !== "function") {
+        var url = form.hasAttribute("data-jd-lock-url") ? cellUrl(form, cell) : "";
+        if (!url || !window.EMSConfirm || typeof window.EMSConfirm.open !== "function") {
             if (window.EMSToast && typeof window.EMSToast.show === "function") window.EMSToast.show(body, "warning", 8000);
             return;
         }
