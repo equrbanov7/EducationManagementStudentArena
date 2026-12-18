@@ -282,8 +282,9 @@ def _rows(organization, applications) -> list:
     index = UnitIndex(organization)
     now = timezone.now()
     today = timezone.localdate()
-    families = dict(SenderFamily.choices)
-    statuses = dict(ApplicationStatus.choices)
+    # Lazy etiketlər sətrə çevrilir — Excel hüceyrəsi lazy obyekti qəbul etmir.
+    families = {value: str(label) for value, label in SenderFamily.choices}
+    statuses = {value: str(label) for value, label in ApplicationStatus.choices}
     base = reverse("accounts:profile")
     rows = []
     for item in applications:
@@ -319,7 +320,7 @@ def _rows(organization, applications) -> list:
                 "assigned": _person(item.assigned_to),
                 "assigned_username": getattr(item.assigned_to, "username", ""),
                 "status": item.status,
-                "status_label": statuses.get(item.status, item.status),
+                "status_label": statuses.get(item.status, str(item.status)),
                 "is_open": is_open,
                 "is_answered": item.first_answer_at is not None,
                 "is_overdue": overdue,

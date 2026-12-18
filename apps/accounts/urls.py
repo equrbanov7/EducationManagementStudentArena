@@ -12,6 +12,7 @@ from .views import account_password_reset as password_reset_views
 from .views import account_username_change as username_change_views
 from .views import accounting as accounting_views
 from .views import accounting_rates as accounting_rates_views
+from .views import application_stats as application_stats_views
 from .views import change_oversight_detail as change_oversight_detail_views
 from .views import creative_work_subjects as creative_work_subjects_views
 from .views import exam_score_chance as exam_score_chance_views
@@ -23,7 +24,6 @@ from .views import hr_analytics as hr_analytics_views
 from .views import journal_hygiene as journal_hygiene_views
 from .views import journal_removals as journal_removals_views
 from .views import lessons_log_lazy as lessons_log_lazy_views
-from .views import application_stats as application_stats_views
 from .views import login_stats as login_stats_views
 from .views import network_zone_page
 from .views import remote_journal_access as remote_journal_access_views

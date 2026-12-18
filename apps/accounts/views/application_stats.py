@@ -30,7 +30,8 @@ from core.count_page import count_page
 from .journal_hygiene.policy import resolve_actor
 
 SECTION = "application-stats"
-CTX = stats.CTX
+#: Literal (stats.CTX ilə eyni) — i18n mənbə skaneri idxal olunan sabiti həll edə bilmir.
+CTX = "applications.statistics"
 AUDIT_RESOURCE = "applications.statistics"
 _XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
@@ -159,9 +160,7 @@ def _kpi_tiles(summary) -> list:
         {
             "label": pgettext(CTX, "Həll müddəti (median)"),
             "value": summary["resolution_label"],
-            "note": (
-                pgettext(CTX, "vaxtında həll: %(n)s%%") % {"n": on_time} if on_time is not None else ""
-            ),
+            "note": (pgettext(CTX, "vaxtında həll: %(n)s%%") % {"n": on_time} if on_time is not None else ""),
         },
     ]
 

@@ -133494,3 +133494,281 @@ msgstr "Most frequent users"
 msgctxt "accounts.login_stats"
 msgid "Ən çox giriş olan IP-lər"
 msgstr "IPs with the most sign-ins"
+
+msgctxt "profile.section"
+msgid "Müraciət statistikası"
+msgstr "Application statistics"
+
+msgctxt "profile.sidebar"
+msgid "Statistika"
+msgstr "Statistics"
+
+#, python-format
+msgctxt "applications.statistics"
+msgid "%(n)s gün"
+msgstr "%(n)s days"
+
+#, python-format
+msgctxt "applications.statistics"
+msgid "%(n)s saat"
+msgstr "%(n)s h"
+
+msgctxt "applications.statistics"
+msgid "1 saatdan az"
+msgstr "Under 1 hour"
+
+msgctxt "applications.statistics"
+msgid "Axtarış"
+msgstr "Search"
+
+msgctxt "applications.statistics"
+msgid "Açıq"
+msgstr "Open"
+
+msgctxt "applications.statistics"
+msgid "Bağlı (həll / rədd / ləğv)"
+msgstr "Closed (resolved / rejected / cancelled)"
+
+msgctxt "applications.statistics"
+msgid "Bu bölmə yalnız RİM rəhbəri və superadmin üçündür."
+msgstr "This section is only for the RİM head and superadmin."
+
+msgctxt "applications.statistics"
+msgid "Bu süzgəcdə hələ cavab yazılmayıb."
+msgstr "No replies have been written for this filter yet."
+
+msgctxt "applications.statistics"
+msgid "Bəli"
+msgstr "Yes"
+
+msgctxt "applications.statistics"
+msgid "Cavab verilib"
+msgstr "Answered"
+
+msgctxt "applications.statistics"
+msgid "Cavab verən və ya təyin olunan şəxs"
+msgstr "Person who replied or is assigned"
+
+msgctxt "applications.statistics"
+msgid "Cavabsız"
+msgstr "Unanswered"
+
+msgctxt "applications.statistics"
+msgid "Cavabsız (heç cavab verilməyib)"
+msgstr "Unanswered (no reply at all)"
+
+msgctxt "applications.statistics"
+msgid "Cavabsız — təyin olunan şəxs üzrə"
+msgstr "Unanswered — by assignee"
+
+msgctxt "applications.statistics"
+msgid "Cavabsız — şöbə üzrə"
+msgstr "Unanswered — by office"
+
+msgctxt "applications.statistics"
+msgid "Excel-ə ixrac"
+msgstr "Export to Excel"
+
+msgctxt "applications.statistics"
+msgid "Fakültə"
+msgstr "Faculty"
+
+#, python-format
+msgctxt "applications.statistics"
+msgid "Fayl ilk %(n)s sətirlə məhdudlaşdırılıb — süzgəcləri daraldıb yenidən yükləyin."
+msgstr "The file is limited to the first %(n)s rows — narrow the filters and download again."
+
+msgctxt "applications.statistics"
+msgid "Göndərilib"
+msgstr "Submitted"
+
+msgctxt "applications.statistics"
+msgid "Göndərən"
+msgstr "Sender"
+
+msgctxt "applications.statistics"
+msgid "Göndərənin bölməsi"
+msgstr "Sender's unit"
+
+msgctxt "applications.statistics"
+msgid "Göndərənin fakültəsi / kafedrası"
+msgstr "Sender's faculty / department"
+
+msgctxt "applications.statistics"
+msgid "Hamısı"
+msgstr "All"
+
+msgctxt "applications.statistics"
+msgid "Hamısını göstər"
+msgstr "Show all"
+
+msgctxt "applications.statistics"
+msgid "Həll"
+msgstr "Resolution"
+
+msgctxt "applications.statistics"
+msgid "Həll / bağlanma"
+msgstr "Resolved / closed"
+
+msgctxt "applications.statistics"
+msgid "Həll müddəti"
+msgstr "Resolution time"
+
+msgctxt "applications.statistics"
+msgid "Həll müddəti (median)"
+msgstr "Resolution time (median)"
+
+msgctxt "applications.statistics"
+msgid "Kafedra"
+msgstr "Department"
+
+msgctxt "applications.statistics"
+msgid "Kim göndərib"
+msgstr "Sent by"
+
+msgctxt "applications.statistics"
+msgid "Mövzu"
+msgstr "Subject"
+
+msgctxt "applications.statistics"
+msgid "Müddəti keçib"
+msgstr "Overdue"
+
+msgctxt "applications.statistics"
+msgid "Müddəti keçmiş"
+msgstr "Overdue"
+
+msgctxt "applications.statistics"
+msgid "Müraciət"
+msgstr "Applications"
+
+msgctxt "applications.statistics"
+msgid "Müraciət növü"
+msgstr "Application type"
+
+msgctxt "applications.statistics"
+msgid "Müraciət statistikasının ixracı"
+msgstr "Application statistics export"
+
+msgctxt "applications.statistics"
+msgid "Nömrə"
+msgstr "Number"
+
+msgctxt "applications.statistics"
+msgid "Nömrə, mövzu və ya göndərənin adı"
+msgstr "Number, subject or sender's name"
+
+#, python-format
+msgctxt "applications.statistics"
+msgid "Nəticə: %(n)s müraciət"
+msgstr "Result: %(n)s applications"
+
+msgctxt "applications.statistics"
+msgid "Son müddət"
+msgstr "Deadline"
+
+msgctxt "applications.statistics"
+msgid "Süzgəcə uyğun müraciət yoxdur"
+msgstr "No applications match the filters"
+
+msgctxt "applications.statistics"
+msgid "Tarix aralığını genişləndirin və ya «Sıfırla» basın."
+msgstr "Widen the date range or press “Reset”."
+
+msgctxt "applications.statistics"
+msgid "Tarixdən"
+msgstr "From"
+
+msgctxt "applications.statistics"
+msgid "Tarixədək"
+msgstr "To"
+
+msgctxt "applications.statistics"
+msgid "Təyin olunan şəxs"
+msgstr "Assignee"
+
+msgctxt "applications.statistics"
+msgid "Təyin olunub:"
+msgstr "Assigned to:"
+
+msgctxt "applications.statistics"
+msgid "Təşkilatın bütün müraciətləri: nədən gəlir, kim göndərir, hansı şöbədə nə qədər gözləyir, nə vaxt cavab və həll olunur. Kartdakı sətrə basın — siyahı həmin növ, fakültə, şöbə və ya şəxs üzrə süzülür; nömrəyə basın — müraciət açılır."
+msgstr "All applications of the organization: what they are about, who sends them, how long they wait in each office, when they are answered and resolved. Click a row in a card to filter the list by that type, faculty, office or person; click a number to open the application."
+
+msgctxt "applications.statistics"
+msgid "Vəziyyət"
+msgstr "Status"
+
+msgctxt "applications.statistics"
+msgid "Xeyr"
+msgstr "No"
+
+msgctxt "applications.statistics"
+msgid "açıq"
+msgstr "open"
+
+msgctxt "applications.statistics"
+msgid "açıq müraciətə hələ heç kim cavab verməyib."
+msgstr "open applications have not been answered by anyone yet."
+
+#, python-format
+msgctxt "applications.statistics"
+msgid "açıqların %(n)s%%-i"
+msgstr "%(n)s%% of open"
+
+msgctxt "applications.statistics"
+msgid "gözləyir:"
+msgstr "waiting:"
+
+msgctxt "applications.statistics"
+msgid "həll"
+msgstr "resolution"
+
+msgctxt "applications.statistics"
+msgid "müddəti keçmiş"
+msgstr "overdue"
+
+#, python-format
+msgctxt "applications.statistics"
+msgid "vaxtında həll: %(n)s%%"
+msgstr "resolved on time: %(n)s%%"
+
+msgctxt "applications.statistics"
+msgid "İcraçı"
+msgstr "Handler"
+
+msgctxt "applications.statistics"
+msgid "İlk cavab"
+msgstr "First reply"
+
+msgctxt "applications.statistics"
+msgid "İlk cavab (median)"
+msgstr "First reply (median)"
+
+msgctxt "applications.statistics"
+msgid "İlk cavab müddəti"
+msgstr "Time to first reply"
+
+msgctxt "applications.statistics"
+msgid "Şöbə"
+msgstr "Office"
+
+msgctxt "applications.statistics"
+msgid "Şöbə (hazırda kimdədir)"
+msgstr "Office (currently handling)"
+
+msgctxt "applications.statistics"
+msgid "Şöbə / icraçı"
+msgstr "Office / handler"
+
+msgctxt "applications.statistics"
+msgid "Şöbələr üzrə"
+msgstr "By office"
+
+msgctxt "applications.statistics"
+msgid "Ən çox cavab verənlər"
+msgstr "Most active responders"
+
+msgctxt "applications.statistics"
+msgid "Ən çox nədən müraciət gəlib"
+msgstr "Most frequent application topics"

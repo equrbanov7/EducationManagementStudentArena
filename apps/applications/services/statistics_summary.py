@@ -20,7 +20,6 @@ from ..constants import OPEN_STATUSES, ApplicationStatus, SenderFamily
 from ..models import ApplicationEvent
 from .statistics import (
     ANSWER_KINDS,
-    CTX,
     FINISHED_STATUSES,
     UnitIndex,
     duration_label,
@@ -28,6 +27,8 @@ from .statistics import (
     hours_between,
 )
 
+#: statistics.CTX ilə eyni — literal saxlanılır ki, i18n mənbə skaneri görsün.
+CTX = "applications.statistics"
 TOP_LIMIT = 10
 
 _FIELDS = (
