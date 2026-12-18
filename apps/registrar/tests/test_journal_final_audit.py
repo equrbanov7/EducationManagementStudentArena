@@ -160,7 +160,7 @@ class FinalBreakdownAuditColumnsTest(TestCase):
         for gone in ("AUDİTORİYA SAATI", "keçirilib / plan", "QAYIB %", "jd2-fb-pct", "buraxılan ÷ plan"):
             self.assertNotContains(resp, gone)
         breakdown = resp.context["final_breakdown"]
-        limit_text = at_risk._num(breakdown["limit_qb"])  # dəqiq, vergüllə: «2,5» (2026-12-18)
+        limit_text = at_risk._num(breakdown["limit_qb"])  # tam saat ÷ 2, vergüllə: «2,5» (2026-12-18)
         self.assertContains(resp, f"limit {limit_text} q/b")
         absent = self._row(breakdown, self.enrollments[0])
         self.assertContains(resp, f">2/{at_risk._num(absent['limit_qb'])}</td>")

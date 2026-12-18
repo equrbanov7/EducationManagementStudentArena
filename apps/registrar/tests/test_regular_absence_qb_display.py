@@ -26,7 +26,7 @@ class ResolveQbFieldsTests(SimpleTestCase):
     def test_one_missed_two_hour_lesson_is_one_qb(self):
         result = exam_eligibility.resolve(absence_hours=2, lesson_hours=30, limit_percent=25)
         self.assertEqual(result["absence_count"], 1)
-        self.assertEqual(result["limit_count"], Decimal("3.75"))
+        self.assertEqual(result["limit_count"], Decimal("3.5"))
         self.assertFalse(result["barred"])
 
     def test_four_qb_on_thirty_hours_is_over_the_three_qb_limit(self):
@@ -35,13 +35,13 @@ class ResolveQbFieldsTests(SimpleTestCase):
         result = exam_eligibility.resolve(absence_hours=8, lesson_hours=30, limit_percent=25)
         self.assertTrue(result["barred"])
         self.assertEqual(result["absence_count"], 4)
-        self.assertEqual(result["limit_count"], Decimal("3.75"))
+        self.assertEqual(result["limit_count"], Decimal("3.5"))
         self.assertGreater(result["absence_count"], result["limit_count"])
 
     def test_forty_five_hour_subject_limit_uses_forty_five(self):
         result = exam_eligibility.resolve(absence_hours=10, lesson_hours=45, limit_percent=25)
         self.assertEqual(result["allowed_hours"], Decimal("11.25"))
-        self.assertEqual(result["limit_count"], Decimal("5.625"))
+        self.assertEqual(result["limit_count"], Decimal("5.5"))
         self.assertFalse(result["barred"])
         over = exam_eligibility.resolve(absence_hours=12, lesson_hours=45, limit_percent=25)
         self.assertTrue(over["barred"])
@@ -115,14 +115,14 @@ class RegularStudentSurfacesTests(TestCase):
             self.absences(1)
             journal, detail, card, info, widget = self.render_surfaces()
             self.assertEqual(journal["eligibility"]["absence_count"], 1)
-            self.assertIn('value="1" max="3.75"', detail)
+            self.assertIn('value="1" max="3.5"', detail)
             self.assertNotIn('value="2"', detail)
-            self.assertIn('value="1" max="3.75"', card)
+            self.assertIn('value="1" max="3.5"', card)
             self.assertEqual(info["eligibility"]["absence_count"], 1)
-            self.assertEqual(widget["value"], "Q/b 1 / 3,75")
+            self.assertEqual(widget["value"], "Q/b 1 / 3,5")
             stats = page_contexts._student_offering_stats(self.student, self.org, self.record, self.period)
             self.assertEqual(stats[self.offering.pk]["eligibility"]["absence_count"], 1)
-            self.assertEqual(stats[self.offering.pk]["eligibility"]["limit_count"], Decimal("3.75"))
+            self.assertEqual(stats[self.offering.pk]["eligibility"]["limit_count"], Decimal("3.5"))
 
     def test_four_qb_on_thirty_hours_reads_over_limit_not_eight_of_eight(self):
         with bypass_rls(), translation.override("az"):
@@ -131,9 +131,9 @@ class RegularStudentSurfacesTests(TestCase):
             journal, detail, card, info, widget = self.render_surfaces()
             self.assertTrue(journal["barred"])
             self.assertTrue(info["eligibility"]["barred"])
-            self.assertIn('value="4" max="3.75"', card)
+            self.assertIn('value="4" max="3.5"', card)
             self.assertNotIn('value="8"', card)
-            self.assertEqual(widget["value"], "Q/b 4 / 3,75")
+            self.assertEqual(widget["value"], "Q/b 4 / 3,5")
 
     def test_forty_five_hour_subject_limit_is_five_qb(self):
         with bypass_rls(), translation.override("az"):
@@ -142,8 +142,8 @@ class RegularStudentSurfacesTests(TestCase):
             journal, detail, card, info, widget = self.render_surfaces()
             self.assertFalse(journal["barred"])
             self.assertEqual(info["eligibility"]["allowed_hours"], Decimal("11.25"))
-            self.assertIn('value="4" max="5.625"', card)
-            self.assertEqual(widget["value"], "Q/b 4 / 5,625")
+            self.assertIn('value="4" max="5.5"', card)
+            self.assertEqual(widget["value"], "Q/b 4 / 5,5")
 
     def test_teacher_grid_chip_counts_hours_not_rows_for_one_hour_lessons(self):
         """2026-11-18: köhnə sistemin 1 saatlıq sətirləri (fix_legacy_hour_rows) — çip «8 q/b», limit «3 q/b» idi."""

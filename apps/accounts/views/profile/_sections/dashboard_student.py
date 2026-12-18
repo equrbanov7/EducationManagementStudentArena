@@ -141,7 +141,7 @@ def _attendance_row(row, period) -> dict:
     limit = eligibility.get("limit_count")
     if limit is not None and eligibility.get("hours_known", True):
         allowed = Decimal(limit)
-        # q/b dəqiq (3,75 — «3,8» yox; sahib 2026-12-18): yuvarlaqlaşdırma limiti yanlış göstərir.
+        # q/b limiti tam saat ÷ 2 (3,5 — «3,8» yox; sahib 2026-12-18): 1 onluq yuvarlaqlaşdırma limiti yanlış göstərir.
         value = f"{pgettext('registrar.records', 'Q/b')} {_qb_number(absent)} / {_qb_number(allowed)}"
         bar = {"value": plain_number(min(absent, allowed)), "max": plain_number(allowed)} if allowed > 0 else None
     else:
