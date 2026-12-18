@@ -1,0 +1,35 @@
+/* «Müraciət statistikası» — RİM kabinet bölməsi (sahib 2026-12-19).
+ * Şablon: accounts/profile/sections/_application_stats.html. Kart / bölgü / cədvəl əsası «Giriş statistikası» ilə
+ * ortaqdır (login_stats.css — .lgs-*); burada yalnız bu bölməyə xas əlavələr var (.aps-*). */
+
+.aps-alert {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 10px 14px; border-radius: 12px; border: 1px solid var(--ems-danger-200, #fecaca);
+    background: var(--ems-danger-bg, #fef2f2); color: var(--ems-danger-700, #b91c1c); font-weight: 600;
+}
+.aps-alert__text strong { font-variant-numeric: tabular-nums; }
+
+.aps-card--warn { border-color: var(--ems-danger-200, #fecaca); }
+.aps-count--warn { background: var(--ems-danger-bg, #fef2f2); color: var(--ems-danger-700, #b91c1c); }
+
+.aps-units td, .aps-units th { vertical-align: middle; }
+.aps-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.aps-bad { color: var(--ems-danger-700, #b91c1c); font-weight: 800; }
+.aps-warn { color: var(--ems-warning-800); font-weight: 800; }
+
+.aps-table .aps-kind { margin-top: 2px; font-size: 12.5px; }
+.aps-table .lgs-kind { margin-top: 4px; }
+
+.aps-status {
+    display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; border: 1px solid var(--ems-neutral-200);
+    background: var(--ems-neutral-100); color: var(--ems-neutral-700);
+}
+.aps-status--open { background: var(--ems-primary-50); border-color: var(--ems-primary-200); color: var(--ems-primary-700); }
+
+.aps-flag {
+    display: inline-flex; align-items: center; margin: 4px 4px 0 0; padding: 1px 7px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; border: 1px solid transparent;
+}
+.aps-flag--bad { background: var(--ems-danger-bg, #fef2f2); border-color: var(--ems-danger-200, #fecaca); color: var(--ems-danger-700, #b91c1c); }
+.aps-flag--warn { background: var(--ems-warning-bg); border-color: var(--ems-warning-bd); color: var(--ems-warning-800); }

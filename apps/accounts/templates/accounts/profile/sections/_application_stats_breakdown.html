@@ -1,0 +1,19 @@
+{% load i18n %}
+{% comment %}«Müraciət statistikası» — klikli bölgü kartı (b_title, b_items: [{label, url, count, share, open}]).
+Stil «Giriş statistikası» ilə ortaqdır (`login_stats.css`); pay `<progress>` ilə, inline style yoxdur.{% endcomment %}
+<div class="lgs-card">
+    <h3 class="lgs-card__title">{{ b_title }}</h3>
+    {% if b_items %}
+    <ul class="lgs-bars">
+        {% for item in b_items %}
+        <li class="lgs-bar">
+            <a class="lgs-bar__label lgs-link" href="{{ item.url }}" data-section="application-stats">{{ item.label }}</a>
+            <span class="lgs-bar__value">{{ item.count }} · {{ item.share }}%{% if item.open %} · {% trans "açıq" context "applications.statistics" %} {{ item.open }}{% endif %}</span>
+            <progress class="lgs-bar__meter" max="100" value="{{ item.share }}">{{ item.share }}%</progress>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="lgs-muted">—</p>
+    {% endif %}
+</div>

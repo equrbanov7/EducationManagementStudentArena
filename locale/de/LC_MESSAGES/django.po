@@ -135317,3 +135317,281 @@ msgstr "Neue Gruppe"
 msgctxt "accounts.move_path"
 msgid "Seçilməyib"
 msgstr "Nicht gewählt"
+
+msgctxt "profile.section"
+msgid "Müraciət statistikası"
+msgstr "Antragsstatistik"
+
+msgctxt "profile.sidebar"
+msgid "Statistika"
+msgstr "Statistik"
+
+#, python-format
+msgctxt "applications.statistics"
+msgid "%(n)s gün"
+msgstr "%(n)s Tage"
+
+#, python-format
+msgctxt "applications.statistics"
+msgid "%(n)s saat"
+msgstr "%(n)s Std."
+
+msgctxt "applications.statistics"
+msgid "1 saatdan az"
+msgstr "Unter 1 Stunde"
+
+msgctxt "applications.statistics"
+msgid "Axtarış"
+msgstr "Suche"
+
+msgctxt "applications.statistics"
+msgid "Açıq"
+msgstr "Offen"
+
+msgctxt "applications.statistics"
+msgid "Bağlı (həll / rədd / ləğv)"
+msgstr "Geschlossen (gelöst / abgelehnt / storniert)"
+
+msgctxt "applications.statistics"
+msgid "Bu bölmə yalnız RİM rəhbəri və superadmin üçündür."
+msgstr "Dieser Bereich ist nur für die RİM-Leitung und Superadmins."
+
+msgctxt "applications.statistics"
+msgid "Bu süzgəcdə hələ cavab yazılmayıb."
+msgstr "Für diesen Filter wurden noch keine Antworten geschrieben."
+
+msgctxt "applications.statistics"
+msgid "Bəli"
+msgstr "Ja"
+
+msgctxt "applications.statistics"
+msgid "Cavab verilib"
+msgstr "Beantwortet"
+
+msgctxt "applications.statistics"
+msgid "Cavab verən və ya təyin olunan şəxs"
+msgstr "Antwortende oder zugewiesene Person"
+
+msgctxt "applications.statistics"
+msgid "Cavabsız"
+msgstr "Unbeantwortet"
+
+msgctxt "applications.statistics"
+msgid "Cavabsız (heç cavab verilməyib)"
+msgstr "Unbeantwortet (noch keine Antwort)"
+
+msgctxt "applications.statistics"
+msgid "Cavabsız — təyin olunan şəxs üzrə"
+msgstr "Unbeantwortet — nach zuständiger Person"
+
+msgctxt "applications.statistics"
+msgid "Cavabsız — şöbə üzrə"
+msgstr "Unbeantwortet — nach Abteilung"
+
+msgctxt "applications.statistics"
+msgid "Excel-ə ixrac"
+msgstr "Nach Excel exportieren"
+
+msgctxt "applications.statistics"
+msgid "Fakültə"
+msgstr "Fakultät"
+
+#, python-format
+msgctxt "applications.statistics"
+msgid "Fayl ilk %(n)s sətirlə məhdudlaşdırılıb — süzgəcləri daraldıb yenidən yükləyin."
+msgstr "Die Datei ist auf die ersten %(n)s Zeilen begrenzt — Filter eingrenzen und erneut herunterladen."
+
+msgctxt "applications.statistics"
+msgid "Göndərilib"
+msgstr "Eingereicht"
+
+msgctxt "applications.statistics"
+msgid "Göndərən"
+msgstr "Absender"
+
+msgctxt "applications.statistics"
+msgid "Göndərənin bölməsi"
+msgstr "Einheit des Absenders"
+
+msgctxt "applications.statistics"
+msgid "Göndərənin fakültəsi / kafedrası"
+msgstr "Fakultät / Lehrstuhl des Absenders"
+
+msgctxt "applications.statistics"
+msgid "Hamısı"
+msgstr "Alle"
+
+msgctxt "applications.statistics"
+msgid "Hamısını göstər"
+msgstr "Alle anzeigen"
+
+msgctxt "applications.statistics"
+msgid "Həll"
+msgstr "Erledigung"
+
+msgctxt "applications.statistics"
+msgid "Həll / bağlanma"
+msgstr "Erledigt / geschlossen"
+
+msgctxt "applications.statistics"
+msgid "Həll müddəti"
+msgstr "Bearbeitungsdauer"
+
+msgctxt "applications.statistics"
+msgid "Həll müddəti (median)"
+msgstr "Bearbeitungsdauer (Median)"
+
+msgctxt "applications.statistics"
+msgid "Kafedra"
+msgstr "Lehrstuhl"
+
+msgctxt "applications.statistics"
+msgid "Kim göndərib"
+msgstr "Absendertyp"
+
+msgctxt "applications.statistics"
+msgid "Mövzu"
+msgstr "Betreff"
+
+msgctxt "applications.statistics"
+msgid "Müddəti keçib"
+msgstr "Überfällig"
+
+msgctxt "applications.statistics"
+msgid "Müddəti keçmiş"
+msgstr "Überfällige"
+
+msgctxt "applications.statistics"
+msgid "Müraciət"
+msgstr "Anträge"
+
+msgctxt "applications.statistics"
+msgid "Müraciət növü"
+msgstr "Antragsart"
+
+msgctxt "applications.statistics"
+msgid "Müraciət statistikasının ixracı"
+msgstr "Export der Antragsstatistik"
+
+msgctxt "applications.statistics"
+msgid "Nömrə"
+msgstr "Nummer"
+
+msgctxt "applications.statistics"
+msgid "Nömrə, mövzu və ya göndərənin adı"
+msgstr "Nummer, Betreff oder Name des Absenders"
+
+#, python-format
+msgctxt "applications.statistics"
+msgid "Nəticə: %(n)s müraciət"
+msgstr "Ergebnis: %(n)s Anträge"
+
+msgctxt "applications.statistics"
+msgid "Son müddət"
+msgstr "Frist"
+
+msgctxt "applications.statistics"
+msgid "Süzgəcə uyğun müraciət yoxdur"
+msgstr "Keine Anträge passen zu den Filtern"
+
+msgctxt "applications.statistics"
+msgid "Tarix aralığını genişləndirin və ya «Sıfırla» basın."
+msgstr "Zeitraum erweitern oder „Zurücksetzen“ drücken."
+
+msgctxt "applications.statistics"
+msgid "Tarixdən"
+msgstr "Von"
+
+msgctxt "applications.statistics"
+msgid "Tarixədək"
+msgstr "Bis"
+
+msgctxt "applications.statistics"
+msgid "Təyin olunan şəxs"
+msgstr "Zuständige Person"
+
+msgctxt "applications.statistics"
+msgid "Təyin olunub:"
+msgstr "Zugewiesen an:"
+
+msgctxt "applications.statistics"
+msgid "Təşkilatın bütün müraciətləri: nədən gəlir, kim göndərir, hansı şöbədə nə qədər gözləyir, nə vaxt cavab və həll olunur. Kartdakı sətrə basın — siyahı həmin növ, fakültə, şöbə və ya şəxs üzrə süzülür; nömrəyə basın — müraciət açılır."
+msgstr "Alle Anträge der Organisation: worum es geht, wer sie stellt, wie lange sie in welcher Abteilung warten, wann sie beantwortet und erledigt werden. Klicken Sie auf eine Zeile in einer Karte, um die Liste nach Art, Fakultät, Abteilung oder Person zu filtern; ein Klick auf die Nummer öffnet den Antrag."
+
+msgctxt "applications.statistics"
+msgid "Vəziyyət"
+msgstr "Status"
+
+msgctxt "applications.statistics"
+msgid "Xeyr"
+msgstr "Nein"
+
+msgctxt "applications.statistics"
+msgid "açıq"
+msgstr "offen"
+
+msgctxt "applications.statistics"
+msgid "açıq müraciətə hələ heç kim cavab verməyib."
+msgstr "offene Anträge wurden noch von niemandem beantwortet."
+
+#, python-format
+msgctxt "applications.statistics"
+msgid "açıqların %(n)s%%-i"
+msgstr "%(n)s%% der offenen"
+
+msgctxt "applications.statistics"
+msgid "gözləyir:"
+msgstr "wartend:"
+
+msgctxt "applications.statistics"
+msgid "həll"
+msgstr "Erledigung"
+
+msgctxt "applications.statistics"
+msgid "müddəti keçmiş"
+msgstr "überfällig"
+
+#, python-format
+msgctxt "applications.statistics"
+msgid "vaxtında həll: %(n)s%%"
+msgstr "fristgerecht erledigt: %(n)s%%"
+
+msgctxt "applications.statistics"
+msgid "İcraçı"
+msgstr "Bearbeiter"
+
+msgctxt "applications.statistics"
+msgid "İlk cavab"
+msgstr "Erste Antwort"
+
+msgctxt "applications.statistics"
+msgid "İlk cavab (median)"
+msgstr "Erste Antwort (Median)"
+
+msgctxt "applications.statistics"
+msgid "İlk cavab müddəti"
+msgstr "Zeit bis zur ersten Antwort"
+
+msgctxt "applications.statistics"
+msgid "Şöbə"
+msgstr "Abteilung"
+
+msgctxt "applications.statistics"
+msgid "Şöbə (hazırda kimdədir)"
+msgstr "Abteilung (derzeit zuständig)"
+
+msgctxt "applications.statistics"
+msgid "Şöbə / icraçı"
+msgstr "Abteilung / Bearbeiter"
+
+msgctxt "applications.statistics"
+msgid "Şöbələr üzrə"
+msgstr "Nach Abteilung"
+
+msgctxt "applications.statistics"
+msgid "Ən çox cavab verənlər"
+msgstr "Am häufigsten antwortend"
+
+msgctxt "applications.statistics"
+msgid "Ən çox nədən müraciət gəlib"
+msgstr "Häufigste Antragsthemen"

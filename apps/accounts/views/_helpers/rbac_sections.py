@@ -387,6 +387,8 @@ def apply_permission_section_gates(
         (bool(is_superadmin or is_rim_head), "journal-removals"),
         # «Giriş statistikası» — sahib 2026-12-19: «yalnız RİM görsün»; eyni qapı (data qapısı tag-da yenidən).
         (bool(is_superadmin or is_rim_head), "login-stats"),
+        # «Müraciət statistikası» (sahib 2026-12-19) — eyni qapı: YALNIZ RİM rəhbəri / superadmin.
+        (bool(is_superadmin or is_rim_head), "application-stats"),
         # «Dəyişikliklərə nəzarət» — təhlükəsizlik auditi 2026-12-12: `oversight.view` (RİM, qəyyum, monitorinq; yalnız oxu).
         (privileged or has_permission(permissions, "oversight.view"), "change-oversight"),
         (can_manage_workload, "workload-distribution"),

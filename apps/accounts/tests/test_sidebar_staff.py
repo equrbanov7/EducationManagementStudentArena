@@ -281,21 +281,46 @@ class StaffSidebarRenderTest(TestCase):
         self.assertIn('data-section="evaluation-survey"', studies[: studies.index("</details>")])
 
     def test_quality_group_appears_only_with_its_keys(self):
+        # 2026-12-19 (sahib): «Sorğu nəticələri» «Statistika» qrupuna köçdü; keyfiyyət qrupunda kampaniyalar qalır.
         base = {"dashboard", "profile-info", "notifications"}
         aside = self._render(base | {"evaluation-results", "evaluation-campaigns"}, {})
         group = aside[aside.index('data-sidebar-group="quality"') :]
         group = group[: group.index("</details>")]
         self.assertRegex(group, r'class="ems-nav-icon sidebar-menu-group-icon"[^>]*><use href="[^"]*#badge-check"')
-        self.assertRegex(group, r'class="ems-nav-icon sidebar-menu-icon"[^>]*><use href="[^"]*#chart-column"')
         self.assertRegex(group, r'class="ems-nav-icon sidebar-menu-icon"[^>]*><use href="[^"]*#megaphone"')
-        self.assertLess(
-            group.index('data-section="evaluation-results"'), group.index('data-section="evaluation-campaigns"')
-        )
+        self.assertIn('data-section="evaluation-campaigns"', group)
+        self.assertNotIn('data-section="evaluation-results"', group)
+        statistics = aside[aside.index('data-sidebar-group="statistics"') :]
+        statistics = statistics[: statistics.index("</details>")]
+        self.assertRegex(statistics, r'class="ems-nav-icon sidebar-menu-icon"[^>]*><use href="[^"]*#chart-column"')
+        self.assertIn('data-section="evaluation-results"', statistics)
 
         only_results = self._render(base | {"evaluation-results"}, {})
         self.assertIn('data-section="evaluation-results"', only_results)
         self.assertNotIn('data-section="evaluation-campaigns"', only_results)
+        self.assertNotIn('data-sidebar-group="quality"', only_results)
         self.assertNotIn('data-sidebar-group="quality"', self._render(base, {}))
+        self.assertNotIn('data-sidebar-group="statistics"', self._render(base, {}))
+
+    def test_statistics_group_gathers_every_statistics_item(self):
+        base = {"dashboard", "profile-info", "notifications"}
+        keys = [
+            "statistics",
+            "analytics",
+            "exam-center-stats",
+            "appeal-stats",
+            "evaluation-results",
+            "hr-analytics",
+            "application-stats",
+            "login-stats",
+        ]
+        aside = self._render(base | set(keys), {})
+        self.assertEqual(aside.count('data-sidebar-group="statistics"'), 1)
+        group = aside[aside.index('data-sidebar-group="statistics"') :]
+        group = group[: group.index("</details>")]
+        for key in keys:
+            self.assertIn(f'data-section="{key}"', group, key)
+            self.assertEqual(aside.count(f'data-section="{key}"'), 1, key)
 
     def test_teacher_with_survey_results_falls_back_and_keeps_the_item(self):
         aside = self._render(TEACHER_SECTIONS | {"evaluation-results"}, {"is_teacher": True})

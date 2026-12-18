@@ -510,4 +510,18 @@ ADMINISTRATION = {
         "",
         0,
     ),
+    "application-stats": (
+        "Hansı müraciətlər cavabsız qalıb, ən çox nədən müraciət gəlir və nə qədər vaxta həll olunur?",
+        (
+            "«Müraciət statistikası»nı açın. Yuxarıdakı kartlar ümumi sayı, açıq, cavabsız və müddəti keçmiş "
+            "müraciətləri, ilk cavabın və həllin orta müddətini göstərir. Cavabsızlar şöbə və təyin olunan şəxs üzrə "
+            "ayrıca siyahıdadır — «Hamısını göstər» onların hamısını cədvələ çıxarır.",
+            "Tarix, vəziyyət, kim göndərib (tələbə, müəllim, əməkdaş), müraciət növü, göndərənin fakültəsi və ya "
+            "kafedrası, şöbə və icraçı ilə süzün. Kartdakı sətrə basmaq da süzür; nömrəyə basanda müraciətin özü "
+            "açılır. Süzülmüş siyahının surəti üçün «Excel-ə ixrac» əməlini seçin.",
+        ),
+        "müraciət statistika cavabsız gecikən müddət həll şikayət şöbə fakültə kafedra icraçı tələbə müəllim heyət",
+        "",
+        0,
+    ),
 }

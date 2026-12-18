@@ -12,6 +12,7 @@ from .views import account_password_reset as password_reset_views
 from .views import account_username_change as username_change_views
 from .views import accounting as accounting_views
 from .views import accounting_rates as accounting_rates_views
+from .views import application_stats as application_stats_views
 from .views import change_oversight_detail as change_oversight_detail_views
 from .views import creative_work_subjects as creative_work_subjects_views
 from .views import exam_score_chance as exam_score_chance_views
@@ -454,6 +455,11 @@ urlpatterns = [
         "login-stats/export/",
         login_stats_views.login_stats_export,
         name="login_stats_export",
+    ),
+    path(
+        "application-stats/export/",
+        application_stats_views.application_stats_export,
+        name="application_stats_export",
     ),
     # 2026-12-15: «Dəyişikliklərə nəzarət» — sətrin ətraflı izahı (əvvəl → sonra; JSON, yalnız oxu).
     path(

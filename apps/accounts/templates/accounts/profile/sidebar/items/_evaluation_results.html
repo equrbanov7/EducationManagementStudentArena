@@ -1,0 +1,14 @@
+{% load i18n nav_icons %}
+{# «Sorğu nəticələri» — 2026-12-19-dan «Statistika» qrupundadır (əvvəl «Keyfiyyətə nəzarət»). #}
+{% if "evaluation-results" in allowed_sections %}
+<li class="sidebar-menu-item">
+    <a href="{{ profile_base_url }}?section=evaluation-results"
+       data-section="evaluation-results"
+       data-title="{% trans 'Sorğu nəticələri' context 'profile.sidebar' %}"
+       data-source-url="{{ profile_base_url }}"
+       class="sidebar-menu-link js-profile-section-link {% if active_section == 'evaluation-results' %}active{% endif %}">
+        {% nav_icon "chart-column" "sidebar-menu-icon" %}
+        <span class="sidebar-menu-text">{% trans "Sorğu nəticələri" context "profile.sidebar" %}</span>
+    </a>
+</li>
+{% endif %}

@@ -58,6 +58,11 @@ def sender_unit_options(user, organization) -> list:
     """
     if not access.can_oversee(user, organization):
         return []
+    return unit_option_groups(organization)
+
+
+def unit_option_groups(organization) -> list:
+    """Qapısız seçim qrupları — çağıran öz görünüş qapısını yoxlayır (RİM «Müraciət statistikası»)."""
     type_to_group = {unit_type: key for key, types in _SENDER_GROUPS for unit_type in types}
     rows = (
         _org_unit_model()
@@ -101,4 +106,4 @@ def sender_unit_q(organization, raw_unit_id) -> Q:
     return query
 
 
-__all__ = ["sender_unit_options", "sender_unit_q", "unit_q"]
+__all__ = ["sender_unit_options", "sender_unit_q", "unit_option_groups", "unit_q"]

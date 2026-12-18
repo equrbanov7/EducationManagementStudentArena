@@ -36,6 +36,8 @@ JOURNAL_REMOVALS_SECTION_PARTIALS: dict[str, str] = {
     "change-oversight": "accounts/profile/sections/_change_oversight.html",
     # «Giriş statistikası» (sahib 2026-12-19) — RİM rəhbəri / superadmin; eyni naxış ({% login_stats_panel %}).
     "login-stats": "accounts/profile/sections/_login_stats.html",
+    # «Müraciət statistikası» (sahib 2026-12-19) — eyni naxış ({% application_stats_panel %}).
+    "application-stats": "accounts/profile/sections/_application_stats.html",
 }
 
 #: «Alt qrup tələbələri» (sahib 2026-11-05) — alt qrupdan əlavə olunmuş tələbələrin reyestri + statistikası (data

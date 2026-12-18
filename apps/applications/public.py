@@ -50,7 +50,7 @@ from .payloads import (
     rules_payload,
     unit_payload,
 )
-from .services import access, oversight, queries, routing
+from .services import access, oversight, queries, routing, statistics, statistics_summary
 from .services.catalog import seed_catalog
 from .services.maintenance import close_stale_resolved
 from .services.notify import PROFILE_SECTION
@@ -246,5 +246,7 @@ __all__ = [
     "pending_badge_count",
     "row_payload",
     "seed_catalog",
+    "statistics",  # RİM «Müraciət statistikası» (2026-12-19); qapı kabinet bölməsindədir
+    "statistics_summary",
     "submit_linked_application",
 ]

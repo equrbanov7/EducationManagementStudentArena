@@ -46,6 +46,7 @@ HEAD_ONLY_SECTIONS = (
     "journal-hygiene",
     "journal-removals",
     "login-stats",
+    "application-stats",
     "org-roles",
     "permission-editor",
 )
