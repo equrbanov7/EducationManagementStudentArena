@@ -79,13 +79,13 @@ def uses_qb_count_limit(offering) -> bool:
 
 
 def journal_limit_qb(count_policy, allowed_absence, lesson_hours):
-    """Jurnal başlığının «limit N q/b»-si: səviyyə fənnində sabit SAY, qalanlarında icazəli saat / dərs saatı DƏQİQ
-    (sahib 2026-12-18: 7,5 saat → «3,75 q/b», aşağı yuvarlanmış «3» yox — :func:`.attendance.exact_qb`)."""
+    """Jurnal başlığının «limit N q/b»-si: səviyyə fənnində sabit SAY, qalanlarında icazəli saat tam saata endirilib ÷ 2
+    (sahib 2026-12-18: 7,5 saat → «3,5 q/b», 11,25 → «5,5» — :func:`.attendance.allowed_qb`)."""
     if count_policy:
         return ABSENCE_LIMIT
-    from .attendance import exact_qb
+    from .attendance import allowed_qb
 
-    return exact_qb(allowed_absence, lesson_hours) if allowed_absence else 0
+    return allowed_qb(allowed_absence, lesson_hours) if allowed_absence else 0
 
 
 #: Dövr qapısının keşi: ``period_id → (vaxt, qüvvədədir)``. Açılış başına sorğu OLMASIN deyə (döngülərdə 37 çağırış

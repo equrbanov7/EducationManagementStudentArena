@@ -101,14 +101,15 @@ def attendance_score_from_count(
     return attendance_score(lesson_hours, absent_hours, limit_percent=limit_percent, exempt=exempt)
 
 
-def exact_qb(hours, per_qb=HOURS_PER_ABSENCE):
-    """Saat → q/b, DƏQİQ: 7,5 saat → «3,75», 11,25 saat → «5,625», 8 saat → «4».
+def allowed_qb(hours, per_qb=HOURS_PER_ABSENCE):
+    """İcazəli saat → göstərilən q/b limiti: saat TAM saata endirilir, ÷ 2 — 7,5 saat → «3,5», 11,25 → «5,5», 15 → «7,5».
 
-    İcazəli saat tam saatın 25%-i olduğuna görə q/b ən çox 3 onluqlu olur (1/8) — kəsmə yoxdur.
-
-    Sahib 2026-12-18 (MR-001941): «limit 3 q/b» yanıldırdı — 7 saat (3,5 q/b) qırmızı deyil, çünki icazəli 7,5
-    saatdır (3,75 q/b). Qərar saatladır (:func:`attendance_score`); bu yalnız göstərişdir."""
-    value = (_as_decimal(hours) / Decimal(per_qb)).quantize(Decimal("0.001"), rounding=ROUND_DOWN)
+    Sahib 2026-12-18: limit çətin kəsrsiz (3,75 / 5,625 yox) və aşağı yuvarlanmış «3» də yox (MR-001941: 3,5 q/b-li
+    tələbə «limit 3» görüb kəsildiyini sandı). Qayıb tam saatla yazılır (1 saat = 0,5 q/b), ona görə ``buraxılan q/b >
+    bu limit`` ⇔ saat qaydası üzrə ``barred`` — ekran qərarla tam üst-üstə düşür (6 q/b = 12 saat > 11,25 → kəsilir,
+    «limit 6» yazılsaydı «6 / 6» görüb kəsilərdi). Qərar dəyişmir (:func:`attendance_score`)."""
+    whole_hours = _as_decimal(hours).to_integral_value(rounding=ROUND_DOWN)
+    value = whole_hours / Decimal(per_qb)
     if value == value.to_integral_value():
         return value.to_integral_value()
     return value.normalize()
@@ -121,13 +122,13 @@ def qb_display(absence_hours, allowed_hours):
     və müəllim qayıbı q/b ilə sayır: 1 q/b = bir 2 saatlıq dərs (:data:`HOURS_PER_ABSENCE`).
     Tələbə səthləri əvvəl xam SAATI və ``floatformat:0`` ilə YUXARI yuvarlanmış saat
     limitini göstərirdi — 1 q/b «2», 30 saatlıq fəndə kəsilmiş 4 q/b isə «8 / 8 saat» kimi
-    oxunurdu (2026-11 tələbə müraciətləri).  İcazəli q/b DƏQİQDİR (:func:`exact_qb`, sahib 2026-12-18:
-    «3,75 q/b yazsın») — ``buraxılmış > icazəli`` ⇔ saat qaydası üzrə ``barred`` (1 saatlıq dərslərdə də).
+    oxunurdu (2026-11 tələbə müraciətləri).  İcazəli q/b :func:`allowed_qb`-dir (tam saat ÷ 2, sahib 2026-12-18:
+    «5,5») — ``buraxılmış > icazəli`` ⇔ saat qaydası üzrə ``barred`` (1 saatlıq dərslərdə də).
     ``allowed_hours=None`` (məxrəc naməlum) → icazəli q/b ``None``.
     """
     per_qb = Decimal(HOURS_PER_ABSENCE)
     count = _as_decimal(absence_hours) / per_qb
     if count == count.to_integral_value():
         count = count.to_integral_value()  # «4», «4.00» yox
-    limit = None if allowed_hours is None else exact_qb(allowed_hours)
+    limit = None if allowed_hours is None else allowed_qb(allowed_hours)
     return {"absence_count": count, "limit_count": limit}
