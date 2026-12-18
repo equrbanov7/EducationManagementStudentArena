@@ -9,24 +9,12 @@ TANIMIR: müəllimdə bu açarlardan biri olsa, `resolve_sidebar_layout` onu tam
 akkordeona keçirir (bənd itmir).
 
 Sıra: nəticələr (dekan/kafedra tez-tez baxır) → kampaniyalar (semestrdə bir-iki dəfə).{% endcomment %}
-{% if "evaluation-results" in allowed_sections or "evaluation-campaigns" in allowed_sections or "surveys-builder" in allowed_sections %}
+{% if "evaluation-campaigns" in allowed_sections or "surveys-builder" in allowed_sections %}
 <li class="sidebar-menu-group" data-sidebar-group="quality">
-    <details class="sidebar-group"{% if sidebar_menu_size < 32 or sidebar_active_key in "|evaluation-results|evaluation-campaigns|surveys-builder|" %} open{% endif %}>
+    <details class="sidebar-group"{% if sidebar_menu_size < 32 or sidebar_active_key in "|evaluation-campaigns|surveys-builder|" %} open{% endif %}>
         {% trans "Keyfiyyətə nəzarət" context "profile.sidebar" as group_label %}
         {% include "accounts/profile/sidebar/_group_summary.html" with group_icon="badge-check" %}
         <ul class="sidebar-menu-group-items">
-            {% if "evaluation-results" in allowed_sections %}
-            <li class="sidebar-menu-item">
-                <a href="{{ profile_base_url }}?section=evaluation-results"
-                   data-section="evaluation-results"
-                   data-title="{% trans 'Sorğu nəticələri' context 'profile.sidebar' %}"
-                   data-source-url="{{ profile_base_url }}"
-                   class="sidebar-menu-link js-profile-section-link {% if active_section == 'evaluation-results' %}active{% endif %}">
-                    {% nav_icon "chart-column" "sidebar-menu-icon" %}
-                    <span class="sidebar-menu-text">{% trans "Sorğu nəticələri" context "profile.sidebar" %}</span>
-                </a>
-            </li>
-            {% endif %}
             {% if "evaluation-campaigns" in allowed_sections %}
             <li class="sidebar-menu-item">
                 <a href="{{ profile_base_url }}?section=evaluation-campaigns"

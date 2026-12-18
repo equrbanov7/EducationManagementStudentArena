@@ -14,24 +14,12 @@ alt-ağacını görür (unit scoping BACKEND-də tətbiq olunur — burada yaln�
 * qrup başlığı yalnız içində ən azı bir bənd olanda render olunur (2026-07-31
   auditi: tələbə boş «Universitet idarəetməsi» başlığı görürdü).
 {% endcomment %}
-{% if 'analytics' in allowed_sections or current_organization and 'org-overview' in allowed_sections or current_organization and 'org-faculties' in allowed_sections or current_organization and 'org-kafedras' in allowed_sections or current_organization and 'org-members' in allowed_sections or current_organization and 'org-roles' in allowed_sections or current_organization and 'unit-exams' in allowed_sections or current_organization and 'audit-log' in allowed_sections %}
+{% if current_organization and 'org-overview' in allowed_sections or current_organization and 'org-faculties' in allowed_sections or current_organization and 'org-kafedras' in allowed_sections or current_organization and 'org-members' in allowed_sections or current_organization and 'org-roles' in allowed_sections or current_organization and 'unit-exams' in allowed_sections or current_organization and 'audit-log' in allowed_sections %}
 <li class="sidebar-menu-group" data-sidebar-group="university-admin">
-    <details class="sidebar-group"{% if sidebar_menu_size < 32 or sidebar_active_key in "|analytics|org-overview|org-faculties|org-kafedras|org-members|unit-exams|org-roles|audit-log|" %} open{% endif %}>
+    <details class="sidebar-group"{% if sidebar_menu_size < 32 or sidebar_active_key in "|org-overview|org-faculties|org-kafedras|org-members|unit-exams|org-roles|audit-log|" %} open{% endif %}>
         {% trans "group_university_management" context "profile.sidebar" as group_label %}
         {% include "accounts/profile/sidebar/_group_summary.html" with group_icon="university" %}
         <ul class="sidebar-menu-group-items">
-            {% if 'analytics' in allowed_sections %}
-            <li class="sidebar-menu-item">
-                <a href="{{ profile_base_url }}?section=analytics"
-                   data-section="analytics"
-                   data-title="{% trans 'Akademik analitika' context 'profile.sidebar' %}"
-                   data-source-url="{{ profile_base_url }}"
-                   class="sidebar-menu-link js-profile-section-link {% if active_section == 'analytics' %}active{% endif %}">
-                    {% nav_icon "chart-line" "sidebar-menu-icon" %}
-                    <span class="sidebar-menu-text">{% trans "Akademik analitika" context "profile.sidebar" %}</span>
-                </a>
-            </li>
-            {% endif %}
             {% if current_organization %}
             {% if 'org-overview' in allowed_sections %}
             <li class="sidebar-menu-item">

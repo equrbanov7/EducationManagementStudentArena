@@ -1,0 +1,220 @@
+{% load i18n static application_stats_tags %}
+{% comment %}
+«Müraciət statistikası» (sahib 2026-12-19) — YALNIZ RİM rəhbəri / superadmin (menyu qapısı: rbac_sections.py,
+data qapısı `{% application_stats_panel %}` tag-ında render vaxtı yenidən yoxlanır).
+
+Sahib: «ən çox nədən şikayət gəlib, həll etmə müddəti, fakültə, kafedraya qədər, adamına qədər, müəllim, tələbə, heyət
+… filterləmək olsun. cavab verməyənləri hamısını ordan göstərmək. hər şeyə baxmaq olan bir hissə olsun».
+Data: `apps/applications/services/statistics.py` (+ `statistics_summary.py`). Panel OXU-ONLY server-render olunur:
+süzgəclər `_filter_bar` (avto rejim); kart sətirlərinə klik bölməni həmin növ / fakültə / şöbə / şəxs üzrə süzür;
+cədvəldəki nömrə müraciətin özünü açır. Excel ixracı ayrıca GET-dir (`accounts:application_stats_export`).
+Bölgü kartları «Giriş statistikası» ilə ortaqdır (`login_stats.css` + `_login_stats_breakdown.html`); bu bölməyə xas
+stillər `application_stats.css`-dədir. CSS xarici fayldadır və panelin İÇİNDƏDİR, inline style yoxdur.
+{% endcomment %}
+{% if 'application-stats' in allowed_sections %}
+<section class="profile-section-panel profile-section--application-stats {% if active_section == 'application-stats' %}is-active{% endif %}"
+         data-profile-section-panel="application-stats"
+         data-source-url="{{ profile_base_url }}?section=application-stats">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/login_stats.css' %}?v=20261219-1">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/application_stats.css' %}?v=20261219-1">
+{% application_stats_panel as st %}
+{% if not st.has_access %}
+    {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-lock" state_title=st.access_denied_message %}
+{% else %}
+<div class="lgs aps" data-aps-root>
+    {% trans "Təşkilatın bütün müraciətləri: nədən gəlir, kim göndərir, hansı şöbədə nə qədər gözləyir, nə vaxt cavab və həll olunur. Kartdakı sətrə basın — siyahı həmin növ, fakültə, şöbə və ya şəxs üzrə süzülür; nömrəyə basın — müraciət açılır." context "applications.statistics" as st_sub %}
+    {% include "partials/ems_ui/_content_header.html" with header_subtitle=st_sub %}
+
+    {% include "partials/ems_ui/_filter_bar.html" with filter_section="application-stats" filter_prefix="as_" filter_fields=st.filter_fields filter_count_label=st.filter_count_label filter_auto=True filter_bootstrap=True filter_more=True filter_more_open=st.filter_more_count filter_more_count=st.filter_more_count %}
+
+    <div data-ems-filter-target>
+    {% if st.summary.total %}
+        {% include "partials/ems_ui/_kpi_row.html" with kpi_tiles=st.kpi_tiles %}
+
+        {% if st.summary.unanswered %}
+        <div class="aps-alert" role="status">
+            <span class="aps-alert__text">
+                <strong>{{ st.summary.unanswered }}</strong> {% trans "açıq müraciətə hələ heç kim cavab verməyib." context "applications.statistics" %}
+            </span>
+            {% if st.filters.state != "unanswered" %}
+            <a class="ems-btn ems-btn--sm" href="{{ st.unanswered_url }}" data-section="application-stats">{% trans "Hamısını göstər" context "applications.statistics" %}</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if st.summary.waiting_units or st.summary.waiting_people %}
+        <div class="lgs-tops">
+            {% if st.summary.waiting_units %}
+            <div class="lgs-card aps-card--warn">
+                <h3 class="lgs-card__title">{% trans "Cavabsız — şöbə üzrə" context "applications.statistics" %}</h3>
+                <ol class="lgs-top">
+                    {% for item in st.summary.waiting_units %}
+                    <li class="lgs-top__item">
+                        <a class="lgs-link" href="{{ item.url }}" data-section="application-stats">{{ item.label }}</a>
+                        <span class="lgs-muted">{% trans "açıq" context "applications.statistics" %} {{ item.open }} · {% trans "müddəti keçmiş" context "applications.statistics" %} {{ item.overdue }}</span>
+                        <span class="lgs-top__count aps-count--warn">{{ item.unanswered }}</span>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </div>
+            {% endif %}
+            {% if st.summary.waiting_people %}
+            <div class="lgs-card aps-card--warn">
+                <h3 class="lgs-card__title">{% trans "Cavabsız — təyin olunan şəxs üzrə" context "applications.statistics" %}</h3>
+                <ol class="lgs-top">
+                    {% for item in st.summary.waiting_people %}
+                    <li class="lgs-top__item">
+                        <a class="lgs-link" href="{{ item.url }}" data-section="application-stats">{{ item.label }}</a>
+                        <span class="lgs-muted">{{ item.username }}</span>
+                        <span class="lgs-top__count aps-count--warn">{{ item.count }}</span>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="lgs-tops">
+            <div class="lgs-card">
+                <h3 class="lgs-card__title">{% trans "Ən çox nədən müraciət gəlib" context "applications.statistics" %}</h3>
+                <ol class="lgs-top">
+                    {% for item in st.summary.by_kind %}
+                    <li class="lgs-top__item">
+                        <a class="lgs-link" href="{{ item.url }}" data-section="application-stats">{{ item.label }}</a>
+                        <span class="lgs-muted">{{ item.share }}% · {% trans "açıq" context "applications.statistics" %} {{ item.open }} · {% trans "həll" context "applications.statistics" %} {{ item.resolution_label }}</span>
+                        <span class="lgs-top__count">{{ item.count }}</span>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </div>
+            <div class="lgs-card">
+                <h3 class="lgs-card__title">{% trans "Ən çox cavab verənlər" context "applications.statistics" %}</h3>
+                {% if st.summary.responders %}
+                <ol class="lgs-top">
+                    {% for item in st.summary.responders %}
+                    <li class="lgs-top__item">
+                        <a class="lgs-link" href="{{ item.url }}" data-section="application-stats">{{ item.label }}</a>
+                        <span class="lgs-muted">{{ item.username }}</span>
+                        <span class="lgs-top__count">{{ item.count }}</span>
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% else %}
+                <p class="lgs-muted">{% trans "Bu süzgəcdə hələ cavab yazılmayıb." context "applications.statistics" %}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="lgs-breakdowns">
+            {% trans "Kim göndərib" context "applications.statistics" as b_title %}
+            {% include "accounts/profile/sections/_application_stats_breakdown.html" with b_items=st.summary.by_family %}
+            {% trans "Fakültə" context "applications.statistics" as b_title %}
+            {% include "accounts/profile/sections/_application_stats_breakdown.html" with b_items=st.summary.by_faculty %}
+            {% trans "Kafedra" context "applications.statistics" as b_title %}
+            {% include "accounts/profile/sections/_application_stats_breakdown.html" with b_items=st.summary.by_chair %}
+            {% trans "Vəziyyət" context "applications.statistics" as b_title %}
+            {% include "accounts/profile/sections/_login_stats_breakdown.html" with b_items=st.summary.by_status %}
+        </div>
+
+        <div class="lgs-card">
+            <h3 class="lgs-card__title">{% trans "Şöbələr üzrə" context "applications.statistics" %}</h3>
+            <div class="ems-tablescroll">
+                <table class="ems-table ems-table--zebra aps-units">
+                    <thead>
+                        <tr>
+                            <th scope="col">{% trans "Şöbə" context "applications.statistics" %}</th>
+                            <th scope="col" class="aps-num">{% trans "Hamısı" context "applications.statistics" %}</th>
+                            <th scope="col" class="aps-num">{% trans "Açıq" context "applications.statistics" %}</th>
+                            <th scope="col" class="aps-num">{% trans "Cavabsız" context "applications.statistics" %}</th>
+                            <th scope="col" class="aps-num">{% trans "Müddəti keçmiş" context "applications.statistics" %}</th>
+                            <th scope="col">{% trans "İlk cavab (median)" context "applications.statistics" %}</th>
+                            <th scope="col">{% trans "Həll müddəti (median)" context "applications.statistics" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in st.summary.by_unit %}
+                        <tr>
+                            <th scope="row"><a class="lgs-link" href="{{ item.url }}" data-section="application-stats">{{ item.label }}</a></th>
+                            <td class="aps-num">{{ item.count }}</td>
+                            <td class="aps-num">{{ item.open }}</td>
+                            <td class="aps-num{% if item.unanswered %} aps-bad{% endif %}">{{ item.unanswered }}</td>
+                            <td class="aps-num{% if item.overdue %} aps-warn{% endif %}">{{ item.overdue }}</td>
+                            <td class="ems-table__nowrap">{{ item.response_label }}</td>
+                            <td class="ems-table__nowrap">{{ item.resolution_label }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="lgs-toolbar">
+            <span class="lgs-toolbar__range">{{ st.first_index }}–{{ st.last_index }} / {{ st.total }}</span>
+            {% if st.export_url %}
+            <a class="ems-btn ems-btn--sm" href="{{ st.export_url }}" download>
+                <i class="fas fa-file-excel" aria-hidden="true"></i> {% trans "Excel-ə ixrac" context "applications.statistics" %}
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="ems-tablewrap">
+            <div class="ems-tablescroll">
+                <table class="ems-table ems-table--zebra lgs-table aps-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{% trans "Müraciət" context "applications.statistics" %}</th>
+                            <th scope="col">{% trans "Göndərən" context "applications.statistics" %}</th>
+                            <th scope="col">{% trans "Şöbə / icraçı" context "applications.statistics" %}</th>
+                            <th scope="col">{% trans "Vəziyyət" context "applications.statistics" %}</th>
+                            <th scope="col">{% trans "Göndərilib" context "applications.statistics" %}</th>
+                            <th scope="col">{% trans "İlk cavab" context "applications.statistics" %}</th>
+                            <th scope="col">{% trans "Həll" context "applications.statistics" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in st.rows %}
+                        <tr>
+                            <td>
+                                <a class="lgs-link lgs-strong" href="{{ row.url }}" data-section="applications">{{ row.number }}</a>
+                                <span class="lgs-strong aps-kind">{{ row.kind }}</span>
+                                <span class="lgs-muted">{{ row.subject }}</span>
+                            </td>
+                            <td>
+                                <span class="lgs-strong">{{ row.sender|default:"—" }}</span>
+                                <span class="lgs-kind lgs-kind--{{ row.family }}">{{ row.family_label }}</span>
+                                {% if row.faculty or row.chair or row.sender_unit %}<span class="lgs-muted">{{ row.faculty }}{% if row.chair %}{% if row.faculty %} · {% endif %}{{ row.chair }}{% endif %}{% if row.sender_unit and row.sender_unit != row.chair and row.sender_unit != row.faculty %} · {{ row.sender_unit }}{% endif %}</span>{% endif %}
+                            </td>
+                            <td>
+                                <span class="lgs-strong">{{ row.unit }}</span>
+                                {% if row.scope_unit %}<span class="lgs-muted">{{ row.scope_unit }}</span>{% endif %}
+                                {% if row.assigned %}<span class="lgs-muted">{% trans "Təyin olunub:" context "applications.statistics" %} {{ row.assigned }}</span>{% endif %}
+                            </td>
+                            <td>
+                                <span class="aps-status{% if row.is_open %} aps-status--open{% endif %}">{{ row.status_label }}</span>
+                                {% if row.is_open and not row.is_answered %}<span class="aps-flag aps-flag--bad">{% trans "Cavabsız" context "applications.statistics" %}</span>{% endif %}
+                                {% if row.is_overdue %}<span class="aps-flag aps-flag--warn">{% trans "Müddəti keçib" context "applications.statistics" %}</span>{% endif %}
+                            </td>
+                            <td class="ems-table__nowrap">
+                                {{ row.submitted_at|date:"d.m.Y H:i" }}
+                                {% if row.is_open %}<span class="lgs-muted">{% trans "gözləyir:" context "applications.statistics" %} {{ row.waiting_label }}</span>{% endif %}
+                            </td>
+                            <td class="ems-table__nowrap">{% if row.first_answer_at %}{{ row.response_label }}{% else %}—{% endif %}</td>
+                            <td class="ems-table__nowrap">{% if row.finished_at %}{{ row.resolution_label }}{% else %}—{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% include "partials/_pagination.html" with page_obj=st.page_obj page_param=st.page_param base_url=st.pager_base_url extra_query=st.pagination_query %}
+    {% else %}
+        {% trans "Süzgəcə uyğun müraciət yoxdur" context "applications.statistics" as em_title %}
+        {% trans "Tarix aralığını genişləndirin və ya «Sıfırla» basın." context "applications.statistics" as em_body %}
+        {% include "partials/ems_ui/_empty.html" with state_title=em_title state_body=em_body state_icon="fa-magnifying-glass" %}
+    {% endif %}
+    </div>
+</div>
+{% endif %}
+</section>
+{% endif %}
