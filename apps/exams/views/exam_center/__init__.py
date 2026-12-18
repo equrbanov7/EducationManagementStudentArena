@@ -47,9 +47,11 @@ from .statistics import (
     stats_teacher_search,
 )
 from .statistics_charts import exam_center_stats_ai, exam_center_stats_charts
+from .statistics_results import exam_center_stats_results
 from .ticket_pin import exam_center_ticket_device_release, exam_center_ticket_pin_reissue, exam_center_ticket_pin_reveal
 
 __all__ = [
+    "exam_center_stats_results",
     "exam_center_annulment_document",
     "exam_center_attempt_annul",
     "exam_center_attempt_restore",

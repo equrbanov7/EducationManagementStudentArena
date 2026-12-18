@@ -1,0 +1,409 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   accounts/profile/sections/exam_center_stats_results.css — «Nəticə analitikası»
+   (2026-12-18) + yeni filtr sahələri (bal aralığı, şkala, A–F) + onlayn bölmə başlığı.
+
+   JS (exam_center_stats_results.js / _results_charts.js / exam_center_stats_boot.js)
+   bu sinifləri render edir / dəyişir və onlar SAXLANILIR: .is-hidden, .is-pending,
+   .is-clickable, .is-total, .is-num, .ecsr__state--{skeleton,building,idle,error,notice},
+   .ecsr-skel-*, .ecsr-rank__{name,val,n,empty}, .ecsr-letter--{a..f}, .ecsr-strong,
+   .ecsr-muted, .ecsr-student. Yalnız `--ems-*` tokenlər — hardcode rəng yoxdur.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Filtr zolağı: tipə görə görünən sahələr ──────────────────────────────── */
+.ecs-filters .ems-field.is-hidden {
+    display: none;
+}
+
+.ecs-filters .ecs-range {
+    flex: 0 1 220px;
+    min-width: 200px;
+}
+
+.ecs-range__inputs {
+    display: flex;
+    align-items: center;
+    gap: var(--ems-sp-2);
+}
+
+.ecs-range__inputs .ems-input {
+    width: 100%;
+    min-width: 0;
+}
+
+.ecs-range__sep {
+    color: var(--ems-text-muted);
+    font-weight: 700;
+}
+
+.ecs-filters .ecs-scale,
+.ecs-filters .ecs-letters {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.ecs-chipset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ems-sp-2);
+    min-height: var(--ems-h-xs);
+}
+
+.ecs-letter {
+    justify-content: center;
+    min-width: 34px;
+    padding: 0 8px;
+}
+
+/* ── Onlayn cəhdlər bölməsinin başlığı (ecs-charts__head ilə eyni dil) ────── */
+.ecs-online__head {
+    margin: var(--ems-sp-6) 0 var(--ems-sp-4);
+}
+
+.ecs-online__head h3,
+.ecsr__head h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--ems-sp-3);
+    margin: 0;
+    font-size: var(--ems-fs-lg);
+    font-weight: 700;
+    color: var(--ems-text);
+}
+
+.ecs-online__head h3 i,
+.ecsr__head h3 i {
+    color: var(--ems-text-muted);
+}
+
+/* ── Panel ────────────────────────────────────────────────────────────────── */
+.ecsr {
+    margin-bottom: var(--ems-sp-6);
+    padding: 16px 18px;
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-xl);
+    background: var(--ems-bg-subtle);
+}
+
+.ecsr .is-hidden {
+    display: none;
+}
+
+.ecsr__head {
+    margin-bottom: var(--ems-sp-4);
+}
+
+.ecsr__sub {
+    margin: 4px 0 0;
+    font-size: var(--ems-fs-base);
+    color: var(--ems-text-muted);
+}
+
+.ecsr__periods {
+    margin: 6px 0 0;
+    font-size: var(--ems-fs-sm);
+    font-weight: 700;
+    color: var(--ems-primary-700);
+}
+
+.ecsr.is-pending .ecsr__view {
+    opacity: 0.55;
+    transition: opacity 0.15s ease;
+}
+
+/* ── Vəziyyət sətri ───────────────────────────────────────────────────────── */
+.ecsr__state:empty {
+    display: none;
+}
+
+.ecsr__state {
+    display: flex;
+    align-items: center;
+    gap: var(--ems-sp-3);
+    margin-bottom: var(--ems-sp-4);
+    padding: 14px 16px;
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-lg);
+    background: var(--ems-bg);
+    font-size: var(--ems-fs-base);
+    color: var(--ems-text-muted);
+}
+
+.ecsr__state--skeleton {
+    display: block;
+    padding: 14px;
+}
+
+.ecsr__state--idle {
+    border-color: var(--ems-primary-200);
+    background: var(--ems-primary-50);
+    color: var(--ems-primary-800);
+    font-weight: 600;
+}
+
+.ecsr__state--building,
+.ecsr__state--notice {
+    border-color: var(--ems-warning-bd);
+    background: var(--ems-warning-bg);
+    color: var(--ems-warning-800);
+    font-weight: 600;
+}
+
+.ecsr__state--error {
+    border-color: var(--ems-danger-bd);
+    background: var(--ems-danger-bg);
+    color: var(--ems-danger-strong);
+}
+
+.ecsr-skel-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--ems-sp-4);
+    margin-bottom: var(--ems-sp-4);
+}
+
+.ecsr-skel-tile,
+.ecsr-skel-chart {
+    border-radius: var(--ems-r-lg);
+    background: linear-gradient(90deg, var(--ems-neutral-100) 25%, var(--ems-neutral-200) 37%, var(--ems-neutral-100) 63%);
+    background-size: 400% 100%;
+    animation: ecs-shimmer 1.3s ease infinite;
+}
+
+.ecsr-skel-tile {
+    height: 82px;
+}
+
+.ecsr-skel-chart {
+    height: 220px;
+}
+
+/* ── KPI ──────────────────────────────────────────────────────────────────── */
+.ecsr-kpis.ems-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--ems-sp-4);
+    margin-bottom: var(--ems-sp-5);
+}
+
+.ecsr-kpis .ems-kpi__value {
+    font-size: var(--ems-fs-2xl);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ── Qrafik şəbəkəsi ──────────────────────────────────────────────────────── */
+.ecsr-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ems-sp-5);
+    margin-bottom: var(--ems-sp-5);
+}
+
+.ecsr-box--wide {
+    grid-column: 1 / -1;
+}
+
+/* Komponent qrafiki gizlidirsə (tək komponentli şkala) forma qrafiki boş yer qoymasın. */
+.ecsr-grid > .ecs-chartbox:not(.is-hidden):has(+ .ecs-chartbox.is-hidden:last-child) {
+    grid-column: 1 / -1;
+}
+
+.ecsr canvas.is-clickable {
+    cursor: pointer;
+}
+
+/* ── Cədvəllər ────────────────────────────────────────────────────────────── */
+.ecsr__subhead {
+    margin: var(--ems-sp-5) 0 var(--ems-sp-3);
+    font-size: var(--ems-fs-base);
+    font-weight: 800;
+    color: var(--ems-text);
+}
+
+.ecsr-tablewrap.ems-tablewrap {
+    margin-bottom: var(--ems-sp-3);
+}
+
+.ecsr-table {
+    min-width: 640px;
+}
+
+.ecsr-table--rows {
+    min-width: 960px;
+}
+
+.ecsr-table thead th {
+    white-space: nowrap;
+}
+
+.ecsr-table tbody td {
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.ecsr-table .is-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.ecsr-table tr.is-total td {
+    font-weight: 700;
+    color: var(--ems-text);
+}
+
+.ecsr-student b {
+    font-weight: 600;
+}
+
+.ecsr-strong {
+    font-weight: 700;
+    color: var(--ems-text);
+}
+
+.ecsr-muted {
+    color: var(--ems-text-muted);
+    text-align: center;
+}
+
+.ecsr-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: var(--ems-r-sm);
+    font-size: var(--ems-fs-sm);
+    font-weight: 800;
+}
+
+.ecsr-letter--a {
+    background: var(--ems-success-bg);
+    color: var(--ems-success-700);
+}
+
+.ecsr-letter--b {
+    background: var(--ems-emerald-50);
+    color: var(--ems-emerald-600);
+}
+
+.ecsr-letter--c {
+    background: var(--ems-sky-50);
+    color: var(--ems-sky-800);
+}
+
+.ecsr-letter--d {
+    background: var(--ems-warning-50);
+    color: var(--ems-warning-700);
+}
+
+.ecsr-letter--e {
+    background: var(--ems-warning-100);
+    color: var(--ems-warning-800);
+}
+
+.ecsr-letter--f {
+    background: var(--ems-danger-bg);
+    color: var(--ems-danger-strong);
+}
+
+.ecsr-pager {
+    margin-bottom: var(--ems-sp-2);
+}
+
+/* ── Reytinqlər ───────────────────────────────────────────────────────────── */
+.ecsr-ranks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--ems-sp-4);
+}
+
+.ecsr-rank {
+    padding: 12px 14px;
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-xl);
+    background: var(--ems-bg);
+    box-shadow: var(--ems-sh-card);
+}
+
+.ecsr-rank--range {
+    border-color: var(--ems-primary-200);
+}
+
+.ecsr-rank h5 {
+    margin: 0 0 var(--ems-sp-3);
+    font-size: var(--ems-fs-sm);
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--ems-neutral-700);
+}
+
+/* `display:grid` li-nin öz markerini silir → sıra nömrəsi CSS sayğacı ilə. */
+.ecsr-rank ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: ecsr-rank;
+}
+
+.ecsr-rank li {
+    display: grid;
+    grid-template-columns: 1.6em minmax(0, 1fr) auto auto;
+    align-items: baseline;
+    gap: var(--ems-sp-2);
+    padding: 3px 0;
+    font-size: var(--ems-fs-sm);
+    color: var(--ems-neutral-700);
+    counter-increment: ecsr-rank;
+}
+
+.ecsr-rank li::before {
+    content: counter(ecsr-rank) ".";
+    color: var(--ems-text-muted);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.ecsr-rank__name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.ecsr-rank__val {
+    font-weight: 700;
+    color: var(--ems-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.ecsr-rank__n {
+    font-size: var(--ems-fs-xs);
+    color: var(--ems-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.ecsr-rank li.ecsr-rank__empty {
+    display: block;
+    color: var(--ems-text-muted);
+}
+
+.ecsr-rank li.ecsr-rank__empty::before {
+    content: none;
+}
+
+/* ── Responsiv: 900 px-dən aşağı bir sütun ────────────────────────────────── */
+@media (max-width: 900px) {
+    .ecsr-grid,
+    .ecsr-ranks {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ecsr {
+        padding: 12px;
+    }
+}
+
+@media (max-width: 768px) {
+    .ecsr-kpis.ems-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

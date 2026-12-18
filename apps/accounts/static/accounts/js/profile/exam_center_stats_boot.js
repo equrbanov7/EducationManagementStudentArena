@@ -6,6 +6,13 @@
  * UI strings (the old inline `T` object) are bridged via the
  * #ecs-boot-i18n JSON block kept in the template. Logic moved verbatim.
  * Self-executes on load; the section loader re-runs it verbatim on each swap.
+ *
+ * 2026-12-18: (1) ilk yükləmə filters cavabından SONRA — tədris ili + semestr
+ * `filters.current`-ə qoyulur («Sıfırla» da cari dövrə qaytarır); (2) «Nəticə
+ * analitikası» filtrləri: bal aralığı (`range_min`/`range_max`) + şkala (`scale`) —
+ * yalnız midterm, hərflər (`letters`, CSV) — yalnız final; hamısı `params()`-dədir,
+ * yəni cədvəl / ixrac / qrafiklər / nəticə paneli eyni sorğunu görür. Son sorğu
+ * `.ecs[data-ecs-query]`-də də saxlanılır (hadisəni qaçıran gec skriptlər üçün).
  */
 (function boot() {
   // Axtarışlı seçici komponenti (searchable_select.js) hələ yüklənməyibsə
@@ -25,6 +32,12 @@
       semesterSel = root.querySelector(".js-ecs-semester"),
       cards = root.querySelector(".js-ecs-cards"), rows = root.querySelector(".js-ecs-rows"),
       pager = root.querySelector(".js-ecs-pager"), thead = root.querySelector(".js-ecs-thead");
+  // 2026-12-18: nəticə analitikası filtrləri (tipə görə görünür).
+  var rangeField = root.querySelector(".js-ecs-range-field"),
+      rangeMin = root.querySelector(".js-ecs-range-min"), rangeMax = root.querySelector(".js-ecs-range-max"),
+      scaleField = root.querySelector(".js-ecs-scale-field"), scaleBox = root.querySelector(".js-ecs-scale"),
+      lettersField = root.querySelector(".js-ecs-letters-field"), lettersBox = root.querySelector(".js-ecs-letters");
+  var current = { year: "", semester: "" };
   var T = (function () {
     var el = document.getElementById("ecs-boot-i18n");
     if (!el) { return {}; }
@@ -62,9 +75,48 @@
     if (statusSel && statusSel.value) p.set("status", statusSel.value);
     if (semesterSel && semesterSel.value) p.set("semester", semesterSel.value);
     if (yearSel.value) p.set("year", yearSel.value);
+    if (typeSel.value === "midterm") {
+      var lo = numVal(rangeMin), hi = numVal(rangeMax);
+      if (lo !== "") p.set("range_min", lo);
+      if (hi !== "") p.set("range_max", hi);
+      if (scaleBox && scaleBox.dataset.value) p.set("scale", scaleBox.dataset.value);
+    }
+    if (typeSel.value === "final") {
+      var picked = pickedLetters();
+      if (picked.length) p.set("letters", picked.join(","));
+    }
     if (sort) p.set("sort", sort);
     if (extra) Object.keys(extra).forEach(function(k){ p.set(k, extra[k]); });
     return p;
+  }
+  function numVal(input){
+    if (!input) return "";
+    var raw = String(input.value || "").trim().replace(",", ".");
+    if (raw === "" || !isFinite(Number(raw)) || Number(raw) < 0) return "";
+    return String(Number(raw));
+  }
+  function pickedLetters(){
+    if (!lettersBox) return [];
+    return Array.prototype.map.call(lettersBox.querySelectorAll('[data-ecs-letter][aria-pressed="true"]'),
+      function(b){ return b.getAttribute("data-ecs-letter"); });
+  }
+  function clearScale(){
+    if (!scaleBox) return;
+    scaleBox.dataset.value = "";
+    scaleBox.querySelectorAll("[data-ecs-scale]").forEach(function(b){ b.setAttribute("aria-pressed", "false"); });
+  }
+  function clearRange(){ if (rangeMin) rangeMin.value = ""; if (rangeMax) rangeMax.value = ""; clearScale(); }
+  function clearLetters(){
+    if (!lettersBox) return;
+    lettersBox.querySelectorAll("[data-ecs-letter]").forEach(function(b){ b.setAttribute("aria-pressed", "false"); });
+  }
+  // Tip dəyişəndə: aralıq yalnız midterm, hərflər yalnız final; gizlənən sahə təmizlənir.
+  function syncTypeFields(){
+    var t = typeSel.value;
+    if (rangeField) rangeField.classList.toggle("is-hidden", t !== "midterm");
+    if (lettersField) lettersField.classList.toggle("is-hidden", t !== "final");
+    if (t !== "midterm") { clearRange(); if (scaleField) scaleField.classList.add("is-hidden"); }
+    if (t !== "final") clearLetters();
   }
   function card(n, l){ return '<div class="ecs-card"><div class="ecs-card__n">'+n+'</div><div class="ecs-card__l">'+esc(l)+'</div></div>'; }
   function renderCards(s){
@@ -81,7 +133,13 @@
   }
   function renderRows(data){
     var list = data.results||[];
-    if (!list.length){ rows.innerHTML = '<tr><td colspan="13"><div class="ecs-state"><i class="fas fa-folder-open"></i>'+T.none+'</div></td></tr>'; pager.innerHTML=""; return; }
+    if (!list.length){
+      // 2026-12-18: kağız forması seçilib, onlayn cəhd yoxdur → nəticə analitikasına yönləndir.
+      var paperFmt = formatSel && formatSel.value && formatSel.value !== "test";
+      var emptyText = (paperFmt && T.online_empty_paper) ? T.online_empty_paper : T.none;
+      rows.innerHTML = '<tr><td colspan="13"><div class="ecs-state"><i class="fas fa-folder-open"></i>'+esc(emptyText)+'</div></td></tr>'; pager.innerHTML="";
+      return;
+    }
     function clip(v){ v = v || "—"; return '<td class="ecs-clip" title="'+esc(v)+'">'+esc(v)+'</td>'; }
     rows.innerHTML = list.map(function(r){
       var vu = viewUrl(r.exam_slug, r.attempt_id);
@@ -114,7 +172,9 @@
     if (!quiet) { skeletonRows(); }
     renderArrows();
     // Qrafik modulu (exam_center_stats_charts.js) cari filtrlərlə sinxronlaşır.
-    try { document.dispatchEvent(new CustomEvent("ecs:filters", { detail: { query: params().toString() } })); } catch (e) {}
+    var query = params().toString();
+    root.dataset.ecsQuery = query;
+    try { document.dispatchEvent(new CustomEvent("ecs:filters", { detail: { query: query } })); } catch (e) {}
     fetch(U.data + "?" + params({page:page}).toString(), {headers:{"X-Requested-With":"XMLHttpRequest"}})
       .then(function(r){ return r.ok?r.json():null; })
       .then(function(d){
@@ -134,9 +194,53 @@
   });
   // 2026-10-14: vahid EMSSearchInput (1500 ms, ≥ 2 simvol, Enter dərhal, IME).
   window.EMSSearchInput.bind(q, { onSearch: function(){ reload({ quiet: true }); } });
-  [typeSel, yearSel, formatSel, statusSel, semesterSel].forEach(function(s){
+  typeSel.addEventListener("change", function(){ syncTypeFields(); reload(); });
+  // Dövr dəyişəndə şkala dəstəsi də dəyişir (köhnə 0–10 / yeni 0–30) → seçim sıfırlanır.
+  [yearSel, semesterSel].forEach(function(s){
+    if (s) { s.addEventListener("change", function(){ clearScale(); reload(); }); }
+  });
+  [formatSel, statusSel].forEach(function(s){
     if (s) { s.addEventListener("change", reload); }
   });
+  // Bal aralığı — 600 ms debounce; çiplər (şkala / hərf) — dərhal.
+  var rangeTimer = null;
+  [rangeMin, rangeMax].forEach(function(inp){
+    if (!inp) return;
+    inp.addEventListener("input", function(){
+      clearTimeout(rangeTimer);
+      rangeTimer = setTimeout(function(){ if (root.isConnected) reload(); }, 600);
+    });
+  });
+  if (scaleBox) {
+    scaleBox.addEventListener("click", function(e){
+      var btn = e.target.closest("[data-ecs-scale]");
+      if (!btn) return;
+      scaleBox.dataset.value = btn.getAttribute("data-ecs-scale") || "";
+      scaleBox.querySelectorAll("[data-ecs-scale]").forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      reload();
+    });
+  }
+  if (lettersBox) {
+    // Nəticə panelindəki hərf qrafiki də bu düymələri `.click()` edir — vəziyyət birdir.
+    lettersBox.addEventListener("click", function(e){
+      var btn = e.target.closest("[data-ecs-letter]");
+      if (!btn) return;
+      btn.setAttribute("aria-pressed", btn.getAttribute("aria-pressed") === "true" ? "false" : "true");
+      reload();
+    });
+  }
+  function setSelect(sel, value){
+    if (!sel) return;
+    value = value == null ? "" : String(value);
+    if (value && !Array.prototype.some.call(sel.options, function(o){ return o.value === value; })) {
+      // Cari il hələ cəhd siyahısında yoxdursa (məs. yalnız kağız nəticələr) — əlavə et.
+      var y = Number(value), o = document.createElement("option");
+      o.value = value; o.textContent = (sel === yearSel && isFinite(y)) ? (y + "/" + (y + 1)) : value;
+      sel.insertBefore(o, sel.options[1] || null);
+    }
+    sel.value = value;
+    if (typeof sel._refreshBootstrapSelect === "function") { sel._refreshBootstrapSelect(); }
+  }
   // «Excel yüklə» və «Sıfırla» başlıq əməlləridir (ems_ui content header) —
   // .ecs kökünün DIŞINDA render olunurlar, ona görə document üzərindən tapılır.
   var scope = root.closest("[data-profile-section-panel]") || document;
@@ -150,11 +254,14 @@
       q.value = ""; window.EMSSearchInput.sync(q, "");
       subjectMS.clear(); groupMS.clear();
       facultyPick.reset(); deptPick.reset(); teacherPick.reset();
-      [typeSel, yearSel, formatSel, statusSel, semesterSel].forEach(function(s){
+      [typeSel, formatSel, statusSel].forEach(function(s){
         if (!s) { return; }
         s.value = "";
         if (typeof s._refreshBootstrapSelect === "function") { s._refreshBootstrapSelect(); }
       });
+      // 2026-12-18: il / semestr «Hamısı»-na yox, CARİ dövrə qayıdır.
+      setSelect(yearSel, current.year); setSelect(semesterSel, current.semester);
+      clearRange(); clearLetters(); syncTypeFields();
       sort = "-date";
       reload();
     });
@@ -162,6 +269,11 @@
 
   // Fakültə/kafedra/müəllim artıq lazy axtarışlı seçicilərdir → filters yalnız
   // sabit qısa siyahıları (il, tip) doldurur.
+  // 2026-12-18: ilk yükləmə filters cavabından SONRA (cari il/semestr seçilsin);
+  // filters alınmasa da cədvəl yüklənir.
+  var firstLoaded = false;
+  function firstLoad(){ if (firstLoaded || !root.isConnected) return; firstLoaded = true; load(); }
+  syncTypeFields();
   fetch(U.filters, {headers:{"X-Requested-With":"XMLHttpRequest"}})
     .then(function(r){ return r.ok?r.json():null; })
     .then(function(d){ if(!d) return;
@@ -176,6 +288,12 @@
       [typeSel, yearSel, formatSel, statusSel, semesterSel].forEach(function(s){
         if (s && typeof s._refreshBootstrapSelect === "function") { s._refreshBootstrapSelect(); }
       });
-    });
-  load();
+      // Defolt: bu günə düşən dövr (tədris ili + semestr).
+      var cur = d.current || {};
+      current = { year: cur.year ? String(cur.year) : "", semester: cur.semester ? String(cur.semester) : "" };
+      if (current.year) setSelect(yearSel, current.year);
+      if (current.semester) setSelect(semesterSel, current.semester);
+    })
+    .catch(function(){ /* fail-soft: defoltsuz yüklə */ })
+    .then(firstLoad);
 })();

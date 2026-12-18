@@ -134,10 +134,13 @@
         load(host);
     });
 
+    // 2026-12-18: filtrsiz ilk sorğu yoxdur — boot skripti defolt dövrlə `ecs:filters` göndərir; hadisə bu skriptdən
+    // əvvəl gəlibsə son sorğu `.ecs[data-ecs-query]`-dədir.
     window.EMSReady(function () {
         var host = root();
-        if (host && !host.getAttribute("data-query")) {
-            host.setAttribute("data-query", "");
+        var ecs = document.querySelector(".ecs");
+        if (host && !host.getAttribute("data-query") && ecs && ecs.dataset.ecsQuery !== undefined) {
+            host.setAttribute("data-query", ecs.dataset.ecsQuery);
             load(host);
         }
     });

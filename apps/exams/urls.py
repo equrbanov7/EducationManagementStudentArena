@@ -196,6 +196,7 @@ urlpatterns = [
     path("center/stats/export/", views.exam_center_stats_export, name="exam_center_stats_export"),
     path("center/stats/filters/", views.exam_center_stats_filters, name="exam_center_stats_filters"),
     path("center/stats/charts/", views.exam_center_stats_charts, name="exam_center_stats_charts"),
+    path("center/stats/results/", views.exam_center_stats_results, name="exam_center_stats_results"),
     path("center/stats/ai/", views.exam_center_stats_ai, name="exam_center_stats_ai"),
     # URL auditi A12 (2026-10-10): müstəqil `center/pin-lookup/` səhifəsi silindi — kabinet
     # `?section=exam-center-pins` eyni gövdəni göstərir; AJAX son nöqtələri qalır.

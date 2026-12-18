@@ -333,3 +333,8 @@ __all__ += ["register_passive_targets", "schedule_passive_autofill"]
 from .journal_cell_application import cell_application_prefill as journal_cell_application_prefill  # noqa: E402,F401
 
 __all__.append("journal_cell_application_prefill")
+
+# Sahib 2026-12-18: «İmtahan statistikaları» — Midterm (0–30 / köhnə K1–K3 0–10) və yekun nəticə analitikası.
+from . import result_analytics, result_analytics_common  # noqa: E402,F401
+
+__all__ += ["result_analytics", "result_analytics_common"]

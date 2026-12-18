@@ -131866,3 +131866,343 @@ msgstr "Hedef kitle"
 msgctxt "profile.publish_notification"
 msgid "Bütün əməkdaşlar"
 msgstr "Tüm personel"
+
+msgctxt "exams.center.stats.results"
+msgid "Test (onlayn)"
+msgstr "Test (çevrimiçi)"
+
+msgctxt "exams.center.stats.results"
+msgid "Yazılı"
+msgstr "Yazılı sınav"
+
+msgctxt "exams.center.stats.results"
+msgid "Praktiki"
+msgstr "Uygulamalı"
+
+msgctxt "exams.center.stats.results"
+msgid "Jurnalda yazılıb"
+msgstr "Deftere girildi"
+
+msgctxt "exams.center.stats.results"
+msgid "Forma qeyd olunmayıb"
+msgstr "Biçim kaydedilmemiş"
+
+msgctxt "exams.center.stats.results"
+msgid "Fəndən azad"
+msgstr "Dersten muaf"
+
+msgctxt "exams.center.stats.results"
+msgid "Bütün formalar"
+msgstr "Tüm biçimler"
+
+msgctxt "exams.center.stats.results"
+msgid "Bal aralığı"
+msgstr "Puan aralığı"
+
+msgctxt "exams.center.stats.results"
+msgid "min"
+msgstr "en az"
+
+msgctxt "exams.center.stats.results"
+msgid "Minimum bal"
+msgstr "Minimum puan"
+
+msgctxt "exams.center.stats.results"
+msgid "maks"
+msgstr "en çok"
+
+msgctxt "exams.center.stats.results"
+msgid "Maksimum bal"
+msgstr "Maksimum puan"
+
+msgctxt "exams.center.stats.results"
+msgid "Şkala"
+msgstr "Ölçek"
+
+msgctxt "exams.center.stats.results"
+msgid "Hərf (A–F)"
+msgstr "Harf (A–F)"
+
+msgctxt "exams.center.stats.results"
+msgid "Onlayn imtahan cəhdləri"
+msgstr "Çevrimiçi sınav denemeleri"
+
+msgctxt "exams.center.stats.results"
+msgid "Bu forma üzrə onlayn cəhd yoxdur — yazılı və praktiki nəticələr yuxarıdakı «Nəticə analitikası» bölməsindədir."
+msgstr "Bu biçimde çevrimiçi deneme yok — yazılı ve uygulamalı sonuçlar yukarıdaki «Sonuç analizi» bölümündedir."
+
+msgctxt "exams.center.stats.results"
+msgid "Yekun nəticələr hazırlanır…"
+msgstr "Final sonuçları hazırlanıyor…"
+
+msgctxt "exams.center.stats.results"
+msgid "Bəzi dövrlərin yekun nəticələri hələ hazırlanır — rəqəmlər natamam ola bilər."
+msgstr "Bazı dönemlerin final sonuçları hâlâ hazırlanıyor — rakamlar eksik olabilir."
+
+msgctxt "exams.center.stats.results"
+msgid "Midterm və ya Final tipini seçin — yazılı, praktiki və test nəticələrinin ümumi statistikası burada görünəcək"
+msgstr "Midterm veya Final türünü seçin — yazılı, uygulamalı ve test sonuçlarının genel istatistiği burada görünecek"
+
+msgctxt "exams.center.stats.results"
+msgid "Nəticə analitikasını yükləmək alınmadı. Bir az sonra yenidən cəhd edin."
+msgstr "Sonuç analizi yüklenemedi. Biraz sonra tekrar deneyin."
+
+msgctxt "exams.center.stats.results"
+msgid "Məlumat yoxdur"
+msgstr "Veri yok"
+
+msgctxt "exams.center.stats.results"
+msgid "Seçilmiş filtrlərə uyğun nəticə tapılmadı."
+msgstr "Seçilen filtrelere uygun sonuç bulunamadı."
+
+msgctxt "exams.center.stats.results"
+msgid "Dövrlər"
+msgstr "Dönemler"
+
+msgctxt "exams.center.stats.results"
+msgid "Nəticə"
+msgstr "Sonuç"
+
+msgctxt "exams.center.stats.results"
+msgid "Tələbə"
+msgstr "Öğrenci"
+
+msgctxt "exams.center.stats.results"
+msgid "nəticə"
+msgstr "sonuç"
+
+msgctxt "exams.center.stats.results"
+msgid "tələbə"
+msgstr "öğrenci"
+
+msgctxt "exams.center.stats.results"
+msgid "fənn"
+msgstr "ders"
+
+msgctxt "exams.center.stats.results"
+msgid "qrup"
+msgstr "grup"
+
+msgctxt "exams.center.stats.results"
+msgid "Orta bal"
+msgstr "Ortalama puan"
+
+msgctxt "exams.center.stats.results"
+msgid "Median"
+msgstr "Medyan"
+
+msgctxt "exams.center.stats.results"
+msgid "≥ yarı"
+msgstr "≥ yarısı"
+
+msgctxt "exams.center.stats.results"
+msgid "0 bal"
+msgstr "0 puan"
+
+msgctxt "exams.center.stats.results"
+msgid "Tam bal"
+msgstr "Tam puan"
+
+msgctxt "exams.center.stats.results"
+msgid "aralığında"
+msgstr "aralıkta"
+
+msgctxt "exams.center.stats.results"
+msgid "Say"
+msgstr "Sayı"
+
+msgctxt "exams.center.stats.results"
+msgid "Orta nəticə"
+msgstr "Ortalama sonuç"
+
+msgctxt "exams.center.stats.results"
+msgid "Orta imtahan balı"
+msgstr "Ortalama sınav puanı"
+
+msgctxt "exams.center.stats.results"
+msgid "Orta yekun bal"
+msgstr "Ortalama toplam puan"
+
+msgctxt "exams.center.stats.results"
+msgid "Keçib"
+msgstr "Geçti"
+
+msgctxt "exams.center.stats.results"
+msgid "keçib"
+msgstr "geçti"
+
+msgctxt "exams.center.stats.results"
+msgid "kəsilib"
+msgstr "kaldı"
+
+msgctxt "exams.center.stats.results"
+msgid "Nəticəsiz"
+msgstr "Sonuçsuz"
+
+msgctxt "exams.center.stats.results"
+msgid "Nəticə analitikası"
+msgstr "Sonuç analizi"
+
+msgctxt "exams.center.stats.results"
+msgid "Midterm və final nəticələri reyestrdən hesablanır — yazılı, praktiki (köçürülmüş kağız ballar) və onlayn test birlikdə."
+msgstr "Midterm ve final sonuçları kayıttan hesaplanır — yazılı, uygulamalı (aktarılan kâğıt puanlar) ve çevrimiçi test birlikte."
+
+msgctxt "exams.center.stats.results"
+msgid "Bal paylanması"
+msgstr "Puan dağılımı"
+
+msgctxt "exams.center.stats.results"
+msgid "bal aralıqları üzrə nəticə sayı, forma üzrə"
+msgstr "puan aralıklarına göre sonuç sayısı, biçime göre"
+
+msgctxt "exams.center.stats.results"
+msgid "Formalar üzrə müqayisə"
+msgstr "Biçimlere göre karşılaştırma"
+
+msgctxt "exams.center.stats.results"
+msgid "orta nəticə"
+msgstr "ortalama sonuç"
+
+msgctxt "exams.center.stats.results"
+msgid "Komponentlər üzrə"
+msgstr "Bileşenlere göre"
+
+msgctxt "exams.center.stats.results"
+msgid "Formalar"
+msgstr "Biçimler"
+
+msgctxt "exams.center.stats.results"
+msgid "Forma"
+msgstr "Biçim"
+
+msgctxt "exams.center.stats.results"
+msgid "Aralıqda"
+msgstr "Aralıkta"
+
+msgctxt "exams.center.stats.results"
+msgid "Reytinqlər"
+msgstr "Sıralamalar"
+
+msgctxt "exams.center.stats.results"
+msgid "Ən yüksək orta bal — fənlər"
+msgstr "En yüksek ortalama — dersler"
+
+msgctxt "exams.center.stats.results"
+msgid "Ən aşağı orta bal — fənlər"
+msgstr "En düşük ortalama — dersler"
+
+msgctxt "exams.center.stats.results"
+msgid "Ən yüksək orta bal — müəllimlər"
+msgstr "En yüksek ortalama — öğretmenler"
+
+msgctxt "exams.center.stats.results"
+msgid "Ən aşağı orta bal — müəllimlər"
+msgstr "En düşük ortalama — öğretmenler"
+
+msgctxt "exams.center.stats.results"
+msgid "Ən yüksək orta bal — qruplar"
+msgstr "En yüksek ortalama — gruplar"
+
+msgctxt "exams.center.stats.results"
+msgid "Ən aşağı orta bal — qruplar"
+msgstr "En düşük ortalama — gruplar"
+
+msgctxt "exams.center.stats.results"
+msgid "Aralığa ən çox düşən — fənlər"
+msgstr "Aralıkta en çok — dersler"
+
+msgctxt "exams.center.stats.results"
+msgid "Aralığa ən çox düşən — müəllimlər"
+msgstr "Aralıkta en çok — öğretmenler"
+
+msgctxt "exams.center.stats.results"
+msgid "Tələbələr"
+msgstr "Öğrenciler"
+
+msgctxt "exams.center.stats.results"
+msgid "Qrup"
+msgstr "Grup"
+
+msgctxt "exams.center.stats.results"
+msgid "Fənn"
+msgstr "Ders"
+
+msgctxt "exams.center.stats.results"
+msgid "Müəllim"
+msgstr "Öğretmen"
+
+msgctxt "exams.center.stats.results"
+msgid "Komponent"
+msgstr "Bileşen"
+
+msgctxt "exams.center.stats.results"
+msgid "Bal"
+msgstr "Puan"
+
+msgctxt "exams.center.stats.results"
+msgid "Hərf paylanması (A–F)"
+msgstr "Harf dağılımı (A–F)"
+
+msgctxt "exams.center.stats.results"
+msgid "hərfə klik — filtr"
+msgstr "harfe tıkla — filtre"
+
+msgctxt "exams.center.stats.results"
+msgid "Formalar üzrə hərflər"
+msgstr "Biçimlere göre harfler"
+
+msgctxt "exams.center.stats.results"
+msgid "hər formada hərflərin payı"
+msgstr "her biçimde harflerin payı"
+
+msgctxt "exams.center.stats.results"
+msgid "Orta imtahan"
+msgstr "Ortalama sınav"
+
+msgctxt "exams.center.stats.results"
+msgid "Orta yekun"
+msgstr "Ortalama toplam"
+
+msgctxt "exams.center.stats.results"
+msgid "Ən çox A — fənlər"
+msgstr "En çok A — dersler"
+
+msgctxt "exams.center.stats.results"
+msgid "Ən çox F — fənlər"
+msgstr "En çok F — dersler"
+
+msgctxt "exams.center.stats.results"
+msgid "Ən çox A — müəllimlər"
+msgstr "En çok A — öğretmenler"
+
+msgctxt "exams.center.stats.results"
+msgid "Ən çox F — müəllimlər"
+msgstr "En çok F — öğretmenler"
+
+msgctxt "exams.center.stats.results"
+msgid "Ən yüksək orta yekun — fənlər"
+msgstr "En yüksek ortalama toplam — dersler"
+
+msgctxt "exams.center.stats.results"
+msgid "Ən aşağı orta yekun — fənlər"
+msgstr "En düşük ortalama toplam — dersler"
+
+msgctxt "exams.center.stats.results"
+msgid "Formalar orta yekuna görə"
+msgstr "Ortalama toplama göre biçimler"
+
+msgctxt "exams.center.stats.results"
+msgid "Giriş"
+msgstr "Giriş puanı"
+
+msgctxt "exams.center.stats.results"
+msgid "İmtahan"
+msgstr "Sınav"
+
+msgctxt "exams.center.stats.results"
+msgid "Yekun"
+msgstr "Toplam"
+
+msgctxt "exams.center.stats.results"
+msgid "Hərf"
+msgstr "Harf"
