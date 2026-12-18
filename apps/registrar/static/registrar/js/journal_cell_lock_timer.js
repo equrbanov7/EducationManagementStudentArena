@@ -22,6 +22,9 @@
      - xana son andan `EARLY_MS` əvvəl, dəqiq taymerlə (`arm`) bağlanır; siyahı açıq olsa da, reload gözlənmir —
        yalnız göndərilməmiş dəyəri olan xana əvvəl göndərilir (sonra serverin cavabı ilə kilid);
      - vaxtı çatmış xanaya toxunanda (mousedown / touchstart / focus) siyahı açılmazdan əvvəl kilidlənir.
+   * sahib 2026-12-18 («müəllim səbəbini görsün … kiçik modal açılsın, 15 dəq. keçib»): toxunuşla kilidlənən xana
+     dərhal izah dialoqunu açır (journal_mark_lock.js `explain`, «… yazmısınız, N dəqiqə keçib»); müəllimin son
+     2 dəqiqədə toxunduğu xana taymerlə kilidlənəndə isə səbəb toast kimi görünür (`notify`).
 
    CSP/AJAX-safe: inline yoxdur; mətn `textContent`/`title` ilə; hadisələr `EMSDelegate.on`, taymer `EMSReady.once`
    ilə BİR dəfə qurulur, hər tikdə DOM yenidən oxunur (grid yerində yenilənsə də işləyir). */
@@ -32,6 +35,8 @@
     var EARLY_MS = 3000; // göndəriş yolda ikən son an keçməsin — xana serverdən bir az əvvəl bağlanır
     var armTimer = 0;
     var refreshWanted = false; // xana yerində kilidlənib, təzə məlumatla reload hələ gözləyir
+    var TOUCH_MS = 120000; // müəllimin son toxunuşu bu qədər təzədirsə, taymer kilidi səbəbi toast ilə deyir
+    var lastTouch = { el: null, at: 0 };
     // Midterm/kollokvium forması (`data-jd-lock-timer`, QA 2026-12-18) da: müəllim xanası yazılandan 15 dəq. sonra donur.
     var FORM = "form[data-jd-lock-url], form[data-jd-lock-timer]";
     var BACK = "aıou";
@@ -223,6 +228,29 @@
         wrapper.hidden = true;
         wrapper.removeAttribute("data-jd-lock-at");
         wrapper.parentNode.insertBefore(span, wrapper.nextSibling);
+        return span;
+    }
+
+    // Kilidlənən xananın SƏBƏBİ müəllimə (sahib 2026-12-18): `modal` — izah dialoqu (RİM-ə müraciət düyməsi ilə),
+    // yoxsa toast. Midterm forması (müraciət keçidi yoxdur) həmişə toast.
+    function notify(span, modal) {
+        if (!span) return;
+        var mark = window.EMSJournalMarkLock;
+        if (modal && mark && typeof mark.explain === "function" && span.closest("form[data-jd-lock-url]")) {
+            mark.explain(span);
+            return;
+        }
+        var f = form(span);
+        var code = span.getAttribute("data-jd-lock") || "time";
+        toast(text(span) || (f && (f.getAttribute("data-jd-lock-msg-" + code) || f.getAttribute("data-jd-lock-msg-time"))) || "");
+    }
+
+    function touched(wrapper) {
+        return lastTouch.el === wrapper && Date.now() - lastTouch.at < TOUCH_MS;
+    }
+
+    function remember(event, wrapper) {
+        lastTouch = { el: wrapper, at: Date.now() };
     }
 
     function isDue(wrapper, now) {
@@ -290,12 +318,21 @@
         var canSync = !!(sync && typeof sync.beforeLock === "function");
         if (pending.length) {
             var waiting = pending.filter(dirty);
+            var told = false;
+            var close = function (wrapper) {
+                var recent = touched(wrapper);
+                var span = lock(wrapper);
+                if (recent && !told) {
+                    told = true;
+                    notify(span, false);
+                }
+            };
             pending.forEach(function (wrapper) {
-                if (waiting.indexOf(wrapper) < 0) lock(wrapper);
+                if (waiting.indexOf(wrapper) < 0) close(wrapper);
             });
             var deferred = canSync && sync.beforeLock();
             if (!deferred) waiting.forEach(function (wrapper) {
-                if (!inflight(wrapper)) lock(wrapper);
+                if (!inflight(wrapper)) close(wrapper);
             });
             refreshWanted = deferred; // reload gözləyir (pəncərə açıq, yazı gedir) — növbəti tiklərdə yenə cəhd
         } else if (refreshWanted && canSync) {
@@ -332,9 +369,10 @@
     function guard(event, wrapper) {
         if (!wrapper || wrapper.hidden || override(form(wrapper)) || !isDue(wrapper, serverNow(form(wrapper)))) return;
         if (dirty(wrapper)) return;
-        lock(wrapper);
+        var span = lock(wrapper);
         if (event && typeof event.preventDefault === "function" && event.type !== "focusin") event.preventDefault();
         if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+        notify(span, event && event.type !== "focusin");
     }
 
     function toast(message) {
@@ -358,7 +396,7 @@
     }
 
     var api = { text: text, tick: tick, lock: lock, revert: revert, refuse: refuse, selectValue: selectValue,
-        toast: toast, suffix: suffix, elapsed: elapsed, stamp: stamp, update: update, arm: arm, guard: guard, soon: soon, syncClock: syncClock };
+        toast: toast, notify: notify, remember: remember, suffix: suffix, elapsed: elapsed, stamp: stamp, update: update, arm: arm, guard: guard, soon: soon, syncClock: syncClock };
     window.EMSJournalCellLock = api;
 
     if (window.EMSReady && window.EMSDelegate) {
@@ -370,6 +408,7 @@
                     if (live) cell.title = live;
                 });
                 ["mousedown", "touchstart", "focusin"].forEach(function (type) {
+                    window.EMSDelegate.on(type, ".jd2-semselect[data-jd-lock-at]", remember);
                     window.EMSDelegate.on(type, ".jd2-semselect[data-jd-lock-at]", guard);
                 });
                 window.setInterval(tick, TICK_MS);

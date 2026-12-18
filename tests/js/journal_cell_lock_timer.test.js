@@ -447,3 +447,59 @@ test("409 mark_locked reply still carries the resent cell's new deadline", async
     await p.settle();
     assert.equal(p.window.document.querySelector(".jd2-semselect").getAttribute("data-jd-lock-at"), ISO(WRITTEN + 15 * 60));
 });
+
+// Sahib 2026-12-18: «müəllim səbəbini görsün — kiçik modal açılsın, 15 dəq. keçib».
+test("touching a cell whose time is up opens the explanation dialog at once (reason + elapsed time)", () => {
+    const p = page({ cells: [cell("E1", "absent", { lockAt: ISO(WRITTEN + 3600), written: WRITTEN })],
+        now: WRITTEN + 16 * 60 });
+    const shown = [];
+    p.window.EMSJournalMarkLock = { explain: (span) => shown.push(p.window.EMSJournalCellLock.text(span)) };
+    const wrapper = p.window.document.querySelector(".jd2-semselect");
+    wrapper.setAttribute("data-jd-lock-at", ISO(WRITTEN + 15 * 60));
+    p.selects[0].dispatchEvent(new p.window.MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+    assert.equal(wrapper.hidden, true);
+    assert.equal(shown.length, 1);
+    assert.match(shown[0], /yazmısınız, 16 dəqiqə keçib/);
+});
+
+test("without the dialog script the reason still shows as a toast", () => {
+    const p = page({ cells: [cell("E1", "absent", { lockAt: ISO(WRITTEN + 3600), written: WRITTEN })],
+        now: WRITTEN + 16 * 60 });
+    const wrapper = p.window.document.querySelector(".jd2-semselect");
+    wrapper.setAttribute("data-jd-lock-at", ISO(WRITTEN + 15 * 60));
+    p.selects[0].dispatchEvent(new p.window.MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+    assert.equal(p.toasts.length, 1);
+    assert.match(p.toasts[0], /15 dəqiqə sonra dəyişdirilmir/);
+});
+
+test("the timer tells the reason when it locks the cell the teacher just touched — and stays quiet otherwise", () => {
+    const p = page({ cells: [cell("E1", "absent", { lockAt: ISO(WRITTEN + 3600), written: WRITTEN }),
+        cell("E2", "absent", { lockAt: ISO(WRITTEN + 3600), written: WRITTEN })], now: WRITTEN + 16 * 60 });
+    const wrappers = p.window.document.querySelectorAll(".jd2-semselect");
+    p.selects[0].dispatchEvent(new p.window.Event("focusin", { bubbles: true })); // still in time → just remembered
+    assert.equal(wrappers[0].hidden, false);
+    wrappers.forEach((w) => w.setAttribute("data-jd-lock-at", ISO(WRITTEN + 15 * 60)));
+    p.window.EMSJournalCellLock.tick();
+    assert.equal(wrappers[0].hidden, true);
+    assert.equal(wrappers[1].hidden, true);
+    assert.equal(p.toasts.length, 1, "one toast, for the touched cell only");
+    assert.match(p.toasts[0], /keçib/);
+});
+
+test("Midterm form (no application link): a click on a locked cell explains with a toast", () => {
+    const html = '<form data-jd-lock-timer data-jd-lock-msg-time="Midterm balı yazıldıqdan 15 dəqiqə sonra dəyişdirilmir.">' +
+        '<table><tbody><tr><td><span data-jd-lock="time">6</span></td></tr></tbody></table></form>';
+    const dom = new JSDOM("<!doctype html><html><body>" + html + "</body></html>", { runScripts: "outside-only" });
+    const { window } = dom;
+    const toasts = [];
+    window.EMSToast = { show: (msg) => toasts.push(msg) };
+    window.EMSConfirm = { open: () => { throw new Error("no dialog without a link"); } };
+    window.EMSDelegate = { on: (type, selector, fn) => window.document.addEventListener(type, (event) => {
+        const match = event.target.closest(selector);
+        if (match) fn(event, match);
+    }) };
+    window.EMSReady = (fn) => fn();
+    window.eval(JS("journal_mark_lock.js"));
+    window.document.querySelector("[data-jd-lock]").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    assert.deepEqual(toasts, ["Midterm balı yazıldıqdan 15 dəqiqə sonra dəyişdirilmir."]);
+});
