@@ -122,6 +122,15 @@ def student_today(*, organization, record, period, allowed_sections, today, now)
 # --------------------------------------------------------------------------- #
 
 
+def _qb_number(value) -> str:
+    from django.utils import formats
+
+    value = Decimal(value).normalize()
+    if value == value.to_integral_value():
+        return formats.number_format(int(value))
+    return formats.number_format(value)
+
+
 def _attendance_row(row, period) -> dict:
     status = row["status"]
     label, tone = STATUS_CHIPS.get(status, STATUS_CHIPS["unknown"])
@@ -132,7 +141,8 @@ def _attendance_row(row, period) -> dict:
     limit = eligibility.get("limit_count")
     if limit is not None and eligibility.get("hours_known", True):
         allowed = Decimal(limit)
-        value = f"{pgettext('registrar.records', 'Q/b')} {fmt_number(absent)} / {fmt_number(allowed)}"
+        # q/b dəqiq (3,75 — «3,8» yox; sahib 2026-12-18): yuvarlaqlaşdırma limiti yanlış göstərir.
+        value = f"{pgettext('registrar.records', 'Q/b')} {_qb_number(absent)} / {_qb_number(allowed)}"
         bar = {"value": plain_number(min(absent, allowed)), "max": plain_number(allowed)} if allowed > 0 else None
     else:
         value = pgettext(_CTX, "qayıb %(absent)s saat · fənnin dərs saatı təyin olunmayıb") % {
@@ -228,6 +238,18 @@ def _score_row(row, period, spec) -> dict:
     }
 
 
+def _profile_cap(cap) -> bool:
+    """Sətrin giriş tavanı profilinkidir (30) və ya bilinmir; qiyabi jurnalın standart tavanı (50) profili istisna edir."""
+    from core import language_level_rule as levels
+
+    if cap is None:
+        return True
+    try:
+        return Decimal(str(cap)) == levels.ENTRY_MAX
+    except (ArithmeticError, ValueError, TypeError):
+        return False
+
+
 def _interim_notice(spec, data_rows) -> str:
     """Aralıq qiymətləndirmənin izahı; xarici dil səviyyə fənnində midterm 0–10-dur (sahib 2026-11-08).
 
@@ -239,7 +261,8 @@ def _interim_notice(spec, data_rows) -> str:
         return spec.description
     from core.language_business_rule import graded_level_name  # səviyyəsiz işgüzar kommunikasiya da (2026-11-22)
 
-    level = [graded_level_name(row.get("subject_name")) for row in data_rows]
+    # Qiyabi jurnalda bu fənlər standartdadır (sahib 2026-12-18) — sətrin öz giriş tavanı (30 = profil) həlledicidir.
+    level = [graded_level_name(row.get("subject_name")) and _profile_cap(row.get("entry_max")) for row in data_rows]
     if level and all(level):
         return pgettext("registrar.interim", "Midterm — aralıq imtahan (0–%(max)s bal)") % {"max": levels.MIDTERM_MAX}
     if any(level):

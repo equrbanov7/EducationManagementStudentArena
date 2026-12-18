@@ -206,6 +206,10 @@ class LevelStudentSurfacesTests(TestCase):
     def test_predecessor_source_cap_and_scores_have_constant_batch_queries(self):
         with bypass_rls():
             self.prepare()
+            # Qiyabi qrup keşi (2026-12-18) təşkilat başına BİR dəfə oxunur — sayğacdan əvvəl isit.
+            from apps.registrar import part_time
+
+            part_time._part_time_group_ids(self.org.pk)
             for count in (1, 4):
                 with self.assertNumQueries(6):
                     scores, caps = guest_merge._source_entry_scores([self.enrollment] * count, {})

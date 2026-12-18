@@ -41,6 +41,10 @@ class LevelExamEligibilityBatchTests(_GuestRosterBase):
                     LessonMark.objects.create(
                         organization=self.org, enrollment=enrollment, lesson=lesson, status="absent"
                     )
+            # Təşkilatın qiyabi qrupları keşi (2026-12-18) təşkilat başına BİR dəfə oxunur — sayğacdan əvvəl isit.
+            from apps.registrar import part_time
+
+            part_time._part_time_group_ids(self.org.pk)
             with CaptureQueriesContext(connection) as one:
                 single = exam_bridge.exam_eligibility_batch(
                     student=self.host, subject_ids=[self.history.pk], organization=self.org

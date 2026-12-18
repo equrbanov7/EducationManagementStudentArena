@@ -76,9 +76,9 @@ def activity_label(breakdown: dict) -> str:
 
 def qb_text(row: dict) -> str:
     """«3/6» — üzrsüz q/b sayı / tələbənin limiti."""
-    count = row.get("qb_count") or 0
-    count = int(count) if float(count).is_integer() else float(count)
-    return f"{count}/{row.get('limit_qb', 0)}"
+    from .at_risk import _num
+
+    return f"{_num(row.get('qb_count'))}/{_num(row.get('limit_qb'))}"
 
 
 def note_text(row: dict) -> str:

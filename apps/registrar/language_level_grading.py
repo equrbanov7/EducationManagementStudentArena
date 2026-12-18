@@ -45,11 +45,25 @@ def is_level(offering):
     (giriş 0–50) aparılıb və imtahansız qalıb — sahib 2026-11-09: onlar adi fənn kimi oxunur, yekun = giriş balı
     (bax :func:`apps.registrar.finals.compute_final_result`). Ad yoxlaması üçün :func:`is_level_name` qalır.
     Sahib 2026-11-22: səviyyəsiz «Xarici dildə işgüzar … kommunikasiya-1/2/3» də (:func:`is_graded_name`).
+    Sahib 2026-12-18: qiyabi qrupun jurnalı istisnadır (:func:`part_time_offering`) — standart qayda, Midterm 30.
     """
     subject = getattr(offering, "subject", None)
     if subject is None or not is_graded_name(getattr(subject, "name", "")):
         return False
+    if part_time_offering(offering):
+        return False
     return level_era(offering)
+
+
+def part_time_offering(offering) -> bool:
+    """Qiyabi qrupun jurnalı — səviyyə / işgüzar kommunikasiya profili (10 + 10 + 10 / 70) ona AİD DEYİL.
+
+    Sahib 2026-12-18: «əyanilərdə 10 bal etmişik, bu düzdür; qiyabilər üçün 30 baldan hesablanır — qiyabi keçirsə
+    bu fənləri 10 bal etdiklərimiz 30 olacaq, bu ancaq qiyabilərə aiddir». Qiyabi jurnal universitet standartında
+    qalır: davamiyyət 10 + fəallıq 10 + Midterm 30 = 50, imtahan 50, qayıb həddi saatın 25%-i."""
+    from .part_time import offering_is_part_time
+
+    return offering_is_part_time(offering)
 
 
 def uses_qb_count_limit(offering) -> bool:
@@ -64,11 +78,14 @@ def uses_qb_count_limit(offering) -> bool:
     return is_level_name(getattr(getattr(offering, "subject", None), "name", ""))
 
 
-def journal_limit_qb(count_policy, allowed_absence, lesson_hours) -> int:
-    """Jurnal başlığının «limit N q/b»-si: səviyyə fənnində sabit SAY, qalanlarında icazəli saat / dərs saatı."""
+def journal_limit_qb(count_policy, allowed_absence, lesson_hours):
+    """Jurnal başlığının «limit N q/b»-si: səviyyə fənnində sabit SAY, qalanlarında icazəli saat / dərs saatı DƏQİQ
+    (sahib 2026-12-18: 7,5 saat → «3,75 q/b», aşağı yuvarlanmış «3» yox — :func:`.attendance.exact_qb`)."""
     if count_policy:
         return ABSENCE_LIMIT
-    return int(allowed_absence // lesson_hours) if allowed_absence else 0
+    from .attendance import exact_qb
+
+    return exact_qb(allowed_absence, lesson_hours) if allowed_absence else 0
 
 
 #: Dövr qapısının keşi: ``period_id → (vaxt, qüvvədədir)``. Açılış başına sorğu OLMASIN deyə (döngülərdə 37 çağırış
@@ -125,7 +142,10 @@ def entry_cap(subject_name, configured):
 def offering_entry_cap(offering, configured):
     """Açılışın giriş tavanı: :func:`entry_cap` + dövrü qüvvədə olan səviyyəsiz işgüzar kommunikasiya fənni (30)."""
     subject = getattr(offering, "subject", None)
-    cap = entry_cap(getattr(subject, "name", ""), configured)
+    name = getattr(subject, "name", "")
+    if is_graded_name(name) and part_time_offering(offering):
+        return configured  # qiyabi jurnal — standart giriş tavanı (sahib 2026-12-18)
+    cap = entry_cap(name, configured)
     return ENTRY_MAX if cap != ENTRY_MAX and is_level(offering) else cap
 
 
