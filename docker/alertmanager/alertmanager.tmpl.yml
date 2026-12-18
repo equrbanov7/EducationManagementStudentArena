@@ -24,7 +24,10 @@ route:
   receiver: ops-all
   group_by: ["alertname"]
   group_wait: 30s
-  group_interval: 5m
+  # 2026-12-19: 5m → 15m. İlk məktub dəyişmir (group_wait 30s); yalnız DAVAM EDƏN qrupun
+  # yenilənməsi seyrəlir. 12-17/18-də TargetDown qrupu 14 replikanın 1→5→8→11→14 dəyişməsi ilə
+  # hər 5 dəqiqədən bir yeni «[FIRING:N]» məktubu göndərirdi (bir hadisə = onlarla məktub).
+  group_interval: 15m
   # Həll olunmamış alert 4 saatdan bir təkrar xatırladılır.
   repeat_interval: 4h
   routes:
@@ -44,6 +47,12 @@ route:
     # OffsiteBackup* «critical» olduğu üçün SAATDA bir məktub gəlirdi (gündə ~24).
     # Vəziyyət saat-saat dəyişmir: gündə bir xatırlatma kifayətdir. Bu marşrut
     # ümumi «critical» marşrutundan ƏVVƏL olmalıdır (ilk uyğunluq qalib gəlir).
+    # 2026-12-19: off-site QƏSDƏN hələ qurulmayıb (OffsiteBackupNotSetUp, warning) — həftədə bir
+    # xatırlatma; quraşdırma bitəndə marker silinir və aşağıdakı gündəlik marşrut qüvvədədir.
+    - receiver: ops-all
+      matchers:
+        - alertname = "OffsiteBackupNotSetUp"
+      repeat_interval: 168h
     - receiver: ops-all
       matchers:
         - alertname =~ "OffsiteBackup.*|RestoreDrillOverdue"

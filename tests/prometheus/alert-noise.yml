@@ -1,0 +1,121 @@
+# 2026-12-19: Gmail «verification» alert axını — səs-küylü qaydaların davranışı.
+# promtool test rules tests/prometheus/alert-noise.yml (CI: _lint.yml).
+rule_files:
+  - ../../docker/prometheus/alerts.yml
+evaluation_interval: 30s
+
+tests:
+  - name: Off-site not set up yet — weekly reminder only, no critical «metric missing»
+    interval: 1m
+    input_series:
+      - series: 'emsarena_offsite_backup_setup_pending{instance="172.18.0.1:9100",job="emsarena-node"}'
+        values: '1x240'
+    alert_rule_test:
+      - eval_time: 3h
+        alertname: OffsiteBackupMetricMissing
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: OffsiteBackupNotSetUp
+        exp_alerts: []
+      - eval_time: 3h
+        alertname: OffsiteBackupNotSetUp
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: "Off-site backup hələ qurulmayıb (həftəlik xatırlatma)"
+              description: "Serverdən kənar şifrəli nüsxə yoxdur — host diski itsə bütün backup-lar itir. Lazım olan: Backblaze B2 hesabı + bucket/açar, 4 GitHub sirri (OFFSITE_*), sonra `gh workflow run offsite-backup-setup.yml -f action=setup` (deployment.md §12)."
+
+  - name: Without the marker a missing off-site metric is still critical
+    interval: 1m
+    input_series:
+      - series: 'up{job="emsarena-node"}'
+        values: '1x240'
+    alert_rule_test:
+      - eval_time: 3h
+        alertname: OffsiteBackupMetricMissing
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: "Off-site backup metrikası yoxdur (timer qurulmayıb?)"
+              description: "emsarena-offsite-backup.timer serverdə aktiv deyil və ya node_exporter textfile qovluğu (/var/lib/node_exporter/textfile_collector) oxunmur. Quraşdırma: deployment.md §12 «Off-site copy»."
+      - eval_time: 3h
+        alertname: OffsiteBackupNotSetUp
+        exp_alerts: []
+
+  - name: Redis blocked clients scale with app replicas (14 replicas + workers is normal)
+    interval: 30s
+    input_series:
+      # 14 app replikası
+      - series: 'up{job="emsarena-app",instance="app-1"}'
+        values: '1x60'
+      - series: 'up{job="emsarena-app",instance="app-2"}'
+        values: '1x60'
+      - series: 'up{job="emsarena-app",instance="app-3"}'
+        values: '1x60'
+      - series: 'up{job="emsarena-app",instance="app-4"}'
+        values: '1x60'
+      - series: 'up{job="emsarena-app",instance="app-5"}'
+        values: '1x60'
+      - series: 'up{job="emsarena-app",instance="app-6"}'
+        values: '1x60'
+      - series: 'up{job="emsarena-app",instance="app-7"}'
+        values: '1x60'
+      - series: 'up{job="emsarena-app",instance="app-8"}'
+        values: '1x60'
+      - series: 'up{job="emsarena-app",instance="app-9"}'
+        values: '1x60'
+      - series: 'up{job="emsarena-app",instance="app-10"}'
+        values: '1x60'
+      - series: 'up{job="emsarena-app",instance="app-11"}'
+        values: '1x60'
+      - series: 'up{job="emsarena-app",instance="app-12"}'
+        values: '1x60'
+      - series: 'up{job="emsarena-app",instance="app-13"}'
+        values: '1x60'
+      - series: 'up{job="emsarena-app",instance="app-14"}'
+        values: '1x60'
+      # 0–15 dəq: iş saatı norması (14 BZPOPMIN + 3 BRPOP); 15 dəq-dən sonra real yığılma
+      - series: 'redis_blocked_clients{instance="redis_exporter:9121",job="emsarena-redis"}'
+        values: '17x30 45x30'
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: RedisBlockedClients
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: RedisBlockedClients
+        exp_alerts:
+          - exp_labels: {instance: "redis_exporter:9121", job: emsarena-redis, severity: warning}
+            exp_annotations:
+              summary: "Redis-də bloklanmış klientlər var"
+              description: "45 klient bloklanıb (BLPOP və s.) — gecikmə artımına işarə ola bilər."
+
+  - name: Exam attempt 5xx alert matches the route-pattern path label (PR 760)
+    interval: 30s
+    input_series:
+      - series: 'http_requests_total{job="emsarena-app",method="POST",path="/exams/<slug:slug>/attempt/<int:attempt_id>/save/",status_code="500"}'
+        values: '0+1x60'
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: ExamAttemptServerErrors
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: "İmtahan cavab yazma (autosave/submit) 5xx qaytarır"
+              description: "Son 10 dəqiqədə imtahan attempt POST sorğularında server xətaları davam edir."
+
+  - name: Prometheus series — normal ~15k quiet, cardinality leak warns before OOM
+    interval: 1m
+    input_series:
+      - series: 'prometheus_tsdb_head_series{instance="prometheus:9090",job="emsarena-prometheus"}'
+        values: '15000x30 400000x40'
+    alert_rule_test:
+      - eval_time: 29m
+        alertname: PrometheusSeriesHigh
+        exp_alerts: []
+      - eval_time: 65m
+        alertname: PrometheusSeriesHigh
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: "Prometheus seriya sayı normadan 10 dəfə çoxdur"
+              description: "400000 aktiv seriya (normal ~15 k). Yeni metrik etiketində sərhədsiz dəyər (istifadəçi adı, xam yol, id) var — `topk(10, count by (__name__)({__name__=~\".+\"}))` ilə tapın. Düzəlməsə Prometheus yaddaşı dolub OOM olacaq və yalançı TargetDown məktubları başlayacaq."
