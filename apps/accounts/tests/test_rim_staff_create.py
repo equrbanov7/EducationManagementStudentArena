@@ -6,6 +6,7 @@ from apps.accounts.models import UserProfile
 from apps.accounts.services.rim import RimAccessError
 from apps.accounts.services.rim import create as service
 from apps.accounts.services.rim.create_options import search_catalog
+from apps.accounts.services.rim.create_staff import staff_roles
 from apps.audit.models import AuditLog
 from apps.organizations.models import Membership, Organization, OrgUnit, Role
 from apps.registrar.models import StudentAcademicRecord
@@ -44,6 +45,28 @@ class RimStaffCreateTests(RimCreateBase):
         audit = AuditLog.objects.get(organization=self.org, resource_id=str(user.pk))
         self.assertNotIn(result["password"], str(audit.changes))
         self.assertEqual(audit.changes["kind"], "staff")
+
+    def test_organization_wide_role_keeps_the_chosen_unit_as_workplace_only(self):
+        """Sahib 2026-12-19: «İmtahan mərkəzi işçisi» + «İmtahan Mərkəzi» — xəta yox, bölmə iş yeri kimi qalır."""
+        role = self.org.roles.filter(scope_type=RoleScopeType.ORGANIZATION, name="exam_center_staff").first()
+        if role is None:
+            role = Role.objects.create(
+                organization=self.org,
+                name="exam_center_staff_t",
+                display_name="İmtahan mərkəzi işçisi",
+                level=20,
+                scope_type=RoleScopeType.ORGANIZATION,
+                permissions=["exam_center.view"],
+            )
+        actor = self.actor_for(self.rim)
+        if str(role.pk) not in {str(r.pk) for r in staff_roles(actor)}:
+            self.skipTest("rol bu fixture-də RİM-in təyin edə biləcəyi siyahıda deyil")
+        result = service.create_account(actor, kind="staff", data=self.payload(role=str(role.pk)))
+        user = User.objects.get(pk=result["user_id"])
+        membership = Membership.objects.get(user=user, organization=self.org)
+        self.assertEqual(membership.role_id, role.pk)
+        self.assertIsNone(membership.scope_unit_id)
+        self.assertEqual(UserProfile.objects.get(user=user).department, self.chair.name)
 
     def test_role_and_unit_invalid_or_cross_tenant_values_cannot_create_account(self):
         other_org = Organization.objects.create(

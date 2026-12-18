@@ -81,9 +81,10 @@ def validate_staff_assignment(actor, data, draft):
             draft.errors["unit"] = pgettext(_CTX, "Bölmə tapılmadı və ya icazə əhatənizdən kənardadır.")
     if role.scope_type == RoleScopeType.UNIT and unit is None:
         draft.errors.setdefault("unit", pgettext(_CTX, "Bu vəzifə üçün kafedra və ya bölmə seçin."))
-    if role.scope_type == RoleScopeType.ORGANIZATION and raw_unit:
-        draft.errors["unit"] = pgettext(_CTX, "Bu rol təşkilatı bütövlükdə əhatə edir; bölmə sahəsini boş saxlayın.")
-    draft.scope_unit = unit
+    # Sahib 2026-12-19 («o bölməyə aid işçidir, onu seçməliyəm»): təşkilat əhatəli rolda (məs. «İmtahan mərkəzi
+    # işçisi») seçilən bölmə XƏTA deyil — işçinin İŞ YERİ kimi profilə yazılır, üzvlük isə təşkilat əhatəli qalır
+    # (bölmə səlahiyyəti daraltmır). Bölmə əhatəli rolda bölmə əvvəlki kimi üzvlüyün əhatəsidir.
+    draft.scope_unit = None if role.scope_type == RoleScopeType.ORGANIZATION else unit
     # Sahib 2026-12-18: «Vəzifə» ayrıca seçicidir (``positions``); seçilməyibsə vəzifə rolun adıdır (köhnə davranış).
     draft.values["title"] = draft.values.get("title") or str(role_label(role))
     draft.values["department"] = unit.name if unit else ""
