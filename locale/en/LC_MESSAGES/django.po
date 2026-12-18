@@ -129562,9 +129562,10 @@ msgctxt "registrar.journal"
 msgid "bal dərs bitənədək dəyişdirilə bilər; boş xanaya dərsdən sonra %(e)s ərzində yazılır."
 msgstr "a score can be changed until the lesson ends; an empty cell can be filled in within %(e)s after the lesson."
 
+#, python-format
 msgctxt "registrar.journal_timing"
-msgid "bal dərs bitdikdən sonra dəyişdirilmir"
-msgstr "a score cannot be changed after the lesson ends"
+msgid "bal dərs bitəndə, dərsdən sonra yazılıbsa yazıldıqdan %(w)s sonra kilidlənir"
+msgstr "a score locks when the lesson ends, or %(w)s after it is entered if entered after the lesson"
 
 #, python-format
 msgctxt "registrar.journal_timing"
@@ -129588,8 +129589,8 @@ msgstr "This cell is locked: %(reason)s. You entered it on %(when)s, %(elapsed)s
 
 #, python-format
 msgctxt "registrar.journal_timing"
-msgid "Bu xana kilidlənib: %(reason)s. Dərs %(end)s bitib, balı %(when)s yazmısınız. Düzəliş üçün RİM-ə müraciət edin."
-msgstr "This cell is locked: %(reason)s. The lesson ended on %(end)s; you entered the score on %(when)s. To correct it, contact the Registrar's Office (RİM)."
+msgid "Bu xana kilidlənib: %(reason)s. Dərs %(end)s bitib, balı %(when)s yazmısınız, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "This cell is locked: %(reason)s. The lesson ended on %(end)s; you entered the score on %(when)s, %(elapsed)s ago. To correct it, contact the Registrar's Office (RİM)."
 
 #, python-format
 msgctxt "registrar.journal_timing"

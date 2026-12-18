@@ -129759,9 +129759,10 @@ msgctxt "registrar.journal"
 msgid "bal dərs bitənədək dəyişdirilə bilər; boş xanaya dərsdən sonra %(e)s ərzində yazılır."
 msgstr "балл можно изменить до конца занятия; пустую ячейку можно заполнить в течение %(e)s после занятия."
 
+#, python-format
 msgctxt "registrar.journal_timing"
-msgid "bal dərs bitdikdən sonra dəyişdirilmir"
-msgstr "балл нельзя изменить после окончания занятия"
+msgid "bal dərs bitəndə, dərsdən sonra yazılıbsa yazıldıqdan %(w)s sonra kilidlənir"
+msgstr "балл блокируется по окончании занятия, а если внесён после занятия — через %(w)s после внесения"
 
 #, python-format
 msgctxt "registrar.journal_timing"
@@ -129785,8 +129786,8 @@ msgstr "Ячейка заблокирована: %(reason)s. Вы внесли �
 
 #, python-format
 msgctxt "registrar.journal_timing"
-msgid "Bu xana kilidlənib: %(reason)s. Dərs %(end)s bitib, balı %(when)s yazmısınız. Düzəliş üçün RİM-ə müraciət edin."
-msgstr "Ячейка заблокирована: %(reason)s. Занятие закончилось %(end)s, балл внесён %(when)s. Для исправления обратитесь в РИМ."
+msgid "Bu xana kilidlənib: %(reason)s. Dərs %(end)s bitib, balı %(when)s yazmısınız, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Ячейка заблокирована: %(reason)s. Занятие закончилось %(end)s, балл внесён %(when)s, прошло %(elapsed)s. Для исправления обратитесь в РИМ."
 
 #, python-format
 msgctxt "registrar.journal_timing"

@@ -227,7 +227,10 @@ class ScoreServiceTest(_ServiceBase):
             for status, score in (("present", ""), ("absent", None), ("present", "7")):
                 result = self._save(status, score)
                 self.assertEqual((result["written"], result["locked"]), (0, 1))
-                self.assertIn("bal dərs bitdikdən sonra dəyişdirilmir", result["locked_reason"])
+                self.assertIn(
+                    "bal dərs bitəndə, dərsdən sonra yazılıbsa yazıldıqdan 15 dəqiqə sonra kilidlənir",
+                    result["locked_reason"],
+                )
             self.assertEqual(self._mark().score, Decimal("9"))
             cell = self._cell()
             self.assertEqual((cell["locked"], cell["writable"], cell["lock_reason"]), (True, False, "score"))
@@ -366,8 +369,9 @@ class MessageTest(TestCase):
         mark = _mark(_at(self.day, 10, 5), score=Decimal("8"))
         self.assertEqual(
             journal_cell_locks.cell_message(W.LOCK_SCORE, mark=mark, lesson=lesson, now=_at(self.day, 12, 0)),
-            "Bu xana kilidlənib: bal dərs bitdikdən sonra dəyişdirilmir. Dərs 07.12.2026 11:20-də bitib, balı "
-            "07.12.2026 10:05-də yazmısınız. Düzəliş üçün RİM-ə müraciət edin.",
+            "Bu xana kilidlənib: bal dərs bitəndə, dərsdən sonra yazılıbsa yazıldıqdan 15 dəqiqə sonra kilidlənir. "
+            "Dərs 07.12.2026 11:20-də bitib, balı 07.12.2026 10:05-də yazmısınız, 1 saat keçib. Düzəliş üçün RİM-ə "
+            "müraciət edin.",
         )
 
     def test_ie_and_empty_messages(self):

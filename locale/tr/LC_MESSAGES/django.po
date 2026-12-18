@@ -128660,9 +128660,10 @@ msgctxt "registrar.journal"
 msgid "bal dərs bitənədək dəyişdirilə bilər; boş xanaya dərsdən sonra %(e)s ərzində yazılır."
 msgstr "puan ders bitene kadar değiştirilebilir; boş hücre dersten sonra %(e)s içinde doldurulabilir."
 
+#, python-format
 msgctxt "registrar.journal_timing"
-msgid "bal dərs bitdikdən sonra dəyişdirilmir"
-msgstr "puan ders bittikten sonra değiştirilemez"
+msgid "bal dərs bitəndə, dərsdən sonra yazılıbsa yazıldıqdan %(w)s sonra kilidlənir"
+msgstr "puan ders bitince, dersten sonra yazıldıysa yazıldıktan %(w)s sonra kilitlenir"
 
 #, python-format
 msgctxt "registrar.journal_timing"
@@ -128686,8 +128687,8 @@ msgstr "Bu hücre kilitlendi: %(reason)s. Bunu %(when)s tarihinde yazdınız, %(
 
 #, python-format
 msgctxt "registrar.journal_timing"
-msgid "Bu xana kilidlənib: %(reason)s. Dərs %(end)s bitib, balı %(when)s yazmısınız. Düzəliş üçün RİM-ə müraciət edin."
-msgstr "Bu hücre kilitlendi: %(reason)s. Ders %(end)s tarihinde bitti, puanı %(when)s tarihinde yazdınız. Düzeltme için RİM'e başvurun."
+msgid "Bu xana kilidlənib: %(reason)s. Dərs %(end)s bitib, balı %(when)s yazmısınız, %(elapsed)s keçib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Bu hücre kilitlendi: %(reason)s. Ders %(end)s tarihinde bitti, puanı %(when)s tarihinde yazdınız, %(elapsed)s geçti. Düzeltme için RİM'e başvurun."
 
 #, python-format
 msgctxt "registrar.journal_timing"
