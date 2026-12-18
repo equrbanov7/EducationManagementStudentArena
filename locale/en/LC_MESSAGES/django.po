@@ -133302,3 +133302,7 @@ msgstr "Most failed for absences — subjects"
 msgctxt "exams.center.stats.results"
 msgid "Ən çox q/b-dən kəsilən — müəllimlər"
 msgstr "Most failed for absences — teachers"
+
+msgctxt "applications.transition"
+msgid "Bu müraciət artıq bağlanıb — başqası cavab verib. Səhifəni yeniləyin."
+msgstr "This application has already been closed — someone else has answered it. Please refresh the page."

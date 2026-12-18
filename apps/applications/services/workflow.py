@@ -52,6 +52,7 @@ def _authorize(user, application, rule):
     """Aktor tipinə görə icazə — fail-closed."""
     if rule.actor == ACTOR_HANDLER:
         if not access.can_act(user, application):
+            access.raise_if_closed_for_handler(user, application)  # MR-001976: «şöbənizdə deyil» yox
             raise TransitionDenied("permission.not_handler", pgettext(_CTX, "Bu müraciət sizin şöbənizdə deyil."))
         return
     if not access.is_sender(user, application):
@@ -61,10 +62,9 @@ def _authorize(user, application, rule):
 def _take_into_review(user, application, rule):
     """«Yeni» müraciətə BİRBAŞA qərar → əvvəlcə «Baxılır» (SEEN hadisəsi ilə) — 2026-10-26.
 
-    Cari şöbənin emalçısı üçün bu keçidi detalın açılışı edir; RİM isə başqa şöbənin
-    müraciətini açanda keçid QƏSDƏN baş vermir (şöbənin «Yeni» nişanı itməsin). RİM cavab
-    verəndə isə müraciət «Yeni»dən birbaşa həll/yönləndirmə ala bilməlidir — status maşını
-    ``submitted``-dən qərar qəbul etmir, ona görə zaman xəttinə əvvəlcə «Baxışa götürüldü» yazılır.
+    Cari şöbənin emalçısı üçün bu keçidi detalın açılışı edir; RİM başqa şöbənin müraciətini açanda keçid QƏSDƏN
+    olmur («Yeni» nişanı itməsin). RİM cavab verəndə müraciət «Yeni»dən birbaşa həll/yönləndirmə almalıdır — status
+    maşını ``submitted``-dən qərar qəbul etmir, ona görə əvvəlcə «Baxışa götürüldü» yazılır.
     """
     if rule.actor != ACTOR_HANDLER or application.status != ApplicationStatus.SUBMITTED.value:
         return

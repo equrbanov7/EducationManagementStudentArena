@@ -137,3 +137,17 @@ def test_short_subject_and_body_are_rejected_server_side(world):
             body="qısa",
         )
     assert set(excinfo.value.message_dict) == {"subject", "body"}
+
+
+def test_rim_answering_an_already_closed_application_is_told_it_is_closed(world, application):
+    """Sahib 2026-12-18 (MR-001976): RİM cavab yazarkən müraciəti başqası bağlamışdı — mesaj «şöbənizdə deyil» idi."""
+    workflow.resolve(application=application, user=world["rim"], text="Cavab verildi, fənn bloku izah olundu.")
+    application.refresh_from_db()
+    with pytest.raises(TransitionDenied) as excinfo:
+        workflow.resolve(application=application, user=world["rim"], text="İkinci cavab — artıq bağlanıb.")
+    assert excinfo.value.code == "status.closed"
+    assert "artıq bağlanıb" in str(excinfo.value)
+    # Kənar istifadəçi bağlı müraciətdə də köhnə səbəbi alır (status sızmır).
+    with pytest.raises(TransitionDenied) as excinfo:
+        workflow.resolve(application=application, user=world["student"], text="Özüm həll etdim, bağlayıram.")
+    assert excinfo.value.code == "permission.not_handler"

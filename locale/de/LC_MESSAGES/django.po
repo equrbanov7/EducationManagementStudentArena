@@ -134987,3 +134987,7 @@ msgstr "Meiste Ausfälle wegen Fehlzeiten — Fächer"
 msgctxt "exams.center.stats.results"
 msgid "Ən çox q/b-dən kəsilən — müəllimlər"
 msgstr "Meiste Ausfälle wegen Fehlzeiten — Lehrkräfte"
+
+msgctxt "applications.transition"
+msgid "Bu müraciət artıq bağlanıb — başqası cavab verib. Səhifəni yeniləyin."
+msgstr "Dieser Antrag ist bereits geschlossen — jemand anderes hat ihn beantwortet. Bitte laden Sie die Seite neu."

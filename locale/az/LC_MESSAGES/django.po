@@ -132483,3 +132483,7 @@ msgstr "Ən çox q/b-dən kəsilən — fənlər"
 msgctxt "exams.center.stats.results"
 msgid "Ən çox q/b-dən kəsilən — müəllimlər"
 msgstr "Ən çox q/b-dən kəsilən — müəllimlər"
+
+msgctxt "applications.transition"
+msgid "Bu müraciət artıq bağlanıb — başqası cavab verib. Səhifəni yeniləyin."
+msgstr "Bu müraciət artıq bağlanıb — başqası cavab verib. Səhifəni yeniləyin."
