@@ -121,3 +121,35 @@ def _normalise_path(path: str) -> str:
         path,
     )
     return path
+
+
+#: Label for a request whose path matches no URL pattern (scanner noise, typos).
+UNMATCHED_ROUTE = "<unmatched>"
+
+
+def route_label(request) -> str:
+    """Bounded ``path`` label: the URL *pattern* the request matched, not the raw path.
+
+    2026-12-18: the raw-path label (even normalised) grew without limit — every
+    username/slug/code in a URL and every scanner path (``/.env``, ``/wp-admin/…``)
+    became a new label set in every app replica. With 14 replicas and several
+    rolling deploys a day Prometheus reached 1.5 M series, was OOM-killed and
+    e-mailed false «TargetDown» alerts. The route pattern
+    (``/jurnal/<uuid:offering_id>/``) is bounded by the number of URL patterns;
+    paths that match nothing all share :data:`UNMATCHED_ROUTE`.
+    """
+    match = getattr(request, "resolver_match", None)
+    if match is None:
+        # Rejected before URL resolution (limiter/zone middleware) or a 404.
+        from django.urls import Resolver404, resolve
+
+        try:
+            match = resolve(request.path_info, urlconf=getattr(request, "urlconf", None))
+        except Resolver404:
+            return UNMATCHED_ROUTE
+        except Exception:  # noqa: BLE001 — metrics must never break a request
+            return UNMATCHED_ROUTE
+    route = getattr(match, "route", None)
+    if route:
+        return "/" + str(route).lstrip("/^")
+    return getattr(match, "view_name", None) or UNMATCHED_ROUTE

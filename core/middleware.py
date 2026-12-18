@@ -113,10 +113,11 @@ class MetricsMiddleware:
     """Middleware that records Prometheus metrics for every HTTP request.
 
     Tracks:
-    - ``http_requests_total`` – labelled by method, normalised path, and
+    - ``http_requests_total`` – labelled by method, URL route pattern, and
       response status code.
     - ``http_request_duration_seconds`` – latency histogram labelled by
-      method and normalised path.
+      method and URL route pattern (``core.metrics.route_label`` — bounded;
+      unmatched paths share one ``<unmatched>`` label).
 
     Place this middleware **after** ``RequestIdMiddleware`` in
     ``settings.MIDDLEWARE``::
@@ -132,27 +133,29 @@ class MetricsMiddleware:
     """
 
     _EXCLUDED_PATHS = frozenset({"/metrics/", "/ping/", "/health/"})
+    # Scanners send arbitrary verbs (PROPFIND, random words) — each would be a new label set.
+    _KNOWN_METHODS = frozenset({"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"})
 
     def __init__(self, get_response):
         self.get_response = get_response
         # Import lazily so that tests that do not install prometheus-client
         # can still import this module without errors.
-        from core.metrics import _normalise_path, http_request_duration_seconds, http_requests_total
+        from core.metrics import http_request_duration_seconds, http_requests_total, route_label
 
         self._requests_total = http_requests_total
         self._duration = http_request_duration_seconds
-        self._normalise = _normalise_path
+        self._route_label = route_label
 
     def __call__(self, request):
         path = request.path_info
         if path in self._EXCLUDED_PATHS:
             return self.get_response(request)
 
-        method = request.method or "UNKNOWN"
-        norm_path = self._normalise(path)
+        method = request.method if request.method in self._KNOWN_METHODS else "OTHER"
         start = time.perf_counter()
         response = self.get_response(request)
         elapsed = time.perf_counter() - start
+        norm_path = self._route_label(request)  # resolver_match is set only after the view ran
 
         status = str(response.status_code)
         self._requests_total.labels(method=method, path=norm_path, status_code=status).inc()
