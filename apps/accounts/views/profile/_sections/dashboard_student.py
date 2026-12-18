@@ -297,7 +297,8 @@ def student_scores(*, record, period, subjects, allowed_sections) -> dict | None
             empty=pgettext(_CTX, "Cari semestrdə bal yazılan fənniniz yoxdur."),
         )
     count = len(data_rows)
-    average = sum(row["entry_score"] for row in data_rows) / count
+    counted = [row["entry_score"] for row in data_rows if row.get("in_average", True)]  # 0 kreditli kurs yox
+    average = fmt_number(sum(counted) / len(counted)) if counted else "—"
     caps = {row["entry_max"] for row in data_rows}
     written = sum(1 for row in data_rows if any(item["score"] is not None for item in row["interim"]))
     subtitle = pgettext(_CTX, "Giriş balı — imtahana qədər toplanan bal (maks. %(max)s).") % {
@@ -308,7 +309,7 @@ def student_scores(*, record, period, subjects, allowed_sections) -> dict | None
         title,
         icon,
         stats=[
-            stat(pgettext(_CTX, "Orta giriş balı"), fmt_number(average), pgettext(_CTX, "fənlər üzrə")),
+            stat(pgettext(_CTX, "Orta giriş balı"), average, pgettext(_CTX, "fənlər üzrə")),
             stat(spec.title, "%s / %s" % (written, count), pgettext(_CTX, "fəndə yazılıb")),
         ],
         rows=[_score_row(row, period, spec) for row in data_rows[:SUBJECT_ROW_LIMIT]],

@@ -43,7 +43,15 @@ from django.db.models import Count, Exists, IntegerField, OuterRef, Q, Subquery,
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
-from apps.registrar import absence_limit, exam_eligibility, finals_batch, gradebook, interim_assessment, schedule
+from apps.registrar import (
+    absence_limit,
+    credit_source,
+    exam_eligibility,
+    finals_batch,
+    gradebook,
+    interim_assessment,
+    schedule,
+)
 from apps.registrar.models import (
     ComponentKind,
     CourseOffering,
@@ -253,6 +261,8 @@ def student_subjects(*, organization, record, period) -> dict:
                 "eligibility": eligibility,
                 "entry_score": entry,
                 "entry_max": int(cap),
+                # 0 kreditli kurs (KURS-ALMAN) orta bala düşmür — MR-001977
+                "in_average": credit_source.counts_in_average(credit_source.catalogue_credit(offering)),  # sorğusuz
                 "interim": _interim_items(result["spec"], kwargs["components"], scores, offering=offering),
             }
         )
