@@ -300,6 +300,27 @@ def can_act(user, application) -> bool:
     return is_universal_responder(user, application.organization)
 
 
+def raise_if_closed_for_handler(user, application) -> None:
+    """Emalçı/RİM açıq müraciətdə əməl edə bilərdi, amma müraciət artıq bağlanıb → «artıq bağlanıb» (sahib 2026-12-18).
+
+    MR-001976: RİM cavab yazarkən müraciəti başqası bağlamışdı, rədd mesajı «sizin şöbənizdə deyil» idi — yanlış izah.
+    İcazə qaydası dəyişmir; kənar istifadəçi bağlı müraciətdə də köhnə səbəbi alır (status sızmır)."""
+    from django.utils.translation import pgettext
+
+    from ..state_machine import TransitionDenied
+
+    if application.deleted_at is not None or application.is_open:
+        return
+    if getattr(user, "is_superuser", False) or is_current_handler(user, application):
+        pass
+    elif not is_universal_responder(user, application.organization):
+        return
+    raise TransitionDenied(
+        "status.closed",
+        pgettext("applications.transition", "Bu müraciət artıq bağlanıb — başqası cavab verib. Səhifəni yeniləyin."),
+    )
+
+
 def can_see_internal(user, application) -> bool:
     """Daxili qeydləri GÖRMƏ hüququ — statusdan ASILI DEYİL (QA 2026-09-05 APPLICATIONS-08).
 
@@ -432,6 +453,7 @@ __all__ = [
     "is_handler_anywhere",
     "is_sender",
     "is_universal_responder",
+    "raise_if_closed_for_handler",
     "responder_unit",
     "user_permissions",
     "visible_q",

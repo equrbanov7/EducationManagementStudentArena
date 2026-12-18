@@ -132393,3 +132393,7 @@ msgstr "Devamsızlıktan en çok kalan — dersler"
 msgctxt "exams.center.stats.results"
 msgid "Ən çox q/b-dən kəsilən — müəllimlər"
 msgstr "Devamsızlıktan en çok kalan — öğretmenler"
+
+msgctxt "applications.transition"
+msgid "Bu müraciət artıq bağlanıb — başqası cavab verib. Səhifəni yeniləyin."
+msgstr "Bu başvuru zaten kapatıldı — başka biri yanıtladı. Lütfen sayfayı yenileyin."
