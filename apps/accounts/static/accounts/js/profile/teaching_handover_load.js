@@ -350,8 +350,14 @@
         }
     });
 
-    if (window.EMSDelegate && typeof window.EMSDelegate.on === "function") {
-        window.EMSDelegate.on("change", "#thxConfirmDialog [data-thx-kind]", scheduleDialog);
-        window.EMSDelegate.on("change", "#thxConfirmDialog [data-thx-target]", scheduleDialog);
-    }
+    // EMSDelegate açarı ("change|#thxConfirmDialog [data-thx-kind]") teaching_handover.js-də artıq var;
+    // ikinci qeyd əvvəlkini ƏVƏZ edərdi (test_static_js_delegate_keys). Ona görə ayrıca, bir dəfə
+    // bağlanan (yuxarıdakı __emsThxLoadBound qoruyucusu) sənəd dinləyicisi — o, əsas işləyicidən sonra işləyir.
+    document.addEventListener("change", function (event) {
+        var origin = event.target;
+        if (origin && typeof origin.closest === "function" &&
+            origin.closest("#thxConfirmDialog [data-thx-kind], #thxConfirmDialog [data-thx-target]")) {
+            scheduleDialog();
+        }
+    });
 })(window, document);
