@@ -81,6 +81,26 @@ class PartTimeOneRuleTest(SimpleTestCase):
         detail = _activity(seminar=[10], lab=[10], bits=ak.BOTH, part=probe)
         self.assertEqual((detail.value, probe.calls), (Decimal("10.00"), 0))
 
+    def test_part_time_one_kind_in_split_subject_counts_whole(self):
+        """Sahib 2026-12-18 (MR-001986): fəndə seminar + lab, qiyabinin yalnız 1 seminar balı (9) → 9, 4,50 yox."""
+        detail = _activity(seminar=[9], bits=ak.BOTH, part=True)
+        self.assertEqual((detail.value, detail.split, detail.missing), (Decimal("9.00"), False, 0))
+        self.assertEqual(_activity(lab=[8, 10], bits=ak.BOTH, part=True).value, Decimal("9.00"))
+        # Əyani tələbədə 5 + 5 bölgüsü dəyişmir.
+        for part in (False, None):
+            with self.subTest(part=part):
+                self.assertEqual(_activity(seminar=[9], bits=ak.BOTH, part=part).value, Decimal("4.50"))
+        # Qiyabidə iki növdə də bal varsa bölgü qalır (flag oxunmur).
+        probe = _Probe(True)
+        self.assertEqual(_activity(seminar=[10], lab=[6], bits=ak.BOTH, part=probe).value, Decimal("8.00"))
+        self.assertEqual(probe.calls, 0)
+
+    def test_part_time_whole_kind_follows_the_switch(self):
+        self.assertTrue(ak.part_time_whole_kind(True, MIN, PART_MIN))
+        self.assertFalse(ak.part_time_whole_kind(True, MIN, MIN))  # qiyabi açarı söndürülüb
+        self.assertFalse(ak.part_time_whole_kind(False, MIN, PART_MIN))
+        self.assertFalse(ak.part_time_whole_kind(None, MIN, PART_MIN))
+
     def test_effective_min_count(self):
         self.assertEqual(ak.effective_min_count(MIN, 1, True, PART_MIN), PART_MIN)
         self.assertEqual(ak.effective_min_count(MIN, 1, False, PART_MIN), MIN)

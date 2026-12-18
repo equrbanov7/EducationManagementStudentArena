@@ -6,6 +6,8 @@ Sahib: «10 bal seminar … fəndə laboratoriya da varsa 5 + 5».  Midterm reji
 * yalnız laboratoriya       → aktivlik = laboratoriya ortası (≤ 10);
 * seminar VƏ laboratoriya   → aktivlik = ``round2(min(seminar ortası, 10) / 2) + round2(min(lab ortası, 10) / 2)``;
   balı olmayan növ 0 verir (məs. hələ lab balı yoxdursa yalnız seminarın yarısı sayılır).
+  QİYABİ istisna (sahib 2026-12-18, MR-001986): qiyabi tələbənin balı yalnız bir növdədirsə o növ bütöv sayılır
+  (1 seminar 9 → 9, 4,50 yox) — :func:`part_time_whole_kind`.
 
 MİNİMUM 2 QİYMƏT (sahib 2026-12-02): «tələbənin 2 seminar alma məcburiyyəti olsun».  Tək növlü (və ya birgə orta)
 hesabda məxrəc ``max(qiymət sayı, 2)``-dir — çatışmayan qiymət 0 sayılır: yalnız seminar, 1 qiymət 10 → (10 + 0) / 2
@@ -180,6 +182,20 @@ def effective_min_count(min_count, count, part_time=None, part_time_min_count=No
     return part_min if resolve_part_time(part_time) else min_count
 
 
+def part_time_whole_kind(part_time, min_count, part_time_min_count) -> bool:
+    """Qiyabi tələbənin balı seminar + lab fənnində YALNIZ bir növdədirsə o növ BÜTÖV sayılır (sahib 2026-12-18).
+
+    MR-001986: 1 seminar balı (9), lab balı yoxdur → 5 + 5 bölgüsü 4,50 verirdi; sahib: «bütöv sayılsın, 9 olsun».
+    Qiyabi qaydası (``academic.activity_part_time_one``) söndürülübsə (qiyabi minimumu əyanidən az deyil) bölgü qalır
+    — :func:`effective_min_count` ilə eyni açar.  Qiyabi əlaməti yalnız bu halda (bir növdə bal, fəndə iki növ) oxunur.
+    """
+    if part_time is None or part_time_min_count is None or int(part_time_min_count or 0) >= int(min_count or 0):
+        return False
+    from apps.registrar.part_time import resolve as resolve_part_time
+
+    return bool(resolve_part_time(part_time))
+
+
 def activity(
     totals: LessonTotals,
     bits=None,
@@ -200,7 +216,9 @@ def activity(
     label_bits = None
     if split_enabled and own:
         kinds = own if own == BOTH else own | resolve(bits)
-        if kinds & BOTH == BOTH:
+        if kinds & BOTH == BOTH and not (
+            own != BOTH and part_time_whole_kind(part_time, min_count, part_time_min_count)
+        ):
             sem_part = half_part(totals.seminar, totals.seminar_count)
             lab_part = half_part(totals.lab, totals.lab_count)
             return ActivityDetail(sem_part + lab_part, True, sem_mean, lab_mean, sem_part, lab_part, BOTH)
