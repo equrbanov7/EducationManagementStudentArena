@@ -47,8 +47,9 @@ on:
           - org_tree_probe
           - db_lock_probe
           - appeal_answer_probe
+          - fix_admission_year_1950
       apply:
-        description: "exam_day_seed / legacy_expelled_access / mark_exam_halls üçün: faktiki yaz (işarələnməsə dry-run)"
+        description: "exam_day_seed / legacy_expelled_access / mark_exam_halls / fix_admission_year_1950 üçün: faktiki yaz (işarələnməsə dry-run)"
         required: false
         type: boolean
         default: false
@@ -166,7 +167,7 @@ jobs:
           case "$SCRIPT_NAME" in
             exam_day_probe|exam_day_probe2|exam_day_probe3|exam_day_seed|exam_day_import_questions|exam_day_verify_login) ;;
             exam_activity_probe|restore_slow_probe|live_smoke_probe|student_status_probe|academic_data_probe|exam_journal_gap_probe|student_lookup_probe|teacher_load_probe|org_tree_probe|db_lock_probe|appeal_answer_probe) ;;
-            legacy_expelled_access|mark_exam_halls) ;;
+            legacy_expelled_access|mark_exam_halls|fix_admission_year_1950) ;;
             *) echo "İcazəsiz skript: $SCRIPT_NAME" >&2; exit 1 ;;
           esac
 
@@ -178,8 +179,9 @@ jobs:
           # bütöv exec etdiyi üçün iki faylı birləşdirmək kifayətdir — data
           # konteynerə köçürülməli deyil.
           payload="$script"
-          if [ "$SCRIPT_NAME" = "exam_day_import_questions" ]; then
+          if [ "$SCRIPT_NAME" = "exam_day_import_questions" ] || [ "$SCRIPT_NAME" = "fix_admission_year_1950" ]; then
             data="$ops/data/mm_questions.py"
+            [ "$SCRIPT_NAME" = "exam_day_import_questions" ] || data="$ops/data/admission_year_1950.py"
             test -f "$data" || { echo "Data tapılmadı: $data" >&2; exit 1; }
             payload="$RUNNER_TEMP/payload.py"
             cat "$data" "$script" > "$payload"
