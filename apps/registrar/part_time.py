@@ -103,6 +103,55 @@ def resolve(value) -> bool:
     return bool(value)
 
 
+#: Təşkilatın qiyabi qruplarının keşi: ``organization_id → (vaxt, qiyabi qrup id-ləri)``. ``offering_is_part_time``
+#: səviyyə qaydasının 37 çağırış yerindən (döngülərdə) çağırılır — təşkilat başına TƏK sorğu, qısa müddət saxlanılır
+#: (qrupun forması dəyişəndə ≤ TTL gecikmə; qrup obyekti yaddaşdadırsa həmişə dəqiq, sorğusuz).
+_GROUP_FORM_TTL_SECONDS = 120
+_group_form_cache: dict = {}
+
+
+def _settings_part_time(settings) -> bool:
+    return isinstance(settings, dict) and settings.get("education_form") == PART_TIME
+
+
+def _part_time_group_ids(organization_id) -> frozenset:
+    import time
+
+    now = time.monotonic()
+    hit = _group_form_cache.get(organization_id)
+    if hit is not None and now - hit[0] < _GROUP_FORM_TTL_SECONDS:
+        return hit[1]
+    from apps.organizations.models import OrgUnit
+
+    ids = frozenset(
+        str(pk)
+        for pk in OrgUnit.objects.filter(
+            organization_id=organization_id, settings__education_form=PART_TIME
+        ).values_list("pk", flat=True)
+    )
+    _group_form_cache[organization_id] = (now, ids)
+    return ids
+
+
+def offering_is_part_time(offering) -> bool:
+    """Açılış QİYABİ qrupun jurnalıdır (``OrgUnit.settings.education_form = part_time``, qrup kodu qaydası).
+
+    Sahib 2026-12-18: «Xarici dildə işgüzar və akademik kommunikasiya-1/2/3» əyanilərdə 10 + 10 + 10 / 70-dir,
+    qiyabilərdə isə universitet standartı — Midterm 30 (bax :func:`apps.registrar.language_level_grading.is_level`).
+    Qrup yaddaşdadırsa sorğusuz; deyilsə təşkilatın qiyabi qrupları bir sorğu ilə (keşlə) oxunur."""
+    group_id = getattr(offering, "group_id", None)
+    if group_id is None:
+        return False
+    state = getattr(offering, "_state", None)
+    group = state.fields_cache.get("group") if state is not None else None
+    if group is not None:
+        return _settings_part_time(getattr(group, "settings", None))
+    organization_id = getattr(offering, "organization_id", None)
+    if organization_id is None:
+        return False
+    return str(group_id) in _part_time_group_ids(organization_id)
+
+
 class PendingPartTime:
     """Toplu dəstin tələbələri — İLK ehtiyacda hamısı təşkilat başına TƏK sorğu ilə oxunur.
 
@@ -151,6 +200,7 @@ __all__ = [
     "PendingPartTime",
     "intensive_or",
     "is_intensive",
+    "offering_is_part_time",
     "part_time_q",
     "part_time_student_ids",
     "resolve",

@@ -45,11 +45,25 @@ def is_level(offering):
     (giriş 0–50) aparılıb və imtahansız qalıb — sahib 2026-11-09: onlar adi fənn kimi oxunur, yekun = giriş balı
     (bax :func:`apps.registrar.finals.compute_final_result`). Ad yoxlaması üçün :func:`is_level_name` qalır.
     Sahib 2026-11-22: səviyyəsiz «Xarici dildə işgüzar … kommunikasiya-1/2/3» də (:func:`is_graded_name`).
+    Sahib 2026-12-18: qiyabi qrupun jurnalı istisnadır (:func:`part_time_offering`) — standart qayda, Midterm 30.
     """
     subject = getattr(offering, "subject", None)
     if subject is None or not is_graded_name(getattr(subject, "name", "")):
         return False
+    if part_time_offering(offering):
+        return False
     return level_era(offering)
+
+
+def part_time_offering(offering) -> bool:
+    """Qiyabi qrupun jurnalı — səviyyə / işgüzar kommunikasiya profili (10 + 10 + 10 / 70) ona AİD DEYİL.
+
+    Sahib 2026-12-18: «əyanilərdə 10 bal etmişik, bu düzdür; qiyabilər üçün 30 baldan hesablanır — qiyabi keçirsə
+    bu fənləri 10 bal etdiklərimiz 30 olacaq, bu ancaq qiyabilərə aiddir». Qiyabi jurnal universitet standartında
+    qalır: davamiyyət 10 + fəallıq 10 + Midterm 30 = 50, imtahan 50, qayıb həddi saatın 25%-i."""
+    from .part_time import offering_is_part_time
+
+    return offering_is_part_time(offering)
 
 
 def uses_qb_count_limit(offering) -> bool:
@@ -125,7 +139,10 @@ def entry_cap(subject_name, configured):
 def offering_entry_cap(offering, configured):
     """Açılışın giriş tavanı: :func:`entry_cap` + dövrü qüvvədə olan səviyyəsiz işgüzar kommunikasiya fənni (30)."""
     subject = getattr(offering, "subject", None)
-    cap = entry_cap(getattr(subject, "name", ""), configured)
+    name = getattr(subject, "name", "")
+    if is_graded_name(name) and part_time_offering(offering):
+        return configured  # qiyabi jurnal — standart giriş tavanı (sahib 2026-12-18)
+    cap = entry_cap(name, configured)
     return ENTRY_MAX if cap != ENTRY_MAX and is_level(offering) else cap
 
 

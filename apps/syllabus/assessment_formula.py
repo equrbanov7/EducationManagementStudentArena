@@ -128,7 +128,7 @@ def activity_kinds_for_offering(offering) -> tuple[str, ...]:
     """Açılışın fəaliyyət növləri — səviyyə fənni → dərs yükü sətri → cədvəl slotu → defolt."""
     if offering is None:
         return (SEMINAR,)
-    if _is_level_subject(getattr(offering, "subject", None)):
+    if _is_level_subject(getattr(offering, "subject", None)) and not _part_time_offering(offering):
         return (LEVEL,)
     kinds: set[str] = set()
     try:
@@ -163,9 +163,25 @@ def _is_level_subject(subject) -> bool:
     return graded_level_name(getattr(subject, "name", ""))
 
 
+def _part_time_offering(offering) -> bool:
+    """Qiyabi qrupun jurnalı (``OrgUnit.settings.education_form = part_time``) — sahib 2026-12-18: səviyyə /
+    işgüzar kommunikasiya düsturu (10/10/10/70) qiyabilərə aid deyil, standart düstur (Midterm 30) işləyir.
+    Registrar-ın ``part_time.offering_is_part_time`` güzgüsü (bu paket registrar-ı import etmir)."""
+    if offering is None or getattr(offering, "group_id", None) is None:
+        return False
+    settings = getattr(getattr(offering, "group", None), "settings", None)
+    return isinstance(settings, dict) and settings.get("education_form") == "part_time"
+
+
 def activity_kinds_for_syllabus(syllabus) -> tuple[str, ...]:
-    """Sillabusun fəaliyyət növləri — açılışı yoxdursa da fənn səviyyə fənnidirsə ``(level,)``."""
-    if syllabus is not None and getattr(syllabus, "subject_id", None) and _is_level_subject(syllabus.subject):
+    """Sillabusun fəaliyyət növləri — açılışı yoxdursa da fənn səviyyə fənnidirsə ``(level,)`` (qiyabi açılış istisna)."""
+    offering = getattr(syllabus, "offering", None) if getattr(syllabus, "offering_id", None) else None
+    if (
+        syllabus is not None
+        and getattr(syllabus, "subject_id", None)
+        and _is_level_subject(syllabus.subject)
+        and not _part_time_offering(offering)
+    ):
         return (LEVEL,)
     return activity_kinds_for_offering(getattr(syllabus, "offering", None))
 

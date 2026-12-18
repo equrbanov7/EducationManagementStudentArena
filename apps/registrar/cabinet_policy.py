@@ -169,7 +169,14 @@ def level_assessment_weights_view(rows) -> dict | None:
     from core import language_business_rule as business
     from core import language_level_rule as levels
 
-    names = [getattr(row.get("subject"), "name", "") for row in rows or ()]
+    from .language_level_grading import part_time_offering
+
+    # Qiyabi qrupun jurnalı standart qaydadadır (sahib 2026-12-18) — zolaq yalnız profil sətirlərindən qurulur.
+    names = [
+        getattr(row.get("subject"), "name", "")
+        for row in rows or ()
+        if not part_time_offering(getattr(row.get("enrollment"), "offering", None))
+    ]
     names = [name for name in names if business.graded_level_name(name)]  # səviyyəsiz işgüzar kommunikasiya da
     if not names:
         return None

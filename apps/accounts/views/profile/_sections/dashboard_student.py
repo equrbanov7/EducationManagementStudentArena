@@ -228,6 +228,18 @@ def _score_row(row, period, spec) -> dict:
     }
 
 
+def _profile_cap(cap) -> bool:
+    """Sətrin giriş tavanı profilinkidir (30) və ya bilinmir; qiyabi jurnalın standart tavanı (50) profili istisna edir."""
+    from core import language_level_rule as levels
+
+    if cap is None:
+        return True
+    try:
+        return Decimal(str(cap)) == levels.ENTRY_MAX
+    except (ArithmeticError, ValueError, TypeError):
+        return False
+
+
 def _interim_notice(spec, data_rows) -> str:
     """Aralıq qiymətləndirmənin izahı; xarici dil səviyyə fənnində midterm 0–10-dur (sahib 2026-11-08).
 
@@ -239,7 +251,8 @@ def _interim_notice(spec, data_rows) -> str:
         return spec.description
     from core.language_business_rule import graded_level_name  # səviyyəsiz işgüzar kommunikasiya da (2026-11-22)
 
-    level = [graded_level_name(row.get("subject_name")) for row in data_rows]
+    # Qiyabi jurnalda bu fənlər standartdadır (sahib 2026-12-18) — sətrin öz giriş tavanı (30 = profil) həlledicidir.
+    level = [graded_level_name(row.get("subject_name")) and _profile_cap(row.get("entry_max")) for row in data_rows]
     if level and all(level):
         return pgettext("registrar.interim", "Midterm — aralıq imtahan (0–%(max)s bal)") % {"max": levels.MIDTERM_MAX}
     if any(level):
