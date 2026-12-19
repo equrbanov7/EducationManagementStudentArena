@@ -178,7 +178,9 @@ def exam_center_stats_ai(request):
         "applied_filters": {
             "year": (request.GET.get("year") or "").strip(),
             "exam_type": (request.GET.get("type") or "").strip(),
-            "student_search": (request.GET.get("q") or "").strip(),
+            # Audit 2026-12-19: axtarış xanasına şəxsin adı / FİN yazıla bilər — AI-a mətn yox,
+            # yalnız «axtarış tətbiq olunub» bayrağı gedir (bax people/analytics_ai.py ağ siyahısı).
+            "student_search_applied": bool((request.GET.get("q") or "").strip()),
         },
     }
     result = generate_exam_statistics_summary(
