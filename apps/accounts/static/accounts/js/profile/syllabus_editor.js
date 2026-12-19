@@ -352,7 +352,9 @@
             })
             .catch(function (error) {
                 var message = error && error.payload && error.payload.error;
-                toast(el, message || i18n(el, "blocked"));
+                // QA 2026-12-19 (H/B2): cavab yoxdursa (internet) «çatışmayan tələblər» yox, bağlantı mesajı.
+                var offline = !(error && error.status) || (window.navigator && window.navigator.onLine === false);
+                toast(el, message || (offline ? i18n(el, "action-offline") : i18n(el, "blocked")));
             });
     }
 

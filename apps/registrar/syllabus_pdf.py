@@ -36,6 +36,14 @@ def _(text):
     return pgettext("registrar.pdf", text)
 
 
+_AZ_UPPER = str.maketrans({"i": "İ", "ı": "I"})
+
+
+def _az_upper(value) -> str:
+    """Az dilinə uyğun böyük hərf (QA 2026-12-19 H/B4): ``str.upper()`` «i»-ni nöqtəsiz «I» edirdi."""
+    return str(value or "").translate(_AZ_UPPER).upper()
+
+
 _BODY_SIZE = 8.6
 _LINE_STEP = 12.0
 
@@ -120,7 +128,7 @@ def _draw_identity(sheet, document):
 def _draw_block(sheet, block):
     """Bir məzmun bloku: başlıq + çoxsətirli gövdə (hər sətir ayrıca sarılır)."""
     sheet.ensure(46)
-    sheet.text(_MARGIN, block["title"].upper(), size=9, bold=True, color=_BLUE)
+    sheet.text(_MARGIN, _az_upper(block["title"]), size=9, bold=True, color=_BLUE)
     sheet.y += 6
     sheet.rule()
     sheet.y += 14
@@ -174,7 +182,10 @@ def _draw_validity_note(sheet, document):
     sheet.y += 6
     sheet.rule(color=_BLUE, width=1.0)
     sheet.y += 14
-    if document["status"] == SyllabusStatus.APPROVED.value:
+    if document["status"] == SyllabusStatus.APPROVED.value and document.get("auto_approved"):
+        # QA 2026-12-19 (H/B3): avtomatik təsdiqdə «kafedra tərəfindən təsdiqlənib» yazılmır.
+        note = _("Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir.")
+    elif document["status"] == SyllabusStatus.APPROVED.value:
         note = _("Bu sillabus kafedra tərəfindən təsdiqlənib və cari semestrdə qüvvədədir.")
     else:
         note = _("DİQQƏT: bu versiya təsdiqlənməyib — rəsmi sənəd deyil, yalnız iş nüsxəsidir.")

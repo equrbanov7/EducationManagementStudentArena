@@ -133459,3 +133459,14 @@ msgstr "Bu xanaya ən çox %%(max)s bal yazmaq olar."
 msgctxt "registrar.exam_score_entry"
 msgid "Bu ballar yazılmadı — səbəb hər tələbənin yanındadır. Xanalarda bazadakı bal göstərilir; lazımdırsa səhifəni yeniləyib düzgün balı yenidən daxil edin."
 msgstr "Bu ballar yazılmadı — səbəb hər tələbənin yanındadır. Xanalarda bazadakı bal göstərilir; lazımdırsa səhifəni yeniləyib düzgün balı yenidən daxil edin."
+
+msgctxt "accounts.syllabus"
+msgid "İnternet bağlantısı yoxdur — sillabus göndərilmədi. Bağlantı qayıdanda yenidən «Təsdiqlə» düyməsini basın."
+msgstr "İnternet bağlantısı yoxdur — sillabus göndərilmədi. Bağlantı qayıdanda yenidən «Təsdiqlə» düyməsini basın."
+
+msgctxt "registrar.pdf"
+msgid "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."
+msgstr "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."
+
+msgid "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."
+msgstr "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."

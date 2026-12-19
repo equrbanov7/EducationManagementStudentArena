@@ -134481,3 +134481,14 @@ msgstr "В эту ячейку можно ввести не более %%(max)s 
 msgctxt "registrar.exam_score_entry"
 msgid "Bu ballar yazılmadı — səbəb hər tələbənin yanındadır. Xanalarda bazadakı bal göstərilir; lazımdırsa səhifəni yeniləyib düzgün balı yenidən daxil edin."
 msgstr "Эти баллы не сохранены — причина указана рядом с каждым студентом. В ячейках показан балл из системы; при необходимости обновите страницу и введите правильный балл снова."
+
+msgctxt "accounts.syllabus"
+msgid "İnternet bağlantısı yoxdur — sillabus göndərilmədi. Bağlantı qayıdanda yenidən «Təsdiqlə» düyməsini basın."
+msgstr "Нет подключения к интернету — силлабус не отправлен. Когда связь восстановится, снова нажмите «Утвердить»."
+
+msgctxt "registrar.pdf"
+msgid "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."
+msgstr "Этот силлабус утверждён автоматически по системной настройке и действует в текущем семестре."
+
+msgid "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."
+msgstr "Этот силлабус утверждён автоматически по системной настройке и действует в текущем семестре."

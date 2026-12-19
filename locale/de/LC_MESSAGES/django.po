@@ -135963,3 +135963,14 @@ msgstr "In dieses Feld können höchstens %%(max)s Punkte eingetragen werden."
 msgctxt "registrar.exam_score_entry"
 msgid "Bu ballar yazılmadı — səbəb hər tələbənin yanındadır. Xanalarda bazadakı bal göstərilir; lazımdırsa səhifəni yeniləyib düzgün balı yenidən daxil edin."
 msgstr "Diese Punkte wurden nicht gespeichert — der Grund steht neben jedem/jeder Studierenden. Die Felder zeigen den gespeicherten Wert; laden Sie die Seite bei Bedarf neu und geben Sie den richtigen Wert erneut ein."
+
+msgctxt "accounts.syllabus"
+msgid "İnternet bağlantısı yoxdur — sillabus göndərilmədi. Bağlantı qayıdanda yenidən «Təsdiqlə» düyməsini basın."
+msgstr "Keine Internetverbindung — der Syllabus wurde nicht übermittelt. Klicken Sie erneut auf «Bestätigen», sobald die Verbindung wieder besteht."
+
+msgctxt "registrar.pdf"
+msgid "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."
+msgstr "Dieser Syllabus wurde per Systemeinstellung automatisch bestätigt und gilt im aktuellen Semester."
+
+msgid "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."
+msgstr "Dieser Syllabus wurde per Systemeinstellung automatisch bestätigt und gilt im aktuellen Semester."

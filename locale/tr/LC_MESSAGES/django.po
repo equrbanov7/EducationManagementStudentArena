@@ -133369,3 +133369,14 @@ msgstr "Bu hücreye en fazla %%(max)s puan yazılabilir."
 msgctxt "registrar.exam_score_entry"
 msgid "Bu ballar yazılmadı — səbəb hər tələbənin yanındadır. Xanalarda bazadakı bal göstərilir; lazımdırsa səhifəni yeniləyib düzgün balı yenidən daxil edin."
 msgstr "Bu puanlar kaydedilmedi — neden her öğrencinin yanında. Hücrelerde sistemdeki puan gösteriliyor; gerekirse sayfayı yenileyip doğru puanı tekrar girin."
+
+msgctxt "accounts.syllabus"
+msgid "İnternet bağlantısı yoxdur — sillabus göndərilmədi. Bağlantı qayıdanda yenidən «Təsdiqlə» düyməsini basın."
+msgstr "İnternet bağlantısı yok — müfredat gönderilmedi. Bağlantı geri geldiğinde «Onayla» düğmesine tekrar basın."
+
+msgctxt "registrar.pdf"
+msgid "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."
+msgstr "Bu müfredat sistem ayarıyla otomatik onaylanmıştır ve mevcut dönemde geçerlidir."
+
+msgid "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."
+msgstr "Bu müfredat sistem ayarıyla otomatik onaylanmıştır ve mevcut dönemde geçerlidir."

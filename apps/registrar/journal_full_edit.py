@@ -203,6 +203,9 @@ def lesson_needs_bypass(offering, raw_date, *, allow_past=False) -> bool:
     parsed = _as_date(raw_date)
     if parsed is None or allow_past:
         return False
+    # QA 2026-12-19 (D/B4): gələcək tarix səbəblə də açılmır — əvvəl səbəb soruşulur, sonra yenə rədd olunurdu.
+    if parsed > timezone.localdate():
+        return False
     return bool(journal_edit_windows.lesson_date_error(parsed))
 
 

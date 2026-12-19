@@ -134278,3 +134278,14 @@ msgstr "This cell accepts at most %%(max)s points."
 msgctxt "registrar.exam_score_entry"
 msgid "Bu ballar yazılmadı — səbəb hər tələbənin yanındadır. Xanalarda bazadakı bal göstərilir; lazımdırsa səhifəni yeniləyib düzgün balı yenidən daxil edin."
 msgstr "These scores were not saved — the reason is shown next to each student. The cells show the score stored in the system; if needed, reload the page and enter the correct score again."
+
+msgctxt "accounts.syllabus"
+msgid "İnternet bağlantısı yoxdur — sillabus göndərilmədi. Bağlantı qayıdanda yenidən «Təsdiqlə» düyməsini basın."
+msgstr "No internet connection — the syllabus was not submitted. Press «Approve» again when the connection is back."
+
+msgctxt "registrar.pdf"
+msgid "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."
+msgstr "This syllabus was approved automatically by a system setting and is in force for the current semester."
+
+msgid "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."
+msgstr "This syllabus was approved automatically by a system setting and is in force for the current semester."
