@@ -27,7 +27,7 @@ from apps.organizations.models import Organization
 from apps.registrar.models import StudentAcademicRecord
 from core.audit import log_actions
 from core.constants import AuditAction
-from core.rls import bypass_rls
+from core.rls import bypass_rls, set_rls_tenant, set_rls_user
 from core.rls_pooling import rls_worker_atomic
 
 User = get_user_model()
@@ -146,6 +146,9 @@ def fix_aytac(organization, actor):
         if not ORDER_NUMBER and not actor.is_superadmin:
             print("Aytac: bərpa üçün REPAIR_ORDER (əmr nömrəsi) lazımdır — dayandı")
             return
+        # Qrup köçürməsi DB funksiyası (0127) sessiyanın aktor + tenant atributunu tələb edir (veb sorğu kimi).
+        set_rls_tenant(organization.pk)
+        set_rls_user(actor.user.pk)
         student_record.reinstate(
             actor,
             user,
