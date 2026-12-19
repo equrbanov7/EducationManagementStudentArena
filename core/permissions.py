@@ -77,6 +77,13 @@ def _wildcard_variants(prefix: str) -> set[str]:
     return variants
 
 
+#: «Hər şey» (``*``) ilə VERİLMƏYƏN açarlar — rolda açıq yazılmalıdır (və ya öz prefiks wildcard-ı ilə).
+#: Sahib 2026-12-20: «rektor, prorektor daxil edə bilməsin, ancaq İM mərkəzi və RİM rəhbəri edə bilsin» —
+#: imtahan balını yalnız İmtahan Mərkəzi (rəhbər + işçi) və RİM rəhbəri daxil edir; ``*`` daşıyan rektor /
+#: idarə heyəti sədri onu almır. RİM rəhbərinə açar açıq verilir (org 0102).
+EXPLICIT_ONLY_PERMISSIONS = frozenset({"final_score.entry"})
+
+
 def has_permission(user_permissions: list[str], required_permission: str) -> bool:
     """
     Check if a user has a specific permission.
@@ -93,7 +100,7 @@ def has_permission(user_permissions: list[str], required_permission: str) -> boo
     if not user_permissions:
         return False
 
-    if "*" in user_permissions:
+    if "*" in user_permissions and required_permission not in EXPLICIT_ONLY_PERMISSIONS:
         return True
 
     if _permission_variants(required_permission).intersection(user_permissions):

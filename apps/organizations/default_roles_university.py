@@ -163,7 +163,9 @@ UNIVERSITY_ROLES = [
         # üçün) saxlanılır. `user.grant_privileged` də daxildir (əvvəl əsasnamə 5.5
         # ilə qəsdən kənarda idi — sahib «hər şey» dedi). Jurnalda birbaşa
         # redaktə `registrar/journal_access.is_direct_editor`-də eyni qərarla açıldı.
-        "permissions": ["*", PERM_FAQ_VIDEO_MANAGE],
+        # ``final_score.entry`` ``*``-a DAXİL DEYİL (core.permissions.EXPLICIT_ONLY_PERMISSIONS) — sahib 2026-12-20:
+        # imtahan balını RİM rəhbəri daxil edir, rektor / idarə heyəti sədri isə yox.
+        "permissions": ["*", PERM_FAQ_VIDEO_MANAGE, "final_score.entry"],
         "description": "ICT manager — documented journal-correction override (bypasses edit-window & closed semesters), full exam-centre + structure access; every action audited",
     },
     {

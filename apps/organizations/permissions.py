@@ -577,7 +577,10 @@ def expand_wildcard_permissions(permissions: List[str]) -> Set[str]:
         Set of all expanded permission strings
     """
     if "*" in permissions:
-        return set(get_all_permissions())
+        from core.permissions import EXPLICIT_ONLY_PERMISSIONS
+
+        explicit = {perm for perm in EXPLICIT_ONLY_PERMISSIONS if perm in permissions}
+        return (set(get_all_permissions()) - EXPLICIT_ONLY_PERMISSIONS) | explicit
 
     expanded = set()
     all_perms = get_all_permissions()
