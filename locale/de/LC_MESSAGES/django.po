@@ -135595,3 +135595,194 @@ msgstr "Am häufigsten antwortend"
 msgctxt "applications.statistics"
 msgid "Ən çox nədən müraciət gəlib"
 msgstr "Häufigste Antragsthemen"
+
+msgctxt "upload.security.error"
+msgid "Faylda zərərli proqram aşkarlandı, yükləmə rədd edildi."
+msgstr "In der Datei wurde Schadsoftware erkannt; der Upload wurde abgelehnt."
+
+msgctxt "upload.security.error"
+msgid "Fayl yoxlanıla bilmədi, bir az sonra yenidən cəhd edin."
+msgstr "Die Datei konnte nicht geprüft werden. Bitte versuchen Sie es etwas später erneut."
+
+msgctxt "accounts.outside_totp"
+msgid "İki addımlı təsdiq"
+msgstr "Zwei-Schritt-Bestätigung"
+
+msgctxt "accounts.outside_totp"
+msgid "İki addımlı təsdiq qoşulmayıb. Universitet şəbəkəsindən daxil olub kabinetdə qoşun."
+msgstr "Die Zwei-Schritt-Bestätigung ist nicht eingerichtet. Melden Sie sich im Universitätsnetz an und richten Sie sie im Konto ein."
+
+msgctxt "accounts.outside_totp"
+msgid "Giriş səhifəsinə qayıt"
+msgstr "Zurück zur Anmeldung"
+
+msgctxt "accounts.outside_totp"
+msgid "Çox sayda yanlış kod daxil edildi. Bir neçə dəqiqə sonra yenidən cəhd edin."
+msgstr "Zu viele falsche Codes eingegeben. Versuchen Sie es in einigen Minuten erneut."
+
+msgctxt "accounts.outside_totp"
+msgid "Universitet şəbəkəsindən kənardan daxil olursunuz. Authenticator tətbiqindəki (Google və ya Microsoft Authenticator) 6 rəqəmli kodu daxil edin."
+msgstr "Sie melden sich außerhalb des Universitätsnetzes an. Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App (Google oder Microsoft Authenticator) ein."
+
+msgctxt "accounts.outside_totp"
+msgid "Yoxlanılır…"
+msgstr "Wird geprüft…"
+
+msgctxt "accounts.outside_totp"
+msgid "Authenticator kodu (6 rəqəm)"
+msgstr "Authenticator-Code (6 Ziffern)"
+
+msgctxt "accounts.outside_totp"
+msgid "Təsdiqlə və davam et"
+msgstr "Bestätigen und fortfahren"
+
+msgctxt "accounts.outside_totp"
+msgid "Telefonunuz yanınızda deyil?"
+msgstr "Haben Sie Ihr Telefon nicht dabei?"
+
+msgctxt "accounts.outside_totp"
+msgid "Universitet daxilindən girişdə kod soruşulmur."
+msgstr "Bei der Anmeldung innerhalb der Universität wird kein Code abgefragt."
+
+msgctxt "accounts.outside_totp"
+msgid "Telefonu itirmisinizsə, RİM mərkəzinə müraciət edin."
+msgstr "Wenn Sie Ihr Telefon verloren haben, wenden Sie sich an das RİM-Zentrum."
+
+msgctxt "accounts.outside_totp"
+msgid "Çıxış"
+msgstr "Abmelden"
+
+msgctxt "accounts.outside_totp"
+msgid "İki addımlı təsdiqi qoşmaq"
+msgstr "Zwei-Schritt-Bestätigung einrichten"
+
+#, python-format
+msgctxt "accounts.outside_totp"
+msgid "Kənardan ilk dəfə qoşulursunuz. Əvvəlcə %(email)s ünvanına göndərilən 6 rəqəmli kodu daxil edin."
+msgstr "Sie richten dies zum ersten Mal von außerhalb ein. Geben Sie zuerst den an %(email)s gesendeten 6-stelligen Code ein."
+
+msgctxt "accounts.outside_totp"
+msgid "Kodun vaxtı keçib"
+msgstr "Der Code ist abgelaufen"
+
+#, python-format
+msgctxt "accounts.outside_totp"
+msgid "Kod %(minutes)s dəqiqə etibarlıdır — %(time)s-ə qədər."
+msgstr "Der Code ist %(minutes)s Minuten gültig — bis %(time)s."
+
+msgctxt "accounts.outside_totp"
+msgid "Qalan vaxt:"
+msgstr "Verbleibende Zeit:"
+
+msgctxt "accounts.outside_totp"
+msgid "E-poçt kodu (6 rəqəm)"
+msgstr "E-Mail-Code (6 Ziffern)"
+
+msgctxt "accounts.outside_totp"
+msgid "Davam et"
+msgstr "Weiter"
+
+msgctxt "accounts.outside_totp"
+msgid "Göndərilir…"
+msgstr "Wird gesendet…"
+
+msgctxt "accounts.outside_totp"
+msgid "Kodu yenidən göndər ({s} san.)"
+msgstr "Code erneut senden ({s} s)"
+
+msgctxt "accounts.outside_totp"
+msgid "Kodu yenidən göndər"
+msgstr "Code erneut senden"
+
+msgctxt "accounts.outside_totp"
+msgid "Hesabınızda e-poçt ünvanı yoxdur. İki addımlı təsdiqi universitet şəbəkəsindən kabinetdə qoşun və ya RİM mərkəzinə müraciət edin."
+msgstr "Ihr Konto hat keine E-Mail-Adresse. Richten Sie die Zwei-Schritt-Bestätigung im Universitätsnetz im Konto ein oder wenden Sie sich an das RİM-Zentrum."
+
+msgctxt "accounts.outside_totp"
+msgid "İki addımlı təsdiq artıq qoşulub. Yeni telefona keçmək üçün əvvəlcə hazırkı Authenticator kodunu daxil edin."
+msgstr "Die Zwei-Schritt-Bestätigung ist bereits eingerichtet. Um auf ein neues Telefon zu wechseln, geben Sie zuerst den aktuellen Authenticator-Code ein."
+
+msgctxt "accounts.outside_totp"
+msgid "Hazırkı Authenticator kodu"
+msgstr "Aktueller Authenticator-Code"
+
+msgctxt "accounts.outside_totp"
+msgid "Telefonda Google Authenticator və ya Microsoft Authenticator tətbiqini açın."
+msgstr "Öffnen Sie auf dem Telefon die App Google Authenticator oder Microsoft Authenticator."
+
+msgctxt "accounts.outside_totp"
+msgid "«Hesab əlavə et» seçib aşağıdakı QR kodu skan edin."
+msgstr "Wählen Sie „Konto hinzufügen“ und scannen Sie den QR-Code unten."
+
+msgctxt "accounts.outside_totp"
+msgid "Tətbiqdə görünən 6 rəqəmli kodu daxil edib təsdiqləyin."
+msgstr "Geben Sie den in der App angezeigten 6-stelligen Code ein und bestätigen Sie."
+
+msgctxt "accounts.outside_totp"
+msgid "Authenticator üçün QR kod"
+msgstr "QR-Code für Authenticator"
+
+msgctxt "accounts.outside_totp"
+msgid "QR skan olunmursa, açarı əl ilə daxil edin:"
+msgstr "Wenn der QR-Code nicht gescannt wird, geben Sie den Schlüssel manuell ein:"
+
+msgctxt "accounts.outside_totp"
+msgid "Kopyalandı"
+msgstr "Kopiert"
+
+msgctxt "accounts.outside_totp"
+msgid "Kopyala"
+msgstr "Kopieren"
+
+msgctxt "accounts.outside_totp"
+msgid "Tətbiqdəki kod (6 rəqəm)"
+msgstr "Code aus der App (6 Ziffern)"
+
+msgctxt "accounts.outside_totp"
+msgid "Təsdiqlə və qoş"
+msgstr "Bestätigen und einrichten"
+
+msgctxt "accounts.outside_totp"
+msgid "Kabinetə qayıt"
+msgstr "Zurück zum Konto"
+
+msgctxt "accounts.outside_totp"
+msgid "İki addımlı təsdiq (Authenticator)"
+msgstr "Zwei-Schritt-Bestätigung (Authenticator)"
+
+#, python-format
+msgctxt "accounts.outside_totp"
+msgid "Qoşulub (%(date)s). Universitet şəbəkəsindən kənardan girişdə tətbiqdəki kod soruşulur."
+msgstr "Eingerichtet (%(date)s). Bei der Anmeldung außerhalb des Universitätsnetzes wird der Code aus der App abgefragt."
+
+msgctxt "accounts.outside_totp"
+msgid "Qoşulmayıb. Universitet şəbəkəsindən kənardan giriş üçün Google və ya Microsoft Authenticator tətbiqini qoşun."
+msgstr "Nicht eingerichtet. Um sich außerhalb des Universitätsnetzes anzumelden, richten Sie die App Google oder Microsoft Authenticator ein."
+
+msgctxt "accounts.outside_totp"
+msgid "Yeni telefona keçir"
+msgstr "Auf neues Telefon wechseln"
+
+msgctxt "accounts.outside_totp"
+msgid "Qoş"
+msgstr "Einrichten"
+
+msgctxt "accounts.outside_totp"
+msgid "Kod yanlışdır və ya vaxtı keçib. Tətbiqdəki təzə kodu daxil edin."
+msgstr "Der Code ist falsch oder abgelaufen. Geben Sie den aktuellen Code aus der App ein."
+
+msgctxt "accounts.outside_totp"
+msgid "İki addımlı təsdiq qoşuldu."
+msgstr "Die Zwei-Schritt-Bestätigung ist eingerichtet."
+
+msgctxt "accounts.outside_totp"
+msgid "Kod göndərilə bilmədi. Bir az sonra yenidən cəhd edin."
+msgstr "Der Code konnte nicht gesendet werden. Versuchen Sie es etwas später erneut."
+
+msgctxt "accounts.outside_totp"
+msgid "Təsdiq kodu e-poçt ünvanınıza göndərildi."
+msgstr "Ein Bestätigungscode wurde an Ihre E-Mail-Adresse gesendet."
+
+msgctxt "accounts.outside_totp"
+msgid "Authenticator-u dəyişmək yalnız universitet şəbəkəsindən mümkündür."
+msgstr "Der Authenticator kann nur im Universitätsnetz geändert werden."

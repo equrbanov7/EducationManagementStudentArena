@@ -124,13 +124,13 @@ class NotAdmittedTests(SimpleTestCase):
         self.assertEqual(payload["rankings"]["subjects_most_f"], base["rankings"]["subjects_most_f"])
         summary = payload["summary"]
         self.assertEqual((summary["not_admitted"], summary["not_admitted_students"]), (4, 3))
-        self.assertEqual(summary["not_admitted_pct"], round(4 * 100 / 11, 1))
+        self.assertEqual(summary["not_admitted_pct"], round(4 * 100 / 12, 1))  # 7 nəticə + 4 q/b + 1 nəticəsiz
         self.assertEqual(summary["no_result"], 1)
 
     def test_qb_rankings_share_over_all_final_rows(self):
         rankings = _analyze(self._rows())["rankings"]
         subjects = [(item["name"], item["count"], item["total"]) for item in rankings["subjects_most_qb"]]
-        self.assertEqual(subjects, [("Kimya", 2, 5), ("Fizika", 2, 6)])
+        self.assertEqual(subjects, [("Kimya", 2, 5), ("Fizika", 2, 7)])  # Fizikanın nəticəsiz sətri də məxrəcdədir
         teachers = [(item["id"], item["count"], item["share"]) for item in rankings["teachers_most_qb"]]
         self.assertEqual(teachers, [("8", 2, 40.0), ("7", 1, 25.0)])
 
@@ -138,6 +138,15 @@ class NotAdmittedTests(SimpleTestCase):
         payload = _analyze()
         self.assertEqual((payload["summary"]["not_admitted"], payload["summary"]["not_admitted_pct"]), (0, 0.0))
         self.assertEqual(payload["rankings"]["subjects_most_qb"], [])
+
+    def test_before_the_exam_share_counts_rows_without_result(self):
+        """2026-12-19: imtahandan əvvəl nəticəli sətir yalnız q/b idi — pay 65/65 = 100 % çıxırdı."""
+        rows = [_row(30, "q1", "o1", 10, "F", status="failed", reason="qb")]
+        rows += [_row(31 + i, f"n{i}", "o1", 0, "", status="none", entry=20) for i in range(3)]
+        payload = _analyze(rows)
+        self.assertEqual(payload["summary"]["not_admitted_pct"], 25.0)
+        [subject] = payload["rankings"]["subjects_most_qb"]
+        self.assertEqual((subject["count"], subject["total"], subject["share"]), (1, 4, 25.0))
 
 
 class FormsTests(SimpleTestCase):

@@ -14,11 +14,19 @@ name: 🛠 Prod host maintenance
 #              prometheus + alertmanager + exporterlər + blackbox işləyir (kəsinti alertləri, Watchdog qalır).
 #              confirm=PAUSE tələb olunur. scripts/ops/monitoring_pause.sh, docs/operations/SISTEM_MONITORINQI.md §8.3
 #   monitoring-resume — onları yenidən qaldırır və pauza markerini silir (növbəti deploy da bunu edir)
+#   (2026-12-19 təhlükəsizlik dalğası — hamısı scripts/ops/server_hardening.sh-i nsenter ilə root kimi işlədir;
+#    sıra və geri qaytarma: docs/ops/SERVER_HARDENING.md)
+#   fail2ban-web — confirm=F2B: nginx security log jail-ləri (scan / badhost / flood, ban DOCKER-USER zəncirində)
+#              + /etc/logrotate.d/emsarena-nginx; `fail2ban-client -t` uğursuzdursa fayllar bərpa olunur.
+#   harden-ssh — confirm=SSH: sshd drop-in (root off, MaxAuthTries 3, …; PasswordAuthentication no YALNIZ
+#              etibarlı authorized_keys olan login istifadəçisi varsa), `sshd -t` → reload (uğursuzsa bərpa),
+#              ufw: 22 yalnız 10/8, 172.16/12, 192.168/16-dan; ümumi `allow 22/tcp` (v4+v6) silinir.
+#   fail2ban-unban — confirm=UNBAN + ip: IP-ni bütün fail2ban jail-lərindən çıxarır (səhvən ban olunan istifadəçi).
 on:
   workflow_dispatch:
     inputs:
       action:
-        description: "disk-usage / status / backup-status (yalnız oxuma), tune (sysctl + docker live-restore), prune (köhnə build keşi), bridge-fw (ufw: körpü → gateway 9100/8953), selfheal / selfheal-off (boot converge + autoheal), monitoring-pause / monitoring-resume (cadvisor/promtail/loki/grafana) və ya reboot"
+        description: "disk-usage / status / backup-status (yalnız oxuma), tune (sysctl + docker live-restore), prune (köhnə build keşi), bridge-fw (ufw: körpü → gateway 9100/8953), selfheal / selfheal-off (boot converge + autoheal), monitoring-pause / monitoring-resume (cadvisor/promtail/loki/grafana), fail2ban-web (web jail-ləri), harden-ssh (sshd + ufw 22 yalnız LAN), fail2ban-unban (IP-ni ban-dan çıxar) və ya reboot"
         required: true
         default: status
         type: choice
@@ -33,9 +41,16 @@ on:
           - selfheal-off
           - monitoring-pause
           - monitoring-resume
+          - fail2ban-web
+          - harden-ssh
+          - fail2ban-unban
           - reboot
       confirm:
-        description: "reboot üçün REBOOT, monitoring-pause üçün PAUSE yazın"
+        description: "reboot üçün REBOOT, monitoring-pause üçün PAUSE, fail2ban-web üçün F2B, harden-ssh üçün SSH, fail2ban-unban üçün UNBAN yazın"
+        required: false
+        default: ""
+      ip:
+        description: "Yalnız fail2ban-unban: bütün jail-lərdən çıxarılacaq IP ünvanı (IPv4 və ya IPv6)"
         required: false
         default: ""
       force:
@@ -76,7 +91,10 @@ jobs:
     if: >-
       github.event.inputs.action != 'disk-usage' &&
       (github.event.inputs.action != 'reboot' || github.event.inputs.confirm == 'REBOOT') &&
-      (github.event.inputs.action != 'monitoring-pause' || github.event.inputs.confirm == 'PAUSE')
+      (github.event.inputs.action != 'monitoring-pause' || github.event.inputs.confirm == 'PAUSE') &&
+      (github.event.inputs.action != 'fail2ban-web' || github.event.inputs.confirm == 'F2B') &&
+      (github.event.inputs.action != 'harden-ssh' || github.event.inputs.confirm == 'SSH') &&
+      (github.event.inputs.action != 'fail2ban-unban' || github.event.inputs.confirm == 'UNBAN')
     runs-on: [self-hosted]
     environment: production
     timeout-minutes: 10
@@ -95,6 +113,14 @@ jobs:
             host uptime
             echo "--- ufw"
             host ufw status verbose || echo "ufw oxunmadı"
+            echo "--- ufw qaydaları (nömrəli; 22 yalnız LAN olmalıdır — action=harden-ssh)"
+            host ufw status numbered || echo "ufw oxunmadı"
+            echo "--- sshd effektiv parametrləri (action=harden-ssh)"
+            # shellcheck disable=SC2016  # tək dırnaq qəsdəndir: ifadə HOST-da açılır
+            host sh -c 'if [ -d /run/sshd ]; then sshd -T 2>/dev/null | grep -E "^(passwordauthentication|permitrootlogin|maxauthtries|logingracetime|x11forwarding|kbdinteractiveauthentication) "; else echo "sshd -T: /run/sshd yoxdur (socket activation) — konfiq faylları:"; grep -hiE "^[[:space:]]*(PasswordAuthentication|PermitRootLogin|MaxAuthTries)[[:space:]]" /etc/ssh/sshd_config.d/*.conf /etc/ssh/sshd_config 2>/dev/null; fi' || echo "sshd oxunmadı"
+            echo "--- fail2ban jail-ləri (ban sayları; IP siyahısı çap olunmur — action=fail2ban-web / fail2ban-unban)"
+            # shellcheck disable=SC2016  # tək dırnaq qəsdəndir: ifadə HOST-da açılır
+            host sh -c 'command -v fail2ban-client >/dev/null || { echo "fail2ban quraşdırılmayıb"; exit 0; }; echo "fail2ban: $(systemctl is-active fail2ban)"; for j in $(fail2ban-client status 2>/dev/null | sed -n "s/.*Jail list:[[:space:]]*//p" | tr "," " "); do printf "%s: " "$j"; fail2ban-client status "$j" 2>/dev/null | sed -nE "s/.*(Currently failed|Currently banned|Total banned):[[:space:]]*([0-9]+).*/\1=\2/p" | tr "\n" " "; echo; done' || echo "fail2ban oxunmadı"
             echo "--- reboot tələbi"
             if host test -f /var/run/reboot-required; then
               echo "reboot-required: BƏLİ"
@@ -259,10 +285,11 @@ jobs:
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: 📥 Checkout (selfheal / monitorinq pauzası skriptləri)
+      - name: 📥 Checkout (selfheal / monitorinq pauzası / hardening skriptləri)
         if: >-
           github.event.inputs.action == 'selfheal' || github.event.inputs.action == 'monitoring-pause' ||
-          github.event.inputs.action == 'monitoring-resume'
+          github.event.inputs.action == 'monitoring-resume' || github.event.inputs.action == 'fail2ban-web' ||
+          github.event.inputs.action == 'harden-ssh'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -328,6 +355,69 @@ jobs:
             echo "## 📉 Monitorinq: $mode"
             echo '```'
             APP_DIR=/home/wcu/EducationManagementStudentArena bash "$SCRIPT" "$mode"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: 🔐 Host hardening — fail2ban web jail-ləri / SSH (2026-12-19)
+        if: github.event.inputs.action == 'fail2ban-web' || github.event.inputs.action == 'harden-ssh'
+        env:
+          ACTION: ${{ github.event.inputs.action }}
+          CONFIRM: ${{ github.event.inputs.confirm }}
+        run: |
+          set -euo pipefail
+          # Bütün məntiq scripts/ops/server_hardening.sh-dadır (təzə server də eyni skriptlə qurulur); bu checkout-dan
+          # gəlir və host namespace-də root kimi işləyir. Hər rejim öz yoxlamasını edir və uğursuzluqda əvvəlki
+          # faylları bərpa edir: fail2ban-web → `fail2ban-client -t`, harden-ssh → `sshd -t`.
+          # Sıra (docs/ops/SERVER_HARDENING.md): əvvəl kod deploy → fail2ban-web → harden-ssh.
+          case "$ACTION" in
+            fail2ban-web) mode=fail2ban-web; need=F2B ;;
+            harden-ssh) mode=ssh; need=SSH ;;
+            *) echo "naməlum əməliyyat: $ACTION" >&2; exit 1 ;;
+          esac
+          if [ "$CONFIRM" != "$need" ]; then echo "$ACTION üçün confirm=$need yazın" >&2; exit 1; fi
+          host() { docker run --rm --privileged --pid=host --net=host "$HOST_IMAGE" nsenter -t 1 -m -u -i -n -p -- "$@"; }
+          SCRIPT="$GITHUB_WORKSPACE/scripts/ops/server_hardening.sh"
+          bash -n "$SCRIPT"
+          out="$(mktemp "${RUNNER_TEMP}/hardening.XXXXXX")"
+          rc=0
+          host bash "$SCRIPT" "$mode" >"$out" 2>&1 || rc=$?
+          {
+            echo "## 🔐 Host hardening: $ACTION"
+            if grep -q '^WARNING:' "$out"; then
+              echo
+              echo '> [!WARNING]'
+              grep '^WARNING:' "$out" | sed 's/^WARNING: */> /'
+              echo
+            fi
+            echo '```'
+            cat "$out"
+            echo "exit: $rc"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
+
+      - name: 🔓 fail2ban — IP-ni bütün jail-lərdən çıxar (2026-12-19)
+        if: github.event.inputs.action == 'fail2ban-unban'
+        env:
+          CONFIRM: ${{ github.event.inputs.confirm }}
+          UNBAN_IP: ${{ github.event.inputs.ip }}
+        run: |
+          set -euo pipefail
+          # Səhvən ban olunan istifadəçi (məs. CGNAT IP-ni paylaşan tələbələr). IP env ilə gəlir və host-a
+          # ötürülməzdən əvvəl ipaddress ilə yoxlanır (normallaşdırılmış formada) — shell injection mümkün deyil.
+          if [ "$CONFIRM" != "UNBAN" ]; then echo "fail2ban-unban üçün confirm=UNBAN yazın" >&2; exit 1; fi
+          ip="$(python3 -c 'import ipaddress, sys; print(ipaddress.ip_address(sys.argv[1].strip()))' "$UNBAN_IP" 2>/dev/null)" \
+            || { echo "yanlış IP ünvanı: ip inputunda IPv4/IPv6 yazın" >&2; exit 1; }
+          host() { docker run --rm --privileged --pid=host --net=host "$HOST_IMAGE" nsenter -t 1 -m -u -i -n -p -- "$@"; }
+          {
+            echo "## 🔓 fail2ban unban: $ip"
+            echo '```'
+            echo "--- əvvəl: bu IP-ni ban edən jail-lər"
+            host fail2ban-client banned "$ip" 2>&1 || true
+            echo "--- unban (bütün jail-lər)"
+            host fail2ban-client unban "$ip"
+            echo "--- sonra"
+            host fail2ban-client banned "$ip" 2>&1 || true
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 

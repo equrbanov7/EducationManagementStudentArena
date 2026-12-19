@@ -8,6 +8,9 @@ Axın: parol keçəndən sonra hər səhifə «Giriş təsdiqi»nə yönlənir; 
 ``request_email_otp`` / ``verify_email_otp``, məqsəd ``login``); təsdiq sessiyaya yazılır (hesab id-si ilə) və sessiya
 bitənə qədər qüvvədədir. View-as altında ƏSL istifadəçi yoxlanır (``network_zone.gate_actor``).
 
+RİM rəhbəri (sərtləşdirmə 2026-12-19): kənardan TOTP qapısındadır (``outside_totp``) — e-poçt qapısı ona tətbiq
+olunmur (:func:`totp_gated`); qapı söndürülsə yenidən e-poçt kodu.
+
 Sorğu büdcəsi: daxili zona və ya qapı söndürülüdürsə SIFIR sorğu; kənar zonada «rəhbərdirmi» nəticəsi sessiyada
 :data:`RECHECK_SECONDS` saniyə saxlanır.
 """
@@ -49,6 +52,14 @@ def holds_privileged_role(user) -> bool:
         )
 
 
+def totp_gated(user) -> bool:
+    """Sərtləşdirmə 2026-12-19 (sahib): RİM rəhbəri kənardan Authenticator kodu (TOTP) ilə girir — e-poçt kodu ondan
+    İKİNCİ dəfə soruşulmur (:mod:`apps.accounts.outside_totp`). TOTP qapısı söndürüləndə e-poçt qapısı geri qayıdır."""
+    from apps.accounts import outside_totp
+
+    return outside_totp.gate_enabled() and outside_totp.holds_totp_role(user)
+
+
 def _cached_need(request, user) -> bool:
     session = request.session
     cached = session.get(SESSION_NEED)
@@ -62,7 +73,7 @@ def _cached_need(request, user) -> bool:
         return bool(cached[1])
     from core.permissions import is_superadmin_user
 
-    need = not is_superadmin_user(user) and holds_privileged_role(user)
+    need = not is_superadmin_user(user) and holds_privileged_role(user) and not totp_gated(user)
     session[SESSION_NEED] = [str(user.pk), need, now]
     return need
 
@@ -114,4 +125,5 @@ __all__ = [
     "mark_verified",
     "masked_email",
     "otp_required",
+    "totp_gated",
 ]

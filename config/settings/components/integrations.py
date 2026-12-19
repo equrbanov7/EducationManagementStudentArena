@@ -128,3 +128,13 @@ PUSH_NOTIFICATIONS_ENABLED = os.getenv("PUSH_NOTIFICATIONS_ENABLED", "true").str
 PUSH_SEND_CHUNK = _env_int_setting("PUSH_SEND_CHUNK", 100, minimum=1)
 # Push-dakı mütləq keçidin (`data.url`) kökü. Boşdursa DOCUMENT_VERIFY_BASE_URL (publik domen), sonra SITE_URL.
 PUSH_LINK_BASE_URL = os.getenv("PUSH_LINK_BASE_URL", "").strip()
+
+# ── Yüklənən faylların antivirus yoxlaması (sərtləşdirmə 2026-12-19) — core/upload_av.py, clamav servisi.
+# Defolt SÖNÜLÜ: clamav konteyneri sağlam olandan sonra CLAMAV_ENABLED=True. FAIL_CLOSED=True → clamd cavab
+# verməyəndə yükləmə rədd olunur (defolt: icazə + xəbərdarlıq/metrik).
+CLAMAV_ENABLED = _env_bool_setting("CLAMAV_ENABLED", False)
+CLAMAV_HOST = os.getenv("CLAMAV_HOST", "clamav").strip() or "clamav"
+CLAMAV_PORT = _env_int_setting("CLAMAV_PORT", 3310, minimum=1)
+CLAMAV_TIMEOUT = _env_int_setting("CLAMAV_TIMEOUT", 10, minimum=1)
+CLAMAV_FAIL_CLOSED = _env_bool_setting("CLAMAV_FAIL_CLOSED", False)
+CLAMAV_MAX_SCAN_BYTES = _env_int_setting("CLAMAV_MAX_SCAN_BYTES", 64 * 1024 * 1024, minimum=0)

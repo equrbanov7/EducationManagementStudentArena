@@ -25,7 +25,9 @@ yerləşdirməsi dəyişmir)
   çıxa bilsin).
 * Superadmin — ``NETWORK_ZONE_SUPERADMIN_INTERNAL_ONLY=True`` (defolt AÇIQ, sahib 2026-10-05):
   kənar zonadan heç bir səhifə, giriş formasından keçən uğurlu giriş də dərhal ləğv edilir
-  (sessiya bağlanır, 403). Yalnız çıxış açıqdır.
+  (sessiya bağlanır, 403). Yalnız çıxış açıqdır. Sərtləşdirmə 2026-12-19 (sahib): ``NETWORK_ZONE_SUPERADMIN_OUTSIDE_TOTP``
+  (defolt AÇIQ) olanda sərt rədd YOXDUR — kənardan Authenticator kodu soruşulur (``outside_totp``); söndürüləndə
+  köhnə qayda.
 * Tələbə (student/lead_student) və yalnız-müəllim (teacher ailəsi) hesabları
   kənardan işləyir. Müəllim + inzibati rol = inzibati (sərt qayda üstündür).
 
@@ -251,7 +253,13 @@ def temporary_superuser_exempt(request) -> bool:
 
 
 def _superadmin_gate_enabled() -> bool:
-    return bool(getattr(settings, "NETWORK_ZONE_SUPERADMIN_INTERNAL_ONLY", True))
+    """Superadmin üçün kənar zonada SƏRT rədd (köhnə qayda). Sərtləşdirmə 2026-12-19 (sahib): defolt olaraq sərt rədd
+    əvəzinə kənardan TOTP soruşulur (``NETWORK_ZONE_SUPERADMIN_OUTSIDE_TOTP`` — :mod:`apps.accounts.outside_totp`)."""
+    if not getattr(settings, "NETWORK_ZONE_SUPERADMIN_INTERNAL_ONLY", True):
+        return False
+    from .outside_totp import superadmin_outside_allowed
+
+    return not superadmin_outside_allowed()
 
 
 def zone_policy_denial(*, zone: str, path: str, is_superadmin, account_kind_of, section: str = ""):
@@ -311,6 +319,9 @@ def log_zone_denial(request, *, reason: str, kind: str, transport: str = "http")
     logger.warning(
         "network_zone: %s — %s %s ip=%s kind=%s transport=%s", reason, method, request.path, client_ip, kind, transport
     )
+    from core.security_metrics import record_security_event
+
+    record_security_event("zone_denied")
     try:
         log_action(
             action=AuditAction.DENY,

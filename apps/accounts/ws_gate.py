@@ -16,6 +16,8 @@ Bu ASGI middleware ``AuthMiddlewareStack``-in İÇİNDƏ durur (``scope["user"]`
    Zona HTTP kimi tapılır: etibarlı ``X-EMS-Zone`` (yalnız ``NETWORK_ZONE_TRUST_HEADER``)
    və ya ``core.asgi_scope.scope_client_ip`` — ``X-Forwarded-For``-un SAĞINDAN
    ``TRUSTED_PROXY_HOPS`` (müştərinin sola yazdığı üzvlərə inanılmır).
+3. **Kənardan TOTP** (2026-12-19) — superadmin / RİM rəhbəri kənar zonadan, sessiyada
+   ``outside_totp`` təsdiqi yoxdursa → ``4430`` (səbəb ``totp_required``).
 
 Rədd ``accept()``-dən ƏVVƏL ``websocket.close`` ilə olur (consumer heç işə düşmür) və
 HTTP ilə eyni formada loglanır/audit olunur (``network_zone_deny``; 2FA üçün
@@ -57,6 +59,8 @@ WS_CLOSE_IP_BLOCKED = 4432
 WS_CLOSE_ADMIN_2FA = 4431
 
 REASON_ADMIN_2FA = "admin_2fa_pending"
+#: Kənardan TOTP tələb olunan hesabın sessiyası hələ təsdiqlənməyib (HTTP-də «İki addımlı təsdiq» səhifəsi).
+REASON_TOTP = "totp_required"
 #: Eyni (hesab/İP, səbəb) üçün audit sətirləri arasında minimum interval (saniyə).
 AUDIT_THROTTLE_SECONDS = 60
 
@@ -157,15 +161,42 @@ def evaluate_ws_access(request: ScopeRequest, *, allow_db: bool):
     ):
         return WS_CLOSE_ADMIN_2FA, REASON_ADMIN_2FA, "staff"
     zone = network_zone.resolve_zone(request)
-    if _temporary_superuser_exempt(request):
-        return None
-    denial = network_zone.zone_policy_denial(
-        zone=zone, path=request.path_info, is_superadmin=facts.superadmin, account_kind_of=facts.kind
-    )
-    if denial is not None:
-        reason, kind = denial
-        return WS_CLOSE_NETWORK_ZONE, reason, kind
+    # Review 2026-12-19 #3: müvəqqəti superadmin istisnası YALNIZ zona rəddini ötürür — TOTP yoxlaması (məs. o həm də
+    # RİM rəhbəridirsə) hər halda işləyir (HTTP qapısı ilə eyni).
+    if not _temporary_superuser_exempt(request):
+        denial = network_zone.zone_policy_denial(
+            zone=zone, path=request.path_info, is_superadmin=facts.superadmin, account_kind_of=facts.kind
+        )
+        if denial is not None:
+            reason, kind = denial
+            return WS_CLOSE_NETWORK_ZONE, reason, kind
+    if zone == network_zone.ZONE_EXTERNAL and _outside_totp_pending(request, facts):
+        return WS_CLOSE_NETWORK_ZONE, REASON_TOTP, "staff"
     return None
+
+
+def _outside_totp_pending(request, facts) -> bool:
+    """Sərtləşdirmə 2026-12-19: kənardan TOTP tələb olunan hesab (superadmin / RİM rəhbəri) sessiyada təsdiqi yoxdursa
+    WS-ə də qoşulmur — sessiya parol addımında yaranır, TOTP-dən ƏVVƏL. DB-siz qərar sessiya keşindən; bilinmirsə
+    ``allow_db=False`` altında ``NeedsDatabase``."""
+    from . import outside_totp
+
+    if not outside_totp.gate_enabled():
+        return False
+    user = facts._authenticated_user()
+    if user is None:
+        return False
+    session = request.session
+    if outside_totp.is_verified_session(session, user):
+        return False
+    decided = outside_totp.ws_requirement(
+        session, user, superadmin_fact=facts.superadmin, kind_fact=facts._cached(FACT_ACCOUNT_KIND)
+    )
+    if decided is not None:
+        return decided
+    if not facts.allow_db:
+        raise NeedsDatabase
+    return outside_totp.totp_required_for(user)
 
 
 def _evaluate_with_db(request: ScopeRequest):
@@ -266,6 +297,7 @@ class WebSocketAccessGate:
 
 __all__ = [
     "REASON_ADMIN_2FA",
+    "REASON_TOTP",
     "ScopeRequest",
     "WS_CLOSE_ADMIN_2FA",
     "WS_CLOSE_IP_BLOCKED",

@@ -545,3 +545,4 @@ from .otp_models import EmailOTP  # noqa: E402,F401
 from .pay_rate_models import PayRateArchiveReason, TeachingPayRate  # noqa: E402,F401
 from .remote_journal_access_models import RemoteJournalAccess  # noqa: E402,F401
 from .runtime_settings_models import RuntimeSetting  # noqa: E402,F401
+from .totp_models import TOTPDevice  # noqa: E402,F401

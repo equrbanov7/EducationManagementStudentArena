@@ -173,7 +173,7 @@ class OffKeepsEveryGateTest(_Base):
 
     def test_page_has_no_banner(self):
         html = self._client().get(self._detail()).content.decode()
-        self.assertNotIn("data-jd-fe-banner", html)
+        self.assertNotIn("data-jd-fe-dialog", html)
         self.assertNotIn('name="full_edit_reason"', html)
 
 
@@ -315,11 +315,11 @@ class OnMarksTest(_Base):
     def test_page_shows_banner_and_unlocked_cell(self):
         self._close_journal()
         teacher_html = self._client().get(self._detail()).content.decode()
-        self.assertIn("data-jd-fe-banner", teacher_html)
+        self.assertIn("data-jd-fe-dialog", teacher_html)
         self.assertNotIn(f'name="att__{self.old.id}__{self.enrollment.id}"', teacher_html)  # müəllimə kilidli
         html = self._client(self.rim).get(self._detail()).content.decode()
-        self.assertIn("data-jd-fe-banner", html)
-        self.assertIn("Data bərpası rejimi: keçmiş tarixli dəyişikliklər səbəb ilə açıqdır", html)
+        self.assertIn("data-jd-fe-dialog", html)
+        self.assertNotIn("Data bərpası rejimi: keçmiş tarixli dəyişikliklər səbəb ilə açıqdır", html)  # banner yoxdur
         self.assertIn(f'name="att__{self.old.id}__{self.enrollment.id}"', html)
         self.assertIn('name="full_edit_reason"', html)
         self.assertIn('data-lesson-fe="1"', html)

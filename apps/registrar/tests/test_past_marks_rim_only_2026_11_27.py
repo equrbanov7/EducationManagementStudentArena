@@ -141,7 +141,7 @@ class PastMarksRimOnlyTest(TestCase):
     def test_grid_keeps_locked_cell_read_only_for_teacher(self):
         self.write(minutes=60 * 25)
         html = self.client_for(self.teacher).get(self.url()).content.decode()
-        self.assertIn("data-jd-fe-banner", html)
+        self.assertIn("data-jd-fe-dialog", html)
         self.assertNotIn(f'name="att__{self.lesson.id}__{self.enrollment.id}"', html)
         rim_html = self.client_for(self.rim).get(self.url()).content.decode()
         self.assertIn(f'name="att__{self.lesson.id}__{self.enrollment.id}"', rim_html)
@@ -210,7 +210,7 @@ class PastMarksRimOnlyTest(TestCase):
         start = client.post(reverse("accounts:view_as_start"), {"user_id": self.teacher.pk, "org": self.org.pk})
         self.assertEqual(start.status_code, 302)
         page = client.get(self.url())
-        self.assertNotIn("data-jd-fe-banner", page.content.decode())
+        self.assertNotIn("data-jd-fe-dialog", page.content.decode())
         resp = client.post(
             self.url(),
             {"action": "save_marks", "autosave": "1", f"att__{self.lesson.id}__{self.enrollment.id}": "absent"},

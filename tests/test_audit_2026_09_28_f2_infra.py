@@ -128,6 +128,7 @@ def test_nginx_config_parses(tmp_path):
         .replace("/etc/nginx/certs/origin.crt", str(tmp_path / "c.crt"))
         .replace("/etc/nginx/certs/origin.key", str(tmp_path / "k.key"))
         .replace("/var/log/nginx/access.log", str(tmp_path / "logs/a.log"))
+        .replace("/var/log/nginx-sec/access.log", str(tmp_path / "logs/sec.log"))
     )
     # 2026-10-21: GitHub runner-də nginx kök olmadan işləyir — `nginx -t` 80/443-ə bind edə bilmir
     # («Permission denied»). Yalnız TEST nüsxəsində imtiyazlı portlar yüksək portlara köçürülür.

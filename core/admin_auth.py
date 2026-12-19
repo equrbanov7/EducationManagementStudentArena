@@ -235,7 +235,15 @@ class AdminOTPGateMiddleware:
             from django.urls import NoReverseMatch, reverse
 
             prefixes = []
-            for name in ("admin:verify-otp", "admin:resend-otp", "admin:logout"):
+            # Sərtləşdirmə 2026-12-19: kənardan TOTP səhifələri də istisnadır — əvvəl TOTP, sonra admin e-poçt OTP
+            # (əks halda verify-otp ↔ giris-totp arasında sonsuz yönləndirmə; review 2026-12-19 #1).
+            for name in (
+                "admin:verify-otp",
+                "admin:resend-otp",
+                "admin:logout",
+                "accounts:totp_verify",
+                "accounts:totp_enroll",
+            ):
                 try:
                     prefixes.append(reverse(name))
                 except NoReverseMatch:

@@ -12,6 +12,7 @@ from django.views.generic.edit import FormView
 
 from apps.accounts.models import EmailOTP, ProfileRole
 from core.rate_limit import clear_rate_limit, is_rate_limited, normalize_rate_identity, record_rate_limit_hit
+from core.security_metrics import record_security_event
 from core.utils import get_auth_otp_expiry_minutes, get_auth_otp_expiry_seconds, get_client_ip
 
 from ...forms import CustomLoginForm, CustomPasswordResetForm, OTPPasswordResetCodeForm, OTPPasswordResetConfirmForm
@@ -263,6 +264,7 @@ class CustomLoginView(LoginView):
                     return self.form_valid(form)
 
                 form.add_error(None, AUTH_RATE_LIMIT_MESSAGE)
+                record_security_event("login_locked")
                 response = self.render_to_response(self.get_context_data(form=form), status=429)
                 if retry_after:
                     response.headers["Retry-After"] = str(retry_after)
@@ -283,6 +285,7 @@ class CustomLoginView(LoginView):
         for rate_spec, scope, *key_parts in limit_keys:
             record_rate_limit_hit(scope, rate_spec, *key_parts)
         _note_failed_login_ip(request, username)
+        record_security_event("login_failed")
         # Bu cəhd limiti doldurdusa geri sayım DƏRHAL görünsün (növbəti cəhdi gözləmədən). Status
         # dəyişmir (200) — növbəti cəhd əvvəlki kimi 429 alır.
         self.lockout_seconds = _lockout_seconds(limit_keys)

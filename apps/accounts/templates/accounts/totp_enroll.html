@@ -1,0 +1,136 @@
+{% extends "base_auth.html" %}
+{% load static i18n %}
+{% comment %}
+«İki addımlı təsdiqi qoşmaq» (sərtləşdirmə 2026-12-19). Addımlar (``step``): ``email`` — RİM rəhbəri kənardan ilk
+dəfə, əvvəl e-poçt kodu; ``current`` — yenidən qoşmaq üçün hazırkı Authenticator kodu; ``qr`` — QR + əl ilə açar +
+təsdiq kodu. QR ``data:`` SVG-dir (CSP img-src data:). Açar 4-lük qruplarla göstərilir, kopyalama düyməsi totp.js-dədir.
+View: apps/accounts/views/auth/totp_enroll.py.
+{% endcomment %}
+
+{% block title %}{% trans "İki addımlı təsdiqi qoşmaq" context "accounts.outside_totp" %} | {{ site_brand_name }}{% endblock %}
+
+{% block extraCss %}
+    <link rel="stylesheet" href="{% static 'accounts/css/login.css' %}?v=20261019-mob">
+    <link rel="stylesheet" href="{% static 'accounts/css/login_first_login.css' %}?v=20261023-spam">
+    <link rel="stylesheet" href="{% static 'accounts/css/totp.css' %}?v=20261219-totp">
+{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrapper">
+    <div class="auth-card">
+        <span class="auth-brand" aria-label="{{ site_brand_name }}">
+            <img src="{% static 'brand/wcu-official-lockup.svg' %}?v=20261001" alt="{{ site_brand_name }}"
+                 class="auth-brand-logo auth-brand-logo--official" width="303" height="66" loading="eager" decoding="async">
+        </span>
+        <h1 class="auth-heading">{% trans "İki addımlı təsdiqi qoşmaq" context "accounts.outside_totp" %}</h1>
+
+        {% if messages %}
+        <div class="auth-messages">
+            {% for message in messages %}
+            <div class="auth-message auth-message--{{ message.tags }}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if step == "email" %}
+            {% if has_email %}
+            <p class="auth-subheading">
+                {% blocktrans trimmed context "accounts.outside_totp" with email=masked_email %}
+                    Kənardan ilk dəfə qoşulursunuz. Əvvəlcə {{ email }} ünvanına göndərilən 6 rəqəmli kodu daxil edin.
+                {% endblocktrans %}
+            </p>
+            {% if otp_expires_at %}
+            {% trans "Kodun vaxtı keçib" context "accounts.outside_totp" as otp_expired_label %}
+            <div class="auth-otp-validity" data-otp-timer data-otp-remaining-seconds="{{ otp_remaining_seconds }}"
+                 data-expired-label="{{ otp_expired_label }}" role="status">
+                <span>
+                    {% blocktrans trimmed with minutes=otp_expiry_minutes time=otp_expires_at|date:"H:i" context "accounts.outside_totp" %}
+                    Kod {{ minutes }} dəqiqə etibarlıdır — {{ time }}-ə qədər.
+                    {% endblocktrans %}
+                </span>
+                <span class="auth-otp-validity__left">
+                    {% trans "Qalan vaxt:" context "accounts.outside_totp" %}
+                    <strong data-otp-countdown>--:--</strong>
+                </span>
+            </div>
+            {% endif %}
+            <form method="post" action="{% url 'accounts:totp_enroll' %}" class="auth-form" novalidate data-clarity-mask="True"
+                  data-otp-submit-once data-busy-label="{% trans 'Yoxlanılır…' context 'accounts.outside_totp' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="verify_email">
+                <div class="auth-form-field">
+                    <label for="code">{% trans "E-poçt kodu (6 rəqəm)" context "accounts.outside_totp" %}</label>
+                    <input type="text" id="code" name="code" class="auth-otp-input" inputmode="numeric" data-totp-code
+                           pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" required placeholder="••••••" autofocus>
+                </div>
+                <button type="submit" class="auth-submit-btn">{% trans "Davam et" context "accounts.outside_totp" %}</button>
+            </form>
+            <form method="post" action="{% url 'accounts:totp_enroll' %}" class="auth-form auth-form--secondary" data-clarity-mask="True"
+                  data-otp-submit-once data-busy-label="{% trans 'Göndərilir…' context 'accounts.outside_totp' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="send_email">
+                <button type="submit" class="auth-link-btn" data-otp-resend-wait="{{ otp_resend_available_in|default:0 }}"
+                        data-label-wait="{% trans 'Kodu yenidən göndər ({s} san.)' context 'accounts.outside_totp' %}">{% trans "Kodu yenidən göndər" context "accounts.outside_totp" %}</button>
+            </form>
+            {% else %}
+            <p class="auth-subheading totp-notice" role="alert">
+                {% trans "Hesabınızda e-poçt ünvanı yoxdur. İki addımlı təsdiqi universitet şəbəkəsindən kabinetdə qoşun və ya RİM mərkəzinə müraciət edin." context "accounts.outside_totp" %}
+            </p>
+            {% endif %}
+
+        {% elif step == "current" %}
+            <p class="auth-subheading">
+                {% trans "İki addımlı təsdiq artıq qoşulub. Yeni telefona keçmək üçün əvvəlcə hazırkı Authenticator kodunu daxil edin." context "accounts.outside_totp" %}
+            </p>
+            <form method="post" action="{% url 'accounts:totp_enroll' %}" class="auth-form" novalidate data-clarity-mask="True"
+                  data-otp-submit-once data-busy-label="{% trans 'Yoxlanılır…' context 'accounts.outside_totp' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="verify_current">
+                <div class="auth-form-field">
+                    <label for="code">{% trans "Hazırkı Authenticator kodu" context "accounts.outside_totp" %}</label>
+                    <input type="text" id="code" name="code" class="auth-otp-input" inputmode="numeric" data-totp-code
+                           pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" required placeholder="••••••" autofocus>
+                </div>
+                <button type="submit" class="auth-submit-btn">{% trans "Davam et" context "accounts.outside_totp" %}</button>
+            </form>
+
+        {% else %}
+            <ol class="totp-steps">
+                <li>{% trans "Telefonda Google Authenticator və ya Microsoft Authenticator tətbiqini açın." context "accounts.outside_totp" %}</li>
+                <li>{% trans "«Hesab əlavə et» seçib aşağıdakı QR kodu skan edin." context "accounts.outside_totp" %}</li>
+                <li>{% trans "Tətbiqdə görünən 6 rəqəmli kodu daxil edib təsdiqləyin." context "accounts.outside_totp" %}</li>
+            </ol>
+            <div class="totp-qr">
+                <img src="{{ qr_data_uri }}" alt="{% trans 'Authenticator üçün QR kod' context 'accounts.outside_totp' %}"
+                     width="220" height="220" class="totp-qr__img" data-clarity-mask="True">
+            </div>
+            <div class="totp-key" data-clarity-mask="True">
+                <span class="totp-key__label">{% trans "QR skan olunmursa, açarı əl ilə daxil edin:" context "accounts.outside_totp" %}</span>
+                <code class="totp-key__value" data-totp-key>{{ manual_key }}</code>
+                <button type="button" class="auth-link-btn totp-key__copy" data-totp-copy
+                        data-copied-label="{% trans 'Kopyalandı' context 'accounts.outside_totp' %}">{% trans "Kopyala" context "accounts.outside_totp" %}</button>
+            </div>
+            <form method="post" action="{% url 'accounts:totp_enroll' %}" class="auth-form" novalidate data-clarity-mask="True"
+                  data-otp-submit-once data-busy-label="{% trans 'Yoxlanılır…' context 'accounts.outside_totp' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="confirm">
+                <div class="auth-form-field">
+                    <label for="code">{% trans "Tətbiqdəki kod (6 rəqəm)" context "accounts.outside_totp" %}</label>
+                    <input type="text" id="code" name="code" class="auth-otp-input" inputmode="numeric" data-totp-code
+                           pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" required placeholder="••••••">
+                </div>
+                <button type="submit" class="auth-submit-btn">{% trans "Təsdiqlə və qoş" context "accounts.outside_totp" %}</button>
+            </form>
+        {% endif %}
+
+        <p class="auth-footer-text">
+            <a class="auth-link-btn" href="{% url 'accounts:profile' %}">{% trans "Kabinetə qayıt" context "accounts.outside_totp" %}</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extraJs %}
+<script src="{% static 'accounts/js/otp_send_guard.js' %}?v=20261021-otp"></script>
+<script src="{% static 'accounts/js/totp.js' %}?v=20261219-totp"></script>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base_auth.html" %}
+{% load static i18n %}
+{% comment %}
+«İki addımlı təsdiq» (sərtləşdirmə 2026-12-19): kənardan girən superadmin / RİM rəhbəri Authenticator tətbiqindəki
+6 rəqəmli kodu daxil edir. Üç hal: forma; ``locked`` (çox səhv cəhd, 429); ``blocked`` (superadmin qoşulmayıb —
+sessiya artıq bağlanıb). Stil: login.css + login_first_login.css + totp.css; JS: totp.js (yalnız rəqəm) və
+otp_send_guard.js (ikiqat göndərişin qarşısı). View: apps/accounts/views/auth/totp.py.
+{% endcomment %}
+
+{% block title %}{% trans "İki addımlı təsdiq" context "accounts.outside_totp" %} | {{ site_brand_name }}{% endblock %}
+
+{% block extraCss %}
+    <link rel="stylesheet" href="{% static 'accounts/css/login.css' %}?v=20261019-mob">
+    <link rel="stylesheet" href="{% static 'accounts/css/login_first_login.css' %}?v=20261023-spam">
+    <link rel="stylesheet" href="{% static 'accounts/css/totp.css' %}?v=20261219-totp">
+{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrapper">
+    <div class="auth-card">
+        <span class="auth-brand" aria-label="{{ site_brand_name }}">
+            <img src="{% static 'brand/wcu-official-lockup.svg' %}?v=20261001" alt="{{ site_brand_name }}"
+                 class="auth-brand-logo auth-brand-logo--official" width="303" height="66" loading="eager" decoding="async">
+        </span>
+        <h1 class="auth-heading">{% trans "İki addımlı təsdiq" context "accounts.outside_totp" %}</h1>
+
+        {% if blocked %}
+        <p class="auth-subheading totp-notice" role="alert">
+            {% trans "İki addımlı təsdiq qoşulmayıb. Universitet şəbəkəsindən daxil olub kabinetdə qoşun." context "accounts.outside_totp" %}
+        </p>
+        <p class="auth-footer-text">
+            <a class="auth-link-btn" href="{% url 'accounts:login' %}">{% trans "Giriş səhifəsinə qayıt" context "accounts.outside_totp" %}</a>
+        </p>
+        {% elif locked %}
+        <p class="auth-subheading totp-notice" role="alert">
+            {% trans "Çox sayda yanlış kod daxil edildi. Bir neçə dəqiqə sonra yenidən cəhd edin." context "accounts.outside_totp" %}
+        </p>
+        {% else %}
+        <p class="auth-subheading">
+            {% trans "Universitet şəbəkəsindən kənardan daxil olursunuz. Authenticator tətbiqindəki (Google və ya Microsoft Authenticator) 6 rəqəmli kodu daxil edin." context "accounts.outside_totp" %}
+        </p>
+
+        {% if messages %}
+        <div class="auth-messages">
+            {% for message in messages %}
+            <div class="auth-message auth-message--{{ message.tags }}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'accounts:totp_verify' %}" class="auth-form" novalidate data-clarity-mask="True"
+              data-otp-submit-once data-busy-label="{% trans 'Yoxlanılır…' context 'accounts.outside_totp' %}">
+            {% csrf_token %}
+            <div class="auth-form-field">
+                <label for="code">{% trans "Authenticator kodu (6 rəqəm)" context "accounts.outside_totp" %}</label>
+                <input type="text" id="code" name="code" class="auth-otp-input" inputmode="numeric" data-totp-code
+                       pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" required placeholder="••••••" autofocus>
+            </div>
+            <button type="submit" class="auth-submit-btn">{% trans "Təsdiqlə və davam et" context "accounts.outside_totp" %}</button>
+        </form>
+
+        <details class="auth-help">
+            <summary>{% trans "Telefonunuz yanınızda deyil?" context "accounts.outside_totp" %}</summary>
+            <ul>
+                <li>{% trans "Universitet daxilindən girişdə kod soruşulmur." context "accounts.outside_totp" %}</li>
+                <li>{% trans "Telefonu itirmisinizsə, RİM mərkəzinə müraciət edin." context "accounts.outside_totp" %}</li>
+            </ul>
+        </details>
+        {% endif %}
+
+        {% if not blocked %}
+        <form method="post" action="{% url 'accounts:logout' %}" class="auth-footer-text auth-logout-form">
+            {% csrf_token %}
+            <button type="submit" class="auth-link-btn">{% trans "Çıxış" context "accounts.outside_totp" %}</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extraJs %}
+<script src="{% static 'accounts/js/otp_send_guard.js' %}?v=20261021-otp"></script>
+<script src="{% static 'accounts/js/totp.js' %}?v=20261219-totp"></script>
+{% endblock %}
