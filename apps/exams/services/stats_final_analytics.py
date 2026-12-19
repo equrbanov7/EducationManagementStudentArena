@@ -24,7 +24,8 @@ xəritəsi), test üçün ayrıca çağırılır. Qaydalar:
 * q/b-dən kəsilən sətir (``reason == "qb"`` — imtahana buraxılmayıb) A–F-ə, keçid faizinə, formalara, hərf
   sıralamalarına və tələbə siyahısına DÜŞMÜR (sahib 2026-12-18: «ayrıca göstər») — yalnız
   ``summary.not_admitted`` və ``rankings.subjects_most_qb`` / ``teachers_most_qb``-də sayılır (pay — fənnin /
-  müəllimin bütün yekun sətirlərinə, buraxılmayanlar daxil, görə);
+  müəllimin bütün yekun sətirlərinə — buraxılmayanlar və nəticəsizlər daxil — görə; «buraxılmayıb» faizi də
+  bütün sətirlərə görədir, imtahandan əvvəl süni 100 % çıxmasın);
 * ``letters.counts`` hərf filtrindən ƏVVƏL hesablanır (qrafik həmişə bütün hərfləri göstərir); ``summary`` də
   hərf filtrindən əvvəldir. ``forms``, ``rankings`` və ``rows`` isə seçilmiş hərflərin sətirləri üzrədir;
 * sıralamalarda ``total`` — həmin fənnin / müəllimin (hərf filtrindən sonrakı) nəticə sayı, ``share`` —
@@ -267,13 +268,15 @@ def analyze(datasets, params, instructors) -> dict:
     picked: list = []
     for data, row, meta, instructor in _iter_rows(datasets, flt, instructors or {}):
         status = row[_I_STATUS]
-        if status == "none":
-            no_result += 1
-            continue
         barred = status == "failed" and row[_I_REASON] == REASON_NOT_ADMITTED
+        # q/b payının məxrəci — fənnin / müəllimin BÜTÜN yekun sətirləri, nəticəsizlər daxil: imtahandan əvvəl
+        # nəticəli sətir demək olar ki, yalnız q/b olur, məxrəc onlarla qalsa pay süni 100 % çıxırdı (2026-12-19).
         _qb_add(qb_subjects, meta[0], meta[1], barred)
         if instructor is not None:
             _qb_add(qb_teachers, instructor[0], instructor[1], barred)
+        if status == "none":
+            no_result += 1
+            continue
         if barred:
             # İmtahana buraxılmayıb — imtahan nəticəsi deyil: A–F / keçid faizi / reytinqlərə düşmür.
             not_admitted_count += 1
@@ -308,7 +311,7 @@ def analyze(datasets, params, instructors) -> dict:
             "no_result": no_result,
             "not_admitted": not_admitted_count,
             "not_admitted_students": len(not_admitted),
-            "not_admitted_pct": _pct(not_admitted_count, summary.count + not_admitted_count),
+            "not_admitted_pct": _pct(not_admitted_count, summary.count + not_admitted_count + no_result),
         },
         "letters": {
             "labels": list(LETTERS),
