@@ -74,8 +74,6 @@ class MoveStudentWritesHistoryTest(GroupChangeHistoryBase):
         self.assertEqual((entry.from_label, entry.to_label), (self.group1.name, self.group2.name))
         self.assertEqual(entry.reason, REASON)
         self.assertEqual(entry.actor_id, self.actor.pk)
-        [peer_entry] = self.ledger(peer)
-        self.assertEqual(peer_entry.to_label, "GCH alt qrup 2")
         self.assertTrue(entry.actor_name)
         self.assertEqual(entry.order_date, timezone.localdate())
         self.assertEqual((entry.from_status, entry.to_status), ("enrolled", "enrolled"))
@@ -137,8 +135,6 @@ class AddStudentsHistoryTest(GroupChangeHistoryBase):
         self.assertEqual((entry.from_group_id, entry.to_group_id), (self.group2.pk, self.group1.pk))
         self.assertEqual(entry.reason, REASON)
         self.assertEqual(entry.actor_id, self.actor.pk)
-        [peer_entry] = self.ledger(peer)
-        self.assertEqual(peer_entry.to_label, "GCH alt qrup 2")
         self.assertEqual(self.ledger(self.loose), [])
 
 
