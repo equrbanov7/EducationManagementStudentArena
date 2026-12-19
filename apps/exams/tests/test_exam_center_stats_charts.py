@@ -111,6 +111,22 @@ class ExamCenterStatsChartsTests(TestCase):
         self.assertFalse(data["ok"])
         self.assertIn("error", data)
 
+    def test_ai_payload_omits_search_text(self):
+        """Audit 2026-12-19: axtarış xanasındakı ad/FİN xarici AI-a getmir — yalnız bayraq."""
+        from unittest.mock import patch
+
+        client = self._client(self.center)
+        with patch(
+            "apps.exams.views.exam_center.statistics_charts.generate_exam_statistics_summary",
+            return_value={"ok": True, "summary": "ok", "cached": False},
+        ) as summary_mock:
+            response = client.get(self.ai_url, {"q": "Aysel Məmmədova 5AB7C9D"})
+        self.assertEqual(response.status_code, 200)
+        stats = summary_mock.call_args.kwargs["stats"]
+        self.assertNotIn("Aysel", str(stats))
+        self.assertNotIn("5AB7C9D", str(stats))
+        self.assertIs(stats["applied_filters"]["student_search_applied"], True)
+
     def test_profile_section_renders_charts_block(self):
         """Bölmə şablonu qrafik konteynerini + AI düyməsini render edir."""
         client = self._client(self.center)

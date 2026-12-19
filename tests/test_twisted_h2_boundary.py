@@ -13,7 +13,25 @@ def test_twisted_has_no_public_listener_or_host_network():
     app = services["app"]
     assert not app.get("ports"), "Only the reverse proxy should expose application traffic"
     assert not app.get("network_mode"), "App must remain behind the nginx bridge"
-    assert app["networks"] == ["emsarena-network"]
+    # Audit 2026-12-19: `coding-net` yalnız app ↔ Piston (kod icrası) üçündür, xarici port yoxdur.
+    assert app["networks"] == ["emsarena-network", "coding-net"]
+
+
+def test_piston_is_isolated_from_data_services():
+    """Audit 2026-12-19: imtiyazlı Piston postgres/redis/pgbouncer-ə marşrut görməməlidir."""
+    compose = yaml.safe_load((ROOT / "docker-compose.prod.yml").read_text())
+    services = compose["services"]
+    piston = services["piston"]
+    assert piston["networks"] == ["coding-net"]
+    assert piston["profiles"] == ["coding"], "Piston must stay opt-in (COMPOSE_PROFILES=coding)"
+    assert not piston.get("ports")
+    assert "@sha256:" in piston["image"], "Privileged sandbox image must be digest-pinned"
+    assert str(piston["environment"]["PISTON_DISABLE_NETWORKING"]).lower() == "true"
+    members = sorted(name for name, svc in services.items() if "coding-net" in (svc.get("networks") or []))
+    assert members == ["app", "piston"]
+    for name in ("postgres", "pgbouncer", "redis"):
+        assert "coding-net" not in (services[name].get("networks") or [])
+    assert compose["networks"]["coding-net"]["ipam"]["config"][0]["subnet"].startswith("${CODING_NETWORK_SUBNET")
 
 
 def test_every_nginx_app_proxy_speaks_http11():

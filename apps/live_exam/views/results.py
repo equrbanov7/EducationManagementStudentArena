@@ -412,7 +412,11 @@ def teacher_live_session_detail(request, slug, pin):
                 }
                 for qs in question_stats[:20]
             ],
-            "players": [{"nickname": p.nickname, "score": p.score, "correct": p.correct_count} for p in players],
+            # Audit 2026-12-19: ləqəb çox vaxt real ad-soyaddır — AI-a ad yox, yalnız sıra nömrəsi gedir.
+            "players": [
+                {"player": f"P{index}", "score": p.score, "correct": p.correct_count}
+                for index, p in enumerate(players, start=1)
+            ],
         }
         result = generate_exam_statistics_summary(
             exam_title=exam.title,

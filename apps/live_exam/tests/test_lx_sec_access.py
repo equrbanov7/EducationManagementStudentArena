@@ -140,6 +140,17 @@ class AiSummaryCsrfTest(_ResultsBase):
         self.assertEqual(legit.json(), _AI_RESULT)
         summary_mock.assert_called_once()
 
+    @patch("apps.live_exam.views.results.generate_exam_statistics_summary", return_value=_AI_RESULT)
+    def test_ai_summary_payload_carries_no_player_nickname(self, summary_mock):
+        """Audit 2026-12-19: ləqəb çox vaxt real addır — xarici AI-a yalnız sıra nömrəsi gedir."""
+        client = login_client(self.author, self.org)
+        response = client.get(self._urls()["detail"], {"ai_summary": "1"}, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        self.assertEqual(response.status_code, 200)
+        stats = summary_mock.call_args.kwargs["stats"]
+        self.assertNotIn("Aysel", json.dumps(stats, ensure_ascii=False))
+        self.assertEqual(stats["players"][0]["player"], "P1")
+        self.assertEqual(stats["players"][0]["score"], 900)
+
 
 class ReturnToNavigationTest(_ResultsBase):
     def test_protocol_relative_return_to_is_dropped(self):

@@ -782,6 +782,9 @@ services:
       start_period: 120s
     networks:
       - emsarena-network
+      # Audit 2026-12-19: Piston yalnız bu ayrıca şəbəkədədir — app ona çatır, Piston isə
+      # postgres/redis/pgbouncer olan emsarena-network-ü görmür.
+      - coding-net
 
   # ─────────────────────────────────────────────────────────────────────────
   # Celery worker — background task processing
@@ -1516,8 +1519,10 @@ services:
   # limits enforced by the Piston supervisor.
   #
   # Security:
-  #   - Not exposed externally; only the Django app can reach port 2000
-  #     over the internal emsarena-network bridge.
+  #   - Not exposed externally. Piston lives ONLY on the dedicated
+  #     `coding-net` bridge (shared with the app), so even a sandbox escape
+  #     has no route to postgres/pgbouncer/redis on emsarena-network.
+  #   - Student code runs with networking disabled (PISTON_DISABLE_NETWORKING).
   #   - Privileged mode is required because Piston uses isolate/nsjail
   #     which needs cap_sys_admin to create user namespaces. This is the
   #     same trust boundary you would grant Docker itself.
@@ -1536,7 +1541,10 @@ services:
     # `:latest` yalnız fallback-dır; production-da PISTON_IMAGE-i .env-də
     # digest ilə təyin edin, məs.:
     #   PISTON_IMAGE=ghcr.io/engineer-man/piston@sha256:<digest>
-    image: ${PISTON_IMAGE:-ghcr.io/engineer-man/piston:latest}
+    # Audit 2026-12-19: defolt image digest-ə pin-ləndi (2026-12-19-da `:latest` = bu digest) —
+    # upstream `:latest` dəyişəndə imtiyazlı konteynerə yoxlanmamış image gəlməsin. Yeniləmək:
+    # `docker buildx imagetools inspect ghcr.io/engineer-man/piston:latest` → yeni digest.
+    image: ${PISTON_IMAGE:-ghcr.io/engineer-man/piston@sha256:2f66b7456189c4d713aa986d98eccd0b6ee16d26c7ec5f21b30e942756fd127a}
     container_name: emsarena-piston
     restart: unless-stopped
     privileged: true
@@ -1545,6 +1553,9 @@ services:
     volumes:
       - piston_packages:/piston
     environment:
+      # Tələbə kodunun şəbəkəyə çıxışı YOXDUR (Piston-un öz defoltu da budur — açıq yazılıb ki,
+      # təsadüfən dəyişməsin). Paket quraşdırması (piston-bootstrap.sh) supervisor-un özündən gedir.
+      PISTON_DISABLE_NETWORKING: "true"
       # Tuning for ~100 concurrent students. Each in-flight submission
       # gets its own short-lived sandbox; idle memory cost is small.
       PISTON_MAX_CONCURRENT_JOBS: ${PISTON_MAX_CONCURRENT_JOBS:-16}
@@ -1569,7 +1580,9 @@ services:
       retries: 10
       start_period: 60s
     networks:
-      - emsarena-network
+      # Audit 2026-12-19: Piston imtiyazlıdır (isolate/nsjail üçün) — sandbox qırılsa belə
+      # postgres/redis/pgbouncer-ə marşrut olmasın deyə YALNIZ coding-net-dədir (app ilə).
+      - coding-net
 
   # ─────────────────────────────────────────────────────────────────────────
   # CrowdSec — YALNIZ AŞKARLAMA (sərtləşdirmə 2026-12-19, docs/ops/SECURITY_HARDENING_2026_12_19.md).
@@ -1740,6 +1753,17 @@ networks:
       config:
         - subnet: ${DOCKER_API_NETWORK_SUBNET:-172.20.0.0/16}
           gateway: ${DOCKER_API_NETWORK_GATEWAY:-172.20.0.1}
+
+  # Audit 2026-12-19: Piston (kod icrası) üçün ayrıca şəbəkə — üzvlər yalnız app və piston.
+  # `internal` DEYİL: Piston runtime paketlərini (piston-bootstrap.sh) internetdən endirir; tələbə
+  # kodunun özü PISTON_DISABLE_NETWORKING ilə şəbəkəsizdir. Subnet pin-lidir (bax docker-api şərhi:
+  # pin-siz şəbəkə yenidən yaradılarkən 172.18.0.0/16 ilə «Pool overlaps» ola bilər); LAN 10.x-dir.
+  coding-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${CODING_NETWORK_SUBNET:-172.30.0.0/24}
+          gateway: ${CODING_NETWORK_GATEWAY:-172.30.0.1}
 
 volumes:
   postgres_data:
