@@ -134265,3 +134265,16 @@ msgstr "A level group cannot be chosen as the main academic group."
 msgctxt "registrar.intensive"
 msgid "Jurnalda %(day)s tarixli dərs var — bitmə tarixi ondan əvvəl ola bilməz."
 msgstr "The journal has a lesson dated %(day)s — the end date cannot be earlier."
+
+msgctxt "registrar.exam_score"
+msgid "Siyahıda olmayan tələbə"
+msgstr "Student no longer on the list"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Bu xanaya ən çox %%(max)s bal yazmaq olar."
+msgstr "This cell accepts at most %%(max)s points."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu ballar yazılmadı — səbəb hər tələbənin yanındadır. Xanalarda bazadakı bal göstərilir; lazımdırsa səhifəni yeniləyib düzgün balı yenidən daxil edin."
+msgstr "These scores were not saved — the reason is shown next to each student. The cells show the score stored in the system; if needed, reload the page and enter the correct score again."

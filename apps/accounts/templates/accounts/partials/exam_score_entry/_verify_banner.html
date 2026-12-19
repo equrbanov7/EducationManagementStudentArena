@@ -5,6 +5,18 @@ Zolaq siyahının ÜSTÜNDƏDİR. Server yoxlaması (`registrar/exam_score_verif
 (`exam_score_entry_verify.js` — itmiş sorğu / cavab, sessiyanın bitməsi) öz tapdıqlarını eyni siyahıya əlavə edir.
 `data-refused` — serverin öz mesajı ilə rədd etdiyi sətirlər (ikinci dəfə sayılmır). Mətn yalnız burada (CSP: JS xarici).{% endcomment %}
 {% with v=s.save_verify %}
+{% if v.problems %}
+{# QA 2026-12-19 (E/B3): rədd olunan ballar QALICI — əvvəl yalnız 3 s-lik toast idi, yazılan bal izsiz itirdi. #}
+<div class="ems-msg ems-msg--error ese-verify" role="alert" data-ese-refused>
+  <i class="fas fa-circle-exclamation ems-msg__icon" aria-hidden="true"></i>
+  <div class="ese-verify__body">
+    <p class="ese-verify__title">{% trans "Bu ballar yazılmadı — səbəb hər tələbənin yanındadır. Xanalarda bazadakı bal göstərilir; lazımdırsa səhifəni yeniləyib düzgün balı yenidən daxil edin." context "registrar.exam_score_entry" %}</p>
+    <ul class="ese-verify__list">
+      {% for item in v.problems %}<li><b>{{ item.name }}</b>{% if item.value %}<span class="ese-verify__value">{{ item.value }}</span>{% endif %} — {{ item.message }}</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
 <div class="ems-msg ems-msg--error ese-verify" role="alert" data-ese-verify
      data-refused="{{ v.refused|default:'' }}" data-checked="{% if v.checked %}1{% else %}0{% endif %}"{% if not v.unsaved %} hidden{% endif %}>
   <i class="fas fa-triangle-exclamation ems-msg__icon" aria-hidden="true"></i>

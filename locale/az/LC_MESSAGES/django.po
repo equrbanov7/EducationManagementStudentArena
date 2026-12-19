@@ -133446,3 +133446,16 @@ msgstr "Səviyyə qrupu akademik əsas qrup kimi seçilə bilməz."
 msgctxt "registrar.intensive"
 msgid "Jurnalda %(day)s tarixli dərs var — bitmə tarixi ondan əvvəl ola bilməz."
 msgstr "Jurnalda %(day)s tarixli dərs var — bitmə tarixi ondan əvvəl ola bilməz."
+
+msgctxt "registrar.exam_score"
+msgid "Siyahıda olmayan tələbə"
+msgstr "Siyahıda olmayan tələbə"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Bu xanaya ən çox %%(max)s bal yazmaq olar."
+msgstr "Bu xanaya ən çox %%(max)s bal yazmaq olar."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu ballar yazılmadı — səbəb hər tələbənin yanındadır. Xanalarda bazadakı bal göstərilir; lazımdırsa səhifəni yeniləyib düzgün balı yenidən daxil edin."
+msgstr "Bu ballar yazılmadı — səbəb hər tələbənin yanındadır. Xanalarda bazadakı bal göstərilir; lazımdırsa səhifəni yeniləyib düzgün balı yenidən daxil edin."

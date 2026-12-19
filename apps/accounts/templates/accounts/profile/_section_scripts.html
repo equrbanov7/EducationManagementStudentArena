@@ -108,7 +108,7 @@ xülasə və çekmecə məntiqi qalır. Göndəriş ortaq `teaching_office.js`-d
 `window.EMSWorkloadRender` üzərindən null-safe oxuyur (sıra pozulsa səhifə
 çökmür — sadəcə bölmə init olunmur).{% endcomment %}
 <script src="{% static 'accounts/js/profile/workload_assign_place.js' %}?v=20261206-places"></script>
-<script src="{% static 'accounts/js/profile/workload_distribution_render.js' %}?v=20261216-card"></script>
+<script src="{% static 'accounts/js/profile/workload_distribution_render.js' %}?v=20261219-dates"></script>
 {# 2026-11-09: fənn kartı render-i (`EMSWorkloadRender.cards`) — render modulundan SONRA, əsas moduldan ƏVVƏL. #}
 <script src="{% static 'accounts/js/profile/workload_card_explorer.js' %}?v=20261128-rim"></script>
 <script src="{% static 'accounts/js/profile/workload_distribution_cards.js' %}?v=20261206-patok"></script>
@@ -122,7 +122,7 @@ xülasə və çekmecə məntiqi qalır. Göndəriş ortaq `teaching_office.js`-d
 <script src="{% static 'accounts/js/profile/workload_distribution_forms.js' %}?v=20261206-planlabel"></script>
 <script src="{% static 'accounts/js/profile/workload_distribution.js' %}?v=20261206-split"></script>
 {# 2026-11-12: «Bölgünü təsdiqlə» dialoqu — natamam sətirlər + «Aydındır, Vakant saxla və təsdiqlə» (əsas moduldan SONRA). #}
-<script src="{% static 'accounts/js/profile/workload_distribution_confirm.js' %}?v=20261112-vacant"></script>
+<script src="{% static 'accounts/js/profile/workload_distribution_confirm.js' %}?v=20261219-toast"></script>
 <script src="{% static 'accounts/js/profile/workload_row_transfer.js' %}?v=20261206-xfer"></script>
 <script src="{% static 'accounts/js/profile/workload_row_validate.js' %}?v=20261206-credit"></script>
 {% comment %}2026-10-15: təsdiqlənmiş bölgünün redaktəsi (düzəliş dialoqu + təkrar sorğu), fəaliyyətin
@@ -137,7 +137,7 @@ xülasə və çekmecə məntiqi qalır. Göndəriş ortaq `teaching_office.js`-d
 <script src="{% static 'accounts/js/profile/workload_split_wizard_units.js' %}?v=20261206-patok"></script>
 {# 2026-10-25: «İntensiv kurs» dialoqu (sətir + bölgü + jurnal + qeydiyyat bir addımda). #}
 <script src="{% static 'accounts/js/profile/workload_intensive.js' %}?v=20261210-lab-practical"></script>
-<script src="{% static 'accounts/js/profile/workload_intensive_edit.js' %}?v=20261216-edit"></script>
+<script src="{% static 'accounts/js/profile/workload_intensive_edit.js' %}?v=20261219-dates"></script>
 {% endif %}
 {% if 'my-workload' in asset_sections %}
 <script src="{% static 'accounts/js/profile/workload_my.js' %}?v=20261110-patok"></script>

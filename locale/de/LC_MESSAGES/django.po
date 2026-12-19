@@ -135950,3 +135950,16 @@ msgstr "Eine Niveaugruppe kann nicht als akademische Hauptgruppe gewählt werden
 msgctxt "registrar.intensive"
 msgid "Jurnalda %(day)s tarixli dərs var — bitmə tarixi ondan əvvəl ola bilməz."
 msgstr "Im Journal gibt es eine Lehrveranstaltung vom %(day)s — das Enddatum darf nicht davor liegen."
+
+msgctxt "registrar.exam_score"
+msgid "Siyahıda olmayan tələbə"
+msgstr "Nicht mehr gelistete/r Studierende/r"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Bu xanaya ən çox %%(max)s bal yazmaq olar."
+msgstr "In dieses Feld können höchstens %%(max)s Punkte eingetragen werden."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu ballar yazılmadı — səbəb hər tələbənin yanındadır. Xanalarda bazadakı bal göstərilir; lazımdırsa səhifəni yeniləyib düzgün balı yenidən daxil edin."
+msgstr "Diese Punkte wurden nicht gespeichert — der Grund steht neben jedem/jeder Studierenden. Die Felder zeigen den gespeicherten Wert; laden Sie die Seite bei Bedarf neu und geben Sie den richtigen Wert erneut ein."

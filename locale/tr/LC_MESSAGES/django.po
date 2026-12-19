@@ -133356,3 +133356,16 @@ msgstr "Seviye grubu ana akademik grup olarak seçilemez."
 msgctxt "registrar.intensive"
 msgid "Jurnalda %(day)s tarixli dərs var — bitmə tarixi ondan əvvəl ola bilməz."
 msgstr "Yoklama defterinde %(day)s tarihli ders var — bitiş tarihi bundan önce olamaz."
+
+msgctxt "registrar.exam_score"
+msgid "Siyahıda olmayan tələbə"
+msgstr "Listede olmayan öğrenci"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Bu xanaya ən çox %%(max)s bal yazmaq olar."
+msgstr "Bu hücreye en fazla %%(max)s puan yazılabilir."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu ballar yazılmadı — səbəb hər tələbənin yanındadır. Xanalarda bazadakı bal göstərilir; lazımdırsa səhifəni yeniləyib düzgün balı yenidən daxil edin."
+msgstr "Bu puanlar kaydedilmedi — neden her öğrencinin yanında. Hücrelerde sistemdeki puan gösteriliyor; gerekirse sayfayı yenileyip doğru puanı tekrar girin."

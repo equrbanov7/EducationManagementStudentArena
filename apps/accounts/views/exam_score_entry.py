@@ -306,8 +306,27 @@ def _verify_saved(request, offering, assessment, rows, refused, sheet, result) -
         assessment=assessment,
         unsaved=unsaved,
         refused=result["failed_by_enrollment"],
+        problems=_refused_problems(rows, result),
     )
     return unsaved
+
+
+def _refused_problems(rows, result) -> list:
+    """Rədd olunan sətirlər: ad + yazılan bal + səbəb (QA 2026-12-19 E/B3 — toast 3 s-də itirdi, bal izsiz qalırdı)."""
+    from apps.registrar.public import exam_score_labels
+
+    typed = {}
+    for row in rows:
+        key = str(row.get("enrollment_id") or "")
+        if key and str(row.get("score") or "").strip() and (key not in typed or not row.get("appeal_cell")):
+            typed[key] = str(row.get("score")).strip()
+    failed = result.get("failed_by_enrollment") or {}
+    if failed:
+        return [
+            {"name": exam_score_labels.inactive_label(key), "value": typed.get(str(key), ""), "message": message}
+            for key, message in failed.items()
+        ]
+    return [{"name": name, "value": "", "message": message} for name, message in result.get("errors") or []]
 
 
 def _past_period_precheck(request, organization, offering) -> bool:

@@ -134468,3 +134468,16 @@ msgstr "Группа уровня не может быть выбрана осн
 msgctxt "registrar.intensive"
 msgid "Jurnalda %(day)s tarixli dərs var — bitmə tarixi ondan əvvəl ola bilməz."
 msgstr "В журнале есть занятие от %(day)s — дата окончания не может быть раньше."
+
+msgctxt "registrar.exam_score"
+msgid "Siyahıda olmayan tələbə"
+msgstr "Студент, которого нет в списке"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Bu xanaya ən çox %%(max)s bal yazmaq olar."
+msgstr "В эту ячейку можно ввести не более %%(max)s баллов."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu ballar yazılmadı — səbəb hər tələbənin yanındadır. Xanalarda bazadakı bal göstərilir; lazımdırsa səhifəni yeniləyib düzgün balı yenidən daxil edin."
+msgstr "Эти баллы не сохранены — причина указана рядом с каждым студентом. В ячейках показан балл из системы; при необходимости обновите страницу и введите правильный балл снова."

@@ -6,7 +6,9 @@ nəticəni SESSİYAYA bir dəfəlik qoyur — redirect-dən sonrakı render (eyn
 
 * ``unsaved`` — bazada olmayan göndərişlər (``[{"id", "name", "value"}]``) — zolaqda ad-ad göstərilir;
 * ``refused`` — yazıcının öz mesajı ilə rədd etdiyi qeydiyyatlar — brauzer yoxlaması
-  (``exam_score_entry_verify.js``) onları ikinci dəfə «yadda saxlanmadı» kimi saymır (mesajları artıq var).
+  (``exam_score_entry_verify.js``) onları ikinci dəfə «yadda saxlanmadı» kimi saymır (mesajları artıq var);
+* ``problems`` — həmin rəddlər ad + yazılan bal + səbəb ilə (QA 2026-12-19, agent E/B3): əvvəl yalnız 3 saniyəlik toast
+  idi, səhifə bazadakı balı göstərirdi — yazılan bal izsiz itirdi. İndi zolaqda qalıcı görünür.
 """
 
 from __future__ import annotations
@@ -18,7 +20,10 @@ def _slot(offering_id, assessment) -> str:
     return f"{offering_id}:{assessment or 'final'}"
 
 
-def remember(request, *, offering_id, assessment, unsaved, refused) -> None:
+MAX_PROBLEMS = 200
+
+
+def remember(request, *, offering_id, assessment, unsaved, refused, problems=()) -> None:
     """Növbəti render üçün yoxlama nəticəsi (yalnız bu açılış × imtahan; köhnə nəticə əvəz olunur)."""
     session = getattr(request, "session", None)
     if session is None:
@@ -29,6 +34,10 @@ def remember(request, *, offering_id, assessment, unsaved, refused) -> None:
             {"id": str(item["id"]), "name": str(item["name"]), "value": str(item.get("value", ""))} for item in unsaved
         ],
         "refused": sorted({str(key) for key in refused}),
+        "problems": [
+            {"name": str(item["name"]), "value": str(item.get("value", "")), "message": str(item["message"])}
+            for item in list(problems)[:MAX_PROBLEMS]
+        ],
     }
     session[SESSION_KEY] = store
 
@@ -36,7 +45,7 @@ def remember(request, *, offering_id, assessment, unsaved, refused) -> None:
 def pop(request, *, offering_id, assessment) -> dict:
     """Bir dəfəlik nəticə (yoxdursa boş): ``{"unsaved": [...], "refused": "id,id", "checked": bool}``."""
     session = getattr(request, "session", None)
-    empty = {"unsaved": [], "refused": "", "checked": False}
+    empty = {"unsaved": [], "refused": "", "problems": [], "checked": False}
     if session is None or not session.get(SESSION_KEY):
         return empty
     store = dict(session.get(SESSION_KEY) or {})
@@ -50,6 +59,7 @@ def pop(request, *, offering_id, assessment) -> dict:
     return {
         "unsaved": list(result.get("unsaved") or []),
         "refused": ",".join(result.get("refused") or []),
+        "problems": list(result.get("problems") or []),
         "checked": True,
     }
 

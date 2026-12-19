@@ -92,7 +92,10 @@ def unsaved_rows(*, offering, assessment, rows, refused=None, sheet=None) -> lis
         key = str(row["enrollment_id"])
         split = splits.get((key, str(assessment)))
         if row.get("appeal_cell"):
-            saved = _matches(expected, split.appeal if split is not None else None)
+            appeal = split.appeal if split is not None else None
+            # QA 2026-12-19 (E/C1): apellyasiya balı indiki balla EYNİDİRSƏ yazıcı sətir yaratmır (dəyişiklik yoxdur) —
+            # bu «yadda saxlanmadı» deyil; əks halda istifadəçi qırmızı xəbərdarlıqla sonsuz təkrar dövrünə düşürdü.
+            saved = _matches(expected, appeal) if appeal is not None else _matches(expected, current.get(key))
         elif split is not None:
             saved = _matches(expected, split.exam, split.base)
         else:
