@@ -86,6 +86,11 @@ regexes = [
     # `myedu.worker.<id>`) testlərdə və sənədlərdə görünür; credential deyil —
     # generic-api-key qaydası nöqtəli forma + rəqəm entropiyasına tetiklənir.
     '''^myedu\.(student|worker)\.\d+$''',
+
+    # RFC 6238 Əlavə B-nin ictimai TOTP test vektoru: base32("12345678901234567890").
+    # apps/accounts/tests/test_outside_totp_2026_12_19.py — standart sənəddə dərc olunmuş
+    # nümunə açardır, credential deyil (commit tarixçədədir, ona görə dəqiq dəyər istisnadır).
+    '''^GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ$''',
 ]
 
 # Specific file paths to exclude entirely from scanning.
