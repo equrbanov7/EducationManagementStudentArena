@@ -494,6 +494,42 @@ def create_movement(
     return movement
 
 
+def record_group_change(*, record, from_group, to_group, actor, reason="") -> StudentMovement | None:
+    """Əmrsiz qrup dəyişikliyinin tarixçə sətri — qrup reyestri «Qrupu dəyiş» / «Tələbə əlavə et» (sahib 2026-12-19).
+
+    Sahib: «Əmr nömrəsi ehtiyac yoxdu qrupunu dəyişərkən, amma tarixçə yazılsın». Sətir rəsmi əmrlə EYNİ ledger-dədir
+    (``group_transfer``; drawer «Tarixçə» + reyestr kartı onu oxuyur), amma ``order_number`` BOŞDUR — əmr sənədi
+    yoxdur; ``order_date`` hərəkət günüdür. Rəsmi :func:`create_movement` qaydası (əmr № məcburi) dəyişmir: boş
+    nömrə yalnız bu yoldan yazılır (``full_clean``-də sahə istisnadır; DB səviyyəsində məhdudiyyət yoxdur — miqrasiya
+    lazım deyil). Qrupsuz tələbənin qrupa yerləşdirilməsi qrup DƏYİŞİKLİYİ deyil — sətir yazılmır (``None``).
+    """
+    if from_group is None or to_group is None or from_group.pk == to_group.pk:
+        return None
+    from_label, to_label = _group_label(from_group)[:255], _group_label(to_group)[:255]
+    text = str(reason or "").strip()[:REASON_MAX_LENGTH] or f"{from_label} → {to_label}"
+    movement = StudentMovement(
+        organization=record.organization,
+        record=record,
+        kind=MovementKind.GROUP_TRANSFER,
+        order_number="",
+        order_date=timezone.localdate(),
+        reason=text,
+        from_group=from_group,
+        to_group=to_group,
+        from_program=record.program,
+        to_program=record.program,
+        from_status=record.status,
+        to_status=record.status,
+        from_label=from_label,
+        to_label=to_label,
+        actor=actor if getattr(actor, "pk", None) else None,
+        actor_name=str(getattr(actor, "get_full_name", lambda: "")() or getattr(actor, "username", "") or "")[:200],
+    )
+    movement.full_clean(exclude=["order_number"], validate_unique=False, validate_constraints=False)
+    movement.save()
+    return movement
+
+
 def movements_for(record):
     """Bir tələbənin hərəkət tarixçəsi (ən yenidən köhnəyə)."""
     return (
@@ -517,6 +553,7 @@ __all__ = [
     "normalize_leave_reason",
     "normalize_order_number",
     "normalize_reason",
+    "record_group_change",
     "rule_for",
     "sync_enrollments_for_status",
     "validate",

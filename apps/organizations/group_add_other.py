@@ -38,7 +38,7 @@ def add_other_group_students(*, records, unit, mode, period, by_user, reason) ->
     for record in records:
         old_name = getattr(record.group, "name", "") or "—"
         if mode == OTHER_MODE_TRANSFER:
-            hooks.transfer_student_group(
+            hooks.registry_group_change(
                 record=record,
                 new_group=unit,
                 period=period,
@@ -46,7 +46,6 @@ def add_other_group_students(*, records, unit, mode, period, by_user, reason) ->
                 reason=reason
                 or pgettext(_CTX, "Qrup reyestrindən məcburi köçürmə: %(old)s → %(new)s")
                 % {"old": old_name, "new": unit.name},
-                sync_journals=True,
             )
             transferred.append(record)
             continue

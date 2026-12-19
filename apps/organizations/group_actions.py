@@ -413,8 +413,8 @@ def _add_students(request, organization, scope):
         if parent is not None and any(record.group_id == parent.pk for record in records):
             bind_parent(unit, parent)
         for record in records:
-            group_transfer.transfer_student_group(
-                record=record, new_group=unit, period=period, by_user=request.user, reason=reason, sync_journals=True
+            group_transfer.registry_group_change(
+                record=record, new_group=unit, period=period, by_user=request.user, reason=reason
             )
             added.append(record)
         other = add_other_group_students(
@@ -511,8 +511,8 @@ def _move_student(request, organization, scope):
 
     period = organization.academic_periods.filter(is_current=True, is_active=True).first()
     try:
-        result = group_transfer.transfer_student_group(
-            record=record, new_group=target, period=period, by_user=request.user, reason=reason, sync_journals=True
+        result = group_transfer.registry_group_change(
+            record=record, new_group=target, period=period, by_user=request.user, reason=reason
         )
     except ValidationError as exc:
         messages = getattr(exc, "messages", None) or [str(exc)]

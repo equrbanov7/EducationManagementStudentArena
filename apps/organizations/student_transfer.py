@@ -23,6 +23,23 @@ def transfer_student_group(*, record, new_group, period, by_user, reason, **opti
     return _handler(record=record, new_group=new_group, period=period, by_user=by_user, reason=reason, **options)
 
 
+def registry_group_change(*, record, new_group, period, by_user, reason):
+    """Qrup reyestrinin əmrsiz qrup dəyişikliyi («Qrupu dəyiş», «Tələbə əlavə et», sahib 2026-12-19).
+
+    «Əmr nömrəsi ehtiyac yoxdu qrupunu dəyişərkən, amma tarixçə yazılsın»: jurnallar sinxronlaşır və tələbənin
+    «Tarixçə»sinə əmr nömrəsiz qrup köçürməsi sətri düşür (qrupsuz tələbənin yerləşdirilməsi istisna).
+    """
+    return transfer_student_group(
+        record=record,
+        new_group=new_group,
+        period=period,
+        by_user=by_user,
+        reason=reason,
+        sync_journals=True,
+        history=True,
+    )
+
+
 # Sahib 2026-11-18: «əcnəbi tələbə 2 qrupda ola bilər» — ƏLAVƏ üzvlük (öz qrupu qalır). Registrar həm
 # yazını (qrupun cari jurnallarına əlavə), həm də oxunu (çekmecədəki «Əlavə üzvlər») təmin edir.
 _extra_handler = None
