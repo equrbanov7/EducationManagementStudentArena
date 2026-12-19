@@ -32,7 +32,7 @@ from core.rls_pooling import rls_worker_atomic
 
 User = get_user_model()
 APPLY = (os.environ.get("REPAIR_APPLY") or "").strip().lower() == "yes"
-ORG_SLUG = (os.environ.get("REPAIR_ORG") or "qerbi-kaspi-universiteti").strip()
+ORG_SLUG = (os.environ.get("REPAIR_ORG") or "qku").strip()
 ACTOR_USERNAME = (os.environ.get("REPAIR_ACTOR") or "").strip()
 ORDER_NUMBER = (os.environ.get("REPAIR_ORDER") or "").strip()
 SENTINEL = 1950
@@ -46,13 +46,18 @@ REASON = (
 
 
 def _year_map() -> dict:
+    """``{username: (qrup_boşluqsuz, il)}`` — qrup da yoxlanır ki, başqa qeyd yazılmasın."""
     text = globals().get("ADMISSION_YEARS_TEXT") or ""
     mapping = {}
     for line in text.split("\n"):
-        parts = line.split()
-        if len(parts) == 2 and parts[1].isdigit():
-            mapping[parts[0]] = int(parts[1])
+        parts = line.split("\t")
+        if len(parts) == 3 and parts[2].strip().isdigit():
+            mapping[parts[0].strip()] = (parts[1].strip().casefold(), int(parts[2]))
     return mapping
+
+
+def _group_key(record) -> str:
+    return (getattr(record.group, "name", "") or "").replace(" ", "").casefold()
 
 
 def _actor(organization):
@@ -71,21 +76,23 @@ def _actor(organization):
 
 def fix_years(organization, actor):
     mapping = _year_map()
-    records = {
-        str(record.pk): record
-        for record in StudentAcademicRecord.objects.filter(organization=organization, pk__in=list(mapping))
-    }
-    todo = [
-        (records[key], year)
-        for key, year in mapping.items()
-        if key in records and records[key].admission_year == SENTINEL
-    ]
-    skipped = sum(1 for key in mapping if key in records and records[key].admission_year != SENTINEL)
-    missing = sum(1 for key in mapping if key not in records)
+    candidates = StudentAcademicRecord.objects.filter(
+        organization=organization, student__username__in=list(mapping), admission_year=SENTINEL
+    ).select_related("student", "group")
+    todo, wrong_group = [], 0
+    for record in candidates:
+        group_key, year = mapping[record.student.username]
+        if _group_key(record) != group_key:
+            wrong_group += 1
+            continue
+        todo.append((record, year))
+    skipped = len(mapping) - len({record.student.username for record, _ in todo}) - wrong_group
+    print(
+        f"Siyahı: {len(mapping)} · yazılacaq: {len(todo)} · qrup uyğun deyil: {wrong_group} · 1950 deyil/tapılmadı: {skipped}"
+    )
     by_year = {}
     for _record, year in todo:
         by_year[year] = by_year.get(year, 0) + 1
-    print(f"Siyahı: {len(mapping)} · hələ 1950: {len(todo)} · artıq düzəldilib: {skipped} · tapılmadı: {missing}")
     print("İllər üzrə:", ", ".join(f"{year}: {count}" for year, count in sorted(by_year.items())))
     left = StudentAcademicRecord.objects.filter(organization=organization, admission_year=SENTINEL).count()
     print(f"Təşkilatda 1950 qeyd (indi): {left} → sonra: {left - len(todo)}")
