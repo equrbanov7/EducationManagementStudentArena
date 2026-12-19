@@ -114,7 +114,7 @@
                 </label>
                 <label class="wl-form__field">
                   <span>{% trans "Hesabat üçün əsas kredit" context "accounts.workload" %}</span>
-                  <input type="number" name="credits_value" min="0" value="0" inputmode="numeric" aria-describedby="wl-row-credit-value-hint">
+                  <input type="number" name="credits_value" min="0" max="60" value="0" inputmode="numeric" aria-describedby="wl-row-credit-value-hint">
                   <small class="wl-rowform__hint" id="wl-row-credit-value-hint">{% trans "Hesabatda işlənən tək ədəd." context "accounts.workload" %}</small>
                 </label>
               </div>

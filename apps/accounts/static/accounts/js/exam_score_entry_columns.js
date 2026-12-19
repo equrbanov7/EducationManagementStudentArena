@@ -115,12 +115,16 @@
             total += bad ? 0 : value;
         });
         var ok = !badValue && list.length >= 1 && list.length <= limit && total === cap;
-        var safe = values.map(function (value) {
-            return isNaN(value) || value < 1 ? 1 : value;
-        });
-        setHidden(host, "[data-ese-question-maxes]", safe.join(","));
-        setHidden(host, "[data-ese-question-count]", String(safe.length));
-        setHidden(host, "[data-ese-question-max]", String(safe.length ? Math.max.apply(null, safe) : 1));
+        // QA 2026-12-19 (E/B4): yazılma ANINDAKI keçici dəyər («1» → «12», boş xana) cədvələ tətbiq olunmur —
+        // əvvəl hər düymədə maks 1 olur və artıq yazılmış ballar silinirdi. Şəbəkə yalnız düzgün bölgüdə yenilənir.
+        // Sütun əlavə / silmə struktur dəyişikliyidir — şəbəkə dərhal ona uyğunlaşır (cəm hələ düz olmasa da).
+        var structural = String(values.length) !== String((host.querySelector("[data-ese-question-count]") || {}).value);
+        var apply = ok || (structural && !badValue);
+        if (apply) {
+            setHidden(host, "[data-ese-question-maxes]", values.join(","));
+            setHidden(host, "[data-ese-question-count]", String(values.length));
+            setHidden(host, "[data-ese-question-max]", String(values.length ? Math.max.apply(null, values) : 1));
+        }
         var sum = ed.querySelector("[data-ese-cols-total]");
         if (sum) {
             sum.textContent = String(total);
@@ -142,7 +146,7 @@
             showWarn(ed, "");
         }
         host.setAttribute("data-columns-invalid", ok ? "0" : "1");
-        if (api()) {
+        if (apply && api()) {
             api().applyQuestionGrid(host);
             api().syncAll(host);
         }

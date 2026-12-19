@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+#: Bir fənnin krediti üçün yuxarı hədd (sahib 2026-12-19: «60-da qalsın»).
+MAX_CREDITS = 60
+
 #: Ədəd sahələrinin YUXARI həddi (QA 2026-12-19): yalnız ``< 0`` yoxlanırdı — 70 000 kredit / 99 999 999 999 saat
 #: DB sütununu (smallint / int) aşırdı və sətir yaddaşı 500 verirdi. Hədlər real yükdən çox genişdir (prod maks.:
 #: 720 saat, 110 tələbə, 60 kredit) — yalnız səhv yazını tutur. Sahə yoxdursa → ``_DEFAULT_MAX``.
@@ -10,7 +13,8 @@ INT_MAX = {
     "union_count": 500,
     "subgroup_count": 500,
     "lab_group_count": 500,
-    "credits_value": 300,
+    # Sahib 2026-12-19: kredit ən çox 60 (intensivdəki ``MAX_CREDITS`` ilə eyni); 0 saatlıq sətir isə qəbul olunur.
+    "credits_value": MAX_CREDITS,
     "order": 32767,
     "total_hours": 100000,
 }

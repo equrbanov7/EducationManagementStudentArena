@@ -112,6 +112,32 @@
         return panel ? panel.getAttribute("data-syl-panel") : null;
     }
 
+    /* QA 2026-12-19 (H/B1): struktur bölməsinin (nəticələr / sərbəst iş) yenidən yüklənməsi müəllim YAZARKƏN
+       edilmir — əvvəl 0,8 s fasilədən sonra bölmə yenidən çəkilir, fokus itir, sonrakı hərflər heç yerə getmirdi
+       (ard-arda «+ nəticə» də sətir itirirdi). Yükləmə yazı bitəndə (fokus mətn sahəsindən çıxanda) edilir. */
+    var pendingReload = false;
+
+    function typing(el) {
+        var node = document.activeElement;
+        if (!el || !node || !el.contains(node)) {
+            return false;
+        }
+        if (node.tagName === "TEXTAREA") {
+            return true;
+        }
+        return node.tagName === "INPUT" && /^(text|search|number|)$/.test(node.getAttribute("type") || "");
+    }
+
+    function reloadWhenIdle(el) {
+        if (typing(el) || inFlight || Object.keys(dirty).length) {
+            pendingReload = true;
+            return false;
+        }
+        pendingReload = false;
+        reloadSection(el, activeStep(el));
+        return true;
+    }
+
     function flush(el) {
         var api = fields();
         var http = window.EMSCore && window.EMSCore.fetchJSON;
@@ -120,6 +146,9 @@
         }
         var pending = Object.keys(dirty);
         if (!pending.length) {
+            if (pendingReload) {
+                reloadWhenIdle(el);
+            }
             return;
         }
         /* Offline: göndərmirik, dəyişikliklər `dirty`-də növbəyə alınır və
@@ -154,8 +183,12 @@
                 }
                 applyCompletion(el, response && response.completion);
                 setSaveState(el, "saved", savedStamp());
-                if (STRUCTURAL[sectionId] || (next === "reload" && !Object.keys(dirty).length)) {
+                if (next === "reload" && !Object.keys(dirty).length) {
+                    pendingReload = false;
                     reloadSection(el, activeStep(el));
+                    return;
+                }
+                if (STRUCTURAL[sectionId] && reloadWhenIdle(el)) {
                     return;
                 }
                 flush(el);
@@ -319,7 +352,9 @@
             })
             .catch(function (error) {
                 var message = error && error.payload && error.payload.error;
-                toast(el, message || i18n(el, "blocked"));
+                // QA 2026-12-19 (H/B2): cavab yoxdursa (internet) «çatışmayan tələblər» yox, bağlantı mesajı.
+                var offline = !(error && error.status) || (window.navigator && window.navigator.onLine === false);
+                toast(el, message || (offline ? i18n(el, "action-offline") : i18n(el, "blocked")));
             });
     }
 
@@ -339,80 +374,21 @@
         });
     }
 
-    /* ── Sərbəst iş strukturu ─────────────────────────────────────────── */
-    function pickSelfwork(el, button) {
-        var key = button.getAttribute("data-syl-selfwork");
-        var current = el.querySelector("[data-syl-selfwork].is-on");
-        if (button.disabled || (current && current === button)) {
-            return;
-        }
-        /* Yeni struktur mövcud QİYMƏTLƏNMİŞ tapşırıqdan az yuva verirsə,
-           dəyişikliyə icazə verilmir — əvvəlcə həmin tapşırıq arxivlənməlidir. */
-        var slots = el.querySelectorAll("[data-syl-slot]");
-        var count = parseInt(button.getAttribute("data-count"), 10);
-        if (!isNaN(count)) {
-            for (var index = count; index < slots.length; index += 1) {
-                if (slots[index].getAttribute("data-graded") === "1") {
-                    toast(el, i18n(el, "graded-lock"));
-                    return;
-                }
-            }
-        }
-        el.querySelectorAll("[data-syl-selfwork]").forEach(function (node) {
-            var on = node === button;
-            node.classList.toggle("is-on", on);
-            node.setAttribute("aria-pressed", on ? "true" : "false");
-        });
-        el.setAttribute("data-selfwork", key);
-        queue(el, "self", true);
+    /* ── Təlim nəticələri + sərbəst iş strukturu: syllabus_editor_outcomes.js ── */
+    function outcomes() {
+        return window.EMSSyllabusOutcomes || null;
     }
 
-    /* ── Təlim nəticələri ─────────────────────────────────────────────── */
-    /* ⚠️ Klon mənbəyi OLMAYA BİLƏR: `outcomes == []` olan 2,157 köçürülmüş
-       sillabusda (və hər YENİ qaralamada) 0 sətir render olunur.  Əvvəllər
-       funksiya məhz burada səssizcə qayıdırdı — düymə ölü idi. */
-    function addOutcome(el) {
-        var api = fields();
-        var box = el ? el.querySelector("[data-syl-outcomes]") : null;
-        var sample = box ? box.querySelector("[data-syl-outcome]") : null;
-        if (!api || !box) {
-            return;
-        }
-        var row = sample ? sample.cloneNode(true) : api.makeOutcomeRow(box);
-        var input = row.querySelector("[data-outcome]");
-        if (input) {
-            input.value = "";
-            input.disabled = false;
-        }
-        var remove = row.querySelector("[data-syl-outcome-remove]");
-        if (remove) {
-            remove.disabled = false;
-        }
-        box.appendChild(row);
-        api.retagOutcomes(el);
-        if (input) {
-            input.focus();
-        }
-        queue(el, "out", true);
-    }
-
-    /* Dizayn §3.2: minimumdan aşağı düşən silmə BLOKLANIR — istifadəçiyə
-       səbəb izah olunur, sətir silinmir. */
-    function removeOutcome(el, button) {
-        var api = fields();
-        var box = el ? el.querySelector("[data-syl-outcomes]") : null;
-        var row = button.closest("[data-syl-outcome]");
-        if (!api || !box || !row) {
-            return;
-        }
-        var min = parseInt(box.getAttribute("data-min"), 10) || 0;
-        if (box.querySelectorAll("[data-syl-outcome]").length <= min) {
-            toast(el, i18n(el, "min-outcomes"));
-            return;
-        }
-        row.parentNode.removeChild(row);
-        api.retagOutcomes(el);
-        queue(el, "out", true);
+    function outcomeHooks(el, sectionId) {
+        return {
+            fields: fields(),
+            saved: function () {
+                queue(el, sectionId || "out", true);
+            },
+            refuse: function (key) {
+                toast(el, i18n(el, key));
+            },
+        };
     }
 
     /* ── Deleqasiya (document səviyyəsində BİR DƏFƏ) ──────────────────── */
@@ -434,6 +410,16 @@
         on("click", "[data-syl-nav]", function (event, button) {
             var direction = button.getAttribute("data-syl-nav");
             goStep(root(), direction === "prev" ? "prev-step" : "next");
+        });
+
+        /* Yazı bitdi (fokus mətn sahəsindən çıxdı) — gözləyən struktur yükləməsi indi (H/B1). */
+        on("focusout", "input, textarea", function () {
+            window.setTimeout(function () {
+                var el = root();
+                if (el && pendingReload) {
+                    reloadWhenIdle(el);
+                }
+            }, 0);
         });
 
         /* Mətn sahələri: debounce ilə; seçim/açılış sahələri: dərhal. */
@@ -495,10 +481,16 @@
             queue(el, "method", true);
         });
         on("click", "[data-syl-selfwork]", function (event, button) {
-            pickSelfwork(root(), button);
+            var el = root();
+            if (outcomes() && el) {
+                outcomes().pickSelfwork(el, button, outcomeHooks(el, "self"));
+            }
         });
         on("click", "[data-syl-outcome-add]", function () {
-            addOutcome(root());
+            var el = root();
+            if (outcomes() && el) {
+                outcomes().add(el, outcomeHooks(el));
+            }
         });
         on("click", "[data-syl-week-add]", function (event, button) {
             var api = fields();
@@ -507,7 +499,10 @@
             }
         });
         on("click", "[data-syl-outcome-remove]", function (event, button) {
-            removeOutcome(root(), button);
+            var el = root();
+            if (outcomes() && el) {
+                outcomes().remove(el, button, outcomeHooks(el));
+            }
         });
         on("click", "[data-syl-clear]", function (event, button) {
             var el = root();

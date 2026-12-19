@@ -26,6 +26,7 @@ const SCRIPTS = [
     "apps/accounts/static/accounts/js/exam_score_entry_clock.js",
     "apps/accounts/static/accounts/js/exam_score_entry_confirm.js",
     "apps/accounts/static/accounts/js/exam_score_entry_window.js",
+    "apps/accounts/static/accounts/js/exam_score_entry_draft_store.js",
     "apps/accounts/static/accounts/js/exam_score_entry_draft.js",
 ].map(read);
 

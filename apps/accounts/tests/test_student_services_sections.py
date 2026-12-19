@@ -359,8 +359,10 @@ class TranscriptButtonGateTest(StudentServicesBase):
         self.assertIn(str(self.record.admission_year), html)
         self.assertNotIn(self._pdf_url, html)
         self.assertNotIn("Transkript yüklə", html)
-        # Dekanda nə `student.movement`, nə `course.edit` var → əməl sütunu yoxdur.
-        self.assertNotIn("Əməllər", html)
+        # Sahib 2026-12-19: «Kart» hər reyestr baxanına — əməl sütunu var, amma transkript / hərəkət düyməsi yoxdur.
+        self.assertIn("Əməllər", html)
+        self.assertIn("data-sr-card", html)
+        self.assertNotIn("data-sr-move", html)
 
     def test_endpoint_stays_closed_for_that_actor(self):
         """Düymə gizlətmək kifayət deyil — birbaşa URL də bağlı olmalıdır."""

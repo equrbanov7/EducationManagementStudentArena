@@ -401,6 +401,7 @@ def request_revision(*, version, actor, reason: str, comment: str = "", section_
         decided_at=timezone.now(),
         decision_reason=reason,
         locked_at=None,
+        reviewer=actor.user,  # QA 2026-12-19 (H/B10): siyahıda baxışı AÇAN yox, qərarı VERƏN göstərilsin
     )
     syllabus_notifications.notify_revision_requested(updated)
     return updated
@@ -418,6 +419,7 @@ def reject(*, version, actor, reason: str, comment: str = "", section_comments=N
         request=request,
         decided_at=timezone.now(),
         decision_reason=reason,
+        reviewer=actor.user,  # QA 2026-12-19 (H/B10)
     )
     syllabus_notifications.notify_rejected(updated)
     return updated

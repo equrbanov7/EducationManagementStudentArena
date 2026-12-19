@@ -21,6 +21,9 @@ olmalı idi. :func:`change_intensive_hours` BİR tranzaksiyada:
 7. istəyə bağlı ``lab_hours`` / ``official_lab_hours`` / ``seminar_is_practical`` (2026-12-10) — verilməyibsə sətrin
    mövcud dəyəri qalır (köhnə çağırış dəyişmir); «Praktiki məşğələ» adı jurnala :mod:`.practical_sync` ilə ötürülür.
 
+8. istəyə bağlı ``starts_on`` / ``ends_on`` (sahib 2026-12-19: «başlama və bitmə tarixlərini dəyişmə mümkün olsun») —
+   ikisi birlikdə; qaydalar registrar-dadır (:mod:`apps.registrar.intensive_dates`). Verilməyibsə dəyişmir.
+
 Qeydiyyatlara və müəllimin dərslərinə toxunulmur.
 """
 
@@ -34,7 +37,7 @@ from core.http_ids import parse_uuid
 
 from ..constants import Activity, RowKind
 from ..models import TeacherAssignment, TeachingTaskRow
-from .intensive import MAX_HOURS, _flag, _int, _official, _registrar, can_create
+from .intensive import MAX_HOURS, _denied, _flag, _int, _official, _registrar, can_create
 from .scoping import WorkloadDenied
 
 MIN_REASON_LENGTH = 10
@@ -122,6 +125,8 @@ def change_intensive_hours(
     lab_hours=None,
     official_lab_hours=None,
     seminar_is_practical=None,
+    starts_on=None,
+    ends_on=None,
 ) -> dict:
     row = _locked_row(organization, row_id)
     if not can_create(actor, row.task.chair_id):
@@ -215,6 +220,7 @@ def change_intensive_hours(
         _registrar().set_intensive_course_credits(
             offering=offering, credits=new_credits, by_user=actor.user, reason=reason
         )
+    dates = _set_dates(offering, starts_on, ends_on, actor=actor, reason=reason)
     log_action(
         AuditAction.UPDATE,
         user=actor.user,
@@ -233,6 +239,7 @@ def change_intensive_hours(
             "official_seminar": official[1],
             "official_lab": official[2],
             "reason_text": reason,
+            **({"dates": dates} if dates and dates["changed"] else {}),
         },
         reason="workload.intensive_hours_changed",
         request=request,
@@ -253,7 +260,21 @@ def change_intensive_hours(
         "official_seminar": official[1],
         "official_lab": official[2],
         "seminar_is_practical": practical,
+        **({"starts_on": dates["starts_on"], "ends_on": dates["ends_on"]} if dates else {}),
     }
+
+
+def _set_dates(offering, starts_on, ends_on, *, actor, reason):
+    """Tarix sahələri verilməyibsə ``None``; biri boşdursa registrar «ikisi də seçilməlidir» xətası verir."""
+    if not str(starts_on or "").strip() and not str(ends_on or "").strip():
+        return None
+    registrar = _registrar()
+    try:
+        return registrar.set_intensive_course_dates(
+            offering=offering, starts_on=starts_on, ends_on=ends_on, by_user=actor.user, reason=reason
+        )
+    except registrar.IntensiveError as exc:
+        raise _denied(exc) from exc
 
 
 __all__ = ["MIN_REASON_LENGTH", "change_intensive_hours"]

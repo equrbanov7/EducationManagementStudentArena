@@ -60,7 +60,8 @@ ROW_HOOKS = ("data-syl-outcome", "data-syl-outcome-tag", "data-outcome", "data-s
 
 
 def _editor_js_source() -> str:
-    return (shipped_js_path().parent / "syllabus_editor.js").read_text(encoding="utf-8")
+    # QA 2026-12-19: nəticə əlavə/silmə `syllabus_editor_outcomes.js`-ə ayrılıb (modul ölçüsü limiti).
+    return (shipped_js_path().parent / "syllabus_editor_outcomes.js").read_text(encoding="utf-8")
 
 
 def _fields_js_source() -> str:

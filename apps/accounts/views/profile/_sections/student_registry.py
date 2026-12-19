@@ -175,7 +175,9 @@ def build_student_registry_section(request, section, *, active_organization, all
     section["base_params"] = base_params
     section["view"] = values["view"]
     section.update(student_activation.view_toggle_urls(base_params))
-    can_actions = can_move or can_transcript
+    # Sahib 2026-12-19: «Kart» (çekmecə) reyestrə baxan HƏR kəsə görünsün — RİM əməkdaşı / dekan kartı aça bilmirdi.
+    # Kart endpoint-i reyestrin öz oxu əhatəsini yoxlayır (``load_registry_record``); digər düymələr öz qapısındadır.
+    can_actions = True
     section["columns"] = _columns(base_params, values["sort"], can_actions=can_actions)
     movable = _movable_record_ids(actor, payload["rows"], request=request) if can_move else frozenset()
     for row in payload["rows"]:

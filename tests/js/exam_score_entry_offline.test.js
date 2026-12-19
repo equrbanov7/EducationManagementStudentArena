@@ -26,7 +26,7 @@ const APPEAL = read("apps/accounts/static/accounts/js/exam_score_entry_appeal.js
 const CLOCK = read("apps/accounts/static/accounts/js/exam_score_entry_clock.js"); // bağlantı yoxlaması + server saatı
 const CONFIRM = read("apps/accounts/static/accounts/js/exam_score_entry_confirm.js");
 const WINDOW = read("apps/accounts/static/accounts/js/exam_score_entry_window.js");
-const DRAFT = read("apps/accounts/static/accounts/js/exam_score_entry_draft.js");
+const DRAFT = read("apps/accounts/static/accounts/js/exam_score_entry_draft_store.js") + "\n" + read("apps/accounts/static/accounts/js/exam_score_entry_draft.js");
 
 const KEY = "ese-draft:u1:o1:midterm";
 

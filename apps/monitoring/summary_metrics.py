@@ -61,7 +61,8 @@ SCALAR_QUERIES: dict[str, str] = {
     "disk_total_bytes": queries.ROOT_DISK_TOTAL_PROMQL,
     "server_uptime_seconds": "node_time_seconds - node_boot_time_seconds",
     "containers_alive": f"count(time() - container_last_seen{{{_CONTAINERS}}} < 60)",
-    "restarts_24h": f"sum(changes(container_start_time_seconds{{{_CONTAINERS}}}[24h]))",
+    # 2026-12-19: host reboot-u ilə gələn startlar çıxılır (queries.restarts_promql).
+    "restarts_24h": queries.restarts_promql(_CONTAINERS),
     "oom_24h": f"sum(increase(container_oom_events_total{{{_CONTAINERS}}}[24h]))",
     "pg_up": "pg_up",
     "pg_connections": "sum(pg_stat_activity_count)",
@@ -114,7 +115,8 @@ PAUSED_JOBS = frozenset({"emsarena-cadvisor", "emsarena-loki"})
 
 
 def _is_slow(promql: str) -> bool:
-    return "[24h]" in promql or "[7d]" in promql
+    # «[24h]» və subquery «[24h:30s]» ikisi də uzun pəncərədir.
+    return "[24h" in promql or "[7d" in promql
 
 
 SLOW_SCALARS = tuple(name for name, promql in SCALAR_QUERIES.items() if _is_slow(promql))

@@ -19,6 +19,7 @@ from __future__ import annotations
 import time
 
 from django.http import JsonResponse
+from django.utils.translation import pgettext
 
 FIELD = "autosave"
 
@@ -105,3 +106,18 @@ def refused(message, *, code: str = "refused", status: int = 409, locked_cells=(
     if cell_locks:
         payload["cell_locks"] = dict(cell_locks)
     return JsonResponse(payload, status=status)
+
+
+def wrong_user(request):
+    """QA 2026-12-19 (I/B5): açıq qalmış tab başqa istifadəçi daxil olandan sonra XANALARI ONUN ADI ilə yazırdı.
+    Autosave səhifəni açan istifadəçini (``page_user``) göndərir; sessiyadakı istifadəçi fərqlidirsə heç nə yazılmır —
+    yazılmamış xanalar əvvəlki istifadəçinin qaralamasında qalır."""
+    page_user = str(request.POST.get("page_user") or "").strip()
+    if not requested(request) or not page_user or page_user == str(request.user.pk):
+        return None
+    message = pgettext(
+        "registrar.journal",
+        "Bu səhifə başqa hesabla açılıb — hesab dəyişib. Səhifəni yeniləyin; yazılmamış xanalar əvvəlki hesabın "
+        "qaralamasında qalır.",
+    )
+    return refused(message, code="user_changed")

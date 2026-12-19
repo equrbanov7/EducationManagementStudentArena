@@ -49,6 +49,7 @@ from . import exam_score_questions as questions
 from . import final_results_store, finals, finals_batch, grade_audit, gradebook
 from .audit_write import AuditWriteFailed, audit_failure_message, create_audit_rows
 from .corrections import correction_author_name
+from .exam_score_labels import inactive_label
 from .models import (
     Enrollment,
     ExamAssessment,
@@ -375,7 +376,7 @@ def _result(slots) -> dict:
     for slot in slots:
         state = slot["state"]
         if state == _INACTIVE:
-            errors.append((slot["key"], slot["message"]))
+            errors.append((inactive_label(slot["key"]), slot["message"]))  # UUID yox, ad (QA 2026-12-19)
             failed_by_enrollment[slot["key"]] = slot["message"]
         elif state == _FAILED:
             errors.append((entry_service._student_label(slot["enrollment"]), slot["message"]))

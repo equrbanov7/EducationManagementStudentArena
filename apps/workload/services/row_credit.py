@@ -10,9 +10,11 @@ from __future__ import annotations
 import re
 
 from ..constants import RowKind
+from .row_field_limits import MAX_CREDITS
 from .scoping import WorkloadDenied
 
 CREDITS_REQUIRED = "workload.credits_required"
+CREDITS_TOO_LARGE = "workload.number_too_large"
 
 
 def _int(value) -> int:
@@ -39,6 +41,9 @@ def prepare_credit(payload: dict, row=None) -> dict:
             CREDITS_REQUIRED,
             "Fənnin kreditini yazın («Kredit» bölməsi) — kreditsiz plan sətri saxlanmır.",
         )
+    # Sahib 2026-12-19: kredit ən çox 60 — «Plandakı kredit» mətnindəki hər ədəd («6 / 7») və əsas kredit.
+    if value > MAX_CREDITS or any(int(number) > MAX_CREDITS for number in re.findall(r"\d+", text)):
+        raise WorkloadDenied(CREDITS_TOO_LARGE, f"Kredit ən çox {MAX_CREDITS} ola bilər.")
     if not text.strip():
         data["credits"] = str(value)
     return data

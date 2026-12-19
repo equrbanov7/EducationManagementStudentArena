@@ -355,11 +355,13 @@ def login_portal(request):
     """
     if request.method == "POST":
         return CustomLoginView.as_view()(request)
+    next_url = _sanitize_auth_redirect_target(request, request.GET.get("next")) or ""
     if request.user.is_authenticated:
         from apps.accounts.views.dashboard import resolve_cabinet_url
 
-        return redirect(resolve_cabinet_url(request.user))
-    next_url = _sanitize_auth_redirect_target(request, request.GET.get("next")) or ""
+        # QA 2026-12-19 (J/B3): sessiya bitəndən sonra başqa tabda yenidən daxil olan istifadəçi «Yenidən daxil ol»
+        # ilə gələndə kabinetin ana səhifəsinə yox, işlədiyi səhifəyə (təhlükəsiz ``next``) qayıtsın.
+        return redirect(next_url or resolve_cabinet_url(request.user))
     context = {
         "next": next_url,
         "session_ended_notice": pop_ended_notice(request),

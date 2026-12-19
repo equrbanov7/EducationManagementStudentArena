@@ -134320,3 +134320,239 @@ msgstr "Сервер выполнения кода сейчас занят. Ва
 msgctxt "accounts.groups"
 msgid "Hər yeni alt qrupda ən azı 1 tələbə olmalıdır."
 msgstr "В каждой новой подгруппе должен быть хотя бы 1 студент."
+
+msgctxt "accounts.people.movements"
+msgid "Tələbə hərəkəti əmri yazmaq üçün icazəniz yoxdur."
+msgstr "У вас нет права оформлять приказы о движении студентов."
+
+msgctxt "accounts.people.movements"
+msgid "Tarix məcburidir."
+msgstr "Дата обязательна."
+
+msgctxt "accounts.people.movements"
+msgid "Tarix tanınmadı (gg.aa.iiii formatını işlədin)."
+msgstr "Дата не распознана (используйте формат дд.мм.гггг)."
+
+msgctxt "accounts.people.movements"
+msgid "Əmr tarixi düzgün deyil (gələcək və ya çox köhnə tarix)."
+msgstr "Дата приказа неверна (будущая или слишком старая дата)."
+
+msgctxt "accounts.people.movements"
+msgid "Akademik qeyd tapılmadı."
+msgstr "Академическая запись не найдена."
+
+msgctxt "accounts.people.movements"
+msgid "Hədəf qrup sizin sahənizdə deyil."
+msgstr "Целевая группа вне вашей зоны."
+
+msgctxt "accounts.people.movements"
+msgid "Hədəf ixtisas tapılmadı."
+msgstr "Целевая специальность не найдена."
+
+msgctxt "accounts.people.movements"
+msgid "Tələbə reyestrinə baxış icazəniz yoxdur."
+msgstr "У вас нет права просматривать реестр студентов."
+
+msgctxt "accounts.people.movements"
+msgid "Akademik qeydi dəyişmək üçün icazəniz yoxdur."
+msgstr "У вас нет права изменять академическую запись."
+
+#, python-format
+msgctxt "accounts.people.movements"
+msgid "«%(group)s» qrupunda boş yer yoxdur (%(taken)s / %(capacity)s). Tutumu «Qruplar» → «Redaktə» ilə dəyişmək olar."
+msgstr "В группе «%(group)s» нет свободных мест (%(taken)s / %(capacity)s). Вместимость можно изменить: «Группы» → «Редактировать»."
+
+msgctxt "registrar.movements"
+msgid "Naməlum hərəkət növü."
+msgstr "Неизвестный вид движения."
+
+msgctxt "registrar.movements"
+msgid "Dondurma səbəbinin kateqoriyası seçilməlidir."
+msgstr "Выберите категорию причины академического отпуска."
+
+msgctxt "registrar.movements"
+msgid "Naməlum dondurma səbəbi."
+msgstr "Неизвестная причина академического отпуска."
+
+msgctxt "registrar.movements"
+msgid "«Digər» seçiləndə səbəbin qısa izahı məcburidir."
+msgstr "При выборе «Другое» необходимо кратко пояснить причину."
+
+msgctxt "registrar.movements"
+msgid "Əmr nömrəsi məcburidir."
+msgstr "Номер приказа обязателен."
+
+msgctxt "registrar.movements"
+msgid "Yeni ixtisas tələbənin təşkilatına aid deyil."
+msgstr "Новая специальность не относится к организации студента."
+
+msgctxt "registrar.movements"
+msgid "Tələbə onsuz da bu ixtisasdadır."
+msgstr "Студент уже обучается на этой специальности."
+
+msgctxt "registrar.movements"
+msgid "Tələbə onsuz da bu təhsil formasındadır."
+msgstr "Студент уже обучается по этой форме."
+
+msgctxt "registrar.movements"
+msgid "Tələbə onsuz da bu statusdadır."
+msgstr "Студент уже имеет этот статус."
+
+msgctxt "registrar.movements"
+msgid "Hədəf qrup seçilməlidir."
+msgstr "Выберите целевую группу."
+
+msgctxt "registrar.movements"
+msgid "Tələbə onsuz da bu qrupdadır."
+msgstr "Студент уже в этой группе."
+
+msgctxt "registrar.movements"
+msgid "Hədəf ixtisas seçilməlidir."
+msgstr "Выберите целевую специальность."
+
+msgctxt "registrar.movements"
+msgid "Yeni təhsil forması seçilməlidir."
+msgstr "Выберите новую форму обучения."
+
+msgctxt "registrar.movements"
+msgid "Akademik məzuniyyətin bitmə tarixi məcburidir."
+msgstr "Дата окончания академического отпуска обязательна."
+
+msgctxt "registrar.movements"
+msgid "Akademik məzuniyyətin bitmə tarixi keçmişdə ola bilməz."
+msgstr "Дата окончания академического отпуска не может быть в прошлом."
+
+msgctxt "registrar.movements"
+msgid "Əmrin tarixi məcburidir."
+msgstr "Дата приказа обязательна."
+
+msgctxt "registrar.movements"
+msgid "Bu tələbənin həmin ixtisasda artıq akademik qeydi var — köçürmə yeni qeyd yaratmır."
+msgstr "У этого студента уже есть академическая запись по этой специальности — перевод не создаёт новую запись."
+
+msgctxt "registrar.movements"
+msgid "Yeni ixtisasın bu qəbul ili üçün tədris planı yoxdur — əvvəlcə plan bağlanmalıdır."
+msgstr "У новой специальности нет учебного плана для этого года поступления — сначала привяжите план."
+
+#, python-format
+msgctxt "registrar.movements"
+msgid "«%(kind)s» əmri «%(status)s» statusundan verilə bilməz."
+msgstr "Приказ «%(kind)s» нельзя оформить из статуса «%(status)s»."
+
+msgctxt "accounts.people.academic"
+msgid "Tələbə idarəetməsi üçün icazəniz yoxdur."
+msgstr "У вас нет права управлять студентами."
+
+msgctxt "accounts.people.academic"
+msgid "Köçürmə mümkün deyil."
+msgstr "Перевод невозможен."
+
+msgctxt "accounts.people.academic"
+msgid "Naməlum akademik status."
+msgstr "Неизвестный академический статус."
+
+msgctxt "accounts.people.academic"
+msgid "Tələbə onsuz da bu statusdadır."
+msgstr "Студент уже имеет этот статус."
+
+#, python-format
+msgctxt "accounts.people.academic"
+msgid "Bu əməliyyat üçün səbəb tələb olunur (ən azı %(n)s simvol)."
+msgstr "Для этого действия нужна причина (не менее %(n)s символов)."
+
+msgctxt "registrar.transfer"
+msgid "Səviyyə qrupu akademik əsas qrup kimi seçilə bilməz."
+msgstr "Группа уровня не может быть выбрана основной академической группой."
+
+#, python-format
+msgctxt "registrar.intensive"
+msgid "Jurnalda %(day)s tarixli dərs var — bitmə tarixi ondan əvvəl ola bilməz."
+msgstr "В журнале есть занятие от %(day)s — дата окончания не может быть раньше."
+
+msgctxt "registrar.exam_score"
+msgid "Siyahıda olmayan tələbə"
+msgstr "Студент, которого нет в списке"
+
+#, python-format
+msgctxt "registrar.exam_score_entry"
+msgid "Bu xanaya ən çox %%(max)s bal yazmaq olar."
+msgstr "В эту ячейку можно ввести не более %%(max)s баллов."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu ballar yazılmadı — səbəb hər tələbənin yanındadır. Xanalarda bazadakı bal göstərilir; lazımdırsa səhifəni yeniləyib düzgün balı yenidən daxil edin."
+msgstr "Эти баллы не сохранены — причина указана рядом с каждым студентом. В ячейках показан балл из системы; при необходимости обновите страницу и введите правильный балл снова."
+
+msgctxt "accounts.syllabus"
+msgid "İnternet bağlantısı yoxdur — sillabus göndərilmədi. Bağlantı qayıdanda yenidən «Təsdiqlə» düyməsini basın."
+msgstr "Нет подключения к интернету — силлабус не отправлен. Когда связь восстановится, снова нажмите «Утвердить»."
+
+msgctxt "registrar.pdf"
+msgid "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."
+msgstr "Этот силлабус утверждён автоматически по системной настройке и действует в текущем семестре."
+
+msgid "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."
+msgstr "Этот силлабус утверждён автоматически по системной настройке и действует в текущем семестре."
+
+msgctxt "accounts.syllabus"
+msgid "Bu bölmədə düzəliş tələb olunur."
+msgstr "В этом разделе требуются исправления."
+
+msgctxt "accounts.syllabus"
+msgid "Təsdiqlənmiş sillabusda bu bölmə tələblərə uyğun qalmalıdır — dəyişiklik saxlanılmadı. Bölməni tam doldurun."
+msgstr "В утверждённом силлабусе этот раздел должен соответствовать требованиям — изменение не сохранено. Заполните раздел полностью."
+
+msgctxt "appeals.service.create.error"
+msgid "Apellyasiya üçün ən azı bir sual seçin."
+msgstr "Выберите хотя бы один вопрос для апелляции."
+
+msgctxt "appeals.service.create.error"
+msgid "Sual düzgün seçilməyib."
+msgstr "Вопрос выбран неверно."
+
+msgctxt "appeals.service.create.error"
+msgid "Bu sual sizin imtahanınızda yoxdur."
+msgstr "Этого вопроса нет в вашем экзамене."
+
+msgctxt "appeals.service.create.error"
+msgid "Eyni sual bir apellyasiyada iki dəfə seçilib."
+msgstr "Один и тот же вопрос выбран в апелляции дважды."
+
+msgctxt "appeals.service.create.error"
+msgid "Apellyasiyanın səbəb növünü seçin."
+msgstr "Выберите тип причины апелляции."
+
+msgctxt "appeals.service.create.error"
+msgid "Apellyasiya şərhi çox qısadır (ən azı {min_length} simvol)."
+msgstr "Комментарий к апелляции слишком короткий (не менее {min_length} символов)."
+
+msgctxt "appeals.service.create.error"
+msgid "{question_no} nömrəli sual üçün apellyasiya artıq göndərilib. Eyni sualı ikinci dəfə göndərə bilməzsiniz."
+msgstr "Апелляция по вопросу № {question_no} уже отправлена. Нельзя отправить один и тот же вопрос дважды."
+
+msgctxt "appeals.service.state.error"
+msgid "Apellyasiyanın statusu «{current}» → «{target}» dəyişdirilə bilməz."
+msgstr "Статус апелляции нельзя изменить с «{current}» на «{target}»."
+
+msgctxt "appeals.notification"
+msgid "\"{exam}\" imtahanının {no} nömrəli sualı üzrə açar düzəlişi geri alındı — əlavə bal çıxarıldı."
+msgstr "Исправление ключа по вопросу № {no} экзамена \"{exam}\" отменено — дополнительный балл снят."
+
+msgctxt "appeals.notification"
+msgid "\"{exam}\" imtahanının {no} nömrəli sualının cavab açarı düzəldildi — balınız artırıldı."
+msgstr "Ключ ответа на вопрос № {no} экзамена \"{exam}\" исправлен — ваш балл повышен."
+
+msgctxt "appeals.notification"
+msgid "\"{exam}\" imtahanının {no} nömrəli sualı üzrə açar {action}: {count} tələbənin balı dəyişdi. {hint}"
+msgstr "Ключ по вопросу № {no} экзамена \"{exam}\" {action}: баллы {count} студентов изменились. {hint}"
+
+msgctxt "appeals.status"
+msgid "Açar düzəldildi — bal verildi"
+msgstr "Ключ исправлен — балл начислен"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bağlantı yoxdur və brauzer yaddaşı bağlıdır — qaralama SAXLANMADI, səhifəni bağlamayın"
+msgstr "Нет соединения и хранилище браузера недоступно — черновик НЕ сохранён, не закрывайте страницу"
+
+msgctxt "registrar.journal"
+msgid "Bu səhifə başqa hesabla açılıb — hesab dəyişib. Səhifəni yeniləyin; yazılmamış xanalar əvvəlki hesabın qaralamasında qalır."
+msgstr "Эта страница открыта под другой учётной записью — учётная запись сменилась. Обновите страницу; несохранённые ячейки остаются в черновике прежней учётной записи."

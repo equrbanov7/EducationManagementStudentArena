@@ -60,7 +60,16 @@
     function state(form) {
         var st = states.get(form);
         if (!st) {
-            st = { saved: new WeakMap(), timer: 0, retryTimer: 0, inflight: false, attempts: 0, stopped: false, leaving: false };
+            st = {
+                saved: new WeakMap(),
+                timer: 0,
+                retryTimer: 0,
+                inflight: false,
+                attempts: 0,
+                stopped: false,
+                stopCode: "",
+                leaving: false,
+            };
             states.set(form, st);
         }
         return st;
@@ -90,6 +99,8 @@
         if (token) body.append("csrfmiddlewaretoken", token.value);
         if (action) body.append("action", action.value);
         body.append("autosave", "1");
+        var page = document.querySelector(".jd-page[data-user-id]"); // I/B5: hesab dəyişibsə server yazmır
+        if (page) body.append("page_user", page.getAttribute("data-user-id"));
         // Formanın əlavə sahələri (məs. «Data bərpası» səbəbi — journal_full_edit.js) hər göndərişə qoşulur.
         form.querySelectorAll("input[data-jd-autosave-extra]").forEach(function (field) {
             if (field.name && field.value) body.append(field.name, field.value);
@@ -165,7 +176,10 @@
         var cell = select.closest("td") || select.parentElement;
         var orig = cell && cell.querySelector("input[data-jd-orig]");
         if (!orig) return;
-        orig.value = sentValue === undefined ? cellValue(select) : sentValue;
+        var value = sentValue === undefined ? cellValue(select) : sentValue;
+        // QA 2026-12-19 (I/B2): «—» ilə təmizlənmiş xana bazada BOŞDUR — «clear|» gördüyüm dəyər deyil (yoxsa növbəti
+        // yazı yalançı «başqa vərəqdə dəyişib» toqquşması alırdı).
+        orig.value = String(value).indexOf("clear") === 0 ? "" : value;
     }
 
     // ── Cavabı gəlməyən göndəriş (2026-12-08) ─────────────────────────────────────────────────────────
@@ -250,9 +264,12 @@
     // Səhifədən çıxılarkən (beacon göndərilib) qaralama SİLİNMİR: beacon-un çatdığı bilinmir (2026-12-08 canlı test —
     // «yenilə»dən sonra 3 xana itdi: beacon xanaları «göndərilmiş» saydı, `visibilitychange → flush` qaralamanı sildi).
     // Növbəti açılışda qaralama bərpa olunur; çatmışsa xanalar bazadakı ilə eynidir və ya `orig__` ilə köhnəlmiş sayılır.
+    // QA 2026-12-19 (D/B2): heç nə dəyişməyən (təmiz) tab qaralamanı silmir — o, başqa tabın oflayn xanaları ola bilər.
     function settleClean(form, st) {
         if (st.leaving) return;
-        if (!changed(form, st).length && typeof grid().clearDraft === "function") grid().clearDraft();
+        var g = grid();
+        if (typeof g.isDirty === "function" && !g.isDirty()) return;
+        if (!changed(form, st).length && typeof g.clearDraft === "function") g.clearDraft();
     }
 
     function flush(form) {
@@ -345,6 +362,7 @@
                     status(form, "error", text || message(form, "failed"));
                     // Başqa modullar (məs. «Data bərpası» səbəb dialoqu) rədd koduna reaksiya verə bilsin.
                     var refusedCode = err.payload && typeof err.payload === "object" ? err.payload.code : "";
+                    st.stopCode = refusedCode || "";
                     form.dispatchEvent(
                         new CustomEvent("jd:autosave-refused", { bubbles: true, detail: { code: refusedCode || "", status: code } })
                     );
@@ -412,7 +430,9 @@
         var risky = false;
         eachForm(function (form) {
             var st = state(form);
-            if (st.stopped && !offline()) return; // 4xx rəddi — səbəb artıq göstərilib, qaralama qalır
+            // 4xx rəddi — səbəb artıq göstərilib, qaralama qalır. QA 2026-12-19 (D/B3): səbəb gözləyən (reason_required)
+            // forma isə riskdədir — xanalar yazılmayıb, səhifədən çıxarkən brauzer soruşsun.
+            if (st.stopped && !offline() && st.stopCode !== "reason_required") return;
             if (changed(form, st).length && (offline() || st.attempts > 0)) risky = true;
         });
         return risky;
@@ -457,6 +477,7 @@
         if (!form) return;
         var st = state(form);
         st.stopped = false;
+        st.stopCode = "";
         st.attempts = 0;
         window.clearTimeout(st.retryTimer);
         flush(form);

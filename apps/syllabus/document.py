@@ -333,6 +333,12 @@ def build_document(syllabus, version, *, rule=None, activity_kinds=None) -> dict
         "approved_by": (approver.get_full_name() or approver.username).strip() if approver is not None else "",
         # 2026-10-08: bağlı versiyada şəxs yoxdur — mənbə qrup izahı göstərilir.
         "approval_note": reuse_approval_note(version) if version is not None else "",
+        # QA 2026-12-19 (H/B3): PDF-in sonundakı qeyd avtomatik təsdiqdə «kafedra tərəfindən» yazmasın.
+        "auto_approved": bool(
+            version is not None
+            and getattr(version, "approval_source", "") == "auto"
+            and getattr(version, "approved_by_id", None) is None
+        ),
         "author": _author_name(syllabus),
         "blocks": [
             {"key": block["key"], "title": str(block["title"]), "body": block["body"]}

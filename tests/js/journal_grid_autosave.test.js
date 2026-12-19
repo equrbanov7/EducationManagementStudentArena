@@ -12,9 +12,18 @@ const fs = require("fs");
 const path = require("path");
 const { JSDOM } = require("jsdom");
 
+// QA 2026-12-19: hər tabın öz qaralama açarı var (`jdDraft:o1:t:<tab>`) — testlər onu prefikslə tapır.
+function draftItem(win, base = "jdDraft:o1") {
+    for (let i = 0; i < win.localStorage.length; i += 1) {
+        const key = win.localStorage.key(i);
+        if (key === base || key.startsWith(base + ":t:")) return win.localStorage.getItem(key);
+    }
+    return null;
+}
+
 const ROOT = path.resolve(__dirname, "..", "..");
 const JS = (name) => fs.readFileSync(path.join(ROOT, "apps/registrar/static/registrar/js", name), "utf8");
-const GRID = JS("journal_grid.js");
+const GRID = JS("journal_grid_draft_store.js") + "\n" + JS("journal_grid.js");
 const AUTOSAVE = JS("journal_grid_autosave.js");
 
 function cell(lesson, enrollment, att, orig) {
@@ -168,7 +177,7 @@ test("one request in flight; a change made meanwhile goes in a second request af
     p.calls[1].resolve({ ok: true, sent: 1, written: 1, rejected: 0, skipped: 0 });
     await p.settle();
     assert.match(p.statusText(), /^saved · \d\d:\d\d$/);
-    assert.equal(p.window.localStorage.getItem("jdDraft:o1"), null, "draft cleared after a clean save");
+    assert.equal(draftItem(p.window), null, "draft cleared after a clean save");
     assert.equal(p.window.EMSJournalGrid.isDirty(), false);
 });
 
@@ -212,7 +221,7 @@ test("a 4xx refusal (closed journal) stops retrying and shows the server message
     p.choose(2, "ie");
     p.tick(60000);
     assert.equal(p.calls.length, 1, "no automatic retries after a refusal");
-    assert.notEqual(p.window.localStorage.getItem("jdDraft:o1"), null, "the draft stays in the browser");
+    assert.notEqual(draftItem(p.window), null, "the draft stays in the browser");
 });
 
 test("closing the page sends the pending cells with sendBeacon exactly once", () => {
@@ -344,7 +353,7 @@ test("offline: the cell stays on screen and in the draft, the status says so, no
     await p.settle();
     assert.equal(p.statusText(), "offline");
     assert.equal(p.selects[0].value, "qb", "the teacher's value is still on screen");
-    const draft = JSON.parse(p.window.localStorage.getItem("jdDraft:o1"));
+    const draft = JSON.parse(draftItem(p.window));
     assert.equal(draft.att__L1__E1, "absent", "kept in the browser draft");
     assert.equal(p.window.EMSJournalAutosave.changed(p.window.document.querySelector("form"), p.window.EMSJournalAutosave.state(p.window.document.querySelector("form"))).length, 1);
 });
@@ -363,7 +372,7 @@ test("the moment the connection is back the pending cells are sent (no 30 s wait
     p.calls[1].resolve({ ok: true, sent: 1, written: 1, rejected: 0, skipped: 0, conflict: 0, conflict_cells: [] });
     await p.settle();
     assert.match(p.statusText(), /^saved/);
-    assert.equal(p.window.localStorage.getItem("jdDraft:o1"), null);
+    assert.equal(draftItem(p.window), null);
 });
 
 test("a send whose reply was lost travels as origsent; a later correction is not a conflict", async () => {
@@ -407,7 +416,7 @@ test("leaving the page offline with unsaved cells asks first and does not fake a
     assert.equal(ev.defaultPrevented, true, "the browser shows «Leave site?»");
     p.window.dispatchEvent(new p.window.Event("pagehide"));
     assert.equal(p.beacons.length, 0, "an offline beacon would go nowhere");
-    assert.notEqual(p.window.localStorage.getItem("jdDraft:o1"), null, "the draft survives for the next visit");
+    assert.notEqual(draftItem(p.window), null, "the draft survives for the next visit");
 });
 
 test("leaving the page online does not ask (the beacon carries the cells)", () => {
@@ -454,7 +463,7 @@ test("reload with unsent cells: the beacon does NOT wipe the draft (live test 20
     Object.defineProperty(p.window.document, "visibilityState", { value: "hidden", configurable: true });
     p.window.document.dispatchEvent(new p.window.Event("visibilitychange"));
     await p.settle();
-    const draft = JSON.parse(p.window.localStorage.getItem("jdDraft:o1"));
+    const draft = JSON.parse(draftItem(p.window));
     assert.equal(draft.att__L1__E1, "absent", "the unsent cell survives for the next visit");
 });
 
@@ -465,5 +474,5 @@ test("leaving online: the beacon goes out but the draft is kept until a confirme
     assert.equal(p.beacons.length, 1);
     Object.defineProperty(p.window.document, "visibilityState", { value: "hidden", configurable: true });
     p.window.document.dispatchEvent(new p.window.Event("visibilitychange"));
-    assert.notEqual(p.window.localStorage.getItem("jdDraft:o1"), null);
+    assert.notEqual(draftItem(p.window), null);
 });

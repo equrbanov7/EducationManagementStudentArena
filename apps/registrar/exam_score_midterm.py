@@ -37,6 +37,7 @@ from . import exam_score_entry as entry_service
 from . import final_results_store, grade_audit, interim_components
 from .audit_write import AuditWriteFailed, audit_failure_message
 from .corrections import correction_author_name
+from .exam_score_labels import inactive_label
 from .gradebook import journal_is_locked
 from .language_level_grading import MIDTERM_MAX, is_level
 from .models import (
@@ -319,7 +320,8 @@ def _result(slots) -> dict:
     for slot in slots:
         state = slot["state"]
         if state in ("inactive", "failed"):
-            label = entry_service._student_label(slot["enrollment"]) if slot["enrollment"] is not None else slot["key"]
+            enrollment = slot["enrollment"]
+            label = entry_service._student_label(enrollment) if enrollment is not None else inactive_label(slot["key"])
             errors.append((label, slot["message"]))
             failed_by_enrollment[slot["key"]] = slot["message"]
         elif state == "skipped":

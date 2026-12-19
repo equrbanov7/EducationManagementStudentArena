@@ -38,6 +38,7 @@ from dataclasses import dataclass
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import pgettext
 
 from apps.registrar.enrollment_suspension import has_other_active_record, sync_enrollments_for_status
 from apps.registrar.leave_reasons import NOTE_REQUIRED, LeaveReason, leave_reason_label, leave_reason_options
@@ -48,6 +49,8 @@ from apps.registrar.models import (
     StudentMovement,
 )
 from core.ui import status_catalog
+
+_CTX = "registrar.movements"  # istifadəçiyə gedən xəta mətnləri (5 dil, QA 2026-12-19)
 
 #: Səbəbin yuxarı həddi — DB TextField-dir, amma UI/audit üçün kəsilir.
 REASON_MAX_LENGTH = 2000
@@ -136,7 +139,7 @@ def rule_for(kind: str) -> MovementRule:
     try:
         return RULES[kind]
     except KeyError as exc:
-        raise MovementError("unknown_kind", "Naməlum hərəkət növü.") from exc
+        raise MovementError("unknown_kind", pgettext(_CTX, "Naməlum hərəkət növü.")) from exc
 
 
 def normalize_leave_reason(value, *, note="") -> str:
@@ -147,11 +150,13 @@ def normalize_leave_reason(value, *, note="") -> str:
     """
     key = str(value or "").strip()
     if not key:
-        raise MovementError("leave_reason_required", "Dondurma səbəbinin kateqoriyası seçilməlidir.")
+        raise MovementError("leave_reason_required", pgettext(_CTX, "Dondurma səbəbinin kateqoriyası seçilməlidir."))
     if key not in LeaveReason.values:
-        raise MovementError("leave_reason_unknown", "Naməlum dondurma səbəbi.")
+        raise MovementError("leave_reason_unknown", pgettext(_CTX, "Naməlum dondurma səbəbi."))
     if key in NOTE_REQUIRED and not str(note or "").strip():
-        raise MovementError("leave_reason_note_required", "«Digər» seçiləndə səbəbin qısa izahı məcburidir.")
+        raise MovementError(
+            "leave_reason_note_required", pgettext(_CTX, "«Digər» seçiləndə səbəbin qısa izahı məcburidir.")
+        )
     return key
 
 
@@ -175,7 +180,7 @@ def normalize_reason(reason, *, kind: str = "", order_number: str = "", order_da
 def normalize_order_number(value) -> str:
     text = str(value or "").strip()
     if not text:
-        raise MovementError("order_number_required", "Əmr nömrəsi məcburidir.")
+        raise MovementError("order_number_required", pgettext(_CTX, "Əmr nömrəsi məcburidir."))
     return text[:ORDER_NUMBER_MAX_LENGTH]
 
 
@@ -222,9 +227,11 @@ def _apply_program(record, *, new_program):
     from apps.registrar.models import Curriculum
 
     if new_program.organization_id != record.organization_id:
-        raise MovementError("program_outside_tenant", "Yeni ixtisas tələbənin təşkilatına aid deyil.", status=404)
+        raise MovementError(
+            "program_outside_tenant", pgettext(_CTX, "Yeni ixtisas tələbənin təşkilatına aid deyil."), status=404
+        )
     if new_program.pk == record.program_id:
-        raise MovementError("program_unchanged", "Tələbə onsuz da bu ixtisasdadır.", status=409)
+        raise MovementError("program_unchanged", pgettext(_CTX, "Tələbə onsuz da bu ixtisasdadır."), status=409)
     clash = (
         StudentAcademicRecord.objects.filter(
             organization_id=record.organization_id,
@@ -237,7 +244,7 @@ def _apply_program(record, *, new_program):
     if clash:
         raise MovementError(
             "program_record_exists",
-            "Bu tələbənin həmin ixtisasda artıq akademik qeydi var — köçürmə yeni qeyd yaratmır.",
+            pgettext(_CTX, "Bu tələbənin həmin ixtisasda artıq akademik qeydi var — köçürmə yeni qeyd yaratmır."),
             status=409,
         )
     curriculum = (
@@ -252,7 +259,7 @@ def _apply_program(record, *, new_program):
     if curriculum is None:
         raise MovementError(
             "curriculum_missing",
-            "Yeni ixtisasın bu qəbul ili üçün tədris planı yoxdur — əvvəlcə plan bağlanmalıdır.",
+            pgettext(_CTX, "Yeni ixtisasın bu qəbul ili üçün tədris planı yoxdur — əvvəlcə plan bağlanmalıdır."),
             status=409,
         )
     record.program = new_program
@@ -265,7 +272,7 @@ def _apply_program(record, *, new_program):
 
 def _apply_form(record, *, new_form):
     if new_form == record.education_form:
-        raise MovementError("form_unchanged", "Tələbə onsuz da bu təhsil formasındadır.", status=409)
+        raise MovementError("form_unchanged", pgettext(_CTX, "Tələbə onsuz da bu təhsil formasındadır."), status=409)
     record.education_form = new_form
     record.save(update_fields=["education_form", "updated_at"])
 
@@ -275,7 +282,7 @@ def _apply_status(record, *, to_status, actor, reason):
 
     previous = record.status
     if previous == to_status:
-        raise MovementError("status_unchanged", "Tələbə onsuz da bu statusdadır.", status=409)
+        raise MovementError("status_unchanged", pgettext(_CTX, "Tələbə onsuz da bu statusdadır."), status=409)
     record.status = to_status
     record.is_active = academic_status.is_active_for(to_status)
     record.save(update_fields=["status", "is_active", "updated_at"])
@@ -328,12 +335,15 @@ def validate(record, *, kind, new_group=None, new_program=None, new_form=None, e
     if record.status not in rule.from_statuses:
         raise MovementError(
             "illegal_transition",
-            "«%s» əmri «%s» statusundan verilə bilməz."
-            % (str(status_catalog.label("student_movement", rule.kind)), _status_label(record.status)),
+            pgettext(_CTX, "«%(kind)s» əmri «%(status)s» statusundan verilə bilməz.")
+            % {
+                "kind": str(status_catalog.label("student_movement", rule.kind)),
+                "status": _status_label(record.status),
+            },
             status=409,
         )
     if rule.requires_group and new_group is None:
-        raise MovementError("target_group_required", "Hədəf qrup seçilməlidir.")
+        raise MovementError("target_group_required", pgettext(_CTX, "Hədəf qrup seçilməlidir."))
     if (
         new_group is not None
         and record.group_id
@@ -344,18 +354,22 @@ def validate(record, *, kind, new_group=None, new_program=None, new_form=None, e
         # Audit 2026-09-13 tests F-T2: BƏRPA istisnadır — xaric edilmiş tələbə
         # köhnə (cari) qrupuna qaytarılır; qrup dəyişmir, status dəyişir
         # (`_apply_group` eyni qrupda onsuz da no-op-dur).
-        raise MovementError("same_group", "Tələbə onsuz da bu qrupdadır.", status=409)
+        raise MovementError("same_group", pgettext(_CTX, "Tələbə onsuz da bu qrupdadır."), status=409)
     if rule.requires_program and new_program is None:
-        raise MovementError("target_program_required", "Hədəf ixtisas seçilməlidir.")
+        raise MovementError("target_program_required", pgettext(_CTX, "Hədəf ixtisas seçilməlidir."))
     if rule.requires_form and not new_form:
-        raise MovementError("target_form_required", "Yeni təhsil forması seçilməlidir.")
+        raise MovementError("target_form_required", pgettext(_CTX, "Yeni təhsil forması seçilməlidir."))
     if rule.requires_until and effective_until is None:
         # Kod aktor qatı ilə EYNİDİR (`movements.parse_date` sahə adından qurur),
         # yəni UI eyni açarı iki fərqli mesajla görmür.
-        raise MovementError("effective_until_required", "Akademik məzuniyyətin bitmə tarixi məcburidir.")
+        raise MovementError(
+            "effective_until_required", pgettext(_CTX, "Akademik məzuniyyətin bitmə tarixi məcburidir.")
+        )
     if effective_until is not None and effective_until < timezone.localdate():
         # Keçmiş bitmə tarixi tələbəni dərhal «bitmiş» məzuniyyətdə qoyurdu (STUDENT-MGMT-07).
-        raise MovementError("effective_until_past", "Akademik məzuniyyətin bitmə tarixi keçmişdə ola bilməz.")
+        raise MovementError(
+            "effective_until_past", pgettext(_CTX, "Akademik məzuniyyətin bitmə tarixi keçmişdə ola bilməz.")
+        )
     return rule
 
 
@@ -387,7 +401,7 @@ def create_movement(
     """
     order_number = normalize_order_number(order_number)
     if order_date is None:
-        raise MovementError("order_date_required", "Əmrin tarixi məcburidir.")
+        raise MovementError("order_date_required", pgettext(_CTX, "Əmrin tarixi məcburidir."))
     record = (
         StudentAcademicRecord.objects.select_for_update(of=("self",))
         .select_related("organization", "student", "program", "group", "curriculum")

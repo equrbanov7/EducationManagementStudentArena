@@ -179,9 +179,12 @@ def teacher_exam_results(request, slug):
     attempt_stats = attempts.aggregate(
         total=Count("id"),
         graded=Count("id", filter=Q(checked_by_teacher=True)),
+        running=Count("id", filter=Q(status="in_progress")),
     )
     total_count = attempt_stats["total"] or 0
-    graded_count = total_count if exam.exam_type == "test" else (attempt_stats["graded"] or 0)
+    # QA 2026-12-19 (G/B3): testdə davam edən cəhd «yoxlanılıb» sayılmır.
+    test_done = total_count - (attempt_stats["running"] or 0)
+    graded_count = test_done if exam.exam_type == "test" else (attempt_stats["graded"] or 0)
     review_stats = {
         "total": total_count,
         "pending": 0 if exam.exam_type == "test" else total_count - graded_count,

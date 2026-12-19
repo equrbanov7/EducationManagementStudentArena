@@ -148,7 +148,15 @@
             if (!el || !el.hasAttribute("data-initial")) {
                 return false; // sətir bu siyahıda yoxdur (süzgəc / köçürmə) — mühakimə olunmur
             }
-            return norm(el.getAttribute("data-initial")) !== norm(item.value);
+            var initial = el.getAttribute("data-initial");
+            if (!norm(initial) && el.hasAttribute("data-ese-appeal")) {
+                // QA 2026-12-19 (J/B6): imtahan balına BƏRABƏR apellyasiya ayrıca sətir kimi saxlanmır (server də belə
+                // müqayisə edir) — boş apellyasiya xanası imtahan balı ilə yoxlanır, yalançı «yadda saxlanmadı» yoxdur.
+                var row = el.closest("[data-ese-row]");
+                var score = row && api() ? api().scoreInput(row) : null;
+                initial = score ? score.getAttribute("data-initial") : initial;
+            }
+            return norm(initial) !== norm(item.value);
         });
     }
 

@@ -48,6 +48,9 @@ RIM_STAFF_DAILY_PERMISSIONS = (
     "unit.group_manage",
     "student.registry_view",
     "student.movement",
+    # Hərəkət əmrinin cüt açarı (eyni rolda olmalıdır) — sahib 2026-12-19 «RİM əməkdaşı hərəkət əmri verə bilsin»
+    # (2026-09-06 ayrılıq qaydasını bu açar üçün ləğv edir; miqrasiya 0100).
+    "people.manage_academic",
     "student.assign_group",
     # «Alt qrupa tələbə əlavə et» + «Alt qrup tələbələri».
     "retake.manage",

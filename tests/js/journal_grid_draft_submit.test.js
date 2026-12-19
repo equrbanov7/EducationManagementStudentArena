@@ -12,8 +12,17 @@ const fs = require("fs");
 const path = require("path");
 const { JSDOM } = require("jsdom");
 
+// QA 2026-12-19: hər tabın öz qaralama açarı var (`jdDraft:o1:t:<tab>`) — testlər onu prefikslə tapır.
+function draftItem(win, base = "jdDraft:o1") {
+    for (let i = 0; i < win.localStorage.length; i += 1) {
+        const key = win.localStorage.key(i);
+        if (key === base || key.startsWith(base + ":t:")) return win.localStorage.getItem(key);
+    }
+    return null;
+}
+
 const ROOT = path.resolve(__dirname, "..", "..");
-const SCRIPT = fs.readFileSync(path.join(ROOT, "apps/registrar/static/registrar/js/journal_grid.js"), "utf8");
+const SCRIPT = fs.readFileSync(path.join(ROOT, "apps/registrar/static/registrar/js/journal_grid_draft_store.js"), "utf8") + "\n" + fs.readFileSync(path.join(ROOT, "apps/registrar/static/registrar/js/journal_grid.js"), "utf8");
 const KEY = "jdDraft:o1";
 
 function page(t, { att = "", draft = null } = {}) {
@@ -45,7 +54,7 @@ test("submit keeps the draft (with the latest value) — a broken POST no longer
     const form = window.document.querySelector("form[data-jd-draft]");
     form.addEventListener("submit", (event) => event.preventDefault()); // jsdom: gerçək naviqasiya yoxdur
     form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
-    const stored = JSON.parse(window.localStorage.getItem(KEY));
+    const stored = JSON.parse(draftItem(window));
     assert.equal(stored["att__L1__E1"], "absent");
     assert.equal("csrfmiddlewaretoken" in stored, false);
 });
@@ -53,17 +62,17 @@ test("submit keeps the draft (with the latest value) — a broken POST no longer
 test("after the POST failed: reopening restores the kept draft", (t) => {
     const window = page(t, { att: "", draft: { orig__L1__E1: "", att__L1__E1: "absent" } });
     assert.equal(field(window).value, "absent");
-    assert.ok(window.localStorage.getItem(KEY), "kept until it is really written");
+    assert.ok(draftItem(window), "kept until it is really written");
 });
 
 test("after the POST succeeded: the page already shows the value, the draft is removed", (t) => {
     const window = page(t, { att: "absent", draft: { orig__L1__E1: "", att__L1__E1: "absent" } });
     assert.equal(field(window).value, "absent");
-    assert.equal(window.localStorage.getItem(KEY), null);
+    assert.equal(draftItem(window), null);
 });
 
 test("a stale draft (cell changed on the server since) is not restored and is removed", (t) => {
     const window = page(t, { att: "present", draft: { orig__L1__E1: "", att__L1__E1: "absent" } });
     assert.equal(field(window).value, "present");
-    assert.equal(window.localStorage.getItem(KEY), null);
+    assert.equal(draftItem(window), null);
 });

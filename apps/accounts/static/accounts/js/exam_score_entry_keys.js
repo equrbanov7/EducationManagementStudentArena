@@ -75,19 +75,29 @@
     }
 
     var digitBuffer = { select: null, text: "", at: 0 };
+    // QA 2026-12-19 (E/C2): 400 ms çox qısa idi — yavaş yazan «2» … «5» edəndə 25 yox, 5 yazılırdı. Pəncərə 1,5 s.
+    var DIGIT_WINDOW_MS = 1500;
 
-    /* Rəqəm düyməsi seçimi birbaşa yazır: «7» → 7; «1» + «0» (400 ms) → 10. */
+    function warnMax(host, max) {
+        var text = String((host && host.getAttribute("data-msg-over-max")) || "").replace("%(max)s", String(max));
+        if (text && window.EMSToast && typeof window.EMSToast.show === "function") window.EMSToast.show(text, "warning");
+    }
+
+    /* Rəqəm düyməsi seçimi birbaşa yazır: «7» → 7; «1» + «0» (1,5 s içində) → 10. */
     function typeDigit(select, key, host) {
         var now = Date.now();
-        var text = digitBuffer.select === select && now - digitBuffer.at < 400 ? digitBuffer.text + key : key;
+        var text = digitBuffer.select === select && now - digitBuffer.at < DIGIT_WINDOW_MS ? digitBuffer.text + key : key;
         var appealMax = Number(select.getAttribute("data-appeal-max") || 0);
         var max = select.hasAttribute("data-ese-appeal") ? appealMax : api().questionMax(host, select.getAttribute("data-ese-q"));
         var value = Number(text);
-        if (value > max) {
-            text = key;
-            value = Number(key);
+        if (value > max && text !== key) {
+            // Əvvəl «1»«5» (max 10) səssizcə 5 olurdu — indi dəyər dəyişmir, xəbərdarlıq çıxır, növbəti rəqəm yenidən başlayır.
+            digitBuffer = { select: null, text: "", at: 0 };
+            warnMax(host, max);
+            return;
         }
         if (value > max) {
+            warnMax(host, max);
             return;
         }
         digitBuffer = { select: select, text: text, at: now };

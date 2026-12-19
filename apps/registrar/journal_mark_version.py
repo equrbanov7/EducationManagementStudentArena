@@ -39,6 +39,8 @@ def matches(mark, expected) -> bool:
     expected = str(expected or "").strip()
     if not expected:
         return mark is None
+    if expected.startswith("clear"):
+        return mark is None  # QA 2026-12-19 (I/B2): «təmizlə» göndərişindən sonra xana bazada boşdur
     if mark is None:
         return False
     status, _sep, raw_score = expected.partition("|")

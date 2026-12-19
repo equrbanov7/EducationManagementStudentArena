@@ -150,6 +150,9 @@ def _intensive_payload(row) -> dict | None:
         "offering_id": str(offering.pk),
         "starts_on": f"{offering.starts_on:%d.%m.%Y}" if offering.starts_on else "",
         "ends_on": f"{offering.ends_on:%d.%m.%Y}" if offering.ends_on else "",
+        # «Redaktə et» modalının ``<input type="date">`` dəyəri (sahib 2026-12-19: tarix dəyişdirilə bilsin).
+        "starts_iso": offering.starts_on.isoformat() if offering.starts_on else "",
+        "ends_iso": offering.ends_on.isoformat() if offering.ends_on else "",
         "note": offering.format_note,
         "students": row.student_count,
         "is_active": offering.is_active,

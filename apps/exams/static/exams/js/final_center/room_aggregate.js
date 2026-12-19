@@ -167,7 +167,7 @@
             '<ul class="fxc-vio-modal__list">' +
             incidents.map(function (inc) {
                 var when = inc.at || "";
-                try { when = new Date(inc.at).toLocaleString(); } catch (e) { when = inc.at || ""; }
+                try { when = new Date(inc.at).toLocaleString("az-AZ", { hour12: false }); } catch (e) { when = inc.at || ""; }
                 return '<li class="fxc-vio-modal__item fxc-vio-sev--' + esc(inc.severity || "medium") + '">' +
                     '<span class="fxc-vio-modal__rule">' + esc(inc.event) + "</span>" +
                     '<span class="fxc-vio-modal__time">' + esc(when) + "</span>" +
@@ -369,7 +369,7 @@
             wsEl.textContent = ok ? t("live", gettext("Canlı")) : t("disconnected", gettext("Bağlantı kəsildi"));
         }
         if (ok && updatedEl) {
-            updatedEl.textContent = t("updatedAt", gettext("Yeniləndi")) + " " + new Date().toLocaleTimeString();
+            updatedEl.textContent = t("updatedAt", gettext("Yeniləndi")) + " " + new Date().toLocaleTimeString("az-AZ", { hour12: false });
         }
     }
 

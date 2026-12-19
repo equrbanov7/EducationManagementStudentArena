@@ -257,8 +257,8 @@ _LOCKED_SOURCES = {
 
 
 #: Əl ilə semestr saatı seçimləri (sahib 2026-09-25: «dropdown olsun, əl ilə yazılmasın»).
-#: Real tədris yükü sətirlərində rast gələn dəyərlər: 0, 5, 10, 15, 20, 30, 45, 60.
-PLAN_HOUR_OPTIONS = tuple(range(0, 61, 5)) + (75, 90, 105, 120)
+#: QA 2026-12-19 (H/B14): 0–60 arası HƏR saat (12/14/22/24 kimi real yük dəyərləri 5-in misli deyil), sonra 75–120.
+PLAN_HOUR_OPTIONS = tuple(range(0, 61)) + (75, 90, 105, 120)
 
 
 def _locked_rows(syllabus, hours):

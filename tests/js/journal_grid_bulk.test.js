@@ -12,7 +12,7 @@ const path = require("path");
 const { JSDOM } = require("jsdom");
 
 const ROOT = path.resolve(__dirname, "..", "..");
-const SCRIPT = fs.readFileSync(path.join(ROOT, "apps/registrar/static/registrar/js/journal_grid.js"), "utf8");
+const SCRIPT = fs.readFileSync(path.join(ROOT, "apps/registrar/static/registrar/js/journal_grid_draft_store.js"), "utf8") + "\n" + fs.readFileSync(path.join(ROOT, "apps/registrar/static/registrar/js/journal_grid.js"), "utf8");
 
 function cell(lesson, att, score, value, withScore) {
     return (

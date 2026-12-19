@@ -257,6 +257,10 @@
 #       (lab_assistant) üzvlükləri → «Dekanlıq laborantı» (dean_office_assistant); kafedra laborantları toxunulmur.
 #       Defolt dry-run; apply bir tranzaksiyada, hər sətir audit. Loga bölmə adı + üzvlük id + saylar (ad YOX, --names
 #       verilmir — repo açıqdır).
+#   repair_reinstatement_side_effects_20261219 — QA 2026-12-19: 09.12–19.12 «Bərpa» əmri 500 verirdi (tranzaksiyasız
+#       select_for_update) — əmr yazılırdı, amma rol «Tələbə»yə qayıtmır, tələbə qrup jurnallarına düşmürdü. Hər bərpa
+#       olunmuş (indi də oxuyan) tələbə üçün o iki addım təkrarlanır (idempotent); təkrar yazılmış əmr yalnız sayılır.
+#       `batch` — boş və ya YYYY-MM-DD (başlanğıc tarix, defolt 2026-12-09). Defolt dry-run. Loga YALNIZ saylar (`reinstate_fix:`).
 #   fix_reinstated_alumni_roles_20261209 — 2026-12-09: «Bərpa» əmri verilib, girişi açıq, amma rolu «Məzun / arxiv» qalmış
 #       tələbələr — yeganə aktiv üzvlük alumni → student (staff/başqa rollar toxunulmur). Defolt dry-run; `alumrole-…` +
 #       apply geri qaytarır. Loga YALNIZ saylar (`alumni_role:`).
@@ -760,6 +764,7 @@ on:
           - reinstate_part_time_graduates_20261115
           - reopen_reinstated_student_access_20261127
           - fix_reinstated_alumni_roles_20261209
+          - repair_reinstatement_side_effects_20261219
           - reassign_dean_office_laborants_20261127
           - audit_exam_results_20261116
           - audit_language_business_grading_20261122
@@ -2067,6 +2072,14 @@ jobs:
             reassign_dean_office_laborants_20261127)
               # Sahib 2026-11-27: dekanlıq laborantları → yeni rol. Aktor yoxdur (audit sistem sətri); --names HEÇ VAXT.
               args=(--org "$ORG")
+              ;;
+            repair_reinstatement_side_effects_20261219)
+              # QA 2026-12-19: yarımçıq bərpa əmrləri (rol + qrup jurnalları). batch = başlanğıc tarix (YYYY-MM-DD) və ya boş.
+              args=(--org "$ORG")
+              if [ -n "$BATCH" ]; then
+                match "$BATCH" '^20[0-9]{2}-[0-9]{2}-[0-9]{2}$' || { echo "batch: boş və ya YYYY-MM-DD" >&2; exit 2; }
+                args+=(--since "$BATCH")
+              fi
               ;;
             fix_reinstated_alumni_roles_20261209)
               # 2026-12-09: bərpa olunmuş, rolu «Məzun / arxiv» qalmış tələbələr. batch = alumrole-… (undo, apply) və ya boş.
@@ -3613,6 +3626,17 @@ jobs:
             cat "$RUNNER_TEMP/summary.log"
             if [ "${status:-0}" != 0 ]; then
               grep -Eo 'CommandError: [a-z_]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
+              rm -f "$RUNNER_TEMP/out.log"
+              exit "$status"
+            fi
+            rm -f "$RUNNER_TEMP/out.log"
+          elif [ "$COMMAND" = "repair_reinstatement_side_effects_20261219" ]; then
+            # Loga YALNIZ «reinstate_fix:» say sətri və rədd kodu (ad / FİN yox).
+            docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
+            grep -E '^reinstate_fix: (apply|dry_run)( [a-z_]+=[0-9]+)*$' "$RUNNER_TEMP/out.log" | head -n 5 > "$RUNNER_TEMP/summary.log" || true
+            cat "$RUNNER_TEMP/summary.log"
+            if [ "${status:-0}" -ne 0 ]; then
+              grep -oE 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
               rm -f "$RUNNER_TEMP/out.log"
               exit "$status"
             fi

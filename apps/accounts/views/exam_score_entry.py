@@ -42,6 +42,7 @@ from django.db import transaction
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.cache import add_never_cache_headers
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import pgettext
 
@@ -132,7 +133,10 @@ def exam_score_entry(request):
             messages.error(request, " ".join(exc.messages))
         return redirect(next_url)
 
-    return _render_profile_section(request, SECTION)
+    response = _render_profile_section(request, SECTION)
+    # QA 2026-12-19 (J/B4): «Geri» düyməsi yazıdan ƏVVƏLKİ siyahını brauzer keşindən göstərirdi (boş xana, «0 bal»).
+    add_never_cache_headers(response)
+    return response
 
 
 def _offering_or_error(request, organization, offering_id=None):
@@ -306,8 +310,27 @@ def _verify_saved(request, offering, assessment, rows, refused, sheet, result) -
         assessment=assessment,
         unsaved=unsaved,
         refused=result["failed_by_enrollment"],
+        problems=_refused_problems(rows, result),
     )
     return unsaved
+
+
+def _refused_problems(rows, result) -> list:
+    """Rədd olunan sətirlər: ad + yazılan bal + səbəb (QA 2026-12-19 E/B3 — toast 3 s-də itirdi, bal izsiz qalırdı)."""
+    from apps.registrar.public import exam_score_labels
+
+    typed = {}
+    for row in rows:
+        key = str(row.get("enrollment_id") or "")
+        if key and str(row.get("score") or "").strip() and (key not in typed or not row.get("appeal_cell")):
+            typed[key] = str(row.get("score")).strip()
+    failed = result.get("failed_by_enrollment") or {}
+    if failed:
+        return [
+            {"name": exam_score_labels.inactive_label(key), "value": typed.get(str(key), ""), "message": message}
+            for key, message in failed.items()
+        ]
+    return [{"name": name, "value": "", "message": message} for name, message in result.get("errors") or []]
 
 
 def _past_period_precheck(request, organization, offering) -> bool:

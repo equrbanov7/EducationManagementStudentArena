@@ -537,6 +537,10 @@
             bar.className = "syl-bar syl-bar--" + tone;
         }
 
+        var note = el.querySelector("[data-syl-progress-note]"), ids = Object.keys(sections); // QA 12-19 H/B5
+        if (note) {
+            note.textContent = note.textContent.replace(/\d+\s*\/\s*\d+/, ids.filter(function (k) { return sections[k]; }).length + " / " + ids.length);
+        }
         /* Bölmə başına çatışmazlıq sayı — sol naviqasiyanın «N xəta» rozetkası. */
         var counts = {};
         (report.issues || []).forEach(function (issue) {

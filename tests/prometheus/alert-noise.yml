@@ -119,3 +119,82 @@ tests:
             exp_annotations:
               summary: "Prometheus seriya sayı normadan 10 dəfə çoxdur"
               description: "400000 aktiv seriya (normal ~15 k). Yeni metrik etiketində sərhədsiz dəyər (istifadəçi adı, xam yol, id) var — `topk(10, count by (__name__)({__name__=~\".+\"}))` ilə tapın. Düzəlməsə Prometheus yaddaşı dolub OOM olacaq və yalançı TargetDown məktubları başlayacaq."
+
+  # 2026-12-19 (K): `increase(container_start_time_seconds[10m]) > 3` TƏK restartda da yanırdı (start_time vaxt
+  # damğasıdır, increase saniyə fərqini verir) → 12-18 23:28 UTC planlı reboot-da «FIRING:37 ContainerRestartLoop».
+  - name: One restart (OOM restart, host reboot) is not a restart loop
+    interval: 1m
+    input_series:
+      - series: 'container_start_time_seconds{id="/system.slice/docker-a.scope",name="emsarena-prometheus"}'
+        values: '1000x10 1700x20'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: ContainerRestartLoop
+        exp_alerts: []
+
+  - name: Three or more starts in 10 minutes is a restart loop
+    interval: 1m
+    input_series:
+      - series: 'container_start_time_seconds{id="/system.slice/docker-b.scope",name="emsarena-pgbouncer"}'
+        values: '1000x5 1300 1360 1420 1480x20'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ContainerRestartLoop
+        exp_alerts:
+          - exp_labels: {severity: critical, id: /system.slice/docker-b.scope, name: emsarena-pgbouncer}
+            exp_annotations:
+              summary: "Konteyner restart dövrəsindədir: emsarena-pgbouncer"
+              description: "emsarena-pgbouncer son 10 dəqiqədə 3+ dəfə start olub."
+
+  # «Sistem Monitorinqi» → «Son 24 saatda xidmətlər N dəfə yenidən başlayıb» (summary_metrics.restarts_24h) və
+  # «Konteynerlər» tabı (queries.containers_section): host reboot-u (boot 6000) ilə gələn startlar sayılmır,
+  # rolling deploy-un yeni konteyneri (C) restart deyil; real restartlar: B-nin 2 OOM restartı + D-nin 1 çökməsi.
+  # İfadə apps/monitoring/queries.restarts_promql ilə EYNİ olmalıdır (pytest bunu yoxlayır).
+  - name: Container restarts in the last 24h exclude the host reboot and deploys
+    interval: 1m
+    input_series:
+      - series: 'node_boot_time_seconds{instance="172.18.0.1:9100",job="emsarena-node"}'
+        values: '0x99 _ _ 6000x57'
+      - series: 'container_start_time_seconds{id="/a",name="emsarena-redis"}'
+        values: '3000x99 _ _ 6060x57'
+      - series: 'container_start_time_seconds{id="/b",name="emsarena-prometheus"}'
+        values: '1000x19 1300x19 2500x59 _ _ 6070x57'
+      - series: 'container_start_time_seconds{id="/c",name="educationmanagementstudentarena-app-700"}'
+        values: '_x110 7800x49'
+      - series: 'container_start_time_seconds{id="/d",name="educationmanagementstudentarena-celery_worker-1"}'
+        values: '_x110 7000x19 8000x29'
+    promql_expr_test:
+      - expr: sum(changes((abs(container_start_time_seconds{name=~"emsarena-.+|educationmanagementstudentarena-.+"} - on() group_left() max(node_boot_time_seconds @ end())) > 900)[24h:30s])) or sum(changes(container_start_time_seconds{name=~"emsarena-.+|educationmanagementstudentarena-.+"}[24h]))
+        eval_time: 159m
+        exp_samples:
+          - labels: '{}'
+            value: 3
+      - expr: sum by (name) (changes((abs(container_start_time_seconds{name=~"emsarena-.+|educationmanagementstudentarena-.+"} - on() group_left() max(node_boot_time_seconds @ end())) > 900)[24h:30s])) or sum by (name) (changes(container_start_time_seconds{name=~"emsarena-.+|educationmanagementstudentarena-.+"}[24h]))
+        eval_time: 159m
+        exp_samples:
+          - labels: '{name="emsarena-redis"}'
+            value: 0
+          - labels: '{name="emsarena-prometheus"}'
+            value: 2
+          - labels: '{name="educationmanagementstudentarena-app-700"}'
+            value: 0
+          - labels: '{name="educationmanagementstudentarena-celery_worker-1"}'
+            value: 1
+      # Köhnə ifadə (xam changes) eyni məlumatda reboot-u da sayırdı: A 1 + B 3 + D 1 = 5.
+      - expr: sum(changes(container_start_time_seconds{name=~"emsarena-.+|educationmanagementstudentarena-.+"}[24h]))
+        eval_time: 159m
+        exp_samples:
+          - labels: '{}'
+            value: 5
+
+  - name: Without node_exporter the restart count falls back to the raw count
+    interval: 1m
+    input_series:
+      - series: 'container_start_time_seconds{id="/b",name="emsarena-prometheus"}'
+        values: '1000x19 1300x19'
+    promql_expr_test:
+      - expr: sum(changes((abs(container_start_time_seconds{name=~"emsarena-.+|educationmanagementstudentarena-.+"} - on() group_left() max(node_boot_time_seconds @ end())) > 900)[24h:30s])) or sum(changes(container_start_time_seconds{name=~"emsarena-.+|educationmanagementstudentarena-.+"}[24h]))
+        eval_time: 39m
+        exp_samples:
+          - labels: '{}'
+            value: 1

@@ -169,19 +169,23 @@ def notify_key_correction(correction, *, credited_attempts, question_no, revoked
 
         exam = correction.exam
         results_link = reverse("accounts:profile") + "?section=my-results"
+        from .numbering import student_question_no
+
         for attempt in credited_attempts:
+            # QA 2026-12-19 (F/B5): tələbəyə ÖZ ekranındakı nömrə (sıra hər tələbə üçün qarışıqdır).
+            student_no = student_question_no(attempt.pk, correction.question_id, fallback=question_no)
             if revoked:
                 title = pgettext("appeals.notification", "Cavab açarı düzəlişi geri alındı")
                 message = pgettext(
                     "appeals.notification",
-                    '"{exam}" imtahanının {no}-ci sualı üzrə açar düzəlişi geri alındı — əlavə bal çıxarıldı.',
-                ).format(exam=exam.title, no=question_no)
+                    '"{exam}" imtahanının {no} nömrəli sualı üzrə açar düzəlişi geri alındı — əlavə bal çıxarıldı.',
+                ).format(exam=exam.title, no=student_no)
             else:
                 title = pgettext("appeals.notification", "Cavab açarı düzəldildi")
                 message = pgettext(
                     "appeals.notification",
-                    '"{exam}" imtahanının {no}-ci sualının cavab açarı düzəldildi — balınız artırıldı.',
-                ).format(exam=exam.title, no=question_no)
+                    '"{exam}" imtahanının {no} nömrəli sualının cavab açarı düzəldildi — balınız artırıldı.',
+                ).format(exam=exam.title, no=student_no)
             create_notification(
                 recipient=attempt.user,
                 title=title,
@@ -198,7 +202,7 @@ def notify_key_correction(correction, *, credited_attempts, question_no, revoked
                 title=pgettext("appeals.notification", "Cavab açarı düzəlişi"),
                 message=pgettext(
                     "appeals.notification",
-                    '"{exam}" imtahanının {no}-ci sualı üzrə açar {action}: {count} tələbənin balı dəyişdi. {hint}',
+                    '"{exam}" imtahanının {no} nömrəli sualı üzrə açar {action}: {count} tələbənin balı dəyişdi. {hint}',
                 ).format(
                     exam=exam.title,
                     no=question_no,

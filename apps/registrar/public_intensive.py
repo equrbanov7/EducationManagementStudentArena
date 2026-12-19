@@ -8,7 +8,8 @@ işlədir (bax :mod:`apps.registrar.intensive`):
 * ``cancel_intensive_course(...)`` — dərssiz kursu ləğv (köçürülmüş qeydiyyatlar geri qayıdır);
 * ``search_intensive_students(...)`` — ad / qrup / istifadəçi adı ilə axtarış (``EMSSearchableSelect``);
 * ``intensive_held_hours(offering)`` / ``set_intensive_course_hours(...)`` — saatın dəyişməsi (2026-11-25,
-  :mod:`apps.registrar.intensive_hours`); ``set_intensive_course_credits(...)`` — açılışın krediti (2026-12-02).
+  :mod:`apps.registrar.intensive_hours`); ``set_intensive_course_credits(...)`` — açılışın krediti (2026-12-02);
+* ``set_intensive_course_dates(...)`` — başlama / bitmə tarixi (sahib 2026-12-19, :mod:`apps.registrar.intensive_dates`).
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from .intensive import cancel_course as cancel_intensive_course
 from .intensive import check_students as check_intensive_students
 from .intensive import open_course as open_intensive_course
 from .intensive import public_check
+from .intensive_dates import set_course_dates as set_intensive_course_dates
 from .intensive_hours import held_hours as intensive_held_hours
 from .intensive_hours import set_course_credits as set_intensive_course_credits
 from .intensive_hours import set_course_hours as set_intensive_course_hours
@@ -67,5 +69,6 @@ __all__ = [
     "open_intensive_course",
     "search_intensive_students",
     "set_intensive_course_credits",
+    "set_intensive_course_dates",
     "set_intensive_course_hours",
 ]

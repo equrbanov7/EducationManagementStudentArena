@@ -66,13 +66,13 @@ test("süzgəcin öz pəncərəsi yükləməni dondurmur", async () => {
 });
 
 const NAMES = ["official_lecture_hours", "official_seminar_hours", "official_lab_hours"];
-const EDIT = `<button data-wl-intensive-edit data-row-id="r1" data-title="Marketinq" data-hours='{"lecture_total":0,"seminar_total":20,"credits_value":5}'></button>
+const EDIT = `<button data-wl-intensive-edit data-row-id="r1" data-title="Marketinq" data-starts="2026-12-01" data-ends="" data-hours='{"lecture_total":0,"seminar_total":20,"credits_value":5}'></button>
 <div data-wlie-modal data-action-url="/a/" data-text-reason="REASON" data-text-error="ERR"><form data-wlie-form>
 <input type="hidden" name="row"><p data-wlie-subject></p>
 ${NAMES.map((n) => `<input name="${n}" data-wlie-official>`).join("")}
 ${["lecture_hours", "seminar_hours", "lab_hours"].map((n) => `<input name="${n}" data-wlie-plan>`).join("")}
 <output data-wlie-sum="official"></output><output data-wlie-sum="plan"></output>
-<input name="credits"><input name="reason"><p data-wlie-error hidden></p></form><button data-wlie-submit></button></div>`;
+<input name="credits"><input name="starts_on" type="date"><input name="ends_on" type="date"><input name="reason"><p data-wlie-error hidden></p></form><button data-wlie-submit></button></div>`;
 
 test("intensivin saatı sətirdən dolur və səbəblə göndərilir", async () => {
     const window = await boot(EDIT);
@@ -85,6 +85,7 @@ test("intensivin saatı sətirdən dolur və səbəblə göndərilir", async () 
         const field = (name) => doc.querySelector(`[name="${name}"]`);
         doc.querySelector("[data-wl-intensive-edit]").click();
         assert.equal(field("seminar_hours").value, "20");
+        assert.equal(field("starts_on").value, "2026-12-01"); // sahib 2026-12-19: tarix redaktə olunur
         assert.equal(doc.querySelector('[data-wlie-sum="plan"]').textContent, "20");
         field("lecture_hours").value = "10";
         field("seminar_hours").value = "10";
