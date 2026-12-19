@@ -125,7 +125,7 @@ varsa o növ yalnız DEFOLTDUR (sahib 2026-11-15 — tip kilidi yoxdur).
                            placeholder="{% trans 'Mövzunu yazın…' context 'registrar.journal' %}" aria-label="{% trans 'Mövzunu yazın…' context 'registrar.journal' %}">
                     <small class="jd-field-hint">{% trans "Təsdiqlənmiş sillabus və kurs mövzu planı yoxdur — mövzunu əl ilə yazın." context "registrar.journal" %}</small>
                     {% endif %}
-                    {# Sahib 2026-12-19: yeni dərsin mövzusu məcburidir (passiv də) — journal_lesson_day_rules.js, server də. #}
+                    {# Sahib 2026-12-19/20: yeni dərsin mövzusu məcburidir, passiv dərsdən başqa — journal_lesson_day_rules.js, server də. #}
                     <small class="jd-field-hint jd-field-hint--warn" data-jd-lesson-topic-error role="alert" hidden></small>
                 </div>
                 <div class="jd2-field-pair">
@@ -353,5 +353,5 @@ varsa o növ yalnız DEFOLTDUR (sahib 2026-11-15 — tip kilidi yoxdur).
 <script src="{% static 'registrar/js/journal_lesson_teacher_picker.js' %}"></script>
 {% endif %}
 <script src="{% static 'registrar/js/journal_lesson_hours.js' %}?v=20261115-hours"></script>
-<script src="{% static 'registrar/js/journal_lesson_day_rules.js' %}?v=20261219-w4"></script>
+<script src="{% static 'registrar/js/journal_lesson_day_rules.js' %}?v=20261220-passive"></script>
 {% if lesson_kind_budgets %}<script src="{% static 'registrar/js/journal_lesson_kind_budget.js' %}?v=20261211-cap"></script>{% endif %}

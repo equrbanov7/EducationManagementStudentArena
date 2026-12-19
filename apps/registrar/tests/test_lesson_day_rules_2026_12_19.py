@@ -205,12 +205,21 @@ class TopicRequiredTest(_Base):
             {},
             {"lesson_topic": "   "},
             {"lesson_topic": "", "lesson_topic_custom": ""},
-            {"lesson_hours": "p1"},
+            {"lesson_hours": "2"},
         ):
             resp = self._add(**extra)
             self.assertIn("Dərsin mövzusu tələb olunur", " ".join(self._messages(resp)), extra)
         with bypass_rls():
             self.assertFalse(Lesson.objects.filter(offering=self.offering).exists())
+
+    def test_passive_lesson_without_topic_accepted(self):
+        # Sahib 2026-12-20: «passiv mövzu məcburi olmasın».
+        resp = self._add(lesson_hours="p1")
+        self.assertNotIn("Dərsin mövzusu tələb olunur", " ".join(self._messages(resp)))
+        with bypass_rls():
+            lesson = Lesson.objects.get(offering=self.offering)
+        self.assertTrue(lesson.is_passive)
+        self.assertEqual(lesson.topic, "")
 
     def test_custom_topic_accepted(self):
         self._add(lesson_topic="", lesson_topic_custom="Öz mövzum")

@@ -1,4 +1,4 @@
-/* Dərs modalı: bazar günü / bayram günü dərs YOXDUR + yeni dərsin mövzusu məcburidir (sahib 2026-12-19, QA D/B5).
+/* Dərs modalı: bazar günü / bayram günü dərs YOXDUR + yeni dərsin mövzusu məcburidir, passivdən başqa (sahib 2026-12-19/20).
 
    Server həlledicidir (apps/registrar/lesson_day_rules.py — create_lesson / update_lesson `day_rule`); bu fayl
    müəllimə əvvəlcədən göstərir:
@@ -109,16 +109,22 @@
         return String((custom && custom.value) || (topic && topic.value) || "").trim();
     }
 
+    // Sahib 2026-12-20: passiv dərsin («p…» saat seçimi) mövzusu məcburi DEYİL — digər növlərdə məcburidir.
+    function passive(modal) {
+        var hours = modal.querySelector("[data-jd-lesson-hours]");
+        return !!hours && String(hours.value || "").toLowerCase().indexOf("p") === 0;
+    }
+
     function topicError(modal) {
         var cfg = config();
-        if (!cfg || editing(modal) || topicText(modal)) return "";
+        if (!cfg || editing(modal) || passive(modal) || topicText(modal)) return "";
         return String((cfg.messages || {}).topic || "");
     }
 
     // Sərbəst mətn sahəsi (sillabus yoxdur) — yeni dərsdə brauzerin öz «required» işarəsi də.
     function syncRequired(modal) {
         var topic = modal.querySelector("input[data-jd-lesson-topic]");
-        if (topic && config()) topic.required = !editing(modal);
+        if (topic && config()) topic.required = !editing(modal) && !passive(modal);
     }
 
     // ── Tarix seçicisi: bağlı günlər ──────────────────────────────────────
@@ -197,6 +203,10 @@
             var modal = target && target.closest ? target.closest(MODAL) : null;
             if (!modal) return;
             if (target.matches("[data-jd-lesson-date]")) showDay(modal);
+            if (target.matches("[data-jd-lesson-hours]")) {
+                syncRequired(modal);
+                if (passive(modal)) setBox(modal, "[data-jd-lesson-topic-error]", "");
+            }
             if (target.matches("[data-jd-lesson-topic]") && topicText(modal)) {
                 setBox(modal, "[data-jd-lesson-topic-error]", "");
             }

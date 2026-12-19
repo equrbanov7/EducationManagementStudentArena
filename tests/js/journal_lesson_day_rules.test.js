@@ -44,6 +44,7 @@ function page({ calendar = CAL } = {}) {
         '<input type="text" name="lesson_date" hidden data-ems-dt-iso data-jd-lesson-date><div class="pop">' + days + "</div></span>" +
         '<small data-jd-lesson-day-error hidden></small>' + island +
         '<input type="text" name="lesson_topic" data-jd-lesson-topic><small data-jd-lesson-topic-error hidden></small>' +
+        '<select name="lesson_hours" data-jd-lesson-hours><option value="">std</option><option value="2">2</option><option value="p2">p2</option></select>' +
         '<button type="submit" name="go">ok</button><button type="submit" name="do_delete" value="1">del</button>' +
         "</form></div>";
     const dom = new JSDOM("<!doctype html><html><body>" + html + "</body></html>", { runScripts: "outside-only" });
@@ -167,4 +168,19 @@ test("without the calendar island the module is inert", () => {
     p.setDate("2026-12-13");
     assert.equal(p.$("[data-jd-lesson-day-error]").hidden, true);
     assert.equal(p.submit(), "sent");
+});
+
+test("passive lesson (p… hours) needs no topic; switching back to a normal lesson requires it again (owner 2026-12-20)", () => {
+    const p = page();
+    p.open(null);
+    p.setDate("2026-12-14");
+    const hours = p.$("[data-jd-lesson-hours]");
+    hours.value = "p2";
+    hours.dispatchEvent(new p.window.Event("change", { bubbles: true }));
+    assert.equal(p.$("[data-jd-lesson-topic]").required, false);
+    assert.equal(p.submit(), "sent");
+    hours.value = "2";
+    hours.dispatchEvent(new p.window.Event("change", { bubbles: true }));
+    assert.equal(p.$("[data-jd-lesson-topic]").required, true);
+    assert.equal(p.submit(), "blocked");
 });

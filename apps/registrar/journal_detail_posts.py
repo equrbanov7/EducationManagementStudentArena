@@ -63,10 +63,11 @@ def handle_add_lesson(request, offering):
     if hours is not None and hours > journal_activation.MAX_LESSON_HOURS:
         messages.error(request, journal_lesson_prefill.hours_range_message())
         return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
-    # Sahib 2026-12-19 (QA D/B5): modaldan mövzusuz dərs açılmır (müəllim, RİM, «Data bərpası»; passiv də). Sistem
-    # yolları (aktivləşdirmə, passiv avtomatik doldurma, köçürmə) toxunulmur; köhnə mövzusuz dərsin redaktəsi də.
+    # Sahib 2026-12-19 (QA D/B5): modaldan mövzusuz dərs açılmır (müəllim, RİM, «Data bərpası»). 2026-12-20: passiv dərs
+    # istisnadır («passiv mövzu məcburi olmasın»). Sistem yolları (aktivləşdirmə, passiv avtomatik doldurma, köçürmə)
+    # toxunulmur; köhnə mövzusuz dərsin redaktəsi də.
     topic = (_je.posted_topic(request.POST) or "").strip()  # plan seçimi və ya sərbəst mətn
-    if not topic:
+    if not topic and not passive:
         from .lesson_day_rules import topic_required_message
 
         messages.error(request, topic_required_message())
