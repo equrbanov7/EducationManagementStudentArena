@@ -86,21 +86,23 @@ class DayErrorTest(_Base):
             self.assertIn("09.11.2026", holiday)
             self.assertIn("«Köçürülmüş istirahət»", lesson_day_rules.day_error(self.offering, DAY_OFF))
 
-    def test_working_days_and_declared_workday_sunday_allowed(self):
+    def test_working_days_allowed_but_declared_workday_sunday_refused(self):
+        # Sahib 2026-12-20: «bazar dərs yazmaq olmasın» — təqvim iş günü elan etsə də bazar bağlıdır.
         with bypass_rls():
-            for day in (SATURDAY, MONDAY, WORK_SUNDAY):
+            for day in (SATURDAY, MONDAY):
                 self.assertEqual(lesson_day_rules.day_error(self.offering, day), "", day)
+            self.assertIn("bazar günüdür", lesson_day_rules.day_error(self.offering, WORK_SUNDAY))
 
 
 class CreateUpdateServiceTest(_Base):
     def test_create_with_day_rule_refuses_sunday_and_holiday(self):
         with bypass_rls():
-            for day, text in ((SUNDAY, "bazar günüdür"), (HOLIDAY, "Dövlət Bayrağı Günü"), (DAY_OFF, "qeyri-iş")):
+            cases = ((SUNDAY, "bazar günüdür"), (WORK_SUNDAY, "bazar günüdür"), (HOLIDAY, "Dövlət Bayrağı Günü"))
+            for day, text in cases + ((DAY_OFF, "qeyri-iş"),):
                 with self.assertRaisesMessage(gradebook.LessonRuleError, text):
                     self._create(day, day_rule=True)
             self.assertFalse(Lesson.objects.filter(offering=self.offering).exists())
             self.assertEqual(self._create(MONDAY, day_rule=True).date, MONDAY)
-            self.assertEqual(self._create(WORK_SUNDAY, day_rule=True).date, WORK_SUNDAY)
 
     def test_system_paths_without_day_rule_unchanged(self):
         with bypass_rls():
@@ -256,10 +258,10 @@ class PassiveAutofillCalendarTest(_Base):
                 self.offering, work_calendar(self.org.pk), today=dt.date(2026, 12, 20)
             )
         self.assertTrue(days)
-        weekend = [day for day in days if day.weekday() in (5, 6) and day != WORK_SUNDAY]
+        weekend = [day for day in days if day.weekday() in (5, 6)]
         self.assertEqual(weekend, [])
         self.assertNotIn(SUNDAY, days)
         self.assertNotIn(HOLIDAY, days)
         self.assertNotIn(DAY_OFF, days)
         self.assertIn(MONDAY, days)
-        self.assertIn(WORK_SUNDAY, days)  # təqvimdə iş günü elan olunmuş bazar — modal qaydası ilə eyni
+        self.assertNotIn(WORK_SUNDAY, days)  # iş günü elan olunmuş bazar da yox (sahib 2026-12-20) — modal ilə eyni

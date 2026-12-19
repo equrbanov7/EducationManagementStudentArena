@@ -162,7 +162,8 @@ def working_days(offering, calendar, *, today=None, until=None):
         end = min(end, period_end)
     days, day = [], start
     while day <= end:
-        if calendar.is_working_day(day, _WORK_WEEKDAYS):
+        # Bazar HEÇ VAXT (sahib 2026-12-20) — təqvim onu iş günü elan etsə də.
+        if day.weekday() != 6 and calendar.is_working_day(day, _WORK_WEEKDAYS):
             days.append(day)
         day += datetime.timedelta(days=1)
     return days

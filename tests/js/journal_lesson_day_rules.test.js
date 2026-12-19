@@ -78,12 +78,12 @@ function page({ calendar = CAL } = {}) {
     return { window, $, modal, open, setDate, submit, picked, settle };
 }
 
-test("dayError: Sunday and named holiday refused; declared-workday Sunday and Saturday allowed", () => {
+test("dayError: every Sunday (even a declared workday) and named holiday refused; Saturday allowed", () => {
     const p = page();
     const api = p.window.EMSJournalLessonDay;
     assert.match(api.dayError("2026-12-13"), /^13\.12\.2026 bazar günüdür/);
     assert.match(api.dayError("2026-11-09"), /«Dövlət Bayrağı Günü»/);
-    assert.equal(api.dayError("2026-12-06"), "");
+    assert.match(api.dayError("2026-12-06"), /bazar günüdür/); // sahib 2026-12-20
     assert.equal(api.dayError("2026-12-12"), "");
     assert.equal(api.dayError(""), "");
 });
@@ -125,7 +125,7 @@ test("picker day buttons: Sunday disabled with reason, click does not pick it; o
     assert.ok(sun.classList.contains("is-disabled"));
     assert.equal(sun.getAttribute("aria-disabled"), "true");
     assert.match(sun.title, /bazar günüdür/);
-    assert.ok(!p.$('[data-ems-dt-day="6"]').classList.contains("is-disabled"), "declared workday Sunday stays open");
+    assert.ok(p.$('[data-ems-dt-day="6"]').classList.contains("is-disabled"), "declared workday Sunday is closed too");
     assert.ok(!p.$('[data-ems-dt-day="12"]').classList.contains("is-disabled"));
     sun.click();
     p.$('[data-ems-dt-day="14"]').click();

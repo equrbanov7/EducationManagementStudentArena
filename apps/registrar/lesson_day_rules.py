@@ -5,8 +5,8 @@ QAYDA
 * Yeni dərs (və mövcud dərsin tarixini dəyişmək) bazar gününə və təşkilatın təqvimindəki bayram / qeyri-iş gününə
   (``AcademicHoliday``, növ ``holiday`` / ``day_off`` — «Akademik təqvim» → «Bayram və qeyri-iş günləri») OLMAZ —
   müəllim, RİM, «Data bərpası», rəsmi düzəliş: hamı üçün eyni. Bayram mesajı günün adını deyir.
-* «İş günü köçürməsi» (``workday``) — hökumət həmin bazar gününü İŞ GÜNÜ elan edib: dərs açıla bilər (təqvimin açıq
-  qərarı; passiv dərslərin avtomatik yerləşdirilməsi də belə sayır — ``passive_autofill_calendar.working_days``).
+* Bazar günü HEÇ VAXT — təqvim onu «iş günü köçürməsi» (``workday``) elan etsə də (sahib 2026-12-20: «bazar dərs
+  yazmaq olmasın»); passiv dərslərin avtomatik yerləşdirilməsi də bazarı keçir (``passive_autofill_calendar``).
 * Artıq bu günlərdə olan dərslərə TOXUNULMUR: onların xanaları adi qaydalarla yazılır, tarixi dəyişmədən redaktə
   olunur (yoxlama yalnız tarix DƏYİŞƏNDƏ / yeni dərsdə).
 
@@ -64,7 +64,7 @@ def day_error(offering, day) -> str:
     calendar = _calendar(offering)
     if calendar.is_non_working(day):
         return holiday_message(day, _holiday_name(offering, day) or pgettext(_CTX, "bayram"))
-    if day.weekday() == SUNDAY and not calendar.is_extra_workday(day):
+    if day.weekday() == SUNDAY:
         return sunday_message(day)
     return ""
 
