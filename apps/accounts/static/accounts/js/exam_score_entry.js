@@ -451,7 +451,7 @@
 
     function summarize(host) {
         var all = rows(host);
-        var total = { students: all.length, writes: 0, changes: 0, invalid: 0, overCap: false };
+        var total = { students: all.length, writes: 0, changes: 0, invalid: 0, appealOnly: 0, overCap: false };
         all.forEach(function (row) {
             var state = rowState(row);
             if (state.invalid) {
@@ -462,27 +462,25 @@
                 if (state.change) {
                     total.changes += 1;
                 }
+            } else if (syncAppeal(row).dirty) {
+                total.appealOnly += 1; // QA 2026-12-19 (E/L3): yalnız apellyasiyası yazılan sətir «toxunulmur» sayılmır
             }
         });
-        total.untouched = total.students - total.writes - total.invalid;
+        total.untouched = total.students - total.writes - total.invalid - total.appealOnly;
         return total;
     }
 
     function syncSummary(host) {
         var summary = summarize(host);
         // 2026-12-15: ekrandakı say yalnız apellyasiya balı dəyişən sətri də göstərir; qaytarılan `summary` dəyişmir.
-        var appeals = rows(host).filter(function (row) {
-            var state = rowState(row);
-            return !state.dirty && !state.invalid && syncAppeal(row).dirty;
-        }).length;
-        var writes = summary.writes + appeals;
+        var writes = summary.writes + summary.appealOnly;
         var line = host.querySelector("[data-ese-summary]");
         if (line) {
             var parts = [summary.students + " " + t("summary-students"), writes + " " + t("summary-writes")];
             if (summary.changes) {
                 parts.push(summary.changes + " " + t("summary-changes"));
             }
-            parts.push((summary.untouched - appeals) + " " + t("summary-untouched"));
+            parts.push(summary.untouched + " " + t("summary-untouched"));
             line.textContent = parts.join(" · ");
             line.classList.toggle("is-dirty", writes > 0 || summary.invalid > 0);
         }

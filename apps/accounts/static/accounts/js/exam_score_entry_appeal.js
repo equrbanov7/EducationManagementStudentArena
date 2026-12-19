@@ -166,9 +166,12 @@
             inputs(host).forEach(function (input) {
                 var s = paint(input);
                 if (s.dirty && !s.invalid) {
+                    // QA 2026-12-19 (E/L4): əvvəlki apellyasiya yoxdursa «köhnə» = imtahan balı («— → 28» yox, «25 → 28»).
+                    var row = input.closest("[data-ese-row]");
+                    var exam = row ? row.querySelector("[data-ese-score]") : null;
                     list.push({
                         name: input.getAttribute("data-student") || "",
-                        old: input.getAttribute("data-initial") || "",
+                        old: input.getAttribute("data-initial") || (exam ? exam.getAttribute("data-initial") || "" : ""),
                         value: (input.value || "").trim()
                     });
                 }
