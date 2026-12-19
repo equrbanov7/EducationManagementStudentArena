@@ -60,6 +60,13 @@ CODING_PISTON_AUTH_TOKEN = os.getenv("CODING_PISTON_AUTH_TOKEN", "")
 # Classroom protection for the Run Code endpoint.
 CODING_RUN_RATE_LIMIT_PER_MINUTE = os.getenv("CODING_RUN_RATE_LIMIT_PER_MINUTE", "120")
 CODING_RUN_MAX_CONCURRENT_PER_USER = os.getenv("CODING_RUN_MAX_CONCURRENT_PER_USER", "2")
+# 2026-12-19: bütün replikalar üzrə Piston-a eyni anda gedən sorğu tavanı (apps/exams/services/
+# coding_runner_gate.py). PISTON_MAX_CONCURRENT_JOBS-a bərabər saxlayın: Piston növbəsində gözləmə
+# HTTP timeout-a düşməsin. 0 = qapı yoxdur (lokal/test).
+CODING_RUNNER_MAX_CONCURRENT = os.getenv("CODING_RUNNER_MAX_CONCURRENT", "0")
+# «İşlət» yer üçün bu qədər gözləyir, sonra 429 + avtomatik təkrar; «Təhvil ver» uzun gözləyir.
+CODING_RUN_SLOT_WAIT_SECONDS = os.getenv("CODING_RUN_SLOT_WAIT_SECONDS", "5")
+CODING_RUNNER_SLOT_WAIT_SECONDS = os.getenv("CODING_RUNNER_SLOT_WAIT_SECONDS", "120")
 
 # Microsoft Clarity analytics. The project id is public by design; keep it
 # overridable so staging/production can use different Clarity projects.

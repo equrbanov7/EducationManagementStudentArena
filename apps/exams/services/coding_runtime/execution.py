@@ -260,13 +260,22 @@ def execute_code(*, language, files, stdin, time_limit_seconds, memory_limit_mb)
     backend = _resolve_execution_backend(language)
 
     if backend == "piston":
-        return _execute_via_piston(
-            language=language,
-            files=files,
-            stdin=stdin,
-            time_limit_seconds=time_limit_seconds,
-            memory_limit_mb=memory_limit_mb,
-        )
+        # 2026-12-19: bütün replikalar üzrə ümumi tavan — Piston növbəsindəki gözləmə timeout-a düşməsin.
+        from apps.exams.services.coding_runner_gate import runner_slot
+
+        with runner_slot() as acquired:
+            if not acquired:
+                return ExecutionResult(
+                    status=CodingSubmission.STATUS_SANDBOX_UNAVAILABLE,
+                    error="Code runner is busy. Please try again in a moment.",
+                )
+            return _execute_via_piston(
+                language=language,
+                files=files,
+                stdin=stdin,
+                time_limit_seconds=time_limit_seconds,
+                memory_limit_mb=memory_limit_mb,
+            )
 
     if backend == "none":
         return ExecutionResult(

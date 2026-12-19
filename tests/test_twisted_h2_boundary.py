@@ -34,6 +34,19 @@ def test_piston_is_isolated_from_data_services():
     assert compose["networks"]["coding-net"]["ipam"]["config"][0]["subnet"].startswith("${CODING_NETWORK_SUBNET")
 
 
+def test_app_runner_gate_matches_piston_job_slots():
+    """2026-12-19: ümumi icra qapısı = Piston-un paralel iş sayı (növbə gözləməsi HTTP timeout-a düşməsin)."""
+    compose = yaml.safe_load((ROOT / "docker-compose.prod.yml").read_text())
+    app_env = compose["services"]["app"]["environment"]
+    piston_env = compose["services"]["piston"]["environment"]
+
+    def default(value):
+        return re.fullmatch(r"\$\{[A-Z_]+:-(\w+)\}", str(value)).group(1)
+
+    assert default(app_env["CODING_RUNNER_MAX_CONCURRENT"]) == default(piston_env["PISTON_MAX_CONCURRENT_JOBS"])
+    assert default(compose["x-app-env"]["CODING_EXECUTION_BACKEND"]) == "piston"
+
+
 def test_every_nginx_app_proxy_speaks_http11():
     text = (ROOT / "docker/nginx/nginx.conf").read_text()
     lines = [line.split("#", 1)[0].strip() for line in text.splitlines()]

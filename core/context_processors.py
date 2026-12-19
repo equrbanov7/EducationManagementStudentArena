@@ -109,6 +109,12 @@ NOINDEX_PREFIXES = (
 )
 
 
+def _practical_exams_enabled() -> bool:
+    from apps.exams.features import practical_exams_enabled
+
+    return practical_exams_enabled()
+
+
 def _abs(path: str) -> str:
     """Return an absolute URL for a root-relative path or pass through an
     already-absolute URL unchanged."""
@@ -201,7 +207,8 @@ def feature_flags(request):
             not getattr(getattr(request, "user", None), "is_authenticated", False)
             or bool(getattr(settings, "MICROSOFT_CLARITY_AUTHENTICATED", False))
         ),
-        "practical_exams_enabled": bool(getattr(settings, "PRACTICAL_EXAMS_ENABLED", True)),
+        # 2026-12-19: «Sistem tənzimləmələri» açarı (söndür/yandır) — tək oxu nöqtəsi features-dədir.
+        "practical_exams_enabled": _practical_exams_enabled(),
         # White-label brand + university (cabinet-only) mode for templates.
         # The brand name is run through pgettext so the same deployment shows the
         # university's name in the active language (az/en/ru/tr) when a

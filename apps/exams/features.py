@@ -5,7 +5,11 @@ PRACTICAL_EXAM_TYPE = "coding"
 
 
 def practical_exams_enabled() -> bool:
-    return bool(getattr(settings, "PRACTICAL_EXAMS_ENABLED", True))
+    """Praktiki (kod) imtahanlar açıqdırmı — «Sistem tənzimləmələri» açarı, yoxdursa settings defoltu (2026-12-19)."""
+    from core import runtime_settings
+    from core.runtime_settings_coding import KEY_PRACTICAL_ENABLED
+
+    return runtime_settings.get_bool(KEY_PRACTICAL_ENABLED)
 
 
 def exam_supervision_enabled() -> bool:

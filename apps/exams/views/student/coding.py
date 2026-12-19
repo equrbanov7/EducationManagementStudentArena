@@ -17,6 +17,7 @@ from django.views.decorators.http import require_GET, require_POST
 from apps.exams.features import practical_exam_disabled_message, practical_exams_enabled
 from apps.exams.metrics import record_autosave
 from apps.exams.models import CodingExamQuestion, CodingSubmission, ExamAttempt
+from apps.exams.services import coding_runner_gate as runner_gate
 from apps.exams.services.access_policy import _ensure_can_view_attempt_results
 from apps.exams.services.coding_definition import ensure_coding_question_for_exam_question
 from apps.exams.services.coding_runtime import (
@@ -30,7 +31,7 @@ from apps.exams.services.coding_runtime import (
     normalize_files,
     run_visible_code,
 )
-from apps.exams.services.coding_throttle import acquire_run_slot, release_run_slot
+from apps.exams.services.coding_throttle import acquire_run_slot, release_run_slot, throttle_message
 from apps.exams.views.shared.tenant import get_result_viewable_exam_or_404, tenant_scoped_exams
 
 from ._coding_payload import _submission_payload
@@ -42,6 +43,12 @@ from .access_guard import ensure_active_attempt_access
 
 def _json_error(message, *, status=400, extra=None):
     return JsonResponse({"success": False, "error": message, **(extra or {})}, status=status)
+
+
+def _retry_later(message, seconds):
+    response = _json_error(message, status=429, extra={"retry_after_seconds": seconds})
+    response["Retry-After"] = str(seconds or 1)
+    return response
 
 
 def _write_blocked_error(request, attempt):
@@ -429,19 +436,7 @@ def coding_run(request, slug, attempt_id):
     # block so a crashed run doesn't leak the reservation.
     decision = acquire_run_slot(user_id=request.user.id)
     if not decision.allowed:
-        if decision.reason == "rate_limited":
-            message = pgettext(
-                "exams.view.coding.error",
-                "You are running code too quickly. Please wait a moment and try again.",
-            )
-        else:
-            message = pgettext(
-                "exams.view.coding.error",
-                "You already have a code run in progress. Wait for it to finish.",
-            )
-        response = _json_error(message, status=429, extra={"retry_after_seconds": decision.retry_after_seconds})
-        response["Retry-After"] = str(decision.retry_after_seconds or 1)
-        return response
+        return _retry_later(throttle_message(decision.reason), decision.retry_after_seconds)
 
     submission = create_or_update_draft_submission(
         attempt=attempt,
@@ -450,14 +445,17 @@ def coding_run(request, slug, attempt_id):
         files=payload["files"],
     )
     try:
-        result = run_visible_code(
-            coding_question=coding_question,
-            selected_language=selected_language,
-            files=payload["files"],
-            stdin=payload["stdin"],
-        )
+        with runner_gate.wait_budget(runner_gate.run_wait_seconds()) as gate:
+            result = run_visible_code(
+                coding_question=coding_question,
+                selected_language=selected_language,
+                files=payload["files"],
+                stdin=payload["stdin"],
+            )
     finally:
         release_run_slot(decision.slot_token)
+    if gate.busy:  # 2026-12-19: icra serveri dolu — thread tutmadan 429, runner.js özü təkrar yoxlayır
+        return _retry_later(runner_gate.busy_message(), runner_gate.RETRY_AFTER_SECONDS)
     submission.execution_status = result["status"]
     submission.output = result["output"]
     submission.error_message = result["error"]

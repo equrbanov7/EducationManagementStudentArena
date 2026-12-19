@@ -134304,3 +134304,15 @@ msgstr "Код подтверждения отправлен на ваш адр�
 msgctxt "accounts.outside_totp"
 msgid "Authenticator-u dəyişmək yalnız universitet şəbəkəsindən mümkündür."
 msgstr "Сменить Authenticator можно только из сети университета."
+
+msgctxt "core.runtime_settings"
+msgid "Praktiki (kod) imtahanlar"
+msgstr "Практические (программирование) экзамены"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda müəllim praktiki (kod yazma) imtahanı yarada bilir, tələbə kodunu işlədib yoxlaya bilir. Söndürüləndə bu imtahan növü gizlənir və tələbə kodu işlədə bilmir; yaradılmış imtahanlar və cavablar silinmir. Kod icra serveri söndürülübsə, «İşlət» düyməsi «icra serveri əlçatan deyil» göstərir."
+msgstr "Когда включено, преподаватель может создавать практические (программирование) экзамены, а студент — запускать и проверять свой код. Когда выключено, этот тип экзамена скрыт и студент не может запускать код; созданные экзамены и ответы не удаляются. Если сервер выполнения кода выключен, кнопка «Запустить» показывает «сервер выполнения недоступен»."
+
+msgctxt "exams.view.coding.error"
+msgid "The code runner is busy. Your run will be retried automatically in a moment."
+msgstr "Сервер выполнения кода сейчас занят. Ваш код будет автоматически запущен повторно через несколько секунд."
