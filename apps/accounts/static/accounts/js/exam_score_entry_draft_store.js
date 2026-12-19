@@ -1,7 +1,8 @@
 /* İmtahan balı qaralaması: brauzer yaddaşı + tab/cihaz id-si (QA 2026-12-19). `exam_score_entry_draft.js`-dən ƏVVƏL.
    storage(action, key, value) — "get" → JSON və ya null; "set"/"remove" → uğurlu olubsa true, yaddaş bağlıdırsa false.
    device() — bu tabın sabit id-si (sessionStorage; yenilənəndə eyni qalır, hər tab/cihaz ayrı). Server qaralaması bu
-   id üzrə ayrıca saxlanılır və oxunanda sətir-sətir birləşdirilir — bir cihaz o birinin yazdığını silmir (J/B1). */
+   id üzrə ayrıca saxlanılır və oxunanda sətir-sətir birləşdirilir — bir cihaz o birinin yazdığını silmir (J/B1).
+   purgeForeign(user, ttlMs) — başqa istifadəçinin köhnəlmiş qaralamalarını silir (L6). */
 (function () {
     "use strict";
 
@@ -41,5 +42,34 @@
         }
     }
 
-    window.EMSExamScoreDraftStore = { storage: storage, device: device };
+    /* L6 (QA 2026-12-19): ortaq kompüterdə BAŞQA istifadəçinin `ese-draft:<user>:…` qaralamaları əbədi qalırdı. Server
+       qaralamasının ömründən (`ttlMs`, 14 gün) köhnə olanlar oxunmadan / tətbiq edilmədən silinir; təzələrinə toxunulmur
+       (həmin müəllim geri qayıdıb bərpa edə bilsin). Silinən açar sayı qaytarılır. */
+    function purgeForeign(user, ttlMs, now) {
+        var removed = 0;
+        var limit = (now || Date.now()) - ttlMs;
+        try {
+            var keys = [];
+            for (var i = 0; i < window.localStorage.length; i += 1) {
+                keys.push(window.localStorage.key(i));
+            }
+            keys.forEach(function (key) {
+                var parts = String(key || "").split(":");
+                if (parts[0] !== "ese-draft" || parts.length < 4 || parts[1] === String(user || "")) {
+                    return;
+                }
+                var item = storage("get", key);
+                var at = Date.parse((item && item.saved_at) || "");
+                if (isNaN(at) || at < limit) {
+                    window.localStorage.removeItem(key);
+                    removed += 1;
+                }
+            });
+        } catch (err) {
+            return removed; // yaddaş bağlıdır — təmizlənəcək bir şey yoxdur
+        }
+        return removed;
+    }
+
+    window.EMSExamScoreDraftStore = { storage: storage, device: device, purgeForeign: purgeForeign };
 })();

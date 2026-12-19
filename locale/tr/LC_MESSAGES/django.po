@@ -133444,3 +133444,65 @@ msgstr "Bağlantı yok ve tarayıcı depolaması kapalı — taslak KAYDEDİLMED
 msgctxt "registrar.journal"
 msgid "Bu səhifə başqa hesabla açılıb — hesab dəyişib. Səhifəni yeniləyin; yazılmamış xanalar əvvəlki hesabın qaralamasında qalır."
 msgstr "Bu sayfa başka bir hesapla açıldı — hesap değişti. Sayfayı yenileyin; kaydedilmemiş hücreler önceki hesabın taslağında kalır."
+
+msgctxt "appeals.model.appeal.field"
+msgid "result_delivered_at"
+msgstr "Sonuç iletildi (not defteri)"
+
+msgctxt "appeals.model.appeal.field"
+msgid "result_notified_at"
+msgstr "Öğrenciye sonuç bildirildi"
+
+msgctxt "appeals.notification"
+msgid "Elektron jurnalda imtahan balı 5 dəqiqəlik redaktə müddəti bitəndə avtomatik yenilənəcək."
+msgstr "Elektronik not defterindeki sınav puanı 5 dakikalık düzenleme süresi bitince otomatik olarak güncellenecek."
+
+msgctxt "accounts.syllabus"
+msgid "Öz sillabusunuz üzrə qərar verə bilməzsiniz — qərarı kafedra müdiri verir."
+msgstr "Kendi izlenceniz hakkında karar veremezsiniz — kararı bölüm başkanı verir."
+
+#, python-format
+msgctxt "registrar.lesson_day_rules"
+msgid "%(date)s bazar günüdür — bazar günü dərs əlavə etmək olmaz. Başqa tarix seçin."
+msgstr "%(date)s pazar günü — pazar günü ders eklenemez. Başka bir tarih seçin."
+
+#, python-format
+msgctxt "registrar.lesson_day_rules"
+msgid "%(date)s — «%(name)s» (bayram / qeyri-iş günü). Bu tarixə dərs əlavə etmək olmaz. Başqa tarix seçin."
+msgstr "%(date)s — «%(name)s» (bayram / tatil günü). Bu tarihe ders eklenemez. Başka bir tarih seçin."
+
+msgctxt "registrar.lesson_day_rules"
+msgid "Dərsin mövzusu tələb olunur — plandan seçin və ya özünüz yazın."
+msgstr "Ders konusu gereklidir — plandan seçin ya da kendiniz yazın."
+
+msgctxt "registrar.lesson_day_rules"
+msgid "bayram"
+msgstr "resmî tatil"
+
+msgctxt "accounts.session"
+msgid "Sessiyanız artıq aktiv deyil — hesabdan çıxış edilib və ya müddəti bitib. Davam etmək üçün yenidən daxil olun."
+msgstr "Oturumunuz artık etkin değil — çıkış yapıldı veya süresi doldu. Devam etmek için yeniden giriş yapın."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qaralama saxlanılır…"
+msgstr "Taslak kaydediliyor…"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Server cavab vermir — qaralama bu cihazda saxlanıldı"
+msgstr "Sunucu yanıt vermiyor — taslak bu cihazda kaydedildi"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sessiya başa çatıb — qaralama bu cihazda saxlanıldı, yenidən daxil olun"
+msgstr "Oturum sona erdi — taslak bu cihazda kaydedildi, yeniden giriş yapın"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sessiya başa çatıb və brauzer yaddaşı bağlıdır — qaralama SAXLANMADI, səhifəni bağlamayın"
+msgstr "Oturum sona erdi ve tarayıcı depolaması kapalı — taslak KAYDEDİLMEDİ, sayfayı kapatmayın"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil etdikləriniz bu cihazda qaralama kimi saxlanılıb; bağlantı bərpa olunanda «Balları yadda saxla» düyməsini yenidən basın. Səhifəni bağlamayın."
+msgstr "İnternet bağlantısı yok — puanlar sisteme yazılmadı. Girdikleriniz bu cihazda taslak olarak saklandı; bağlantı geri geldiğinde «Puanları kaydet» düğmesine yeniden basın. Sayfayı kapatmayın."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbənin balı səhifə açılandan sonra dəyişdirilib (başqa tabda və ya başqası tərəfindən) — səhifəni yeniləyin."
+msgstr "Bu öğrencinin puanı sayfa açıldıktan sonra değiştirildi (başka bir sekmede veya başka biri tarafından) — sayfayı yenileyin."

@@ -142,6 +142,7 @@ class SeminarShareOnLectureSlotTest(_ShareBase):
             self._url(),
             {
                 "action": "add_lesson",
+                "lesson_topic": "Mövzu",
                 "lesson_date": timezone.localdate().isoformat(),
                 "lesson_kind": kind,
                 "lesson_hours": "2",

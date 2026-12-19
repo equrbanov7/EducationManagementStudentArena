@@ -76,7 +76,6 @@ from .scoping import (  # noqa: F401
     is_author,
     is_editor,
     is_journal_teacher,
-    is_self_authored_by_decider,
     resolve_actor,
 )
 from .section_shape import SectionShapeError, normalize_section_data  # noqa: F401
@@ -96,6 +95,7 @@ from .workflow import (  # noqa: F401
     archive,
     auto_approve,
     available_actions,
+    can_decide,
     reject,
     request_revision,
     resume_editing,
@@ -129,6 +129,7 @@ __all__ = [
     "archive",
     "audit_entries",
     "available_actions",
+    "can_decide",
     "blank_section_data",
     "assess_split_is_valid",
     "can_view",
@@ -148,7 +149,6 @@ __all__ = [
     "hours_match",
     "import_migrated_version",
     "is_author",
-    "is_self_authored_by_decider",
     "list_syllabi",
     "normalize_hours",
     "offering_syllabus_state",

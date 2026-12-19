@@ -2,7 +2,8 @@
 
 Apellyasiya bal düzəlişi yalnız ``ScoreAdjustment``-da qalmamalıdır: qərar
 imtahan ledger-inə (``ExamGradeEvent``) və elektron jurnala (``FinalGrade``)
-çatmalıdır; revert isə audit izi qoymalıdır.
+çatmalıdır (sahib 2026-12-19: 5 dəqiqəlik redaktə pəncərəsindən sonra —
+``delivery``); revert isə audit izi qoymalıdır.
 """
 
 from decimal import Decimal
@@ -95,6 +96,17 @@ class _AppealJournalSetup(TestCase):
             self.offering.save(update_fields=["lesson_hours", "instructor"])
             self.enrollment = self.offering.enrollments.get()
 
+    def _deliver(self, item):
+        """Sahib 2026-12-19: qərar jurnala 5 dəqiqəlik redaktə pəncərəsi bağlananda çatır (``delivery``)."""
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from apps.appeals.services.delivery import deliver_appeal_result
+
+        with bypass_rls(), self.captureOnCommitCallbacks(execute=True):
+            return deliver_appeal_result(item.appeal_id, now=timezone.now() + timedelta(minutes=6))
+
     def _final_grade(self):
         with bypass_rls():
             return FinalGrade.objects.filter(enrollment=self.enrollment).first()
@@ -146,6 +158,8 @@ class AcceptedAppealReachesJournalTests(_AppealJournalSetup):
         item = self._appeal_item(attempt, question, answer)
         with bypass_rls(), self.captureOnCommitCallbacks(execute=True):
             accept_appeal_item(item, reviewer=self.teacher, response_text="Açar səhv idi")
+        self.assertEqual(self._final_grade().exam_score, Decimal("25"), "Pəncərədə jurnal dəyişməməlidir.")
+        self._deliver(item)
 
         final_grade = self._final_grade()
         self.assertEqual(final_grade.exam_score, Decimal("50"), "Qəbul olunan apellyasiya rəsmi qiymətə çatmadı.")
@@ -174,6 +188,7 @@ class AcceptedAppealReachesJournalTests(_AppealJournalSetup):
         for _ in range(2):
             with bypass_rls(), self.captureOnCommitCallbacks(execute=True):
                 accept_appeal_item(item, reviewer=self.teacher, response_text="Açar səhv idi")
+            self._deliver(item)
 
         with bypass_rls():
             rows = list(ExamScoreEntry.objects.filter(enrollment=self.enrollment, kind=ExamScoreEntryKind.APPEAL))
@@ -191,6 +206,7 @@ class AcceptedAppealReachesJournalTests(_AppealJournalSetup):
             accept_appeal_item(item, reviewer=self.teacher, response_text="Açar səhv idi")
         with bypass_rls(), self.captureOnCommitCallbacks(execute=True):
             accept_appeal_item(item, reviewer=self.teacher, response_text="Təkrar")
+        self._deliver(item)
 
         with bypass_rls():
             self.assertEqual(FinalGrade.objects.filter(enrollment=self.enrollment).count(), 1)
@@ -220,6 +236,8 @@ class AcceptedAppealReachesJournalTests(_AppealJournalSetup):
         item = self._appeal_item(attempt, question, answer)
         with bypass_rls(), self.captureOnCommitCallbacks(execute=True):
             accept_appeal_item(item, reviewer=self.teacher, response_text="Yenidən baxıldı")
+        self.assertEqual(self._final_grade().exam_score, Decimal("25"))
+        self._deliver(item)
 
         # 6/10 = 60% → 30.
         self.assertEqual(self._final_grade().exam_score, Decimal("30"))
@@ -231,10 +249,12 @@ class RevertedAppealTests(_AppealJournalSetup):
         item = self._appeal_item(attempt, question, answer)
         with bypass_rls(), self.captureOnCommitCallbacks(execute=True):
             accept_appeal_item(item, reviewer=self.teacher, response_text="Açar səhv idi")
+        self._deliver(item)
         self.assertEqual(self._final_grade().exam_score, Decimal("50"))
 
         with bypass_rls(), self.captureOnCommitCallbacks(execute=True):
             reject_appeal_item(item, reviewer=self.teacher, response_text="Səhv qərar idi")
+        self._deliver(item)
 
         self.assertEqual(self._final_grade().exam_score, Decimal("25"))
 
@@ -285,5 +305,6 @@ class UnlinkedExamAppealTests(_AppealJournalSetup):
 
         with bypass_rls(), self.captureOnCommitCallbacks(execute=True):
             accept_appeal_item(item, reviewer=self.teacher, response_text="Açar səhv idi")
+        self._deliver(item)
 
         self.assertIsNone(self._final_grade())

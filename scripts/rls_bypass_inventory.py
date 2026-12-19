@@ -48,6 +48,11 @@ CATEGORY_RULES = (
     ("apps/exams/services/exam_center_gate.py", "B", "imtahan mərkəzi qapısı"),
     ("apps/exams/tasks.py", "D", "Celery (sorğu konteksti yoxdur; job sətri org FK-lıdır)"),
     (
+        "apps/appeals/tasks.py",
+        "D",
+        "Celery (rls_worker_atomic; apellyasiya nəticəsinin gecikmiş çatdırılması, sətrin öz təşkilatı)",
+    ),
+    (
         "apps/applications/tasks.py",
         "D",
         "saatlıq cavabsız sorğu bağlanması (rls_worker_atomic; kilidli sətrin öz tenantı)",

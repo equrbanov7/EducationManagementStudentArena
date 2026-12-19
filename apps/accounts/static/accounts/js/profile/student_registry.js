@@ -178,7 +178,8 @@
         who.textContent = row.kind_label || "";
         var when = document.createElement("span");
         when.className = "ems-tl__when";
-        when.textContent = (row.order_number || "") + " · " + (row.order_date || "");
+        // Qrup reyestrinin əmrsiz qrup dəyişikliyində (sahib 2026-12-19) əmr № boşdur — boş hissə «·» qoymur.
+        when.textContent = [row.order_number, row.order_date].filter(Boolean).join(" · ");
         head.appendChild(who);
         head.appendChild(when);
 

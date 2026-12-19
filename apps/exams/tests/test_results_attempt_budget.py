@@ -243,7 +243,12 @@ class TeacherResultsQueryBudgetTest(_ResultsBase):
         visible = ExamAttempt.objects.filter(exam=self.exam, is_trial=False)
         self.assertEqual(set(rows), set(visible.values_list("id", flat=True)))
         for attempt in visible.select_related("user"):
-            self.assertEqual(rows[attempt.id]["attempts_left"], self.exam.attempts_left_for(attempt.user), attempt)
+            expected = self.exam.attempts_left_for(attempt.user)
+            if attempt.status == "in_progress":
+                # QA 2026-12-19 (G/B4): göstərişdə davam edən cəhd də istifadə olunmuş sayılır.
+                expected -= 1
+            self.assertEqual(rows[attempt.id]["attempts_left"], expected, attempt)
+        self.assertEqual(rows[ExamAttempt.objects.get(user=s[2]).id]["attempts_left"], 2)
         self.assertEqual(rows[ExamAttempt.objects.get(user=s[1]).id]["attempts_left"], 3)
         self.assertEqual(rows[ExamAttempt.objects.filter(user=s[4]).first().id]["attempts_left"], 0)
 
@@ -252,7 +257,8 @@ class TeacherResultsQueryBudgetTest(_ResultsBase):
         # QA 2026-12-19 (G/B3): davam edən test cəhdi «yoxlanılıb» sayılmır.
         self.assertEqual(stats["graded"], visible.exclude(status="in_progress").count())
         self.assertEqual(stats["pending"], 0)
-        self.assertEqual(stats["max_score"], 100)
+        # QA 2026-12-19 (G/B2): sabit 100 yox — cədvəllə eyni mənbə (sualsız imtahanda 0).
+        self.assertEqual(stats["max_score"], "0")
         self.assertEqual(response.context["page_obj"].paginator.count, visible.count())
 
     def test_written_exam_stats_split_pending_and_graded(self):

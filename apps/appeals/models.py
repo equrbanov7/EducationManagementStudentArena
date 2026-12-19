@@ -98,6 +98,19 @@ class Appeal(models.Model):
         default=False,
         verbose_name=pgettext_lazy("appeals.model.appeal.field", "filed_onsite"),
     )
+    # Sahib 2026-12-19 («Saxlasın»): qərar jurnala və tələbəyə YALNIZ 5 dəqiqəlik redaktə pəncərəsi
+    # bağlanandan sonra çatır (``services/delivery.py``). ``result_delivered_at`` — çatdırılmış ən son
+    # qərarın ``AppealItem.resolved_at``-ı (su nişanı); ``result_notified_at`` — tələbəyə nəticə bildirişi.
+    result_delivered_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=pgettext_lazy("appeals.model.appeal.field", "result_delivered_at"),
+    )
+    result_notified_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=pgettext_lazy("appeals.model.appeal.field", "result_notified_at"),
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -39,6 +39,14 @@ class RimStaffTemplateTest(SimpleTestCase):
             "people.manage_status",
             # «people.manage_academic» — sahib 2026-12-19: RİM əməkdaşı hərəkət əmri yaza bilir (miqrasiya 0100).
             "*",
+            # Sahib 2026-12-19: RİM əməkdaşı imtahan balını daxil edə bilməz (miqrasiya 0101).
+            "final_score.entry",
+            "final_score.*",
+            "exam.*",
+            # Sahib 2026-12-19: RİM əməkdaşı imtahan balını daxil edə bilməz (miqrasiya 0101).
+            "final_score.entry",
+            "final_score.*",
+            "exam.*",
         ):
             self.assertNotIn(forbidden, permissions, forbidden)
 

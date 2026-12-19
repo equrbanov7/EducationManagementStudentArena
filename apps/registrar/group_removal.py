@@ -15,8 +15,8 @@ dialoqu qrupsuzları onsuz da göstərir). İki hal:
   (:func:`guest_roster.remove_guest_student` + yerləşdirmə ``undo`` + :mod:`journal_removal` səbəbi). Öz qrupu
   toxunulmur.
 
-``StudentMovement`` sətri YAZILMIR: o ledger əmr № + tarixi məcburi tələb edir və «Qrupu dəyiş» kimi qrup
-reyestrinin səbəbli əməlləri ona yazılmır. İz: köçürmə sübutu + audit (+ jurnal tarixçəsi); çekmecənin
+``StudentMovement`` sətri YAZILMIR (qrupdan çıxarma köçürmə deyil). «Qrupu dəyiş» isə 2026-12-19-dan əmr nömrəsiz
+``group_transfer`` sətri yazır (:func:`movements.record_group_change`). İz: köçürmə sübutu + audit (+ jurnal tarixçəsi); çekmecənin
 «Tarixçə»si ``dropped`` sətirləri «Çıxarılıb / köçürülüb» kimi göstərir.
 """
 

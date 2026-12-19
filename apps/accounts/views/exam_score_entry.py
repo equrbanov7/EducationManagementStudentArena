@@ -269,7 +269,9 @@ def _handle_save(request, organization, next_url):
         )
     if result["written"]:
         messages.success(request, _written_message(result["written"], result["skipped"]))
-    elif not result["errors"]:
+    elif not result["errors"] and not _success_pending(request):
+        # L3 (QA 2026-12-19): cavabı itmiş yazının təkrarı — «N bal yazıldı» hələ göstərilməyibsə ziddiyyətli
+        # «Dəyişiklik yoxdur» əlavə olunmur (ikisi bir səhifədə çaşdırırdı).
         messages.info(request, pgettext(_CTX, "Dəyişiklik yoxdur — heç bir bal yenilənmədi."))
     for student_name, problem in result["errors"]:
         messages.error(request, f"{student_name}: {problem}")
@@ -355,6 +357,15 @@ def _past_period_precheck(request, organization, offering) -> bool:
             evidence=evidence,
         )
     return correction_mode
+
+
+def _success_pending(request) -> bool:
+    """Sessiyada hələ GÖSTƏRİLMƏMİŞ «… bal yazıldı» mesajı varmı (mesajlar istehlak olunmur)."""
+    storage = messages.get_messages(request)
+    head = pgettext(_CTX, "bal yazıldı")
+    pending = any(message.level == messages.SUCCESS and head in str(message.message) for message in storage)
+    storage.used = False  # iterasiya mesajları «göstərilib» saymasın
+    return pending
 
 
 def _written_message(written, skipped):

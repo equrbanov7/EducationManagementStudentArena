@@ -63,6 +63,14 @@ def handle_add_lesson(request, offering):
     if hours is not None and hours > journal_activation.MAX_LESSON_HOURS:
         messages.error(request, journal_lesson_prefill.hours_range_message())
         return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
+    # Sahib 2026-12-19 (QA D/B5): modaldan mövzusuz dərs açılmır (müəllim, RİM, «Data bərpası»; passiv də). Sistem
+    # yolları (aktivləşdirmə, passiv avtomatik doldurma, köçürmə) toxunulmur; köhnə mövzusuz dərsin redaktəsi də.
+    topic = (_je.posted_topic(request.POST) or "").strip()  # plan seçimi və ya sərbəst mətn
+    if not topic:
+        from .lesson_day_rules import topic_required_message
+
+        messages.error(request, topic_required_message())
+        return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
     start_time, end_time = schedule.parse_time_slot(request.POST.get("lesson_time"))
     # Modal bu günün cədvəl slotundan doldurulubsa (gizli slot_id, sahib 2026-10-10) saat slotdandır — təşkilatın
     # öz zəng saatı da keçir, səbəb tələb olunmur; yad / başqa günün slotu rədd olunur (journal_lesson_prefill).
@@ -165,7 +173,7 @@ def handle_add_lesson(request, offering):
                 allow_past=allow_past,
                 date=date,
                 kind=kind,
-                topic=(_je.posted_topic(request.POST) or "").strip(),  # plan seçimi və ya sərbəst mətn
+                topic=topic,
                 syllabus_week=_je.posted_topic_week(request.POST),  # təkrar başlığın seçilmiş sətri (MR-000377)
                 hours=hours,
                 start_time=start_time,
@@ -196,8 +204,9 @@ def handle_add_lesson(request, offering):
 def _create(request, offering, bypass, full_reason, *, allow_past, **fields):
     from apps.registrar import journal_full_edit
 
+    # Sahib 2026-12-19: bazar / bayram günü dərs yoxdur — müəllim, RİM, «Data bərpası» (``lesson_day_rules``).
     lesson = gradebook.create_lesson(
-        offering=offering, created_by=request.user, allow_past=allow_past, full_edit=bypass, **fields
+        offering=offering, created_by=request.user, allow_past=allow_past, full_edit=bypass, day_rule=True, **fields
     )
     if bypass:
         journal_full_edit.log_lesson_added(

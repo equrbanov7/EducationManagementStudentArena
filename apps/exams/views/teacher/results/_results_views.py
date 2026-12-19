@@ -50,6 +50,7 @@ from ._helpers import (
     _resolve_profile_navigation,
 )
 from ._reset_views import reset_page_context
+from ._test_scores import test_exam_max_score
 
 
 def _explicit_return_url(request):
@@ -172,7 +173,8 @@ def teacher_exam_results(request, slug):
     group_index = filter_state["group_index"]
     per_page = results_per_page(request.GET.get("per_page"))
 
-    max_score = 100 if exam.exam_type == "test" else exam.questions.aggregate(total=Sum("points")).get("total") or 0
+    # Test: «Maks. bal» səhifənin nəticələrindən aşağıda hesablanır (cədvəllə eyni mənbə, G/B2).
+    max_score = None if exam.exam_type == "test" else exam.questions.aggregate(total=Sum("points")).get("total") or 0
     # Eyni filtrlənmiş çoxluq üzərində əvvəllər 4 ayrı COUNT (+ Paginator-un
     # özününkü) gedirdi — indi tək şərti aqreqat; test imtahanında hamısı
     # «yoxlanılıb» sayılır, gözləyən yoxdur (audit P1-9, 2026-09-12).
@@ -240,10 +242,12 @@ def teacher_exam_results(request, slug):
     # Qalan cəhd sayı: əvvəllər hər sətirdə ``exam.attempts_left_for(att.user)``
     # (cəhd başına 3 sorğu, 12-lik səhifədə ~36) — indi səhifənin bütün
     # tələbələri üçün 3 sabit sorğu, eyni məntiqlə (audit P1-9, 2026-09-12).
-    attempts_left_by_user = attempts_left_map(exam, [att.user_id for att in attempts_page])
+    # QA 2026-12-19 (G/B4): davam edən cəhd də sayılır — tələbə imtahandaykən «qalan: 1» görünməsin.
+    attempts_left_by_user = attempts_left_map(exam, [att.user_id for att in attempts_page], count_open=True)
     # 2026-10-24 (sahib): midterm / final — «Yenidən şans ver» rəsmi «Yenidən imtahan cəhdi» səhifəsinə aparır.
     formal_retake = requires_formal_retake(exam)
 
+    page_test_results = []
     for att in attempts_page:
         anonymous_name = _build_anonymous_name(attempt_id=att.id, user_id=att.user_id, exam_id=exam.id)
 
@@ -262,6 +266,8 @@ def teacher_exam_results(request, slug):
         test_result = (
             calculate_test_attempt_result(att, answers=att.answers.all()) if exam.exam_type == "test" else None
         )
+        if test_result is not None:
+            page_test_results.append(test_result)
         appeal_bonus = appeal_bonus_by_attempt.get(att.id) or 0
         if test_result is not None:
             delivered_count = test_result.delivered_count
@@ -303,6 +309,9 @@ def teacher_exam_results(request, slug):
                 "appeal": appeal_status_map.get(att.id),
             }
         )
+
+    if exam.exam_type == "test":
+        review_stats["max_score"] = test_exam_max_score(exam, page_test_results)
 
     # Perf: səhifə yalnız cari səhifənin cəhdlərini yükləyir (bax audit P1-9).
     filter_context = results_filter_context(exam, filter_state, request=request, per_page=per_page)

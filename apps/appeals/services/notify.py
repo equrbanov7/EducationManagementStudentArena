@@ -110,11 +110,17 @@ def _is_midterm(exam):
     return str(getattr(exam, "exam_type_extended", "") or "") == "midterm"
 
 
-def _journal_hint(exam):
+def _journal_hint(exam, *, deferred=False):
     if _is_midterm(exam):
         return pgettext(
             "appeals.notification",
             "Midterm balını elektron jurnalda özünüz yeniləyin (midterm jurnala avtomatik yazılmır).",
+        )
+    if deferred:
+        # Sahib 2026-12-19: fərdi qərar jurnala 5 dəqiqəlik redaktə pəncərəsi bağlananda düşür (``delivery``).
+        return pgettext(
+            "appeals.notification",
+            "Elektron jurnalda imtahan balı 5 dəqiqəlik redaktə müddəti bitəndə avtomatik yenilənəcək.",
         )
     return pgettext("appeals.notification", "Elektron jurnalda imtahan balı avtomatik yeniləndi.")
 
@@ -151,7 +157,7 @@ def notify_teachers_appeal_resolved(appeal, *, delta_points):
                 student=student.get_full_name() or student.username,
                 exam=exam.title,
                 delta=_signed_points(delta_points),
-                hint=_journal_hint(exam),
+                hint=_journal_hint(exam, deferred=True),
             ),
             link="",
             notification_type="grade",
@@ -304,7 +310,7 @@ def notify_decision_saved(appeal, record):
             after=_score_text(record.score_after),
         )
         if changed:
-            message = f"{message} {_journal_hint(appeal.exam)}"
+            message = f"{message} {_journal_hint(appeal.exam, deferred=True)}"
         common = {
             "title": pgettext("appeals.notification", "Apellyasiya qərarı verildi"),
             "message": message,

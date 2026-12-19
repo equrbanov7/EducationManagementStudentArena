@@ -491,6 +491,7 @@ class LanguageCohortTests(_GuestRosterBase):
             url,
             {
                 "action": "add_lesson",
+                "lesson_topic": "Mövzu",
                 "lesson_date": today.isoformat(),
                 "lesson_kind": "seminar",
                 "lesson_hours": "2",

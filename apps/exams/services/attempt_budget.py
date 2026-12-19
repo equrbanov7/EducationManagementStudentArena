@@ -23,11 +23,16 @@ from apps.exams.constants import ATTEMPT_FINISHED_STATUSES
 _OPEN_STATUSES = ("draft", "in_progress")
 
 
-def attempts_left_map(exam, user_ids: Iterable[int | None]) -> dict[int, int | None]:
+def attempts_left_map(exam, user_ids: Iterable[int | None], *, count_open: bool = False) -> dict[int, int | None]:
     """``{user_id: qalan cəhd}`` — hər dəyər ``exam.attempts_left_for(user)`` ilə eynidir.
 
     Limitsiz imtahanda (``max_attempts_per_user`` boş) model metodu kimi ``None``
     qaytarır və heç bir sorğu etmir. Təkrarlanan/boş id-lər süzülür.
+
+    ``count_open=True`` — yalnız GÖSTƏRİŞ üçün (müəllim nəticələri cədvəli): hələ davam edən
+    (draft / in_progress, vaxtı keçməmiş) cəhd də istifadə olunmuş sayılır. Əks halda tələbə
+    imtahandaykən sətirdə «qalan: 1» görünürdü (QA 2026-12-19, G/B4). Giriş qapısı bu
+    parametri işlətmir — orada model metodu (yalnız bitmiş cəhdlər) qalır.
     """
     ordered_ids = list(dict.fromkeys(uid for uid in user_ids if uid))
     if not exam.max_attempts_per_user or not ordered_ids:
@@ -43,8 +48,9 @@ def attempts_left_map(exam, user_ids: Iterable[int | None]) -> dict[int, int | N
 
     # 2) İstifadə olunmuş cəhdlər — modeldəki filtr: bitmiş statuslar, sınaq xaric.
     #    ``order_by()`` model Meta sırasını (-started_at) GROUP BY-a qarışdırmamaq üçündür.
+    used_statuses = (*ATTEMPT_FINISHED_STATUSES, *_OPEN_STATUSES) if count_open else ATTEMPT_FINISHED_STATUSES
     used_rows = (
-        exam.attempts.filter(user_id__in=ordered_ids, status__in=ATTEMPT_FINISHED_STATUSES)
+        exam.attempts.filter(user_id__in=ordered_ids, status__in=used_statuses)
         .exclude(is_trial=True)
         .order_by()
         .values("user_id")

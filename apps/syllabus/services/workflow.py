@@ -31,7 +31,7 @@ from . import approval_hooks
 from . import notifications as syllabus_notifications
 from . import versioning
 from .drafts import recompute_completion, refresh_pointers
-from .scoping import is_author, is_editor, is_self_authored_by_decider
+from .scoping import is_author, is_editor
 
 #: Keçid → domen qeydinin qərar dəyəri.
 _DECISION_BY_TRANSITION = {
@@ -57,7 +57,8 @@ _SCOPE_PERMISSION = {
 #: SAHİBİN QƏRARI (2026-09-03): təsdiq/düzəliş/rədd üçün əhatə KAFEDRA
 #: SƏVİYYƏSİNDƏ olmalıdır — dekanın fakültə alt-ağacı bəs etmir.  Baxışın
 #: AÇILMASI (``START_REVIEW``) və arxivləmə bu siyahıda QƏSDƏN yoxdur: dekan
-#: növbəni açıb oxuya və şərh yaza bilir, sadəcə qərar verə bilmir.
+#: növbəni açıb oxuya və şərh yaza bilir, sadəcə qərar verə bilmir.  QA 2026-12-19 (H/B9): baxışın açılması
+#: versiyanı REVIEW-a keçirib rəyçi yazdığı üçün KEÇİD yalnız qərar verə bilən aktora açıqdır (``_guard``).
 _CHAIR_LEVEL_TRANSITIONS = frozenset(
     {
         Transition.REVIEWED_SUBMIT,
@@ -68,38 +69,69 @@ _CHAIR_LEVEL_TRANSITIONS = frozenset(
 )
 
 
+#: Qərar keçidləri — baxışı (``START_REVIEW``) yalnız bunlardan birini verə bilən aktor aça bilər.
+_DECISION_TRANSITIONS = (Transition.APPROVE, Transition.REQUEST_REVISION, Transition.REJECT)
+
+
 def _in_scope(actor, syllabus, name: str) -> bool:
-    """Müəllif öz sillabusunda həmişə «əhatədədir»; kafedra tərəfi scope ilə."""
+    """Müəllif öz sillabusunda həmişə «əhatədədir»; kafedra tərəfi scope ilə.
+
+    Sahib 2026-12-19 (QA H/B9): qərar YALNIZ kafedra səviyyəli (və ya org-wide) əhatə ilə verilir — kafedra
+    müdirinin öz sillabusu da dekana/rektora ESKALASİYA OLUNMUR, müdir onu özü təsdiqləyir (bax ``_author_flag``).
+    """
     permission = _SCOPE_PERMISSION.get(name)
     if permission is None:
         return _author_flag(actor, syllabus, name)
     if name in _CHAIR_LEVEL_TRANSITIONS:
-        if actor.covers_chair_unit(syllabus.chair_unit_id, permission):
-            return True
-        # Audit 2026-09-28 SYL-1: müəllif özü bu kafedranın qərarvericisidirsə
-        # (kafedra müdiri öz fənnini tədris edir), qərar NÖVBƏTİ PİLLƏYƏ keçir —
-        # açarı olan fakültə səviyyəli aktor (dekan) alt-ağac əhatəsi ilə qərar
-        # verə bilir.  Org-wide override (rektor/prorektor/RİM) yuxarıda keçir.
-        return (
-            actor.has(permission)
-            and actor.covers_unit(syllabus.chair_unit_id, permission)
-            and is_self_authored_by_decider(syllabus, permission)
-        )
+        return actor.covers_chair_unit(syllabus.chair_unit_id, permission)
     return actor.covers_unit(syllabus.chair_unit_id, permission)
+
+
+def _is_unit_decider(actor, syllabus, name: str) -> bool:
+    """Aktor bu kafedranın bu keçid üzrə qərarvericisidirmi (açar + kafedra səviyyəli / org-wide əhatə)."""
+    permission = _SCOPE_PERMISSION.get(name)
+    return bool(permission and actor.has(permission) and actor.covers_chair_unit(syllabus.chair_unit_id, permission))
 
 
 def _author_flag(actor, syllabus, name: str) -> bool:
     """Müəllif əməlləri (göndər / geri çağır / düzəlişə başla) — müəllif VƏ YA bağlı açılışın cari müəllimi
-    (sahib 2026-11-15). ``forbid_author`` qərar qaydası isə DƏYİŞMİR: orada yalnız dosyenin müəllifi sayılır."""
+    (sahib 2026-11-15).
+
+    ``forbid_author`` qərar qaydası yalnız dosyenin müəllifinə / açılışın müəlliminə baxır.  Sahib 2026-12-19
+    (QA H/B9: «özü-özünə təsdiqlənsin, ekstra bir şey olmasın»): müəllif bu kafedranın ÖZ qərarvericisidirsə
+    (kafedra müdiri fənni / bölünmüş jurnalın mühazirəsini özü tədris edir) qərarı ÖZÜ verir — qadağa ona
+    tətbiq olunmur.  Adi müəllimin qərar açarı / kafedra əhatəsi yoxdur, ona görə öz sillabusunu təsdiqləyə bilmir.
+    """
     rule = TRANSITIONS.get(name)
     if rule is not None and rule.author_only:
         return is_editor(actor, syllabus)
+    if name in _DECISION_TRANSITIONS and _is_unit_decider(actor, syllabus, name):
+        return False
     return is_author(actor, syllabus)
+
+
+def _can_decide(actor, version) -> bool:
+    """Aktor bu versiya üzrə ən azı BİR qərar (təsdiq / düzəliş / rədd) verə bilərmi."""
+    syllabus = version.syllabus
+    for name in _DECISION_TRANSITIONS:
+        try:
+            check(
+                name=name,
+                status=SyllabusStatus.SUBMITTED.value,
+                permissions=actor.permissions if not actor.is_superadmin else ["*"],
+                reason="probe",
+                is_author=_author_flag(actor, syllabus, name),
+                in_scope=_in_scope(actor, syllabus, name),
+            )
+        except TransitionDenied:
+            continue
+        return True
+    return False
 
 
 def _guard(*, version, actor, name: str, reason: str = ""):
     syllabus = version.syllabus
-    return check(
+    rule = check(
         name=name,
         status=version.status,
         permissions=actor.permissions if not actor.is_superadmin else ["*"],
@@ -108,6 +140,11 @@ def _guard(*, version, actor, name: str, reason: str = ""):
         completion_percent=version.completion_percent,
         in_scope=_in_scope(actor, syllabus, name),
     )
+    # QA 2026-12-19 (H/B9): qərar verə bilməyən aktor (məs. dekan — yalnız oxuyur) versiyanı REVIEW-a keçirib
+    # özünü rəyçi yaza bilməz; panel ona keçidsiz, yalnız oxu rejimində açılır.
+    if name == Transition.START_REVIEW and not _can_decide(actor, version):
+        raise TransitionDenied("transition.out_of_scope", params={"transition": name})
+    return rule
 
 
 def _guard_self_conflict(*, version, actor, name: str, request=None) -> None:
@@ -482,6 +519,11 @@ def _archive_superseded(new_version, *, actor, request=None, now=None):
         )
 
 
+def can_decide(*, version, actor) -> bool:
+    """UI üçün: aktor bu versiya üzrə qərar verə bilərmi (baxışı açmaq da yalnız bu halda keçiddir)."""
+    return _can_decide(actor, version)
+
+
 def available_actions(*, version, actor) -> tuple:
     """Aktorun bu versiyada icra edə biləcəyi keçidlər (UI düymələri üçün)."""
     names = []
@@ -509,6 +551,7 @@ __all__ = [
     "auto_approve",
     "archive",
     "available_actions",
+    "can_decide",
     "reject",
     "request_revision",
     "resume_editing",

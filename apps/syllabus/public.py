@@ -341,11 +341,9 @@ def build_review_queue_context(
     # (və ya org-wide override) əhatəsi olan aktora göstərilir.  Dekan növbəni
     # görür və oxuyur, amma düymə görmür — servis qatı onu onsuz da 403 ilə
     # dayandırardı, UI-nın yalan düymə göstərməsinin mənası yoxdur.
-    # Audit 2026-09-28 SYL-1: kafedra müdirinin ÖZ sillabusu növbəti pilləyə
-    # keçir — qərar açarı olan fakültə səviyyəli aktor da düymələri görür;
-    # hansı versiyada aktiv olduqları panel açılanda ``available_actions`` ilə
-    # (versiya üzrə) daraldılır.
-    can_decide = has_decision_scope(actor) or has_escalated_decision_scope(actor)
+    # Sahib 2026-12-19 (QA H/B9): kafedra müdirinin ÖZ sillabusu dekana eskalasiya olunmur — müdir onu özü
+    # təsdiqləyir; versiya üzrə düymələr panel açılanda ``available_actions`` ilə daraldılır.
+    can_decide = has_decision_scope(actor)
     return {
         "queue": review_queue(
             organization=organization,

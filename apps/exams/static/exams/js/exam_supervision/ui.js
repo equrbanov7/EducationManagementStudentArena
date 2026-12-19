@@ -1,6 +1,7 @@
 import { ExamSupervision } from "./state.js?v=20260914-w4r3";
 
 Object.assign(ExamSupervision, {
+        ACK_FULLSCREEN_TIMEOUT_MS: 3000, // «Başa düşdüm» tam ekranı ən çox bu qədər gözləyir (G/B7)
         _createWarningModal: function () {
             var i18n = (window.SUPERVISION_ACK_I18N) || {};
             var warningTitle = i18n.warningTitle || "\u26a0\ufe0f X\u0259b\u0259rdarliq";
@@ -125,12 +126,28 @@ Object.assign(ExamSupervision, {
 
                 // Request fullscreen FIRST (required before allowing exam)
                 if (self.config.force_fullscreen) {
-                    self._requestFullscreen().then(function (success) {
-                        if (!success && self.capabilities && self.capabilities.is_mobile) {
+                    // QA 2026-12-19 (G/B7): promise heç bitməsə də spinner dayanır, imtahan davam edir.
+                    var settled = false;
+                    var finish = function (success) {
+                        if (settled) return;
+                        settled = true;
+                        window.clearTimeout(fsTimer);
+                        // null = vaxt bitdi (rədd yox) — tam ekran tələbi dəyişmir.
+                        if (success === false && self.capabilities && self.capabilities.is_mobile) {
                             self._disableFullscreenForSession("request_failed");
                         }
                         self._completeAcknowledgment(overlay);
-                    });
+                    };
+                    var fsTimer = window.setTimeout(function () {
+                        finish(null);
+                    }, self.ACK_FULLSCREEN_TIMEOUT_MS || 3000);
+                    var fsRequest = null;
+                    try { fsRequest = self._requestFullscreen(); } catch (e) { fsRequest = null; }
+                    if (fsRequest && typeof fsRequest.then === "function") {
+                        fsRequest.then(function (ok) { finish(!!ok); }, function () { finish(false); });
+                    } else {
+                        finish(false);
+                    }
                     return;
                 }
                 self._completeAcknowledgment(overlay);

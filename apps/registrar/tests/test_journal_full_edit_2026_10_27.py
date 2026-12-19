@@ -121,7 +121,13 @@ class _Base(TestCase):
             return list(AuditLog.objects.filter(resource_type=FULL_EDIT_KIND, resource_id=str(self.offering.pk)))
 
     def _add(self, client, date, **extra):
-        data = {"action": "add_lesson", "lesson_date": date.isoformat(), "lesson_kind": "lecture", "lesson_time": TIME}
+        data = {
+            "action": "add_lesson",
+            "lesson_topic": "Mövzu",
+            "lesson_date": date.isoformat(),
+            "lesson_kind": "lecture",
+            "lesson_time": TIME,
+        }
         data.update(extra)
         return client.post(self._detail(), data)
 

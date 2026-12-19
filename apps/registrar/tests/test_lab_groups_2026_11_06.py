@@ -212,6 +212,7 @@ class LabGroupJournalTest(_LabWorld, TestCase):
     def _post_lesson(self, **fields):
         data = {
             "action": "add_lesson",
+            "lesson_topic": "Mövzu",
             "lesson_date": self.today.isoformat(),
             "lesson_kind": LessonKind.LAB,
             "lesson_hours": "2",

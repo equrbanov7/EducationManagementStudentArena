@@ -105,6 +105,7 @@ class JointJournalHoursCapTests(TestCase):
             reverse("registrar:journal_detail", args=[self.course.pk]),
             {
                 "action": "add_lesson",
+                "lesson_topic": "Mövzu",
                 "lesson_date": timezone.localdate().isoformat(),
                 "lesson_kind": "seminar",
                 "lesson_hours": "2",

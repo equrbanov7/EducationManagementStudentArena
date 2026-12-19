@@ -1,0 +1,11 @@
+{% load i18n %}
+{% comment %}
+QA 2026-12-19 (H/B11): eyni fənnin iki sətri (adi qrup / intensiv kurs) başlıqda fərqlənsin — qrup adı və
+«İntensiv» işarəsi. Dəyərlər ``rows.offering_tags``-dandır; açılışsız (semestr) dosyedə heç nə çıxmır.
+{% endcomment %}
+{% if row.group_name or row.intensive_label %}
+<span class="syl-meta" data-syllabus-offering>
+  {% if row.group_name %}{% trans "Qrup" context "accounts.syllabus" %}: {{ row.group_name }}{% endif %}
+  {% if row.intensive_label %}<span class="syl-badge syl-badge--warning" data-syllabus-intensive>{{ row.intensive_label }}</span>{% endif %}
+</span>
+{% endif %}

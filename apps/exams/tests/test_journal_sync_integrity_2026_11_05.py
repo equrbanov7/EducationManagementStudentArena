@@ -54,7 +54,7 @@ class JournalSyncIntegrityTests(_MidtermSetup):
     def _effective(self, percent):
         return mock.patch.dict(
             score_adjustments._HOOKS,
-            {"effective_test_score": lambda attempt, answers=None: {"effective_percentage": percent}},
+            {"student_visible_effective_test_score": lambda attempt, answers=None: {"effective_percentage": percent}},
         )
 
     def _appeal(self, attempt, *, status="accepted"):
@@ -155,7 +155,8 @@ class JournalSyncIntegrityTests(_MidtermSetup):
         with (
             bypass_rls(),
             mock.patch(
-                "apps.exams.score_adjustments.effective_test_score", side_effect=RuntimeError("bonus unavailable")
+                "apps.exams.score_adjustments.student_visible_effective_test_score",
+                side_effect=RuntimeError("bonus unavailable"),
             ),
             self.assertLogs("apps.exams.services.journal_sync", level="ERROR"),
         ):
@@ -177,7 +178,8 @@ class JournalSyncIntegrityTests(_MidtermSetup):
         with (
             bypass_rls(),
             mock.patch(
-                "apps.exams.score_adjustments.effective_test_score", side_effect=RuntimeError("bonus unavailable")
+                "apps.exams.score_adjustments.student_visible_effective_test_score",
+                side_effect=RuntimeError("bonus unavailable"),
             ),
             self.assertLogs("apps.exams.services.journal_sync", level="ERROR"),
         ):
@@ -187,7 +189,10 @@ class JournalSyncIntegrityTests(_MidtermSetup):
 
     def test_neutral_unregistered_adjustment_hook_still_allows_raw_score(self):
         attempt = self._attempt()
-        with bypass_rls(), mock.patch("apps.exams.score_adjustments.effective_test_score", return_value=None):
+        with (
+            bypass_rls(),
+            mock.patch("apps.exams.score_adjustments.student_visible_effective_test_score", return_value=None),
+        ):
             status, grade = journal_sync.sync_final_attempt(attempt)
         self.assertEqual(status, "written")
         self.assertEqual(grade.exam_score, Decimal("33"))

@@ -514,6 +514,7 @@ def template_context(today=None) -> dict:
         "mark_lock_messages": {
             LOCK_TIME: lock_message(LOCK_TIME, window=mark_window),
             LOCK_LEGACY: lock_message(LOCK_LEGACY),
+            LOCK_CORRECTED: lock_message(LOCK_CORRECTED),  # RİM-in yazdığı xana (sahib 2026-12-19, rim_cell_locks)
             LOCK_ENTRY: lock_message(LOCK_ENTRY),
             LOCK_PRESENCE: lock_message(LOCK_PRESENCE, presence_window=presence),
             LOCK_UNSUPPORTED_SCORE: lock_message(LOCK_UNSUPPORTED_SCORE),

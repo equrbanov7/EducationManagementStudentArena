@@ -115,19 +115,20 @@ def _skip(reason, attempt, *, level=logging.WARNING):
 
 
 def _test_attempt_percent(attempt):
-    """Test cəhdinin faizi — apellyasiya bonusu NƏZƏRƏ ALINMAQLA.
+    """Test cəhdinin faizi — TƏLƏBƏYƏ GÖRÜNƏN apellyasiya bonusu ilə.
 
     Bonus ``ScoreAdjustment``-da saxlanılır (cavab açarı dəyişmir), ona görə
-    xam ``attempt.score_percent`` qəbul olunmuş apellyasiyanı görmür. Bonusu
-    ``score_adjustments`` genişlənmə nöqtəsindən alırıq (appeals ready()-də
-    qoşulur; qoşulmayıbsa neytral ``None`` → xam faizə düşürük)."""
-    from apps.exams import score_adjustments
+    xam ``attempt.score_percent`` qəbul olunmuş apellyasiyanı görmür. Sahib 2026-12-19:
+    5 dəqiqəlik redaktə pəncərəsindəki qərar jurnala düşmür — bonus apellyasiyanın
+    «student_visible» qaydası ilə alınır (``journal_visible_score``; appeals qoşulmayıbsa
+    neytral ``None`` → xam faizə düşürük)."""
+    from apps.exams.services.journal_visible_score import visible_test_percent
 
     # Hesab xətası xam balı yazmağa icazə vermir: yuxarı qat bunu
     # percent_unavailable kimi loglayır/sayır; bərpa eyni effektiv hesabı təkrar edir.
-    effective = score_adjustments.effective_test_score(attempt)
-    if effective is not None:
-        return float(effective["effective_percentage"])
+    visible = visible_test_percent(attempt)
+    if visible is not None:
+        return visible
     return float(attempt.score_percent)
 
 
@@ -173,8 +174,7 @@ def _attempt_percent(attempt):
         except Exception:  # noqa: BLE001 — F-08
             logger.exception("journal_sync: test percent failed for attempt %s", getattr(attempt, "id", "?"))
             return None
-    teacher_score = getattr(attempt, "teacher_score", None)
-    if teacher_score is None:
+    if getattr(attempt, "teacher_score", None) is None:
         return PERCENT_PENDING
     max_score = _written_attempt_max_score(attempt, exam)
     if not max_score:
@@ -182,6 +182,14 @@ def _attempt_percent(attempt):
             "journal_sync: written attempt %s has no max score (delivered answers/bank empty) — not synced",
             getattr(attempt, "id", "?"),
         )
+        return None
+    try:
+        # Sahib 2026-12-19: apellyasiya qəbulu teacher_score-u dərhal dəyişir — jurnala yalnız görünən bal.
+        from apps.exams.services.journal_visible_score import visible_teacher_score
+
+        teacher_score = visible_teacher_score(attempt)
+    except Exception:  # noqa: BLE001 — F-08: xam bal yazılmır, görünən atlama
+        logger.exception("journal_sync: visible written score failed for attempt %s", getattr(attempt, "id", "?"))
         return None
     return round(float(teacher_score) * 100.0 / float(max_score), 1)
 
@@ -235,8 +243,11 @@ def _resolve_actor(attempt, actor):
     return None
 
 
-def sync_attempt_to_journal(attempt, *, actor=None, appeal_id=None):
+def sync_attempt_to_journal(attempt, *, actor=None, appeal_id=None, visible_at=None):
     """Bitmiş imtahan cəhdinin nəticəsini registrar ``FinalGrade``-ə yaz.
+
+    Bal TƏLƏBƏYƏ GÖRÜNƏN baldır (redaktə pəncərəsindəki apellyasiya qərarı xaric, bax
+    ``journal_visible_score``); ``visible_at`` — görünmə anı (``None`` = indi).
 
     İmtahan bir jurnal fənninə bağlı deyilsə (``exam.subject`` null) no-op.
     Midterm (test; 2026-10-24-dən yazılı / kodlaşdırma da — tam yoxlanılandan sonra) jurnalın «Midterm»
@@ -259,6 +270,11 @@ def sync_attempt_to_journal(attempt, *, actor=None, appeal_id=None):
     if not attempt.is_finished:
         # Audit 2026-09-28 EX28-02: yazmaqda olan tələbənin qismən balı rəsmi jurnala yazılmır.
         return _skip(SKIP_NOT_FINISHED, attempt)
+    if visible_at is not None:
+        from apps.exams.services.journal_visible_score import visible_at as visible_at_scope
+
+        with visible_at_scope(visible_at):
+            return sync_attempt_to_journal(attempt, actor=actor, appeal_id=appeal_id)
     from apps.exams.services import midterm_journal_sync
 
     if midterm_journal_sync.is_auto_midterm_exam(exam):

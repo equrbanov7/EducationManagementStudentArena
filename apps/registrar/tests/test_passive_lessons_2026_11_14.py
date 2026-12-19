@@ -106,6 +106,7 @@ class PassiveLessonBase(TestCase):
             reverse("registrar:journal_detail", args=[self.offering.id]),
             {
                 "action": "add_lesson",
+                "lesson_topic": "Mövzu",
                 "lesson_date": timezone.localdate().isoformat(),
                 "lesson_kind": kind,
                 "lesson_hours": hours,

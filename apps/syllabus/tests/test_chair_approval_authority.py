@@ -230,14 +230,17 @@ def test_org_wide_actor_keeps_the_audited_override(world):
     assert approved.status == "approved"
 
 
-def test_dean_can_still_read_and_open_the_review(world):
-    """Dekan növbəni AÇIR — qərar açarı yoxdur, oxu bağlanmır."""
+def test_dean_can_still_read_but_not_move_the_version_into_review(world):
+    """Dekan növbəni OXUYUR — qərar açarı yoxdur.  QA 2026-12-19 (H/B9): qərar verə bilməyən aktor
+    versiyanı REVIEW-a keçirib özünü rəyçi yaza bilməz (panel ona keçidsiz açılır)."""
     version = _submitted(world)
     actor = _actor(world["dean"], world["org"])
 
     assert services.can_view(actor, version.syllabus) is True
-    opened = services.start_review(version=version, actor=actor)
-    assert opened.status == "review"
+    with pytest.raises(TransitionDenied):
+        services.start_review(version=version, actor=actor)
+    version.refresh_from_db()
+    assert version.status == "submitted"
 
 
 def test_available_actions_offer_no_decision_button_to_the_dean(world):

@@ -77,6 +77,7 @@ class _Base(TestCase):
     def add(self, offering=None, *, day=None, kind="lecture", hours="2", time=TIME, follow=True, **extra):
         data = {
             "action": "add_lesson",
+            "lesson_topic": "Mövzu",
             "lesson_date": (day or timezone.localdate()).isoformat(),
             "lesson_kind": kind,
             "lesson_hours": hours,

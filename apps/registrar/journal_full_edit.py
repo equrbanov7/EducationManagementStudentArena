@@ -83,17 +83,21 @@ def rim_override(user, offering) -> bool:
     return _has_direct_edit_key(user, offering)
 
 
-def locked_marks_count(lesson, *, now=None) -> int:
-    """Bu dərsin müəllimin artıq DƏYİŞƏ BİLMƏDİYİ xanaları (15 dəq. / 1 gün / köçürülmüş / yazma müddəti / üzrlü)."""
-    from . import journal_edit_windows
+def locked_marks_count(lesson, *, now=None, actor_id=None) -> int:
+    """Bu dərsin müəllimin artıq DƏYİŞƏ BİLMƏDİYİ xanaları (15 dəq. / 1 gün / köçürülmüş / yazma müddəti / üzrlü /
+    RİM-in yazdığı — sahib 2026-12-19, :mod:`.rim_cell_locks`)."""
+    from . import journal_edit_windows, rim_cell_locks
     from .models import AttendanceStatus, LessonMark
 
     now = now or timezone.now()
     entry_open = journal_edit_windows.EntryRule.current(now=now).allows(lesson)
+    marks = list(LessonMark.objects.filter(lesson=lesson))
+    rim_ids = rim_cell_locks.admin_mark_ids(lesson.offering, marks, actor_id=actor_id)
     return sum(
         1
-        for mark in LessonMark.objects.filter(lesson=lesson)
+        for mark in marks
         if mark.status == AttendanceStatus.EXCUSED
+        or mark.pk in rim_ids
         or journal_edit_windows.mark_lock_reason(mark, now=now, entry_open=entry_open, lesson=lesson)
     )
 
@@ -118,7 +122,7 @@ def locked_lesson_refusal(user, offering, lesson, action, data) -> str:
         )
     else:
         changing = False
-    if not changing or not locked_marks_count(lesson):
+    if not changing or not locked_marks_count(lesson, actor_id=getattr(user, "pk", None)):
         return ""
     return pgettext(
         _CTX,

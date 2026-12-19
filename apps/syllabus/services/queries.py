@@ -237,6 +237,7 @@ def review_queue(
         "syllabus__period",
         "syllabus__chair_unit",
         "syllabus__approved_version",
+        "syllabus__offering__group",
         "submitted_by",
         "reviewer",
     )

@@ -99,6 +99,7 @@ Birinci sütun `th scope="row"`, başlıqlar `th scope="col"` (§6 a11y).
           <th scope="row" class="syl-cell-subject">
             <span class="syl-code">{{ row.code }}</span>
             <span class="syl-name">{{ row.name }}</span>
+            {% include "accounts/profile/sections/syllabus/_offering_tags.html" %}
             <span class="syl-meta">{{ row.program }}</span>
           </th>
           <td>

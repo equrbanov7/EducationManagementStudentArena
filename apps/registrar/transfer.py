@@ -158,7 +158,15 @@ def _reactivate_predecessor(enrollment) -> None:
 
 @transaction.atomic
 def transfer_student_group(
-    *, record, new_group, period, by_user=None, reason="", keep_parent_journal=False, sync_journals=False
+    *,
+    record,
+    new_group,
+    period,
+    by_user=None,
+    reason="",
+    keep_parent_journal=False,
+    sync_journals=False,
+    history=False,
 ):
     """Move a student without deleting or reactivating enrollment history.
 
@@ -176,6 +184,10 @@ def transfer_student_group(
     Returns ``{"moved": <historical old enrollments>, "created": <new enrollments>,
     "kept": <rows returned to the parent journal>, "record": record}``.
     A no-op (moved=0) when the group is unchanged or None.
+
+    ``history`` (sahib 2026-12-19, qrup reyestrinin əmrsiz «Qrupu dəyiş» / «Tələbə əlavə et» yolları): tələbənin
+    «Tarixçə»sinə əmr nömrəsiz ``group_transfer`` sətri yazılır (:func:`apps.registrar.movements.record_group_change`;
+    qrupsuz tələbənin yerləşdirilməsi istisna). Rəsmi hərəkət əmri öz sətrini ``create_movement``-də yazır — açmır.
     """
     if new_group is None:
         return {"moved": 0, "created": 0, "record": record}
@@ -326,6 +338,10 @@ def transfer_student_group(
             record=record, old_group=old_group, new_group=new_group, period=period, by_user=by_user
         )
         future["joined"] = join_new_group_journals(record=record, period=period, by_user=by_user)
+    if history:
+        from apps.registrar.movements import record_group_change
+
+        record_group_change(record=record, from_group=old_group, to_group=new_group, actor=by_user, reason=reason)
     # 2026-09-14 (W5 `w5left`, tapşırıq 3): qrup yazısı DB funksiyası ilə gedir
     # (`post_save` yoxdur) → törəmə artefaktlar (imtahan PIN-ləri, `exams`)
     # bu siqnalla xəbər tutur; abunəçi `on_commit`-də işləyir.

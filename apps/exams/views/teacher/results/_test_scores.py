@@ -12,6 +12,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 from apps.exams import score_adjustments
+from apps.exams.services.exam_definition import effective_random_question_count
 from apps.exams.services.result_answers import prefetch_score_answers
 from apps.exams.services.result_calculation import calculate_test_attempt_result
 
@@ -43,4 +44,19 @@ def test_score_map(attempts_qs) -> dict[int, Decimal]:
     return scores
 
 
-__all__ = ["test_score_map"]
+def test_exam_max_score(exam, results=()) -> str:
+    """Test imtahanının KPI «Maks. bal»-ı — cədvəldəki «Bal …/N» ilə EYNİ mənbə (QA 2026-12-19, G/B2).
+
+    Əvvəl test üçün sabit 100 yazılırdı, cədvəl isə 5/5 göstərirdi. Cədvəldə hər cəhdin maksimumu
+    ona ÇATDIRILAN sualların bal cəmidir (``calculate_test_attempt_result``). Səhifədə nəticə varsa
+    onların ən böyüyü götürülür; heç bir cəhd yoxdursa imtahan tərifindən: hər tələbəyə düşən sual
+    sayı (``effective_random_question_count``) qədər ən yüksək ballı aktiv sualın cəmi.
+    """
+    delivered = [result for result in results if result is not None and result.max_score]
+    if delivered:
+        return max(delivered, key=lambda result: result.max_score).max_score_display
+    points = sorted(exam.questions.filter(is_active=True).values_list("points", flat=True), reverse=True)
+    return str(sum(points[: effective_random_question_count(exam)]))
+
+
+__all__ = ["test_exam_max_score", "test_score_map"]

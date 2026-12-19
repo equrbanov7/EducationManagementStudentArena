@@ -499,8 +499,8 @@ def strip_context(offering, context, *, scope=None) -> dict:
 def activate_slot(request, offering_id, slot_id):
     """Bu günün cədvəl slotundan dərs sütunu aç (tək klik). Yalnız birbaşa redaktor.
 
-    RİM tənzimləməsində «Aktivləşdir» söndürülübsə (defolt, sahib 2026-10-10) ünvan YOXDUR (404) —
-    dərs «Yeni dərs» modalı ilə açılır."""
+    RİM tənzimləməsində «Aktivləşdir» söndürülübsə (defolt, sahib 2026-10-10) ünvan YOXDUR (404) — dərs «Yeni dərs»
+    modalı ilə açılır. Bazar / bayram günü dərs yoxdur (``day_rule``, sahib 2026-12-19)."""
     if not academic_rules.lesson_activation_enabled():
         raise Http404
     offering = offering_or_404(request, offering_id)
@@ -508,9 +508,8 @@ def activate_slot(request, offering_id, slot_id):
         raise Http404
     from .models import ScheduleSlot
 
-    slot = (
-        ScheduleSlot.objects.filter(pk=slot_id, offering=offering, is_parked=False).select_related("instructor").first()
-    )
+    slots = ScheduleSlot.objects.filter(pk=slot_id, offering=offering, is_parked=False).select_related("instructor")
+    slot = slots.first()
     if slot is None:
         raise Http404
     from .journal_share_guard import slot_activation
@@ -554,6 +553,7 @@ def activate_slot(request, offering_id, slot_id):
             topic=topic,
             created_by=request.user,
             instructor=teacher,
+            day_rule=True,
         )
     except gradebook.LessonRuleError as exc:
         messages.error(request, slot_choice_message() if isinstance(exc, gradebook.SlotTakenError) else str(exc))

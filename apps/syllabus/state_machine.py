@@ -85,9 +85,9 @@ class TransitionRule:
     requires_complete: bool = False
     #: Keçidi yalnız müəllif/təqdim edən edə bilərmi (kafedra tərəfi deyil).
     author_only: bool = False
-    #: Audit 2026-09-28 SYL-1: müəllif bu keçidi ÖZ sillabusunda edə BİLMƏZ
-    #: (dörd göz prinsipi) — qərar səlahiyyəti olan kafedra müdiri də öz
-    #: sillabusunu təsdiqləyə/qaytara/rədd edə bilmir; qərar növbəti pilləyə keçir.
+    #: Audit 2026-09-28 SYL-1: müəllif bu keçidi ÖZ sillabusunda edə BİLMƏZ (dörd göz prinsipi).  Sahib
+    #: 2026-12-19 (QA H/B9): bu kafedranın öz qərarvericisi (kafedra müdiri) istisnadır — öz sillabusunu ÖZÜ
+    #: təsdiqləyir, eskalasiya yoxdur; istisnanı ``services.workflow._author_flag`` hesablayır.
     forbid_author: bool = False
 
 

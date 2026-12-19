@@ -35,11 +35,11 @@ def _default_student_visible_bonus_map(attempt_ids):
     return {}
 
 
-def _default_student_visible_effective_test_score(attempt, *, answers=None):
+def _default_student_visible_effective_test_score(attempt, *, answers=None, at_time=None):
     return None
 
 
-def _default_student_visible_score_state(attempt):
+def _default_student_visible_score_state(attempt, *, at_time=None):
     return {"bonus_points": 0, "credited_question_ids": [], "bonus_by_question_id": {}}
 
 
@@ -121,12 +121,19 @@ def student_visible_bonus_map(attempt_ids):
     return _HOOKS["student_visible_bonus_map"](attempt_ids)
 
 
-def student_visible_effective_test_score(attempt, *, answers=None):
-    return _HOOKS["student_visible_effective_test_score"](attempt, answers=answers)
+def student_visible_effective_test_score(attempt, *, answers=None, at_time=None):
+    """Tələbəyə görünən effektiv test balı — 5 dəqiqəlik redaktə pəncərəsindəki qərarlar xaric.
+
+    ``at_time`` — görünmə anı (``None`` = indi); yalnız verilibsə hook-a ötürülür."""
+    if at_time is None:
+        return _HOOKS["student_visible_effective_test_score"](attempt, answers=answers)
+    return _HOOKS["student_visible_effective_test_score"](attempt, answers=answers, at_time=at_time)
 
 
-def student_visible_score_state(attempt):
-    return _HOOKS["student_visible_score_state"](attempt)
+def student_visible_score_state(attempt, *, at_time=None):
+    if at_time is None:
+        return _HOOKS["student_visible_score_state"](attempt)
+    return _HOOKS["student_visible_score_state"](attempt, at_time=at_time)
 
 
 def student_visible_status_by_qid(attempt):

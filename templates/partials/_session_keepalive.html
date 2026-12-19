@@ -6,6 +6,8 @@ Sessiya pingi + «sessiya başa çatdı» pəncərəsi (sahib 2026-10-27). Yaln�
   səhifədəki köhnə `csrfmiddlewaretoken` sahələrini yeniləyir (uzun açıq qalan səhifə «Səhifə köhnəlib» vermir).
 * Sessiya bitibsə (fəaliyyətsizlik, brauzer bağlanıb / kompüter sönüb — `data-presence`) aşağıdakı pəncərə açılır:
   lokallaşdırılmış izah + «Yenidən daxil ol» (giriş səhifəsi, `next` = cari səhifə). Xam xəta göstərilmir.
+  `data-msg-expired` NEYTRAL mətndir (səbəb məlum deyil — başqa tabda çıxış ola bilər, QA D/B6); səbəbli mətni
+  («uzun müddət …», «brauzer bağlandı …») server 401 cavabında özü göndərir.
 * Mətnlər data-atributlardadır (xarici JS şablondan keçmir; CSP — inline yoxdur).
 {% endcomment %}{% session_keepalive_config as sk %}{% if sk.enabled %}
 <div class="ems-session" id="ems-session" hidden
@@ -14,7 +16,7 @@ Sessiya pingi + «sessiya başa çatdı» pəncərəsi (sahib 2026-10-27). Yaln�
      data-login-url="{% url 'accounts:login' %}"
      data-heartbeat="{{ sk.heartbeat }}"
      data-presence="{{ sk.presence }}"
-     data-msg-expired="{% trans 'Uzun müddət heç bir əməliyyat edilmədiyi üçün sessiyanız başa çatdı. Davam etmək üçün yenidən daxil olun.' context 'accounts.session' %}"
+     data-msg-expired="{% trans 'Sessiyanız artıq aktiv deyil — hesabdan çıxış edilib və ya müddəti bitib. Davam etmək üçün yenidən daxil olun.' context 'accounts.session' %}"
      data-msg-offline="{% trans 'İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız səhifədə qalıb; bağlantı bərpa olunanda düyməni yenidən basın.' context 'core.offline' %}">
     <div class="ems-session__dialog" role="alertdialog" aria-modal="true" aria-labelledby="ems-session-title" aria-describedby="ems-session-text">
         <span class="ems-session__icon" aria-hidden="true"><i class="fas fa-user-clock"></i></span>
@@ -29,5 +31,5 @@ Sessiya pingi + «sessiya başa çatdı» pəncərəsi (sahib 2026-10-27). Yaln�
         </div>
     </div>
 </div>
-<script src="{% static 'js/core/session_keepalive.js' %}?v=20261209-offline"></script>
+<script src="{% static 'js/core/session_keepalive.js' %}?v=20261219-w4"></script>
 {% endif %}
