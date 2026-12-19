@@ -13,7 +13,9 @@ import logging
 
 from prometheus_client import Counter
 
-import core.metrics  # noqa: F401 — multiprocess rejimi orada qurulur (eyni defolt registry)
+# DİQQƏT: ``core.metrics`` burada import EDİLMİR. O, import anında PROMETHEUS_MULTIPROC_DIR qovluğunu tələb edir;
+# bu modul isə ``core.upload_security`` → model importları zəncirindədir və deploy preflight-ı (``check --deploy``,
+# qovluq yoxdur) yıxırdı (2026-12-19). Sayğac defolt registry-yə yazılır — apps/monitoring/metrics.py kimi.
 
 logger = logging.getLogger(__name__)
 
