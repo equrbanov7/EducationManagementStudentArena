@@ -117,6 +117,7 @@ class LessonRoomTest(TestCase):
 
         payload = {
             "action": "add_lesson",
+            "lesson_topic": "Mövzu",
             "lesson_date": _tz.localdate().isoformat(),
             "lesson_kind": "seminar",
             "lesson_hours": "2",

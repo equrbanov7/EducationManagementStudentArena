@@ -7,8 +7,7 @@
  *     (`data-draft-url`, keş — istifadəçi × açılış × imtahan) və `localStorage`-a yazılır; səhifə yenilənəndə
  *     (və ya başqa cihazdan girəndə) bərpa olunur, zolaqda «Qaralamanı sil». Qaralama rəsmi bal DEYİL —
  *     sistemə yalnız təsdiq dialoqu yazır; uğurlu yazıdan sonra server onu silir.
- *   · Saxlamadan çıxış: brauzerin `beforeunload` xəbərdarlığı + səhifədaxili keçidlər (sidebar, bölmə, növ
- *     düymələri) `EMSConfirm` ilə «Yadda saxlamamısınız»; filtr dəyişəndə qaralama dərhal yazılır.
+ *   · Saxlamadan çıxış: `exam_score_entry_draft_guard.js` (bu faylın API-si ilə — `dirty` / `save` / `bypass`).
  *   · Geri sayım: daxil edənin pəncərəsi (`data-edit-until`) «mm:ss qalıb»; bitəndə (server saatı, 3 s ƏVVƏL —
  *     `_clock.js`, QA 2026-12-18) sətir «Yekun» olur, yazılmamış S-xanaları bazadakı dəyərə qayıdır, zolaq çıxır.
  *   · İnternet kəsiləndə (sahib 2026-12-08 «internet gedə, save olmaya bilər — önünü al»): server qaralaması
@@ -30,7 +29,9 @@
     }
 
     var SAVE_DELAY = 1200;
-    var state = { timer: null, lastSent: "", bypass: false, lost: {} };
+    var FOREIGN_TTL_MS = 14 * 24 * 3600 * 1000; // server qaralamasının ömrü (`exam_score_draft.TTL_SECONDS`)
+    var SLOW_MS = 10000; // L5: qaralama sorğusu bu müddətdə cavab almadısa — «server cavab vermir» (QA 2026-12-19)
+    var state = { timer: null, lastSent: "", bypass: false, lost: {}, seq: 0, pending: 0, localOk: true };
 
     function api() {
         return window.EMSExamScoreEntry || null;
@@ -185,17 +186,31 @@
         var empty = !Object.keys(payload.values).length && !payload.lost;
         var text = JSON.stringify(payload);
         if (text === state.lastSent) {
-            return;
+            return state.localOk;
         }
         state.lastSent = text;
         var key = storageKey(host);
         // `synced: false` — serverə hələ çatmayıb; bərpada saatdan asılı olmadan qalib gəlir (2026-12-09).
         var localOk = storage(empty ? "remove" : "set", key, { payload: payload, saved_at: new Date().toISOString(), synced: false });
+        state.localOk = localOk;
         var core = window.EMSCore;
         if (!core || typeof core.fetchJSON !== "function" || !draftUrl(host)) {
-            return;
+            return localOk;
         }
         var sent = Date.now();
+        var seq = ++state.seq; // yalnız SON sorğunun nəticəsi zolağa yazılır
+        var current = function () {
+            return seq === state.seq;
+        };
+        if (!empty) { // L5: asılı qalan sorğuda zolaq boş qalmırdı — «saxlanılır…», gecikəndə «cavab yoxdur»
+            setStatus(host, t("draft-saving"));
+            window.setTimeout(function () {
+                if (current() && state.pending === seq) {
+                    setStatus(host, (localOk ? t("draft-slow") : t("draft-none")) + " · " + timeLabel(new Date()));
+                }
+            }, SLOW_MS);
+        }
+        state.pending = seq;
         var request = empty
             ? core.fetchJSON(draftUrl(host, true), { method: "DELETE" })
             : core.fetchJSON(draftUrl(host, true), {
@@ -214,13 +229,30 @@
                 stored.synced = true; // eyni məzmun serverdədir — artıq «yalnız bu cihazda» deyil
                 storage("set", key, stored);
             }
-            setStatus(host, empty ? "" : t("draft-saved") + " · " + timeLabel(new Date()));
-        }).catch(function () {
-            state.lastSent = ""; // növbəti dəyişiklikdə yenidən cəhd
-            if (!empty) { // J/B2: brauzerə də yazılmayıbsa «bu cihazda saxlanıldı» demirik
-                setStatus(host, (localOk ? t("draft-local") || t("draft-saved") : t("draft-none")) + " · " + timeLabel(new Date()));
+            if (current()) {
+                state.pending = 0;
+                setStatus(host, empty ? "" : t("draft-saved") + " · " + timeLabel(new Date()));
+            }
+        }).catch(function (err) {
+            if (current()) {
+                state.pending = 0;
+                state.lastSent = ""; // növbəti dəyişiklikdə yenidən cəhd
+            }
+            if (!empty && current()) { // J/B2: brauzerə də yazılmayıbsa «bu cihazda saxlanıldı» demirik
+                setStatus(host, failText(err, localOk) + " · " + timeLabel(new Date()));
             }
         });
+        return localOk;
+    }
+
+    /* J/B3 (c): girişə yönləndirilən sorğu (401) şəbəkə xətası DEYİL — zolaq «sessiya başa çatıb» deyir. */
+    function failText(err, localOk) {
+        var session = window.EMSSession;
+        var ended = !!(err && err.status === 401) || !!(session && typeof session.isExpired === "function" && session.isExpired());
+        if (ended) {
+            return localOk ? t("draft-session") : t("draft-session-none");
+        }
+        return localOk ? t("draft-local") || t("draft-saved") : t("draft-none");
     }
 
     function schedule() {
@@ -379,6 +411,7 @@
         if (local && !applied) {
             storage("remove", storageKey(host));
         }
+        return applied;
     }
 
     function load(host) {
@@ -401,8 +434,11 @@
             var localNewer = !!(local && local.payload && stamp(local.saved_at) > stamp(data && data.saved_at));
             if (data && data.draft && !unsynced && !localNewer) {
                 restore(host, data.draft, data.saved_at);
-            } else {
-                restoreLocal(host, local);
+            } else if (restoreLocal(host, local) && unsynced) {
+                // L1: serverə çatmamış brauzer qaralaması bərpa olundu və server cavab verir — dərhal göndərilir
+                // (başqa cihaz onu növbəti klaviş vuruşunu gözləmədən görür).
+                state.lastSent = "";
+                persist(host);
             }
         }).catch(function () {
             restoreLocal(host, local);
@@ -489,78 +525,22 @@
         }
     }
 
-    /* ---- Saxlamadan çıxış ------------------------------------------------------ */
-
-    function shouldGuard(anchor) {
-        if (!anchor || state.bypass || anchor.target === "_blank" || anchor.hasAttribute("download")) {
-            return false;
-        }
-        var href = anchor.getAttribute("href") || "";
-        if (!href || href.charAt(0) === "#" || /^(javascript|mailto|tel):/i.test(href)) {
-            return false;
-        }
-        if (anchor.closest("[data-ems-overlay], .ems-drawer, .ems-dialog")) {
-            return false;
-        }
-        return isDirty(root());
-    }
-
-    window.EMSReady.once("ese-draft-guards", function () {
-        document.addEventListener("click", function (event) {
-            if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-                return;
-            }
-            var anchor = event.target && event.target.closest ? event.target.closest("a[href]") : null;
-            if (!shouldGuard(anchor)) {
-                return;
-            }
-            event.preventDefault();
-            event.stopPropagation();
-            persist(root());
-            var go = function () {
-                state.bypass = true;
-                window.location.assign(anchor.href);
-            };
-            if (!window.EMSConfirm) {
-                go();
-                return;
-            }
-            window.EMSConfirm.open({
-                title: t("leave-title"),
-                body: t("leave-body"),
-                confirmLabel: t("leave-confirm"),
-                cancelLabel: t("leave-cancel"),
-                danger: true,
-            }).then(function (ok) {
-                if (ok) {
-                    go();
-                }
-            });
-        }, true);
-        // Filtr dəyişəndə panel SPA ilə yenidən yüklənir — qaralama dərhal yazılsın (gecikmə gözlənilmir).
-        document.addEventListener("change", function (event) {
-            if (event.target && event.target.closest && event.target.closest("[data-ems-filters]")) {
-                persist(root());
-            }
-        }, true);
-        window.addEventListener("pagehide", function () {
-            persist(root());
-        });
-        window.addEventListener("beforeunload", function (event) {
-            var host = root();
-            if (state.bypass || !host || host.getAttribute("data-submitting") === "1" || !isDirty(host)) {
-                return;
-            }
-            persist(host);
-            event.preventDefault();
-            event.returnValue = "";
-        });
-    });
-
     window.EMSExamScoreEntryDraft = {
         persist: function () {
             state.lastSent = ""; // məcburi yazı (təsdiq bağlantı yoxlamasından keçmədi)
-            persist(root());
+            return persist(root());
+        },
+        save: function () { // adi yazı (dəyişiklik yoxdursa sorğu yoxdur); brauzerə yazıldısa true
+            return persist(root());
+        },
+        dirty: function () {
+            return isDirty(root());
+        },
+        bypass: function (value) { // «çıxışı soruşma» bayrağı — `_draft_guard.js`
+            if (value !== undefined) {
+                state.bypass = !!value;
+            }
+            return state.bypass;
         },
         tick: tick, // geri sayım addımı (interval, dəqiq taymer və klik qoruyucusu bunu çağırır)
         lose: function (row, item) { // 25 % xanası yazılmamış dəyişikliklə bağlandı — zolaq + qaralama (QA 2026-12-18)
@@ -578,6 +558,7 @@
             return;
         }
         host.setAttribute("data-ese-draft-ready", "1");
+        window.EMSExamScoreDraftStore.purgeForeign(host.getAttribute("data-user"), FOREIGN_TTL_MS); // L6
         state.bypass = false;
         state.lost = {};
         state.lastSent = JSON.stringify(collect(host));

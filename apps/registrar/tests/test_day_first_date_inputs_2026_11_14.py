@@ -194,7 +194,13 @@ class JournalLessonDateTest(TestCase):
         for day in (posted, (today - timedelta(days=3)).isoformat()):
             client.post(
                 self._detail(),
-                {"action": "add_lesson", "lesson_date": day, "lesson_kind": "lecture", "lesson_time": TIME},
+                {
+                    "action": "add_lesson",
+                    "lesson_topic": "Mövzu",
+                    "lesson_date": day,
+                    "lesson_kind": "lecture",
+                    "lesson_time": TIME,
+                },
             )
             with bypass_rls():
                 self.assertTrue(

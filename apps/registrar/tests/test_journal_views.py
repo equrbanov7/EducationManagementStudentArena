@@ -203,6 +203,7 @@ class JournalViewTest(TestCase):
             reverse("registrar:journal_detail", args=[self.offering.id]),
             {
                 "action": "add_lesson",
+                "lesson_topic": "Mövzu",
                 "lesson_date": _tz.localdate().isoformat(),
                 "lesson_kind": "seminar",
                 "lesson_hours": "2",
@@ -223,6 +224,7 @@ class JournalViewTest(TestCase):
             reverse("registrar:journal_detail", args=[self.offering.id]),
             {
                 "action": "add_lesson",
+                "lesson_topic": "Mövzu",
                 "lesson_date": _tz.localdate().isoformat(),
                 "lesson_kind": "seminar",
                 "lesson_hours": "2",
@@ -277,6 +279,7 @@ class JournalViewTest(TestCase):
         url = reverse("registrar:journal_detail", args=[self.offering.id])
         base = {
             "action": "add_lesson",
+            "lesson_topic": "Mövzu",
             "lesson_date": _tz.localdate().isoformat(),
             "lesson_kind": "seminar",
             "lesson_hours": "2",
@@ -317,6 +320,7 @@ class JournalViewTest(TestCase):
         today = _tz.localdate().isoformat()
         payload = {
             "action": "add_lesson",
+            "lesson_topic": "Mövzu",
             "lesson_date": today,
             "lesson_kind": "seminar",
             "lesson_hours": "2",
@@ -334,6 +338,7 @@ class JournalViewTest(TestCase):
             reverse("registrar:journal_detail", args=[self.offering.id]),
             {
                 "action": "add_lesson",
+                "lesson_topic": "Mövzu",
                 "lesson_date": "2024-10-01",
                 "lesson_kind": "seminar",
                 "lesson_hours": "2",
@@ -553,6 +558,7 @@ class LessonInputEchoTest(JournalViewTest):
     def _post_lesson(self, **overrides):
         payload = {
             "action": "add_lesson",
+            "lesson_topic": "Mövzu",
             "lesson_date": str(datetime.date.today()),
             "lesson_kind": LessonKind.SEMINAR,
             "lesson_time": "08:30-10:00",

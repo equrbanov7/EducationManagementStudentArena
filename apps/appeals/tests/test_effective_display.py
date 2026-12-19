@@ -183,11 +183,16 @@ class EffectiveDisplayTests(TestCase):
         self.assertEqual(exam_center_notes.count(), 1)
         self.assertIn("apellyasiya", exam_center_notes.first().title.lower())
 
-        # Qərar → tələbəyə bildiriş (yalnız bir dəfə — idempotent keçid).
+        # Qərar → tələbəyə bildiriş YALNIZ 5 dəqiqəlik redaktə pəncərəsi bağlananda (sahib 2026-12-19), bir dəfə.
+        from apps.appeals.services.delivery import deliver_appeal_result
+
         item = appeal.items.first()
         accept_appeal_item(item, reviewer=self.teacher, response_text="OK")
-        student_notes = InAppNotification.objects.filter(recipient=self.student)
-        self.assertEqual(student_notes.count(), 1)
+        self.assertEqual(InAppNotification.objects.filter(recipient=self.student).count(), 0)
         # Eyni item yenidən qəbul edilsə (window içi redaktə) — dublikat yox.
         accept_appeal_item(item, reviewer=self.teacher, response_text="OK2")
-        self.assertEqual(InAppNotification.objects.filter(recipient=self.student).count(), 1)
+        later = timezone.now() + timedelta(minutes=6)
+        deliver_appeal_result(appeal.pk, now=later)
+        deliver_appeal_result(appeal.pk, now=later)
+        student_notes = InAppNotification.objects.filter(recipient=self.student)
+        self.assertEqual(student_notes.count(), 1)

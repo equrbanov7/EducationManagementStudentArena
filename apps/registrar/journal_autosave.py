@@ -39,11 +39,14 @@ def saved(
     locked_cells=(),
     unchanged: int = 0,
     cell_locks=None,
+    conflict_values=None,
 ) -> JsonResponse:
     """Yazı getdi. ``skipped`` — server qaydası ilə ötürülən xanalar (kilid / dərs günü / pəncərə).
 
     ``conflict_cells`` (2026-12-02) — ``"<dərs>__<qeydiyyat>"`` siyahısı: vərəqin gördüyü dəyər bazadakından fərqli
     olduğu üçün yazılmayan xanalar (başqa vərəq / cihaz daha yeni dəyər yazıb); klient onları yadda saxlanmış saymır.
+    ``conflict_values`` (QA 2026-12-19, I/B3) — ``{açar: "status|bal"}``: həmin xanaların BAZADAKI dəyəri; klient xananı
+    ona qaytarır (narıncı xəbərdarlıq qalır), ekranda rədd olunmuş dəyər qalmır.
 
     ``locked_cells`` (sahib 2026-12-07) — server qaydası ilə YAZILMAYAN xanalar (kilid, «—» müddəti, dərs günü…):
     ``{"key", "code", "value", "written_at", "lock_at", "message"}``; klient xananı bazadakı ``value``-ya qaytarır,
@@ -57,8 +60,10 @@ def saved(
     # ``unchanged`` (2026-12-08) — bazadakı ilə eyni dəyər (cavabı itən sorğunun təkrarı): yazılmalı bir şey yox idi,
     # «N xana yazılmadı» xəbərdarlığına düşmür.
     skipped = max(0, sent - written - rejected - len(conflict_cells) - unchanged)
+    body = {"conflict_values": dict(conflict_values)} if conflict_values else {}  # yalnız toqquşma olanda
     return JsonResponse(
         {
+            **body,
             "ok": True,
             "sent": sent,
             "written": written,
@@ -94,6 +99,7 @@ def marks_response(result: dict, *, sent: int) -> JsonResponse:
         locked_cells=locked_cells,
         unchanged=result.get("unchanged", 0),
         cell_locks=result.get("cell_locks"),
+        conflict_values=result.get("conflict_values"),
     )
 
 

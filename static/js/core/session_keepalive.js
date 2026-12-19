@@ -18,6 +18,11 @@
  *   itməsin): `navigator.onLine === false` və ya uzun fasilədən sonrakı yoxlama pingi şəbəkə xətası verdisə — sessiya
  *   «bitib» sayılmır, toast-da «İnternet bağlantısı yoxdur …» (`data-msg-offline`), formaya `ems:offline-blocked`
  *   (core/form_draft.js qaralamanı dərhal yazır). Öz oflayn axını olan forma: `data-ems-offline-own`.
+ * * QA 2026-12-19 (J/B3, D/B6): «bitib» halı DAİMİ deyil — başqa tabda yenidən daxil olandan sonra köhnə tab
+ *   özünə gəlir: tab görünəndə / şəbəkə qayıdanda / POST formasından əvvəl server yenidən soruşulur, sessiya varsa
+ *   pəncərə bağlanır, `ems:session-restored` hadisəsi, forma göndərilir. Səbəb məlum deyilsə (başqa tabda çıxış, girişə
+ *   yönləndirmə) neytral mətn (`data-msg-expired`); «uzun müddət fəaliyyətsizlik» yalnız server səbəbi 401 ilə
+ *   bildirəndə (middleware `reason`) göstərilir.
  * CSP: inline yoxdur; mətnlər data-atributlardadır. Bir dəfə yüklənir (base.html), AJAX swap-dan asılı deyil.
  */
 (function (window, document) {
@@ -86,14 +91,26 @@
         document.documentElement.classList.remove("ems-session-locked");
     }
 
-    function expired(message) {
-        state.expired = true;
-        showDialog(message);
+    function emit(name, detail) {
         try {
-            document.dispatchEvent(new CustomEvent("ems:session-expired", { detail: { message: message || "" } }));
+            document.dispatchEvent(new CustomEvent(name, { detail: detail || {} }));
         } catch (err) {
             /* köhnə brauzer — hadisəsiz davam */
         }
+    }
+
+    function expired(message) {
+        state.expired = true;
+        showDialog(message);
+        emit("ems:session-expired", { message: message || "" });
+    }
+
+    /* Bitmiş sayılan sessiya serverdə YENİDƏN var (başqa tabda daxil olub) — tab kilidi açılır. */
+    function restored() {
+        if (!state.expired) return;
+        state.expired = false;
+        hideDialog();
+        emit("ems:session-restored");
     }
 
     root.addEventListener("click", function (event) {
@@ -104,8 +121,9 @@
     });
 
     // ── Ping ──────────────────────────────────────────────────────────────────
+    /* `force` — interval boşluğu gözlənilmir; artıq «bitib» sayılan sessiyada da server soruşulur (J/B3). */
     function ping(force) {
-        if (state.expired) return Promise.resolve(null);
+        if (state.expired && !force) return Promise.resolve(null);
         if (state.inflight) return state.inflight;
         var now = Date.now();
         if (!force && now - state.lastPing < MIN_PING_GAP_MS) return Promise.resolve(null);
@@ -131,10 +149,14 @@
                     })
                     .then(function (payload) {
                         if (response.status === 401 || (payload && payload.authenticated === false)) {
-                            expired(payload && payload.message);
+                            // Səbəbi yalnız middleware-in 401-i bilir (fəaliyyətsizlik / brauzer bağlanıb); `authenticated:
+                            // false` — sessiya əvvəlcədən yoxdur (başqa tabda çıxış ola bilər) → neytral mətn (D/B6).
+                            var message = response.status === 401 && payload ? payload.message : "";
+                            if (!state.expired) expired(message);
                             return null;
                         }
                         if (!response.ok || !payload) return null;
+                        if (payload.authenticated === true) restored();
                         state.lastOk = Date.now();
                         applyToken(payload.csrf_token);
                         return payload;
@@ -166,7 +188,7 @@
     }
     window.setInterval(tick, TICK_MS);
     document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible") ping(false);
+        if (document.visibilityState === "visible") ping(state.expired); // bitibsə — başqa tabda daxil olub?
     });
     window.addEventListener("online", function () {
         ping(true);
@@ -192,6 +214,12 @@
         if (window.EMSToast && typeof window.EMSToast.show === "function") window.EMSToast.show(message, "warning", 9000);
         else if (message) window.alert(message);
     }
+    function resubmit(form, submitter) {
+        form.dataset[RESUBMIT] = "1";
+        if (typeof form.requestSubmit === "function") form.requestSubmit(submitter || undefined);
+        else form.submit();
+    }
+
     document.addEventListener(
         "submit",
         function (event) {
@@ -202,13 +230,21 @@
                 delete form.dataset[RESUBMIT];
                 return;
             }
+            var own = form.hasAttribute("data-ems-offline-own");
+            var submitter = event.submitter || null;
             if (state.expired) {
+                // Əvvəl server soruşulur: başqa tabda yenidən daxil olubsa eyni forma göndərilir (J/B3).
                 event.preventDefault();
                 event.stopImmediatePropagation();
-                showDialog();
+                ping(true).then(function () {
+                    if (state.expired) {
+                        showDialog();
+                        return;
+                    }
+                    resubmit(form, submitter);
+                });
                 return;
             }
-            var own = form.hasAttribute("data-ems-offline-own");
             if (browserOffline() && !own) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
@@ -220,16 +256,13 @@
             // Uzun fasilə (yuxu rejimi): əvvəl sessiyanı yoxla + tokeni yenilə, sonra eyni formanı göndər.
             event.preventDefault();
             event.stopImmediatePropagation();
-            var submitter = event.submitter || null;
             ping(true).then(function () {
                 if (state.expired) return; // pəncərə açıqdır; forma məlumatı səhifədə qalır
                 if (state.offline && !own) {
                     blockOffline(form); // yoxlama pingi serverə çatmadı — göndərilsə xəta səhifəsi açılardı
                     return;
                 }
-                form.dataset[RESUBMIT] = "1";
-                if (typeof form.requestSubmit === "function") form.requestSubmit(submitter || undefined);
-                else form.submit();
+                resubmit(form, submitter);
             });
         },
         true
@@ -241,6 +274,12 @@
         expired: expired,
         isExpired: function () {
             return state.expired;
+        },
+        /* Bitmiş sessiya serverdə yenidən varmı — `Promise<boolean>` (true: sessiya var, kilid açıldı). */
+        recheck: function () {
+            return ping(true).then(function () {
+                return !state.expired;
+            });
         },
         isOffline: function () {
             return state.offline || browserOffline();

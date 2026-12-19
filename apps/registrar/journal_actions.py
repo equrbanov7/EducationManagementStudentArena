@@ -319,6 +319,7 @@ def lesson_action(request, offering_id, lesson_id):
                     by_user=request.user,
                     audit=not full_bypass,
                     full_edit=full_bypass,
+                    day_rule=True,  # sahib 2026-12-19: tarix bazar / bayram gününə köçürülmür
                 )
                 if ok and full_bypass:
                     journal_full_edit.log(

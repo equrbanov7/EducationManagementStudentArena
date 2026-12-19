@@ -24,6 +24,7 @@ class FullCoTeacherAddLessonTest(_ShareBase):
             self._url(),
             {
                 "action": "add_lesson",
+                "lesson_topic": "Mövzu",
                 "lesson_date": timezone.localdate().isoformat(),
                 "lesson_kind": "lecture",
                 "lesson_hours": "2",

@@ -266,9 +266,10 @@ def org_computer_access_allowed(request, organization) -> bool:
     """
     Org-səviyyə kompüter qapısı — biletsiz (ExamStudentPin) final girişi üçün.
 
-    Org-da HEÇ aktiv qeydli kompüter yoxdursa → ``True`` (zal-kompüter sistemi
-    işlətməyən org-lar üçün mövcud davranış qorunur). Qeydlər varsa → sorğu
-    onlardan birindən gəlməlidir (MAC rejimində MAC, "off" rejimində IP ilə).
+    Zal kompüteri yoxlaması söndürülübsə (və ya org yoxdursa) → ``True``. Yandırılıbsa və org-da
+    HEÇ aktiv qeydli kompüter yoxdursa → ``False`` (sərt rejim, 2026-10-21: qeydli kompüter
+    yoxdursa giriş də yoxdur). Qeydlər varsa → sorğu onlardan birindən gəlməlidir (MAC
+    rejimində MAC, "off" rejimində IP ilə).
     PUBLIC axındır (tələbə hələ login olmayıb) — RLS bypass ilə oxunur.
     """
     from apps.exams.models import ExamRoomComputer

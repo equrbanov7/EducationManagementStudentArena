@@ -159,7 +159,7 @@ class MidtermAutoWriteTests(_MidtermSetup):
     def test_appeal_adjustment_resyncs_the_score(self):
         attempt = self._finish(*self._exam(), correct=1)  # 33.3% → 10
         self.assertEqual(self._score_row().score, Decimal("10"))
-        bonus = {"effective_test_score": lambda attempt, answers=None: {"effective_percentage": 100}}
+        bonus = {"student_visible_effective_test_score": lambda attempt, answers=None: {"effective_percentage": 100}}
         with mock.patch.dict(score_adjustments._HOOKS, bonus):
             self._resync(attempt, actor=self.teacher, appeal_id=77)
         row = self._score_row()
@@ -293,7 +293,7 @@ class MidtermManualLockTests(_MidtermSetup):
                 by_user=self.owner,
             )
         self.assertEqual(self._score_row().score, Decimal("25"))
-        bonus = {"effective_test_score": lambda attempt, answers=None: {"effective_percentage": 100}}
+        bonus = {"student_visible_effective_test_score": lambda attempt, answers=None: {"effective_percentage": 100}}
         with mock.patch.dict(score_adjustments._HOOKS, bonus):
             self._resync(attempt, actor=self.teacher, appeal_id=5)
         self.assertEqual(self._score_row().score, Decimal("25"))

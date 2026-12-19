@@ -11,6 +11,8 @@ halbuki balı sistem hesablamışdı. İndi:
 * insan bal qoyub / dəyişibsə (``ExamAttempt.graded_by`` — ilk manual qiymətləndirən, və
   ``ExamGradeEvent.grader`` — hər manual / apellyasiya bal dəyişikliyi) — həmin şəxs(lər), xronoloji;
 * heç bir insan izi yoxdursa, test və kodlaşdırma (test keysləri) cəhdi — «Avtomatik (sistem)»;
+* cəhd hələ bitməyibsə (draft / in_progress) və insan izi yoxdursa — cəhdin statusu («Davam edir»):
+  bal hələ hesablanmayıb, «Avtomatik (sistem)» yanlış təəssürat yaradırdı (QA 2026-12-19, G/B4);
 * yazılı cəhddə insan izi yoxdursa (köhnə idxal) — boş: kimin yoxladığı məlum deyil, təxmin edilmir.
 
 «Zal / Kompüter»
@@ -25,6 +27,8 @@ from __future__ import annotations
 from django.contrib.auth import get_user_model
 from django.db.models import prefetch_related_objects
 from django.utils.translation import pgettext
+
+from apps.exams.constants import ATTEMPT_FINISHED_STATUSES
 
 #: İnsan izi olmadıqda balı sistemin hesabladığı imtahan növləri.
 AUTO_GRADED_EXAM_TYPES = frozenset({"test", "coding"})
@@ -70,6 +74,8 @@ def checked_by_map(attempts) -> dict[int, str]:
                 names.append(name)
         if names:
             labels[attempt.pk] = ", ".join(names)
+        elif attempt.status not in ATTEMPT_FINISHED_STATUSES:
+            labels[attempt.pk] = str(attempt.get_status_display())
         elif attempt.exam.exam_type in AUTO_GRADED_EXAM_TYPES:
             labels[attempt.pk] = auto_label
         else:

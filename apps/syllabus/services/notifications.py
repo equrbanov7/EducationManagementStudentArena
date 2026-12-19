@@ -40,14 +40,6 @@ FALLBACK_NOTE = pgettext_lazy(
     "Təsdiq kafedra müdirinin səlahiyyətindədir — zəhmət olmasa müdir təyin edin.",
 )
 
-#: Audit 2026-09-28 SYL-1: kafedra müdiri sillabusun ÖZ müəllifidir — qərar
-#: növbəti pilləyə (dekanlıq / universitet səviyyəsi) keçir.
-SELF_AUTHORED_NOTE = pgettext_lazy(
-    _CTX,
-    "Bu sillabusun müəllifi kafedra müdirinin özüdür, ona görə öz sillabusunu təsdiqləyə bilməz. "
-    "Qərar dekanlıq və ya universitet səviyyəsində verilməlidir.",
-)
-
 
 def _detail_link(syllabus_id) -> str:
     return reverse("accounts:syllabus_detail", kwargs={"syllabus_id": syllabus_id})
@@ -111,19 +103,15 @@ def notify_submitted(version) -> None:
     """
     syllabus = version.syllabus
     chair_heads = _chair_head_recipients(syllabus)
-    # Audit 2026-09-28 SYL-1: müəllif öz sillabusuna qərar verə bilmir — kafedra
-    # müdiri müəllifdirsə bildiriş ona yox, növbəti pilləyə (dekanlığa) gedir.
-    authors = {getattr(syllabus, "author_id", None), getattr(version, "submitted_by_id", None)}
-    offering = getattr(syllabus, "offering", None)
-    if offering is not None:
-        authors.add(offering.instructor_id)
-    recipients = [user for user in chair_heads if user.pk not in authors]
+    # Sahib 2026-12-19 (QA H/B9): kafedra müdiri öz sillabusunu (bölünmüş jurnalın mühazirəsi daxil) ÖZÜ
+    # təsdiqləyir — dekana eskalasiya YOXDUR.  Göndərənin özünə bildiriş getmir; müdir özü göndəribsə
+    # növbəsində onsuz da görür.  Dekan yalnız kafedrada müdir ümumiyyətlə təyin edilməyəndə xəbərdar olunur.
+    recipients = [user for user in chair_heads if user.pk != getattr(version, "submitted_by_id", None)]
     message = version.label
-    if not recipients:
+    if not chair_heads:
         recipients = _dean_recipients(syllabus)
         if recipients:
-            note = SELF_AUTHORED_NOTE if chair_heads else FALLBACK_NOTE
-            message = "%s — %s" % (version.label, str(note))
+            message = "%s — %s" % (version.label, str(FALLBACK_NOTE))
         else:
             logger.warning(
                 "syllabus submitted but no chair head or dean covers chair_unit=%s (syllabus=%s)",

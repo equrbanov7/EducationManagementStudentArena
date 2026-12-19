@@ -101,7 +101,11 @@ def resolve_actor(user, organization, *, request=None) -> SyllabusActor:
 
 
 def is_author(actor: SyllabusActor, syllabus) -> bool:
-    """Aktor bu sillabusun müəllifidir(mi) — müəllif və ya açılışın müəllimi."""
+    """Aktor bu sillabusun müəllifidir(mi) — müəllif və ya açılışın müəllimi.
+
+    ⚠️ Qərar qaydasında (``forbid_author``) bu kafedranın öz qərarvericisi istisnadır — sahib 2026-12-19, bax
+    ``workflow._author_flag``.
+    """
     user_id = actor.user_id
     if user_id is None:
         return False
@@ -153,46 +157,14 @@ def is_editor(actor: SyllabusActor, syllabus) -> bool:
     return bool(syllabus.offering_id and is_journal_teacher(actor, syllabus.offering))
 
 
-def _author_users(syllabus) -> list:
-    """Sillabusun müəllif sayılan istifadəçiləri (``is_author`` ilə eyni qayda)."""
-    users = [getattr(syllabus, "author", None)]
-    offering = getattr(syllabus, "offering", None)
-    if offering is not None:
-        users.append(getattr(offering, "instructor", None))
-    seen, result = set(), []
-    for user in users:
-        if user is not None and user.pk not in seen:
-            seen.add(user.pk)
-            result.append(user)
-    return result
-
-
-def is_self_authored_by_decider(syllabus, permission: str = PERM_APPROVE) -> bool:
-    """Audit 2026-09-28 SYL-1: müəllif bu kafedrada ÖZÜ qərarvericidirmi.
-
-    Belə sillabusda müəllif qərar verə bilmir (``forbid_author``), ona görə
-    qərar növbəti pilləyə — fakültə səviyyəli açar sahibinə (dekan) və ya
-    org-wide aktora — keçir.  Fail-closed: müəllif tapılmasa ``False``.
-    """
-    organization = getattr(syllabus, "organization", None)
-    for user in _author_users(syllabus):
-        author_actor = resolve_actor(user, organization)
-        if author_actor.has(permission) and author_actor.covers_chair_unit(syllabus.chair_unit_id, permission):
-            return True
-    return False
-
-
 def has_escalated_decision_scope(actor: SyllabusActor, permission: str = PERM_APPROVE) -> bool:
-    """Qərar açarı olan, amma kafedra səviyyəli olmayan (fakültə) əhatə.
+    """Köhnə «növbəti pillə» (dekan) qərar əhatəsi — sahib 2026-12-19 (QA H/B9) ilə LƏĞV EDİLİB.
 
-    Audit 2026-09-28 SYL-1: belə aktor YALNIZ müəllifi kafedra qərarvericisi
-    olan sillabuslarda qərar verir — UI düymələri versiya üzrə
-    ``available_actions`` ilə daraldılır.
+    Əvvəl (audit 2026-09-28 SYL-1) kafedra müdirinin öz sillabusu dekana eskalasiya olunurdu.  İndi müdir
+    öz sillabusunu ÖZÜ təsdiqləyir, fakültə səviyyəli aktor heç bir sillabus üzrə qərar vermir — funksiya
+    köhnə çağıranlar (FAQ əlçatanlığı) üçün saxlanılır və həmişə ``False`` qaytarır.
     """
-    if actor.is_superadmin or not actor.has(permission):
-        return False
-    scope = actor.scope_for(permission)
-    return bool(scope.is_unit_scoped and not has_decision_scope(actor, permission))
+    return False
 
 
 def can_view(actor: SyllabusActor, syllabus) -> bool:
@@ -233,7 +205,6 @@ __all__ = [
     "is_author",
     "is_editor",
     "is_journal_teacher",
-    "is_self_authored_by_decider",
     "register_journal_teacher_resolver",
     "resolve_actor",
 ]

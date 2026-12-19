@@ -7,8 +7,9 @@ hər tələbə üçün bal sahəsi; toplu yadda saxlama.
 
 Qaydalar:
 
-* **Qapı** — ``final_score.entry`` icazəsi (kateqoriya ``exams``); ``exam.*``
-  daşıyan imtahan mərkəzi rolları və RİM onsuz da əhatə olunur.
+* **Qapı** — ``final_score.entry`` icazəsi (kateqoriya ``exams``). ``exam.*`` onu ƏHATƏ ETMİR
+  (ayrıca prefiks); açar İM rəhbəri / işçisində açıq, RİM rəhbəri / rektorda ``*`` ilədir.
+  Sahib 2026-12-19: RİM ƏMƏKDAŞI (``rim_staff``) bal daxil edə bilməz (``organizations 0101``).
 * **Hədəf** — ``registrar.FinalGrade.exam_score``, ``finals.set_exam_score``
   üzərindən; audit izində mənbə «imtahan mərkəzi · əl ilə».
 * **Cəhddən asılı deyil** — ENROLLMENT əsaslıdır (kağız imtahanda
@@ -116,9 +117,9 @@ def _is_superadmin(user) -> bool:
 def offering_in_actor_scope(user, organization, offering) -> bool:
     """Aktorun struktur alt-ağacı bu açılışı əhatə edirmi (fail-closed).
 
-    ``exam.*`` wildcard-ı dekan/kafedra müdiri kimi UNIT-scoped rollara da
-    ``final_score.entry`` verir — onlar YALNIZ öz alt-ağaclarının qruplarına bal
-    yaza bilməlidir. Org-səviyyə rollar (imtahan mərkəzi, RİM) hər açılışı görür.
+    Açar permission-editordan UNIT-scoped rola (dekan / kafedra müdiri) verilə bilər
+    (``exam.*`` onu vermir) — onlar YALNIZ öz alt-ağaclarının qruplarına bal yaza
+    bilməlidir. Org-səviyyə rollar (imtahan mərkəzi, RİM rəhbəri) hər açılışı görür.
     """
     if _is_superadmin(user):
         return True

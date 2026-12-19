@@ -82,9 +82,10 @@ TRANSITION_MESSAGES = {
     "transition.permission_denied": pgettext_lazy(_CTX, "Bu əməliyyat üçün icazəniz yoxdur."),
     "transition.out_of_scope": pgettext_lazy(_CTX, "Bu sillabus sizin struktur əhatənizdə deyil."),
     "transition.author_only": pgettext_lazy(_CTX, "Sillabusu yalnız onun müəllimi redaktə edə bilər."),
-    # Audit 2026-09-28 SYL-1: dörd göz — müəllif öz sillabusuna qərar vermir.
+    # Müəllif öz sillabusuna qərar vermir — kafedra müdiri istisnadır (sahib 2026-12-19, QA H/B9: müdir öz
+    # sillabusunu özü təsdiqləyir, dekana/rektora eskalasiya YOXDUR).
     "transition.author_forbidden": pgettext_lazy(
-        _CTX, "Öz sillabusunuz üzrə qərar verə bilməzsiniz — qərar dekanlıq və ya universitet səviyyəsindədir."
+        _CTX, "Öz sillabusunuz üzrə qərar verə bilməzsiniz — qərarı kafedra müdiri verir."
     ),
     "transition.reason_required": pgettext_lazy(_CTX, "Səbəb göstərilməlidir."),
     "transition.incomplete": pgettext_lazy(_CTX, "Bütün məcburi tələblər ödənilməyib — çatışmayan bəndlərə baxın."),

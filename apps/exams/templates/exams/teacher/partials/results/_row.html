@@ -47,6 +47,9 @@ JS qarmaqları: `tr[data-seconds-remaining] .timer-display` (geri sayım),
             {% if item.intervention.reason %}<span class="etr-reason" title="{{ item.intervention.reason }}">{{ item.intervention.reason }}</span>{% endif %}
         {% elif att.status == 'expired' %}
             <span class="ems-badge ems-badge--muted"><i class="fas fa-hourglass-end" aria-hidden="true"></i>{{ att.get_status_display }}</span>
+        {% elif att.status == 'in_progress' or att.status == 'draft' %}
+            {# QA 2026-12-19 (G/B4): davam edən test cəhdi «yoxlanılıb» (yaşıl) kimi görünməsin. #}
+            <span class="ems-badge ems-badge--info"><i class="fas fa-hourglass-half" aria-hidden="true"></i>{{ att.get_status_display }}</span>
         {% elif exam.exam_type == 'test' or att.checked_by_teacher %}
             <span class="ems-badge ems-badge--success"><i class="fas fa-circle-check" aria-hidden="true"></i>{{ att.get_status_display }}</span>
         {% else %}

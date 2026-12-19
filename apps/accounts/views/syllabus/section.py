@@ -93,6 +93,7 @@ SCOPE_LABELS = {"": ALL_CHIP, SCOPE_MINE: pgettext_lazy(_CTX, "Mənim fənlərim
 _PAGE_RELATED = (
     "author__profile",
     "offering__instructor__profile",
+    "offering__group",
     "approved_version__approved_by",
     "approved_version__reviewer",
     "approved_version__source_version__syllabus__offering__group",
@@ -125,7 +126,7 @@ def _missing_rows(*, organization, user, syllabi, academic_year: str, semester: 
             organization=organization,
             is_active=True,
         )
-        .select_related("subject", "period", "instructor__profile")
+        .select_related("subject", "period", "group", "instructor__profile")
         .order_by("subject__code", "pk")
     )
     if academic_year:

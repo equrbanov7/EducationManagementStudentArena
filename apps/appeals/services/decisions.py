@@ -3,7 +3,8 @@ Apellyasiya qərar əməliyyatları (accept / reject / revert / recompute).
 
 Bu modul apellyasiya item-lərinə edilən **mutasiyaları** saxlayır: qəbul/rədd,
 idempotent bal düzəlişi (``ScoreAdjustment``), başlıq statusunun yenidən
-hesablanması, audit qeydi və tələbə bildirişi. Bal **oxuma/hesablama** məntiqi
+hesablanması və audit qeydi. Jurnal yazısı + tələbə bildirişi 5 dəqiqəlik redaktə
+pəncərəsindən SONRA ``delivery`` modulundadır (sahib 2026-12-19). Bal **oxuma/hesablama** məntiqi
 (effektiv bal, bonus xəritələri) ayrıca ``scoring`` modulundadır — bu modul
 oradan yalnız köməkçi hesablama funksiyalarını istifadə edir (tək istiqamətli
 asılılıq: decisions → scoring).
@@ -31,6 +32,7 @@ from apps.appeals.constants import (
 )
 from apps.appeals.models import Appeal, AppealItem, ScoreAdjustment
 
+from .delivery import schedule_result_delivery
 from .scoring import _accept_bonus_points, _question_already_correct, delivered_question_points, effective_test_score
 from .state_machine import assert_transition, can_transition
 
@@ -49,6 +51,8 @@ def _mark_item_resolved(item, status, reviewer, response_text, decided_by_teache
         item.decided_by_teacher = decided_by_teacher
         fields.append("decided_by_teacher")
     item.save(update_fields=fields)
+    # Sahib 2026-12-19: qərar jurnala / tələbəyə yalnız redaktə pəncərəsi bağlananda çatır (``delivery``).
+    schedule_result_delivery(item.appeal_id)
 
 
 def _teacher_audit_fields(teacher):
@@ -184,19 +188,6 @@ def _ensure_attempt_graded(attempt, exam):
                 "İmtahan hələ yoxlanılmayıb — apellyasiyaya yoxlamadan sonra qərar verilə bilər.",
             )
         )
-
-
-def _schedule_journal_sync(attempt, *, actor, appeal_id=None):
-    """Qərardan sonra rəsmi qiyməti (elektron jurnal) yenilə.
-
-    ``apps.exams.public`` fasadı üzərindən — appeals→exams istiqaməti legitim,
-    əks istiqamət (exams→appeals) ``score_adjustments`` hook-larıyla qalır."""
-    try:
-        from apps.exams.public import schedule_journal_sync
-
-        schedule_journal_sync(attempt, actor=actor, appeal_id=appeal_id)
-    except Exception:
-        logger.warning("Appeal journal sync scheduling failed.", exc_info=True)
 
 
 # ---------------------------------------------------------------------------
@@ -348,9 +339,9 @@ def accept_appeal_item(item, *, reviewer, response_text="", request=None, awarde
     _audit_score_change(
         request, reviewer, attempt, appeal=appeal, adjustment=adjustment, decided_by_teacher=decided_by_teacher
     )
-    # 2026-08 auditi (G10): qərar RƏSMİ qiymətə (elektron jurnal) də çatmalıdır —
-    # əvvəl bal yalnız ScoreAdjustment-da qalırdı. Aktor = reviewer.
-    _schedule_journal_sync(attempt, actor=reviewer, appeal_id=appeal.pk)
+    # 2026-08 auditi (G10): qərar RƏSMİ qiymətə (elektron jurnal) də çatır — amma sahib 2026-12-19
+    # («Saxlasın»): YALNIZ 5 dəqiqəlik redaktə pəncərəsi bağlanandan sonra, yekun qərarla bir dəfə
+    # (``delivery.deliver_appeal_result``; planlama ``_mark_item_resolved``-dadır).
     recompute_appeal_status(appeal, reviewer=reviewer)
     return adjustment
 
@@ -377,9 +368,9 @@ def revert_item_adjustment(item, *, reviewer=None, request=None):
     - Yazılı/praktiki: cavabın əvvəlki balı (`previous_answer_score`) bərpa edilir
       və `attempt.teacher_score` cavablardan yenidən hesablanır.
 
-    2026-08 auditi (G10): geri alma da ledger + audit izi qoyur və rəsmi
-    qiyməti (elektron jurnal) yenidən hesablatdırır — əvvəl bunların heç biri
-    yox idi (bal səssizcə geri götürülürdü).
+    2026-08 auditi (G10): geri alma da ledger + audit izi qoyur — əvvəl bunların
+    heç biri yox idi (bal səssizcə geri götürülürdü). Rəsmi qiymət (elektron
+    jurnal) pəncərə bağlananda ``delivery`` ilə yenilənir (sahib 2026-12-19).
     """
     adjustment = ScoreAdjustment.objects.filter(appeal_item=item, reverted=False).first()
     if adjustment is None:
@@ -428,7 +419,8 @@ def revert_item_adjustment(item, *, reviewer=None, request=None):
     adjustment.reverted = True
     adjustment.save(update_fields=["reverted"])
     _audit_score_revert(request, reviewer, adjustment)
-    _schedule_journal_sync(attempt, actor=reviewer, appeal_id=adjustment.appeal_item.appeal_id)
+    # Jurnal burada YAZILMIR (sahib 2026-12-19): geri alma həmişə yeni qərarın (``_mark_item_resolved``)
+    # bir hissəsidir — yekun bal pəncərə bağlananda ``delivery`` ilə bir dəfə jurnala düşür.
     return adjustment
 
 
@@ -485,12 +477,10 @@ def recompute_appeal_status(appeal, *, reviewer=None):
     for field in ("status", "reviewed_at", "reviewed_by_id", "updated_at"):
         setattr(appeal, field, getattr(locked, field))
 
-    # Tələbəyə bildiriş — yalnız status İLK DƏFƏ final vəziyyətə keçəndə
-    # (pending/under_review → accepted/rejected/partially_accepted). Müəllim
-    # 5 dəqiqəlik pəncərədə qərarı redaktə edəndə dublikat bildiriş yaranmır.
+    # Tələbə bildirişi burada GETMİR (sahib 2026-12-19): 5 dəqiqəlik redaktə pəncərəsi bağlananda
+    # ``delivery.deliver_appeal_result`` yekun vəziyyətlə BİR dəfə göndərir (``result_notified_at``).
     final_statuses = {APPEAL_STATUS_ACCEPTED, APPEAL_STATUS_REJECTED, APPEAL_STATUS_PARTIALLY_ACCEPTED}
     if fully_resolved and previous_status not in final_statuses:
-        _notify_student_appeal_resolved(locked)
         # 2026-10-13 (gecə): bal dəyişibsə fənn müəllimi də bilsin (final → jurnal avtomatik, midterm → əl ilə).
         _notify_teachers_resolved(locked)
     return appeal
@@ -521,29 +511,6 @@ def _assert_derived_transition(previous_status, new_status):
         assert_transition(APPEAL_STATUS_UNDER_REVIEW, new_status)
         return
     assert_transition(previous_status, new_status)
-
-
-def _notify_student_appeal_resolved(appeal):
-    """Apellyasiya nəticələnəndə tələbəyə in-app bildiriş. Xəta flow-u pozmur."""
-    try:
-        from django.urls import reverse
-
-        from apps.notifications.public import create_notification
-
-        create_notification(
-            recipient=appeal.student,
-            title=pgettext("appeals.notification", "Apellyasiyanıza baxıldı"),
-            message=pgettext(
-                "appeals.notification",
-                '"{exam}" imtahanı üzrə apellyasiyanız nəticələndi. Nəticəyə baxın.',
-            ).format(exam=appeal.exam.title),
-            link=reverse("appeals:appeal_detail", kwargs={"appeal_id": appeal.id}),
-            notification_type="grade",
-            metadata={"appeal_id": appeal.id, "attempt_id": appeal.attempt_id, "exam_id": appeal.exam_id},
-            organization=appeal.organization,
-        )
-    except Exception:
-        logger.warning("Appeal resolved notification failed.", exc_info=True)
 
 
 __all__ = [

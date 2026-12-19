@@ -220,9 +220,17 @@
         return window.navigator && window.navigator.onLine === false;
     }
 
-    function markConflict(select) {
+    // QA 2026-12-19 (I/B3): toqquşan xana bazadakı dəyərə qayıdır (`conflict_values`) — ekranda rədd olunmuş dəyər
+    // qalmır, «gördüyüm dəyər» (orig) da bazadakıdır; narıncı işarə qalır. Sorğu uçuşdaykən xana yenidən dəyişibsə
+    // (yeni yazı) toxunulmur — yalnız işarələnir. Dəyər gəlməyibsə (kollokvium) köhnə davranış: yalnız işarə.
+    function markConflict(select, values, sentValue) {
         var cell = select.closest("td") || select.parentElement;
         if (cell) cell.classList.add("jd-cell--conflict");
+        var key = cellKey(select);
+        if (!values || !Object.prototype.hasOwnProperty.call(values, key) || select.value !== sentValue) return false;
+        var api = window.EMSJournalCellLock;
+        if (api && typeof api.revert === "function") api.revert(select, String(values[key] || ""));
+        return true;
     }
 
     // Server yazmadığı xanalar → bazadakı dəyər (sahib 2026-12-07). Qaytarır: {key: true} + ilk mətn.
@@ -317,8 +325,8 @@
                     // Toqquşan xana da «göndərilmiş» sayılır (təkrar göndəriş eyni rəddi alar) — amma işarələnir.
                     st.saved.set(pair[0], pair[1]);
                     forgetSent(pair[0]); // server cavab verdi — cavabsız göndəriş yoxdur
-                    if (conflicts[cellKey(pair[0])]) markConflict(pair[0]);
-                    else refreshOrig(pair[0], pair[2]);
+                    if (!conflicts[cellKey(pair[0])]) refreshOrig(pair[0], pair[2]);
+                    else if (markConflict(pair[0], data.conflict_values, pair[1])) st.saved.set(pair[0], pair[0].value);
                 });
                 applyLocks(form, sentValues, refused.keys, conflicts, data.cell_locks, data.server_now_ms);
                 var lost = (data.skipped || 0) + (data.rejected || 0);

@@ -92,6 +92,9 @@ varsa o növ yalnız DEFOLTDUR (sahib 2026-11-15 — tip kilidi yoxdur).
                     {% else %}
                     <small class="jd-field-hint" id="jd-lesson-date-hint">{% trans "RİM rəhbəri: istənilən tarix/saat seçilə bilər." context "registrar.journal" %}</small>
                     {% endif %}
+                    {# Sahib 2026-12-19: bazar / bayram günü dərs yoxdur — mətn journal_lesson_day_rules.js yazır (server də yoxlayır). #}
+                    <small class="jd-field-hint jd-field-hint--warn" data-jd-lesson-day-error role="alert" hidden></small>
+                    {% if lesson_day_calendar %}{{ lesson_day_calendar|json_script:"jdLessonDayCalendar" }}{% endif %}
                 </div>
                 <div class="jd2-field">
                     <span class="jd2-field-label">{% trans "MÖVZU — TƏQVİM PLANINDAN" context "registrar.journal" %}</span>
@@ -122,6 +125,8 @@ varsa o növ yalnız DEFOLTDUR (sahib 2026-11-15 — tip kilidi yoxdur).
                            placeholder="{% trans 'Mövzunu yazın…' context 'registrar.journal' %}" aria-label="{% trans 'Mövzunu yazın…' context 'registrar.journal' %}">
                     <small class="jd-field-hint">{% trans "Təsdiqlənmiş sillabus və kurs mövzu planı yoxdur — mövzunu əl ilə yazın." context "registrar.journal" %}</small>
                     {% endif %}
+                    {# Sahib 2026-12-19: yeni dərsin mövzusu məcburidir (passiv də) — journal_lesson_day_rules.js, server də. #}
+                    <small class="jd-field-hint jd-field-hint--warn" data-jd-lesson-topic-error role="alert" hidden></small>
                 </div>
                 <div class="jd2-field-pair">
                     <div class="jd2-field">
@@ -348,4 +353,5 @@ varsa o növ yalnız DEFOLTDUR (sahib 2026-11-15 — tip kilidi yoxdur).
 <script src="{% static 'registrar/js/journal_lesson_teacher_picker.js' %}"></script>
 {% endif %}
 <script src="{% static 'registrar/js/journal_lesson_hours.js' %}?v=20261115-hours"></script>
+<script src="{% static 'registrar/js/journal_lesson_day_rules.js' %}?v=20261219-w4"></script>
 {% if lesson_kind_budgets %}<script src="{% static 'registrar/js/journal_lesson_kind_budget.js' %}?v=20261211-cap"></script>{% endif %}

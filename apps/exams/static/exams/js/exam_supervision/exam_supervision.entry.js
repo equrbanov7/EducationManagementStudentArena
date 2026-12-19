@@ -1,5 +1,5 @@
 import ExamSupervision from "./state.js?v=20260914-w4r3";
-import "./ui.js?v=20261120-net";
+import "./ui.js?v=20261219-w4";
 import "./trial_notice.js?v=20260914-w4r3";
 import "./event_capture.js?v=20261120-net";
 import "./scoring.js?v=20261120-net";

@@ -192,6 +192,22 @@ def detail_urls(syllabus_id) -> dict:
     }
 
 
+def offering_tags(offering) -> dict:
+    """QA 2026-12-19 (H/B11): eyni fənnin sətirlərini ayıran qrup adı və «İntensiv» işarəsi (sətir başlığı).
+
+    Adi açılışın qrupu var; intensiv kurs qrupsuzdur (``course_format = intensive``) — etiketi modelin öz
+    seçim mətnindən gəlir (``registrar.course_format`` «İntensiv»).  Açılışsız (semestr) dosye üçün boşdur.
+    """
+    if offering is None:
+        return {"group_name": "", "intensive_label": ""}
+    group = offering.group if offering.group_id else None
+    intensive = bool(getattr(offering, "is_intensive", False))
+    return {
+        "group_name": getattr(group, "name", "") or "",
+        "intensive_label": str(offering.get_course_format_display()) if intensive else "",
+    }
+
+
 def _period_labels(period):
     if period is None:
         return "", ""
@@ -268,6 +284,7 @@ def build_row(syllabus, *, now=None, can_copy: bool = False, reuse=None, viewer=
             keys = ["view"] + keys
     return {
         **attribution(syllabus=syllabus),
+        **offering_tags(syllabus.offering if syllabus.offering_id else None),
         "draft_note": DRAFT_PRESERVED if preserved else "",
         "read_version_id": str(display.pk) if display is not None else "",
         "kind": "syllabus",
@@ -313,6 +330,7 @@ def build_missing_row(offering, *, can_copy: bool = False, siblings: int = 0) ->
         keys = ["create"] + (["copy"] if can_copy else [])
     return {
         **attribution(offering=offering),
+        **offering_tags(offering),
         "draft_note": "",
         "kind": "missing",
         "id": str(offering.pk),
@@ -354,5 +372,6 @@ __all__ = [
     "approver_text",
     "build_missing_row",
     "build_row",
+    "offering_tags",
     "percent_tone",
 ]

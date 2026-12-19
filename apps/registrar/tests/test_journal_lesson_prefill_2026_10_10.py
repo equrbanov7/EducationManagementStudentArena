@@ -302,6 +302,7 @@ class LessonPrefillBase(TestCase):
     def _add(self, offering=None, **overrides):
         payload = {
             "action": "add_lesson",
+            "lesson_topic": "Mövzu",
             "lesson_date": self.today.isoformat(),
             "lesson_kind": LessonKind.LAB,
             "lesson_hours": "2",

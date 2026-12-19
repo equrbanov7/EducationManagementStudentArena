@@ -90,7 +90,7 @@ function makeWindow({ assessment, required, submission = false, changeRequired =
         '<button type="submit" data-ese-confirm>ok</button></div>' +
         "</form></div>" + (assessment === "final" ? MODAL_HTML : "") +
         '<div id="eseI18n" data-need-appeal="need-appeal" data-need-appeal-note="need-appeal-note" data-need-submission="need-submission"' +
-        ' data-save-offline="offline" data-save-session="session" data-scan-ok="ok" data-scan-missing="missing"></div>' +
+        ' data-save-offline="offline" data-save-offline-direct="offline-direct" data-save-session="session" data-scan-ok="ok" data-scan-missing="missing"></div>' +
         "</section></body></html>";
     const virtualConsole = new VirtualConsole(); // jsdom «form submission not implemented» səsini susdur
     const dom = new JSDOM(html, { runScripts: "outside-only", url: "http://localhost/accounts/imtahan-bali/", virtualConsole });
@@ -172,7 +172,8 @@ test("midterm: offline — the direct save is held and the reason is shown under
     click(window, "[data-ese-save]");
     await settle();
     assert.equal(sent.length, 0);
-    assert.equal($(window, "[data-ese-summary]").textContent, "offline");
+    // L2 (QA 2026-12-19): dialoqsuz göndərişdə «Təsdiq et» yoxdur — mətn «Balları yadda saxla» düyməsini göstərir.
+    assert.equal($(window, "[data-ese-summary]").textContent, "offline-direct");
     Object.defineProperty(window.navigator, "onLine", { value: true, configurable: true });
     click(window, "[data-ese-save]");
     await settle();

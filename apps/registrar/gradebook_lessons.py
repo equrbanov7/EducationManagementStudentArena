@@ -16,7 +16,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import pgettext
 
-from apps.registrar import grade_audit, journal_edit_windows, lesson_hours_cap, passive_autofill
+from apps.registrar import grade_audit, journal_edit_windows, lesson_day_rules, lesson_hours_cap, passive_autofill
 from apps.registrar.models import CourseOffering, Lesson, LessonKind, LessonMark
 from core import academic_rules
 
@@ -187,8 +187,9 @@ def create_lesson(
     seminar_group=None,
     passive=False,
     syllabus_week=None,
+    day_rule=False,
 ):
-    """Add a held session. ``syllabus_week`` — modalda seçilmiş TƏKRAR başlıqlı plan sətri
+    """Add a held session. ``day_rule`` — istifadəçi yolu: bazar / bayram günü olmaz (:mod:`.lesson_day_rules`). ``syllabus_week`` — modalda seçilmiş TƏKRAR başlıqlı plan sətri
     (``journal_topics.posted_topic_week``); başlığı mövzu ilə uyğun gəlmirsə nəzərə alınmır. ``instructor`` bu dərsin müəllimi (boşdursa açılışınkı);
     ``passive`` — «Passiv» dərs (saat hesabına düşmür, sahib 2026-11-14; :mod:`apps.registrar.passive_lessons`);
     ``room`` dərsin otağı (opsional — köhnə dərslərdə yoxdur);
@@ -227,6 +228,8 @@ def create_lesson(
         if error:
             raise LessonRuleError(error)
         ensure_date_within_period(offering, parsed)
+    if day_rule:  # sahib 2026-12-19: bazar günü və bayram / qeyri-iş günü dərs yoxdur (hamı üçün, hər rejimdə)
+        lesson_day_rules.ensure(offering, parsed)
     if slot is not None:
         from apps.registrar import journal_activation
 
@@ -354,6 +357,7 @@ def update_lesson(
     passive=UNSET,
     syllabus_week=None,
     hours_cap=True,
+    day_rule=False,
 ) -> bool:
     """Səhv açılmış dərsi düzəlt (``lesson_edit_window`` içində, defolt 120 dəqiqə). ``allow_locked``/``allow_past``
     pəncərəni + keçmiş-tarixi keçir (İKT/superuser); yayımlanmış jurnal yenə kilidli.
@@ -390,6 +394,8 @@ def update_lesson(
             if error:
                 raise LessonRuleError(error)
             ensure_date_within_period(lesson.offering, parsed)
+        if day_rule and parsed != lesson.date:  # yalnız tarix DƏYİŞƏNDƏ — bazar / bayram günündəki dərs qalır
+            lesson_day_rules.ensure(lesson.offering, parsed)
         lesson.date = parsed
         fields.append("date")
     if kind is not None and kind in dict(LessonKind.choices):

@@ -1,8 +1,8 @@
 """Audit 2026-09-28 — sillabus iş axınının bütövlüyü (SYL-1, SYL-2, SYL-3, SYL-4, SYL-6, SYL-7).
 
-* SYL-1 — dörd göz: qərar səlahiyyəti olan müəllif (fənni tədris edən kafedra
-  müdiri) ÖZ sillabusunu təsdiqləyə / qaytara / rədd edə bilmir; qərar növbəti
-  pilləyə (açarı olan dekan, org-wide aktor) keçir, düymələr müəllifdən gizlənir.
+* SYL-1 — dörd göz: adi müəllim ÖZ sillabusuna qərar vermir.  Sahib 2026-12-19
+  (QA H/B9): kafedra müdiri (fənni / bölünmüş jurnalın mühazirəsini tədris edir)
+  öz sillabusunu ÖZÜ təsdiqləyir — dekana/rektora eskalasiya YOXDUR.
 * SYL-2 — yeni versiya təsdiqlənmiş nüsxədən budaqlanır, müqayisə bazası da odur.
 * SYL-3 — autosave/plan saatı yazısı statusu KİLİDLİ sətirdə yoxlayır.
 * SYL-4 — uğursuz göndərmə heç bir iz qoymur (qaldırma, audit sətri yoxdur).
@@ -149,35 +149,94 @@ def test_state_machine_forbids_the_author_on_every_decision():
         assert denied.value.code == "transition.author_forbidden"
 
 
-def test_chair_head_who_teaches_cannot_decide_on_own_syllabus(world):
+def test_chair_head_who_teaches_approves_own_syllabus_himself(world):
+    """Sahib 2026-12-19 (QA H/B9): «özü-özünə təsdiqlənsin» — dekana eskalasiya yoxdur."""
     version = _submitted(world, "chair_head")
     actor = _actor(world["chair_head"], world["org"])
 
-    calls = (
-        lambda: services.approve(version=version, actor=actor),
-        lambda: services.request_revision(version=version, actor=actor, reason="Qiymətləndirmə natamamdır."),
-        lambda: services.reject(version=version, actor=actor, reason="Siyasətə uyğun deyil, rədd."),
+    actions = set(services.available_actions(version=version, actor=actor))
+    assert {"start_review", "approve", "request_revision", "reject"} <= actions
+    approved = services.approve(version=version, actor=actor)
+
+    assert approved.status == SyllabusStatus.APPROVED.value
+    assert approved.approved_by == world["chair_head"]
+
+
+def test_chair_head_can_return_or_reject_own_syllabus(world):
+    actor = _actor(world["chair_head"], world["org"])
+    revised = services.request_revision(
+        version=_submitted(world, "chair_head"), actor=actor, reason="Qiymətləndirmə natamamdır."
     )
-    for call in calls:
-        with pytest.raises(TransitionDenied) as denied:
-            call()
-        assert denied.value.code == "transition.author_forbidden"
-    version.refresh_from_db()
-    assert version.status == SyllabusStatus.SUBMITTED.value
-    actions = services.available_actions(version=version, actor=actor)
-    assert not {"approve", "request_revision", "reject"} & set(actions)
+    assert revised.status == SyllabusStatus.REVISION.value
 
 
-def test_self_authored_syllabus_is_routed_to_the_dean(world):
+def test_split_journal_chair_head_lecturer_approves_the_seminarists_syllabus(world):
+    """Bölünmüş jurnal: mühazirəni müdir (açılışın müəllimi), sillabusu seminarçı yazır — müdir təsdiqləyir."""
+    org, stack = world["org"], world["stack"]
+    teacher = _actor(world["teacher"], org)
+    offering = make_offering(org, stack, world["chair_head"])
+    _syllabus, version = services.create_draft(
+        organization=org,
+        subject=stack["subject"],
+        period=stack["period"],
+        actor=teacher,
+        offering=offering,
+        program=stack["program"],
+        chair_unit=stack["chair"],
+        author=world["teacher"],
+        plan_hours=dict(PLAN_HOURS),
+    )
+    _fill(version, teacher)
+    version = services.submit(version=version, actor=teacher)
+    chair = _actor(world["chair_head"], org)
+    assert services.is_author(chair, version.syllabus)
+
+    approved = services.approve(version=version, actor=chair)
+
+    assert approved.status == SyllabusStatus.APPROVED.value
+
+
+def test_ordinary_teacher_still_cannot_approve_own_syllabus(world):
+    version = _submitted(world, "teacher")
+    actor = _actor(world["teacher"], world["org"])
+
+    with pytest.raises(TransitionDenied) as denied:
+        services.approve(version=version, actor=actor)
+    assert denied.value.code == "transition.permission_denied"
+    assert not {"start_review", "approve"} & set(services.available_actions(version=version, actor=actor))
+
+
+def test_author_with_decision_key_but_no_chair_scope_is_still_forbidden():
+    """State maşını: qərarverici olmayan müəllifə dörd göz qaydası qalır."""
+    with pytest.raises(TransitionDenied) as denied:
+        check(name=Transition.APPROVE, status=SyllabusStatus.SUBMITTED.value, permissions=["*"], is_author=True)
+    assert denied.value.code == "transition.author_forbidden"
+
+
+def test_chair_heads_own_syllabus_is_not_escalated_to_the_dean(world):
     version = _submitted(world, "chair_head")
     dean = _actor(world["dean"], world["org"])
 
-    assert "approve" in services.available_actions(version=version, actor=dean)
-    approved = services.approve(version=version, actor=dean)
+    assert not {"start_review", "approve", "request_revision", "reject"} & set(
+        services.available_actions(version=version, actor=dean)
+    )
+    with pytest.raises(TransitionDenied) as denied:
+        services.approve(version=version, actor=dean)
+    assert denied.value.code == "transition.out_of_scope"
+    assert services.has_escalated_decision_scope(dean) is False
 
-    assert approved.status == SyllabusStatus.APPROVED.value
-    assert approved.approved_by == world["dean"]
-    assert approved.submitted_by == world["chair_head"]
+
+def test_dean_cannot_move_a_version_into_review(world):
+    """QA H/B9: qərar verə bilməyən aktor «Baxışa keç» ilə versiyanı REVIEW-a keçirib rəyçi yazılmır."""
+    version = _submitted(world, "teacher")
+    dean = _actor(world["dean"], world["org"])
+
+    with pytest.raises(TransitionDenied) as denied:
+        services.start_review(version=version, actor=dean)
+    assert denied.value.code == "transition.out_of_scope"
+    version.refresh_from_db()
+    assert version.status == SyllabusStatus.SUBMITTED.value
+    assert version.reviewer_id is None
 
 
 def test_org_wide_actor_can_decide_on_the_chair_heads_syllabus(world):
@@ -199,9 +258,8 @@ def test_dean_stays_out_of_scope_for_an_ordinary_teachers_syllabus(world):
     assert approved.status == SyllabusStatus.APPROVED.value
 
 
-def test_self_authored_submit_notifies_the_dean_not_the_author(django_capture_on_commit_callbacks, world):
+def test_self_submitted_chair_head_syllabus_notifies_nobody_else(django_capture_on_commit_callbacks, world):
     from apps.notifications.models import InAppNotification
-    from apps.syllabus.services.notifications import SELF_AUTHORED_NOTE
 
     with mock.patch(
         "apps.organizations.public.dean_memberships_for_unit",
@@ -211,37 +269,72 @@ def test_self_authored_submit_notifies_the_dean_not_the_author(django_capture_on
             _submitted(world, "chair_head")
 
     events = InAppNotification.objects.filter(metadata__event="syllabus_submit")
+    assert not events.filter(recipient=world["dean"]).exists()
     assert not events.filter(recipient=world["chair_head"]).exists()
-    note = events.filter(recipient=world["dean"]).first()
-    assert note is not None and str(SELF_AUTHORED_NOTE) in note.message
 
 
-def test_review_panel_hides_decision_buttons_for_the_author(world):
-    version = _submitted(world, "chair_head")
+def test_seminarist_submit_notifies_the_lecturing_chair_head(django_capture_on_commit_callbacks, world):
+    from apps.notifications.models import InAppNotification
+
+    org, stack = world["org"], world["stack"]
+    teacher = _actor(world["teacher"], org)
+    offering = make_offering(org, stack, world["chair_head"])
+    _syllabus, version = services.create_draft(
+        organization=org,
+        subject=stack["subject"],
+        period=stack["period"],
+        actor=teacher,
+        offering=offering,
+        program=stack["program"],
+        chair_unit=stack["chair"],
+        author=world["teacher"],
+        plan_hours=dict(PLAN_HOURS),
+    )
+    _fill(version, teacher)
+    with django_capture_on_commit_callbacks(execute=True):
+        services.submit(version=version, actor=teacher)
+
+    events = InAppNotification.objects.filter(metadata__event="syllabus_submit")
+    assert events.filter(recipient=world["chair_head"]).exists()
+    assert not events.filter(recipient=world["dean"]).exists()
+
+
+def _post_json(user, org, name, version, body):
     client = Client()
-    client.force_login(world["chair_head"])
-    session = client.session
-    session["active_organization_id"] = str(world["org"].pk)
-    session.save()
-
-    with mock.patch("apps.accounts.views.syllabus.review_api._get_active_organization", return_value=world["org"]):
-        response = client.post(
-            reverse("accounts:syllabus_review_open", kwargs={"version_id": version.pk}),
-            data="{}",
-            content_type="application/json",
-        )
-        decision = client.post(
-            reverse("accounts:syllabus_decision", kwargs={"version_id": version.pk}),
-            data=json.dumps({"action": "approve"}),
-            content_type="application/json",
+    client.force_login(user)
+    with mock.patch("apps.accounts.views.syllabus.review_api._get_active_organization", return_value=org):
+        return client.post(
+            reverse(name, kwargs={"version_id": version.pk}), data=json.dumps(body), content_type="application/json"
         )
 
+
+def test_review_panel_gives_the_chair_head_normal_buttons_on_own_syllabus(world):
+    version = _submitted(world, "chair_head")
+    org, chair = world["org"], world["chair_head"]
+
+    response = _post_json(chair, org, "accounts:syllabus_review_open", version, {})
     assert response.status_code == 200, response.content
     payload = response.json()
-    assert payload["decisions"] == []
-    assert payload["own_note"]
-    assert decision.status_code == 403
-    assert decision.json()["code"] == "transition.author_forbidden"
+    assert payload["decisions"] == ["approve", "revise", "reject"]
+    assert payload["own_note"] == ""
+    version.refresh_from_db()
+    assert version.status == SyllabusStatus.REVIEW.value and version.reviewer_id == chair.pk
+
+    decision = _post_json(chair, org, "accounts:syllabus_decision", version, {"action": "approve"})
+    assert decision.status_code == 200, decision.content
+    assert decision.json()["status"] == SyllabusStatus.APPROVED.value
+
+
+def test_review_panel_opens_read_only_for_the_dean_without_moving_the_version(world):
+    version = _submitted(world, "teacher")
+
+    response = _post_json(world["dean"], world["org"], "accounts:syllabus_review_open", version, {})
+
+    assert response.status_code == 200, response.content
+    assert response.json()["decisions"] == []
+    version.refresh_from_db()
+    assert version.status == SyllabusStatus.SUBMITTED.value
+    assert version.reviewer_id is None
 
 
 # ── SYL-2 ───────────────────────────────────────────────────────────────────

@@ -97,6 +97,7 @@ class JournalSlotSelectionTest(_Base):
             share.enrollments.add(self.enrollment)
         params = {
             "action": "add_lesson",
+            "lesson_topic": "Mövzu",
             "lesson_date": timezone.localdate(),
             "lesson_time": TIME,
             "lesson_kind": "seminar",

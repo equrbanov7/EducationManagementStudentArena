@@ -50,6 +50,19 @@
         return clock() ? clock().ping(host) : Promise.resolve("");
     }
 
+    /* L2: dialoqsuz (midterm apellyasiyası) göndərişdə «Təsdiq et» düyməsi yoxdur — mətn «Balları yadda saxla» deyir.
+       J/B3: sessiya bitibsə ümumi sessiya qatı xəbər tutur — başqa tabda daxil olandan sonra növbəti göndəriş əvvəl
+       serveri yoxlayır və köhnə CSRF tokenini yeniləyir («Səhifə köhnəlib» səhifəsi açılmır). */
+    function reachText(problem) {
+        if (problem === "session") {
+            if (window.EMSSession && typeof window.EMSSession.expired === "function" && !window.EMSSession.isExpired()) {
+                window.EMSSession.expired();
+            }
+            return t("save-session");
+        }
+        return (reach.direct && t("save-offline-direct")) || t("save-offline");
+    }
+
     function keepDraft() {
         if (window.EMSExamScoreEntryDraft && typeof window.EMSExamScoreEntryDraft.persist === "function") {
             window.EMSExamScoreEntryDraft.persist();
@@ -530,7 +543,7 @@
                 }
                 if (problem) {
                     keepDraft();
-                    showDialogError(host, t(problem === "session" ? "save-session" : "save-offline"));
+                    showDialogError(host, reachText(problem));
                     return;
                 }
                 if (reach.direct && !directSave(host, api().summarize(host))) {

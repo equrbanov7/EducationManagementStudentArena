@@ -330,6 +330,7 @@ def apply_lesson_correction(
             allow_past=True,
             allow_locked=True,
             audit=False,  # bu yol öz audit izini (LessonCorrection + log) yazır
+            day_rule=True,  # sahib 2026-12-19: rəsmi düzəliş də dərsi bazar / bayram gününə köçürmür
         )
     except LessonRuleError as exc:  # J-02: saat aralığı / dublikat slot — forma xətası, 500 deyil
         raise ValidationError(str(exc)) from exc

@@ -270,6 +270,7 @@ class JournalActivationTest(TestCase):
     def _add(self, offering, time, reason=None):
         payload = {
             "action": "add_lesson",
+            "lesson_topic": "Mövzu",
             "lesson_date": self.today.isoformat(),
             "lesson_kind": "lecture",
             "lesson_hours": "2",

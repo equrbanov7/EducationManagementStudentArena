@@ -25,7 +25,12 @@ from apps.exams.domain.final_center import (
 )
 from apps.exams.models import FinalExamTicket
 from apps.exams.services.center_exams import entry_url_for_exam, exam_kind
-from apps.exams.services.exam_center_gate import ensure_hall_computer
+from apps.exams.services.exam_center_gate import (
+    ensure_hall_computer,
+    hall_computer_check_enabled,
+    registered_hall_computer,
+    resolve_room_computer,
+)
 from apps.exams.services.exam_network import ExamNetworkDenied, final_entry_network_allowed
 from apps.exams.services.final_center import (
     HEARTBEAT_INTERVAL_SECONDS,
@@ -138,8 +143,16 @@ def final_exam_begin(request, ticket_id):
             status=403,
         )
 
+    # QA 2026-12-19 (G/B5): yer nömrəsiz kompüterdə də cəhd qapının tanıdığı kompüterə bağlansın.
+    # Sərt rejimdə ``ensure_hall_computer`` kompüteri artıq tapıb (sorğuda keşlənib) — əlavə axtarış yoxdur.
+    computer = None
+    if ticket.seat_number is None:
+        if hall_computer_check_enabled():
+            computer = registered_hall_computer(request, ticket.organization)
+        else:
+            computer = resolve_room_computer(request, ticket.organization)[1]
     try:
-        attempt = begin_attempt_for_ticket(ticket)
+        attempt = begin_attempt_for_ticket(ticket, computer=computer)
     except TicketStateError as exc:
         return JsonResponse({"success": False, "error": str(exc)}, status=409)
 

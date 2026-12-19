@@ -306,12 +306,15 @@ def _ensure_exam_start_policy(ticket):
         raise TicketStateError(block_reason)
 
 
-def begin_attempt_for_ticket(ticket):
+def begin_attempt_for_ticket(ticket, *, computer=None):
     """
     Oturum AKTİV olduqdan sonra tələbənin attempt-ini yaradır/qaytarır.
 
     Mövcud attempt xidmətlərindən istifadə olunur — dublikat attempt DB
     constraint-i (`uniq_active_attempt_per_user_exam`) ilə də qorunur.
+
+    ``computer`` — sorğunu göndərən, zal qapısının (IP/MAC) tanıdığı qeydli kompüter. Biletdə
+    yer nömrəsi yoxdursa cəhd bu kompüterə bağlanır (QA 2026-12-19, G/B5).
     """
     from apps.exams.services.attempts import _create_attempt_or_get_active, generate_random_questions_for_attempt
 
@@ -336,7 +339,7 @@ def begin_attempt_for_ticket(ticket):
 
     try:
         with transaction.atomic():
-            attempt = _begin_locked(ticket, session, _create_attempt_or_get_active)
+            attempt = _begin_locked(ticket, session, _create_attempt_or_get_active, computer=computer)
     except OfficialStartBlocked as blocked:
         raise TicketStateError(blocked.reason) from blocked
     if not attempt.answers.exists():
@@ -349,7 +352,7 @@ def begin_attempt_for_ticket(ticket):
     return attempt
 
 
-def _begin_locked(ticket, session, create_attempt):
+def _begin_locked(ticket, session, create_attempt, *, computer=None):
     """``begin_attempt_for_ticket``-in tranzaksiya hissəsi: cəhd + zal möhürü + bilet keçidi.
 
     2026-10-13 (gecə): ``create_attempt`` (``_create_attempt_or_get_active``) rəsmi imtahanda
@@ -365,9 +368,13 @@ def _begin_locked(ticket, session, create_attempt):
     # Cəhdi zal/kompüterlə möhürlə — otaq izolyasiyası (exam_center_gate)
     # və zal monitoru bu sahələrə əsaslanır.
     room = session.room
+    identified = computer
     computer = None
     if ticket.seat_number is not None:
         computer = room.computers.filter(seat_number=ticket.seat_number, is_active=True).first()
+    elif identified is not None and identified.room_id == room.pk and identified.is_active:
+        # G/B5: yer nömrəsi olmayan zal kompüteri — qapının tanıdığı kompüter (yalnız bu zalın aktiv kompüteri).
+        computer = identified
     if attempt.room_id != room.pk or attempt.room_computer_id != (computer.pk if computer else None):
         attempt.room = room
         attempt.room_computer = computer

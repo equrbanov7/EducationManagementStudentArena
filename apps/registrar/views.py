@@ -370,8 +370,12 @@ def journal_detail(request, offering_id):
         "lesson_default_building": campus.default_building_for_offering(offering),
         "lesson_room_memory": lesson_rooms.remembered_rooms(offering),  # eyni növ + gün → son otaq
     }
-    from apps.registrar import item_corrections
+    from apps.registrar import item_corrections, lesson_day_rules, rim_cell_locks
 
+    # Sahib 2026-12-19 (QA I/B6): RİM-in yazdığı xana müəllim üçün kilidli («Data bərpası»nda RİM üçün yenə açılır).
+    rim_cell_locks.lock_grid(journal, offering, request.user)
+    if is_direct_editor or correction_mode:  # dərs modalının tarix seçicisi: bazar / bayram günü bağlı (D/B5)
+        context.update(lesson_day_rules.modal_context(offering, today=today))
     context.update(item_corrections.annotate_view(offering, context, include_document=correction_mode))
     if correction_mode:
         from apps.registrar.correction_views import build_correction_context

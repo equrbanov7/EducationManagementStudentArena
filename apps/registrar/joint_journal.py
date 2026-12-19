@@ -174,7 +174,13 @@ def create_lessons(*, organization, user, source_row_id, kind, date, topic="", s
             raise JointJournalError("Birgə dərsin cədvəl slotu dəyişib; heç nə yazılmadı.")
         created.append(
             gradebook.create_lesson(
-                offering=offering, created_by=user, instructor=user, date=date, topic=topic, slot=slots[0]
+                offering=offering,
+                created_by=user,
+                instructor=user,
+                date=date,
+                topic=topic,
+                slot=slots[0],
+                day_rule=True,
             )
         )
     return created

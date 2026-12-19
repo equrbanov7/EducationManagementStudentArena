@@ -44,6 +44,9 @@ _RIM_STAFF_PERMISSIONS = [
     "syllabus.view",
     "workload.view",
     # İmtahan mərkəzi ilə birgə iş: sessiya, otaq, bilet, canlı nəzarət.
+    # `final_score.entry` (imtahan balının daxil edilməsi) QƏSDƏN YOXDUR — sahib 2026-12-19: «RİM əməkdaşı imtahan
+    # balı daxil edə bilməsin» (yalnız İM rəhbəri / işçisi və RİM rəhbəri). `exam.*` açarı onu əhatə etmir
+    # (ayrıca prefiks). Mövcud tenantlar: `organizations 0101`.
     "exam.view",
     "exam.create",
     "exam.edit",

@@ -223,6 +223,11 @@ yapışan tələbə sütunu və zebradan fərqli hover (`exam_score_entry_table.
      data-draft-saved="{% trans 'Qaralama saxlanıldı' context 'registrar.exam_score_entry' %}"
      data-draft-local="{% trans 'Bağlantı yoxdur — qaralama bu cihazda saxlanıldı' context 'registrar.exam_score_entry' %}"
      data-draft-none="{% trans 'Bağlantı yoxdur və brauzer yaddaşı bağlıdır — qaralama SAXLANMADI, səhifəni bağlamayın' context 'registrar.exam_score_entry' %}"
+     data-draft-saving="{% trans 'Qaralama saxlanılır…' context 'registrar.exam_score_entry' %}"
+     data-draft-slow="{% trans 'Server cavab vermir — qaralama bu cihazda saxlanıldı' context 'registrar.exam_score_entry' %}"
+     data-draft-session="{% trans 'Sessiya başa çatıb — qaralama bu cihazda saxlanıldı, yenidən daxil olun' context 'registrar.exam_score_entry' %}"
+     data-draft-session-none="{% trans 'Sessiya başa çatıb və brauzer yaddaşı bağlıdır — qaralama SAXLANMADI, səhifəni bağlamayın' context 'registrar.exam_score_entry' %}"
+     data-save-offline-direct="{% trans 'İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil etdikləriniz bu cihazda qaralama kimi saxlanılıb; bağlantı bərpa olunanda «Balları yadda saxla» düyməsini yenidən basın. Səhifəni bağlamayın.' context 'registrar.exam_score_entry' %}"
      data-save-offline="{% trans 'İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil etdikləriniz bu cihazda qaralama kimi saxlanılıb; bağlantı bərpa olunanda «Təsdiq et» düyməsini yenidən basın. Səhifəni bağlamayın.' context 'registrar.exam_score_entry' %}"
      data-save-session="{% trans 'Sessiya başa çatıb — ballar sistemə yazılmadı. Daxil etdikləriniz qaralama kimi saxlanılıb; yeni vərəqdə yenidən daxil olun, sonra bu səhifəni yeniləyib «Təsdiq et» düyməsini basın.' context 'registrar.exam_score_entry' %}"
      data-msg-over-max="{% trans 'Bu xanaya ən çox %(max)s bal yazmaq olar.' context 'registrar.exam_score_entry' %}"
@@ -241,11 +246,12 @@ yapışan tələbə sütunu və zebradan fərqli hover (`exam_score_entry_table.
 <script defer src="{% static 'accounts/js/exam_score_entry_retake_appeal.js' %}?v=20261215-an"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_chance.js' %}?v=20261213-receipt"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_stale.js' %}?v=20261209-1"></script>
-<script defer src="{% static 'accounts/js/exam_score_entry_confirm.js' %}?v=20261218-clk"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_confirm.js' %}?v=20261219-w4"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_nav.js' %}?v=20261117-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_window.js' %}?v=20261218-clk"></script>
-<script defer src="{% static 'accounts/js/exam_score_entry_draft_store.js' %}?v=20261219-dev"></script>
-<script defer src="{% static 'accounts/js/exam_score_entry_draft.js' %}?v=20261219-dev"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_draft_store.js' %}?v=20261219-w4"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_draft.js' %}?v=20261219-w4"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_draft_guard.js' %}?v=20261219-w4"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_verify.js' %}?v=20261219-apl"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_hover.js' %}?v=20261213-1"></script>
 <script defer src="{% static 'accounts/js/profile/exam_score_import.js' %}?v=20261117-1"></script>

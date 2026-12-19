@@ -142,7 +142,9 @@ def syllabus_review_open(request, version_id):
     if version is None:
         return _fail(_NOT_FOUND, status=404)
 
-    if version.status == SyllabusStatus.SUBMITTED.value:
+    # QA 2026-12-19 (H/B9): qərar verə bilməyən aktor (dekan — yalnız oxuyur) versiyanı REVIEW-a keçirmir və
+    # rəyçi kimi yazılmır; panel ona keçidsiz açılır.
+    if version.status == SyllabusStatus.SUBMITTED.value and services.can_decide(version=version, actor=actor):
         try:
             version = services.start_review(version=version, actor=actor, request=request)
         except TransitionDenied as denied:
@@ -152,12 +154,11 @@ def syllabus_review_open(request, version_id):
         if version is None:
             return _fail(_NOT_FOUND, status=404)
 
-    # Audit 2026-09-28 SYL-1: qərar düymələri VERSİYA ÜZRƏ daraldılır — müəllif
-    # öz sillabusunda düymə görmür, fakültə səviyyəli aktor yalnız kafedra
-    # müdirinin öz sillabusunda görür.
+    # Qərar düymələri VERSİYA ÜZRƏ daraldılır.  Sahib 2026-12-19 (QA H/B9): kafedra müdiri öz sillabusunu
+    # ÖZÜ təsdiqləyir — adi düymələri görür, «öz sillabusunuz» qeydi yalnız düymə OLMAYAN müəllifə çıxır.
     actions = services.available_actions(version=version, actor=actor)
     decisions = [key for name, key in _DECISION_KEYS.items() if name in actions]
-    own = services.is_author(actor, version.syllabus)
+    own = not decisions and services.is_author(actor, version.syllabus)
     return JsonResponse(
         {
             "ok": True,

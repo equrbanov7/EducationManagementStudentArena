@@ -87,7 +87,7 @@ class CanonicalTwinSyncTests(_MidtermSetup):
             bypass_rls(),
             mock.patch.dict(
                 score_adjustments._HOOKS,
-                {"effective_test_score": lambda attempt, answers=None: {"effective_percentage": 100}},
+                {"student_visible_effective_test_score": lambda attempt, answers=None: {"effective_percentage": 100}},
             ),
         ):
             self.assertEqual(target_key(older), target_key(newer))

@@ -115,6 +115,20 @@ CELERY_BEAT_SCHEDULE = {
         "task": "exams.close_empty_manual_attempts",
         "schedule": 300.0,  # seconds
     },
+    # Apellyasiya qərarı jurnala / tələbəyə 5 dəqiqəlik redaktə pəncərəsindən SONRA çatır (sahib 2026-12-19).
+    # Əsas yol qərar anında növbəyə düşən countdown task-ıdır; bu sweep itmiş task-ların (worker restartı,
+    # broker xətası) ehtiyatıdır — idempotentdir (``Appeal.result_delivered_at`` / ``result_notified_at``).
+    "appeals-deliver-due-results": {
+        "task": "appeals.deliver_due_appeal_results",
+        "schedule": 60.0,  # seconds
+    },
+    # Apellyasiya qərarı jurnala / tələbəyə 5 dəqiqəlik redaktə pəncərəsindən SONRA çatır (sahib 2026-12-19).
+    # Əsas yol qərar anında növbəyə düşən countdown task-ıdır; bu sweep itmiş task-ların (worker restartı,
+    # broker xətası) ehtiyatıdır — idempotentdir (``Appeal.result_delivered_at`` / ``result_notified_at``).
+    "appeals-deliver-due-results": {
+        "task": "appeals.deliver_due_appeal_results",
+        "schedule": 60.0,  # seconds
+    },
     # Sorğu platforması (2026-09-30): açılış tarixi çatmış sorğular üçün auditoriyaya in-app
     # bildiriş (hər sorğu üçün bir dəfə — `notified_at`). Saatda bir.
     "surveys-notify-due": {

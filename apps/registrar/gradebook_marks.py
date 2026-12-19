@@ -50,7 +50,7 @@ from django.utils import timezone
 
 from apps.registrar import final_results_store, grade_audit, journal_cell_locks, journal_edit_windows
 from apps.registrar import journal_mark_version as mark_version
-from apps.registrar import lab_groups, semester_start
+from apps.registrar import lab_groups, rim_cell_locks, semester_start
 from apps.registrar.models import AttendanceStatus, Enrollment, Lesson, LessonMark
 from core.rls import journal_unlock
 
@@ -216,11 +216,12 @@ def save_marks(
     presence_window = journal_edit_windows.presence_edit_window()  # i/e müddəti (sahib 2026-11-21); söndürülü — None
     backdated_window = journal_edit_windows.backdated_edit_window()  # keçmiş tarixli dərs (sahib 2026-12-08)
     by_user_id = getattr(by_user, "pk", None)
+    # Sahib 2026-12-19 (QA I/B6): RİM-in yazdığı xana müəllim üçün son variantdır; RİM data bərpasında dəyişir.
+    rim_ids = rim_cell_locks.admin_mark_ids(offering, existing.values(), actor_id=by_user_id)
     reason_required = 0  # «Data bərpası»: qapını keçməli, amma səbəbsiz gələn xanalar
-    conflict_cells = []  # vərəqin gördüyü dəyər bazadakından fərqlidir — üzərinə yazılmır (journal_mark_version)
-    unchanged = (
-        0  # bazadakı ilə EYNİ dəyər (təkrar göndəriş) — yazılmır, amma «yazılmadı» da sayılmır (sahib 2026-12-08)
-    )
+    # Vərəqin gördüyü dəyər bazadakından fərqlidir — yazılmır (journal_mark_version); klientə bazadakı dəyər (I/B3).
+    conflict_cells = {}
+    unchanged = 0  # bazadakı ilə EYNİ dəyər (təkrar göndəriş) — yazılmır, «yazılmadı» da sayılmır (sahib 2026-12-08)
     full_changes, to_clear, unlock_db = [], [], False
     # Sahib 2026-12-07: yazılmayan xana səssiz itmir — klientə ``locked_cells`` (səbəb + bazadakı dəyər), RİM-ə audit.
     refused = journal_cell_locks.Refusals(now=now)
@@ -236,7 +237,7 @@ def save_marks(
             if mark is not None and not clearing and not _differs(mark, entry, lesson):
                 unchanged += 1  # göndərilən dəyər onsuz da bazadakıdır (cavabı itən sorğunun təkrarı) — problem deyil
                 continue
-            conflict_cells.append(f"{lesson.id}__{enrollment.id}")
+            conflict_cells[f"{lesson.id}__{enrollment.id}"] = journal_cell_locks.mark_value(mark)
             continue
         if clearing and (mark is None or not full_edit):
             continue  # «təmizlə» yalnız data bərpası rejimində və yalnız mövcud xanada
@@ -265,10 +266,12 @@ def save_marks(
                 lesson, enrollment, mark, entry
             )  # unsupported replacement ≠ erase the old number
             continue
-        lock = ""
+        lock, rim_lock = "", False
         reopened = False  # pəncərədən kənar balsız i/e — dəyişikliyi YENİ qeyd kimi yazılır (sahib 2026-10-26)
         if mark is not None and (mark.pk in corrected_ids or (full_edit and mark.status == AttendanceStatus.EXCUSED)):
             lock = journal_edit_windows.LOCK_CORRECTED  # rəsmi düzəlişli / üzrlü xana — müəllim üçün kilidli
+        elif mark is not None and mark.pk in rim_ids:  # RİM yazısı (I/B6) — yalnız RİM data bərpasında dəyişir
+            lock, rim_lock = journal_edit_windows.LOCK_CORRECTED, True
         elif mark is not None:
             reopened = journal_edit_windows.reopens_presence(mark, now=now, window=lock_window)
             entry_open = entry_rule.allows(lesson) if (reopened and entry_rule is not None) else True
@@ -288,7 +291,7 @@ def save_marks(
             if not (clearing or _differs(mark, entry, lesson)):
                 unchanged += 1
                 continue
-            if not (full_edit and override_locks) or lock == journal_edit_windows.LOCK_CORRECTED:
+            if not (full_edit and override_locks) or (lock == journal_edit_windows.LOCK_CORRECTED and not rim_lock):
                 locked += 1
                 locked_reason = locked_reason or refused.add(lesson, enrollment, mark, entry, lock)
                 continue
@@ -470,7 +473,7 @@ def save_marks(
     if reason_required:
         result["reason_required"] = reason_required
     if conflict_cells:
-        result.update(conflict=len(conflict_cells), conflict_cells=conflict_cells)
+        result.update(conflict=len(conflict_cells), conflict_cells=list(conflict_cells), conflict_values=conflict_cells)
     if unchanged:
         result["unchanged"] = unchanged
     return result
