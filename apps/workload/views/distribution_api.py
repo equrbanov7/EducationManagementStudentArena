@@ -461,7 +461,8 @@ def row_delete(request) -> JsonResponse:
         row = TeachingTaskRow.objects.filter(pk=row_pk, task=instance).first() if row_pk is not None else None
         if row is None:
             return error("workload.row_not_found", "Sətir tapılmadı.", status=404)
-        delete_row_amended(task=instance, row=row, actor=actor, amend=amend_from_payload(payload), request=request)
+        amend = amend_from_payload(payload)  # QA 2026-12-19: sətrin təkbaşına açdığı boş jurnal da söndürülür
+        delete_row_amended(task=instance, row=row, actor=actor, amend=amend, request=request, retire_journals=True)
     except WorkloadDenied as exc:
         return _write_denied(exc)
     return JsonResponse({"ok": True})

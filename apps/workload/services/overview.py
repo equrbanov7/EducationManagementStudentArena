@@ -269,9 +269,12 @@ def _status_map(chair_rows) -> list[dict]:
         TaskStatus.DRAFT,
         TaskStatus.SUBMITTED,
         TaskStatus.RETURNED,
+        TaskStatus.PENDING_FINAL_APPROVAL,
         TaskStatus.APPROVED,
         TaskStatus.DISTRIBUTING,
         TaskStatus.DISTRIBUTED,
+        # QA 2026-12-19: «Düzəliş edilib» yox idi → 20 kafedranın hamısı axından düşür, cəm 0 görünürdü.
+        TaskStatus.AMENDED,
     ]
     counts = {str(status): 0 for status in order}
     missing = 0

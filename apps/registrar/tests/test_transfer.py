@@ -485,3 +485,103 @@ class GroupTransferTest(TestCase):
                     subject=self.subject,
                 ).exists()
             )
+
+
+class FutureSemesterRowsFollowTransferTest(TestCase):
+    """QA 2026-12-19: köhnə qrupun SONRAKI semestr jurnalındakı boş sətir də köçür (əvvəl ``enrolled`` qalırdı)."""
+
+    def setUp(self):
+        GroupTransferTest.setUp(self)  # eyni qurğu, valideynin testləri təkrarlanmasın
+        with bypass_rls():
+            self.spring = AcademicPeriod.objects.create(
+                organization=self.org,
+                name="Yaz",
+                period_type=AcademicPeriodType.SEMESTER,
+                academic_year="2024/2025",
+                start_date="2025-02-10",
+                end_date="2025-06-30",
+            )
+            self.subject2 = Subject.objects.create(organization=self.org, code="CS102", name="C dili")
+            self.old_spring = CourseOffering.objects.create(
+                organization=self.org, subject=self.subject2, period=self.spring, group=self.group1
+            )
+            self.new_spring = CourseOffering.objects.create(
+                organization=self.org, subject=self.subject2, period=self.spring, group=self.group2
+            )
+            self.spring_row = Enrollment.objects.create(
+                organization=self.org, student=self.student, offering=self.old_spring, kind=EnrollmentKind.MANDATORY
+            )
+
+    def test_empty_future_row_moves_to_new_group_journal(self):
+        with bypass_rls():
+            result = transfer.transfer_student_group(
+                record=self.record, new_group=self.group2, period=self.period, by_user=self.owner, sync_journals=True
+            )
+            self.spring_row.refresh_from_db()
+            self.assertEqual(self.spring_row.status, Enrollment.Status.DROPPED)
+            self.assertTrue(
+                Enrollment.objects.filter(
+                    student=self.student, offering=self.new_spring, status=Enrollment.Status.ENROLLED
+                ).exists()
+            )
+            self.assertEqual((result["future_dropped"], result["future_enrolled"]), (1, 1))
+
+    def test_future_row_with_marks_is_kept(self):
+        with bypass_rls():
+            lesson = Lesson.objects.create(
+                organization=self.org,
+                offering=self.old_spring,
+                date=self.spring.start_date,
+                kind=LessonKind.SEMINAR,
+                created_by=self.owner,
+            )
+            LessonMark.objects.create(
+                organization=self.org,
+                lesson=lesson,
+                enrollment=self.spring_row,
+                status=AttendanceStatus.PRESENT,
+                score=7,
+                entered_by=self.owner,
+            )
+            result = transfer.transfer_student_group(
+                record=self.record, new_group=self.group2, period=self.period, by_user=self.owner, sync_journals=True
+            )
+            self.spring_row.refresh_from_db()
+            self.assertEqual(self.spring_row.status, Enrollment.Status.ENROLLED)
+            self.assertEqual(result["future_dropped"], 0)
+
+
+class TransferJoinsNewGroupJournalsTest(TestCase):
+    """QA 2026-12-19: köçən tələbə yeni qrupun əvvəl keçmədiyi fənn jurnallarına da düşür (əvvəl düşmürdü)."""
+
+    def setUp(self):
+        GroupTransferTest.setUp(self)
+        with bypass_rls():
+            self.subject_b = Subject.objects.create(organization=self.org, code="CS201", name="Kriptoqrafiya")
+            self.target_only = CourseOffering.objects.create(
+                organization=self.org, subject=self.subject_b, period=self.period, group=self.group2, is_active=True
+            )
+
+    def test_student_lands_in_new_group_journal_for_a_new_subject(self):
+        with bypass_rls():
+            result = transfer.transfer_student_group(
+                record=self.record, new_group=self.group2, period=self.period, by_user=self.owner, sync_journals=True
+            )
+            self.assertEqual(result["joined"], 1)
+            self.assertTrue(
+                Enrollment.objects.filter(
+                    student=self.student, offering=self.target_only, status=Enrollment.Status.ENROLLED
+                ).exists()
+            )
+
+
+class RepairPathDoesNotSyncJournalsTest(TransferJoinsNewGroupJournalsTest):
+    """Birdəfəlik təmir əmrləri (dəqiq vəziyyət yoxlayan) ``sync_journals`` açmır — yeni sətir yaranmır."""
+
+    def test_student_lands_in_new_group_journal_for_a_new_subject(self):
+        with bypass_rls():
+            result = transfer.transfer_student_group(
+                record=self.record, new_group=self.group2, period=self.period, by_user=self.owner
+            )
+            self.assertNotIn("joined", result)
+            self.assertFalse(Enrollment.objects.filter(student=self.student, offering=self.target_only).exists())

@@ -237,10 +237,12 @@ və `profile.html`-dən yüklənir; dinamik dəyərlər `data-*` atributları il
         <span>{% trans "İntensiv kurs" context "accounts.workload_intensive" %}</span>
       </button>
       {% endif %}
+      {% if workload_distribution_section.can_distribute %}
       <button type="button" class="wl-btn wl-btn--primary" data-wl-open-confirm data-wl-chair-only>
         <i class="fas fa-circle-check" aria-hidden="true"></i>
         <span>{% trans "Bölgünü təsdiqlə" context "accounts.workload" %}</span>
       </button>
+      {% endif %}
     </div>
   </form>
 

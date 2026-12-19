@@ -35,7 +35,7 @@ from ..constants import ACTIVITY_TOTAL_FIELD, PERM_DISTRIBUTE, AmendmentTarget, 
 from ..models import TeacherAssignment
 from .amendments import open_amendment
 from .assignments import assign_teacher, unassign
-from .scoping import WorkloadDenied, ensure_can_distribute, ensure_can_manage, manageable_chairs
+from .scoping import WorkloadDenied, can_distribute_chair, ensure_can_distribute, ensure_can_manage, manageable_chairs
 from .tasks import (
     ROW_SCALAR_FIELDS,
     _amendment_target_row_ids,
@@ -143,6 +143,19 @@ def _shrink_activity(row, activity: str, total: int, *, actor, request, sync_off
     return changed
 
 
+def _ensure_can_amend(actor, chair_id) -> None:
+    """Bölgüsü təsdiqlənmiş sənədə sətir əlavəsi / dəyişikliyi = düzəliş → bölgü səlahiyyəti lazımdır.
+
+    QA 2026-12-19: tədris şöbəsi «Plan sətri əlavə et» ilə sətir yazanda «yükünü bölmək səlahiyyətiniz yoxdur»
+    görürdü (sətir əlavə edir, bölmür) — mesaj kimin edə biləcəyini deyir."""
+    if not can_distribute_chair(actor, chair_id):
+        raise WorkloadDenied(
+            "workload.distribute_denied",
+            "Bu kafedranın bölgüsü artıq təsdiqlənib. Sətri əlavə etmək və ya dəyişmək düzəlişdir — onu kafedra "
+            "müdiri və ya bölgü səlahiyyəti olan əməkdaş edir.",
+        )
+
+
 @transaction.atomic
 def save_row_amended(
     *, task, actor, data: dict, row=None, amend=None, shrink: bool = False, request=None, sync_offerings: bool = True
@@ -158,7 +171,7 @@ def save_row_amended(
         if task.status not in AMENDABLE_STATUSES:
             return save_row(task=task, actor=actor, data=data, request=request, sync_offerings=sync_offerings)
         ensure_can_manage(actor, task.chair_id)
-        ensure_can_distribute(actor, task.chair_id)
+        _ensure_can_amend(actor, task.chair_id)
         _require_amend(amend)
         saved = save_row(
             task=task,
@@ -175,7 +188,7 @@ def save_row_amended(
         raise WorkloadDenied("workload.row_foreign", "Sətir bu tapşırığa aid deyil.")
     if amendment_needed(task, row):
         ensure_can_manage(actor, task.chair_id)
-        ensure_can_distribute(actor, task.chair_id)
+        _ensure_can_amend(actor, task.chair_id)
         fields = sorted(key for key in data if key in ROW_SCALAR_FIELDS or key in _RELATION_FIELDS)
         _open_for_row(task, actor, row, amend, "row_edited", {"fields": fields}, request)
     row.task = task
@@ -195,7 +208,7 @@ def save_row_amended(
 
 
 @transaction.atomic
-def delete_row_amended(*, task, row, actor, amend=None, request=None) -> None:
+def delete_row_amended(*, task, row, actor, amend=None, request=None, retire_journals: bool = False) -> None:
     """Sətri sil; təsdiqlənmiş sənəddə əvvəlcə onun üçün düzəliş (köhnə dəyərlər snapshot-u qalır)."""
     if row.task_id != task.pk:
         raise WorkloadDenied("workload.row_foreign", "Sətir bu tapşırığa aid deyil.")
@@ -204,7 +217,7 @@ def delete_row_amended(*, task, row, actor, amend=None, request=None) -> None:
     if amendment_needed(task, row):
         ensure_can_distribute(actor, task.chair_id)
         _open_for_row(task, actor, row, amend, "row_deleted", {"subject": row.subject_label}, request)
-    delete_row(task=task, row=row, actor=actor, request=request)
+    delete_row(task=task, row=row, actor=actor, request=request, retire_journals=retire_journals)
 
 
 @transaction.atomic

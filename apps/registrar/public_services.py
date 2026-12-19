@@ -340,3 +340,8 @@ __all__.append("journal_cell_application_prefill")
 from . import result_analytics, result_analytics_common  # noqa: E402,F401
 
 __all__ += ["result_analytics", "result_analytics_common"]
+
+# QA 2026-12-19: silinən yük sətrinin tək başına açdığı BOŞ jurnal söndürülür (workload ``delete_row``).
+from . import load_row_journal_retire  # noqa: E402,F401
+
+__all__.append("load_row_journal_retire")

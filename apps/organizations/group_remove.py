@@ -14,10 +14,13 @@ bağlı ``order_number`` / ``order_date`` (audit sətrinə yazılır). QAPI ``_m
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 from django.apps import apps as django_apps
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import JsonResponse
+from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.utils.translation import pgettext
 
@@ -59,6 +62,9 @@ def _order_date(request):
     try:
         value = parse_date(raw)
     except ValueError:
+        value = None
+    # QA 2026-12-19: 01.01.2099 kimi il səhvi qəbul olunurdu — bir aydan uzaq gələcək / 1990-dan əvvəl rədd.
+    if value is not None and (value.year < 1990 or value > timezone.localdate() + timedelta(days=31)):
         value = None
     if value is None:
         return None, _error(pgettext(_CTX, "Əmr tarixi düzgün deyil."), code="order_date_invalid", field="order_date")

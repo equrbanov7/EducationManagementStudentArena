@@ -273,14 +273,14 @@ def _audit(offering, report, created, removed, *, trigger) -> None:
         resource_type="registrar.CourseOffering",
         resource_id=str(offering.pk),
     )
+    kind_labels = dict(Lesson._meta.get_field("kind").choices)  # QA 2026-12-19: tarixçədə xam «lecture» görünürdü
     changes = []
     for entry in report["kinds"]:
+        kind = str(kind_labels.get(entry["kind"], entry["kind"]))
         for day, _start, _end, hours in entry["add"]:
-            changes.append({"student": "—", "item": f"{day} · {entry['kind']}", "old": "—", "new": f"passiv {hours} s"})
+            changes.append({"student": "—", "item": f"{day} · {kind}", "old": "—", "new": f"passiv {hours} s"})
         if entry["remove"]:
-            changes.append(
-                {"student": "—", "item": entry["kind"], "old": f"{len(entry['remove'])} passiv", "new": "silindi"}
-            )
+            changes.append({"student": "—", "item": kind, "old": f"{len(entry['remove'])} passiv", "new": "silindi"})
     grade_audit.log_grade_changes(offering=offering, by_user=None, kind="mark", changes=changes)
 
 

@@ -182,7 +182,9 @@
                         rows: vacant.rows || 0,
                     });
                 }
-                window.alert(text);
+                // QA 2026-12-19: native alert() əvəzinə layihənin bildiriş komponenti (audit FE-F19).
+                if (window.EMSToast && typeof window.EMSToast.show === "function") window.EMSToast.show(text, "success");
+                else window.alert(text);
                 D.loadRows();
             })
             .catch(function (err) {

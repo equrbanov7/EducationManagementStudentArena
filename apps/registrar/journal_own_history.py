@@ -33,9 +33,10 @@ def recorded_lessons(user):
         organization_id=OuterRef("organization_id"), lesson_id=OuterRef("pk"), entered_by=user
     )
     return (
-        Lesson.objects.filter(date__lte=timezone.localdate())
-        .annotate(_own_mark=Exists(marks))
-        .filter(Q(instructor=user) | Q(created_by=user) | Q(_own_mark=True))
+        Lesson.objects.filter(date__lte=timezone.localdate()).annotate(_own_mark=Exists(marks))
+        # QA 2026-12-19: sistemin avtomatik passiv dərsi (``auto_passive``, müəllim adına) «qeyd daxil etdiyiniz»
+        # sayına düşürdü (11 real + 19 auto = 30) — müəllim onu yazmayıb; öz qiyməti varsa sayılır.
+        .filter(Q(instructor=user, auto_passive=False) | Q(created_by=user) | Q(_own_mark=True))
     )
 
 

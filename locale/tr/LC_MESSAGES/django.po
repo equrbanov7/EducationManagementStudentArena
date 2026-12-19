@@ -133204,3 +133204,7 @@ msgstr "Açıkken öğretmen uygulamalı (kodlama) sınav oluşturabilir, öğre
 msgctxt "exams.view.coding.error"
 msgid "The code runner is busy. Your run will be retried automatically in a moment."
 msgstr "Kod çalıştırma sunucusu şu anda meşgul. Kodunuz birkaç saniye içinde otomatik olarak yeniden çalıştırılacak."
+
+msgctxt "accounts.groups"
+msgid "Hər yeni alt qrupda ən azı 1 tələbə olmalıdır."
+msgstr "Her yeni alt grupta en az 1 öğrenci olmalıdır."

@@ -97,6 +97,7 @@ def transfer_group(actor, *, record_id, new_group_id, reason="", request=None) -
                 period=period,
                 by_user=actor.user,
                 reason=reason,
+                sync_journals=True,
             )
     except ValidationError as exc:
         raise _validation_error(exc) from exc

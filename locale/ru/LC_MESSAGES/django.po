@@ -134316,3 +134316,7 @@ msgstr "Когда включено, преподаватель может со�
 msgctxt "exams.view.coding.error"
 msgid "The code runner is busy. Your run will be retried automatically in a moment."
 msgstr "Сервер выполнения кода сейчас занят. Ваш код будет автоматически запущен повторно через несколько секунд."
+
+msgctxt "accounts.groups"
+msgid "Hər yeni alt qrupda ən azı 1 tələbə olmalıdır."
+msgstr "В каждой новой подгруппе должен быть хотя бы 1 студент."

@@ -39,6 +39,7 @@ from django.utils.translation import pgettext
 
 from core.audit import log_action
 from core.constants import AuditAction, OrgUnitType
+from core.http_ids import parse_uuid
 
 from .group_actions import _error, _visible_group
 from .groups_registry import SETTING_KEYS
@@ -136,6 +137,15 @@ def split_group(request, organization, scope):
         targets = resolve_split_targets(source, [item["name"] for item in subgroups])
     except ValidationError as exc:
         return _error(" ".join(exc.messages), code="name_taken", field="subgroups")
+
+    # QA 2026-12-19: YENİ yaradılacaq alt qrup boş ola bilməz (0 tələbəli «ölü» bölmə yaranırdı); mövcud alt qrup
+    # (ad uyğun gəlir) boş qala bilər — onun tələbələri dəyişmir.
+    if any(target is None and not item["record_ids"] for target, item in zip(targets, subgroups)):
+        return _error(
+            pgettext(_CTX, "Hər yeni alt qrupda ən azı 1 tələbə olmalıdır."), code="subgroup_empty", field="subgroups"
+        )
+    if any(parse_uuid(rid) is None for item in subgroups for rid in item["record_ids"]):
+        return _error(_MESSAGES["subgroups_invalid"], code="subgroups_invalid", field="subgroups")
 
     StudentAcademicRecord = django_apps.get_model("registrar", "StudentAcademicRecord")
     all_ids = [rid for item in subgroups for rid in item["record_ids"]]

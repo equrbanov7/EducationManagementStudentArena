@@ -85,8 +85,21 @@ class SaveRowValidationTest(TestCase):
         with self.assertRaises(WorkloadDenied) as ctx:
             save_row(task=self.task, actor=self.actor, data={"subject_text": "Fənn", "total_hours": -5})
         self.assertEqual(ctx.exception.code, "workload.negative_number")
-        self.assertIn("total_hours", ctx.exception.message)
-        self.assertNotIn("student_count", ctx.exception.message)
+        self.assertIn("Cəmi saat", ctx.exception.message)
+        self.assertNotIn("Tələbə sayı", ctx.exception.message)
+
+    def test_huge_numbers_are_rejected_not_500(self):
+        # QA 2026-12-19: 70 000 kredit / 99 999 999 999 saat DB sütununu aşırdı → sətir yaddaşı 500.
+        for field, value in (("credits_value", 70000), ("lecture_plan", 99999999999), ("union_count", 40000)):
+            with self.assertRaises(WorkloadDenied) as ctx:
+                save_row(task=self.task, actor=self.actor, data={"subject_text": "Fənn", field: value})
+            self.assertEqual(ctx.exception.code, "workload.number_too_large", field)
+
+    def test_error_message_uses_modal_label_not_field_key(self):
+        with self.assertRaises(WorkloadDenied) as ctx:
+            save_row(task=self.task, actor=self.actor, data={"subject_text": "Fənn", "lecture_plan": -10})
+        self.assertIn("Mühazirə (plan)", ctx.exception.message)
+        self.assertNotIn("lecture_plan", ctx.exception.message)
 
     def test_json_bool_hours_is_rejected_not_coerced(self):
         # QA 2026-09-05 (P3-22): JSON `true` `int(value)`-də səssizcə 1 olurdu

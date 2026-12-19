@@ -26,6 +26,7 @@ from .intensive import ensure_not_intensive
 from .patok import apply_patok_lead
 from .people import resolve_chair
 from .plan_calendar import season_from_period as _season_from_period
+from .row_field_limits import DEFAULT_MAX, INT_MAX, field_label
 from .scoping import WorkloadDenied, ensure_can_manage
 
 #: Sətirdə birbaşa yazıla bilən skalyar sahələr (view qatı bunları filtrləyir).
@@ -181,22 +182,26 @@ def _coerce(field: str, value):
     if field in _BOOL_FIELDS:
         return value if isinstance(value, bool) else str(value or "").strip().lower() in _TRUE
     if field in _INT_FIELDS:
+        label = field_label(field)
         # QA 2026-09-05 (P3-22): JSON `true`/`false` `int(value)`-dan səssizcə
         # 1/0 alırdı (`bool` `int`-in alt-sinifidir) — məntiqi dəyər ədəd DEYİL,
         # açıq rədd edilir.
         if isinstance(value, bool):
-            raise WorkloadDenied("workload.invalid_number", f"«{field}» rəqəm olmalıdır (məntiqi dəyər deyil).")
+            raise WorkloadDenied("workload.invalid_number", f"«{label}» rəqəm olmalıdır (məntiqi dəyər deyil).")
         # JSON float (12.5) `int()`-də səssizcə 12-yə kəsilirdi. Tam ədədə
         # bərabər float (12.0) məlumat itirmədiyi üçün keçir; kəsr hissəsi
         # olan dəyər açıq rədd edilir.
         if isinstance(value, float) and not value.is_integer():
-            raise WorkloadDenied("workload.invalid_number", f"«{field}» tam ədəd olmalıdır (kəsr qəbul edilmir).")
+            raise WorkloadDenied("workload.invalid_number", f"«{label}» tam ədəd olmalıdır (kəsr qəbul edilmir).")
         try:
             number = int(value)
         except (TypeError, ValueError):
-            raise WorkloadDenied("workload.invalid_number", f"«{field}» rəqəm olmalıdır.")
+            raise WorkloadDenied("workload.invalid_number", f"«{label}» rəqəm olmalıdır.")
         if number < 0:
-            raise WorkloadDenied("workload.negative_number", f"«{field}» mənfi ola bilməz.")
+            raise WorkloadDenied("workload.negative_number", f"«{label}» mənfi ola bilməz.")
+        limit = INT_MAX.get(field, DEFAULT_MAX)
+        if number > limit:
+            raise WorkloadDenied("workload.number_too_large", f"«{label}» çox böyükdür (ən çox {limit}).")
         return number
     if field in _CHOICE_FIELDS:
         text = str(value or "").strip()
@@ -490,7 +495,7 @@ def ensure_row_deletable(row: TeachingTaskRow) -> None:
 
 
 @transaction.atomic
-def delete_row(*, task: TeachingTask, row: TeachingTaskRow, actor, request=None) -> None:
+def delete_row(*, task: TeachingTask, row: TeachingTaskRow, actor, request=None, retire_journals: bool = False) -> None:
     ensure_can_manage(actor, task.chair_id)
     ensure_not_intensive(row)
     _ensure_editable(task, row)
@@ -499,7 +504,10 @@ def delete_row(*, task: TeachingTask, row: TeachingTaskRow, actor, request=None)
     ensure_row_deletable(row)
     label = row.subject_label
     row_id = str(row.pk)
+    keys = [(row.subject_id, row.period_id, group.pk) for group in row.groups.all()] if row.subject_id else []
     row.delete()
+    # UI yolu (``retire_journals=True``); dəqiq vəziyyət yoxlayan təmir əmrləri jurnalı özləri idarə edir.
+    retired = _retire_row_journals(task, keys, label=label, actor=actor, request=request) if retire_journals else []
     log_action(
         AuditAction.DELETE,
         user=getattr(actor, "user", None),
@@ -509,6 +517,28 @@ def delete_row(*, task: TeachingTask, row: TeachingTaskRow, actor, request=None)
         resource_type="workload.TeachingTaskRow",
         resource_id=row_id,
         resource_repr=label,
+        new_values={"retired_offerings": retired} if retired else None,
+    )
+
+
+def _retire_row_journals(task, keys, *, label, actor, request) -> list:
+    """QA 2026-12-19: sətrin TƏK BAŞINA açdığı BOŞ jurnal (dərssiz, datasız) sətirlə birgə söndürülür.
+
+    Əvvəl sətir silinir, jurnal isə aktiv qalırdı — qrupun fənn siyahısında müəllimsiz «fantom» fənn.
+    Plan kafedraya çatmayıbsa sətir jurnal açmayıb — heç nəyə toxunulmur.
+    """
+    from apps.registrar.public import load_row_journal_retire
+
+    from .offering_sync import plan_reached_chair
+
+    if not keys or not plan_reached_chair(task):
+        return []
+    return load_row_journal_retire.retire_empty_offerings(
+        organization_id=task.organization_id,
+        keys=keys,
+        reason=f"yük sətri silindi: {label}"[:200],
+        actor=getattr(actor, "user", None),
+        request=request,
     )
 
 

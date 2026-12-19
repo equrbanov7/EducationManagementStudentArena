@@ -396,6 +396,9 @@ def _ancestors_for(records, *, organization):
 #: Seçicilərin yuxarı həddi — 8 000 tələbəli tenantda qrup sayı böyükdür,
 #: amma açılan siyahı sonsuz uzana bilməz (axtarışlı select onu süzür).
 OPTION_LIMIT = 500
+#: Qrup seçicisi ayrıca: prod-da tələbəli qrup ~700-dür — 500 həddi «529 MRK»-dan sonrakı ~200 qrupu (latın adlı
+#: və yeni yaradılanlar daxil) SƏSSİZCƏ kəsirdi, URL-dəki aktiv süzgəc isə «Hamısı» görünürdü (QA 2026-12-19).
+GROUP_OPTION_LIMIT = 5000
 
 
 def registry_options(actor, *, request=None) -> dict:
@@ -419,7 +422,7 @@ def registry_options(actor, *, request=None) -> dict:
         for row in records.exclude(group__isnull=True)
         .values("group_id", "group__name")
         .distinct()
-        .order_by("group__name")[:OPTION_LIMIT]
+        .order_by("group__name")[:GROUP_OPTION_LIMIT]
     ]
     years = [
         {"value": str(row["admission_year"]), "label": str(row["admission_year"])}

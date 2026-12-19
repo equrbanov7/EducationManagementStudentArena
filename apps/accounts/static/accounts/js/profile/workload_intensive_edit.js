@@ -62,7 +62,8 @@
         data.set("action", "intensive_hours");
         var official = OFFICIAL.some(function (name) { return num(data.get(name)) > 0; });
         if (!official) OFFICIAL.forEach(function (name) { data.delete(name); });
-        if (!num(data.get("credits"))) data.delete("credits");
+        // QA 2026-12-19: «0» silinirdi → server dəyişməz saxlayır, amma «saxlanıldı» görünürdü; yalnız BOŞ sahə buraxılır.
+        if (String(data.get("credits") || "").trim() === "") data.delete("credits");
         return data;
     }
 
