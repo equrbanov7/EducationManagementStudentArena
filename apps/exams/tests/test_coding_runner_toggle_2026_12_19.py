@@ -302,6 +302,32 @@ class DeferredSubmitGradingTests(_SubmitMixin, TestCase):
         self.assertEqual(final.score, 100)
         self.assertEqual(final.execution_status, CodingSubmission.STATUS_SUCCESS)
 
+    @override_settings(CODING_GRADING_PARALLEL_CASES=3)
+    def test_parallel_cases_keep_case_order_and_scores(self):
+        CodingTestCase.objects.filter(coding_question=self.coding_question).delete()
+        for value in ("1", "2", "3"):
+            CodingTestCase.objects.create(
+                coding_question=self.coding_question,
+                input_data=value,
+                expected_output=f"{value}\n",
+                visibility=CodingTestCase.VISIBILITY_HIDDEN,
+                point_value=10,
+            )
+        with self.captureOnCommitCallbacks(execute=False):
+            self._post_submit()
+
+        def echo(**kwargs):  # 2-ci keys səhv cavab verir
+            out = "x" if kwargs["stdin"] == "2" else kwargs["stdin"]
+            return ExecutionResult(status=CodingSubmission.STATUS_SUCCESS, output=f"{out}\n")
+
+        with patch(FACADE_EXECUTE, side_effect=echo) as execute:
+            self.assertEqual(grade_deferred_attempt(self.attempt.pk), "graded")
+        self.assertEqual(execute.call_count, 3)
+        final = CodingSubmission.objects.get(attempt=self.attempt, is_final=True)
+        self.assertEqual([case["passed"] for case in final.test_results], [True, False, True])
+        self.attempt.refresh_from_db()
+        self.assertEqual((self.attempt.teacher_score, self.attempt.correct_count, self.attempt.wrong_count), (20, 2, 1))
+
     def test_deferred_grading_keeps_teacher_manual_score(self):
         with self.captureOnCommitCallbacks(execute=False):
             self._post_submit()

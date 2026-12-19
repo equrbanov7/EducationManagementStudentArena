@@ -70,6 +70,8 @@ CODING_RUNNER_SLOT_WAIT_SECONDS = os.getenv("CODING_RUNNER_SLOT_WAIT_SECONDS", "
 # Dil çəkisi: bir icra neçə qapı yeri tutur (``"java:4,cpp:2"``). JVM/javac 2 CPU-da paralel çox olanda
 # Piston-un 10 s kompilyasiya limitinə düşür (bench 2026-12-19) — Java eyni anda az işləsin.
 CODING_RUNNER_LANGUAGE_WEIGHTS = os.getenv("CODING_RUNNER_LANGUAGE_WEIGHTS", "")
+# Celery qiymətləndirməsində bir təhvilin neçə test keysi eyni anda işləsin (heavy worker concurrency=2).
+CODING_GRADING_PARALLEL_CASES = int(os.getenv("CODING_GRADING_PARALLEL_CASES", "4"))
 # Təhvilin test keysləri ilə qiymətləndirilməsi Celery-də (apps/exams/services/coding_runtime/finalize.py):
 # imtahan sonunda eyni anda təhvil app thread-lərini tutmasın. Lokal/test: False (sinxron, əvvəlki kimi).
 CODING_SUBMIT_DEFERRED_GRADING = os.getenv("CODING_SUBMIT_DEFERRED_GRADING", "False").strip().lower() in {

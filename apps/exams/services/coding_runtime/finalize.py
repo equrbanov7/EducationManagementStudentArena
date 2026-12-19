@@ -54,7 +54,7 @@ def _runner_unavailable(result) -> bool:
     return result["status"] == unavailable or any(case.get("status") == unavailable for case in result["test_results"])
 
 
-def grade_submission(submission, files):
+def grade_submission(submission, files, *, parallel=1):
     """Bir final yazını qiymətləndirib saxlayır → ``(bal, keçən, keçməyən)`` və ya ``None`` (bal yoxdur)."""
     coding_question = submission.question
     result = grade_files_against_tests(
@@ -62,6 +62,7 @@ def grade_submission(submission, files):
         selected_language=submission.selected_language,
         files=files,
         include_hidden=True,
+        parallel=parallel,
     )
     submission.execution_status = (
         result["status"] if coding_question.enable_code_execution else CodingSubmission.STATUS_SUBMITTED
@@ -134,7 +135,9 @@ def grade_deferred_attempt(attempt_id: int) -> str:
     submissions = list(CodingSubmission.objects.filter(attempt=attempt, is_final=True).select_related("question"))
     if not submissions:
         return "empty"
-    parts = [grade_submission(submission, submission.files or []) for submission in submissions]
+    # heavy worker-in 2 zolağı var — bir təhvilin test keysləri paralel (Piston yükü qapıdadır).
+    parallel = max(int(getattr(settings, "CODING_GRADING_PARALLEL_CASES", 4) or 1), 1)
+    parts = [grade_submission(submission, submission.files or [], parallel=parallel) for submission in submissions]
     if any(item is None for item in parts) and any(
         submission.execution_status == CodingSubmission.STATUS_SANDBOX_UNAVAILABLE for submission in submissions
     ):

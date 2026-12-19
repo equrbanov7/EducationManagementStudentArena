@@ -1,5 +1,6 @@
 """coding_runtime paketi — grading."""
 
+from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 
 from apps.exams.models import CodingSubmission, CodingTestCase
@@ -78,7 +79,21 @@ def run_visible_code(*, coding_question, selected_language, files, stdin=""):
     )
 
 
-def grade_files_against_tests(*, coding_question, selected_language, files, include_hidden):
+def _executions(execute_code, test_cases, *, parallel, **kwargs):
+    """Test keyslərinin icrası. ``parallel > 1`` (yalnız Celery qiymətləndirməsi): bir neçəsi eyni anda — HTTP
+    gözləməsidir, DB yoxdur; Piston-a ümumi yük yenə ``coding_runner_gate``-dədir. Ardıcıl rejim tənbəldir
+    (``break``-dən sonrakı keyslər icra olunmur)."""
+
+    def run(test_case):
+        return execute_code(stdin=test_case.input_data, **kwargs)
+
+    if parallel <= 1 or len(test_cases) <= 1:
+        return (run(test_case) for test_case in test_cases)
+    with ThreadPoolExecutor(max_workers=min(parallel, len(test_cases))) as pool:
+        return list(pool.map(run, test_cases))
+
+
+def grade_files_against_tests(*, coding_question, selected_language, files, include_hidden, parallel=1):
     execute_code = _facade_execute_code()
     if not coding_question.enable_code_execution:
         return {
@@ -106,14 +121,16 @@ def grade_files_against_tests(*, coding_question, selected_language, files, incl
     # Təhlükəsizlik auditi 2026-10-05: ümumi ``output``/``error`` YALNIZ görünən testin
     # icrasından — son icra gizli test ola bilər və tələbə kodu onun girişini çap edirdi.
     last_visible = ExecutionResult(status=CodingSubmission.STATUS_SUCCESS)
-    for test_case in test_cases:
-        execution = execute_code(
-            language=selected_language,
-            files=files,
-            stdin=test_case.input_data,
-            time_limit_seconds=coding_question.time_limit_seconds,
-            memory_limit_mb=coding_question.memory_limit_mb,
-        )
+    executions = _executions(
+        execute_code,
+        test_cases,
+        parallel=parallel,
+        language=selected_language,
+        files=files,
+        time_limit_seconds=coding_question.time_limit_seconds,
+        memory_limit_mb=coding_question.memory_limit_mb,
+    )
+    for test_case, execution in zip(test_cases, executions):
         last_result = execution
         if test_case.visibility == CodingTestCase.VISIBILITY_VISIBLE:
             last_visible = execution
