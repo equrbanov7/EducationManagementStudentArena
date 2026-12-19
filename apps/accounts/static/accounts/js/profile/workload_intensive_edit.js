@@ -53,8 +53,10 @@
         OFFICIAL.forEach(function (name) { fields.namedItem(name).value = num(hours[name]); });
         fields.namedItem("credits").value = num(hours.credits_value) || "";
         // Sahib 2026-12-19: başlama / bitmə tarixi də dəyişdirilə bilir (server semestr və son dərs həddini yoxlayır).
-        fields.namedItem("starts_on").value = button.dataset.starts || "";
-        fields.namedItem("ends_on").value = button.dataset.ends || "";
+        ["starts_on", "ends_on"].forEach(function (name) {
+            var input = fields.namedItem(name); // tarix sahəsi olmayan köhnə modal (keş) da işləsin
+            if (input) input.value = button.dataset[name === "starts_on" ? "starts" : "ends"] || "";
+        });
         el.querySelector("[data-wlie-subject]").textContent = button.dataset.title || "";
         showError(el, "");
         recalc();

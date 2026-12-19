@@ -18,7 +18,7 @@ const { JSDOM } = require("jsdom");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const JS = (name) => fs.readFileSync(path.join(ROOT, "apps/registrar/static/registrar/js", name), "utf8");
-const GRID = JS("journal_grid.js");
+const GRID = JS("journal_grid_draft_store.js") + "\n" + JS("journal_grid.js");
 const AUTOSAVE = JS("journal_grid_autosave.js");
 
 const STATUS =

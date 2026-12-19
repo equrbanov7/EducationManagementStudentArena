@@ -142,8 +142,9 @@ test("changing a column maximum rebuilds only that column's options", async () =
     const host = window.document.querySelector("[data-ese-root]");
     window.EMSExamScoreEntry.applyQuestionGrid(host);
     const s1 = q(window, "e1", 1);
-    assert.deepEqual(optionValues(s1), ["", "0", "1", "2", "3", "4", "5", "6"]);
-    assert.equal(s1.value, ""); // 7 > 6 — boşalır (əvvəlki davranış)
+    // QA 2026-12-19 (E/B4): 7 > 6 artıq səssizcə silinmir — dəyər əlavə variant kimi qalır, sətir «xətalı» olur.
+    assert.deepEqual(optionValues(s1), ["", "0", "1", "2", "3", "4", "5", "6", "7"]);
+    assert.equal(s1.value, "7");
     assert.equal(q(window, "e1", 2).value, "5");
     assert.equal(q(window, "e1", 2).options.length, 16); // «—» + 0..14
     window.close();

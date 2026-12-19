@@ -7,7 +7,7 @@ const path = require("node:path");
 const { JSDOM } = require("jsdom");
 
 const ROOT = path.resolve(__dirname, "..", "..");
-const SCRIPT = fs.readFileSync(path.join(ROOT, "apps/registrar/static/registrar/js/journal_grid.js"), "utf8");
+const SCRIPT = fs.readFileSync(path.join(ROOT, "apps/registrar/static/registrar/js/journal_grid_draft_store.js"), "utf8") + "\n" + fs.readFileSync(path.join(ROOT, "apps/registrar/static/registrar/js/journal_grid.js"), "utf8");
 
 test("joint-history disclosure stays on the list; ordinary row still opens journal", () => {
     const dom = new JSDOM('<table><tr data-jl-href="#joint"><td><span id="row-label">Group 1 + Group 2</span>' +
