@@ -50,7 +50,7 @@
         if (name) return String(msgs.holiday || "").replace("{date}", display(iso)).replace("{name}", name);
         var p = iso.split("-");
         var day = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-        if (day.getDay() === SUNDAY && (cfg.workdays || []).indexOf(iso) < 0) {
+        if (day.getDay() === SUNDAY) { // sahib 2026-12-20: iş günü elan olunmuş bazar da bağlıdır
             return String(msgs.sunday || "").replace("{date}", display(iso));
         }
         return "";
