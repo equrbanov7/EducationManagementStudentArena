@@ -431,9 +431,9 @@ class ExamScoreEntryNarrowedPermissionTests(TestCase):
         # `exam.*` daşıyan rol (dekan, kafedra müdiri, prorektor…) ALMIR.
         self.assertFalse(has_permission(["exam.*"], ENTRY_PERMISSION))
         self.assertFalse(has_permission(["exam.view", "exam.create", "exam.manage"], ENTRY_PERMISSION))
-        # Açıq verilmiş açar və org-sahibi ulduzu İŞLƏYİR.
+        # Açıq verilmiş açar İŞLƏYİR; `*` isə VERMİR (sahib 2026-12-20: rektor / sədr bal yazmır).
         self.assertTrue(has_permission([ENTRY_PERMISSION], ENTRY_PERMISSION))
-        self.assertTrue(has_permission(["*"], ENTRY_PERMISSION))
+        self.assertFalse(has_permission(["*"], ENTRY_PERMISSION))
 
     def test_default_roles_grant_it_only_to_the_exam_centre(self):
         from apps.organizations.default_roles import get_default_roles_for_org_type
