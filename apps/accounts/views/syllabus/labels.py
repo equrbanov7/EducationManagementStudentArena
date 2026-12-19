@@ -92,6 +92,10 @@ TRANSITION_MESSAGES = {
         _CTX, "Bu versiya təsdiqlənib və dəyişdirilə bilmir — yeni versiya yaradın."
     ),
     "version.locked": pgettext_lazy(_CTX, "Versiya kilidlidir — redaktə bağlıdır."),
+    "approved_edit.incomplete": pgettext_lazy(
+        _CTX,
+        "Təsdiqlənmiş sillabusda bu bölmə tələblərə uyğun qalmalıdır — dəyişiklik saxlanılmadı. Bölməni tam doldurun.",
+    ),
     "version.open_version_exists": pgettext_lazy(_CTX, "Bu sillabusda artıq açıq versiya var: %(version)s"),
     # P2-20 — köçürmə mövcud dosyeyə yazır; iş gedirsə və ya təsdiqlənibsə rədd olunur.
     "copy.target_has_open_version": pgettext_lazy(

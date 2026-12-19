@@ -34,6 +34,7 @@ Davranış: accounts/js/profile/syllabus_review.js (+ ..._panel.js)
        data-profile-url="{{ profile_base_url }}"
        data-open-url="{{ sr.urls.open }}"
        data-decision-url="{{ sr.urls.decision }}"
+       data-t-section-flag="{% trans 'Bu bölmədə düzəliş tələb olunur.' context 'accounts.syllabus' %}"
        data-tab="{{ sr.tab }}">
 
     {% include "accounts/profile/sections/syllabus/_review_i18n.html" %}

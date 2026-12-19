@@ -211,6 +211,9 @@
         }
         box.hidden = !enabled;
         list.textContent = "";
+        if (state) {
+            state.sections = {}; // hər dialoq təmiz başlayır
+        }
         if (!enabled) {
             return;
         }
@@ -295,6 +298,20 @@
         }
     }
 
+    /* QA 2026-12-19 (H/B8): dialoqda seçilən «Düzəliş tələb olunan bölmələr» çipləri əvvəl serverə GETMİRDİ.
+       Qeydi olmayan seçilmiş bölməyə standart mətn yazılır (server yalnız mətn qəbul edir), qeydi varsa qeyd qalır. */
+    function withFlags(el, notes) {
+        var out = notes && typeof notes === "object" ? notes : {};
+        var flag = el.getAttribute("data-t-section-flag") || "";
+        var picked = (state && state.sections) || {};
+        Object.keys(picked).forEach(function (id) {
+            if (picked[id] && flag && !String(out[id] || "").trim()) {
+                out[id] = flag;
+            }
+        });
+        return out;
+    }
+
     function confirmDecision(el) {
         if (!state || !state.decision || !validateReason(el)) {
             return;
@@ -307,7 +324,7 @@
             action: state.decision,
             reason: reasonBox ? reasonBox.value.trim() : "",
             comment: general ? general.value.trim() : "",
-            sections: panel().collectNotes(node)
+            sections: withFlags(el, panel().collectNotes(node))
         };
         var url = (el.getAttribute("data-decision-url") || "").replace(PLACEHOLDER, state.versionId);
 

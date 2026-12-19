@@ -14,6 +14,7 @@ from core.audit import log_action
 from core.constants import AuditAction
 
 from .. import completion as completion_rules
+from .. import editing as approved_edits
 from ..constants import (
     LESSON_HOUR_KINDS,
     OPEN_STATUSES,
@@ -433,8 +434,7 @@ def save_section(*, version, section_id: str, data: dict, actor, expected_revisi
     rule = rule_for_version(version, version.organization)
     if section_id not in rule.section_order:
         raise TransitionDenied("section.unknown", params={"section": section_id})
-    # Forma/uzunluq yoxlaması — ixtiyari JSON redaktoru 500 ilə kilidləyirdi
-    # (QA 2026-09-05 SYLLABUS-02/03).
+    # Forma/uzunluq yoxlaması — ixtiyari JSON redaktoru 500 ilə kilidləyirdi (QA 2026-09-05 SYLLABUS-02/03).
     data = normalize_section_data(section_id, data or {})
     if section_id == SectionKey.WEEK.value and isinstance(data.get("rows"), list):
         # Sahib 2026-10-12: yükdə olmayan dərs növünə (məs. lab yoxdursa) saat yazılmır.
@@ -447,6 +447,8 @@ def save_section(*, version, section_id: str, data: dict, actor, expected_revisi
             raise TransitionDenied("self.option_not_allowed", params={"option": option})
     row = SyllabusSection.objects.select_for_update().get(version=version, section_id=section_id)
     old_data = row.data
+    expected_revision = approved_edits.revision_or_conflict(expected_revision, row, SectionConflict)  # QA 12-19 H/B16
+    approved_ok = approved_edits.section_ok(version, section_id, completion_report)  # QA 2026-12-19 H/B13
     # Merge, PUT deyil: göndərilməyən açar saxlanılır (bax docstring).
     merged = {**(old_data or {}), **(data or {})}
     if section_id == SectionKey.ASSESS.value:
@@ -470,9 +472,8 @@ def save_section(*, version, section_id: str, data: dict, actor, expected_revisi
     row.save(update_fields=["data", "revision", "updated_by", "updated_at"])
 
     if version.status == SyllabusStatus.APPROVED.value and old_data != row.data:
-        from ..editing import record_approved_edit
-
-        record_approved_edit(version=version, row=row, old_data=old_data, actor=actor, request=request)
+        approved_edits.guard(version=version, section_id=section_id, was_complete=approved_ok, report=completion_report)
+        approved_edits.record_approved_edit(version=version, row=row, old_data=old_data, actor=actor, request=request)
 
     report = recompute_completion(version)
     caller.completion_percent = version.completion_percent

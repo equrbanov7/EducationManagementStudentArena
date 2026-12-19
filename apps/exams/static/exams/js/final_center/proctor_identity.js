@@ -143,7 +143,7 @@
         }
         return '<ol class="fxc-tl">' + rows.map(function (row) {
             var when = row.at || "";
-            try { when = new Date(row.at).toLocaleTimeString(); } catch (err) { when = row.at || ""; }
+            try { when = new Date(row.at).toLocaleTimeString("az-AZ", { hour12: false }); } catch (err) { when = row.at || ""; }
             var sev = SEVERITIES.indexOf(row.severity) === -1 ? "low" : row.severity;
             var source = row.source === "signal" ? t("sourceSignal", "") :
                 (row.source === "note" ? t("sourceNote", "") : t("sourceRule", ""));

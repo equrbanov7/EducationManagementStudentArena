@@ -41,6 +41,15 @@
         el.hidden = !text;
     }
 
+    // QA 2026-12-19 (G/B6): səbəb yazılanda «Əlavə vaxtın səbəbini yazın» xəbərdarlığı qalmasın.
+    document.addEventListener("input", function (event) {
+        var box = event.target && event.target.closest ? event.target.closest("[data-i18n-reason-required]") : null;
+        var warn = box ? box.querySelector("[data-svr-time-warning]") : null;
+        if (warn && warn.textContent === box.dataset.i18nReasonRequired) {
+            setText(box, "[data-svr-time-warning]", "");
+        }
+    });
+
     function showStep(dlg, step) {
         var form = part(dlg, "[data-svr-time-step='form']");
         var confirm = part(dlg, "[data-svr-time-step='confirm']");

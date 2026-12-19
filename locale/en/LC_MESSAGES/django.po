@@ -134289,3 +134289,59 @@ msgstr "This syllabus was approved automatically by a system setting and is in f
 
 msgid "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."
 msgstr "This syllabus was approved automatically by a system setting and is in force for the current semester."
+
+msgctxt "accounts.syllabus"
+msgid "Bu bölmədə düzəliş tələb olunur."
+msgstr "This section needs corrections."
+
+msgctxt "accounts.syllabus"
+msgid "Təsdiqlənmiş sillabusda bu bölmə tələblərə uyğun qalmalıdır — dəyişiklik saxlanılmadı. Bölməni tam doldurun."
+msgstr "In an approved syllabus this section must keep meeting the requirements — the change was not saved. Complete the section."
+
+msgctxt "appeals.service.create.error"
+msgid "Apellyasiya üçün ən azı bir sual seçin."
+msgstr "Select at least one question for the appeal."
+
+msgctxt "appeals.service.create.error"
+msgid "Sual düzgün seçilməyib."
+msgstr "The question was not selected correctly."
+
+msgctxt "appeals.service.create.error"
+msgid "Bu sual sizin imtahanınızda yoxdur."
+msgstr "This question is not in your exam."
+
+msgctxt "appeals.service.create.error"
+msgid "Eyni sual bir apellyasiyada iki dəfə seçilib."
+msgstr "The same question was selected twice in one appeal."
+
+msgctxt "appeals.service.create.error"
+msgid "Apellyasiyanın səbəb növünü seçin."
+msgstr "Select the reason type for the appeal."
+
+msgctxt "appeals.service.create.error"
+msgid "Apellyasiya şərhi çox qısadır (ən azı {min_length} simvol)."
+msgstr "The appeal comment is too short (at least {min_length} characters)."
+
+msgctxt "appeals.service.create.error"
+msgid "{question_no} nömrəli sual üçün apellyasiya artıq göndərilib. Eyni sualı ikinci dəfə göndərə bilməzsiniz."
+msgstr "An appeal for question {question_no} has already been submitted. You cannot submit the same question twice."
+
+msgctxt "appeals.service.state.error"
+msgid "Apellyasiyanın statusu «{current}» → «{target}» dəyişdirilə bilməz."
+msgstr "The appeal status cannot change from «{current}» to «{target}»."
+
+msgctxt "appeals.notification"
+msgid "\"{exam}\" imtahanının {no} nömrəli sualı üzrə açar düzəlişi geri alındı — əlavə bal çıxarıldı."
+msgstr "The key correction for question {no} of the exam \"{exam}\" was revoked — the extra point was removed."
+
+msgctxt "appeals.notification"
+msgid "\"{exam}\" imtahanının {no} nömrəli sualının cavab açarı düzəldildi — balınız artırıldı."
+msgstr "The answer key for question {no} of the exam \"{exam}\" was corrected — your score was increased."
+
+msgctxt "appeals.notification"
+msgid "\"{exam}\" imtahanının {no} nömrəli sualı üzrə açar {action}: {count} tələbənin balı dəyişdi. {hint}"
+msgstr "Key for question {no} of the exam \"{exam}\" {action}: {count} students' scores changed. {hint}"
+
+msgctxt "appeals.status"
+msgid "Açar düzəldildi — bal verildi"
+msgstr "Key corrected — point awarded"

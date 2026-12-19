@@ -133380,3 +133380,59 @@ msgstr "Bu müfredat sistem ayarıyla otomatik onaylanmıştır ve mevcut dönem
 
 msgid "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."
 msgstr "Bu müfredat sistem ayarıyla otomatik onaylanmıştır ve mevcut dönemde geçerlidir."
+
+msgctxt "accounts.syllabus"
+msgid "Bu bölmədə düzəliş tələb olunur."
+msgstr "Bu bölümde düzeltme gerekiyor."
+
+msgctxt "accounts.syllabus"
+msgid "Təsdiqlənmiş sillabusda bu bölmə tələblərə uyğun qalmalıdır — dəyişiklik saxlanılmadı. Bölməni tam doldurun."
+msgstr "Onaylanmış müfredatta bu bölüm gereklilikleri karşılamaya devam etmelidir — değişiklik kaydedilmedi. Bölümü eksiksiz doldurun."
+
+msgctxt "appeals.service.create.error"
+msgid "Apellyasiya üçün ən azı bir sual seçin."
+msgstr "İtiraz için en az bir soru seçin."
+
+msgctxt "appeals.service.create.error"
+msgid "Sual düzgün seçilməyib."
+msgstr "Soru doğru seçilmedi."
+
+msgctxt "appeals.service.create.error"
+msgid "Bu sual sizin imtahanınızda yoxdur."
+msgstr "Bu soru sınavınızda yok."
+
+msgctxt "appeals.service.create.error"
+msgid "Eyni sual bir apellyasiyada iki dəfə seçilib."
+msgstr "Aynı soru bir itirazda iki kez seçildi."
+
+msgctxt "appeals.service.create.error"
+msgid "Apellyasiyanın səbəb növünü seçin."
+msgstr "İtirazın gerekçe türünü seçin."
+
+msgctxt "appeals.service.create.error"
+msgid "Apellyasiya şərhi çox qısadır (ən azı {min_length} simvol)."
+msgstr "İtiraz açıklaması çok kısa (en az {min_length} karakter)."
+
+msgctxt "appeals.service.create.error"
+msgid "{question_no} nömrəli sual üçün apellyasiya artıq göndərilib. Eyni sualı ikinci dəfə göndərə bilməzsiniz."
+msgstr "{question_no} numaralı soru için itiraz zaten gönderildi. Aynı soruyu ikinci kez gönderemezsiniz."
+
+msgctxt "appeals.service.state.error"
+msgid "Apellyasiyanın statusu «{current}» → «{target}» dəyişdirilə bilməz."
+msgstr "İtiraz durumu «{current}» → «{target}» olarak değiştirilemez."
+
+msgctxt "appeals.notification"
+msgid "\"{exam}\" imtahanının {no} nömrəli sualı üzrə açar düzəlişi geri alındı — əlavə bal çıxarıldı."
+msgstr "\"{exam}\" sınavının {no} numaralı sorusundaki anahtar düzeltmesi geri alındı — ek puan düşüldü."
+
+msgctxt "appeals.notification"
+msgid "\"{exam}\" imtahanının {no} nömrəli sualının cavab açarı düzəldildi — balınız artırıldı."
+msgstr "\"{exam}\" sınavının {no} numaralı sorusunun cevap anahtarı düzeltildi — puanınız artırıldı."
+
+msgctxt "appeals.notification"
+msgid "\"{exam}\" imtahanının {no} nömrəli sualı üzrə açar {action}: {count} tələbənin balı dəyişdi. {hint}"
+msgstr "\"{exam}\" sınavının {no} numaralı sorusunun anahtarı {action}: {count} öğrencinin puanı değişti. {hint}"
+
+msgctxt "appeals.status"
+msgid "Açar düzəldildi — bal verildi"
+msgstr "Anahtar düzeltildi — puan verildi"

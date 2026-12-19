@@ -14,6 +14,7 @@ adı kimi verilir — hex şablonda deyil, CSS tokenindədir.
 
 from __future__ import annotations
 
+from django.utils import timezone
 from django.utils.translation import pgettext_lazy
 
 from apps.syllabus.models import ReviewDecision, SyllabusReview
@@ -73,7 +74,8 @@ _DECISION_EVENTS = {
 
 
 def _stamp(moment) -> str:
-    return moment.strftime("%d.%m.%Y, %H:%M") if moment else ""
+    # QA 2026-12-19 (H/B7): vaxt yerli saatla (əvvəl UTC — 4 saat geri görünürdü).
+    return timezone.localtime(moment).strftime("%d.%m.%Y, %H:%M") if moment else ""
 
 
 def _info_body(data: dict) -> str:

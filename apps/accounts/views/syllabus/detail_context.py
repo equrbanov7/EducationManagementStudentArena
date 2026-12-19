@@ -39,6 +39,7 @@ faylı bilərəkdən redaktə etmək lazımdır.
 from __future__ import annotations
 
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import pgettext_lazy
 
 from apps.syllabus.public import (
@@ -108,7 +109,12 @@ def _approver_text(version) -> str:
     who = _person(version.approved_by)
     if version.approved_at is None:
         return who or _DASH
-    stamp = version.approved_at.strftime("%d.%m.%Y")
+    stamp = timezone.localtime(version.approved_at).strftime("%d.%m.%Y")
+    if not who:
+        # QA 2026-12-19 (H/B6): avtomatik / təkrar istifadə ilə təsdiqdə yalnız tarix yox, necə təsdiqləndiyi də.
+        from apps.syllabus.public import reuse_approval_note
+
+        who = reuse_approval_note(version)
     return f"{who}, {stamp}" if who else stamp
 
 

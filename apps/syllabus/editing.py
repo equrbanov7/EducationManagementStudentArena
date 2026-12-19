@@ -19,6 +19,31 @@ def approved_edits_enabled(version):
     )
 
 
+def revision_or_conflict(raw, row, conflict):
+    """Autosave-in ``revision``-u: rəqəm deyilsə 500 yox, ``conflict`` (409 → redaktor yenidən yükləyir)."""
+    try:
+        return None if raw is None else int(raw)
+    except (TypeError, ValueError):
+        raise conflict(row.revision) from None
+
+
+def section_ok(version, section_id, report) -> bool:
+    """Təsdiqlənmiş versiyada bölmə yazıdan ƏVVƏL qaydaya uyğun idimi (``guard`` üçün)."""
+    if version.status != SyllabusStatus.APPROVED.value:
+        return False
+    return bool(report(version).sections.get(section_id))
+
+
+def guard(*, version, section_id, was_complete, report):
+    """QA 2026-12-19 (H/B13): təsdiqlənmiş versiyada bölməni QAYDAYA UYĞUN halından natamam hala salan düzəliş qəbul
+    edilmir — əvvəl versiya «Təsdiqlənib» qalırdı, amma jurnal/PDF qaydanı pozan məzmunla işləyirdi.
+    Onsuz da natamam olan (köhnə köçürülmüş) bölmədə düzəliş bloklanmır. Rədd tranzaksiyanı geri qaytarır."""
+    from .state_machine import TransitionDenied
+
+    if was_complete and not report(version).sections.get(section_id):
+        raise TransitionDenied("approved_edit.incomplete", params={"section": section_id})
+
+
 def record_approved_edit(*, version, row, old_data, actor, request=None):
     """Status/pointer dəyişmir; əvvəlki məzmun və təsdiq mənşəyi auditdə saxlanılır."""
     old_approval = {

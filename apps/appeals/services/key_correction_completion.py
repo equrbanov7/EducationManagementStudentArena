@@ -68,12 +68,7 @@ def apply_active_key_corrections(attempt):
 
 
 def _apply_one(correction, attempt, answer):
-    selected = keys._selected_ids(answer)
-    eligible = (
-        selected
-        and selected == set(correction.corrected_option_ids)
-        and selected != keys._delivered_correct_ids(answer)
-    )
+    eligible = keys.credit_due(answer, correction.corrected_option_ids)
     credit = None
     if eligible and not correction.credits.filter(attempt_id=attempt.pk).exists():
         before = keys._effective_scores([attempt])[attempt.pk]

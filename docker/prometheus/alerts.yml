@@ -234,9 +234,13 @@ groups:
           summary: "Konteyner itib: {{ $labels.svc }}"
           description: "{{ $labels.svc }} xidmətinin heç bir konteyneri 1 dəqiqədən çoxdur cAdvisor-da görünmür."
 
+      # 2026-12-19 (K): əvvəl `increase(container_start_time_seconds[10m]) > 3` idi — start_time saniyə ilə
+      # VAXT DAMĞASIDIR, increase() restart sayını yox, iki start arasındakı saniyəni verir (yüzlərlə/minlərlə),
+      # yəni TƏK restart da «dövrə» sayılırdı: 12-18 Prometheus-un hər OOM restartı və 23:27 planlı reboot-da
+      # «FIRING:37 ContainerRestartLoop» kritik məktubu. changes() start sayını sayır → həqiqətən 3+ start.
       - alert: ContainerRestartLoop
         expr: >
-          increase(container_start_time_seconds{name=~"emsarena-.+|educationmanagementstudentarena-.+"}[10m]) > 3
+          changes(container_start_time_seconds{name=~"emsarena-.+|educationmanagementstudentarena-.+"}[10m]) >= 3
         labels:
           severity: critical
         annotations:

@@ -16,6 +16,35 @@ from .pagination import clamp_page, paginated_data
 #: cAdvisor-da izlədiyimiz konteyner adları nümunəsi.
 CONTAINER_RE = 'name=~"emsarena-.+|educationmanagementstudentarena-.+"'
 
+#: 2026-12-19 (K): host yenidən yüklənəndə (planlı reboot, enerji kəsilməsi) bütün konteynerlər eyni anda
+#: start olur — 12-18 23:27 UTC reboot-u panelə «40 dəfə yenidən başlayıb» yazdırdı (37-si reboot idi).
+#: Başlama vaxtı host boot-undan bu qədər saniyə sonraya qədər olan start «boot» sayılır, restart yox.
+BOOT_GRACE_SECONDS = 900
+
+
+def container_restarts_promql(selector: str, *, by_name: bool = False) -> str:
+    """Son 24 saatda konteynerlərin YERİNDƏ yenidən başlamaları (host boot-u ilə gələnlər çıxılır).
+
+    * ``container_start_time_seconds`` konteyner (cAdvisor ``id``) başına seriyadır; rolling deploy yeni
+      konteyner = yeni seriya yaradır, ona görə deploy-lar burada SAYILMIR — yalnız eyni konteynerin
+      start vaxtının dəyişməsi (çökmə + restart policy, OOM, ``docker restart``, autoheal, host reboot).
+    * Host reboot-u çıxmaq üçün dəyər əvəzinə ``|start − SON boot vaxtı|`` izlənilir (``@ end()`` — boot
+      vaxtı sorğu anındakı dəyərdir, subquery addımındakı yox: reboot-dan sonra ilk scrape-lərdə köhnə
+      boot dəyəri ilə yeni start-ın qarışması restart sayılmasın) və boot-a ``BOOT_GRACE_SECONDS``-dən
+      yaxın nümunələr atılır; ``changes()`` qalan nümunələrdə yalnız real restartları görür.
+      node_exporter yoxdursa (boot vaxtı bilinmir) xam say qaytarılır.
+    """
+    by = " by (name) " if by_name else ""
+    filtered = (
+        f"(abs(container_start_time_seconds{{{selector}}} - on() group_left() max(node_boot_time_seconds @ end()))"
+        f" > {BOOT_GRACE_SECONDS})"
+    )
+    return (
+        f"sum{by}(changes({filtered}[24h:30s]))"
+        f" or sum{by}(changes(container_start_time_seconds{{{selector}}}[24h]))"
+    )
+
+
 #: UI vaxt-aralığı seçicisinin təhlükəsiz addımları.
 RANGE_STEPS = {
     300: "15s",
@@ -198,7 +227,7 @@ def containers_section(*, page: int = 1, page_size: int = 25) -> dict:
     memory = _metric_map(f"sum by (name) (container_memory_working_set_bytes{{{selector}}})")
     mem_limit = _metric_map(f"sum by (name) (container_spec_memory_limit_bytes{{{selector}}})")
     started = _metric_map(f"max by (name) (container_start_time_seconds{{{selector}}})")
-    restarts = _metric_map(f"changes(container_start_time_seconds{{{selector}}}[24h])")
+    restarts = _metric_map(container_restarts_promql(selector, by_name=True))
     net_rx = _metric_map(f"sum by (name) (rate(container_network_receive_bytes_total{{{selector}}}[5m]))")
     net_tx = _metric_map(f"sum by (name) (rate(container_network_transmit_bytes_total{{{selector}}}[5m]))")
     oom = _metric_map(f"sum by (name) (container_oom_events_total{{{selector}}})")

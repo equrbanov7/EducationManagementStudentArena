@@ -15,7 +15,7 @@ from ...constants import (
     APPEAL_STATUS_CHOICES,
     APPEAL_STATUS_UNDER_REVIEW,
 )
-from ...models import Appeal
+from ...models import Appeal, KeyCorrectionCredit
 from ...services import (
     appeal_item_result_visible_to_student,
     can_view_appeal,
@@ -112,6 +112,12 @@ def appeal_detail(request, appeal_id):
 
     items = list(appeal.items.all())
     hidden_owner_decisions = False
+    # QA 2026-12-19 (F/B6): sual açar düzəlişi ilə bal alıbsa «Rədd edildi» yazmaq yanlışdır — nəticədə bal artıb.
+    key_credited = set(
+        KeyCorrectionCredit.objects.filter(attempt_id=appeal.attempt_id, reverted=False).values_list(
+            "question_id", flat=True
+        )
+    )
     for item in items:
         item.student_result_hidden = is_owner and not appeal_item_result_visible_to_student(item)
         if item.student_result_hidden:
@@ -123,6 +129,9 @@ def appeal_detail(request, appeal_id):
             item.student_display_status,
             item.get_status_display(),
         )
+        if not item.student_result_hidden and item.question_id in key_credited:
+            item.student_display_status = APPEAL_ITEM_STATUS_ACCEPTED
+            item.student_display_status_label = pgettext("appeals.status", "Açar düzəldildi — bal verildi")
     appeal_display_status = APPEAL_STATUS_UNDER_REVIEW if hidden_owner_decisions else appeal.status
     appeal_display_status_label = APPEAL_STATUS_LABELS.get(appeal_display_status, appeal.get_status_display())
     score_fn = student_visible_effective_test_score if is_owner else effective_test_score

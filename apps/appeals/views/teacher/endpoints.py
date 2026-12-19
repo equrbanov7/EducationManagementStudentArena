@@ -242,6 +242,11 @@ def manage_appeals(request):
     return render(request, "appeals/partials/_manage_appeals_body.html", context)
 
 
+def _unchanged(item, decision, response_text):
+    target = APPEAL_ITEM_STATUS_ACCEPTED if decision == "accept" else APPEAL_ITEM_STATUS_REJECTED
+    return item.status == target and (item.reviewer_response or "").strip() == response_text
+
+
 def _apply_review_decisions(request, appeal, decisions, *, teacher=None):
     """Bütün qərarları TƏK tranzaksiyada tətbiq et (Audit 2026-09-28 EXA-05).
 
@@ -400,6 +405,11 @@ def review_appeal(request, appeal_id):
                 missing_response = True
                 continue
             was_decided = item.status in final_item_statuses
+            if was_decided and _unchanged(item, decision, response_text):
+                # QA 2026-12-19 (F/B3): dəyişməyən qərarın təkrar saxlanması yenidən qərar DEYİL — əvvəl hər
+                # «Yadda saxla» bütün sualları geri alıb təzədən qərarlaşdırırdı: 5 dəqiqəlik pəncərə sonsuz uzanır,
+                # ledger-ə artıq sətirlər yazılır, qərar yazısında bal «11→12» kimi görünürdü.
+                continue
             decisions.append((item, decision, response_text, was_decided))
 
         if undecided_count > 0:

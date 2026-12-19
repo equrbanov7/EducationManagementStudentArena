@@ -78,6 +78,29 @@ def _delivered_correct_ids(answer):
     return {option.id for option in answer.question.options.all() if option.is_correct}
 
 
+def _answer_mode(answer):
+    snapshot = getattr(answer, "question_snapshot", None)
+    mode = snapshot.get("answer_mode") if isinstance(snapshot, dict) else None
+    return mode or getattr(answer.question, "answer_mode", "") or ""
+
+
+def credit_due(answer, corrected) -> bool:
+    """Düzəlmiş açarla bu cavab bal almalıdırmı (əvvəlki açarla almamışdısa).
+
+    QA 2026-12-19 (F/B4): sual tələbəyə TƏKCAVABLI (radio) çatdırılıbsa tələbə yalnız bir variant seçə bilirdi —
+    «A və B ikisi də düzgündür» düzəlişində A və ya B seçən hər kəs bal almalıdır. Əvvəl seçim bütün açarla
+    tam üst-üstə düşməli idi, ona görə çox-variantlı düzəliş heç kimə bal vermirdi. Çoxcavablı (checkbox) sualda
+    qayda dəyişmir: seçim yeni açarla tam eyni olmalıdır.
+    """
+    selected = _selected_ids(answer)
+    corrected = {int(value) for value in corrected}
+    if not selected or selected == _delivered_correct_ids(answer):
+        return False
+    if _answer_mode(answer) != "multiple":
+        return len(selected) == 1 and selected <= corrected
+    return selected == corrected
+
+
 def key_option_choices(answer, question):
     """Açar düzəlişi formu üçün variantlar — çatdırılan snapshot-dan (yoxdursa canlı sual).
 
@@ -274,8 +297,7 @@ def apply_key_correction(item, *, reviewer, corrected_option_ids, reason, reques
     answers = _question_answers(question)
     eligible = []
     for answer in answers:
-        selected = _selected_ids(answer)
-        if selected and selected == corrected and selected != _delivered_correct_ids(answer):
+        if credit_due(answer, corrected):
             eligible.append(answer)
     attempts = [answer.attempt for answer in eligible]
     before = _effective_scores(attempts)

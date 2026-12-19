@@ -12,6 +12,7 @@ Beləliklə tələbənin, kafedra müdirinin və müəllimin gördüyü mətn EY
 
 from __future__ import annotations
 
+from django.utils import timezone
 from django.utils.translation import pgettext_lazy
 
 from apps.syllabus.public import BLOCK_TITLES, SyllabusStatus, build_preview_blocks  # noqa: F401  (geriyə-uyğun ad)
@@ -51,6 +52,19 @@ APPROVED_BANNER_NO_SELFWORK = pgettext_lazy(
 )
 
 
+def _event_text(event) -> str:
+    """Tarixçə sətri: versiya → status; baxış hadisəsi → qərarın adı (+ səbəb). QA 2026-12-19 (H/B12): əvvəl yalnız
+    səbəb yazılırdı — «göndərildi / baxışa götürüldü» sətirləri mətnsiz qalırdı."""
+    from apps.syllabus.models import ReviewDecision
+
+    if event.get("kind") == "version":
+        return str(SyllabusStatus(event["status"]).label)
+    decision = event.get("decision") or ""
+    label = str(ReviewDecision(decision).label) if decision in ReviewDecision.values else ""
+    reason = str(event.get("reason") or "").strip()
+    return f"{label}: {reason}" if label and reason else (label or reason)
+
+
 def banner_for(status, rule) -> str:
     """Statusun izah banneri — sərbəst işsiz qaydada təsdiq mətnində sərbəst iş çəkilmir."""
     if status == SyllabusStatus.APPROVED.value and not rule.selfwork:
@@ -76,13 +90,10 @@ def build_preview_payload(syllabus) -> dict:
         history.append(
             {
                 "version": event.get("version", ""),
-                "what": (
-                    str(SyllabusStatus(event["status"]).label)
-                    if event.get("kind") == "version"
-                    else str(event.get("reason") or "")
-                ),
+                "what": _event_text(event),
                 "who": who,
-                "at": event["at"].strftime("%d.%m.%Y %H:%M") if event.get("at") else "",
+                # QA 2026-12-19 (H/B12): yerli saat (əvvəl UTC).
+                "at": timezone.localtime(event["at"]).strftime("%d.%m.%Y %H:%M") if event.get("at") else "",
             }
         )
 

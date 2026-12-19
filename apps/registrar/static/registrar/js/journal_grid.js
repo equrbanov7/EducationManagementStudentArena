@@ -304,12 +304,19 @@
     // (2 saat pəncərəsi, bu-gün) bərpadan sonra da öz yerindədir.
     var page = document.querySelector(".jd-page");
     // QA 2026-12-19 (D/B1): açar istifadəçiyə bağlıdır — ortaq kompüterdə başqasının qalmış qaralaması növbəti
-    // istifadəçinin adı ilə yazılmasın. Köhnə açar (`jdDraft:<açılış>`) bir dəfə bu istifadəçiyə köçürülür ki,
-    // yeniləmə anında gözləyən qaralama itməsin.
+    // istifadəçinin adı ilə yazılmasın.
+    // QA 2026-12-19 (D/B2, sahib: «ən həssas hissə jurnaldır»): HƏR TABIN ÖZ açarı var (`…:t:<tab>`). Əvvəl bütün
+    // tablar bir açarı paylaşırdı — yazısını bitirən tab onu silir, başqa tabın internetsiz qalmış xanaları
+    // brauzerdən itirdi. İndi tab yalnız ÖZ açarını silir. Açılışda bu istifadəçinin bu jurnal üzrə BÜTÜN qaralamaları
+    // (başqa tablar, bağlanmış/çökmüş tablar, köhnə formatlı açarlar) birləşdirilir: ekrandan fərqli (köhnəlməmiş)
+    // xanalar bu taba alınır, öz açarına yazılır və avtomatik göndərilir; yalnız bundan sonra köhnə açarlar silinir —
+    // xana heç vaxt «heç kimin açarında» qalmır.
     var offeringKey = page ? page.getAttribute("data-offering-id") || "" : "";
     var userKey = page ? page.getAttribute("data-user-id") || "" : "";
     var legacyDraftKey = "jdDraft:" + offeringKey;
-    var draftKey = userKey ? "jdDraft:" + userKey + ":" + offeringKey : legacyDraftKey;
+    var draftBase = userKey ? "jdDraft:" + userKey + ":" + offeringKey : legacyDraftKey;
+    var tabId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    var draftKey = draftBase + ":t:" + tabId;
     var dirty = false;
 
     function markDirty() {
@@ -327,7 +334,7 @@
 
     function saveDraft() {
         try {
-            var data = {};
+            var data = { __at: Date.now() };
             draftForms().forEach(function (form) {
                 form.querySelectorAll("input[name], select[name]").forEach(function (field) {
                     if (field.type === "hidden" && field.name === "csrfmiddlewaretoken") return;
@@ -339,64 +346,49 @@
         } catch (err) { /* localStorage bağlı ola bilər */ }
     }
 
+    // Açar axtarışı və qaralamanın formaya tətbiqi ayrıca modulda (journal_grid_draft_store.js, ölçü büdcəsi).
+    var store = window.EMSJournalDraftStore;
+
+    function otherDraftKeys() {
+        return store.otherKeys({ own: draftKey, base: draftBase, legacy: legacyDraftKey, user: userKey });
+    }
+
+    function readDraft(key) {
+        return store.read(key);
+    }
+
+    function applyDraft(data, taken) {
+        return store.apply(draftForms(), data, taken);
+    }
+
     function restoreDraft() {
-        var raw = null;
-        try {
-            raw = window.localStorage.getItem(draftKey);
-            if (!raw && draftKey !== legacyDraftKey) {
-                raw = window.localStorage.getItem(legacyDraftKey);
-                window.localStorage.removeItem(legacyDraftKey);
-                if (raw) window.localStorage.setItem(draftKey, raw);
-            }
-        } catch (err) { /* ignore */ }
-        if (!raw) return;
-        var data;
-        try {
-            data = JSON.parse(raw);
-        } catch (err) {
-            return;
-        }
-        var changed = false;
-        // 2026-12-02: qaralama yazılandan sonra serverdə dəyişmiş xana (başqa vərəq / cihaz yazıb) BƏRPA OLUNMUR —
-        // qaralamadakı `orig__` (o anda gördüyüm dəyər) təzə render olunandan fərqlidirsə xana atlanır.
-        var stale = {};
-        // 2026-12-08: qaralamadakı `origsent__` (cavabı itən öz göndərişim) bazadakı dəyərlə eynidirsə xana köhnəlməyib —
-        // server həmin yazını almışdı; bərpa olunur və təzə `orig__` ilə göndərilir.
-        // Midterm xanası (2026-12-09): `korig__`/`korigsent__`; açar forma üzrədir (dərs və komponent id-si eyni ola bilər).
-        draftForms().forEach(function (form, index) {
-            form.querySelectorAll("input[data-jd-orig]").forEach(function (field) {
-                if (!(field.name in data) || data[field.name] === field.value) return;
-                var key = field.name.slice(field.name.indexOf("__") + 2);
-                var sent = String(data[field.name.replace("orig__", "origsent__")] || "").split(";");
-                if (!field.value || sent.indexOf(field.value) < 0) stale[index + ":" + key] = true;
+        var drafts = otherDraftKeys()
+            .map(function (key) {
+                return { key: key, data: readDraft(key) };
+            })
+            .sort(function (a, b) {
+                return ((b.data && b.data.__at) || 0) - ((a.data && a.data.__at) || 0); // ən yenisi qalib gəlir
             });
-        });
-        function cellOf(name) {
-            var parts = name.split("__");
-            return parts.length === 3 ? parts[1] + "__" + parts[2] : "";
-        }
-        draftForms().forEach(function (form, index) {
-            form.querySelectorAll("input[name], select[name]").forEach(function (field) {
-                if (!(field.name in data)) return;
-                if (field.type === "hidden" && field.name === "csrfmiddlewaretoken") return;
-                if (field.name === "action") return;
-                if (field.hasAttribute("data-jd-orig")) return; // «gördüyüm dəyər» həmişə təzə render olunandır
-                if (stale[index + ":" + cellOf(field.name)]) return;
-                if (field.value !== data[field.name]) {
-                    field.value = data[field.name];
-                    changed = true;
-                }
-            });
+        if (!drafts.length) return;
+        var taken = {};
+        var changed = 0;
+        drafts.forEach(function (item) {
+            if (item.data) changed += applyDraft(item.data, taken);
         });
         if (changed) {
             dirty = true;
             repaintFromState();
-        } else {
-            // Qaralamada ekrandakından fərqli heç nə yoxdur (yazılıb və ya serverdə daha yenisi var) — silinir.
-            clearDraft();
+            saveDraft(); // alınan xanalar ƏVVƏLCƏ öz açarımıza yazılır…
         }
+        // …yalnız sonra köhnə açarlar silinir (dəyişiklik verməyənlər — yazılıb və ya köhnəlib — da silinir).
+        try {
+            drafts.forEach(function (item) {
+                window.localStorage.removeItem(item.key);
+            });
+        } catch (err) { /* ignore */ }
     }
 
+    // Yalnız BU tabın açarı silinir — başqa tabın qaralamasına toxunulmur (D/B2).
     function clearDraft() {
         dirty = false;
         try {

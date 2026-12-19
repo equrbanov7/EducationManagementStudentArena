@@ -134492,3 +134492,59 @@ msgstr "Этот силлабус утверждён автоматически 
 
 msgid "Bu sillabus sistem tənzimləməsi ilə avtomatik təsdiqlənib və cari semestrdə qüvvədədir."
 msgstr "Этот силлабус утверждён автоматически по системной настройке и действует в текущем семестре."
+
+msgctxt "accounts.syllabus"
+msgid "Bu bölmədə düzəliş tələb olunur."
+msgstr "В этом разделе требуются исправления."
+
+msgctxt "accounts.syllabus"
+msgid "Təsdiqlənmiş sillabusda bu bölmə tələblərə uyğun qalmalıdır — dəyişiklik saxlanılmadı. Bölməni tam doldurun."
+msgstr "В утверждённом силлабусе этот раздел должен соответствовать требованиям — изменение не сохранено. Заполните раздел полностью."
+
+msgctxt "appeals.service.create.error"
+msgid "Apellyasiya üçün ən azı bir sual seçin."
+msgstr "Выберите хотя бы один вопрос для апелляции."
+
+msgctxt "appeals.service.create.error"
+msgid "Sual düzgün seçilməyib."
+msgstr "Вопрос выбран неверно."
+
+msgctxt "appeals.service.create.error"
+msgid "Bu sual sizin imtahanınızda yoxdur."
+msgstr "Этого вопроса нет в вашем экзамене."
+
+msgctxt "appeals.service.create.error"
+msgid "Eyni sual bir apellyasiyada iki dəfə seçilib."
+msgstr "Один и тот же вопрос выбран в апелляции дважды."
+
+msgctxt "appeals.service.create.error"
+msgid "Apellyasiyanın səbəb növünü seçin."
+msgstr "Выберите тип причины апелляции."
+
+msgctxt "appeals.service.create.error"
+msgid "Apellyasiya şərhi çox qısadır (ən azı {min_length} simvol)."
+msgstr "Комментарий к апелляции слишком короткий (не менее {min_length} символов)."
+
+msgctxt "appeals.service.create.error"
+msgid "{question_no} nömrəli sual üçün apellyasiya artıq göndərilib. Eyni sualı ikinci dəfə göndərə bilməzsiniz."
+msgstr "Апелляция по вопросу № {question_no} уже отправлена. Нельзя отправить один и тот же вопрос дважды."
+
+msgctxt "appeals.service.state.error"
+msgid "Apellyasiyanın statusu «{current}» → «{target}» dəyişdirilə bilməz."
+msgstr "Статус апелляции нельзя изменить с «{current}» на «{target}»."
+
+msgctxt "appeals.notification"
+msgid "\"{exam}\" imtahanının {no} nömrəli sualı üzrə açar düzəlişi geri alındı — əlavə bal çıxarıldı."
+msgstr "Исправление ключа по вопросу № {no} экзамена \"{exam}\" отменено — дополнительный балл снят."
+
+msgctxt "appeals.notification"
+msgid "\"{exam}\" imtahanının {no} nömrəli sualının cavab açarı düzəldildi — balınız artırıldı."
+msgstr "Ключ ответа на вопрос № {no} экзамена \"{exam}\" исправлен — ваш балл повышен."
+
+msgctxt "appeals.notification"
+msgid "\"{exam}\" imtahanının {no} nömrəli sualı üzrə açar {action}: {count} tələbənin balı dəyişdi. {hint}"
+msgstr "Ключ по вопросу № {no} экзамена \"{exam}\" {action}: баллы {count} студентов изменились. {hint}"
+
+msgctxt "appeals.status"
+msgid "Açar düzəldildi — bal verildi"
+msgstr "Ключ исправлен — балл начислен"

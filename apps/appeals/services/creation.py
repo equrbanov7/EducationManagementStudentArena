@@ -20,10 +20,14 @@ from apps.appeals.models import Appeal, AppealItem
 
 
 def _already_appealed_message(item):
-    question_no = getattr(item.question, "order", None) or item.question_id
+    from .numbering import student_question_no
+
+    question_no = student_question_no(
+        item.appeal.attempt_id, item.question_id, fallback=getattr(item.question, "order", None)
+    )
     return pgettext(
         "appeals.service.create.error",
-        "{question_no}-ci sual üçün apellyasiya artıq göndərilib. Eyni sualı ikinci dəfə göndərə bilməzsiniz.",
+        "{question_no} nömrəli sual üçün apellyasiya artıq göndərilib. Eyni sualı ikinci dəfə göndərə bilməzsiniz.",
     ).format(question_no=question_no)
 
 
@@ -33,7 +37,7 @@ def _clean_items(attempt, items):
     Qaytarır: təmizlənmiş item siyahısı (answer obyekti də əlavə edilmiş).
     """
     if not items:
-        raise ValidationError(pgettext("appeals.service.create.error", "no_items"))
+        raise ValidationError(pgettext("appeals.service.create.error", "Apellyasiya üçün ən azı bir sual seçin."))
 
     # Bu attempt-ə təqdim olunmuş sualların id → answer xəritəsi.
     delivered = {answer.question_id: answer for answer in attempt.answers.select_related("question").all()}
@@ -44,26 +48,28 @@ def _clean_items(attempt, items):
         try:
             question_id = int(raw.get("question_id"))
         except (TypeError, ValueError):
-            raise ValidationError(pgettext("appeals.service.create.error", "invalid_question"))
+            raise ValidationError(pgettext("appeals.service.create.error", "Sual düzgün seçilməyib."))
 
         if question_id not in delivered:
             # Student yalnız ona təqdim olunmuş sualı apellyasiya edə bilər.
-            raise ValidationError(pgettext("appeals.service.create.error", "question_not_in_attempt"))
+            raise ValidationError(pgettext("appeals.service.create.error", "Bu sual sizin imtahanınızda yoxdur."))
 
         if question_id in seen_question_ids:
-            raise ValidationError(pgettext("appeals.service.create.error", "duplicate_question"))
+            raise ValidationError(
+                pgettext("appeals.service.create.error", "Eyni sual bir apellyasiyada iki dəfə seçilib.")
+            )
         seen_question_ids.add(question_id)
 
         appeal_type = (raw.get("appeal_type") or "").strip()
         if appeal_type not in APPEAL_TYPE_VALUES:
-            raise ValidationError(pgettext("appeals.service.create.error", "invalid_appeal_type"))
+            raise ValidationError(pgettext("appeals.service.create.error", "Apellyasiyanın səbəb növünü seçin."))
 
         comment = (raw.get("comment") or "").strip()
         if len(comment) < APPEAL_MIN_COMMENT_LENGTH:
             raise ValidationError(
-                pgettext("appeals.service.create.error", "comment_too_short").format(
-                    min_length=APPEAL_MIN_COMMENT_LENGTH
-                )
+                pgettext(
+                    "appeals.service.create.error", "Apellyasiya şərhi çox qısadır (ən azı {min_length} simvol)."
+                ).format(min_length=APPEAL_MIN_COMMENT_LENGTH)
             )
         if len(comment) > APPEAL_MAX_COMMENT_LENGTH:
             raise ValidationError(
@@ -82,7 +88,7 @@ def _clean_items(attempt, items):
         )
 
     existing_item = (
-        AppealItem.objects.select_related("question")
+        AppealItem.objects.select_related("question", "appeal")
         .filter(appeal__attempt=attempt, question_id__in=seen_question_ids)
         .order_by("question__order", "question_id", "id")
         .first()
