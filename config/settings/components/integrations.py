@@ -65,7 +65,7 @@ CODING_RUN_MAX_CONCURRENT_PER_USER = os.getenv("CODING_RUN_MAX_CONCURRENT_PER_US
 # HTTP timeout-a düşməsin. 0 = qapı yoxdur (lokal/test).
 CODING_RUNNER_MAX_CONCURRENT = os.getenv("CODING_RUNNER_MAX_CONCURRENT", "0")
 # «İşlət» yer üçün bu qədər gözləyir, sonra 429 + avtomatik təkrar; «Təhvil ver» uzun gözləyir.
-CODING_RUN_SLOT_WAIT_SECONDS = os.getenv("CODING_RUN_SLOT_WAIT_SECONDS", "1")
+CODING_RUN_SLOT_WAIT_SECONDS = os.getenv("CODING_RUN_SLOT_WAIT_SECONDS", "0.5")
 CODING_RUNNER_SLOT_WAIT_SECONDS = os.getenv("CODING_RUNNER_SLOT_WAIT_SECONDS", "120")
 # Dil çəkisi: bir icra neçə qapı yeri tutur (``"java:4,cpp:2"``). JVM/javac 2 CPU-da paralel çox olanda
 # Piston-un 10 s kompilyasiya limitinə düşür (bench 2026-12-19) — Java eyni anda az işləsin.

@@ -41,10 +41,11 @@ def test_app_runner_gate_matches_piston_job_slots():
     piston_env = compose["services"]["piston"]["environment"]
 
     def default(value):
-        return re.fullmatch(r"\$\{[A-Z_]+:-(\w+)\}", str(value)).group(1)
+        return re.fullmatch(r"\$\{[A-Z_]+:-([\w:.]+)\}", str(value)).group(1)
 
     assert default(app_env["CODING_RUNNER_MAX_CONCURRENT"]) == default(piston_env["PISTON_MAX_CONCURRENT_JOBS"])
     assert default(app_env["CODING_EXECUTION_BACKEND"]) == "piston"
+    assert default(app_env["CODING_RUNNER_LANGUAGE_WEIGHTS"]) == "java:2"  # bench 2026-12-19: ≤ 8 paralel Java
     assert default(app_env["CODING_PISTON_URL"].replace("http://piston:2000/api/v2", "local")) == "local"
 
 

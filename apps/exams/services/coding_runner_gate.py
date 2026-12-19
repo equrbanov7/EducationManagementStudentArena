@@ -31,7 +31,9 @@ from django.utils.translation import pgettext
 GATE_PREFIX = "coding:runner:gate:"
 # Bir icra ən çox ``time_limit + 15`` s × 3 cəhd çəkir; yer ondan uzun tutulmur.
 SLOT_TTL_SECONDS = 120
-RETRY_AFTER_SECONDS = 2
+# Brauzer (runner.js) 429-dan sonra özü təkrar yoxlayır (≤ 5 s qəbul edir). 4 s + 0,5 s gözləmə: Java dolu
+# olanda 200 tələbənin təkrar sorğuları app thread-lərinin ~20-sini tutur (2 s + 1 s ilə ~65 idi).
+RETRY_AFTER_SECONDS = 4
 
 
 @dataclass
@@ -56,7 +58,10 @@ def capacity() -> int:
 
 def run_wait_seconds() -> float:
     """«İşlət» yer üçün nə qədər gözləsin — sonra 429 (brauzer özü təkrar yoxlayır)."""
-    return float(_int_setting("CODING_RUN_SLOT_WAIT_SECONDS", 1))
+    try:
+        return max(float(getattr(settings, "CODING_RUN_SLOT_WAIT_SECONDS", 0.5)), 0.0)
+    except (TypeError, ValueError):
+        return 0.5
 
 
 def busy_message() -> str:

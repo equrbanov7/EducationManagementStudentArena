@@ -186,6 +186,7 @@ class RunEndpointBusyTests(_CodingFixture, TestCase):
         piston.assert_not_called()
         self.assertEqual(response.status_code, 429)
         self.assertEqual(response.json()["retry_after_seconds"], gate.RETRY_AFTER_SECONDS)
+        self.assertLessEqual(gate.RETRY_AFTER_SECONDS, 5)  # runner.js yalnız ≤ 5 s-i avtomatik təkrar edir
         self.assertEqual(response["Retry-After"], str(gate.RETRY_AFTER_SECONDS))
 
     def test_run_executes_when_slot_free(self):

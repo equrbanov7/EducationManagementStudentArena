@@ -286,6 +286,9 @@ x-app-env: &app-env
   CODING_PISTON_AUTH_TOKEN: ${CODING_PISTON_AUTH_TOKEN:-}
   CODING_RUNNER_MAX_CONCURRENT: ${CODING_RUNNER_MAX_CONCURRENT:-16}
   CODING_RUNNER_SLOT_WAIT_SECONDS: ${CODING_RUNNER_SLOT_WAIT_SECONDS:-120}
+  # Java (JVM + javac) CPU-ya acdır: 2 CPU-da 16 paralel Java-nın 95%-i öldürülürdü, 8 paralel hamısı uğurlu
+  # (bench 2026-12-19) → Java 2 yer tutur (eyni anda ≤ 8 Java).
+  CODING_RUNNER_LANGUAGE_WEIGHTS: ${CODING_RUNNER_LANGUAGE_WEIGHTS:-java:2}
 
 services:
 
@@ -729,7 +732,7 @@ services:
       # Piston URL / qapı ayarları x-app-env-dədir (təhvili celery_worker_heavy qiymətləndirir).
       CODING_RUN_RATE_LIMIT_PER_MINUTE: ${CODING_RUN_RATE_LIMIT_PER_MINUTE:-600}
       CODING_RUN_MAX_CONCURRENT_PER_USER: ${CODING_RUN_MAX_CONCURRENT_PER_USER:-2}
-      CODING_RUN_SLOT_WAIT_SECONDS: ${CODING_RUN_SLOT_WAIT_SECONDS:-1}
+      CODING_RUN_SLOT_WAIT_SECONDS: ${CODING_RUN_SLOT_WAIT_SECONDS:-0.5}
       CODING_SUBMIT_DEFERRED_GRADING: ${CODING_SUBMIT_DEFERRED_GRADING:-True}
     volumes:
       - media_data:/app/media
@@ -1578,7 +1581,9 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "${PISTON_CPU_LIMIT:-2.0}"
+          # 4 CPU (2026-12-19 bench: Java 1,6 → 3,5 icra/s). cpu_shares 256 — CPU-ya rəqabət olanda app
+          # (1024) üstündür, yəni Piston yalnız boş nüvələri işlədir.
+          cpus: "${PISTON_CPU_LIMIT:-4.0}"
           memory: ${PISTON_MEM_LIMIT:-4096M}
     healthcheck:
       test:
