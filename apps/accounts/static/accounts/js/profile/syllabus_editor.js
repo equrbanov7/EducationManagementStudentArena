@@ -112,6 +112,32 @@
         return panel ? panel.getAttribute("data-syl-panel") : null;
     }
 
+    /* QA 2026-12-19 (H/B1): struktur bölməsinin (nəticələr / sərbəst iş) yenidən yüklənməsi müəllim YAZARKƏN
+       edilmir — əvvəl 0,8 s fasilədən sonra bölmə yenidən çəkilir, fokus itir, sonrakı hərflər heç yerə getmirdi
+       (ard-arda «+ nəticə» də sətir itirirdi). Yükləmə yazı bitəndə (fokus mətn sahəsindən çıxanda) edilir. */
+    var pendingReload = false;
+
+    function typing(el) {
+        var node = document.activeElement;
+        if (!el || !node || !el.contains(node)) {
+            return false;
+        }
+        if (node.tagName === "TEXTAREA") {
+            return true;
+        }
+        return node.tagName === "INPUT" && /^(text|search|number|)$/.test(node.getAttribute("type") || "");
+    }
+
+    function reloadWhenIdle(el) {
+        if (typing(el) || inFlight || Object.keys(dirty).length) {
+            pendingReload = true;
+            return false;
+        }
+        pendingReload = false;
+        reloadSection(el, activeStep(el));
+        return true;
+    }
+
     function flush(el) {
         var api = fields();
         var http = window.EMSCore && window.EMSCore.fetchJSON;
@@ -120,6 +146,9 @@
         }
         var pending = Object.keys(dirty);
         if (!pending.length) {
+            if (pendingReload) {
+                reloadWhenIdle(el);
+            }
             return;
         }
         /* Offline: göndərmirik, dəyişikliklər `dirty`-də növbəyə alınır və
@@ -154,8 +183,12 @@
                 }
                 applyCompletion(el, response && response.completion);
                 setSaveState(el, "saved", savedStamp());
-                if (STRUCTURAL[sectionId] || (next === "reload" && !Object.keys(dirty).length)) {
+                if (next === "reload" && !Object.keys(dirty).length) {
+                    pendingReload = false;
                     reloadSection(el, activeStep(el));
+                    return;
+                }
+                if (STRUCTURAL[sectionId] && reloadWhenIdle(el)) {
                     return;
                 }
                 flush(el);
@@ -434,6 +467,16 @@
         on("click", "[data-syl-nav]", function (event, button) {
             var direction = button.getAttribute("data-syl-nav");
             goStep(root(), direction === "prev" ? "prev-step" : "next");
+        });
+
+        /* Yazı bitdi (fokus mətn sahəsindən çıxdı) — gözləyən struktur yükləməsi indi (H/B1). */
+        on("focusout", "input, textarea", function () {
+            window.setTimeout(function () {
+                var el = root();
+                if (el && pendingReload) {
+                    reloadWhenIdle(el);
+                }
+            }, 0);
         });
 
         /* Mətn sahələri: debounce ilə; seçim/açılış sahələri: dərhal. */
