@@ -79,8 +79,29 @@
         if (retry) retry.click();
     }
 
-    window.EMSDelegate.on("click", "[data-jd-fe-cancel]", function () {
+    // QA 2026-12-19 (D/B3): «İmtina et» əvvəl yalnız dialoqu bağlayırdı — avtomatik yadda saxlama DAYANMIŞ qalırdı,
+    // sonrakı ballar səssizcə yazılmırdı. İndi silinməsi istənən («clear») xanalar bazadakı dəyərə qaytarılır və
+    // yadda saxlama davam edir (səbəb tələb edən başqa dəyişiklik qalıbsa, status yenə «Yenidən cəhd et» göstərir).
+    function cancelDialog() {
+        var form = pendingForm;
         closeDialog();
+        if (!form) return;
+        var reverted = 0;
+        form.querySelectorAll("select[data-jd-semselect]").forEach(function (select) {
+            var cell = select.closest("td");
+            var att = cell && cell.querySelector("[data-jd-sem-att]");
+            if (!att || att.value !== "clear") return;
+            select.value = serverValue(select);
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+            reverted += 1;
+        });
+        if (!reverted) return;
+        var retry = form.querySelector("[data-jd-autosave-retry]");
+        if (retry) retry.click();
+    }
+
+    window.EMSDelegate.on("click", "[data-jd-fe-cancel]", function () {
+        cancelDialog();
     });
     window.EMSDelegate.on("click", "[data-jd-fe-confirm]", function () {
         confirmDialog();
@@ -139,7 +160,7 @@
             });
             document.addEventListener("keydown", function (event) {
                 var box = dialog();
-                if (event.key === "Escape" && box && !box.hidden) closeDialog();
+                if (event.key === "Escape" && box && !box.hidden) cancelDialog();
             });
         });
     }

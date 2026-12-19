@@ -148,10 +148,12 @@
         toggle.classList.toggle("is-placeholder", select.value === "");
     }
 
-    /* Seçim variantlarını 0..max yenidən qur (maksimum dəyişəndə); dəyər max-dan böyükdürsə boşalır. */
+    /* Seçim variantlarını 0..max yenidən qur (maksimum dəyişəndə).
+       QA 2026-12-19 (E/B4): max-dan böyük dəyər əvvəl SƏSSİZCƏ silinirdi (cəm azalırdı, «yazılacaq» qalırdı). İndi dəyər
+       saxlanılır (əlavə variant kimi) — sətir «xətalı» olur və yadda saxlama səbəbi göstərərək bloklanır. */
     function rebuildOptions(select, max) {
         var current = select.value;
-        var keep = current !== "" && Number(current) <= max ? current : "";
+        var keep = current;
         select.textContent = "";
         var blank = document.createElement("option");
         blank.value = "";
@@ -162,6 +164,12 @@
             option.value = String(i);
             option.textContent = String(i);
             select.appendChild(option);
+        }
+        if (keep !== "" && !(Number(keep) >= 0 && Number(keep) <= max)) {
+            var over = document.createElement("option");
+            over.value = keep;
+            over.textContent = keep;
+            select.appendChild(over);
         }
         select.value = keep;
         select.setAttribute("data-max", String(max));

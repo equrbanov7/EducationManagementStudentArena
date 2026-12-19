@@ -303,7 +303,13 @@
     // səhifə yenilənsə də itmir; yazılandan sonrakı açılışda (fərq qalmayanda) silinir. Server qaydaları
     // (2 saat pəncərəsi, bu-gün) bərpadan sonra da öz yerindədir.
     var page = document.querySelector(".jd-page");
-    var draftKey = "jdDraft:" + (page ? page.getAttribute("data-offering-id") || "" : "");
+    // QA 2026-12-19 (D/B1): açar istifadəçiyə bağlıdır — ortaq kompüterdə başqasının qalmış qaralaması növbəti
+    // istifadəçinin adı ilə yazılmasın. Köhnə açar (`jdDraft:<açılış>`) bir dəfə bu istifadəçiyə köçürülür ki,
+    // yeniləmə anında gözləyən qaralama itməsin.
+    var offeringKey = page ? page.getAttribute("data-offering-id") || "" : "";
+    var userKey = page ? page.getAttribute("data-user-id") || "" : "";
+    var legacyDraftKey = "jdDraft:" + offeringKey;
+    var draftKey = userKey ? "jdDraft:" + userKey + ":" + offeringKey : legacyDraftKey;
     var dirty = false;
 
     function markDirty() {
@@ -337,6 +343,11 @@
         var raw = null;
         try {
             raw = window.localStorage.getItem(draftKey);
+            if (!raw && draftKey !== legacyDraftKey) {
+                raw = window.localStorage.getItem(legacyDraftKey);
+                window.localStorage.removeItem(legacyDraftKey);
+                if (raw) window.localStorage.setItem(draftKey, raw);
+            }
         } catch (err) { /* ignore */ }
         if (!raw) return;
         var data;
