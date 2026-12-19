@@ -23,7 +23,6 @@ from django.utils import timezone
 
 from apps.accounts.services.rim import student_record
 from apps.accounts.services.rim.policy import RimActor
-
 from apps.organizations.models import Organization
 from apps.registrar.models import StudentAcademicRecord
 from core.audit import log_actions
