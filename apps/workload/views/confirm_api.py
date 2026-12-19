@@ -15,7 +15,7 @@ from django.views.decorators.http import require_POST
 from ..public import STATUS_LABELS
 from ..services import WorkloadDenied, amend_from_payload, confirm_distribution, distribution_readiness
 from ..services.confirm_vacant import INTENSIVE_INCOMPLETE, confirm_with_vacant
-from ..services.distribution import INCOMPLETE, OVER_ASSIGNED
+from ..services.distribution import INCOMPLETE, OVER_ASSIGNED, loads_since_last_confirm
 from ._base import active_organization, actor_for, json_body, no_org
 from .distribution_api import _resolve_task, _truthy, _write_denied
 
@@ -40,14 +40,23 @@ def confirm(request) -> JsonResponse:
     instance = None
     try:
         instance = _resolve_task(request, actor, task_id=payload.get("task_id"))
+        # Yenidən təsdiqdə bildiriş yalnız son təsdiqdən sonra yükü dəyişən müəllimə (QA 2026-12-19).
+        loads_before = loads_since_last_confirm(instance)
         if _truthy(payload.get("fill_vacant")):
-            result = confirm_with_vacant(task=instance, actor=actor, request=request, amend=amend_from_payload(payload))
+            result = confirm_with_vacant(
+                task=instance,
+                actor=actor,
+                request=request,
+                amend=amend_from_payload(payload),
+                loads_before=loads_before,
+            )
         else:
             result = confirm_distribution(
                 task=instance,
                 actor=actor,
                 allow_vacant=str(payload.get("allow_vacant") or "1").lower() not in ("0", "false", "no"),
                 request=request,
+                loads_before=loads_before,
             )
     except WorkloadDenied as exc:
         if instance is not None and exc.code in _READINESS_CODES:

@@ -92,9 +92,12 @@ def _denied(exc) -> WorkloadDenied:
 
 def _int(value) -> int:
     try:
-        return max(0, int(str(value or "0").strip() or 0))
+        number = int(str(value or "0").strip() or 0)
     except ValueError:
         raise WorkloadDenied("workload.invalid_number", "Saat rəqəm olmalıdır.")
+    if number < 0:  # QA 2026-12-19: −5 səssizcə 0 olurdu (sətir 0 mühazirə ilə yaranırdı) — açıq rədd edilir
+        raise WorkloadDenied("workload.negative_number", "Saat mənfi ola bilməz.")
+    return number
 
 
 def _flag(value) -> bool:

@@ -134113,3 +134113,7 @@ msgstr "When on, teachers can create practical (coding) exams and students can r
 msgctxt "exams.view.coding.error"
 msgid "The code runner is busy. Your run will be retried automatically in a moment."
 msgstr "The code runner is busy. Your run will be retried automatically in a moment."
+
+msgctxt "accounts.groups"
+msgid "Hər yeni alt qrupda ən azı 1 tələbə olmalıdır."
+msgstr "Each new subgroup must have at least 1 student."

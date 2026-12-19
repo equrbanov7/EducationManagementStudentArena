@@ -32,6 +32,7 @@ from django.utils import timezone
 from django.utils.translation import pgettext
 
 from core.constants import OrgUnitType
+from core.http_ids import parse_uuid
 from core.search_text import tolerant_q
 
 from .group_kind import kind_of, kind_options
@@ -229,7 +230,8 @@ def language_options(organization, scope=None, *, settings_rows=None) -> list:
         if isinstance(raw, dict):
             value = (raw.get("language_sector") or raw.get("sector") or "").strip()
             if value:
-                values.add(value)
+                # QA 2026-12-19: yeni qruplar «AZ», köhnələr «az» saxlanır — süzgəcdə iki ayrı seçim olurdu.
+                values.add(value.upper())
     return [{"value": value, "label": value} for value in sorted(values)]
 
 
@@ -359,7 +361,7 @@ def build_groups_registry(request, organization) -> dict:
     units = list(queryset)
     python_filtered = bool(language or course.isdigit() or education_form or admission_year.isdigit())
     if language:
-        units = [unit for unit in units if group_meta(unit)["language_sector"] == language]
+        units = [unit for unit in units if str(group_meta(unit)["language_sector"] or "").upper() == language.upper()]
     if course.isdigit():
         units = [unit for unit in units if group_meta(unit)["course_year"] == int(course)]
     if education_form:
@@ -544,7 +546,12 @@ __all__ = [
 
 
 def visible_group(organization, scope, unit_id, *, include_archived=False):
+    # Boş / pozuq id (``""``, ``"xyz"``) → ``None`` (çağıran 404/400 qaytarır); əvvəl ``filter(pk=…)``
+    # ``ValidationError`` atırdı və qrup əməliyyatı 500 verirdi (QA 2026-12-19).
+    pk = parse_uuid(unit_id)
+    if pk is None:
+        return None
     queryset = OrgUnit.objects.filter(organization=organization, unit_type=OrgUnitType.GROUP)
     if not include_archived:
         queryset = queryset.filter(is_active=True)
-    return scope_org_units(queryset, scope).filter(pk=(unit_id or "").strip()).select_related("parent", "head").first()
+    return scope_org_units(queryset, scope).filter(pk=pk).select_related("parent", "head").first()

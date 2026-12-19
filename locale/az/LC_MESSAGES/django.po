@@ -133294,3 +133294,7 @@ msgstr "Yandırılanda müəllim praktiki (kod yazma) imtahanı yarada bilir, t�
 msgctxt "exams.view.coding.error"
 msgid "The code runner is busy. Your run will be retried automatically in a moment."
 msgstr "Kod icra serveri hazırda məşğuldur. Kodunuz bir neçə saniyəyə avtomatik yenidən işlədiləcək."
+
+msgctxt "accounts.groups"
+msgid "Hər yeni alt qrupda ən azı 1 tələbə olmalıdır."
+msgstr "Hər yeni alt qrupda ən azı 1 tələbə olmalıdır."

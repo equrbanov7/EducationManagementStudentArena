@@ -61,7 +61,7 @@ def _ensure_fillable(readiness: dict) -> None:
 
 
 @transaction.atomic
-def confirm_with_vacant(*, task, actor, request=None, amend=None) -> dict:
+def confirm_with_vacant(*, task, actor, request=None, amend=None, loads_before: dict | None = None) -> dict:
     """Qalan saatları «Vakant» yaz → bölgünü təsdiqlə. Qaytarır: ``confirm_distribution`` nəticəsi + ``vacant_filled``."""
     ensure_confirmable(task, actor)
     readiness = distribution_readiness(task)
@@ -116,7 +116,7 @@ def confirm_with_vacant(*, task, actor, request=None, amend=None) -> dict:
             resource_id=str(task.pk),
             resource_repr=f"{task.chair_id} · {task.academic_year}",
         )
-    result = confirm_distribution(task=task, actor=actor, request=request)
+    result = confirm_distribution(task=task, actor=actor, request=request, loads_before=loads_before)
     result["vacant_filled"] = {"rows": len({entry["row_id"] for entry in filled}), "hours": hours}
     return result
 

@@ -17,9 +17,11 @@ Hər ikisi tələb olunur. Səbəb: kataloqdan qrup köçürməsi apara bilən r
 from __future__ import annotations
 
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.utils import timezone
 from django.utils.translation import pgettext
 
 from core import superadmin_waiver
@@ -63,6 +65,22 @@ def parse_date(raw, *, field: str, required: bool = True):
         except ValueError:
             continue
     raise RimAccessError(f"{field}_invalid", "Tarix tanınmadı (gg.aa.iiii formatını işlədin).", status=400)
+
+
+#: Əmr tarixinin ağlabatan aralığı (QA 2026-12-19): 01.01.2099 qəbul olunurdu, əmr isə silinmir/dəyişmir — il
+#: səhvi əbədi qalırdı. Bir ay qabağa tolerantlıq (əmr qabaqcadan imzalana bilər), 1990-dan əvvəl — səhv.
+ORDER_DATE_MAX_AHEAD_DAYS = 31
+ORDER_DATE_MIN_YEAR = 1990
+
+
+def parse_order_date(raw):
+    """``parse_date`` + aralıq: gələcəkdə ``ORDER_DATE_MAX_AHEAD_DAYS``-dan uzaq və ya çox köhnə tarix rədd edilir."""
+    value = parse_date(raw, field="order_date")
+    if value.year < ORDER_DATE_MIN_YEAR or value > timezone.localdate() + timedelta(days=ORDER_DATE_MAX_AHEAD_DAYS):
+        raise RimAccessError(
+            "order_date_out_of_range", "Əmr tarixi düzgün deyil (gələcək və ya çox köhnə tarix).", status=400
+        )
+    return value
 
 
 def registry_records_qs(actor, *, request=None):
@@ -320,6 +338,7 @@ def _reopen_access(record, *, order_number, order_date, actor) -> str:
     return ""
 
 
+@transaction.atomic  # QA 2026-12-19: «Bərpa» rol bərpası ``select_for_update`` edir — ATOMIC_REQUESTS-siz 500 + yarımçıq əmr
 def create_movement(
     actor,
     *,
@@ -372,7 +391,7 @@ def create_movement(
             record=record,
             kind=kind,
             order_number=order_number,
-            order_date=parse_date(order_date, field="order_date"),
+            order_date=parse_order_date(order_date),
             reason=reason,
             actor=actor.user,
             period=period,
@@ -502,6 +521,7 @@ __all__ = [
     "movement_kinds",
     "movement_row",
     "parse_date",
+    "parse_order_date",
     "registry_records_qs",
     "student_movements",
 ]

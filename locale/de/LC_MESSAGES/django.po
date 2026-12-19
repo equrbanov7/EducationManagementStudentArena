@@ -135798,3 +135798,7 @@ msgstr "Wenn aktiviert, können Lehrkräfte praktische (Programmier-)Prüfungen 
 msgctxt "exams.view.coding.error"
 msgid "The code runner is busy. Your run will be retried automatically in a moment."
 msgstr "Der Ausführungsserver ist gerade ausgelastet. Ihr Code wird in wenigen Sekunden automatisch erneut ausgeführt."
+
+msgctxt "accounts.groups"
+msgid "Hər yeni alt qrupda ən azı 1 tələbə olmalıdır."
+msgstr "Jede neue Untergruppe muss mindestens 1 Studierenden enthalten."

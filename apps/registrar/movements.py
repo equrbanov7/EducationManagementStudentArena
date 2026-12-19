@@ -213,6 +213,7 @@ def _apply_group(record, *, new_group, period, actor, reason):
         period=period,
         by_user=actor,
         reason=reason,
+        sync_journals=True,
     )
 
 

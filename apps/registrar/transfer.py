@@ -28,6 +28,7 @@ from apps.registrar.reference_identity import (
     finalize_authorized_group_transfer,
 )
 from apps.registrar.signals import student_group_changed
+from apps.registrar.transfer_future import join_new_group_journals, move_future_rows
 from core import audit as audit_service
 from core.constants import AuditAction, OrgUnitType
 
@@ -156,7 +157,9 @@ def _reactivate_predecessor(enrollment) -> None:
 
 
 @transaction.atomic
-def transfer_student_group(*, record, new_group, period, by_user=None, reason="", keep_parent_journal=False):
+def transfer_student_group(
+    *, record, new_group, period, by_user=None, reason="", keep_parent_journal=False, sync_journals=False
+):
     """Move a student without deleting or reactivating enrollment history.
 
     Yeganə istisna (QA 2026-10-17 F-06): son köçürmənin dərhal tərsi (A → B → A)
@@ -314,6 +317,15 @@ def transfer_student_group(*, record, new_group, period, by_user=None, reason=""
         redirects=redirects,
         carried=carried,
     )
+    # QA 2026-12-19 (``sync_journals`` — istifadəçi yolları: qrup reyestri, hərəkət əmri, çekmecə): köhnə qrupun
+    # SONRAKI semestr jurnallarındakı boş sətirlər də köçür və tələbə yeni qrupun mövcud jurnallarına qoşulur (bax
+    # ``transfer_future``). Dəqiq vəziyyət yoxlayan birdəfəlik təmir əmrləri bunu açmır (yeni sətir gözləmirlər).
+    future = {}
+    if sync_journals:
+        future = move_future_rows(
+            record=record, old_group=old_group, new_group=new_group, period=period, by_user=by_user
+        )
+        future["joined"] = join_new_group_journals(record=record, period=period, by_user=by_user)
     # 2026-09-14 (W5 `w5left`, tapşırıq 3): qrup yazısı DB funksiyası ilə gedir
     # (`post_save` yoxdur) → törəmə artefaktlar (imtahan PIN-ləri, `exams`)
     # bu siqnalla xəbər tutur; abunəçi `on_commit`-də işləyir.
@@ -324,4 +336,4 @@ def transfer_student_group(*, record, new_group, period, by_user=None, reason=""
         new_group=new_group,
         organization=record.organization,
     )
-    return {"moved": moved + len(carried), "created": created, "kept": len(redirects), "record": record}
+    return {"moved": moved + len(carried), "created": created, "kept": len(redirects), "record": record, **future}

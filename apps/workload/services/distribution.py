@@ -197,6 +197,21 @@ def teacher_loads(task) -> dict:
     return {teacher_id: tuple(sorted(items)) for teacher_id, items in loads.items()}
 
 
+def loads_since_last_confirm(task) -> dict | None:
+    """UI yenidən təsdiqi üçün ``loads_before``: son təsdiqdən (``distributed_at``) sonra təyinatı yaranan / dəyişən
+    müəllim «əvvəl» imzasından çıxarılır → «Dərs yükü təyin edildi» yalnız ona gedir. QA 2026-12-19: bir sətirlik
+    düzəlişdən sonra «Bölgünü təsdiqlə» kafedranın bütün (22) müəllimini təkrar bildirişə salırdı. İlk təsdiqdə
+    (``distributed_at`` boş) ``None`` — hamıya bildirilir."""
+    if task.distributed_at is None:
+        return None
+    changed = set(
+        TeacherAssignment.objects.filter(
+            row__task=task, teacher__isnull=False, updated_at__gt=task.distributed_at
+        ).values_list("teacher_id", flat=True)
+    )
+    return {teacher_id: sig for teacher_id, sig in teacher_loads(task).items() if teacher_id not in changed}
+
+
 def changed_teacher_ids(task, before: dict) -> set:
     """``before``-dan sonra bölgüsü YENİ yaranan və ya dəyişən müəllimlər (yükü tam götürülən sayılmır)."""
     return {teacher_id for teacher_id, sig in teacher_loads(task).items() if before.get(teacher_id) != sig}

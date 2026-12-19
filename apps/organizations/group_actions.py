@@ -36,7 +36,9 @@ from django.views.decorators.http import require_POST
 
 from core.audit import log_action
 from core.constants import AuditAction, OrgUnitType
+from core.http_ids import parse_uuid
 
+from .group_archive_guard import has_active_students
 from .group_education_form import group_rule_form
 from .groups_registry import (
     can_manage_groups,
@@ -166,7 +168,10 @@ def _save_group(request, organization, scope):
         )
 
     specialty = None
-    specialty_id = (request.POST.get("specialty") or "").strip()
+    raw_specialty = (request.POST.get("specialty") or "").strip()
+    specialty_id = parse_uuid(raw_specialty)
+    if raw_specialty and specialty_id is None:
+        return _error(pgettext(_CTX, "İxtisas bölməsi tapılmadı."), status=404, code="not_found", field="specialty")
     if specialty_id:
         specialty = (
             scope_org_units(
@@ -249,13 +254,11 @@ def _archive(request, organization, scope, *, restore: bool):
     if failure is not None:
         return failure
 
-    if not restore:
-        StudentAcademicRecord = django_apps.get_model("registrar", "StudentAcademicRecord")
-        if StudentAcademicRecord.objects.filter(organization=organization, group=unit, is_active=True).exists():
-            return _error(
-                pgettext(_CTX, "Tələbəsi olan qrup arxivlənmir — əvvəlcə tələbələri köçürün."),
-                code="has_students",
-            )
+    if not restore and has_active_students(organization, unit):
+        return _error(
+            pgettext(_CTX, "Tələbəsi olan qrup arxivlənmir — əvvəlcə tələbələri köçürün."),
+            code="has_students",
+        )
 
     unit.is_active = restore
     unit.save(update_fields=["is_active", "updated_at"])
@@ -321,7 +324,9 @@ def _record_ids(request) -> list:
         raw.extend(str(value).split(","))
     from .group_add_other import clean_record_id  # «x:» — başqa qrupdakı tələbə (sahib 2026-11-18)
 
-    return [clean_record_id(value) for value in raw if value and value.strip()][:MAX_BULK]
+    cleaned = (parse_uuid(clean_record_id(value)) for value in raw if value and value.strip())
+    # Pozuq id (``"abc"``) süzülür — əvvəl ``pk__in`` ``ValidationError`` → 500 verirdi (QA 2026-12-19).
+    return [str(value) for value in cleaned if value is not None][:MAX_BULK]
 
 
 @transaction.atomic
@@ -409,7 +414,7 @@ def _add_students(request, organization, scope):
             bind_parent(unit, parent)
         for record in records:
             group_transfer.transfer_student_group(
-                record=record, new_group=unit, period=period, by_user=request.user, reason=reason
+                record=record, new_group=unit, period=period, by_user=request.user, reason=reason, sync_journals=True
             )
             added.append(record)
         other = add_other_group_students(
@@ -475,7 +480,7 @@ def _move_student(request, organization, scope):
     if len(reason) < 3:
         return _error(pgettext(_CTX, "Səbəb yazılmalıdır (ən azı 3 simvol)."), code="reason_required", field="reason")
 
-    record_id = (request.POST.get("record_id") or "").strip()
+    record_id = parse_uuid(request.POST.get("record_id"))
     StudentAcademicRecord = django_apps.get_model("registrar", "StudentAcademicRecord")
     record = (
         StudentAcademicRecord.objects.filter(organization=organization, is_active=True, pk=record_id)
@@ -507,7 +512,7 @@ def _move_student(request, organization, scope):
     period = organization.academic_periods.filter(is_current=True, is_active=True).first()
     try:
         result = group_transfer.transfer_student_group(
-            record=record, new_group=target, period=period, by_user=request.user, reason=reason
+            record=record, new_group=target, period=period, by_user=request.user, reason=reason, sync_journals=True
         )
     except ValidationError as exc:
         messages = getattr(exc, "messages", None) or [str(exc)]
