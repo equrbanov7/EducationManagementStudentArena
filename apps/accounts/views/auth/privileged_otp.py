@@ -19,6 +19,7 @@ from apps.accounts.models import EmailOTP
 from core.admin_auth import is_local_redirect_path
 from core.audit import log_action
 from core.constants import AuditAction
+from core.security_metrics import record_security_event
 
 from ...services import OTPRateLimitError, get_otp_timer_context, request_email_otp, verify_email_otp
 from ...services.otp_messages import otp_already_sent_message, otp_failure_message, otp_hourly_limit_message
@@ -76,6 +77,7 @@ def _verify(request, user):
     result = verify_email_otp(email=user.email, code=code, user=user, purpose=PURPOSE)
     if not result.success:
         _audit(request, user, action=AuditAction.DENY, reason="privileged_otp_failed")
+        record_security_event("privileged_otp_failed")
         messages.error(request, otp_failure_message(result))
         return None
     policy.mark_verified(request, user)

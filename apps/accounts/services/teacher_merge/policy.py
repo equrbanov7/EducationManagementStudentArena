@@ -232,6 +232,8 @@ _REPOINT = (
 
 _KEEP_PERSONAL = (
     "accounts.EmailOTP.user",
+    # Authenticator (TOTP) cihazı hesaba bağlı ikinci faktordur — birləşdirmədə hədəfə KEÇMİR (2026-12-19).
+    "accounts.TOTPDevice.user",
     # Şəbəkə istisnası hesaba bağlı təhlükəsizlik icazəsidir — birləşdirmədə səssizcə hədəfə KEÇMİR (lazımsa RİM
     # rəhbəri «Kənardan jurnal girişi»ndən yenidən verir); bloklanmış mənbə hesabda aktiv olmayan hesab kimi işləmir.
     "accounts.RemoteJournalAccess.user",

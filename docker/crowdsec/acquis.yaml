@@ -1,0 +1,8 @@
+# CrowdSec acquisition — sərtləşdirmə 2026-12-19 (docs/ops/SECURITY_HARDENING_2026_12_19.md).
+# nginx-in təhlükəsizlik access logu (docker/nginx/nginx.conf `emsarena_sec`, «combined» formatı, sorğu
+# sətri YOXDUR). Fayl host qovluğundadır (${NGINX_SECLOG_DIR}); crowdsec onu read-only mount edir.
+# `type: nginx` → crowdsecurity/nginx-logs parser-i (collection crowdsecurity/nginx).
+filenames:
+  - /var/log/nginx-sec/access.log
+labels:
+  type: nginx

@@ -124,6 +124,18 @@ scrape_configs:
         action: keep
         regex: "loki_(distributor_lines_received_total|distributor_bytes_received_total|discarded_samples_total|ingester_memory_streams|request_duration_seconds_bucket|request_duration_seconds_count|request_duration_seconds_sum)"
 
+  # Sərtləşdirmə 2026-12-19: CrowdSec (yalnız aşkarlama, docs/ops/SECURITY_HARDENING_2026_12_19.md).
+  # `level: full` minlərlə parser/bucket seriyası verir — yalnız alertlərin oxuduğu ailələr saxlanılır
+  # (tests/test_infra_monitoring_load_2026_10_21.py). Hədəf düşsə TargetDown (job=emsarena-crowdsec) yanır.
+  - job_name: emsarena-crowdsec
+    static_configs:
+      - targets:
+          - crowdsec:6060
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        action: keep
+        regex: "cs_(bucket_overflowed_total|filesource_hits_total|active_decisions|alerts|info)"
+
   # LAN endpoint sağlamlığı (blackbox): ping/health/login nginx üzərindən.
   - job_name: emsarena-blackbox
     metrics_path: /probe

@@ -34,6 +34,8 @@ from .views import session_ping as session_ping_views
 from .views import subgroup_students as subgroup_students_views
 from .views import subgroup_students_export as subgroup_students_export_views
 from .views.auth import privileged_otp as privileged_otp_views
+from .views.auth import totp as totp_views
+from .views.auth import totp_enroll as totp_enroll_views
 from .views.profile import publish_notification_count as publish_notification_count_views
 from .views.profile import statistics_export_metrics as statistics_export_metrics_views
 from .views.profile.faq import login_help
@@ -67,6 +69,9 @@ urlpatterns = [
     path("set-password/", views.set_initial_password_view, name="set_initial_password"),
     # 2026-12-12 (PLAT-05): kənardan girən ``*`` rollu hesab — e-poçt kodu ilə «Giriş təsdiqi».
     path("giris-tesdiqi/", privileged_otp_views.privileged_otp_view, name="privileged_otp"),
+    # 2026-12-19 (sərtləşdirmə): kənardan superadmin / RİM rəhbəri — Authenticator kodu (TOTP) və qoşulma.
+    path("giris-totp/", totp_views.totp_verify_view, name="totp_verify"),
+    path("totp-qosul/", totp_enroll_views.totp_enroll_view, name="totp_enroll"),
     # 2026-10-17: girişdən sonra boş FİN / telefon / e-poçtun məcburi tamamlanması (apps/accounts/profile_completion.py).
     path("complete-profile/", views.complete_profile_view, name="complete_profile"),
     # Login: generic /login/ artıq PORTAL SEÇİMİ (tələbə vs müəllim/əməkdaş);

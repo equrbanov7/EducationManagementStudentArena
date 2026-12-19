@@ -18,6 +18,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.utils.translation import pgettext
 
+from core.upload_av import enforce_upload_av  # ClamAV, CLAMAV_ENABLED olanda (sərtləşdirmə 2026-12-19)
 from core.upload_content import validate_content  # HEIF imzası + ofis makrosları (pentest 2026-12-09)
 from core.upload_markup import MARKUP_EXTENSIONS, guessed_type_is_markup, server_side_mime_allowed
 
@@ -219,11 +220,7 @@ def _read_head(uploaded_file, size=16, *, from_start=False):
 
 def _signature_indicates_blocked_type(uploaded_file) -> bool:
     head = _read_head(uploaded_file, size=16).lstrip()
-    if head.startswith(b"MZ"):  # PE/EXE
-        return True
-    if head.startswith(b"<?php"):  # PHP script
-        return True
-    return False
+    return head.startswith((b"MZ", b"<?php"))  # PE/EXE, PHP script
 
 
 def _resolve_mime_type(uploaded_file) -> str:
@@ -394,6 +391,7 @@ def validate_uploaded_file(
     allowed = (set(allowed_mime_types or DEFAULT_ALLOWED_MIME_TYPES), tuple(allowed_mime_prefixes or ()))
     if not server_side_mime_allowed(mime_type, getattr(uploaded_file, "name", ""), allowed, BLOCKED_MIME_TYPES):
         raise ValidationError(pgettext("upload.security.error", "Bu fayl tipi dəstəklənmir."))
+    enforce_upload_av(uploaded_file)  # ən sonda: ucuz yoxlamalar keçəndən sonra; mövqe geri qaytarılır
 
 
 def randomize_uploaded_filename(uploaded_file):

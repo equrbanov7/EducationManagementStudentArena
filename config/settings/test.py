@@ -281,3 +281,8 @@ WHITENOISE_AUTOREFRESH = True
 # `manage.py check --fail-level WARNING` / `check --deploy` yanlış fail verməsin.
 # Prod-da compose `EMS_DB_ROLE_ENFORCE=warn` (sonra error) təyin edir.
 EMS_DB_ROLE_ENFORCE = "off"
+
+# Kənardan TOTP qapısı (2026-12-19, apps/accounts/outside_totp.py) NETWORK_ZONE_ENFORCED-dən asılı deyil, test
+# ayarlarında isə INTERNAL_NETWORKS yoxdur — hər sorğu «kənar» sayılardı və superadmin / RİM rəhbəri ilə işləyən
+# bütün testlər TOTP səhifəsinə yönlənərdi. Testlərdə SÖNÜLÜ; öz testləri override_settings ilə açır.
+PRIVILEGED_OUTSIDE_TOTP_REQUIRED = False

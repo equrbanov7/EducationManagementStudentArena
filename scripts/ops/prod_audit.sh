@@ -537,6 +537,65 @@ done
 # shellcheck source=scripts/ops/prod_logs_diag.sh
 . "$AUDIT_DIR/prod_logs_diag.sh"
 
+section "14. Təhlükəsizlik qatları (şəbəkə zonası, OTP, ClamAV/CrowdSec, fail2ban, SSH)"
+# 2026-12-19 təhlükəsizlik dalğası. OXU-YALNIZ, runner istifadəçisi ilə (sudo yoxdur): fail2ban socket-i və
+# `sshd -T` root istəyir — alınmayanda 0644 konfiq fayllarından oxunur. Root görünüşü: prod-host-maint → status.
+# .env-dən YALNIZ bu sirr olmayan açarlar çap olunur. Quraşdırma: docs/ops/SERVER_HARDENING.md
+echo '```'
+for k in NETWORK_ZONE_ENFORCED NETWORK_ZONE_TRUST_HEADER NETWORK_ZONE_STAFF_INTERNAL_ONLY NETWORK_ZONE_SUPERADMIN_INTERNAL_ONLY NETWORK_ZONE_SUPERADMIN_OUTSIDE_TOTP PRIVILEGED_OUTSIDE_OTP_REQUIRED PRIVILEGED_OUTSIDE_TOTP_REQUIRED INTERNAL_NETWORKS CLAMAV_ENABLED CLAMAV_FAIL_CLOSED; do
+  v="$(dotenv "$k")"; echo "$k=${v:-(.env-də yoxdur → kod defoltu)}"
+done
+echo '```'
+SEC_CT=$(docker ps -a --format '{{.Names}}|{{.Status}}' 2>/dev/null | grep -iE 'crowdsec|clamav' || true)
+if [ -z "$SEC_CT" ]; then
+  echo "- ℹ️ crowdsec/clamav konteyneri yoxdur"
+else
+  while IFS='|' read -r n s; do
+    case "$s" in
+      *"(healthy)"*) ok "$n: $s" ;;
+      *unhealthy* | *"health: starting"*) warn "$n: $s" ;;
+      Up*) ok "$n: $s (healthcheck yoxdur)" ;;
+      *) warn "$n: $s" ;;
+    esac
+  done <<< "$SEC_CT"
+fi
+case "$(dotenv CLAMAV_ENABLED | tr '[:upper:]' '[:lower:]')" in
+  1|true|yes) printf '%s\n' "$SEC_CT" | grep -qi 'clamav.*|Up' || warn "CLAMAV_ENABLED=true, amma işləyən clamav konteyneri yoxdur (yükləmələr yoxlanmır və ya rədd olunur)";;
+esac
+F2B_LIST=$( { sudo -n fail2ban-client status 2>/dev/null || fail2ban-client status 2>/dev/null; } | sed -n 's/.*Jail list:[[:space:]]*//p' | tr ',' ' ')
+if [ -n "$F2B_LIST" ]; then
+  for j in $F2B_LIST; do
+    C=$( { sudo -n fail2ban-client status "$j" 2>/dev/null || fail2ban-client status "$j" 2>/dev/null; } | sed -nE 's/.*(Currently banned|Total banned):[[:space:]]*([0-9]+).*/\1=\2/p' | tr '\n' ' ')
+    echo "- ℹ️ fail2ban $j: ${C:-?}"
+  done
+  for j in emsarena-scan emsarena-badhost emsarena-flood; do
+    case " $F2B_LIST " in *" $j "*) ok "fail2ban jail $j işləyir";; *) warn "fail2ban jail $j işləmir (prod-host-maint → fail2ban-web)";; esac
+  done
+else
+  echo "- ℹ️ fail2ban-client oxunmadı (root lazımdır) — ban sayları: prod-host-maint → status"
+  [ -r /etc/fail2ban/jail.d/emsarena-web.local ] && ok "fail2ban web jail-ləri quraşdırılıb (jail.d/emsarena-web.local)" || warn "fail2ban web jail-ləri quraşdırılmayıb (prod-host-maint → fail2ban-web)"
+fi
+NGX_SEC_LOG=/var/log/emsarena-nginx/access.log
+if [ -e "$NGX_SEC_LOG" ]; then
+  AGE=$(( $(date +%s) - $(stat -c %Y "$NGX_SEC_LOG" 2>/dev/null || date +%s) ))
+  [ "$AGE" -lt 3600 ] && ok "nginx security log yazılır (son yazı ${AGE}s əvvəl)" || warn "nginx security log ${AGE}s-dir yazılmır — fail2ban web jail-ləri boş log oxuyur (nginx bind mount deploy olunub?)"
+else
+  warn "nginx security log yoxdur ($NGX_SEC_LOG) — fail2ban web jail-lərinin mənbəyi"
+fi
+[ -r /etc/logrotate.d/emsarena-nginx ] && ok "logrotate: /etc/logrotate.d/emsarena-nginx" || warn "logrotate konfiqi yoxdur: /etc/logrotate.d/emsarena-nginx (prod-host-maint → fail2ban-web)"
+# sshd: birinci oxunan dəyər qalib gəlir; drop-in-lər (leksik sıra) sshd_config-dən əvvəl Include olunur.
+SSH_SRC="sshd -T"
+SSH_PA=$(sshd -T 2>/dev/null | awk '$1=="passwordauthentication"{print $2; exit}')
+SSH_RL=$(sshd -T 2>/dev/null | awk '$1=="permitrootlogin"{print $2; exit}')
+if [ -z "$SSH_PA" ]; then
+  SSH_SRC="konfiq faylları (təxmini)"
+  SSH_PA=$(cat /etc/ssh/sshd_config.d/*.conf /etc/ssh/sshd_config 2>/dev/null | awk 'tolower($1)=="passwordauthentication"{print tolower($2); exit}')
+  SSH_RL=$(cat /etc/ssh/sshd_config.d/*.conf /etc/ssh/sshd_config 2>/dev/null | awk 'tolower($1)=="permitrootlogin"{print tolower($2); exit}')
+fi
+[ "${SSH_PA:-yes}" = "no" ] && ok "SSH PasswordAuthentication=no ($SSH_SRC)" || warn "SSH PasswordAuthentication=${SSH_PA:-yes (defolt)} ($SSH_SRC) — açar əlavə edib prod-host-maint → harden-ssh"
+[ "${SSH_RL:-}" = "no" ] && ok "SSH PermitRootLogin=no ($SSH_SRC)" || warn "SSH PermitRootLogin=${SSH_RL:-defolt} ($SSH_SRC) — prod-host-maint → harden-ssh"
+[ -r /etc/ssh/sshd_config.d/00-emsarena-hardening.conf ] && ok "SSH hardening drop-in var (00-emsarena-hardening.conf)" || warn "SSH hardening drop-in yoxdur (prod-host-maint → harden-ssh)"
+
 section "Yekun"
 echo "- ❌ kritik: **$FAIL** · ⚠️ xəbərdarlıq: **$WARN**"
 exit 0

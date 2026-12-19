@@ -57,6 +57,7 @@ JOB_PREFIXES = {
     "emsarena-prometheus": "prometheus_",
     "emsarena-alertmanager": "alertmanager_",
     "emsarena-loki": "loki_",
+    "emsarena-crowdsec": "cs_",
 }
 PAUSABLE = {"cadvisor", "promtail", "docker-socket-proxy", "loki", "grafana"}
 NEVER_PAUSED = {"prometheus", "alertmanager", "node_exporter", "blackbox_exporter", "postgres_exporter", "app"}
