@@ -33,6 +33,11 @@ from prometheus_client import CollectorRegistry, Counter, Histogram, Info
 _MULTIPROC_DIR = os.environ.get("prometheus_multiproc_dir") or os.environ.get("PROMETHEUS_MULTIPROC_DIR")
 
 if _MULTIPROC_DIR:
+    # 2026-12-19: core.metrics artıq model importu zamanı yüklənir (core.upload_av → security_metrics).
+    # Qovluğu prod-entrypoint.sh yaradır, amma entrypoint-dən keçməyən one-off konteynerlərdə
+    # (`compose run app manage.py check --deploy` deploy preflight-ı) qovluq yox idi və
+    # MultiProcessCollector ValueError atıb bütün deploy-u dayandırırdı — burada da yaradılır.
+    os.makedirs(_MULTIPROC_DIR, exist_ok=True)
     # Multi-process mode: each worker writes to individual .db files in the
     # shared directory; a custom registry is needed so we can aggregate them.
     from prometheus_client import multiprocess

@@ -73,3 +73,27 @@ class NormalisePathTests(SimpleTestCase):
     def test_idempotent(self):
         once = _normalise_path("/exams/mekteb-testi/attempt/3/")
         self.assertEqual(_normalise_path(once), once)
+
+
+def test_multiproc_dir_is_created_when_missing(tmp_path):
+    """2026-12-19: deploy preflight (`compose run app manage.py check`) entrypoint-dən keçmir —
+    PROMETHEUS_MULTIPROC_DIR təyin olunub, qovluq yoxdur; core.metrics importu yıxılmamalıdır."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    target = tmp_path / "missing" / "prometheus-multiproc"
+    env = {**os.environ, "PROMETHEUS_MULTIPROC_DIR": str(target)}
+    env.pop("prometheus_multiproc_dir", None)
+    root = Path(__file__).resolve().parents[2]
+    result = subprocess.run(
+        [sys.executable, "-c", "import core.metrics as m; m.http_requests_total.labels('GET', '/', '200').inc()"],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stderr
+    assert target.is_dir()
