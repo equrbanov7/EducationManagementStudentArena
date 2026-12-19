@@ -7,7 +7,7 @@ name: 🧑‍💻 Kod icra serveri (Piston)
 #            tətbiqin öz yolu ilə smoke edir və açarı yandırır (smoke uğursuzsa açar yandırılmır)
 #   off    — açarı söndürür (aktiv kod imtahanı varsa force olmadan RƏDD), konteyneri dayandırıb silir
 #   smoke  — 4 dildə qısa proqram (python / javascript / c++ / java)
-# Piston-un limitləri docker-compose.prod.yml-dədir (2 CPU, 4 GB, app-dən aşağı CPU prioriteti, yalnız coding-net).
+# Piston-un limitləri docker-compose.prod.yml-dədir (4 CPU, 4 GB, app-dən aşağı CPU prioriteti, yalnız coding-net).
 on:
   workflow_dispatch:
     inputs:
@@ -17,10 +17,11 @@ on:
         default: status
         type: choice
         options:
-          - status
-          - on
-          - off
-          - smoke
+          # Dırnaqlı: YAML 1.1-də çılpaq on/off boolean-dır (true/false) — dispatch «on»-u rədd edirdi.
+          - "status"
+          - "on"
+          - "off"
+          - "smoke"
       force:
         description: "off: aktiv kod imtahanı cəhdi olsa belə söndür"
         required: false
