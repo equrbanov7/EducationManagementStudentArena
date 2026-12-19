@@ -175,16 +175,33 @@ def _audit_malware(uploaded_file, result: ScanResult) -> None:
         logger.warning("upload AV: audit entry not written", exc_info=True)
 
 
+def _mark_targets(uploaded_file):
+    """«Təmiz» işarəsinin daşıyıcıları: faylın özü + içindəki UploadedFile + xam fayl obyekti.
+
+    Review 2026-12-19 #6: forma ``UploadedFile``-ı, model validatoru isə eyni yükləməni saran ``FieldFile``-ı görür —
+    işarə yalnız birinə yazılsaydı fayl iki dəfə skan olunardı. ``__dict__``-dən oxunur ki, ``FieldFile.file`` xassəsi
+    storage-dan fayl AÇMASIN.
+    """
+    inner = getattr(uploaded_file, "__dict__", {}).get("_file")
+    base = inner if inner is not None else uploaded_file
+    raw = getattr(base, "__dict__", {}).get("file")
+    return [obj for obj in (uploaded_file, inner, raw) if obj is not None]
+
+
 def enforce_upload_av(uploaded_file) -> None:
     """``CLAMAV_ENABLED`` olanda faylı yoxla; virus → ``ValidationError``; clamd xətası → fail-open/closed."""
-    if uploaded_file is None or not av_enabled() or getattr(uploaded_file, _CLEAN_MARK, False):
+    if uploaded_file is None or not av_enabled():
+        return
+    targets = _mark_targets(uploaded_file)
+    if any(getattr(obj, _CLEAN_MARK, False) for obj in targets):
         return
     result = scan_uploaded_file(uploaded_file)
     if result.is_clean:
-        try:
-            setattr(uploaded_file, _CLEAN_MARK, True)
-        except Exception:  # noqa: BLE001
-            pass
+        for obj in targets:
+            try:
+                setattr(obj, _CLEAN_MARK, True)
+            except Exception:  # noqa: BLE001
+                pass
         return
     if result.is_infected:
         record_security_event("upload_malware")

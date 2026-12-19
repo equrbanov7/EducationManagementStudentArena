@@ -162,9 +162,13 @@ def _step(request, user, *, external, is_sa, device):
 @never_cache
 @login_required
 def totp_enroll_view(request):
-    if getattr(request, "is_view_as", False):
-        return redirect("accounts:profile")
     user = outside_totp.actor(request)
+    if getattr(request, "is_view_as", False):
+        # Review 2026-12-19 #4: kənarda qoşulmamış hesab view-as altında profilə yönlənsəydi, qapı onu yenə bura
+        # qaytarırdı (sonsuz dövr). Görünüş rejimində qoşulma yoxdur — izah səhifəsi.
+        if outside_totp.is_external(request):
+            return _view_as_outside_page(request)
+        return redirect("accounts:profile")
     need, is_sa = outside_totp.requirement_for(user)
     if not need:
         return redirect("accounts:profile")
@@ -207,3 +211,11 @@ def totp_enroll_view(request):
 
 
 __all__ = ["totp_enroll_view"]
+
+
+def _view_as_outside_page(request):
+    from django.template.response import TemplateResponse
+
+    response = TemplateResponse(request, "errors/network_zone.html", {"zone_reason": "totp_view_as"}, status=403)
+    response.render()
+    return response

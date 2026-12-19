@@ -251,6 +251,28 @@ class OutsideTOTPGateTest(ViewAsTestBase):
         self._post(self.verify_url, {"code": totp_math.code_at(secret)})
         self.assertEqual(self._get(self.profile).status_code, 200)
 
+    @override_settings(ADMIN_2FA_REQUIRED=True)
+    def test_superadmin_outside_with_admin_email_otp_has_no_redirect_loop(self):
+        """Review 2026-12-19 #1: prod-da ADMIN_2FA_REQUIRED=True — əvvəl TOTP, sonra admin e-poçt OTP, dövr yoxdur."""
+        secret = self._enroll(self.superadmin)
+        self._login(self.superadmin)
+        admin_otp = reverse("admin:verify-otp")
+        seen, path = [], self.profile
+        for _ in range(6):
+            response = self._get(path)
+            if response.status_code != 302:
+                break
+            seen.append(path)
+            path = response["Location"].split("?")[0]
+            self.assertNotIn(path, seen, f"yönləndirmə dövrü: {seen + [path]}")
+        self.assertEqual(path, self.verify_url)
+        self.assertEqual(response.status_code, 200)
+        self._post(self.verify_url, {"code": totp_math.code_at(secret)})
+        after = self._get(self.profile)
+        self.assertEqual(after.status_code, 302)
+        self.assertTrue(after["Location"].startswith(admin_otp), after["Location"])
+        self.assertEqual(self._get(admin_otp).status_code, 200, "TOTP-dən sonra admin e-poçt OTP səhifəsi açılır")
+
     def test_superadmin_enrolls_from_inside(self):
         self._login(self.superadmin)
         page = self._get(self.enroll_url, ip=INT)

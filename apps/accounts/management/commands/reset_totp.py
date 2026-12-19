@@ -54,6 +54,27 @@ class Command(BaseCommand):
                         resource_id=str(user.pk),
                         resource_repr=user.username,
                     )
+        ended = 0
         if state == "reset":
             record_security_event("totp_reset")
-        self.stdout.write(f"{PREFIX} mode={'apply' if options['apply'] else 'dry_run'} state={state}")
+            # Review 2026-12-19 #5: əvvəl TOTP ilə təsdiqlənmiş sessiyalar («məni xatırla») qalmasın — hamısı bitir.
+            ended = _end_user_sessions(user.pk)
+        self.stdout.write(
+            f"{PREFIX} mode={'apply' if options['apply'] else 'dry_run'} state={state} sessions_ended={ended}"
+        )
+
+
+def _end_user_sessions(user_pk) -> int:
+    """İstifadəçinin bütün aktiv sessiyalarını bitirir (``security_shield --revoke-sessions`` ilə eyni üsul)."""
+    from django.conf import settings
+    from django.contrib.sessions.models import Session
+    from django.utils import timezone
+    from django.utils.module_loading import import_string
+
+    store_class = import_string(settings.SESSION_ENGINE + ".SessionStore")
+    ended = 0
+    for session in Session.objects.filter(expire_date__gt=timezone.now()).iterator(chunk_size=2000):
+        if str(session.get_decoded().get("_auth_user_id")) == str(user_pk):
+            store_class(session_key=session.session_key).delete()
+            ended += 1
+    return ended

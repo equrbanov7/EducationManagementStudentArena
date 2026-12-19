@@ -161,14 +161,15 @@ def evaluate_ws_access(request: ScopeRequest, *, allow_db: bool):
     ):
         return WS_CLOSE_ADMIN_2FA, REASON_ADMIN_2FA, "staff"
     zone = network_zone.resolve_zone(request)
-    if _temporary_superuser_exempt(request):
-        return None
-    denial = network_zone.zone_policy_denial(
-        zone=zone, path=request.path_info, is_superadmin=facts.superadmin, account_kind_of=facts.kind
-    )
-    if denial is not None:
-        reason, kind = denial
-        return WS_CLOSE_NETWORK_ZONE, reason, kind
+    # Review 2026-12-19 #3: müvəqqəti superadmin istisnası YALNIZ zona rəddini ötürür — TOTP yoxlaması (məs. o həm də
+    # RİM rəhbəridirsə) hər halda işləyir (HTTP qapısı ilə eyni).
+    if not _temporary_superuser_exempt(request):
+        denial = network_zone.zone_policy_denial(
+            zone=zone, path=request.path_info, is_superadmin=facts.superadmin, account_kind_of=facts.kind
+        )
+        if denial is not None:
+            reason, kind = denial
+            return WS_CLOSE_NETWORK_ZONE, reason, kind
     if zone == network_zone.ZONE_EXTERNAL and _outside_totp_pending(request, facts):
         return WS_CLOSE_NETWORK_ZONE, REASON_TOTP, "staff"
     return None
