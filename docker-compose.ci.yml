@@ -82,6 +82,11 @@ services:
   nginx:
     volumes:
       - ./docker/nginx/nginx.ci.conf:/etc/nginx/conf.d/default.conf:ro
+    # 2026-12-19: nginx.ci.conf yalnız 80 (+ daxili 8081) dinləyir — host-da 443 lazım deyil. Bəzi
+    # GitHub runner-lərində 443 artıq məşğul olur («address already in use») və prod-smoke/e2e yığını
+    # qalxmırdı (bir saatda iki dəfə deploy bloklandı). `!override` prod-un port siyahısını əvəz edir.
+    ports: !override
+      - "0.0.0.0:80:80"
 
 networks:
   # 2026-10-18: `docker-api` (internal) şəbəkəsinin subnet-i pin-lənməyib və `emsarena-network`-dən ƏVVƏL
