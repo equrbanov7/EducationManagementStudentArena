@@ -98,3 +98,27 @@ def test_privileged_otp_right_code_is_not_counted():
     ):
         view._verify(request, user)
     assert _metric("privileged_otp_failed") == before
+
+
+def test_import_does_not_require_multiproc_dir():
+    """Regressiya 2026-12-19: deploy preflight-ı PROMETHEUS_MULTIPROC_DIR qovluğu OLMADAN modelləri import edir."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    env = {
+        **os.environ,
+        "PROMETHEUS_MULTIPROC_DIR": "/nonexistent-ems-multiproc",
+        "DJANGO_SETTINGS_MODULE": "config.settings.test",
+    }
+    code = (
+        "import sys, core.security_metrics, core.upload_av, core.upload_security;"
+        "assert 'core.metrics' not in sys.modules, 'core.metrics import zəncirindədir';"
+        "core.security_metrics.record_security_event('totp_failed')"
+    )
+    root = Path(__file__).resolve().parents[2]
+    result = subprocess.run(
+        [sys.executable, "-c", code], cwd=root, env=env, capture_output=True, text=True, timeout=120
+    )
+    assert result.returncode == 0, result.stderr[-2000:]
