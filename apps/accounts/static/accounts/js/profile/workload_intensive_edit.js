@@ -3,6 +3,7 @@
  *
  * Sətrin «Redaktə et» düyməsi dəyərləri `data-hours` (JSON) ilə verir; yazı `intensive_hours` əməlidir
  * (`apps/workload/services/intensive_hours.py`): keçilmiş saat həddi, səbəb və icazə serverdə yoxlanır.
+ * Başlama / bitmə tarixi (2026-12-19) sətrin `data-starts` / `data-ends`-indən; ikisi də boşdursa göndərilmir.
  * Fənnin adi saatı heç yazılmayıbsa (hamısı 0) göndərilmir — server onu «dəyişmə» sayır, 0 isə xəta verərdi.
  * AJAX-safe: `EMSDelegate` + DOM hər çağırışda yenidən axtarılır.
  */
@@ -51,6 +52,9 @@
         fields.namedItem("lab_hours").value = num(hours.lab_total);
         OFFICIAL.forEach(function (name) { fields.namedItem(name).value = num(hours[name]); });
         fields.namedItem("credits").value = num(hours.credits_value) || "";
+        // Sahib 2026-12-19: başlama / bitmə tarixi də dəyişdirilə bilir (server semestr və son dərs həddini yoxlayır).
+        fields.namedItem("starts_on").value = button.dataset.starts || "";
+        fields.namedItem("ends_on").value = button.dataset.ends || "";
         el.querySelector("[data-wlie-subject]").textContent = button.dataset.title || "";
         showError(el, "");
         recalc();
@@ -64,6 +68,7 @@
         if (!official) OFFICIAL.forEach(function (name) { data.delete(name); });
         // QA 2026-12-19: «0» silinirdi → server dəyişməz saxlayır, amma «saxlanıldı» görünürdü; yalnız BOŞ sahə buraxılır.
         if (String(data.get("credits") || "").trim() === "") data.delete("credits");
+        if (!data.get("starts_on") && !data.get("ends_on")) { data.delete("starts_on"); data.delete("ends_on"); }
         return data;
     }
 

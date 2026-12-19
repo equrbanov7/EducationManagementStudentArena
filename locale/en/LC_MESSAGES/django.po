@@ -134117,3 +134117,151 @@ msgstr "The code runner is busy. Your run will be retried automatically in a mom
 msgctxt "accounts.groups"
 msgid "Hər yeni alt qrupda ən azı 1 tələbə olmalıdır."
 msgstr "Each new subgroup must have at least 1 student."
+
+msgctxt "accounts.people.movements"
+msgid "Tələbə hərəkəti əmri yazmaq üçün icazəniz yoxdur."
+msgstr "You do not have permission to write student movement orders."
+
+msgctxt "accounts.people.movements"
+msgid "Tarix məcburidir."
+msgstr "Date is required."
+
+msgctxt "accounts.people.movements"
+msgid "Tarix tanınmadı (gg.aa.iiii formatını işlədin)."
+msgstr "Date not recognised (use the dd.mm.yyyy format)."
+
+msgctxt "accounts.people.movements"
+msgid "Əmr tarixi düzgün deyil (gələcək və ya çox köhnə tarix)."
+msgstr "The order date is not valid (a future or a very old date)."
+
+msgctxt "accounts.people.movements"
+msgid "Akademik qeyd tapılmadı."
+msgstr "Academic record not found."
+
+msgctxt "accounts.people.movements"
+msgid "Hədəf qrup sizin sahənizdə deyil."
+msgstr "The target group is outside your area."
+
+msgctxt "accounts.people.movements"
+msgid "Hədəf ixtisas tapılmadı."
+msgstr "Target specialty not found."
+
+msgctxt "accounts.people.movements"
+msgid "Tələbə reyestrinə baxış icazəniz yoxdur."
+msgstr "You do not have permission to view the student registry."
+
+msgctxt "accounts.people.movements"
+msgid "Akademik qeydi dəyişmək üçün icazəniz yoxdur."
+msgstr "You do not have permission to change the academic record."
+
+#, python-format
+msgctxt "accounts.people.movements"
+msgid "«%(group)s» qrupunda boş yer yoxdur (%(taken)s / %(capacity)s). Tutumu «Qruplar» → «Redaktə» ilə dəyişmək olar."
+msgstr "Group «%(group)s» has no free places (%(taken)s / %(capacity)s). Capacity can be changed in «Groups» → «Edit»."
+
+msgctxt "registrar.movements"
+msgid "Naməlum hərəkət növü."
+msgstr "Unknown movement type."
+
+msgctxt "registrar.movements"
+msgid "Dondurma səbəbinin kateqoriyası seçilməlidir."
+msgstr "Select the category of the leave reason."
+
+msgctxt "registrar.movements"
+msgid "Naməlum dondurma səbəbi."
+msgstr "Unknown leave reason."
+
+msgctxt "registrar.movements"
+msgid "«Digər» seçiləndə səbəbin qısa izahı məcburidir."
+msgstr "When «Other» is selected, a short explanation of the reason is required."
+
+msgctxt "registrar.movements"
+msgid "Əmr nömrəsi məcburidir."
+msgstr "Order number is required."
+
+msgctxt "registrar.movements"
+msgid "Yeni ixtisas tələbənin təşkilatına aid deyil."
+msgstr "The new specialty does not belong to the student's organisation."
+
+msgctxt "registrar.movements"
+msgid "Tələbə onsuz da bu ixtisasdadır."
+msgstr "The student is already in this specialty."
+
+msgctxt "registrar.movements"
+msgid "Tələbə onsuz da bu təhsil formasındadır."
+msgstr "The student already has this form of study."
+
+msgctxt "registrar.movements"
+msgid "Tələbə onsuz da bu statusdadır."
+msgstr "The student already has this status."
+
+msgctxt "registrar.movements"
+msgid "Hədəf qrup seçilməlidir."
+msgstr "Select the target group."
+
+msgctxt "registrar.movements"
+msgid "Tələbə onsuz da bu qrupdadır."
+msgstr "The student is already in this group."
+
+msgctxt "registrar.movements"
+msgid "Hədəf ixtisas seçilməlidir."
+msgstr "Select the target specialty."
+
+msgctxt "registrar.movements"
+msgid "Yeni təhsil forması seçilməlidir."
+msgstr "Select the new form of study."
+
+msgctxt "registrar.movements"
+msgid "Akademik məzuniyyətin bitmə tarixi məcburidir."
+msgstr "The end date of the academic leave is required."
+
+msgctxt "registrar.movements"
+msgid "Akademik məzuniyyətin bitmə tarixi keçmişdə ola bilməz."
+msgstr "The end date of the academic leave cannot be in the past."
+
+msgctxt "registrar.movements"
+msgid "Əmrin tarixi məcburidir."
+msgstr "The order date is required."
+
+msgctxt "registrar.movements"
+msgid "Bu tələbənin həmin ixtisasda artıq akademik qeydi var — köçürmə yeni qeyd yaratmır."
+msgstr "This student already has an academic record in that specialty — the transfer does not create a new record."
+
+msgctxt "registrar.movements"
+msgid "Yeni ixtisasın bu qəbul ili üçün tədris planı yoxdur — əvvəlcə plan bağlanmalıdır."
+msgstr "The new specialty has no curriculum for this admission year — link a curriculum first."
+
+#, python-format
+msgctxt "registrar.movements"
+msgid "«%(kind)s» əmri «%(status)s» statusundan verilə bilməz."
+msgstr "The «%(kind)s» order cannot be issued from the «%(status)s» status."
+
+msgctxt "accounts.people.academic"
+msgid "Tələbə idarəetməsi üçün icazəniz yoxdur."
+msgstr "You do not have permission to manage students."
+
+msgctxt "accounts.people.academic"
+msgid "Köçürmə mümkün deyil."
+msgstr "The transfer is not possible."
+
+msgctxt "accounts.people.academic"
+msgid "Naməlum akademik status."
+msgstr "Unknown academic status."
+
+msgctxt "accounts.people.academic"
+msgid "Tələbə onsuz da bu statusdadır."
+msgstr "The student already has this status."
+
+#, python-format
+msgctxt "accounts.people.academic"
+msgid "Bu əməliyyat üçün səbəb tələb olunur (ən azı %(n)s simvol)."
+msgstr "A reason is required for this action (at least %(n)s characters)."
+
+msgctxt "registrar.transfer"
+msgid "Səviyyə qrupu akademik əsas qrup kimi seçilə bilməz."
+msgstr "A level group cannot be chosen as the main academic group."
+
+#, python-format
+msgctxt "registrar.intensive"
+msgid "Jurnalda %(day)s tarixli dərs var — bitmə tarixi ondan əvvəl ola bilməz."
+msgstr "The journal has a lesson dated %(day)s — the end date cannot be earlier."

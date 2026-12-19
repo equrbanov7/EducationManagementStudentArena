@@ -133208,3 +133208,151 @@ msgstr "Kod çalıştırma sunucusu şu anda meşgul. Kodunuz birkaç saniye iç
 msgctxt "accounts.groups"
 msgid "Hər yeni alt qrupda ən azı 1 tələbə olmalıdır."
 msgstr "Her yeni alt grupta en az 1 öğrenci olmalıdır."
+
+msgctxt "accounts.people.movements"
+msgid "Tələbə hərəkəti əmri yazmaq üçün icazəniz yoxdur."
+msgstr "Öğrenci hareket emri yazma yetkiniz yok."
+
+msgctxt "accounts.people.movements"
+msgid "Tarix məcburidir."
+msgstr "Tarih zorunludur."
+
+msgctxt "accounts.people.movements"
+msgid "Tarix tanınmadı (gg.aa.iiii formatını işlədin)."
+msgstr "Tarih tanınmadı (gg.aa.yyyy biçimini kullanın)."
+
+msgctxt "accounts.people.movements"
+msgid "Əmr tarixi düzgün deyil (gələcək və ya çox köhnə tarix)."
+msgstr "Emir tarihi geçersiz (gelecek veya çok eski bir tarih)."
+
+msgctxt "accounts.people.movements"
+msgid "Akademik qeyd tapılmadı."
+msgstr "Akademik kayıt bulunamadı."
+
+msgctxt "accounts.people.movements"
+msgid "Hədəf qrup sizin sahənizdə deyil."
+msgstr "Hedef grup sizin alanınızda değil."
+
+msgctxt "accounts.people.movements"
+msgid "Hədəf ixtisas tapılmadı."
+msgstr "Hedef bölüm bulunamadı."
+
+msgctxt "accounts.people.movements"
+msgid "Tələbə reyestrinə baxış icazəniz yoxdur."
+msgstr "Öğrenci kaydını görüntüleme yetkiniz yok."
+
+msgctxt "accounts.people.movements"
+msgid "Akademik qeydi dəyişmək üçün icazəniz yoxdur."
+msgstr "Akademik kaydı değiştirme yetkiniz yok."
+
+#, python-format
+msgctxt "accounts.people.movements"
+msgid "«%(group)s» qrupunda boş yer yoxdur (%(taken)s / %(capacity)s). Tutumu «Qruplar» → «Redaktə» ilə dəyişmək olar."
+msgstr "«%(group)s» grubunda boş yer yok (%(taken)s / %(capacity)s). Kapasite «Gruplar» → «Düzenle» ile değiştirilebilir."
+
+msgctxt "registrar.movements"
+msgid "Naməlum hərəkət növü."
+msgstr "Bilinmeyen hareket türü."
+
+msgctxt "registrar.movements"
+msgid "Dondurma səbəbinin kateqoriyası seçilməlidir."
+msgstr "Kayıt dondurma nedeninin kategorisi seçilmelidir."
+
+msgctxt "registrar.movements"
+msgid "Naməlum dondurma səbəbi."
+msgstr "Bilinmeyen kayıt dondurma nedeni."
+
+msgctxt "registrar.movements"
+msgid "«Digər» seçiləndə səbəbin qısa izahı məcburidir."
+msgstr "«Diğer» seçildiğinde nedenin kısa açıklaması zorunludur."
+
+msgctxt "registrar.movements"
+msgid "Əmr nömrəsi məcburidir."
+msgstr "Emir numarası zorunludur."
+
+msgctxt "registrar.movements"
+msgid "Yeni ixtisas tələbənin təşkilatına aid deyil."
+msgstr "Yeni bölüm öğrencinin kurumuna ait değil."
+
+msgctxt "registrar.movements"
+msgid "Tələbə onsuz da bu ixtisasdadır."
+msgstr "Öğrenci zaten bu bölümde."
+
+msgctxt "registrar.movements"
+msgid "Tələbə onsuz da bu təhsil formasındadır."
+msgstr "Öğrenci zaten bu öğrenim biçiminde."
+
+msgctxt "registrar.movements"
+msgid "Tələbə onsuz da bu statusdadır."
+msgstr "Öğrenci zaten bu durumda."
+
+msgctxt "registrar.movements"
+msgid "Hədəf qrup seçilməlidir."
+msgstr "Hedef grup seçilmelidir."
+
+msgctxt "registrar.movements"
+msgid "Tələbə onsuz da bu qrupdadır."
+msgstr "Öğrenci zaten bu grupta."
+
+msgctxt "registrar.movements"
+msgid "Hədəf ixtisas seçilməlidir."
+msgstr "Hedef bölüm seçilmelidir."
+
+msgctxt "registrar.movements"
+msgid "Yeni təhsil forması seçilməlidir."
+msgstr "Yeni öğrenim biçimi seçilmelidir."
+
+msgctxt "registrar.movements"
+msgid "Akademik məzuniyyətin bitmə tarixi məcburidir."
+msgstr "Kayıt dondurmanın bitiş tarihi zorunludur."
+
+msgctxt "registrar.movements"
+msgid "Akademik məzuniyyətin bitmə tarixi keçmişdə ola bilməz."
+msgstr "Kayıt dondurmanın bitiş tarihi geçmişte olamaz."
+
+msgctxt "registrar.movements"
+msgid "Əmrin tarixi məcburidir."
+msgstr "Emir tarihi zorunludur."
+
+msgctxt "registrar.movements"
+msgid "Bu tələbənin həmin ixtisasda artıq akademik qeydi var — köçürmə yeni qeyd yaratmır."
+msgstr "Bu öğrencinin o bölümde zaten akademik kaydı var — nakil yeni kayıt oluşturmaz."
+
+msgctxt "registrar.movements"
+msgid "Yeni ixtisasın bu qəbul ili üçün tədris planı yoxdur — əvvəlcə plan bağlanmalıdır."
+msgstr "Yeni bölümün bu giriş yılı için öğretim planı yok — önce plan bağlanmalıdır."
+
+#, python-format
+msgctxt "registrar.movements"
+msgid "«%(kind)s» əmri «%(status)s» statusundan verilə bilməz."
+msgstr "«%(kind)s» emri «%(status)s» durumundan verilemez."
+
+msgctxt "accounts.people.academic"
+msgid "Tələbə idarəetməsi üçün icazəniz yoxdur."
+msgstr "Öğrenci yönetimi yetkiniz yok."
+
+msgctxt "accounts.people.academic"
+msgid "Köçürmə mümkün deyil."
+msgstr "Nakil mümkün değil."
+
+msgctxt "accounts.people.academic"
+msgid "Naməlum akademik status."
+msgstr "Bilinmeyen akademik durum."
+
+msgctxt "accounts.people.academic"
+msgid "Tələbə onsuz da bu statusdadır."
+msgstr "Öğrenci zaten bu durumda."
+
+#, python-format
+msgctxt "accounts.people.academic"
+msgid "Bu əməliyyat üçün səbəb tələb olunur (ən azı %(n)s simvol)."
+msgstr "Bu işlem için gerekçe gereklidir (en az %(n)s karakter)."
+
+msgctxt "registrar.transfer"
+msgid "Səviyyə qrupu akademik əsas qrup kimi seçilə bilməz."
+msgstr "Seviye grubu ana akademik grup olarak seçilemez."
+
+#, python-format
+msgctxt "registrar.intensive"
+msgid "Jurnalda %(day)s tarixli dərs var — bitmə tarixi ondan əvvəl ola bilməz."
+msgstr "Yoklama defterinde %(day)s tarihli ders var — bitiş tarihi bundan önce olamaz."

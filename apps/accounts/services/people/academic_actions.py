@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.translation import pgettext
 
 from core.audit import log_action
 from core.constants import AuditAction
@@ -35,12 +36,13 @@ _AUDIT_RESOURCE = "accounts.people.academic"
 
 #: Status dəyişikliyi üçün səbəb MƏCBURİ olan hədəflər — dağıdıcı nəticəli
 #: keçidlər (tələbə siyahılardan düşür, jurnal sətirləri passivləşir).
+_CTX = "accounts.people.academic"  # istifadəçiyə gedən xəta mətnləri (5 dil, QA 2026-12-19)
 REASON_REQUIRED_STATUSES = frozenset({"expelled", "academic_leave"})
 
 
 def _require(actor):
     if not actor.can_manage_academic:
-        raise RimAccessError("permission_denied", "Tələbə idarəetməsi üçün icazəniz yoxdur.")
+        raise RimAccessError("permission_denied", pgettext(_CTX, "Tələbə idarəetməsi üçün icazəniz yoxdur."))
 
 
 def _normalize_reason(reason, *, required: bool) -> str:
@@ -50,7 +52,7 @@ def _normalize_reason(reason, *, required: bool) -> str:
     if len(text) < MIN_REASON_LENGTH:
         raise RimAccessError(
             "reason_required",
-            f"Bu əməliyyat üçün səbəb tələb olunur (ən azı {MIN_REASON_LENGTH} simvol).",
+            pgettext(_CTX, "Bu əməliyyat üçün səbəb tələb olunur (ən azı %(n)s simvol).") % {"n": MIN_REASON_LENGTH},
             status=400,
         )
     return text[:MAX_REASON_LENGTH]
@@ -83,7 +85,9 @@ def transfer_group(actor, *, record_id, new_group_id, reason="", request=None) -
     record = load_record(actor, record_id, request=request)
     new_group = scoped_groups_qs(actor, request=request).filter(pk=new_group_id).first()
     if new_group is None:  # pragma: no cover — ön baxış onsuz da bloklayır
-        raise RimAccessError("target_group_outside_scope", "Hədəf qrup sizin sahənizdə deyil.", status=404)
+        raise RimAccessError(
+            "target_group_outside_scope", pgettext(_CTX, "Hədəf qrup sizin sahənizdə deyil."), status=404
+        )
 
     from apps.registrar.public import transfer as group_transfer
 
@@ -134,11 +138,11 @@ def transfer_group(actor, *, record_id, new_group_id, reason="", request=None) -
 
 def _blocking_message(codes) -> str:
     mapping = {
-        "same_group": "Tələbə onsuz da bu qrupdadır.",
-        "no_current_period": "Aktiv cari akademik dövr yoxdur — köçürmə aparıla bilməz.",
-        "target_group_outside_scope": "Hədəf qrup sizin sahənizdə deyil.",
+        "same_group": pgettext(_CTX, "Tələbə onsuz da bu qrupdadır."),
+        "no_current_period": pgettext(_CTX, "Aktiv cari akademik dövr yoxdur — köçürmə aparıla bilməz."),
+        "target_group_outside_scope": pgettext(_CTX, "Hədəf qrup sizin sahənizdə deyil."),
     }
-    return " ".join(mapping.get(code, code) for code in codes) or "Köçürmə mümkün deyil."
+    return " ".join(mapping.get(code, code) for code in codes) or pgettext(_CTX, "Köçürmə mümkün deyil.")
 
 
 # ── Akademik status ──────────────────────────────────────────────────────────
@@ -157,7 +161,7 @@ def set_academic_status(actor, *, record_id, status, reason="", request=None, le
     _require(actor)
     status = str(status or "").strip()
     if status not in STATUS_LABELS:
-        raise RimAccessError("unknown_status", "Naməlum akademik status.", status=400)
+        raise RimAccessError("unknown_status", pgettext(_CTX, "Naməlum akademik status."), status=400)
 
     reason = _normalize_reason(reason, required=status in REASON_REQUIRED_STATUSES)
 
@@ -167,7 +171,7 @@ def set_academic_status(actor, *, record_id, status, reason="", request=None, le
     record = load_record(actor, record_id, request=request)
     previous = record.status
     if previous == status:
-        raise RimAccessError("status_unchanged", "Tələbə onsuz da bu statusdadır.", status=409)
+        raise RimAccessError("status_unchanged", pgettext(_CTX, "Tələbə onsuz da bu statusdadır."), status=409)
     leave_category = ""
     if status == "academic_leave":
         try:

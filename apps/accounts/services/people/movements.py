@@ -45,11 +45,13 @@ _DATE_FORMATS = ("%Y-%m-%d", "%d.%m.%Y", "%d/%m/%Y")
 
 def _require(actor) -> None:
     if not actor.can_move_students:
-        raise RimAccessError("permission_denied", "Tələbə hərəkəti əmri yazmaq üçün icazəniz yoxdur.")
+        raise RimAccessError(
+            "permission_denied", pgettext(_CTX, pgettext(_CTX, "Tələbə hərəkəti əmri yazmaq üçün icazəniz yoxdur."))
+        )
     if not actor.can_manage_academic:
         raise RimAccessError(
             "permission_denied",
-            "Akademik qeydə toxunmaq üçün `people.manage_academic` icazəsi də tələb olunur.",
+            pgettext(_CTX, "Akademik qeydi dəyişmək üçün icazəniz yoxdur."),
         )
 
 
@@ -57,14 +59,18 @@ def parse_date(raw, *, field: str, required: bool = True):
     text = str(raw or "").strip()
     if not text:
         if required:
-            raise RimAccessError(f"{field}_required", "Tarix məcburidir.", status=400)
+            raise RimAccessError(f"{field}_required", pgettext(_CTX, pgettext(_CTX, "Tarix məcburidir.")), status=400)
         return None
     for fmt in _DATE_FORMATS:
         try:
             return datetime.strptime(text, fmt).date()
         except ValueError:
             continue
-    raise RimAccessError(f"{field}_invalid", "Tarix tanınmadı (gg.aa.iiii formatını işlədin).", status=400)
+    raise RimAccessError(
+        f"{field}_invalid",
+        pgettext(_CTX, pgettext(_CTX, "Tarix tanınmadı (gg.aa.iiii formatını işlədin).")),
+        status=400,
+    )
 
 
 #: Əmr tarixinin ağlabatan aralığı (QA 2026-12-19): 01.01.2099 qəbul olunurdu, əmr isə silinmir/dəyişmir — il
@@ -78,7 +84,9 @@ def parse_order_date(raw):
     value = parse_date(raw, field="order_date")
     if value.year < ORDER_DATE_MIN_YEAR or value > timezone.localdate() + timedelta(days=ORDER_DATE_MAX_AHEAD_DAYS):
         raise RimAccessError(
-            "order_date_out_of_range", "Əmr tarixi düzgün deyil (gələcək və ya çox köhnə tarix).", status=400
+            "order_date_out_of_range",
+            pgettext(_CTX, pgettext(_CTX, "Əmr tarixi düzgün deyil (gələcək və ya çox köhnə tarix).")),
+            status=400,
         )
     return value
 
@@ -119,7 +127,7 @@ def load_registry_record(actor, record_id, *, request=None):
     """Reyestr sahəsindən akademik qeyd — yoxdursa 404 (mövcudluq sızmır)."""
     record_id = _uuid_or_none(record_id)
     if not record_id:
-        raise RimAccessError("record_not_found", "Akademik qeyd tapılmadı.", status=404)
+        raise RimAccessError("record_not_found", pgettext(_CTX, pgettext(_CTX, "Akademik qeyd tapılmadı.")), status=404)
     record = (
         registry_records_qs(actor, request=request)
         .select_related("student", "student__profile", "program", "curriculum", "group", "organization")
@@ -127,7 +135,7 @@ def load_registry_record(actor, record_id, *, request=None):
         .first()
     )
     if record is None:
-        raise RimAccessError("record_not_found", "Akademik qeyd tapılmadı.", status=404)
+        raise RimAccessError("record_not_found", pgettext(_CTX, pgettext(_CTX, "Akademik qeyd tapılmadı.")), status=404)
     return record
 
 
@@ -170,7 +178,11 @@ def _target_group(actor, group_id, *, request):
     group_id = _uuid_or_none(group_id)
     group = scoped_groups_qs(actor, request=request).filter(pk=group_id).first() if group_id else None
     if group is None:
-        raise RimAccessError("target_group_outside_scope", "Hədəf qrup sizin sahənizdə deyil.", status=404)
+        raise RimAccessError(
+            "target_group_outside_scope",
+            pgettext(_CTX, pgettext(_CTX, "Hədəf qrup sizin sahənizdə deyil.")),
+            status=404,
+        )
     return group
 
 
@@ -188,8 +200,12 @@ def _assert_capacity(actor, group) -> None:
     if taken >= capacity:
         raise RimAccessError(
             "group_full",
-            "«%s» qrupunda boş yer yoxdur (%d / %d). Tutumu «Qruplar» → «Redaktə» ilə dəyişmək olar."
-            % (group.name, taken, capacity),
+            pgettext(
+                _CTX,
+                "«%(group)s» qrupunda boş yer yoxdur (%(taken)s / %(capacity)s). "
+                "Tutumu «Qruplar» → «Redaktə» ilə dəyişmək olar.",
+            )
+            % {"group": group.name, "taken": taken, "capacity": capacity},
             status=409,
         )
 
@@ -206,7 +222,9 @@ def _target_program(actor, program_id):
         else None
     )
     if program is None:
-        raise RimAccessError("target_program_not_found", "Hədəf ixtisas tapılmadı.", status=404)
+        raise RimAccessError(
+            "target_program_not_found", pgettext(_CTX, pgettext(_CTX, "Hədəf ixtisas tapılmadı.")), status=404
+        )
     return program
 
 
@@ -504,7 +522,9 @@ def movement_row(movement) -> dict:
 def student_movements(actor, *, record_id, request=None) -> list:
     """Bir tələbənin hərəkət tarixçəsi (drawer «Hərəkət tarixçəsi» bloku)."""
     if not actor.can_view_registry:
-        raise RimAccessError("permission_denied", "Tələbə reyestrinə baxış icazəniz yoxdur.")
+        raise RimAccessError(
+            "permission_denied", pgettext(_CTX, pgettext(_CTX, "Tələbə reyestrinə baxış icazəniz yoxdur."))
+        )
     from apps.registrar.public import movements as domain
 
     record = load_registry_record(actor, record_id, request=request)

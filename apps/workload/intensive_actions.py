@@ -98,6 +98,8 @@ def _hours(request, organization, actor):
         reason=request.POST.get("reason") or "",
         request=request,
         credits=request.POST.get("credits"),
+        starts_on=request.POST.get("starts_on"),
+        ends_on=request.POST.get("ends_on"),
         **_official_kwargs(request),
     )
     return JsonResponse({"ok": True, **result})

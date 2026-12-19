@@ -135802,3 +135802,151 @@ msgstr "Der Ausführungsserver ist gerade ausgelastet. Ihr Code wird in wenigen 
 msgctxt "accounts.groups"
 msgid "Hər yeni alt qrupda ən azı 1 tələbə olmalıdır."
 msgstr "Jede neue Untergruppe muss mindestens 1 Studierenden enthalten."
+
+msgctxt "accounts.people.movements"
+msgid "Tələbə hərəkəti əmri yazmaq üçün icazəniz yoxdur."
+msgstr "Sie haben keine Berechtigung, Studierendenbewegungsanordnungen zu erstellen."
+
+msgctxt "accounts.people.movements"
+msgid "Tarix məcburidir."
+msgstr "Datum ist erforderlich."
+
+msgctxt "accounts.people.movements"
+msgid "Tarix tanınmadı (gg.aa.iiii formatını işlədin)."
+msgstr "Datum nicht erkannt (verwenden Sie das Format TT.MM.JJJJ)."
+
+msgctxt "accounts.people.movements"
+msgid "Əmr tarixi düzgün deyil (gələcək və ya çox köhnə tarix)."
+msgstr "Das Anordnungsdatum ist ungültig (zukünftiges oder sehr altes Datum)."
+
+msgctxt "accounts.people.movements"
+msgid "Akademik qeyd tapılmadı."
+msgstr "Akademischer Datensatz nicht gefunden."
+
+msgctxt "accounts.people.movements"
+msgid "Hədəf qrup sizin sahənizdə deyil."
+msgstr "Die Zielgruppe liegt außerhalb Ihres Bereichs."
+
+msgctxt "accounts.people.movements"
+msgid "Hədəf ixtisas tapılmadı."
+msgstr "Zielstudiengang nicht gefunden."
+
+msgctxt "accounts.people.movements"
+msgid "Tələbə reyestrinə baxış icazəniz yoxdur."
+msgstr "Sie haben keine Berechtigung, das Studierendenregister einzusehen."
+
+msgctxt "accounts.people.movements"
+msgid "Akademik qeydi dəyişmək üçün icazəniz yoxdur."
+msgstr "Sie haben keine Berechtigung, den akademischen Datensatz zu ändern."
+
+#, python-format
+msgctxt "accounts.people.movements"
+msgid "«%(group)s» qrupunda boş yer yoxdur (%(taken)s / %(capacity)s). Tutumu «Qruplar» → «Redaktə» ilə dəyişmək olar."
+msgstr "Die Gruppe «%(group)s» hat keine freien Plätze (%(taken)s / %(capacity)s). Die Kapazität lässt sich unter «Gruppen» → «Bearbeiten» ändern."
+
+msgctxt "registrar.movements"
+msgid "Naməlum hərəkət növü."
+msgstr "Unbekannte Bewegungsart."
+
+msgctxt "registrar.movements"
+msgid "Dondurma səbəbinin kateqoriyası seçilməlidir."
+msgstr "Wählen Sie die Kategorie des Beurlaubungsgrundes."
+
+msgctxt "registrar.movements"
+msgid "Naməlum dondurma səbəbi."
+msgstr "Unbekannter Beurlaubungsgrund."
+
+msgctxt "registrar.movements"
+msgid "«Digər» seçiləndə səbəbin qısa izahı məcburidir."
+msgstr "Bei Auswahl von «Sonstiges» ist eine kurze Begründung erforderlich."
+
+msgctxt "registrar.movements"
+msgid "Əmr nömrəsi məcburidir."
+msgstr "Die Anordnungsnummer ist erforderlich."
+
+msgctxt "registrar.movements"
+msgid "Yeni ixtisas tələbənin təşkilatına aid deyil."
+msgstr "Der neue Studiengang gehört nicht zur Organisation des Studierenden."
+
+msgctxt "registrar.movements"
+msgid "Tələbə onsuz da bu ixtisasdadır."
+msgstr "Der/die Studierende ist bereits in diesem Studiengang."
+
+msgctxt "registrar.movements"
+msgid "Tələbə onsuz da bu təhsil formasındadır."
+msgstr "Der/die Studierende hat bereits diese Studienform."
+
+msgctxt "registrar.movements"
+msgid "Tələbə onsuz da bu statusdadır."
+msgstr "Der/die Studierende hat bereits diesen Status."
+
+msgctxt "registrar.movements"
+msgid "Hədəf qrup seçilməlidir."
+msgstr "Wählen Sie die Zielgruppe."
+
+msgctxt "registrar.movements"
+msgid "Tələbə onsuz da bu qrupdadır."
+msgstr "Der/die Studierende ist bereits in dieser Gruppe."
+
+msgctxt "registrar.movements"
+msgid "Hədəf ixtisas seçilməlidir."
+msgstr "Wählen Sie den Zielstudiengang."
+
+msgctxt "registrar.movements"
+msgid "Yeni təhsil forması seçilməlidir."
+msgstr "Wählen Sie die neue Studienform."
+
+msgctxt "registrar.movements"
+msgid "Akademik məzuniyyətin bitmə tarixi məcburidir."
+msgstr "Das Enddatum der Beurlaubung ist erforderlich."
+
+msgctxt "registrar.movements"
+msgid "Akademik məzuniyyətin bitmə tarixi keçmişdə ola bilməz."
+msgstr "Das Enddatum der Beurlaubung darf nicht in der Vergangenheit liegen."
+
+msgctxt "registrar.movements"
+msgid "Əmrin tarixi məcburidir."
+msgstr "Das Anordnungsdatum ist erforderlich."
+
+msgctxt "registrar.movements"
+msgid "Bu tələbənin həmin ixtisasda artıq akademik qeydi var — köçürmə yeni qeyd yaratmır."
+msgstr "Für diese/n Studierende/n existiert in diesem Studiengang bereits ein akademischer Datensatz — der Wechsel legt keinen neuen an."
+
+msgctxt "registrar.movements"
+msgid "Yeni ixtisasın bu qəbul ili üçün tədris planı yoxdur — əvvəlcə plan bağlanmalıdır."
+msgstr "Der neue Studiengang hat für diesen Immatrikulationsjahrgang keinen Studienplan — verknüpfen Sie zuerst einen Plan."
+
+#, python-format
+msgctxt "registrar.movements"
+msgid "«%(kind)s» əmri «%(status)s» statusundan verilə bilməz."
+msgstr "Die Anordnung «%(kind)s» kann aus dem Status «%(status)s» nicht erteilt werden."
+
+msgctxt "accounts.people.academic"
+msgid "Tələbə idarəetməsi üçün icazəniz yoxdur."
+msgstr "Sie haben keine Berechtigung zur Studierendenverwaltung."
+
+msgctxt "accounts.people.academic"
+msgid "Köçürmə mümkün deyil."
+msgstr "Der Wechsel ist nicht möglich."
+
+msgctxt "accounts.people.academic"
+msgid "Naməlum akademik status."
+msgstr "Unbekannter akademischer Status."
+
+msgctxt "accounts.people.academic"
+msgid "Tələbə onsuz da bu statusdadır."
+msgstr "Der/die Studierende hat bereits diesen Status."
+
+#, python-format
+msgctxt "accounts.people.academic"
+msgid "Bu əməliyyat üçün səbəb tələb olunur (ən azı %(n)s simvol)."
+msgstr "Für diese Aktion ist eine Begründung erforderlich (mindestens %(n)s Zeichen)."
+
+msgctxt "registrar.transfer"
+msgid "Səviyyə qrupu akademik əsas qrup kimi seçilə bilməz."
+msgstr "Eine Niveaugruppe kann nicht als akademische Hauptgruppe gewählt werden."
+
+#, python-format
+msgctxt "registrar.intensive"
+msgid "Jurnalda %(day)s tarixli dərs var — bitmə tarixi ondan əvvəl ola bilməz."
+msgstr "Im Journal gibt es eine Lehrveranstaltung vom %(day)s — das Enddatum darf nicht davor liegen."

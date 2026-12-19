@@ -37,7 +37,7 @@ class RimStaffTemplateTest(SimpleTestCase):
             "member.invite",
             "unit.tree_manage",
             "people.manage_status",
-            "people.manage_academic",
+            # «people.manage_academic» — sahib 2026-12-19: RİM əməkdaşı hərəkət əmri yaza bilir (miqrasiya 0100).
             "*",
         ):
             self.assertNotIn(forbidden, permissions, forbidden)

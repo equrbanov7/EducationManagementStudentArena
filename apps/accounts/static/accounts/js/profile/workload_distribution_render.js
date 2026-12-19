@@ -162,7 +162,8 @@
                 esc(gettext("Jurnal")) + "</a>" : "") +
             '<button type="button" class="wl-btn" data-wl-intensive-edit data-row-id="' + esc(row.id) +
             '" data-title="' + esc(row.subject + (row.groups_text ? " · " + row.groups_text : "")) +
-            '" data-hours="' + esc(JSON.stringify(row.hours || {})) + '">' + esc(gettext("Redaktə et")) + "</button>" +
+            '" data-hours="' + esc(JSON.stringify(row.hours || {})) + '" data-starts="' + esc(info.starts_iso || "") +
+            '" data-ends="' + esc(info.ends_iso || "") + '">' + esc(gettext("Redaktə et")) + "</button>" +
             '<button type="button" class="wl-btn wl-btn--danger" data-wl-intensive-cancel data-row-id="' +
             esc(row.id) + '">' + esc(gettext("Ləğv et")) + "</button>" +
             "</div></div>" +
