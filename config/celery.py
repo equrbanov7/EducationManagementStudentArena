@@ -33,7 +33,8 @@ from core.celery_logging import install_worker_filters, protect_mail_headers
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.local")
 
-app = Celery("emsarena", include=["core.email_tasks"])
+# apps.exams.coding_tasks — tasks.py 600-sətir tavanındadır, ona görə ayrıca modul (2026-12-19).
+app = Celery("emsarena", include=["core.email_tasks", "apps.exams.coding_tasks"])
 signals.before_task_publish.connect(protect_mail_headers)
 signals.after_setup_logger.connect(install_worker_filters)
 signals.after_setup_task_logger.connect(install_worker_filters)

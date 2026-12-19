@@ -279,6 +279,13 @@ x-app-env: &app-env
   # İcra yalnız Piston-dadır (app konteynerində Docker yoxdur); açar sönülüdürsə kod
   # endpoint-ləri onsuz da bağlıdır.
   CODING_EXECUTION_BACKEND: ${CODING_EXECUTION_BACKEND:-piston}
+  # App («İşlət») və celery_worker_heavy (təhvilin qiymətləndirilməsi) eyni Piston-a gedir; heç vaxt
+  # ictimai emkc.org-a (settings defoltu) düşməsin. Qapı: bütün proseslər üzrə Piston-a eyni anda gedən
+  # sorğu = PISTON_MAX_CONCURRENT_JOBS (coding_runner_gate.py) — Piston növbəsi timeout-a düşməsin.
+  CODING_PISTON_URL: ${CODING_PISTON_URL:-http://piston:2000/api/v2}
+  CODING_PISTON_AUTH_TOKEN: ${CODING_PISTON_AUTH_TOKEN:-}
+  CODING_RUNNER_MAX_CONCURRENT: ${CODING_RUNNER_MAX_CONCURRENT:-16}
+  CODING_RUNNER_SLOT_WAIT_SECONDS: ${CODING_RUNNER_SLOT_WAIT_SECONDS:-120}
 
 services:
 
@@ -719,15 +726,11 @@ services:
       # Praktiki (kod) imtahanlar 2026-12-19-dan «Sistem tənzimləmələri» açarı ilə
       # yandırılıb söndürülür; Piston konteyneri isə «🧑‍💻 Kod icra serveri»
       # workflow-u ilə (prod-coding-runner.yml). App sağlamlığı Piston-dan asılı deyil.
-      CODING_PISTON_URL: ${CODING_PISTON_URL:-http://piston:2000/api/v2}
-      CODING_PISTON_AUTH_TOKEN: ${CODING_PISTON_AUTH_TOKEN:-}
+      # Piston URL / qapı ayarları x-app-env-dədir (təhvili celery_worker_heavy qiymətləndirir).
       CODING_RUN_RATE_LIMIT_PER_MINUTE: ${CODING_RUN_RATE_LIMIT_PER_MINUTE:-600}
       CODING_RUN_MAX_CONCURRENT_PER_USER: ${CODING_RUN_MAX_CONCURRENT_PER_USER:-2}
-      # Bütün replikalar üzrə Piston-a eyni anda gedən sorğu = PISTON_MAX_CONCURRENT_JOBS
-      # (coding_runner_gate.py) — Piston-un öz növbəsindəki gözləmə timeout-a düşməsin.
-      CODING_RUNNER_MAX_CONCURRENT: ${CODING_RUNNER_MAX_CONCURRENT:-16}
-      CODING_RUN_SLOT_WAIT_SECONDS: ${CODING_RUN_SLOT_WAIT_SECONDS:-5}
-      CODING_RUNNER_SLOT_WAIT_SECONDS: ${CODING_RUNNER_SLOT_WAIT_SECONDS:-120}
+      CODING_RUN_SLOT_WAIT_SECONDS: ${CODING_RUN_SLOT_WAIT_SECONDS:-1}
+      CODING_SUBMIT_DEFERRED_GRADING: ${CODING_SUBMIT_DEFERRED_GRADING:-True}
     volumes:
       - media_data:/app/media
       - static_data:/app/staticfiles
@@ -886,6 +889,8 @@ services:
       start_period: 120s
     networks:
       - emsarena-network
+      # 2026-12-19: praktiki imtahan təhvilini qiymətləndirir → Piston (yalnız coding-net-dədir).
+      - coding-net
 
   # ─────────────────────────────────────────────────────────────────────────
   # Celery beat — periodic task scheduler (Faza 1 / audit K5).

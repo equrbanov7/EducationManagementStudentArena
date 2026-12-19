@@ -26,10 +26,12 @@ PISTON_URL="${PISTON_URL:-http://piston:2000/api/v2}"
 # Languages EMSArena exposes in the exam UI (must stay in sync with the
 # PISTON_LANGUAGES mapping in apps/exams/services/coding_runtime.py).
 # Format: "language=version" — use "*" to install the latest available.
+# Paket adları Piston indeksindəkidir: JavaScript runtime-ı `node`, C++ isə `gcc` paketindən gəlir
+# (2026-12-19 bench: `javascript`/`c++` adı ilə POST 404 qaytarır). Prod-da: prod-coding-runner.yml.
 PACKAGES="
 python=3.12.0
-javascript=20.11.1
-c++=10.2.0
+node=20.11.1
+gcc=10.2.0
 java=15.0.2
 "
 

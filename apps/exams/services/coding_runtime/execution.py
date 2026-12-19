@@ -263,7 +263,7 @@ def execute_code(*, language, files, stdin, time_limit_seconds, memory_limit_mb)
         # 2026-12-19: bütün replikalar üzrə ümumi tavan — Piston növbəsindəki gözləmə timeout-a düşməsin.
         from apps.exams.services.coding_runner_gate import runner_slot
 
-        with runner_slot() as acquired:
+        with runner_slot(language) as acquired:
             if not acquired:
                 return ExecutionResult(
                     status=CodingSubmission.STATUS_SANDBOX_UNAVAILABLE,

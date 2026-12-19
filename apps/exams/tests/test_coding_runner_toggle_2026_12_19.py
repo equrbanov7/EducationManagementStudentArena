@@ -21,10 +21,11 @@ from django.urls import reverse
 from apps.accounts.models import ProfileRole
 from apps.audit.models import AuditLog
 from apps.exams.features import practical_exams_enabled
-from apps.exams.models import CodingSubmission, Exam, ExamAnswer, ExamAttempt
+from apps.exams.models import CodingSubmission, CodingTestCase, Exam, ExamAnswer, ExamAttempt
 from apps.exams.services import coding_runner_gate as gate
 from apps.exams.services.coding_definition import upsert_coding_question
 from apps.exams.services.coding_runtime import ExecutionResult, execute_code
+from apps.exams.services.coding_runtime.finalize import RunnerUnavailable, grade_deferred_attempt
 from apps.exams.tests.test_coding_exam import assign_user_to_org
 from apps.organizations.models import Organization
 from core import runtime_settings
@@ -67,6 +68,22 @@ class RunnerGateTests(SimpleTestCase):
         self.assertEqual(result.status, CodingSubmission.STATUS_SUCCESS)
         piston.assert_called_once()
         self.assertIsNone(cache.get(f"{gate.GATE_PREFIX}0"))
+
+    @override_settings(CODING_RUNNER_MAX_CONCURRENT=4, CODING_RUNNER_LANGUAGE_WEIGHTS="java:3, cpp:x")
+    def test_language_weight_takes_several_slots_and_never_holds_partial(self):
+        self.assertEqual(gate.language_weight("java"), 3)
+        self.assertEqual(gate.language_weight("cpp"), 1)  # pozuq dəyər → 1
+        self.assertEqual(gate.language_weight("python"), 1)
+        with gate.runner_slot("java") as acquired:
+            self.assertTrue(acquired)
+            held = [i for i in range(4) if cache.get(f"{gate.GATE_PREFIX}{i}")]
+            self.assertEqual(len(held), 3)
+            with gate.wait_budget(0), gate.runner_slot("java") as second:
+                self.assertFalse(second)  # 1 yer boşdur, 3 lazımdır
+            self.assertEqual(len([i for i in range(4) if cache.get(f"{gate.GATE_PREFIX}{i}")]), 3)
+            with gate.wait_budget(0), gate.runner_slot("python") as small:
+                self.assertTrue(small)
+        self.assertFalse([i for i in range(4) if cache.get(f"{gate.GATE_PREFIX}{i}")])
 
     def test_full_gate_short_budget_reports_busy_without_calling_piston(self):
         self._occupy_only_slot()
@@ -231,3 +248,102 @@ class PracticalToggleCommandTests(_CodingFixture, TestCase):
         self.assertIn("practical_exams_enabled=False", out)
         self.assertIn("active_coding_attempts=1", out)
         self.assertFalse(practical_exams_enabled())
+
+
+FACADE_EXECUTE = "apps.exams.services.coding_runtime.execute_code"
+
+
+class _SubmitMixin(_CodingFixture):
+    def _add_hidden_case(self):
+        CodingTestCase.objects.create(
+            coding_question=self.coding_question,
+            input_data="",
+            expected_output="1\n",
+            visibility=CodingTestCase.VISIBILITY_HIDDEN,
+            point_value=100,
+        )
+
+    def _post_submit(self):
+        payload = {"selected_language": "python", "files": FILES, "stdin": ""}
+        return self.client.post(
+            reverse("exams:coding_submit", kwargs={"slug": self.exam.slug, "attempt_id": self.attempt.id}),
+            data=json.dumps(payload),
+            content_type="application/json",
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+
+
+@override_settings(CACHES=LOCMEM, CODING_SUBMIT_DEFERRED_GRADING=True)
+class DeferredSubmitGradingTests(_SubmitMixin, TestCase):
+    def setUp(self):
+        cache.clear()
+        self._build("deferred")
+        self._add_hidden_case()
+
+    def test_submit_finishes_at_once_and_celery_grades_after_commit(self):
+        ok = ExecutionResult(status=CodingSubmission.STATUS_SUCCESS, output="1\n")
+        with patch(FACADE_EXECUTE, return_value=ok) as execute:
+            with self.captureOnCommitCallbacks(execute=False) as callbacks:
+                response = self._post_submit()
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(response.json()["finished"])
+            execute.assert_not_called()  # təhvil sorğusu Piston-u gözləmir
+            self.attempt.refresh_from_db()
+            self.assertTrue(self.attempt.is_finished)
+            self.assertFalse(self.attempt.checked_by_teacher)
+            self.assertTrue(callbacks)
+            for callback in callbacks:  # jurnal sync + on_commit → Celery (testdə eager)
+                callback()
+        execute.assert_called_once()
+        self.attempt.refresh_from_db()
+        self.assertTrue(self.attempt.checked_by_teacher)
+        self.assertEqual(self.attempt.teacher_score, 100)
+        final = CodingSubmission.objects.get(attempt=self.attempt, is_final=True)
+        self.assertEqual(final.score, 100)
+        self.assertEqual(final.execution_status, CodingSubmission.STATUS_SUCCESS)
+
+    def test_deferred_grading_keeps_teacher_manual_score(self):
+        with self.captureOnCommitCallbacks(execute=False):
+            self._post_submit()
+        ExamAttempt.objects.filter(pk=self.attempt.pk).update(checked_by_teacher=True, teacher_score=55)
+        with patch(FACADE_EXECUTE) as execute:
+            self.assertEqual(grade_deferred_attempt(self.attempt.pk), "skipped")
+        execute.assert_not_called()
+        self.attempt.refresh_from_db()
+        self.assertEqual(self.attempt.teacher_score, 55)
+
+    def test_runner_down_raises_for_retry_and_writes_no_score(self):
+        with self.captureOnCommitCallbacks(execute=False):
+            self._post_submit()
+        down = ExecutionResult(status=CodingSubmission.STATUS_SANDBOX_UNAVAILABLE, error="down")
+        with patch(FACADE_EXECUTE, return_value=down), self.assertRaises(RunnerUnavailable):
+            grade_deferred_attempt(self.attempt.pk)
+        self.attempt.refresh_from_db()
+        self.assertFalse(self.attempt.checked_by_teacher)
+        self.assertIsNone(self.attempt.teacher_score)
+
+
+@override_settings(CACHES=LOCMEM)
+class SyncSubmitRunnerDownTests(_SubmitMixin, TestCase):
+    def setUp(self):
+        cache.clear()
+        self._build("syncdown")
+        self._add_hidden_case()
+
+    def test_runner_down_does_not_auto_check_attempt_with_zero(self):
+        down = ExecutionResult(status=CodingSubmission.STATUS_SANDBOX_UNAVAILABLE, error="down")
+        with patch(FACADE_EXECUTE, return_value=down):
+            response = self._post_submit()
+        self.assertEqual(response.status_code, 200)
+        self.attempt.refresh_from_db()
+        self.assertTrue(self.attempt.is_finished)
+        self.assertFalse(self.attempt.checked_by_teacher)
+        self.assertIsNone(self.attempt.teacher_score)
+
+    def test_sync_submit_still_grades_inline(self):
+        ok = ExecutionResult(status=CodingSubmission.STATUS_SUCCESS, output="1\n")
+        with patch(FACADE_EXECUTE, return_value=ok):
+            self._post_submit()
+        self.attempt.refresh_from_db()
+        self.assertTrue(self.attempt.checked_by_teacher)
+        self.assertEqual(self.attempt.teacher_score, 100)

@@ -2,7 +2,6 @@ import io
 import json
 import re
 import zipfile
-from decimal import Decimal
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -10,7 +9,6 @@ from django.db import transaction
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
-from django.utils import timezone
 from django.utils.translation import pgettext
 from django.views.decorators.http import require_GET, require_POST
 
@@ -23,14 +21,13 @@ from apps.exams.services.coding_definition import ensure_coding_question_for_exa
 from apps.exams.services.coding_runtime import (
     LANGUAGE_MODES,
     build_starter_files,
-    create_final_submission,
     create_or_update_draft_submission,
     execution_language_for_filename,
-    grade_files_against_tests,
     mark_file_as_main,
     normalize_files,
     run_visible_code,
 )
+from apps.exams.services.coding_runtime.finalize import finalize_submissions
 from apps.exams.services.coding_throttle import acquire_run_slot, release_run_slot, throttle_message
 from apps.exams.views.shared.tenant import get_result_viewable_exam_or_404, tenant_scoped_exams
 
@@ -513,77 +510,8 @@ def _finalize_coding_submit(request, attempt):
     if error:
         return error
 
-    submissions = []
-    total_score = Decimal("0")
-    total_passed = 0
-    total_failed = 0
-    all_scored = True
-
-    for item in submission_items:
-        coding_question = item["coding_question"]
-        submission = create_final_submission(
-            attempt=attempt,
-            coding_question=coding_question,
-            selected_language=item["selected_language"],
-            files=item["files"],
-        )
-
-        result = grade_files_against_tests(
-            coding_question=coding_question,
-            selected_language=item["selected_language"],
-            files=item["files"],
-            include_hidden=True,
-        )
-        submission.execution_status = (
-            result["status"] if coding_question.enable_code_execution else CodingSubmission.STATUS_SUBMITTED
-        )
-        submission.output = result["output"]
-        submission.error_message = result["error"]
-        submission.test_results = result["test_results"]
-        submission.execution_time_ms = result["execution_time_ms"]
-        submission.memory_usage_kb = result["memory_usage_kb"]
-
-        if result["score"] is not None:
-            submission.score = min(Decimal(result["score"]), Decimal(coding_question.max_score))
-            total_score += Decimal(submission.score)
-            passed = sum(1 for case in result["test_results"] if case.get("passed"))
-            failed = max(len(result["test_results"]) - passed, 0)
-            total_passed += passed
-            total_failed += failed
-        else:
-            all_scored = False
-
-        submission.save(
-            update_fields=[
-                "execution_status",
-                "output",
-                "error_message",
-                "test_results",
-                "score",
-                "execution_time_ms",
-                "memory_usage_kb",
-                "updated_at",
-            ]
-        )
-        submissions.append(submission)
-
-    if all_scored and submissions:
-        attempt.correct_count = total_passed
-        attempt.wrong_count = total_failed
-        attempt.teacher_score = int(total_score)
-        attempt.checked_by_teacher = True
-        if not attempt.teacher_checked_at:
-            attempt.teacher_checked_at = timezone.now()
-    attempt.mark_finished(
-        status="expired" if time_expired else "submitted",
-        extra_update_fields=[
-            "correct_count",
-            "wrong_count",
-            "teacher_score",
-            "checked_by_teacher",
-            "teacher_checked_at",
-        ],
-    )
+    # 2026-12-19: qiymətləndirmə finalize xidmətindədir — prod-da Celery-də (imtahan sonu sıçrayışı thread tutmasın).
+    submissions = finalize_submissions(attempt, submission_items, status="expired" if time_expired else "submitted")
 
     shown = [] if attempt.exam.results_hidden_from_students else submissions  # 2026-10-05 audit: gizli nəticə
     return JsonResponse(

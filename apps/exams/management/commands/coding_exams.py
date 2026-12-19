@@ -14,10 +14,11 @@ import time
 
 from django.core.management.base import BaseCommand, CommandError
 
-from apps.accounts.services.runtime_settings_admin import save_values
 from apps.exams.features import PRACTICAL_EXAM_TYPE, practical_exams_enabled
 from apps.exams.models import ExamAttempt
 from apps.exams.services.coding_runtime import execute_code
+from core import runtime_settings
+from core.audit import log_action
 from core.rls import bypass_rls
 from core.rls_pooling import rls_worker_atomic
 from core.runtime_settings_coding import KEY_PRACTICAL_ENABLED
@@ -34,6 +35,34 @@ def active_coding_attempts() -> int:
     return ExamAttempt.objects.filter(
         exam__exam_type=PRACTICAL_EXAM_TYPE, status__in=("draft", "in_progress"), is_trial=False
     ).count()
+
+
+def _write_switch(enabled: bool) -> None:
+    """«Sistem tənzimləmələri» ekranının yazısı ilə eyni nəticə: defolta bərabərdirsə sətir silinir, audit yazılır.
+
+    ``accounts.RuntimeSetting`` modeli ``get_model`` ilə — exams → accounts statik asılılığı yaranmasın.
+    """
+    from django.apps import apps as django_apps
+
+    from core.constants import AuditAction
+
+    runtime_setting = django_apps.get_model("accounts", "RuntimeSetting")
+    spec = runtime_settings.SPECS[KEY_PRACTICAL_ENABLED]
+    old = practical_exams_enabled()
+    if enabled == bool(spec.default()):
+        runtime_setting.objects.filter(key=KEY_PRACTICAL_ENABLED).delete()
+    else:
+        runtime_setting.objects.update_or_create(key=KEY_PRACTICAL_ENABLED, defaults={"value": enabled})
+    runtime_settings.invalidate()
+    if old != enabled:
+        log_action(
+            AuditAction.UPDATE,
+            resource_type="core.runtime_settings",
+            resource_id="system",
+            resource_repr="Sistem tənzimləmələri",
+            reason="runtime settings changed",
+            changes={"changed": [{"key": KEY_PRACTICAL_ENABLED, "old": old, "new": enabled, "source": "command"}]},
+        )
 
 
 class Command(BaseCommand):
@@ -56,7 +85,7 @@ class Command(BaseCommand):
             if options["off"] and active and not options["force"]:
                 raise CommandError(f"{active} aktiv kod imtahanı cəhdi var — söndürmək üçün --force.")
             if options["on"] or options["off"]:
-                save_values(actor=None, data={KEY_PRACTICAL_ENABLED: "1" if options["on"] else "0"})
+                _write_switch(bool(options["on"]))
             self.stdout.write(f"practical_exams_enabled={practical_exams_enabled()}")
             self.stdout.write(f"active_coding_attempts={active}")
 

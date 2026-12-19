@@ -15,7 +15,8 @@ set -euo pipefail
 ACTION="${1:-status}"
 COMPOSE=(docker compose -f docker-compose.prod.yml)
 CONTAINER=emsarena-piston
-PACKAGES=("python 3.12.0" "javascript 20.11.1" "c++ 10.2.0" "java 15.0.2")
+# Paket adları Piston indeksindəkidir: javascript → node, c++ → gcc (bench 2026-12-19: «javascript»/«c++» POST 404).
+PACKAGES=("python 3.12.0" "node 20.11.1" "gcc 10.2.0" "java 15.0.2")
 
 app_index() {
   docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' \

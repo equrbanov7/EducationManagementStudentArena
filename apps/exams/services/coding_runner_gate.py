@@ -56,7 +56,7 @@ def capacity() -> int:
 
 def run_wait_seconds() -> float:
     """«İşlət» yer üçün nə qədər gözləsin — sonra 429 (brauzer özü təkrar yoxlayır)."""
-    return float(_int_setting("CODING_RUN_SLOT_WAIT_SECONDS", 5))
+    return float(_int_setting("CODING_RUN_SLOT_WAIT_SECONDS", 1))
 
 
 def busy_message() -> str:
@@ -77,33 +77,59 @@ def wait_budget(seconds: float):
         _state.reset(token)
 
 
-def _try_acquire(cap: int, token: str) -> str | None:
+def language_weight(language: str) -> int:
+    """Dilin neçə yer tutduğu. JVM/kompilyasiya CPU-ya ac olduğu üçün Java-ya çox yer verilir — bench 2026-12-19:
+    2 CPU-da 16 paralel Java-nın 95%-i Piston timeout-u ilə öldürülürdü. Format: ``"java:4,cpp:2"``."""
+    raw = str(getattr(settings, "CODING_RUNNER_LANGUAGE_WEIGHTS", "") or "")
+    for part in raw.split(","):
+        name, _, value = part.partition(":")
+        if name.strip() == language:
+            try:
+                return max(int(value), 1)
+            except ValueError:
+                return 1
+    return 1
+
+
+def _release(keys: list[str], token: str) -> None:
+    for key in keys:
+        if cache.get(key) == token:
+            cache.delete(key)
+
+
+def _try_acquire(cap: int, token: str, weight: int) -> list[str] | None:
+    """``weight`` yeri bir dəfəyə tut; çatmasa tutulanları burax (yarımçıq tutub saxlamırıq)."""
     start = random.randrange(cap)  # noqa: S311 — yük paylanması, kriptoqrafiya deyil
+    keys: list[str] = []
     for offset in range(cap):
         key = f"{GATE_PREFIX}{(start + offset) % cap}"
         if cache.add(key, token, timeout=SLOT_TTL_SECONDS):
-            return key
+            keys.append(key)
+            if len(keys) >= weight:
+                return keys
+    _release(keys, token)
     return None
 
 
 @contextmanager
-def runner_slot():
+def runner_slot(language: str = ""):
     """Piston-a bir sorğu üçün yer tut. Yer çıxmasa ``yield False`` (çağıran icra etmir)."""
     cap = capacity()
     if cap <= 0:
         yield True
         return
+    weight = min(language_weight(language), cap)
     state = _state.get()
     wait = state.wait_seconds if state is not None else _int_setting("CODING_RUNNER_SLOT_WAIT_SECONDS", 120)
     token = uuid.uuid4().hex
     deadline = time.monotonic() + wait
     delay = 0.05
-    key = _try_acquire(cap, token)
-    while key is None and time.monotonic() < deadline:
+    keys = _try_acquire(cap, token, weight)
+    while keys is None and time.monotonic() < deadline:
         time.sleep(min(delay, max(deadline - time.monotonic(), 0)))
         delay = min(delay * 2, 0.5)
-        key = _try_acquire(cap, token)
-    if key is None:
+        keys = _try_acquire(cap, token, weight)
+    if keys is None:
         if state is not None:
             state.busy = True
         yield False
@@ -111,8 +137,7 @@ def runner_slot():
     try:
         yield True
     finally:
-        if cache.get(key) == token:
-            cache.delete(key)
+        _release(keys, token)
 
 
 __all__ = [
@@ -120,6 +145,7 @@ __all__ = [
     "RETRY_AFTER_SECONDS",
     "busy_message",
     "capacity",
+    "language_weight",
     "run_wait_seconds",
     "runner_slot",
     "wait_budget",

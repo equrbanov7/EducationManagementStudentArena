@@ -110,9 +110,11 @@ NOINDEX_PREFIXES = (
 
 
 def _practical_exams_enabled() -> bool:
-    from apps.exams.features import practical_exams_enabled
+    # core app modullarını import etmir (shared-kernel) — açar core-dadır, apps.exams.features da onu oxuyur.
+    from core import runtime_settings
+    from core.runtime_settings_coding import KEY_PRACTICAL_ENABLED
 
-    return practical_exams_enabled()
+    return runtime_settings.get_bool(KEY_PRACTICAL_ENABLED)
 
 
 def _abs(path: str) -> str:

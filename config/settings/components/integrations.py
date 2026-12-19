@@ -65,8 +65,19 @@ CODING_RUN_MAX_CONCURRENT_PER_USER = os.getenv("CODING_RUN_MAX_CONCURRENT_PER_US
 # HTTP timeout-a düşməsin. 0 = qapı yoxdur (lokal/test).
 CODING_RUNNER_MAX_CONCURRENT = os.getenv("CODING_RUNNER_MAX_CONCURRENT", "0")
 # «İşlət» yer üçün bu qədər gözləyir, sonra 429 + avtomatik təkrar; «Təhvil ver» uzun gözləyir.
-CODING_RUN_SLOT_WAIT_SECONDS = os.getenv("CODING_RUN_SLOT_WAIT_SECONDS", "5")
+CODING_RUN_SLOT_WAIT_SECONDS = os.getenv("CODING_RUN_SLOT_WAIT_SECONDS", "1")
 CODING_RUNNER_SLOT_WAIT_SECONDS = os.getenv("CODING_RUNNER_SLOT_WAIT_SECONDS", "120")
+# Dil çəkisi: bir icra neçə qapı yeri tutur (``"java:4,cpp:2"``). JVM/javac 2 CPU-da paralel çox olanda
+# Piston-un 10 s kompilyasiya limitinə düşür (bench 2026-12-19) — Java eyni anda az işləsin.
+CODING_RUNNER_LANGUAGE_WEIGHTS = os.getenv("CODING_RUNNER_LANGUAGE_WEIGHTS", "")
+# Təhvilin test keysləri ilə qiymətləndirilməsi Celery-də (apps/exams/services/coding_runtime/finalize.py):
+# imtahan sonunda eyni anda təhvil app thread-lərini tutmasın. Lokal/test: False (sinxron, əvvəlki kimi).
+CODING_SUBMIT_DEFERRED_GRADING = os.getenv("CODING_SUBMIT_DEFERRED_GRADING", "False").strip().lower() in {
+    "1",
+    "true",
+    "yes",
+    "on",
+}
 
 # Microsoft Clarity analytics. The project id is public by design; keep it
 # overridable so staging/production can use different Clarity projects.
