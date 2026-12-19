@@ -31,6 +31,7 @@ from typing import Optional
 
 from django.conf import settings
 from django.core.cache import cache
+from django.utils.translation import pgettext
 
 RATE_LIMIT_PREFIX = "coding:run:rl:"
 CONCURRENCY_PREFIX = "coding:run:cc:"
@@ -140,6 +141,19 @@ def acquire_run_slot(*, user_id: int) -> ThrottleDecision:
     token = uuid.uuid4().hex
     cache.set(_slot_key(token), user_id, timeout=SLOT_TTL_SECONDS)
     return ThrottleDecision(allowed=True, slot_token=token)
+
+
+def throttle_message(reason: str) -> str:
+    """Rədd edilmiş ``acquire_run_slot`` qərarı üçün tələbəyə göstərilən mətn."""
+    if reason == "rate_limited":
+        return pgettext(
+            "exams.view.coding.error",
+            "You are running code too quickly. Please wait a moment and try again.",
+        )
+    return pgettext(
+        "exams.view.coding.error",
+        "You already have a code run in progress. Wait for it to finish.",
+    )
 
 
 def release_run_slot(token: Optional[str]) -> None:

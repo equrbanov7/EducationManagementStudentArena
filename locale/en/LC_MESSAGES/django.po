@@ -134101,3 +134101,15 @@ msgstr "A verification code was sent to your email address."
 msgctxt "accounts.outside_totp"
 msgid "Authenticator-u dəyişmək yalnız universitet şəbəkəsindən mümkündür."
 msgstr "The Authenticator can only be changed from the university network."
+
+msgctxt "core.runtime_settings"
+msgid "Praktiki (kod) imtahanlar"
+msgstr "Practical (coding) exams"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda müəllim praktiki (kod yazma) imtahanı yarada bilir, tələbə kodunu işlədib yoxlaya bilir. Söndürüləndə bu imtahan növü gizlənir və tələbə kodu işlədə bilmir; yaradılmış imtahanlar və cavablar silinmir. Kod icra serveri söndürülübsə, «İşlət» düyməsi «icra serveri əlçatan deyil» göstərir."
+msgstr "When on, teachers can create practical (coding) exams and students can run and check their code. When off, this exam type is hidden and students cannot run code; existing exams and answers are not deleted. If the code runner is switched off, the «Run» button shows «code runner unavailable»."
+
+msgctxt "exams.view.coding.error"
+msgid "The code runner is busy. Your run will be retried automatically in a moment."
+msgstr "The code runner is busy. Your run will be retried automatically in a moment."

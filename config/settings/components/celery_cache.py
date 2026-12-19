@@ -75,6 +75,8 @@ CELERY_TASK_ROUTES = {
     # «Yekun imtahan nəticələri» keş isitməsi (~30 s DB oxuması) — dəqiqəlik imtahan süpürgələrini saxlamasın.
     "exams.warm_final_results": {"queue": "heavy"},
     "exams.rebuild_final_results": {"queue": "heavy"},
+    # 2026-12-19: praktiki imtahan təhvilinin qiymətləndirilməsi (Piston-u gözləyir, imtahan sonunda sıçrayış).
+    "exams.grade_coding_attempt": {"queue": "heavy"},
 }
 # A long OCR/AI job must not hold prefetched slots hostage; re-queue on crash.
 CELERY_WORKER_PREFETCH_MULTIPLIER = _env_int_setting("CELERY_PREFETCH_MULTIPLIER", 1, minimum=1)

@@ -60,6 +60,26 @@ CODING_PISTON_AUTH_TOKEN = os.getenv("CODING_PISTON_AUTH_TOKEN", "")
 # Classroom protection for the Run Code endpoint.
 CODING_RUN_RATE_LIMIT_PER_MINUTE = os.getenv("CODING_RUN_RATE_LIMIT_PER_MINUTE", "120")
 CODING_RUN_MAX_CONCURRENT_PER_USER = os.getenv("CODING_RUN_MAX_CONCURRENT_PER_USER", "2")
+# 2026-12-19: bütün replikalar üzrə Piston-a eyni anda gedən sorğu tavanı (apps/exams/services/
+# coding_runner_gate.py). PISTON_MAX_CONCURRENT_JOBS-a bərabər saxlayın: Piston növbəsində gözləmə
+# HTTP timeout-a düşməsin. 0 = qapı yoxdur (lokal/test).
+CODING_RUNNER_MAX_CONCURRENT = os.getenv("CODING_RUNNER_MAX_CONCURRENT", "0")
+# «İşlət» yer üçün bu qədər gözləyir, sonra 429 + avtomatik təkrar; «Təhvil ver» uzun gözləyir.
+CODING_RUN_SLOT_WAIT_SECONDS = os.getenv("CODING_RUN_SLOT_WAIT_SECONDS", "0.5")
+CODING_RUNNER_SLOT_WAIT_SECONDS = os.getenv("CODING_RUNNER_SLOT_WAIT_SECONDS", "120")
+# Dil çəkisi: bir icra neçə qapı yeri tutur (``"java:4,cpp:2"``). JVM/javac 2 CPU-da paralel çox olanda
+# Piston-un 10 s kompilyasiya limitinə düşür (bench 2026-12-19) — Java eyni anda az işləsin.
+CODING_RUNNER_LANGUAGE_WEIGHTS = os.getenv("CODING_RUNNER_LANGUAGE_WEIGHTS", "")
+# Celery qiymətləndirməsində bir təhvilin neçə test keysi eyni anda işləsin (heavy worker concurrency=2).
+CODING_GRADING_PARALLEL_CASES = int(os.getenv("CODING_GRADING_PARALLEL_CASES", "4"))
+# Təhvilin test keysləri ilə qiymətləndirilməsi Celery-də (apps/exams/services/coding_runtime/finalize.py):
+# imtahan sonunda eyni anda təhvil app thread-lərini tutmasın. Lokal/test: False (sinxron, əvvəlki kimi).
+CODING_SUBMIT_DEFERRED_GRADING = os.getenv("CODING_SUBMIT_DEFERRED_GRADING", "False").strip().lower() in {
+    "1",
+    "true",
+    "yes",
+    "on",
+}
 
 # Microsoft Clarity analytics. The project id is public by design; keep it
 # overridable so staging/production can use different Clarity projects.

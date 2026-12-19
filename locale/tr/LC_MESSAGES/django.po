@@ -133192,3 +133192,15 @@ msgstr "Doğrulama kodu e-posta adresinize gönderildi."
 msgctxt "accounts.outside_totp"
 msgid "Authenticator-u dəyişmək yalnız universitet şəbəkəsindən mümkündür."
 msgstr "Authenticator yalnızca üniversite ağından değiştirilebilir."
+
+msgctxt "core.runtime_settings"
+msgid "Praktiki (kod) imtahanlar"
+msgstr "Uygulamalı (kodlama) sınavlar"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda müəllim praktiki (kod yazma) imtahanı yarada bilir, tələbə kodunu işlədib yoxlaya bilir. Söndürüləndə bu imtahan növü gizlənir və tələbə kodu işlədə bilmir; yaradılmış imtahanlar və cavablar silinmir. Kod icra serveri söndürülübsə, «İşlət» düyməsi «icra serveri əlçatan deyil» göstərir."
+msgstr "Açıkken öğretmen uygulamalı (kodlama) sınav oluşturabilir, öğrenci kodunu çalıştırıp kontrol edebilir. Kapalıyken bu sınav türü gizlenir ve öğrenci kod çalıştıramaz; oluşturulan sınavlar ve cevaplar silinmez. Kod çalıştırma sunucusu kapalıysa «Çalıştır» düğmesi «çalıştırma sunucusu kullanılamıyor» gösterir."
+
+msgctxt "exams.view.coding.error"
+msgid "The code runner is busy. Your run will be retried automatically in a moment."
+msgstr "Kod çalıştırma sunucusu şu anda meşgul. Kodunuz birkaç saniye içinde otomatik olarak yeniden çalıştırılacak."

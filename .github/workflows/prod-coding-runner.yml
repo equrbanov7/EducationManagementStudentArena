@@ -1,0 +1,58 @@
+name: 🧑‍💻 Kod icra serveri (Piston)
+
+# Sahib 2026-12-19: «söndürüb yandırmaq olsun». Praktiki (kod) imtahanların icra serveri olan Piston
+# konteynerini prod-da yandırır / söndürür. Bütün məntiq scripts/ops/coding_runner.sh-dadır:
+#   status — konteyner, runtime-lar, CPU/RAM, «Praktiki (kod) imtahanlar» açarı, aktiv kod imtahanı cəhdləri
+#   on     — konteyneri qaldırır (deploy-lar saxlasın deyə .env COMPOSE_PROFILES=coding), 4 runtime-ı quraşdırır,
+#            tətbiqin öz yolu ilə smoke edir və açarı yandırır (smoke uğursuzsa açar yandırılmır)
+#   off    — açarı söndürür (aktiv kod imtahanı varsa force olmadan RƏDD), konteyneri dayandırıb silir
+#   smoke  — 4 dildə qısa proqram (python / javascript / c++ / java)
+# Piston-un limitləri docker-compose.prod.yml-dədir (2 CPU, 4 GB, app-dən aşağı CPU prioriteti, yalnız coding-net).
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "status / on / off / smoke"
+        required: true
+        default: status
+        type: choice
+        options:
+          - status
+          - on
+          - off
+          - smoke
+      force:
+        description: "off: aktiv kod imtahanı cəhdi olsa belə söndür"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  coding-runner:
+    name: 🧑‍💻 coding-runner ${{ inputs.action }}
+    runs-on: [self-hosted]
+    environment: production
+    timeout-minutes: 30
+    env:
+      APP_DIR: /home/wcu/EducationManagementStudentArena
+      ACTION: ${{ inputs.action }}
+      FORCE: ${{ inputs.force && 'yes' || 'no' }}
+    steps:
+      - name: 📥 Checkout (skript mənbəyi)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 🧑‍💻 İşlət
+        run: |
+          set -euo pipefail
+          case "$ACTION" in status|on|off|smoke) ;; *) echo "İcazəsiz əməliyyat: $ACTION" >&2; exit 1 ;; esac
+          cd "$APP_DIR"
+          bash "$GITHUB_WORKSPACE/scripts/ops/coding_runner.sh" "$ACTION"

@@ -274,11 +274,21 @@ x-app-env: &app-env
   SENTRY_DSN: ${SENTRY_DSN:-}
   SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.05}
   SENTRY_PROFILES_SAMPLE_RATE: ${SENTRY_PROFILES_SAMPLE_RATE:-0}
-  # Praktiki/supervision imtahan bayraqları compose-dan SİLİNDİ (Faza 5):
-  # config/settings/production.py onları hard-code False saxlayır və env-i
-  # OXUMUR — burada saxlamaq çaşdırıcı idi. CODING_EXECUTION_BACKEND isə
-  # base settings-də env-dən oxunur, ona görə qalır.
-  CODING_EXECUTION_BACKEND: "disabled"
+  # Praktiki imtahan bayrağı compose-da deyil: production.py defoltu False saxlayır,
+  # «Sistem tənzimləmələri» → «Praktiki (kod) imtahanlar» açarı onu üstələyir (2026-12-19).
+  # İcra yalnız Piston-dadır (app konteynerində Docker yoxdur); açar sönülüdürsə kod
+  # endpoint-ləri onsuz da bağlıdır.
+  CODING_EXECUTION_BACKEND: ${CODING_EXECUTION_BACKEND:-piston}
+  # App («İşlət») və celery_worker_heavy (təhvilin qiymətləndirilməsi) eyni Piston-a gedir; heç vaxt
+  # ictimai emkc.org-a (settings defoltu) düşməsin. Qapı: bütün proseslər üzrə Piston-a eyni anda gedən
+  # sorğu = PISTON_MAX_CONCURRENT_JOBS (coding_runner_gate.py) — Piston növbəsi timeout-a düşməsin.
+  CODING_PISTON_URL: ${CODING_PISTON_URL:-http://piston:2000/api/v2}
+  CODING_PISTON_AUTH_TOKEN: ${CODING_PISTON_AUTH_TOKEN:-}
+  CODING_RUNNER_MAX_CONCURRENT: ${CODING_RUNNER_MAX_CONCURRENT:-16}
+  CODING_RUNNER_SLOT_WAIT_SECONDS: ${CODING_RUNNER_SLOT_WAIT_SECONDS:-120}
+  # Java (JVM + javac) CPU-ya acdır: 2 CPU-da 16 paralel Java-nın 95%-i öldürülürdü, 8 paralel hamısı uğurlu
+  # (bench 2026-12-19) → Java 2 yer tutur (eyni anda ≤ 8 Java).
+  CODING_RUNNER_LANGUAGE_WEIGHTS: ${CODING_RUNNER_LANGUAGE_WEIGHTS:-java:2}
 
 services:
 
@@ -716,13 +726,14 @@ services:
       OTP_SEND_IP_RATE_LIMIT: ${OTP_SEND_IP_RATE_LIMIT:-40/10m}
       OTP_VERIFY_IP_RATE_LIMIT: ${OTP_VERIFY_IP_RATE_LIMIT:-100/10m}
       MEDIA_ACCEL_REDIRECT_URL: /internal_media
-      # Practical/coding exams are disabled in production. Keep the settings
-      # here for future controlled re-enable, but do not start Piston by
-      # default or make app health depend on it.
-      CODING_PISTON_URL: ${CODING_PISTON_URL:-http://piston:2000/api/v2}
-      CODING_PISTON_AUTH_TOKEN: ${CODING_PISTON_AUTH_TOKEN:-}
+      # Praktiki (kod) imtahanlar 2026-12-19-dan «Sistem tənzimləmələri» açarı ilə
+      # yandırılıb söndürülür; Piston konteyneri isə «🧑‍💻 Kod icra serveri»
+      # workflow-u ilə (prod-coding-runner.yml). App sağlamlığı Piston-dan asılı deyil.
+      # Piston URL / qapı ayarları x-app-env-dədir (təhvili celery_worker_heavy qiymətləndirir).
       CODING_RUN_RATE_LIMIT_PER_MINUTE: ${CODING_RUN_RATE_LIMIT_PER_MINUTE:-600}
       CODING_RUN_MAX_CONCURRENT_PER_USER: ${CODING_RUN_MAX_CONCURRENT_PER_USER:-2}
+      CODING_RUN_SLOT_WAIT_SECONDS: ${CODING_RUN_SLOT_WAIT_SECONDS:-0.5}
+      CODING_SUBMIT_DEFERRED_GRADING: ${CODING_SUBMIT_DEFERRED_GRADING:-True}
     volumes:
       - media_data:/app/media
       - static_data:/app/staticfiles
@@ -881,6 +892,8 @@ services:
       start_period: 120s
     networks:
       - emsarena-network
+      # 2026-12-19: praktiki imtahan təhvilini qiymətləndirir → Piston (yalnız coding-net-dədir).
+      - coding-net
 
   # ─────────────────────────────────────────────────────────────────────────
   # Celery beat — periodic task scheduler (Faza 1 / audit K5).
@@ -1568,7 +1581,9 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "${PISTON_CPU_LIMIT:-2.0}"
+          # 4 CPU (2026-12-19 bench: Java 1,6 → 3,5 icra/s). cpu_shares 256 — CPU-ya rəqabət olanda app
+          # (1024) üstündür, yəni Piston yalnız boş nüvələri işlədir.
+          cpus: "${PISTON_CPU_LIMIT:-4.0}"
           memory: ${PISTON_MEM_LIMIT:-4096M}
     healthcheck:
       test:
