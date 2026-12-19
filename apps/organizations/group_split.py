@@ -197,6 +197,7 @@ def split_group(request, organization, scope):
                     by_user=request.user,
                     reason=reason,
                     keep_parent_journal=True,
+                    history=True,  # sahib 2026-12-20: bölmə də «Tarixçə»yə yazılır (əmr nömrəsiz, «Qrupu dəyiş» kimi)
                 )
                 moved += 1 if result.get("record") is not None else 0
             moved_total += moved

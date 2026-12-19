@@ -183,3 +183,39 @@ class OfficialMovementUnchangedTest(GroupChangeHistoryBase):
                 )
             )
         self.assertEqual(self.ledger(self.host), [])
+
+
+class SplitGroupWritesHistoryTest(GroupChangeHistoryBase):
+    """Sahib 2026-12-20: «tarixçəyə yazılsın» — alt qruplara bölmə də hər köçən tələbə üçün əmrsiz sətir yazır."""
+
+    def test_split_writes_orderless_entry_per_moved_student(self):
+        import json
+
+        with bypass_rls():
+            peer = self._student("gch_peer", self.group1)
+        record, peer_record = self.record_of(self.host), self.record_of(peer)
+        self.assertEqual(record.group_id, self.group1.pk)
+        response = self.group_action(
+            action="split_group",
+            id=str(self.group1.pk),
+            reason="Laboratoriya dərsləri üçün alt qruplara bölünür.",
+            subgroups=json.dumps(
+                [
+                    {"name": "GCH alt qrup 1", "record_ids": [str(record.pk)]},
+                    {"name": "GCH alt qrup 2", "record_ids": [str(peer_record.pk)]},
+                ]
+            ),
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        moved = self.record_of(self.host)
+        self.assertNotEqual(moved.group_id, self.group1.pk)
+
+        [entry] = self.ledger(self.host)
+        self.assertEqual(entry.kind, "group_transfer")
+        self.assertEqual(entry.order_number, "")
+        self.assertEqual((entry.from_group_id, entry.to_group_id), (self.group1.pk, moved.group_id))
+        self.assertEqual(entry.to_label, "GCH alt qrup 1")
+        self.assertEqual(entry.reason, "Laboratoriya dərsləri üçün alt qruplara bölünür.")
+        self.assertEqual(entry.actor_id, self.actor.pk)
+        [peer_entry] = self.ledger(peer)
+        self.assertEqual(peer_entry.to_label, "GCH alt qrup 2")

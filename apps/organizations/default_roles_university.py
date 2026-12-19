@@ -163,7 +163,7 @@ UNIVERSITY_ROLES = [
         # üçün) saxlanılır. `user.grant_privileged` də daxildir (əvvəl əsasnamə 5.5
         # ilə qəsdən kənarda idi — sahib «hər şey» dedi). Jurnalda birbaşa
         # redaktə `registrar/journal_access.is_direct_editor`-də eyni qərarla açıldı.
-        "permissions": ["*", PERM_FAQ_VIDEO_MANAGE],
+        "permissions": ["*", PERM_FAQ_VIDEO_MANAGE, "final_score.entry"],  # bal açarı `*`-da yoxdur (sahib 12-20)
         "description": "ICT manager — documented journal-correction override (bypasses edit-window & closed semesters), full exam-centre + structure access; every action audited",
     },
     {
