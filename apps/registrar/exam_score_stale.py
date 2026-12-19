@@ -32,7 +32,9 @@ PREFIX = "orig__"
 
 def stale_message() -> str:
     return pgettext(
-        _CTX, "Bu tələbənin balı səhifə açılandan sonra başqası tərəfindən dəyişdirilib — səhifəni yeniləyin."
+        _CTX,
+        "Bu tələbənin balı səhifə açılandan sonra dəyişdirilib (başqa tabda və ya başqası tərəfindən) — "
+        "səhifəni yeniləyin.",
     )
 
 

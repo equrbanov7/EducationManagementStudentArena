@@ -133534,3 +133534,65 @@ msgstr "Bağlantı yoxdur və brauzer yaddaşı bağlıdır — qaralama SAXLANM
 msgctxt "registrar.journal"
 msgid "Bu səhifə başqa hesabla açılıb — hesab dəyişib. Səhifəni yeniləyin; yazılmamış xanalar əvvəlki hesabın qaralamasında qalır."
 msgstr "Bu səhifə başqa hesabla açılıb — hesab dəyişib. Səhifəni yeniləyin; yazılmamış xanalar əvvəlki hesabın qaralamasında qalır."
+
+msgctxt "appeals.model.appeal.field"
+msgid "result_delivered_at"
+msgstr "Nəticə jurnala çatdırılıb"
+
+msgctxt "appeals.model.appeal.field"
+msgid "result_notified_at"
+msgstr "Tələbəyə nəticə bildirilib"
+
+msgctxt "appeals.notification"
+msgid "Elektron jurnalda imtahan balı 5 dəqiqəlik redaktə müddəti bitəndə avtomatik yenilənəcək."
+msgstr "Elektron jurnalda imtahan balı 5 dəqiqəlik redaktə müddəti bitəndə avtomatik yenilənəcək."
+
+msgctxt "accounts.syllabus"
+msgid "Öz sillabusunuz üzrə qərar verə bilməzsiniz — qərarı kafedra müdiri verir."
+msgstr "Öz sillabusunuz üzrə qərar verə bilməzsiniz — qərarı kafedra müdiri verir."
+
+#, python-format
+msgctxt "registrar.lesson_day_rules"
+msgid "%(date)s bazar günüdür — bazar günü dərs əlavə etmək olmaz. Başqa tarix seçin."
+msgstr "%(date)s bazar günüdür — bazar günü dərs əlavə etmək olmaz. Başqa tarix seçin."
+
+#, python-format
+msgctxt "registrar.lesson_day_rules"
+msgid "%(date)s — «%(name)s» (bayram / qeyri-iş günü). Bu tarixə dərs əlavə etmək olmaz. Başqa tarix seçin."
+msgstr "%(date)s — «%(name)s» (bayram / qeyri-iş günü). Bu tarixə dərs əlavə etmək olmaz. Başqa tarix seçin."
+
+msgctxt "registrar.lesson_day_rules"
+msgid "Dərsin mövzusu tələb olunur — plandan seçin və ya özünüz yazın."
+msgstr "Dərsin mövzusu tələb olunur — plandan seçin və ya özünüz yazın."
+
+msgctxt "registrar.lesson_day_rules"
+msgid "bayram"
+msgstr "bayram"
+
+msgctxt "accounts.session"
+msgid "Sessiyanız artıq aktiv deyil — hesabdan çıxış edilib və ya müddəti bitib. Davam etmək üçün yenidən daxil olun."
+msgstr "Sessiyanız artıq aktiv deyil — hesabdan çıxış edilib və ya müddəti bitib. Davam etmək üçün yenidən daxil olun."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qaralama saxlanılır…"
+msgstr "Qaralama saxlanılır…"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Server cavab vermir — qaralama bu cihazda saxlanıldı"
+msgstr "Server cavab vermir — qaralama bu cihazda saxlanıldı"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sessiya başa çatıb — qaralama bu cihazda saxlanıldı, yenidən daxil olun"
+msgstr "Sessiya başa çatıb — qaralama bu cihazda saxlanıldı, yenidən daxil olun"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sessiya başa çatıb və brauzer yaddaşı bağlıdır — qaralama SAXLANMADI, səhifəni bağlamayın"
+msgstr "Sessiya başa çatıb və brauzer yaddaşı bağlıdır — qaralama SAXLANMADI, səhifəni bağlamayın"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil etdikləriniz bu cihazda qaralama kimi saxlanılıb; bağlantı bərpa olunanda «Balları yadda saxla» düyməsini yenidən basın. Səhifəni bağlamayın."
+msgstr "İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil etdikləriniz bu cihazda qaralama kimi saxlanılıb; bağlantı bərpa olunanda «Balları yadda saxla» düyməsini yenidən basın. Səhifəni bağlamayın."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbənin balı səhifə açılandan sonra dəyişdirilib (başqa tabda və ya başqası tərəfindən) — səhifəni yeniləyin."
+msgstr "Bu tələbənin balı səhifə açılandan sonra dəyişdirilib (başqa tabda və ya başqası tərəfindən) — səhifəni yeniləyin."

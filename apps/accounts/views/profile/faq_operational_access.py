@@ -209,9 +209,8 @@ def operational_capabilities(request, capabilities, required=None):
             and actor.has(syllabus.PERM_REVISE)
             and syllabus.has_review_scope(actor=actor)
         ):
-            result["faq_revise_syllabus"] = syllabus.has_decision_scope(
-                actor, syllabus.PERM_REVISE
-            ) or syllabus.has_escalated_decision_scope(actor, syllabus.PERM_REVISE)
+            # Sahib 2026-12-19: qərarı kafedra müdiri verir (dekana eskalasiya yoxdur).
+            result["faq_revise_syllabus"] = syllabus.has_decision_scope(actor, syllabus.PERM_REVISE)
     if "faq_manage_lab_groups" in wanted and "lab-groups" in sections:
         result["faq_manage_lab_groups"] = lab_groups_section.visible(user, org)
     if wanted.intersection({"faq_manage_folder", "faq_review_folder"}) and sections.intersection(

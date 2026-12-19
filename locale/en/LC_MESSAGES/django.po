@@ -134353,3 +134353,65 @@ msgstr "No connection and browser storage is blocked — the draft was NOT saved
 msgctxt "registrar.journal"
 msgid "Bu səhifə başqa hesabla açılıb — hesab dəyişib. Səhifəni yeniləyin; yazılmamış xanalar əvvəlki hesabın qaralamasında qalır."
 msgstr "This page was opened with a different account — the account has changed. Reload the page; unsaved cells stay in the previous account's draft."
+
+msgctxt "appeals.model.appeal.field"
+msgid "result_delivered_at"
+msgstr "Result delivered (journal)"
+
+msgctxt "appeals.model.appeal.field"
+msgid "result_notified_at"
+msgstr "Student notified of result"
+
+msgctxt "appeals.notification"
+msgid "Elektron jurnalda imtahan balı 5 dəqiqəlik redaktə müddəti bitəndə avtomatik yenilənəcək."
+msgstr "The exam score in the electronic journal will be updated automatically when the 5-minute editing period ends."
+
+msgctxt "accounts.syllabus"
+msgid "Öz sillabusunuz üzrə qərar verə bilməzsiniz — qərarı kafedra müdiri verir."
+msgstr "You cannot decide on your own syllabus — the head of department makes the decision."
+
+#, python-format
+msgctxt "registrar.lesson_day_rules"
+msgid "%(date)s bazar günüdür — bazar günü dərs əlavə etmək olmaz. Başqa tarix seçin."
+msgstr "%(date)s is a Sunday — lessons cannot be added on Sundays. Choose another date."
+
+#, python-format
+msgctxt "registrar.lesson_day_rules"
+msgid "%(date)s — «%(name)s» (bayram / qeyri-iş günü). Bu tarixə dərs əlavə etmək olmaz. Başqa tarix seçin."
+msgstr "%(date)s — «%(name)s» (holiday / non-working day). Lessons cannot be added on this date. Choose another date."
+
+msgctxt "registrar.lesson_day_rules"
+msgid "Dərsin mövzusu tələb olunur — plandan seçin və ya özünüz yazın."
+msgstr "A lesson topic is required — pick one from the plan or type your own."
+
+msgctxt "registrar.lesson_day_rules"
+msgid "bayram"
+msgstr "holiday"
+
+msgctxt "accounts.session"
+msgid "Sessiyanız artıq aktiv deyil — hesabdan çıxış edilib və ya müddəti bitib. Davam etmək üçün yenidən daxil olun."
+msgstr "Your session is no longer active — you have signed out or it has expired. Sign in again to continue."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qaralama saxlanılır…"
+msgstr "Saving draft…"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Server cavab vermir — qaralama bu cihazda saxlanıldı"
+msgstr "The server is not responding — the draft was saved on this device"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sessiya başa çatıb — qaralama bu cihazda saxlanıldı, yenidən daxil olun"
+msgstr "The session has ended — the draft was saved on this device, sign in again"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sessiya başa çatıb və brauzer yaddaşı bağlıdır — qaralama SAXLANMADI, səhifəni bağlamayın"
+msgstr "The session has ended and browser storage is blocked — the draft was NOT saved, do not close the page"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil etdikləriniz bu cihazda qaralama kimi saxlanılıb; bağlantı bərpa olunanda «Balları yadda saxla» düyməsini yenidən basın. Səhifəni bağlamayın."
+msgstr "No internet connection — the scores were not saved to the system. What you entered is kept on this device as a draft; when the connection is back, press «Save scores» again. Do not close the page."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbənin balı səhifə açılandan sonra dəyişdirilib (başqa tabda və ya başqası tərəfindən) — səhifəni yeniləyin."
+msgstr "This student's score was changed after the page was opened (in another tab or by someone else) — reload the page."

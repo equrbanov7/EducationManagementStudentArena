@@ -136038,3 +136038,65 @@ msgstr "Keine Verbindung und der Browserspeicher ist gesperrt — der Entwurf wu
 msgctxt "registrar.journal"
 msgid "Bu səhifə başqa hesabla açılıb — hesab dəyişib. Səhifəni yeniləyin; yazılmamış xanalar əvvəlki hesabın qaralamasında qalır."
 msgstr "Diese Seite wurde mit einem anderen Konto geöffnet — das Konto hat gewechselt. Laden Sie die Seite neu; nicht gespeicherte Zellen bleiben im Entwurf des vorherigen Kontos."
+
+msgctxt "appeals.model.appeal.field"
+msgid "result_delivered_at"
+msgstr "Ergebnis übermittelt (Notenbuch)"
+
+msgctxt "appeals.model.appeal.field"
+msgid "result_notified_at"
+msgstr "Studierende/r über Ergebnis benachrichtigt"
+
+msgctxt "appeals.notification"
+msgid "Elektron jurnalda imtahan balı 5 dəqiqəlik redaktə müddəti bitəndə avtomatik yenilənəcək."
+msgstr "Die Prüfungsnote im elektronischen Notenbuch wird nach Ablauf der 5-minütigen Bearbeitungszeit automatisch aktualisiert."
+
+msgctxt "accounts.syllabus"
+msgid "Öz sillabusunuz üzrə qərar verə bilməzsiniz — qərarı kafedra müdiri verir."
+msgstr "Sie können nicht über Ihren eigenen Syllabus entscheiden — die Entscheidung trifft die Lehrstuhlleitung."
+
+#, python-format
+msgctxt "registrar.lesson_day_rules"
+msgid "%(date)s bazar günüdür — bazar günü dərs əlavə etmək olmaz. Başqa tarix seçin."
+msgstr "%(date)s ist ein Sonntag — an Sonntagen können keine Lehrveranstaltungen hinzugefügt werden. Wählen Sie ein anderes Datum."
+
+#, python-format
+msgctxt "registrar.lesson_day_rules"
+msgid "%(date)s — «%(name)s» (bayram / qeyri-iş günü). Bu tarixə dərs əlavə etmək olmaz. Başqa tarix seçin."
+msgstr "%(date)s — «%(name)s» (Feiertag / arbeitsfreier Tag). An diesem Datum können keine Lehrveranstaltungen hinzugefügt werden. Wählen Sie ein anderes Datum."
+
+msgctxt "registrar.lesson_day_rules"
+msgid "Dərsin mövzusu tələb olunur — plandan seçin və ya özünüz yazın."
+msgstr "Ein Thema der Lehrveranstaltung ist erforderlich — wählen Sie es aus dem Plan oder geben Sie es selbst ein."
+
+msgctxt "registrar.lesson_day_rules"
+msgid "bayram"
+msgstr "Feiertag"
+
+msgctxt "accounts.session"
+msgid "Sessiyanız artıq aktiv deyil — hesabdan çıxış edilib və ya müddəti bitib. Davam etmək üçün yenidən daxil olun."
+msgstr "Ihre Sitzung ist nicht mehr aktiv — Sie wurden abgemeldet oder sie ist abgelaufen. Melden Sie sich erneut an, um fortzufahren."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Qaralama saxlanılır…"
+msgstr "Entwurf wird gespeichert…"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Server cavab vermir — qaralama bu cihazda saxlanıldı"
+msgstr "Der Server antwortet nicht — der Entwurf wurde auf diesem Gerät gespeichert"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sessiya başa çatıb — qaralama bu cihazda saxlanıldı, yenidən daxil olun"
+msgstr "Die Sitzung ist beendet — der Entwurf wurde auf diesem Gerät gespeichert, melden Sie sich erneut an"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Sessiya başa çatıb və brauzer yaddaşı bağlıdır — qaralama SAXLANMADI, səhifəni bağlamayın"
+msgstr "Die Sitzung ist beendet und der Browserspeicher ist gesperrt — der Entwurf wurde NICHT gespeichert, schließen Sie die Seite nicht"
+
+msgctxt "registrar.exam_score_entry"
+msgid "İnternet bağlantısı yoxdur — ballar sistemə yazılmadı. Daxil etdikləriniz bu cihazda qaralama kimi saxlanılıb; bağlantı bərpa olunanda «Balları yadda saxla» düyməsini yenidən basın. Səhifəni bağlamayın."
+msgstr "Keine Internetverbindung — die Punkte wurden nicht ins System geschrieben. Ihre Eingaben sind auf diesem Gerät als Entwurf gespeichert; drücken Sie bei wiederhergestellter Verbindung erneut auf «Punkte speichern». Schließen Sie die Seite nicht."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bu tələbənin balı səhifə açılandan sonra dəyişdirilib (başqa tabda və ya başqası tərəfindən) — səhifəni yeniləyin."
+msgstr "Die Punktzahl dieses Studierenden wurde nach dem Öffnen der Seite geändert (in einem anderen Tab oder von jemand anderem) — laden Sie die Seite neu."

@@ -101,7 +101,7 @@ def _sync_journal(appeal, *, actor, now):
         from apps.exams.public import sync_attempt_to_journal
 
         with transaction.atomic():  # savepoint: jurnal xətası çatdırılma tranzaksiyasını zəhərləməsin
-            sync_attempt_to_journal(appeal.attempt, actor=actor, appeal_id=appeal.pk)
+            sync_attempt_to_journal(appeal.attempt, actor=actor, appeal_id=appeal.pk, visible_at=now)
     except Exception:
         logger.warning("Appeal journal sync failed (appeal=%s).", appeal.pk, exc_info=True)
 
