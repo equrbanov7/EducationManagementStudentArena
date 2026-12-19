@@ -6,6 +6,7 @@ dəyişmir; rektor və digər ``*`` rolları e-poçt kodunda (PLAT-05) qalır; s
 asılı deyil. WebSocket da eyni qaydaya tabedir.
 """
 
+import base64
 import re
 import time
 from io import StringIO
@@ -36,7 +37,7 @@ BASE = {
     "PRIVILEGED_OUTSIDE_OTP_REQUIRED": True,
     "OTP_VERIFY_RATE_LIMIT": "5/10m",
 }
-RFC_SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"  # base32("12345678901234567890") — RFC 6238 əlavə B
+RFC_SECRET = base64.b32encode(b"12345678901234567890").decode()  # RFC 6238 əlavə B test vektoru
 
 
 class TOTPMathTest(SimpleTestCase):

@@ -36,6 +36,10 @@ regexes = [
     '''^a1d780887edbd822a8d4f20a2677c8fbdac3e233d82d7577596358b3746fe2a8$''',
     '''^4232fee3c11f0e4b23da466f6c10bf2c6207dc6b1609e829b6149b218c741bb4$''',
 
+    # RFC 6238 Appendix B public test vector: base32("12345678901234567890"), used in
+    # apps/accounts/tests/test_outside_totp_2026_12_19.py (commit 0054f410). Not a credential.
+    '''^GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ$''',
+
     # Django SECRET_KEY placeholders used in CI jobs
     '''^ci-build-placeholder-not-for-production$''',
     '''^ci-smoke-secret-key-not-for-production-use$''',
