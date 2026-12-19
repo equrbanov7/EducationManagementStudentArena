@@ -49,6 +49,8 @@ _EXEMPT_URL_NAMES = (
     "accounts:logout",
     "accounts:set_initial_password",
     "accounts:privileged_otp",
+    "accounts:totp_verify",
+    "accounts:totp_enroll",
     "accounts:login",
     "accounts:staff_login",
     "accounts:student_login",

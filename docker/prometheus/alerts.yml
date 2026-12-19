@@ -700,3 +700,86 @@ groups:
         annotations:
           summary: "Çox uğursuz cəhddən sonra uğurlu giriş — hesab ələ keçirilmiş ola bilər"
           description: "Hesab sahibi ilə əlaqə saxlayın; şübhə varsa: manage.py security_shield revoke-sessions <ad>, parolu sıfırlayın, IP-ni bloklayın."
+
+  # ═════════════════════════════════════════════════════════════════════════
+  # Sərtləşdirmə 2026-12-19 (docs/ops/SECURITY_HARDENING_2026_12_19.md).
+  # `ems_hardening_events_total{event=...}` — core/security_metrics.py (sabit hadisə adları, IP/hesab label-i YOX).
+  # `cs_*` — CrowdSec (yalnız aşkarlama, bouncer yoxdur): `docker compose exec crowdsec cscli alerts list`.
+  # ═════════════════════════════════════════════════════════════════════════
+  - name: emsarena-security-hardening
+    rules:
+      - alert: SecurityLoginFailuresSpike
+        expr: >
+          sum(increase(ems_hardening_events_total{job="emsarena-app",event=~"login_failed|login_locked"}[10m])) > 100
+        labels:
+          severity: warning
+        annotations:
+          summary: "Uğursuz girişlər kəskin artıb"
+          description: "Son 10 dəqiqədə {{ $value | humanize }} uğursuz / kilidlənmiş giriş. Parol hücumu ola bilər: «Sistem Monitorinqi → Təhlükəsizlik» və CrowdSec (cscli alerts list) mənbələrini yoxlayın."
+
+      - alert: SecurityTotpFailures
+        expr: >
+          sum(increase(ems_hardening_events_total{job="emsarena-app",event="totp_failed"}[15m])) > 10
+        labels:
+          severity: warning
+        annotations:
+          summary: "Authenticator (TOTP) kodu dəfələrlə səhv daxil edilir"
+          description: "Son 15 dəqiqədə {{ $value | humanize }} səhv TOTP kodu. Parolu bilən kənar şəxs imtiyazlı hesaba girməyə çalışa bilər — audit jurnalında hesabı tapın, sahibi ilə əlaqə saxlayın."
+
+      - alert: SecuritySuperadminOutsideLogin
+        expr: >
+          sum(increase(ems_hardening_events_total{job="emsarena-app",event="superadmin_outside_login"}[5m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Superadmin universitet şəbəkəsindən kənarda daxil olub"
+          description: "Son 5 dəqiqədə {{ $value | humanize }} superadmin girişi kənar zonadan (TOTP ilə). Bu siz deyilsinizsə: sessiyaları ləğv edin, parolu və Authenticator-u yeniləyin."
+
+      - alert: SecurityZoneDeniedSpike
+        expr: >
+          sum(increase(ems_hardening_events_total{job="emsarena-app",event="zone_denied"}[10m])) > 50
+        labels:
+          severity: warning
+        annotations:
+          summary: "Şəbəkə zonası rədləri kəskin artıb"
+          description: "Son 10 dəqiqədə {{ $value | humanize }} sorğu kənar zonadan bağlı bölməyə rədd edilib. Skan və ya yanlış konfiqurasiya (INTERNAL_NETWORKS, nginx geo) ola bilər."
+
+      - alert: SecurityUploadMalware
+        expr: >
+          sum(increase(ems_hardening_events_total{job="emsarena-app",event="upload_malware"}[10m])) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "Yüklənən faylda virus aşkarlandı"
+          description: "Son 10 dəqiqədə {{ $value | humanize }} fayl ClamAV tərəfindən zərərli tanınıb və rədd edilib. Yükləyən hesabı audit jurnalında tapın; hesab ələ keçirilmiş ola bilər."
+
+      - alert: SecurityAvDown
+        expr: >
+          sum(increase(ems_hardening_events_total{job="emsarena-app",event="upload_av_error"}[15m])) > 20
+        labels:
+          severity: warning
+        annotations:
+          summary: "Antivirus yoxlaması işləmir"
+          description: "Son 15 dəqiqədə {{ $value | humanize }} yükləmə ClamAV-a çata bilmədi (CLAMAV_FAIL_CLOSED=false olduqda fayllar yoxlanmadan qəbul olunur). `docker compose ps clamav` və konteyner loglarını yoxlayın."
+
+      - alert: CrowdSecAlerts
+        expr: >
+          sum(increase(cs_bucket_overflowed_total{job="emsarena-crowdsec"}[15m])) > 20
+        labels:
+          severity: warning
+        annotations:
+          summary: "CrowdSec çoxlu hücum ssenarisi aşkarlayıb"
+          description: "Son 15 dəqiqədə {{ $value | humanize }} CrowdSec alerti (skan / brute-force / CVE). Yalnız aşkarlama — heç nə bloklanmayıb. Mənbələr: docker compose exec crowdsec cscli alerts list."
+
+      - alert: CrowdSecNoNginxLog
+        # nginx təhlükəsizlik logu oxunmur (mount / fayl / rotasiya problemi). Blackbox probe-ları nginx-dən hər
+        # 30 s keçir — 30 dəqiqədə sıfır sətir normal deyil. CrowdSec özü düşübsə TargetDown yanır.
+        expr: >
+          (sum(increase(cs_filesource_hits_total{job="emsarena-crowdsec"}[30m])) or on() vector(0)) < 1
+          and on() (max(up{job="emsarena-crowdsec"}) == 1)
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CrowdSec nginx logunu oxumur"
+          description: "30 dəqiqədir /var/log/nginx-sec/access.log-dan sətir gəlmir. NGINX_SECLOG_DIR mount-unu, faylın varlığını və host logrotate-ni yoxlayın."

@@ -30,6 +30,20 @@ services:
     healthcheck:
       disable: true
 
+  # Sərtləşdirmə 2026-12-19: CI smoke-da antivirus (≈1.5 GB RAM, baza yükləməsi) və CrowdSec lazım deyil.
+  clamav:
+    deploy:
+      replicas: 0
+    entrypoint: ["true"]
+    healthcheck:
+      disable: true
+  crowdsec:
+    deploy:
+      replicas: 0
+    entrypoint: ["true"]
+    healthcheck:
+      disable: true
+
   # Mark the piston dependency as not required so compose won't block
   # the app waiting for a service that has 0 replicas.
   # Note: In Docker Compose v2, depends_on maps are merged (not replaced),

@@ -1,0 +1,11 @@
+# EMSArena nginx security log (fail2ban web jail-ləri oxuyur) — /etc/logrotate.d/emsarena-nginx
+# copytruncate: nginx konteynerinə USR1 siqnalı lazım deyil; fail2ban (polling) kəsilməni özü görür.
+/var/log/emsarena-nginx/*.log {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}

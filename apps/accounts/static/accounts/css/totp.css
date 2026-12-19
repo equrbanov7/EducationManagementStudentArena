@@ -1,0 +1,75 @@
+/* İki addımlı təsdiq (Authenticator / TOTP) — sərtləşdirmə 2026-12-19.
+ * Şablonlar: accounts/totp_verify.html, accounts/totp_enroll.html; profil kartı: _change_password.html (.totp-card).
+ * Əsas auth görünüşü login.css + login_first_login.css-dədir; burada yalnız QR, açar və bildiriş. */
+
+.totp-notice {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--ems-warning-50, #fff8e6);
+    color: var(--ems-warning-800, #7a5400);
+}
+
+.totp-steps {
+    margin: 0 0 16px;
+    padding-left: 1.2rem;
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+.totp-qr {
+    display: flex;
+    justify-content: center;
+    margin: 8px 0 12px;
+}
+
+.totp-qr__img {
+    width: 220px;
+    height: 220px;
+    padding: 8px;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid var(--ems-gray-200, #e5e7eb);
+}
+
+.totp-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 10px;
+    margin-bottom: 16px;
+    text-align: center;
+}
+
+.totp-key__label {
+    width: 100%;
+    font-size: 0.85rem;
+    color: var(--ems-gray-600, #4b5563);
+}
+
+.totp-key__value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.95rem;
+    letter-spacing: 0.06em;
+    word-break: break-word;
+    user-select: all;
+}
+
+/* Profil «Şifrəni dəyiş» bölməsindəki kart */
+.totp-card {
+    margin-top: 16px;
+}
+
+.totp-card__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    font-size: 1rem;
+}
+
+.totp-card__status {
+    margin: 0 0 12px;
+    font-size: 0.9rem;
+    color: var(--ems-gray-600, #4b5563);
+}

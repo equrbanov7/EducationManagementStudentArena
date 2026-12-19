@@ -105,7 +105,7 @@ jobs:
         run: |
           prom_image=$(docker compose -f docker-compose.prod.yml config --no-interpolate --no-env-resolution --format json | jq -er '.services.prometheus.image')
           docker run --rm --network none --entrypoint /bin/promtool \
-            -v "$PWD:/work:ro" -w /work "$prom_image" test rules tests/prometheus/http-denials.yml tests/prometheus/security-shield.yml tests/prometheus/alert-noise.yml
+            -v "$PWD:/work:ro" -w /work "$prom_image" test rules tests/prometheus/http-denials.yml tests/prometheus/security-shield.yml tests/prometheus/alert-noise.yml tests/prometheus/security-hardening.yml
 
       - name: 🗺️ Kontekst xəritəsi (jurnal modellərinə birbaşa import ratchet-i)
         run: python scripts/context_map.py --check

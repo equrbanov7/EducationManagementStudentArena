@@ -1,0 +1,55 @@
+# EMSArena web jail-ləri (2026-12-19) — /etc/fail2ban/jail.d/emsarena-web.local
+# Quraşdırma: prod-host-maint → fail2ban-web (scripts/ops/server_hardening.sh fail2ban-web).
+# Sənəd: docs/ops/SERVER_HARDENING.md
+#
+# nginx docker-də publish olunmuş portdadır: paket host-un INPUT zəncirinə yox, FORWARD → DOCKER-USER-ə
+# gedir. Ona görə ban DOCKER-USER zəncirinə yazılır (INPUT-dakı ban təsirsiz olardı).
+# backend=polling: jail.local [DEFAULT]-dakı `backend = systemd` fayl logpath-ını oxumur — burada ləğv edilir.
+# ignoreip: bütün özəl aralıqlar (LAN, docker körpüləri, router hairpin NAT) heç vaxt ban olunmur.
+
+[emsarena-scan]
+enabled           = true
+filter            = emsarena-scan
+logpath           = /var/log/emsarena-nginx/access.log
+backend           = polling
+usedns            = no
+port              = http,https
+banaction         = iptables-allports
+chain             = DOCKER-USER
+action            = iptables-allports[name="%(__name__)s", chain="DOCKER-USER", protocol="tcp"]
+ignoreip          = 127.0.0.0/8 ::1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+maxretry          = 3
+findtime          = 10m
+bantime           = 24h
+bantime.increment = true
+bantime.maxtime   = 30d
+
+[emsarena-badhost]
+enabled   = true
+filter    = emsarena-badhost
+logpath   = /var/log/emsarena-nginx/access.log
+backend   = polling
+usedns    = no
+port      = http,https
+banaction = iptables-allports
+chain     = DOCKER-USER
+action    = iptables-allports[name="%(__name__)s", chain="DOCKER-USER", protocol="tcp"]
+ignoreip  = 127.0.0.0/8 ::1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+maxretry  = 5
+findtime  = 10m
+bantime   = 6h
+
+[emsarena-flood]
+enabled   = true
+filter    = emsarena-flood
+logpath   = /var/log/emsarena-nginx/access.log
+backend   = polling
+usedns    = no
+port      = http,https
+banaction = iptables-allports
+chain     = DOCKER-USER
+action    = iptables-allports[name="%(__name__)s", chain="DOCKER-USER", protocol="tcp"]
+ignoreip  = 127.0.0.0/8 ::1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+maxretry  = 300
+findtime  = 5m
+bantime   = 15m

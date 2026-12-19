@@ -56,6 +56,8 @@ MONITORING = {
     "nginx_exporter",
     "pgbouncer_exporter",
     "docker-socket-proxy",
+    # Sərtləşdirmə 2026-12-19: CrowdSec (yalnız aşkarlama) monitorinq sinfindədir.
+    "crowdsec",
 }
 # servis → (cpu_shares, oom_score_adj) defoltları (sahibin cədvəli + arp-agent).
 EXPECTED = {
@@ -71,6 +73,8 @@ EXPECTED = {
     "celery_beat": (512, 0),
     "postgres-backup": (256, 200),
     "piston": (256, 400),
+    # Antivirus (2026-12-19): tətbiq ondan asılı deyil (fail-open defolt) — OOM-da app/DB-dən əvvəl ölür.
+    "clamav": (256, 500),
     **{name: (256, 500) for name in MONITORING},
 }
 

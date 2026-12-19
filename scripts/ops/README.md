@@ -8,7 +8,7 @@ setup is reproducible and we don't have to re-derive it. All are idempotent.
 |---|---|
 | `db_backup.sh` | Timestamped `pg_dump` → `/var/backups/emsarena/postgres` (outside the app dir, deploy-proof), gzip + integrity check + age retention. |
 | `systemd/emsarena-db-backup.{service,timer}` | Run `db_backup.sh` **every night at 02:00** (with catch-up). |
-| `server_hardening.sh` | fail2ban + ufw (22/80/443) + docker log-rotation + SSH hardening (root off, X11 off). |
+| `server_hardening.sh` | fail2ban (SSH + veb jail-ləri, DOCKER-USER) + ufw (22 yalnız LAN, 80/443) + docker log-rotation + SSH (açar varsa parolsuz, root off). Prod-da `prod-host-maint.yml` → `fail2ban-web` / `harden-ssh`; bax `docs/ops/SERVER_HARDENING.md`. |
 | `test_alert.sh` | Fire a test alert through Alertmanager to verify email delivery. |
 | `restore_drill.sh` | Restore a dump into a **new scratch DB** (`ON_ERROR_STOP`, single transaction), sanity counts, prints the restore time (RTO), drops the scratch DB (`--keep` for the real restore swap). Audit 2026-09-28 AD-02. |
 | `offsite_backup.sh` | Nightly **off-site, encrypted** copy (restic) of both dump dirs + the `media_data` volume (read-only), retention, Prometheus textfile metric. Audit 2026-09-28 AD-01. |

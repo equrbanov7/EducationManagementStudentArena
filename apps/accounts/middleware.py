@@ -180,6 +180,9 @@ class FirstLoginPasswordMiddleware:
                 reverse("accounts:set_initial_password"),
                 reverse("accounts:logout"),
                 reverse("accounts:privileged_otp"),  # 2026-12-12 (PLAT-05): kod qapısı ilk-girişdən əvvəldir
+                # 2026-12-19: kənardan TOTP qapısı da ilk-girişdən əvvəldir (əks halda yönləndirmə dövrəsi).
+                reverse("accounts:totp_verify"),
+                reverse("accounts:totp_enroll"),
             }
         except Exception:  # noqa: BLE001 — URLconf not ready (e.g. during startup)
             return True

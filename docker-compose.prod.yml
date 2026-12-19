@@ -151,6 +151,19 @@ x-app-env: &app-env
   ATTACK_SHIELD_404_THRESHOLD: ${ATTACK_SHIELD_404_THRESHOLD:-60}
   ATTACK_SHIELD_ALLOWLIST: ${ATTACK_SHIELD_ALLOWLIST:-}
   SECURITY_TXT_CONTACT: ${SECURITY_TXT_CONTACT:-}
+  # Sərtləşdirmə 2026-12-19 (docs/ops/SECURITY_HARDENING_2026_12_19.md): imtiyazlı / superadmin hesabı
+  # universitet şəbəkəsindən KƏNARDA daxil olanda TOTP tələb olunur (defolt açıq).
+  PRIVILEGED_OUTSIDE_TOTP_REQUIRED: ${PRIVILEGED_OUTSIDE_TOTP_REQUIRED:-True}
+  NETWORK_ZONE_SUPERADMIN_OUTSIDE_TOTP: ${NETWORK_ZONE_SUPERADMIN_OUTSIDE_TOTP:-True}
+  # Yüklənən faylların antivirus yoxlaması (`clamav` servisi, clamd TCP 3310 — yalnız daxili şəbəkə).
+  # Defolt SÖNÜK: sahib `clamav` sağlam olandan sonra CLAMAV_ENABLED=true, sonra istəsə
+  # CLAMAV_FAIL_CLOSED=true edir (false = clamd əlçatmazdırsa yükləmə keçir, `upload_av_error` sayılır).
+  # app/celery `clamav`-dan ASILI DEYİL (depends_on yoxdur) — ölü clamav deploy-u dayandırmır.
+  CLAMAV_ENABLED: ${CLAMAV_ENABLED:-false}
+  CLAMAV_HOST: ${CLAMAV_HOST:-clamav}
+  CLAMAV_PORT: ${CLAMAV_PORT:-3310}
+  CLAMAV_TIMEOUT: ${CLAMAV_TIMEOUT:-10}
+  CLAMAV_FAIL_CLOSED: ${CLAMAV_FAIL_CLOSED:-false}
   EMAIL_HOST: ${EMAIL_HOST:-smtp-relay.brevo.com}
   EMAIL_PORT: ${EMAIL_PORT:-587}
   EMAIL_USE_TLS: ${EMAIL_USE_TLS:-True}
@@ -1559,6 +1572,89 @@ services:
       - emsarena-network
 
   # ─────────────────────────────────────────────────────────────────────────
+  # CrowdSec — YALNIZ AŞKARLAMA (sərtləşdirmə 2026-12-19, docs/ops/SECURITY_HARDENING_2026_12_19.md).
+  # nginx təhlükəsizlik logunu (host qovluğu, ro) oxuyur, skan / brute-force / CVE imzalarını tanıyır.
+  # Bouncer YOXDUR: heç bir IP bloklanmır, yalnız alert/qərar qeydə alınır (`cscli alerts list`).
+  # Gələcək: host firewall bouncer-i (ayrıca qərar). LAPI (8080) host-a publish olunmur; Prometheus
+  # metrikləri (6060) yalnız daxili şəbəkədədir. Özəl şəbəkələr (LAN) heç vaxt flag olunmur —
+  # docker/crowdsec/parsers/s02-enrich/emsarena-lan-whitelist.yaml.
+  # Heç bir servis ondan asılı deyil — CrowdSec düşsə tətbiq işləyir (TargetDown/ContainerDown görünür).
+  # ─────────────────────────────────────────────────────────────────────────
+  crowdsec:
+    image: crowdsecurity/crowdsec:v1.8.3
+    container_name: emsarena-crowdsec
+    environment:
+      COLLECTIONS: "crowdsecurity/nginx crowdsecurity/base-http-scenarios crowdsecurity/http-cve"
+      # Community blocklist + siqnal paylaşımı (CAPI) qeydiyyatsız (enroll-suz) işləyir. CAPI-yə hücum edən
+      # IP + ssenari adı göndərilir; istəmirsinizsə .env-də CROWDSEC_DISABLE_ONLINE_API=true.
+      DISABLE_ONLINE_API: ${CROWDSEC_DISABLE_ONLINE_API:-false}
+      USE_WAL: "true"
+    volumes:
+      - crowdsec_data:/var/lib/crowdsec/data
+      - crowdsec_config:/etc/crowdsec
+      - ./docker/crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro
+      - ./docker/crowdsec/parsers/s02-enrich/emsarena-lan-whitelist.yaml:/etc/crowdsec/parsers/s02-enrich/emsarena-lan-whitelist.yaml:ro
+      - ${NGINX_SECLOG_DIR:-/var/log/emsarena-nginx}:/var/log/nginx-sec:ro
+    restart: unless-stopped
+    logging: *default-logging
+    security_opt: *no-new-privileges
+    cpu_shares: ${CROWDSEC_CPU_SHARES:-256}
+    oom_score_adj: ${CROWDSEC_OOM_SCORE_ADJ:-500}
+    deploy:
+      resources:
+        limits:
+          cpus: "${CROWDSEC_CPU_LIMIT:-0.5}"
+          memory: ${CROWDSEC_MEM_LIMIT:-512M}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:6060/metrics >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+    networks:
+      - emsarena-network
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # ClamAV — yüklənən faylların antivirus yoxlaması (sərtləşdirmə 2026-12-19).
+  # clamd TCP 3310 yalnız daxili şəbəkədə (port publish olunmur); freshclam image-in içində işləyir
+  # (imza bazası `clamav_db` volume-undadır). İlk start bazanı yükləyir (bir neçə dəqiqə) — ona görə
+  # start_period uzundur. app/celery ondan ASILI DEYİL: tətbiq CLAMAV_ENABLED (x-app-env) ilə qoşulur,
+  # clamd əlçatmazdırsa CLAMAV_FAIL_CLOSED qərar verir. ConcurrentDatabaseReload=no: gündəlik baza
+  # yenilənməsində yaddaş ikiqat artmır (limit aşılıb OOM olmasın); yenilənmə anında skan bir neçə
+  # saniyə gözləyir.
+  # ─────────────────────────────────────────────────────────────────────────
+  clamav:
+    image: clamav/clamav:1.4.7
+    container_name: emsarena-clamav
+    environment:
+      CLAMD_CONF_ConcurrentDatabaseReload: "no"
+      # App limiti CLAMAV_MAX_SCAN_BYTES (64 MB) ≤ bu tavan.
+      CLAMD_CONF_StreamMaxLength: ${CLAMAV_STREAM_MAX_LENGTH:-100M}
+      CLAMD_STARTUP_TIMEOUT: ${CLAMD_STARTUP_TIMEOUT:-1800}
+      # Gündə 4 yoxlama (ClamAV mirror-u saatda >1-i məhdudlaşdırır).
+      FRESHCLAM_CHECKS: ${CLAMAV_FRESHCLAM_CHECKS:-4}
+    volumes:
+      - clamav_db:/var/lib/clamav
+    restart: unless-stopped
+    logging: *default-logging
+    security_opt: *no-new-privileges
+    cpu_shares: ${CLAMAV_CPU_SHARES:-256}
+    oom_score_adj: ${CLAMAV_OOM_SCORE_ADJ:-500}
+    deploy:
+      resources:
+        limits:
+          cpus: "${CLAMAV_CPU_LIMIT:-1.0}"
+          memory: ${CLAMAV_MEM_LIMIT:-1536M}
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 15m
+    networks:
+      - emsarena-network
+
+  # ─────────────────────────────────────────────────────────────────────────
   # Nginx — reverse proxy and static/media file server
   # The only service with external port bindings (80 and 443).
   # ─────────────────────────────────────────────────────────────────────────
@@ -1585,6 +1681,9 @@ services:
       - ${ACME_WEBROOT:-/home/wcu/letsencrypt/www}:/var/www/acme:ro
       - static_data:/var/www/staticfiles:ro
       - media_data:/var/www/media:ro
+      # Sərtləşdirmə 2026-12-19: təhlükəsizlik access logu (format `emsarena_sec`) HOST qovluğuna yazılır —
+      # host fail2ban və `crowdsec` servisi (ro) oxuyur. Loki-yə getmir; rotasiya host logrotate ilə.
+      - ${NGINX_SECLOG_DIR:-/var/log/emsarena-nginx}:/var/log/nginx-sec
     depends_on:
       app:
         condition: service_healthy
@@ -1653,3 +1752,6 @@ volumes:
   loki_data:
   promtail_positions:
   piston_packages:
+  crowdsec_data:
+  crowdsec_config:
+  clamav_db:

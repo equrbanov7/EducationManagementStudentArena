@@ -1,0 +1,15 @@
+# Universitet şəbəkəsi (LAN), docker körpüsü və loopback HEÇ VAXT flag olunmur — sərtləşdirmə 2026-12-19.
+# Hub-ın crowdsecurity/whitelists parser-i də özəl aralıqları buraxır; bu fayl ondan asılı olmadan (hub
+# yenilənsə / silinsə belə) eyni qaydanı layihədə saxlayır. Aralıqlar nginx `geo $ems_zone` daxili zonası
+# ilə eynidir (tests/test_infra_security_hardening_2026_12_19.py yoxlayır).
+name: emsarena/lan-whitelist
+description: "WCU LAN, docker bridge and loopback are never flagged"
+whitelist:
+  reason: "emsarena private ranges (LAN / docker / loopback)"
+  ip:
+    - "::1"
+  cidr:
+    - "10.0.0.0/8"
+    - "172.16.0.0/12"
+    - "192.168.0.0/16"
+    - "127.0.0.0/8"

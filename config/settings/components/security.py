@@ -200,6 +200,13 @@ NETWORK_ZONE_SUPERADMIN_INTERNAL_ONLY = os.getenv("NETWORK_ZONE_SUPERADMIN_INTER
     "yes",
 )
 
+# Sahib 2026-12-19: KƏNAR zonadan girişdə RİM rəhbəri (ikt_rehber) və superadmin üçün Authenticator (TOTP) kodu
+# (apps/accounts/outside_totp.py). NETWORK_ZONE_ENFORCED-dən asılı deyil — yalnız zona aşkarlanmasından. Digər ``*`` rollar
+# e-poçt kodunda (PLAT-05) qalır.
+PRIVILEGED_OUTSIDE_TOTP_REQUIRED = _env_bool_setting("PRIVILEGED_OUTSIDE_TOTP_REQUIRED", True)
+# Sahib 2026-12-19 (2026-10-05 qaydasını əvəz edir): superadmin kənardan YALNIZ TOTP ilə. False → köhnə sərt rədd.
+NETWORK_ZONE_SUPERADMIN_OUTSIDE_TOTP = _env_bool_setting("NETWORK_ZONE_SUPERADMIN_OUTSIDE_TOTP", True)
+
 # ── Hücum qalxanı (SOC 2026-12-15) — bax apps/monitoring/shield/ və docs/security/SOC_RUNBOOK.md
 # Kəşfiyyat skanı / zərərli sorğu / parol çiləmə aşkarlanır, hadisə + bildiriş yaranır; xal həddi keçən KƏNAR IP
 # müvəqqəti bloklanır (universitet şəbəkəsi və özəl ünvanlar heç vaxt avtomatik bloklanmır). Əl ilə bloklar

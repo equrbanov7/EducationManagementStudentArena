@@ -1,0 +1,56 @@
+rule_files:
+  - ../../docker/prometheus/alerts.yml
+evaluation_interval: 30s
+tests:
+  - name: login spike
+    interval: 30s
+    input_series:
+      - series: 'ems_hardening_events_total{job="emsarena-app",instance="a",event="login_failed"}'
+        values: '0+10x40'
+      - series: 'ems_hardening_events_total{job="emsarena-app",instance="a",event="totp_failed"}'
+        values: '0+1x40'
+      - series: 'ems_hardening_events_total{job="emsarena-app",instance="a",event="upload_malware"}'
+        values: '0+0x4 1+0x30'
+      - series: 'cs_bucket_overflowed_total{job="emsarena-crowdsec",name="crowdsecurity/http-probing"}'
+        values: '0+1x40'
+      - series: 'up{job="emsarena-crowdsec",instance="crowdsec:6060"}'
+        values: '1x200'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: SecurityLoginFailuresSpike
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: "Uğursuz girişlər kəskin artıb"
+              description: "Son 10 dəqiqədə 200 uğursuz / kilidlənmiş giriş. Parol hücumu ola bilər: «Sistem Monitorinqi → Təhlükəsizlik» və CrowdSec (cscli alerts list) mənbələrini yoxlayın."
+      - eval_time: 3m
+        alertname: SecurityLoginFailuresSpike
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: SecurityTotpFailures
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: "Authenticator (TOTP) kodu dəfələrlə səhv daxil edilir"
+              description: "Son 15 dəqiqədə 20 səhv TOTP kodu. Parolu bilən kənar şəxs imtiyazlı hesaba girməyə çalışa bilər — audit jurnalında hesabı tapın, sahibi ilə əlaqə saxlayın."
+      - eval_time: 5m
+        alertname: SecurityUploadMalware
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: "Yüklənən faylda virus aşkarlandı"
+              description: "Son 10 dəqiqədə 1 fayl ClamAV tərəfindən zərərli tanınıb və rədd edilib. Yükləyən hesabı audit jurnalında tapın; hesab ələ keçirilmiş ola bilər."
+      - eval_time: 15m
+        alertname: CrowdSecAlerts
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: "CrowdSec çoxlu hücum ssenarisi aşkarlayıb"
+              description: "Son 15 dəqiqədə 30 CrowdSec alerti (skan / brute-force / CVE). Yalnız aşkarlama — heç nə bloklanmayıb. Mənbələr: docker compose exec crowdsec cscli alerts list."
+      - eval_time: 60m
+        alertname: CrowdSecNoNginxLog
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: "CrowdSec nginx logunu oxumur"
+              description: "30 dəqiqədir /var/log/nginx-sec/access.log-dan sətir gəlmir. NGINX_SECLOG_DIR mount-unu, faylın varlığını və host logrotate-ni yoxlayın."

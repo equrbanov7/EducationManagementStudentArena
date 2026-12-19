@@ -133091,3 +133091,194 @@ msgstr "Ən çox cavab verənlər"
 msgctxt "applications.statistics"
 msgid "Ən çox nədən müraciət gəlib"
 msgstr "Ən çox nədən müraciət gəlib"
+
+msgctxt "upload.security.error"
+msgid "Faylda zərərli proqram aşkarlandı, yükləmə rədd edildi."
+msgstr "Faylda zərərli proqram aşkarlandı, yükləmə rədd edildi."
+
+msgctxt "upload.security.error"
+msgid "Fayl yoxlanıla bilmədi, bir az sonra yenidən cəhd edin."
+msgstr "Fayl yoxlanıla bilmədi, bir az sonra yenidən cəhd edin."
+
+msgctxt "accounts.outside_totp"
+msgid "İki addımlı təsdiq"
+msgstr "İki addımlı təsdiq"
+
+msgctxt "accounts.outside_totp"
+msgid "İki addımlı təsdiq qoşulmayıb. Universitet şəbəkəsindən daxil olub kabinetdə qoşun."
+msgstr "İki addımlı təsdiq qoşulmayıb. Universitet şəbəkəsindən daxil olub kabinetdə qoşun."
+
+msgctxt "accounts.outside_totp"
+msgid "Giriş səhifəsinə qayıt"
+msgstr "Giriş səhifəsinə qayıt"
+
+msgctxt "accounts.outside_totp"
+msgid "Çox sayda yanlış kod daxil edildi. Bir neçə dəqiqə sonra yenidən cəhd edin."
+msgstr "Çox sayda yanlış kod daxil edildi. Bir neçə dəqiqə sonra yenidən cəhd edin."
+
+msgctxt "accounts.outside_totp"
+msgid "Universitet şəbəkəsindən kənardan daxil olursunuz. Authenticator tətbiqindəki (Google və ya Microsoft Authenticator) 6 rəqəmli kodu daxil edin."
+msgstr "Universitet şəbəkəsindən kənardan daxil olursunuz. Authenticator tətbiqindəki (Google və ya Microsoft Authenticator) 6 rəqəmli kodu daxil edin."
+
+msgctxt "accounts.outside_totp"
+msgid "Yoxlanılır…"
+msgstr "Yoxlanılır…"
+
+msgctxt "accounts.outside_totp"
+msgid "Authenticator kodu (6 rəqəm)"
+msgstr "Authenticator kodu (6 rəqəm)"
+
+msgctxt "accounts.outside_totp"
+msgid "Təsdiqlə və davam et"
+msgstr "Təsdiqlə və davam et"
+
+msgctxt "accounts.outside_totp"
+msgid "Telefonunuz yanınızda deyil?"
+msgstr "Telefonunuz yanınızda deyil?"
+
+msgctxt "accounts.outside_totp"
+msgid "Universitet daxilindən girişdə kod soruşulmur."
+msgstr "Universitet daxilindən girişdə kod soruşulmur."
+
+msgctxt "accounts.outside_totp"
+msgid "Telefonu itirmisinizsə, RİM mərkəzinə müraciət edin."
+msgstr "Telefonu itirmisinizsə, RİM mərkəzinə müraciət edin."
+
+msgctxt "accounts.outside_totp"
+msgid "Çıxış"
+msgstr "Çıxış"
+
+msgctxt "accounts.outside_totp"
+msgid "İki addımlı təsdiqi qoşmaq"
+msgstr "İki addımlı təsdiqi qoşmaq"
+
+#, python-format
+msgctxt "accounts.outside_totp"
+msgid "Kənardan ilk dəfə qoşulursunuz. Əvvəlcə %(email)s ünvanına göndərilən 6 rəqəmli kodu daxil edin."
+msgstr "Kənardan ilk dəfə qoşulursunuz. Əvvəlcə %(email)s ünvanına göndərilən 6 rəqəmli kodu daxil edin."
+
+msgctxt "accounts.outside_totp"
+msgid "Kodun vaxtı keçib"
+msgstr "Kodun vaxtı keçib"
+
+#, python-format
+msgctxt "accounts.outside_totp"
+msgid "Kod %(minutes)s dəqiqə etibarlıdır — %(time)s-ə qədər."
+msgstr "Kod %(minutes)s dəqiqə etibarlıdır — %(time)s-ə qədər."
+
+msgctxt "accounts.outside_totp"
+msgid "Qalan vaxt:"
+msgstr "Qalan vaxt:"
+
+msgctxt "accounts.outside_totp"
+msgid "E-poçt kodu (6 rəqəm)"
+msgstr "E-poçt kodu (6 rəqəm)"
+
+msgctxt "accounts.outside_totp"
+msgid "Davam et"
+msgstr "Davam et"
+
+msgctxt "accounts.outside_totp"
+msgid "Göndərilir…"
+msgstr "Göndərilir…"
+
+msgctxt "accounts.outside_totp"
+msgid "Kodu yenidən göndər ({s} san.)"
+msgstr "Kodu yenidən göndər ({s} san.)"
+
+msgctxt "accounts.outside_totp"
+msgid "Kodu yenidən göndər"
+msgstr "Kodu yenidən göndər"
+
+msgctxt "accounts.outside_totp"
+msgid "Hesabınızda e-poçt ünvanı yoxdur. İki addımlı təsdiqi universitet şəbəkəsindən kabinetdə qoşun və ya RİM mərkəzinə müraciət edin."
+msgstr "Hesabınızda e-poçt ünvanı yoxdur. İki addımlı təsdiqi universitet şəbəkəsindən kabinetdə qoşun və ya RİM mərkəzinə müraciət edin."
+
+msgctxt "accounts.outside_totp"
+msgid "İki addımlı təsdiq artıq qoşulub. Yeni telefona keçmək üçün əvvəlcə hazırkı Authenticator kodunu daxil edin."
+msgstr "İki addımlı təsdiq artıq qoşulub. Yeni telefona keçmək üçün əvvəlcə hazırkı Authenticator kodunu daxil edin."
+
+msgctxt "accounts.outside_totp"
+msgid "Hazırkı Authenticator kodu"
+msgstr "Hazırkı Authenticator kodu"
+
+msgctxt "accounts.outside_totp"
+msgid "Telefonda Google Authenticator və ya Microsoft Authenticator tətbiqini açın."
+msgstr "Telefonda Google Authenticator və ya Microsoft Authenticator tətbiqini açın."
+
+msgctxt "accounts.outside_totp"
+msgid "«Hesab əlavə et» seçib aşağıdakı QR kodu skan edin."
+msgstr "«Hesab əlavə et» seçib aşağıdakı QR kodu skan edin."
+
+msgctxt "accounts.outside_totp"
+msgid "Tətbiqdə görünən 6 rəqəmli kodu daxil edib təsdiqləyin."
+msgstr "Tətbiqdə görünən 6 rəqəmli kodu daxil edib təsdiqləyin."
+
+msgctxt "accounts.outside_totp"
+msgid "Authenticator üçün QR kod"
+msgstr "Authenticator üçün QR kod"
+
+msgctxt "accounts.outside_totp"
+msgid "QR skan olunmursa, açarı əl ilə daxil edin:"
+msgstr "QR skan olunmursa, açarı əl ilə daxil edin:"
+
+msgctxt "accounts.outside_totp"
+msgid "Kopyalandı"
+msgstr "Kopyalandı"
+
+msgctxt "accounts.outside_totp"
+msgid "Kopyala"
+msgstr "Kopyala"
+
+msgctxt "accounts.outside_totp"
+msgid "Tətbiqdəki kod (6 rəqəm)"
+msgstr "Tətbiqdəki kod (6 rəqəm)"
+
+msgctxt "accounts.outside_totp"
+msgid "Təsdiqlə və qoş"
+msgstr "Təsdiqlə və qoş"
+
+msgctxt "accounts.outside_totp"
+msgid "Kabinetə qayıt"
+msgstr "Kabinetə qayıt"
+
+msgctxt "accounts.outside_totp"
+msgid "İki addımlı təsdiq (Authenticator)"
+msgstr "İki addımlı təsdiq (Authenticator)"
+
+#, python-format
+msgctxt "accounts.outside_totp"
+msgid "Qoşulub (%(date)s). Universitet şəbəkəsindən kənardan girişdə tətbiqdəki kod soruşulur."
+msgstr "Qoşulub (%(date)s). Universitet şəbəkəsindən kənardan girişdə tətbiqdəki kod soruşulur."
+
+msgctxt "accounts.outside_totp"
+msgid "Qoşulmayıb. Universitet şəbəkəsindən kənardan giriş üçün Google və ya Microsoft Authenticator tətbiqini qoşun."
+msgstr "Qoşulmayıb. Universitet şəbəkəsindən kənardan giriş üçün Google və ya Microsoft Authenticator tətbiqini qoşun."
+
+msgctxt "accounts.outside_totp"
+msgid "Yeni telefona keçir"
+msgstr "Yeni telefona keçir"
+
+msgctxt "accounts.outside_totp"
+msgid "Qoş"
+msgstr "Qoş"
+
+msgctxt "accounts.outside_totp"
+msgid "Kod yanlışdır və ya vaxtı keçib. Tətbiqdəki təzə kodu daxil edin."
+msgstr "Kod yanlışdır və ya vaxtı keçib. Tətbiqdəki təzə kodu daxil edin."
+
+msgctxt "accounts.outside_totp"
+msgid "İki addımlı təsdiq qoşuldu."
+msgstr "İki addımlı təsdiq qoşuldu."
+
+msgctxt "accounts.outside_totp"
+msgid "Kod göndərilə bilmədi. Bir az sonra yenidən cəhd edin."
+msgstr "Kod göndərilə bilmədi. Bir az sonra yenidən cəhd edin."
+
+msgctxt "accounts.outside_totp"
+msgid "Təsdiq kodu e-poçt ünvanınıza göndərildi."
+msgstr "Təsdiq kodu e-poçt ünvanınıza göndərildi."
+
+msgctxt "accounts.outside_totp"
+msgid "Authenticator-u dəyişmək yalnız universitet şəbəkəsindən mümkündür."
+msgstr "Authenticator-u dəyişmək yalnız universitet şəbəkəsindən mümkündür."
