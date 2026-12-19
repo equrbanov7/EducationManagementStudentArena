@@ -133436,3 +133436,11 @@ msgstr "\"{exam}\" sınavının {no} numaralı sorusunun anahtarı {action}: {co
 msgctxt "appeals.status"
 msgid "Açar düzəldildi — bal verildi"
 msgstr "Anahtar düzeltildi — puan verildi"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bağlantı yoxdur və brauzer yaddaşı bağlıdır — qaralama SAXLANMADI, səhifəni bağlamayın"
+msgstr "Bağlantı yok ve tarayıcı depolaması kapalı — taslak KAYDEDİLMEDİ, sayfayı kapatmayın"
+
+msgctxt "registrar.journal"
+msgid "Bu səhifə başqa hesabla açılıb — hesab dəyişib. Səhifəni yeniləyin; yazılmamış xanalar əvvəlki hesabın qaralamasında qalır."
+msgstr "Bu sayfa başka bir hesapla açıldı — hesap değişti. Sayfayı yenileyin; kaydedilmemiş hücreler önceki hesabın taslağında kalır."

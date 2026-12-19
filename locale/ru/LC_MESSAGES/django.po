@@ -134548,3 +134548,11 @@ msgstr "Ключ по вопросу № {no} экзамена \"{exam}\" {actio
 msgctxt "appeals.status"
 msgid "Açar düzəldildi — bal verildi"
 msgstr "Ключ исправлен — балл начислен"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bağlantı yoxdur və brauzer yaddaşı bağlıdır — qaralama SAXLANMADI, səhifəni bağlamayın"
+msgstr "Нет соединения и хранилище браузера недоступно — черновик НЕ сохранён, не закрывайте страницу"
+
+msgctxt "registrar.journal"
+msgid "Bu səhifə başqa hesabla açılıb — hesab dəyişib. Səhifəni yeniləyin; yazılmamış xanalar əvvəlki hesabın qaralamasında qalır."
+msgstr "Эта страница открыта под другой учётной записью — учётная запись сменилась. Обновите страницу; несохранённые ячейки остаются в черновике прежней учётной записи."

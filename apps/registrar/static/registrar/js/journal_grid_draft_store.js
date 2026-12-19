@@ -40,6 +40,10 @@
     // Qaytarır: dəyişən sahə sayı.
     function apply(forms, data, taken) {
         var changed = 0;
+        // QA 2026-12-19 (I/B1): «daha yeni qaralama qalib gəlir» XANA üzrədir, amma xananın bir neçə sahəsi var
+        // (att__ + score__). Əvvəl att__ yazılan kimi xana «tutulmuş» sayılır, eyni qaralamanın score__ sahəsi atlanırdı —
+        // bal itir, xana i/e kimi yazılırdı. İndi bu qaralamanın xanaları yalnız SONDA `taken`-ə əlavə olunur.
+        var mine = {};
         // 2026-12-02: qaralama yazılandan sonra serverdə dəyişmiş xana (başqa vərəq / cihaz yazıb) BƏRPA OLUNMUR —
         // qaralamadakı `orig__` (o anda gördüyüm dəyər) təzə render olunandan fərqlidirsə xana atlanır.
         var stale = {};
@@ -63,12 +67,15 @@
                 var cell = index + ":" + (cellOf(field.name) || field.name);
                 if (stale[index + ":" + cellOf(field.name)]) return;
                 if (taken[cell]) return;
+                mine[cell] = true; // dəyişməsə də: daha köhnə qaralama bu xanaya toxunmasın
                 if (field.value !== data[field.name]) {
                     field.value = data[field.name];
-                    taken[cell] = true;
                     changed += 1;
                 }
             });
+        });
+        Object.keys(mine).forEach(function (cell) {
+            taken[cell] = true;
         });
         return changed;
     }

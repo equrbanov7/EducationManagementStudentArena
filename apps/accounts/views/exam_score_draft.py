@@ -17,6 +17,7 @@ URL ``/accounts/imtahan-bali/qaralama/`` — ``/accounts/imtahan-bali/`` prefiks
 from __future__ import annotations
 
 import json
+import re
 from uuid import UUID
 
 from django.contrib.auth.decorators import login_required
@@ -44,6 +45,51 @@ def clear_draft(*, organization_id, user_id, offering_id, assessment) -> None:
     cache.delete(
         cache_key(organization_id=organization_id, user_id=user_id, offering_id=offering_id, assessment=assessment)
     )
+
+
+MAX_DEVICES = 8
+_DEVICE_RE = re.compile(r"^[a-z0-9]{1,32}$")
+
+
+def _device(request) -> str:
+    raw = str(request.GET.get("device") or "").strip().lower()
+    return raw if _DEVICE_RE.match(raw) else ""
+
+
+def _slots(stored) -> dict:
+    """QA 2026-12-19 (J/B1): qaralama TAB/CİHAZ üzrə ayrıca saxlanılır. Əvvəl hamısı bir yerə yazılırdı — B cihazının
+    yazdığı sətirlər A cihazının növbəti qaralaması ilə əvəzlənir, B yenilənəndə öz xanalarını boş görürdü.
+    Köhnə formatlı (cihazsız) qaralama ``""`` yuvası sayılır."""
+    if not isinstance(stored, dict):
+        return {}
+    if isinstance(stored.get("devices"), dict):
+        return {
+            k: v for k, v in stored["devices"].items() if isinstance(v, dict) and isinstance(v.get("payload"), dict)
+        }
+    if isinstance(stored.get("payload"), dict):
+        return {"": {"payload": stored["payload"], "saved_at": stored.get("saved_at", "")}}
+    return {}
+
+
+def _merged(slots):
+    """Bütün yuvaları sətir-sətir birləşdirir: eyni tələbə üçün ƏN TƏZƏ qaralama qalib gəlir, digər sətirlər itmir."""
+    ordered = sorted(slots.values(), key=lambda slot: str(slot.get("saved_at") or ""))
+    if not ordered:
+        return None, ""
+    newest = ordered[-1]
+    payload = dict(newest["payload"])
+    values, lost = {}, {}
+    for slot in ordered:
+        part = slot["payload"]
+        if isinstance(part.get("values"), dict):
+            values.update(part["values"])
+        for item in part.get("lost") or []:
+            if isinstance(item, dict):
+                lost[str(item.get("row") or item.get("id") or len(lost))] = item
+    payload["values"] = values
+    if lost:
+        payload["lost"] = list(lost.values())
+    return payload, newest.get("saved_at", "")
 
 
 def _bad(message, status=400):
@@ -117,20 +163,28 @@ def exam_score_draft(request):
         offering_id=offering.pk,
         assessment=assessment,
     )
+    device = _device(request)
+    slots = _slots(cache.get(key))
     if request.method == "DELETE":
-        cache.delete(key)
+        slots.pop(device, None)
+        if device and slots:
+            cache.set(key, {"devices": slots}, TTL_SECONDS)  # yalnız bu tabın yuvası silinir
+        else:
+            cache.delete(key)
         return _json({"ok": True})
     if request.method == "POST":
         payload = body.get("payload")
         if not isinstance(payload, dict):
             return _bad("invalid_payload")
         saved_at = timezone.now().isoformat()
-        cache.set(key, {"payload": payload, "saved_at": saved_at}, TTL_SECONDS)
+        slots[device] = {"payload": payload, "saved_at": saved_at}
+        newest = sorted(slots, key=lambda k: str(slots[k].get("saved_at") or ""))[-MAX_DEVICES:]
+        cache.set(key, {"devices": {k: slots[k] for k in newest}}, TTL_SECONDS)
         return _json({"ok": True, "saved_at": saved_at})
-    stored = cache.get(key)
-    if not isinstance(stored, dict):
+    draft, saved_at = _merged(slots)
+    if draft is None:
         return _json({"ok": True, "draft": None})
-    return _json({"ok": True, "draft": stored.get("payload"), "saved_at": stored.get("saved_at", "")})
+    return _json({"ok": True, "draft": draft, "saved_at": saved_at})
 
 
 __all__ = ["cache_key", "clear_draft", "exam_score_draft"]

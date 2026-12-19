@@ -13,7 +13,10 @@ nəticəni SESSİYAYA bir dəfəlik qoyur — redirect-dən sonrakı render (eyn
 
 from __future__ import annotations
 
+import time
+
 SESSION_KEY = "ese_save_verify"
+PROBLEMS_TTL = 30 * 60  # yazılmayan sətirlərin siyahısı növbəti yazıya qədər, ən çox 30 dəq qalır (J/B5)
 
 
 def _slot(offering_id, assessment) -> str:
@@ -49,17 +52,28 @@ def pop(request, *, offering_id, assessment) -> dict:
     if session is None or not session.get(SESSION_KEY):
         return empty
     store = dict(session.get(SESSION_KEY) or {})
-    result = store.pop(_slot(offering_id, assessment), None)
+    slot = _slot(offering_id, assessment)
+    result = store.pop(slot, None)
     if result is None:
         return empty
+    problems = list(result.get("problems") or [])
+    sticky = bool(result.get("sticky"))
+    now = int(time.time())
+    if problems and (not sticky or now - int(result.get("at") or 0) < PROBLEMS_TTL):
+        # QA 2026-12-19 (J/B5): yazılmayan sətirlərin siyahısı (ad + yazılan dəyər + səbəb) BİR yeniləmədən sonra
+        # itirdi — banner özü «yeniləyin» deyir, yeniləyəndə isə dəyər heç yerdə qalmırdı. Siyahı növbəti yazıya
+        # (``remember`` üzərinə yazır) və ya PROBLEMS_TTL bitənə qədər qalır; yoxlama nəticəsi isə bir dəfəlikdir.
+        store[slot] = {"problems": problems, "sticky": True, "at": int(result.get("at") or now) if sticky else now}
     if store:
         session[SESSION_KEY] = store
     else:
         session.pop(SESSION_KEY, None)
+    if sticky:
+        return {**empty, "problems": problems if slot in store else []}
     return {
         "unsaved": list(result.get("unsaved") or []),
         "refused": ",".join(result.get("refused") or []),
-        "problems": list(result.get("problems") or []),
+        "problems": problems,
         "checked": True,
     }
 

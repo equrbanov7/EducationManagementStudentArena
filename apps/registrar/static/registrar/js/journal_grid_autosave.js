@@ -99,6 +99,8 @@
         if (token) body.append("csrfmiddlewaretoken", token.value);
         if (action) body.append("action", action.value);
         body.append("autosave", "1");
+        var page = document.querySelector(".jd-page[data-user-id]"); // I/B5: hesab dəyişibsə server yazmır
+        if (page) body.append("page_user", page.getAttribute("data-user-id"));
         // Formanın əlavə sahələri (məs. «Data bərpası» səbəbi — journal_full_edit.js) hər göndərişə qoşulur.
         form.querySelectorAll("input[data-jd-autosave-extra]").forEach(function (field) {
             if (field.name && field.value) body.append(field.name, field.value);
@@ -174,7 +176,10 @@
         var cell = select.closest("td") || select.parentElement;
         var orig = cell && cell.querySelector("input[data-jd-orig]");
         if (!orig) return;
-        orig.value = sentValue === undefined ? cellValue(select) : sentValue;
+        var value = sentValue === undefined ? cellValue(select) : sentValue;
+        // QA 2026-12-19 (I/B2): «—» ilə təmizlənmiş xana bazada BOŞDUR — «clear|» gördüyüm dəyər deyil (yoxsa növbəti
+        // yazı yalançı «başqa vərəqdə dəyişib» toqquşması alırdı).
+        orig.value = String(value).indexOf("clear") === 0 ? "" : value;
     }
 
     // ── Cavabı gəlməyən göndəriş (2026-12-08) ─────────────────────────────────────────────────────────

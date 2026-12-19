@@ -42,6 +42,7 @@ from django.db import transaction
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.cache import add_never_cache_headers
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import pgettext
 
@@ -132,7 +133,10 @@ def exam_score_entry(request):
             messages.error(request, " ".join(exc.messages))
         return redirect(next_url)
 
-    return _render_profile_section(request, SECTION)
+    response = _render_profile_section(request, SECTION)
+    # QA 2026-12-19 (J/B4): «Geri» düyməsi yazıdan ƏVVƏLKİ siyahını brauzer keşindən göstərirdi (boş xana, «0 bal»).
+    add_never_cache_headers(response)
+    return response
 
 
 def _offering_or_error(request, organization, offering_id=None):

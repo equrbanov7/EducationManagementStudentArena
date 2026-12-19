@@ -134345,3 +134345,11 @@ msgstr "Key for question {no} of the exam \"{exam}\" {action}: {count} students'
 msgctxt "appeals.status"
 msgid "Açar düzəldildi — bal verildi"
 msgstr "Key corrected — point awarded"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bağlantı yoxdur və brauzer yaddaşı bağlıdır — qaralama SAXLANMADI, səhifəni bağlamayın"
+msgstr "No connection and browser storage is blocked — the draft was NOT saved, do not close the page"
+
+msgctxt "registrar.journal"
+msgid "Bu səhifə başqa hesabla açılıb — hesab dəyişib. Səhifəni yeniləyin; yazılmamış xanalar əvvəlki hesabın qaralamasında qalır."
+msgstr "This page was opened with a different account — the account has changed. Reload the page; unsaved cells stay in the previous account's draft."

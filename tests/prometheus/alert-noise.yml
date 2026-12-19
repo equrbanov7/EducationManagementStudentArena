@@ -149,7 +149,7 @@ tests:
   # «Sistem Monitorinqi» → «Son 24 saatda xidmətlər N dəfə yenidən başlayıb» (summary_metrics.restarts_24h) və
   # «Konteynerlər» tabı (queries.containers_section): host reboot-u (boot 6000) ilə gələn startlar sayılmır,
   # rolling deploy-un yeni konteyneri (C) restart deyil; real restartlar: B-nin 2 OOM restartı + D-nin 1 çökməsi.
-  # İfadə apps/monitoring/queries.container_restarts_promql ilə EYNİ olmalıdır (pytest bunu yoxlayır).
+  # İfadə apps/monitoring/queries.restarts_promql ilə EYNİ olmalıdır (pytest bunu yoxlayır).
   - name: Container restarts in the last 24h exclude the host reboot and deploys
     interval: 1m
     input_series:

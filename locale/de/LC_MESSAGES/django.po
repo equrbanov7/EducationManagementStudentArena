@@ -136030,3 +136030,11 @@ msgstr "Schlüssel zu Frage {no} der Prüfung \"{exam}\" {action}: Punktzahlen v
 msgctxt "appeals.status"
 msgid "Açar düzəldildi — bal verildi"
 msgstr "Schlüssel korrigiert — Punkt vergeben"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Bağlantı yoxdur və brauzer yaddaşı bağlıdır — qaralama SAXLANMADI, səhifəni bağlamayın"
+msgstr "Keine Verbindung und der Browserspeicher ist gesperrt — der Entwurf wurde NICHT gespeichert, schließen Sie die Seite nicht"
+
+msgctxt "registrar.journal"
+msgid "Bu səhifə başqa hesabla açılıb — hesab dəyişib. Səhifəni yeniləyin; yazılmamış xanalar əvvəlki hesabın qaralamasında qalır."
+msgstr "Diese Seite wurde mit einem anderen Konto geöffnet — das Konto hat gewechselt. Laden Sie die Seite neu; nicht gespeicherte Zellen bleiben im Entwurf des vorherigen Kontos."

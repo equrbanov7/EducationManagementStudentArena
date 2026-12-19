@@ -249,7 +249,8 @@ class TeacherResultsQueryBudgetTest(_ResultsBase):
 
         stats = response.context["review_stats"]
         self.assertEqual(stats["total"], visible.count())
-        self.assertEqual(stats["graded"], visible.count())
+        # QA 2026-12-19 (G/B3): davam edən test cəhdi «yoxlanılıb» sayılmır.
+        self.assertEqual(stats["graded"], visible.exclude(status="in_progress").count())
         self.assertEqual(stats["pending"], 0)
         self.assertEqual(stats["max_score"], 100)
         self.assertEqual(response.context["page_obj"].paginator.count, visible.count())

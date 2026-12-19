@@ -22,7 +22,7 @@ CONTAINER_RE = 'name=~"emsarena-.+|educationmanagementstudentarena-.+"'
 BOOT_GRACE_SECONDS = 900
 
 
-def container_restarts_promql(selector: str, *, by_name: bool = False) -> str:
+def restarts_promql(selector: str, *, by_name: bool = False) -> str:
     """Son 24 saatda konteynerlərin YERİNDƏ yenidən başlamaları (host boot-u ilə gələnlər çıxılır).
 
     * ``container_start_time_seconds`` konteyner (cAdvisor ``id``) başına seriyadır; rolling deploy yeni
@@ -227,7 +227,7 @@ def containers_section(*, page: int = 1, page_size: int = 25) -> dict:
     memory = _metric_map(f"sum by (name) (container_memory_working_set_bytes{{{selector}}})")
     mem_limit = _metric_map(f"sum by (name) (container_spec_memory_limit_bytes{{{selector}}})")
     started = _metric_map(f"max by (name) (container_start_time_seconds{{{selector}}})")
-    restarts = _metric_map(container_restarts_promql(selector, by_name=True))
+    restarts = _metric_map(restarts_promql(selector, by_name=True))
     net_rx = _metric_map(f"sum by (name) (rate(container_network_receive_bytes_total{{{selector}}}[5m]))")
     net_tx = _metric_map(f"sum by (name) (rate(container_network_transmit_bytes_total{{{selector}}}[5m]))")
     oom = _metric_map(f"sum by (name) (container_oom_events_total{{{selector}}})")

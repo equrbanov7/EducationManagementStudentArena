@@ -152,6 +152,10 @@ def journal_detail(request, offering_id):
         # Birbaşa redaktə əməliyyatları YALNIZ müəllim/sahib/superuser üçün. Korrektor
         # (İKT) buradan keçə bilməz — dəyişikliyi düzəliş rejimi (correction_apply,
         # sənədli) ilə edir. Beləcə düzəliş rejimi aktiv olmadan heç nə dəyişmir.
+        from . import journal_autosave
+
+        if (denied := journal_autosave.wrong_user(request)) is not None:
+            return denied
         if not is_direct_editor:
             raise Http404
         if (denied := _share_guard.detail_post_guard(request, offering)) is not None:

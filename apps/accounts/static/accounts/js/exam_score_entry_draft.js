@@ -64,20 +64,9 @@
         return ["ese-draft", host.getAttribute("data-user"), host.getAttribute("data-offering"), host.getAttribute("data-assessment")].join(":");
     }
 
+    // localStorage + tab/cihaz id-si `exam_score_entry_draft_store.js`-dədir (QA 2026-12-19, J/B1–B2).
     function storage(action, key, value) {
-        try {
-            if (action === "get") {
-                return JSON.parse(window.localStorage.getItem(key) || "null");
-            }
-            if (action === "set") {
-                window.localStorage.setItem(key, JSON.stringify(value));
-            } else {
-                window.localStorage.removeItem(key);
-            }
-        } catch (err) {
-            return null; // gizli pəncərə / bloklanmış saxlama — server qaralaması kifayətdir
-        }
-        return null;
+        return window.EMSExamScoreDraftStore.storage(action, key, value);
     }
 
     /* Sətrin bazadakı (render olunmuş) dəyərləri — qaralamanın köhnəlib-köhnəlmədiyini yoxlamaq üçün. */
@@ -172,7 +161,8 @@
         }
         return url + "?offering=" + encodeURIComponent(host.getAttribute("data-offering")) +
             "&assessment=" + encodeURIComponent(host.getAttribute("data-assessment")) +
-            "&org=" + encodeURIComponent(host.getAttribute("data-org") || "");
+            "&org=" + encodeURIComponent(host.getAttribute("data-org") || "") +
+            "&device=" + encodeURIComponent(window.EMSExamScoreDraftStore.device());
     }
 
     function setStatus(host, text) {
@@ -200,7 +190,7 @@
         state.lastSent = text;
         var key = storageKey(host);
         // `synced: false` — serverə hələ çatmayıb; bərpada saatdan asılı olmadan qalib gəlir (2026-12-09).
-        storage(empty ? "remove" : "set", key, { payload: payload, saved_at: new Date().toISOString(), synced: false });
+        var localOk = storage(empty ? "remove" : "set", key, { payload: payload, saved_at: new Date().toISOString(), synced: false });
         var core = window.EMSCore;
         if (!core || typeof core.fetchJSON !== "function" || !draftUrl(host)) {
             return;
@@ -208,7 +198,7 @@
         var sent = Date.now();
         var request = empty
             ? core.fetchJSON(draftUrl(host, true), { method: "DELETE" })
-            : core.fetchJSON(draftUrl(host), {
+            : core.fetchJSON(draftUrl(host, true), {
                 method: "POST",
                 data: {
                     offering: host.getAttribute("data-offering"),
@@ -227,8 +217,8 @@
             setStatus(host, empty ? "" : t("draft-saved") + " · " + timeLabel(new Date()));
         }).catch(function () {
             state.lastSent = ""; // növbəti dəyişiklikdə yenidən cəhd
-            if (!empty) {
-                setStatus(host, (t("draft-local") || t("draft-saved")) + " · " + timeLabel(new Date()));
+            if (!empty) { // J/B2: brauzerə də yazılmayıbsa «bu cihazda saxlanıldı» demirik
+                setStatus(host, (localOk ? t("draft-local") || t("draft-saved") : t("draft-none")) + " · " + timeLabel(new Date()));
             }
         });
     }

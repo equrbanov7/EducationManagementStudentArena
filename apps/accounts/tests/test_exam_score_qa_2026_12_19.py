@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from django.test import TestCase, override_settings
+from types import SimpleNamespace
+
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from apps.registrar import exam_score_verify
 from apps.registrar.exam_score_labels import inactive_label
@@ -78,3 +80,40 @@ class RefusedRowsStayVisibleTest(verify_tests.SaveVerifyTests):
         self.assertIn(">30<", block)
         self.assertIn("səhifəni yeniləyin", block)
         self.assertNotIn(str(self.x.pk), block)
+
+
+class RefusedListSurvivesReloadTest(SimpleTestCase):
+    """J/B5: rədd olunan sətirlərin siyahısı bir yeniləmədən sonra itmir; yoxlama nəticəsi isə bir dəfəlikdir."""
+
+    def test_problems_stay_for_the_next_render(self):
+        from apps.accounts.views import exam_score_verify as verify
+
+        request = SimpleNamespace(session={})
+        problem = {"name": "TU15", "value": "40", "message": "Pəncərə bağlıdır"}
+        verify.remember(request, offering_id="o1", assessment="final", unsaved=[], refused=["7"], problems=[problem])
+        first = verify.pop(request, offering_id="o1", assessment="final")
+        self.assertTrue(first["checked"])
+        self.assertEqual(first["problems"], [problem])
+        second = verify.pop(request, offering_id="o1", assessment="final")
+        self.assertFalse(second["checked"])
+        self.assertEqual(second["problems"], [problem])
+        verify.remember(request, offering_id="o1", assessment="final", unsaved=[], refused=[])
+        verify.pop(request, offering_id="o1", assessment="final")
+        self.assertEqual(verify.pop(request, offering_id="o1", assessment="final")["problems"], [])
+
+
+class LoginPortalKeepsNextTest(TestCase):
+    """J/B3: artıq daxil olmuş istifadəçi «Yenidən daxil ol» ilə gələndə işlədiyi səhifəyə qayıdır."""
+
+    def test_authenticated_user_goes_back_to_safe_next(self):
+        from django.contrib.auth import get_user_model
+        from django.urls import reverse
+
+        user = get_user_model().objects.create_user("qa_next_user", "qa_next@qku.edu.az", "pw")
+        self.client.force_login(user)
+        url = reverse("accounts:login") + "?next=/accounts/profile/%3Fsection%3Dexam-score-entry"
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "/accounts/profile/?section=exam-score-entry")
+        evil = self.client.get(reverse("accounts:login") + "?next=https://evil.example/")
+        self.assertNotIn("evil.example", evil["Location"])

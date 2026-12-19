@@ -1,7 +1,7 @@
 """2026-12-19 (K): «Son 24 saatda xidmətlər 40 dəfə yenidən başlayıb» — 37-si 12-18 23:27 UTC planlı host
 reboot-u idi (konteynerlər yerində start olur), 3-ü Prometheus-un OOM restartları.
 
-* restart sayı host boot-u ilə gələn startları çıxır (queries.container_restarts_promql);
+* restart sayı host boot-u ilə gələn startları çıxır (queries.restarts_promql);
 * PromQL davranışı promtool ilə ``tests/prometheus/alert-noise.yml``-də yoxlanılır — oradakı ifadə buradakı
   Python sətri ilə EYNİ olmalıdır, yoxsa test real sorğunu deyil, köhnə surətini yoxlayar;
 * ContainerRestartLoop alerti ``changes()`` sayır (``increase()`` vaxt damğasında tək restartda yanırdı).
@@ -30,18 +30,18 @@ def _promtool_exprs() -> set[str]:
 class RestartCountPromqlTests(SimpleTestCase):
     def test_summary_and_container_tab_queries_are_the_promtool_tested_ones(self):
         exprs = _promtool_exprs()
-        self.assertIn(queries.container_restarts_promql(queries.CONTAINER_RE), exprs)
-        self.assertIn(queries.container_restarts_promql(queries.CONTAINER_RE, by_name=True), exprs)
+        self.assertIn(queries.restarts_promql(queries.CONTAINER_RE), exprs)
+        self.assertIn(queries.restarts_promql(queries.CONTAINER_RE, by_name=True), exprs)
 
     def test_restart_query_ignores_host_boot_and_falls_back_without_node_exporter(self):
-        promql = queries.container_restarts_promql(queries.CONTAINER_RE)
+        promql = queries.restarts_promql(queries.CONTAINER_RE)
         self.assertIn("node_boot_time_seconds @ end()", promql)
         self.assertIn(f"> {queries.BOOT_GRACE_SECONDS})", promql)
         self.assertIn(" or sum(changes(container_start_time_seconds", promql)
 
     def test_summary_uses_boot_aware_restart_query_in_slow_cache(self):
         restarts = summary_metrics.SCALAR_QUERIES["restarts_24h"]
-        self.assertTrue(restarts.startswith(f"({queries.container_restarts_promql(queries.CONTAINER_RE)})"))
+        self.assertTrue(restarts.startswith(f"({queries.restarts_promql(queries.CONTAINER_RE)})"))
         self.assertTrue(restarts.endswith(" or vector(0)"))
         self.assertIn("restarts_24h", summary_metrics.SLOW_SCALARS)
         self.assertIn("oom_24h", summary_metrics.SLOW_SCALARS)

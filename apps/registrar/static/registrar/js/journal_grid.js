@@ -332,16 +332,26 @@
         return Array.prototype.slice.call(document.querySelectorAll("form[data-jd-draft]"));
     }
 
+    // I/B4: `__at` yalnız XANA dəyəri dəyişəndə yenilənir (orig/origsent yazıları və təkrar cəhdlər redaktə deyil) —
+    // bərpada «ən yeni qaralama» həqiqətən son redaktədir.
+    var draftEdits = "", draftAt = 0;
+
     function saveDraft() {
         try {
-            var data = { __at: Date.now() };
+            var data = {}, edits = [];
             draftForms().forEach(function (form) {
                 form.querySelectorAll("input[name], select[name]").forEach(function (field) {
                     if (field.type === "hidden" && field.name === "csrfmiddlewaretoken") return;
                     if (field.name === "action") return;
                     data[field.name] = field.value;
+                    if (!field.hasAttribute("data-jd-orig") && field.name.indexOf("sent__") < 0) edits.push(field.name + "=" + field.value);
                 });
             });
+            if (edits.join("&") !== draftEdits || !draftAt) {
+                draftEdits = edits.join("&");
+                draftAt = Date.now();
+            }
+            data.__at = draftAt;
             window.localStorage.setItem(draftKey, JSON.stringify(data));
         } catch (err) { /* localStorage bağlı ola bilər */ }
     }

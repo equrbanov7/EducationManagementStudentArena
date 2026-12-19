@@ -61,8 +61,8 @@ SCALAR_QUERIES: dict[str, str] = {
     "disk_total_bytes": queries.ROOT_DISK_TOTAL_PROMQL,
     "server_uptime_seconds": "node_time_seconds - node_boot_time_seconds",
     "containers_alive": f"count(time() - container_last_seen{{{_CONTAINERS}}} < 60)",
-    # 2026-12-19: host reboot-u ilə gələn startlar çıxılır (queries.container_restarts_promql).
-    "restarts_24h": queries.container_restarts_promql(_CONTAINERS),
+    # 2026-12-19: host reboot-u ilə gələn startlar çıxılır (queries.restarts_promql).
+    "restarts_24h": queries.restarts_promql(_CONTAINERS),
     "oom_24h": f"sum(increase(container_oom_events_total{{{_CONTAINERS}}}[24h]))",
     "pg_up": "pg_up",
     "pg_connections": "sum(pg_stat_activity_count)",
