@@ -36,6 +36,7 @@ Yazı, hadisə və bildiriş eyni müraciətin tenantına bağlı qalır.
 | Fayl | Çağırış | Kateqoriya |
 |---|---:|---|
 | `apps/exams/tasks.py` | 12 | D — Celery (sorğu konteksti yoxdur; job sətri org FK-lıdır) |
+| `apps/appeals/tasks.py` | 2 | D — Celery (rls_worker_atomic; apellyasiya nəticəsinin gecikmiş çatdırılması, sətrin öz təşkilatı) |
 | `apps/blog/services.py` | 9 | A — qlobal blog (tenant-suz) |
 | `apps/blog/views/moderator/post_management.py` | 7 | A — qlobal blog (tenant-suz) |
 | `apps/exams/services/final_center/entry.py` | 7 | B — final mərkəzi PIN axını |
