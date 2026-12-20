@@ -58,6 +58,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "core.middleware.RequestIdMiddleware",
     "core.middleware.MetricsMiddleware",
+    # Lisenziya qapısı — icazəsiz quraşdırmanı erkən bağlayır (off rejimində özünü söndürür).
+    "core.license_gate.LicenseGateMiddleware",
     # SOC 2026-12-15: bloklanmış IP → 403, kəşfiyyat skanı → 404 — sessiya/auth/DB işindən ƏVVƏL.
     "apps.monitoring.shield.middleware.AttackShieldMiddleware",
     "django.middleware.security.SecurityMiddleware",

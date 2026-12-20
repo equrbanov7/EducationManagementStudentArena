@@ -155,6 +155,13 @@ x-app-env: &app-env
   # universitet şəbəkəsindən KƏNARDA daxil olanda TOTP tələb olunur (defolt açıq).
   PRIVILEGED_OUTSIDE_TOTP_REQUIRED: ${PRIVILEGED_OUTSIDE_TOTP_REQUIRED:-True}
   NETWORK_ZONE_SUPERADMIN_OUTSIDE_TOTP: ${NETWORK_ZONE_SUPERADMIN_OUTSIDE_TOTP:-True}
+  # Mənbə qoruması — lisenziya qapısı (core.license_gate). Defolt `off`: CI prod-smoke/e2e yığını
+  # bu dəyərləri qoymur, ona görə qapı söner və CI təsirlənmir. Real prod .env-i `enforce` + host + token qoyur.
+  LICENSE_MODE: ${LICENSE_MODE:-off}
+  LICENSE_HOST: ${LICENSE_HOST:-}
+  LICENSE_TOKEN: ${LICENSE_TOKEN:-}
+  LICENSE_PUBLIC_KEY: ${LICENSE_PUBLIC_KEY:-}
+  LICENSE_CANARY_URL: ${LICENSE_CANARY_URL:-}
   # Yüklənən faylların antivirus yoxlaması (`clamav` servisi, clamd TCP 3310 — yalnız daxili şəbəkə).
   # Defolt SÖNÜK: sahib `clamav` sağlam olandan sonra CLAMAV_ENABLED=true, sonra istəsə
   # CLAMAV_FAIL_CLOSED=true edir (false = clamd əlçatmazdırsa yükləmə keçir, `upload_av_error` sayılır).

@@ -40,8 +40,10 @@ def test_every_job_is_routed_explicitly(path):
         if "uses" in job:
             continue
         runs_on = job["runs-on"]
-        if path.name == "uptime-external.yml":
-            assert runs_on == "ubuntu-latest", "kənardan yoxlama öz şəbəkəmizdə işləyə bilməz"
+        if path.name in ("uptime-external.yml", "license-sign.yml"):
+            # Kənardan yoxlama öz şəbəkəmizdə işləyə bilməz; lisenziya imzalama isə nadir əl işidir
+            # (pypi-dən cryptography lazımdır) — GitHub-hosted-da ~1 dəq, pulsuz həddə əhəmiyyətsiz.
+            assert runs_on == "ubuntu-latest"
         else:
             assert runs_on == PROD or HOSTED.fullmatch(str(runs_on)), f"{path.name}:{name}: {runs_on}"
 

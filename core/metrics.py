@@ -82,6 +82,18 @@ django_app_info.info(
     }
 )
 
+#: Lisenziya qapısının (core.license_gate) icazəsiz quraşdırmanı bloklama sayı.
+license_block_total = Counter(
+    "ems_license_block_total",
+    "Lisenziya qapısı tərəfindən bloklanan (icazəsiz) sorğuların sayı",
+)
+
+#: Kənar (icazəsiz) nüsxədən gələn canary siqnallarının sayı — monitorinq xəbərdarlığı.
+license_unauthorized_beacon_total = Counter(
+    "ems_license_unauthorized_beacon_total",
+    "İcazəsiz quraşdırmadan alınan lisenziya canary siqnallarının sayı",
+)
+
 
 def _normalise_path(path: str) -> str:
     """Collapse dynamic path segments to reduce cardinality of metric labels.
