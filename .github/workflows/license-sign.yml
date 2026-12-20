@@ -1,0 +1,64 @@
+name: 🔑 Lisenziya nişanı imzala
+
+# Yeni lisenziya nişanı düzəldir (məs. başqa domen və ya müddətli nüsxə üçün).
+# GİZLİ imza açarı yalnız `LICENSE_SIGNING_KEY` secret-indədir — nə repo-da, nə də prod serverdə.
+# Nişan özü sirr deyil (host-a bağlı, imzalı) — summary-də göstərilir, log-a yazılmır.
+
+on:
+  workflow_dispatch:
+    inputs:
+      host:
+        description: "İcazəli domen (məs. ems.wcu.edu.az)"
+        required: true
+        type: string
+      days:
+        description: "Neçə gün etibarlı (0 = heç vaxt bitmir)"
+        required: false
+        default: "0"
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: license-sign
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      LICENSE_SIGNING_KEY: ${{ secrets.LICENSE_SIGNING_KEY }}
+      SIGN_HOST: ${{ inputs.host }}
+      SIGN_DAYS: ${{ inputs.days }}
+    steps:
+      - name: 🔑 Nişanı imzala
+        run: |
+          set -euo pipefail
+          [ -n "${LICENSE_SIGNING_KEY:-}" ] || { echo "::error::LICENSE_SIGNING_KEY secret-i yoxdur"; exit 1; }
+          python3 -m pip install --quiet "cryptography>=42,<51"
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import base64, json, os, time
+          from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+          def b64u(raw: bytes) -> str:
+              return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+          priv_raw = base64.urlsafe_b64decode(os.environ["LICENSE_SIGNING_KEY"].strip() + "==")
+          priv = Ed25519PrivateKey.from_private_bytes(priv_raw)
+          host = os.environ["SIGN_HOST"].strip()
+          days = int(os.environ.get("SIGN_DAYS", "0") or "0")
+          exp = int(time.time()) + days * 86400 if days > 0 else 0
+          payload = {"host": host, "exp": exp, "iss": "wcu", "iat": int(time.time())}
+          msg = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode()
+          token = b64u(msg) + "." + b64u(priv.sign(msg))
+          pub = b64u(priv.public_key().public_bytes_raw())
+          print("### Lisenziya nişanı hazırdır\n")
+          print(f"- host: `{host}`")
+          print(f"- bitmə: {'heç vaxt' if exp == 0 else time.strftime('%Y-%m-%d', time.gmtime(exp))}")
+          print("\n**Açıq açar** (settings default ilə eyni olmalıdır):\n")
+          print(f"```\n{pub}\n```")
+          print("\n**LICENSE_TOKEN** (prod `.env` / `env-update.yml`):\n")
+          print(f"```\nLICENSE_TOKEN={token}\n```")
+          PY
+          echo "✅ Nişan Actions summary-dədir (log-da deyil)."

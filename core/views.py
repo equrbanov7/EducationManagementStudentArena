@@ -9,6 +9,8 @@ from django.db import connection
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.utils.translation import pgettext
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 
 import redis as redis_client
 
@@ -121,6 +123,28 @@ def _build_health_payload():
 def ping(request):
     """Simple ping endpoint"""
     return JsonResponse({"status": "ok"})
+
+
+@csrf_exempt
+@require_POST
+def license_beacon(request):
+    """İcazəsiz nüsxələrin canary siqnalını qəbul edir (core.license_gate → bura POST edir).
+
+    Yalnız qeydə alır: log + Prometheus metrikası (alertmanager xəbərdarlıq verir). Heç nə
+    saxlanmır, cavab gövdəsizdir. Sui-istifadəyə qarşı gövdə 4 KB-a qədər oxunur.
+    """
+    try:
+        raw = request.body[:4096].decode("utf-8", "replace")
+    except Exception:  # noqa: BLE001
+        raw = ""
+    logger.warning("lisenziya canary: icazəsiz nüsxə siqnal verdi: %s", raw)
+    try:
+        from core.metrics import license_unauthorized_beacon_total
+
+        license_unauthorized_beacon_total.inc()
+    except Exception:  # noqa: BLE001
+        pass
+    return HttpResponse(status=204)
 
 
 def metrics_view(request):
