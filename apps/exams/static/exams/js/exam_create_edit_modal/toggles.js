@@ -108,6 +108,9 @@
             return;
         }
 
+        // Kateqoriyadan ƏVVƏL: adi müəllimdə kateqoriya gizli sahədir (seçim yoxdur), yazılı say ona da lazımdır.
+        initMixedCounts(form);
+
         var categorySelect = form.querySelector('select[name="exam_type_extended"]');
         if (!categorySelect) {
             return;
@@ -129,7 +132,6 @@
         syncCategoryVisibility();
         categorySelect.addEventListener("change", syncCategoryVisibility);
         initQuestionCountAutofill(form, categorySelect);
-        initMixedCounts(form);
     }
 
     /* «Test + Yazılı» (sahib 2026-12-20): yazılı sual sayı sahəsi yalnız bu tipdə görünür; altında canlı

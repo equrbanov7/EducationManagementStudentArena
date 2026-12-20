@@ -235,6 +235,10 @@ _DATE_OR_TIME = re.compile(
 )
 
 
+#: Saat xanasında rəqəm KİMİ görünən, amma səhv oxunan yazılış: «-30» 30, «1e3» 1 sayılırdı, «#REF!» itirdi.
+_BAD_HOURS = re.compile(r"^\s*[-−–]\s*\d|\d[eE][+-]?\d|^\s*#[A-Z/0!?]+")
+
+
 def _technical_header(row) -> bool:
     """Excel's repeated Column1…Column12 labels are never a teacher/course."""
     width = len(TEMPLATE_HEADERS)
@@ -257,6 +261,13 @@ def _row_hours(raw_row, columns, line):
             raise LoadFileError(
                 "invalid_hours",
                 f"Sətir {line}: saat xanasında tarix və ya vaxt var. Saatı rəqəm kimi düzəldib faylı yenidən yükləyin.",
+                line=line,
+            )
+        if _BAD_HOURS.search(_text(value)):
+            raise LoadFileError(
+                "invalid_hours",
+                f"Sətir {line}: saat xanasındakı «{_text(value)[:20]}» saat deyil. Müsbət rəqəm yazıb faylı yenidən "
+                "yükləyin.",
                 line=line,
             )
         result[key] = hours_value(value)
