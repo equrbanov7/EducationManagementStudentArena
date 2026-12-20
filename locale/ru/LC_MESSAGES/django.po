@@ -11768,6 +11768,14 @@ msgctxt "profile.publish_notification"
 msgid "target_group_hint"
 msgstr "Выберите группы пользователей для отправки уведомления."
 
+#: apps/accounts/services/profile_actions.py
+msgid "notif_sent_success"
+msgstr "Уведомление отправлено."
+
+#: apps/accounts/services/profile_actions.py
+msgid "notif_no_recipients"
+msgstr "В выбранных группах нет получателей."
+
 #: apps/accounts/templates/accounts/profile/sections/_publish_notification.html:71
 msgctxt "profile.publish_notification"
 msgid "notif_title_label"

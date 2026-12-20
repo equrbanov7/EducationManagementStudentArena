@@ -217,6 +217,9 @@ class Painter:
     def screen(self, img, bar):
         key = (img, bar)
         if key not in self.cache:
+            if bar is None:  # giriş slaydı: bütöv kadr, brauzer çərçivəsi və kursor yoxdur
+                self.cache[key] = np.asarray(Image.open(self.dir / img).convert("RGB"))
+                return self.cache[key]
             canvas = np.empty((HEIGHT, WIDTH, 3), np.uint8)
             canvas[: self.bar] = np.asarray(Image.open(self.dir / bar).convert("RGB"))[: self.bar, :WIDTH]
             canvas[self.bar :] = np.asarray(Image.open(self.dir / img).convert("RGB"))[: HEIGHT - self.bar, :WIDTH]
@@ -346,9 +349,10 @@ def draw(line, painter, duration, command):
                 painter.ring(frame, *ring)
             for ripple in ripples:
                 painter.ripple(frame, *ripple)
-            rgb, alpha, hot = painter.cursors[kind]
-            px, py = painter.point(x, y)
-            painter.blend(frame, rgb, alpha, round(px - hot[0]), round(py - hot[1]))
+            if bar is not None:
+                rgb, alpha, hot = painter.cursors[kind]
+                px, py = painter.point(x, y)
+                painter.blend(frame, rgb, alpha, round(px - hot[0]), round(py - hot[1]))
             data, last = frame.tobytes(), state
         encoder.stdin.write(data)
     encoder.stdin.close()
@@ -404,11 +408,15 @@ def main():
     line, clips, subtitles, chapters, t = Timeline(), [], [], [], 0.5
     for e in shots["opening"]:
         line.picture(0, e["img"], e["bar"])
+    cabin = shots.get("cabinet")  # slayddan sonra yumşaq keçidlə açılan ilk kabinet kadrı
     for chapter in film["chapters"]:
+        if cabin and "slide" not in chapter:
+            line.picture(t - 0.5, cabin["img"], cabin["bar"], 14)
+            cabin = None
         if args.only and chapter["id"] not in args.only:
             continue
         chapters.append({"start": round(0 if not chapters else t - 0.45, 3), "title": chapter["title"],
-                         "section": chapter["section"], "menu": True, "covers": chapter.get("covers", [])})  # fmt: skip
+                         "section": chapter["section"], "menu": "slide" not in chapter, "covers": chapter.get("covers", [])})  # fmt: skip
         lines = [split_marks(beat["say"]) for beat in chapter["beats"]]
         mp3, parts = speak_chapter(speak, [text for text, _ in lines], args.cache)
         for i, ((text, marks), (cut, stop, times)) in enumerate(zip(lines, parts, strict=True)):

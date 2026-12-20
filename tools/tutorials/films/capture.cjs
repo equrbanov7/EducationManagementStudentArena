@@ -457,7 +457,7 @@ async function login(page, username) {
   const opening = director.events;
   const result = { frame: FRAME, opening, beats: {} };
   for (const chapter of film.chapters) {
-    if (only.length && !only.includes(chapter.id)) continue;
+    if (chapter.slide || (only.length && !only.includes(chapter.id))) continue; // slaydı `slides.cjs` çəkir
     console.log("■", chapter.id, chapter.title);
     for (const [i, beat] of chapter.beats.entries()) {
       const steps = {};

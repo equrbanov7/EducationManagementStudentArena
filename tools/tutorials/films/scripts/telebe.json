@@ -8,6 +8,83 @@
   "user": "telebe015",
   "chapters": [
     {
+      "id": "intro",
+      "section": "dashboard",
+      "title": "Bu kabinetdə nələr edə bilərsiniz",
+      "covers": [],
+      "slide": {
+        "title": "Tələbə kabineti",
+        "role": "Tələbə",
+        "lead": "Bu kabinetdə nələr edə bilərsiniz",
+        "cards": [
+          {
+            "mark": "a",
+            "icon": "fa-calendar-days",
+            "title": "Cədvəl və fənlər",
+            "text": "Dərs vaxtı, otaq, müəllim"
+          },
+          {
+            "mark": "b",
+            "icon": "fa-book-open",
+            "title": "Elektron jurnal",
+            "text": "Bal, qayıb və sillabus"
+          },
+          {
+            "mark": "c",
+            "icon": "fa-file-arrow-up",
+            "title": "Ev tapşırığı",
+            "text": "Material və cavab göndərmək"
+          },
+          {
+            "mark": "d",
+            "icon": "fa-laptop-file",
+            "title": "İmtahan",
+            "text": "Test, yazılı iş və nəticə"
+          },
+          {
+            "mark": "e",
+            "icon": "fa-scale-balanced",
+            "title": "Apellyasiya",
+            "text": "Nəticəyə etiraz etmək"
+          },
+          {
+            "mark": "f",
+            "icon": "fa-rotate",
+            "title": "25% və alt qrup",
+            "text": "Təkrar imtahana müraciət"
+          },
+          {
+            "mark": "g",
+            "icon": "fa-flask",
+            "title": "Laboratoriya otağı",
+            "text": "Onlayn təcrübələr"
+          },
+          {
+            "mark": "h",
+            "icon": "fa-envelope-open-text",
+            "title": "Müraciətlər",
+            "text": "Sual, arayış, düzəliş"
+          },
+          {
+            "mark": "i",
+            "icon": "fa-user-gear",
+            "title": "Profil və şifrə",
+            "text": "Əlaqə məlumatı, təhlükəsizlik"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "Salam! Bu videoda tələbə kabinetini birlikdə açıb işlədəcəyik. Əvvəlcə qısaca deyim, burada nələr edə bilərsiniz. {a}Dərs cədvəlinizi və fənlərinizi görürsünüz, {b}elektron jurnalda balı və qayıbı izləyirsiniz, {c}ev tapşırığını göndərirsiniz.",
+          "do": {}
+        },
+        {
+          "say": "{d}İmtahanı elə buradan verirsiniz, {e}nəticə ilə razı deyilsinizsə, apellyasiya yazırsınız. {f}Təkrar imtahana müraciət edirsiniz, {g}laboratoriyada təcrübə aparırsınız, {h}universitetə yazıb cavab alırsınız, {i}profilinizi və şifrənizi də özünüz yeniləyirsiniz. İndi hamısını bir-bir edək.",
+          "do": {}
+        }
+      ]
+    },
+    {
       "id": "dashboard",
       "section": "dashboard",
       "title": "Kabinetlə tanışlıq",
@@ -16,7 +93,7 @@
       ],
       "beats": [
         {
-          "say": "Salam! {a}Bu, tələbə kabinetidir və gəlin ona birlikdə baxaq. Sadəcə nəyin harada olduğunu göstərməyəcəyəm, {b}əsas işləri elə burada, birlikdə edəcəyik: {c}ev tapşırığı göndərəcəyik, {d}imtahan verəcəyik, {e}apellyasiya və müraciət yazacağıq.",
+          "say": "{a}Budur, tələbə kabineti, gəlin ona birlikdə baxaq. Sadəcə nəyin harada olduğunu göstərməyəcəyəm, {b}əsas işləri elə burada, birlikdə edəcəyik: {c}ev tapşırığı göndərəcəyik, {d}imtahan verəcəyik, {e}apellyasiya və müraciət yazacağıq.",
           "do": {
             "a": [
               {
@@ -176,7 +253,7 @@
           }
         },
         {
-          "say": "{a}Göndəririk. {b}Vəssalam, təşəkkür pəncərəsi çıxdı. Sorğu anonimdir, yəni cavabda adınız görünmür. {c}Kabinetə qayıdanda mavi zolaq da {d}artıq yoxdur.",
+          "say": "{a}Göndəririk. {b}Vəssalam, təşəkkür pəncərəsi çıxdı. {x}Sorğu anonimdir, yəni cavabda adınız görünmür. {c}Kabinetə qayıdanda mavi zolaq da {d}artıq yoxdur.",
           "do": {
             "a": [
               {
@@ -186,6 +263,11 @@
             "b": [
               {
                 "expect": "Təşəkkür edirik"
+              }
+            ],
+            "x": [
+              {
+                "point": "text=/anonim/i >> nth=0"
               }
             ],
             "c": [
@@ -909,7 +991,7 @@
       ],
       "beats": [
         {
-          "say": "Nəticə ilə razı deyilsinizsə, {a}«Apellyasiyalarım» bölməsinə keçin. {b}Əvvəl yazdığınız müraciətin cavabı da buradadır: {c}müəllim qərarını və izahını yazır.",
+          "say": "Nəticə ilə razı deyilsinizsə, {a}«Apellyasiyalarım» bölməsinə keçin. {b}Əvvəl yazdığınız müraciətin cavabı da buradadır: {c}qərar da, səbəbi də yazılıb.",
           "do": {
             "a": [
               {
@@ -965,7 +1047,7 @@
           }
         },
         {
-          "say": "{a}Etiraz etdiyiniz sualı işarələyirsiniz, {b}səbəbi siyahıdan seçirsiniz, {c}sonra niyə belə düşündüyünüzü yazırsınız. Ən azı otuz simvol olmalıdır. {d}Göndəririk, {e}təsdiqləyirik və {f}apellyasiya müəllimə getdi.",
+          "say": "{a}Etiraz etdiyiniz sualı işarələyirsiniz, {b}səbəbi siyahıdan seçirsiniz, {c}sonra niyə belə düşündüyünüzü yazırsınız. Ən azı otuz simvol olmalıdır. {d}Göndəririk, {e}təsdiqləyirik və {f}apellyasiyanız göndərildi.",
           "do": {
             "a": [
               {

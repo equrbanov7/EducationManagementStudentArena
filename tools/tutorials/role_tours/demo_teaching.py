@@ -609,6 +609,86 @@ def appeals(org, period):
         )  # fmt: skip
 
 
+# ── Sillabusların məzmunu ────────────────────────────────────────────────────
+
+GENERIC_WEEKS = [
+    "Fənnə giriş və əsas anlayışlar", "Nəzəri əsaslar", "Təsnifat və modellər", "Tətbiq sahələri", "Metodlar və yanaşmalar",
+    "Praktik nümunələrin təhlili", "Alətlər və mühit", "Aralıq təkrar", "Layihələndirmə mərhələləri", "Qiymətləndirmə meyarları",
+    "Müqayisəli təhlil", "Müasir tendensiyalar", "Komanda işi və təqdimat", "Yekun təkrar", "İmtahana hazırlıq",
+]  # fmt: skip
+SUBJECT_WEEKS = {
+    "KE-201": [
+        "Alqoritm anlayışı və mürəkkəblik", "Massivlər və onlarla iş", "Birtərəfli bağlı siyahı", "İkitərəfli bağlı siyahı",
+        "Yığın (stack)", "Növbə (queue)", "Rekursiya", "Aralıq təkrar", "Xətti və ikili axtarış", "Sadə çeşidləmə üsulları",
+        "Sürətli çeşidləmə", "İkili ağaclar", "Axtarış ağacları", "Heş cədvəllər", "Qraflar və onların gəzilməsi",
+    ],
+    "RİY-104": [
+        "Çoxluqlar və əməllər", "Münasibətlər və funksiyalar", "Mülahizələr məntiqi", "Predikatlar və kvantorlar",
+        "Riyazi induksiya", "Kombinatorika: yerdəyişmələr", "Kombinezonlar və binom düsturu", "Aralıq təkrar",
+        "Rekurrent münasibətlər", "Qraflar: əsas anlayışlar", "Qrafların növləri", "Eyler və Hamilton yolları",
+        "Ağaclar", "Ən qısa yol məsələsi", "Bul cəbri",
+    ],
+    "KE-205": [
+        "Obyekt və sinif anlayışı", "Konstruktorlar", "İnkapsulyasiya", "Varislik", "Polimorfizm", "Abstrakt siniflər",
+        "İnterfeyslər", "Aralıq təkrar", "İstisnaların emalı", "Kolleksiyalar", "Fayllarla iş", "Ümumiləşdirilmiş tiplər",
+        "Layihələndirmə şablonları", "Test yazmaq", "Kiçik layihənin təqdimatı",
+    ],
+}  # fmt: skip
+
+
+def syllabus_content(org, period):
+    """Dosyelərin içi: təsvir, nəticələr, həftəlik plan, metodlar, ədəbiyyat — və dərslər plan həftəsinə bağlanır."""
+    from apps.syllabus.models import SyllabusSection, SyllabusVersion
+    from apps.syllabus.services.drafts import default_assess_data
+
+    versions = SyllabusVersion.objects.filter(organization=org).exclude(status="draft").select_related(
+        "syllabus__subject", "syllabus__offering", "syllabus__author"
+    )  # fmt: skip
+    for version in versions:
+        offering, subject = version.syllabus.offering, version.syllabus.subject
+        topics = SUBJECT_WEEKS.get(subject.code, GENERIC_WEEKS)
+        kinds = set(Lesson.objects.filter(offering=offering).values_list("kind", flat=True))
+        hours = {"lecture": 2, "seminar": 2, "lab": 0}
+        if "lab" in kinds:
+            hours = {"lecture": 2, "seminar": 0, "lab": 2}
+        name = subject.name
+        data = {
+            "info": {
+                "teacher": version.syllabus.author.get_full_name(), "office_hours": "Çərşənbə, 14:00–15:30, otaq 305",
+                "prerequisites": "Orta məktəb proqramı və birinci semestrin fənləri",
+            },
+            "desc": {
+                "description": f"«{name}» fənni sahənin əsas anlayışlarını, üsullarını və onların praktikada işlədilməsini "
+                "öyrədir. Hər mövzu mühazirədə izah olunur, sonrakı dərsdə isə tapşırıqlar üzərində möhkəmləndirilir.",
+                "goal": "Tələbə fənnin əsas anlayışlarını mənimsəyir və onları real məsələlərin həllində sərbəst tətbiq edir.",
+            },
+            "out": {"outcomes": [
+                "Fənnin əsas anlayışlarını izah edir və düzgün işlədir", "Verilmiş məsələ üçün uyğun üsulu seçir və əsaslandırır",
+                "Nəticəni təhlil edib qısa hesabat şəklində təqdim edir",
+            ]},
+            "week": {"rows": [{"topic": t, **hours, "outcome": f"TN{1 + i // 5}"} for i, t in enumerate(topics)]},
+            "method": {"methods": ["Mühazirə və müzakirə", "Məsələ həlli", "Qrup işi", "Nümunələrin təhlili"], "note": ""},
+            "assess": default_assess_data(org),
+            "self": {"option": "", "topics": [], "archived": []},
+            "lit": {
+                "primary": [f"{name}: dərslik. Bakı, 2023", f"{name}: məsələlər toplusu. Bakı, 2024"],
+                "additional": ["Mühazirə mətnləri — fənn qovluğunda"],
+            },
+            "prev": {}, "send": {},
+        }  # fmt: skip
+        for section_id, value in data.items():
+            SyllabusSection.objects.update_or_create(
+                version=version, section_id=section_id,
+                defaults={"organization": org, "data": value, "is_complete": True, "updated_by": version.syllabus.author},
+            )  # fmt: skip
+        plan = {kind: value * len(topics) for kind, value in hours.items() if value}
+        SyllabusVersion.objects.filter(pk=version.pk).update(plan_hours=plan)
+        if "lab" in kinds:
+            continue
+        for week, (old, title) in enumerate(zip(GENERIC_WEEKS, topics, strict=True), start=1):
+            Lesson.objects.filter(offering=offering, topic=old).update(topic=title, syllabus_week=week)
+
+
 # ── Təkrar imtahan pəncərəsi, təhvil, müqavilə, sorğu, müraciət ───────────────
 
 
@@ -809,7 +889,7 @@ with bypass_rls():
     period = AcademicPeriod.objects.get(organization=org, is_current=True)
 ONLY = os.environ.get("ONLY", "").split()
 for step in (
-    people, past_terms, publish_past, midterms, labs, subject_folders, course_materials, banks, exams, appeals, retake_desk, handover,
+    people, past_terms, publish_past, syllabus_content, midterms, labs, subject_folders, course_materials, banks, exams, appeals, retake_desk, handover,
     contracts, surveys, student_groups, visa_task, laborant_work, language_levels, letters,
 ):  # fmt: skip
     if ONLY and step.__name__ not in ONLY:
