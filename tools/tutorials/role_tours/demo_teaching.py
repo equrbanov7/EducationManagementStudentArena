@@ -1176,11 +1176,21 @@ def load_case(org, period):
     )  # fmt: skip
 
 
+def rim_ready(org, period):
+    """RİM filmi: canlı zal, müraciətdəki səhv balın dəqiq ünvanı (jurnal düzəlişi filmdə canlı edilir)."""
+    from django.core.management import call_command
+
+    Application.objects.filter(organization=org, subject="Keçmiş dərsin balını düzəltmək lazımdır").update(
+        body="Salam. 18 noyabr tarixli seminar dərsində KE-251 qrupundan Zəhra Örnəkliyə 8 əvəzinə 6 bal yazmışam. Təqdimatı əlavə edirəm."
+    )
+    call_command("seed_room_monitor_demo", room="Z-101")
+
+
 def head_unit(org):
     return OrgUnit.objects.get(organization=org, name__startswith="Kompüter", unit_type="chair")
 
 
-EXTRA = (student_ready, dean_ready, teacher_ready, chair_ready, exam_ready, office_ready)  # yalnız ONLY ilə, filmin öz surətində
+EXTRA = (student_ready, dean_ready, teacher_ready, chair_ready, exam_ready, office_ready, rim_ready)  # yalnız ONLY ilə, filmin öz surətində
 
 with bypass_rls():
     org = Organization.objects.get(slug="qerbi-kaspi-universiteti")

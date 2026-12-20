@@ -89,7 +89,7 @@ def workload(org, period):
 
 APPLICATIONS = [
     ("muellim02", "texniki", "Keçmiş dərsin balını düzəltmək lazımdır",
-     "Salam. 11 dekabr tarixli seminar dərsində KE-251 qrupunun bir tələbəsinə 8 əvəzinə 6 bal yazmışam. Düzəliş üçün təqdimatı əlavə edəcəyəm.", "review"),
+     "Salam. 18 noyabr tarixli seminar dərsində KE-251 qrupundan Zəhra Örnəkliyə 8 əvəzinə 6 bal yazmışam. Təqdimatı əlavə edirəm.", "review"),
     ("muellim05", "texniki", "Jurnalda qrup görünmür",
      "Salam. Veb proqramlaşdırma fənni üzrə İT-252 qrupunun jurnalı siyahımda görünmür, dərs isə sabah saat doqquzdadır.", "answer"),
     ("telebe003", "texniki", "Hesabıma daxil ola bilmirəm",

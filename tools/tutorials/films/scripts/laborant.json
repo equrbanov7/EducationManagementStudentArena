@@ -1089,7 +1089,7 @@
           }
         },
         {
-          "say": "{a}İkinci alt qrupu Elnur müəllimə verirəm, {b}növbəti. {c}Sistem xəbərdarlıq edir: seminar indi iki dəfə keçiləcək, sətirdə isə otuz saat yazılıb, altmış lazımdır. {d}«Sətri düzəlt» bunu bir kliklə edir. {e}Təsdiqləyirəm, {f}hazırdır.",
+          "say": "{a}İkinci alt qrupu Elnur müəllimə verirəm, {b}növbəti. {c}Sistem xəbərdarlıq edir: seminar indi iki dəfə keçiləcək, sətirdə isə otuz saat yazılıb, altmış lazımdır. {d}«Sətri düzəlt» bunu bir kliklə edir. Bölgü əvvəl təsdiqləndiyi üçün {e}səbəbi də soruşur, texniki düzəliş, {f}qısa qeyd yazıram. {g}Təsdiqləyirəm, {h}hazırdır.",
           "do": {
             "a": [
               {
@@ -1116,10 +1116,27 @@
             ],
             "e": [
               {
-                "click": "#wlSplitWizard button:has-text(\"Təsdiqlə\")"
+                "pick": {
+                  "sel": "#wlSplitWizard [data-wl-wiz-amend] .dropdown-toggle",
+                  "option": "Texniki"
+                }
               }
             ],
             "f": [
+              {
+                "type": {
+                  "sel": "#wlSplitWizard [data-wl-wiz-amend-note]",
+                  "text": "Seminar iki alt qrupa bölündü",
+                  "step": 2
+                }
+              }
+            ],
+            "g": [
+              {
+                "click": "#wlSplitWizard button:has-text(\"Təsdiqlə\")"
+              }
+            ],
+            "h": [
               {
                 "expect": "Bölgü yadda saxlandı"
               }
@@ -1127,7 +1144,7 @@
           }
         },
         {
-          "say": "Bir hal da var. {a}Diskret riyaziyyatı iki qrup keçir və hər birinə mühazirə ayrıca oxunur, cəmi altmış saat. {b}Müəllim onları bir zalda birlikdə oxuyacaqsa, «Patok qur» deyirəm, {c}«Hamısı bir patokda» və {d}yadda saxlayıram. {e}Mühazirə artıq bir dəfədir, otuz saat. Seminarlar isə hər qrupda ayrıca qalır.",
+          "say": "Bir hal da var. {a}Diskret riyaziyyatı iki qrup keçir və hər birinə mühazirə ayrıca oxunur, cəmi altmış saat. {b}Müəllim onları bir zalda birlikdə oxuyacaqsa, «Patok qur» deyirəm, {c}«Hamısı bir patokda» və {d}yadda saxlayıram. {e}Burada da qısa qeyd istəyir, yazıb {f}«Düzəlişi qeyd et» deyirəm. {g}Mühazirə artıq bir dəfədir, otuz saat. Seminarlar isə hər qrupda ayrıca qalır.",
           "do": {
             "a": [
               {
@@ -1147,6 +1164,20 @@
             "d": [
               {
                 "click": ".modal.show button:has-text(\"Yadda saxla\")"
+              }
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": ".modal.show [data-wl-amend-form] textarea",
+                  "text": "Mühazirə birlikdə oxunur",
+                  "step": 2
+                }
+              }
+            ],
+            "f": [
+              {
+                "click": "[data-wl-do-amend]"
               },
               {
                 "expect": {
@@ -1155,7 +1186,7 @@
                 }
               }
             ],
-            "e": [
+            "g": [
               {
                 "point": "@.wl-card:has-text(\"Diskret riyaziyyat\") >> nth=0 >> text=/Plan 30/ >> nth=0"
               }
@@ -1173,7 +1204,7 @@
       ],
       "beats": [
         {
-          "say": "Fənni yenidən keçməli olan tələbələr üçün {a}elə buradan intensiv kurs açırsınız. {b}Fənni seçirəm, kompüter arxitekturası, {c}müəllimi də, Leyla Örnəkzadə. {d}İndi tələbələr. Bir-bir axtarıb əlavə edirəm: Tural Sınaqlı, {e}Fidan Nümunəzadə, {f}başqa qrupdan Rəşad Misallı. Neçə nəfər lazımdırsa, hamısını bir kursa yığırsınız.",
+          "say": "Fənni yenidən keçməli olan tələbələr üçün {a}elə buradan intensiv kurs açırsınız. {b}Fənni seçirəm, kompüter arxitekturası, {c}müəllimi də, Leyla Örnəkzadə. {d}İndi tələbələr. Bir-bir axtarıb əlavə edirəm: Tural Sınaqlı, {e}Fidan Nümunəzadə, {f}başqa qrupdan Kamran Misallı. Neçə nəfər lazımdırsa, hamısını bir kursa yığırsınız.",
           "do": {
             "a": [
               "top",
@@ -1229,17 +1260,17 @@
               {
                 "type": {
                   "sel": "#wlIntensiveModal input.wli-ms__search >> nth=2",
-                  "text": "Rəşad Mis"
+                  "text": "Kamran Mis"
                 }
               },
               {
-                "click": "#wlIntensiveModal .wli-ms__opt:has-text(\"Rəşad Misallı\") >> nth=0"
+                "click": "#wlIntensiveModal .wli-ms__opt:has-text(\"Kamran Misallı\") >> nth=0"
               }
             ]
           }
         },
         {
-          "say": "{a}Sarı sətirlər deyir ki, Tural və Fidan bu fənni adi jurnalda da keçir. {b}Aşağıdakı xananı işarələyirəm, sistem onları oradan intensivə köçürür. {c}Rəşad isə birbaşa yazılır.",
+          "say": "{a}Sarı sətirlər deyir ki, Tural və Fidan bu fənni adi jurnalda da keçir. {b}Aşağıdakı xananı işarələyirəm, sistem onları oradan intensivə köçürür. {c}Kamran isə birbaşa yazılır.",
           "do": {
             "a": [
               {
@@ -1253,7 +1284,7 @@
             ],
             "c": [
               {
-                "point": "#wlIntensiveModal >> text=/Rəşad Misallı/ >> nth=-1"
+                "point": "#wlIntensiveModal >> text=/Kamran Misallı/ >> nth=-1"
               }
             ]
           }
@@ -1342,7 +1373,7 @@
           }
         },
         {
-          "say": "Bütün dəyişikliklər bitəndə {a}«Bölgünü təsdiqlə» deyirsiniz. {b}Sistem yekunu göstərir. Müəllimsiz saat qalıbsa, {c}bunu bildiyinizi qeyd edib {d}təsdiqləyirsiniz. {e}Müəllimlərə bildiriş gedir, jurnallar açılır. Boş saatlara müəllimi sonra da təyin etmək olar.",
+          "say": "Bütün dəyişikliklər bitəndə {a}«Bölgünü təsdiqlə» deyirsiniz. {b}Sistem yekunu göstərir: neçə sətir var, neçə jurnal açılacaq. {c}Vakant saat sıfırdır, yəni hər dərsin müəllimi var. {d}Təsdiqləyirəm. {e}Müəllimlərə bildiriş gedir, jurnallar açılır. Müəllimsiz saat qalsaydı, sistem bunu elə bu pəncərədə xəbərdar edərdi.",
           "do": {
             "a": [
               "top",
@@ -1358,15 +1389,12 @@
                 "expect": "Təsdiqdən sonra"
               },
               {
-                "point": ".modal.show [data-wl-confirm-gaps-title]"
+                "point": ".modal.show >> text=/Jurnal açılışı/ >> nth=0"
               }
             ],
             "c": [
               {
-                "click": {
-                  "sel": ".modal.show .wl-confirm__ack",
-                  "fx": 0.1
-                }
+                "point": ".modal.show >> text=/Vakant saat/ >> nth=0"
               }
             ],
             "d": [

@@ -337,6 +337,13 @@ class Director {
   }
   async popup(open) {
     const [tab] = await Promise.all([this.cam.context.waitForEvent("page", { timeout: 15000 }), open()]);
+    // PDF kimi yüklənən sənəd tabı dərhal bağlanır: fayl endirilir, çəkiliş köhnə tabda davam edir.
+    await tab.waitForLoadState("load", { timeout: 4000 }).catch(() => {});
+    if (tab.isClosed() || /\.pdf($|\?)/i.test(tab.url()) || tab.url() === "about:blank") {
+      if (!tab.isClosed()) await tab.close().catch(() => {});
+      await this.cam.settle();
+      return;
+    }
     this.cam.tabs.push(tab);
     tab.setDefaultTimeout(10000);
     await tab.setViewportSize(VIEW).catch(() => {});

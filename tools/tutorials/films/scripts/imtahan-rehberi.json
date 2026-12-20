@@ -567,7 +567,7 @@
           }
         },
         {
-          "say": "{a}Fənni seçirəm. {b}Növbəti addımda {c}tarix, müddət və sual sayı yazılır, sonra kimlərin girə biləcəyi və nəzarət qaydaları seçilir. {d}Qalanını zal və bilet hazır olanda tamamlayacağam, {e}pəncərəni bağlayıram.",
+          "say": "{a}Fənni seçirəm, {b}növbəti. {c}Başlama vaxtı səkkiz yanvar, saat on, {d}bitməsi on birin yarısı. {e}Hər tələbəyə əlli sual düşür, müddət altmış dəqiqədir.",
           "do": {
             "a": [
               {
@@ -590,23 +590,110 @@
             ],
             "c": [
               {
-                "innerScroll": {
-                  "sel": ".modal.show ",
-                  "px": 200
+                "type": {
+                  "sel": "#id_start_datetime",
+                  "text": "08.01.2027 10:00"
                 }
+              },
+              {
+                "key": "Tab"
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#id_end_datetime",
+                  "text": "08.01.2027 11:30"
+                }
+              },
+              {
+                "key": "Tab"
+              }
+            ],
+            "e": [
+              {
+                "point": {
+                  "sel": "#id_random_question_count",
+                  "fx": 0.1
+                }
+              },
+              {
+                "point": {
+                  "sel": "#id_total_duration_minutes",
+                  "fx": 0.1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Sonra kimlər girə biləcək: {b}KE iki yüz əlli bir qrupunu işarələyirəm. {c}Axırıncı addım nəzarətdir. {d}Tam ekran, tab dəyişməsi, kopyalama, hamısı burada qurulur. {e}«İmtahan yarat». {f}Sistem yekunu göstərir, yoxlayıb {g}təsdiqləyirəm. {h}İmtahan qaralama kimi yarandı, suallar əlavə olunandan sonra aktiv edirsiniz.",
+          "do": {
+            "a": [
+              {
+                "click": ".modal.show button:has-text(\"Növbəti\")"
+              }
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#createExamUnitsSearch",
+                  "text": "KE-251"
+                }
+              },
+              {
+                "click": {
+                  "sel": ".modal.show label:has-text(\"KE-251\") >> nth=0",
+                  "fx": 0.05
+                }
+              }
+            ],
+            "c": [
+              {
+                "click": ".modal.show button:has-text(\"Növbəti\")"
               }
             ],
             "d": [
               {
                 "glide": {
                   "x": 760,
-                  "y": 420
+                  "y": 620
                 }
               }
             ],
             "e": [
               {
-                "click": ".js-close-create-exam"
+                "click": ".modal.show button:has-text(\"İmtahan yarat\")"
+              }
+            ],
+            "f": [
+              {
+                "glide": {
+                  "x": 960,
+                  "y": 640
+                }
+              }
+            ],
+            "g": [
+              {
+                "click": "button:has-text(\"Təsdiqlə və yarat\")"
+              },
+              {
+                "expect": {
+                  "sel": ".modal.show",
+                  "gone": true
+                }
+              }
+            ],
+            "h": [
+              {
+                "expect": "Diskret riyaziyyat: final"
+              },
+              {
+                "glide": {
+                  "x": 700,
+                  "y": 330
+                }
               }
             ]
           }
@@ -928,10 +1015,9 @@
             "a": [
               {
                 "nav": {
-                  "section": "exam-score-entry"
+                  "href": "/accounts/profile/?section=exam-score-entry"
                 }
-              },
-              "top"
+              }
             ],
             "b": [
               {
@@ -1055,7 +1141,8 @@
             "e": [
               {
                 "read": 260
-              }
+              },
+              "closeTab"
             ]
           }
         }
@@ -1427,7 +1514,7 @@
           "do": {
             "a": [
               {
-                "click": ".psm__close"
+                "click": ".ems-drawer__x"
               },
               {
                 "nav": {
@@ -1502,7 +1589,7 @@
               "top",
               {
                 "pick": {
-                  "sel": "@.ems-field:has-text(\"İMTAHAN TİPİ\") .dropdown-toggle",
+                  "sel": "@.ems-field:has-text(\"Sınaq\") .dropdown-toggle >> nth=0",
                   "option": "Midterm"
                 }
               }
@@ -1522,10 +1609,13 @@
             ],
             "b": [
               {
-                "point": "@.ems-kpi >> nth=0"
+                "point": "@.aps-card >> nth=0"
               }
             ],
             "c": [
+              {
+                "point": "@.aps-card--pending"
+              },
               {
                 "read": 620
               }
@@ -1885,7 +1975,7 @@
             "d": [
               {
                 "point": {
-                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"exam-score-entry\"]",
+                  "sel": "#profileSidebar a[href*=\"section=exam-score-entry\"]",
                   "fx": 0.4
                 }
               }
