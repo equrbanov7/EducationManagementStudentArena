@@ -21,6 +21,7 @@ const FPS = 30;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const only = (process.env.FILM_ONLY || "").split(",").filter(Boolean);
 const problems = [];
+const WAIT = process.env.FILM_DRY ? 5000 : 9000;
 const DRY = !!process.env.FILM_DRY; // kadrsız sürətli yoxlama: bütün qüsurları bir dəfəyə göstərir
 let failed = 0;
 
@@ -32,11 +33,14 @@ class Camera {
     this.context = context;
     this.tabs = [];
     this.pending = new Set();
-    context.on("request", (q) => { if (/document|xhr|fetch|script|stylesheet|image/.test(q.resourceType())) this.pending.add(q); });
-    for (const done of ["requestfinished", "requestfailed"]) context.on(done, (q) => this.pending.delete(q));
+    this.watch(context);
     this.n = 0;
     this.bars = new Map();
     this.mouse = { x: 700, y: 380 };
+  }
+  watch(context) {
+    context.on("request", (q) => { if (/document|xhr|fetch|script|stylesheet|image/.test(q.resourceType())) this.pending.add(q); });
+    for (const done of ["requestfinished", "requestfailed"]) context.on(done, (q) => this.pending.delete(q));
   }
   get page() { return this.tabs[this.tabs.length - 1]; }
 
@@ -177,7 +181,7 @@ class Director {
   // Kursoru elementin üstünə aparır (hover görünüşü də real səhifədəndir).
   async aim(selector, opts = {}) {
     const loc = typeof selector === "string" ? this.cam.locate(selector) : selector;
-    await loc.waitFor({ state: "visible", timeout: opts.timeout || 9000 });
+    await loc.waitFor({ state: "visible", timeout: opts.timeout || WAIT });
     await this.reveal(loc, opts.align);
     // Enli cədvəlin sağdakı sütunu: cədvəl öz içində yana sürüşür.
     const aside = await loc.evaluate((el) => {
@@ -212,7 +216,8 @@ class Director {
 
   // Səhifə dəyişəndə sayt birdən başa qayıdır. Əvvəl məzmun yerində dəyişir (menyu tərpənmir), sonra başa yumşaq sürüşür.
   async land(from, where) {
-    const now = await this.cam.page.evaluate(() => scrollY);
+    // Klikdən sonra ardıcıl yönləndirmə gedirsə, kontekst dəyişir: yeni səhifə oturandan sonra təkrar oxunur.
+    const now = await this.cam.page.evaluate(() => scrollY).catch(async () => { await sleep(600); await this.cam.settle(); return this.cam.page.evaluate(() => scrollY); });
     if (Math.abs(now - from) < 6) return this.still(where);
     await this.cam.page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), from);
     await sleep(120);
@@ -254,6 +259,11 @@ class Director {
     }
     const p = await this.aim(summary, { fx: 0.4, name: title, align: "edge" });
     await this.press(p.x, p.y, `qrup ${title}`);
+    // Bağlanan pəncərənin pərdəsi ilk basışı uda bilər: qrup açılmayıbsa, bir də basılır.
+    if (!(await summary.evaluate((el) => el.parentElement.open))) {
+      await sleep(400);
+      await this.press(p.x, p.y, `qrup ${title}, ikinci basış`);
+    }
   }
   // Bölmə yan menyunun bağlı qrupundadırsa, əvvəlcə həmin qrup açılır.
   async openGroupOf(sel) {
@@ -312,7 +322,7 @@ class Director {
   async scroll(v) {
     if (typeof v === "number") return this.scrollBy(v);
     const loc = this.cam.locate(v.to || v);
-    await loc.waitFor({ state: "visible", timeout: 9000 });
+    await loc.waitFor({ state: "visible", timeout: WAIT });
     await this.reveal(loc, v.align || "top");
   }
   async point(v) { const o = typeof v === "string" ? { sel: v } : v; if (/^#profileSidebar a\S*$/.test(o.sel)) await this.openGroupOf(o.sel); await this.aim(o.sel, o); }
@@ -335,7 +345,7 @@ class Director {
   // `$PAROL` — yazı yerində mühitdən gəlir (ssenariyə və jurnala düşmür); `step` — bir kadrda neçə hərf.
   async type({ sel, text, step = 1, after, ...o }) {
     const shown = text;
-    text = text.replace("$PAROL", process.env.TUTORIAL_PASSWORD || "");
+    text = text.replace("$PAROL", process.env.TUTORIAL_PASSWORD || "").replace("$NUSXE", this.copied || "");
     const p = await this.aim(sel, { fx: 0.3, ...o });
     this.emit({ k: "click" });
     await this.cam.page.mouse.click(p.x, p.y);
@@ -426,6 +436,7 @@ class Director {
   }
   async key(name) { await this.cam.page.keyboard.press(name); await this.cam.settle(); await this.still(`düymə ${name}`); }
   async closeTab() {
+    if (this.cam.tabs.length < 2) throw new Error("bağlanası tab yoxdur");
     // Tabın «×» işarəsi: çərçivənin içində (mənfi y), sonuncu tab.
     const n = this.cam.tabs.length;
     this.emit({ k: "move", x: 92 + n * 232 - 24, y: -52, cursor: "arrow" });
@@ -435,6 +446,27 @@ class Director {
     await this.cam.page.bringToFront();
     await this.still("tab bağlandı");
   }
+  // Başqa kompüterin brauzeri (imtahan zalı): girişsiz, öz pəncərəsi; `backHome` kabinetin pəncərəsinə qaytarır.
+  async elsewhere(path) {
+    this.home = this.cam.tabs;
+    const context = await this.cam.another();
+    this.cam.watch(context);
+    const page = await context.newPage();
+    page.setDefaultTimeout(10000);
+    this.cam.tabs = [page];
+    await page.goto(BASE + path, { waitUntil: "domcontentloaded" });
+    await this.cam.settle();
+    await this.still(`başqa kompüter ${path}`);
+  }
+  async backHome() {
+    const away = this.cam.page.context();
+    this.cam.tabs = this.home;
+    await away.close();
+    await this.cam.page.bringToFront();
+    await this.still("kabinetə qayıdış");
+  }
+  // Ekrandakı mətni yadda saxlayır; sonra `type` onu `$NUSXE` ilə yazır (məsələn, imtahan PIN-i).
+  async copy(sel) { this.copied = (await this.cam.locate(sel).innerText()).trim(); await this.aim(sel, {}); }
   async back(v) {
     this.emit({ k: "move", x: 34, y: -17, cursor: "arrow" });
     this.emit({ k: "click" });
@@ -486,8 +518,8 @@ async function login(page, username) {
   await page.goto(BASE + "/accounts/profile/?section=dashboard", { waitUntil: "domcontentloaded" });
 }
 
-(async () => {
-  const browser = await launch();
+// Film pəncərəsinin konteksti: dil, sabitləşdirici üslub, ekran xətalarının tutulması.
+async function prepare(browser, where) {
   const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: FRAME.scale, locale: "az-AZ", timezoneId: "Asia/Baku", reducedMotion: "reduce" });
   await context.addCookies([{ name: "django_language", value: "az", domain: new URL(BASE).hostname, path: "/" }]);
   // Yalnız kadrı titrədən iki şey sabitləşir: axan lent öz (bir sətirlik) görünüşündə dayanır, AI ipucu sönülü qalır.
@@ -515,8 +547,8 @@ async function login(page, username) {
   });
   context.on("console", (m) => {
     if (!m.text().startsWith("FILM-XETA ")) return;
-    problems.push(`ekranda xəta (${camera.where || "?"}): ${m.text().slice(10)}`);
-    console.log("  ✗ ekranda xəta", camera.where || "", m.text().slice(10));
+    problems.push(`ekranda xəta (${where()}): ${m.text().slice(10)}`);
+    console.log("  ✗ ekranda xəta", where(), m.text().slice(10));
   });
   context.on("response", async (r) => {
     if (r.status() < 400 || r.url().includes("favicon")) return;
@@ -527,7 +559,16 @@ async function login(page, username) {
     problems.push(`brauzerin öz pəncərəsi: ${d.message()}`); // kadrda görünmür — danışıqda adı çəkilməsin
     return film.dialogs === "dismiss" ? d.dismiss() : d.accept();
   }));
-  const camera = new Camera(browser, context);
+  return context;
+}
+
+(async () => {
+  const browser = await launch();
+  let camera;
+  const open = () => prepare(browser, () => (camera && camera.where) || "?");
+  const context = await open();
+  camera = new Camera(browser, context);
+  camera.another = open;
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   camera.tabs.push(page);
@@ -540,9 +581,16 @@ async function login(page, username) {
   await director.still("açılış", 0);
   const opening = director.events;
   const result = { frame: FRAME, opening, beats: {} };
+  let known = 0;
   for (const chapter of film.chapters) {
     if (chapter.slide || (only.length && !only.includes(chapter.id))) continue; // slaydı `slides.cjs` çəkir
     console.log("■", chapter.id, chapter.title);
+    if (failed > known) { // sınaqda qırılan fəsil növbətini özü ilə aparmasın: açıq pəncərə və tablar atılır
+      while (camera.tabs.length > 1) { const tab = camera.tabs.pop(); await tab.close().catch(() => {}); }
+      await camera.page.goto(BASE + "/accounts/profile/?section=dashboard", { waitUntil: "domcontentloaded" });
+      await camera.settle();
+      known = failed;
+    }
     for (const [i, beat] of chapter.beats.entries()) {
       const steps = {};
       for (const [mark, actions] of Object.entries(beat.do || {})) {

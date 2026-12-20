@@ -772,7 +772,7 @@
       ],
       "beats": [
         {
-          "say": "İndi isə ən vacibi, imtahan. {a}«Təyin olunmuş tapşırıqlar»da sizə açılan testlər və yazılı işlər görünür. {b}Bu test aktivdir, onu açıram. {c}Başlamazdan əvvəl neçə sual olduğuna, {d}vaxta və cəhd sayına baxın, sonra {e}«İmtahana başla».",
+          "say": "İndi isə ən vacibi, imtahan. {a}«Təyin olunmuş tapşırıqlar»da sizə açılan testlər, yazılı işlər, midterm və final görünür. {b}Müəllimin verdiyi adi sınağı yalnız buradan verirsiniz: kartı açıb keçid edirsiniz. {c}Başlamazdan əvvəl növünə, {d}vaxta və müddətə baxın, sonra {e}«İmtahana başla».",
           "do": {
             "a": [
               {
@@ -784,23 +784,17 @@
             ],
             "b": [
               {
-                "click": "@.ta-card__cta >> nth=2"
+                "click": "@.ta-card:has-text(\"növbə və yığın\") .ta-card__cta"
               }
             ],
             "c": [
               {
-                "glide": {
-                  "x": 700,
-                  "y": 300
-                }
+                "point": "#assignedExamInfoType"
               }
             ],
             "d": [
               {
-                "glide": {
-                  "x": 760,
-                  "y": 420
-                }
+                "point": "#assignedExamInfoDuration"
               }
             ],
             "e": [
@@ -983,6 +977,142 @@
       ]
     },
     {
+      "id": "pin",
+      "section": "assigned-exams",
+      "title": "Midterm və final: PIN kod",
+      "covers": [
+        "assigned-exams"
+      ],
+      "beats": [
+        {
+          "say": "Midterm və final isə bir az fərqlidir: onları kabinetdən başlamaq olmur, imtahan zalında verirsiniz. {a}Amma giriş üçün lazım olan PIN kodu buradan götürürsünüz. {b}Yenə «Təyin olunmuş tapşırıqlar», {c}midterm kartını açırıq və {d}PIN kod qarşınızdadır. {e}Bu kod yalnız sizindir, heç kimə verməyin.",
+          "do": {
+            "a": [
+              {
+                "goto": "assigned-exams"
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "@.ta-card:has-text(\"Midterm\") .ta-card__title"
+              }
+            ],
+            "c": [
+              {
+                "click": "@.ta-card:has-text(\"Midterm\") .ta-card__cta"
+              }
+            ],
+            "d": [
+              {
+                "copy": "#assignedExamFinalPin"
+              }
+            ],
+            "e": [
+              {
+                "point": "#assignedExamFinalPinHint"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Final üçün də eynidir: {b}final kartını açırsınız, {c}onun öz PIN kodu var. {d}Yuxarıda imtahanın günü və saatı da yazılıb.",
+          "do": {
+            "a": [
+              {
+                "click": "#assignedExamInfoCancelBtn"
+              }
+            ],
+            "b": [
+              {
+                "click": "@.ta-card:has-text(\"Final\") .ta-card__cta"
+              }
+            ],
+            "c": [
+              {
+                "point": {
+                  "sel": "#assignedExamFinalPin",
+                  "ring": true
+                }
+              }
+            ],
+            "d": [
+              {
+                "point": "#assignedExamInfoStart"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}İmtahan günü zaldakı kompüterdə {b}giriş səhifəsi açılır. {c}İstifadəçi adınızı, {d}sonra kabinetdən götürdüyünüz PIN kodu yazırsınız və {e}daxil olursunuz.",
+          "do": {
+            "a": [
+              {
+                "click": "#assignedExamInfoCancelBtn"
+              }
+            ],
+            "b": [
+              {
+                "elsewhere": "/exams/midterm/"
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#fexc-username",
+                  "text": "telebe015"
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#fexc-pin",
+                  "text": "$NUSXE"
+                }
+              }
+            ],
+            "e": [
+              {
+                "click": ".fexc-form button[type=\"submit\"]"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}İmtahanın vaxtı, zal və qaydalar çıxır. {b}Oxuyub təsdiqləyirsiniz və {c}«Davam et». {d}Bu, gözləmə otağıdır: nəzarətçi zalı başladan kimi suallar özü açılacaq.",
+          "do": {
+            "a": [
+              {
+                "point": {
+                  "sel": ".fexc-meta",
+                  "ring": true
+                }
+              }
+            ],
+            "b": [
+              {
+                "click": "input[name=\"accept_rules\"]"
+              }
+            ],
+            "c": [
+              {
+                "click": "button[value=\"confirm\"]"
+              }
+            ],
+            "d": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 420
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "appeal",
       "section": "my-appeals",
       "title": "Apellyasiya",
@@ -994,6 +1124,7 @@
           "say": "Nəticə ilə razı deyilsinizsə, {a}«Apellyasiyalarım» bölməsinə keçin. {b}Əvvəl yazdığınız müraciətin cavabı da buradadır: {c}qərar da, səbəbi də yazılıb.",
           "do": {
             "a": [
+              "backHome",
               {
                 "goto": "my-appeals"
               },

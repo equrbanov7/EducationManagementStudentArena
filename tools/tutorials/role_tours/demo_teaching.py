@@ -1121,11 +1121,58 @@ def chair_ready(org, period):
     campaigns.close_campaign(campaign, by_user=user("rim.rehberi"))
 
 
+def student_ready(org, period):
+    """Tələbə filmi: PIN-li midterm (bu gün) və final; zalın bir kompüteri çəkilişin aparıldığı cihazdır."""
+    from apps.exams.models import ExamRoomComputer
+
+    center, o = user("imtahan.rehberi"), offering("KE-251", "KE-212", period)
+    make_exam(org, center, o, "Kompüter arxitekturası — Midterm", kind="midterm", start=NOW - dt.timedelta(hours=1), end=NOW + dt.timedelta(hours=9), points=5, minutes=60)
+    final = (NOW + dt.timedelta(days=19)).replace(hour=6, minute=0, second=0, microsecond=0)
+    make_exam(org, center, o, "Kompüter arxitekturası — Final", kind="final", start=final, end=final + dt.timedelta(hours=3), points=5, minutes=90)
+    seat = ExamRoomComputer.objects.filter(organization=org, room__code="Z-101").order_by("seat_number").first()
+    seat.ip_address = "127.0.0.1"
+    seat.save(update_fields=["ip_address"])
+
+
+def incoming(org, rows):
+    """Şöbənin müraciət qutusu: (kimdən, növ, mövzu, mətn) sətirləri bir dəfə göndərilir."""
+    kinds = {k.code: k for k in ApplicationKind.objects.filter(organization=org)}
+    for username, code, subject, body in rows:
+        if not Application.objects.filter(organization=org, subject=subject).exists():
+            submit_application(organization=org, user=user(username), subject=subject, body=body, kind=kinds[code])
+
+
+def exam_ready(org, period):
+    """İmtahan mərkəzi filmi: gələn müraciətlər və hazırda gedən imtahanı olan zal."""
+    from django.core.management import call_command
+
+    incoming(org, (
+        ("telebe018", "imtahan", "İmtahan vaxtı iki fənn üst-üstə düşür", "Salam. Final günü iki imtahanım eyni saata düşür, hansına gəlməliyəm?"),
+        ("muellim03", "imtahan", "Yazılı vərəqlər haqqında", "Salam. Kompüter arxitekturası üzrə vərəqləri hansı gün götürə bilərəm?"),
+    ))  # fmt: skip
+    call_command("seed_room_monitor_demo", room="Z-101")
+
+
+def office_ready(org, period):
+    """Tədris şöbəsi filmi: bağlanmış semestr sorğusu və planda hələ açılışı olmayan bir fənn (açılış canlı yaradılır)."""
+    chair_ready(org, period)
+    subject, _ = Subject.objects.get_or_create(
+        organization=org, code="KE-218", defaults={"name": "Şəbəkə təhlükəsizliyi", "ects": 5}
+    )
+    for plan in Curriculum.objects.filter(organization=org, program__name="Kompüter elmləri"):
+        like = plan.rows.filter(subject__code="RİY-104").first()
+        if like and not plan.rows.filter(subject=subject).exists():
+            CurriculumSubject.objects.create(
+                organization=org, curriculum=plan, subject=subject, semester_number=like.semester_number, credits=5, total_hours=150,
+                lecture_hours=30, seminar_hours=30, selfwork_hours=90,
+            )  # fmt: skip
+
+
 def head_unit(org):
     return OrgUnit.objects.get(organization=org, name__startswith="Kompüter", unit_type="chair")
 
 
-EXTRA = (dean_ready, teacher_ready, chair_ready)  # yalnız ONLY ilə, filmin öz surətində
+EXTRA = (student_ready, dean_ready, teacher_ready, chair_ready, exam_ready, office_ready)  # yalnız ONLY ilə, filmin öz surətində
 
 with bypass_rls():
     org = Organization.objects.get(slug="qerbi-kaspi-universiteti")
