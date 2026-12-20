@@ -1,6 +1,6 @@
 /* Bölmə açıq pəncərənin içindəki linklə dəyişəndə qara pərdə səhifədə qalmamalıdır
    (sahib 2026-12-20: «bildirişdə keçidə klikləyəndə səhifə donur, refresh lazımdır»).
-   Göndərilən section_loader.js OLDUĞU KİMİ icra olunur. */
+   Göndərilən section_modals.js və section_loader.js OLDUĞU KİMİ icra olunur. */
 "use strict";
 
 const test = require("node:test");
@@ -9,10 +9,10 @@ const fs = require("fs");
 const path = require("path");
 const { JSDOM } = require("jsdom");
 
-const LOADER = fs.readFileSync(
-    path.resolve(__dirname, "../../apps/accounts/static/accounts/js/profile/section_loader.js"),
-    "utf8"
-);
+const read = (name) =>
+    fs.readFileSync(path.resolve(__dirname, "../../apps/accounts/static/accounts/js/profile", name), "utf8");
+const MODALS = read("section_modals.js");
+const LOADER = read("section_loader.js");
 
 function makePage({ hideWorks }) {
     const dom = new JSDOM(
@@ -29,6 +29,7 @@ function makePage({ hideWorks }) {
     };
     let install;
     window.EMSProfile = { register: (fn) => { install = fn; } };
+    window.eval(MODALS);
     window.eval(LOADER);
     const ctx = {
         profilePage: window.document.body,
