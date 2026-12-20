@@ -191,6 +191,18 @@ class Director {
   async group(title) {
     const summary = this.cam.page.locator("#profileSidebar details.sidebar-group > summary").filter({ hasText: new RegExp(`^\\s*${title}\\s*\\d*\\s*$`) }).first();
     if (await summary.evaluate((s) => s.parentElement.open)) return;
+    // Əvvəlki qrup bağlanır ki, menyu yığcam qalsın: kadrdadırsa — kliklə, deyilsə — səssiz.
+    const others = this.cam.page.locator("#profileSidebar details.sidebar-group[open] > summary");
+    for (let i = (await others.count()) - 1; i >= 0; i--) {
+      const s = others.nth(i);
+      const b = await s.boundingBox();
+      if (b && b.y > 100 && b.y + b.height < VIEW.height) {
+        const q = await this.aim(s, { fx: 0.4, name: "əvvəlki qrup" });
+        await this.press(q.x, q.y, "qrup bağlandı");
+      } else {
+        await s.evaluate((el) => el.click()); // sayt seçimi yadda saxlayır — səhifə yenilənəndə də bağlı qalsın
+      }
+    }
     const p = await this.aim(summary, { fx: 0.4, name: title });
     await this.press(p.x, p.y, `qrup ${title}`);
   }
@@ -215,8 +227,22 @@ class Director {
     }
     await this.cam.settle();
     await this.still(`bölmə ${section || href}`);
+    if (section) this.emit({ k: "wait", s: 0.45 });
   }
-  async top() { await this.scrollBy(-1e6); }
+  // Səhifənin başına qayıdır; kursor da menyudan məzmuna keçir ki, menyu yazılarını örtməsin.
+  async top() {
+    await this.scrollBy(-1e6);
+    if (await this.cam.page.evaluate(() => scrollY > 0 && (window.scrollTo({ top: 0, behavior: "instant" }), true))) await this.still("yuxarı", 0);
+    if (this.cam.mouse.x < 280) await this.glide({ x: 760, y: 236 });
+  }
+  // Heç nəyi göstərmədən kursoru yerdəyişmə.
+  async glide({ x, y }) {
+    await this.cam.page.mouse.move(x, y);
+    await sleep(120);
+    this.emit({ k: "move", x, y, cursor: await this.cam.cursorKind(x, y) });
+    this.cam.mouse = { x, y };
+    await this.still("kursor", 2);
+  }
   async scroll(v) {
     if (typeof v === "number") return this.scrollBy(v);
     const loc = this.cam.locate(v.to || v);
@@ -321,6 +347,12 @@ async function login(page, username) {
   const browser = await launch();
   const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: FRAME.scale, locale: "az-AZ", timezoneId: "Asia/Baku", reducedMotion: "reduce" });
   await context.addCookies([{ name: "django_language", value: "az", domain: new URL(BASE).hostname, path: "/" }]);
+  // Yalnız kadrı titrədən iki şey sabitləşir: axan lent öz (bir sətirlik) görünüşündə dayanır, AI ipucu sönülü qalır.
+  await context.addInitScript(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(".jd2-kmarquee__track{white-space:nowrap!important;animation:none!important}#ai-bot-tooltip{display:none!important}");
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  });
   context.on("response", (r) => { if (r.status() >= 400 && !r.url().includes("favicon")) problems.push(`HTTP ${r.status()} ${r.url().replace(BASE, "")}`); });
   context.on("page", (p) => p.on("dialog", (d) => d.dismiss()));
   const camera = new Camera(browser, context);

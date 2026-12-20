@@ -6,19 +6,32 @@
 import datetime as dt
 
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.utils import timezone
 
+from apps.accounts.services.rim.policy import RimActor
+from apps.accounts.services.rim.profile_edit import update_user_fields
 from apps.announcements.constants import Audience, Category
 from apps.announcements.models import Announcement
 from apps.applications.models import Application, ApplicationKind
 from apps.applications.services import workflow
 from apps.applications.services.catalog import seed_catalog
 from apps.applications.services.submit import submit_application
-from apps.exams.models import ExamRoom, ExamRoomComputer
+from apps.audit.models import AuditLog
+from apps.exams.models import BankQuestion, ExamRoom, ExamRoomComputer, QuestionBank, QuestionSubmission
 from apps.organizations.models import AcademicPeriod, Membership, Organization, OrgUnit
+from apps.registrar.corrections import apply_correction
 from apps.registrar.gradebook_marks import recompute_absence_hours_many
-from apps.registrar.models import CourseOffering, Curriculum, CurriculumSubject, Enrollment
+from apps.registrar.models import (
+    CourseOffering,
+    Curriculum,
+    CurriculumSubject,
+    Enrollment,
+    JournalCorrection,
+    LessonMark,
+    RetakeApplication,
+)
 from apps.registrar.models.kollokvium_window import KollokviumWindow
 from apps.syllabus.models import Syllabus, SyllabusVersion
 from apps.workload.models import TeacherAssignment, TeacherWorkloadProfile, TeachingTask, TeachingTaskRow
@@ -213,12 +226,88 @@ def syllabi(org, period):
         )
 
 
+def questions(org):
+    """Sual bankları və kafedra növbəsindəki göndərişlər."""
+    if QuestionBank.objects.filter(organization=org).exists():
+        return
+    offerings = list(
+        CourseOffering.objects.filter(organization=org).select_related("subject", "instructor", "group__parent__parent")
+        .order_by("subject__code", "group__name")
+    )  # fmt: skip
+    center = U.objects.get(username="imtahan.rehberi")
+    seen = {}
+    for o in offerings:
+        seen.setdefault(o.subject_id, o)
+    for n, o in enumerate(list(seen.values())[:12]):
+        kind = "midterm" if n % 3 == 1 else "final"
+        groups = {"subject": o.subject.name, "subject_ref": o.subject, "organization": org, "exam_kind": kind}
+        if n < 6:
+            bank = QuestionBank.objects.create(
+                name=f"{o.subject.name} — {'Midterm' if kind == 'midterm' else 'Final'}", created_by=center,
+                source_teacher=o.instructor, organization_type="university", **groups,
+            )  # fmt: skip
+            BankQuestion.objects.bulk_create(
+                BankQuestion(bank=bank, text=f"{o.subject.name}: nümunə sual {i}", question_type="written", language="az")
+                for i in range(1, 31 + n * 5)
+            )
+        waiting = n % 3 != 2
+        QuestionSubmission.objects.create(
+            teacher=o.instructor, title=f"{o.subject.name} — imtahan sualları", group_label=o.group.name, language="az",
+            raw_text="1. Nümunə sual", question_count=40, chair_unit=o.group.parent.parent,
+            status="submitted_to_chair" if waiting else "chair_approved",
+            chair_decision="" if waiting else "approved", chair_reviewed_at=None if waiting else NOW - dt.timedelta(days=1),
+            reached_center_at=None if waiting else NOW - dt.timedelta(days=1), **groups,
+        )  # fmt: skip
+
+
+def corrections(org):
+    """RİM-in təqdimatla etdiyi bir neçə real düzəliş — tarixçə, audit və nəzarət bölmələri boş qalmasın."""
+    if JournalCorrection.objects.filter(organization=org).exists():
+        return
+    rim = U.objects.get(username="rim.rehberi")
+    marks = LessonMark.objects.filter(organization=org, score__gte=5, score__lte=7).select_related("lesson")
+    for mark in marks.order_by("-lesson__date", "pk")[:6]:
+        apply_correction(
+            mark=mark, field="score", new_score=int(mark.score) + 2, reason="technical",
+            note="Müəllimin təqdimatı əsasında: bal jurnala səhv köçürülüb.", by_user=rim,
+            document=SimpleUploadedFile("teqdimat.pdf", b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n", "application/pdf"),
+        )  # fmt: skip
+
+
+def profile_edit(org):
+    """Audit jurnalında «əvvəl → sonra» görünən adi RİM redaktəsi: tələbənin soyadı düzəldilir."""
+    rim = U.objects.get(username="rim.rehberi")
+    if AuditLog.objects.filter(organization=org, user=rim, reason__startswith="RİM: şəxsi məlumat").exists():
+        return
+    student = U.objects.get(username="telebe038")
+    U.objects.filter(pk=student.pk).update(last_name="Misalli")
+    student.refresh_from_db()
+    role = Membership.objects.get(organization=org, user=rim, is_active=True).role
+    actor = RimActor(rim, org, role.level, False, set(role.permissions or []))
+    update_user_fields(actor, student, data={"last_name": "Misallı"}, reason="Soyad şəxsiyyət vəsiqəsinə uyğunlaşdırıldı")
+
+
+def retakes(org, period):
+    """25% növbəsi: ödənişi yoxlanılan və qərar gözləyən müraciətlər."""
+    if RetakeApplication.objects.filter(organization=org).exists():
+        return
+    rows = Enrollment.objects.filter(organization=org).select_related("student", "offering__subject", "offering__group")
+    states = ("payment_pending_review", "payment_pending_review", "payment_verified", "payment_pending_review", "admitted")
+    for n, (row, state) in enumerate(zip(rows.order_by("pk")[::37], states, strict=False)):
+        RetakeApplication.objects.create(
+            organization=org, student=row.student, enrollment=row, subject=row.offering.subject, period=period,
+            student_group=row.offering.group, kind="retake_25", status=state, attempt_number=1, expected_fee=75,
+            base_exam_score=12 + n, base_total=41 + n,
+        )  # fmt: skip
+
+
 with bypass_rls():
     org = Organization.objects.get(slug="qerbi-kaspi-universiteti")
     period = AcademicPeriod.objects.get(organization=org, is_current=True)
 STEPS = (
     (workload, (org, period)), (applications, (org,)), (announcements, (org,)),
     (halls, (org, period)), (plans, (org, period)), (syllabi, (org, period)),
+    (questions, (org,)), (corrections, (org,)), (profile_edit, (org,)), (retakes, (org, period)),
 )  # fmt: skip
 for step, args in STEPS:
     with rls_worker_atomic(), bypass_rls():

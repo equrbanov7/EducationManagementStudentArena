@@ -124,16 +124,22 @@ def travel(a, b):
 
 
 def lead(events, cursor):
-    """Hadisələrin başlanğıcından əsas ana (kursorun çatması / ilk sürüşmə) qədər vaxt."""
-    total, pos = 0.0, cursor
+    """Hadisələrin başlanğıcından sözün üstünə düşməli ana qədər vaxt: sonuncu klik, klik yoxdursa ilk hərəkət."""
+    total, pos, first, click = 0.0, cursor, None, None
     for e in events:
         if e["k"] == "move":
-            return total + travel(pos, (e["x"], e["y"]))
-        if e["k"] == "seq":
-            return total + 0.25
-        if e["k"] == "wait":
+            total += travel(pos, (e["x"], e["y"]))
+            pos = (e["x"], e["y"])
+            first = total if first is None else first
+        elif e["k"] == "seq":
+            first = total + 0.25 if first is None else first
+            total += len(e["imgs"]) / e["fps"]
+        elif e["k"] == "click":
+            total += 0.36
+            click = total - 0.2
+        elif e["k"] == "wait":
             total += e["s"]
-    return total
+    return click if click is not None else first or 0.0
 
 
 class Timeline:
@@ -147,8 +153,8 @@ class Timeline:
     def picture(self, t, img, bar, fade=0):
         self.images.append((t, img, bar, fade))
 
-    def play(self, events, anchor):
-        t = max(self.free, anchor - lead(events, self.cursor))
+    def play(self, events, anchor, earliest=0.0):
+        t = max(self.free, earliest, anchor - lead(events, self.cursor))
         for e in events:
             if e["k"] == "still":
                 self.picture(t, e["img"], e["bar"], e["fade"])
@@ -385,9 +391,10 @@ def main():
             done = t
             for mark in sorted(events, key=lambda m: marks[m]):
                 target = t + time_at(times, marks[mark])
-                done = line.play(events[mark], target)
-                late = done - target
-                if late > 4.5:
+                done = line.play(events[mark], target, t - 0.35)
+                clicks = [c[0] for c in line.clicks if c[0] >= target - 4]
+                late = (clicks[-1] if clicks and any(e["k"] == "click" for e in events[mark]) else done) - target
+                if late > 2.2:
                     print(f"  yubanma {chapter['id']}/{i} {{{mark}}}: {late:.1f} s")
             t = max(t + length + beat.get("gap", BEAT_GAP), done - 0.2)
         t += CHAPTER_GAP - BEAT_GAP
@@ -408,7 +415,7 @@ def main():
     silent = args.output / "silent.mp4"
     draw(line, Painter(args.shots, shots["frame"]), duration, [
         "ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}", "-r", str(FPS), "-i", "-",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-g", "150", "-pix_fmt", "yuv420p",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-g", "150", "-pix_fmt", "yuv420p",
         "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709:out_range=tv",
         str(silent),
     ])  # fmt: skip
