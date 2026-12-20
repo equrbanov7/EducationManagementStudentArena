@@ -23,7 +23,8 @@ Host-da boş yer < 30 GB → yeni job götürülmür; < 20 GB → gedən job da 
 
 ## Quraşdırma
 
-Əvvəl repo **private** olmalıdır: ictimai repoda fork PR-ı öz kodunu `ems-ci`-yə yönəldə bilər.
+Repo **private** olmalıdır: ictimai repoda fork PR-ı öz kodunu `ems-ci`-yə yönəldə bilər (ilk quraşdırma 2026-12-20:
+kənar iştirakçıların bütün run-ları təsdiqlə məhdudlaşdırılandan sonra edildi, repo sınaqdan sonra private oldu).
 
 ```bash
 R=equrbanov7/EducationManagementStudentArena
