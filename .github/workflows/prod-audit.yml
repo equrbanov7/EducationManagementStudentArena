@@ -73,7 +73,7 @@ jobs:
         with:
           name: prod-audit-report
           path: ${{ runner.temp }}/prod-audit.md
-          retention-days: 30
+          retention-days: 7
   reaudit:
     if: inputs.scope == 'reaudit'
     runs-on: [self-hosted, ems-prod]

@@ -307,7 +307,7 @@ jobs:
           path: |
             coverage.xml
             htmlcov/
-          retention-days: 7
+          retention-days: 5
 
       - name: 🗂️ Stage shard coverage data
         if: inputs.coverage-data && !inputs.coverage
@@ -326,7 +326,7 @@ jobs:
           # `.coverage.*` gizli fayldır — upload-artifact v4.4+ onları default atır.
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 1
 
       - name: ⏱️ Upload shard test durations
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -335,7 +335,7 @@ jobs:
           name: test-durations-shard-${{ inputs.shard }}
           path: ${{ github.workspace }}/test_durations.shard-${{ inputs.shard }}.json
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 1
 
       - name: 📈 Coverage Report to PR
         uses: orgoro/coverage@3f13a558c5af7376496aa4848bf0224aead366ac # v3.2
