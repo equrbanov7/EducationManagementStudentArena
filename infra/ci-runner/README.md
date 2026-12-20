@@ -12,18 +12,19 @@ label **`ems-ci`**. Deploy / data əməliyyatlarının runner-i ayrıdır və d�
 
 ## Limitlər (hamısı birlikdə; runner sayına bölünür)
 
-8 CPU · 16 GB RAM (swap yox) · ~40 GB disk · oxu 240 / yazı 120 MB/s · runner başına 4096 proses.
+12 CPU (hər runner-ə ayrıca 3 nüvə) · 20 GB RAM (swap yox) · ~40 GB disk · oxu 480 / yazı 240 MB/s · runner başına 4096 proses.
 `cpu-shares=2`, `oom_score_adj=1000`: resurs çatmayanda sayt üstündür, birinci CI ölür.
 
 Disk büdcəsi kernel kvotası DEYİL — konteynerdəki nəzarətçi ~30 saniyədən bir ölçür: bir job > 14 GB → kəsilir;
 job-lar arasında qalan keş runner başına ≤ 5 GB (4 runner-də), artığı növbəti job-dan əvvəl silinir.
 Ölçü (2026-12-20, arm64 Mac, 2 CPU / 4 GB): prod image qurma 320 s, tam smoke yığını 330 s, disk 7,5 GB; yaddaş
-4 GB tavanına çatdı, amma job keçdi. Job-lar yaddaşdan ölsə `runners=3` (hərəsinə 5,3 GB) ilə `install` edin.
+4 GB-a çatdı, amma job keçdi. İndi hər runner-də 5 GB var; job-lar yaddaşdan ölsə `runners=3` ilə `install` edin.
 Host-da boş yer < 30 GB → yeni job götürülmür; < 20 GB → gedən job da dayandırılır.
 
 ## Quraşdırma
 
-Əvvəl repo **private** olmalıdır: ictimai repoda fork PR-ı öz kodunu `ems-ci`-yə yönəldə bilər.
+Repo **private** olmalıdır: ictimai repoda fork PR-ı öz kodunu `ems-ci`-yə yönəldə bilər (ilk quraşdırma 2026-12-20:
+kənar iştirakçıların bütün run-ları təsdiqlə məhdudlaşdırılandan sonra edildi, repo sınaqdan sonra private oldu).
 
 ```bash
 R=equrbanov7/EducationManagementStudentArena

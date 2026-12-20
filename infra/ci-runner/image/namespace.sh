@@ -17,6 +17,9 @@ mount --rbind /sys "$new/sys"
 mount --rbind /dev "$new/dev"
 mount -t tmpfs -o mode=755,size=256m tmpfs "$new/run"
 mkdir -p "$new/run/lock" "$new/run/sshd" "$new/run/ems-ci"
+# Alətlər nüvə sayını buradan oxuyur (glibc, Python os.cpu_count) — runner-ə ayrılan say görünsün, host-unku yox.
+echo "0-$((${EMS_CI_CPUS:-1} - 1))" > "$new/run/ems-ci/cpu_online"
+mount --bind "$new/run/ems-ci/cpu_online" "$new/sys/devices/system/cpu/online"
 bind() { mkdir -p "$new$2"; mount --bind "$1" "$new$2"; }
 bind /data/tmp /tmp
 bind /data/docker /var/lib/docker

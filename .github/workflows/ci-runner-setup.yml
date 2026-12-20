@@ -24,7 +24,7 @@ on:
           - resume
           - remove
       runners:
-        description: "install: runner sayı (1–8; 8 CPU / 16 GB / 40 GB tavanı aralarında bölünür)"
+        description: "install: runner sayı (1–8; 12 CPU / 20 GB / 40 GB tavanı aralarında bölünür)"
         required: false
         default: "4"
       confirm:
