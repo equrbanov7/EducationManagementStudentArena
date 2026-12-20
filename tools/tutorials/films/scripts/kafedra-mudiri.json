@@ -701,7 +701,7 @@
           "do": {
             "a": [
               {
-                "click": "@.smtx-card--seminar:has-text(\"Kompüter arxitekturası\") >> nth=0"
+                "click": "@.smtx-card--seminar:has-text(\"Verilənlərin strukturu\") >> nth=0"
               }
             ],
             "b": [

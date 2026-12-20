@@ -1296,7 +1296,7 @@
             ],
             "d": [
               {
-                "wait": 600
+                "wait": 0.8
               },
               {
                 "glide": {
@@ -1389,12 +1389,12 @@
                 "click": "@button:has-text(\"Cəhd hüququ ver\")"
               },
               {
-                "wait": 400
+                "wait": 0.6
               }
             ],
             "d": [
               {
-                "wait": 400
+                "wait": 0.6
               },
               "top"
             ],

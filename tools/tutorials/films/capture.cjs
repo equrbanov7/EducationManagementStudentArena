@@ -157,6 +157,31 @@ class Director {
       return b.top + b.height / 2 - (top + bottom) / 2;
     }, align);
     await this.scrollBy(delta);
+    if (align !== "edge") return;
+    // Səhifə qısadırsa, pəncərə kifayət qədər sürüşmür: onda yan menyunun öz içi sürüşür.
+    const rest = await loc.evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      const need = b.bottom > innerHeight - 40 ? b.bottom - innerHeight + 110 : b.top < 96 ? b.top - 156 : 0;
+      if (!need) return 0;
+      let box = el.parentElement;
+      while (box && !(box.scrollHeight > box.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+      if (!box || box === document.documentElement || box === document.body) return 0;
+      box.dataset.filmScroll = "1";
+      return need;
+    });
+    if (!rest) return;
+    const page = this.cam.page;
+    const from = await page.evaluate(() => document.querySelector("[data-film-scroll]").scrollTop);
+    const frames = DRY ? 1 : Math.round(0.7 * FPS);
+    const imgs = [];
+    for (let i = 1; i <= frames; i++) {
+      const t = i / frames;
+      const e = t * t * t * (t * (6 * t - 15) + 10);
+      await page.evaluate((y) => { document.querySelector("[data-film-scroll]").scrollTop = y; }, from + rest * e);
+      imgs.push(await this.cam.shoot("m"));
+    }
+    await page.evaluate(() => delete document.querySelector("[data-film-scroll]").dataset.filmScroll);
+    this.emit({ k: "seq", imgs, fps: FPS, bar: await this.cam.bar() });
   }
 
   async scrollBy(delta, seconds) {

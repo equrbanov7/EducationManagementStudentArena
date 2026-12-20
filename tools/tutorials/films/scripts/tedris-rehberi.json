@@ -309,6 +309,275 @@
       ]
     },
     {
+      "id": "placement",
+      "section": "subgroup-placement",
+      "title": "Tələbəni alt qrupa yerləşdirmək",
+      "covers": [
+        "subgroup-placement",
+        "subgroup-students"
+      ],
+      "beats": [
+        {
+          "say": "Tələbənin kəsri varsa, fənni başqa qrupla oxuya bilər. {a}«Alt qrupa tələbə əlavə et»i açıram. {b}Tələbəni axtarıram, Rəşad Misallı. {c}Sistem kreditini dərhal sayır: otuzdan iyirmi altısı doludur.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "subgroup-placement"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "@.sgp-ms__search >> nth=0",
+                  "text": "Rəşad Misallı"
+                }
+              },
+              {
+                "click": "@.ems-ss__opt:has-text(\"Rəşad Misallı\") >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": "text=/26 \\/ 30/ >> nth=0"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Fənn kompüter arxitekturasıdır. {b}Uyğun jurnallar çıxdı, KE iki yüz qırx biri seçirəm. {c}Qırmızı yazı xəbərdarlıqdır: cümə günü dərsləri üst-üstə düşür.",
+          "do": {
+            "a": [
+              {
+                "type": {
+                  "sel": "@.sgp-ms__search >> nth=-1",
+                  "text": "arxitektura"
+                }
+              },
+              {
+                "click": "@.ems-ss__opt:has-text(\"arxitektura\") >> nth=0"
+              }
+            ],
+            "b": [
+              {
+                "click": {
+                  "sel": "@.sgp-pick:has-text(\"KE-241\") >> nth=0",
+                  "fy": 0.3
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": "@.sgp-pick:has-text(\"KE-241\") >> text=/Toqquşma/ >> nth=0"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Əsas sənədi yükləyirəm, {b}sərəncamın nömrəsini və {c}tarixini yazıram, {d}səbəbi qeyd edirəm. {e}Toqquşmanı gördüyümü təsdiqləyib {f}«Alt qrupa yerləşdir» deyirəm. {g}Hazırdır.",
+          "do": {
+            "a": [
+              {
+                "upload": {
+                  "sel": "#sgp-document",
+                  "file": "../files/axtaris-cavab.pdf",
+                  "fx": 0.12
+                }
+              }
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#sgp-order-number",
+                  "text": "52"
+                }
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#sgp-order-date",
+                  "text": "18122026",
+                  "fx": 0.06
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#sgp-reason",
+                  "text": "Fənn fərqinin aradan qaldırılması",
+                  "step": 2
+                }
+              }
+            ],
+            "e": [
+              {
+                "click": "@input[type=checkbox] >> nth=-1"
+              }
+            ],
+            "f": [
+              {
+                "click": "@button:has-text(\"Alt qrupa yerləşdir\")"
+              }
+            ],
+            "g": [
+              {
+                "expect": "Tələbə alt qrupa yerləşdirildi"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Alt qrup tələbələri»ndə belə tələbələrin hamısı bir yerdədir: {b}kim, {c}haradan, hansı qrupa və hansı sənədlə əlavə olunub. Səhv yerləşdirməni isə «Geri götür» ilə ləğv edirsiniz.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "subgroup-students"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "@.ems-kpi >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "read": 420
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "credit",
+      "section": "credit-recognition",
+      "title": "Fəndən azad etmək",
+      "covers": [
+        "credit-recognition"
+      ],
+      "beats": [
+        {
+          "say": "Tələbənin beynəlxalq sertifikatı varsa, onu fəndən azad etmək olar. {a}«Fəndən azad etmə»də {b}tələbəni tapıram, Rəşad Örnəkli, {c}adına basıram və {d}«Fəndən azad et» deyirəm.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "credit-recognition"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#crQ",
+                  "text": "Rəşad Örnəkli"
+                }
+              },
+              {
+                "key": "Enter"
+              }
+            ],
+            "c": [
+              {
+                "click": "a.cr-match >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "click": {
+                  "sel": "@:is(a,button):has-text(\"Fəndən azad et\") >> nth=0",
+                  "fx": 0.3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Fənni seçirəm, işgüzar kommunikasiya. {b}Səbəb sertifikatdır, {c}adını və {d}verən qurumu yazıram. {e}Yekun bal doxsan beşdir. {f}Sənədi yükləyirəm, bu, məcburidir.",
+          "do": {
+            "a": [
+              {
+                "pick": {
+                  "sel": ".ems-dialog .dropdown-toggle >> nth=0",
+                  "option": "İD-100"
+                }
+              }
+            ],
+            "b": [
+              {
+                "pick": {
+                  "sel": ".ems-dialog .dropdown-toggle >> nth=1",
+                  "option": "Kurs"
+                }
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#crProgramName",
+                  "text": "IELTS 7.0"
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#crInstitution",
+                  "text": "British Council",
+                  "step": 2
+                }
+              }
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": "#crScore",
+                  "text": "95"
+                }
+              }
+            ],
+            "f": [
+              {
+                "upload": {
+                  "sel": "#crDocument",
+                  "file": "../files/axtaris-cavab.pdf",
+                  "fx": 0.12
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Azad et». {b}Fənn artıq keçilmiş sayılır və bal transkriptə düşür. {c}Qərar səhvdirsə, buradan ləğv edirsiniz.",
+          "do": {
+            "a": [
+              {
+                "click": ".ems-dialog button:has-text(\"Azad et\") >> nth=-1"
+              }
+            ],
+            "b": [
+              {
+                "expect": "Nəticə tanındı"
+              }
+            ],
+            "c": [
+              {
+                "point": "@button:has-text(\"Ləğv et\") >> nth=0"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "subject",
       "section": "subject-catalog",
       "title": "Yeni fənn və yeni ixtisas",
@@ -1193,275 +1462,6 @@
       ]
     },
     {
-      "id": "placement",
-      "section": "subgroup-placement",
-      "title": "Tələbəni alt qrupa yerləşdirmək",
-      "covers": [
-        "subgroup-placement",
-        "subgroup-students"
-      ],
-      "beats": [
-        {
-          "say": "Tələbənin kəsri varsa, fənni başqa qrupla oxuya bilər. {a}«Alt qrupa tələbə əlavə et»i açıram. {b}Tələbəni axtarıram, Rəşad Misallı. {c}Sistem kreditini dərhal sayır: otuzdan iyirmi altısı doludur.",
-          "do": {
-            "a": [
-              {
-                "nav": {
-                  "section": "subgroup-placement"
-                }
-              },
-              "top"
-            ],
-            "b": [
-              {
-                "type": {
-                  "sel": "@.sgp-ms__search >> nth=0",
-                  "text": "Rəşad Misallı"
-                }
-              },
-              {
-                "click": "@.ems-ss__opt:has-text(\"Rəşad Misallı\") >> nth=0"
-              }
-            ],
-            "c": [
-              {
-                "point": "text=/26 \\/ 30/ >> nth=0"
-              }
-            ]
-          }
-        },
-        {
-          "say": "{a}Fənn kompüter arxitekturasıdır. {b}Uyğun jurnallar çıxdı, KE iki yüz qırx biri seçirəm. {c}Qırmızı yazı xəbərdarlıqdır: cümə günü dərsləri üst-üstə düşür.",
-          "do": {
-            "a": [
-              {
-                "type": {
-                  "sel": "@.sgp-ms__search >> nth=-1",
-                  "text": "arxitektura"
-                }
-              },
-              {
-                "click": "@.ems-ss__opt:has-text(\"arxitektura\") >> nth=0"
-              }
-            ],
-            "b": [
-              {
-                "click": {
-                  "sel": "@.sgp-pick:has-text(\"KE-241\") >> nth=0",
-                  "fy": 0.3
-                }
-              }
-            ],
-            "c": [
-              {
-                "point": "@.sgp-pick:has-text(\"KE-241\") >> text=/Toqquşma/ >> nth=0"
-              }
-            ]
-          }
-        },
-        {
-          "say": "{a}Əsas sənədi yükləyirəm, {b}sərəncamın nömrəsini və {c}tarixini yazıram, {d}səbəbi qeyd edirəm. {e}Toqquşmanı gördüyümü təsdiqləyib {f}«Alt qrupa yerləşdir» deyirəm. {g}Hazırdır.",
-          "do": {
-            "a": [
-              {
-                "upload": {
-                  "sel": "#sgp-document",
-                  "file": "../files/axtaris-cavab.pdf",
-                  "fx": 0.12
-                }
-              }
-            ],
-            "b": [
-              {
-                "type": {
-                  "sel": "#sgp-order-number",
-                  "text": "52"
-                }
-              }
-            ],
-            "c": [
-              {
-                "type": {
-                  "sel": "#sgp-order-date",
-                  "text": "18122026",
-                  "fx": 0.06
-                }
-              }
-            ],
-            "d": [
-              {
-                "type": {
-                  "sel": "#sgp-reason",
-                  "text": "Fənn fərqinin aradan qaldırılması",
-                  "step": 2
-                }
-              }
-            ],
-            "e": [
-              {
-                "click": "@input[type=checkbox] >> nth=-1"
-              }
-            ],
-            "f": [
-              {
-                "click": "@button:has-text(\"Alt qrupa yerləşdir\")"
-              }
-            ],
-            "g": [
-              {
-                "expect": "Tələbə alt qrupa yerləşdirildi"
-              }
-            ]
-          }
-        },
-        {
-          "say": "{a}«Alt qrup tələbələri»ndə belə tələbələrin hamısı bir yerdədir: {b}kim, {c}haradan, hansı qrupa və hansı sənədlə əlavə olunub. Səhv yerləşdirməni isə «Geri götür» ilə ləğv edirsiniz.",
-          "do": {
-            "a": [
-              {
-                "nav": {
-                  "section": "subgroup-students"
-                }
-              },
-              "top"
-            ],
-            "b": [
-              {
-                "point": "@.ems-kpi >> nth=0"
-              }
-            ],
-            "c": [
-              {
-                "read": 420
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "id": "credit",
-      "section": "credit-recognition",
-      "title": "Fəndən azad etmək",
-      "covers": [
-        "credit-recognition"
-      ],
-      "beats": [
-        {
-          "say": "Tələbənin beynəlxalq sertifikatı varsa, onu fəndən azad etmək olar. {a}«Fəndən azad etmə»də {b}tələbəni tapıram, Rəşad Örnəkli, {c}adına basıram və {d}«Fəndən azad et» deyirəm.",
-          "do": {
-            "a": [
-              {
-                "nav": {
-                  "section": "credit-recognition"
-                }
-              },
-              "top"
-            ],
-            "b": [
-              {
-                "type": {
-                  "sel": "#crQ",
-                  "text": "Rəşad Örnəkli"
-                }
-              },
-              {
-                "key": "Enter"
-              }
-            ],
-            "c": [
-              {
-                "click": "a.cr-match >> nth=0"
-              }
-            ],
-            "d": [
-              {
-                "click": {
-                  "sel": "@:is(a,button):has-text(\"Fəndən azad et\") >> nth=0",
-                  "fx": 0.3
-                }
-              }
-            ]
-          }
-        },
-        {
-          "say": "{a}Fənni seçirəm, işgüzar kommunikasiya. {b}Səbəb sertifikatdır, {c}adını və {d}verən qurumu yazıram. {e}Yekun bal doxsan beşdir. {f}Sənədi yükləyirəm, bu, məcburidir.",
-          "do": {
-            "a": [
-              {
-                "pick": {
-                  "sel": ".ems-dialog .dropdown-toggle >> nth=0",
-                  "option": "İD-100"
-                }
-              }
-            ],
-            "b": [
-              {
-                "pick": {
-                  "sel": ".ems-dialog .dropdown-toggle >> nth=1",
-                  "option": "Kurs"
-                }
-              }
-            ],
-            "c": [
-              {
-                "type": {
-                  "sel": "#crProgramName",
-                  "text": "IELTS 7.0"
-                }
-              }
-            ],
-            "d": [
-              {
-                "type": {
-                  "sel": "#crInstitution",
-                  "text": "British Council",
-                  "step": 2
-                }
-              }
-            ],
-            "e": [
-              {
-                "type": {
-                  "sel": "#crScore",
-                  "text": "95"
-                }
-              }
-            ],
-            "f": [
-              {
-                "upload": {
-                  "sel": "#crDocument",
-                  "file": "../files/axtaris-cavab.pdf",
-                  "fx": 0.12
-                }
-              }
-            ]
-          }
-        },
-        {
-          "say": "{a}«Azad et». {b}Fənn artıq keçilmiş sayılır və bal transkriptə düşür. {c}Qərar səhvdirsə, buradan ləğv edirsiniz.",
-          "do": {
-            "a": [
-              {
-                "click": ".ems-dialog button:has-text(\"Azad et\") >> nth=-1"
-              }
-            ],
-            "b": [
-              {
-                "expect": "Nəticə tanındı"
-              }
-            ],
-            "c": [
-              {
-                "point": "@button:has-text(\"Ləğv et\") >> nth=0"
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
       "id": "registry",
       "section": "student-registry",
       "title": "Tələbə reyestri, transkript və arayış",
@@ -1546,7 +1546,7 @@
               {
                 "wait": 1.2
               },
-              "closeTab"
+              "back"
             ]
           }
         }
@@ -1690,7 +1690,7 @@
             ],
             "b": [
               {
-                "point": "text=/sillabus$/i >> nth=-1"
+                "read": 220
               }
             ],
             "c": [
