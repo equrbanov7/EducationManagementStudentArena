@@ -115,7 +115,7 @@ def people(org, period):
     chair = OrgUnit.objects.get(organization=org, name__startswith="Kompüter", unit_type="chair")
     for username, first, last, role, profile, scope in (
         ("tyutor", "Aygün", "Nümunəli", "tutor", ProfileRole.MEMBER, faculty),
-        ("laborant", "Samir", "Təlimli", "lab_assistant", ProfileRole.TEACHER, chair),
+        ("laborant", "Samir", "Təlimli", "lab_assistant", ProfileRole.ASSISTANT_TEACHER, chair),
         ("koordinator", "Nigar", "Örnəkli", "program_coordinator", ProfileRole.MEMBER, faculty),
         ("dekan.muavini", "Ləman", "Təlimli", "vice_dean", ProfileRole.MEMBER, faculty),
         ("dekanliq.laboranti", "Orxan", "Sınaqzadə", "dean_office_assistant", ProfileRole.MEMBER, faculty),

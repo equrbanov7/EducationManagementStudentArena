@@ -495,6 +495,28 @@ async function login(page, username) {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(".jd2-kmarquee__track{white-space:nowrap!important;animation:none!important}#ai-bot-tooltip{display:none!important}");
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    // Qısa menyuda bütün qruplar açıq gəlir və menyu məzmundan uzun olur: aşağıdakı bəndə gedəndə səhifə boş qalır.
+    // İstifadəçinin qrupları yığdığı hal yaddaşa yazılır; film lazım olan qrupu kadrda özü açır.
+    try {
+      if (!localStorage.getItem("profileSidebarGroups")) localStorage.setItem("profileSidebarGroups", JSON.stringify(Object.fromEntries(["assessment", "content", "exam-center", "lessons", "management", "my-studies", "people", "quality", "settings", "statistics", "syllabus", "system", "system-settings", "teaching-office", "university-admin", "workload"].map((k) => [k, false]))));
+    } catch { /* about:blank */ }
+    // Ekrana çıxan xəta mesajı qüsurdur: danışıq «göndərdim» deyə-deyə forma rədd oluna bilər, HTTP isə 200 qalır.
+    const ERR = ".app-toast--error,.app-toast--danger,.alert-danger,.alert-error,.hx-toast--error,[role=alert]:not([class*=success]):not([class*=info])";
+    const told = new WeakMap();
+    const look = () => {
+      for (const el of document.querySelectorAll(ERR)) {
+        const text = (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 200);
+        if (!text || told.get(el) === text || !el.checkVisibility()) continue;
+        told.set(el, text);
+        console.debug("FILM-XETA " + text);
+      }
+    };
+    new MutationObserver(look).observe(document, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] });
+  });
+  context.on("console", (m) => {
+    if (!m.text().startsWith("FILM-XETA ")) return;
+    problems.push(`ekranda xəta (${camera.where || "?"}): ${m.text().slice(10)}`);
+    console.log("  ✗ ekranda xəta", camera.where || "", m.text().slice(10));
   });
   context.on("response", async (r) => {
     if (r.status() < 400 || r.url().includes("favicon")) return;
@@ -525,6 +547,7 @@ async function login(page, username) {
       const steps = {};
       for (const [mark, actions] of Object.entries(beat.do || {})) {
         director.events = [];
+        camera.where = `${chapter.id}[${i}]{${mark}}`;
         for (const action of [].concat(actions)) {
           const [name, value] = typeof action === "string" ? [action, undefined] : Object.entries(action)[0];
           try {
