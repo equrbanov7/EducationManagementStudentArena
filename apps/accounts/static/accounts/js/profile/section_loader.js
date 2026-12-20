@@ -263,6 +263,31 @@
             return { panel: null, snap: snap };
         }
 
+        /* 2026-12-20 (sahib: «bildirişdə keçidə klikləyəndə səhifə donur, refresh lazımdır»):
+           açıq Bootstrap pəncərəsinin içindəki link bölməni dəyişəndə pəncərə `hide` görmədən
+           DOM-dan silinirdi, `body`-dəki `.modal-backdrop` isə qalıb bütün klikləri tuturdu.
+           Panel silinməzdən əvvəl onun pəncərələri bağlanır; açılış animasiyası yarımçıq
+           kəsilibsə (Bootstrap `hide`-ı rədd edir) sahibsiz pərdə sonra süpürülür. */
+        function closeSectionModals() {
+            var Modal = window.bootstrap && window.bootstrap.Modal;
+            var open = ctx.sectionsHost.querySelectorAll("[data-profile-section-panel] .modal.show");
+            if (!open.length) { return; }
+            open.forEach(function (el) {
+                var instance = Modal && Modal.getInstance ? Modal.getInstance(el) : null;
+                el.classList.remove("fade"); // element silinir — animasiya gözlənilmir
+                if (instance) {
+                    try { instance.hide(); } catch (e) { /* aşağıdakı süpürgə təmizləyir */ }
+                }
+            });
+            window.setTimeout(function () {
+                if (document.querySelector(".modal.show")) { return; } // yeni bölmə öz pəncərəsini açıb
+                document.querySelectorAll(".modal-backdrop").forEach(function (el) { el.remove(); });
+                document.body.classList.remove("modal-open");
+                document.body.style.removeProperty("overflow");
+                document.body.style.removeProperty("padding-right");
+            }, 400);
+        }
+
         function replaceSectionHtml(section, html, options) {
             options = options || {};
             var node = extractSectionFromHtml(html, section);
@@ -274,6 +299,7 @@
             if (quiet.panel) {
                 node = quiet.panel;
             } else {
+                closeSectionModals();
                 ctx.sectionsHost.querySelectorAll("[data-profile-section-panel]").forEach(function (p) {
                     if (p.parentNode) {
                         p.parentNode.removeChild(p);
