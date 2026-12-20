@@ -473,6 +473,9 @@
                 }
               },
               {
+                "click": "[data-add-option-btn]"
+              },
+              {
                 "type": {
                   "sel": "#id_option3_text",
                   "text": "Faylın adlandırılmasına",
@@ -480,11 +483,17 @@
                 }
               },
               {
+                "click": "[data-add-option-btn]"
+              },
+              {
                 "type": {
                   "sel": "#id_option4_text",
                   "text": "Ekranın yenilənməsinə",
                   "step": 2
                 }
+              },
+              {
+                "click": "[data-add-option-btn]"
               },
               {
                 "type": {
@@ -571,7 +580,7 @@
                 }
               },
               {
-                "click": ".create-exam-search-item:visible >> nth=0"
+                "click": "[data-exam-subject-control] .create-exam-list-item >> nth=0"
               }
             ],
             "b": [
@@ -768,7 +777,7 @@
                 "click": "a.ems-crumbs__link[href$=\"/center/rooms/\"] >> nth=0"
               },
               {
-                "click": "a:has-text(\"Zala daxil ol\") >> nth=0"
+                "click": "a.fxc-live-exam:has-text(\"Z-101\") >> nth=0"
               }
             ],
             "b": [
@@ -789,12 +798,12 @@
             ],
             "d": [
               {
-                "point": ".fxc-cell >> nth=0"
+                "point": ".fxc-cell--active >> nth=0"
               }
             ],
             "e": [
               {
-                "click": ".fxc-cell >> nth=0"
+                "click": ".fxc-cell--waiting >> nth=0"
               }
             ],
             "f": [
@@ -846,7 +855,7 @@
             ],
             "f": [
               {
-                "point": "a:has-text(\"Excel hesabatı yüklə\")"
+                "point": "button:has-text(\"Excel hesabatı yüklə\")"
               }
             ],
             "g": [

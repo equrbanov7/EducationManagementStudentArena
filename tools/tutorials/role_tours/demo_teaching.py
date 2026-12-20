@@ -1168,6 +1168,14 @@ def office_ready(org, period):
             )  # fmt: skip
 
 
+def load_case(org, period):
+    """Yük bölgüsü filmi: planda hələ sətri olmayan, laboratoriyalı fənn (40 / 30 / 30 saat; sətir canlı yazılır)."""
+    Subject.objects.get_or_create(
+        organization=org, code="KE-230",
+        defaults={"name": "Rəqəmsal sxemotexnika", "ects": 8, "chair_unit": head_unit(org)},
+    )  # fmt: skip
+
+
 def head_unit(org):
     return OrgUnit.objects.get(organization=org, name__startswith="Kompüter", unit_type="chair")
 
@@ -1181,7 +1189,7 @@ ONLY = os.environ.get("ONLY", "").split()
 for step in (
     people, past_terms, publish_past, syllabus_content, midterms, labs, subject_folders, course_materials, banks, exams, appeals, retake_desk, handover,
     contracts, surveys, student_groups, visa_task, laborant_work, language_levels, letters,
-    office_lessons, cards, holidays, question_texts, *(x for x in EXTRA if x.__name__ in ONLY),
+    office_lessons, cards, holidays, question_texts, load_case, *(x for x in EXTRA if x.__name__ in ONLY),
 ):  # fmt: skip
     if ONLY and step.__name__ not in ONLY:
         continue

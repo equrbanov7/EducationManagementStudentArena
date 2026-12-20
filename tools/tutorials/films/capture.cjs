@@ -56,7 +56,7 @@ class Camera {
   // Brauzer çərçivəsi də HTML-dir: açıq tabların real başlıqları və real ünvan yolu.
   async bar() {
     const tabs = [];
-    for (const p of this.tabs) tabs.push((await p.title()).replace(/\s+/g, " ").trim());
+    for (const p of this.tabs) tabs.push((await p.title().catch(() => p.waitForLoadState("load").then(() => p.title()))).replace(/\s+/g, " ").trim());
     const url = new URL(this.page.url());
     const section = url.searchParams.get("section");
     const address = HOST + url.pathname + (section ? `?section=${section}` : "");
