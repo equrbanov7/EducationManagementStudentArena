@@ -234,7 +234,12 @@ class MixedTeacherScreensTests(_MixedSetup):
         view = teacher.get(reverse("exams:teacher_view_attempt", kwargs=kwargs))
         self.assertEqual(view.status_code, 200)
         self.assertEqual(view.content.decode().count('class="rv-opts"'), 3)
-        for name in ("teacher_exam_detail", "teacher_exam_results", "teacher_questions_bank", "teacher_exam_statistics"):
+        for name in (
+            "teacher_exam_detail",
+            "teacher_exam_results",
+            "teacher_questions_bank",
+            "teacher_exam_statistics",
+        ):
             page = teacher.get(reverse(f"exams:{name}", kwargs={"slug": self.exam.slug}))
             self.assertEqual(page.status_code, 200, name)
         for name in ("test_question_bank", "create_question_bank", "exam_bank_picker"):
