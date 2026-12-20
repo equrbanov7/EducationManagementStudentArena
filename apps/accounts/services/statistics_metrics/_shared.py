@@ -18,7 +18,8 @@ from datetime import date
 
 from django.apps import apps as django_apps
 from django.db.models import Avg, Case, Count, ExpressionWrapper, F, FloatField, OuterRef, Q, Subquery, Sum, Value, When
-from django.db.models.functions import Cast, Coalesce
+from django.db.models.fields.json import KeyTextTransform
+from django.db.models.functions import Cast, Coalesce, Greatest
 
 #: Yekunlaşmış (bal verən) cəhd statusları — `ExamAttempt.STATUS_CHOICES`.
 FINISHED_ATTEMPT_STATUSES = ("submitted", "expired")
@@ -126,13 +127,23 @@ def period_label(period) -> str:
 
 
 def mixed_pct_expression():
-    """«Test + Yazılı» cəhdin faizi: cəm bal ÷ ona düşən sualların balı (başqa formatda NULL)."""
+    """«Test + Yazılı» cəhdin faizi: cəm bal ÷ ona düşən sualların balı (başqa formatda NULL).
+
+    Sualın balı ÇATDIRILMA snapshot-undandır (jurnalla eyni: ``mixed_grading.delivered_max_by_attempt``) — balın
+    sonrakı redaktəsi bitmiş cəhdin faizini dəyişmir; snapshot-suz köhnə cavabda canlı bal götürülür."""
+    points = Greatest(
+        Coalesce(
+            Cast(KeyTextTransform("points", "question_snapshot"), FloatField()),
+            Cast(F("question__points"), FloatField()),
+        ),
+        Value(1.0),
+    )
     delivered = (
         django_apps.get_model("exams", "ExamAnswer")
         .objects.filter(attempt=OuterRef("pk"))
         .order_by()
         .values("attempt")
-        .annotate(total=Sum("question__points"))
+        .annotate(total=Sum(points))
         .values("total")
     )
     percent = ExpressionWrapper(
@@ -172,7 +183,8 @@ def student_visible_result_attempts(attempts_qs, *, now=None):
     ``results_hidden_from_students`` ilə gizlətdiyi imtahanın faiz balını və
     5 dəqiqəlik redaktə pəncərəsi (``REVIEW_EDIT_LOCK_WINDOW``) hələ bağlanmamış yazılı
     qiyməti göstərirdi (nəticə səhifəsi və «Nəticələrim» hər ikisini gizlədir). Test
-    avtomatik qiymətlənir — yalnız «gizlət» seçimi tətbiq olunur.
+    avtomatik qiymətlənir — yalnız «gizlət» seçimi tətbiq olunur; sistemin bağladığı «Test + Yazılı»
+    cəhdi (müəllimsiz, ``graded_by`` boş) də onun kimidir.
     """
     from django.utils import timezone
 
@@ -181,6 +193,7 @@ def student_visible_result_attempts(attempts_qs, *, now=None):
     cutoff = (now or timezone.now()) - REVIEW_EDIT_LOCK_WINDOW
     return attempts_qs.filter(exam__results_hidden_from_students=False).filter(
         Q(exam__exam_type="test")
+        | Q(exam__exam_type="mixed", graded_by__isnull=True)
         | Q(checked_by_teacher=False)
         | Q(teacher_checked_at__isnull=True)
         | Q(teacher_checked_at__lte=cutoff)

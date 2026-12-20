@@ -133746,3 +133746,28 @@ msgstr "{test} test + {written} yazılı soru"
 msgctxt "exams.wizard"
 msgid "Əvvəl test, sonda yazılı suallar — ballar toplanır"
 msgstr "Önce test, sonda yazılı sorular — puanlar toplanır"
+
+msgctxt "accounts.workload_load"
+msgid "Bu kafedraya icazəniz yoxdur"
+msgstr "Bu bölüm için yetkiniz yok"
+
+msgctxt "accounts.workload_load"
+msgid "Bu ada bir neçə kafedra uyğundur — tam adını yazın"
+msgstr "Bu ada birden fazla bölüm uyuyor — tam adını yazın"
+
+#, python-format
+msgctxt "accounts.workload_load"
+msgid "Daha %(count)s sətir göstərilmir."
+msgstr "%(count)s satır daha gösterilmiyor."
+
+msgctxt "exams.teacher.grading"
+msgid "Ballar yadda saxlanıldı, amma yoxlama hələ bitməyib. Bal gözləyən cavab sayı: {count}."
+msgstr "Puanlar kaydedildi, ancak değerlendirme henüz bitmedi. Puan bekleyen cevap sayısı: {count}."
+
+msgctxt "exams.service.mixed_split"
+msgid "Bu imtahanı artıq tələbələr yazıb (cəhd sayı: {count}) — növünü «Test + Yazılı» ilə başqa növ arasında dəyişmək olmaz. Yeni imtahan yaradın."
+msgstr "Öğrenciler bu sınava zaten girdi (deneme sayısı: {count}) — türü «Test + Yazılı sınav» ile başka bir tür arasında değiştirilemez. Yeni bir sınav oluşturun."
+
+msgctxt "exams.service.mixed_split"
+msgid "«Test + Yazılı» imtahan üçün aktiv sual çatmır. Test: {choice} (lazımdır: {choice_needed}), yazılı: {written} (lazımdır: {written_needed})."
+msgstr "«Test + Yazılı sınav» için yeterli aktif soru yok. Test: {choice} (gereken: {choice_needed}), yazılı: {written} (gereken: {written_needed})."

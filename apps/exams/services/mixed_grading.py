@@ -128,10 +128,16 @@ def _load_answers(attempt):
     )
 
 
+def _answered_only_by_attachment(answer) -> bool:
+    """Mətn yazılmayıb, amma fayl / rəsm var — sistem onu oxuya bilmir, balı müəllim verir."""
+    return not normalize_text_answer(answer.text_answer) and (bool(answer.paint_image) or bool(answer.files.all()))
+
+
 def grade_automatic_answers(attempt) -> None:
     """Avtomatik yoxlanılan cavabların balını yaz və cəhdin sayğaclarını yenilə (idempotent).
 
-    Müəllimin artıq dəyişdiyi «konkret cavab» balına toxunulmur (``graded_by`` dolu cəhd)."""
+    Müəllimin artıq dəyişdiyi «konkret cavab» balına toxunulmur (``graded_by`` dolu cəhd). «Konkret cavab»lı suala
+    yalnız fayl / rəsmlə cavab verilibsə bal yazılmır (``None``) — cəhd müəllimi gözləyir."""
     from apps.exams.models import ExamAnswer
     from apps.exams.services.manual_grading import answer_max_points
 
@@ -148,6 +154,8 @@ def grade_automatic_answers(attempt) -> None:
                 continue
             verdict = text_answer_matches(answer.text_answer, key)
         score = answer_max_points(answer) if verdict else 0
+        if not verdict and not is_choice_answer(answer, MIXED_EXAM_TYPE) and _answered_only_by_attachment(answer):
+            score = None
         if answer.teacher_score != score or answer.is_correct != bool(verdict):
             answer.teacher_score = score
             answer.is_correct = bool(verdict)
@@ -181,6 +189,17 @@ def close_if_fully_graded(attempt, *, now=None) -> bool:
     return True
 
 
+def review_incomplete(attempt) -> bool:
+    """«Test + Yazılı» cəhddə müəllimin yoxlayacağı cavab qalıbmı (başqa formatda həmişə ``False``).
+
+    Variantlı və «konkret cavab»lı suallarda bal təhvildən var — «bal yazılıb» cəhdin yoxlandığını demir."""
+    if not is_mixed_exam(attempt.exam):
+        return False
+    from apps.exams.services.empty_attempt_review import ungraded_answer_count
+
+    return ungraded_answer_count(attempt) > 0
+
+
 def finalize_mixed_attempt(attempt) -> None:
     """Təhvil nöqtəsi: avtomatik ballar + (mümkündürsə) yoxlamanın bağlanması. Başqa formatda heç nə etmir."""
     if not is_mixed_exam(attempt.exam):
@@ -200,5 +219,6 @@ __all__ = [
     "is_mixed_exam",
     "mixed_answer_verdicts",
     "normalize_text_answer",
+    "review_incomplete",
     "text_answer_matches",
 ]

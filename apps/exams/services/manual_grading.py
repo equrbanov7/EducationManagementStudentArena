@@ -5,8 +5,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.db import transaction
 from django.utils import timezone
 
-from apps.exams.services.mixed_grading import is_auto_graded_answer
-from apps.exams.services.review_visibility import attempt_review_window_locked
+from apps.exams.services.mixed_grading import is_auto_graded_answer, is_auto_text_answer, review_incomplete
+from apps.exams.services.review_visibility import attempt_review_window_locked, closed_by_system
 
 
 class ManualGradingWindowClosed(Exception):
@@ -49,6 +49,38 @@ def _bounded_integer_score(score, *, max_points):
 def _attempt_score_from_answers(attempt):
     scores = [score for score in attempt.answers.values_list("teacher_score", flat=True) if score is not None]
     return (sum(scores), True) if scores else (None, False)
+
+
+def is_score_locked(answer, attempt, *, system_closed=None) -> bool:
+    """Müəllim bu cavabın balını / rəyini dəyişə bilmirmi («Test + Yazılı»).
+
+    Variantlı sualın balını yalnız açar verir. Sistemin bağladığı cəhddə isə yalnız «konkret cavab»lı sual
+    düzəldilir: qalan yazılı suallar cavabsızdır (cavab olsaydı cəhd müəllimi gözləyərdi)."""
+    if is_auto_graded_answer(answer, attempt.exam.exam_type):
+        return True
+    system_closed = closed_by_system(attempt) if system_closed is None else system_closed
+    return system_closed and not is_auto_text_answer(answer)
+
+
+def _settle_attempt(attempt, *, grader, total_score, checked, now):
+    """Cavab balları yazıldıqdan sonra cəhdin xülasəsi.
+
+    «Test + Yazılı»da məzmunlu cavab yoxlanmamış qalıbsa yoxlama AÇIQ qalır: qismən cəm nə tələbəyə, nə jurnala
+    düşür, müəllim qalan cavabları istənilən vaxt yoxlayır. Sonuncu cavab yoxlananda cəhd adi yolla bağlanır."""
+    if review_incomplete(attempt):
+        attempt.teacher_score = None
+        attempt.checked_by_teacher = False
+        attempt.teacher_checked_at = None
+        update_fields = ["teacher_score", "checked_by_teacher", "teacher_checked_at"]
+        if attempt.graded_by_id is None and grader is not None:
+            # Dövri tapşırıq müəllimin dəyişdiyi «konkret cavab» balını avtomatik balla əvəz etməsin.
+            attempt.graded_by = grader
+            update_fields.append("graded_by")
+        attempt.save(update_fields=update_fields)
+        return
+    if closed_by_system(attempt):
+        attempt.teacher_checked_at = None  # sistemin bağladığı cəhdə ilk düzəliş — 5 dəqiqə indidən sayılır
+    _mark_attempt_graded(attempt, grader=grader, total_score=total_score, checked=checked, now=now)
 
 
 def _mark_attempt_graded(attempt, *, grader, total_score, checked, now):
@@ -146,8 +178,8 @@ def apply_single_answer_grade(*, answer_id, score, grader=None, feedback=None, c
     _ensure_gradeable(attempt, now=now)
 
     answer = ExamAnswer.objects.select_for_update().select_related("question").get(pk=answer_id)
-    if is_auto_graded_answer(answer, attempt.exam.exam_type):
-        return answer  # «Test + Yazılı»: variantlı sualın balını yalnız açar verir
+    if is_score_locked(answer, attempt):
+        return answer
     max_points = answer_max_points(answer)
     bounded_score = _bounded_integer_score(score, max_points=max_points)
     previous_score = answer.teacher_score
@@ -171,7 +203,7 @@ def apply_single_answer_grade(*, answer_id, score, grader=None, feedback=None, c
         _log_score_changes(attempt, grader=grader, events=[event])
 
     total_score, any_score = _attempt_score_from_answers(attempt)
-    _mark_attempt_graded(
+    _settle_attempt(
         attempt,
         grader=grader,
         total_score=total_score,
@@ -236,7 +268,7 @@ def apply_manual_grading(*, attempt_id, grader, payload, current_time=None):
     attempt = ExamAttempt.objects.select_for_update().get(pk=attempt_id)
     _ensure_gradeable(attempt, now=now)
 
-    exam_type = attempt.exam.exam_type
+    system_closed = closed_by_system(attempt)
     answers = list(attempt.answers.select_for_update().select_related("question").order_by("id"))
     grade_events = []
     changed_answers = []
@@ -252,8 +284,9 @@ def apply_manual_grading(*, attempt_id, grader, payload, current_time=None):
         previous_score = answer.teacher_score
         previous_feedback = answer.teacher_feedback or ""
 
-        # «Test + Yazılı»: variantlı sualın balını yalnız açar verir — POST-dakı dəyər nəzərə alınmır.
-        if score_key not in payload or is_auto_graded_answer(answer, exam_type):
+        # «Test + Yazılı»: kilidli sualın (variantlı …) POST-dakı dəyəri nəzərə alınmır.
+        locked = is_score_locked(answer, attempt, system_closed=system_closed)
+        if score_key not in payload or locked:
             score = previous_score
         else:
             score_raw = (payload.get(score_key) or "").strip()
@@ -266,7 +299,9 @@ def apply_manual_grading(*, attempt_id, grader, payload, current_time=None):
                     score = 0
                 score = min(max(0, score), max_points)
 
-        feedback = (payload.get(feedback_key) or "").strip() if feedback_key in payload else previous_feedback
+        feedback = previous_feedback
+        if feedback_key in payload and not locked:
+            feedback = (payload.get(feedback_key) or "").strip()
 
         if score is not None:
             total_score += score
@@ -309,7 +344,7 @@ def apply_manual_grading(*, attempt_id, grader, payload, current_time=None):
         # 2026-08 auditi (G8): əsas müəllim yoxlama UI-ı cəhdin xülasəsini
         # ƏL İLƏ yazırdı və `_mark_attempt_graded`-i keçirdi → verilən bal
         # jurnala heç vaxt sync olmurdu. İndi eyni ortaq yoldan keçir.
-        _mark_attempt_graded(
+        _settle_attempt(
             attempt,
             grader=grader,
             total_score=total_score if any_score else None,
@@ -328,4 +363,5 @@ __all__ = [
     "apply_manual_grading",
     "apply_single_answer_grade",
     "grading_complete",
+    "is_score_locked",
 ]

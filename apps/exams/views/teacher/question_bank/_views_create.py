@@ -15,6 +15,7 @@ from apps.exams.models import ExamQuestion, QuestionBlock
 from apps.exams.services.access_policy import _ensure_teacher, ensure_can_manage_exam_questions
 from apps.exams.services.coding_definition import sync_coding_questions_for_exam
 from apps.exams.services.language_variants import ensure_default_variant
+from apps.exams.services.mixed_split import total_count_error
 from apps.exams.views.shared.breadcrumbs import exam_breadcrumbs
 from apps.exams.views.shared.tenant import get_teacher_exam_or_404
 from core.http_ids import parse_int
@@ -189,6 +190,15 @@ def _apply_question_bank_post(request, exam, navigation_query):
     # 2. Ümumi sual sayını yenilə
     random_count = _optional_non_negative_int(request.POST.get("random_question_count"))
     if random_count is not None:
+        split_problem = total_count_error(exam, random_count)
+        if split_problem:
+            messages.error(request, split_problem)
+            return redirect(
+                _append_navigation_query(
+                    reverse("exams:create_question_bank", kwargs={"slug": exam.slug}),
+                    navigation_query,
+                )
+            )
         exam.random_question_count = random_count
         exam.save()
 

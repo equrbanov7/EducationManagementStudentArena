@@ -21,6 +21,7 @@ from apps.exams.services.import_media import (
     clear_stash,
 )
 from apps.exams.services.language_variants import ensure_default_variant
+from apps.exams.services.mixed_split import total_count_error
 from apps.exams.services.option_order import relabel_options_by_creation_order, shuffled_option_rows
 from apps.exams.services.visual_import_upload import prepare_question_upload
 from apps.exams.views.shared.tenant import get_teacher_exam_or_404
@@ -290,6 +291,13 @@ def test_question_bank(request, slug):
             )
         except RuntimeError as exc:
             messages.error(request, str(exc))
+
+    if action == "save":
+        # «Test + Yazılı»: ümumi say yazılı saydan çox qalmalıdır — uyğunsuzdursa heç nə yazılmır, mətn səhifədə qalır.
+        split_problem = total_count_error(exam, rq_post) if rq_post.isdigit() else ""
+        if split_problem:
+            messages.error(request, split_problem)
+            action = "preview"
 
     # 5) SAVE
     if action == "save":

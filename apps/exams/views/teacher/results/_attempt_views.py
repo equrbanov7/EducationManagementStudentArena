@@ -14,8 +14,10 @@ from django.views.decorators.http import require_http_methods
 
 from apps.exams.models import ExamAttempt
 from apps.exams.services.access_policy import _ensure_can_view_attempt_results, _ensure_teacher
+from apps.exams.services.empty_attempt_review import ungraded_answer_count
+from apps.exams.services.manual_grading import is_score_locked
 from apps.exams.services.midterm_journal_sync import grading_note_state
-from apps.exams.services.mixed_grading import is_auto_graded_answer
+from apps.exams.services.mixed_grading import is_auto_graded_answer, is_mixed_exam
 from apps.exams.services.result_calculation import calculate_test_attempt_result
 from apps.exams.services.retention import delete_retention_safe_attempts
 from apps.exams.services.review_visibility import attempt_review_window_locked as _attempt_review_window_locked
@@ -323,6 +325,18 @@ def teacher_check_attempt(request, slug, attempt_id):
             )
             return redirect(view_attempt_url)
 
+        remaining = ungraded_answer_count(attempt) if is_mixed_exam(exam) else 0
+        if remaining:
+            # «Test + Yazılı»: ballar yazıldı, amma yoxlama açıqdır — tələbəyə bildiriş getmir, müəllim səhifədə qalır.
+            messages.warning(
+                request,
+                pgettext(
+                    "exams.teacher.grading",
+                    "Ballar yadda saxlanıldı, amma yoxlama hələ bitməyib. Bal gözləyən cavab sayı: {count}.",
+                ).format(count=remaining),
+            )
+            return redirect(request.get_full_path())
+
         if grading_changed:
             notify_student_about_feedback(
                 task=exam,
@@ -339,6 +353,7 @@ def teacher_check_attempt(request, slug, attempt_id):
     for item in qa_list:
         if item["is_choice"]:
             annotate_choices(item)
+        item["score_locked"] = is_score_locked(item["answer"], attempt)
     context = {
         "exam": exam,
         "attempt": attempt,

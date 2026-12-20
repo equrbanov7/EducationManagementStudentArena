@@ -18,6 +18,7 @@ from django.utils.translation import pgettext
 
 from apps.exams.constants import DEFAULT_EXAM_LANGUAGE, EXAM_LANGUAGE_CHOICES, EXAM_LANGUAGE_VALUES
 from apps.exams.models import ExamLanguageVariant, ExamQuestion, ExamQuestionOption
+from apps.exams.services.mixed_split import total_count_error
 from apps.exams.services.option_order import relabel_options_by_creation_order, shuffled_option_rows
 from apps.exams.services.utils import _effective_needed_count
 
@@ -202,6 +203,9 @@ def create_variant(exam, language, *, display_name="", question_count_override=N
     language = (language or "").strip().lower()
     if language not in EXAM_LANGUAGE_VALUES:
         raise ValidationError(pgettext("exams.service.language.error", "invalid_language"))
+    split_problem = total_count_error(exam, question_count_override)
+    if split_problem:
+        raise ValidationError(split_problem)
 
     variant, created = exam.language_variants.get_or_create(
         language=language,

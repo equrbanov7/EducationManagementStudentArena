@@ -44,6 +44,8 @@ FORM_LABELS = {
 }
 
 #: Statistika səhifəsinin «İmtahan forması» dəyəri → forma açarı (``coding`` = onlayn praktiki imtahan).
+#: ``mixed`` («Test + Yazılı») test sayılır: midterm tərəfi onlayn cəhdi həmişə «test» yazır, yekun dəst isə
+#: ``final_results.ONLINE_KIND`` ilə eyni qalmalıdır.
 FORMAT_TO_FORM = {
     "test": FORM_TEST,
     "written": FORM_WRITTEN,

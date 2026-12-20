@@ -134858,3 +134858,28 @@ msgstr "{test} тестовых + {written} письменных вопросо�
 msgctxt "exams.wizard"
 msgid "Əvvəl test, sonda yazılı suallar — ballar toplanır"
 msgstr "Сначала тест, в конце письменные вопросы — баллы суммируются"
+
+msgctxt "accounts.workload_load"
+msgid "Bu kafedraya icazəniz yoxdur"
+msgstr "У вас нет доступа к этой кафедре"
+
+msgctxt "accounts.workload_load"
+msgid "Bu ada bir neçə kafedra uyğundur — tam adını yazın"
+msgstr "Этому названию соответствуют несколько кафедр — укажите полное название"
+
+#, python-format
+msgctxt "accounts.workload_load"
+msgid "Daha %(count)s sətir göstərilmir."
+msgstr "Ещё строк не показано: %(count)s."
+
+msgctxt "exams.teacher.grading"
+msgid "Ballar yadda saxlanıldı, amma yoxlama hələ bitməyib. Bal gözləyən cavab sayı: {count}."
+msgstr "Баллы сохранены, но проверка ещё не завершена. Ответов без балла: {count}."
+
+msgctxt "exams.service.mixed_split"
+msgid "Bu imtahanı artıq tələbələr yazıb (cəhd sayı: {count}) — növünü «Test + Yazılı» ilə başqa növ arasında dəyişmək olmaz. Yeni imtahan yaradın."
+msgstr "Студенты уже сдавали этот экзамен (попыток: {count}) — его тип нельзя менять между «Тест + Письменный» и другим типом. Создайте новый экзамен."
+
+msgctxt "exams.service.mixed_split"
+msgid "«Test + Yazılı» imtahan üçün aktiv sual çatmır. Test: {choice} (lazımdır: {choice_needed}), yazılı: {written} (lazımdır: {written_needed})."
+msgstr "Для экзамена «Тест + Письменный» не хватает активных вопросов. Тестовых: {choice} (нужно: {choice_needed}), письменных: {written} (нужно: {written_needed})."

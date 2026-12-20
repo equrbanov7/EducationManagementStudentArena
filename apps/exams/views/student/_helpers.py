@@ -14,6 +14,7 @@ from apps.exams.navigation import (  # noqa: F401
     safe_same_origin_redirect_path,
     student_exams_home_url,
 )
+from apps.exams.services.review_visibility import closed_by_system
 from core.helpers import REVIEW_EDIT_LOCK_WINDOW
 from core.tenancy import request_has_active_organization_context, restore_request_organization_from_profile
 
@@ -65,7 +66,9 @@ def annotate_attempt_result_visibility(attempts, *, current_time=None):
         if result_hidden_by_teacher:
             can_view_result = False
         elif attempt.exam.exam_type not in {"test", "coding"}:
-            if attempt.checked_by_teacher:
+            if closed_by_system(attempt):
+                can_view_result = True  # «Test + Yazılı» tam avtomatik yoxlanıb — test kimi dərhal görünür
+            elif attempt.checked_by_teacher:
                 if attempt.teacher_checked_at:
                     reveal_at = attempt.teacher_checked_at + REVIEW_EDIT_LOCK_WINDOW
                     can_view_result = now >= reveal_at

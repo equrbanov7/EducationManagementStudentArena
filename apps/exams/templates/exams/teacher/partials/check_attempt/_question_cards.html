@@ -6,7 +6,7 @@ yeniləyir. `.data-store` dialoq üçün mətn mənbəyidir (köhnə JS müqavil
 {% endcomment %}
 {% for item in qa_list %}
 {% with q=item.question ans=item.answer %}
-<li class="tca-q" id="tca-q-{{ q.id }}" data-tca-q data-question-id="{{ q.id }}" data-index="{{ forloop.counter }}"{% if item.is_choice %} data-tca-auto="1"{% endif %}
+<li class="tca-q" id="tca-q-{{ q.id }}" data-tca-q data-question-id="{{ q.id }}" data-index="{{ forloop.counter }}"{% if item.score_locked %} data-tca-auto="1"{% endif %}
     data-has-answer="{% if item.has_answer_content %}1{% else %}0{% endif %}"
     data-state="{% if ans and ans.teacher_score is not None %}scored{% elif item.has_answer_content %}pending{% else %}empty{% endif %}"
     aria-labelledby="tca-q-{{ q.id }}-title">
@@ -30,7 +30,7 @@ yeniləyir. `.data-store` dialoq üçün mətn mənbəyidir (köhnə JS müqavil
             {% endif %}
         </span>
         {% if item.is_choice or item.is_auto_text %}<span class="ems-badge ems-badge--info">{% trans "Avtomatik" context "exams.teacher.grading" %}</span>{% endif %}
-        {% if not item.is_choice %}
+        {% if not item.score_locked %}
         <button type="button" class="ems-btn ems-btn--sm tca-q__open" data-tca-open="{{ q.id }}"
                 aria-label="{% blocktrans trimmed with n=forloop.counter context 'exams.teacher.grading' %}Sual {{ n }}: ətraflı bax və AI ilə qiymətləndir{% endblocktrans %}">
             <i class="fas fa-up-right-and-down-left-from-center" aria-hidden="true"></i><span>{% trans "Ətraflı" context "exams.teacher.grading" %}</span>
@@ -139,8 +139,8 @@ yeniləyir. `.data-store` dialoq üçün mətn mənbəyidir (köhnə JS müqavil
         {% endif %}
     </div>
 
-    {% if item.is_choice %}
-    {# «Test + Yazılı»: balı açar verir — ad yoxdur (POST edilmir), JS yalnız cəmi üçün oxuyur. #}
+    {% if item.score_locked %}
+    {# «Test + Yazılı»: balı açar verir (sistemin bağladığı cəhddə cavabsız yazılı sual da kilidlidir) — ad yoxdur (POST edilmir), JS yalnız cəmi üçün oxuyur. #}
     <input type="hidden" id="hidden_score_{{ q.id }}" value="{{ ans.teacher_score|default_if_none:0 }}">
     {% else %}
     <div class="tca-q__grade">
