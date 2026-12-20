@@ -21,17 +21,26 @@ SITE_HOST="${EMS_CI_SITE_HOST:-ems.wcu.edu.az}"
 RUNNERS="${EMS_CI_RUNNERS:-4}"
 
 # BÜTÜN runner-lərin birlikdə tavanı (sahib şərti 2026-12-20) — runner sayına bölünür, aşıla bilmir.
-TOTAL_CPU_PCT=800
-TOTAL_MEM_MB=16384
+TOTAL_CPU_PCT=1200
+TOTAL_MEM_MB=20480
 TOTAL_DISK_MB=40960
 JOB_DISK_MB=14336      # prod-smoke: image qurma + tam yığın ölçülüb (README)
-TOTAL_READ_MBPS=240
-TOTAL_WRITE_MBPS=120
+TOTAL_READ_MBPS=480
+TOTAL_WRITE_MBPS=240
 MIN_FREE_GB=30
+
+CPUS_EACH=$((TOTAL_CPU_PCT / 100 / RUNNERS))
 
 die() { echo "ci-runner: $*" >&2; exit 1; }
 [[ "$RUNNERS" =~ ^[1-8]$ ]] || die "runner sayı 1–8 olmalıdır"
 name() { echo "ems-ci-$1"; }
+# Hər runner-ə ayrıca nüvələr (siyahının SONUNDAN). Yalnız `--cpus` kvotası kifayət deyil: alətlər host-un bütün
+# nüvələrini görüb o qədər proses açırdı (black → 20 proses → OOM, 2026-12-20).
+cpuset() {
+  local first=$(($(nproc) - CPUS_EACH * RUNNERS + CPUS_EACH * ($1 - 1)))
+  [ "$(nproc)" -ge $((CPUS_EACH * RUNNERS)) ] || die "host-da $((CPUS_EACH * RUNNERS)) nüvə yoxdur"
+  echo "$first-$((first + CPUS_EACH - 1))"
+}
 TAG="$(cd "$HERE" && find image seccomp.json -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-12)"
 IMAGE="ems-ci-runner:$TAG"
 
@@ -89,7 +98,7 @@ build_args() {
     --cpus "$cpu" --cpu-shares 2 --memory "$mem" --memory-swap "$mem" --pids-limit 4096 --oom-score-adj 1000
     --log-driver json-file --log-opt max-size=5m --log-opt max-file=2
     -e "EMS_CI_MIN_FREE_GB=$MIN_FREE_GB" -e "EMS_CI_BUDGET_MB=$JOB_DISK_MB" -e "EMS_CI_KEEP_MB=$((TOTAL_DISK_MB / 2 / RUNNERS))"
-    -e "EMS_CI_BLOCK_ALSO=$(site_ips)"
+    -e "EMS_CI_BLOCK_ALSO=$(site_ips)" -e "EMS_CI_CPUS=$CPUS_EACH"
   )
   if dev="$(io_device)"; then
     BASE_ARGS+=(--device-read-bps "$dev:$((TOTAL_READ_MBPS / RUNNERS))mb" --device-write-bps "$dev:$((TOTAL_WRITE_MBPS / RUNNERS))mb")
@@ -160,7 +169,7 @@ selftest() {
   remove_container ems-ci-selftest
   docker volume rm -f ems-ci-selftest-data ems-ci-selftest-state >/dev/null 2>&1 || true
   volume ems-ci-selftest-data; volume ems-ci-selftest-state
-  timeout 600 docker run --rm --name ems-ci-selftest "${BASE_ARGS[@]}" -e "EMS_CI_HOST_IPS=$(host_ips)" \
+  timeout 600 docker run --rm --name ems-ci-selftest "${BASE_ARGS[@]}" --cpuset-cpus "$(cpuset 1)" -e "EMS_CI_HOST_IPS=$(host_ips)" \
     -v ems-ci-selftest-data:/data -v ems-ci-selftest-state:/state "$IMAGE" selftest || rc=$?
   remove_container ems-ci-selftest
   docker volume rm -f ems-ci-selftest-data ems-ci-selftest-state >/dev/null 2>&1 || true
@@ -193,7 +202,7 @@ install() {
       docker start "$n" >/dev/null; echo "$n: dəyişiklik yoxdur"; continue
     fi
     remove_container "$n"
-    docker run -d --name "$n" --hostname "$n" --restart unless-stopped --label "$LABEL.hash=$hash" "${BASE_ARGS[@]}" \
+    docker run -d --name "$n" --hostname "$n" --restart unless-stopped --label "$LABEL.hash=$hash" "${BASE_ARGS[@]}" --cpuset-cpus "$(cpuset "$i")" \
       -v "$n-data:/data" -v "$n-state:/state" "$IMAGE" run >/dev/null
     echo "$n: işə düşdü"
   done

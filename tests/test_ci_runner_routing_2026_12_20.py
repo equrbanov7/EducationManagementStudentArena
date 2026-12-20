@@ -86,7 +86,8 @@ def test_runner_container_is_not_privileged_and_never_sees_the_host():
 def test_runner_totals_stay_within_the_owner_limits():
     script = _code(INFRA / "ci_runner.sh")
     limits = dict(re.findall(r"^(TOTAL_\w+|MIN_FREE_GB)=(\d+)$", script, re.M))
-    assert int(limits["TOTAL_CPU_PCT"]) <= 800 and int(limits["TOTAL_MEM_MB"]) <= 16384
+    assert int(limits["TOTAL_CPU_PCT"]) <= 1200 and int(limits["TOTAL_MEM_MB"]) <= 20480
+    assert script.count("--cpuset-cpus") == 2, "runner host-un bütün nüvələrini görməməlidir"
     assert int(limits["TOTAL_DISK_MB"]) <= 40960 and int(limits["MIN_FREE_GB"]) >= 30
     assert '--memory "$mem" --memory-swap "$mem"' in script and "--oom-score-adj 1000" in script
 

@@ -9,6 +9,7 @@ tcp() { timeout 4 bash -c "exec 3<>/dev/tcp/$1/$2"; }
 
 echo "kernel $(uname -r); uid_map: $(tr -s ' ' </proc/self/uid_map | tr '\n' ';')"
 check "alətlər" bash -c 'for t in git gh jq curl node npm psql pg_dump tesseract shellcheck nginx sshd msgfmt gpg openssl flock zstd lsb_release gcc; do PATH=$PATH:/usr/sbin command -v $t >/dev/null || { echo "yoxdur: $t"; exit 1; }; done; tesseract --list-langs | grep -qx aze'
+check "nüvə sayı yalnız runner-inkidir" bash -c '[ "$(nproc)" = "$EMS_CI_CPUS" ] && [ "$(python3 -c "import os; print(os.cpu_count())")" = "$EMS_CI_CPUS" ]'
 check "sudo (runner → daxili root)" run sudo -n true
 check "docker info (runner)" run docker info
 check "konteyner" run docker run --rm alpine:3.22 true
