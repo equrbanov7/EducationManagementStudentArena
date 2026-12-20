@@ -344,7 +344,7 @@ Rollar `foreign_students_head` (55) / `foreign_students_staff` (50), UNIT; şabl
 - **Dekan / dekan müavini:** ＋ `student.movement` (dekanda `people.manage_academic` / `student.registry_view` əvvəldən
   var idi; müavinə üçü də) — fakültəsinin tələbəsini dondurur / bərpa edir / uzaqlaşdırır / məzun edir / qrupunu dəyişir.
   Müavinə əlavə `unit.group_manage` (tələbə əlavə et, «Qrupu dəyiş», starosta). Müavində `member.invite` / `member.edit`
-  / `unit.edit` / `journal.reassign` YOXDUR. Tyutor / koordinator — 2026-11-29 bölməsinə bax.
+  / `unit.edit` YOXDUR (`journal.reassign` 2026-12-20-dən var). Tyutor / koordinator — 2026-11-29 bölməsinə bax.
 - **`dean_office_assistant` «Dekanlıq laborantı»** (58, UNIT — fakültə): «Qruplar» (baxış + idarə), `journal.roster`,
   hərəkət açarları, «Tələbə reyestri», «Tarixçə», cədvəl (baxış + idarə), «Dekanlıq» müraciətləri, kataloq oxusu.
   Dərs yükü, sillabus / sual təsdiqi, üzv idarəsi yoxdur. Heyət siyahısında fakültə / məktəb / dekanlıq bölməsindəki
@@ -375,6 +375,18 @@ verək … dekanlıq işçisində də, dekanlıq laborantında da … proqram ko
 - Əmr № + tarix, `StudentMovement` sətri, audit (`people.student_movement`), bildiriş — RİM ilə eyni xidmət.
 - Prod: dekanlıq laborantlarının `lab_assistant` → `dean_office_assistant` köçürülməsi
   (`reassign_dean_office_laborants_20261127`) bu dalğada tətbiq olunur.
+
+## Laborant və dekanlıq işçiləri: cədvəl, fənn təhvili — 2026-12-20 (əl ilə qeyd)
+
+Sahib: «fənn təhvilini laborant edə bilməlidir, kafedra müdiri də, dekanlıq işçiləri də … cədvəl idarəetməsini hələlik
+kafedra müdiri və laborantlarda da açaq». Şablon `apps/organizations/permissions_chair_desk.py`, mövcud tenantlar
+`organizations/0103`. Kafedra müdirində və dekanda açarlar əvvəldən var idi.
+
+| rol | `schedule.manage` | `journal.reassign` | əhatə |
+|---|---|---|---|
+| `lab_assistant` | **＋** | **＋** | öz kafedrası |
+| `vice_dean` | vardı | **＋** | öz fakültəsi |
+| `dean_office_assistant` | vardı | **＋** | öz fakültəsi |
 
 ## Tələlər (skriptdə həll olunub — silməyin)
 

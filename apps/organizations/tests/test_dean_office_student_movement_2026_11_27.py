@@ -88,12 +88,13 @@ class RoleTemplateTest(DeanOfficeBase):
             for key in (key for key in permissions if not key.endswith("*")):
                 self.assertIn(key, catalog, f"{name}: {key}")
         self.assertIn("unit.group_manage", templates["vice_dean"]["permissions"])
-        for key in ("member.invite", "member.edit", "unit.edit", "journal.reassign"):
+        for key in ("member.invite", "member.edit", "unit.edit"):
             self.assertNotIn(key, templates["vice_dean"]["permissions"])
         doa = templates[DEAN_OFFICE_ASSISTANT_ROLE]
         # 2026-12-01: `course.oversee` (kurslara nəzarət baxışı) sonradan öz miqrasiyası ilə verilir — organizations 0094.
         # 2026-12-08: fakültənin «Yük bölgüsü» — öz miqrasiyası ilə (organizations 0097, ``permissions_faculty_workload``).
-        frozen = set(doa["permissions"]) - {"course.oversee"} - set(FACULTY_WORKLOAD_KEYS)
+        # 2026-12-20: fənn təhvili — öz miqrasiyası ilə (organizations 0103, ``permissions_chair_desk``).
+        frozen = set(doa["permissions"]) - {"course.oversee", "journal.reassign"} - set(FACULTY_WORKLOAD_KEYS)
         self.assertIn("course.oversee", doa["permissions"])
         self.assertEqual(frozen, set(MIGRATION._PERMISSIONS))
         self.assertEqual(frozen, set(DEAN_OFFICE_ASSISTANT_PERMISSIONS))
