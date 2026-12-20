@@ -4,7 +4,9 @@
 #
 # Copies to an OFF-HOST restic repository (encrypted client-side, deduplicated):
 #   1. ./backups/postgres            postgres-backup sidecar: ONLY the newest dump by default
-#                                    (restic keeps the history itself; see OFFSITE_SIDECAR_SCOPE)
+#                                    (restic keeps the history itself; see OFFSITE_SIDECAR_SCOPE),
+#                                    streamed as PLAIN SQL → /postgres-sidecar/emsarena.sql, so
+#                                    unchanged data is deduplicated night to night
 #   2. /var/backups/emsarena         db_backup.sh timestamped dumps
 #   3. the `media_data` volume        exam answer files, uploaded documents, correction scans
 # then applies retention (forget --prune) and writes a Prometheus textfile
@@ -132,6 +134,8 @@ EOF
 # ── restic invocation (docker image or host binary) ─────────────────────────
 MOUNTS=()      # docker mode: -v source:target:ro
 PATHS=()       # paths passed to `restic backup`
+LATEST_DUMP="" # newest *.sql.gz, streamed decompressed (OFFSITE_SIDECAR_SCOPE=latest)
+DUMP_NAME=/postgres-sidecar/emsarena.sql   # fixed name: one snapshot series for retention
 
 restic_cmd() {
   if [ "$MODE" = host ]; then
@@ -199,26 +203,28 @@ newest_dump() {
   find "$1" -type f -name '*.sql.gz' -exec ls -t {} + 2>/dev/null | head -n 1
 }
 
-# 2026-12-20 (sahib): off-site-a hər gecə yalnız ƏN SON dump gedir. Sidecar 7 gün + 4 həftə +
-# aylıq nüsxə saxlayır (hər biri ~0,9 GB gzip, bir-biri ilə dedup olmur) — hamısını göndərmək
-# B2-nin 10 GB həddini ilk gecə doldurdu. Tarixçəni restic özü saxlayır (KEEP_DAILY/WEEKLY/MONTHLY).
-add_latest_dump() {
-  # $1 label  $2 host dir  $3 container dir
-  local f name age
+# 2026-12-20 (sahib): off-site-a hər gecə yalnız ƏN SON dump gedir — sidecar-ın bütün ağacı
+# (~21 GB) B2-nin 10 GB həddini ilk gecə doldurdu. Tarixçəni restic özü saxlayır (KEEP_*).
+# gzip axını hər gecə başdan-başa dəyişir və dedup olunmur (17 nüsxə × ~0,9 GB yenə həddi aşardı),
+# ona görə dump açılmış halda ötürülür: restic dəyişməyən hissəni təkrar yükləmir, özü sıxır (zstd).
+find_latest_dump() {
+  # $1 label  $2 host dir
+  local f age
   [ -n "$2" ] || { log "source $1: skipped (explicitly empty)"; return 0; }
   [ -d "$2" ] || { log "ERROR: source $1: directory $2 not found"; return 1; }
   f="$(newest_dump "$2")"
   [ -n "$f" ] && [ -f "$f" ] || { log "ERROR: source $1: no *.sql.gz dump under $2"; return 1; }
   age=$(( ( $(date +%s) - $(date -r "$f" +%s 2>/dev/null || date +%s) ) / 3600 ))
   if [ "$age" -gt 36 ]; then log "WARNING: source $1: newest dump is ${age} h old ($f)"; fi
+  # Pozuq/yarımçıq arxiv axında «uğurlu» qısa nüsxə kimi görünərdi — əvvəlcə yoxlanır.
+  gzip -t "$f" 2>/dev/null || { log "ERROR: source $1: $(basename "$f") is corrupt (gzip -t)"; return 1; }
   log "source $1: newest dump only — $(basename "$f")"
-  if [ "$MODE" = host ]; then
-    PATHS+=("$f")
-  else
-    name="$(basename "$f")"
-    MOUNTS+=(-v "$f:$3/$name:ro")
-    PATHS+=("$3/$name")
-  fi
+  LATEST_DUMP="$f"
+}
+
+backup_latest_dump() {
+  gzip -dc "$LATEST_DUMP" | restic_cmd backup --host "$HOST_TAG" --tag emsarena \
+    --stdin --stdin-filename "$DUMP_NAME"
 }
 
 prepare_sources() {
@@ -226,7 +232,7 @@ prepare_sources() {
   if [ "$SIDECAR_SCOPE" = all ]; then
     add_source postgres-sidecar "$SIDECAR_DUMPS" /backup/postgres-sidecar || ok=1
   else
-    add_latest_dump postgres-sidecar "$SIDECAR_DUMPS" /backup/postgres-sidecar || ok=1
+    find_latest_dump postgres-sidecar "$SIDECAR_DUMPS" || ok=1
   fi
   # db_backup.sh timer is optional: a MISSING default dir is skipped with a note;
   # an explicitly configured OFFSITE_HOST_DUMPS that is missing is an error.
@@ -278,9 +284,16 @@ run_backup() {
   if ! prepare_sources; then
     rc=1
   fi
-  if [ "${#PATHS[@]}" -eq 0 ]; then
+  if [ "${#PATHS[@]}" -eq 0 ] && [ -z "$LATEST_DUMP" ]; then
     log "ERROR: nothing to back up"; rc=1
-  else
+  fi
+  if [ -n "$LATEST_DUMP" ]; then
+    log "backup → repository (mode=$MODE, host=$HOST_TAG): $DUMP_NAME"
+    if ! backup_latest_dump >>"$LOG" 2>&1; then
+      log "ERROR: restic backup of the DB dump failed (details in $LOG)"; rc=1
+    fi
+  fi
+  if [ "${#PATHS[@]}" -gt 0 ]; then
     log "backup → repository (mode=$MODE, host=$HOST_TAG): ${PATHS[*]}"
     if ! restic_cmd backup --host "$HOST_TAG" --tag emsarena --exclude-caches "${PATHS[@]}" >>"$LOG" 2>&1; then
       log "ERROR: restic backup failed (details in $LOG)"; rc=1
