@@ -1,0 +1,164 @@
+{
+  "name": "tour-ikt-rehber",
+  "title": "RİM rəhbəri — kabinetə ümumi baxış",
+  "audience": "Rəqəmsal İnkişaf Mərkəzinin (RİM) rəhbəri",
+  "summary": "RİM rəhbərinin kabineti başdan-başa: hər bölmə nə üçündür və nə vaxt lazım olur.",
+  "role": "ikt_rehber",
+  "user": "rim.rehberi",
+  "chapters": [
+    {
+      "id": "dashboard", "section": "dashboard", "title": "Kabinetlə tanışlıq", "covers": ["dashboard"],
+      "beats": [
+        {"say": "Salam! Gəlin Rəqəmsal İnkişaf Mərkəzinin rəhbəri üçün hazırlanmış kabinetə birlikdə baxaq. Qısaca desək, universitetdə elektron sistemlə bağlı nə varsa, axırda gəlib sizə çıxır: hesablar, jurnallar, rollar, müraciətlər və sistemin öz qaydaları."},
+        {"say": "Bu, {a}ana səhifədir. Səhər kabineti açanda buradan başlamaq rahatdır: neçə müraciət cavab gözləyir, sillabus növbəsində nə var, yük bölgüsü hansı mərhələdədir. {b}Bir az aşağı düşsək, hər mövzunun öz kartı var və kartın altındakı keçid sizi birbaşa həmin bölməyə aparır.", "do": {"a": [{"point": {"sel": "[data-profile-section-panel].is-active .ems-kpi >> nth=0"}}], "b": [{"scroll": 330}, {"point": {"sel": ".dash-card__link >> nth=0"}}]}},
+        {"say": "{a}Solda isə menyudur. Bölmələr çoxdur, ona görə də mövzular üzrə qruplaşdırılıb. Hamısını yadda saxlamağa ehtiyac yoxdur: {b}yuxarıdakı axtarışa sözün bir hissəsini yazırsınız və menyuda yalnız uyğun bölmələr qalır.", "do": {"a": ["top", {"point": {"sel": "#profileSidebar details.sidebar-group > summary >> nth=0", "fx": 0.4}}], "b": [{"type": {"sel": "#sidebarFilter", "text": "jurnal"}}]}},
+        {"say": "Bir şeyi də {a}əvvəlcədən göstərim. Sağ yuxarıdakı «İstifadəçi profilinə bax» düyməsi ilə istənilən adamı seçib kabinetini onun gözü ilə görə bilərsiniz. Kimsə zəng vurub «məndə belə görünür» deyəndə bu, çox vaxt aparan izahatı əvəz edir.", "do": {"a": [{"clear": "#sidebarFilter"}, {"click": "#viewAsToggle"}]}}
+      ]
+    },
+    {
+      "id": "everyday", "section": "notifications", "title": "Bildirişlər, elanlar və sorğular", "covers": ["notifications", "announcements", "surveys-inbox", "publish-notification"],
+      "beats": [
+        {"say": "Menyunun birinci hissəsi hamıda var, amma sizdə bir az genişdir. {a}Bildirişlər sizə aid hadisələri toplayır: yeni müraciət, təsdiq gözləyən sənəd, dəyişən cədvəl.", "do": {"a": [{"key": "Escape"}, {"nav": {"section": "notifications"}}]}},
+        {"say": "{a}«Elanlar»da universitetin ümumi xəbərləri yerləşir. Siz onları həm oxuyur, həm də özünüz hazırlayırsınız: {b}«Elanları idarə et» düyməsi elan yazmaq, kimin görəcəyini və nə vaxtadək qalacağını seçmək üçündür.", "do": {"a": [{"nav": {"section": "announcements"}}], "b": [{"point": {"sel": "text=Elanları idarə et", "ring": true}}]}},
+        {"say": "Söz yalnız bir qrupa və ya kafedraya aiddirsə, elan yazmağa dəyməz. {a}«Bildiriş göndər»də alıcıları seçirsiniz, mətni yazırsınız və {b}sağ tərəfdə göndərməzdən əvvəl görürsünüz ki, bu məktub neçə nəfərə gedəcək. O rəqəmə baxmaq yaxşı vərdişdir.", "do": {"a": [{"nav": {"section": "publish-notification"}}], "b": [{"point": {"sel": "text=/nəfərə gedəcək/", "ring": true}}]}}
+      ]
+    },
+    {
+      "id": "applications", "section": "applications", "title": "Müraciətlər", "covers": ["applications"],
+      "beats": [
+        {"say": "Gününüzün böyük hissəsi yəqin ki, {a}burada keçəcək. Müəllim, tələbə, dekanlıq — texniki məsələ ilə yazan hər kəsin müraciəti RİM-ə, yəni bu siyahıya düşür. {b}Yuxarıdakı rəqəmlər də ona görədir: neçəsi açıqdır, neçəsinə hələ baxılmayıb, hansının cavab müddəti keçib.", "do": {"a": [{"nav": {"section": "applications"}}], "b": [{"point": {"sel": ".apx-kpi >> nth=1", "ring": true}}]}},
+        {"say": "{a}Birini tapıb açaq. Müəllim keçmiş dərsdə balı səhv yazıb və düzəliş istəyir. Kim yazıb, hansı kafedradandır, cavaba neçə gün qalıb — hamısı bir pəncərədədir. {b}Cavabı da elə burada yazırsınız: məsələni həll edib bağlaya, əlavə məlumat istəyə, sizlik deyilsə, aidiyyəti şöbəyə yönləndirə bilərsiniz. Yönləndirdiyiniz müraciəti sonra da izləyirsiniz.", "do": {"a": [{"type": {"sel": "#apx-q", "text": "balını"}}, {"click": {"sel": ".apx-row:has-text(\"balını\")"}}], "b": [{"click": {"sel": "summary:has-text(\"Cavab ver\")"}}]}},
+        {"say": "Məsləhətim budur: {a}«Bütün müraciətlər» bölümünə də gündə bir dəfə baxın. Orada başqa şöbələrə gedən müraciətlər də var və bəzən elə birinci kömək edə biləcək adam siz olursunuz.", "do": {"a": [{"click": {"sel": "[data-apx-detail-close]"}}, {"click": {"sel": ".apx-tab:has-text(\"Bütün müraciətlər\")"}}]}}
+      ]
+    },
+    {
+      "id": "accounts", "section": "rim-center", "title": "Hesablar və parollar", "covers": ["rim-center", "account-password-reset", "teacher-intake", "student-organization-management"],
+      "beats": [
+        {"say": "İndi keçək RİM-in öz evinə. «İdarəetmə» qrupunda {a}«RİM mərkəzi» var və universitetdəki bütün hesablar buradan idarə olunur.", "do": {"a": [{"nav": {"group": "İdarəetmə", "section": "rim-center"}}, "top"]}},
+        {"say": "Adamı tapmaq üçün istifadəçi adını bilmək vacib deyil: {a}ad və soyad kifayətdir, e-poçt və ya FİN də olar. {b}Kartı açanda bütün məlumatlar qarşınızdadır. Adındakı səhvi düzəldirsiniz, vəzifəsini və kafedrasını seçirsiniz, {c}aşağıda isə parol verirsiniz, lazım gəlsə hesabı müvəqqəti bloklayırsınız.", "do": {"a": [{"type": {"sel": "#rim-search-input", "text": "Günel Sınaqlı"}}], "b": [{"click": {"sel": "[data-rim-open] >> nth=0"}}], "c": [{"innerScroll": {"sel": "button:has-text(\"Parol təyin et\")"}}, {"point": {"sel": "button:has-text(\"Parol təyin et\")", "ring": true}}]}},
+        {"say": "Parol məsələsində iki şeyi unutmayın. Birincisi, parolu yalnız kim olduğuna əmin olduğunuz adama, özü ilə danışıb verin. İkincisi, sistem onu yalnız bir dəfə göstərir, istifadəçi isə ilk girişdə özünə yeni parol qurur."},
+        {"say": "Yeni hesab da buradan açılır. {a}«Yeni yarat» düyməsi soruşur ki, kimi əlavə edirsiniz: tələbəni, müəllimi, yoxsa inzibati işçini. Siyahı uzundursa, hamısını bir fayl ilə də yükləmək olar.", "do": {"a": [{"key": "Escape"}, "top", {"click": {"sel": "button:has-text(\"Yeni yarat\")"}}]}}
+      ]
+    },
+    {
+      "id": "roles", "section": "role-assignment", "title": "Rollar və icazələr", "covers": ["role-assignment", "manage-roles", "permission-editor"],
+      "beats": [
+        {"say": "Hesab var, amma adam lazım olan bölməni görmürsə, məsələ demək olar həmişə roldadır. {a}«Rol təyin et» bölməsində şəxsin əsas rolunu dəyişirsiniz.", "do": {"a": [{"key": "Escape"}, {"nav": {"group": "İdarəetmə", "section": "role-assignment"}}, "top"]}},
+        {"say": "Bir adam həm müəllim, həm də proqram koordinatoru ola bilər. Belə halda {a}«Rolları idarə et» işinizə yarayır: əsas rola toxunmadan ikincisini əlavə edir, vaxtı bitəndə də geri alırsınız.", "do": {"a": [{"nav": {"group": "İdarəetmə", "section": "manage-roles"}}, "top"]}},
+        {"say": "{a}«İcazələr» isə bir pillə dərinə gedir. Burada ayrı-ayrı adamın yox, rolun özünün nə edə biləcəyini seçirsiniz. Ona görə ehtiyatlı olun: bir icazəni dəyişəndə həmin rolu daşıyan hər kəsə təsir edir. {b}Axtarışa məsələn «jurnal» yazın və yalnız jurnala aid icazələri görün.", "do": {"a": [{"nav": {"group": "İdarəetmə", "section": "permission-editor"}}, "top"], "b": [{"type": {"sel": "#permission-search", "text": "jurnal"}}, {"click": {"sel": "[data-permission-search-submit]"}}, {"scroll": 260}]}}
+      ]
+    },
+    {
+      "id": "journal", "section": "external-journal", "title": "Elektron jurnal", "covers": ["external-journal"],
+      "beats": [
+        {"say": "Gələk jurnala. «Dərs və cədvəl» qrupunda {a}«Elektron jurnal» yazısının yanındakı kiçik ox o deməkdir ki, səhifə ayrıca tabda açılır. Yəni kabinetiniz itmir, yan tabda qalır.", "do": {"a": [{"nav": {"group": "Dərs və cədvəl", "href": "/jurnal/"}}]}},
+        {"say": "Müəllim burada yalnız öz jurnallarını görür, siz isə bütün universitetin. {a}Qrupu, müəllimi və ya fənni yazıb siyahını daraldırsınız və {b}lazım olan jurnalı açırsınız, o da öz tabında açılır.", "do": {"a": [{"point": {"sel": "input[name=q]", "ring": true}}], "b": [{"click": {"sel": ".jl-open-btn >> nth=4"}}]}},
+        {"say": "Sətirlərdə tələbələr, sütunlarda dərslərdir. {a}Hər xanada ya iştirak, ya qayıb, ya da bal var. Müəllimin yazdığı bal və qayıb on beş dəqiqədən sonra, iştirak qeydi isə bir gündən sonra bağlanır. Bu vaxtdan sonra düzəliş artıq sizin işinizdir.", "do": {"a": [{"scroll": 300}]}},
+        {"say": "Bunun üçün {a}«Jurnal düzəlişi» rejimi var. Xananı seçirsiniz, yeni qiyməti yazırsınız, səbəbini qeyd edib təqdimatı PDF kimi əlavə edirsiniz. Sənədsiz düzəliş keçmir və bu, əslində, sizi qoruyur: kim, nəyi, nəyə görə dəyişib — hamısı tarixçədə qalır.", "do": {"a": ["top", {"click": {"sel": ":is(button,a):has-text(\"Jurnal düzəlişi\")"}}]}},
+        {"say": "Jurnalla işimiz bitdi. {a}Tabları bağlayıb kabinetə qayıdırıq.", "do": {"a": ["closeTab", "closeTab"]}}
+      ]
+    },
+    {
+      "id": "journal-control", "section": "lessons-log", "title": "Jurnallara nəzarət", "covers": ["lessons-log", "journal-close", "teaching-handover", "subject-folders", "journal-hygiene", "journal-removals", "change-oversight"],
+      "beats": [
+        {"say": "Yüzlərlə jurnalı bir-bir açıb yoxlamaq mümkün deyil, bunun üçün hazır baxışlar var. {a}«Keçilmiş dərslər» göstərir ki, kim hansı dərsi nə vaxt keçib. {b}Cədvəldə olub jurnala yazılmayan dərs varsa, bu zolaqda dərhal görünür.", "do": {"a": [{"nav": {"group": "Dərs və cədvəl", "section": "lessons-log"}}, "top"], "b": [{"point": {"sel": "text=Cədvəldə var, qeydə alınmayıb", "ring": true}}]}},
+        {"say": "Müəllim işdən çıxanda və ya yük dəyişəndə {a}«Fənn təhvili»nə gəlirsiniz. Jurnalı tam, yaxud yalnız seminar hissəsini yeni müəllimə verirsiniz. Yazılmış ballar və davamiyyət olduğu kimi qalır, dəyişən yalnız jurnalın sahibidir.", "do": {"a": [{"nav": {"group": "Dərs və cədvəl", "section": "teaching-handover"}}, "top"]}},
+        {"say": "Semestrin sonunda isə növbə {a}«Jurnal bağlama»nındır. Bütün universiteti, bir fakültəni və ya bir kafedranı seçib jurnalları birdəfəyə bağlayırsınız. Bağlanandan sonra müəllim bal yaza bilmir. Ona görə {b}əvvəlcə müəllimlərə bağlanma tarixi barədə xəbərdarlıq göndərmək yaxşıdır.", "do": {"a": [{"nav": {"group": "Dərs və cədvəl", "section": "journal-close"}}, "top"], "b": [{"point": {"sel": "button:has-text(\"Xəbərdarlığı göndər\")", "ring": true}}]}},
+        {"say": "Nəzarətin ikinci yarısı «İdarəetmə» qrupundadır. {a}«Jurnal təmizliyi» artıq oxumayan, amma jurnalda adı qalan tələbələri və boş qalmış fənləri tapır. {b}«Dəyişikliklərə nəzarət» isə diqqət çəkən halları sayır: gecə yazılan bal, bir saatda onlarla düzəliş, imtahan balında dəyişiklik. Hər tapıntı pozuntu demək deyil, sadəcə baxmağa dəyər.", "do": {"a": [{"nav": {"group": "İdarəetmə", "section": "journal-hygiene"}}, "top"], "b": [{"nav": {"group": "İdarəetmə", "section": "change-oversight"}}, "top", {"scroll": 260}]}}
+      ]
+    },
+    {
+      "id": "schedule", "section": "schedule-manage", "title": "Dərs cədvəli və təqvim", "covers": ["my-schedule", "schedule-manage", "academic-calendar", "science-room"],
+      "beats": [
+        {"say": "Cədvələ keçək. {a}«Cədvəl idarəetməsi»ndə qrupu seçirsiniz və həftə açılır. {b}Boş xanaya basanda yeni dərs əlavə olunur, mövcud dərsi isə tutub başqa saata çəkmək olar. Otaq və ya müəllim məşğuldursa, sistem saxlamazdan əvvəl deyir.", "do": {"a": [{"nav": {"group": "Dərs və cədvəl", "section": "schedule-manage"}}, "top"], "b": [{"scroll": {"to": ".smtx-card >> nth=0", "align": "center"}}, {"point": {"sel": ".smtx-card >> nth=0", "ring": true}}]}},
+        {"say": "Diqqət edin, {a}yuxarıda «Bu həftə» və «Gələn həftə» var. Üst və alt həftədə dərslər fərqli ola bilər, ona görə dəyişiklikdən əvvəl hansı həftədə olduğunuza baxın. Semestrin tarixləri, bayramlar və imtahan sessiyası isə {b}«Akademik təqvim»dədir.", "do": {"a": [{"point": {"sel": ".sedit__pill >> nth=1", "ring": true}}], "b": [{"nav": {"group": "Dərs və cədvəl", "section": "academic-calendar"}}, "top"]}}
+      ]
+    },
+    {
+      "id": "workload", "section": "workload-center", "title": "Dərs yükü və mühasibatlıq", "covers": ["my-workload", "workload-center", "workload-distribution", "workload-visa", "workload-approval", "workload-overview", "accounting"],
+      "beats": [
+        {"say": "Dərs yükünü əslində tədris şöbəsi və kafedralar aparır. Sizə isə bu qrup ona görə açıqdır ki, jurnal və cədvəl yükə bağlıdır: yükdə səhv varsa, jurnalda da görünəcək. {a}«Dərs yükü mərkəzi» hər kafedranın illik tapşırığını və onun hansı mərhələdə olduğunu göstərir.", "do": {"a": [{"nav": {"group": "Dərs yükü", "section": "workload-center"}}, "top"]}},
+        {"say": "{a}«Yük bölgüsü»ndə bir kafedranı açıb baxırsınız: hansı fənn, neçə saat, hansı müəllimə verilib. Müəllim «jurnalım görünmür» deyəndə ilk yoxlanılacaq yer buradır. Çox vaxt fənn sadəcə ona bağlanmamış olur.", "do": {"a": [{"nav": {"group": "Dərs yükü", "section": "workload-distribution"}}, "top", {"scroll": 300}]}},
+        {"say": "Elə həmin qrupda {a}«Mühasibatlıq» da var. Orada plan üzrə saatlarla jurnalda keçirilmiş saatlar yan-yana durur. Ayı seçirsiniz, fərqi görürsünüz və cədvəli Excel kimi götürürsünüz.", "do": {"a": [{"nav": {"group": "Dərs yükü", "section": "accounting"}}, "top"]}}
+      ]
+    },
+    {
+      "id": "syllabus", "section": "syllabus-review", "title": "Sillabus və suallar", "covers": ["syllabus-list", "unit-subject-folders", "syllabus-review", "question-bank", "question-submissions", "question-chair-review"],
+      "beats": [
+        {"say": "Növbəti qrup sillabus və imtahan suallarıdır. {a}Siyahıda hər fənnin sillabusunun vəziyyəti görünür: təsdiqlənib, növbədədir, yoxsa düzəliş istənilib. Yazan müəllimdir, təsdiqləyən kafedra müdiri, sizə isə harada ləngidiyini görmək lazım olur.", "do": {"a": [{"nav": {"group": "Sillabus və sual", "section": "syllabus-list"}}, "top", {"scroll": 280}]}},
+        {"say": "Suallar da oxşar yol keçir: müəllim göndərir, {a}kafedra müdiri baxıb təsdiqləyir, sonra dəst İmtahan Mərkəzinə çatır. Hazır suallar {b}«Sual Bankı»nda toplanır.", "do": {"a": [{"nav": {"group": "Sillabus və sual", "section": "question-chair-review"}}, "top"], "b": [{"nav": {"group": "Sillabus və sual", "section": "question-bank"}}, "top"]}}
+      ]
+    },
+    {
+      "id": "exams", "section": "exam-center-results", "title": "İmtahanlar", "covers": ["my-exams", "my-courses", "subject-folder-review", "review-results", "manage-appeals", "teaching-appeals", "external-rooms", "exam-center-pins", "exam-center-results", "exam-chance", "exam-score-entry", "legacy-grade-review", "kollokvium-windows"],
+      "beats": [
+        {"say": "İmtahanı İmtahan Mərkəzi keçirir, amma sessiya günlərində sizin köməyiniz çox lazım olur. {a}«İmtahan zalları» hazırda hansı zalda nə baş verdiyini göstərir. Bu səhifə tam ekrandır, ona görə yan menyu burada yoxdur.", "do": {"a": [{"nav": {"group": "İmtahan mərkəzi", "href": "/exams/center/rooms/"}}]}},
+        {"say": "Yaşıl nişanlı zal işləyir. Neçə tələbə imtahandadır, neçəsi gözləyir, hamısı kartın üstündədir. {a}Baxdıq və geri qayıdırıq.", "do": {"a": ["back"]}},
+        {"say": "Tələbə giriş kodunu itiribsə, {a}«PIN axtarışı»nda adını yazırsınız və ona təyin olunmuş imtahanları görürsünüz.", "do": {"a": [{"nav": {"group": "İmtahan mərkəzi", "section": "exam-center-pins"}}, "top", {"type": {"sel": "[data-profile-section-panel].is-active input[placeholder*=\"istifadəçi adı\"]", "text": "Aysel"}}]}},
+        {"say": "{a}«Yekun imtahan nəticələri» isə hər tələbənin hər fənn üzrə son vəziyyətidir: giriş balı, imtahan, apellyasiya və yekun qiymət. Kağız imtahanların balını İmtahan Mərkəzi köçürür və bir saat ərzində özü düzəldə bilir. Sonra dəyişiklik ya apellyasiya ilə, ya da sənəd əsasında sizin düzəlişinizlə olur.", "do": {"a": [{"nav": {"group": "İmtahan mərkəzi", "section": "exam-center-results"}}, "top", {"scroll": 300}]}},
+        {"say": "Müəllimlərin midterm balını hansı günlərdə yaza biləcəyi {a}«Midterm pəncərələri»ndə qoyulur. Vaxtı çatdırmayan müəllimə buradan əlavə gün vermək olar.", "do": {"a": [{"nav": {"group": "İmtahan mərkəzi", "section": "kollokvium-windows"}}, "top"]}}
+      ]
+    },
+    {
+      "id": "teaching-office", "section": "org-structure-tree", "title": "Struktur, planlar və qruplar", "covers": ["org-structure-tree", "chair-profile", "programs-registry", "subject-catalog", "curriculum-editor", "groups-registry", "lab-groups", "external-language", "semester-opening", "registrar-catalog", "external-seals"],
+      "beats": [
+        {"say": "«Tədris şöbəsi» qrupu universitetin skeletidir. {a}Struktur ağacı fakültədən qrupa qədər hər şeyin yerini göstərir. Burada bölmə silinmir, arxivlənir, çünki ona bağlı tələbələr və qiymətlər var.", "do": {"a": [{"nav": {"group": "Tədris şöbəsi", "section": "org-structure-tree"}}, "top", {"scroll": 240}]}},
+        {"say": "Sonra zəncir belə gedir: ixtisasın {a}tədris planı olur, plandan semestrin fənləri açılır, fənnə müəllim təyin edilir və jurnal yaranır.", "do": {"a": [{"nav": {"group": "Tədris şöbəsi", "section": "curriculum-editor"}}, "top"]}},
+        {"say": "Bu zənciri {a}«Semestr açılışı»nda addım-addım izləyirsiniz. Jurnalı olmayan və ya müəllimi təyin edilməyən fənn varsa, rəqəmlər dərhal göstərir. Semestr başlamazdan bir-iki həftə əvvəl buraya baxmaq sonrakı onlarla müraciətin qarşısını alır.", "do": {"a": [{"nav": {"group": "Tədris şöbəsi", "section": "semester-opening"}}, "top"]}},
+        {"say": "{a}«Qruplar»da hər qrupun ixtisası, kursu və tələbələri var. Tələbəni qrupa əlavə etmək, starosta seçmək, siyahını yükləmək buradan olur.", "do": {"a": [{"nav": {"group": "Tədris şöbəsi", "section": "groups-registry"}}, "top", {"scroll": 330}]}}
+      ]
+    },
+    {
+      "id": "special", "section": "subgroup-placement", "title": "Alt qrup, 25 faizlik imtahan, azad etmə", "covers": ["retake-windows", "retake-desk", "subgroup-placement", "subgroup-students", "credit-recognition"],
+      "beats": [
+        {"say": "Hər tələbənin yolu düz getmir, ona görə bir neçə xüsusi hal ayrıca bölmədir. Kəsri olan tələbə fənni başqa qrupla oxuyacaqsa, {a}onu «Alt qrupa tələbə əlavə et» bölməsində həmin jurnala yerləşdirirsiniz. Kredit həddini və cədvəl toqquşmasını sistem özü yoxlayır, sizdən isə əsas sənəd istəyir.", "do": {"a": [{"nav": {"group": "Tədris şöbəsi", "section": "subgroup-placement"}}, "top"]}},
+        {"say": "İyirmi beş faizlik təkrar imtahan üçün {a}müraciətlər burada toplanır: mühasibatlıq ödənişi yoxlayır, dekanlıq və ya tədris şöbəsi qərar verir. Fənni başqa universitetdə keçmiş tələbə üçünsə {b}«Fəndən azad etmə» var. Orada səbəbi, balı və sənədi qeyd edirsiniz.", "do": {"a": [{"nav": {"group": "Tədris şöbəsi", "section": "retake-desk"}}, "top"], "b": [{"nav": {"group": "Tədris şöbəsi", "section": "credit-recognition"}}, "top"]}}
+      ]
+    },
+    {
+      "id": "people", "section": "people-students", "title": "Tələbələr və heyət", "covers": ["student-admission", "student-registry", "people-students", "people-teachers", "at-risk-students", "hr-contracts", "academic-records"],
+      "beats": [
+        {"say": "Adamlarla bağlı suallar üçün «Tələbə və heyət» qrupu var. {a}Tələbələr və müəllimlər siyahısında axtarıb şəxsin kartını açırsınız. {b}«Akademik qeydlər» isə tələbənin nəticələrini göstərir: orta balı, toplanmış krediti, kəsri.", "do": {"a": [{"nav": {"group": "Tələbə və heyət", "section": "people-students"}}, "top", {"scroll": 260}], "b": [{"nav": {"group": "Tələbə və heyət", "section": "academic-records"}}, "top"]}},
+        {"say": "{a}Bu bölməyə isə xüsusi diqqət yetirərdim. Qayıb limitinə yaxınlaşan və ya midterm balı aşağı olan tələbələr burada bir siyahıdadır. Tyutor və dekanlıq həftədə bir dəfə bildiriş alır ki, tələbə ilə vaxtında danışsınlar.", "do": {"a": [{"nav": {"group": "Tələbə və heyət", "section": "at-risk-students"}}, "top", {"scroll": 160}]}}
+      ]
+    },
+    {
+      "id": "statistics", "section": "statistics", "title": "Sorğular və statistika", "covers": ["evaluation-campaigns", "surveys-builder", "statistics", "analytics", "exam-center-stats", "appeal-stats", "evaluation-results", "hr-analytics", "application-stats", "login-stats"],
+      "beats": [
+        {"say": "Tələbələrin müəllimləri qiymətləndirdiyi sorğular {a}«Keyfiyyətə nəzarət»də qurulur. Maraqlı məqam budur: siz semestrin jurnallarını bağlayanda həmin dövrün sorğusu özü açılır.", "do": {"a": [{"nav": {"group": "Keyfiyyətə nəzarət", "section": "evaluation-campaigns"}}, "top"]}},
+        {"say": "Rəhbərlik rəqəm istəyəndə «Statistika» qrupuna gəlirsiniz. {a}Ümumi mənzərə burada, {b}qruplar üzrə keçid və qayıb faizləri «Akademik analitika»dadır. {c}«Müraciət statistikası» da sizin üçün faydalıdır: insanlar ən çox nədən yazır və cavabı nə qədər gözləyir.", "do": {"a": [{"nav": {"group": "Statistika", "section": "statistics"}}, "top"], "b": [{"nav": {"group": "Statistika", "section": "analytics"}}, "top"], "c": [{"nav": {"group": "Statistika", "section": "application-stats"}}, "top", {"scroll": 220}]}}
+      ]
+    },
+    {
+      "id": "audit", "section": "audit-log", "title": "Təşkilat və audit jurnalı", "covers": ["org-overview", "org-faculties", "org-kafedras", "org-members", "org-roles", "audit-log"],
+      "beats": [
+        {"say": "«Universitet idarəetməsi» qrupunda fakültələr, kafedralar və onların rəhbərləri var. {a}Yeni dekan və ya kafedra müdiri təyin olunanda dəyişikliyi burada edirsiniz.", "do": {"a": [{"nav": {"group": "Universitet idarəetməsi", "section": "org-faculties"}}, "top"]}},
+        {"say": "Amma bu qrupda ən çox açacağınız yer {a}«Audit jurnalı» olacaq. Kim, nə vaxt, nəyi dəyişib — hamısı buradadır və heç kim, siz də daxil olmaqla, onu silə bilmir. {b}Sətrin üstünə basanda əvvəlki və yeni dəyər yan-yana açılır. Mübahisə yarananda söhbəti məhz buradan başlayın.", "do": {"a": [{"nav": {"group": "Universitet idarəetməsi", "section": "audit-log"}}, "top"], "b": [{"click": {"sel": "[data-profile-section-panel=\"audit-log\"] tbody tr:has-text(\"Application\") >> nth=0"}}]}}
+      ]
+    },
+    {
+      "id": "settings", "section": "system-settings", "title": "Sistemin qaydaları", "covers": ["system-settings", "remote-journal-access", "creative-work-subjects"],
+      "beats": [
+        {"say": "Yadınızdadırsa, jurnalda on beş dəqiqədən danışdıq. Bax, bu cür rəqəmlərin hamısı {a}«Sistem tənzimləmələri»ndə yaşayır. Mövzular kartlara bölünüb: akademik qaydalar, giriş və parol, imtahanlar, müraciətlər.", "do": {"a": [{"key": "Escape"}, {"nav": {"group": "Sistem tənzimləmələri", "section": "system-settings"}}, "top"]}},
+        {"say": "{a}Jurnal kartını açaq. Hər sətrin yanında izahı və standart dəyəri yazılıb, fikrinizi dəyişsəniz, bir düymə ilə geri qaytarırsınız. Yadda saxladığınız qayda bir neçə saniyəyə bütün universitetdə işləyir. Ona görə dərs saatında yox, sakit vaxtda dəyişmək daha düzgündür.", "do": {"a": [{"click": {"sel": "[data-profile-section-panel].is-active a:has-text(\"Elektron jurnal\")"}}, {"scroll": 160}]}},
+        {"say": "Bir də {a}«Kənardan jurnal girişi» var. Jurnal adətən universitet şəbəkəsindən açılır. Kimsə evdən işləməlidirsə, icazəni ona burada verir, iş bitəndə geri alırsınız.", "do": {"a": [{"nav": {"group": "Sistem tənzimləmələri", "section": "remote-journal-access"}}, "top"]}}
+      ]
+    },
+    {
+      "id": "system", "section": "system-monitoring", "title": "Otaqlar, server və təhlükəsizlik", "covers": ["superadmin-exam-rooms", "system-monitoring", "ip-blocks", "journal-watch"],
+      "beats": [
+        {"say": "Texniki tərəf «Sistem idarəetməsi»ndədir. {a}«Universitet otaqları»nda imtahan zallarını və oradakı kompüterləri qeydə alırsınız. Yeni kompüter siyahıda yoxdursa, tələbə ondan imtahana girə bilməz.", "do": {"a": [{"nav": {"group": "Sistem idarəetməsi", "section": "superadmin-exam-rooms"}}, "top"]}},
+        {"say": "Sistem ləng işləyəndə {a}«Sistem Monitorinqi»nə baxırsınız: serverin yükü, baza, xəbərdarlıqlar. Şübhəli ünvanları {b}«IP blokları»nda bağlayırsınız, hücuma oxşayan halları isə sistem özü də dayandırır.", "do": {"a": [{"point": {"sel": "#profileSidebar a.sidebar-menu-link[data-section=\"system-monitoring\"]", "fx": 0.45, "ring": true}}], "b": [{"nav": {"group": "Sistem idarəetməsi", "section": "ip-blocks"}}, "top"]}},
+        {"say": "{a}«Nəzarət» isə konkret adam üçündür. Seçdiyiniz şəxs jurnalda nəyisə dəyişəndə sizə məktub gəlir.", "do": {"a": [{"nav": {"group": "Sistem idarəetməsi", "section": "journal-watch"}}, "top"]}}
+      ]
+    },
+    {
+      "id": "finish", "section": "faq", "title": "Şəxsi ayarlar və kömək", "covers": ["faq", "profile-info", "edit-profile", "change-password"],
+      "beats": [
+        {"say": "Ən aşağıdakı «Tənzimləmələr» sizin öz profilinizdir: {a}telefon, şəkil və parol.", "do": {"a": [{"nav": {"group": "Tənzimləmələr", "section": "edit-profile"}}, "top"]}},
+        {"say": "Nəsə yadınızdan çıxsa, {a}«Ən çox verilən suallar»a qayıdın. Sualı yazırsınız, addımlar və qısa video çıxır. {b}Hər bölmənin başında da «Bölmənin videosu» düyməsi var, o sizi elə həmin mövzuya gətirir.", "do": {"a": ["top", {"nav": {"section": "faq"}}], "b": ["top", {"nav": {"section": "dashboard"}}, {"point": {"sel": ":is(a,button):has-text(\"Bölmənin videosu\") >> nth=0", "ring": true}}]}},
+        {"say": "Yekun olaraq belə yadda saxlayın: adamla bağlı məsələ «RİM mərkəzi»ndə, qiymətlə bağlı məsələ jurnalda, qayda ilə bağlı məsələ tənzimləmələrdə, «kim dəyişib» sualı isə auditdədir. Qalanını işlədikcə özünüz tapacaqsınız. Uğurlar!"}
+      ]
+    }
+  ]
+}

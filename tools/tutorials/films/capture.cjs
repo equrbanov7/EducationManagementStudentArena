@@ -1,0 +1,364 @@
+// Kabinet filmi üçün çəkiliş: ssenarini real interfeysdə icra edir, hər vəziyyətin 1920 px-lik
+// kadrını və kursor/klik/sürüşdürmə hadisələrini `shots.json`-a yazır. Səsi və zamanı `render.py` qurur.
+// İstifadə: FILM_BASE=http://kabinet.localhost:8047 TUTORIAL_PASSWORD=… node films/capture.cjs <ssenari.json> <qovluq>
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const { launch } = require("../lib/browser.cjs");
+
+const [scriptFile, outDir] = process.argv.slice(2);
+const BASE = process.env.FILM_BASE;
+if (!scriptFile || !outDir || !BASE || !/(^|\.)localhost$|^127\.0\.0\.1$/.test(new URL(BASE).hostname)) {
+  throw new Error("FILM_BASE (yalnız lokal), ssenari və çıxış qovluğu lazımdır");
+}
+const film = JSON.parse(fs.readFileSync(scriptFile, "utf8"));
+// 1344×756 CSS px × (10/7) = 1920×1080. Yuxarıdakı 70 px brauzer çərçivəsidir (tablar + ünvan).
+const FRAME = { width: 1344, height: 756, bar: 70, scale: 10 / 7 };
+const VIEW = { width: FRAME.width, height: FRAME.height - FRAME.bar };
+const HOST = "ems.wcu.edu.az";
+const FPS = 30;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const only = (process.env.FILM_ONLY || "").split(",").filter(Boolean);
+const problems = [];
+const DRY = !!process.env.FILM_DRY; // kadrsız sürətli yoxlama: bütün qüsurları bir dəfəyə göstərir
+let failed = 0;
+
+fs.mkdirSync(outDir, { recursive: true });
+
+class Camera {
+  constructor(browser, context) {
+    this.browser = browser;
+    this.context = context;
+    this.tabs = [];
+    this.n = 0;
+    this.bars = new Map();
+    this.mouse = { x: 700, y: 380 };
+  }
+  get page() { return this.tabs[this.tabs.length - 1]; }
+
+  file(prefix) { return `${prefix}-${String(++this.n).padStart(4, "0")}.jpg`; }
+
+  async shoot(prefix = "s") {
+    const name = this.file(prefix);
+    if (DRY) return name;
+    await this.page.screenshot({ path: path.join(outDir, name), type: "jpeg", quality: 95, scale: "device", timeout: 20000 });
+    return name;
+  }
+
+  // Brauzer çərçivəsi də HTML-dir: açıq tabların real başlıqları və real ünvan yolu.
+  async bar() {
+    const tabs = [];
+    for (const p of this.tabs) tabs.push((await p.title()).replace(/\s+/g, " ").trim());
+    const url = new URL(this.page.url());
+    const section = url.searchParams.get("section");
+    const address = HOST + url.pathname + (section ? `?section=${section}` : "");
+    const key = JSON.stringify([tabs, address]);
+    if (!this.bars.has(key)) {
+      if (!this.barPage) {
+        const ctx = await this.browser.newContext({ viewport: { width: FRAME.width, height: FRAME.bar }, deviceScaleFactor: FRAME.scale });
+        this.barPage = await ctx.newPage();
+      }
+      const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      await this.barPage.setContent(fs.readFileSync(path.join(__dirname, "browser_bar.html"), "utf8")
+        .replace("__TABS__", tabs.map((t, i) => `<span class="tab${i === tabs.length - 1 ? " on" : ""}"><i></i><b>${esc(t)}</b><u>×</u></span>`).join(""))
+        .replace("__URL__", `${HOST}<em>${esc(address.slice(HOST.length))}</em>`));
+      const name = this.file("bar");
+      await this.barPage.screenshot({ path: path.join(outDir, name), type: "jpeg", quality: 96 });
+      this.bars.set(key, name);
+    }
+    return this.bars.get(key);
+  }
+
+  locate(selector) {
+    const m = String(selector).match(/^(.*?)\s*>>\s*nth=(-?\d+)$/s);
+    const loc = this.page.locator(m ? m[1] : selector).filter({ visible: true });
+    return !m ? loc.first() : Number(m[2]) < 0 ? loc.last() : loc.nth(Number(m[2]));
+  }
+
+  // Səhifə sakitləşənə qədər: skelet, yüklənmə zolağı və şəbəkə bitib.
+  async settle() {
+    const page = this.page;
+    await page.waitForLoadState("domcontentloaded").catch(() => {});
+    await page.waitForLoadState("networkidle", { timeout: 9000 }).catch(() => {});
+    await page.waitForFunction(() => ![...document.querySelectorAll("[class*=skeleton],.route-loading.is-active,[aria-busy=true]")]
+      .some((el) => el.checkVisibility && el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && el.getBoundingClientRect().height > 4), null, { timeout: 9000 }).catch(() => {});
+    await page.evaluate(() => document.fonts.ready.then(() => 1)).catch(() => {});
+    await sleep(350);
+  }
+
+  async cursorKind(x, y) {
+    return this.page.evaluate(([px, py]) => {
+      const el = document.elementFromPoint(px, py);
+      const c = el ? getComputedStyle(el).cursor : "default";
+      return c === "pointer" ? "hand" : c === "text" ? "text" : "arrow";
+    }, [x, y]).catch(() => "arrow");
+  }
+
+  // Hər kadrın real kabinetlə eyni olduğunu yoxlayır; qüsur siyahıya düşür.
+  async inspect(where) {
+    const report = await this.page.evaluate(() => {
+      const out = [];
+      const seen = (el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && el.getBoundingClientRect().width > 2;
+      const inView = (el) => { const b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; };
+      const side = document.querySelector("#profileSidebar");
+      if (side && location.pathname.startsWith("/accounts/profile") && !document.querySelector(".profile-page--full")) {
+        if (!seen(side)) out.push("yan menyu görünmür");
+        if (![...side.querySelectorAll("a.sidebar-menu-link,summary")].some((a) => seen(a) && inView(a))) out.push("yan menyunun bəndləri kadrda deyil");
+        const blank = [...side.querySelectorAll("svg.ems-nav-icon")].filter((s) => seen(s) && inView(s) && !s.getBBox().width);
+        if (blank.length) out.push(`ikonsuz menyu bəndi: ${blank.length}`);
+      }
+      const native = [...document.querySelectorAll("select")].filter((el) => {
+        const b = el.getBoundingClientRect();
+        return seen(el) && inView(el) && b.width > 30 && b.height > 12 && getComputedStyle(el).opacity !== "0" && getComputedStyle(el).clipPath === "none";
+      });
+      for (const el of native) out.push(`brauzerin öz sahəsi: ${el.tagName} ${el.name || el.id} .${el.className}`);
+      for (const img of document.images) if (seen(img) && inView(img) && img.complete && !img.naturalWidth) out.push("açılmayan şəkil " + img.src);
+      return out;
+    }).catch((e) => [String(e.message).split("\n")[0]]);
+    for (const text of report) { problems.push(`${where}: ${text}`); console.log("  ⚠︎", where, text); }
+  }
+}
+
+class Director {
+  constructor(camera) { this.cam = camera; this.events = []; }
+  emit(event) { this.events.push(event); }
+
+  async still(where, fade = 5) {
+    this.emit({ k: "still", img: await this.cam.shoot(), bar: await this.cam.bar(), fade });
+    await this.cam.inspect(where);
+  }
+
+  // Elementi görünən sahəyə insan kimi, yumşaq sürüşdürüb gətirir.
+  async reveal(loc, align = "center") {
+    const delta = await loc.evaluate((el, mode) => {
+      const b = el.getBoundingClientRect();
+      const top = 96, bottom = innerHeight - 40;
+      if (mode !== "top" && b.top >= top && b.bottom <= bottom) return 0;
+      if (mode === "top") return b.top - top - 8;
+      if (b.height > bottom - top) return b.top - top;
+      return b.top + b.height / 2 - (top + bottom) / 2;
+    }, align);
+    await this.scrollBy(delta);
+  }
+
+  async scrollBy(delta) {
+    const page = this.cam.page;
+    const range = await page.evaluate(() => [scrollY, document.documentElement.scrollHeight - innerHeight]);
+    const goal = Math.max(0, Math.min(range[1], range[0] + delta));
+    const dist = goal - range[0];
+    if (Math.abs(dist) < 6) return;
+    const frames = DRY ? 1 : Math.round(Math.min(1.5, 0.55 + Math.abs(dist) / 1100) * FPS);
+    const imgs = [];
+    for (let i = 1; i <= frames; i++) {
+      const t = i / frames;
+      const e = t * t * t * (t * (6 * t - 15) + 10);
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), range[0] + dist * e);
+      imgs.push(await this.cam.shoot("m"));
+    }
+    this.emit({ k: "seq", imgs, fps: FPS, bar: await this.cam.bar() });
+    await sleep(150);
+    await this.still("sürüşdürmə", 0);
+  }
+
+  // Kursoru elementin üstünə aparır (hover görünüşü də real səhifədəndir).
+  async aim(selector, opts = {}) {
+    const loc = typeof selector === "string" ? this.cam.locate(selector) : selector;
+    await loc.waitFor({ state: "visible", timeout: opts.timeout || 9000 });
+    await this.reveal(loc, opts.align);
+    const b = await loc.boundingBox();
+    const x = b.x + Math.min(b.width * (opts.fx == null ? 0.5 : opts.fx), opts.dx || 1e9);
+    const y = b.y + Math.min(b.height * (opts.fy == null ? 0.5 : opts.fy), opts.dy || 1e9);
+    await this.cam.page.mouse.move(x, y);
+    await sleep(120);
+    this.emit({ k: "move", x, y, cursor: await this.cam.cursorKind(x, y) });
+    this.cam.mouse = { x, y };
+    await this.still(`hover ${opts.name || selector}`, 2);
+    if (opts.ring) this.emit({ k: "ring", x: b.x, y: b.y, w: b.width, h: b.height, s: opts.ring === true ? 1.6 : opts.ring });
+    return { loc, x, y, b };
+  }
+
+  async press(x, y, where) {
+    this.emit({ k: "click" });
+    await this.cam.page.mouse.down();
+    await sleep(40);
+    await this.cam.page.mouse.up();
+    await this.cam.settle();
+    await this.still(where);
+  }
+
+  // ── Ssenari əməlləri ─────────────────────────────────────────────────────
+  async group(title) {
+    const summary = this.cam.page.locator("#profileSidebar details.sidebar-group > summary").filter({ hasText: new RegExp(`^\\s*${title}\\s*\\d*\\s*$`) }).first();
+    if (await summary.evaluate((s) => s.parentElement.open)) return;
+    const p = await this.aim(summary, { fx: 0.4, name: title });
+    await this.press(p.x, p.y, `qrup ${title}`);
+  }
+  async nav({ group, section, href, ss }) {
+    if (group) await this.group(group);
+    const side = "#profileSidebar a.sidebar-menu-link";
+    const sel = href ? `${side}[href^="${href}"]` : ss ? `${side}[href*="ss_group=${ss}"]` : `${side}[data-section="${section}"]`;
+    const p = await this.aim(sel, { fx: 0.45, name: section || href });
+    const page = this.cam.page;
+    const target = await p.loc.getAttribute("target");
+    this.emit({ k: "click" });
+    if (target === "_blank") {
+      await this.popup(() => page.mouse.click(p.x, p.y));
+    } else {
+      await page.mouse.click(p.x, p.y);
+      if (section) {
+        await page.waitForFunction((key) => {
+          const el = document.querySelector(`[data-profile-section-panel="${key}"].is-active`);
+          return el && !el.classList.contains("profile-section-placeholder");
+        }, section, { timeout: 15000 });
+      }
+    }
+    await this.cam.settle();
+    await this.still(`bölmə ${section || href}`);
+  }
+  async top() { await this.scrollBy(-1e6); }
+  async scroll(v) {
+    if (typeof v === "number") return this.scrollBy(v);
+    const loc = this.cam.locate(v.to || v);
+    await loc.waitFor({ state: "visible", timeout: 9000 });
+    await this.reveal(loc, v.align || "top");
+  }
+  async point(v) { const o = typeof v === "string" ? { sel: v } : v; await this.aim(o.sel, o); }
+  async click(v) { const o = typeof v === "string" ? { sel: v } : v; const p = await this.aim(o.sel, o);
+    // Yeni tabda açılan keçid: sonrakı əməllər həmin tabda davam edir.
+    if (await p.loc.evaluate((el) => { const a = el.closest("a"); return !!a && a.target === "_blank"; })) {
+      this.emit({ k: "click" });
+      await this.popup(() => this.cam.page.mouse.click(p.x, p.y));
+      return this.still(`yeni tab ${o.sel}`);
+    }
+    await this.press(p.x, p.y, `klik ${o.sel}`);
+  }
+  async popup(open) {
+    const [tab] = await Promise.all([this.cam.context.waitForEvent("page", { timeout: 15000 }), open()]);
+    this.cam.tabs.push(tab);
+    tab.setDefaultTimeout(10000);
+    await tab.setViewportSize(VIEW).catch(() => {});
+    await this.cam.settle();
+  }
+  async type({ sel, text, ...o }) {
+    const p = await this.aim(sel, { fx: 0.3, ...o });
+    this.emit({ k: "click" });
+    await this.cam.page.mouse.click(p.x, p.y);
+    const imgs = [];
+    for (const ch of text) {
+      await this.cam.page.keyboard.type(ch);
+      imgs.push(await this.cam.shoot("t"));
+    }
+    this.emit({ k: "seq", imgs, fps: 11, bar: await this.cam.bar() });
+    await sleep(700);
+    await this.cam.settle();
+    await this.still(`yazı ${text}`, 4);
+  }
+  async clear(sel) {
+    const p = await this.aim(sel, { fx: 0.3 });
+    this.emit({ k: "click" });
+    await p.loc.fill("");
+    await this.cam.settle();
+    await this.still("sahə təmizləndi");
+  }
+  // Pəncərənin (modalın) öz içində sürüşdürmə.
+  async innerScroll({ sel }) {
+    const loc = this.cam.locate(sel);
+    const imgs = [];
+    const dist = await loc.evaluate((el) => {
+      let box = el.parentElement;
+      while (box && !(box.scrollHeight > box.clientHeight + 8 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+      if (!box) return 0;
+      window.__filmBox = box;
+      window.__filmFrom = box.scrollTop;
+      const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+      return Math.max(0, Math.min(box.scrollHeight - box.clientHeight - box.scrollTop, a.top + a.height / 2 - (b.top + b.height / 2)));
+    });
+    if (dist < 6) return;
+    const frames = DRY ? 1 : Math.round(Math.min(1.4, 0.55 + dist / 1100) * FPS);
+    for (let i = 1; i <= frames; i++) {
+      const t = i / frames;
+      await this.cam.page.evaluate((v) => window.__filmBox.scrollTo({ top: window.__filmFrom + v, behavior: "instant" }), dist * t * t * t * (t * (6 * t - 15) + 10));
+      imgs.push(await this.cam.shoot("m"));
+    }
+    this.emit({ k: "seq", imgs, fps: FPS, bar: await this.cam.bar() });
+    await sleep(150);
+    await this.still("pəncərə içində sürüşdürmə", 0);
+  }
+  async key(name) { await this.cam.page.keyboard.press(name); await this.cam.settle(); await this.still(`düymə ${name}`); }
+  async closeTab() {
+    // Tabın «×» işarəsi: çərçivənin içində (mənfi y), sonuncu tab.
+    const n = this.cam.tabs.length;
+    this.emit({ k: "move", x: 92 + n * 232 - 24, y: -52, cursor: "arrow" });
+    this.emit({ k: "click" });
+    const old = this.cam.tabs.pop();
+    await old.close();
+    await this.cam.page.bringToFront();
+    await this.still("tab bağlandı");
+  }
+  async back(v) {
+    this.emit({ k: "move", x: 34, y: -17, cursor: "arrow" });
+    this.emit({ k: "click" });
+    await this.cam.page.goBack({ waitUntil: "domcontentloaded" });
+    await this.cam.settle();
+    await this.still("geri");
+  }
+  async wait(s) { this.emit({ k: "wait", s }); }
+}
+
+async function login(page, username) {
+  await page.goto(BASE + (film.loginPath || "/accounts/login/muellim/"), { waitUntil: "domcontentloaded" });
+  await page.evaluate(([u, p]) => {
+    const f = [...document.querySelectorAll("form")].find((x) => x.elements.username && x.elements.password);
+    f.elements.username.value = u; f.elements.password.value = p; f.submit();
+  }, [username, process.env.TUTORIAL_PASSWORD]);
+  await page.waitForURL((u) => !u.pathname.includes("/login"), { timeout: 20000 });
+  if (page.url().includes("/complete-profile/")) await page.getByRole("button", { name: "Hələlik keç" }).click();
+  await page.goto(BASE + "/accounts/profile/?section=dashboard", { waitUntil: "domcontentloaded" });
+}
+
+(async () => {
+  const browser = await launch();
+  const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: FRAME.scale, locale: "az-AZ", timezoneId: "Asia/Baku", reducedMotion: "reduce" });
+  await context.addCookies([{ name: "django_language", value: "az", domain: new URL(BASE).hostname, path: "/" }]);
+  context.on("response", (r) => { if (r.status() >= 400 && !r.url().includes("favicon")) problems.push(`HTTP ${r.status()} ${r.url().replace(BASE, "")}`); });
+  context.on("page", (p) => p.on("dialog", (d) => d.dismiss()));
+  const camera = new Camera(browser, context);
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  camera.tabs.push(page);
+  await login(page, film.user);
+  await camera.settle();
+  await page.mouse.move(camera.mouse.x, camera.mouse.y);
+  const director = new Director(camera);
+  await director.still("açılış", 0);
+  const opening = director.events;
+  const result = { frame: FRAME, opening, beats: {} };
+  for (const chapter of film.chapters) {
+    if (only.length && !only.includes(chapter.id)) continue;
+    console.log("■", chapter.id, chapter.title);
+    for (const [i, beat] of chapter.beats.entries()) {
+      const steps = {};
+      for (const [mark, actions] of Object.entries(beat.do || {})) {
+        director.events = [];
+        for (const action of [].concat(actions)) {
+          const [name, value] = typeof action === "string" ? [action, undefined] : Object.entries(action)[0];
+          try {
+            await director[name](value);
+          } catch (e) {
+            await camera.page.screenshot({ path: path.join(outDir, "error.jpg"), type: "jpeg" }).catch(() => {});
+            if (DRY) { failed++; console.log(`  ✗ ${chapter.id}[${i}]{${mark}} ${name} ${JSON.stringify(value)}: ${e.message.split("\n")[0]}`); continue; }
+            throw new Error(`${chapter.id}[${i}]{${mark}} ${name} ${JSON.stringify(value)}: ${e.message.split("\n")[0]}`);
+          }
+        }
+        steps[mark] = director.events;
+      }
+      result.beats[`${chapter.id}/${i}`] = steps;
+    }
+  }
+  fs.writeFileSync(path.join(outDir, "shots.json"), JSON.stringify(result));
+  fs.writeFileSync(path.join(outDir, "problems.txt"), [...new Set(problems)].join("\n") + "\n");
+  console.log("kadr:", camera.n, "qüsur:", new Set(problems).size);
+  await browser.close();
+  if (failed) { console.log("uğursuz əməl:", failed); process.exit(2); }
+})().catch((e) => { console.error("XƏTA:", e.message); console.error([...new Set(problems)].join("\n")); process.exit(1); });
