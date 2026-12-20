@@ -7,6 +7,9 @@
 * ``load_apply`` — sessiyadakı yazılarla EYNİ axın, bu dəfə yazılır (fayl ikinci dəfə göndərilmir).
 * ``load_cancel`` — önizləməni sil.
 
+Bir faylda BİR NEÇƏ kafedra (sahib 2026-12-20: «yükləri topluca yükləyə bilmək») — ``load_bulk_actions``: kafedra
+seçimi yerinə ``chair=bulk`` göndərilir, kafedralar növbə ilə (hərəsi ayrıca sorğuda) yoxlanır və yazılır.
+
 Qapı: ``workload.load_import`` + aktorun bu açarla əhatəsi seçilmiş kafedranı tutmalıdır (fail-closed). Şablon
 endirmə (``load_template``) eyni qapıdan keçir.
 """
@@ -19,6 +22,7 @@ from django.views.decorators.http import require_GET
 
 from .center_registry import current_academic_year, is_archive_year
 from .constants import PERM_LOAD_IMPORT
+from .services.load_bulk_parsing import matches_chair
 from .services.load_upload import run_load_upload
 from .services.load_upload_parsing import LoadEntry, LoadFileError, build_template, parse_upload, safe_filename
 from .services.scoping import WorkloadDenied, manageable_chairs, resolve_actor
@@ -65,6 +69,10 @@ def _error(message, *, code, field=""):
 
 
 def load_upload(request, organization, actor):
+    from .load_bulk_actions import BULK_VALUE, bulk_upload
+
+    if request.POST.get("chair") == BULK_VALUE:
+        return bulk_upload(request, organization, actor)
     chair = _chair(actor, request.POST.get("chair"))
     year = _year(request, organization)
     upload = request.FILES.get("file")
@@ -76,6 +84,15 @@ def load_upload(request, organization, actor):
         return _error(exc.message, code=exc.code, field="file")
     if not entries:
         return _error("Faylda dərs saatı olan sətir tapılmadı.", code="no_rows", field="file")
+    # Toplu fayl təsadüfən tək kafedraya yüklənərsə, başqa kafedraların sətirləri bu kafedraya YAZILMIR.
+    foreign = [entry for entry in entries if entry.chair_text and not matches_chair(entry.chair_text, chair.name)]
+    if foreign:
+        return _error(
+            "Faylda başqa kafedranın sətirləri də var (məsələn: «%s»). Bir neçə kafedra üçün siyahıdan "
+            "«Bir neçə kafedra — faylda yazılıb» seçin." % foreign[0].chair_text[:80],
+            code="several_chairs",
+            field="file",
+        )
     report = run_load_upload(
         organization=organization,
         chair=chair,
@@ -101,6 +118,10 @@ def load_upload(request, organization, actor):
 
 def load_apply(request, organization, actor):
     stored = request.session.get(LOAD_SESSION_KEY) or {}
+    if stored.get("bulk"):
+        from .load_bulk_actions import bulk_apply
+
+        return bulk_apply(request, organization, actor)
     if not stored.get("entries"):
         return _error("Önizləmə tapılmadı — faylı yenidən yükləyin.", code="no_preview")
     chair = _chair(actor, stored.get("chair_id"))
@@ -121,12 +142,32 @@ def load_apply(request, organization, actor):
 
 
 def load_cancel(request, organization, actor):
-    request.session.pop(LOAD_SESSION_KEY, None)
+    from .load_bulk_actions import forget
+
+    forget(request.session.pop(LOAD_SESSION_KEY, None))
     request.session.modified = True
     return JsonResponse({"ok": True})
 
 
-LOAD_HANDLERS = {"load_upload": load_upload, "load_apply": load_apply, "load_cancel": load_cancel}
+def _bulk_step(request, organization, actor):
+    from .load_bulk_actions import bulk_step
+
+    return bulk_step(request, organization, actor)
+
+
+def _bulk_toggle(request, organization, actor):
+    from .load_bulk_actions import bulk_toggle
+
+    return bulk_toggle(request, organization, actor)
+
+
+LOAD_HANDLERS = {
+    "load_upload": load_upload,
+    "load_apply": load_apply,
+    "load_cancel": load_cancel,
+    "load_bulk_step": _bulk_step,
+    "load_bulk_toggle": _bulk_toggle,
+}
 
 
 @login_required
@@ -139,6 +180,11 @@ def load_template(request):
     actor = resolve_actor(request.user, organization, request=request)
     if not actor.has(PERM_LOAD_IMPORT):
         return HttpResponse(status=403)
+    if request.GET.get("bulk"):
+        names = sorted(load_chairs(actor).values_list("name", flat=True))
+        if not names:
+            return HttpResponse(status=403)
+        return _xlsx_response(build_template(chair_names=names), "ders-yuku-butun-kafedralar.xlsx")
     chair_name = ""
     chair_id = request.GET.get("chair")
     if chair_id:
@@ -146,8 +192,12 @@ def load_template(request):
             chair_name = _chair(actor, chair_id).name
         except WorkloadDenied:
             return HttpResponse(status=403)
-    response = HttpResponse(build_template(chair_name), content_type=_XLSX)
-    response["Content-Disposition"] = f'attachment; filename="{safe_filename(chair_name)}"'
+    return _xlsx_response(build_template(chair_name), safe_filename(chair_name))
+
+
+def _xlsx_response(content: bytes, filename: str) -> HttpResponse:
+    response = HttpResponse(content, content_type=_XLSX)
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
     response["Cache-Control"] = "no-store"
     return response
 
