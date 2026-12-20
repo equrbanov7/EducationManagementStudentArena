@@ -186,7 +186,7 @@ class Timeline:
             if e["k"] == "still":
                 self.picture(t, e["img"], e["bar"], e["fade"])
             elif e["k"] == "move":
-                goal, d = (e["x"], e["y"]), travel(self.cursor, (e["x"], e["y"]))
+                goal, d = (e["x"], e["y"]), travel(self.cursor, (e["x"], e["y"])) * (0.7 if t > anchor + 0.4 else 1)
                 self.moves.append((t, t + d, self.cursor, goal, e["cursor"]))
                 self.cursor, t = goal, t + d
             elif e["k"] == "click":
@@ -196,9 +196,11 @@ class Timeline:
             elif e["k"] == "seq":
                 # Səhifə sürüşəndə çərçivə köhnə yerində qalmasın.
                 self.rings = [(a, min(b, t + 0.1), *box) for a, b, *box in self.rings]
+                # Nitq artıq irəlidədirsə, yazı (və kursor) sürətlənir ki, səssiz fasilə qalmasın.
+                fps = e["fps"] * (2 if t > anchor + 0.4 else 1)
                 for i, img in enumerate(e["imgs"]):
-                    self.picture(t + i / e["fps"], img, e["bar"])
-                t += len(e["imgs"]) / e["fps"]
+                    self.picture(t + i / fps, img, e["bar"])
+                t += len(e["imgs"]) / fps
             elif e["k"] == "ring":
                 self.rings.append((t + 0.1, t + 0.1 + e["s"], e["x"], e["y"], e["w"], e["h"]))
             elif e["k"] == "wait":

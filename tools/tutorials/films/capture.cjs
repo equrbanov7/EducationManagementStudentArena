@@ -255,10 +255,19 @@ class Director {
     const p = await this.aim(summary, { fx: 0.4, name: title, align: "edge" });
     await this.press(p.x, p.y, `qrup ${title}`);
   }
+  // Bölmə yan menyunun bağlı qrupundadırsa, əvvəlcə həmin qrup açılır.
+  async openGroupOf(sel) {
+    const title = await this.cam.page.evaluate((q) => {
+      const box = document.querySelector(q)?.closest("details.sidebar-group:not([open])");
+      return box ? box.querySelector("summary").textContent.trim().replace(/\s+\d+$/, "") : null;
+    }, sel);
+    if (title) await this.group(title);
+  }
   async nav({ group, section, href, ss }) {
     if (group) await this.group(group);
     const side = "#profileSidebar a.sidebar-menu-link";
     const sel = href ? `${side}[href^="${href}"]` : ss ? `${side}[href*="ss_group=${ss}"]` : `${side}[data-section="${section}"]`;
+    if (!group) await this.openGroupOf(sel);
     const p = await this.aim(sel, { fx: 0.45, name: section || href, align: "edge" });
     const page = this.cam.page;
     const target = await p.loc.getAttribute("target");
@@ -306,7 +315,7 @@ class Director {
     await loc.waitFor({ state: "visible", timeout: 9000 });
     await this.reveal(loc, v.align || "top");
   }
-  async point(v) { const o = typeof v === "string" ? { sel: v } : v; await this.aim(o.sel, o); }
+  async point(v) { const o = typeof v === "string" ? { sel: v } : v; if (/^#profileSidebar a\S*$/.test(o.sel)) await this.openGroupOf(o.sel); await this.aim(o.sel, o); }
   async click(v) { const o = typeof v === "string" ? { sel: v } : v; const p = await this.aim(o.sel, o);
     // Yeni tabda açılan keçid: sonrakı əməllər həmin tabda davam edir.
     if (o.tab || await p.loc.evaluate((el) => { const a = el.closest("a"); return !!a && a.target === "_blank"; })) {
@@ -343,8 +352,15 @@ class Director {
   // Layihənin açılan siyahısı: düymə açılır, variant seçilir.
   async pick({ sel, option, ...o }) {
     await this.click({ sel, ...o });
-    const item = this.cam.page.locator(".dropdown-menu.show, [role=listbox]").filter({ visible: true }).last()
-      .locator("button, a, li, [role=option], .dropdown-item").filter({ hasText: option }).filter({ visible: true }).first();
+    const menu = this.cam.page.locator(".dropdown-menu.show, [role=listbox]").filter({ visible: true }).last();
+    // Səhifə hələ sürüşürsə, siyahı açılan kimi bağlanır: ikinci basış kadrsızdır.
+    if (!(await menu.count())) {
+      await this.cam.page.mouse.down();
+      await this.cam.page.mouse.up();
+      await this.cam.settle();
+      await this.still("siyahı açıldı");
+    }
+    const item = menu.locator("button, a, li, [role=option], .dropdown-item").filter({ hasText: option }).filter({ visible: true }).first();
     const p = await this.aim(item, { name: `variant ${option}`, fx: 0.35 });
     await this.press(p.x, p.y, `seçim ${option}`);
   }

@@ -36,7 +36,7 @@ from apps.exams.models import (
 )
 from apps.exams.services.question_snapshot import build_question_snapshot
 from apps.hr_contracts.models import EmploymentContract
-from apps.organizations.models import AcademicPeriod, Membership, Organization, OrgUnit, Role
+from apps.organizations.models import AcademicHoliday, AcademicPeriod, Membership, Organization, OrgUnit, Role
 from apps.registrar import (
     gradebook,
     handover_actions,
@@ -116,6 +116,8 @@ def people(org, period):
         ("tyutor", "Aygün", "Nümunəli", "tutor", ProfileRole.MEMBER, faculty),
         ("laborant", "Samir", "Təlimli", "lab_assistant", ProfileRole.TEACHER, chair),
         ("koordinator", "Nigar", "Örnəkli", "program_coordinator", ProfileRole.MEMBER, faculty),
+        ("dekan.muavini", "Ləman", "Təlimli", "vice_dean", ProfileRole.MEMBER, faculty),
+        ("dekanliq.laboranti", "Orxan", "Sınaqzadə", "dean_office_assistant", ProfileRole.MEMBER, faculty),
         ("imtahan.emekdas", "Emil", "Misallı", "exam_center_staff", ProfileRole.MEMBER, None),
         ("tedris.emekdas", "Zəhra", "Sınaqlı", "teaching_office_staff", ProfileRole.MEMBER, None),
     ):
@@ -132,6 +134,42 @@ def people(org, period):
             user=u, organization=org, role=Role.objects.get(organization=org, name=role),
             defaults={"is_primary": True, "is_active": True, "scope_unit": scope},
         )  # fmt: skip
+
+
+def office_lessons(org, period):
+    """Dekan da iki mühazirə oxuyur — «Dərs cədvəli» dolu görünür (tyutor və müavinin dərs aparmaq səlahiyyəti yoxdur)."""
+    for group, code in (("İT-242", "İT-207"), ("İT-252", "İT-203")):
+        offering(group, code, period).schedule_slots.filter(kind="lecture").update(instructor=user("dekan1"))
+
+
+def cards(org, period):
+    """Bölmə rəhbərləri və tələbə kartının rəsmi sahələri (hamısı uydurma)."""
+    faculty = OrgUnit.objects.get(organization=org, name__startswith="Mühəndislik", unit_type="faculty")
+    heads = {faculty.pk: "dekan1"}
+    for name, username in (("Kompüter", "kafedra1"), ("İnformasiya", "kafedra2")):
+        heads[OrgUnit.objects.get(organization=org, name__startswith=name, unit_type="chair").pk] = username
+    for pk, username in heads.items():
+        OrgUnit.objects.filter(pk=pk).update(head=user(username))
+    for n, record in enumerate(StudentAcademicRecord.objects.filter(organization=org).order_by("student__username"), start=1):
+        year = record.admission_year
+        StudentAcademicRecord.objects.filter(pk=record.pk).update(
+            atis_id=f"{year}{n:05d}", admission_score=480 + n * 7 % 190, instruction_language="az", tuition_fee=2500,
+            applied_at=dt.datetime(year, 8, 20, 11, tzinfo=dt.UTC), admitted_at=dt.datetime(year, 9, 10, 11, tzinfo=dt.UTC),
+        )  # fmt: skip
+        p = record.student.profile
+        p.institutional_identifier, p.citizenship = f"{year % 100}{n:04d}", "Azərbaycan"
+        p.birth_date = dt.date(year - 18, n % 12 + 1, n % 27 + 1)
+        p.save()
+
+
+def holidays(org, period):
+    """Akademik təqvimin bayram siyahısı."""
+    for day, name in (
+        ("2026-11-08", "Zəfər Günü"), ("2026-11-09", "Dövlət Bayrağı Günü"), ("2026-12-31", "Dünya Azərbaycanlılarının Həmrəyliyi Günü"),
+        ("2027-01-01", "Yeni il"), ("2027-01-02", "Yeni il"), ("2027-01-20", "Ümumxalq hüzn günü"), ("2027-03-08", "Qadınlar günü"),
+        ("2027-05-28", "Müstəqillik Günü"),
+    ):  # fmt: skip
+        AcademicHoliday.objects.get_or_create(organization=org, date=dt.date.fromisoformat(day), defaults={"name": name})
 
 
 # ── Əvvəlki semestrlər: bitmiş fənlər, yekun ballar, bir neçə kəsr ────────────
@@ -891,6 +929,7 @@ ONLY = os.environ.get("ONLY", "").split()
 for step in (
     people, past_terms, publish_past, syllabus_content, midterms, labs, subject_folders, course_materials, banks, exams, appeals, retake_desk, handover,
     contracts, surveys, student_groups, visa_task, laborant_work, language_levels, letters,
+    office_lessons, cards, holidays,
 ):  # fmt: skip
     if ONLY and step.__name__ not in ONLY:
         continue
