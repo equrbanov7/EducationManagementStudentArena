@@ -37,7 +37,9 @@ class RoleTourTests(SimpleTestCase):
         self.assertEqual([g.key for g in student["page"]], ["tour-telebe"])
         self.assertFalse(list(faq_page({"faq_guide": "tour-rehber"}, allowed, caps)["page"]))
         self.assertFalse(list(faq_page({"faq_guide": "laborant-journal"}, allowed, caps)["page"]))
-        self.assertFalse(list(faq_page({"faq_guide": "tour-telebe"}, allowed - {"my-journal"}, caps)["page"]))
+        # The role film stays even without an everyday menu item, but never outside the cabinet shell.
+        self.assertTrue(list(faq_page({"faq_guide": "tour-telebe"}, allowed - {"my-journal"}, caps)["page"]))
+        self.assertFalse(list(faq_page({"faq_guide": "tour-telebe"}, allowed - {"dashboard"}, caps)["page"]))
 
     def test_each_menu_link_points_at_a_recorded_chapter(self):
         from apps.accounts.views.profile.faq_catalog import media_metadata
