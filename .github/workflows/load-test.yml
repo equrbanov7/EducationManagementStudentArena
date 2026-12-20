@@ -87,7 +87,7 @@ permissions:
 jobs:
   load-test:
     name: 📈 ${{ inputs.scenario }} — ${{ inputs.users }} VU
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, ems-prod]
     environment: production
     timeout-minutes: 45
 

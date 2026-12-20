@@ -25,7 +25,7 @@ permissions:
 jobs:
   seed:
     if: github.event.inputs.confirm == 'SEED'
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, ems-prod]
     environment: production
     concurrency:
       group: production-deploy

@@ -90,7 +90,7 @@ jobs:
     name: 🛑 Lint yıxıldı → run-ı dayandır
     needs: lint
     if: failure()
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON((!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 3
     permissions:
       actions: write
@@ -128,7 +128,7 @@ jobs:
     name: 📊 Coverage gate (combined shards)
     needs: unit-tests-312
     if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/Staging'))
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON((!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     steps:
       - name: 📥 Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -167,7 +167,7 @@ jobs:
           name: coverage-report-combined
           path: coverage.xml
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 5
 
   # ── 2b''. Fresh pytest-split durations (main push; NOT a gate) ─────────
   # 2026-10-27: köhnə `.test_durations` (2026-09-20) 15.6k testin 6.4k-sını tanımırdı
@@ -180,7 +180,7 @@ jobs:
     name: ⏱️ Test durations (pytest-split balansı)
     needs: unit-tests-312
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON((!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 5
     steps:
       - name: 📥 Download shard durations
@@ -211,7 +211,7 @@ jobs:
           name: test-durations
           path: test_durations.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
 
   # ── 2d. Shipped JS tests (Node + jsdom) — Audit 2026-09-28 FQ-TEST-1 ────
   js-tests:
@@ -290,7 +290,7 @@ jobs:
   # ── Final gate — branch-protection check ───────────────────────────────
   ci-success:
     name: ✅ CI Success
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON((!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     needs:
       - lint
       - unit-tests-312
@@ -418,7 +418,7 @@ jobs:
     # «skipped» olduğundan GitHub bu «skip»-i `ci-success`-dən (always()) keçib
     # buraya da ötürürdü — 2026-09-20 axşamından 6 main push deploy OLUNMAMIŞDI.
     if: always() && needs.ci-success.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, ems-prod]
     environment: production
     concurrency:
       group: production-deploy

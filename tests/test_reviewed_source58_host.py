@@ -241,6 +241,6 @@ def test_workflow_defaults_dry_and_preserves_production_mutex():
     assert doc["concurrency"] == dict(group="production-deploy", **{"cancel-in-progress": False})
     assert doc["permissions"] == {"contents": "read"}
     job = doc["jobs"]["reviewed"]
-    assert job["environment"] == "production" and job["runs-on"] == ["self-hosted"]
+    assert job["environment"] == "production" and job["runs-on"] == ["self-hosted", "ems-prod"]
     assert job["steps"][0]["with"]["persist-credentials"] is False
     assert job["steps"][-1]["if"] == "always()"

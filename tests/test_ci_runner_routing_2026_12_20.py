@@ -1,0 +1,100 @@
+"""Öz CI runner-lərimiz (2026-12-20): job marşrutu və prod serverdəki runner konteynerinin sərhədləri.
+
+* production job-ları yalnız ``ems-prod`` label-inə gedir — ikinci self-hosted runner onları götürə bilməz;
+* GitHub-hosted job-lar ``CI_RUNS_ON`` dəyişəninə baxır, fork PR-ı və boş dəyişən → əvvəlki hosted runner;
+* kənardan əlçatanlıq yoxlaması həmişə GitHub-dadır;
+* runner konteyneri privileged deyil, host docker.sock / şəbəkə / pid / app qovluğunu görmür.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOWS = ROOT / ".github/workflows"
+INFRA = ROOT / "infra/ci-runner"
+PROD = ["self-hosted", "ems-prod"]
+HOSTED = re.compile(
+    r"\$\{\{ fromJSON\(\(!github\.event\.pull_request \|\| "
+    r"github\.event\.pull_request\.head\.repo\.full_name == github\.repository\) "
+    r"&& vars\.CI_RUNS_ON \|\| '\"ubuntu-(latest|24\.04)\"'\) \}\}"
+)
+
+
+def _jobs(path):
+    return (yaml.safe_load(path.read_text(encoding="utf-8")).get("jobs") or {}).items()
+
+
+def _code(path):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return "\n".join(line for line in lines if not line.lstrip().startswith("#"))
+
+
+@pytest.mark.parametrize("path", sorted(WORKFLOWS.glob("*.yml")), ids=lambda p: p.name)
+def test_every_job_is_routed_explicitly(path):
+    for name, job in _jobs(path):
+        if "uses" in job:
+            continue
+        runs_on = job["runs-on"]
+        if path.name == "uptime-external.yml":
+            assert runs_on == "ubuntu-latest", "kənardan yoxlama öz şəbəkəmizdə işləyə bilməz"
+        else:
+            assert runs_on == PROD or HOSTED.fullmatch(str(runs_on)), f"{path.name}:{name}: {runs_on}"
+
+
+def test_codeql_and_sarif_are_skipped_on_a_private_repository():
+    job = dict(_jobs(WORKFLOWS / "codeql.yml"))["analyze"]
+    assert "github.event.repository.private != true" in job["if"]
+    gate, *rest = job["steps"]
+    assert gate["id"] == "gate"
+    assert all("steps.gate.outputs.run == 'true'" in step["if"] for step in rest)
+    steps = dict(_jobs(WORKFLOWS / "_container-scan.yml"))["container-scan"]["steps"]
+    (upload,) = [s for s in steps if "upload-sarif" in s.get("uses", "")]
+    assert "github.event.repository.private != true" in upload["if"]
+
+
+def test_own_release_assets_are_fetched_through_the_api():
+    for path in [*WORKFLOWS.glob("*.yml"), *(ROOT / "scripts").rglob("*.py"), *(ROOT / "scripts").rglob("*.sh")]:
+        assert "${GITHUB_REPOSITORY}/releases/download" not in _code(path), path.name
+
+
+def test_runner_container_is_not_privileged_and_never_sees_the_host():
+    script = _code(INFRA / "ci_runner.sh")
+    for forbidden in (
+        "--privileged",
+        "docker.sock:",
+        "--network host",
+        "--net=host",
+        "--pid=",
+        "--pid host",
+        "seccomp=unconfined",
+    ):
+        assert forbidden not in script, forbidden
+    assert "--cap-drop ALL" in script and "--read-only" in script
+    assert set(re.findall(r"--cap-add (\w+)", script)) == {"NET_ADMIN", "SETUID", "SETGID", "SETPCAP"}
+    assert set(re.findall(r'-v "?([^: "]+):/', script)) <= {"$n-data", "$n-state", "$1-state"} | {
+        "ems-ci-selftest-data",
+        "ems-ci-selftest-state",
+    }
+    assert not re.search(r"docker \w+ prune|system prune", script), "host daemon-da prune qadağandır"
+
+
+def test_runner_totals_stay_within_the_owner_limits():
+    script = _code(INFRA / "ci_runner.sh")
+    limits = dict(re.findall(r"^(TOTAL_\w+|MIN_FREE_GB)=(\d+)$", script, re.M))
+    assert int(limits["TOTAL_CPU_PCT"]) <= 800 and int(limits["TOTAL_MEM_MB"]) <= 16384
+    assert int(limits["TOTAL_DISK_MB"]) <= 40960 and int(limits["MIN_FREE_GB"]) >= 30
+    assert '--memory "$mem" --memory-swap "$mem"' in script and "--oom-score-adj 1000" in script
+
+
+def test_setup_workflow_runs_only_from_main_and_passes_the_token_by_env():
+    path = WORKFLOWS / "ci-runner-setup.yml"
+    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert set(doc[True]) == {"workflow_dispatch"}
+    job = doc["jobs"]["manage"]
+    assert job["runs-on"] == PROD and "github.ref == 'refs/heads/main'" in job["if"]
+    assert all("secrets." not in step.get("run", "") for step in job["steps"])

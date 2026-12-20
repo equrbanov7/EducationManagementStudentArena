@@ -42,7 +42,10 @@ permissions:
 jobs:
   analyze:
     name: 🔬 Analyze Python (CodeQL)
-    runs-on: ubuntu-latest
+    # Repo private olanda CodeQL lisenziyası (GitHub Code Security) yoxdur → job ötürülür (qırmızı deyil).
+    # `schedule` hadisəsində `github.event.repository` olmaya bilər — onu aşağıdakı ilk addım API-dən soruşur.
+    if: ${{ github.event.repository.private != true }}
+    runs-on: ${{ fromJSON((!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '"ubuntu-latest"') }}
 
     # Required permissions for CodeQL to upload SARIF results to the
     # "Security" tab and annotate Pull Requests.
@@ -52,8 +55,24 @@ jobs:
       security-events: write
 
     steps:
+      - name: 🔒 Repo private-dırsa analiz ötürülür
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          private="$EVENT_PRIVATE"
+          [ -n "$private" ] || private="$(gh api "repos/${GITHUB_REPOSITORY}" --jq .private)"
+          if [ "$private" = "false" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "CodeQL ötürüldü: repo private-dır (Code Security lisenziyası yoxdur)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       # ── 1. Checkout ───────────────────────────────────────────────────
       - name: 📥 Checkout code
+        if: steps.gate.outputs.run == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Full history is required for accurate blame information in results.
@@ -64,6 +83,7 @@ jobs:
       # The "security-extended" query pack includes the default security
       # queries plus additional experimental/beta queries for broader coverage.
       - name: 🔧 Initialize CodeQL
+        if: steps.gate.outputs.run == 'true'
         uses: github/codeql-action/init@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4
         with:
           languages: python
@@ -76,6 +96,7 @@ jobs:
       # step to improve dependency resolution.  The autobuild action handles
       # this transparently for Python.
       - name: 🏗️ Autobuild
+        if: steps.gate.outputs.run == 'true'
         uses: github/codeql-action/autobuild@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4
 
       # ── 4. Run analysis (SARIF lokal) ─────────────────────────────────
@@ -84,6 +105,7 @@ jobs:
       # Analiz eyni qalır; nəticə Security tab-ı əvəzinə artifakt + job xülasəsidir.
       # Code scanning yenidən açılsa `upload: never`-i silmək kifayətdir.
       - name: 🔬 Perform CodeQL Analysis
+        if: steps.gate.outputs.run == 'true'
         uses: github/codeql-action/analyze@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4
         with:
           category: "/language:python"
@@ -92,6 +114,7 @@ jobs:
 
       # ── 5. Xülasə: tapıntılar ciddiliyə görə (kritik ≥ 9.0 job-u yıxır) ──
       - name: 📋 CodeQL xülasəsi
+        if: steps.gate.outputs.run == 'true'
         run: |
           python3 - <<'PY'
           import glob, json, os
@@ -134,9 +157,9 @@ jobs:
           PY
 
       - name: 📦 SARIF artifakt
-        if: always()
+        if: always() && steps.gate.outputs.run == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: codeql-sarif
           path: sarif-results/
-          retention-days: 14
+          retention-days: 5

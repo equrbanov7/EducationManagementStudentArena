@@ -50,7 +50,7 @@ permissions:
 jobs:
   domain:
     name: 🌐 prod-domain (${{ inputs.mode }})
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, ems-prod]
     environment: production
     timeout-minutes: 20
     env:

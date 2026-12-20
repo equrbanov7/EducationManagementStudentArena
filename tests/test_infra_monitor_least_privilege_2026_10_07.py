@@ -695,7 +695,7 @@ def test_secrets_workflow_shape():
     assert doc["permissions"] == {}
     assert doc["concurrency"]["group"] == "production-deploy"
     job = doc["jobs"]["generate"]
-    assert job["runs-on"] == ["self-hosted"] and job["environment"] == "production"
+    assert job["runs-on"] == ["self-hosted", "ems-prod"] and job["environment"] == "production"
     assert job["env"]["TARGET_KEY"] == "${{ inputs.key }}"
 
 

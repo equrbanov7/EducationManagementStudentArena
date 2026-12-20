@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   drill:
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, ems-prod]
     environment: production
     timeout-minutes: 60
     env:

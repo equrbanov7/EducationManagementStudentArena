@@ -25,7 +25,7 @@ concurrency:
 jobs:
   maintain:
     if: github.ref == 'refs/heads/main'
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, ems-prod]
     environment: production
     timeout-minutes: 25
     steps:

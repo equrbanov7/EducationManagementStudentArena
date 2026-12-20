@@ -131,7 +131,7 @@ permissions:
 jobs:
   run-script:
     name: 🎓 prod-exam-ops
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, ems-prod]
     environment: production
     env:
       APP_DIR: /home/wcu/EducationManagementStudentArena

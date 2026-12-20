@@ -30,7 +30,7 @@ permissions:
 
 jobs:
   push-key:
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, ems-prod]
     environment: production
     env:
       APP_DIR: /home/wcu/EducationManagementStudentArena
