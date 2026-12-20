@@ -1075,7 +1075,57 @@ def teacher_ready(org, period):
             act(application=sent, user=rim, text=text)
 
 
-EXTRA = (dean_ready, teacher_ready)  # yalnız ONLY ilə, filmin öz surətində
+def chair_ready(org, period):
+    """Kafedra müdiri filminin surətində: öz mühazirəsi və bağlanmış semestr sorğusunun nəticələri var."""
+    from apps.surveys.constants import Section
+    from apps.surveys.models import SurveyAnswer, SurveyReceipt, SurveyResponse
+    from apps.surveys.services import campaigns
+
+    head, o = user("kafedra1"), offering("KE-241", "KE-205", period)
+    o.schedule_slots.filter(kind="lecture").update(instructor=head)
+    TeacherAssignment.objects.filter(row__subject=o.subject, row__groups=o.group, activity="lecture").update(teacher=head)
+    spring = AcademicPeriod.objects.filter(organization=org, start_date__lt=period.start_date).order_by("-start_date").first()
+    campaign, created, _ = campaigns.ensure_campaign(org, spring, by_user=user("rim.rehberi"))
+    if not created:
+        return
+    questions = list(campaign.template.questions.all())
+    praise = ("Mövzunu sadə dillə izah edir.", "Dərsdə çoxlu nümunə göstərir.", "Suallara həmişə cavab verir.")
+    advice = ("Praktik tapşırıqlar bir az çox olsun.", "Slaydları dərsdən əvvəl paylaşsın.", "Müzakirəyə daha çox vaxt ayrılsın.")
+    for username, code, level in (("muellim01", "KE-201", 4.6), ("muellim02", "KE-205", 4.2), ("muellim03", "KE-212", 3.8)):
+        for group in ("KE-241", "KE-251"):
+            like = offering(group, code, period)
+            SurveyReceipt.objects.bulk_create(
+                SurveyReceipt(
+                    organization=org, campaign=campaign, student=student, scope=Section.TEACHER, offering=like,
+                    teacher=user(username), teacher_department=head_unit(org), completed_on=spring.end_date,
+                )
+                for student in roster(like)[:9]
+            )  # fmt: skip
+            for n in range(9):
+                response = SurveyResponse.objects.create(
+                    organization=org, campaign=campaign, scope=Section.TEACHER, teacher=user(username), subject=like.subject,
+                    group=like.group, teacher_department=head_unit(org), faculty=head_unit(org).parent, course_year=2,
+                )  # fmt: skip
+                answers = []
+                for q in questions:
+                    if q.section != Section.TEACHER:
+                        continue
+                    row = {"organization": org, "response": response, "question": q}
+                    if q.kind == "likert5":
+                        answers.append(SurveyAnswer(**row, score=max(1, min(5, round(rnd.gauss(level, 0.6))))))
+                    elif q.kind == "scale10":
+                        answers.append(SurveyAnswer(**row, score=max(1, min(10, round(rnd.gauss(level * 2, 0.9))))))
+                    elif n < 3:
+                        answers.append(SurveyAnswer(**row, text=(praise if q.code == "strengths" else advice)[n]))
+                SurveyAnswer.objects.bulk_create(answers)
+    campaigns.close_campaign(campaign, by_user=user("rim.rehberi"))
+
+
+def head_unit(org):
+    return OrgUnit.objects.get(organization=org, name__startswith="Kompüter", unit_type="chair")
+
+
+EXTRA = (dean_ready, teacher_ready, chair_ready)  # yalnız ONLY ilə, filmin öz surətində
 
 with bypass_rls():
     org = Organization.objects.get(slug="qerbi-kaspi-universiteti")
