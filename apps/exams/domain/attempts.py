@@ -375,9 +375,9 @@ class ExamAttempt(AttemptGradingMixin, models.Model):
         if not was_finished:
             from apps.exams import score_adjustments
             from apps.exams.metrics import record_attempt_submitted
-            from apps.exams.services.mixed_grading import finalize_mixed_attempt
+            from apps.exams.services.attempt_finish import finalize_by_type
 
-            finalize_mixed_attempt(self)
+            finalize_by_type(self)
             score_adjustments.finish_corrections(self)
             record_attempt_submitted(getattr(self.exam, "exam_type", "unknown"), status)
             from apps.exams.services.journal_sync import schedule_journal_sync

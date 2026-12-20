@@ -28,6 +28,15 @@ from .files import (
     get_main_file,
     prepare_files_for_execution,
 )
+from .java_sources import merge_java_sources
+from .piston_result import (
+    COMPILE_MEMORY_LIMIT_BYTES,
+    COMPILE_TIMEOUT_MS,
+    interpret_response,
+    request_timeout_seconds,
+    run_cpu_time_ms,
+    run_timeout_ms,
+)
 
 
 def _is_docker_pull_noise(line):
@@ -390,7 +399,7 @@ def _piston_files_payload(language, files):
         if index == 0 and language == "java" and Path(name).stem != "Main":
             name = expected_main_name
         payload.append({"name": name, "content": item.get("content", "") or ""})
-    return payload
+    return merge_java_sources(payload) if language == "java" else payload
 
 
 def _execute_via_piston(*, language, files, stdin, time_limit_seconds, memory_limit_mb):
@@ -401,14 +410,17 @@ def _execute_via_piston(*, language, files, stdin, time_limit_seconds, memory_li
             error=f"Hosted executor does not support language: {language}.",
         )
 
+    run_timeout = run_timeout_ms(time_limit_seconds)
     body = {
         "language": piston_lang[0],
         "version": piston_lang[1],
         "files": _piston_files_payload(language, files),
         "stdin": stdin or "",
         # Piston enforces server-side caps but accepts our preferred hints.
-        "run_timeout": max(int(time_limit_seconds or 2), 1) * 1000 + 5000,
-        "compile_timeout": 10000,
+        "run_timeout": run_timeout,
+        "run_cpu_time": run_cpu_time_ms(time_limit_seconds),
+        "compile_timeout": COMPILE_TIMEOUT_MS,
+        "compile_memory_limit": COMPILE_MEMORY_LIMIT_BYTES,
         "run_memory_limit": max(int(memory_limit_mb or 128), 64) * 1024 * 1024,
     }
 
@@ -423,7 +435,7 @@ def _execute_via_piston(*, language, files, stdin, time_limit_seconds, memory_li
     #   - Connection errors (transient TCP/DNS hiccups)
     # We back off briefly and retry; persistent failures still surface as
     # sandbox_unavailable to the student instead of hanging.
-    request_timeout = max(int(time_limit_seconds or 2), 1) + 15
+    request_timeout = request_timeout_seconds(run_timeout)
     max_attempts = 3
     backoff_seconds = 0.5
 
@@ -440,8 +452,10 @@ def _execute_via_piston(*, language, files, stdin, time_limit_seconds, memory_li
                 timeout=request_timeout,
             )
         except requests.Timeout:
+            # Piston proqramı öz limitində özü dayandırır — HTTP cavabının gəlməməsi serverin problemidir
+            # (2026-12-20: əvvəl tələbənin «vaxtı bitdi» sayılıb 0 bal yazılırdı).
             return ExecutionResult(
-                status=CodingSubmission.STATUS_TIMEOUT,
+                status=CodingSubmission.STATUS_SANDBOX_UNAVAILABLE,
                 error="Execution timed out while contacting the hosted runner.",
                 execution_time_ms=int((time.perf_counter() - start) * 1000),
             )
@@ -503,45 +517,4 @@ def _execute_via_piston(*, language, files, stdin, time_limit_seconds, memory_li
             execution_time_ms=elapsed_ms,
         )
 
-    run = data.get("run") or {}
-    compile_stage = data.get("compile") or {}
-
-    compile_stdout = truncate_capture(compile_stage.get("stdout") or "")
-    compile_stderr = truncate_capture(compile_stage.get("stderr") or "")
-    stdout = truncate_capture(run.get("stdout") or "")
-    stderr = truncate_capture(run.get("stderr") or "")
-
-    # Compile failures: the run stage usually doesn't fire, but the compile
-    # stderr explains what went wrong (think gcc/javac).
-    if compile_stage.get("code") not in (None, 0):
-        return ExecutionResult(
-            status=CodingSubmission.STATUS_COMPILE_ERROR,
-            output=compile_stdout,
-            error=compile_stderr or "Compilation failed.",
-            execution_time_ms=elapsed_ms,
-        )
-
-    run_code = run.get("code")
-    signal = run.get("signal")
-    if signal in {"SIGKILL", "SIGTERM"} and "time" in (stderr or "").lower():
-        return ExecutionResult(
-            status=CodingSubmission.STATUS_TIMEOUT,
-            output=stdout,
-            error=stderr or "Execution timed out.",
-            execution_time_ms=elapsed_ms,
-        )
-
-    if run_code in (None, 0):
-        return ExecutionResult(
-            status=CodingSubmission.STATUS_SUCCESS,
-            output=stdout,
-            error=stderr,
-            execution_time_ms=elapsed_ms,
-        )
-
-    return ExecutionResult(
-        status=CodingSubmission.STATUS_RUNTIME_ERROR,
-        output=stdout,
-        error=stderr or f"Process exited with code {run_code}.",
-        execution_time_ms=elapsed_ms,
-    )
+    return interpret_response(data, elapsed_ms=elapsed_ms)

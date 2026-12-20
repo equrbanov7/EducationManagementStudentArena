@@ -377,6 +377,31 @@ class SnapshotPercentTests(_Finished):
             self.assertAlmostEqual(row.pct, float(_attempt_percent(attempt)), places=1)
 
 
+class BrowserQaTests(_Finished):
+    """Brauzer QA-sı: statistika adı nəticə səhifəsindən tez açmırdı; yoxlama siyahısı növü «Yazılı» yazırdı."""
+
+    def test_statistics_hide_the_name_until_the_review_window_closes(self):
+        _client, attempt = self._finished()
+        teacher = _student_client(f"{self.prefix}_teacher", self.org)
+        url = reverse("exams:teacher_exam_statistics", kwargs={"slug": self.exam.slug})
+        real_name = attempt.user.get_full_name() or attempt.user.username
+
+        def label():
+            return teacher.get(url).context["chart_data"]["student_labels"]
+
+        self.assertNotEqual(label(), [real_name[:25]])
+        self._grade(attempt, essay="10")
+        self.assertNotEqual(label(), [real_name[:25]])
+        self._age(attempt, HOUR)
+        self.assertEqual(label(), [real_name[:25]])
+
+    def test_review_list_names_the_mixed_type(self):
+        from apps.accounts.views._helpers import _pending_review_type_label
+
+        self.assertEqual(_pending_review_type_label("exam", exam_type="mixed"), "Test + Yazılı")
+        self.assertEqual(_pending_review_type_label("exam", exam_type="written"), "Yazılı imtahan")
+
+
 class MixedKindTests(SimpleTestCase):
     """8: yekun nəticələr dəsti ilə statistika süzgəci «Test + Yazılı»nı eyni növ sayır."""
 

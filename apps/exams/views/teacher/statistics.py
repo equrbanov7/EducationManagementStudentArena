@@ -24,9 +24,10 @@ from apps.exams.models import ExamAnswer, ExamAttempt, ExamQuestion, StudentGrou
 from apps.exams.services.access_policy import _ensure_teacher
 from apps.exams.services.ai_summary import generate_exam_statistics_summary
 from apps.exams.services.mixed_grading import delivered_max_by_attempt
+from apps.exams.services.review_visibility import resolve_exam_attempt_name_visibility
 from apps.exams.views.shared.breadcrumbs import exam_breadcrumbs
 from apps.exams.views.shared.tenant import get_teacher_exam_or_404
-from apps.exams.views.teacher.results._helpers import _parse_filter_date
+from apps.exams.views.teacher.results._helpers import _build_anonymous_name, _parse_filter_date
 from core.helpers import _safe_same_origin_redirect_path
 from core.search_text import tolerant_q
 
@@ -337,7 +338,12 @@ def teacher_exam_statistics(request, slug):
     student_labels = []
     student_scores_chart = []
     for a in attempts_list[:30]:
-        name = a.user.get_full_name() or a.user.username
+        # Nəticələr səhifəsi ilə eyni qayda: yoxlama bitənə qədər ad qrafikdə də gizlidir (QA 2026-12-20).
+        a.exam = exam  # sətir başına imtahan SELECT-i olmasın
+        if resolve_exam_attempt_name_visibility(a)[0]:
+            name = a.user.get_full_name() or a.user.username
+        else:
+            name = _build_anonymous_name(attempt_id=a.id, user_id=a.user_id, exam_id=exam.id)
         student_labels.append(name[:25])
         # For written exams show raw score; for tests show percentage
         student_scores_chart.append(_attempt_raw_score(a) if is_written else _attempt_score(a))
