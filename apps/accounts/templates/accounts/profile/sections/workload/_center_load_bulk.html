@@ -1,0 +1,92 @@
+{% load i18n %}
+{% comment %}Sahib 2026-12-20 — bir Excel-də bir neçə kafedra. Növbə `workload_chain.js`-in `[data-wl-bulk-run]` axınıdır
+(hər sorğu = bir kafedra); məntiq: apps/workload/load_bulk_actions.py.{% endcomment %}
+{% if bulk.running %}
+    <section class="wl-bulk-run" data-wl-bulk-run data-wl-action-url="{{ action_url }}"
+             data-wl-error="{% trans 'Əlaqə kəsildi. «Davam et» basın — qaldığı yerdən davam edəcək.' context 'accounts.workload_load' %}">
+        {% csrf_token %}
+        <h3 class="wl-load-block__title">
+            {% if bulk.applying %}{% trans "Yüklər sistemə yazılır…" context "accounts.workload_load" %}{% else %}{% trans "Kafedralar yoxlanılır — hələ heç nə yazılmır" context "accounts.workload_load" %}{% endif %}
+            <span class="ems-badge ems-badge--primary" data-wl-bulk-count>{{ bulk.done }} / {{ bulk.total }}</span>
+        </h3>
+        <progress class="wl-bulk-run__bar" data-wl-bulk-bar value="{{ bulk.done }}" max="{{ bulk.total }}"></progress>
+        <p class="ems-field__hint" data-wl-bulk-current aria-live="polite">{{ bulk.next_name }}</p>
+        <p class="ems-field__hint">{% trans "Kafedralar bir-bir işlənir. Səhifəni bağlasanız, bu bölməni yenidən açanda qaldığı yerdən davam edir." context "accounts.workload_load" %}</p>
+        <p class="ems-msg ems-msg--error" data-ems-form-error role="alert" hidden></p>
+        <button type="button" class="ems-btn ems-btn--primary" data-wl-bulk-retry hidden>{% trans "Davam et" context "accounts.workload_load" %}</button>
+    </section>
+{% else %}
+    {% if bulk.applying %}
+        {% trans "Yüklər sistemə yazıldı" context "accounts.workload_load" as wl_bulk_title %}
+        {% blocktrans trimmed asvar wl_bulk_body with file=bulk.file_name context "accounts.workload_load" %}«{{ file }}». Hər kafedranın nəticəsi aşağıdadır. Müəllimlərə bildiriş getdi, fənlər tələbələrin kabinetində görünür.{% endblocktrans %}
+        {% include "partials/ems_ui/_banner.html" with banner_kind="success" banner_title=wl_bulk_title banner_body=wl_bulk_body %}
+    {% else %}
+        {% trans "Önizləmə — hələ heç nə yazılmayıb" context "accounts.workload_load" as wl_bulk_title %}
+        {% blocktrans trimmed asvar wl_bulk_body with file=bulk.file_name context "accounts.workload_load" %}«{{ file }}». Kafedraları yoxlayın. Yazılmasını istəmədiyiniz kafedranı «Çıxar» ilə siyahıdan çıxarın, sonra «Tətbiq et» basın.{% endblocktrans %}
+        {% include "partials/ems_ui/_banner.html" with banner_kind=bulk.problems|yesno:"warning,info" banner_title=wl_bulk_title banner_body=wl_bulk_body %}
+    {% endif %}
+    {% include "partials/ems_ui/_kpi_row.html" with kpi_tiles=bulk.tiles kpi_variant="4" %}
+
+    {% if bulk.orphans %}
+    <section class="wl-load-block">
+        <h3 class="wl-load-block__title">{% trans "Kafedrası tanınmayan sətirlər — yazılmır" context "accounts.workload_load" %} <span class="ems-badge ems-badge--danger">{{ bulk.orphans_total }}</span></h3>
+        <ul class="wl-load-list">
+            {% for item in bulk.orphans %}
+            <li>{{ item.sheet }}, {% trans "sətir" context "accounts.workload_load" %} {{ item.line }}: {{ item.subject|default:"—" }} — <span class="wl-load-muted">{% if item.chair %}«{{ item.chair }}» · {% endif %}{{ item.reason }}</span></li>
+            {% endfor %}
+        </ul>
+        {% if bulk.orphans_hidden %}<p class="ems-field__hint">{% blocktrans trimmed with count=bulk.orphans_hidden context "accounts.workload_load" %}Daha {{ count }} sətir göstərilmir.{% endblocktrans %}</p>{% endif %}
+    </section>
+    {% endif %}
+
+    <div class="wl-bulk-list">
+        {% for chair in bulk.chairs %}
+        <section class="wl-bulk-chair{% if chair.state == 'excluded' %} wl-bulk-chair--off{% endif %}">
+            <header class="wl-bulk-chair__head">
+                <h3 class="wl-bulk-chair__name">{{ chair.name }}</h3>
+                {% if chair.state == "applied" %}<span class="ems-badge ems-badge--success">{% trans "Yazıldı" context "accounts.workload_load" %}</span>
+                {% elif chair.state == "error" %}<span class="ems-badge ems-badge--danger">{% trans "Yazılmadı" context "accounts.workload_load" %}</span>
+                {% elif chair.state == "excluded" %}<span class="ems-badge ems-badge--neutral">{% trans "Çıxarılıb" context "accounts.workload_load" %}</span>
+                {% elif chair.problems %}<span class="ems-badge ems-badge--warning">{% trans "Yoxlanmalı sətir var" context "accounts.workload_load" %}</span>
+                {% else %}<span class="ems-badge ems-badge--success">{% trans "Hazırdır" context "accounts.workload_load" %}</span>{% endif %}
+                {% if not bulk.applying and chair.state != "error" %}
+                <button type="button" class="ems-btn ems-btn--sm wl-bulk-chair__toggle" data-tof-submit='{"action": "load_bulk_toggle", "chair": "{{ chair.id }}"}'>{% if chair.state == "excluded" %}{% trans "Geri qaytar" context "accounts.workload_load" %}{% else %}{% trans "Çıxar" context "accounts.workload_load" %}{% endif %}</button>
+                {% endif %}
+            </header>
+            {% if chair.error %}<p class="ems-msg ems-msg--error">{{ chair.error }}</p>{% else %}
+            <p class="wl-bulk-chair__stats">
+                {% blocktrans trimmed with rows=chair.rows created=chair.rows_created assigned=chair.assigned same=chair.unchanged teachers=chair.new_teachers students=chair.students context "accounts.workload_load" %}
+                Fayl sətri: {{ rows }} · yeni sətir: {{ created }} · təyin/dəyişiklik: {{ assigned }} · dəyişməyən: {{ same }} · yeni müəllim: {{ teachers }} · tələbə qeydiyyatı: {{ students }}
+                {% endblocktrans %}
+            </p>
+            {% endif %}
+            {% if chair.lines or chair.skipped %}
+            <details class="wl-bulk-chair__more">
+                <summary>{% trans "Yazılmayan və yoxlanmalı sətirlər" context "accounts.workload_load" %} ({{ chair.notes }})</summary>
+                <ul class="wl-load-list wl-load-list--plain">
+                    {% for line in chair.lines %}
+                    <li>{% trans "Sətir" context "accounts.workload_load" %} {{ line.line }} · {{ line.teacher }} · {{ line.groups }} · {{ line.subject }} — <span class="ems-badge ems-badge--{{ line.teacher_tone }} ems-badge--wrap">{{ line.teacher_label }}</span> <span class="ems-badge ems-badge--{{ line.row_tone }} ems-badge--wrap">{{ line.row_label }}</span></li>
+                    {% endfor %}
+                    {% for item in chair.skipped %}
+                    <li>{% trans "Sətir" context "accounts.workload_load" %} {{ item.line }}: {{ item.subject|default:"—" }} — <span class="wl-load-muted">{{ item.reason }}</span></li>
+                    {% endfor %}
+                </ul>
+                {% if chair.problems_hidden %}<p class="ems-field__hint">{% blocktrans trimmed with count=chair.problems_hidden context "accounts.workload_load" %}Daha {{ count }} problemli sətir var — bu kafedranı ayrıca yükləyəndə hamısı görünür.{% endblocktrans %}</p>{% endif %}
+            </details>
+            {% endif %}
+        </section>
+        {% endfor %}
+    </div>
+
+    <div class="wl-actions">
+        {% if bulk.applying %}
+            <button type="button" class="ems-btn ems-btn--primary" data-tof-submit='{"action": "load_cancel"}'>{% trans "Yeni fayl yüklə" context "accounts.workload_load" %}</button>
+        {% else %}
+            <button type="button" class="ems-btn" data-tof-submit='{"action": "load_cancel"}'>{% trans "Ləğv et" context "accounts.workload_load" %}</button>
+            {% if bulk.ready %}
+            {% trans "Seçilmiş kafedraların dərs yükü sistemə yazılsın? Müəllimlərə bildiriş gedəcək, fənlər tələbələrin kabinetinə düşəcək." context "accounts.workload_load" as wl_bulk_confirm %}
+            <button type="button" class="ems-btn ems-btn--primary" data-tof-submit='{"action": "load_apply"}' data-tof-confirm="{{ wl_bulk_confirm }}">{% trans "Tətbiq et" context "accounts.workload_load" %} ({{ bulk.ready }})</button>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endif %}

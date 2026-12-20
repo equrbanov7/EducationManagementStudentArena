@@ -31,7 +31,15 @@ def teachers_for(queryset):
     observers = TeachingHandover.objects.filter(offering_id__in=offerings, reverted_at__isnull=True).values(
         "from_instructor_id"
     )
-    authors = Lesson.objects.filter(offering_id__in=offerings).exclude(instructor_id=None).values("instructor_id")
+    # ``distinct`` MÜTLƏQDİR (2026-12-20): hər dərs bir sətirdir (300 min+), fərqli müəllif isə bir neçə yüz. Təkrarlı
+    # alt-sorğu ``work_mem``-ə sığmır → PostgreSQL onu hash-ləmir, HƏR istifadəçi üçün başdan oxuyur (QA: 88 s).
+    authors = (
+        Lesson.objects.filter(offering_id__in=offerings)
+        .exclude(instructor_id=None)
+        .order_by()
+        .values("instructor_id")
+        .distinct()
+    )
     return get_user_model().objects.filter(
         Q(pk__in=owners)
         | Q(pk__in=active_shares(queryset).values("teacher_id"))

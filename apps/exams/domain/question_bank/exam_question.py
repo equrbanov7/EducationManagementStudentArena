@@ -185,6 +185,8 @@ class ExamQuestion(models.Model):
     ANSWER_MODE_CHOICES = (
         ("single", pgettext_lazy("exams.model.question.choice.answer_mode", "single")),
         ("multiple", pgettext_lazy("exams.model.question.choice.answer_mode", "multiple")),
+        # Yalnız «Test + Yazılı» (mixed) imtahanda — bax ``domain/question_kinds.py``.
+        ("written", pgettext_lazy("exams.model.question.choice.answer_mode", "Yazılı cavab")),
     )
     DIFFICULTY_CHOICES = (
         ("easy", pgettext_lazy("exams.model.question.choice.difficulty", "easy")),
@@ -289,6 +291,13 @@ class ExamQuestion(models.Model):
     correct_answer = models.TextField(
         blank=True,
         verbose_name=pgettext_lazy("exams.model.question.field", "correct_answer"),
+    )
+    # Sahib 2026-12-20: yazılı sualın KONKRET cavabı var — ``correct_answer`` (hər sətir bir qəbul olunan variant)
+    # ilə avtomatik tutuşdurulur; bağlıdırsa müəllim yoxlayır. Yalnız «Test + Yazılı» imtahanda.
+    auto_grade_text = models.BooleanField(
+        pgettext_lazy("exams.model.question.field", "Konkret cavab (avtomatik yoxlanılsın)"),
+        default=False,
+        db_default=False,
     )
     order = models.PositiveIntegerField(
         default=1,

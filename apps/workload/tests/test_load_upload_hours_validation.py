@@ -64,6 +64,23 @@ class LoadHoursValidationTests(SimpleTestCase):
                     parse_workbook(io.BytesIO(workbook_bytes([course_row(**{"7": value})])))
                 self.assertEqual((caught.exception.code, caught.exception.line), ("invalid_hours", 2))
 
+    def test_negative_scientific_and_error_hours_are_refused_not_misread(self):
+        """QA 2026-12-20: «-30» 30, «1e3» 1 saat sayılırdı, «#REF!» isə xəbərsiz itirdi."""
+        for value in (-30, -1.5, "-30", "− 30", "1e3", "#REF!", "#VALUE!", "#N/A"):
+            with self.subTest(value=value):
+                with self.assertRaises(LoadFileError) as caught:
+                    parse_workbook(io.BytesIO(workbook_bytes([course_row(**{"7": value})])))
+                self.assertEqual((caught.exception.code, caught.exception.line), ("invalid_hours", 2))
+
+    def test_usual_hour_notations_still_work(self):
+        for value, expected in ((30, 30), (30.0, 30), ("15*2", 30), ("15 x 2", 30), ("9+8+10", 27), ("7,5", 7)):
+            with self.subTest(value=value):
+                entries, _skipped = parse_workbook(io.BytesIO(workbook_bytes([course_row(**{"7": value})])))
+                self.assertEqual(sum(sum(entry.hours.values()) for entry in entries), expected)
+        for empty in ("-", "—", "", None):
+            with self.subTest(value=empty):
+                parse_workbook(io.BytesIO(workbook_bytes([course_row(**{"6": 15, "7": empty})])))
+
     def test_observed_design_column_labels_produce_no_fake_teacher_or_subject(self):
         technical = [f"Column{index}" for index in range(1, 13)]
         entries, skipped = parse_workbook(io.BytesIO(workbook_bytes([technical])))

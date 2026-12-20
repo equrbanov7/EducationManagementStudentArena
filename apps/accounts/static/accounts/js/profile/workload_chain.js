@@ -78,5 +78,67 @@
             });
     });
 
-    window.EMSWorkloadChain = { version: 1 };
+    /* 2026-12-20: bir faylda bir neçə kafedra — `[data-wl-bulk-run]` paneli görünən kimi kafedraları BİR-BİR
+       (hərəsi ayrıca sorğu) yoxladır / yazdırır, sonda bölməni yeniləyir. Xəta olsa növbə dayanır və «Davam et»
+       düyməsi çıxır: vəziyyət serverdədir, səhifə bağlanıb açılsa da qaldığı yerdən davam edir. */
+    function runBulk(panel) {
+        var url = panel.getAttribute("data-wl-action-url");
+        var bar = panel.querySelector("[data-wl-bulk-bar]");
+        var count = panel.querySelector("[data-wl-bulk-count]");
+        var current = panel.querySelector("[data-wl-bulk-current]");
+        var retry = panel.querySelector("[data-wl-bulk-retry]");
+        var body = new FormData();
+        body.append("action", "load_bulk_step");
+        showError(panel, "");
+        if (retry) {
+            retry.hidden = true;
+        }
+        window.EMSCore.fetchJSON(url, {
+            method: "POST",
+            body: body,
+            headers: { "X-CSRFToken": csrfToken(panel) },
+        })
+            .then(function (data) {
+                if (!panel.isConnected) {
+                    return;
+                }
+                if (data.done) {
+                    reload("workload-center");
+                    return;
+                }
+                if (bar) {
+                    bar.value = data.processed;
+                }
+                if (count) {
+                    count.textContent = data.processed + " / " + data.total;
+                }
+                if (current) {
+                    current.textContent = data.next || "";
+                }
+                runBulk(panel);
+            })
+            .catch(function (err) {
+                var payload = err && err.payload;
+                showError(panel, (payload && payload.message) || panel.getAttribute("data-wl-error") || "");
+                if (retry) {
+                    retry.hidden = false;
+                }
+            });
+    }
+
+    function startBulk() {
+        var panel = document.querySelector("[data-wl-bulk-run]");
+        if (panel && !panel.hasAttribute("data-wl-bulk-started")) {
+            panel.setAttribute("data-wl-bulk-started", "1");
+            runBulk(panel);
+        }
+    }
+
+    window.EMSDelegate.on("click", "[data-wl-bulk-retry]", function (event, btn) {
+        event.preventDefault();
+        runBulk(btn.closest("[data-wl-bulk-run]"));
+    });
+    window.EMSReady(startBulk);
+
+    window.EMSWorkloadChain = { version: 2 };
 })(window, document);

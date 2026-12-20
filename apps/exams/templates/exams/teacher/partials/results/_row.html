@@ -78,8 +78,8 @@ JS qarmaqları: `tr[data-seconds-remaining] .timer-display` (geri sayım),
         <td class="etp-num etr-num etr-num--ok" data-label="{{ l_correct }}">{{ att.correct_count }}<span class="etr-of">/{{ item.delivered_count }}</span></td>
         <td class="etp-num etr-num etr-num--bad" data-label="{{ l_wrong }}">{{ att.wrong_count }}<span class="etr-of">/{{ item.delivered_count }}</span></td>
     {% endif %}
-    {% if exam.exam_type == 'written' or exam.exam_type == 'coding' %}
-        <td class="etp-num etr-num" data-label="{{ l_score }}"><strong>{{ att.teacher_score|default:0 }}</strong></td>
+    {% if exam.exam_type != 'test' %}
+        <td class="etp-num etr-num" data-label="{{ l_score }}"><strong>{{ att.teacher_score|default:0 }}</strong>{% if item.delivered_max %}<span class="etr-of">/{{ item.delivered_max }}</span>{% endif %}</td>
     {% endif %}
     <td class="etp-num" data-label="{{ l_start }}">{{ att.started_at|date:"d.m.Y H:i" }}</td>
     <td class="etp-num" data-label="{{ l_end }}">

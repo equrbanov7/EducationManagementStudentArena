@@ -23,6 +23,7 @@ from apps.registrar import handover as handover_read
 from apps.registrar.models import CourseOffering, TeachingHandover
 from core.audit import log_action
 from core.constants import AuditAction
+from core.http_ids import parse_int, parse_uuid
 
 #: Audit resurs tipi — audit axtarışında süzgəc açarı.
 AUDIT_RESOURCE_TYPE = "registrar.teaching_handover"
@@ -93,7 +94,8 @@ def _resolve_target(organization, user_id, *, eligible_ids=None):
     if not str(user_id or "").strip():
         raise HandoverError("no_target", "Yeni müəllim seçilməyib.", status=400)
 
-    target = get_user_model().objects.filter(pk=user_id, is_active=True).first()
+    user_id = parse_int(user_id)  # pozuq id («x») → «uyğun deyil», server xətası yox (QA 2026-12-20)
+    target = get_user_model().objects.filter(pk=user_id, is_active=True).first() if user_id else None
     if target is None or not handover_read.is_eligible_target(organization, user_id, eligible_ids=eligible_ids):
         raise HandoverError(
             "target_not_eligible",
@@ -223,8 +225,13 @@ def bulk_reassign(*, actor, organization, items, reason, request=None) -> dict:
     _require_permission(actor, organization)
     reason = _normalize_reason(reason)
     rows = [row for row in (items or []) if row and row.get("offering_id")]
+    if any(parse_uuid(row["offering_id"]) is None for row in rows):  # pozuq id → 404, server xətası yox (QA 2026-12-20)
+        raise HandoverError("offering_not_found", "Dərs açılışı tapılmadı.", status=404)
     if not rows:
         raise HandoverError("nothing_selected", "Heç bir fənn seçilməyib.", status=400)
+    # Dolu, amma pozuq «kimdən» dəyəri səssizcə None olub başqa müəllimin dərslərini köçürməsin (QA 2026-12-20).
+    if any(row.get("from_teacher_id") not in (None, "") and parse_int(row["from_teacher_id"]) is None for row in rows):
+        raise HandoverError("from_teacher_invalid", "Dərsləri verən müəllim düzgün göstərilməyib.", status=400)
     if len(rows) > MAX_BULK_ROWS:
         raise HandoverError(
             "too_many_rows",
@@ -255,7 +262,7 @@ def bulk_reassign(*, actor, organization, items, reason, request=None) -> dict:
                 today=today,
                 eligible_ids=eligible_ids,
                 kinds=_item_kinds(row),
-                from_teacher_id=row.get("from_teacher_id") or None,
+                from_teacher_id=parse_int(row.get("from_teacher_id")),
             )
             results.append(record)
 
@@ -303,6 +310,8 @@ def revert(*, actor, organization, handover_id, reason, request=None) -> dict:
     _require_permission(actor, organization)
     reason = _normalize_reason(reason)
 
+    if parse_uuid(handover_id) is None:
+        raise HandoverError("handover_not_found", "Təhvil qeydi tapılmadı.", status=404)
     with transaction.atomic():
         record = (
             TeachingHandover.objects.select_for_update(of=("self",))

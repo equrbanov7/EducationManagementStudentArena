@@ -11,6 +11,7 @@ from django.utils.translation import pgettext
 
 from apps.exams.constants import ATTEMPT_FINISHED_STATUSES
 from apps.exams.domain.attempt_deadline import write_window_closed
+from apps.exams.domain.question_kinds import exam_has_choice_questions
 from apps.exams.features import exam_supervision_enabled, practical_exam_disabled_message, practical_exams_enabled
 from apps.exams.metrics import record_autosave
 from apps.exams.models import Exam, ExamAttempt
@@ -231,7 +232,7 @@ def _handle_take_exam_post(request, *, attempt, action, is_ajax, return_to):
     defer_timer_finish = not is_time_up and timer_finish_before_deadline(request, action, attempt, now=now)
 
     autosave_question_ids_for_fetch = posted_autosave_question_ids(request, action=action)
-    with_options = exam.exam_type == "test"
+    with_options = exam_has_choice_questions(exam.exam_type)
     answers_qs_kwargs = {
         "question_ids": autosave_question_ids_for_fetch,
         "with_options": with_options,
@@ -415,7 +416,7 @@ def take_exam(request, slug, attempt_id):
 
     # Coding attempt-də cavablar yalnız «hələ yaradılmayıb?» yoxlaması üçündür;
     # variant/seçim yalnız test, fayllar yalnız yazılı səhifədə göstərilir.
-    with_options = exam.exam_type == "test"
+    with_options = exam_has_choice_questions(exam.exam_type)
     answers_qs_kwargs = {"with_options": with_options, "with_files": exam.exam_type not in ("test", "coding")}
     answers = list(_attempt_answers_queryset(attempt, **answers_qs_kwargs))
 

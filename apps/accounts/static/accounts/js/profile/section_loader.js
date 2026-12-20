@@ -274,6 +274,7 @@
             if (quiet.panel) {
                 node = quiet.panel;
             } else {
+                if (window.EMSSectionModals) { window.EMSSectionModals.closeWithin(ctx.sectionsHost); }
                 ctx.sectionsHost.querySelectorAll("[data-profile-section-panel]").forEach(function (p) {
                     if (p.parentNode) {
                         p.parentNode.removeChild(p);

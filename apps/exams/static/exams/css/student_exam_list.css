@@ -52,6 +52,7 @@
 .ems-exams [data-type="written"]   { --t-color: #BE3455; --t-soft: #FCE7EE; --t-deep: #9F1239; }
 .ems-exams [data-type="test"]      { --t-color: #0284C7; --t-soft: #E0F2FE; --t-deep: #075985; }
 .ems-exams [data-type="coding"]    { --t-color: #7C3AED; --t-soft: #F3E8FF; --t-deep: #5B21B6; }
+.ems-exams [data-type="mixed"]     { --t-color: #0F766E; --t-soft: #CCFBF1; --t-deep: var(--ems-success-strong); }
 .ems-exams [data-type="placement"] { --t-color: #0D9488; --t-soft: #CCFBF1; --t-deep: var(--ems-success-strong); }
 .ems-exams [data-type="practice"]  { --t-color: #65A30D; --t-soft: #ECFCCB; --t-deep: #3F6212; }
 

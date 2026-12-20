@@ -20,6 +20,7 @@ from django.db import transaction
 from django.db.models import Max, Q
 
 from apps.exams.constants import DEFAULT_EXAM_LANGUAGE
+from apps.exams.domain.question_kinds import ANSWER_MODE_WRITTEN
 from apps.exams.models import (
     BankQuestion,
     BankQuestionOption,
@@ -171,6 +172,13 @@ def _duplicate_filefield(source_fieldfile, target_instance, target_field_name, *
             raise ValueError("Canonical sual mediası kopyalana bilmədi.") from exc
 
 
+def _attached_answer_mode(exam, bank_question):
+    """«Test + Yazılı» imtahanda yazılı bank sualı ``written`` rejimi alır (növ sualın özündədir)."""
+    if exam.exam_type == "mixed" and bank_question.question_type == "written":
+        return ANSWER_MODE_WRITTEN
+    return bank_question.answer_mode
+
+
 @transaction.atomic
 def attach_bank_questions_to_exam(exam, bank_question_ids, *, block=None, created_by=None, default_points=None):
     """
@@ -220,7 +228,7 @@ def attach_bank_questions_to_exam(exam, bank_question_ids, *, block=None, create
             language_variant=variant,
             text=bank_question.text,
             correct_answer=bank_question.correct_answer,
-            answer_mode=bank_question.answer_mode,
+            answer_mode=_attached_answer_mode(exam, bank_question),
             difficulty=bank_question.difficulty,
             difficulty_source="manual",
             points=default_points or bank_question.points or 1,

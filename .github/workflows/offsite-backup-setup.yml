@@ -88,6 +88,11 @@ jobs:
           host sh -c "systemctl is-active emsarena-offsite-backup.service || true"
           host sh -c "tail -n 8 /var/log/emsarena-offsite-backup.log 2>/dev/null || echo 'log: none'" | sed 's/[A-Za-z0-9+\/]\{30,\}/<redacted>/g'
           host sh -c "grep -h '^emsarena_offsite' /var/lib/node_exporter/textfile_collector/*.prom 2>/dev/null || echo 'metric: none'"
+          # 2026-12-20: mənbə həcmləri (B2 pulsuz 10 GB həddinə sığırmı) — yalnız ölçü, məzmun yox.
+          echo "--- source sizes"
+          host sh -c "du -sh $APP_DIR/backups/postgres 2>/dev/null | sed 's#^#dumps total: #' || true"
+          host sh -c "f=\$(find $APP_DIR/backups/postgres -type f -name '*.sql.gz' -exec ls -t {} + 2>/dev/null | head -n 1); [ -n \"\$f\" ] && du -h \"\$f\" | sed 's#^#newest dump: #' || true"
+          host sh -c "v=\$(docker inspect -f '{{range .Mounts}}{{if eq .Destination \"/var/www/media\"}}{{.Source}}{{end}}{{end}}' emsarena-nginx 2>/dev/null); [ -n \"\$v\" ] && du -sh \"\$v\" | sed 's#^#media: #' || echo 'media: unknown'"
           if host test -r /etc/emsarena/offsite-backup.env; then
             host /usr/local/sbin/emsarena-offsite-backup.sh snapshots 2>&1 | tail -n 8 | sed 's/[0-9a-f]\{8,\}/<id>/g' || true
           fi

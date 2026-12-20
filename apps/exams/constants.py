@@ -109,6 +109,7 @@ EXAM_TYPE_META = {
     "test": {"color": "#0284C7", "soft": "#E0F2FE", "deep": "#075985", "icon": "fa-list-ul"},
     "written": {"color": "#BE3455", "soft": "#FCE7EE", "deep": "#9F1239", "icon": "fa-pen-fancy"},
     "coding": {"color": "#7C3AED", "soft": "#F2ECFE", "deep": "#5B21B6", "icon": "fa-code"},
+    "mixed": {"color": "#0F766E", "soft": "#E6FBF7", "deep": "#0B544E", "icon": "fa-list-check"},
 }
 
 # Kateqoriya (Exam.exam_type_extended) üçün vizual tokenlər.

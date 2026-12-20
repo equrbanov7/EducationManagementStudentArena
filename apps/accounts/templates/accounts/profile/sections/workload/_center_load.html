@@ -8,6 +8,8 @@ Yükləmə formu `workload_chain.js`-in `[data-wl-upload]` axınıdır; düyməl
     {% trans "Dərs yükü faylını yükləmək üçün icazə yoxdur" context "accounts.workload_load" as wl_load_denied %}
     {% trans "«Dərs yükü faylını yükləmək» açarı Tədris şöbəsinə və RİM-ə verilir. Lazımdırsa rolunuza əlavə etdirin." context "accounts.workload_load" as wl_load_denied_body %}
     {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-lock" state_title=wl_load_denied state_body=wl_load_denied_body %}
+{% elif load.bulk %}
+    {% include "accounts/profile/sections/workload/_center_load_bulk.html" with bulk=load.bulk action_url=workload_center_section.action_url %}
 {% elif not load.stored %}
     {% trans "Kafedranın dərs yükünü bir faylla sistemə yükləyin" context "accounts.workload_load" as wl_load_intro_title %}
     {% trans "Fayldakı hər sətir — müəllim, qrup, fənn, saatlar — kafedranın tapşırığına yazılır, müəllimə bölünür, fənn qrupun tələbələrinin kabinetinə düşür və müəllim elektron jurnalı yaza bilir. Əvvəlcə önizləmə göstərilir — «Tətbiq et» basılmayınca heç nə yazılmır. Eyni faylı təkrar yükləmək heç nəyi ikiqat etmir." context "accounts.workload_load" as wl_load_intro_body %}
@@ -25,6 +27,12 @@ Yükləmə formu `workload_chain.js`-in `[data-wl-upload]` axınıdır; düyməl
             <a class="ems-btn" href="{{ load.template_url }}" download>
                 <i class="fas fa-file-excel" aria-hidden="true"></i> {% trans "Excel şablonunu yüklə" context "accounts.workload_load" %}
             </a>
+            {% if load.chair_options|length > 1 %}
+            <a class="ems-btn" href="{{ load.bulk_template_url }}" download>
+                <i class="fas fa-layer-group" aria-hidden="true"></i> {% trans "Bütün kafedralar üçün bir fayl" context "accounts.workload_load" %}
+            </a>
+            <p class="ems-field__hint">{% trans "Yükləri topluca yükləmək üçün: birinci sütunda kafedra yazılır, bütün kafedralar bir Excel-də olur." context "accounts.workload_load" %}</p>
+            {% endif %}
         </li>
 
         <li class="wl-load-step">
@@ -47,6 +55,7 @@ Yükləmə formu `workload_chain.js`-in `[data-wl-upload]` axınıdır; düyməl
                                 data-live-search-placeholder="{% trans 'Kafedra və ya fakültə adı ilə axtar…' context 'accounts.workload_load' %}"
                                 data-live-search-empty="{% trans 'Uyğun kafedra tapılmadı' context 'accounts.workload_load' %}">
                             <option value="">{% trans "Seçin" context "accounts.workload_load" %}</option>
+                            {% if load.chair_options|length > 1 %}<option value="bulk">{% trans "Bir neçə kafedra — faylda yazılıb" context "accounts.workload_load" %}</option>{% endif %}
                             {% for option in load.chair_options %}
                             <option value="{{ option.value }}">{{ option.label }}</option>
                             {% endfor %}

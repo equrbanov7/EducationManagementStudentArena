@@ -13,14 +13,22 @@ from celery import shared_task
 
 logger = logging.getLogger(__name__)
 
+#: İcra serveri sönülü qalanda təkrar cəhdlər: 1, 2, 4, 8, sonra hər 15 dəq — cəmi ~24 saat. 2026-12-20 (QA): əvvəl
+#: 10 × 60 s idi; server 10 dəqiqədən çox sönülü qalanda cəhd həmişəlik avtomatik balsız qalırdı.
+MAX_RETRIES = 100
+RETRY_CAP_SECONDS = 900
+
+
+def retry_delay(retries: int) -> int:
+    return min(60 * 2 ** min(retries, 4), RETRY_CAP_SECONDS)
+
 
 @shared_task(
     name="exams.grade_coding_attempt",
     bind=True,
     time_limit=900,
     soft_time_limit=840,
-    max_retries=10,
-    default_retry_delay=60,
+    max_retries=MAX_RETRIES,
 )
 def grade_coding_attempt(self, attempt_id):
     from apps.exams.services.coding_runtime.finalize import RunnerUnavailable, grade_deferred_attempt
@@ -32,6 +40,6 @@ def grade_coding_attempt(self, attempt_id):
             outcome = grade_deferred_attempt(attempt_id)
     except RunnerUnavailable as exc:
         logger.warning("grade_coding_attempt: runner unavailable for attempt %s — retrying", attempt_id)
-        raise self.retry(exc=exc)
+        raise self.retry(exc=exc, countdown=retry_delay(self.request.retries))
     logger.info("grade_coding_attempt: attempt=%s %s", attempt_id, outcome)
     return outcome

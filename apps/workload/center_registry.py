@@ -261,6 +261,7 @@ def _load_view(request, actor) -> dict:
             for chair in sorted(chairs, key=lambda unit: ((unit.parent.name if unit.parent_id else ""), unit.name))
         ],
         "stored": stored if stored.get("report") else None,
+        "bulk": stored if stored.get("bulk") else None,
     }
 
 

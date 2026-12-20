@@ -1,0 +1,13 @@
+{% load i18n exam_filters %}
+{% comment %}«Test + Yazılı» yoxlama kartı: variantlar tələbənin gördüyü sıra və hərflə, yalnız oxunan (balı açar verir).{% endcomment %}
+<ul class="tca-opts" aria-label="{% trans 'Variantlar — tələbənin gördüyü kimi' context 'appeals.template' %}">
+    {% for opt in item.exam_options %}
+    <li class="tca-opt{% if opt.id in item.correct_ids %} is-correct{% elif opt.id in item.selected_ids %} is-wrong{% endif %}">
+        <span class="tca-opt__label" aria-hidden="true">{{ opt.exam_label|default:"•" }}</span>
+        <span class="tca-opt__text">{% if not opt.image_replaces_text or not opt.image %}{{ opt.text }}{% endif %}{% if opt.image %}<img src="{{ opt.image|protected_media_url }}" alt="{% if opt.image_replaces_text %}{{ opt.text }}{% endif %}" loading="lazy" decoding="async">{% endif %}</span>
+        {% if opt.id in item.selected_ids %}<span class="ems-badge ems-badge--{% if opt.id in item.correct_ids %}success{% else %}danger{% endif %}">{% trans "Tələbənin seçimi" context "exams.attempt_review" %}</span>{% endif %}
+        {% if opt.id in item.correct_ids %}<span class="ems-badge ems-badge--success">{% trans "Düzgün cavab" context "exams.attempt_review" %}</span>{% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% if not item.selected_ids %}<p class="tca-answer__none">{% trans "status_no_answer" context "exams.template.teacher_check_attempt" %}</p>{% endif %}

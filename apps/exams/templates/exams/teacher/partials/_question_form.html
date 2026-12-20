@@ -67,6 +67,7 @@ CSS: exams/css/question_form{,_media,_answers}.css (+ teacher_page_shell.css eti
             </div>
             {% endif %}
             {% if form.enable_paint %}
+            <div class="qf-mode" data-qf-mode="written"{% if form.is_mixed and not form.is_written_mode %} hidden{% endif %}>
             <label class="qf-switch" for="{{ form.enable_paint.id_for_label }}">
                 {{ form.enable_paint }}
                 <span class="qf-switch__track" aria-hidden="true"></span>
@@ -85,6 +86,7 @@ CSS: exams/css/question_form{,_media,_answers}.css (+ teacher_page_shell.css eti
                 <p class="etp-hint">{% trans "paint_priority_order" context "exams.template.add_exam_question" %}</p>
             </dl>
             {% endif %}
+            </div>
             {% endif %}
         </section>
         {% endif %}
@@ -93,11 +95,20 @@ CSS: exams/css/question_form{,_media,_answers}.css (+ teacher_page_shell.css eti
         <section class="qf-section" aria-labelledby="qfSecSettings">
             <h3 class="qf-section__title" id="qfSecSettings">{% trans "Parametrlər" context "exams.template.question_form" %}</h3>
             <div class="qf-grid">
-                {% if exam.exam_type == "written" or exam.exam_type == "coding" %}
+                {% if form.is_mixed %}
                 <div class="qf-field qf-field--wide">
-                    <label class="etp-label" for="{{ form.block.id_for_label }}">{{ form.block.label }}<span class="etp-req" aria-hidden="true">*</span></label>
+                    <label class="etp-label" for="{{ form.answer_mode.id_for_label }}">{% trans "Sualın növü" context "exams.template.question_form" %}<span class="etp-req" aria-hidden="true">*</span></label>
+                    <div class="bootstrap-single-select bootstrap-single-select--ems">{{ form.answer_mode }}</div>
+                    <p class="etp-hint">{% trans "Test sualı avtomatik yoxlanılır; yazılı sual tələbəyə imtahanın sonunda verilir." context "exams.template.question_form" %}</p>
+                    {% if form.answer_mode.errors %}<div class="qf-error" role="alert">{{ form.answer_mode.errors }}</div>{% endif %}
+                    <div class="qf-warning" data-single-answer-warning role="alert" aria-live="polite" hidden></div>
+                </div>
+                {% endif %}
+                {% if form.block and exam.exam_type != "test" %}
+                <div class="qf-field qf-field--wide">
+                    <label class="etp-label" for="{{ form.block.id_for_label }}">{{ form.block.label }}{% if form.block.field.required %}<span class="etp-req" aria-hidden="true">*</span>{% else %} <span class="qf-optional">{% trans "istəyə bağlı" context "exams.template.question_form" %}</span>{% endif %}</label>
                     <div class="bootstrap-single-select bootstrap-single-select--ems">{{ form.block }}</div>
-                    <p class="etp-hint">{% trans "help_question_block_required" context "exams.template.add_exam_question" %}</p>
+                    {% if form.block.field.required %}<p class="etp-hint">{% trans "help_question_block_required" context "exams.template.add_exam_question" %}</p>{% endif %}
                     {% if form.block.errors %}<div class="qf-error" role="alert">{{ form.block.errors }}</div>{% endif %}
                 </div>
                 {% endif %}
@@ -136,6 +147,26 @@ CSS: exams/css/question_form{,_media,_answers}.css (+ teacher_page_shell.css eti
 
         {# ── Cavablar ── #}
         <section class="qf-section" aria-labelledby="qfSecAnswers">
+            {% if form.is_mixed %}
+            <div class="qf-mode" data-qf-mode="written"{% if not form.is_written_mode %} hidden{% endif %}>
+                <h3 class="qf-section__title">{% trans "Yazılı cavabın yoxlanması" context "exams.template.question_form" %}</h3>
+                <label class="qf-switch" for="{{ form.auto_grade_text.id_for_label }}">
+                    {{ form.auto_grade_text }}
+                    <span class="qf-switch__track" aria-hidden="true"></span>
+                    <span class="qf-switch__copy">
+                        <span class="qf-switch__title"><i class="fas fa-bolt" aria-hidden="true"></i> {{ form.auto_grade_text.label }}</span>
+                        <span class="etp-hint">{{ form.auto_grade_text.help_text }}</span>
+                    </span>
+                </label>
+                <div class="qf-field">
+                    <label class="etp-label" for="{{ form.correct_answer.id_for_label }}">{{ form.correct_answer.label }}</label>
+                    {{ form.correct_answer }}
+                    <p class="etp-hint" data-qf-auto-hint{% if not form.auto_grade_text.value %} hidden{% endif %}>{% trans "Hər sətir bir qəbul olunan cavabdır. Böyük/kiçik hərf və artıq boşluq fərq etmir." context "exams.template.question_form" %}</p>
+                    <p class="etp-hint" data-qf-manual-hint{% if form.auto_grade_text.value %} hidden{% endif %}>{% trans "Nümunə cavab yalnız yoxlayan müəllimə görünür; balı müəllim verir." context "exams.template.question_form" %}</p>
+                    {% if form.correct_answer.errors %}<div class="qf-error" role="alert">{{ form.correct_answer.errors }}</div>{% endif %}
+                </div>
+            </div>
+            {% endif %}
             {% if exam.exam_type == "written" or exam.exam_type == "coding" or form.question_type == "written" %}
             <h3 class="qf-section__title" id="qfSecAnswers">{% trans "Cavab" context "exams.template.question_form" %} <span class="qf-optional">{% trans "istəyə bağlı" context "exams.template.question_form" %}</span></h3>
             {% if form.correct_answer %}
@@ -146,6 +177,7 @@ CSS: exams/css/question_form{,_media,_answers}.css (+ teacher_page_shell.css eti
             </div>
             {% endif %}
             {% else %}
+            <div class="qf-mode" data-qf-mode="choice"{% if form.is_written_mode %} hidden{% endif %}>
             <div class="qf-section__head">
                 <div>
                     <h3 class="qf-section__title" id="qfSecAnswers">{% trans "heading_options" context "exams.template.add_exam_question" %}</h3>
@@ -187,6 +219,7 @@ CSS: exams/css/question_form{,_media,_answers}.css (+ teacher_page_shell.css eti
                     <input type="text" name="option__INDEX___text" class="form-control" id="id_option__INDEX___text">
                 </div>
             </template>
+            </div>
             {% endif %}
         </section>
 

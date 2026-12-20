@@ -263,7 +263,7 @@ sıralama/səhifələmə parametrləri və JS qarmaqları dəyişməyib.{% endco
                                     {% include "exams/teacher/partials/results/_sort_th.html" with sort_key="score" sort_label=l_points sort_title="" %}
                                     <th scope="col">{% trans "Faiz" context "exams.template.teacher_exam_results" %}</th>
                                 {% endif %}
-                                {% if exam.exam_type == 'written' or exam.exam_type == 'coding' %}
+                                {% if exam.exam_type != 'test' %}
                                     {% include "exams/teacher/partials/results/_sort_th.html" with sort_key="score" sort_label=l_score sort_title="" %}
                                 {% endif %}
                                 {% include "exams/teacher/partials/results/_sort_th.html" with sort_key="start" sort_label=l_start sort_title="" %}

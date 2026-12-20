@@ -10,6 +10,8 @@ gizli sahəsində göndərir (``orig__score__…``, ``orig__appeal__…``, ``ori
 Sətir (``row["orig"]``) üçün:
 
 * göndərilən dəyər == ``orig`` (sual bölgüsü yoxdur) → istifadəçi toxunmayıb → səssizcə atılır (yazı yox);
+* göndərilən dəyər tam ədəd deyil («4o», «45.4») → yazıcıya keçir, o da sətri aydın mesajla rədd edir (QA 2026-12-20:
+  əvvəl boş xana / eyni bal sayılıb «Dəyişiklik yoxdur» kimi itirdi);
 * bazadakı cari dəyər == ``orig`` → adi yol (yazıcının qaydaları);
 * bazadakı cari dəyər != ``orig``: göndərilən dəyər artıq bazadadırsa → uğur, yazı yox (cavabı itmiş göndərişin
   təkrarı — idempotent); əks halda sətir RƏDD olunur: «balı başqası dəyişib — səhifəni yeniləyin». Qalan sətirlər
@@ -20,6 +22,7 @@ Sətir (``row["orig"]``) üçün:
 
 from __future__ import annotations
 
+import uuid
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError
@@ -57,6 +60,18 @@ def _number(value):
         return None
 
 
+def _malformed(value) -> bool:
+    """Doludur, amma tam ədəd deyil — boş xana və ya «eyni bal» sayıla bilməz."""
+    text = "" if value is None else str(value).strip()
+    if not text or text == "—":
+        return False
+    try:
+        number = Decimal(text)
+        return _number(text) is None or number != number.to_integral_value()  # «sNaN», «1e999999» → ``None``
+    except (InvalidOperation, ValueError):
+        return True
+
+
 def same(left, right) -> bool:
     return _number(left) == _number(right)
 
@@ -65,8 +80,13 @@ def decide(*, orig, submitted, current, has_questions=False) -> str:
     """``"write"`` (adi yol), ``"skip"`` (toxunulmayıb / artıq bazadadır) və ya ``ValidationError``."""
     if orig is None:
         return "write"
-    if not has_questions and same(submitted, orig):
-        return "skip"
+    if not has_questions:
+        if str("" if submitted is None else submitted).strip() == orig:
+            return "skip"
+        if _malformed(submitted):
+            return "write"  # yazıcı sətri öz mesajı ilə rədd edir
+        if same(submitted, orig):
+            return "skip"
     if same(current, orig):
         return "write"
     if _number(submitted) is not None and same(submitted, current):
@@ -74,12 +94,19 @@ def decide(*, orig, submitted, current, has_questions=False) -> str:
     raise ValidationError(stale_message())
 
 
+def _uuid(value):
+    try:
+        return uuid.UUID(str(value))
+    except (TypeError, ValueError, AttributeError):
+        return None
+
+
 def current_exam_scores(offering, assessment, enrollment_ids) -> dict:
     """``{str(enrollment_id): bal | None}`` — imtahan xanasının bazadakı dəyəri (final: ``FinalGrade.exam_score``,
-    midterm: jurnalın «Midterm» xanası). Yalnız qoruyucu üçün (kilidsiz oxu; yazıcı öz kilidini alır)."""
+    midterm: jurnalın «Midterm» xanası). Yalnız qoruyucu üçün (açılış kilidi çağırandadır — ``exam_score_appeal``)."""
     from .models import ComponentScore, ExamAssessment, FinalGrade
 
-    ids = [str(value) for value in enrollment_ids if value]
+    ids = [value for value in (_uuid(raw) for raw in enrollment_ids) if value is not None]  # yad id sətirdə rədd olunur
     if not ids:
         return {}
     if assessment == ExamAssessment.MIDTERM:

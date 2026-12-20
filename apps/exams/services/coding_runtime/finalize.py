@@ -22,6 +22,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.exams.models import CodingSubmission, ExamAttempt
+from apps.exams.services.coding_runner_gate import language_weight
 
 from .grading import grade_files_against_tests
 from .submission import create_final_submission
@@ -118,6 +119,31 @@ def finalize_submissions(attempt, submission_items, *, status):
     return submissions
 
 
+def promote_unsent_drafts(attempt) -> int:
+    """Təhvilsiz bağlanan cəhd (vaxt bitdi, brauzer bağlandı, nəzarətçi bitirdi): avtomatik saxlanan kod final olur.
+
+    2026-12-20 (QA): müəllim səhifəsi və qiymətləndirmə yalnız ``is_final=True`` yazını oxuyur — qaralama final
+    olmayanda tələbənin kodu görünmürdü və «Yoxlamanı bitir» ona 0 yazırdı. ``ExamAttempt.mark_finished`` bitmə
+    anında çağırır. Tələbə özü təhvil veribsə heç nə dəyişmir. Final olan yazıların sayını qaytarır.
+    """
+    if attempt.exam.exam_type != "coding" or attempt.coding_submissions.filter(is_final=True).exists():
+        return 0
+    latest = {}
+    for draft in attempt.coding_submissions.select_related("question__question").order_by("-updated_at", "-id"):
+        latest.setdefault(draft.question_id, draft)
+    for draft in latest.values():
+        create_final_submission(
+            attempt=attempt,
+            coding_question=draft.question,
+            selected_language=draft.selected_language,
+            files=draft.files or [],
+        )
+    if deferred_grading_enabled() and any(draft.question.enable_code_execution for draft in latest.values()):
+        attempt_id = attempt.pk
+        transaction.on_commit(lambda: enqueue_grading(attempt_id))
+    return len(latest)
+
+
 def enqueue_grading(attempt_id: int) -> None:
     from apps.exams.coding_tasks import grade_coding_attempt
 
@@ -137,7 +163,16 @@ def grade_deferred_attempt(attempt_id: int) -> str:
         return "empty"
     # heavy worker-in 2 zolağı var — bir təhvilin test keysləri paralel (Piston yükü qapıdadır).
     parallel = max(int(getattr(settings, "CODING_GRADING_PARALLEL_CASES", 4) or 1), 1)
-    parts = [grade_submission(submission, submission.files or [], parallel=parallel) for submission in submissions]
+    # 2026-12-20 (QA): ağır dil (Java — 2 yer) az paralel gedir; əks halda iki təhvil bütün qapını tuturdu və hələ
+    # yazan tələbələrin «İşlət»i yoxlama bitənə qədər «server məşğuldur» alırdı.
+    parts = [
+        grade_submission(
+            submission,
+            submission.files or [],
+            parallel=max(parallel // language_weight(submission.selected_language), 1),
+        )
+        for submission in submissions
+    ]
     if any(item is None for item in parts) and any(
         submission.execution_status == CodingSubmission.STATUS_SANDBOX_UNAVAILABLE for submission in submissions
     ):
@@ -162,4 +197,5 @@ __all__ = [
     "finalize_submissions",
     "grade_deferred_attempt",
     "grade_submission",
+    "promote_unsent_drafts",
 ]

@@ -6,6 +6,7 @@ from collections import defaultdict
 
 from django.db.models import Count, Q
 
+from ..statistics_metrics._shared import mixed_pct_expression
 from ._shared import (
     User,
     _apply_date_filter,
@@ -205,7 +206,9 @@ def get_org_admin_statistics(*, organization, filters=None, scoped_unit_ids=None
         .values_list("exam__author_id", "attempt_count")
     )
     teacher_scores = defaultdict(list)
-    for attempt in attempts.filter(status__in=["submitted", "expired"]).values(
+    finished_attempts = attempts.filter(status__in=["submitted", "expired"])
+    for attempt in finished_attempts.annotate(mixed_pct=mixed_pct_expression()).values(
+        "mixed_pct",
         "exam__author_id",
         "exam__exam_type",
         "correct_count",
@@ -218,6 +221,8 @@ def get_org_admin_statistics(*, organization, filters=None, scoped_unit_ids=None
             if attempt["exam__exam_type"] == "written"
             else (round((attempt["correct_count"] or 0) * 100 / total, 1) if total else 0)
         )
+        if attempt["exam__exam_type"] == "mixed":
+            score = round(attempt["mixed_pct"] or 0, 1)
         teacher_scores[attempt["exam__author_id"]].append(score)
     teacher_overview = []
     _teacher_ids = list(teacher_user_ids)[:20]

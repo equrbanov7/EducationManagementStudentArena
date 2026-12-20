@@ -16,6 +16,7 @@ from django.db import transaction
 from django.utils.translation import pgettext
 
 from apps.exams.services.language_parity import language_parity_error_message
+from apps.exams.services.mixed_split import question_supply_error
 
 
 def exam_publish_gate_error(exam) -> str:
@@ -27,7 +28,7 @@ def exam_publish_gate_error(exam) -> str:
             "exams.service.lifecycle",
             "İmtahanda heç bir aktiv sual yoxdur — dərc etməzdən əvvəl sual əlavə edin.",
         )
-    return language_parity_error_message(exam) or ""
+    return question_supply_error(exam) or language_parity_error_message(exam) or ""
 
 
 def _log_lifecycle(exam, by_user, request, *, reason, new_values):

@@ -130,6 +130,7 @@ def _type_options():
         {"value": "exam_test", "label": pgettext(CTX, "Test")},
         {"value": "exam_written", "label": pgettext(CTX, "Yazılı")},
         {"value": "exam_coding", "label": pgettext(CTX, "Praktiki")},
+        {"value": "exam_mixed", "label": pgettext(CTX, "Test + Yazılı")},
     ]
     if "assignments" not in hidden:
         options.append({"value": "assignments", "label": pgettext("profile.pending_review", "type_assignment")})

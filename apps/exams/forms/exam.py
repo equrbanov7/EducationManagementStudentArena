@@ -25,13 +25,20 @@ from .coding import dump_test_cases, parse_test_cases
 from .exam_coding_fields import CodingExamFieldsMixin
 from .exam_exclusions import excluded_users_within_assignment, requested_unit_ids
 from .exam_journal_teacher import JournalTeacherFieldMixin
+from .exam_mixed_fields import MixedExamFieldsMixin
 from .exam_question_count import category_counts, decorate_widget, initial_count, resolve_submitted_count
 from .exam_subject_change import SubjectChangeGuardMixin
 
 User = get_user_model()
 
 
-class ExamForm(SubjectChangeGuardMixin, JournalTeacherFieldMixin, CodingExamFieldsMixin, forms.ModelForm):
+class ExamForm(
+    SubjectChangeGuardMixin,
+    JournalTeacherFieldMixin,
+    MixedExamFieldsMixin,
+    CodingExamFieldsMixin,
+    forms.ModelForm,
+):
     organization = forms.ModelChoiceField(
         queryset=apps.get_model("organizations", "Organization").objects.none(),
         required=False,
@@ -60,6 +67,7 @@ class ExamForm(SubjectChangeGuardMixin, JournalTeacherFieldMixin, CodingExamFiel
             "total_duration_minutes",
             "default_question_time_seconds",
             "random_question_count",
+            "written_question_count",
             "fair_question_distribution_enabled",
             "ai_difficulty_balance_enabled",
             "max_attempts_per_user",
@@ -305,24 +313,6 @@ class ExamForm(SubjectChangeGuardMixin, JournalTeacherFieldMixin, CodingExamFiel
             "0 yazsanız, bütün aktiv suallar düşəcək. Boş qalarsa, standart olaraq 10 sual götürülür. "
             "Test, yazılı və praktiki imtahanlara aiddir.",
         )
-        self._coding_field_names = [
-            "coding_language",
-            "coding_question_title",
-            "coding_problem_statement",
-            "coding_input_description",
-            "coding_output_description",
-            "coding_example_input",
-            "coding_example_output",
-            "coding_time_limit_seconds",
-            "coding_memory_limit_mb",
-            "coding_max_score",
-            "coding_starter_code",
-            "coding_visible_test_cases",
-            "coding_hidden_test_cases",
-            "coding_allow_file_creation",
-            "coding_allow_multiple_files",
-            "coding_enable_code_execution",
-        ]
 
         # Yeni imtahan yaradılarkən defaultlar (imtahan mərkəzi kabinetdə yaradarkən):
         #   • qaralama (publish yalnız sual qapısından sonra ayrıca edilir);
@@ -553,9 +543,10 @@ class ExamForm(SubjectChangeGuardMixin, JournalTeacherFieldMixin, CodingExamFiel
         enable_paint = cleaned_data.get("enable_paint")
         exam_type = cleaned_data.get("exam_type")
 
-        if exam_type != "written" and enable_paint:
+        if enable_paint and not self.paint_allowed(exam_type):
             raise ValidationError(pgettext_lazy("exams.form.exam.error", "enable_paint_written_only"))
 
+        self._clean_mixed_counts(cleaned_data)
         if exam_type == PRACTICAL_EXAM_TYPE and not self.practical_exams_enabled:
             self.add_error("exam_type", practical_exam_disabled_message())
 

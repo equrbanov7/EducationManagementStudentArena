@@ -299,7 +299,7 @@
                 }
                 input.setAttribute("data-answer-bound", "1");
                 input.addEventListener("change", function () {
-                    if (ctx.examType === "test") {
+                    if (ctx.examType === "test" || ctx.examType === "mixed") {
                         ns.draft.markAnswerChanged(ctx, 1000, getQuestionIdFromField(input));
                         return;
                     }

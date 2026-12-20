@@ -9,6 +9,24 @@ from .coding import TEST_CASE_PLACEHOLDER
 
 
 class CodingExamFieldsMixin(forms.Form):
+    _coding_field_names = (
+        "coding_language",
+        "coding_question_title",
+        "coding_problem_statement",
+        "coding_input_description",
+        "coding_output_description",
+        "coding_example_input",
+        "coding_example_output",
+        "coding_time_limit_seconds",
+        "coding_memory_limit_mb",
+        "coding_max_score",
+        "coding_starter_code",
+        "coding_visible_test_cases",
+        "coding_hidden_test_cases",
+        "coding_allow_file_creation",
+        "coding_allow_multiple_files",
+        "coding_enable_code_execution",
+    )
     coding_language = forms.ChoiceField(
         choices=CodingExamQuestion.LANGUAGE_CHOICES,
         required=False,

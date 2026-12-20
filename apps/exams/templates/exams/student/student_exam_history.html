@@ -118,6 +118,8 @@ Bal xülasəsi view-dakı TOPLU `attach_test_result_summaries`-dən gəlir (səh
                                     {% trans "type_test" context "exams.template.student_exam_history" %}
                                 {% elif attempt.exam.exam_type == 'coding' %}
                                     {% trans "type_practical" context "exams.template.student_exam_history" %}
+                                {% elif attempt.exam.exam_type == 'mixed' %}
+                                    {{ attempt.exam.get_exam_type_display }}
                                 {% else %}
                                     {% trans "type_written" context "exams.template.student_exam_history" %}
                                 {% endif %}

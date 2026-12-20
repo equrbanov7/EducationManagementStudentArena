@@ -128,7 +128,7 @@
                                    placeholder="{% trans 'Boş: hər sual öz balı' context 'exams.template.create_question_bank' %}">
                         </div>
 
-                        {% if exam.exam_type == "written" %}
+                        {% if exam.exam_type == "written" or exam.exam_type == "mixed" %}
                             <div class="form-group">
                                 <label class="paint-setting-row">
                                     <input type="checkbox"
@@ -187,7 +187,7 @@
                             <input type="number" id="block-points-1" name="block_points_1" min="1" max="100" step="1" class="form-control-custom" placeholder="{% trans 'Boş: hər sual öz balı' context 'exams.template.create_question_bank' %}">
                         </div>
 
-                        {% if exam.exam_type == "written" %}
+                        {% if exam.exam_type == "written" or exam.exam_type == "mixed" %}
                             <div class="form-group">
                                 <label class="paint-setting-row">
                                     <input type="checkbox"
@@ -254,8 +254,8 @@
 {% include "exams/teacher/partials/_ai_generator_panel.html" with ai_url=qbank_ai_url ai_context="written" ai_uid="__AIUID__" ai_file_prefix="writtenAiSourceFile" ai_variant="block" ai_mode_name="ai_insert_mode___AIUID__" ai_title=qbank_ai_title ai_subtitle=qbank_ai_subtitle ai_placeholder="" %}
 </template>
 {% include "exams/teacher/partials/_create_question_bank_scripts.html" %}
-<script src="{% static 'exams/js/aiQuestionBank.js' %}?v=20261019-ui"></script>
-{% if exam.exam_type == 'written' %}
+<script src="{% static 'exams/js/aiQuestionBank.js' %}?v=20261220-mixed"></script>
+{% if exam.exam_type == 'written' or exam.exam_type == 'mixed' %}
 {% url 'exams:exam_bank_picker' exam.slug as picker_url %}
 {% include "exams/teacher/partials/_bank_picker_shell.html" with picker_url=picker_url picker_after="reload" %}
 <script src="{% static 'exams/js/examBankPicker_parts.js' %}?v=20261019-ui"></script>

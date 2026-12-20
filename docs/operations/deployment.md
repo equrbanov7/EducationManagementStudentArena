@@ -1047,7 +1047,9 @@ them at once. `scripts/ops/offsite_backup.sh` copies all three to an **off-host
 restic repository** — encrypted client-side, deduplicated — every night, applies
 retention (`forget --prune`, default 7 daily / 4 weekly / 6 monthly snapshots)
 and writes `emsarena_offsite_backup_last_success_timestamp_seconds` for the
-node_exporter textfile collector. The media volume is mounted **read-only**
+node_exporter textfile collector. The DB and the media
+are two separate snapshots: only the newest dump is sent, as plain SQL, so
+restic uploads just the changed parts each night. The media volume is mounted **read-only**
 (`docker run --rm -v <media volume>:/backup/media:ro restic/restic:0.18.0 …`).
 
 Alerts (`docker/prometheus/alerts.yml`, group `emsarena-celery-backup`):
@@ -1106,9 +1108,9 @@ and the password work):
 sudo install -d -m 700 /var/tmp/emsarena-offsite-restore
 sudo OFFSITE_RESTORE_DIR=/var/tmp/emsarena-offsite-restore \
   /usr/local/sbin/emsarena-offsite-backup.sh restic restore latest --host emsarena-prod \
-  --target /restore --include /backup/postgres-sidecar
-sudo scripts/ops/restore_drill.sh /var/tmp/emsarena-offsite-restore/backup/postgres-sidecar/daily
-# media: restore --include /backup/media, then copy into the (empty) volume:
+  --path /emsarena.sql --target /restore
+sudo scripts/ops/restore_drill.sh /var/tmp/emsarena-offsite-restore/emsarena.sql
+# media: `restore latest --path /backup/media`, then copy into the (empty) volume:
 #   docker run --rm -v <project>_media_data:/media -v /var/tmp/emsarena-offsite-restore/backup/media:/src:ro \
 #     alpine cp -a /src/. /media/
 ```

@@ -15,6 +15,7 @@ from apps.exams.models import ExamQuestion, QuestionBlock
 from apps.exams.services.access_policy import _ensure_teacher, ensure_can_manage_exam_questions
 from apps.exams.services.coding_definition import sync_coding_questions_for_exam
 from apps.exams.services.language_variants import ensure_default_variant
+from apps.exams.services.mixed_split import total_count_error
 from apps.exams.views.shared.breadcrumbs import exam_breadcrumbs
 from apps.exams.views.shared.tenant import get_teacher_exam_or_404
 from core.http_ids import parse_int
@@ -29,6 +30,7 @@ from ._helpers import (
     _question_bank_title_context,
     _resolve_question_bank_navigation,
     _sync_written_block_questions,
+    written_bank_questions,
 )
 
 
@@ -39,7 +41,7 @@ def ai_generate_question_bank(request, slug):
     exam = get_teacher_exam_or_404(request, slug=slug)
     ensure_can_manage_exam_questions(request.user, exam)
 
-    if exam.exam_type not in {"test", "written", "coding"}:
+    if exam.exam_type not in {"test", "written", "coding", "mixed"}:
         return JsonResponse(
             {
                 "ok": False,
@@ -56,6 +58,9 @@ def ai_generate_question_bank(request, slug):
     from apps.exams.views.teacher.extract_jobs import start_ai_generation_job
 
     ai_exam_type = "written" if exam.exam_type == "coding" else exam.exam_type
+    if ai_exam_type == "mixed":
+        # «Test + Yazılı»: hansı bank səhifəsindən çağırılıbsa, o növ sual (test bankı ``question_kind=test`` göndərir).
+        ai_exam_type = "test" if request.POST.get("question_kind") == "test" else "written"
     payload = {
         "exam_title": exam.title,
         "exam_type": ai_exam_type,
@@ -88,7 +93,7 @@ def create_question_bank(request, slug):
     # Mövcud blokları gətiririk ki, ekranda görsənsin
     # Paket C 2026-10-17: bloklar sualları ilə BİR prefetch-də (əvvəl hər blok üçün ayrıca sorğu — N+1).
     blocks = exam.question_blocks.order_by("order").prefetch_related(
-        Prefetch("questions", queryset=ExamQuestion.objects.order_by("order"))
+        Prefetch("questions", queryset=written_bank_questions(exam).order_by("order"))
     )
 
     # Hər blok üçün sualları mətn formatına çeviririk (Textarea üçün)
@@ -185,6 +190,15 @@ def _apply_question_bank_post(request, exam, navigation_query):
     # 2. Ümumi sual sayını yenilə
     random_count = _optional_non_negative_int(request.POST.get("random_question_count"))
     if random_count is not None:
+        split_problem = total_count_error(exam, random_count)
+        if split_problem:
+            messages.error(request, split_problem)
+            return redirect(
+                _append_navigation_query(
+                    reverse("exams:create_question_bank", kwargs={"slug": exam.slug}),
+                    navigation_query,
+                )
+            )
         exam.random_question_count = random_count
         exam.save()
 

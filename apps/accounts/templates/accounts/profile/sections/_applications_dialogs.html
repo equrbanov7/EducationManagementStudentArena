@@ -83,6 +83,14 @@ panel fokuslanır (§7).{% endcomment %}
         <textarea id="apx-forward-note" rows="3" class="apx-textarea" data-apx-note
                   placeholder="{% trans 'Niyə bu şöbəyə göndərilir və nə gözlənilir' context 'applications' %}"></textarea>
       </div>
+      {# «Cavab ver» qutusunda mətn varsa görünür (applications_forward_reply.js). #}
+      <label class="apx-check" data-apx-forward-reply hidden>
+        <input type="checkbox" data-apx-send-reply checked>
+        <span>
+          {% trans "Yazdığım cavab da müraciət sahibinə göndərilsin:" context "applications" %}
+          <span class="apx-check__quote" data-apx-reply-preview></span>
+        </span>
+      </label>
       <label class="apx-check">
         <input type="checkbox" data-apx-keep checked>
         <span>{% trans "Müraciəti izləməkdə davam edim — cavab veriləndə mənə də bildiriş gəlsin." context "applications" %}</span>

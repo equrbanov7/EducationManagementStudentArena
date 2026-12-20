@@ -123,6 +123,11 @@ body:has(.rv-page) {
     color: var(--ems-rose-800);
 }
 
+.rv-type--mixed {
+    background: var(--ems-emerald-50);
+    color: var(--ems-success-700);
+}
+
 .rv-type--coding {
     background: var(--ems-violet-100);
     color: var(--ems-violet-800);

@@ -124,6 +124,11 @@ def _dialogs() -> dict:
         "confirmCloseText": pgettext(_CTX, "Cavabı təsdiqləyirsiniz və müraciət bağlanır. Bu əməl geri qaytarılmır."),
         "counterShort": pgettext(_CTX, "Ən azı {min} simvol — hazırda {n}"),
         "counterOk": pgettext(_CTX, "{n} simvol"),
+        "selectUnit": pgettext(_CTX, "Müraciətin göndəriləcəyi şöbəni siyahıdan seçin."),
+        "forwardNoteShort": pgettext(_CTX, "Yönləndirmə qeydi ən azı {min} simvol olmalıdır."),
+        "selectKind": pgettext(_CTX, "Müraciətin növünü seçin."),
+        "subjectShort": pgettext(_CTX, "Mövzu ən azı {min} simvol olmalıdır."),
+        "bodyShort": pgettext(_CTX, "Müraciətin mətni ən azı {min} simvol olmalıdır."),
         "routeEmpty": pgettext(_CTX, "Növü seçəndə müraciətin hansı şöbəyə gedəcəyi burada görünəcək."),
         # Kataloq boş olanda (növ seeed edilməyib / rol üçün icazəli növ yoxdur)
         # dialoq əvvəl SƏSSİZCƏ boş qalırdı — istifadəçi «sahə itdi» görürdü.

@@ -16,15 +16,17 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
-from django.db.models import Avg, Case, Count, ExpressionWrapper, F, FloatField, Q, Value, When
-from django.db.models.functions import Cast, Coalesce
+from django.apps import apps as django_apps
+from django.db.models import Avg, Case, Count, ExpressionWrapper, F, FloatField, OuterRef, Q, Subquery, Sum, Value, When
+from django.db.models.fields.json import KeyTextTransform
+from django.db.models.functions import Cast, Coalesce, Greatest
 
 #: Yekunlaşmış (bal verən) cəhd statusları — `ExamAttempt.STATUS_CHOICES`.
 FINISHED_ATTEMPT_STATUSES = ("submitted", "expired")
 #: Keçid həddi (faiz) — köhnə selector-larla eyni (`score >= 50`).
 PASS_MARK = 50.0
 #: Müəllim yoxlaması tələb edən imtahan növləri (test avtomatik qiymətlənir).
-MANUAL_GRADING_EXAM_TYPES = ("written", "coding")
+MANUAL_GRADING_EXAM_TYPES = ("written", "coding", "mixed")
 #: Tələbə rolları (`Role.name`) — üzv bölgüsü üçün.
 STUDENT_ROLE_NAMES = ("student", "lead_student")
 #: Müəllim rolları (`Role.name`) — `core.roles.ProfileRole.MEMBERSHIP_ROLE_ALIASES` güzgüsü.
@@ -124,6 +126,35 @@ def period_label(period) -> str:
     return f"{period.name} {year}".strip()
 
 
+def mixed_pct_expression():
+    """«Test + Yazılı» cəhdin faizi: cəm bal ÷ ona düşən sualların balı (başqa formatda NULL).
+
+    Sualın balı ÇATDIRILMA snapshot-undandır (jurnalla eyni: ``mixed_grading.delivered_max_by_attempt``) — balın
+    sonrakı redaktəsi bitmiş cəhdin faizini dəyişmir; snapshot-suz köhnə cavabda canlı bal götürülür."""
+    points = Greatest(
+        Coalesce(
+            Cast(KeyTextTransform("points", "question_snapshot"), FloatField()),
+            Cast(F("question__points"), FloatField()),
+        ),
+        Value(1.0),
+    )
+    delivered = (
+        django_apps.get_model("exams", "ExamAnswer")
+        .objects.filter(attempt=OuterRef("pk"))
+        .order_by()
+        .values("attempt")
+        .annotate(total=Sum(points))
+        .values("total")
+    )
+    percent = ExpressionWrapper(
+        Value(100.0)
+        * Cast(Coalesce(F("teacher_score"), Value(0)), FloatField())
+        / Cast(Subquery(delivered), FloatField()),
+        output_field=FloatField(),
+    )
+    return Case(When(exam__exam_type="mixed", then=percent), default=Value(None), output_field=FloatField())
+
+
 def score_pct_expression():
     """Cəhdin faiz balı — SQL ifadəsi.
 
@@ -138,6 +169,7 @@ def score_pct_expression():
     return Case(
         When(checked_by_teacher=False, exam__exam_type__in=MANUAL_GRADING_EXAM_TYPES, then=Value(None)),
         When(exam__exam_type="written", then=Cast(Coalesce(F("teacher_score"), Value(0)), FloatField())),
+        When(exam__exam_type="mixed", then=mixed_pct_expression()),
         When(Q(correct_count__gt=0) | Q(wrong_count__gt=0), then=ratio),
         default=Value(0.0),
         output_field=FloatField(),
@@ -151,7 +183,8 @@ def student_visible_result_attempts(attempts_qs, *, now=None):
     ``results_hidden_from_students`` ilə gizlətdiyi imtahanın faiz balını və
     5 dəqiqəlik redaktə pəncərəsi (``REVIEW_EDIT_LOCK_WINDOW``) hələ bağlanmamış yazılı
     qiyməti göstərirdi (nəticə səhifəsi və «Nəticələrim» hər ikisini gizlədir). Test
-    avtomatik qiymətlənir — yalnız «gizlət» seçimi tətbiq olunur.
+    avtomatik qiymətlənir — yalnız «gizlət» seçimi tətbiq olunur; sistemin bağladığı «Test + Yazılı»
+    cəhdi (müəllimsiz, ``graded_by`` boş) də onun kimidir.
     """
     from django.utils import timezone
 
@@ -160,6 +193,7 @@ def student_visible_result_attempts(attempts_qs, *, now=None):
     cutoff = (now or timezone.now()) - REVIEW_EDIT_LOCK_WINDOW
     return attempts_qs.filter(exam__results_hidden_from_students=False).filter(
         Q(exam__exam_type="test")
+        | Q(exam__exam_type="mixed", graded_by__isnull=True)
         | Q(checked_by_teacher=False)
         | Q(teacher_checked_at__isnull=True)
         | Q(teacher_checked_at__lte=cutoff)

@@ -19,12 +19,15 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.utils.translation import pgettext
 
+from apps.exams.domain.question_kinds import exam_has_written_questions
 from apps.exams.models import ExamAnswer, ExamAttempt, ExamQuestion, StudentGroup
 from apps.exams.services.access_policy import _ensure_teacher
 from apps.exams.services.ai_summary import generate_exam_statistics_summary
+from apps.exams.services.mixed_grading import delivered_max_by_attempt
+from apps.exams.services.review_visibility import resolve_exam_attempt_name_visibility
 from apps.exams.views.shared.breadcrumbs import exam_breadcrumbs
 from apps.exams.views.shared.tenant import get_teacher_exam_or_404
-from apps.exams.views.teacher.results._helpers import _parse_filter_date
+from apps.exams.views.teacher.results._helpers import _build_anonymous_name, _parse_filter_date
 from core.helpers import _safe_same_origin_redirect_path
 from core.search_text import tolerant_q
 
@@ -151,13 +154,18 @@ def teacher_exam_statistics(request, slug):
     # ── Compute statistics ────────────────────────────────────────────
     attempts_list = list(attempts.order_by("-started_at"))
     total_attempts = len(attempts_list)
-    is_written = exam.exam_type == "written"
+    is_written = exam_has_written_questions(exam.exam_type)
 
     # For written exams: max possible score = sum of question points.
     # DB-side Sum — bütün sual obyektlərini Python-a yükləyib toplamaqdansa
     # (all_questions order_by ilə 210-da onsuz da yenidən sorğulanır).
     all_questions = ExamQuestion.objects.filter(exam=exam)
     max_possible_score = (all_questions.aggregate(total=Sum("points"))["total"] or 0) if is_written else 0
+
+    # Təsadüfi seçimdə hər tələbəyə bankın bir hissəsi düşür — faiz ONA düşən sualların maksimumundandır.
+    delivered_max = delivered_max_by_attempt([a.id for a in attempts_list]) if is_written else {}
+    if delivered_max:
+        max_possible_score = max(delivered_max.values())
 
     def _attempt_score(a):
         """Return a normalised percentage score for the attempt."""
@@ -166,7 +174,8 @@ def teacher_exam_statistics(request, slug):
             return round(a.correct_count * 100 / total_q, 1) if total_q else 0
         # Written: normalise teacher_score to percentage
         raw = a.teacher_score or 0
-        return round(raw * 100 / max_possible_score, 1) if max_possible_score else 0
+        own_max = delivered_max.get(a.id) or max_possible_score
+        return round(raw * 100 / own_max, 1) if own_max else 0
 
     def _attempt_raw_score(a):
         """Return the raw (absolute) score for display."""
@@ -301,6 +310,8 @@ def teacher_exam_statistics(request, slug):
                 grp_attempts = grp_attempts.filter(started_at__date__lte=date_to_value)
 
             grp_list = list(grp_attempts)
+            if is_written:
+                delivered_max.update(delivered_max_by_attempt([a.id for a in grp_list if a.id not in delivered_max]))
             grp_scores = [_attempt_score(a) for a in grp_list]
 
             grp_avg = round(sum(grp_scores) / len(grp_scores), 1) if grp_scores else 0
@@ -327,7 +338,12 @@ def teacher_exam_statistics(request, slug):
     student_labels = []
     student_scores_chart = []
     for a in attempts_list[:30]:
-        name = a.user.get_full_name() or a.user.username
+        # Nəticələr səhifəsi ilə eyni qayda: yoxlama bitənə qədər ad qrafikdə də gizlidir (QA 2026-12-20).
+        a.exam = exam  # sətir başına imtahan SELECT-i olmasın
+        if resolve_exam_attempt_name_visibility(a)[0]:
+            name = a.user.get_full_name() or a.user.username
+        else:
+            name = _build_anonymous_name(attempt_id=a.id, user_id=a.user_id, exam_id=exam.id)
         student_labels.append(name[:25])
         # For written exams show raw score; for tests show percentage
         student_scores_chart.append(_attempt_raw_score(a) if is_written else _attempt_score(a))

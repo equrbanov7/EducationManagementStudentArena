@@ -91,6 +91,9 @@
             }
         }
 
+        // «Test + Yazılı» imtahanda server sualın növünü panelin yerindən bilir (test / yazılı).
+        formData.append("question_kind", panel.getAttribute("data-ai-context") || "test");
+
         if (!formData.has("csrfmiddlewaretoken")) {
             formData.append("csrfmiddlewaretoken", getCsrfToken());
         }

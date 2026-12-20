@@ -149,13 +149,23 @@
     width: 100%;
 }
 
+/* Siçanın altındakı sətir SEÇİLMİŞ kimi görünməsin (MR-001995): mavi çərçivə və ✓ yalnız seçimdədir. */
 .apx-option:hover {
-    border-color: var(--ems-primary-600);
+    border-color: var(--ems-neutral-400);
 }
 
 .apx-option[aria-selected="true"] {
     border-color: var(--ems-primary-600);
     background: var(--ems-primary-50);
+    box-shadow: inset 0 0 0 1px var(--ems-primary-600);
+}
+
+.apx-option[aria-selected="true"]::after {
+    content: "✓";
+    flex: none;
+    margin-left: auto;
+    color: var(--ems-primary-600);
+    font-weight: 800;
 }
 
 .apx-option__dot {
@@ -266,6 +276,24 @@
     font-size: 0.81rem;
     color: var(--ems-neutral-700);
     line-height: 1.5;
+}
+
+.apx-check[hidden] {
+    display: none;
+}
+
+/* Göndəriləcək cavabın önbaxışı — uzun mətn 3 sətirdə kəsilir. */
+.apx-check__quote {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    margin-top: 4px;
+    padding-left: 10px;
+    border-left: 3px solid var(--ems-neutral-300);
+    color: var(--ems-neutral-600);
+    overflow-wrap: anywhere;
 }
 
 .apx-check input {

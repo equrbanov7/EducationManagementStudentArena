@@ -38,6 +38,7 @@ from uuid import UUID
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.validators import ProhibitNullCharactersValidator
 from django.db import transaction
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
@@ -126,6 +127,7 @@ def exam_score_entry(request):
             messages.error(request, pgettext(_CTX, "Təşkilat konteksti tapılmadı."))
             return redirect(next_url)
         try:
+            reject_null_characters(request.POST)
             next_url = _handle_save(request, organization, next_url)
         except (ExamScoreEntryError, PermissionDenied) as exc:
             messages.error(request, str(exc) or pgettext(_CTX, "Bu əməliyyat üçün icazəniz yoxdur."))
@@ -137,6 +139,14 @@ def exam_score_entry(request):
     # QA 2026-12-19 (J/B4): «Geri» düyməsi yazıdan ƏVVƏLKİ siyahını brauzer keşindən göstərirdi (boş xana, «0 bal»).
     add_never_cache_headers(response)
     return response
+
+
+def reject_null_characters(post):
+    """NUL simvollu mətn PostgreSQL-də 500 verirdi (QA 2026-12-20) — Django-nun öz (tərcüməli) mesajı ilə rədd."""
+    validate = ProhibitNullCharactersValidator()
+    for key, values in post.lists():
+        for value in (key, *values):
+            validate(value)
 
 
 def _offering_or_error(request, organization, offering_id=None):

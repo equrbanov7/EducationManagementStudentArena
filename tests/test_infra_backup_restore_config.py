@@ -262,3 +262,74 @@ def test_restore_drill_rejects_unsafe_scratch_db_name_before_connecting(tmp_path
     )
     assert result.returncode != 0
     assert "unsafe scratch DB name" in result.stderr
+
+
+# ── 2026-12-20 (sahib): off-site-a yalnız ən son dump gedir (B2 10 GB həddi ilk gecə doldu) ──
+def _fake_restic_env(tmp_path, scope=None):
+    dumps = tmp_path / "postgres"
+    for sub in ("daily", "weekly", "last"):
+        (dumps / sub).mkdir(parents=True)
+    old = dumps / "daily" / "emsarena-20261218.sql.gz"
+    new = dumps / "daily" / "emsarena-20261219.sql.gz"
+    old.write_bytes(gzip.compress(b"-- old dump"))
+    new.write_bytes(gzip.compress(b"-- new dump"))
+    os.utime(old, (1_700_000_000, 1_700_000_000))
+    os.link(old, dumps / "weekly" / "emsarena-202650.sql.gz")
+    (dumps / "last" / "emsarena-latest.sql.gz").symlink_to(new)
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    calls = tmp_path / "restic.calls"
+    restic = bin_dir / "restic"
+    restic.write_text(
+        f'#!/usr/bin/env bash\necho "$*" >> "{calls}"\ncase "$*" in *--stdin*) cat > "{tmp_path}/stdin.sql" ;; esac\n'
+    )
+    restic.chmod(0o755)
+    password = tmp_path / "restic.pass"
+    password.write_text("x" * 32)
+    env = {
+        "PATH": f"{bin_dir}:{os.environ.get('PATH', '/usr/bin:/bin')}",
+        "OFFSITE_ENV_FILE": str(tmp_path / "absent.env"),
+        "OFFSITE_RESTIC_REPOSITORY": "s3:https://example.invalid/bucket/prod",
+        "OFFSITE_RESTIC_PASSWORD_FILE": str(password),
+        "OFFSITE_RESTIC_MODE": "host",
+        "OFFSITE_SIDECAR_DUMPS": str(dumps),
+        "OFFSITE_HOST_DUMPS": "",
+        "OFFSITE_MEDIA_VOLUME": "",
+        "OFFSITE_CACHE_DIR": str(tmp_path / "cache"),
+        "OFFSITE_TEXTFILE_DIR": str(tmp_path / "textfile"),
+        "OFFSITE_LOG": str(tmp_path / "offsite.log"),
+    }
+    if scope:
+        env["OFFSITE_SIDECAR_SCOPE"] = scope
+    return env, dumps, new, calls
+
+
+def test_offsite_backup_sends_only_the_newest_dump_by_default(tmp_path):
+    """Ən son dump AÇILMIŞ halda və sabit adla gedir — restic gecədən-gecəyə dedup edə bilsin."""
+    env, _dumps, _new, calls = _fake_restic_env(tmp_path)
+    result = subprocess.run(["bash", str(OFFSITE_BACKUP)], env=env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    backup = [line for line in calls.read_text().splitlines() if line.startswith("backup ")]
+    assert len(backup) == 1 and backup[0].endswith("--stdin --stdin-filename /emsarena.sql"), backup
+    assert (tmp_path / "stdin.sql").read_bytes() == b"-- new dump"
+    assert any(line.startswith("forget --prune") for line in calls.read_text().splitlines())
+
+
+def test_offsite_backup_refuses_a_corrupt_dump(tmp_path):
+    """Yarımçıq arxiv «uğurlu» nüsxə sayılmır və köhnə nüsxələr silinmir (forget işləmir)."""
+    env, _dumps, new, calls = _fake_restic_env(tmp_path)
+    new.write_bytes(gzip.compress(os.urandom(4096))[:-200])
+    result = subprocess.run(["bash", str(OFFSITE_BACKUP)], env=env, capture_output=True, text=True)
+    assert result.returncode == 1
+    assert "corrupt" in result.stderr
+    assert not calls.exists()
+    metrics = (tmp_path / "textfile" / "emsarena_offsite_backup.prom").read_text()
+    assert "emsarena_offsite_backup_last_run_success 0" in metrics
+
+
+def test_offsite_backup_scope_all_keeps_the_whole_dump_tree(tmp_path):
+    env, dumps, _new, calls = _fake_restic_env(tmp_path, scope="all")
+    result = subprocess.run(["bash", str(OFFSITE_BACKUP)], env=env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    backup = [line for line in calls.read_text().splitlines() if line.startswith("backup ")]
+    assert backup and backup[0].endswith(f" {dumps}"), backup

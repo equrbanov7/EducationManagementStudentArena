@@ -83,7 +83,7 @@ YENİ BÖLMƏNİN ASSET-İ (qısa qayda):
     {% endif %}
     {% comment %}`.tx-toast` `my_exams_dashboard.js`-dən gəlir — o da yalnız «İmtahanlarım»-da yüklənir.{% endcomment %}
     {% if 'my-exams' in asset_sections %}
-    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/my_exams.css' %}?v=20261019-mob">
+    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/my_exams.css' %}?v=20261220-mixed">
     {% endif %}
     {% comment %}QABIQ (`allowed_sections`): `.mc-card` / `.mc-skeleton` AJAX skeleti `profile.html`-dədir və fraqment gəlməmiş göstərilir.{% endcomment %}
     {% if 'my-courses' in allowed_sections or 'assigned-courses' in allowed_sections or 'courses' in asset_sections %}
@@ -158,7 +158,7 @@ YENİ BÖLMƏNİN ASSET-İ (qısa qayda):
     <link rel="stylesheet" href="{% static 'accounts/css/profile/dashboard.css' %}?v=20260925-cards">
     {% comment %}«Dəyərləndirilmiş nəticələr» (2026-10-17) — `responsive.css`-dən SONRA: manifest prefiksi (`profile.css` @import sırası) dəyişmir.{% endcomment %}
     {% if 'review-results' in asset_sections %}
-    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/review_results.css' %}?v=20261205-stage">
+    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/review_results.css' %}?v=20261220-mixed">
     {% endif %}
     {% comment %}`.blog-card` + qlobal `.card-body` / `.card-title` — yalnız post və kateqoriya bölmələri.{% endcomment %}
     {% if 'posts' in asset_sections or 'category-management' in asset_sections or 'create-category' in asset_sections %}
@@ -207,7 +207,7 @@ YENİ BÖLMƏNİN ASSET-İ (qısa qayda):
     {% endif %}
     {% if 'my-exams' in asset_sections %}
     <link rel="stylesheet" href="{% static 'exams/css/exam_create_edit_modal.css' %}?v=20261025-subjguard">
-    <link rel="stylesheet" href="{% static 'exams/css/exam_wizard.css' %}?v=20261027-unitcov">
+    <link rel="stylesheet" href="{% static 'exams/css/exam_wizard.css' %}?v=20261220-mixed">
     {% endif %}
     {% comment %}EMSDateTime sahəsi — imtahan sehrbazı və «Dəyərləndirilmiş nəticələr» «Dövr» aralığı (2026-10-27).{% endcomment %}
     {% if 'my-exams' in asset_sections or 'review-results' in asset_sections %}
@@ -378,7 +378,7 @@ YENİ BÖLMƏNİN ASSET-İ (qısa qayda):
     <link rel="stylesheet" href="{% static 'accounts/css/profile/applications_filters.css' %}?v=20261019-mob">
     <link rel="stylesheet" href="{% static 'accounts/css/profile/applications_detail.css' %}?v=20261128-faq">
     <link rel="stylesheet" href="{% static 'accounts/css/profile/applications_modal.css' %}?v=20260907-modal">
-    <link rel="stylesheet" href="{% static 'accounts/css/profile/applications_dialogs.css' %}?v=20261212-personal">
+    <link rel="stylesheet" href="{% static 'accounts/css/profile/applications_dialogs.css' %}?v=20261220-reply">
     {% endif %}
     {% if 'analytics' in asset_sections %}
     <link rel="stylesheet" href="{% static 'registrar/css/analytics.css' %}?v=20261011-tidy">
@@ -403,7 +403,7 @@ YENİ BÖLMƏNİN ASSET-İ (qısa qayda):
     {% comment %}Mərhələ 4 (ekran 12/13/15/17) — dərs yükü zənciri. YALNIZ düzüm
     (kart sırası, yekun zolağı, risk siyahısı); komponentlər `ems_ui`-dədir.{% endcomment %}
     {% if 'workload-center' in asset_sections or 'workload-visa' in asset_sections or 'workload-approval' in asset_sections or 'workload-overview' in asset_sections or 'my-workload' in asset_sections or 'workload-distribution' in asset_sections %}
-    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/workload_chain.css' %}?v=20261023-steps">
+    <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/workload_chain.css' %}?v=20261220-mixed">
     {% endif %}
     {% comment %}Mərhələ 3 (ekran 08/09) — Tələbə Xidmətləri Mərkəzi. YALNIZ
     düzüm; stepper/KPI/cədvəl/çekmecə/dialoq `ems_ui`-dədir. Qəbul paneli

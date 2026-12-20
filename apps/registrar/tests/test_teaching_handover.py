@@ -449,6 +449,32 @@ class HandoverApiTest(HandoverBase):
         )
         self.assertEqual(denied.status_code, 403)
 
+    def test_malformed_ids_answer_cleanly_instead_of_500(self):
+        """Pozuq id server xətası vermir, heç nə dəyişmir (QA 2026-12-20)."""
+        client = self._login(self.rim)
+        good, target = str(self.offering_a.pk), str(self.new_teacher.pk)
+        cases = (
+            ({"items": [{"offering_id": "abc", "new_instructor_id": target}]}, 404, "offering_not_found"),
+            ({"items": [{"offering_id": good, "new_instructor_id": "x"}]}, 400, "target_not_eligible"),
+            (
+                {"items": [{"offering_id": good, "new_instructor_id": target, "from_teacher_id": "x"}]},
+                400,
+                "from_teacher_invalid",
+            ),
+            ({"action": "revert", "handover_id": "abc"}, 404, "handover_not_found"),
+        )
+        for extra, status, code in cases:
+            with self.subTest(code=code):
+                response = client.post(
+                    reverse("accounts:handover_action"),
+                    data={"action": "reassign", "reason": "QA yoxlaması", **extra},
+                    content_type="application/json",
+                )
+                self.assertEqual(response.status_code, status)
+                self.assertEqual(response.json()["error"], code)
+        self.offering_a.refresh_from_db()
+        self.assertEqual(self.offering_a.instructor_id, self.old_teacher.pk)
+
     def test_offering_rows_expose_blockers_and_impact(self):
         payload = self._login(self.rim).get(reverse("accounts:handover_offerings")).json()
         self.assertTrue(payload["has_access"])

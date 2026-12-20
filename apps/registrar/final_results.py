@@ -95,7 +95,9 @@ ROW_FIELDS = (
 IDX = {name: index for index, name in enumerate(ROW_FIELDS)}
 
 #: Onlayn imtahanın ``exam_type``-ı → cədvəldəki növ.
-ONLINE_KIND = {"test": "test", "written": "written", "coding": "practical"}
+#: «Test + Yazılı» (``mixed``) test sırasındadır: əsas hissəsi testdir və bal onlayn gəlir. Midterm tərəfi onlayn
+#: cəhdi həmişə «test» sayır (``result_analytics.form_expression``) — ``FORMAT_TO_FORM`` ilə EYNİ qalmalıdır.
+ONLINE_KIND = {"test": "test", "written": "written", "coding": "practical", "mixed": "test"}
 KINDS = ("test", "written", "practical")
 #: Fəndən azad tələbənin yekun sətri (sahib 2026-12-08) — süzgəc növü deyil, yalnız nişan.
 EXEMPT_KIND = "exempt"

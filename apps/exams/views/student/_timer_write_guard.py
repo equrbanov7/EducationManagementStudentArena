@@ -5,6 +5,7 @@ from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.utils.translation import pgettext
 
+from apps.exams.domain.question_kinds import is_choice_question
 from apps.exams.services.question_timer import question_timer_start_required
 
 
@@ -12,7 +13,7 @@ def _request_has_answer_payload(request, question, *, exam_type, action):
     """Boş/unvisited finish sahəsini real cavab yazısından fərqləndir."""
     if action == "autosave":
         return True
-    if exam_type == "test" and question.answer_mode in {"single", "multiple"}:
+    if is_choice_question(question, exam_type):
         return bool(request.POST.getlist(f"q_{question.id}"))
     return bool(
         (request.POST.get(f"q_{question.id}") or "").strip()

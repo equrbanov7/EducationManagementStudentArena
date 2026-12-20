@@ -161,7 +161,9 @@ class CodingExamFormTests(TestCase):
         prepared = prepare_files_for_execution("javascript", files)
 
         self.assertIn("globalThis.prompt", prepared[0]["content"])
-        self.assertTrue(prepared[0]["content"].endswith(student_source))
+        # Student line numbers are kept: the shim call shares line 1, its body follows the code.
+        self.assertIn("\nconsole.log(a + 5);\n", prepared[0]["content"])
+        self.assertIn('let a = +prompt("eded daxil et: ");', prepared[0]["content"].splitlines()[0])
         # Original list and dict were copied; the original content is preserved.
         self.assertEqual(files[0]["content"], student_source)
 

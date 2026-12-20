@@ -136,6 +136,12 @@
     border-color: var(--ems-rose-100);
 }
 
+.rr-type--mixed {
+    background: var(--ems-emerald-50);
+    color: var(--ems-success-700);
+    border-color: var(--ems-success-bd);
+}
+
 .rr-type--coding {
     background: var(--ems-violet-100);
     color: var(--ems-violet-800);

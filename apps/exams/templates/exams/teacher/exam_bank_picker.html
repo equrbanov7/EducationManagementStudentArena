@@ -22,6 +22,8 @@ select_all, excluded_ids) və POST müqaviləsi dəyişməyib.{% endcomment %}
     {% trans "Mövcud bankdan sual əlavə et" context "exams.template.bank_picker" as head_title %}
     {% if compatible_type == 'written' %}
         {% trans "Kitabxanadakı sual bankından sual seçib bu imtahana əlavə edin. Yalnız yazılı sual bankları göstərilir." context "exams.template.bank_picker" as head_subtitle %}
+    {% elif not compatible_type %}
+        {% trans "Kitabxanadakı sual bankından sual seçib bu imtahana əlavə edin. Həm test, həm yazılı sual bankları göstərilir." context "exams.template.bank_picker" as head_subtitle %}
     {% else %}
         {% trans "Kitabxanadakı sual bankından sual seçib bu imtahana əlavə edin. Yalnız test bankları göstərilir." context "exams.template.bank_picker" as head_subtitle %}
     {% endif %}

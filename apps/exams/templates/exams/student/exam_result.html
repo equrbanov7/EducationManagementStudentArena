@@ -53,7 +53,7 @@ təhlili → digər cəhdlər (desktopda cədvəl, telefonda kart). Bütün aça
         <h1 class="xr-head__title">{{ exam|exam_title }}</h1>
         <p class="xr-head__meta">
             <span class="xr-head__chip">
-                <i class="fas {% if exam.exam_type == 'test' %}fa-list-ul{% elif exam.exam_type == 'coding' %}fa-code{% else %}fa-pen-fancy{% endif %}" aria-hidden="true"></i>
+                <i class="fas {% if exam.exam_type == 'test' %}fa-list-ul{% elif exam.exam_type == 'coding' %}fa-code{% elif exam.exam_type == 'mixed' %}fa-list-check{% else %}fa-pen-fancy{% endif %}" aria-hidden="true"></i>
                 {{ exam.get_exam_type_display }}
             </span>
             {% if attempt.attempt_number %}<span class="xr-head__chip">{% blocktrans with number=attempt.attempt_number %}Cəhd #{{ number }}{% endblocktrans %}</span>{% endif %}
@@ -356,13 +356,13 @@ təhlili → digər cəhdlər (desktopda cədvəl, telefonda kart). Bütün aça
                     </div>
                 </div>
 
-                {% if exam.exam_type == "test" and hide_test_answer_correctness %}
-                {% else %}
+                {% if not hide_test_answer_correctness %}
                 <div class="q-body">
                     {% if exam.exam_type == "test" %}
-                        {% if not hide_test_answer_correctness %}
                         {% include "exams/student/partials/_result_test_options.html" %}
-                        {% endif %}
+
+                    {% elif mixed_choice_by_qid|get_item:q.id %}
+                        {% include "exams/student/partials/_result_test_options.html" with answer_key_hidden=mixed_key_hidden %}
 
                     {% elif exam.exam_type == "coding" %}
                         {% with coding_submission=coding_submissions_by_qid|get_item:q.id %}

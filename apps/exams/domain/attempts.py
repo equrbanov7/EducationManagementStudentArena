@@ -360,9 +360,7 @@ class ExamAttempt(AttemptGradingMixin, models.Model):
         was_finished = self.is_finished
         self.status = status
         finished_at = timezone.now()
-        # Gecikmiş bitirmə (lazy expire, sweep, tələbənin günlər sonra qayıtması)
-        # halında real bitmə vaxtı imtahan limitini keçə bilməz — əks halda
-        # müddət "30:41:56" kimi absurd görünür. Deadline ilə clamp edirik.
+        # Gecikmiş bitirmədə (lazy expire, sweep) bitmə vaxtı limiti keçə bilməz — deadline ilə clamp.
         deadline = self.deadline_at
         if deadline and finished_at > deadline:
             finished_at = deadline
@@ -377,7 +375,9 @@ class ExamAttempt(AttemptGradingMixin, models.Model):
         if not was_finished:
             from apps.exams import score_adjustments
             from apps.exams.metrics import record_attempt_submitted
+            from apps.exams.services.attempt_finish import finalize_by_type
 
+            finalize_by_type(self)
             score_adjustments.finish_corrections(self)
             record_attempt_submitted(getattr(self.exam, "exam_type", "unknown"), status)
             from apps.exams.services.journal_sync import schedule_journal_sync
@@ -386,7 +386,10 @@ class ExamAttempt(AttemptGradingMixin, models.Model):
 
     def recalculate_score(self, *, answers=None, save=True):
         # Perf 2026-10-06: `answers` — yüklənmiş TAM cavab dəsti; `save=False` → çağıranın save-inə qatılır.
-        if getattr(self.exam, "exam_type", None) == "test":
+        exam_type = getattr(self.exam, "exam_type", None)
+        if exam_type == "mixed":
+            return  # sayğaclar təhvildə ``mixed_grading``-də yazılır (yazılı cavab «səhv» sayılmasın)
+        if exam_type == "test":
             from apps.exams.services.result_calculation import sync_test_attempt_counts
 
             sync_test_attempt_counts(self, answers=answers, save=save)
@@ -436,13 +439,10 @@ class ExamAnswer(AnswerGradingMixin, models.Model):
     paint_image = models.ImageField(upload_to="exam_paints/%Y/%m/", null=True, blank=True)
     paint_updated_at = models.DateTimeField(null=True, blank=True)
     paint_data_url = models.TextField(null=True, blank=True)
-    # Immutable sual snapshot-u (EXAM-INTEGRITY-001): sual çatdırılan anda balı,
-    # cavab rejimi və variantlarının düzgünlüyü dondurulur. Test tipli
-    # qiymətləndirmə (result_calculation) snapshot varsa ondan hesablanır — belə
-    # ki, sonradan sualın/variantın redaktəsi keçmiş cəhdlərin balını GERİYƏ
-    # DÖNÜK dəyişməsin. Boş olduqda (köhnə cəhdlər) qiymət canlı suala görə
-    # hesablanır (tam geriyə-uyğunluq). Format: {"v":1,"points":int,
-    # "answer_mode":str,"options":[{"id":int,"is_correct":bool}, ...]}.
+    # Immutable sual snapshot-u (EXAM-INTEGRITY-001): çatdırılan anın balı, cavab rejimi və variantların
+    # düzgünlüyü dondurulur — sonrakı redaktə keçmiş cəhdin balını GERİYƏ DÖNÜK dəyişməsin
+    # (``result_calculation`` ondan hesablayır). Boş olduqda (köhnə cəhdlər) qiymət canlı suala görə
+    # hesablanır. Format: {"v":1,"points":int,"answer_mode":str,"options":[{"id":int,"is_correct":bool}, ...]}.
     question_snapshot = models.JSONField(default=dict, blank=True)
     # EXAM-P0-03: tələbənin seçdiyi variant ID-ləri cavab yazılan anda burada
     # dondurulur. selected_options M2M-i canlıdır — variant redaktəsi

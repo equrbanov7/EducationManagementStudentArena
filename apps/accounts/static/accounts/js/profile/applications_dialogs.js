@@ -42,6 +42,8 @@
             })
             .join("");
         list.hidden = false;
+        // Siyahı pəncərənin başındadır: aşağı sürüşdürülübsə səhv görünmürdü, düymə «işləmir» sayılırdı (MR-001995).
+        if (list.scrollIntoView) { list.scrollIntoView({ block: "center" }); }
     }
 
     function open(name) {
@@ -249,6 +251,11 @@
         body.classList.toggle("is-invalid", badBody);
         if (badSubject || badBody || (box.__mode !== "resubmit" && !box.__kind)) {
             counter(box);
+            showErrors(box, [
+                box.__mode !== "resubmit" && !box.__kind && NS.t("selectKind"),
+                badSubject && NS.t("subjectShort", { min: NS.rules.subject }),
+                badBody && NS.t("bodyShort", { min: NS.rules.body }),
+            ].filter(Boolean));
             return;
         }
         if (box.__mode === "resubmit") {
@@ -302,12 +309,17 @@
         if (!box) {
             return;
         }
+        // Eyni müraciət üçün bağlanıb yenidən açılıbsa seçilmiş şöbə və qeyd qalır (əvvəl səssizcə itirdi, MR-001995).
+        var same = box.__app && box.__app.id === app.id;
+        var keptUnit = same ? box.__unit : "";
+        var keptNote = same ? box.querySelector("[data-apx-note]").value : "";
         box.__unit = "";
         if (NS.recipientPicker) { NS.recipientPicker(box, null); }
         box.__app = app;
         box.querySelector("[data-apx-forward-sub]").textContent = app.number + " · " + app.subject;
-        box.querySelector("[data-apx-note]").value = "";
+        box.querySelector("[data-apx-note]").value = keptNote;
         box.querySelector("[data-apx-keep]").checked = true;
+        if (NS.forwardReply) { NS.forwardReply.show(box); }
         // Cari şöbə siyahıdan ÇIXARILIR — server eyni şöbəni `unit.same` ilə rədd edir.
         var units = ((NS.catalog && NS.catalog.units) || []).filter(function (unit) {
             return unit.code !== app.current_unit.code;
@@ -322,17 +334,27 @@
                 );
             })
             .join("");
+        var kept = keptUnit && box.querySelector('[data-apx-pick-unit="' + keptUnit + '"]');
+        if (kept) { kept.click(); }
     }
 
     function sendForward() {
         var box = dialog("forward");
         var note = box.querySelector("[data-apx-note]").value.trim();
         if (!box.__unit || note.length < NS.rules.note) {
-            showErrors(box, [NS.t("counterShort", { min: NS.rules.note, n: note.length })]);
+            showErrors(box, [
+                !box.__unit && NS.t("selectUnit"),
+                note.length < NS.rules.note && NS.t("forwardNoteShort", { min: NS.rules.note }),
+            ].filter(Boolean));
             return;
         }
+        showErrors(box, []);
+        var button = box.querySelector("[data-apx-forward-send]");
+        button.disabled = true; // ikinci klik eyni müraciəti iki dəfə göndərməsin
         var keep = box.querySelector("[data-apx-keep]").checked;
+        var extra = NS.forwardReply ? NS.forwardReply.take(box) : { reply: "", files: [] };
         NS.submitAction(box.__app.id, "forward", {
+            reply: extra.reply,
             target_unit: box.__unit,
             recipient:
                 (box.querySelector("[data-apx-recipient]") || {}).value ||
@@ -341,19 +363,15 @@
             scope: (box.querySelector("[data-apx-scope]") || {}).value || "",
             text: note,
             keep_watching: keep ? "true" : "false",
-        })
+        }, extra.files)
             .then(function (app) {
                 close("forward");
-                var unit = app.current_unit.name;
-                NS.toast(
-                    keep
-                        ? NS.t("toastForwarded", { no: app.number, unit: unit })
-                        : NS.t("toastForwardedOnly", { no: app.number, unit: unit })
-                );
+                box.__app = null; // göndərildi — növbəti yönləndirmə boş başlayır
+                var names = { no: app.number, unit: app.current_unit.name };
+                NS.toast(NS.t(keep ? "toastForwarded" : "toastForwardedOnly", names));
             })
-            .catch(function (error) {
-                showErrors(box, NS.errorList(error));
-            });
+            .catch(function (error) { showErrors(box, NS.errorList(error)); })
+            .then(function () { button.disabled = false; });
     }
 
     /* ── Səbəb dialoqu (qaytar / ləğv et / məlumat göndər) ──────────────── */
@@ -385,13 +403,10 @@
         var config = REASON[box.__action] || [];
         var text = box.querySelector("[data-apx-note]").value.trim();
         if (config[3] === "note" && text.length < NS.rules.note) {
-            showErrors(box, [NS.t("counterShort", { min: NS.rules.note, n: text.length })]);
-            return;
+            return showErrors(box, [NS.t("counterShort", { min: NS.rules.note, n: text.length })]);
         }
         NS.submitAction(box.__app.id, box.__action, { text: text }, box.__files)
-            .then(function () {
-                close("reason");
-            })
+            .then(function () { close("reason"); })
             .catch(function (error) {
                 showErrors(box, NS.errorList(error));
             });
@@ -429,17 +444,12 @@
     function sendAssign() {
         var box = dialog("assign");
         var select = box.querySelector("[data-apx-assignee]");
-        if (!select.value) {
-            showErrors(box, [NS.t("noAssignee")]);
-            return;
-        }
+        if (!select.value) { showErrors(box, [NS.t("noAssignee")]); return; }
         NS.submitAction(box.__app.id, "assign", {
             assignee: select.value,
             text: box.querySelector("[data-apx-note]").value.trim(),
         })
-            .then(function () {
-                close("assign");
-            })
+            .then(function () { close("assign"); })
             .catch(function (error) {
                 showErrors(box, NS.errorList(error));
             });
@@ -521,10 +531,12 @@
         window.EMSDelegate.on("click", "[data-apx-pick-unit]", function (event, node) {
             var box = node.closest("[data-apx-dialog]");
             box.__unit = node.getAttribute("data-apx-pick-unit");
-            if (NS.recipientPicker) { NS.recipientPicker(box, (NS.catalog.units || []).filter(function (unit) { return unit.code === box.__unit; })[0]); }
+            showErrors(box, []);
+            // Seçim ƏVVƏL göstərilir: əlavə sahələrin (şəxs/kafedra) qurulması alınmasa da kart seçilmiş görünsün.
             box.querySelectorAll("[data-apx-pick-unit]").forEach(function (option) {
                 option.setAttribute("aria-selected", option === node ? "true" : "false");
             });
+            if (NS.recipientPicker) { NS.recipientPicker(box, ((NS.catalog && NS.catalog.units) || []).filter(function (unit) { return unit.code === box.__unit; })[0]); }
         });
         window.EMSDelegate.on("input", "[data-apx-body]", function (event, node) {
             counter(node.closest("[data-apx-dialog]"));

@@ -27,11 +27,12 @@ from __future__ import annotations
 import uuid
 from decimal import Decimal, InvalidOperation
 
+from django.db import transaction
 from django.utils.translation import pgettext
 
 from . import exam_score_stale
 from .exam_score_ledger import split_history
-from .models import Enrollment, ExamAssessment, ExamScoreEntry, ExamScoreEntryKind
+from .models import CourseOffering, Enrollment, ExamAssessment, ExamScoreEntry, ExamScoreEntryKind
 
 _CTX = "registrar.exam_score_entry"
 
@@ -135,9 +136,10 @@ def _decimal(raw):
     if not text:
         return None
     try:
-        return Decimal(text)
+        number = Decimal(text)
     except (InvalidOperation, ValueError):
         return None
+    return number if number.is_finite() else None  # «sNaN» müqayisədə istisna atır (QA 2026-12-20)
 
 
 def _blank_questions(values) -> bool:
@@ -238,6 +240,7 @@ def _empty_result() -> dict:
     return {"written": 0, "skipped": 0, "failed": 0, "total": 0, "errors": [], "failed_by_enrollment": {}}
 
 
+@transaction.atomic(savepoint=False)
 def save_rows(writer, *, offering, rows, by_user, request, sheet, policy, rules) -> dict:
     """``save_roster_scores``-un yazısı: əvvəl imtahan xanaları, sonra apellyasiya xanaları (eyni yazıcı).
 
@@ -247,6 +250,9 @@ def save_rows(writer, *, offering, rows, by_user, request, sheet, policy, rules)
     from . import exam_score_concession  # güzəşt qüvvədədirsə xanalar dəyişmir (2026-12-08)
 
     assessment = getattr(sheet, "assessment", None) or "final"
+    # QA 2026-12-20: köhnə səhifə yoxlaması kilidsiz idi — eyni anda iki apellyasiya yazılanda sonrakı əvvəlkini xəbərsiz
+    # silirdi. Açılış kilidi oxudan ƏVVƏLdir; sıra güzəşt və midterm yazısı ilə eynidir (açılış → … → qeydiyyat).
+    CourseOffering.objects.select_for_update(no_key=True).filter(pk=offering.pk).order_by().values_list("pk").first()
     cells = [row for row in rows if row.get("appeal_cell")]
     exam = [row for row in rows if not row.get("appeal_cell")]
     appeals = latest_appeals([row.get("enrollment_id") for row in rows], assessment)

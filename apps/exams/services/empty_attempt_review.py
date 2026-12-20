@@ -21,10 +21,11 @@ from __future__ import annotations
 import logging
 
 from django.db import transaction
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
 from apps.exams.domain.attempt_deadline import offline_sync_open
+from apps.exams.domain.question_kinds import MIXED_EXAM_TYPE
 
 logger = logging.getLogger(__name__)
 
@@ -119,19 +120,31 @@ def finish_review(*, attempt_id, grader, current_time=None):
 
 
 def _empty_candidates(queryset):
-    from apps.exams.models import CodingSubmission, ExamAnswer
+    """Cavabsız cəhdlər + «Test + Yazılı»da müəllimin yoxlayacağı məzmunlu cavabı qalmayanlar."""
+    from apps.exams.models import CodingSubmission, ExamAnswer, ExamAnswerFile
 
+    answers = ExamAnswer.objects.filter(attempt_id=OuterRef("pk"))
+    needs_teacher = answers.filter(teacher_score__isnull=True).filter(
+        Q(text_answer__regex=r"\S")
+        | (Q(paint_image__isnull=False) & ~Q(paint_image=""))
+        | Exists(ExamAnswerFile.objects.filter(answer_id=OuterRef("pk")))
+    )
     return (
         queryset.filter(status__in=_FINISHED_STATUSES, checked_by_teacher=False, teacher_score__isnull=True)
         .exclude(exam__exam_type=_MANUAL_EXAM_TYPES_EXCLUDE)
         .filter(
-            ~Exists(ExamAnswer.objects.filter(attempt_id=OuterRef("pk"))),
             ~Exists(CodingSubmission.objects.filter(attempt_id=OuterRef("pk"))),
+            ~Exists(answers) | (Q(exam__exam_type=MIXED_EXAM_TYPE) & ~Exists(needs_teacher)),
         )
     )
 
 
 def _close_if_empty(attempt, *, now) -> bool:
+    if attempt.exam.exam_type == MIXED_EXAM_TYPE:
+        from apps.exams.services.mixed_grading import close_if_fully_graded, grade_automatic_answers
+
+        grade_automatic_answers(attempt)
+        return close_if_fully_graded(attempt, now=now)
     if offline_answers_may_arrive(attempt, now=now):
         return False  # oflayn cavablar hələ gələ bilər — növbəti icra
     _close_review(attempt, grader=None, now=now, checked_at=attempt.finished_at or now)
