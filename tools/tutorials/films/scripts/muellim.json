@@ -1190,7 +1190,7 @@
           }
         },
         {
-          "say": "{a}Müraciətin növü seçilib, {b}tələbə, fənn və dərsin tarixi də mətndə hazırdır. {c}Sizə düzgün balı və səbəbi yazmaq qalır. {d}Göndərirəm və {e}müraciət siyahıda göründü.",
+          "say": "{a}Müraciətin növü seçilib, {b}tələbə, fənn və dərsin tarixi də mətndə hazırdır. {c}Sizə düzgün balı və səbəbi yazmaq qalır. {d}Göndərirəm, {e}müraciət açıldı, {f}bağlayıram və siyahıda da görünür.",
           "do": {
             "a": [
               {
@@ -1232,8 +1232,19 @@
             ],
             "e": [
               {
+                "glide": {
+                  "x": 960,
+                  "y": 420
+                }
+              }
+            ],
+            "f": [
+              {
+                "click": ".apx-modal__close"
+              },
+              {
                 "point": {
-                  "sel": ".apx-row:has-text(\"Jurnal düzəlişi\") >> nth=0",
+                  "sel": ".apx-row >> nth=0",
                   "fx": 0.3
                 }
               }
@@ -2490,13 +2501,16 @@
             ],
             "b": [
               {
-                "glide": {
-                  "x": 760,
-                  "y": 330
+                "point": {
+                  "sel": "text=/Müraciətiniz hazırda/ >> nth=0",
+                  "fx": 0.3
                 }
               }
             ],
             "c": [
+              {
+                "click": ".apx-modal__close"
+              },
               {
                 "point": {
                   "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"applications\"]",

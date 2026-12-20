@@ -66,9 +66,9 @@
           },
           {
             "mark": "i",
-            "icon": "fa-chart-line",
-            "title": "Statistika",
-            "text": "Fakültənin mənzərəsi"
+            "icon": "fa-chalkboard-user",
+            "title": "Müəllimlər",
+            "text": "Kafedrası və əlaqəsi"
           }
         ]
       },
@@ -78,7 +78,7 @@
           "do": {}
         },
         {
-          "say": "{d}İntensiv kurs açır, {e}qrupları alt qruplara və laboratoriyalara bölürsünüz. {f}Tələbəyə hərəkət əmri yazır, {g}riskdə olanları vaxtında görürsünüz. {h}Keçilmiş dərslərə baxır, {i}fakültənin statistikasını izləyirsiniz. İndi hamısını bir-bir edək.",
+          "say": "{d}İntensiv kurs açır, {e}qrupları alt qruplara və laboratoriyalara bölürsünüz. {f}Tələbəyə hərəkət əmri yazır, {g}riskdə olanları vaxtında görürsünüz. {h}Keçilmiş dərslərə baxır, {i}müəllimləri və əlaqələrini tapırsınız. İndi hamısını bir-bir edək.",
           "do": {}
         }
       ]
@@ -237,7 +237,7 @@
       ],
       "beats": [
         {
-          "say": "Günün ilk işi tələbələrin yazdıqlarına baxmaqdır. {a}«Müraciətlərim»i açıram: {b}üç yeni müraciət var. {c}Birincisi cədvəllə bağlıdır, {d}açıb oxuyuram.",
+          "say": "Günün ilk işi tələbələrin yazdıqlarına baxmaqdır. {a}«Müraciətlərim»i açıram: {b}iki yeni müraciət var. {c}Birincisi üzrlü qayıbla bağlıdır, {d}açıb oxuyuram.",
           "do": {
             "a": [
               {
@@ -258,7 +258,7 @@
             "c": [
               {
                 "point": {
-                  "sel": "text=Cədvəldə üst-üstə düşən dərs >> nth=0",
+                  "sel": ".apx-row:has-text(\"Üzrlü qayıb\") >> nth=0",
                   "fx": 0.3
                 }
               }
@@ -266,7 +266,7 @@
             "d": [
               {
                 "click": {
-                  "sel": "text=Cədvəldə üst-üstə düşən dərs >> nth=0",
+                  "sel": ".apx-row:has-text(\"Üzrlü qayıb\") >> nth=0",
                   "fx": 0.3
                 }
               }
@@ -285,7 +285,7 @@
               {
                 "type": {
                   "sel": "#apx-reply",
-                  "text": "Cümə günü üçüncü saat dəyişdirildi, yeni cədvəl kabinetinizdədir.",
+                  "text": "Arayışınız qəbul olundu, qayıblarınız üzrlü kimi qeyd ediləcək.",
                   "step": 3
                 }
               }
@@ -1536,53 +1536,6 @@
       ]
     },
     {
-      "id": "stats",
-      "section": "statistics",
-      "title": "Statistika",
-      "covers": [
-        "statistics"
-      ],
-      "beats": [
-        {
-          "say": "{a}«Statistika» fakültənin ümumi mənzərəsidir: {b}tələbə və fənn sayı, {c}təsdiqlənmiş sillabuslar, {d}qruplar üzrə bölgü. {e}Göstəriciləri fayl kimi də yükləyirsiniz.",
-          "do": {
-            "a": [
-              {
-                "nav": {
-                  "section": "statistics"
-                }
-              },
-              "top"
-            ],
-            "b": [
-              {
-                "glide": {
-                  "x": 700,
-                  "y": 330
-                }
-              }
-            ],
-            "c": [
-              {
-                "point": "text=/sillabus$/i >> nth=-1"
-              }
-            ],
-            "d": [
-              {
-                "read": 200
-              }
-            ],
-            "e": [
-              "top",
-              {
-                "point": "@:is(a,button):has-text(\"Göstəricilər\") >> nth=0"
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
       "id": "org",
       "section": "org-overview",
       "title": "Fakültə və heyət",
@@ -1596,6 +1549,9 @@
           "say": "{a}«Təşkilat paneli»ndə üzvlər və bölmələr sayla görünür. {b}«Fakültələr»də {c}«Heyət» basanda {d}dekan, müavin, koordinator və müəllimlər bir siyahıda açılır.",
           "do": {
             "a": [
+              {
+                "click": ".ems-drawer__x"
+              },
               {
                 "nav": {
                   "section": "org-overview"
@@ -1669,9 +1625,6 @@
           "say": "{a}Yeni müraciət, sorğu və dəyişikliklər «Bildirişlər»ə düşür, {b}oxunmamışları ayrıca seçirsiniz. {c}«Elanlar»da isə {d}universitetin xəbərləri durur.",
           "do": {
             "a": [
-              {
-                "click": ".ems-drawer__x"
-              },
               {
                 "nav": {
                   "section": "notifications"

@@ -2215,9 +2215,6 @@
           "do": {
             "a": [
               {
-                "click": ".ems-drawer__x"
-              },
-              {
                 "nav": {
                   "section": "notifications"
                 }

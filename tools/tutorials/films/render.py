@@ -208,6 +208,27 @@ class Timeline:
         self.free = t + 0.12
         return t
 
+    def breathe(self, duration):
+        """İzah uzananda ekran donmuş görünməsin: kursor dayandığı yerin ətrafında yüngülcə tərpənir."""
+        busy = sorted([t for t, *_ in self.images] + [t for t, *_ in self.clicks] + [m[0] for m in self.moves])
+        moves = []
+        for i, (start, end, a, b, kind) in enumerate(self.moves):
+            if moves and math.dist(moves[-1][3], a) < 40:
+                a = moves[-1][3]
+            moves.append((start, end, a, b, kind))
+            t, spot, side = end, b, 1
+            while True:
+                following = next((x for x in busy if x > t + 0.01), duration)
+                # Növbəti hadisə klikdirsə, kursor yerində qalmalıdır.
+                if following - t < 3.4 or (i + 1 < len(self.moves) and t > self.moves[i + 1][0]):
+                    break
+                if any(abs(c[0] - following) < 0.01 for c in self.clicks):
+                    break
+                goal = (b[0] + 13 * side, b[1] + 7 * side) if spot == b else b
+                moves.append((t + 2.1, t + 3.0, spot, goal, kind))
+                spot, side, t = goal, -side, t + 3.0
+        self.moves = moves
+
 
 # ── Kadr yığımı ─────────────────────────────────────────────────────────────
 class Painter:
@@ -317,7 +338,7 @@ def cursor_at(moves, t, index):
     length = math.dist(a, b) or 1
     nx, ny = -(b[1] - a[1]) / length, (b[0] - a[0]) / length
     return (a[0] + (b[0] - a[0]) * e + nx * bend, a[1] + (b[1] - a[1]) * e + ny * bend), (
-        kind if e > 0.93 else "arrow"
+        kind if e > 0.93 or length < 40 else "arrow"
     ), index
 
 
@@ -454,6 +475,7 @@ def main():
                  f"title={esc(c['title'])}"]  # fmt: skip
     ffmeta = args.output / "chapters.ffmeta"
     ffmeta.write_text("\n".join(meta) + "\n")
+    line.breathe(duration)
     silent = args.output / "silent.mp4"
     draw(line, Painter(args.shots, shots["frame"]), duration, [
         "ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}", "-r", str(FPS), "-i", "-",
