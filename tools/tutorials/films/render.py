@@ -167,6 +167,8 @@ class Timeline:
                 self.clicks.append((t, *self.cursor))
                 t += 0.20
             elif e["k"] == "seq":
+                # Səhifə sürüşəndə çərçivə köhnə yerində qalmasın.
+                self.rings = [(a, min(b, t + 0.1), *box) for a, b, *box in self.rings]
                 for i, img in enumerate(e["imgs"]):
                     self.picture(t + i / e["fps"], img, e["bar"])
                 t += len(e["imgs"]) / e["fps"]

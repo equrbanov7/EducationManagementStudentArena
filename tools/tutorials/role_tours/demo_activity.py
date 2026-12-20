@@ -4,14 +4,14 @@
 """
 
 import datetime as dt
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
+from django.test import RequestFactory
 from django.utils import timezone
 
-from apps.accounts.services.rim.policy import RimActor
-from apps.accounts.services.rim.profile_edit import update_user_fields
 from apps.announcements.constants import Audience, Category
 from apps.announcements.models import Announcement
 from apps.applications.models import Application, ApplicationKind
@@ -20,6 +20,7 @@ from apps.applications.services.catalog import seed_catalog
 from apps.applications.services.submit import submit_application
 from apps.audit.models import AuditLog
 from apps.exams.models import BankQuestion, ExamRoom, ExamRoomComputer, QuestionBank, QuestionSubmission
+from apps.organizations import structure_actions
 from apps.organizations.models import AcademicPeriod, Membership, Organization, OrgUnit
 from apps.registrar.corrections import apply_correction
 from apps.registrar.gradebook_marks import recompute_absence_hours_many
@@ -274,17 +275,19 @@ def corrections(org):
         )  # fmt: skip
 
 
-def profile_edit(org):
-    """Audit jurnalında «əvvəl → sonra» görünən adi RİM redaktəsi: tələbənin soyadı düzəldilir."""
+def unit_rename(org):
+    """Audit jurnalında «əvvəl → sonra» görünən real əməl: kafedranın adı düzəldilir."""
     rim = U.objects.get(username="rim.rehberi")
-    if AuditLog.objects.filter(organization=org, user=rim, reason__startswith="RİM: şəxsi məlumat").exists():
+    unit = OrgUnit.objects.filter(organization=org, unit_type="chair", name__startswith="İnformasiya texnologiya").get()
+    if AuditLog.objects.filter(organization=org, user=rim, resource_id=str(unit.pk)).exists():
         return
-    student = U.objects.get(username="telebe038")
-    U.objects.filter(pk=student.pk).update(last_name="Misalli")
-    student.refresh_from_db()
-    role = Membership.objects.get(organization=org, user=rim, is_active=True).role
-    actor = RimActor(rim, org, role.level, False, set(role.permissions or []))
-    update_user_fields(actor, student, data={"last_name": "Misallı"}, reason="Soyad şəxsiyyət vəsiqəsinə uyğunlaşdırıldı")
+    right = unit.name
+    OrgUnit.objects.filter(pk=unit.pk).update(name="İnformatika kafedrası")
+    unit.refresh_from_db()
+    request = RequestFactory().post("/", {"unit": str(unit.pk), "name": right, "code": unit.code})
+    request.user = rim
+    with patch.object(structure_actions, "_visible_unit", return_value=unit):
+        structure_actions._rename(request, org, None)
 
 
 def retakes(org, period):
@@ -307,7 +310,7 @@ with bypass_rls():
 STEPS = (
     (workload, (org, period)), (applications, (org,)), (announcements, (org,)),
     (halls, (org, period)), (plans, (org, period)), (syllabi, (org, period)),
-    (questions, (org,)), (corrections, (org,)), (profile_edit, (org,)), (retakes, (org, period)),
+    (questions, (org,)), (corrections, (org,)), (unit_rename, (org,)), (retakes, (org, period)),
 )  # fmt: skip
 for step, args in STEPS:
     with rls_worker_atomic(), bypass_rls():

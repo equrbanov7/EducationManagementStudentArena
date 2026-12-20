@@ -31,6 +31,27 @@ Təkrar çəkilişi sınaq bazasının təmiz nüsxəsində başladın.
 2. Reponun kökündə `python -m tools.tutorials.role_tours.render "$CAPTURES" "$VOICE_CACHE" --roles tutor` işlədin.
 3. `tools/tutorials/out` daxilində üç master yaranır. `tour-tutor` tam kabineti və cədvəlin 17 redaktə addımını göstərir. `tutor-schedule-editor` eyni addımları sıfırdan başlayan vaxtlarla təqdim edir. `tutor-schedule-excel` faylın endirilməsini və endirilmiş cədvəlin ilk vərəqini ayrı fəsillərdə göstərir. Vərəqin çəkilişi üçün LibreOffice (soffice) və Poppler (pdftotext, pdftoppm) tələb olunur. Hər master öz MP4, SRT, VTT və fəsil metadata fayllarını saxlayır. Excel videosunun yayımı `faq_export_schedule` icazəsinə bağlıdır.
 
+## Kabinet filmləri (rol üzrə tam təqdimat, `films/`)
+
+Hər rolun kabinetini danışan adam kimi gəzdirən film. Şəkil adi işləyən lokal saytdan çəkilir:
+sol menyu, nişanlar, saytın öz seçim sahələri və brauzer çərçivəsi hər kadrda yerindədir
+(1920×1080, 30 kadr/san). Köhnə `role_tours/` yolu statik faylların bir hissəsini kəsdiyi üçün
+menyu və nişanlar kadrdan itirdi; yeni film üçün onu işlətməyin.
+
+1. **Baza.** Təmiz `ems_tourvid_*` bazasında ardıcıl işə salın (`manage.py shell < fayl`):
+   `role_tours/demo_university.py`, sonra `role_tours/demo_activity.py`. Bütün adlar uydurmadır.
+   Canlı zal tez köhnəlir — hər çəkilişdən əvvəl `manage.py seed_room_monitor_demo --room Z-101`.
+2. **Ssenari** `films/scripts/<rol>.json`: fəsil = bölmə, `say` = danışılan abzas, `{a}` = hərəkətin
+   üstünə düşməli söz, `do.a` = həmin sözdəki əməllər (siyahı `capture.cjs`-də «Ssenari əməlləri»).
+3. **Çəkiliş** (parol yalnız mühitdən):
+   `FILM_BASE=http://kabinet.localhost:8047 node films/capture.cjs films/scripts/ikt_rehber.json "$SHOTS"`.
+   Əvvəl `FILM_DRY=1` ilə yoxlayın (kadrsız, bütün səhvləri bir dəfəyə göstərir); `FILM_ONLY=jurnal,audit` yalnız həmin fəsilləri çəkir.
+   Alət hər kadrda menyunu, nişanları və açılmayan şəkilləri yoxlayır, nəticə `problems.txt`-dədir.
+4. **Yığım:** `python3 films/render.py films/scripts/ikt_rehber.json "$SHOTS" out/kabinet-film --engine edge`.
+   Qaralama üçün `edge` (pulsuz), yekun üçün `eleven`. Səs abzas-abzas `out/film-voice`-da saxlanılır:
+   şəkil dəyişəndə kredit getmir, mətn dəyişəndə yalnız həmin abzas yenidən səslənir.
+   «yubanma» sətri kliklə sözün arası 2,2 saniyədən çox açılan yeri göstərir.
+
 ## İşlətmə
 
 ```bash

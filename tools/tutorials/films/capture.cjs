@@ -31,6 +31,9 @@ class Camera {
     this.browser = browser;
     this.context = context;
     this.tabs = [];
+    this.pending = new Set();
+    context.on("request", (q) => { if (/document|xhr|fetch|script|stylesheet|image/.test(q.resourceType())) this.pending.add(q); });
+    for (const done of ["requestfinished", "requestfailed"]) context.on(done, (q) => this.pending.delete(q));
     this.n = 0;
     this.bars = new Map();
     this.mouse = { x: 700, y: 380 };
@@ -80,7 +83,8 @@ class Camera {
   async settle() {
     const page = this.page;
     await page.waitForLoadState("domcontentloaded").catch(() => {});
-    await page.waitForLoadState("networkidle", { timeout: 9000 }).catch(() => {});
+    // `networkidle` bölmə AJAX-la açılanda dərhal qayıdır, ona görə gedən sorğuları özümüz sayırıq: 400 ms sakitlik.
+    for (let quiet = Date.now(), end = quiet + 9000; Date.now() < end && Date.now() - quiet < 400; await sleep(40)) if (this.pending.size) quiet = Date.now();
     await page.waitForFunction(() => ![...document.querySelectorAll("[class*=skeleton],.route-loading.is-active,[aria-busy=true]")]
       .some((el) => el.checkVisibility && el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && el.getBoundingClientRect().height > 4), null, { timeout: 9000 }).catch(() => {});
     await page.evaluate(() => document.fonts.ready.then(() => 1)).catch(() => {});
@@ -166,6 +170,15 @@ class Director {
     const loc = typeof selector === "string" ? this.cam.locate(selector) : selector;
     await loc.waitFor({ state: "visible", timeout: opts.timeout || 9000 });
     await this.reveal(loc, opts.align);
+    // Enli cədvəlin sağdakı sütunu: cədvəl öz içində yana sürüşür.
+    const aside = await loc.evaluate((el) => {
+      let box = el.parentElement;
+      while (box && !(box.scrollWidth > box.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(box).overflowX))) box = box.parentElement;
+      if (!box || el.getBoundingClientRect().right <= box.getBoundingClientRect().right - 4) return false;
+      box.scrollTo({ left: box.scrollWidth, behavior: "instant" });
+      return true;
+    });
+    if (aside) { await sleep(150); await this.still("cədvəl yana sürüşdü", 8); }
     const b = await loc.boundingBox();
     const x = b.x + Math.min(b.width * (opts.fx == null ? 0.5 : opts.fx), opts.dx || 1e9);
     const y = b.y + Math.min(b.height * (opts.fy == null ? 0.5 : opts.fy), opts.dy || 1e9);
