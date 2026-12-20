@@ -112,3 +112,12 @@ def test_merged_pr_cancels_its_own_ci_without_using_a_runner():
         "cancel-in-progress": True,
     }
     assert [job["if"] for job in cancel["jobs"].values()] == ["github.event.action == 'never'"]
+
+
+def test_hosted_uptime_probe_fits_the_free_minutes():
+    """Private repoda hər GitHub-hosted işləmə ən azı 1 dəqiqə sayılır; pulsuz hədd ayda 3 000-dir."""
+    workflows = Path(__file__).resolve().parents[1] / ".github/workflows"
+    probe = yaml.safe_load((workflows / "uptime-external.yml").read_text(encoding="utf-8"))
+    crons = [entry["cron"].split() for entry in (probe.get("on") or probe[True])["schedule"]]
+    assert all(re.fullmatch(r"\d+(,\d+)*", cron[0]) for cron in crons), "dəqiqələr açıq yazılmalıdır"
+    assert sum(len(cron[0].split(",")) for cron in crons) * 24 * 31 <= 2000
