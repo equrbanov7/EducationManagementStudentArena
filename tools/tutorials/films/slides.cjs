@@ -16,6 +16,7 @@ const shots = JSON.parse(fs.readFileSync(shotsFile, "utf8"));
 const STATIC = pathToFileURL(path.resolve(__dirname, "../../../static")).href;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const STEPS = 12;
+const SWEEP = 150; // 20 kadr/san — 7,5 saniyə
 
 (async () => {
   const browser = await launch();
@@ -39,6 +40,19 @@ const STEPS = 12;
     if (chapter === film.chapters[0]) shots.opening = [{ k: "still", img: start, bar: null, fade: 0 }];
     const marks = chapter.beats.map((b) => new Set([...b.say.matchAll(/\{(\w+)\}/g)].map((m) => m[1])));
     chapter.beats.forEach((_, i) => { shots.beats[`${chapter.id}/${i}`] = {}; });
+    // Salamlaşma vaxtı slayd donub qalmasın: {o} nişanından kartların üstü ilə yüngül dalğa keçir.
+    if (marks[0].has("o")) {
+      const imgs = [];
+      const reach = cards.length + 2;
+      for (let s = 1; s <= SWEEP; s++) {
+        await page.evaluate((at) => document.querySelectorAll(".card").forEach((el, j) => {
+          const near = Math.max(0, 1 - Math.abs(at - j) / 2);
+          el.style.setProperty("--on", (0.45 * near * near * (3 - 2 * near)).toFixed(3));
+        }), -2 + ((reach + 2) * s) / SWEEP);
+        imgs.push(await shoot());
+      }
+      shots.beats[`${chapter.id}/0`].o = [{ k: "seq", imgs, fps: 20, bar: null }];
+    }
     for (const [index, card] of cards.entries()) {
       const imgs = [];
       for (let s = 1; s <= STEPS; s++) {

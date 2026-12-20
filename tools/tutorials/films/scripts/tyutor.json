@@ -74,7 +74,7 @@
       },
       "beats": [
         {
-          "say": "Salam! Bu videoda tyutor kabinetini birlikdə işlədəcəyik. Əvvəlcə qısaca deyim, burada nələr edə bilərsiniz. {a}Tələbə müraciətlərinə cavab verirsiniz, {b}qrupların cədvəlini qurursunuz, {c}dərs yükünü müəllimlərə bölürsünüz.",
+          "say": "{o}Salam! Bu videoda tyutor kabinetini birlikdə işlədəcəyik. Əvvəlcə qısaca deyim, burada nələr edə bilərsiniz. {a}Tələbə müraciətlərinə cavab verirsiniz, {b}qrupların cədvəlini qurursunuz, {c}dərs yükünü müəllimlərə bölürsünüz.",
           "do": {}
         },
         {

@@ -75,7 +75,7 @@
       },
       "beats": [
         {
-          "say": "Salam! Bu videoda tələbə kabinetini birlikdə açıb işlədəcəyik. Əvvəlcə qısaca deyim, burada nələr edə bilərsiniz. {a}Dərs cədvəlinizi və fənlərinizi görürsünüz, {b}elektron jurnalda balı və qayıbı izləyirsiniz, {c}ev tapşırığını göndərirsiniz.",
+          "say": "{o}Salam! Bu videoda tələbə kabinetini birlikdə açıb işlədəcəyik. Əvvəlcə qısaca deyim, burada nələr edə bilərsiniz. {a}Dərs cədvəlinizi və fənlərinizi görürsünüz, {b}elektron jurnalda balı və qayıbı izləyirsiniz, {c}ev tapşırığını göndərirsiniz.",
           "do": {}
         },
         {
