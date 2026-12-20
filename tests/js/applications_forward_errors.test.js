@@ -93,3 +93,39 @@ test("new request: pressing send without a type says what is missing", async () 
     box.querySelector("[data-apx-create-send]").click();
     assert.equal(box.querySelector("[data-apx-errors]").textContent, "Növü seçin");
 });
+
+test("the chosen card is marked even if building the extra person field fails", async () => {
+    const { w, ns, box, calls, note, send } = await setup(() => new Promise(() => {}));
+    ns.recipientPicker = () => { throw new Error("field failed"); };
+    w.addEventListener("error", event => event.preventDefault());
+    const card = box.querySelector('[data-apx-pick-unit="imtahan"]');
+    card.click();
+    assert.equal(card.getAttribute("aria-selected"), "true");
+    note.value = NOTE;
+    send.click();
+    assert.equal(calls[0].fields.target_unit, "imtahan");
+});
+
+test("reopening the dialog for the same request keeps the department and the note; another request starts empty", async () => {
+    const { ns, box, calls, note, send } = await setup(() => Promise.resolve({ number: "MR-1", current_unit: { name: "x" } }));
+    const app = { id: "a1", number: "MR-1", subject: "Mövzu", current_unit: { code: "rim" } };
+    const chosen = () => box.querySelectorAll('[aria-selected="true"]').length;
+    note.value = NOTE;
+    box.querySelector('[data-apx-pick-unit="imtahan"]').click();
+    box.hidden = true;
+    ns.dialogs.openForward(app);
+    assert.equal(chosen(), 1);
+    assert.equal(note.value, NOTE);
+    ns.dialogs.openForward({ ...app, id: "a2" });
+    assert.equal(chosen(), 0);
+    assert.equal(note.value, "");
+    ns.dialogs.openForward(app);
+    note.value = NOTE;
+    box.querySelector('[data-apx-pick-unit="imtahan"]').click();
+    send.click();
+    await wait();
+    assert.equal(calls.length, 1);
+    ns.dialogs.openForward(app);
+    assert.equal(chosen(), 0);
+    assert.equal(note.value, "");
+});

@@ -309,11 +309,15 @@
         if (!box) {
             return;
         }
+        // Eyni müraciət üçün bağlanıb yenidən açılıbsa seçilmiş şöbə və qeyd qalır (əvvəl səssizcə itirdi, MR-001995).
+        var same = box.__app && box.__app.id === app.id;
+        var keptUnit = same ? box.__unit : "";
+        var keptNote = same ? box.querySelector("[data-apx-note]").value : "";
         box.__unit = "";
         if (NS.recipientPicker) { NS.recipientPicker(box, null); }
         box.__app = app;
         box.querySelector("[data-apx-forward-sub]").textContent = app.number + " · " + app.subject;
-        box.querySelector("[data-apx-note]").value = "";
+        box.querySelector("[data-apx-note]").value = keptNote;
         box.querySelector("[data-apx-keep]").checked = true;
         // Cari şöbə siyahıdan ÇIXARILIR — server eyni şöbəni `unit.same` ilə rədd edir.
         var units = ((NS.catalog && NS.catalog.units) || []).filter(function (unit) {
@@ -329,6 +333,8 @@
                 );
             })
             .join("");
+        var kept = keptUnit && box.querySelector('[data-apx-pick-unit="' + keptUnit + '"]');
+        if (kept) { kept.click(); }
     }
 
     function sendForward() {
@@ -357,12 +363,9 @@
         })
             .then(function (app) {
                 close("forward");
-                var unit = app.current_unit.name;
-                NS.toast(
-                    keep
-                        ? NS.t("toastForwarded", { no: app.number, unit: unit })
-                        : NS.t("toastForwardedOnly", { no: app.number, unit: unit })
-                );
+                box.__app = null; // göndərildi — növbəti yönləndirmə boş başlayır
+                var names = { no: app.number, unit: app.current_unit.name };
+                NS.toast(NS.t(keep ? "toastForwarded" : "toastForwardedOnly", names));
             })
             .catch(function (error) { showErrors(box, NS.errorList(error)); })
             .then(function () { button.disabled = false; });
@@ -397,13 +400,10 @@
         var config = REASON[box.__action] || [];
         var text = box.querySelector("[data-apx-note]").value.trim();
         if (config[3] === "note" && text.length < NS.rules.note) {
-            showErrors(box, [NS.t("counterShort", { min: NS.rules.note, n: text.length })]);
-            return;
+            return showErrors(box, [NS.t("counterShort", { min: NS.rules.note, n: text.length })]);
         }
         NS.submitAction(box.__app.id, box.__action, { text: text }, box.__files)
-            .then(function () {
-                close("reason");
-            })
+            .then(function () { close("reason"); })
             .catch(function (error) {
                 showErrors(box, NS.errorList(error));
             });
@@ -446,9 +446,7 @@
             assignee: select.value,
             text: box.querySelector("[data-apx-note]").value.trim(),
         })
-            .then(function () {
-                close("assign");
-            })
+            .then(function () { close("assign"); })
             .catch(function (error) {
                 showErrors(box, NS.errorList(error));
             });
@@ -531,10 +529,11 @@
             var box = node.closest("[data-apx-dialog]");
             box.__unit = node.getAttribute("data-apx-pick-unit");
             showErrors(box, []);
-            if (NS.recipientPicker) { NS.recipientPicker(box, (NS.catalog.units || []).filter(function (unit) { return unit.code === box.__unit; })[0]); }
+            // Seçim ƏVVƏL göstərilir: əlavə sahələrin (şəxs/kafedra) qurulması alınmasa da kart seçilmiş görünsün.
             box.querySelectorAll("[data-apx-pick-unit]").forEach(function (option) {
                 option.setAttribute("aria-selected", option === node ? "true" : "false");
             });
+            if (NS.recipientPicker) { NS.recipientPicker(box, ((NS.catalog && NS.catalog.units) || []).filter(function (unit) { return unit.code === box.__unit; })[0]); }
         });
         window.EMSDelegate.on("input", "[data-apx-body]", function (event, node) {
             counter(node.closest("[data-apx-dialog]"));
