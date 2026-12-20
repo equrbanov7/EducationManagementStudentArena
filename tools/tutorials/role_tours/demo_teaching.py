@@ -56,6 +56,8 @@ from apps.registrar.models import (
     Curriculum,
     CurriculumSubject,
     Enrollment,
+    ExamScoreEntry,
+    FinalGrade,
     LabGroup,
     LanguageLevelCohort,
     Lesson,
@@ -203,6 +205,18 @@ def past_terms(org, period):
 
 
 # ── Midterm balları ──────────────────────────────────────────────────────────
+
+
+def publish_past(org, period):
+    """Bitmiş semestrlərin yekun balları tələbəyə açıqdır — kredit və ÜOMG hesablanır."""
+    FinalGrade.objects.filter(organization=org, enrollment__offering__period__is_current=False).update(is_published=True)
+    Enrollment.objects.filter(organization=org, offering__period__is_current=False).update(status="completed")
+    CourseOffering.objects.filter(organization=org, period__is_current=False).update(is_active=False)
+    # Kağız nəticə tələbəyə 24 saatdan sonra görünür — köhnə imtahanlar semestrin sonunda daxil edilib.
+    for term in AcademicPeriod.objects.filter(organization=org, is_current=False):
+        ExamScoreEntry.objects.filter(organization=org, enrollment__offering__period=term).update(
+            created_at=timezone.make_aware(dt.datetime.combine(term.end_date, dt.time(15, 0)))
+        )
 
 
 def midterms(org, period):
@@ -795,7 +809,7 @@ with bypass_rls():
     period = AcademicPeriod.objects.get(organization=org, is_current=True)
 ONLY = os.environ.get("ONLY", "").split()
 for step in (
-    people, past_terms, midterms, labs, subject_folders, course_materials, banks, exams, appeals, retake_desk, handover,
+    people, past_terms, publish_past, midterms, labs, subject_folders, course_materials, banks, exams, appeals, retake_desk, handover,
     contracts, surveys, student_groups, visa_task, laborant_work, language_levels, letters,
 ):  # fmt: skip
     if ONLY and step.__name__ not in ONLY:

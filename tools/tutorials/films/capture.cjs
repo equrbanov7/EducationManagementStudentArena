@@ -279,6 +279,13 @@ class Director {
     await this.cam.settle();
     await this.land(from, `bölmə ${section || href}`);
   }
+  // Kabinetdən kənar səhifədən bölməyə keçid: menyu varsa, kliklə; yoxdursa, ünvanla.
+  async goto(section) {
+    if (await this.cam.page.locator(`#profileSidebar a.sidebar-menu-link[data-section="${section}"]`).count()) return this.nav({ section });
+    await this.cam.page.goto(`${BASE}/accounts/profile/?section=${section}`, { waitUntil: "domcontentloaded" });
+    await this.cam.settle();
+    await this.still(`bölmə ${section}`);
+  }
   // Səhifənin başına qayıdır; kursor da menyudan məzmuna keçir ki, menyu yazılarını örtməsin.
   async top() {
     await this.scrollBy(-1e6);
@@ -302,7 +309,7 @@ class Director {
   async point(v) { const o = typeof v === "string" ? { sel: v } : v; await this.aim(o.sel, o); }
   async click(v) { const o = typeof v === "string" ? { sel: v } : v; const p = await this.aim(o.sel, o);
     // Yeni tabda açılan keçid: sonrakı əməllər həmin tabda davam edir.
-    if (await p.loc.evaluate((el) => { const a = el.closest("a"); return !!a && a.target === "_blank"; })) {
+    if (o.tab || await p.loc.evaluate((el) => { const a = el.closest("a"); return !!a && a.target === "_blank"; })) {
       this.emit({ k: "click" });
       await this.popup(() => this.cam.page.mouse.click(p.x, p.y));
       return this.still(`yeni tab ${o.sel}`);
@@ -316,20 +323,50 @@ class Director {
     await tab.setViewportSize(VIEW).catch(() => {});
     await this.cam.settle();
   }
-  async type({ sel, text, ...o }) {
+  // `$PAROL` — yazı yerində mühitdən gəlir (ssenariyə və jurnala düşmür); `step` — bir kadrda neçə hərf.
+  async type({ sel, text, step = 1, ...o }) {
+    const shown = text;
+    text = text.replace("$PAROL", process.env.TUTORIAL_PASSWORD || "");
     const p = await this.aim(sel, { fx: 0.3, ...o });
     this.emit({ k: "click" });
     await this.cam.page.mouse.click(p.x, p.y);
     const imgs = [];
-    for (const ch of text) {
-      await this.cam.page.keyboard.type(ch);
+    for (let i = 0; i < text.length; i += step) {
+      await this.cam.page.keyboard.type(text.slice(i, i + step));
       imgs.push(await this.cam.shoot("t"));
     }
     this.emit({ k: "seq", imgs, fps: 11, bar: await this.cam.bar() });
     await sleep(700);
     await this.cam.settle();
-    await this.still(`yazı ${text}`, 4);
+    await this.still(`yazı ${shown}`, 4);
   }
+  // Layihənin açılan siyahısı: düymə açılır, variant seçilir.
+  async pick({ sel, option, ...o }) {
+    await this.click({ sel, ...o });
+    const item = this.cam.page.locator(".dropdown-menu.show, [role=listbox]").filter({ visible: true }).last()
+      .locator("button, a, li, [role=option], .dropdown-item").filter({ hasText: option }).filter({ visible: true }).first();
+    const p = await this.aim(item, { name: `variant ${option}`, fx: 0.35 });
+    await this.press(p.x, p.y, `seçim ${option}`);
+  }
+  // Fayl seçimi: kompüterin öz pəncərəsi kadrda görünmür, seçilmiş faylın adı görünür.
+  async upload({ sel, file, input, ...o }) {
+    const p = await this.aim(sel, o);
+    this.emit({ k: "click" });
+    const target = input ? this.cam.page.locator(input).first() : p.loc;
+    await target.setInputFiles(path.resolve(path.dirname(scriptFile), file));
+    await this.cam.settle();
+    await this.still(`fayl ${file}`);
+  }
+  // Əməl həqiqətən alınıb: nəticə mətni ekrandadır. Yoxdursa, çəkiliş dayanır.
+  async expect(v) {
+    const { sel = "body", text, gone } = typeof v === "string" ? { text: v } : v;
+    const loc = this.cam.page.locator(String(sel).replace(/^@/, "[data-profile-section-panel].is-active "));
+    const hit = text ? loc.getByText(text).filter({ visible: true }).first() : loc.filter({ visible: true }).first();
+    await hit.waitFor({ state: gone ? "hidden" : "visible", timeout: 12000 });
+    await this.cam.settle();
+    await this.still(`nəticə ${text || sel}`);
+  }
+
   async clear(sel) {
     const p = await this.aim(sel, { fx: 0.3 });
     this.emit({ k: "click" });
@@ -404,7 +441,10 @@ async function login(page, username) {
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
   });
   context.on("response", (r) => { if (r.status() >= 400 && !r.url().includes("favicon")) problems.push(`HTTP ${r.status()} ${r.url().replace(BASE, "")}`); });
-  context.on("page", (p) => p.on("dialog", (d) => d.dismiss()));
+  context.on("page", (p) => p.on("dialog", (d) => {
+    problems.push(`brauzerin öz pəncərəsi: ${d.message()}`); // kadrda görünmür — danışıqda adı çəkilməsin
+    return film.dialogs === "dismiss" ? d.dismiss() : d.accept();
+  }));
   const camera = new Camera(browser, context);
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
@@ -428,7 +468,7 @@ async function login(page, username) {
           try {
             await director[name](value);
           } catch (e) {
-            await camera.page.screenshot({ path: path.join(outDir, "error.jpg"), type: "jpeg" }).catch(() => {});
+            await camera.page.screenshot({ path: path.join(outDir, DRY ? `xeta-${String(failed + 1).padStart(2, "0")}.jpg` : "error.jpg"), type: "jpeg" }).catch(() => {});
             if (DRY) { failed++; console.log(`  ✗ ${chapter.id}[${i}]{${mark}} ${name} ${JSON.stringify(value)}: ${e.message.split("\n")[0]}`); continue; }
             throw new Error(`${chapter.id}[${i}]{${mark}} ${name} ${JSON.stringify(value)}: ${e.message.split("\n")[0]}`);
           }

@@ -4,6 +4,7 @@
   "audience": "Rəqəmsal İnkişaf Mərkəzinin (RİM) rəhbəri",
   "summary": "RİM rəhbərinin kabineti başdan-başa: hər bölmə nə üçündür və nə vaxt lazım olur.",
   "role": "ikt_rehber",
+  "dialogs": "dismiss",
   "user": "rim.rehberi",
   "chapters": [
     {
