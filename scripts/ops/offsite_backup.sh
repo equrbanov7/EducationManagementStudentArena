@@ -3,7 +3,8 @@
 # EMSArena — off-site, encrypted backup of DB dumps + media (audit 2026-09-28 AD-01)
 #
 # Copies to an OFF-HOST restic repository (encrypted client-side, deduplicated):
-#   1. ./backups/postgres            postgres-backup sidecar dumps (daily/weekly/monthly/last)
+#   1. ./backups/postgres            postgres-backup sidecar: ONLY the newest dump by default
+#                                    (restic keeps the history itself; see OFFSITE_SIDECAR_SCOPE)
 #   2. /var/backups/emsarena         db_backup.sh timestamped dumps
 #   3. the `media_data` volume        exam answer files, uploaded documents, correction scans
 # then applies retention (forget --prune) and writes a Prometheus textfile
@@ -29,6 +30,7 @@
 #   OFFSITE_RESTIC_IMAGE           default restic/restic:0.18.0
 #   OFFSITE_SSH_DIR                docker mode + sftp: directory mounted as /root/.ssh:ro
 #   OFFSITE_SIDECAR_DUMPS          default /home/wcu/EducationManagementStudentArena/backups/postgres  ("" = skip)
+#   OFFSITE_SIDECAR_SCOPE          latest (default: newest *.sql.gz only) | all (whole dump tree)
 #   OFFSITE_HOST_DUMPS             default /var/backups/emsarena               ("" = skip)
 #   OFFSITE_MEDIA_VOLUME           docker volume name; default: auto-detected from the
 #                                  emsarena-nginx /var/www/media mount, else the unique volume
@@ -69,6 +71,7 @@ IMAGE="${OFFSITE_RESTIC_IMAGE:-restic/restic:0.18.0}"
 SSH_DIR="${OFFSITE_SSH_DIR:-}"
 RESTORE_DIR="${OFFSITE_RESTORE_DIR:-}"
 SIDECAR_DUMPS="${OFFSITE_SIDECAR_DUMPS-/home/wcu/EducationManagementStudentArena/backups/postgres}"
+SIDECAR_SCOPE="${OFFSITE_SIDECAR_SCOPE:-latest}"
 HOST_DUMPS="${OFFSITE_HOST_DUMPS-/var/backups/emsarena}"
 MEDIA_VOLUME="${OFFSITE_MEDIA_VOLUME-auto}"
 HOST_TAG="${OFFSITE_HOST_TAG:-emsarena-prod}"
@@ -190,9 +193,41 @@ add_source() {
   fi
 }
 
+# Newest regular *.sql.gz under $1 (symlinks such as *-latest.sql.gz are skipped;
+# weekly/monthly hardlinks share the daily file's mtime). Portable: no GNU find -printf.
+newest_dump() {
+  find "$1" -type f -name '*.sql.gz' -exec ls -t {} + 2>/dev/null | head -n 1
+}
+
+# 2026-12-20 (sahib): off-site-a hər gecə yalnız ƏN SON dump gedir. Sidecar 7 gün + 4 həftə +
+# aylıq nüsxə saxlayır (hər biri ~0,9 GB gzip, bir-biri ilə dedup olmur) — hamısını göndərmək
+# B2-nin 10 GB həddini ilk gecə doldurdu. Tarixçəni restic özü saxlayır (KEEP_DAILY/WEEKLY/MONTHLY).
+add_latest_dump() {
+  # $1 label  $2 host dir  $3 container dir
+  local f name age
+  [ -n "$2" ] || { log "source $1: skipped (explicitly empty)"; return 0; }
+  [ -d "$2" ] || { log "ERROR: source $1: directory $2 not found"; return 1; }
+  f="$(newest_dump "$2")"
+  [ -n "$f" ] && [ -f "$f" ] || { log "ERROR: source $1: no *.sql.gz dump under $2"; return 1; }
+  age=$(( ( $(date +%s) - $(date -r "$f" +%s 2>/dev/null || date +%s) ) / 3600 ))
+  if [ "$age" -gt 36 ]; then log "WARNING: source $1: newest dump is ${age} h old ($f)"; fi
+  log "source $1: newest dump only — $(basename "$f")"
+  if [ "$MODE" = host ]; then
+    PATHS+=("$f")
+  else
+    name="$(basename "$f")"
+    MOUNTS+=(-v "$f:$3/$name:ro")
+    PATHS+=("$3/$name")
+  fi
+}
+
 prepare_sources() {
   local ok=0 vol mp
-  add_source postgres-sidecar "$SIDECAR_DUMPS" /backup/postgres-sidecar || ok=1
+  if [ "$SIDECAR_SCOPE" = all ]; then
+    add_source postgres-sidecar "$SIDECAR_DUMPS" /backup/postgres-sidecar || ok=1
+  else
+    add_latest_dump postgres-sidecar "$SIDECAR_DUMPS" /backup/postgres-sidecar || ok=1
+  fi
   # db_backup.sh timer is optional: a MISSING default dir is skipped with a note;
   # an explicitly configured OFFSITE_HOST_DUMPS that is missing is an error.
   if [ -z "${OFFSITE_HOST_DUMPS+x}" ] && [ ! -d "$HOST_DUMPS" ]; then
@@ -289,6 +324,6 @@ case "$cmd" in
   snapshots) preflight; restic_cmd snapshots --host "$HOST_TAG" ;;
   check) preflight; restic_cmd check "$@" ;;
   restic) preflight; restic_cmd "$@" ;;
-  -h|--help|help) sed -n '2,55p' "$0" | sed 's/^# \{0,1\}//' ;;
+  -h|--help|help) sed -n '2,56p' "$0" | sed 's/^# \{0,1\}//' ;;
   *) log "unknown command: $cmd (run|init|snapshots|check|restic)"; exit 2 ;;
 esac
