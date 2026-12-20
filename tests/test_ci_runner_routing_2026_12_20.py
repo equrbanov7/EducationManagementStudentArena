@@ -64,7 +64,15 @@ def test_own_release_assets_are_fetched_through_the_api():
 
 def test_runner_container_is_not_privileged_and_never_sees_the_host():
     script = _code(INFRA / "ci_runner.sh")
-    for forbidden in ("--privileged", "docker.sock:", "--network host", "--net=host", "--pid=", "--pid host", "seccomp=unconfined"):
+    for forbidden in (
+        "--privileged",
+        "docker.sock:",
+        "--network host",
+        "--net=host",
+        "--pid=",
+        "--pid host",
+        "seccomp=unconfined",
+    ):
         assert forbidden not in script, forbidden
     assert "--cap-drop ALL" in script and "--read-only" in script
     assert set(re.findall(r"--cap-add (\w+)", script)) == {"NET_ADMIN", "SETUID", "SETGID", "SETPCAP"}
