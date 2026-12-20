@@ -94,3 +94,9 @@ gh workflow run ci-runner-setup.yml --ref main -f action=remove -f confirm=REMOV
 gh api repos/$R/actions/runners -q '.runners[]|select(.name|startswith("ems-ci-"))|.id' \
   | xargs -I{} gh api -X DELETE repos/$R/actions/runners/{}
 ```
+
+## Ölçülmüş göstəricilər (2026-12-20, 4 runner)
+
+Tam CI təxminən 1 saat 40 dəqiqə, deploy əlavə 8 dəqiqə çəkir (GitHub-hosted: ~22 dəqiqə). CI gedəndə 2 saniyədən
+uzun sorğular 14 538-dən 12, getməyəndə 8 597-dən 3 olub; diskə yazı gözləməsi orta 5.5 ms-dən 12 ms-ə qalxıb.
+Yenidən ölçmək: `prod-audit.yml` → `scope=iowindow`, `window=<başlanğıc>/<son>` (UTC, oxu-yalnız).

@@ -99,3 +99,16 @@ def test_setup_workflow_runs_only_from_main_and_passes_the_token_by_env():
     job = doc["jobs"]["manage"]
     assert job["runs-on"] == PROD and "github.ref == 'refs/heads/main'" in job["if"]
     assert all("secrets." not in step.get("run", "") for step in job["steps"])
+
+
+def test_merged_pr_cancels_its_own_ci_without_using_a_runner():
+    """Qrup adı ci.yml-in `name`-i ilə eyni qalmalıdır — əks halda ləğv səssizcə işləməz."""
+    workflows = Path(__file__).resolve().parents[1] / ".github/workflows"
+    ci = yaml.safe_load((workflows / "ci.yml").read_text(encoding="utf-8"))
+    cancel = yaml.safe_load((workflows / "cancel-merged-pr-ci.yml").read_text(encoding="utf-8"))
+    assert ci["concurrency"]["group"] == "${{ github.workflow }}-${{ github.ref }}"
+    assert cancel["concurrency"] == {
+        "group": ci["name"] + "-refs/pull/${{ github.event.pull_request.number }}/merge",
+        "cancel-in-progress": True,
+    }
+    assert [job["if"] for job in cancel["jobs"].values()] == ["github.event.action == 'never'"]
