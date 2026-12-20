@@ -138,6 +138,10 @@ class Director {
 
   // Elementi görünən sahəyə insan kimi, yumşaq sürüşdürüb gətirir.
   async reveal(loc, align = "center") {
+    // Açıq pəncərədə (modalda) arxadakı səhifə yox, pəncərənin öz içi sürüşür.
+    if (await loc.evaluate((el) => { for (let p = el; p; p = p.parentElement) if (getComputedStyle(p).position === "fixed") return true; return false; })) {
+      return this.innerScroll({ loc, lazy: true });
+    }
     const delta = await loc.evaluate((el, mode) => {
       const b = el.getBoundingClientRect();
       const top = 96, bottom = innerHeight - 40;
@@ -179,30 +183,50 @@ class Director {
     const aside = await loc.evaluate((el) => {
       let box = el.parentElement;
       while (box && !(box.scrollWidth > box.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(box).overflowX))) box = box.parentElement;
-      if (!box || el.getBoundingClientRect().right <= box.getBoundingClientRect().right - 4) return false;
+      // Sətir cədvəlin özündən enlidirsə, sürüşdürmək lazım deyil: adlar sütunu yerində qalsın.
+      if (!box || el.getBoundingClientRect().width > box.clientWidth * 0.8 || el.getBoundingClientRect().right <= box.getBoundingClientRect().right - 4) return false;
       box.scrollTo({ left: box.scrollWidth, behavior: "instant" });
       return true;
     });
     if (aside) { await sleep(150); await this.still("cədvəl yana sürüşdü", 8); }
-    const b = await loc.boundingBox();
+    // Elementin yalnız görünən hissəsinin üstünə gəlir.
+    const b = await loc.evaluate((el) => {
+      let { left, top, right, bottom } = el.getBoundingClientRect();
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(p).overflowX)) {
+        const c = p.getBoundingClientRect();
+        if (c.width > 60) { left = Math.max(left, c.left); right = Math.min(right, c.right); }
+      }
+      return { x: left, y: top, width: Math.max(4, right - left), height: bottom - top };
+    });
     const x = b.x + Math.min(b.width * (opts.fx == null ? 0.5 : opts.fx), opts.dx || 1e9);
     const y = b.y + Math.min(b.height * (opts.fy == null ? 0.5 : opts.fy), opts.dy || 1e9);
     await this.cam.page.mouse.move(x, y);
     await sleep(120);
     this.emit({ k: "move", x, y, cursor: await this.cam.cursorKind(x, y) });
     this.cam.mouse = { x, y };
+    if (x < 0 || x > VIEW.width || y < 0 || y > VIEW.height) problems.push(`kursor kadrdan kənardadır: ${opts.name || selector}`);
     await this.still(`hover ${opts.name || selector}`, 4);
     if (opts.ring) this.emit({ k: "ring", x: b.x, y: b.y, w: b.width, h: b.height, s: opts.ring === true ? 1.6 : opts.ring });
     return { loc, x, y, b };
   }
 
+  // Səhifə dəyişəndə sayt birdən başa qayıdır. Əvvəl məzmun yerində dəyişir (menyu tərpənmir), sonra başa yumşaq sürüşür.
+  async land(from, where) {
+    const now = await this.cam.page.evaluate(() => scrollY);
+    if (Math.abs(now - from) < 6) return this.still(where);
+    await this.cam.page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), from);
+    await sleep(120);
+    await this.still(where);
+    await this.scrollBy(now - (await this.cam.page.evaluate(() => scrollY)), 0.65);
+  }
   async press(x, y, where) {
+    const from = await this.cam.page.evaluate(() => scrollY);
     this.emit({ k: "click" });
     await this.cam.page.mouse.down();
     await sleep(40);
     await this.cam.page.mouse.up();
     await this.cam.settle();
-    await this.still(where);
+    await this.land(from, where);
   }
 
   // ── Ssenari əməlləri ─────────────────────────────────────────────────────
@@ -238,9 +262,11 @@ class Director {
     const p = await this.aim(sel, { fx: 0.45, name: section || href, align: "edge" });
     const page = this.cam.page;
     const target = await p.loc.getAttribute("target");
+    let from = await page.evaluate(() => scrollY);
     this.emit({ k: "click" });
     if (target === "_blank") {
       await this.popup(() => page.mouse.click(p.x, p.y));
+      from = 0;
     } else {
       await page.mouse.click(p.x, p.y);
       if (section) {
@@ -251,8 +277,7 @@ class Director {
       }
     }
     await this.cam.settle();
-    await this.still(`bölmə ${section || href}`);
-    if (section) this.emit({ k: "wait", s: 0.45 });
+    await this.land(from, `bölmə ${section || href}`);
   }
   // Səhifənin başına qayıdır; kursor da menyudan məzmuna keçir ki, menyu yazılarını örtməsin.
   async top() {
@@ -313,20 +338,20 @@ class Director {
     await this.still("sahə təmizləndi");
   }
   // Pəncərənin (modalın) öz içində sürüşdürmə.
-  async innerScroll({ sel }) {
-    const loc = this.cam.locate(sel);
+  async innerScroll({ sel, loc = this.cam.locate(sel), lazy = false }) {
     const imgs = [];
-    const dist = await loc.evaluate((el) => {
+    const dist = await loc.evaluate((el, lazy) => {
       let box = el.parentElement;
       while (box && !(box.scrollHeight > box.clientHeight + 8 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
       if (!box) return 0;
       window.__filmBox = box;
       window.__filmFrom = box.scrollTop;
       const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
-      return Math.max(0, Math.min(box.scrollHeight - box.clientHeight - box.scrollTop, a.top + a.height / 2 - (b.top + b.height / 2)));
-    });
-    if (dist < 6) return;
-    const frames = DRY ? 1 : Math.round(Math.min(1.4, 0.55 + dist / 1100) * FPS);
+      if (lazy && a.top >= b.top + 4 && a.bottom <= b.bottom - 4) return 0;
+      return Math.max(-box.scrollTop, Math.min(box.scrollHeight - box.clientHeight - box.scrollTop, a.top + a.height / 2 - (b.top + b.height / 2)));
+    }, lazy);
+    if (Math.abs(dist) < 6) return;
+    const frames = DRY ? 1 : Math.round(Math.min(1.4, 0.55 + Math.abs(dist) / 1100) * FPS);
     for (let i = 1; i <= frames; i++) {
       const t = i / frames;
       await this.cam.page.evaluate((v) => window.__filmBox.scrollTo({ top: window.__filmFrom + v, behavior: "instant" }), dist * t * t * t * (t * (6 * t - 15) + 10));

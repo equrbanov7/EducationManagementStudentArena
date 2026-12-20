@@ -152,22 +152,21 @@ def travel(a, b):
 
 
 def lead(events, cursor):
-    """Hadisələrin başlanğıcından sözün üstünə düşməli ana qədər vaxt: sonuncu klik, klik yoxdursa ilk hərəkət."""
-    total, pos, first, click = 0.0, cursor, None, None
+    """Başlanğıcdan sözün üstünə düşməli ana qədər vaxt: son klik; klik yoxdursa, kursorun son dayanacağı."""
+    total, pos, scroll, stop, click = 0.0, cursor, None, None, None
     for e in events:
         if e["k"] == "move":
             total += travel(pos, (e["x"], e["y"]))
-            pos = (e["x"], e["y"])
-            first = total if first is None else first
+            pos, stop = (e["x"], e["y"]), total
         elif e["k"] == "seq":
-            first = total + 0.25 if first is None else first
+            scroll = total + 0.25 if scroll is None else scroll
             total += len(e["imgs"]) / e["fps"]
         elif e["k"] == "click":
             total += 0.36
             click = total - 0.2
         elif e["k"] == "wait":
             total += e["s"]
-    return click if click is not None else first or 0.0
+    return next((v for v in (click, stop, scroll) if v is not None), 0.0)
 
 
 class Timeline:
@@ -422,14 +421,14 @@ def main():
             done = t
             for mark in sorted(events, key=lambda m: marks[m]):
                 target = t + time_at(times, marks[mark])
-                done = line.play(events[mark], target, t - 0.9)
+                done = line.play(events[mark], target, t - 1.4)
                 clicks = [c[0] for c in line.clicks if c[0] >= target - 4]
                 late = (clicks[-1] if clicks and any(e["k"] == "click" for e in events[mark]) else done) - target
                 if late > 2.2:
                     print(f"  yubanma {chapter['id']}/{i} {{{mark}}}: {late:.1f} s")
             if done - t - length > 0.8:
                 print(f"  fasilə {chapter['id']}/{i}: görüntü nitqdən {done - t - length:.1f} s uzundur")
-            t = max(t + length, done - 0.8)
+            t = max(t + length, done - 0.8) + chapter["beats"][i].get("gap", 0)
         t += CHAPTER_GAP
     duration = t + 1.2
     name = film["name"]

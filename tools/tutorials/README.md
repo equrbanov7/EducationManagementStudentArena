@@ -43,13 +43,18 @@ menyu və nişanlar kadrdan itirdi; yeni film üçün onu işlətməyin.
    Canlı zal tez köhnəlir — hər çəkilişdən əvvəl `manage.py seed_room_monitor_demo --room Z-101`.
 2. **Ssenari** `films/scripts/<rol>.json`: fəsil = bölmə, `say` = danışılan abzas, `{a}` = hərəkətin
    üstünə düşməli söz, `do.a` = həmin sözdəki əməllər (siyahı `capture.cjs`-də «Ssenari əməlləri»).
+   Axıcılıq üçün: abzas əvvəlki fikrin davamı olsun, hər 3–4 saniyədə bir işarə qoyun.
+   `{menu:"Qrup"}` qrupu açmadan göstərir, `{read:px}` səhifəni oxunaqlı sürətlə aşağı aparır,
+   `"@seçici"` yalnız açıq bölmənin içində axtarır. Abzasa `"gap": 0.8` yazanda ondan sonra nəfəs fasiləsi olur.
 3. **Çəkiliş** (parol yalnız mühitdən):
    `FILM_BASE=http://kabinet.localhost:8047 node films/capture.cjs films/scripts/ikt_rehber.json "$SHOTS"`.
    Əvvəl `FILM_DRY=1` ilə yoxlayın (kadrsız, bütün səhvləri bir dəfəyə göstərir); `FILM_ONLY=jurnal,audit` yalnız həmin fəsilləri çəkir.
    Alət hər kadrda menyunu, nişanları və açılmayan şəkilləri yoxlayır, nəticə `problems.txt`-dədir.
 4. **Yığım:** `python3 films/render.py films/scripts/ikt_rehber.json "$SHOTS" out/kabinet-film --engine edge`.
-   Qaralama üçün `edge` (pulsuz), yekun üçün `eleven`. Səs abzas-abzas `out/film-voice`-da saxlanılır:
-   şəkil dəyişəndə kredit getmir, mətn dəyişəndə yalnız həmin abzas yenidən səslənir.
+   Qaralama üçün `edge` (pulsuz), yekun üçün `eleven`. Səs bütöv fəsil kimi bir dəfəyə yazılır ki,
+   intonasiya abzaslar arasında qırılmasın, `out/film-voice`-da saxlanılır: şəkil və ya `{a}`
+   işarəsinin yeri dəyişəndə kredit getmir, bir söz dəyişəndə isə bütün fəsil yenidən alınır
+   (təxminən 0,44 kredit/hərf) — mətni əvvəl `edge` ilə bitirin.
    «yubanma» sətri kliklə sözün arası 2,2 saniyədən çox açılan yeri göstərir.
 
 ## İşlətmə
