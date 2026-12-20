@@ -56,6 +56,14 @@ menyu və nişanlar kadrdan itirdi; yeni film üçün onu işlətməyin.
    işarəsinin yeri dəyişəndə kredit getmir, bir söz dəyişəndə isə bütün fəsil yenidən alınır
    (təxminən 0,44 kredit/hərf) — mətni əvvəl `edge` ilə bitirin.
    «yubanma» sətri kliklə sözün arası 2,2 saniyədən çox açılan yeri göstərir.
+5. **Qaydalar (sahibinin tələbi, 2026-12):** hər film slayd kimi «bu kabinetdə nələr edə bilərsiniz»
+   girişi ilə başlayır; danışıqda deyilən hər iş ekranda həqiqətən edilir, boş bölmə qalmır.
+   Yük bölgüsü (fənn təhvili, yarımqrup, patok, intensiv, təcili cədvəl düzəlişi) laborant,
+   kafedra müdiri və bütün dekanlıq filmlərində addım-addım göstərilir. Formaya FİN və başqa
+   şəxsiyyət nömrəsi yazılmır; ona görə yeni tələbə yaradılmır, yalnız forma izah olunur.
+   Birdəfəlik parol (`[data-rimc-done-password]`, `[data-rim-password-value]`) çəkilişdə avtomatik bulanıqlaşır.
+   `{"wait": N}` saniyədir. `{"innerScroll":{"sel":…,"axis":"x"}}` enli cədvəli (jurnal) yana sürüşdürür.
+   Filmin profil fəsli rol istifadəçisinin parolunu dəyişir: təkrar çəkilişdən əvvəl bazanı yenidən klonlayın.
 
 ## İşlətmə
 

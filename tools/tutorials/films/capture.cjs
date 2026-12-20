@@ -442,24 +442,28 @@ class Director {
     await this.cam.settle();
     await this.still("sahə təmizləndi");
   }
-  // Pəncərənin (modalın) öz içində sürüşdürmə.
-  async innerScroll({ sel, loc = this.cam.locate(sel), lazy = false }) {
+  // Pəncərənin (modalın) öz içində sürüşdürmə; `axis: "x"` — enli cədvəl yana sürüşür (jurnalın köhnə dərsləri).
+  async innerScroll({ sel, loc = this.cam.locate(sel), lazy = false, axis = "y" }) {
     const imgs = [];
-    const dist = await loc.evaluate((el, lazy) => {
+    const dist = await loc.evaluate((el, [lazy, axis]) => {
+      const X = axis === "x";
       let box = el.parentElement;
-      while (box && !(box.scrollHeight > box.clientHeight + 8 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+      while (box && !(X ? box.scrollWidth > box.clientWidth + 8 && /auto|scroll/.test(getComputedStyle(box).overflowX)
+        : box.scrollHeight > box.clientHeight + 8 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
       if (!box) return 0;
       window.__filmBox = box;
-      window.__filmFrom = box.scrollTop;
+      window.__filmAxis = X ? "left" : "top";
+      window.__filmFrom = X ? box.scrollLeft : box.scrollTop;
       const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (X) return Math.max(-box.scrollLeft, Math.min(box.scrollWidth - box.clientWidth - box.scrollLeft, a.left + a.width / 2 - (b.left + b.width / 2)));
       if (lazy && a.top >= b.top + 4 && a.bottom <= b.bottom - 4) return 0;
       return Math.max(-box.scrollTop, Math.min(box.scrollHeight - box.clientHeight - box.scrollTop, a.top + a.height / 2 - (b.top + b.height / 2)));
-    }, lazy);
+    }, [lazy, axis]);
     if (Math.abs(dist) < 6) return;
     const frames = DRY ? 1 : Math.round(Math.min(1.4, 0.55 + Math.abs(dist) / 1100) * FPS);
     for (let i = 1; i <= frames; i++) {
       const t = i / frames;
-      await this.cam.page.evaluate((v) => window.__filmBox.scrollTo({ top: window.__filmFrom + v, behavior: "instant" }), dist * t * t * t * (t * (6 * t - 15) + 10));
+      await this.cam.page.evaluate((v) => window.__filmBox.scrollTo({ [window.__filmAxis]: window.__filmFrom + v, behavior: "instant" }), dist * t * t * t * (t * (6 * t - 15) + 10));
       imgs.push(await this.cam.shoot("m"));
     }
     this.emit({ k: "seq", imgs, fps: FPS, bar: await this.cam.bar() });

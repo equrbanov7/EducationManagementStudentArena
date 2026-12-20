@@ -610,7 +610,7 @@
       ],
       "beats": [
         {
-          "say": "İndi müraciətdəki balı düzəldək. {a}Elektron jurnal ayrıca tabda açılır. {b}Qrupu yazıram, KE iki yüz əlli bir, {c}obyektyönümlü proqramlaşdırmanın jurnalını açıram.",
+          "say": "İndi müraciətdəki balı düzəldək. {a}Elektron jurnal ayrıca tabda açılır. {b}Fənnin adını yazıram, obyektyönümlü proqramlaşdırma, {c}KE iki yüz əlli bir qrupunun jurnalını açıram.",
           "do": {
             "a": [
               {
@@ -622,8 +622,8 @@
             "b": [
               {
                 "type": {
-                  "sel": "input[placeholder^=\"qrup axtar\"]",
-                  "text": "KE-251"
+                  "sel": "input.jd2-filter-search:visible",
+                  "text": "Obyektyönümlü"
                 }
               },
               {
@@ -632,53 +632,72 @@
             ],
             "c": [
               {
-                "click": "a.jl-open-btn:near(:text(\"Obyektyönümlü\")) >> nth=0"
+                "click": "tr.jl-row:has-text(\"KE-251\"):has-text(\"Obyektyönümlü\") a.jl-open-btn"
               }
             ]
           }
         },
         {
-          "say": "{a}«Jurnal düzəlişi» rejimini açıram. {b}On səkkiz noyabr seminarı, Zəhra Örnəklinin xanası, altı bal. {c}Yeni bal səkkiz, {d}səbəb müəllimin səhvi, {e}qısa qeyd və {f}təqdimatın PDF-i. Sənədsiz düzəliş keçmir.",
+          "say": "{a}«Jurnal düzəlişi» rejimini açıram. {b}On səkkiz noyabr seminarına qədər sürüşürəm: {c}Zəhra Örnəklinin xanası, altı bal. {d}Basıram: {e}yeni bal səkkiz, {f}səbəb daxiletmə xətası, {g}qısa qeyd və {h}təqdimatın PDF-i. Sənədsiz düzəliş keçmir.",
           "do": {
             "a": [
               {
-                "click": ":is(button,a):has-text(\"Jurnal düzəlişi\")"
+                "click": "a.jd2-correct-toggle"
               }
             ],
             "b": [
               {
-                "click": "[data-corr-cell][data-date*=\"18.11\"][data-student*=\"Zəhra\"] >> nth=0"
+                "scroll": {
+                  "to": "[data-corr-cell][data-student=\"Örnəkli Zəhra\"][data-date=\"18.11.2026\"]",
+                  "align": "center"
+                }
+              },
+              {
+                "innerScroll": {
+                  "sel": "[data-corr-cell][data-student=\"Örnəkli Zəhra\"][data-date=\"18.11.2026\"]",
+                  "axis": "x"
+                }
               }
             ],
             "c": [
               {
-                "pick": {
-                  "sel": ".corr-field:has([name=new_score]) .dropdown-toggle",
-                  "option": "8"
-                }
+                "point": "[data-corr-cell][data-student=\"Örnəkli Zəhra\"][data-date=\"18.11.2026\"]"
               }
             ],
             "d": [
               {
-                "pick": {
-                  "sel": ".corr-field:has([name=reason]) .dropdown-toggle",
-                  "option": "Müəllim"
-                }
+                "click": "[data-corr-cell][data-student=\"Örnəkli Zəhra\"][data-date=\"18.11.2026\"]"
               }
             ],
             "e": [
               {
-                "type": {
-                  "sel": "textarea[name=note]",
-                  "text": "MR-000001, müəllimin təqdimatı",
-                  "step": 2
+                "pick": {
+                  "sel": "label.corr-field:visible:has-text(\"Yeni bal\") .dropdown-toggle",
+                  "option": "8"
                 }
               }
             ],
             "f": [
               {
+                "pick": {
+                  "sel": "label.corr-field:visible:has-text(\"Səbəb\") .dropdown-toggle",
+                  "option": "Daxiletmə xətası"
+                }
+              }
+            ],
+            "g": [
+              {
+                "type": {
+                  "sel": "textarea[name=note]:visible",
+                  "text": "MR-000001, müəllimin təqdimatı",
+                  "step": 2
+                }
+              }
+            ],
+            "h": [
+              {
                 "upload": {
-                  "sel": "input[name=document]",
+                  "sel": "label.corr-field:visible:has-text(\"Sənəd\") input[type=file]",
                   "file": "../files/akt.pdf",
                   "fx": 0.1
                 }
@@ -696,10 +715,7 @@
             ],
             "b": [
               {
-                "glide": {
-                  "x": 900,
-                  "y": 420
-                }
+                "point": "[data-corr-cell][data-student=\"Örnəkli Zəhra\"][data-date=\"18.11.2026\"]"
               }
             ],
             "c": [
@@ -843,7 +859,7 @@
                 "click": "@button:has-text(\"Önizləməni yenilə\")"
               },
               {
-                "point": "@text=/Cəmi jurnal/ >> nth=0"
+                "point": "[data-profile-section-panel].is-active >> text=/Cəmi jurnal/ >> nth=0"
               }
             ],
             "e": [
@@ -976,7 +992,7 @@
           "do": {
             "a": [
               {
-                "click": "@.smtx-card--seminar:has-text(\"Kompüter arxitekturası\") >> nth=0"
+                "click": "@.smtx-card--seminar:has-text(\"Verilənlərin strukturu\") >> nth=0"
               }
             ],
             "b": [
@@ -3162,7 +3178,7 @@
             ],
             "b": [
               {
-                "point": "text=/sillabus$/i >> nth=-1"
+                "read": 220
               }
             ],
             "c": [
