@@ -4,6 +4,7 @@ from django.utils import timezone
 # Faza 5 (audit 2026-07-02): URL/redirect köməkçiləri apps/exams/navigation-a
 # köçürüldü (servis qatı ilə ortaq istifadə). Aşağıdakı re-exportlar mövcud
 # `from ._helpers import ...` çağırışlarının import səthini qoruyur.
+from apps.exams.domain.question_kinds import is_choice_question
 from apps.exams.navigation import (  # noqa: F401
     append_query_params,
     append_return_to,
@@ -292,7 +293,7 @@ def build_take_exam_question_payload(exam, attempt, questions):
     for question in questions:
         opts = []
         strict_delivery = exam.exam_type != "coding" and question_timer_start_required(attempt, question)
-        if not strict_delivery and exam.exam_type == "test" and question.answer_mode in ("single", "multiple"):
+        if not strict_delivery and is_choice_question(question, exam.exam_type):
             opts = build_shuffled_options(attempt.id, question)
             # Audit 2026-09-28 EX28-01: input ``value``-su xam id deyil, token.
             # ``id`` yalnız server tərəfdə ``checked`` müqayisəsi üçün qalır.

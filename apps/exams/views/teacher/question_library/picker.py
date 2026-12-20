@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.utils.translation import pgettext
 
 from apps.exams.constants import EXAM_LANGUAGE_CHOICES
+from apps.exams.domain.question_kinds import exam_has_choice_questions
 from apps.exams.services.access_policy import _ensure_teacher, ensure_can_manage_exam_questions
 from apps.exams.services.question_bank_attach import (
     accessible_banks,
@@ -45,11 +46,9 @@ def exam_bank_picker(request, slug):
     is_modal = _is_modal_request(request)
     compatible_type = _exam_compatible_question_type(exam)
     # Yalnız imtahan tipinə uyğun banklar görünsün (test→test bankı, yazılı→yazılı).
-    banks = (
-        accessible_banks(request.user, organization)
-        .filter(default_question_type=compatible_type)
-        .order_by("-created_at")
-    )
+    banks = accessible_banks(request.user, organization).order_by("-created_at")
+    if compatible_type is not None:
+        banks = banks.filter(default_question_type=compatible_type)
 
     # 2026-10-19: rəqəm olmayan `bank` (məs. ?bank=abc) əvvəl ValueError → 500 verirdi.
     bank_id = (request.GET.get("bank") or request.POST.get("bank") or "").strip()
@@ -96,7 +95,8 @@ def exam_bank_picker(request, slug):
             valid_ids = [qid for qid in valid_ids if qid not in already]
             # Yazılı/praktiki imtahanda suallar birinci bloka düşür (sonradan müəllim
             # özü bloklara bölə bilər). Test imtahanında blok məcburi deyil.
-            attach_block = None if exam.exam_type == "test" else _first_or_default_block(exam)
+            block_optional = exam_has_choice_questions(exam.exam_type)
+            attach_block = None if block_optional else _first_or_default_block(exam)
             created = attach_bank_questions_to_exam(exam, valid_ids, block=attach_block, created_by=request.user)
             success_msg = pgettext("exams.view.bank.message", "{count} sual imtahana əlavə olundu.").format(
                 count=len(created)
@@ -104,6 +104,8 @@ def exam_bank_picker(request, slug):
             # Yönləndirmə: test → test bankı; yazılı/praktiki → blok redaktoru.
             if exam.exam_type == "test":
                 redirect_url = reverse("exams:test_question_bank", kwargs={"slug": exam.slug})
+            elif exam.exam_type == "mixed":
+                redirect_url = reverse("exams:teacher_exam_detail", kwargs={"slug": exam.slug})
             else:
                 redirect_url = reverse("exams:create_question_bank", kwargs={"slug": exam.slug})
                 # Müəllimə bloklara bölmə imkanı barədə məlumat ver (redaktorda görünür).

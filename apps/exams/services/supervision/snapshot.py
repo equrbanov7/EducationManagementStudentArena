@@ -1,5 +1,6 @@
 """supervision paketi — snapshot."""
 
+from apps.exams.domain.question_kinds import is_choice_question
 from apps.exams.features import exam_supervision_enabled
 from apps.exams.models import SupervisionIncident
 from apps.exams.services.randomizer import build_shuffled_options
@@ -33,6 +34,10 @@ def _question_kind(question, exam_type):
     """
     if exam_type == "coding":
         return "coding"
+    if is_choice_question(question, exam_type):
+        return "test"
+    if exam_type == "mixed":
+        return "paint" if getattr(question, "paint_enabled_effective", False) else "written"
     if getattr(question, "paint_enabled_effective", False):
         return "paint"
     if exam_type == "test":

@@ -7,8 +7,10 @@ from django.db import transaction
 from django.db.models import Count
 
 from apps.exams.constants import LABELS
+from apps.exams.domain.question_kinds import ANSWER_MODE_WRITTEN
 from apps.exams.models import ExamAnswer, ExamQuestionOption
 from apps.exams.services.language_variants import effective_needed_count_for_attempt
+from apps.exams.services.mixed_grading import is_mixed_exam
 from apps.exams.services.utils import _attempt_has_any_answer
 from core.media_urls import protected_media_url
 
@@ -269,6 +271,122 @@ def _pick_questions(
     return picked
 
 
+def _select_questions(exam, attempt, all_qs, total_needed, active_question_filter):
+    """Hovuzdan (``all_qs``) ``total_needed`` sual seç: blok payı → ədalətli bölgü → çətinlik balansı."""
+    pool_ids = {question.id for question in all_qs}
+    use_fair_distribution = bool(getattr(exam, "fair_question_distribution_enabled", True))
+    use_difficulty_balance = bool(getattr(exam, "ai_difficulty_balance_enabled", True))
+    question_usage_counts = _historical_question_usage(exam, attempt) if use_fair_distribution else {}
+    block_usage_counts = _historical_block_usage(exam, attempt) if use_fair_distribution else {}
+    difficulty_targets = _build_difficulty_targets(all_qs, total_needed) if use_difficulty_balance else Counter()
+    selected_ids = set()
+
+    # Əgər tələb olunan say hamısından çoxdursa -> hamısını götür
+    if total_needed >= len(all_qs):
+        selected_qs = _pick_questions(
+            all_qs,
+            len(all_qs),
+            selected_ids=selected_ids,
+            question_usage_counts=question_usage_counts,
+            difficulty_targets=difficulty_targets,
+            use_fair_distribution=use_fair_distribution,
+            use_difficulty_balance=use_difficulty_balance,
+        )
+    else:
+        selected_qs = []
+        blocks = list(exam.question_blocks.order_by("order", "id"))
+
+        if blocks:
+            block_question_map = {}
+            non_empty_blocks = []
+            for block in blocks:
+                block_qs = [q for q in block.questions.filter(**active_question_filter) if q.id in pool_ids]
+                if block_qs:
+                    block_question_map[block.id] = block_qs
+                    non_empty_blocks.append(block)
+
+            blocks = non_empty_blocks
+
+        if blocks:
+            if use_fair_distribution:
+                block_pick_plan = _build_fair_block_pick_plan(blocks, total_needed, block_usage_counts)
+            else:
+                block_pick_plan = _build_block_pick_plan(blocks, total_needed)
+
+            # bloklardan payla
+            for block in blocks:
+                take = block_pick_plan.get(block.id, 0)
+                if take <= 0:
+                    continue
+
+                picked = _pick_questions(
+                    block_question_map[block.id],
+                    take,
+                    selected_ids=selected_ids,
+                    question_usage_counts=question_usage_counts,
+                    difficulty_targets=difficulty_targets,
+                    use_fair_distribution=use_fair_distribution,
+                    use_difficulty_balance=use_difficulty_balance,
+                )
+                selected_qs.extend(picked)
+
+                if len(selected_qs) >= total_needed:
+                    break
+
+            # blokda sual çatmadısa, problem deyil – aşağıda fill edəcəyik
+
+            # çatmayanı digər suallardan doldur
+            if len(selected_qs) < total_needed:
+                selected_qs.extend(
+                    _pick_questions(
+                        all_qs,
+                        total_needed - len(selected_qs),
+                        selected_ids=selected_ids,
+                        question_usage_counts=question_usage_counts,
+                        difficulty_targets=difficulty_targets,
+                        use_fair_distribution=use_fair_distribution,
+                        use_difficulty_balance=use_difficulty_balance,
+                    )
+                )
+
+            # son dəfə də ümumi sıranı qarışdır (blok “izləri” qalmasın)
+            random.shuffle(selected_qs)
+
+        else:
+            # blok yoxdursa — ümumi pool-dan seç
+            selected_qs = _pick_questions(
+                all_qs,
+                total_needed,
+                selected_ids=selected_ids,
+                question_usage_counts=question_usage_counts,
+                difficulty_targets=difficulty_targets,
+                use_fair_distribution=use_fair_distribution,
+                use_difficulty_balance=use_difficulty_balance,
+            )
+    return selected_qs
+
+
+def _select_mixed_questions(exam, attempt, all_qs, total_needed, active_question_filter):
+    """«Test + Yazılı»: əvvəl variantlı, sonda yazılı suallar — hər hissə öz içində qarışdırılır.
+
+    ``written_question_count`` ümumi sayın içindədir. Ümumi say 0-dırsa («hamısı») bütün suallar verilir.
+    Bir növdə sual çatmırsa o biri növlə doldurulmur: müəllimin seçdiyi bölgü pozulmasın.
+    """
+    choice = [question for question in all_qs if question.answer_mode != ANSWER_MODE_WRITTEN]
+    written = [question for question in all_qs if question.answer_mode == ANSWER_MODE_WRITTEN]
+    if (exam.random_question_count or 0) <= 0:
+        written_needed, choice_needed = len(written), len(choice)
+    else:
+        written_needed = min(exam.written_question_count, total_needed)
+        choice_needed = total_needed - written_needed
+    result = []
+    for pool, needed in ((choice, choice_needed), (written, written_needed)):
+        picked = _select_questions(exam, attempt, pool, needed, active_question_filter) if pool and needed else []
+        random.shuffle(picked)  # nosec B311 — kriptoqrafik deyil, sıra qarışdırma
+        result.extend(picked)
+    return result
+
+
 # Verilmiş attempt üçün sualları random seçir və ExamAnswer yaradır.
 def generate_random_questions_for_attempt(attempt, *, force_rebuild: bool = False):
     """
@@ -309,102 +427,16 @@ def generate_random_questions_for_attempt(attempt, *, force_rebuild: bool = Fals
         if not all_qs:
             return
 
-        use_fair_distribution = bool(getattr(exam, "fair_question_distribution_enabled", True))
-        use_difficulty_balance = bool(getattr(exam, "ai_difficulty_balance_enabled", True))
-        question_usage_counts = _historical_question_usage(exam, attempt) if use_fair_distribution else {}
-        block_usage_counts = _historical_block_usage(exam, attempt) if use_fair_distribution else {}
-        difficulty_targets = _build_difficulty_targets(all_qs, total_needed) if use_difficulty_balance else Counter()
-        selected_ids = set()
-
-        # Əgər tələb olunan say hamısından çoxdursa -> hamısını götür
-        if total_needed >= len(all_qs):
-            selected_qs = _pick_questions(
-                all_qs,
-                len(all_qs),
-                selected_ids=selected_ids,
-                question_usage_counts=question_usage_counts,
-                difficulty_targets=difficulty_targets,
-                use_fair_distribution=use_fair_distribution,
-                use_difficulty_balance=use_difficulty_balance,
-            )
+        if is_mixed_exam(exam):
+            selected_qs = _select_mixed_questions(exam, attempt, all_qs, total_needed, active_question_filter)
         else:
-            selected_qs = []
-            blocks = list(exam.question_blocks.order_by("order", "id"))
-
-            if blocks:
-                block_question_map = {}
-                non_empty_blocks = []
-                for block in blocks:
-                    block_qs = list(block.questions.filter(**active_question_filter))
-                    if block_qs:
-                        block_question_map[block.id] = block_qs
-                        non_empty_blocks.append(block)
-
-                blocks = non_empty_blocks
-
-            if blocks:
-                if use_fair_distribution:
-                    block_pick_plan = _build_fair_block_pick_plan(blocks, total_needed, block_usage_counts)
-                else:
-                    block_pick_plan = _build_block_pick_plan(blocks, total_needed)
-
-                # bloklardan payla
-                for block in blocks:
-                    take = block_pick_plan.get(block.id, 0)
-                    if take <= 0:
-                        continue
-
-                    picked = _pick_questions(
-                        block_question_map[block.id],
-                        take,
-                        selected_ids=selected_ids,
-                        question_usage_counts=question_usage_counts,
-                        difficulty_targets=difficulty_targets,
-                        use_fair_distribution=use_fair_distribution,
-                        use_difficulty_balance=use_difficulty_balance,
-                    )
-                    selected_qs.extend(picked)
-
-                    if len(selected_qs) >= total_needed:
-                        break
-
-                # blokda sual çatmadısa, problem deyil – aşağıda fill edəcəyik
-
-                # çatmayanı digər suallardan doldur
-                if len(selected_qs) < total_needed:
-                    selected_qs.extend(
-                        _pick_questions(
-                            all_qs,
-                            total_needed - len(selected_qs),
-                            selected_ids=selected_ids,
-                            question_usage_counts=question_usage_counts,
-                            difficulty_targets=difficulty_targets,
-                            use_fair_distribution=use_fair_distribution,
-                            use_difficulty_balance=use_difficulty_balance,
-                        )
-                    )
-
-                # son dəfə də ümumi sıranı qarışdır (blok “izləri” qalmasın)
-                random.shuffle(selected_qs)
-
-            else:
-                # blok yoxdursa — ümumi pool-dan seç
-                selected_qs = _pick_questions(
-                    all_qs,
-                    total_needed,
-                    selected_ids=selected_ids,
-                    question_usage_counts=question_usage_counts,
-                    difficulty_targets=difficulty_targets,
-                    use_fair_distribution=use_fair_distribution,
-                    use_difficulty_balance=use_difficulty_balance,
-                )
-
-        # 2026-10-13 (gecə, köçürmə riskini azaltmaq): təqdim SIRASI hər tələbə üçün
-        # təsadüfi olmalıdır. Əvvəl yalnız blok yolu sonda qarışdırırdı; «hamısı» və
-        # bloksuz yolda sıra ``_question_rank``-dan (az istifadə olunan → çətinlik balansı)
-        # gəlirdi — yan-yana oturan tələbələr sualları demək olar EYNİ sırada görürdü.
-        # Seçim (hansı suallar) dəyişmir, yalnız sıra; sıra ExamAnswer yaradılışında sabitlənir.
-        random.shuffle(selected_qs)  # nosec B311 — kriptoqrafik deyil, sıra qarışdırma
+            selected_qs = _select_questions(exam, attempt, all_qs, total_needed, active_question_filter)
+            # 2026-10-13 (gecə, köçürmə riskini azaltmaq): təqdim SIRASI hər tələbə üçün
+            # təsadüfi olmalıdır. Əvvəl yalnız blok yolu sonda qarışdırırdı; «hamısı» və
+            # bloksuz yolda sıra ``_question_rank``-dan (az istifadə olunan → çətinlik balansı)
+            # gəlirdi — yan-yana oturan tələbələr sualları demək olar EYNİ sırada görürdü.
+            # Seçim (hansı suallar) dəyişmir, yalnız sıra; sıra ExamAnswer yaradılışında sabitlənir.
+            random.shuffle(selected_qs)  # nosec B311 — kriptoqrafik deyil, sıra qarışdırma
 
         # ExamAnswer-ları bulk yarat — hər birinə immutable sual snapshot-u ilə
         # (EXAM-INTEGRITY-001): çatdırılan variant/düzgünlük dondurulur ki,

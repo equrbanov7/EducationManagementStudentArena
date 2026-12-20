@@ -17,6 +17,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_GET
 
+from apps.exams.domain.question_kinds import CHOICE_ANSWER_MODES, exam_has_choice_questions
 from apps.exams.models import ExamAttempt
 from apps.exams.services.option_tokens import option_token
 from apps.exams.views.shared.tenant import tenant_scoped_exams
@@ -44,7 +45,7 @@ def _requested_question_ids(request):
 def answer_state_value(attempt, answer, *, is_test):
     """Klientin ``resync.js → currentValue`` formatında kanonik dəyər."""
     question = answer.question
-    if is_test and question.answer_mode in ("single", "multiple"):
+    if is_test and question.answer_mode in CHOICE_ANSWER_MODES:
         tokens = sorted(option_token(attempt.id, option.id) for option in answer.selected_options.all())
         return ",".join(tokens)
     return (answer.text_answer or "").strip()
@@ -66,7 +67,7 @@ def take_exam_answers_state(request, slug, attempt_id):
     if attempt.is_finished:
         return JsonResponse({"success": True, "finished": True, "redirect_url": build_exam_result_url(attempt)})
 
-    is_test = attempt.exam.exam_type == "test"
+    is_test = exam_has_choice_questions(attempt.exam.exam_type)
     answers = attempt.answers.select_related("question").order_by("id")
     if is_test:
         answers = answers.prefetch_related("selected_options")

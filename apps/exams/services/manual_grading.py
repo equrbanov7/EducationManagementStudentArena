@@ -5,6 +5,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.db import transaction
 from django.utils import timezone
 
+from apps.exams.services.mixed_grading import is_auto_graded_answer
 from apps.exams.services.review_visibility import attempt_review_window_locked
 
 
@@ -145,6 +146,8 @@ def apply_single_answer_grade(*, answer_id, score, grader=None, feedback=None, c
     _ensure_gradeable(attempt, now=now)
 
     answer = ExamAnswer.objects.select_for_update().select_related("question").get(pk=answer_id)
+    if is_auto_graded_answer(answer, attempt.exam.exam_type):
+        return answer  # «Test + Yazılı»: variantlı sualın balını yalnız açar verir
     max_points = answer_max_points(answer)
     bounded_score = _bounded_integer_score(score, max_points=max_points)
     previous_score = answer.teacher_score
@@ -233,6 +236,7 @@ def apply_manual_grading(*, attempt_id, grader, payload, current_time=None):
     attempt = ExamAttempt.objects.select_for_update().get(pk=attempt_id)
     _ensure_gradeable(attempt, now=now)
 
+    exam_type = attempt.exam.exam_type
     answers = list(attempt.answers.select_for_update().select_related("question").order_by("id"))
     grade_events = []
     changed_answers = []
@@ -248,7 +252,8 @@ def apply_manual_grading(*, attempt_id, grader, payload, current_time=None):
         previous_score = answer.teacher_score
         previous_feedback = answer.teacher_feedback or ""
 
-        if score_key not in payload:
+        # «Test + Yazılı»: variantlı sualın balını yalnız açar verir — POST-dakı dəyər nəzərə alınmır.
+        if score_key not in payload or is_auto_graded_answer(answer, exam_type):
             score = previous_score
         else:
             score_raw = (payload.get(score_key) or "").strip()

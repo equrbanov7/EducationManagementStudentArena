@@ -18,6 +18,7 @@ from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.urls import reverse
 
+from apps.exams.domain.question_kinds import is_choice_question
 from apps.exams.models import ExamAnswer, ExamQuestionOption
 from apps.exams.services.option_tokens import option_token
 from apps.exams.services.question_timer import question_timer_expired
@@ -96,7 +97,7 @@ def _note_timer_dropped_write(request, attempt, question, answer_data, exam, ski
     answer = answer_data.get("answer")
     if answer is None:
         return
-    is_choice = exam.exam_type == "test" and question.answer_mode in ("single", "multiple")
+    is_choice = is_choice_question(question, exam.exam_type)
     if is_choice:
         posted_ids = selected_option_ids_from_request(request, question)
         kept_ids = set(answer_data.get("selected_option_ids", set()))
@@ -176,7 +177,7 @@ def write_posted_answers(
             answer_data = {"answer": ans, "selected_option_ids": set()}
             created_missing = True  # yeni cavab `answers`-də yoxdur — bal hesabı təkrar oxusun
 
-        if exam.exam_type == "test" and q.answer_mode in ("single", "multiple"):
+        if is_choice_question(q, exam.exam_type):
             _save_test_answer_if_changed(
                 ans,
                 q,

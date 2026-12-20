@@ -14,10 +14,12 @@ from django.views.decorators.cache import never_cache
 
 from apps.exams import score_adjustments
 from apps.exams.constants import ATTEMPT_FINISHED_STATUSES
+from apps.exams.domain.question_kinds import is_choice_answer
 from apps.exams.models import CodingSubmission, ExamAttempt
 from apps.exams.services.center_exams import attempt_in_center, entry_url_for_exam, hall_review_open
+from apps.exams.services.mixed_grading import is_mixed_exam, mixed_answer_verdicts
 from apps.exams.services.question_snapshot import delivered_question_render
-from apps.exams.services.result_answers import prefetch_result_options
+from apps.exams.services.result_answers import prefetch_result_options, test_answer_verdicts
 from apps.exams.services.result_calculation import attach_test_result_summaries, calculate_test_attempt_result
 from apps.exams.services.result_release import (
     FINAL_CENTER_REVIEW_SECONDS,
@@ -310,30 +312,15 @@ def exam_result(request, slug, attempt_id):
     # Hər sual üzrə verdikt (düz/səhv/cavabsız) — cavab detalları gizli olan
     # kabinet rejimində də tələbə öz cavabının nəticəsini görsün. Qayda
     # calculate_test_attempt_result ilə eynidir (prefetch olunmuş cavablar üzərində).
+    # EXAM-P0-05 / 2026-10-21: pəncərə açıq olduqca və ya final/midterm açarı gizli olanda (zaldan kənar) verdikt
+    # sızıntıdır — boş qalır. «Test + Yazılı»da variantlı sualların verdikti yalnız yoxlama bitəndən sonra açılır.
+    mixed_choice_by_qid = {a.question_id: True for a in answers if is_mixed_exam(exam) and is_choice_answer(a, "mixed")}
     answer_verdict_by_qid = {}
-    # EXAM-P0-05: pəncərə açıq olduqca verdikt də (düz/səhv) sızıntıdır —
-    # tələbə öz seçiminin düzgünlüyünü bilib paylaşa bilər.
-    # 2026-10-21: final/midterm-də açar gizlidirsə (zaldan kənar) sual üzrə düz/səhv verdikti də göstərilmir.
-    if exam.exam_type == "test" and not answers_release_locked and not secure_key_hidden:
-        for answer in answers:
-            # EXAM-P0-03: verdikt də dondurulmuş seçimdən hesablanır ki,
-            # bal ilə eyni mənbədən gəlsin.
-            selected_ids = selected_ids_by_qid.get(answer.question_id, set())
-            if not selected_ids:
-                answer_verdict_by_qid[answer.question_id] = "unanswered"
-                continue
-            # EXAM-INTEGRITY-001: snapshot varsa düzgünlük ondan götürülür ki,
-            # nəticə səhifəsindəki verdikt qiymətlə eyni (dondurulmuş) mənbədən
-            # gəlsin; snapshot yoxdursa canlı suala düşürük.
-            snapshot = getattr(answer, "question_snapshot", None)
-            snapshot_options = snapshot.get("options") if isinstance(snapshot, dict) else None
-            if snapshot_options:
-                correct_ids = {opt["id"] for opt in snapshot_options if opt.get("is_correct")}
-            else:
-                correct_ids = {opt.id for opt in answer.question.options.all() if opt.is_correct}
-            answer_verdict_by_qid[answer.question_id] = (
-                "correct" if (correct_ids and selected_ids == correct_ids) else "wrong"
-            )
+    if not answers_release_locked and not secure_key_hidden:
+        if exam.exam_type == "test":
+            answer_verdict_by_qid = test_answer_verdicts(answers, selected_ids_by_qid)
+        elif is_mixed_exam(exam) and attempt.checked_by_teacher:
+            answer_verdict_by_qid = mixed_answer_verdicts(answers)
     marked_question_ids = {
         int(question_id)
         for question_id in (getattr(attempt, "marked_question_ids", None) or [])
@@ -450,6 +437,7 @@ def exam_result(request, slug, attempt_id):
             "delivered_by_qid": delivered_by_qid,
             "answer_has_selection_by_qid": {qid: bool(ids) for qid, ids in selected_ids_by_qid.items()},
             "answer_verdict_by_qid": answer_verdict_by_qid,
+            "mixed_choice_by_qid": mixed_choice_by_qid,
             "marked_question_by_qid": {question_id: True for question_id in marked_question_ids},
             "marked_question_count": len(marked_question_ids),
             "marked_question_ids_json": json.dumps(sorted(marked_question_ids)),

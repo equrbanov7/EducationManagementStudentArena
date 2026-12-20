@@ -17,6 +17,7 @@ from apps.exams.constants import (
     QUESTION_BLOCK_POINTS_MIN,
     QUESTION_RE,
 )
+from apps.exams.domain.question_kinds import ANSWER_MODE_WRITTEN
 from apps.exams.models import ExamQuestion
 from apps.exams.services.bulk_workbench import parse_points_payload, parse_selected_indices
 from apps.exams.services.language_variants import active_variants
@@ -288,8 +289,15 @@ def _parse_points_payload(post_data):
     return parse_points_payload(post_data)
 
 
+def written_bank_questions(exam):
+    """Yazılı bank səhifəsinin sualları — «Test + Yazılı»da variantlı suallar bura düşmür (mətnlə silinməsinlər)."""
+    questions = ExamQuestion.objects.filter(exam=exam)
+    return questions.filter(answer_mode=ANSWER_MODE_WRITTEN) if exam.exam_type == "mixed" else questions
+
+
 def _sync_written_block_questions(block, question_texts, *, language=None, language_variant=None):
-    existing_questions = list(block.questions.order_by("order", "id"))
+    answer_mode = ANSWER_MODE_WRITTEN if block.exam.exam_type == "mixed" else "single"
+    existing_questions = list(written_bank_questions(block.exam).filter(block=block).order_by("order", "id"))
     normalized_texts = [text for text in question_texts if text]
     effective_language = language or DEFAULT_EXAM_LANGUAGE
 
@@ -310,8 +318,8 @@ def _sync_written_block_questions(block, question_texts, *, language=None, langu
             if question.exam_id != block.exam_id:
                 question.exam = block.exam
                 update_fields.append("exam")
-            if question.answer_mode != "single":
-                question.answer_mode = "single"
+            if question.answer_mode != answer_mode:
+                question.answer_mode = answer_mode
                 update_fields.append("answer_mode")
             # Seçilmiş dili sualların hamısına tətbiq et (çoxdilli imtahan).
             if language is not None and question.language != effective_language:
@@ -329,7 +337,7 @@ def _sync_written_block_questions(block, question_texts, *, language=None, langu
                 block=block,
                 text=q_text,
                 order=index,
-                answer_mode="single",
+                answer_mode=answer_mode,
                 # Sahib 2026-12-03: bölmənin balı varsa yeni sual onu alır.
                 points=block.points or 1,
                 language=effective_language,

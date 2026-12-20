@@ -36,9 +36,9 @@ from django.db import transaction
 logger = logging.getLogger(__name__)
 
 #: Jurnala avtomatik düşən midterm formatları (2026-10-24: yazılı və kodlaşdırma da — yoxlanılandan sonra).
-AUTO_MIDTERM_EXAM_TYPES = ("test", "written", "coding")
+AUTO_MIDTERM_EXAM_TYPES = ("test", "written", "coding", "mixed")
 #: Balı müəllimin yoxlamasından (və ya kodlaşdırmanın test keyslərindən) gələn formatlar.
-GRADED_MIDTERM_EXAM_TYPES = frozenset({"written", "coding"})
+GRADED_MIDTERM_EXAM_TYPES = frozenset({"written", "coding", "mixed"})
 
 #: Exams tərəfinin statusları (registrar statusları ``midterm_bridge``-dədir).
 UNLINKED = "unlinked"

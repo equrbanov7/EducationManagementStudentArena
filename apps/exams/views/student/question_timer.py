@@ -16,6 +16,7 @@ from django.shortcuts import get_object_or_404
 from django.template.loader import render_to_string
 from django.views.decorators.http import require_POST
 
+from apps.exams.domain.question_kinds import is_choice_question
 from apps.exams.features import exam_supervision_enabled
 from apps.exams.models import ExamAttempt
 from apps.exams.services.question_delivery import safe_delivered_question
@@ -32,7 +33,7 @@ def _delivered_question_html(request, attempt, answer):
     exam_type = attempt.exam.exam_type
     if exam_type == "coding":
         return None
-    written = exam_type != "test"
+    written = exam_type != "test" and not is_choice_question(answer.question, exam_type)
     if not written and answer.question.answer_mode not in ("single", "multiple"):
         return None
     ordered_question_ids = list(attempt.answers.order_by("id").values_list("question_id", flat=True))

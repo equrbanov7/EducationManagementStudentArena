@@ -70,6 +70,7 @@ def build_question_snapshot(question, options=None):
         "answer_mode": getattr(question, "answer_mode", "") or "",
         "text": getattr(question, "text", "") or "",
         "correct_answer": getattr(question, "correct_answer", "") or "",
+        "auto_grade_text": bool(getattr(question, "auto_grade_text", False)),
         "image": image.name if image else "",
         "image_replaces_text": bool(getattr(question, "image_replaces_text", False)),
         "video": video.name if video else "",

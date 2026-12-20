@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils.translation import pgettext
 from django.views.decorators.cache import never_cache
 
+from apps.exams.domain.question_kinds import exam_has_choice_questions
 from apps.exams.models import ExamQuestion, ExamQuestionOption, QuestionBlock
 from apps.exams.services.access_policy import _ensure_teacher, ensure_can_manage_exam_questions
 from apps.exams.services.bulk_confidence import finalize_analysis
@@ -124,7 +125,7 @@ def test_question_bank(request, slug):
     navigation_from_section, navigation_return_to, navigation_query = _resolve_question_bank_navigation(request)
 
     # yalnız test imtahanı üçün
-    if exam.exam_type != "test":
+    if not exam_has_choice_questions(exam.exam_type):
         raise Http404()
 
     blocks = exam.question_blocks.all().order_by("order", "id")

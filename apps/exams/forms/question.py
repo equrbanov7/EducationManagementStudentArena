@@ -8,6 +8,7 @@ from django import forms
 from django.utils.translation import pgettext, pgettext_lazy
 
 from apps.exams.constants import DEFAULT_EXAM_LANGUAGE
+from apps.exams.domain.question_kinds import ANSWER_MODE_WRITTEN, MIXED_EXAM_TYPE, exam_has_written_questions
 from apps.exams.models import ExamQuestion, ExamQuestionOption, QuestionBlock
 from core.upload_security import IMAGE_ALLOWED_EXTENSIONS, randomize_uploaded_filename, validate_uploaded_file
 
@@ -82,6 +83,7 @@ class ExamQuestionCreateForm(forms.ModelForm):
             "answer_mode",
             "time_limit_seconds",
             "correct_answer",
+            "auto_grade_text",
             "image",
             "video",
             "enable_paint",
@@ -131,6 +133,7 @@ class ExamQuestionCreateForm(forms.ModelForm):
                     "placeholder": pgettext_lazy("exams.form.question.placeholder", "correct_answer"),
                 }
             ),
+            "auto_grade_text": forms.CheckboxInput(attrs={"class": "qf-switch__input", "data-qf-auto-grade": ""}),
             "image": forms.ClearableFileInput(attrs={"class": "form-control", "accept": "image/*"}),
             "video": forms.ClearableFileInput(
                 attrs={
@@ -172,9 +175,21 @@ class ExamQuestionCreateForm(forms.ModelForm):
 
         self.fields["language"].required = False
 
-        # Yazılı imtahanlarda enable_paint field-ini silmə
-        if self.exam_type != "written":
+        # Rəsm cavabı yalnız yazılı sualı olan imtahanda; «konkret cavab» və yazılı rejim yalnız «Test + Yazılı»da.
+        if not exam_has_written_questions(self.exam_type):
             self.fields.pop("enable_paint", None)
+        if self.exam_type == MIXED_EXAM_TYPE:
+            self.fields["answer_mode"].label = pgettext_lazy("exams.form.question.label", "Sualın növü")
+            self.fields["answer_mode"].choices = [
+                ("single", pgettext_lazy("exams.form.question.choice", "Test — bir düzgün cavab")),
+                ("multiple", pgettext_lazy("exams.form.question.choice", "Test — bir neçə düzgün cavab")),
+                (ANSWER_MODE_WRITTEN, pgettext_lazy("exams.form.question.choice", "Yazılı cavab")),
+            ]
+        else:
+            self.fields.pop("auto_grade_text", None)
+            self.fields["answer_mode"].choices = [
+                choice for choice in self.fields["answer_mode"].choices if choice[0] != ANSWER_MODE_WRITTEN
+            ]
 
         # Blokları dropdown-a doldururuq
         if subject_blocks is not None:
@@ -381,6 +396,11 @@ class ExamQuestionCreateForm(forms.ModelForm):
                 )
             return cleaned_data
 
+        if self.exam_type == MIXED_EXAM_TYPE and answer_mode == ANSWER_MODE_WRITTEN:
+            return self._clean_mixed_written(cleaned_data)
+        if "auto_grade_text" in self.fields:
+            cleaned_data["auto_grade_text"] = False  # variantlı sualda mənası yoxdur
+
         # TEST üçün variant validasiyası
         opts = self._get_cleaned_options(cleaned_data)
 
@@ -398,6 +418,26 @@ class ExamQuestionCreateForm(forms.ModelForm):
                 raise forms.ValidationError(pgettext_lazy("exams.form.question.error", "single_only_one_correct"))
 
         return cleaned_data
+
+    def _clean_mixed_written(self, cleaned_data):
+        """«Test + Yazılı»nın yazılı sualı: «konkret cavab» seçilibsə ən azı bir qəbul olunan cavab lazımdır."""
+        from apps.exams.services.mixed_grading import accepted_text_answers
+
+        if cleaned_data.get("auto_grade_text") and not accepted_text_answers(cleaned_data.get("correct_answer")):
+            self.add_error(
+                "correct_answer",
+                pgettext("exams.form.question.error", "Avtomatik yoxlama üçün düzgün cavabı yazın."),
+            )
+        return cleaned_data
+
+    @property
+    def is_mixed(self):
+        return self.exam_type == MIXED_EXAM_TYPE
+
+    @property
+    def is_written_mode(self):
+        """Forma hazırda yazılı rejimdədirmi (şablon ilkin görünüşü bundan götürür)."""
+        return self.is_mixed and self["answer_mode"].value() == ANSWER_MODE_WRITTEN
 
     def create_options(self, question_instance: ExamQuestion):
         """

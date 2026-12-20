@@ -27,6 +27,7 @@ class Exam(ExamAccessPolicyMixin, models.Model):
         ("test", pgettext_lazy("exams.model.exam.choice.exam_type", "test")),
         ("written", pgettext_lazy("exams.model.exam.choice.exam_type", "written")),
         ("coding", pgettext_lazy("exams.model.exam.choice.exam_type", "Practical Coding Exam")),
+        ("mixed", pgettext_lazy("exams.model.exam.choice.exam_type", "Test + Yazılı")),
     )
     EXAM_TYPE_EXTENDED_CHOICES = (
         ("quiz", pgettext_lazy("exams.model.exam.choice.exam_type_extended", "quiz")),
@@ -120,6 +121,15 @@ class Exam(ExamAccessPolicyMixin, models.Model):
         pgettext_lazy("exams.model.exam.field", "random_question_count"),
         default=10,
         help_text=pgettext_lazy("exams.model.exam.help", "random_question_count"),
+    )
+    # Sahib 2026-12-20 («Test + Yazılı»): ``random_question_count`` ÜMUMİ saydır, bu isə onun içindən neçəsinin
+    # yazılı olduğu — yazılı suallar tələbəyə sonda verilir. Yalnız ``exam_type="mixed"``də işlənir.
+    # db_default: deploy anında köhnə kodun INSERT-i (sütunu bilməyən) NOT NULL-a ilişməsin.
+    written_question_count = models.PositiveIntegerField(
+        pgettext_lazy("exams.model.exam.field", "Yazılı sual sayı"),
+        default=0,
+        db_default=0,
+        help_text=pgettext_lazy("exams.model.exam.help", "Ümumi sual sayından neçəsi yazılıdır (sonda verilir)."),
     )
     fair_question_distribution_enabled = models.BooleanField(
         pgettext_lazy("exams.model.exam.field", "fair_question_distribution_enabled"),

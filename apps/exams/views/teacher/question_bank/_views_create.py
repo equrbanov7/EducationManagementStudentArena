@@ -29,6 +29,7 @@ from ._helpers import (
     _question_bank_title_context,
     _resolve_question_bank_navigation,
     _sync_written_block_questions,
+    written_bank_questions,
 )
 
 
@@ -39,7 +40,7 @@ def ai_generate_question_bank(request, slug):
     exam = get_teacher_exam_or_404(request, slug=slug)
     ensure_can_manage_exam_questions(request.user, exam)
 
-    if exam.exam_type not in {"test", "written", "coding"}:
+    if exam.exam_type not in {"test", "written", "coding", "mixed"}:
         return JsonResponse(
             {
                 "ok": False,
@@ -56,6 +57,9 @@ def ai_generate_question_bank(request, slug):
     from apps.exams.views.teacher.extract_jobs import start_ai_generation_job
 
     ai_exam_type = "written" if exam.exam_type == "coding" else exam.exam_type
+    if ai_exam_type == "mixed":
+        # «Test + Yazılı»: hansı bank səhifəsindən çağırılıbsa, o növ sual (test bankı ``question_kind=test`` göndərir).
+        ai_exam_type = "test" if request.POST.get("question_kind") == "test" else "written"
     payload = {
         "exam_title": exam.title,
         "exam_type": ai_exam_type,
@@ -88,7 +92,7 @@ def create_question_bank(request, slug):
     # Mövcud blokları gətiririk ki, ekranda görsənsin
     # Paket C 2026-10-17: bloklar sualları ilə BİR prefetch-də (əvvəl hər blok üçün ayrıca sorğu — N+1).
     blocks = exam.question_blocks.order_by("order").prefetch_related(
-        Prefetch("questions", queryset=ExamQuestion.objects.order_by("order"))
+        Prefetch("questions", queryset=written_bank_questions(exam).order_by("order"))
     )
 
     # Hər blok üçün sualları mətn formatına çeviririk (Textarea üçün)

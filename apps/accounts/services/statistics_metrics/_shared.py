@@ -24,7 +24,7 @@ FINISHED_ATTEMPT_STATUSES = ("submitted", "expired")
 #: Keçid həddi (faiz) — köhnə selector-larla eyni (`score >= 50`).
 PASS_MARK = 50.0
 #: Müəllim yoxlaması tələb edən imtahan növləri (test avtomatik qiymətlənir).
-MANUAL_GRADING_EXAM_TYPES = ("written", "coding")
+MANUAL_GRADING_EXAM_TYPES = ("written", "coding", "mixed")
 #: Tələbə rolları (`Role.name`) — üzv bölgüsü üçün.
 STUDENT_ROLE_NAMES = ("student", "lead_student")
 #: Müəllim rolları (`Role.name`) — `core.roles.ProfileRole.MEMBERSHIP_ROLE_ALIASES` güzgüsü.

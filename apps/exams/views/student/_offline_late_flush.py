@@ -19,6 +19,7 @@ from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.utils import timezone
 
+from apps.exams.domain.question_kinds import exam_has_choice_questions
 from apps.exams.services.offline_late_flush import (
     REFUSED_NOT_ELIGIBLE,
     REFUSED_WRITER_MISMATCH,
@@ -116,7 +117,7 @@ def refuse(request, attempt, code, *, return_to):
 
 def _apply_to_finished_attempt(request, attempt, *, return_to):
     exam = attempt.exam
-    with_options = exam.exam_type == "test"
+    with_options = exam_has_choice_questions(exam.exam_type)
     answers = list(_attempt_answers_queryset(attempt, with_options=with_options, with_files=False, for_write=True))
     if not answers:
         return refuse(request, attempt, REFUSED_NOT_ELIGIBLE, return_to=return_to)
