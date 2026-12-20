@@ -55,7 +55,10 @@ jobs:
       - name: 🖤 Check code formatting with Black
         run: |
           echo "::group::🖤 Black Format Check"
-          black --check --diff --color . || {
+          # Hissə-hissə: bir prosesdə 7 min fayl ~2 GB yaddaş yığır (öz runner-imizdə OOM). İstisnalar
+          # pyproject-dəki `extend-exclude` ilə eynidir — black onu açıq verilən fayllara tətbiq etmir.
+          git ls-files -z -- '*.py' ':!:**/migrations/**' ':!:.claude/**' ':!:apps/syllabus/tests/e2e/**' \
+            | xargs -0 -n 300 black --check --diff --color --quiet || {
             echo "::error::❌ Black formatting issues found! Run 'black .' locally to fix."
             exit 1
           }

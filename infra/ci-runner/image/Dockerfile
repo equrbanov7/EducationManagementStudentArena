@@ -15,6 +15,9 @@ ARG NODE_SHA256_arm64=1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200d
 ARG GH_VERSION=2.108.0
 ARG GH_SHA256_amd64=76a64c047e63e296c7dc193ec56918dd852b6da8f1dbeeab5e60eb1faed01b7f
 ARG GH_SHA256_arm64=dc79baf37de1cd59e48ea51176ab2e2f86822da14fc1f7aec7a9c5f6792843ac
+ARG SHELLCHECK_VERSION=0.11.0
+ARG SHELLCHECK_SHA256_amd64=8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
+ARG SHELLCHECK_SHA256_arm64=12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588
 # Docker: GitHub-hosted runner-də CI-nin yaşıl keçdiyi versiyalar (2026-12-20). Açar SHA-256 ilə pin-lənib.
 ARG DOCKER_VERSION=5:29.4.2-2~ubuntu.24.04~noble
 ARG CONTAINERD_VERSION=2.4.2-4~ubuntu.24.04~noble
@@ -33,7 +36,7 @@ RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d && chmod +x /usr/sbin
        acl build-essential bzip2 ca-certificates curl dnsutils file gettext git gnupg iproute2 iptables \
        iputils-ping jq kmod less libicu74 libpq-dev libssl3t64 locales lsb-release netcat-openbsd nftables nginx \
        openssh-client openssh-server openssl patchelf pigz pkg-config postgresql-client-16 procps psmisc python-is-python3 \
-       python3 python3-dev python3-pip python3-venv python3-yaml rsync shellcheck sqlite3 sudo \
+       python3 python3-dev python3-pip python3-venv python3-yaml rsync sqlite3 sudo \
        tesseract-ocr tesseract-ocr-aze tesseract-ocr-eng time tree tzdata unzip wget xz-utils zip zstd \
        fonts-freefont-ttf fonts-ipafont-gothic fonts-liberation fonts-noto-color-emoji fonts-tlwg-loma-otf \
        fonts-unifont fonts-wqy-zenhei libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 \
@@ -57,6 +60,12 @@ RUN v="NODE_SHA256_${TARGETARCH}"; a="${TARGETARCH/amd64/x64}" \
   && echo "${!v}  /tmp/node.tar.xz" | sha256sum -c - \
   && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 --no-same-owner \
        --exclude='*/CHANGELOG.md' --exclude='*/LICENSE' --exclude='*/README.md' && rm /tmp/node.tar.xz
+
+# apt-dəki 0.9 yeni qaydaları fərqli tətbiq edir — GitHub-hosted runner-dəki versiya ilə eyni olsun.
+RUN v="SHELLCHECK_SHA256_${TARGETARCH}"; a="${TARGETARCH/amd64/x86_64}"; a="${a/arm64/aarch64}" \
+  && curl -fsSL -o /tmp/sc.txz "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.${a}.tar.xz" \
+  && echo "${!v}  /tmp/sc.txz" | sha256sum -c - \
+  && tar -xJf /tmp/sc.txz -C /usr/local/bin --strip-components=1 --no-same-owner "shellcheck-v${SHELLCHECK_VERSION}/shellcheck" && rm /tmp/sc.txz
 
 RUN v="GH_SHA256_${TARGETARCH}" \
   && curl -fsSL -o /tmp/gh.deb "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${TARGETARCH}.deb" \
