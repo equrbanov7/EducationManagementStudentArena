@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# ---------------------------------------------------------------------------
+# Deploy pəncərəsi (sahib qərarı 2026-12-21)
+#
+# Repo adətən PRIVATE qalır. Deploy anında bu skript onu MÜVƏQQƏTİ public edir
+# ki, CI GitHub-un pulsuz + sürətli runner-lərində işləsin (~20-30 dəq, öz
+# serverimizin runner-lərində ~1 saat 45 dəq əvəzinə). Deploy bitən kimi repo
+# DƏRHAL yenidən private olur və CI öz runner-lərimizə (CI_RUNS_ON) qayıdır.
+#
+# Deploy job-u həmişə prod serverin öz self-hosted runner-ində işləyir — public/
+# private bundan asılı deyil. Pəncərə yalnız TEST job-larını GitHub-a keçirir.
+#
+# İSTİFADƏ:
+#   1) dəyişikliyi main-ə commit et (lokal), HƏLƏ push ETMƏ;
+#   2) scripts/ops/deploy_window.sh
+#      skript: pəncərəni açır → main-i push edir → CI+deploy-u gözləyir → bağlayır.
+#
+# TƏHLÜKƏSİZLİK: trap EXIT — skript necə bitirsə bitsin (xəta, Ctrl-C, timeout),
+# repo HƏR HALDA yenidən private edilir və CI_RUNS_ON bərpa olunur. Pəncərə qısa
+# saxlanılır ki, kod minimal müddət açıq qalsın.
+# ---------------------------------------------------------------------------
+set -uo pipefail
+
+REPO="${EMS_REPO:-equrbanov7/EducationManagementStudentArena}"
+CI_LABEL='["ems-ci"]'                     # private halda CI öz runner-lərimizə
+MAX_WAIT="${EMS_DEPLOY_MAX_WAIT:-2400}"    # ən çox 40 dəq gözlə, sonra bağla
+
+log(){ echo "[deploy-window $(date -u +%H:%M:%S)] $*"; }
+
+close_window(){
+  log "pəncərə BAĞLANIR → repo private + CI_RUNS_ON bərpa"
+  for i in 1 2 3; do
+    gh repo edit "$REPO" --visibility private --accept-visibility-change-consequences && break
+    log "private edilə bilmədi (cəhd $i) — yenidən..."; sleep 5
+  done
+  gh variable set CI_RUNS_ON --body "$CI_LABEL" -R "$REPO" 2>/dev/null || true
+  local vis; vis=$(gh repo view "$REPO" --json visibility -q .visibility 2>/dev/null || echo "?")
+  log "son vəziyyət: repo=$vis"
+  [ "$vis" = "PRIVATE" ] || log "‼️  DİQQƏT: repo PRIVATE DEYİL — ƏL İLƏ yoxla: gh repo edit $REPO --visibility private"
+}
+trap close_window EXIT
+
+# 1) Pəncərəni aç: testləri GitHub-hosted-a yönəlt, repo-nu public et
+log "pəncərə AÇILIR → CI GitHub-hosted (pulsuz), repo public"
+gh variable delete CI_RUNS_ON -R "$REPO" 2>/dev/null || true
+gh repo edit "$REPO" --visibility public --accept-visibility-change-consequences
+
+# 2) Deploy tətiyi: main-i push et (əvvəlki run id-sini yadda saxla)
+OLD=$(gh run list -R "$REPO" --workflow ci.yml --branch main --event push -L 1 --json databaseId -q '.[0].databaseId' 2>/dev/null || echo "")
+log "main push olunur..."
+git push origin main
+
+# 3) Yeni run-u tap
+RUN=""
+for i in $(seq 1 30); do
+  RUN=$(gh run list -R "$REPO" --workflow ci.yml --branch main --event push -L 1 --json databaseId -q '.[0].databaseId' 2>/dev/null || echo "")
+  [ -n "$RUN" ] && [ "$RUN" != "$OLD" ] && break
+  sleep 4
+done
+[ -n "$RUN" ] && [ "$RUN" != "$OLD" ] || { log "yeni CI run tapılmadı — pəncərə bağlanır"; exit 1; }
+log "CI run $RUN izlənir: https://github.com/$REPO/actions/runs/$RUN"
+
+# 4) CI + deploy bitənə qədər gözlə (maks MAX_WAIT)
+s=$SECONDS
+while :; do
+  read -r status conclusion < <(gh run view "$RUN" -R "$REPO" --json status,conclusion -q '.status+" "+(.conclusion//"")' 2>/dev/null || echo "? ?")
+  dep=$(gh run view "$RUN" -R "$REPO" --json jobs -q '.jobs[]|select(.name=="deploy-production")|.status+" "+(.conclusion//"")' 2>/dev/null || true)
+  if [ "$status" = "completed" ]; then log "CI bitdi: $conclusion (deploy: ${dep:-yox})"; break; fi
+  if [ "$dep" = "completed success" ]; then log "deploy UĞURLU — pəncərə bağlanır (qalan job-lar davam edə bilər)"; break; fi
+  if [ "$dep" = "completed failure" ]; then log "deploy UĞURSUZ — köhnə versiya işləməyə davam edir (təhlükəsiz)"; break; fi
+  if [ $((SECONDS-s)) -gt "$MAX_WAIT" ]; then log "TIMEOUT (${MAX_WAIT}s) — pəncərə TƏHLÜKƏSİZLİK üçün bağlanır"; break; fi
+  sleep 20
+done
+# trap close_window avtomatik işə düşür
