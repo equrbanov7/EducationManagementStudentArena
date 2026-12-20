@@ -80,7 +80,7 @@
       ],
       "beats": [
         {
-          "say": "{a}Budur, Tələbə Xidmətləri Mərkəzinin kabineti. {b}Ana səhifə günün işini göstərir: {c}sizə gələn açıq müraciətlər, {d}universitetdəki aktiv tələbələrin sayı. Qutuya basanda həmin işə keçirsiniz.",
+          "say": "{a}Budur, Tələbə Xidmətləri Mərkəzinin kabineti. {b}Ana səhifə günün işini göstərir: {c}müraciətləriniz və bu günün işləri. Kartın altındakı keçid sizi həmin bölməyə aparır.",
           "do": {
             "a": [
               {
@@ -98,12 +98,10 @@
             ],
             "c": [
               {
-                "point": "@.ems-kpi >> nth=0"
-              }
-            ],
-            "d": [
-              {
-                "point": "@.ems-kpi >> nth=1"
+                "point": {
+                  "sel": "@.dash-card >> nth=0",
+                  "fx": 0.3
+                }
               }
             ]
           }
@@ -494,8 +492,7 @@
       "covers": [
         "notifications",
         "announcements",
-        "academic-calendar",
-        "science-room"
+        "academic-calendar"
       ],
       "beats": [
         {
@@ -503,9 +500,11 @@
           "do": {
             "a": [
               {
-                "nav": {
-                  "section": "notifications"
-                }
+                "key": "Escape"
+              },
+              "top",
+              {
+                "goto": "notifications"
               },
               "top"
             ],
@@ -530,7 +529,7 @@
           }
         },
         {
-          "say": "{a}«Akademik təqvim» bayramları, {b}semestrin başlama, bitmə və imtahan tarixlərini saxlayır, cədvəl quranda ona baxın. {c}«Laboratoriya otağı»nda isə {d}müəllimlərin dərsdə göstərdiyi virtual təcrübələr var.",
+          "say": "{a}«Akademik təqvim» bayramları, {b}semestrin başlama, bitmə və imtahan tarixlərini saxlayır, iş planınızı ona görə qurun.",
           "do": {
             "a": [
               {
@@ -546,20 +545,6 @@
             "b": [
               {
                 "read": 360
-              }
-            ],
-            "c": [
-              {
-                "goto": "science-room"
-              },
-              "top"
-            ],
-            "d": [
-              {
-                "click": ".sr-door-btn >> nth=0"
-              },
-              {
-                "read": 160
               }
             ]
           }

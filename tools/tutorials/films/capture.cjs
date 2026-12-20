@@ -554,10 +554,12 @@ async function login(page, username) {
 async function prepare(browser, where) {
   const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: FRAME.scale, locale: "az-AZ", timezoneId: "Asia/Baku", reducedMotion: "reduce" });
   await context.addCookies([{ name: "django_language", value: "az", domain: new URL(BASE).hostname, path: "/" }]);
-  // Yalnız kadrı titrədən iki şey sabitləşir: axan lent öz (bir sətirlik) görünüşündə dayanır, AI ipucu sönülü qalır.
+  // Kadrı titrədən iki şey sabitləşir, birdəfəlik parol gizlənir: axan lent öz (bir sətirlik) görünüşündə dayanır, AI ipucu sönülü qalır.
   await context.addInitScript(() => {
     const sheet = new CSSStyleSheet();
-    sheet.replaceSync(".jd2-kmarquee__track{white-space:nowrap!important;animation:none!important}#ai-bot-tooltip{display:none!important}");
+    sheet.replaceSync(".jd2-kmarquee__track{white-space:nowrap!important;animation:none!important}#ai-bot-tooltip{display:none!important}"
+      // Birdəfəlik parol kadrda oxunmamalıdır: dəyəri bulanıqlaşır, yeri görünür qalır.
+      + "[data-rimc-done-password],[data-rim-password-value]{filter:blur(9px)!important;user-select:none}");
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
     // Qısa menyuda bütün qruplar açıq gəlir və menyu məzmundan uzun olur: aşağıdakı bəndə gedəndə səhifə boş qalır.
     // İstifadəçinin qrupları yığdığı hal yaddaşa yazılır; film lazım olan qrupu kadrda özü açır.
