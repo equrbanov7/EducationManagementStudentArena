@@ -24,8 +24,10 @@ check "host şəbəkəli daxili konteyner" run docker run --rm --network host al
 check "internet (github.com:443)" tcp github.com 443
 
 host_ips="${EMS_CI_HOST_IPS:-}"
+n=0
 for ip in ${host_ips//,/ }; do
-  for port in 22 80 443 5432 6379 9090; do refuse "host $ip:$port bağlıdır" tcp "$ip" "$port"; done
+  n=$((n + 1))
+  for port in 22 80 443 5432 6379 9090; do refuse "host ünvanı #$n, port $port bağlıdır" tcp "$ip" "$port"; done
 done
 refuse "konteynerdən host bağlıdır" run docker run --rm alpine:3.22 sh -c "nc -z -w 4 ${host_ips%%,*} 80"
 refuse "metadata 169.254.169.254" tcp 169.254.169.254 80

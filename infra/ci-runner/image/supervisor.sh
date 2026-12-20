@@ -7,19 +7,23 @@ RUNNER_DIR=/home/runner/actions-runner
 CONTROL=/run/ems-ci/control
 MIN_FREE_GB="${EMS_CI_MIN_FREE_GB:-30}"        # host-da bundan az boş yer → yeni job götürülmür
 ABORT_FREE_GB="${EMS_CI_ABORT_FREE_GB:-20}"    # bundan az → gedən job da dayandırılır
-BUDGET_MB="${EMS_CI_BUDGET_MB:-10240}"         # bu runner-in /data büdcəsi
+BUDGET_MB="${EMS_CI_BUDGET_MB:-14336}"         # bir job-un disk tavanı (aşsa kəsilir)
+KEEP_MB="${EMS_CI_KEEP_MB:-5120}"              # job-lar arasında qala bilən keş
 
 log() { echo "[ems-ci $(date -u +%H:%M:%S)] $*"; }
-as_runner() {
-  env -i HOME=/home/runner USER=runner LOGNAME=runner SHELL=/bin/bash LANG=C.UTF-8 TZ=UTC \
+# exec — fonda işə salanda $! birbaşa run.sh olsun (siqnal aralıq subshell-də itməsin).
+runner_exec() {
+  exec env -i HOME=/home/runner USER=runner LOGNAME=runner SHELL=/bin/bash LANG=C.UTF-8 TZ=UTC \
     PATH=/home/runner/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     ImageOS=ubuntu24 AGENT_TOOLSDIRECTORY=/opt/hostedtoolcache RUNNER_TOOL_CACHE=/opt/hostedtoolcache \
     ACTIONS_RUNNER_HOOK_JOB_STARTED=/opt/ems-ci/job-started.sh RUNNER_MANUALLY_TRAP_SIG=1 \
     ${TOKEN:+ACTIONS_RUNNER_INPUT_TOKEN="$TOKEN"} \
     setpriv --reuid 1001 --regid 1001 --init-groups -- "$@"
 }
+as_runner() { ( runner_exec "$@" ); }
 free_gb() { df -BG --output=avail /var/lib/docker | tail -n1 | tr -dc 0-9; }
-used_data_mb() { du -sm --one-file-system /var/lib/docker /home/runner/work /opt/hostedtoolcache /tmp 2>/dev/null | awk '{s+=$1} END {print s+0}'; }
+# /data bütövlükdə (Docker, iş qovluğu, alətlər, /tmp, rootfs-ə yazılanlar) + runner proqramı.
+used_data_mb() { du -sm --one-file-system /run/ems-ci/data "$RUNNER_DIR" 2>/dev/null | awk '{s+=$1} END {print s+0}'; }
 busy() { pgrep -x Runner.Worker >/dev/null; }
 
 # Image-dəki runner yenidirsə binarlar yenilənir; GitHub-un öz avto-yeniləməsi state həcmində qalır
@@ -92,8 +96,8 @@ while why="$(closed)"; do
 done
 
 used="$(used_data_mb)"
-if [ "$used" -gt $((BUDGET_MB * 6 / 10)) ]; then
-  log "keş ${used} MB (büdcə ${BUDGET_MB} MB) — daxili Docker məlumatı silinir"
+if [ "$used" -gt "$KEEP_MB" ]; then
+  log "keş ${used} MB > ${KEEP_MB} MB — daxili Docker məlumatı silinir"
   find /var/lib/docker /home/runner/work -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 fi
 start_docker
@@ -101,9 +105,11 @@ clean_docker
 
 cd "$RUNNER_DIR"
 started=$SECONDS
-as_runner ./run.sh --once &
+set -m   # iş nəzarətisiz bash fon prosesinə SIGINT-i «ignore» edir və runner səliqəli dayana bilmir
+runner_exec ./run.sh --once &
 listener=$!
-trap 'kill -INT "$listener" 2>/dev/null || true' TERM INT
+set +m
+trap 'kill -TERM "$listener" 2>/dev/null || true' TERM INT
 
 # Nəzarətçi: pauza/disk qapısı boş listener-i dayandırır; büdcə və ya kritik disk gedən job-u kəsir.
 (
@@ -117,7 +123,7 @@ trap 'kill -INT "$listener" 2>/dev/null || true' TERM INT
     fi
     [ -n "$reason" ] || continue
     log "runner dayandırılır: $reason"
-    kill -INT "$listener" 2>/dev/null || true
+    kill -TERM "$listener" 2>/dev/null || true
     sleep 45
     pkill -KILL -u 1001 2>/dev/null || true
     exit 0

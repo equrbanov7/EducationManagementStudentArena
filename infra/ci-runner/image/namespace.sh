@@ -24,6 +24,7 @@ bind /data/work /home/runner/work
 bind /data/tools /opt/hostedtoolcache
 bind /state/runner /home/runner/actions-runner
 bind /state/control /run/ems-ci/control
+bind /data /run/ems-ci/data   # yalnız disk büdcəsini ölçmək üçün
 # dockerd --rootless rootlesskit API-sini tələb edir; `--port-driver=none` olduğundan o, çölə port aça bilmir.
 bind "$ROOTLESSKIT_STATE_DIR" "$ROOTLESSKIT_STATE_DIR"
 cp --remove-destination /etc/resolv.conf "$new/etc/resolv.conf"

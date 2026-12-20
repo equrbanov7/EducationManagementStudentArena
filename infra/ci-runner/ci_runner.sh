@@ -24,9 +24,9 @@ RUNNERS="${EMS_CI_RUNNERS:-4}"
 TOTAL_CPU_PCT=800
 TOTAL_MEM_MB=16384
 TOTAL_DISK_MB=40960
-IMAGE_RESERVE_MB=5120
-TOTAL_READ_MBPS=160
-TOTAL_WRITE_MBPS=80
+JOB_DISK_MB=14336      # prod-smoke: image qurma + tam yığın ölçülüb (README)
+TOTAL_READ_MBPS=240
+TOTAL_WRITE_MBPS=120
 MIN_FREE_GB=30
 
 die() { echo "ci-runner: $*" >&2; exit 1; }
@@ -57,7 +57,7 @@ probe() {
   for p in rootlesskit podman crun; do [ -e "/etc/apparmor.d/$p" ] && echo "apparmor profil faylı: $p"; done
   if compgen -G '/sys/fs/cgroup/*/io.weight' >/dev/null; then echo "io.weight: var"; else echo "io.weight: yoxdur (yalnız io.max tavanı)"; fi
   echo "disk cihazı (io.max üçün): $(io_device || echo tapılmadı)"
-  ip -4 route show | awk '{print "route:", $1, $2, $3}'
+  if ip -4 route show | grep -q '192\.168\.213\.'; then echo "$SUBNET: artıq istifadə olunur"; else echo "$SUBNET: boşdur"; fi
 }
 
 # Docker-in diskinin BÜTÖV blok cihazı (io.max bölmə/partition üçün işləmir).
@@ -88,7 +88,7 @@ build_args() {
     --sysctl net.ipv6.conf.all.disable_ipv6=1
     --cpus "$cpu" --cpu-shares 2 --memory "$mem" --memory-swap "$mem" --pids-limit 4096 --oom-score-adj 1000
     --log-driver json-file --log-opt max-size=5m --log-opt max-file=2
-    -e "EMS_CI_MIN_FREE_GB=$MIN_FREE_GB" -e "EMS_CI_BUDGET_MB=$(((TOTAL_DISK_MB - IMAGE_RESERVE_MB) / RUNNERS))"
+    -e "EMS_CI_MIN_FREE_GB=$MIN_FREE_GB" -e "EMS_CI_BUDGET_MB=$JOB_DISK_MB" -e "EMS_CI_KEEP_MB=$((TOTAL_DISK_MB / 2 / RUNNERS))"
     -e "EMS_CI_BLOCK_ALSO=$(site_ips)"
   )
   if dev="$(io_device)"; then
@@ -123,7 +123,8 @@ apparmor_profile() {
 }
 
 site_ips() { getent ahostsv4 "$SITE_HOST" 2>/dev/null | awk '{print $1}' | sort -u | paste -sd, - || true; }
-host_ips() { hostname -I | tr ' ' '\n' | grep -E '^[0-9.]+$' | sort -u | head -n 4 | paste -sd, -; }
+# Host-un əsas ünvanı + CI körpüsünün host tərəfi (ünvanlar jurnala yazılmır — repo ictimai ola bilər).
+host_ips() { { ip -4 route get 1.1.1.1 | sed -n 's/.* src \([0-9.]*\).*/\1/p'; echo 192.168.213.1; } | paste -sd, -; }
 
 build_image() {
   docker image inspect "$IMAGE" >/dev/null 2>&1 && { echo "image hazırdır: $IMAGE"; return; }
@@ -207,15 +208,20 @@ install() {
 }
 
 each() { local n; for n in $(owned_containers); do "$@" "$n"; done; }
-pause_one() { docker exec -u 880000 "$1" touch /state/control/paused && echo "$1: pauza (gedən job bitir, yenisi götürülmür)"; }
+# Pauza bayrağı state həcminə yazılır (docker exec yox): konteyner iki job arasında restart olanda da işləyir.
+control() {
+  docker run --rm --label "$LABEL=1" --network none --cap-drop ALL -u 880000 -v "$1-state:/state" --entrypoint /bin/sh \
+    "$(docker container inspect --format '{{.Config.Image}}' "$1")" -c "mkdir -p /state/control && $2"
+}
+pause_one() { control "$1" "touch /state/control/paused"; echo "$1: pauza (gedən job bitir, yenisi götürülmür)"; }
 stop_one() { docker stop -t 60 "$1" >/dev/null && echo "$1: dayandırıldı (gedən job kəsildi)"; }
-resume_one() { docker start "$1" >/dev/null; docker exec -u 880000 "$1" rm -f /state/control/paused; echo "$1: davam edir"; }
+resume_one() { control "$1" "rm -f /state/control/paused"; docker start "$1" >/dev/null; echo "$1: davam edir"; }
 
 status() {
   local n
   docker ps -a --filter "label=$LABEL=1" --format 'table {{.Names}}\t{{.Status}}\t{{.Image}}'
   for n in $(owned_containers); do
-    echo "── $n: $(docker exec -u 880000 "$n" sh -c '[ -e /state/control/paused ] && echo PAUZA || echo aktiv' 2>/dev/null || echo dayanıb); restart sayı $(docker inspect --format '{{.RestartCount}}' "$n")"
+    echo "── $n: $(control "$n" 'if [ -e /state/control/paused ]; then echo PAUZA; else echo aktiv; fi'); restart sayı $(docker inspect --format '{{.RestartCount}}' "$n")"
     docker logs --tail 4 "$n" 2>&1 | sed 's/^/   /'
   done
   each docker stats --no-stream --format '{{.Name}} cpu={{.CPUPerc}} mem={{.MemUsage}} pids={{.PIDs}}'

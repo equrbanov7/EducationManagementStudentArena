@@ -10,7 +10,7 @@ mode="${1:-run}"
 nft -f - <<'NFT'
 table inet ems_ci {
   set blocked4 {
-    type ipv4_addr; flags interval
+    type ipv4_addr; flags interval; auto-merge
     elements = { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12,
                  192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 }
   }

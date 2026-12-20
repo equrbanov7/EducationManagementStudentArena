@@ -68,8 +68,9 @@ def test_runner_container_is_not_privileged_and_never_sees_the_host():
         assert forbidden not in script, forbidden
     assert "--cap-drop ALL" in script and "--read-only" in script
     assert set(re.findall(r"--cap-add (\w+)", script)) == {"NET_ADMIN", "SETUID", "SETGID", "SETPCAP"}
-    assert set(re.findall(r'-v "?([^: "]+)', script)) <= {"$n-data", "$n-state", "$1-state", "ems-ci-selftest-data"} | {
-        "ems-ci-selftest-state"
+    assert set(re.findall(r'-v "?([^: "]+):/', script)) <= {"$n-data", "$n-state", "$1-state"} | {
+        "ems-ci-selftest-data",
+        "ems-ci-selftest-state",
     }
     assert not re.search(r"docker \w+ prune|system prune", script), "host daemon-da prune qadağandır"
 
