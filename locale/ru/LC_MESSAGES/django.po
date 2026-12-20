@@ -134883,3 +134883,23 @@ msgstr "Студенты уже сдавали этот экзамен (попы
 msgctxt "exams.service.mixed_split"
 msgid "«Test + Yazılı» imtahan üçün aktiv sual çatmır. Test: {choice} (lazımdır: {choice_needed}), yazılı: {written} (lazımdır: {written_needed})."
 msgstr "Для экзамена «Тест + Письменный» не хватает активных вопросов. Тестовых: {choice} (нужно: {choice_needed}), письменных: {written} (нужно: {written_needed})."
+
+msgctxt "applications"
+msgid "Müraciətin göndəriləcəyi şöbəni siyahıdan seçin."
+msgstr "Выберите в списке отдел, в который нужно направить обращение."
+
+msgctxt "applications"
+msgid "Yönləndirmə qeydi ən azı {min} simvol olmalıdır."
+msgstr "Примечание к перенаправлению должно содержать не менее {min} символов."
+
+msgctxt "applications"
+msgid "Müraciətin növünü seçin."
+msgstr "Выберите тип обращения."
+
+msgctxt "applications"
+msgid "Mövzu ən azı {min} simvol olmalıdır."
+msgstr "Тема должна содержать не менее {min} символов."
+
+msgctxt "applications"
+msgid "Müraciətin mətni ən azı {min} simvol olmalıdır."
+msgstr "Текст обращения должен содержать не менее {min} символов."

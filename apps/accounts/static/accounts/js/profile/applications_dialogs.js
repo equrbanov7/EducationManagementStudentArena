@@ -42,6 +42,8 @@
             })
             .join("");
         list.hidden = false;
+        // Siyahı pəncərənin başındadır: aşağı sürüşdürülübsə səhv görünmürdü, düymə «işləmir» sayılırdı (MR-001995).
+        if (list.scrollIntoView) { list.scrollIntoView({ block: "center" }); }
     }
 
     function open(name) {
@@ -249,6 +251,11 @@
         body.classList.toggle("is-invalid", badBody);
         if (badSubject || badBody || (box.__mode !== "resubmit" && !box.__kind)) {
             counter(box);
+            showErrors(box, [
+                box.__mode !== "resubmit" && !box.__kind && NS.t("selectKind"),
+                badSubject && NS.t("subjectShort", { min: NS.rules.subject }),
+                badBody && NS.t("bodyShort", { min: NS.rules.body }),
+            ].filter(Boolean));
             return;
         }
         if (box.__mode === "resubmit") {
@@ -328,9 +335,15 @@
         var box = dialog("forward");
         var note = box.querySelector("[data-apx-note]").value.trim();
         if (!box.__unit || note.length < NS.rules.note) {
-            showErrors(box, [NS.t("counterShort", { min: NS.rules.note, n: note.length })]);
+            showErrors(box, [
+                !box.__unit && NS.t("selectUnit"),
+                note.length < NS.rules.note && NS.t("forwardNoteShort", { min: NS.rules.note }),
+            ].filter(Boolean));
             return;
         }
+        showErrors(box, []);
+        var button = box.querySelector("[data-apx-forward-send]");
+        button.disabled = true; // ikinci klik eyni müraciəti iki dəfə göndərməsin
         var keep = box.querySelector("[data-apx-keep]").checked;
         NS.submitAction(box.__app.id, "forward", {
             target_unit: box.__unit,
@@ -351,9 +364,8 @@
                         : NS.t("toastForwardedOnly", { no: app.number, unit: unit })
                 );
             })
-            .catch(function (error) {
-                showErrors(box, NS.errorList(error));
-            });
+            .catch(function (error) { showErrors(box, NS.errorList(error)); })
+            .then(function () { button.disabled = false; });
     }
 
     /* ── Səbəb dialoqu (qaytar / ləğv et / məlumat göndər) ──────────────── */
@@ -429,10 +441,7 @@
     function sendAssign() {
         var box = dialog("assign");
         var select = box.querySelector("[data-apx-assignee]");
-        if (!select.value) {
-            showErrors(box, [NS.t("noAssignee")]);
-            return;
-        }
+        if (!select.value) { showErrors(box, [NS.t("noAssignee")]); return; }
         NS.submitAction(box.__app.id, "assign", {
             assignee: select.value,
             text: box.querySelector("[data-apx-note]").value.trim(),
@@ -521,6 +530,7 @@
         window.EMSDelegate.on("click", "[data-apx-pick-unit]", function (event, node) {
             var box = node.closest("[data-apx-dialog]");
             box.__unit = node.getAttribute("data-apx-pick-unit");
+            showErrors(box, []);
             if (NS.recipientPicker) { NS.recipientPicker(box, (NS.catalog.units || []).filter(function (unit) { return unit.code === box.__unit; })[0]); }
             box.querySelectorAll("[data-apx-pick-unit]").forEach(function (option) {
                 option.setAttribute("aria-selected", option === node ? "true" : "false");

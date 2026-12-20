@@ -134680,3 +134680,23 @@ msgstr "Students have already taken this exam (attempts: {count}) — its type c
 msgctxt "exams.service.mixed_split"
 msgid "«Test + Yazılı» imtahan üçün aktiv sual çatmır. Test: {choice} (lazımdır: {choice_needed}), yazılı: {written} (lazımdır: {written_needed})."
 msgstr "There are not enough active questions for a “Test + Written” exam. Test: {choice} (needed: {choice_needed}), written: {written} (needed: {written_needed})."
+
+msgctxt "applications"
+msgid "Müraciətin göndəriləcəyi şöbəni siyahıdan seçin."
+msgstr "Choose the department to send the request to."
+
+msgctxt "applications"
+msgid "Yönləndirmə qeydi ən azı {min} simvol olmalıdır."
+msgstr "The forwarding note must be at least {min} characters long."
+
+msgctxt "applications"
+msgid "Müraciətin növünü seçin."
+msgstr "Choose the type of the request."
+
+msgctxt "applications"
+msgid "Mövzu ən azı {min} simvol olmalıdır."
+msgstr "The subject must be at least {min} characters long."
+
+msgctxt "applications"
+msgid "Müraciətin mətni ən azı {min} simvol olmalıdır."
+msgstr "The text of the request must be at least {min} characters long."

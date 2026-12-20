@@ -133861,3 +133861,23 @@ msgstr "Bu imtahanı artıq tələbələr yazıb (cəhd sayı: {count}) — növ
 msgctxt "exams.service.mixed_split"
 msgid "«Test + Yazılı» imtahan üçün aktiv sual çatmır. Test: {choice} (lazımdır: {choice_needed}), yazılı: {written} (lazımdır: {written_needed})."
 msgstr "«Test + Yazılı» imtahan üçün aktiv sual çatmır. Test: {choice} (lazımdır: {choice_needed}), yazılı: {written} (lazımdır: {written_needed})."
+
+msgctxt "applications"
+msgid "Müraciətin göndəriləcəyi şöbəni siyahıdan seçin."
+msgstr "Müraciətin göndəriləcəyi şöbəni siyahıdan seçin."
+
+msgctxt "applications"
+msgid "Yönləndirmə qeydi ən azı {min} simvol olmalıdır."
+msgstr "Yönləndirmə qeydi ən azı {min} simvol olmalıdır."
+
+msgctxt "applications"
+msgid "Müraciətin növünü seçin."
+msgstr "Müraciətin növünü seçin."
+
+msgctxt "applications"
+msgid "Mövzu ən azı {min} simvol olmalıdır."
+msgstr "Mövzu ən azı {min} simvol olmalıdır."
+
+msgctxt "applications"
+msgid "Müraciətin mətni ən azı {min} simvol olmalıdır."
+msgstr "Müraciətin mətni ən azı {min} simvol olmalıdır."

@@ -136365,3 +136365,23 @@ msgstr "Studierende haben diese Prüfung bereits geschrieben (Versuche: {count})
 msgctxt "exams.service.mixed_split"
 msgid "«Test + Yazılı» imtahan üçün aktiv sual çatmır. Test: {choice} (lazımdır: {choice_needed}), yazılı: {written} (lazımdır: {written_needed})."
 msgstr "Für eine Prüfung „Test + Schriftlich“ fehlen aktive Fragen. Test: {choice} (benötigt: {choice_needed}), schriftlich: {written} (benötigt: {written_needed})."
+
+msgctxt "applications"
+msgid "Müraciətin göndəriləcəyi şöbəni siyahıdan seçin."
+msgstr "Wählen Sie in der Liste die Abteilung aus, an die die Anfrage gehen soll."
+
+msgctxt "applications"
+msgid "Yönləndirmə qeydi ən azı {min} simvol olmalıdır."
+msgstr "Die Notiz zur Weiterleitung muss mindestens {min} Zeichen lang sein."
+
+msgctxt "applications"
+msgid "Müraciətin növünü seçin."
+msgstr "Wählen Sie die Art der Anfrage aus."
+
+msgctxt "applications"
+msgid "Mövzu ən azı {min} simvol olmalıdır."
+msgstr "Der Betreff muss mindestens {min} Zeichen lang sein."
+
+msgctxt "applications"
+msgid "Müraciətin mətni ən azı {min} simvol olmalıdır."
+msgstr "Der Text der Anfrage muss mindestens {min} Zeichen lang sein."

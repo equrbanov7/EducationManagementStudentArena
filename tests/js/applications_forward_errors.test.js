@@ -1,0 +1,95 @@
+"use strict";
+/* «Yönləndir» basılır, heç nə olmur (sahib 2026-12-20, MR-001995): şöbə seçilməyəndə səhv mesajı həm yanlış idi
+ * («Ən azı 10 simvol — hazırda 77»), həm də sürüşdürülmüş pəncərənin görünməyən başında qalırdı. */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs"), path = require("node:path");
+const { JSDOM } = require("jsdom");
+const base = path.resolve(__dirname, "../../apps/accounts/static/accounts/js/profile");
+const read = name => fs.readFileSync(path.join(base, name), "utf8");
+const wait = () => new Promise(resolve => setTimeout(resolve, 80));
+const NOTE = "Salam. Zəhmət olmasa, qeyd olunan müraciətə baxaraq müvafiq tədbir görəsiniz.";
+
+async function setup(submit) {
+    const dom = new JSDOM('<div data-apx-dialog="forward" hidden><div class="apx-dlg__panel">' +
+        '<div data-apx-forward-sub></div><ul data-apx-errors hidden></ul><div data-apx-unit-list></div>' +
+        '<textarea data-apx-note></textarea><input type="checkbox" data-apx-keep>' +
+        '<button data-apx-forward-send></button></div></div>' +
+        '<div data-apx-dialog="create" hidden><div class="apx-dlg__panel"><ul data-apx-errors hidden></ul>' +
+        '<input data-apx-subject><textarea data-apx-body></textarea><div data-apx-counter></div>' +
+        '<button data-apx-create-send></button></div></div>', { runScripts: "outside-only" });
+    const w = dom.window;
+    const scrolled = [];
+    w.HTMLElement.prototype.scrollIntoView = function () { scrolled.push(this); };
+    w.eval(read("applications_core.js"));
+    const ns = w.EMSApplications;
+    ns.root = w.document.body;
+    ns.rules = { note: 10, subject: 5, body: 20 };
+    ns.api = {};
+    ns.toast = () => {};
+    ns.i18n = { selectUnit: "Şöbəni seçin", forwardNoteShort: "Qeyd qısadır", selectKind: "Növü seçin",
+        subjectShort: "Mövzu qısadır", bodyShort: "Mətn qısadır", error: "Xəta" };
+    ns.catalog = { units: [{ code: "imtahan", name: "İmtahan Mərkəzi", note: "" }, { code: "rim", name: "RİM", note: "" }] };
+    w.EMSReady = {};
+    w.EMSDelegate = { on: (type, selector, callback) => w.document.addEventListener(type, event => {
+        const node = event.target.closest(selector);
+        if (node) callback(event, node);
+    }) };
+    const calls = [];
+    ns.submitAction = (id, action, fields) => { calls.push({ id, action, fields }); return submit(); };
+    w.eval(read("applications_dialogs.js"));
+    await wait();
+    ns.dialogs.openForward({ id: "a1", number: "MR-1", subject: "Mövzu", current_unit: { code: "rim" } });
+    const box = w.document.querySelector('[data-apx-dialog="forward"]');
+    return { w, ns, box, calls, scrolled, errors: box.querySelector("[data-apx-errors]"),
+        note: box.querySelector("[data-apx-note]"), send: box.querySelector("[data-apx-forward-send]") };
+}
+
+test("no department chosen: the message names the department and is scrolled into view", async () => {
+    const { calls, scrolled, errors, note, send } = await setup(() => Promise.resolve());
+    note.value = NOTE;
+    send.click();
+    assert.equal(calls.length, 0);
+    assert.equal(errors.textContent, "Şöbəni seçin");
+    assert.equal(scrolled.at(-1), errors);
+});
+
+test("choosing the department clears the error and sends once", async () => {
+    let finish;
+    const { box, calls, errors, note, send } = await setup(() => new Promise(resolve => { finish = resolve; }));
+    note.value = NOTE;
+    send.click();
+    box.querySelector('[data-apx-pick-unit="imtahan"]').click();
+    assert.equal(errors.hidden, true);
+    send.click();
+    send.click();
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].fields.target_unit, "imtahan");
+    finish({ number: "MR-1", current_unit: { name: "İmtahan Mərkəzi" } });
+    await wait();
+    assert.equal(box.hidden, true);
+    assert.equal(send.disabled, false);
+});
+
+test("a server refusal is shown and the button works again", async () => {
+    const { box, scrolled, errors, note, send } = await setup(() =>
+        Promise.reject(Object.assign(new Error("x"), { payload: { errors: { scope: ["Kafedranı seçin."] } } })));
+    note.value = NOTE;
+    box.querySelector('[data-apx-pick-unit="imtahan"]').click();
+    send.click();
+    await wait();
+    assert.equal(box.hidden, false);
+    assert.equal(errors.textContent, "Kafedranı seçin.");
+    assert.equal(scrolled.at(-1), errors);
+    assert.equal(send.disabled, false);
+});
+
+test("new request: pressing send without a type says what is missing", async () => {
+    const { w } = await setup(() => Promise.resolve());
+    const box = w.document.querySelector('[data-apx-dialog="create"]');
+    box.querySelector("[data-apx-subject]").value = "Uzun mövzu";
+    box.querySelector("[data-apx-body]").value = "Bu kifayət qədər uzun müraciət mətnidir.";
+    box.__mode = "create";
+    box.querySelector("[data-apx-create-send]").click();
+    assert.equal(box.querySelector("[data-apx-errors]").textContent, "Növü seçin");
+});

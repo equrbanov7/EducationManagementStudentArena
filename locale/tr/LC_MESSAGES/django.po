@@ -133771,3 +133771,23 @@ msgstr "Öğrenciler bu sınava zaten girdi (deneme sayısı: {count}) — tür�
 msgctxt "exams.service.mixed_split"
 msgid "«Test + Yazılı» imtahan üçün aktiv sual çatmır. Test: {choice} (lazımdır: {choice_needed}), yazılı: {written} (lazımdır: {written_needed})."
 msgstr "«Test + Yazılı sınav» için yeterli aktif soru yok. Test: {choice} (gereken: {choice_needed}), yazılı: {written} (gereken: {written_needed})."
+
+msgctxt "applications"
+msgid "Müraciətin göndəriləcəyi şöbəni siyahıdan seçin."
+msgstr "Başvurunun gönderileceği birimi listeden seçin."
+
+msgctxt "applications"
+msgid "Yönləndirmə qeydi ən azı {min} simvol olmalıdır."
+msgstr "Yönlendirme notu en az {min} karakter olmalıdır."
+
+msgctxt "applications"
+msgid "Müraciətin növünü seçin."
+msgstr "Başvurunun türünü seçin."
+
+msgctxt "applications"
+msgid "Mövzu ən azı {min} simvol olmalıdır."
+msgstr "Konu en az {min} karakter olmalıdır."
+
+msgctxt "applications"
+msgid "Müraciətin mətni ən azı {min} simvol olmalıdır."
+msgstr "Başvuru metni en az {min} karakter olmalıdır."
