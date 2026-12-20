@@ -1,0 +1,746 @@
+{
+  "name": "tour-telebe-xidmeti",
+  "title": "Tələbə Xidmətləri Mərkəzi — kabinetə ümumi baxış",
+  "audience": "Tələbə Xidmətləri Mərkəzi",
+  "summary": "Tələbə Xidmətləri Mərkəzi kabineti başdan-başa, hər iş addım-addım, canlı.",
+  "role": "telebe-xidmeti",
+  "user": "telebe.xidmeti",
+  "chapters": [
+    {
+      "id": "intro",
+      "section": "dashboard",
+      "title": "Bu kabinetdə nələr edə bilərsiniz",
+      "covers": [],
+      "slide": {
+        "title": "Tələbə Xidmətləri Mərkəzi kabineti",
+        "role": "Tələbə Xidmətləri Mərkəzi",
+        "lead": "Bu kabinetdə nələr edə bilərsiniz",
+        "cards": [
+          {
+            "mark": "a",
+            "icon": "fa-inbox",
+            "title": "Müraciətlər",
+            "text": "Cavab vermək"
+          },
+          {
+            "mark": "b",
+            "icon": "fa-file-circle-check",
+            "title": "Arayış",
+            "text": "QR kodlu sənəd"
+          },
+          {
+            "mark": "c",
+            "icon": "fa-file-lines",
+            "title": "Transkript",
+            "text": "Bütün ballar"
+          },
+          {
+            "mark": "d",
+            "icon": "fa-user-graduate",
+            "title": "Tələbə qəbulu",
+            "text": "Tək və ya siyahı"
+          },
+          {
+            "mark": "e",
+            "icon": "fa-address-book",
+            "title": "Tələbə reyestri",
+            "text": "Kart və əmrlər"
+          },
+          {
+            "mark": "f",
+            "icon": "fa-qrcode",
+            "title": "Sənəd yoxlaması",
+            "text": "Həqiqidirmi?"
+          },
+          {
+            "mark": "g",
+            "icon": "fa-chart-column",
+            "title": "Statistika",
+            "text": "Ümumi rəqəmlər"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "{o}Salam! Bu videoda Tələbə Xidmətləri Mərkəzinin kabinetini birlikdə işlədəcəyik. Əvvəlcə qısaca deyim, burada nələr edə bilərsiniz. {a}Tələbələrin müraciətlərinə cavab verir, {b}arayış və {c}transkript hazırlayırsınız.",
+          "do": {}
+        },
+        {
+          "say": "{d}Yeni tələbənin qəbul formasını doldurur, {e}reyestrdə kartını aparırsınız. {f}Sənədin həqiqiliyi QR kodla yoxlanır, {g}ümumi rəqəmlər də burada. İndi hamısını bir-bir edək.",
+          "do": {}
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "section": "dashboard",
+      "title": "Kabinetlə tanışlıq",
+      "covers": [
+        "dashboard"
+      ],
+      "beats": [
+        {
+          "say": "{a}Budur, Tələbə Xidmətləri Mərkəzinin kabineti. {b}Ana səhifə günün işini göstərir: {c}sizə gələn açıq müraciətlər, {d}universitetdəki aktiv tələbələrin sayı. Qutuya basanda həmin işə keçirsiniz.",
+          "do": {
+            "a": [
+              {
+                "read": 120
+              }
+            ],
+            "b": [
+              "top",
+              {
+                "glide": {
+                  "x": 720,
+                  "y": 300
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": "@.ems-kpi >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "point": "@.ems-kpi >> nth=1"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Solda isə bütün bölmələr qruplarla düzülüb. {b}Gəlin işləri bir-bir, elə burada, canlı edək.",
+          "do": {
+            "a": [
+              {
+                "point": {
+                  "sel": "#profileSidebar .sidebar-menu-link >> nth=3",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 330
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "applications",
+      "section": "applications",
+      "title": "Arayış sorğusu",
+      "covers": [
+        "applications"
+      ],
+      "beats": [
+        {
+          "say": "Gün müraciətlərdən başlayır. {a}«Müraciətlərim»də bir yeni sorğu var. {b}Rəşad Örnəkli iş yerinə təqdim etmək üçün təhsil arayışı istəyir. {c}Açıb oxuyuram.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "applications"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": {
+                  "sel": ".apx-row:has-text(\"Təhsil haqqında arayış\") >> nth=0",
+                  "fx": 0.3
+                }
+              }
+            ],
+            "c": [
+              {
+                "click": {
+                  "sel": ".apx-row:has-text(\"Təhsil haqqında arayış\") >> nth=0",
+                  "fx": 0.3
+                }
+              },
+              {
+                "read": 160
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Arayışı hazırlayıb sonra cavab yazacağam. {b}Pəncərəni bağlayıram.",
+          "do": {
+            "a": [
+              {
+                "glide": {
+                  "x": 900,
+                  "y": 420
+                }
+              }
+            ],
+            "b": [
+              {
+                "click": ".apx-modal__close"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "registry",
+      "section": "student-registry",
+      "title": "Arayış və transkript hazırlamaq",
+      "covers": [
+        "student-registry"
+      ],
+      "beats": [
+        {
+          "say": "Rəsmi sənədlər {a}«Tələbə reyestri»ndən verilir. {b}Tələbəni adı ilə tapıram. {c}«Kart» qəbul məlumatını və təhsil formasını göstərir.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "student-registry"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#f-sr_q",
+                  "text": "Rəşad Örnəkli"
+                }
+              },
+              {
+                "key": "Enter"
+              }
+            ],
+            "c": [
+              {
+                "click": "@button:has-text(\"Kart\") >> nth=0"
+              },
+              {
+                "glide": {
+                  "x": 1000,
+                  "y": 420
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Arayış ver», {b}hara təqdim olunacağını yazıram, {c}«Arayışı hazırla». {d}QR kodlu PDF yükləndi. {e}«Transkript yüklə» isə bütün ballar və kreditlərlə möhürlü sənəd verir.",
+          "do": {
+            "a": [
+              {
+                "click": ".ems-drawer__x"
+              },
+              {
+                "click": "@button:has-text(\"Arayış ver\") >> nth=0"
+              }
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": ".ems-dialog input[placeholder*=\"komissarlığına\"]",
+                  "text": "İş yerinə təqdim etmək üçün",
+                  "step": 2
+                }
+              }
+            ],
+            "c": [
+              {
+                "click": ".ems-dialog :is(a,button):has-text(\"Arayışı hazırla\")"
+              }
+            ],
+            "d": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 420
+                }
+              },
+              {
+                "key": "Escape"
+              }
+            ],
+            "e": [
+              {
+                "point": "@a:has-text(\"Transkript yüklə\") >> nth=0"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "section": "applications",
+      "title": "Cavab yazıb bağlamaq",
+      "covers": [
+        "applications"
+      ],
+      "beats": [
+        {
+          "say": "{a}Müraciətə qayıdıram, {b}«Cavab ver», {c}arayışın hazır olduğunu yazıram və {d}«Həll olundu, bağla». {e}Tələbə cavabı öz kabinetində dərhal görür.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "applications"
+                }
+              },
+              "top",
+              {
+                "click": {
+                  "sel": ".apx-row:has-text(\"Təhsil haqqında arayış\") >> nth=0",
+                  "fx": 0.3
+                }
+              }
+            ],
+            "b": [
+              {
+                "click": "text=/Cavab ver/ >> nth=-1"
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#apx-reply",
+                  "text": "Salam. Arayışınız hazırdır, Tələbə Xidmətləri Mərkəzindən götürə bilərsiniz.",
+                  "step": 3
+                }
+              }
+            ],
+            "d": [
+              {
+                "click": "button:has-text(\"Həll olundu\") >> nth=0"
+              }
+            ],
+            "e": [
+              {
+                "expect": "Həll olunub"
+              },
+              {
+                "glide": {
+                  "x": 700,
+                  "y": 420
+                }
+              },
+              {
+                "click": ".apx-modal__close"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "admission",
+      "section": "student-admission",
+      "title": "Tələbə qəbulu",
+      "covers": [
+        "student-admission"
+      ],
+      "beats": [
+        {
+          "say": "Yeni tələbələr {a}«Tələbə qəbulu»ndan sistemə düşür. Qəbul siyahısını Excel ilə yükləyəndə {b}sistem əvvəlcə quru yoxlama edir: təkrar, ixtisas kodu, sənəd. {c}Bir tələbəni isə tək formadan əlavə edirsiniz, baxaq.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "student-admission"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "@button:has-text(\"Yoxla (quru icra)\")"
+              }
+            ],
+            "c": [
+              {
+                "click": "@button:has-text(\"Tək tələbə əlavə et\")"
+              }
+            ]
+          }
+        },
+        {
+          "say": "Forma qəbul sənədinə uyğun gedir: {a}FİN, ad, soyad və doğum tarixi, {b}qrup və qəbul ili, {c}təhsil forması və maliyyələşmə. {d}Ulduzlu sahələr dolanda «Hesabı yarat» aktivləşir və tələbə dərhal qrupun jurnalına düşür. {e}Bu dəfə formanı bağlayıram.",
+          "do": {
+            "a": [
+              {
+                "point": "#rimc-fin"
+              }
+            ],
+            "b": [
+              {
+                "point": "#rimc-group"
+              }
+            ],
+            "c": [
+              {
+                "innerScroll": {
+                  "sel": ".ems-dialog .ems-dialog__body",
+                  "px": 360
+                }
+              },
+              {
+                "point": ".ems-field:has(#rimc-education-form) .dropdown-toggle"
+              }
+            ],
+            "d": [
+              {
+                "point": ".ems-dialog button:has-text(\"Hesabı yarat\")"
+              }
+            ],
+            "e": [
+              {
+                "click": ".ems-dialog button:has-text(\"Ləğv et\")"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "section": "student-registry",
+      "title": "Sənədin həqiqiliyini yoxlamaq",
+      "covers": [
+        "student-registry",
+        "people-students"
+      ],
+      "beats": [
+        {
+          "say": "Bizim verdiyimiz hər arayışın QR kodu var. İş yeri onu {a}«Sənəd yoxlaması» səhifəsində yoxlayır, giriş tələb olunmur. {b}Qayıdırıq. {c}«Tələbələr»də isə istənilən tələbənin qrupu və fənləri bir kartda görünür.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "href": "/sened-yoxlamasi/"
+                }
+              },
+              {
+                "wait": 1.2
+              }
+            ],
+            "b": [
+              "back"
+            ],
+            "c": [
+              {
+                "nav": {
+                  "section": "people-students"
+                }
+              },
+              "top",
+              {
+                "read": 200
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stats",
+      "section": "statistics",
+      "title": "Statistika",
+      "covers": [
+        "statistics",
+        "analytics"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Statistika» universitetin ümumi rəqəmlərini göstərir: {b}tələbə, müəllim, fənn və qrup sayı. {c}Rəqəmlər hər gün özü yenilənir, əl ilə heç nə saymırsınız.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "statistics"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 380
+                }
+              }
+            ],
+            "c": [
+              {
+                "read": 260
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "news",
+      "section": "notifications",
+      "title": "Bildiriş, elan və təqvim",
+      "covers": [
+        "notifications",
+        "announcements",
+        "academic-calendar",
+        "science-room"
+      ],
+      "beats": [
+        {
+          "say": "{a}Yeni müraciət, sorğu və dəyişikliklər «Bildirişlər»ə düşür, {b}oxunmamışları ayrıca seçirsiniz. {c}«Elanlar»da isə {d}universitetin xəbərləri durur.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "notifications"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "click": "@a.nfx-segment__item >> nth=1"
+              }
+            ],
+            "c": [
+              {
+                "nav": {
+                  "section": "announcements"
+                }
+              },
+              "top"
+            ],
+            "d": [
+              {
+                "click": "@a.ann-card__link >> nth=1"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Akademik təqvim» bayramları, {b}semestrin başlama, bitmə və imtahan tarixlərini saxlayır, cədvəl quranda ona baxın. {c}«Laboratoriya otağı»nda isə {d}müəllimlərin dərsdə göstərdiyi virtual təcrübələr var.",
+          "do": {
+            "a": [
+              {
+                "key": "Escape"
+              },
+              {
+                "nav": {
+                  "section": "academic-calendar"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "read": 360
+              }
+            ],
+            "c": [
+              {
+                "goto": "science-room"
+              },
+              "top"
+            ],
+            "d": [
+              {
+                "click": ".sr-door-btn >> nth=0"
+              },
+              {
+                "read": 160
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "section": "edit-profile",
+      "title": "Profil və şifrə",
+      "covers": [
+        "profile-info",
+        "edit-profile",
+        "change-password"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Profil məlumatları»nda vəzifəniz və fakültəniz yazılır. {b}Nömrənizi və ünvanınızı {c}«Profili redaktə et»də özünüz yeniləyirsiniz: {d}nömrəni yazıram və {e}yadda saxlayıram.",
+          "do": {
+            "a": [
+              {
+                "goto": "profile-info"
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 420
+                }
+              }
+            ],
+            "c": [
+              {
+                "nav": {
+                  "section": "edit-profile"
+                }
+              },
+              "top"
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#phone",
+                  "text": "50 123 45 67",
+                  "step": 2
+                }
+              }
+            ],
+            "e": [
+              {
+                "click": "button[form=editProfileForm]"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Profil yeniləndi. {b}Şifrəni də vaxtaşırı dəyişin: {c}hazırkı şifrə, {d}yenisi, {e}bir də təkrarı. {f}Yeniləyirik, {g}hazırdır.",
+          "do": {
+            "a": [
+              {
+                "expect": "Profil uğurla yeniləndi"
+              }
+            ],
+            "b": [
+              {
+                "nav": {
+                  "section": "change-password"
+                }
+              },
+              "top"
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#id_old_password",
+                  "text": "$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#id_new_password1",
+                  "text": "Yeni-$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": "#id_new_password2",
+                  "text": "Yeni-$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "f": [
+              {
+                "click": "@.pwform__actions button.ems-btn--primary"
+              }
+            ],
+            "g": [
+              {
+                "expect": "Şifrə uğurla yeniləndi"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "section": "faq",
+      "title": "Kömək və yekun",
+      "covers": [
+        "faq"
+      ],
+      "beats": [
+        {
+          "say": "{a}Nəyisə unutsanız, «Ən çox verilən suallar»a baxın: {b}bir söz yazırsınız, {c}izah və qısa video çıxır.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "faq"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#faq-query",
+                  "text": "arayış"
+                }
+              }
+            ],
+            "c": [
+              {
+                "read": 200
+              }
+            ]
+          }
+        },
+        {
+          "say": "Yekun olaraq: {a}gün müraciətlərlə başlayır, {b}sənəd reyestrdən verilir, {c}yeni tələbə isə qəbul bölməsindən gəlir. {d}Uğurlar!",
+          "do": {
+            "a": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"applications\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "b": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"student-registry\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"student-admission\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "d": [
+              "top"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

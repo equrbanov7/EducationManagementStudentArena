@@ -1,0 +1,888 @@
+{
+  "name": "tour-kadrlar",
+  "title": "Kadrlar şöbəsi — kabinetə ümumi baxış",
+  "audience": "Kadrlar şöbəsi",
+  "summary": "Kadrlar şöbəsi kabineti başdan-başa, hər iş addım-addım, canlı.",
+  "role": "kadrlar",
+  "user": "kadrlar",
+  "chapters": [
+    {
+      "id": "intro",
+      "section": "dashboard",
+      "title": "Bu kabinetdə nələr edə bilərsiniz",
+      "covers": [],
+      "slide": {
+        "title": "Kadrlar şöbəsi kabineti",
+        "role": "Kadrlar şöbəsi",
+        "lead": "Bu kabinetdə nələr edə bilərsiniz",
+        "cards": [
+          {
+            "mark": "a",
+            "icon": "fa-file-signature",
+            "title": "Əmək müqavilələri",
+            "text": "Yeni müqavilə"
+          },
+          {
+            "mark": "b",
+            "icon": "fa-rotate",
+            "title": "Yeniləmə və xitam",
+            "text": "Müddəti uzatmaq"
+          },
+          {
+            "mark": "c",
+            "icon": "fa-users-viewfinder",
+            "title": "Kadr analitikası",
+            "text": "Ştat, elmi ad, yük"
+          },
+          {
+            "mark": "d",
+            "icon": "fa-user-plus",
+            "title": "Yeni müəllim hesabı",
+            "text": "Tək və ya toplu"
+          },
+          {
+            "mark": "e",
+            "icon": "fa-user-shield",
+            "title": "Rollar",
+            "text": "Vəzifəyə görə rol"
+          },
+          {
+            "mark": "f",
+            "icon": "fa-sitemap",
+            "title": "Struktur və heyət",
+            "text": "Kim harada işləyir"
+          },
+          {
+            "mark": "g",
+            "icon": "fa-paper-plane",
+            "title": "Bildiriş",
+            "text": "Heyətə xəbər"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "{o}Salam! Bu videoda kadrlar şöbəsinin kabinetini birlikdə işlədəcəyik. Əvvəlcə qısaca deyim, burada nələr edə bilərsiniz. {a}Əmək müqaviləsi bağlayır, {b}onu yeniləyir və ya xitam verirsiniz. {c}Heyətin ştatını, elmi adını və yükünü izləyirsiniz.",
+          "do": {}
+        },
+        {
+          "say": "{d}Yeni müəllimə hesab açır, {e}vəzifəyə görə rol verirsiniz. {f}Kim harada işləyir, strukturda görürsünüz, {g}heyətə bildiriş göndərirsiniz. İndi hamısını bir-bir edək.",
+          "do": {}
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "section": "dashboard",
+      "title": "Kabinetlə tanışlıq",
+      "covers": [
+        "dashboard"
+      ],
+      "beats": [
+        {
+          "say": "{a}Budur, kadrlar şöbəsinin kabineti. {b}Ana səhifə günün işini göstərir: {c}müraciətləriniz və bu günün işləri. Kartın altındakı keçid sizi həmin bölməyə aparır.",
+          "do": {
+            "a": [
+              {
+                "read": 120
+              }
+            ],
+            "b": [
+              "top",
+              {
+                "glide": {
+                  "x": 720,
+                  "y": 300
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": {
+                  "sel": "@.dash-card >> nth=0",
+                  "fx": 0.3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Solda isə bütün bölmələr qruplarla düzülüb. {b}Gəlin işləri bir-bir, elə burada, canlı edək.",
+          "do": {
+            "a": [
+              {
+                "point": {
+                  "sel": "#profileSidebar .sidebar-menu-link >> nth=3",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 330
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "contracts",
+      "section": "hr-contracts",
+      "title": "Əmək müqaviləsi bağlamaq",
+      "covers": [
+        "hr-contracts"
+      ],
+      "beats": [
+        {
+          "say": "Hər əməkdaşın müqaviləsi {a}«Əmək müqavilələri»ndədir. {b}Yuxarıda qüvvədə olanlar, {c}iki aya bitənlər və {d}işçinin təsdiqini gözləyənlər sayılır. {e}Yeni müqavilə əlavə edirəm.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "hr-contracts"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "@a.hrc-kpi >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": "@a.hrc-kpi >> nth=1"
+              }
+            ],
+            "d": [
+              {
+                "point": "@a.hrc-kpi >> nth=3"
+              }
+            ],
+            "e": [
+              {
+                "click": "@button:has-text(\"Müqavilə əlavə et\")"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}İşçi Leyla Örnəkzadədir, {b}müqavilənin nömrəsi, {c}vəzifəsi baş müəllim. {d}Başlama tarixi birinci sentyabr, {e}bitmə tarixi otuz bir avqust. {f}İmzalanmış faylı da əlavə edirəm.",
+          "do": {
+            "a": [
+              {
+                "type": {
+                  "sel": "#hrcEmployeeSearch",
+                  "text": "Leyla"
+                }
+              },
+              {
+                "click": ":is(.ems-ss__opt,.hrc-ms__opt,.rimc-ms__opt,[role=option]):visible:has-text(\"Leyla\") >> nth=0"
+              }
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#hrcNumber",
+                  "text": "ƏM-2026/045"
+                }
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#hrcPosition",
+                  "text": "Baş müəllim",
+                  "step": 2
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#hrcStart",
+                  "text": "01092026",
+                  "fx": 0.06
+                }
+              }
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": "#hrcEnd",
+                  "text": "31082027",
+                  "fx": 0.06
+                }
+              }
+            ],
+            "f": [
+              {
+                "upload": {
+                  "sel": "#hrcFile",
+                  "file": "../files/akt.pdf",
+                  "fx": 0.1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Yadda saxla». {b}Müqavilə siyahıya düşdü və işçiyə göndərildi: o, öz kabinetində oxuyub təsdiqləyəcək. Təsdiqləyənə qədər burada «gözləyir» yazılır.",
+          "do": {
+            "a": [
+              {
+                "click": ".ems-dialog button.ems-btn--primary:has-text(\"Yadda saxla\")"
+              },
+              {
+                "wait": 1
+              }
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 900,
+                  "y": 520
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "renew",
+      "section": "hr-contracts",
+      "title": "Müqaviləni yeniləmək və tarixçə",
+      "covers": [
+        "hr-contracts"
+      ],
+      "beats": [
+        {
+          "say": "Müddəti bitən müqavilə {a}«Yenilə» ilə uzadılır. {b}Sistem tarixləri özü bir il irəli çəkir, {c}yalnız yeni nömrəni yazıram və {d}yadda saxlayıram.",
+          "do": {
+            "a": [
+              {
+                "click": "@:is(tr,article,li,.hrc-row,.hrc-card):has-text(\"Günel Sınaqlı\") button:has-text(\"Yenilə\") >> nth=0"
+              }
+            ],
+            "b": [
+              {
+                "point": "#hrcStart"
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#hrcNumber",
+                  "text": "ƏM-2027/041"
+                }
+              }
+            ],
+            "d": [
+              {
+                "click": ".ems-dialog button.ems-btn--primary:has-text(\"Yadda saxla\")"
+              },
+              {
+                "wait": 1
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Tarixçə» müqavilənin bütün dəyişikliklərini saxlayır. {b}İşçi işdən çıxırsa, {c}«Xitam» düyməsi ilə səbəb və tarix yazılır, müqavilə arxivə keçir.",
+          "do": {
+            "a": [
+              {
+                "click": "@:is(tr,article,li,.hrc-row,.hrc-card):has-text(\"Günel Sınaqlı\") button:has-text(\"Tarixçə\") >> nth=0"
+              }
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 900,
+                  "y": 420
+                }
+              },
+              {
+                "key": "Escape"
+              }
+            ],
+            "c": [
+              {
+                "point": "@:is(tr,article,li,.hrc-row,.hrc-card):has-text(\"Günel Sınaqlı\") button:has-text(\"Xitam\") >> nth=0"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "hra",
+      "section": "hr-analytics",
+      "title": "Kadr analitikası",
+      "covers": [
+        "hr-analytics"
+      ],
+      "beats": [
+        {
+          "say": "Heyətin ümumi mənzərəsi {a}«Kadr analitikası»ndadır. {b}Neçə müəllim var, {c}hesabı aktivdirmi, {d}kim hələ heç daxil olmayıb. {e}Elmi ada görə süzürəm, dosentlər.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "hr-analytics"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "@.ems-kpi >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": "@.ems-kpi >> nth=1"
+              }
+            ],
+            "d": [
+              {
+                "point": "@.ems-kpi >> nth=3"
+              }
+            ],
+            "e": [
+              {
+                "pick": {
+                  "sel": "@.ems-field:has(#f-hr_title) .dropdown-toggle",
+                  "option": "Dosent"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "Tablar mövzu üzrə gedir: {a}«Ştat vahidləri» kimin tam, kimin yarım ştatda olduğunu, {b}«Dərs yükü» kimin normadan az və ya çox yükləndiyini, {c}«Məlumat keyfiyyəti» isə profilində boşluq qalanları göstərir. {d}Hamısını Excel kimi götürürsünüz.",
+          "do": {
+            "a": [
+              {
+                "click": "@a.ems-tabs__btn:has-text(\"Ştat vahidləri\")"
+              }
+            ],
+            "b": [
+              {
+                "click": "@a.ems-tabs__btn:has-text(\"Dərs yükü\")"
+              }
+            ],
+            "c": [
+              {
+                "click": "@a.ems-tabs__btn:has-text(\"Məlumat keyfiyyəti\")"
+              },
+              {
+                "read": 200
+              }
+            ],
+            "d": [
+              "top",
+              {
+                "point": "@a:has-text(\"Excel-ə ixrac\")"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "intake",
+      "section": "teacher-intake",
+      "title": "Yeni müəllimə hesab açmaq",
+      "covers": [
+        "teacher-intake",
+        "rim-center"
+      ],
+      "beats": [
+        {
+          "say": "Yeni müəllim işə gəlib. {a}«Müəllim əlavəsi»ndə bütöv siyahını Excel ilə də yükləmək olar, {b}biz tək müəllim əlavə edirik. {c}Adı Nərgiz, {d}soyadı Nümunəli, {e}kafedrası kompüter elmləri, {f}vəzifəsi müəllim.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "teacher-intake"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "click": "@button:has-text(\"Tək müəllim əlavə et\")"
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#rimc-first-name",
+                  "text": "Nərgiz"
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#rimc-last-name",
+                  "text": "Nümunəli"
+                }
+              }
+            ],
+            "e": [
+              {
+                "pick": {
+                  "sel": ".ems-field:has(#rimc-unit) .dropdown-toggle",
+                  "option": "Kompüter elmləri"
+                }
+              }
+            ],
+            "f": [
+              {
+                "pick": {
+                  "sel": ".ems-field:has(#rimc-title) .dropdown-toggle",
+                  "option": "Müəllim"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Hesabı yarat». {b}Hesab hazırdır. Giriş məlumatını müəllimin özünə verirsiniz, ilk girişdə o parolu dəyişəcək.",
+          "do": {
+            "a": [
+              {
+                "click": "button:has-text(\"Hesabı yarat\")"
+              }
+            ],
+            "b": [
+              {
+                "wait": 1.5
+              },
+              {
+                "glide": {
+                  "x": 960,
+                  "y": 420
+                }
+              },
+              {
+                "key": "Escape"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "roles",
+      "section": "role-assignment",
+      "title": "Kimdə hansı rol var",
+      "covers": [
+        "role-assignment",
+        "manage-roles"
+      ],
+      "beats": [
+        {
+          "say": "Kimin hansı vəzifədə olduğunu {a}«Rol təyinatı»nda görürsünüz. {b}Rola görə süzürəm, dekanlıq laborantı: {c}siyahıda yalnız onlar qalır. {d}«Rolları idarə et»də isə {e}bir nəfəri adı ilə tapıb {f}bütün rollarını bir sətirdə görürsünüz.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "role-assignment"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "pick": {
+                  "sel": "@.ems-field:has(#f-ra_role) .dropdown-toggle",
+                  "option": "Dekanlıq laborantı"
+                }
+              }
+            ],
+            "c": [
+              {
+                "read": 200
+              }
+            ],
+            "d": [
+              {
+                "nav": {
+                  "section": "manage-roles"
+                }
+              },
+              "top"
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": "#f-mr_q",
+                  "text": "Kamran Məşqli"
+                }
+              },
+              {
+                "wait": 1
+              }
+            ],
+            "f": [
+              {
+                "point": {
+                  "sel": "@tbody tr >> nth=0",
+                  "fx": 0.3
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "org",
+      "section": "org-overview",
+      "title": "Fakültə və heyət",
+      "covers": [
+        "org-overview",
+        "org-faculties",
+        "org-kafedras",
+        "org-members"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Təşkilat paneli»ndə üzvlər və bölmələr sayla görünür. {b}«Fakültələr»də {c}«Heyət» basanda {d}dekan, müavin, koordinator və müəllimlər bir siyahıda açılır.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "org-overview"
+                }
+              },
+              "top",
+              {
+                "glide": {
+                  "x": 700,
+                  "y": 380
+                }
+              }
+            ],
+            "b": [
+              {
+                "nav": {
+                  "section": "org-faculties"
+                }
+              },
+              "top"
+            ],
+            "c": [
+              {
+                "click": "@button:has-text(\"Heyət\") >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "glide": {
+                  "x": 1080,
+                  "y": 430
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Kafedralar» müdiri və müəllim sayını göstərir, {b}«Struktur üzvləri» isə hər kəsin rolunu. {c}«Ətraflı» ilə {d}əlaqə məlumatını da tapırsınız.",
+          "do": {
+            "a": [
+              {
+                "click": ".ems-drawer__x"
+              },
+              {
+                "nav": {
+                  "section": "org-kafedras"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "nav": {
+                  "section": "org-members"
+                }
+              },
+              "top"
+            ],
+            "c": [
+              {
+                "click": "@.om-row-detail >> nth=4"
+              }
+            ],
+            "d": [
+              {
+                "glide": {
+                  "x": 1060,
+                  "y": 380
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "news",
+      "section": "notifications",
+      "title": "Bildiriş, elan və təqvim",
+      "covers": [
+        "notifications",
+        "announcements",
+        "academic-calendar"
+      ],
+      "beats": [
+        {
+          "say": "{a}Yeni müraciət, sorğu və dəyişikliklər «Bildirişlər»ə düşür, {b}oxunmamışları ayrıca seçirsiniz. {c}«Elanlar»da isə {d}universitetin xəbərləri durur.",
+          "do": {
+            "a": [
+              {
+                "key": "Escape"
+              },
+              "top",
+              {
+                "goto": "notifications"
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "click": "@a.nfx-segment__item >> nth=1"
+              }
+            ],
+            "c": [
+              {
+                "nav": {
+                  "section": "announcements"
+                }
+              },
+              "top"
+            ],
+            "d": [
+              {
+                "click": "@a.ann-card__link >> nth=1"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Akademik təqvim» bayramları, {b}semestrin başlama, bitmə və imtahan tarixlərini saxlayır, iş planınızı ona görə qurun.",
+          "do": {
+            "a": [
+              {
+                "key": "Escape"
+              },
+              {
+                "nav": {
+                  "section": "academic-calendar"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "read": 360
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "section": "edit-profile",
+      "title": "Profil və şifrə",
+      "covers": [
+        "profile-info",
+        "edit-profile",
+        "change-password"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Profil məlumatları»nda vəzifəniz və fakültəniz yazılır. {b}Nömrənizi və ünvanınızı {c}«Profili redaktə et»də özünüz yeniləyirsiniz: {d}nömrəni yazıram və {e}yadda saxlayıram.",
+          "do": {
+            "a": [
+              {
+                "goto": "profile-info"
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 420
+                }
+              }
+            ],
+            "c": [
+              {
+                "nav": {
+                  "section": "edit-profile"
+                }
+              },
+              "top"
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#phone",
+                  "text": "50 123 45 67",
+                  "step": 2
+                }
+              }
+            ],
+            "e": [
+              {
+                "click": "button[form=editProfileForm]"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Profil yeniləndi. {b}Şifrəni də vaxtaşırı dəyişin: {c}hazırkı şifrə, {d}yenisi, {e}bir də təkrarı. {f}Yeniləyirik, {g}hazırdır.",
+          "do": {
+            "a": [
+              {
+                "expect": "Profil uğurla yeniləndi"
+              }
+            ],
+            "b": [
+              {
+                "nav": {
+                  "section": "change-password"
+                }
+              },
+              "top"
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#id_old_password",
+                  "text": "$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#id_new_password1",
+                  "text": "Yeni-$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": "#id_new_password2",
+                  "text": "Yeni-$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "f": [
+              {
+                "click": "@.pwform__actions button.ems-btn--primary"
+              }
+            ],
+            "g": [
+              {
+                "expect": "Şifrə uğurla yeniləndi"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "section": "faq",
+      "title": "Kömək və yekun",
+      "covers": [
+        "faq"
+      ],
+      "beats": [
+        {
+          "say": "{a}Nəyisə unutsanız, «Ən çox verilən suallar»a baxın: {b}bir söz yazırsınız, {c}izah və qısa video çıxır.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "faq"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#faq-query",
+                  "text": "müqavilə"
+                }
+              }
+            ],
+            "c": [
+              {
+                "read": 200
+              }
+            ]
+          }
+        },
+        {
+          "say": "Yekun olaraq: {a}müqavilə və yeniləmə «Əmək müqavilələri»ndə, {b}rəqəmlər «Kadr analitikası»nda, {c}yeni hesab «Müəllim əlavəsi»ndə, {d}rol isə «Rolları idarə et»dədir. {e}Uğurlar!",
+          "do": {
+            "a": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"hr-contracts\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "b": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"hr-analytics\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"teacher-intake\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "d": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"manage-roles\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "e": [
+              "top"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

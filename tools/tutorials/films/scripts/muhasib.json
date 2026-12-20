@@ -1,0 +1,698 @@
+{
+  "name": "tour-muhasib",
+  "title": "Mühasib — kabinetə ümumi baxış",
+  "audience": "Mühasib",
+  "summary": "Mühasib kabineti başdan-başa, hər iş addım-addım, canlı.",
+  "role": "muhasib",
+  "user": "muhasib",
+  "chapters": [
+    {
+      "id": "intro",
+      "section": "dashboard",
+      "title": "Bu kabinetdə nələr edə bilərsiniz",
+      "covers": [],
+      "slide": {
+        "title": "Mühasib kabineti",
+        "role": "Mühasib",
+        "lead": "Bu kabinetdə nələr edə bilərsiniz",
+        "cards": [
+          {
+            "mark": "a",
+            "icon": "fa-calculator",
+            "title": "Saatların hesabı",
+            "text": "Plan və fakt"
+          },
+          {
+            "mark": "b",
+            "icon": "fa-coins",
+            "title": "Saat dərəcəsi",
+            "text": "Elmi ada görə"
+          },
+          {
+            "mark": "c",
+            "icon": "fa-receipt",
+            "title": "25% ödənişi",
+            "text": "Qəbzi yoxlamaq"
+          },
+          {
+            "mark": "d",
+            "icon": "fa-money-bill-wave",
+            "title": "Təhsil haqqı",
+            "text": "İllik məbləğ"
+          },
+          {
+            "mark": "e",
+            "icon": "fa-rotate-left",
+            "title": "Qaytarılacaq ödəniş",
+            "text": "Geri ödəmə"
+          },
+          {
+            "mark": "f",
+            "icon": "fa-chart-column",
+            "title": "Statistika",
+            "text": "Ümumi rəqəmlər"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "{o}Salam! Bu videoda mühasibin kabinetini birlikdə işlədəcəyik. Əvvəlcə qısaca deyim, burada nələr edə bilərsiniz. {a}Müəllimlərin plan və faktiki saatlarını müqayisə edir, {b}saatın dərəcəsini yazırsınız.",
+          "do": {}
+        },
+        {
+          "say": "{c}İyirmi beş faiz imtahanının ödənişini yoxlayır, {d}təhsil haqqı cədvəlini aparır, {e}qaytarılacaq ödənişləri izləyirsiniz. {f}Ümumi rəqəmlər də burada. İndi hamısını bir-bir edək.",
+          "do": {}
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "section": "dashboard",
+      "title": "Kabinetlə tanışlıq",
+      "covers": [
+        "dashboard"
+      ],
+      "beats": [
+        {
+          "say": "{a}Budur, mühasibin kabineti. {b}Ana səhifə günün işini göstərir: {c}müraciətləriniz və bu günün işləri. Kartın altındakı keçid sizi həmin bölməyə aparır.",
+          "do": {
+            "a": [
+              {
+                "read": 120
+              }
+            ],
+            "b": [
+              "top",
+              {
+                "glide": {
+                  "x": 720,
+                  "y": 300
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": {
+                  "sel": "@.dash-card >> nth=0",
+                  "fx": 0.3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Solda isə bütün bölmələr qruplarla düzülüb. {b}Gəlin işləri bir-bir, elə burada, canlı edək.",
+          "do": {
+            "a": [
+              {
+                "point": {
+                  "sel": "#profileSidebar .sidebar-menu-link >> nth=3",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 330
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "accounting",
+      "section": "accounting",
+      "title": "Dərs saatlarının hesabı",
+      "covers": [
+        "accounting"
+      ],
+      "beats": [
+        {
+          "say": "Əsas işiniz {a}«Mühasibatlıq»dadır. Burada hər müəllimin plandakı saatı ilə jurnalda həqiqətən keçdiyi saat yan-yanadır. {b}Ayı seçirəm, noyabr, {c}fakültəni mühəndislik, {d}və yalnız plandan kənarlaşanları saxlayıram.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "accounting"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "pick": {
+                  "sel": "@.ems-field:has(#f-ac_month) .dropdown-toggle",
+                  "option": "Noyabr 2026"
+                }
+              }
+            ],
+            "c": [
+              {
+                "pick": {
+                  "sel": "@.ems-field:has(#f-ac_faculty) .dropdown-toggle",
+                  "option": "Mühəndislik"
+                }
+              }
+            ],
+            "d": [
+              {
+                "pick": {
+                  "sel": "@.ems-field:has(#f-ac_deviation) .dropdown-toggle",
+                  "option": "Yalnız plandan"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Müəllimin adına basıram. {b}Mühazirə, seminar və laboratoriya ayrı-ayrı sayılıb, {c}saatın dərəcəsi və məbləğ də yanındadır. {d}Aşağıda aylar üzrə bölgü var. {e}Bağlayıram və {f}bütün cədvəli Excel kimi götürürəm.",
+          "do": {
+            "a": [
+              {
+                "click": "@tbody a >> nth=0"
+              }
+            ],
+            "b": [
+              {
+                "point": ".ems-dialog th:has-text(\"NÖV\") >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": ".ems-dialog th:has-text(\"MƏBLƏĞ\") >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "innerScroll": {
+                  "sel": ".ems-dialog .ems-dialog__body",
+                  "px": 420
+                }
+              }
+            ],
+            "e": [
+              {
+                "key": "Escape"
+              }
+            ],
+            "f": [
+              "top",
+              {
+                "point": "@a:has-text(\"Excel-ə ixrac\")"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "rate",
+      "section": "accounting",
+      "title": "Saatın dərəcəsini yazmaq",
+      "covers": [
+        "accounting"
+      ],
+      "beats": [
+        {
+          "say": "Məbləğ saatın dərəcəsindən hesablanır, onu da siz yazırsınız. {a}Aşağıdakı formada {b}elmi adı seçirəm, dosent, {c}bir saatın qiyməti, {d}əsası rektorun əmri. {e}«Yadda saxla», bütün dosentlərin məbləği dərhal yenidən hesablanır.",
+          "do": {
+            "a": [
+              {
+                "scroll": {
+                  "to": "#acRateValue",
+                  "align": "center"
+                }
+              }
+            ],
+            "b": [
+              {
+                "pick": {
+                  "sel": "@.dropdown-toggle:has-text(\"Professor\")",
+                  "option": "Dosent"
+                }
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#acRateValue",
+                  "text": "14"
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#acRateNote",
+                  "text": "Rektorun əmri № 15",
+                  "step": 2
+                }
+              }
+            ],
+            "e": [
+              {
+                "click": "@:is(form,div):has(#acRateValue) button:has-text(\"Yadda saxla\") >> nth=-1"
+              },
+              {
+                "wait": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "r25",
+      "section": "retake-desk",
+      "title": "25% imtahanın ödənişini yoxlamaq",
+      "covers": [
+        "retake-desk"
+      ],
+      "beats": [
+        {
+          "say": "Tələbə iyirmi beş faiz imtahanı üçün pul ödəyəndə müraciəti {a}«25% müraciətləri»nə düşür. {b}Üç ödəniş yoxlanılır. {c}Nərmin Örnəkzadə mikroiqtisadiyyat üçün yetmiş beş manat ödəməlidir. {d}Bank çıxarışında pul görünür, {e}«Ödənişi təsdiqlə».",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "retake-desk"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "@.rt-kpi >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": "@:text(\"Nərmin Örnəkzadə\") >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "glide": {
+                  "x": 900,
+                  "y": 480
+                }
+              }
+            ],
+            "e": [
+              {
+                "click": "@button:has-text(\"Ödənişi təsdiqlə\") >> nth=0"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Ödənilən məbləğ yetmiş beş, {b}bankın ödəniş nömrəsi, {c}təsdiqləyirəm. {d}Müraciət növbəti addıma, dekanlığa keçdi: indi tələbəni imtahana buraxacaqlar. {e}Qəbz yanlışdırsa, «Qəbzi rədd et» ilə səbəbini yazırsınız, tələbə yenisini yükləyir.",
+          "do": {
+            "a": [
+              {
+                "type": {
+                  "sel": "#rtVerifyPaid",
+                  "text": "75"
+                }
+              }
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#rtVerifyRef",
+                  "text": "BNK-20261221-07",
+                  "step": 2
+                }
+              }
+            ],
+            "c": [
+              {
+                "click": ".ems-dialog button.ems-btn--primary:has-text(\"Təsdiqlə\")"
+              },
+              {
+                "wait": 1
+              }
+            ],
+            "d": [
+              {
+                "point": "@.rt-kpi >> nth=2"
+              }
+            ],
+            "e": [
+              {
+                "point": "@button:has-text(\"Qəbzi rədd et\") >> nth=0"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fee",
+      "section": "retake-desk",
+      "title": "Təhsil haqqı və qaytarılacaq ödənişlər",
+      "covers": [
+        "retake-desk"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Təhsil haqqı cədvəli» iyirmi beş faizin məbləğini hesablamaq üçündür: {b}illik haqq, vurulsun iyirmi beş faiz, vurulsun fənnin krediti, bölünsün altmışa. {c}Yeni qəbul ili üçün sətir əlavə edirəm: {d}iki min iyirmi altı, {e}illik haqq iki min yeddi yüz manat, {f}yadda saxla.",
+          "do": {
+            "a": [
+              {
+                "click": "@a.ems-tabs__btn:has-text(\"Təhsil haqqı cədvəli\")"
+              }
+            ],
+            "b": [
+              {
+                "read": 240
+              }
+            ],
+            "c": [
+              {
+                "point": "#rtFeeAdm"
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#rtFeeAdm",
+                  "text": "2026"
+                }
+              }
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": "#rtFeeAmount",
+                  "text": "2700"
+                }
+              }
+            ],
+            "f": [
+              {
+                "click": "@button.ems-btn--primary:has-text(\"Yadda saxla\") >> nth=0"
+              },
+              {
+                "wait": 1
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Qaytarılacaq ödənişlər»ə isə imtahan ləğv olunanda və ya artıq ödəniş ediləndə müraciət düşür. {b}Hazırda növbə boşdur; pul qaytarılanda burada «Qaytarıldı» işarələyirsiniz.",
+          "do": {
+            "a": [
+              {
+                "click": "@a.ems-tabs__btn:has-text(\"Qaytarılacaq ödənişlər\")"
+              }
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 900,
+                  "y": 420
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stats",
+      "section": "statistics",
+      "title": "Statistika",
+      "covers": [
+        "statistics",
+        "analytics"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Statistika» universitetin ümumi rəqəmlərini göstərir: {b}tələbə, müəllim, fənn və qrup sayı. {c}Rəqəmlər hər gün özü yenilənir, əl ilə heç nə saymırsınız.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "statistics"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 380
+                }
+              }
+            ],
+            "c": [
+              {
+                "read": 260
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "news",
+      "section": "notifications",
+      "title": "Bildiriş, elan və təqvim",
+      "covers": [
+        "notifications",
+        "announcements",
+        "academic-calendar"
+      ],
+      "beats": [
+        {
+          "say": "{a}Yeni müraciət, sorğu və dəyişikliklər «Bildirişlər»ə düşür, {b}oxunmamışları ayrıca seçirsiniz. {c}«Elanlar»da isə {d}universitetin xəbərləri durur.",
+          "do": {
+            "a": [
+              {
+                "key": "Escape"
+              },
+              "top",
+              {
+                "goto": "notifications"
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "click": "@a.nfx-segment__item >> nth=1"
+              }
+            ],
+            "c": [
+              {
+                "nav": {
+                  "section": "announcements"
+                }
+              },
+              "top"
+            ],
+            "d": [
+              {
+                "click": "@a.ann-card__link >> nth=1"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Akademik təqvim» bayramları, {b}semestrin başlama, bitmə və imtahan tarixlərini saxlayır, iş planınızı ona görə qurun.",
+          "do": {
+            "a": [
+              {
+                "key": "Escape"
+              },
+              {
+                "nav": {
+                  "section": "academic-calendar"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "read": 360
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "section": "edit-profile",
+      "title": "Profil və şifrə",
+      "covers": [
+        "profile-info",
+        "edit-profile",
+        "change-password"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Profil məlumatları»nda vəzifəniz və fakültəniz yazılır. {b}Nömrənizi və ünvanınızı {c}«Profili redaktə et»də özünüz yeniləyirsiniz: {d}nömrəni yazıram və {e}yadda saxlayıram.",
+          "do": {
+            "a": [
+              {
+                "goto": "profile-info"
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 420
+                }
+              }
+            ],
+            "c": [
+              {
+                "nav": {
+                  "section": "edit-profile"
+                }
+              },
+              "top"
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#phone",
+                  "text": "50 123 45 67",
+                  "step": 2
+                }
+              }
+            ],
+            "e": [
+              {
+                "click": "button[form=editProfileForm]"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Profil yeniləndi. {b}Şifrəni də vaxtaşırı dəyişin: {c}hazırkı şifrə, {d}yenisi, {e}bir də təkrarı. {f}Yeniləyirik, {g}hazırdır.",
+          "do": {
+            "a": [
+              {
+                "expect": "Profil uğurla yeniləndi"
+              }
+            ],
+            "b": [
+              {
+                "nav": {
+                  "section": "change-password"
+                }
+              },
+              "top"
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#id_old_password",
+                  "text": "$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#id_new_password1",
+                  "text": "Yeni-$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": "#id_new_password2",
+                  "text": "Yeni-$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "f": [
+              {
+                "click": "@.pwform__actions button.ems-btn--primary"
+              }
+            ],
+            "g": [
+              {
+                "expect": "Şifrə uğurla yeniləndi"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "section": "faq",
+      "title": "Kömək və yekun",
+      "covers": [
+        "faq"
+      ],
+      "beats": [
+        {
+          "say": "{a}Nəyisə unutsanız, «Ən çox verilən suallar»a baxın: {b}bir söz yazırsınız, {c}izah və qısa video çıxır.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "faq"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#faq-query",
+                  "text": "25%"
+                }
+              }
+            ],
+            "c": [
+              {
+                "read": 200
+              }
+            ]
+          }
+        },
+        {
+          "say": "Yekun olaraq: {a}ayın sonunda «Mühasibatlıq»da saatları yoxlayın, {b}iyirmi beş faiz ödənişlərini isə gün ərzində təsdiqləyin ki, tələbə imtahana gecikməsin. {c}Uğurlar!",
+          "do": {
+            "a": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"accounting\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "b": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"retake-desk\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "c": [
+              "top"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
