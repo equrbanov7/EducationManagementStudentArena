@@ -34,6 +34,7 @@ from apps.exams.models import (
     QuestionSubmission,
     StudentGroup,
 )
+from apps.exams.services import question_submission
 from apps.exams.services.question_snapshot import build_question_snapshot
 from apps.hr_contracts.models import EmploymentContract
 from apps.organizations.models import AcademicHoliday, AcademicPeriod, Membership, Organization, OrgUnit, Role
@@ -73,7 +74,7 @@ from apps.subject_folder.models import SubjectFolder
 from apps.surveys.models import Survey
 from apps.surveys.services import questions as survey_questions
 from apps.surveys.services import survey_builder
-from apps.workload.models import TeacherAssignment, TeacherWorkloadProfile, TeachingTask, TeachingTaskRow
+from apps.workload.models import TaskFacultySlice, TeacherAssignment, TeacherWorkloadProfile, TeachingTask, TeachingTaskRow
 from core.constants import AcademicPeriodType, OrganizationType
 from core.rls import bypass_rls
 from core.rls_pooling import rls_worker_atomic
@@ -139,7 +140,9 @@ def people(org, period):
 def office_lessons(org, period):
     """Dekan da iki mühazirə oxuyur — «Dərs cədvəli» dolu görünür (tyutor və müavinin dərs aparmaq səlahiyyəti yoxdur)."""
     for group, code in (("İT-242", "İT-207"), ("İT-252", "İT-203")):
-        offering(group, code, period).schedule_slots.filter(kind="lecture").update(instructor=user("dekan1"))
+        o, dean = offering(group, code, period), user("dekan1")
+        o.schedule_slots.filter(kind="lecture").update(instructor=dean)
+        TeacherAssignment.objects.filter(row__subject=o.subject, row__groups=o.group, activity="lecture").update(teacher=dean)
 
 
 def cards(org, period):
@@ -444,6 +447,14 @@ QUESTIONS = {
         ("Assemblerdə MOV əmri nə edir?", "Dəyəri köçürür", "Dəyəri silir", "Proqramı bağlayır", "İki ədədi vurur"),
         ("Proqram sayğacı nəyi saxlayır?", "Növbəti əmrin ünvanını", "Nəticəni", "Ekranın rəngini", "Faylın adını"),
         ("Keş yaddaş nə üçündür?", "Tez-tez lazım olan məlumatı sürətli vermək üçün", "Faylları silmək üçün", "Səs yazmaq üçün", "Çap etmək üçün"),
+    ],
+    "İT-203": [
+        ("Cədvəldə hər sətri təkrarsız tanıdan sahə necə adlanır?", "Əsas açar", "Xarici açar", "İndeks", "Görünüş"),
+        ("Cədvəldən məlumat oxumaq üçün hansı əmr işlədilir?", "SELECT", "DELETE", "INSERT", "DROP"),
+        ("Xarici açar nəyi göstərir?", "Başqa cədvəlin sətrini", "Faylın yerini", "Sütunun rəngini", "İstifadəçinin adını"),
+        ("Normallaşdırma nə üçündür?", "Təkrarlanan məlumatı azaltmaq üçün", "Ekranı böyütmək üçün", "Şifrəni gizlətmək üçün", "Səs yazmaq üçün"),
+        ("Bir neçə əməliyyatı bir bütöv kimi yerinə yetirən nədir?", "Tranzaksiya", "Sütun", "İndeks", "Sorğu nəticəsi"),
+        ("WHERE şərti nə edir?", "Yalnız uyğun sətirləri seçir", "Cədvəli silir", "Yeni sütun yaradır", "Bazanı bağlayır"),
     ],
     "KE-205": [
         ("Sinifdən yaradılan nümunə necə adlanır?", "Obyekt", "Metod", "Paket", "Dəyişən"),
@@ -896,6 +907,90 @@ def language_levels(org, period):
         )
 
 
+def question_text(rows):
+    return "\n\n".join(f"{n}. {q}\n*A) {a}\nB) {b}\nC) {c}\nD) {d}" for n, (q, a, b, c, d) in enumerate(rows, 1))
+
+
+def question_texts(org, period):
+    """Göndərilmiş dəstlərin içi: yoxlayan «Suallar və xəbərdarlıqlar»da əsl sualları görür."""
+    for item in QuestionSubmission.objects.filter(organization=org).select_related("subject_ref"):
+        code = item.subject_ref.code if item.subject_ref_id else {
+            "Verilənlərin strukturu və alqoritmlər": "KE-201", "Diskret riyaziyyat": "RİY-104",
+            "Kompüter arxitekturası": "KE-212", "Obyektyönümlü proqramlaşdırma": "KE-205",
+        }.get(item.subject)  # fmt: skip
+        if code in QUESTIONS:
+            fill_submission(item, QUESTIONS[code])
+
+
+def fill_submission(item, rows):
+    question_submission._apply_snapshot(item, question_text(rows))
+    item.save(update_fields=["raw_text", "parsed_snapshot", "question_count", "error_count", "warning_count"])
+
+
+def dean_ready(org, period):
+    """Yalnız dekan filminin surətində: vizadan keçmiş yük təsdiq gözləyir, dekanın öz dərsi və işləri var."""
+    dean = user("dekan1")
+    task = TeachingTask.objects.get(organization=org, academic_year=YEAR, chair__name__startswith="İnformasiya")
+    TeachingTaskRow.objects.filter(task=task).update(review_status="reviewed")
+    for pk in set(task.rows.values_list("faculty_id", flat=True)):
+        TaskFacultySlice.objects.get_or_create(
+            organization=org, task=task, faculty_id=pk, revision=task.revision,
+            defaults={"status": "pending", "submitted_at": NOW - dt.timedelta(days=1)},
+        )  # fmt: skip
+    o = offering("İT-252", "İT-203", period)
+    CourseOffering.objects.filter(pk=o.pk).update(instructor=dean)
+    o.refresh_from_db()
+    folder, _, _ = folders.create_folder(
+        organization=org, subject=o.subject, owner=dean, by_user=dean, period=period,
+        description="Verilənlər bazası sistemləri üzrə mühazirələr və ev tapşırıqları.",
+    )  # fmt: skip
+    folders.assign_folder(folder, [o], by_user=dean)
+    topic = folder.topics.first() or folders.create_topic(folder, by_user=dean, title="Əlaqəli model", week_no=1)
+    folders.create_material(
+        folder, by_user=dean, kind="file", title="Əlaqəli model — mühazirə", topic=topic, is_published=True,
+        description="Mühazirənin tam mətni.", file=SimpleUploadedFile("muhazire-1.docx", word("Əlaqəli model", "Mühazirənin mətni.")),
+    )  # fmt: skip
+    homework = folders.create_homework(
+        folder, by_user=dean, title="Kitabxana bazasının cədvəllərini qurun", topic=topic, is_published=True,
+        instructions="Ən azı üç cədvəl və aralarındakı əlaqəni göstərin.",
+    )  # fmt: skip
+    folders.set_deadline_for_all(homework, by_user=dean, due_at=NOW + dt.timedelta(days=6), late_policy="allow")
+    answers = (
+        "Oxucu, kitab və icarə adlı üç cədvəl qurmuşam, icarə hər ikisinə bağlıdır.",
+        "Müəlliflər üçün ayrıca cədvəl əlavə etdim, çünki bir kitabın bir neçə müəllifi ola bilər.",
+        "Hər sətrin öz nömrəsi var. Gecikən kitabları tarix sütunu ilə tapmaq olur.",
+    )
+    for student, text in zip(roster(o)[:3], answers, strict=True):
+        folders.submit(
+            task=homework, assignment=folder.assignments.first(), student=student, text=text,
+            files=[SimpleUploadedFile("cavab.docx", word("Kitabxana bazası", text))],
+        )  # fmt: skip
+    make_exam(org, dean, o, "SQL sorğuları üzrə test", start=NOW + dt.timedelta(days=2), end=NOW + dt.timedelta(days=3), teacher=dean)
+    quiz, made = make_exam(org, dean, o, "Əlaqəli model: qısa test", start=NOW - dt.timedelta(days=9), end=NOW - dt.timedelta(days=8), teacher=dean)
+    if made:
+        for student in roster(o)[:12]:
+            take(quiz, student, NOW - dt.timedelta(days=8.5))
+    chair = OrgUnit.objects.get(organization=org, name__startswith="İnformasiya", unit_type="chair")
+    web = offering("İT-242", "İT-207", period)
+    QuestionSubmission.objects.get_or_create(
+        organization=org, teacher=user("muellim05"), title="Veb proqramlaşdırma — final sualları",
+        defaults={
+            "group_label": "İT-242", "language": "az", "question_count": 6, "chair_unit": chair, "status": "submitted_to_chair",
+            "subject": web.subject.name, "subject_ref": web.subject, "exam_kind": "final", "routed_to_dean": True,
+        },
+    )  # fmt: skip
+    fill_submission(QuestionSubmission.objects.get(organization=org, title="Veb proqramlaşdırma — final sualları"), WEB_QUESTIONS)
+
+
+WEB_QUESTIONS = [
+    ("Səhifənin quruluşunu hansı dil təsvir edir?", "HTML", "CSS", "SQL", "Python"),
+    ("Rəng və şrift harada verilir?", "CSS-də", "HTML başlığında", "Serverdə", "Bazada"),
+    ("Brauzerdə düyməyə reaksiyanı nə yaradır?", "JavaScript", "CSS", "SQL", "HTTP"),
+    ("404 kodu nəyi bildirir?", "Səhifə tapılmadı", "Uğurlu cavab", "Server sönüb", "Giriş qadağandır"),
+    ("Forma məlumatını göndərən üsul hansıdır?", "POST", "GET", "HEAD", "TRACE"),
+    ("HTTPS nəyi təmin edir?", "Şifrəli bağlantını", "Sürətli yazını", "Çap imkanını", "Kiçik faylı"),
+]  # fmt: skip
+
 LETTERS = [
     ("telebe015", "arayis", "Təhsil haqqında arayış", "Salam. İş yerinə təqdim etmək üçün tələbə olduğumu təsdiqləyən arayış lazımdır."),
     ("telebe020", "hereket", "Qrup dəyişmək istəyirəm", "Salam. İşlədiyim üçün dərs saatları uyğun gəlmir, paralel qrupa keçmək mümkündürmü?"),
@@ -922,6 +1017,66 @@ def letters(org, period):
             Application.objects.filter(pk=sent.pk).update(current_scope_unit=chair)
 
 
+def teacher_ready(org, period):
+    """Müəllim filmi (öz surətində): yenicə verilmiş boş jurnal, cavablanmış və əlavə məlumat istənən müraciət."""
+    from apps.accounts.runtime_settings_models import RuntimeSetting
+    from apps.applications.services import workflow
+
+    RuntimeSetting.objects.update_or_create(key="journal.lesson_edit_minutes", defaults={"value": 15})  # canlıdakı müddət
+    org.exam_rooms.filter(building="", code__regex=r"^2\d\d$").update(building="Əsas bina")  # dərs pəncərəsində korpus → otaq
+    teacher, group = user("muellim01"), OrgUnit.objects.get(organization=org, name="İT-252", unit_type="group")
+    subject, _ = Subject.objects.get_or_create(
+        organization=org, code="İT-215", defaults={"name": "Əməliyyat sistemləri", "ects": 5}
+    )
+    like = offering("İT-252", "İT-203", period)
+    o, created = CourseOffering.objects.get_or_create(
+        organization=org, group=group, period=period, subject=subject,
+        defaults={"instructor": teacher, "lesson_hours": 60},
+    )  # fmt: skip
+    if created:
+        Enrollment.objects.bulk_create(
+            Enrollment(organization=org, student_id=pk, offering=o)
+            for pk in like.enrollments.filter(status=Enrollment.Status.ENROLLED).values_list("student_id", flat=True)
+        )
+        services.ensure_offering_course(offering=o)
+        services.sync_offering_course_members(offering=o)
+        gradebook.ensure_assessment_scheme(offering=o)
+        for day, kind, room in ((1, "lecture", "214"), (3, "seminar", "209")):
+            for band in (("13:30", "15:00"), ("15:10", "16:40"), ("16:50", "18:20")):
+                try:
+                    schedule.create_slot(
+                        offering=o, weekday=day, start_time=dt.time.fromisoformat(band[0]),
+                        end_time=dt.time.fromisoformat(band[1]), room=room, kind=kind, created_by=teacher,
+                    )  # fmt: skip
+                    break
+                except schedule.ScheduleConflict:
+                    continue
+        pattern = TeachingTaskRow.objects.filter(subject__code="KE-201", period=period).first()  # jurnal siyahısı yükə baxır
+        given = list(pattern.assignments.filter(activity__in=("lecture", "seminar")))
+        specialty = TeachingTaskRow.objects.filter(groups=group).first().specialty
+        row = TeachingTaskRow.objects.get(pk=pattern.pk)
+        row.pk, row._state.adding = None, True
+        row.subject, row.specialty, row.credits, row.credits_value, row.order = subject, specialty, 5, 5, 99
+        row.save()
+        row.groups.set([group])
+        for a in given:
+            a.pk, a._state.adding, a.row, a.teacher, a.group = None, True, row, teacher, group
+            a.save()
+    kind, rim = ApplicationKind.objects.get(organization=org, code="texniki"), user("rim.rehberi")
+    for subject_, body, act, text in (
+        ("Midterm balını yaza bilmirəm", "Salam. KE-241 qrupunun midterm xanaları mənə bağlı görünür.", workflow.resolve,
+         "Salam. Pəncərə 27 dekabradək açıqdır, səhifəni yeniləyib balları yaza bilərsiniz."),
+        ("E-poçt hesabıma daxil ola bilmirəm", "Salam. Universitet e-poçtu dünəndən açılmır.", workflow.request_info,
+         "Salam. Ekranda hansı xəta çıxır? Zəhmət olmasa, şəklini əlavə edin."),
+    ):  # fmt: skip
+        if not Application.objects.filter(organization=org, subject=subject_).exists():
+            sent = submit_application(organization=org, user=teacher, subject=subject_, body=body, kind=kind)
+            workflow.mark_seen(application=sent, user=rim)
+            act(application=sent, user=rim, text=text)
+
+
+EXTRA = (dean_ready, teacher_ready)  # yalnız ONLY ilə, filmin öz surətində
+
 with bypass_rls():
     org = Organization.objects.get(slug="qerbi-kaspi-universiteti")
     period = AcademicPeriod.objects.get(organization=org, is_current=True)
@@ -929,7 +1084,7 @@ ONLY = os.environ.get("ONLY", "").split()
 for step in (
     people, past_terms, publish_past, syllabus_content, midterms, labs, subject_folders, course_materials, banks, exams, appeals, retake_desk, handover,
     contracts, surveys, student_groups, visa_task, laborant_work, language_levels, letters,
-    office_lessons, cards, holidays,
+    office_lessons, cards, holidays, question_texts, *(x for x in EXTRA if x.__name__ in ONLY),
 ):  # fmt: skip
     if ONLY and step.__name__ not in ONLY:
         continue

@@ -333,12 +333,14 @@ class Director {
     await this.cam.settle();
   }
   // `$PAROL` — yazı yerində mühitdən gəlir (ssenariyə və jurnala düşmür); `step` — bir kadrda neçə hərf.
-  async type({ sel, text, step = 1, ...o }) {
+  async type({ sel, text, step = 1, after, ...o }) {
     const shown = text;
     text = text.replace("$PAROL", process.env.TUTORIAL_PASSWORD || "");
     const p = await this.aim(sel, { fx: 0.3, ...o });
     this.emit({ k: "click" });
     await this.cam.page.mouse.click(p.x, p.y);
+    // `after`: hazır mətnin içində, göstərilən sözdən sonra yazılır.
+    if (after) await p.loc.evaluate((e, t) => { const i = e.value.indexOf(t) + t.length; e.setSelectionRange(i, i); }, after);
     const imgs = [];
     for (let i = 0; i < text.length; i += step) {
       await this.cam.page.keyboard.type(text.slice(i, i + step));
@@ -347,6 +349,14 @@ class Director {
     this.emit({ k: "seq", imgs, fps: 11, bar: await this.cam.bar() });
     await sleep(700);
     await this.cam.settle();
+    // Axtarış siyahısı cavab gələndən sonra yenilənir: səhifə 500 ms dəyişməyəndə davam edilir.
+    await this.cam.page.evaluate(() => new Promise((done) => {
+      let timer = setTimeout(end, 500);
+      const watch = new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(end, 500); });
+      const limit = setTimeout(end, 4000);
+      function end() { watch.disconnect(); clearTimeout(limit); clearTimeout(timer); done(); }
+      watch.observe(document.body, { childList: true, subtree: true });
+    })).catch(() => {});
     await this.still(`yazı ${shown}`, 4);
   }
   // Layihənin açılan siyahısı: düymə açılır, variant seçilir.
@@ -433,6 +443,36 @@ class Director {
     await this.still("geri");
   }
   async wait(s) { this.emit({ k: "wait", s }); }
+  // Canlı imtahanın iştirakçıları: kadrda görünməyən telefon pəncərələri PIN ilə, girişsiz qoşulur.
+  async join(names) {
+    this.pin = this.cam.page.url().match(/\/live\/host\/([A-Z0-9]+)\//)[1];
+    this.players = await Promise.all(names.map(async (name) => {
+      const context = await this.cam.browser.newContext({ viewport: { width: 400, height: 820 }, locale: "az-AZ", isMobile: true, hasTouch: true });
+      await context.addCookies([{ name: "django_language", value: "az", domain: new URL(BASE).hostname, path: "/" }]);
+      const phone = await context.newPage();
+      await phone.goto(`${BASE}/live/join/${this.pin}/`, { waitUntil: "networkidle" });
+      await phone.fill("#nickname", name);
+      await phone.locator("button:has-text('Oyuna Qoşul')").click();
+      await phone.waitForURL(/\/live\/(wait|play)\//, { timeout: 15000 });
+      return phone;
+    }));
+    await this.cam.page.getByText(names.at(-1)).filter({ visible: true }).first().waitFor();
+    await this.cam.settle();
+    await this.still("iştirakçılar qoşuldu");
+  }
+  // İştirakçılar sualı cavablandırır; nəticə açılanda kadr çəkilir.
+  async answers(picks) {
+    const state = () => this.cam.page.evaluate((pin) => fetch(`/live/state/${pin}/`).then((r) => r.json()).catch(() => ({})), this.pin);
+    const until = async (ok) => { for (let i = 0; i < 100; i++) { if (ok(await state())) return; await sleep(400); } throw new Error("canlı imtahan gözlənilən vəziyyətə keçmədi"); };
+    await until((s) => s.state === "question" && (!s.question_started_at || new Date(s.question_started_at) <= new Date(s.server_time)));
+    await sleep(900);
+    await this.still("sual");
+    for (const [i, n] of picks.entries()) await this.players[i].locator(".option-btn:not([disabled])").nth(n).click();
+    await until((s) => s.state !== "question");
+    await sleep(1500);
+    await this.cam.settle();
+    await this.still("sualın nəticəsi");
+  }
 }
 
 async function login(page, username) {
@@ -456,7 +496,11 @@ async function login(page, username) {
     sheet.replaceSync(".jd2-kmarquee__track{white-space:nowrap!important;animation:none!important}#ai-bot-tooltip{display:none!important}");
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
   });
-  context.on("response", (r) => { if (r.status() >= 400 && !r.url().includes("favicon")) problems.push(`HTTP ${r.status()} ${r.url().replace(BASE, "")}`); });
+  context.on("response", async (r) => {
+    if (r.status() < 400 || r.url().includes("favicon")) return;
+    const body = (r.headers()["content-type"] || "").includes("json") ? await r.text().catch(() => "") : ""; // rədd səbəbi
+    problems.push(`HTTP ${r.status()} ${r.url().replace(BASE, "")} ${body.slice(0, 300)}`);
+  });
   context.on("page", (p) => p.on("dialog", (d) => {
     problems.push(`brauzerin öz pəncərəsi: ${d.message()}`); // kadrda görünmür — danışıqda adı çəkilməsin
     return film.dialogs === "dismiss" ? d.dismiss() : d.accept();
@@ -465,7 +509,9 @@ async function login(page, username) {
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   camera.tabs.push(page);
-  await login(page, film.user);
+  // `start`: film girişdən əvvəlki səhifədən açılır, istifadəçi adı və şifrə kadrda yazılır.
+  if (film.start && (!only.length || only.includes(film.chapters.find((c) => !c.slide).id))) await page.goto(BASE + film.start, { waitUntil: "domcontentloaded" });
+  else await login(page, film.user);
   await camera.settle();
   await page.mouse.move(camera.mouse.x, camera.mouse.y);
   const director = new Director(camera);
