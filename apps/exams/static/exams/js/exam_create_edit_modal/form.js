@@ -113,6 +113,14 @@
             return (el.value || "").trim();
         }
 
+        /* «Test + Yazılı»: təsdiqdə ümumi say YOX, bölgü görünsün — «4 (2 test + 2 yazılı sual)». */
+        function questionCountText() {
+            var total = confirmFieldText('[name="random_question_count"]');
+            var group = form.querySelector("[data-mixed-count-group]");
+            var split = group && !group.hidden ? group.querySelector("[data-mixed-split]") : null;
+            return total && split && !split.hidden ? total + " (" + split.textContent.trim() + ")" : total;
+        }
+
         function buildConfirmRows(totalText) {
             var dash = "—";
             var rows = [];
@@ -130,7 +138,7 @@
             rows.push([t("rowStart", gettext("Başlama")), confirmFieldText('[name="start_datetime"]') || dash]);
             rows.push([t("rowEnd", gettext("Bitmə")), confirmFieldText('[name="end_datetime"]') || dash]);
             rows.push([t("rowDuration", gettext("Müddət (dəq)")), confirmFieldText('[name="total_duration_minutes"]') || dash]);
-            rows.push([t("rowQuestions", gettext("Sual sayı")), confirmFieldText('[name="random_question_count"]') || dash]);
+            rows.push([t("rowQuestions", gettext("Sual sayı")), questionCountText() || dash]);
 
             var supervision = form.querySelector('[name="supervision_enabled"]');
             rows.push([t("rowSupervision", gettext("Nəzarət")), (supervision && supervision.checked) ? t("on", gettext("Aktiv")) : t("off", gettext("Deaktiv"))]);
