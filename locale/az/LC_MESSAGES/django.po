@@ -24029,7 +24029,7 @@ msgstr "Başlıq"
 #: apps/exams/domain/coding.py:48
 msgctxt "exams.model.coding_question.field"
 msgid "problem_statement"
-msgstr "Postların idarəetməsi"
+msgstr "Məsələnin şərti"
 
 #: apps/exams/domain/coding.py:52
 msgctxt "exams.model.coding_question.field"
@@ -24054,12 +24054,12 @@ msgstr "Nümunə çıxış"
 #: apps/exams/domain/coding.py:68
 msgctxt "exams.model.coding_question.field"
 msgid "time_limit_seconds"
-msgstr "Məs: 60 (saniyə). Boş qalsa standart istifadə olunur."
+msgstr "Vaxt limiti (saniyə)"
 
 #: apps/exams/domain/coding.py:72
 msgctxt "exams.model.coding_question.field"
 msgid "memory_limit_mb"
-msgstr "Məs: 60 (saniyə). Boş qalsa standart istifadə olunur."
+msgstr "Yaddaş limiti (MB)"
 
 #: apps/exams/domain/coding.py:76
 msgctxt "exams.model.coding_question.field"
@@ -24074,22 +24074,22 @@ msgstr "Başlanğıc kodu"
 #: apps/exams/domain/coding.py:84
 msgctxt "exams.model.coding_question.field"
 msgid "allow_file_creation"
-msgstr "Düzgün reaksiya seçin."
+msgstr "Fayl yaratmağa icazə ver"
 
 #: apps/exams/domain/coding.py:88
 msgctxt "exams.model.coding_question.field"
 msgid "allow_multiple_files"
-msgstr "Yüklənmiş fayllar"
+msgstr "Bir neçə fayla icazə ver"
 
 #: apps/exams/domain/coding.py:92
 msgctxt "exams.model.coding_question.field"
 msgid "enable_code_execution"
-msgstr "Yeni Seçim"
+msgstr "Kodu işə salmağa icazə ver"
 
 #: apps/exams/domain/coding.py:93
 msgctxt "exams.model.coding_question.help"
 msgid "enable_code_execution"
-msgstr "Yeni Seçim"
+msgstr "Kodu işə salmağa icazə ver"
 
 #: apps/exams/domain/coding.py:99
 msgctxt "exams.model.coding_question.meta"
@@ -24160,32 +24160,32 @@ msgstr "Qaralama"
 #: apps/exams/domain/coding.py:178
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "success"
-msgstr "İmtahan dayandırıldı."
+msgstr "Uğurla işlədi"
 
 #: apps/exams/domain/coding.py:179
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "runtime_error"
-msgstr "Xəta: "
+msgstr "İcra xətası"
 
 #: apps/exams/domain/coding.py:180
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "compile_error"
-msgstr "Dayandırma xətası: "
+msgstr "Kompilyasiya xətası"
 
 #: apps/exams/domain/coding.py:181
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "timeout"
-msgstr "Vaxt bitdi!"
+msgstr "İcra vaxtı bitdi"
 
 #: apps/exams/domain/coding.py:184
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "execution_disabled"
-msgstr "AI funksiyaları hal-hazırda deaktivdir."
+msgstr "Kodun icrası söndürülüb"
 
 #: apps/exams/domain/coding.py:188
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "sandbox_unavailable"
-msgstr "Bu bölmə sizin üçün əlçatan deyil."
+msgstr "Kod icraçısı əlçatan deyil"
 
 #: apps/exams/domain/coding.py:190
 msgctxt "exams.model.coding_submission.choice.status"
@@ -26286,7 +26286,7 @@ msgstr "Test halları düzgün JSON olmalıdır."
 #: apps/exams/forms/coding.py:25
 msgctxt "exams.form.coding.error"
 msgid "test_cases_must_be_list"
-msgstr "Bal tam ədəd olmalıdır."
+msgstr "Test halları siyahı olmalıdır."
 
 #: apps/exams/forms/coding.py:30
 msgctxt "exams.form.coding.error"
@@ -26332,7 +26332,7 @@ msgstr "Başlıq"
 #: apps/exams/forms/coding.py:149 apps/exams/forms/exam_coding_fields.py:25
 msgctxt "exams.form.coding.label"
 msgid "problem_statement"
-msgstr "Postların idarəetməsi"
+msgstr "Məsələnin şərti"
 
 #: apps/exams/forms/coding.py:150 apps/exams/forms/exam_coding_fields.py:30
 msgctxt "exams.form.coding.label"
@@ -26357,12 +26357,12 @@ msgstr "Nümunə çıxış"
 #: apps/exams/forms/coding.py:154 apps/exams/forms/exam_coding_fields.py:52
 msgctxt "exams.form.coding.label"
 msgid "time_limit"
-msgstr "Məs: 60 (saniyə). Boş qalsa standart istifadə olunur."
+msgstr "Vaxt limiti (saniyə)"
 
 #: apps/exams/forms/coding.py:155 apps/exams/forms/exam_coding_fields.py:59
 msgctxt "exams.form.coding.label"
 msgid "memory_limit"
-msgstr "Səviyyə limiti"
+msgstr "Yaddaş limiti (MB)"
 
 #: apps/exams/forms/coding.py:156 apps/exams/forms/exam_coding_fields.py:66
 msgctxt "exams.form.coding.label"
@@ -26377,17 +26377,17 @@ msgstr "Başlanğıc kodu"
 #: apps/exams/forms/coding.py:158 apps/exams/forms/exam_coding_fields.py:100
 msgctxt "exams.form.coding.label"
 msgid "allow_file_creation"
-msgstr "Düzgün reaksiya seçin."
+msgstr "Fayl yaratmağa icazə ver"
 
 #: apps/exams/forms/coding.py:159 apps/exams/forms/exam_coding_fields.py:105
 msgctxt "exams.form.coding.label"
 msgid "allow_multiple_files"
-msgstr "Yüklənmiş fayllar"
+msgstr "Bir neçə fayla icazə ver"
 
 #: apps/exams/forms/coding.py:160 apps/exams/forms/exam_coding_fields.py:110
 msgctxt "exams.form.coding.label"
 msgid "enable_code_execution"
-msgstr "Yeni Seçim"
+msgstr "Kodu işə salmağa icazə ver"
 
 #: apps/exams/forms/exam.py:33
 msgctxt "exams.form.exam.label"
@@ -29840,12 +29840,12 @@ msgstr "Proqram konsolu"
 #: apps/exams/templates/exams/student/take_coding_exam.html:215
 msgctxt "exams.template.coding_exam"
 msgid "Terminal"
-msgstr "Final imtahan"
+msgstr "Terminal"
 
 #: apps/exams/templates/exams/student/take_coding_exam.html:222
 msgctxt "exams.template.coding_exam"
 msgid "Clear output"
-msgstr "Nümunə çıxış"
+msgstr "Nəticəni təmizlə"
 
 #: apps/exams/templates/exams/student/take_coding_exam.html:224
 msgctxt "exams.template.coding_exam"
@@ -29885,7 +29885,7 @@ msgstr "Xətaları burada görmək üçün kodu işə salın."
 #: apps/exams/templates/exams/student/take_coding_exam.html:295
 msgctxt "exams.template.coding_exam"
 msgid "Reload preview"
-msgstr "Önizləmə"
+msgstr "Önizləməni yenilə"
 
 #: apps/exams/templates/exams/student/take_coding_exam.html:313
 #: apps/exams/templates/exams/student/take_exam.html:328

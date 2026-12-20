@@ -3,7 +3,7 @@ import { createCountdown } from './countdown.js';
 import { bindCodingExamEvents } from './events.js';
 import { installApi } from './api.js';
 import { installPreview } from './preview.js';
-import { installRunner } from './runner.js';
+import { installRunner } from './runner.js?v=20261220-1';
 import { installStateHelpers } from './state.js';
 import { installUi } from './ui.js';
 import { formatTime } from './utils.js';

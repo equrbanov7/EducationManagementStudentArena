@@ -23872,7 +23872,7 @@ msgstr "Titel"
 #: apps/exams/domain/coding.py:48
 msgctxt "exams.model.coding_question.field"
 msgid "problem_statement"
-msgstr "Beitragsverwaltung"
+msgstr "Aufgabenstellung"
 
 #: apps/exams/domain/coding.py:52
 msgctxt "exams.model.coding_question.field"
@@ -23897,12 +23897,12 @@ msgstr "Beispielausgabe"
 #: apps/exams/domain/coding.py:68
 msgctxt "exams.model.coding_question.field"
 msgid "time_limit_seconds"
-msgstr "Beispiel: 60 (Sekunden). Wenn leer, wird der Standardwert verwendet."
+msgstr "Zeitlimit (Sekunden)"
 
 #: apps/exams/domain/coding.py:72
 msgctxt "exams.model.coding_question.field"
 msgid "memory_limit_mb"
-msgstr "Beispiel: 60 (Sekunden). Wenn leer, wird der Standardwert verwendet."
+msgstr "Speicherlimit (MB)"
 
 #: apps/exams/domain/coding.py:76
 msgctxt "exams.model.coding_question.field"
@@ -23917,22 +23917,22 @@ msgstr "Startcode"
 #: apps/exams/domain/coding.py:84
 msgctxt "exams.model.coding_question.field"
 msgid "allow_file_creation"
-msgstr "Ungültiger Statusübergang."
+msgstr "Dateierstellung erlauben"
 
 #: apps/exams/domain/coding.py:88
 msgctxt "exams.model.coding_question.field"
 msgid "allow_multiple_files"
-msgstr "Hochgeladene Dateien"
+msgstr "Mehrere Dateien erlauben"
 
 #: apps/exams/domain/coding.py:92
 msgctxt "exams.model.coding_question.field"
 msgid "enable_code_execution"
-msgstr "Neue Auswahl"
+msgstr "Codeausführung erlauben"
 
 #: apps/exams/domain/coding.py:93
 msgctxt "exams.model.coding_question.help"
 msgid "enable_code_execution"
-msgstr "Neue Auswahl"
+msgstr "Codeausführung erlauben"
 
 #: apps/exams/domain/coding.py:99
 msgctxt "exams.model.coding_question.meta"
@@ -24004,32 +24004,32 @@ msgstr "Entwurf"
 #: apps/exams/domain/coding.py:178
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "success"
-msgstr "Die Prüfung wurde beendet."
+msgstr "Erfolgreich ausgeführt"
 
 #: apps/exams/domain/coding.py:179
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "runtime_error"
-msgstr "Fehler: "
+msgstr "Laufzeitfehler"
 
 #: apps/exams/domain/coding.py:180
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "compile_error"
-msgstr "Fehler beim Beenden: "
+msgstr "Kompilierungsfehler"
 
 #: apps/exams/domain/coding.py:181
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "timeout"
-msgstr "Die Zeit ist abgelaufen!"
+msgstr "Zeitüberschreitung bei der Ausführung"
 
 #: apps/exams/domain/coding.py:184
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "execution_disabled"
-msgstr "KI-Funktionen sind derzeit deaktiviert."
+msgstr "Codeausführung ist deaktiviert"
 
 #: apps/exams/domain/coding.py:188
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "sandbox_unavailable"
-msgstr "Dieser Bereich ist für Sie nicht verfügbar."
+msgstr "Code-Runner ist nicht verfügbar"
 
 #: apps/exams/domain/coding.py:190
 msgctxt "exams.model.coding_submission.choice.status"
@@ -26153,7 +26153,7 @@ msgstr "Testfälle müssen gültiges JSON sein."
 #: apps/exams/forms/coding.py:25
 msgctxt "exams.form.coding.error"
 msgid "test_cases_must_be_list"
-msgstr "Die Punktzahl muss eine ganze Zahl sein."
+msgstr "Testfälle müssen eine Liste sein."
 
 #: apps/exams/forms/coding.py:30
 msgctxt "exams.form.coding.error"
@@ -26200,7 +26200,7 @@ msgstr "Titel"
 #: apps/exams/forms/coding.py:149 apps/exams/forms/exam_coding_fields.py:25
 msgctxt "exams.form.coding.label"
 msgid "problem_statement"
-msgstr "Beitragsverwaltung"
+msgstr "Aufgabenstellung"
 
 #: apps/exams/forms/coding.py:150 apps/exams/forms/exam_coding_fields.py:30
 msgctxt "exams.form.coding.label"
@@ -26225,12 +26225,12 @@ msgstr "Beispielausgabe"
 #: apps/exams/forms/coding.py:154 apps/exams/forms/exam_coding_fields.py:52
 msgctxt "exams.form.coding.label"
 msgid "time_limit"
-msgstr "Beispiel: 60 (Sekunden). Wenn leer, wird der Standardwert verwendet."
+msgstr "Zeitlimit (Sekunden)"
 
 #: apps/exams/forms/coding.py:155 apps/exams/forms/exam_coding_fields.py:59
 msgctxt "exams.form.coding.label"
 msgid "memory_limit"
-msgstr "Stufenlimit"
+msgstr "Speicherlimit (MB)"
 
 #: apps/exams/forms/coding.py:156 apps/exams/forms/exam_coding_fields.py:66
 msgctxt "exams.form.coding.label"
@@ -26245,17 +26245,17 @@ msgstr "Startcode"
 #: apps/exams/forms/coding.py:158 apps/exams/forms/exam_coding_fields.py:100
 msgctxt "exams.form.coding.label"
 msgid "allow_file_creation"
-msgstr "Ungültiger Statusübergang."
+msgstr "Dateierstellung erlauben"
 
 #: apps/exams/forms/coding.py:159 apps/exams/forms/exam_coding_fields.py:105
 msgctxt "exams.form.coding.label"
 msgid "allow_multiple_files"
-msgstr "Hochgeladene Dateien"
+msgstr "Mehrere Dateien erlauben"
 
 #: apps/exams/forms/coding.py:160 apps/exams/forms/exam_coding_fields.py:110
 msgctxt "exams.form.coding.label"
 msgid "enable_code_execution"
-msgstr "Neue Auswahl"
+msgstr "Codeausführung erlauben"
 
 #: apps/exams/forms/exam.py:33
 msgctxt "exams.form.exam.label"
@@ -29777,12 +29777,12 @@ msgstr "Programmkonsole"
 #: apps/exams/templates/exams/student/take_coding_exam.html:215
 msgctxt "exams.template.coding_exam"
 msgid "Terminal"
-msgstr "Abschlussprüfung"
+msgstr "Terminal"
 
 #: apps/exams/templates/exams/student/take_coding_exam.html:222
 msgctxt "exams.template.coding_exam"
 msgid "Clear output"
-msgstr "Beispielausgabe"
+msgstr "Ausgabe leeren"
 
 #: apps/exams/templates/exams/student/take_coding_exam.html:224
 msgctxt "exams.template.coding_exam"
@@ -29822,7 +29822,7 @@ msgstr "Führen Sie den Code aus, um hier Fehler zu sehen."
 #: apps/exams/templates/exams/student/take_coding_exam.html:295
 msgctxt "exams.template.coding_exam"
 msgid "Reload preview"
-msgstr "Vorschau"
+msgstr "Vorschau neu laden"
 
 #: apps/exams/templates/exams/student/take_coding_exam.html:313
 #: apps/exams/templates/exams/student/take_exam.html:328
