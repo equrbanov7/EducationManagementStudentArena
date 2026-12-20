@@ -6,7 +6,7 @@ yeniləyir. `.data-store` dialoq üçün mətn mənbəyidir (köhnə JS müqavil
 {% endcomment %}
 {% for item in qa_list %}
 {% with q=item.question ans=item.answer %}
-<li class="tca-q" id="tca-q-{{ q.id }}" data-tca-q data-question-id="{{ q.id }}" data-index="{{ forloop.counter }}"
+<li class="tca-q" id="tca-q-{{ q.id }}" data-tca-q data-question-id="{{ q.id }}" data-index="{{ forloop.counter }}"{% if item.is_choice %} data-tca-auto="1"{% endif %}
     data-has-answer="{% if item.has_answer_content %}1{% else %}0{% endif %}"
     data-state="{% if ans and ans.teacher_score is not None %}scored{% elif item.has_answer_content %}pending{% else %}empty{% endif %}"
     aria-labelledby="tca-q-{{ q.id }}-title">
@@ -29,10 +29,13 @@ yeniləyir. `.data-store` dialoq üçün mətn mənbəyidir (köhnə JS müqavil
                 {% trans "status_empty_answer" context "exams.template.teacher_check_attempt" %}
             {% endif %}
         </span>
+        {% if item.is_choice or item.is_auto_text %}<span class="ems-badge ems-badge--info">{% trans "Avtomatik" context "exams.teacher.grading" %}</span>{% endif %}
+        {% if not item.is_choice %}
         <button type="button" class="ems-btn ems-btn--sm tca-q__open" data-tca-open="{{ q.id }}"
                 aria-label="{% blocktrans trimmed with n=forloop.counter context 'exams.teacher.grading' %}Sual {{ n }}: ətraflı bax və AI ilə qiymətləndir{% endblocktrans %}">
             <i class="fas fa-up-right-and-down-left-from-center" aria-hidden="true"></i><span>{% trans "Ətraflı" context "exams.teacher.grading" %}</span>
         </button>
+        {% endif %}
     </header>
 
     <div class="tca-q__body">
@@ -47,6 +50,9 @@ yeniləyir. `.data-store` dialoq üçün mətn mənbəyidir (köhnə JS müqavil
             </figure>
         {% endif %}
 
+        {% if item.is_choice %}
+        {% include "exams/teacher/partials/check_attempt/_choice_options.html" %}
+        {% else %}
         <section class="tca-answer{% if not item.has_answer_content %} tca-answer--empty{% endif %}" aria-label="{% trans 'Tələbənin cavabı' context 'exams.teacher.grading' %}">
             <h3 class="tca-answer__label">{% trans "Tələbənin cavabı" context "exams.teacher.grading" %}</h3>
             {% if exam.exam_type == "coding" and item.coding_submission %}
@@ -123,15 +129,20 @@ yeniləyir. `.data-store` dialoq üçün mətn mənbəyidir (köhnə JS müqavil
                 </div>
             {% endif %}
         </section>
+        {% endif %}
 
-        {% if q.correct_answer %}
+        {% if q.correct_answer and not item.is_choice %}
         <details class="tca-details tca-model">
-            <summary>{% trans "Nümunə (gözlənilən) cavab" context "exams.attempt_review" %}</summary>
+            <summary>{% if item.is_auto_text %}{% trans "Konkret cavab (avtomatik yoxlanılıb)" context "exams.attempt_review" %}{% else %}{% trans "Nümunə (gözlənilən) cavab" context "exams.attempt_review" %}{% endif %}</summary>
             <div class="tca-model__text">{{ q.correct_answer|linebreaksbr }}</div>
         </details>
         {% endif %}
     </div>
 
+    {% if item.is_choice %}
+    {# «Test + Yazılı»: balı açar verir — ad yoxdur (POST edilmir), JS yalnız cəmi üçün oxuyur. #}
+    <input type="hidden" id="hidden_score_{{ q.id }}" value="{{ ans.teacher_score|default_if_none:0 }}">
+    {% else %}
     <div class="tca-q__grade">
         <div class="tca-score">
             <label class="tca-score__label" for="hidden_score_{{ q.id }}">{% trans "label_score" context "exams.template.teacher_check_attempt" %}</label>
@@ -153,6 +164,7 @@ yeniləyir. `.data-store` dialoq üçün mətn mənbəyidir (köhnə JS müqavil
             <textarea class="ems-textarea tca-fb__input" id="hidden_feedback_{{ q.id }}" name="feedback_{{ q.id }}" rows="2" data-tca-feedback>{% if ans %}{{ ans.teacher_feedback }}{% endif %}</textarea>
         </div>
     </div>
+    {% endif %}
 
     {# EXAM-P0-04: max bal serverdə snapshot-dan hesablanır; POST edilmir (ad yoxdur). #}
     <input type="hidden" id="hidden_max_points_{{ q.id }}" value="{{ item.max_points }}">

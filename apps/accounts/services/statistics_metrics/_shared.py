@@ -16,7 +16,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
-from django.db.models import Avg, Case, Count, ExpressionWrapper, F, FloatField, Q, Value, When
+from django.apps import apps as django_apps
+from django.db.models import Avg, Case, Count, ExpressionWrapper, F, FloatField, OuterRef, Q, Subquery, Sum, Value, When
 from django.db.models.functions import Cast, Coalesce
 
 #: Yekunlaşmış (bal verən) cəhd statusları — `ExamAttempt.STATUS_CHOICES`.
@@ -124,6 +125,25 @@ def period_label(period) -> str:
     return f"{period.name} {year}".strip()
 
 
+def mixed_pct_expression():
+    """«Test + Yazılı» cəhdin faizi: cəm bal ÷ ona düşən sualların balı (başqa formatda NULL)."""
+    delivered = (
+        django_apps.get_model("exams", "ExamAnswer")
+        .objects.filter(attempt=OuterRef("pk"))
+        .order_by()
+        .values("attempt")
+        .annotate(total=Sum("question__points"))
+        .values("total")
+    )
+    percent = ExpressionWrapper(
+        Value(100.0)
+        * Cast(Coalesce(F("teacher_score"), Value(0)), FloatField())
+        / Cast(Subquery(delivered), FloatField()),
+        output_field=FloatField(),
+    )
+    return Case(When(exam__exam_type="mixed", then=percent), default=Value(None), output_field=FloatField())
+
+
 def score_pct_expression():
     """Cəhdin faiz balı — SQL ifadəsi.
 
@@ -138,6 +158,7 @@ def score_pct_expression():
     return Case(
         When(checked_by_teacher=False, exam__exam_type__in=MANUAL_GRADING_EXAM_TYPES, then=Value(None)),
         When(exam__exam_type="written", then=Cast(Coalesce(F("teacher_score"), Value(0)), FloatField())),
+        When(exam__exam_type="mixed", then=mixed_pct_expression()),
         When(Q(correct_count__gt=0) | Q(wrong_count__gt=0), then=ratio),
         default=Value(0.0),
         output_field=FloatField(),

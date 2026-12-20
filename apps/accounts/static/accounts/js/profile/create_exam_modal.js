@@ -64,7 +64,7 @@
                     return;
                 }
 
-                var isWritten = examType === "written";
+                var isWritten = examType === "written" || examType === "mixed";
                 if (!isWritten) {
                     paintCheckbox.checked = false;
                 }

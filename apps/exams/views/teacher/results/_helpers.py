@@ -9,9 +9,11 @@ from django.utils.crypto import salted_hmac
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import pgettext
 
+from apps.exams.domain.question_kinds import is_choice_answer
 from apps.exams.models import ExamAnswer
 from apps.exams.services.ai_grading import has_ai_gradeable_answer_content, has_written_answer_content
 from apps.exams.services.manual_grading import answer_max_points as _answer_max_points
+from apps.exams.services.mixed_grading import is_auto_text_answer, is_mixed_exam
 from core.datetime_input import DateTimeTextError, parse_datetime_text
 
 ANONYMOUS_NAME_TOKEN_SALT = "exams.teacher_results.anonymous_name"  # nosec B105
@@ -116,8 +118,12 @@ def _build_answer_review_item(answer):
         )
     coding_files = _coding_submission_file_items(coding_submission)
     has_answer_content = has_answer_content or bool(coding_files)
+    is_mixed = is_mixed_exam(answer.question.exam)
 
     return {
+        # «Test + Yazılı»: variantlı sual (balı açar verir) və konkret cavablı yazılı sual (avtomatik bal, dəyişilə bilər).
+        "is_choice": is_mixed and is_choice_answer(answer, "mixed"),
+        "is_auto_text": is_mixed and is_auto_text_answer(answer),
         "question": answer.question,
         "answer": answer,
         "max_points": _answer_max_points(answer),

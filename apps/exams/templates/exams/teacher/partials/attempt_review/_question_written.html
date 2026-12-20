@@ -80,7 +80,7 @@
 
         {% if item.question.correct_answer %}
         <details class="rv-model">
-            <summary><i class="fas fa-key" aria-hidden="true"></i> {% trans "Nümunə (gözlənilən) cavab" context "exams.attempt_review" %}</summary>
+            <summary><i class="fas fa-key" aria-hidden="true"></i> {% if item.is_auto_text %}{% trans "Konkret cavab (avtomatik yoxlanılıb)" context "exams.attempt_review" %}{% else %}{% trans "Nümunə (gözlənilən) cavab" context "exams.attempt_review" %}{% endif %}</summary>
             <div class="rv-model__body">{{ item.question.correct_answer|linebreaks }}</div>
         </details>
         {% endif %}

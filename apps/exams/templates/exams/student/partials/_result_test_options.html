@@ -37,8 +37,10 @@
     {% if ans %}
         {% if not has_selection %}
             <span class="ems-badge ems-badge--warning feedback-badge">{% trans "answer_not_provided" context "exams.template.student_exam_result" %}</span>
-        {% elif ans.is_correct %}
+        {% elif ans.is_correct and not hide_choice_verdict %}
             <span class="ems-badge ems-badge--success feedback-badge"><i class="fas fa-check" aria-hidden="true"></i> {% trans "answer_correct" context "exams.template.student_exam_result" %}</span>
+        {% elif hide_choice_verdict %}
+            <span class="ems-badge ems-badge--neutral feedback-badge">{% trans "Düz/səhv yoxlama bitəndən sonra görünəcək" context "exams.template.student_exam_result" %}</span>
         {% else %}
             <span class="ems-badge ems-badge--danger feedback-badge"><i class="fas fa-times" aria-hidden="true"></i> {% trans "answer_wrong" context "exams.template.student_exam_result" %}</span>
         {% endif %}

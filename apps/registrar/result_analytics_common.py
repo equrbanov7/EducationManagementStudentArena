@@ -49,6 +49,7 @@ FORMAT_TO_FORM = {
     "written": FORM_WRITTEN,
     "practical": FORM_PRACTICAL,
     "coding": FORM_PRACTICAL,
+    "mixed": FORM_TEST,
 }
 
 

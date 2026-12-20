@@ -95,7 +95,8 @@ ROW_FIELDS = (
 IDX = {name: index for index, name in enumerate(ROW_FIELDS)}
 
 #: Onlayn imtahanın ``exam_type``-ı → cədvəldəki növ.
-ONLINE_KIND = {"test": "test", "written": "written", "coding": "practical"}
+#: «Test + Yazılı» (``mixed``) müəllim yoxlaması ilə bağlanır — yazılı sırada göstərilir.
+ONLINE_KIND = {"test": "test", "written": "written", "coding": "practical", "mixed": "written"}
 KINDS = ("test", "written", "practical")
 #: Fəndən azad tələbənin yekun sətri (sahib 2026-12-08) — süzgəc növü deyil, yalnız nişan.
 EXEMPT_KIND = "exempt"

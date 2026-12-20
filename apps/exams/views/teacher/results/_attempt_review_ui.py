@@ -61,9 +61,9 @@ def _test_keys(item):
     return item["correct_ids"], item["selected_ids"]
 
 
-def _question_state(item, *, is_test):
+def _question_state(item, *, choice):
     answer = item["answer"]
-    if is_test:
+    if choice:
         correct_ids, selected_ids = _test_keys(item)
         if not selected_ids:
             return "unanswered"
@@ -87,11 +87,13 @@ def _exam_ordered_options(item):
 
 def annotate_questions(qa_list, *, is_test, page_size):
     """Hər sual elementinə nömrə, vəziyyət, ton, etiket və səhifə əlavə edir (yerində)."""
-    labels = _state_labels()
-    if not is_test:
-        labels.update(_written_labels())
+    choice_labels = _state_labels()
+    written_labels = {**choice_labels, **_written_labels()}
     for index, item in enumerate(qa_list):
-        state = _question_state(item, is_test=is_test)
+        # «Test + Yazılı»da sualın növü özündədir; variantlı sual test imtahanındakı kimi göstərilir.
+        choice = is_test or item.get("is_choice", False)
+        labels = choice_labels if choice else written_labels
+        state = _question_state(item, choice=choice)
         tone, icon = STATE_META[state]
         item["number"] = index + 1
         item["page"] = index // page_size + 1
@@ -106,8 +108,16 @@ def annotate_questions(qa_list, *, is_test, page_size):
             item["max_points"] = _fmt_points(item["points_value"])
             item["exam_options"] = _exam_ordered_options(item)
         else:
+            if choice:
+                annotate_choices(item)
             item["earned"] = item["answer"].teacher_score
     return qa_list
+
+
+def annotate_choices(item):
+    """Variantlı sualın göstərilməsi üçün açar + tələbənin gördüyü variant sırası."""
+    _test_keys(item)
+    item["exam_options"] = _exam_ordered_options(item)
 
 
 def _fmt_points(value):

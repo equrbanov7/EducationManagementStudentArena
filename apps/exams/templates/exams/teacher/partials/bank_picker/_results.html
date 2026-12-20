@@ -6,7 +6,7 @@ rejimində select_all=1 + cari filtrlər (q/language/difficulty) + excluded_ids[
     <div class="ebp-summary__main">
         <h2 class="ebp-summary__title"><i class="fas fa-database" aria-hidden="true"></i> {{ selected_bank.name }}</h2>
         <p class="etp-hint ebp-summary__meta">
-            {% if compatible_type == 'written' %}{% trans "Yazılı sual" context "exams.template.bank_picker" %}{% else %}{% trans "Test sualı" context "exams.template.bank_picker" %}{% endif %}: <b class="etp-num">{{ bank_total_questions }}</b>
+            {% if compatible_type == 'written' %}{% trans "Yazılı sual" context "exams.template.bank_picker" %}{% elif not compatible_type %}{% trans "Sual" context "exams.template.bank_picker" %}{% else %}{% trans "Test sualı" context "exams.template.bank_picker" %}{% endif %}: <b class="etp-num">{{ bank_total_questions }}</b>
             · {% trans "Dil" context "exams.template.bank_picker" %}: <b class="etp-num">{{ bank_language_count }}</b>
         </p>
     </div>

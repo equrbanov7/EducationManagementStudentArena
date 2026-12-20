@@ -229,7 +229,11 @@ def exam_result(request, slug, attempt_id):
     )
     is_test_exam = getattr(exam, "exam_type", "") == "test"
     hide_test_answer_correctness = is_test_exam and (secure_key_hidden or answers_release_locked)
-    ideal_answer_hidden = secure_key_hidden or answer_key_hidden or answers_release_locked
+    # «Test + Yazılı»: müəllim yoxlaması bitənə qədər açar da, verdikt də bağlıdır (bal hissə-hissə sızmasın).
+    mixed_verdict_hidden = is_mixed_exam(exam) and (
+        secure_key_hidden or answers_release_locked or not attempt.checked_by_teacher
+    )
+    ideal_answer_hidden = secure_key_hidden or answer_key_hidden or answers_release_locked or mixed_verdict_hidden
     final_result_remaining_seconds = None
     final_result_timeout_url = ""
 
@@ -319,7 +323,7 @@ def exam_result(request, slug, attempt_id):
     if not answers_release_locked and not secure_key_hidden:
         if exam.exam_type == "test":
             answer_verdict_by_qid = test_answer_verdicts(answers, selected_ids_by_qid)
-        elif is_mixed_exam(exam) and attempt.checked_by_teacher:
+        elif is_mixed_exam(exam) and not mixed_verdict_hidden:
             answer_verdict_by_qid = mixed_answer_verdicts(answers)
     marked_question_ids = {
         int(question_id)
@@ -438,6 +442,8 @@ def exam_result(request, slug, attempt_id):
             "answer_has_selection_by_qid": {qid: bool(ids) for qid, ids in selected_ids_by_qid.items()},
             "answer_verdict_by_qid": answer_verdict_by_qid,
             "mixed_choice_by_qid": mixed_choice_by_qid,
+            "hide_choice_verdict": mixed_verdict_hidden,
+            "mixed_key_hidden": mixed_verdict_hidden or answer_key_hidden,
             "marked_question_by_qid": {question_id: True for question_id in marked_question_ids},
             "marked_question_count": len(marked_question_ids),
             "marked_question_ids_json": json.dumps(sorted(marked_question_ids)),

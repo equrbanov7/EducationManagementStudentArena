@@ -265,6 +265,10 @@
         var ids = orderedIds();
         var index = ids.indexOf(String(qId));
         var next = index + step;
+        // «Test + Yazılı»: avtomatik yoxlanan test suallarında yazılacaq bal yoxdur — keçilir.
+        while (index !== -1 && ids[next] && card(ids[next]).hasAttribute("data-tca-auto")) {
+            next += step;
+        }
         return index === -1 || next < 0 || next >= ids.length ? null : ids[next];
     }
 

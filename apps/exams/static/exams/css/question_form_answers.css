@@ -107,3 +107,7 @@
     outline: 2px solid var(--ems-primary-600);
     outline-offset: 2px;
 }
+
+/* «Test + Yazılı»: sualın növünə görə görünən hissələr (question_form.js → initMixedModes). */
+.qf-mode[hidden] { display: none; }
+.qf-mode .qf-switch + .qf-field { margin-top: 12px; }

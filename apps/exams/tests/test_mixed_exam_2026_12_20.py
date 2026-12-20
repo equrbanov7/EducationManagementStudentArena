@@ -92,7 +92,7 @@ class _MixedSetup(TestCase):
         return list(attempt.answers.select_related("question").order_by("id"))
 
     def _post_all(self, client, attempt, url, *, exact="baki", essay="Fikrim budur", wrong=1, action="finish"):
-        data = {"action": action}
+        data = {"submit_action": action}
         wrong_left = wrong
         for answer in self._answers(attempt):
             question = answer.question
@@ -190,7 +190,7 @@ class MixedTakeAndGradeTests(_MixedSetup):
 
     def test_autosave_keeps_both_kinds_and_does_not_grade(self):
         client, attempt, url = self._start()
-        response = client.post(url, {"action": "autosave"}, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        response = client.post(url, {"submit_action": "autosave"}, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
         self.assertLess(response.status_code, 500)
         self._post_all(client, attempt, url, action="save_draft")
         self.assertFalse(attempt.is_finished)
@@ -234,7 +234,7 @@ class MixedTeacherScreensTests(_MixedSetup):
         view = teacher.get(reverse("exams:teacher_view_attempt", kwargs=kwargs))
         self.assertEqual(view.status_code, 200)
         self.assertEqual(view.content.decode().count('class="rv-opts"'), 3)
-        for name in ("teacher_exam_detail", "teacher_exam_results", "teacher_questions_bank", "exam_statistics"):
+        for name in ("teacher_exam_detail", "teacher_exam_results", "teacher_questions_bank", "teacher_exam_statistics"):
             page = teacher.get(reverse(f"exams:{name}", kwargs={"slug": self.exam.slug}))
             self.assertEqual(page.status_code, 200, name)
         for name in ("test_question_bank", "create_question_bank", "exam_bank_picker"):
@@ -325,3 +325,36 @@ class MixedFormRulesTests(_MixedSetup):
         plain = ExamQuestionCreateForm(exam_type="test", exam=self.exam)
         self.assertNotIn("written", dict(plain.fields["answer_mode"].choices))
         self.assertNotIn("auto_grade_text", plain.fields)
+
+
+class MixedReportsTests(_MixedSetup):
+    prefix = "mixedrp"
+
+    def test_percent_is_total_points_over_delivered_points_everywhere(self):
+        from apps.accounts.services.statistics_metrics._shared import score_pct_expression
+        from apps.exams.services.journal_sync import _attempt_percent
+        from apps.exams.services.mixed_grading import delivered_max_by_attempt
+
+        client, attempt, url = self._start()
+        self._post_all(client, attempt, url)
+        with bypass_rls():
+            apply_manual_grading(attempt_id=attempt.pk, grader=self.teacher, payload={f"score_{self.essay.pk}": "7"})
+            attempt.refresh_from_db()
+            expected = 14 * 100 / 19  # 2 düz test × 2 + konkret 3 + esse 7; çatdırılan 3×2 + 3 + 10
+            self.assertEqual(delivered_max_by_attempt([attempt.pk]), {attempt.pk: 19})
+            self.assertAlmostEqual(float(_attempt_percent(attempt)), expected, places=1)
+            row = ExamAttempt.objects.filter(pk=attempt.pk).annotate(pct=score_pct_expression()).get()
+            self.assertAlmostEqual(row.pct, expected, places=1)
+
+    def test_legacy_total_score_post_is_refused(self):
+        client, attempt, url = self._start()
+        self._post_all(client, attempt, url)
+        teacher = _student_client(f"{self.prefix}_teacher", self.org)
+        response = teacher.post(
+            reverse("exams:teacher_exam_results", kwargs={"slug": self.exam.slug}),
+            {"attempt_id": attempt.pk, "teacher_score": "100"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("check", response["Location"])
+        attempt.refresh_from_db()
+        self.assertIsNone(attempt.teacher_score)

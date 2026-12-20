@@ -100,7 +100,7 @@ def build_my_exams_context(request, *, my_exams_qs, active_section) -> dict:
 
     # --- Filter by exam type ---
     filter_type = (request.GET.get("exam_type", "") or "").strip()
-    if filter_type not in {"", "test", "written", "coding"}:
+    if filter_type not in {"", "test", "written", "coding", "mixed"}:
         filter_type = ""
     if filter_type:
         my_exams_qs = my_exams_qs.filter(exam_type=filter_type)

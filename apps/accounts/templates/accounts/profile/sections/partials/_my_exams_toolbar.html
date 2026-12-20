@@ -44,6 +44,9 @@
     <button type="button" class="tx-typeseg-btn{% if my_exams_filter_type == 'coding' %} is-on{% endif %}" data-type="coding">
       <span class="tx-tdot is-type-coding"></span> {% trans "filter_practical" context "profile.my_exams" %}
     </button>
+    <button type="button" class="tx-typeseg-btn{% if my_exams_filter_type == 'mixed' %} is-on{% endif %}" data-type="mixed">
+      <span class="tx-tdot is-type-mixed"></span> {% trans "Test + Yazılı" context "profile.my_exams" %}
+    </button>
   </div>
 
   {# Gizli native select — deep-link + server filtri + xarakterizasiya testi #}
@@ -52,6 +55,7 @@
     <option value="test" {% if my_exams_filter_type == 'test' %}selected{% endif %}>{% trans "filter_test" context "profile.my_exams" %}</option>
     <option value="written" {% if my_exams_filter_type == 'written' %}selected{% endif %}>{% trans "filter_written" context "profile.my_exams" %}</option>
     <option value="coding" {% if my_exams_filter_type == 'coding' %}selected{% endif %}>{% trans "filter_practical" context "profile.my_exams" %}</option>
+    <option value="mixed" {% if my_exams_filter_type == 'mixed' %}selected{% endif %}>{% trans "Test + Yazılı" context "profile.my_exams" %}</option>
   </select>
 
   <div class="tx-viewtoggle" data-tx-viewtoggle>

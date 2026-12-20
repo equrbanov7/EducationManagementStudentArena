@@ -70,6 +70,31 @@ def _auto_text_key(answer):
     return key if enabled and accepted_text_answers(key) else None
 
 
+def is_auto_text_answer(answer) -> bool:
+    """«Konkret cavab»lı yazılı sual — balı sistem təklif edir, yoxlayan müəllim dəyişə bilər."""
+    return not is_choice_answer(answer, MIXED_EXAM_TYPE) and _auto_text_key(answer) is not None
+
+
+def delivered_max_by_attempt(attempt_ids) -> dict:
+    """``{cəhd: çatdırılan sualların maksimum bal cəmi}`` — snapshot balları, tək sorğu.
+
+    Təsadüfi seçimdə bankın cəmi tələbənin maksimumu deyil (40 sualdan 20-si düşür)."""
+    from apps.exams.models import ExamAnswer
+
+    totals: dict = {}
+    rows = ExamAnswer.objects.filter(attempt_id__in=list(attempt_ids)).values_list(
+        "attempt_id", "question_snapshot__points", "question__points"
+    )
+    for attempt_id, delivered, current in rows:
+        points = current if delivered is None else delivered
+        try:
+            points = max(1, int(points))
+        except (TypeError, ValueError):
+            points = 1
+        totals[attempt_id] = totals.get(attempt_id, 0) + points
+    return totals
+
+
 def is_auto_graded_answer(answer, exam_type) -> bool:
     """Bu cavabın balını sistem verir (müəllim yoxlama ekranında dəyişmir: variantlı sual)."""
     return exam_type == MIXED_EXAM_TYPE and is_choice_answer(answer, exam_type)
@@ -167,9 +192,11 @@ def finalize_mixed_attempt(attempt) -> None:
 __all__ = [
     "accepted_text_answers",
     "close_if_fully_graded",
+    "delivered_max_by_attempt",
     "finalize_mixed_attempt",
     "grade_automatic_answers",
     "is_auto_graded_answer",
+    "is_auto_text_answer",
     "is_mixed_exam",
     "mixed_answer_verdicts",
     "normalize_text_answer",

@@ -129,6 +129,44 @@
         syncCategoryVisibility();
         categorySelect.addEventListener("change", syncCategoryVisibility);
         initQuestionCountAutofill(form, categorySelect);
+        initMixedCounts(form);
+    }
+
+    /* «Test + Yazılı» (sahib 2026-12-20): yazılı sual sayı sahəsi yalnız bu tipdə görünür; altında canlı
+       bölgü («15 test + 5 yazılı sual»). Sərhədi server yoxlayır (exam_mixed_fields.py). */
+    function initMixedCounts(form) {
+        var group = form.querySelector("[data-mixed-count-group]");
+        var typeSelect = form.querySelector('select[name="exam_type"]');
+        if (!group || !typeSelect || group.getAttribute("data-mixed-bound") === "1") {
+            return;
+        }
+        group.setAttribute("data-mixed-bound", "1");
+        var written = group.querySelector('input[name="written_question_count"]');
+        var total = form.querySelector('input[name="random_question_count"]');
+        var split = group.querySelector("[data-mixed-split]");
+
+        function sync() {
+            group.hidden = typeSelect.value !== "mixed";
+            if (!split || !written || !total) {
+                return;
+            }
+            var all = parseInt(total.value, 10) || 0;
+            var part = parseInt(written.value, 10) || 0;
+            split.hidden = !(part > 0 && all > part);
+            if (!split.hidden) {
+                split.textContent = (split.getAttribute("data-template") || "")
+                    .replace("{test}", String(all - part)).replace("{written}", String(part));
+            }
+        }
+
+        typeSelect.addEventListener("change", sync);
+        [written, total].forEach(function (input) {
+            if (input) {
+                input.addEventListener("input", sync);
+                input.addEventListener("change", sync);
+            }
+        });
+        sync();
     }
 
     /* Sahib 2026-10-21: «midterm seçərkən özü 30 sual gəlsin, yaddan çıxa bilər». Kateqoriya dəyişəndə
@@ -210,7 +248,7 @@
                 return;
             }
 
-            var isWritten = examType === "written";
+            var isWritten = examType === "written" || examType === "mixed";
             if (randomQuestionGroup) {
                 randomQuestionGroup.hidden = false;
             }

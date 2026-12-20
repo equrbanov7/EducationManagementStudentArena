@@ -182,7 +182,7 @@ class RetakeState:
 
     @property
     def auto(self) -> bool:
-        return self.exam_type == "test"
+        return self.exam_type in ("test", "mixed")  # yalnız onlayn verilən formatlar
 
 
 def _key(value) -> str:

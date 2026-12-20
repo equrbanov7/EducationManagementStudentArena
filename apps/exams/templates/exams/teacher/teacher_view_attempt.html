@@ -42,7 +42,7 @@ məlumat, sual xəritəsi. Vəziyyətlər rəng + mətnlədir. CSS/JS xarici fay
         <div class="rv-head__main">
             <div class="rv-head__chips">
                 <span class="rv-type rv-type--{{ exam.exam_type }}">
-                    <i class="fas {% if exam.exam_type == 'test' %}fa-list-ul{% elif exam.exam_type == 'coding' %}fa-code{% else %}fa-pen-fancy{% endif %}" aria-hidden="true"></i>
+                    <i class="fas {% if exam.exam_type == 'test' %}fa-list-ul{% elif exam.exam_type == 'coding' %}fa-code{% elif exam.exam_type == 'mixed' %}fa-list-check{% else %}fa-pen-fancy{% endif %}" aria-hidden="true"></i>
                     {{ exam.get_exam_type_display }}
                 </span>
                 <span class="ems-badge ems-badge--{{ s.status_tone }}"><span class="ems-badge__dot" aria-hidden="true"></span>{{ s.status_label }}</span>
@@ -102,7 +102,7 @@ məlumat, sual xəritəsi. Vəziyyətlər rəng + mətnlədir. CSS/JS xarici fay
 
             <div class="rv-questions" data-ems-math>
                 {% for item in qa_list %}
-                    {% if exam.exam_type == 'test' %}
+                    {% if exam.exam_type == 'test' or item.is_choice %}
                         {% include "exams/teacher/partials/attempt_review/_question_test.html" %}
                     {% else %}
                         {% include "exams/teacher/partials/attempt_review/_question_written.html" %}
