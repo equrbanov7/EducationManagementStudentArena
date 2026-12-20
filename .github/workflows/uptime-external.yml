@@ -6,21 +6,23 @@
 # sayt açılırdı, amma internetdən «Connection refused». Serverin öz monitorinqi
 # (blackbox-exporter/alertmanager) içəridən yoxladığı üçün bunu görmədi.
 #
-# Bu iş GitHub-un ÖZ runner-ində (universitet şəbəkəsindən kənarda) hər ~5 dəqiqə
+# Bu iş GitHub-un ÖZ runner-ində (universitet şəbəkəsindən kənarda) yarım saatda bir
 # saytı açır:
 #   * 3 cəhdin hamısı alınmazsa → `sayt-elcatmaz` etiketli issue açılır (sahib
 #     təyin olunur → e-poçt bildirişi). Açıq issue varsa təkrar yazılmır.
 #   * sayt yenidən açılanda → issue-ya «bərpa olundu» + kəsinti müddəti yazılır,
 #     issue bağlanır (ikinci bildiriş).
 # Server-ə, prod-a heç nə toxunmur; self-hosted runner istifadə OLUNMUR.
-# Repo publikdir — issue mətnində IP, daxili ünvan və ya sirr yazılmır.
+# Issue mətnində IP, daxili ünvan və ya sirr yazılmır.
 # ═══════════════════════════════════════════════════════════════════════════
 
 name: 🌐 Kənardan əlçatanlıq
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    # Private repoda GitHub-hosted dəqiqə sayılır: yarım saatda bir ≈ 1 500 dəq/ay (pulsuz hədd 3 000).
+    # Hər 5 dəqiqə ≈ 8 900 olardı; GitHub onu onsuz da gündə cəmi 4–6 dəfə işlədirdi (2026-12-20).
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 permissions:
