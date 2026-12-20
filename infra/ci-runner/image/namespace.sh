@@ -17,6 +17,7 @@ mount --rbind /sys "$new/sys"
 mount --rbind /dev "$new/dev"
 mount -t tmpfs -o mode=755,size=256m tmpfs "$new/run"
 mkdir -p "$new/run/lock" "$new/run/sshd" "$new/run/ems-ci"
+chmod 1777 "$new/run/lock"   # Ubuntu-dakı kimi: testlər `flock` fayllarını adi istifadəçi ilə açır
 # Alətlər nüvə sayını buradan oxuyur (glibc, Python os.cpu_count) — runner-ə ayrılan say görünsün, host-unku yox.
 echo "0-$((${EMS_CI_CPUS:-1} - 1))" > "$new/run/ems-ci/cpu_online"
 mount --bind "$new/run/ems-ci/cpu_online" "$new/sys/devices/system/cpu/online"
