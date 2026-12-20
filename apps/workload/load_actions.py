@@ -22,7 +22,7 @@ from django.views.decorators.http import require_GET
 
 from .center_registry import current_academic_year, is_archive_year
 from .constants import PERM_LOAD_IMPORT
-from .services.load_bulk_parsing import matches_chair
+from .services.load_bulk_parsing import resolve_chair
 from .services.load_upload import run_load_upload
 from .services.load_upload_parsing import LoadEntry, LoadFileError, build_template, parse_upload, safe_filename
 from .services.scoping import WorkloadDenied, manageable_chairs, resolve_actor
@@ -37,6 +37,34 @@ def load_chairs(actor):
     from core.constants import OrgUnitType
 
     return manageable_chairs(actor, permission=PERM_LOAD_IMPORT).filter(unit_type=OrgUnitType.CHAIR)
+
+
+def require_load_access(actor) -> None:
+    """İcazə HƏR addımda birinci yoxlanır — fayl və ya önizləmə olmasa da cavab 403-dür (QA 2026-12-20)."""
+    if not load_chairs(actor).exists():
+        raise WorkloadDenied("workload.load_chair_denied", "Dərs yükü faylı yükləmək üçün icazəniz yoxdur.")
+
+
+def organization_chairs(organization) -> list:
+    """Təşkilatın bütün aktiv kafedraları — fayldakı ad əvvəl bunların içində tanınır, icazə sonra yoxlanır."""
+    from django.apps import apps as django_apps
+
+    from core.constants import OrgUnitType
+
+    return list(
+        django_apps.get_model("organizations", "OrgUnit")
+        .objects.filter(organization=organization, is_active=True, unit_type=OrgUnitType.CHAIR)
+        .order_by("name", "pk")
+    )
+
+
+def _foreign_chair(entries, chair, organization) -> str:
+    """Seçilmiş kafedradan başqasına yazılmış ilk sətrin kafedra mətni (yoxdursa boş)."""
+    texts = {entry.chair_text: None for entry in entries if entry.chair_text}
+    if not texts:
+        return ""
+    pairs = [(item.name, item.pk) for item in organization_chairs(organization)]
+    return next((text for text in texts if resolve_chair(text, pairs)[0] != chair.pk), "")
 
 
 def _chair(actor, chair_id):
@@ -85,11 +113,11 @@ def load_upload(request, organization, actor):
     if not entries:
         return _error("Faylda dərs saatı olan sətir tapılmadı.", code="no_rows", field="file")
     # Toplu fayl təsadüfən tək kafedraya yüklənərsə, başqa kafedraların sətirləri bu kafedraya YAZILMIR.
-    foreign = [entry for entry in entries if entry.chair_text and not matches_chair(entry.chair_text, chair.name)]
+    foreign = _foreign_chair(entries, chair, organization)
     if foreign:
         return _error(
             "Faylda başqa kafedranın sətirləri də var (məsələn: «%s»). Bir neçə kafedra üçün siyahıdan "
-            "«Bir neçə kafedra — faylda yazılıb» seçin." % foreign[0].chair_text[:80],
+            "«Bir neçə kafedra — faylda yazılıb» seçin." % foreign[:80],
             code="several_chairs",
             field="file",
         )
@@ -117,6 +145,7 @@ def load_upload(request, organization, actor):
 
 
 def load_apply(request, organization, actor):
+    require_load_access(actor)
     stored = request.session.get(LOAD_SESSION_KEY) or {}
     if stored.get("bulk"):
         from .load_bulk_actions import bulk_apply
@@ -202,4 +231,11 @@ def _xlsx_response(content: bytes, filename: str) -> HttpResponse:
     return response
 
 
-__all__ = ["LOAD_HANDLERS", "LOAD_SESSION_KEY", "load_chairs", "load_template"]
+__all__ = [
+    "LOAD_HANDLERS",
+    "LOAD_SESSION_KEY",
+    "load_chairs",
+    "load_template",
+    "organization_chairs",
+    "require_load_access",
+]

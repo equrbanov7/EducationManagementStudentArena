@@ -29,12 +29,13 @@
 
     {% if bulk.orphans %}
     <section class="wl-load-block">
-        <h3 class="wl-load-block__title">{% trans "Kafedrası tanınmayan sətirlər — yazılmır" context "accounts.workload_load" %} <span class="ems-badge ems-badge--danger">{{ bulk.orphans|length }}</span></h3>
+        <h3 class="wl-load-block__title">{% trans "Kafedrası tanınmayan sətirlər — yazılmır" context "accounts.workload_load" %} <span class="ems-badge ems-badge--danger">{{ bulk.orphans_total }}</span></h3>
         <ul class="wl-load-list">
             {% for item in bulk.orphans %}
             <li>{{ item.sheet }}, {% trans "sətir" context "accounts.workload_load" %} {{ item.line }}: {{ item.subject|default:"—" }} — <span class="wl-load-muted">{% if item.chair %}«{{ item.chair }}» · {% endif %}{{ item.reason }}</span></li>
             {% endfor %}
         </ul>
+        {% if bulk.orphans_hidden %}<p class="ems-field__hint">{% blocktrans trimmed with count=bulk.orphans_hidden context "accounts.workload_load" %}Daha {{ count }} sətir göstərilmir.{% endblocktrans %}</p>{% endif %}
     </section>
     {% endif %}
 

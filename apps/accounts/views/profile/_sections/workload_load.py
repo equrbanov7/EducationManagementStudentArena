@@ -83,6 +83,8 @@ def _skip_label(reason: str) -> str:
         "subject_missing": pgettext(_CTX, "Fənnin adı boşdur"),
         "teacher_missing": pgettext(_CTX, "Müəllim yazılmayıb"),
         "chair_missing": pgettext(_CTX, "Kafedra yazılmayıb"),
+        "chair_denied": pgettext(_CTX, "Bu kafedraya icazəniz yoxdur"),
+        "chair_ambiguous": pgettext(_CTX, "Bu ada bir neçə kafedra uyğundur — tam adını yazın"),
         "chair_unknown": pgettext(_CTX, "Kafedra tapılmadı və ya ona icazəniz yoxdur"),
         "non_teaching": pgettext(_CTX, "Dərs deyil (dissertasiya rəhbərliyi və s.)"),
     }.get(reason, reason)
@@ -134,15 +136,19 @@ def _bulk_context(stored: dict | None) -> dict | None:
             for key, value in counters.items():
                 totals[key] = totals.get(key, 0) + int(value or 0)
         lines, _count = _present_lines(item.get("problem_lines", []))
+        shown_skipped = item.get("skipped", [])
+        skipped_total = int(item.get("skipped_total", len(shown_skipped)))
         chairs.append(
             {
                 **item,
                 "finished": finished,
                 "lines": lines,
                 "problems": int(item.get("problems", 0)),
-                "notes": int(item.get("problems", 0)) + len(item.get("skipped", [])),
-                "problems_hidden": max(0, int(item.get("problems", 0)) - len(lines)),
-                "skipped": [{**row, "reason": _skip_label(row.get("reason", ""))} for row in item.get("skipped", [])],
+                "notes": int(item.get("problems", 0)) + skipped_total,
+                "problems_hidden": max(0, int(item.get("problems", 0)) - len(lines))
+                + skipped_total
+                - len(shown_skipped),
+                "skipped": [{**row, "reason": _skip_label(row.get("reason", ""))} for row in shown_skipped],
                 "rows_created": int(counters.get("row_created", 0)),
                 "assigned": int(counters.get("assigned", 0)) + int(counters.get("reassigned", 0)),
                 "unchanged": int(counters.get("unchanged", 0)),
@@ -151,6 +157,8 @@ def _bulk_context(stored: dict | None) -> dict | None:
             }
         )
     total = len(chairs)
+    orphans = stored.get("orphans", [])
+    orphans_total = int(stored.get("orphans_total", len(orphans)))
     ready = sum(1 for item in chairs if item["state"] == "ready")
     return {
         "file_name": stored.get("file_name", ""),
@@ -162,7 +170,9 @@ def _bulk_context(stored: dict | None) -> dict | None:
         "ready": ready,
         "next_name": next((item["name"] for item in chairs if not item["finished"]), ""),
         "chairs": chairs,
-        "orphans": [{**row, "reason": _skip_label(row.get("reason", ""))} for row in stored.get("orphans", [])],
+        "orphans": [{**row, "reason": _skip_label(row.get("reason", ""))} for row in orphans],
+        "orphans_total": orphans_total,
+        "orphans_hidden": orphans_total - len(orphans),
         "problems": sum(item["problems"] for item in chairs),
         "tiles": [
             {"label": pgettext(_CTX, "KAFEDRA"), "value": total},

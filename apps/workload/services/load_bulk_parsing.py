@@ -10,11 +10,15 @@ from __future__ import annotations
 import difflib
 import io
 import re
+import zipfile
 
 from .load_upload_parsing import CHAIRS_TITLE, HELP_TITLE, MAX_BYTES, MAX_ROWS, LoadFileError, parse_rows
 from .task_workbook_parsing import slug_name
 
 MAX_BULK_ROWS = 10_000
+#: Açılmış kitabın həddi: 10 000 sətirlik şablon ~10 MB-dır; sıxılmış «bomba» openpyxl-ə çatmamış rədd olunur.
+MAX_EXPANDED_BYTES = 60 * 1024 * 1024
+_MAX_COLUMNS = 64
 _SIMILAR = 0.9
 _SHEET_NAME_LIMIT = 31  # Excel vərəq adını 31 simvolda kəsir
 
@@ -24,27 +28,58 @@ def chair_key(name: str) -> str:
     return re.sub(r"kafedra(si|nin|sinin)?$", "", slug_name(name))
 
 
-def matches_chair(text: str, chair_name: str) -> bool:
-    return match_chair(text, {chair_name: chair_name}) is not None
+def _numbers(text) -> list:
+    """Adın rəqəmləri («Riyaziyyat-2», «Xarici dillər II») — fərqlidirsə bu, yazı səhvi yox, başqa kafedradır."""
+    return re.findall(r"\d+|\b[IVX]+\b", str(text or ""))
+
+
+def resolve_chair(text: str, chairs) -> tuple:
+    """``[(ad, obyekt)]`` içində kafedra → ``(obyekt, "")`` və ya ``(None, səbəb kodu)``.
+
+    Sıra: dəqiq ad → kəsilmiş vərəq adı → yazı səhvi (yeganə oxşar, rəqəmləri eyni). Bir neçə uyğun kafedra varsa
+    heç biri SEÇİLMİR (``chair_ambiguous``). Siyahı təşkilatın BÜTÜN kafedralarıdır; icazə sonra yoxlanır."""
+    wanted = chair_key(text)
+    if not wanted:
+        return None, "chair_missing"
+    pairs = list(chairs)
+    found = [value for name, value in pairs if chair_key(name) == wanted]
+    if not found and len(str(text).strip()) == _SHEET_NAME_LIMIT:
+        cut = slug_name(text)
+        found = [value for name, value in pairs if slug_name(name).startswith(cut)]
+    if not found:
+        numbers = _numbers(text)
+        found = [
+            value
+            for name, value in pairs
+            if _numbers(name) == numbers and difflib.SequenceMatcher(None, wanted, chair_key(name)).ratio() >= _SIMILAR
+        ]
+    if len(found) == 1:
+        return found[0], ""
+    return None, "chair_ambiguous" if found else "chair_unknown"
 
 
 def match_chair(text: str, chairs: dict):
-    """``{ad: obyekt}`` içində kafedra: dəqiq → kəsilmiş vərəq adı → yazı səhvi (yeganə oxşar). Tapılmasa ``None``."""
-    wanted = chair_key(text)
-    if not wanted:
-        return None
-    keys: dict = {}
-    for name, value in chairs.items():
-        keys.setdefault(chair_key(name), []).append(value)
-    if wanted in keys:
-        return keys[wanted][0] if len(keys[wanted]) == 1 else None
-    if len(str(text).strip()) == _SHEET_NAME_LIMIT:
-        cut = slug_name(text)
-        found = [value for name, value in chairs.items() if slug_name(name).startswith(cut)]
-        if len(found) == 1:
-            return found[0]
-    similar = [values for key, values in keys.items() if difflib.SequenceMatcher(None, wanted, key).ratio() >= _SIMILAR]
-    return similar[0][0] if len(similar) == 1 and len(similar[0]) == 1 else None
+    """``{ad: obyekt}`` içində kafedra; tapılmasa və ya birmənalı deyilsə ``None``."""
+    return resolve_chair(text, chairs.items())[0]
+
+
+def _sheet_rows(sheet) -> list:
+    """Vərəqin sətirləri (nömrələr qalır). Sondakı boş formatlı sətirlər atılır; hədd OXUYARKƏN yoxlanır."""
+    rows, blank = [], 0
+    for row in sheet.iter_rows(values_only=True, max_col=_MAX_COLUMNS):
+        if not any(value is not None and str(value).strip() for value in row):
+            blank += 1
+            continue
+        if len(rows) + blank >= MAX_BULK_ROWS:
+            raise _too_many_rows()
+        rows.extend([()] * blank)
+        blank = 0
+        rows.append(row)
+    return rows
+
+
+def _too_many_rows() -> LoadFileError:
+    return LoadFileError("too_many_rows", f"Faylda {MAX_BULK_ROWS}-dən çox sətir var — iki fayla bölün.")
 
 
 def parse_bulk_upload(upload) -> tuple[list, list]:
@@ -58,22 +93,27 @@ def parse_bulk_upload(upload) -> tuple[list, list]:
         raise LoadFileError(
             "file_type", "Bir neçə kafedra yalnız Excel (.xlsx) ilə yüklənir. Forma 1 (Word) üçün kafedranı seçin."
         )
+    data = io.BytesIO(upload.read())
     try:
-        book = load_workbook(io.BytesIO(upload.read()), read_only=True, data_only=True)
+        with zipfile.ZipFile(data) as archive:
+            expanded = sum(item.file_size for item in archive.infolist())
+        if expanded > MAX_EXPANDED_BYTES:
+            raise _too_many_rows()
+        book = load_workbook(data, read_only=True, data_only=True)
         ignored = {slug_name(HELP_TITLE), slug_name(CHAIRS_TITLE)}
         sheets = [
-            (sheet.title, list(sheet.iter_rows(values_only=True)))
-            for sheet in book.worksheets
-            if slug_name(sheet.title) not in ignored
+            (sheet.title, _sheet_rows(sheet)) for sheet in book.worksheets if slug_name(sheet.title) not in ignored
         ]
         book.close()
+    except LoadFileError:
+        raise
     except Exception as exc:  # noqa: BLE001 — korlanmış / Excel olmayan fayl
         raise LoadFileError("file_unreadable", "Fayl Excel (.xlsx) kimi oxunmadı.") from exc
-    sheets = [(title, rows) for title, rows in sheets if any(any(cell for cell in row) for row in rows)]
+    sheets = [(title, rows) for title, rows in sheets if rows]
     if not sheets:
         raise LoadFileError("no_rows", "Faylda dolu vərəq yoxdur.")
     if sum(len(rows) for _title, rows in sheets) > MAX_BULK_ROWS:
-        raise LoadFileError("too_many_rows", f"Faylda {MAX_BULK_ROWS}-dən çox sətir var — iki fayla bölün.")
+        raise _too_many_rows()
     entries, skipped = [], []
     for title, rows in sheets:
         has_column = any(slug_name(cell).startswith("kafedra") for row in rows[:10] for cell in row)
@@ -86,8 +126,11 @@ def parse_bulk_upload(upload) -> tuple[list, list]:
     return entries, skipped
 
 
-def split_by_chair(entries: list, skipped: list, chairs: dict) -> tuple[list, list]:
-    """Yazıları kafedralara ayırır → (``[{"chair", "entries", "skipped"}]``, kafedrası bilinməyən sətirlər)."""
+def split_by_chair(entries: list, skipped: list, chairs: list, *, allowed) -> tuple[list, list]:
+    """Yazıları kafedralara ayırır → (``[{"chair", "entries", "skipped"}]``, yazılmayan sətirlər + ``reason``).
+
+    ``chairs`` — təşkilatın bütün kafedraları; ``allowed`` — aktorun yükləyə bildiyi kafedraların ``pk``-ları."""
+    pairs = [(chair.name, chair) for chair in chairs]
     cache: dict = {}
     buckets: dict = {}
     sheets_of: dict = {}
@@ -95,7 +138,8 @@ def split_by_chair(entries: list, skipped: list, chairs: dict) -> tuple[list, li
 
     def resolve(text):
         if text not in cache:
-            cache[text] = match_chair(text, chairs)
+            chair, reason = resolve_chair(text, pairs)
+            cache[text] = (None, "chair_denied") if chair is not None and chair.pk not in allowed else (chair, reason)
         return cache[text]
 
     def bucket(chair, title):
@@ -109,7 +153,7 @@ def split_by_chair(entries: list, skipped: list, chairs: dict) -> tuple[list, li
         return buckets.setdefault(chair.pk, {"chair": chair, "entries": [], "skipped": []})
 
     for title, entry in entries:
-        chair = resolve(entry.chair_text)
+        chair, reason = resolve(entry.chair_text)
         if chair is None:
             orphans.append(
                 {
@@ -117,7 +161,7 @@ def split_by_chair(entries: list, skipped: list, chairs: dict) -> tuple[list, li
                     "line": entry.line,
                     "subject": entry.subject_text,
                     "chair": entry.chair_text,
-                    "reason": "chair_unknown" if entry.chair_text else "chair_missing",
+                    "reason": reason,
                 }
             )
             continue
@@ -125,7 +169,7 @@ def split_by_chair(entries: list, skipped: list, chairs: dict) -> tuple[list, li
     for title, item in skipped:
         if item.get("reason") == "technical_header":
             continue
-        chair = resolve(item.get("chair", ""))
+        chair, _reason = resolve(item.get("chair", ""))
         if chair is None or chair.pk not in buckets:
             orphans.append({**item, "sheet": title})
         else:
@@ -136,4 +180,4 @@ def split_by_chair(entries: list, skipped: list, chairs: dict) -> tuple[list, li
     return sorted(buckets.values(), key=lambda item: item["chair"].name), orphans
 
 
-__all__ = ["chair_key", "match_chair", "matches_chair", "parse_bulk_upload", "split_by_chair"]
+__all__ = ["chair_key", "match_chair", "parse_bulk_upload", "resolve_chair", "split_by_chair"]

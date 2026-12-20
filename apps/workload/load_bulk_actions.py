@@ -33,6 +33,7 @@ PENDING, READY, APPLIED, ERROR, EXCLUDED = "pending", "ready", "applied", "error
 _CACHE_SECONDS = 12 * 60 * 60
 _PROBLEM_LINES = 30
 _ORPHANS = 100
+_BAD_CHAIR = ("chair_unknown", "chair_missing", "chair_ambiguous")
 _BAD_TEACHER = ("ambiguous", "review", "blocked", "name_unreadable")
 _BAD_ROW = ("group_not_found", "subject_unresolved", "row_blocked", "no_task_row")
 
@@ -65,21 +66,22 @@ def forget(stored) -> None:
 
 def bulk_upload(request, organization, actor):
     load = _helpers()
+    load.require_load_access(actor)
     year = load._year(request, organization)
     upload = request.FILES.get("file")
     if upload is None:
         return load._error("Fayl seçilməyib.", code="file_required", field="file")
-    chairs = {chair.name: chair for chair in load.load_chairs(actor)}
-    if not chairs:
-        raise WorkloadDenied("workload.load_chair_denied", "Dərs yükü faylı yükləmək üçün icazəniz yoxdur.")
+    allowed = set(load.load_chairs(actor).values_list("pk", flat=True))
     try:
         entries, skipped = parse_bulk_upload(upload)
-        buckets, orphans = split_by_chair(entries, skipped, chairs)
+        buckets, orphans = split_by_chair(entries, skipped, load.organization_chairs(organization), allowed=allowed)
     except LoadFileError as exc:
         return load._error(exc.message, code=exc.code, field="file")
     if not buckets:
+        if any(item["reason"] == "chair_denied" for item in orphans):
+            raise WorkloadDenied("workload.load_chair_denied", "Fayldakı kafedralara icazəniz yoxdur.")
         message = "Faylda dərs saatı olan sətir tapılmadı."
-        unknown = next((item for item in orphans if item["reason"] in ("chair_unknown", "chair_missing")), None)
+        unknown = next((item for item in orphans if item["reason"] in _BAD_CHAIR), None)
         if unknown:
             message = (
                 f"Heç bir sətrin kafedrası tanınmadı (məsələn: «{unknown['chair'] or unknown['sheet']}»). "
@@ -102,7 +104,8 @@ def bulk_upload(request, organization, actor):
             "year": year,
             "file_name": (getattr(upload, "name", "") or "")[:120],
             "chairs": items,
-            "orphans": orphans[:_ORPHANS],
+            "orphans": orphans[:_ORPHANS],  # göstəriş həddi; həqiqi say ayrıca
+            "orphans_total": len(orphans),
         },
     )
     return JsonResponse({"ok": True, "chairs": len(items), "entries": sum(item["rows"] for item in items)})
@@ -145,11 +148,13 @@ def _run(request, organization, actor, stored, item, *, apply: bool) -> None:
         problems=len(problems),
         problem_lines=problems[:_PROBLEM_LINES],
         skipped=payload["skipped"][:_PROBLEM_LINES],
+        skipped_total=len(payload["skipped"]),
     )
 
 
 def bulk_step(request, organization, actor):
     """Növbədəki BİR kafedra. Cavab: ``done``, ``processed`` / ``total`` və növbəti kafedranın adı."""
+    _helpers().require_load_access(actor)
     stored = _stored(request)
     if not stored:
         return _helpers()._error("Önizləmə tapılmadı — faylı yenidən yükləyin.", code="no_preview")
