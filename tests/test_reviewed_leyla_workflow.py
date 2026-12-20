@@ -285,7 +285,7 @@ def test_workflow_is_standalone_production_serialized_without_assets_or_secrets(
     assert workflow["concurrency"] == {"group": "production-deploy", "cancel-in-progress": False}
     assert workflow["permissions"] == {"contents": "read"}
     job = workflow["jobs"]["reviewed"]
-    assert job["environment"] == "production" and job["runs-on"] == ["self-hosted"]
+    assert job["environment"] == "production" and job["runs-on"] == ["self-hosted", "ems-prod"]
     assert "reviewed_leyla_catalog.py" in raw_workflow
     assert "secrets." not in raw_workflow and "github.event.inputs" not in raw_workflow
     assert job["steps"][0]["with"]["persist-credentials"] is False

@@ -1017,7 +1017,7 @@ concurrency:
 jobs:
   run:
     if: github.event.inputs.apply != 'true' || github.event.inputs.confirm == 'APPLY'
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, ems-prod]
     environment: production
     # legacy_delta_apply (tək tranzaksiya, ~2 000 jurnal + dərs yükü) prod-da ~20 dəq + backup çəkir.
     timeout-minutes: 75

@@ -15,7 +15,7 @@ on:
 jobs:
   container-scan:
     name: 🛡️ Container Scan (Trivy)
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON((!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     permissions:
       actions: read
       contents: read

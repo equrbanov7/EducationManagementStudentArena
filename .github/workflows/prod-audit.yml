@@ -34,7 +34,7 @@ jobs:
   audit:
     if: inputs.scope != 'reaudit'
     name: 🔎 prod-audit
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, ems-prod]
     environment: production
     timeout-minutes: 20
     env:
@@ -76,7 +76,7 @@ jobs:
           retention-days: 30
   reaudit:
     if: inputs.scope == 'reaudit'
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, ems-prod]
     environment: production
     timeout-minutes: 20
     concurrency:

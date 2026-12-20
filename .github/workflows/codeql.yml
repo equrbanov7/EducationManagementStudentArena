@@ -42,7 +42,7 @@ permissions:
 jobs:
   analyze:
     name: 🔬 Analyze Python (CodeQL)
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON((!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '"ubuntu-latest"') }}
 
     # Required permissions for CodeQL to upload SARIF results to the
     # "Security" tab and annotate Pull Requests.

@@ -1,0 +1,7 @@
+# actionlint: özəl runner label-ləri (yoxsa «label is unknown» verir).
+#   ems-prod — production serverin runner-i (deploy, ehtiyat nüsxə, data əməliyyatları)
+#   ems-ci   — öz CI runner-lərimiz (infra/ci-runner); repo dəyişəni CI_RUNS_ON ilə seçilir
+self-hosted-runner:
+  labels:
+    - ems-prod
+    - ems-ci
