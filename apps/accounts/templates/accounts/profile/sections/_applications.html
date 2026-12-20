@@ -258,7 +258,8 @@ onları swap-dan sonra yenidən icra edir (init idempotentdir).{% endcomment %}
 <script defer src="{% static 'accounts/js/profile/applications_personal.js' %}?v=20261212-personal"></script>
 <link rel="stylesheet" href="{% static 'accounts/css/profile/applications_mobile.css' %}?v=20261110-prorector">
 <link rel="stylesheet" href="{% static 'accounts/css/profile/applications_reading.css' %}?v=20261101-reading">
-<script defer src="{% static 'accounts/js/profile/applications_dialogs.js' %}?v=20261220-keep"></script>
+<script defer src="{% static 'accounts/js/profile/applications_dialogs.js' %}?v=20261220-reply"></script>
+<script defer src="{% static 'accounts/js/profile/applications_forward_reply.js' %}?v=20261220-reply"></script>
 <script defer src="{% static 'accounts/js/profile/applications_filters.js' %}?v=20261024-oversight"></script>
 {% if applications_section.can_oversee %}
 <link rel="stylesheet" href="{% static 'accounts/css/profile/applications_oversight.css' %}?v=20261024-oversight">
@@ -266,7 +267,7 @@ onları swap-dan sonra yenidən icra edir (init idempotentdir).{% endcomment %}
 {% endif %}
 <script defer src="{% static 'accounts/js/profile/applications_content.js' %}?v=20261101-reading"></script>
 <script defer src="{% static 'accounts/js/profile/applications_thread.js' %}?v=20261212-personal"></script>
-<script defer src="{% static 'accounts/js/profile/applications_detail.js' %}?v=20261215-deeplink"></script>
+<script defer src="{% static 'accounts/js/profile/applications_detail.js' %}?v=20261220-reply"></script>
 {# 2026-10-19 / 2026-10-26: «Arayış sorğusu» + «Transkript sorğusu» → «… hazırla və əlavə et» (emalçı + `transcript.issue`). #}
 <link rel="stylesheet" href="{% static 'accounts/css/profile/applications_arayis.css' %}?v=20261019-arayis3">
 <script defer src="{% static 'accounts/js/profile/applications_arayis.js' %}?v=20261026-transcript1"></script>

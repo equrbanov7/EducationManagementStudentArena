@@ -278,6 +278,24 @@
     line-height: 1.5;
 }
 
+.apx-check[hidden] {
+    display: none;
+}
+
+/* Göndəriləcək cavabın önbaxışı — uzun mətn 3 sətirdə kəsilir. */
+.apx-check__quote {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    margin-top: 4px;
+    padding-left: 10px;
+    border-left: 3px solid var(--ems-neutral-300);
+    color: var(--ems-neutral-600);
+    overflow-wrap: anywhere;
+}
+
 .apx-check input {
     width: 15px;
     height: 15px;

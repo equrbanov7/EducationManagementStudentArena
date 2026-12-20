@@ -133791,3 +133791,7 @@ msgstr "Konu en az {min} karakter olmalıdır."
 msgctxt "applications"
 msgid "Müraciətin mətni ən azı {min} simvol olmalıdır."
 msgstr "Başvuru metni en az {min} karakter olmalıdır."
+
+msgctxt "applications"
+msgid "Yazdığım cavab da müraciət sahibinə göndərilsin:"
+msgstr "Yazdığım yanıt da başvuru sahibine gönderilsin:"

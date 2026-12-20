@@ -134700,3 +134700,7 @@ msgstr "The subject must be at least {min} characters long."
 msgctxt "applications"
 msgid "Müraciətin mətni ən azı {min} simvol olmalıdır."
 msgstr "The text of the request must be at least {min} characters long."
+
+msgctxt "applications"
+msgid "Yazdığım cavab da müraciət sahibinə göndərilsin:"
+msgstr "Also send the reply I wrote to the applicant:"

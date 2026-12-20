@@ -133881,3 +133881,7 @@ msgstr "Mövzu ən azı {min} simvol olmalıdır."
 msgctxt "applications"
 msgid "Müraciətin mətni ən azı {min} simvol olmalıdır."
 msgstr "Müraciətin mətni ən azı {min} simvol olmalıdır."
+
+msgctxt "applications"
+msgid "Yazdığım cavab da müraciət sahibinə göndərilsin:"
+msgstr "Yazdığım cavab da müraciət sahibinə göndərilsin:"

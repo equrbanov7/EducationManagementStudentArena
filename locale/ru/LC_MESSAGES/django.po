@@ -134903,3 +134903,7 @@ msgstr "Тема должна содержать не менее {min} симв�
 msgctxt "applications"
 msgid "Müraciətin mətni ən azı {min} simvol olmalıdır."
 msgstr "Текст обращения должен содержать не менее {min} символов."
+
+msgctxt "applications"
+msgid "Yazdığım cavab da müraciət sahibinə göndərilsin:"
+msgstr "Также отправить заявителю написанный мной ответ:"

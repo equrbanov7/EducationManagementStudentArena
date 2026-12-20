@@ -10,10 +10,12 @@ const read = name => fs.readFileSync(path.join(base, name), "utf8");
 const wait = () => new Promise(resolve => setTimeout(resolve, 80));
 const NOTE = "Salam. Zəhmət olmasa, qeyd olunan müraciətə baxaraq müvafiq tədbir görəsiniz.";
 
-async function setup(submit) {
-    const dom = new JSDOM('<div data-apx-dialog="forward" hidden><div class="apx-dlg__panel">' +
+async function setup(submit, reply) {
+    const dom = new JSDOM('<div data-apx-modal-panel><textarea data-apx-reply>' + (reply || "") + '</textarea></div>' +
+        '<div data-apx-dialog="forward" hidden><div class="apx-dlg__panel">' +
         '<div data-apx-forward-sub></div><ul data-apx-errors hidden></ul><div data-apx-unit-list></div>' +
         '<textarea data-apx-note></textarea><input type="checkbox" data-apx-keep>' +
+        '<label data-apx-forward-reply hidden><input type="checkbox" data-apx-send-reply><i data-apx-reply-preview></i></label>' +
         '<button data-apx-forward-send></button></div></div>' +
         '<div data-apx-dialog="create" hidden><div class="apx-dlg__panel"><ul data-apx-errors hidden></ul>' +
         '<input data-apx-subject><textarea data-apx-body></textarea><div data-apx-counter></div>' +
@@ -36,8 +38,9 @@ async function setup(submit) {
         if (node) callback(event, node);
     }) };
     const calls = [];
-    ns.submitAction = (id, action, fields) => { calls.push({ id, action, fields }); return submit(); };
+    ns.submitAction = (id, action, fields, files) => { calls.push({ id, action, fields, files }); return submit(); };
     w.eval(read("applications_dialogs.js"));
+    w.eval(read("applications_forward_reply.js"));
     await wait();
     ns.dialogs.openForward({ id: "a1", number: "MR-1", subject: "Mövzu", current_unit: { code: "rim" } });
     const box = w.document.querySelector('[data-apx-dialog="forward"]');
@@ -128,4 +131,25 @@ test("reopening the dialog for the same request keeps the department and the not
     ns.dialogs.openForward(app);
     assert.equal(chosen(), 0);
     assert.equal(note.value, "");
+});
+
+test("the typed reply is shown in the dialog and goes together with the forward", async () => {
+    const { w, ns, box, calls, note, send } = await setup(() => new Promise(() => {}), "Salam, İmtahan Mərkəzinə yönləndirirəm.");
+    const row = box.querySelector("[data-apx-forward-reply]");
+    w.document.querySelector("[data-apx-modal-panel]").__files = ["f1"];
+    assert.equal(row.hidden, false);
+    assert.equal(row.querySelector("[data-apx-reply-preview]").textContent, "Salam, İmtahan Mərkəzinə yönləndirirəm.");
+    note.value = NOTE;
+    box.querySelector('[data-apx-pick-unit="imtahan"]').click();
+    send.click();
+    assert.equal(calls[0].fields.reply, "Salam, İmtahan Mərkəzinə yönləndirirəm.");
+    assert.equal(calls[0].files.length, 1);
+    send.disabled = false;
+    row.querySelector("[data-apx-send-reply]").checked = false;
+    send.click();
+    assert.equal(calls[1].fields.reply, "");
+    assert.equal(calls[1].files.length, 0);
+    w.document.querySelector("[data-apx-reply]").value = "";
+    ns.dialogs.openForward({ id: "a3", number: "MR-3", subject: "x", current_unit: { code: "rim" } });
+    assert.equal(row.hidden, true);
 });

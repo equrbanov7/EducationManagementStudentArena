@@ -319,6 +319,7 @@
         box.querySelector("[data-apx-forward-sub]").textContent = app.number + " · " + app.subject;
         box.querySelector("[data-apx-note]").value = keptNote;
         box.querySelector("[data-apx-keep]").checked = true;
+        if (NS.forwardReply) { NS.forwardReply.show(box); }
         // Cari şöbə siyahıdan ÇIXARILIR — server eyni şöbəni `unit.same` ilə rədd edir.
         var units = ((NS.catalog && NS.catalog.units) || []).filter(function (unit) {
             return unit.code !== app.current_unit.code;
@@ -351,7 +352,9 @@
         var button = box.querySelector("[data-apx-forward-send]");
         button.disabled = true; // ikinci klik eyni müraciəti iki dəfə göndərməsin
         var keep = box.querySelector("[data-apx-keep]").checked;
+        var extra = NS.forwardReply ? NS.forwardReply.take(box) : { reply: "", files: [] };
         NS.submitAction(box.__app.id, "forward", {
+            reply: extra.reply,
             target_unit: box.__unit,
             recipient:
                 (box.querySelector("[data-apx-recipient]") || {}).value ||
@@ -360,7 +363,7 @@
             scope: (box.querySelector("[data-apx-scope]") || {}).value || "",
             text: note,
             keep_watching: keep ? "true" : "false",
-        })
+        }, extra.files)
             .then(function (app) {
                 close("forward");
                 box.__app = null; // göndərildi — növbəti yönləndirmə boş başlayır

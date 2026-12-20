@@ -248,18 +248,20 @@
                 return;
             }
             var inline = INLINE_ACTIONS[action];
-            if (!inline) {
-                NS.dialogs.openForAction(action, app);
-                return;
-            }
             var body = panel();
             var field = body && body.querySelector("[data-apx-reply]");
             var files = (body && body.__files) || [];
-            if (files.length && !inline.files) {
+            // Yönləndirmə sənədi yalnız cavab mətni ilə birlikdə aparır (applications_forward_reply.js).
+            var fileless = inline ? !inline.files : action === "forward" && !(field && field.value.trim());
+            if (files.length && fileless) {
                 errors([NS.t("filesNotAllowed", { action: node.textContent.trim() })]);
                 return;
             }
             errors([]);
+            if (!inline) {
+                NS.dialogs.openForAction(action, app);
+                return;
+            }
             busy(true);
             NS.submitAction(app.id, action, { text: field ? field.value.trim() : "" }, files).catch(function (error) {
                 busy(false);

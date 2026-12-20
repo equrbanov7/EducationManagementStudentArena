@@ -136385,3 +136385,7 @@ msgstr "Der Betreff muss mindestens {min} Zeichen lang sein."
 msgctxt "applications"
 msgid "Müraciətin mətni ən azı {min} simvol olmalıdır."
 msgstr "Der Text der Anfrage muss mindestens {min} Zeichen lang sein."
+
+msgctxt "applications"
+msgid "Yazdığım cavab da müraciət sahibinə göndərilsin:"
+msgstr "Auch meine geschriebene Antwort an den Antragsteller senden:"

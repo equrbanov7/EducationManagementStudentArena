@@ -27,6 +27,12 @@ RAW = {
             "Yönlendirme notu en az {min} karakter olmalıdır.",
             "Die Notiz zur Weiterleitung muss mindestens {min} Zeichen lang sein.",
         ),
+        "Yazdığım cavab da müraciət sahibinə göndərilsin:": (
+            "Also send the reply I wrote to the applicant:",
+            "Также отправить заявителю написанный мной ответ:",
+            "Yazdığım yanıt da başvuru sahibine gönderilsin:",
+            "Auch meine geschriebene Antwort an den Antragsteller senden:",
+        ),
         "Müraciətin növünü seçin.": (
             "Choose the type of the request.",
             "Выберите тип обращения.",
