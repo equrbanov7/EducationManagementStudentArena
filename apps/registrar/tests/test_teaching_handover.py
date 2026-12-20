@@ -456,6 +456,11 @@ class HandoverApiTest(HandoverBase):
         cases = (
             ({"items": [{"offering_id": "abc", "new_instructor_id": target}]}, 404, "offering_not_found"),
             ({"items": [{"offering_id": good, "new_instructor_id": "x"}]}, 400, "target_not_eligible"),
+            (
+                {"items": [{"offering_id": good, "new_instructor_id": target, "from_teacher_id": "x"}]},
+                400,
+                "from_teacher_invalid",
+            ),
             ({"action": "revert", "handover_id": "abc"}, 404, "handover_not_found"),
         )
         for extra, status, code in cases:

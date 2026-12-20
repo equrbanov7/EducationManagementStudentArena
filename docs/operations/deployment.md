@@ -1108,8 +1108,8 @@ and the password work):
 sudo install -d -m 700 /var/tmp/emsarena-offsite-restore
 sudo OFFSITE_RESTORE_DIR=/var/tmp/emsarena-offsite-restore \
   /usr/local/sbin/emsarena-offsite-backup.sh restic restore latest --host emsarena-prod \
-  --path /postgres-sidecar/emsarena.sql --target /restore
-sudo scripts/ops/restore_drill.sh /var/tmp/emsarena-offsite-restore/postgres-sidecar/emsarena.sql
+  --path /emsarena.sql --target /restore
+sudo scripts/ops/restore_drill.sh /var/tmp/emsarena-offsite-restore/emsarena.sql
 # media: `restore latest --path /backup/media`, then copy into the (empty) volume:
 #   docker run --rm -v <project>_media_data:/media -v /var/tmp/emsarena-offsite-restore/backup/media:/src:ro \
 #     alpine cp -a /src/. /media/

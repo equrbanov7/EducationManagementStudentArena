@@ -5,7 +5,7 @@
 # Copies to an OFF-HOST restic repository (encrypted client-side, deduplicated):
 #   1. ./backups/postgres            postgres-backup sidecar: ONLY the newest dump by default
 #                                    (restic keeps the history itself; see OFFSITE_SIDECAR_SCOPE),
-#                                    streamed as PLAIN SQL → /postgres-sidecar/emsarena.sql, so
+#                                    streamed as PLAIN SQL → /emsarena.sql, so
 #                                    unchanged data is deduplicated night to night
 #   2. /var/backups/emsarena         db_backup.sh timestamped dumps
 #   3. the `media_data` volume        exam answer files, uploaded documents, correction scans
@@ -135,7 +135,7 @@ EOF
 MOUNTS=()      # docker mode: -v source:target:ro
 PATHS=()       # paths passed to `restic backup`
 LATEST_DUMP="" # newest *.sql.gz, streamed decompressed (OFFSITE_SIDECAR_SCOPE=latest)
-DUMP_NAME=/postgres-sidecar/emsarena.sql   # fixed name: one snapshot series for retention
+DUMP_NAME=/emsarena.sql   # fixed name = one snapshot series for retention; restic 0.18 rejects sub-directories here
 
 restic_cmd() {
   if [ "$MODE" = host ]; then

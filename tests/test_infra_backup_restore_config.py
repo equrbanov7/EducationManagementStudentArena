@@ -310,7 +310,7 @@ def test_offsite_backup_sends_only_the_newest_dump_by_default(tmp_path):
     result = subprocess.run(["bash", str(OFFSITE_BACKUP)], env=env, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     backup = [line for line in calls.read_text().splitlines() if line.startswith("backup ")]
-    assert len(backup) == 1 and backup[0].endswith("--stdin --stdin-filename /postgres-sidecar/emsarena.sql"), backup
+    assert len(backup) == 1 and backup[0].endswith("--stdin --stdin-filename /emsarena.sql"), backup
     assert (tmp_path / "stdin.sql").read_bytes() == b"-- new dump"
     assert any(line.startswith("forget --prune") for line in calls.read_text().splitlines())
 

@@ -229,6 +229,9 @@ def bulk_reassign(*, actor, organization, items, reason, request=None) -> dict:
         raise HandoverError("offering_not_found", "Dərs açılışı tapılmadı.", status=404)
     if not rows:
         raise HandoverError("nothing_selected", "Heç bir fənn seçilməyib.", status=400)
+    # Dolu, amma pozuq «kimdən» dəyəri səssizcə None olub başqa müəllimin dərslərini köçürməsin (QA 2026-12-20).
+    if any(row.get("from_teacher_id") not in (None, "") and parse_int(row["from_teacher_id"]) is None for row in rows):
+        raise HandoverError("from_teacher_invalid", "Dərsləri verən müəllim düzgün göstərilməyib.", status=400)
     if len(rows) > MAX_BULK_ROWS:
         raise HandoverError(
             "too_many_rows",
