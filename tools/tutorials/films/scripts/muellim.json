@@ -5,7 +5,7 @@
   "summary": "Müəllim kabineti başdan-başa: jurnal, sillabus, suallar, imtahan və yoxlama addım-addım, canlı.",
   "role": "muellim",
   "user": "muellim01",
-  "start": "/accounts/login/muellim/",
+  "start": "/accounts/login/",
   "chapters": [
     {
       "id": "intro",
@@ -91,7 +91,7 @@
       "covers": [],
       "beats": [
         {
-          "say": "{a}Giriş səhifəsindən başlayaq. {b}Şifrənizi unutmusunuzsa, narahat olmayın, bu keçidə basın. {c}E-poçtunuzu yazırsınız, {d}altı rəqəmli kod gəlir və yeni şifrə təyin edirsiniz. {e}Biz isə girişə qayıdaq.",
+          "say": "{a}Giriş səhifəsindən başlayaq. {b}Siz «Müəllim və əməkdaş girişi»ni seçirsiniz. {c}Şifrənizi unutmusunuzsa, narahat olmayın, bu keçidə basın. {d}E-poçtunuzu yazırsınız, {e}altı rəqəmli kod gəlir və yeni şifrə təyin edirsiniz. {f}Biz isə girişə qayıdaq.",
           "do": {
             "a": [
               {
@@ -103,10 +103,15 @@
             ],
             "b": [
               {
-                "click": "a.auth-forget-password-link"
+                "click": "a:has-text(\"Müəllim və əməkdaş girişi\") >> nth=0"
               }
             ],
             "c": [
+              {
+                "click": "a.auth-forget-password-link"
+              }
+            ],
+            "d": [
               {
                 "type": {
                   "sel": "#id_email",
@@ -115,14 +120,17 @@
                 }
               }
             ],
-            "d": [
+            "e": [
               {
                 "point": "button.register-submit-btn"
               }
             ],
-            "e": [
+            "f": [
               {
                 "click": "a.register-secondary-btn"
+              },
+              {
+                "click": "a:has-text(\"Müəllim və əməkdaş girişi\") >> nth=0"
               }
             ]
           }
@@ -150,6 +158,34 @@
             "c": [
               {
                 "click": "button.auth-submit-btn"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}İlk girişdə sistem çatışmayan məlumatlarınızı soruşa bilər: {b}FİN kod və {c}mobil nömrə. Onlar rəsmi sənədlər və hesabın bərpası üçün lazımdır. {d}Əlinizin altında deyilsə, «Hələlik keç» deyib sonra doldurursunuz.",
+          "do": {
+            "a": [
+              {
+                "glide": {
+                  "x": 960,
+                  "y": 300
+                }
+              }
+            ],
+            "b": [
+              {
+                "point": "text=/FİN kod/ >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": "text=/Mobil telefon/ >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "click": ":is(a,button):has-text(\"Hələlik keç\") >> nth=0"
               }
             ]
           }
