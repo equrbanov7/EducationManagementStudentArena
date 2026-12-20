@@ -28,7 +28,7 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULTS = json.loads((ROOT / "scenarios/_defaults.json").read_text())
 FPS, WIDTH, HEIGHT = 30, 1920, 1080
-BEAT_GAP, CHAPTER_GAP = 0.38, 0.95
+CHAPTER_GAP = 0.95
 MARK = re.compile(r"\{(\w+)\}")
 TAG = re.compile(r"\[[^\]]*\]\s*")
 
@@ -118,9 +118,37 @@ def time_at(times, position):
     return best
 
 
+def quiet_point(mp3, start, end):
+    """İki abzas arasında ən sakit an: səs məhz orada bölünür, heç bir söz kəsilmir."""
+    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-ss", f"{start:.3f}", "-t", f"{end - start:.3f}", "-i", str(mp3),
+                                   "-f", "s16le", "-ac", "1", "-ar", "16000", "-"])  # fmt: skip
+    wave = np.frombuffer(raw, np.int16).astype(np.float32)
+    size = 640
+    if len(wave) <= size:
+        return (start + end) / 2
+    power = np.convolve(wave**2, np.ones(size), "valid")
+    return start + (int(power.argmin()) + size / 2) / 16000
+
+
+def speak_chapter(speak, texts, cache):
+    """Fəsil bütöv səsləndirilir ki, intonasiya abzasdan-abzasa axsın; sonra abzaslara bölünür."""
+    full = "\n".join(texts)
+    mp3, times = speak(full, cache)
+    starts = [sum(len(t) + 1 for t in texts[:i]) for i in range(len(texts))]
+    cuts = [0.0]
+    for at in starts[1:]:
+        begin = time_at(times, at)
+        cuts.append(quiet_point(mp3, max(cuts[-1], begin - 0.5), begin + 0.02))
+    cuts.append(probe(mp3))
+    return mp3, [
+        (a, b, [(p - at, t - a) for p, t in times if at <= p <= at + len(text)])
+        for at, text, a, b in zip(starts, texts, cuts, cuts[1:], strict=False)
+    ]
+
+
 # ── Hərəkətlərin zaman xətti ────────────────────────────────────────────────
 def travel(a, b):
-    return min(0.95, max(0.42, 0.34 + math.dist(a, b) / 1500))
+    return min(1.15, max(0.5, 0.42 + math.dist(a, b) / 1350))
 
 
 def lead(events, cursor):
@@ -300,7 +328,8 @@ def draw(line, painter, duration, command):
         start, img, bar, fade = images[pi]
         mix = 1.0
         if fade and pi and (t - start) * FPS < fade:
-            mix = round(((t - start) * FPS + 1) / (fade + 1), 3)
+            mix = ((t - start) * FPS + 1) / (fade + 1)
+            mix = round(mix * mix * (3 - 2 * mix), 3)
         (x, y), kind, mi = cursor_at(line.moves, t, mi)
         ripples = [(cx, cy, round((t - c) / 0.5, 3)) for c, cx, cy in line.clicks if 0 <= t - c < 0.5]
         rings = [
@@ -381,11 +410,11 @@ def main():
             continue
         chapters.append({"start": round(0 if not chapters else t - 0.45, 3), "title": chapter["title"],
                          "section": chapter["section"], "menu": True, "covers": chapter.get("covers", [])})  # fmt: skip
-        for i, beat in enumerate(chapter["beats"]):
-            text, marks = split_marks(beat["say"])
-            mp3, times = speak(text, args.cache)
-            length = probe(mp3)
-            clips.append((t, mp3))
+        lines = [split_marks(beat["say"]) for beat in chapter["beats"]]
+        mp3, parts = speak_chapter(speak, [text for text, _ in lines], args.cache)
+        for i, ((text, marks), (cut, stop, times)) in enumerate(zip(lines, parts, strict=True)):
+            length = stop - cut
+            clips.append((t, mp3, cut, stop))
             subtitles += cues(text, times, t, length)
             events = shots["beats"][f"{chapter['id']}/{i}"]
             if set(events) - set(marks):
@@ -393,13 +422,15 @@ def main():
             done = t
             for mark in sorted(events, key=lambda m: marks[m]):
                 target = t + time_at(times, marks[mark])
-                done = line.play(events[mark], target, t - 0.35)
+                done = line.play(events[mark], target, t - 0.9)
                 clicks = [c[0] for c in line.clicks if c[0] >= target - 4]
                 late = (clicks[-1] if clicks and any(e["k"] == "click" for e in events[mark]) else done) - target
                 if late > 2.2:
                     print(f"  yubanma {chapter['id']}/{i} {{{mark}}}: {late:.1f} s")
-            t = max(t + length + beat.get("gap", BEAT_GAP), done - 0.2)
-        t += CHAPTER_GAP - BEAT_GAP
+            if done - t - length > 0.8:
+                print(f"  fasilə {chapter['id']}/{i}: görüntü nitqdən {done - t - length:.1f} s uzundur")
+            t = max(t + length, done - 0.8)
+        t += CHAPTER_GAP
     duration = t + 1.2
     name = film["name"]
     srt = args.output / f"{name}.srt"
@@ -422,9 +453,9 @@ def main():
         str(silent),
     ])  # fmt: skip
     inputs, filters = [], []
-    for i, (at, mp3) in enumerate(clips):
+    for i, (at, mp3, cut, stop) in enumerate(clips):
         inputs += ["-i", str(mp3)]
-        filters.append(f"[{i + 1}:a]aresample=44100,adelay={round(at * 1000)}:all=1[a{i}]")
+        filters.append(f"[{i + 1}:a]atrim={cut:.4f}:{stop:.4f},asetpts=PTS-STARTPTS,aresample=44100,adelay={round(at * 1000)}:all=1[a{i}]")
     joined = "".join(f"[a{i}]" for i in range(len(clips)))
     filters.append(f"{joined}amix=inputs={len(clips)}:normalize=0:dropout_transition=0,loudnorm=I=-16:TP=-1.5:LRA=11,apad[v]")
     mp4, k = args.output / f"{name}.mp4", len(clips) + 1

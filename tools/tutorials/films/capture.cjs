@@ -74,7 +74,8 @@ class Camera {
   }
 
   locate(selector) {
-    const m = String(selector).match(/^(.*?)\s*>>\s*nth=(-?\d+)$/s);
+    // «@» — açıq bölmənin içində axtar.
+    const m = (selector = String(selector).replace(/^@/, "[data-profile-section-panel].is-active ")).match(/^(.*?)\s*>>\s*nth=(-?\d+)$/s);
     const loc = this.page.locator(m ? m[1] : selector).filter({ visible: true });
     return !m ? loc.first() : Number(m[2]) < 0 ? loc.last() : loc.nth(Number(m[2]));
   }
@@ -108,7 +109,9 @@ class Camera {
       const side = document.querySelector("#profileSidebar");
       if (side && location.pathname.startsWith("/accounts/profile") && !document.querySelector(".profile-page--full")) {
         if (!seen(side)) out.push("yan menyu görünmür");
-        if (![...side.querySelectorAll("a.sidebar-menu-link,summary")].some((a) => seen(a) && inView(a))) out.push("yan menyunun bəndləri kadrda deyil");
+        const items = [...side.querySelectorAll("a.sidebar-menu-link,summary")].filter((a) => seen(a) && inView(a));
+        const low = Math.max(0, ...items.map((a) => a.getBoundingClientRect().bottom));
+        if (low < innerHeight * 0.45) out.push(`yan menyu kadrdan çıxıb (son bənd ${Math.round(low)} px)`);
         const blank = [...side.querySelectorAll("svg.ems-nav-icon")].filter((s) => seen(s) && inView(s) && !s.getBBox().width);
         if (blank.length) out.push(`ikonsuz menyu bəndi: ${blank.length}`);
       }
@@ -128,7 +131,7 @@ class Director {
   constructor(camera) { this.cam = camera; this.events = []; }
   emit(event) { this.events.push(event); }
 
-  async still(where, fade = 5) {
+  async still(where, fade = 10) {
     this.emit({ k: "still", img: await this.cam.shoot(), bar: await this.cam.bar(), fade });
     await this.cam.inspect(where);
   }
@@ -138,6 +141,8 @@ class Director {
     const delta = await loc.evaluate((el, mode) => {
       const b = el.getBoundingClientRect();
       const top = 96, bottom = innerHeight - 40;
+      // Yan menyu: yalnız lazım olan qədər sürüşür ki, məzmun gözdən itməsin.
+      if (mode === "edge") return b.top < top ? b.top - top - 60 : b.bottom > innerHeight - 70 ? b.bottom - innerHeight + 110 : 0;
       if (mode !== "top" && b.top >= top && b.bottom <= bottom) return 0;
       if (mode === "top") return b.top - top - 8;
       if (b.height > bottom - top) return b.top - top;
@@ -146,13 +151,13 @@ class Director {
     await this.scrollBy(delta);
   }
 
-  async scrollBy(delta) {
+  async scrollBy(delta, seconds) {
     const page = this.cam.page;
     const range = await page.evaluate(() => [scrollY, document.documentElement.scrollHeight - innerHeight]);
     const goal = Math.max(0, Math.min(range[1], range[0] + delta));
     const dist = goal - range[0];
     if (Math.abs(dist) < 6) return;
-    const frames = DRY ? 1 : Math.round(Math.min(1.5, 0.55 + Math.abs(dist) / 1100) * FPS);
+    const frames = DRY ? 1 : Math.round((seconds || Math.min(1.6, 0.7 + Math.abs(dist) / 1000)) * FPS);
     const imgs = [];
     for (let i = 1; i <= frames; i++) {
       const t = i / frames;
@@ -186,7 +191,7 @@ class Director {
     await sleep(120);
     this.emit({ k: "move", x, y, cursor: await this.cam.cursorKind(x, y) });
     this.cam.mouse = { x, y };
-    await this.still(`hover ${opts.name || selector}`, 2);
+    await this.still(`hover ${opts.name || selector}`, 4);
     if (opts.ring) this.emit({ k: "ring", x: b.x, y: b.y, w: b.width, h: b.height, s: opts.ring === true ? 1.6 : opts.ring });
     return { loc, x, y, b };
   }
@@ -201,8 +206,15 @@ class Director {
   }
 
   // ── Ssenari əməlləri ─────────────────────────────────────────────────────
+  summary(title) {
+    return this.cam.page.locator("#profileSidebar details.sidebar-group > summary").filter({ hasText: new RegExp(`^\\s*${title}\\s*\\d*\\s*$`) }).first();
+  }
+  // Menyu qrupunu açmadan göstərir.
+  async menu(title) { await this.aim(this.summary(title), { fx: 0.4, name: title, align: "edge" }); }
+  // Danışıqla yanaşı yavaş oxu sürüşdürməsi (px).
+  async read(px) { await this.scrollBy(px, Math.max(1.4, Math.abs(px) / 75)); }
   async group(title) {
-    const summary = this.cam.page.locator("#profileSidebar details.sidebar-group > summary").filter({ hasText: new RegExp(`^\\s*${title}\\s*\\d*\\s*$`) }).first();
+    const summary = this.summary(title);
     if (await summary.evaluate((s) => s.parentElement.open)) return;
     // Əvvəlki qrup bağlanır ki, menyu yığcam qalsın: kadrdadırsa — kliklə, deyilsə — səssiz.
     const others = this.cam.page.locator("#profileSidebar details.sidebar-group[open] > summary");
@@ -216,14 +228,14 @@ class Director {
         await s.evaluate((el) => el.click()); // sayt seçimi yadda saxlayır — səhifə yenilənəndə də bağlı qalsın
       }
     }
-    const p = await this.aim(summary, { fx: 0.4, name: title });
+    const p = await this.aim(summary, { fx: 0.4, name: title, align: "edge" });
     await this.press(p.x, p.y, `qrup ${title}`);
   }
   async nav({ group, section, href, ss }) {
     if (group) await this.group(group);
     const side = "#profileSidebar a.sidebar-menu-link";
     const sel = href ? `${side}[href^="${href}"]` : ss ? `${side}[href*="ss_group=${ss}"]` : `${side}[data-section="${section}"]`;
-    const p = await this.aim(sel, { fx: 0.45, name: section || href });
+    const p = await this.aim(sel, { fx: 0.45, name: section || href, align: "edge" });
     const page = this.cam.page;
     const target = await p.loc.getAttribute("target");
     this.emit({ k: "click" });
@@ -254,7 +266,7 @@ class Director {
     await sleep(120);
     this.emit({ k: "move", x, y, cursor: await this.cam.cursorKind(x, y) });
     this.cam.mouse = { x, y };
-    await this.still("kursor", 2);
+    await this.still("kursor", 4);
   }
   async scroll(v) {
     if (typeof v === "number") return this.scrollBy(v);
