@@ -176,6 +176,10 @@ def _attempt_percent(attempt):
             return None
     if getattr(attempt, "teacher_score", None) is None:
         return PERCENT_PENDING
+    from apps.exams.services.mixed_grading import review_incomplete
+
+    if review_incomplete(attempt):  # «Test + Yazılı»: test balları var, yazılı cavab hələ yoxlanmayıb
+        return PERCENT_PENDING
     max_score = _written_attempt_max_score(attempt, exam)
     if not max_score:
         logger.warning(

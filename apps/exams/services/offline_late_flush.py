@@ -106,6 +106,9 @@ def _is_annulled(attempt) -> bool:
 def _has_teacher_grading(attempt) -> bool:
     if attempt.teacher_score is not None or attempt.graded_by_id or (attempt.teacher_feedback or "").strip():
         return True
+    if attempt.exam.exam_type == "mixed":
+        # Təhvildə yazılan avtomatik ballar müəllim yoxlaması deyil — gecikmiş oflayn cavabı rədd etməsin.
+        return attempt.grade_events.exists()
     return attempt.answers.filter(teacher_score__isnull=False).exists()
 
 
@@ -355,7 +358,9 @@ def refinalize_after_late_sync(request, attempt, *, before: dict) -> None:
     """
     from apps.exams import score_adjustments
     from apps.exams.services.journal_sync import schedule_journal_sync
+    from apps.exams.services.mixed_grading import finalize_mixed_attempt
 
+    finalize_mixed_attempt(attempt)
     score_adjustments.finish_corrections(attempt)
     schedule_journal_sync(attempt)
     now = timezone.now()

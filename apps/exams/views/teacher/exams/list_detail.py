@@ -248,6 +248,11 @@ def createAndEditExamView(request, slug=None):
                     # İmtahan aktivləşmədi (məs. sual yoxdur) — səbəbi modala ötür ki,
                     # müəllim "aktiv olması üçün sual əlavə et" qeydini görsün.
                     publish_notice = str(_publish_err)
+            elif is_editing and "exam_type" in form.changed_data:
+                # Dərcdə olan imtahan «Test + Yazılı»ya çevrilib, amma bir növdən sual çatmır — aktiv qala bilməz.
+                from apps.exams.services.mixed_split import deactivate_if_short
+
+                publish_notice = deactivate_if_short(exam_instance, by_user=request.user, request=request)
 
             from apps.notifications.public import get_exam_assigned_user_ids, notify_task_assignment
 

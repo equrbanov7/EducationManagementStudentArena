@@ -8,7 +8,7 @@
 <script id="qbank-config" type="application/json">
 {
     "defaultBlockPaintEnabled": {% if exam.enable_paint %}true{% else %}false{% endif %},
-    "showBlockPaint": {% if exam.exam_type == "written" %}true{% else %}false{% endif %},
+    "showBlockPaint": {% if exam.exam_type == "written" or exam.exam_type == "mixed" %}true{% else %}false{% endif %},
     "blockCount": {{ blocks_data|length|default:0 }}
 }
 </script>

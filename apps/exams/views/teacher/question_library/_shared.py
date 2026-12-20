@@ -197,7 +197,9 @@ def _render_bank_question_form_html(request, *, bank, form, editing=False, quest
 
 
 def _exam_compatible_question_type(exam):
-    """İmtahanın tipinə uyğun bank sual tipi (uyğunsuz sual əlavə olunmasın)."""
+    """İmtahanın tipinə uyğun bank sual tipi; ``None`` — «Test + Yazılı»da hər iki növ uyğundur."""
+    if exam.exam_type == "mixed":
+        return None
     return "test" if exam.exam_type == "test" else "written"
 
 

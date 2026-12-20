@@ -256,7 +256,7 @@
                       
 
                         {# --- TEST SUALLARI --- #}
-                        {% if exam.exam_type == "test" %}
+                        {% if exam.exam_type == "test" or exam.exam_type == "mixed" and q.answer_mode != "written" %}
                             
                             {% if q.answer_mode == "single" %}
                             <div class="options-group">

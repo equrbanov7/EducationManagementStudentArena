@@ -14,7 +14,10 @@ from django.views.decorators.http import require_http_methods
 
 from apps.exams.models import ExamAttempt
 from apps.exams.services.access_policy import _ensure_can_view_attempt_results, _ensure_teacher
+from apps.exams.services.empty_attempt_review import ungraded_answer_count
+from apps.exams.services.manual_grading import is_score_locked
 from apps.exams.services.midterm_journal_sync import grading_note_state
+from apps.exams.services.mixed_grading import is_auto_graded_answer, is_mixed_exam
 from apps.exams.services.result_calculation import calculate_test_attempt_result
 from apps.exams.services.retention import delete_retention_safe_attempts
 from apps.exams.services.review_visibility import attempt_review_window_locked as _attempt_review_window_locked
@@ -25,7 +28,7 @@ from apps.exams.views.shared.tenant import get_result_viewable_exam_or_404, get_
 from core.permissions import request_has_permission
 from core.search_text import tolerant_match
 
-from ._attempt_review_ui import annotate_questions, build_question_map, build_summary
+from ._attempt_review_ui import annotate_choices, annotate_questions, build_question_map, build_summary
 from ._helpers import (
     _answer_max_points,
     _append_query_params,
@@ -322,6 +325,18 @@ def teacher_check_attempt(request, slug, attempt_id):
             )
             return redirect(view_attempt_url)
 
+        remaining = ungraded_answer_count(attempt) if is_mixed_exam(exam) else 0
+        if remaining:
+            # «Test + Yazılı»: ballar yazıldı, amma yoxlama açıqdır — tələbəyə bildiriş getmir, müəllim səhifədə qalır.
+            messages.warning(
+                request,
+                pgettext(
+                    "exams.teacher.grading",
+                    "Ballar yadda saxlanıldı, amma yoxlama hələ bitməyib. Bal gözləyən cavab sayı: {count}.",
+                ).format(count=remaining),
+            )
+            return redirect(request.get_full_path())
+
         if grading_changed:
             notify_student_about_feedback(
                 task=exam,
@@ -335,6 +350,10 @@ def teacher_check_attempt(request, slug, attempt_id):
 
     # YALNIZ bu attempt-ə düşən suallar — yalnız GET-də (POST həmişə yönləndirir).
     qa_list = [_build_answer_review_item(a) for a in _load_review_answers(attempt, exam)]
+    for item in qa_list:
+        if item["is_choice"]:
+            annotate_choices(item)
+        item["score_locked"] = is_score_locked(item["answer"], attempt)
     context = {
         "exam": exam,
         "attempt": attempt,
@@ -427,6 +446,11 @@ def ai_grade_answer(request, slug, attempt_id):
     )
     if not answer:
         return JsonResponse({"ok": False, "error": "Answer not found"}, status=404)
+
+    if is_auto_graded_answer(answer, exam.exam_type):
+        # «Test + Yazılı»: variantlı sualın balını yalnız açar verir.
+        message = pgettext("exams.teacher.grading", "Test sualı avtomatik yoxlanılır.")
+        return JsonResponse({"ok": False, "error": message}, status=400)
 
     q = answer.question
     # EXAM-P0-04: AI qiymətləndirmə üçün də maksimum bal client-dən yox,

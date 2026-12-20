@@ -31,6 +31,7 @@ WIZARD_STEP_FIELDS = {
     0: ("organization", "title", "description", "exam_type", "exam_type_extended", "journal_teacher", "subject"),
     1: (
         "random_question_count",
+        "written_question_count",
         "start_datetime",
         "end_datetime",
         "total_duration_minutes",

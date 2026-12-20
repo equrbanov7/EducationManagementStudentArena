@@ -547,3 +547,15 @@
         transition: none;
     }
 }
+
+/* «Test + Yazılı»: avtomatik yoxlanan test sualının variantları (yalnız oxunan). */
+.tca-opts { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tca-opt {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px;
+    border: 1px solid var(--ems-border); border-radius: var(--ems-r-lg); background: var(--ems-bg);
+}
+.tca-opt.is-correct { border-color: var(--ems-success-bd); background: var(--ems-success-bg); }
+.tca-opt.is-wrong { border-color: var(--ems-danger-bd); background: var(--ems-danger-bg); }
+.tca-opt__label { font-weight: 700; color: var(--ems-text-muted); }
+.tca-opt__text { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.tca-opt__text img { max-width: 100%; max-height: 220px; }

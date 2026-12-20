@@ -23872,7 +23872,7 @@ msgstr "Titel"
 #: apps/exams/domain/coding.py:48
 msgctxt "exams.model.coding_question.field"
 msgid "problem_statement"
-msgstr "Beitragsverwaltung"
+msgstr "Aufgabenstellung"
 
 #: apps/exams/domain/coding.py:52
 msgctxt "exams.model.coding_question.field"
@@ -23897,12 +23897,12 @@ msgstr "Beispielausgabe"
 #: apps/exams/domain/coding.py:68
 msgctxt "exams.model.coding_question.field"
 msgid "time_limit_seconds"
-msgstr "Beispiel: 60 (Sekunden). Wenn leer, wird der Standardwert verwendet."
+msgstr "Zeitlimit (Sekunden)"
 
 #: apps/exams/domain/coding.py:72
 msgctxt "exams.model.coding_question.field"
 msgid "memory_limit_mb"
-msgstr "Beispiel: 60 (Sekunden). Wenn leer, wird der Standardwert verwendet."
+msgstr "Speicherlimit (MB)"
 
 #: apps/exams/domain/coding.py:76
 msgctxt "exams.model.coding_question.field"
@@ -23917,22 +23917,22 @@ msgstr "Startcode"
 #: apps/exams/domain/coding.py:84
 msgctxt "exams.model.coding_question.field"
 msgid "allow_file_creation"
-msgstr "Ungültiger Statusübergang."
+msgstr "Dateierstellung erlauben"
 
 #: apps/exams/domain/coding.py:88
 msgctxt "exams.model.coding_question.field"
 msgid "allow_multiple_files"
-msgstr "Hochgeladene Dateien"
+msgstr "Mehrere Dateien erlauben"
 
 #: apps/exams/domain/coding.py:92
 msgctxt "exams.model.coding_question.field"
 msgid "enable_code_execution"
-msgstr "Neue Auswahl"
+msgstr "Codeausführung erlauben"
 
 #: apps/exams/domain/coding.py:93
 msgctxt "exams.model.coding_question.help"
 msgid "enable_code_execution"
-msgstr "Neue Auswahl"
+msgstr "Codeausführung erlauben"
 
 #: apps/exams/domain/coding.py:99
 msgctxt "exams.model.coding_question.meta"
@@ -24004,32 +24004,32 @@ msgstr "Entwurf"
 #: apps/exams/domain/coding.py:178
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "success"
-msgstr "Die Prüfung wurde beendet."
+msgstr "Erfolgreich ausgeführt"
 
 #: apps/exams/domain/coding.py:179
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "runtime_error"
-msgstr "Fehler: "
+msgstr "Laufzeitfehler"
 
 #: apps/exams/domain/coding.py:180
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "compile_error"
-msgstr "Fehler beim Beenden: "
+msgstr "Kompilierungsfehler"
 
 #: apps/exams/domain/coding.py:181
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "timeout"
-msgstr "Die Zeit ist abgelaufen!"
+msgstr "Zeitüberschreitung bei der Ausführung"
 
 #: apps/exams/domain/coding.py:184
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "execution_disabled"
-msgstr "KI-Funktionen sind derzeit deaktiviert."
+msgstr "Codeausführung ist deaktiviert"
 
 #: apps/exams/domain/coding.py:188
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "sandbox_unavailable"
-msgstr "Dieser Bereich ist für Sie nicht verfügbar."
+msgstr "Code-Runner ist nicht verfügbar"
 
 #: apps/exams/domain/coding.py:190
 msgctxt "exams.model.coding_submission.choice.status"
@@ -26153,7 +26153,7 @@ msgstr "Testfälle müssen gültiges JSON sein."
 #: apps/exams/forms/coding.py:25
 msgctxt "exams.form.coding.error"
 msgid "test_cases_must_be_list"
-msgstr "Die Punktzahl muss eine ganze Zahl sein."
+msgstr "Testfälle müssen eine Liste sein."
 
 #: apps/exams/forms/coding.py:30
 msgctxt "exams.form.coding.error"
@@ -26200,7 +26200,7 @@ msgstr "Titel"
 #: apps/exams/forms/coding.py:149 apps/exams/forms/exam_coding_fields.py:25
 msgctxt "exams.form.coding.label"
 msgid "problem_statement"
-msgstr "Beitragsverwaltung"
+msgstr "Aufgabenstellung"
 
 #: apps/exams/forms/coding.py:150 apps/exams/forms/exam_coding_fields.py:30
 msgctxt "exams.form.coding.label"
@@ -26225,12 +26225,12 @@ msgstr "Beispielausgabe"
 #: apps/exams/forms/coding.py:154 apps/exams/forms/exam_coding_fields.py:52
 msgctxt "exams.form.coding.label"
 msgid "time_limit"
-msgstr "Beispiel: 60 (Sekunden). Wenn leer, wird der Standardwert verwendet."
+msgstr "Zeitlimit (Sekunden)"
 
 #: apps/exams/forms/coding.py:155 apps/exams/forms/exam_coding_fields.py:59
 msgctxt "exams.form.coding.label"
 msgid "memory_limit"
-msgstr "Stufenlimit"
+msgstr "Speicherlimit (MB)"
 
 #: apps/exams/forms/coding.py:156 apps/exams/forms/exam_coding_fields.py:66
 msgctxt "exams.form.coding.label"
@@ -26245,17 +26245,17 @@ msgstr "Startcode"
 #: apps/exams/forms/coding.py:158 apps/exams/forms/exam_coding_fields.py:100
 msgctxt "exams.form.coding.label"
 msgid "allow_file_creation"
-msgstr "Ungültiger Statusübergang."
+msgstr "Dateierstellung erlauben"
 
 #: apps/exams/forms/coding.py:159 apps/exams/forms/exam_coding_fields.py:105
 msgctxt "exams.form.coding.label"
 msgid "allow_multiple_files"
-msgstr "Hochgeladene Dateien"
+msgstr "Mehrere Dateien erlauben"
 
 #: apps/exams/forms/coding.py:160 apps/exams/forms/exam_coding_fields.py:110
 msgctxt "exams.form.coding.label"
 msgid "enable_code_execution"
-msgstr "Neue Auswahl"
+msgstr "Codeausführung erlauben"
 
 #: apps/exams/forms/exam.py:33
 msgctxt "exams.form.exam.label"
@@ -29777,12 +29777,12 @@ msgstr "Programmkonsole"
 #: apps/exams/templates/exams/student/take_coding_exam.html:215
 msgctxt "exams.template.coding_exam"
 msgid "Terminal"
-msgstr "Abschlussprüfung"
+msgstr "Terminal"
 
 #: apps/exams/templates/exams/student/take_coding_exam.html:222
 msgctxt "exams.template.coding_exam"
 msgid "Clear output"
-msgstr "Beispielausgabe"
+msgstr "Ausgabe leeren"
 
 #: apps/exams/templates/exams/student/take_coding_exam.html:224
 msgctxt "exams.template.coding_exam"
@@ -29822,7 +29822,7 @@ msgstr "Führen Sie den Code aus, um hier Fehler zu sehen."
 #: apps/exams/templates/exams/student/take_coding_exam.html:295
 msgctxt "exams.template.coding_exam"
 msgid "Reload preview"
-msgstr "Vorschau"
+msgstr "Vorschau neu laden"
 
 #: apps/exams/templates/exams/student/take_coding_exam.html:313
 #: apps/exams/templates/exams/student/take_exam.html:328
@@ -136100,3 +136100,292 @@ msgstr "Keine Internetverbindung — die Punkte wurden nicht ins System geschrie
 msgctxt "registrar.exam_score_entry"
 msgid "Bu tələbənin balı səhifə açılandan sonra dəyişdirilib (başqa tabda və ya başqası tərəfindən) — səhifəni yeniləyin."
 msgstr "Die Punktzahl dieses Studierenden wurde nach dem Öffnen der Seite geändert (in einem anderen Tab oder von jemand anderem) — laden Sie die Seite neu."
+
+msgctxt "accounts.review_results"
+msgid "Test + Yazılı"
+msgstr "Test + Schriftlich"
+
+msgctxt "exams.model.exam.choice.exam_type"
+msgid "Test + Yazılı"
+msgstr "Test + Schriftlich"
+
+msgctxt "profile.my_exams"
+msgid "Test + Yazılı"
+msgstr "Test + Schriftlich"
+
+msgctxt "accounts.workload_load"
+msgid "Bir neçə kafedra — faylda yazılıb"
+msgstr "Mehrere Lehrstühle — in der Datei angegeben"
+
+msgctxt "accounts.workload_load"
+msgid "Bütün kafedralar üçün bir fayl"
+msgstr "Eine Datei für alle Lehrstühle"
+
+msgctxt "accounts.workload_load"
+msgid "Daha %(count)s problemli sətir var — bu kafedranı ayrıca yükləyəndə hamısı görünür."
+msgstr "%(count)s weitere Zeilen mit Problemen — laden Sie diesen Lehrstuhl einzeln hoch, um alle zu sehen."
+
+msgctxt "accounts.workload_load"
+msgid "Davam et"
+msgstr "Fortfahren"
+
+msgctxt "accounts.workload_load"
+msgid "Fayl sətri: %(rows)s · yeni sətir: %(created)s · təyin/dəyişiklik: %(assigned)s · dəyişməyən: %(same)s · yeni müəllim: %(teachers)s · tələbə qeydiyyatı: %(students)s"
+msgstr "Dateizeilen: %(rows)s · neue Zeilen: %(created)s · zugewiesen/geändert: %(assigned)s · unverändert: %(same)s · neue Lehrkräfte: %(teachers)s · Einschreibungen: %(students)s"
+
+msgctxt "accounts.workload_load"
+msgid "Geri qaytar"
+msgstr "Wieder aufnehmen"
+
+msgctxt "accounts.workload_load"
+msgid "Hazırdır"
+msgstr "Bereit"
+
+msgctxt "accounts.workload_load"
+msgid "KAFEDRA"
+msgstr "LEHRSTÜHLE"
+
+msgctxt "accounts.workload_load"
+msgid "Kafedra tapılmadı və ya ona icazəniz yoxdur"
+msgstr "Lehrstuhl nicht gefunden oder keine Berechtigung"
+
+msgctxt "accounts.workload_load"
+msgid "Kafedra yazılmayıb"
+msgstr "Kein Lehrstuhl angegeben"
+
+msgctxt "accounts.workload_load"
+msgid "Kafedralar bir-bir işlənir. Səhifəni bağlasanız, bu bölməni yenidən açanda qaldığı yerdən davam edir."
+msgstr "Die Lehrstühle werden einzeln verarbeitet. Wenn Sie die Seite schließen, geht es beim erneuten Öffnen an derselben Stelle weiter."
+
+msgctxt "accounts.workload_load"
+msgid "Kafedralar yoxlanılır — hələ heç nə yazılmır"
+msgstr "Lehrstühle werden geprüft — es wird noch nichts gespeichert"
+
+msgctxt "accounts.workload_load"
+msgid "Kafedrası tanınmayan sətirlər — yazılmır"
+msgstr "Zeilen mit unbekanntem Lehrstuhl — werden nicht gespeichert"
+
+msgctxt "accounts.workload_load"
+msgid "Seçilmiş kafedraların dərs yükü sistemə yazılsın? Müəllimlərə bildiriş gedəcək, fənlər tələbələrin kabinetinə düşəcək."
+msgstr "Lehrdeputat der ausgewählten Lehrstühle speichern? Lehrkräfte werden benachrichtigt, die Fächer erscheinen in den Konten der Studierenden."
+
+msgctxt "accounts.workload_load"
+msgid "Yazıldı"
+msgstr "Gespeichert"
+
+msgctxt "accounts.workload_load"
+msgid "Yazılmadı"
+msgstr "Nicht gespeichert"
+
+msgctxt "accounts.workload_load"
+msgid "Yazılmayan və yoxlanmalı sətirlər"
+msgstr "Nicht gespeicherte und zu prüfende Zeilen"
+
+msgctxt "accounts.workload_load"
+msgid "Yoxlanmalı sətir var"
+msgstr "Einige Zeilen sind zu prüfen"
+
+msgctxt "accounts.workload_load"
+msgid "Yüklər sistemə yazıldı"
+msgstr "Lehrdeputate gespeichert"
+
+msgctxt "accounts.workload_load"
+msgid "Yüklər sistemə yazılır…"
+msgstr "Lehrdeputate werden gespeichert…"
+
+msgctxt "accounts.workload_load"
+msgid "Yükləri topluca yükləmək üçün: birinci sütunda kafedra yazılır, bütün kafedralar bir Excel-də olur."
+msgstr "Für den Sammel-Upload: Die erste Spalte enthält den Lehrstuhl, alle Lehrstühle stehen in einer Excel-Datei."
+
+msgctxt "accounts.workload_load"
+msgid "sətir"
+msgstr "Zeile"
+
+msgctxt "accounts.workload_load"
+msgid "«%(file)s». Hər kafedranın nəticəsi aşağıdadır. Müəllimlərə bildiriş getdi, fənlər tələbələrin kabinetində görünür."
+msgstr "«%(file)s». Das Ergebnis je Lehrstuhl steht unten. Lehrkräfte wurden benachrichtigt, die Fächer sind in den Konten der Studierenden sichtbar."
+
+msgctxt "accounts.workload_load"
+msgid "«%(file)s». Kafedraları yoxlayın. Yazılmasını istəmədiyiniz kafedranı «Çıxar» ilə siyahıdan çıxarın, sonra «Tətbiq et» basın."
+msgstr "«%(file)s». Prüfen Sie die Lehrstühle. Schließen Sie nicht gewünschte mit «Ausschließen» aus und klicken Sie dann auf «Anwenden»."
+
+msgctxt "accounts.workload_load"
+msgid "Çıxar"
+msgstr "Ausschließen"
+
+msgctxt "accounts.workload_load"
+msgid "Çıxarılıb"
+msgstr "Ausgeschlossen"
+
+msgctxt "accounts.workload_load"
+msgid "Əlaqə kəsildi. «Davam et» basın — qaldığı yerdən davam edəcək."
+msgstr "Verbindung unterbrochen. Klicken Sie auf «Fortfahren» — es geht an derselben Stelle weiter."
+
+msgctxt "exams.attempt_review"
+msgid "Konkret cavab (avtomatik yoxlanılıb)"
+msgstr "Exakte Antwort (automatisch geprüft)"
+
+msgctxt "exams.form.exam.error"
+msgid "Yazılı sual sayı ən azı 1 və ümumi sual sayından (%(total)s) az olmalıdır."
+msgstr "Die Anzahl der schriftlichen Fragen muss mindestens 1 und kleiner als die Gesamtzahl (%(total)s) sein."
+
+msgctxt "exams.form.exam.help"
+msgid "Qalan suallar test olacaq; yazılı suallar tələbəyə imtahanın sonunda verilir."
+msgstr "Die übrigen Fragen sind Testfragen; schriftliche Fragen kommen am Ende der Prüfung."
+
+msgctxt "exams.form.exam.label"
+msgid "Onlardan yazılı sual sayı"
+msgstr "Davon schriftliche Fragen"
+
+msgctxt "exams.form.question.choice"
+msgid "Test — bir düzgün cavab"
+msgstr "Test — eine richtige Antwort"
+
+msgctxt "exams.form.question.choice"
+msgid "Test — bir neçə düzgün cavab"
+msgstr "Test — mehrere richtige Antworten"
+
+msgctxt "exams.form.question.choice"
+msgid "Yazılı cavab"
+msgstr "Schriftliche Antwort"
+
+msgctxt "exams.model.question.choice.answer_mode"
+msgid "Yazılı cavab"
+msgstr "Schriftliche Antwort"
+
+msgctxt "exams.form.question.error"
+msgid "Avtomatik yoxlama üçün düzgün cavabı yazın."
+msgstr "Geben Sie für die automatische Prüfung die richtige Antwort ein."
+
+msgctxt "exams.form.question.label"
+msgid "Sualın növü"
+msgstr "Fragetyp"
+
+msgctxt "exams.template.question_form"
+msgid "Sualın növü"
+msgstr "Fragetyp"
+
+msgctxt "exams.template.question_form"
+msgid "Hər sətir bir qəbul olunan cavabdır. Böyük/kiçik hərf və artıq boşluq fərq etmir."
+msgstr "Jede Zeile ist eine akzeptierte Antwort. Groß-/Kleinschreibung und zusätzliche Leerzeichen spielen keine Rolle."
+
+msgctxt "exams.template.question_form"
+msgid "Nümunə cavab yalnız yoxlayan müəllimə görünür; balı müəllim verir."
+msgstr "Die Musterantwort sieht nur die prüfende Lehrkraft; sie vergibt die Punkte."
+
+msgctxt "exams.template.question_form"
+msgid "Test sualı avtomatik yoxlanılır; yazılı sual tələbəyə imtahanın sonunda verilir."
+msgstr "Testfragen werden automatisch geprüft; schriftliche Fragen kommen am Ende der Prüfung."
+
+msgctxt "exams.template.question_form"
+msgid "Yazılı cavabın yoxlanması"
+msgstr "Prüfung der schriftlichen Antwort"
+
+msgctxt "exams.model.exam.field"
+msgid "Yazılı sual sayı"
+msgstr "Anzahl schriftlicher Fragen"
+
+msgctxt "exams.model.exam.help"
+msgid "Ümumi sual sayından neçəsi yazılıdır (sonda verilir)."
+msgstr "Wie viele der Fragen schriftlich sind (am Ende gestellt)."
+
+msgctxt "exams.model.question.field"
+msgid "Konkret cavab (avtomatik yoxlanılsın)"
+msgstr "Exakte Antwort (automatisch prüfen)"
+
+msgctxt "exams.question_kind"
+msgid "Test"
+msgstr "Testfrage"
+
+msgctxt "exams.question_kind"
+msgid "Yazılı · konkret cavab"
+msgstr "Schriftlich · exakte Antwort"
+
+msgctxt "exams.question_kind"
+msgid "Yazılı · müəllim yoxlayır"
+msgstr "Schriftlich · Prüfung durch Lehrkraft"
+
+msgctxt "exams.teacher.grading"
+msgid "Avtomatik"
+msgstr "Automatisch"
+
+msgctxt "exams.teacher.grading"
+msgid "Test sualı avtomatik yoxlanılır."
+msgstr "Die Testfrage wird automatisch geprüft."
+
+msgctxt "exams.template.bank_picker"
+msgid "Kitabxanadakı sual bankından sual seçib bu imtahana əlavə edin. Həm test, həm yazılı sual bankları göstərilir."
+msgstr "Wählen Sie Fragen aus den Fragenbanken der Bibliothek und fügen Sie sie dieser Prüfung hinzu. Test- und schriftliche Banken werden angezeigt."
+
+msgctxt "exams.template.bank_picker"
+msgid "Sual"
+msgstr "Frage"
+
+msgctxt "exams.template.student_exam_result"
+msgid "Düz/səhv yoxlama bitəndən sonra görünəcək"
+msgstr "Richtig/falsch wird nach Abschluss der Prüfung angezeigt"
+
+msgctxt "exams.template.teacher_exam_detail"
+msgid "Test suallarını toplu əlavə et"
+msgstr "Testfragen gesammelt hinzufügen"
+
+msgctxt "exams.template.teacher_exam_detail"
+msgid "Yazılı sualları toplu əlavə et"
+msgstr "Schriftliche Fragen gesammelt hinzufügen"
+
+msgctxt "exams.wizard"
+msgid "{test} test + {written} yazılı sual"
+msgstr "{test} Test- + {written} schriftliche Fragen"
+
+msgctxt "exams.wizard"
+msgid "Əvvəl test, sonda yazılı suallar — ballar toplanır"
+msgstr "Erst Test, am Ende schriftliche Fragen — Punkte werden addiert"
+
+msgctxt "accounts.workload_load"
+msgid "Bu kafedraya icazəniz yoxdur"
+msgstr "Sie haben keine Berechtigung für diesen Lehrstuhl"
+
+msgctxt "accounts.workload_load"
+msgid "Bu ada bir neçə kafedra uyğundur — tam adını yazın"
+msgstr "Mehrere Lehrstühle passen zu diesem Namen — geben Sie den vollständigen Namen an"
+
+#, python-format
+msgctxt "accounts.workload_load"
+msgid "Daha %(count)s sətir göstərilmir."
+msgstr "%(count)s weitere Zeilen werden nicht angezeigt."
+
+msgctxt "exams.teacher.grading"
+msgid "Ballar yadda saxlanıldı, amma yoxlama hələ bitməyib. Bal gözləyən cavab sayı: {count}."
+msgstr "Die Punkte wurden gespeichert, aber die Korrektur ist noch nicht abgeschlossen. Antworten ohne Punkte: {count}."
+
+msgctxt "exams.service.mixed_split"
+msgid "Bu imtahanı artıq tələbələr yazıb (cəhd sayı: {count}) — növünü «Test + Yazılı» ilə başqa növ arasında dəyişmək olmaz. Yeni imtahan yaradın."
+msgstr "Studierende haben diese Prüfung bereits geschrieben (Versuche: {count}) — der Typ kann nicht zwischen „Test + Schriftlich“ und einem anderen Typ gewechselt werden. Erstellen Sie eine neue Prüfung."
+
+msgctxt "exams.service.mixed_split"
+msgid "«Test + Yazılı» imtahan üçün aktiv sual çatmır. Test: {choice} (lazımdır: {choice_needed}), yazılı: {written} (lazımdır: {written_needed})."
+msgstr "Für eine Prüfung „Test + Schriftlich“ fehlen aktive Fragen. Test: {choice} (benötigt: {choice_needed}), schriftlich: {written} (benötigt: {written_needed})."
+
+msgctxt "applications"
+msgid "Müraciətin göndəriləcəyi şöbəni siyahıdan seçin."
+msgstr "Wählen Sie in der Liste die Abteilung aus, an die die Anfrage gehen soll."
+
+msgctxt "applications"
+msgid "Yönləndirmə qeydi ən azı {min} simvol olmalıdır."
+msgstr "Die Notiz zur Weiterleitung muss mindestens {min} Zeichen lang sein."
+
+msgctxt "applications"
+msgid "Müraciətin növünü seçin."
+msgstr "Wählen Sie die Art der Anfrage aus."
+
+msgctxt "applications"
+msgid "Mövzu ən azı {min} simvol olmalıdır."
+msgstr "Der Betreff muss mindestens {min} Zeichen lang sein."
+
+msgctxt "applications"
+msgid "Müraciətin mətni ən azı {min} simvol olmalıdır."
+msgstr "Der Text der Anfrage muss mindestens {min} Zeichen lang sein."
+
+msgctxt "applications"
+msgid "Yazdığım cavab da müraciət sahibinə göndərilsin:"
+msgstr "Auch meine geschriebene Antwort an den Antragsteller senden:"

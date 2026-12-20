@@ -29,18 +29,18 @@ NODE_PROMPT_POLYFILL = (
     "// would double it).\n"
     "(function () {\n"
     "    if (typeof globalThis.prompt === 'function') { return; }\n"
-    "    var __ems_stdin_chunks = [];\n"
-    "    try {\n"
-    "        var fs = require('fs');\n"
-    "        var data = fs.readFileSync(0, 'utf-8');\n"
-    "        __ems_stdin_chunks = data.replace(/\\r\\n/g, '\\n').split('\\n');\n"
-    "        if (__ems_stdin_chunks.length && __ems_stdin_chunks[__ems_stdin_chunks.length - 1] === '') {\n"
-    "            __ems_stdin_chunks.pop();\n"
-    "        }\n"
-    "    } catch (err) { __ems_stdin_chunks = []; }\n"
+    "    var __ems_lines = null;\n"
     "    var __ems_idx = 0;\n"
+    "    // stdin is read on the first prompt() only: reading it here would leave nothing for\n"
+    "    // programs that use fs.readFileSync(0), process.stdin or readline themselves.\n"
     "    function nextChunk() {\n"
-    "        return __ems_idx < __ems_stdin_chunks.length ? __ems_stdin_chunks[__ems_idx++] : null;\n"
+    "        if (__ems_lines === null) {\n"
+    "            try {\n"
+    "                __ems_lines = require('fs').readFileSync(0, 'utf-8').replace(/\\r\\n/g, '\\n').split('\\n');\n"
+    "                if (__ems_lines[__ems_lines.length - 1] === '') { __ems_lines.pop(); }\n"
+    "            } catch (err) { __ems_lines = []; }\n"
+    "        }\n"
+    "        return __ems_idx < __ems_lines.length ? __ems_lines[__ems_idx++] : null;\n"
     "    }\n"
     "    globalThis.prompt = function (message) {\n"
     "        if (message !== undefined && message !== null && message !== '') {\n"
@@ -63,6 +63,15 @@ NODE_PROMPT_POLYFILL = (
     "    };\n"
     "})();\n\n"
 )
+
+
+def inject_prompt_polyfill(content: str) -> str:
+    """Run the shim first while keeping the student's line numbers.
+
+    The shim is a hoisted function placed AFTER the code and called on line 1, so an error
+    in the student's line 1 is reported as ``main.js:1`` (it used to be ``main.js:44``).
+    """
+    return f"__emsPromptShim(); {content}\nfunction __emsPromptShim() {{\n{NODE_PROMPT_POLYFILL}}}\n"
 
 
 def javascript_main_has_top_level_input_loop(content: str) -> bool:

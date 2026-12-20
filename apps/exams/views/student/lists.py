@@ -27,7 +27,7 @@ from ._helpers import build_exam_history_url, ensure_student_exam_tenant_context
 
 # ───────────────────────────── filter taxonomy ─────────────────────────────
 # `exam_type` (mexanika) filtrləri — modeldəki real saxlama dəyəri.
-MECHANIC_TYPE_FILTERS = {"test", "written", "coding"}
+MECHANIC_TYPE_FILTERS = {"test", "written", "coding", "mixed"}
 # `exam_type_extended` (kateqoriya) filtrləri — Final/Midterm/Quiz və s.
 EXTENDED_TYPE_FILTERS = {"quiz", "midterm", "final", "placement", "practice"}
 # Geriyə uyğunluq üçün köhnə adı saxlayırıq (başqa modullar import edə bilər).

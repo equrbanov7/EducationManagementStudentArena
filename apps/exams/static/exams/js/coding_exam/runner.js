@@ -241,6 +241,8 @@ export function installRunner(ctx) {
     };
 
     ctx.completeInlineTerminal = function completeInlineTerminal() {
+        // Son sətir ekranda qalır: təkrar Enter ikinci icranı başlatmasın.
+        if (!ctx.inlineTerminalActive) return;
         ctx.lastInteractivePrompts = ctx.inlineTerminalPrompts.slice();
         ctx.lastInteractiveValues = ctx.inlineTerminalValues.slice();
         ctx.inlineTerminalActive = false;
@@ -293,6 +295,7 @@ export function installRunner(ctx) {
         ctx.setConsoleMeta(ctx.i18n.runWaiting || "Waiting for runner...");
         if (ctx.runBtn) ctx.runBtn.disabled = true;
 
+        var retryScheduled = false;
         var runQuestionId = ctx.currentQuestion().id;
         ctx.requestJson(ctx.config.runUrl, ctx.collectPayload())
             .then(function (body) {
@@ -318,6 +321,7 @@ export function installRunner(ctx) {
                     ctx.setStatus(label + " (auto-retry in " + retryAfter + "s)");
                     if (ctx.errorsNode) ctx.errorsNode.textContent = label;
                     ctx.switchTab("errors");
+                    retryScheduled = true;
                     window.setTimeout(function () {
                         ctx.isRunInFlight = false;
                         if (ctx.runBtn) ctx.runBtn.disabled = false;
@@ -332,7 +336,8 @@ export function installRunner(ctx) {
                 ctx.setStatus(error.message || "Run failed");
             })
             .finally(function () {
-                if (ctx.isRunInFlight) {
+                // Avtomatik təkrar gözləyirsə düymə bağlı qalır — əks halda eyni kod iki dəfə işləyər.
+                if (ctx.isRunInFlight && !retryScheduled) {
                     ctx.isRunInFlight = false;
                     if (ctx.runBtn) ctx.runBtn.disabled = false;
                 }

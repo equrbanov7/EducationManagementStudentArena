@@ -24,7 +24,12 @@ from django.db.models import Q
 from django.utils import timezone
 
 #: «Növ» seçicisində imtahanın FORMATI (2026-10-17; praktiki 2026-12-05): test / yazılı / praktiki → «exams» + növ.
-EXAM_KIND_FILTERS = {"exam_test": "test", "exam_written": "written", "exam_coding": "coding"}
+EXAM_KIND_FILTERS = {
+    "exam_test": "test",
+    "exam_written": "written",
+    "exam_coding": "coding",
+    "exam_mixed": "mixed",
+}
 #: Köhnə linklər (2026-10-27): kateqoriya «Növ»-də idi (``evaluated_type=exam_midterm``) — indi «Mərhələ»yə keçir.
 EXAM_CATEGORY_FILTERS = {"exam_midterm": "midterm", "exam_final": "final", "exam_quiz": "quiz"}
 #: «Mərhələ» seçicisi (sahib 2026-12-05: «sınaq/midterm/final bir seçim, yazılı/praktiki/test başqa seçim»):

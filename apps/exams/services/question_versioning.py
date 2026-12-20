@@ -30,6 +30,8 @@ from __future__ import annotations
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 
+from apps.exams.domain.question_kinds import is_choice_question
+
 AUDIT_RESOURCE = "exam_question_version"
 AUDIT_REASON = "exam_question_new_version"
 _COPIED_OPTION_FIELDS = ("image", "image_replaces_text")
@@ -90,7 +92,7 @@ def save_question_as_new_version(exam, form, *, by_user=None, request=None, prep
     # Əvvəl yenisi yaradılır, sonra köhnəsi deaktiv olunur — aktiv imtahan bir an da aktiv sualsız qalmır.
     question.save()
 
-    if exam.exam_type == "test":
+    if is_choice_question(question, exam.exam_type):
         labels = ["A", "B", "C", "D", "E"]
         options = []
         for position, option in enumerate(form._get_cleaned_options(form.cleaned_data)):

@@ -295,3 +295,73 @@
     max-width: none;
     margin: 0;
 }
+
+/* 2026-12-20: bir Excel-də bir neçə kafedra — növbə paneli və kafedra kartları. */
+.wl-bulk-run {
+    max-width: 760px;
+    margin: var(--ems-sp-4, 14px) 0;
+    padding: var(--ems-sp-4, 14px);
+    border: 1px solid var(--ems-neutral-200, #e2e8f0);
+    border-radius: 10px;
+    background: var(--ems-surface, #fff);
+}
+
+.wl-bulk-run__bar {
+    width: 100%;
+    height: 10px;
+    accent-color: var(--ems-primary-600, #2563eb);
+}
+
+.wl-bulk-list {
+    display: grid;
+    gap: var(--ems-sp-3, 12px);
+    margin: var(--ems-sp-4, 14px) 0;
+}
+
+.wl-bulk-chair {
+    padding: var(--ems-sp-3, 12px) var(--ems-sp-4, 14px);
+    border: 1px solid var(--ems-neutral-200, #e2e8f0);
+    border-radius: 10px;
+    background: var(--ems-surface, #fff);
+}
+
+.wl-bulk-chair--off {
+    opacity: 0.65;
+}
+
+.wl-bulk-chair__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ems-sp-2, 8px);
+}
+
+.wl-bulk-chair__name {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.wl-bulk-chair__toggle {
+    margin-left: auto;
+}
+
+.wl-bulk-chair__stats {
+    margin: 6px 0 0;
+    color: var(--ems-neutral-600, #475569);
+    font-size: 0.9rem;
+}
+
+.wl-bulk-chair__more {
+    margin-top: 8px;
+}
+
+.wl-bulk-chair__more summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.wl-load-list--plain {
+    columns: 1;
+    margin-top: 8px;
+}

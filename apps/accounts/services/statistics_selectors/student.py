@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from ..statistics_metrics._shared import student_visible_result_attempts
+from ..statistics_metrics._shared import mixed_pct_expression, student_visible_result_attempts
 from ._shared import (
     _apply_date_filter,
     _parse_date,
@@ -37,8 +37,11 @@ def get_student_statistics(user, *, organization=None, filters=None):
     # Təhlükəsizlik auditi 2026-10-07: gizlədilmiş nəticə / açılmamış yazılı qiymət CSV-də də yoxdur.
     exam_attempts = student_visible_result_attempts(exam_attempts)
     exam_list = list(
-        exam_attempts.select_related("exam").values(
+        exam_attempts.select_related("exam")
+        .annotate(mixed_pct=mixed_pct_expression())
+        .values(
             "id",
+            "mixed_pct",
             "exam__title",
             "exam__exam_type",
             "exam__default_question_points",
@@ -56,6 +59,8 @@ def get_student_statistics(user, *, organization=None, filters=None):
         if a["exam__exam_type"] == "written":
             # Written exams use teacher_score directly; no max_score on model
             return float(a["teacher_score"] or 0)
+        if a["exam__exam_type"] == "mixed":
+            return round(a["mixed_pct"] or 0, 1)
         total = (a["correct_count"] or 0) + (a["wrong_count"] or 0)
         return round((a["correct_count"] or 0) * 100 / total, 1) if total else 0
 

@@ -155,7 +155,11 @@ def grade_files_against_tests(*, coding_question, selected_language, files, incl
                 "execution_time_ms": execution.execution_time_ms,
             }
         )
-        if execution.status in {CodingSubmission.STATUS_SANDBOX_UNAVAILABLE, CodingSubmission.STATUS_TIMEOUT}:
+        # 2026-12-20 (QA): yekun qiymətləndirmədə bir testin vaxtı bitəndə qalanları da sayılır — əvvəl sonrakı
+        # testlərin balı itirdi (nəticə testlərin sırasından asılı idi). «İşlət»də isə ilk vaxt aşımı kifayətdir.
+        if execution.status == CodingSubmission.STATUS_SANDBOX_UNAVAILABLE or (
+            execution.status == CodingSubmission.STATUS_TIMEOUT and not include_hidden
+        ):
             break
 
     final_status = CodingSubmission.STATUS_SUCCESS if all(item["passed"] for item in results) else last_result.status

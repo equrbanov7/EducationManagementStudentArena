@@ -31,6 +31,9 @@ MAX_BYTES = 10 * 1024 * 1024
 
 SHEET_TITLE = "Dərs yükü"
 HELP_TITLE = "Təlimat"
+CHAIRS_TITLE = "Kafedralar"
+#: Toplu faylın (sahib 2026-12-20) əlavə birinci sütunu — bir faylda bir neçə kafedra.
+CHAIR_HEADER = "Kafedra"
 #: Şablonun sütunları (sıra = Forma 1-in məntiqi sırası). Oxu etiketə görədir, sıraya görə yox.
 TEMPLATE_HEADERS = (
     "Müəllim (Soyad Ad Ata adı, elmi dərəcə)",
@@ -62,6 +65,7 @@ class LoadFileError(Exception):
 class LoadEntry(Form1Entry):
     credits: str = ""
     students: str = ""
+    chair_text: str = ""  # «Kafedra» sütunu / vərəq adı (toplu fayl); tək kafedralı şablonda boşdur
 
     def to_dict(self) -> dict:
         data = asdict(self)
@@ -80,8 +84,10 @@ class LoadEntry(Form1Entry):
 # ── Excel şablonu ─────────────────────────────────────────────────────────────
 
 
-def build_template(chair_name: str = "") -> bytes:
-    """Boş şablon (+ «Təlimat» vərəqi nümunə ilə) — ``.xlsx`` baytları."""
+def build_template(chair_name: str = "", *, chair_names: list[str] | None = None) -> bytes:
+    """Boş şablon (+ «Təlimat» vərəqi nümunə ilə) — ``.xlsx`` baytları.
+
+    ``chair_names`` — TOPLU şablon: birinci sütun «Kafedra» (siyahıdan seçilir), bir faylda bütün kafedralar."""
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.worksheet.datavalidation import DataValidation
@@ -91,25 +97,46 @@ def build_template(chair_name: str = "") -> bytes:
     book = Workbook()
     sheet = book.active
     sheet.title = SHEET_TITLE
-    sheet_append(sheet, TEMPLATE_HEADERS)
+    bulk = bool(chair_names)
+    headers = (CHAIR_HEADER, *TEMPLATE_HEADERS) if bulk else TEMPLATE_HEADERS
+    sheet_append(sheet, headers)
     head_fill = PatternFill("solid", fgColor="DBEAFE")
     for cell in sheet[1]:
         cell.font = Font(bold=True)
         cell.fill = head_fill
         cell.alignment = Alignment(wrap_text=True, vertical="center")
-    widths = (38, 22, 40, 8, 10, 12, 11, 11, 11, 11, 11, 11)
+    widths = (*((34,) if bulk else ()), 38, 22, 40, 8, 10, 12, 11, 11, 11, 11, 11, 11)
     for index, width in enumerate(widths):
         sheet.column_dimensions[chr(ord("A") + index)].width = width
     sheet.row_dimensions[1].height = 48
     sheet.freeze_panes = "A2"
     hourly = DataValidation(type="list", formula1='"bəli"', allow_blank=True)
     sheet.add_data_validation(hourly)
-    hourly.add(f"F2:F{MAX_ROWS + 1}")
+    hourly_col = "G" if bulk else "F"
+    hourly.add(f"{hourly_col}2:{hourly_col}{MAX_ROWS + 1}")
+    if bulk:
+        chair_sheet = book.create_sheet(CHAIRS_TITLE)
+        for name in chair_names:
+            sheet_append(chair_sheet, [name])
+        chair_sheet.column_dimensions["A"].width = 60
+        chair_list = DataValidation(
+            type="list", formula1=f"{CHAIRS_TITLE}!$A$1:$A${len(chair_names)}", allow_blank=True
+        )
+        sheet.add_data_validation(chair_list)
+        chair_list.add(f"A2:A{MAX_ROWS + 1}")
 
     help_sheet = book.create_sheet(HELP_TITLE)
+    chair_line = "Kafedra faylda yazılmır — sistemdə yükləyəndə seçilir."
+    if bulk:
+        chair_line = (
+            "Kafedra: birinci sütunda siyahıdan seçin; boş qalsa yuxarıdakı kafedra davam edir. Hər kafedranı ayrıca "
+            "vərəqdə də yazmaq olar — onda vərəqin adı kafedranın adı olmalıdır."
+        )
+    elif chair_name:
+        chair_line = f"Kafedra: {chair_name}"
     lines = [
         "Dərs yükü faylı — necə doldurulur",
-        f"Kafedra: {chair_name}" if chair_name else "Kafedra faylda yazılmır — sistemdə yükləyəndə seçilir.",
+        chair_line,
         "",
         "1. Hər sətir: bir müəllimin bir fənni (bir və ya bir neçə qrupla). Müəllim xanası boş qalsa, yuxarıdakı "
         "müəllim davam edir.",
@@ -160,6 +187,7 @@ def _columns(rows: list) -> tuple[int, dict]:
         last_semester = ""
         for col, label in enumerate(labels):
             for key, needle in (
+                ("chair", "kafedra"),
                 ("teacher", "muellim"),
                 ("groups", "qrup"),
                 ("subject", "fenn"),
@@ -207,15 +235,19 @@ _DATE_OR_TIME = re.compile(
 )
 
 
+#: Saat xanasında rəqəm KİMİ görünən, amma səhv oxunan yazılış: «-30» 30, «1e3» 1 sayılırdı, «#REF!» itirdi.
+_BAD_HOURS = re.compile(r"^\s*[-−–]\s*\d|\d[eE][+-]?\d|^\s*#[A-Z/0!?]+")
+
+
 def _technical_header(row) -> bool:
     """Excel's repeated Column1…Column12 labels are never a teacher/course."""
+    width = len(TEMPLATE_HEADERS)
+    if len(row) > width and _text(row[width]):
+        width += 1  # toplu fayl: «Kafedra» sütunu ilə 13 başlıq
     return (
-        len(row) >= len(TEMPLATE_HEADERS)
-        and all(
-            _text(value).casefold() == f"column{index}"
-            for index, value in enumerate(row[: len(TEMPLATE_HEADERS)], start=1)
-        )
-        and not any(_text(value) for value in row[len(TEMPLATE_HEADERS) :])
+        len(row) >= width
+        and all(_text(value).casefold() == f"column{index}" for index, value in enumerate(row[:width], start=1))
+        and not any(_text(value) for value in row[width:])
     )
 
 
@@ -229,6 +261,13 @@ def _row_hours(raw_row, columns, line):
             raise LoadFileError(
                 "invalid_hours",
                 f"Sətir {line}: saat xanasında tarix və ya vaxt var. Saatı rəqəm kimi düzəldib faylı yenidən yükləyin.",
+                line=line,
+            )
+        if _BAD_HOURS.search(_text(value)):
+            raise LoadFileError(
+                "invalid_hours",
+                f"Sətir {line}: saat xanasındakı «{_text(value)[:20]}» saat deyil. Müsbət rəqəm yazıb faylı yenidən "
+                "yükləyin.",
                 line=line,
             )
         result[key] = hours_value(value)
@@ -245,13 +284,19 @@ def parse_workbook(stream) -> tuple[list[LoadEntry], list[dict]]:
         raise LoadFileError("file_unreadable", "Fayl Excel (.xlsx) kimi oxunmadı.") from exc
     sheet = book[SHEET_TITLE] if SHEET_TITLE in book.sheetnames else book.worksheets[0]
     raw_rows = list(sheet.iter_rows(values_only=True))
-    rows = [[_text(value) for value in row] for row in raw_rows]
     book.close()
+    return parse_rows(raw_rows)
+
+
+def parse_rows(raw_rows: list, *, default_chair: str = "") -> tuple[list[LoadEntry], list[dict]]:
+    """Bir vərəqin sətirləri → (yazılar, ötürülənlər); «Kafedra» sütunu varsa hər yazıya ``chair_text`` düşür."""
+    rows = [[_text(value) for value in row] for row in raw_rows]
     header, cols = _columns(rows)
     if len(rows) - header - 1 > MAX_ROWS:
         raise LoadFileError("too_many_rows", f"Faylda {MAX_ROWS}-dən çox sətir var — kafedra üzrə bölün.")
     entries, skipped = [], []
     teacher_text = ""
+    chair_text = default_chair
     for offset, row in enumerate(rows[header + 1 :], start=header + 2):
 
         def cell(name, row=row):
@@ -264,16 +309,19 @@ def parse_workbook(stream) -> tuple[list[LoadEntry], list[dict]]:
             skipped.append({"line": offset, "reason": "technical_header", "subject": ""})
             continue
         row_hours = _row_hours(raw_rows[offset - 1], cols, offset)
+        if cell("chair") and cell("chair") != chair_text:
+            chair_text = cell("chair")
+            teacher_text = ""  # yeni kafedra — yuxarıdakı kafedranın müəllimi davam etmir
         teacher_text = cell("teacher") or teacher_text
         groups_text, subject_text = cell("groups"), cell("subject")
         if _is_total(groups_text, subject_text):
             continue
         if not subject_text:
             if any(row[col] for col in cols["activities"].values() if col < len(row)):
-                skipped.append({"line": offset, "reason": "subject_missing", "subject": ""})
+                skipped.append({"line": offset, "reason": "subject_missing", "subject": "", "chair": chair_text})
             continue
         if not teacher_text:
-            skipped.append({"line": offset, "reason": "teacher_missing", "subject": subject_text})
+            skipped.append({"line": offset, "reason": "teacher_missing", "subject": subject_text, "chair": chair_text})
             continue
         block = is_block(subject_text)
         base = {
@@ -288,6 +336,7 @@ def parse_workbook(stream) -> tuple[list[LoadEntry], list[dict]]:
             "chosen_by": CHOSEN_NONE if block else "",
             "credits": cell("credits")[:20],
             "students": cell("students")[:100],
+            "chair_text": chair_text,
         }
         produced = False
         for season in ("fall", "spring"):
@@ -296,9 +345,12 @@ def parse_workbook(stream) -> tuple[list[LoadEntry], list[dict]]:
                 entries.append(LoadEntry(season=season, hours=hours, **base))
                 produced = True
         if not produced:
-            skipped.append({"line": offset, "reason": "no_contact_hours", "subject": subject_text})
+            reason = "no_contact_hours"
         elif block:
-            skipped.append({"line": offset, "reason": "no_choice_marker", "subject": subject_text})
+            reason = "no_choice_marker"
+        else:
+            continue
+        skipped.append({"line": offset, "reason": reason, "subject": subject_text, "chair": chair_text})
     return entries, skipped
 
 
@@ -344,12 +396,16 @@ def safe_filename(chair_name: str) -> str:
 
 
 __all__ = [
+    "CHAIRS_TITLE",
+    "HELP_TITLE",
+    "MAX_BYTES",
     "MAX_ROWS",
     "TEMPLATE_HEADERS",
     "LoadEntry",
     "LoadFileError",
     "build_template",
     "parse_form1_docx",
+    "parse_rows",
     "parse_upload",
     "parse_workbook",
     "safe_filename",

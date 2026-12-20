@@ -277,7 +277,7 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 
 /* İmtahan tipi → seçilə bilən kartlar (bərabər hündürlük: grid stretch +
    ikon və ad bir sətirdə, izah altda — «Praktiki imtahan» iki sətrə düşmür). */
-.exam-wizard .ew-panel .ew-typesel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.exam-wizard .ew-panel .ew-typesel { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
 .exam-wizard .ew-typesel .btn-check { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .exam-wizard .ew-panel .ew-typecard {
   position: relative; display: flex; flex-direction: column; gap: 8px; height: 100%; margin: 0; padding: 12px 34px 12px 12px;
@@ -292,6 +292,8 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 .exam-wizard .ew-tc-ic--test { background: var(--ems-sky-100); color: var(--ems-sky-900); }
 .exam-wizard .ew-tc-ic--written { background: var(--ems-rose-100); color: var(--ems-rose-800); }
 .exam-wizard .ew-tc-ic--coding { background: var(--ems-violet-100); color: var(--ems-violet-800); }
+.exam-wizard .ew-tc-ic--mixed { background: var(--ems-emerald-50); color: var(--ems-success-700); }
+.exam-wizard .ew-mixed-split { font-weight: 700; color: var(--ems-primary-700); }
 .exam-wizard .ew-tc-name { font-size: var(--ems-fs-md); font-weight: 800; line-height: 1.25; color: var(--ems-text); text-wrap: balance; }
 .exam-wizard .ew-tc-desc { font-size: var(--ems-fs-sm); line-height: 1.45; color: var(--ems-text-muted); text-wrap: pretty; }
 .exam-wizard .ew-tc-check {

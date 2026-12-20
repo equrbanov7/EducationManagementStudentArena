@@ -23,6 +23,7 @@ from apps.exams.services.manual_grading import (
     ManualGradingWindowClosed,
     apply_attempt_grade,
 )
+from apps.exams.services.mixed_grading import delivered_max_by_attempt, is_mixed_exam
 from apps.exams.services.result_answers import prefetch_score_answers
 from apps.exams.services.result_calculation import calculate_test_attempt_result
 from apps.exams.services.review_visibility import (
@@ -111,6 +112,12 @@ def teacher_exam_results(request, slug):
         from apps.notifications.public import notify_student_about_feedback
 
         selected_attempt = get_object_or_404(ExamAttempt, id=attempt_id, exam=exam)
+
+        if is_mixed_exam(exam):
+            # «Test + Yazılı»: cəm sual ballarından yığılır — cəhdə birbaşa yekun bal yazılmır.
+            return redirect(
+                reverse("exams:teacher_check_attempt", kwargs={"slug": exam.slug, "attempt_id": selected_attempt.id})
+            )
 
         score_value = None
         score_is_valid = not score_raw
@@ -247,6 +254,8 @@ def teacher_exam_results(request, slug):
     # 2026-10-24 (sahib): midterm / final — «Yenidən şans ver» rəsmi «Yenidən imtahan cəhdi» səhifəsinə aparır.
     formal_retake = requires_formal_retake(exam)
 
+    # «Test + Yazılı»: cəmin yanında HƏMİN tələbəyə düşən sualların maksimumu.
+    delivered_max = delivered_max_by_attempt([att.id for att in attempts_page]) if is_mixed_exam(exam) else {}
     page_test_results = []
     for att in attempts_page:
         anonymous_name = _build_anonymous_name(attempt_id=att.id, user_id=att.user_id, exam_id=exam.id)
@@ -285,6 +294,7 @@ def teacher_exam_results(request, slug):
                 "test_result": test_result,
                 "appeal_bonus": appeal_bonus,
                 "delivered_count": delivered_count,
+                "delivered_max": delivered_max.get(att.id),
                 "anonymous_name": anonymous_name,
                 "real_name": real_name,
                 "student_id": att.user_id,
@@ -312,6 +322,8 @@ def teacher_exam_results(request, slug):
 
     if exam.exam_type == "test":
         review_stats["max_score"] = test_exam_max_score(exam, page_test_results)
+    elif delivered_max:
+        review_stats["max_score"] = max(delivered_max.values())
 
     # Perf: səhifə yalnız cari səhifənin cəhdlərini yükləyir (bax audit P1-9).
     filter_context = results_filter_context(exam, filter_state, request=request, per_page=per_page)

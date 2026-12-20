@@ -50,6 +50,7 @@
 .profile-section--my-exams .is-type-test    { --type-color: var(--ems-sky-600);    --type-soft: var(--ems-sky-100);    --type-deep: var(--ems-sky-900); }
 .profile-section--my-exams .is-type-written { --type-color: var(--ems-rose-600);   --type-soft: var(--ems-rose-100);   --type-deep: var(--ems-rose-800); }
 .profile-section--my-exams .is-type-coding  { --type-color: var(--ems-violet-600); --type-soft: var(--ems-violet-100); --type-deep: var(--ems-violet-800); }
+.profile-section--my-exams .is-type-mixed   { --type-color: var(--ems-teal-500);   --type-soft: var(--ems-emerald-50); --type-deep: var(--ems-success-700); }
 .profile-section--my-exams .is-cat-final     { --cat-color: var(--ems-rose-600);    --cat-soft: var(--ems-rose-100);    --cat-deep: var(--ems-rose-800); }
 .profile-section--my-exams .is-cat-midterm   { --cat-color: var(--ems-primary-600); --cat-soft: var(--ems-primary-50);  --cat-deep: var(--ems-primary-800); }
 .profile-section--my-exams .is-cat-quiz      { --cat-color: var(--ems-teal-500);    --cat-soft: var(--ems-emerald-50);  --cat-deep: var(--ems-success-700); }

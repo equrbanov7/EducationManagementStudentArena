@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 from apps.exams.models import CodingExamQuestion
-from apps.exams.services.coding_polyfills import NODE_PROMPT_POLYFILL, javascript_main_has_top_level_input_loop
+from apps.exams.services.coding_polyfills import inject_prompt_polyfill, javascript_main_has_top_level_input_loop
 
 from ._shared import (
     sanitize_filename,
@@ -268,7 +268,7 @@ def prepare_files_for_execution(language, files):
     if language == CodingExamQuestion.LANGUAGE_JAVASCRIPT:
         main_file = get_main_file(prepared_files)
         if main_file and not javascript_main_has_top_level_input_loop(main_file.get("content", "")):
-            main_file["content"] = NODE_PROMPT_POLYFILL + (main_file.get("content", "") or "")
+            main_file["content"] = inject_prompt_polyfill(main_file.get("content", "") or "")
         return prepared_files
 
     return prepared_files

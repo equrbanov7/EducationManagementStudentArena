@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils.translation import pgettext
 from django.views.decorators.cache import never_cache
 
+from apps.exams.domain.question_kinds import exam_has_choice_questions
 from apps.exams.models import ExamQuestion, ExamQuestionOption, QuestionBlock
 from apps.exams.services.access_policy import _ensure_teacher, ensure_can_manage_exam_questions
 from apps.exams.services.bulk_confidence import finalize_analysis
@@ -20,6 +21,7 @@ from apps.exams.services.import_media import (
     clear_stash,
 )
 from apps.exams.services.language_variants import ensure_default_variant
+from apps.exams.services.mixed_split import total_count_error
 from apps.exams.services.option_order import relabel_options_by_creation_order, shuffled_option_rows
 from apps.exams.services.visual_import_upload import prepare_question_upload
 from apps.exams.views.shared.tenant import get_teacher_exam_or_404
@@ -124,7 +126,7 @@ def test_question_bank(request, slug):
     navigation_from_section, navigation_return_to, navigation_query = _resolve_question_bank_navigation(request)
 
     # yalnız test imtahanı üçün
-    if exam.exam_type != "test":
+    if not exam_has_choice_questions(exam.exam_type):
         raise Http404()
 
     blocks = exam.question_blocks.all().order_by("order", "id")
@@ -289,6 +291,13 @@ def test_question_bank(request, slug):
             )
         except RuntimeError as exc:
             messages.error(request, str(exc))
+
+    if action == "save":
+        # «Test + Yazılı»: ümumi say yazılı saydan çox qalmalıdır — uyğunsuzdursa heç nə yazılmır, mətn səhifədə qalır.
+        split_problem = total_count_error(exam, rq_post) if rq_post.isdigit() else ""
+        if split_problem:
+            messages.error(request, split_problem)
+            action = "preview"
 
     # 5) SAVE
     if action == "save":

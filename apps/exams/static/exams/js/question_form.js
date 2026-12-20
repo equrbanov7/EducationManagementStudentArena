@@ -353,6 +353,32 @@
         renumber();
     }
 
+    /* «Test + Yazılı» imtahan: sualın növünə görə variantlar və ya yazılı cavab hissəsi görünür. */
+    function initMixedModes(root) {
+        var answerMode = root.querySelector('select[name="answer_mode"]');
+        var auto = root.querySelector("[data-qf-auto-grade]");
+        if (!answerMode || !auto) {
+            return;
+        }
+        function sync() {
+            var mode = answerMode.value === "written" ? "written" : "choice";
+            Array.prototype.forEach.call(root.querySelectorAll("[data-qf-mode]"), function (part) {
+                part.hidden = part.getAttribute("data-qf-mode") !== mode;
+            });
+            var autoHint = root.querySelector("[data-qf-auto-hint]");
+            var manualHint = root.querySelector("[data-qf-manual-hint]");
+            if (autoHint) {
+                autoHint.hidden = !auto.checked;
+            }
+            if (manualHint) {
+                manualHint.hidden = auto.checked;
+            }
+        }
+        answerMode.addEventListener("change", sync);
+        auto.addEventListener("change", sync);
+        sync();
+    }
+
     function initQuestionForm(root) {
         if (!root || initialized.has(root)) {
             return;
@@ -365,6 +391,7 @@
             initDropzone(root, drop);
         });
         initOptions(root);
+        initMixedModes(root);
         // Yazılıb saxlanmamış sual mətni/variantlar (internet kəsilib, modal bağlanıb) — core/form_draft.js.
         if (window.EMSFormDraft) {
             window.EMSFormDraft.scan(root);

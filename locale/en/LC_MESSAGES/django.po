@@ -24044,7 +24044,7 @@ msgstr "Title"
 #: apps/exams/domain/coding.py:48
 msgctxt "exams.model.coding_question.field"
 msgid "problem_statement"
-msgstr "Post management"
+msgstr "Problem statement"
 
 #: apps/exams/domain/coding.py:52
 msgctxt "exams.model.coding_question.field"
@@ -24069,12 +24069,12 @@ msgstr "Example output"
 #: apps/exams/domain/coding.py:68
 msgctxt "exams.model.coding_question.field"
 msgid "time_limit_seconds"
-msgstr "Example: 60 (seconds). If empty, default is used."
+msgstr "Time limit (seconds)"
 
 #: apps/exams/domain/coding.py:72
 msgctxt "exams.model.coding_question.field"
 msgid "memory_limit_mb"
-msgstr "Example: 60 (seconds). If empty, default is used."
+msgstr "Memory limit (MB)"
 
 #: apps/exams/domain/coding.py:76
 msgctxt "exams.model.coding_question.field"
@@ -24089,22 +24089,22 @@ msgstr "Starter code"
 #: apps/exams/domain/coding.py:84
 msgctxt "exams.model.coding_question.field"
 msgid "allow_file_creation"
-msgstr "Select a valid reaction."
+msgstr "Allow creating files"
 
 #: apps/exams/domain/coding.py:88
 msgctxt "exams.model.coding_question.field"
 msgid "allow_multiple_files"
-msgstr "Uploaded files"
+msgstr "Allow multiple files"
 
 #: apps/exams/domain/coding.py:92
 msgctxt "exams.model.coding_question.field"
 msgid "enable_code_execution"
-msgstr "New Choice"
+msgstr "Allow running code"
 
 #: apps/exams/domain/coding.py:93
 msgctxt "exams.model.coding_question.help"
 msgid "enable_code_execution"
-msgstr "New Choice"
+msgstr "Allow running code"
 
 #: apps/exams/domain/coding.py:99
 msgctxt "exams.model.coding_question.meta"
@@ -24175,32 +24175,32 @@ msgstr "Draft"
 #: apps/exams/domain/coding.py:178
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "success"
-msgstr "Exam has been stopped."
+msgstr "Ran successfully"
 
 #: apps/exams/domain/coding.py:179
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "runtime_error"
-msgstr "Error: "
+msgstr "Runtime error"
 
 #: apps/exams/domain/coding.py:180
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "compile_error"
-msgstr "Stop error: "
+msgstr "Compilation error"
 
 #: apps/exams/domain/coding.py:181
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "timeout"
-msgstr "Time is up!"
+msgstr "Execution timed out"
 
 #: apps/exams/domain/coding.py:184
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "execution_disabled"
-msgstr "AI features are currently disabled."
+msgstr "Code execution is disabled"
 
 #: apps/exams/domain/coding.py:188
 msgctxt "exams.model.coding_submission.choice.status"
 msgid "sandbox_unavailable"
-msgstr "This section is not available to you."
+msgstr "Code runner is unavailable"
 
 #: apps/exams/domain/coding.py:190
 msgctxt "exams.model.coding_submission.choice.status"
@@ -26304,7 +26304,7 @@ msgstr "Test cases must be valid JSON."
 #: apps/exams/forms/coding.py:25
 msgctxt "exams.form.coding.error"
 msgid "test_cases_must_be_list"
-msgstr "Score must be an integer."
+msgstr "Test cases must be a list."
 
 #: apps/exams/forms/coding.py:30
 msgctxt "exams.form.coding.error"
@@ -26349,7 +26349,7 @@ msgstr "Title"
 #: apps/exams/forms/coding.py:149 apps/exams/forms/exam_coding_fields.py:25
 msgctxt "exams.form.coding.label"
 msgid "problem_statement"
-msgstr "Post management"
+msgstr "Problem statement"
 
 #: apps/exams/forms/coding.py:150 apps/exams/forms/exam_coding_fields.py:30
 msgctxt "exams.form.coding.label"
@@ -26374,12 +26374,12 @@ msgstr "Example output"
 #: apps/exams/forms/coding.py:154 apps/exams/forms/exam_coding_fields.py:52
 msgctxt "exams.form.coding.label"
 msgid "time_limit"
-msgstr "Example: 60 (seconds). If empty, default is used."
+msgstr "Time limit (seconds)"
 
 #: apps/exams/forms/coding.py:155 apps/exams/forms/exam_coding_fields.py:59
 msgctxt "exams.form.coding.label"
 msgid "memory_limit"
-msgstr "Level limit"
+msgstr "Memory limit (MB)"
 
 #: apps/exams/forms/coding.py:156 apps/exams/forms/exam_coding_fields.py:66
 msgctxt "exams.form.coding.label"
@@ -26394,17 +26394,17 @@ msgstr "Starter code"
 #: apps/exams/forms/coding.py:158 apps/exams/forms/exam_coding_fields.py:100
 msgctxt "exams.form.coding.label"
 msgid "allow_file_creation"
-msgstr "Select a valid reaction."
+msgstr "Allow creating files"
 
 #: apps/exams/forms/coding.py:159 apps/exams/forms/exam_coding_fields.py:105
 msgctxt "exams.form.coding.label"
 msgid "allow_multiple_files"
-msgstr "Uploaded files"
+msgstr "Allow multiple files"
 
 #: apps/exams/forms/coding.py:160 apps/exams/forms/exam_coding_fields.py:110
 msgctxt "exams.form.coding.label"
 msgid "enable_code_execution"
-msgstr "New Choice"
+msgstr "Allow running code"
 
 #: apps/exams/forms/exam.py:33
 msgctxt "exams.form.exam.label"
@@ -29859,12 +29859,12 @@ msgstr "Program console"
 #: apps/exams/templates/exams/student/take_coding_exam.html:215
 msgctxt "exams.template.coding_exam"
 msgid "Terminal"
-msgstr "Final"
+msgstr "Terminal"
 
 #: apps/exams/templates/exams/student/take_coding_exam.html:222
 msgctxt "exams.template.coding_exam"
 msgid "Clear output"
-msgstr "Example output"
+msgstr "Clear output"
 
 #: apps/exams/templates/exams/student/take_coding_exam.html:224
 msgctxt "exams.template.coding_exam"
@@ -29903,7 +29903,7 @@ msgstr "Run the code to see errors here."
 #: apps/exams/templates/exams/student/take_coding_exam.html:295
 msgctxt "exams.template.coding_exam"
 msgid "Reload preview"
-msgstr "Preview"
+msgstr "Reload preview"
 
 #: apps/exams/templates/exams/student/take_coding_exam.html:313
 #: apps/exams/templates/exams/student/take_exam.html:328
@@ -134415,3 +134415,292 @@ msgstr "No internet connection — the scores were not saved to the system. What
 msgctxt "registrar.exam_score_entry"
 msgid "Bu tələbənin balı səhifə açılandan sonra dəyişdirilib (başqa tabda və ya başqası tərəfindən) — səhifəni yeniləyin."
 msgstr "This student's score was changed after the page was opened (in another tab or by someone else) — reload the page."
+
+msgctxt "accounts.review_results"
+msgid "Test + Yazılı"
+msgstr "Test + Written"
+
+msgctxt "exams.model.exam.choice.exam_type"
+msgid "Test + Yazılı"
+msgstr "Test + Written"
+
+msgctxt "profile.my_exams"
+msgid "Test + Yazılı"
+msgstr "Test + Written"
+
+msgctxt "accounts.workload_load"
+msgid "Bir neçə kafedra — faylda yazılıb"
+msgstr "Several departments — named in the file"
+
+msgctxt "accounts.workload_load"
+msgid "Bütün kafedralar üçün bir fayl"
+msgstr "One file for all departments"
+
+msgctxt "accounts.workload_load"
+msgid "Daha %(count)s problemli sətir var — bu kafedranı ayrıca yükləyəndə hamısı görünür."
+msgstr "%(count)s more rows have problems — upload this department separately to see them all."
+
+msgctxt "accounts.workload_load"
+msgid "Davam et"
+msgstr "Continue"
+
+msgctxt "accounts.workload_load"
+msgid "Fayl sətri: %(rows)s · yeni sətir: %(created)s · təyin/dəyişiklik: %(assigned)s · dəyişməyən: %(same)s · yeni müəllim: %(teachers)s · tələbə qeydiyyatı: %(students)s"
+msgstr "File rows: %(rows)s · new rows: %(created)s · assigned/changed: %(assigned)s · unchanged: %(same)s · new teachers: %(teachers)s · student enrolments: %(students)s"
+
+msgctxt "accounts.workload_load"
+msgid "Geri qaytar"
+msgstr "Put back"
+
+msgctxt "accounts.workload_load"
+msgid "Hazırdır"
+msgstr "Ready"
+
+msgctxt "accounts.workload_load"
+msgid "KAFEDRA"
+msgstr "DEPARTMENTS"
+
+msgctxt "accounts.workload_load"
+msgid "Kafedra tapılmadı və ya ona icazəniz yoxdur"
+msgstr "Department not found, or you have no access to it"
+
+msgctxt "accounts.workload_load"
+msgid "Kafedra yazılmayıb"
+msgstr "No department given"
+
+msgctxt "accounts.workload_load"
+msgid "Kafedralar bir-bir işlənir. Səhifəni bağlasanız, bu bölməni yenidən açanda qaldığı yerdən davam edir."
+msgstr "Departments are processed one by one. If you close the page, it continues from the same place when you reopen this section."
+
+msgctxt "accounts.workload_load"
+msgid "Kafedralar yoxlanılır — hələ heç nə yazılmır"
+msgstr "Checking departments — nothing is saved yet"
+
+msgctxt "accounts.workload_load"
+msgid "Kafedrası tanınmayan sətirlər — yazılmır"
+msgstr "Rows with an unknown department — not saved"
+
+msgctxt "accounts.workload_load"
+msgid "Seçilmiş kafedraların dərs yükü sistemə yazılsın? Müəllimlərə bildiriş gedəcək, fənlər tələbələrin kabinetinə düşəcək."
+msgstr "Save the workload of the selected departments? Teachers will be notified and the courses will appear in students' accounts."
+
+msgctxt "accounts.workload_load"
+msgid "Yazıldı"
+msgstr "Saved"
+
+msgctxt "accounts.workload_load"
+msgid "Yazılmadı"
+msgstr "Not saved"
+
+msgctxt "accounts.workload_load"
+msgid "Yazılmayan və yoxlanmalı sətirlər"
+msgstr "Rows not saved or to be checked"
+
+msgctxt "accounts.workload_load"
+msgid "Yoxlanmalı sətir var"
+msgstr "Some rows need checking"
+
+msgctxt "accounts.workload_load"
+msgid "Yüklər sistemə yazıldı"
+msgstr "Workloads saved"
+
+msgctxt "accounts.workload_load"
+msgid "Yüklər sistemə yazılır…"
+msgstr "Saving workloads…"
+
+msgctxt "accounts.workload_load"
+msgid "Yükləri topluca yükləmək üçün: birinci sütunda kafedra yazılır, bütün kafedralar bir Excel-də olur."
+msgstr "To upload all workloads at once: the first column holds the department, so every department fits in one Excel file."
+
+msgctxt "accounts.workload_load"
+msgid "sətir"
+msgstr "row"
+
+msgctxt "accounts.workload_load"
+msgid "«%(file)s». Hər kafedranın nəticəsi aşağıdadır. Müəllimlərə bildiriş getdi, fənlər tələbələrin kabinetində görünür."
+msgstr "«%(file)s». The result for each department is below. Teachers were notified and the courses are visible in students' accounts."
+
+msgctxt "accounts.workload_load"
+msgid "«%(file)s». Kafedraları yoxlayın. Yazılmasını istəmədiyiniz kafedranı «Çıxar» ilə siyahıdan çıxarın, sonra «Tətbiq et» basın."
+msgstr "«%(file)s». Check the departments. Use «Exclude» for any department you do not want saved, then press «Apply»."
+
+msgctxt "accounts.workload_load"
+msgid "Çıxar"
+msgstr "Exclude"
+
+msgctxt "accounts.workload_load"
+msgid "Çıxarılıb"
+msgstr "Excluded"
+
+msgctxt "accounts.workload_load"
+msgid "Əlaqə kəsildi. «Davam et» basın — qaldığı yerdən davam edəcək."
+msgstr "Connection lost. Press «Continue» — it will resume from the same place."
+
+msgctxt "exams.attempt_review"
+msgid "Konkret cavab (avtomatik yoxlanılıb)"
+msgstr "Exact answer (checked automatically)"
+
+msgctxt "exams.form.exam.error"
+msgid "Yazılı sual sayı ən azı 1 və ümumi sual sayından (%(total)s) az olmalıdır."
+msgstr "The number of written questions must be at least 1 and less than the total (%(total)s)."
+
+msgctxt "exams.form.exam.help"
+msgid "Qalan suallar test olacaq; yazılı suallar tələbəyə imtahanın sonunda verilir."
+msgstr "The rest will be test questions; written questions come at the end of the exam."
+
+msgctxt "exams.form.exam.label"
+msgid "Onlardan yazılı sual sayı"
+msgstr "Of these, written questions"
+
+msgctxt "exams.form.question.choice"
+msgid "Test — bir düzgün cavab"
+msgstr "Test — one correct answer"
+
+msgctxt "exams.form.question.choice"
+msgid "Test — bir neçə düzgün cavab"
+msgstr "Test — several correct answers"
+
+msgctxt "exams.form.question.choice"
+msgid "Yazılı cavab"
+msgstr "Written answer"
+
+msgctxt "exams.model.question.choice.answer_mode"
+msgid "Yazılı cavab"
+msgstr "Written answer"
+
+msgctxt "exams.form.question.error"
+msgid "Avtomatik yoxlama üçün düzgün cavabı yazın."
+msgstr "Enter the correct answer for automatic checking."
+
+msgctxt "exams.form.question.label"
+msgid "Sualın növü"
+msgstr "Question type"
+
+msgctxt "exams.template.question_form"
+msgid "Sualın növü"
+msgstr "Question type"
+
+msgctxt "exams.template.question_form"
+msgid "Hər sətir bir qəbul olunan cavabdır. Böyük/kiçik hərf və artıq boşluq fərq etmir."
+msgstr "Each line is one accepted answer. Letter case and extra spaces do not matter."
+
+msgctxt "exams.template.question_form"
+msgid "Nümunə cavab yalnız yoxlayan müəllimə görünür; balı müəllim verir."
+msgstr "The sample answer is visible only to the grading teacher, who gives the score."
+
+msgctxt "exams.template.question_form"
+msgid "Test sualı avtomatik yoxlanılır; yazılı sual tələbəyə imtahanın sonunda verilir."
+msgstr "Test questions are checked automatically; written questions come at the end of the exam."
+
+msgctxt "exams.template.question_form"
+msgid "Yazılı cavabın yoxlanması"
+msgstr "How the written answer is checked"
+
+msgctxt "exams.model.exam.field"
+msgid "Yazılı sual sayı"
+msgstr "Number of written questions"
+
+msgctxt "exams.model.exam.help"
+msgid "Ümumi sual sayından neçəsi yazılıdır (sonda verilir)."
+msgstr "How many of the total are written (given at the end)."
+
+msgctxt "exams.model.question.field"
+msgid "Konkret cavab (avtomatik yoxlanılsın)"
+msgstr "Exact answer (check automatically)"
+
+msgctxt "exams.question_kind"
+msgid "Test"
+msgstr "Test question"
+
+msgctxt "exams.question_kind"
+msgid "Yazılı · konkret cavab"
+msgstr "Written · exact answer"
+
+msgctxt "exams.question_kind"
+msgid "Yazılı · müəllim yoxlayır"
+msgstr "Written · checked by teacher"
+
+msgctxt "exams.teacher.grading"
+msgid "Avtomatik"
+msgstr "Automatic"
+
+msgctxt "exams.teacher.grading"
+msgid "Test sualı avtomatik yoxlanılır."
+msgstr "The test question is checked automatically."
+
+msgctxt "exams.template.bank_picker"
+msgid "Kitabxanadakı sual bankından sual seçib bu imtahana əlavə edin. Həm test, həm yazılı sual bankları göstərilir."
+msgstr "Pick questions from the library's question banks and add them to this exam. Both test and written banks are shown."
+
+msgctxt "exams.template.bank_picker"
+msgid "Sual"
+msgstr "Question"
+
+msgctxt "exams.template.student_exam_result"
+msgid "Düz/səhv yoxlama bitəndən sonra görünəcək"
+msgstr "Correct/incorrect marks will appear after grading is finished"
+
+msgctxt "exams.template.teacher_exam_detail"
+msgid "Test suallarını toplu əlavə et"
+msgstr "Add test questions in bulk"
+
+msgctxt "exams.template.teacher_exam_detail"
+msgid "Yazılı sualları toplu əlavə et"
+msgstr "Add written questions in bulk"
+
+msgctxt "exams.wizard"
+msgid "{test} test + {written} yazılı sual"
+msgstr "{test} test + {written} written questions"
+
+msgctxt "exams.wizard"
+msgid "Əvvəl test, sonda yazılı suallar — ballar toplanır"
+msgstr "Test first, written questions at the end — points are added up"
+
+msgctxt "accounts.workload_load"
+msgid "Bu kafedraya icazəniz yoxdur"
+msgstr "You do not have permission for this department"
+
+msgctxt "accounts.workload_load"
+msgid "Bu ada bir neçə kafedra uyğundur — tam adını yazın"
+msgstr "Several departments match this name — write the full name"
+
+#, python-format
+msgctxt "accounts.workload_load"
+msgid "Daha %(count)s sətir göstərilmir."
+msgstr "%(count)s more rows are not shown."
+
+msgctxt "exams.teacher.grading"
+msgid "Ballar yadda saxlanıldı, amma yoxlama hələ bitməyib. Bal gözləyən cavab sayı: {count}."
+msgstr "The scores were saved, but the review is not finished yet. Answers still waiting for a score: {count}."
+
+msgctxt "exams.service.mixed_split"
+msgid "Bu imtahanı artıq tələbələr yazıb (cəhd sayı: {count}) — növünü «Test + Yazılı» ilə başqa növ arasında dəyişmək olmaz. Yeni imtahan yaradın."
+msgstr "Students have already taken this exam (attempts: {count}) — its type cannot be switched between “Test + Written” and another type. Create a new exam."
+
+msgctxt "exams.service.mixed_split"
+msgid "«Test + Yazılı» imtahan üçün aktiv sual çatmır. Test: {choice} (lazımdır: {choice_needed}), yazılı: {written} (lazımdır: {written_needed})."
+msgstr "There are not enough active questions for a “Test + Written” exam. Test: {choice} (needed: {choice_needed}), written: {written} (needed: {written_needed})."
+
+msgctxt "applications"
+msgid "Müraciətin göndəriləcəyi şöbəni siyahıdan seçin."
+msgstr "Choose the department to send the request to."
+
+msgctxt "applications"
+msgid "Yönləndirmə qeydi ən azı {min} simvol olmalıdır."
+msgstr "The forwarding note must be at least {min} characters long."
+
+msgctxt "applications"
+msgid "Müraciətin növünü seçin."
+msgstr "Choose the type of the request."
+
+msgctxt "applications"
+msgid "Mövzu ən azı {min} simvol olmalıdır."
+msgstr "The subject must be at least {min} characters long."
+
+msgctxt "applications"
+msgid "Müraciətin mətni ən azı {min} simvol olmalıdır."
+msgstr "The text of the request must be at least {min} characters long."
+
+msgctxt "applications"
+msgid "Yazdığım cavab da müraciət sahibinə göndərilsin:"
+msgstr "Also send the reply I wrote to the applicant:"

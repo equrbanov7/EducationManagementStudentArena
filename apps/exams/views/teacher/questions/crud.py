@@ -10,6 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import pgettext
 
+from apps.exams.domain.question_kinds import is_choice_question
 from apps.exams.forms import ExamQuestionCreateForm
 from apps.exams.models import ExamQuestion
 from apps.exams.services.access_policy import _ensure_teacher, ensure_can_manage_exam_questions
@@ -91,6 +92,8 @@ def add_exam_question(request, slug):
                 question.answer_mode = "single"
                 if exam.exam_type == "written":
                     question.set_paint_enabled(form.cleaned_data.get("enable_paint"))
+            elif exam.exam_type == "mixed" and question.answer_mode == "written":
+                question.set_paint_enabled(form.cleaned_data.get("enable_paint"))
 
             # Audit 2026-09-13 backend F-07 (2026-09-14): sual + kodlaşdırma alt-qeydi +
             # variantlar BİR tranzaksiyada — variant yazısı sınsa variantsız sual qalmasın.
@@ -99,7 +102,7 @@ def add_exam_question(request, slug):
                 if exam.exam_type == "coding":
                     ensure_coding_question_for_exam_question(question, sync_existing=True)
                 # Əgər exam tipi testdirsə → variantları yarat
-                if exam.exam_type == "test":
+                if is_choice_question(question, exam.exam_type):
                     form.create_options(question)
 
             # Invalidate the cached question ID list so live sessions see the change.
@@ -225,6 +228,8 @@ def edit_exam_question(request, slug, question_id):
                     q.answer_mode = "single"
                     if exam.exam_type == "written":
                         q.set_paint_enabled(form.cleaned_data.get("enable_paint"))
+                elif exam.exam_type == "mixed" and q.answer_mode == "written":
+                    q.set_paint_enabled(form.cleaned_data.get("enable_paint"))
 
             replaced_id = None
             if creates_version:
@@ -240,8 +245,10 @@ def edit_exam_question(request, slug, question_id):
                     q.save()
                     if exam.exam_type == "coding":
                         ensure_coding_question_for_exam_question(q, sync_existing=True)
-                    if exam.exam_type == "test":
+                    if is_choice_question(q, exam.exam_type):
                         form.save_options(q)
+                    elif exam.exam_type == "mixed":
+                        q.options.all().delete()  # variantlı sual yazılıya çevrilib
 
             from apps.exams.services.difficulty import schedule_ai_question_difficulty_warmup
 

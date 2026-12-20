@@ -29,6 +29,7 @@ from django.db.models import prefetch_related_objects
 from django.utils.translation import pgettext
 
 from apps.exams.constants import ATTEMPT_FINISHED_STATUSES
+from apps.exams.domain.question_kinds import MIXED_EXAM_TYPE
 
 #: İnsan izi olmadıqda balı sistemin hesabladığı imtahan növləri.
 AUTO_GRADED_EXAM_TYPES = frozenset({"test", "coding"})
@@ -76,7 +77,9 @@ def checked_by_map(attempts) -> dict[int, str]:
             labels[attempt.pk] = ", ".join(names)
         elif attempt.status not in ATTEMPT_FINISHED_STATUSES:
             labels[attempt.pk] = str(attempt.get_status_display())
-        elif attempt.exam.exam_type in AUTO_GRADED_EXAM_TYPES:
+        elif attempt.exam.exam_type in AUTO_GRADED_EXAM_TYPES or (
+            attempt.exam.exam_type == MIXED_EXAM_TYPE and attempt.checked_by_teacher
+        ):
             labels[attempt.pk] = auto_label
         else:
             labels[attempt.pk] = ""

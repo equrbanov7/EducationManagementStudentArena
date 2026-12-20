@@ -9,9 +9,10 @@ işlədir. Düsturlar KaTeX ilə (data-ems-math); düzgün variant rəng + ikon 
         {% if q.image %}<img src="{{ q.image|protected_media_url }}" alt="{% if q.image_replaces_text %}{{ q.text }}{% endif %}" class="ted-q__image" loading="lazy" decoding="async">{% endif %}
         <div class="ted-q__meta">
             <span class="ted-q__pts">{{ q.points }} {% trans "unit_points" context "exams.template.teacher_check_attempt" %}</span>
+            {% if exam.exam_type == "mixed" %}{% if q.answer_mode != "written" %}<span class="ems-badge ems-badge--info">{% trans "Test" context "exams.question_kind" %}</span>{% elif q.auto_grade_text %}<span class="ems-badge ems-badge--success">{% trans "Yazılı · konkret cavab" context "exams.question_kind" %}</span>{% else %}<span class="ems-badge ems-badge--warning">{% trans "Yazılı · müəllim yoxlayır" context "exams.question_kind" %}</span>{% endif %}{% endif %}
             {% if not q.is_active %}<span class="ems-badge ems-badge--muted">{% trans "status_passive" context "exams.template.teacher_exam_detail" %}</span>{% endif %}
         </div>
-        {% if exam.exam_type == "test" %}
+        {% if exam.exam_type == "test" or exam.exam_type == "mixed" and q.answer_mode != "written" %}
             <ul class="ted-opts">
                 {% for opt in q.options.all %}
                     <li class="ted-opt{% if opt.is_correct %} is-correct{% endif %}">

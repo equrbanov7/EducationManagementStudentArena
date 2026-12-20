@@ -328,6 +328,7 @@ class PastPeriodLockTest(TestCase):
                 self.assertIsNone(self._score())
                 self.assertEqual(self._sheet_count(), 0)
 
+    @override_settings(EXAM_SCORE_CHANGE_DOCUMENT_REQUIRED=True)  # 2026-12-15: sənəd defolt könüllüdür
     def test_rim_head_import_requires_submission(self):
         submission = self._full_submission()
         submission.pop("justification_evidence")

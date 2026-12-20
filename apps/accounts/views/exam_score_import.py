@@ -42,10 +42,17 @@ from apps.registrar.public import exam_score_entry as service
 from apps.registrar.public import exam_score_import as importer
 from apps.registrar.public import exam_score_sheets as sheets_service
 from core import superadmin_waiver
+from core.runtime_settings_appeals import score_change_document_required
 from core.write_rate_limit import score_write_rate_limited
 
 from ._helpers import _is_superadmin_user
-from .exam_score_entry import ExamScoreEntryError, _can_manage, _offering_or_error, _resolve_target_org
+from .exam_score_entry import (
+    ExamScoreEntryError,
+    _can_manage,
+    _offering_or_error,
+    _resolve_target_org,
+    reject_null_characters,
+)
 
 _CTX = "accounts.exam_score_entry"
 #: Sual şəbəkəsinin təmiz validasiyası (``clean_question_grid``) — `exam_score_entry`
@@ -190,6 +197,10 @@ def _plan_from_request(request, offering):
     rədd etdiyi sətri tətbiq də rədd edir (və əksinə). Boş sahə = defolt 5 × 10.
     """
     try:
+        reject_null_characters(request.POST)
+    except ValidationError as exc:
+        return None, None, _bad("validation_error", " ".join(exc.messages))
+    try:
         rows = importer.read_rows(request.FILES.get("file"))
     except importer.ImportFileError as exc:
         return None, None, _bad(exc.code, exc.message)
@@ -285,7 +296,8 @@ def exam_score_import_preview(request):
 
 
 def _justification_error(plan, request, policy):
-    """Təqdimat lazımdırsa səbəb + qeyd + skan (partiya sənədi) BİRLİKDƏ tələb olunur.
+    """Təqdimat lazımdırsa səbəb + qeyd BİRLİKDƏ tələb olunur; skan — yalnız ``exam.score_change_document_required``
+    açıqdırsa (sahib 2026-12-15; QA 2026-12-20: idxal forma və panelin yazdığının əksinə skansız 400 verirdi).
 
     Servis onsuz da hər sətri ayrıca rədd edərdi; burada ƏVVƏLCƏDƏN yoxlanır ki,
     yarımçıq partiya (yeni ballar yazılıb, dəyişikliklər rədd olunub) yaranmasın —
@@ -302,18 +314,21 @@ def _justification_error(plan, request, policy):
     evidence = service.exam_score_period_lock.submission_evidence(request.FILES)
     if evidence is None and superadmin_waiver.waives(request.user):
         return None  # superadmin sənədsiz keçir — sətirlərə avtomatik qeyd düşür (sahib 2026-10-27)
-    if reason not in CorrectionReason.values or not note or evidence is None:
-        if policy.every_write_needs_submission:
-            return _bad(
-                "submission_required",
-                pgettext(
-                    _CTX,
-                    "Bitmiş dövrdə hər yazı təqdimat tələb edir — səbəb, qeyd və skan edilmiş sənəd məcburidir.",
-                ),
-            )
+    if policy.every_write_needs_submission:
+        try:
+            service.exam_score_period_lock.require_submission(reason=reason, note=note, evidence=evidence)
+        except ValidationError as exc:
+            return _bad("submission_required", " ".join(exc.messages))
+        return None
+    document_required = score_change_document_required()
+    if reason not in CorrectionReason.values or not note or (document_required and evidence is None):
         return _bad(
             "justification_required",
-            pgettext(_CTX, "Yazılmış balı dəyişən sətirlər var — səbəb, qeyd və skan edilmiş sənəd tələb olunur."),
+            (
+                pgettext(_CTX, "Yazılmış balı dəyişən sətirlər var — səbəb, qeyd və skan edilmiş sənəd tələb olunur.")
+                if document_required
+                else pgettext("registrar.exam_score_entry", "Dəyişdirilən bal üçün səbəb və qeyd tələb olunur.")
+            ),
         )
     return None
 

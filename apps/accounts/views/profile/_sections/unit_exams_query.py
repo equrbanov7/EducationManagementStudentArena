@@ -32,7 +32,7 @@ from core.search_text import tolerant_q
 FINISHED = ("submitted", "expired")
 STATUS_KEYS = ("active", "scheduled", "finished", "draft")
 KIND_KEYS = ("final", "midterm", "quiz", "practice", "placement")
-FORM_KEYS = ("test", "written", "coding")
+FORM_KEYS = ("test", "written", "coding", "mixed")
 #: Orta nəticə / keçmə faizi yalnız ən azı bu qədər bitirən olduqda göstərilir —
 #: 1–2 tələbəlik imtahanda «orta bal» fərdi balı açardı (məxfilik).
 MIN_GROUP_FOR_AVG = 3

@@ -11,6 +11,7 @@ from ..models import ApplicationKind, ApplicationUnit
 from ..payloads import STATUS_CATALOG, detail_payload, kind_payload, row_payload, rules_payload, unit_payload
 from ..services import access, queries, routing, submit, workflow
 from ..services.recipients import destination_payload, selectable_units
+from ..services.reply_forward import forward_with_reply
 from ..state_machine import Action
 from ._base import error, json_endpoint, load_application, ok
 from .documents import detail_with_tools
@@ -193,6 +194,8 @@ def _action_kwargs(request, organization, action):
             "recipient_id": request.POST.get("recipient"),
             "scope_id": request.POST.get("scope"),
             "note": text,
+            "reply": request.POST.get("reply", ""),
+            "files": files,
             "keep_watching": (request.POST.get("keep_watching") or "true").lower() not in {"false", "0", "off"},
         }
     if action == Action.ASSIGN:
@@ -276,7 +279,7 @@ def application_action(request, application_id, *, organization):
             request=request,
         )
         return ok({"application": detail_with_tools(application, request=request)})
-    handler = workflow.ACTION_DISPATCH.get(action)
+    handler = forward_with_reply if action == Action.FORWARD else workflow.ACTION_DISPATCH.get(action)
     if handler is None:
         return error({"action": ["Naməlum əməl."]})
     handler(
