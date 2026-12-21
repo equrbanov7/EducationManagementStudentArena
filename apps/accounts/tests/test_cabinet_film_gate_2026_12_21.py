@@ -388,6 +388,9 @@ class WatchListTests(_GateBase):
         self.assertNotContains(page, "cf_teacher")
         self.assertContains(self._get(self.client, self.url + "&vw_q=muellimova"), "cf_teacher")
 
+    def test_the_settings_button_opens_the_video_group(self):
+        self.assertContains(self._get(self.client, self.url), "section=system-settings&amp;ss_group=cabinet_film")
+
     def test_the_script_posts_form_fields_because_the_view_reads_post(self):
         script = Path(settings.BASE_DIR, "apps/accounts/static/accounts/js/profile/film_watch.js").read_text("utf-8")
         self.assertIn("body: new URLSearchParams(data)", script)

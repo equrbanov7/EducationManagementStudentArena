@@ -94,7 +94,7 @@ def build_panel_context(request) -> dict:
     panel.update(
         enabled=config.enabled(),
         days=config.days(),
-        settings_url=f"{reverse('accounts:profile')}?section=system-settings",
+        settings_url=f"{reverse('accounts:profile')}?section=system-settings&ss_group={config.GROUP[0]}",
         filter_fields=_filter_fields(everyone, filters),
         filter_count_label=pgettext(CTX, "Nəticə: %(n)s nəfər") % {"n": len(rows)},
         kpi_tiles=_kpi_tiles(watch.counts(rows)) if rows else [],
