@@ -15,7 +15,7 @@ Django==5.2.20  # security: 2026-12-12 CVE-2026-132092/115868/125673 (+6) — ə
 # deyil, floor: Dockerfile.prod `pip install --upgrade setuptools` ilə ən
 # yenisini qurur, floor isə lokal venv/CI-də köhnə versiyanı keçirmir.
 setuptools>=84.1.0
-sqlparse==0.6.0  # security: PYSEC-2026-3696..3699
+sqlparse==0.6.1  # security: PYSEC-2026-3696..3699
 asgiref==3.11.0
 tzdata==2025.2
 typing_extensions==4.15.0
