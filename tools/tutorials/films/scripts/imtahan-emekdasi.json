@@ -339,7 +339,7 @@
             ],
             "b": [
               {
-                "point": "text=/İmtahan Mərkəzi/ >> nth=0"
+                "point": "text=/^\\s*İmtahan Mərkəzi\\s*$/ >> nth=0"
               }
             ],
             "c": [
@@ -349,7 +349,7 @@
             ],
             "d": [
               {
-                "read": 700
+                "read": 420
               }
             ],
             "e": [
@@ -1406,33 +1406,44 @@
     },
     {
       "id": "org",
-      "section": "org-structure-tree",
-      "title": "Quruluş və audit jurnalı",
+      "section": "org-overview",
+      "title": "Heyət və audit jurnalı",
       "covers": [
-        "org-structure-tree",
-        "chair-profile",
         "org-overview",
         "org-faculties",
         "org-kafedras",
-        "org-members",
         "audit-log"
       ],
       "beats": [
         {
-          "say": "{a}«Universitet strukturu»nda fakültə və kafedraların yerini, {b}«Üzvlər»də isə kimin hansı vəzifədə olduğunu tapırsınız.",
+          "say": "{a}«Təşkilat paneli»ndə üzvlər və bölmələr sayla görünür, {b}«Fakültələr» və {c}«Kafedralar»da isə heyətin siyahısı var.",
           "do": {
             "a": [
               {
                 "nav": {
-                  "section": "org-structure-tree"
+                  "section": "org-overview"
                 }
               },
-              "top"
+              "top",
+              {
+                "glide": {
+                  "x": 700,
+                  "y": 380
+                }
+              }
             ],
             "b": [
               {
                 "nav": {
-                  "section": "org-members"
+                  "section": "org-faculties"
+                }
+              },
+              "top"
+            ],
+            "c": [
+              {
+                "nav": {
+                  "section": "org-kafedras"
                 }
               },
               "top"
