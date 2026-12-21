@@ -45,12 +45,6 @@
             "icon": "fa-rotate-left",
             "title": "Qaytarılacaq ödəniş",
             "text": "Geri ödəmə"
-          },
-          {
-            "mark": "f",
-            "icon": "fa-chart-column",
-            "title": "Statistika",
-            "text": "Ümumi rəqəmlər"
           }
         ]
       },
@@ -60,7 +54,7 @@
           "do": {}
         },
         {
-          "say": "{c}İyirmi beş faiz imtahanının ödənişini yoxlayır, {d}təhsil haqqı cədvəlini aparır, {e}qaytarılacaq ödənişləri izləyirsiniz. {f}Ümumi rəqəmlər də burada. İndi hamısını bir-bir edək.",
+          "say": "{c}İyirmi beş faiz imtahanının ödənişini yoxlayır, {d}təhsil haqqı cədvəlini aparır, {e}qaytarılacaq ödənişləri izləyirsiniz. İndi hamısını bir-bir edək.",
           "do": {}
         }
       ]
@@ -417,43 +411,6 @@
                   "x": 900,
                   "y": 420
                 }
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "id": "stats",
-      "section": "statistics",
-      "title": "Statistika",
-      "covers": [
-        "statistics",
-        "analytics"
-      ],
-      "beats": [
-        {
-          "say": "{a}«Statistika» universitetin ümumi rəqəmlərini göstərir: {b}tələbə, müəllim, fənn və qrup sayı. {c}Rəqəmlər hər gün özü yenilənir, əl ilə heç nə saymırsınız.",
-          "do": {
-            "a": [
-              {
-                "nav": {
-                  "section": "statistics"
-                }
-              },
-              "top"
-            ],
-            "b": [
-              {
-                "glide": {
-                  "x": 760,
-                  "y": 380
-                }
-              }
-            ],
-            "c": [
-              {
-                "read": 260
               }
             ]
           }
