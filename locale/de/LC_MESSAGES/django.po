@@ -136459,8 +136459,8 @@ msgstr "Der Aufschub wird nur einmal gewährt."
 
 #, python-format
 msgctxt "accounts.cabinet_film"
-msgid "Möhlətiniz saat %(time)s-dək davam edir"
-msgstr "Ihr Aufschub gilt bis %(time)s Uhr"
+msgid "Möhlətiniz %(time)s-dək davam edir"
+msgstr "Ihr Aufschub gilt bis %(time)s"
 
 msgctxt "accounts.cabinet_film"
 msgid "Niyə vacibdir?"
@@ -136896,3 +136896,8 @@ msgstr "Leitung des Büros für internationale Studierende"
 msgctxt "core.runtime_settings"
 msgid "Əcnəbi tələbələrlə iş şöbəsinin əməkdaşı"
 msgstr "Mitarbeitende des Büros für internationale Studierende"
+
+#, python-format
+msgctxt "accounts.cabinet_film"
+msgid "Möhlət bitənə qədər bu %(minutes)s dəqiqəlik videoya tam baxın. Sonra kabinet yalnız videodan sonra açılacaq."
+msgstr "Sehen Sie sich dieses %(minutes)s-minütige Video vollständig an, bevor der Aufschub endet. Danach öffnet sich das Kabinett erst nach dem Video."

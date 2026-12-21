@@ -29,6 +29,10 @@ Pleyer irəli çəkməyə qoymur, mövqeni server təsdiqləyir (js/cabinet_film
         <p class="cfilm__badge cfilm__badge--late">{% trans "Vaxt bitib" context "accounts.cabinet_film" %}</p>
         <h1 class="cfilm__title">{% trans "Davam etmək üçün videoya tam baxın" context "accounts.cabinet_film" %}</h1>
         <p class="cfilm__lead">{{ user_display }}, {% blocktrans trimmed with minutes=film_minutes context "accounts.cabinet_film" %}kabinetiniz bu {{ minutes }} dəqiqəlik videodan sonra açılacaq. Yarımçıq qalsa, növbəti dəfə həmin yerdən davam edəcək.{% endblocktrans %}</p>
+        {% elif film.overdue %}
+        <p class="cfilm__badge cfilm__badge--late">{% blocktrans trimmed with time=film.grace_until|date:"d.m.Y H:i" context "accounts.cabinet_film" %}Möhlətiniz {{ time }}-dək davam edir{% endblocktrans %}</p>
+        <h1 class="cfilm__title">{% trans "Kabinetinizin videosuna baxın" context "accounts.cabinet_film" %}</h1>
+        <p class="cfilm__lead">{% blocktrans trimmed with minutes=film_minutes context "accounts.cabinet_film" %}Möhlət bitənə qədər bu {{ minutes }} dəqiqəlik videoya tam baxın. Sonra kabinet yalnız videodan sonra açılacaq.{% endblocktrans %}</p>
         {% else %}
         <p class="cfilm__badge">{% if film.days_left == 1 %}{% trans "Bu gün son gündür" context "accounts.cabinet_film" %}{% else %}{% blocktrans trimmed with days=film.days_left context "accounts.cabinet_film" %}{{ days }} gün qalıb{% endblocktrans %}{% endif %}</p>
         <h1 class="cfilm__title">{% trans "Kabinetinizin videosuna baxın" context "accounts.cabinet_film" %}</h1>
@@ -71,7 +75,7 @@ Pleyer irəli çəkməyə qoymur, mövqeni server təsdiqləyir (js/cabinet_film
             <span class="cfilm__hint">{% trans "Möhlət yalnız bir dəfə verilir." context "accounts.cabinet_film" %}</span>
             {% else %}
             <button type="submit" class="cfilm__btn">{% trans "Sonra baxacağam" context "accounts.cabinet_film" %}</button>
-            <span class="cfilm__hint">{% trans "Sabah yenidən xatırladacağıq." context "accounts.cabinet_film" %}</span>
+            {% if not film.overdue %}<span class="cfilm__hint">{% trans "Sabah yenidən xatırladacağıq." context "accounts.cabinet_film" %}</span>{% endif %}
             {% endif %}
         </form>
         {% endif %}

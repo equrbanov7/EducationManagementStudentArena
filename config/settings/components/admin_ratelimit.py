@@ -141,3 +141,7 @@ DOCUMENT_VERIFY_UPLOAD_RATE_LIMIT = os.getenv("DOCUMENT_VERIFY_UPLOAD_RATE_LIMIT
 from core.rate_limit import validate_rate_limit_settings  # noqa: E402
 
 validate_rate_limit_settings(dict(globals()))
+
+# Məcburi kabinet videosu (2026-12-21): defolt vəziyyət. RİM paneldəki «Məcburi video təlimat» bundan üstündür;
+# mühit dəyişəni yalnız təcili söndürmə / söndürülmüş deploy üçündür.
+CABINET_FILM_GATE_ENABLED = _env_bool_setting("CABINET_FILM_GATE_ENABLED", True)

@@ -28,7 +28,8 @@ Kabinetinizin videosuna baxmaq üçün bu gün son gündür | Today is the last 
 Kabinetinizin videosuna baxın | Watch your cabinet video | Посмотрите видео о вашем кабинете | Kabinetinizin videosunu izleyin | Sehen Sie sich das Video zu Ihrem Kabinett an
 Kabinetə keç | Go to the cabinet | Перейти в кабинет | Kabinete geç | Zum Kabinett
 Möhlət yalnız bir dəfə verilir. | Extra time is given only once. | Отсрочка даётся только один раз. | Ek süre yalnızca bir kez verilir. | Der Aufschub wird nur einmal gewährt.
-Möhlətiniz saat %(time)s-dək davam edir | Your extra time lasts until %(time)s | Ваша отсрочка действует до %(time)s | Ek süreniz saat %(time)s'e kadar | Ihr Aufschub gilt bis %(time)s Uhr
+Möhlətiniz %(time)s-dək davam edir | Your extra time lasts until %(time)s | Ваша отсрочка действует до %(time)s | Ek süreniz %(time)s'e kadar | Ihr Aufschub gilt bis %(time)s
+Möhlət bitənə qədər bu %(minutes)s dəqiqəlik videoya tam baxın. Sonra kabinet yalnız videodan sonra açılacaq. | Watch this %(minutes)s-minute video to the end before the extra time runs out. After that the cabinet opens only after the video. | Посмотрите это видео (%(minutes)s мин.) полностью до окончания отсрочки. После этого кабинет откроется только после видео. | Ek süre bitmeden bu %(minutes)s dakikalık videonun tamamını izleyin. Sonra kabinet yalnızca videodan sonra açılacak. | Sehen Sie sich dieses %(minutes)s-minütige Video vollständig an, bevor der Aufschub endet. Danach öffnet sich das Kabinett erst nach dem Video.
 Niyə vacibdir? | Why is it important? | Почему это важно? | Neden önemli? | Warum ist das wichtig?
 Sabah yenidən xatırladacağıq. | We will remind you again tomorrow. | Завтра мы напомним снова. | Yarın yeniden hatırlatacağız. | Wir erinnern Sie morgen wieder.
 Sonra baxacağam | I will watch later | Посмотрю позже | Sonra izleyeceğim | Ich sehe es später an

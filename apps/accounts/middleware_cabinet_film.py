@@ -2,6 +2,8 @@
 
 ``ProfileCompletionMiddleware``-dən SONRA, sorğu qapısından ƏVVƏL durur və onun açıq yollarını (giriş/çıxış, statik,
 canlı test, imtahan VERƏNİN yolları, zal sessiyası) olduğu kimi miras alır — imtahan heç vaxt videoya görə kəsilmir.
+Gedən imtahanı APARAN da saxlanmır (review 2026-12-21): zal / sessiya monitoru, nəzarət otağı, canlı testin aparıcı
+ekranı, PIN və zal bölmələri. Parol dəyişmə təhlükəsizlik üçün həmişə açıqdır.
 
 * Vaxt varkən: kabinet günün ilk açılışında video səhifəsinə aparır («Sonra baxacağam» həmin günü keçir).
 * Vaxt bitəndə: hər SƏHİFƏ keçidi və kabinet bölməsinin fraqmenti video səhifəsinə aparır.
@@ -16,13 +18,34 @@ from urllib.parse import urlencode
 
 from django.http import JsonResponse
 from django.shortcuts import redirect
-from django.urls import reverse
+from django.urls import Resolver404, resolve, reverse
 
 from . import cabinet_film as policy
 from .middleware_privileged_otp import is_page_navigation
 from .middleware_profile_completion import ProfileCompletionMiddleware
 
-_EXTRA_EXEMPT_PREFIXES = ("/logo.png", "/og-image.jpg", "/sitemap.xml")
+_EXTRA_EXEMPT_PREFIXES = ("/logo.png", "/og-image.jpg", "/sitemap.xml", "/live/")
+#: Gedən imtahanın idarəsi (``exams`` ad fəzası). Bal girişi, sual bankı və siyahılar qapılı qalır.
+_EXAM_CONTROL_NAMES = (
+    "exam_supervision_",
+    "exam_center_room_",
+    "exam_center_session_",
+    "exam_center_ticket_",
+    "exam_center_attempt_",
+)
+_OPEN_SECTIONS = frozenset(
+    {"assigned-exams", "change-password", "account-password-reset", "exam-center-pins", "superadmin-exam-rooms"}
+)
+
+
+def _is_exam_control_path(path) -> bool:
+    if not path.startswith("/exams/"):
+        return False
+    try:
+        match = resolve(path)
+    except Resolver404:
+        return False
+    return match.namespace == "exams" and (match.url_name or "").startswith(_EXAM_CONTROL_NAMES)
 
 
 class CabinetFilmMiddleware(ProfileCompletionMiddleware):
@@ -52,11 +75,16 @@ class CabinetFilmMiddleware(ProfileCompletionMiddleware):
             return True
         if path.startswith(reverse("accounts:cabinet_film")) or path == reverse("accounts:complete_profile"):
             return True
-        if self._is_exam_cabinet_section(request, path):
+        if self._section(request, path) in _OPEN_SECTIONS or _is_exam_control_path(path):
             return True
         from .middleware_center_exam import is_center_exam_path
 
         return is_center_exam_path(request, path)
+
+    def _section(self, request, path) -> str:
+        if path.startswith(self.SECTION_API_PREFIX):
+            return path[len(self.SECTION_API_PREFIX) :].strip("/")
+        return (request.GET.get("section") or "") if path == self._profile_path else ""
 
     def _film_response(self, request, fragment):
         target = reverse("accounts:cabinet_film")

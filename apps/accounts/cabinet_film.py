@@ -67,8 +67,9 @@ STATE_TTL = 120
 DONE_TTL = 600
 
 MAX_SPEED = 1.5
-#: Bir siqnalla sayılan ən uzun fasilə (şəbəkə kəsiləndə bufer oynamağa davam edir).
-MAX_BEAT_GAP = 900
+#: Bir siqnalla sayılan ən uzun fasilə (şəbəkə kəsiləndə bufer oynamağa davam edir). Siqnal 15 saniyədən birdir;
+#: böyük hədd (900) bütün filmi tək siqnalla bitirməyə imkan verirdi (review 2026-12-21).
+MAX_BEAT_GAP = 120
 #: Son saniyələrdə ``ended`` siqnalı itə bilər — film bu qədər qalanda baxılmış sayılır.
 END_TOLERANCE = 5
 

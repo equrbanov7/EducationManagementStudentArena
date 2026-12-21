@@ -133865,8 +133865,8 @@ msgstr "Ek süre yalnızca bir kez verilir."
 
 #, python-format
 msgctxt "accounts.cabinet_film"
-msgid "Möhlətiniz saat %(time)s-dək davam edir"
-msgstr "Ek süreniz saat %(time)s'e kadar"
+msgid "Möhlətiniz %(time)s-dək davam edir"
+msgstr "Ek süreniz %(time)s'e kadar"
 
 msgctxt "accounts.cabinet_film"
 msgid "Niyə vacibdir?"
@@ -134302,3 +134302,8 @@ msgstr "Yabancı öğrenciler birimi müdürü"
 msgctxt "core.runtime_settings"
 msgid "Əcnəbi tələbələrlə iş şöbəsinin əməkdaşı"
 msgstr "Yabancı öğrenciler birimi çalışanı"
+
+#, python-format
+msgctxt "accounts.cabinet_film"
+msgid "Möhlət bitənə qədər bu %(minutes)s dəqiqəlik videoya tam baxın. Sonra kabinet yalnız videodan sonra açılacaq."
+msgstr "Ek süre bitmeden bu %(minutes)s dakikalık videonun tamamını izleyin. Sonra kabinet yalnızca videodan sonra açılacak."

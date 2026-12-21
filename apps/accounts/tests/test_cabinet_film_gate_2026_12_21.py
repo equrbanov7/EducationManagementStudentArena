@@ -243,6 +243,35 @@ class BlockTests(_GateBase):
         logout = self.client.post(reverse("accounts:logout"), headers=PAGE)
         self.assertFalse(logout.headers.get("Location", "").startswith(self.film_url))
 
+    def test_running_exam_control_live_host_and_password_stay_open(self):
+        """Zala nəzarət edən və ya canlı test aparan şəxs müddət bitəndə ekranını itirmir (review 2026-12-21)."""
+        paths = [
+            "/exams/center/rooms/1/monitor/",
+            "/exams/center/sessions/1/monitor/",
+            "/exams/riyaziyyat/supervision/",
+            "/live/host/123456/presentation/",
+            *(f"{self.cabinet}?section={name}" for name in ("change-password", "exam-center-pins")),
+            "/accounts/profile/api/sections/change-password/",
+        ]
+        for path in paths:
+            with self.subTest(path=path):
+                response = self._get(self.client, path)
+                self.assertFalse(response.headers.get("Location", "").startswith(self.film_url), path)
+                self.assertNotIn(b"cabinet_film_required", response.content)
+
+    def test_grace_page_shows_the_deadline_not_zero_days(self):
+        self.client.post(reverse("accounts:cabinet_film_later"))
+        page = self._get(self.client, self.film_url)
+        self.assertContains(page, "Möhlətiniz")
+        self.assertNotContains(page, "0 gün qalıb")
+        self.assertNotContains(page, "Sabah yenidən")
+
+    def test_one_late_signal_cannot_finish_the_film(self):
+        self.row.last_beat_at = timezone.now() - dt.timedelta(hours=1)
+        self.row.save(update_fields=["last_beat_at"])
+        self.assertFalse(policy.record_beat(self.row, DURATION))
+        self.assertLessEqual(self.row.position, policy.MAX_BEAT_GAP * policy.MAX_SPEED + 2)
+
     def test_post_is_never_redirected(self):
         response = self.client.post(self.cabinet, headers=PAGE)
         self.assertFalse(response.headers.get("Location", "").startswith(self.film_url))
@@ -252,7 +281,7 @@ class BlockTests(_GateBase):
         self.assertRedirects(self.client.post(later), self.cabinet, fetch_redirect_response=False)
         page = self._get(self.client, self.cabinet)
         self.assertEqual(page.status_code, 200)
-        self.assertContains(page, "Möhlətiniz saat")
+        self.assertContains(page, "Möhlətiniz ")
         with bypass_rls():
             CabinetFilmProgress.objects.update(grace_until=timezone.now() - dt.timedelta(minutes=1))
         client = self._client(self.student)

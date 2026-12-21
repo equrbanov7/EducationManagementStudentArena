@@ -7,7 +7,7 @@
     <span class="cfn__icon" aria-hidden="true"><i class="fas fa-circle-play"></i></span>
     <div class="cfn__body">
         <p id="cfn-title" class="ems-banner__title">
-            {% if cf.overdue %}{% blocktrans trimmed with time=cf.grace_until|date:"H:i" context "accounts.cabinet_film" %}Möhlətiniz saat {{ time }}-dək davam edir{% endblocktrans %}{% elif cf.days_left == 1 %}{% trans "Kabinetinizin videosuna baxmaq üçün bu gün son gündür" context "accounts.cabinet_film" %}{% else %}{% blocktrans trimmed with days=cf.days_left context "accounts.cabinet_film" %}Kabinetinizin videosuna baxmaq üçün {{ days }} gün qalıb{% endblocktrans %}{% endif %}
+            {% if cf.overdue %}{% blocktrans trimmed with time=cf.grace_until|date:"d.m.Y H:i" context "accounts.cabinet_film" %}Möhlətiniz {{ time }}-dək davam edir{% endblocktrans %}{% elif cf.days_left == 1 %}{% trans "Kabinetinizin videosuna baxmaq üçün bu gün son gündür" context "accounts.cabinet_film" %}{% else %}{% blocktrans trimmed with days=cf.days_left context "accounts.cabinet_film" %}Kabinetinizin videosuna baxmaq üçün {{ days }} gün qalıb{% endblocktrans %}{% endif %}
         </p>
         <p class="ems-banner__body">{% trans "Gələn ildən bütün işlər bu videodakı təlimat əsasında görüləcək." context "accounts.cabinet_film" %} {% trans "Vaxt bitəndən sonra kabinet yalnız videoya tam baxanda açılır." context "accounts.cabinet_film" %}</p>
     </div>

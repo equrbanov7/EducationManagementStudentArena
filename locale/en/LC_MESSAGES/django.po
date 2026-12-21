@@ -134774,7 +134774,7 @@ msgstr "Extra time is given only once."
 
 #, python-format
 msgctxt "accounts.cabinet_film"
-msgid "Möhlətiniz saat %(time)s-dək davam edir"
+msgid "Möhlətiniz %(time)s-dək davam edir"
 msgstr "Your extra time lasts until %(time)s"
 
 msgctxt "accounts.cabinet_film"
@@ -135211,3 +135211,8 @@ msgstr "Head of the international students office"
 msgctxt "core.runtime_settings"
 msgid "Əcnəbi tələbələrlə iş şöbəsinin əməkdaşı"
 msgstr "International students office employee"
+
+#, python-format
+msgctxt "accounts.cabinet_film"
+msgid "Möhlət bitənə qədər bu %(minutes)s dəqiqəlik videoya tam baxın. Sonra kabinet yalnız videodan sonra açılacaq."
+msgstr "Watch this %(minutes)s-minute video to the end before the extra time runs out. After that the cabinet opens only after the video."
