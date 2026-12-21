@@ -4086,7 +4086,7 @@ jobs:
           fi
       - name: 📦 Şifrəli hesabat/parol artifaktı
         if: always() && steps.creds.outputs.saved != ''
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: staff-roster-encrypted
           path: ${{ runner.temp }}/staff-out/
@@ -4182,7 +4182,7 @@ jobs:
           rm -f "$RUNNER_TEMP/tt_out.log" "$RUNNER_TEMP/tt_details.csv" "$RUNNER_TEMP/tt_summary.log"
       - name: 📦 Şifrəli dərs cədvəli hesabatı
         if: always() && steps.tt_report.outputs.saved != ''
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ github.event.inputs.command == 'assign_task_rows_from_timetable' && 'timetable-assign-encrypted' || 'timetable-import-encrypted' }}
           path: ${{ runner.temp }}/tt-out/
@@ -4274,7 +4274,7 @@ jobs:
           rm -f "$RUNNER_TEMP/bf_out.log" "$RUNNER_TEMP/bf_summary.log" "$RUNNER_TEMP/lesson_backfill_lessons.csv" "$RUNNER_TEMP/lesson_backfill_slots.csv"
       - name: 📦 Şifrəli keçmiş dərslər hesabatı
         if: always() && steps.bf_report.outputs.saved != ''
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lesson-backfill-encrypted
           path: ${{ runner.temp }}/bf-out/
@@ -4370,7 +4370,7 @@ jobs:
           rm -f "$RUNNER_TEMP/delta_out.log" "$RUNNER_TEMP/delta_summary.log" "$RUNNER_TEMP"/legacy_delta_*
       - name: 📦 Şifrəli köhnə sistem deltası hesabatı
         if: always() && steps.delta_report.outputs.saved != ''
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: legacy-delta-encrypted
           path: ${{ runner.temp }}/delta-out/
@@ -4489,7 +4489,7 @@ jobs:
           rm -f "$RUNNER_TEMP/ga_out.log" "$RUNNER_TEMP/ga_summary.log" "$RUNNER_TEMP/ga_details.csv"
       - name: 📦 Şifrəli ortaq ana qruplar / bloklanmış hesablar hesabatı
         if: always() && steps.ga_report.outputs.saved != ''
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ github.event.inputs.command == 'blocked_accounts_report' && 'blocked-accounts-encrypted' || github.event.inputs.command == 'freeze_duplicate_accounts' && 'duplicate-accounts-encrypted' || 'parent-groups-encrypted' }}
           path: ${{ runner.temp }}/ga-out/

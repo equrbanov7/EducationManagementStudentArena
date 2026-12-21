@@ -68,7 +68,7 @@ jobs:
         id: pack_finalize
         if: always() && inputs.journal_pack != ''
         run: python3 scripts/ops/journal_export_pack.py --finalize
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && inputs.journal_pack != '' && steps.pack_finalize.outputs.pack_artifact_ready == 'true'
         with:
           name: wcu-journal-pack-${{ github.run_id }}-${{ github.run_attempt }}
@@ -78,7 +78,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.journal_pack == ''
         with:
           name: wcu-workload-snapshot-${{ github.run_id }}-${{ github.run_attempt }}
