@@ -11732,6 +11732,14 @@ msgctxt "profile.publish_notification"
 msgid "target_group_hint"
 msgstr "Bildirimin gönderileceği kullanıcı gruplarını seçin."
 
+#: apps/accounts/services/profile_actions.py
+msgid "notif_sent_success"
+msgstr "Bildirim gönderildi."
+
+#: apps/accounts/services/profile_actions.py
+msgid "notif_no_recipients"
+msgstr "Seçilen gruplarda bildirim alacak kullanıcı yok."
+
 #: apps/accounts/templates/accounts/profile/sections/_publish_notification.html:71
 msgctxt "profile.publish_notification"
 msgid "notif_title_label"

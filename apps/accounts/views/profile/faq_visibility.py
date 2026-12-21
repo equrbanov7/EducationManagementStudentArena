@@ -31,22 +31,17 @@ def guide_allowed(guide, sections, capabilities):
         return False
     if not guide.key.startswith("tour-"):
         return True
-    # One MP4 contains every chapter. It is safe to serve only when the viewer
-    # can see the complete recording, including its privileged demonstrations.
+    # The role film is the cabinet introduction every member of the role must watch
+    # (owner, 2026-12-21). It shows only synthetic demo data, so membership plus the
+    # recorded privileged actions decide; a missing everyday menu item (a dean who
+    # does not teach, a switched-off module) must not hide the whole film.
     role = guide.key.removeprefix("tour-").replace("-", "_")
     tour = tour_catalog().get(role)
-    if not tour:
+    if not tour or not {"dashboard", "faq"} <= set(sections):
         return False
     for name in tour["sections"]:
-        if name.startswith("external-"):
-            if name == "external-journal":
-                if "my-journal" not in sections or capabilities.get("is_student"):
-                    return False
-            else:
-                flag = _EXTERNAL_FLAGS.get(name)
-                if not flag or not capabilities.get(flag):
-                    return False
-        elif ("system-settings" if name.startswith("system-settings-") else name) not in sections:
+        flag = _EXTERNAL_FLAGS.get(name)
+        if flag and not capabilities.get(flag):
             return False
     return all(capabilities.get(flag) for flag in tour.get("required_flags", ()))
 

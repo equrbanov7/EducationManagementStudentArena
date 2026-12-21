@@ -40,7 +40,8 @@ POPUP_EXEMPT_PREFIXES = (
     "/accounts/profile/api/",
 )
 POPUP_EXEMPT_SECTIONS = frozenset(
-    {"assigned-exams", "my-exams", "exam-center-pins", "exam-center-stats", "exam-center-results"}
+    # «faq»: məcburi elanın «Videoya bax» düyməsi kabinet filminə aparır — film elanın altında qalmamalıdır.
+    {"assigned-exams", "my-exams", "exam-center-pins", "exam-center-stats", "exam-center-results", "faq"}
 )
 
 TITLE_MAX = 200

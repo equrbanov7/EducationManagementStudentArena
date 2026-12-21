@@ -31,6 +31,40 @@ Təkrar çəkilişi sınaq bazasının təmiz nüsxəsində başladın.
 2. Reponun kökündə `python -m tools.tutorials.role_tours.render "$CAPTURES" "$VOICE_CACHE" --roles tutor` işlədin.
 3. `tools/tutorials/out` daxilində üç master yaranır. `tour-tutor` tam kabineti və cədvəlin 17 redaktə addımını göstərir. `tutor-schedule-editor` eyni addımları sıfırdan başlayan vaxtlarla təqdim edir. `tutor-schedule-excel` faylın endirilməsini və endirilmiş cədvəlin ilk vərəqini ayrı fəsillərdə göstərir. Vərəqin çəkilişi üçün LibreOffice (soffice) və Poppler (pdftotext, pdftoppm) tələb olunur. Hər master öz MP4, SRT, VTT və fəsil metadata fayllarını saxlayır. Excel videosunun yayımı `faq_export_schedule` icazəsinə bağlıdır.
 
+## Kabinet filmləri (rol üzrə tam təqdimat, `films/`)
+
+Hər rolun kabinetini danışan adam kimi gəzdirən film. Şəkil adi işləyən lokal saytdan çəkilir:
+sol menyu, nişanlar, saytın öz seçim sahələri və brauzer çərçivəsi hər kadrda yerindədir
+(1920×1080, 30 kadr/san). Köhnə `role_tours/` yolu statik faylların bir hissəsini kəsdiyi üçün
+menyu və nişanlar kadrdan itirdi; yeni film üçün onu işlətməyin.
+
+1. **Baza.** Təmiz `ems_tourvid_*` bazasında ardıcıl işə salın (`manage.py shell < fayl`):
+   `role_tours/demo_university.py`, sonra `role_tours/demo_activity.py`. Bütün adlar uydurmadır.
+   Canlı zal tez köhnəlir — hər çəkilişdən əvvəl `manage.py seed_room_monitor_demo --room Z-101`.
+2. **Ssenari** `films/scripts/<rol>.json`: fəsil = bölmə, `say` = danışılan abzas, `{a}` = hərəkətin
+   üstünə düşməli söz, `do.a` = həmin sözdəki əməllər (siyahı `capture.cjs`-də «Ssenari əməlləri»).
+   Axıcılıq üçün: abzas əvvəlki fikrin davamı olsun, hər 3–4 saniyədə bir işarə qoyun.
+   `{menu:"Qrup"}` qrupu açmadan göstərir, `{read:px}` səhifəni oxunaqlı sürətlə aşağı aparır,
+   `"@seçici"` yalnız açıq bölmənin içində axtarır. Abzasa `"gap": 0.8` yazanda ondan sonra nəfəs fasiləsi olur.
+3. **Çəkiliş** (parol yalnız mühitdən):
+   `FILM_BASE=http://kabinet.localhost:8047 node films/capture.cjs films/scripts/ikt_rehber.json "$SHOTS"`.
+   Əvvəl `FILM_DRY=1` ilə yoxlayın (kadrsız, bütün səhvləri bir dəfəyə göstərir); `FILM_ONLY=jurnal,audit` yalnız həmin fəsilləri çəkir.
+   Alət hər kadrda menyunu, nişanları və açılmayan şəkilləri yoxlayır, nəticə `problems.txt`-dədir.
+4. **Yığım:** `python3 films/render.py films/scripts/ikt_rehber.json "$SHOTS" out/kabinet-film --engine edge`.
+   Qaralama üçün `edge` (pulsuz), yekun üçün `eleven`. Səs bütöv fəsil kimi bir dəfəyə yazılır ki,
+   intonasiya abzaslar arasında qırılmasın, `out/film-voice`-da saxlanılır: şəkil və ya `{a}`
+   işarəsinin yeri dəyişəndə kredit getmir, bir söz dəyişəndə isə bütün fəsil yenidən alınır
+   (təxminən 0,44 kredit/hərf) — mətni əvvəl `edge` ilə bitirin.
+   «yubanma» sətri kliklə sözün arası 2,2 saniyədən çox açılan yeri göstərir.
+5. **Qaydalar (sahibinin tələbi, 2026-12):** hər film slayd kimi «bu kabinetdə nələr edə bilərsiniz»
+   girişi ilə başlayır; danışıqda deyilən hər iş ekranda həqiqətən edilir, boş bölmə qalmır.
+   Yük bölgüsü (fənn təhvili, yarımqrup, patok, intensiv, təcili cədvəl düzəlişi) laborant,
+   kafedra müdiri və bütün dekanlıq filmlərində addım-addım göstərilir. Formaya FİN və başqa
+   şəxsiyyət nömrəsi yazılmır; ona görə yeni tələbə yaradılmır, yalnız forma izah olunur.
+   Birdəfəlik parol (`[data-rimc-done-password]`, `[data-rim-password-value]`) çəkilişdə avtomatik bulanıqlaşır.
+   `{"wait": N}` saniyədir. `{"innerScroll":{"sel":…,"axis":"x"}}` enli cədvəli (jurnal) yana sürüşdürür.
+   Filmin profil fəsli rol istifadəçisinin parolunu dəyişir: təkrar çəkilişdən əvvəl bazanı yenidən klonlayın.
+
 ## İşlətmə
 
 ```bash

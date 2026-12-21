@@ -11755,6 +11755,14 @@ msgctxt "profile.publish_notification"
 msgid "target_group_hint"
 msgstr "Select the user groups to send the notification to."
 
+#: apps/accounts/services/profile_actions.py
+msgid "notif_sent_success"
+msgstr "Notification sent."
+
+#: apps/accounts/services/profile_actions.py
+msgid "notif_no_recipients"
+msgstr "There are no recipients in the selected groups."
+
 #: apps/accounts/templates/accounts/profile/sections/_publish_notification.html:71
 msgctxt "profile.publish_notification"
 msgid "notif_title_label"

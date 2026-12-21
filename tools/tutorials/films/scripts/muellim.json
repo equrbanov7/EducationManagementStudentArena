@@ -1,0 +1,2842 @@
+{
+  "name": "tour-muellim",
+  "title": "Müəllim — kabinetə ümumi baxış",
+  "audience": "Müəllim",
+  "summary": "Müəllim kabineti başdan-başa: jurnal, sillabus, suallar, imtahan və yoxlama addım-addım, canlı.",
+  "role": "muellim",
+  "user": "muellim01",
+  "start": "/accounts/login/",
+  "chapters": [
+    {
+      "id": "intro",
+      "section": "dashboard",
+      "title": "Bu kabinetdə nələr edə bilərsiniz",
+      "covers": [],
+      "slide": {
+        "title": "Müəllim kabineti",
+        "role": "Müəllim",
+        "lead": "Bu kabinetdə nələr edə bilərsiniz",
+        "cards": [
+          {
+            "mark": "a",
+            "icon": "fa-book-open",
+            "title": "Elektron jurnal",
+            "text": "Dərs, davamiyyət və bal"
+          },
+          {
+            "mark": "b",
+            "icon": "fa-calendar-days",
+            "title": "Cədvəl və yük",
+            "text": "Həftəlik dərslər, illik saat"
+          },
+          {
+            "mark": "c",
+            "icon": "fa-file-lines",
+            "title": "Sillabus",
+            "text": "Hazırlamaq və təsdiqləmək"
+          },
+          {
+            "mark": "d",
+            "icon": "fa-folder-open",
+            "title": "Fənn qovluqları",
+            "text": "Material və ev tapşırığı"
+          },
+          {
+            "mark": "e",
+            "icon": "fa-circle-question",
+            "title": "Sual bankı",
+            "text": "Test və final sualları"
+          },
+          {
+            "mark": "f",
+            "icon": "fa-laptop-file",
+            "title": "İmtahanlar",
+            "text": "Yaratmaq və canlı keçirmək"
+          },
+          {
+            "mark": "g",
+            "icon": "fa-list-check",
+            "title": "Yoxlama",
+            "text": "Yazılı işlər və nəticələr"
+          },
+          {
+            "mark": "h",
+            "icon": "fa-bullhorn",
+            "title": "Bildiriş",
+            "text": "Qrupa xəbər göndərmək"
+          },
+          {
+            "mark": "i",
+            "icon": "fa-envelope-open-text",
+            "title": "Müraciətlər",
+            "text": "Texniki problem və suallar"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "{o}Salam! Bu videoda müəllim kabinetini birlikdə işlədəcəyik. Əvvəlcə qısaca deyim, burada nələr edə bilərsiniz. {a}Elektron jurnala dərs, qayıb və bal yazırsınız, {b}cədvəlinizi və dərs yükünüzü izləyirsiniz, {c}sillabus hazırlayırsınız.",
+          "do": {}
+        },
+        {
+          "say": "{d}Material və ev tapşırığı verirsiniz, {e}sual bankı yığıb final suallarını göndərirsiniz, {f}imtahan yaradıb canlı keçirirsiniz. {g}Yazılı işləri yoxlayırsınız, {h}qrupa bildiriş göndərirsiniz, {i}lazım olanda universitetə müraciət yazırsınız. İndi hamısını bir-bir edək.",
+          "do": {}
+        }
+      ]
+    },
+    {
+      "id": "login",
+      "section": "login",
+      "title": "Kabinetə daxil olmaq",
+      "covers": [],
+      "beats": [
+        {
+          "say": "{a}Giriş səhifəsindən başlayaq. {b}Siz «Müəllim və əməkdaş girişi»ni seçirsiniz. {c}Şifrənizi unutmusunuzsa, narahat olmayın, bu keçidə basın. {d}E-poçtunuzu yazırsınız, {e}altı rəqəmli kod gəlir və yeni şifrə təyin edirsiniz. {f}Biz isə girişə qayıdaq.",
+          "do": {
+            "a": [
+              {
+                "glide": {
+                  "x": 672,
+                  "y": 330
+                }
+              }
+            ],
+            "b": [
+              {
+                "click": "a:has-text(\"Müəllim və əməkdaş girişi\") >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "click": "a.auth-forget-password-link"
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#id_email",
+                  "text": "gunel@numune.test",
+                  "step": 2
+                }
+              }
+            ],
+            "e": [
+              {
+                "point": "button.register-submit-btn"
+              }
+            ],
+            "f": [
+              {
+                "click": "a.register-secondary-btn"
+              },
+              {
+                "click": "a:has-text(\"Müəllim və əməkdaş girişi\") >> nth=0"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Universitetin verdiyi istifadəçi adını və {b}şifrəni yazıram, {c}«Daxil ol». Ortaq kompüterdəsinizsə, «Məni yadda saxla»nı işarələməyin.",
+          "do": {
+            "a": [
+              {
+                "type": {
+                  "sel": "#id_username",
+                  "text": "muellim01"
+                }
+              }
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#id_password",
+                  "text": "$PAROL",
+                  "step": 2
+                }
+              }
+            ],
+            "c": [
+              {
+                "click": "button.auth-submit-btn"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}İlk girişdə sistem çatışmayan məlumatlarınızı soruşa bilər: {b}FİN kod və {c}mobil nömrə. Onlar rəsmi sənədlər və hesabın bərpası üçün lazımdır. {d}Əlinizin altında deyilsə, «Hələlik keç» deyib sonra doldurursunuz.",
+          "do": {
+            "a": [
+              {
+                "glide": {
+                  "x": 960,
+                  "y": 300
+                }
+              }
+            ],
+            "b": [
+              {
+                "point": "text=/FİN kod/ >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": "text=/Mobil telefon/ >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "click": ":is(a,button):has-text(\"Hələlik keç\") >> nth=0"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "section": "dashboard",
+      "title": "Kabinetlə tanışlıq",
+      "covers": [
+        "dashboard"
+      ],
+      "beats": [
+        {
+          "say": "{a}Budur, müəllim kabineti. Gəlin bir iş gününü birlikdə keçək və hər şeyi elə burada, canlı edək: {b}dərsi jurnala yazacağıq, {c}sillabusu hazırlayacağıq, {d}imtahan yaradacağıq və {e}tələbə işlərini yoxlayacağıq.",
+          "do": {
+            "a": [
+              {
+                "read": 120
+              }
+            ],
+            "b": [
+              "top",
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[href^=\"/jurnal/\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"syllabus-list\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "d": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"my-exams\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "e": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"pending-review\"]",
+                  "fx": 0.4
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "Səhər kabineti açanda {a}ana səhifə sizə günü danışır: {b}neçə jurnalınız var, {c}dərs yükünüz neçə saatdır, {d}növbəti dərs saat neçədə və hansı otaqdadır. {e}Midterm balını yazmaq üçün son tarix də buradadır, {f}iyirmi yeddi dekabr.",
+          "do": {
+            "a": [
+              "top",
+              {
+                "glide": {
+                  "x": 700,
+                  "y": 300
+                }
+              }
+            ],
+            "b": [
+              {
+                "point": "@.ems-kpi >> nth=1"
+              }
+            ],
+            "c": [
+              {
+                "point": "@.ems-kpi >> nth=2"
+              }
+            ],
+            "d": [
+              {
+                "point": {
+                  "sel": "@.dash-lesson >> nth=0",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "e": [
+              {
+                "point": {
+                  "sel": "@.dash-card:has-text(\"Midterm\") >> nth=0",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "f": [
+              {
+                "glide": {
+                  "x": 1060,
+                  "y": 420
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "survey",
+      "section": "surveys-inbox",
+      "title": "Sorğunu doldurmaq",
+      "covers": [
+        "surveys-inbox"
+      ],
+      "beats": [
+        {
+          "say": "{a}Yuxarıdakı mavi zolaq bildirir ki, sizi bir sorğu gözləyir. {b}İki dəqiqəlik işdir, gəlin əvvəlcə onu bitirək. {c}Ballarla cavab veririk, {d}sonra bir neçə söz yazırıq.",
+          "do": {
+            "a": [
+              "top",
+              {
+                "point": {
+                  "sel": ".svn__go",
+                  "ring": true
+                }
+              }
+            ],
+            "b": [
+              {
+                "click": ".svn__go"
+              }
+            ],
+            "c": [
+              {
+                "click": ".svf-likert__opt >> nth=4"
+              },
+              {
+                "click": ".svf-likert__opt >> nth=8"
+              }
+            ],
+            "d": [
+              {
+                "click": ".svf-yesno__opt >> nth=0"
+              },
+              {
+                "type": {
+                  "sel": "textarea.svf-text",
+                  "text": "Çap üçün ikinci printer lazımdır.",
+                  "step": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Göndərdik. {b}Təşəkkür pəncərəsi çıxıbsa, deməli, cavabınız çatıb. {c}Kabinetə qayıdırıq, {d}zolaq da yoxa çıxdı.",
+          "do": {
+            "a": [
+              {
+                "click": ".svf-submit__btn"
+              }
+            ],
+            "b": [
+              {
+                "expect": "Təşəkkür edirik"
+              }
+            ],
+            "c": [
+              {
+                "click": "a:has-text(\"Kabinetə qayıt\")"
+              }
+            ],
+            "d": [
+              {
+                "expect": {
+                  "sel": ".svn__go",
+                  "gone": true
+                }
+              },
+              {
+                "glide": {
+                  "x": 900,
+                  "y": 200
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "first",
+      "section": "journal",
+      "title": "Yeni fənn: boş jurnal və sillabus",
+      "covers": [
+        "journal",
+        "syllabus-list"
+      ],
+      "beats": [
+        {
+          "say": "İndi isə {a}hər gün işlətdiyiniz bölmə, elektron jurnal. O, ayrıca tabda açılır. {b}Yükünüzdəki bütün fənlər buradadır. {c}Fərz edək ki, sizə yenicə fənn verilib: əməliyyat sistemləri, İT iki yüz əlli iki qrupu. {d}Keçirilmiş dərs hələ sıfırdır. {e}Jurnalı açıram.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "href": "/jurnal/"
+                }
+              }
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 600,
+                  "y": 420
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": {
+                  "sel": "tr:has-text(\"Əməliyyat\") >> nth=0",
+                  "fx": 0.2
+                }
+              }
+            ],
+            "d": [
+              {
+                "point": "tr:has-text(\"Əməliyyat\") >> text=/keçirilmiş: 0/ >> nth=0"
+              }
+            ],
+            "e": [
+              {
+                "click": "tr:has-text(\"Əməliyyat\") a.jl-open-btn >> nth=0"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Tələbələr yerindədir, {b}amma nə mövzu var, nə də dərs. {c}Yuxarıdakı sarı zolaq da bunu deyir: sillabus yazılmayıb. {d}İş ondan başlayır, «Sillabus yarat».",
+          "do": {
+            "a": [
+              {
+                "point": {
+                  "sel": ".jd2-table tbody tr >> nth=1",
+                  "fx": 0.2
+                }
+              }
+            ],
+            "b": [
+              {
+                "point": "text=/Hələ mövzu/ >> nth=0"
+              }
+            ],
+            "c": [
+              "top",
+              {
+                "point": ".jd2-sylbar__title >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "click": "[data-jd-syl-cta] >> nth=0"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Sillabus yarandı və redaktor açıldı. {b}Solda bölmələr var, {c}sağda isə nəyin çatmadığı yazılır. {d}Fənnin təsvirini və {e}məqsədini yazıram. {f}«Həftəlik mövzular»da hər həftənin mövzusunu daxil edirsiniz, {g}sonra jurnal onları sizə özü təklif edəcək.",
+          "do": {
+            "a": [
+              "top",
+              {
+                "point": "@.syl-step >> nth=0"
+              }
+            ],
+            "b": [
+              {
+                "point": "@.syl-step >> nth=3"
+              }
+            ],
+            "c": [
+              {
+                "point": "@button.syl-issue >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "click": "@.syl-step >> nth=1"
+              },
+              {
+                "type": {
+                  "sel": "#syl-desc",
+                  "text": "Fənn əməliyyat sisteminin quruluşunu öyrədir: proseslər, yaddaş, fayl sistemi və təhlükəsizlik. Tələbə Linux mühitində sərbəst işləyir.",
+                  "step": 6
+                }
+              }
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": "#syl-goal",
+                  "text": "Tələbə sistemin resursları necə idarə etdiyini izah edə və praktikada tətbiq edə bilir.",
+                  "step": 6
+                }
+              }
+            ],
+            "f": [
+              {
+                "click": "@.syl-step >> nth=3"
+              }
+            ],
+            "g": [
+              {
+                "type": {
+                  "sel": "@input.syl-input--sm >> nth=0",
+                  "text": "Əməliyyat sisteminin vəzifələri",
+                  "step": 3
+                }
+              },
+              {
+                "type": {
+                  "sel": "@input.syl-input--sm >> nth=1",
+                  "text": "Proseslər və axınlar",
+                  "step": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "Hamısını bir oturuma bitirmək lazım deyil. {a}«Qaralama saxla» deyirəm və {b}jurnala qayıdıram. {c}Zolaq indi başqa söz deyir: sillabus qaralamadır. {d}«Qaralamanı tamamla» sizi qaldığınız yerə aparır.",
+          "do": {
+            "a": [
+              {
+                "click": "button.syl-bottombar__save"
+              }
+            ],
+            "b": [
+              "closeTab",
+              {
+                "click": "tr:has-text(\"Əməliyyat\") a.jl-open-btn >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": ".jd2-sylbar__title >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "point": "[data-jd-syl-cta] >> nth=0"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "draft",
+      "section": "syllabus-editor",
+      "title": "Qaralamanı tamamlamaq",
+      "covers": [
+        "journal",
+        "syllabus-list"
+      ],
+      "beats": [
+        {
+          "say": "{a}Başqa jurnalda da belə yarımçıq sillabus qalıb, {b}KE iki yüz qırx bir, diskret riyaziyyat. {c}Gəlin onu axıra çatdıraq. {d}Eyni fənni o biri qrupda artıq yazmısınız, təzədən yazmağa dəyməz. {e}«Mövcud sillabusdan istifadə et».",
+          "do": {
+            "a": [
+              "closeTab"
+            ],
+            "b": [
+              {
+                "click": "tr:has-text(\"KE-241\"):has-text(\"Diskret\") a.jl-open-btn >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "click": "[data-jd-syl-cta] >> nth=0"
+              }
+            ],
+            "d": [
+              "top",
+              {
+                "point": "@.syl-step >> nth=3"
+              }
+            ],
+            "e": [
+              {
+                "click": "button:has-text(\"Mövcud sillabusdan istifadə et\") >> nth=-1"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Mənbə KE iki yüz əlli bir qrupunun sillabusudur. {b}«Kopyala və uyğunlaşdır» deyirəm və {c}bütün bölmələr doldu. {d}Həftəlik mövzulara baxıb, lazım olsa, dəyişirik.",
+          "do": {
+            "a": [
+              {
+                "point": {
+                  "sel": ".syl-reuse__src >> nth=0",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "b": [
+              {
+                "click": "button:has-text(\"Kopyala və uyğunlaşdır\")"
+              }
+            ],
+            "c": [
+              {
+                "expect": {
+                  "sel": "@.syl-step"
+                }
+              },
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 320
+                }
+              }
+            ],
+            "d": [
+              {
+                "click": "@.syl-step >> nth=3"
+              },
+              {
+                "read": 200
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Yekun görünüş»də sənəd tələbənin görəcəyi kimi açılır. {b}Hər şey yerindədirsə, {c}«Təsdiqlə» basırıq, {d}bir də təsdiq edirik. {e}Sillabus hazırdır. Hazırda təsdiq dərhal verilir, iki min iyirmi yeddi, iyirmi səkkizinci tədris ilindən isə onu kafedra müdiri təsdiqləyəcək.",
+          "do": {
+            "a": [
+              {
+                "click": "button:has-text(\"Yekun görünüş\") >> nth=-1"
+              }
+            ],
+            "b": [
+              {
+                "read": 220
+              }
+            ],
+            "c": [
+              {
+                "click": ".syl-bottombar__submit"
+              }
+            ],
+            "d": [
+              {
+                "click": "button.syl-btn--primary:has-text(\"Təsdiqlə\") >> nth=-1"
+              }
+            ],
+            "e": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 260
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Jurnala bir də baxaq: {b}zolaq yoxa çıxıb, {c}«Sillabusa bax» isə sənədi elə burada, jurnaldan çıxmadan açır.",
+          "do": {
+            "a": [
+              "closeTab",
+              {
+                "click": "tr:has-text(\"KE-241\"):has-text(\"Diskret\") a.jl-open-btn >> nth=0"
+              }
+            ],
+            "b": [
+              "top",
+              {
+                "expect": {
+                  "sel": ".jd2-sylbar",
+                  "gone": true
+                }
+              }
+            ],
+            "c": [
+              {
+                "click": "button:has-text(\"Sillabusa bax\") >> nth=0"
+              },
+              {
+                "glide": {
+                  "x": 1100,
+                  "y": 400
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "journal",
+      "section": "journal",
+      "title": "Jurnala dərs yazmaq",
+      "covers": [
+        "journal"
+      ],
+      "beats": [
+        {
+          "say": "{a}İndi dərs yazaq. {b}KE iki yüz əlli bir qrupunun jurnalını açıram. {c}Yuxarıda keçdiyiniz saatlar görünür: {d}altmış saatdan əlli altısı keçilib. {e}Solda sillabusdakı mövzular, {f}sağda isə tələbələr və dərslər var.",
+          "do": {
+            "a": [
+              {
+                "key": "Escape"
+              },
+              "closeTab"
+            ],
+            "b": [
+              {
+                "click": "a.jl-open-btn >> nth=-1"
+              }
+            ],
+            "c": [
+              "top",
+              {
+                "point": "text=/Mühazirə · keçirilib/ >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "point": "text=/Keçirilmiş: 56/ >> nth=0"
+              }
+            ],
+            "e": [
+              {
+                "point": "text=/TƏQVİM PLANI/i >> nth=0"
+              }
+            ],
+            "f": [
+              {
+                "point": ".jd2-table thead th >> nth=1"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Yeni dərs» deyirəm. {b}Tarixi yazıram, on yeddi dekabr. {c}Keçmişə hazırda ən çoxu yeddi gün yazmaq olur, bazar günü isə dərs yazılmır. Bu müddət gələn illərdə dəyişə bilər, {d}ona görə tarixin altındakı qeydə həmişə baxın.",
+          "do": {
+            "a": [
+              {
+                "click": ".jd2-newlesson-btn"
+              }
+            ],
+            "b": [
+              {
+                "clear": "#jd-lesson-date"
+              },
+              {
+                "type": {
+                  "sel": "#jd-lesson-date",
+                  "text": "17.12.2026"
+                }
+              },
+              {
+                "key": "Tab"
+              }
+            ],
+            "c": [
+              {
+                "point": "text=/Keçmiş tarixə dərs/ >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "point": {
+                  "sel": "text=/Keçmiş tarixə dərs/ >> nth=0",
+                  "fx": 0.8
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Mövzunu sistem sillabusdan özü təklif edir, {b}siyahıda planın qalan mövzuları da var. {c}Plandan kənar, yeni mövzu keçmisinizsə, {d}onu altındakı xanaya özünüz yazırsınız.",
+          "do": {
+            "a": [
+              {
+                "point": "form:has(#jd-lesson-date) .dropdown-toggle >> nth=0"
+              }
+            ],
+            "b": [
+              {
+                "click": "form:has(#jd-lesson-date) .dropdown-toggle >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "click": "form:has(#jd-lesson-date) .dropdown-toggle >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "input[name=lesson_topic_custom]",
+                  "text": "Heş cədvəllər: əlavə məşq",
+                  "step": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Dərsin tipi seminardır. {b}İndi saat: {c}tam dərs iki saatdır, yarım dərs bir saat. {d}«Passiv» odur ki, saat yazılır, amma keçirilmiş saata və yükə düşmür, davamiyyət də yazılmır. {e}İki saat seçirəm.",
+          "do": {
+            "a": [
+              {
+                "pick": {
+                  "sel": "form:has(#jd-lesson-date) .dropdown-toggle >> nth=1",
+                  "option": "Seminar"
+                }
+              }
+            ],
+            "b": [
+              {
+                "click": "form:has(#jd-lesson-date) .dropdown-toggle >> nth=2"
+              }
+            ],
+            "c": [
+              {
+                "point": ".dropdown-menu.show >> text=/^1$/ >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "point": ".dropdown-menu.show >> text=/Passiv/ >> nth=0"
+              }
+            ],
+            "e": [
+              {
+                "click": ".dropdown-menu.show >> text=/^2$/ >> nth=0"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Korpusu və {b}otağı da göstərirəm, iki yüz on. {c}«Tətbiq et», və {d}yeni sütun cədvəldə göründü.",
+          "do": {
+            "a": [
+              {
+                "pick": {
+                  "sel": "form:has(#jd-lesson-date) .dropdown-toggle >> nth=4",
+                  "option": "Əsas bina"
+                }
+              }
+            ],
+            "b": [
+              {
+                "pick": {
+                  "sel": "form:has(#jd-lesson-date) .dropdown-toggle >> nth=5",
+                  "option": "Otaq 210"
+                }
+              }
+            ],
+            "c": [
+              {
+                "click": "button.jd2-apply-btn"
+              }
+            ],
+            "d": [
+              {
+                "expect": "Dərs əlavə edildi"
+              },
+              {
+                "point": "th.jd2-th-lesson:has-text(\"17.12\") >> nth=0"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "edit",
+      "section": "journal",
+      "title": "Dərsi düzəltmək, günü və otağı dəyişmək",
+      "covers": [
+        "journal"
+      ],
+      "beats": [
+        {
+          "say": "Tutaq ki, tarixdə səhv etmişəm, dərs on doqquzunda olub. {a}Sütunun yanındakı qələmə basıram, {b}həmin pəncərə açılır. {c}Günü düzəldirəm, {d}otağı da dəyişirəm, iki yüz on dörd, və {e}«Tətbiq et». {f}Dərs yeni gününə keçdi.",
+          "do": {
+            "a": [
+              {
+                "click": "th.jd2-th-lesson:has-text(\"17.12\") .jd2-th-edit >> nth=0"
+              }
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 672,
+                  "y": 200
+                }
+              }
+            ],
+            "c": [
+              {
+                "clear": "#jd-lesson-date"
+              },
+              {
+                "type": {
+                  "sel": "#jd-lesson-date",
+                  "text": "19.12.2026"
+                }
+              },
+              {
+                "key": "Tab"
+              }
+            ],
+            "d": [
+              {
+                "pick": {
+                  "sel": "form:has(#jd-lesson-date) .dropdown-toggle >> nth=5",
+                  "option": "Otaq 214"
+                }
+              }
+            ],
+            "e": [
+              {
+                "click": "button.jd2-apply-btn"
+              }
+            ],
+            "f": [
+              {
+                "expect": {
+                  "sel": "th.jd2-th-lesson:has-text(\"19.12\")"
+                }
+              },
+              {
+                "point": "th.jd2-th-lesson:has-text(\"19.12\") >> nth=0"
+              }
+            ]
+          }
+        },
+        {
+          "say": "Vaxta fikir verin. {a}Dərsi açandan sonra on beş dəqiqə ərzində {b}onu düzəldə, ya da {c}«Dərsi sil» ilə silə bilərsiniz. {d}Bu vaxt keçəndən sonra düzəliş yalnız RİM-dən keçir.",
+          "do": {
+            "a": [
+              {
+                "point": "th.jd2-th-lesson:has-text(\"19.12\") .jd2-th-edit >> nth=0"
+              }
+            ],
+            "b": [
+              {
+                "click": "th.jd2-th-lesson:has-text(\"19.12\") .jd2-th-edit >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": "button:has-text(\"Dərsi sil\") >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "click": "button.jd2-cancel-btn"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Passiv dərs də belə yazılır: {b}tarix, {c}saat yerinə «Passiv», {d}«Tətbiq et». {e}Bənövşəyi sütun odur. Xanalarında bal yoxdur, {f}saatı isə yuxarıda ayrıca sayılır.",
+          "do": {
+            "a": [
+              {
+                "click": ".jd2-newlesson-btn"
+              }
+            ],
+            "b": [
+              {
+                "clear": "#jd-lesson-date"
+              },
+              {
+                "type": {
+                  "sel": "#jd-lesson-date",
+                  "text": "16.12.2026"
+                }
+              },
+              {
+                "key": "Tab"
+              }
+            ],
+            "c": [
+              {
+                "pick": {
+                  "sel": "form:has(#jd-lesson-date) .dropdown-toggle >> nth=2",
+                  "option": "Passiv · 2"
+                }
+              }
+            ],
+            "d": [
+              {
+                "click": "button.jd2-apply-btn"
+              }
+            ],
+            "e": [
+              {
+                "expect": "Dərs əlavə edildi"
+              },
+              {
+                "point": "th.jd2-th-lesson:has-text(\"16.12\") >> nth=0"
+              }
+            ],
+            "f": [
+              "top",
+              {
+                "point": "text=/Passiv: 2/ >> nth=0"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "marks",
+      "section": "journal",
+      "title": "Davamiyyət və qiymət",
+      "covers": [
+        "journal"
+      ],
+      "beats": [
+        {
+          "say": "Davamiyyəti bir-bir yazmağa ehtiyac yoxdur. {a}Sütunun başındakı «i/e» düyməsini basıram və {b}hamı iştirak edib kimi qeyd olunur. {c}Sonra yalnız fərqli olanları düzəldirəm.",
+          "do": {
+            "a": [
+              {
+                "click": ".jd2-table thead th.jd2-th-lesson >> nth=0 >> button:has-text(\"i/e\")"
+              }
+            ],
+            "b": [
+              {
+                "point": ".jd2-table tbody tr >> nth=3 >> .dropdown-toggle >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": ".jd2-table tbody tr >> nth=5 >> .dropdown-toggle >> nth=0"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Bu tələbə yaxşı cavab verdi, {b}doqquz yazıram. {c}Növbətisi dərsə gəlməyib, {d}ona «q/b» qoyuram. {e}«Yadda saxla», {f}vəssalam, jurnal saxlanıldı. Tələbə bunu öz kabinetində dərhal görür.",
+          "do": {
+            "a": [
+              {
+                "point": ".jd2-table tbody tr >> nth=1 >> .dropdown-toggle >> nth=0"
+              }
+            ],
+            "b": [
+              {
+                "pick": {
+                  "sel": ".jd2-table tbody tr >> nth=1 >> .dropdown-toggle >> nth=0",
+                  "option": "9"
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": ".jd2-table tbody tr >> nth=2 >> .dropdown-toggle >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "pick": {
+                  "sel": ".jd2-table tbody tr >> nth=2 >> .dropdown-toggle >> nth=0",
+                  "option": "q/b"
+                }
+              }
+            ],
+            "e": [
+              {
+                "click": ".jd2-save-btn"
+              }
+            ],
+            "f": [
+              {
+                "expect": "Jurnal yadda saxlanıldı"
+              }
+            ]
+          }
+        },
+        {
+          "say": "Səhv yazmısınızsa, narahat olmayın, {a}balı dərs bitənədək dəyişə bilərsiniz, qayıb isə on beş dəqiqədən sonra kilidlənir. {b}Sonradan düzəliş lazım olsa, RİM-ə müraciət edirsiniz. {c}«Tarixçə» isə kimin nəyi, nə vaxt dəyişdiyini göstərir.",
+          "do": {
+            "a": [
+              {
+                "point": "text=/15 dəqiqə sonra kilidlənir/ >> nth=0"
+              }
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 700,
+                  "y": 420
+                }
+              }
+            ],
+            "c": [
+              "top",
+              {
+                "click": "button.jd2-history-btn"
+              },
+              {
+                "glide": {
+                  "x": 1200,
+                  "y": 420
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Növbəti tab «Midterm»dir, {b}aralıq imtahanın balı, sıfırdan otuza qədər. {c}«Yekun qiymət»də isə hər şey bir yerə yığılır: {d}davamiyyət, midterm, seminar və {e}imtahana qədər bal. {f}Qırmızı sətir odur ki, qayıb həddi keçilib və tələbə imtahana buraxılmır.",
+          "do": {
+            "a": [
+              {
+                "key": "Escape"
+              },
+              {
+                "click": "#jd-tab-kollokvium"
+              }
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 800,
+                  "y": 420
+                }
+              }
+            ],
+            "c": [
+              {
+                "click": "#jd-tab-yekun"
+              }
+            ],
+            "d": [
+              {
+                "point": "text=/^DAVAMİYYƏT/i >> nth=-1"
+              }
+            ],
+            "e": [
+              {
+                "point": "text=/İMTAHANA QƏDƏR BAL/i >> nth=-1"
+              }
+            ],
+            "f": [
+              {
+                "point": "text=/imtahana buraxılmır/i >> nth=0"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lock",
+      "section": "applications",
+      "title": "Kilidli xanadan müraciət",
+      "covers": [
+        "journal",
+        "applications"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Qiymətləndirmə»yə qayıdıram. {b}Köhnə xanaların yanında kiçik kilid var. {c}Üstünə basanda sistem deyir ki, bal nə vaxt yazılıb və niyə bağlanıb. {d}Düzəliş lazımdırsa, elə buradan «RİM-ə müraciət yaz» deyirsiniz.",
+          "do": {
+            "a": [
+              {
+                "click": "#jd-tab-grid"
+              }
+            ],
+            "b": [
+              {
+                "point": "[data-jd-lock=score] >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "click": "[data-jd-lock=score] >> nth=0"
+              },
+              {
+                "glide": {
+                  "x": 700,
+                  "y": 330
+                }
+              }
+            ],
+            "d": [
+              {
+                "click": "#emsConfirmOkBtn"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Müraciətin növü seçilib, {b}tələbə, fənn və dərsin tarixi də mətndə hazırdır. {c}Sizə düzgün balı və səbəbi yazmaq qalır. {d}Göndərirəm, {e}müraciət açıldı, {f}bağlayıram və siyahıda da görünür.",
+          "do": {
+            "a": [
+              {
+                "point": {
+                  "sel": ".apx-option:has-text(\"Texniki problem\") >> nth=0",
+                  "fx": 0.3
+                }
+              }
+            ],
+            "b": [
+              {
+                "point": {
+                  "sel": "#apx-body",
+                  "fy": 0.3
+                }
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#apx-body",
+                  "text": "9 bal",
+                  "after": "Düzgün qeyd: "
+                }
+              },
+              {
+                "type": {
+                  "sel": "#apx-body",
+                  "text": "balı səhvən başqa sətrə yazmışam.",
+                  "after": "Səbəb: ",
+                  "step": 2
+                }
+              }
+            ],
+            "d": [
+              {
+                "click": "button:has-text(\"Müraciəti göndər\")"
+              }
+            ],
+            "e": [
+              {
+                "glide": {
+                  "x": 960,
+                  "y": 420
+                }
+              }
+            ],
+            "f": [
+              {
+                "click": ".apx-modal__close"
+              },
+              {
+                "point": {
+                  "sel": ".apx-row >> nth=0",
+                  "fx": 0.3
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "schedule",
+      "section": "my-schedule",
+      "title": "Cədvəl və keçilmiş dərslər",
+      "covers": [
+        "my-schedule",
+        "lessons-log"
+      ],
+      "beats": [
+        {
+          "say": "{a}Jurnalı bağlayıb kabinetə qayıdırıq. {b}«Dərs cədvəli» həftənizi göstərir: {c}dərsin üstünə basanda qrup, vaxt və otaq açılır. {d}Üst və alt həftəni də {e}buradan dəyişirsiniz.",
+          "do": {
+            "a": [
+              "closeTab",
+              "closeTab"
+            ],
+            "b": [
+              {
+                "nav": {
+                  "section": "my-schedule"
+                }
+              },
+              "top"
+            ],
+            "c": [
+              {
+                "click": "@.smtx-card >> nth=0"
+              },
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 360
+                }
+              }
+            ],
+            "d": [
+              {
+                "key": "Escape"
+              }
+            ],
+            "e": [
+              {
+                "click": "@a.sgx-weekpill >> nth=1"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Keçilmiş dərslər» sizin hesabatınızdır: {b}neçə dərs, {c}neçə saat, orta iştirak nə qədərdir. {d}Aşağıda dərslər günlərlə düzülüb. {e}Bir qrupu seçək, {f}hazır siyahını isə «Hesabatı yüklə» ilə fayl kimi götürürsünüz.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "lessons-log"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "@.ems-kpi >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": "@.ems-kpi >> nth=1"
+              }
+            ],
+            "d": [
+              {
+                "read": 320
+              }
+            ],
+            "e": [
+              "top",
+              {
+                "pick": {
+                  "sel": "@.bootstrap-single-select__toggle >> nth=1",
+                  "option": "KE-251"
+                }
+              }
+            ],
+            "f": [
+              {
+                "point": "@a:has-text(\"Hesabatı yüklə\")"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "workload",
+      "section": "my-workload",
+      "title": "Dərs yükünü təsdiqləmək",
+      "covers": [
+        "my-workload"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Dərs yüküm»də kafedranın sizə ayırdığı saatlar var: {b}illik cəm üç yüz saat, {c}fənlər və qruplar. {d}Yoxlayırsınız, hər şey düzdürsə, {e}«Yükü təsdiqlə» deyirsiniz.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "my-workload"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "@.wlm-kpi >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": "@td:has-text(\"KE-251\") >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 460
+                }
+              }
+            ],
+            "e": [
+              {
+                "click": "@button:has-text(\"Yükü təsdiqlə\")"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Təsdiqləyirəm və {b}yuxarıda qeyd göründü. {c}Uyğunsuzluq varsa, «Etiraz bildir» açırsınız: {d}fənni, {e}səbəbi seçib izah yazırsınız, kafedra müdiri və dekanlıq onu görür. {f}Mənim etirazım yoxdur, pəncərəni bağlayıram.",
+          "do": {
+            "a": [
+              {
+                "click": "#emsConfirmOkBtn"
+              }
+            ],
+            "b": [
+              {
+                "expect": "təsdiqləmisiniz"
+              }
+            ],
+            "c": [
+              {
+                "click": "@button:has-text(\"Etiraz bildir\")"
+              }
+            ],
+            "d": [
+              {
+                "point": ".ems-dialog .dropdown-toggle >> nth=0"
+              }
+            ],
+            "e": [
+              {
+                "point": ".ems-dialog .dropdown-toggle >> nth=1"
+              },
+              {
+                "point": "#wlObjectionDialog-text"
+              }
+            ],
+            "f": [
+              {
+                "click": ".ems-dialog button:has-text(\"Ləğv et\") >> nth=-1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "syllabus",
+      "section": "syllabus-list",
+      "title": "Sillabuslar siyahısı",
+      "covers": [
+        "syllabus-list"
+      ],
+      "beats": [
+        {
+          "say": "{a}Yazdığınız bütün sillabuslar bir yerdə, «Sillabuslar»dadır. {b}Dördü təsdiqlənib, {c}biri hələ qaralamadır, elə bayaq başladığımız əməliyyat sistemləri. {d}Buradan da «Davam et» ilə işə qayıdırsınız.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "syllabus-list"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "@.syl-kpi >> nth=1"
+              }
+            ],
+            "c": [
+              {
+                "click": "@.syl-chip:has-text(\"Qaralama\")"
+              }
+            ],
+            "d": [
+              {
+                "point": "@:is(a,button):has-text(\"Davam et\") >> nth=0"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "folders",
+      "section": "subject-folders",
+      "title": "Material və ev tapşırığı",
+      "covers": [
+        "subject-folders"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Fənn qovluqları»nda tələbələrə verdiyiniz materiallar yerləşir. {b}Verilənlərin strukturu qovluğunu açıram. {c}Mövzular üzrə mühazirələr və tapşırıqlar buradadır.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "subject-folders"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "click": "@a.sfc-card__open >> nth=-1"
+              }
+            ],
+            "c": [
+              "top",
+              {
+                "read": 240
+              }
+            ]
+          }
+        },
+        {
+          "say": "Yeni ev tapşırığı verək. {a}«Ev tapşırığı əlavə et», {b}başlıq, {c}sonra tapşırığın şərti. {d}Cavabı mətn və ya fayl kimi göndərməyə icazə veririk və {e}yadda saxlayırıq.",
+          "do": {
+            "a": [
+              "top",
+              {
+                "click": "button:has-text(\"Ev tapşırığı əlavə et\")"
+              }
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#sfHwTitle",
+                  "text": "Növbə və yığın",
+                  "step": 2
+                }
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#sfHwText",
+                  "text": "Hər struktura gündəlik həyatdan iki nümunə yazın.",
+                  "step": 2
+                }
+              }
+            ],
+            "d": [
+              {
+                "point": "label.sfc-check >> nth=0"
+              }
+            ],
+            "e": [
+              {
+                "click": ".ems-dialog button:has-text(\"Yadda saxla\") >> nth=-1"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Tapşırıq qovluqda göründü və {b}qrupa bildiriş getdi. {c}Mühazirəni də yükləyək: «Material əlavə et», {d}başlıq, {e}fayl. {f}«Dərhal dərc et»i işarələyirəm ki, tələbələr görsün, və {g}saxlayıram. {h}Material yerindədir.",
+          "do": {
+            "a": [
+              {
+                "expect": "Növbə və yığın"
+              }
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 800,
+                  "y": 380
+                }
+              }
+            ],
+            "c": [
+              "top",
+              {
+                "click": ":is(a,button):has-text(\"Material əlavə et\") >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#sfMatTitle",
+                  "text": "Yığın və növbə: mühazirə",
+                  "step": 2
+                }
+              }
+            ],
+            "e": [
+              {
+                "upload": {
+                  "sel": "#sfMatFile",
+                  "file": "../files/muhazire-yigin.docx",
+                  "fx": 0.12
+                }
+              }
+            ],
+            "f": [
+              {
+                "click": ".ems-dialog input[name=is_published]"
+              }
+            ],
+            "g": [
+              {
+                "click": ".ems-dialog button:has-text(\"Yadda saxla\") >> nth=-1"
+              }
+            ],
+            "h": [
+              {
+                "expect": "Yığın və növbə: mühazirə"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "section": "question-bank",
+      "title": "Sual bankı",
+      "covers": [
+        "question-bank"
+      ],
+      "beats": [
+        {
+          "say": "İmtahana hazırlıq suallardan başlayır. {a}«Sual bankı»nda yeni bank yaradaq: {b}adını yazıram, {c}format test, dil Azərbaycan dili. {d}«Bank yarat», {e}hazırdır.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "question-bank"
+                }
+              },
+              "top",
+              {
+                "click": "@button:has-text(\"Yeni bank\")"
+              }
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#bankName",
+                  "text": "Alqoritmlər: təkrar",
+                  "step": 2
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": "#bankFormat + .dropdown .dropdown-toggle, .ems-dialog .dropdown-toggle >> nth=1"
+              }
+            ],
+            "d": [
+              {
+                "click": "button:has-text(\"Bank yarat\")"
+              }
+            ],
+            "e": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 320
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Mövcud bankın içinə də baxaq. {b}«Sual əlavə et» deyirəm, {c}sualı yazıram, {d}iki variant verirəm və {e}düzgün olanı işarələyirəm. {f}Saxlayırıq, {g}sual bankdadır.",
+          "do": {
+            "a": [
+              {
+                "goto": "question-bank"
+              },
+              {
+                "click": "@tr:has-text(\"Alqoritmlər: test sualları\") >> a.ems-btn:has-text(\"Suallar\")"
+              }
+            ],
+            "b": [
+              {
+                "click": "a.js-open-question-form-modal:has-text(\"Sual əlavə et\")"
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#id_text",
+                  "text": "Yığına element necə əlavə olunur?",
+                  "step": 2
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#id_option1_text",
+                  "text": "push"
+                }
+              },
+              {
+                "type": {
+                  "sel": "#id_option2_text",
+                  "text": "pop"
+                }
+              }
+            ],
+            "e": [
+              {
+                "click": "#id_option1_is_correct"
+              }
+            ],
+            "f": [
+              {
+                "click": "button[name=\"save\"]"
+              }
+            ],
+            "g": [
+              {
+                "expect": "Yığına element necə"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "submission",
+      "section": "question-submissions",
+      "title": "Final suallarını göndərmək",
+      "covers": [
+        "question-submissions"
+      ],
+      "beats": [
+        {
+          "say": "Final və midterm sualları isə {a}«Sual göndərişləri» ilə gedir: {b}siz göndərirsiniz, kafedra baxır, sonra imtahan mərkəzi qəbul edir. {c}Yeni göndəriş açaq. {d}Başlığı yazıram. {e}Dilini seçirəm, Azərbaycan dili. {f}Fənn verilənlərin strukturudur, {g}imtahanın növü isə final. {h}Sonda qrupu göstərirəm.",
+          "do": {
+            "a": [
+              {
+                "goto": "question-submissions"
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "@.ems-kpi >> nth=1"
+              }
+            ],
+            "c": [
+              {
+                "click": "@a:has-text(\"Yeni göndəriş\")"
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#qsubTitle",
+                  "text": "Alqoritmlər: final",
+                  "step": 2
+                }
+              }
+            ],
+            "e": [
+              {
+                "pick": {
+                  "sel": ".dropdown-toggle:has-text(\"Dili seçin\")",
+                  "option": "Azərbaycan dili"
+                }
+              }
+            ],
+            "f": [
+              {
+                "pick": {
+                  "sel": ".dropdown-toggle:has-text(\"Fənni seçin\")",
+                  "option": "Verilənlərin"
+                }
+              }
+            ],
+            "g": [
+              {
+                "pick": {
+                  "sel": ".dropdown-toggle:has-text(\"Növü seçin\")",
+                  "option": "Final"
+                }
+              }
+            ],
+            "h": [
+              {
+                "click": "label.qsubm-chip:not(.is-disabled) >> nth=1"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Sualları mətn kimi bura yapışdırırsınız, ya da fayl yükləyirsiniz. Düzgün variantın əvvəlinə ulduz qoyun. {b}«Önizləmə» onları {c}sual-sual düzür və {d}səhv varsa, yerində göstərir. {e}Hər şey təmizdirsə, {f}«Kafedra müdirinə göndər» və {g}«Bəli, göndər». {h}Suallar kafedranın növbəsindədir.",
+          "do": {
+            "a": [
+              {
+                "type": {
+                  "sel": "#testRawEditor",
+                  "text": "1. Növbədən ilk hansı element çıxır?\n*A) İlk daxil olan\nB) Son daxil olan\nC) Ən kiçik\nD) Ən böyük\nE) Ortadakı\n\n2. Yığın hansı prinsiplə işləyir?\n*A) Son gələn ilk çıxır\nB) İlk gələn ilk çıxır\nC) Təsadüfi\nD) Əlifba sırası ilə\nE) Ölçüyə görə",
+                  "step": 9
+                }
+              }
+            ],
+            "b": [
+              {
+                "click": "button.preview-btn"
+              }
+            ],
+            "c": [
+              {
+                "read": 160
+              }
+            ],
+            "d": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 420
+                }
+              }
+            ],
+            "e": [
+              {
+                "glide": {
+                  "x": 900,
+                  "y": 300
+                }
+              }
+            ],
+            "f": [
+              {
+                "click": "button.save-btn:has-text(\"Kafedra müdirinə göndər\")"
+              }
+            ],
+            "g": [
+              {
+                "click": "button:has-text(\"Bəli, göndər\")"
+              }
+            ],
+            "h": [
+              {
+                "expect": "Alqoritmlər: final"
+              },
+              {
+                "expect": {
+                  "sel": "text=/Ən azı bir qrup/",
+                  "gone": true
+                }
+              },
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 300
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "exams",
+      "section": "my-exams",
+      "title": "İmtahan yaratmaq",
+      "covers": [
+        "my-exams"
+      ],
+      "beats": [
+        {
+          "say": "Dərsdə kiçik sınaq keçirmək üçün isə {a}imtahanı özünüz yaradırsınız. {b}«Yeni imtahan». {c}Adını yazırıq, {d}növü test, {e}fənn verilənlərin strukturu. {f}Növbəti.",
+          "do": {
+            "a": [
+              {
+                "goto": "my-exams"
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "click": "@button:has-text(\"Yeni imtahan\")"
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#id_title",
+                  "text": "Yığın və növbə: sınaq",
+                  "step": 2
+                }
+              }
+            ],
+            "d": [
+              {
+                "click": {
+                  "sel": "label.ew-typecard >> nth=0",
+                  "fx": 0.3
+                }
+              }
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": "#createExamSubjectSearch",
+                  "text": "Veril"
+                }
+              },
+              {
+                "click": "label.create-exam-item-label:has-text(\"Verilənlərin strukturu\")"
+              }
+            ],
+            "f": [
+              {
+                "click": "button.ew-btn--primary"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Neçə sual düşəcəyini yazıram, altı sual. {b}İmtahan iyirmi iki dekabrda, saat onda başlayır, {c}axşam altıda bağlanır, {d}tələbəyə isə iyirmi dəqiqə vaxt verilir. {e}Sonra imtahanı hansı qrupun görəcəyini {f}seçirik, KE iki yüz əlli bir.",
+          "do": {
+            "a": [
+              {
+                "clear": "#id_random_question_count"
+              },
+              {
+                "type": {
+                  "sel": "#id_random_question_count",
+                  "text": "6"
+                }
+              }
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#id_start_datetime",
+                  "text": "22.12.2026 10:00",
+                  "step": 4
+                }
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#id_end_datetime",
+                  "text": "22.12.2026 18:00",
+                  "step": 4
+                }
+              },
+              {
+                "key": "Tab"
+              }
+            ],
+            "d": [
+              {
+                "clear": "#id_total_duration_minutes"
+              },
+              {
+                "type": {
+                  "sel": "#id_total_duration_minutes",
+                  "text": "20"
+                }
+              }
+            ],
+            "e": [
+              {
+                "click": "button.ew-btn--primary"
+              }
+            ],
+            "f": [
+              {
+                "click": "label.create-exam-item-label:has-text(\"KE-251 — \")"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Son addım nəzarətdir: tam ekran, {b}köçürmə və başqa pəncərəyə keçid qadağası. {c}«İmtahan yarat», {d}yekun məlumatı yoxlayırıq və təsdiqləyirik. {e}İmtahan siyahıdadır.",
+          "do": {
+            "a": [
+              {
+                "click": "button.ew-btn--primary"
+              }
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 800,
+                  "y": 380
+                }
+              }
+            ],
+            "c": [
+              {
+                "click": "button.ew-btn--primary"
+              }
+            ],
+            "d": [
+              {
+                "click": "button:has-text(\"Təsdiqlə və yarat\")"
+              }
+            ],
+            "e": [
+              {
+                "expect": "Yığın və növbə: sınaq"
+              }
+            ]
+          },
+          "gap": 0.6
+        },
+        {
+          "say": "Hazır bir imtahanı açaq. {a}Sualları buradan əlavə edir, {b}«Aktiv et» ilə tələbəyə açırsınız. {c}Aktiv etdim, {d}indi «Canlı imtahanı başlat» deyirəm. {e}Ekrana kod və QR çıxdı, {f}tələbələr telefondan qoşulurlar. {g}«Başla» basıram, {h}sual ekrandadır, hamı telefonundan cavab verir. {i}Nəticə isə dərhal görünür.",
+          "do": {
+            "a": [
+              {
+                "goto": "my-exams"
+              },
+              {
+                "click": "@a.tx-card-link:has-text(\"ağaclar\")"
+              },
+              {
+                "point": "a:has-text(\"Sual əlavə et\") >> nth=-1"
+              }
+            ],
+            "b": [
+              "top",
+              {
+                "click": "button:has-text(\"Aktiv et\")"
+              }
+            ],
+            "c": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 300
+                }
+              }
+            ],
+            "d": [
+              {
+                "click": ":is(a,button):has-text(\"Canlı imtahanı başlat\")"
+              }
+            ],
+            "e": [
+              {
+                "glide": {
+                  "x": 1100,
+                  "y": 270
+                }
+              }
+            ],
+            "f": [
+              {
+                "join": [
+                  "Aylin",
+                  "Tural",
+                  "Nigar",
+                  "Samir"
+                ]
+              }
+            ],
+            "g": [
+              {
+                "click": "#quickStartBtn"
+              }
+            ],
+            "h": [
+              {
+                "answers": [
+                  0,
+                  1,
+                  0,
+                  2
+                ]
+              }
+            ],
+            "i": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 360
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "checks",
+      "section": "pending-review",
+      "title": "Yazılı işləri yoxlamaq",
+      "covers": [
+        "pending-review",
+        "subject-folder-review"
+      ],
+      "beats": [
+        {
+          "say": "Testi sistem özü yoxlayır, {a}yazılı cavablar isə «Yoxlanılacaq» bölməsinə düşür. {b}Tələbənin adı burada gizlidir ki, qiymət obyektiv olsun. {c}Birincisini açıram.",
+          "do": {
+            "a": [
+              {
+                "goto": "pending-review"
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "text=/Anonim tələbə/ >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "click": "@a.pr-btn-review >> nth=0"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Cavabı oxuyuruq, {b}birinci suala doqquz bal veririk və {c}qısa rəy yazırıq. {d}İkinci sualın cavabı da yaxşıdır, səkkiz bal. {e}«Yadda saxla», təsdiqləyirik və {f}iş yoxlanılmış sayılır.",
+          "do": {
+            "a": [
+              {
+                "glide": {
+                  "x": 640,
+                  "y": 380
+                }
+              }
+            ],
+            "b": [
+              {
+                "clear": "[id^=hidden_score] >> nth=0"
+              },
+              {
+                "type": {
+                  "sel": "[id^=hidden_score] >> nth=0",
+                  "text": "9"
+                }
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "[id^=hidden_feedback] >> nth=0",
+                  "text": "Yaxşı izahdır.",
+                  "step": 2
+                }
+              }
+            ],
+            "d": [
+              {
+                "clear": "[id^=hidden_score] >> nth=1"
+              },
+              {
+                "type": {
+                  "sel": "[id^=hidden_score] >> nth=1",
+                  "text": "8"
+                }
+              }
+            ],
+            "e": [
+              {
+                "click": "#mainSaveBtn"
+              },
+              {
+                "click": "button:has-text(\"Yadda saxla\") >> nth=-1"
+              }
+            ],
+            "f": [
+              {
+                "expect": "uğurla yoxlanıldı"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Tapşırıq yoxlaması» isə ev tapşırıqları üçündür. {b}Qırmızı sətrə fikir verin, cavabların oxşarlığı yüksəkdir. {c}«Bax» deyirəm, {d}işi oxuyub rəyimi yazıram və {e}«Yoxlanıldı» basıram. {f}Razı deyilsinizsə, yenidən işləməyə qaytarırsınız.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "subject-folder-review"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "[data-profile-section-panel].is-active >> text=/\\d+%/ >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "click": "@button:has-text(\"Bax\") >> nth=1"
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#sfCheckFeedback",
+                  "text": "Yaxşıdır, düzgün müqayisə etmisiniz.",
+                  "step": 2
+                }
+              }
+            ],
+            "e": [
+              {
+                "click": "button:has-text(\"Yoxlanıldı\") >> nth=-1"
+              }
+            ],
+            "f": [
+              {
+                "expect": "qeyd olundu"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "section": "review-results",
+      "title": "Nəticələr və apellyasiyalar",
+      "covers": [
+        "review-results",
+        "teaching-appeals"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Dəyərləndirilmiş nəticələr»də bütün işlər balı ilə birlikdə qalır. {b}Adla axtarırsınız, {c}birinin yanındakı «Bax» isə {d}cavabları sual-sual açır.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "review-results"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#f-evaluated_search",
+                  "text": "Ruslan"
+                }
+              }
+            ],
+            "c": [
+              {
+                "click": "@a:has-text(\"Bax\") >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "read": 240
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Tələbə nəticə ilə razılaşmayıbsa, müraciəti «Fənnimə aid apellyasiyalar»da görünür. {b}Birini açaq: {c}hansı sual, hansı səbəb. {d}Qərarı imtahan mərkəzi verir, siz isə məsələdən xəbərdar olursunuz.",
+          "do": {
+            "a": [
+              {
+                "goto": "teaching-appeals"
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "click": "@button.ta-view >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": ".ta-quote__text >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "read": 160
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "courses",
+      "section": "my-courses",
+      "title": "Kurslar və laboratoriya",
+      "covers": [
+        "my-courses",
+        "science-room"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Kurslarım» fənnin onlayn tərəfidir. {b}Birini açıram: {c}mövzular, imtahanlar, resurslar və üzvlər tablarla ayrılıb. {d}Yeni mövzu əlavə edək: {e}adı, {f}yadda saxlayırıq.",
+          "do": {
+            "a": [
+              {
+                "key": "Escape"
+              },
+              {
+                "nav": {
+                  "section": "my-courses"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "click": "@a.mcl-act--open >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "click": "#cd-tab-exams"
+              },
+              {
+                "click": "#cd-tab-topics"
+              }
+            ],
+            "d": [
+              {
+                "click": "button:has-text(\"Yeni Mövzu Əlavə Et\")"
+              }
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": "#topicTitle",
+                  "text": "Yığın və növbə",
+                  "step": 2
+                }
+              }
+            ],
+            "f": [
+              {
+                "click": "button:has-text(\"Mövzu Əlavə Et\") >> nth=-1"
+              },
+              {
+                "expect": "Yığın və növbə"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Laboratoriya otağı»nda isə hazır təcrübələr var. {b}Fizika otağına giririk, {c}dərsdə istənilən təcrübəni ekranda göstərib tələbələrlə birlikdə edə bilərsiniz.",
+          "do": {
+            "a": [
+              {
+                "goto": "science-room"
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "click": ".sr-door-btn >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "read": 200
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "messages",
+      "section": "publish-notification",
+      "title": "Bildiriş göndərmək",
+      "covers": [
+        "notifications",
+        "publish-notification",
+        "announcements"
+      ],
+      "beats": [
+        {
+          "say": "Qrupa söz demək lazımdır? {a}«Bildiriş göndər». {b}Qrupu seçirəm, {c}başlığı və {d}mətni yazıram. {e}Sağda alıcıların sayı görünür, {f}göndərirəm.",
+          "do": {
+            "a": [
+              {
+                "goto": "publish-notification"
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "click": ".pn-target-item >> nth=2"
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#notifTitle",
+                  "text": "Sabahkı dərs",
+                  "step": 2
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#notifMessage",
+                  "text": "Sabah seminar 210-cu otaqda olacaq.",
+                  "step": 2
+                }
+              }
+            ],
+            "e": [
+              {
+                "point": "text=/nəfərə gedəcək/ >> nth=0"
+              }
+            ],
+            "f": [
+              {
+                "click": "#pnSubmitBtn"
+              },
+              {
+                "expect": "Bildiriş göndərildi"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Sizə gələnlər isə «Bildirişlər»dədir: {b}yeni imtahan cəhdi, apellyasiya, sorğu. {c}Yalnız oxunmamışları seçib baxırsınız. {d}«Elanlar»da universitetin ümumi xəbərləri durur, {e}üstünə basıb tam oxuyursunuz.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "notifications"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 700,
+                  "y": 380
+                }
+              }
+            ],
+            "c": [
+              {
+                "click": "@a.nfx-segment__item >> nth=1"
+              }
+            ],
+            "d": [
+              {
+                "nav": {
+                  "section": "announcements"
+                }
+              },
+              "top"
+            ],
+            "e": [
+              {
+                "click": "@a.ann-card__link >> nth=1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "applications",
+      "section": "applications",
+      "title": "Müraciətlər və gələn cavab",
+      "covers": [
+        "applications"
+      ],
+      "beats": [
+        {
+          "say": "Texniki problem, sənəd, cədvəl, kadr məsələsi, {a}hamısı üçün «Müraciətlərim» var. {b}«Yeni müraciət», {c}növünü seçirəm, {d}mövzunu yazıram, {e}sonra isə məsələni qısa izah edirəm: nə baş verib, harada və nə lazımdır.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "applications"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "click": "button:has-text(\"Yeni müraciət\")"
+              }
+            ],
+            "c": [
+              {
+                "click": {
+                  "sel": ".apx-option:has-text(\"Avadanlıq nasazlığı\")",
+                  "fx": 0.3
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#apx-subject",
+                  "text": "Auditoriyada proyektor",
+                  "step": 2
+                }
+              }
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": "#apx-body",
+                  "text": "210-cu otaqda proyektor işləmir, baxmağınızı xahiş edirəm.",
+                  "step": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Göndərirəm, {b}müraciət lazımi şöbəyə özü gedir. Amma iş bununla bitmir, cavaba da baxmaq lazımdır. {c}Menyudakı rəqəm və {d}bu sarı qutu deyir ki, sizdən əlavə məlumat gözləyirlər.",
+          "do": {
+            "a": [
+              {
+                "click": "button:has-text(\"Müraciəti göndər\")"
+              }
+            ],
+            "b": [
+              {
+                "point": {
+                  "sel": "text=/Müraciətiniz hazırda/ >> nth=0",
+                  "fx": 0.3
+                }
+              }
+            ],
+            "c": [
+              {
+                "click": ".apx-modal__close"
+              },
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"applications\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "d": [
+              "top",
+              {
+                "point": ".apx-kpi[data-apx-kpi=waiting_info]"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Qutuya basıb {b}müraciəti açıram. {c}RİM xətanın şəklini istəyir. {d}Üç iş günü cavab verməsəniz, müraciət bağlanır, ona görə gecikdirməyin. {e}«Əlavə məlumat göndər», {f}qısa cavab yazıram, {g}şəkli əlavə edirəm və {h}göndərirəm.",
+          "do": {
+            "a": [
+              {
+                "click": ".apx-kpi[data-apx-kpi=waiting_info]"
+              }
+            ],
+            "b": [
+              {
+                "click": ".apx-row:has-text(\"E-poçt\") >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": "text=/Ekranda hansı xəta/ >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "point": "text=/3 iş günü/ >> nth=0"
+              }
+            ],
+            "e": [
+              {
+                "click": "button:has-text(\"Əlavə məlumat göndər\")"
+              }
+            ],
+            "f": [
+              {
+                "type": {
+                  "sel": "#apx-reason-text",
+                  "text": "Şifrənin müddəti bitib yazılır, şəkli əlavə edirəm.",
+                  "step": 2
+                }
+              }
+            ],
+            "g": [
+              {
+                "upload": {
+                  "sel": "[data-apx-dialog=reason] .apx-drop",
+                  "input": "[data-apx-dialog=reason] [data-apx-files]",
+                  "file": "../files/xeta-ekrani.png"
+                }
+              }
+            ],
+            "h": [
+              {
+                "click": "[data-apx-dialog=reason] button:has-text(\"Göndər\")"
+              },
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 420
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Cavablanıb» qutusunda isə hazır cavablar var. {b}Açıb {c}oxuyuram: midterm pəncərəsi iyirmi yeddi dekabradək açıqdır. {d}Razı deyilsinizsə, «Razı deyiləm» ilə səbəbini yazıb yenidən baxdırırsınız. {e}Mənim məsələm həll olunub, təsdiqləyib {f}müraciəti bağlayıram.",
+          "do": {
+            "a": [
+              {
+                "key": "Escape"
+              },
+              "top",
+              {
+                "click": ".apx-kpi[data-apx-kpi=resolved]"
+              }
+            ],
+            "b": [
+              {
+                "click": ".apx-row:has-text(\"Midterm\") >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": "text=/27 dekabradək/ >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "point": "button:has-text(\"Razı deyiləm\")"
+              }
+            ],
+            "e": [
+              {
+                "click": "button:has-text(\"Təsdiqləyirəm\")"
+              }
+            ],
+            "f": [
+              {
+                "click": "[data-apx-dialog=confirm] button:has-text(\"Təsdiqlə\")"
+              },
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 420
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "section": "edit-profile",
+      "title": "Profil və şifrə",
+      "covers": [
+        "profile-info",
+        "edit-profile",
+        "change-password"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Profil məlumatları»nda kafedranız və tədris etdiyiniz fənlər yazılır. {b}Telefonu, ünvanı və {c}elmi işlərinizi isə {d}«Profili redaktə et»də özünüz yeniləyirsiniz. {e}Nömrəni yazıram və {f}yadda saxlayıram.",
+          "do": {
+            "a": [
+              {
+                "key": "Escape"
+              },
+              {
+                "nav": {
+                  "section": "profile-info"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 720,
+                  "y": 330
+                }
+              }
+            ],
+            "c": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 480
+                }
+              }
+            ],
+            "d": [
+              {
+                "nav": {
+                  "section": "edit-profile"
+                }
+              },
+              "top"
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": "#phone",
+                  "text": "50 123 45 67",
+                  "step": 2
+                }
+              }
+            ],
+            "f": [
+              {
+                "click": "button[form=editProfileForm]"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Profil yeniləndi. {b}Şifrəni də vaxtaşırı dəyişin: {c}hazırkı şifrə, {d}yenisi, {e}bir də təkrarı. {f}Yeniləyirik, {g}hazırdır.",
+          "do": {
+            "a": [
+              {
+                "expect": "Profil uğurla yeniləndi"
+              }
+            ],
+            "b": [
+              {
+                "nav": {
+                  "section": "change-password"
+                }
+              },
+              "top"
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#id_old_password",
+                  "text": "$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#id_new_password1",
+                  "text": "Yeni-$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": "#id_new_password2",
+                  "text": "Yeni-$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "f": [
+              {
+                "click": "@.pwform__actions button.ems-btn--primary"
+              }
+            ],
+            "g": [
+              {
+                "expect": "Şifrə uğurla yeniləndi"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "section": "faq",
+      "title": "Kömək və yekun",
+      "covers": [
+        "faq"
+      ],
+      "beats": [
+        {
+          "say": "{a}Nəyisə unutsanız, «Ən çox verilən suallar»a baxın: {b}bir söz yazırsınız, {c}izah və qısa video çıxır.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "faq"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#faq-query",
+                  "text": "midterm"
+                }
+              }
+            ],
+            "c": [
+              {
+                "read": 200
+              }
+            ]
+          }
+        },
+        {
+          "say": "Yekun olaraq, {a}dərsdən sonra jurnalı doldurun, {b}yoxlanılacaq işlərə baxın, {c}sillabus və sualları vaxtında göndərin, {d}problem olanda isə müraciət yazın. {e}Uğurlu dərslər!",
+          "do": {
+            "a": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[href^=\"/jurnal/\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "b": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"pending-review\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"syllabus-list\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "d": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"applications\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "e": [
+              "top"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,832 @@
+{
+  "name": "tour-rektor",
+  "title": "Rektor — kabinetə ümumi baxış",
+  "audience": "Rektor",
+  "summary": "Rektor kabineti başdan-başa, hər iş addım-addım, canlı.",
+  "role": "rektor",
+  "user": "rektor",
+  "chapters": [
+    {
+      "id": "intro",
+      "section": "dashboard",
+      "title": "Bu kabinetdə nələr edə bilərsiniz",
+      "covers": [],
+      "slide": {
+        "title": "Rektor kabineti",
+        "role": "Rektor",
+        "lead": "Bu kabinetdə nələr edə bilərsiniz",
+        "cards": [
+          {
+            "mark": "a",
+            "icon": "fa-file-circle-check",
+            "title": "Sillabus təsdiqi",
+            "text": "Oxuyub təsdiqləmək"
+          },
+          {
+            "mark": "b",
+            "icon": "fa-stamp",
+            "title": "Yük vizası",
+            "text": "Baxdım və ya irad"
+          },
+          {
+            "mark": "c",
+            "icon": "fa-scale-balanced",
+            "title": "Dərs yükü",
+            "text": "Universitet üzrə"
+          },
+          {
+            "mark": "d",
+            "icon": "fa-star-half-stroke",
+            "title": "Sorğu kampaniyası",
+            "text": "Tələbələrin rəyi"
+          },
+          {
+            "mark": "e",
+            "icon": "fa-users-viewfinder",
+            "title": "Kadr analitikası",
+            "text": "Ştat, elmi ad, yük"
+          },
+          {
+            "mark": "f",
+            "icon": "fa-chart-column",
+            "title": "Statistika",
+            "text": "Ümumi rəqəmlər"
+          },
+          {
+            "mark": "g",
+            "icon": "fa-eye",
+            "title": "Nəzarət",
+            "text": "Diqqət çəkən hallar"
+          },
+          {
+            "mark": "h",
+            "icon": "fa-paper-plane",
+            "title": "Bildiriş",
+            "text": "Heyətə xəbər"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "{o}Salam! Bu videoda rektorun kabinetini birlikdə işlədəcəyik. Əvvəlcə qısaca deyim, burada nələr edə bilərsiniz. {a}Sillabusları oxuyub təsdiqləyir, {b}dərs yükünə viza verir, {c}universitetin bütün yükünü bir yerdə görürsünüz.",
+          "do": {}
+        },
+        {
+          "say": "{d}Müəllimlərin qiymətləndirilməsini aparır, {e}heyətin və {f}tələbələrin göstəricilərini izləyirsiniz. {g}Diqqət çəkən dəyişikliklər və audit də sizdədir, {h}bütün universitetə bildiriş göndərirsiniz. İndi hamısını bir-bir edək.",
+          "do": {}
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "section": "dashboard",
+      "title": "Kabinetlə tanışlıq",
+      "covers": [
+        "dashboard"
+      ],
+      "beats": [
+        {
+          "say": "{a}Budur, rektorun kabineti. {b}Ana səhifə universitetin günlük işini qutularda göstərir: {c}növbədəki sillabuslar, {d}yük bölgüsü və {e}qrupların cədvəli. Qutuya basanda həmin işə keçirsiniz.",
+          "do": {
+            "a": [
+              {
+                "read": 120
+              }
+            ],
+            "b": [
+              "top",
+              {
+                "glide": {
+                  "x": 720,
+                  "y": 300
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": "@.ems-kpi >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "point": "@.ems-kpi >> nth=1"
+              }
+            ],
+            "e": [
+              {
+                "point": "@.ems-kpi >> nth=2"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Solda universitetin bütün bölmələri var, sizdə ən genişidir. {b}Gəlin əsas işləri bir-bir, canlı edək.",
+          "do": {
+            "a": [
+              {
+                "point": {
+                  "sel": "#profileSidebar .sidebar-menu-link >> nth=3",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 330
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "syllabus",
+      "section": "syllabus-review",
+      "title": "Sillabuslara nəzarət",
+      "covers": [
+        "syllabus-list",
+        "syllabus-review"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Sillabuslar»da baxırsınız ki, hansı fənnin sillabusu hazırdır: {b}təsdiqlənənlər, {c}təsdiq gözləyənlər, {d}hələ qaralama olanlar. {e}Qaralama qalıbsa, müəllimə xatırladırsınız.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "syllabus-list"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "@.syl-kpi >> nth=1"
+              }
+            ],
+            "c": [
+              {
+                "point": "@.syl-kpi >> nth=2"
+              }
+            ],
+            "d": [
+              {
+                "click": "@.syl-chip:has-text(\"Qaralama\")"
+              }
+            ],
+            "e": [
+              {
+                "read": 200
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Sillabus təsdiqi»ndə isə {b}növbədə qalanlar və {c}orta gözləmə müddəti görünür. {d}«Baxışa keç», {e}sənəd yan paneldə açılır. {f}Siz oxuyub şərh yaza bilərsiniz, qərarı isə kafedra müdiri verir.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "syllabus-review"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "@.syl-kpi >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": "@.syl-kpi >> nth=3"
+              }
+            ],
+            "d": [
+              {
+                "click": "@button:has-text(\"Baxışa keç\") >> nth=0"
+              }
+            ],
+            "e": [
+              {
+                "glide": {
+                  "x": 900,
+                  "y": 420
+                }
+              }
+            ],
+            "f": [
+              {
+                "point": "button:has-text(\"Şərh əlavə et\") >> nth=0"
+              },
+              {
+                "key": "Escape"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "visa",
+      "section": "workload-visa",
+      "title": "Dərs yükünə viza",
+      "covers": [
+        "workload-visa"
+      ],
+      "beats": [
+        {
+          "say": "Kafedranın yükü müdirə çatmazdan əvvəl ixtisas rəhbəri onu yoxlayır. {a}«Yük vizası»nda {b}səkkiz sətir var, üçünə baxılıb. {c}Bu sətir düzgündür, {d}«Baxdım». {e}Hamısı qaydasındadırsa, «Hamısına viza ver» bir kliklə bitirir.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "workload-visa"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 330
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": "@button.ems-btn--primary:has-text(\"Baxdım\") >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "click": "@button.ems-btn--primary:has-text(\"Baxdım\") >> nth=0"
+              },
+              {
+                "wait": 1
+              }
+            ],
+            "e": [
+              "top",
+              {
+                "point": "@button:has-text(\"Hamısına viza ver\")"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Səhv görsəniz, «İrad» deyib nəyin düzəlməli olduğunu yazırsınız. Sətir kafedraya qayıdır və düzəliş edilənə qədər təsdiqə getmir.",
+          "do": {
+            "a": [
+              {
+                "point": "@button:has-text(\"İrad\") >> nth=0"
+              },
+              {
+                "glide": {
+                  "x": 900,
+                  "y": 420
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "center",
+      "section": "workload-center",
+      "title": "Yükün ümumi mənzərəsi",
+      "covers": [
+        "workload-center",
+        "workload-overview"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Dərs yükü mərkəzi» kafedraları bir yerdə göstərir: {b}hansı tapşırıq göndərilib, hansı təsdiqlənib. {c}«Bax» deyib sətirlərin içinə girirsiniz: {d}fənn, qrup, tələbə sayı və saatlar.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "workload-center"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "@.wl-card__name >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "click": "@a:has-text(\"Bax\") >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "read": 240
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Yük, ümumi baxış»da isə rəqəmlər var: {b}ümumi saat və {c}onun neçə faizinin bölündüyü. {d}«Kafedralar» tabında {e}kimin geridə qaldığı dərhal görünür.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "workload-overview"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "@.ems-kpi >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": "@.ems-kpi >> nth=1"
+              }
+            ],
+            "d": [
+              {
+                "click": "@.ems-tabs__btn:has-text(\"Kafedralar\")"
+              }
+            ],
+            "e": [
+              {
+                "point": "@tbody tr >> nth=1 >> td >> nth=4"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "hra",
+      "section": "hr-analytics",
+      "title": "Kadr analitikası",
+      "covers": [
+        "hr-analytics"
+      ],
+      "beats": [
+        {
+          "say": "Heyətin ümumi mənzərəsi {a}«Kadr analitikası»ndadır. {b}Neçə müəllim var, {c}hesabı aktivdirmi, {d}kim hələ heç daxil olmayıb. {e}Elmi ada görə süzürəm, dosentlər.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "hr-analytics"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "point": "@.ems-kpi >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "point": "@.ems-kpi >> nth=1"
+              }
+            ],
+            "d": [
+              {
+                "point": "@.ems-kpi >> nth=3"
+              }
+            ],
+            "e": [
+              {
+                "pick": {
+                  "sel": "@.ems-field:has(#f-hr_title) .dropdown-toggle",
+                  "option": "Dosent"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "Tablar mövzu üzrə gedir: {a}«Ştat vahidləri» kimin tam, kimin yarım ştatda olduğunu, {b}«Dərs yükü» kimin normadan az və ya çox yükləndiyini, {c}«Məlumat keyfiyyəti» isə profilində boşluq qalanları göstərir. {d}Hamısını Excel kimi götürürsünüz.",
+          "do": {
+            "a": [
+              {
+                "click": "@a.ems-tabs__btn:has-text(\"Ştat vahidləri\")"
+              }
+            ],
+            "b": [
+              {
+                "click": "@a.ems-tabs__btn:has-text(\"Dərs yükü\")"
+              }
+            ],
+            "c": [
+              {
+                "click": "@a.ems-tabs__btn:has-text(\"Məlumat keyfiyyəti\")"
+              },
+              {
+                "read": 200
+              }
+            ],
+            "d": [
+              "top",
+              {
+                "point": "@a:has-text(\"Excel-ə ixrac\")"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "eva",
+      "section": "evaluation-campaigns",
+      "title": "Müəllimlərin qiymətləndirilməsi",
+      "covers": [
+        "evaluation-campaigns",
+        "evaluation-results",
+        "surveys-builder"
+      ],
+      "beats": [
+        {
+          "say": "Tələbələr hər semestrin sonunda müəllimlərini qiymətləndirir. {a}Kampaniya jurnallar bağlananda özü açılır, {b}lazım olsa, «Kampaniyanı aç» ilə əl ilə də açırsınız, {c}təsdiqləyirəm. {d}Nəticələr «Sorğu nəticələri»ndə toplanır.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "evaluation-campaigns"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "click": "@button:has-text(\"Kampaniyanı aç\")"
+              }
+            ],
+            "c": [
+              {
+                "click": "#emsConfirmOkBtn"
+              },
+              {
+                "wait": 1
+              }
+            ],
+            "d": [
+              {
+                "nav": {
+                  "section": "evaluation-results"
+                }
+              },
+              "top",
+              {
+                "read": 200
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stats",
+      "section": "statistics",
+      "title": "Statistika",
+      "covers": [
+        "statistics",
+        "analytics"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Statistika» universitetin ümumi rəqəmlərini göstərir: {b}tələbə, müəllim, fənn və qrup sayı. {c}Rəqəmlər hər gün özü yenilənir, əl ilə heç nə saymırsınız.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "statistics"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 380
+                }
+              }
+            ],
+            "c": [
+              {
+                "read": 260
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ovs",
+      "section": "change-oversight",
+      "title": "Dəyişikliklərə nəzarət",
+      "covers": [
+        "change-oversight",
+        "audit-log"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Dəyişikliklərə nəzarət» diqqət çəkən halları sayır: {b}gecə yazılan bal, bir saatda onlarla düzəliş, imtahan balında dəyişiklik. {c}«Ətraflı bax» kimin, hansı jurnalda nə etdiyini açır. Hər tapıntı pozuntu demək deyil, sadəcə baxmağa dəyər.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "change-oversight"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "read": 260
+              }
+            ],
+            "c": [
+              {
+                "click": "@.cov-more >> nth=0"
+              },
+              {
+                "glide": {
+                  "x": 900,
+                  "y": 420
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Audit jurnalı» isə hər əməli saxlayır: kim, nə vaxt, nəyi dəyişib. {b}Onu silmək heç kimə mümkün deyil.",
+          "do": {
+            "a": [
+              {
+                "key": "Escape"
+              },
+              {
+                "nav": {
+                  "section": "audit-log"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "read": 260
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "notify",
+      "section": "publish-notification",
+      "title": "Universitetə bildiriş",
+      "covers": [
+        "publish-notification"
+      ],
+      "beats": [
+        {
+          "say": "Bütün universitetə söz demək lazımdırsa, {a}«Bildiriş göndər» var. {b}Alıcıları seçirəm, bütün müəllimlər, {c}başlığı və {d}mətni yazıram. {e}Sağda neçə nəfərə gedəcəyi görünür, {f}göndərirəm.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "publish-notification"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "click": {
+                  "sel": ".pn-target-item:has-text(\"Bütün müəllimlər\") >> nth=0",
+                  "fx": 0.3
+                }
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#notifTitle",
+                  "text": "Yeni il təbriki",
+                  "step": 2
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#notifMessage",
+                  "text": "Hörmətli həmkarlar, Yeni iliniz mübarək!",
+                  "step": 2
+                }
+              }
+            ],
+            "e": [
+              {
+                "point": "text=/nəfərə gedəcək/ >> nth=-1"
+              }
+            ],
+            "f": [
+              {
+                "click": "#pnSubmitBtn"
+              },
+              {
+                "expect": "Bildiriş göndərildi"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "section": "edit-profile",
+      "title": "Profil və şifrə",
+      "covers": [
+        "profile-info",
+        "edit-profile",
+        "change-password"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Profil məlumatları»nda vəzifəniz və fakültəniz yazılır. {b}Nömrənizi və ünvanınızı {c}«Profili redaktə et»də özünüz yeniləyirsiniz: {d}nömrəni yazıram və {e}yadda saxlayıram.",
+          "do": {
+            "a": [
+              {
+                "goto": "profile-info"
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 420
+                }
+              }
+            ],
+            "c": [
+              {
+                "nav": {
+                  "section": "edit-profile"
+                }
+              },
+              "top"
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#phone",
+                  "text": "50 123 45 67",
+                  "step": 2
+                }
+              }
+            ],
+            "e": [
+              {
+                "click": "button[form=editProfileForm]"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Profil yeniləndi. {b}Şifrəni də vaxtaşırı dəyişin: {c}hazırkı şifrə, {d}yenisi, {e}bir də təkrarı. {f}Yeniləyirik, {g}hazırdır.",
+          "do": {
+            "a": [
+              {
+                "expect": "Profil uğurla yeniləndi"
+              }
+            ],
+            "b": [
+              {
+                "nav": {
+                  "section": "change-password"
+                }
+              },
+              "top"
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#id_old_password",
+                  "text": "$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#id_new_password1",
+                  "text": "Yeni-$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": "#id_new_password2",
+                  "text": "Yeni-$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "f": [
+              {
+                "click": "@.pwform__actions button.ems-btn--primary"
+              }
+            ],
+            "g": [
+              {
+                "expect": "Şifrə uğurla yeniləndi"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "section": "faq",
+      "title": "Kömək və yekun",
+      "covers": [
+        "faq"
+      ],
+      "beats": [
+        {
+          "say": "{a}Nəyisə unutsanız, «Ən çox verilən suallar»a baxın: {b}bir söz yazırsınız, {c}izah və qısa video çıxır.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "faq"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#faq-query",
+                  "text": "yük təsdiqi"
+                }
+              }
+            ],
+            "c": [
+              {
+                "read": 200
+              }
+            ]
+          }
+        },
+        {
+          "say": "Yekun olaraq: {a}yük və sillabus təsdiqini vaxtında edin, {b}semestrin sonunda sorğu nəticələrinə, {c}həftədə bir dəfə isə «Dəyişikliklərə nəzarət»ə baxın. {d}Uğurlu iş!",
+          "do": {
+            "a": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"workload-visa\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "b": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"evaluation-results\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"change-oversight\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "d": [
+              "top"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

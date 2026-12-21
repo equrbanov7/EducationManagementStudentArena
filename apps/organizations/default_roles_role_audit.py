@@ -20,6 +20,7 @@ Yeni açarlar (kataloq: ``permissions_role_audit.py``):
 
 from .default_roles_dean_office import apply_dean_office_grants
 from .default_roles_tutor_movement import apply_tutor_movement_grants
+from .permissions_chair_desk import apply_chair_desk_grants
 from .permissions_faculty_workload import apply_faculty_workload_grants
 from .permissions_tutor_circle import apply_tutor_circle_grants
 
@@ -128,6 +129,8 @@ def apply_role_audit_grants(roles):
     apply_tutor_movement_grants(roles)
     # Tyutor / koordinator + dekanlıq «Yük bölgüsü» (sahib 2026-12-08) — mövcud tenantlar: organizations/0097.
     apply_faculty_workload_grants(roles)
+    # Laborant: cədvəl + fənn təhvili; dekanlıq: fənn təhvili (sahib 2026-12-20) — mövcud tenantlar: organizations/0103.
+    apply_chair_desk_grants(roles)
     apply_role_parity(roles)
     return apply_post_parity_revokes(roles)
 

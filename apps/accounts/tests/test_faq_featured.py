@@ -40,7 +40,7 @@ class ProgramChapterTests(SimpleTestCase):
                 eligible = for_role(role)
                 current = tour_key(role)
                 player = eligible["featured"]
-                self.assertEqual(player["playlist"][:2], ["cabinet-welcome", current])
+                self.assertEqual(player["playlist"][:2], [current, "cabinet-welcome"])
                 self.assertEqual(set(player["targets"]), eligible["allowed_guide_keys"])
                 self.assertEqual([s["key"] for s in player["sources"]], player["playlist"])
                 self.assertEqual(set(k for k in player["playlist"] if k.startswith("tour-")), {current})
@@ -57,19 +57,17 @@ class ProgramChapterTests(SimpleTestCase):
         self.assertTrue(all(g.section == "schedule-manage" for g in tutor["page"].object_list))
         self.assertEqual(tutor["featured"]["playlist"], for_role("tutor")["featured"]["playlist"])
         target = tutor["featured"]["targets"]["schedule-admin"]
-        self.assertEqual(target["key"], "tour-tutor")
-        chapter = next(c for c in BUILTIN_BY_KEY["tour-tutor"].chapters if c.get("menu") and c.get("scheduleEditable"))
-        self.assertEqual(target["start"], chapter["start"])
+        self.assertIn(target["source"], tutor["featured"]["playlist"])
         self.assertFalse(for_role("telebe", params=selected)["page"].object_list)
         self.assertNotIn("schedule-admin", for_role("tutor", missing_flag="faq_manage_schedule")["allowed_guide_keys"])
 
     def test_authored_button_in_complete_tour_and_precise_focused_operation(self):
         page = for_role("telebe")
         player = page["featured"]
-        tour = BUILTIN_BY_KEY["tour-telebe"]
-        exact = next(c["start"] for c in tour.chapters if c["title"] == "Müraciətlərim · Yeni müraciət")
+        # The cabinet film has no separate «Yeni müraciət» chapter: the focused recording is used.
         application = player["targets"]["open-application"]
-        self.assertEqual((application["key"], application["start"]), (tour.key, exact))
+        self.assertIn(application["source"], player["playlist"])
+        self.assertNotEqual(application["source"], "tour-telebe")
         limit = player["targets"]["journal-limit"]
         self.assertEqual(limit["start"], 48)
         self.assertEqual(limit["key"], limit["source"])
@@ -79,25 +77,13 @@ class ProgramChapterTests(SimpleTestCase):
         self.assertEqual(player["targets"]["exam-pin"]["start"], 14)
         self.assertEqual(player["targets"]["quiz-start"]["start"], 15)
 
-    def test_tutor_editor_uses_matching_full_tour_or_focused_clip_with_its_own_chapters(self):
+    def test_tutor_editor_is_its_own_clip_when_the_tour_has_no_matching_excerpt(self):
+        # The cabinet film shows the schedule editor in its own way, so no excerpt matches.
         editor = BUILTIN_BY_KEY["tutor-schedule-editor"]
-        tour = BUILTIN_BY_KEY["tour-tutor"]
         full = for_role("tutor")["featured"]
-        self.assertNotIn(editor.key, full["playlist"])
-        target = full["targets"][editor.key]
-        self.assertEqual(target, {"key": tour.key, "source": tour.key, "start": 165.533, "excerptEnd": 323.233})
-        embedded = [c for c in tour.chapters if target["start"] <= c["start"] < target["excerptEnd"]]
-        self.assertEqual(len(embedded), 17)
-        self.assertEqual(
-            [(c["title"], round(c["start"] - target["start"], 3)) for c in embedded],
-            [(c["title"], c["start"]) for c in editor.chapters],
-        )
-        partial = for_role("tutor", missing_section="org-kafedras")["featured"]
-        self.assertNotIn(tour.key, partial["targets"])
-        self.assertIn(editor.key, partial["playlist"])
-        for alias in ("section-schedule-manage", "schedule-admin"):
-            self.assertEqual(partial["targets"][alias]["key"], editor.key)
-            self.assertNotEqual(partial["targets"][alias]["source"], editor.key)
+        self.assertIn("tour-tutor", full["playlist"])
+        self.assertIn(editor.key, full["playlist"])
+        self.assertEqual(full["targets"][editor.key], {"key": editor.key, "source": editor.key, "start": 0})
         self.assertNotIn(editor.key, for_role("telebe")["featured"]["targets"])
 
     def test_replaced_tutor_chapter_tracks_are_kept_separate(self):

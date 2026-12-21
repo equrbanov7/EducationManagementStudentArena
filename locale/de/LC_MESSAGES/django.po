@@ -11598,6 +11598,14 @@ msgstr ""
 "Wählen Sie die Benutzergruppen aus, an die die Benachrichtigung gesendet "
 "werden soll."
 
+#: apps/accounts/services/profile_actions.py
+msgid "notif_sent_success"
+msgstr "Benachrichtigung gesendet."
+
+#: apps/accounts/services/profile_actions.py
+msgid "notif_no_recipients"
+msgstr "In den ausgewählten Gruppen gibt es keine Empfänger."
+
 #: apps/accounts/templates/accounts/profile/sections/_publish_notification.html:71
 msgctxt "profile.publish_notification"
 msgid "notif_title_label"

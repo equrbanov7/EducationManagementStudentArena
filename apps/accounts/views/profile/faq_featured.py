@@ -142,7 +142,8 @@ def featured_player(guides, roles, role_label):
     # Aliases and text-only edits share a recording. Distinct chapter tracks,
     # captions and replacement uploads keep their own playable source.
     by_recording, sources, source_keys = {}, {}, {}
-    for guide in ([welcome] if welcome else []) + tours + focused:
+    # The role's own cabinet film opens the page (owner, 2026-12-21), then the general welcome.
+    for guide in tours + ([welcome] if welcome else []) + focused:
         if excerpt and guide is editor:
             source_keys[guide.key] = source_keys[tutor.key]
             continue
