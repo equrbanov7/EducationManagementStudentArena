@@ -1576,7 +1576,9 @@
             ],
             "c": [
               {
-                "scroll": 380
+                "scroll": {
+                  "to": "@.ems-tabs__btn:has-text(\"Müəllimlər\")"
+                }
               }
             ],
             "d": [
@@ -1633,7 +1635,7 @@
       ],
       "beats": [
         {
-          "say": "{a}«Təşkilat paneli»ndə üzvlər və bölmələr sayla görünür, {b}«Fakültələr» və {c}«Kafedralar»da isə heyətin siyahısı var.",
+          "say": "{a}«Təşkilat paneli»ndə fakültə, kafedra, ixtisas və qrupların sayı görünür, {b}«Fakültələr» və {c}«Kafedralar»da isə heyətin siyahısı var.",
           "do": {
             "a": [
               {
