@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import json
+import runpy
 import time
 from pathlib import Path
 
@@ -175,6 +176,15 @@ def test_compose_anchor_exposes_license_vars_defaulting_off():
     assert env["LICENSE_MODE"] == "${LICENSE_MODE:-off}"
     for key in ("LICENSE_HOST", "LICENSE_TOKEN", "LICENSE_PUBLIC_KEY", "LICENSE_CANARY_URL"):
         assert key in env
+
+
+def test_empty_compose_values_fall_back_to_shipped_defaults(monkeypatch):
+    # compose `${LICENSE_PUBLIC_KEY:-}` boş sətir ötürür; boş açar prod deploy-unu ləğv etmişdi.
+    monkeypatch.setenv("LICENSE_PUBLIC_KEY", "")
+    monkeypatch.setenv("LICENSE_CANARY_URL", "")
+    values = runpy.run_path(str(ROOT / "config/settings/components/licensing.py"))
+    load_public_key(values["LICENSE_PUBLIC_KEY"])
+    assert values["LICENSE_CANARY_URL"].startswith("https://")
 
 
 def test_gate_runs_before_heavy_middleware():

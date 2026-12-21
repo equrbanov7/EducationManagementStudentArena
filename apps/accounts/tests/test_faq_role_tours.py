@@ -41,6 +41,14 @@ class RoleTourTests(SimpleTestCase):
         self.assertTrue(list(faq_page({"faq_guide": "tour-telebe"}, allowed - {"my-journal"}, caps)["page"]))
         self.assertFalse(list(faq_page({"faq_guide": "tour-telebe"}, allowed - {"dashboard"}, caps)["page"]))
 
+    def test_teacher_who_also_works_in_rim_or_exam_centre_keeps_the_teacher_film(self):
+        # Mərkəz heyətində «Suallarım» ünvanı mərkəzin qutusudur (faq_submit_own_questions=False).
+        tour = tour_catalog()["muellim"]
+        caps = {f: True for f in (*tour["required_flags"], "tour_member_muellim")}
+        caps["faq_submit_own_questions"] = False
+        page = faq_page({"faq_guide": "tour-muellim"}, set(tour["sections"]) - {"question-submissions"}, caps)
+        self.assertEqual([g.key for g in page["page"]], ["tour-muellim"])
+
     def test_each_menu_link_points_at_a_recorded_chapter(self):
         from apps.accounts.views.profile.faq_catalog import media_metadata
 

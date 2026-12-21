@@ -101,6 +101,8 @@ def main():
         if example:
             flags = set(required_flags(role, sections, model, example, chapters)) if role in model["roles"] else set()
             flags |= chapter_flags(chapters)
+            # RİM və imtahan mərkəzi heyətində bu ünvan mərkəzin öz qutusudur; dərs deyənlər filmi yenə görməlidir.
+            flags.discard("faq_submit_own_questions")
             dropped = sorted(flags - set(example["capabilities"]))
             flags -= set(dropped)
             extra = sorted(set(sections) - set(example["sections"]) - {"faq", "dashboard"})

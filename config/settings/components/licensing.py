@@ -18,13 +18,9 @@ LICENSE_HOST = os.getenv("LICENSE_HOST", "").strip()
 LICENSE_TOKEN = os.getenv("LICENSE_TOKEN", "").strip()
 
 # Ed25519 açıq açarı (base64url, xam 32 bayt) — sirr deyil, imza yalnız gizli açarla atılır.
-LICENSE_PUBLIC_KEY = os.getenv(
-    "LICENSE_PUBLIC_KEY",
-    "e_jC2eSeF-sgu6JCgXaN3yk5-ED0a07aru1QR6qnR4c",
-).strip()
+# docker-compose qoyulmamış dəyişəni BOŞ sətir kimi ötürür, ona görə defolt `or` ilə verilir
+# (2026-12-21: boş açar yeni konteynerləri 503-də saxladı, deploy ləğv oldu).
+LICENSE_PUBLIC_KEY = os.getenv("LICENSE_PUBLIC_KEY", "").strip() or "e_jC2eSeF-sgu6JCgXaN3yk5-ED0a07aru1QR6qnR4c"
 
 # İcazəsiz nüsxə işə düşəndə siqnal (canary) bu ünvana gedir — sahibin serveri qeydə alır.
-LICENSE_CANARY_URL = os.getenv(
-    "LICENSE_CANARY_URL",
-    "https://ems.wcu.edu.az/sistem/lisenziya-siqnali/",
-).strip()
+LICENSE_CANARY_URL = os.getenv("LICENSE_CANARY_URL", "").strip() or "https://ems.wcu.edu.az/sistem/lisenziya-siqnali/"
