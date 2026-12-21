@@ -35,6 +35,9 @@ KEEP = (KEEP_PERSONAL, KEEP_EVIDENCE, KEEP_STUDENT)
 _REPOINT = (
     # accounts — müəllimin akademik profili (CV), aktor sahələri
     "accounts.AcademicProfileItem.user",
+    # Məcburi kabinet videosu (2026-12-21) — baxan şəxs yeni hesabda yenidən baxmasın; kim azad edib
+    "accounts.CabinetFilmProgress.exempted_by",
+    "accounts.CabinetFilmProgress.user",
     # «Kənardan jurnal girişi» (2026-11-20) — kim verib / kim geri alıb (aktor sahələri)
     "accounts.RemoteJournalAccess.granted_by",
     "accounts.RemoteJournalAccess.revoked_by",

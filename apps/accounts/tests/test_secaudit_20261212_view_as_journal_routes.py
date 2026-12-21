@@ -25,6 +25,7 @@ _SUSPECT = re.compile(
 REVIEWED_NOT_MARK_WRITES = frozenset(
     {
         "accounts:accounting_rate_save",
+        "accounts:cabinet_film_exempt",  # videodan azad etmə — bal deyil; view-as-da view özü 403 verir
         "accounts:exam_score_changes_export",
         "accounts:exam_score_import_template",
         "accounts:grades_notice_ack",
