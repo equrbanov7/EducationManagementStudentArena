@@ -1,0 +1,27 @@
+{
+  "data-root": "/var/lib/docker",
+  "hosts": [
+    "unix:///var/run/docker.sock"
+  ],
+  "group": "docker",
+  "bip": "192.168.208.1/24",
+  "default-address-pools": [
+    {
+      "base": "192.168.224.0/19",
+      "size": 24
+    }
+  ],
+  "ipv6": false,
+  "ip6tables": false,
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "10m",
+    "max-file": "2"
+  },
+  "default-runtime": "runc-sysfs-ro",
+  "runtimes": {
+    "runc-sysfs-ro": {
+      "path": "/opt/ems-ci/runc-sysfs-ro.sh"
+    }
+  }
+}

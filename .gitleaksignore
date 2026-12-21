@@ -7,3 +7,7 @@
 # An integrity comparison, not credential material. The constant is now named
 # GROUP_TEXT_SHA256; only this original historical finding is excluded.
 b98a9f01203145e5c2ea49e184f5fd9cd64603c3:apps/workload/services/reviewed_kind_share_source.py:generic-api-key:31
+
+# NONSECRET: SHA-256 of Docker's public apt signing key (download.docker.com/linux/ubuntu/gpg),
+# an integrity pin in the CI runner image. "KEY" in the variable name triggers generic-api-key.
+3c54cae7bd1c755aa08777f909a128aeccf0e81d:infra/ci-runner/image/Dockerfile:generic-api-key:23

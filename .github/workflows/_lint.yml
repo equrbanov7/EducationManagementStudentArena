@@ -18,13 +18,12 @@ on:
 jobs:
   lint:
     name: 🔍 Code Quality Check
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON((!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '"ubuntu-latest"') }}
 
     steps:
       - name: 📥 Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
+        # Tam tarix lazım deyil — heç bir lint addımı git tarixçəsinə baxmır.
 
       - name: 🐍 Setup Python ${{ inputs.python-version }}
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -56,7 +55,10 @@ jobs:
       - name: 🖤 Check code formatting with Black
         run: |
           echo "::group::🖤 Black Format Check"
-          black --check --diff --color . || {
+          # Hissə-hissə: bir prosesdə 7 min fayl ~2 GB yaddaş yığır (öz runner-imizdə OOM). İstisnalar
+          # pyproject-dəki `extend-exclude` ilə eynidir — black onu açıq verilən fayllara tətbiq etmir.
+          git ls-files -z -- '*.py' ':!:**/migrations/**' ':!:.claude/**' ':!:apps/syllabus/tests/e2e/**' \
+            | xargs -0 -n 300 black --check --diff --color --quiet || {
             echo "::error::❌ Black formatting issues found! Run 'black .' locally to fix."
             exit 1
           }

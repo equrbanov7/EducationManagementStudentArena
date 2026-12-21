@@ -1,0 +1,21 @@
+name: 🧹 Bağlanan PR-ın CI-sini dayandır
+
+# PR birləşəndə eyni kod main-də onsuz da tam yoxlanır; PR-ın yarımçıq CI-si öz runner-lərimizdə
+# növbəni boş yerə ~1.5 saat uzadırdı (2026-12-20). Bu workflow CI-nin concurrency qrupuna girir —
+# GitHub köhnə run-ı özü ləğv edir. Job heç vaxt işləmir: runner və dəqiqə sərf olunmur.
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+concurrency:
+  group: 🚀 CI Pipeline-refs/pull/${{ github.event.pull_request.number }}/merge
+  cancel-in-progress: true
+
+jobs:
+  noop:
+    if: github.event.action == 'never'
+    runs-on: ${{ fromJSON((!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    steps:
+      - run: "true"

@@ -71,6 +71,7 @@ _COMPONENTS = [
     "email",
     "integrations",
     "csp",
+    "licensing",
 ]
 _COMPONENT_DIR = Path(__file__).resolve().parent / "components"
 for _component_name in _COMPONENTS:

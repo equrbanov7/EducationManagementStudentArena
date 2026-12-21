@@ -69,7 +69,7 @@ concurrency:
 jobs:
   disk-usage:
     if: inputs.action == 'disk-usage' && github.ref == 'refs/heads/main'
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, ems-prod]
     environment: production
     timeout-minutes: 5
     steps:
@@ -95,7 +95,7 @@ jobs:
       (github.event.inputs.action != 'fail2ban-web' || github.event.inputs.confirm == 'F2B') &&
       (github.event.inputs.action != 'harden-ssh' || github.event.inputs.confirm == 'SSH') &&
       (github.event.inputs.action != 'fail2ban-unban' || github.event.inputs.confirm == 'UNBAN')
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, ems-prod]
     environment: production
     timeout-minutes: 10
     env:

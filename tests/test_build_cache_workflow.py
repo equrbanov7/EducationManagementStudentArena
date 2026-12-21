@@ -26,7 +26,7 @@ def test_scheduled_cache_maintenance_defaults_to_budget_and_fetches_reviewed_cod
     assert workflow["permissions"] == {"contents": "read"}
     job = workflow["jobs"]["maintain"]
     assert "github.ref == 'refs/heads/main'" in job["if"]
-    assert job["environment"] == "production" and job["runs-on"] == ["self-hosted"]
+    assert job["environment"] == "production" and job["runs-on"] == ["self-hosted", "ems-prod"]
     step = job["steps"][0]
     assert step["env"]["CACHE_MODE"] == "${{ inputs.mode || 'budget' }}"
     assert "ref=${GITHUB_SHA}" in step["run"] and 'bash "$script" "$CACHE_MODE"' in step["run"]

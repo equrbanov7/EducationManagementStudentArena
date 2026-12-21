@@ -64,7 +64,7 @@ concurrency:
 jobs:
   restore:
     if: github.event.inputs.mode != 'apply' || github.event.inputs.confirm == 'RESTORE'
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, ems-prod]
     environment: production
     timeout-minutes: 45
     env:

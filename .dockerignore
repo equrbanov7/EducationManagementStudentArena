@@ -38,6 +38,8 @@ logs/
 backups/
 # Offline masters and authoring inputs are excluded from the web image.
 tools/tutorials/
+# CI runner image-i ayrıca qurulur (öz konteksti var).
+infra/
 
 media/
 staticfiles/

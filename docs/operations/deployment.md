@@ -291,7 +291,7 @@ restart.
 On every push to `main`, after `ci-success` passes, the `deploy-production` job
 in `.github/workflows/ci.yml` auto-deploys to the production server. It runs on
 the **self-hosted GitHub Actions runner** installed on the server itself
-(`runs-on: [self-hosted]`), so the deploy executes locally on the box — no SSH,
+(`runs-on: [self-hosted, ems-prod]`), so the deploy executes locally on the box — no SSH,
 no public IP, and the server's private LAN address does not matter.
 
 The job:

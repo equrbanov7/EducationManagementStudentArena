@@ -1,0 +1,95 @@
+name: 🏃 CI runner-lər (prod serverdə, limitli)
+
+# Öz CI runner-lərimiz (label `ems-ci`) — production serverdə ayrı, sərt limitli konteynerlərdə.
+# Host-da root lazım deyil (yalnız docker). Skript: infra/ci-runner/ci_runner.sh, izah: infra/ci-runner/README.md.
+#   probe     — yalnız oxuma: kvm, userns/AppArmor sysctl-ləri, disk, yaddaş
+#   install   — image, özünüyoxlama, qeydiyyat, işə salma (idempotent; parametr dəyişəndə də bu)
+#   pause     — gedən job bitir, yenisi götürülmür · pause-now — dərhal dayandırır (gedən job kəsilir)
+#   resume / status / remove (confirm=REMOVE)
+# Qeydiyyat token-i: qısaömürlü `CI_RUNNER_REG_TOKEN` secret-i — quraşdırmadan dərhal sonra silinir (README).
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Əməliyyat"
+        required: true
+        default: status
+        type: choice
+        options:
+          - probe
+          - status
+          - install
+          - pause
+          - pause-now
+          - resume
+          - remove
+      runners:
+        description: "install: runner sayı (1–8; 12 CPU / 20 GB / 40 GB tavanı aralarında bölünür)"
+        required: false
+        default: "4"
+      confirm:
+        description: "remove üçün REMOVE yazın"
+        required: false
+        default: ""
+      force:
+        description: "install/resume: aktiv imtahan olsa belə"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-runner-setup
+  cancel-in-progress: false
+
+jobs:
+  manage:
+    if: github.ref == 'refs/heads/main' && (github.event.inputs.action != 'remove' || github.event.inputs.confirm == 'REMOVE')
+    runs-on: [self-hosted, ems-prod]
+    environment: production
+    timeout-minutes: 60
+    env:
+      ACTION: ${{ github.event.inputs.action }}
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: infra/ci-runner
+
+      - name: 🛡 İmtahan fəallığı yoxlaması
+        if: github.event.inputs.action == 'install' || github.event.inputs.action == 'resume'
+        env:
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          set -euo pipefail
+          # prod-restore-drill.yml ilə eyni sorğu: son 6 saatda başlanmış açıq cəhd / canlı sessiya.
+          app=$(docker ps --filter label=com.docker.compose.service=app --filter status=running --format '{{.Names}}' | sort | head -n1)
+          counts=$(docker exec -i "$app" python manage.py shell -c "
+          from datetime import timedelta
+          from django.utils import timezone
+          from core.rls import bypass_rls
+          from apps.exams.models import ExamAttempt
+          from apps.live_exam.models import LiveSession
+          since = timezone.now() - timedelta(hours=6)
+          with bypass_rls():
+              a = ExamAttempt.objects.filter(status__in=['in_progress', 'draft'], started_at__gte=since).count()
+              s = LiveSession.objects.exclude(state=LiveSession.STATE_FINISHED).filter(created_at__gte=since).count()
+          print(a, s)
+          " 2>/dev/null | tail -n1)
+          echo "open_attempts live_sessions: $counts"
+          if [ "$counts" != "0 0" ] && [ "$FORCE" != "true" ]; then
+            echo "::error::Aktiv imtahan / canlı sessiya var — sonra təkrarlayın (və ya force)"
+            exit 1
+          fi
+
+      - name: 🏃 ${{ github.event.inputs.action }}
+        env:
+          EMS_CI_RUNNERS: ${{ github.event.inputs.runners }}
+          EMS_CI_REG_TOKEN: ${{ github.event.inputs.action == 'install' && secrets.CI_RUNNER_REG_TOKEN || '' }}
+        run: |
+          set -euo pipefail
+          nice -n 19 bash infra/ci-runner/ci_runner.sh "$ACTION" 2>&1 | tee "$RUNNER_TEMP/ci-runner.log"
+          { echo '```'; tail -n 80 "$RUNNER_TEMP/ci-runner.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

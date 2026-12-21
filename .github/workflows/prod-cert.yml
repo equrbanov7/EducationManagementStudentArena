@@ -52,7 +52,7 @@ permissions:
 jobs:
   cert:
     name: 🔐 prod-cert (${{ inputs.mode || 'renew' }})
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, ems-prod]
     environment: production
     timeout-minutes: 60
     env:

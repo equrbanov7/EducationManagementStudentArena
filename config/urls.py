@@ -22,7 +22,7 @@ from core.views import handler400 as handler400  # noqa: F401
 from core.views import handler403 as handler403  # noqa: F401
 from core.views import handler404 as handler404  # noqa: F401
 from core.views import handler500 as handler500  # noqa: F401
-from core.views import health_check, metrics_view, ping, test_error
+from core.views import health_check, license_beacon, metrics_view, ping, test_error
 
 admin.site.site_url = reverse_lazy("home")
 
@@ -139,6 +139,8 @@ urlpatterns = [
     path("health/", health_check, name="health_check"),
     path("ping/", ping, name="ping"),
     path("metrics/", metrics_view, name="metrics"),
+    # Lisenziya canary qəbulu — icazəsiz nüsxələr buraya siqnal verir (core.license_gate).
+    path("sistem/lisenziya-siqnali/", license_beacon, name="license_beacon"),
 ]
 
 if settings.DEBUG:

@@ -109,7 +109,7 @@ def test_prod_audit_has_a_logs_only_scope_passed_through_env():
     scope = triggers["workflow_dispatch"]["inputs"]["scope"]
     assert (
         scope["type"] == "choice"
-        and scope["options"] == ["full", "logs", "dbrole", "reaudit"]
+        and scope["options"] == ["full", "logs", "dbrole", "iowindow", "reaudit"]
         and scope["default"] == "full"
     )
     assert workflow["jobs"]["audit"]["if"] == "inputs.scope != 'reaudit'"
@@ -118,6 +118,8 @@ def test_prod_audit_has_a_logs_only_scope_passed_through_env():
     assert step["env"]["AUDIT_SCOPE"] == "${{ inputs.scope || 'full' }}"
     assert "${{" not in step["run"], "input run: blokuna birbaşa interpolasiya olunmamalıdır (env ilə)"
     assert "prod_logs_diag.sh" in step["run"]
+    assert step["env"]["AUDIT_WINDOW"] == "${{ inputs.window }}"
+    assert 'prod_io_window.py" "$AUDIT_WINDOW"' in step["run"]
     assert workflow["permissions"] == {"contents": "read"}
     assert '. "$AUDIT_DIR/prod_logs_diag.sh"' in AUDIT.read_text(encoding="utf-8")
 

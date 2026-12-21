@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   export:
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, ems-prod]
     environment: production
     timeout-minutes: 10
     steps:
