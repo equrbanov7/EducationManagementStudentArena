@@ -54,6 +54,7 @@ FILM_ROLES = frozenset(
         "student_services",
         "rector",
         "ikt_rehber",
+        "monitoring_head",
     }
 )
 #: Üzvlük rolu → tənzimləmə rolu (eyni kabinet, eyni film).

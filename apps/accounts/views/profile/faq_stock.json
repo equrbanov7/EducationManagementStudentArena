@@ -1213,14 +1213,6 @@
       "sha256": "8016154f5678071beb85f350fd7ca4e1e3f7c2d57662d8814173af4d4e76caa5",
       "size": 3729
     },
-    "tour-monitoring-head.mp4": {
-      "sha256": "3fde382e693fa0b2f80624b58e8026e59555c1952d86fc8881049a46ed41a78d",
-      "size": 13146452
-    },
-    "tour-monitoring-head.vtt": {
-      "sha256": "df59a26d3b7ba3b6892eb6935cce134fb08b04f9cb3936d8a945b6b53c7ebfc6",
-      "size": 11029
-    },
     "tour-monitoring-staff.mp4": {
       "sha256": "e67ecf15d632d3043b95b1d1c0a5f3d8b0f380603a3be0b6c49b75505932b75f",
       "size": 13262820
@@ -1446,6 +1438,14 @@
     "tour-vice-dean.vtt": {
       "sha256": "100c7daee679455077474ee803d1832b334817a7cb0f307dea2e19be9297e018",
       "size": 10138
+    },
+    "tour-monitoring-head.mp4": {
+      "sha256": "3fde382e693fa0b2f80624b58e8026e59555c1952d86fc8881049a46ed41a78d",
+      "size": 13146452
+    },
+    "tour-monitoring-head.vtt": {
+      "sha256": "df59a26d3b7ba3b6892eb6935cce134fb08b04f9cb3936d8a945b6b53c7ebfc6",
+      "size": 11029
     }
   },
   "supplements": [
@@ -1653,6 +1653,23 @@
         "tour-vice-dean.vtt": {
           "sha256": "722ac30dbd61b8500f52255330f1a64ffb6f831f657e97d69d62d9cf2465b7b1",
           "size": 28527
+        }
+      }
+    },
+    {
+      "asset_id": 917063569,
+      "encrypted": {
+        "sha256": "779b21aaaa6747cafea055c0a3830cc680995ca3575ba910f82559a84d17bfaf",
+        "size": 35702213
+      },
+      "files": {
+        "tour-monitoring-head.mp4": {
+          "sha256": "48324e6f8db5eb215d04d61059c20fca007804bd133a9a7fc2f0d4e687130108",
+          "size": 35665097
+        },
+        "tour-monitoring-head.vtt": {
+          "sha256": "f2d2dea0938f558c41f59404f10c7f8142ce8afb54a1793c0276c08cd6ebf9ba",
+          "size": 15827
         }
       }
     }
