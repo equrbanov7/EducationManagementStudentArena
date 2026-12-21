@@ -10,13 +10,14 @@ import os
 import random
 import traceback
 
-import docx
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
 from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.utils import timezone
+
+import docx
 
 from apps.applications.models import Application, ApplicationKind
 from apps.applications.services.submit import submit_application
@@ -74,7 +75,13 @@ from apps.subject_folder.models import SubjectFolder
 from apps.surveys.models import Survey
 from apps.surveys.services import questions as survey_questions
 from apps.surveys.services import survey_builder
-from apps.workload.models import TaskFacultySlice, TeacherAssignment, TeacherWorkloadProfile, TeachingTask, TeachingTaskRow
+from apps.workload.models import (
+    TaskFacultySlice,
+    TeacherAssignment,
+    TeacherWorkloadProfile,
+    TeachingTask,
+    TeachingTaskRow,
+)
 from core.constants import AcademicPeriodType, OrganizationType
 from core.rls import bypass_rls
 from core.rls_pooling import rls_worker_atomic
@@ -142,7 +149,9 @@ def office_lessons(org, period):
     for group, code in (("İT-242", "İT-207"), ("İT-252", "İT-203")):
         o, dean = offering(group, code, period), user("dekan1")
         o.schedule_slots.filter(kind="lecture").update(instructor=dean)
-        TeacherAssignment.objects.filter(row__subject=o.subject, row__groups=o.group, activity="lecture").update(teacher=dean)
+        TeacherAssignment.objects.filter(row__subject=o.subject, row__groups=o.group, activity="lecture").update(
+            teacher=dean
+        )
 
 
 def cards(org, period):
@@ -153,7 +162,9 @@ def cards(org, period):
         heads[OrgUnit.objects.get(organization=org, name__startswith=name, unit_type="chair").pk] = username
     for pk, username in heads.items():
         OrgUnit.objects.filter(pk=pk).update(head=user(username))
-    for n, record in enumerate(StudentAcademicRecord.objects.filter(organization=org).order_by("student__username"), start=1):
+    for n, record in enumerate(
+        StudentAcademicRecord.objects.filter(organization=org).order_by("student__username"), start=1
+    ):
         year = record.admission_year
         StudentAcademicRecord.objects.filter(pk=record.pk).update(
             atis_id=f"{year}{n:05d}", admission_score=480 + n * 7 % 190, instruction_language="az", tuition_fee=2500,
@@ -172,7 +183,9 @@ def holidays(org, period):
         ("2027-01-01", "Yeni il"), ("2027-01-02", "Yeni il"), ("2027-01-20", "Ümumxalq hüzn günü"), ("2027-03-08", "Qadınlar günü"),
         ("2027-05-28", "Müstəqillik Günü"),
     ):  # fmt: skip
-        AcademicHoliday.objects.get_or_create(organization=org, date=dt.date.fromisoformat(day), defaults={"name": name})
+        AcademicHoliday.objects.get_or_create(
+            organization=org, date=dt.date.fromisoformat(day), defaults={"name": name}
+        )
 
 
 # ── Əvvəlki semestrlər: bitmiş fənlər, yekun ballar, bir neçə kəsr ────────────
@@ -198,10 +211,14 @@ def past_terms(org, period):
             defaults={"period_type": AcademicPeriodType.SEMESTER, "start_date": start, "end_date": end, "is_current": False},
         )  # fmt: skip
         first = dt.date.fromisoformat(start)
-        for group in OrgUnit.objects.filter(organization=org, unit_type="group", name__in=("KE-251", "KE-241", "İT-252")):
+        for group in OrgUnit.objects.filter(
+            organization=org, unit_type="group", name__in=("KE-251", "KE-241", "İT-252")
+        ):
             records = list(StudentAcademicRecord.objects.filter(group=group).select_related("student", "curriculum"))
             for i, (code, title, ects) in enumerate(subjects):
-                subject, _ = Subject.objects.get_or_create(organization=org, code=code, defaults={"name": title, "ects": ects})
+                subject, _ = Subject.objects.get_or_create(
+                    organization=org, code=code, defaults={"name": title, "ects": ects}
+                )
                 CurriculumSubject.objects.get_or_create(
                     organization=org, curriculum=records[0].curriculum, subject=subject, semester_number=semester,
                     defaults={"credits": ects, "total_hours": ects * 30, "lecture_hours": 30, "seminar_hours": 30},
@@ -213,7 +230,9 @@ def past_terms(org, period):
                 )  # fmt: skip
                 if not made:
                     continue
-                Enrollment.objects.bulk_create(Enrollment(organization=org, student=r.student, offering=o) for r in records)
+                Enrollment.objects.bulk_create(
+                    Enrollment(organization=org, student=r.student, offering=o) for r in records
+                )
                 rows = list(o.enrollments.select_related("student").order_by("student__username"))
                 gradebook.ensure_assessment_scheme(offering=o)
                 lessons = Lesson.objects.bulk_create(
@@ -242,7 +261,9 @@ def past_terms(org, period):
                         organization=org, component=part, enrollment=e, score=entry, entered_by=teacher
                     )
                     record_exam_score(enrollment=e, score=12 if weak else rnd.randint(26, 48), by_user=center)
-                o.assessment_scheme.__class__.objects.filter(offering=o).update(is_published=True, approval_status="approved")
+                o.assessment_scheme.__class__.objects.filter(offering=o).update(
+                    is_published=True, approval_status="approved"
+                )
 
 
 # ── Midterm balları ──────────────────────────────────────────────────────────
@@ -250,7 +271,9 @@ def past_terms(org, period):
 
 def publish_past(org, period):
     """Bitmiş semestrlərin yekun balları tələbəyə açıqdır — kredit və ÜOMG hesablanır."""
-    FinalGrade.objects.filter(organization=org, enrollment__offering__period__is_current=False).update(is_published=True)
+    FinalGrade.objects.filter(organization=org, enrollment__offering__period__is_current=False).update(
+        is_published=True
+    )
     Enrollment.objects.filter(organization=org, offering__period__is_current=False).update(status="completed")
     CourseOffering.objects.filter(organization=org, period__is_current=False).update(is_active=False)
     # Kağız nəticə tələbəyə 24 saatdan sonra görünür — köhnə imtahanlar semestrin sonunda daxil edilib.
@@ -371,7 +394,9 @@ def subject_folders(org, period):
             description=f"{title} fənni üzrə mühazirə mətnləri, təqdimatlar və ev tapşırıqları.",
         )  # fmt: skip
         folders.assign_folder(
-            folder, list(CourseOffering.objects.filter(instructor=teacher, subject=subject, period=period)), by_user=teacher
+            folder,
+            list(CourseOffering.objects.filter(instructor=teacher, subject=subject, period=period)),
+            by_user=teacher,
         )
         topics = list(folder.topics.all()[:4]) or [
             folders.create_topic(folder, by_user=teacher, title=name, week_no=n)
@@ -392,7 +417,9 @@ def subject_folders(org, period):
                 folder, by_user=teacher, title=task_title, topic=topic, is_published=True,
                 instructions="Cavabınızı mətn kimi yazın və ya Word faylı əlavə edin. Hər addımı qısa izah edin.",
             )  # fmt: skip
-            folders.set_deadline_for_all(task, by_user=teacher, due_at=NOW + dt.timedelta(days=9 + n), late_policy="allow")
+            folders.set_deadline_for_all(
+                task, by_user=teacher, due_at=NOW + dt.timedelta(days=9 + n), late_policy="allow"
+            )
             if code != "KE-201":
                 continue
             assignment = folder.assignments.filter(is_active=True, offering__group__name="KE-251").first()
@@ -404,9 +431,15 @@ def subject_folders(org, period):
                     files=[SimpleUploadedFile("cavab.docx", word(task_title, text, f"{student.get_full_name()}, KE-251"))],
                 )  # fmt: skip
                 if n == 0 and k == 4:
-                    folders.check_homework(sent, by_user=teacher, feedback="Çox səliqəli işdir. Silmə əməliyyatını da əlavə etməyiniz yaxşıdır.")
+                    folders.check_homework(
+                        sent,
+                        by_user=teacher,
+                        feedback="Çox səliqəli işdir. Silmə əməliyyatını da əlavə etməyiniz yaxşıdır.",
+                    )
                 elif n == 0 and k == 0:
-                    folders.return_for_revision(sent, by_user=teacher, feedback="Sonuncu nümunədə boş siyahı halını da yoxlayın.")
+                    folders.return_for_revision(
+                        sent, by_user=teacher, feedback="Sonuncu nümunədə boş siyahı halını da yoxlayın."
+                    )
 
 
 def course_materials(org, period):
@@ -414,7 +447,9 @@ def course_materials(org, period):
         if not o.course_id or o.course.topics.exists():
             continue
         for n, name in enumerate(("Fənnə giriş", "Əsas anlayışlar", "Praktik nümunələr"), start=1):
-            topic = CourseTopic.objects.create(course=o.course, title=name, order=n, description=f"{n}-ci həftənin mövzusu.")
+            topic = CourseTopic.objects.create(
+                course=o.course, title=name, order=n, description=f"{n}-ci həftənin mövzusu."
+            )
             CourseResource.objects.create(
                 course=o.course, topic=topic, title=f"{name}: mühazirə mətni", resource_type="document",
                 description="Dərsdən əvvəl oxuyun.", file=ContentFile(word(name, "Mühazirənin mətni."), name=f"movzu-{n}.docx"),
@@ -472,8 +507,11 @@ WRITTEN = [
 
 
 def banks(org, period):
-    for username, code, title in (("muellim01", "KE-201", "Alqoritmlər: test sualları"), ("muellim01", "RİY-104", "Diskret riyaziyyat: test sualları"),
-                                  ("laborant", "KE-212", "Laboratoriya: test sualları")):
+    for username, code, title in (
+        ("muellim01", "KE-201", "Alqoritmlər: test sualları"),
+        ("muellim01", "RİY-104", "Diskret riyaziyyat: test sualları"),
+        ("laborant", "KE-212", "Laboratoriya: test sualları"),
+    ):
         teacher, subject = user(username), Subject.objects.get(organization=org, code=code)
         bank, made = QuestionBank.objects.get_or_create(
             name=title, created_by=teacher, organization=org,
@@ -497,11 +535,32 @@ def banks(org, period):
     if made:
         for text in WRITTEN:
             BankQuestion.objects.create(
-                bank=written, text=text, question_type="written", answer_mode="written", language="az", points=10, created_by=user("muellim01")
+                bank=written,
+                text=text,
+                question_type="written",
+                answer_mode="written",
+                language="az",
+                points=10,
+                created_by=user("muellim01"),
             )
 
 
-def make_exam(org, author, o, title, *, kind="quiz", exam_type="test", start=None, end=None, active=True, minutes=20, points=1, offerings=None, teacher=None):
+def make_exam(
+    org,
+    author,
+    o,
+    title,
+    *,
+    kind="quiz",
+    exam_type="test",
+    start=None,
+    end=None,
+    active=True,
+    minutes=20,
+    points=1,
+    offerings=None,
+    teacher=None,
+):
     exam = Exam.objects.filter(organization=org, title=title).first()
     if exam:
         return exam, False
@@ -520,14 +579,28 @@ def make_exam(org, author, o, title, *, kind="quiz", exam_type="test", start=Non
     if exam_type == "test":
         for n, (text, right, *wrong) in enumerate(QUESTIONS[o.subject.code], start=1):
             q = ExamQuestion.objects.create(
-                exam=exam, text=text, order=n, answer_mode="single", points=points, language="az", language_variant=variant, is_active=True
+                exam=exam,
+                text=text,
+                order=n,
+                answer_mode="single",
+                points=points,
+                language="az",
+                language_variant=variant,
+                is_active=True,
             )
             for label, (option, ok) in zip("ABCD", [(right, True)] + [(w, False) for w in wrong], strict=True):
                 ExamQuestionOption.objects.create(question=q, label=label, text=option, is_correct=ok)
     else:
         for n, text in enumerate(WRITTEN, start=1):
             ExamQuestion.objects.create(
-                exam=exam, text=text, order=n, answer_mode="written", points=points, language="az", language_variant=variant, is_active=True
+                exam=exam,
+                text=text,
+                order=n,
+                answer_mode="written",
+                points=points,
+                language="az",
+                language_variant=variant,
+                is_active=True,
             )
     return exam, True
 
@@ -536,7 +609,13 @@ def take(exam, student, when, strength=0.75):
     """Tələbənin bitmiş cəhdi: cavablar, çatdırılmış sualların dondurulmuş surəti, bitmə vaxtı."""
     variant = exam.language_variants.first()
     attempt = ExamAttempt.objects.create(
-        user=student, exam=exam, attempt_number=1, status="in_progress", started_at=NOW, language="az", language_variant=variant
+        user=student,
+        exam=exam,
+        attempt_number=1,
+        status="in_progress",
+        started_at=NOW,
+        language="az",
+        language_variant=variant,
     )
     for q in exam.questions.order_by("order"):
         options = list(q.options.order_by("pk"))
@@ -562,7 +641,10 @@ def take(exam, student, when, strength=0.75):
 
 
 def roster(o):
-    return [e.student for e in o.enrollments.filter(status="enrolled").select_related("student").order_by("student__username")]
+    return [
+        e.student
+        for e in o.enrollments.filter(status="enrolled").select_related("student").order_by("student__username")
+    ]
 
 
 def exams(org, period):
@@ -571,18 +653,43 @@ def exams(org, period):
     maths, oop = offering("KE-251", "RİY-104", period), offering("KE-251", "KE-205", period)
     days = lambda n: NOW - dt.timedelta(days=n)  # noqa: E731
 
-    make_exam(org, teacher, algo, "Alqoritmlər: növbə və yığın üzrə test", start=days(0.1), end=NOW + dt.timedelta(days=20), offerings=[algo, algo2])
-    make_exam(org, teacher, maths, "Diskret riyaziyyat: qraflar üzrə test", start=NOW + dt.timedelta(days=4), end=NOW + dt.timedelta(days=5))
+    make_exam(
+        org,
+        teacher,
+        algo,
+        "Alqoritmlər: növbə və yığın üzrə test",
+        start=days(0.1),
+        end=NOW + dt.timedelta(days=20),
+        offerings=[algo, algo2],
+    )
+    make_exam(
+        org,
+        teacher,
+        maths,
+        "Diskret riyaziyyat: qraflar üzrə test",
+        start=NOW + dt.timedelta(days=4),
+        end=NOW + dt.timedelta(days=5),
+    )
     make_exam(org, teacher, algo2, "Alqoritmlər: ağaclar (qaralama)", active=False)
 
-    quiz, made = make_exam(org, teacher, algo, "Alqoritmlər: axtarış üzrə test", start=days(12), end=days(11), offerings=[algo, algo2])
+    quiz, made = make_exam(
+        org, teacher, algo, "Alqoritmlər: axtarış üzrə test", start=days(12), end=days(11), offerings=[algo, algo2]
+    )
     if made:
         for o in (algo, algo2):
             for student in roster(o)[:13]:
                 take(quiz, student, days(11.5), rnd.choice([0.5, 0.7, 0.85, 0.95]))
 
     written, made = make_exam(
-        org, teacher, algo, "Alqoritmlər: yazılı yoxlama", exam_type="written", start=days(2), end=days(0.5), points=10, minutes=45
+        org,
+        teacher,
+        algo,
+        "Alqoritmlər: yazılı yoxlama",
+        exam_type="written",
+        start=days(2),
+        end=days(0.5),
+        points=10,
+        minutes=45,
     )
     if made:
         for student in roster(algo)[:6]:
@@ -591,7 +698,15 @@ def exams(org, period):
     from apps.exams.services.manual_grading import apply_attempt_grade
 
     earlier, made = make_exam(
-        org, teacher, algo, "Alqoritmlər: ilk yazılı yoxlama", exam_type="written", start=days(26), end=days(25), points=10, minutes=45
+        org,
+        teacher,
+        algo,
+        "Alqoritmlər: ilk yazılı yoxlama",
+        exam_type="written",
+        start=days(26),
+        end=days(25),
+        points=10,
+        minutes=45,
     )
     if made:
         for student in roster(algo)[:9]:
@@ -608,11 +723,24 @@ def exams(org, period):
         (oop, "Obyektyönümlü proqramlaşdırma — Midterm", 16),
     ):
         midterm, made = make_exam(
-            org, center, o, title, kind="midterm", start=days(ago + 0.2), end=days(ago - 0.1 if ago > 1 else 0.5), points=5, minutes=40
+            org,
+            center,
+            o,
+            title,
+            kind="midterm",
+            start=days(ago + 0.2),
+            end=days(ago - 0.1 if ago > 1 else 0.5),
+            points=5,
+            minutes=40,
         )
         if made:
             for student in roster(o):
-                take(midterm, student, days(ago), 0.6 if student.username == "telebe015" else rnd.choice([0.6, 0.75, 0.9]))
+                take(
+                    midterm,
+                    student,
+                    days(ago),
+                    0.6 if student.username == "telebe015" else rnd.choice([0.6, 0.75, 0.9]),
+                )
 
 
 def appeals(org, period):
@@ -744,7 +872,10 @@ def syllabus_content(org, period):
 def retake_desk(org, period):
     if not RetakeWindow.objects.filter(organization=org, closed_at__isnull=True).exists():
         retake_window.open_window(
-            actor=user("imtahan.rehberi"), organization=org, period=period, note="Qış sessiyası üçün 25% təkrar imtahan müraciətləri"
+            actor=user("imtahan.rehberi"),
+            organization=org,
+            period=period,
+            note="Qış sessiyası üçün 25% təkrar imtahan müraciətləri",
         )
     for year in (2024, 2025):
         RetakeTuition.objects.get_or_create(
@@ -766,7 +897,13 @@ def handover(org, period):
 def contracts(org, period):
     hr, chair = user("kadrlar"), OrgUnit.objects.get(organization=org, name__startswith="Kompüter", unit_type="chair")
     for n, (username, position, rate) in enumerate(
-        (("muellim01", "Dosent", 1), ("muellim02", "Baş müəllim", 1), ("laborant", "Laborant", 0.5), ("tyutor", "Tyutor", 1)), start=41
+        (
+            ("muellim01", "Dosent", 1),
+            ("muellim02", "Baş müəllim", 1),
+            ("laborant", "Laborant", 0.5),
+            ("tyutor", "Tyutor", 1),
+        ),
+        start=41,
     ):
         EmploymentContract.objects.get_or_create(
             organization=org, number=f"ƏM-2026/{n:03d}",
@@ -804,7 +941,9 @@ def surveys(org, period):
         )
         survey.refresh_from_db()
         for kind, text in rows:
-            survey_questions.add_question(survey, {"kind": kind, "text": text, "required": "1" if kind != "text" else ""}, by_user=rim)
+            survey_questions.add_question(
+                survey, {"kind": kind, "text": text, "required": "1" if kind != "text" else ""}, by_user=rim
+            )
         survey_builder.publish(survey, by_user=rim)
 
 
@@ -813,7 +952,10 @@ def student_groups(org, period):
         for name in ("KE-241", "KE-251"):
             o = offering(name, code, period)
             group, _ = StudentGroup.objects.get_or_create(
-                organization=org, teacher=o.instructor, name=f"{name} · {o.subject.name}", defaults={"org_unit": o.group}
+                organization=org,
+                teacher=o.instructor,
+                name=f"{name} · {o.subject.name}",
+                defaults={"org_unit": o.group},
             )
             group.students.set(roster(o))
             group.teachers.set([o.instructor])
@@ -821,7 +963,9 @@ def student_groups(org, period):
 
 def visa_task(org, period):
     """Yük vizası növbəsi: yaz semestrinin hələ yoxlanılan sətirləri."""
-    task = TeachingTask.objects.filter(organization=org, academic_year=YEAR, chair__name__startswith="İnformasiya").first()
+    task = TeachingTask.objects.filter(
+        organization=org, academic_year=YEAR, chair__name__startswith="İnformasiya"
+    ).first()
     if not task:
         return
     TeachingTask.objects.filter(pk=task.pk).update(status="submitted", submitted_at=NOW - dt.timedelta(days=1))
@@ -840,20 +984,43 @@ def laborant_work(org, period):
     )  # fmt: skip
     if made:
         for student in roster(o):
-            CourseMembership.objects.get_or_create(course=course, user=student, defaults={"role": "student", "group_name": "KE-251"})
+            CourseMembership.objects.get_or_create(
+                course=course, user=student, defaults={"role": "student", "group_name": "KE-251"}
+            )
         for n, name in enumerate(LAB_TOPICS[:3], start=1):
-            topic = CourseTopic.objects.create(course=course, title=name, order=n, description=f"{n}-ci laboratoriya işi.")
+            topic = CourseTopic.objects.create(
+                course=course, title=name, order=n, description=f"{n}-ci laboratoriya işi."
+            )
             CourseResource.objects.create(
                 course=course, topic=topic, title=f"{name}: iş vərəqi", resource_type="document",
                 description="Laboratoriyaya gəlməzdən əvvəl oxuyun.", file=ContentFile(word(name, "İşin gedişi."), name=f"lab-{n}.docx"),
             )  # fmt: skip
-    make_exam(org, laborant, o, "Laboratoriya 3: yaddaş üzrə test", start=NOW + dt.timedelta(days=3), end=NOW + dt.timedelta(days=4), teacher=laborant)
-    quiz, made = make_exam(org, laborant, o, "Laboratoriya 1: məntiqi elementlər", start=days(15), end=days(14), teacher=laborant)
+    make_exam(
+        org,
+        laborant,
+        o,
+        "Laboratoriya 3: yaddaş üzrə test",
+        start=NOW + dt.timedelta(days=3),
+        end=NOW + dt.timedelta(days=4),
+        teacher=laborant,
+    )
+    quiz, made = make_exam(
+        org, laborant, o, "Laboratoriya 1: məntiqi elementlər", start=days(15), end=days(14), teacher=laborant
+    )
     if made:
         for student in roster(o)[:12]:
             take(quiz, student, days(14.5), rnd.choice([0.6, 0.8, 0.95]))
     written, made = make_exam(
-        org, laborant, o, "Laboratoriya 2: yazılı hesabat", exam_type="written", start=days(3), end=days(0.5), points=10, minutes=40, teacher=laborant
+        org,
+        laborant,
+        o,
+        "Laboratoriya 2: yazılı hesabat",
+        exam_type="written",
+        start=days(3),
+        end=days(0.5),
+        points=10,
+        minutes=40,
+        teacher=laborant,
     )
     if made:
         for student in roster(o)[1:7]:
@@ -888,11 +1055,17 @@ def language_levels(org, period):
     for group, subject in (("İT-242", subjects[1]), ("İT-252", subjects[0])):
         unit = OrgUnit.objects.get(organization=org, name=group, unit_type="group")
         o, made = CourseOffering.objects.get_or_create(
-            organization=org, group=unit, subject=subject, period=period, defaults={"instructor": teacher, "lesson_hours": 60}
+            organization=org,
+            group=unit,
+            subject=subject,
+            period=period,
+            defaults={"instructor": teacher, "lesson_hours": 60},
         )
         if made:
             for record in StudentAcademicRecord.objects.filter(organization=org, group=unit, is_active=True):
-                Enrollment.objects.get_or_create(organization=org, offering=o, student=record.student, defaults={"status": "enrolled"})
+                Enrollment.objects.get_or_create(
+                    organization=org, offering=o, student=record.student, defaults={"status": "enrolled"}
+                )
     tutor = user("tyutor")
     if LanguageLevelCohort.objects.filter(organization=org).exists():
         return
@@ -900,10 +1073,17 @@ def language_levels(org, period):
         organization=org, actor=tutor, department=chair, period=period, subject=subjects[0], instructor=teacher, name="İT ortaq",
         lecture_hours=0, seminar_hours=60, lab_hours=0, confirm_separate=True,
     )  # fmt: skip
-    for record in StudentAcademicRecord.objects.filter(organization=org, group__name="İT-252", is_active=True).order_by("student__username")[:5]:
+    for record in StudentAcademicRecord.objects.filter(organization=org, group__name="İT-252", is_active=True).order_by(
+        "student__username"
+    )[:5]:
         language_cohort_placement.place_student(
-            cohort=cohort, record_id=record.pk, actor=tutor, reason="Səviyyə testinin nəticəsinə görə bu qrupa yerləşdirilir.",
-            source_enrollment_id=Enrollment.objects.get(student=record.student, offering__subject=subjects[0], offering__group=record.group).pk,
+            cohort=cohort,
+            record_id=record.pk,
+            actor=tutor,
+            reason="Səviyyə testinin nəticəsinə görə bu qrupa yerləşdirilir.",
+            source_enrollment_id=Enrollment.objects.get(
+                student=record.student, offering__subject=subjects[0], offering__group=record.group
+            ).pk,
         )
 
 
@@ -965,8 +1145,24 @@ def dean_ready(org, period):
             task=homework, assignment=folder.assignments.first(), student=student, text=text,
             files=[SimpleUploadedFile("cavab.docx", word("Kitabxana bazası", text))],
         )  # fmt: skip
-    make_exam(org, dean, o, "SQL sorğuları üzrə test", start=NOW + dt.timedelta(days=2), end=NOW + dt.timedelta(days=3), teacher=dean)
-    quiz, made = make_exam(org, dean, o, "Əlaqəli model: qısa test", start=NOW - dt.timedelta(days=9), end=NOW - dt.timedelta(days=8), teacher=dean)
+    make_exam(
+        org,
+        dean,
+        o,
+        "SQL sorğuları üzrə test",
+        start=NOW + dt.timedelta(days=2),
+        end=NOW + dt.timedelta(days=3),
+        teacher=dean,
+    )
+    quiz, made = make_exam(
+        org,
+        dean,
+        o,
+        "Əlaqəli model: qısa test",
+        start=NOW - dt.timedelta(days=9),
+        end=NOW - dt.timedelta(days=8),
+        teacher=dean,
+    )
     if made:
         for student in roster(o)[:12]:
             take(quiz, student, NOW - dt.timedelta(days=8.5))
@@ -979,7 +1175,9 @@ def dean_ready(org, period):
             "subject": web.subject.name, "subject_ref": web.subject, "exam_kind": "final", "routed_to_dean": True,
         },
     )  # fmt: skip
-    fill_submission(QuestionSubmission.objects.get(organization=org, title="Veb proqramlaşdırma — final sualları"), WEB_QUESTIONS)
+    fill_submission(
+        QuestionSubmission.objects.get(organization=org, title="Veb proqramlaşdırma — final sualları"), WEB_QUESTIONS
+    )
 
 
 WEB_QUESTIONS = [
@@ -1022,8 +1220,12 @@ def teacher_ready(org, period):
     from apps.accounts.runtime_settings_models import RuntimeSetting
     from apps.applications.services import workflow
 
-    RuntimeSetting.objects.update_or_create(key="journal.lesson_edit_minutes", defaults={"value": 15})  # canlıdakı müddət
-    org.exam_rooms.filter(building="", code__regex=r"^2\d\d$").update(building="Əsas bina")  # dərs pəncərəsində korpus → otaq
+    RuntimeSetting.objects.update_or_create(
+        key="journal.lesson_edit_minutes", defaults={"value": 15}
+    )  # canlıdakı müddət
+    org.exam_rooms.filter(building="", code__regex=r"^2\d\d$").update(
+        building="Əsas bina"
+    )  # dərs pəncərəsində korpus → otaq
     teacher, group = user("muellim01"), OrgUnit.objects.get(organization=org, name="İT-252", unit_type="group")
     subject, _ = Subject.objects.get_or_create(
         organization=org, code="İT-215", defaults={"name": "Əməliyyat sistemləri", "ects": 5}
@@ -1051,7 +1253,9 @@ def teacher_ready(org, period):
                     break
                 except schedule.ScheduleConflict:
                     continue
-        pattern = TeachingTaskRow.objects.filter(subject__code="KE-201", period=period).first()  # jurnal siyahısı yükə baxır
+        pattern = TeachingTaskRow.objects.filter(
+            subject__code="KE-201", period=period
+        ).first()  # jurnal siyahısı yükə baxır
         given = list(pattern.assignments.filter(activity__in=("lecture", "seminar")))
         specialty = TeachingTaskRow.objects.filter(groups=group).first().specialty
         row = TeachingTaskRow.objects.get(pk=pattern.pk)
@@ -1083,15 +1287,29 @@ def chair_ready(org, period):
 
     head, o = user("kafedra1"), offering("KE-241", "KE-205", period)
     o.schedule_slots.filter(kind="lecture").update(instructor=head)
-    TeacherAssignment.objects.filter(row__subject=o.subject, row__groups=o.group, activity="lecture").update(teacher=head)
-    spring = AcademicPeriod.objects.filter(organization=org, start_date__lt=period.start_date).order_by("-start_date").first()
+    TeacherAssignment.objects.filter(row__subject=o.subject, row__groups=o.group, activity="lecture").update(
+        teacher=head
+    )
+    spring = (
+        AcademicPeriod.objects.filter(organization=org, start_date__lt=period.start_date)
+        .order_by("-start_date")
+        .first()
+    )
     campaign, created, _ = campaigns.ensure_campaign(org, spring, by_user=user("rim.rehberi"))
     if not created:
         return
     questions = list(campaign.template.questions.all())
     praise = ("Mövzunu sadə dillə izah edir.", "Dərsdə çoxlu nümunə göstərir.", "Suallara həmişə cavab verir.")
-    advice = ("Praktik tapşırıqlar bir az çox olsun.", "Slaydları dərsdən əvvəl paylaşsın.", "Müzakirəyə daha çox vaxt ayrılsın.")
-    for username, code, level in (("muellim01", "KE-201", 4.6), ("muellim02", "KE-205", 4.2), ("muellim03", "KE-212", 3.8)):
+    advice = (
+        "Praktik tapşırıqlar bir az çox olsun.",
+        "Slaydları dərsdən əvvəl paylaşsın.",
+        "Müzakirəyə daha çox vaxt ayrılsın.",
+    )
+    for username, code, level in (
+        ("muellim01", "KE-201", 4.6),
+        ("muellim02", "KE-205", 4.2),
+        ("muellim03", "KE-212", 3.8),
+    ):
         for group in ("KE-241", "KE-251"):
             like = offering(group, code, period)
             SurveyReceipt.objects.bulk_create(
@@ -1126,9 +1344,29 @@ def student_ready(org, period):
     from apps.exams.models import ExamRoomComputer
 
     center, o = user("imtahan.rehberi"), offering("KE-251", "KE-212", period)
-    make_exam(org, center, o, "Kompüter arxitekturası — Midterm", kind="midterm", start=NOW - dt.timedelta(hours=1), end=NOW + dt.timedelta(hours=9), points=5, minutes=60)
+    make_exam(
+        org,
+        center,
+        o,
+        "Kompüter arxitekturası — Midterm",
+        kind="midterm",
+        start=NOW - dt.timedelta(hours=1),
+        end=NOW + dt.timedelta(hours=9),
+        points=5,
+        minutes=60,
+    )
     final = (NOW + dt.timedelta(days=19)).replace(hour=6, minute=0, second=0, microsecond=0)
-    make_exam(org, center, o, "Kompüter arxitekturası — Final", kind="final", start=final, end=final + dt.timedelta(hours=3), points=5, minutes=90)
+    make_exam(
+        org,
+        center,
+        o,
+        "Kompüter arxitekturası — Final",
+        kind="final",
+        start=final,
+        end=final + dt.timedelta(hours=3),
+        points=5,
+        minutes=90,
+    )
     seat = ExamRoomComputer.objects.filter(organization=org, room__code="Z-101").order_by("seat_number").first()
     seat.ip_address = "127.0.0.1"
     seat.save(update_fields=["ip_address"])
@@ -1190,7 +1428,15 @@ def head_unit(org):
     return OrgUnit.objects.get(organization=org, name__startswith="Kompüter", unit_type="chair")
 
 
-EXTRA = (student_ready, dean_ready, teacher_ready, chair_ready, exam_ready, office_ready, rim_ready)  # yalnız ONLY ilə, filmin öz surətində
+EXTRA = (
+    student_ready,
+    dean_ready,
+    teacher_ready,
+    chair_ready,
+    exam_ready,
+    office_ready,
+    rim_ready,
+)  # yalnız ONLY ilə, filmin öz surətində
 
 with bypass_rls():
     org = Organization.objects.get(slug="qerbi-kaspi-universiteti")

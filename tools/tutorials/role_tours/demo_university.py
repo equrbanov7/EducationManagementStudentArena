@@ -73,9 +73,7 @@ def settle(user, org, profile_role, group=None, program=""):
 
 
 def unit(org, kind, name, parent=None):
-    row, _ = OrgUnit.objects.get_or_create(
-        organization=org, name=name, unit_type=kind, defaults={"parent": parent}
-    )
+    row, _ = OrgUnit.objects.get_or_create(organization=org, name=name, unit_type=kind, defaults={"parent": parent})
     return row
 
 
@@ -208,7 +206,7 @@ def build_study(org, period):
         for chair_name, programs in chairs.items():
             chair = unit(org, OrgUnitType.CHAIR, chair_name, faculty)
             teachers = []
-            for k in range(3):
+            for _ in range(3):
                 n_teacher += 1
                 first = (FEMALE if n_teacher % 2 else MALE)[n_teacher % 16]
                 t = person(f"muellim{n_teacher:02d}", first, SURNAMES[(n_teacher * 2) % 9])
@@ -259,9 +257,7 @@ def build_study(org, period):
                         )  # fmt: skip
                         peers.append(st)
                         if k == 0:
-                            services.enroll_mandatory_subjects(
-                                record=record, period=period, semester_number=semester
-                            )
+                            services.enroll_mandatory_subjects(record=record, period=period, semester_number=semester)
                     offerings = CourseOffering.objects.filter(organization=org, group=group, period=period)
                     for i, o in enumerate(offerings.order_by("subject__code")):
                         taken = set(o.enrollments.values_list("student_id", flat=True))

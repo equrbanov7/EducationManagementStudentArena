@@ -152,7 +152,9 @@ def announcements(org):
 
 def halls(org, period):
     owner = U.objects.get(username="imtahan.rehberi")
-    for n, (code, name, seats) in enumerate([("Z-101", "Zal 101", 24), ("Z-102", "Zal 102", 20), ("Z-203", "Zal 203", 16)]):
+    for n, (code, name, seats) in enumerate(
+        [("Z-101", "Zal 101", 24), ("Z-102", "Zal 102", 20), ("Z-203", "Zal 203", 16)]
+    ):
         room, _ = ExamRoom.objects.get_or_create(
             organization=org, code=code,
             defaults={"name": name, "building": "Əsas bina", "floor": code[2], "capacity": seats,
@@ -248,7 +250,9 @@ def questions(org):
                 source_teacher=o.instructor, organization_type="university", **groups,
             )  # fmt: skip
             BankQuestion.objects.bulk_create(
-                BankQuestion(bank=bank, text=f"{o.subject.name}: nümunə sual {i}", question_type="written", language="az")
+                BankQuestion(
+                    bank=bank, text=f"{o.subject.name}: nümunə sual {i}", question_type="written", language="az"
+                )
                 for i in range(1, 31 + n * 5)
             )
         waiting = n % 3 != 2
@@ -295,7 +299,13 @@ def retakes(org, period):
     if RetakeApplication.objects.filter(organization=org).exists():
         return
     rows = Enrollment.objects.filter(organization=org).select_related("student", "offering__subject", "offering__group")
-    states = ("payment_pending_review", "payment_pending_review", "payment_verified", "payment_pending_review", "admitted")
+    states = (
+        "payment_pending_review",
+        "payment_pending_review",
+        "payment_verified",
+        "payment_pending_review",
+        "admitted",
+    )
     for n, (row, state) in enumerate(zip(rows.order_by("pk")[::37], states, strict=False)):
         RetakeApplication.objects.create(
             organization=org, student=row.student, enrollment=row, subject=row.offering.subject, period=period,

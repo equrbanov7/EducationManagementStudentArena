@@ -337,9 +337,11 @@ def cursor_at(moves, t, index):
     bend = min(26, math.dist(a, b) * 0.05) * math.sin(math.pi * e)
     length = math.dist(a, b) or 1
     nx, ny = -(b[1] - a[1]) / length, (b[0] - a[0]) / length
-    return (a[0] + (b[0] - a[0]) * e + nx * bend, a[1] + (b[1] - a[1]) * e + ny * bend), (
-        kind if e > 0.93 or length < 40 else "arrow"
-    ), index
+    return (
+        (a[0] + (b[0] - a[0]) * e + nx * bend, a[1] + (b[1] - a[1]) * e + ny * bend),
+        (kind if e > 0.93 or length < 40 else "arrow"),
+        index,
+    )
 
 
 def draw(line, painter, duration, command):
@@ -486,9 +488,13 @@ def main():
     inputs, filters = [], []
     for i, (at, mp3, cut, stop) in enumerate(clips):
         inputs += ["-i", str(mp3)]
-        filters.append(f"[{i + 1}:a]atrim={cut:.4f}:{stop:.4f},asetpts=PTS-STARTPTS,aresample=44100,adelay={round(at * 1000)}:all=1[a{i}]")
+        filters.append(
+            f"[{i + 1}:a]atrim={cut:.4f}:{stop:.4f},asetpts=PTS-STARTPTS,aresample=44100,adelay={round(at * 1000)}:all=1[a{i}]"
+        )
     joined = "".join(f"[a{i}]" for i in range(len(clips)))
-    filters.append(f"{joined}amix=inputs={len(clips)}:normalize=0:dropout_transition=0,loudnorm=I=-16:TP=-1.5:LRA=11,apad[v]")
+    filters.append(
+        f"{joined}amix=inputs={len(clips)}:normalize=0:dropout_transition=0,loudnorm=I=-16:TP=-1.5:LRA=11,apad[v]"
+    )
     mp4, k = args.output / f"{name}.mp4", len(clips) + 1
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", "-i", str(silent), *inputs, "-i", str(srt), "-i", str(ffmeta),
@@ -502,7 +508,9 @@ def main():
                   characters=sum(len(split_marks(b["say"])[0]) for c in film["chapters"] for b in c["beats"]),
                   engine=args.engine)  # fmt: skip
     (args.output / "meta.json").write_text(json.dumps(result, ensure_ascii=False, indent=2))
-    print(f"{name}: {len(chapters)} fəsil, {stamp(duration)[:8]}, {mp4.stat().st_size / 1e6:.1f} MB, {result['characters']} simvol")
+    print(
+        f"{name}: {len(chapters)} fəsil, {stamp(duration)[:8]}, {mp4.stat().st_size / 1e6:.1f} MB, {result['characters']} simvol"
+    )
 
 
 if __name__ == "__main__":
