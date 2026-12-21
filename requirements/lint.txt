@@ -12,5 +12,5 @@
 black==26.5.1
 isort==9.0.0
 flake8==7.3.0
-flake8-bugbear==25.11.29
+flake8-bugbear==26.12.17
 polib==1.2.0
