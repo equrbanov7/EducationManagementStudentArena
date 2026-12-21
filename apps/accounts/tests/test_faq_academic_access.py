@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -9,7 +10,7 @@ from django.utils import timezone
 
 from apps.accounts.models import FaqVideoGuide
 from apps.accounts.views.profile.faq_academic_access import academic_capabilities, academic_flags
-from apps.accounts.views.profile.faq_catalog import GUIDES
+from apps.accounts.views.profile.faq_catalog import GUIDES, media_metadata
 from apps.accounts.views.profile.faq_tours import guide_url
 from apps.exams.models import ExamRoom, InvigilatorDuty
 from apps.subject_folder.tests import factories as f
@@ -80,11 +81,17 @@ class AcademicFAQAccessTests(TestCase):
                 self.assertEqual([entry.key for entry in faq["page"]], [key] if allowed else [])
                 if allowed:
                     self.assertContains(page, 'href="' + profile + '?section=science-room"')
-                self.assertRedirects(
-                    client.get(help_url),
-                    guide_url(key) if allowed else profile + "?section=faq",
-                    fetch_redirect_response=False,
-                )
+                # Rolun öz filmində bu bölmənin fəsli varsa, düymə filmin həmin yerinə aparır; yoxdursa, ayrıca klipə.
+                answer = client.get(help_url)
+                query = parse_qs(urlsplit(answer.url).query)
+                if allowed and query["faq_guide"][0].startswith("tour-"):
+                    film = query["faq_guide"][0]
+                    self.assertIn(film, faq["allowed_guide_keys"])
+                    starts = [c["start"] for c in media_metadata()[film]["chapters"] if c["section"] == "science-room"]
+                    self.assertIn(float(query["faq_at"][0]), starts)
+                else:
+                    expected = guide_url(key) if allowed else profile + "?section=faq"
+                    self.assertRedirects(answer, expected, fetch_redirect_response=False)
                 for extension in ("mp4", "vtt"):
                     media = client.head(_url(key, extension), HTTP_RANGE="bytes=0-7")
                     self.assertEqual(media.status_code, 206 if allowed else 404)

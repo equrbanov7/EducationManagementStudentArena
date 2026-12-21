@@ -64,7 +64,9 @@ class RoleTourTests(SimpleTestCase):
     def test_system_settings_group_has_its_own_chapter(self):
         from apps.accounts.views.profile.faq_catalog import media_metadata
 
-        for role in ("ikt_rehber", "rehber"):
+        # RİM filmində (2026-12-21) jurnal qaydaları «Sistemin qaydaları» fəslinin içində göstərilir.
+        self.assertIn("system-settings", tour_catalog()["ikt_rehber"]["sections"])
+        for role in ("rehber",):
             sections = tour_catalog()[role]["sections"]
             chapters = {c["section"]: c for c in media_metadata()[tour_key(role)]["chapters"] if c.get("menu")}
             subgroup = chapters["system-settings-journal"]
