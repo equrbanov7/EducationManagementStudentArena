@@ -12,8 +12,10 @@ Kilidlənən qaydalar:
 from __future__ import annotations
 
 import datetime as dt
+from pathlib import Path
 from unittest.mock import patch
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
@@ -385,6 +387,11 @@ class WatchListTests(_GateBase):
         self.assertContains(page, "cf_student")
         self.assertNotContains(page, "cf_teacher")
         self.assertContains(self._get(self.client, self.url + "&vw_q=muellimova"), "cf_teacher")
+
+    def test_the_script_posts_form_fields_because_the_view_reads_post(self):
+        script = Path(settings.BASE_DIR, "apps/accounts/static/accounts/js/profile/film_watch.js").read_text("utf-8")
+        self.assertIn("body: new URLSearchParams(data)", script)
+        self.assertNotIn("data: data", script)
 
     def test_exempt_needs_a_reason_opens_the_cabinet_and_is_audited(self):
         data = {"action": "exempt", "user": self.student.pk}

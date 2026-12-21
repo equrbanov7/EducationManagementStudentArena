@@ -15,7 +15,8 @@
 
     function send(root, data, button) {
         button.disabled = true;
-        window.EMSCore.fetchJSON(root.dataset.actionUrl, { method: "POST", data: data })
+        // Server `request.POST` oxuyur — `data` JSON göndərərdi və əməl tanınmazdı.
+        window.EMSCore.fetchJSON(root.dataset.actionUrl, { method: "POST", body: new URLSearchParams(data) })
             .then(function (payload) {
                 if (data.action === "exempt") { window.EMSOverlay.close(document.getElementById(DIALOG)); }
                 toast(payload.message, "success");
