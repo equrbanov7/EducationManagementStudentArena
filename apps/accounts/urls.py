@@ -13,6 +13,8 @@ from .views import account_username_change as username_change_views
 from .views import accounting as accounting_views
 from .views import accounting_rates as accounting_rates_views
 from .views import application_stats as application_stats_views
+from .views import cabinet_film as cabinet_film_views
+from .views import cabinet_film_watch as cabinet_film_watch_views
 from .views import change_oversight_detail as change_oversight_detail_views
 from .views import creative_work_subjects as creative_work_subjects_views
 from .views import exam_score_chance as exam_score_chance_views
@@ -74,6 +76,13 @@ urlpatterns = [
     path("totp-qosul/", totp_enroll_views.totp_enroll_view, name="totp_enroll"),
     # 2026-10-17: girişdən sonra boş FİN / telefon / e-poçtun məcburi tamamlanması (apps/accounts/profile_completion.py).
     path("complete-profile/", views.complete_profile_view, name="complete_profile"),
+    # 2026-12-21 (sahib): məcburi kabinet videosu — səhifə, baxış siqnalı, «sonra» / möhlət, film faylı, RİM izləməsi.
+    path("video-telimat/", cabinet_film_views.cabinet_film_page, name="cabinet_film"),
+    path("video-telimat/baxis/", cabinet_film_views.cabinet_film_beat, name="cabinet_film_beat"),
+    path("video-telimat/sonra/", cabinet_film_views.cabinet_film_later, name="cabinet_film_later"),
+    path("video-telimat/film.<str:extension>", cabinet_film_views.cabinet_film_media, name="cabinet_film_media"),
+    path("video-izleme/azad/", cabinet_film_watch_views.cabinet_film_exempt, name="cabinet_film_exempt"),
+    path("video-izleme/export/", cabinet_film_watch_views.cabinet_film_export, name="cabinet_film_export"),
     # Login: generic /login/ artıq PORTAL SEÇİMİ (tələbə vs müəllim/əməkdaş);
     # əsl login formaları ayrı, ROL-QAPILI URL-lərdədir.
     path(

@@ -90,6 +90,7 @@ _NAV_ICONS = {
     "journal-removals": "fa-user-minus",
     "change-oversight": "fa-clock-rotate-left",
     "login-stats": "fa-right-to-bracket",
+    "film-watch": "fa-circle-play",
     "application-stats": "fa-inbox",
     "ip-blocks": "fa-ban",
     "remote-journal-access": "fa-globe",

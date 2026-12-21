@@ -1,0 +1,18 @@
+{% load i18n static cabinet_film_tags %}
+{% comment %}Məcburi kabinet videosu: baxılmayıbsa hər kabinet səhifəsində geri sayım (sahib 2026-12-21).{% endcomment %}
+{% cabinet_film_notice as cf %}
+{% if cf %}
+<link rel="stylesheet" href="{% static 'accounts/css/cabinet_film_notice.css' %}?v=20261221-1">
+<aside class="cfn ems-banner {% if cf.days_left <= 1 %}ems-banner--warning{% else %}ems-banner--info{% endif %}" role="region" aria-labelledby="cfn-title" data-cabinet-film-notice>
+    <span class="cfn__icon" aria-hidden="true"><i class="fas fa-circle-play"></i></span>
+    <div class="cfn__body">
+        <p id="cfn-title" class="ems-banner__title">
+            {% if cf.overdue %}{% blocktrans trimmed with time=cf.grace_until|date:"H:i" context "accounts.cabinet_film" %}Möhlətiniz saat {{ time }}-dək davam edir{% endblocktrans %}{% elif cf.days_left == 1 %}{% trans "Kabinetinizin videosuna baxmaq üçün bu gün son gündür" context "accounts.cabinet_film" %}{% else %}{% blocktrans trimmed with days=cf.days_left context "accounts.cabinet_film" %}Kabinetinizin videosuna baxmaq üçün {{ days }} gün qalıb{% endblocktrans %}{% endif %}
+        </p>
+        <p class="ems-banner__body">{% trans "Gələn ildən bütün işlər bu videodakı təlimat əsasında görüləcək." context "accounts.cabinet_film" %} {% trans "Vaxt bitəndən sonra kabinet yalnız videoya tam baxanda açılır." context "accounts.cabinet_film" %}</p>
+    </div>
+    <div class="ems-banner__actions">
+        <a class="ems-btn ems-btn--primary" href="{% url 'accounts:cabinet_film' %}">{% trans "Videoya bax" context "accounts.cabinet_film" %}</a>
+    </div>
+</aside>
+{% endif %}

@@ -1,0 +1,60 @@
+/* Məcburi kabinet videosu (sahib 2026-12-21) — accounts/cabinet_film.html (base_auth.html). */
+.cfilm { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; color: var(--ems-neutral-800); }
+.cfilm__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.cfilm__logo { width: 230px; max-width: 60vw; height: auto; }
+.cfilm__link { border: 0; background: none; padding: 8px 4px; color: var(--ems-primary-700); font-weight: 600; }
+.cfilm__link:hover { text-decoration: underline; }
+
+.cfilm__card {
+    background: var(--ems-neutral-0); border: 1px solid var(--ems-neutral-200); border-radius: 16px;
+    padding: 24px; box-shadow: 0 8px 28px rgb(15 23 42 / 7%);
+}
+.cfilm__badge {
+    display: inline-block; margin: 0 0 10px; padding: 4px 12px; border-radius: 999px; font-size: .85rem; font-weight: 700;
+    background: var(--ems-primary-50); color: var(--ems-primary-700);
+}
+.cfilm__badge--late { background: var(--ems-danger-50, #fef2f2); color: var(--ems-danger-700, #b91c1c); }
+.cfilm__title { margin: 0 0 6px; font-size: clamp(1.25rem, 2.4vw, 1.7rem); font-weight: 800; color: var(--ems-neutral-900); }
+.cfilm__lead { margin: 0 0 16px; max-width: 70ch; line-height: 1.5; color: var(--ems-neutral-700); }
+
+.cfilm__why {
+    margin: 0 0 16px; padding: 12px 14px; border-left: 4px solid var(--ems-primary-600); border-radius: 8px;
+    background: var(--ems-primary-50); line-height: 1.5; color: var(--ems-neutral-800);
+}
+
+.cfilm__screen { aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #0b1220; }
+.cfilm__video { display: block; width: 100%; height: 100%; }
+
+.cfilm__progress { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.cfilm__meter {
+    flex: 1; height: 8px; border: 0; border-radius: 999px; overflow: hidden; appearance: none; -webkit-appearance: none;
+    background: var(--ems-neutral-200);
+}
+.cfilm__meter::-webkit-progress-bar { background: var(--ems-neutral-200); }
+.cfilm__meter::-webkit-progress-value { background: var(--ems-primary-600); }
+.cfilm__meter::-moz-progress-bar { background: var(--ems-primary-600); }
+.cfilm__percent { min-width: 9ch; text-align: right; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.cfilm__note { margin: 8px 0 0; font-size: .9rem; color: var(--ems-neutral-600); }
+.cfilm__note.is-warning { color: var(--ems-danger-700, #b91c1c); font-weight: 600; }
+
+.cfilm__done, .cfilm__later { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 18px; }
+.cfilm__done[hidden], .cfilm__later[hidden] { display: none; }
+.cfilm__done { padding: 14px 16px; border-radius: 12px; background: var(--ems-success-bg, #ecfdf5); }
+.cfilm__done-text { flex: 1 1 260px; margin: 0; font-weight: 600; color: var(--ems-success-700, #047857); }
+.cfilm__btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px;
+    border: 1px solid var(--ems-neutral-300); border-radius: 10px; background: var(--ems-neutral-0);
+    color: var(--ems-neutral-800); font-weight: 600; text-decoration: none;
+}
+.cfilm__btn:hover { background: var(--ems-neutral-50); }
+.cfilm__btn--primary { border-color: var(--ems-primary-600); background: var(--ems-primary-600); color: #fff; }
+.cfilm__btn--primary:hover { background: var(--ems-primary-700); color: #fff; }
+.cfilm__btn:focus-visible, .cfilm__link:focus-visible { outline: 3px solid var(--ems-primary-200); outline-offset: 2px; }
+.cfilm__hint { font-size: .88rem; color: var(--ems-neutral-600); }
+.cfilm__foot { margin: 14px 4px 0; font-size: .88rem; color: var(--ems-neutral-600); }
+
+@media (max-width: 600px) {
+    .cfilm { padding: 12px 10px 24px; }
+    .cfilm__card { padding: 16px 14px; border-radius: 12px; }
+    .cfilm__later .cfilm__btn, .cfilm__done .cfilm__btn { width: 100%; }
+}

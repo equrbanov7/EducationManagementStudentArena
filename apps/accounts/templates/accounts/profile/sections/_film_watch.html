@@ -1,0 +1,106 @@
+{% load i18n static cabinet_film_tags %}
+{% comment %}«Video izləmə» (sahib 2026-12-21) — məcburi kabinet videosuna kim baxıb; YALNIZ RİM rəhbəri / superadmin
+(menyu qapısı rbac_sections.py, data qapısı `{% cabinet_film_watch_panel %}` tag-ında yenidən). Kart / cədvəl əsası
+«Giriş statistikası» ilə ortaqdır (login_stats.css — .lgs-*). Azad etmə: js/profile/film_watch.js.{% endcomment %}
+{% if 'film-watch' in allowed_sections %}
+<section class="profile-section-panel profile-section--film-watch {% if active_section == 'film-watch' %}is-active{% endif %}"
+         data-profile-section-panel="film-watch"
+         data-source-url="{{ profile_base_url }}?section=film-watch">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/login_stats.css' %}?v=20261219-1">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/film_watch.css' %}?v=20261221-1">
+{% cabinet_film_watch_panel as fw %}
+{% if not fw.has_access %}
+    {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-lock" state_title=fw.access_denied_message %}
+{% else %}
+<div class="lgs" data-fw-root data-action-url="{{ fw.action_url }}"
+     data-msg-generic="{% trans 'Əməl alınmadı. Yenidən cəhd edin.' context 'accounts.cabinet_film_watch' %}"
+     data-msg-restore-title="{% trans 'Video yenidən məcburi olsun?' context 'accounts.cabinet_film_watch' %}"
+     data-msg-restore-ok="{% trans 'Məcburi et' context 'accounts.cabinet_film_watch' %}">
+    {% trans "Hər kəs öz kabinetinin videosuna tam baxmalıdır. Burada kimin baxdığını, kimin yarımçıq qoyduğunu və kimin kabinetinin bağlandığını görürsünüz. Texniki səbəbdən baxa bilməyən əməkdaşı və ya tələbəni azad edə bilərsiniz." context "accounts.cabinet_film_watch" as fw_sub %}
+    {% include "partials/ems_ui/_content_header.html" with header_subtitle=fw_sub %}
+
+    <div class="ems-banner {% if fw.enabled %}ems-banner--info{% else %}ems-banner--warning{% endif %} fw-rule">
+        <p class="ems-banner__body">{% if fw.enabled %}{% blocktrans trimmed with days=fw.days context "accounts.cabinet_film_watch" %}Baxış məcburidir, {{ days }} gün vaxt verilir.{% endblocktrans %}{% else %}{% trans "Məcburi baxış hazırda söndürülüb, heç kimin kabineti bağlanmır." context "accounts.cabinet_film_watch" %}{% endif %}</p>
+        <div class="ems-banner__actions"><a class="ems-btn ems-btn--sm" href="{{ fw.settings_url }}" data-section="system-settings">{% trans "Müddəti və rolları dəyiş" context "accounts.cabinet_film_watch" %}</a></div>
+    </div>
+
+    {% include "partials/ems_ui/_filter_bar.html" with filter_section="film-watch" filter_prefix="vw_" filter_fields=fw.filter_fields filter_count_label=fw.filter_count_label filter_auto=True filter_bootstrap=True %}
+
+    <div data-ems-filter-target>
+    {% if fw.total %}
+        {% include "partials/ems_ui/_kpi_row.html" with kpi_tiles=fw.kpi_tiles kpi_variant=5 %}
+
+        <div class="lgs-tops">
+            {% trans "Rol üzrə baxanlar" context "accounts.cabinet_film_watch" as b_title %}
+            {% include "accounts/profile/sections/_login_stats_breakdown.html" with b_items=fw.by_role %}
+            {% trans "Fakültə üzrə baxanlar" context "accounts.cabinet_film_watch" as b_title %}
+            {% include "accounts/profile/sections/_login_stats_breakdown.html" with b_items=fw.by_faculty %}
+        </div>
+
+        <div class="lgs-toolbar">
+            <span class="lgs-toolbar__range">{{ fw.first_index }}–{{ fw.last_index }} / {{ fw.total }}</span>
+            {% if fw.export_url %}
+            <a class="ems-btn ems-btn--sm" href="{{ fw.export_url }}" download>
+                <i class="fas fa-file-excel" aria-hidden="true"></i> {% trans "Excel-ə ixrac" context "accounts.cabinet_film_watch" %}
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="ems-tablewrap">
+            <div class="ems-tablescroll">
+                <table class="ems-table ems-table--zebra lgs-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{% trans "Ad, soyad" context "accounts.cabinet_film_watch" %}</th>
+                            <th scope="col">{% trans "Rol" context "accounts.cabinet_film_watch" %}</th>
+                            <th scope="col">{% trans "Qrup / bölmə" context "accounts.cabinet_film_watch" %}</th>
+                            <th scope="col">{% trans "Vəziyyət" context "accounts.cabinet_film_watch" %}</th>
+                            <th scope="col">{% trans "Baxılan hissə" context "accounts.cabinet_film_watch" %}</th>
+                            {% if fw.action_url %}<th scope="col">{% trans "Əməl" context "accounts.cabinet_film_watch" %}</th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in fw.rows %}
+                        <tr>
+                            <th scope="row"><span class="lgs-strong">{{ row.name }}</span><span class="lgs-muted">{{ row.username }}</span></th>
+                            <td>{{ row.role_label }}</td>
+                            <td><span>{{ row.unit_label|default:"—" }}</span>{% if row.faculty_label and row.faculty_label != row.unit_label %}<span class="lgs-muted">{{ row.faculty_label }}</span>{% endif %}</td>
+                            <td>
+                                <span class="ems-badge ems-badge--{{ row.status_tone }} ems-badge--nowrap">{{ row.status_label }}</span>
+                                {% if row.status == "done" %}<span class="lgs-muted">{{ row.finished_at|date:"d.m.Y H:i" }}</span>
+                                {% elif row.status == "exempt" %}<span class="lgs-muted">{{ row.reason }}{% if row.exempted_by %} · {{ row.exempted_by }}{% endif %}</span>
+                                {% elif row.status == "watching" or row.status == "waiting" %}<span class="lgs-muted">{% blocktrans trimmed with days=row.days_left context "accounts.cabinet_film_watch" %}{{ days }} gün qalıb{% endblocktrans %}</span>{% endif %}
+                            </td>
+                            <td class="fw-share"><progress class="lgs-bar__meter" max="100" value="{{ row.percent }}">{{ row.percent }}%</progress><span class="lgs-muted">{{ row.percent }}%</span></td>
+                            {% if fw.action_url %}
+                            <td>
+                                {% if row.status == "exempt" %}
+                                <button type="button" class="ems-btn ems-btn--sm" data-fw-restore data-user="{{ row.user_id }}" data-name="{{ row.name }}">{% trans "Ləğv et" context "accounts.cabinet_film_watch" %}</button>
+                                {% elif row.status != "done" %}
+                                <button type="button" class="ems-btn ems-btn--sm" data-fw-exempt data-user="{{ row.user_id }}" data-name="{{ row.name }}">{% trans "Azad et" context "accounts.cabinet_film_watch" %}</button>
+                                {% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% include "partials/_pagination.html" with page_obj=fw.page_obj page_param=fw.page_param base_url=fw.pager_base_url extra_query=fw.pagination_query %}
+    {% else %}
+        {% trans "Süzgəcə uyğun istifadəçi yoxdur" context "accounts.cabinet_film_watch" as st_title %}
+        {% trans "Süzgəcləri dəyişin və ya «Sıfırla» basın." context "accounts.cabinet_film_watch" as st_body %}
+        {% include "partials/ems_ui/_empty.html" with state_title=st_title state_body=st_body state_icon="fa-magnifying-glass" %}
+    {% endif %}
+    </div>
+
+    {% if fw.action_url %}
+    {% trans "Videodan azad et" context "accounts.cabinet_film_watch" as dialog_title %}
+    {% include "partials/ems_ui/_dialog.html" with dialog_id="fwExemptDialog" dialog_body_include="accounts/profile/sections/_film_watch_exempt_body.html" dialog_foot_include="accounts/profile/sections/_film_watch_exempt_foot.html" %}
+    {% endif %}
+</div>
+<script src="{% static 'accounts/js/profile/film_watch.js' %}?v=20261221-1" defer></script>
+{% endif %}
+</section>
+{% endif %}

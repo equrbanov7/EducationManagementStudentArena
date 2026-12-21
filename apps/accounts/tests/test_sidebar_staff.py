@@ -313,6 +313,7 @@ class StaffSidebarRenderTest(TestCase):
             "hr-analytics",
             "application-stats",
             "login-stats",
+            "film-watch",
         ]
         aside = self._render(base | set(keys), {})
         self.assertEqual(aside.count('data-sidebar-group="statistics"'), 1)

@@ -1,0 +1,10 @@
+{% load i18n %}
+<form id="fwExemptForm" data-fw-form novalidate>
+    <input type="hidden" name="user" value="">
+    <p class="fw-dialog__name" data-fw-name></p>
+    <label class="ems-label" for="fw-reason">{% trans "Səbəb" context "accounts.cabinet_film_watch" %}</label>
+    <textarea class="ems-textarea" id="fw-reason" name="reason" rows="3" maxlength="300" required
+              placeholder="{% trans 'məs. eşitmə məhdudiyyəti var' context 'accounts.cabinet_film_watch' %}"></textarea>
+    <p class="fw-dialog__error" role="alert" data-fw-error hidden>{% trans "Səbəbi yazın." context "accounts.cabinet_film_watch" %}</p>
+    <p class="ems-hint">{% trans "Kabinet dərhal açılır və video bu istifadəçidən bir daha tələb olunmur." context "accounts.cabinet_film_watch" %}</p>
+</form>

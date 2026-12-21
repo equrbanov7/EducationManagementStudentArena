@@ -1,0 +1,9 @@
+/* Məcburi kabinet videosunun geri sayım lenti (sahib 2026-12-21) — profile/_cabinet_film_notice.html. */
+.cfn { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.cfn__icon { font-size: 1.5rem; line-height: 1; }
+.cfn__body { flex: 1; min-width: 0; }
+.cfn__body p { margin: 0; }
+@media (max-width: 600px) {
+    .cfn { flex-wrap: wrap; }
+    .cfn .ems-banner__actions, .cfn .ems-btn { width: 100%; }
+}

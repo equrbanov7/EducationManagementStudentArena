@@ -247,6 +247,8 @@ JOURNAL_LATE_CHECK_FROM = "2000-01-01"
 # əksəriyyətində FİN / telefon yoxdur — qapı testlərdə defolt SÖNÜLÜDÜR ki, giriş axını testləri pozulmasın.
 # Qapının öz testləri `override_settings(PROFILE_COMPLETION_ENABLED=True)` ilə açır.
 PROFILE_COMPLETION_ENABLED = False
+# Məcburi kabinet videosu (2026-12-21, apps/accounts/cabinet_film.py): eyni səbəb — öz testləri açır.
+CABINET_FILM_GATE_ENABLED = False
 
 # Use console email backend for tests
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"

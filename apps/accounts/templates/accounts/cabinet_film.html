@@ -1,0 +1,87 @@
+{% extends "base_auth.html" %}
+{% load static i18n l10n %}
+{% comment %}Məcburi kabinet videosu (sahib 2026-12-21). View: `views/cabinet_film.py`, siyasət: `cabinet_film.py`.
+Pleyer irəli çəkməyə qoymur, mövqeni server təsdiqləyir (js/cabinet_film.js). Eyni səhifə iki haldadır: vaxt var
+(«Sonra baxacağam») və vaxt bitib (yalnız video, bir dəfəlik möhlət, çıxış).{% endcomment %}
+
+{% block title %}{% trans "Kabinetinizin videosu" context "accounts.cabinet_film" %} | {{ site_brand_name }}{% endblock %}
+
+{% block extraCss %}
+    <link rel="stylesheet" href="{% static 'accounts/css/cabinet_film.css' %}?v=20261221-1">
+{% endblock %}
+
+{% block content %}
+<div class="cfilm" data-cabinet-film
+     data-beat-url="{% url 'accounts:cabinet_film_beat' %}"
+     data-position="{{ film_position|unlocalize }}"
+     data-duration="{{ film_duration|unlocalize }}">
+    <header class="cfilm__head">
+        <img src="{% static 'brand/wcu-official-lockup.svg' %}?v=20261001" alt="{{ site_brand_name }}"
+             class="cfilm__logo" width="230" height="50" decoding="async">
+        <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="cfilm__link">{% trans "Çıxış" context "accounts.cabinet_film" %}</button>
+        </form>
+    </header>
+
+    <section class="cfilm__card">
+        {% if film.blocked %}
+        <p class="cfilm__badge cfilm__badge--late">{% trans "Vaxt bitib" context "accounts.cabinet_film" %}</p>
+        <h1 class="cfilm__title">{% trans "Davam etmək üçün videoya tam baxın" context "accounts.cabinet_film" %}</h1>
+        <p class="cfilm__lead">{{ user_display }}, {% blocktrans trimmed with minutes=film_minutes context "accounts.cabinet_film" %}kabinetiniz bu {{ minutes }} dəqiqəlik videodan sonra açılacaq. Yarımçıq qalsa, növbəti dəfə həmin yerdən davam edəcək.{% endblocktrans %}</p>
+        {% else %}
+        <p class="cfilm__badge">{% if film.days_left == 1 %}{% trans "Bu gün son gündür" context "accounts.cabinet_film" %}{% else %}{% blocktrans trimmed with days=film.days_left context "accounts.cabinet_film" %}{{ days }} gün qalıb{% endblocktrans %}{% endif %}</p>
+        <h1 class="cfilm__title">{% trans "Kabinetinizin videosuna baxın" context "accounts.cabinet_film" %}</h1>
+        <p class="cfilm__lead">{{ user_display }}, {% blocktrans trimmed with minutes=film_minutes day=film.closes_on|date:"d.m.Y" context "accounts.cabinet_film" %}bu {{ minutes }} dəqiqəlik videoya baxmaq hamı üçün məcburidir. {{ day }} tarixindən kabinet yalnız videoya tam baxandan sonra açılacaq.{% endblocktrans %}</p>
+        {% endif %}
+
+        <p class="cfilm__why"><strong>{% trans "Niyə vacibdir?" context "accounts.cabinet_film" %}</strong> {% trans "Gələn ildən bütün işlər bu videodakı təlimat əsasında görüləcək. İşinizi düzgün və vaxtında görmək üçün ona diqqətlə baxın." context "accounts.cabinet_film" %}</p>
+
+        <div class="cfilm__screen">
+            <video class="cfilm__video" controls playsinline preload="metadata" disablepictureinpicture
+                   controlslist="nodownload noplaybackrate" tabindex="0" aria-label="{{ film_title }}"
+                   src="{% url 'accounts:cabinet_film_media' extension='mp4' %}" data-cfilm-video>
+                {% if film_captions %}<track kind="captions" srclang="az" label="Azərbaycan dili" src="{% url 'accounts:cabinet_film_media' extension='vtt' %}">{% endif %}
+            </video>
+        </div>
+
+        <div class="cfilm__progress">
+            <progress class="cfilm__meter" max="100" value="{{ film_percent }}" data-cfilm-meter
+                      aria-label="{% trans 'Baxılan hissə' context 'accounts.cabinet_film' %}">{{ film_percent }}%</progress>
+            <span class="cfilm__percent"><b data-cfilm-percent>{{ film_percent }}</b>% {% trans "baxılıb" context "accounts.cabinet_film" %}</span>
+        </div>
+
+        <p class="cfilm__note" role="status" data-cfilm-note
+           data-text-seek="{% trans 'Videonu irəli çəkmək olmur. Geri qayıtmaq olar.' context 'accounts.cabinet_film' %}"
+           data-text-hidden="{% trans 'Səhifədən çıxdığınız üçün video dayandı. Davam etmək üçün oynatma düyməsini basın.' context 'accounts.cabinet_film' %}"
+           data-text-error="{% trans 'Video açılmadı. İnternet bağlantınızı yoxlayın, bir neçə saniyədən sonra yenidən cəhd ediləcək.' context 'accounts.cabinet_film' %}"
+           data-text-resync="{% trans 'Videonun bir hissəsi baxılmış sayılmadı. Həmin yerdən davam edin.' context 'accounts.cabinet_film' %}">{% trans "Videonu irəli çəkmək olmur. Geri qayıtmaq olar." context "accounts.cabinet_film" %}</p>
+
+        <div class="cfilm__done" data-cfilm-done hidden>
+            <p class="cfilm__done-text">{% trans "Təşəkkür edirik! Videoya tam baxdınız, kabinetiniz açıqdır." context "accounts.cabinet_film" %}</p>
+            <a class="cfilm__btn cfilm__btn--primary" href="{{ leave_url }}">{% trans "Kabinetə keç" context "accounts.cabinet_film" %}</a>
+        </div>
+
+        {% if not film.blocked or film.grace_available %}
+        <form method="post" action="{% url 'accounts:cabinet_film_later' %}" class="cfilm__later" data-cfilm-later>
+            {% csrf_token %}
+            {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+            {% if film.blocked %}
+            <button type="submit" class="cfilm__btn">{% blocktrans trimmed with hours=grace_hours context "accounts.cabinet_film" %}{{ hours }} saat möhlət al{% endblocktrans %}</button>
+            <span class="cfilm__hint">{% trans "Möhlət yalnız bir dəfə verilir." context "accounts.cabinet_film" %}</span>
+            {% else %}
+            <button type="submit" class="cfilm__btn">{% trans "Sonra baxacağam" context "accounts.cabinet_film" %}</button>
+            <span class="cfilm__hint">{% trans "Sabah yenidən xatırladacağıq." context "accounts.cabinet_film" %}</span>
+            {% endif %}
+        </form>
+        {% endif %}
+    </section>
+
+    <p class="cfilm__foot">{% trans "Təyin olunmuş imtahanlar bu səhifədən asılı deyil. Videoya baxa bilmirsinizsə, RİM-ə müraciət edin." context "accounts.cabinet_film" %}
+        {% if is_student_film %}<a href="{% url 'accounts:profile' %}?section=assigned-exams">{% trans "İmtahanlarım" context "accounts.cabinet_film" %}</a>{% endif %}</p>
+</div>
+{% endblock %}
+
+{% block extraJs %}
+<script src="{% static 'accounts/js/cabinet_film.js' %}?v=20261221-1" defer></script>
+{% endblock %}

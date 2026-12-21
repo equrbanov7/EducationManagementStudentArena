@@ -5,9 +5,9 @@ hamısını, daha səliqəli olar»). Bütün hesabat / statistika bəndləri bi
 qruplarda idi: ümumi blok (statistics), «Universitet idarəetməsi» (analytics), «İmtahan mərkəzi»
 (exam-center-stats, appeal-stats), «Keyfiyyətə nəzarət» (evaluation-results), «İnsanlar» (hr-analytics),
 «İdarəetmə» (login-stats). Qrup başlığının şərti bəndlərin şərtlərinin TAM birləşməsidir.{% endcomment %}
-{% if 'statistics' in allowed_sections or 'analytics' in allowed_sections or 'exam-center-stats' in allowed_sections or 'appeal-stats' in allowed_sections or 'evaluation-results' in allowed_sections or 'hr-analytics' in allowed_sections or 'application-stats' in allowed_sections or 'login-stats' in allowed_sections %}
+{% if 'statistics' in allowed_sections or 'analytics' in allowed_sections or 'exam-center-stats' in allowed_sections or 'appeal-stats' in allowed_sections or 'evaluation-results' in allowed_sections or 'hr-analytics' in allowed_sections or 'application-stats' in allowed_sections or 'login-stats' in allowed_sections or 'film-watch' in allowed_sections %}
 <li class="sidebar-menu-group" data-sidebar-group="statistics">
-    <details class="sidebar-group"{% if sidebar_menu_size < 32 or sidebar_active_key in "|statistics|analytics|exam-center-stats|appeal-stats|evaluation-results|hr-analytics|application-stats|login-stats|" %} open{% endif %}>
+    <details class="sidebar-group"{% if sidebar_menu_size < 32 or sidebar_active_key in "|statistics|analytics|exam-center-stats|appeal-stats|evaluation-results|hr-analytics|application-stats|login-stats|film-watch|" %} open{% endif %}>
         {% trans "Statistika" context "profile.sidebar" as group_label %}
         {% include "accounts/profile/sidebar/_group_summary.html" with group_icon="chart-pie" %}
         <ul class="sidebar-menu-group-items">
@@ -19,6 +19,7 @@ qruplarda idi: ümumi blok (statistics), «Universitet idarəetməsi» (analytic
             {% include "accounts/profile/sidebar/items/_hr_analytics.html" %}
             {% include "accounts/profile/sidebar/items/_application_stats.html" %}
             {% include "accounts/profile/sidebar/items/_login_stats.html" %}
+            {% include "accounts/profile/sidebar/items/_film_watch.html" %}
         </ul>
     </details>
 </li>

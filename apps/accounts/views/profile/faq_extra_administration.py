@@ -510,6 +510,18 @@ ADMINISTRATION = {
         "",
         0,
     ),
+    "film-watch": (
+        "Kabinet videosuna kim baxıb, kim baxmayıb və kimin kabineti bağlanıb — necə baxım?",
+        (
+            "«Video izləmə»ni açın. Yuxarıdakı kartlar neçə nəfərin baxdığını və neçə kabinetin bağlandığını, "
+            "bölgülər isə rol və fakültə üzrə nəticəni göstərir. Vəziyyət, rol, fakültə və ya ad ilə süzün.",
+            "Texniki səbəbdən baxa bilməyən şəxsin sətrində «Azad et» basıb səbəbi yazın, kabineti dərhal açılır. "
+            "Müddəti, möhləti və hansı rollara məcburi olduğunu «Sistem tənzimləmələri»ndə dəyişirsiniz.",
+        ),
+        "video məcburi təlimat kabinet bağlıdır bağlandı gün möhlət azad etmək baxmayıb izləmə",
+        "",
+        0,
+    ),
     "application-stats": (
         "Hansı müraciətlər cavabsız qalıb, ən çox nədən müraciət gəlir və nə qədər vaxta həll olunur?",
         (

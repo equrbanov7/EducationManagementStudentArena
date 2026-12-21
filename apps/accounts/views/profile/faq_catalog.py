@@ -471,6 +471,7 @@ _REUSE = {
     "journal-watch": "journal-watch",
     "ip-blocks": "section-system-monitoring",  # 2026-12-15: monitorinq videosu, ayrıca video yoxdur
     "login-stats": "section-system-monitoring",  # 2026-12-19: monitorinq videosu, ayrıca video yoxdur
+    "film-watch": "section-system-settings",  # 2026-12-21: müddət və rollar tənzimləmədədir, ayrıca video yoxdur
     "application-stats": "section-system-monitoring",  # 2026-12-19: ayrıca video yoxdur
     "change-oversight": "journal-watch",  # 2026-12-12: jurnal izləmə videosu, ayrıca video yoxdur
     "my-journal": "grades",

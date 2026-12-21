@@ -353,7 +353,9 @@
             // Server (ViewAsMiddleware) view-as sessiyasının bitdiyini bildirib:
             // `{view_as_ended: true, redirect: "/accounts/profile/"}`. Fallback
             // naviqasiyası bunu əzməsin deyə burada yönləndirib `true` qaytarırıq.
-            if (!payload || payload.view_as_ended !== true || !payload.redirect) {
+            // Məcburi kabinet videosu (2026-12-21): vaxt bitibsə server video səhifəsinə yönləndirir.
+            var forced = payload && (payload.view_as_ended === true || payload.cabinet_film_required === true);
+            if (!forced || !payload.redirect) {
                 return false;
             }
             var target = new URL(payload.redirect, window.location.origin);

@@ -107,6 +107,8 @@ MIDDLEWARE = [
     # Məcburi profil məlumatları (2026-10-17): boş FİN / telefon / e-poçt → «Məlumatlarınızı tamamlayın».
     # İlk-giriş axınından SONRA (o üstündür), sorğu qapısından ƏVVƏL. Bax apps/accounts/profile_completion.py.
     "apps.accounts.middleware_profile_completion.ProfileCompletionMiddleware",
+    # Məcburi kabinet videosu (2026-12-21): 4 gün xatırlatma, sonra kabinet yalnız videodan sonra açılır.
+    "apps.accounts.middleware_cabinet_film.CabinetFilmMiddleware",
     # Anonim sorğu qapısı (2026-09-25): məcburi kampaniya doldurulmayınca tələbə
     # kabineti /sorgu/-ya yönlənir. İlk-giriş axınından SONRA (o, üstündür); view-as,
     # heyət və kabinetdən kənar yollar üçün sıfır sorğu. Bax apps/surveys/middleware.py.

@@ -19,7 +19,7 @@
      data-profile-base-url="{{ profile_base_url }}"
      data-default-section="dashboard"
      data-default-section-title="{% trans 'Ana səhifə' context 'profile.sidebar' %}"
-     data-ajax-sections="dashboard,faq,profile-info,notifications,posts,my-exams,my-courses,courses,assigned-exams,assigned-courses,my-results,my-subjects,my-transcript,overall-academic,pending-answers,pending-review,review-results,statistics,pending-post-approvals,question-bank,question-submissions,my-appeals,manage-appeals,unit-exams,org-structure,org-faculties,org-kafedras,org-overview,org-members,org-roles,student-organization-management,role-assignment,manage-roles,permission-editor,audit-log,superadmin-org-inspector,my-schedule,schedule-manage,student-intake,teacher-intake,registrar-catalog,applications,academic-calendar,my-journal,analytics,system-monitoring,ip-blocks,people-teachers,people-students,hr-analytics,accounting,hr-contracts,my-contracts,syllabus-list,syllabus-editor,syllabus-review,question-chair-review,teaching-handover,workload-distribution,my-workload,legacy-grade-review,system-settings,remote-journal-access,creative-work-subjects,journal-watch,journal-hygiene,journal-removals,change-oversight,login-stats,application-stats,subgroup-students,at-risk-students,lab-groups,org-structure-tree,chair-profile,programs-registry,subject-catalog,curriculum-editor,groups-registry,semester-opening,student-admission,student-registry,lessons-log,workload-center,workload-visa,workload-approval,workload-overview,superadmin-exam-rooms,rim-center,exam-score-entry,evaluation-results,subject-folders,subject-folder-review,my-subject-folders,announcements,my-group,my-retakes,retake-desk,subgroup-placement,retake-windows,credit-recognition,teaching-appeals,unit-subject-folders"
+     data-ajax-sections="dashboard,faq,profile-info,notifications,posts,my-exams,my-courses,courses,assigned-exams,assigned-courses,my-results,my-subjects,my-transcript,overall-academic,pending-answers,pending-review,review-results,statistics,pending-post-approvals,question-bank,question-submissions,my-appeals,manage-appeals,unit-exams,org-structure,org-faculties,org-kafedras,org-overview,org-members,org-roles,student-organization-management,role-assignment,manage-roles,permission-editor,audit-log,superadmin-org-inspector,my-schedule,schedule-manage,student-intake,teacher-intake,registrar-catalog,applications,academic-calendar,my-journal,analytics,system-monitoring,ip-blocks,people-teachers,people-students,hr-analytics,accounting,hr-contracts,my-contracts,syllabus-list,syllabus-editor,syllabus-review,question-chair-review,teaching-handover,workload-distribution,my-workload,legacy-grade-review,system-settings,remote-journal-access,creative-work-subjects,journal-watch,journal-hygiene,journal-removals,change-oversight,login-stats,film-watch,application-stats,subgroup-students,at-risk-students,lab-groups,org-structure-tree,chair-profile,programs-registry,subject-catalog,curriculum-editor,groups-registry,semester-opening,student-admission,student-registry,lessons-log,workload-center,workload-visa,workload-approval,workload-overview,superadmin-exam-rooms,rim-center,exam-score-entry,evaluation-results,subject-folders,subject-folder-review,my-subject-folders,announcements,my-group,my-retakes,retake-desk,subgroup-placement,retake-windows,credit-recognition,teaching-appeals,unit-subject-folders"
      data-section-fragment-url="{% url 'accounts:profile_section_fragment' section='__SECTION__' %}"
      data-badges-url="{% url 'accounts:profile_badges_api' %}"
      data-title-suffix="{% trans 'title' context 'profile.sidebar' %} - {{ user.username }} - {{ site_brand_name }}"
@@ -32,6 +32,8 @@
         {% include "accounts/profile/_messages.html" %}
         {# Sahib 2026-12-02: gözləyən (könüllü) sorğu xatırlatması — məntiq surveys/services/reminder.py #}
         {% include "surveys/cabinet/_pending_notice.html" %}
+        {# Sahib 2026-12-21: məcburi kabinet videosunun geri sayımı #}
+        {% include "accounts/profile/_cabinet_film_notice.html" %}
             {% include "accounts/profile/_header.html" %}
 
         
@@ -161,7 +163,7 @@
 <script src="{% static 'accounts/js/profile/ui.js' %}?v=20261021-sub"></script>
 <script src="{% static 'accounts/js/profile/section_assets.js' %}?v=20261007-1"></script>
 <script src="{% static 'accounts/js/profile/section_modals.js' %}?v=20261220-1"></script>
-<script src="{% static 'accounts/js/profile/section_loader.js' %}?v=20261220-1"></script>
+<script src="{% static 'accounts/js/profile/section_loader.js' %}?v=20261221-1"></script>
 {% if 'my-exams' in allowed_sections %}
 <script src="{% static 'accounts/js/profile/create_exam_selects.js' %}?v=20260926-search"></script>
 <script src="{% static 'accounts/js/profile/create_exam_modal.js' %}?v=20261220-mixed"></script>

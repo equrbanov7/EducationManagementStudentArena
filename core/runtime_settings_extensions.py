@@ -36,6 +36,7 @@ _MODULES = (
     "core.runtime_settings_courses",  # «Kurslar» — kurslarda sertifikat verilməsi açarı (2026-12-09)
     "core.runtime_settings_kind_hours_cap",  # «journal»: dərs növü üzrə fənnin saat həddi (2026-12-11)
     "core.runtime_settings_surveys",  # «Sorğular»: nəticələrdə qrupları gizlət — anonimlik (2026-12-11)
+    "core.runtime_settings_cabinet_film",  # «Məcburi video təlimat» — müddət, möhlət, rollar (2026-12-21)
     "core.runtime_settings_coding",  # «exam»: praktiki (kod) imtahanlar aç/söndür (2026-12-19)
 )
 

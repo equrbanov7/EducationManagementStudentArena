@@ -259,20 +259,11 @@ def missing_for_request(request) -> list[FieldSpec]:
     return missing_fields(user, request_memberships(request))
 
 
-def missing_users_q(prefix: str = "") -> Q:
-    """``User`` sorğusu üçün «məlumat natamam» şərti (RİM filtri, hesabat). Rol süzgəci çağırandadır."""
-    from .identity import PLACEHOLDER_EMAIL_DOMAIN
-
-    clauses = Q(pk__in=[])
-    if field_enabled(FIELD_FIN):
-        clauses |= Q(**{f"{prefix}profile__fin__isnull": True}) | Q(**{f"{prefix}profile__fin": ""})
-    if field_enabled(FIELD_PHONE):
-        clauses |= Q(**{f"{prefix}profile__phone": ""})
-    if field_enabled(FIELD_EMAIL):
-        clauses |= Q(**{f"{prefix}email": ""}) | Q(**{f"{prefix}email__iendswith": "@" + PLACEHOLDER_EMAIL_DOMAIN})
+def exempt_users_q(prefix: str = "") -> Q:
+    """``is_exempt_user``-in sorğu qarşılığı (məcburi kabinet videosunun izləmə siyahısı da bunu işlədir)."""
     # QA-2 F-13: ``is_exempt_user`` ilə eyni azadlıqlar — süzgəc yalnız qapının HƏQİQƏTƏN dayandıracağı hesabları
     # sayır (ilk-giriş axınındakı, aktiv olmayan / arxiv / silinmiş hesab burada da sayılmır).
-    exempt = (
+    return (
         Q(**{f"{prefix}is_superuser": True})
         | Q(**{f"{prefix}username__istartswith": QA_USERNAME_PREFIX})
         | Q(**{f"{prefix}username__in": QUIZ_TEST_USERNAMES, f"{prefix}email__iendswith": "@" + QUIZ_TEST_EMAIL_DOMAIN})
@@ -299,7 +290,20 @@ def missing_users_q(prefix: str = "") -> Q:
         | Q(**{f"{prefix}profile__is_deleted": True})
         | Q(**{f"{prefix}profile__password_change_required": True})
     )
-    return clauses & ~exempt
+
+
+def missing_users_q(prefix: str = "") -> Q:
+    """``User`` sorğusu üçün «məlumat natamam» şərti (RİM filtri, hesabat). Rol süzgəci çağırandadır."""
+    from .identity import PLACEHOLDER_EMAIL_DOMAIN
+
+    clauses = Q(pk__in=[])
+    if field_enabled(FIELD_FIN):
+        clauses |= Q(**{f"{prefix}profile__fin__isnull": True}) | Q(**{f"{prefix}profile__fin": ""})
+    if field_enabled(FIELD_PHONE):
+        clauses |= Q(**{f"{prefix}profile__phone": ""})
+    if field_enabled(FIELD_EMAIL):
+        clauses |= Q(**{f"{prefix}email": ""}) | Q(**{f"{prefix}email__iendswith": "@" + PLACEHOLDER_EMAIL_DOMAIN})
+    return clauses & ~exempt_users_q(prefix)
 
 
 # ── Dəyərin yoxlanması ──────────────────────────────────────────────────────────────────────────────────

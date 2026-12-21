@@ -55,6 +55,7 @@ GROUP_ICONS = {
     "applications": "inbox",
     "at_risk": "bell",
     "courses": "award",
+    "cabinet_film": "presentation",
 }
 DEFAULT_ICON = "sliders-horizontal"
 OVERVIEW_ICON = "layout-dashboard"
