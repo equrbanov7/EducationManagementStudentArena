@@ -133803,3 +133803,502 @@ msgstr "Başvuru metni en az {min} karakter olmalıdır."
 msgctxt "applications"
 msgid "Yazdığım cavab da müraciət sahibinə göndərilsin:"
 msgstr "Yazdığım yanıt da başvuru sahibine gönderilsin:"
+
+msgctxt "profile.section"
+msgid "Video izləmə"
+msgstr "Video takibi"
+
+#, python-format
+msgctxt "accounts.cabinet_film"
+msgid "%(days)s gün qalıb"
+msgstr "%(days)s gün kaldı"
+
+#, python-format
+msgctxt "accounts.cabinet_film"
+msgid "%(hours)s saat möhlət al"
+msgstr "%(hours)s saat ek süre al"
+
+msgctxt "accounts.cabinet_film"
+msgid "Baxılan hissə"
+msgstr "İzlenen kısım"
+
+msgctxt "accounts.cabinet_film"
+msgid "Bu gün son gündür"
+msgstr "Bugün son gün"
+
+msgctxt "accounts.cabinet_film"
+msgid "Davam etmək üçün videoya tam baxın"
+msgstr "Devam etmek için videonun tamamını izleyin"
+
+msgctxt "accounts.cabinet_film"
+msgid "Gələn ildən bütün işlər bu videodakı təlimat əsasında görüləcək."
+msgstr "Gelecek yıldan itibaren tüm işler bu videodaki talimata göre yapılacak."
+
+msgctxt "accounts.cabinet_film"
+msgid "Gələn ildən bütün işlər bu videodakı təlimat əsasında görüləcək. İşinizi düzgün və vaxtında görmək üçün ona diqqətlə baxın."
+msgstr "Gelecek yıldan itibaren tüm işler bu videodaki talimata göre yapılacak. İşinizi doğru ve zamanında yapmak için videoyu dikkatle izleyin."
+
+msgctxt "accounts.cabinet_film"
+msgid "Kabinetinizin videosu"
+msgstr "Kabinetinizin videosu"
+
+#, python-format
+msgctxt "accounts.cabinet_film"
+msgid "Kabinetinizin videosuna baxmaq üçün %(days)s gün qalıb"
+msgstr "Kabinetinizin videosunu izlemek için %(days)s gün kaldı"
+
+msgctxt "accounts.cabinet_film"
+msgid "Kabinetinizin videosuna baxmaq üçün bu gün son gündür"
+msgstr "Kabinetinizin videosunu izlemek için bugün son gün"
+
+msgctxt "accounts.cabinet_film"
+msgid "Kabinetinizin videosuna baxın"
+msgstr "Kabinetinizin videosunu izleyin"
+
+msgctxt "accounts.cabinet_film"
+msgid "Kabinetə keç"
+msgstr "Kabinete geç"
+
+msgctxt "accounts.cabinet_film"
+msgid "Möhlət yalnız bir dəfə verilir."
+msgstr "Ek süre yalnızca bir kez verilir."
+
+#, python-format
+msgctxt "accounts.cabinet_film"
+msgid "Möhlətiniz saat %(time)s-dək davam edir"
+msgstr "Ek süreniz saat %(time)s'e kadar"
+
+msgctxt "accounts.cabinet_film"
+msgid "Niyə vacibdir?"
+msgstr "Neden önemli?"
+
+msgctxt "accounts.cabinet_film"
+msgid "Sabah yenidən xatırladacağıq."
+msgstr "Yarın yeniden hatırlatacağız."
+
+msgctxt "accounts.cabinet_film"
+msgid "Sonra baxacağam"
+msgstr "Sonra izleyeceğim"
+
+msgctxt "accounts.cabinet_film"
+msgid "Səhifədən çıxdığınız üçün video dayandı. Davam etmək üçün oynatma düyməsini basın."
+msgstr "Sayfadan ayrıldığınız için video durdu. Devam etmek için oynat düğmesine basın."
+
+msgctxt "accounts.cabinet_film"
+msgid "Təyin olunmuş imtahanlar bu səhifədən asılı deyil. Videoya baxa bilmirsinizsə, RİM-ə müraciət edin."
+msgstr "Atanmış sınavlar bu sayfaya bağlı değildir. Videoyu izleyemiyorsanız Dijital Gelişim Merkezi'ne başvurun."
+
+msgctxt "accounts.cabinet_film"
+msgid "Təşəkkür edirik! Videoya tam baxdınız, kabinetiniz açıqdır."
+msgstr "Teşekkür ederiz! Videonun tamamını izlediniz, kabinetiniz açık."
+
+msgctxt "accounts.cabinet_film"
+msgid "Vaxt bitib"
+msgstr "Süre doldu"
+
+msgctxt "accounts.cabinet_film"
+msgid "Vaxt bitəndən sonra kabinet yalnız videoya tam baxanda açılır."
+msgstr "Süre dolduktan sonra kabinet yalnızca videonun tamamı izlenince açılır."
+
+msgctxt "accounts.cabinet_film"
+msgid "Video açılmadı. İnternet bağlantınızı yoxlayın, bir neçə saniyədən sonra yenidən cəhd ediləcək."
+msgstr "Video açılmadı. İnternet bağlantınızı kontrol edin, birkaç saniye sonra yeniden denenecek."
+
+msgctxt "accounts.cabinet_film"
+msgid "Videonu irəli çəkmək olmur. Geri qayıtmaq olar."
+msgstr "Videoyu ileri saramazsınız. Geri dönebilirsiniz."
+
+msgctxt "accounts.cabinet_film"
+msgid "Videonun bir hissəsi baxılmış sayılmadı. Həmin yerdən davam edin."
+msgstr "Videonun bir kısmı izlenmiş sayılmadı. O yerden devam edin."
+
+msgctxt "accounts.cabinet_film"
+msgid "Videoya bax"
+msgstr "Videoyu izle"
+
+msgctxt "accounts.cabinet_film"
+msgid "baxılıb"
+msgstr "izlendi"
+
+#, python-format
+msgctxt "accounts.cabinet_film"
+msgid "bu %(minutes)s dəqiqəlik videoya baxmaq hamı üçün məcburidir. %(day)s tarixindən kabinet yalnız videoya tam baxandan sonra açılacaq."
+msgstr "bu %(minutes)s dakikalık videoyu izlemek herkes için zorunludur. %(day)s tarihinden itibaren kabinet yalnızca videonun tamamı izlendikten sonra açılacak."
+
+#, python-format
+msgctxt "accounts.cabinet_film"
+msgid "kabinetiniz bu %(minutes)s dəqiqəlik videodan sonra açılacaq. Yarımçıq qalsa, növbəti dəfə həmin yerdən davam edəcək."
+msgstr "kabinetiniz bu %(minutes)s dakikalık videodan sonra açılacak. Yarıda kalırsa bir dahaki sefere aynı yerden devam eder."
+
+msgctxt "accounts.cabinet_film"
+msgid "Çıxış"
+msgstr "Çıkış"
+
+msgctxt "accounts.cabinet_film"
+msgid "İmtahanlarım"
+msgstr "Sınavlarım"
+
+#, python-format
+msgctxt "accounts.cabinet_film_watch"
+msgid "%(days)s gün qalıb"
+msgstr "%(days)s gün kaldı"
+
+#, python-format
+msgctxt "accounts.cabinet_film_watch"
+msgid "%(name)s videodan azad edildi."
+msgstr "%(name)s videodan muaf tutuldu."
+
+#, python-format
+msgctxt "accounts.cabinet_film_watch"
+msgid "%(name)s üçün video yenidən məcburidir."
+msgstr "%(name)s için video yeniden zorunlu."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Ad və ya istifadəçi adı"
+msgstr "Ad veya kullanıcı adı"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Ad, soyad"
+msgstr "Ad, soyad"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Ad, soyad və ya istifadəçi adı"
+msgstr "Ad, soyad veya kullanıcı adı"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Azad edilib"
+msgstr "Muaf"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Azad et"
+msgstr "Muaf tut"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Azad etmə səbəbi"
+msgstr "Muafiyet nedeni"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Azadlıq ləğv edildi"
+msgstr "Muafiyet kaldırıldı"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Baxmalı olan"
+msgstr "İzlemesi gereken"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Baxıb"
+msgstr "İzledi"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Baxıb / azad edilib"
+msgstr "İzledi / muaf tutuldu"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Baxılan hissə"
+msgstr "İzlenen kısım"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Baxılan hissə, %"
+msgstr "İzlenen kısım, %"
+
+#, python-format
+msgctxt "accounts.cabinet_film_watch"
+msgid "Baxış məcburidir, %(days)s gün vaxt verilir."
+msgstr "İzleme zorunludur, %(days)s gün süre verilir."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Bu bölmə yalnız RİM rəhbəri və superadmin üçündür."
+msgstr "Bu bölüm yalnızca Dijital Gelişim Merkezi yöneticisi ve süper yönetici içindir."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Bu istifadəçi videoya artıq tam baxıb."
+msgstr "Bu kullanıcı videonun tamamını zaten izledi."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Bu istifadəçi videoya baxmalı olanlar siyahısında deyil."
+msgstr "Bu kullanıcı videoyu izlemesi gerekenler listesinde değil."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Excel-ə ixrac"
+msgstr "Excel'e aktar"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Fakültə"
+msgstr "Fakülte"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Fakültə göstərilməyib"
+msgstr "Fakülte belirtilmemiş"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Fakültə üzrə baxanlar"
+msgstr "Fakülteye göre izleyenler"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Hamısı"
+msgstr "Tümü"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Hələ başlamayıb"
+msgstr "Henüz başlamadı"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Hər kəs öz kabinetinin videosuna tam baxmalıdır. Burada kimin baxdığını, kimin yarımçıq qoyduğunu və kimin kabinetinin bağlandığını görürsünüz. Texniki səbəbdən baxa bilməyən əməkdaşı və ya tələbəni azad edə bilərsiniz."
+msgstr "Herkes kendi kabinetinin videosunun tamamını izlemelidir. Burada kimin izlediğini, kimin yarıda bıraktığını ve kimin kabinetinin kapandığını görürsünüz. Teknik nedenle izleyemeyen çalışanı veya öğrenciyi muaf tutabilirsiniz."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Kabinet dərhal açılır və video bu istifadəçidən bir daha tələb olunmur."
+msgstr "Kabinet hemen açılır ve bu kullanıcıdan video bir daha istenmez."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Kabineti bağlıdır"
+msgstr "Kabineti kapalı"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Kabinetə girməyib"
+msgstr "Kabinete girmedi"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Ləğv et"
+msgstr "İptal et"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Müddəti və rolları dəyiş"
+msgstr "Süreyi ve rolleri değiştir"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Müddətin başlanğıcı"
+msgstr "Sürenin başlangıcı"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Məcburi baxış hazırda söndürülüb, heç kimin kabineti bağlanmır."
+msgstr "Zorunlu izleme şu anda kapalı, kimsenin kabineti kapanmıyor."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Məcburi et"
+msgstr "Zorunlu yap"
+
+#, python-format
+msgctxt "accounts.cabinet_film_watch"
+msgid "Nəticə: %(n)s nəfər"
+msgstr "Sonuç: %(n)s kişi"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Qrup / bölmə"
+msgstr "Grup / birim"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Rol"
+msgstr "Rol"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Rol üzrə baxanlar"
+msgstr "Role göre izleyenler"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Süzgəcləri dəyişin və ya «Sıfırla» basın."
+msgstr "Filtreleri değiştirin veya «Sıfırla»ya basın."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Süzgəcə uyğun istifadəçi yoxdur"
+msgstr "Filtreye uyan kullanıcı yok"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Səbəb"
+msgstr "Neden"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Səbəbi yazın."
+msgstr "Nedeni yazın."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Tamamlanma"
+msgstr "Tamamlanma"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Video izləmə siyahısının ixracı"
+msgstr "Video takip listesinin dışa aktarımı"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Video yenidən məcburi olsun?"
+msgstr "Video yeniden zorunlu olsun mu?"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Videodan azad et"
+msgstr "Videodan muaf tut"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Vəziyyət"
+msgstr "Durum"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Yarımçıq baxıb"
+msgstr "Yarıda bıraktı"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "məs. eşitmə məhdudiyyəti var"
+msgstr "örn. işitme engeli var"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Əməl"
+msgstr "İşlem"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Əməl alınmadı. Yenidən cəhd edin."
+msgstr "İşlem başarısız oldu. Yeniden deneyin."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Əməl tanınmadı."
+msgstr "Bilinmeyen işlem."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "İstifadəçi adı"
+msgstr "Kullanıcı adı"
+
+msgctxt "core.runtime_settings"
+msgid "Bir dəfəlik möhlət"
+msgstr "Tek seferlik ek süre"
+
+msgctxt "core.runtime_settings"
+msgid "Dekan"
+msgstr "Dekan"
+
+msgctxt "core.runtime_settings"
+msgid "Dekan müavini"
+msgstr "Dekan yardımcısı"
+
+msgctxt "core.runtime_settings"
+msgid "Dekanlıq laborantı"
+msgstr "Dekanlık laborantı"
+
+msgctxt "core.runtime_settings"
+msgid "Kabinet bağlananda istifadəçi bir dəfə bu qədər saat vaxt ala bilər (məsələn, dərsin ortasında). 0 — möhlət düyməsi olmur."
+msgstr "Kabinet kapandığında kullanıcı bir kez bu kadar saat ek süre alabilir (örneğin dersin ortasında). 0 — ek süre düğmesi olmaz."
+
+msgctxt "core.runtime_settings"
+msgid "Kabinet videosuna baxmaq məcburidir"
+msgstr "Kabinet videosunu izlemek zorunludur"
+
+msgctxt "core.runtime_settings"
+msgid "Kafedra müdiri"
+msgstr "Bölüm başkanı"
+
+msgctxt "core.runtime_settings"
+msgid "Keyfiyyətə nəzarət şöbəsinin rəhbəri"
+msgstr "Kalite kontrol birimi yöneticisi"
+
+msgctxt "core.runtime_settings"
+msgid "Keyfiyyətə nəzarət əməkdaşı"
+msgstr "Kalite kontrol çalışanı"
+
+msgctxt "core.runtime_settings"
+msgid "Laborant və assistent"
+msgstr "Laborant ve asistan"
+
+msgctxt "core.runtime_settings"
+msgid "Monitorinq şöbəsinin müdiri"
+msgstr "İzleme birimi müdürü"
+
+msgctxt "core.runtime_settings"
+msgid "Monitorinq şöbəsinin əməkdaşı"
+msgstr "İzleme birimi çalışanı"
+
+msgctxt "core.runtime_settings"
+msgid "Mühasib"
+msgstr "Muhasebeci"
+
+msgctxt "core.runtime_settings"
+msgid "Müəllim"
+msgstr "Öğretim elemanı"
+
+msgctxt "core.runtime_settings"
+msgid "Məcburi video təlimat"
+msgstr "Zorunlu video kılavuz"
+
+msgctxt "core.runtime_settings"
+msgid "Neçə gün vaxt verilir"
+msgstr "Kaç gün süre verilir"
+
+msgctxt "core.runtime_settings"
+msgid "Proqram koordinatoru"
+msgstr "Program koordinatörü"
+
+msgctxt "core.runtime_settings"
+msgid "Prorektor"
+msgstr "Rektör yardımcısı"
+
+msgctxt "core.runtime_settings"
+msgid "Qəyyumlar Şurası üzvü"
+msgstr "Mütevelli Heyeti üyesi"
+
+msgctxt "core.runtime_settings"
+msgid "Qəyyumlar Şurasının sədri"
+msgstr "Mütevelli Heyeti başkanı"
+
+msgctxt "core.runtime_settings"
+msgid "Rektor"
+msgstr "Rektör"
+
+msgctxt "core.runtime_settings"
+msgid "RİM rəhbəri"
+msgstr "Dijital Gelişim Merkezi yöneticisi"
+
+msgctxt "core.runtime_settings"
+msgid "RİM əməkdaşı"
+msgstr "Dijital Gelişim Merkezi çalışanı"
+
+msgctxt "core.runtime_settings"
+msgid "Tyutor"
+msgstr "Danışman (tyutor)"
+
+msgctxt "core.runtime_settings"
+msgid "Tədris şöbəsinin rəhbəri"
+msgstr "Öğretim birimi yöneticisi"
+
+msgctxt "core.runtime_settings"
+msgid "Tədris şöbəsinin əməkdaşı"
+msgstr "Öğretim birimi çalışanı"
+
+msgctxt "core.runtime_settings"
+msgid "Tələbə"
+msgstr "Öğrenci"
+
+msgctxt "core.runtime_settings"
+msgid "Tələbə Xidmətləri Mərkəzi"
+msgstr "Öğrenci Hizmetleri Merkezi"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılıbsa bu rolda olanlar öz kabinetinin videosuna tam baxmalıdır. Rolun yeni videosu hələ yoxdursa, video yüklənənə qədər heç kim saxlanmır."
+msgstr "Açıksa bu roldeki kişiler kabinet videosunun tamamını izlemelidir. Rolün yeni videosu henüz yoksa, yüklenene kadar kimse engellenmez."
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılıbsa hər kəs öz kabinetinin videosuna tam baxmalıdır; vaxt bitəndə kabinet yalnız videodan sonra açılır. Söndürüləndə heç kim saxlanmır, baxış qeydləri isə qalır."
+msgstr "Açıksa herkes kendi kabinet videosunun tamamını izlemelidir; süre dolunca kabinet yalnızca videodan sonra açılır. Kapatılınca kimse engellenmez, izleme kayıtları ise kalır."
+
+msgctxt "core.runtime_settings"
+msgid "İlk giriş günü də sayılır. Məsələn 4: dörd gün hər gün xatırlatma çıxır, beşinci gün kabinet yalnız videoya baxandan sonra açılır. Dəyişiklik artıq başlamış müddətlərə də aiddir."
+msgstr "İlk giriş günü de sayılır. Örneğin 4: dört gün her gün hatırlatma çıkar, beşinci gün kabinet yalnızca video izlendikten sonra açılır. Değişiklik başlamış süreler için de geçerlidir."
+
+msgctxt "core.runtime_settings"
+msgid "İmtahan mərkəzinin rəhbəri"
+msgstr "Sınav merkezi yöneticisi"
+
+msgctxt "core.runtime_settings"
+msgid "İmtahan mərkəzinin əməkdaşı"
+msgstr "Sınav merkezi çalışanı"
+
+msgctxt "core.runtime_settings"
+msgid "İnsan resursları"
+msgstr "İnsan kaynakları"
+
+msgctxt "core.runtime_settings"
+msgid "İnzibati şöbə müdiri"
+msgstr "İdari birim müdürü"
+
+msgctxt "core.runtime_settings"
+msgid "Əcnəbi tələbələrlə iş şöbəsinin müdiri"
+msgstr "Yabancı öğrenciler birimi müdürü"
+
+msgctxt "core.runtime_settings"
+msgid "Əcnəbi tələbələrlə iş şöbəsinin əməkdaşı"
+msgstr "Yabancı öğrenciler birimi çalışanı"

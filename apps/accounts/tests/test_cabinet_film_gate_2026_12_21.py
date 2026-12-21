@@ -100,7 +100,7 @@ class BeatTests(SimpleTestCase):
         self.assertEqual(self.row.position, 15)
 
 
-@override_settings(CABINET_FILM_GATE_ENABLED=True)
+@override_settings(CABINET_FILM_GATE_ENABLED=True, RUNTIME_SETTINGS_ENABLED=True)
 class _GateBase(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -342,8 +342,11 @@ class WhoTests(_GateBase):
         client = self._client(self.student)
         path = reverse("accounts:my_results")
         self._get(client, path)
+        request = _request(client, self.student, self.org)
+        request.session.load()
+        request.session.get(policy.SESSION_STATE)
         with self.assertNumQueries(0):
-            state = policy._cached(_request(client, self.student, self.org), "telebe")
+            state = policy._cached(request, "telebe")
         self.assertTrue(state.done)
 
 

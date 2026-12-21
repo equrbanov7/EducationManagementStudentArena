@@ -128,9 +128,7 @@ def _units(organization, unit_ids) -> dict:
     """``{bölmə: (ad, fakültə id-si və ya "", fakültənin adı)}`` — bölmələr və onların yolundakı fakültələr."""
     OrgUnit = django_apps.get_model("organizations", "OrgUnit")
     units = OrgUnit.objects.filter(organization=organization)
-    faculties = {
-        str(pk): name for pk, name in units.filter(unit_type=OrgUnitType.FACULTY).values_list("pk", "name")
-    }
+    faculties = {str(pk): name for pk, name in units.filter(unit_type=OrgUnitType.FACULTY).values_list("pk", "name")}
     result = {}
     for pk, name, path in units.filter(pk__in=unit_ids).values_list("pk", "name", "path"):
         faculty = next((part for part in reversed((path or str(pk)).strip("/").split("/")) if part in faculties), "")

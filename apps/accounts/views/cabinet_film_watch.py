@@ -29,7 +29,7 @@ from ..services import cabinet_film_watch as watch
 from .journal_hygiene.policy import resolve_actor
 
 SECTION = "film-watch"
-CTX = watch.CTX
+CTX = "accounts.cabinet_film_watch"
 AUDIT_RESOURCE = "accounts.cabinet_film"
 _XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 

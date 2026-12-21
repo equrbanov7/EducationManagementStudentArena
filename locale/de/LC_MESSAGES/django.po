@@ -136397,3 +136397,502 @@ msgstr "Der Text der Anfrage muss mindestens {min} Zeichen lang sein."
 msgctxt "applications"
 msgid "Yazdığım cavab da müraciət sahibinə göndərilsin:"
 msgstr "Auch meine geschriebene Antwort an den Antragsteller senden:"
+
+msgctxt "profile.section"
+msgid "Video izləmə"
+msgstr "Videonachverfolgung"
+
+#, python-format
+msgctxt "accounts.cabinet_film"
+msgid "%(days)s gün qalıb"
+msgstr "Noch %(days)s Tage"
+
+#, python-format
+msgctxt "accounts.cabinet_film"
+msgid "%(hours)s saat möhlət al"
+msgstr "%(hours)s Stunden Aufschub nehmen"
+
+msgctxt "accounts.cabinet_film"
+msgid "Baxılan hissə"
+msgstr "Angesehener Teil"
+
+msgctxt "accounts.cabinet_film"
+msgid "Bu gün son gündür"
+msgstr "Heute ist der letzte Tag"
+
+msgctxt "accounts.cabinet_film"
+msgid "Davam etmək üçün videoya tam baxın"
+msgstr "Sehen Sie sich das Video vollständig an, um fortzufahren"
+
+msgctxt "accounts.cabinet_film"
+msgid "Gələn ildən bütün işlər bu videodakı təlimat əsasında görüləcək."
+msgstr "Ab dem nächsten Jahr werden alle Arbeiten nach der Anleitung in diesem Video erledigt."
+
+msgctxt "accounts.cabinet_film"
+msgid "Gələn ildən bütün işlər bu videodakı təlimat əsasında görüləcək. İşinizi düzgün və vaxtında görmək üçün ona diqqətlə baxın."
+msgstr "Ab dem nächsten Jahr werden alle Arbeiten nach der Anleitung in diesem Video erledigt. Sehen Sie es sich aufmerksam an, damit Sie Ihre Arbeit richtig und pünktlich erledigen."
+
+msgctxt "accounts.cabinet_film"
+msgid "Kabinetinizin videosu"
+msgstr "Video zu Ihrem Kabinett"
+
+#, python-format
+msgctxt "accounts.cabinet_film"
+msgid "Kabinetinizin videosuna baxmaq üçün %(days)s gün qalıb"
+msgstr "Noch %(days)s Tage, um das Video zu Ihrem Kabinett anzusehen"
+
+msgctxt "accounts.cabinet_film"
+msgid "Kabinetinizin videosuna baxmaq üçün bu gün son gündür"
+msgstr "Heute ist der letzte Tag, um das Video zu Ihrem Kabinett anzusehen"
+
+msgctxt "accounts.cabinet_film"
+msgid "Kabinetinizin videosuna baxın"
+msgstr "Sehen Sie sich das Video zu Ihrem Kabinett an"
+
+msgctxt "accounts.cabinet_film"
+msgid "Kabinetə keç"
+msgstr "Zum Kabinett"
+
+msgctxt "accounts.cabinet_film"
+msgid "Möhlət yalnız bir dəfə verilir."
+msgstr "Der Aufschub wird nur einmal gewährt."
+
+#, python-format
+msgctxt "accounts.cabinet_film"
+msgid "Möhlətiniz saat %(time)s-dək davam edir"
+msgstr "Ihr Aufschub gilt bis %(time)s Uhr"
+
+msgctxt "accounts.cabinet_film"
+msgid "Niyə vacibdir?"
+msgstr "Warum ist das wichtig?"
+
+msgctxt "accounts.cabinet_film"
+msgid "Sabah yenidən xatırladacağıq."
+msgstr "Wir erinnern Sie morgen wieder."
+
+msgctxt "accounts.cabinet_film"
+msgid "Sonra baxacağam"
+msgstr "Ich sehe es später an"
+
+msgctxt "accounts.cabinet_film"
+msgid "Səhifədən çıxdığınız üçün video dayandı. Davam etmək üçün oynatma düyməsini basın."
+msgstr "Das Video wurde angehalten, weil Sie die Seite verlassen haben. Drücken Sie auf Wiedergabe, um fortzufahren."
+
+msgctxt "accounts.cabinet_film"
+msgid "Təyin olunmuş imtahanlar bu səhifədən asılı deyil. Videoya baxa bilmirsinizsə, RİM-ə müraciət edin."
+msgstr "Zugewiesene Prüfungen hängen nicht von dieser Seite ab. Wenn Sie das Video nicht ansehen können, wenden Sie sich an das Zentrum für digitale Entwicklung."
+
+msgctxt "accounts.cabinet_film"
+msgid "Təşəkkür edirik! Videoya tam baxdınız, kabinetiniz açıqdır."
+msgstr "Danke! Sie haben das Video vollständig angesehen, Ihr Kabinett ist offen."
+
+msgctxt "accounts.cabinet_film"
+msgid "Vaxt bitib"
+msgstr "Die Zeit ist abgelaufen"
+
+msgctxt "accounts.cabinet_film"
+msgid "Vaxt bitəndən sonra kabinet yalnız videoya tam baxanda açılır."
+msgstr "Nach Ablauf der Frist öffnet sich das Kabinett erst, wenn das Video vollständig angesehen wurde."
+
+msgctxt "accounts.cabinet_film"
+msgid "Video açılmadı. İnternet bağlantınızı yoxlayın, bir neçə saniyədən sonra yenidən cəhd ediləcək."
+msgstr "Das Video wurde nicht geladen. Prüfen Sie Ihre Internetverbindung, in wenigen Sekunden wird es erneut versucht."
+
+msgctxt "accounts.cabinet_film"
+msgid "Videonu irəli çəkmək olmur. Geri qayıtmaq olar."
+msgstr "Vorspulen ist nicht möglich. Zurückgehen ist erlaubt."
+
+msgctxt "accounts.cabinet_film"
+msgid "Videonun bir hissəsi baxılmış sayılmadı. Həmin yerdən davam edin."
+msgstr "Ein Teil des Videos wurde nicht als angesehen gezählt. Machen Sie dort weiter."
+
+msgctxt "accounts.cabinet_film"
+msgid "Videoya bax"
+msgstr "Video ansehen"
+
+msgctxt "accounts.cabinet_film"
+msgid "baxılıb"
+msgstr "angesehen"
+
+#, python-format
+msgctxt "accounts.cabinet_film"
+msgid "bu %(minutes)s dəqiqəlik videoya baxmaq hamı üçün məcburidir. %(day)s tarixindən kabinet yalnız videoya tam baxandan sonra açılacaq."
+msgstr "dieses %(minutes)s-minütige Video ist für alle verpflichtend. Ab dem %(day)s öffnet sich das Kabinett erst, wenn das Video vollständig angesehen wurde."
+
+#, python-format
+msgctxt "accounts.cabinet_film"
+msgid "kabinetiniz bu %(minutes)s dəqiqəlik videodan sonra açılacaq. Yarımçıq qalsa, növbəti dəfə həmin yerdən davam edəcək."
+msgstr "Ihr Kabinett öffnet sich nach diesem %(minutes)s-minütigen Video. Wenn Sie unterbrechen, geht es beim nächsten Mal an derselben Stelle weiter."
+
+msgctxt "accounts.cabinet_film"
+msgid "Çıxış"
+msgstr "Abmelden"
+
+msgctxt "accounts.cabinet_film"
+msgid "İmtahanlarım"
+msgstr "Meine Prüfungen"
+
+#, python-format
+msgctxt "accounts.cabinet_film_watch"
+msgid "%(days)s gün qalıb"
+msgstr "Noch %(days)s Tage"
+
+#, python-format
+msgctxt "accounts.cabinet_film_watch"
+msgid "%(name)s videodan azad edildi."
+msgstr "%(name)s ist vom Video befreit."
+
+#, python-format
+msgctxt "accounts.cabinet_film_watch"
+msgid "%(name)s üçün video yenidən məcburidir."
+msgstr "Für %(name)s ist das Video wieder verpflichtend."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Ad və ya istifadəçi adı"
+msgstr "Name oder Benutzername"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Ad, soyad"
+msgstr "Vor- und Nachname"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Ad, soyad və ya istifadəçi adı"
+msgstr "Vorname, Nachname oder Benutzername"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Azad edilib"
+msgstr "Befreit"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Azad et"
+msgstr "Befreien"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Azad etmə səbəbi"
+msgstr "Grund der Befreiung"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Azadlıq ləğv edildi"
+msgstr "Befreiung aufgehoben"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Baxmalı olan"
+msgstr "Müssen ansehen"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Baxıb"
+msgstr "Angesehen"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Baxıb / azad edilib"
+msgstr "Angesehen / befreit am"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Baxılan hissə"
+msgstr "Angesehener Teil"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Baxılan hissə, %"
+msgstr "Angesehener Teil, %"
+
+#, python-format
+msgctxt "accounts.cabinet_film_watch"
+msgid "Baxış məcburidir, %(days)s gün vaxt verilir."
+msgstr "Das Ansehen ist Pflicht, die Frist beträgt %(days)s Tage."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Bu bölmə yalnız RİM rəhbəri və superadmin üçündür."
+msgstr "Dieser Bereich ist nur für die Leitung des Zentrums für digitale Entwicklung und den Superadmin."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Bu istifadəçi videoya artıq tam baxıb."
+msgstr "Diese Person hat das Video bereits vollständig angesehen."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Bu istifadəçi videoya baxmalı olanlar siyahısında deyil."
+msgstr "Diese Person steht nicht auf der Liste derer, die das Video ansehen müssen."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Excel-ə ixrac"
+msgstr "Nach Excel exportieren"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Fakültə"
+msgstr "Fakultät"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Fakültə göstərilməyib"
+msgstr "Keine Fakultät angegeben"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Fakültə üzrə baxanlar"
+msgstr "Angesehen nach Fakultät"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Hamısı"
+msgstr "Alle"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Hələ başlamayıb"
+msgstr "Noch nicht begonnen"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Hər kəs öz kabinetinin videosuna tam baxmalıdır. Burada kimin baxdığını, kimin yarımçıq qoyduğunu və kimin kabinetinin bağlandığını görürsünüz. Texniki səbəbdən baxa bilməyən əməkdaşı və ya tələbəni azad edə bilərsiniz."
+msgstr "Alle müssen das Video zu ihrem Kabinett vollständig ansehen. Hier sehen Sie, wer es angesehen hat, wer unterbrochen hat und wessen Kabinett geschlossen ist. Wer es aus technischen Gründen nicht ansehen kann, lässt sich befreien."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Kabinet dərhal açılır və video bu istifadəçidən bir daha tələb olunmur."
+msgstr "Das Kabinett öffnet sich sofort und das Video wird von dieser Person nicht mehr verlangt."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Kabineti bağlıdır"
+msgstr "Kabinett geschlossen"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Kabinetə girməyib"
+msgstr "Nicht im Kabinett gewesen"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Ləğv et"
+msgstr "Aufheben"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Müddəti və rolları dəyiş"
+msgstr "Frist und Rollen ändern"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Müddətin başlanğıcı"
+msgstr "Beginn der Frist"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Məcburi baxış hazırda söndürülüb, heç kimin kabineti bağlanmır."
+msgstr "Das Pflichtvideo ist derzeit ausgeschaltet, kein Kabinett wird geschlossen."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Məcburi et"
+msgstr "Verpflichtend machen"
+
+#, python-format
+msgctxt "accounts.cabinet_film_watch"
+msgid "Nəticə: %(n)s nəfər"
+msgstr "Ergebnis: %(n)s Personen"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Qrup / bölmə"
+msgstr "Gruppe / Einheit"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Rol"
+msgstr "Rolle"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Rol üzrə baxanlar"
+msgstr "Angesehen nach Rolle"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Süzgəcləri dəyişin və ya «Sıfırla» basın."
+msgstr "Ändern Sie die Filter oder klicken Sie auf „Zurücksetzen“."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Süzgəcə uyğun istifadəçi yoxdur"
+msgstr "Keine Personen entsprechen dem Filter"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Səbəb"
+msgstr "Grund"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Səbəbi yazın."
+msgstr "Geben Sie den Grund an."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Tamamlanma"
+msgstr "Abschlussquote"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Video izləmə siyahısının ixracı"
+msgstr "Export der Videoliste"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Video yenidən məcburi olsun?"
+msgstr "Video wieder verpflichtend machen?"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Videodan azad et"
+msgstr "Vom Video befreien"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Vəziyyət"
+msgstr "Status"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Yarımçıq baxıb"
+msgstr "Teilweise angesehen"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "məs. eşitmə məhdudiyyəti var"
+msgstr "z. B. Hörbeeinträchtigung"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Əməl"
+msgstr "Aktion"
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Əməl alınmadı. Yenidən cəhd edin."
+msgstr "Die Aktion ist fehlgeschlagen. Versuchen Sie es erneut."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "Əməl tanınmadı."
+msgstr "Unbekannte Aktion."
+
+msgctxt "accounts.cabinet_film_watch"
+msgid "İstifadəçi adı"
+msgstr "Benutzername"
+
+msgctxt "core.runtime_settings"
+msgid "Bir dəfəlik möhlət"
+msgstr "Einmaliger Aufschub"
+
+msgctxt "core.runtime_settings"
+msgid "Dekan"
+msgstr "Dekan/in"
+
+msgctxt "core.runtime_settings"
+msgid "Dekan müavini"
+msgstr "Prodekan/in"
+
+msgctxt "core.runtime_settings"
+msgid "Dekanlıq laborantı"
+msgstr "Dekanatsassistenz"
+
+msgctxt "core.runtime_settings"
+msgid "Kabinet bağlananda istifadəçi bir dəfə bu qədər saat vaxt ala bilər (məsələn, dərsin ortasında). 0 — möhlət düyməsi olmur."
+msgstr "Wenn das Kabinett geschlossen wird, kann die Person einmal so viele Stunden Aufschub nehmen (z. B. mitten im Unterricht). 0 bedeutet: keine Aufschub-Schaltfläche."
+
+msgctxt "core.runtime_settings"
+msgid "Kabinet videosuna baxmaq məcburidir"
+msgstr "Das Kabinettvideo ist verpflichtend"
+
+msgctxt "core.runtime_settings"
+msgid "Kafedra müdiri"
+msgstr "Lehrstuhlleitung"
+
+msgctxt "core.runtime_settings"
+msgid "Keyfiyyətə nəzarət şöbəsinin rəhbəri"
+msgstr "Leitung der Qualitätskontrolle"
+
+msgctxt "core.runtime_settings"
+msgid "Keyfiyyətə nəzarət əməkdaşı"
+msgstr "Mitarbeitende der Qualitätskontrolle"
+
+msgctxt "core.runtime_settings"
+msgid "Laborant və assistent"
+msgstr "Laborassistenz und Assistenz"
+
+msgctxt "core.runtime_settings"
+msgid "Monitorinq şöbəsinin müdiri"
+msgstr "Leitung des Monitorings"
+
+msgctxt "core.runtime_settings"
+msgid "Monitorinq şöbəsinin əməkdaşı"
+msgstr "Mitarbeitende des Monitorings"
+
+msgctxt "core.runtime_settings"
+msgid "Mühasib"
+msgstr "Buchhaltung"
+
+msgctxt "core.runtime_settings"
+msgid "Müəllim"
+msgstr "Lehrkraft"
+
+msgctxt "core.runtime_settings"
+msgid "Məcburi video təlimat"
+msgstr "Verpflichtende Videoanleitung"
+
+msgctxt "core.runtime_settings"
+msgid "Neçə gün vaxt verilir"
+msgstr "Frist in Tagen"
+
+msgctxt "core.runtime_settings"
+msgid "Proqram koordinatoru"
+msgstr "Programmkoordination"
+
+msgctxt "core.runtime_settings"
+msgid "Prorektor"
+msgstr "Prorektor/in"
+
+msgctxt "core.runtime_settings"
+msgid "Qəyyumlar Şurası üzvü"
+msgstr "Mitglied des Kuratoriums"
+
+msgctxt "core.runtime_settings"
+msgid "Qəyyumlar Şurasının sədri"
+msgstr "Vorsitz des Kuratoriums"
+
+msgctxt "core.runtime_settings"
+msgid "Rektor"
+msgstr "Rektor/in"
+
+msgctxt "core.runtime_settings"
+msgid "RİM rəhbəri"
+msgstr "Leitung des Zentrums für digitale Entwicklung"
+
+msgctxt "core.runtime_settings"
+msgid "RİM əməkdaşı"
+msgstr "Mitarbeitende des Zentrums für digitale Entwicklung"
+
+msgctxt "core.runtime_settings"
+msgid "Tyutor"
+msgstr "Tutor/in"
+
+msgctxt "core.runtime_settings"
+msgid "Tədris şöbəsinin rəhbəri"
+msgstr "Leitung der Studienabteilung"
+
+msgctxt "core.runtime_settings"
+msgid "Tədris şöbəsinin əməkdaşı"
+msgstr "Mitarbeitende der Studienabteilung"
+
+msgctxt "core.runtime_settings"
+msgid "Tələbə"
+msgstr "Studierende"
+
+msgctxt "core.runtime_settings"
+msgid "Tələbə Xidmətləri Mərkəzi"
+msgstr "Zentrum für Studierendenservice"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılıbsa bu rolda olanlar öz kabinetinin videosuna tam baxmalıdır. Rolun yeni videosu hələ yoxdursa, video yüklənənə qədər heç kim saxlanmır."
+msgstr "Wenn eingeschaltet, müssen Personen mit dieser Rolle das Video zu ihrem Kabinett vollständig ansehen. Gibt es noch kein neues Video, wird bis zum Hochladen niemand aufgehalten."
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılıbsa hər kəs öz kabinetinin videosuna tam baxmalıdır; vaxt bitəndə kabinet yalnız videodan sonra açılır. Söndürüləndə heç kim saxlanmır, baxış qeydləri isə qalır."
+msgstr "Wenn eingeschaltet, müssen alle das Video zu ihrem Kabinett vollständig ansehen; nach Ablauf der Frist öffnet sich das Kabinett erst nach dem Video. Ausgeschaltet wird niemand aufgehalten, die Aufzeichnungen bleiben erhalten."
+
+msgctxt "core.runtime_settings"
+msgid "İlk giriş günü də sayılır. Məsələn 4: dörd gün hər gün xatırlatma çıxır, beşinci gün kabinet yalnız videoya baxandan sonra açılır. Dəyişiklik artıq başlamış müddətlərə də aiddir."
+msgstr "Der Tag der ersten Anmeldung zählt mit. Beispiel 4: Vier Tage lang erscheint täglich eine Erinnerung, am fünften Tag öffnet sich das Kabinett erst nach dem Video. Eine Änderung gilt auch für bereits laufende Fristen."
+
+msgctxt "core.runtime_settings"
+msgid "İmtahan mərkəzinin rəhbəri"
+msgstr "Leitung des Prüfungszentrums"
+
+msgctxt "core.runtime_settings"
+msgid "İmtahan mərkəzinin əməkdaşı"
+msgstr "Mitarbeitende des Prüfungszentrums"
+
+msgctxt "core.runtime_settings"
+msgid "İnsan resursları"
+msgstr "Personalabteilung"
+
+msgctxt "core.runtime_settings"
+msgid "İnzibati şöbə müdiri"
+msgstr "Leitung einer Verwaltungsabteilung"
+
+msgctxt "core.runtime_settings"
+msgid "Əcnəbi tələbələrlə iş şöbəsinin müdiri"
+msgstr "Leitung des Büros für internationale Studierende"
+
+msgctxt "core.runtime_settings"
+msgid "Əcnəbi tələbələrlə iş şöbəsinin əməkdaşı"
+msgstr "Mitarbeitende des Büros für internationale Studierende"

@@ -7,7 +7,7 @@
    "missing_vs_source": 0,
    "raw_key_leak": 0,
    "source_missing": 0,
-   "total": 27133,
+   "total": 27263,
    "untranslated": 0
   },
   "de": {
@@ -16,7 +16,7 @@
    "identity": 120,
    "missing_vs_source": 0,
    "raw_key_leak": 0,
-   "total": 27133,
+   "total": 27263,
    "untranslated": 0
   },
   "en": {
@@ -25,7 +25,7 @@
    "identity": 123,
    "missing_vs_source": 0,
    "raw_key_leak": 0,
-   "total": 27156,
+   "total": 27286,
    "untranslated": 0
   },
   "ru": {
@@ -34,16 +34,16 @@
    "identity": 20,
    "missing_vs_source": 0,
    "raw_key_leak": 0,
-   "total": 27156,
+   "total": 27286,
    "untranslated": 0
   },
   "tr": {
    "bad_placeholder": 0,
    "extra_vs_source": 1,
-   "identity": 350,
+   "identity": 355,
    "missing_vs_source": 0,
    "raw_key_leak": 0,
-   "total": 27134,
+   "total": 27264,
    "untranslated": 0
   }
  },
