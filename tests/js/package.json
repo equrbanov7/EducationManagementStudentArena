@@ -9,7 +9,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "jsdom": "31.2.0"
+    "jsdom": "31.3.0"
   },
   "engines": {
     "node": "^22.22.2 || >=24.15.0"
