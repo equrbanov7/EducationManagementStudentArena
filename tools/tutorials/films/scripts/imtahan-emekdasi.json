@@ -1005,7 +1005,7 @@
             ],
             "d": [
               {
-                "read": 460
+                "scroll": 460
               }
             ],
             "e": [
@@ -1416,7 +1416,7 @@
       ],
       "beats": [
         {
-          "say": "{a}«Təşkilat paneli»ndə üzvlər və bölmələr sayla görünür, {b}«Fakültələr» və {c}«Kafedralar»da isə heyətin siyahısı var.",
+          "say": "{a}«Təşkilat paneli»ndə fakültə, kafedra, ixtisas və qrupların sayı görünür, {b}«Fakültələr» və {c}«Kafedralar»da isə heyətin siyahısı var.",
           "do": {
             "a": [
               {
