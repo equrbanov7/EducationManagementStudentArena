@@ -146,6 +146,40 @@ def speak_chapter(speak, texts, cache):
     ]
 
 
+def bought(texts, cache):
+    """Bu mətn ElevenLabs səsi ilə artıq alınıbmı (keşdədirmi)."""
+    sig = hashlib.sha256((DEFAULTS["elevenVoice"] + DEFAULTS["elevenModel"][0] + "\n".join(texts)).encode()).hexdigest()
+    return (cache / f"{sig[:24]}.json").exists()
+
+
+def voice_plan(texts, cache):
+    """Fəsli hissələrə bölür: [(səsin tam mətni, götürüləcək abzaslar)].
+
+    Fəsil bütöv alınıbsa, bir hissədir. Alınmayıbsa, eyni abzas başqa filmin fəslində artıq
+    səsləndirilibsə, oradan kəsilir; yalnız yeni abzaslar (ardıcılları birlikdə) alınır.
+    """
+    if bought(texts, cache):
+        return [(texts, range(len(texts)))]
+    library = {}
+    for script in sorted((Path(__file__).parent / "scripts").glob("*.json")):
+        for chapter in json.loads(script.read_text())["chapters"]:
+            said = [split_marks(beat["say"])[0] for beat in chapter["beats"]]
+            if any(text in texts for text in said) and bought(said, cache):
+                for i, text in enumerate(said):
+                    library.setdefault(text, (said, i))
+    plan = []
+    for text in texts:
+        if text in library:
+            said, i = library[text]
+            plan.append((said, [i]))
+        elif plan and plan[-1][2:]:
+            plan[-1][0].append(text)
+            plan[-1][1].append(len(plan[-1][1]))
+        else:
+            plan.append(([text], [0], True))
+    return [part[:2] for part in plan]
+
+
 # ── Hərəkətlərin zaman xətti ────────────────────────────────────────────────
 def travel(a, b):
     return min(1.15, max(0.5, 0.42 + math.dist(a, b) / 1350))
@@ -419,13 +453,24 @@ def cues(text, times, start, duration):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("script", type=Path)
-    parser.add_argument("shots", type=Path)
-    parser.add_argument("output", type=Path)
+    parser.add_argument("shots", type=Path, nargs="?")
+    parser.add_argument("output", type=Path, nargs="?")
+    parser.add_argument("--cost", action="store_true", help="yalnız neçə simvol səs alınacağını göstər")
     parser.add_argument("--engine", choices=("edge", "eleven"), default="edge")
     parser.add_argument("--cache", type=Path, default=ROOT / "out/film-voice")
     parser.add_argument("--only", nargs="*")
     args = parser.parse_args()
     film = json.loads(args.script.read_text())
+    if args.cost:
+        total = 0
+        for chapter in film["chapters"]:
+            texts = [split_marks(beat["say"])[0] for beat in chapter["beats"]]
+            new = [said for said, _ in voice_plan(texts, args.cache) if not bought(said, args.cache)]
+            if new:
+                total += (size := sum(len("\n".join(said)) for said in new))
+                print(f"  {chapter['id']}: {size}")
+        print(f"{film['name']}: {total} simvol alınacaq")
+        return
     shots = json.loads((args.shots / "shots.json").read_text())
     args.cache.mkdir(parents=True, exist_ok=True)
     args.output.mkdir(parents=True, exist_ok=True)
@@ -443,8 +488,14 @@ def main():
         chapters.append({"start": round(0 if not chapters else t - 0.45, 3), "title": chapter["title"],
                          "section": chapter["section"], "menu": "slide" not in chapter, "covers": chapter.get("covers", [])})  # fmt: skip
         lines = [split_marks(beat["say"]) for beat in chapter["beats"]]
-        mp3, parts = speak_chapter(speak, [text for text, _ in lines], args.cache)
-        for i, ((text, marks), (cut, stop, times)) in enumerate(zip(lines, parts, strict=True)):
+        texts = [text for text, _ in lines]
+        parts = []
+        for said, wanted in voice_plan(texts, args.cache) if args.engine == "eleven" else [(texts, range(len(texts)))]:
+            mp3, pieces = speak_chapter(speak, said, args.cache)
+            parts += [(mp3, *pieces[i]) for i in wanted]
+        for i, ((text, marks), (mp3, cut, stop, times)) in enumerate(zip(lines, parts, strict=True)):
+            if i and mp3 != parts[i - 1][0]:
+                t += 0.35  # başqa fəsildən götürülən səsin qarşısında təbii nəfəs
             length = stop - cut
             clips.append((t, mp3, cut, stop))
             subtitles += cues(text, times, t, length)

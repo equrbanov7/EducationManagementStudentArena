@@ -42,6 +42,16 @@ FILM_ROLES = {
     "telebe-xidmeti": "student_services",
     "rektor": "rector",
     "ikt-rehber": "ikt_rehber",
+    "monitorinq": "monitoring_head",
+    "monitorinq-emekdasi": "monitoring_staff",
+    "imtahan-emekdasi": "exam_center_staff",
+    "tedris-emekdasi": "teaching_office_staff",
+    "rim-emekdasi": "rim_staff",
+    "keyfiyyet-rehberi": "quality_control_head",
+    "keyfiyyet-emekdasi": "quality_control_staff",
+    "ecnebi-rehberi": "foreign_students_head",
+    "ecnebi-emekdasi": "foreign_students_staff",
+    "sobe-mudiri": "admin_unit_head",
 }
 LABELS = {"dean_office_assistant": "Dekanlıq laborantı"}
 # Filmdə kabinetdən kənar səhifələr: kataloqda onların kabinet bölməsinin adı, yoxdursa menyu fəsli deyil.
