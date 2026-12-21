@@ -303,8 +303,15 @@ class Director {
     const side = "#profileSidebar a.sidebar-menu-link";
     const sel = href ? `${side}[href^="${href}"]` : ss ? `${side}[href*="ss_group=${ss}"]` : `${side}[data-section="${section}"]`;
     if (!group) await this.openGroupOf(sel);
-    const p = await this.aim(sel, { fx: 0.45, name: section || href, align: "edge" });
     const page = this.cam.page;
+    const aim = () => this.aim(sel, { fx: 0.45, name: section || href, align: "edge" });
+    let p = await aim();
+    // Yüklü maşında menyu qrupu hələ açılırsa, nöqtənin altında başqa bənd olur: yenidən nişan al.
+    for (let i = 0; i < 3; i++) {
+      if (await page.evaluate(([q, x, y]) => !!document.elementFromPoint(x, y)?.closest(q), [sel, p.x, p.y])) break;
+      await sleep(700);
+      p = await aim();
+    }
     const target = await p.loc.getAttribute("target");
     let from = await page.evaluate(() => scrollY);
     this.emit({ k: "click" });
