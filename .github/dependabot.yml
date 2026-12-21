@@ -4,6 +4,9 @@ updates:
   # birbaşa pin-lər) yeniləyir. Hash-li lock-lar (requirements/*.lock) ondan
   # törədilir: Dependabot PR-ında `scripts/deps/lock.sh` işlədilib lock-lar
   # commit olunmalıdır — lint job-unun «lock files in sync» addımı bunu tələb edir.
+  #
+  # 2026-12-21: Bütün yeniləmələr BİR qrupa yığılır (hər ekosistem üçün tək PR,
+  # tək CI işi) — əks halda həftəlik bump-lar öz CI runner-lərini tıxayır.
   - package-ecosystem: "pip"
     directory: "/requirements"
     schedule:
@@ -11,7 +14,11 @@ updates:
       day: "monday"
       time: "03:00"
       timezone: "UTC"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
+    groups:
+      python-asilliqlar:
+        patterns:
+          - "*"
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -20,7 +27,11 @@ updates:
       day: "monday"
       time: "03:30"
       timezone: "UTC"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 2
+    groups:
+      github-actions:
+        patterns:
+          - "*"
 
   # Audit 2026-09-28 FQ-TEST-1: CI-dakı jsdom qoşqusu (tests/js).
   - package-ecosystem: "npm"
@@ -30,4 +41,8 @@ updates:
       day: "monday"
       time: "04:00"
       timezone: "UTC"
-    open-pull-requests-limit: 2
+    open-pull-requests-limit: 1
+    groups:
+      npm-asilliqlar:
+        patterns:
+          - "*"
