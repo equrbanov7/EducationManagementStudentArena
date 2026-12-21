@@ -51,12 +51,6 @@
             "icon": "fa-qrcode",
             "title": "Sənəd yoxlaması",
             "text": "Həqiqidirmi?"
-          },
-          {
-            "mark": "g",
-            "icon": "fa-chart-column",
-            "title": "Statistika",
-            "text": "Ümumi rəqəmlər"
           }
         ]
       },
@@ -66,7 +60,7 @@
           "do": {}
         },
         {
-          "say": "{d}Yeni tələbənin qəbul formasını doldurur, {e}reyestrdə kartını aparırsınız. {f}Sənədin həqiqiliyi QR kodla yoxlanır, {g}ümumi rəqəmlər də burada. İndi hamısını bir-bir edək.",
+          "say": "{d}Yeni tələbənin qəbul formasını doldurur, {e}reyestrdə kartını aparırsınız. {f}Sənədin həqiqiliyi QR kodla yoxlanır. İndi hamısını bir-bir edək.",
           "do": {}
         }
       ]
@@ -439,46 +433,11 @@
                   "section": "people-students"
                 }
               },
-              "top",
               {
-                "read": 200
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "id": "stats",
-      "section": "statistics",
-      "title": "Statistika",
-      "covers": [
-        "statistics",
-        "analytics"
-      ],
-      "beats": [
-        {
-          "say": "{a}«Statistika» universitetin ümumi rəqəmlərini göstərir: {b}tələbə, müəllim, fənn və qrup sayı. {c}Rəqəmlər hər gün özü yenilənir, əl ilə heç nə saymırsınız.",
-          "do": {
-            "a": [
-              {
-                "nav": {
-                  "section": "statistics"
-                }
+                "click": "@button.people__name >> nth=0"
               },
-              "top"
-            ],
-            "b": [
               {
-                "glide": {
-                  "x": 760,
-                  "y": 380
-                }
-              }
-            ],
-            "c": [
-              {
-                "read": 260
+                "wait": 2.2
               }
             ]
           }
