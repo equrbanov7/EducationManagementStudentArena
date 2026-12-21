@@ -2407,7 +2407,7 @@
        {
         "type": {
          "sel": "#tofHeadDialog-text",
-         "text": "Rektorun əmri 52",
+         "text": "Rektorun əmri № 52, 20.12.2026",
          "step": 2
         }
        }
@@ -3445,7 +3445,13 @@
         "click": "@button:has-text(\"Əlavə et\")"
        },
        {
-        "wait": 1
+        "wait": 0.6
+       },
+       {
+        "click": ".modal.show button.btn-primary:has-text(\"Əlavə et\")"
+       },
+       {
+        "expect": "kənardan jurnala girə bilər"
        }
       ]
      }

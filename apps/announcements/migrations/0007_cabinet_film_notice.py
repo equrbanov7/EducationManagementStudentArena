@@ -21,6 +21,9 @@ BODY = (
 
 
 def publish(apps, schema_editor):
+    # Prod-da cədvəl FORCE RLS altındadır: bypass-sız INSERT rədd olunardı.
+    if schema_editor.connection.vendor == "postgresql":
+        schema_editor.execute("SELECT set_config('app.bypass_rls', 'on', true)")
     Organization = apps.get_model("organizations", "Organization")
     Announcement = apps.get_model("announcements", "Announcement")
     now = timezone.now()

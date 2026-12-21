@@ -18,13 +18,15 @@ import secrets
 import subprocess
 import sys
 import tarfile
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 MEDIA = ROOT / "apps/accounts/guide_media"
 MANIFEST = ROOT / "apps/accounts/views/profile/faq_stock.json"
 RELEASE = "faq-stock-20261128"
-OUT = Path(os.environ.get("FAQ_PACK_DIR", "/private/tmp/claude-501/s/083059641691/scratchpad"))
+OUT = Path(os.environ.get("FAQ_PACK_DIR", tempfile.gettempdir()))
+KEY = os.environ.pop("FAQ_STOCK_KEY", "")  # alt proseslərə (gh, tar) keçməsin
 
 
 def sha(path):
@@ -32,46 +34,57 @@ def sha(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def gpg(*args, **kw):
-    home = OUT / f".gnupg-{secrets.token_hex(4)}"
-    home.mkdir(mode=0o700)
-    cmd = ["gpg", "--homedir", str(home), "--no-options", "--batch", "--pinentry-mode", "loopback",
-           "--passphrase-fd", "3", *args]  # fmt: skip
+def gpg(home, *args, **kw):
     read, write = os.pipe()
-    os.write(write, os.environ["FAQ_STOCK_KEY"].encode())
+    os.write(write, KEY.encode())
     os.close(write)
-    return subprocess.Popen(cmd, pass_fds=(read,), **kw), read
+    cmd = ["gpg", "--homedir", home, "--no-options", "--batch", "--pinentry-mode", "loopback"]
+    proc = subprocess.Popen([*cmd, "--passphrase-fd", str(read), *args], pass_fds=(read,), **kw)
+    os.close(read)
+    return proc
 
 
-def main(stems):
-    files = {}
-    for stem in stems:
-        for ext in ("mp4", "vtt"):
-            path = MEDIA / f"{stem}.{ext}"
-            files[path.name] = {"sha256": sha(path), "size": path.stat().st_size}
-    target = OUT / f"cabinet-films-{secrets.token_hex(8)}.gpg"
-    proc, fd = gpg("--symmetric", "--cipher-algo", "AES256", "--compress-algo", "none", "--output", str(target),
-                   stdin=subprocess.PIPE)  # fmt: skip
+def build(files, target, home):
+    proc = gpg(
+        home, "--symmetric", "--cipher-algo", "AES256", "--compress-algo", "none", "--output", str(target),
+        stdin=subprocess.PIPE,
+    )  # fmt: skip
     with tarfile.open(fileobj=proc.stdin, mode="w|", format=tarfile.USTAR_FORMAT) as tar:
         for name in files:
             tar.add(MEDIA / name, arcname=name, recursive=False)
     proc.stdin.close()
     if proc.wait():
         raise SystemExit("gpg şifrələmə alınmadı")
-    os.close(fd)
-    # Yoxlama: açıb hər üzvü say və hash ilə müqayisə et.
-    proc, fd = gpg("--decrypt", str(target), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+
+
+def verify(files, target, home):
+    """Paketi açıb hər üzvü say və hash ilə müqayisə edir (quraşdırıcının qaydası)."""
+    proc = gpg(home, "--decrypt", str(target), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     seen = set()
     with tarfile.open(fileobj=proc.stdout, mode="r|") as tar:
         for item in tar:
-            digest = hashlib.file_digest(tar.extractfile(item), "sha256")
-            if item.name not in files or digest.hexdigest() != files[item.name]["sha256"]:
+            digest = hashlib.file_digest(tar.extractfile(item), "sha256").hexdigest()
+            if item.name not in files or item.name in seen or digest != files[item.name]["sha256"]:
                 raise SystemExit(f"yoxlama alınmadı: {item.name}")
             seen.add(item.name)
-    proc.wait()
-    os.close(fd)
-    if seen != set(files):
+    proc.stdout.read()
+    if proc.wait() or seen != set(files):
         raise SystemExit("paket natamamdır")
+
+
+def main(stems):
+    if not KEY or not stems:
+        raise SystemExit(__doc__)
+    files = {}
+    for stem in stems:
+        for ext in ("mp4", "vtt"):
+            path = MEDIA / f"{stem}.{ext}"
+            files[path.name] = {"sha256": sha(path), "size": path.stat().st_size}
+    target = OUT / f"cabinet-films-{secrets.token_hex(8)}.gpg"
+    # gpg-agent soketi üçün yol qısa olmalıdır (macOS: 104 bayt).
+    with tempfile.TemporaryDirectory(prefix="faqgpg-", dir="/tmp") as home:
+        build(files, target, home)
+        verify(files, target, home)
     encrypted = {"sha256": sha(target), "size": target.stat().st_size}
     print(f"paket hazırdır: {len(files)} fayl, {encrypted['size'] / 1e6:.0f} MB, yoxlandı")
     subprocess.run(["gh", "release", "upload", RELEASE, str(target)], check=True)

@@ -12,6 +12,7 @@ bayraq atılır, çünki o halda videonu həmin rolun real işçisi heç görmə
 import argparse
 import json
 import shutil
+import subprocess
 from pathlib import Path
 
 from ..role_tours.install import replace_json, required_flags
@@ -50,6 +51,19 @@ OUTSIDE = {"journal": "external-journal", "exam-rooms": "external-rooms", "login
 def stamp(start):
     seconds = int(start)
     return f"{seconds // 60}:{seconds % 60:02d}"
+
+
+def site_copy(source, target):
+    """Sayt nüsxəsi: 1080p qalır, axın ~3 dəfə yüngüldür (videonu Django özü ötürür)."""
+    if target.exists() and target.stat().st_mtime >= source.stat().st_mtime:
+        return
+    part = target.with_suffix(".part.mp4")
+    command = ["nice", "-n", "15", "ffmpeg", "-v", "error", "-y", "-i", str(source), "-map", "0:v", "-map", "0:a",
+               "-map", "0:s?", "-map_chapters", "0", "-c:v", "libx264", "-preset", "slow", "-crf", "28",
+               "-tune", "animation", "-g", "150", "-pix_fmt", "yuv420p", "-threads", "5", "-c:a", "aac", "-b:a", "72k",
+               "-c:s", "copy", "-movflags", "+faststart", str(part)]  # fmt: skip
+    subprocess.run(command, check=True)
+    part.replace(target)
 
 
 def main():
@@ -101,7 +115,7 @@ def main():
         media[key] = {"duration": meta["duration"], "chapters": chapters}
         if not args.check:
             MEDIA.mkdir(exist_ok=True)
-            shutil.copy2(FILMS / f"tour-{film}.mp4", MEDIA / f"{key}.mp4")
+            site_copy(FILMS / f"tour-{film}.mp4", MEDIA / f"{key}.mp4")
             shutil.copy2(FILMS / f"tour-{film}.vtt", MEDIA / f"{key}.vtt")
     if not args.check:
         replace_json(PROFILE / "faq_tours.json", tours)
