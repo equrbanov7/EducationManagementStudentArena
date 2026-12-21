@@ -16,7 +16,7 @@ from apps.accounts.models import FaqVideoGuide
 from apps.accounts.views._helpers import _load_user_profile, _role_capabilities
 from apps.accounts.views.profile.faq import faq_capabilities, faq_page
 from apps.accounts.views.profile.faq_catalog import GUIDES
-from apps.accounts.views.profile.faq_media import BUILTIN_DIR, _stream
+from apps.accounts.views.profile.faq_media import _MAX_RANGE, BUILTIN_DIR, _stream
 from apps.subject_folder.tests import factories as f
 from core.static_middleware import StaticFilesMiddleware
 
@@ -143,6 +143,23 @@ class FAQMediaAccessTests(TestCase):
 
 
 class FAQStreamTests(SimpleTestCase):
+    def test_an_open_ended_range_is_shortened_and_the_player_can_continue(self):
+        """Məcburi filmi yüzlərlə nəfər eyni anda oynadır — bir cavab bütün faylı yaddaşa doldurmamalıdır."""
+        size, asked = 3 * _MAX_RANGE, []
+
+        def opened(start, end, has_range):
+            asked.append((start, end))
+            return BytesIO(b"x" * 8)
+
+        for first in (0, _MAX_RANGE, 3 * _MAX_RANGE - 10):
+            request = RequestFactory().get("/", headers={"Range": f"bytes={first}-"})
+            response = _stream(request, size=size, open_stream=opened, content_type="video/mp4")
+            last = min(first + _MAX_RANGE, size) - 1
+            self.assertEqual(response.status_code, 206)
+            self.assertEqual(response["Content-Range"], f"bytes {first}-{last}/{size}")
+            self.assertEqual(response["Content-Length"], str(last - first + 1))
+            self.assertEqual(asked[-1], (first, last))
+
     async def test_asgi_stream_delivers_bounded_slice_and_closes(self):
         payload = b"x" * 700000
         raw = BytesIO(payload)

@@ -18,6 +18,10 @@ from .faq_catalog import GUIDES, PUBLIC_LOGIN_GUIDES, media_metadata
 BUILTIN_DIR = Path(__file__).resolve().parents[2] / "guide_media"
 _MIME = {"mp4": "video/mp4", "vtt": "text/vtt; charset=utf-8"}
 _CHUNK = 256 * 1024
+# Brauzer videonu `bytes=0-` ilə bütöv istəyir, Daphne isə yazını müştərinin sürətinə görə saxlamır: məcburi film
+# (30–80 MB) eyni anda yüzlərlə baxanda yaddaşa və nginx-in müvəqqəti diskinə dolardı. Range cavabı qısaldılır
+# (RFC 9110 §15.3.7 icazə verir) — pleyer növbəti hissəni baxdıqca özü istəyir.
+_MAX_RANGE = 4 * 1024 * 1024
 _SINGLE_RANGE = re.compile(r"bytes=(\d{0,20})-(\d{0,20})\Z", re.ASCII)
 
 
@@ -76,6 +80,8 @@ def _stream(request, *, size, open_stream, content_type):
     except ValueError:
         return HttpResponse(status=416, headers={**headers, "Content-Range": f"bytes */{size}"})
     start, end = bounds if bounds else (0, size - 1)
+    if bounds:
+        end = min(end, start + _MAX_RANGE - 1)
     length = end - start + 1
     headers["Content-Length"] = str(length)
     if bounds:

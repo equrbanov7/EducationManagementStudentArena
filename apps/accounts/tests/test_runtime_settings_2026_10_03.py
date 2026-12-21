@@ -173,6 +173,7 @@ class RuntimeSettingsTest(TestCase):
                 "at_risk",  # «Risk altında olan tələbələr» — erkən xəbərdarlıq (2026-12-08)
                 "courses",  # «Kurslar» — kurslarda sertifikat verilməsi (2026-12-09)
                 "surveys",  # «Sorğular» — nəticələrdə qrupları gizlət, anonimlik (2026-12-11)
+                "cabinet_film",  # «Məcburi video təlimat» — müddət, möhlət, rollar (2026-12-21)
             },
         )
 
