@@ -1017,7 +1017,7 @@
           }
         },
         {
-          "say": "{a}Sarı qutu deyir ki, bu, hələ önizləmədir. {b}Sistem hər sətri göstərir: müəllim, qrup, fənn, saat. {c}Tanımadığı ad olsa, qırmızı yazır, siz faylı düzəldirsiniz. {d}Bizdə hamısı düzdür, «Tətbiq et», {e}təsdiqləyirəm. {f}Yük sistemə yazıldı, müəllimlərə bildiriş getdi.",
+          "say": "{a}Mavi qutu deyir ki, bu, hələ önizləmədir. {b}Sistem hər sətri göstərir: müəllim, qrup, fənn, saat. {c}Tanımadığı ad olsa, qırmızı yazır, siz faylı düzəldirsiniz. {d}Bizdə hamısı düzdür, «Tətbiq et», {e}təsdiqləyirəm. {f}Yük sistemə yazıldı, müəllimlərə bildiriş getdi.",
           "do": {
             "a": [
               {
@@ -1111,7 +1111,13 @@
                   "section": "workload-distribution"
                 }
               },
-              "top"
+              "top",
+              {
+                "pick": {
+                  "sel": ".wl-field:has(#wl-year) .dropdown-toggle",
+                  "option": "2026/2027"
+                }
+              }
             ],
             "b": [
               {
@@ -1666,13 +1672,17 @@
             ],
             "c": [
               {
-                "read": 380
+                "scroll": {
+                  "to": "@.ems-tabs__btn:has-text(\"Müəllimlər\")"
+                }
               }
             ],
             "d": [
-              "top",
               {
                 "click": "@.ems-tabs__btn:has-text(\"Müəllimlər\")"
+              },
+              {
+                "point": "@tbody tr >> nth=0 >> td >> nth=4"
               }
             ]
           }

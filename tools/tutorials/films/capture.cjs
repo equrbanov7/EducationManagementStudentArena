@@ -407,7 +407,7 @@ class Director {
       const limit = setTimeout(end, 4000);
       function end() { watch.disconnect(); clearTimeout(limit); clearTimeout(timer); done(); }
       watch.observe(document.body, { childList: true, subtree: true });
-    })).catch(() => {});
+    })).catch(() => this.cam.settle()); // axtarış səhifəni yenidən açırsa, təzə səhifə gözlənilir
     await this.still(`yazı ${shown}`, 4);
   }
   // Layihənin açılan siyahısı: düymə açılır, variant seçilir.

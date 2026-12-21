@@ -1,0 +1,567 @@
+{
+  "name": "tour-sobe-mudiri",
+  "title": "İnzibati şöbə müdiri — kabinetə ümumi baxış",
+  "audience": "İnzibati şöbə müdiri",
+  "summary": "İnzibati şöbə müdiri: kabinet başdan-başa, hər iş addım-addım, canlı.",
+  "role": "sobe-mudiri",
+  "user": "sobe.mudiri",
+  "chapters": [
+    {
+      "id": "intro",
+      "section": "dashboard",
+      "title": "Bu kabinetdə nələr edə bilərsiniz",
+      "covers": [],
+      "slide": {
+        "title": "İnzibati şöbə müdirinin kabineti",
+        "role": "İnzibati şöbə müdiri",
+        "lead": "Bu kabinetdə nələr edə bilərsiniz",
+        "cards": [
+          {
+            "mark": "a",
+            "icon": "fa-envelope-open-text",
+            "title": "Müraciətlər",
+            "text": "Yazmaq və izləmək"
+          },
+          {
+            "mark": "b",
+            "icon": "fa-clipboard-list",
+            "title": "Sorğular",
+            "text": "Qısa rəy"
+          },
+          {
+            "mark": "c",
+            "icon": "fa-sitemap",
+            "title": "Öz şöbəniz",
+            "text": "Tərkib və rəhbər"
+          },
+          {
+            "mark": "d",
+            "icon": "fa-bullhorn",
+            "title": "Elan və bildiriş",
+            "text": "Yeniliklər"
+          },
+          {
+            "mark": "e",
+            "icon": "fa-calendar-days",
+            "title": "Akademik təqvim",
+            "text": "Bayram və sessiya"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "{o}Salam! Bu videoda inzibati şöbə müdirinin kabinetini birlikdə işlədəcəyik. Əvvəlcə qısaca deyim, burada nələr edə bilərsiniz. {a}Başqa şöbəyə müraciət yazıb cavabını izləyirsiniz, {b}sorğuları doldurursunuz.",
+          "do": {}
+        },
+        {
+          "say": "{c}Öz şöbənizin tərkibinə baxırsınız. {d}Elan və bildirişləri oxuyur, {e}bayram və imtahan günlərini təqvimdə görürsünüz. İndi hamısını bir-bir edək.",
+          "do": {}
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "section": "dashboard",
+      "title": "Kabinetlə tanışlıq",
+      "covers": [
+        "dashboard"
+      ],
+      "beats": [
+        {
+          "say": "{a}Budur, kabinetiniz. {b}Ana səhifədə müraciətləriniz görünür: {c}açıq olanlar və {d}cavabınızı gözləyənlər. {e}Aşağıdakı keçidlər isə ən çox lazım olan bölmələri açır.",
+          "do": {
+            "a": [
+              {
+                "glide": {
+                  "x": 720,
+                  "y": 300
+                }
+              }
+            ],
+            "b": [
+              "top"
+            ],
+            "c": [
+              {
+                "point": "[data-profile-section-panel].is-active >> text=/^müraciətiniz$/ >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "point": "[data-profile-section-panel].is-active >> text=/^müraciət$/ >> nth=0"
+              }
+            ],
+            "e": [
+              {
+                "point": "[data-profile-section-panel].is-active >> text=/Bölmələrə keçid/i >> nth=0"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Solda isə bütün bölmələr qruplarla düzülüb. {b}Gəlin bir iş gününü birlikdə keçək və hər şeyi elə burada, canlı edək.",
+          "do": {
+            "a": [
+              {
+                "point": {
+                  "sel": "#profileSidebar .sidebar-menu-link >> nth=3",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 330
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "survey",
+      "section": "surveys-inbox",
+      "title": "Sorğunu doldurmaq",
+      "covers": [
+        "surveys-inbox"
+      ],
+      "beats": [
+        {
+          "say": "{a}Yuxarıdakı mavi zolaq bildirir ki, sizi bir sorğu gözləyir. {b}İki dəqiqəlik işdir, gəlin əvvəlcə onu bitirək. {c}Ballarla cavab veririk, {d}sonra bir neçə söz yazırıq.",
+          "do": {
+            "a": [
+              "top",
+              {
+                "point": {
+                  "sel": ".svn__go",
+                  "ring": true
+                }
+              }
+            ],
+            "b": [
+              {
+                "click": ".svn__go"
+              }
+            ],
+            "c": [
+              {
+                "click": ".svf-likert__opt >> nth=4"
+              },
+              {
+                "click": ".svf-likert__opt >> nth=8"
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "textarea.svf-text",
+                  "text": "Çap üçün ikinci printer lazımdır.",
+                  "step": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Göndərdik. {b}Təşəkkür pəncərəsi çıxıbsa, deməli, cavabınız çatıb. {c}Kabinetə qayıdırıq, {d}zolaq da yoxa çıxdı.",
+          "do": {
+            "a": [
+              {
+                "click": ".svf-submit__btn"
+              }
+            ],
+            "b": [
+              {
+                "expect": "Təşəkkür edirik"
+              }
+            ],
+            "c": [
+              {
+                "click": "a:has-text(\"Kabinetə qayıt\")"
+              }
+            ],
+            "d": [
+              {
+                "expect": {
+                  "sel": ".svn__go",
+                  "gone": true
+                }
+              },
+              {
+                "glide": {
+                  "x": 900,
+                  "y": 200
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "applications",
+      "section": "applications",
+      "title": "Başqa şöbəyə müraciət yazmaq",
+      "covers": [
+        "applications"
+      ],
+      "beats": [
+        {
+          "say": "Sizə başqa şöbənin köməyi lazım olanda {a}«Müraciətlərim»i açırsınız. {b}«Yeni müraciət» deyirəm. {c}Printer işləmir, ona görə «Avadanlıq nasazlığı»nı seçirəm, {d}mövzunu və {e}qısa mətni yazıram, {f}göndərirəm.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "applications"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "click": "@:is(a,button):has-text(\"Yeni müraciət\") >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "click": ".apx-option:has-text(\"Avadanlıq nasazlığı\") >> nth=0"
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#apx-subject",
+                  "text": "Çap cihazı işləmir",
+                  "step": 2
+                }
+              }
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": "#apx-body",
+                  "text": "Salam. Yüz on ikinci otaqda printer vərəqi çəkmir, baxmağınızı xahiş edirəm.",
+                  "step": 3
+                }
+              }
+            ],
+            "f": [
+              {
+                "click": "button:has-text(\"Müraciəti göndər\")"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Müraciət nömrə aldı və düz IT mərkəzinə getdi. {b}Cavab gələndə bildiriş alırsınız, yazışma da elə burada davam edir.",
+          "do": {
+            "a": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 360
+                }
+              }
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 900,
+                  "y": 480
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "unit",
+      "section": "org-structure-tree",
+      "title": "Öz şöbəniz",
+      "covers": [
+        "org-structure-tree",
+        "org-overview"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Universitet strukturu»nda siz öz şöbənizi görürsünüz. {b}Adına basıram, {c}rəhbərinin adı sağda görünür. {d}«Təşkilat paneli»ndə isə şöbənizdə neçə nəfər olduğu və yeni qoşulanlar yazılıb. {e}Menyudakı qruplar və statistika isə tədris bölmələri üçündür, sizdə boş görünür.",
+          "do": {
+            "a": [
+              {
+                "key": "Escape"
+              },
+              {
+                "nav": {
+                  "section": "org-structure-tree"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "click": "@.ems-tree__row >> nth=0"
+              }
+            ],
+            "c": [
+              {
+                "glide": {
+                  "x": 980,
+                  "y": 430
+                }
+              }
+            ],
+            "d": [
+              {
+                "nav": {
+                  "section": "org-overview"
+                }
+              },
+              "top",
+              {
+                "glide": {
+                  "x": 560,
+                  "y": 430
+                }
+              }
+            ],
+            "e": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"groups-registry\"]",
+                  "fx": 0.4
+                }
+              },
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"analytics\"]",
+                  "fx": 0.4
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "news",
+      "section": "notifications",
+      "title": "Bildiriş, elan və təqvim",
+      "covers": [
+        "notifications",
+        "announcements",
+        "academic-calendar"
+      ],
+      "beats": [
+        {
+          "say": "{a}Sizə gələnlər «Bildirişlər»də, {b}universitetin xəbərləri «Elanlar»da, {c}imtahan sessiyasının və bayramların tarixi isə «Akademik təqvim»dədir.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "notifications"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "nav": {
+                  "section": "announcements"
+                }
+              },
+              "top"
+            ],
+            "c": [
+              {
+                "nav": {
+                  "section": "academic-calendar"
+                }
+              },
+              "top"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "section": "edit-profile",
+      "title": "Profil və şifrə",
+      "covers": [
+        "profile-info",
+        "edit-profile",
+        "change-password"
+      ],
+      "beats": [
+        {
+          "say": "{a}«Profil məlumatları»nda vəzifəniz və fakültəniz yazılır. {b}Nömrənizi və ünvanınızı {c}«Profili redaktə et»də özünüz yeniləyirsiniz: {d}nömrəni yazıram və {e}yadda saxlayıram.",
+          "do": {
+            "a": [
+              {
+                "goto": "profile-info"
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "glide": {
+                  "x": 760,
+                  "y": 420
+                }
+              }
+            ],
+            "c": [
+              {
+                "nav": {
+                  "section": "edit-profile"
+                }
+              },
+              "top"
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#phone",
+                  "text": "50 123 45 67",
+                  "step": 2
+                }
+              }
+            ],
+            "e": [
+              {
+                "click": "button[form=editProfileForm]"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Profil yeniləndi. {b}Şifrəni də vaxtaşırı dəyişin: {c}hazırkı şifrə, {d}yenisi, {e}bir də təkrarı. {f}Yeniləyirik, {g}hazırdır.",
+          "do": {
+            "a": [
+              {
+                "expect": "Profil uğurla yeniləndi"
+              }
+            ],
+            "b": [
+              {
+                "nav": {
+                  "section": "change-password"
+                }
+              },
+              "top"
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#id_old_password",
+                  "text": "$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "#id_new_password1",
+                  "text": "Yeni-$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "e": [
+              {
+                "type": {
+                  "sel": "#id_new_password2",
+                  "text": "Yeni-$PAROL",
+                  "step": 4
+                }
+              }
+            ],
+            "f": [
+              {
+                "click": "@.pwform__actions button.ems-btn--primary"
+              }
+            ],
+            "g": [
+              {
+                "expect": "Şifrə uğurla yeniləndi"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "section": "faq",
+      "title": "Kömək və yekun",
+      "covers": [
+        "faq"
+      ],
+      "beats": [
+        {
+          "say": "{a}Nəyisə unutsanız, «Ən çox verilən suallar»a baxın: {b}bir söz yazırsınız, {c}izah və qısa video çıxır.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "faq"
+                }
+              },
+              "top"
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#faq-query",
+                  "text": "alt qrup"
+                }
+              }
+            ],
+            "c": [
+              {
+                "read": 200
+              }
+            ]
+          }
+        },
+        {
+          "say": "Yekun olaraq, {a}günə bildirişlərdən başlayın, {b}kömək lazımdırsa, zəng əvəzinə müraciət yazın, {c}elanları da buraxmayın. {d}Uğurlu iş günü!",
+          "do": {
+            "a": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"notifications\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "b": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"applications\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": {
+                  "sel": "#profileSidebar a.sidebar-menu-link[data-section=\"announcements\"]",
+                  "fx": 0.4
+                }
+              }
+            ],
+            "d": [
+              "top"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
