@@ -1,0 +1,13 @@
+{% load i18n %}<form class="ipb-warn" id="ipb-warn-form" autocomplete="off" novalidate>
+  <input type="hidden" name="user" value="">
+  <p class="ipb-hint" data-ipb-warn-to></p>
+  <label class="ipb-field">
+    <span class="ipb-field__label">{% trans "Başlıq" context "monitoring.ipblocks" %}</span>
+    <input type="text" class="ems-input" name="title" maxlength="200" required>
+  </label>
+  <label class="ipb-field">
+    <span class="ipb-field__label">{% trans "Mətn" context "monitoring.ipblocks" %}</span>
+    <textarea class="ems-input ipb-warn__text" name="message" rows="9" maxlength="4000" required></textarea>
+  </label>
+  <p class="ipb-error" data-ipb-warn-error role="alert" hidden></p>
+</form>

@@ -21,9 +21,13 @@ GROUP_CODE = "login"
 KEY_ENABLED = "login.repeat_block_warning"
 KEY_THRESHOLD = "login.repeat_block_threshold"
 KEY_WINDOW_DAYS = "login.repeat_block_window_days"
+#: Sahib 2026-12-22 (2-ci addım): xəbərdarlıqdan SONRA daha N blok → hesab avtomatik dayandırılır.
+KEY_SUSPEND = "login.repeat_block_suspend"
+KEY_SUSPEND_AFTER = "login.repeat_block_suspend_after"
 
 THRESHOLD_MIN, THRESHOLD_MAX = 2, 20
 WINDOW_MIN, WINDOW_MAX = 1, 30
+SUSPEND_AFTER_MIN, SUSPEND_AFTER_MAX = 1, 20
 
 
 def _default_enabled() -> bool:
@@ -36,6 +40,14 @@ def _default_threshold() -> int:
 
 def _default_window_days() -> int:
     return int(getattr(settings, "SHIELD_REPEAT_BLOCK_WINDOW_DAYS", 7))
+
+
+def _default_suspend() -> bool:
+    return bool(getattr(settings, "SHIELD_REPEAT_BLOCK_SUSPEND_ENABLED", True))
+
+
+def _default_suspend_after() -> int:
+    return int(getattr(settings, "SHIELD_REPEAT_BLOCK_SUSPEND_AFTER", 2))
 
 
 def build_specs(spec_cls) -> tuple:
@@ -68,6 +80,27 @@ def build_specs(spec_cls) -> tuple:
                 "Bloklar son bu qədər gün üzrə sayılır; bir istifadəçiyə bu müddət ərzində ən çox bir xəbərdarlıq gedir.",
             ),
             pgettext_lazy(_CTX, "gün"), min=WINDOW_MIN, max=WINDOW_MAX,
+        ),
+        spec_cls(
+            KEY_SUSPEND, GROUP_CODE, "bool", _default_suspend,
+            pgettext_lazy(_CTX, "Xəbərdarlıqdan sonra hesabı avtomatik dayandır"),
+            pgettext_lazy(
+                _CTX,
+                "Yandırılanda xəbərdarlıq almış istifadəçinin bağlantısı eyni müddət ərzində yenə göstərilən sayda "
+                "avtomatik bloklanarsa hesabı avtomatik dayandırılır və açıq sessiyaları bağlanır. Hesabı yalnız "
+                "Rəqəmsal İnkişaf Mərkəzi aça bilər. Rəhbərlik və Rəqəmsal İnkişaf Mərkəzi rəhbərinin hesabları "
+                "dayandırılmır — yalnız bildiriş gedir.",
+            ),
+        ),
+        spec_cls(
+            KEY_SUSPEND_AFTER, GROUP_CODE, "int", _default_suspend_after,
+            pgettext_lazy(_CTX, "Xəbərdarlıqdan sonra dayandırma üçün blok sayı"),
+            pgettext_lazy(
+                _CTX,
+                "Xəbərdarlıq göndəriləndən sonra hesabla əlaqəli bu qədər yeni avtomatik blok olanda hesab "
+                "dayandırılır.",
+            ),
+            pgettext_lazy(_CTX, "blok"), min=SUSPEND_AFTER_MIN, max=SUSPEND_AFTER_MAX,
         ),
     )  # fmt: skip
 
@@ -107,4 +140,25 @@ def window_days() -> int:
     return max(WINDOW_MIN, min(WINDOW_MAX, value))
 
 
-__all__ = ["GROUP_CODE", "build_specs", "enabled", "register", "threshold", "window_days"]
+def suspend_enabled() -> bool:
+    return bool(_get(KEY_SUSPEND, _default_suspend))
+
+
+def suspend_after() -> int:
+    try:
+        value = int(_get(KEY_SUSPEND_AFTER, _default_suspend_after))
+    except (TypeError, ValueError):
+        value = 2
+    return max(SUSPEND_AFTER_MIN, min(SUSPEND_AFTER_MAX, value))
+
+
+__all__ = [
+    "GROUP_CODE",
+    "build_specs",
+    "enabled",
+    "register",
+    "suspend_after",
+    "suspend_enabled",
+    "threshold",
+    "window_days",
+]

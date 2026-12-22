@@ -1,0 +1,21 @@
+/* «IP blokları» — filtr paneli, «Bloklar» və «Riskli hesablar» (sahib 2026-12-22). Inline style yoxdur. */
+.ipb-filtered { display: flex; flex-direction: column; gap: 1rem; }
+.ipb-field--group { flex: 0 1 300px; }
+.ipb-field--group .bootstrap-single-select { width: 100%; }
+.ipb-filters__row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1.5rem; margin-top: .8rem; }
+.ipb-filters__row .ipb-durations { margin: 0; }
+.ipb-filters__warned { align-self: flex-end; }
+.ipb-filters__reset { margin-left: auto; }
+.ipb-ips { display: flex; flex-wrap: wrap; gap: .25rem .6rem; margin-top: .2rem; }
+.ipb-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.ipb-actions .ems-btn { white-space: nowrap; }
+.ipb-filtered .ipb-person strong { font-weight: 600; }
+.ipb-filtered [data-ipb-blocks-pager]:not(:empty),
+.ipb-filtered [data-ipb-risky-pager]:not(:empty) { margin-top: .6rem; }
+.ipb-warn { display: flex; flex-direction: column; gap: .75rem; }
+.ipb-warn .ipb-field { min-width: 0; }
+.ipb-warn__text { min-height: 12rem; resize: vertical; font: inherit; line-height: 1.45; }
+@media (max-width: 640px) {
+    .ipb-filters__reset { margin-left: 0; }
+    .ipb-filtered .ipb-table { min-width: 44rem; }
+}

@@ -15,6 +15,9 @@ zərərli yük, sessiyasız 404 seli, «admin» tələsi) — ``ip_blocked`` had
   (``blocklist.is_exempt``); heç bir hesabın daxil olmadığı ünvanın bloku heç kimə bağlanmır;
 * hesabın pəncərədəki bütün belə ünvanlarının ``ip_blocked`` hadisələri cəmlənir (``count`` daxil).
 
+XƏBƏRDARLIQDAN SONRA: hesab artıq xəbərdarlıq alıbsa yoxlama ``repeat_suspend.check_user``-ə keçir — daha N
+blokda hesab mövcud «Hesabı dayandır» axını ilə avtomatik dayandırılır (rəhbər / RİM hesabları — yalnız bildiriş).
+
 İDEMPOTENTLİK: xəbərdarlıq audit jurnalına (``resource_type=ShieldRepeatBlockWarning``, ``resource_id=<user>``)
 yazılır; pəncərə ərzində belə qeyd varsa yenisi göndərilmir (+ yarış üçün qısa keş kilidi).
 
@@ -189,7 +192,13 @@ def _check(ip, *, since, days: int, threshold: int) -> int | None:
     if user_id is None:
         return None
     user = get_user_model().objects.filter(pk=user_id, is_active=True, is_superuser=False).first()
-    if user is None or _already_warned(user_id, since):
+    if user is None:
+        return None
+    if _already_warned(user_id, since):
+        # Sahib 2026-12-22 (2-ci addım): xəbərdarlıqdan sonra da bloklar davam edirsə — avtomatik dayandırma.
+        from .repeat_suspend import check_user
+
+        check_user(user, since=since)
         return None
     blocks, ips = linked_blocks(user_id, since)
     if blocks < threshold:

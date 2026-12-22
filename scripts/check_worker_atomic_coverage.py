@@ -42,6 +42,8 @@ WRAP_PATTERN = re.compile(r"rls_worker_atomic")
 # Bilərəkdən istisnalar — DB-yə toxunmayan komponentlər.
 # Yeni istisna əlavə edərkən komment ilə səbəbini yaz.
 INTENTIONAL_EXEMPTIONS = {
+    # Downloads published cloud IP lists and rewrites a repo data file; no DB access.
+    "apps/monitoring/management/commands/refresh_datacenter_ranges.py",
     # November 9 fixed snapshot/final audit own fresh RR READ ONLY transactions,
     # with explicit tenant-local non-bypass RLS. An outer worker transaction
     # would invalidate SET TRANSACTION; real PostgreSQL write rejection is tested.

@@ -268,7 +268,7 @@ def publish_system_notification(*, request, capabilities) -> tuple[bool, str]:
 
     from core.tenancy import get_request_organization
 
-    from .notification_person import SEVERITY_WARNING, person_label, resolve_person
+    from .notification_person import SEVERITY_WARNING, resolve_person
 
     active_organization = get_request_organization(request)
     # Sahib 2026-12-22: «Bir nəfərə» rejimi — qrup hədəfləri nəzərə alınmır, yalnız seçilmiş şəxs.
@@ -327,22 +327,14 @@ def publish_system_notification(*, request, capabilities) -> tuple[bool, str]:
         metadata["attachments"] = attachments
 
     if person is not None:
-        metadata["sender_label"] = request.user.get_full_name() or request.user.get_username()
-        create_notification_for_users(
-            recipients=[person],
+        send_to_person(
+            request,
+            active_organization,
+            person,
             title=notif_title,
             message=notif_message,
             link=notif_link,
-            notification_type=NotificationType.SYSTEM,
             metadata=metadata,
-        )
-        _audit_publish(
-            request,
-            active_organization,
-            title=notif_title,
-            metadata=metadata,
-            person=person,
-            label=person_label(person),
         )
         return True, PUBLISH_NOTIFICATION_SENT
 
@@ -380,6 +372,24 @@ def publish_system_notification(*, request, capabilities) -> tuple[bool, str]:
         )
         return True, PUBLISH_NOTIFICATION_SENT
     return False, PUBLISH_NOTIFICATION_NO_RECIPIENTS
+
+
+def send_to_person(request, organization, person, *, title, message, link="", metadata=None) -> None:
+    """«Bir nəfərə» göndərişin özü — profil forması və «IP blokları → Riskli hesablar» eyni yolu işlədir:
+    göndərən adı aktorun adıdır, göndəriş audit jurnalına düşür."""
+    from .notification_person import person_label
+
+    metadata = dict(metadata or {})
+    metadata["sender_label"] = request.user.get_full_name() or request.user.get_username()
+    create_notification_for_users(
+        recipients=[person],
+        title=title,
+        message=message,
+        link=link,
+        notification_type=NotificationType.SYSTEM,
+        metadata=metadata,
+    )
+    _audit_publish(request, organization, title=title, metadata=metadata, person=person, label=person_label(person))
 
 
 def _audit_publish(request, organization, *, title, metadata, person=None, label="", targets=None, recipients=1):

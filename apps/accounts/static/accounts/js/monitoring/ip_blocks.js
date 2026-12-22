@@ -3,6 +3,8 @@
  * API: /api/superadmin/monitoring/ip-blocks/ (GET siyahı; ?traffic=1 — Loki-dən ən aktiv IP-lər),
  * create/ (POST target, duration, reason), <id>/revoke/, auto/unblock/ (POST ip). Superadmin və RİM rəhbəri.
  * IP-yə (və ya sətrə) klik → həmin ünvandan daxil olan hesablar modalı: ip_blocks_detail.js (sahib 2026-12-16).
+ * Filtrlər, «Bloklar» (əl ilə + avtomatik tarixçə) və «Riskli hesablar»: ip_blocks_filters.js (sahib 2026-12-22);
+ * onların sətirlərindəki «Bloku aç» / «Blokla» / IP düymələri də buradakı kök dinləyicisinə düşür.
  * AJAX-safe: EMSReady hər bölmə dəyişməsində işləyir; hadisələr kök element üzərində BİR dəfə bağlanır
  * (WeakSet). Bütün mətn (IP, səbəb, istifadəçi adı) escape olunur — IP/səbəbi hücumçu da idarə edə bilər.
  * Inline style yoxdur. Təsdiq: EMSConfirm (yoxdursa əməl edilmir).
@@ -113,17 +115,6 @@
             return html + "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div></section>";
         }
 
-        function manualRows(items) {
-            return items.map(function (row) {
-                return rowStart(row.network) + '<td class="ipb-wrap">' + esc(row.reason) +
-                    "</td><td>" + (row.permanent ? '<span class="ipb-tag ipb-tag--blocked">' + esc(t("permanent")) +
-                    "</span>" : esc(when(row.expires_at))) + "</td><td>" + esc(row.created_by || "—") + "</td><td>" +
-                    esc(when(row.created_at)) + '</td><td><button type="button" class="ems-btn ems-btn--sm" ' +
-                    'data-ipb-revoke="' + esc(row.id) + '" data-ipb-target="' + esc(row.network) + '">' +
-                    esc(t("unblock")) + "</button></td></tr>";
-            });
-        }
-
         function autoRows(items) {
             return items.map(function (row) {
                 return rowStart(row.ip) + '<td class="ipb-wrap">' + esc(row.reason) +
@@ -131,20 +122,6 @@
                     esc(fmt(t("minutesLeft"), { minutes: Math.max(1, Math.round(row.seconds_left / 60)) })) +
                     '</td><td><button type="button" class="ems-btn ems-btn--sm" data-ipb-unblock="' + esc(row.ip) +
                     '">' + esc(t("unblock")) + "</button></td></tr>";
-            });
-        }
-
-        /* Avtomatik blok 15 dəq–24 saatlıqdır: bitəndə yuxarıdakı siyahıdan itir, izi burada qalır (sahib 2026-12-17). */
-        function autoHistoryRows(items) {
-            return items.map(function (row) {
-                // Sahib 2026-12-22: bu ünvana görə avtomatik xəbərdarlıq almış hesablar — kiçik nişan.
-                var warned = (row.warned || []).map(function (name) {
-                    return ' <span class="ipb-tag ipb-tag--warn">' + esc(fmt(t("warnedUser"), { user: name })) + "</span>";
-                }).join("");
-                return rowStart(row.ip) + '<td class="ipb-wrap">' + esc(row.reason) + warned + '</td><td class="ipb-num">' +
-                    esc(row.count) + "</td><td>" + esc(when(row.last_seen)) + "</td><td>" +
-                    (row.blocked ? status(row) : '<span class="ipb-tag">' + esc(t("notActive")) + "</span>") +
-                    "</td><td>" + ipButton(row.ip, row.blocked) + "</td></tr>";
             });
         }
 
@@ -172,16 +149,6 @@
                 rows, null, button);
         }
 
-        function historyRows(items) {
-            return items.map(function (row) {
-                var state = row.revoked_at ? t("revoked") + " · " + (row.revoked_by || "—") + " · " +
-                    when(row.revoked_at) : t("expired");
-                return rowStart(row.network) + '<td class="ipb-wrap">' + esc(row.reason) +
-                    "</td><td>" + esc(row.created_by || "—") + " · " + esc(when(row.created_at)) + "</td><td>" +
-                    esc(state) + "</td></tr>";
-            });
-        }
-
         function render(data) {
             var myIp = root.querySelector("#ipb-myip");
             if (myIp) myIp.textContent = data.my_ip ? fmt(t("myIp"), { ip: data.my_ip }) : "";
@@ -191,17 +158,14 @@
             }) : t("shieldOff");
             body.innerHTML = '<p class="ipb-note"><i class="fas fa-shield-halved" aria-hidden="true"></i> ' +
                 esc(note) + "</p>" +
-                table(t("manualTitle"), [t("colIp"), t("colReason"), t("colUntil"), t("colWho"), t("colWhen"), ""],
-                    manualRows(data.manual || [])) +
                 table(t("autoTitle"), [t("colIp"), t("colReason"), t("colLevel"), t("colUntil"), ""],
                     autoRows(data.auto || []), t("autoEmpty")) +
-                table(t("autoHistoryTitle"), [t("colIp"), t("colReason"), t("colHits"), t("colWhen"), t("colStatus"), ""],
-                    autoHistoryRows(data.auto_history || [])) +
                 table(t("attackersTitle"), [t("colIp"), t("colHits"), t("colTypes"), t("colWhen"), t("colStatus"), ""],
                     attackerRows(data.attackers || [])) +
-                trafficBlock() +
-                table(t("historyTitle"), [t("colIp"), t("colReason"), t("colWho"), t("colStatus")],
-                    historyRows(data.history || []));
+                trafficBlock();
+            // Sahib 2026-12-22: əl ilə bloklar + avtomatik tarixçə indi filtrli «Bloklar» siyahısındadır
+            // (ip_blocks_filters.js) — hər yenilənmədə o da təzələnsin.
+            root.dispatchEvent(new CustomEvent("ipb:changed"));
         }
 
         function load(withTraffic) {

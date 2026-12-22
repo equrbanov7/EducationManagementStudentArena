@@ -5,7 +5,8 @@ JS: accounts/js/monitoring/ip_blocks.js (AJAX-safe, EMSReady + delegasiya); mət
 <section class="profile-section-panel profile-section--ip-blocks {% if active_section == 'ip-blocks' %}is-active{% endif %}"
          data-profile-section-panel="ip-blocks"
          data-source-url="{{ profile_base_url }}?section=ip-blocks">
-  <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/ip_blocks.css' %}?v=20261222-1">
+  <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/ip_blocks.css' %}?v=20261222-2">
+  <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/ip_blocks_filters.css' %}?v=20261222-1">
   <div class="ipb" id="ipb-root" data-api-base="/api/superadmin/monitoring/ip-blocks/" data-csrf="{{ csrf_token }}">
     {% trans "Müəyyən IP ünvanından və ya şəbəkədən gələn bütün sorğuları saatlıq, günlük və ya daimi bağlayın. Sistem hücum skanlarını özü də müvəqqəti bloklayır." context "monitoring.ipblocks" as ipb_subtitle %}
     {% include "partials/ems_ui/_content_header.html" with header_subtitle=ipb_subtitle %}
@@ -40,9 +41,12 @@ JS: accounts/js/monitoring/ip_blocks.js (AJAX-safe, EMSReady + delegasiya); mət
       <p class="ipb-error" id="ipb-error" role="alert" hidden></p>
     </form>
 
+    {% include "accounts/profile/sections/superadmin/_ip_blocks_filters.html" %}
     <div id="ipb-body" aria-live="polite"><div class="ipb-empty">{% trans "Yüklənir…" context "monitoring.ipblocks" %}</div></div>
     {% trans "IP ünvanının izahı" context "monitoring.ipblocks" as ipb_detail_title %}
     {% include "partials/ems_ui/_dialog.html" with dialog_id="ipb-detail" dialog_title=ipb_detail_title dialog_wide=True dialog_body_include="accounts/profile/sections/superadmin/_ip_blocks_detail_body.html" dialog_foot_include="accounts/profile/sections/superadmin/_ip_blocks_detail_foot.html" %}
+    {% trans "Xəbərdarlıq göndər" context "monitoring.ipblocks" as ipb_warn_title %}
+    {% include "partials/ems_ui/_dialog.html" with dialog_id="ipb-warn" dialog_title=ipb_warn_title dialog_wide=True dialog_static=True dialog_body_include="accounts/profile/sections/superadmin/_ip_blocks_warn_body.html" dialog_foot_include="accounts/profile/sections/superadmin/_ip_blocks_warn_foot.html" %}
   </div>
   <script id="ipb-i18n" type="application/json">{
     "manualTitle": "{% filter escapejs %}{% trans 'Əl ilə bloklar (aktiv)' context 'monitoring.ipblocks' %}{% endfilter %}",
@@ -111,8 +115,38 @@ JS: accounts/js/monitoring/ip_blocks.js (AJAX-safe, EMSReady + delegasiya); mət
     "colLast": "{% filter escapejs %}{% trans 'Son' context 'monitoring.ipblocks' %}{% endfilter %}",
     "colTyped": "{% filter escapejs %}{% trans 'Yazılan ad' context 'monitoring.ipblocks' %}{% endfilter %}",
     "colTries": "{% filter escapejs %}{% trans 'Cəhd' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "blocksTotal": "{% filter escapejs %}{% trans 'Cəmi: {total}' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "blocksEmpty": "{% filter escapejs %}{% trans 'Seçilmiş filtrlərə uyğun blok yoxdur.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "riskyEmpty": "{% filter escapejs %}{% trans 'Seçilmiş dövrdə bir hesabla əlaqələndirilən avtomatik blok yoxdur.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colType": "{% filter escapejs %}{% trans 'Növ' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colPerson": "{% filter escapejs %}{% trans 'Hesab' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colBlocks": "{% filter escapejs %}{% trans 'Blok' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colIps": "{% filter escapejs %}{% trans 'IP-lər' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colLastBlock": "{% filter escapejs %}{% trans 'Son blok' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colWarned": "{% filter escapejs %}{% trans 'Xəbərdarlıq' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "colAccountState": "{% filter escapejs %}{% trans 'Hesab vəziyyəti' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "kindManual": "{% filter escapejs %}{% trans 'Əl ilə' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "kindAuto": "{% filter escapejs %}{% trans 'Avtomatik' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "stateActive": "{% filter escapejs %}{% trans 'Aktiv' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "warnedAuto": "{% filter escapejs %}{% trans 'Avtomatik göndərilib · {when}' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "warnedManual": "{% filter escapejs %}{% trans 'Göndərilib · {when}' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "notWarned": "{% filter escapejs %}{% trans 'Göndərilməyib' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "accountActive": "{% filter escapejs %}{% trans 'Aktiv' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "accountBlocked": "{% filter escapejs %}{% trans 'Bloklanıb' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "accountAutoSuspended": "{% filter escapejs %}{% trans 'Avtomatik dayandırılıb' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "ipsMore": "{% filter escapejs %}{% trans '+{count} daha' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "overThreshold": "{% filter escapejs %}{% trans 'Xəbərdarlıq həddindədir' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "warnAction": "{% filter escapejs %}{% trans 'Xəbərdarlıq göndər' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "blockAccount": "{% filter escapejs %}{% trans 'Hesabı dayandır' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "blockAccountHint": "{% filter escapejs %}{% trans 'Hesab kartını RİM mərkəzində açır' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "warnTo": "{% filter escapejs %}{% trans 'Alıcı: {person}' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "confirmWarnTitle": "{% filter escapejs %}{% trans 'Xəbərdarlıq göndərilsin?' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "confirmWarnBody": "{% filter escapejs %}{% trans '{person} xəbərdarlıq bildirişi alacaq. Göndəriş jurnala yazılır.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "warnSent": "{% filter escapejs %}{% trans 'Xəbərdarlıq göndərildi.' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "noPerson": "{% filter escapejs %}{% trans 'Bir hesabla əlaqələndirilməyib' context 'monitoring.ipblocks' %}{% endfilter %}",
     "saved": "{% filter escapejs %}{% trans 'Yadda saxlanıldı.' context 'monitoring.ipblocks' %}{% endfilter %}"
   }</script>
   <script defer src="{% static 'accounts/js/monitoring/ip_blocks_detail.js' %}?v=20261216-1"></script>
-  <script defer src="{% static 'accounts/js/monitoring/ip_blocks.js' %}?v=20261222-1"></script>
+  <script defer src="{% static 'accounts/js/monitoring/ip_blocks.js' %}?v=20261222-2"></script>
+  <script defer src="{% static 'accounts/js/monitoring/ip_blocks_filters.js' %}?v=20261222-1"></script>
 </section>

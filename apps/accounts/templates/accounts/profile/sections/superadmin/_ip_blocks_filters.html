@@ -1,0 +1,53 @@
+{% load i18n %}{% comment %}«IP blokları» — filtr paneli (sahib 2026-12-22). JS: accounts/js/monitoring/ip_blocks_filters.js.
+Qrup seçicisi layihənin seçim komponentidir (native select GÖRÜNMÜR) — uzaq axtarış `ip-blocks/groups/`.{% endcomment %}
+<form class="ipb-card ipb-filters" id="ipb-filters" autocomplete="off" role="search">
+  <h3 class="ipb-card__title"><i class="fas fa-filter" aria-hidden="true"></i> {% trans "Axtarış və filtrlər" context "monitoring.ipblocks" %}</h3>
+  <div class="ipb-form__row">
+    <label class="ipb-field ipb-field--grow">
+      <span class="ipb-field__label">{% trans "Axtarış" context "monitoring.ipblocks" %}</span>
+      <input type="search" class="ems-input" name="q" maxlength="100" spellcheck="false"
+             placeholder="{% trans 'IP ünvanı, ad soyad və ya istifadəçi adı' context 'monitoring.ipblocks' %}">
+    </label>
+    <div class="ipb-field ipb-field--group">
+      <span class="ipb-field__label" id="ipb-group-label">{% trans "Qrup" context "monitoring.ipblocks" %}</span>
+      <div class="bootstrap-single-select bootstrap-single-select--ems">
+        <select class="ems-select bootstrap-single-select__native" name="group" id="ipb-group" aria-labelledby="ipb-group-label"
+                data-bootstrap-select data-live-search="true"
+                data-live-search-url="/api/superadmin/monitoring/ip-blocks/groups/"
+                data-live-search-placeholder="{% trans 'Qrupun adını yazın…' context 'monitoring.ipblocks' %}"
+                data-live-search-empty="{% trans 'Qrup tapılmadı' context 'monitoring.ipblocks' %}">
+          <option value="">{% trans "Bütün qruplar" context "monitoring.ipblocks" %}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="ipb-filters__row">
+    <fieldset class="ipb-durations">
+      <legend class="ipb-field__label">{% trans "Dövr" context "monitoring.ipblocks" %}</legend>
+      <label class="ipb-chip"><input type="radio" name="period" value="24h"> {% trans "24 saat" context "monitoring.ipblocks" %}</label>
+      <label class="ipb-chip"><input type="radio" name="period" value="7d" checked> {% trans "7 gün" context "monitoring.ipblocks" %}</label>
+      <label class="ipb-chip"><input type="radio" name="period" value="30d"> {% trans "30 gün" context "monitoring.ipblocks" %}</label>
+    </fieldset>
+    <fieldset class="ipb-durations">
+      <legend class="ipb-field__label">{% trans "Növ" context "monitoring.ipblocks" %}</legend>
+      <label class="ipb-chip"><input type="radio" name="kind" value="all" checked> {% trans "Hamısı" context "monitoring.ipblocks" %}</label>
+      <label class="ipb-chip"><input type="radio" name="kind" value="manual"> {% trans "Əl ilə" context "monitoring.ipblocks" %}</label>
+      <label class="ipb-chip"><input type="radio" name="kind" value="auto"> {% trans "Avtomatik" context "monitoring.ipblocks" %}</label>
+    </fieldset>
+    <label class="ipb-chip ipb-filters__warned"><input type="checkbox" name="warned" value="1"> {% trans "Yalnız xəbərdarlıq göndərilənlər" context "monitoring.ipblocks" %}</label>
+    <button type="reset" class="ems-btn ems-btn--sm ipb-filters__reset"><i class="fas fa-rotate-left" aria-hidden="true"></i> {% trans "Sıfırla" context "monitoring.ipblocks" %}</button>
+  </div>
+</form>
+<div id="ipb-filtered" class="ipb-filtered" aria-live="polite">
+  <section class="ipb-card">
+    <header class="ipb-card__head"><h3 class="ipb-card__title">{% trans "Bloklar" context "monitoring.ipblocks" %}</h3><span class="ipb-hint" data-ipb-blocks-total></span></header>
+    <div data-ipb-blocks><div class="ipb-empty">{% trans "Yüklənir…" context "monitoring.ipblocks" %}</div></div>
+    <div data-ipb-blocks-pager></div>
+  </section>
+  <section class="ipb-card">
+    <header class="ipb-card__head"><h3 class="ipb-card__title"><i class="fas fa-user-shield" aria-hidden="true"></i> {% trans "Riskli hesablar" context "monitoring.ipblocks" %}</h3><span class="ipb-hint" data-ipb-risky-total></span></header>
+    <p class="ipb-hint">{% trans "Avtomatik blokları yalnız bir hesabla əlaqələndirilən bağlantılar sayılır: universitet şəbəkəsi və bir neçə hesabın istifadə etdiyi ünvanlar sayılmır." context "monitoring.ipblocks" %}</p>
+    <div data-ipb-risky><div class="ipb-empty">{% trans "Yüklənir…" context "monitoring.ipblocks" %}</div></div>
+    <div data-ipb-risky-pager></div>
+  </section>
+</div>
