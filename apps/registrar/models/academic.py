@@ -543,6 +543,9 @@ class ScheduleSlot(ReferenceIdentityValidationMixin, SoftDeleteModel, UUIDModel,
     start_time = models.TimeField()
     end_time = models.TimeField()
     room = models.CharField(max_length=64, blank=True, help_text="Auditoriya (opsional).")
+    room_building = models.CharField(  # 2026-12-23: «203» həm 1-ci, həm 2-ci korpusdadır; boş = köhnə sətir
+        max_length=120, blank=True, default="", db_default="", help_text="Otağın korpusu (ExamRoom.building)."
+    )
     week_type = models.CharField(max_length=8, choices=WeekType.choices, default=WeekType.ALL)
     kind = models.CharField(
         max_length=16,
