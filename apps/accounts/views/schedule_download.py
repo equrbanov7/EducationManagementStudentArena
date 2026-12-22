@@ -54,10 +54,11 @@ def download(request, *, personal):
         slots = schedule.get_teacher_schedule(organization=org, teacher=request.user, period=period)
         if not schedule_exports.has_personal_teaching(request.user, slots):
             raise PermissionDenied
-        labels = [teacher_name]
+        selection = schedule_exports.Selection(slots, [teacher_name], teacher_name=teacher_name)
     else:
-        slots, labels, teacher_name = schedule_exports.management_slots(request.user, org, period, filters)
-    payload = schedule_exports.workbook_bytes(org, period, week, slots, labels, teacher_name)
+        selection = schedule_exports.management_slots(request.user, org, period, filters)
+    slots, labels, *single = selection
+    payload = schedule_exports.workbook_bytes(org, period, week, slots, labels, *single)
     log_action(
         AuditAction.EXPORT,
         user=request.user,
@@ -75,7 +76,9 @@ def download(request, *, personal):
     )
     response = HttpResponse(payload, content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     label = get_valid_filename("Dərs cədvəli " + (" ".join(labels) or "Bütün dərslər"))[:106]
-    response["Content-Disposition"] = content_disposition_header(True, f"{label}_{week['monday']}.xlsx")
+    # Bir müəllimin / qrupun faylı semestr cədvəlidir, seçilmiş həftə yalnız geniş ixracda var.
+    suffix = get_valid_filename(schedule_exports.semester_title(period))[:60] if any(single) else week["monday"]
+    response["Content-Disposition"] = content_disposition_header(True, f"{label}_{suffix}.xlsx")
     response["Cache-Control"] = "private, no-store"
     response["X-Content-Type-Options"] = "nosniff"
     return response

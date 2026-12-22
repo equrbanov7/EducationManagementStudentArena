@@ -1,5 +1,7 @@
 """Şəxsi və struktur əhatəli cədvəl ixracı üçün oxu sorğuları."""
 
+from typing import NamedTuple
+
 from django.apps import apps
 from django.core.exceptions import PermissionDenied
 
@@ -9,7 +11,16 @@ from core.roles import ProfileRole, user_has_any_role
 from . import schedule, schedule_manage
 from .models import ScheduleSlot, StudentAcademicRecord
 from .offering_chairs import official_offering_chairs
-from .schedule_workbook import workbook_bytes  # noqa: F401
+from .schedule_workbook import semester_title, workbook_bytes  # noqa: F401
+
+
+class Selection(NamedTuple):
+    """İxrac seçimi: müəllim və ya (müəllimsiz) qrup seçilibsə fayl onun cədvəl formasıdır."""
+
+    slots: list
+    labels: list
+    teacher_name: str = ""
+    group_name: str = ""
 
 
 def has_personal_teaching(user, slots):
@@ -81,7 +92,7 @@ def management_slots(user, organization, period, params):
         raise PermissionDenied
     permission = schedule_manage.read_permission(user, organization)
     offerings = schedule_manage.scoped_offerings(user, organization, period=period, permission=permission, widened=True)
-    labels = []
+    labels, group_name = [], ""
     if params.get("faculty") or params.get("chair"):
         chair_map = official_offering_chairs(offerings, organization.pk)
         choices = structure_choices(organization, offerings, chairs_by_offering=chair_map)
@@ -102,7 +113,8 @@ def management_slots(user, organization, period, params):
         groups = schedule_manage.scoped_groups(user, organization, permission=permission, widened=True)
         group = _chosen(params["group"], groups.values("id", "name"))
         offerings = offerings.filter(group_id=group["id"])
-        labels.append(group["name"])
+        group_name = group["name"]
+        labels.append(group_name)
     if params.get("teacher"):
         # Seçici və icazə paneldəki müəllim siyahısının eynisidir. Əlavə struktur filtrləri
         # kombinə ediləndə başqa fakültədə dərs keçirən müəllimin həmin dərsi ixraca düşmür.
@@ -120,6 +132,6 @@ def management_slots(user, organization, period, params):
             organization=organization, teacher=teacher["id"], period=period, offerings=offerings
         )
         labels.append(teacher["name"])
-        return slots, labels, teacher["name"]
+        return Selection(slots, labels, teacher_name=teacher["name"])
     slots = schedule._slots_for(ScheduleSlot.objects.filter(organization=organization, offering__in=offerings))
-    return slots, labels, ""
+    return Selection(slots, labels, group_name=group_name)

@@ -17,6 +17,8 @@ from core.rls import bypass_rls
 
 from .test_schedule_teacher_view_2026_10_14 import TeacherViewBase
 
+ROOM = 10  # «Semestr planı»nda auditoriya sütunu; tarixli vərəqdə bir sütun sağdadır
+
 
 class ScheduleDownloadTest(TeacherViewBase):
     @classmethod
@@ -63,18 +65,34 @@ class ScheduleDownloadTest(TeacherViewBase):
 
     def test_own_week_and_recurring_plan_have_real_dates_times_parity(self):
         wb = self.sheets(self.fetch(self.teacher, personal=True))
-        self.assertEqual(wb.sheetnames, ["Seçilmiş həftə", "Semestr planı"])
-        dated = list(wb.worksheets[0].values)[3:]
+        self.assertEqual(wb.sheetnames, ["Cədvəl", "Semestr planı"])
+        self.assertEqual(wb.active.title, "Cədvəl")
         plan = list(wb.worksheets[1].values)[3:]
-        self.assertEqual({row[-1] for row in dated}, {"'=123", "GIZLI-7"})
-        self.assertEqual({row[-1] for row in plan}, {"'=123", "201", "GIZLI-7"})
-        row = next(row for row in dated if row[-1] == "'=123")
+        self.assertEqual({row[ROOM] for row in plan}, {"'=123", "201", "GIZLI-7"})
+        self.assertEqual(wb.worksheets[1].cell(4, ROOM + 1).data_type, "s")
+        wide = self.sheets(self.fetch(self.viewer))
+        self.assertEqual(wide.sheetnames, ["Seçilmiş həftə", "Semestr planı"])
+        dated = list(wide.worksheets[0].values)[3:]
+        self.assertEqual({row[ROOM + 1] for row in dated}, {"'=123", "GIZLI-7"})
+        row = next(row for row in dated if row[ROOM + 1] == "'=123")
         self.assertEqual(row[0].date(), self.week["monday"])
         self.assertEqual(row[2], datetime.time(10, 10))
         self.assertEqual(row[3], datetime.time(11, 40))
         self.assertIn(self.chair.name, row)
-        self.assertEqual(wb.worksheets[0].freeze_panes, "B4")
-        self.assertEqual(wb.worksheets[1].cell(4, 11).data_type, "s")
+        self.assertEqual(wide.worksheets[0].freeze_panes, "A4")
+
+    def test_single_teacher_and_single_group_files_start_with_the_grid(self):
+        teacher = self.sheets(self.fetch(self.coordinator, teacher=str(self.teacher.pk)))
+        self.assertEqual(teacher.sheetnames, ["Cədvəl", "Semestr planı"])
+        self.assertIn(self.teacher.get_full_name() or self.teacher.username, teacher.active["D1"].value)
+        self.assertEqual(teacher.active["C3"].value, self.group.name)
+        group = self.sheets(self.fetch(self.coordinator, group=str(self.group.pk)))
+        self.assertEqual(group.sheetnames, ["Cədvəl", "Semestr planı"])
+        self.assertEqual(group.active["D1"].value, self.group.name)
+        self.assertIn(self.subject.name, group.active["C3"].value)
+        both = self.sheets(self.fetch(self.coordinator, group=str(self.group.pk), teacher=str(self.teacher.pk)))
+        self.assertIn(self.group.name, both.active["D1"].value)
+        self.assertEqual(both.active["C3"].value, self.group.name)
 
     def test_manager_combines_all_filters_and_cannot_export_other_faculty(self):
         resp = self.fetch(
@@ -85,7 +103,7 @@ class ScheduleDownloadTest(TeacherViewBase):
             teacher=str(self.teacher.pk),
         )
         sheet = self.sheets(resp).worksheets[1]
-        self.assertEqual({row[-1] for row in list(sheet.values)[3:]}, {"'=123", "201"})
+        self.assertEqual({row[ROOM] for row in list(sheet.values)[3:]}, {"'=123", "201"})
         for filters in (
             {"faculty": self.other_faculty.pk},
             {"group": self.outside_group.pk},
@@ -125,13 +143,13 @@ class ScheduleDownloadTest(TeacherViewBase):
         self.assertEqual(self._client(self.viewer).post(reverse("accounts:schedule_manage_export")).status_code, 405)
 
     def test_selected_week_and_semester_edges(self):
-        next_week = self.sheets(self.fetch(self.teacher, personal=True, w=1)).worksheets[0]
+        next_week = self.sheets(self.fetch(self.viewer, w=1)).worksheets[0]
         rows = list(next_week.values)[3:]
-        self.assertIn("201", {r[-1] for r in rows})
+        self.assertIn("201", {r[ROOM + 1] for r in rows})
         self.assertEqual(
-            next(r[0].date() for r in rows if r[-1] == "201"), self.week["monday"] + datetime.timedelta(days=8)
+            next(r[0].date() for r in rows if r[ROOM + 1] == "201"), self.week["monday"] + datetime.timedelta(days=8)
         )
-        past = self.sheets(self.fetch(self.teacher, personal=True, w=-8))
+        past = self.sheets(self.fetch(self.viewer, w=-8))
         self.assertEqual(past.worksheets[0]["A4"].value, "Seçimə uyğun dərs yoxdur.")
         self.assertGreater(past.worksheets[1].max_row, 4)
 
@@ -165,10 +183,10 @@ class ScheduleDownloadTest(TeacherViewBase):
 
             def measure():
                 with CaptureQueriesContext(connection) as queries:
-                    slots, labels, teacher = schedule_exports.management_slots(
+                    selection = schedule_exports.management_slots(
                         self.owner, self.org, self.period, {"group": str(self.group.pk)}
                     )
-                    content = schedule_exports.workbook_bytes(self.org, self.period, self.week, slots, labels, teacher)
+                    content = schedule_exports.workbook_bytes(self.org, self.period, self.week, *selection)
                 return len(queries), content
 
             # Unikal otaqlar bir açılışın paralel praktiki məşğələlərini fərqləndirir.
@@ -194,6 +212,6 @@ class ScheduleDownloadTest(TeacherViewBase):
         workbook = load_workbook(BytesIO(data))
         plan = workbook.worksheets[1]
         self.assertEqual(plan.max_row, 3 + 2 + len(extra))
-        rooms = {row[-1].value: row[-1].data_type for row in plan.iter_rows(min_row=4)}
+        rooms = {row[ROOM].value: row[ROOM].data_type for row in plan.iter_rows(min_row=4)}
         self.assertTrue(all(rooms[text] == "s" for text in ("#N/A", "'+12", "'@test", "'  =2", "AB", "'-12")))
         self.assertTrue(all(c.data_type != "f" for sheet in workbook for row in sheet for c in row))
