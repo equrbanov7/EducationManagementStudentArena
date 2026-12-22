@@ -44,8 +44,7 @@ class Command(BaseCommand):
         failures = []
         for source in SOURCES:
             if only and source.provider.lower() not in only:
-                results[source.provider] = previous.get(source.provider, [])
-                notes[source.provider] = "dəyişmədi (--only)"
+                self._put(results, notes, source.provider, previous.get(source.provider, []), "dəyişmədi (--only)")
                 continue
             try:
                 cidrs = self._fetch(source, options["timeout"])
@@ -54,14 +53,11 @@ class Command(BaseCommand):
             except Exception as exc:  # noqa: BLE001 — bir mənbənin xətası digərlərini dayandırmır
                 failures.append(source.provider)
                 kept = [] if options["drop_failed"] else previous.get(source.provider, [])
-                results[source.provider] = kept
-                notes[source.provider] = (
-                    f"ALINMADI ({type(exc).__name__}: {str(exc)[:120]}); köhnə {len(kept)} saxlanıldı"
-                )
+                note = f"ALINMADI ({type(exc).__name__}: {str(exc)[:120]}); köhnə {len(kept)} saxlanıldı"
+                self._put(results, notes, source.provider, kept, note)
                 self.stderr.write(f"✗ {source.provider}: {notes[source.provider]}")
                 continue
-            results[source.provider] = cidrs
-            notes[source.provider] = source.note
+            self._put(results, notes, source.provider, cidrs, source.note)
             self.stdout.write(f"✓ {source.provider}: {len(cidrs)} diapazon ({source.note})")
 
         total = sum(len(items) for items in results.values())
@@ -76,6 +72,16 @@ class Command(BaseCommand):
         if failures:
             summary += f"; alınmayan mənbələr: {', '.join(failures)}"
         self.stdout.write(self.style.SUCCESS(summary))
+
+    @staticmethod
+    def _put(results, notes, provider: str, cidrs: list[str], note: str) -> None:
+        """Eyni provayderin bir neçə mənbəyi (məs. Google Cloud: cloud.json + ASN) bir siyahıda birləşir."""
+        if provider in results:
+            results[provider] = list(dict.fromkeys(results[provider] + list(cidrs)))
+            notes[provider] = f"{notes[provider]} + {note}"
+        else:
+            results[provider] = list(cidrs)
+            notes[provider] = note
 
     @staticmethod
     def _get(url: str, timeout: int) -> str:

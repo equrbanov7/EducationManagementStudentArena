@@ -130,6 +130,9 @@ SOURCES: tuple[Source, ...] = (
     Source("DigitalOcean", ("https://digitalocean.com/geo/google.csv",), parse_geofeed, "geofeed"),
     Source("Linode (Akamai)", ("https://geoip.linode.com/",), parse_geofeed, "geofeed"),
     Source("Vultr", ("https://geofeed.constant.com/?text",), parse_geofeed, "geofeed"),
+    # cloud.json bütün GCP ünvanlarını vermir (34.32.0.0/11, 34.96.0.0/12 — 2026-12-22 skanerləri); Google Cloud
+    # ASN-i onları tamamlayır. Googlebot (AS15169) burada DEYİL.
+    _asn("Google Cloud", 396982),
     _asn("Hetzner", 24940, 212317, 213230),
     _asn("OVH", 16276),
     _asn("Contabo", 51167, 141995, 40021),
