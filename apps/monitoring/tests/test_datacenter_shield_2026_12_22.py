@@ -4,7 +4,7 @@ import ipaddress
 import json
 import random
 import tempfile
-import time
+from dataclasses import replace
 from io import StringIO
 from pathlib import Path
 from unittest import mock
@@ -44,6 +44,20 @@ def _fixture_file() -> str:
 
 
 FIXTURE_FILE = _fixture_file()
+
+
+class _CountingStarts:
+    """``bisect`` üçün ardıcıllıq: neçə elementin oxunduğunu sayır."""
+
+    def __init__(self, values):
+        self.values, self.reads = values, 0
+
+    def __len__(self):
+        return len(self.values)
+
+    def __getitem__(self, index):
+        self.reads += 1
+        return self.values[index]
 
 
 class LookupTests(SimpleTestCase):
@@ -115,16 +129,28 @@ class LookupTests(SimpleTestCase):
                 self.assertIsNone(datacenter.provider_for(ip))
 
     def test_lookup_of_10k_ips_is_fast(self):
+        """Sürət saatla yox, müqayisə sayı ilə ölçülür: CI-da coverage 1 saniyəlik həddi təsadüfən aşırdı."""
         datacenter.cache_clear()
-        datacenter.table()  # bir dəfəlik yükləmə ölçüyə daxil deyil
+        real = datacenter.table()
+        v4, v6 = _CountingStarts(real.v4.starts), _CountingStarts(real.v6.starts)
+        counted = datacenter.RangeTable(v4=replace(real.v4, starts=v4), v6=replace(real.v6, starts=v6))
         rng = random.Random(20261222)
         ips = [str(ipaddress.IPv4Address(rng.getrandbits(32))) for _ in range(9000)]
         ips += [str(ipaddress.IPv6Address((0x2600 << 112) | rng.getrandbits(112))) for _ in range(1000)]
-        started = time.perf_counter()
-        for ip in ips:
+        with mock.patch.object(datacenter, "table", return_value=counted):
+            for ip in ips:
+                before = v4.reads + v6.reads
+                datacenter.provider_for(ip)
+                # O(log n): ~4000 diapazonda ən çox 12-13 müqayisə; xətti axtarış minlərlə olardı.
+                self.assertLessEqual(v4.reads + v6.reads - before, max(len(v4), len(v6)).bit_length(), ip)
+        self.assertGreater(v4.reads, 0)
+        self.assertGreater(v6.reads, 0)
+
+    def test_table_is_read_from_disk_once(self):
+        datacenter.cache_clear()
+        for ip in ("34.80.1.10", "20.42.0.7", "185.100.1.10"):
             datacenter.provider_for(ip)
-        elapsed = time.perf_counter() - started
-        self.assertLess(elapsed, 1.0, f"10k axtarış {elapsed:.3f} san")
+        self.assertEqual(datacenter._table_for.cache_info().misses, 1)
 
 
 @override_settings(
