@@ -233,3 +233,10 @@
         height: 40px;
     }
 }
+
+/* Göndərən (sahib 2026-12-22: tək nəfərə / RİM-in avtomatik xəbərdarlığı — `metadata.sender_label`). */
+.nfx-row__sender {
+    margin: 2px 0 0;
+    color: var(--ems-neutral-500, #64748b);
+    font-size: .75rem;
+}

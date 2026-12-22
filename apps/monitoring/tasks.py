@@ -63,6 +63,17 @@ def notify_security_event_task(event_id: int):
         return deliver(event_id)
 
 
+@shared_task(name="monitoring.repeat_block_warning", ignore_result=True)
+def repeat_block_warning_task(ip: str):
+    """Avtomatik blokdan sonra: hesabla əlaqəli bloklar həddə çatıbsa RİM adından xəbərdarlıq (2026-12-22)."""
+    from core.rls_pooling import rls_worker_atomic
+
+    from .shield.repeat_block import check_ip
+
+    with rls_worker_atomic():
+        return check_ip(ip)
+
+
 # Make journal outbox tasks discoverable without instantiating their model workflow at import time.
 from .journal_watch_mail import (  # noqa: E402,F401
     deliver_confirmation,

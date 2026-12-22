@@ -81,6 +81,7 @@ def record_security_event(
                     last_seen_at=timezone.now(),
                 )
                 if updated:
+                    _after_block_recorded(event_type, ip_address)
                     return None
             event = SecurityEvent.objects.create(
                 event_type=event_type,
@@ -92,6 +93,7 @@ def record_security_event(
                 message=message[:500],
                 organization=organization,
             )
+            _after_block_recorded(event_type, ip_address)
         cache.set(dedup_key, event.pk, DEDUP_WINDOW)
         if severity in ("high", "critical"):
             from .shield.notify import queue_notification
@@ -101,6 +103,20 @@ def record_security_event(
     except Exception:  # pragma: no cover - monitorinq əsas axını yıxmamalıdır
         logger.exception("SecurityEvent yazıla bilmədi")
         return None
+
+
+def _after_block_recorded(event_type: str, ip_address) -> None:
+    """Sahib 2026-12-22: avtomatik blok yazılanda hesabla əlaqəli blokların sayını yoxla (``shield/repeat_block``).
+
+    Yazı tranzaksiyası commit olunandan SONRA task-da işləyir; xəta blok yazısını heç vaxt yıxmır."""
+    if event_type != "ip_blocked" or not ip_address:
+        return
+    try:
+        from .shield.repeat_block import queue_check
+
+        queue_check(ip_address)
+    except Exception:  # pragma: no cover
+        logger.warning("shield: təkrar blok yoxlaması qurulmadı", exc_info=True)
 
 
 @receiver(user_login_failed, dispatch_uid="monitoring_login_failed")

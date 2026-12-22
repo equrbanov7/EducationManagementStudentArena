@@ -143,6 +143,12 @@ urlpatterns = [
         publish_notification_count_views.publish_notification_recipient_count,
         name="publish_notification_recipient_count",
     ),
+    # Sahib 2026-12-22: «Bildiriş göndər» → «Bir nəfərə» — şəxs axtarışı.
+    path(
+        "profile/publish-notification/people/",
+        publish_notification_count_views.publish_notification_person_search,
+        name="publish_notification_person_search",
+    ),
     # Codex audit §7 (2026-09-13): ekranda görünən rol-aware göstəricilərin CSV-si
     # (köhnə «Göndərişlər (CSV)» köhnə selector xülasəsini verir — ikisi də qalır).
     path(

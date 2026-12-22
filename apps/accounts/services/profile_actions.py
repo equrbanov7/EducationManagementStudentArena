@@ -185,6 +185,9 @@ PUBLISH_NOTIFICATION_FILE_INVALID = (
     "Əlavə edilən fayl tipi dəstəklənmir (PDF, Word, Excel, PowerPoint, mətn, ZIP və şəkil olar)."
 )
 PUBLISH_NOTIFICATION_TOO_MANY_FILES = "Bir bildirişə ən çox 5 fayl əlavə etmək olar."
+# Bir nəfərə göndəriş (sahib 2026-12-22).
+PUBLISH_NOTIFICATION_NEED_PERSON = "Bildirişin göndəriləcəyi şəxsi seçin."
+PUBLISH_NOTIFICATION_PERSON_DENIED = "Seçilmiş şəxsə bildiriş göndərmək mümkün deyil."
 
 _NOTIFICATION_IMAGE_MAX_MB = 5
 _NOTIFICATION_FILE_MAX_MB = 10
@@ -263,6 +266,21 @@ def publish_system_notification(*, request, capabilities) -> tuple[bool, str]:
     if not notif_title:
         return False, PUBLISH_NOTIFICATION_TITLE_REQUIRED
 
+    from core.tenancy import get_request_organization
+
+    from .notification_person import SEVERITY_WARNING, person_label, resolve_person
+
+    active_organization = get_request_organization(request)
+    # Sahib 2026-12-22: «Bir nəfərə» rejimi — qrup hədəfləri nəzərə alınmır, yalnız seçilmiş şəxs.
+    person = None
+    if (request.POST.get("notif_mode") or "").strip() == "person":
+        raw_person = (request.POST.get("notif_person") or "").strip()
+        if not raw_person:
+            return False, PUBLISH_NOTIFICATION_NEED_PERSON
+        person = resolve_person(request.user, capabilities, active_organization, raw_person)
+        if person is None:
+            return False, PUBLISH_NOTIFICATION_PERSON_DENIED
+
     # Validate the optional link — require an explicit http/https scheme.
     if notif_link:
         try:
@@ -296,6 +314,8 @@ def publish_system_notification(*, request, capabilities) -> tuple[bool, str]:
         notif_image_url = default_storage.url(saved_path)
 
     metadata = {"image_url": notif_image_url} if notif_image_url else {}
+    if (request.POST.get("notif_warning") or "").strip() == "1":
+        metadata["severity"] = SEVERITY_WARNING
 
     # Əlavə fayllar (sahib, 2026-09-08): `notif_files` (çoxlu). Metadata-da
     # `attachments: [{name, url, size}]` — bildiriş siyahısı və modal göstərir.
@@ -306,12 +326,29 @@ def publish_system_notification(*, request, capabilities) -> tuple[bool, str]:
             return False, error_key
         metadata["attachments"] = attachments
 
+    if person is not None:
+        metadata["sender_label"] = request.user.get_full_name() or request.user.get_username()
+        create_notification_for_users(
+            recipients=[person],
+            title=notif_title,
+            message=notif_message,
+            link=notif_link,
+            notification_type=NotificationType.SYSTEM,
+            metadata=metadata,
+        )
+        _audit_publish(
+            request,
+            active_organization,
+            title=notif_title,
+            metadata=metadata,
+            person=person,
+            label=person_label(person),
+        )
+        return True, PUBLISH_NOTIFICATION_SENT
+
     # Resolve each selected target and collect unique recipients.
     User = get_user_model()
     sent_to_user_ids: set = set()
-    from core.tenancy import get_request_organization
-
-    active_organization = get_request_organization(request)
     for notif_target in notif_targets:
         recipients = resolve_notification_recipients(
             request.user, capabilities, notif_target, organization=active_organization
@@ -333,5 +370,43 @@ def publish_system_notification(*, request, capabilities) -> tuple[bool, str]:
         sent_to_user_ids.update(qs_ids)
 
     if sent_to_user_ids:
+        _audit_publish(
+            request,
+            active_organization,
+            title=notif_title,
+            metadata=metadata,
+            targets=notif_targets,
+            recipients=len(sent_to_user_ids),
+        )
         return True, PUBLISH_NOTIFICATION_SENT
     return False, PUBLISH_NOTIFICATION_NO_RECIPIENTS
+
+
+def _audit_publish(request, organization, *, title, metadata, person=None, label="", targets=None, recipients=1):
+    """«Bildiriş göndər» audit jurnalına (kim, kimə/hansı hədəflərə, başlıq, xəbərdarlıqdırmı). Yazı alınmasa
+    göndəriş geri qaytarılmır — bildiriş artıq çatıb."""
+    import logging
+
+    from core.audit import log_action
+    from core.constants import AuditAction
+
+    try:
+        log_action(
+            action=AuditAction.CREATE,
+            user=request.user,
+            organization=organization,
+            request=request,
+            resource_type="InAppNotification",
+            resource_id=str(person.pk) if person is not None else "",
+            resource_repr=(f"Bildiriş → {label}" if person is not None else f"Bildiriş → {recipients} nəfər")[:500],
+            new_values={
+                "title": title[:255],
+                "mode": "person" if person is not None else "targets",
+                "targets": list(targets or [])[:50],
+                "recipients": recipients,
+                "warning": metadata.get("severity") == "warning",
+            },
+            reason="Bildiriş göndərildi",
+        )
+    except Exception:  # pragma: no cover - audit yazısı göndərişi yıxmamalıdır
+        logging.getLogger(__name__).exception("Bildiriş göndərişi audit jurnalına yazılmadı")

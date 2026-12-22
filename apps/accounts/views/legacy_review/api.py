@@ -20,6 +20,7 @@ from django.views.decorators.http import require_GET
 
 from apps.registrar.public import legacy_grade_review as review_read
 from apps.registrar.public import legacy_grade_review_counts as counts_read
+from apps.registrar.public import legacy_grade_review_page as review_page
 from apps.registrar.public import legacy_grade_review_rows as rows_read
 from core.person_names import person_label
 from core.search_text import tolerant_q
@@ -75,6 +76,8 @@ def _int(value, default, *, minimum=1, maximum=None):
 def _filters(request) -> dict:
     filters = {key: (request.GET.get(key) or "").strip() for key in FILTER_KEYS}
     filters["categories"] = [code for code in request.GET.getlist("category") if code]
+    # Görünüş HƏMİŞƏ verilir: əsas iş siyahısı (defolt) və ya «Arayış üçün».
+    filters["view"] = review_page.normalize_view(request.GET.get("view"))
     return filters
 
 
@@ -87,40 +90,48 @@ def legacy_review_queue(request):
     if not actor.has_access:
         return JsonResponse(_EMPTY_QUEUE, status=403)
 
-    filters = _filters(request)
+    return JsonResponse(
+        queue_payload(
+            organization=actor.organization,
+            user=actor.user,
+            filters=_filters(request),
+            page_number=_int(request.GET.get("page"), 1),
+            page_size=_int(request.GET.get("page_size"), DEFAULT_PAGE_SIZE, maximum=MAX_PAGE_SIZE),
+            can_review=actor.can_review,
+        )
+    )
+
+
+def queue_payload(*, organization, user, filters, page_number=1, page_size=DEFAULT_PAGE_SIZE, can_review=False):
+    """Növbə ekranının bütün cavabı — view və qiymət testləri EYNİ funksiyanı çağırır.
+
+    Sorğular (data həcmindən asılı deyil): sayğac aqreqatı + sıralanmış səhifə
+    ``pk``-ları + səhifənin 25 sətri + yoxlama tarixçəsi (prefetch).
+    """
     queryset = review_read.review_queue(
-        organization=actor.organization,
-        user=actor.user,
+        organization=organization,
+        user=user,
         categories=filters["categories"],
         filters=filters,
     )
-    prepared = rows_read.order_by_severity(
-        rows_read.prepared_page_queryset(queryset, actor.organization),
-        actor.organization,
-    )
     # İrəliləyiş və bütün kateqoriya çipləri BİR aqreqat sorğudan gəlir.
-    counts = counts_read.queue_counts(
-        organization=actor.organization,
-        user=actor.user,
-        filters=filters,
-    )
-    size = _int(request.GET.get("page_size"), DEFAULT_PAGE_SIZE, maximum=MAX_PAGE_SIZE)
-    paginator = _paginator(prepared, size, filters, counts)
-    page = paginator.get_page(_int(request.GET.get("page"), 1))
-    return JsonResponse(
-        {
-            "has_access": True,
-            "can_review": actor.can_review,
-            "results": rows_read.serialize_page(page.object_list, actor.organization, can_correct=actor.can_review),
-            "page": page.number,
-            "num_pages": paginator.num_pages,
-            "total": paginator.count,
-            "has_next": page.has_next(),
-            "has_previous": page.has_previous(),
-            "progress": counts["progress"],
-            "categories": counts["categories"],
-        }
-    )
+    counts = counts_read.queue_counts(organization=organization, user=user, filters=filters)
+    paginator = _paginator(rows_read.ordered_ids(queryset, organization), page_size, filters, counts)
+    page = paginator.get_page(page_number)
+    facts = rows_read.load_page(page.object_list, organization)
+    return {
+        "has_access": True,
+        "view": filters.get("view") or review_page.VIEW_MAIN,
+        "can_review": can_review,
+        "results": rows_read.serialize_page(facts, organization, can_correct=can_review),
+        "page": page.number,
+        "num_pages": paginator.num_pages,
+        "total": paginator.count,
+        "has_next": page.has_next(),
+        "has_previous": page.has_previous(),
+        "progress": counts["progress"],
+        "categories": counts["categories"],
+    }
 
 
 def _paginator(prepared, size, filters, counts):
@@ -355,4 +366,5 @@ __all__ = [
     "legacy_review_subjects",
     "legacy_review_teachers",
     "legacy_review_units",
+    "queue_payload",
 ]

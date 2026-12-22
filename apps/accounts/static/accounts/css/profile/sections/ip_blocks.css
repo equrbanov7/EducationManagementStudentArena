@@ -42,6 +42,7 @@
 }
 .ipb-tag--blocked { background: #fee2e2; color: #991b1b; }
 .ipb-tag--ok { background: #dcfce7; color: #166534; }
+.ipb-tag--warn { background: #fef3c7; color: #92400e; margin-left: .25rem; }
 /* IP-yə klik → izah modalı (sahib 2026-12-16) */
 .ipb-row { cursor: pointer; }
 .ipb-row:hover { background: var(--ems-surface-muted, #f8fafc); }

@@ -212,6 +212,9 @@ adları — `profile-notif-item(--unread)`, `profile-notif-body.js-notif-open`,
                         {% if notification.message %}
                         <p class="profile-notif-preview nfx-row__preview">{{ notification.message|truncatechars:120 }}</p>
                         {% endif %}
+                        {% if notification.metadata.sender_label %}
+                        <p class="nfx-row__sender">{% trans "Göndərən" context "profile.notifications" %}: {{ notification.metadata.sender_label }}</p>
+                        {% endif %}
                         {% if notification.metadata.image_url %}
                         <img src="{{ notification.metadata.image_url }}" alt="" class="profile-notif-thumb-img nfx-row__thumb">
                         {% endif %}

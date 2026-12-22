@@ -760,6 +760,9 @@ class MutatingGetRouteScanTests(TestCase):
         # `UserProfile.get_or_create` — profil sətri istənilən kabinet açılışında da yaranır
         # (statistics_export_csv ilə eyni nümunə). Bildiriş göndərmir, heç nə dəyişmir.
         "accounts:publish_notification_recipient_count",
+        # 2026-12-22 «Bildiriş göndər» → «Bir nəfərə» şəxs axtarışı: yalnız oxuyur (ad axtarışı, ən çox 20 sətir);
+        # skanı yandıran yenə `UserProfile.get_or_create`-dir. Bildiriş göndərmir, heç nə dəyişmir.
+        "accounts:publish_notification_person_search",
     }
 
     def test_no_unreviewed_mutating_get_route_exists(self):

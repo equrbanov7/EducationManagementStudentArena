@@ -137,7 +137,11 @@
         /* Avtomatik blok 15 dəq–24 saatlıqdır: bitəndə yuxarıdakı siyahıdan itir, izi burada qalır (sahib 2026-12-17). */
         function autoHistoryRows(items) {
             return items.map(function (row) {
-                return rowStart(row.ip) + '<td class="ipb-wrap">' + esc(row.reason) + '</td><td class="ipb-num">' +
+                // Sahib 2026-12-22: bu ünvana görə avtomatik xəbərdarlıq almış hesablar — kiçik nişan.
+                var warned = (row.warned || []).map(function (name) {
+                    return ' <span class="ipb-tag ipb-tag--warn">' + esc(fmt(t("warnedUser"), { user: name })) + "</span>";
+                }).join("");
+                return rowStart(row.ip) + '<td class="ipb-wrap">' + esc(row.reason) + warned + '</td><td class="ipb-num">' +
                     esc(row.count) + "</td><td>" + esc(when(row.last_seen)) + "</td><td>" +
                     (row.blocked ? status(row) : '<span class="ipb-tag">' + esc(t("notActive")) + "</span>") +
                     "</td><td>" + ipButton(row.ip, row.blocked) + "</td></tr>";

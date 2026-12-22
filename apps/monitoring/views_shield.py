@@ -110,6 +110,8 @@ def _auto_history(since) -> list[dict]:
     events = SecurityEvent.objects.filter(
         event_type="ip_blocked", ip_address__isnull=False, last_seen_at__gte=since
     ).order_by("-last_seen_at")[:HISTORY_LIMIT]
+    # Sahib 2026-12-22: bu ünvana görə avtomatik xəbərdarlıq almış hesablar (shield/repeat_block.py).
+    warned = _warned_users(since)
     return [
         {
             "ip": event.ip_address,
@@ -117,9 +119,20 @@ def _auto_history(since) -> list[dict]:
             "count": event.count,
             "last_seen": event.last_seen_at.isoformat(),
             "blocked": manual.match(event.ip_address) is not None or blocklist.get_block(event.ip_address) is not None,
+            "warned": warned.get(str(event.ip_address), []),
         }
         for event in events
     ]
+
+
+def _warned_users(since) -> dict[str, list[str]]:
+    from .shield.repeat_block import warned_users_by_ip
+
+    try:
+        return warned_users_by_ip(since)
+    except Exception:  # pragma: no cover - nişan olmasa da tarixçə görünsün
+        logger.warning("shield: xəbərdarlıq nişanları oxunmadı", exc_info=True)
+        return {}
 
 
 def _traffic() -> dict:

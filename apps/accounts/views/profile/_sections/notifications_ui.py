@@ -33,6 +33,8 @@ TYPE_UI = {
     "system": ("fa-gear", "slate"),
 }
 DEFAULT_TYPE_UI = ("fa-bell", "slate")
+#: «Xəbərdarlıq» (``metadata.severity == "warning"``, sahib 2026-12-22) — növündən asılı olmayaraq.
+WARNING_UI = ("fa-triangle-exclamation", "amber")
 
 #: Nisbi vaxtın absolut tarixə keçdiyi hədd. «3 həftə əvvəl» faydasızdır —
 #: bu yaşdan sonra istifadəçi konkret tarix axtarır.
@@ -64,6 +66,8 @@ def decorate(notifications) -> list:
         # Başlıq/mətn oxuyanın CARİ dilində (yaradılan anın dilində yox) — bax `apps/notifications/i18n.py`.
         localize_notification(notification)
         icon, tone = TYPE_UI.get(notification.notification_type, DEFAULT_TYPE_UI)
+        if (notification.metadata or {}).get("severity") == "warning":
+            icon, tone = WARNING_UI
         notification.ui_icon = icon
         notification.ui_tone = tone
         created = timezone.localtime(notification.created_at)

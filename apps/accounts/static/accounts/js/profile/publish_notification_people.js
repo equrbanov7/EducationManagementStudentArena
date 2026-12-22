@@ -30,7 +30,10 @@
             root.querySelectorAll('input[name="notif_targets"]:checked'),
             function (input) { return input.value; }
         );
-        if (!url || !targets.length) {
+        // «Bir nəfərə» rejimində (2026-12-22) qrup sayı göstərilmir — alıcı bir nəfərdir.
+        var person = window.EMSPublishNotifPerson && window.EMSPublishNotifPerson.mode(root) === "person";
+        if (!url || !targets.length || person) {
+            seq += 1; // gecikən cavab köhnə sayı geri yazmasın
             paint(root, "", false);
             return;
         }
@@ -69,7 +72,7 @@
     }
     window.EMSReady.once("ems-pn-people", function () {
         var D = window.EMSDelegate;
-        D.on("change", 'input[name="notif_targets"]', function (event, input) {
+        D.on("change", 'input[name="notif_targets"], input[name="notif_mode"]', function (event, input) {
             schedule(input.closest(ROOT_SEL));
         });
         // Çip «×», «Seçimi təmizlə» və eksklüziv seçim checkbox-ları kodla dəyişir — kliklərdən sonra yenidən say.

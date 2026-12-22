@@ -44,7 +44,9 @@ Test müqaviləsi: `#pnTargetSearch` və `.pn-target-scroll` saxlanılır.{% end
          data-i18n-ready="{% trans 'Göndərməyə hazırdır' context 'profile.publish_notification' %}"
          data-people-url="{% url 'accounts:publish_notification_recipient_count' %}"
          data-i18n-people="{% trans 'Bildiriş %d nəfərə gedəcək' context 'profile.publish_notification' %}"
-         data-i18n-people-loading="{% trans 'Alıcılar sayılır…' context 'profile.publish_notification' %}">
+         data-i18n-people-loading="{% trans 'Alıcılar sayılır…' context 'profile.publish_notification' %}"
+         data-i18n-person-count="{% trans 'Bir nəfər seçilib' context 'profile.publish_notification' %}"
+         data-i18n-need-person="{% trans 'Bildirişin göndəriləcəyi şəxsi seçin' context 'profile.publish_notification' %}">
 
         <form method="post" action="{{ profile_base_url }}"
               class="publish-notif-form pn-form ems-card"
@@ -62,7 +64,39 @@ Test müqaviləsi: `#pnTargetSearch` və `.pn-target-scroll` saxlanılır.{% end
                     {% trans "Alıcılar" context "profile.publish_notification" %}
                 </legend>
 
-                <div class="ems-field">
+                {% comment %}Sahib 2026-12-22: «tək tələbəyə xəbərdarlıq göndərə bilmirəm» — «Bir nəfərə» rejimi.
+                Şəxs axtarışı serverdədir (yalnız aktorun göndərə biləcəyi şəxslər); davranış:
+                accounts/js/profile/publish_notification_person.js.{% endcomment %}
+                <div class="pn-mode" role="radiogroup" aria-label="{% trans 'Kimə göndərilir' context 'profile.publish_notification' %}">
+                    <label class="pn-mode__opt">
+                        <input type="radio" class="pn-mode__input" name="notif_mode" value="groups" checked>
+                        <span class="pn-mode__text"><i class="fas fa-users" aria-hidden="true"></i> {% trans "Qruplara" context "profile.publish_notification" %}</span>
+                    </label>
+                    <label class="pn-mode__opt">
+                        <input type="radio" class="pn-mode__input" name="notif_mode" value="person">
+                        <span class="pn-mode__text"><i class="fas fa-user" aria-hidden="true"></i> {% trans "Bir nəfərə" context "profile.publish_notification" %}</span>
+                    </label>
+                </div>
+
+                <div class="ems-field" data-pn-mode-panel="person" hidden>
+                    <label class="ems-field__label" for="pnPerson">
+                        {% trans "Şəxs" context "profile.publish_notification" %}
+                        <span class="ems-field__req" aria-hidden="true">*</span>
+                    </label>
+                    <div class="bootstrap-single-select bootstrap-single-select--ems pn-person-select">
+                        <select class="ems-select bootstrap-single-select__native" id="pnPerson" name="notif_person"
+                                data-bootstrap-select data-live-search="true"
+                                data-live-search-url="{% url 'accounts:publish_notification_person_search' %}"
+                                data-live-search-placeholder="{% trans 'Ad, soyad və ya istifadəçi adı…' context 'profile.publish_notification' %}"
+                                data-live-search-empty="{% trans 'Uyğun şəxs tapılmadı' context 'profile.publish_notification' %}"
+                                aria-describedby="pnPersonHint">
+                            <option value="">{% trans "Şəxsi seçin" context "profile.publish_notification" %}</option>
+                        </select>
+                    </div>
+                    <p class="ems-field__hint" id="pnPersonHint">{% trans "Tələbənin və ya əməkdaşın adını yazıb seçin — bildirişi yalnız o görəcək. Siyahıda yalnız bildiriş göndərə bildiyiniz şəxslər var." context "profile.publish_notification" %}</p>
+                </div>
+
+                <div class="ems-field" data-pn-mode-panel="groups">
                     <span class="ems-field__label" id="pnTargetGroupLabel">
                         {% trans "target_group_label" context "profile.publish_notification" %}
                         <span class="ems-field__req" aria-hidden="true">*</span>
@@ -203,6 +237,18 @@ Test müqaviləsi: `#pnTargetSearch` və `.pn-target-scroll` saxlanılır.{% end
                     <p class="ems-field__hint" id="notifImageHint">{% trans "notif_image_hint" context "profile.publish_notification" %}</p>
                 </div>
 
+                {# ── Xəbərdarlıq işarəsi (sahib, 2026-12-22) ───────────────── #}
+                <div class="ems-field">
+                    <label class="pn-warning" for="notifWarning">
+                        <input type="checkbox" class="pn-warning__cb" id="notifWarning" name="notif_warning" value="1">
+                        <span class="pn-warning__icon" aria-hidden="true"><i class="fas fa-triangle-exclamation"></i></span>
+                        <span class="pn-warning__text">
+                            <strong>{% trans "Xəbərdarlıq kimi göndər" context "profile.publish_notification" %}</strong>
+                            <span class="pn-warning__hint">{% trans "Bildiriş alıcıda xəbərdarlıq nişanı ilə görünəcək." context "profile.publish_notification" %}</span>
+                        </span>
+                    </label>
+                </div>
+
                 {# ── Əlavə fayllar (sahib, 2026-09-08) ─────────────────────── #}
                 <div class="ems-field">
                     <span class="ems-field__label" id="notifFilesLabel">
@@ -256,7 +302,7 @@ Test müqaviləsi: `#pnTargetSearch` və `.pn-target-scroll` saxlanılır.{% end
                 </div>
 
                 <div class="pn-preview__row">
-                    <span class="pn-preview__icon" aria-hidden="true"><i class="fas fa-gear"></i></span>
+                    <span class="pn-preview__icon" id="pnPreviewIcon" aria-hidden="true"><i class="fas fa-gear"></i></span>
                     <div class="pn-preview__main">
                         <div class="pn-preview__top">
                             <strong class="pn-preview__title is-placeholder" id="pnPreviewTitle"
@@ -296,7 +342,8 @@ Test müqaviləsi: `#pnTargetSearch` və `.pn-target-scroll` saxlanılır.{% end
         {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-paper-plane" state_title=pn_empty_title state_body=pn_empty_body %}
     {% endif %}
 
-    <script defer src="{% static 'accounts/js/profile/publish_notification.js' %}?v=20260926-search"></script>
-    <script defer src="{% static 'accounts/js/profile/publish_notification_people.js' %}?v=20261219b"></script>
+    <script defer src="{% static 'accounts/js/profile/publish_notification.js' %}?v=20261222-person"></script>
+    <script defer src="{% static 'accounts/js/profile/publish_notification_person.js' %}?v=20261222"></script>
+    <script defer src="{% static 'accounts/js/profile/publish_notification_people.js' %}?v=20261222"></script>
 </section>
 {% endif %}

@@ -135216,3 +135216,87 @@ msgstr "International students office employee"
 msgctxt "accounts.cabinet_film"
 msgid "Möhlət bitənə qədər bu %(minutes)s dəqiqəlik videoya tam baxın. Sonra kabinet yalnız videodan sonra açılacaq."
 msgstr "Watch this %(minutes)s-minute video to the end before the extra time runs out. After that the cabinet opens only after the video."
+
+msgctxt "profile.publish_notification"
+msgid "Bir nəfər seçilib"
+msgstr "One person selected"
+
+msgctxt "profile.publish_notification"
+msgid "Bildirişin göndəriləcəyi şəxsi seçin"
+msgstr "Choose the person to notify"
+
+msgctxt "profile.publish_notification"
+msgid "Kimə göndərilir"
+msgstr "Send to"
+
+msgctxt "profile.publish_notification"
+msgid "Qruplara"
+msgstr "Groups"
+
+msgctxt "profile.publish_notification"
+msgid "Bir nəfərə"
+msgstr "One person"
+
+msgctxt "profile.publish_notification"
+msgid "Şəxs"
+msgstr "Person"
+
+msgctxt "profile.publish_notification"
+msgid "Ad, soyad və ya istifadəçi adı…"
+msgstr "First name, last name or username…"
+
+msgctxt "profile.publish_notification"
+msgid "Uyğun şəxs tapılmadı"
+msgstr "No matching person"
+
+msgctxt "profile.publish_notification"
+msgid "Şəxsi seçin"
+msgstr "Choose a person"
+
+msgctxt "profile.publish_notification"
+msgid "Tələbənin və ya əməkdaşın adını yazıb seçin — bildirişi yalnız o görəcək. Siyahıda yalnız bildiriş göndərə bildiyiniz şəxslər var."
+msgstr "Type the student's or staff member's name and choose them — only they will see the notification. The list contains only people you are allowed to notify."
+
+msgctxt "profile.publish_notification"
+msgid "Xəbərdarlıq kimi göndər"
+msgstr "Send as a warning"
+
+msgctxt "profile.publish_notification"
+msgid "Bildiriş alıcıda xəbərdarlıq nişanı ilə görünəcək."
+msgstr "The recipient will see the notification marked as a warning."
+
+msgctxt "profile.notifications"
+msgid "Göndərən"
+msgstr "From"
+
+msgctxt "monitoring.ipblocks"
+msgid "Xəbərdarlıq göndərilib: {user}"
+msgstr "Warning sent: {user}"
+
+msgctxt "core.runtime_settings"
+msgid "Təkrar təhlükəsizlik bloklarında hesaba xəbərdarlıq"
+msgstr "Warn the account after repeated security blocks"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda hesabın istifadə olunduğu internet bağlantısı aşağıdakı müddət ərzində göstərilən sayda avtomatik bloklananda istifadəçiyə Rəqəmsal İnkişaf Mərkəzi adından xəbərdarlıq bildirişi gedir (müddət ərzində bir dəfə). Universitet şəbəkəsi və heç bir hesabla əlaqələndirilməyən bloklar sayılmır."
+msgstr "When on, if the internet connection the account is used from is automatically blocked the given number of times within the period below, the user receives a warning notification on behalf of the Digital Development Centre (once per period). The university network and blocks not linked to any account are not counted."
+
+msgctxt "core.runtime_settings"
+msgid "Xəbərdarlıq üçün blok sayı"
+msgstr "Number of blocks before a warning"
+
+msgctxt "core.runtime_settings"
+msgid "Hesabla əlaqəli avtomatik blokların sayı bu həddə çatanda xəbərdarlıq göndərilir. Məsələn 3: birinci və ikinci blokda heç nə getmir, üçüncüdə xəbərdarlıq gedir."
+msgstr "A warning is sent when the number of automatic blocks linked to the account reaches this limit. For example 3: nothing is sent on the first and second block, the warning goes out on the third."
+
+msgctxt "core.runtime_settings"
+msgid "blok"
+msgstr "blocks"
+
+msgctxt "core.runtime_settings"
+msgid "Blokların sayıldığı müddət"
+msgstr "Period in which blocks are counted"
+
+msgctxt "core.runtime_settings"
+msgid "Bloklar son bu qədər gün üzrə sayılır; bir istifadəçiyə bu müddət ərzində ən çox bir xəbərdarlıq gedir."
+msgstr "Blocks are counted over this many recent days; a user receives at most one warning within this period."

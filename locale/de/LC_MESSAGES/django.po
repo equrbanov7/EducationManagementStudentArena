@@ -136901,3 +136901,87 @@ msgstr "Mitarbeitende des Büros für internationale Studierende"
 msgctxt "accounts.cabinet_film"
 msgid "Möhlət bitənə qədər bu %(minutes)s dəqiqəlik videoya tam baxın. Sonra kabinet yalnız videodan sonra açılacaq."
 msgstr "Sehen Sie sich dieses %(minutes)s-minütige Video vollständig an, bevor der Aufschub endet. Danach öffnet sich das Kabinett erst nach dem Video."
+
+msgctxt "profile.publish_notification"
+msgid "Bir nəfər seçilib"
+msgstr "Eine Person ausgewählt"
+
+msgctxt "profile.publish_notification"
+msgid "Bildirişin göndəriləcəyi şəxsi seçin"
+msgstr "Wählen Sie die Person, die benachrichtigt werden soll"
+
+msgctxt "profile.publish_notification"
+msgid "Kimə göndərilir"
+msgstr "Empfänger"
+
+msgctxt "profile.publish_notification"
+msgid "Qruplara"
+msgstr "An Gruppen"
+
+msgctxt "profile.publish_notification"
+msgid "Bir nəfərə"
+msgstr "An eine Person"
+
+msgctxt "profile.publish_notification"
+msgid "Şəxs"
+msgstr "Person"
+
+msgctxt "profile.publish_notification"
+msgid "Ad, soyad və ya istifadəçi adı…"
+msgstr "Vorname, Nachname oder Benutzername…"
+
+msgctxt "profile.publish_notification"
+msgid "Uyğun şəxs tapılmadı"
+msgstr "Keine passende Person"
+
+msgctxt "profile.publish_notification"
+msgid "Şəxsi seçin"
+msgstr "Person auswählen"
+
+msgctxt "profile.publish_notification"
+msgid "Tələbənin və ya əməkdaşın adını yazıb seçin — bildirişi yalnız o görəcək. Siyahıda yalnız bildiriş göndərə bildiyiniz şəxslər var."
+msgstr "Geben Sie den Namen der Studierenden oder Mitarbeitenden ein und wählen Sie sie aus — nur sie sehen die Benachrichtigung. Die Liste enthält nur Personen, die Sie benachrichtigen dürfen."
+
+msgctxt "profile.publish_notification"
+msgid "Xəbərdarlıq kimi göndər"
+msgstr "Als Warnung senden"
+
+msgctxt "profile.publish_notification"
+msgid "Bildiriş alıcıda xəbərdarlıq nişanı ilə görünəcək."
+msgstr "Die Benachrichtigung erscheint beim Empfänger mit einem Warnhinweis."
+
+msgctxt "profile.notifications"
+msgid "Göndərən"
+msgstr "Absender"
+
+msgctxt "monitoring.ipblocks"
+msgid "Xəbərdarlıq göndərilib: {user}"
+msgstr "Warnung gesendet: {user}"
+
+msgctxt "core.runtime_settings"
+msgid "Təkrar təhlükəsizlik bloklarında hesaba xəbərdarlıq"
+msgstr "Konto bei wiederholten Sicherheitssperren warnen"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda hesabın istifadə olunduğu internet bağlantısı aşağıdakı müddət ərzində göstərilən sayda avtomatik bloklananda istifadəçiyə Rəqəmsal İnkişaf Mərkəzi adından xəbərdarlıq bildirişi gedir (müddət ərzində bir dəfə). Universitet şəbəkəsi və heç bir hesabla əlaqələndirilməyən bloklar sayılmır."
+msgstr "Wenn aktiviert, erhält die Person eine Warnung im Namen des Zentrums für digitale Entwicklung, sobald die Internetverbindung, über die das Konto genutzt wird, im unten genannten Zeitraum so oft automatisch gesperrt wurde (einmal pro Zeitraum). Das Universitätsnetz und Sperren ohne Bezug zu einem Konto zählen nicht."
+
+msgctxt "core.runtime_settings"
+msgid "Xəbərdarlıq üçün blok sayı"
+msgstr "Anzahl der Sperren bis zur Warnung"
+
+msgctxt "core.runtime_settings"
+msgid "Hesabla əlaqəli avtomatik blokların sayı bu həddə çatanda xəbərdarlıq göndərilir. Məsələn 3: birinci və ikinci blokda heç nə getmir, üçüncüdə xəbərdarlıq gedir."
+msgstr "Eine Warnung wird gesendet, sobald die Zahl der mit dem Konto verknüpften automatischen Sperren diese Grenze erreicht. Beispiel 3: bei der ersten und zweiten Sperre geschieht nichts, bei der dritten geht die Warnung raus."
+
+msgctxt "core.runtime_settings"
+msgid "blok"
+msgstr "Sperren"
+
+msgctxt "core.runtime_settings"
+msgid "Blokların sayıldığı müddət"
+msgstr "Zeitraum, in dem Sperren gezählt werden"
+
+msgctxt "core.runtime_settings"
+msgid "Bloklar son bu qədər gün üzrə sayılır; bir istifadəçiyə bu müddət ərzində ən çox bir xəbərdarlıq gedir."
+msgstr "Sperren werden über so viele zurückliegende Tage gezählt; eine Person erhält in diesem Zeitraum höchstens eine Warnung."

@@ -85,11 +85,17 @@
                 });
             }
         });
+        // «Bir nəfərə» rejimi (2026-12-22): alıcı — seçilmiş şəxs (publish_notification_person.js).
+        var person = window.EMSPublishNotifPerson ? window.EMSPublishNotifPerson.state(root) : null;
+        if (person) { selected = person.selected; }
         var titleEl = byId("notifTitle");
         var linkEl = byId("notifLink");
         var link = linkEl ? linkEl.value.trim() : "";
         return {
             selected: selected,
+            person: !!person,
+            countTpl: person ? i18n(root, "person-count") : i18n(root, "count"),
+            needTarget: person ? i18n(root, "need-person") : i18n(root, "need-target"),
             title: titleEl ? titleEl.value.trim() : "",
             link: link,
             linkOk: !link || isHttpUrl(link),
@@ -104,7 +110,7 @@
         var wrap = byId("pnTargetChips");
         if (!wrap) { return; }
         wrap.textContent = "";
-        if (!st.selected.length) {
+        if (!st.selected.length || st.person) {
             wrap.hidden = true;
             return;
         }
@@ -140,11 +146,11 @@
         var n = st.selected.length;
         var countEl = byId("pnTargetCount");
         if (countEl) {
-            countEl.textContent = n ? fmtCount(i18n(root, "count"), n) : i18n(root, "count-empty");
+            countEl.textContent = n ? fmtCount(st.countTpl, n) : i18n(root, "count-empty");
             countEl.classList.toggle("is-empty", n === 0);
         }
         var clearBtn = byId("pnClearTargets");
-        if (clearBtn) { clearBtn.hidden = n < 2; }
+        if (clearBtn) { clearBtn.hidden = n < 2 || st.person; }
 
         var recipients = byId("pnPreviewRecipients");
         if (recipients) {
@@ -209,7 +215,7 @@
         var count = byId("pnSubmitCount");
         var reason = "";
         if (!st.selected.length) {
-            reason = i18n(root, "need-target");
+            reason = st.needTarget;
         } else if (!st.title) {
             reason = i18n(root, "need-title");
         } else if (!st.linkOk) {
@@ -230,7 +236,7 @@
         }
         if (summary) {
             summary.textContent = can
-                ? i18n(root, "ready") + " — " + fmtCount(i18n(root, "count"), st.selected.length)
+                ? i18n(root, "ready") + " — " + fmtCount(st.countTpl, st.selected.length)
                 : reason;
             summary.classList.toggle("is-ready", can);
         }
@@ -543,7 +549,7 @@
             if (!ok) {
                 e.preventDefault();
                 sync(root, { forceLink: true });
-                var focusTarget = !st.selected.length ? byId("pnTargetSearch")
+                var focusTarget = !st.selected.length ? byId(st.person ? "pnPerson" : "pnTargetSearch")
                     : (!st.title ? byId("notifTitle") : byId("notifLink"));
                 if (focusTarget) { focusTarget.focus(); }
                 return;
@@ -554,6 +560,9 @@
             if (btn) { btn.setAttribute("aria-disabled", "true"); }
         });
     }
+
+    // «Bir nəfərə» modulu rejim / şəxs dəyişəndə formanı yenidən sinxronlaşdırır.
+    window.EMSPublishNotif = { sync: sync };
 
     /* ── İlkin sinxronizasiya — hər bölmə yüklənməsində ─────────────────── */
     window.EMSReady(function () {

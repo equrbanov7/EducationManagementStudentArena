@@ -5,7 +5,7 @@ JS: accounts/js/monitoring/ip_blocks.js (AJAX-safe, EMSReady + delegasiya); mət
 <section class="profile-section-panel profile-section--ip-blocks {% if active_section == 'ip-blocks' %}is-active{% endif %}"
          data-profile-section-panel="ip-blocks"
          data-source-url="{{ profile_base_url }}?section=ip-blocks">
-  <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/ip_blocks.css' %}?v=20261216-1">
+  <link rel="stylesheet" href="{% static 'accounts/css/profile/sections/ip_blocks.css' %}?v=20261222-1">
   <div class="ipb" id="ipb-root" data-api-base="/api/superadmin/monitoring/ip-blocks/" data-csrf="{{ csrf_token }}">
     {% trans "Müəyyən IP ünvanından və ya şəbəkədən gələn bütün sorğuları saatlıq, günlük və ya daimi bağlayın. Sistem hücum skanlarını özü də müvəqqəti bloklayır." context "monitoring.ipblocks" as ipb_subtitle %}
     {% include "partials/ems_ui/_content_header.html" with header_subtitle=ipb_subtitle %}
@@ -50,6 +50,7 @@ JS: accounts/js/monitoring/ip_blocks.js (AJAX-safe, EMSReady + delegasiya); mət
     "autoEmpty": "{% filter escapejs %}{% trans 'Hazırda aktiv avtomatik blok yoxdur — bitmiş bloklar aşağıdakı tarixçədədir.' context 'monitoring.ipblocks' %}{% endfilter %}",
     "autoHistoryTitle": "{% filter escapejs %}{% trans 'Avtomatik blokların tarixçəsi (son 30 gün)' context 'monitoring.ipblocks' %}{% endfilter %}",
     "notActive": "{% filter escapejs %}{% trans 'Artıq aktiv deyil' context 'monitoring.ipblocks' %}{% endfilter %}",
+    "warnedUser": "{% filter escapejs %}{% trans 'Xəbərdarlıq göndərilib: {user}' context 'monitoring.ipblocks' %}{% endfilter %}",
     "attackersTitle": "{% filter escapejs %}{% trans 'Son 24 saatın hücum mənbələri' context 'monitoring.ipblocks' %}{% endfilter %}",
     "trafficTitle": "{% filter escapejs %}{% trans 'Ən çox sorğu göndərən IP-lər (son {minutes} dəq)' context 'monitoring.ipblocks' %}{% endfilter %}",
     "trafficLoad": "{% filter escapejs %}{% trans 'Trafiki yüklə' context 'monitoring.ipblocks' %}{% endfilter %}",
@@ -113,5 +114,5 @@ JS: accounts/js/monitoring/ip_blocks.js (AJAX-safe, EMSReady + delegasiya); mət
     "saved": "{% filter escapejs %}{% trans 'Yadda saxlanıldı.' context 'monitoring.ipblocks' %}{% endfilter %}"
   }</script>
   <script defer src="{% static 'accounts/js/monitoring/ip_blocks_detail.js' %}?v=20261216-1"></script>
-  <script defer src="{% static 'accounts/js/monitoring/ip_blocks.js' %}?v=20261217-1"></script>
+  <script defer src="{% static 'accounts/js/monitoring/ip_blocks.js' %}?v=20261222-1"></script>
 </section>
