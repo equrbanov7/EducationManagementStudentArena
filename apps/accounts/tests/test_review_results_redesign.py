@@ -26,7 +26,7 @@ from apps.exams.models import ExamAnswer, ExamAttempt, ExamQuestion
 
 FRAGMENT = "accounts:profile_section_fragment"
 #: Ölçülmüş 26 (2026-10-17) + ehtiyat.
-LIST_FRAGMENT_BUDGET = 28
+LIST_FRAGMENT_BUDGET = 29  # 2026-12-23: +1 — «Tədris ili» / «Semestr» seçicisinin dövrləri
 
 
 def _check_written(world, *, score=3, days_ago=2):

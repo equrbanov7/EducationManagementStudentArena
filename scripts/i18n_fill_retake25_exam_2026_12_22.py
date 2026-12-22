@@ -16,6 +16,13 @@ LANGS = ("az", "en", "ru", "tr", "de")
 _KIND = ("Resit exam (25%)", "Повторный экзамен (25%)", "Telafi sınavı (%25)", "Wiederholungsprüfung (25 %)")
 
 ENTRIES = {
+    # 2026-12-23: «Dəyərləndirilmiş nəticələr» və «Apellyasiyalar» — tədris ili / semestr süzgəcləri.
+    "accounts.review_results": {
+        "Tədris ili": ("Academic year", "Учебный год", "Akademik yıl", "Studienjahr"),
+        "Bütün illər": ("All years", "Все годы", "Tüm yıllar", "Alle Jahre"),
+        "Semestr": ("Semester", "Семестр", "Dönem", "Semester"),
+        "Bütün semestrlər": ("All semesters", "Все семестры", "Tüm dönemler", "Alle Semester"),
+    },
     "exams.assignees": {
         "25% təkrar imtahanın tələbələri «Redaktə et» pəncərəsində, fəndən kəsilənlər siyahısından seçilir.": (
             "Students of a 25% resit exam are chosen in the “Edit” window from the list of those who failed.",

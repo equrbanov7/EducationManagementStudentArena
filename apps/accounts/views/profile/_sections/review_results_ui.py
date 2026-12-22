@@ -22,7 +22,9 @@ from apps.accounts.views._dashboard_helpers.evaluated_review_filters import (
     EXAM_STAGE_FILTERS,
     PERIOD_CUSTOM,
     PERIOD_FILTERS,
+    RETAKE_STAGE,
 )
+from apps.accounts.views._dashboard_helpers.evaluated_review_paper import RETAKE_LABEL
 from apps.accounts.views._helpers.task_kind_visibility import hidden_task_filters
 
 CTX = "accounts.review_results"
@@ -141,7 +143,12 @@ def _type_options():
 
 
 def _stage_options():
-    labels = {"quiz": pgettext(CTX, "Sınaq"), "midterm": pgettext(CTX, "Midterm"), "final": pgettext(CTX, "Final")}
+    labels = {
+        "quiz": pgettext(CTX, "Sınaq"),
+        "midterm": pgettext(CTX, "Midterm"),
+        "final": pgettext(CTX, "Final"),
+        RETAKE_STAGE: RETAKE_LABEL,
+    }
     return [{"value": "", "label": pgettext(CTX, "Bütün mərhələlər")}] + [
         {"value": key, "label": labels[key]} for key in EXAM_STAGE_FILTERS
     ]
@@ -160,6 +167,10 @@ def build_filter_fields(
     date_from="",
     date_to="",
     stage="",
+    year="",
+    years=(),
+    semester="",
+    semesters=(),
 ):
     period_labels = {
         "7": pgettext(CTX, "Son 7 gün"),
@@ -191,6 +202,22 @@ def build_filter_fields(
             "kind": "select",
             "value": stage,
             "options": _stage_options(),
+        },
+        {
+            "name": "evaluated_year",
+            "label": pgettext(CTX, "Tədris ili"),
+            "kind": "select",
+            "value": year,
+            "options": [{"value": "", "label": pgettext(CTX, "Bütün illər")}]
+            + [{"value": name, "label": name} for name in years],
+        },
+        {
+            "name": "evaluated_semester",
+            "label": pgettext(CTX, "Semestr"),
+            "kind": "select",
+            "value": semester,
+            "options": [{"value": "", "label": pgettext(CTX, "Bütün semestrlər")}]
+            + [{"value": name, "label": name} for name in semesters],
         },
         {
             "name": "evaluated_group",

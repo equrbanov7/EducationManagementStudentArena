@@ -249,7 +249,7 @@ class ReviewResultsFiltersTest(_Base):
         for value in ("exam_midterm", "exam_final", "exam_quiz"):
             self.assertNotIn(value, type_values)
         stage_values = [option["value"] for option in fields["evaluated_stage"]["options"]]
-        self.assertEqual(stage_values, ["", "quiz", "midterm", "final"])
+        self.assertEqual(stage_values, ["", "quiz", "midterm", "final", "retake_25"])
         self.assertIn("custom", [option["value"] for option in fields["evaluated_period"]["options"]])
         self.assertEqual(fields["evaluated_from"]["kind"], "datetime")
         self.assertEqual(fields["evaluated_to"]["range_select"], "evaluated_period")

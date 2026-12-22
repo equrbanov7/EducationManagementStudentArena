@@ -137521,3 +137521,19 @@ msgstr "Сначала нужно внести балл основного эк�
 msgctxt "exams.center_exams"
 msgid "Bu, 25% təkrar imtahandır. İmtahan yalnız təyin olunmuş vaxt aralığında, imtahan giriş səhifəsindən istifadəçi adı və PIN ilə verilir. Bir cəhdiniz var; əsas imtahan balınız dəyişmir."
 msgstr "Это повторный экзамен 25%. Он сдаётся только в назначенное время, на странице входа в экзамен, по имени пользователя и PIN. У вас одна попытка; балл основного экзамена не меняется."
+
+msgctxt "accounts.review_results"
+msgid "Tədris ili"
+msgstr "Учебный год"
+
+msgctxt "accounts.review_results"
+msgid "Bütün illər"
+msgstr "Все годы"
+
+msgctxt "accounts.review_results"
+msgid "Semestr"
+msgstr "Семестр"
+
+msgctxt "accounts.review_results"
+msgid "Bütün semestrlər"
+msgstr "Все семестры"

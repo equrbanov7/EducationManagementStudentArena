@@ -34,7 +34,8 @@ EXAM_KIND_FILTERS = {
 EXAM_CATEGORY_FILTERS = {"exam_midterm": "midterm", "exam_final": "final", "exam_quiz": "quiz"}
 #: «Mərhələ» seçicisi (sahib 2026-12-05: «sınaq/midterm/final bir seçim, yazılı/praktiki/test başqa seçim»):
 #: ``evaluated_stage`` = ``Exam.exam_type_extended``. Mərhələ seçiləndə yalnız imtahan sətirləri qalır.
-EXAM_STAGE_FILTERS = ("quiz", "midterm", "final")
+RETAKE_STAGE = "retake_25"  # sahib 2026-12-23: 25% təkrar imtahan verənlər — «Final»dan ayrı mərhələ
+EXAM_STAGE_FILTERS = ("quiz", "midterm", "final", RETAKE_STAGE)
 #: «Dövr» süzgəci — qiymətləndirmə (yoxsa göndərilmə) tarixi son N gün daxilində.
 PERIOD_FILTERS = {"7": 7, "30": 30, "90": 90}
 #: «Dövr» = istifadəçinin seçdiyi tarix-saat aralığı.
@@ -127,6 +128,39 @@ def item_in_window(item, window: DateWindow) -> bool:
     return window.until is None or moment <= window.until
 
 
+def stage_attempts(attempts, stage: str):
+    """«Mərhələ» süzgəci + sətrin 25% əlaməti (``is_retake_25``, ``retake_period``)."""
+    from apps.registrar.public import result_semesters
+
+    attempts = attempts.annotate(
+        is_retake_25=result_semesters.is_retake_attempt(), retake_period=result_semesters.retake_period_id()
+    )
+    if stage == RETAKE_STAGE:
+        return attempts.filter(is_retake_25=True)
+    if stage == "final":
+        return attempts.filter(exam__exam_type_extended=stage, is_retake_25=False)
+    return attempts.filter(exam__exam_type_extended=stage) if stage else attempts
+
+
+def filter_by_semester(items, organization, raw_year: str, raw_semester: str):
+    """«Tədris ili» / «Semestr»: ``(sətirlər, seçici vəziyyəti)``.
+
+    Dövrü məlum sətir (kağız vərəq, 25%) ``period_id`` daşıyır; qalanları təhvil anına görə müəyyən olunur."""
+    from apps.registrar.public import result_semesters
+
+    catalog = result_semesters.SemesterCatalog(organization)
+    year, semester = catalog.clean(raw_year, raw_semester)
+    if year or semester:
+        ids = catalog.matching_ids(year, semester)
+        items = [item for item in items if (item.get("period_id") or catalog.resolve(item.get("submitted_at"))) in ids]
+    return items, {
+        "year": year,
+        "semester": semester,
+        "years": catalog.years,
+        "semesters": catalog.seasons,
+    }
+
+
 def subject_options(items) -> list[str]:
     return sorted({item["subject_title"] for item in items if item.get("subject_title")}, key=str.lower)
 
@@ -136,10 +170,13 @@ __all__ = [
     "EXAM_KIND_FILTERS",
     "PERIOD_CUSTOM",
     "PERIOD_FILTERS",
+    "RETAKE_STAGE",
     "DateWindow",
     "attempt_window_q",
     "graded_window_q",
     "item_in_window",
+    "filter_by_semester",
     "resolve_date_window",
+    "stage_attempts",
     "subject_options",
 ]

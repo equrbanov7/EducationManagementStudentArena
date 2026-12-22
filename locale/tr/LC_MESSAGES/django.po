@@ -136311,3 +136311,19 @@ msgstr "Önce ana sınav puanı girilmelidir."
 msgctxt "exams.center_exams"
 msgid "Bu, 25% təkrar imtahandır. İmtahan yalnız təyin olunmuş vaxt aralığında, imtahan giriş səhifəsindən istifadəçi adı və PIN ilə verilir. Bir cəhdiniz var; əsas imtahan balınız dəyişmir."
 msgstr "Bu, %25 telafi sınavıdır. Yalnızca belirlenen saat aralığında, sınav giriş sayfasından kullanıcı adı ve PIN ile yapılır. Tek hakkınız var; ana sınav puanınız değişmez."
+
+msgctxt "accounts.review_results"
+msgid "Tədris ili"
+msgstr "Akademik yıl"
+
+msgctxt "accounts.review_results"
+msgid "Bütün illər"
+msgstr "Tüm yıllar"
+
+msgctxt "accounts.review_results"
+msgid "Semestr"
+msgstr "Dönem"
+
+msgctxt "accounts.review_results"
+msgid "Bütün semestrlər"
+msgstr "Tüm dönemler"

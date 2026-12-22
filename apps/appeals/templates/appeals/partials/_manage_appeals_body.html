@@ -20,13 +20,13 @@
 
 {# Status KPI-ları — sürətli filtr (server tərəfli linklər) #}
 <nav class="ems-kpis appeal-kpis" aria-label="{% trans 'Status üzrə sürətli filtr' context 'appeals.template' %}">
-    <a href="{{ appeal_list_action }}?{% if appeal_section %}section={{ appeal_section }}&amp;{% endif %}exam={{ appeal_exam_slug }}&amp;type={{ appeal_type_filter }}&amp;q={{ appeal_search_query|urlencode }}&amp;date_from={{ appeal_date_from }}&amp;date_to={{ appeal_date_to }}"
+    <a href="{{ appeal_list_action }}?{% if appeal_section %}section={{ appeal_section }}&amp;{% endif %}exam={{ appeal_exam_slug }}&amp;type={{ appeal_type_filter }}&amp;q={{ appeal_search_query|urlencode }}&amp;date_from={{ appeal_date_from }}&amp;date_to={{ appeal_date_to }}{{ appeal_semester.query }}"
        class="ems-kpi appeal-kpi"{% if not appeal_status_filter %} aria-current="true"{% endif %}>
         <span class="ems-kpi__label">{% trans "Hamısı" context "appeals.template" %}</span>
         <span class="ems-kpi__value">{{ appeal_total_count }}</span>
     </a>
     {% for value, label in appeal_status_choices %}
-    <a href="{{ appeal_list_action }}?{% if appeal_section %}section={{ appeal_section }}&amp;{% endif %}status={{ value }}&amp;exam={{ appeal_exam_slug }}&amp;type={{ appeal_type_filter }}&amp;q={{ appeal_search_query|urlencode }}&amp;date_from={{ appeal_date_from }}&amp;date_to={{ appeal_date_to }}"
+    <a href="{{ appeal_list_action }}?{% if appeal_section %}section={{ appeal_section }}&amp;{% endif %}status={{ value }}&amp;exam={{ appeal_exam_slug }}&amp;type={{ appeal_type_filter }}&amp;q={{ appeal_search_query|urlencode }}&amp;date_from={{ appeal_date_from }}&amp;date_to={{ appeal_date_to }}{{ appeal_semester.query }}"
        class="ems-kpi appeal-kpi"{% if appeal_status_filter == value %} aria-current="true"{% endif %}>
         <span class="ems-kpi__label">{{ label }}</span>
         <span class="ems-kpi__value">{{ appeal_status_counts|get_item:value|default:0 }}</span>
@@ -91,6 +91,51 @@
                 <option value="">{% trans "Hamısı" context "appeals.template" %}</option>
                 {% for value, label in appeal_type_choices %}
                 <option value="{{ value }}" {% if appeal_type_filter == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="ems-field">
+        <label class="ems-field__label" for="mstage">{% trans "Mərhələ" context "accounts.review_results" %}</label>
+        <div class="bootstrap-single-select bootstrap-single-select--ems">
+            <select class="ems-select bootstrap-single-select__native"
+                    id="mstage"
+                    name="stage"
+                    data-bootstrap-select
+                    data-appeal-auto-field>
+                <option value="">{% trans "Bütün mərhələlər" context "accounts.review_results" %}</option>
+                {% for value, label in appeal_semester.stages %}
+                <option value="{{ value }}" {% if appeal_semester.stage == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="ems-field">
+        <label class="ems-field__label" for="myear">{% trans "Tədris ili" context "accounts.review_results" %}</label>
+        <div class="bootstrap-single-select bootstrap-single-select--ems">
+            <select class="ems-select bootstrap-single-select__native"
+                    id="myear"
+                    name="year"
+                    data-bootstrap-select
+                    data-appeal-auto-field>
+                <option value="">{% trans "Bütün illər" context "accounts.review_results" %}</option>
+                {% for value in appeal_semester.years %}
+                <option value="{{ value }}" {% if appeal_semester.year == value %}selected{% endif %}>{{ value }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="ems-field">
+        <label class="ems-field__label" for="msemester">{% trans "Semestr" context "accounts.review_results" %}</label>
+        <div class="bootstrap-single-select bootstrap-single-select--ems">
+            <select class="ems-select bootstrap-single-select__native"
+                    id="msemester"
+                    name="semester"
+                    data-bootstrap-select
+                    data-appeal-auto-field>
+                <option value="">{% trans "Bütün semestrlər" context "accounts.review_results" %}</option>
+                {% for value in appeal_semester.semesters %}
+                <option value="{{ value }}" {% if appeal_semester.semester == value %}selected{% endif %}>{{ value }}</option>
                 {% endfor %}
             </select>
         </div>

@@ -50,6 +50,7 @@ from . import movements  # noqa: F401
 from . import offering_chairs  # noqa: F401 — açılışın kafedrası (kafedra jurnal sağlamlığı hesabatı, 2026-10-27)
 from . import oversight_cells  # noqa: F401 — «Dəyişikliklərə nəzarət»: sətrin xanaları, əvvəl → sonra (2026-12-15)
 from . import part_time  # noqa: F401 — qiyabi əlaməti (fəallıqda 1 qiymət, sahib 2026-12-03)
+from . import result_semesters  # noqa: F401 — nəticənin tədris ili / semestri + 25% əlaməti (2026-12-23)
 from . import retake_access  # noqa: F401 — 25% / alt qrup müraciəti: açar + əhatə (2026-10-18)
 from . import retake_chance  # noqa: F401 — «İmtahan şansı ver» rəsmi qeydi (2026-10-18)
 from . import retake_exam_roster  # noqa: F401 — «Təkrar imtahan (25%)» imtahan növü: kəsilənlər + şans (2026-12-22)
@@ -265,6 +266,7 @@ __all__ = [
     "exempt_final_write",
     "retake_chance",
     "retake_exam_roster",
+    "result_semesters",
     "retake_fees",
     "retake_window",
     "schedule",

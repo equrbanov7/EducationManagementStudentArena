@@ -29,13 +29,16 @@ from .evaluated_review_filters import (
     EXAM_KIND_FILTERS,
     EXAM_STAGE_FILTERS,
     PERIOD_FILTERS,
+    RETAKE_STAGE,
     attempt_window_q,
+    filter_by_semester,
     graded_window_q,
     item_in_window,
     resolve_date_window,
+    stage_attempts,
     subject_options,
 )
-from .evaluated_review_paper import paper_exam_items
+from .evaluated_review_paper import RETAKE_LABEL, paper_exam_items, recorded_resit_items
 from .formatters import (
     _attach_registry_groups,
     _build_student_group_map_and_available,
@@ -148,14 +151,18 @@ def _exam_item(attempt, teacher_id, profile_return_url, group_name):
         else:
             score_display = _format_score_display(attempt.score_percent)
         score_percent_display = ""
+    retake = getattr(attempt, "is_retake_25", False)
     return {
         "type": "exam",
         "exam_kind": attempt.exam.exam_type,
         "exam_kind_label": attempt.exam.get_exam_type_display(),
         "exam_category": attempt.exam.exam_type_extended or "",
         "exam_category_label": (
-            attempt.exam.get_exam_type_extended_display() if attempt.exam.exam_type_extended else ""
+            RETAKE_LABEL
+            if retake
+            else (attempt.exam.get_exam_type_extended_display() if attempt.exam.exam_type_extended else "")
         ),
+        "period_id": getattr(attempt, "retake_period", None),
         "attempt_id": attempt.id,
         "attempt": attempt,
         "student": attempt.user,
@@ -232,6 +239,9 @@ def _collect_evaluated_review_items(
     )
     selected_period = window.period
     selected_subject = _param(request, "evaluated_subject")[:255]
+    selected_year = _param(request, "evaluated_year")[:20]
+    selected_semester = _param(request, "evaluated_semester")[:100]
+    organization = getattr(request.user, "active_organization", None)
     selected_group = (filter_group if filter_group is not None else request.GET.get("evaluated_group", "")).strip()
     normalized_submitted_order = _normalize_submission_date_order(
         submitted_order if submitted_order is not None else request.GET.get("evaluated_submitted_order", "newest"),
@@ -259,6 +269,8 @@ def _collect_evaluated_review_items(
         evaluated_type=selected_type,
         evaluated_stage=exam_category,
         evaluated_group=selected_group,
+        evaluated_year=selected_year,
+        evaluated_semester=selected_semester,
         evaluated_period=selected_period,
         evaluated_from=window.from_text,
         evaluated_to=window.to_text,
@@ -288,8 +300,7 @@ def _collect_evaluated_review_items(
         )
         if exam_kind:
             attempts = attempts.filter(exam__exam_type=exam_kind)
-        if exam_category:
-            attempts = attempts.filter(exam__exam_type_extended=exam_category)
+        attempts = stage_attempts(attempts, exam_category)
         if window.active:
             attempts = attempts.filter(attempt_window_q(window))
         search_q = tolerant_q(
@@ -310,8 +321,10 @@ def _collect_evaluated_review_items(
                 "exam__subject_id",
                 "exam__subject__name",
                 "exam__course__title",
+                "retake_period",
             )
-            for pk, user_id, kind, reviewed, finished, started, subject_id, subject, course in index_rows.iterator():
+            for row in index_rows.iterator():
+                pk, user_id, kind, reviewed, finished, started, subject_id, subject, course, period_id = row
                 items.append(
                     {
                         "type": "exam",
@@ -322,6 +335,7 @@ def _collect_evaluated_review_items(
                         "group_name": student_group_map.get(user_id, ""),
                         "reviewed_at": reviewed,
                         "submitted_at": finished or started,
+                        "period_id": period_id,
                     }
                 )
         else:
@@ -340,6 +354,19 @@ def _collect_evaluated_review_items(
                 return_url=profile_return_url,
             )
         )
+
+        # Sahib 2026-12-23: 25% seçiləndə köhnə sistemdə verilmiş və əl ilə yazılmış nəticələr də görünür.
+        if exam_category == RETAKE_STAGE and not exam_kind:
+            items.extend(
+                item
+                for item in recorded_resit_items(
+                    request,
+                    search_query=search_query,
+                    student_group_map=student_group_map,
+                    return_url=profile_return_url,
+                )
+                if item_in_window(item, window)
+            )
 
     if collect_tasks and normalized_type in {"all", "assignments"} and "assignments" not in hidden_types:
         submissions = (
@@ -486,6 +513,7 @@ def _collect_evaluated_review_items(
                 }
             )
 
+    items, semester_state = filter_by_semester(items, organization, selected_year, selected_semester)
     available_groups = _attach_registry_groups(items, legacy_groups)
     available_subjects = subject_options(items)
     if selected_group and selected_group not in available_groups:
@@ -501,7 +529,8 @@ def _collect_evaluated_review_items(
 
     items.sort(
         key=lambda item: (
-            item["submitted_at"] is None,
+            # Tarixi bilinməyən (köhnə sistem) sətir hər iki sıralamada sondadır.
+            (item["submitted_at"] is None) != (normalized_submitted_order == "newest"),
             item["submitted_at"] or timezone.now(),
         ),
         reverse=normalized_submitted_order == "newest",
@@ -532,5 +561,6 @@ def _collect_evaluated_review_items(
             "stage": exam_category,
             "date_from": window.from_text,
             "date_to": window.to_text,
+            **semester_state,
         },
     )

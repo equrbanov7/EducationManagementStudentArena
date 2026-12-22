@@ -139192,3 +139192,19 @@ msgstr "Zuerst muss das Ergebnis der Hauptprüfung eingetragen werden."
 msgctxt "exams.center_exams"
 msgid "Bu, 25% təkrar imtahandır. İmtahan yalnız təyin olunmuş vaxt aralığında, imtahan giriş səhifəsindən istifadəçi adı və PIN ilə verilir. Bir cəhdiniz var; əsas imtahan balınız dəyişmir."
 msgstr "Dies ist eine 25%-Wiederholungsprüfung. Sie wird nur im festgelegten Zeitraum über die Prüfungs-Anmeldeseite mit Benutzername und PIN abgelegt. Sie haben einen Versuch; das Ergebnis der Hauptprüfung bleibt unverändert."
+
+msgctxt "accounts.review_results"
+msgid "Tədris ili"
+msgstr "Studienjahr"
+
+msgctxt "accounts.review_results"
+msgid "Bütün illər"
+msgstr "Alle Jahre"
+
+msgctxt "accounts.review_results"
+msgid "Semestr"
+msgstr "Semester"
+
+msgctxt "accounts.review_results"
+msgid "Bütün semestrlər"
+msgstr "Alle Semester"

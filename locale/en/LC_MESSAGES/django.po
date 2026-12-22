@@ -137299,3 +137299,19 @@ msgstr "The main exam score must be entered first."
 msgctxt "exams.center_exams"
 msgid "Bu, 25% təkrar imtahandır. İmtahan yalnız təyin olunmuş vaxt aralığında, imtahan giriş səhifəsindən istifadəçi adı və PIN ilə verilir. Bir cəhdiniz var; əsas imtahan balınız dəyişmir."
 msgstr "This is a 25% resit exam. It is taken only within the scheduled time, from the exam entry page, with your username and PIN. You have one attempt; your main exam score does not change."
+
+msgctxt "accounts.review_results"
+msgid "Tədris ili"
+msgstr "Academic year"
+
+msgctxt "accounts.review_results"
+msgid "Bütün illər"
+msgstr "All years"
+
+msgctxt "accounts.review_results"
+msgid "Semestr"
+msgstr "Semester"
+
+msgctxt "accounts.review_results"
+msgid "Bütün semestrlər"
+msgstr "All semesters"

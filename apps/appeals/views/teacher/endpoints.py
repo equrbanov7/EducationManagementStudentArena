@@ -44,6 +44,7 @@ from ...services import (
     revert_item_adjustment,
 )
 from ..shared._helpers import _marked_question_map
+from ._list_filters import apply_semester_filters
 from ._review_context import KEY_CORRECTION_MIN_REASON, appeal_timeline, attach_item_comparison
 from ._review_decision import (
     attach_list_teachers,
@@ -164,6 +165,8 @@ def build_manage_appeals_context(request, *, list_action, section=""):
     if date_to:
         appeals = appeals.filter(created_at__date__lte=date_to)
 
+    appeals, semester_filters = apply_semester_filters(request, appeals, organization)
+
     # Status sayğacları — status filtrindən ƏVVƏL (stat plitələri = sürətli filtr).
     status_counts = {row["status"]: row["c"] for row in appeals.values("status").annotate(c=Count("id", distinct=True))}
     total_count = sum(status_counts.values())
@@ -197,6 +200,7 @@ def build_manage_appeals_context(request, *, list_action, section=""):
         type=type_filter,
         date_from=request.GET.get("date_from", ""),
         date_to=request.GET.get("date_to", ""),
+        **semester_filters["params"],
     )
     return {
         "appeal_page_obj": page_obj,
@@ -214,6 +218,7 @@ def build_manage_appeals_context(request, *, list_action, section=""):
         "appeal_can_decide": can_decide,
         "appeal_status_counts": status_counts,
         "appeal_total_count": total_count,
+        "appeal_semester": semester_filters,
         "appeal_list_action": list_action,
         "appeal_section": section,
     }

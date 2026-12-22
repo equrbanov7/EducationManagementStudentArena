@@ -136412,3 +136412,19 @@ msgstr "Əvvəlcə əsas imtahan balı yazılmalıdır."
 msgctxt "exams.center_exams"
 msgid "Bu, 25% təkrar imtahandır. İmtahan yalnız təyin olunmuş vaxt aralığında, imtahan giriş səhifəsindən istifadəçi adı və PIN ilə verilir. Bir cəhdiniz var; əsas imtahan balınız dəyişmir."
 msgstr "Bu, 25% təkrar imtahandır. İmtahan yalnız təyin olunmuş vaxt aralığında, imtahan giriş səhifəsindən istifadəçi adı və PIN ilə verilir. Bir cəhdiniz var; əsas imtahan balınız dəyişmir."
+
+msgctxt "accounts.review_results"
+msgid "Tədris ili"
+msgstr "Tədris ili"
+
+msgctxt "accounts.review_results"
+msgid "Bütün illər"
+msgstr "Bütün illər"
+
+msgctxt "accounts.review_results"
+msgid "Semestr"
+msgstr "Semestr"
+
+msgctxt "accounts.review_results"
+msgid "Bütün semestrlər"
+msgstr "Bütün semestrlər"
