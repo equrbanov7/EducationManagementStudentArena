@@ -36,6 +36,14 @@ ENTRIES = {
             "optional.",
         ),
     },
+    "accounts.exam_chance": {
+        "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB.": (
+            "A copy of the order, application or decision — PDF, Word, JPG or PNG, up to 10 MB.",
+            "Копия приказа / распоряжения, заявления или решения — PDF, Word, JPG или PNG, не более 10 МБ.",
+            "Emir / talimat, dilekçe veya kararın kopyası — PDF, Word, JPG veya PNG, en fazla 10 MB.",
+            "Kopie der Anordnung, des Antrags oder des Beschlusses — PDF, Word, JPG oder PNG, höchstens 10 MB.",
+        ),
+    },
     "exams.assignees": {
         "25% təkrar imtahanın tələbələri «Redaktə et» pəncərəsində, fəndən kəsilənlər siyahısından seçilir.": (
             "Students of a 25% resit exam are chosen in the “Edit” window from the list of those who failed.",

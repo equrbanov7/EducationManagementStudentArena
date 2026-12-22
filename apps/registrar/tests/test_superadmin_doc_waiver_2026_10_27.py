@@ -293,10 +293,20 @@ class ExamChanceWaiverTest(TestCase):
         self.assertIsNotNone(cleaned["reference_date"])
         self.assertTrue(cleaned["note"].startswith(superadmin_waiver.NOTE_PREFIX))
 
-    def test_regular_actor_still_needs_the_document(self):
-        plain = User.objects.create_user("ecw_plain", "ecw_plain@qku.edu.az", "pw")
-        with self.assertRaises(ValidationError):
-            self._validate(plain, reason=ExamChanceReason.TECHNICAL, note="Kompüter imtahan zamanı söndü")
+    def test_regular_actor_needs_order_and_note_but_no_document(self):
+        with self.assertRaises(ValidationError):  # əmr № / tarix yox
+            self._validate(User.objects.create_user("ecw_a", "ecw_a@qku.edu.az", "pw"), note="Rektorun güzəşti ilə")
+        with self.assertRaises(ValidationError):  # qeyd yox
+            self._validate(
+                User.objects.create_user("ecw_b", "ecw_b@qku.edu.az", "pw"), reason=ExamChanceReason.TECHNICAL
+            )
+        cleaned = self._validate(
+            User.objects.create_user("ecw_c", "ecw_c@qku.edu.az", "pw"),
+            reason=ExamChanceReason.TECHNICAL,
+            note="Kompüter imtahan zamanı söndü",
+        )
+        self.assertIsNone(cleaned["document"])
+        self.assertEqual(cleaned["note"], "Kompüter imtahan zamanı söndü")  # superadmin möhürü yalnız superadmindədir
 
 
 # ── Xarici nəticənin tanınması (əsas sənəd) ──────────────────────────────────────────────────────

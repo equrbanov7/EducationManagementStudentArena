@@ -3,7 +3,7 @@
 Sahib: «burda 25% seçmək olsun, aşağıdakı sənədi yükləmək məcburi olsun amma»; 2026-12-23: sənəd artıq könüllüdür. Yoxlanır:
 
 * ödənişli müraciət yoxdursa da 25 % seçilə bilir (``disabled`` yox, izah ``hint``-dədir);
-* sənədsiz də verilir — əsas ``chance_decision``, «sənəd» nişanı yoxdur; dialoqdan kənarda sənəd məcburi qalır;
+* sənədsiz də verilir — əsas ``chance_decision``, «sənəd» nişanı yoxdur;
 * sənədlə: ödənişsiz 25 % müraciəti (``payment_verified_at`` boş, əsas ``chance_document``) açılır, şans qeydi ona
   bağlanır, «Təkrar imtahan (25%)» xanası açılır, bal ekranın POST-u ilə yazılıb qüvvədə olan bal olur, körpü
   (``application_for_attempt`` + ``RESULT_ACCEPTING``) onlayn cəhdi bu müraciətə yönəldir;
@@ -169,20 +169,6 @@ class DocumentRetakeChanceTests(MidtermPeriodFixture, TestCase):
         self.assertEqual(app.eligibility.get("basis"), "chance_decision")
         self.assertEqual(grant.application_id, app.pk)
         self.assertFalse(grant.document)
-
-    def test_document_stays_mandatory_outside_the_dialog(self):
-        self.fail_final()
-        self.application(RetakeStatus.ADMITTED)
-        exam = {"id": self.final_exam.pk, "title": "x", "exam_type": "written", "category": "final"}
-        exam["subject_id"] = self.offering.subject_id
-        with bypass_rls(), self.assertRaisesMessage(ValidationError, "sənədsiz cəhd hüququ verilmir"):
-            retake_chance.validate(
-                organization=self.org,
-                exam=exam,
-                students=[self.student],
-                reason="retake_25",
-                actor=self.center,
-            )
 
     def test_exam_center_section_without_enrollments_still_needs_paid_application(self):
         self.fail_final()

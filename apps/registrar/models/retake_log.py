@@ -136,7 +136,7 @@ class ExamChanceGrant(ImmutableCorrectionEvidence):
     reference_number = models.CharField(max_length=80, blank=True)
     reference_date = models.DateField(null=True, blank=True)
     note = models.TextField(blank=True)
-    #: 2026-10-24 (sahib): əsas sənəd MƏCBURİDİR (``retake_chance.validate``); köhnə qeydlərdə boş qalır. Bir
+    #: Əsas sənəd könüllüdür (sahib 2026-12-23; 2026-10-24 – 12-23 arası məcburi idi) — boş ola bilər. Bir
     #: təqdimatda bir neçə tələbə seçiləndə fayl BİR dəfə yazılır, sətirlər eyni yolu paylaşır.
     document = models.FileField(
         upload_to=exam_chance_document_path, blank=True, max_length=200, validators=chance_document_validators()

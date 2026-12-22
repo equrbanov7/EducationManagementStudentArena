@@ -10,9 +10,9 @@ sabitdir (``ExamChanceReason``):
 * **Universitet güzəşti** — əmr / sərəncam № + tarix + qeyd məcburidir;
 * **Texniki problem**, **Apellyasiya qərarı**, **Digər** — qeyd məcburidir.
 
-2026-10-24 (sahib): HƏR səbəb üçün əsas SƏNƏD (əmr / sərəncam / ərizə — PDF və ya şəkil, 10 MB) məcburidir.
+Əsas SƏNƏD (əmr / sərəncam / ərizə — PDF / Word / şəkil, 10 MB) KÖNÜLLÜDÜR (sahib 2026-12-23; 2026-10-24-dən məcburi idi).
 Fayl bir dəfə yazılır; eyni təqdimatda seçilmiş bütün tələbələrin qeydləri həmin yolu paylaşır.
-2026-12-23 (sahib): bal ekranının dialoqunda sənəd KÖNÜLLÜDÜR (``document_optional``); qeyd / əmr qaydaları qalır.
+Qeyd / əmr qaydaları qalır.
 
 Yazılı, test və praktiki (kod) imtahanlar üçün eynidir — imtahan növü qeydə snapshot kimi düşür. Exams
 modulu registrar-ı çağırır (əksinə yox): imtahan ``exam`` lüğəti kimi gəlir (id, başlıq, növ, kateqoriya,
@@ -104,14 +104,10 @@ def _clean_date(raw):
         raise ValidationError(pgettext(_CTX, "Əmr tarixi düzgün deyil.")) from None
 
 
-def _clean_document(document, *, optional=False):
-    """Əsas sənəd (``optional`` deyilsə məcburi); PDF / Word / şəkil, 10 MB, imza-MIME yoxlaması."""
+def _clean_document(document):
+    """Əsas sənəd könüllüdür; verilibsə PDF / Word / şəkil, 10 MB, imza-MIME yoxlaması (``core.upload_security``)."""
     if not document or not getattr(document, "name", ""):
-        if optional:
-            return None
-        raise ValidationError(
-            pgettext(_CTX, "Əsas sənədi (əmr / sərəncam / ərizə) yükləyin — sənədsiz cəhd hüququ verilmir.")
-        )
+        return None
     validate_uploaded_file(document, allowed_extensions=CHANCE_DOCUMENT_EXTENSIONS, max_size_mb=RETAKE_FILE_MAX_MB)
     if hasattr(document, "seek"):
         document.seek(0)
@@ -141,7 +137,6 @@ def validate(
     payment_receipt=None,
     actor=None,
     enrollments=None,
-    document_optional=False,
 ) -> dict:
     """Səbəbin tələblərini yoxla; ``{"reason", "reference_number", "reference_date", "note", "document",
     "applications"}``.
@@ -151,9 +146,6 @@ def validate(
 
     ``enrollments`` (``student_id`` → ``Enrollment``, bal ekranı) verilibsə ödənişli müraciəti olmayan tələbəyə
     25 % şansı heyətin qərarı ilə verilir (``cleaned["documented"]``).
-
-    ``document_optional`` (bal ekranının dialoqu, sahib 2026-12-23): sənəd yüklənməsə də şans verilir; yüklənibsə
-    eyni fayl yoxlamasından keçir.
     """
     if reason not in ExamChanceReason.values:
         raise ValidationError(pgettext(_CTX, "Cəhdin əsasını seçin."))
@@ -173,7 +165,7 @@ def validate(
         raise ValidationError(pgettext(_CTX, "Universitet güzəşti üçün əmr / sərəncam nömrəsi və tarixi məcburidir."))
     if needs_note and len(text) < NOTE_MIN:
         raise ValidationError(pgettext(_CTX, "Bu səbəb üçün qeyd məcburidir (ən azı {n} simvol).").format(n=NOTE_MIN))
-    document = None if waived else _clean_document(document, optional=document_optional)
+    document = _clean_document(document)
     applications: dict = {}
     documented: dict = {}
     if reason == ExamChanceReason.RETAKE_25:

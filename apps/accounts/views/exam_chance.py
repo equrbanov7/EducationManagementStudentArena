@@ -5,8 +5,8 @@ POST: seçilmiş final/midterm imtahanı üzrə KONKRET tələbələrə yenidən
 2026-10-18 (sahib): şans RƏSMİDİR — səbəb növü məcburidir (25% müraciəti / universitet güzəşti /
 texniki problem / apellyasiya qərarı / digər), əsas (əmr №, tarix, qeyd) səbəbə görə yoxlanır və hər
 tələbə üçün append-only qeyd yazılır (``registrar.retake_chance``); «25% müraciəti» yalnız ödənişi
-təsdiqlənmiş + buraxılmış müraciəti olan tələbəyə verilir və müraciəti ``exam_granted`` edir. 2026-10-24: əsas sənəd
-(PDF / şəkil) hər səbəb üçün məcburidir. GET: profil SPA bölməsini render edir —
+təsdiqlənmiş + buraxılmış müraciəti olan tələbəyə verilir və müraciəti ``exam_granted`` edir. Əsas sənəd
+könüllüdür (sahib 2026-12-23). GET: profil SPA bölməsini render edir —
 sidebar itmir (superadmin_exam_rooms / kollokvium_windows pattern-i).
 """
 
@@ -93,7 +93,7 @@ def exam_chance(request):
         students = _collect_students(organization, request.POST.getlist("student_ids"))
         try:
             # 2026-12-09: TƏK yazı yolu (bal ekranının tələbə dialoqu da bunu çağırır) — validate + şans + rəsmi
-            # qeyd BİR tranzaksiyada; əsas sənəd məcburidir (server yoxlayır — UI `required` yalnız köməkçidir).
+            # qeyd BİR tranzaksiyada; əsas sənəd könüllüdür (sahib 2026-12-23).
             summary = exam_chance_grant.grant(
                 request=request,
                 organization=organization,

@@ -137625,3 +137625,7 @@ msgstr "Новая попытка экзамена (мидтерм и финал
 msgctxt "registrar.retake"
 msgid "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — tələbə üçün ödənişsiz 25% müraciəti açılır. Əsas sənəd varsa, əlavə edin (məcburi deyil)."
 msgstr "Нет заявки 25% с подтверждённой оплатой — для студента будет открыта заявка 25% без оплаты. Если есть документ-основание, приложите его (необязательно)."
+
+msgctxt "accounts.exam_chance"
+msgid "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB."
+msgstr "Копия приказа / распоряжения, заявления или решения — PDF, Word, JPG или PNG, не более 10 МБ."

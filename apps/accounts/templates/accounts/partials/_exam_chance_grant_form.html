@@ -2,8 +2,8 @@
 {% comment %}«Yenidən imtahan cəhdi» — RƏSMİ cəhd hüququ forması (sahib 2026-10-18). Addımlar: 1) əsas (filtr panelindəki
 «Cəhdin əsası» — server vəziyyəti), 2) tələbə (axtarış → konkret tələbə; «25% müraciəti» səbəbində yalnız
 ödənişi təsdiqlənmiş + buraxılmış müraciəti olanlar seçilə bilir, müraciət linki ilə), 3) imtahan (25%-də
-seçilmiş tələbələrin fənlərinə görə süzülür — `exam_chance.js`), 4) əsas (əmr №/tarix, SƏNƏD — 2026-10-24-dən
-məcburi, qeyd), 5) təsdiq. Çiplərdə ata adı + qrup (eyni adlı tələbələr); `chance_student` ön-doldurması çipi işarələyir.
+seçilmiş tələbələrin fənlərinə görə süzülür — `exam_chance.js`), 4) əsas (əmr №/tarix, SƏNƏD — 2026-12-23-dən
+könüllü, qeyd), 5) təsdiq. Çiplərdə ata adı + qrup (eyni adlı tələbələr); `chance_student` ön-doldurması çipi işarələyir.
 Server HƏR qaydanı yenidən yoxlayır (`registrar.retake_chance.validate`). Kontekst: `s` = exam_chance_section.{% endcomment %}
 <section class="ems-card exch-card exch-grant-card" id="exchGrantCard"{% if s.focus_grant %} data-exch-focus{% endif %}>
   <div class="ems-card__head">
@@ -103,9 +103,9 @@ Server HƏR qaydanı yenidən yoxlayır (`registrar.retake_chance.validate`). Ko
         </div>
       </div>
       <div class="ems-field">
-        <label class="ems-field__label" for="exchDocument">{% trans "Sənəd" context "accounts.exam_chance" %}{% if not superadmin_doc_waiver %} <span class="ems-field__req">*</span>{% endif %}</label>
-        <input type="file" id="exchDocument" name="document" class="ems-input exch-file"{% if not superadmin_doc_waiver %} required{% endif %} accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,application/pdf,image/jpeg,image/png" aria-describedby="exchDocumentHint">
-        <span class="ems-field__hint" id="exchDocumentHint">{% trans "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB. Sənədsiz cəhd hüququ verilmir." context "accounts.exam_chance" %}</span>
+        <label class="ems-field__label" for="exchDocument">{% trans "Sənəd" context "accounts.exam_chance" %} <span class="ems-field__opt">{% trans "(istəyə bağlı)" context "ui.dialog" %}</span></label>
+        <input type="file" id="exchDocument" name="document" class="ems-input exch-file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,application/pdf,image/jpeg,image/png" aria-describedby="exchDocumentHint">
+        <span class="ems-field__hint" id="exchDocumentHint">{% trans "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB." context "accounts.exam_chance" %}</span>
         {% include "partials/ems_ui/_superadmin_waiver_hint.html" %}
       </div>
       <div class="ems-field">

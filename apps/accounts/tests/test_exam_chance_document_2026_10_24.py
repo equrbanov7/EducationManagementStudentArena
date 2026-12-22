@@ -1,4 +1,4 @@
-"""«Yenidən imtahan cəhdi» — məcburi əsas sənəd, ata adı + qrup, «Son verilən» sətrindən ön-doldurma (2026-10-24)."""
+"""«Yenidən imtahan cəhdi» — könüllü əsas sənəd (2026-12-23), ata adı + qrup, «Son verilən» sətrindən ön-doldurma (2026-10-24)."""
 
 from __future__ import annotations
 
@@ -61,9 +61,19 @@ class ExamChanceDocumentTest(RetakeBase):
         url = f"{reverse('accounts:profile')}?section=exam-chance&chance_reason=technical{query}"
         return self.client_for(self.center).get(url).content.decode()
 
-    # ── məcburi sənəd ────────────────────────────────────────────────────────────────────────
-    def test_grant_without_document_is_rejected(self):
+    # ── əsas sənəd ────────────────────────────────────────────────────────────────────────
+    def test_grant_without_document_succeeds(self):
         response = self._post(student_ids=[str(self.student.pk)])
+        self.assertEqual(response.status_code, 302)
+        with bypass_rls():
+            grant = ExamChanceGrant.objects.get()
+        self.assertFalse(grant.document)
+        self.assertEqual(grant.document_name, "")
+        self.assertTrue(StudentExamAttemptGrant.objects.filter(exam=self.exam, student=self.student).exists())
+        self.assertNotIn('class="exch-doc"', self._section())  # sənəd linki yoxdur, səhifə açılır
+
+    def test_grant_without_note_is_rejected_and_selection_is_kept(self):
+        response = self._post(student_ids=[str(self.student.pk)], note="")
         self.assertEqual(response.status_code, 302)
         self.assertIn(f"chance_student={self.student.pk}", response["Location"])  # seçim itmir
         self.assertFalse(ExamChanceGrant.objects.exists())
@@ -100,11 +110,11 @@ class ExamChanceDocumentTest(RetakeBase):
             self.assertFalse(check_chance_document_access(self.teacher, path))
             self.assertFalse(check_chance_document_access(self.student, f"{EXAM_CHANCE_DOCUMENT_PREFIX}yoxdur.pdf"))
 
-    def test_form_marks_document_required(self):
+    def test_form_marks_document_optional(self):
         page = self._section()
         self.assertIn('enctype="multipart/form-data"', page)
         self.assertIn('name="document"', page)
-        self.assertRegex(page, r'<input type="file"[^>]*name="document"[^>]*required')
+        self.assertNotRegex(page, r'<input type="file"[^>]*name="document"[^>]*required')
 
     # ── ata adı + qrup ──────────────────────────────────────────────────────────────────────
     def test_chips_show_patronymic_and_group(self):

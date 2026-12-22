@@ -13,7 +13,7 @@ Təkrar imtahanın APELLYASİYA qərarı (2026-12-08, ``RetakeApplicationEvent.d
 müraciətin sahibi, izi görən heyət (``TRAIL_KEYS``), superadmin və apellyasiyanı yazan təşkilatın İmtahan Mərkəzi
 (rəhbər / işçi) + RİM rəhbəri (``retake_results.can_appeal``).
 
-``exam_chance_documents/`` (2026-10-24) — «Yenidən imtahan cəhdi»nin məcburi əsas sənədi (``ExamChanceGrant``).
+``exam_chance_documents/`` (2026-10-24) — «Yenidən imtahan cəhdi»nin əsas sənədi (``ExamChanceGrant``).
 Görür: qeydin tələbəsi, superadmin, həmin təşkilatın İmtahan Mərkəzi və 25% izini görən heyət (müraciətə bağlı
 qeyddə müraciətin əhatəsi, əks halda təşkilat-geniş iz açarı).
 """

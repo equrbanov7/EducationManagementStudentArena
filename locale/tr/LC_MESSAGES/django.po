@@ -136415,3 +136415,7 @@ msgstr "Yeniden sınav hakkı (ara sınav ve final) veya %%25 telafi sınavı (y
 msgctxt "registrar.retake"
 msgid "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — tələbə üçün ödənişsiz 25% müraciəti açılır. Əsas sənəd varsa, əlavə edin (məcburi deyil)."
 msgstr "Ödemesi onaylanmış %25 başvurusu yok — öğrenci için ödemesiz %25 başvurusu açılır. Dayanak belge varsa ekleyin (zorunlu değil)."
+
+msgctxt "accounts.exam_chance"
+msgid "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB."
+msgstr "Emir / talimat, dilekçe veya kararın kopyası — PDF, Word, JPG veya PNG, en fazla 10 MB."

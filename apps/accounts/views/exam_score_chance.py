@@ -282,7 +282,6 @@ def _grant(request, offering, assessment, enrollment) -> str:
         extra=1,
         # Sahib 2026-12-10: ödənişli müraciət yoxdursa da 25 % verilir — qeydiyyat bu dialoqdandır.
         enrollments={enrollment.student_id: enrollment} if reason == ExamChanceReason.RETAKE_25 else None,
-        document_optional=True,  # sahib 2026-12-23: bu dialoqda sənəd könüllüdür
     )
     if summary.get("duplicate"):
         return pgettext(_CTX, "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı.")

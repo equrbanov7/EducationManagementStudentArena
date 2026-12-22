@@ -139296,3 +139296,7 @@ msgstr "Erneute Prüfungschance (Midterm und Final) oder 25%%-Wiederholungsprüf
 msgctxt "registrar.retake"
 msgid "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — tələbə üçün ödənişsiz 25% müraciəti açılır. Əsas sənəd varsa, əlavə edin (məcburi deyil)."
 msgstr "Es gibt keinen 25%-Antrag mit bestätigter Zahlung — für die Studierenden wird ein unbezahlter 25%-Antrag eröffnet. Falls vorhanden, fügen Sie einen Nachweis bei (nicht erforderlich)."
+
+msgctxt "accounts.exam_chance"
+msgid "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB."
+msgstr "Kopie der Anordnung, des Antrags oder des Beschlusses — PDF, Word, JPG oder PNG, höchstens 10 MB."
