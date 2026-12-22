@@ -15,7 +15,7 @@ Django==5.2.20  # security: 2026-12-12 CVE-2026-132092/115868/125673 (+6) — ə
 # deyil, floor: Dockerfile.prod `pip install --upgrade setuptools` ilə ən
 # yenisini qurur, floor isə lokal venv/CI-də köhnə versiyanı keçirmir.
 setuptools>=84.1.0
-sqlparse==0.6.0  # security: PYSEC-2026-3696..3699
+sqlparse==0.6.1  # security: PYSEC-2026-3696..3699, CVE-2026-112307
 asgiref==3.11.0
 tzdata==2025.2
 typing_extensions==4.15.0
@@ -103,7 +103,7 @@ django-csp==4.0
 # ═══════════════════════════════════════════════════════════════════════════
 python-docx==1.2.0
 lxml==6.1.0
-pypdf==6.21.4           # PDF mətn çıxarışı (imtahan suallarının PDF-dən import edilməsi) — 6.21.2: CVE-2026-115572/115580/115585 (PDF DoS) qapanır
+pypdf==7.2.0            # PDF mətn çıxarışı (imtahan suallarının PDF-dən import edilməsi) — 6.21.2: CVE-2026-115572/115580/115585, 7.2.0: CVE-2026-150312 (PDF DoS) qapanır
 PyMuPDF==1.24.14       # PDF layout/anchor analizi, annotation cavabları, OCR geometry və source-faithful render
 
 # ═══════════════════════════════════════════════════════════════════════════
