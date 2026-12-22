@@ -135637,11 +135637,11 @@ msgstr ""
 
 msgctxt "monitoring.ipblocks"
 msgid "+{count} daha"
-msgstr "+{count} daha"
+msgstr "+{count} tane daha"
 
 msgctxt "monitoring.ipblocks"
 msgid "24 saat"
-msgstr "24 saat"
+msgstr "Son 24 saat"
 
 msgctxt "monitoring.ipblocks"
 msgid "Aktiv"
@@ -135649,7 +135649,7 @@ msgstr "Aktif"
 
 msgctxt "monitoring.ipblocks"
 msgid "Alıcı: {person}"
-msgstr "Alıcı: {person}"
+msgstr "Gönderilen kişi: {person}"
 
 msgctxt "monitoring.ipblocks"
 msgid "Avtomatik"
@@ -135774,7 +135774,7 @@ msgstr "Son engel"
 
 msgctxt "monitoring.ipblocks"
 msgid "Sıfırla"
-msgstr "Sıfırla"
+msgstr "Temizle"
 
 msgctxt "monitoring.ipblocks"
 msgid "Xəbərdarlıq"
@@ -135950,7 +135950,7 @@ msgstr "İki adımlı giriş"
 
 msgctxt "accounts.rim.modal"
 msgid "Sıfırla"
-msgstr "Sıfırla"
+msgstr "Sıfırlamayı yap"
 
 msgctxt "accounts.rim.modal"
 msgid ""
@@ -136167,3 +136167,11 @@ msgstr "bütünleme puanı"
 msgctxt "registrar.legacy_grade_review"
 msgid "yekun bal"
 msgstr "sonuç puanı"
+
+msgctxt "core.runtime_settings"
+msgid "Data mərkəzi IP-lərini ilk şübhəli hadisədə blokla"
+msgstr "Veri merkezi IP'lerini ilk şüpheli olayda engelle"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda bulud/hostinq serverlərindən (AWS, Google Cloud, Azure, Hetzner və s.) gələn ünvan ilk şübhəli sorğuda (kəşfiyyat skanı, zərərli sorğu, «admin» girişi, parol çiləmə) dərhal müvəqqəti bloklanır. Adi sorğular (məs. VPN ilə daxil olan tələbə) bloklanmır; universitet şəbəkəsi heç vaxt bloklanmır. Söndürüləndə belə ünvanlar da adi xal qaydası ilə yoxlanır."
+msgstr "Açıkken bulut/barındırma sunucularından (AWS, Google Cloud, Azure, Hetzner vb.) gelen adres ilk şüpheli istekte (keşif taraması, zararlı istek, «admin» girişi, parola püskürtme) hemen geçici olarak engellenir. Normal istekler (ör. VPN ile bağlanan öğrenci) engellenmez; üniversite ağı asla engellenmez. Kapalıyken bu adresler de olağan puan kuralıyla denetlenir."

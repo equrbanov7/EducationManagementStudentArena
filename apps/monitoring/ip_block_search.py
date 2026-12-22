@@ -136,8 +136,11 @@ def _visible_ids(user_ids, scope) -> set[int]:
 
 def _places(user_ids, scope) -> dict[int, str]:
     """Tələbə üçün akademik qrup, əməkdaş üçün bölmə; yoxdursa rol adı."""
+    from django.apps import apps as django_apps
+
     from apps.organizations.models import Membership
-    from apps.registrar.models import StudentAcademicRecord
+
+    StudentAcademicRecord = django_apps.get_model("registrar", "StudentAcademicRecord")
 
     from .ip_detail import _roles
 
@@ -231,7 +234,9 @@ def _name_matches(query: str, user_ids) -> set[int] | None:
 def _group_members(group: str, user_ids) -> set[int] | None:
     if not group:
         return None
-    from apps.registrar.models import StudentAcademicRecord
+    from django.apps import apps as django_apps
+
+    StudentAcademicRecord = django_apps.get_model("registrar", "StudentAcademicRecord")
 
     try:
         records = StudentAcademicRecord.objects.filter(group_id=group, student_id__in=user_ids)

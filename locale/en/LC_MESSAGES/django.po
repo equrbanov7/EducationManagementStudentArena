@@ -137155,3 +137155,11 @@ msgstr "resit score"
 msgctxt "registrar.legacy_grade_review"
 msgid "yekun bal"
 msgstr "final score"
+
+msgctxt "core.runtime_settings"
+msgid "Data mərkəzi IP-lərini ilk şübhəli hadisədə blokla"
+msgstr "Block data-centre IPs on the first suspicious event"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda bulud/hostinq serverlərindən (AWS, Google Cloud, Azure, Hetzner və s.) gələn ünvan ilk şübhəli sorğuda (kəşfiyyat skanı, zərərli sorğu, «admin» girişi, parol çiləmə) dərhal müvəqqəti bloklanır. Adi sorğular (məs. VPN ilə daxil olan tələbə) bloklanmır; universitet şəbəkəsi heç vaxt bloklanmır. Söndürüləndə belə ünvanlar da adi xal qaydası ilə yoxlanır."
+msgstr "When on, an address from cloud/hosting servers (AWS, Google Cloud, Azure, Hetzner, etc.) is temporarily blocked at once on its first suspicious request (reconnaissance scan, malicious request, «admin» sign-in, password spraying). Ordinary requests (e.g. a student connecting via VPN) are not blocked; the university network is never blocked. When off, such addresses follow the usual points rule."

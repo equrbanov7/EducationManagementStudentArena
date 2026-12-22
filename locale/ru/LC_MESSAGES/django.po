@@ -137377,3 +137377,11 @@ msgstr "балл пересдачи"
 msgctxt "registrar.legacy_grade_review"
 msgid "yekun bal"
 msgstr "итоговый балл"
+
+msgctxt "core.runtime_settings"
+msgid "Data mərkəzi IP-lərini ilk şübhəli hadisədə blokla"
+msgstr "Блокировать IP дата-центров при первом подозрительном событии"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda bulud/hostinq serverlərindən (AWS, Google Cloud, Azure, Hetzner və s.) gələn ünvan ilk şübhəli sorğuda (kəşfiyyat skanı, zərərli sorğu, «admin» girişi, parol çiləmə) dərhal müvəqqəti bloklanır. Adi sorğular (məs. VPN ilə daxil olan tələbə) bloklanmır; universitet şəbəkəsi heç vaxt bloklanmır. Söndürüləndə belə ünvanlar da adi xal qaydası ilə yoxlanır."
+msgstr "Если включено, адрес с облачных/хостинговых серверов (AWS, Google Cloud, Azure, Hetzner и др.) сразу временно блокируется при первом подозрительном запросе (разведывательное сканирование, вредоносный запрос, вход как «admin», перебор паролей). Обычные запросы (например, студент через VPN) не блокируются; сеть университета никогда не блокируется. Если выключено, такие адреса проверяются по обычному правилу баллов."

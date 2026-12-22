@@ -31,8 +31,11 @@ SEVERITY_WARNING = "warning"
 
 
 def _org_population(organization):
+    from django.apps import apps as django_apps
+
     from apps.organizations.models import Membership
-    from apps.registrar.models import StudentAcademicRecord
+
+    StudentAcademicRecord = django_apps.get_model("registrar", "StudentAcademicRecord")
 
     members = Membership.objects.filter(organization=organization, is_active=True).values("user_id")
     students = StudentAcademicRecord.objects.filter(organization=organization, is_active=True).values("student_id")

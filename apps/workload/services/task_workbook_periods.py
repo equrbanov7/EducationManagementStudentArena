@@ -21,10 +21,10 @@ QAYDA
 
 from __future__ import annotations
 
+from django.apps import apps as django_apps
 from django.db.models import Exists, OuterRef
 
 from apps.organizations.models import AcademicPeriod
-from apps.registrar.models import CourseOffering
 from apps.workload.services.plan_calendar import _rank
 from apps.workload.services.task_workbook_parsing import PERIODS, period_dates
 
@@ -33,7 +33,7 @@ def find_season_period(organization, academic_year: str, season: str):
     """(tədris ili, fəsil) üzrə MÖVCUD dövr və ya ``None`` — adından asılı olmayaraq."""
     year = AcademicPeriod.format_year(academic_year)
     candidates = AcademicPeriod.objects.filter(organization=organization, academic_year__startswith=year[:4]).annotate(
-        has_offerings=Exists(CourseOffering.objects.filter(period=OuterRef("pk")))
+        has_offerings=Exists(django_apps.get_model("registrar", "CourseOffering").objects.filter(period=OuterRef("pk")))
     )
     ranked = []
     for period in candidates:

@@ -138510,7 +138510,7 @@ msgstr "24 Stunden"
 
 msgctxt "monitoring.ipblocks"
 msgid "Aktiv"
-msgstr "Aktiv"
+msgstr "Aktiv (gesperrt)"
 
 msgctxt "monitoring.ipblocks"
 msgid "Alıcı: {person}"
@@ -139048,3 +139048,11 @@ msgstr "Wiederholungsnote"
 msgctxt "registrar.legacy_grade_review"
 msgid "yekun bal"
 msgstr "Endnote"
+
+msgctxt "core.runtime_settings"
+msgid "Data mərkəzi IP-lərini ilk şübhəli hadisədə blokla"
+msgstr "Rechenzentrums-IPs beim ersten verdächtigen Ereignis sperren"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda bulud/hostinq serverlərindən (AWS, Google Cloud, Azure, Hetzner və s.) gələn ünvan ilk şübhəli sorğuda (kəşfiyyat skanı, zərərli sorğu, «admin» girişi, parol çiləmə) dərhal müvəqqəti bloklanır. Adi sorğular (məs. VPN ilə daxil olan tələbə) bloklanmır; universitet şəbəkəsi heç vaxt bloklanmır. Söndürüləndə belə ünvanlar da adi xal qaydası ilə yoxlanır."
+msgstr "Wenn aktiviert, wird eine Adresse von Cloud-/Hosting-Servern (AWS, Google Cloud, Azure, Hetzner usw.) beim ersten verdächtigen Request (Erkundungsscan, schädlicher Request, «admin»-Anmeldung, Passwort-Spraying) sofort vorübergehend gesperrt. Normale Requests (z. B. Studierende über VPN) werden nicht gesperrt; das Universitätsnetz wird nie gesperrt. Wenn deaktiviert, gilt für solche Adressen die übliche Punkteregel."

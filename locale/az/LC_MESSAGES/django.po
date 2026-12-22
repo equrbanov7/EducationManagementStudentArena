@@ -136268,3 +136268,11 @@ msgstr "təkrar imtahan balı"
 msgctxt "registrar.legacy_grade_review"
 msgid "yekun bal"
 msgstr "yekun bal"
+
+msgctxt "core.runtime_settings"
+msgid "Data mərkəzi IP-lərini ilk şübhəli hadisədə blokla"
+msgstr "Data mərkəzi IP-lərini ilk şübhəli hadisədə blokla"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda bulud/hostinq serverlərindən (AWS, Google Cloud, Azure, Hetzner və s.) gələn ünvan ilk şübhəli sorğuda (kəşfiyyat skanı, zərərli sorğu, «admin» girişi, parol çiləmə) dərhal müvəqqəti bloklanır. Adi sorğular (məs. VPN ilə daxil olan tələbə) bloklanmır; universitet şəbəkəsi heç vaxt bloklanmır. Söndürüləndə belə ünvanlar da adi xal qaydası ilə yoxlanır."
+msgstr "Yandırılanda bulud/hostinq serverlərindən (AWS, Google Cloud, Azure, Hetzner və s.) gələn ünvan ilk şübhəli sorğuda (kəşfiyyat skanı, zərərli sorğu, «admin» girişi, parol çiləmə) dərhal müvəqqəti bloklanır. Adi sorğular (məs. VPN ilə daxil olan tələbə) bloklanmır; universitet şəbəkəsi heç vaxt bloklanmır. Söndürüləndə belə ünvanlar da adi xal qaydası ilə yoxlanır."
