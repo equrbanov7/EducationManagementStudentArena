@@ -264,12 +264,7 @@ def application_for_attempt(*, student, subject_id, organization, attempt):
     if not getattr(getattr(attempt, "exam", None), "is_retake", False):
         # «Təkrar imtahan (25%)» növündə qeyd imtahanın özünə bağlıdır: kəsr eyni adlı dublikat kartda ola bilər.
         grants = grants.filter(application__subject_id=subject_id)
-    grant = (
-        grants
-        .select_related("application")
-        .order_by("-created_at")
-        .first()
-    )
+    grant = grants.select_related("application").order_by("-created_at").first()
     return grant.application if grant is not None else None
 
 

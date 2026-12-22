@@ -134,6 +134,12 @@ class RetakeExamTests(MidtermPeriodFixture, TestCase):
         # Dövr bitib, qrup yoldaşının balı var, onunki yoxdur → görünür, seçilmir.
         self.assertIn("əsas imtahan balı", self.rows()[self.second.student_id]["block"])
 
+    def test_cabinet_notice_says_resit(self):
+        from apps.exams.services.center_exams import cabinet_center_notice
+
+        self.assertIn("25% təkrar imtahandır", cabinet_center_notice(Exam(exam_type_extended="final", is_retake=True)))
+        self.assertIn("final imtahanıdır", cabinet_center_notice(Exam(exam_type_extended="final")))
+
     def test_opening_list_does_not_write(self):
         with bypass_rls():
             AssessmentScheme.objects.filter(offering=self.offering).delete()

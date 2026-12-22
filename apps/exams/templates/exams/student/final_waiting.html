@@ -49,7 +49,7 @@ səhifə «tullanmır».{% endcomment %}
         </div>
         <span class="fexc-kind{% if entry_kind == "midterm" %} fexc-kind--midterm{% endif %}">
           <i class="fas fa-file-signature" aria-hidden="true"></i>
-          {% if entry_kind == "midterm" %}{% trans "Midterm imtahanı" context "exams.template.final_gate" %}{% else %}{% trans "Final imtahanı" context "exams.template.final_gate" %}{% endif %}
+          {% if entry_kind == "midterm" %}{% trans "Midterm imtahanı" context "exams.template.final_gate" %}{% else %}{% if exam.is_retake %}{{ exam.get_exam_type_extended_display }}{% else %}{% trans "Final imtahanı" context "exams.template.final_gate" %}{% endif %}{% endif %}
         </span>
       </header>
 

@@ -217,9 +217,16 @@ def _collect_assigned_tasks(request, filter_type=None, search=None):
             else:
                 state = "open"
 
+            type_display, kind = exam.get_exam_type_display(), f"İmtahan - {exam.get_exam_type_display()}"
+            if exam.is_retake:
+                # 25% imtahanı: tələbə kartda bunun təkrar imtahan olduğunu və fənnini görür (sahib 2026-12-22).
+                retake_label = exam.get_exam_type_extended_display()
+                type_display = f"{retake_label} · {type_display}"
+                kind = " · ".join(filter(None, (retake_label, exam.subject.name if exam.subject_id else "")))
+
             extra = {
                 "exam_slug": exam.slug,
-                "exam_type_display": exam.get_exam_type_display(),
+                "exam_type_display": type_display,
                 "exam_total_duration_minutes": exam.total_duration_minutes,
                 "exam_start_at": exam.start_datetime,
                 "exam_end_at": exam.end_datetime,
@@ -258,7 +265,7 @@ def _collect_assigned_tasks(request, filter_type=None, search=None):
             append_item(
                 category="exams",
                 title=display_exam_title(exam),
-                kind=f"İmtahan - {exam.get_exam_type_display()}",
+                kind=kind,
                 icon=_standard_item_type_meta("exams")[1],
                 detail_url=_append_query_params(
                     reverse("exams:start_exam", kwargs={"slug": exam.slug}),

@@ -25,6 +25,20 @@ ENTRIES = {
             "Durchgefallenen gewählt.",
         ),
     },
+    "exams.center_exams": {
+        "Bu, 25% təkrar imtahandır. İmtahan yalnız təyin olunmuş vaxt aralığında, imtahan giriş səhifəsindən "
+        "istifadəçi adı və PIN ilə verilir. Bir cəhdiniz var; əsas imtahan balınız dəyişmir.": (
+            "This is a 25% resit exam. It is taken only within the scheduled time, from the exam entry page, with "
+            "your username and PIN. You have one attempt; your main exam score does not change.",
+            "Это повторный экзамен 25%. Он сдаётся только в назначенное время, на странице входа в экзамен, по имени "
+            "пользователя и PIN. У вас одна попытка; балл основного экзамена не меняется.",
+            "Bu, %25 telafi sınavıdır. Yalnızca belirlenen saat aralığında, sınav giriş sayfasından kullanıcı adı ve "
+            "PIN ile yapılır. Tek hakkınız var; ana sınav puanınız değişmez.",
+            "Dies ist eine 25%-Wiederholungsprüfung. Sie wird nur im festgelegten Zeitraum über die Prüfungs-"
+            "Anmeldeseite mit Benutzername und PIN abgelegt. Sie haben einen Versuch; das Ergebnis der Hauptprüfung "
+            "bleibt unverändert.",
+        ),
+    },
     "exams.form.exam.error": {
         "Tələbə seçimi düzgün deyil.": (
             "The student selection is not valid.",

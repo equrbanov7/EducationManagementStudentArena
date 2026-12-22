@@ -130,6 +130,12 @@ def _retake_score(result):
     return result["resit"].resit_score if result["resit_done"] else None
 
 
+def _period_label(period) -> str:
+    """«2025/2026 Yaz» — köhnə dövrlərin adında tədris ili yoxdur."""
+    year = period.academic_year or ""
+    return period.name if not year or year in period.name else f"{year} {period.name}"
+
+
 def _build_row(enrollment, result, *, failed, applications, limit) -> dict:
     active = next((a for a in applications if a.status in RETAKE_ACTIVE_STATUSES), None)
     legacy = _legacy_retake(result, applications)
@@ -152,7 +158,7 @@ def _build_row(enrollment, result, *, failed, applications, limit) -> dict:
         "name": (student.get_full_name() or "").strip() or student.username,
         "username": student.username,
         "group": getattr(enrollment.offering.group, "name", "") or "",
-        "period": enrollment.offering.period.name,
+        "period": _period_label(enrollment.offering.period),
         "subject_code": enrollment.offering.subject.code,
         "exam_score": result["exam_score"],
         "retake_score": _retake_score(result),

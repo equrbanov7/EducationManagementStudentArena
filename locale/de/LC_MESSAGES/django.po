@@ -139188,3 +139188,7 @@ msgstr "Kein Ergebnis der Hauptprüfung"
 msgctxt "registrar.retake_exam"
 msgid "Əvvəlcə əsas imtahan balı yazılmalıdır."
 msgstr "Zuerst muss das Ergebnis der Hauptprüfung eingetragen werden."
+
+msgctxt "exams.center_exams"
+msgid "Bu, 25% təkrar imtahandır. İmtahan yalnız təyin olunmuş vaxt aralığında, imtahan giriş səhifəsindən istifadəçi adı və PIN ilə verilir. Bir cəhdiniz var; əsas imtahan balınız dəyişmir."
+msgstr "Dies ist eine 25%-Wiederholungsprüfung. Sie wird nur im festgelegten Zeitraum über die Prüfungs-Anmeldeseite mit Benutzername und PIN abgelegt. Sie haben einen Versuch; das Ergebnis der Hauptprüfung bleibt unverändert."

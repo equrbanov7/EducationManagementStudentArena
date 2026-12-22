@@ -143,7 +143,10 @@ def is_document_based(application) -> bool:
     """Ödənişsiz, sənədlə imtahana buraxılmış 25 % müraciəti (ödənişli müraciətdə ``payment_verified_at`` doludur)."""
     if application is None or application.kind != RetakeKind.RETAKE_25 or application.payment_verified_at:
         return False
-    return (application.eligibility or {}).get(BASIS_KEY) in {BASIS, BASIS_EXAM} or application.status in CONSUMED_STATUSES
+    return (application.eligibility or {}).get(BASIS_KEY) in {
+        BASIS,
+        BASIS_EXAM,
+    } or application.status in CONSUMED_STATUSES
 
 
 def _create(enrollment, row, *, actor, note, request, basis=BASIS) -> RetakeApplication:

@@ -104,6 +104,12 @@ def cabinet_center_notice(exam) -> str:
             "Bu, midterm imtahanıdır. İmtahana imtahan zalında /exams/midterm/ ünvanından istifadəçi adı və PIN ilə "
             "daxil olun. Kabinetdən birbaşa başlamaq mümkün deyil.",
         )
+    if exam.is_retake:
+        return pgettext(
+            _CTX,
+            "Bu, 25% təkrar imtahandır. İmtahan yalnız təyin olunmuş vaxt aralığında, imtahan giriş səhifəsindən "
+            "istifadəçi adı və PIN ilə verilir. Bir cəhdiniz var; əsas imtahan balınız dəyişmir.",
+        )
     return pgettext(
         _CTX,
         "Bu, final imtahanıdır. İmtahan yalnız təyin olunmuş vaxt aralığında, imtahan giriş səhifəsindən "

@@ -10,7 +10,7 @@ language (ortaq _language_step.html), accept_rules; «Geri» `formnovalidate`. K
       <header class="fexc-gate-head">
         <span class="fexc-kind{% if entry_is_midterm %} fexc-kind--midterm{% endif %}">
           <i class="fas fa-file-signature" aria-hidden="true"></i>
-          {% if entry_is_midterm %}{% trans "Midterm imtahanı" context "exams.template.final_gate" %}{% else %}{% trans "Final imtahanı" context "exams.template.final_gate" %}{% endif %}
+          {% if entry_is_midterm %}{% trans "Midterm imtahanı" context "exams.template.final_gate" %}{% else %}{% if exam.is_retake %}{{ exam.get_exam_type_extended_display }}{% else %}{% trans "Final imtahanı" context "exams.template.final_gate" %}{% endif %}{% endif %}
         </span>
         <h2 id="fexc-modal-title" class="fexc-title" tabindex="-1">{{ exam.title }}</h2>
         <p class="fexc-sub">

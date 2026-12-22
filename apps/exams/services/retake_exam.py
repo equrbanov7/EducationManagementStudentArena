@@ -151,9 +151,7 @@ def validate_selection(organization, subject_id, student_ids, *, exam=None) -> t
     fresh = wanted - existing
     if not fresh:
         return [], ""
-    rows = {
-        row["student_id"]: row for row in failed_rows(organization, subject_id, exam=exam, student_ids=list(fresh))
-    }
+    rows = {row["student_id"]: row for row in failed_rows(organization, subject_id, exam=exam, student_ids=list(fresh))}
     if fresh - set(rows):
         return [], pgettext(_CTX, "Seçilmiş tələbələrdən biri bu fəndən kəsilənlər siyahısında deyil.")
     blocked = [row for row in rows.values() if row["block"]]
