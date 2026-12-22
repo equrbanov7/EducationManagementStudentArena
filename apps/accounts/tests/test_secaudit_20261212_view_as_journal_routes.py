@@ -72,6 +72,7 @@ REVIEWED_NOT_MARK_WRITES = frozenset(
         "exams:final_exam_waiting",
         "exams:final_ticket_state",
         "exams:restore_exam",
+        "exams:retake_failed_students",  # GET-only siyahı: 25% imtahanının seçicisi (2026-12-23)
         "exams:teacher_exam_results",
         "exams:toggle_exam_results_visibility",
         "registrar:final_sheet_xlsx",
