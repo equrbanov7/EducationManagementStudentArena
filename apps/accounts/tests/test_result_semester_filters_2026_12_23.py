@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import datetime
+import io
 from decimal import Decimal
 from unittest import mock
 
@@ -18,6 +19,8 @@ from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+
+from openpyxl import load_workbook
 
 from apps.accounts.models import ProfileRole
 from apps.appeals.models import Appeal
@@ -188,6 +191,18 @@ class ResultSemesterFiltersTest(MidtermPeriodFixture, TestCase):
 
     def _teacher_sees_online(self):
         return "Alqoritmlər 25%" in [row[0] for row in self.results(self.teacher)[1]]
+
+    def test_center_downloads_filtered_excel(self):
+        client = Client(REMOTE_ADDR="10.0.2.50")
+        client.force_login(self.center)
+        url = reverse("accounts:review_results_export")
+        response = client.get(url, {"evaluated_stage": "retake_25", "evaluated_year": SPRING})
+        self.assertEqual(response.status_code, 200)
+        book = load_workbook(io.BytesIO(response.content))
+        text = " ".join(str(cell) for sheet in book for row in sheet.iter_rows(values_only=True) for cell in row)
+        self.assertIn("Təkrar imtahan (25%)", text)
+        client.force_login(self.first.student)
+        self.assertEqual(client.get(url).status_code, 302)
 
     # ── «Apellyasiyalar» ────────────────────────────────────────────────────
     def appeals(self, **params):

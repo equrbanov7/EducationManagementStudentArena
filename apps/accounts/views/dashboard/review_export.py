@@ -1,6 +1,6 @@
 """«Dəyərləndirilmiş nəticələr» — Excel ixracı (sahib 2026-10-27).
 
-İcazə qapısı ``review_results`` ilə EYNİDİR (``can_review_submissions`` + bölmə icazəli olmalıdır);
+İcazə qapısı bölmənin özü ilə EYNİDİR (``allowed_sections``): səhifəni görən faylı da yükləyir;
 sətirlər eyni kollektorun əhatə və süzgəclərindədir, səhifələməsiz; qrup vərəqlərində fənn üzrə sıralanır.
 Sütunlar imtahanın öz nəticə səhifəsinin ixracı ilə eynidir (``apps.exams.public.build_results_xlsx``).
 """
@@ -27,7 +27,8 @@ def review_results_export(request):
 
     profile = getattr(request.user, "profile", None)
     capabilities = _role_capabilities(request.user, profile)
-    if not capabilities["can_review_submissions"] or "review-results" not in capabilities["allowed_sections"]:
+    # 2026-12-23: müəllim olmayan İmtahan Mərkəzi də səhifəni görür — «Excel-ə yüklə» onu geri qaytarırdı.
+    if "review-results" not in capabilities["allowed_sections"]:
         messages.error(request, pgettext_lazy("accounts.pending_review.message", "teacher_only"))
         return redirect("accounts:profile")
 

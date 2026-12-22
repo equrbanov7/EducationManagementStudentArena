@@ -41,6 +41,7 @@ def _task_row(item, patronymics):
         "title": item.get("title") or "",
         "subject": item.get("subject_title") or "",
         "kind": _type_label(item),
+        "category": str(item.get("exam_category_label") or ""),
         "score": _score_value(item.get("score_display")),
         "checked_by": "" if evaluator == "-" else evaluator,
         "checked_at": item.get("reviewed_at"),
@@ -73,6 +74,8 @@ def build_review_export_rows(items) -> list[dict]:
         if item.get("attempt") is not None:
             row = exam_rows.get(item["attempt_id"])
             if row is not None:
+                if item.get("exam_category_label"):  # 25% şansı ilə verilmiş adi final da «25%» yazılır
+                    row["category"] = str(item["exam_category_label"])
                 rows.append(row)
             continue
         rows.append(_task_row(item, patronymics))
