@@ -44,3 +44,14 @@ def purge_stale_otps_task() -> int:
     if deleted:
         logger.info("accounts.purge_stale_otps: %d sətir silindi", deleted)
     return deleted
+
+
+@shared_task(name="accounts.purge_stale_login_devices", ignore_result=True)
+def purge_stale_login_devices_task() -> int:
+    """180 gün görünməyən «tanınan giriş cihazı» sətirləri (gecəlik; sahib 2026-12-22)."""
+    from .new_device_notice import purge_stale_devices
+
+    deleted = purge_stale_devices(scope=_worker_scope)
+    if deleted:
+        logger.info("accounts.purge_stale_login_devices: %d sətir silindi", deleted)
+    return deleted

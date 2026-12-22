@@ -67,6 +67,8 @@ ALLOWED_ACTIONS = frozenset(
         "unarchive_staff",
         # Sahib 2026-12-02: «FİN başqa hesabdadır» → FİN-i bu hesaba köçür (``services/rim/fin_move.py``).
         "move_fin",
+        # Sahib 2026-12-22: «İki addımlı giriş»i sıfırla (``services/rim/two_step.py``).
+        "reset_two_step",
     }
 )
 

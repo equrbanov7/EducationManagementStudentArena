@@ -15,6 +15,7 @@ from core.rate_limit import clear_rate_limit, is_rate_limited, normalize_rate_id
 from core.security_metrics import record_security_event
 from core.utils import get_auth_otp_expiry_minutes, get_auth_otp_expiry_seconds, get_client_ip
 
+from ... import new_device_notice
 from ...forms import CustomLoginForm, CustomPasswordResetForm, OTPPasswordResetCodeForm, OTPPasswordResetConfirmForm
 from ...middleware import POST_LOGIN_REDIRECT_GUARD_SESSION_KEY
 from ...services import get_otp_timer_context
@@ -331,6 +332,8 @@ class CustomLoginView(LoginView):
         # Sahib 2026-12-08: «Məni yadda saxla» — ``login()`` sessiyanı yenilədikdən SONRA; ilk giriş / admin OTP
         # addımları eyni sessiyada gedir, qeyd onlardan keçir. Superadmin qaçış yolunda ``cleaned_data`` yoxdur.
         apply_remember(self.request, form.get_user(), bool(getattr(form, "cleaned_data", {}).get("remember_me")))
+        # Sahib 2026-12-22: tanınmayan cihazdan girişdə hesab sahibinə sistem bildirişi (``new_device_notice``).
+        new_device_notice.on_login(self.request, form.get_user(), device_id=_get_auth_device_id(self.request))
         return response
 
 

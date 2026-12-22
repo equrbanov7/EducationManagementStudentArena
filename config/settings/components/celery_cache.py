@@ -219,6 +219,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "accounts.purge_stale_otps",
         "schedule": crontab(hour=3, minute=45),
     },
+    # Sahib 2026-12-22: «yeni cihazdan giriş» bildirişinin cihaz yaddaşı — 180 gün görünməyən cihaz unudulur.
+    "accounts-purge-stale-login-devices": {
+        "task": "accounts.purge_stale_login_devices",
+        "schedule": crontab(hour=3, minute=47),
+    },
     "notifications-purge-old": {
         "task": "notifications.purge_old",
         "schedule": crontab(hour=3, minute=50),

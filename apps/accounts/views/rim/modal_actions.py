@@ -23,6 +23,8 @@ MODAL_ACTIONS = frozenset(
         "archive_staff",
         "unarchive_staff",
         "move_fin",
+        # Sahib 2026-12-22: «İki addımlı giriş»i sıfırla (``services/rim/two_step.py``).
+        "reset_two_step",
     }
 )
 
@@ -104,6 +106,15 @@ def run_modal_action(action, actor, target, payload, *, request=None, reason="")
 
         result = fin_move.move_fin(actor, target, fin=payload.get("fin"), reason=reason, request=request)
         return pgettext(_CTX, "FİN bu hesaba köçürüldü; əvvəlki hesabdan silindi."), {"fin_move_result": result}
+
+    if action == "reset_two_step":
+        from apps.accounts.services.rim import two_step
+
+        result = two_step.reset(actor, target, reason=reason, request=request)
+        message = pgettext(
+            _CTX, "İki addımlı giriş sıfırlandı. Şəxs növbəti kənardan girişdə telefondakı tətbiqi yenidən qoşacaq."
+        )
+        return message, {"two_step_result": result}
 
     if action == "archive_staff":
         result = staff_archive.archive(actor, target, reason=reason, request=request)

@@ -65,16 +65,7 @@ class Command(BaseCommand):
 
 
 def _end_user_sessions(user_pk) -> int:
-    """İstifadəçinin bütün aktiv sessiyalarını bitirir (``security_shield --revoke-sessions`` ilə eyni üsul)."""
-    from django.conf import settings
-    from django.contrib.sessions.models import Session
-    from django.utils import timezone
-    from django.utils.module_loading import import_string
+    """İstifadəçinin bütün aktiv sessiyaları bitir — RİM kartının «Sıfırla» düyməsi ilə eyni funksiya (2026-12-22)."""
+    from apps.accounts.services.rim.two_step import end_user_sessions
 
-    store_class = import_string(settings.SESSION_ENGINE + ".SessionStore")
-    ended = 0
-    for session in Session.objects.filter(expire_date__gt=timezone.now()).iterator(chunk_size=2000):
-        if str(session.get_decoded().get("_auth_user_id")) == str(user_pk):
-            store_class(session_key=session.session_key).delete()
-            ended += 1
-    return ended
+    return end_user_sessions(user_pk)

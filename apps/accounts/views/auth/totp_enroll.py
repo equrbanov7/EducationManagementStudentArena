@@ -1,6 +1,6 @@
 """«İki addımlı təsdiqi qoşmaq» — Authenticator (QR + təsdiq kodu) qoşulması (sərtləşdirmə 2026-12-19, sahib qərarı).
 
-Kim: superadmin və RİM rəhbəri (``outside_totp.requirement_for``). Addımlar (``step``):
+Kim: superadmin, RİM rəhbəri və bal dəyişə bilən rollar (``outside_totp.requirement_for``; 2026-12-22). Addımlar (``step``):
 
 * ``blocked`` — superadmin kənardan, qoşulmayıb: izah + çıxış (qoşulma YALNIZ universitet şəbəkəsindən);
 * ``email`` — RİM rəhbəri kənardan, ilk dəfə: əvvəl hesabın e-poçtuna gələn kod (PLAT-05 servisləri, məqsəd
@@ -195,7 +195,8 @@ def totp_enroll_view(request):
         if step == "email" and has_email and action == "send_email":
             _send_email(request, user, announce=True)
         return redirect("accounts:totp_enroll")
-    context = {"step": step, "has_email": has_email, "is_external": external}
+    # Sahib 2026-12-22: bal dəyişə bilən rollara «niyə» sadə dillə izah olunur (superadmin üçün yox).
+    context = {"step": step, "has_email": has_email, "is_external": external, "show_reason": not is_sa}
     if step == "email" and has_email:
         if not _flag(request, EMAIL_SENT_KEY, user):
             _send_email(request, user, announce=False)

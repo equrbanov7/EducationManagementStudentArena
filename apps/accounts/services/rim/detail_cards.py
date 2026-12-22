@@ -1,4 +1,5 @@
-"""RİM detal kartının 2026-11-04 blokları — «Vəzifə və bölmə», «Məzun et», «Arxivə göndər / Arxivdən çıxar».
+"""RİM detal kartının 2026-11-04 blokları — «Vəzifə və bölmə», «Məzun et», «Arxivə göndər / Arxivdən çıxar»;
+2026-12-22 — «İki addımlı giriş».
 
 ``detail.serialize_detail`` sətri qurur; bu modul ona əlavə açarlar yazır (``detail.py`` 600 sətir büdcəsində
 qalsın deyə ayrıdır). Düymələrin görünməsi UI rahatlığıdır — FAKTİKİ qapı hər əməliyyatın öz servisindədir.
@@ -10,7 +11,7 @@ from urllib.parse import urlencode
 
 from django.urls import reverse
 
-from . import graduation, placement, staff_archive
+from . import graduation, placement, staff_archive, two_step
 from .policy import PERM_EDIT
 from .positions import position_options
 
@@ -26,6 +27,8 @@ def attach_cards(row: dict, user, actor, *, manageable: bool) -> None:
     if row["graduation"] is not None:
         row["graduation"]["registry_url"] = registry_url(actor, user)
     row["staff_archive"] = staff_archive.card(actor, user, manageable=manageable) if alive else None
+    # Sahib 2026-12-22: «İki addımlı giriş» vəziyyəti + sıfırlama (telefon itəndə).
+    row["two_step"] = two_step.card(actor, user, manageable=manageable) if alive else None
 
     actions = row["actions"]
     graduation_card = row["graduation"] or {}
@@ -35,6 +38,7 @@ def attach_cards(row: dict, user, actor, *, manageable: bool) -> None:
     actions["edit_record"] = bool(graduation_card.get("can_edit_records"))
     actions["archive_staff"] = bool(archive_card.get("can_archive"))
     actions["unarchive_staff"] = bool(archive_card.get("can_unarchive"))
+    actions["reset_two_step"] = bool((row["two_step"] or {}).get("can_reset"))
 
 
 def registry_url(actor, user) -> str:

@@ -56,6 +56,7 @@ GROUP_ICONS = {
     "at_risk": "bell",
     "courses": "award",
     "cabinet_film": "presentation",
+    "outside_totp": "shield-check",
 }
 DEFAULT_ICON = "sliders-horizontal"
 OVERVIEW_ICON = "layout-dashboard"

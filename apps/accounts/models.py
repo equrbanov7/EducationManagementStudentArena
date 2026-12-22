@@ -542,6 +542,7 @@ from .identity_models import (  # noqa: E402,F401
     AccountActivationEvidence,
     AccountRestoreEvidence,
 )
+from .login_device_models import KnownLoginDevice  # noqa: E402,F401
 from .otp_models import EmailOTP  # noqa: E402,F401
 from .pay_rate_models import PayRateArchiveReason, TeachingPayRate  # noqa: E402,F401
 from .remote_journal_access_models import RemoteJournalAccess  # noqa: E402,F401

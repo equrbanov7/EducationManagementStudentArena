@@ -174,6 +174,7 @@ class RuntimeSettingsTest(TestCase):
                 "courses",  # «Kurslar» — kurslarda sertifikat verilməsi (2026-12-09)
                 "surveys",  # «Sorğular» — nəticələrdə qrupları gizlət, anonimlik (2026-12-11)
                 "cabinet_film",  # «Məcburi video təlimat» — müddət, möhlət, rollar (2026-12-21)
+                "outside_totp",  # «Kənardan girişdə iki addımlı təsdiq» — bal dəyişə bilən rollar (2026-12-22)
             },
         )
 

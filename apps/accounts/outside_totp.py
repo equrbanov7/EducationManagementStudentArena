@@ -1,7 +1,8 @@
 """Kənardan giriş üçün iki addımlı təsdiq (Authenticator / TOTP) — sərtləşdirmə 2026-12-19, sahib qərarı.
 
-Kimə: superadmin (``core.permissions.is_superadmin_user``) və aktiv üzvlüyündə RİM rəhbəri (``ikt_rehber``) rolu
-olan hesab. Nə vaxt: sorğu universitet şəbəkəsindən KƏNARDAN gəlir (``core.network_zone.request_network_zone`` —
+Kimə: superadmin (``core.permissions.is_superadmin_user``), aktiv üzvlüyündə RİM rəhbəri (``ikt_rehber``) rolu olan
+hesab və (sahib 2026-12-22) bal dəyişə bilən rollar — dekanlıq, imtahan mərkəzi, kafedra müdiri, tədris şöbəsi və s.;
+siyahı «Sistem tənzimləmələri»ndədir (:mod:`apps.accounts.outside_totp_roles`). Müəllim və tələbə — heç vaxt. Nə vaxt: sorğu universitet şəbəkəsindən KƏNARDAN gəlir (``core.network_zone.request_network_zone`` —
 ``NETWORK_ZONE_ENFORCED``-dən ASILI DEYİL). Daxili zonada heç nə dəyişmir. Ayar: ``PRIVILEGED_OUTSIDE_TOTP_REQUIRED``
 (defolt açıq).
 
@@ -9,7 +10,7 @@ olan hesab. Nə vaxt: sorğu universitet şəbəkəsindən KƏNARDAN gəlir (``c
   :mod:`apps.accounts.privileged_login_otp`); TOTP qapısındakı hesab e-poçt qapısına düşmür.
 * Superadmin: ``NETWORK_ZONE_SUPERADMIN_OUTSIDE_TOTP`` (defolt açıq) olanda kənar zonada sərt rədd əvəzinə TOTP
   soruşulur; qoşulmayıbsa — «İki addımlı təsdiq qoşulmayıb» + çıxış (qoşulma YALNIZ daxili şəbəkədən).
-* RİM rəhbəri kənardan ilk dəfə: əvvəl e-poçt kodu, sonra QR + təsdiq (``views/auth/totp.py``).
+* RİM rəhbəri və bal rolları kənardan ilk dəfə: əvvəl e-poçt kodu, sonra QR + təsdiq (``views/auth/totp_enroll.py``).
 
 Vəziyyət (:func:`totp_gate_state`): ``none`` | ``need_code`` | ``need_enroll`` | ``enroll_blocked``. Təsdiq sessiyaya
 hesab id-si ilə yazılır (view-as altında ƏSL istifadəçi — ``network_zone.gate_actor``). «TOTP lazımdırmı» nəticəsi
@@ -43,16 +44,10 @@ def superadmin_outside_allowed() -> bool:
 
 
 def holds_totp_role(user) -> bool:
-    """Aktiv üzvlükdə RİM rəhbəri rolu (RLS-dən asılı olmadan — giriş qapısı tenant kontekstindən əvvəldir)."""
-    if user is None or not getattr(user, "pk", None):
-        return False
-    from apps.organizations.models import Membership
-    from core.rls import bypass_rls
+    """Aktiv üzvlükdə RİM rəhbəri və ya bal dəyişə bilən rol (sahib 2026-12-22 — :mod:`.outside_totp_roles`)."""
+    from .outside_totp_roles import holds_required_role
 
-    with bypass_rls():
-        return Membership.objects.filter(
-            user_id=user.pk, is_active=True, role__is_active=True, role__name__in=TOTP_ROLE_NAMES
-        ).exists()
+    return holds_required_role(user)
 
 
 def _is_superadmin(user) -> bool:

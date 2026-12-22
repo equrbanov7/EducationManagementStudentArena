@@ -7,7 +7,7 @@
 
     /** Səbəb MƏCBURİ olan (dağıdıcı) əməliyyatlar. */
     // QA 2026-09-05 (P2-15): parol sıfırlaması da audit izinə səbəb yazır.
-    var REASON_REQUIRED = { block: true, soft_delete: true, set_password: true };
+    var REASON_REQUIRED = { block: true, soft_delete: true, set_password: true, reset_two_step: true };
 
     function http() {
         return window.EMSCore && window.EMSCore.fetchJSON;
@@ -114,7 +114,8 @@
         restore: "confirm_restore",
         // Sahib 2026-11-04: müəllim / əməkdaş arxivi (səbəb istəyə bağlı — «keep it light»).
         archive_staff: "confirm_archive_staff",
-        unarchive_staff: "confirm_unarchive_staff"
+        unarchive_staff: "confirm_unarchive_staff",
+        reset_two_step: "confirm_reset_two_step"
     };
 
     var CONFIRM_TITLE_KEYS = {
@@ -124,7 +125,8 @@
         soft_delete: "soft_delete",
         restore: "restore",
         archive_staff: "archive_staff",
-        unarchive_staff: "unarchive_staff"
+        unarchive_staff: "unarchive_staff",
+        reset_two_step: "reset_two_step"
     };
 
     /** Təsdiq pəncərəsində «nə dəyişəcək» siyahısı (arxivdə deaktiv / bərpa olunacaq rollar). */

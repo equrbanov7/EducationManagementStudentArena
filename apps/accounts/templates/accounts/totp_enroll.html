@@ -32,6 +32,12 @@ View: apps/accounts/views/auth/totp_enroll.py.
         </div>
         {% endif %}
 
+        {% if show_reason %}
+        <p class="auth-subheading" data-totp-reason>
+            {% trans "Hesabınızla qiymət və imtahan balları dəyişdirilə bilər. Bal dəyişikliklərini qorumaq üçün universitet şəbəkəsindən kənardan girəndə parolla yanaşı telefonunuzdakı tətbiqin kodu da soruşulur. Universitet daxilində heç nə dəyişmir." context "accounts.outside_totp" %}
+        </p>
+        {% endif %}
+
         {% if step == "email" %}
             {% if has_email %}
             <p class="auth-subheading">

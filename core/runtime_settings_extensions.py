@@ -39,6 +39,8 @@ _MODULES = (
     "core.runtime_settings_cabinet_film",  # «Məcburi video təlimat» — müddət, möhlət, rollar (2026-12-21)
     "core.runtime_settings_coding",  # «exam»: praktiki (kod) imtahanlar aç/söndür (2026-12-19)
     "core.runtime_settings_shield",  # «login»: təkrar avtomatik bloklarda hesaba xəbərdarlıq (2026-12-22)
+    "core.runtime_settings_login_guard",  # «login»: yeni cihaz bildirişi; «outside_totp»: bal rolları (2026-12-22)
+    "core.runtime_settings_shield_datacenter",  # «login»: data mərkəzi IP-si ilk şübhəli hadisədə blok (2026-12-22)
 )
 
 

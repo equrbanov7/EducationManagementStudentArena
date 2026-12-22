@@ -299,6 +299,13 @@
                 a.unarchive_staff ? actButton("unarchive_staff", "primary", "unarchive_staff") : "",
                 a.unarchive_staff ? "" : arch.disabled_reason));
         }
+        // Sahib 2026-12-22: «İki addımlı giriş» — vəziyyət + sıfırlama (telefon itəndə / dəyişəndə).
+        var twoStep = user.two_step;
+        if (twoStep) {
+            tiles.push(tile("fa-mobile-screen-button", twoStep.enrolled ? "primary" : "warning", "two_step", "two_step",
+                a.reset_two_step ? actButton("reset_two_step", "warning", "reset_two_step") : "",
+                twoStep.status_text));
+        }
         if (a.archive_restore && document.querySelector("[data-rim-root] [data-archive-restore]")) {
             var archive = user.archive_restore || {};
             tiles.push(tile("fa-box-open", "primary", "archive_restore", "tile_archive_restore_desc",
