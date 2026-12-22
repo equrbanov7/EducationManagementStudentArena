@@ -137315,3 +137315,83 @@ msgstr "Semester"
 msgctxt "accounts.review_results"
 msgid "Bütün semestrlər"
 msgstr "All semesters"
+
+msgctxt "registrar.retake"
+msgid "Kağız üzərində təkrar imtahan"
+msgstr "Resit exam on paper"
+
+msgctxt "accounts.schedule_manage"
+msgid "Müəllimin cədvəlini yüklə"
+msgstr "Download teacher timetable"
+
+msgctxt "accounts.schedule_manage"
+msgid "Qrupun cədvəlini yüklə"
+msgstr "Download group timetable"
+
+msgctxt "accounts.schedule_manage"
+msgid "Filtrlə yüklə"
+msgstr "Download with filters"
+
+msgctxt "accounts.schedule_manage"
+msgid "Excel yüklə"
+msgstr "Download Excel"
+
+msgctxt "accounts.schedule_manage"
+msgid "Cədvəli Excel-ə yüklə"
+msgstr "Download timetable as Excel"
+
+msgctxt "accounts.schedule_manage"
+msgid "Bir müəllim və ya bir qrup seçsəniz, faylda onun həftəlik cədvəli olur: günlər və saatlar üzrə, korpuslar rənglə ayrılır. Seçməsəniz, faylda açıq olan həftənin və bütün semestrin dərsləri siyahı ilə olur."
+msgstr "If you choose one teacher or one group, the file contains their weekly timetable by day and hour, with buildings shown in different colours. If you choose neither, the file lists the lessons of the open week and of the whole semester."
+
+msgctxt "accounts.schedule_manage"
+msgid "Fayl hazırlanır…"
+msgstr "Preparing the file…"
+
+msgctxt "accounts.schedule_manage"
+msgid "Fayl hazırlanmadı. Bir az sonra yenidən cəhd edin."
+msgstr "The file could not be prepared. Try again in a moment."
+
+msgctxt "accounts.schedule_manage"
+msgid "Seçim artıq keçərli deyil. Səhifəni yeniləyib yenidən seçin."
+msgstr "This selection is no longer valid. Refresh the page and choose again."
+
+msgctxt "accounts.schedule_manage"
+msgid "Bu seçim üzrə cədvəli yükləməyə icazəniz yoxdur. Başqa seçim edin."
+msgstr "You do not have permission to download the timetable for this selection. Choose something else."
+
+msgctxt "accounts.schedule_manage"
+msgid "Girişin vaxtı bitib. Səhifəni yeniləyib yenidən daxil olun."
+msgstr "Your session has expired. Refresh the page and sign in again."
+
+msgctxt "accounts.schedule_manage"
+msgid "Bu vaxtda boş otaqlar"
+msgstr "Free rooms at this time"
+
+msgctxt "accounts.schedule_manage"
+msgid "Seçilmiş korpusda uyğun boş otaq yoxdur — başqa otaqlar göstərilir."
+msgstr "There is no suitable free room in the selected building — other rooms are shown."
+
+msgctxt "accounts.schedule_manage"
+msgid "Bu adda otaq bir neçə korpusda var — korpusu göstərmək üçün otağı siyahıdan seçin."
+msgstr "Several buildings have a room with this name — pick the room from the list to set the building."
+
+msgctxt "registrar.schedule_conflicts"
+msgid "%(group)s qrupu"
+msgstr "group %(group)s"
+
+msgctxt "registrar.schedule_conflicts"
+msgid "%(groups)s qrupları"
+msgstr "groups %(groups)s"
+
+msgctxt "registrar.schedule_conflicts"
+msgid "müəllim %(teacher)s"
+msgstr "teacher %(teacher)s"
+
+msgctxt "registrar.schedule_conflicts"
+msgid "%(room)s bu saatda tutulub (%(when)s): %(holders)s."
+msgstr "%(room)s is already taken at this time (%(when)s): %(holders)s."
+
+msgctxt "registrar.schedule_conflicts"
+msgid "tutulub: %(holders)s"
+msgstr "taken: %(holders)s"

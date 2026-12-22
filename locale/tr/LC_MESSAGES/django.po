@@ -136327,3 +136327,83 @@ msgstr "Dönem"
 msgctxt "accounts.review_results"
 msgid "Bütün semestrlər"
 msgstr "Tüm dönemler"
+
+msgctxt "registrar.retake"
+msgid "Kağız üzərində təkrar imtahan"
+msgstr "Kağıt üzerinde telafi sınavı"
+
+msgctxt "accounts.schedule_manage"
+msgid "Müəllimin cədvəlini yüklə"
+msgstr "Öğretim elemanının programını indir"
+
+msgctxt "accounts.schedule_manage"
+msgid "Qrupun cədvəlini yüklə"
+msgstr "Grubun programını indir"
+
+msgctxt "accounts.schedule_manage"
+msgid "Filtrlə yüklə"
+msgstr "Filtreleyerek indir"
+
+msgctxt "accounts.schedule_manage"
+msgid "Excel yüklə"
+msgstr "Excel indir"
+
+msgctxt "accounts.schedule_manage"
+msgid "Cədvəli Excel-ə yüklə"
+msgstr "Programı Excel olarak indir"
+
+msgctxt "accounts.schedule_manage"
+msgid "Bir müəllim və ya bir qrup seçsəniz, faylda onun həftəlik cədvəli olur: günlər və saatlar üzrə, korpuslar rənglə ayrılır. Seçməsəniz, faylda açıq olan həftənin və bütün semestrin dərsləri siyahı ilə olur."
+msgstr "Bir öğretim elemanı veya bir grup seçerseniz dosyada onun günlere ve saatlere göre haftalık programı olur, binalar renkle ayrılır. Seçmezseniz dosyada açık olan haftanın ve tüm dönemin dersleri liste halinde olur."
+
+msgctxt "accounts.schedule_manage"
+msgid "Fayl hazırlanır…"
+msgstr "Dosya hazırlanıyor…"
+
+msgctxt "accounts.schedule_manage"
+msgid "Fayl hazırlanmadı. Bir az sonra yenidən cəhd edin."
+msgstr "Dosya hazırlanamadı. Biraz sonra tekrar deneyin."
+
+msgctxt "accounts.schedule_manage"
+msgid "Seçim artıq keçərli deyil. Səhifəni yeniləyib yenidən seçin."
+msgstr "Bu seçim artık geçerli değil. Sayfayı yenileyip tekrar seçin."
+
+msgctxt "accounts.schedule_manage"
+msgid "Bu seçim üzrə cədvəli yükləməyə icazəniz yoxdur. Başqa seçim edin."
+msgstr "Bu seçim için programı indirme izniniz yok. Başka bir seçim yapın."
+
+msgctxt "accounts.schedule_manage"
+msgid "Girişin vaxtı bitib. Səhifəni yeniləyib yenidən daxil olun."
+msgstr "Oturum süreniz doldu. Sayfayı yenileyip tekrar giriş yapın."
+
+msgctxt "accounts.schedule_manage"
+msgid "Bu vaxtda boş otaqlar"
+msgstr "Bu saatte boş derslikler"
+
+msgctxt "accounts.schedule_manage"
+msgid "Seçilmiş korpusda uyğun boş otaq yoxdur — başqa otaqlar göstərilir."
+msgstr "Seçilen binada uygun boş derslik yok — diğer derslikler gösteriliyor."
+
+msgctxt "accounts.schedule_manage"
+msgid "Bu adda otaq bir neçə korpusda var — korpusu göstərmək üçün otağı siyahıdan seçin."
+msgstr "Bu adda derslik birden fazla binada var — binayı belirtmek için dersliği listeden seçin."
+
+msgctxt "registrar.schedule_conflicts"
+msgid "%(group)s qrupu"
+msgstr "%(group)s grubu"
+
+msgctxt "registrar.schedule_conflicts"
+msgid "%(groups)s qrupları"
+msgstr "%(groups)s grupları"
+
+msgctxt "registrar.schedule_conflicts"
+msgid "müəllim %(teacher)s"
+msgstr "öğretmen %(teacher)s"
+
+msgctxt "registrar.schedule_conflicts"
+msgid "%(room)s bu saatda tutulub (%(when)s): %(holders)s."
+msgstr "%(room)s bu saatte dolu (%(when)s): %(holders)s."
+
+msgctxt "registrar.schedule_conflicts"
+msgid "tutulub: %(holders)s"
+msgstr "dolu: %(holders)s"

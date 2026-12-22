@@ -139208,3 +139208,83 @@ msgstr "Semester"
 msgctxt "accounts.review_results"
 msgid "Bütün semestrlər"
 msgstr "Alle Semester"
+
+msgctxt "registrar.retake"
+msgid "Kağız üzərində təkrar imtahan"
+msgstr "Wiederholungsprüfung auf Papier"
+
+msgctxt "accounts.schedule_manage"
+msgid "Müəllimin cədvəlini yüklə"
+msgstr "Stundenplan der Lehrkraft herunterladen"
+
+msgctxt "accounts.schedule_manage"
+msgid "Qrupun cədvəlini yüklə"
+msgstr "Stundenplan der Gruppe herunterladen"
+
+msgctxt "accounts.schedule_manage"
+msgid "Filtrlə yüklə"
+msgstr "Mit Filter herunterladen"
+
+msgctxt "accounts.schedule_manage"
+msgid "Excel yüklə"
+msgstr "Excel herunterladen"
+
+msgctxt "accounts.schedule_manage"
+msgid "Cədvəli Excel-ə yüklə"
+msgstr "Stundenplan als Excel herunterladen"
+
+msgctxt "accounts.schedule_manage"
+msgid "Bir müəllim və ya bir qrup seçsəniz, faylda onun həftəlik cədvəli olur: günlər və saatlar üzrə, korpuslar rənglə ayrılır. Seçməsəniz, faylda açıq olan həftənin və bütün semestrin dərsləri siyahı ilə olur."
+msgstr "Wenn Sie eine Lehrkraft oder eine Gruppe wählen, enthält die Datei deren Wochenplan nach Tagen und Stunden, die Gebäude sind farblich markiert. Ohne Auswahl enthält die Datei eine Liste der Stunden der geöffneten Woche und des ganzen Semesters."
+
+msgctxt "accounts.schedule_manage"
+msgid "Fayl hazırlanır…"
+msgstr "Datei wird vorbereitet…"
+
+msgctxt "accounts.schedule_manage"
+msgid "Fayl hazırlanmadı. Bir az sonra yenidən cəhd edin."
+msgstr "Die Datei konnte nicht erstellt werden. Versuchen Sie es gleich noch einmal."
+
+msgctxt "accounts.schedule_manage"
+msgid "Seçim artıq keçərli deyil. Səhifəni yeniləyib yenidən seçin."
+msgstr "Diese Auswahl ist nicht mehr gültig. Laden Sie die Seite neu und wählen Sie erneut."
+
+msgctxt "accounts.schedule_manage"
+msgid "Bu seçim üzrə cədvəli yükləməyə icazəniz yoxdur. Başqa seçim edin."
+msgstr "Sie dürfen den Stundenplan für diese Auswahl nicht herunterladen. Treffen Sie eine andere Auswahl."
+
+msgctxt "accounts.schedule_manage"
+msgid "Girişin vaxtı bitib. Səhifəni yeniləyib yenidən daxil olun."
+msgstr "Ihre Anmeldung ist abgelaufen. Laden Sie die Seite neu und melden Sie sich erneut an."
+
+msgctxt "accounts.schedule_manage"
+msgid "Bu vaxtda boş otaqlar"
+msgstr "Freie Räume zu dieser Zeit"
+
+msgctxt "accounts.schedule_manage"
+msgid "Seçilmiş korpusda uyğun boş otaq yoxdur — başqa otaqlar göstərilir."
+msgstr "Im gewählten Gebäude gibt es keinen passenden freien Raum — andere Räume werden angezeigt."
+
+msgctxt "accounts.schedule_manage"
+msgid "Bu adda otaq bir neçə korpusda var — korpusu göstərmək üçün otağı siyahıdan seçin."
+msgstr "Einen Raum mit diesem Namen gibt es in mehreren Gebäuden — wählen Sie den Raum aus der Liste, um das Gebäude festzulegen."
+
+msgctxt "registrar.schedule_conflicts"
+msgid "%(group)s qrupu"
+msgstr "Gruppe %(group)s"
+
+msgctxt "registrar.schedule_conflicts"
+msgid "%(groups)s qrupları"
+msgstr "Gruppen %(groups)s"
+
+msgctxt "registrar.schedule_conflicts"
+msgid "müəllim %(teacher)s"
+msgstr "Lehrkraft %(teacher)s"
+
+msgctxt "registrar.schedule_conflicts"
+msgid "%(room)s bu saatda tutulub (%(when)s): %(holders)s."
+msgstr "%(room)s ist zu dieser Zeit belegt (%(when)s): %(holders)s."
+
+msgctxt "registrar.schedule_conflicts"
+msgid "tutulub: %(holders)s"
+msgstr "belegt: %(holders)s"

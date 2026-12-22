@@ -137537,3 +137537,83 @@ msgstr "Семестр"
 msgctxt "accounts.review_results"
 msgid "Bütün semestrlər"
 msgstr "Все семестры"
+
+msgctxt "registrar.retake"
+msgid "Kağız üzərində təkrar imtahan"
+msgstr "Повторный экзамен на бумаге"
+
+msgctxt "accounts.schedule_manage"
+msgid "Müəllimin cədvəlini yüklə"
+msgstr "Скачать расписание преподавателя"
+
+msgctxt "accounts.schedule_manage"
+msgid "Qrupun cədvəlini yüklə"
+msgstr "Скачать расписание группы"
+
+msgctxt "accounts.schedule_manage"
+msgid "Filtrlə yüklə"
+msgstr "Скачать с фильтром"
+
+msgctxt "accounts.schedule_manage"
+msgid "Excel yüklə"
+msgstr "Скачать Excel"
+
+msgctxt "accounts.schedule_manage"
+msgid "Cədvəli Excel-ə yüklə"
+msgstr "Скачать расписание в Excel"
+
+msgctxt "accounts.schedule_manage"
+msgid "Bir müəllim və ya bir qrup seçsəniz, faylda onun həftəlik cədvəli olur: günlər və saatlar üzrə, korpuslar rənglə ayrılır. Seçməsəniz, faylda açıq olan həftənin və bütün semestrin dərsləri siyahı ilə olur."
+msgstr "Если выбрать одного преподавателя или одну группу, в файле будет их недельное расписание по дням и часам, корпуса выделены цветом. Если не выбирать, в файле будет список занятий открытой недели и всего семестра."
+
+msgctxt "accounts.schedule_manage"
+msgid "Fayl hazırlanır…"
+msgstr "Файл готовится…"
+
+msgctxt "accounts.schedule_manage"
+msgid "Fayl hazırlanmadı. Bir az sonra yenidən cəhd edin."
+msgstr "Не удалось подготовить файл. Попробуйте ещё раз чуть позже."
+
+msgctxt "accounts.schedule_manage"
+msgid "Seçim artıq keçərli deyil. Səhifəni yeniləyib yenidən seçin."
+msgstr "Этот выбор больше не действует. Обновите страницу и выберите снова."
+
+msgctxt "accounts.schedule_manage"
+msgid "Bu seçim üzrə cədvəli yükləməyə icazəniz yoxdur. Başqa seçim edin."
+msgstr "У вас нет разрешения скачать расписание по этому выбору. Выберите другое."
+
+msgctxt "accounts.schedule_manage"
+msgid "Girişin vaxtı bitib. Səhifəni yeniləyib yenidən daxil olun."
+msgstr "Время входа истекло. Обновите страницу и войдите снова."
+
+msgctxt "accounts.schedule_manage"
+msgid "Bu vaxtda boş otaqlar"
+msgstr "Свободные аудитории в это время"
+
+msgctxt "accounts.schedule_manage"
+msgid "Seçilmiş korpusda uyğun boş otaq yoxdur — başqa otaqlar göstərilir."
+msgstr "В выбранном корпусе нет подходящей свободной аудитории — показаны другие."
+
+msgctxt "accounts.schedule_manage"
+msgid "Bu adda otaq bir neçə korpusda var — korpusu göstərmək üçün otağı siyahıdan seçin."
+msgstr "Аудитория с таким номером есть в нескольких корпусах — выберите её из списка, чтобы указать корпус."
+
+msgctxt "registrar.schedule_conflicts"
+msgid "%(group)s qrupu"
+msgstr "группа %(group)s"
+
+msgctxt "registrar.schedule_conflicts"
+msgid "%(groups)s qrupları"
+msgstr "группы %(groups)s"
+
+msgctxt "registrar.schedule_conflicts"
+msgid "müəllim %(teacher)s"
+msgstr "преподаватель %(teacher)s"
+
+msgctxt "registrar.schedule_conflicts"
+msgid "%(room)s bu saatda tutulub (%(when)s): %(holders)s."
+msgstr "%(room)s в это время занята (%(when)s): %(holders)s."
+
+msgctxt "registrar.schedule_conflicts"
+msgid "tutulub: %(holders)s"
+msgstr "занята: %(holders)s"
