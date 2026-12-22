@@ -27,6 +27,7 @@ import uuid
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Count
+from django.utils import timezone
 from django.utils.translation import pgettext
 
 from core.audit import log_action
@@ -71,6 +72,64 @@ def groups_for_period(*, organization, period):
         }
         for row in rows
     ]
+
+
+def groups_elsewhere(*, organization, period, listed_ids) -> list[dict]:
+    """Bu semestrdə ÖZ jurnalı olmayan qruplar — ``{id, name, period_id}`` (sahib 2026-12-23).
+
+    «Məzun olmuş qruplarda kəsilib qalan tələbənin balını düzəltmək … qrupun nömrəsini yazıram, gəlmir»: siyahı
+    yalnız seçilmiş semestrin qrupları idi. ``period_id`` — qrupun sonuncu başlamış semestri (yoxdursa ən yaxın
+    gələcək). Alt qrup bu semestrdə yalnız ana qrupun jurnalındadırsa ``period_id`` boşdur: o, BU semestrdə açılır
+    (:func:`offerings_for_group`). Sorğu sayı sabitdir (ən çoxu üç).
+    """
+    from django.apps import apps as django_apps
+
+    from .subgroup_rollup import group_family
+
+    today = timezone.localdate()
+    latest: dict = {}
+    for group_id, period_id, start in (
+        CourseOffering.objects.filter(organization=organization, is_active=True, group__isnull=False)
+        .exclude(period=period)
+        .order_by()
+        .values_list("group_id", "period_id", "period__start_date")
+        .distinct()
+    ):
+        distance = (today - start).days
+        rank = (0, distance) if distance >= 0 else (1, -distance)
+        if group_id not in latest or rank < latest[group_id][0]:
+            latest[group_id] = rank, str(period_id)
+    listed = {str(pk) for pk in listed_ids}
+    units = [
+        unit
+        for unit in django_apps.get_model("organizations", "OrgUnit")
+        .objects.filter(organization=organization, unit_type="group")
+        .only("id", "name", "parent_id", "settings")
+        .order_by("name")
+        if str(unit.pk) not in listed
+    ]
+    family = group_family(organization, units)
+    rows = []
+    for unit in units:
+        parents = family.get(unit.pk, ((), ()))[1]
+        if any(str(parent.pk) in listed for parent in parents):
+            rows.append({"id": str(unit.pk), "name": unit.name, "period_id": ""})
+            continue
+        found = min((latest[pk] for pk in (unit.pk, *(p.pk for p in parents)) if pk in latest), default=None)
+        if found is not None:
+            rows.append({"id": str(unit.pk), "name": unit.name, "period_id": found[1]})
+    return rows
+
+
+def period_with_group(*, organization, group_id, periods):
+    """``periods`` siyahısından qrupun (alt qrupdursa ana qrupun) jurnalı olan BİRİNCİ semestr, yoxdursa ``None``."""
+    try:
+        uuid.UUID(str(group_id))
+    except (TypeError, ValueError, AttributeError):
+        return None
+    return next(
+        (p for p in periods if offerings_for_group(organization=organization, period=p, group_id=group_id)), None
+    )
 
 
 def offerings_for_group(*, organization, period, group_id):
@@ -248,8 +307,6 @@ def _column_grid(post, *, offering, assessment):
 
 def parse_checked_on(raw):
     """«İmtahanın yoxlanma tarixi» — boş → bu gün; gələcək tarix olmaz."""
-    from django.utils import timezone
-
     value = parse_exam_date(raw) or timezone.localdate()
     if value > timezone.localdate():
         raise ValidationError(pgettext(_CTX, "Yoxlanma tarixi gələcək tarix ola bilməz."))

@@ -72,6 +72,8 @@ def _revoke_exam_access(application, *, actor, action, request=None) -> list:
     """``exam_granted`` müraciətinin açdığı əlavə cəhdləri və PIN-ləri geri al (imtahan üzrə xülasə siyahısı)."""
     per_exam: dict = {}
     for grant in ExamChanceGrant.objects.filter(application=application, reason=ExamChanceReason.RETAKE_25):
+        if not grant.exam_id:  # kağız üzərində imtahan (``retake_chance.PAPER_EXAM_ID``) — sistemdə cəhd açılmayıb
+            continue
         per_exam[grant.exam_id] = per_exam.get(grant.exam_id, 0) + int(grant.extra_attempts or 0)
     if not per_exam:
         return []

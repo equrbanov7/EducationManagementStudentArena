@@ -156,6 +156,27 @@
         })[0] || null;
     }
 
+    /* İmtahan siyahısı: bitmiş semestrdə 25 % üçün «Kağız üzərində təkrar imtahan» da seçilir. Seçim itmir. */
+    function syncExams(form, info) {
+        var data = current.data || {};
+        var select = form.querySelector("[data-ese-chance-exam]");
+        var exams = (data.exams || []).slice();
+        if (data.paper_exam && info && info.is_retake) {
+            exams.push(data.paper_exam);
+        }
+        var chosen = select ? select.value : "";
+        fillSelect(select, exams.map(function (exam) {
+            return { value: exam.id, label: exam.title + (exam.date ? " · " + exam.date : "") };
+        }), exams.length ? "—" : msg("no-exam"));
+        if (select && chosen && exams.some(function (exam) { return String(exam.id) === chosen; })) {
+            select.value = chosen;
+            if (window.EMSBootstrapSelect) {
+                window.EMSBootstrapSelect.sync(select);
+            }
+        }
+        return exams.length;
+    }
+
     /* Seçilmiş səbəbə görə: 25 % qadağası (səbəbi), əmr sahələri, qeyd / «Digər» sərbəst mətni (məcburi). */
     function syncReason() {
         var form = q("form[data-ese-chance-form]");
@@ -163,7 +184,7 @@
             return;
         }
         var info = reasonInfo();
-        var data = current.data || {};
+        var examCount = syncExams(form, info);
         var why = form.querySelector("[data-ese-chance-why]");
         if (why) {
             // Bağlıdırsa səbəbi; 25 % ödənişli müraciətsizdirsə sənəd yolunun izahı (sənəd məcburidir).
@@ -179,7 +200,7 @@
         }
         var submit = form.querySelector("[data-ese-chance-submit]");
         if (submit) {
-            submit.disabled = !!(info && info.disabled) || !(data.exams && data.exams.length);
+            submit.disabled = !!(info && info.disabled) || !examCount;
         }
         error("");
     }
@@ -230,10 +251,6 @@
         if (form) {
             show(form, !!data.can_grant);
             form.reset();
-            var exams = (data.exams || []).map(function (exam) {
-                return { value: exam.id, label: exam.title + (exam.date ? " · " + exam.date : "") };
-            });
-            fillSelect(form.querySelector("[data-ese-chance-exam]"), exams, exams.length ? "—" : msg("no-exam"));
             fillSelect(form.querySelector("[data-ese-chance-reason]"), (data.reasons || []).map(function (r) {
                 return { value: r.value, label: r.label + (r.disabled ? " — " + r.why : ""), disabled: r.disabled };
             }));

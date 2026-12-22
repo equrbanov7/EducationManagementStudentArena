@@ -32,6 +32,7 @@ from apps.accounts.views._helpers.formatting import _append_query_params
 
 from .exam_score_entry_assessment import QUERY as ASSESSMENT_QUERY
 from .exam_score_entry_assessment import fill_assessment, resolve_assessment
+from .exam_score_entry_groups import append_elsewhere, jump_period, keep_group, requested_group
 from .exam_score_entry_lock import fill_period_lock
 from .exam_score_entry_offering import _fill_offering, _steps
 from .exam_score_entry_subgroup import attach_subgroup_links
@@ -60,7 +61,7 @@ def _selected_org(request, *, is_superadmin, active_organization):
     return org_options, selected
 
 
-def _resolve_period(request, all_periods, today):
+def _resolve_period(request, all_periods, today, jump=None):
     """Tədris ili + semestr seçimi — jurnal bağlama bölməsi ilə eyni heuristika."""
     years, seen = [], set()
     for period in all_periods:
@@ -68,6 +69,9 @@ def _resolve_period(request, all_periods, today):
         if label and label not in seen:
             seen.add(label)
             years.append(label)
+
+    if jump is not None:  # başqa semestrin qrupu seçilib (``exam_score_entry_groups``)
+        return years, jump.year_display, [p for p in all_periods if p.year_display == jump.year_display], jump
 
     default_period = _current_semester(all_periods, today)
     requested_year = (request.GET.get("ese_year") or "").strip()
@@ -97,7 +101,7 @@ def _resolve_subject(request, subjects, implied=""):
 
 
 def _resolve_group(request, groups, implied=""):
-    requested = (request.GET.get("ese_group") or "").strip() or implied
+    requested = requested_group(request)[0] or implied
     ids = {row["id"] for row in groups}
     if requested in ids:
         return requested
@@ -245,7 +249,11 @@ def build_exam_score_entry_section(
     all_periods = list(AcademicPeriod.objects.filter(organization=selected_org).order_by("-start_date"))
     for period in all_periods:
         period.season_label = _season_label(period)
-    years, selected_year, periods_in_year, period = _resolve_period(request, all_periods, today)
+    years, selected_year, periods_in_year, period = _resolve_period(
+        request, all_periods, today, jump=jump_period(request, all_periods)
+    )
+    if mode == MODE_GROUP and view == VIEW_ENTRY:
+        period = keep_group(request, sheets_service, selected_org, periods_in_year, period)
 
     section["years"] = years
     section["selected_year"] = selected_year
@@ -308,14 +316,15 @@ def build_exam_score_entry_section(
         return
 
     instructors = service.instructors_for_period(organization=selected_org, period=period, group_ids=allowed_group_ids)
-    teacher_id = _resolve_teacher(request, instructors)
+    # Başqa semestrin qrupuna keçiddə köhnə müəllim süzgəci qrupu gizlətməsin.
+    teacher_id = "" if requested_group(request)[1] else _resolve_teacher(request, instructors)
     section["selected_teacher_id"] = teacher_id
     filter_fields.append(_teacher_field(instructors, teacher_id))
     selection = _Selection(allowed_group_ids=allowed_group_ids, teacher_id=teacher_id)
 
     if mode == MODE_GROUP:
         offering, extra_params = _group_first(
-            request, section, filter_fields, service, sheets_service, selected_org, period, selection
+            request, section, filter_fields, service, sheets_service, selected_org, period, selection, all_periods
         )
     else:
         offering, extra_params = _subject_first(
@@ -469,19 +478,24 @@ def _apply_roster_filters(request, section, filter_fields, service, roster_param
     )
 
 
-def _group_first(request, section, filter_fields, service, sheets_service, selected_org, period, selection):
+def _group_first(
+    request, section, filter_fields, service, sheets_service, selected_org, period, selection, all_periods
+):
     """Qrup → fənn (qrupun açılışları). Unit-scoped aktor yalnız öz alt-ağacının qruplarını görür.
 
     Müəllim seçilibsə qrup siyahısı həmin müəllimin açılışı olan qruplara daralır
     (BİR sorğu), fənn siyahısı isə yalnız onun açılışlarını göstərir.
     """
-    groups = sheets_service.groups_for_period(organization=selected_org, period=period)
+    listed = sheets_service.groups_for_period(organization=selected_org, period=period)
     group_ids_with_teacher = None
     if selection.teacher_id:
         group_ids_with_teacher = service.group_ids_for_instructor(
             organization=selected_org, period=period, instructor_id=selection.teacher_id
         )
-    groups = selection.groups(groups, group_ids_with_teacher)
+    groups = selection.groups(listed, group_ids_with_teacher)
+    groups, group_options = append_elsewhere(
+        groups, selection, sheets_service, selected_org, period, all_periods, listed
+    )
     implied = _implied_key(request, sheets_service, selected_org, period, "ese_group", "group_id")
     selected_group_id = _resolve_group(request, groups, implied)
     section["groups"] = groups
@@ -490,7 +504,7 @@ def _group_first(request, section, filter_fields, service, sheets_service, selec
         _select_field(
             "ese_group",
             pgettext(_CTX, "Qrup"),
-            [{"value": g["id"], "label": g["name"]} for g in groups],
+            group_options,
             selected_group_id,
             searchable=True,
         )

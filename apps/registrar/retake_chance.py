@@ -48,6 +48,27 @@ REQUIREMENTS = {
 }
 
 
+#: Kağız üzərində keçirilmiş təkrar imtahan (sahib 2026-12-23): keçmiş semestrin imtahanı sistemdə yoxdur, cəhd açılmır.
+PAPER_EXAM_ID = 0
+
+
+def paper_exam(offering):
+    """Kağız təkrar imtahanın qeyd lüğəti — yalnız BİTMİŞ semestrdə, yoxdursa ``None``.
+
+    Məzun qrupda kəsilən tələbənin 25% balını yazmaq üçündür; cari semestrdə imtahan sistemdən seçilir."""
+    from .exam_score_period_lock import offering_is_locked
+
+    if not offering_is_locked(offering):
+        return None
+    return {
+        "id": PAPER_EXAM_ID,
+        "title": pgettext(_CTX, "Kağız üzərində təkrar imtahan"),
+        "exam_type": "written",
+        "category": "final",
+        "subject_id": offering.subject_id,
+    }
+
+
 def grantable_applications(*, organization, student_ids) -> dict:
     """``student_id`` → «25% müraciəti» səbəbi ilə şans verilə bilən müraciətlər (tək sorğu)."""
     return retake_decisions.grantable_applications(organization=organization, student_ids=student_ids)
@@ -336,6 +357,7 @@ def totals(*, organization) -> dict:
 
 __all__ = [
     "NOTE_MIN",
+    "PAPER_EXAM_ID",
     "REQUIREMENTS",
     "REPLAY_WINDOW_SECONDS",
     "document_block",
@@ -343,6 +365,7 @@ __all__ = [
     "is_document_based",
     "grantable_applications",
     "lock_applications",
+    "paper_exam",
     "reason_choices",
     "recent",
     "recent_duplicates",

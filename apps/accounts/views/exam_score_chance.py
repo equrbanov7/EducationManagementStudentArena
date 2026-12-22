@@ -18,6 +18,8 @@ müraciət ``exam_granted``). Qapılar:
 * oxu — bal ekranı ilə eyni (``final_score.entry`` + jurnal aktorun əhatəsində);
 * yazı — üstəlik ``exam_center.decide`` («İmtahan şansı ver» bölməsi ilə eyni), view-as rejimində yazı yoxdur;
 * imtahan — həmin fənnin silinməmiş, bu komponentə (final / midterm) aid imtahanı (bu jurnala bağlananlar əvvəldə);
+* 2026-12-23 (sahib): bitmiş semestrin (məzun qrupun) imtahanı sistemdə yoxdur — 25 % səbəbində «Kağız üzərində
+  təkrar imtahan» da seçilir (``retake_chance.paper_exam``): sənəd məcburidir, cəhd / PIN açılmır;
 * 25 % midterm-də rədd olunur (burada və ``retake_chance.validate``-də).
 
 Bal heç vaxt yazılmır / silinmir. Geri alma YOXDUR: şans qeydi append-only-dir və «İmtahan şansı ver» bölməsində də
@@ -120,6 +122,10 @@ def _exam_row(exam) -> dict:
     }
 
 
+def _paper(offering, assessment):
+    return retake_chance.paper_exam(offering) if assessment == FINAL else None
+
+
 def _reference(grant) -> str:
     date = grant.reference_date.strftime("%d.%m.%Y") if grant.reference_date else ""
     return " · ".join(part for part in (grant.reference_number, date) if part)
@@ -174,6 +180,7 @@ def _reasons(enrollment, assessment) -> list:
                 "label": str(label),
                 "needs_reference": needs_reference,
                 "needs_note": needs_note,
+                "is_retake": value == ExamChanceReason.RETAKE_25,
                 "free_text": value == ExamChanceReason.OTHER,
                 "disabled": bool(why),
                 "why": why,
@@ -210,12 +217,14 @@ def _payload(request, offering, assessment, enrollment) -> dict:
         .select_related("application")
         .order_by("-created_at")
     )
+    paper = _paper(offering, assessment)
     return {
         "ok": True,
         "assessment": assessment,
         "student": {"name": student.get_full_name() or student.username, "username": student.username},
         "can_grant": bool(can_exam_center_decide(request)),
         "exams": [_exam_row(exam) for exam in _exams(offering, assessment)],
+        "paper_exam": {"id": paper["id"], "title": paper["title"], "date": ""} if paper else None,
         "reasons": _reasons(enrollment, assessment),
         "note_min": retake_chance.NOTE_MIN,
         "grants": [_grant_row(grant) for grant in grants[:30]],
@@ -255,10 +264,10 @@ def _grant(request, offering, assessment, enrollment) -> str:
         raise ValidationError(midterm_message())
     exam_id = str(request.POST.get("exam_id") or "").strip()
     exam = next((e for e in _exams(offering, assessment) if str(e.pk) == exam_id), None)
+    if exam is None and reason == ExamChanceReason.RETAKE_25 and exam_id == str(retake_chance.PAPER_EXAM_ID):
+        exam = _paper(offering, assessment)
     if exam is None:
         raise ValidationError(pgettext(_CTX, "Bu fənnin həmin komponentə aid imtahanını seçin."))
-    if reason == ExamChanceReason.RETAKE_25 and exam.exam_type_extended != FINAL:
-        raise ValidationError(midterm_message())
     summary = exam_chance_grant.grant(
         request=request,
         organization=enrollment.organization,

@@ -46,11 +46,14 @@ def grant(*, request, organization, exam, students, reason, reference_number="",
     altında təzə oxunur. Eyni tələbə + imtahan + səbəb üzrə son 60 saniyədə verilmiş şans təkrar verilmir —
     mövcud qeyd uğur kimi qaytarılır (cavabı itmiş göndərişin təkrarı, ikiqat klik, replay).
 
+    ``exam`` lüğətdirsə (``retake_chance.paper_exam``) imtahan kağız üzərindədir: qayda və qeyd eynidir, cəhd açılmır.
+
     ``enrollments`` (``student_id`` → qeydiyyat; yalnız bal ekranının dialoqu): ödənişli müraciəti olmayan
     tələbəyə 25 % şansı əsas sənədlə verilir (``retake_chance.validate``, sahib 2026-12-10).
 
     Xətalar: ``ValidationError`` (səbəb / sənəd / müraciət), ``SecondChanceError`` (cəhd)."""
-    info = exam_info(exam)
+    paper = isinstance(exam, dict)
+    info = exam if paper else exam_info(exam)
     reason = (reason or "").strip()
     with transaction.atomic():
         _lock_students([s for s in students if getattr(s, "pk", None)])
@@ -82,7 +85,12 @@ def grant(*, request, organization, exam, students, reason, reference_number="",
                 "grants": list(existing.values()),
                 "duplicate": True,
             }
-        summary = grant_second_chance(exam=exam, students=fresh, extra=extra, granted_by=request.user, request=request)
+        if paper:
+            summary = {"students": len(fresh), "extra": 1, "pins_reissued": 0, "tickets_reset": 0}
+        else:
+            summary = grant_second_chance(
+                exam=exam, students=fresh, extra=extra, granted_by=request.user, request=request
+            )
         rows = retake_chance.record(
             organization=organization,
             exam=info,
