@@ -350,6 +350,36 @@ class WhoTests(_GateBase):
         self.assertEqual(policy.film_for_roles(["teacher", "chair_head"]), "muellim")
         self.assertEqual(policy.film_for_roles(["chair_head", "teacher"]), "chair_head")
 
+    def test_tutor_or_laborant_who_teaches_watches_the_desk_role_first(self):
+        """Sahib 2026-12-22: müəllimlik «əsas» qeyd olunsa da, birinci tyutor / laborant filmi gəlir."""
+        for role in ("tutor", "lab_assistant", "dean_office_assistant"):
+            with self.subTest(role=role):
+                names = policy.film_order([(False, -50, "teacher"), (True, -40, role)])
+                self.assertEqual(names, [role, "teacher"])
+                self.assertEqual(policy.film_for_roles(names), role)
+        # Digər rollarda əsas üzvlük qərar verir; başqa rolların sırası pozulmur.
+        self.assertEqual(policy.film_order([(False, -50, "teacher"), (True, -70, "chair_head")])[0], "teacher")
+        self.assertEqual(
+            policy.desk_role_first(["teacher", "chair_head", "tutor", "hr"]), ["chair_head", "tutor", "teacher", "hr"]
+        )
+        self.assertEqual(policy.desk_role_first(["tutor", "teacher"]), ["tutor", "teacher"])
+
+    def test_laborant_teacher_gets_the_same_order_everywhere(self):
+        """Məcburi səhifə, RİM siyahısı və FAQ pleyeri eyni rolu birinci göstərir."""
+        from apps.accounts.views.profile.faq_tours import active_tour_roles
+
+        with bypass_rls():
+            self._join(self.teacher, "lab_assistant")
+        client = self._client(self.teacher)
+        client.post(reverse("accounts:cabinet_film_later"))
+        response = client.get(reverse("accounts:profile"), {"section": "faq"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(policy.required_film(response.wsgi_request), "lab_assistant")
+        self.assertEqual(list(active_tour_roles(response.wsgi_request)), ["lab_assistant", "muellim"])
+        with bypass_rls():
+            person = next(p for p in watch.dataset(self.org) if p["user_id"] == self.teacher.pk)
+        self.assertEqual(person["role"], "lab_assistant")
+
     def test_changing_the_days_applies_to_running_periods(self):
         self._row(self.student, days_ago=4)
         self.assertGated(self._get(self._client(self.student), reverse("accounts:my_results")))

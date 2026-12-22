@@ -83,7 +83,9 @@ def tour_rows():
 
 
 def active_tour_roles(request):
-    """Active tenant roles in primary order, including custom roles without a stock tour."""
+    """Active tenant roles in primary order (tutor / laborant before teaching), including roles without a tour."""
+    from apps.accounts.cabinet_film import desk_role_first
+
     from .faq_editor_catalog import memberships
 
     org = getattr(request, "organization", None)
@@ -106,7 +108,7 @@ def active_tour_roles(request):
         name = aliases.get(role.name, role.name)
         label = tour_catalog().get(name, {}).get("label") or getattr(role, "display_name", "") or role.name
         roles.setdefault(name, label)
-    return roles
+    return {name: roles[name] for name in desk_role_first(roles)}
 
 
 def tour_roles(request):

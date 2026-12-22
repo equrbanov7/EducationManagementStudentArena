@@ -10,6 +10,8 @@ buradan oxuyur. Açarlar: ``core.runtime_settings_cabinet_film`` («Sistem tənz
 QAYDALAR
 
 * Hər kəs yalnız ƏSAS rolunun filminə baxır (əsas üzvlük birinci; onun filmi yoxdursa növbəti rolu).
+* Tyutor / laborant həm də müəllimdirsə, əsas rolu tyutorluq / laborantlıqdır — hansı üzvlüyün «əsas» qeyd
+  olunmasından asılı olmayaraq (sahib 2026-12-22). FAQ pleyeri də eyni sıra ilə qurulur (``desk_role_first``).
 * Rəhbərlik rolundan biri olan hesab bütövlükdə azaddır; superuser, QA / quiz test hesabları, ilk-giriş axınındakı
   və aktiv olmayan hesablar da (``profile_completion.is_exempt_user``).
 * Film yoxdursa (rolun yeni videosu çəkilməyib və ya fayl serverdə yoxdur) heç kim SAXLANMIR.
@@ -70,6 +72,11 @@ FILM_ROLES = frozenset(
 ROLE_ALIASES = {"lead_student": "student", "assistant": "lab_assistant"}
 #: Tənzimləmə rolu → film açarı (fərqli olanlar).
 FILM_KEYS = {"student": "telebe", "teacher": "muellim"}
+
+#: Müəllimlikdən əvvəl gələn iş rolları (sahib 2026-12-22): «tyutor müəllimdirsə birinci tyutor, laborant
+#: müəllimdirsə birinci laborantlığı göstər».
+DESK_ROLES = frozenset({"tutor", "lab_assistant", "assistant", "dean_office_assistant"})
+TEACHER_ROLES = frozenset({"teacher", "muellim"})
 
 SESSION_STATE = "cabinet_film_state"
 SESSION_LATER = "cabinet_film_later"
@@ -161,7 +168,18 @@ def film_order(rows) -> list[str]:
         name = ROLE_ALIASES.get(name, name)
         if name not in names:
             names.append(name)
-    return names
+    return desk_role_first(names)
+
+
+def desk_role_first(names) -> list[str]:
+    """Tyutor / laborant rolu varsa müəllim rolu onların dərhal arxasına keçir; qalan sıra dəyişmir."""
+    names = list(names)
+    desk = [index for index, name in enumerate(names) if name in DESK_ROLES]
+    if not desk:
+        return names
+    head, tail = names[: desk[-1] + 1], names[desk[-1] + 1 :]
+    teaching = [name for name in head if name in TEACHER_ROLES]
+    return [name for name in head if name not in TEACHER_ROLES] + teaching + tail
 
 
 def film_for_roles(names) -> str:
