@@ -49,6 +49,7 @@ from .view_as_policy import (  # noqa: F401
     MUTATING_GET_URL_NAMES,
     ROLE_FILTER_MAP,
 )
+from .view_as_rim_head import actor_sees_all_levels, is_elevated_target
 
 logger = logging.getLogger(__name__)
 
@@ -119,8 +120,7 @@ ROLE_MODE_MAP = {
 #: Bir neçə rolu olan aktor üçün ən güclü rejim seçilir.
 MODE_PRIORITY = {MODE_FULL: 3, MODE_LIMITED: 2, MODE_READONLY: 1}
 
-#: İcazənin tam yenidən yoxlanma intervalı (saniyə). Aralıq sorğularda yalnız
-#: hədəf istifadəçi yüklənir — performans üçün hər sorğuda 3-4 əlavə sorğu yoxdur.
+#: İcazənin tam yenidən yoxlanma intervalı (saniyə). Aralıqda yalnız hədəf yüklənir (perf: 3-4 sorğu az).
 PERMISSION_RECHECK_SECONDS = 60
 
 SEARCH_PAGE_SIZE = 20
@@ -324,7 +324,7 @@ def build_target_queryset(
       view-as sorğularını yönləndirmir — ələ-keçirmə vektoru bağlıdır (legacy
       idxal hesablarının hamısı məhz bu vəziyyətdədir);
     - qeyri-superadmin üçün ciddi iyerarxiya: hədəfin maksimum rol səviyyəsi
-      aktorunkundan AŞAĞI olmalıdır;
+      aktorunkundan AŞAĞI olmalıdır (RİM rəhbəri istisna — ``view_as_rim_head``, sahib 2026-12-22);
     - unit-scoped rollar (tyutor/dekan/kafedra müdürü) yalnız öz alt-ağacını görür;
     - ``include_archived`` (YALNIZ ``actor_can_view_archived`` aktoru) — məzun/xaric
       (``access_state='archived'``) hesablar da siyahıdadır (sahib 2026-10-26).
@@ -346,21 +346,20 @@ def build_target_queryset(
     )
 
     if not is_superadmin:
-        users = users.filter(_max_org_level__lt=actor_level)
-        # Org sahibi hədəf ola bilməz (yalnız sahibin özü/superadmin idarə edir).
+        # Org sahibi hədəf ola bilməz (sahibin özü/superadmin idarə edir). RİM rəhbəri hər səviyyəni və sahibi
+        # də görür — onlar `validate_target`-də YALNIZ-OXU açılır (bax `view_as_rim_head`).
         owner_id = getattr(organization, "owner_id", None)
-        if owner_id:
-            users = users.exclude(pk=owner_id)
+        if not actor_sees_all_levels(actor, memberships):
+            users = users.filter(_max_org_level__lt=actor_level)
+            users = users.exclude(pk=owner_id) if owner_id else users
 
         scoped_ids = _unit_scope_user_ids(actor, organization, memberships)
         if scoped_ids is not None:
             users = users.filter(pk__in=scoped_ids)
 
-    # LIMITED aktor (imtahan mərkəzi / İKT) idarəçi və HR hesablarını hədəf seçə
-    # bilməz: qayda onlara «bütün məxfi akademik, HR və şəxsi məlumatlara
-    # məhdudiyyətsiz giriş» verilməməsini tələb edir, həmin məlumat isə məhz bu
-    # hesablarda toplanır. Səviyyə filtri tək başına kifayət deyil — ikt_rehber
-    # (88) org_admin-dən (80) yuxarıdır, yəni iyerarxiya onu buraxardı.
+    # LIMITED aktor (imtahan mərkəzi) idarəçi və HR hesablarını hədəf seçə bilməz: qayda «bütün məxfi akademik,
+    # HR və şəxsi məlumatlara məhdudiyyətsiz giriş» verməməyi tələb edir, o məlumat məhz bu hesablardadır.
+    # Səviyyə filtri tək başına kifayət deyil — iyerarxiya 85-i 80-ə buraxardı.
     if mode == MODE_LIMITED:
         users = users.exclude(pk__in=_admin_equivalent_user_ids(organization))
 
@@ -385,8 +384,7 @@ def build_target_queryset(
             **({"memberships__role__is_active": True} if role_filter == "staff" else {}),
         )
 
-    # Perf: siyahı üçün yalnız lazım olan sütunlar (serializer başqa heç nəyə
-    # toxunmur → deferred-field əlavə sorğusu yaranmır).
+    # Perf: yalnız lazım olan sütunlar (serializer başqasına toxunmur → deferred-field sorğusu yoxdur).
     # Sıra seçicinin «Soyad Ad Ata adı» etiketi ilə uyğun (sahib 2026-11-15).
     return users.only("id", "username", "first_name", "last_name", "email").order_by(
         "last_name", "first_name", "username", "id"
@@ -415,10 +413,8 @@ def validate_target(actor, organization, target_user_id):
 
     include_archived = actor_can_view_archived(actor, memberships)
     try:
-        # Bütün hədəf sorğusu `organization` ilə açıq süzülür (üzvlük, səviyyə,
-        # unit-scope, admin-ekvivalent istisnası) — ona görə RLS bypass-ı kirayəçi
-        # sızması vermir. Bypass MÜTLƏQDİR: yenidən yoxlama middleware-də,
-        # tenant konteksti qurulmamış işləyir (bax `_active_memberships`).
+        # Hədəf sorğusu `organization` ilə açıq süzülür (üzvlük, səviyyə, unit-scope, admin-ekvivalent) — RLS
+        # bypass-ı kirayəçi sızması vermir. Bypass MÜTLƏQDİR: yenidən yoxlama tenant kontekstsiz işləyir.
         with bypass_rls():
             qs = build_target_queryset(
                 actor,
@@ -435,8 +431,12 @@ def validate_target(actor, organization, target_user_id):
 
     if target is None:
         return None, None
-    # Arxiv hədəfi (məzun/xaric) — aktorun rejimindən ASILI OLMAYARAQ yalnız baxış.
-    if getattr(target, "_ems_access_state", "") == "archived":
+    # Arxiv hədəfi (məzun/xaric) və RİM rəhbərinin öz səviyyəsində/yuxarıdakı hədəfi (rektor …, sahib 2026-12-22)
+    # — aktorun rejimindən ASILI OLMAYARAQ yalnız baxış.
+    if getattr(target, "_ems_access_state", "") == "archived" or (
+        actor_sees_all_levels(actor, memberships)
+        and is_elevated_target(target, actor_level=actor_level, organization=organization)
+    ):
         return target, MODE_READONLY
     return target, mode
 
